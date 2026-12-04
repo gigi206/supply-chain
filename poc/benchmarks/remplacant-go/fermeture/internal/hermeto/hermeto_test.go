@@ -175,8 +175,8 @@ func TestPnpmOutsideRegistryRefused(t *testing.T) {
 }
 
 func TestYarnGates(t *testing.T) {
-	const lock = "__metadata:\n  version: 8\n  cacheKey: 10c0\n\n" +
-		"\"a@npm:^1.0.0\":\n  version: 1.0.0\n  resolution: \"a@npm:1.0.0\"\n  checksum: 10c0/aa\n  languageName: node\n  linkType: hard\n\n" +
+	lock := "__metadata:\n  version: 8\n  cacheKey: 10c0\n\n" +
+		"\"a@npm:^1.0.0\":\n  version: 1.0.0\n  resolution: \"a@npm:1.0.0\"\n  checksum: 10c0/" + strings.Repeat("a", 128) + "\n  languageName: node\n  linkType: hard\n\n" +
 		"\"@s/b-linux@npm:2.0.0\":\n  version: 2.0.0\n  resolution: \"@s/b-linux@npm:2.0.0\"\n  conditions: os=linux\n  languageName: node\n  linkType: hard\n\n" +
 		"\"p@workspace:.\":\n  version: 0.0.0-use.local\n  resolution: \"p@workspace:.\"\n  languageName: unknown\n  linkType: soft\n"
 	mk := func(pkg, rc, extra string) string {
@@ -190,7 +190,7 @@ func TestYarnGates(t *testing.T) {
 	}
 	good := `{"name": "p", "packageManager": "yarn@4.18.0+sha512.abc"}`
 	_, v, l, err := yarnGates(mk(good, "nodeLinker: node-modules\nenableScripts: false\n", ""), false)
-	if err != nil || v != "4.18.0" || !l.sums["aa"] || len(l.conditional) != 1 || l.conditional[0] != "@s-b-linux-npm-2.0.0-" {
+	if err != nil || v != "4.18.0" || !l.sums[strings.Repeat("a", 128)] || len(l.conditional) != 1 || l.conditional[0] != "@s-b-linux-npm-2.0.0-" {
 		t.Fatalf("%v %s %+v", err, v, l)
 	}
 	refused := map[string][3]string{
@@ -211,5 +211,30 @@ func TestYarnGates(t *testing.T) {
 	}
 	if _, _, _, err := yarnGates(mk(good, "", ""), true); code(err) != codeUnsupported {
 		t.Error("workspaces option accepted")
+	}
+	// ways to write an entry that a line-based gate would skip; each must be refused before yarn runs
+	bypass := map[string]string{
+		"single quotes": "\n'c@exec:./c.js':\n  version: 0.0.0\n  resolution: 'c@exec:./c.js#./c.js::hash=0&locator=p'\n",
+		"no quotes":     "\nc@exec:./c.js:\n  version: 0.0.0\n  resolution: c@exec:./c.js#./c.js::hash=0&locator=p\n",
+		"no blank line": "\"c@exec:./c.js\":\n  version: 0.0.0\n  resolution: \"c@exec:./c.js#./c.js::hash=0&locator=p\"\n",
+		"archive url":   "\n\"f@npm:1.0.0\":\n  version: 1.0.0\n  resolution: \"f@npm:1.0.0::__archiveUrl=https%3A%2F%2Fexample.org%2Ff.tgz\"\n",
+		"patch file":    "\n\"g@patch:g@npm%3A1.0.0#./.yarn/patches/g.patch::version=1.0.0&hash=ab&locator=p\":\n  version: 1.0.0\n  resolution: \"g@patch:g@npm%3A1.0.0#./.yarn/patches/g.patch::version=1.0.0&hash=ab&locator=p\"\n",
+		"link":          "\n\"h@link:./x\":\n  version: 0.0.0\n  resolution: \"h@link:./x::locator=p%40workspace%3A.\"\n",
+		"no resolution": "\n\"i@npm:1.0.0\":\n  version: 1.0.0\n",
+		"flow style":    "\n\"j@exec:./j.js\": {version: 0.0.0, resolution: \"j@exec:./j.js#./j.js::hash=0&locator=p\"}\n",
+	}
+	for name, extra := range bypass {
+		_, _, _, err := yarnGates(mk(good, "", extra), false)
+		if code(err) != codeUnsupported && code(err) != codeRejected {
+			t.Errorf("%s: accepted (%v)", name, err)
+		}
+	}
+	crlf := mk(good, "", "\n\"c@exec:./c.js\":\n  version: 0.0.0\n  resolution: \"c@exec:./c.js#./c.js::hash=0&locator=p\"\n")
+	b, _ := os.ReadFile(filepath.Join(crlf, "yarn.lock"))
+	if err := os.WriteFile(filepath.Join(crlf, "yarn.lock"), []byte(strings.ReplaceAll(string(b), "\n", "\r\n")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err := yarnGates(crlf, false); code(err) != codeUnsupported && code(err) != codeRejected {
+		t.Errorf("CRLF: accepted (%v)", err)
 	}
 }

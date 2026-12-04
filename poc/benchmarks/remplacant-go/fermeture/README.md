@@ -108,11 +108,13 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
 - **Supplement and settings**: a package's supplement is `closure-supplement.json` next to its lockfile, in the sources;
   the reviewed settings are the `closure:` section of `--config-file`, never in the sources (owner's decisions, 04/12/2026).
 - **Yarn 2+** (owner's decision of 04/12/2026, ADR 0009 additif): the one package manager the tool runs, at prefetch only.
-  Gates before yarn runs at all: `yarn.lock` protocols `npm:`, `workspace:`, `patch:` over `npm:` only (no `exec:`, git,
-  http, `file:`, `portal:`, `link:`); `.yarnrc.yml` keys from an allow-list (no plugins, `yarnPath`, registries,
+  Gates before yarn runs at all: `yarn.lock` read as YAML, every entry's resolution in an exact form (`npm:` without
+  suffix, `workspace:`, yarn's built-in `patch:`), anything else refused (`exec:`, git, http, `file:`, `portal:`, `link:`,
+  patch files, `__archiveUrl`, unreadable entries); `.yarnrc.yml` keys from an allow-list (no plugins, `yarnPath`, registries,
   `injectEnvironmentFiles`…); `packageManager` pinning yarn 4; no workspaces. yarn then runs on a disposable copy, with
   `.yarnrc.yml` rewritten, an emptied environment and a new `HOME`, `install --immutable --mode skip-build`, scripts and
-  constraints off, `checksumBehavior: throw`, and only a loopback registry serving the archives fetch checked. Every cache
+  constraints off, `checksumBehavior: throw`, and directed to a loopback registry serving the archives fetch checked
+  (nothing else stops yarn from reaching the network in a pod; corepack downloads yarn itself). Every cache
   zip is re-checked against `yarn.lock` (its checksum is the zip's sha512); conditional packages have no checksum there
   and rest on fetch's check of their archive. The build gets Hermeto's four variables (`YARN_GLOBAL_FOLDER` on
   `deps/yarn`, mirror on). Canaries: `../banc/yarn_canaris.sh`.

@@ -2,7 +2,7 @@
 # Canaris de l'exécution de yarn au prefetch (demande du propriétaire du 04/12/2026 : « il faut s'assurer de bloquer les commandes
 # des paquets tiers ! »). Projet : Traefik webui (yarn 4.18.0), dont deux dépendances ont un script d'installation tiers
 # (msw : postinstall « node -e import('./config/scripts/postinstall.js') » ; unrs-resolver : « napi-postinstall … »).
-#   A. passage protégé : closure hermeto fetch-deps sous strace -f -e execve, projet augmenté d'un postinstall racine et d'un
+#   A. passage protégé : closure hermeto fetch-deps sous strace -f -e execve, projet avec enableScripts: true, augmenté d'un postinstall racine et d'un
 #      yarn.config.cjs (contraintes), chacun écrivant un fichier canari ; attendu : code 0, aucune exécution hors yarn lui-même
 #      (corepack, node), aucun fichier canari ;
 #   B. témoins positifs : yarn seul (registre du banc sur la fermeture de A, sous unshare -rn), une protection coupée à la fois ;
@@ -27,6 +27,8 @@ p.setdefault("scripts", {})["postinstall"] = f"node -e \"require('fs').writeFile
 open(sys.argv[1], "w").write(json.dumps(p, indent=2) + "\n")
 EOF
   printf "require('fs').writeFileSync('%s/contraintes', 'x');\nmodule.exports = {};\n" "$CAN" > "$1/yarn.config.cjs"
+  # le projet demande les scripts : c'est l'outil qui doit les couper (Traefik porte enableScripts: false)
+  sed -i 's/^enableScripts: false$/enableScripts: true/' "$1/.yarnrc.yml"; grep -q '^enableScripts: true$' "$1/.yarnrc.yml" || echo "enableScripts: true" >> "$1/.yarnrc.yml"
 }
 canaris() { ls "$CAN" 2>/dev/null | tr '\n' ' '; }
 
@@ -86,3 +88,9 @@ for x in greffon yarnPath; do
   timeout 120 unshare -rn env -i HOME="$d.maison2" PATH="$CP/bin:$NODE:/usr/bin:/bin" COREPACK_HOME="$CP" COREPACK_ENABLE_NETWORK=0 bash -c "cd $d && yarn --version" > "$d.temoin.log" 2>&1
   echo "C $x témoin (yarn lancé directement) : canaris : [$(canaris)]"
 done
+
+# scénario yarn_disallowed_protocols de Hermeto (link:, file:, exec:, portal:, patch de fichiers…) : refus avant yarn
+d=$W/c-hermeto; cp -r "$HOME/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn/scenarios/yarn_disallowed_protocols/in" "$d"
+env -i HOME="$d.maison" PATH="$CP/bin:$NODE:/usr/bin:/bin" COREPACK_HOME="$CP" COREPACK_ENABLE_NETWORK=0 \
+  strace -f -qq -s 300 -e trace=execve -o "$d.strace" "$B" hermeto fetch-deps '{"type": "yarn"}' --source "$d" --output "$d.out" > "$d.log" 2>&1
+echo "C hermeto-disallowed : code $? ; yarn lancé : $(grep -c 'execve("[^"]*/yarn"' "$d.strace") ; $(grep -o 'Error: .*' "$d.log" | head -1 | cut -c1-120)"

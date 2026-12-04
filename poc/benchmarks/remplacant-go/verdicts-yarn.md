@@ -70,3 +70,21 @@ canaris quand la protection est coupée ; C : 4 refus sans lancer yarn, 2 témoi
 | Y4 | aucun canari, et chacun déclenché quand sa protection est coupée | conforme, sauf `exec:` : refusé, mais sans témoin positif |
 | Y5 | rien hors boucle locale | conforme pour le besoin ; isolement non fourni |
 | Y6 | pièce R inchangée | conforme |
+
+## Après relecture du conseiller (16:41Z à 16:46:21Z)
+
+- **Porte de `yarn.lock` ouverte** (défaut bloquant) : la première version découpait le verrou sur les lignes vides et
+  **sautait** tout bloc dont la ligne `resolution` n'avait pas la forme attendue. Une entrée `exec:` entre apostrophes, sans
+  guillemets, en CRLF, en style `{…}` ou collée à la précédente atteignait donc yarn ; `npm:` avec `::__archiveUrl=…` et un
+  `patch:` de fichier passaient aussi. Le canari `C exec` ne le voyait pas (son entrée avait la forme attendue). Corrigé :
+  le verrou est lu comme le document YAML qu'il est (lecteur strict de l'outil : 667 et 159 entrées lues sur Traefik et sur
+  le scénario de Hermeto) ; chaque entrée doit être une table avec une `resolution` d'une forme exacte (`npm:` sans
+  suffixe, `workspace:`, correctifs intégrés à yarn sur le même paquet et la même version) ; tout le reste est refusé. Test
+  unitaire : les 9 variantes sont refusées avant yarn.
+- **Canari A renforcé** : le projet porte `enableScripts: true` ; le passage protégé reste à 5 exécutions, toutes de yarn,
+  0 commande de paquet, 0 canari. C'est l'outil qui coupe les scripts, pas le `.yarnrc.yml` de Traefik.
+- **Scénario `yarn_disallowed_protocols` de Hermeto** : refusé avant yarn (0 exécution de yarn), mais par la porte des
+  workspaces (le scénario en déclare), pas par celle des protocoles.
+- **Formulations bornées** : yarn est *dirigé* vers la boucle locale ; rien ne l'empêche d'aller ailleurs dans un pod, et
+  corepack télécharge yarn lui-même. La preuve des 3 zips conditionnels remonte au complément (premier usage), et yarn ne les
+  contrôle pas à la construction.

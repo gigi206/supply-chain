@@ -173,3 +173,10 @@ type, au prefetch seulement. Ce qui l'encadre :
 - Des canaris établissent chaque protection, avec un témoin qui montre que le canari se déclenche quand elle est coupée.
 
 Statut inchangé : **Proposé**.
+
+*Correction du 2026-12-04, 16:46Z, sur avis du conseiller* : « yarn ne joint qu'un registre en boucle locale » est trop fort.
+yarn y est **dirigé** par son `.yarnrc.yml` réécrit ; rien ne l'empêche de joindre autre chose dans un pod, et corepack
+télécharge yarn lui-même. Les 3 zips de paquets conditionnels n'ont pas de somme dans `yarn.lock` : leur preuve remonte à
+l'empreinte de l'archive, donnée par le complément (premier usage), et yarn ne les contrôle pas à la construction. La porte
+de `yarn.lock` lit désormais le verrou comme un document YAML et refuse toute entrée hors des formes exactes admises
+(`npm:` sans suffixe, `workspace:`, correctifs intégrés à yarn). Statut inchangé : **Proposé**.

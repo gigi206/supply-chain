@@ -58,45 +58,77 @@ type yarnLock struct {
 	conditional []string        // zip name prefixes of the conditional entries without checksum
 }
 
-var reLockResolution = regexp.MustCompile(`(?m)^  resolution: "(.*)"$`)
+// Exact forms of a yarn.lock resolution that closure lets yarn read; anything else, unreadable entries included, is refused
+// (an entry the gate could not read would still reach yarn).
+var (
+	reIdent     = `(?:@[A-Za-z0-9][A-Za-z0-9._~-]*/)?[A-Za-z0-9._~-][A-Za-z0-9._~-]*`
+	reVersion   = `[0-9A-Za-z][0-9A-Za-z.+_-]*`
+	reNpm       = regexp.MustCompile(`^(` + reIdent + `)@npm:(` + reVersion + `)$`)
+	reWorkspace = regexp.MustCompile(`^(` + reIdent + `)@workspace:[A-Za-z0-9._/-]+$`)
+	// yarn's own built-in compatibility patches only (no patch file of the project)
+	rePatch = regexp.MustCompile(`^(` + reIdent + `)@patch:(` + reIdent + `)@npm%3A(` + reVersion + `)#optional!builtin<compat/[a-z-]+>::version=(` + reVersion + `)&hash=[0-9a-f]+$`)
+	reSum   = regexp.MustCompile(`^[0-9a-z]+/([0-9a-f]{128})$`)
+)
 
-// readYarnLock checks the protocols of every resolution and collects the checksums.
+// readYarnLock reads yarn.lock as the YAML document it is, checks the resolution of every entry against the exact forms
+// allowed, and collects the checksums.
 func readYarnLock(dir string) (*yarnLock, error) {
-	b, err := os.ReadFile(filepath.Join(dir, "yarn.lock"))
+	t, err := common.Text(filepath.Join(dir, "yarn.lock"))
 	if err != nil {
 		return nil, fail(codeRejected, "yarn: %v", err)
 	}
+	v, err := yamlstrict.Read(t)
+	if err != nil {
+		return nil, fail(codeRejected, "yarn: yarn.lock: %v", err)
+	}
+	doc, ok := v.(*value.Object)
+	if !ok || !doc.A("__metadata") {
+		return nil, fail(codeRejected, "yarn: yarn.lock: Yarn 2+ document expected")
+	}
 	l := &yarnLock{sums: map[string]bool{}}
-	for _, block := range strings.Split(string(b), "\n\n") {
-		m := reLockResolution.FindStringSubmatch(block)
-		if m == nil {
+	for _, k := range doc.Keys() {
+		if k == "__metadata" {
 			continue
 		}
-		r := m[1]
-		name, rest := splitIdent(r)
-		proto, _, ok := strings.Cut(rest, ":")
+		e, ok := doc.Get(k).(*value.Object)
 		if !ok {
-			return nil, fail(codeRejected, "yarn: unreadable resolution %s", r)
+			return nil, fail(codeRejected, "yarn: yarn.lock: entry %q is not a mapping", k)
 		}
-		switch proto {
-		case "npm", "workspace":
-		case "patch":
-			if !strings.Contains(rest, "@npm%3A") {
-				return nil, fail(codeUnsupported, "yarn: %s: patch over a non-npm package is not served", r)
+		r, ok := e.Get("resolution").(string)
+		if !ok {
+			return nil, fail(codeRejected, "yarn: yarn.lock: entry %q has no readable resolution", k)
+		}
+		var name, version string
+		switch {
+		case reNpm.MatchString(r):
+			m := reNpm.FindStringSubmatch(r)
+			name, version = m[1], m[2]
+		case reWorkspace.MatchString(r):
+		case rePatch.MatchString(r):
+			m := rePatch.FindStringSubmatch(r)
+			if m[1] != m[2] || m[3] != m[4] {
+				return nil, fail(codeUnsupported, "yarn: %s: patch of another package or version", r)
 			}
 		default:
-			return nil, fail(codeUnsupported, "yarn: %s: protocol %s: is not served by closure (only npm:, workspace:, patch: over npm:)", r, proto)
+			proto := "unknown"
+			if _, rest := splitIdent(r); strings.Contains(rest, ":") {
+				proto, _, _ = strings.Cut(rest, ":")
+			}
+			return nil, fail(codeUnsupported, "yarn: %s: protocol %s: is not served by closure (only npm:, workspace:, yarn's built-in patch:)", r, proto)
 		}
 		sum := ""
-		for _, line := range strings.Split(block, "\n") {
-			if s, ok := strings.CutPrefix(strings.TrimSpace(line), "checksum: "); ok {
-				_, sum, _ = strings.Cut(s, "/")
+		if c, ok := e.Lookup("checksum"); ok {
+			s, _ := c.(string)
+			m := reSum.FindStringSubmatch(s)
+			if m == nil {
+				return nil, fail(codeRejected, "yarn: %s: unreadable checksum", r)
 			}
+			sum = m[1]
 		}
-		if sum != "" {
+		switch {
+		case sum != "":
 			l.sums[sum] = true
-		} else if proto == "npm" && strings.Contains(block, "\n  conditions: ") {
-			version := strings.TrimPrefix(rest, "npm:")
+		case name != "" && e.A("conditions"):
 			l.conditional = append(l.conditional, strings.ReplaceAll(name, "/", "-")+"-npm-"+version+"-")
 		}
 	}
