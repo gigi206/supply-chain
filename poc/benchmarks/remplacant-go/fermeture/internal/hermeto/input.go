@@ -162,6 +162,10 @@ func ParseInput(pkg, source string) (*Request, error) {
 			p.Set("type", t)
 		}
 		switch typ {
+		case "x-uv":
+			// the tool's env writes no uv settings (Hermeto: UV_OFFLINE, UV_FIND_LINKS, UV_FROZEN, uv.lock rewritten): refused
+			// rather than a closure uv could not use (uv not measured: not installed on the bench host)
+			return nil, fail(codeUnsupported, "x-uv: not served by closure (no uv settings written)")
 		case "pnpm":
 			// measured on 04/12/2026 (verdicts-e-types.md): pnpm 12 takes neither a file: registry nor archives named in the
 			// lockfile; serving it needs an HTTP registry, which the tool does not provide (owner's decision pending)

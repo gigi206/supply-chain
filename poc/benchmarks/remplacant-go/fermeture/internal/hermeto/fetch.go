@@ -137,6 +137,9 @@ func FetchDeps(req *Request, source, output, sbomType string, settings closure.S
 		return fail(codeRejected, "%d packages refused (see the log and closure.json)", n)
 	}
 	log("INFO", "%d files verified, %d components, %d edges", len(r.F.Files), len(r.Model.Components), len(r.Model.Links))
+	if err := genericLayout(output); err != nil {
+		return err
+	}
 	summaries, err := rpmRepodata(output)
 	if err != nil {
 		return err
@@ -354,4 +357,36 @@ func injectCopies(output, source string, ps []lockfiles.Package) ([][2]string, e
 		r = append(r, [2]string{filepath.Join(source, rel), strings.ReplaceAll(string(b), output, Placeholder)})
 	}
 	return r, nil
+}
+
+// genericLayout gives the generic artifacts Hermeto's path, deps/generic/<file>, which Containerfiles read literally
+// (Hermeto's generic_e2e: "cp -r /tmp/hermeto-output/deps/generic/ /deps"): a hard link to each verified file of
+// deps/files/, re-checked against closure.json first.
+func genericLayout(output string) error {
+	fs, err := environment.ReadClosure(output)
+	if err != nil {
+		return err
+	}
+	for _, f := range fs {
+		parts := strings.Split(f.Path, "/")
+		if len(parts) != 2 || parts[0] != "files" {
+			continue
+		}
+		src := filepath.Join(output, "deps", "files", parts[1])
+		b, err := os.ReadFile(src)
+		if err != nil {
+			return err
+		}
+		if digest.SHA256(b) != f.SHA256 {
+			return fail(codeRejected, "%s: sha256 differs from closure.json", f.Path)
+		}
+		d := filepath.Join(output, "deps", "generic")
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			return err
+		}
+		if err := os.Link(src, filepath.Join(d, parts[1])); err != nil {
+			return err
+		}
+	}
+	return nil
 }

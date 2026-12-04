@@ -64,6 +64,7 @@ mkdir -p "$D/bin-hermeto" && ln -s "$D/bin/closure" "$D/bin-hermeto/hermeto"
 for f in spdx cyclonedx; do echo "== sample-app $f"; bash "$BANC/konflux_e2e.sh" "$D/bin-hermeto" "$D/konflux/e2e-$f" $f; done 2>&1 | tee "$D/konflux-e2e.txt"
 for f in spdx cyclonedx; do echo "== rpm $f"; bash "$BANC/konflux_rpm.sh" "$D/bin-hermeto" "$D/konflux/rpm-$f" $f | grep -vE '^(\[|baseurl|gpgcheck|$)'; done 2>&1 | tee "$D/konflux-rpm.txt"
 bash "$BANC/konflux_maven.sh" "$D/bin-hermeto" "$D/konflux/maven" 2>&1 | tee "$D/konflux-maven.txt"
+bash "$BANC/konflux_generic.sh" "$D/bin-hermeto" "$D/konflux/generic" 2>&1 | tee "$D/konflux-generic.txt"
 bash "$BANC/konflux_temoins.sh" "$D/bin-hermeto" "$D/konflux/temoins" 2>&1 | tee "$D/konflux-temoins.txt"
 # SPDX et CycloneDX de toutes les sorties
 python3 -I "$BANC/spdx_controle.py" "$SPDX_LISTE" "$D"/f/go-*/bom.spdx.json "$D/deb/bom.spdx.json" "$D/rpm/bom.spdx.json" > "$D/spdx.txt"; tail -1 "$D/spdx.txt"

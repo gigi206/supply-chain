@@ -63,6 +63,7 @@ func TestParseInput(t *testing.T) {
 		{`{"packages": []}`, codeInvalid},
 		{`{"packages": [{"type": "gomod"}], "flags": ["other"]}`, codeInvalid},
 		{`{"type": "pnpm"}`, codeUnsupported},
+		{`{"type": "x-uv"}`, codeUnsupported},
 		{`{"type": "rpm", "options": {"ssl": {"client_cert": "c", "client_key": "k"}}}`, codeUnsupported},
 		{`{"type": "rpm", "binary": {"arch": "x86_64"}}`, codeUnsupported},
 		{`[{"type": "gomod"}, {"type": "gomod", "path": ".", "x": 1}]`, codeInvalid},

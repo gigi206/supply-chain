@@ -39,6 +39,25 @@ et lit son origine (`git fetch origin`). La source est un dépôt d'un commit, l
 | Maven (`maven_e2e`, `x-maven`) | complément lu depuis `closure-supplement.json` dans les sources ; sortie **déplacée** vers le point de montage annoncé ; « Loaded 1008 trusted checksums », BUILD SUCCESS ; témoin (jar embarqué changé après `generate-env`) refusé : « Checksum validation failed » |
 | Témoins | 4 sur 4 font échouer le prefetch **sans laisser de `bom.json`** : mandataire posé, type pnpm, clé inconnue, rpm altéré dans le cache |
 
+## Après relecture du conseiller (14:48Z à 14:55Z)
+
+- **x-uv** : la façade l'acceptait, mais `env` n'écrit aucun réglage uv (Hermeto : `UV_OFFLINE`, `UV_FIND_LINKS`,
+  `UV_FROZEN`, `uv.lock` réécrit) : le prefetch aurait réussi avec une sortie inutilisable. uv n'est pas installé sur l'hôte,
+  donc non mesurable : `x-uv` est désormais refusé par son nom.
+- **generic** : l'outil range les artefacts sous `deps/files/`, alors que les Containerfiles lisent `deps/generic/<fichier>`
+  par chemin littéral (`generic_e2e` de Hermeto : `cp -r /tmp/hermeto-output/deps/generic/ /deps`). La façade pose
+  `deps/generic/<fichier>` en lien dur vers le fichier vérifié. Banc [banc/konflux_generic.sh](banc/konflux_generic.sh) :
+  prefetch code 0, et dans un conteneur sans réseau la somme de `deps/generic/is-number-7.0.0.tgz` est celle du verrou.
+- **Portée** : par la façade, les types mesurés sont gomod, npm, rpm, x-maven et generic. pip, bundler, cargo et yarn 1 ne
+  sont passés que par le `env` propre de l'outil (pièce E). La façade les accepte sans essai par konflux-build-cli :
+  « remplace Hermeto » n'est établi que pour les cinq types mesurés.
+- **Variables** : la construction reçoit 11 variables pour sample-app, contre 5 chez Hermeto (`GOFLAGS=-mod=readonly`,
+  `GOTOOLCHAIN=local`, `npm_config_offline=true`…). Ce sont des contraintes en plus sur le Containerfile de l'utilisateur.
+- **mobster** : le chemin de fusion (`--from-syft` + `--from-hermeto`) est mesuré ; l'appariement contextuel
+  (`--contextualize`), le seul endroit où la marque `hermeto:found_by` agit, n'est pas lancé.
+- **deb** : ce n'est pas un type Hermeto ; la façade le refuse comme entrée invalide. L'ouvrir changerait l'entrée au-delà
+  du contrat de Hermeto : décision du propriétaire.
+
 ## Défauts trouvés et corrigés en route
 
 - Doublons d'entrée comparés en JSON brut : Hermeto juge `{"type": "gomod"}` et `{"type": "gomod", "path": "."}` égaux.

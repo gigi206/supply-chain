@@ -100,13 +100,14 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   `O/bom.json` in Hermeto's shape for mobster (`hermeto:found_by` marker byte for byte, empty-named SPDX root, one purl per
   package; tool name "closure"). It writes the rpm repodata with relative locations, prepares the environment once (`env`
   without rpm, `inject` on copies of the lockfiles) and stores it in `O/.build-config.json` with the output directory
-  replaced by `${output_dir}`. A binary or compressed file holding the output directory refuses the run.
+  replaced by `${output_dir}`. A binary or compressed file holding the output directory refuses the run. Generic
+  artifacts also get Hermeto's path, `deps/generic/<file>` (hard links), which Containerfiles read literally.
 - **generate-env** and **inject-files** only read `.build-config.json`: they replace `${output_dir}` by `--for-output-dir`
   (literally, once), write the variables (shell quoting of Python's `shlex.quote`, JSON list of `{name, value}`) or the
   files, and `deps/rpm/<arch>/repos.d/hermeto.repo` (`baseurl`, `gpgcheck = 1`, the input's `options.dnf` first).
 - **Supplement and settings**: a package's supplement is `closure-supplement.json` next to its lockfile, in the sources;
   the reviewed settings are the `closure:` section of `--config-file`, never in the sources (owner's decisions, 04/12/2026).
-- **Refused, by name**: pnpm (needs an HTTP registry), yarn 2+, rpm `options.ssl` and architecture filters, bundler binary
+- **Refused, by name**: pnpm (needs an HTTP registry), x-uv (the tool writes no uv settings), yarn 2+, rpm `options.ssl` and architecture filters, bundler binary
   gems, a generic lockfile other than `artifacts.lock.yaml`, `gomod.environment_variables`, and any registry proxy
   (`HERMETO_*__PROXY_URL`, `<manager>.proxy_url`): the owner decided to honour it; not implemented yet. Output and mount
   directories must be made of `[A-Za-z0-9._/-]`. `--mode permissive` is run as strict. `CLOSURE_CACHE` names the tool's
