@@ -59,3 +59,6 @@
 15 correction pods-isolation et K1 complété	2026-12-04T16:52:39Z	lectures ajoutées (pods de sc-stockage, réseau, quotas, disques, udev, tailles d images, code de Rook), L9 à L12
 15 K1 accord	2026-12-04T17:24:58Z	« Lance », heure du message dans le journal de la session
 15 K1 script	2026-12-04T17:25:59Z	k1-lecture.sh
+15 K1 passage	2026-12-04T17:26:07Z	
+15 K1 passage fait	2026-12-04T17:26:20Z	fin du journal code, code 0
+15 K1 résultats écrits	2026-12-04T17:27:06Z	prédictions, README, docs/03 (ligne 40 en place), index des ADR, statut racine

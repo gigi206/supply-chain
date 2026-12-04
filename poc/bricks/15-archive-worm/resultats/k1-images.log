@@ -1,0 +1,16 @@
+# k1-lecture.sh images, 2026-12-04T17:26:12Z
+## docker.io/rook/ceph:v1.21.3
+  descripteur : application/vnd.docker.distribution.manifest.list.v2+json, sha256:3956e9b95a3c1803e5ae5db12d28b61f937faba753fcc50c3d068e08a1f0ecbe, 685 octets
+  plateformes : linux/amd64, linux/arm64
+  referrers OCI : 2
+  manifeste amd64 : sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc ; couches : 8 ; taille des couches : 565507184 octets
+  étiquettes : 8199 ; objets cosign (sha256-*, .sig, .att, .sbom) : 48 ; erreur : 
+  hôtes joints pour docker.io (noms seulement, d'après le mode débogage d'oras) :
+    https://auth.docker.io
+    https://registry-1.docker.io
+## quay.io/ceph/ceph:v20.2.5
+  descripteur : application/vnd.oci.image.index.v1+json, sha256:4337ac8ac81d40df136e5eac92ca53bb52360a5e039f3d1f7935e729eb5ef42c, 491 octets
+  plateformes : linux/amd64, linux/arm64
+  referrers OCI : 0
+  manifeste amd64 : sha256:b2f0255d0e2626473e72f2ded7e67dfaf546272f1c6fa699e1aaffce288b6e57 ; couches : 3 ; taille des couches : 545162973 octets
+# fin images, 2026-12-04T17:26:18Z

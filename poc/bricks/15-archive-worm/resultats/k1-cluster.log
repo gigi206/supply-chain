@@ -1,0 +1,101 @@
+# k1-lecture.sh cluster, 2026-12-04T17:26:10Z
+## nœuds (nom, zone, taints, mémoire allouable et capacité)
+  sc-build	zone=build	taints=zone=build:NoSchedule	allouable=10189584Ki	capacité=10189584Ki	noyau=6.12.113+deb13-amd64
+  sc-confiance	zone=confiance	taints=	allouable=12254484Ki	capacité=12254484Ki	noyau=6.12.113+deb13-amd64
+  sc-stockage	zone=stockage	taints=	allouable=6074176Ki	capacité=6074176Ki	noyau=6.12.118+deb13-amd64
+## pods de sc-stockage (espace/nom, demandes et limites de mémoire de ses conteneurs)
+  kube-system/cilium-dxrws	demandes=-	limites=-
+  kube-system/rke2-coredns-rke2-coredns-746f455775-t7hqp	demandes=128Mi	limites=128Mi
+## espaces et étiquettes Pod Security
+  bancc	enforce=privileged
+  builds	audit=restricted,audit-version=latest,enforce=restricted,enforce-version=latest,warn=restricted,warn-version=latest
+  cilium-secrets	
+  declencheurs	enforce=restricted,enforce-version=latest
+  default	
+  horodatage	enforce=restricted,enforce-version=latest
+  kube-node-lease	
+  kube-public	
+  kube-system	
+  kyverno	
+  livraison	enforce=restricted,enforce-version=latest
+  local-path-storage	enforce=privileged
+  observabilite	
+  openbao	enforce=restricted,enforce-version=latest
+  porte	enforce=restricted,enforce-version=latest
+  scan	enforce=restricted,enforce-version=latest
+  tekton-chains	
+  tekton-pipelines	enforce=restricted
+  tekton-pipelines-resolvers	enforce=restricted
+  tsa	enforce=restricted,enforce-version=latest
+## politiques de Kyverno (ValidatingPolicy) : nom, actions, espaces visés ou exclus
+  espace-default-interdit	Deny	In default
+  images-zot-par-digest	Deny	NotIn kube-system,kube-public,kube-node-lease,kyverno,local-path-storage
+[ligne masquée : motif jeton|token]
+  limites-obligatoires	Deny	NotIn kube-system,kube-public,kube-node-lease,kyverno,local-path-storage
+  pods-isolation	Deny	
+  stepactions-interdites	Deny	
+  tekton-references	Deny	
+  zone-build	Deny	In builds
+  zone-confiance	Deny	In openbao,tekton-chains,tekton-pipelines,tekton-pipelines-resolvers,tsa,horodatage,declencheurs,porte,scan
+## autres politiques de Kyverno (ClusterPolicy) et politiques d'admission natives (noms)
+[ligne masquée : motif jeton|token]
+  ValidatingAdmissionPolicy tekton-controleurs-builds
+  ValidatingAdmissionPolicy webhooks-triggers
+## filtres de ressources de Kyverno (ConfigMap kyverno, clé resourceFilters, entrées citant un espace)
+  */*,kyverno,*
+   Event,*,*
+   */*,kube-system,*
+   Node,*,*
+   Node/?*,*,*
+   APIService,*,*
+   APIService/?*,*,*
+[ligne masquée : motif jeton|token]
+   SubjectAccessReview,*,*
+   SelfSubjectAccessReview,*,*
+   Binding,*,*
+   Pod/binding,*,*
+   ReplicaSet,*,*
+   ReplicaSet/?*,*,*
+   EphemeralReport,*,*
+   ClusterEphemeralReport,*,*
+   ClusterRole,*,kyverno:admission-controller
+   ClusterRole,*,kyverno:admission-controller:core
+   ClusterRole,*,kyverno:admission-controller:additional
+   ClusterRole,*,kyverno:background-controller
+sed: couldn't flush stdout: Broken pipe
+## politiques réseau (espace/nom)
+  NetworkPolicy builds/builder-sans-sortie
+  NetworkPolicy builds/construction-deb-sans-sortie
+  NetworkPolicy builds/construction-racine-rpm-sans-sortie
+  NetworkPolicy builds/construction-rpm-sans-sortie
+  NetworkPolicy builds/construction-sans-sortie
+  NetworkPolicy declencheurs/rattrapage
+  NetworkPolicy default/default-network-policy
+  NetworkPolicy horodatage/horodatage
+  NetworkPolicy kube-public/default-network-policy
+  NetworkPolicy kube-system/default-network-dns-policy
+  NetworkPolicy kube-system/default-network-ingress-policy
+  NetworkPolicy kube-system/default-network-ingress-webhook-policy
+  NetworkPolicy kube-system/default-network-metrics-server-policy
+  NetworkPolicy kube-system/default-network-policy
+  NetworkPolicy kube-system/default-network-snapshot-validation-webhook-policy
+  NetworkPolicy kube-system/default-network-traefik-policy
+  NetworkPolicy openbao/openbao
+  NetworkPolicy porte/porte
+  NetworkPolicy scan/scan
+  NetworkPolicy tsa/timestamp-authority
+  CiliumNetworkPolicy builds/builds-sans-internet
+  CiliumNetworkPolicy builds/prefetch-deb-sortie
+  CiliumNetworkPolicy builds/prefetch-racine-rpm-sortie
+  CiliumNetworkPolicy builds/prefetch-rpm-sortie
+  CiliumNetworkPolicy builds/prefetch-sortie
+  CiliumClusterwideNetworkPolicy espaces-sans-politique	nodeSelector=false	endpointSelector={"matchExpressions":[{"key":"k8s:io.kubernetes.pod.namespace","operator":"In","v
+  CiliumClusterwideNetworkPolicy hote-commun	nodeSelector=true	endpointSelector={}
+  CiliumClusterwideNetworkPolicy hote-confiance	nodeSelector=true	endpointSelector={}
+  CiliumClusterwideNetworkPolicy hote-stockage	nodeSelector=true	endpointSelector={}
+  CiliumClusterwideNetworkPolicy intercepteurs-declencheurs	nodeSelector=false	endpointSelector={"matchLabels":{"k8s:app":"tekton-triggers-core-interceptors","k8s:io.kubernetes
+## quotas et plages de limites (espace/nom)
+## Rook : espace rook-ceph, ressources ceph.rook.io
+  espace rook-ceph : absent
+  CRD ceph.rook.io : 0
+# fin cluster, 2026-12-04T17:26:12Z

@@ -34,3 +34,31 @@ Quatre lectures, **rien d'écrit nulle part** :
 
 - Aucun comportement de Rook ni de Ceph ; rien n'est posé.
 - Les nœuds `sc-confiance` et `sc-build` ne sont lus que par `kubectl` (pas de ssh).
+
+## Résultats (« Lance », 2026-12-04T17:24:58Z ; passage de 17:26:10Z à 17:26:20Z, code 0)
+
+Journaux : [`cluster`](k1-cluster.log), [`noeud`](k1-noeud.log), [`images`](k1-images.log), [`code`](k1-code.log), par [`k1-lecture.sh`](../k1-lecture.sh), commité avant le passage (`819c12c4`). D'un trait, sans reprise ; rien d'écrit. Quatre lignes du journal `cluster` sont masquées par le filtre « jeton|token » (noms comme `jeton-compte-default` ou `TokenReview`). Le journal `cluster` porte un « Broken pipe » de `sed` : la liste des filtres de Kyverno est coupée à 20 lignes par `head`, comme prévu.
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| L1 | **Tenue** | Ni espace `rook-ceph`, ni ressource `ceph.rook.io` (0) |
+| L2 | **Tenue** | `sc-stockage` : 6 074 176 Kio allouables (5,79 Gio) ; pods : `cilium` (sans demande) et `coredns` (128 Mio) |
+| L3 | **Fausse** | `free -m` : 5 931 Mio au total, **4 156 Mio disponibles** (217 libres, 4 209 en cache), pas de swap |
+| L4 | **Tenue** | `rbd.ko.xz` présent pour le noyau `6.12.118+deb13-amd64`, non chargé |
+| L5 | **Tenue** | Un seul disque, `vda` de 30 Go (`vda1` en ext4) : **aucun disque brut** ; 14 Go libres sur `/`, où sont aussi `/var/lib/rancher` et `/var/lib/zot` |
+| L6 | **Tenue** | En service : `limites-obligatoires`, `images-zot-par-digest`, `zone-confiance`, `zone-build`, et aussi `pods-isolation`, `espace-default-interdit`, `stepactions-interdites`, `tekton-references` (une ligne masquée) ; `pods-isolation` sans sélecteur d'espace |
+| L7 | **Fausse** | `bancc` et `local-path-storage` portent `enforce=privileged` |
+| L8 | **Fausse en partie** | Liste de manifestes multi-architecture (amd64, arm64), mais **2 referrers OCI** et **48 étiquettes d'objets cosign** parmi 8 199 : des signatures ou attestations existent peut-être pour Rook (non lues) |
+| L9 | **Tenue** | `osd/spec.go` : `privileged := true` (ligne 368, « We cannot go un-privileged until we have a bindmount for logs and crash »), volume `hostPath` `/dev` (ligne 208) et `/run/udev` (ligne 807) ; conteneurs `PrivilegedContext(true)` (lignes 831 à 1385) |
+| L10 | **En partie** | Politiques réseau par espace ; `CiliumClusterwideNetworkPolicy` : `espaces-sans-politique` (sélecteur d'espaces par liste, coupé dans le journal), trois politiques d'hôte (`hote-commun`, `hote-confiance`, `hote-stockage`) et `intercepteurs-declencheurs`. Qu'un espace neuf échappe à `espaces-sans-politique` n'est pas lu |
+| L11 | **Tenue** | Couches amd64 : `rook/ceph` 565 507 184 octets (8 couches), `ceph/ceph` 545 162 973 octets (3 couches) : **1,11 Go** ensemble |
+| L12 | **Tenue** | `systemd-udevd` actif |
+
+**Hôtes joints pour `docker.io`** (noms relevés par le mode débogage d'oras) : `auth.docker.io` et `registry-1.docker.io`.
+
+**Constats**
+- **Mécanisme d'exclusion lu** : les filtres de Kyverno (`resourceFilters`) contiennent `*/*,kube-system,*` et `*/*,kyverno,*` : aucune politique de Kyverno ne s'applique dans `kube-system`, qui est aussi exempté de Pod Security. **Rook dans `kube-system` ne demande donc aucun changement de politique**, mais il y échappe aussi à `images-zot-par-digest` et `limites-obligatoires`. Dans un espace `rook-ceph`, il faudrait l'étiquette `privileged`, **une exclusion de `pods-isolation`** (OSD privilégiés, `hostPath`), des images dans Zot et des limites.
+- **Mémoire de `sc-stockage`** : 4,1 Gio disponibles (cache compris) pour un essai que `cluster-test.yaml` règle à 1 Gio par OSD ; Forgejo et Zot tournent hors des pods.
+- **Disque** : aucun disque brut ; 14 Go libres sur le disque système. K4 devra ajouter un disque.
+- `sc-stockage` tourne sur le noyau `6.12.118`, les deux autres nœuds sur `6.12.113`.
+

@@ -1,0 +1,76 @@
+# k1-lecture.sh code, 2026-12-04T17:26:18Z
+## rook/rook à v1.21.3 : privileged et hostPath dans les spécifications des pods (toutes les lignes)
+  pkg/operator/ceph/cluster/osd/spec.go (1467 lignes) : 31 lignes du motif
+    89:// This is mainly because in https://github.com/rook/rook/commit/ae8dcf7cc3b51cf8ca7da22f48b7a58887536c4f we switched to use HostPath to store the OSD data
+    90:// Since HostPath is not ephemeral, the block file must be re-hydrated each time the deployment starts
+    163:	// When running on PVC, the OSDs don't need a bindmount on dataDirHostPath, only the monitors do
+    164:	dataDirHostPath := c.spec.DataDirHostPath
+    166:		dataDirHostPath = ""
+    168:	volumes := controller.PodVolumes(provisionConfig.DataPathMap, dataDirHostPath, c.spec.DataDirHostPath, false)
+    208:		devVolume := v1.Volume{Name: "devices", VolumeSource: v1.VolumeSource{HostPath: &v1.HostPathVolumeSource{Path: "/dev"}}}
+    217:		volumes = append(volumes, getPVCOSDVolumes(&osdProps, c.spec.DataDirHostPath, c.clusterInfo.Namespace, false)...)
+    364:	// We cannot go un-privileged until we have a bindmount for logs and crash
+    365:	// OpenShift requires privileged containers for that
+    366:	// If we remove those OSD on PVC with raw mode won't need to be privileged
+    368:	privileged := true
+    372:		Privileged:             &privileged,
+    485:		activateOSDVolume, activateOSDContainer := c.getActivateOSDInitContainer(c.spec.DataDirHostPath, c.clusterInfo.Namespace, osdID, *osd, osdProps)
+    489:		initContainers = append(initContainers, c.getExpandInitContainer(osdProps, c.spec.DataDirHostPath, c.clusterInfo.Namespace, osdID, *osd))
+    769:	// We need to use hostPath for the same reason as written in the comment of getDataBridgeVolumeSource()
+    771:	hostPathType := v1.HostPathDirectoryOrCreate
+    773:		HostPath: &v1.HostPathVolumeSource{
+    779:			Type: &hostPathType,
+    807:	udevVolume := v1.Volume{Name: "udev", VolumeSource: v1.VolumeSource{HostPath: &v1.HostPathVolumeSource{Path: "/run/udev"}}}
+    831:		SecurityContext: controller.PrivilegedContext(true),
+    857:// Currently we can't mount a block mode pv directly to a privileged container
+    858:// So we mount it to a non privileged init container and then copy it to a common directory mounted inside init container
+    859:// and the privileged provision container.
+    942:		SecurityContext: controller.PrivilegedContext(true),
+    1215:		SecurityContext: controller.PrivilegedContext(true),
+    1244:		SecurityContext: controller.PrivilegedContext(true),
+    1265:		SecurityContext: controller.PrivilegedContext(true),
+    1293:		SecurityContext: controller.PrivilegedContext(true),
+    1324:		SecurityContext: controller.PrivilegedContext(true),
+    1385:		SecurityContext: controller.PrivilegedContext(true),
+  pkg/operator/ceph/cluster/mon/spec.go (577 lignes) : 10 lignes du motif
+    217:		Volumes:            controller.DaemonVolumesBase(monConfig.DataPathMap, keyringStoreName, c.spec.DataDirHostPath),
+    283:		controller.DaemonVolumeMounts(monConfig.DataPathMap, keyringStoreName, c.spec.DataDirHostPath),
+    305:		VolumeMounts:    controller.DaemonVolumeMounts(monConfig.DataPathMap, keyringStoreName, c.spec.DataDirHostPath),
+    337:		VolumeMounts:    controller.DaemonVolumeMounts(monConfig.DataPathMap, keyringStoreName, c.spec.DataDirHostPath),
+    423:	dataDirHostPath := c.spec.DataDirHostPath
+    425:		dataDirHostPath,
+    426:		dataDirRelativeHostPath(monConfig.DaemonName),
+    432:	drbdParams, err := c.buildFloatingMonTemplateParams(floating, monConfig, dataPathMap, dataDirHostPath)
+    469:	dataDirHostPath string,
+    494:	p["HOST_SOCKET_DIR"] = path.Join(dataDirHostPath, "exporter")
+  pkg/operator/ceph/controller/spec.go (1112 lignes) : 29 lignes du motif
+    198:func PodVolumes(dataPaths *opconfig.DataPathMap, dataDirHostPath string, exporterHostPath string, confGeneratedInPod bool) []v1.Volume {
+    200:	if dataDirHostPath != "" {
+    201:		dataDirSource = v1.VolumeSource{HostPath: &v1.HostPathVolumeSource{Path: dataDirHostPath}}
+    203:	hostPathType := v1.HostPathDirectoryOrCreate
+    204:	sockDirSource := v1.VolumeSource{HostPath: &v1.HostPathVolumeSource{Path: path.Join(exporterHostPath, daemonSocketsSubPath), Type: &hostPathType}}
+    246:func DaemonVolumesBase(dataPaths *opconfig.DataPathMap, keyringResourceName string, dataDirHostPath string) []v1.Volume {
+    255:	if dataDirHostPath != "" {
+    256:		hostPathType := v1.HostPathDirectoryOrCreate
+    257:		src := v1.VolumeSource{HostPath: &v1.HostPathVolumeSource{Path: path.Join(dataDirHostPath, daemonSocketsSubPath), Type: &hostPathType}}
+    279:// DaemonVolumesDataHostPath returns HostPath volume source for daemon container
+    281:func DaemonVolumesDataHostPath(dataPaths *opconfig.DataPathMap) []v1.Volume {
+    291:		src = v1.VolumeSource{HostPath: &v1.HostPathVolumeSource{Path: dataPaths.HostDataDir}}
+    309:func DaemonVolumes(dataPaths *opconfig.DataPathMap, keyringResourceName string, dataDirHostPath string) []v1.Volume {
+    310:	vols := DaemonVolumesBase(dataPaths, keyringResourceName, dataDirHostPath)
+    311:	vols = append(vols, DaemonVolumesDataHostPath(dataPaths)...)
+    318:func DaemonVolumeMounts(dataPaths *opconfig.DataPathMap, keyringResourceName string, dataDirHostPath string) []v1.VolumeMount {
+    323:	if dataDirHostPath != "" {
+    658:				HostPath: &v1.HostPathVolumeSource{Path: hostLogDir},
+    664:				HostPath: &v1.HostPathVolumeSource{Path: hostCrashDir},
+    765:func HostPathRequiresPrivileged() bool {
+    766:	return os.Getenv("ROOK_HOSTPATH_REQUIRES_PRIVILEGED") == "true"
+    775:	privileged := HostPathRequiresPrivileged()
+    778:		Privileged: &privileged,
+    806:// PrivilegedContext returns a privileged Pod security context
+    807:func PrivilegedContext(runAsRoot bool) *v1.SecurityContext {
+    808:	privileged := true
+    812:		Privileged: &privileged,
+    880:		VolumeMounts:    DaemonVolumeMounts(opconfig.NewDatalessDaemonDataPathMap(ns, c.DataDirHostPath), "", c.DataDirHostPath),
+    901:		VolumeMounts:    DaemonVolumeMounts(opconfig.NewDatalessDaemonDataPathMap(ns, c.DataDirHostPath), "", c.DataDirHostPath),
+# fin code, 2026-12-04T17:26:20Z

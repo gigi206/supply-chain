@@ -162,6 +162,16 @@ Accord : « Relevé Rook (Recommandé) », réponse du propriétaire à 2026-12-
 - **Kyverno** ([`durcissement.yaml`](../08c-durcissement/politiques/kyverno/durcissement.yaml)) : `limites-obligatoires` (limites sur chaque pod) et **`images-zot-par-digest`** (toute image tirée de Zot par digest) s'appliquent à tout espace hors `kube-system`, `kube-public`, `kube-node-lease`, `kyverno` et `local-path-storage`. Rook dans le cluster demanderait donc soit **des copies des images dans le vrai Zot** (accord nommé), soit **une exclusion de ces politiques** (changement de politique du cluster).
 - **Nœuds** : `sc-stockage` porte `zone=stockage` sans taint (doc 02 : l'archive est dans la zone Stockage), mais n'a que 6 Gi et sert Forgejo et Zot ; `sc-build` est la zone hostile (`zone-build`) ; `sc-confiance` est réservé aux espaces de confiance par `zone-confiance`, dont l'espace de Rook ne fait pas partie.
 
+## K1 fait (04/12/2026) : lecture groupée
+
+Accord : « Lance », réponse du propriétaire à 2026-12-04T17:24:58Z. Script [`k1-lecture.sh`](k1-lecture.sh) commité avant le passage (`819c12c4`) ; passage de 17:26:10Z à 17:26:20Z, code 0 ; rien d'écrit ; détail dans les [prédictions et résultats](resultats/k1-predictions.md) (L1 à L12 : 8 tenues, L3 et L7 fausses, L8 fausse en partie, L10 en partie).
+
+- **Rook absent** du cluster.
+- **`sc-stockage`** : 5,79 Gio allouables, 4,1 Gio disponibles (cache compris), seuls `cilium` et `coredns` (128 Mio) y tournent en pods ; **aucun disque brut** (un seul `vda` de 30 Go, 14 Go libres) ; module `rbd` présent, non chargé ; udev actif ; noyau `6.12.118` (les autres nœuds en `6.12.113`).
+- **Rook demande bien des OSD privilégiés** (`osd/spec.go`, ligne 368) et des volumes `hostPath` (`/dev`, `/run/udev`, `/var/lib/rook`).
+- **Exclusions lues** : les filtres de Kyverno écartent `kube-system` de toutes ses politiques, et Pod Security l'exempte. Rook dans `kube-system` : aucun changement de politique, mais il échappe aussi à `images-zot-par-digest` et `limites-obligatoires`. Rook dans `rook-ceph` : étiquette `privileged`, **exclusion de `pods-isolation`**, images dans Zot, limites.
+- **Images** : `rook/ceph:v1.21.3` (`sha256:3956e9b9…`, 2 referrers OCI et 48 étiquettes d'objets cosign dans le dépôt : signatures possibles, non lues) et `ceph/ceph:v20.2.5` (`sha256:4337ac8a…`, sans signature trouvée) ; 1,11 Go de couches amd64 ensemble. `docker.io` passe par `auth.docker.io` et `registry-1.docker.io`.
+
 ## Recommandation (proposée le 2026-12-04T16:47:00Z, relue par le conseiller ; aucune décision)
 
 **Rook dans le cluster existant maintenant ; une seule VM comme chantier à part, après la brique 15.**

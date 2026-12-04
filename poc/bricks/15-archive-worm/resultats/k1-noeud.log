@@ -1,0 +1,23 @@
+# k1-lecture.sh noeud, 2026-12-04T17:26:12Z
+## sc-stockage, 2026-12-04T17:26:12Z
+noyau : 6.12.118+deb13-amd64
+mémoire (free -m) :
+                 total        used        free      shared  buff/cache   available
+  Mem:            5931        1775         217           3        4209        4156
+  Swap:              0           0           0
+module rbd : fichier /lib/modules/6.12.118+deb13-amd64/kernel/drivers/block/rbd.ko.xz ; chargé : 0
+disques (lsblk) :
+  NAME     SIZE TYPE FSTYPE
+  sr0      366K rom  iso9660
+  vda       30G disk 
+  |-vda1  29.9G part ext4
+  |-vda14    3M part 
+  `-vda15  124M part vfat
+place libre :
+  Mounted on  Size Avail
+  /            30G   14G
+  /            30G   14G
+  /            30G   14G
+  /            30G   14G
+systemd-udevd : active
+# fin noeud, 2026-12-04T17:26:12Z
