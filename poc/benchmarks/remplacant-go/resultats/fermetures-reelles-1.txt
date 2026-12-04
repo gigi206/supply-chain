@@ -1,0 +1,69 @@
+# fermetures-reelles-1 : banc/diff_fermetures.py, 13 projets de reel.py, copié à 2026-12-04T00:59:04Z. Premier passage (00:55:02Z-00:56:31Z) : 10 égaux, 3 écarts (.git.tar : devmajor/devminor) ; second passage des 3 après correction (00:57:06Z-00:57:50Z) : 3 égaux.
+## premier passage
+== npm-setup-node : oracle code 0 en 0.2 s (474 fichiers, 48851498 octets, 475 composants, 0 refusés) ; go code 0 en 0.5 s (474 fichiers, 48851498 octets, 475 composants, 1046 arêtes, 0 refusés)
+  deps/ égaux : 474 fichiers
+  fermeture.json égal octet pour octet
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 267, 'scope': 474, 'licenses': 474}
+== npm-cache : oracle code 0 en 0.2 s (584 fichiers, 48932092 octets, 585 composants, 0 refusés) ; go code 0 en 0.5 s (584 fichiers, 48932092 octets, 585 composants, 1373 arêtes, 0 refusés)
+  deps/ égaux : 584 fichiers
+  fermeture.json égal octet pour octet
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 345, 'scope': 584, 'licenses': 584}
+== pnpm-ni : oracle code 0 en 0.7 s (522 fichiers, 497887671 octets, 523 composants, 0 refusés) ; go code 0 en 3.8 s (522 fichiers, 497887671 octets, 523 composants, 966 arêtes, 0 refusés)
+  deps/ égaux : 522 fichiers
+  fermeture.json égal octet pour octet
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 221, 'scope': 522, 'licenses': 522}
+== pnpm-defu : oracle code 0 en 0.8 s (500 fichiers, 578690377 octets, 501 composants, 0 refusés) ; go code 0 en 3.3 s (500 fichiers, 578690377 octets, 501 composants, 920 arêtes, 0 refusés)
+  deps/ égaux : 500 fichiers
+  fermeture.json égal octet pour octet
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 221, 'scope': 500, 'licenses': 500}
+== pip-sigstore : oracle code 0 en 9.8 s (207 fichiers, 168539550 octets, 218 composants, 0 refusés) ; go code 0 en 7.0 s (207 fichiers, 168539550 octets, 218 composants, 0 arêtes, 0 refusés)
+  ÉCART deps/ : 207 oracle, 207 go ; en moins [] ; en plus [] ; différents ['deps/git/pyca-cryptography-ffde75a2b594822c740a2e4748b56c00548302bf.git.tar']
+  ÉCART fermeture.json
+  ÉCART bom.json (hors ajouts)
+== pip-certbot : oracle code 2 en 0.1 s (0 fichiers, 0 octets, 214 composants, 214 refusés) ; go code 2 en 0.0 s (0 fichiers, 0 octets, 214 composants, 0 arêtes, 214 refusés)
+  deps/ égaux : 0 fichiers
+  fermeture.json égal octet pour octet
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 0}
+== uv-sigstore : oracle code 0 en 11.6 s (1157 fichiers, 397348560 octets, 1320 composants, 0 refusés) ; go code 0 en 9.3 s (1157 fichiers, 397348560 octets, 1320 composants, 141 arêtes, 0 refusés)
+  ÉCART deps/ : 1157 oracle, 1157 go ; en moins [] ; en plus [] ; différents ['deps/git/pyca-cryptography-ffde75a2b594822c740a2e4748b56c00548302bf.git.tar']
+  ÉCART fermeture.json
+  ÉCART bom.json (hors ajouts)
+== uv-docker : oracle code 0 en 2.9 s (615 fichiers, 91503295 octets, 663 composants, 0 refusés) ; go code 0 en 2.1 s (615 fichiers, 91503295 octets, 663 composants, 78 arêtes, 0 refusés)
+  ÉCART deps/ : 615 oracle, 615 go ; en moins [] ; en plus [] ; différents ['deps/git/astral-sh-lsp-types-3512a9f33eadc5402cfab1b8f7340824c8ca1439.git.tar', 'deps/git/salsa-rs-salsa-29ab321b45d00daa4315fa2a06f7207759a8c87e.git.tar']
+  ÉCART fermeture.json
+  ÉCART bom.json (hors ajouts)
+== cargo-ripgrep : oracle code 0 en 0.1 s (54 fichiers, 9524868 octets, 64 composants, 0 refusés) ; go code 0 en 0.0 s (54 fichiers, 9524868 octets, 64 composants, 150 arêtes, 0 refusés)
+  deps/ égaux : 54 fichiers
+  fermeture.json égal octet pour octet
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 42, 'licenses': 54}
+== cargo-fd : oracle code 0 en 0.1 s (88 fichiers, 21261116 octets, 89 composants, 0 refusés) ; go code 0 en 0.1 s (88 fichiers, 21261116 octets, 89 composants, 171 arêtes, 0 refusés)
+  deps/ égaux : 88 fichiers
+  fermeture.json égal octet pour octet
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 58, 'licenses': 88}
+== go-oras : oracle code 0 en 0.3 s (74 fichiers, 58271868 octets, 36 composants, 0 refusés) ; go code 0 en 0.2 s (74 fichiers, 58271868 octets, 36 composants, 76 arêtes, 0 refusés)
+  deps/ égaux : 74 fichiers
+  fermeture.json égal octet pour octet
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 17}
+== go-yq : oracle code 0 en 0.3 s (89 fichiers, 21176085 octets, 42 composants, 0 refusés) ; go code 0 en 0.2 s (89 fichiers, 21176085 octets, 42 composants, 86 arêtes, 0 refusés)
+  deps/ égaux : 89 fichiers
+  fermeture.json égal octet pour octet
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 18}
+== yarn-traefik : oracle code 0 en 21.3 s (661 fichiers, 242950269 octets, 662 composants, 0 refusés) ; go code 0 en 7.9 s (661 fichiers, 242950269 octets, 662 composants, 1413 arêtes, 0 refusés)
+  deps/ égaux : 661 fichiers
+  fermeture.json égal octet pour octet
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 343, 'scope': 661, 'licenses': 661}
+bilan : 10 cas égaux sur 13 ; écarts : ['pip-sigstore', 'uv-sigstore', 'uv-docker']
+## second passage (pip-sigstore, uv-sigstore, uv-docker)
+== pip-sigstore : oracle code 0 en 8.1 s (207 fichiers, 168539550 octets, 218 composants, 0 refusés) ; go code 0 en 7.3 s (207 fichiers, 168539550 octets, 218 composants, 0 arêtes, 0 refusés)
+  deps/ égaux : 207 fichiers
+  fermeture.json égal octet pour octet
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 0, 'licenses': 205}
+== uv-sigstore : oracle code 0 en 11.7 s (1157 fichiers, 397348560 octets, 1320 composants, 0 refusés) ; go code 0 en 10.6 s (1157 fichiers, 397348560 octets, 1320 composants, 141 arêtes, 0 refusés)
+  deps/ égaux : 1157 fichiers
+  fermeture.json égal octet pour octet
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 42, 'licenses': 1155}
+== uv-docker : oracle code 0 en 3.2 s (615 fichiers, 91503295 octets, 663 composants, 0 refusés) ; go code 0 en 2.3 s (615 fichiers, 91503295 octets, 663 composants, 78 arêtes, 0 refusés)
+  deps/ égaux : 615 fichiers
+  fermeture.json égal octet pour octet
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 24, 'licenses': 613}
+bilan : 3 cas égaux sur 3 ; écarts : []

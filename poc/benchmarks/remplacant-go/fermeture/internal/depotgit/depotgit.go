@@ -203,7 +203,7 @@ func Tar(objets map[string]Objet, commit string) []byte {
 	return b.Bytes()
 }
 
-// entete écrit un en-tête USTAR comme TarInfo.tobuf(USTAR_FORMAT) de Python (uid, gid et dates à 0, noms vides).
+// entete écrit un en-tête USTAR comme TarInfo.tobuf(USTAR_FORMAT) de Python 3.13 (uid, gid et dates à 0, noms vides).
 func entete(nom string, mode, taille int, genre byte) []byte {
 	h := make([]byte, 512)
 	octal := func(off, n int, v int) {
@@ -220,8 +220,7 @@ func entete(nom string, mode, taille int, genre byte) []byte {
 	copy(h[148:156], "        ")
 	h[156] = genre
 	copy(h[257:265], "ustar\x0000")
-	octal(329, 8, 0)
-	octal(337, 8, 0)
+	// devmajor et devminor restent vides (NUL) hors périphériques, comme tarfile de Python 3.13
 	somme := 0
 	for _, c := range h {
 		somme += int(c)

@@ -16,9 +16,9 @@ import (
 
 // options extrait --complement f, --reglage f et --roues d'une liste d'arguments.
 type options struct {
-	complement, reglage string
-	roues               bool
-	reste               []string
+	complement, reglage, cache string
+	roues                      bool
+	reste                      []string
 }
 
 func lireOptions(args []string) (options, error) {
@@ -27,14 +27,17 @@ func lireOptions(args []string) (options, error) {
 		switch args[i] {
 		case "--roues":
 			o.roues = true
-		case "--complement", "--reglage":
+		case "--complement", "--reglage", "--cache":
 			if i+1 >= len(args) {
 				return o, fmt.Errorf("%s sans fichier", args[i])
 			}
-			if args[i] == "--complement" {
+			switch args[i] {
+			case "--complement":
 				o.complement = args[i+1]
-			} else {
+			case "--reglage":
 				o.reglage = args[i+1]
+			default:
+				o.cache = args[i+1]
 			}
 			i++
 		default:
@@ -63,7 +66,7 @@ func refus(err error) int {
 func commandeFermer(args []string) int {
 	o, err := lireOptions(args)
 	if err != nil || len(o.reste) != 3 {
-		fmt.Fprintln(os.Stderr, "usage : fermeture fermer <sources> <sortie> '<paquets>' [--complement f.json] [--reglage f.json] [--roues]")
+		fmt.Fprintln(os.Stderr, "usage : fermeture fermer <sources> <sortie> '<paquets>' [--complement f.json] [--reglage f.json] [--roues] [--cache dossier]")
 		return 64
 	}
 	src, sortie := o.reste[0], o.reste[1]
@@ -82,6 +85,7 @@ func commandeFermer(args []string) int {
 			return refus(err)
 		}
 	}
+	opts.Net = telechargeur(opts.Reglage.Hotes, o.cache)
 	r, err := fermeture.Fermer(src, sortie, paquets, opts)
 	if err != nil {
 		return refus(err)
@@ -105,29 +109,39 @@ func commandeFermer(args []string) int {
 	return 0
 }
 
+// telechargeur : client limité aux hôtes revus, précédé du cache en lecture seule s'il est donné.
+func telechargeur(hotes []string, cache string) reseau.Telechargeur {
+	c := reseau.Nouveau(hotes)
+	if cache == "" {
+		return c
+	}
+	return reseau.AvecCache{Telechargeur: c, Dossier: cache}
+}
+
 // proposer : complément à relire, sur la sortie standard (confiance au premier relevé du registre).
 func commandeProposer(args []string) int {
-	if len(args) != 2 {
-		fmt.Fprintln(os.Stderr, "usage : fermeture proposer <sources> '<paquets>'")
+	o, err := lireOptions(args)
+	if err != nil || len(o.reste) != 2 {
+		fmt.Fprintln(os.Stderr, "usage : fermeture proposer <sources> '<paquets>' [--cache dossier]")
 		return 64
 	}
-	paquets, err := verrous.LirePaquets(args[1])
+	paquets, err := verrous.LirePaquets(o.reste[1])
 	if err != nil {
 		return refus(err)
 	}
-	p, err := fermeture.Proposer(args[0], paquets, reseau.Nouveau(nil))
+	p, err := fermeture.Proposer(o.reste[0], paquets, telechargeur(nil, o.cache))
 	if err != nil {
 		return refus(err)
 	}
-	o := valeur.NouvelObjet()
+	sortie := valeur.NouvelObjet()
 	for _, k := range p.Cles {
 		h := valeur.NouvelObjet()
 		for _, x := range p.Valeur[k] {
 			h.Poser(x.Alg, x.Hex)
 		}
-		o.Ajouter(k, h)
+		sortie.Ajouter(k, h)
 	}
-	os.Stdout.Write(jsonstrict.Ecrire(o, jsonstrict.Options{Retrait: 1, TrierCle: true}))
+	os.Stdout.Write(jsonstrict.Ecrire(sortie, jsonstrict.Options{Retrait: 1, TrierCle: true}))
 	fmt.Println()
 	fmt.Fprintf(os.Stderr, "%d proposées, %d sans registre\n", len(p.Cles), len(p.Refus))
 	for i, x := range p.Refus {

@@ -4,10 +4,11 @@
 //
 // Sous-commandes :
 //
-//	fermeture fermer <sources> <sortie> '<paquets>' [--complement f.json] [--reglage f.json] [--roues]
-//	fermeture proposer <sources> '<paquets>'
+//	fermeture fermer <sources> <sortie> '<paquets>' [--complement f.json] [--reglage f.json] [--roues] [--cache dossier]
+//	fermeture proposer <sources> '<paquets>' [--cache dossier]
 //	fermeture deballer <sortie> <dossier>
 //	fermeture env <sortie> <dossier-de-travail> [--format sh|json]
+//	fermeture injecter <sortie> <sources> '<paquets>'
 //	fermeture lire <sources> '<paquets>'
 package main
 
@@ -27,6 +28,7 @@ func main() {
 		"proposer": commandeProposer,
 		"deballer": commandeDeballer,
 		"env":      commandeEnv,
+		"injecter": commandeInjecter,
 	}
 	c, ok := commandes[os.Args[1]]
 	if !ok {
@@ -38,9 +40,10 @@ func main() {
 
 func usage() {
 	fmt.Fprintln(os.Stderr, `usage :
-  fermeture fermer <sources> <sortie> '<paquets>' [--complement f.json] [--reglage f.json] [--roues]
-  fermeture proposer <sources> '<paquets>'
+  fermeture fermer <sources> <sortie> '<paquets>' [--complement f.json] [--reglage f.json] [--roues] [--cache dossier]
+  fermeture proposer <sources> '<paquets>' [--cache dossier]
   fermeture deballer <sortie> <dossier>
   fermeture env <sortie> <dossier-de-travail> [--format sh|json]
+  fermeture injecter <sortie> <sources> '<paquets>'
   fermeture lire <sources> '<paquets>'`)
 }
