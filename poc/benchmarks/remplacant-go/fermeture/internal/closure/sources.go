@@ -17,6 +17,7 @@ import (
 	"closure/internal/digest"
 	"closure/internal/lockfiles"
 	"closure/internal/pyrepr"
+	rpmpkg "closure/internal/rpm"
 	"closure/internal/value"
 )
 
@@ -400,7 +401,55 @@ func (f *Closure) rpm(e common.Entry) (common.Entry, error) {
 	if repo == "" {
 		repo = "no-repository"
 	}
+	if e, err = rpmIdentity(e, b, u); err != nil {
+		return common.Entry{}, err
+	}
 	return f.writeEntry(e, "rpm/"+arch+"/"+repo+"/"+urlName(u), b, u, ok)
+}
+
+// rpmIdentity names a verified rpm from its own header, as Hermeto 0.65.1 does (rpm/main.py, Package.purl): namespace
+// from the Vendor tag ("Red Hat", "Fedora" and "SUSE" mapped, otherwise lowercased with "_" for spaces), version
+// version-release, qualifiers epoch (when the tag is set), arch ("src" for a .src.rpm), repository_id, the lockfile's
+// checksum, and download_url when there is no repository.
+func rpmIdentity(e common.Entry, b []byte, u string) (common.Entry, error) {
+	p, err := rpmpkg.Read(b)
+	if err != nil {
+		return common.Entry{}, common.Refuse("%v", err)
+	}
+	ns := ""
+	if p.Vendor != "" {
+		ns = strings.ReplaceAll(strings.ToLower(p.Vendor), " ", "_")
+		for _, m := range [][2]string{{"Red Hat", "redhat"}, {"Fedora", "fedora"}, {"SUSE", "suse"}} {
+			if strings.Contains(p.Vendor, m[0]) {
+				ns = m[1]
+				break
+			}
+		}
+	}
+	q := map[string]string{"arch": p.Arch}
+	if strings.HasSuffix(urlName(u), ".src.rpm") {
+		q["arch"] = "src"
+	}
+	if p.HasEpoch {
+		q["epoch"] = p.Epoch
+	}
+	repo, _ := e.Qualif.Get("repository_id")
+	if repo != "" {
+		q["repository_id"] = repo
+	} else {
+		q["download_url"] = u
+	}
+	if v, ok := e.Hashes.Get("sha256"); ok {
+		q["checksum"] = "sha256:" + v
+	}
+	n := common.Entry(e)
+	x, err := common.NewEntry("rpm", strings.TrimPrefix(ns+"/"+p.Name, "/"), p.Version+"-"+p.Release, e.Source,
+		common.Opts{URL: e.URL, Hashes: e.Hashes, Props: e.Props, Qualif: q})
+	if err != nil {
+		return common.Entry{}, err
+	}
+	n.Name, n.Version, n.Qualif = x.Name, x.Version, x.Qualif
+	return n, nil
 }
 
 // --- conan: ConanCenter recipes and conandata.yml sources ---

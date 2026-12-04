@@ -1,0 +1,3 @@
+baseos : 129 paquets createrepo_c, 129 closure, 0 absents d'un côté ; champs de primary différents 0 ; filelists différents 0
+appstream : 93 paquets createrepo_c, 93 closure, 0 absents d'un côté ; champs de primary différents 0 ; filelists différents 0
+bilan : 0 écarts

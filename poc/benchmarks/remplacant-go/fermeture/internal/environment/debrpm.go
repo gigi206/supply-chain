@@ -8,6 +8,7 @@ import (
 
 	"closure/internal/common"
 	"closure/internal/debian"
+	"closure/internal/rpm"
 )
 
 // DebianKeyring is the keyring apt uses to check the InRelease of a Debian repository (debian-archive-keyring).
@@ -73,5 +74,61 @@ func aptSources(output, work string, e *Environment) error {
 	e.place("APT_CONFIG", conf)
 	e.place("CLOSURE_APT_SOURCES", strings.Join(lines, "\n"))
 	e.Written = append(e.Written, dir)
+	return nil
+}
+
+// dnfRepos writes, for each deps/rpm/<arch>/<repoid>/, the repodata of its verified rpm files into
+// <work>/rpm/<arch>/<repoid>/repodata (locations point to the closure through xml:base; the closure is not written),
+// and <work>/rpm/<arch>/repos.d/closure.repo with one section per repository, as Hermeto's hermeto.repo
+// (baseurl file://, gpgcheck = 1: the packages' signatures are checked by dnf against the keys of the build image).
+func dnfRepos(output, work string, fs []File, e *Environment) error {
+	groups := map[[2]string][]rpm.RepoPackage{}
+	for _, f := range fs {
+		parts := strings.Split(f.Path, "/")
+		if len(parts) != 4 || parts[0] != "rpm" || !strings.HasSuffix(parts[3], ".rpm") {
+			continue
+		}
+		b, err := recheck(output, f)
+		if err != nil {
+			return err
+		}
+		p, err := rpm.Read(b)
+		if err != nil {
+			return common.Refuse("%s: %v", f.Path, err)
+		}
+		k := [2]string{parts[1], parts[2]}
+		groups[k] = append(groups[k], rpm.RepoPackage{Package: p, Href: parts[3], SHA256: f.SHA256, Size: int64(len(b))})
+	}
+	repos := map[string][]string{}
+	for k, pkgs := range groups {
+		dir := filepath.Join(work, "rpm", k[0], k[1])
+		base := "file://" + filepath.Join(output, "deps", "rpm", k[0], k[1]) + "/"
+		if err := rpm.WriteRepodata(dir, pkgs, base); err != nil {
+			return err
+		}
+		repos[k[0]] = append(repos[k[0]], k[1])
+	}
+	var dirs []string
+	for arch, ids := range repos {
+		sort.Strings(ids)
+		var b strings.Builder
+		for i, id := range ids {
+			if i > 0 {
+				b.WriteString("\n")
+			}
+			b.WriteString("[" + id + "]\nbaseurl = file://" + filepath.Join(work, "rpm", arch, id) + "\ngpgcheck = 1\n")
+		}
+		d := filepath.Join(work, "rpm", arch, "repos.d")
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(d, "closure.repo"), []byte(b.String()), 0o644); err != nil {
+			return err
+		}
+		dirs = append(dirs, d)
+	}
+	sort.Strings(dirs)
+	e.place("CLOSURE_DNF_REPOSDIR", strings.Join(dirs, " "))
+	e.Written = append(e.Written, filepath.Join(work, "rpm"))
 	return nil
 }

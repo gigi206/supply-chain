@@ -167,7 +167,12 @@ func Prepare(output, work string) (*Environment, error) {
 			return nil, err
 		}
 	}
-	for _, x := range []string{"composer", "conan", "conan-sources", "cmake", "meson", "files", "rpm"} {
+	if famSet["rpm"] {
+		if err := dnfRepos(output, work, fs, e); err != nil {
+			return nil, err
+		}
+	}
+	for _, x := range []string{"composer", "conan", "conan-sources", "cmake", "meson", "files"} {
 		if famSet[x] {
 			e.Uncovered = append(e.Uncovered, x+": verified files under deps/"+x+", no package-manager settings written")
 		}

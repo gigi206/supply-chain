@@ -143,6 +143,8 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	missing = append(missing, f.Missing...)
 	debEdges, debMissing := f.debEdges(doneSet)
 	missing = append(missing, debMissing...)
+	rpmEdges, rpmMissing := f.rpmEdges(doneSet)
+	missing = append(missing, rpmMissing...)
 	refusedEntries := append([]RefusedEntry(nil), f.RefusedEntries...)
 	sort.SliceStable(refusedEntries, func(i, j int) bool {
 		pi, pj := common.Purl(refusedEntries[i].Entry), common.Purl(refusedEntries[j].Entry)
@@ -197,7 +199,7 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 			target = next
 		}
 	}
-	edges := append(append(append([]lockfiles.Edge(nil), wasRead.Edges...), goEdges(doneSet, readMods)...), debEdges...)
+	edges := append(append(append([]lockfiles.Edge(nil), wasRead.Edges...), goEdges(doneSet, readMods)...), append(debEdges, rpmEdges...)...)
 	m, err := sbom.Assemble(sbom.Data{Name: filepath.Base(src), Completed: doneSet, RefusedEntries: rs, Others: others, Missing: missing,
 		Edges: edges, Heads: wasRead.Heads, Licenses: lic})
 	if err != nil {

@@ -1,0 +1,6 @@
+# rpm, fermeture du buildroot de la 05 (resultats/m4b-liste.txt, 222 rpm de Rocky 9.7 vault), relevé 2026-12-04T09:43:40Z
+## fetch : 222 files, 219543349 bytes, 222 components, 895 edges, 0 refused ; closure-complete yes ; licences déclarées 222 sur 222 (en-tête)
+## R2, Hermeto 0.65.1 (image locale, fetch-deps puis inject-files, même rpms.lock.yaml) : 222 fichiers rpm, mêmes chemins et sha256 ; 222 PURL égales ; repodata face à createrepo_c : voir repodata-rpm-1.txt (0 écart)
+## R1 : dnf 4.14.0 (racine Rocky 9.8 locale, podman --network none, gpgcheck = 1, clé Rocky 9 importée), repos.d de closure env : 222 installés = les 222 du verrou
+## témoins : closure env refuse une fermeture dont un rpm a changé (sha256 différent de closure.json) ; rpm changé après env : dnf « has incorrect checksum »
+## arêtes face à dnf : voir aretes-rpm-1.txt (217 sur 222 ; les 5 écarts : branche conditionnelle glibc -> glibc-gconv-extra si redhat-rpm-config, arête optionnelle chez l'outil)
