@@ -1,0 +1,268 @@
+package closure
+
+import (
+	"os"
+	"path/filepath"
+	"sort"
+	"time"
+
+	"closure/internal/common"
+	"closure/internal/format/jsonstrict"
+	"closure/internal/licenses"
+	"closure/internal/lockfiles"
+	"closure/internal/network"
+	"closure/internal/pyrepr"
+	"closure/internal/sbom"
+	"closure/internal/value"
+)
+
+// Options holds the options of one run.
+type Options struct {
+	Supplement map[string]common.Digests
+	Wheels     bool
+	Settings   Settings
+	Net        network.Downloader // nil: real client limited to the reviewed hosts
+	Git        string             // "": DefaultGit()
+	Date       time.Time          // SPDX creation date
+}
+
+// Result is the outcome of one run.
+type Result struct {
+	F         *Closure
+	Completed []common.Entry
+	Model     *sbom.Model
+}
+
+// scopeTypes: the "dev" scope of these types is read from their lockfile (npm, yarn, pnpm, composer, poetry, Pipfile).
+var scopeTypes = map[string]bool{"npm": true, "yarn": true, "pnpm": true, "composer": true, "poetry": true, "pipfile": true}
+
+// Fetch follows fermer from fermer.py: reading, verified downloads, hidden crates, conan sources, go.mod files of the graph,
+// Go vendor/, git references; then bom.json (CycloneDX 1.6), bom.spdx.json (SPDX 2.3), fermeture.json and the
+// Maven checksums.
+func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result, error) {
+	src = common.Resolve(src)
+	if es, err := os.ReadDir(output); err == nil && len(es) > 0 {
+		return nil, common.Refuse("sortie non vide")
+	}
+	if err := os.MkdirAll(output, 0o755); err != nil {
+		return nil, err
+	}
+	if o.Net == nil {
+		o.Net = network.New(o.Settings.Hosts)
+	}
+	if o.Git == "" {
+		o.Git = DefaultGit()
+	}
+	if o.Date.IsZero() {
+		o.Date = time.Now()
+	}
+	wasRead, err := Read(src, packages)
+	if err != nil {
+		return nil, err
+	}
+	es, err := pypiFiles(wasRead.Entries, o.Wheels, o.Settings.Wheels, o.Net)
+	if err != nil {
+		return nil, err
+	}
+	es = gradleGroups(es)
+	f := NewClosure(output, o.Supplement, o.Wheels, o.Settings, o.Net, o.Git)
+	f.modules = gradleModules(es)
+	f.collisions = npmCollisions(es)
+	doneSet := f.Launch(es)
+	for i := 0; i < 3; i++ {
+		c, err := f.hiddenCrates(doneSet)
+		if err != nil {
+			return nil, err
+		}
+		already := map[string]bool{}
+		for _, x := range doneSet {
+			already[common.Purl(x)] = true
+		}
+		var hidden []common.Entry
+		for _, x := range c {
+			if !already[common.Purl(x)] {
+				hidden = append(hidden, x)
+			}
+		}
+		if len(hidden) == 0 {
+			break
+		}
+		doneSet = append(doneSet, f.Launch(hidden)...)
+	}
+	if s := f.conanSources(doneSet); len(s) > 0 {
+		doneSet = append(doneSet, f.Launch(s)...)
+	}
+	nMods, readMods, err := f.GoMods(src, packages)
+	if err != nil {
+		return nil, err
+	}
+	vendored, vendOrder, err := f.GoVendor(src, packages)
+	if err != nil {
+		return nil, err
+	}
+	refs, err := References(src, doneSet)
+	if err != nil {
+		return nil, err
+	}
+	os.RemoveAll(filepath.Join(output, "tmp-git"))
+
+	// Full SBOM: the refusals from Launch with their entry, the others (vendor/) by PURL, the known gaps
+	remaining := map[[2]string]int{}
+	for _, x := range f.RefusedEntries {
+		remaining[[2]string{common.Purl(x.Entry), x.Reason}]++
+	}
+	var others []sbom.Refusal
+	for _, x := range f.Refusal {
+		k := [2]string{x.Purl, x.Reason}
+		if remaining[k] > 0 {
+			remaining[k]--
+		} else {
+			others = append(others, sbom.Refusal{Purl: x.Purl, Reason: x.Reason})
+		}
+	}
+	var notes []string
+	for rel := range f.GitNotes {
+		notes = append(notes, rel)
+	}
+	sort.Strings(notes)
+	var missing []string
+	for _, rel := range notes {
+		missing = append(missing, rel+" : "+f.GitNotes[rel])
+	}
+	missing = append(missing, f.Missing...)
+	refusedEntries := append([]RefusedEntry(nil), f.RefusedEntries...)
+	sort.SliceStable(refusedEntries, func(i, j int) bool {
+		pi, pj := common.Purl(refusedEntries[i].Entry), common.Purl(refusedEntries[j].Entry)
+		if pi != pj {
+			return pi < pj
+		}
+		return refusedEntries[i].Reason < refusedEntries[j].Reason
+	})
+	var rs []sbom.Refusal
+	for i := range refusedEntries {
+		e := refusedEntries[i].Entry
+		rs = append(rs, sbom.Refusal{Entry: &e, Purl: common.Purl(e), Reason: refusedEntries[i].Reason})
+	}
+	lic := map[string][]string{}
+	for _, x := range f.Files {
+		b, err := os.ReadFile(filepath.Join(output, "deps", filepath.FromSlash(x.Path)))
+		if err == nil {
+			if l := licenses.Declared(x.Path, b); len(l) > 0 {
+				lic[x.SHA256] = l
+			}
+		}
+	}
+	edges := append(append([]lockfiles.Edge(nil), wasRead.Edges...), goEdges(doneSet, readMods)...)
+	m, err := sbom.Assemble(sbom.Data{Name: filepath.Base(src), Completed: doneSet, RefusedEntries: rs, Others: others, Missing: missing,
+		Edges: edges, Heads: wasRead.Heads, Licenses: lic})
+	if err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(filepath.Join(output, "bom.json"), m.CycloneDX(), 0o644); err != nil {
+		return nil, err
+	}
+	if err := os.WriteFile(filepath.Join(output, "bom.spdx.json"), m.SPDX(o.Date), 0o644); err != nil {
+		return nil, err
+	}
+	fj := f.report(nMods, refs, vendored, vendOrder)
+	if err := os.WriteFile(filepath.Join(output, "fermeture.json"), append(jsonstrict.Marshal(fj, jsonstrict.Options{Indent: 1}), '\n'), 0o644); err != nil {
+		return nil, err
+	}
+	if s := MavenChecksums(f.sortedFiles()); s != "" {
+		if err := os.MkdirAll(filepath.Join(output, "maven-sommes"), 0o755); err != nil {
+			return nil, err
+		}
+		if err := os.WriteFile(filepath.Join(output, "maven-sommes", "checksums.sha256"), []byte(s), 0o644); err != nil {
+			return nil, err
+		}
+	}
+	return &Result{F: f, Completed: doneSet, Model: m}, nil
+}
+
+// report writes fermeture.json: files (address, size, sha256, proof), refusals, go.mod, then git references,
+// git notes, vendor/ and settings when they are not empty.
+func (f *Closure) report(nMods int, refs *value.Object, vendored map[string]VendorSummary, vendOrder []string) *value.Object {
+	var fs []any
+	for _, x := range f.sortedFiles() {
+		fs = append(fs, value.Of("chemin", x.Path, "url", x.URL, "taille", x.Size, "sha256", x.SHA256,
+			"preuve", value.List(x.Proof), "purls", value.List(x.Purls)))
+	}
+	if fs == nil {
+		fs = []any{}
+	}
+	refusals := append([]RefusalPurl(nil), f.Refusal...)
+	key := func(r RefusalPurl) string {
+		return "{'purl': " + pyrepr.Str(r.Purl) + ", 'raison': " + pyrepr.Str(r.Reason) + "}"
+	}
+	sort.SliceStable(refusals, func(i, j int) bool { return key(refusals[i]) < key(refusals[j]) })
+	var rs []any
+	for _, r := range refusals {
+		rs = append(rs, value.Of("purl", r.Purl, "raison", r.Reason))
+	}
+	if rs == nil {
+		rs = []any{}
+	}
+	o := value.Of("fichiers", fs, "refus", rs, "go.mod", nMods)
+	if refs.Len() > 0 {
+		o.Add("references", refs)
+	}
+	if len(f.GitNotes) > 0 {
+		g := value.NewObject()
+		var ks []string
+		for k := range f.GitNotes {
+			ks = append(ks, k)
+		}
+		sort.Strings(ks)
+		for _, k := range ks {
+			g.Add(k, f.GitNotes[k])
+		}
+		o.Add("git", g)
+	}
+	if len(vendored) > 0 {
+		v := value.NewObject()
+		for _, k := range vendOrder {
+			r := vendored[k]
+			v.Add(k, value.Of("modules", r.Modules, "comparés", r.Compares, "identiques", r.Identical, "écarts", r.Diffs, "refusés", r.RefusedCount))
+		}
+		o.Add("vendor", v)
+	}
+	if rj := f.Settings.JSON(); rj.Len() > 0 {
+		o.Add("reglage", rj)
+	}
+	return o
+}
+
+// goEdges: edges of the Go modules from their verified go.mod files (h1 of go.sum). The target is the module's version
+// in the closure, when it is the only one there; otherwise no edge (nothing is guessed about Go's selection).
+func goEdges(doneSet []common.Entry, mods map[lockfiles.ModVer][]byte) []lockfiles.Edge {
+	versions := map[string][]string{}
+	for _, e := range doneSet {
+		if e.Type == "golang" && e.Source == "registre" && e.Version != nil {
+			versions[e.Name] = append(versions[e.Name], *e.Version)
+		}
+	}
+	chosen := func(m string) (string, bool) {
+		v := common.SortedSet(versions[m])
+		if len(v) == 1 {
+			return v[0], true
+		}
+		return "", false
+	}
+	var r []lockfiles.Edge
+	for k, b := range mods {
+		if v, ok := chosen(k.Mod); !ok || v != k.Ver {
+			continue
+		}
+		from := lockfiles.Node{Type: "golang", Name: k.Mod, Version: k.Ver}
+		for _, q := range lockfiles.GoModRequires(string(b)) {
+			if v, ok := chosen(q.Mod); ok {
+				r = append(r, lockfiles.Edge{From: from, To: lockfiles.Node{Type: "golang", Name: q.Mod, Version: v}, Scope: lockfiles.Unknown})
+			}
+		}
+	}
+	sort.Slice(r, func(i, j int) bool {
+		a, b := r[i], r[j]
+		return a.From.Name+a.From.Version+a.To.Name < b.From.Name+b.From.Version+b.To.Name
+	})
+	return r
+}

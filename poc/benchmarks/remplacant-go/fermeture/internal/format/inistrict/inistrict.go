@@ -1,10 +1,10 @@
-// Package inistrict lit un fichier INI comme configparser.RawConfigParser(strict=True).read_string de Python 3.13
-// (réglages par défaut) : c'est ce que l'oracle fermer.py utilise pour les .wrap de meson et les .gitmodules.
+// Package inistrict reads an INI file like Python 3.13's configparser.RawConfigParser(strict=True).read_string
+// (default settings): this is what the oracle fermer.py uses for meson's .wrap files and .gitmodules.
 //
-// Règles reprises : sections dans l'ordre, section DEFAULT héritée, clés en minuscules, délimiteurs « = » et « : »
-// (le premier rencontré), valeurs sur plusieurs lignes (lignes plus indentées que la clé, lignes vides gardées sauf en
-// fin de valeur), commentaires de ligne entière « # » et « ; » (aucun commentaire en fin de ligne), section ou option en
-// double refusée, ligne avant toute section refusée, aucune interpolation.
+// Rules reproduced: sections in order, DEFAULT section inherited, lowercase keys, delimiters "=" and ":" (the first
+// one met), multi-line values (lines indented more than the key, empty lines kept except at the end of a value),
+// whole-line comments "#" and ";" (no end-of-line comments), duplicate section or option refused, line before any
+// section refused, no interpolation.
 package inistrict
 
 import (
@@ -13,40 +13,40 @@ import (
 	"unicode"
 )
 
-// Erreur est une faute de forme ; le message suit celui de configparser.
-type Erreur struct{ Message string }
+// Failure is a form fault; the message follows configparser's.
+type Failure struct{ Message string }
 
-func (e *Erreur) Error() string { return e.Message }
+func (e *Failure) Error() string { return e.Message }
 
 type section struct {
-	cles []string
+	keys []string
 	vals map[string][]string
 }
 
-func nouvelleSection() *section { return &section{vals: map[string][]string{}} }
+func newSection() *section { return &section{vals: map[string][]string{}} }
 
-func (s *section) poser(k string, v []string) {
+func (s *section) place(k string, v []string) {
 	if _, ok := s.vals[k]; !ok {
-		s.cles = append(s.cles, k)
+		s.keys = append(s.keys, k)
 	}
 	s.vals[k] = v
 }
 
-// Fichier est un INI lu.
-type Fichier struct {
-	noms     []string
+// File is a parsed INI file.
+type File struct {
+	names    []string
 	sections map[string]*section
-	defaut   *section
+	fallback *section
 }
 
-const defaut = "DEFAULT"
+const fallback = "DEFAULT"
 
-// espace suit str.isspace de Python (les séparateurs \x1c à \x1f compris).
-func espace(r rune) bool { return unicode.IsSpace(r) || r >= 0x1c && r <= 0x1f }
+// space follows Python's str.isspace (the \x1c to \x1f separators included).
+func space(r rune) bool { return unicode.IsSpace(r) || r >= 0x1c && r <= 0x1f }
 
-func strip(s string) string { return strings.TrimFunc(s, espace) }
+func strip(s string) string { return strings.TrimFunc(s, space) }
 
-// repr suit repr() de Python pour une chaîne courte (messages d'erreur).
+// repr follows Python's repr() for a short string (error messages).
 func repr(s string) string {
 	q := "'"
 	if strings.Contains(s, "'") && !strings.Contains(s, `"`) {
@@ -76,8 +76,8 @@ func repr(s string) string {
 	return b.String()
 }
 
-// lignes suit l'itération de io.StringIO : coupe après chaque « \n », retour gardé.
-func lignes(t string) []string {
+// lines follows io.StringIO iteration: splits after each "\n", newline kept.
+func lines(t string) []string {
 	var r []string
 	for t != "" {
 		i := strings.IndexByte(t, '\n')
@@ -91,145 +91,145 @@ func lignes(t string) []string {
 	return r
 }
 
-// Lire décode texte.
-func Lire(texte string) (*Fichier, error) {
-	f := &Fichier{sections: map[string]*section{}, defaut: nouvelleSection()}
-	ajoutes := map[string]bool{}
-	var cour *section
-	var nomSection string
+// Read decodes text.
+func Read(text string) (*File, error) {
+	f := &File{sections: map[string]*section{}, fallback: newSection()}
+	added := map[string]bool{}
+	var cur *section
+	var sectionName string
 	optname := ""
-	optAbsent := true
-	retrait := 0
-	var fautes []string
-	for n, ligne := range lignes(texte) {
-		numero := n + 1
-		propre := strip(ligne)
+	optMissing := true
+	indentation := 0
+	var faults []string
+	for n, line := range lines(text) {
+		num := n + 1
+		own := strip(line)
 		for _, p := range []string{"#", ";"} {
-			if strings.HasPrefix(propre, p) {
-				propre = ""
+			if strings.HasPrefix(own, p) {
+				own = ""
 				break
 			}
 		}
-		if propre == "" {
-			commentaire := strip(ligne) != ""
-			if !commentaire && cour != nil && !optAbsent && optname != "" {
-				cour.vals[optname] = append(cour.vals[optname], "")
+		if own == "" {
+			comment := strip(line) != ""
+			if !comment && cur != nil && !optMissing && optname != "" {
+				cur.vals[optname] = append(cur.vals[optname], "")
 			}
 			continue
 		}
 		indent := 0
-		for i, r := range []rune(ligne) {
-			if !espace(r) {
+		for i, r := range []rune(line) {
+			if !space(r) {
 				indent = i
 				break
 			}
 		}
-		if cour != nil && !optAbsent && optname != "" && indent > retrait {
-			cour.vals[optname] = append(cour.vals[optname], propre)
+		if cur != nil && !optMissing && optname != "" && indent > indentation {
+			cur.vals[optname] = append(cur.vals[optname], own)
 			continue
 		}
-		retrait = indent
-		if entete, ok := enTete(propre); ok {
-			nomSection = entete
+		indentation = indent
+		if header, ok := sectionHeader(own); ok {
+			sectionName = header
 			switch {
-			case f.sections[entete] != nil:
-				if ajoutes["s\x00"+entete] {
-					return nil, &Erreur{fmt.Sprintf("While reading from '<string>' [line %2d]: section %s already exists", numero, repr(entete))}
+			case f.sections[header] != nil:
+				if added["s\x00"+header] {
+					return nil, &Failure{fmt.Sprintf("While reading from '<string>' [line %2d]: section %s already exists", num, repr(header))}
 				}
-				cour = f.sections[entete]
-				ajoutes["s\x00"+entete] = true
-			case entete == defaut:
-				cour = f.defaut
+				cur = f.sections[header]
+				added["s\x00"+header] = true
+			case header == fallback:
+				cur = f.fallback
 			default:
-				cour = nouvelleSection()
-				f.sections[entete] = cour
-				f.noms = append(f.noms, entete)
-				ajoutes["s\x00"+entete] = true
+				cur = newSection()
+				f.sections[header] = cur
+				f.names = append(f.names, header)
+				added["s\x00"+header] = true
 			}
-			optname, optAbsent = "", true
+			optname, optMissing = "", true
 			continue
 		}
-		if cour == nil {
-			return nil, &Erreur{fmt.Sprintf("File contains no section headers.\nfile: '<string>', line: %d\n%s", numero, repr(ligne))}
+		if cur == nil {
+			return nil, &Failure{fmt.Sprintf("File contains no section headers.\nfile: '<string>', line: %d\n%s", num, repr(line))}
 		}
-		option, val, ok := optionValeur(propre)
+		option, val, ok := optionValue(own)
 		if !ok {
-			fautes = append(fautes, fmt.Sprintf("\n\t[line %2d]: %s", numero, repr(ligne)))
+			faults = append(faults, fmt.Sprintf("\n\t[line %2d]: %s", num, repr(line)))
 			continue
 		}
 		if option == "" {
-			fautes = append(fautes, fmt.Sprintf("\n\t[line %2d]: %s", numero, repr(ligne)))
+			faults = append(faults, fmt.Sprintf("\n\t[line %2d]: %s", num, repr(line)))
 		}
-		option = strings.ToLower(strings.TrimRightFunc(option, espace))
-		if ajoutes["o\x00"+nomSection+"\x00"+option] {
-			return nil, &Erreur{fmt.Sprintf("While reading from '<string>' [line %2d]: option %s in section %s already exists",
-				numero, repr(option), repr(nomSection))}
+		option = strings.ToLower(strings.TrimRightFunc(option, space))
+		if added["o\x00"+sectionName+"\x00"+option] {
+			return nil, &Failure{fmt.Sprintf("While reading from '<string>' [line %2d]: option %s in section %s already exists",
+				num, repr(option), repr(sectionName))}
 		}
-		ajoutes["o\x00"+nomSection+"\x00"+option] = true
-		cour.poser(option, []string{strip(val)})
-		optname, optAbsent = option, false
+		added["o\x00"+sectionName+"\x00"+option] = true
+		cur.place(option, []string{strip(val)})
+		optname, optMissing = option, false
 	}
-	if len(fautes) > 0 {
-		return nil, &Erreur{"Source contains parsing errors: '<string>'" + strings.Join(fautes, "")}
+	if len(faults) > 0 {
+		return nil, &Failure{"Source contains parsing errors: '<string>'" + strings.Join(faults, "")}
 	}
 	return f, nil
 }
 
-// enTete suit SECTCRE.match : « [ », au moins un caractère, puis le dernier « ] » de la ligne (la suite est ignorée).
-func enTete(propre string) (string, bool) {
-	if !strings.HasPrefix(propre, "[") {
+// sectionHeader follows SECTCRE.match: "[", at least one character, then the last "]" of the line (the rest is ignored).
+func sectionHeader(own string) (string, bool) {
+	if !strings.HasPrefix(own, "[") {
 		return "", false
 	}
-	j := strings.LastIndexByte(propre, ']')
+	j := strings.LastIndexByte(own, ']')
 	if j < 2 {
 		return "", false
 	}
-	return propre[1:j], true
+	return own[1:j], true
 }
 
-// optionValeur suit OPTCRE : option jusqu'au premier « = » ou « : » (blancs de fin ôtés), valeur après.
-func optionValeur(propre string) (string, string, bool) {
-	i := strings.IndexAny(propre, "=:")
+// optionValue follows OPTCRE: option up to the first "=" or ":" (trailing blanks removed), value after.
+func optionValue(own string) (string, string, bool) {
+	i := strings.IndexAny(own, "=:")
 	if i < 0 {
 		return "", "", false
 	}
-	return strings.TrimRightFunc(propre[:i], espace), propre[i+1:], true
+	return strings.TrimRightFunc(own[:i], space), own[i+1:], true
 }
 
-func joindre(v []string) string {
-	return strings.TrimRightFunc(strings.Join(v, "\n"), espace)
+func join(v []string) string {
+	return strings.TrimRightFunc(strings.Join(v, "\n"), space)
 }
 
-// Sections renvoie les sections dans l'ordre du fichier, sans DEFAULT.
-func (f *Fichier) Sections() []string { return append([]string(nil), f.noms...) }
+// Sections returns the sections in file order, without DEFAULT.
+func (f *File) Sections() []string { return append([]string(nil), f.names...) }
 
-// ASection dit si la section existe (DEFAULT n'en est pas une, comme has_section).
-func (f *Fichier) ASection(nom string) bool { return f.sections[nom] != nil }
+// ASection reports whether the section exists (DEFAULT is not one, like has_section).
+func (f *File) ASection(name string) bool { return f.sections[name] != nil }
 
-// Get renvoie la valeur de la clé (passée en minuscules) dans la section, sinon dans DEFAULT.
-func (f *Fichier) Get(nom, cle string) (string, bool) {
-	cle = strings.ToLower(cle)
-	if s := f.sections[nom]; s != nil {
-		if v, ok := s.vals[cle]; ok {
-			return joindre(v), true
+// Get returns the value of the key (passed in lowercase) in the section, otherwise in DEFAULT.
+func (f *File) Get(name, key string) (string, bool) {
+	key = strings.ToLower(key)
+	if s := f.sections[name]; s != nil {
+		if v, ok := s.vals[key]; ok {
+			return join(v), true
 		}
-	} else if nom != defaut {
+	} else if name != fallback {
 		return "", false
 	}
-	if v, ok := f.defaut.vals[cle]; ok {
-		return joindre(v), true
+	if v, ok := f.fallback.vals[key]; ok {
+		return join(v), true
 	}
 	return "", false
 }
 
-// Cles renvoie les options de la section puis celles de DEFAULT qu'elle n'a pas (comme options()).
-func (f *Fichier) Cles(nom string) []string {
-	s := f.sections[nom]
+// Keys returns the options of the section then those of DEFAULT that it lacks (like options()).
+func (f *File) Keys(name string) []string {
+	s := f.sections[name]
 	if s == nil {
 		return nil
 	}
-	r := append([]string(nil), s.cles...)
-	for _, k := range f.defaut.cles {
+	r := append([]string(nil), s.keys...)
+	for _, k := range f.fallback.keys {
 		if _, ok := s.vals[k]; !ok {
 			r = append(r, k)
 		}
@@ -237,5 +237,5 @@ func (f *Fichier) Cles(nom string) []string {
 	return r
 }
 
-// ClesDefaut renvoie les clés de la section DEFAULT, dans l'ordre (comme defaults()).
-func (f *Fichier) ClesDefaut() []string { return append([]string(nil), f.defaut.cles...) }
+// DefaultKeys returns the keys of the DEFAULT section, in order (like defaults()).
+func (f *File) DefaultKeys() []string { return append([]string(nil), f.fallback.keys...) }

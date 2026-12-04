@@ -3,13 +3,13 @@ package yamlstrict
 import (
 	"testing"
 
-	"fermeture/internal/format/jsonstrict"
+	"closure/internal/format/jsonstrict"
 )
 
-// Attendus relevés sur verrous/yaml_strict.py (oracle gelé) le 2026-12-04 ; le banc différentiel
-// (banc/diff_yaml.py) couvre le corpus et ses altérations.
-func TestLire(t *testing.T) {
-	cas := []struct{ texte, valeur, refus string }{
+// Expected values taken from verrous/yaml_strict.py (frozen oracle) on 2026-12-04; the differential bench
+// (banc/diff_yaml.py) covers the corpus and its alterations.
+func TestRead(t *testing.T) {
+	cases := []struct{ text, value, refusals string }{
 		{"---\na: 1\n", `{"a": "1"}`, ""},
 		{"--- a: b\n", "", "ligne 1 : marqueur de document"},
 		{"a: b\na: c\n", "", "ligne 2 : clé en double ou fusion 'a'"},
@@ -25,20 +25,20 @@ func TestLire(t *testing.T) {
 		{"a: [b, {c: d}]\n", `{"a": ["b", {"c": "d"}]}`, ""},
 		{"", "null", ""},
 	}
-	for _, c := range cas {
-		v, err := Lire(c.texte)
-		if c.refus != "" {
-			if err == nil || err.Error() != c.refus {
-				t.Errorf("%q : refus attendu %q, reçu %v", c.texte, c.refus, err)
+	for _, c := range cases {
+		v, err := Read(c.text)
+		if c.refusals != "" {
+			if err == nil || err.Error() != c.refusals {
+				t.Errorf("%q : refus attendu %q, reçu %v", c.text, c.refusals, err)
 			}
 			continue
 		}
 		if err != nil {
-			t.Errorf("%q : refus inattendu %v", c.texte, err)
+			t.Errorf("%q : refus inattendu %v", c.text, err)
 			continue
 		}
-		if g := string(jsonstrict.Ecrire(v, jsonstrict.Options{})); g != c.valeur {
-			t.Errorf("%q : attendu %s, reçu %s", c.texte, c.valeur, g)
+		if g := string(jsonstrict.Marshal(v, jsonstrict.Options{})); g != c.value {
+			t.Errorf("%q : attendu %s, reçu %s", c.text, c.value, g)
 		}
 	}
 }

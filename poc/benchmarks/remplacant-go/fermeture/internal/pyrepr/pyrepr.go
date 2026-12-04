@@ -1,5 +1,5 @@
-// Package pyrepr écrit une valeur comme repr() de Python : les raisons de refus de l'oracle citent les valeurs
-// ainsi, et l'ordre de ses listes de refus suit str(dict).
+// Package pyrepr writes a value like Python's repr(): the oracle's refusal reasons quote values this way, and the
+// order of its refusal lists follows str(dict).
 package pyrepr
 
 import (
@@ -8,11 +8,11 @@ import (
 	"strings"
 	"unicode"
 
-	"fermeture/internal/valeur"
+	"closure/internal/value"
 )
 
-// Chaine renvoie repr(s).
-func Chaine(s string) string {
+// Str returns repr(s).
+func Str(s string) string {
 	q := "'"
 	if strings.Contains(s, "'") && !strings.Contains(s, `"`) {
 		q = `"`
@@ -52,18 +52,18 @@ func Chaine(s string) string {
 	return b.String()
 }
 
-// Valeur renvoie repr(v) pour les valeurs lues (nil, chaînes, nombres, listes, objets).
-func Valeur(v any) string {
+// Value returns repr(v) for the values read (nil, strings, numbers, lists, objects).
+func Value(v any) string {
 	switch x := v.(type) {
 	case nil:
 		return "None"
 	case string:
-		return Chaine(x)
+		return Str(x)
 	case *string:
 		if x == nil {
 			return "None"
 		}
-		return Chaine(*x)
+		return Str(*x)
 	case bool:
 		if x {
 			return "True"
@@ -73,45 +73,45 @@ func Valeur(v any) string {
 		return fmt.Sprint(x)
 	case int64:
 		return fmt.Sprint(x)
-	case valeur.Nombre:
-		return x.Texte
-	case valeur.Date:
-		return x.Texte
+	case value.Number:
+		return x.Text
+	case value.Date:
+		return x.Text
 	case []string:
 		p := make([]string, len(x))
 		for i, s := range x {
-			p[i] = Chaine(s)
+			p[i] = Str(s)
 		}
 		return "[" + strings.Join(p, ", ") + "]"
 	case []any:
 		p := make([]string, len(x))
 		for i, e := range x {
-			p[i] = Valeur(e)
+			p[i] = Value(e)
 		}
 		return "[" + strings.Join(p, ", ") + "]"
-	case *valeur.Objet:
+	case *value.Object:
 		var p []string
-		for _, k := range x.Cles() {
-			p = append(p, Chaine(k)+": "+Valeur(x.Get(k)))
+		for _, k := range x.Keys() {
+			p = append(p, Str(k)+": "+Value(x.Get(k)))
 		}
 		return "{" + strings.Join(p, ", ") + "}"
 	case map[string]string:
-		cles := make([]string, 0, len(x))
+		keys := make([]string, 0, len(x))
 		for k := range x {
-			cles = append(cles, k)
+			keys = append(keys, k)
 		}
-		sort.Strings(cles)
+		sort.Strings(keys)
 		var p []string
-		for _, k := range cles {
-			p = append(p, Chaine(k)+": "+Chaine(x[k]))
+		for _, k := range keys {
+			p = append(p, Str(k)+": "+Str(x[k]))
 		}
 		return "{" + strings.Join(p, ", ") + "}"
 	}
 	return fmt.Sprint(v)
 }
 
-// Tronque coupe s à n caractères (comme s[:n] de Python, en points de code).
-func Tronque(s string, n int) string {
+// Truncated cuts s to n characters (like Python's s[:n], in code points).
+func Truncated(s string, n int) string {
 	r := []rune(s)
 	if len(r) <= n {
 		return s

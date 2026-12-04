@@ -1,0 +1,118 @@
+package lockfiles
+
+import (
+	"closure/internal/common"
+	"closure/internal/value"
+)
+
+// Package is an element of the list given to the tool: '[{"type": …, "path": …, …}]', as for Hermeto and fermer.py.
+type Package struct {
+	Type    string
+	Path    string
+	Options Options
+}
+
+// ReadPackages decodes the list of packages (JSON).
+func ReadPackages(t string) ([]Package, error) {
+	v, err := common.ReadJSON(t)
+	if err != nil {
+		return nil, err
+	}
+	l, ok := v.([]any)
+	if !ok {
+		return nil, refusals("paquets : liste attendue")
+	}
+	var r []Package
+	for _, x := range l {
+		o, err := common.IsDict(x, "paquet")
+		if err != nil {
+			return nil, err
+		}
+		t, ok := o.Get("type").(string)
+		if !ok {
+			return nil, refusals("paquet sans type")
+		}
+		if _, ok := Readers[t]; !ok {
+			return nil, refusals("type de paquet inconnu : %s", repr(t))
+		}
+		p := Package{Type: t, Path: "."}
+		if c, ok := o.Get("path").(string); ok {
+			p.Path = c
+		}
+		lst := func(k string) ([]string, bool, error) {
+			if !o.A(k) {
+				return nil, false, nil
+			}
+			l, ok := o.Get(k).([]any)
+			if !ok {
+				return nil, true, refusals("paquet : %s doit être une liste", k)
+			}
+			r := []string{}
+			for _, y := range l {
+				s, ok := y.(string)
+				if !ok {
+					return nil, true, refusals("paquet : %s illisible", k)
+				}
+				r = append(r, s)
+			}
+			return r, true, nil
+		}
+		if p.Options.RequirementsFiles, p.Options.AReqFiles, err = lst("requirements_files"); err != nil {
+			return nil, err
+		}
+		if p.Options.RequirementsBuildFiles, p.Options.AReqBuild, err = lst("requirements_build_files"); err != nil {
+			return nil, err
+		}
+		if p.Options.Workspaces, p.Options.AWorkspaces, err = lst("workspaces"); err != nil {
+			return nil, err
+		}
+		if a, ok := o.Get("arbre").(*value.Object); ok {
+			p.Options.Tree = map[string]string{}
+			for _, k := range a.Keys() {
+				if s, ok := a.Get(k).(string); ok {
+					p.Options.Tree[k] = s
+				}
+			}
+		}
+		r = append(r, p)
+	}
+	return r, nil
+}
+
+// EntryJSON gives the entry in the form of the oracle's dictionary (differential bench).
+func EntryJSON(e common.Entry) *value.Object {
+	o := value.NewObject()
+	opt := func(p *string) any {
+		if p == nil {
+			return nil
+		}
+		return *p
+	}
+	h := value.NewObject()
+	for _, x := range e.Hashes {
+		h.Set(x.Alg, x.Hex)
+	}
+	props := make([]any, len(e.Props))
+	for i, p := range e.Props {
+		props[i] = p
+	}
+	o.Add("type", e.Type)
+	o.Add("nom", e.Name)
+	o.Add("version", opt(e.Version))
+	o.Add("source", e.Source)
+	o.Add("url", opt(e.URL))
+	o.Add("hashes", h)
+	o.Add("commit", opt(e.Commit))
+	o.Add("depot", opt(e.Repo))
+	o.Add("props", props)
+	o.Add("motif", opt(e.Pattern))
+	o.Add("forme", opt(e.Form))
+	if len(e.Qualif) > 0 {
+		q := value.NewObject()
+		for _, x := range e.Qualif {
+			q.Add(x[0], x[1])
+		}
+		o.Add("qualif", q)
+	}
+	return o
+}

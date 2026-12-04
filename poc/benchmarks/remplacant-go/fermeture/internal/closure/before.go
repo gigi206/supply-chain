@@ -1,0 +1,431 @@
+package closure
+
+import (
+	"fmt"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+
+	"closure/internal/common"
+	"closure/internal/lockfiles"
+	"closure/internal/network"
+	"closure/internal/pyrepr"
+	"closure/internal/value"
+)
+
+// What happens before any archive download: reading the lockfiles, derived .pom files, PyPI files,
+// Gradle groups, flat npm names. Port of the functions of the same name in fermer.py.
+
+// DerivedPom is the reason given for a .pom missing from the maven-lockfile lockfile.
+const DerivedPom = ".pom absent du verrou (dérivé de l'artefact)"
+
+// hermetoRegistries: hosts whose package-lock archive takes Hermeto's flat name.
+var hermetoRegistries = map[string]bool{"registry.npmjs.org": true, "registry.yarnpkg.com": true}
+
+// Parsed is the result of reading all the packages.
+type Parsed struct {
+	Entries []common.Entry
+	Edges   []lockfiles.Edge
+	Heads   []lockfiles.Node
+}
+
+// Read follows lire from fermer.py: one reader per package, derived .pom files for Maven, merge, "flat" mark on the archives
+// of a package-lock.
+func Read(src string, packages []lockfiles.Package) (Parsed, error) {
+	var wasRead Parsed
+	flats := map[string]bool{}
+	for _, pk := range packages {
+		l, err := lockfiles.Readers[pk.Type](src, pk.Path, pk.Options)
+		if err != nil {
+			return Parsed{}, err
+		}
+		es := l.Entries
+		for i := range es {
+			es[i].ReadScope = scopeTypes[pk.Type]
+		}
+		if pk.Type == "maven" || pk.Type == "x-maven" {
+			d, err := derivedPoms(es)
+			if err != nil {
+				return Parsed{}, err
+			}
+			es = append(es, d...)
+		}
+		if pk.Type == "npm" {
+			for _, e := range es {
+				flats[common.MergeKey(e)] = true
+			}
+		}
+		wasRead.Entries = append(wasRead.Entries, es...)
+		wasRead.Edges = append(wasRead.Edges, l.Edges...)
+		wasRead.Heads = append(wasRead.Heads, l.Heads...)
+	}
+	wasRead.Entries = common.Merge(wasRead.Entries)
+	for i := range wasRead.Entries {
+		if flats[common.MergeKey(wasRead.Entries[i])] {
+			wasRead.Entries[i].Flat = true
+		}
+	}
+	return wasRead, nil
+}
+
+// derivedPoms follows poms_derives: one entry without a digest per missing .pom of a Maven artifact.
+func derivedPoms(es []common.Entry) ([]common.Entry, error) {
+	urls := map[string]bool{}
+	for _, e := range es {
+		if e.Type == "maven" && e.URL != nil {
+			urls[*e.URL] = true
+		}
+	}
+	var r []common.Entry
+	for _, e := range es {
+		u := common.Val(e.URL)
+		if e.Type != "maven" || e.Source != "registre" || !strings.HasPrefix(u, "https://") || strings.HasSuffix(u, ".pom") {
+			continue
+		}
+		_, a, _ := strings.Cut(e.Name, "/")
+		v := "None"
+		if e.Version != nil {
+			v = *e.Version
+		}
+		p := u[:strings.LastIndex(u, "/")] + "/" + a + "-" + v + ".pom"
+		if urls[p] {
+			continue
+		}
+		urls[p] = true
+		x, err := common.NewEntry("maven", e.Name, e.Version, "registre", common.Opts{URL: common.S(p), Pattern: common.S(DerivedPom)})
+		if err != nil {
+			return nil, err
+		}
+		r = append(r, x)
+	}
+	return r, nil
+}
+
+// NpmFlat follows npm_plat: flat path of a package-lock archive ("<name>-<version>.tgz", @ removed, / turned into -).
+func NpmFlat(e common.Entry) string {
+	if !e.Flat || e.Type != "npm" || e.Source != "registre" || !hermetoRegistries[common.URLSplit(common.Val(e.URL)).Host()] {
+		return ""
+	}
+	v := "None"
+	if e.Version != nil {
+		v = *e.Version
+	}
+	return "npm/" + strings.ReplaceAll(strings.TrimPrefix(e.Name+"-"+v+".tgz", "@"), "/", "-")
+}
+
+// npmCollisions follows collisions_npm: a flat path shared by several archives makes all of them refused.
+func npmCollisions(es []common.Entry) map[string]string {
+	by := map[string]map[string][2]string{}
+	for _, e := range es {
+		p := NpmFlat(e)
+		if p == "" {
+			continue
+		}
+		if by[p] == nil {
+			by[p] = map[string][2]string{}
+		}
+		k := e.Name + "\x00" + common.Val(e.Version) + "\x00" + common.Val(e.URL) + "\x00" + e.Hashes.Key()
+		by[p][k] = [2]string{e.Name, common.Val(e.Version)}
+	}
+	r := map[string]string{}
+	for p, s := range by {
+		if len(s) < 2 {
+			continue
+		}
+		var names []string
+		for _, x := range s {
+			names = append(names, x[0]+" "+x[1])
+		}
+		sort.Strings(names)
+		r[p] = fmt.Sprintf("nom à plat de Hermeto partagé : %s (%s)", p, strings.Join(names, ", "))
+	}
+	return r
+}
+
+// WheelCompatible follows roue_compatible: superset of the wheels that can be used on the target.
+func WheelCompatible(name string, c Target) bool {
+	t := strings.Split(name[:len(name)-4], "-")
+	if len(t) < 5 {
+		return true
+	}
+	py, abi, flat := strings.Split(t[len(t)-3], "."), t[len(t)-2], strings.Split(t[len(t)-1], ".")
+	major, minor, _ := strings.Cut(c.Python, ".")
+	reCp := regexp.MustCompile(`^cp` + regexp.QuoteMeta(major) + `\p{Nd}+$`)
+	okPy := false
+	for _, p := range py {
+		if p == "py"+major || p == "py"+major+minor || p == "cp"+major+minor {
+			okPy = true
+		} else if reCp.MatchString(p) && strings.Contains(abi, "abi3") {
+			a, e1 := strconv.Atoi(p[2+len(major):])
+			b, e2 := strconv.Atoi(minor)
+			if e1 == nil && e2 == nil && a <= b {
+				okPy = true
+			}
+		}
+	}
+	okFlat := false
+	for _, x := range flat {
+		if x == "any" || (strings.HasPrefix(x, "manylinux") || strings.HasPrefix(x, "linux")) && strings.HasSuffix(x, "_"+c.Machine) {
+			okFlat = true
+		}
+	}
+	return okPy && okFlat
+}
+
+func retain(name string, wheels bool, c *Target) bool {
+	return !strings.HasSuffix(name, ".whl") || (wheels && (c == nil || WheelCompatible(name, *c)))
+}
+
+// pypiFiles follows fichiers_pypi: requirements.txt only gives digests; the index says which file carries them.
+// The index is not trusted, the digest is.
+func pypiFiles(es []common.Entry, wheels bool, c *Target, net network.Downloader) ([]common.Entry, error) {
+	var r []common.Entry
+	type key struct{ name, ver string }
+	by := map[key][]common.Entry{}
+	var order []key
+	type direct struct {
+		e     common.Entry
+		taken bool
+	}
+	directs := map[key]*direct{}
+	var orderD []key
+	for _, e := range es {
+		u := common.Val(e.URL)
+		k := key{e.Name, common.Val(e.Version)}
+		switch {
+		case e.Type == "pypi" && e.Source == "registre" && !strings.HasPrefix(u, "https://files.pythonhosted.org/"):
+			if _, ok := by[k]; !ok {
+				order = append(order, k)
+			}
+			by[k] = append(by[k], e)
+		case e.Type == "pypi" && e.Source == "registre":
+			taken := retain(common.Unquote(u[strings.LastIndex(u, "/")+1:]), wheels, c)
+			if directs[k] == nil {
+				directs[k] = &direct{e: e}
+				orderD = append(orderD, k)
+			}
+			directs[k].taken = directs[k].taken || taken
+			if taken {
+				r = append(r, e)
+			}
+		default:
+			r = append(r, e)
+		}
+	}
+	pattern := func() *string {
+		return common.S(fmt.Sprintf("aucun fichier pour la cible %s %s", c.Python, c.Machine))
+	}
+	if c != nil {
+		for _, k := range orderD {
+			if d := directs[k]; !d.taken {
+				x := d.e
+				x.URL, x.Hashes, x.Pattern = nil, nil, pattern()
+				r = append(r, x)
+			}
+		}
+	}
+	sort.Slice(order, func(i, j int) bool {
+		return order[i].name < order[j].name || order[i].name == order[j].name && order[i].ver < order[j].ver
+	})
+	for _, k := range order {
+		l := by[k]
+		index := l[0].URL
+		if index != nil && *index != "https://pypi.org/simple" && *index != "https://pypi.org/simple/" {
+			return nil, common.Refuse("index non prévu : %s", *index)
+		}
+		wantedList := map[string]bool{}
+		for _, e := range l {
+			if h, ok := e.Hashes.Get("sha256"); ok {
+				wantedList[h] = true
+			}
+		}
+		if len(wantedList) == 0 {
+			r = append(r, l...)
+			continue
+		}
+		b, err := net.Get("https://pypi.org/simple/"+k.name+"/", "application/vnd.pypi.simple.v1+json")
+		if err != nil {
+			return nil, err
+		}
+		v, err := common.ReadJSON(string(b))
+		if err != nil {
+			return nil, err
+		}
+		d, err := common.IsDict(v, "index")
+		if err != nil {
+			return nil, err
+		}
+		fs, ok := d.Get("files").([]any)
+		if !ok {
+			return nil, common.Refuse("index : files illisible")
+		}
+		type file struct{ name, url, sha string }
+		var with, taken []file
+		for _, fv := range fs {
+			f, ok := fv.(*value.Object)
+			if !ok {
+				continue
+			}
+			hs, _ := f.Get("hashes").(*value.Object)
+			sha, _ := hs.Get("sha256").(string)
+			if !wantedList[sha] {
+				continue
+			}
+			name, _ := f.Get("filename").(string)
+			url, _ := f.Get("url").(string)
+			x := file{name, url, sha}
+			with = append(with, x)
+			if retain(name, wheels, c) {
+				taken = append(taken, x)
+			}
+		}
+		if len(taken) == 0 && c != nil && len(with) > 0 {
+			x := l[0]
+			x.URL, x.Hashes, x.Pattern = nil, nil, pattern()
+			r = append(r, x)
+			continue
+		}
+		if len(taken) == 0 {
+			s := ""
+			if !wheels {
+				s = " (archives source seulement)"
+			}
+			return nil, common.Refuse("%s %s : aucun fichier de l'index n'a une empreinte du verrou%s", k.name, k.ver, s)
+		}
+		for _, f := range taken {
+			x := l[0]
+			x.URL, x.Hashes = common.S(f.url), common.Digests{{Alg: "sha256", Hex: f.sha}}
+			r = append(r, x)
+		}
+	}
+	return r, nil
+}
+
+// gradleGroups follows gradle_groupes: one entry per file, with the accepted values (also-trust included);
+// the digest kept per algorithm is the smallest of the accepted ones (min in the oracle).
+func gradleGroups(es []common.Entry) []common.Entry {
+	var r []common.Entry
+	idx := map[string]int{}
+	algOrder := map[int][]string{}
+	for _, e := range es {
+		u := common.Val(e.URL)
+		if e.Type == "maven" && u != "" && !strings.Contains(u, "://") && len(e.Hashes) > 0 {
+			k := e.Name + "\x00" + common.Val(e.Version) + "\x00" + u
+			i, ok := idx[k]
+			if !ok {
+				x := e
+				x.Values = map[string][]string{}
+				r = append(r, x)
+				i = len(r) - 1
+				idx[k] = i
+			}
+			for _, h := range e.Hashes {
+				if _, isSeen := r[i].Values[h.Alg]; !isSeen {
+					algOrder[i] = append(algOrder[i], h.Alg)
+				}
+				if !common.A(r[i].Values[h.Alg], h.Hex) {
+					r[i].Values[h.Alg] = append(r[i].Values[h.Alg], h.Hex)
+				}
+			}
+			continue
+		}
+		r = append(r, e)
+	}
+	for _, i := range idx {
+		var hs common.Digests
+		for _, a := range algOrder[i] {
+			sort.Strings(r[i].Values[a])
+			hs = append(hs, common.Digest{Alg: a, Hex: r[i].Values[a][0]})
+		}
+		r[i].Hashes = hs
+	}
+	return r
+}
+
+type moduleKey struct{ name, ver string }
+
+// gradleModules follows modules_gradle: the entry of each component's .module, if there is only one.
+func gradleModules(es []common.Entry) map[moduleKey]common.Entry {
+	by := map[moduleKey][]common.Entry{}
+	for _, e := range es {
+		if e.Type != "maven" || e.Values == nil {
+			continue
+		}
+		_, a, _ := strings.Cut(e.Name, "/")
+		if common.Val(e.URL) == a+"-"+common.Val(e.Version)+".module" {
+			k := moduleKey{e.Name, common.Val(e.Version)}
+			by[k] = append(by[k], e)
+		}
+	}
+	r := map[moduleKey]common.Entry{}
+	for k, v := range by {
+		if len(v) == 1 {
+			r[k] = v[0]
+		}
+	}
+	return r
+}
+
+var moduleForm = regexp.MustCompile(`^(?:\.\./([A-Za-z0-9+._~\-]+)/)?([A-Za-z0-9@!+._~\-]+)$`)
+
+// moduleURL follows adresse_module: files[] of a Gradle module, a single address for the name, in two forms.
+func moduleURL(b []byte, name string) (string, error) {
+	v, err := common.ReadJSON(string(b))
+	if err != nil {
+		return "", err
+	}
+	j, err := common.IsDict(v, "module Gradle")
+	if err != nil {
+		return "", err
+	}
+	unexpected := common.Refuse("module Gradle : forme non prévue (variants, files, name, url)")
+	vs, ok := j.Get("variants").([]any)
+	if !ok {
+		return "", unexpected
+	}
+	urls := map[string]bool{}
+	for _, vv := range vs {
+		vo, ok := vv.(*value.Object)
+		if !ok {
+			return "", unexpected
+		}
+		fs := []any{}
+		if vo.A("files") {
+			if fs, ok = vo.Get("files").([]any); !ok {
+				return "", unexpected
+			}
+		}
+		for _, fv := range fs {
+			f, ok := fv.(*value.Object)
+			if !ok {
+				return "", unexpected
+			}
+			n, ok1 := f.Get("name").(string)
+			u, ok2 := f.Get("url").(string)
+			if !ok1 || !ok2 {
+				return "", unexpected
+			}
+			if n == name {
+				urls[u] = true
+			}
+		}
+	}
+	if len(urls) != 1 {
+		return "", common.Refuse("module Gradle : %d adresses pour %s", len(urls), name)
+	}
+	var u string
+	for x := range urls {
+		u = x
+	}
+	m := moduleForm.FindStringSubmatch(u)
+	if m == nil || m[1] == "." || m[1] == ".." || m[2] == "." || m[2] == ".." {
+		return "", common.Refuse("%s", truncRepr("module Gradle : adresse non prévue ", u, 200))
+	}
+	return u, nil
+}
+
+// truncRepr follows f"{texte}{v!r}"[:n].
+func truncRepr(text, v string, n int) string {
+	return pyrepr.Truncated(text+pyrepr.Str(v), n)
+}

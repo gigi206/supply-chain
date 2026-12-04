@@ -1,0 +1,250 @@
+// Package closure downloads a project's closure from its lockfiles and verifies each file before writing it
+// (part R). Port of the Closure class and of fermer() from fermer.py (frozen at 2c396824): same paths,
+// same proofs, same refusals.
+package closure
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+	"sync"
+
+	"closure/internal/common"
+	"closure/internal/digest"
+	"closure/internal/network"
+)
+
+// GO is the layout of Go's download cache (the one from Hermeto 0.64.0).
+const GO = "gomod/pkg/mod/cache/download"
+
+// File is a file written under deps/: path, address, size, sha256, proof, and the PURLs it carries.
+type File struct {
+	Path, URL string
+	Size      int
+	SHA256    string
+	Proof     []string
+	Purls     []string
+}
+
+// RefusalPurl is a refusal attached to a PURL.
+type RefusalPurl struct{ Purl, Reason string }
+
+// RefusedEntry is a refused entry, with its reason.
+type RefusedEntry struct {
+	Entry  common.Entry
+	Reason string
+}
+
+// Closure holds the state of one run.
+type Closure struct {
+	Output     string
+	Supplement map[string]common.Digests // key: file address or PURL
+	Wheels     bool
+	Settings   Settings
+	Net        network.Downloader
+	Git        string // absolute path of git
+
+	mu             sync.Mutex
+	Files          []*File
+	Refusal        []RefusalPurl
+	RefusedEntries []RefusedEntry
+	Missing        []string
+	GitNotes       map[string]string
+	seen           map[string]string
+	gitDone        map[string]*sync.Mutex
+	modules        map[moduleKey]common.Entry
+	collisions     map[string]string
+}
+
+// NewClosure prepares a closure targeting output.
+func NewClosure(output string, supplement map[string]common.Digests, wheels bool, r Settings, net network.Downloader, git string) *Closure {
+	if supplement == nil {
+		supplement = map[string]common.Digests{}
+	}
+	return &Closure{Output: output, Supplement: supplement, Wheels: wheels, Settings: r, Net: net, Git: git,
+		GitNotes: map[string]string{}, seen: map[string]string{}, gitDone: map[string]*sync.Mutex{}}
+}
+
+var reOn = regexp.MustCompile(`^[A-Za-z0-9@!+._~][A-Za-z0-9@!+._~/\-]*$`)
+
+// SafeRel follows sur: expected relative file name, without "..".
+func SafeRel(name string) (string, error) {
+	if !reOn.MatchString(name) || common.A(common.PosixParts(name), "..") {
+		return "", common.Refuse("nom de fichier non prévu : %s", common.ReprStr(name))
+	}
+	return name, nil
+}
+
+// Write follows Fermeture.ecrire: writes b under deps/rel (partial file, then renamed), only once per path.
+func (f *Closure) Write(rel string, b []byte, url string, proof []string, purls []string) (string, error) {
+	if _, err := SafeRel(rel); err != nil {
+		return "", err
+	}
+	s := digest.SHA256(b)
+	f.mu.Lock()
+	if old, ok := f.seen[rel]; ok {
+		defer f.mu.Unlock()
+		if old != s {
+			return "", common.Refuse("deux contenus pour %s", rel)
+		}
+		for _, x := range f.Files {
+			if x.Path == rel {
+				x.Purls = common.SortedSet(append(x.Purls, purls...))
+			}
+		}
+		return s, nil
+	}
+	f.seen[rel] = s
+	f.mu.Unlock()
+	p := filepath.Join(f.Output, "deps", filepath.FromSlash(rel))
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		return "", err
+	}
+	t := p + ".partiel"
+	if err := os.WriteFile(t, b, 0o644); err != nil {
+		return "", err
+	}
+	if err := os.Rename(t, p); err != nil {
+		return "", err
+	}
+	f.mu.Lock()
+	f.Files = append(f.Files, &File{Path: rel, URL: url, Size: len(b), SHA256: s, Proof: proof, Purls: common.SortedSet(purls)})
+	f.mu.Unlock()
+	return s, nil
+}
+
+// refuse records a refusal that is not tied to an entry (Go vendor/).
+func (f *Closure) refuse(purl, reason string) {
+	f.mu.Lock()
+	f.Refusal = append(f.Refusal, RefusalPurl{purl, reason})
+	f.mu.Unlock()
+}
+
+// one follows Fermeture.une: one entry into its completed entries, or a refusal.
+func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
+	if e.Source == "local" || common.A(e.Props, "vendor") || common.Val(e.Pattern) == common.Embedded || e.Source == "fichier" {
+		e.SHA256 = nil
+		return []common.Entry{e}, nil
+	}
+	if e.Type == "conan" {
+		return f.conan(e)
+	}
+	weak := common.Val(e.Form) == common.YarnZip
+	if !weak {
+		weak = true
+		for _, h := range e.Hashes {
+			if digest.Strong[h.Alg] {
+				weak = false
+			}
+		}
+	}
+	if weak && e.Commit == nil {
+		if c, ok := f.Supplement[supplementKey(e)]; ok {
+			if common.Val(e.Form) != common.YarnZip {
+				for _, h := range c {
+					if v, ok := e.Hashes.Get(h.Alg); ok && v != h.Hex {
+						return nil, common.Refuse("le complément contredit le verrou")
+					}
+				}
+				e.Hashes = e.Hashes.Merge(c)
+			} else {
+				e.Hashes = append(common.Digests(nil), c...)
+			}
+			e.Pattern, e.Form = nil, nil
+		} else if len(e.Hashes) == 0 {
+			if e.Pattern != nil {
+				return nil, common.Refuse("%s", *e.Pattern)
+			}
+			return nil, common.Refuse("%s", common.NoDigest)
+		}
+	}
+	if e.Source == "git" {
+		x, err := f.git(e)
+		return single(x, err)
+	}
+	if common.Val(e.Form) == common.YarnZip {
+		x, err := f.yarn(e)
+		return single(x, err)
+	}
+	m, ok := map[string]func(common.Entry) (common.Entry, error){
+		"npm": f.npm, "pypi": f.pypi, "cargo": f.cargo, "golang": f.golang, "gem": f.gem, "maven": f.maven,
+		"nuget": f.nuget, "composer": f.composer, "generic": f.generic, "rpm": f.rpm,
+	}[e.Type]
+	if !ok {
+		return nil, common.Refuse("type non prévu : %s", e.Type)
+	}
+	x, err := m(e)
+	return single(x, err)
+}
+
+func single(e common.Entry, err error) ([]common.Entry, error) {
+	if err != nil {
+		return nil, err
+	}
+	return []common.Entry{e}, nil
+}
+
+// Launch follows Fermeture.lancer: eight downloads at a time; results keep the order of the entries.
+func (f *Closure) Launch(es []common.Entry) []common.Entry {
+	res := make([][]common.Entry, len(es))
+	sem := make(chan struct{}, 8)
+	var wg sync.WaitGroup
+	for i, e := range es {
+		wg.Add(1)
+		sem <- struct{}{}
+		go func(i int, e common.Entry) {
+			defer func() { <-sem; wg.Done() }()
+			x, err := f.one(e)
+			if err != nil {
+				reason := err.Error()
+				var r *common.Refusal
+				if !errors.As(err, &r) {
+					reason = "erreur : " + reason
+				}
+				f.mu.Lock()
+				f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(e), reason})
+				f.RefusedEntries = append(f.RefusedEntries, RefusedEntry{e, reason})
+				f.mu.Unlock()
+				return
+			}
+			res[i] = x
+		}(i, e)
+	}
+	wg.Wait()
+	var r []common.Entry
+	for _, x := range res {
+		r = append(r, x...)
+	}
+	return r
+}
+
+// supplementKey follows cle_complement: the address when the lockfile gives it, otherwise the PURL.
+func supplementKey(e common.Entry) string {
+	if e.URL != nil && *e.URL != "" {
+		return *e.URL
+	}
+	return common.Purl(e)
+}
+
+// sortedFiles returns the written files, sorted by path.
+func (f *Closure) sortedFiles() []*File {
+	r := append([]*File(nil), f.Files...)
+	sort.Slice(r, func(i, j int) bool { return r[i].Path < r[j].Path })
+	return r
+}
+
+// urlName returns the last decoded segment of an address's path.
+func urlName(u string) string {
+	return common.Unquote(common.FinalName(common.URLSplit(u).Path))
+}
+
+// penultimate returns s without its last "/..." segment.
+func penultimate(s string) string {
+	if i := strings.LastIndex(s, "/"); i >= 0 {
+		return s[:i]
+	}
+	return s
+}

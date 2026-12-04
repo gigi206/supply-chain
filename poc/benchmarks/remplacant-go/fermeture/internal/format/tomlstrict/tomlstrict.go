@@ -1,9 +1,9 @@
-// Package tomlstrict lit du TOML 1.0 comme tomllib de Python 3.13 (que l'oracle fermer.py utilise) : mêmes règles
-// d'acceptation (clés en double, tables redéfinies, tables en ligne figées), mêmes valeurs, dans l'ordre du fichier.
+// Package tomlstrict reads TOML 1.0 like Python 3.13's tomllib (which the oracle fermer.py uses): same acceptance
+// rules (duplicate keys, redefined tables, frozen inline tables), same values, in file order.
 //
-// Valeurs rendues : string, bool, valeur.Nombre (entiers : forme décimale canonique ; flottants : Flottant vrai),
-// valeur.Date (texte d'origine : date, date et heure, heure locale), []any, *valeur.Objet.
-// Tout ce que tomllib refuse est refusé, avec un message de même sens et sa position.
+// Values returned: string, bool, value.Number (integers: canonical decimal form; floats: true Float),
+// value.Date (original text: date, date and time, local time), []any, *value.Object.
+// Everything tomllib refuses is refused, with a message of the same meaning and its position.
 package tomlstrict
 
 import (
@@ -14,119 +14,119 @@ import (
 	"strconv"
 	"strings"
 
-	"fermeture/internal/valeur"
+	"closure/internal/value"
 )
 
-// Erreur est une faute de forme, avec sa position (comme suffixed_err de tomllib).
-type Erreur struct{ Message string }
+// Failure is a form fault, with its position (like tomllib's suffixed_err).
+type Failure struct{ Message string }
 
-func (e *Erreur) Error() string { return e.Message }
+func (e *Failure) Error() string { return e.Message }
 
-// liste est un tableau en cours de construction : un tableau de tables reçoit des éléments après coup.
-type liste struct{ elems []any }
+// list is an array under construction: an array of tables receives elements after the fact.
+type list struct{ elems []any }
 
-// Drapeaux de tomllib : figé (table en ligne, tableau statique) et déclaré (en-tête de table ou clé pointée).
+// tomllib flags: pinned (inline table, static array) and declared (table header or dotted key).
 const (
-	fige    = 0
-	declare = 1
+	pinned   = 0
+	declared = 1
 )
 
-type noeud struct {
-	drapeaux  [2]bool
-	recursifs [2]bool
-	fils      map[string]*noeud
+type node struct {
+	flags      [2]bool
+	recursives [2]bool
+	child      map[string]*node
 }
 
-type drapeaux struct {
-	racine  map[string]*noeud
-	attente []attente
+type flags struct {
+	root    map[string]*node
+	pending []pending
 }
 
-type attente struct {
-	cle []string
+type pending struct {
+	key []string
 	d   int
 }
 
-func nouveauxDrapeaux() *drapeaux { return &drapeaux{racine: map[string]*noeud{}} }
+func newFlags() *flags { return &flags{root: map[string]*node{}} }
 
-func (f *drapeaux) ajouterAttente(cle []string, d int) {
-	f.attente = append(f.attente, attente{append([]string(nil), cle...), d})
+func (f *flags) addPending(key []string, d int) {
+	f.pending = append(f.pending, pending{append([]string(nil), key...), d})
 }
 
-func (f *drapeaux) appliquerAttente() {
-	for _, a := range f.attente {
-		f.poser(a.cle, a.d, false)
+func (f *flags) applyPending() {
+	for _, a := range f.pending {
+		f.place(a.key, a.d, false)
 	}
-	f.attente = nil
+	f.pending = nil
 }
 
-func (f *drapeaux) oterTout(cle []string) {
-	c := f.racine
-	for _, k := range cle[:len(cle)-1] {
+func (f *flags) removeAll(key []string) {
+	c := f.root
+	for _, k := range key[:len(key)-1] {
 		n, ok := c[k]
 		if !ok {
 			return
 		}
-		c = n.fils
+		c = n.child
 	}
-	delete(c, cle[len(cle)-1])
+	delete(c, key[len(key)-1])
 }
 
-func (f *drapeaux) poser(cle []string, d int, recursif bool) {
-	c := f.racine
-	for _, k := range cle[:len(cle)-1] {
+func (f *flags) place(key []string, d int, recursive bool) {
+	c := f.root
+	for _, k := range key[:len(key)-1] {
 		if _, ok := c[k]; !ok {
-			c[k] = &noeud{fils: map[string]*noeud{}}
+			c[k] = &node{child: map[string]*node{}}
 		}
-		c = c[k].fils
+		c = c[k].child
 	}
-	k := cle[len(cle)-1]
+	k := key[len(key)-1]
 	if _, ok := c[k]; !ok {
-		c[k] = &noeud{fils: map[string]*noeud{}}
+		c[k] = &node{child: map[string]*node{}}
 	}
-	if recursif {
-		c[k].recursifs[d] = true
+	if recursive {
+		c[k].recursives[d] = true
 	} else {
-		c[k].drapeaux[d] = true
+		c[k].flags[d] = true
 	}
 }
 
-func (f *drapeaux) est(cle []string, d int) bool {
-	if len(cle) == 0 {
+func (f *flags) has(key []string, d int) bool {
+	if len(key) == 0 {
 		return false
 	}
-	c := f.racine
-	for _, k := range cle[:len(cle)-1] {
+	c := f.root
+	for _, k := range key[:len(key)-1] {
 		n, ok := c[k]
 		if !ok {
 			return false
 		}
-		if n.recursifs[d] {
+		if n.recursives[d] {
 			return true
 		}
-		c = n.fils
+		c = n.child
 	}
-	if n, ok := c[cle[len(cle)-1]]; ok {
-		return n.drapeaux[d] || n.recursifs[d]
+	if n, ok := c[key[len(key)-1]]; ok {
+		return n.flags[d] || n.recursives[d]
 	}
 	return false
 }
 
-// nid suit NestedDict.get_or_create_nest : crée les tables manquantes ; dans un tableau, prend son dernier élément.
-func nid(racine *valeur.Objet, cle []string, dansListes bool) (*valeur.Objet, bool) {
-	c := racine
-	for _, k := range cle {
+// nest follows NestedDict.get_or_create_nest: creates the missing tables; in an array, takes its last element.
+func nest(root *value.Object, key []string, inLists bool) (*value.Object, bool) {
+	c := root
+	for _, k := range key {
 		if !c.A(k) {
-			c.Ajouter(k, valeur.NouvelObjet())
+			c.Add(k, value.NewObject())
 		}
 		v := c.Get(k)
-		if l, ok := v.(*liste); ok && dansListes {
+		if l, ok := v.(*list); ok && inLists {
 			if len(l.elems) == 0 {
 				return nil, false
 			}
 			v = l.elems[len(l.elems)-1]
 		}
-		o, ok := v.(*valeur.Objet)
+		o, ok := v.(*value.Object)
 		if !ok {
 			return nil, false
 		}
@@ -135,43 +135,43 @@ func nid(racine *valeur.Objet, cle []string, dansListes bool) (*valeur.Objet, bo
 	return c, true
 }
 
-type lecteur struct {
+type reader struct {
 	src []rune
 	pos int
 }
 
-func (l *lecteur) faute(pos int, msg string) error {
-	return &Erreur{msg + l.ou(pos)}
+func (l *reader) fault(pos int, msg string) error {
+	return &Failure{msg + l.where(pos)}
 }
 
-// ou suit suffixed_err : « (at line L, column C) » ou « (at end of document) ».
-func (l *lecteur) ou(pos int) string {
+// where follows suffixed_err: "(at line L, column C)" or "(at end of document)".
+func (l *reader) where(pos int) string {
 	if pos >= len(l.src) {
 		return " (at end of document)"
 	}
-	ligne := 1
-	debut := -1
+	line := 1
+	start := -1
 	for i := 0; i < pos; i++ {
 		if l.src[i] == '\n' {
-			ligne++
-			debut = i
+			line++
+			start = i
 		}
 	}
 	col := pos + 1
-	if ligne != 1 {
-		col = pos - debut
+	if line != 1 {
+		col = pos - start
 	}
-	return fmt.Sprintf(" (at line %d, column %d)", ligne, col)
+	return fmt.Sprintf(" (at line %d, column %d)", line, col)
 }
 
-func (l *lecteur) car(pos int) (rune, bool) {
+func (l *reader) char(pos int) (rune, bool) {
 	if pos < len(l.src) && pos >= 0 {
 		return l.src[pos], true
 	}
 	return 0, false
 }
 
-func (l *lecteur) commence(pos int, s string) bool {
+func (l *reader) starts(pos int, s string) bool {
 	i := pos
 	for _, c := range s {
 		if i >= len(l.src) || l.src[i] != c {
@@ -182,52 +182,52 @@ func (l *lecteur) commence(pos int, s string) bool {
 	return true
 }
 
-func estBlanc(c rune) bool         { return c == ' ' || c == '\t' }
-func estBlancOuRetour(c rune) bool { return c == ' ' || c == '\t' || c == '\n' }
-func estCleNue(c rune) bool {
+func isBlank(c rune) bool          { return c == ' ' || c == '\t' }
+func isBlankOrNewline(c rune) bool { return c == ' ' || c == '\t' || c == '\n' }
+func isBareKey(c rune) bool {
 	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_'
 }
-func estCtrl(c rune) bool { return c < 32 || c == 127 }
+func isCtrl(c rune) bool { return c < 32 || c == 127 }
 
-func (l *lecteur) sauter(pos int, f func(rune) bool) int {
+func (l *reader) skip(pos int, f func(rune) bool) int {
 	for pos < len(l.src) && f(l.src[pos]) {
 		pos++
 	}
 	return pos
 }
 
-// interdit renvoie l'ensemble des caractères refusés : contrôles, sauf la tabulation (et le retour si multiligne).
-func interdit(multiligne bool) func(rune) bool {
+// forbidden returns the set of refused characters: control characters, except tab (and newline if multiline).
+func forbidden(multiline bool) func(rune) bool {
 	return func(c rune) bool {
-		return estCtrl(c) && c != '\t' && !(multiligne && c == '\n')
+		return isCtrl(c) && c != '\t' && !(multiline && c == '\n')
 	}
 }
 
-// jusqua suit skip_until.
-func (l *lecteur) jusqua(pos int, attendu string, refus func(rune) bool, fauteEnFin bool) (int, error) {
-	r := []rune(attendu)
-	fin := -1
+// until follows skip_until.
+func (l *reader) until(pos int, expected string, refusals func(rune) bool, faultAtEnd bool) (int, error) {
+	r := []rune(expected)
+	end := -1
 	for i := pos; i+len(r) <= len(l.src); i++ {
-		if l.commence(i, attendu) {
-			fin = i
+		if l.starts(i, expected) {
+			end = i
 			break
 		}
 	}
-	if fin < 0 {
-		fin = len(l.src)
-		if fauteEnFin {
-			return 0, l.faute(fin, "Expected "+reprCourt(attendu))
+	if end < 0 {
+		end = len(l.src)
+		if faultAtEnd {
+			return 0, l.fault(end, "Expected "+reprShort(expected))
 		}
 	}
-	for i := pos; i < fin; i++ {
-		if refus(l.src[i]) {
-			return 0, l.faute(i, "Found invalid character "+reprRune(l.src[i]))
+	for i := pos; i < end; i++ {
+		if refusals(l.src[i]) {
+			return 0, l.fault(i, "Found invalid character "+reprRune(l.src[i]))
 		}
 	}
-	return fin, nil
+	return end, nil
 }
 
-func reprCourt(s string) string {
+func reprShort(s string) string {
 	if strings.Contains(s, "'") && !strings.Contains(s, `"`) {
 		return `"` + s + `"`
 	}
@@ -242,7 +242,7 @@ func reprRune(c rune) string {
 		return `'\r'`
 	case c == '\t':
 		return `'\t'`
-	case estCtrl(c):
+	case isCtrl(c):
 		return fmt.Sprintf(`'\x%02x'`, c)
 	case c == '\'':
 		return `"'"`
@@ -252,38 +252,38 @@ func reprRune(c rune) string {
 	return "'" + string(c) + "'"
 }
 
-func (l *lecteur) commentaire(pos int) (int, error) {
-	if c, ok := l.car(pos); ok && c == '#' {
-		return l.jusqua(pos+1, "\n", interdit(false), false)
+func (l *reader) comment(pos int) (int, error) {
+	if c, ok := l.char(pos); ok && c == '#' {
+		return l.until(pos+1, "\n", forbidden(false), false)
 	}
 	return pos, nil
 }
 
-func (l *lecteur) commentairesEtBlancs(pos int) (int, error) {
+func (l *reader) commentsAndBlanks(pos int) (int, error) {
 	for {
-		avant := pos
-		pos = l.sauter(pos, estBlancOuRetour)
+		before := pos
+		pos = l.skip(pos, isBlankOrNewline)
 		var err error
-		pos, err = l.commentaire(pos)
+		pos, err = l.comment(pos)
 		if err != nil {
 			return 0, err
 		}
-		if pos == avant {
+		if pos == before {
 			return pos, nil
 		}
 	}
 }
 
-// Lire décode texte comme tomllib.loads.
-func Lire(texte string) (*valeur.Objet, error) {
-	l := &lecteur{src: []rune(strings.ReplaceAll(texte, "\r\n", "\n"))}
-	donnees := valeur.NouvelObjet()
-	f := nouveauxDrapeaux()
-	var entete []string
+// Read decodes text like tomllib.loads.
+func Read(text string) (*value.Object, error) {
+	l := &reader{src: []rune(strings.ReplaceAll(text, "\r\n", "\n"))}
+	data := value.NewObject()
+	f := newFlags()
+	var header []string
 	pos := 0
 	for {
-		pos = l.sauter(pos, estBlanc)
-		c, ok := l.car(pos)
+		pos = l.skip(pos, isBlank)
+		c, ok := l.char(pos)
 		if !ok {
 			break
 		}
@@ -293,65 +293,65 @@ func Lire(texte string) (*valeur.Objet, error) {
 		}
 		var err error
 		switch {
-		case estCleNue(c) || c == '"' || c == '\'':
-			pos, err = l.regleCleValeur(pos, donnees, f, entete)
+		case isBareKey(c) || c == '"' || c == '\'':
+			pos, err = l.keyValueRule(pos, data, f, header)
 			if err != nil {
 				return nil, err
 			}
-			pos = l.sauter(pos, estBlanc)
+			pos = l.skip(pos, isBlank)
 		case c == '[':
-			second, _ := l.car(pos + 1)
-			f.appliquerAttente()
+			second, _ := l.char(pos + 1)
+			f.applyPending()
 			if second == '[' {
-				pos, entete, err = l.regleListe(pos, donnees, f)
+				pos, header, err = l.listRule(pos, data, f)
 			} else {
-				pos, entete, err = l.regleTable(pos, donnees, f)
+				pos, header, err = l.tableRule(pos, data, f)
 			}
 			if err != nil {
 				return nil, err
 			}
-			pos = l.sauter(pos, estBlanc)
+			pos = l.skip(pos, isBlank)
 		case c != '#':
-			return nil, l.faute(pos, "Invalid statement")
+			return nil, l.fault(pos, "Invalid statement")
 		}
-		pos, err = l.commentaire(pos)
+		pos, err = l.comment(pos)
 		if err != nil {
 			return nil, err
 		}
-		c, ok = l.car(pos)
+		c, ok = l.char(pos)
 		if !ok {
 			break
 		}
 		if c != '\n' {
-			return nil, l.faute(pos, "Expected newline or end of document after a statement")
+			return nil, l.fault(pos, "Expected newline or end of document after a statement")
 		}
 		pos++
 	}
-	return figer(donnees).(*valeur.Objet), nil
+	return pin(data).(*value.Object), nil
 }
 
-// figer remplace les listes en construction par des []any.
-func figer(v any) any {
+// pin replaces the lists under construction with []any.
+func pin(v any) any {
 	switch x := v.(type) {
-	case *liste:
+	case *list:
 		r := make([]any, len(x.elems))
 		for i, e := range x.elems {
-			r[i] = figer(e)
+			r[i] = pin(e)
 		}
 		return r
-	case *valeur.Objet:
-		for _, k := range x.Cles() {
-			x.Poser(k, figer(x.Get(k)))
+	case *value.Object:
+		for _, k := range x.Keys() {
+			x.Set(k, pin(x.Get(k)))
 		}
 		return x
 	}
 	return v
 }
 
-func cleTexte(cle []string) string {
-	p := make([]string, len(cle))
-	for i, k := range cle {
-		p[i] = reprCourt(k)
+func keyText(key []string) string {
+	p := make([]string, len(key))
+	for i, k := range key {
+		p[i] = reprShort(k)
 	}
 	if len(p) == 1 {
 		return "(" + p[0] + ",)"
@@ -359,258 +359,258 @@ func cleTexte(cle []string) string {
 	return "(" + strings.Join(p, ", ") + ")"
 }
 
-func (l *lecteur) regleTable(pos int, d *valeur.Objet, f *drapeaux) (int, []string, error) {
-	pos = l.sauter(pos+1, estBlanc)
-	pos, cle, err := l.cle(pos)
+func (l *reader) tableRule(pos int, d *value.Object, f *flags) (int, []string, error) {
+	pos = l.skip(pos+1, isBlank)
+	pos, key, err := l.key(pos)
 	if err != nil {
 		return 0, nil, err
 	}
-	if f.est(cle, declare) || f.est(cle, fige) {
-		return 0, nil, l.faute(pos, "Cannot declare "+cleTexte(cle)+" twice")
+	if f.has(key, declared) || f.has(key, pinned) {
+		return 0, nil, l.fault(pos, "Cannot declare "+keyText(key)+" twice")
 	}
-	f.poser(cle, declare, false)
-	if _, ok := nid(d, cle, true); !ok {
-		return 0, nil, l.faute(pos, "Cannot overwrite a value")
+	f.place(key, declared, false)
+	if _, ok := nest(d, key, true); !ok {
+		return 0, nil, l.fault(pos, "Cannot overwrite a value")
 	}
-	if !l.commence(pos, "]") {
-		return 0, nil, l.faute(pos, "Expected ']' at the end of a table declaration")
+	if !l.starts(pos, "]") {
+		return 0, nil, l.fault(pos, "Expected ']' at the end of a table declaration")
 	}
-	return pos + 1, cle, nil
+	return pos + 1, key, nil
 }
 
-func (l *lecteur) regleListe(pos int, d *valeur.Objet, f *drapeaux) (int, []string, error) {
-	pos = l.sauter(pos+2, estBlanc)
-	pos, cle, err := l.cle(pos)
+func (l *reader) listRule(pos int, d *value.Object, f *flags) (int, []string, error) {
+	pos = l.skip(pos+2, isBlank)
+	pos, key, err := l.key(pos)
 	if err != nil {
 		return 0, nil, err
 	}
-	if f.est(cle, fige) {
-		return 0, nil, l.faute(pos, "Cannot mutate immutable namespace "+cleTexte(cle))
+	if f.has(key, pinned) {
+		return 0, nil, l.fault(pos, "Cannot mutate immutable namespace "+keyText(key))
 	}
-	f.oterTout(cle)
-	f.poser(cle, declare, false)
-	parent, ok := nid(d, cle[:len(cle)-1], true)
+	f.removeAll(key)
+	f.place(key, declared, false)
+	parent, ok := nest(d, key[:len(key)-1], true)
 	if !ok {
-		return 0, nil, l.faute(pos, "Cannot overwrite a value")
+		return 0, nil, l.fault(pos, "Cannot overwrite a value")
 	}
-	dernier := cle[len(cle)-1]
-	if parent.A(dernier) {
-		li, ok := parent.Get(dernier).(*liste)
+	last := key[len(key)-1]
+	if parent.A(last) {
+		li, ok := parent.Get(last).(*list)
 		if !ok {
-			return 0, nil, l.faute(pos, "Cannot overwrite a value")
+			return 0, nil, l.fault(pos, "Cannot overwrite a value")
 		}
-		li.elems = append(li.elems, valeur.NouvelObjet())
+		li.elems = append(li.elems, value.NewObject())
 	} else {
-		parent.Ajouter(dernier, &liste{elems: []any{valeur.NouvelObjet()}})
+		parent.Add(last, &list{elems: []any{value.NewObject()}})
 	}
-	if !l.commence(pos, "]]") {
-		return 0, nil, l.faute(pos, "Expected ']]' at the end of an array declaration")
+	if !l.starts(pos, "]]") {
+		return 0, nil, l.fault(pos, "Expected ']]' at the end of an array declaration")
 	}
-	return pos + 2, cle, nil
+	return pos + 2, key, nil
 }
 
-func joindre(a, b []string) []string {
+func join(a, b []string) []string {
 	return append(append([]string(nil), a...), b...)
 }
 
-func (l *lecteur) regleCleValeur(pos int, d *valeur.Objet, f *drapeaux, entete []string) (int, error) {
-	pos, cle, v, err := l.paire(pos)
+func (l *reader) keyValueRule(pos int, d *value.Object, f *flags, header []string) (int, error) {
+	pos, key, v, err := l.pair(pos)
 	if err != nil {
 		return 0, err
 	}
-	parent, tige := cle[:len(cle)-1], cle[len(cle)-1]
-	absParent := joindre(entete, parent)
-	for i := 1; i < len(cle); i++ {
-		cont := joindre(entete, cle[:i])
-		if f.est(cont, declare) {
-			return 0, l.faute(pos, "Cannot redefine namespace "+cleTexte(cont))
+	parent, stem := key[:len(key)-1], key[len(key)-1]
+	absParent := join(header, parent)
+	for i := 1; i < len(key); i++ {
+		cont := join(header, key[:i])
+		if f.has(cont, declared) {
+			return 0, l.fault(pos, "Cannot redefine namespace "+keyText(cont))
 		}
-		f.ajouterAttente(cont, declare)
+		f.addPending(cont, declared)
 	}
-	if f.est(absParent, fige) {
-		return 0, l.faute(pos, "Cannot mutate immutable namespace "+cleTexte(absParent))
+	if f.has(absParent, pinned) {
+		return 0, l.fault(pos, "Cannot mutate immutable namespace "+keyText(absParent))
 	}
-	n, ok := nid(d, absParent, true)
+	n, ok := nest(d, absParent, true)
 	if !ok {
-		return 0, l.faute(pos, "Cannot overwrite a value")
+		return 0, l.fault(pos, "Cannot overwrite a value")
 	}
-	if n.A(tige) {
-		return 0, l.faute(pos, "Cannot overwrite a value")
+	if n.A(stem) {
+		return 0, l.fault(pos, "Cannot overwrite a value")
 	}
 	switch v.(type) {
-	case *valeur.Objet, *liste:
-		f.poser(joindre(entete, cle), fige, true)
+	case *value.Object, *list:
+		f.place(join(header, key), pinned, true)
 	}
-	n.Ajouter(tige, v)
+	n.Add(stem, v)
 	return pos, nil
 }
 
-func (l *lecteur) paire(pos int) (int, []string, any, error) {
-	pos, cle, err := l.cle(pos)
+func (l *reader) pair(pos int) (int, []string, any, error) {
+	pos, key, err := l.key(pos)
 	if err != nil {
 		return 0, nil, nil, err
 	}
-	if c, ok := l.car(pos); !ok || c != '=' {
-		return 0, nil, nil, l.faute(pos, "Expected '=' after a key in a key/value pair")
+	if c, ok := l.char(pos); !ok || c != '=' {
+		return 0, nil, nil, l.fault(pos, "Expected '=' after a key in a key/value pair")
 	}
-	pos = l.sauter(pos+1, estBlanc)
-	pos, v, err := l.valeur(pos)
+	pos = l.skip(pos+1, isBlank)
+	pos, v, err := l.value(pos)
 	if err != nil {
 		return 0, nil, nil, err
 	}
-	return pos, cle, v, nil
+	return pos, key, v, nil
 }
 
-func (l *lecteur) cle(pos int) (int, []string, error) {
-	pos, part, err := l.partieCle(pos)
+func (l *reader) key(pos int) (int, []string, error) {
+	pos, part, err := l.keyPart(pos)
 	if err != nil {
 		return 0, nil, err
 	}
-	cle := []string{part}
-	pos = l.sauter(pos, estBlanc)
+	key := []string{part}
+	pos = l.skip(pos, isBlank)
 	for {
-		if c, ok := l.car(pos); !ok || c != '.' {
-			return pos, cle, nil
+		if c, ok := l.char(pos); !ok || c != '.' {
+			return pos, key, nil
 		}
-		pos = l.sauter(pos+1, estBlanc)
-		pos, part, err = l.partieCle(pos)
+		pos = l.skip(pos+1, isBlank)
+		pos, part, err = l.keyPart(pos)
 		if err != nil {
 			return 0, nil, err
 		}
-		cle = append(cle, part)
-		pos = l.sauter(pos, estBlanc)
+		key = append(key, part)
+		pos = l.skip(pos, isBlank)
 	}
 }
 
-func (l *lecteur) partieCle(pos int) (int, string, error) {
-	c, ok := l.car(pos)
+func (l *reader) keyPart(pos int) (int, string, error) {
+	c, ok := l.char(pos)
 	switch {
-	case ok && estCleNue(c):
-		fin := l.sauter(pos, estCleNue)
-		return fin, string(l.src[pos:fin]), nil
+	case ok && isBareKey(c):
+		end := l.skip(pos, isBareKey)
+		return end, string(l.src[pos:end]), nil
 	case ok && c == '\'':
-		return l.litterale(pos)
+		return l.literal(pos)
 	case ok && c == '"':
 		return l.base(pos+1, false)
 	}
-	return 0, "", l.faute(pos, "Invalid initial character for a key part")
+	return 0, "", l.fault(pos, "Invalid initial character for a key part")
 }
 
-func (l *lecteur) litterale(pos int) (int, string, error) {
-	debut := pos + 1
-	fin, err := l.jusqua(debut, "'", interdit(false), true)
+func (l *reader) literal(pos int) (int, string, error) {
+	start := pos + 1
+	end, err := l.until(start, "'", forbidden(false), true)
 	if err != nil {
 		return 0, "", err
 	}
-	return fin + 1, string(l.src[debut:fin]), nil
+	return end + 1, string(l.src[start:end]), nil
 }
 
-var echappements = map[string]string{`\b`: "\b", `\t`: "\t", `\n`: "\n", `\f`: "\f", `\r`: "\r", `\"`: `"`, `\\`: `\`}
+var escapes = map[string]string{`\b`: "\b", `\t`: "\t", `\n`: "\n", `\f`: "\f", `\r`: "\r", `\"`: `"`, `\\`: `\`}
 
-func (l *lecteur) base(pos int, multiligne bool) (int, string, error) {
-	refus := interdit(multiligne)
+func (l *reader) base(pos int, multiline bool) (int, string, error) {
+	refusals := forbidden(multiline)
 	var r strings.Builder
-	debut := pos
+	start := pos
 	for {
-		c, ok := l.car(pos)
+		c, ok := l.char(pos)
 		if !ok {
-			return 0, "", l.faute(pos, "Unterminated string")
+			return 0, "", l.fault(pos, "Unterminated string")
 		}
 		if c == '"' {
-			if !multiligne {
-				r.WriteString(string(l.src[debut:pos]))
+			if !multiline {
+				r.WriteString(string(l.src[start:pos]))
 				return pos + 1, r.String(), nil
 			}
-			if l.commence(pos, `"""`) {
-				r.WriteString(string(l.src[debut:pos]))
+			if l.starts(pos, `"""`) {
+				r.WriteString(string(l.src[start:pos]))
 				return pos + 3, r.String(), nil
 			}
 			pos++
 			continue
 		}
 		if c == '\\' {
-			r.WriteString(string(l.src[debut:pos]))
+			r.WriteString(string(l.src[start:pos]))
 			var s string
 			var err error
-			pos, s, err = l.echappement(pos, multiligne)
+			pos, s, err = l.escaping(pos, multiline)
 			if err != nil {
 				return 0, "", err
 			}
 			r.WriteString(s)
-			debut = pos
+			start = pos
 			continue
 		}
-		if refus(c) {
-			return 0, "", l.faute(pos, "Illegal character "+reprRune(c))
+		if refusals(c) {
+			return 0, "", l.fault(pos, "Illegal character "+reprRune(c))
 		}
 		pos++
 	}
 }
 
-func (l *lecteur) echappement(pos int, multiligne bool) (int, string, error) {
-	fin := pos + 2
-	if fin > len(l.src) {
-		fin = len(l.src)
+func (l *reader) escaping(pos int, multiline bool) (int, string, error) {
+	end := pos + 2
+	if end > len(l.src) {
+		end = len(l.src)
 	}
-	id := string(l.src[pos:fin])
+	id := string(l.src[pos:end])
 	pos += 2
-	if multiligne && (id == "\\ " || id == "\\\t" || id == "\\\n") {
+	if multiline && (id == "\\ " || id == "\\\t" || id == "\\\n") {
 		if id != "\\\n" {
-			pos = l.sauter(pos, estBlanc)
-			c, ok := l.car(pos)
+			pos = l.skip(pos, isBlank)
+			c, ok := l.char(pos)
 			if !ok {
 				return pos, "", nil
 			}
 			if c != '\n' {
-				return 0, "", l.faute(pos, `Unescaped '\' in a string`)
+				return 0, "", l.fault(pos, `Unescaped '\' in a string`)
 			}
 			pos++
 		}
-		return l.sauter(pos, estBlancOuRetour), "", nil
+		return l.skip(pos, isBlankOrNewline), "", nil
 	}
 	switch id {
 	case `\u`:
-		return l.hexa(pos, 4)
+		return l.hexStr(pos, 4)
 	case `\U`:
-		return l.hexa(pos, 8)
+		return l.hexStr(pos, 8)
 	}
-	if s, ok := echappements[id]; ok {
+	if s, ok := escapes[id]; ok {
 		return pos, s, nil
 	}
-	return 0, "", l.faute(pos, `Unescaped '\' in a string`)
+	return 0, "", l.fault(pos, `Unescaped '\' in a string`)
 }
 
-func (l *lecteur) hexa(pos, n int) (int, string, error) {
-	fin := pos + n
-	if fin > len(l.src) {
-		fin = len(l.src)
+func (l *reader) hexStr(pos, n int) (int, string, error) {
+	end := pos + n
+	if end > len(l.src) {
+		end = len(l.src)
 	}
-	h := string(l.src[pos:fin])
+	h := string(l.src[pos:end])
 	if len([]rune(h)) != n || strings.Trim(h, "0123456789abcdefABCDEF") != "" {
-		return 0, "", l.faute(pos, "Invalid hex value")
+		return 0, "", l.fault(pos, "Invalid hex value")
 	}
 	pos += n
 	v, _ := strconv.ParseUint(h, 16, 64)
 	if !(v <= 0xD7FF || 0xE000 <= v && v <= 0x10FFFF) {
-		return 0, "", l.faute(pos, "Escaped character is not a Unicode scalar value")
+		return 0, "", l.fault(pos, "Escaped character is not a Unicode scalar value")
 	}
 	return pos, string(rune(v)), nil
 }
 
-func (l *lecteur) multiligne(pos int, litt bool) (int, string, error) {
+func (l *reader) multiline(pos int, lit bool) (int, string, error) {
 	pos += 3
-	if l.commence(pos, "\n") {
+	if l.starts(pos, "\n") {
 		pos++
 	}
 	var delim, res string
-	if litt {
+	if lit {
 		delim = "'"
-		fin, err := l.jusqua(pos, "'''", interdit(true), true)
+		end, err := l.until(pos, "'''", forbidden(true), true)
 		if err != nil {
 			return 0, "", err
 		}
-		res = string(l.src[pos:fin])
-		pos = fin + 3
+		res = string(l.src[pos:end])
+		pos = end + 3
 	} else {
 		delim = `"`
 		var err error
@@ -619,67 +619,67 @@ func (l *lecteur) multiligne(pos int, litt bool) (int, string, error) {
 			return 0, "", err
 		}
 	}
-	if !l.commence(pos, delim) {
+	if !l.starts(pos, delim) {
 		return pos, res, nil
 	}
 	pos++
-	if !l.commence(pos, delim) {
+	if !l.starts(pos, delim) {
 		return pos, res + delim, nil
 	}
 	return pos + 1, res + delim + delim, nil
 }
 
 var (
-	heureRE  = `([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])(?:\.([0-9]{1,6})[0-9]*)?`
-	reNombre = regexp.MustCompile(`^(?:0(?:x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*|b[01](?:_?[01])*|o[0-7](?:_?[0-7])*)|[+-]?(?:0|[1-9](?:_?[0-9])*)((?:\.[0-9](?:_?[0-9])*)?(?:[eE][+-]?[0-9](?:_?[0-9])*)?))`)
-	reHeure  = regexp.MustCompile(`^` + heureRE)
-	reDate   = regexp.MustCompile(`^([0-9]{4})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])(?:[Tt ]` + heureRE + `(?:([Zz])|([+-])([01][0-9]|2[0-3]):([0-5][0-9]))?)?`)
+	timeRE   = `([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])(?:\.([0-9]{1,6})[0-9]*)?`
+	reNumber = regexp.MustCompile(`^(?:0(?:x[0-9A-Fa-f](?:_?[0-9A-Fa-f])*|b[01](?:_?[01])*|o[0-7](?:_?[0-7])*)|[+-]?(?:0|[1-9](?:_?[0-9])*)((?:\.[0-9](?:_?[0-9])*)?(?:[eE][+-]?[0-9](?:_?[0-9])*)?))`)
+	reTime   = regexp.MustCompile(`^` + timeRE)
+	reDate   = regexp.MustCompile(`^([0-9]{4})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])(?:[Tt ]` + timeRE + `(?:([Zz])|([+-])([01][0-9]|2[0-3]):([0-5][0-9]))?)?`)
 )
 
-func (l *lecteur) valeur(pos int) (int, any, error) {
-	c, _ := l.car(pos)
+func (l *reader) value(pos int) (int, any, error) {
+	c, _ := l.char(pos)
 	switch {
 	case c == '"':
-		if l.commence(pos, `"""`) {
-			return l.multiligne(pos, false)
+		if l.starts(pos, `"""`) {
+			return l.multiline(pos, false)
 		}
 		return l.base(pos+1, false)
 	case c == '\'':
-		if l.commence(pos, "'''") {
-			return l.multiligne(pos, true)
+		if l.starts(pos, "'''") {
+			return l.multiline(pos, true)
 		}
-		return l.litterale(pos)
-	case c == 't' && l.commence(pos, "true"):
+		return l.literal(pos)
+	case c == 't' && l.starts(pos, "true"):
 		return pos + 4, true, nil
-	case c == 'f' && l.commence(pos, "false"):
+	case c == 'f' && l.starts(pos, "false"):
 		return pos + 5, false, nil
 	case c == '[':
-		return l.tableau(pos)
+		return l.array(pos)
 	case c == '{':
-		return l.tableEnLigne(pos)
+		return l.inlineTable(pos)
 	}
-	// dates et nombres tiennent sur une ligne : l'expression ne voit que la fin de la ligne (borne de 4 096 caractères)
-	fin := pos
-	for fin < len(l.src) && fin-pos < 4096 && l.src[fin] != '\n' {
-		fin++
+	// dates and numbers fit on one line: the expression only sees the end of the line (limit of 4,096 characters)
+	end := pos
+	for end < len(l.src) && end-pos < 4096 && l.src[end] != '\n' {
+		end++
 	}
-	reste := string(l.src[pos:fin])
-	if m := reDate.FindStringSubmatchIndex(reste); m != nil {
-		texte := reste[m[0]:m[1]]
-		if !dateValide(reste, m) {
-			return 0, nil, l.faute(pos, "Invalid date or datetime")
+	rest := string(l.src[pos:end])
+	if m := reDate.FindStringSubmatchIndex(rest); m != nil {
+		text := rest[m[0]:m[1]]
+		if !validDate(rest, m) {
+			return 0, nil, l.fault(pos, "Invalid date or datetime")
 		}
-		return pos + len([]rune(texte)), valeur.Date{Texte: texte}, nil
+		return pos + len([]rune(text)), value.Date{Text: text}, nil
 	}
-	if m := reHeure.FindString(reste); m != "" {
-		return pos + len([]rune(m)), valeur.Date{Texte: m}, nil
+	if m := reTime.FindString(rest); m != "" {
+		return pos + len([]rune(m)), value.Date{Text: m}, nil
 	}
-	if m := reNombre.FindStringSubmatchIndex(reste); m != nil {
-		texte := reste[m[0]:m[1]]
-		return pos + len(texte), nombre(texte, m[3] > m[2]), nil
+	if m := reNumber.FindStringSubmatchIndex(rest); m != nil {
+		text := rest[m[0]:m[1]]
+		return pos + len(text), number(text, m[3] > m[2]), nil
 	}
 	for _, s := range []string{"inf", "nan", "-inf", "+inf", "-nan", "+nan"} {
-		if l.commence(pos, s) && (len(s) == 3 || s[0] == '+' || s[0] == '-') {
+		if l.starts(pos, s) && (len(s) == 3 || s[0] == '+' || s[0] == '-') {
 			f := math.Inf(1)
 			switch {
 			case strings.HasSuffix(s, "nan"):
@@ -687,23 +687,23 @@ func (l *lecteur) valeur(pos int) (int, any, error) {
 			case s[0] == '-':
 				f = math.Inf(-1)
 			}
-			return pos + len(s), valeur.Nombre{Texte: strconv.FormatFloat(f, 'g', -1, 64), Flottant: true}, nil
+			return pos + len(s), value.Number{Text: strconv.FormatFloat(f, 'g', -1, 64), Float: true}, nil
 		}
 	}
-	return 0, nil, l.faute(pos, "Invalid value")
+	return 0, nil, l.fault(pos, "Invalid value")
 }
 
-func nombre(texte string, flottant bool) valeur.Nombre {
-	t := strings.ReplaceAll(texte, "_", "")
-	if flottant {
-		f, _ := strconv.ParseFloat(t, 64) // forme contrôlée par l'expression ; hors bornes : ±Inf, comme float()
-		return valeur.Nombre{Texte: strconv.FormatFloat(f, 'g', -1, 64), Flottant: true}
+func number(text string, float bool) value.Number {
+	t := strings.ReplaceAll(text, "_", "")
+	if float {
+		f, _ := strconv.ParseFloat(t, 64) // form checked by the expression; out of range: ±Inf, like float()
+		return value.Number{Text: strconv.FormatFloat(f, 'g', -1, 64), Float: true}
 	}
 	n, _ := new(big.Int).SetString(t, 0)
-	return valeur.Nombre{Texte: n.String()}
+	return value.Number{Text: n.String()}
 }
 
-func dateValide(s string, m []int) bool {
+func validDate(s string, m []int) bool {
 	g := func(i int) int {
 		n, _ := strconv.Atoi(s[m[2*i]:m[2*i+1]])
 		return n
@@ -712,88 +712,88 @@ func dateValide(s string, m []int) bool {
 	if a < 1 {
 		return false
 	}
-	jours := []int{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}[mo-1]
+	days := []int{31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}[mo-1]
 	if mo == 2 && (a%4 == 0 && a%100 != 0 || a%400 == 0) {
-		jours = 29
+		days = 29
 	}
-	return j <= jours
+	return j <= days
 }
 
-func (l *lecteur) tableau(pos int) (int, any, error) {
+func (l *reader) array(pos int) (int, any, error) {
 	pos++
-	r := &liste{elems: []any{}}
-	pos, err := l.commentairesEtBlancs(pos)
+	r := &list{elems: []any{}}
+	pos, err := l.commentsAndBlanks(pos)
 	if err != nil {
 		return 0, nil, err
 	}
-	if l.commence(pos, "]") {
+	if l.starts(pos, "]") {
 		return pos + 1, r, nil
 	}
 	for {
 		var v any
-		pos, v, err = l.valeur(pos)
+		pos, v, err = l.value(pos)
 		if err != nil {
 			return 0, nil, err
 		}
 		r.elems = append(r.elems, v)
-		if pos, err = l.commentairesEtBlancs(pos); err != nil {
+		if pos, err = l.commentsAndBlanks(pos); err != nil {
 			return 0, nil, err
 		}
-		c, _ := l.car(pos)
+		c, _ := l.char(pos)
 		if c == ']' {
 			return pos + 1, r, nil
 		}
 		if c != ',' {
-			return 0, nil, l.faute(pos, "Unclosed array")
+			return 0, nil, l.fault(pos, "Unclosed array")
 		}
-		if pos, err = l.commentairesEtBlancs(pos + 1); err != nil {
+		if pos, err = l.commentsAndBlanks(pos + 1); err != nil {
 			return 0, nil, err
 		}
-		if l.commence(pos, "]") {
+		if l.starts(pos, "]") {
 			return pos + 1, r, nil
 		}
 	}
 }
 
-func (l *lecteur) tableEnLigne(pos int) (int, any, error) {
-	pos = l.sauter(pos+1, estBlanc)
-	d := valeur.NouvelObjet()
-	f := nouveauxDrapeaux()
-	if l.commence(pos, "}") {
+func (l *reader) inlineTable(pos int) (int, any, error) {
+	pos = l.skip(pos+1, isBlank)
+	d := value.NewObject()
+	f := newFlags()
+	if l.starts(pos, "}") {
 		return pos + 1, d, nil
 	}
 	for {
-		var cle []string
+		var key []string
 		var v any
 		var err error
-		pos, cle, v, err = l.paire(pos)
+		pos, key, v, err = l.pair(pos)
 		if err != nil {
 			return 0, nil, err
 		}
-		parent, tige := cle[:len(cle)-1], cle[len(cle)-1]
-		if f.est(cle, fige) {
-			return 0, nil, l.faute(pos, "Cannot mutate immutable namespace "+cleTexte(cle))
+		parent, stem := key[:len(key)-1], key[len(key)-1]
+		if f.has(key, pinned) {
+			return 0, nil, l.fault(pos, "Cannot mutate immutable namespace "+keyText(key))
 		}
-		n, ok := nid(d, parent, false)
+		n, ok := nest(d, parent, false)
 		if !ok {
-			return 0, nil, l.faute(pos, "Cannot overwrite a value")
+			return 0, nil, l.fault(pos, "Cannot overwrite a value")
 		}
-		if n.A(tige) {
-			return 0, nil, l.faute(pos, "Duplicate inline table key "+reprCourt(tige))
+		if n.A(stem) {
+			return 0, nil, l.fault(pos, "Duplicate inline table key "+reprShort(stem))
 		}
-		n.Ajouter(tige, v)
-		pos = l.sauter(pos, estBlanc)
-		c, _ := l.car(pos)
+		n.Add(stem, v)
+		pos = l.skip(pos, isBlank)
+		c, _ := l.char(pos)
 		if c == '}' {
 			return pos + 1, d, nil
 		}
 		if c != ',' {
-			return 0, nil, l.faute(pos, "Unclosed inline table")
+			return 0, nil, l.fault(pos, "Unclosed inline table")
 		}
 		switch v.(type) {
-		case *valeur.Objet, *liste:
-			f.poser(cle, fige, true)
+		case *value.Object, *list:
+			f.place(key, pinned, true)
 		}
-		pos = l.sauter(pos+1, estBlanc)
+		pos = l.skip(pos+1, isBlank)
 	}
 }

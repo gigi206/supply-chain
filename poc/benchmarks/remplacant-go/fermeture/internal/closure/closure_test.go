@@ -1,0 +1,112 @@
+package closure
+
+import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
+	"crypto/sha512"
+	"encoding/base64"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"closure/internal/common"
+	"closure/internal/lockfiles"
+	"closure/internal/network"
+)
+
+// falsy is a fake network: addresses are served from a table; everything else is refused like a 404.
+type falsy struct {
+	network.Downloader
+	files map[string][]byte
+}
+
+func (f falsy) Get(u, accept string) ([]byte, error) {
+	if err := f.Check(u); err != nil {
+		return nil, err
+	}
+	if b, ok := f.files[u]; ok {
+		return b, nil
+	}
+	r := common.Refuse("%s : 404", u)
+	r.Code = 404
+	return nil, r
+}
+
+func tgz(t *testing.T, name, version, license string) []byte {
+	var b bytes.Buffer
+	z := gzip.NewWriter(&b)
+	w := tar.NewWriter(z)
+	pj := []byte(`{"name": "` + name + `", "version": "` + version + `", "license": "` + license + `"}`)
+	w.WriteHeader(&tar.Header{Name: "package/package.json", Mode: 0o644, Size: int64(len(pj)), Typeflag: tar.TypeReg})
+	w.Write(pj)
+	w.Close()
+	z.Close()
+	return b.Bytes()
+}
+
+func sri(b []byte) string {
+	s := sha512.Sum512(b)
+	return "sha512-" + base64.StdEncoding.EncodeToString(s[:])
+}
+
+func project(t *testing.T, a, b []byte) string {
+	src := t.TempDir()
+	os.WriteFile(filepath.Join(src, "package.json"), []byte(`{"name": "p", "version": "1.0.0", "dependencies": {"a": "1.0.0"}, "devDependencies": {"b": "1.0.0"}}`), 0o644)
+	lock := map[string]any{"name": "p", "version": "1.0.0", "lockfileVersion": 3, "packages": map[string]any{
+		"":               map[string]any{"name": "p", "version": "1.0.0", "dependencies": map[string]any{"a": "1.0.0"}, "devDependencies": map[string]any{"b": "1.0.0"}},
+		"node_modules/a": map[string]any{"version": "1.0.0", "resolved": "https://registry.npmjs.org/a/-/a-1.0.0.tgz", "integrity": sri(a)},
+		"node_modules/b": map[string]any{"version": "1.0.0", "resolved": "https://registry.npmjs.org/b/-/b-1.0.0.tgz", "integrity": sri(b), "dev": true},
+	}}
+	j, _ := json.Marshal(lock)
+	os.WriteFile(filepath.Join(src, "package-lock.json"), j, 0o644)
+	return src
+}
+
+func TestFetchNpmCleanAndTampered(t *testing.T) {
+	a, b := tgz(t, "a", "1.0.0", "MIT"), tgz(t, "b", "1.0.0", "Apache-2.0")
+	src := project(t, a, b)
+	tampered := append([]byte(nil), b...)
+	tampered[len(tampered)/2] ^= 1
+	net := falsy{network.New(nil), map[string][]byte{
+		"https://registry.npmjs.org/a/-/a-1.0.0.tgz": a,
+		"https://registry.npmjs.org/b/-/b-1.0.0.tgz": tampered,
+	}}
+	output := filepath.Join(t.TempDir(), "sortie")
+	r, err := Fetch(src, output, []lockfiles.Package{{Type: "npm", Path: "."}}, Options{Net: net, Date: time.Unix(0, 0)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(output, "deps", "npm", "a-1.0.0.tgz")); err != nil {
+		t.Fatalf("archive saine non écrite : %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(output, "deps", "npm", "b-1.0.0.tgz")); err == nil {
+		t.Fatal("archive altérée écrite")
+	}
+	if len(r.F.Refusal) != 1 || !strings.Contains(r.F.Refusal[0].Reason, "empreinte sha512 fausse") {
+		t.Fatalf("refus attendu sur b : %+v", r.F.Refusal)
+	}
+	bom, _ := os.ReadFile(filepath.Join(output, "bom.json"))
+	for _, x := range []string{`"supply-chain:fermeture-complete",
+    "value": "non"`, `"scope": "required"`, `"expression": "MIT"`, `"supply-chain:non-ferme"`} {
+		if !strings.Contains(string(bom), strings.ReplaceAll(x, "\n    ", "\n   ")) && !strings.Contains(string(bom), x) {
+			t.Errorf("bom.json sans %s", x)
+		}
+	}
+	spdx, _ := os.ReadFile(filepath.Join(output, "bom.spdx.json"))
+	if !strings.Contains(string(spdx), "RUNTIME_DEPENDENCY_OF") || !strings.Contains(string(spdx), `"created": "1970-01-01T00:00:00Z"`) {
+		t.Errorf("SPDX sans arête typée ou sans date donnée")
+	}
+}
+
+func TestNonEmptyOutputRefused(t *testing.T) {
+	src := project(t, []byte("a"), []byte("b"))
+	output := t.TempDir()
+	os.WriteFile(filepath.Join(output, "x"), nil, 0o644)
+	if _, err := Fetch(src, output, []lockfiles.Package{{Type: "npm", Path: "."}}, Options{Net: falsy{network.New(nil), nil}}); err == nil {
+		t.Fatal("sortie non vide acceptée")
+	}
+}

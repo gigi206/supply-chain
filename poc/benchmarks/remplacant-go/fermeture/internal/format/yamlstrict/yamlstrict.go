@@ -1,12 +1,12 @@
-// Package yamlstrict est le port de verrous/yaml_strict.py (gelé à 2c396824) : un lecteur YAML strict, réduit à ce
-// qu'écrivent yarn, pnpm et les listes de fichiers ; tout le reste est refusé.
+// Package yamlstrict is the port of verrous/yaml_strict.py (frozen at 2c396824): a strict YAML reader, reduced to
+// what yarn, pnpm and the file lists write; everything else is refused.
 //
-// Lus : dictionnaires et listes en bloc, {a: b} et [a, b] sur une ligne, chaînes nues ou entre guillemets, blocs | et |-,
-// commentaires. Refusés : tabulations, blocs > et |+, ancres, alias, étiquettes, clés en double, fusion <<, plusieurs
-// documents, indentation incohérente, marqueurs de document (« --- » ou « ... » en colonne 0 suivi d'un blanc ou de la
-// fin, sauf « --- » nu en ligne 1). Toute valeur est une chaîne, sauf {} [] et le vide (nil) : aucun type n'est deviné.
+// Read: block dictionaries and lists, {a: b} and [a, b] on one line, bare or quoted strings, | and |- blocks,
+// comments. Refused: tabs, > and |+ blocks, anchors, aliases, tags, duplicate keys, << merge, multiple documents,
+// inconsistent indentation, document markers ("---" or "..." at column 0 followed by a blank or the end, except a
+// bare "---" on line 1). Every value is a string, except {} [] and the empty value (nil): no type is guessed.
 //
-// Les positions sont comptées en points de code, et les blancs sont ceux de str.isspace() de Python, comme l'oracle.
+// Positions are counted in code points, and blanks are those of Python's str.isspace(), like the oracle.
 package yamlstrict
 
 import (
@@ -16,31 +16,33 @@ import (
 	"strings"
 	"unicode"
 
-	"fermeture/internal/pyrepr"
-	"fermeture/internal/valeur"
+	"closure/internal/pyrepr"
+	"closure/internal/value"
 )
 
-// Illisible : le texte sort de ce que le lecteur admet.
-type Illisible struct{ Msg string }
+// Unreadable: the text goes beyond what the reader accepts.
+type Unreadable struct{ Msg string }
 
-func (e *Illisible) Error() string { return e.Msg }
+func (e *Unreadable) Error() string { return e.Msg }
 
-func illisible(format string, a ...any) *Illisible { return &Illisible{Msg: fmt.Sprintf(format, a...)} }
+func unreadable(format string, a ...any) *Unreadable {
+	return &Unreadable{Msg: fmt.Sprintf(format, a...)}
+}
 
-// blancsPy : les caractères de str.isspace() de Python (et de \s de re), qui diffèrent de unicode.IsSpace.
-const blancsPy = "\t\n\x0b\x0c\r\x1c\x1d\x1e\x1f \u0085                 　"
+// pyBlanks: the characters of Python's str.isspace() (and of re's \s), which differ from unicode.IsSpace.
+const pyBlanks = "\t\n\x0b\x0c\r\x1c\x1d\x1e\x1f \u0085                 　"
 
-// classeBlancs : la même liste, écrite pour une classe RE2.
-const classeBlancs = `\t\n\x0b\x0c\r\x1c-\x1f \x{85}\x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}`
+// blankClass: the same list, written for an RE2 class.
+const blankClass = `\t\n\x0b\x0c\r\x1c-\x1f \x{85}\x{a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}`
 
-func estBlanc(r rune) bool { return strings.ContainsRune(blancsPy, r) }
+func isBlank(r rune) bool { return strings.ContainsRune(pyBlanks, r) }
 
-func strip(s string) string  { return strings.TrimFunc(s, estBlanc) }
-func lstrip(s string) string { return strings.TrimLeftFunc(s, estBlanc) }
-func rstrip(s string) string { return strings.TrimRightFunc(s, estBlanc) }
+func strip(s string) string  { return strings.TrimFunc(s, isBlank) }
+func lstrip(s string) string { return strings.TrimLeftFunc(s, isBlank) }
+func rstrip(s string) string { return strings.TrimRightFunc(s, isBlank) }
 
-// imprimable suit str.isprintable() : aucun caractère de catégorie C ou Z, sauf l'espace.
-func imprimable(s string) bool {
+// printable follows str.isprintable(): no character of category C or Z, except the space.
+func printable(s string) bool {
 	for _, r := range s {
 		if r != ' ' && !unicode.IsPrint(r) {
 			return false
@@ -49,10 +51,10 @@ func imprimable(s string) bool {
 	return true
 }
 
-func nbRunes(s string) int { return len([]rune(s)) }
+func runeCount(s string) int { return len([]rune(s)) }
 
-// coupe renvoie s[a:b] en points de code, bornes ramenées comme en Python.
-func coupe(r []rune, a, b int) string {
+// cut returns s[a:b] in code points, bounds clamped as in Python.
+func cut(r []rune, a, b int) string {
 	if a > len(r) {
 		a = len(r)
 	}
@@ -65,21 +67,21 @@ func coupe(r []rune, a, b int) string {
 	return string(r[a:b])
 }
 
-// --- une ligne ---
+// --- one line ---
 
-// ligne retire un commentaire hors guillemets ; refuse les tabulations d'indentation.
-func ligne(s string, n int) (string, error) {
-	tete := s[:len(s)-len(lstrip(s))]
-	if strings.Contains(tete, "\t") {
-		return "", illisible("ligne %d : tabulation", n)
+// line removes a comment outside quotes; refuses indentation tabs.
+func line(s string, n int) (string, error) {
+	head := s[:len(s)-len(lstrip(s))]
+	if strings.Contains(head, "\t") {
+		return "", unreadable("ligne %d : tabulation", n)
 	}
 	r := []rune(s)
 	var q rune
 	for i, c := range r {
 		if q != 0 {
 			if c == '\\' && q == '"' {
-				if coupe(r, i+1, i+2) == `"` {
-					return ligneLente(r), nil
+				if cut(r, i+1, i+2) == `"` {
+					return quotedLine(r), nil
 				}
 			} else if c == q {
 				q = 0
@@ -93,8 +95,8 @@ func ligne(s string, n int) (string, error) {
 	return rstrip(s), nil
 }
 
-// ligneLente : comme ligne, avec les échappements de guillemets.
-func ligneLente(r []rune) string {
+// quotedLine: like line, with quote escapes.
+func quotedLine(r []rune) string {
 	var q rune
 	for i := 0; i < len(r); {
 		c := r[i]
@@ -116,28 +118,28 @@ func ligneLente(r []rune) string {
 	return rstrip(string(r))
 }
 
-// --- une valeur sur une ligne ---
+// --- a value on one line ---
 
-type flux struct {
+type stream struct {
 	s []rune
 	i int
 	n int
 }
 
-func (f *flux) ko(m string) error {
-	return illisible("ligne %d : %s : %s", f.n, m, pyrepr.Chaine(coupe(f.s, 0, 120)))
+func (f *stream) fail(m string) error {
+	return unreadable("ligne %d : %s : %s", f.n, m, pyrepr.Str(cut(f.s, 0, 120)))
 }
 
-func (f *flux) car() string { return coupe(f.s, f.i, f.i+1) }
+func (f *stream) char() string { return cut(f.s, f.i, f.i+1) }
 
-func (f *flux) blancs() {
+func (f *stream) blanks() {
 	for f.i < len(f.s) && f.s[f.i] == ' ' {
 		f.i++
 	}
 }
 
-func indexRune(r []rune, c rune, depuis int) int {
-	for k := depuis; k < len(r); k++ {
+func indexRune(r []rune, c rune, since int) int {
+	for k := since; k < len(r); k++ {
 		if r[k] == c {
 			return k
 		}
@@ -145,17 +147,17 @@ func indexRune(r []rune, c rune, depuis int) int {
 	return -1
 }
 
-func (f *flux) guillemets() (string, error) {
+func (f *stream) quotes() (string, error) {
 	q, j := f.s[f.i], f.i+1
 	if q == '\'' {
 		var b strings.Builder
 		for {
 			k := indexRune(f.s, '\'', j)
 			if k < 0 {
-				return "", f.ko("guillemet non fermé")
+				return "", f.fail("guillemet non fermé")
 			}
 			b.WriteString(string(f.s[j:k]))
-			if coupe(f.s, k+1, k+2) == "'" {
+			if cut(f.s, k+1, k+2) == "'" {
 				b.WriteString("'")
 				j = k + 2
 				continue
@@ -172,86 +174,86 @@ func (f *flux) guillemets() (string, error) {
 		}
 	}
 	if j >= len(f.s) {
-		return "", f.ko("guillemet non fermé")
+		return "", f.fail("guillemet non fermé")
 	}
-	brut := string(f.s[f.i : j+1])
+	raw := string(f.s[f.i : j+1])
 	f.i = j + 1
 	var r string
-	if err := json.Unmarshal([]byte(brut), &r); err != nil {
-		return "", f.ko("échappement non prévu")
+	if err := json.Unmarshal([]byte(raw), &r); err != nil {
+		return "", f.fail("échappement non prévu")
 	}
 	return r, nil
 }
 
 var (
-	reDeuxPointsBlanc = regexp.MustCompile(`:([` + classeBlancs + `]|$)`)
-	reBlancDiese      = regexp.MustCompile(`[` + classeBlancs + `]#`)
+	reColonBlank = regexp.MustCompile(`:([` + blankClass + `]|$)`)
+	reBlankHash  = regexp.MustCompile(`[` + blankClass + `]#`)
 )
 
-var interditsTete = map[string]bool{"&": true, "*": true, "!": true, "|": true, ">": true, "%": true, "@": true, "`": true, "?": true,
+var forbiddenHead = map[string]bool{"&": true, "*": true, "!": true, "|": true, ">": true, "%": true, "@": true, "`": true, "?": true,
 	"]": true, "}": true, "{": true, "[": true, ",": true, "#": true, "'": true, `"`: true, "=": true}
 
-// nu lit une chaîne nue jusqu'au premier caractère de fin (tout le reste si fin est vide).
-func (f *flux) nu(fin string) (string, error) {
+// nu reads a bare string up to the first end character (everything else if end is empty).
+func (f *stream) nu(end string) (string, error) {
 	j := f.i
-	for j < len(f.s) && !strings.ContainsRune(fin, f.s[j]) {
+	for j < len(f.s) && !strings.ContainsRune(end, f.s[j]) {
 		j++
 	}
 	r := strip(string(f.s[f.i:j]))
 	f.i = j
 	rr := []rune(r)
-	if (len(rr) > 0 && interditsTete[string(rr[0])]) || r == "<<" || r == "-" || r == ":" {
-		return "", f.ko("construction non prévue")
+	if (len(rr) > 0 && forbiddenHead[string(rr[0])]) || r == "<<" || r == "-" || r == ":" {
+		return "", f.fail("construction non prévue")
 	}
-	if reDeuxPointsBlanc.MatchString(r) || strings.HasPrefix(r, "- ") || reBlancDiese.MatchString(r) || strings.Contains(r, "\t") || !imprimable(r) {
-		return "", f.ko("chaîne nue non prévue")
+	if reColonBlank.MatchString(r) || strings.HasPrefix(r, "- ") || reBlankHash.MatchString(r) || strings.Contains(r, "\t") || !printable(r) {
+		return "", f.fail("chaîne nue non prévue")
 	}
 	return r, nil
 }
 
-func (f *flux) valeur(dans bool) (any, error) {
-	f.blancs()
-	c := f.car()
+func (f *stream) value(inside bool) (any, error) {
+	f.blanks()
+	c := f.char()
 	if c == "'" || c == `"` {
-		return f.guillemets()
+		return f.quotes()
 	}
 	if c == "{" {
 		f.i++
-		r := valeur.NouvelObjet()
+		r := value.NewObject()
 		for {
-			f.blancs()
-			if f.car() == "}" {
+			f.blanks()
+			if f.char() == "}" {
 				f.i++
 				return r, nil
 			}
 			var k string
 			var err error
-			if x := f.car(); x == "'" || x == `"` {
-				k, err = f.guillemets()
+			if x := f.char(); x == "'" || x == `"` {
+				k, err = f.quotes()
 			} else {
 				k, err = f.nu(":,}{")
 			}
 			if err != nil {
 				return nil, err
 			}
-			f.blancs()
-			if coupe(f.s, f.i, f.i+2) != ": " {
-				return nil, f.ko("dictionnaire en ligne")
+			f.blanks()
+			if cut(f.s, f.i, f.i+2) != ": " {
+				return nil, f.fail("dictionnaire en ligne")
 			}
 			f.i++
 			if r.A(k) {
-				return nil, f.ko("clé en double " + pyrepr.Chaine(k))
+				return nil, f.fail("clé en double " + pyrepr.Str(k))
 			}
-			v, err := f.valeur(true)
+			v, err := f.value(true)
 			if err != nil {
 				return nil, err
 			}
-			r.Ajouter(k, v)
-			f.blancs()
-			if f.car() == "," {
+			r.Add(k, v)
+			f.blanks()
+			if f.char() == "," {
 				f.i++
-			} else if f.car() != "}" {
-				return nil, f.ko("dictionnaire en ligne")
+			} else if f.char() != "}" {
+				return nil, f.fail("dictionnaire en ligne")
 			}
 		}
 	}
@@ -259,34 +261,34 @@ func (f *flux) valeur(dans bool) (any, error) {
 		f.i++
 		r := []any{}
 		for {
-			f.blancs()
-			if f.car() == "]" {
+			f.blanks()
+			if f.char() == "]" {
 				f.i++
 				return r, nil
 			}
-			v, err := f.valeur(true)
+			v, err := f.value(true)
 			if err != nil {
 				return nil, err
 			}
 			r = append(r, v)
-			f.blancs()
-			if f.car() == "," {
+			f.blanks()
+			if f.char() == "," {
 				f.i++
-			} else if f.car() != "]" {
-				return nil, f.ko("liste en ligne")
+			} else if f.char() != "]" {
+				return nil, f.fail("liste en ligne")
 			}
 		}
 	}
-	fin := ""
-	if dans {
-		fin = ",]}"
+	end := ""
+	if inside {
+		end = ",]}"
 	}
-	r, err := f.nu(fin)
+	r, err := f.nu(end)
 	if err != nil {
 		return nil, err
 	}
-	if dans && r == "" {
-		return nil, f.ko("valeur vide en ligne")
+	if inside && r == "" {
+		return nil, f.fail("valeur vide en ligne")
 	}
 	if r == "" || r == "null" || r == "~" {
 		return nil, nil
@@ -294,130 +296,130 @@ func (f *flux) valeur(dans bool) (any, error) {
 	return r, nil
 }
 
-func (f *flux) tout() (any, error) {
-	v, err := f.valeur(false)
+func (f *stream) whole() (any, error) {
+	v, err := f.value(false)
 	if err != nil {
 		return nil, err
 	}
-	f.blancs()
+	f.blanks()
 	if f.i != len(f.s) {
-		return nil, f.ko("reste non lu")
+		return nil, f.fail("reste non lu")
 	}
 	return v, nil
 }
 
-func lireFlux(s string, n int) (any, error) {
-	f := &flux{s: []rune(s), n: n}
-	return f.tout()
+func readStream(s string, n int) (any, error) {
+	f := &stream{s: []rune(s), n: n}
+	return f.whole()
 }
 
-// --- clé d'un dictionnaire en bloc ---
+// --- key of a block dictionary ---
 
-var reCle = regexp.MustCompile(`^((?:'(?:[^']|'')*')|(?:"(?:[^"\\]|\\.)*")|[^` + classeBlancs + `'"#{}\[\],&*!|>%@` + "`" +
-	`\-?:=][^#]*?|-[^` + classeBlancs + `#][^#]*?|\?[^` + classeBlancs + `#][^#]*?)[` + classeBlancs + `]*:(?:[` + classeBlancs + `]+(.*))?$`)
+var reKey = regexp.MustCompile(`^((?:'(?:[^']|'')*')|(?:"(?:[^"\\]|\\.)*")|[^` + blankClass + `'"#{}\[\],&*!|>%@` + "`" +
+	`\-?:=][^#]*?|-[^` + blankClass + `#][^#]*?|\?[^` + blankClass + `#][^#]*?)[` + blankClass + `]*:(?:[` + blankClass + `]+(.*))?$`)
 
-var reCleFin = regexp.MustCompile(`:(?:[` + classeBlancs + `]|$)`)
+var reKeyEnd = regexp.MustCompile(`:(?:[` + blankClass + `]|$)`)
 
-// cle renvoie (clé, reste, vrai) si la ligne est « clé: reste ».
-func cle(t string, n int) (string, string, bool, error) {
-	m := reCle.FindStringSubmatchIndex(t)
+// key returns (key, rest, true) if the line is "key: rest".
+func key(t string, n int) (string, string, bool, error) {
+	m := reKey.FindStringSubmatchIndex(t)
 	if m == nil {
 		return "", "", false, nil
 	}
 	k := t[m[2]:m[3]]
 	if k[0] == '\'' || k[0] == '"' {
-		v, err := lireFlux(k, n)
+		v, err := readStream(k, n)
 		if err != nil {
 			return "", "", false, err
 		}
-		reste := ""
+		rest := ""
 		if m[4] >= 0 {
-			reste = t[m[4]:m[5]]
+			rest = t[m[4]:m[5]]
 		}
-		return v.(string), strip(reste), true, nil
+		return v.(string), strip(rest), true, nil
 	}
-	// clé nue : s'arrêter au premier « : » suivi d'un blanc ou de la fin
-	j := reCleFin.FindStringIndex(t)
+	// bare key: stop at the first ":" followed by a blank or the end
+	j := reKeyEnd.FindStringIndex(t)
 	return strip(t[:j[0]]), strip(t[j[1]:]), true, nil
 }
 
-// --- le document ---
+// --- the document ---
 
-type ligneLue struct {
+type scannedLine struct {
 	n      int
 	indent int
-	t      string // ligne sans commentaire, sans blancs autour
-	s      string // ligne brute
+	t      string // line without comment, without surrounding blanks
+	s      string // raw line
 }
 
-var reMarqueur = regexp.MustCompile(`^(?:---|\.\.\.)(?:[` + classeBlancs + `]|$)`)
+var reMarker = regexp.MustCompile(`^(?:---|\.\.\.)(?:[` + blankClass + `]|$)`)
 
-type lecteur struct {
-	lignes []ligneLue
-	pos    int
+type reader struct {
+	lines []scannedLine
+	pos   int
 }
 
-// Lire lit un document ; renvoie nil pour un document vide.
-func Lire(texte string) (any, error) {
-	var lignes []ligneLue
-	for i, s := range strings.Split(texte, "\n") {
+// Read reads a document; returns nil for an empty document.
+func Read(text string) (any, error) {
+	var lines []scannedLine
+	for i, s := range strings.Split(text, "\n") {
 		n := i + 1
 		s = strings.TrimSuffix(s, "\r")
-		t, err := ligne(s, n)
+		t, err := line(s, n)
 		if err != nil {
 			return nil, err
 		}
-		lignes = append(lignes, ligneLue{n, nbRunes(t) - nbRunes(strings.TrimLeft(t, " ")), strip(t), s})
+		lines = append(lines, scannedLine{n, runeCount(t) - runeCount(strings.TrimLeft(t, " ")), strip(t), s})
 	}
-	if len(lignes) > 0 && rstrip(lignes[0].s) == "---" {
-		lignes[0] = ligneLue{1, 0, "", ""}
+	if len(lines) > 0 && rstrip(lines[0].s) == "---" {
+		lines[0] = scannedLine{1, 0, "", ""}
 	}
-	for _, l := range lignes {
-		if reMarqueur.MatchString(l.s) {
-			return nil, illisible("ligne %d : marqueur de document", l.n)
+	for _, l := range lines {
+		if reMarker.MatchString(l.s) {
+			return nil, unreadable("ligne %d : marqueur de document", l.n)
 		}
 	}
-	l := &lecteur{lignes: lignes}
-	l.sauter()
-	if l.pos >= len(l.lignes) {
+	l := &reader{lines: lines}
+	l.skip()
+	if l.pos >= len(l.lines) {
 		return nil, nil
 	}
-	if l.lignes[l.pos].indent != 0 {
-		return nil, illisible("ligne %d : indentation", l.lignes[l.pos].n)
+	if l.lines[l.pos].indent != 0 {
+		return nil, unreadable("ligne %d : indentation", l.lines[l.pos].n)
 	}
-	r, err := l.bloc(0)
+	r, err := l.block(0)
 	if err != nil {
 		return nil, err
 	}
-	l.sauter()
-	if l.pos < len(l.lignes) {
-		x := l.lignes[l.pos]
-		return nil, illisible("ligne %d : reste non lu %s", x.n, pyrepr.Chaine(pyrepr.Tronque(x.t, 80)))
+	l.skip()
+	if l.pos < len(l.lines) {
+		x := l.lines[l.pos]
+		return nil, unreadable("ligne %d : reste non lu %s", x.n, pyrepr.Str(pyrepr.Truncated(x.t, 80)))
 	}
 	return r, nil
 }
 
-func (l *lecteur) sauter() {
-	for l.pos < len(l.lignes) && l.lignes[l.pos].t == "" {
+func (l *reader) skip() {
+	for l.pos < len(l.lines) && l.lines[l.pos].t == "" {
 		l.pos++
 	}
 }
 
-// blocTexte lit un bloc | ou |- : lignes plus indentées que la clé, brutes.
-func (l *lecteur) blocTexte(genre string, indent int) (string, error) {
+// textBlock reads a | or |- block: lines indented more than the key, raw.
+func (l *reader) textBlock(kind string, indent int) (string, error) {
 	var r []string
 	base := -1
-	for l.pos < len(l.lignes) {
-		s := l.lignes[l.pos].s
+	for l.pos < len(l.lines) {
+		s := l.lines[l.pos].s
 		if strip(s) == "" {
 			if s != "" {
-				return "", illisible("bloc de texte : ligne de blancs")
+				return "", unreadable("bloc de texte : ligne de blancs")
 			}
 			r = append(r, "")
 			l.pos++
 			continue
 		}
-		ind := nbRunes(s) - nbRunes(strings.TrimLeft(s, " "))
+		ind := runeCount(s) - runeCount(strings.TrimLeft(s, " "))
 		if ind <= indent {
 			break
 		}
@@ -425,7 +427,7 @@ func (l *lecteur) blocTexte(genre string, indent int) (string, error) {
 			base = ind
 		}
 		if ind < base {
-			return "", illisible("bloc de texte : indentation")
+			return "", unreadable("bloc de texte : indentation")
 		}
 		r = append(r, string([]rune(s)[base:]))
 		l.pos++
@@ -435,78 +437,78 @@ func (l *lecteur) blocTexte(genre string, indent int) (string, error) {
 	}
 	for _, x := range r {
 		if strings.Contains(x, "\t") {
-			return "", illisible("bloc de texte : tabulation")
+			return "", unreadable("bloc de texte : tabulation")
 		}
 	}
-	if l.pos == len(l.lignes) && l.lignes[len(l.lignes)-1].s != "" {
-		return "", illisible("bloc de texte : fin de fichier sans retour à la ligne")
+	if l.pos == len(l.lines) && l.lines[len(l.lines)-1].s != "" {
+		return "", unreadable("bloc de texte : fin de fichier sans retour à la ligne")
 	}
 	v := strings.Join(r, "\n")
-	if genre == "|" && len(r) > 0 {
+	if kind == "|" && len(r) > 0 {
 		v += "\n"
 	}
 	return v, nil
 }
 
-func (l *lecteur) valeur(reste string, n, indent int) (any, error) {
-	if reste == "|" || reste == "|-" {
-		return l.blocTexte(reste, indent)
+func (l *reader) value(rest string, n, indent int) (any, error) {
+	if rest == "|" || rest == "|-" {
+		return l.textBlock(rest, indent)
 	}
-	if reste != "" {
-		return lireFlux(reste, n)
+	if rest != "" {
+		return readStream(rest, n)
 	}
-	l.sauter()
-	if l.pos < len(l.lignes) {
-		x := l.lignes[l.pos]
+	l.skip()
+	if l.pos < len(l.lines) {
+		x := l.lines[l.pos]
 		if x.indent > indent || (x.indent == indent && strings.HasPrefix(x.t, "- ")) {
-			return l.bloc(x.indent)
+			return l.block(x.indent)
 		}
 	}
 	return nil, nil
 }
 
-func (l *lecteur) bloc(indent int) (any, error) {
-	l.sauter()
-	if t := l.lignes[l.pos].t; strings.HasPrefix(t, "- ") || t == "-" {
-		return l.liste(indent)
+func (l *reader) block(indent int) (any, error) {
+	l.skip()
+	if t := l.lines[l.pos].t; strings.HasPrefix(t, "- ") || t == "-" {
+		return l.list(indent)
 	}
 	return l.dict(indent)
 }
 
-func (l *lecteur) liste(indent int) (any, error) {
+func (l *reader) list(indent int) (any, error) {
 	r := []any{}
 	for {
-		l.sauter()
-		if l.pos >= len(l.lignes) || l.lignes[l.pos].indent < indent {
+		l.skip()
+		if l.pos >= len(l.lines) || l.lines[l.pos].indent < indent {
 			return r, nil
 		}
-		x := l.lignes[l.pos]
+		x := l.lines[l.pos]
 		if x.indent != indent || !(strings.HasPrefix(x.t, "- ") || x.t == "-") {
 			if x.indent == indent {
 				return r, nil
 			}
-			return nil, illisible("ligne %d : indentation", x.n)
+			return nil, unreadable("ligne %d : indentation", x.n)
 		}
-		reste := lstrip(string([]rune(x.t)[1:]))
-		dec := x.indent + (nbRunes(x.t) - nbRunes(reste))
-		estCle := false
-		if reste != "" {
-			_, _, ok, err := cle(reste, x.n)
+		rest := lstrip(string([]rune(x.t)[1:]))
+		dec := x.indent + (runeCount(x.t) - runeCount(rest))
+		isKey := false
+		if rest != "" {
+			_, _, ok, err := key(rest, x.n)
 			if err != nil {
 				return nil, err
 			}
-			estCle = ok && reste[0] != '{' && reste[0] != '['
+			isKey = ok && rest[0] != '{' && rest[0] != '['
 		}
-		if estCle {
-			l.lignes[l.pos] = ligneLue{x.n, dec, reste, x.s}
-			v, err := l.bloc(dec)
+		if isKey {
+			l.lines[l.pos] = scannedLine{x.n, dec, rest, x.s}
+			v, err := l.block(dec)
 			if err != nil {
 				return nil, err
 			}
 			r = append(r, v)
 		} else {
 			l.pos++
-			v, err := l.valeur(reste, x.n, x.indent)
+			v, err := l.value(rest, x.n, x.indent)
 			if err != nil {
 				return nil, err
 			}
@@ -515,35 +517,35 @@ func (l *lecteur) liste(indent int) (any, error) {
 	}
 }
 
-func (l *lecteur) dict(indent int) (any, error) {
-	r := valeur.NouvelObjet()
+func (l *reader) dict(indent int) (any, error) {
+	r := value.NewObject()
 	for {
-		l.sauter()
-		if l.pos >= len(l.lignes) || l.lignes[l.pos].indent < indent {
+		l.skip()
+		if l.pos >= len(l.lines) || l.lines[l.pos].indent < indent {
 			return r, nil
 		}
-		x := l.lignes[l.pos]
+		x := l.lines[l.pos]
 		if x.indent != indent {
-			return nil, illisible("ligne %d : indentation", x.n)
+			return nil, unreadable("ligne %d : indentation", x.n)
 		}
 		if strings.HasPrefix(x.t, "- ") {
 			return r, nil
 		}
-		k, reste, ok, err := cle(x.t, x.n)
+		k, rest, ok, err := key(x.t, x.n)
 		if err != nil {
 			return nil, err
 		}
 		if !ok {
-			return nil, illisible("ligne %d : %s", x.n, pyrepr.Chaine(pyrepr.Tronque(x.t, 120)))
+			return nil, unreadable("ligne %d : %s", x.n, pyrepr.Str(pyrepr.Truncated(x.t, 120)))
 		}
 		if r.A(k) || k == "<<" {
-			return nil, illisible("ligne %d : clé en double ou fusion %s", x.n, pyrepr.Chaine(k))
+			return nil, unreadable("ligne %d : clé en double ou fusion %s", x.n, pyrepr.Str(k))
 		}
 		l.pos++
-		v, err := l.valeur(reste, x.n, x.indent)
+		v, err := l.value(rest, x.n, x.indent)
 		if err != nil {
 			return nil, err
 		}
-		r.Ajouter(k, v)
+		r.Add(k, v)
 	}
 }

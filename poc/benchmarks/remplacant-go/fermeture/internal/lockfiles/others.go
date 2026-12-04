@@ -1,0 +1,1062 @@
+package lockfiles
+
+import (
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+
+	"closure/internal/common"
+	"closure/internal/value"
+)
+
+// --- bundler ---
+
+var (
+	reGemChecksum = regexp.MustCompile(`^  ([^` + common.PyWhitespace + `]+) \(([^)]+)\)(?: (.+))?$`)
+	reGemField    = regexp.MustCompile(`^  ([\p{L}\p{N}_]+):(?: (.*))?$`)
+	reGemSpec4    = regexp.MustCompile(`^    [^` + common.PyWhitespace + `].*$`)
+	reGemSpec     = regexp.MustCompile(`^    ([^` + common.PyWhitespace + `]+) \(([^)]+)\)$`)
+	reGemSpec6    = regexp.MustCompile(`^      [^` + common.PyWhitespace + `].*$`)
+	reGemDep6     = regexp.MustCompile(`^      ([^` + common.PyWhitespace + `(]+)(?: \(([^)]*)\))?$`)
+	reGemDirect   = regexp.MustCompile(`^  ([^` + common.PyWhitespace + `!(]+)!?(?: \(([^)]*)\))?$`)
+)
+
+type gemSection struct {
+	title string
+	lines []string
+}
+
+func bundler(root, sub string, _ Options) (LockData, error) {
+	base, err := common.Within(root, sub)
+	if err != nil {
+		return LockData{}, err
+	}
+	if _, err := common.Text(filepath.Join(base, "Gemfile")); err != nil { // required, never read: it is Ruby
+		return LockData{}, err
+	}
+	t, err := common.Text(filepath.Join(base, "Gemfile.lock"))
+	if err != nil {
+		return LockData{}, err
+	}
+	var sections []*gemSection
+	var cur *gemSection
+	for n, l := range strings.Split(strings.ReplaceAll(t, "\r\n", "\n"), "\n") {
+		switch {
+		case common.StripPy(l) == "":
+			cur = nil
+		case !strings.HasPrefix(l, " "):
+			cur = &gemSection{title: l}
+			sections = append(sections, cur)
+		case cur == nil:
+			return LockData{}, refusals("Gemfile.lock ligne %d", n+1)
+		default:
+			cur.lines = append(cur.lines, l)
+		}
+	}
+	checksums := map[[2]string]common.Digests{}
+	for _, s := range sections {
+		if s.title != "CHECKSUMS" {
+			continue
+		}
+		for _, l := range s.lines {
+			m := reGemChecksum.FindStringSubmatch(l)
+			if m == nil {
+				return LockData{}, refusals("Gemfile.lock : somme illisible %s", repr(l))
+			}
+			var h common.Digests
+			for _, x := range strings.Split(m[3], ",") {
+				if x == "" {
+					continue
+				}
+				a, v, ok := strings.Cut(x, "=")
+				if !ok {
+					return LockData{}, refusals("Gemfile.lock : somme illisible %s", repr(l))
+				}
+				e, err := common.HexDigest(a, v)
+				if err != nil {
+					return LockData{}, err
+				}
+				h = h.Merge(e)
+			}
+			checksums[[2]string{m[1], m[2]}] = h
+		}
+	}
+	var r []common.Entry
+	var g graph
+	byName := map[string][]Node{}
+	type gemDep struct {
+		from Node
+		name string
+	}
+	var deps []gemDep
+	var directList []string
+	for _, s := range sections {
+		switch s.title {
+		case "DEPENDENCIES":
+			for _, l := range s.lines {
+				if m := reGemDirect.FindStringSubmatch(l); m != nil {
+					directList = append(directList, m[1])
+				}
+			}
+			continue
+		case "CHECKSUMS", "PLATFORMS", "RUBY VERSION", "BUNDLED WITH":
+			continue
+		case "GEM", "GIT", "PATH":
+		default:
+			return LockData{}, refusals("Gemfile.lock : section non prévue %s", repr(s.title))
+		}
+		fields := value.NewObject()
+		var specs [][2]string
+		var specDeps [][]string
+		inside := false
+		for _, l := range s.lines {
+			var m []string
+			var v any // group 2: None when absent, like Python's re.fullmatch
+			if ix := reGemField.FindStringSubmatchIndex(l); ix != nil {
+				m = []string{l, l[ix[2]:ix[3]]}
+				if ix[4] >= 0 {
+					v = l[ix[4]:ix[5]]
+				}
+			}
+			switch {
+			case m != nil && m[1] == "specs":
+				inside = true
+			case m != nil && !inside:
+				l2, _ := fields.Get(m[1]).([]any)
+				fields.Set(m[1], append(l2, v))
+			case reGemSpec4.MatchString(l):
+				ms := reGemSpec.FindStringSubmatch(l)
+				if ms == nil || !inside {
+					return LockData{}, refusals("Gemfile.lock : %s", repr(l))
+				}
+				specs = append(specs, [2]string{ms[1], ms[2]})
+				specDeps = append(specDeps, nil)
+			case !reGemSpec6.MatchString(l):
+				return LockData{}, refusals("Gemfile.lock : %s", repr(l))
+			default:
+				if md := reGemDep6.FindStringSubmatch(l); md != nil && len(specDeps) > 0 {
+					specDeps[len(specDeps)-1] = append(specDeps[len(specDeps)-1], md[1])
+				}
+			}
+		}
+		first := func(k string, fallback any) any {
+			l, ok := fields.Get(k).([]any)
+			if !ok || len(l) == 0 {
+				return fallback
+			}
+			return l[0]
+		}
+		for i, sp := range specs {
+			name, v := sp[0], sp[1]
+			ver, platform, _ := strings.Cut(v, "-")
+			var e common.Entry
+			var err error
+			switch s.title {
+			case "GEM":
+				rem, _ := fields.Get("remote").([]any)
+				var url *string
+				if len(rem) == 1 {
+					if rs, ok := rem[0].(string); ok && rs != "" {
+						url = common.S(strings.TrimRight(rs, "/") + "/downloads/" + name + "-" + v + ".gem")
+					}
+				}
+				var props []string
+				if platform != "" {
+					props = []string{"binaire"}
+				}
+				e, err = common.NewEntry("gem", name, ver, "registre", common.Opts{URL: url, Hashes: checksums[[2]string{name, v}], Props: props})
+			case "GIT":
+				var com *string
+				if c, ok := first("revision", nil).(string); ok {
+					com = &c
+				}
+				e, err = common.NewEntry("gem", name, v, "git", common.Opts{Commit: com, Repo: optStr(first("remote", nil))})
+			default:
+				e, err = common.NewEntry("gem", name, v, "local", common.Opts{URL: optStr(first("remote", "."))})
+				if first("remote", ".") == "." {
+					g.head(NodeOf(e))
+				}
+			}
+			if err != nil {
+				return LockData{}, err
+			}
+			r = append(r, e)
+			byName[name] = append(byName[name], NodeOf(e))
+			for _, dn := range specDeps[i] {
+				deps = append(deps, gemDep{NodeOf(e), dn})
+			}
+		}
+	}
+	// edges: the dependencies of each spec, by name (all platforms of the name); scope not stated by the lockfile
+	for _, d := range deps {
+		for _, n := range byName[d.name] {
+			g.attach(d.from, n, Unknown)
+		}
+	}
+	for _, n := range directList {
+		for _, x := range byName[n] {
+			g.attach(Node{Root: true}, x, Unknown)
+		}
+	}
+	return g.parsed(r), nil
+}
+
+// --- cargo ---
+
+var crates = map[string]bool{"registry+https://github.com/rust-lang/crates.io-index": true, "sparse+https://index.crates.io/": true}
+
+var reGitCargo = regexp.MustCompile(`^git\+([^#?]+)(?:\?[^#]*)?#([0-9a-f]{40})$`)
+
+func cargo(root, sub string, _ Options) (LockData, error) {
+	d, err := common.Within(root, sub)
+	if err != nil {
+		return LockData{}, err
+	}
+	t, err := common.Text(filepath.Join(d, "Cargo.lock"))
+	if err != nil {
+		return LockData{}, err
+	}
+	return CargoText(t)
+}
+
+// CargoText reads a Cargo.lock given as text (including those in Python source archives). Edges: dependencies.
+func CargoText(t string) (LockData, error) {
+	d, err := readTOML(t)
+	if err != nil {
+		return LockData{}, err
+	}
+	v, ok := d.Lookup("version")
+	if !ok {
+		v = value.Number{Text: "1"}
+	}
+	if !(value.EqualInt(v, 3) || value.EqualInt(v, 4)) {
+		return LockData{}, refusals("Cargo.lock de version %s non prévue", repr(d.Get("version")))
+	}
+	var r []common.Entry
+	var g graph
+	packages, err := iterGet(d, "package")
+	if err != nil {
+		return LockData{}, err
+	}
+	type pk struct {
+		n    Node
+		deps []any
+	}
+	var all []pk
+	byName := map[string][]Node{}
+	for _, pv := range packages {
+		p, ok := pv.(*value.Object)
+		if !ok || !p.A("name") || !p.A("version") {
+			return LockData{}, refusals("Cargo.lock : paquet illisible")
+		}
+		name, ver, s := p.Get("name"), p.Get("version"), p.Get("source")
+		ns, _ := name.(string)
+		vs, _ := ver.(string)
+		var e common.Entry
+		switch {
+		case s == nil:
+			e, err = common.NewEntry("cargo", name, ver, "local", common.Opts{})
+		case func() bool { x, ok := s.(string); return ok && crates[x] }():
+			var h common.Digests
+			if p.A("checksum") {
+				c, _ := p.Get("checksum").(string)
+				if h, err = common.HexDigest("sha256", c); err != nil {
+					return LockData{}, err
+				}
+			}
+			e, err = common.NewEntry("cargo", name, ver, "registre",
+				common.Opts{URL: common.S("https://static.crates.io/crates/" + ns + "/" + ns + "-" + vs + ".crate"), Hashes: h})
+		default:
+			ss, _ := s.(string)
+			if !strings.HasPrefix(ss, "git+") {
+				return LockData{}, refusals("Cargo.lock : source non prévue %s", repr(s))
+			}
+			m := reGitCargo.FindStringSubmatch(ss)
+			if m == nil {
+				return LockData{}, refusals("Cargo.lock : git sans commit %s", repr(s))
+			}
+			e, err = common.NewEntry("cargo", name, ver, "git", common.Opts{Commit: common.S(m[2]), Repo: common.S(m[1])})
+		}
+		if err != nil {
+			return LockData{}, err
+		}
+		r = append(r, e)
+		n := NodeOf(e)
+		ds, _ := p.Get("dependencies").([]any)
+		all = append(all, pk{n, ds})
+		byName[ns] = append(byName[ns], n)
+		if s == nil {
+			g.head(n)
+		}
+	}
+	// a dependency is written "name", "name version" or "name version (source)"; scope not stated by the lockfile
+	for _, p := range all {
+		for _, x := range p.deps {
+			s, _ := x.(string)
+			words := strings.Fields(s)
+			if len(words) == 0 {
+				continue
+			}
+			for _, c := range byName[words[0]] {
+				if len(words) == 1 || c.Version == words[1] {
+					g.attach(p.n, c, Unknown)
+				}
+			}
+		}
+	}
+	return g.parsed(r), nil
+}
+
+// --- Go ---
+
+var (
+	reGoSum        = regexp.MustCompile(`^([^` + common.PyWhitespace + `]+) ([^` + common.PyWhitespace + `]+?)(/go\.mod)? h1:([A-Za-z0-9+/]{43}=)[` + common.PyWhitespace + `]*$`)
+	reGoComment    = regexp.MustCompile(`//.*$`)
+	reGoCommentAll = regexp.MustCompile(`//.*`)
+	reUseBlock     = regexp.MustCompile(`(?ms)^use[` + common.PyWhitespace + `]*\(([^)]*)\)`)
+	reUseAlone     = regexp.MustCompile(`(?m)^use[` + common.PyWhitespace + `]+([^` + common.PyWhitespace + `(]+)`)
+	reModTxt       = regexp.MustCompile(`^# ([^` + common.PyWhitespace + `]+)(?: (v[^` + common.PyWhitespace + `]+))?(?: => ([^` + common.PyWhitespace + `]+)(?: (v[^` + common.PyWhitespace + `]+))?)?$`)
+	reUpper        = regexp.MustCompile(`[A-Z]`)
+)
+
+// ModVer is (module, version).
+type ModVer struct{ Mod, Ver string }
+
+// GoSum follows _gosum: digests of the archives, and of the go.mod files alone.
+func GoSum(t string) (map[ModVer]string, map[ModVer]string, error) {
+	zips, mods := map[ModVer]string{}, map[ModVer]string{}
+	for n, l := range strings.Split(t, "\n") {
+		if common.StripPy(l) == "" {
+			continue
+		}
+		m := reGoSum.FindStringSubmatch(l)
+		if m == nil {
+			return nil, nil, refusals("go.sum ligne %d", n+1)
+		}
+		if m[3] != "" {
+			mods[ModVer{m[1], m[2]}] = m[4]
+		} else {
+			zips[ModVer{m[1], m[2]}] = m[4]
+		}
+	}
+	return zips, mods, nil
+}
+
+// replacement target: (path or module, version or "" for a local path)
+type goTarget struct {
+	pathname string
+	version  *string
+}
+
+type goModFile struct {
+	module *string
+	req    []ModVer
+	repl   []struct {
+		g, gv *string
+		c     goTarget
+	}
+}
+
+// readGoMod follows _gomod.
+func readGoMod(t string) (goModFile, error) {
+	var r goModFile
+	block := ""
+	for n, l := range strings.Split(t, "\n") {
+		n++
+		l = common.StripPy(reGoComment.ReplaceAllString(l, ""))
+		if l == "" {
+			continue
+		}
+		var words []string
+		if block != "" {
+			if l == ")" {
+				block = ""
+				continue
+			}
+			words = append([]string{block}, common.SplitPy(l)...)
+		} else {
+			words = common.SplitPy(l)
+			if len(words) == 2 && words[1] == "(" || strings.HasSuffix(l, "(") {
+				block = strings.TrimRight(words[0], "(")
+				continue
+			}
+		}
+		for i, x := range words {
+			words[i] = strings.Trim(x, "\"`")
+		}
+		switch {
+		case words[0] == "module" && len(words) == 2:
+			r.module = common.S(words[1])
+		case words[0] == "require" && len(words) == 3:
+			r.req = append(r.req, ModVer{words[1], words[2]})
+		case words[0] == "replace" && common.A(words, "=>"):
+			i := 0
+			for words[i] != "=>" {
+				i++
+			}
+			gs, ds := words[1:i], words[i+1:]
+			if len(gs) < 1 || len(gs) > 2 || len(ds) < 1 || len(ds) > 2 {
+				return goModFile{}, refusals("go.mod ligne %d", n)
+			}
+			x := struct {
+				g, gv *string
+				c     goTarget
+			}{g: common.S(gs[0]), c: goTarget{pathname: ds[0]}}
+			if len(gs) == 2 {
+				x.gv = common.S(gs[1])
+			}
+			if len(ds) == 2 {
+				x.c.version = common.S(ds[1])
+			}
+			// a key already seen is replaced in place (Python dict)
+			placed := false
+			for k := range r.repl {
+				if *r.repl[k].g == *x.g && common.Val(r.repl[k].gv) == common.Val(x.gv) && (r.repl[k].gv == nil) == (x.gv == nil) {
+					r.repl[k].c, placed = x.c, true
+				}
+			}
+			if !placed {
+				r.repl = append(r.repl, x)
+			}
+		default:
+			switch words[0] {
+			case "go", "toolchain", "exclude", "retract", "tool", "godebug", "ignore", "use":
+			default:
+				return goModFile{}, refusals("go.mod ligne %d : %s", n, repr(l))
+			}
+		}
+	}
+	return r, nil
+}
+
+// GoWork follows _gowork: (go.work directory, used modules) of the workspace that contains base.
+func GoWork(base, root string) (string, []string, bool, error) {
+	d, root := base, common.Resolve(root)
+	for {
+		f := filepath.Join(d, "go.work")
+		if common.IsRegularFile(f) {
+			t, err := common.Text(f)
+			if err != nil {
+				return "", nil, false, err
+			}
+			var r []string
+			for _, b := range reUseBlock.FindAllStringSubmatch(t, -1) {
+				for _, x := range common.SplitPy(reGoCommentAll.ReplaceAllString(b[1], "")) {
+					r = append(r, strings.Trim(common.StripPy(x), `"`))
+				}
+			}
+			for _, s := range reUseAlone.FindAllStringSubmatch(t, -1) {
+				r = append(r, s[1])
+			}
+			return d, r, true, nil
+		}
+		if d == root || d == filepath.Dir(d) {
+			return "", nil, false, nil
+		}
+		d = filepath.Dir(d)
+	}
+}
+
+// ModuleTxt is a "#" line of vendor/modules.txt.
+type ModuleTxt struct {
+	Path, Ver, Target, CVer string
+	AVer, ATarget, ACVer    bool
+}
+
+// ModuleTxtLine reads a "# module [version] [=> target [version]]" line of vendor/modules.txt.
+func ModuleTxtLine(l string) (ModuleTxt, bool) {
+	s := common.RStripPy(l)
+	m := reModTxt.FindStringSubmatchIndex(s)
+	if m == nil {
+		return ModuleTxt{}, false
+	}
+	g := func(i int) (string, bool) {
+		if m[2*i] < 0 {
+			return "", false
+		}
+		return s[m[2*i]:m[2*i+1]], true
+	}
+	x := ModuleTxt{}
+	x.Path, _ = g(1)
+	x.Ver, x.AVer = g(2)
+	x.Target, x.ATarget = g(3)
+	x.CVer, x.ACVer = g(4)
+	return x, true
+}
+
+// ModulesTxt follows _modules_txt: the modules of vendor/modules.txt.
+func ModulesTxt(t string) []ModuleTxt {
+	var r []ModuleTxt
+	for _, l := range strings.Split(t, "\n") {
+		if x, ok := ModuleTxtLine(l); ok {
+			r = append(r, x)
+		}
+	}
+	return r
+}
+
+// EscapePath follows the GOPROXY protocol's escaping of uppercase letters.
+func EscapePath(x string) string {
+	return reUpper.ReplaceAllStringFunc(x, func(s string) string { return "!" + strings.ToLower(s) })
+}
+
+func gomod(root, sub string, _ Options) (LockData, error) {
+	root = common.Resolve(root)
+	base, err := common.Within(root, sub)
+	if err != nil {
+		return LockData{}, err
+	}
+	t, err := common.Text(filepath.Join(base, "go.mod"))
+	if err != nil {
+		return LockData{}, err
+	}
+	if _, err := readGoMod(t); err != nil {
+		return LockData{}, err
+	}
+	type keyR struct {
+		g  string
+		gv string
+		a  bool
+	}
+	repl := map[keyR]goTarget{}
+	var orderR []keyR
+	wd, wu, aw, err := GoWork(base, root)
+	if err != nil {
+		return LockData{}, err
+	}
+	heads := []string{base}
+	var checksums []string
+	if aw {
+		heads = nil
+		for _, u := range wu {
+			d, err := common.Within(wd, u)
+			if err != nil {
+				return LockData{}, err
+			}
+			heads = append(heads, d)
+		}
+		if !common.A(heads, base) {
+			heads, aw = []string{base}, false
+		} else if common.IsRegularFile(filepath.Join(wd, "go.work.sum")) {
+			checksums = append(checksums, filepath.Join(wd, "go.work.sum"))
+		}
+	}
+	var r []common.Entry
+	var req []ModVer
+	var g graph
+	for _, d := range heads {
+		t, err := common.Text(filepath.Join(d, "go.mod"))
+		if err != nil {
+			return LockData{}, err
+		}
+		m, err := readGoMod(t)
+		if err != nil {
+			return LockData{}, err
+		}
+		req = append(req, m.req...)
+		for _, x := range m.repl {
+			k := keyR{*x.g, common.Val(x.gv), x.gv != nil}
+			c := x.c
+			if c.version == nil {
+				c.pathname = filepath.ToSlash(filepath.Join(d, c.pathname))
+				if strings.HasPrefix(x.c.pathname, "/") {
+					c.pathname = x.c.pathname
+				}
+			}
+			if _, ok := repl[k]; !ok {
+				orderR = append(orderR, k)
+			}
+			repl[k] = c
+		}
+		var name any
+		if m.module != nil {
+			name = *m.module
+		}
+		e, err := common.NewEntry("golang", name, nil, "local", common.Opts{URL: common.S(common.PosixRelative(root, d))})
+		if err != nil {
+			return LockData{}, err
+		}
+		r = append(r, e)
+		g.head(NodeOf(e))
+		for _, q := range m.req {
+			to := Node{Type: "golang", Name: q.Mod, Version: q.Ver}
+			if c, ok := repl[keyR{q.Mod, q.Ver, true}]; ok && c.version != nil {
+				to = Node{Type: "golang", Name: c.pathname, Version: *c.version}
+			} else if c, ok := repl[keyR{q.Mod, "", false}]; ok && c.version != nil {
+				to = Node{Type: "golang", Name: c.pathname, Version: *c.version}
+			}
+			g.attach(NodeOf(e), to, Unknown)
+		}
+		if common.IsRegularFile(filepath.Join(d, "go.sum")) {
+			checksums = append(checksums, filepath.Join(d, "go.sum"))
+		}
+	}
+	zips, mods := map[ModVer]string{}, map[ModVer]string{}
+	for _, f := range checksums {
+		t, err := common.Text(f)
+		if err != nil {
+			return LockData{}, err
+		}
+		z, o, err := GoSum(t)
+		if err != nil {
+			return LockData{}, err
+		}
+		for _, p := range [][2]map[ModVer]string{{z, zips}, {o, mods}} {
+			for k, v := range p[0] {
+				if old, ok := p[1][k]; ok && old != v {
+					return LockData{}, refusals("go.sum : deux empreintes pour ('%s', '%s')", k.Mod, k.Ver)
+				}
+				p[1][k] = v
+			}
+		}
+	}
+	for _, k := range orderR {
+		c := repl[k]
+		if c.version == nil {
+			d, err := common.Within(root, c.pathname)
+			if err != nil {
+				return LockData{}, err
+			}
+			if !common.IsRegularFile(filepath.Join(d, "go.mod")) {
+				return LockData{}, refusals("go.mod : remplacement de %s sans go.mod", k.g)
+			}
+			e, err := common.NewEntry("golang", k.g, nil, "local", common.Opts{URL: common.S(common.PosixRelative(root, d))})
+			if err != nil {
+				return LockData{}, err
+			}
+			r = append(r, e)
+		}
+	}
+	rootV := base
+	if aw {
+		rootV = wd
+	}
+	vendored := filepath.Join(rootV, "vendor", "modules.txt")
+	if common.IsDirectory(filepath.Dir(vendored)) && !common.IsRegularFile(vendored) {
+		for _, k := range req {
+			c, ok := repl[keyR{k.Mod, k.Ver, true}]
+			if !ok {
+				c, ok = repl[keyR{k.Mod, "", false}]
+			}
+			if !ok || c.version != nil {
+				return LockData{}, refusals("vendor/ sans modules.txt, alors que go.mod requiert des modules")
+			}
+		}
+	}
+	if common.IsRegularFile(vendored) {
+		t, err := common.Text(vendored)
+		if err != nil {
+			return LockData{}, err
+		}
+		mt := ModulesTxt(t)
+		la := map[ModVer]bool{}
+		for _, x := range mt {
+			if x.AVer {
+				la[ModVer{x.Path, x.Ver}] = true
+			}
+		}
+		for _, k := range sortModVers(req) {
+			if !la[k] {
+				return LockData{}, refusals("vendor/modules.txt ne suit pas go.mod : %s %s", k.Mod, k.Ver)
+			}
+		}
+		for _, x := range mt {
+			name, v, av := x.Path, x.Ver, x.AVer
+			if x.ATarget && x.Target != "" {
+				name, v, av = x.Target, x.CVer, x.ACVer
+			}
+			if !av {
+				continue
+			}
+			var h common.Digests
+			if z, ok := zips[ModVer{name, v}]; ok {
+				h = common.Digests{{Alg: "h1", Hex: z}}
+			}
+			e, err := common.NewEntry("golang", name, v, "fichier", common.Opts{URL: common.S("vendor/" + x.Path), Hashes: h, Props: []string{"vendor"}})
+			if err != nil {
+				return LockData{}, err
+			}
+			r = append(r, e)
+		}
+	} else {
+		keys := make([]ModVer, 0, len(zips))
+		for k := range zips {
+			keys = append(keys, k)
+		}
+		for _, k := range sortModVers(keys) {
+			e, err := common.NewEntry("golang", k.Mod, k.Ver, "registre", common.Opts{
+				URL: common.S("https://proxy.golang.org/" + EscapePath(k.Mod) + "/@v/" + EscapePath(k.Ver) + ".zip"), Hashes: common.Digests{{Alg: "h1", Hex: zips[k]}}})
+			if err != nil {
+				return LockData{}, err
+			}
+			r = append(r, e)
+		}
+		for _, q := range req {
+			name, v := q.Mod, q.Ver
+			c, ok := repl[keyR{name, v, true}]
+			if !ok {
+				c, ok = repl[keyR{name, "", false}]
+			}
+			if ok {
+				name, v = c.pathname, common.Val(c.version)
+			}
+			if _, ok := zips[ModVer{name, v}]; v != "" && !ok {
+				e, err := common.NewEntry("golang", name, v, "registre", common.Opts{Pattern: common.S("requis par go.mod, sans empreinte d'archive dans go.sum")})
+				if err != nil {
+					return LockData{}, err
+				}
+				r = append(r, e)
+			}
+		}
+	}
+	return g.parsed(r), nil
+}
+
+func sortModVer(l []ModVer) {
+	sort.Slice(l, func(i, j int) bool { return l[i].Mod < l[j].Mod || l[i].Mod == l[j].Mod && l[i].Ver < l[j].Ver })
+}
+
+func sortModVers(l []ModVer) []ModVer {
+	r := append([]ModVer(nil), l...)
+	seen := map[ModVer]bool{}
+	var u []ModVer
+	for _, x := range r {
+		if !seen[x] {
+			seen[x] = true
+			u = append(u, x)
+		}
+	}
+	sortModVer(u)
+	return u
+}
+
+// --- maven (maven-lockfile lockfile) ---
+
+// Maven scopes to edge scopes
+var mavenScopes = map[string]string{"compile": Runtime, "runtime": Runtime, "test": Test, "provided": Build, "system": Build}
+
+func maven(root, sub string, _ Options) (LockData, error) {
+	base, err := common.Within(root, sub)
+	if err != nil {
+		return LockData{}, err
+	}
+	d, err := fileDict(filepath.Join(base, "lockfile.json"), "lockfile.json")
+	if err != nil {
+		return LockData{}, err
+	}
+	lv := d.Get("lockFileVersion")
+	if !(value.EqualInt(lv, 1) || value.EqualInt(lv, 2)) {
+		return LockData{}, refusals("lockfile.json de version %s non prévue", repr(lv))
+	}
+	seen := map[string]common.Digests{}
+	var r []common.Entry
+	var g graph
+	var node func(x any, root bool, parent *Node, scope string) error
+	node = func(x any, root bool, parent *Node, scope string) error {
+		o, err := common.IsDict(x, "artefact maven")
+		if err != nil {
+			return err
+		}
+		gr, a, v := o.Get("groupId"), o.Get("artifactId"), o.Get("version")
+		gs, ok1 := gr.(string)
+		as, ok2 := a.(string)
+		vs, ok3 := v.(string)
+		if !ok1 || !ok2 || !ok3 || gs == "" || as == "" || vs == "" {
+			return refusals("artefact maven illisible : %s %s %s", repr(gr), repr(a), repr(v))
+		}
+		here := Node{Type: "maven", Name: gs + "/" + as, Version: vs}
+		if !root {
+			url, ok := o.Get("resolved").(string)
+			if !ok || common.URLSplit(url).Scheme != "https" {
+				return refusals("artefact maven sans adresse https : %s:%s:%s", gs, as, vs)
+			}
+			var h common.Digests
+			if value.Truthy(o.Get("checksum")) {
+				alg, _ := o.Get("checksumAlgorithm").(string)
+				c, _ := o.Get("checksum").(string)
+				if h, err = common.HexDigest(alg, c); err != nil {
+					return err
+				}
+			}
+			if old, ok := seen[url]; ok && old.Key() != h.Key() {
+				return refusals("deux empreintes pour %s", url)
+			} else if !ok {
+				seen[url] = h
+			}
+			e, err := common.NewEntry("maven", gs+"/"+as, vs, "registre", common.Opts{URL: common.S(url), Hashes: h})
+			if err != nil {
+				return err
+			}
+			r = append(r, e)
+			if parent != nil {
+				p := scope
+				if s, ok := o.Get("scope").(string); ok {
+					if q, ok := mavenScopes[s]; ok && p == "" {
+						p = q
+					}
+				}
+				g.attach(*parent, here, p)
+			}
+		}
+		for _, k := range []string{"children", "boms", "dependencies"} {
+			l, _ := orEmpty(o.Get(k)).([]any)
+			if l == nil && value.Truthy(o.Get(k)) {
+				return refusals("artefact maven : %s illisible", k)
+			}
+			for _, y := range l {
+				if err := node(y, false, &here, ""); err != nil {
+					return err
+				}
+			}
+		}
+		if value.Truthy(o.Get("parentPom")) {
+			if err := node(o.Get("parentPom"), false, nil, ""); err != nil {
+				return err
+			}
+		}
+		if p, ok := o.Get("parent").(*value.Object); ok {
+			if err := node(p, false, nil, ""); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	var pomN *Node
+	if pom, ok := d.Get("pom").(*value.Object); ok {
+		gs, _ := pom.Get("groupId").(string)
+		as, _ := pom.Get("artifactId").(string)
+		vs, _ := pom.Get("version").(string)
+		pomN = &Node{Type: "maven", Name: gs + "/" + as, Version: vs}
+	}
+	for _, k := range []string{"dependencies", "mavenPlugins", "mavenExtensions", "boms"} {
+		l, _ := orEmpty(d.Get(k)).([]any)
+		scope := ""
+		if k != "dependencies" {
+			scope = Build
+		}
+		for _, y := range l {
+			if err := node(y, false, pomN, scope); err != nil {
+				return LockData{}, err
+			}
+		}
+	}
+	if value.Truthy(d.Get("pom")) {
+		if err := node(d.Get("pom"), true, nil, ""); err != nil {
+			return LockData{}, err
+		}
+		pom, _ := d.Get("pom").(*value.Object)
+		gs, _ := pom.Get("groupId").(string)
+		as, _ := pom.Get("artifactId").(string)
+		e, err := common.NewEntry("maven", gs+"/"+as, pom.Get("version"), "local", common.Opts{URL: common.S("pom.xml")})
+		if err != nil {
+			return LockData{}, err
+		}
+		r = append(r, e)
+		g.head(NodeOf(e))
+	}
+	seenR := map[string]bool{}
+	var u []common.Entry
+	for _, e := range r {
+		k := e.Name + "\x00" + common.Val(e.Version) + "\x00" + common.Val(e.URL)
+		if !seenR[k] {
+			seenR[k] = true
+			u = append(u, e)
+		}
+	}
+	return g.parsed(u), nil
+}
+
+// --- miscellaneous files (artifacts.lock.yaml, the list re-read from Hermeto) ---
+
+func files(root, sub string, _ Options) (LockData, error) {
+	base, err := common.Within(root, sub)
+	if err != nil {
+		return LockData{}, err
+	}
+	t, err := common.Text(filepath.Join(base, "artifacts.lock.yaml"))
+	if err != nil {
+		return LockData{}, err
+	}
+	v, err := readYAML(t)
+	if err != nil {
+		return LockData{}, err
+	}
+	d, err := common.IsDict(v, "artifacts.lock.yaml")
+	if err != nil {
+		return LockData{}, err
+	}
+	meta, err := common.IsDict(d.Get("metadata"), "metadata")
+	if err != nil {
+		return LockData{}, err
+	}
+	switch meta.Get("version") {
+	case "1.0", "1.1", "2.0":
+	default:
+		return LockData{}, refusals("artifacts.lock.yaml de version non prévue")
+	}
+	var r []common.Entry
+	arts, err := iterOr(d.Get("artifacts"), "artifacts")
+	if err != nil {
+		return LockData{}, err
+	}
+	for _, av := range arts {
+		a, err := common.IsDict(av, "artefact")
+		if err != nil {
+			return LockData{}, err
+		}
+		alg, hx, _ := strings.Cut(strPy(a.Get("checksum")), ":")
+		if a.Get("checksum") == nil {
+			alg, hx = "None", ""
+		}
+		h, err := common.HexDigest(alg, hx)
+		if err != nil {
+			return LockData{}, err
+		}
+		switch a.Get("type") {
+		case "maven":
+			at, err := common.IsDict(a.Get("attributes"), "attributes")
+			if err != nil {
+				return LockData{}, err
+			}
+			gs, ok1 := at.Get("group_id").(string)
+			n, ok2 := at.Get("artifact_id").(string)
+			ver, ok3 := at.Get("version").(string)
+			repo, ok4 := at.Get("repository_url").(string)
+			if !ok1 || !ok2 || !ok3 || !ok4 {
+				return LockData{}, refusals("artifacts.lock.yaml : artefact maven illisible")
+			}
+			ext := "jar"
+			if x, ok := at.Get("type").(string); ok && x != "" {
+				ext = x
+			}
+			cl, _ := at.Get("classifier").(string)
+			f := n + "-" + ver
+			if cl != "" {
+				f += "-" + cl
+			}
+			f += "." + ext
+			url := strings.TrimRight(repo, "/") + "/" + strings.ReplaceAll(gs, ".", "/") + "/" + n + "/" + ver + "/" + f
+			e, err := common.NewEntry("maven", gs+"/"+n, ver, "registre", common.Opts{URL: common.S(url), Hashes: h})
+			if err != nil {
+				return LockData{}, err
+			}
+			r = append(r, e)
+		case nil:
+			url, ok := a.Get("download_url").(string)
+			if !ok || (common.URLSplit(url).Scheme != "https" && common.URLSplit(url).Scheme != "http") {
+				return LockData{}, refusals("adresse non prévue : %s", repr(a.Get("download_url")))
+			}
+			var f any = a.Get("filename")
+			if !value.Truthy(f) {
+				f = common.FinalName(common.URLSplit(url).Path)
+			}
+			fs, ok := f.(string)
+			if !ok || fs == "" || strings.HasPrefix(fs, "/") || common.A(common.PosixParts(fs), "..") {
+				return LockData{}, refusals("nom de fichier non prévu : %s", repr(f))
+			}
+			e, err := common.NewEntry("generic", common.FinalName(fs), nil, "url", common.Opts{URL: common.S(url), Hashes: h})
+			if err != nil {
+				return LockData{}, err
+			}
+			r = append(r, e)
+		default:
+			return LockData{}, refusals("artefact de type non prévu : %s", repr(a.Get("type")))
+		}
+	}
+	return LockData{Entries: r}, nil
+}
+
+// --- rpm (rpms.lock.yaml): new reader, no oracle in fermer.py ---
+
+func rpm(root, sub string, _ Options) (LockData, error) {
+	base, err := common.Within(root, sub)
+	if err != nil {
+		return LockData{}, err
+	}
+	t, err := common.Text(filepath.Join(base, "rpms.lock.yaml"))
+	if err != nil {
+		return LockData{}, err
+	}
+	v, err := readYAML(t)
+	if err != nil {
+		return LockData{}, err
+	}
+	d, err := common.IsDict(v, "rpms.lock.yaml")
+	if err != nil {
+		return LockData{}, err
+	}
+	if d.Get("lockfileVersion") != "1" {
+		return LockData{}, refusals("rpms.lock.yaml de version %s non prévue", repr(d.Get("lockfileVersion")))
+	}
+	vendorField, _ := d.Get("lockfileVendor").(string)
+	if vendorField == "" {
+		vendorField = "redhat"
+	}
+	arches, ok := d.Get("arches").([]any)
+	if !ok && d.Get("arches") != nil {
+		return LockData{}, refusals("rpms.lock.yaml : arches illisible")
+	}
+	var r []common.Entry
+	for _, av := range arches {
+		a, err := common.IsDict(av, "arche")
+		if err != nil {
+			return LockData{}, err
+		}
+		arch, _ := a.Get("arch").(string)
+		for _, sec := range []string{"packages", "source"} {
+			l, ok := a.Get(sec).([]any)
+			if !ok && a.Get(sec) != nil {
+				return LockData{}, refusals("rpms.lock.yaml : %s illisible", sec)
+			}
+			for _, pv := range l {
+				p, err := common.IsDict(pv, "paquet rpm")
+				if err != nil {
+					return LockData{}, err
+				}
+				url, ok := p.Get("url").(string)
+				if !ok || common.URLSplit(url).Scheme != "https" {
+					return LockData{}, refusals("rpm sans adresse https : %s", repr(p.Get("url")))
+				}
+				var h common.Digests
+				var pattern *string
+				if c, ok := p.Get("checksum").(string); ok {
+					alg, hx, _ := strings.Cut(c, ":")
+					if h, err = common.HexDigest(alg, hx); err != nil {
+						return LockData{}, err
+					}
+				}
+				name, _ := p.Get("name").(string)
+				if name == "" {
+					name = strings.TrimSuffix(common.FinalName(common.URLSplit(url).Path), ".rpm")
+				}
+				q := map[string]string{"arch": arch}
+				if sec == "source" {
+					q["arch"] = "src"
+				}
+				if rid, ok := p.Get("repoid").(string); ok && rid != "" {
+					q["repository_id"] = rid
+				}
+				var props []string
+				if sec == "source" {
+					props = []string{"source"}
+				}
+				e, err := common.NewEntry("rpm", vendorField+"/"+name, p.Get("evr"), "registre", common.Opts{URL: common.S(url), Hashes: h, Pattern: pattern, Qualif: q, Props: props})
+				if err != nil {
+					return LockData{}, err
+				}
+				r = append(r, e)
+			}
+		}
+	}
+	return LockData{Entries: r}, nil
+}
+
+// GoModRequires returns the "require" entries of a go.mod (text), for the SBOM edges; nil if it is unreadable.
+func GoModRequires(t string) []ModVer {
+	m, err := readGoMod(t)
+	if err != nil {
+		return nil
+	}
+	return m.req
+}

@@ -1,0 +1,139 @@
+// Package reseau downloads over https only, from reviewed hosts (the oracle's list and the settings read),
+// redirects included. Port of get() and controler_url() of fermer.py.
+package network
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/url"
+	"sort"
+	"time"
+
+	"closure/internal/common"
+	"closure/internal/pyrepr"
+)
+
+// Reviewed hosts (HOTES of fermer.py).
+var Hosts = []string{"proxy.golang.org", "storage.googleapis.com", "registry.npmjs.org", "registry.yarnpkg.com", "npm.jsr.io", "pypi.org",
+	"files.pythonhosted.org", "static.crates.io", "rubygems.org", "repo.maven.apache.org", "repo1.maven.org",
+	"maven-central.storage-download.googleapis.com", "github.com", "codeload.github.com", "objects.githubusercontent.com",
+	"release-assets.githubusercontent.com", "api.github.com", "center2.conan.io", "gitlab.com", "api.nuget.org"}
+
+// Maximum size of a received file.
+const Size = 1 << 30
+
+// Downloader is what the closure needs from the network; tests provide a fake one.
+type Downloader interface {
+	Get(u, accept string) ([]byte, error)
+	Allowed(u string) bool
+	Check(u string) error
+}
+
+// Client is the real downloader.
+type Client struct {
+	hosts map[string]bool
+	http  *http.Client
+}
+
+// New returns a client limited to the reviewed hosts and those of the settings.
+func New(extraHosts []string) *Client {
+	h := map[string]bool{}
+	for _, x := range append(append([]string(nil), Hosts...), extraHosts...) {
+		h[x] = true
+	}
+	c := &Client{hosts: h}
+	t := &http.Transport{Proxy: http.ProxyFromEnvironment, DisableCompression: true, ForceAttemptHTTP2: true,
+		DialContext: (&net.Dialer{Timeout: 60 * time.Second}).DialContext, TLSHandshakeTimeout: 60 * time.Second,
+		ResponseHeaderTimeout: 60 * time.Second, MaxIdleConnsPerHost: 8}
+	c.http = &http.Client{Transport: t, CheckRedirect: func(r *http.Request, via []*http.Request) error {
+		if len(via) >= 10 {
+			return errors.New("trop de redirections")
+		}
+		if err := c.Check(r.URL.String()); err != nil {
+			return errNotListed
+		}
+		return nil
+	}}
+	return c
+}
+
+var errNotListed = errors.New("hors liste")
+
+// SortedHosts returns the accepted hosts (for the log).
+func (c *Client) SortedHosts() []string {
+	r := make([]string, 0, len(c.hosts))
+	for h := range c.hosts {
+		r = append(r, h)
+	}
+	sort.Strings(r)
+	return r
+}
+
+// Check follows controler_url: https, no user, port 443 or none, reviewed host.
+func (c *Client) Check(u string) error {
+	a := common.URLSplit(u)
+	p := a.Port()
+	if a.Scheme != "https" || a.AUser() || (p != -1 && p != 443) || !c.hosts[a.Host()] {
+		return common.Refuse("adresse hors de la liste revue : %s", pyrepr.Truncated(u, 160))
+	}
+	return nil
+}
+
+// Allowed tells whether u would pass the check.
+func (c *Client) Allowed(u string) bool { return c.Check(u) == nil }
+
+// Get downloads u. Three attempts on transport error, 5xx or 429; any other HTTP code is refused at once,
+// with its code. A redirect outside the list is refused under the requested address.
+func (c *Client) Get(u, accept string) ([]byte, error) {
+	if err := c.Check(u); err != nil {
+		return nil, err
+	}
+	short := pyrepr.Truncated(u, 160)
+	var last error
+	for attempt := 0; attempt < 3; attempt++ {
+		req, err := http.NewRequest("GET", u, nil)
+		if err != nil {
+			return nil, common.Refuse("%s : %v", short, err)
+		}
+		req.Header.Set("User-Agent", "fermeture")
+		if accept != "" {
+			req.Header.Set("Accept", accept)
+		}
+		resp, err := c.http.Do(req)
+		if err != nil {
+			var ue *url.Error
+			if errors.As(err, &ue) && errors.Is(ue.Err, errNotListed) {
+				return nil, common.Refuse("redirection hors de la liste revue depuis %s", short)
+			}
+			last = common.Refuse("%s : %v", short, err)
+			continue
+		}
+		if resp.StatusCode >= 300 {
+			resp.Body.Close()
+			r := common.Refuse("%s : %d", short, resp.StatusCode)
+			r.Code = resp.StatusCode
+			if resp.StatusCode < 500 && resp.StatusCode != 429 {
+				return nil, r
+			}
+			last = r
+			continue
+		}
+		b, err := io.ReadAll(io.LimitReader(resp.Body, Size+1))
+		resp.Body.Close()
+		if err != nil {
+			last = common.Refuse("%s : %v", short, err)
+			continue
+		}
+		if len(b) > Size {
+			return nil, common.Refuse("%s : trop gros", short)
+		}
+		return b, nil
+	}
+	if last == nil {
+		last = fmt.Errorf("%s : échec", short)
+	}
+	return nil, last
+}

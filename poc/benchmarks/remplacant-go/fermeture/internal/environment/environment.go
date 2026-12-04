@@ -1,0 +1,172 @@
+// Package environment prepares the offline build from a closure (part E), in the manner of
+// Hermeto's generate-env and inject-files: environment variables, package manager configuration files,
+// cargo vendor directory, served git repositories, npm and yarn 1 lockfiles rewritten to the closure's archives.
+// Each closure file that is used is re-checked (sha256 from closure.json) before being served.
+package environment
+
+import (
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"closure/internal/closure"
+	"closure/internal/common"
+	"closure/internal/digest"
+	"closure/internal/value"
+)
+
+// File is a file of the closure (closure.json).
+type File struct {
+	Path, URL, SHA256 string
+}
+
+// Environment is the prepared environment.
+type Environment struct {
+	Variables [][2]string // in writing order
+	Written   []string    // files and directories written under the work directory
+	Uncovered []string    // families present that the tool cannot serve yet
+}
+
+func (e *Environment) place(k, v string) { e.Variables = append(e.Variables, [2]string{k, v}) }
+
+// ReadClosure reads closure.json: files written, with address and sha256.
+func ReadClosure(output string) ([]File, error) {
+	t, err := common.Text(filepath.Join(output, "fermeture.json"))
+	if err != nil {
+		return nil, err
+	}
+	v, err := common.ReadJSON(t)
+	if err != nil {
+		return nil, err
+	}
+	d, err := common.IsDict(v, "fermeture.json")
+	if err != nil {
+		return nil, err
+	}
+	l, _ := d.Get("fichiers").([]any)
+	var r []File
+	for _, x := range l {
+		o, ok := x.(*value.Object)
+		if !ok {
+			return nil, common.Refuse("fermeture.json : fichier illisible")
+		}
+		c, _ := o.Get("chemin").(string)
+		u, _ := o.Get("url").(string)
+		s, _ := o.Get("sha256").(string)
+		if _, err := closure.SafeRel(c); err != nil {
+			return nil, err
+		}
+		r = append(r, File{c, u, s})
+	}
+	return r, nil
+}
+
+// recheck re-reads a closure file and refuses if it no longer matches its sha256.
+func recheck(output string, f File) ([]byte, error) {
+	b, err := os.ReadFile(filepath.Join(output, "deps", filepath.FromSlash(f.Path)))
+	if err != nil {
+		return nil, common.Refuse("%s : %v", f.Path, err)
+	}
+	if digest.SHA256(b) != f.SHA256 {
+		return nil, common.Refuse("%s : sha256 différent de fermeture.json", f.Path)
+	}
+	return b, nil
+}
+
+func families(fs []File) map[string]bool {
+	r := map[string]bool{}
+	for _, f := range fs {
+		x, _, _ := strings.Cut(f.Path, "/")
+		r[x] = true
+	}
+	return r
+}
+
+// Prepare writes the build environment into work (a new or empty directory) for the closure in output.
+func Prepare(output, work string) (*Environment, error) {
+	output, err := filepath.Abs(output)
+	if err != nil {
+		return nil, err
+	}
+	if work, err = filepath.Abs(work); err != nil {
+		return nil, err
+	}
+	if es, err := os.ReadDir(work); err == nil && len(es) > 0 {
+		return nil, common.Refuse("dossier de travail non vide")
+	}
+	if err := os.MkdirAll(work, 0o755); err != nil {
+		return nil, err
+	}
+	fs, err := ReadClosure(output)
+	if err != nil {
+		return nil, err
+	}
+	for _, f := range fs {
+		if _, err := recheck(output, f); err != nil {
+			return nil, err
+		}
+	}
+	famSet := families(fs)
+	e := &Environment{}
+	deps := filepath.Join(output, "deps")
+	if famSet["gomod"] {
+		// platform rule: closure served as GOPROXY, read-only; fresh caches
+		e.place("GOPROXY", "file://"+common.Quote(filepath.Join(deps, "gomod", "pkg", "mod", "cache", "download"), "/"))
+		e.place("GOSUMDB", "off")
+		e.place("GOFLAGS", "-mod=readonly")
+		e.place("GOTOOLCHAIN", "local")
+		e.place("GOMODCACHE", filepath.Join(work, "go", "mod"))
+		e.place("GOCACHE", filepath.Join(work, "go", "cache"))
+		e.place("GOPATH", filepath.Join(work, "go", "chemin"))
+	}
+	if famSet["npm"] || famSet["npm-url"] {
+		e.place("npm_config_offline", "true")
+		e.place("npm_config_audit", "false")
+		e.place("npm_config_fund", "false")
+		e.place("npm_config_cache", filepath.Join(work, "npm", "cache"))
+		e.Uncovered = append(e.Uncovered, "npm : les verrous sont à réécrire par « fermeture injecter » (package-lock et yarn 1) ; pnpm et yarn 2+ non couverts")
+	}
+	if famSet["pip"] {
+		e.place("PIP_NO_INDEX", "1")
+		e.place("PIP_FIND_LINKS", filepath.Join(deps, "pip"))
+		e.place("PIP_DISABLE_PIP_VERSION_CHECK", "1")
+	}
+	if famSet["cargo"] {
+		if err := cargoVendor(output, work, fs, e); err != nil {
+			return nil, err
+		}
+	}
+	if famSet["gem"] {
+		e.place("BUNDLE_CACHE_PATH", filepath.Join(deps, "gem"))
+		e.place("BUNDLE_FROZEN", "true")
+		e.place("BUNDLE_DISABLE_SHARED_GEMS", "true")
+		e.Uncovered = append(e.Uncovered, "bundler : variables écrites, construction hors réseau non mesurée")
+	}
+	if famSet["maven"] {
+		if err := mavenSettings(output, work, e); err != nil {
+			return nil, err
+		}
+	}
+	if famSet["nuget"] {
+		if err := nugetConfig(deps, work, e); err != nil {
+			return nil, err
+		}
+	}
+	if famSet["git"] {
+		g, err := closure.Unpack(output, filepath.Join(work, "git"))
+		if err != nil {
+			return nil, err
+		}
+		e.place("GIT_CONFIG_GLOBAL", g)
+		e.place("GIT_CONFIG_NOSYSTEM", "1")
+		e.Written = append(e.Written, filepath.Join(work, "git"))
+	}
+	for _, x := range []string{"composer", "conan", "conan-sources", "cmake", "meson", "fichiers", "rpm"} {
+		if famSet[x] {
+			e.Uncovered = append(e.Uncovered, x+" : fichiers contrôlés sous deps/"+x+", aucun réglage de gestionnaire écrit")
+		}
+	}
+	sort.Strings(e.Uncovered)
+	return e, nil
+}
