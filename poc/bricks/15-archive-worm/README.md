@@ -347,7 +347,7 @@ Accord : « Complément puis retrait », réponse du propriétaire à 2026-12-04
 
 **Effort au 04/12 à 21:21:07Z** : **4 h 28 min 07 s** au [chrono](resultats/chrono.tsv), pour **2 pw estimées** (règle des 2× : 4 pw), avec la règle de la 17 (écarts de plus d'une heure exclus ; un seul, de 17:31:53Z à 19:30:50Z). Aucune conversion des pw en heures n'est lue.
 
-**Suite** : acceptation de l'ADR 0006, puis clôture (questions séparées), sans la poussée.
+**ADR 0006 accepté** le 04/12/2026 (« Accepter l'ADR 0006 », 2026-12-04T21:42:41Z). **Suite** : clôture (question séparée), sans la poussée.
 
 ## Décisions du propriétaire
 
@@ -374,3 +374,4 @@ Accord : « Complément puis retrait », réponse du propriétaire à 2026-12-04
 | 2026-12-04T20:35:56Z | « Lance J6 » | « Je lance J6, l'essai du seuil par l'API S3 (rétention de 10 minutes) ? » (choix : « Lance J6 », « Pas maintenant » ; durée d'essai annoncée comme paramètre, pas comme le point 5) | J6, voir « J6 fait » |
 | 2026-12-04T20:58:08Z | « Lis puis étends » | « Pour l'audit de J6 dans Grafana, je lis Loki puis j'étends la collecte à sc-stockage ? » (choix : « Lis puis étends », « Lis seulement » ; recommandation relue par le conseiller) | lecture de Loki, puis `pods.alloy` posé sur `sc-stockage`, voir « J7, audit fait » |
 | 2026-12-04T21:10:37Z | « Complément puis retrait » | « Je fais le complément S3 (3 voies de l'admin), puis le retrait complet ? » (choix : « Complément puis retrait », « Retire directement » ; recommandation relue par le conseiller) | complément de J6 puis retrait, `pods.alloy` retiré, voir « Complément de J6 et retrait faits » |
+| 2026-12-04T21:42:41Z | « Accepter l'ADR 0006 » | « Accepte-t-on l'ADR 0006 tel qu'il est rédigé ? » (choix : « Accepter l'ADR 0006 », « Le revoir d'abord ») | **ADR 0006 accepté**, réserves comprises ; la brique 15 reste ouverte |

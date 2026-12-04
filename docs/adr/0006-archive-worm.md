@@ -1,6 +1,6 @@
 # ADR 0006 : archive WORM
 
-- **Statut** : **Proposé** (rédigé le 04/12/2026, après le retrait de l'essai de la brique 15) ; avant, À rédiger.
+- **Statut** : **Accepté** le 2026-12-04 (décision du propriétaire, verbatim : « Accepter l'ADR 0006 », réponse reçue à 2026-12-04T21:42:41Z à la question « Accepte-t-on l'ADR 0006 tel qu'il est rédigé ? »), avec ses réserves, ses prérequis de production, ses points non fixés et ses questions ouvertes. L'acceptation ne clôt pas la brique 15. Historique : Proposé (rédigé le 04/12/2026, commit `9893a28b`, corrigé après relecture du conseiller, `2cbe6553`) ; avant, À rédiger.
 - **Date** : 2026-12-04
 - **Décideurs** : propriétaire du projet
 - **Références** : [README de la brique 15](../../poc/bricks/15-archive-worm/README.md), résultats de [J6](../../poc/bricks/15-archive-worm/resultats/j6-predictions.md), du [complément de J6](../../poc/bricks/15-archive-worm/resultats/j6b-predictions.md), de l'[audit](../../poc/bricks/15-archive-worm/resultats/j7-predictions.md) et du [retrait](../../poc/bricks/15-archive-worm/resultats/j7r-predictions.md), [docs/01](../01-exigences.md) (ligne 104), [doc 00](../00-etude-existant.md) (ligne 244), [doc 04](../04-sante-projets.md), [ADR 0000](0000-assembler-ou-adopter.md)
