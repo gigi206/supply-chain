@@ -262,7 +262,9 @@ Accord : « Lance K3 », réponse du propriétaire à 2026-12-04T20:02:39Z. Scri
 - Non relevé : les hôtes joints par `oras` pendant les téléchargements, dont l'hôte de stockage de `quay.io`.
 - Ces deux dépôts de Zot sont à retirer à J7 si le propriétaire le demande ; ils sont hors du rejeu de zéro.
 
-**Suite** : K4, le disque brut ajouté à la VM `sc-stockage`, geste du propriétaire (libvirt).
+- Le fichier d'accès de `poc-ecriture` écrit par le script (`15/k3/auth/zot.json`) a été effacé après le passage ; il se régénère.
+
+**Suite** : K4, le disque brut ajouté à la VM `sc-stockage`, geste du propriétaire (libvirt). Demande de la session ([prédictions Y1 à Y3](resultats/k4-predictions.md), écrites avant la question) : 10 Gio (minimum non lu), vierge, bus virtio avec un numéro de série, pour un chemin stable `/dev/disk/by-id/virtio-<série>` accepté par Rook (champ `name`) ; puis une seule lecture par ssh (`lsblk`, `/dev/disk/by-id/`, `df`). Alternative lue, non recommandée : un périphérique de boucle (sudo sur la VM, fichier sur les 13,3 Go partagés, réglage réservé aux clusters de test). Lu en local avant K5 : CA et `registries.yaml` posés par la 08 sur les trois nœuds (aucun tirage depuis Zot mesuré sur `sc-stockage`) ; la rétention du `zot.json` du dépôt garde les manifestes sans étiquette.
 
 ## Décisions du propriétaire
 
