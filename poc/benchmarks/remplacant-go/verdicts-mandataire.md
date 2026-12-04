@@ -56,6 +56,11 @@ comparaison ne normalisait pas encore `?type=module`. La sortie du rejeu final f
   `TestProxyPlan`, `TestProxyPrefixOnly`, `TestProxyRedirectStaysUnderPrefix`) : hôtes partagés en désaccord, yarn 1 avec
   npm mandaté, chemins `..` ou `%2f`, redirection hors préfixe.
 
+*Après la phase 2 ([verdicts-mandataire-2.md](verdicts-mandataire-2.md)).*
+- Les limites « aucun vrai Nexus », « `/<nom>/<version>` non mesuré » et « pip et cargo non servis » sont levées : les sept
+  types passent par un vrai Nexus 3.94.0, yarn compris.
+- [resultats/mandataire-1.txt](resultats/mandataire-1.txt) vient de l'ancien banc, avec un mandataire imité.
+
 ## Constat hors périmètre (antérieur au mandataire)
 
 Un `package-lock.json` déjà réécrit par `inject-files` (`"resolved": "file:///cachi2/output/deps/npm/…"`) est accepté par

@@ -130,6 +130,7 @@ func (r Rule) FilesPrefix() string {
 type Proxied struct {
 	Downloader
 	Rules    map[string]Rule
+	Note     func(format string, a ...any) // the run's log (nil: nothing written)
 	mu       sync.Mutex
 	admitted map[string]bool   // file URLs given by a proxied pip index
 	dl       map[string]string // cargo: proxy base -> checked dl of its config.json
@@ -200,6 +201,9 @@ func (p *Proxied) cargoDL(base string) (string, error) {
 		return "", common.Refuse("cargo registry proxy: dl %s is not on the proxy's origin", pyrepr.Str(s))
 	}
 	d := "https://" + bu.Host + x.Path // markers ({crate}…) kept; the escaped path passed badSegments
+	if x.Scheme == "http" && p.Note != nil {
+		p.Note("cargo registry proxy: config.json gives dl %s in http (a TLS terminator without X-Forwarded-Proto?); requests go in https to %s", s, d)
+	}
 	if !strings.HasPrefix(ProxyBase(d), base) && ProxyBase(d) != base {
 		return "", common.Refuse("cargo registry proxy: dl %s is outside the proxy's path", pyrepr.Str(s))
 	}

@@ -135,7 +135,7 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 			client.AllowProxy(r.FilesPrefix()) // the files prefix of a pip proxy contains its base
 			client.AllowProxy(r.Base)
 		}
-		opts.Net = &network.Proxied{Downloader: client, Rules: rs}
+		opts.Net = &network.Proxied{Downloader: client, Rules: rs, Note: func(f string, a ...any) { log("WARNING", f, a...) }}
 	}
 	if c := os.Getenv("CLOSURE_CACHE"); c != "" {
 		// the tool's read-only cache (closure fetch --cache): every file read from it passes the same checks

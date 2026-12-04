@@ -1,0 +1,15 @@
+Mesures sur le vrai Nexus 3.94.0 après relecture du conseiller (2026-12-04, de 21:39:24Z à 21:40:24Z), binaire de l'arbre
+après la journalisation du dl en http (commit suivant 9bdb7271).
+
+cargo-fd, frontal SANS X-Forwarded-Proto :
+cargo sans-proto : code 0 ; requêtes 89 ; WARNING cargo registry proxy: config.json gives dl http://127.0.0.1:18443/repository/cargo-proxy/crates in http (a TLS terminator without X-Forwarded-Proto?); requests go in https to https://127.0.0.1:18443/repository/cargo-proxy/crates
+
+pip-sigstore install en SPDX (mandataires pip et cargo pour « avec » et Hermeto) :
+pip SPDX sans mandataire : code 0
+pip SPDX avec mandataire : code 0
+Hermeto pip SPDX : code 0
+sans mandataire : pypi 26, downloadLocation ≠ NOASSERTION 26, avec sourceInfo 0 ; sourceInfo []
+avec mandataire : pypi 26, downloadLocation ≠ NOASSERTION 0, avec sourceInfo 206 ; sourceInfo ['https://127.0.0.1:18443/repository/cargo-proxy/', 'https://127.0.0.1:18443/repository/pypi-proxy/simple/']
+Hermeto : pypi 27, downloadLocation ≠ NOASSERTION 0, avec sourceInfo 216 ; sourceInfo ['https://127.0.0.1:18443/repository/cargo-proxy/', 'https://127.0.0.1:18443/repository/pypi-proxy/simple/']
+sourceInfo différents closure/Hermeto sur purls communs : 10 sur 217
+exemple sans mandataire : ('https://files.pythonhosted.org/packages/5f/56/a8120250d128bed162cd73c76d45f6ef9991f3e068f62a8ee060afa3104a/annotated_types-0.8.0.tar.gz', None)

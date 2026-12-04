@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Rejeu final de la seconde passe : binaire construit depuis le commit courant, puis tous les bancs, dans un dossier neuf daté
 # sous ~/.cache (rien n'est effacé). Journaux : <dossier>/*.txt ; résumé sur la sortie.
+# Dépend des captures du vrai Nexus (~/.cache/supply-chain-argo-l3/remplacant-go/nexus/captures, hors git, vérifiées par
+# banc/nexus-captures.sha256 ; refaites par banc/nexus_capture.sh) et du port 18443 libre.
 # Usage : bash rejeu_final.sh   (depuis la racine du worktree)
 set -u
 W=$(pwd)

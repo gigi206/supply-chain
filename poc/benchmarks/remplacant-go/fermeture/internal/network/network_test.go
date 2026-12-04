@@ -179,6 +179,13 @@ func TestProxyPipAndCargo(t *testing.T) {
 			t.Errorf("dl %s accepted", d)
 		}
 	}
+	// an http dl on the proxy's origin is written in the log, never corrected silently
+	dl = "http://" + host + "/repository/cargo-proxy/crates"
+	px, noted := mk(), ""
+	px.Note = func(f string, a ...any) { noted = f }
+	if _, _, err := px.Target("https://static.crates.io/crates/serde/serde-1.0.0.crate"); err != nil || !strings.Contains(noted, "in http") {
+		t.Errorf("http dl not noted: %q %v", noted, err)
+	}
 	dl = srv.URL + "/repository/cargo-proxy/crates"
 	if _, _, err := mk().Target("https://static.crates.io/crates/serde/other-1.0.0.crate"); err == nil {
 		t.Error("crate path of another name accepted")
