@@ -1,0 +1,9 @@
+== vendor/ggcr : oracle code 2 en 0.8 s (0 fichiers, 0 octets, 38 composants, 2 refusés) ; go code 2 en 0.5 s (0 files, 0 bytes, 38 components, 116 edges, 2 refused)
+  deps/ égaux : 0 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 24}
+== vendor/chains : oracle code 2 en 14.7 s (0 fichiers, 0 octets, 488 composants, 1 refusés) ; go code 2 en 14.6 s (0 files, 0 bytes, 488 components, 5688 edges, 1 refused)
+  deps/ égaux : 0 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 369}
+bilan : 2 cas égaux sur 2 ; écarts : []

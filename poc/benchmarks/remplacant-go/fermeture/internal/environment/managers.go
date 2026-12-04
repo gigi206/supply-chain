@@ -38,14 +38,29 @@ func cargoVendor(output, work string, fs []File, e *Environment) error {
 	if err := os.MkdirAll(home, 0o755); err != nil {
 		return err
 	}
-	cfg := "[source.crates-io]\nreplace-with = \"closure\"\n\n[source.closure]\ndirectory = " + tomlString(vendor) + "\n\n[net]\noffline = true\n"
+	gitDeps := false
+	for _, f := range fs {
+		gitDeps = gitDeps || strings.HasPrefix(f.Path, "git/")
+	}
+	cfg := "[source.crates-io]\nreplace-with = \"closure\"\n\n[source.closure]\ndirectory = " + tomlString(vendor) + "\n"
+	if gitDeps {
+		cfg += "\n[net]\ngit-fetch-with-cli = true\n"
+	} else {
+		cfg += "\n[net]\noffline = true\n"
+	}
 	if err := os.WriteFile(filepath.Join(home, "config.toml"), []byte(cfg), 0o644); err != nil {
 		return err
 	}
 	e.place("CARGO_HOME", home)
-	e.place("CARGO_NET_OFFLINE", "true")
+	if gitDeps {
+		// git dependencies: cargo fetches them with the git command, which the git configuration of the environment
+		// (GIT_CONFIG_GLOBAL, insteadOf) sends to the closure's bare repositories; offline mode would forbid that fetch.
+		// The registry is the vendor directory: nothing else is reachable without network.
+		e.place("CARGO_NET_GIT_FETCH_WITH_CLI", "true")
+	} else {
+		e.place("CARGO_NET_OFFLINE", "true")
+	}
 	e.Written = append(e.Written, vendor, filepath.Join(home, "config.toml"))
-	e.Uncovered = append(e.Uncovered, "cargo: git dependencies not served by the vendor directory (only the registry crates are)")
 	return nil
 }
 

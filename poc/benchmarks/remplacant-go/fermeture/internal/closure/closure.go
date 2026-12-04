@@ -14,6 +14,7 @@ import (
 
 	"closure/internal/common"
 	"closure/internal/digest"
+	"closure/internal/lockfiles"
 	"closure/internal/network"
 )
 
@@ -58,6 +59,7 @@ type Closure struct {
 	modules        map[moduleKey]common.Entry
 	collisions     map[string]string
 	debRepos       map[string]*debRepo
+	vendorMods     map[lockfiles.ModVer][]byte // go.mod of vendored modules, from their verified archives
 }
 
 // NewClosure prepares a closure targeting output.

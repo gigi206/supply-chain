@@ -111,6 +111,11 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	if err != nil {
 		return nil, err
 	}
+	for k, b := range f.vendorMods {
+		if _, ok := readMods[k]; !ok {
+			readMods[k] = b
+		}
+	}
 	refs, err := References(src, doneSet)
 	if err != nil {
 		return nil, err
@@ -284,7 +289,8 @@ func (f *Closure) report(nMods int, refs *value.Object, vendored map[string]Vend
 func goEdges(doneSet []common.Entry, mods map[lockfiles.ModVer][]byte) []lockfiles.Edge {
 	versions := map[string][]string{}
 	for _, e := range doneSet {
-		if e.Type == "golang" && e.Source == "registry" && e.Version != nil {
+		vendored := e.Source == "file" && common.A(e.Props, "vendor")
+		if e.Type == "golang" && (e.Source == "registry" || vendored) && e.Version != nil {
 			versions[e.Name] = append(versions[e.Name], *e.Version)
 		}
 	}

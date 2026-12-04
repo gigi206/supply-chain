@@ -677,7 +677,16 @@ func (f *Closure) moduleContent(m vendorMod, root, src string, z map[lockfiles.M
 		if err != nil {
 			return nil, err
 		}
-		add(strings.TrimPrefix(x.Name, name+"@"+ver+"/"), c)
+		rel := strings.TrimPrefix(x.Name, name+"@"+ver+"/")
+		add(rel, c)
+		if rel == "go.mod" { // requirements of the vendored module, read from its verified archive (SBOM edges)
+			f.mu.Lock()
+			if f.vendorMods == nil {
+				f.vendorMods = map[lockfiles.ModVer][]byte{}
+			}
+			f.vendorMods[lockfiles.ModVer{Mod: m.pathname, Ver: m.version}] = c
+			f.mu.Unlock()
+		}
 	}
 	return r, nil
 }
