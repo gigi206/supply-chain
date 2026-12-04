@@ -189,3 +189,13 @@ mandataire configuré (https seul) ; ce n'est pas écrit dans `closure.json`. Ch
 sans repli direct. Phase 1 : npm, pnpm, yarn 2+, bundler, gomod ; pip et cargo avec mandataire, identifiants et http sont
 refusés (code 8). Détail et prédictions : [cadrage-mandataire.md](../../poc/benchmarks/remplacant-go/cadrage-mandataire.md).
 Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-04T21:15:10Z : mandataire, phase 2 (pip et cargo)
+
+**Décisions du propriétaire** : « Oui, phase 2 » ; « Vrai Nexus (Recommandé) » pour le banc (Nexus 3.94.0 tiré par son
+digest, EULA acceptée, lecture anonyme). **Effet** : pip et cargo sont servis par leur mandataire. Le « préfixe exact » de
+la phase 1 s'élargit pour pip aux fichiers que rend l'index du mandataire. Ils doivent être sur la même origine et sous le
+chemin du mandataire privé de son `simple/` final, et seule une URL rendue par l'index y est admise, jamais une URL écrite
+dans les sources. Pour pip, l'URL de fichier enregistrée est celle du mandataire. Cargo garde les URL de crates.io et
+contrôle le `dl` du mandataire. Détail : [cadrage-mandataire-2.md](../../poc/benchmarks/remplacant-go/cadrage-mandataire-2.md).
+Statut inchangé : **Proposé**.
