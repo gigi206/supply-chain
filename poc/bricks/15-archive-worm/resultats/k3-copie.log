@@ -1,0 +1,9 @@
+# k3-images.sh copie, 2026-12-04T20:03:42Z
+oras : 1.3.6 ; compte d'écriture : poc-ecriture ; fichier de mot de passe : présent
+## Rook, manifeste amd64 et referrers
+  amont vers cache : 11 s ; blobs du cache : 15, 565556261 octets
+OK   écrit dans Zot : 192.168.161.13:5000/amont/rook/ceph@sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc (8 s)
+## Ceph, manifeste amd64
+  amont vers cache : 8 s ; blobs du cache : 5, 545185299 octets
+OK   écrit dans Zot : 192.168.161.13:5000/amont/ceph/ceph@sha256:b2f0255d0e2626473e72f2ded7e67dfaf546272f1c6fa699e1aaffce288b6e57 (5 s)
+# fin copie, 2026-12-04T20:04:14Z, contrôles en échec : 0

@@ -1,0 +1,21 @@
+# k3-images.sh relecture, 2026-12-04T20:04:14Z
+## X1 et X2 : digests dans Zot (lecture anonyme)
+OK   amont/rook/ceph@sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc, digest relu : sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc
+     type : application/vnd.docker.distribution.manifest.v2+json
+OK   amont/ceph/ceph@sha256:b2f0255d0e2626473e72f2ded7e67dfaf546272f1c6fa699e1aaffce288b6e57, digest relu : sha256:b2f0255d0e2626473e72f2ded7e67dfaf546272f1c6fa699e1aaffce288b6e57
+     type : application/vnd.oci.image.manifest.v1+json
+## X3 : referrers de la copie de Rook
+  sha256:dd20667b6aa8a7c808b36640d4628daa473a502179bf23a2ad6acb845f46f2f3	application/vnd.dev.sigstore.bundle.v0.3+json
+  sha256:0e728dcc7853a2cba9703319c91a4854758ad9083525ca34c3d412dd8f3a251e	application/vnd.dev.sigstore.bundle.v0.3+json
+OK   referrers dans Zot : 2
+## X6 : plateformes copiées
+OK   manifeste de Rook dans le cache : couches : 8
+OK   manifeste de Ceph dans le cache : couches : 3
+  index présent dans les caches : 0
+## X4 : cosign verify de la copie dans Zot (racine de confiance du cache, Sigstore non joint)
+  cosign verify, code 0 ; signatures vérifiées : 2
+OK   digest signé : sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc
+  hôtes nommés par cosign en mode verbeux (noms seulement) :
+         22 https://192.168.161.13:5000
+          8 https://sigstore.dev
+# fin relecture, 2026-12-04T20:04:15Z, contrôles en échec : 0

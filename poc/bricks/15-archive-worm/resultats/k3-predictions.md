@@ -35,3 +35,20 @@ Hôtes : `auth.docker.io`, `index.docker.io` et `registry-1.docker.io`, `product
 - Le tirage de ces images par un nœud (K5).
 - L'image de Ceph reste sans signature : seule son empreinte est vérifiée.
 - Aucun objet du cluster n'est touché.
+
+## Résultats (« Lance K3 », 2026-12-04T20:02:39Z ; passage de 20:03:42Z à 20:04:15Z, code 0, 0 contrôle en échec)
+
+Journaux : [`place_avant`](k3-place_avant.log), [`copie`](k3-copie.log), [`relecture`](k3-relecture.log), [`place_apres`](k3-place_apres.log), par [`k3-images.sh`](../k3-images.sh), commité avant le passage (`3b5984fa`). D'un trait, sans reprise.
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| X1 | **Tenue** | `amont/rook/ceph@sha256:bf09f463…` relu en anonyme sous le même digest, type `application/vnd.docker.distribution.manifest.v2+json` : Zot garde le format Docker |
+| X2 | **Tenue** | `amont/ceph/ceph@sha256:b2f0255d…` relu sous le même digest, type OCI |
+| X3 | **Tenue** | Les 2 bundles Sigstore de Rook (`0e728dcc…`, `dd20667b…`) sont listés par l'API des referrers de Zot pour `bf09f463…` |
+| X4 | **Tenue** | `cosign verify` de la copie dans Zot : code 0, 2 signatures vérifiées, digest signé égal ; racine de confiance prise dans le cache de la vérification (`--trusted-root`) ; seul hôte nommé par cosign en mode verbeux : le vrai Zot (et `sigstore.dev`, URI de type dans la sortie). La signature vise le digest : elle reste vérifiable hors de `docker.io` |
+| X5 | **Tenue** | Place libre de la partition de `/var/lib/zot` (`/` de `sc-stockage`) : 14 440 931 328 puis 13 328 879 616 octets, soit **1 112 051 712 octets (1,11 Go)** de moins ; **13,3 Go libres** après K3 |
+| X6 | **Tenue** | Manifestes amd64 seuls : 8 couches pour Rook, 3 pour Ceph ; aucun index dans les caches |
+
+**Durées** : Rook, 11 s de `docker.io` vers le cache (15 blobs, 565 556 261 octets, referrers compris) et 8 s vers Zot ; Ceph, 8 s de `quay.io` vers le cache (5 blobs, 545 185 299 octets) et 5 s vers Zot.
+
+**Ce qui n'est pas relevé** : les hôtes réellement joints par `oras` pendant les téléchargements (pas de mode verbeux), dont le nom de l'hôte de stockage de `quay.io`. Les caches OCI restent dans `~/.cache/supply-chain-poc/15/k3/oci` (1,11 Go, hors git).

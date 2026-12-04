@@ -252,6 +252,18 @@ Accord : « Vérifie », réponse du propriétaire à 2026-12-04T19:53:21Z. Scri
 
 **K4 (disque brut ajouté à la VM `sc-stockage`)** passe par libvirt, que la session n'emploie pas : c'est le geste du propriétaire, qu'il peut préparer pendant K3 ; le nom du disque vu par la VM fixera le paramètre `DISQUE` de K2. Le manifeste amd64 de Rook est signé lui aussi (M3 fausse) : les deux choix restent vérifiables. Le choix pèse sur les 14 Go libres de `sc-stockage` ; si l'amd64 seul est retenu, `IMAGE_ROOK` et `IMAGE_CEPH` changent et K2 est à rendre de nouveau.
 
+## K3 fait (04/12/2026) : images amd64 dans le vrai Zot
+
+Accord : « Lance K3 », réponse du propriétaire à 2026-12-04T20:02:39Z. Script [`k3-images.sh`](k3-images.sh) commité avant le passage (`3b5984fa`) ; passage de 20:03:42Z à 20:04:15Z, code 0, 0 contrôle en échec ; détail dans les [prédictions et résultats](resultats/k3-predictions.md) (X1 à X6 tenues).
+
+- **Écrits dans le vrai Zot** par le compte `poc-ecriture` : `amont/rook/ceph@sha256:bf09f463…` (format Docker gardé) avec ses 2 bundles de signature, et `amont/ceph/ceph@sha256:b2f0255d…` ; digests relus en anonyme.
+- **`cosign verify` de la copie dans Zot réussit** (2 signatures, identité exacte), sans joindre Sigstore (racine de confiance du cache).
+- **Place** : 1,11 Go de moins sur la partition de `/var/lib/zot` de `sc-stockage` ; **13,3 Go libres** après K3.
+- Non relevé : les hôtes joints par `oras` pendant les téléchargements, dont l'hôte de stockage de `quay.io`.
+- Ces deux dépôts de Zot sont à retirer à J7 si le propriétaire le demande ; ils sont hors du rejeu de zéro.
+
+**Suite** : K4, le disque brut ajouté à la VM `sc-stockage`, geste du propriétaire (libvirt).
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -270,3 +282,4 @@ Accord : « Vérifie », réponse du propriétaire à 2026-12-04T19:53:21Z. Scri
 | 2026-12-04T19:30:50Z | « rook-ceph (Recommandé) » | « Dans quel espace pose-t-on Rook pour l'essai ? » (choix : « rook-ceph (Recommandé) », « kube-system » ; recommandation relue par le conseiller après `c9dc4763`) | **espace `rook-ceph` retenu**, préparation à sec seulement : ni l'étiquette `privileged`, ni l'exclusion de `pods-isolation` ne sont accordées (elles le seront, ou non, à K5) |
 | 2026-12-04T19:45:13Z | « Lis les referrers » | « Je lis les 2 referrers de l'index de Rook sur docker.io ? » (choix : « Lis les referrers », « Pas maintenant » ; la réponse ne valait ni `cosign verify` ni K3) | lecture des referrers (`docker.io` seul), voir « Referrers de Rook lus » |
 | 2026-12-04T19:53:21Z | « Vérifie » | « Je vérifie les signatures de Rook (cosign verify) et lis son workflow ? » (choix : « Vérifie », « Pas maintenant » ; la réponse ne valait pas K3) | vérification des signatures et lecture du workflow, voir « Signatures de Rook vérifiées » |
+| 2026-12-04T20:02:39Z | « Lance K3 » | « Je lance K3, la copie des images amd64 de Rook et Ceph dans le vrai Zot ? » (choix : « Lance K3 », « Pas maintenant » ; choix des manifestes amd64 annoncé par la session) | K3, écriture dans le vrai Zot, voir « K3 fait » |
