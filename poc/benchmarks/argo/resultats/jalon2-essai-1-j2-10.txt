@@ -1,0 +1,23 @@
+# jalon2-essai-1, pod j2-10, conteneur wait : statut relevé par kubectl (pod.json de la série 1), adresses masquées, trace sans symbole résumée
+raison : StartError ; fin : 2026-12-04T14:13:49Z
+message : failed to create containerd task: failed to create shim task: Others("failed to handle message create container\n\nCaused by:
+    0: agent create container
+    1: rpc status: Status { code: INTERNAL, message:\"Broken pipe (os error 32)\\n\\nStack backtrace: [trace sans symbole]\", details: [], special_fields: SpecialFields { unknown_fields: UnknownFields { fields: None }, cached_size: CachedSize { size: 0 } } }\n\nStack backtrace:
+    0: <anyhow::Error as core::convert::From<ttrpc::error::Error>>::from
+    1: <agent::kata::KataAgent as agent::Agent>::create_container::{closure#0}::{closure#0}
+    2: <agent::kata::KataAgent as agent::Agent>::create_container::{closure#0}
+    3: <virt_container::container_manager::container::Container>::create::{closure#0}
+    4: <virt_container::container_manager::manager::VirtContainerManager as common::container_manager::ContainerManager>::create_container::{closure#0}::{closure#0}
+    5: <virt_container::container_manager::manager::VirtContainerManager as common::container_manager::ContainerManager>::create_container::{closure#0}
+    6: <runtimes::manager::RuntimeHandlerManager>::handler_task_message::{closure#0}::{closure#0}
+    7: <runtimes::manager::RuntimeHandlerManager>::handler_task_message::{closure#0}
+    8: <service::task_service::TaskService as containerd_shim_protos::shim::shim_ttrpc_async::Task>::create::{closure#0}
+    9: <containerd_shim_protos::shim::shim_ttrpc_async::CreateMethod as ttrpc::asynchronous::utils::MethodHandler>::handler::{closure#0}
+    10: <ttrpc::asynchronous::server::HandlerContext>::handle_request::{closure#0}
+    11: <ttrpc::asynchronous::server::ServerReader as ttrpc::asynchronous::connection::ReaderDelegate>::handle_msg::{closure#0}::{closure#0}
+    12: tokio::runtime::task::raw::poll::<<ttrpc::asynchronous::server::ServerReader as ttrpc::asynchronous::connection::ReaderDelegate>::handle_msg::{closure#0}::{closure#0}, alloc::sync::Arc<tokio::runtime::scheduler::multi_thread::handle::Handle>>
+    13: <tokio::runtime::scheduler::multi_thread::worker::Context>::run_task
+    14: tokio::runtime::task::raw::poll::<tokio::runtime::blocking::task::BlockingTask<<tokio::runtime::scheduler::multi_thread::worker::Launch>::launch::{closure#0}>, tokio::runtime::blocking::schedule::BlockingSchedule>
+    15: std::sys::backtrace::__rust_begin_short_backtrace::<<tokio::runtime::blocking::pool::Spawner>::spawn_thread::{closure#0}, ()>
+    16: <std::thread::lifecycle::spawn_unchecked<<tokio::runtime::blocking::pool::Spawner>::spawn_thread::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+    17: <std::sys::thread::unix::Thread>::new::thread_start")

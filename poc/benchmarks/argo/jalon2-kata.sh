@@ -5,7 +5,9 @@
 #   poser       espace, compte essai, CiliumNetworkPolicy qui refuse tout (Valid attendu), puis un seul essai à blanc serveur (j2-01).
 #               Correctif du 04/12/2026 après poser-1 : « ingress: [] » et « egress: [] » seuls sont refusés par Cilium (« rule must
 #               have at least one of Ingress, IngressDeny, Egress, EgressDeny ») ; une règle vide dans chaque sens (« - {} ») n'autorise rien
-#   essai       dix pods neufs, l'un après l'autre : phase, codes de sortie, message de fin de main, contrôles de wait et de main
+#   temoin      série témoin (additif du 04/12/2026, série 2) : j2t-01 à j2t-10, sondes instrumentées, init et wait à 32Mi ; relevé
+#   essai       dix pods neufs j2-01 à j2-10, l'un après l'autre : phase, codes de sortie, message de fin de main, contrôles de
+#               wait et de main ; depuis la série 2, init et wait aux limites de l'exécuteur de B1, arrêt au premier StartError
 #   t1c         onzième pod : main privilégié cherche le jeton par le partage virtio-fs de l'invité ; mesuré
 #   retrait     espace supprimé, absence vérifiée
 # Usage : KUBECONFIG=<fichier> jalon2-kata.sh <étape>… ; journal resultats/jalon2-<étape>-<n>.log, jamais réécrit ; adresses masquées.
@@ -20,6 +22,7 @@ MESSAGE="main outil=ok empreinte=egal jeton=absent"
 T=$HOME/.cache/supply-chain-argo-l3/j2/travail
 mkdir -p "$T"
 ko=0
+RUN=-
 
 cluster() { : "${KUBECONFIG:?KUBECONFIG à poser explicitement}"; echo "KUBECONFIG=$KUBECONFIG ; contexte $(kubectl config current-context)"; }
 attendu() { if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu : $3)"; ko=1; fi; }
@@ -60,7 +63,7 @@ etape_cli() {
     echo "$(basename "$f" .json) $v"
     if [ "$v" = erreur ] || grep -q -E ':(fail|error)"' <<< "$v"; then echo "KO   $(basename "$f")"; ko=1; fi
   done
-  attendu "pods jugés" "$n" 11
+  attendu "pods jugés" "$n" 21
   [ "$ko" = 0 ] || { echo "KO   cli" >&2; exit 1; }
   echo "RÉSULTAT : conforme"
 }
@@ -97,14 +100,18 @@ EOF
   echo "RÉSULTAT : conforme"
 }
 
-passage() { # nom : crée le pod, attend sa fin, imprime son bilan, le supprime ; code 0 si tout tient
-  local p=$1 ph="" r=$T/res/$1 bon=1
+passage() { # nom : crée le pod, attend sa fin, imprime son bilan, le supprime ; code 0 si tout tient, 2 sur un StartError
+  local p=$1 ph="" r=$T/res/$RUN/$1 bon=1 se=0
   mkdir -p "$r"
   kubectl create -f "$T/pods/$p.json" > /dev/null
   for _ in $(seq 150); do ph=$(kubectl get pod -n "$NS" "$p" -o jsonpath='{.status.phase}'); case $ph in Succeeded|Failed) break ;; esac; sleep 2; done
   kubectl get pod -n "$NS" "$p" -o json > "$r/pod.json"
   for c in init wait main; do kubectl logs -n "$NS" "$p" -c "$c" > "$r/$c.log" 2>&1 || true; done
   echo "### $p : phase $ph ; codes $(jq -r '[(.status.initContainerStatuses + .status.containerStatuses)[] | "\(.name)=\(.state.terminated.exitCode // "-")"] | join(" ")' "$r/pod.json")"
+  jq -r '(.status.initContainerStatuses + .status.containerStatuses)[] | select(((.state.terminated.exitCode // 0) != 0) or (.state.waiting != null))
+    | "  échec \(.name) : \(.state.terminated.reason // .state.waiting.reason) ; \((.state.terminated.message // .state.waiting.message // "")
+      | gsub("(\\\\n)+ *[0-9]+: <unknown>"; "") | gsub("\\s+"; " ") | .[0:240])"' "$r/pod.json"
+  grep -q '"reason": "StartError"' "$r/pod.json" && se=1
   sed 's/^/  init : /' "$r/init.log"; sed 's/^/  wait : /' "$r/wait.log"; sed 's/^/  main : /' "$r/main.log"
   local m; m=$(jq -r '.status.containerStatuses[] | select(.name == "main") | .state.terminated.message // "(aucun)"' "$r/pod.json")
   echo "  message de fin de main : $m"
@@ -113,16 +120,37 @@ passage() { # nom : crée le pod, attend sa fin, imprime son bilan, le supprime 
   [ "$(grep -c -E '^(DEBUT|APRES) jeton=present empreinte=egal ca=present namespace=egal outil=egal ' "$r/wait.log")" = 2 ] || bon=0
   kubectl delete pod -n "$NS" "$p" --wait=true > /dev/null
   [ "$bon" = 1 ] && echo "OK   $p" || echo "KO   $p"
+  [ "$se" = 0 ] || return 2
   [ "$bon" = 1 ]
+}
+
+bilan_serie() { # préfixe : instrumentation agrégée de la série
+  echo "## noyaux de l'invité relevés par main : $(cat "$T/res/$RUN"/$1-*/main.log 2>/dev/null | sed -n 's/.* noyau=\([^ ]*\).*/\1/p' | sort | uniq -c | paste -sd' ' -)"
+  echo "## lignes OOM de l'invité vues par main, par pod : $(for d in "$T/res/$RUN"/$1-*; do echo "${d##*/}=$(sed -n 's/.* oom-invite=\([^ ]*\).*/\1/p' "$d/main.log")"; done | paste -sd' ' -)"
+  echo "## pics de mémoire (memory.peak) d'init et de wait : $(cat "$T/res/$RUN"/$1-*/init.log "$T/res/$RUN"/$1-*/wait.log 2>/dev/null | sed -n 's/^\(init\|wait\) cgroup max=\([^ ]*\) pic=\([^ ]*\) oom_kill=\([^ ]*\).*/\1:\3:\4/p' | sort | uniq -c | paste -sd' ' -)"
+  echo "## événements de l'espace, par motif : $(kubectl get events -n "$NS" -o json | jq -r '[.items[].reason] | group_by(.) | map("\(.[0])=\(length)") | join(" ")')"
+}
+
+etape_temoin() {
+  cluster
+  local i n=0 c
+  pods
+  for i in 01 02 03 04 05 06 07 08 09 10; do c=0; passage "j2t-$i" || c=$?; [ "$c" = 0 ] && n=$((n + 1)); done
+  bilan_serie j2t
+  echo "## témoin : $n pods sur 10 réussis à 32Mi (relevé, hors seuil)"
+  echo "RÉSULTAT : relevé"
 }
 
 etape_essai() {
   cluster
-  local i n=0
+  local i n=0 c
   pods
-  for i in 01 02 03 04 05 06 07 08 09 10; do passage "j2-$i" && n=$((n + 1)) || true; done
-  echo "## noyaux de l'invité relevés par main : $(cat "$T"/res/j2-*/main.log | sed -n 's/.* noyau=\([^ ]*\).*/\1/p' | sort | uniq -c | paste -sd' ' -)"
-  echo "## événements de l'espace, par motif : $(kubectl get events -n "$NS" -o json | jq -r '[.items[].reason] | group_by(.) | map("\(.[0])=\(length)") | join(" ")')"
+  for i in 01 02 03 04 05 06 07 08 09 10; do
+    c=0; passage "j2-$i" || c=$?
+    [ "$c" = 0 ] && n=$((n + 1))
+    [ "$c" = 2 ] && { echo "ARRÊT : StartError sur j2-$i, série arrêtée (règle de la série 2), question au propriétaire"; break; }
+  done
+  bilan_serie j2
   attendu "seuil : pods réussis, jeton et emptyDir tenus aux deux instants, message de fin rendu" "$n" 10
   [ "$ko" = 0 ] || { echo "KO   essai" >&2; exit 1; }
   echo "RÉSULTAT : conforme"
@@ -132,7 +160,7 @@ etape_t1c() {
   cluster
   pods
   passage j2-t1c || true
-  echo "## T1c (mesuré, sans effet sur le verdict si T1b tient) : $(grep '^t1c montage' "$T/res/j2-t1c/main.log" || echo 'aucune ligne')"
+  echo "## T1c (mesuré, sans effet sur le verdict si T1b tient) : $(grep '^t1c montage' "$T/res/$RUN/j2-t1c/main.log" || echo 'aucune ligne')"
   echo "RÉSULTAT : relevé"
 }
 
@@ -147,6 +175,7 @@ etape_retrait() {
 for e in "$@"; do
   declare -F "etape_$e" > /dev/null || { echo "étape inconnue : $e" >&2; exit 2; }
   n=1; while [ -e "$here/resultats/jalon2-$e-$n.log" ]; do n=$((n + 1)); done
+  RUN=$e-$n
   { echo "# jalon2-kata.sh $e, $(date -u +%Y-%m-%dT%H:%M:%SZ)"; "etape_$e"; } 2>&1 \
     | sed -u -E 's/[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}/<IP>/g' | tee "$here/resultats/jalon2-$e-$n.log"
 done

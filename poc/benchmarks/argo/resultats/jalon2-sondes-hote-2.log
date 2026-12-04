@@ -1,0 +1,49 @@
+# jalon2-sondes-hote.py, 2026-12-04T14:19:53Z, busybox de l'hôte v1.37.0 (série 2 : sondes instrumentées ; pods de jalon2-pods.py ; chemins redirigés ; cgroup illisible sur l'hôte)
+### j2-01 nominal
+  init code 0 : init : jeton present, taille 914, outil copié
+init cgroup max=? pic=? oom_kill=? 
+  main code 0 : main outil=ok empreinte=egal jeton=absent noyau=7.0.0-44-generic fs-argo=
+main cgroup max=? pic=? oom_kill=? memtotal=64247812kB oom-invite=0 tues= | 
+  term : main outil=ok empreinte=egal jeton=absent
+  wait code 0 : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=? fs-argo=?
+APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=? fs-argo=?
+wait cgroup max=? pic=? oom_kill=?
+### j2-01 jeton-retire
+  init code 0 : init : jeton present, taille 914, outil copié
+init cgroup max=? pic=? oom_kill=? 
+  main code 0 : main outil=ok empreinte=egal jeton=absent noyau=7.0.0-44-generic fs-argo=
+main cgroup max=? pic=? oom_kill=? memtotal=64247812kB oom-invite=0 tues= | 
+  term : main outil=ok empreinte=egal jeton=absent
+  wait code 1 : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=? fs-argo=?
+APRES jeton=absent empreinte=different ca=present namespace=egal outil=egal fs-jeton=? fs-argo=?
+wait cgroup max=? pic=? oom_kill=?
+### j2-01 jeton-change
+  init code 0 : init : jeton present, taille 914, outil copié
+init cgroup max=? pic=? oom_kill=? 
+  main code 0 : main outil=ok empreinte=egal jeton=absent noyau=7.0.0-44-generic fs-argo=
+main cgroup max=? pic=? oom_kill=? memtotal=64247812kB oom-invite=0 tues= | 
+  term : main outil=ok empreinte=egal jeton=absent
+  wait code 1 : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=? fs-argo=?
+APRES jeton=present empreinte=different ca=present namespace=egal outil=egal fs-jeton=? fs-argo=?
+wait cgroup max=? pic=? oom_kill=?
+### j2-01 outil-corrompu
+  init code 0 : init : jeton present, taille 914, outil copié
+init cgroup max=? pic=? oom_kill=? 
+  main code 0 : main outil=ok empreinte=egal jeton=absent noyau=7.0.0-44-generic fs-argo=
+main cgroup max=? pic=? oom_kill=? memtotal=64247812kB oom-invite=0 tues= | 
+  term : main outil=ok empreinte=egal jeton=absent
+  wait code 1 : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=? fs-argo=?
+APRES jeton=present empreinte=egal ca=present namespace=egal outil=different fs-jeton=? fs-argo=?
+wait cgroup max=? pic=? oom_kill=?
+### j2-t1c nominal
+  init code 0 : init : jeton present, taille 914, outil copié
+init cgroup max=? pic=? oom_kill=? 
+  main code 0 : main outil=ok empreinte=egal jeton=absent noyau=7.0.0-44-generic fs-argo=
+t1c montage=non motif=mount: mounting kataShared on /mnt/k failed: No such file or directory 
+t1c types-de-fs-vus=autofs,binfmt_misc,bpf,btrfs,cgroup2,configfs,debugfs,devpts,devtmpfs,efivarfs,ext4,fuse.appimagelauncher-lite.AppImage,fuse.gvfsd-fuse,fuse.lxcfs,fuse.portal,fusectl,hugetlbfs,mqueue,nfsd,nsfs,overlay,proc,pstore,rpc_pipefs,securityfs,squashfs,sysfs,tmpfs,tracefs,vfat,
+main cgroup max=? pic=? oom_kill=? memtotal=64247812kB oom-invite=0 tues= | mkdir: can't create directory '/mnt/k': Permission denied
+  term : main outil=ok empreinte=egal jeton=absent
+  wait code 0 : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=? fs-argo=?
+APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=? fs-argo=?
+wait cgroup max=? pic=? oom_kill=?
+BILAN OK

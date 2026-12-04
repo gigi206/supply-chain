@@ -1155,3 +1155,26 @@ Chaque étape écrit son journal numéroté dans `resultats/` ; aucun n'est ré�
 - Ni la durée d'une vraie construction.
 - Ni le renouvellement du jeton au-delà de 48 minutes.
 - Ni l'effet d'un PVC, retiré ici.
+
+**Additif du 04/12/2026 (14:19:58 UTC) : série 1 non tenue, règle de la série 2 fixée avant tout nouveau pod** (relue par le conseiller).
+- **Série 1** ([`jalon2-essai-1.log`](resultats/jalon2-essai-1.log)) : **PJ2-5 n'est pas tenue, 7 pods sur 10.**
+  - `j2-02` : `init` tué par manque de mémoire (`OOMKilled`, code 137), à la limite de 32Mi choisie par ce jalon.
+  - `j2-06` : `wait` tué de même pendant le calcul de l'empreinte du second instant. Le jeton y était présent.
+  - `j2-10` : `wait` n'a pas démarré (`StartError`, code 128). L'agent Kata a répondu « Broken pipe (os error 32) » à la création du conteneur, juste après la sortie d'`init` ([extrait masqué](resultats/jalon2-essai-1-j2-10.txt)). Cause non établie.
+  - Partout où `wait` a tourné, le jeton était présent et égal : 8 fois au démarrage, 7 fois au second instant (le huitième a été tué pendant l'empreinte).
+  - Relevés : volume projeté et `emptyDir` sur virtio-fs ; noyau de l'invité 6.18.56 dans les neuf pods où `main` a tourné.
+- **Corrections du script, avant la série 2.**
+  - La politique Cilium à deux listes vides est refusée par Cilium (`poser-1`) : une règle vide dans chaque sens la remplace (`poser-2`, `Valid`).
+  - Les résultats de chaque passage vont dans un dossier propre, pour ne plus écraser ceux de la série précédente.
+  - Pour chaque conteneur en échec, le motif et un extrait masqué sont journalisés.
+- **Instrumentation ajoutée aux sondes**, en nombres seulement :
+  - dans chaque conteneur, à la fin de sa sonde : `memory.max`, `memory.peak` et le compte `oom_kill` de son cgroup, s'ils sont lisibles ;
+  - dans `main`, après le marqueur, donc sans toucher à la séquence mesurée : `MemTotal` de l'invité, nombre de lignes OOM du `dmesg` de l'invité, et noms des processus qu'il a tués.
+- **Série témoin** (étape `temoin`, pods `j2t-01` à `j2t-10`) : mêmes sondes instrumentées, aux limites de la série 1 (32Mi pour `init` et `wait`). Elle ne compte pas pour le seuil, elle établit la cause :
+  - un OOM ou un `StartError` qui revient avec une ligne OOM dans l'invité établit la cause mémoire ;
+  - un `StartError` qui revient sans ligne OOM écarte la mémoire. C'est alors le cas de la clause d'arrêt : l'espace est retiré, puis la question va au propriétaire.
+- **Série du seuil** (étape `essai`, pods `j2-01` à `j2-10`, deuxième passage) : seules les limites d'`init` et de `wait` changent. Elles deviennent celles de l'exécuteur en B1, prises dans `executor.resources` de [`deploiement-service/argo.yaml`](deploiement-service/argo.yaml) : requêtes 10m et 64Mi, limites 500m et 256Mi. `main` reste à 200m et 64Mi.
+  - Le CLI hors ligne est rejoué sur les pods régénérés avant tout passage.
+  - **Le seuil exige 10 sur 10.** Un `StartError` compte comme un échec. S'il survient, la série s'arrête là, et la question va au propriétaire.
+  - Même à 10 sur 10, si la cause de `j2-10` reste inexpliquée, le seuil sera déclaré **avec cette réserve nommée** : un événement d'environ 1 sur 10 peut ne pas se montrer en dix passages.
+- **Ce que la sonde ne représente pas.** Le vrai `init` copie `argoexec` (image de 70 Mo compressés), et non busybox. La sonde a pourtant été tuée à 32Mi en copiant busybox. Avec 256Mi, la mémoire d'un vrai `init` sous Kata n'est pas mesurée : c'est un écart à porter au jalon 3, où l'on verra le vrai `argoexec`.
