@@ -36,3 +36,31 @@ func TestUnpackCrate(t *testing.T) {
 		}
 	}
 }
+
+func TestCMakeDeclarations(t *testing.T) {
+	out, work := t.TempDir(), t.TempDir()
+	e := &Environment{}
+	fs := []File{
+		{Path: "cmake/googletest/googletest-1.16.0.tar.gz", SHA256: "aa"},
+		{Path: "cmake/two/a.zip", SHA256: "bb"},
+		{Path: "cmake/two/b.zip", SHA256: "cc"},
+		{Path: "meson/x.zip", SHA256: "dd"},
+	}
+	if err := cmakeDeclarations(out, work, fs, e); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(work, "cmake", "closure.cmake"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "FetchContent_Declare([[googletest]] URL [[file://" + filepath.Join(out, "deps", "cmake", "googletest", "googletest-1.16.0.tar.gz") + "]] URL_HASH SHA256=aa)\n"
+	if !bytes.Contains(b, []byte(want)) || bytes.Contains(b, []byte("two")) {
+		t.Fatalf("closure.cmake:\n%s", b)
+	}
+	if len(e.Uncovered) != 1 || len(e.Variables) != 1 || e.Variables[0][0] != "CLOSURE_CMAKE_ARGS" {
+		t.Fatalf("%v %v", e.Uncovered, e.Variables)
+	}
+	if got := cmakeArgument("a]]b]=]c"); got != "[==[a]]b]=]c]==]" {
+		t.Fatalf("bracket argument: %s", got)
+	}
+}

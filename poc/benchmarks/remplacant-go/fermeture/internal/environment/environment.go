@@ -1,6 +1,7 @@
 // Package environment prepares the offline build from a closure (part E), in the manner of
 // Hermeto's generate-env and inject-files: environment variables, package manager configuration files,
-// cargo vendor directory, served git repositories, npm and yarn 1 lockfiles rewritten to the closure's archives.
+// cargo vendor directory, meson package cache, CMake FetchContent declarations, served git repositories,
+// npm and yarn 1 lockfiles rewritten to the closure's archives.
 // Each closure file that is used is re-checked (sha256 from closure.json) before being served.
 package environment
 
@@ -171,7 +172,15 @@ func Prepare(output, work string) (*Environment, error) {
 			return nil, err
 		}
 	}
-	for _, x := range []string{"composer", "conan", "conan-sources", "cmake", "meson", "files"} {
+	if famSet["meson"] {
+		mesonCache(output, e)
+	}
+	if famSet["cmake"] {
+		if err := cmakeDeclarations(output, work, fs, e); err != nil {
+			return nil, err
+		}
+	}
+	for _, x := range []string{"composer", "conan", "conan-sources", "files"} {
 		if famSet[x] {
 			e.Uncovered = append(e.Uncovered, x+": verified files under deps/"+x+", no package-manager settings written")
 		}

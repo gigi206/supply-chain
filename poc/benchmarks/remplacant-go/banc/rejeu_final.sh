@@ -57,6 +57,8 @@ python3 -I "$BANC/aretes_gestionnaires.py" "$D/f" "$D/aretes-gest" "$D/aretes-ge
 python3 -I "$BANC/temoins_debrpm.py" "$B" "$R/deb" "$R/rpm" "$D/temoins-debrpm" "$D/temoins-debrpm.txt" | tail -1
 # pièce E par type (pip, Bundler, cargo, yarn 1) et témoins
 bash "$BANC/pieces_e.sh" "$D" | tee "$D/pieces-e.txt"
+# pièce E des types mesurés le 04/12 (Maven, meson, CMake : env ; pnpm 12, yarn 4 : registre du banc) et témoins
+bash "$BANC/pieces_e_types.sh" "$D" | tee "$D/pieces-e-types.txt"
 # SPDX et CycloneDX de toutes les sorties
 python3 -I "$BANC/spdx_controle.py" "$SPDX_LISTE" "$D"/f/go-*/bom.spdx.json "$D/deb/bom.spdx.json" "$D/rpm/bom.spdx.json" > "$D/spdx.txt"; tail -1 "$D/spdx.txt"
 n=0; k=0

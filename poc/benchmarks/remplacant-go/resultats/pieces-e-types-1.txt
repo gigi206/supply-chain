@@ -1,0 +1,20 @@
+maven fermeture : 1008 files, 116202331 bytes, 1009 components, 4074 edges, 0 refused
+maven : construit par env seul (Loaded 1008 trusted checksums, 1 jar)
+maven témoin : 33 jars de la fermeture dans le jar produit, tomcat-embed-core-11.0.14.jar changé
+maven témoin : refus : Checksum validation failed
+meson cli11 fermeture : 2 files, 847695 bytes, 2 components, 0 edges, 0 refused
+meson cli11 : construit par env seul (2 archives lues du cache, [2/2] Linking static target tests/libcatch_main.a)
+meson cli11 témoin : refus : Incorrect hash for source (Catch2-2.13.7.zip)
+meson sqlitecpp fermeture : 4 files, 3821072 bytes, 4 components, 0 edges, 0 refused
+meson sqlitecpp : construit par env seul (4 archives lues du cache, [34/34] Linking target testexe)
+meson sqlitecpp témoin : refus : Incorrect hash for source (sqlite-amalgamation-3530200.zip)
+cmake hexi fermeture : 1 files, 876245 bytes, 1 components, 0 edges, 0 refused
+cmake hexi : construit par env et $CLOSURE_CMAKE_ARGS (24 exécutables)
+cmake hexi témoin : refus : SHA256 hash does not match expected value
+cmake ninja fermeture : 1 files, 876245 bytes, 1 components, 0 edges, 0 refused
+cmake ninja : construit par env et $CLOSURE_CMAKE_ARGS (32 exécutables)
+cmake ninja témoin : refus : SHA256 hash does not match expected value
+pnpm : construit avec le registre du banc (demandes :     396 200 ; 21 entrées dans node_modules)
+pnpm témoin : refus : ERR_PNPM_TARBALL_INTEGRITY ; fichiers altérés installés : 0
+yarn4 : construit avec le registre du banc (demandes :     619 200 ; 426 entrées dans node_modules)
+yarn4 témoin : refus : doesn't match the expected checksum ; fichiers altérés installés : 0

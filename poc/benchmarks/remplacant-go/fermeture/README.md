@@ -20,7 +20,7 @@ revision of the parent repository; without the flag the binary depends on an unr
 | R | `fetch` | reads the lockfiles, downloads (https, reviewed hosts, redirects included), **checks every file against the lockfile before writing it**, refuses what is missing or does not match its digest |
 | R | `propose` | supplement to review for entries without a digest (trust on first use, said as such) |
 | S | (in `fetch`) | `bom.json` (CycloneDX 1.6) and `bom.spdx.json` (SPDX 2.3): components, **edges**, **scope** when the lockfile states it, **declared licenses** read in the verified archives |
-| E | `env`, `inject`, `unpack` | offline build environment: variables and settings (Go, npm, pip, cargo, bundler, Maven, NuGet, git, apt, dnf), cargo vendor directory, dnf repodata, npm and yarn 1 lockfiles rewritten to the closure, git repositories served |
+| E | `env`, `inject`, `unpack` | offline build environment: variables and settings (Go, npm, pip, cargo, bundler, Maven, NuGet, meson, CMake, git, apt, dnf), cargo vendor directory, dnf repodata, npm and yarn 1 lockfiles rewritten to the closure, git repositories served |
 | — | `read` | read-only parse of the lockfiles (entries and edges), no network |
 
 ```bash
@@ -112,7 +112,7 @@ internal/
                           (hidden crates, conan, go.mod, vendor/), deb, rpm, fetch (sequence, closure.json), propose
   licenses/               declared licenses: package.json, Cargo.toml, METADATA/PKG-INFO, gem, POM, nuspec, rpm header, DEP-5
   sbom/                   part S: model (components + edges, scope, licenses), CycloneDX 1.6, SPDX 2.3, SPDX license list
-  environment/            part E: env, cargo vendor, Maven settings, nuget.config, apt, dnf, npm/yarn 1 injection
+  environment/            part E: env, cargo vendor, Maven settings, nuget.config, meson cache, CMake FetchContent declarations, apt, dnf, npm/yarn 1 injection
 bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the product)
 ```
 
@@ -123,8 +123,15 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
 - **xz**: source archives in `.tar.xz` are read (hidden `Cargo.lock` files) with the module's own decoder, as the oracle reads
   them with Python's `lzma`; Debian `data.tar.xz` too. Filters other than LZMA2 (BCJ, delta) are refused.
 - **Supplement**: read whole when loaded (an unreadable digest refuses the run), where the oracle refuses the entry concerned.
-- **Part E**: pnpm, yarn 2+, composer, conan, CMake, meson and Gradle have no package-manager settings; their verified files
-  are under `deps/`. pip builds from sources need the build backends in `requirements-build.txt` (as with Hermeto).
+- **Part E**: meson reads `deps/meson` as its package cache (`MESON_PACKAGE_CACHE_DIR`, each archive checked by meson against
+  the wrap's hashes). CMake: `env` writes `FetchContent_Declare` lines (local file, sha256) into `closure.cmake`; CMake reads
+  that file only through a cache variable, so the build passes `$CLOSURE_CMAKE_ARGS`; options of the project's own
+  declaration are lost. NuGet: `dotnet restore` takes `--configfile $CLOSURE_NUGET_CONFIG`; MSBuild project SDKs
+  (`global.json` `msbuild-sdks`) are not in `packages.lock.json` and so not in the closure. pnpm 12 and yarn 2+ read
+  neither a `file:` registry nor archives named in the lockfile: they need a registry over HTTP, which the tool does not
+  provide (measured with a bench registry, `../banc/registre_banc.py`). composer, conan and Gradle have no package-manager
+  settings (the Maven settings written for Gradle's `deps/maven` are not read by Gradle); their verified files are under
+  `deps/`. pip builds from sources need the build backends in `requirements-build.txt` (as with Hermeto).
 - **inject**: for npm, the same rewrite as Hermeto 0.64.0 (`resolved` to `file://…`, `integrity` kept); for yarn 1, the
   tool's own choice (Hermeto serves yarn 1 through an offline mirror); served bare git repositories have `HEAD` on a branch at
   the locked commit, for clients that run `git pull` after cloning.
