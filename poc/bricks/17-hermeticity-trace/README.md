@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 à J7 faits : Tetragon voit les processus et les connexions dans l'invité ; voies vers le seuil préparées à sec ; voie 1, « Essai signé », retenue et préparée à sec ; J8 fait : schéma du prédicat relevé ; J9 fait : événements et sujet de l'essai, parent juste après l'agent ; convertisseur écrit et éprouvé, rien de signé)
+# Brique 17 : hermeticity-trace (**close le 04/12/2026 avec réserves** ; ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 à J7 faits : Tetragon voit les processus et les connexions dans l'invité ; voies vers le seuil préparées à sec ; voie 1, « Essai signé », retenue et préparée à sec ; J8 fait : schéma du prédicat relevé ; J9 fait : événements et sujet de l'essai, parent juste après l'agent ; convertisseur écrit et éprouvé ; J10 : clé `trace` ; J11 : trace signée et vérifiée, secret révoqué, clé supprimée)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -489,9 +489,9 @@ Passages le 04/12 de 14:04:03Z à 14:05:11Z, tous au code 0, par [`j11-trace.sh`
 - **Effort au 04/12 à 14:05:39Z** : 9 h 44 min 58 s au [chrono](resultats/chrono.tsv), pour 1,5 pw estimées, avec la règle de la section « Effort » (un seul écart exclu, la nuit du 04/12). Les heures de la rédaction des prédictions, de la réponse et de deux commits sont inscrites au chrono après coup, depuis des mesures. Aucune conversion des pw en heures n'est lue.
 - **Seuil** « Trace Tetragon `runtime-trace` signée » : atteint par la voie 1, avec la réserve « la trace n'est pas celle d'un build » (pod d'essai, rien en service). La clôture est au propriétaire.
 
-## Bilan proposé pour la clôture (aucune décision inscrite)
+## Bilan de clôture (proposé, puis accepté : « Clore avec réserves (Recommandé) », réponse du propriétaire à 2026-12-04T14:10:11Z)
 
-**Seuil du tableau** (docs/03, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Atteint à la lettre par J11, par la voie 1 retenue avec sa réserve.
+**Seuil du tableau** (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Atteint à la lettre par J11, par la voie 1 retenue avec sa réserve.
 
 **Points 3 à 8 du cadrage** (lecture de la session) :
 - **3, contenu** : couvert pour l'essai : exécutions et connexions du seul conteneur témoin, parent gardé seulement s'il est observé, sujet = un fichier produit par le témoin. Les accès aux fichiers ne sont pas tracés ; aucun lien avec la provenance de Chains (réserve).
@@ -511,6 +511,8 @@ Passages le 04/12 de 14:04:03Z à 14:05:11Z, tous au code 0, par [`j11-trace.sh`
 - effort de 9 h 44 min 58 s au chrono pour 1,5 pw, sans conversion des pw en heures lue.
 
 **Recommandation du conseiller, relecture faite après le commit `259e37f8`** : « Clore avec réserves ». Le seuil est atteint à la lettre, par la voie choisie avec cette réserve ; la voie 2 toucherait des briques closes et bute sur la limite de l'agent. Elle cède à « Garder ouverte » si le propriétaire juge que le point 6 (couverture des tâches de `builds`) est une condition du seuil.
+
+**Décision** : brique 17 **close le 04/12/2026 avec réserves**, celles listées ci-dessus. Caches `17/j6`, `17/j8` et `17/j9` gardés (« Les garder », même réponse).
 
 ## Décisions
 
@@ -540,6 +542,8 @@ Passages le 04/12 de 14:04:03Z à 14:05:11Z, tous au code 0, par [`j11-trace.sh`
 | 2026-12-04T12:48:20Z | « Accepter l'additif » | Brique 17, voie 1 : accepte-t-on l'additif à l'ADR 0003 tel qu'il est rédigé dans le README de la 17 […] ? | Additif accepté, inscrit en fin de l'ADR 0003 avec le sort choisi |
 | 2026-12-04T12:48:20Z | « Supprimée (Recommandé) » | Si l'additif est accepté tel quel […] : je lance J10 ? […] Et que devient la clé après J11 ? | Accord nommé pour J10 tel que posé (relevé, clé `trace`, politique, secret de 72 h, signature d'essai d'un texte fixe, douze essais refusés, comptes d'audit, commit de la clé publique) ; clé supprimée après l'enveloppe vérifiée et commitée de J11, sous les conditions du conseiller ; recommandation du conseiller ; script écrit après l'accord et commité avant le passage |
 | 2026-12-04T14:00:04Z | « Lance J11 (Recommandé) » | Brique 17, J11 (prédictions U1 à U15 commitées en 915c3050). Valeurs du prédicat à signer : hostID […], type […], event […]. […] Je lance J11 ? | Valeurs acceptées telles quelles ; accord nommé pour J11 tel que posé (redirection, signature par `hashivault://trace` sans Rekor ni Zot, vérification et témoins, commit de l'enveloppe, révocation de soi, `deletion_allowed=true` et suppression de la clé par root, relectures, comptes d'audit, effacement des fichiers du secret) ; recommandation du conseiller ; script écrit après l'accord et commité avant le passage. J11 fait : U1 à U15 tenues, clé supprimée |
+| 2026-12-04T14:10:11Z | « Clore avec réserves (Recommandé) » | Brique 17 : J11 est fait (U1 à U15 tenues). […] Le seuil « Trace Tetragon runtime-trace signée » est atteint par la voie 1, avec des réserves […]. Que fait-on de la 17 ? | Brique close avec les réserves du bilan de clôture ; recommandation du conseiller ; docs/03, README racine et README de la 17 |
+| 2026-12-04T14:10:11Z | « Les garder » | Les caches de la 17 dans ~/.cache/supply-chain-poc/17 (j6 […] ; j8 […] ; j9 […]) ne servent plus à J11. Que fait-on ? | Rien n'est effacé ; `conversion.sh` reste rejouable |
 
 *Correction des heures (04/12/2026, après relecture du conseiller)* : pour les réponses aux questions à choix, l'heure inscrite venait de la dernière ligne du journal de la session qui contenait le texte de la question et le mot `answered`. Cette ligne était la commande de lecture de la session elle-même, 2 à 4 s après la réponse. L'heure exacte est celle de l'enregistrement `user` qui porte la réponse. Les heures des messages libres (22:17:08Z à 23:02:25Z, 00:06:06Z) et celle de 09:45:00Z sont exactes. Les heures inscrites plus haut, dans les scripts, les prédictions, docs/03, le doc 04 et le README racine ne sont pas réécrites ; la table suivante les corrige :
 
