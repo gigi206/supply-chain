@@ -1911,7 +1911,7 @@
 ],
 [
 "adresse non prévue : %s",
-"unexpected URL: %s",
+"unexpected address: %s",
 "internal/lockfiles/others.go"
 ],
 [

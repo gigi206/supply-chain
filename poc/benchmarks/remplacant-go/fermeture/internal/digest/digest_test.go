@@ -7,7 +7,7 @@ import (
 )
 
 func TestH1ModEqualsOracle(t *testing.T) {
-	if h := H1Mod([]byte("module exemple\n")); h != "FDShBfaHl2CFZLaQfB+/YEDdxdIINSwq6y9U2xEUI60=" {
+	if h := H1Mod([]byte("module example\n")); h != "pQJVuflT/n6/3txQgy0qZqUbwhfdn4ejbooUmeHLdj0=" {
 		t.Fatalf("h1: %s", h)
 	}
 }

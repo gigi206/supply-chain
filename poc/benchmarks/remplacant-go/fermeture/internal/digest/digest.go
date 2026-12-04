@@ -1,4 +1,4 @@
-// Package empreinte computes and verifies the digests of received files: hash algorithms, Go "h1" dirhash,
+// Package digest computes and verifies the digests of received files: hash algorithms, Go "h1" dirhash,
 // NuGet package without its repository signature. Port of the functions of the same role in fermer.py.
 package digest
 

@@ -22,20 +22,18 @@ import (
 	"closure/internal/lockfiles"
 	"closure/internal/pyrepr"
 	"closure/internal/value"
+	"closure/internal/xz"
 )
 
 // What happens after the downloads: crates from Python source archives, sources of conan recipes,
 // go.mod files of the graph, Go vendor/, Maven checksums. Port of the matching functions of fermer.py.
 
-// locksIn mirrors the oracle step that finds the Cargo.lock files of a source archive (tar.gz, tgz, tar.bz2, zip). xz is not read
-// (no decoder in Go's standard library): stated refusal, known gap with the oracle.
+// locksIn mirrors the oracle step that finds the Cargo.lock files of a source archive (tar.gz, tgz, tar.bz2, tar.xz, zip).
 func locksIn(p string) ([]string, error) {
 	n := filepath.Base(p)
 	nonUTF8 := func() error { return common.Refuse("%s: Cargo.lock not UTF-8", n) }
 	switch {
-	case strings.HasSuffix(n, ".tar.xz"):
-		return nil, common.Refuse("%s: xz not read (no xz decoder in the Go standard library)", n)
-	case strings.HasSuffix(n, ".tar.gz") || strings.HasSuffix(n, ".tgz") || strings.HasSuffix(n, ".tar.bz2"):
+	case strings.HasSuffix(n, ".tar.gz") || strings.HasSuffix(n, ".tgz") || strings.HasSuffix(n, ".tar.bz2") || strings.HasSuffix(n, ".tar.xz"):
 		fh, err := os.Open(p)
 		if err != nil {
 			return nil, common.Refuse("%s: %v", n, err)
@@ -44,6 +42,12 @@ func locksIn(p string) ([]string, error) {
 		var r io.Reader
 		if strings.HasSuffix(n, ".tar.bz2") {
 			r = bzip2.NewReader(fh)
+		} else if strings.HasSuffix(n, ".tar.xz") {
+			x, err := xz.NewReader(fh)
+			if err != nil {
+				return nil, common.Refuse("%s: %v", n, err)
+			}
+			r = x
 		} else {
 			z, err := gzip.NewReader(fh)
 			if err != nil {

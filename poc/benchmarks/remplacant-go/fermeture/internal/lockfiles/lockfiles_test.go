@@ -132,14 +132,14 @@ checksum = "` + strings.Repeat("a", 64) + `"
 func TestGomodEscapingAndEdge(t *testing.T) {
 	h := strings.Repeat("A", 43) + "="
 	l := read(t, "gomod", map[string]string{
-		"go.mod": "module exemple.org/m\n\ngo 1.24\n\nrequire github.com/BurntSushi/toml v1.0.0 // indirect\n",
+		"go.mod": "module example.org/m\n\ngo 1.24\n\nrequire github.com/BurntSushi/toml v1.0.0 // indirect\n",
 		"go.sum": "github.com/BurntSushi/toml v1.0.0 h1:" + h + "\ngithub.com/BurntSushi/toml v1.0.0/go.mod h1:" + h + "\n",
 	})
 	x, ok := entry(l, "github.com/BurntSushi/toml")
 	if !ok || common.Val(x.URL) != "https://proxy.golang.org/github.com/!burnt!sushi/toml/@v/v1.0.0.zip" {
 		t.Fatalf("module: %+v", x)
 	}
-	if _, ok := edge(l, "exemple.org/m", "github.com/BurntSushi/toml"); !ok {
+	if _, ok := edge(l, "example.org/m", "github.com/BurntSushi/toml"); !ok {
 		t.Error("main module edge missing")
 	}
 }
@@ -194,5 +194,33 @@ func TestMavenTestScope(t *testing.T) {
 	}
 	if p, ok := edge(l, "g/app", "g/lib"); !ok || p != Runtime {
 		t.Fatalf("app -> lib: %q %v", p, ok)
+	}
+}
+
+func TestDebLock(t *testing.T) {
+	h := strings.Repeat("a", 64)
+	lock := "lockfileVersion: 1\nrepositories:\n- id: debian\n  url: https://snapshot.debian.org/archive/debian/20261105T000000Z\n" +
+		"  suite: trixie\n  components: main\n  architectures: amd64\n  inrelease: sha256:" + h + "\npackages:\n" +
+		"- repository: debian\n  name: automake\n  version: '1:1.17-4'\n  architecture: all\n" +
+		"  filename: pool/main/a/automake-1.17/automake_1.17-4_all.deb\n  checksum: sha256:" + h + "\n  size: '861576'\n"
+	l := read(t, "deb", map[string]string{"debs.lock.yaml": lock})
+	e, ok := entry(l, "debian/automake")
+	if !ok || common.Val(e.Version) != "1:1.17-4" || common.Val(e.URL) != "https://snapshot.debian.org/archive/debian/20261105T000000Z/pool/main/a/automake-1.17/automake_1.17-4_all.deb" {
+		t.Fatalf("%+v", e)
+	}
+	r, err := DebRepositories(project(t, map[string]string{"debs.lock.yaml": lock}), ".")
+	if err != nil || len(r) != 1 || r[0].InRelease != h || r[0].Sizes["pool/main/a/automake-1.17/automake_1.17-4_all.deb"] != "861576" {
+		t.Fatalf("%+v %v", r, err)
+	}
+	for _, bad := range []string{
+		strings.Replace(lock, "inrelease: sha256:", "inrelease: md5:", 1),
+		strings.Replace(lock, "url: https://", "url: http://", 1),
+		strings.Replace(lock, "filename: pool/main/a/", "filename: pool/../a/", 1),
+		strings.Replace(lock, "size: '861576'", "size: 'x'", 1),
+		strings.Replace(lock, "repository: debian", "repository: other", 1),
+	} {
+		if _, err := Readers["deb"](project(t, map[string]string{"debs.lock.yaml": bad}), ".", Options{}); err == nil {
+			t.Errorf("accepted:\n%s", bad)
+		}
 	}
 }

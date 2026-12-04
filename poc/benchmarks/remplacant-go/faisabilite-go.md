@@ -60,3 +60,6 @@ Empreintes : md5, sha1, sha224, sha256, sha384, sha512 et **sha3** sont en stand
 ## 5. Choix par défaut pour les questions ouvertes 2 à 9, à confirmer par le propriétaire
 
 Le comportement de l'oracle est repris partout. Rien n'est lancé hors de git. yarn 4 passe par le registre, avec une preuve différée. Ce que le verrou ne porte pas est refusé, ou complété par le complément relu. rpm est lu (lecteur neuf), sans oracle. Tous ces choix sont **à confirmer** : aucun ne tranche une question à la place du propriétaire.
+
+
+**Additif du 2026-12-04T10:37:37Z** : la condition « xz refusé » est levée par un décodeur xz/LZMA2 écrit à la main (`fermeture/internal/xz`), égal à `xz -dc` sur 324 fichiers réels et 66 combinaisons d'options ; il sert aux `.tar.xz` des sources Python et aux paquets Debian ([verdicts-suite.md](verdicts-suite.md)).

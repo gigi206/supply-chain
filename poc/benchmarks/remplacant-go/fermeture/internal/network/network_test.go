@@ -7,13 +7,13 @@ import (
 )
 
 func TestCheck(t *testing.T) {
-	c := New([]string{"miroir.exemple.org"})
-	for _, u := range []string{"https://registry.npmjs.org/x", "https://miroir.exemple.org/a", "https://proxy.golang.org:443/m"} {
+	c := New([]string{"mirror.example.org"})
+	for _, u := range []string{"https://registry.npmjs.org/x", "https://mirror.example.org/a", "https://proxy.golang.org:443/m"} {
 		if err := c.Check(u); err != nil {
 			t.Errorf("%s refused: %v", u, err)
 		}
 	}
-	for _, u := range []string{"http://registry.npmjs.org/x", "https://u@registry.npmjs.org/x", "https://registry.npmjs.org:8443/x", "https://exemple.org/x", "file:///etc/passwd"} {
+	for _, u := range []string{"http://registry.npmjs.org/x", "https://u@registry.npmjs.org/x", "https://registry.npmjs.org:8443/x", "https://example.org/x", "file:///etc/passwd"} {
 		if err := c.Check(u); err == nil {
 			t.Errorf("%s accepted", u)
 		}
@@ -36,7 +36,7 @@ func TestCacheReadBeforeNetworkWithoutEscaping(t *testing.T) {
 	if b, _ := c.Get("https://registry.npmjs.org/x/../x/-/x-1.tgz", ""); string(b) != "network" {
 		t.Fatalf("\"..\" served by the cache: %s", b)
 	}
-	if _, err := c.Get("https://exemple.org/x", ""); err == nil {
+	if _, err := c.Get("https://example.org/x", ""); err == nil {
 		t.Fatal("unlisted host served by the cache")
 	}
 }

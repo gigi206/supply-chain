@@ -35,7 +35,7 @@ closure read <sources> '<packages>'
 Exit codes of `fetch`: 0 complete closure, 2 refusals (the closure written holds only verified files), 1 global refusal
 (unreadable lockfile, output not empty…), 64 usage.
 
-**Types** (24): `gomod`, `npm`, `pnpm`, `yarn` (1 and 2+), `cargo`, `pip`, `uv`/`x-uv`, `bundler`, `maven`/`x-maven`
+**Types** (23 names: 21 formats, `x-uv` and `x-maven` being aliases): `gomod`, `npm`, `pnpm`, `yarn` (1 and 2+), `cargo`, `pip`, `uv`/`x-uv`, `bundler`, `maven`/`x-maven`
 (maven-lockfile), `generic` (artifacts.lock.yaml), `rpm` (rpms.lock.yaml), `deb` (debs.lock.yaml, below), and beyond Hermeto:
 `composer`, `conan`, `meson`, `cmake`, `git-submodules`, `poetry`, `pipfile`, `gradle`, `nuget`.
 
@@ -120,6 +120,8 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
 
 - **Refusal texts**: the *fact* of refusing equals the oracle wherever it is measured; texts are English (the benches translate
   the oracle's French output with the table drawn from the code, `../banc/traduction.py`), and some differ already in French.
+- **xz**: source archives in `.tar.xz` are read (hidden `Cargo.lock` files) with the module's own decoder, as the oracle reads
+  them with Python's `lzma`; Debian `data.tar.xz` too. Filters other than LZMA2 (BCJ, delta) are refused.
 - **Supplement**: read whole when loaded (an unreadable digest refuses the run), where the oracle refuses the entry concerned.
 - **Part E**: pnpm, yarn 2+, composer, conan, CMake, meson and Gradle have no package-manager settings; their verified files
   are under `deps/`. pip builds from sources need the build backends in `requirements-build.txt` (as with Hermeto).

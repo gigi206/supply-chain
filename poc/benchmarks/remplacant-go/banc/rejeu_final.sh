@@ -53,6 +53,10 @@ mkdir -p "$D/rpm-r1" && podman run --rm --network none -v "$D/rpm:$D/rpm:ro" -v 
 awk '{print $1}' "$W/poc/bricks/05-rpm-mock/resultats/m4b-liste.txt" | sed -E 's#.*/##; s#\.rpm$##' | LC_ALL=C sort | diff -q - "$D/rpm-r1/installes.txt" >/dev/null && echo "R1 : dnf installe les $(wc -l < "$D/rpm-r1/installes.txt") paquets du verrou" || echo "R1 : ÉCART"
 # arêtes face aux gestionnaires, sur les fermetures du rejeu
 python3 -I "$BANC/aretes_gestionnaires.py" "$D/f" "$D/aretes-gest" "$D/aretes-gestionnaires.txt" > /dev/null; grep -c 'référence seule 0 \[\] ; outil seul 0' "$D/aretes-gestionnaires.txt" | sed 's/^/arêtes égales aux gestionnaires : cas /'
+# témoins négatifs de fetch pour deb et rpm (cache altéré, verrou contredit)
+python3 -I "$BANC/temoins_debrpm.py" "$B" "$R/deb" "$R/rpm" "$D/temoins-debrpm" "$D/temoins-debrpm.txt" | tail -1
+# pièce E par type (pip, Bundler, cargo, yarn 1) et témoins
+bash "$BANC/pieces_e.sh" "$D" | tee "$D/pieces-e.txt"
 # SPDX et CycloneDX de toutes les sorties
 python3 -I "$BANC/spdx_controle.py" "$SPDX_LISTE" "$D"/f/go-*/bom.spdx.json "$D/deb/bom.spdx.json" "$D/rpm/bom.spdx.json" > "$D/spdx.txt"; tail -1 "$D/spdx.txt"
 n=0; k=0

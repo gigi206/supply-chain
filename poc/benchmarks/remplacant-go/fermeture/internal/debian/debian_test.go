@@ -7,6 +7,21 @@ import (
 	"testing"
 )
 
+func TestCompareFixed(t *testing.T) {
+	for _, c := range [][3]string{{"1.0~rc1", "1.0", "<"}, {"1:0.9", "2.0", ">"}, {"1.0-1", "1.0-1+b1", "<"}, {"2.34", "2.4", ">"},
+		{"1.0a", "1.0", ">"}, {"1.00", "1.0", "="}, {"1.0~~", "1.0~", "<"}} {
+		a, _ := ParseVersion(c[0])
+		b, _ := ParseVersion(c[1])
+		got := map[bool]string{true: "<", false: ">"}[Compare(a, b) < 0]
+		if Compare(a, b) == 0 {
+			got = "="
+		}
+		if got != c[2] {
+			t.Errorf("%s %s %s: got %s", c[0], c[2], c[1], got)
+		}
+	}
+}
+
 // TestCompareAgainstDpkg compares the ordering with dpkg --compare-versions on tricky and random versions.
 func TestCompareAgainstDpkg(t *testing.T) {
 	dpkg, err := exec.LookPath("dpkg")

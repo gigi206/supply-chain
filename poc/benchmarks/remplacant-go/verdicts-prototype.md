@@ -2,6 +2,9 @@
 
 **Écrit** à partir de 2026-12-04T01:02:07Z (`date -u`). **Complété** à partir de 01:19:01Z, puis à 01:32:09Z, après deux relectures du conseiller. Cette relecture a élargi la pièce R à toutes les familles mesurables, rejoué les témoins de la section 6 du cadrage, ajouté le témoin négatif de la pièce E et corrigé l'écriture des licences multiples. Prédictions : [predictions-prototype.md](predictions-prototype.md), commitées avant le code (`57102cea`), non réécrites. Outil : [fermeture/](fermeture/README.md). Journaux : [resultats/](resultats/) (`final-*` : binaire final, rejeu complet).
 
+
+> **Additif du 2026-12-04T10:37:37Z** : seconde passe dans [verdicts-suite.md](verdicts-suite.md). Plusieurs lignes ci-dessous sont périmées : la pièce E est désormais mesurée pour pip, Bundler, cargo, yarn 1, deb et rpm ; les arêtes sont vérifiées face aux gestionnaires ; xz est lu ; l'outil s'appelle `closure` et son code est en anglais.
+
 ## 1. Bilan
 
 - **Tous les types de `fermer.py` sont tenus en Go**, sans dépendance tierce, à une exception écrite : xz.

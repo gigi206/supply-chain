@@ -945,7 +945,7 @@ func files(root, sub string, _ Options) (LockData, error) {
 		case nil:
 			url, ok := a.Get("download_url").(string)
 			if !ok || (common.URLSplit(url).Scheme != "https" && common.URLSplit(url).Scheme != "http") {
-				return LockData{}, refusals("unexpected URL: %s", repr(a.Get("download_url")))
+				return LockData{}, refusals("unexpected address: %s", repr(a.Get("download_url")))
 			}
 			var f any = a.Get("filename")
 			if !value.Truthy(f) {
