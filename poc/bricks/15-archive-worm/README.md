@@ -367,7 +367,7 @@ Accord : « Complément puis retrait », réponse du propriétaire à 2026-12-04
 - `pods.alloy` sur `sc-stockage` : posé dans l'étape `etendre` (20:59:23Z à 20:59:30Z), retiré dans l'étape `alloy` (commencée à 21:18:32Z, avant son attente de 150 s) ;
 - dépôts `amont/rook/ceph` et `amont/ceph/ceph` de Zot : écrits à 20:04:14Z, **toujours présents**.
 
-**État laissé** : deux dépôts `amont/` dans Zot (1,11 Go, retirés seulement sur demande) ; `sc-stockage` à 8,3 Go libres au lieu de 14 Go, partagés avec Zot et Forgejo (images de Rook et de Ceph décompressées ; leur purge demanderait sudo sur la VM, geste possible, non lancé) ; `/var/lib/rook` vide sur le nœud.
+**État laissé** : deux dépôts `amont/` dans Zot (1,11 Go, retirés seulement sur demande) ; `sc-stockage` à 8,85 Go libres (8,3 Gio affichés par `df -h` ; unité corrigée le 04/12 par la brique 16) au lieu de 14 Go, partagés avec Zot et Forgejo (images de Rook et de Ceph décompressées ; leur purge demanderait sudo sur la VM, geste possible, non lancé) ; `/var/lib/rook` vide sur le nœud.
 
 **Écarts de la brique** (chacun déclaré à son jalon) : `sudo -n true` lancé sur la VM sans accord ; clé ssh du PoC employée hors script (diagnostic de K5, journal d'Alloy, empreinte de `pods.alloy`) ; lectures `kubectl` non annoncées (`pods-isolation` avant K5) ; hôte `production.cloudfront.docker.com` joint sans être nommé ; `yq` non épinglé dans `mise.toml` ; passage 2 de `controler` de K2 sur un script non commité ; K2 passé sans question ; REUSE lancé après un commit (début de la brique).
 
