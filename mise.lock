@@ -2,6 +2,16 @@
 
 lockfile_version = 3
 
+[[tools."aqua:Kitware/CMake"]]
+version = "4.5.1"
+backend = "aqua:Kitware/CMake"
+specifiers = ["4.5.1"]
+
+[tools."aqua:Kitware/CMake"."platforms.linux-x64"]
+checksum = "sha256:83b71181fb62b4fe8f26067a9321448572e7a43bd04ff6c7f54a24c33698f16d"
+url = "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz"
+url_api = "https://api.github.com/repos/Kitware/CMake/releases/assets/768368919"
+
 [[tools."aqua:anchore/grype"]]
 version = "0.104.1"
 backend = "aqua:anchore/grype"
@@ -24,6 +34,15 @@ checksum_source = "mise-versions"
 url = "https://github.com/anchore/syft/releases/download/v1.38.0/syft_1.38.0_linux_amd64.tar.gz"
 url_api = "https://api.github.com/repos/anchore/syft/releases/assets/317550678"
 
+[[tools."aqua:apache/maven"]]
+version = "3.10.2"
+backend = "aqua:apache/maven"
+specifiers = ["3.10.2"]
+
+[tools."aqua:apache/maven"."platforms.linux-x64"]
+checksum = "sha512:57d2db6b37e7582119137ade544557bba741b29e62109ef81539a2bdfd6d0e641fdd5d8edb014af1816d0510deac6fac8f347433b3a1aa36316ba85aa77b8119"
+url = "https://archive.apache.org/dist/maven/maven-3/3.10.2/binaries/apache-maven-3.10.2-bin.tar.gz"
+
 [[tools."aqua:google/go-containerregistry"]]
 version = "0.20.6"
 backend = "aqua:google/go-containerregistry"
@@ -34,6 +53,16 @@ checksum = "sha256:c1d593d01551f2c9a3df5ca0a0be4385a839bd9b86d4a76e18d7b17d16559
 checksum_source = "mise-versions"
 url = "https://github.com/google/go-containerregistry/releases/download/v0.20.6/go-containerregistry_Linux_x86_64.tar.gz"
 url_api = "https://api.github.com/repos/google/go-containerregistry/releases/assets/263755504"
+
+[[tools."aqua:gradle/gradle-distributions"]]
+version = "9.9.3"
+backend = "aqua:gradle/gradle-distributions"
+specifiers = ["9.9.3"]
+
+[tools."aqua:gradle/gradle-distributions"."platforms.linux-x64"]
+checksum = "sha256:4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b"
+url = "https://github.com/gradle/gradle-distributions/releases/download/v9.9.3/gradle-9.9.3-bin.zip"
+url_api = "https://api.github.com/repos/gradle/gradle-distributions/releases/assets/800784930"
 
 [[tools."aqua:helm/helm"]]
 version = "4.3.1"
@@ -119,6 +148,17 @@ checksum_source = "mise-versions"
 url = "https://github.com/oras-project/oras/releases/download/v1.3.6/oras_1.3.6_linux_amd64.tar.gz"
 url_api = "https://api.github.com/repos/oras-project/oras/releases/assets/673056256"
 
+[[tools."aqua:pnpm/pnpm"]]
+version = "12.26.0"
+backend = "aqua:pnpm/pnpm"
+specifiers = ["12.26.0"]
+
+[tools."aqua:pnpm/pnpm"."platforms.linux-x64"]
+checksum = "sha256:1b27412c9d86763b5722a6e563c34f894e9ddcfa8f613d8778a476633b4e4402"
+url = "https://github.com/pnpm/pnpm/releases/download/v12.26.0/pnpm-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/819897768"
+provenance = "github-attestations"
+
 [[tools."aqua:project-zot/zot"]]
 version = "2.1.22"
 backend = "aqua:project-zot/zot"
@@ -172,6 +212,19 @@ specifiers = ["15.0.11"]
 checksum = "sha256:17b59b5f8a8f968126b7a6fcc1d45d9531228dbf293f172cf5565d2e72e999a3"
 url = "https://codeberg.org/forgejo/forgejo/releases/download/v15.0.11/forgejo-15.0.11-linux-amd64"
 url_api = "https://codeberg.org/attachments/09216767-fc70-411a-947c-3c245e094fed"
+
+[[tools."github:conan-io/conan"]]
+version = "2.35.0"
+backend = "github:conan-io/conan"
+specifiers = ["2.35.0"]
+
+[tools."github:conan-io/conan".options]
+asset_pattern = "conan-*-linux-x86_64.tgz"
+
+[tools."github:conan-io/conan"."platforms.linux-x64"]
+checksum = "sha256:686271a6d00cf0f37673c93682d4ef87bbb0c5107997124c24dca912494ef520"
+url = "https://github.com/conan-io/conan/releases/download/2.35.0/conan-2.35.0-linux-x86_64.tgz"
+url_api = "https://api.github.com/repos/conan-io/conan/releases/assets/813403324"
 
 [[tools."github:conforma/cli"]]
 version = "0.10.42"

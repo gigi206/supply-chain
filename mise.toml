@@ -30,6 +30,13 @@ node = "22.22.0"                                # interface de sample-app (banc 
 "aqua:helm/helm" = "4.3.1"                       # brique 08 : Cilium installé depuis l'hôte (option (b) du propriétaire, 01/11/2026) ; tarball vérifié en plus par GPG (clé 208DD36E… du fichier KEYS au tag)
 "aqua:helmfile/helmfile" = "1.8.4"               # essai à sec de helmfile (poc/benchmarks/deploiement), accord du propriétaire du 18/11/2026 ; sha256 et attestation GitHub (releaser.yaml)
 "forgejo:forgejo/forgejo" = "15.0.11"           # banc A1 : forge de test (LTS)
+# Remplaçant de Hermeto (poc/benchmarks/remplacant-go), pièce E des types non mesurés ; accord du propriétaire du 04/12/2026
+# (« Oui, par mise »). Maven et Gradle : sommes amont recontrôlées par la tâche outils:remplacant.
+"aqua:apache/maven" = "3.10.2"                  # sha1 seulement côté aqua
+"aqua:gradle/gradle-distributions" = "9.9.3"    # aucun contrôle côté aqua
+"aqua:pnpm/pnpm" = "12.26.0"                    # attestation GitHub
+"aqua:Kitware/CMake" = "4.5.1"
+"github:conan-io/conan" = { version = "2.35.0", asset_pattern = "conan-*-linux-x86_64.tgz", bin = "conan" }   # binaire autonome ; liste SHA-256 signée (GPG) recontrôlée par outils:remplacant
 
 [env]
 # Chemins lus par les bench.sh ; WORKDIR et les données restent sur disque, pas dans /tmp (tmpfs).
@@ -105,6 +112,34 @@ mkdir -p "$POC_OUTILS/corepack/bin"
 COREPACK_HOME="$POC_OUTILS/corepack" corepack enable --install-directory "$POC_OUTILS/corepack/bin" yarn
 COREPACK_HOME="$POC_OUTILS/corepack" COREPACK_ENABLE_NETWORK=0 "$POC_OUTILS/corepack/bin/yarn" --version
 cd / && rm -rf -- "${d:?}"
+'''
+
+[tasks."outils:remplacant"]
+description = "Remplaçant de Hermeto, pièce E : sommes de mise.lock (Maven, Gradle, CMake, conan) face aux sommes publiées en amont, signature GPG de Maven (KEYS d'Apache, trousseau temporaire), meson 1.12.1 (roue seule, sans dépendance) en venv par hash"
+run = '''
+set -eu
+t=$(mktemp -d -p "$POC_OUTILS")
+lock() { python -I -c "import sys,tomllib; d=tomllib.load(open('mise.lock','rb')); print(d['tools'][sys.argv[1]][0]['platforms.linux-x64']['checksum'].split(':',1)[1])" "$1"; }
+egal() { if [ "$2" = "$3" ]; then echo "$1 : somme de mise.lock égale à l'amont"; else echo "$1 : ÉCART ($2 / $3)"; exit 1; fi; }
+m=https://archive.apache.org/dist/maven/maven-3/3.10.2/binaries/apache-maven-3.10.2-bin.tar.gz
+egal maven "$(lock aqua:apache/maven)" "$(curl -sSfL $m.sha512 | cut -c1-128)"
+egal gradle "$(lock aqua:gradle/gradle-distributions)" "$(curl -sSfL https://services.gradle.org/distributions/gradle-9.9.3-bin.zip.sha256)"
+egal cmake "$(lock aqua:Kitware/CMake)" "$(curl -sSfL https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-SHA-256.txt | awk '$2 == "cmake-4.5.1-linux-x86_64.tar.gz" {print $1}')"
+egal conan "$(lock github:conan-io/conan)" "$(curl -sSfL https://github.com/conan-io/conan/releases/download/2.35.0/2.35.0-SHA-256.txt | awk '$2 == "conan-2.35.0-linux-x86_64.tgz" {print $1}')"
+# Maven : archive retéléchargée, somme recontrôlée, signature vérifiée par le fichier KEYS d'Apache
+curl -sSfL -o "$t/m.tgz" $m && curl -sSfL -o "$t/m.asc" $m.asc && curl -sSfL -o "$t/KEYS" https://downloads.apache.org/maven/KEYS
+egal "maven (archive retéléchargée)" "$(lock aqua:apache/maven)" "$(sha512sum < "$t/m.tgz" | cut -c1-128)"
+GNUPGHOME="$t/g" && mkdir -m 700 "$GNUPGHOME" && export GNUPGHOME
+gpg -q --import "$t/KEYS" 2>/dev/null
+gpg --status-fd 1 --verify "$t/m.asc" "$t/m.tgz" 2>/dev/null | grep -E 'GOODSIG|VALIDSIG' | cut -d' ' -f2-4 | sed 's/^/maven signature : /'
+gpg --status-fd 1 --verify "$t/m.asc" "$t/m.tgz" 2>/dev/null | grep -q GOODSIG || { echo "maven : SIGNATURE NON VÉRIFIÉE"; exit 1; }
+# meson : roue de PyPI au sha256 publié, sans dépendance
+rm -rf "$POC_OUTILS/meson"
+python -m venv "$POC_OUTILS/meson"
+echo "meson==1.12.1 --hash=sha256:930bc7542cbd9f57009e182fd014eba48cf1a0180a7b9006d2d32d8f168d8b02" > "$t/req.txt"
+"$POC_OUTILS/meson/bin/pip" install -q --require-hashes --no-deps --only-binary :all: -r "$t/req.txt"
+echo "meson $("$POC_OUTILS/meson/bin/meson" --version) ($POC_OUTILS/meson/bin/meson)"
+rm -rf -- "${t:?}"
 '''
 
 [tasks."outils:nix"]
