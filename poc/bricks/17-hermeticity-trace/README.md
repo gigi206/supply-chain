@@ -439,6 +439,31 @@ Passage le 04/12 à 11:21:14Z, au code 0 ([journal](resultats/conversion.log)), 
 
 **Préalable de J10, relevé** : [`tools/secrets-depot.sh`](../../../tools/secrets-depot.sh) énumère nommément les dossiers de secrets (08, 10, 09, 07d, 07a). Un dossier `17/secrets` pour le secret de la clé `trace` devra y entrer avant la création du secret.
 
+## Additif à l'ADR 0003 : clé Transit `trace` (proposé, non accepté)
+
+*Rédigé le 04/12/2026 (2026-12-04T12:02:44Z), à sec, avant J10, sur le modèle de la clé `lien`. L'ADR 0003 accepté n'est pas modifié : le texte ci-dessous n'y entrera, en fin de la section « Sections reprises de la brique 09 et additifs », que si le propriétaire l'accepte. La phrase « cinq clés Transit » et le tableau de la section acceptée ne sont pas réécrits : l'additif dit ce qu'il ajoute.*
+
+**Texte proposé.**
+
+> **Additif (brique 17, voie 1, proposé le 04/12/2026).** Une sixième clé Transit, `trace`, sert à signer le prédicat `runtime-trace` v0.2 de l'essai de la brique 17.
+> - **Clé** : `transit/keys/trace` dans l'OpenBao en service (pod `openbao-0`, `sc-confiance`), ecdsa-p256, non exportable, sans sauvegarde en clair, suppression non autorisée à la création, version 1. Elle est créée par un script de la 17, variante d'[`openbao-lien-go.sh`](../07d-deb-go126/openbao-lien-go.sh) : relevé, refus si la clé existe, relecture, clé publique exportée et commitée dans `resultats/trace-cle-publique.pem`, contrôle que les autres clés Transit n'ont pas changé.
+> - **Accès** : aucun rôle. Une politique `trace-signature`, calque de [`lien-signature`](../09-openpgp-signing/politique/lien-signature.hcl) : lecture de `transit/keys/trace`, signature par `transit/sign/trace`, révocation de soi. Ni les autres clés, ni export, ni sauvegarde, ni configuration de la clé, ni renouvellement, ni `kv/`. Un secret de service orphelin, cette politique seule, sans la politique `default`, non renouvelable, de 72 h comme `lien`. Le script l'écrit dans `~/.cache/supply-chain-poc/17/secrets` (0700), que la session ne lit ni ne liste jamais.
+> - **La politique borne la clé, pas le contenu signé.** « Ne signer que des traces » est une règle d'usage, que rien ne mesure.
+> - **Signataire** : l'hôte d'administration, hors du pod, à la main (J11), par `cosign attest-blob --key hashivault://trace` à travers une redirection de port. Aucun signataire en service.
+> - **Ce que la clé atteste** : un prédicat produit par le convertisseur de la 17 à partir des événements de Tetragon dans l'invité Kata d'un pod d'essai. Ce n'est pas la trace d'un build (réserve de la voie 1). Aucun consommateur : aucune règle de la porte ne lit `runtime-trace`.
+> - **Rejeu** : la clé n'entre pas dans `rejeu.sh`. Un rejeu de zéro qui recrée OpenBao la perd ; l'enveloppe archivée reste vérifiable par la clé publique commitée.
+> - **Secret après J11** : révoqué par lui-même (`auth/token/revoke-self`) une fois l'enveloppe vérifiée, sinon expiré au bout de 72 h. La révocation de soi n'a jamais été essayée pour `lien`.
+> - **Sort de la clé après J11**, tranché dans la question de J10 : gardée (six clés Transit, la sixième sans secret valide) ou supprimée (configuration `deletion_allowed=true` puis suppression, par le jeton root, après la vérification de J11).
+> - **Audit** : J10 et J11 comptent dans Loki, par Grafana, les lignes qui citent `transit/keys/trace`, `transit/sign/trace` et `trace-signature`. Ce sont des comptes, jamais les corps. Pour `lien`, ce compte a donné zéro le 26/11 et le 01/12 (réserve de « Cérémonie ») ; s'il donne zéro, la réserve s'étend à `trace`.
+> - **Écart avec le doc 02, §6** : clé absente du tableau, comme `scanner`, `vex` et `lien`.
+
+**Lectures qui appuient le texte** (dépôt, sans réseau ni ssh) :
+- **Aucun script en service ne compare la liste des clés Transit à une liste fixe.** Les fonctions `cles` d'[`openbao-lien-go.sh`](../07d-deb-go126/openbao-lien-go.sh) (ligne 72), d'[`o5-openbao.sh`](../09-openpgp-signing/o5-openbao.sh) (ligne 65) et de [`vex-openbao.sh`](../07a-sbom-grype/vex-openbao.sh) (ligne 92) comparent l'avant et l'après d'une seule étape. Les listes fixes (`chains lien scanner tsa`) ne sont que dans les bancs jetables. `vex-openbao.sh` essaie la signature avec quatre clés nommées (ligne 308) : une sixième clé n'y change rien. Une clé `trace` gardée ne casse donc aucune brique close (*lu, non mesuré*).
+- **La suppression d'une clé Transit n'a jamais été mesurée.** Le banc T3 de la 07b mesure seulement le refus de `deletion_allowed=true` par le jeton `vex` ([`07b-t3-banc.sh`](../07a-sbom-grype/resultats/07b-t3-banc.sh), ligne 532). Le banc de rejeu des VEX supprime une clé `ancienne` sans lire le résultat (`|| true`, [`07b-rejeu-vex-banc.sh`](../07a-sbom-grype/resultats/07b-rejeu-vex-banc.sh), ligne 68). *De mémoire, non lu, à infirmer* : OpenBao refuse `delete` tant que `deletion_allowed` est faux.
+- **`tools/secrets-depot.sh` saute un fichier absent** (`[ -f "$f" ] || continue`, comme pour la 07d). Le secret `17/secrets/openbao-trace.secret` y est ajouté avant J10, dans un commit à part, sans effet tant que le fichier n'existe pas.
+
+**Prédictions de J10** : [`j10-predictions.md`](resultats/j10-predictions.md), écrites et commitées avant la question. Le script de J10 sera écrit après l'accord et commité avant le passage.
+
 ## Décisions
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
