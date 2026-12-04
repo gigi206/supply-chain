@@ -73,6 +73,7 @@ bash "$BANC/konflux_generic.sh" "$D/bin-hermeto" "$D/konflux/generic" 2>&1 | tee
 bash "$BANC/konflux_temoins.sh" "$D/bin-hermeto" "$D/konflux/temoins" 2>&1 | tee "$D/konflux-temoins.txt"
 bash "$BANC/konflux_mandataire.sh" "$D/bin-hermeto" "$D/konflux/mandataire" 2>&1 | tee "$D/konflux-mandataire.txt"
 bash "$BANC/chemins_file.sh" "$D/bin/closure" "$D/chemins-file" 2>&1 | tee "$D/chemins-file.txt"
+bash "$BANC/file_racine.sh" "$D/bin/closure" "$D/file-racine" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" 2>&1 | tee "$D/file-racine.txt"
 # SPDX et CycloneDX de toutes les sorties
 python3 -I "$BANC/spdx_controle.py" "$SPDX_LISTE" "$D"/f/go-*/bom.spdx.json "$D/deb/bom.spdx.json" "$D/rpm/bom.spdx.json" > "$D/spdx.txt"; tail -1 "$D/spdx.txt"
 n=0; k=0

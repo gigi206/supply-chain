@@ -1,13 +1,17 @@
 package closure
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
+	"os"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 
 	"closure/internal/common"
+	"closure/internal/digest"
 	"closure/internal/lockfiles"
 	"closure/internal/network"
 	"closure/internal/pyrepr"
@@ -76,11 +80,21 @@ func Read(src string, packages []lockfiles.Package) (Parsed, error) {
 var rePlainSegment = regexp.MustCompile(`^[A-Za-z0-9._@+-]+$`)
 
 // checkFile: an entry of source "file" names a path in the sources, relative to its lockfile's directory (npm resolved, yarn 1,
-// uv path, poetry file); nothing is downloaded or checked for it. Its path must be plain (segments of [A-Za-z0-9._@+-], "." and
-// ".." included: no "~", "%", backslash, empty segment or absolute path, whose reading by the package manager is not guessed),
-// then stay in the source root, links followed. Hermeto refuses a path outside the root (PathOutsideRoot, measured on
-// 04/12/2026); fermer.py does not check it: a deliberate gap from the oracle (owner's decision "Oui, corrige-le", 04/12/2026;
-// cadrage-chemins-file.md). Go's vendor/ (written by the tool) and yarn 2+ zips (confined by their reader) are not concerned.
+// uv path, poetry file); nothing is downloaded for it. Four steps, in this order:
+//   - form: its path must be plain (segments of [A-Za-z0-9._@+-], "." and ".." included: no "~", "%", backslash, empty segment
+//     or absolute path, whose reading by the package manager is not guessed);
+//   - confinement: it must stay in the source root, links followed. Hermeto refuses a path outside the root (PathOutsideRoot,
+//     measured on 04/12/2026). Owner's decision "Oui, corrige-le", 04/12/2026; cadrage-chemins-file.md;
+//   - existence: the path found by the confinement must exist; a directory is admitted only without a digest (its digest
+//     cannot be checked), anything else than a file or a directory is refused;
+//   - digests: every digest the lockfile gives must match the file, weak ones included (yarn 1 gives sha1 only), without
+//     requiring a strong one (digest.Verify does, so it is not used). Without a digest, nothing more (pattern "no digest").
+//     Invariant: a digest written for a file entry has been checked against the bytes in the sources. Owner's decision
+//     "Entrées file racine", 04/12/2026; cadrage-file-racine.md.
+//
+// fermer.py checks none of this, and Hermeto 0.64.0 checks neither existence nor digest (measured on 04/12/2026; it writes no
+// digest for these components): deliberate gaps from both. Go's vendor/ (written by the tool) and yarn 2+ zips (confined by
+// their reader) are not concerned. The written file's SHA256 stays empty (one): outputs of an admitted entry do not change.
 func checkFile(src, sub string, e common.Entry) error {
 	if e.Source != "file" || common.A(e.Props, "vendor") || common.Val(e.Form) == common.YarnZip {
 		return nil
@@ -91,8 +105,39 @@ func checkFile(src, sub string, e common.Entry) error {
 			return common.Refuse("%s: local path not in a plain relative form: %s", common.Purl(e), pyrepr.Str(p))
 		}
 	}
-	if _, err := common.Within(src, common.Join(sub, p)); err != nil {
+	f, err := common.Within(src, common.Join(sub, p))
+	if err != nil {
 		return common.Refuse("%s: %v", common.Purl(e), err)
+	}
+	i, err := os.Stat(f)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return common.Refuse("%s: local file missing: %s", common.Purl(e), pyrepr.Str(p))
+	case err != nil:
+		return common.Refuse("%s: local file unreadable: %s: %v", common.Purl(e), pyrepr.Str(p), err)
+	case i.IsDir():
+		if len(e.Hashes) > 0 {
+			return common.Refuse("%s: local path is a directory, the lockfile's digest cannot be checked: %s", common.Purl(e), pyrepr.Str(p))
+		}
+		return nil
+	case !i.Mode().IsRegular():
+		return common.Refuse("%s: local path is neither a file nor a directory: %s", common.Purl(e), pyrepr.Str(p))
+	}
+	if len(e.Hashes) == 0 {
+		return nil
+	}
+	b, err := os.ReadFile(f)
+	if err != nil {
+		return common.Refuse("%s: local file unreadable: %s: %v", common.Purl(e), pyrepr.Str(p), err)
+	}
+	for _, h := range e.Hashes {
+		calc, err := digest.Hex(h.Alg, b)
+		if err != nil {
+			return common.Refuse("%s: local file %s: %v", common.Purl(e), pyrepr.Str(p), err)
+		}
+		if calc != h.Hex {
+			return common.Refuse("%s: local file %s: %s digest mismatch: expected %s, got %s", common.Purl(e), pyrepr.Str(p), h.Alg, h.Hex, calc)
+		}
 	}
 	return nil
 }

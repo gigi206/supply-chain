@@ -10,10 +10,12 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
 	"closure/internal/common"
+	"closure/internal/digest"
 	"closure/internal/lockfiles"
 	"closure/internal/network"
 )
@@ -117,14 +119,17 @@ func TestReadFileEntries(t *testing.T) {
 		src := t.TempDir()
 		sub := filepath.Join(src, "sub")
 		os.MkdirAll(sub, 0o755)
+		os.MkdirAll(filepath.Join(src, "voisin"), 0o755)
 		os.Symlink("/etc", filepath.Join(sub, "lien"))
+		// the archive exists, with the lockfile's digest (existence and digest: TestFileEntriesExistenceAndDigests)
+		os.WriteFile(filepath.Join(sub, "x-1.0.0.tgz"), []byte("archive"), 0o644)
+		os.WriteFile(filepath.Join(src, "voisin", "x-1.0.0.tgz"), []byte("archive"), 0o644)
 		dep := map[string]any{"x": resolved}
 		pj, _ := json.Marshal(map[string]any{"name": "t", "version": "1.0.0", "dependencies": dep})
 		os.WriteFile(filepath.Join(sub, "package.json"), pj, 0o644)
 		lk, _ := json.Marshal(map[string]any{"name": "t", "version": "1.0.0", "lockfileVersion": 3, "requires": true,
 			"packages": map[string]any{"": map[string]any{"name": "t", "version": "1.0.0", "dependencies": dep},
-				"node_modules/x": map[string]any{"version": "1.0.0", "resolved": resolved,
-					"integrity": "sha512-" + strings.Repeat("A", 86) + "=="}}})
+				"node_modules/x": map[string]any{"version": "1.0.0", "resolved": resolved, "integrity": sri([]byte("archive"))}}})
 		os.WriteFile(filepath.Join(sub, "package-lock.json"), lk, 0o644)
 		_, err := Read(src, []lockfiles.Package{{Type: "npm", Path: "sub"}})
 		return err
@@ -156,6 +161,8 @@ func TestReadFileEntries(t *testing.T) {
 	for url, admitted := range map[string]bool{"dist/a-1.0.tar.gz": true, "../../hors/a-1.0.tar.gz": false, "/etc/passwd": false} {
 		src := t.TempDir()
 		os.MkdirAll(filepath.Join(src, "p"), 0o755)
+		os.MkdirAll(filepath.Join(src, "p", "dist"), 0o755)
+		os.WriteFile(filepath.Join(src, "p", "dist", "a-1.0.tar.gz"), []byte("sdist"), 0o644)
 		os.WriteFile(filepath.Join(src, "p", "poetry.lock"), []byte("[[package]]\nname = \"a\"\nversion = \"1.0\"\n"+
 			"files = []\n\n[package.source]\ntype = \"file\"\nurl = \""+url+"\"\n\n[metadata]\nlock-version = \"2.0\"\n"), 0o644)
 		_, err := Read(src, []lockfiles.Package{{Type: "poetry", Path: "p"}})
@@ -164,6 +171,93 @@ func TestReadFileEntries(t *testing.T) {
 		}
 		if !admitted && (err == nil || !(strings.Contains(err.Error(), "outside the sources") || strings.Contains(err.Error(), "plain relative form"))) {
 			t.Errorf("poetry %s: %v", url, err)
+		}
+	}
+}
+
+// TestFileEntriesExistenceAndDigests: a file entry kept in the root must exist, and every digest of the lockfile must match it
+// (cadrage-file-racine.md, G6).
+func TestFileEntriesExistenceAndDigests(t *testing.T) {
+	// real npm archives: the yarn 1 reader reads the name in a file entry's archive
+	good, other := tgz(t, "x", "1.0.0", "MIT"), tgz(t, "x", "1.0.0", "ISC")
+	sha1Of := func(b []byte) string { h, _ := digest.Hex("sha1", b); return h }
+	sha256Of := func(b []byte) string { h, _ := digest.Hex("sha256", b); return h }
+	// prepare sets the sources up (src/p is the package), writes the lockfile and reads it
+	read := func(t *testing.T, typ, lockName, lock string, prepare func(p string)) error {
+		src := t.TempDir()
+		p := filepath.Join(src, "p")
+		os.MkdirAll(p, 0o755)
+		if typ == "npm" || typ == "yarn" {
+			os.WriteFile(filepath.Join(p, "package.json"), []byte(`{"name": "t", "version": "1.0.0", "dependencies": {"x": "file:x-1.0.0.tgz"}}`), 0o644)
+		}
+		prepare(p)
+		os.WriteFile(filepath.Join(p, lockName), []byte(lock), 0o644)
+		_, err := Read(src, []lockfiles.Package{{Type: typ, Path: "p"}})
+		return err
+	}
+	npmLock := func(integrity string) string {
+		lk, _ := json.Marshal(map[string]any{"name": "t", "version": "1.0.0", "lockfileVersion": 3, "requires": true,
+			"packages": map[string]any{"": map[string]any{"name": "t", "version": "1.0.0", "dependencies": map[string]any{"x": "file:x-1.0.0.tgz"}},
+				"node_modules/x": map[string]any{"version": "1.0.0", "resolved": "file:x-1.0.0.tgz", "integrity": integrity}}})
+		return string(lk)
+	}
+	yarnLock := func(sha1, integrity string) string {
+		s := "# yarn lockfile v1\n\n\n\"x@file:x-1.0.0.tgz\":\n  version \"1.0.0\"\n  resolved \"file:x-1.0.0.tgz#" + sha1 + "\"\n"
+		if integrity != "" {
+			s += "  integrity " + integrity + "\n"
+		}
+		return s
+	}
+	uvLock := func(sha256 string) string {
+		return "version = 1\n\n[[package]]\nname = \"a\"\nversion = \"1.0\"\nsource = { path = \"x-1.0.0.tgz\" }\nsdist = { hash = \"sha256:" + sha256 + "\" }\n"
+	}
+	poetryLock := "[[package]]\nname = \"a\"\nversion = \"1.0\"\nfiles = []\n\n[package.source]\ntype = \"file\"\nurl = \"x-1.0.0.tgz\"\n\n[metadata]\nlock-version = \"2.0\"\n"
+	file := func(b []byte) func(string) {
+		return func(p string) { os.WriteFile(filepath.Join(p, "x-1.0.0.tgz"), b, 0o644) }
+	}
+	dir := func(p string) { os.MkdirAll(filepath.Join(p, "x-1.0.0.tgz"), 0o755) }
+	none := func(string) {}
+	cases := []struct {
+		name, typ, lockName, lock string
+		prepare                   func(string)
+		refusal                   string // "" : admitted
+	}{
+		{"npm sha512 right", "npm", "package-lock.json", npmLock(sri(good)), file(good), ""},
+		{"npm missing", "npm", "package-lock.json", npmLock(sri(good)), none, "local file missing"},
+		{"npm sha512 wrong", "npm", "package-lock.json", npmLock(sri(good)), file(other), "sha512 digest mismatch"},
+		{"npm directory with a digest", "npm", "package-lock.json", npmLock(sri(good)), dir, "is a directory"},
+		{"npm named pipe", "npm", "package-lock.json", npmLock(sri(good)), func(p string) { syscall.Mkfifo(filepath.Join(p, "x-1.0.0.tgz"), 0o644) },
+			"neither a file nor a directory"},
+		{"npm internal link to a right archive", "npm", "package-lock.json", npmLock(sri(good)), func(p string) {
+			os.MkdirAll(filepath.Join(p, "vrai"), 0o755)
+			os.WriteFile(filepath.Join(p, "vrai", "x.tgz"), good, 0o644)
+			os.Symlink("vrai/x.tgz", filepath.Join(p, "x-1.0.0.tgz"))
+		}, ""},
+		{"npm internal link to a wrong archive", "npm", "package-lock.json", npmLock(sri(good)), func(p string) {
+			os.WriteFile(filepath.Join(p, "autre.tgz"), other, 0o644)
+			os.Symlink("autre.tgz", filepath.Join(p, "x-1.0.0.tgz"))
+		}, "sha512 digest mismatch"},
+		{"yarn 1 sha1 only, right", "yarn", "yarn.lock", yarnLock(sha1Of(good), ""), file(good), ""},
+		{"yarn 1 sha1 only, wrong", "yarn", "yarn.lock", yarnLock(sha1Of(other), ""), file(good), "sha1 digest mismatch"},
+		{"yarn 1 sha1 right, sha512 wrong", "yarn", "yarn.lock", yarnLock(sha1Of(good), sri(other)), file(good), "sha512 digest mismatch"},
+		{"uv sha256 right", "uv", "uv.lock", uvLock(sha256Of(good)), file(good), ""},
+		{"uv sha256 wrong", "uv", "uv.lock", uvLock(sha256Of(other)), file(good), "sha256 digest mismatch"},
+		{"uv missing", "uv", "uv.lock", uvLock(sha256Of(good)), none, "local file missing"},
+		{"poetry (no digest read) present", "poetry", "poetry.lock", poetryLock, file(good), ""},
+		{"poetry directory without a digest", "poetry", "poetry.lock", poetryLock, dir, ""},
+		{"poetry missing", "poetry", "poetry.lock", poetryLock, none, "local file missing"},
+	}
+	for _, c := range cases {
+		err := read(t, c.typ, c.lockName, c.lock, c.prepare)
+		switch {
+		case c.refusal == "" && err != nil:
+			t.Errorf("%s: refused: %v", c.name, err)
+		case c.refusal != "" && err == nil:
+			t.Errorf("%s: admitted", c.name)
+		case c.refusal != "" && !strings.Contains(err.Error(), c.refusal):
+			t.Errorf("%s: refused for another reason: %v", c.name, err)
+		case err != nil:
+			t.Logf("%s: %v", c.name, err)
 		}
 	}
 }

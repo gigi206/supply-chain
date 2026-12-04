@@ -1,0 +1,63 @@
+# Banc banc/file_racine.sh (cadrage-file-racine.md, G1-G5), de 2026-12-04T22:41:00Z à 22:41:20Z (date -u), sous unshare -rn.
+# Binaire closure 2a368b99 (go build ./cmd/closure, arbre de travail du code de checkFile avant commit) ; référence G1 : le même banc
+# joué avec le binaire 8f2df7ab (f6d85158), dossier file-racine-ref ; Hermeto 0.64.0 en information. Façade ok npm et yarn 1 :
+# bom.json identiques à la référence (diff à la main, json.tool).
+OK closure npm ok : admis (code 0)
+OK closure npm ok : closure.json identique à la référence
+OK closure npm ok : bom.json identique à la référence
+OK closure npm ok : bom.spdx.json identique à la référence
+OK façade npm ok : code 0, bom.json écrit
+Hermeto npm ok : code 0 ; bom.json écrit 
+OK closure npm absent : refusé (local file missing: 'vendor/is-number-7.0.0.tgz')
+OK façade npm absent : code 5, sans bom.json
+Hermeto npm absent : code 0 ; bom.json écrit 
+OK closure npm altere : refusé (digest mismatch: expected e350a27e483a7bc4f2952a5db53a5)
+OK façade npm altere : code 5, sans bom.json
+Hermeto npm altere : code 0 ; bom.json écrit 
+OK closure npm dossier : refusé (is a directory, the lockfile's digest cannot be checke)
+OK façade npm dossier : code 5, sans bom.json
+Hermeto npm dossier : code 0 ; bom.json écrit 
+OK closure pnpm ok : admis (code 0)
+OK closure pnpm ok : closure.json identique à la référence
+OK closure pnpm ok : bom.json identique à la référence
+OK closure pnpm ok : bom.spdx.json identique à la référence
+OK façade pnpm ok : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm ok : code 0 ; bom.json écrit 
+OK closure pnpm absent : refusé (local file missing: 'vendor/is-number-7.0.0.tgz')
+OK façade pnpm absent : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm absent : code 0 ; bom.json écrit 
+OK closure pnpm altere : refusé (digest mismatch: expected e350a27e483a7bc4f2952a5db53a5)
+OK façade pnpm altere : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm altere : code 0 ; bom.json écrit 
+OK closure pnpm dossier : refusé (is a directory, the lockfile's digest cannot be checke)
+OK façade pnpm dossier : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm dossier : code 0 ; bom.json écrit 
+OK closure yarn1 ok : admis (code 0)
+OK closure yarn1 ok : closure.json identique à la référence
+OK closure yarn1 ok : bom.json identique à la référence
+OK closure yarn1 ok : bom.spdx.json identique à la référence
+OK façade yarn1 ok : code 0, bom.json écrit
+OK closure yarn1 absent : refusé (local file missing: './vendor/is-buffer-1.1.6.tgz')
+OK façade yarn1 absent : code 5, sans bom.json
+OK closure yarn1 altere : refusé (digest mismatch: expected efaa2ea9daa0d7ab2ea13a97b2b8a)
+OK façade yarn1 altere : code 5, sans bom.json
+OK closure yarn1 dossier : refusé (is a directory, the lockfile's digest cannot be checke)
+OK façade yarn1 dossier : code 5, sans bom.json
+OK closure uv ok : admis (code 0)
+OK closure uv ok : closure.json identique à la référence
+OK closure uv ok : bom.json identique à la référence
+OK closure uv ok : bom.spdx.json identique à la référence
+Hermeto uv ok : code 0 ; bom.json écrit 
+OK closure uv absent : refusé (local file missing: 'vendor/localpkg-0.1.0.tar.gz')
+Hermeto uv absent : code 0 ; bom.json écrit 
+OK closure uv altere : refusé (digest mismatch: expected b8121b2d6560d293fbc229abaa9c2)
+Hermeto uv altere : code 0 ; bom.json écrit 
+OK closure uv dossier : refusé (is a directory, the lockfile's digest cannot be checke)
+Hermeto uv dossier : code 0 ; bom.json écrit 
+OK closure poetry ok : admis (code 0)
+OK closure poetry ok : closure.json identique à la référence
+OK closure poetry ok : bom.json identique à la référence
+OK closure poetry ok : bom.spdx.json identique à la référence
+OK closure poetry absent : refusé (local file missing: 'vendor/localpkg-0.1.0.tar.gz')
+OK closure poetry altere : admis (code 0)
+OK closure poetry dossier : admis (code 0)
