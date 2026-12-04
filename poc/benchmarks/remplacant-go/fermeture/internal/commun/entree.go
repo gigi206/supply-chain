@@ -110,11 +110,12 @@ type Entree struct {
 	Forme   *string
 	Qualif  Qualif
 
-	SHA256  *string             // sha256 du fichier écrit
-	Plat    bool                // archive npm d'un package-lock, au nom à plat de Hermeto
-	Note    *string             // ce que l'outil a constaté en plus
-	Valeurs map[string][]string // Gradle : valeurs admises par algorithme (also-trust)
-	Licences []string           // pièce S : licences déclarées (lues, jamais devinées)
+	SHA256    *string             // sha256 du fichier écrit
+	Plat      bool                // archive npm d'un package-lock, au nom à plat de Hermeto
+	Note      *string             // ce que l'outil a constaté en plus
+	Valeurs   map[string][]string // Gradle : valeurs admises par algorithme (also-trust)
+	Licences  []string            // pièce S : licences déclarées (lues, jamais devinées)
+	PorteeLue bool                // pièce S : le verrou dit si l'entrée sert au développement
 }
 
 // S renvoie un pointeur vers une copie de s (champ optionnel).
@@ -135,14 +136,14 @@ func EstCommit(s string) bool { return reCommit.MatchString(s) }
 
 // Opts sont les champs facultatifs de NouvelleEntree.
 type Opts struct {
-	URL     *string
-	Hashes  Empreintes
-	Commit  *string
-	Depot   *string
-	Props   []string
-	Motif   *string
-	Forme   *string
-	Qualif  map[string]string
+	URL    *string
+	Hashes Empreintes
+	Commit *string
+	Depot  *string
+	Props  []string
+	Motif  *string
+	Forme  *string
+	Qualif map[string]string
 }
 
 // NouvelleEntree suit commun.entree : contrôle du nom, de la version et du commit, motif posé quand l'empreinte manque.
@@ -219,3 +220,9 @@ func A(l []string, x string) bool {
 	}
 	return false
 }
+
+// ReprChaine renvoie repr(s) de Python.
+func ReprChaine(s string) string { return pyrepr.Chaine(s) }
+
+// ReprListe renvoie repr(l) de Python pour une liste de chaînes.
+func ReprListe(l []string) string { return pyrepr.Valeur(l) }

@@ -39,7 +39,7 @@ func composer(racine, sous string, _ Options) (Lecture, error) {
 	var g graphe
 	parNom := map[string]Noeud{}
 	type req struct {
-		de  Noeud
+		de   Noeud
 		deps *valeur.Objet
 	}
 	var reqs []req
@@ -161,9 +161,9 @@ func licencesListe(v any) []string {
 // --- C et C++ ---
 
 var (
-	reConan     = regexp.MustCompile(`^([a-z0-9_+.\-]+)/([^@#%` + commun.BlancPy + `]+)(?:@([^#%` + commun.BlancPy + `]+))?(?:#([0-9a-f]{32}))?(?:%[0-9.]+)?$`)
-	clesConan   = map[string]bool{"version": true, "requires": true, "build_requires": true, "python_requires": true, "config_requires": true, "overrides": true}
-	reCommit40  = regexp.MustCompile(`^[0-9a-f]{40}$`)
+	reConan    = regexp.MustCompile(`^([a-z0-9_+.\-]+)/([^@#%` + commun.BlancPy + `]+)(?:@([^#%` + commun.BlancPy + `]+))?(?:#([0-9a-f]{32}))?(?:%[0-9.]+)?$`)
+	clesConan  = map[string]bool{"version": true, "requires": true, "build_requires": true, "python_requires": true, "config_requires": true, "overrides": true}
+	reCommit40 = regexp.MustCompile(`^[0-9a-f]{40}$`)
 )
 
 func conan(racine, sous string, _ Options) (Lecture, error) {

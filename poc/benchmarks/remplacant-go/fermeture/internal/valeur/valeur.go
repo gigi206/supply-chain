@@ -91,7 +91,7 @@ func (o *Objet) Retirer(k string) (any, bool) {
 
 // Nombre est un nombre JSON ou TOML, gardé sous sa forme écrite.
 type Nombre struct {
-	Texte   string
+	Texte    string
 	Flottant bool
 }
 

@@ -1044,3 +1044,12 @@ func rpm(racine, sous string, _ Options) (Lecture, error) {
 	}
 	return Lecture{Entrees: r}, nil
 }
+
+// RequisGoMod renvoie les « require » d'un go.mod (texte), pour les arêtes du SBOM ; nil s'il est illisible.
+func RequisGoMod(t string) []ModVer {
+	m, err := lireGoMod(t)
+	if err != nil {
+		return nil
+	}
+	return m.req
+}

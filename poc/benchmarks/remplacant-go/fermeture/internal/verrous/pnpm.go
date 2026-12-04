@@ -12,10 +12,10 @@ import (
 )
 
 var (
-	reSansPairs  = regexp.MustCompile(`\(.*\)$`)
-	reJSR        = regexp.MustCompile(`^@jsr/([^_]+)__(.+)$`)
-	reVersionPn  = regexp.MustCompile(`^\p{Nd}+\.\p{Nd}+\.\p{Nd}+(?:[-+][0-9A-Za-z.+\-]+)?$`)
-	clesResPnpm  = map[string]bool{"integrity": true, "tarball": true, "type": true, "repo": true, "commit": true, "directory": true, "gitHosted": true, "path": true}
+	reSansPairs = regexp.MustCompile(`\(.*\)$`)
+	reJSR       = regexp.MustCompile(`^@jsr/([^_]+)__(.+)$`)
+	reVersionPn = regexp.MustCompile(`^\p{Nd}+\.\p{Nd}+\.\p{Nd}+(?:[-+][0-9A-Za-z.+\-]+)?$`)
+	clesResPnpm = map[string]bool{"integrity": true, "tarball": true, "type": true, "repo": true, "commit": true, "directory": true, "gitHosted": true, "path": true}
 )
 
 func sansPairs(k string) string { return reSansPairs.ReplaceAllString(k, "") }
