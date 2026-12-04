@@ -433,3 +433,62 @@ Base : `d052e2aa` (199 tests et sous-tests, 107 mutations sur 107). À sec : ni 
 - Les images BuildKit et outils viennent de `construction.sh` et de `commun.sh`. Leur égalité avec celles des tâches signées de `f5e6bcb0` (bundle `4dcbc4b7…`) n'est pas relue.
 - Les statuts des conteneurs d'initialisation ne sont toujours pas lus.
 - Le modèle ne tourne nulle part avant le jalon 4.
+
+## Jalon 1a, passe B : résultats (04/12/2026, de 08:30:14 à 08:42:13 UTC, à sec)
+
+| # | Verdict | Preuve |
+|---|---|---|
+| PB1 | **Tenue.** Sur le code de `d052e2aa`, les trois pods sont attestés : variable du gabarit absente de `main`, volume `secret` hors publication monté par `wait` seul, source `secret` d'un volume `projected` | [`1a-passe-b-avant.log`](resultats/1a-passe-b-avant.log) |
+| PB2 | **Tenue.** Les trois cas de PB1 sont refusés (`pod-env`, `pod-secret`, `pod-secret`). Le pod de publication est admis avec le Secret configuré, `defaultMode` compris. Il est refusé dans quatre cas : autre `secretName`, autre nom de volume, `secret` illisible, Secret sans configuration. Un volume `projected` sans source `secret` reste admis | [`go-7.log`](resultats/go-7.log) (`TestPasseBPods`) |
+| PB3 | **Tenue.** L'énoncé de `sample-app-v1` porte, dans cet ordre : le dépôt git, le modèle, la fermeture (`74c265e7…`), web/dist (`47f72275…`), l'image de build (`8c11e856…`), puis BuildKit et outils, une fois chacune (dédoublonnées). Refus `entree` pour une entrée déclarée absente du gabarit, en double, par tag ou par paramètre. Refus `pod-env` pour une entrée retirée de `main` ou d'un autre digest | `go-7.log` (`TestSampleApp`, `TestSampleAppRefus`) |
+| PB4 | **Tenue.** `est_entree` de la 10, reproduite en test, trouve une entrée pour `fermeture`, `web-dist`, `builder-go-voie-d` et `sample-app.git`, et aucune pour `construire-image`. La 10 n'est pas modifiée ; écart consigné ci-dessous | `go-7.log` (`TestSampleApp`) |
+| PB5 | **Tenue.** 40 passages, dont 20 avec les pods en ordre inverse : énoncés identiques octet pour octet | `go-7.log` (`TestSampleAppStable`) |
+| PB6 | **Tenue.** `Relire` ne rend aucun message pour `sample-app-v1`, et en rend un pour chacun des dix cas changés : Secret dans un autre gabarit ou dans `spec.volumes`, autre `secretName`, clé de plus dans le secret ou dans le volume, autre nom de volume, Secret sans configuration, volume du Secret monté par un autre gabarit, montage en écriture, entrée absente | `go-7.log` (`TestRelireSampleApp`) |
+| PB7 | **Tenue.** La spec figée porte les ressources du modèle telles quelles (`construire` : `2` CPU, `6Gi`). `6144Mi` dans le modèle face à `6Gi` figé donne `fige` : limite écrite, non corrigée | `go-7.log` |
+| PB8 | **Tenue.** Captures a et b rejouées par la CLI avec l'attesteur 0.2.0 (reconstruit depuis `d052e2aa`) et le 0.3.0. Pour les deux captures, une seule différence, `builder.version.attesteur`, et le même sujet. Énoncés dans des fichiers neufs, [`provenance-captures-a-0.2.0.json`](resultats/provenance-captures-a-0.2.0.json), `-a-0.3.0`, `-b-0.2.0` et `-b-0.3.0` ; ceux du 24/11 restent intacts | [`1a-passe-b-rejeu.log`](resultats/1a-passe-b-rejeu.log) |
+| PB9 | **Tenue, après deux corrections du banc de mutations et une garde retirée.** 245 tests et sous-tests (199 avant), couverture 75,7 % ([`go-7.log`](resultats/go-7.log)). Le passage précédent, [`go-6.log`](resultats/go-6.log), s'est arrêté sur `gofmt` : mon code n'était pas formaté. Mutations : au [passage 16](resultats/mutations-16.log), 137 mutations. Une ancienne a survécu, parce que sa garde était devenue redondante ; la garde est retirée (ci-dessous). Quatre des miennes ne compilaient pas, pour une variable ou un import inutilisé, la même faute qu'aux passes précédentes. Deux motifs ont été ajustés au code reformaté. Au [passage 17](resultats/mutations-17.log), **136 sur 136 tuées** (107 − 1 + 30). `TestZot` passe, 33 cas conformes ([`cosign-7.log`](resultats/cosign-7.log)), Zot local arrêté et dossier effacé | journaux cités |
+| PB10 | **Tenue.** Le Dockerfile de `construire` est celui de la 04, octet pour octet (`d56985c1…`), et c'est le sha256 que l'étape contrôle. Aucun `{{` dans les commandes et arguments, ni `ttlStrategy`, ni `script`. Publication sous `argo/`, Kata par le `podSpecPatch` de `construire`, un seul volume `secret`, dans `publier`. `essais.sh go` compare aussi `testdata/sample-app-v1.json` au YAML | [`1a-passe-b-modele.log`](resultats/1a-passe-b-modele.log) |
+
+**Ce qui change dans le code** :
+- **`config.go`** : `entrees` par étape et `secret` par modèle. La configuration est refusée au chargement dans cinq cas : entrée vide, entrée réservée, entrée en double, Secret incomplet, publication privilégiée avec Secret.
+- **`jugerPod`** :
+  - garde `pod-secret` ;
+  - unicité des noms dans `main` ;
+  - présence de chaque variable du gabarit à sa valeur substituée ;
+  - entrées lues par `entreeDuGabarit`.
+- **`Evaluer`** : les entrées sont inscrites avant les images, dans un ordre stable, chaque référence une seule fois.
+- **`Relire`** : contrôle des entrées déclarées, et exception du Secret (`secretRevu`).
+- **`version`** passe à `0.3.0`.
+- **Nouveaux fichiers** :
+  - [`modeles/sample-app-v1.yaml`](modeles/sample-app-v1.yaml) et son contrôle [`verifier-sample-app.py`](modeles/verifier-sample-app.py) ;
+  - [`rejeu-1a.py`](rejeu-1a.py) ;
+  - `attesteur/passe_b_test.go`.
+
+**Garde retirée** : dans `envDuGabarit`, la comparaison de valeur (`substituer(val, valeurs) == v.Value`) survivait à sa mutation au [passage 16](resultats/mutations-16.log). Elle est devenue redondante avec le contrôle de présence : `main` n'a qu'une occurrence par nom, et chaque variable du gabarit doit y être à sa valeur. Elle est retirée avec sa mutation, comme `!vus["wait"]` à la passe A. Le contrôle de présence garde la valeur et `valueFrom`, parce qu'un nom réservé (`ARGO_*`) écrit dans un gabarit échappe à `envDuGabarit`. Deux tests le couvrent.
+
+**Correspondance avec la brique 10** : la brique 10 n'est pas modifiée. Ce tableau la confronte à l'énoncé de `sample-app-v1` (banc synthétique, PB4) et à la provenance de Chains pour `f5e6bcb0` (journal r3 de la 10).
+
+| La 10 exige | Chains, `f5e6bcb0` | Attesteur, `sample-app-v1` | Pour la 10 |
+|---|---|---|---|
+| `sample-app.git` | URI terminée par `sample-app.git`, digest `sha1` | `git+https://sc-stockage.poc.test:3000/workspace/sample-app.git`, digest `gitCommit` | reconnue (la 10 lit la première valeur du digest, quelle que soit sa clé) |
+| `fermeture` | `…/builds/fermetures/sample-app`, `74c265e7…` | `oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app`, même digest (variable `FERMETURE` de l'étape `entrees`) | reconnue |
+| `web-dist` | `…/entrees/sample-app/web-dist`, `47f72275…` | même URI et même digest (`WEB_DIST`) | reconnue |
+| `builder-go-voie-d` | `…/plateforme/builder-go-voie-d`, `8c11e856…` | même URI et même digest (`BUILDER`) | reconnue |
+| `construire-image` | bundle de la tâche signée (`4dcbc4b7…`). La 10 en tire le Dockerfile et les options de `buildctl` | **aucune** : la recette est le modèle, inscrit `workflowtemplate:builds-argo/sample-app-v1` avec le sha256 de sa spec. Ce n'est pas un artefact OCI | refus (entrée absente). La recette serait à lire dans le modèle : jalon 6 (D8) |
+| `builder.id` | `https://supply-chain.example/builders/tekton-chains@v1` | `https://supply-chain.example/builders/argo-attesteur@v1` | refus. Il faudrait un second `builder.id` (ADR 0008, conflits ; jalon 6) |
+| `buildType` | `https://tekton.dev/chains/v2/slsa-tekton` | `https://supply-chain.example/buildtypes/argo-workflow/v1` | refus, même traitement |
+
+Les images des étapes (BuildKit et outils) sont aussi inscrites, par l'image tirée. Aucune ne prend la place d'une entrée de la 10 : `est_entree`, reproduite en test, compte zéro collision.
+
+**Limites** :
+- La règle d'admission `argo-pods` du banc refuse encore le pod de publication (volume `secret`) : jalon 1c.
+- Aucune capture ne porte de Secret, de `resources` ni de `podSpecPatch` de gabarit. Les formes du banc synthétique sont écrites d'après le code d'Argo et les captures, et restent à mesurer : `defaultMode` ajouté au volume, quantités réécrites, combinaison des deux `podSpecPatch` (`util.ApplyPodSpecPatch`, non lu).
+- Une quantité écrite comme nombre YAML (`cpu: 1`) serait lue comme nombre dans le modèle et comme texte dans la spec figée. Elle donnerait donc `fige`, comme une forme non canonique. Le modèle les écrit toutes en texte, sous forme canonique.
+- `wait` verrait probablement le Secret sous `/mainctrfs` (lu pour le PVC, non mesuré pour un Secret).
+- `pod-secret` lit les volumes `secret` et les sources `secret` des volumes `projected`. Les autres types de volume capables de porter un secret (`csi`, par exemple) relèvent de la règle d'admission et de `Relire` ; l'attesteur ne les lit pas.
+- L'énoncé dit « déclarée et passée à l'étape », pas « consommée ». Il prouve que la référence épinglée du modèle revu est arrivée dans l'environnement de `main`, pas que le script l'a tirée.
+- Images BuildKit et outils : leur égalité avec celles des tâches signées de `f5e6bcb0` (bundle `4dcbc4b7…`) n'est pas relue. Ressources de `sources`, `entrees` et `publier` : valeurs proposées, non mesurées.
+- Les statuts des conteneurs d'initialisation ne sont toujours pas lus.
+- Le modèle ne tourne nulle part avant le jalon 4 : la seule preuve est à sec.
+
+**Seuil du jalon 1a** (« tests et mutations sans écart ; captures rejouées ») : **atteint à sec** pour les passes A et B. Les trois points tiennent : 245 tests et 136 mutations sur 136 sans écart, captures a et b rejouées par la CLI (PB8), Zot local conforme. Le seuil vaut pour l'évaluation (D1 = (a)), sans adoption. Suite : jalon 1b (fermeture native, D6, et rattrapage sans TTL), prédictions d'abord.

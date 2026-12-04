@@ -1,0 +1,337 @@
+{
+  "apiVersion": "argoproj.io/v1alpha1",
+  "kind": "WorkflowTemplate",
+  "metadata": {
+    "name": "sample-app-v1",
+    "namespace": "builds-argo"
+  },
+  "spec": {
+    "arguments": {
+      "parameters": [
+        {
+          "name": "depot"
+        },
+        {
+          "name": "commit"
+        }
+      ]
+    },
+    "automountServiceAccountToken": false,
+    "entrypoint": "main",
+    "executor": {
+      "serviceAccountName": "build"
+    },
+    "nodeSelector": {
+      "zone": "build"
+    },
+    "podSpecPatch": "{\"volumes\":[{\"$retainKeys\":[\"name\",\"projected\"],\"name\":\"exec-sa-token\",\"projected\":{\"defaultMode\":292,\"sources\":[\n  {\"serviceAccountToken\":{\"path\":\"token\",\"expirationSeconds\":3600}},\n  {\"configMap\":{\"name\":\"kube-root-ca.crt\",\"items\":[{\"key\":\"ca.crt\",\"path\":\"ca.crt\"}]}},\n  {\"downwardAPI\":{\"items\":[{\"path\":\"namespace\",\"fieldRef\":{\"fieldPath\":\"metadata.namespace\"}}]}}]}}]}\n",
+    "securityContext": {
+      "fsGroup": 65532,
+      "runAsNonRoot": true,
+      "runAsUser": 65532,
+      "seccompProfile": {
+        "type": "RuntimeDefault"
+      }
+    },
+    "serviceAccountName": "build",
+    "templates": [
+      {
+        "dag": {
+          "tasks": [
+            {
+              "name": "sources",
+              "template": "sources"
+            },
+            {
+              "depends": "sources",
+              "name": "entrees",
+              "template": "entrees"
+            },
+            {
+              "depends": "entrees",
+              "name": "construire",
+              "template": "construire"
+            },
+            {
+              "depends": "construire",
+              "name": "publier",
+              "template": "publier"
+            }
+          ]
+        },
+        "name": "main"
+      },
+      {
+        "container": {
+          "args": [
+            "case $COMMIT in *[!0-9a-f]*) echo \"commit invalide : $COMMIT\" >&2; exit 1 ;; esac\n[ ${#COMMIT} = 40 ] || { echo \"commit invalide : $COMMIT\" >&2; exit 1; }\ncase $DEPOT in https://sc-stockage.poc.test:3000/*.git) ;; *) echo \"dépôt hors de Forgejo : $DEPOT\" >&2; exit 1 ;; esac\ne=/travail/entrees\n[ ! -e \"$e\" ] || { echo \"volume déjà rempli : $e\" >&2; exit 1; }\nexport HOME=/tmp GIT_CONFIG_NOSYSTEM=1 GIT_SSL_CAINFO=/etc/ca-poc/ca.crt GIT_TERMINAL_PROMPT=0\ngit clone --quiet --no-checkout \"$DEPOT\" /tmp/depot\ngit -C /tmp/depot checkout --quiet --detach \"$COMMIT\"\n[ \"$(git -C /tmp/depot rev-parse HEAD)\" = \"$COMMIT\" ] || { echo \"HEAD différent du commit demandé\" >&2; exit 1; }\necho \"$(git --version) ; commit $COMMIT, arbre $(git -C /tmp/depot rev-parse 'HEAD^{tree}')\"\nmkdir -p \"$e/src\"\ngit -C /tmp/depot archive --format=tar HEAD | tar -xf - -C \"$e/src\"\n"
+          ],
+          "command": [
+            "/bin/sh",
+            "-euc"
+          ],
+          "env": [
+            {
+              "name": "DEPOT",
+              "value": "{{workflow.parameters.depot}}"
+            },
+            {
+              "name": "COMMIT",
+              "value": "{{workflow.parameters.commit}}"
+            }
+          ],
+          "image": "sc-stockage.poc.test:5000/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b",
+          "resources": {
+            "limits": {
+              "cpu": "1",
+              "memory": "512Mi"
+            },
+            "requests": {
+              "cpu": "100m",
+              "memory": "256Mi"
+            }
+          },
+          "securityContext": {
+            "allowPrivilegeEscalation": false,
+            "capabilities": {
+              "drop": [
+                "ALL"
+              ]
+            }
+          },
+          "volumeMounts": [
+            {
+              "mountPath": "/travail",
+              "name": "travail"
+            },
+            {
+              "mountPath": "/etc/ca-poc",
+              "name": "ca-poc",
+              "readOnly": true
+            }
+          ]
+        },
+        "name": "sources"
+      },
+      {
+        "container": {
+          "args": [
+            "for r in \"$FERMETURE\" \"$WEB_DIST\" \"$BUILDER\"; do\n  case $r in sc-stockage.poc.test:5000/*@sha256:*) ;; *) echo \"référence hors de Zot ou sans digest : $r\" >&2; exit 1 ;; esac\ndone\nexport HOME=/tmp\ne=/travail/entrees\noras pull --no-tty --ca-file /etc/ca-poc/ca.crt -o \"$e/deps\" \"$FERMETURE\" > /dev/null\noras pull --no-tty --ca-file /etc/ca-poc/ca.crt -o \"$e/src/web/dist\" \"$WEB_DIST\" > /dev/null\noras cp --no-tty --from-ca-file /etc/ca-poc/ca.crt \"$BUILDER\" --to-oci-layout \"$e/builder:builder\" > /dev/null\ni=$(sed -n 's/.*\"digest\": *\"\\(sha256:[0-9a-f]\\{64\\}\\)\".*/\\1/p' \"$e/builder/index.json\")\n[ \"$i\" = \"${BUILDER#*@}\" ] || { echo \"layout de l'image de build : $i, attendu ${BUILDER#*@}\" >&2; exit 1; }\necho \"fermeture : $(find \"$e/deps\" -type f | wc -l) fichiers ; web/dist : $(find \"$e/src/web/dist\" -type f | wc -l) fichiers ; image de build en layout OCI : $i\"\n"
+          ],
+          "command": [
+            "/busybox/sh",
+            "-euc"
+          ],
+          "env": [
+            {
+              "name": "FERMETURE",
+              "value": "sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd"
+            },
+            {
+              "name": "WEB_DIST",
+              "value": "sc-stockage.poc.test:5000/entrees/sample-app/web-dist@sha256:47f72275aa786c3c2d4393d7601e118fb2b1a17d928dca477f6dac89eb852bcb"
+            },
+            {
+              "name": "BUILDER",
+              "value": "sc-stockage.poc.test:5000/plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7"
+            }
+          ],
+          "image": "sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0",
+          "resources": {
+            "limits": {
+              "cpu": "1",
+              "memory": "512Mi"
+            },
+            "requests": {
+              "cpu": "100m",
+              "memory": "256Mi"
+            }
+          },
+          "securityContext": {
+            "allowPrivilegeEscalation": false,
+            "capabilities": {
+              "drop": [
+                "ALL"
+              ]
+            }
+          },
+          "volumeMounts": [
+            {
+              "mountPath": "/travail",
+              "name": "travail"
+            },
+            {
+              "mountPath": "/etc/ca-poc",
+              "name": "ca-poc",
+              "readOnly": true
+            }
+          ]
+        },
+        "name": "entrees"
+      },
+      {
+        "container": {
+          "args": [
+            "e=/entrees\n! touch \"$e/.ecriture\" 2> /dev/null || { echo \"entrées inscriptibles\" >&2; exit 1; }\n[ ! -e /sortie/image.tar ] || { echo \"sortie déjà remplie\" >&2; exit 1; }\nmkdir -p /tmp/run /tmp/df\ni=$(sed -n 's/.*\"digest\": *\"\\(sha256:[0-9a-f]\\{64\\}\\)\".*/\\1/p' \"$e/builder/index.json\")\n[ \"$i\" = sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 ] || { echo \"layout de l'image de build : $i\" >&2; exit 1; }\nn=0\nfor f in \"$e\"/builder/blobs/sha256/*; do\n  [ \"$(sha256sum < \"$f\" | cut -c1-64)\" = \"${f##*/}\" ] || { echo \"blob altéré : ${f##*/}\" >&2; exit 1; }\n  n=$((n + 1))\ndone\ncat > /tmp/df/Dockerfile <<'FIN'\n# sample-app : binaire compilé sans réseau dans l'image de build (contexte nommé\n# « builder », épinglé par digest), fermeture Hermeto montée en lecture seule\n# (contexte nommé « deps »), image finale minimale.\nFROM builder AS build\nWORKDIR /src\nCOPY . .\nRUN --network=none --mount=type=bind,from=deps,target=/deps \\\n    GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download GOMODCACHE=/tmp/mod GOCACHE=/tmp/cache \\\n    go build -trimpath -buildvcs=false -ldflags \"-s -w -buildid= -X main.Version=1.0.0\" -o /out/sample-app .\n\nFROM scratch\nCOPY --from=build /out/sample-app /sample-app\nUSER 65532:65532\nENTRYPOINT [\"/sample-app\"]\nFIN\n[ \"$(sha256sum < /tmp/df/Dockerfile | cut -c1-64)\" = d56985c19fe26f361b824ac7de71b88590310356fcbba0bc4842323c200b0619 ] || { echo \"Dockerfile différent de la brique 04\" >&2; exit 1; }\necho \"invité : $(nproc) vCPU, $(awk '/MemTotal/ {print $2}' /proc/meminfo) kB ; racine de BuildKit : $(awk '$2 == \"/bk\" {print $3}' /proc/mounts) ; image de build $i, $n blobs conformes\"\nbuildkitd --oci-worker-snapshotter=native --addr unix:///tmp/run/bk.sock --root /bk > /tmp/bkd.log 2>&1 &\nk=$!\nfor _ in $(seq 30); do buildctl --addr unix:///tmp/run/bk.sock debug workers > /dev/null 2>&1 && break; sleep 1; done\nt=$(date +%s)\nbuildctl --addr unix:///tmp/run/bk.sock build --frontend dockerfile.v0 --no-cache --opt build-arg:SOURCE_DATE_EPOCH=0 \\\n  --local context=\"$e/src\" --local dockerfile=/tmp/df --opt filename=Dockerfile \\\n  --oci-layout magasin=\"$e/builder\" --opt context:builder=oci-layout://magasin@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 \\\n  --local deps=\"$e/deps\" --opt context:deps=local:deps \\\n  --output type=oci,dest=/sortie/image.tar,rewrite-timestamp=true\nd=$(tar -xOf /sortie/image.tar index.json | sed -n 's/.*\"digest\": *\"\\(sha256:[0-9a-f]\\{64\\}\\)\".*/\\1/p')\necho \"construction en $(($(date +%s) - t)) s : $d ; tmpfs de BuildKit $(du -sm /bk | cut -f1) Mo\"\nkill $k 2> /dev/null || true; wait $k 2> /dev/null || true\nprintf '%s' \"$d\" > /sortie/digest\n"
+          ],
+          "command": [
+            "/bin/sh",
+            "-euc"
+          ],
+          "image": "sc-stockage.poc.test:5000/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b",
+          "resources": {
+            "limits": {
+              "cpu": "2",
+              "memory": "6Gi"
+            },
+            "requests": {
+              "cpu": "2",
+              "memory": "6Gi"
+            }
+          },
+          "securityContext": {
+            "allowPrivilegeEscalation": true,
+            "privileged": true,
+            "runAsNonRoot": false,
+            "runAsUser": 0
+          },
+          "volumeMounts": [
+            {
+              "mountPath": "/entrees",
+              "name": "travail",
+              "readOnly": true,
+              "subPath": "entrees"
+            },
+            {
+              "mountPath": "/sortie",
+              "name": "travail",
+              "subPath": "sortie"
+            },
+            {
+              "mountPath": "/bk",
+              "name": "buildkit"
+            }
+          ]
+        },
+        "name": "construire",
+        "podSpecPatch": "{\"runtimeClassName\":\"kata\"}",
+        "volumes": [
+          {
+            "emptyDir": {
+              "medium": "Memory",
+              "sizeLimit": "4Gi"
+            },
+            "name": "buildkit"
+          }
+        ]
+      },
+      {
+        "container": {
+          "args": [
+            "case $IMAGE in sc-stockage.poc.test:5000/argo/*) ;; *) echo \"dépôt hors de argo/ : $IMAGE\" >&2; exit 1 ;; esac\ncase $IMAGE in *@*|*:*:*) echo \"dépôt avec tag ou digest : $IMAGE\" >&2; exit 1 ;; esac\nDIGEST=$(cat /sortie/digest)\ncase ${DIGEST#sha256:} in *[!0-9a-f]*) echo \"digest invalide : $DIGEST\" >&2; exit 1 ;; esac\n[ ${#DIGEST} = 71 ] || { echo \"digest invalide : $DIGEST\" >&2; exit 1; }\nexport HOME=/tmp\ntar -xf /sortie/image.tar -C /layout\ni=$(sed -n 's/.*\"digest\": *\"\\(sha256:[0-9a-f]\\{64\\}\\)\".*/\\1/p' /layout/index.json)\n[ \"$i\" = \"$DIGEST\" ] || { echo \"tar OCI : $i, différent du digest construit $DIGEST\" >&2; exit 1; }\noras cp --no-tty --from-oci-layout \"/layout@$DIGEST\" \"$IMAGE@$DIGEST\" --to-ca-file /etc/ca-poc/ca.crt \\\n  --to-registry-config /etc/zot/config.json > /dev/null\nlu=$(oras manifest fetch --descriptor --ca-file /etc/ca-poc/ca.crt \"$IMAGE@$DIGEST\" | sed -n 's/.*\"digest\": *\"\\(sha256:[0-9a-f]\\{64\\}\\)\".*/\\1/p')\n[ \"$lu\" = \"$DIGEST\" ] || { echo \"relu dans Zot : $lu\" >&2; exit 1; }\necho \"publiée : $IMAGE@$DIGEST (relue en lecture anonyme)\"\nprintf '%s' \"$DIGEST\" > /dev/termination-log\n"
+          ],
+          "command": [
+            "/busybox/sh",
+            "-euc"
+          ],
+          "env": [
+            {
+              "name": "IMAGE",
+              "value": "sc-stockage.poc.test:5000/argo/sample-app"
+            }
+          ],
+          "image": "sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0",
+          "resources": {
+            "limits": {
+              "cpu": "1",
+              "memory": "512Mi"
+            },
+            "requests": {
+              "cpu": "100m",
+              "memory": "256Mi"
+            }
+          },
+          "securityContext": {
+            "allowPrivilegeEscalation": false,
+            "capabilities": {
+              "drop": [
+                "ALL"
+              ]
+            }
+          },
+          "volumeMounts": [
+            {
+              "mountPath": "/sortie",
+              "name": "travail",
+              "readOnly": true,
+              "subPath": "sortie"
+            },
+            {
+              "mountPath": "/etc/zot",
+              "name": "zot",
+              "readOnly": true
+            },
+            {
+              "mountPath": "/layout",
+              "name": "layout"
+            },
+            {
+              "mountPath": "/etc/ca-poc",
+              "name": "ca-poc",
+              "readOnly": true
+            }
+          ]
+        },
+        "name": "publier",
+        "volumes": [
+          {
+            "name": "zot",
+            "secret": {
+              "secretName": "zot-argo"
+            }
+          },
+          {
+            "emptyDir": {},
+            "name": "layout"
+          }
+        ]
+      }
+    ],
+    "tolerations": [
+      {
+        "effect": "NoSchedule",
+        "key": "zone",
+        "operator": "Equal",
+        "value": "build"
+      }
+    ],
+    "volumeClaimGC": {
+      "strategy": "OnWorkflowCompletion"
+    },
+    "volumeClaimTemplates": [
+      {
+        "metadata": {
+          "name": "travail"
+        },
+        "spec": {
+          "accessModes": [
+            "ReadWriteOnce"
+          ],
+          "resources": {
+            "requests": {
+              "storage": "1Gi"
+            }
+          }
+        }
+      }
+    ],
+    "volumes": [
+      {
+        "configMap": {
+          "name": "ca-poc"
+        },
+        "name": "ca-poc"
+      }
+    ]
+  }
+}

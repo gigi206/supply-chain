@@ -1,0 +1,21 @@
+2026-12-04T08:40:24Z rejeu-1a.py
+attesteurs : 0.2.0 construit depuis d052e2aa (git archive), 0.3.0 depuis l'arbre courant
+OK   capture a, attesteur 0.2.0 : relire, code 0 banc-v1 84ed97e651bbb3c91afa59827865583c81f4604ed9044b81f67c97c88433f0ea : 0 point(s) interdit(s)
+OK   capture a, attesteur 0.2.0 : enonce, code 0
+     écrit : resultats/provenance-captures-a-0.2.0.json
+OK   capture a, attesteur 0.3.0 : relire, code 0 banc-v1 84ed97e651bbb3c91afa59827865583c81f4604ed9044b81f67c97c88433f0ea : 0 point(s) interdit(s)
+OK   capture a, attesteur 0.3.0 : enonce, code 0
+     écrit : resultats/provenance-captures-a-0.3.0.json
+     différence 0.2.0 → 0.3.0 : .predicate.runDetails.builder.version.attesteur : "0.2.0" → "0.3.0"
+OK   capture a : 0.2.0 et 0.3.0 ne diffèrent que par la version de l'attesteur (1 différence(s))
+OK   capture a : même sujet zot.registre.svc:5055/builds/banc@sha256:09fccf18f2ea…
+OK   capture b, attesteur 0.2.0 : relire, code 0 banc-v1 84ed97e651bbb3c91afa59827865583c81f4604ed9044b81f67c97c88433f0ea : 0 point(s) interdit(s)
+OK   capture b, attesteur 0.2.0 : enonce, code 0
+     écrit : resultats/provenance-captures-b-0.2.0.json
+OK   capture b, attesteur 0.3.0 : relire, code 0 banc-v1 84ed97e651bbb3c91afa59827865583c81f4604ed9044b81f67c97c88433f0ea : 0 point(s) interdit(s)
+OK   capture b, attesteur 0.3.0 : enonce, code 0
+     écrit : resultats/provenance-captures-b-0.3.0.json
+     différence 0.2.0 → 0.3.0 : .predicate.runDetails.builder.version.attesteur : "0.2.0" → "0.3.0"
+OK   capture b : 0.2.0 et 0.3.0 ne diffèrent que par la version de l'attesteur (1 différence(s))
+OK   capture b : même sujet zot.registre.svc:5055/builds/banc@sha256:09fccf18f2ea…
+2026-12-04T08:40:25Z bilan : 0 KO

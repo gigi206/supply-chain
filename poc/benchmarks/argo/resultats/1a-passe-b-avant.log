@@ -1,0 +1,17 @@
+2026-12-04T08:30:14Z
+Jalon 1a, passe B, PB1 : tests écrits avant le code, sur le code de d052e2aa
+=== RUN   TestPasseBPods
+=== RUN   TestPasseBPods/variable_du_gabarit_absente_de_main
+    passe_b_test.go:43: attendu pod-env, obtenu <nil>
+=== RUN   TestPasseBPods/Secret_hors_publication,_monté_par_wait_seul
+    passe_b_test.go:43: attendu pod-secret, obtenu <nil>
+=== RUN   TestPasseBPods/source_secret_d'un_volume_projeté
+    passe_b_test.go:43: attendu pod-secret, obtenu <nil>
+--- FAIL: TestPasseBPods (0.00s)
+    --- FAIL: TestPasseBPods/variable_du_gabarit_absente_de_main (0.00s)
+    --- FAIL: TestPasseBPods/Secret_hors_publication,_monté_par_wait_seul (0.00s)
+    --- FAIL: TestPasseBPods/source_secret_d'un_volume_projeté (0.00s)
+FAIL
+FAIL	supply-chain.example/argo-attesteur	0.003s
+FAIL
+code 1

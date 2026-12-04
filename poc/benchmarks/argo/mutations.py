@@ -13,7 +13,7 @@ import tempfile
 go = sys.argv[1]
 os.environ["GOROOT"] = str(pathlib.Path(go).parent.parent)   # le lanceur python de mise remet GOROOT en 1.24.7
 ici = pathlib.Path(__file__).resolve().parent / "attesteur"
-E, D, C, M = "evaluer.go", "dsse.go", "clients.go", "main.go"
+E, D, C, M, F = "evaluer.go", "dsse.go", "clients.go", "main.go", "config.go"
 mutations = [
     (E, 'wf.APIVersion != "argoproj.io/v1alpha1" || wf.Kind != "Workflow"', "false"),
     (E, "m.Namespace != c.Espace {", "false {"),
@@ -55,7 +55,7 @@ mutations = [
     (E, 'p.Metadata.Name != nomPod(', '"" == nomPod('),
     (E, "if _, ok := par[e]; !ok {", "if false {"),
     (E, "!reDigest.MatchString(digest)", "false"),
-    (E, "if etape == cm.Publication {", 'if msg != "" {'),
+    (E, "if etape == cm.Publication {\n\t\t\tdigest = msg", 'if msg != "" {\n\t\t\tdigest = msg'),  # passe B : motif allongé, un second « if etape == cm.Publication » existe
     (E, "s.ServiceAccountName != c.CompteBuild || s.Automount", "s.Automount"),
     (E, "s.Automount == nil || *s.Automount", "s.Automount != nil && *s.Automount"),
     (E, " || *s.Automount {", " {"),
@@ -81,8 +81,9 @@ mutations = [
     (E, '!slices.Equal(main.Args, textes(ct["args"], valeurs))', "false"),
     (E, "len(main.EnvFrom) > 0", "false"),
     (E, 'e.ValueFrom != nil && e.ValueFrom["fieldRef"] == nil || ', ""),
-    (E, "!argo && !envDuGabarit(ct, e, valeurs)", "!argo && ct == nil"),
-    (E, " && substituer(val, valeurs) == v.Value", " && len(val) >= 0"),
+    (E, "!argo && !envDuGabarit(ct, e)", "!argo && ct == nil"),
+    # passe B : « && substituer(val, valeurs) == v.Value » (envDuGabarit) retirée, redondante avec le contrôle de présence
+    # (survivait au passage 16), avec sa mutation.
     (E, "!montageDuGabarit(ct, v) || ", ""),
     (E, ' || v.Name == "exec-sa-token"', ""),
     (E, ' && v.MountPath == "/var/run/argo"', ""),
@@ -127,6 +128,37 @@ mutations = [
     (C, "err != nil || u.Host != base.Host", "err != nil"),
     (C, "return http.ErrUseLastResponse", "return nil"),
     (M, "if err != nil || deja {", "if err != nil || deja && false {"),
+    # jalon 1a, passe B (04/12) : entrées épinglées, environnement de main, Secret de publication, ordre de l'énoncé, configuration.
+    (F, 'v == "" || ', ""),
+    (F, 'strings.HasPrefix(v, "ARGO_") || ', 'strings.HasPrefix(v, "ARGO_") && false || '),
+    (F, ' || v == "TRACEPARENT"', ""),
+    (F, ' || v == "TRACESTATE"', ""),
+    (F, " || vues[v] {", " {"),
+    (F, 's.Volume == "" || ', ""),
+    (F, 's.SecretName == "" || ', ""),
+    (F, " || m.Etapes[m.Publication].Privilegie)", ")"),
+    (E, "if etape == cm.Publication {\n\t\t\tsec = cm.Secret", 'if etape != "" {\n\t\t\tsec = cm.Secret'),
+    (E, "sec == nil || v[", "false || v["),
+    (E, ' || v["name"] != sec.Volume', ""),
+    (E, ' || cle["secretName"] != sec.SecretName', ' || cle["secretName"] != sec.SecretName && false'),
+    (E, 'y["secret"] != nil {', 'y["secret"] != nil && false {'),
+    (E, " || noms[e.Name] {", " {"),
+    (E, 'return v.Name == g["name"] && v.ValueFrom == nil && v.Value == substituer(val, valeurs)\n', "return len(val) >= 0\n"),
+    (E, 'v.Name == g["name"] && v.ValueFrom == nil && ', 'v.Name == g["name"] && '),
+    (E, ' && v.Value == substituer(val, valeurs)\n', " && len(val) >= 0\n"),
+    (E, "r, ok := entreeDuGabarit(ct, v)\n\t\tif !ok {", "r, ok := entreeDuGabarit(ct, v)\n\t\tif !ok && false {"),
+    (E, "len(r) != 1 || ", "len(r) == 0 || "),
+    (E, " || !reImage.MatchString(r[0])", ""),
+    (E, "if _, ok := entreeDuGabarit(ct, v); !ok {", "if _, ok := entreeDuGabarit(ct, v); !ok && false {"),
+    (E, "if s := cm.Secret; s != nil {", "if s := cm.Secret; s != nil && false {"),
+    (E, 't["name"] == publication && ', ""),
+    (E, 'v["name"] == s.Volume && ', ""),
+    (E, "len(v) == 2 && ", ""),
+    (E, "len(cle) == 1 && ", ""),
+    (E, ' && cle["secretName"] == s.SecretName', ""),
+    (E, 't["name"] != publication || m["readOnly"]', 'm["readOnly"]'),
+    (E, ' || m["readOnly"] != true)', ")"),
+    (E, "!vues[ref] {", "true {"),
 ]
 survivantes, absentes = [], []
 # Témoin : la copie non modifiée doit passer. Sans lui, un fichier absent de la copie « tue » toutes les mutations (passages 6 et 7).

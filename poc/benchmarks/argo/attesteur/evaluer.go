@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	version        = "0.2.0"
+	version        = "0.3.0" // à changer à chaque changement de forme de l'énoncé (règle de Deja, passe A)
 	typeEnonce     = "https://in-toto.io/Statement/v1"
 	typeProvenance = "https://slsa.dev/provenance/v1"
 	typeSignature  = "https://sigstore.dev/cosign/sign/v1"
@@ -40,14 +40,15 @@ type Enonce struct {
 }
 
 type preuvePod struct {
-	Etape        string `json:"etape"`
-	Nom          string `json:"nom"`
-	UID          string `json:"uid"`
-	Noeud        string `json:"noeud"`
-	RuntimeClass string `json:"runtimeClass"`
-	Image        string `json:"image"`
-	ImageID      string `json:"imageID"`
-	ExecuteurID  string `json:"executeurID"` // image de l'exécuteur tirée par le nœud (statut de wait)
+	Etape        string   `json:"etape"`
+	Nom          string   `json:"nom"`
+	UID          string   `json:"uid"`
+	Noeud        string   `json:"noeud"`
+	RuntimeClass string   `json:"runtimeClass"`
+	Image        string   `json:"image"`
+	ImageID      string   `json:"imageID"`
+	ExecuteurID  string   `json:"executeurID"` // image de l'exécuteur tirée par le nœud (statut de wait)
+	Entrees      []string `json:"-"`           // références épinglées passées à l'étape, dans l'ordre de la configuration
 }
 
 // Constat : ce que l'attesteur tient pour établi.
@@ -111,12 +112,21 @@ func Evaluer(c *Config, wf *Workflow, md *Modele, pods []Pod) (*Constat, error) 
 		{"git+" + valeurs[cm.Source.Depot], map[string]string{"gitCommit": valeurs[cm.Source.Commit]}},
 		{fmt.Sprintf("workflowtemplate:%s/%s", c.Espace, nomModele), map[string]string{"sha256": d}},
 	}
+	// Ordre stable (Deja compare des octets) : entrées par étape triée puis dans l'ordre déclaré, puis images ; un doublon une fois.
 	vues := map[string]bool{}
-	for _, p := range preuves {
-		if uri, dg, _ := strings.Cut(p.ImageID, "@sha256:"); !vues[p.ImageID] {
-			vues[p.ImageID] = true
+	ajouter := func(ref string) {
+		if uri, dg, _ := strings.Cut(ref, "@sha256:"); !vues[ref] {
+			vues[ref] = true
 			deps = append(deps, Descripteur{"oci://" + uri, map[string]string{"sha256": dg}})
 		}
+	}
+	for _, p := range preuves {
+		for _, r := range p.Entrees {
+			ajouter(r)
+		}
+	}
+	for _, p := range preuves {
+		ajouter(p.ImageID)
 	}
 	pred := map[string]any{
 		"buildDefinition": map[string]any{
@@ -282,7 +292,11 @@ func jugerPods(c *Config, cm *ConfigModele, wf *Workflow, md *Modele, valeurs ma
 		if p.Metadata.Name != nomPod(wf.Metadata.Name, wf.Metadata.Name+"."+etape, etape) {
 			return nil, "", refus("pod-nom", "%s pour l'étape %s", p.Metadata.Name, etape)
 		}
-		pr, msg, err := jugerPod(c, &ce, etape, gabarits[etape], p, valeurs)
+		var sec *ConfigSecret // le Secret de la configuration ne vaut que pour l'étape de publication
+		if etape == cm.Publication {
+			sec = cm.Secret
+		}
+		pr, msg, err := jugerPod(c, &ce, etape, gabarits[etape], p, valeurs, sec)
 		if err != nil {
 			return nil, "", err
 		}
@@ -339,7 +353,7 @@ func textes(v any, valeurs map[string]string) []string {
 	return l
 }
 
-func jugerPod(c *Config, ce *ConfigEtape, etape string, gabarit map[string]any, p *Pod, valeurs map[string]string) (*preuvePod, string, error) {
+func jugerPod(c *Config, ce *ConfigEtape, etape string, gabarit map[string]any, p *Pod, valeurs map[string]string, sec *ConfigSecret) (*preuvePod, string, error) {
 	s, n := &p.Spec, p.Metadata.Name
 	if s.ServiceAccountName != c.CompteBuild || s.Automount == nil || *s.Automount {
 		return nil, "", refus("pod-compte", "%s : compte %q ou jeton monté d'office", n, s.ServiceAccountName)
@@ -353,6 +367,19 @@ func jugerPod(c *Config, ce *ConfigEtape, etape string, gabarit map[string]any, 
 	for _, v := range s.Volumes {
 		if v["hostPath"] != nil {
 			return nil, "", refus("pod-hote", "%s : hostPath", n)
+		}
+		// Passe B (D11) : un volume secret, seulement celui de la configuration, dans le pod de publication. Le nom et
+		// secretName sont comparés, pas le volume entier (l'API ajoute defaultMode). Relire ne lit pas les podSpecPatch.
+		cle, _ := v["secret"].(map[string]any)
+		if v["secret"] != nil && (sec == nil || v["name"] != sec.Volume || cle["secretName"] != sec.SecretName) {
+			return nil, "", refus("pod-secret", "%s : volume %v", n, v["name"])
+		}
+		pj, _ := v["projected"].(map[string]any)
+		sources, _ := pj["sources"].([]any)
+		for _, x := range sources {
+			if y, _ := x.(map[string]any); y["secret"] != nil {
+				return nil, "", refus("pod-secret", "%s : source secret du volume projeté %v", n, v["name"])
+			}
 		}
 	}
 	ct, _ := gabarit["container"].(map[string]any)
@@ -396,11 +423,33 @@ func jugerPod(c *Config, ce *ConfigEtape, etape string, gabarit map[string]any, 
 	if len(main.EnvFrom) > 0 {
 		return nil, "", refus("pod-env", "%s : envFrom", n)
 	}
+	noms := map[string]bool{}
 	for _, e := range main.Env {
 		argo := strings.HasPrefix(e.Name, "ARGO_") || e.Name == "TRACEPARENT" || e.Name == "TRACESTATE"
-		if e.ValueFrom != nil && e.ValueFrom["fieldRef"] == nil || !argo && !envDuGabarit(ct, e, valeurs) {
+		if e.ValueFrom != nil && e.ValueFrom["fieldRef"] == nil || !argo && !envDuGabarit(ct, e) || noms[e.Name] {
 			return nil, "", refus("pod-env", "%s : variable %s", n, e.Name)
 		}
+		noms[e.Name] = true // en double, le conteneur ne verrait que la dernière
+	}
+	// Passe B : chaque variable du gabarit est dans main, à sa valeur substituée (les captures a et b le font toutes).
+	l, _ := ct["env"].([]any)
+	for _, x := range l {
+		g, _ := x.(map[string]any)
+		val, _ := g["value"].(string)
+		if !slices.ContainsFunc(main.Env, func(v Variable) bool {
+			return v.Name == g["name"] && v.ValueFrom == nil && v.Value == substituer(val, valeurs)
+		}) {
+			return nil, "", refus("pod-env", "%s : variable %v du gabarit absente de main", n, g["name"])
+		}
+	}
+	// Entrées : déclarées dans la configuration, passées à l'étape par le gabarit revu (dont main a les variables, ci-dessus).
+	var entrees []string
+	for _, v := range ce.Entrees {
+		r, ok := entreeDuGabarit(ct, v)
+		if !ok {
+			return nil, "", refus("entree", "%s : %s absente du gabarit, en double, ou sans digest", n, v)
+		}
+		entrees = append(entrees, r)
 	}
 	for _, v := range main.VolumeMounts {
 		if v.Name == "var-run-argo" && v.MountPath == "/var/run/argo" {
@@ -440,7 +489,24 @@ func jugerPod(c *Config, ce *ConfigEtape, etape string, gabarit map[string]any, 
 	if exe[strings.Index(exe, "@"):] != c.ImageExecuteur[strings.Index(c.ImageExecuteur, "@"):] {
 		return nil, "", refus("pod-image", "%s : exécuteur tiré %s, configuration %s", n, exe, c.ImageExecuteur)
 	}
-	return &preuvePod{etape, n, p.Metadata.UID, s.NodeName, s.RuntimeClassName, main.Image, img, exe}, msg, nil
+	return &preuvePod{etape, n, p.Metadata.UID, s.NodeName, s.RuntimeClassName, main.Image, img, exe, entrees}, msg, nil
+}
+
+// entreeDuGabarit : la référence que le gabarit passe par la variable v, une seule fois, littérale et épinglée par digest
+// (reImage exclut un tag seul et toute expression {{…}}).
+func entreeDuGabarit(ct map[string]any, v string) (string, bool) {
+	l, _ := ct["env"].([]any)
+	var r []string
+	for _, x := range l {
+		if e, _ := x.(map[string]any); e["name"] == v {
+			s, _ := e["value"].(string)
+			r = append(r, s)
+		}
+	}
+	if len(r) != 1 || !reImage.MatchString(r[0]) {
+		return "", false
+	}
+	return r[0], true
 }
 
 func privilegie(k *Conteneur) bool {
@@ -448,12 +514,14 @@ func privilegie(k *Conteneur) bool {
 	return s != nil && (s.Privileged != nil && *s.Privileged || s.Capabilities != nil && len(s.Capabilities.Add) > 0)
 }
 
-func envDuGabarit(ct map[string]any, v Variable, valeurs map[string]string) bool {
+// envDuGabarit : le nom vient du gabarit, sans valueFrom. La valeur est jugée par le contrôle de présence de jugerPod (passe B :
+// un nom une seule fois dans main, chaque variable du gabarit à sa valeur substituée) ; la comparer ici aussi était redondant
+// (mutation survivante au passage 16), elle est retirée.
+func envDuGabarit(ct map[string]any, v Variable) bool {
 	l, _ := ct["env"].([]any)
 	return slices.ContainsFunc(l, func(x any) bool {
 		e, _ := x.(map[string]any)
-		val, _ := e["value"].(string)
-		return e["name"] == v.Name && e["valueFrom"] == nil && v.ValueFrom == nil && substituer(val, valeurs) == v.Value
+		return e["name"] == v.Name && e["valueFrom"] == nil && v.ValueFrom == nil
 	})
 }
 
@@ -519,17 +587,50 @@ func Relire(md *Modele, c *Config) []string {
 		}
 		vues[n] = true
 	}
-	for e := range cm.Etapes {
+	for e, ce := range cm.Etapes {
 		ct, _ := g[e]["container"].(map[string]any)
 		img, _ := ct["image"].(string)
 		cmd, _ := ct["command"].([]any)
 		if !vues[e] || !reImage.MatchString(img) || len(cmd) == 0 {
 			l = append(l, fmt.Sprintf("étape %q : tâche, image par digest et commande exigées", e))
 		}
+		for _, v := range ce.Entrees {
+			if _, ok := entreeDuGabarit(ct, v); !ok {
+				l = append(l, fmt.Sprintf("étape %q : entrée %s absente, en double ou sans digest", e, v))
+			}
+		}
 	}
 	if len(g) != len(cm.Etapes)+1 {
 		l = append(l, "gabarits : le DAG et les étapes attendues, rien de plus")
 	}
+	if s := cm.Secret; s != nil {
+		l = secretRevu(md.Spec, cm.Publication, s, l)
+	}
 	sort.Strings(l)
+	return l
+}
+
+// secretRevu (D11) : lève l'interdit de secret au seul endroit admis, templates[publication].volumes[j].secret valant
+// exactement {secretName} ; ce volume n'est monté que par le gabarit de publication, en lecture seule.
+func secretRevu(spec map[string]any, publication string, s *ConfigSecret, l []string) []string {
+	gabarits, _ := spec["templates"].([]any)
+	for i, x := range gabarits {
+		t, _ := x.(map[string]any)
+		vols, _ := t["volumes"].([]any)
+		for j, y := range vols {
+			v, _ := y.(map[string]any)
+			cle, _ := v["secret"].(map[string]any)
+			if t["name"] == publication && v["name"] == s.Volume && len(v) == 2 && len(cle) == 1 && cle["secretName"] == s.SecretName {
+				l = slices.DeleteFunc(l, func(m string) bool { return m == fmt.Sprintf("spec.templates[%d].volumes[%d].secret interdit", i, j) })
+			}
+		}
+		ct, _ := t["container"].(map[string]any)
+		montages, _ := ct["volumeMounts"].([]any)
+		for _, y := range montages {
+			if m, _ := y.(map[string]any); m["name"] == s.Volume && (t["name"] != publication || m["readOnly"] != true) {
+				l = append(l, fmt.Sprintf("gabarit %v : volume %s monté hors publication ou en écriture", t["name"], s.Volume))
+			}
+		}
+	}
 	return l
 }

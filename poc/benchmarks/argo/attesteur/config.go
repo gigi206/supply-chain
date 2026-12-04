@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"strings"
 )
 
 // Config : liste revue. Elle vit hors de l'espace de build et tient lieu de trusted_task.
@@ -28,12 +29,19 @@ type ConfigModele struct {
 	} `json:"source"`
 	Publication string                 `json:"publication"` // étape dont le message de fin porte le digest
 	Etapes      map[string]ConfigEtape `json:"etapes"`      // étapes attendues, ni plus ni moins
+	Secret      *ConfigSecret          `json:"secret"`      // seul volume secret admis, dans la seule étape de publication (D11)
 	exprs       map[string]*regexp.Regexp
 }
 
 type ConfigEtape struct {
-	RuntimeClass string `json:"runtimeClass"`
-	Privilegie   bool   `json:"privilegie"` // admis seulement avec runtimeClass
+	RuntimeClass string   `json:"runtimeClass"`
+	Privilegie   bool     `json:"privilegie"` // admis seulement avec runtimeClass
+	Entrees      []string `json:"entrees"`    // variables qui passent une référence épinglée à l'étape, dans l'ordre de l'énoncé
+}
+
+type ConfigSecret struct {
+	Volume     string `json:"volume"`
+	SecretName string `json:"secretName"`
 }
 
 var (
@@ -94,6 +102,17 @@ func (c *Config) preparer() error {
 			if x.Privilegie && x.RuntimeClass == "" {
 				return fmt.Errorf("modèle %s, étape %s : privilégiée sans runtimeClass", nom, e)
 			}
+			// Les noms réservés échappent à la comparaison avec le gabarit (envDuGabarit) : jamais une entrée.
+			vues := map[string]bool{}
+			for _, v := range x.Entrees {
+				if v == "" || strings.HasPrefix(v, "ARGO_") || v == "TRACEPARENT" || v == "TRACESTATE" || vues[v] {
+					return fmt.Errorf("modèle %s, étape %s : entrée %q vide, réservée ou en double", nom, e, v)
+				}
+				vues[v] = true
+			}
+		}
+		if s := m.Secret; s != nil && (s.Volume == "" || s.SecretName == "" || m.Etapes[m.Publication].Privilegie) {
+			return fmt.Errorf("modèle %s : secret incomplet, ou étape de publication privilégiée", nom)
 		}
 		c.Modeles[nom] = m
 	}

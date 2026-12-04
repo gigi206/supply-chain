@@ -145,6 +145,15 @@ Chaque jalon a un seuil, un retour arrière et une estimation **proposée**, à 
 | 7 | **Bascule du déclencheur** de `sample-app` | 20 constructions d'affilée attestées, sur un dépôt Forgejo **d'essai** (un Workflow par commit : 20 commits sur `main` de `sample-app` feraient aussi 20 constructions Tekton) ; puis la tête de `sample-app` ; pas d'attente de calendrier | Rattrapage de Tekton réactivé | 2 h |
 | 8 | **Retrait de Tekton** (D9) | Plus rien ne le lit : porte, replay, alertes, KPI, rpm, deb | Réinstallation par `rejeu.sh` | à estimer après D9 |
 
+**Jalon 1a : seuil atteint à sec le 04/12/2026 (08:42 UTC)**, pour l'évaluation seulement (D1 = (a)) ; détail dans le [README du banc](../../poc/benchmarks/argo/README.md), passes A et B. Ce qui est fait :
+- idempotence par invocation, et versions observées (attesteur 0.3.0) ;
+- entrées épinglées du modèle revu dans `resolvedDependencies`, reconnues par `est_entree` de la 10, sauf `construire-image` ;
+- Secret de publication admis par son nom et son `secretName` ;
+- modèle `sample-app-v1` jugé sur un banc synthétique ;
+- 245 tests, 136 mutations sur 136, captures a et b rejouées.
+
+Restent hors de 1a : la règle `argo-pods` (jalon 1c), la 10 (jalon 6, D8) et toute forme réelle de pod de `sample-app-v1` (jalons 2 à 4).
+
 **Arrêt.** Jalon 2 en échec sur le volume projeté : un seul essai de plus, le mode sans `init` d'Argo (bêta, désactivé par défaut), qui change la forme des pods donc l'attesteur et les règles. S'il échoue aussi : repli hybride. Jalon 4 sans le même digest : arrêt et diagnostic avant le jalon 5.
 
 ## Correspondance avec les 8 tests de docs/01

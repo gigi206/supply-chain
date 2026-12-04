@@ -178,9 +178,9 @@ func TestCaptures(t *testing.T) {
 		if r.Digest != "sha256:09fccf18f2ea73222d8b491e47af6bfe1a41dea7d2e6de00eb4f1914ef048ce8" {
 			t.Errorf("%s : %s", p, r.Digest)
 		}
-		// PA3 : version de l'exécuteur observée dans les pods, plus de version d'Argo prise dans la configuration
+		// PA3 : version de l'exécuteur observée dans les pods, plus de version d'Argo prise dans la configuration (0.3.0 : passe B)
 		b, _ := json.Marshal(r.Provenance)
-		if !strings.Contains(string(b), `"version":{"argoexec":"sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00","attesteur":"0.2.0"}`) ||
+		if !strings.Contains(string(b), `"version":{"argoexec":"sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00","attesteur":"0.3.0"}`) ||
 			strings.Contains(string(b), "argo-workflows") {
 			t.Errorf("%s : builder.version inattendu", p)
 		}

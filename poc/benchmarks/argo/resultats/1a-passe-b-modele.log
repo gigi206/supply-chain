@@ -1,0 +1,12 @@
+2026-12-04T08:36:03Z verifier-sample-app.py
+OK   testdata/sample-app-v1.json = conversion du YAML (14498 octets, sha256 58b786175f9b20bf…)
+OK   Dockerfile de construire = poc/bricks/04-hermetic-repro/Dockerfile (sha256 d56985c19fe26f361b824ac7de71b88590310356fcbba0bc4842323c200b0619)
+OK   le sha256 contrôlé par l'étape est celui du Dockerfile
+OK   sha256 égal à celui du journal r3 de la 10 pour f5e6bcb0
+OK   aucune expression {{…}} dans les commandes et arguments (0 trouvée(s))
+OK   pas de ttlStrategy
+OK   pas de gabarit script
+OK   publication sous argo/ : ['sc-stockage.poc.test:5000/argo/sample-app']
+OK   construire sous Kata par son podSpecPatch
+OK   un seul volume secret, dans publier
+2026-12-04T08:36:03Z bilan : 0 KO

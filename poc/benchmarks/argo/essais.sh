@@ -15,6 +15,8 @@ mkdir -p "$C"
 modele() { # le JSON des tests est bien celui du modèle relu par un humain
   yq -o json modeles/banc-v1.yaml | jq -S . > "$C/banc-v1.json"
   cmp "$C/banc-v1.json" attesteur/testdata/banc-v1.json && echo "OK   testdata/banc-v1.json = modeles/banc-v1.yaml"
+  yq -o json modeles/sample-app-v1.yaml | jq -S . > "$C/sample-app-v1.json"   # jalon 1a, passe B
+  cmp "$C/sample-app-v1.json" attesteur/testdata/sample-app-v1.json && echo "OK   testdata/sample-app-v1.json = modeles/sample-app-v1.yaml"
   for p in a b; do for f in workflow modele pods; do cmp "resultats/captures-$p/$f.json" "attesteur/testdata/captures-$p/$f.json"; done; done && echo "OK   testdata/captures-* = resultats/captures-*"
 }
 case ${1:-} in
