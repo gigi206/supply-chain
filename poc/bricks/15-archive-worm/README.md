@@ -311,7 +311,9 @@ Accord : « Lance J6 », réponse du propriétaire à 2026-12-04T20:35:56Z. Scri
 - **Deux contrôles en échec, défaut de conception de l'essai** : l'administrateur ne peut pas **lire** les objets déposés par `ecrivain` (propriété d'objet S3) ; sa vérification de lecture (C4, C5) n'a pas pu se faire. La survie de la version malgré ses essais est établie par ses refus et par les 132 lignes d'accès de RGW, qui recoupent le plan.
 - Clés jamais imprimées, fichiers d'accès effacés, port-forward arrêté.
 
-**Suite** : J7 (audit dans Grafana, puis retrait).
+- Contournements de B9 **essayés d'après leur seul intitulé** (avis non lus) ; non essayés, réserves de l'ADR 0006 : règle de cycle de vie, suspension du versionnement, modification de la configuration du verrou.
+
+**Suite** : J7, audit dans Grafana **avant** tout retrait. **Constat (lu en local, sur la 19b, sans la rouvrir)** : `sc-stockage` ne porte pas le rôle « noeud » d'Alloy (`journalisation.sh`, ligne 262) ; les journaux des pods de ce nœud, dont les 132 lignes d'accès de RGW, ne partiraient pas vers Loki ; seuls les Events Kubernetes et le journal système y vont. [Prédictions D0 à D6](resultats/j7-predictions.md) écrites avant la question : lecture de Loki (comptes, témoin de sélecteur), auteur dans les lignes d'accès, et extension proposée (`pods.alloy` seul sur `sc-stockage`).
 
 ## Décisions du propriétaire
 
