@@ -51,3 +51,5 @@
 15 relevé Rook passage fait	2026-12-04T16:37:00Z	fin du journal signatures, code 0
 15 relevé Rook résultats écrits	2026-12-04T16:37:58Z	prédictions, README, docs/03 (ligne 40 en place), index des ADR, statut racine
 15 relevé Rook, côté cluster lu dans le dépôt	2026-12-04T16:41:07Z	Pod Security, Kyverno (images-zot-par-digest, limites), nœuds ; bornes du relevé
+15 corrections du propriétaire (un nœud, SLSA L3)	2026-12-04T16:43:11Z	heure du message dans le journal de la session
+15 recommandation proposée	2026-12-04T16:47:00Z	Rook maintenant, une seule VM ensuite
