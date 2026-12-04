@@ -937,3 +937,16 @@ Seul repère écrit : 1 875 m demandés sur 4 000 allouables, le 06/11/2026, ava
 D'après la lecture, trois objets restent inchangés : `limites.tsv`, `espaces-sans-politique` et les politiques d'hôte de Cilium. Les quatre politiques Cilium sont neuves, dans des espaces neufs.
 
 Reste la passe C : trier les lectures à l'échelle du cluster dans les scripts de l'autre session, dont la couverture de `h5_sec` (l. 404 à 451). Le seuil du 1c sera déclaré après.
+
+**Additif du 04/12/2026 (11:28:25 UTC), après la relecture du conseiller.** La liste des écarts ne change pas.
+- **`construire` gagne aussi le DNS.** La politique de `builds-argo` donne la clause `kube-dns` à toutes les étapes. `construire` gagne donc le DNS, Zot et Forgejo, et non Zot et Forgejo seulement, alors que D5 ne concède que l'API. Où `kube-dns` transmet les noms hors du cluster n'est pas lu : `valeurs-coredns.yaml` de la 08b ne porte aucune entrée `poc.test`. `reseau.yaml` et l'ADR sont corrigés ; le texte de B2 ci-dessus reste tel quel.
+- **Les politiques de l'attesteur et du rattrapage sélectionnent maintenant tout leur espace** (`endpointSelector: {}`) ; elles sélectionnaient par étiquette `app`. Sous `policyEnforcementMode: default`, un autre pod de ces espaces, qu'aucune politique ne sélectionnerait, garderait toute sa sortie.
+  - C'est la forme de scan, porte, horodatage et du banc.
+  - La NetworkPolicy `rattrapage` de `declencheurs` sélectionne par étiquette parce que l'EventListener vit dans le même espace ; ce n'est pas le cas ici.
+  - L'entrée `from` de la NetworkPolicy d'OpenBao garde son filtre `app: attesteur`.
+- **Les 1 875 m ne sont pas une mesure datée.** Le chiffre est écrit en dur dans `durcissement.sh` (l. 425) et dans l'en-tête de `limites.tsv`. `h5_sec` l'imprime le 06/11/2026 (journal ouvert à 19:18:29 UTC), et le README de la 08c ne le cite pas. Son origine n'est pas retrouvée.
+- **Les 100 m du contrôleur sont la valeur du banc**, et non la valeur amont : `deploiement/argo.yaml` les pose, écrit le 24/11/2026. Le Deployment de `namespace-install.yaml` (`acf23714…`) n'a pas de `resources`. Il a en revanche une sonde de vie, que le banc n'a pas reprise.
+- **Aucune sonde du kubelet dans les trois manifestes de service** (contrôleur, attesteur, rattrapage) : l'entrée vide des quatre politiques ne laisse donc aucune exception à lire.
+- **Précédents, plus exactement.**
+  - DNS : scan, horodatage et porte joignent OpenBao ou Zot par leur nom ; le rattrapage de Tekton joint ainsi Forgejo.
+  - Zot : la mesure de la 07a montre `builds/scan/**` qui remplace `builds/**`. Celle de la 07b montre `builds/vex/**` qui remplace à la fois `builds/**` et `**`, puisque `poc-ecriture` figure dans les deux. Pour `argo/**`, seul `**` est en concurrence : c'est la mesure de la 07b qui vaut.

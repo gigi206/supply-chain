@@ -7,6 +7,10 @@
 # Aucun précédent mesuré pour un pod autorisé de sc-build vers l'API : espaces-sans-politique accorde aussi « cluster », et le
 # rattrapage de Tekton tourne en zone de confiance. Jalon 2 pour le pod de construction, jalon 3 pour les autres.
 # Ces espaces restent hors d'espaces-sans-politique, comme builds, porte, openbao et declencheurs (en-tête de ce fichier, 08c).
+# Chaque politique sélectionne tout son espace (endpointSelector: {}), comme scan, porte, horodatage et le banc : sous
+# policyEnforcementMode default, un pod qu'aucune politique ne sélectionne garde toute sa sortie. La NetworkPolicy rattrapage de
+# declencheurs (08) sélectionne par étiquette parce que l'EventListener vit dans le même espace ; rien de tel ici (additif de B2).
+# Aucune sonde du kubelet dans les trois manifestes de service : ingress vide sans exception lue.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -23,8 +27,8 @@ spec:
   - toEntities: [kube-apiserver]
 ---
 # Attesteur : l'API (lecture de builds-argo), OpenBao (signature Transit), Zot (lecture des images, écriture des bundles). DNS pour
-# openbao.openbao.svc et sc-stockage.poc.test : les politiques du service qui joignent OpenBao ou Zot par leur nom ont toutes
-# cette clause (scan, horodatage, porte, rattrapage).
+# openbao.openbao.svc et sc-stockage.poc.test : les politiques du service qui joignent OpenBao, Zot ou Forgejo par leur nom ont
+# toutes cette clause (scan, horodatage et porte pour OpenBao ou Zot ; rattrapage pour Forgejo).
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -32,9 +36,7 @@ metadata:
   namespace: attesteur
 spec:
   description: "Attesteur : API, OpenBao en 8200, Zot en 5000, DNS ; aucune entrée"
-  endpointSelector:
-    matchLabels:
-      app: attesteur
+  endpointSelector: {}
   enableDefaultDeny:
     ingress: true
     egress: true
@@ -71,9 +73,7 @@ metadata:
   namespace: declencheurs-argo
 spec:
   description: "Rattrapage d'Argo : API, Forgejo en 3000, DNS ; aucune entrée"
-  endpointSelector:
-    matchLabels:
-      app: rattrapage
+  endpointSelector: {}
   enableDefaultDeny:
     ingress: true
     egress: true
@@ -97,8 +97,10 @@ spec:
 # Pods des Workflows. init et wait parlent à l'API dans chaque pod, et le conteneur principal partage leur réseau : chaque étape
 # a donc l'API (ADR 0008, « Ce qui régresse », point 2, et D5). Les pods de sample-app-v1 ne portent que les étiquettes
 # workflows.argoproj.io/workflow et completed (captures-b) : rien ne distingue une étape. Cette politique accorde donc l'union de
-# ce que demande sample-app-v1 à toutes ses étapes : Forgejo pour sources, Zot pour entrees et publier. Elle ouvre ainsi Zot et
-# Forgejo à construire aussi, privilégié sous Kata, là où construire-image n'a aucun réseau en service (construction-sans-sortie).
+# ce que demande sample-app-v1 à toutes ses étapes : Forgejo pour sources, Zot pour entrees et publier, DNS. Elle ouvre ainsi le
+# DNS, Zot et Forgejo à construire aussi, privilégié sous Kata, là où construire-image n'a aucun réseau en service
+# (construction-sans-sortie). Où kube-dns transmet les noms hors du cluster : non lu (valeurs-coredns.yaml de la 08b ne porte
+# aucune entrée poc.test).
 # Point ouvert pour D5 (README du banc, passe B2) ; la sélection par étape demande un modèle révisé.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
