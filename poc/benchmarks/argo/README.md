@@ -623,3 +623,23 @@ Code : [`fermeture-native.sh`](fermeture-native.sh), [`rattrapage/`](rattrapage/
 - Un Workflow en échec sur la tête n'est jamais relancé : il faut le supprimer à la main, comme sous Tekton.
 - Jalon 1c : lier le nom au commit dans l'admission ; ajouter le modèle à la liste de `argo-workflows` ; écrire le manifeste du rattrapage (CronJob, droits, Cilium).
 - Portée : un seul module sans dépendance transitive ; téléchargement depuis l'hôte, pas depuis le cluster.
+
+**Additif du 04/12/2026 (09:24:57 UTC), après la relecture du conseiller** (aucune mesure relancée, aucun verdict changé) :
+- **`web/dist` et la source viennent de la 03, avec Hermeto.**
+  - `build-apres/web/dist` a été construit hors ligne par `bench.sh` de la 03, depuis le préfetch npm de Hermeto (`fetch-deps` gomod et npm, puis `inject-files`).
+  - La source copiée porte deux fichiers réécrits par `inject-files` : `web/package.json` et `web/package-lock.json` diffèrent de `poc/sample-app` de ce dépôt (comparés ce jour ; les 10 autres fichiers sont égaux).
+  - Le binaire n'embarque que `web/dist` (`//go:embed all:web/dist`), et l'image finale ne contient que le binaire.
+
+  « Une fermeture où Hermeto n'entre pas » ne vaut donc que pour Go. `web/dist`, seconde entrée de l'image, reste produit avec Hermeto, comme dans le service, où c'est un intrant produit sur l'hôte (README de la 03). La mesure ne montre pas que `go mod download` remplace Hermeto.
+- **RT6 porte sur le nom et la spec**, pas sur le label du corps : le Workflow synthétique n'a pas de label. L'attesteur ne lit les labels et annotations que sur les pods (`evaluer.go`, l. 275 et 284).
+- **RT7 : gardes non mutées.** La borne de la boucle `JOINT` (une mutation y bouclerait sans fin), le délai des clients, le plancher TLS et le plafond de lecture ne sont pas mutés.
+- **Règles relues pour le nom `sample-app-<commit>`, rien d'exécuté** :
+  - `argo-resultats` (`admission/regles.yaml`, l. 119-132) prend le nom du Workflow dans le label `workflows.argoproj.io/workflow`, exige un pod préfixé par ce nom, puis un résultat nommé `<workflow>-<dernier segment du nom du pod>`. Le commit n'a pas de tiret. Pour un pod `sample-app-<commit>-construire-<hash>`, le dernier segment est le hash, et le nom attendu est `sample-app-<commit>-<hash>`, l'identifiant de nœud d'Argo, nom du Workflow suivi du hash (`pod_name.go`). La dérivation tient à la lecture.
+  - `argo-resultats` et `argo-workflows` visent encore l'espace `builds`. `argo-workflows` attend aussi le compte `declencheurs:declencheur`. Le corps vise `builds-argo`, et le compte du rattrapage n'est pas écrit : à adapter au jalon 1c.
+  - Un pod de `sample-app-<commit>` fait environ 73 caractères. Argo en admet 253 (`pod_name.go`), mais la forme réelle n'est pas mesurée avant le jalon 4.
+- **D6 : ce que la réponse change.** Dans le périmètre décidé (D1 = (a) : 1c, puis l'essai Kata du jalon 2), seul le jalon 1c consommerait la réponse, et seulement si un Workflow de préfetch séparé était retenu. Il ajouterait :
+  - un second modèle ;
+  - un chemin Zot ;
+  - une sortie vers `proxy.golang.org` dans les politiques Cilium.
+
+  Une étape avec réseau dans le Workflow de construction retirerait l'entrée épinglée que la passe B du jalon 1a vient d'inscrire. Rien de cela ne fait de `go mod download` un remplaçant de Hermeto : Go seul, un module, sans SBOM ; la piste de l'ADR 0009 recoupe la question.

@@ -57,9 +57,9 @@ Noms proposés : espaces `argo`, `builds-argo`, `declencheurs-argo`, `attesteur`
 | Orchestration | Tekton Pipelines | Argo Workflows, contrôleur seul, sans `argo-server` | kind |
 | Provenance | Chains | Attesteur | kind |
 | Tâches approuvées | Trusted Resources et `trusted_task` | Digest du modèle dans la liste de l'attesteur, plus pods jugés un à un | kind |
-| Déclenchement | EventListener, HMAC, anti-rejeu, rattrapage | Rattrapage seul, adapté (il relit déjà `main` chaque minute) | à écrire |
+| Déclenchement | EventListener, HMAC, anti-rejeu, rattrapage | Rattrapage seul, adapté (il relit déjà `main` chaque minute) | à écrire ; écrit et testé à sec au jalon 1b (04/12/2026) |
 | Admission | Kyverno | Règles natives, ou Kyverno (D3) | 73 cas sur l'API server (natif), au CLI (les deux) |
-| Dépendances | Hermeto | `go mod download` natif (D6) | à mesurer |
+| Dépendances | Hermeto | `go mod download` natif (D6) | à mesurer ; mesuré à sec au jalon 1b (04/12/2026), Go seul |
 | Porte | Conforma | `cosign` et Rego (D7) | hors cluster et kind |
 | Horodatage | CronJob qui réémet des bundles | Jeton RFC 3161 dans le bundle de l'attesteur (D10) | à écrire |
 | Construction | BuildKit, pod Kata privilégié | Le même, sous Argo | **non mesuré, jalon 2** |
@@ -160,7 +160,7 @@ Restent hors de 1a : la règle `argo-pods` (jalon 1c), la 10 (jalon 6, D8) et to
 - rattrapage écrit pour Argo (Workflow `sample-app-<commit>`, sans TTL) : il ne recrée pas un Workflow présent, quelle que soit sa phase ; un effacement fait tomber la garantie (témoin) ;
 - 42 tests et 26 mutations sur 26 pour le rattrapage ; attesteur inchangé (0.3.0).
 
-D6 reste à trancher : la mesure ne dit pas où le téléchargement tournerait sous Argo, et une fermeture native demande un modèle révisé (digest `31553c4f…` au lieu de `74c265e7`). Restent hors de 1b : la purge, le lien entre le nom et le commit dans l'admission, le manifeste du rattrapage (jalon 1c).
+`web/dist`, seconde entrée de l'image, reste produit avec Hermeto (npm), comme dans le service : la mesure ne vaut que pour Go. D6 reste à trancher : la mesure ne dit pas où le téléchargement tournerait sous Argo, et une fermeture native demande un modèle révisé (digest `31553c4f…` au lieu de `74c265e7`). Restent hors de 1b : la purge, le lien entre le nom et le commit dans l'admission, le manifeste du rattrapage (jalon 1c).
 
 **Arrêt.** Jalon 2 en échec sur le volume projeté : un seul essai de plus, le mode sans `init` d'Argo (bêta, désactivé par défaut), qui change la forme des pods donc l'attesteur et les règles. S'il échoue aussi : repli hybride. Jalon 4 sans le même digest : arrêt et diagnostic avant le jalon 5.
 
@@ -172,7 +172,7 @@ D6 reste à trancher : la mesure ne dit pas où le téléchargement tournerait s
 | 2 Spec en ligne | T4 | kind |
 | 3 Statut modifié | T3 ; l'attesteur ignore les sorties | kind |
 | 4 Privilégié hors Kata, `hostPath` | T4, et règles de la 08 | kind, hors Kata |
-| 5 Webhook non signé ou rejoué | Plus de webhook : seul le déclencheur crée (T4), nom dérivé du commit | kind pour la création ; rattrapage à écrire |
+| 5 Webhook non signé ou rejoué | Plus de webhook : seul le déclencheur crée (T4), nom dérivé du commit | kind pour la création ; rattrapage à écrire ; écrit et testé à sec au jalon 1b (04/12/2026) |
 | 6 Sortie réseau | À reformuler (D5) | non joué |
 | 7 Artefact non signé | Signature exigée à part (`cosign/sign/v1`) | hors cluster (PR3) |
 | 8 Horodatage | Au jalon 6 (D10) | à écrire |
