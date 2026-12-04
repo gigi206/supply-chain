@@ -74,3 +74,5 @@
 17 J5 passage	2026-12-03T23:58:24Z	
 17 J5 passé	2026-12-03T23:58:24Z	fin 23:59:22Z, code 0 ; manifeste arrêté par sa garde (verify.md sans registre, <Image URL>) ; texte des lignes Go perdu à l affichage
 17 J5 complément et correction	2026-12-04T00:00:04Z	lignes Go tirées du cache sans requête (j5-options-complement.log) ; affichage de motif et garde du manifeste (image de values.yaml) corrigés avant le second passage de manifeste
+17 J5 manifeste, second passage	2026-12-04T00:00:11Z	
+17 J5 résultats écrits	2026-12-04T00:01:06Z	j5-predictions.md, README, docs/03, statut ; cache effacé

@@ -1,4 +1,8 @@
-# j5-releve.sh manifeste, 2026-12-03T23:59:22Z
-quay.io/cilium/tetragon dans verify.md : 0 ligne(s) ; quay.io dans values.yaml : 6 ligne(s)
-ARRÊT : registre différent de la prédiction P1, aucune requête vers un registre
-# fin manifeste, 2026-12-03T23:59:22Z
+# j5-releve.sh manifeste, 2026-12-04T00:00:11Z
+« <Image URL> » dans verify.md : 3 ligne(s) ; image de l'agent dans values.yaml : quay.io/cilium/tetragon:v1.8.0
+quay.io/cilium/tetragon:v1.8.0 : application/vnd.oci.image.index.v1+json ; digest sha256:5ed9088a1582131d71b06c98e0d549a37a71ae63ab13aabefc7a47553c822a9d
+  variante linux/amd64 sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f 2772 octets 
+  variante linux/arm64 sha256:616ca090f812513508eb1b91e7867a01642ea61ac8a0071536455c0b550ac3eb 2772 octets 
+amd64 : sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f ; contrôle : sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f
+couches : 13 ; somme : 97657124 octets compressés ; configuration sha256:189763672677480d714c762aeb693e129d186597e7d84319c66615c1725ec297
+# fin manifeste, 2026-12-04T00:00:13Z

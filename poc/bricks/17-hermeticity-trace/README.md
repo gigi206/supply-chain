@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon)
+# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 fait)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -225,6 +225,17 @@ Lectures faites le 03/12/2026, après le choix de la variante. **Le nom exact de
 
 **Choix du propriétaire : « Archive sur sc-build (Recommandé) »**, verbatim, réponse à 2026-12-03T23:50:02Z (heure du message dans le journal de la session, tronquée à la seconde), à la question qui portait la recommandation du conseiller. L'image sera importée dans containerd de `sc-build`, dans la même fenêtre que la repose de `kata-essai`, puis retirée avec un contrôle « 0 attendu ». Rien ne sera écrit dans Zot. Ce choix ne vaut que la préparation à sec : la lecture de `verify.md`, le téléchargement, la vérification par cosign, le ssh, le sudo et l'import restent des accords nommés, après des prédictions commitées.
 
+## J5 : nom de l'image, vérification et montages de Tetragon (« Lance J5 (Recommandé) », réponse du propriétaire à 2026-12-03T23:57:29Z)
+
+Prédictions écrites et commitées avant la question, avec un additif après relecture du conseiller ; script [`j5-releve.sh`](j5-releve.sh) commité avant le passage (`bdfc1ff6`). Passage de 23:58:24Z à 23:59:22Z, sous le compte GitHub du propriétaire, puis second passage de l'étape `manifeste` seule, en anonyme sur `quay.io`, le 04/12 de 00:00:11Z à 00:00:13Z ([prédictions et résultats](resultats/j5-predictions.md)). Sept prédictions tenues (P3, P5 à P9), deux en partie (P4, P10), une non tenue (P2), P1 non tenue sur `verify.md` et tenue sur le chart.
+
+- **Image** : `quay.io/cilium/tetragon:v1.8.0`, index OCI `sha256:5ed9088a…`, variante amd64 `sha256:ecd2dc7d…`, 13 couches, **97 657 124 octets compressés**. Le chart la nomme par étiquette, sans digest.
+- **Vérification** : identité exacte du workflow de release (`build-images-releases.yml@refs/tags/<release tag>`), émetteur OIDC de GitHub Actions, donc sans clé : elle joindra Sigstore.
+- **Forme du chart** : `hostNetwork: true`, montages `hostPath` (`/proc` de l'hôte sur `/procRoot`, `/sys/fs/bpf`, `/var/run/cilium`, `/var/run/tetragon`), pas de `hostPID`, agent **non privilégié** par défaut avec une capacité, et un conteneur d'initialisation privilégié qui monte bpffs. Aucune de ces formes n'est admissible sous `kata` en service (champs `host*`). L'agent a `--procfs` (défaut `/proc/`), `--btf`, `--enable-k8s-api` et `--enable-cri` ; leurs valeurs par défaut, sauf `--procfs`, ne sont pas lues.
+- **Écarts** : garde de `manifeste` remplacée après le premier passage (commitée avant le second) ; texte des lignes Go perdu à l'affichage, repris du cache sans requête.
+
+Rien n'est téléchargé ni vérifié. La question suivante portera sur le téléchargement de l'image et sa vérification par cosign.
+
 ## Décisions
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -244,3 +255,4 @@ Lectures faites le 03/12/2026, après le choix de la variante. **Le nom exact de
 | 2026-12-03T23:02:25Z | « Lis l'attente » | Pour les mises à jour du 04/12 : « Lis l'attente » (Recommandé), « Suspends les trois », ou « Laisse en l'état » ? | Lecture faite : aucun paquet en attente sur les trois VM (listes locales) ; condition de suspension non remplie, aucun minuteur touché |
 | 2026-12-03T23:25:09Z | « Variante kube-system (Recommandé) » | Brique 17 : dans quel espace fait-on l'essai de Tetragon dans l'invité Kata ? […] | Variante `kube-system` retenue, à sec, recommandée par le conseiller : pod d'essai sous `kata-essai` dans `kube-system`, aucune politique changée ; il porte les contraintes de `builds` et son jumeau est jugé en dry-run avant tout passage ; origine de l'image à poser à part |
 | 2026-12-03T23:50:02Z | « Archive sur sc-build (Recommandé) » | Brique 17 : d'où vient l'image de Tetragon pour l'essai dans kube-system ? […] | Archive importée sur `sc-build` retenue, à sec, recommandée par le conseiller ; rien dans Zot ; retrait contrôlé |
+| 2026-12-03T23:57:29Z | « Lance J5 (Recommandé) » | Je lance J5 de la brique 17 ? C'est un relevé à distance en lecture seule de Tetragon v1.8.0 […] | J5 fait : image `quay.io/cilium/tetragon:v1.8.0` (amd64 `ecd2dc7d…`, 97 657 124 octets), vérification sans clé par identité exacte, chart en `hostNetwork` avec montages de l'hôte |
