@@ -227,7 +227,7 @@ Lectures faites le 03/12/2026, après le choix de la variante. **Le nom exact de
 
 ## J5 : nom de l'image, vérification et montages de Tetragon (« Lance J5 (Recommandé) », réponse du propriétaire à 2026-12-03T23:57:29Z)
 
-Prédictions écrites et commitées avant la question, avec un additif après relecture du conseiller ; script [`j5-releve.sh`](j5-releve.sh) commité avant le passage (`bdfc1ff6`). Passage de 23:58:24Z à 23:59:22Z, sous le compte GitHub du propriétaire, puis second passage de l'étape `manifeste` seule, en anonyme sur `quay.io`, le 04/12 de 00:00:11Z à 00:00:13Z ([prédictions et résultats](resultats/j5-predictions.md)). Sept prédictions tenues (P3, P5 à P9), deux en partie (P4, P10), une non tenue (P2), P1 non tenue sur `verify.md` et tenue sur le chart.
+Prédictions écrites et commitées avant la question, avec un additif après relecture du conseiller ; script [`j5-releve.sh`](j5-releve.sh) commité avant le passage (`bdfc1ff6`). Passage de 23:58:24Z à 23:59:22Z, sous le compte GitHub du propriétaire, puis second passage de l'étape `manifeste` seule, en anonyme sur `quay.io`, le 04/12 de 00:00:11Z à 00:00:13Z ([prédictions et résultats](resultats/j5-predictions.md)). Six prédictions tenues (P3, P5 à P9), deux en partie (P4, P10), une non tenue (P2), P1 non tenue sur `verify.md` et tenue sur le chart.
 
 - **Image** : `quay.io/cilium/tetragon:v1.8.0`, index OCI `sha256:5ed9088a…`, variante amd64 `sha256:ecd2dc7d…`, 13 couches, **97 657 124 octets compressés**. Le chart la nomme par étiquette, sans digest.
 - **Vérification** : identité exacte du workflow de release (`build-images-releases.yml@refs/tags/<release tag>`), émetteur OIDC de GitHub Actions, donc sans clé : elle joindra Sigstore.

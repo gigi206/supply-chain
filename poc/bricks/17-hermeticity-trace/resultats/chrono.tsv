@@ -76,3 +76,4 @@
 17 J5 complément et correction	2026-12-04T00:00:04Z	lignes Go tirées du cache sans requête (j5-options-complement.log) ; affichage de motif et garde du manifeste (image de values.yaml) corrigés avant le second passage de manifeste
 17 J5 manifeste, second passage	2026-12-04T00:00:11Z	
 17 J5 résultats écrits	2026-12-04T00:01:06Z	j5-predictions.md, README, docs/03, statut ; cache effacé
+17 J6 prédictions écrites	2026-12-04T00:04:23Z	vérification par cosign avant téléchargement, chaîne index -> amd64, archive comme rke2.sh ; retouches de J5 (compte six) ; question à poser
