@@ -34,7 +34,7 @@ Dossier de travail : `~/.cache/supply-chain-poc/17/j6` (pas le scratchpad, qui e
 
 ## Résultats (« j6 mais on peut compact avant ? », 2026-12-04T00:06:06Z)
 
-Script [`j6-releve.sh`](../j6-releve.sh) commité avant le passage (`cf4d8d33`). Passage de 08:18:44Z à 08:18:56Z le 04/12, **code 0**, journal [`j6-releve.log`](j6-releve.log). Six prédictions tenues sur six.
+Script [`j6-releve.sh`](../j6-releve.sh) commité avant le passage (`cf4d8d33`). Passage de 08:18:44Z à 08:18:56Z le 04/12, **code 0**, journal [`j6-releve.log`](j6-releve.log). Cinq prédictions tenues (Q1 à Q5, Q3 au sens lu) ; Q6 tenue en Mo décimaux seulement, l'unité n'étant pas fixée par la prédiction.
 
 | N° | Verdict | Ce qui est lu |
 |---|---|---|
@@ -43,8 +43,10 @@ Script [`j6-releve.sh`](../j6-releve.sh) commité avant le passage (`cf4d8d33`).
 | Q3 | **Tenue, au sens lu** | `cosign verify` sur la variante amd64 `ecd2dc7d…` : code 10, « no signatures found ». Selon la branche fixée d'avance, cela ne prouve pas que la variante n'a aucune signature. Le résultat n'arrête rien : la variante amd64 est rattachée à la signature par l'index signé qui la cite (Q4) |
 | Q4 | **Tenue** | L'index relu par digest a un sha256 recalculé égal à Q1 (`application/vnd.oci.image.index.v1+json`, 2 entrées) ; il cite `ecd2dc7d…` pour linux/amd64 (et `616ca090…` pour linux/arm64) |
 | Q5 | **Tenue** | `crane pull --format oci` par digest : 15 blobs (13 couches, la configuration `18976367…`, le manifeste), chacun de sha256 égal à son nom ; 13 couches, **97 657 124 octets**, comme J5 ; chaque blob cité par le manifeste est présent |
-| Q6 | **Tenue** | Archive annotée `quay.io/cilium/tetragon:v1.8.0` et `quay.io/cilium/tetragon@sha256:ecd2dc7d…`, tar reproductible : **97 679 360 octets** (97,7 Mo, soit 93,2 Mio), sha256 `bf5fbd966c0addf04e35d247674eef0ce2b164607fec6943734d8601fbe73cba` |
+| Q6 | **Tenue en Mo décimaux, unité non fixée par la prédiction** | Archive annotée `quay.io/cilium/tetragon:v1.8.0` et `quay.io/cilium/tetragon@sha256:ecd2dc7d…`, tar aux options de reproductibilité (`--sort=name --mtime=@0`, propriétaires à 0) : **97 679 360 octets**, soit 97,7 Mo décimaux, dans la fourchette, mais 93,2 Mio, sous la borne de 95, et `rke2.sh` comme `cilium.sh` affichent `du -m` (Mio) sous le libellé « Mo » ; sha256 `bf5fbd966c0addf04e35d247674eef0ce2b164607fec6943734d8601fbe73cba` |
 
-**Configuration de cosign** : la racine TUF de Sigstore a été écrite sous le `TUF_ROOT` de J6 (`tuf-repo-cdn.sigstore.dev`, environ 19 Ko), effacé après lecture. Dans `~/.sigstore`, aucun fichier n'a été modifié après 08:18:00Z (compte : 0).
+**Configuration de cosign** (relevés hors script, après le passage, non journalisés) : la racine TUF de Sigstore a été écrite sous le `TUF_ROOT` de J6 (`tuf-repo-cdn.sigstore.dev`, 19 625 octets), effacé après lecture. Dans `~/.sigstore`, aucun fichier n'a été modifié après 08:18:00Z (compte : 0).
+
+**Limite** : le journal garde le code de retour de cosign et les champs de la signature (type, digest, sujet, émetteur, ref, commit), pas la liste des contrôles que cosign affiche (journal de transparence, chaîne du certificat). Cette liste est partie avec les fichiers bruts effacés ; la relire demanderait une nouvelle requête externe, non faite.
 
 **Ce qui reste** : l'archive est gardée dans `~/.cache/supply-chain-poc/17/j6/tetragon-amd64.tar` jusqu'à l'import sur `sc-build`. Le layout, l'index, les sorties de cosign et la configuration vide sont effacés. La reproductibilité de l'archive n'est pas mesurée (un seul tar).
