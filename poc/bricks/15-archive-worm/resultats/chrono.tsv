@@ -57,3 +57,5 @@
 15 essai Rook préparé à sec	2026-12-04T16:48:41Z	K1 à K5, J6, J7
 15 K1 prédictions	2026-12-04T16:48:55Z	L1 à L8, avant la question
 15 correction pods-isolation et K1 complété	2026-12-04T16:52:39Z	lectures ajoutées (pods de sc-stockage, réseau, quotas, disques, udev, tailles d images, code de Rook), L9 à L12
+15 K1 accord	2026-12-04T17:24:58Z	« Lance », heure du message dans le journal de la session
+15 K1 script	2026-12-04T17:25:59Z	k1-lecture.sh
