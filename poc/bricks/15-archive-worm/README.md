@@ -1,0 +1,91 @@
+# Brique 15 : archive WORM (cadrage à sec, ouverte le 04/12/2026)
+
+Seuil (README racine, ligne 135) : « Suppression refusée ; ADR 0006 ». Estimation : 2 pw (règle des 2× : 4 pw).
+
+## Ouverture
+
+Ouverte le 04/12/2026 sur « Brique 15 (Recommandé) », verbatim. C'est la réponse du propriétaire, à 2026-12-04T14:54:03Z (heure du message dans le journal de la session, tronquée à la seconde), à la question « Quelle brique de 2c ouvre-t-on ensuite, en cadrage à sec seulement (pas de téléchargement, ni de cluster, ni de VM) ? ». Choix proposés : 15 (recommandée, relue par le conseiller) et 16. La 13b est restée hors des choix : elle est en attente sur la parole du propriétaire.
+
+Cette réponse choisit la brique et un **cadrage à sec**, rien de plus. Elle ne vaut :
+
+- ni téléchargement, ni requête externe ;
+- ni installation ;
+- ni VM, ni action sur une VM ;
+- ni pod, ni Job dans le cluster ;
+- ni signature ;
+- ni écriture dans le vrai Zot ;
+- ni mise en service.
+
+Elle ne tranche aucun des points ouverts plus bas.
+
+Le temps passé est relevé dans [`chrono.tsv`](resultats/chrono.tsv), pour que la règle des 2× puisse être jugée.
+
+## Le seuil à la lettre, face à l'existant (lu, non mesuré ici)
+
+| Seuil | État lu sur cette branche | Source |
+|---|---|---|
+| Archive WORM (nom de la brique) | **Absente.** Aucun dossier, aucun service, aucune ligne dans `mise.toml` pour un stockage objet. Le doc 02 la dessine en aval de Zot (« ZOT --> WORM »), dans la zone Stockage. Le stockage en place est celui de l'ADR 0001 : Forgejo et Zot en services systemd sur `sc-stockage` | [doc 02](../../../docs/02-architecture.md), lignes 41 et 80 ; [ADR 0001](../../../docs/adr/0001-runtime-isolation.md), ligne 125 |
+| « Suppression refusée » | **Non mesuré, et non défini.** Ni l'auteur de la suppression refusée (compte d'écriture, administrateur du stockage, root de l'hôte), ni l'objet (effacement, écrasement, rétention raccourcie), ni la durée ne sont écrits. Le doc 00 note que le mode governance d'Object Lock « peut être contourné », d'où le mode compliance | README racine, ligne 135 ; [doc 00](../../../docs/00-etude-existant.md), ligne 244 |
+| Durée | **10 ans** pour les artefacts, les attestations, les sources GPL et les bases de vulnérabilités datées. Le test de restauration est renvoyé à la brique 12 (phase 4) | [docs/01](../../../docs/01-exigences.md), ligne 104 ; README racine, ligne 139 |
+| ADR 0006 | **À rédiger.** Question posée : « Ceph hors cluster ou S3 Object Lock compliance », décision attendue en fin de 2c | [index des ADR](../../../docs/adr/README.md), ligne 11 ; [doc 02](../../../docs/02-architecture.md), ligne 244 |
+
+## Candidats (lus au doc 00 et au doc 04, relevé du 28/10/2026)
+
+| Candidat | Verdict au doc 04 | Lu au doc 00 |
+|---|---|---|
+| **Ceph** (`ceph/ceph`), hors du cluster de build | **« À surveiller (Scorecard < 6) »** : 4,6 (doc 04, lignes 63 et 134) | « lourd » ; option de l'ADR 0006 (ligne 244) |
+| **S3 Object Lock, mode compliance, hors site** | Pas d'entrée : aucun fournisseur nommé | Option de l'ADR 0006 (ligne 244) |
+| SeaweedFS | « À surveiller, hors chemin critique » (ligne 135) | Bus factor ~1 et failles Critical ; « repli léger » (ligne 245) |
+| Garage | Pas d'entrée | Écarté : sans Object Lock (ligne 245) |
+| MinIO | **« Risqué → interdit »**, archivé (ligne 153) | Archivé le 25/04/2026 (ligne 245) |
+
+Le relevé date du 28/10. Le doc 04 demande de le régénérer chaque trimestre. Un candidat sans entrée au doc 04 ne peut pas servir avant un verdict du propriétaire. *Non lu dans le dépôt, non vérifié* : la session connaît d'autres passerelles S3 qui annoncent Object Lock (versitygw, RustFS) ; elles n'ont pas d'entrée au doc 04.
+
+## Ce que d'autres documents renvoient à la 15 (listé, non adopté)
+
+- **docs/01** ([exigences](../../../docs/01-exigences.md)) :
+  - ligne 11 (B2) : « Copie en archive WORM (2c) » de chaque artefact de Zot et de ses referrers (provenance, SBOM, VEX, licences, VSA) ;
+  - lignes 60 et 64 (menaces C et G) : `git bundle` en WORM ; WORM contre un registre ou un dépôt altéré ;
+  - ligne 104 (conservation) : 10 ans, voir le seuil.
+- **doc 02** ([architecture](../../../docs/02-architecture.md), ligne 171) : `sources/<projet>`, `git bundle` horodatés, « copie WORM en 2c ».
+- **Brique 01** ([README](../01-forgejo-sync/README.md)) :
+  - ligne 57 : bundles et rapports doivent être archivés ensemble, car c'est le rapport qui fait foi pour l'état des refs ;
+  - ligne 93 : « [Ouvert] Signature des rapports et des bundles, puis archivage WORM (briques 09 et 15) ». Reste B de la 01 dans [docs/03](../../../docs/03-validation-briques.md), ligne 97.
+
+## Points qu'aucun document ne fixe
+
+Ces points sont ouverts. Aucun n'est tranché ici, et la session n'y propose aucun seuil.
+
+1. **« Suppression refusée », à qui.** Au compte qui écrit l'archive seulement, ou aussi à l'administrateur du stockage. Sur le laptop, le propriétaire est root de l'hôte et des VM : aucun stockage local ne résiste à root. La brique 10 a accepté un domaine « séparé techniquement, pas organisationnellement » (D1 (b), [docs/03](../../../docs/03-validation-briques.md), ligne 28) ; il reste à dire si la 15 vise la même borne.
+2. **Où.** « Hors du cluster de build » (Ceph) ou « hors site » (S3). Le hors site suppose un fournisseur, un compte et des requêtes publiques : chacun est une décision du propriétaire. Le local suppose des ressources : Ceph est « lourd », et le laptop porte déjà les trois VM du cluster.
+3. **Le candidat**, et son verdict au doc 04 (voir les candidats). Un candidat neuf passe d'abord par un relevé et un verdict.
+4. **Ce qui est archivé.** Artefacts et referrers de Zot, bundles et rapports de la 01, bases de vulnérabilités datées, sources GPL. Et sous quelle forme : copie OCI (`oras cp -r`) ou objets.
+5. **Durée de rétention du PoC.** Les 10 ans de docs/01 ne se mesurent pas ; une rétention compliance courte ne s'abrège pas non plus. La durée choisie fixe ce qui restera indestructible sur la machine.
+6. **Chemin critique.** Si la copie WORM devient une condition de release, le candidat passe sur le chemin critique : c'est un changement de verdict, donc une décision du propriétaire.
+7. **Audit dans Grafana.** Les écritures et les refus de l'archive doivent être consultables dans Grafana (exigence du propriétaire).
+8. **ADR 0006.** Sa rédaction revient à la 15 ; la restauration reste à la brique 12, sauf décision contraire.
+
+**La porte reste hors de cette brique.**
+
+## Accords nommés que la suite demandera
+
+Chaque étape fera l'objet d'une question à part :
+
+- requêtes externes (relevés, lectures aux tags) ;
+- téléchargement du candidat retenu et de ses dépendances ;
+- toute installation, toute VM nouvelle, toute action sur une VM ;
+- un compte chez un fournisseur, si le hors site est retenu ;
+- pods et Jobs dans le cluster ;
+- signature avec une clé du PoC ;
+- écriture dans le vrai Zot ou dans l'archive ;
+- mise en service.
+
+## J1 proposé (non lancé) : relevé à distance, en lecture seule
+
+Rien n'est installé ni exécuté depuis l'extérieur. Seuls des textes sont lus.
+
+1. **Santé** de Ceph et de SeaweedFS, à rafraîchir, et des candidats sans entrée que le propriétaire voudra voir relever : `tools/health/scorecard.sh` (`api.securityscorecards.dev`) et `gh api` (releases, dernier commit, SECURITY.md, signatures ou attestations de release).
+2. **Object Lock en mode compliance**, lu dans la documentation aux tags : pris en charge ou non, ce qui le contourne (root, compte d'administration), et comment un refus est journalisé.
+3. **Forme de distribution** : paquets, images, sommes, signatures ; ressources minimales documentées.
+
+Hôtes : `api.securityscorecards.dev` et `api.github.com`, et ceux d'un candidat hébergé hors de GitHub, à nommer dans la question de J1. Les points 1 à 8 restent ouverts. Ils se tranchent après J1, avec le propriétaire.
