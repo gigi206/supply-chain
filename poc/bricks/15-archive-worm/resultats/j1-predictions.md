@@ -63,3 +63,23 @@ Journaux : [`j1-ceph.log`](j1-ceph.log), [`j1-seaweedfs.log`](j1-seaweedfs.log),
 - La documentation de Ceph est lue à l'étiquette la plus haute (`v22.0.0`), qui n'est peut-être pas une version stable (voir P1).
 - Les verdicts du doc 04 ne changent pas ici. Les chiffres de SeaweedFS (99 fusions sur 100 par un compte, 57 avis en un an) et l'absence de signature de SeaweedFS (celle de Ceph n'est pas lisible ici : pas de release GitHub) sont remontés au propriétaire, sans proposition de verdict.
 - Réponses brutes dans `~/.cache/supply-chain-poc/15/j1` (hors git).
+
+**Contrôle local des comptes de santé** (après relecture du conseiller, sur le cache, sans réseau ; comptes seulement) : chez Ceph, 87 commits sans compte GitHub lié (`-`) forment un seul « compte », compté dans les 183, jamais aux trois premiers rangs ; chez SeaweedFS, aucun, et 217 commits de robots sont exclus des 5 882. Le premier fusionneur de SeaweedFS n'est pas son premier commiteur, et son identifiant ne contient pas « bot ». Les chiffres ci-dessus tiennent. *Constat* : `sante()` vient de la 13b (et de la 11) ; le compte `-` y est traité de même, rien n'y est corrigé.
+
+**Portée** : les items 2 et 3 du J1 proposé ([README](../README.md)) sont faits **en partie**. Ce qui contourne COMPLIANCE, la journalisation d'un refus, les ressources minimales et la forme de distribution de Ceph ne sont pas lus. Pour SeaweedFS, P10 s'appuie sur une chaîne d'erreur définie dans le code, pas sur un comportement.
+
+## Complément de J1 : prédictions (écrites avant le passage)
+
+Même accord, mêmes hôtes (`api.github.com` seul ici), mêmes dépôts, en lecture seule, pour finir les items 2 et 3 accordés ; déclaré comme complément (écart annoncé), comme `ortref` à la 13b. Étape `complement` ajoutée au script et commitée avant le passage. Les pages sont trouvées par leur chemin dans l'arbre à l'étiquette, pas nommées de mémoire.
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| Q1 | À l'étiquette `vX.2.Z` la plus haute de Ceph, `objectops.rst` porte encore le mode COMPLIANCE | haute |
+| Q2 | Le manuel de `radosgw-admin` décrit des commandes qui effacent des objets ou des buckets (`object rm`, `bucket rm` avec purge) et ne dit rien d'Object Lock | moyenne |
+| Q3 | Les recommandations matérielles de Ceph chiffrent la mémoire par OSD en Go (4 Go ou plus) | moyenne |
+| Q4 | La documentation de RGW décrit un journal des opérations (ops log) qui garde le code HTTP de chaque requête | moyenne |
+| Q5 | Les commandes de `weed shell` qui effacent des buckets ou des fichiers ne citent ni lock, ni rétention, ni compliance | basse |
+| Q6 | Le code de rétention de SeaweedFS journalise le refus (`glog`) | basse |
+| Q7 | Le README de SeaweedFS ne chiffre pas de mémoire minimale | basse |
+
+**Q2 et Q5 comptent le plus** : elles disent ce que peut l'administrateur de l'archive face à COMPLIANCE, pour le point 1. Une documentation muette ne prouve pas que la commande passe outre : seul un essai le dirait.
