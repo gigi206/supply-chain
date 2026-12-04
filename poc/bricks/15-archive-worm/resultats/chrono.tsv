@@ -74,3 +74,5 @@
 15 referrers : passage fait	2026-12-04T19:46:19Z	liste, manifestes (erreur jq), contenu
 15 referrers : manifestes repassé	2026-12-04T19:46:39Z	M1, M2, M4 tenues, M3 fausse
 15 vérification : prédictions écrites	2026-12-04T19:47:40Z	W1 à W5, avant la question
+15 vérification : accord	2026-12-04T19:53:21Z	« Vérifie »
+15 vérification : script écrit	2026-12-04T19:54:11Z	kv-verifier.sh, commité avant le passage
