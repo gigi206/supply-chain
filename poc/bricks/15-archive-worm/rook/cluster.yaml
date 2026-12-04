@@ -1,0 +1,100 @@
+# Brique 15, essai par Rook (K2, préparé à sec le 04/12/2026) : cluster Ceph d'un seul nœud et d'un seul OSD, écrit pour l'essai
+# (bac à sable), pas pour la production. Réglages lus dans la documentation de Rook v1.21.3 gardée par le relevé Rook
+# (ceph-cluster-crd.md) et dans son exemple de test ; texte écrit ici, rien n'est recopié.
+# Valeurs remplacées par k2-manifestes.sh : @IMAGE_CEPH@ (image dans Zot, par digest, après K3), @DISQUE@ (disque brut, après K4).
+# Limites sous les minimums que Rook recommande (mon 1024 Mo, osd 2048 Mo) : Rook avertit dans son journal et lance quand même.
+apiVersion: ceph.rook.io/v1
+kind: CephCluster
+metadata:
+  name: archive
+  namespace: rook-ceph
+spec:
+  dataDirHostPath: /var/lib/rook
+  cephVersion:
+    image: "@IMAGE_CEPH@"
+    allowUnsupported: false
+  mon:
+    count: 1
+    allowMultiplePerNode: true
+  mgr:
+    count: 1
+    allowMultiplePerNode: true
+    modules:
+    - name: rook
+      enabled: false
+  dashboard:
+    enabled: false
+  crashCollector:
+    disable: true
+  logCollector:
+    enabled: false
+  monitoring:
+    enabled: false
+    metricsDisabled: true
+  network:
+    connections:
+      requireMsgr2: true
+  security:
+    cephx:
+      csi:
+        keyType: aes
+  disruptionManagement:
+    managePodBudgets: false
+  placement:
+    all:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: zone
+              operator: In
+              values: [stockage]
+  resources:
+    mon:
+      requests: {cpu: 100m, memory: 256Mi}
+      limits: {cpu: 500m, memory: 512Mi}
+    mgr:
+      requests: {cpu: 100m, memory: 256Mi}
+      limits: {cpu: 500m, memory: 512Mi}
+    osd:
+      requests: {cpu: 100m, memory: 640Mi}
+      limits: {cpu: "1", memory: 1280Mi}
+    prepareosd:
+      requests: {cpu: 50m, memory: 128Mi}
+      limits: {cpu: 500m, memory: 512Mi}
+    cmd-reporter:
+      requests: {cpu: 50m, memory: 64Mi}
+      limits: {cpu: 200m, memory: 128Mi}
+    cleanup:
+      requests: {cpu: 50m, memory: 64Mi}
+      limits: {cpu: 200m, memory: 256Mi}
+    exporter:
+      requests: {cpu: 50m, memory: 64Mi}
+      limits: {cpu: 100m, memory: 128Mi}
+    crashcollector:
+      requests: {cpu: 50m, memory: 32Mi}
+      limits: {cpu: 100m, memory: 64Mi}
+  cephConfig:
+    global:
+      osd_pool_default_size: "1"
+      mon_warn_on_pool_no_redundancy: "false"
+      mon_data_avail_warn: "10"
+  storage:
+    useAllNodes: false
+    useAllDevices: false
+    nodes:
+    - name: sc-stockage
+      devices:
+      - name: "@DISQUE@"
+---
+# Pool interne du gestionnaire, à une seule copie (un seul OSD).
+apiVersion: ceph.rook.io/v1
+kind: CephBlockPool
+metadata:
+  name: builtin-mgr
+  namespace: rook-ceph
+spec:
+  name: .mgr
+  replicated:
+    size: 1
+    requireSafeReplicaSize: false

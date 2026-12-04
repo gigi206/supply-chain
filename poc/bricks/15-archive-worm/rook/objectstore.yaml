@@ -1,0 +1,51 @@
+# Brique 15, essai par Rook (K2, préparé à sec le 04/12/2026) : object store S3 (RGW) d'une instance, pools à une copie, et les
+# deux comptes du point 1 (compte qui écrit l'archive, administrateur de l'archive par l'API S3). Le verrou (Object Lock) se pose
+# par l'API S3 à J6 : la ressource de Rook n'a pas de champ pour lui (relevé Rook, V5). Rook range les clés S3 de chaque compte
+# dans un Secret de l'espace rook-ceph : lu par les scripts seulement.
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStore
+metadata:
+  name: archive
+  namespace: rook-ceph
+spec:
+  metadataPool:
+    replicated:
+      size: 1
+      requireSafeReplicaSize: false
+  dataPool:
+    replicated:
+      size: 1
+      requireSafeReplicaSize: false
+  preservePoolsOnDelete: false
+  gateway:
+    port: 80
+    instances: 1
+    placement:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchExpressions:
+            - key: zone
+              operator: In
+              values: [stockage]
+    resources:
+      requests: {cpu: 100m, memory: 256Mi}
+      limits: {cpu: 500m, memory: 512Mi}
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStoreUser
+metadata:
+  name: ecrivain
+  namespace: rook-ceph
+spec:
+  store: archive
+  displayName: compte qui écrit l'archive (essai)
+---
+apiVersion: ceph.rook.io/v1
+kind: CephObjectStoreUser
+metadata:
+  name: administrateur
+  namespace: rook-ceph
+spec:
+  store: archive
+  displayName: administrateur de l'archive par l'API S3 (essai)
