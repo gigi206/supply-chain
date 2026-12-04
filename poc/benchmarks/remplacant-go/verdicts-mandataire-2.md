@@ -34,7 +34,18 @@ Mesures du 2026-12-04, de 21:12:10Z (image tirée) à 21:34:55Z (`date -u`). Cad
   port.
 - **Hermeto en pip** : purls sans URL ; `downloadLocation` toujours `NOASSERTION`.
 
-## Choix de session, à confirmer par le propriétaire
+## Choix de session, validés par le propriétaire
+
+**Validation** : « Je valide » (2026-12-04, relevé à 22:05:48Z), en réponse à « Tu valides les choix de session du
+mandataire (https seul, dl même origine, préfixe pip) ? ». La question portait sur la liste du message de clôture :
+- https seul ;
+- `dl` de cargo sur l'origine du mandataire (CDN refusé) ;
+- autre origine pip refusée ;
+- préfixe des fichiers pip élargi ;
+- `{sha256-checksum}` refusé ;
+- identifiants et listes gomod refusés.
+
+Détail de chaque choix :
 
 - **Préfixe des fichiers pip** : le chemin du mandataire privé de son `simple/` final. Seuls les liens rendus par l'index y
   sont admis.

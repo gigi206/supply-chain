@@ -199,3 +199,14 @@ chemin du mandataire privé de son `simple/` final, et seule une URL rendue par 
 dans les sources. Pour pip, l'URL de fichier enregistrée est celle du mandataire. Cargo garde les URL de crates.io et
 contrôle le `dl` du mandataire. Détail : [cadrage-mandataire-2.md](../../poc/benchmarks/remplacant-go/cadrage-mandataire-2.md).
 Statut inchangé : **Proposé**.
+
+*Validation du 2026-12-04 (relevé à 22:05:48Z)* : « Je valide », en réponse à « Tu valides les choix de session du mandataire
+(https seul, dl même origine, préfixe pip) ? ». Choix validés :
+- https seul ;
+- `dl` de cargo sur l'origine du mandataire (un CDN est refusé) ;
+- index pip renvoyant vers une autre origine refusé ;
+- préfixe des fichiers pip élargi au chemin du mandataire privé de son `simple/` final ;
+- `{sha256-checksum}` refusé ;
+- identifiants du mandataire et listes gomod refusés.
+
+Détail : [verdicts-mandataire-2.md](../../poc/benchmarks/remplacant-go/verdicts-mandataire-2.md). Statut inchangé : **Proposé**.
