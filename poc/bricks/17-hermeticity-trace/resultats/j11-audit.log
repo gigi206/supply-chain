@@ -1,0 +1,15 @@
+étape audit commencée : 2026-12-04T14:04:40Z ; 67737feb ; j11-trace.sh 69153ed780e9db38… ; accord du propriétaire, recopié : « Lance J11 (Recommandé) »
+début de signer : 2026-12-04T14:04:06Z (resultats/j11-signer.log) ; fichier d'audit avant signer : 16 2 33 ; maintenant : 32 4 41
+### Loki, par Grafana (30 s d'attente pour l'ingestion), sélecteur du pod
+     témoin : lignes du pod openbao-0 sur 95 s : 67
+OK   U14 : témoin positif
+     transit/keys/trace : Loki 16 ; écart du fichier depuis le début de signer : 16
+OK   U14 : transit/keys/trace, Loki égal au fichier
+     transit/sign/trace : Loki 2 ; écart du fichier depuis le début de signer : 2
+OK   U14 : transit/sign/trace, Loki égal au fichier
+     trace-signature : Loki 8 ; écart du fichier depuis le début de signer : 8
+OK   U14 : trace-signature, Loki égal au fichier
+étape audit finie : 2026-12-04T14:05:11Z
+OK   K3 : aucune ligne de bloc privé dans le journal
+OK   K4 : valeur du jeton root absente du journal
+OK   K6 : chemin personnel absent du journal

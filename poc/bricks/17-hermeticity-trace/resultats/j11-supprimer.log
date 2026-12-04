@@ -1,0 +1,40 @@
+étape supprimer commencée : 2026-12-04T14:04:28Z ; 67737feb ; j11-trace.sh 69153ed780e9db38… ; accord du propriétaire, recopié : « Lance J11 (Recommandé) »
+### gardes
+OK   garde : enveloppe et énoncé suivis par git, égaux à HEAD (67737feb), sha256 de l'enveloppe = journal de signer
+OK   secret trace et accesseur présents (non lus par la session)
+OpenBao : version 2.7.2, initialisé true, scellé false
+OK   OpenBao initialisé et descellé
+audit avant (fichier du pod ; transit/keys/trace transit/sign/trace trace-signature) : 20 4 39
+clés Transit avant : chains ecdsa-p256 1 false;lien ecdsa-p256 1 false;scanner ecdsa-p256 1 false;trace ecdsa-p256 1 false;tsa ecdsa-p256 1 false;vex ecdsa-p256 1 false
+OK   six clés, dont trace
+politiques avant : chains-signature chains-zot default horodatage-zot lien-signature root scan-zot scanner-signature trace-signature tsa-signature vex-signature
+### révocation de soi du secret trace (U10)
+     | REVOQUE|oui
+OK   U10 : révocation de soi : code 0
+     | REFUSE|lecture de transit/keys/trace après révocation|Code: 403. Errors: * permission denied 
+OK   U10 : lecture avec le secret révoqué refusée
+OK   U10 : recherche de l'accesseur par root refusée (Code: 400. Errors:)
+### suppression de la clé trace (U11), par root
+     | Key                       Value
+     | ---                       -----
+     | allow_plaintext_backup    false
+OK   deletion_allowed=true : code 0
+OK   relecture : deletion_allowed true
+     | Success! Data deleted (if it existed) at: transit/keys/trace
+OK   bao delete transit/keys/trace : code 0
+OK   relecture : transit/keys/trace absente (code 2)
+clés Transit après : chains ecdsa-p256 1 false;lien ecdsa-p256 1 false;scanner ecdsa-p256 1 false;tsa ecdsa-p256 1 false;vex ecdsa-p256 1 false
+OK   U11 : cinq clés, chains, lien, scanner, tsa, vex, inchangées depuis J10 (type, version, exportable)
+OK   U11 : politiques inchangées, trace-signature comprise
+### revérification de l'enveloppe commitée (U12)
+OK   U12 : enveloppe commitée vérifiée hors réseau après la suppression : Verified OK
+audit après (fichier du pod) : 32 4 41
+     écarts pendant supprimer : transit/keys/trace +12, transit/sign/trace +0, trace-signature +2
+OK   U13 : écarts dans les bornes
+REVOCATION_FAITE
+étape supprimer finie : 2026-12-04T14:04:37Z
+OK   K3 : aucune ligne de bloc privé dans le journal
+OK   K4 : valeur du jeton root absente du journal
+OK   K6 : chemin personnel absent du journal
+OK   K5 : valeur du secret trace absente du journal, du dossier de travail, de l'enveloppe et de l'énoncé
+OK   U15 : fichiers du secret trace (révoqué) effacés de 17/secrets

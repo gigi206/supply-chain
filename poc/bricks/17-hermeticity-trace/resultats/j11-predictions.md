@@ -68,3 +68,32 @@ Lu avant d'écrire, pas mesuré par J11 :
 ## Accords nommés que la question demandera
 
 Valeurs de `hostID`, `type` et `event` acceptées telles quelles ; redirection de port vers `openbao-0` le temps de `signer` ; signature du prédicat par `cosign attest-blob --key hashivault://trace`, sans journal de transparence ; commit de l'enveloppe et de l'énoncé décodé (dépôt public) ; révocation de soi du secret ; `kubectl exec` dans `openbao-0` avec le jeton root pour la recherche de l'accesseur, `deletion_allowed=true`, la suppression de la clé `trace` et les relectures ; lecture du fichier d'audit du pod (comptes) ; comptage dans Grafana ; effacement des fichiers du secret.
+
+## Résultats (« Lance J11 (Recommandé) », 2026-12-04T14:00:04Z)
+
+Passages le 04/12, tous au code 0, par [`j11-trace.sh`](../j11-trace.sh), commité avant le passage (`8d5d8527`) : témoin de la garde à 14:04:03Z ([journal](j11-temoin_garde.log)) ; `signer` de 14:04:06Z à 14:04:10Z ([journal](j11-signer.log)) ; commit de l'enveloppe `67737feb` (14:04:24Z) ; `supprimer` de 14:04:28Z à 14:04:37Z ([journal](j11-supprimer.log)) ; `audit` de 14:04:40Z à 14:05:11Z ([journal](j11-audit.log)). Valeurs de `hostID`, `type` et `event` acceptées telles quelles. **U1 à U15 tenues.**
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| U1 | **Tenue** | Gardes tenues ; durée restante du secret 254 823 s ; comptes d'audit avant : 16, 2, 33 |
+| U2 | **Tenue** | `cosign public-key --key hashivault://trace` (cosign v3.1.4) : code 0, SPKI `5dc687f8…` |
+| U3 | **Tenue** | `attest-blob` avec `--hash` et le nom `j9-sujet.txt` : code 0 ; [enveloppe](j11-trace.bundle.json) `application/vnd.dev.sigstore.bundle.v0.3+json`, matériel `publicKey` seul, 0 entrée de journal de transparence, DSSE `application/vnd.in-toto+json`, une signature ; sha256 `67479f55…` |
+| U4 | **Tenue** | Vérification hors réseau avec la clé publique commitée, sur `resultats/j9-sujet.txt` : `Verified OK` |
+| U5 | **Tenue** | [Énoncé](j11-enonce.json) de 6 569 octets : `_type` `https://in-toto.io/Statement/v0.1`, `predicateType` `https://in-toto.io/attestation/runtime-trace/v0.2`, un seul sujet `j9-sujet.txt` (`3c1d9f28…`) ; prédicat égal en JSON à `j9-predicat.json`, octets du fichier absents tels quels de la charge (re-sérialisé) ; sept champs requis ; ni chemin personnel ni secret |
+| U6 | **Tenue** | Refusés, code 1 : autre clé (`lien` de la 09) et prédicat altéré (« accepted signatures do not match threshold ») ; autre entrée (« provided artifact digests do not match ») ; autre type (« invalid predicate type ») |
+| U7 | **Tenue** | Écarts du fichier pendant `signer` : `transit/keys/trace` +4, `transit/sign/trace` +2, `trace-signature` +6 |
+| U8 | **Tenue** | Redirection ouverte puis fermée (processus arrêté, port muet) ; aucune entrée de journal de transparence, rien écrit dans Zot |
+| U9 | **Tenue** | Témoin : la garde refuse une enveloppe non suivie par git ; au passage, garde tenue (enveloppe et énoncé égaux à `67737feb`, sha256 égal au journal de `signer`) |
+| U10 | **Tenue** | Révocation de soi : code 0 (première mesure, toutes clés confondues) ; lecture avec le secret révoqué : 403 ; recherche de l'accesseur par root : code 400 |
+| U11 | **Tenue** | `deletion_allowed=true` : code 0, relu `true` ; `bao delete transit/keys/trace` : code 0 ; relecture : code 2 (absente) ; cinq clés `chains`, `lien`, `scanner`, `tsa`, `vex` inchangées ; politiques inchangées, `trace-signature` comprise. **Première suppression de clé Transit mesurée** |
+| U12 | **Tenue** | Après la suppression, l'enveloppe commitée se vérifie hors réseau avec la clé publique commitée : `Verified OK` |
+| U13 | **Tenue** | Écarts du fichier pendant `supprimer` : `transit/keys/trace` +12, `transit/sign/trace` +0, `trace-signature` +2 |
+| U14 | **Tenue** | Loki, par Grafana, sous le sélecteur du pod, sur 95 s depuis le début de `signer` : témoin 67 lignes ; `transit/keys/trace` 16, `transit/sign/trace` 2, `trace-signature` 8, égaux aux écarts du fichier (16, 2, 8). L'audit de J11 est consultable dans Grafana |
+| U15 | **Tenue** | Fichiers du secret effacés après K5 ; `tools/secrets-depot.sh` : rien trouvé, 58 motifs avant le passage 2, **57** après : le motif du secret `trace` était bien lu (ce que T10 n'avait pas distingué) |
+
+**État final** : cinq clés Transit, comme avant J10 ; politique `trace-signature` en place, sans clé ni secret valide ; plus de fichier de secret dans `17/secrets` ; enveloppe, énoncé et clé publique commités. Dossier de travail `~/.cache/supply-chain-poc/17/j11` effacé après le passage.
+
+**Constats**
+- La recherche de l'accesseur révoqué rend le code 400 ; le journal n'en garde que la première ligne (`Code: 400. Errors:`), le motif n'est pas affiché.
+- L'heure inscrite au chrono pour la rédaction des prédictions, la réponse et les deux commits l'a été après coup, depuis la commande `date -u` de la rédaction, le journal de la session et git.
+- Caches `17/j6`, `17/j8` et `17/j9` gardés : `17/j9` est lu par [`conversion.sh`](../conversion.sh), leur effacement est à demander.
