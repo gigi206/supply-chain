@@ -736,3 +736,74 @@ Le libellé du témoin dans `essais-admission-vap.sh` n'est pas corrigé ici ; i
   Pour la passe A, aucun verdict n'en dépend : `argo-pods` ne fait qu'interdire. Mais la phrase des prédictions selon laquelle « le même fichier » irait à Kyverno en passe B est fausse : il ne porte pas ce que jugent Pod Security et `limites-obligatoires`. La passe B prendra une autre source, à fixer dans ses prédictions : un JSON générique tiré des gabarits du modèle, plus la forme capturée de `wait` et `init` (`captures-b`). Repasser ces pods par l'attesteur montrerait seulement qu'il ignore ces champs.
 - **`argo-resultats` est mesurée avec le nom de 51 caractères.** En mode `service`, `tr-integre` et ses refus exécutent la dérivation sur `sample-app-<commit>` : 9 cas conformes (les 8 du banc, plus `tr-ancien-compte`), en création. L'additif du jalon 1b disait « lu, rien d'exécuté » ; c'est désormais mesuré au CLI.
 - **Sortie du script en mode kind** : le format a changé (largeur des colonnes, ligne de mode, total). Aucun script du banc ne la lit ; les autres scripts n'écrivent que leur propre total.
+
+**Correctif du 04/12/2026 (10:10:15 UTC), relevé en préparant la passe B** : les quatre règles de `durcissement.yaml` (08c) ne sont **pas en audit** dans le service, contrairement à ce que disent les faits relevés plus haut. Le fichier porte `[Audit]`, mais `h5_deny` les a passées en `Deny` le 06/11/2026 sur accord du propriétaire (README de la 08c, l. 403), et `rejeu.sh` rejoue cette étape (l. 267). J'avais lu le fichier, pas son histoire. L'état du cluster n'est pas relu ici. Aucun verdict de la passe A n'en dépend : elle ne jugeait que les règles natives.
+
+## Jalon 1c, passe B1 : manifestes de service, jugés par les politiques Kyverno du service, Pod Security et les règles natives, prédictions (écrites le 04/12/2026 à 10:10:15 UTC, avant le code)
+
+Base : `0d7a4acb`. Sur avis du conseiller, la passe B se scinde :
+- **B1** : ce que le CLI juge. Manifestes des quatre espaces, pods de `sample-app-v1`, politiques Kyverno du service, Pod Security par un intermédiaire, règles natives.
+- **B2** : Cilium, Zot, OpenBao et `limites.tsv`, en texte « lu, non jugé », hors du décompte des objets jugés au seuil du 1c.
+
+Rien n'est posé ; aucun accès au cluster.
+
+**Ce que change le correctif.** Un `fail` de `limites-obligatoires` ou d'`images-zot-par-digest` est un pod refusé. Deux points deviennent bloquants :
+- les images d'Argo viennent de quay.io : le contrôleur, et `argoexec` pour `init` et `wait` ;
+- `wait` n'a aucune limite dans les pods capturés, et le contrôleur comme l'attesteur du banc n'ont qu'une limite de mémoire.
+
+**Faits relevés avant d'écrire** (lecture seule ; dépôt à `e91e91eb` par `git show`) :
+- **Argo v4.1.6, `workflow/controller/workflowpod.go`**, lu au tag. Téléchargé depuis raw.githubusercontent.com : 92 746 octets, sha256 `12b03014…`, gardé dans `~/.cache/supply-chain-argo-l3/argo-v4.1.6/src`.
+  - `init` et `wait` sont formés par `newExecContainer` (l. 1273-1281) : image de l'exécuteur, `resources` et `securityContext` de la clé `executor` de la ConfigMap du contrôleur. Leurs limites se règlent donc là, une fois pour tous les modèles.
+  - `wait` reçoit tous les montages de `main` sous `/mainctrfs`, avec `readOnly` forcé à faux (`addOutputArtifactsVolumes`, l. 1684-1724). Dans `sample-app-v1`, `wait` monte donc en écriture les entrées de `construire`, et monte le Secret `zot` de `publier`. Constat lu, sans effet sur les règles jugées ici ; à porter au modèle de menace du jalon 2.
+  - `nodeSelector`, tolérances et contexte du pod viennent du gabarit, sinon de la spec du modèle (l. 1341-1396).
+  - Le nom d'un pod est `<workflow>-<gabarit>-<FNV-32a du nom de nœud>` : vérifié sur les six pods de `captures-b`.
+- **Identité du déployeur dans RKE2 : `system:admin`.** Lue comme acteur direct d'une création dans un journal d'audit de la 08 sous RKE2 (`preuves-h5-test2.log`, l. 29), et non comme celui qui emprunte une identité. Elle remplace `kubernetes-admin` (kind) en mode `service`.
+- **Rattrapage** : il lit le Workflow par son nom (`GET`), puis le crée (`POST`) (`rattrapage.go`, l. 227 et 252). Il lui faut `get` et `create` sur `workflows` de `builds-argo` ; le banc n'accordait que `create` au déclencheur.
+- **Pod Security** : les espaces de confiance du service portent `pod-security.kubernetes.io/enforce: restricted` et `enforce-version: latest` (`declencheurs.yaml`, `porte.yaml`, `tsa.yaml`), en plus du défaut de RKE2.
+- **`zone-confiance`** liste `declencheurs`. L'ADR n'y ajoute que `argo` et `attesteur`. Or le rattrapage détient un jeton qui crée des Workflows : j'ajoute aussi `declencheurs-argo`. C'est un écart avec l'ADR, nommé ici.
+
+**Ce qui sera fait** :
+- **Manifestes, dans `deploiement-service/`.**
+  - `argo.yaml` et `attesteur.yaml` dérivent de ceux du banc kind (`deploiement/`, inchangés) par six changements nommés. Le `diff` est journalisé :
+    - **S1, espaces et comptes** : `builds` → `builds-argo`, `declencheurs` → `declencheurs-argo`, compte `declencheur` → `rattrapage`, `--managed-namespace=builds-argo` ;
+    - **S2, Pod Security** : les quatre espaces en `enforce: restricted` et `enforce-version: latest`, comme les espaces de confiance du service (le banc mettait `builds` en `baseline`) ;
+    - **S3, images** : copies dans Zot au même digest, `sc-stockage.poc.test:5000/amont/argoproj/workflow-controller@sha256:a012a639…` et `…/amont/argoproj/argoexec@sha256:28432d91…` (copie au jalon 3) ; l'image de l'attesteur devient `@ATTESTEUR@` ;
+    - **S4, limites** : `executor.resources` dans la ConfigMap ; limite de CPU pour le contrôleur et l'attesteur. Valeurs proposées, non mesurées ;
+    - **S5, zone** : `nodeSelector zone=confiance` pour le contrôleur et l'attesteur ;
+    - **S6, rôle du rattrapage** : `get` ajouté à `create`.
+
+    Les arguments d'exécution de l'attesteur (registre en HTTP, période, adresse d'OpenBao) restent ceux du banc : jalon 3, non jugés.
+  - `rattrapage.yaml` est neuf ; le banc n'en a pas. Il contient un CronJob `suspend: true` dans `declencheurs-argo`, avec l'image `@RATTRAPAGE@`, un jeton projeté de 10 min, `zone=confiance` et des limites. Sa NetworkPolicy relève de B2.
+- **Règles proposées, dans `admission/kyverno-service.yaml`** :
+  - `zone-confiance` du service, avec la liste élargie à `argo`, `attesteur` et `declencheurs-argo`. Le diff avec le texte de `e91e91eb` est journalisé ;
+  - `zone-build-argo`, règle neuve pour `builds-argo` : `nodeSelector zone=build` ; `nodeName` absent ou `sc-build` ; jeton de compte de service admis dans le seul volume `exec-sa-token`.
+- **Source de pods : `pods-service.py`.** Il forme les pods de création comme le contrôleur, à partir du modèle et de la clé `executor` de la ConfigMap. Il émule `newExecContainer`, les montages de `wait`, les volumes d'Argo (`var-run-argo`, `tmp-dir-argo`, `exec-sa-token`), les deux `podSpecPatch`, le zonage et les tolérances par défaut de l'API server. Les Deployments et le CronJob sont réduits à un pod, comme le fait `h5_sec` de la 08c.
+  - **Oracle** : appliqué à `banc-v1` avec la ConfigMap du banc, il doit rendre les six pods de `captures-b` sur les champs que lisent les règles. Ces champs sont : comptes ; contexte du pod et des conteneurs ; `resources` ; images et noms des conteneurs ; volumes ; montages ; `env` porteurs de `valueFrom` ; espaces de l'hôte ; RuntimeClass ; tolérances ; label du Workflow ; annotation `node-name` ; nom du pod.
+  - **Ce que l'oracle ne couvre pas** : `nodeSelector` et tolérances de zone ; le `podSpecPatch` du gabarit (RuntimeClass) ; les volumes `configMap` et `secret`. Le `podSpecPatch` du modèle n'est couvert que pour le volume projeté qu'il produit.
+- **Jugements**, au CLI de Kyverno 1.19.2, par `essais-kyverno-service.sh`. Chaque appel utilise `--policy-report --output-format json`, et le résultat est lu règle par règle, comme le fait `durcissement.sh`. Les pods sont jugés quatre fois :
+  - par les politiques du service telles qu'à `e91e91eb` : `admission.yaml`, et `durcissement.yaml` passé en `Deny` comme le fait `regles_deny` ;
+  - par les mêmes avec les règles proposées ;
+  - pour Pod Security, par une ClusterPolicy `podSecurity` `restricted` `latest`. C'est un intermédiaire, d'où des témoins ;
+  - par les règles natives de service : `argo-pods`, pour les pods d'étape créés par le contrôleur.
+
+  Le fichier de valeurs déclare les labels de chaque espace en jeu.
+- **Règles natives, rejeu de la passe A.** En mode `service`, `essais-admission-vap.sh` et `cas.py` prennent `system:admin` comme déployeur, et la copie Zot d'`argoexec` comme exécuteur. Le mode kind reste, octet pour octet, celui de `c17490f4`. Le rejeu va dans un nouveau journal numéroté.
+
+**Prédictions** :
+
+| # | Prédiction | Confiance |
+|---|---|---|
+| PB1 | Oracle : sur `banc-v1`, avec la ConfigMap du banc, les six pods formés égalent ceux de `captures-b` sur les champs listés | moyenne |
+| PB2 | Sélecteurs des ValidatingPolicy au CLI. Le pod du rattrapage reçoit un verdict de `zone-confiance` dans `declencheurs` (`pass`), et aucun dans `declencheurs-argo`. Un pod dans `kube-system` ne reçoit aucun verdict de `limites-obligatoires` (`NotIn`) ; un pod dans `builds-argo` en reçoit un | moyenne |
+| PB3 | Politiques du service telles quelles, sur sept pods (quatre étapes, contrôleur, attesteur, rattrapage). `pods-isolation`, `limites-obligatoires`, `images-zot-par-digest` et `jeton-compte-default` rendent `pass` sur les sept. `zone-build`, `zone-confiance` et `espace-default-interdit` ne rendent aucun verdict. Écart attendu : le service tel qu'il est ne tient aucun des sept pods à une zone | haute |
+| PB4 | Avec les règles proposées, `zone-confiance` rend `pass` pour le contrôleur, l'attesteur et le rattrapage, et `zone-build-argo` pour les quatre étapes. Les autres verdicts de PB3 ne changent pas | haute |
+| PB5 | Témoins négatifs : chacun est refusé par la règle nommée, et par aucune autre des politiques Kyverno jugées. Sans `executor.resources` : `limites-obligatoires`, sur les quatre étapes. Contrôleur ou attesteur sans limite de CPU : `limites-obligatoires`. `argoexec` ou contrôleur pris sur quay.io : `images-zot-par-digest`. `construire` sans RuntimeClass : `pods-isolation`. Contrôleur sans zone, ou rattrapage avec une tolérance de zone : `zone-confiance` proposée. `sources` sans zone, ou un jeton projeté hors d'`exec-sa-token` : `zone-build-argo` | haute |
+| PB6 | Pod Security, par l'intermédiaire. Un pod privilégié hors Kata et un pod sans `seccompProfile` sont refusés. `sources`, `entrees`, `publier`, le contrôleur, l'attesteur et le rattrapage passent `restricted`. `construire` échoue (privilégié, root) : il n'est admis dans le service que par l'exemption de la RuntimeClass `kata`, lue dans la configuration, non mesurée | moyenne |
+| PB7 | Règles natives. Mode kind identique octet pour octet, 73 cas sur 73. Mode `service` avec `system:admin` et la copie Zot : 104 cas conformes sur 104. Les quatre pods d'étape de la passe B sont admis par `argo-pods` de la variante, et refusés avec `argoexec` pris sur quay.io | haute |
+
+**Limites connues avant le passage** :
+- Créations seulement, au CLI. Le CLI n'est pas le binaire de Kyverno corrigé en service.
+- Les pods sont synthétiques, formés d'après ma lecture du code d'Argo. L'oracle ne les compare à de vrais pods que sur les champs listés, et pas sur ceux qu'il ne couvre pas.
+- Pod Security est jugé par la bibliothèque qu'embarque Kyverno, pas par l'API server de RKE2 `v1.35.9`. L'exemption `kata` est lue, pas mesurée.
+- Les images d'Argo ne sont pas encore dans Zot (jalon 3). Celles de l'attesteur et du rattrapage n'existent pas encore : elles sont jugées sur la forme d'une référence Zot par digest, avec un digest factice.
+- Les mutations de l'API server autres que les tolérances par défaut ne sont pas émulées (jeton du compte `argo` monté d'office, par exemple). Aucune règle jugée ici ne les lit, sauf `zone-build`, qui ne vise pas ces pods.
