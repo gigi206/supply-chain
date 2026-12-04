@@ -100,3 +100,4 @@
 17 voies vers le seuil préparées à sec	2026-12-04T09:36:59Z	lectures du dépôt seul ; tronc commun, trois voies, inconnues, effort ; question au tour suivant
 17 voies, retouches après relecture	2026-12-04T09:39:42Z	relecture du conseiller après f1a4e45f : lignes de kata.sh, consommateur vérifié sous poc/, sidecar non mesuré, destination de la trace, recoupement J3, falsification, deux inconnues ; recommandation voie 1
 17 voie 1 retenue, préparée à sec	2026-12-04T09:49:52Z	« Essai signé (Recommandé) » à 09:45:00Z ; jalons J8 à J11, prédictions de J8 ; relecture du conseiller avant écriture
+17 voie 1, retouches après relecture	2026-12-04T09:53:03Z	relecture du conseiller après ea261634 : P9 (chrono), archivage de J8 sans texte recopié, SHA de commit vérifié, heures des réponses corrigées par une table

@@ -345,7 +345,7 @@ Choix du propriétaire : « Essai signé (Recommandé) », réponse reçue à 20
 
 | Jalon | Ce qu'il fait | Accord nommé | Sortie |
 |---|---|---|---|
-| J8 | Relevé, en lecture seule, de `spec/predicates/runtime-trace.md` au commit `50bf01716982`, celui de J1 ([`j1-intoto.log`](resultats/j1-intoto.log), ligne 3), par `gh api`. Le journal garde le sha256 du fichier, la section « Fields » et l'exemple ; le fichier reste dans `~/.cache` jusqu'au convertisseur | requête externe, sans GITHUB_TOKEN, avec les identifiants enregistrés de `gh` : les requêtes partent sous ton compte GitHub | [prédictions](resultats/j8-predictions.md), journal |
+| J8 | Relevé, en lecture seule, de `spec/predicates/runtime-trace.md` au commit `50bf01716982`, celui de J1 ([`j1-intoto.log`](resultats/j1-intoto.log), ligne 3), par `gh api`. Le journal garde le sha256 du fichier, les noms des champs avec leur numéro de ligne et les clés de l'exemple, sans recopier le texte de la spec ; il passe par le masque d'adresses. Le fichier reste dans `~/.cache` jusqu'au convertisseur | requête externe, sans GITHUB_TOKEN, avec les identifiants enregistrés de `gh` : les requêtes partent sous ton compte GitHub | [prédictions](resultats/j8-predictions.md), journal |
 | J9 | Un seul pod d'essai, comme le pod 1 de J7 : `kata-essai`, `kube-system`, noyau `-debug`, archive de J6. Le témoin attend le fichier d'export de Tetragon (comme `lecteur`), puis produit le sujet dans un shell fils né après l'agent. La production du sujet entre ainsi dans la trace, et l'inconnue « parent faux » est mesurée. Le contenu du sujet et sa somme sortent par le journal du témoin, sans `kubectl exec` hors de Tetragon. Les événements et le sujet restent dans `~/.cache/supply-chain-poc/17/j9` jusqu'à l'enveloppe vérifiée | pod (ssh, sudo, deux redémarrages de `rke2-agent`, import, retrait), comme J7 | événements, sujet |
 | — | Le convertisseur est écrit sur les champs relevés par J8, puis éprouvé sur les événements réels de J9, sur l'hôte (`python3 -I`). Il garde une liste fermée de champs | aucun (local) | prédicat non signé |
 | J10 | Clé Transit `trace`, sur le modèle d'[`openbao-lien-go.sh`](../07d-deb-go126/openbao-lien-go.sh) : relevé, clé ecdsa-p256 non exportable, politique `trace-signature`, secret borné orphelin, essais acceptés et refusés. L'additif « proposé » à l'ADR 0003 vient avant | additif (acceptation) ; clé et politique ; sort de la clé après l'essai | clé publique commitée |
@@ -357,7 +357,9 @@ Choix du propriétaire : « Essai signé (Recommandé) », réponse reçue à 20
 
 **Grafana** : les événements de J9 iront dans Loki, comme à J7, et la signature dans l'audit d'OpenBao, sous la réserve de l'ADR 0003. L'enveloppe elle-même sera un fichier de `resultats/`, absent de Grafana : c'est un écart avec l'exigence d'audit, à inscrire au résultat.
 
-**Question du tour suivant** : je lance J8 (relevé de la spec) ? Les prédictions sont écrites et commitées avant la question.
+**Question de ce tour** : je lance J8 (relevé de la spec) ? Les prédictions sont écrites et commitées (`ea261634`, retouchées ensuite) avant la question.
+
+*Retouches après relecture du conseiller (après le commit `ea261634`)* : P9 compte le chrono ; ce que J8 archive (noms et lignes, pas de texte recopié) ; `50bf01716982` vérifié comme SHA de commit (fonction `arbre` de [`j1-releve.sh`](j1-releve.sh), lignes 62 à 68) ; heures des réponses corrigées ci-dessous.
 
 ## Décisions
 
@@ -382,3 +384,19 @@ Choix du propriétaire : « Essai signé (Recommandé) », réponse reçue à 20
 | 2026-12-04T00:06:06Z | « j6 mais on peut compact avant ? » | Je lance J6 de la brique 17 ? Il vérifie par cosign la signature de l'index […] puis télécharge la variante amd64 […] | Accord pour J6 tel que posé (vérification puis téléchargement dans `~/.cache`, ni ssh, ni import, ni pod), message libre envoyé pendant le tour (heure de sa mise en file dans le journal de la session) ; passage après le `/compact` demandé ; script écrit après l'accord et commité avant le passage. J6 fait le 04/12 (08:18:44Z à 08:18:56Z) : Q1 à Q5 tenues, Q6 en Mo décimaux seulement, archive `bf5fbd96…` gardée dans `~/.cache` |
 | 2026-12-04T09:11:25Z | « Lance J7 (Recommandé) » | Je lance J7 de la brique 17 (Tetragon dans l'invité Kata) ? […] | Accord nommé pour J7 tel que posé : lectures préalables, ssh et sudo sur `sc-build`, repose du noyau `-debug` et du handler `kata-essai` (deux redémarrages de `rke2-agent`, rattrapage suspendu), import de l'archive dans containerd, RuntimeClass, deux pods privilégiés dans `kube-system`, `kubectl exec` dans Tetragon, deux pods de contrôle dans `builds`, retrait ; recommandation du conseiller ; script écrit après l'accord et commité avant le passage |
 | 2026-12-04T09:45:00Z | « Essai signé (Recommandé) » | Brique 17 : par quelle voie vise-t-on le seuil « Trace Tetragon runtime-trace signée » ? […] | Voie 1 retenue, à sec, recommandée par le conseiller : essai signé dans un pod d'essai, enveloppe en fichier, rien en service ; réserve « la trace n'est pas celle d'un build » ; préparation : J8 (relevé de la spec, quatrième accord en écart), J9 (pod), convertisseur, J10 (clé `trace`, additif proposé), J11 (signature) |
+
+*Correction des heures (04/12/2026, après relecture du conseiller)* : pour les réponses aux questions à choix, l'heure inscrite venait de la dernière ligne du journal de la session qui contenait le texte de la question et le mot `answered`. Cette ligne était la commande de lecture de la session elle-même, 2 à 4 s après la réponse. L'heure exacte est celle de l'enregistrement `user` qui porte la réponse. Les heures des messages libres (22:17:08Z à 23:02:25Z, 00:06:06Z) et celle de 09:45:00Z sont exactes. Les heures inscrites plus haut, dans les scripts, les prédictions, docs/03, le doc 04 et le README racine ne sont pas réécrites ; la table suivante les corrige :
+
+| Inscrite | Exacte |
+|---|---|
+| 2026-12-03T20:08:18Z | 2026-12-03T20:08:14Z |
+| 2026-12-03T20:15:54Z | 2026-12-03T20:15:50Z |
+| 2026-12-03T20:29:06Z | 2026-12-03T20:29:02Z |
+| 2026-12-03T20:41:58Z | 2026-12-03T20:41:55Z |
+| 2026-12-03T20:50:44Z | 2026-12-03T20:50:41Z |
+| 2026-12-03T21:14:07Z | 2026-12-03T21:14:05Z |
+| 2026-12-03T21:58:22Z | 2026-12-03T21:58:18Z |
+| 2026-12-03T23:25:09Z | 2026-12-03T23:25:06Z |
+| 2026-12-03T23:50:02Z | 2026-12-03T23:50:00Z |
+| 2026-12-03T23:57:29Z | 2026-12-03T23:57:26Z |
+| 2026-12-04T09:11:25Z | 2026-12-04T09:11:22Z |
