@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 à J7 faits : Tetragon voit les processus et les connexions dans l'invité)
+# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 à J7 faits : Tetragon voit les processus et les connexions dans l'invité ; voies vers le seuil préparées à sec)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -263,6 +263,60 @@ Script [`j7-tetragon.sh`](j7-tetragon.sh) commité avant le passage (`54964642`)
 - **Retrait** : complet après un complément. L'import avait ajouté un troisième nom (`sha256:<configuration>`), que le script ne retirait pas. containerd de `sc-build` est revenu à 79 noms, 221 contenus et 341 instantanés, comme avant l'import ; handler, RuntimeClass et dossier d'essai retirés, `/opt/kata` conforme.
 - **Écarts** : retrait incomplet au premier passage ; `$$` réduit à `$` par Kubernetes dans la commande du témoin (PID du témoin non écrit, marqueur toujours bâti à l'exécution).
 - **Ce qui reste avant le seuil** (« Trace Tetragon `runtime-trace` signée ») : la forme en service (noyau `-debug` pour le handler `kata` des cinq tâches, Tetragon dans chaque pod de build, image dans Zot), le parent faux, et la signature de la trace. Rien de cela n'est mesuré ; la suite demande une décision.
+
+## Voies vers le seuil (préparation à sec, lectures du dépôt, sans réseau ni ssh)
+
+Lectures faites le 04/12/2026 dans le dépôt seul, après J7, sur « continue ». Rien n'est mesuré ni lancé. Aucune question n'est posée dans ce tour : elle viendra au tour suivant, avec la recommandation du conseiller.
+
+### Ce qu'aucune voie ne lève : l'agent tourne dans la VM du build
+
+Les cinq tâches de construction tournent en root privilégié dans la VM de Kata, sans seccomp ([ADR 0001](../../../docs/adr/0001-runtime-isolation.md), décision définitive). J7 a mesuré que Tetragon voit ce qui se passe dans la VM depuis un conteneur privilégié de la même VM. Il a aussi relevé que son API gRPC écoute en TCP sans TLS : son propre avertissement dit que tout utilisateur qui a un accès réseau peut modifier sa configuration ([résultats de J7](resultats/j7-predictions.md), ligne 126). Dans un pod de build, le build partagerait ce réseau. Le relevé des options de J5, partiel, ne cite aucune option qui déplacerait ou fermerait cette API ([`j5-options.log`](resultats/j5-options.log)).
+
+*Lecture de la session, non mesurée* : un build root et privilégié dans la même VM pourrait aussi aveugler l'agent, par exemple en détachant ses programmes eBPF. **« Signée hors du build » ne peut donc porter que sur la signature, pas sur la production de la trace.** La trace dirait ce que l'agent a vu tant que le build ne l'a pas aveuglé. Elle ne prouverait pas qu'il ne l'a pas fait. C'est ce point que le propriétaire tranche en premier (points 4 et 5), avant la forme.
+
+### Tronc commun à toute voie qui atteint le seuil
+
+| Élément | Ce qu'il demande | Lu dans le dépôt |
+|---|---|---|
+| Convertisseur | Il traduit les événements de Tetragon en prédicat `runtime-trace` v0.2. Aucun producteur n'est nommé : il est à écrire (J1). Le prédicat n'a aucun champ requis, et son exemple nomme Tetragon comme moniteur | [`j1-intoto.log`](resultats/j1-intoto.log), lignes 24, 43 et 241 |
+| Sujet | Ce que la trace atteste. Pour un build, c'est l'artefact construit, par exemple le résultat `DIGEST_CONSTRUIT` de `construire-image`. Un pod d'essai n'a pas d'artefact : son témoin devrait produire un fichier, dont le digest serait le sujet | [`construire-image.yaml`](../08-trust-plane/politique/taches/construire-image.yaml), lignes 31 et 32 |
+| Source des événements | Ils sortent déjà de la VM par la sortie d'un conteneur, jusqu'à Loki (J7 : 168 lignes par pod). Le flux porte le nom du pod, et l'agent voit toute la VM du pod : la trace d'un pod est donc celle de sa VM. Un build ne joint pas Loki : la NetworkPolicy `construction-sans-sortie` refuse toute sortie aux pods de construction, d'après le commentaire de la tâche | [`j7-mesure.log`](resultats/j7-mesure.log), lignes 55 à 57 et 109 à 111 ; [`construire-image.yaml`](../08-trust-plane/politique/taches/construire-image.yaml), lignes 10 et 11 |
+| Clé | L'ADR 0003 sépare les clés par usage, et aucune n'est prévue pour une trace. Une clé Transit `trace` dans OpenBao serait un changement de configuration, et un additif à l'ADR 0003, accepté le 02/12 | [ADR 0003](../../../docs/adr/0003-cles-signature.md), lignes 11 à 24 |
+| Signataire hors du pod | Deux précédents. Le CronJob de l'espace `horodatage` parcourt Zot et vérifie chaque enveloppe avant de demander un jeton (en service). Les scripts de l'hôte d'administration signent avec `lien` et `vex` (à la main) | [ADR 0003](../../../docs/adr/0003-cles-signature.md), lignes 20, 21 et 36 |
+| Consommateur | Aucun. docs/01 cite la trace comme critère d'hermétisme (2c) ; aucune règle de la porte ne la lit (`git grep runtime-trace` : doc 00, docs/01, docs/03) | [docs/01](../../../docs/01-exigences.md), ligne 102 |
+| Grafana | Les événements y sont déjà (J7). La signature laisserait une trace dans l'audit d'OpenBao, avec la réserve de l'ADR 0003 : aucune ligne n'a été trouvée pour `lien` | [ADR 0003](../../../docs/adr/0003-cles-signature.md), ligne 65 |
+
+### Trois voies
+
+1. **Essai signé, rien en service.**
+   - Un nouveau pod d'essai, comme à J7 : handler `kata-essai`, espace `kube-system`, archive de J6 gardée. Son témoin produit un fichier, dont le digest devient le sujet.
+   - Les événements de J7 ne servent pas : le cache est effacé, ils ne restent que dans Loki, et leur témoin n'a pas d'artefact.
+   - Le convertisseur et la signature tournent hors du pod.
+   - Cette voie ne touche ni l'ADR 0001, ni aucune tâche signée, ni la porte.
+   - **Accords nommés** : le pod d'essai (ssh, sudo, deux redémarrages de `rke2-agent`, import, retrait) ; la clé `trace` et sa politique dans OpenBao ; la signature.
+   - Le seuil est tenu à la lettre, avec une réserve : la trace n'est pas celle d'un build.
+2. **Forme en service.** Elle ajoute au tronc commun :
+   - **le noyau `-debug` sous le handler `kata`**. Il change, dans la 08, `KATA_FICHIERS`, le manifeste, `conforme_vm` et `installer`, donc le rejeu, et appelle un additif à l'ADR 0001, accepté. Le `-debug` vient de la même archive attestée. `uname -r` rend `6.18.56` sous les deux noyaux (J4), et `temoin` attend `6.18.56*`. Un handler sous un autre nom est fermé : la porte exige `kata` dans la spec signée ([`kata.sh`](../08-trust-plane/kata.sh), lignes 49 à 60 et 190 à 194 ; [`porte.rego`](../08-trust-plane/politique/porte/porte.rego), lignes 46 à 53) ;
+   - **Tetragon en sidecar dans les cinq tâches**, qui appartiennent à des briques closes (05, 06, 07d, 08). Les tâches sont modifiées et re-signées, leurs bundles poussés dans Zot, sans retrait possible. Leurs nouveaux digests vont dans la liste revue `politique/porte/taches.yml`, que l'en-tête décrit ainsi : « jamais écrit par les scripts : ajouter un digest, c'est approuver une version de tâche » ([`taches.yml`](../08-trust-plane/politique/porte/taches.yml), lignes 1 à 5). Ce fichier est sous `politique/porte/` : au propriétaire de dire si cela reste dans cette brique ;
+   - **l'image de Tetragon dans le vrai Zot**, puisque la règle des images est en `Deny` dans `builds`. L'image d'un sidecar entre dans la provenance de Chains : le banc M1b de la 05 dérive les dépendances des `status.sidecars` comme celles des étapes ([`m1b-provenance-banc.sh`](../05-rpm-mock/resultats/m1b-provenance-banc.sh), ligne 88). Aucune règle de la porte qui la jugerait n'est lue ;
+   - **un signataire en service** (CronJob, sur le modèle d'`horodatage`), et l'entrée dans le rejeu (point 8).
+
+   **Accords nommés** : au moins sept, sur des briques closes. Ils couvrent le noyau et `installer`, les builds sous `-debug`, l'image dans Zot, la signature des tâches, les digests approuvés, la clé et le signataire en service.
+3. **Arrêt.** La faisabilité est établie par J4 et J7, le seuil n'est pas atteint. La brique se clôt avec cet écart, ou elle attend.
+
+### Inconnues (lectures de la session, non mesurées)
+
+- **Parent faux.** Tekton attend que les sidecars soient prêts avant de lancer les étapes : le drapeau `await-sidecar-readiness` est à `true` ([relevé de la 05](../05-rpm-mock/resultats/m4a-releve.log), ligne 19 ; [rejeu de la 08](../08-trust-plane/resultats/rejeu-bornage.log), ligne 731). Avec une sonde de disponibilité sur Tetragon, les commandes des étapes naîtraient donc après l'agent. Leur parent direct, l'entrypoint de Tekton, naîtrait sans doute avant : son parent serait faux. Seul le drapeau est lu, pas le comportement de Tekton. L'identifiant de conteneur, présent dans les événements (J7), permettrait de rattacher les événements par conteneur.
+- **Fin de tâche.** On ne sait pas ce que Tekton fait du sidecar quand les étapes sont finies, ni si les derniers événements sortent avant l'arrêt.
+- **Aveuglement détectable ?** Une politique qui trace les appels `bpf` des autres processus signalerait une tentative. Le build en fait peut-être lui-même (runc, BuildKit) : rien n'est lu là-dessus.
+- **Coût du `-debug` pour les builds** : il n'est pas mesuré. Le mesurer d'abord ne sert que si la voie 2 est retenue.
+- **Mémoire de l'agent** : elle s'ajoute aux limites du pod, puisque la VM suit ces limites (`static_sandbox_resource_mgmt`, réglage en service : à J7, le diff de la configuration d'essai ne portait que sur le noyau). Elle n'est pas mesurée.
+
+### Effort
+
+5 h 07 min 04 s jusqu'à l'additif de J7, pour 1,5 pw estimées. Il est mesuré au [chrono](resultats/chrono.tsv) en deux tronçons : du 03/12 à 20:08:18Z au 04/12 à 00:06:06Z, puis du 04/12 à 08:18:29Z à 09:27:45Z. Les écarts de plus d'une heure sont exclus. Aucune conversion des pw en heures n'est fixée dans le dépôt.
+
+**Question du tour suivant** : par quelle voie vise-t-on le seuil (essai signé, forme en service, arrêt), avec la recommandation du conseiller.
 
 ## Décisions
 
