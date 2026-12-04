@@ -142,6 +142,54 @@ echo "meson $("$POC_OUTILS/meson/bin/meson" --version) ($POC_OUTILS/meson/bin/me
 rm -rf -- "${t:?}"
 '''
 
+[tasks."outils:konflux-build-cli"]
+description = "konflux-build-cli 5cc0980d (03/12/2026, appelle la CLI hermeto dans la tâche prefetch-dependencies), compilé par Go 1.26.10 (outils:go-toolchain), modules contrôlés par sum.golang.org ; accord du propriétaire du 04/12/2026"
+depends = ["outils:go-toolchain"]
+run = '''
+set -eu
+t=$(mktemp -d -p "$POC_OUTILS")
+git -c advice.detachedHead=false clone -q --filter=blob:none https://github.com/konflux-ci/konflux-build-cli.git "$t/src"
+git -C "$t/src" checkout -q 5cc0980d2a64fdc9778f6eee9052d247e82e3dff
+test "$(git -C "$t/src" rev-parse HEAD)" = 5cc0980d2a64fdc9778f6eee9052d247e82e3dff
+mkdir -p "$POC_OUTILS/konflux-build-cli/bin"
+cd "$t/src"
+CGO_ENABLED=0 GOROOT="$GOROOT_DIR" GOTOOLCHAIN=local GOMODCACHE="$POC_OUTILS/gomodcache" GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org GOFLAGS=-mod=readonly \
+  "$GOROOT_DIR/bin/go" build -tags exclude_graphdriver_btrfs -trimpath -o "$POC_OUTILS/konflux-build-cli/bin/konflux-build-cli" main.go
+cd / && rm -rf -- "${t:?}"
+"$POC_OUTILS/konflux-build-cli/bin/konflux-build-cli" --help | head -3
+'''
+
+[tasks."outils:mobster"]
+description = "mobster 4e1b13c1 (03/12/2026, reprend le SBOM de Hermeto par --from-hermeto) lancé depuis ses sources (fichier .pth, fiche de métadonnées minimale, sans poetry), dépendances du groupe main installées par empreinte depuis son poetry.lock dans un venv du Python de mise ; accord du propriétaire du 04/12/2026"
+run = '''
+set -eu
+v="$POC_OUTILS/mobster"
+rm -rf "$v"
+mkdir -p "$v"
+git -c advice.detachedHead=false clone -q --filter=blob:none https://github.com/konflux-ci/mobster.git "$v/src"
+git -C "$v/src" checkout -q 4e1b13c1977ee5f42f1b33102d539889ff28f4aa
+test "$(git -C "$v/src" rev-parse HEAD)" = 4e1b13c1977ee5f42f1b33102d539889ff28f4aa
+python -I -c "
+import sys, tomllib
+d = tomllib.load(open(sys.argv[1], 'rb'))
+for p in d['package']:
+    if 'main' in p.get('groups', []):
+        m = p.get('markers')
+        m = m['main'] if isinstance(m, dict) else m
+        print(p['name'] + '==' + p['version'] + (' ; ' + m if m else '') + ' ' + ' '.join('--hash=' + f['hash'] for f in p['files']))
+" "$v/src/poetry.lock" > "$v/requirements.txt"
+python -m venv "$v/venv"
+"$v/venv/bin/pip" install -q --require-hashes --no-deps -r "$v/requirements.txt"
+# mobster lit sa version par importlib.metadata : fiche minimale (nom, version du pyproject.toml) au lieu d'installer poetry-core
+s=$("$v/venv/bin/python" -I -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
+n=$(python -I -c "import sys, tomllib; print(tomllib.load(open(sys.argv[1], 'rb'))['project']['version'])" "$v/src/pyproject.toml")
+mkdir -p "$s/mobster-$n.dist-info"
+printf 'Metadata-Version: 2.1\nName: mobster\nVersion: %s\n' "$n" > "$s/mobster-$n.dist-info/METADATA"
+printf '%s\n' "$v/src/src" > "$s/mobster-src.pth"
+"$v/venv/bin/python" -m mobster.main --version 2>&1 | head -1
+"$v/venv/bin/python" -m mobster.main generate oci-image --help | grep -c -- '--from-hermeto'
+'''
+
 [tasks."outils:nix"]
 description = "busybox statique, liste SPDX, reuse, BuildKit et runc du nixpkgs épinglé du banc B (mêmes binaires que dans le cloud) ; cosign de vérification"
 run = '''

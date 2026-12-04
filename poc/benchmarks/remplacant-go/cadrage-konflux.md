@@ -89,3 +89,16 @@ Ensuite, `mobster --from-hermeto output/bom.json` fusionne ce SBOM à celui de s
 | K5 | rpm : PURL égales à celles de Hermeto (déjà mesuré sur 222) ; `hermeto.repo` de même forme ; dnf installe depuis `repos.d` |
 | K6 | mobster (si installé) accepte notre `bom.json` sans erreur, en SPDX et en CycloneDX |
 | K7 | Pièce R inchangée : rejeu final entier tenu sur le commit final |
+
+## Choix du propriétaire (04/12/2026, entre 14:04:34Z et 14:11:04Z)
+
+- Installations : « oui les 2 mais l'autre dans un venv mise » → tâches `outils:konflux-build-cli` (Go 1.26.10, modules
+  contrôlés par sum.golang.org) et `outils:mobster` (venv du Python de mise, dépendances du groupe main installées par
+  empreinte depuis le `poetry.lock` de mobster, lancé depuis ses sources) ; lecture confirmée « Oui ».
+- Complément et réglage (« que recommande l'advisor ? », puis « Oui, ce partage ») : complément dans un fichier à nom fixe des
+  sources, à côté du verrou ; réglage par une section `closure` de `--config-file`, jamais dans les sources. Vérifié avant :
+  complément Maven de 82 834 octets (sous les ~128 Kio d'une chaîne d'environnement) ; la section survit à `dropGoProxyFrom`
+  de konflux-build-cli ; l'outil refuse déjà un réglage dans les sources, pas un complément.
+- Mandataire `HERMETO_*__PROXY_URL` : « Les honorer » (hôte du mandataire ajouté à la liste revue, chaque fichier contrôlé
+  contre le verrou).
+- Identité : « Tool: closure » dans les créateurs ; seule la marque `hermeto:found_by` imite Hermeto.
