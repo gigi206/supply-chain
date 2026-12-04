@@ -1,14 +1,20 @@
 """Mandataire de registres du banc, disposition Nexus (celle du banc de Hermeto : /repository/<type>-proxy/…), en TLS.
 
 Mode « amont » : va chercher à l'amont (réseau) ce qu'il n'a pas encore, en garde une copie, puis la sert.
-Mode « copie » : ne sert que sa copie (404 sinon) ; c'est le mode des passages mesurés, sous unshare -rn.
+Mode « copie » : ne sert que sa copie (404 sinon) ; c'est le mode des passages mesurés, sous unshare -rn. Une réponse
+  capturée en mode relais rend aussi son code, son Content-Type et son Location (fichier .meta).
+Mode « relais » (vrai Nexus, décision du propriétaire du 04/12/2026) : passe chaque requête à --nexus URL (Host d'origine,
+  X-Forwarded-Proto: https sauf --sans-proto), sans suivre les redirections ; avec --capture, garde corps et .meta dans la
+  copie (le rejeu sert ensuite ces captures en mode copie).
 Chaque requête est journalisée (« <code> <chemin> »). Témoins :
   --altere SUFFIXE : sert le fichier dont le chemin finit par SUFFIXE avec un octet changé ;
   --redirige SUFFIXE : répond 302 vers /hors-prefixe/<chemin> (hors du préfixe du dépôt), qui sert la vraie copie ;
   --absent SUFFIXE : répond 404 pour ce chemin (pas de repli attendu vers le registre).
-Usage : python3 -I mandataire_banc.py <port> <copie> <journal> <cert.pem> <cle.pem> amont|copie [--altere S] [--redirige S] [--absent S]
+Usage : python3 -I mandataire_banc.py <port> <copie> <journal> <cert.pem> <cle.pem> amont|copie|relais [--altere S] [--redirige S]
+        [--absent S] [--nexus URL] [--capture] [--sans-proto]
 """
 import http.server
+import json
 import os
 import ssl
 import sys
@@ -19,10 +25,13 @@ DEPOTS = {
     "npm-proxy": "https://registry.npmjs.org/",
     "go-proxy": "https://proxy.golang.org/",
     "rubygems-proxy": "https://rubygems.org/",
+    "pypi-proxy": "https://pypi.org/",
+    "cargo-proxy": "https://index.crates.io/",
 }
 
 port, copie, journal, cert, cle, mode = sys.argv[1:7]
-altere = redirige = absent = None
+altere = redirige = absent = nexus = None
+capture, proto = False, True
 args = sys.argv[7:]
 while args:
     if args[0] == "--altere":
@@ -31,6 +40,12 @@ while args:
         redirige, args = args[1], args[2:]
     elif args[0] == "--absent":
         absent, args = args[1], args[2:]
+    elif args[0] == "--nexus":
+        nexus, args = args[1].rstrip("/"), args[2:]
+    elif args[0] == "--capture":
+        capture, args = True, args[1:]
+    elif args[0] == "--sans-proto":
+        proto, args = False, args[1:]
     else:
         sys.exit("option inconnue : " + args[0])
 
@@ -68,6 +83,11 @@ class Mandataire(http.server.BaseHTTPRequestHandler):
             return self.repondre(404)
         reste = vrai.split("/", 3)[3]
         local = os.path.join(copie, parties[2], reste.replace("?", "%3F")) + ".corps"  # un chemin peut être aussi un dossier
+        if mode == "relais":
+            return self.relayer(chemin, vrai, local)
+        meta = {}
+        if os.path.isfile(local[:-6] + ".meta"):
+            meta = json.load(open(local[:-6] + ".meta"))
         if not os.path.isfile(local):
             if mode != "amont":
                 note(404, chemin)
@@ -89,8 +109,38 @@ class Mandataire(http.server.BaseHTTPRequestHandler):
             b = bytearray(corps)
             b[len(b) // 2] ^= 1
             corps = bytes(b)
-        note(200, chemin)
-        self.repondre(200, corps)
+        code = meta.get("code", 200)
+        entetes = [(k, meta[c]) for k, c in (("Content-Type", "type"), ("Location", "location")) if meta.get(c)]
+        note(code, chemin)
+        self.repondre(code, corps, entetes)
+
+    def relayer(self, chemin, vrai, local):
+        class SansSuivre(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *a, **k):
+                return None
+        req = urllib.request.Request(nexus + vrai, headers={"Host": self.headers.get("Host", ""), "User-Agent": "mandataire-banc",
+                                                            "Accept": self.headers.get("Accept", "*/*")})
+        if proto:
+            req.add_header("X-Forwarded-Proto", "https")
+        try:
+            r = urllib.request.build_opener(SansSuivre).open(req, timeout=300)
+            code, corps, h = r.status, r.read(), r.headers
+        except urllib.error.HTTPError as e:
+            code, corps, h = e.code, e.read(), e.headers
+        meta = {"code": code, "type": h.get("Content-Type"), "location": h.get("Location")}
+        if capture and code < 500:
+            os.makedirs(os.path.dirname(local), exist_ok=True)
+            with open(local + ".partiel", "wb") as f:
+                f.write(corps)
+            os.replace(local + ".partiel", local)
+            json.dump(meta, open(local[:-6] + ".meta", "w"))
+        corps2 = corps
+        if altere and vrai.endswith(altere):
+            b = bytearray(corps2)
+            b[len(b) // 2] ^= 1
+            corps2 = bytes(b)
+        note(code, chemin)
+        self.repondre(code, corps2, [(k, meta[c]) for k, c in (("Content-Type", "type"), ("Location", "location")) if meta.get(c)])
 
 
 ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
