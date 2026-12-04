@@ -96,6 +96,15 @@ etape_controler() {
   sed 's/^/  /' "$K/limites.txt"
   awk '{v=$2; sub(/Mi$/, "", v); t+=v} END {printf "  somme : %d Mio (%.2f Gio) ; disponible relevé par K1 : 4156 Mio\n", t, t/1024; exit !(t < 4156)}' "$K/limites.txt" \
     && echo "OK   somme sous 4156 Mio" || { echo "KO   somme au-dessus de 4156 Mio"; ko=1; }
+  echo "## espace rook-ceph : étiquettes Pod Security du rendu (ajouté au passage 3)"
+  verdict "étiquettes de l'espace" "$(yq -N -o=json -I=0 'select(.kind == "Namespace") | .metadata.labels' "$K/common.yaml")" \
+    '{"pod-security.kubernetes.io/enforce":"privileged","pod-security.kubernetes.io/audit":"privileged","pod-security.kubernetes.io/warn":"privileged"}'
+  echo "## écarts de rook/cluster.yaml à cluster-test.yaml de Rook, CephCluster (feuilles : chemin = valeur ; < exemple, > nôtre ; ajouté au passage 3)"
+  for f in "$J/fichiers/deploy_examples_cluster-test.yaml" "$here/rook/cluster.yaml"; do
+    yq -N 'select(.kind == "CephCluster") | .spec | .. | select(tag != "!!map" and tag != "!!seq") | (path | join(".")) + " = " + (. | tostring)' "$f" \
+      | sort > "$K/feuilles-$(basename "$f")"
+  done
+  diff "$K/feuilles-deploy_examples_cluster-test.yaml" "$K/feuilles-cluster.yaml" | grep '^[<>]' | sed 's/^/  /'
   echo "## N4 : espaces des objets à espace"
   echo "  $(yq -N 'select(.metadata.namespace != null) | .metadata.namespace' "$K/common.yaml" "$K/operator.yaml" "$K/cluster.yaml" "$K/objectstore.yaml" | sort | uniq -c | tr '\n' ' ')"
   verdict "objets hors de rook-ceph" "$(yq -N 'select(.metadata.namespace != null and .metadata.namespace != "rook-ceph") | .metadata.name' "$K/common.yaml" "$K/operator.yaml" "$K/cluster.yaml" "$K/objectstore.yaml" | wc -l)" 0

@@ -3,6 +3,12 @@
 # (ceph-cluster-crd.md) et dans son exemple de test ; texte écrit ici, rien n'est recopié.
 # Valeurs remplacées par k2-manifestes.sh : @IMAGE_CEPH@ (image dans Zot, par digest, après K3), @DISQUE@ (disque brut, après K4).
 # Limites sous les minimums que Rook recommande (mon 1024 Mo, osd 2048 Mo) : Rook avertit dans son journal et lance quand même.
+# Écarts voulus à l'exemple de test (relevés clé par clé par k2-manifestes.sh controler) : image dans Zot par digest et
+# allowUnsupported à false (20.2.5 est dans les versions prises en charge) ; tableau de bord, collecteur de journaux et métriques
+# coupés (mémoire, aucun Prometheus de Ceph dans l'essai) ; pas de priorityClassNames (classes system-* hors de kube-system, non
+# relu dans le cluster) ; managePodBudgets à false (un seul nœud, aucun drainage prévu) ; placement, limites et disque nommé.
+# Réserve : Rook cale osd_memory_target sur la mémoire déclarée de l'OSD (page lue) ; laquelle l'emporte de cette valeur ou de
+# celle de cephConfig (1 Gio, comme l'exemple) n'est pas lu : l'OSD peut dépasser sa limite de 1280 Mio.
 apiVersion: ceph.rook.io/v1
 kind: CephCluster
 metadata:
@@ -38,8 +44,23 @@ spec:
     cephx:
       csi:
         keyType: aes
+  skipUpgradeChecks: true
   disruptionManagement:
     managePodBudgets: false
+  healthCheck:
+    daemonHealth:
+      mon:
+        interval: 45s
+        timeout: 600s
+    muteHealthWarning:
+      AUTH_INSECURE_ROTATING_SERVICE_KEY_TYPE:
+        policy: mute
+      AUTH_INSECURE_CLIENT_KEY_TYPE:
+        policy: mute
+      AUTH_INSECURE_KEYS_ALLOWED:
+        policy: mute
+      AUTH_INSECURE_KEYS_CREATABLE:
+        policy: mute
   placement:
     all:
       nodeAffinity:
@@ -79,9 +100,16 @@ spec:
       osd_pool_default_size: "1"
       mon_warn_on_pool_no_redundancy: "false"
       mon_data_avail_warn: "10"
+      bdev_flock_retry: "20"
+      bluefs_buffered_io: "false"
+      osd_memory_target: "1073741824"
+      rgw_md_log_max_shards: "4"
+      rgw_data_log_num_shards: "4"
   storage:
     useAllNodes: false
     useAllDevices: false
+    allowDeviceClassUpdate: true
+    allowOsdCrushWeightUpdate: false
     nodes:
     - name: sc-stockage
       devices:
