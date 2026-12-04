@@ -1,0 +1,7 @@
+OK deb-paquet : code 2, contenu altéré écrit False (REFUSED pkg:deb/debian/make@4.4.1-2?arch=amd64&distro=trixie sha256 digest mismatch: expected 70a9709e665383b06068ccd4…, got a3bbd08710eac8a1871eb651…)
+OK deb-packages-gz : code 2, contenu altéré écrit False (REFUSED pkg:deb/debian/dash@0.5.12-12?arch=amd64&distro=trixie deb: main/binary-amd64/Packages.gz differs from its InRelease)
+OK deb-inrelease : code 2, contenu altéré écrit False (REFUSED pkg:deb/debian/dash@0.5.12-12?arch=amd64&distro=trixie deb: InRelease of debian differs from the lockfile's sha256)
+OK deb-verrou (sha256 de deux paquets échangés) : code 2 (REFUSED pkg:deb/debian/automake@1%3A1.17-4?arch=all&distro=trixie deb: the lockfile's sha256 of pool/main/a/automake-1.17/automake_1.17-4_all.deb differs from the index)
+OK deb-taille (taille du verrou fausse) : code 2 (REFUSED pkg:deb/debian/autoconf@2.72-3.1?arch=all&distro=trixie deb: the lockfile's size of pool/main/a/autoconf/autoconf_2.72-3.1_all.deb differs from the index)
+OK rpm-paquet : code 2, contenu altéré écrit False (REFUSED pkg:rpm/redhat/make@4.3-8.el9?arch=x86_64&repository_id=baseos sha256 digest mismatch: expected 5940dfcf00ba780f0c7e18dc…, got 53531523b54ac67c9ca8b402…)
+bilan : 6 tenus sur 6

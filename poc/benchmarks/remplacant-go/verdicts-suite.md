@@ -127,22 +127,36 @@ Corrections de l'outil faites par ces mesures :
 
 ## 9. Rejeu final
 
-`banc/rejeu_final.sh` sur le commit `53ea7e13` (2026-12-04T10:17:50Z à 10:31:16Z), binaire `abbda6da…` construit depuis ce commit, tests Go : 15 paquets ok. Journal : `resultats/rejeu-final-2.log` et `resultats/final-*.txt`.
+`banc/rejeu_final.sh` sur le commit `57e0e841` (2026-12-04T10:38:20Z à 10:55:15Z), binaire `94dc899d…` construit depuis ce commit, tests Go : 15 paquets ok. Journaux : `resultats/rejeu-final-3.log` et `resultats/final-*.txt`.
 
 | Banc | Résultat |
 |---|---|
 | lecteurs face à `fermer.py` | 251 cas, 0 écart ; 13 980 textes altérés, 0 écart (1 168 messages différents, autant qu'avant le passage en anglais) |
 | sondes YAML, TOML, INI | 11 415, 432 et 38 textes, 0 écart |
 | pièce R face à `fermer.py` | 43 fermetures sur 43 égales (traduites) |
-| témoins | 6 sur 6, 7 sur 7 |
+| témoins de la première passe | 6 sur 6, 7 sur 7 |
 | sample-app hors réseau | `99ddc97c`, `4edbd0c5`, `aced5612` |
 | deb | 162 paquets, 0 refus ; arêtes 162 sur 162 égales à apt ; mmdebstrap : les 162 du verrou |
 | rpm | 222 paquets, 0 refus ; repodata 0 écart avec createrepo_c ; PURL 222 sur 222 égales à Hermeto ; arêtes 217 sur 222 ; dnf : les 222 du verrou |
+| témoins de `fetch` deb et rpm | 6 sur 6 : `.deb`, `Packages.gz`, InRelease et rpm altérés dans le cache, sha256 ou taille du verrou contredits par l'index : refus, rien d'altéré écrit |
+| pièce E | pip-git, propshaft, fd, yarn 1 installés ou construits ; témoins Bundler, cargo, yarn 1 vus |
 | arêtes face aux gestionnaires | 13 cas égaux ; les autres comme en section 3 |
 | SPDX 2.3 | 45 documents sans faute sur 45 |
 | CycloneDX 1.6 | 45 valides sur 45 (`cyclonedx-cli` 0.33.1) |
 
-Une faute trouvée par le premier rejeu (`10:04:02Z`, 44 sur 45) : la liste SPDX embarquée avait été coupée aux traits d'union à sa génération (`GPL-1.0` devenu deux fragments, dont `GPL`). Régénérée, contrôlée identique à la source (729 et 85), et un test d'intégrité ajouté.
+Fautes trouvées par les rejeux précédents, corrigées :
+- **Liste SPDX embarquée** (rejeu de 10:04:02Z, 44 sur 45) : elle avait été coupée aux traits d'union à sa génération. Elle est régénérée, contrôlée identique à la source (729 et 85), et protégée par un test.
+- **Traduction du banc** : deux refus distincts de l'outil donnaient le même texte anglais (`unexpected URL`). Celui de `generic` dit maintenant `unexpected address`. La table n'a plus de cible double, hors deux clés qui ne peuvent pas tomber dans le même champ (`refused`, `settings`).
+
+Ajouts de cette fin de passe :
+- `.tar.xz` des sources Python lus par le décodeur xz (test sur une archive réelle embarquée, et refus d'une archive altérée) ;
+- test unitaire du lecteur `debs.lock.yaml`.
+
+**Gel** : empreinte de l'oracle recalculée à 10:36:36Z, `2c396824…3147`, égale au gel ; `git diff 32bfd4a7 -- poc/benchmarks/fermetures` est vide. Seuls des caches `__pycache__` (ignorés par git) y apparaissent, créés par les imports des bancs.
+
+**Écarts avec l'oracle créés par cette passe** :
+- `unpack` met `HEAD` sur une branche `closure-head`, au commit verrouillé ; l'oracle écrit un `HEAD` détaché.
+- Un rpm refusé garde l'espace de noms du verrou (`redhat`), car l'identité tirée de l'en-tête n'est lue qu'après le contrôle.
 
 ## 10. Choix à confirmer par le propriétaire
 

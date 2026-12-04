@@ -1,0 +1,7 @@
+pip : pip-git installé (Successfully installed itsdangerous-2.2.0)
+bundler : propshaft installé (Bundle complete! 7 Gemfile dependencies, 84 gems now installed.)
+bundler témoin : refus : Bundler found mismatched checksums
+cargo : fd construit (fd 10.5.2)
+cargo témoin : refus : the listed checksum has changed
+yarn 1 : yarn_classic_e2e installé (51 paquets)
+yarn 1 témoin : refus : Integrity check failed
