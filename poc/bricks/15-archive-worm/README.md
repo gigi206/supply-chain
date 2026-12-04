@@ -373,6 +373,10 @@ Accord : « Complément puis retrait », réponse du propriétaire à 2026-12-04
 
 **Recommandation (conseiller)** : « Clore avec réserves ». Plus rien ne se mesure à bas prix : Rook est retiré, et ce qui reste ouvert relève de décisions de production. « Garder ouverte » achèterait une nouvelle pose de Rook pour essayer l'API d'administration de RGW.
 
+## Clôture (04/12/2026)
+
+**Brique 15 close avec réserves** : « Clore avec réserves », réponse du propriétaire à 2026-12-04T21:45:41Z, sur la question « Que fait-on de la brique 15 ? » (recommandation du conseiller). Les réserves, les fenêtres d'exposition, l'état laissé et les écarts sont ceux de la section « Préparation de la clôture ». **Effort final : 4 h 52 min 41 s** au [chrono](resultats/chrono.tsv), pour 2 pw estimées (règle des 2× : 4 pw), avec la règle de la 17 (un seul écart de plus d'une heure exclu, de 17:31:53Z à 19:30:50Z). Rien n'est poussé par cette clôture.
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -399,3 +403,4 @@ Accord : « Complément puis retrait », réponse du propriétaire à 2026-12-04
 | 2026-12-04T20:58:08Z | « Lis puis étends » | « Pour l'audit de J6 dans Grafana, je lis Loki puis j'étends la collecte à sc-stockage ? » (choix : « Lis puis étends », « Lis seulement » ; recommandation relue par le conseiller) | lecture de Loki, puis `pods.alloy` posé sur `sc-stockage`, voir « J7, audit fait » |
 | 2026-12-04T21:10:37Z | « Complément puis retrait » | « Je fais le complément S3 (3 voies de l'admin), puis le retrait complet ? » (choix : « Complément puis retrait », « Retire directement » ; recommandation relue par le conseiller) | complément de J6 puis retrait, `pods.alloy` retiré, voir « Complément de J6 et retrait faits » |
 | 2026-12-04T21:42:41Z | « Accepter l'ADR 0006 » | « Accepte-t-on l'ADR 0006 tel qu'il est rédigé ? » (choix : « Accepter l'ADR 0006 », « Le revoir d'abord ») | **ADR 0006 accepté**, réserves comprises ; la brique 15 reste ouverte |
+| 2026-12-04T21:45:41Z | « Clore avec réserves » | « Que fait-on de la brique 15 ? » (choix : « Clore avec réserves », « Garder ouverte » ; recommandation du conseiller) | **brique 15 close avec réserves** ; la poussée reste une question à part |
