@@ -1,0 +1,75 @@
+# j1-releve.sh ceph, 2026-12-04T15:16:58Z
+Relevé du 2026-12-04 via https://api.securityscorecards.dev
+
+| Projet | Dépôt | Domaine | Chemin critique | Score | Date du relevé | Maintained | Signed-Releases | Code-Review | Vulnerabilities |
+|---|---|---|---|---|---|---|---|---|---|
+| ceph | ceph/ceph | stockage | non | 4.7 | 2026-11-30 | 10 | -1 | 10 | ? |
+
+nom final ceph/ceph, archivé false, licence NOASSERTION, dernier push 2026-12-04, wiki true
+releases publiées (hors brouillons) depuis 2025-12-04 : 0 ; dont préversions : 0
+releases stables depuis 2026-06-04 : 0
+cinq dernières releases (étiquette, date, préversion) :
+dernière release stable (releases/latest) : aucune du {"message":"Not Found","documentation_url":"https://docs.github.com/rest/releases/releases#get-the-latest-release","status":"404"}
+commits depuis 2026-09-05T00:00:00Z : 3950 ; comptes humains distincts : 183
+part du compte humain le plus actif : 254 sur 3950 (6 %)
+100 dernières PR fusionnées : comptes de fusion distincts 23 ; part du premier 31 sur 100
+SECURITY.md : SECURITY.md
+.github/SECURITY.md : absent
+docs/SECURITY.md : absent
+doc/SECURITY.md : absent
+avis publiés : 10 ; depuis un an : 7
+étiquettes de version vX.Y.Z : 280 ; les dix plus hautes, avec la date de leur commit :
+  v20.2.5	2026-10-27
+  v20.3.0	2025-04-26
+  v21.0.0	2026-03-25
+  v21.0.1	2026-06-10
+  v21.1.0	2026-07-16
+  v21.1.1	2026-09-10
+  v21.1.2	2026-10-08
+  v21.2.0	2026-10-26
+  v21.3.0	2026-06-10
+  v22.0.0	2026-10-28
+## lectures à l'étiquette v22.0.0 (commit 90b50e9b8799)
+pages de doc/radosgw et doc/radosgw/s3 (rst et md) : Object Lock, compliance, governance, rétention, bypass
+  doc/radosgw/adminops.rst : 2 lignes
+    2277:``bypass-gc``
+    2279::Description: Bypass garbage collection.
+  doc/radosgw/bucket_logging.rst : 2 lignes
+    31:    - The log bucket may have object lock enabled with default retention period.
+    129:| ``PutObjectRetention``        | ``REST.PUT.RETENTION``              | Yes             |
+  doc/radosgw/config-ref.rst : 2 lignes
+    402:unsuccessful notification by configuring the maximum retention time and/or or
+    408:retention is indefinite, and notifications are retried as frequently as possible.
+  doc/radosgw/encryption.rst : 2 lignes
+    188:Secrets are stored using the `Linux Kernel Key Retention Service`_ in
+    229:.. _Linux Kernel Key Retention Service:  https://www.kernel.org/doc/html/latest/security/keys/core.html
+  doc/radosgw/oidc.rst : 1 lignes
+    147:   The global OIDC provider does not bypass trust policy evaluation. Every role must
+  doc/radosgw/s3vectors.rst : 2 lignes
+    109:- **Do not enable object locking.** LanceDB continuously rewrites and removes
+    111:  with a retention period.
+  doc/radosgw/session-tags.rst : 4 lignes
+    257:| **PutObjectRetention**            |                   |
+    258:| **GetObjectRetention**            |                   |
+    288:| **PutBucketObjectLock**           |                   |
+    289:| **GetBucketObjectLock**           |                   |
+  doc/radosgw/s3/bucketops.rst : 23 lignes
+    46:| ``x-amz-bucket-object-lock-enabled`` | Enable object lock on bucket. | ``true``, ``false``                           | No         |
+    408:PUT BUCKET OBJECT LOCK
+    411:Places an Object Lock configuration on the specified bucket. The rule specified in the Object Lock configuration will be
+    419:    PUT /{bucket}?object-lock HTTP/1.1
+    427:| ``ObjectLockConfiguration`` | Container   | A container for the request.                                                           |   Yes    |
+    429:| ``ObjectLockEnabled``       | String      | Indicates whether this bucket has an Object Lock configuration enabled.                |   Yes    |
+    431:| ``Rule``                    | Container   | The Object Lock rule in place for the specified bucket.                                |   No     |
+    433:| ``DefaultRetention``        | Container   | The default retention period applied to new objects placed in the specified bucket.    |   No     |
+  doc/radosgw/s3/objectops.rst : 12 lignes
+    472:Put Object Retention
+    474:Places an Object Retention configuration on an object.
+    481:    PUT /{bucket}/{object}?retention&versionId= HTTP/1.1
+    489:| ``Retention``       | Container   | A container for the request.                                                  |    Yes     |
+    491:| ``Mode``            | String      | Retention mode for the specified object. Valid Values:  GOVERNANCE/COMPLIANCE |    Yes     |
+    493:| ``RetainUntilDate`` | Timestamp   | Retention date. Format: 2020-01-05T00:00:00.000Z                              |    Yes     |
+    497:Get Object Retention
+    499:Gets an Object Retention configuration on an object.
+  fichiers lus : 69 ; fichiers qui citent le motif : 9
+# fin ceph, 2026-12-04T15:18:10Z

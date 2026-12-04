@@ -1,0 +1,94 @@
+# j1-releve.sh seaweedfs, 2026-12-04T15:18:10Z
+Relevé du 2026-12-04 via https://api.securityscorecards.dev
+
+| Projet | Dépôt | Domaine | Chemin critique | Score | Date du relevé | Maintained | Signed-Releases | Code-Review | Vulnerabilities |
+|---|---|---|---|---|---|---|---|---|---|
+| seaweedfs | seaweedfs/seaweedfs | stockage | non | n/d | — | — | — | — | — |
+
+nom final seaweedfs/seaweedfs, archivé false, licence Apache-2.0, dernier push 2026-12-04, wiki true
+releases publiées (hors brouillons) depuis 2025-12-04 : 51 ; dont préversions : 0
+releases stables depuis 2026-06-04 : 25
+cinq dernières releases (étiquette, date, préversion) :
+  4.56	2026-11-30	false
+  4.55	2026-11-23	false
+  4.54	2026-11-16	false
+  4.53	2026-11-08	false
+  4.52	2026-11-02	false
+dernière release stable (releases/latest) : 4.56 du 2026-11-30
+pièces de la release 4.56 : 87 ; sommes : 43 ; .sig : 0 ; .asc : 0 ; .pem : 0 ; intoto : 0 ; bundle : 0 ; sbom : 0
+  darwin_amd64.tar.gz
+  darwin_amd64.tar.gz.md5
+  darwin_amd64_large_disk.tar.gz
+  darwin_amd64_large_disk.tar.gz.md5
+  darwin_arm64.tar.gz
+  darwin_arm64.tar.gz.md5
+  darwin_arm64_large_disk.tar.gz
+  darwin_arm64_large_disk.tar.gz.md5
+  freebsd_amd64.tar.gz
+  freebsd_amd64.tar.gz.md5
+  freebsd_amd64_large_disk.tar.gz
+  freebsd_amd64_large_disk.tar.gz.md5
+  freebsd_arm.tar.gz
+  freebsd_arm.tar.gz.md5
+  freebsd_arm64.tar.gz
+  freebsd_arm64.tar.gz.md5
+  freebsd_arm64_large_disk.tar.gz
+  freebsd_arm64_large_disk.tar.gz.md5
+  freebsd_arm_large_disk.tar.gz
+  freebsd_arm_large_disk.tar.gz.md5
+  graph-4.56.tar.gz
+  linux_amd64.tar.gz
+  linux_amd64.tar.gz.md5
+  linux_amd64_full.tar.gz
+  linux_amd64_full.tar.gz.md5
+  linux_amd64_full_large_disk.tar.gz
+  linux_amd64_full_large_disk.tar.gz.md5
+  linux_amd64_large_disk.tar.gz
+  linux_amd64_large_disk.tar.gz.md5
+  linux_arm.tar.gz
+  linux_arm.tar.gz.md5
+  linux_arm64.tar.gz
+  linux_arm64.tar.gz.md5
+  linux_arm64_large_disk.tar.gz
+  linux_arm64_large_disk.tar.gz.md5
+  linux_arm_large_disk.tar.gz
+  linux_arm_large_disk.tar.gz.md5
+  openbsd_amd64.tar.gz
+  openbsd_amd64.tar.gz.md5
+  openbsd_amd64_large_disk.tar.gz
+commits depuis 2026-09-05T00:00:00Z : 5882 ; comptes humains distincts : 130
+part du compte humain le plus actif : 4119 sur 5665 (73 %)
+100 dernières PR fusionnées : comptes de fusion distincts 2 ; part du premier 99 sur 100
+SECURITY.md : SECURITY.md
+.github/SECURITY.md : absent
+docs/SECURITY.md : absent
+doc/SECURITY.md : absent
+avis publiés : 57 ; depuis un an : 57
+## lectures à l'étiquette 4.56 (commit 604d39101239) : 5177 fichiers ; arbre tronqué : false
+fichiers Go de weed/s3api dont le chemin cite lock, retention ou legal hold (hors tests) : 8
+  weed/s3api/object_lock_utils.go : 3 lignes
+    222:	if mode != s3_constants.RetentionModeGovernance && mode != s3_constants.RetentionModeCompliance {
+    256:	if retention.Mode != s3_constants.RetentionModeGovernance && retention.Mode != s3_constants.RetentionModeCompliance {
+    313:	if retention.Mode != s3_constants.RetentionModeGovernance && retention.Mode != s3_constants.RetentionModeCompliance {
+  weed/s3api/s3_objectlock/object_lock_check.go : 1 lignes
+    42:		if mode == s3_constants.RetentionModeCompliance || mode == s3_constants.RetentionModeGovernance {
+  weed/s3api/s3api_object_handlers_retention.go : 4 lignes
+    33:	// Evaluate governance bypass request (header + permission validation)
+    34:	governanceBypassAllowed := s3a.evaluateGovernanceBypassRequest(r, bucket, object)
+    52:	if err := s3a.setObjectRetention(bucket, object, versionId, retention, governanceBypassAllowed); err != nil {
+    61:		if errors.Is(err, ErrComplianceModeActive) || errors.Is(err, ErrGovernanceModeActive) {
+  weed/s3api/s3api_object_retention.go : 42 lignes
+    32:	ErrComplianceModeActive     = errors.New("object is under COMPLIANCE mode retention and cannot be deleted or modified")
+    33:	ErrGovernanceModeActive     = errors.New("object is under GOVERNANCE mode retention and cannot be deleted or modified without bypass")
+    39:	ErrGovernanceBypassNotPermitted = errors.New("user does not have permission to bypass governance retention")
+    342:func (s3a *S3ApiServer) setObjectRetention(bucket, object, versionId string, retention *ObjectRetention, bypassGovernance bool) error {
+  fichiers lus : 8 ; fichiers qui citent le motif : 4
+documentation du dépôt (md, rst) dont le chemin cite lock, retention ou worm :
+  sw-block/design/v3-phase-14-s8-assignment.md
+  sw-block/design/v3-phase-14-s8-closure.md
+  sw-block/design/v3-phase-14-s8-evidence-matrix.md
+  sw-block/design/v3-phase-14-s8-final-bounded-close.md
+  sw-block/design/v3-phase-14-s8-p15-handoff.md
+  sw-block/design/v3-phase-14-s8-v2-scenario-classification.md
+  test/s3/retention/README.md
+# fin seaweedfs, 2026-12-04T15:19:02Z

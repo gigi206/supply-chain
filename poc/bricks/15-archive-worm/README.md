@@ -89,3 +89,11 @@ Rien n'est installé ni exécuté depuis l'extérieur. Seuls des textes sont lus
 3. **Forme de distribution** : paquets, images, sommes, signatures ; ressources minimales documentées.
 
 Hôtes : `api.securityscorecards.dev` et `api.github.com`, et ceux d'un candidat hébergé hors de GitHub, à nommer dans la question de J1. Les points 1 à 8 restent ouverts. Ils se tranchent après J1, avec le propriétaire.
+
+## J1 fait (04/12/2026)
+
+Accord : « Lance J1 (Recommandé) », réponse du propriétaire à 2026-12-04T15:15:39Z, sur la question « Je lance J1, le relevé à distance de Ceph et SeaweedFS ? ». Seuls Ceph et SeaweedFS ont été relevés ; aucun candidat sans entrée au doc 04. Script [`j1-releve.sh`](j1-releve.sh) commité avant le passage (`732a9c8b`) ; passage de 15:16:58Z à 15:19:02Z, code 0 ; détail dans les [prédictions et résultats](resultats/j1-predictions.md) (P1 à P11 : 9 tenues, dont P5 sans valeur et P10 en partie ; P8 et P9 fausses).
+
+- **Ceph** : Scorecard 4,7 ; aucune release GitHub, 280 étiquettes de version, dont trois aux commits d'octobre 2026 ; 183 comptes humains en 90 jours, 23 comptes de fusion ; SECURITY.md présent, 7 avis en un an. La documentation de RGW, à `v22.0.0`, décrit Object Lock avec les modes GOVERNANCE et COMPLIANCE. **Ce que peut l'administrateur face à COMPLIANCE n'est pas lu** (P5 sans valeur).
+- **SeaweedFS** : Scorecard « n/d » ; 4.56 du 30/11, 51 releases en un an, sommes MD5 seulement, sans signature ; le compte le plus actif porte 73 % des commits humains en 90 jours, **2 comptes de fusion, le premier à 99 sur 100** ; **57 avis publiés en un an**. Son code, à 4.56, refuse l'effacement ou la modification d'un objet sous rétention COMPLIANCE (message d'erreur, ligne 32 de `s3api_object_retention.go`) ; le comportement réel n'est pas mesuré.
+- Les verdicts du doc 04 ne changent pas. Les points 1 à 8 restent ouverts.
