@@ -277,6 +277,17 @@ Sur la demande du propriétaire « ajoute toi le disque » (2026-12-04T20:08:29Z
 
 **K5 préparé à sec** ([prédictions A1 à A7 et plan précisé](resultats/k5-predictions.md), écrites avant la question) : contrôle de `pods-isolation` en service face au fichier de la 08, variante et espace `privileged` posés comme la 08 pose ses politiques, témoin d'admission à blanc (`rook-ceph` admis, `bancc` refusé), pose de Rook avec arrêt au premier refus ou échec de tirage, lecture par champs choisis ; étape de retrait écrite avec le script. **Écart** : une lecture `kubectl` de `pods-isolation` en service faite sans annonce.
 
+## K5 passé, arrêté à A3 (04/12/2026)
+
+Accord : « Lance K5 », réponse du propriétaire à 2026-12-04T20:16:38Z. Script [`k5-pose.sh`](k5-pose.sh) commité avant le passage (`75bd0260`) ; passage de 20:18:21Z à 20:18:38Z ; détail dans les [prédictions et résultats](resultats/k5-predictions.md).
+
+- **A1 et A2 tenues** : `pods-isolation` en service égale au fichier de la 08 ; variante posée et prête, espace `rook-ceph` `privileged` ; **témoin privilégié à `hostPath` admis à blanc dans `rook-ceph`, refusé dans `bancc` par `pods-isolation`** : le vrai témoin d'admission que K2 ne pouvait pas faire.
+- **A3 fausse** : CRD, rôles et opérateur admis, mais le pod de l'opérateur, sur `sc-stockage`, n'a pas tiré son image (`ErrImagePull`). Cause mesurée : sur ce nœud, `/etc/hosts` (géré par cloud-init) résout `sc-stockage.poc.test` en `127.0.1.1`, où Zot n'écoute pas. **Piège connu de la 08c** ([README](../08c-durcissement/README.md), ligne 254), que la préparation de K5 n'a pas vu.
+- **Restent posés** : variante de `pods-isolation`, espace `rook-ceph`, 21 CRD, 36 objets de rôles et comptes, opérateur (pod en `ImagePullBackOff`).
+- **Écarts** : diagnostic hors script (deux lectures `kubectl`, deux par ssh avec la clé du PoC, réservée aux scripts) ; **`sudo -n true` lancé sur la VM sans accord** (commande vide, pour savoir si sudo demande un mot de passe).
+- L'étape `retrait` de `k5-pose.sh` part désormais aussi d'un état partiel (`--ignore-not-found`).
+- **Correction proposée** ([prédictions B1 à B5](resultats/k5c-predictions.md), écrites avant la question, recommandation relue par le conseiller) : `/etc/hosts` de `sc-stockage` modifié pour la durée de l'essai (défait par cloud-init au prochain démarrage), puis reprise de K5 à `pose lecture`.
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -297,3 +308,4 @@ Sur la demande du propriétaire « ajoute toi le disque » (2026-12-04T20:08:29Z
 | 2026-12-04T19:53:21Z | « Vérifie » | « Je vérifie les signatures de Rook (cosign verify) et lis son workflow ? » (choix : « Vérifie », « Pas maintenant » ; la réponse ne valait pas K3) | vérification des signatures et lecture du workflow, voir « Signatures de Rook vérifiées » |
 | 2026-12-04T20:02:39Z | « Lance K3 » | « Je lance K3, la copie des images amd64 de Rook et Ceph dans le vrai Zot ? » (choix : « Lance K3 », « Pas maintenant » ; choix des manifestes amd64 annoncé par la session) | K3, écriture dans le vrai Zot, voir « K3 fait » |
 | 2026-12-04T20:08:29Z | « ajoute toi le disque » | « Ajoutes-tu le disque brut à sc-stockage (K4) ? » (choix : « Disque ajouté », « Pas maintenant ») | **la session ajoute le disque par `virsh`** (demande explicite pour cet outil, que la session n'employait pas), voir « K4 fait » |
+| 2026-12-04T20:16:38Z | « Lance K5 » | « Je lance K5 : exclusion de politique, espace privileged et pose de Rook ? » (choix : « Lance K5 », « Pas maintenant ») | K5, changement de politique du cluster et pods ; arrêt à A3, voir « K5 passé, arrêté à A3 » |

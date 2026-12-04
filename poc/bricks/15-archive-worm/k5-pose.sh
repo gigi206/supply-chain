@@ -226,13 +226,15 @@ etape_lecture() {
 
 etape_retrait() { # NON LANCÉ par K5 : accord à part
   echo "## cleanupPolicy, puis ressources de Rook supprimées pendant que l'opérateur tourne"
-  k -n "$NS" patch cephcluster archive --type merge -p '{"spec":{"cleanupPolicy":{"confirmation":"yes-really-destroy-data"}}}' | sed 's/^/  /'
-  k delete -f "$K/objectstore.yaml" --wait=true --timeout=600s | sed 's/^/  /'
-  k delete -f "$K/cluster.yaml" --wait=true --timeout=900s | sed 's/^/  /'
+  # --ignore-not-found : le retrait part aussi d'un état partiel (arrêt de K5 avant le CephCluster, 04/12/2026)
+  k -n "$NS" get cephcluster archive -o name >/dev/null 2>&1 \
+    && k -n "$NS" patch cephcluster archive --type merge -p '{"spec":{"cleanupPolicy":{"confirmation":"yes-really-destroy-data"}}}' | sed 's/^/  /'
+  k delete -f "$K/objectstore.yaml" --ignore-not-found --wait=true --timeout=600s | sed 's/^/  /'
+  k delete -f "$K/cluster.yaml" --ignore-not-found --wait=true --timeout=900s | sed 's/^/  /'
   echo "## opérateur, rôles et comptes, CRD, espace"
-  k delete -f "$K/operator.yaml" --wait=true --timeout=300s | sed 's/^/  /'
-  k delete -f "$K/common.yaml" --wait=true --timeout=600s | sed 's/^/  /'
-  k delete -f "$K/crds.yaml" --wait=true --timeout=300s | sed 's/^/  /'
+  k delete -f "$K/operator.yaml" --ignore-not-found --wait=true --timeout=300s | sed 's/^/  /'
+  k delete -f "$K/common.yaml" --ignore-not-found --wait=true --timeout=600s | sed 's/^/  /'
+  k delete -f "$K/crds.yaml" --ignore-not-found --wait=true --timeout=300s | sed 's/^/  /'
   echo "## pods-isolation reposée depuis le fichier de la 08"
   yq 'select(.metadata.name == "pods-isolation")' "$ADM" | kubectl apply -f - | sed 's/^/  /'   # entrée standard lue : pas k()
   attendre_politique || return 1

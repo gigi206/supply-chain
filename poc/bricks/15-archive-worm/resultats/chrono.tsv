@@ -94,3 +94,4 @@
 15 K5 : accord	2026-12-04T20:16:38Z	« Lance K5 »
 15 K5 : script écrit	2026-12-04T20:18:14Z	k5-pose.sh, retrait compris (non lancé), commité avant le passage
 15 K5 passage fait, arrêt à A3	2026-12-04T20:18:38Z	A1, A2 tenues ; ErrImagePull : sc-stockage.poc.test -> 127.0.1.1 sur sc-stockage
+15 K5c : prédictions écrites	2026-12-04T20:23:46Z	B1 à B5, avant la question ; retrait avec --ignore-not-found
