@@ -42,10 +42,11 @@ Paramètres par défaut : image de Rook `sc-stockage.poc.test:5000/amont/rook/ce
 - Pod Security (étiquette `privileged`) : non évaluée hors du cluster.
 - Le nom du disque, connu après K4 ; le nom d'hôte du nœud (`kubernetes.io/hostname`), supposé égal à `sc-stockage`, non relu.
 - Les 2 referrers de l'index de Rook (à lire avant K3, sur accord nommé).
+- Le réseau : l'opérateur doit joindre l'API de Kubernetes depuis `sc-stockage`, sous les politiques d'hôte de Cilium (ajouté après le passage, sur relecture du conseiller).
 
-## Résultats (passage de 2026-12-04T19:39:19Z à 19:39:23Z ; étape `controler` repassée de 19:39:51Z à 19:39:52Z)
+## Résultats (passage de 2026-12-04T19:39:19Z à 19:39:23Z ; étape `controler` repassée de 19:39:51Z à 19:39:52Z, puis à 19:44:10Z)
 
-Journaux : [`deriver`](k2-deriver.log), [`controler`](k2-controler.log) (premier passage gardé : [`k2-controler-passage1.log`](k2-controler-passage1.log)), [`kyverno`](k2-kyverno.log), par [`k2-manifestes.sh`](../k2-manifestes.sh), commité avant le passage (`529be1f0`). Rien n'est sorti de l'hôte. yq v4.54.3 (hors `mise.toml`, comme pour `m4a.sh` de la 05), Kyverno 1.19.2.
+Journaux : [`deriver`](k2-deriver.log), [`controler`](k2-controler.log) (premier passage gardé : [`k2-controler-passage1.log`](k2-controler-passage1.log)), [`kyverno`](k2-kyverno.log), par [`k2-manifestes.sh`](../k2-manifestes.sh), commité avant le premier passage (`529be1f0`). Rien n'est sorti de l'hôte. **Écarts** : le passage 2 de `controler` a tourné sur un script corrigé **non commité** (commité ensuite dans `0ced79a8`) ; **yq v4.54.3 n'est pas épinglé** dans `mise.toml` (binaire de l'hôte, comme pour `m4a.sh` de la 05) ; K2 a été passé sans question, parce qu'il ne sort plus de l'hôte. Kyverno 1.19.2 (`mise.toml`).
 
 **Faux KO au premier passage, défaut du script** : le contrôle des limites de la passerelle finissait par une chaîne littérale, que yq imprime pour chacun des trois documents d'`objectstore.yaml` (3 au lieu de 0) ; les limites sont bien posées (`500m`, `512Mi`). Expression corrigée, étape `controler` repassée seule : 0 contrôle en échec.
 
@@ -58,6 +59,10 @@ Journaux : [`deriver`](k2-deriver.log), [`controler`](k2-controler.log) (premier
 | N5 | **Tenue** | Pod de l'opérateur : `images-zot-par-digest`, `limites-obligatoires` et la règle du compte `default` passent ; la variante de `pods-isolation` ne s'applique pas à lui (espace exclu) |
 | N6 | **Tenue** | Témoin privilégié à `hostPath` dans `autre` : refusé par la politique d'origine et par la variante |
 | N7 | **Tenue** | Témoin dans `rook-ceph` : refusé par la politique d'origine ; **la variante ne s'applique pas** (« pass: 0, fail: 0, warn: 0, error: 0, skip: 0 »). Même résultat avec ou sans fichier de valeurs : le CLI lit l'espace depuis le pod |
+
+**Passage 3 (19:44:10Z, script et manifeste commités avant, `95ffc225`), sur relecture du conseiller** : journal du passage 2 gardé ([`k2-controler-passage2.log`](k2-controler-passage2.log)). Deux ajouts au contrôle : les étiquettes Pod Security de l'espace rendu (`enforce`, `audit` et `warn` à `privileged` : **non mesurées aux passages 1 et 2**) et les écarts de [`rook/cluster.yaml`](../rook/cluster.yaml) à l'exemple de test de Rook, clé par clé. Ce relevé a montré **13 feuilles de l'exemple retirées sans raison** (5 réglages de `cephConfig`, dont `osd_memory_target` ; `healthCheck` ; `skipUpgradeChecks` ; deux réglages de `storage`) : rétablies. Restent les écarts voulus, justifiés dans l'en-tête du manifeste (image et `allowUnsupported`, tableau de bord, collecteur de journaux et métriques coupés, pas de `priorityClassNames`, `managePodBudgets` à `false`, placement, limites, disque nommé). 0 contrôle en échec.
+
+**Réserve sur N3** : la somme tient, mais rien ne dit que l'OSD tient sous sa limite de 1 280 Mio. Rook cale `osd_memory_target` sur la mémoire déclarée (page lue) ; laquelle l'emporte, de cette valeur ou de celle de `cephConfig` (1 Gio), n'est pas lu.
 
 **Inventaire pour le retrait de J7** : 36 objets de portée cluster (21 CRD, dont 2 du groupe `objectbucket.io` ; 8 ClusterRole ; 6 ClusterRoleBinding ; l'espace), plus les finaliseurs des ressources de Rook, `/var/lib/rook` et le disque sur le nœud.
 
