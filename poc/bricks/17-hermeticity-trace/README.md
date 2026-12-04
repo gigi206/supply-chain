@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 à J7 faits : Tetragon voit les processus et les connexions dans l'invité ; voies vers le seuil préparées à sec)
+# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 à J7 faits : Tetragon voit les processus et les connexions dans l'invité ; voies vers le seuil préparées à sec ; voie 1, « Essai signé », retenue et préparée à sec)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -280,7 +280,7 @@ Les cinq tâches de construction tournent en root privilégié dans la VM de Kat
 
 | Élément | Ce qu'il demande | Lu dans le dépôt |
 |---|---|---|
-| Convertisseur | Il traduit les événements de Tetragon en prédicat `runtime-trace` v0.2. Aucun producteur n'est nommé : il est à écrire (J1). Le prédicat n'a aucun champ requis, et son exemple nomme Tetragon comme moniteur | [`j1-intoto.log`](resultats/j1-intoto.log), lignes 24, 43 et 241 |
+| Convertisseur | Il traduit les événements de Tetragon en prédicat `runtime-trace` v0.2. Aucun producteur n'est nommé : il est à écrire (J1). Le prédicat n'a aucun champ requis, et son exemple nomme Tetragon comme moniteur | [`j1-intoto.log`](resultats/j1-intoto.log), lignes 24, 43 et 53 (ligne 241 de la spec) |
 | Sujet | Ce que la trace atteste. Pour un build, c'est l'artefact construit, par exemple le résultat `DIGEST_CONSTRUIT` de `construire-image`. Un pod d'essai n'a pas d'artefact : son témoin devrait produire un fichier, dont le digest serait le sujet | [`construire-image.yaml`](../08-trust-plane/politique/taches/construire-image.yaml), lignes 31 et 32 |
 | Source des événements | Ils sortent déjà de la VM par la sortie d'un conteneur, jusqu'à Loki (J7 : 168 lignes par pod). Le flux porte le nom du pod, et l'agent voit toute la VM du pod : la trace d'un pod est donc celle de sa VM. Un build ne joint pas Loki : la NetworkPolicy `construction-sans-sortie` refuse toute sortie aux pods de construction, d'après le commentaire de la tâche | [`j7-mesure.log`](resultats/j7-mesure.log), lignes 55 à 57 et 109 à 111 ; [`construire-image.yaml`](../08-trust-plane/politique/taches/construire-image.yaml), lignes 10 et 11 |
 | Clé | L'ADR 0003 sépare les clés par usage, et aucune n'est prévue pour une trace. Une clé Transit `trace` dans OpenBao serait un changement de configuration, et un additif à l'ADR 0003, accepté le 02/12 | [ADR 0003](../../../docs/adr/0003-cles-signature.md), lignes 11 à 24 |
@@ -327,6 +327,38 @@ Les cinq tâches de construction tournent en root privilégié dans la VM de Kat
 
 **Question du tour suivant** : par quelle voie vise-t-on le seuil (essai signé, forme en service, arrêt), avec cette recommandation. Le choix ne vaudra que la préparation à sec.
 
+## Essai signé (voie 1) : préparation à sec (lectures du dépôt, sans réseau ni ssh)
+
+Choix du propriétaire : « Essai signé (Recommandé) », réponse reçue à 2026-12-04T09:45:00Z (heure du message dans le journal de la session). Il ne vaut que la préparation à sec : la requête externe, le pod, la clé et la signature restent chacun soumis à un accord nommé.
+
+### Ce que la voie 1 ne disait pas (relecture du conseiller, avant écriture)
+
+- **Le schéma du prédicat n'est pas dans le dépôt.** J1 n'en a archivé qu'un résumé : type, version, titres, aucun champ marqué REQUIRED, ligne de l'exemple qui nomme Tetragon ([`j1-intoto.log`](resultats/j1-intoto.log), lignes 22 à 53). Son cache est effacé. Écrire le convertisseur sans le texte des champs reviendrait à les deviner. Il faut donc un relevé de plus, J8 : c'est une requête externe, donc un **quatrième accord**, en écart avec les trois annoncés.
+- **La clé `trace` contredit « rien en service » si elle reste.** Son sort se tranche dans la question de la clé :
+  - gardée : six clés Transit au lieu de cinq, perdue au prochain rejeu comme les autres ;
+  - supprimée : changement de configuration fait par root. La suppression n'a jamais été essayée sur aucune clé en service ([ADR 0003](../../../docs/adr/0003-cles-signature.md), tableau des clés).
+
+  L'additif à l'ADR 0003 sera rédigé ici comme « proposé ». L'ADR accepté n'est pas modifié sans décision.
+- **L'enveloppe DSSE ira dans un dépôt public, en base64.** Ni `tools/secrets-depot.sh` ni la relecture avant poussée ne lisent à travers le base64. Le convertisseur gardera donc une liste fermée de champs, et le contrôle portera sur la charge décodée.
+
+### Jalons, dans l'ordre
+
+| Jalon | Ce qu'il fait | Accord nommé | Sortie |
+|---|---|---|---|
+| J8 | Relevé, en lecture seule, de `spec/predicates/runtime-trace.md` au commit `50bf01716982`, celui de J1 ([`j1-intoto.log`](resultats/j1-intoto.log), ligne 3), par `gh api`. Le journal garde le sha256 du fichier, la section « Fields » et l'exemple ; le fichier reste dans `~/.cache` jusqu'au convertisseur | requête externe, sans GITHUB_TOKEN, avec les identifiants enregistrés de `gh` : les requêtes partent sous ton compte GitHub | [prédictions](resultats/j8-predictions.md), journal |
+| J9 | Un seul pod d'essai, comme le pod 1 de J7 : `kata-essai`, `kube-system`, noyau `-debug`, archive de J6. Le témoin attend le fichier d'export de Tetragon (comme `lecteur`), puis produit le sujet dans un shell fils né après l'agent. La production du sujet entre ainsi dans la trace, et l'inconnue « parent faux » est mesurée. Le contenu du sujet et sa somme sortent par le journal du témoin, sans `kubectl exec` hors de Tetragon. Les événements et le sujet restent dans `~/.cache/supply-chain-poc/17/j9` jusqu'à l'enveloppe vérifiée | pod (ssh, sudo, deux redémarrages de `rke2-agent`, import, retrait), comme J7 | événements, sujet |
+| — | Le convertisseur est écrit sur les champs relevés par J8, puis éprouvé sur les événements réels de J9, sur l'hôte (`python3 -I`). Il garde une liste fermée de champs | aucun (local) | prédicat non signé |
+| J10 | Clé Transit `trace`, sur le modèle d'[`openbao-lien-go.sh`](../07d-deb-go126/openbao-lien-go.sh) : relevé, clé ecdsa-p256 non exportable, politique `trace-signature`, secret borné orphelin, essais acceptés et refusés. L'additif « proposé » à l'ADR 0003 vient avant | additif (acceptation) ; clé et politique ; sort de la clé après l'essai | clé publique commitée |
+| J11 | Signature hors du pod, sur l'hôte, par `cosign attest-blob --key hashivault://trace`. Sujet par digest comme l'étape `attester` de [`scanner.sh`](../07a-sbom-grype/politique/scanner.sh) ; redirection par `ouvrir` et `fermer` de [`signes-go-4.sh`](../07d-deb-go126/signes-go-4.sh). Vérification par la clé publique ; témoins négatifs (autre clé, prédicat altéré) ; contrôle de la charge décodée ; comptage dans Loki de `transit/sign/trace` (réserve d'audit de l'ADR 0003) | signature | enveloppe dans `resultats/` |
+
+**Ordre** : le pod d'abord, le convertisseur ensuite (conseiller). Aucun événement n'est archivé pour éprouver un convertisseur écrit avant le pod.
+
+**Accords** : cinq au moins (J8, J9, additif, J10, J11), plus le sort de la clé. La voie 1 en annonçait trois.
+
+**Grafana** : les événements de J9 iront dans Loki, comme à J7, et la signature dans l'audit d'OpenBao, sous la réserve de l'ADR 0003. L'enveloppe elle-même sera un fichier de `resultats/`, absent de Grafana : c'est un écart avec l'exigence d'audit, à inscrire au résultat.
+
+**Question du tour suivant** : je lance J8 (relevé de la spec) ? Les prédictions sont écrites et commitées avant la question.
+
 ## Décisions
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -349,3 +381,4 @@ Les cinq tâches de construction tournent en root privilégié dans la VM de Kat
 | 2026-12-03T23:57:29Z | « Lance J5 (Recommandé) » | Je lance J5 de la brique 17 ? C'est un relevé à distance en lecture seule de Tetragon v1.8.0 […] | J5 fait : image `quay.io/cilium/tetragon:v1.8.0` (amd64 `ecd2dc7d…`, 97 657 124 octets), vérification sans clé par identité exacte, chart en `hostNetwork` avec montages de l'hôte |
 | 2026-12-04T00:06:06Z | « j6 mais on peut compact avant ? » | Je lance J6 de la brique 17 ? Il vérifie par cosign la signature de l'index […] puis télécharge la variante amd64 […] | Accord pour J6 tel que posé (vérification puis téléchargement dans `~/.cache`, ni ssh, ni import, ni pod), message libre envoyé pendant le tour (heure de sa mise en file dans le journal de la session) ; passage après le `/compact` demandé ; script écrit après l'accord et commité avant le passage. J6 fait le 04/12 (08:18:44Z à 08:18:56Z) : Q1 à Q5 tenues, Q6 en Mo décimaux seulement, archive `bf5fbd96…` gardée dans `~/.cache` |
 | 2026-12-04T09:11:25Z | « Lance J7 (Recommandé) » | Je lance J7 de la brique 17 (Tetragon dans l'invité Kata) ? […] | Accord nommé pour J7 tel que posé : lectures préalables, ssh et sudo sur `sc-build`, repose du noyau `-debug` et du handler `kata-essai` (deux redémarrages de `rke2-agent`, rattrapage suspendu), import de l'archive dans containerd, RuntimeClass, deux pods privilégiés dans `kube-system`, `kubectl exec` dans Tetragon, deux pods de contrôle dans `builds`, retrait ; recommandation du conseiller ; script écrit après l'accord et commité avant le passage |
+| 2026-12-04T09:45:00Z | « Essai signé (Recommandé) » | Brique 17 : par quelle voie vise-t-on le seuil « Trace Tetragon runtime-trace signée » ? […] | Voie 1 retenue, à sec, recommandée par le conseiller : essai signé dans un pod d'essai, enveloppe en fichier, rien en service ; réserve « la trace n'est pas celle d'un build » ; préparation : J8 (relevé de la spec, quatrième accord en écart), J9 (pod), convertisseur, J10 (clé `trace`, additif proposé), J11 (signature) |
