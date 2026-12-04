@@ -193,8 +193,6 @@ if __name__ == "__main__":
         if n_alt:
             for k, d in enumerate(alterations(t, racine, n_alt, travail, rnd)):
                 messages += comparer(binaire, t, d, f"{rel} (altération {k})", tot, lignes)
-                if lignes and lignes[-1].startswith("ÉCART") and lignes[-1].endswith("…"):
-                    pass
         else:
             messages += comparer(binaire, t, racine, rel, tot, lignes)
     r = [f"{t:12} {k:22} {n}" for (t, k), n in sorted(tot.items())]

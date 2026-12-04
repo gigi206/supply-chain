@@ -209,3 +209,21 @@ func Egal(a, b any) bool {
 	}
 	return false
 }
+
+// Liste renvoie une liste de chaînes sous forme de valeur.
+func Liste(l []string) []any {
+	r := make([]any, len(l))
+	for i, s := range l {
+		r[i] = s
+	}
+	return r
+}
+
+// De construit un objet depuis des paires clé, valeur, dans l'ordre donné.
+func De(paires ...any) *Objet {
+	o := NouvelObjet()
+	for i := 0; i+1 < len(paires); i += 2 {
+		o.Ajouter(paires[i].(string), paires[i+1])
+	}
+	return o
+}

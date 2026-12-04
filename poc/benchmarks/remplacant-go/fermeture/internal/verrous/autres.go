@@ -464,27 +464,34 @@ type ModuleTxt struct {
 	AVer, ACible, ACVer      bool
 }
 
-// ModulesTxt suit _modules_txt.
+// LigneModuleTxt lit une ligne « # module [version] [=> cible [version]] » de vendor/modules.txt.
+func LigneModuleTxt(l string) (ModuleTxt, bool) {
+	s := commun.RStripPy(l)
+	m := reModTxt.FindStringSubmatchIndex(s)
+	if m == nil {
+		return ModuleTxt{}, false
+	}
+	g := func(i int) (string, bool) {
+		if m[2*i] < 0 {
+			return "", false
+		}
+		return s[m[2*i]:m[2*i+1]], true
+	}
+	x := ModuleTxt{}
+	x.Chemin, _ = g(1)
+	x.Ver, x.AVer = g(2)
+	x.Cible, x.ACible = g(3)
+	x.CVer, x.ACVer = g(4)
+	return x, true
+}
+
+// ModulesTxt suit _modules_txt : les modules de vendor/modules.txt.
 func ModulesTxt(t string) []ModuleTxt {
 	var r []ModuleTxt
 	for _, l := range strings.Split(t, "\n") {
-		m := reModTxt.FindStringSubmatchIndex(commun.RStripPy(l))
-		if m == nil {
-			continue
+		if x, ok := LigneModuleTxt(l); ok {
+			r = append(r, x)
 		}
-		s := commun.RStripPy(l)
-		g := func(i int) (string, bool) {
-			if m[2*i] < 0 {
-				return "", false
-			}
-			return s[m[2*i]:m[2*i+1]], true
-		}
-		x := ModuleTxt{}
-		x.Chemin, _ = g(1)
-		x.Ver, x.AVer = g(2)
-		x.Cible, x.ACible = g(3)
-		x.CVer, x.ACVer = g(4)
-		r = append(r, x)
 	}
 	return r
 }
@@ -871,7 +878,7 @@ func fichiers(racine, sous string, _ Options) (Lecture, error) {
 	if err != nil {
 		return Lecture{}, err
 	}
-	v, err := lireYAML(t, "artifacts.lock.yaml")
+	v, err := lireYAML(t)
 	if err != nil {
 		return Lecture{}, err
 	}
@@ -971,7 +978,7 @@ func rpm(racine, sous string, _ Options) (Lecture, error) {
 	if err != nil {
 		return Lecture{}, err
 	}
-	v, err := lireYAML(t, "rpms.lock.yaml")
+	v, err := lireYAML(t)
 	if err != nil {
 		return Lecture{}, err
 	}

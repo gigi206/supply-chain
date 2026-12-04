@@ -6,6 +6,7 @@ import (
 	"fermeture/internal/commun"
 	"fermeture/internal/empreinte"
 	"fermeture/internal/reseau"
+	"fermeture/internal/sbom"
 	"fermeture/internal/valeur"
 	"fermeture/internal/verrous"
 )
@@ -94,7 +95,7 @@ func (f *Fermeture) proposerUne(e commun.Entree) ([][2]any, error) {
 	var u string
 	switch e.Type {
 	case "gem":
-		pf := plateformeGemE(e)
+		pf := sbom.PlateformeGem(e)
 		if pf == "" {
 			pf = "ruby"
 		}
@@ -149,31 +150,6 @@ func (f *Fermeture) proposerUne(e commun.Entree) ([][2]any, error) {
 		}
 	}
 	return [][2]any{{cleComplement(e), h}}, nil
-}
-
-func plateformeGemE(e commun.Entree) string {
-	u := commun.Val(e.URL)
-	n := u[lastSlash(u)+1:]
-	if len(n) > 4 && n[len(n)-4:] == ".gem" {
-		n = n[:len(n)-4]
-	}
-	p := e.Nom + "-" + commun.Val(e.Version)
-	if len(n) >= len(p) && n[:len(p)] == p {
-		n = n[len(p):]
-	}
-	if len(n) > 0 && n[0] == '-' {
-		n = n[1:]
-	}
-	return n
-}
-
-func lastSlash(s string) int {
-	for i := len(s) - 1; i >= 0; i-- {
-		if s[i] == '/' {
-			return i
-		}
-	}
-	return -1
 }
 
 // LireComplement lit un complément relu : {adresse ou purl: {alg: hex}}, chaque empreinte contrôlée.

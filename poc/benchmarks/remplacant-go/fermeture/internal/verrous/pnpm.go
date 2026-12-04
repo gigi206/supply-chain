@@ -47,7 +47,7 @@ func pnpm(racine, sous string, _ Options) (Lecture, error) {
 	if err != nil {
 		return Lecture{}, err
 	}
-	v, err := lireYAML(t, "pnpm-lock.yaml")
+	v, err := lireYAML(t)
 	if err != nil {
 		return Lecture{}, err
 	}
@@ -320,7 +320,7 @@ func catalogues(base string, d *valeur.Objet) error {
 	if err != nil {
 		return err
 	}
-	v, err := lireYAML(t, "pnpm-workspace.yaml")
+	v, err := lireYAML(t)
 	if err != nil {
 		return err
 	}

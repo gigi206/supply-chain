@@ -92,3 +92,5 @@ Ce texte **remplace**, pour la suite, les sections du [cadrage](README.md) que l
 - prédictions du prototype, écrites avant sa première mesure ;
 - prototype sur les types du service (`gomod`, npm), comparé à `fermer.py` par les comparateurs existants, avec les témoins négatifs de la section 6 du cadrage ;
 - aucun déploiement ni signature sans accord par jalon.
+
+**Additif du 2026-12-04T01:19:01Z** : sur la demande du propriétaire (« vérifie avant que tu peux tenir tous les langages en go […] tu codes tout sans t'arrêter en go »), le [verdict de faisabilité](faisabilite-go.md) et les [prédictions](predictions-prototype.md) ont été commités avant le code (`57102cea`). Le prototype [fermeture/](fermeture/README.md) couvre tous les types de `fermer.py`, plus rpm, au-delà des seuls `gomod` et npm de cette section. Mesures et verdicts : [verdicts-prototype.md](verdicts-prototype.md). Les choix faits sur les questions 2 à 9 sont ceux de l'oracle et restent **à confirmer**. L'ADR 0009 reste « Proposé ». Rien n'est poussé.

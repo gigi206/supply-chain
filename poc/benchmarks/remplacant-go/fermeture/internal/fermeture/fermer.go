@@ -184,8 +184,8 @@ func Fermer(src, sortie string, paquets []verrous.Paquet, o Options) (*Resultat,
 func (f *Fermeture) journal(nMods int, refs *valeur.Objet, vend map[string]ResumeVendor, ordreVend []string) *valeur.Objet {
 	var fs []any
 	for _, x := range f.fichiersTries() {
-		fs = append(fs, objet("chemin", x.Chemin, "url", x.URL, "taille", x.Taille, "sha256", x.SHA256,
-			"preuve", chaines(x.Preuve), "purls", chaines(x.Purls)))
+		fs = append(fs, valeur.De("chemin", x.Chemin, "url", x.URL, "taille", x.Taille, "sha256", x.SHA256,
+			"preuve", valeur.Liste(x.Preuve), "purls", valeur.Liste(x.Purls)))
 	}
 	if fs == nil {
 		fs = []any{}
@@ -197,12 +197,12 @@ func (f *Fermeture) journal(nMods int, refs *valeur.Objet, vend map[string]Resum
 	sort.SliceStable(refus, func(i, j int) bool { return cle(refus[i]) < cle(refus[j]) })
 	var rs []any
 	for _, r := range refus {
-		rs = append(rs, objet("purl", r.Purl, "raison", r.Raison))
+		rs = append(rs, valeur.De("purl", r.Purl, "raison", r.Raison))
 	}
 	if rs == nil {
 		rs = []any{}
 	}
-	o := objet("fichiers", fs, "refus", rs, "go.mod", nMods)
+	o := valeur.De("fichiers", fs, "refus", rs, "go.mod", nMods)
 	if refs.Len() > 0 {
 		o.Ajouter("references", refs)
 	}
@@ -222,20 +222,12 @@ func (f *Fermeture) journal(nMods int, refs *valeur.Objet, vend map[string]Resum
 		v := valeur.NouvelObjet()
 		for _, k := range ordreVend {
 			r := vend[k]
-			v.Ajouter(k, objet("modules", r.Modules, "comparés", r.Compares, "identiques", r.Identiques, "écarts", r.Ecarts, "refusés", r.Refuses))
+			v.Ajouter(k, valeur.De("modules", r.Modules, "comparés", r.Compares, "identiques", r.Identiques, "écarts", r.Ecarts, "refusés", r.Refuses))
 		}
 		o.Ajouter("vendor", v)
 	}
 	if rj := f.Reglage.JSON(); rj.Len() > 0 {
 		o.Ajouter("reglage", rj)
-	}
-	return o
-}
-
-func objet(paires ...any) *valeur.Objet {
-	o := valeur.NouvelObjet()
-	for i := 0; i+1 < len(paires); i += 2 {
-		o.Ajouter(paires[i].(string), paires[i+1])
 	}
 	return o
 }

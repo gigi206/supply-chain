@@ -1,0 +1,9 @@
+# final-temoins-suite : binaire final 8cb67caa1091… (arbre de travail après 27481436), rejeu 2026-12-04T01:18:16Z-01:27:17Z, copié à 2026-12-04T01:27:29Z
+OK N-Go-1 ligne d'archive retirée de go.sum : oracle 2, go 2 ; refus égaux True ["pkg:golang/github.com/go-chi/chi/v5@v5.2.3 | requis par go.mod, sans empreinte d'archive dans go.sum"] ; sources intactes True
+OK N-Go-2 vendor/ modifie (vendor/github.com/4meepo/tagalign/options.go) : oracle 2, go 2 ; refus égaux True ; 2 refus contre 1 sans altération ; sources intactes True
+OK N-Go-2 vendor/ ajoute (vendor/github.com/4meepo/tagalign/options.go) : oracle 2, go 2 ; refus égaux True ; 2 refus contre 1 sans altération ; sources intactes True
+OK N-npm-1 .git.tar altéré puis déballé : oracle 1 (verrous.commun.Refus: git/chalk-chalk-f399cd0ff69841e88cca89d43a49f1cc9ba2efd5.git.tar : sha256 diff) ; go 1 (REFUS : git/chalk-chalk-f399cd0ff69841e88cca89d43a49f1cc9ba2efd5.git.tar : sha256 différent de ferme)
+OK N-TOFU yarn 4 sans complément : oracle 2, go 2 ; 45 refus égaux True ['pkg:npm/%40rolldown/binding-android-arm-eabi@1.2.15 | sans empreinte, paquet à conditions'] ; sources intactes True
+OK E zip-go altéré sous deps/ après env : construction code 1 (main.go:13:2: zip: checksum error main.go:19:12: pattern all:web/dist: no matching files found)
+OK E tgz-npm altéré sous deps/ après env : construction code 253 (npm error zlib: incorrect data check npm error A complete log of this run can be found in: /home/gigi/.cache/supply-chain-argo-l3/remplacant-go/final-temoins-su)
+bilan : 7 tenus sur 7

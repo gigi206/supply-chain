@@ -9,7 +9,6 @@ import (
 	"crypto/sha1"
 	"encoding/binary"
 	"encoding/hex"
-	"errors"
 	"fmt"
 	"hash/adler32"
 	"io"
@@ -281,6 +280,3 @@ func LireTar(b []byte) (map[string]Objet, error) {
 		r[n] = Objet{mots[0], c}
 	}
 }
-
-// ErrAbsent : objet manquant (usage interne).
-var ErrAbsent = errors.New("absent")

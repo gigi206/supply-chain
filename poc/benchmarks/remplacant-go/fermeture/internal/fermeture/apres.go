@@ -19,6 +19,7 @@ import (
 	"fermeture/internal/commun"
 	"fermeture/internal/empreinte"
 	"fermeture/internal/format/yamlstrict"
+	"fermeture/internal/pyrepr"
 	"fermeture/internal/valeur"
 	"fermeture/internal/verrous"
 )
@@ -146,7 +147,7 @@ func (f *Fermeture) sourcesConan(faits []commun.Entree) []commun.Entree {
 			continue
 		}
 		rrev, _ := e.Qualif.Get("rrev")
-		quoi := fmt.Sprintf("conan %s/%s#%s", e.Nom, version(e), premierCar(rrev, 8))
+		quoi := fmt.Sprintf("conan %s/%s#%s", e.Nom, version(e), pyrepr.Tronque(rrev, 8))
 		var b []byte
 		for _, x := range f.Fichiers {
 			if e.SHA256 != nil && x.SHA256 == *e.SHA256 {
@@ -230,7 +231,7 @@ func (f *Fermeture) sourcesConan(faits []commun.Entree) []commun.Entree {
 			case string:
 				var err error
 				if h, err = commun.Hexa("sha256", strings.ToLower(sv)); err != nil {
-					motif = commun.S("sha256 illisible dans conandata.yml : " + commun.ReprChaine(premierCar(sv, 24)))
+					motif = commun.S("sha256 illisible dans conandata.yml : " + commun.ReprChaine(pyrepr.Tronque(sv, 24)))
 				}
 			case nil:
 				if x.A("commit") {
@@ -255,14 +256,6 @@ func (f *Fermeture) sourcesConan(faits []commun.Entree) []commun.Entree {
 		}
 	}
 	return r
-}
-
-func premierCar(s string, n int) string {
-	r := []rune(s)
-	if len(r) > n {
-		return string(r[:n])
-	}
-	return s
 }
 
 // membreTgz renvoie le contenu du membre nom d'un .tgz.
@@ -558,7 +551,7 @@ func (f *Fermeture) VendorGo(src string, paquets []verrous.Paquet) (map[string]R
 			a := arc[m]
 			for _, p := range a.m.paquets {
 				sous := strings.TrimLeft(strings.TrimPrefix(p, m), "/")
-				for _, c := range sortedKeysF(a.fs) {
+				for _, c := range sortedKeys(a.fs) {
 					d, n := "", c
 					if i := strings.LastIndex(c, "/"); i >= 0 {
 						d, n = c[:i], c[i+1:]
@@ -602,34 +595,18 @@ func sortedKeys[V any](m map[string]V) []string {
 	return r
 }
 
-func sortedKeysF(m map[string]fichierArchive) []string { return sortedKeys(m) }
-
 type modVendor struct {
 	chemin, version, cible, cversion string
 	aCVer                            bool
 	paquets                          []string
 }
 
-var reVendorTete = regexp.MustCompile(`^# ([^` + commun.BlancPy + `]+)(?: (v[^` + commun.BlancPy + `]+))?(?: => ([^` + commun.BlancPy + `]+)(?: (v[^` + commun.BlancPy + `]+))?)?$`)
-
 // paquetsVendor suit paquets_vendor : modules de vendor/modules.txt avec leurs paquets (ceux qui en ont).
 func paquetsVendor(t string) []modVendor {
 	var r []modVendor
 	for _, l := range strings.Split(t, "\n") {
-		s := commun.RStripPy(l)
-		if ix := reVendorTete.FindStringSubmatchIndex(s); ix != nil {
-			g := func(i int) (string, bool) {
-				if ix[2*i] < 0 {
-					return "", false
-				}
-				return s[ix[2*i]:ix[2*i+1]], true
-			}
-			m := modVendor{}
-			m.chemin, _ = g(1)
-			m.version, _ = g(2)
-			m.cible, _ = g(3)
-			m.cversion, m.aCVer = g(4)
-			r = append(r, m)
+		if x, ok := verrous.LigneModuleTxt(l); ok {
+			r = append(r, modVendor{chemin: x.Chemin, version: x.Ver, cible: x.Cible, cversion: x.CVer, aCVer: x.ACVer})
 		} else if l != "" && !strings.HasPrefix(l, "#") && len(r) > 0 {
 			r[len(r)-1].paquets = append(r[len(r)-1].paquets, commun.StripPy(l))
 		}

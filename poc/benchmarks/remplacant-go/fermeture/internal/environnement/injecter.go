@@ -18,10 +18,12 @@ type Injection struct {
 	Remplaces int
 }
 
-// Injecter suit inject-files de Hermeto pour npm (package-lock.json, npm-shrinkwrap.json) et yarn 1 (yarn.lock) : chaque
-// « resolved » qui pointe vers une archive de la fermeture est réécrit vers ce fichier local (file://), contrôlé avant.
-// L'empreinte du verrou (integrity) n'est pas touchée : npm et yarn la vérifient sur le fichier local. Les verrous sont
-// réécrits sur place ; l'original est gardé à côté (« .avant-fermeture »).
+// Injecter réécrit les verrous vers les archives de la fermeture, contrôlées avant. npm (package-lock.json,
+// npm-shrinkwrap.json) : comme Hermeto 0.64.0 (javascript/npm/resolver.py, l. 208-209), chaque « resolved » d'une archive
+// de la fermeture devient « file://<chemin> », integrity inchangée (npm la vérifie sur le fichier local) ; à la
+// différence de Hermeto, les package.json des espaces de travail ne sont pas réécrits. yarn 1 (yarn.lock) : même
+// réécriture, choix de l'outil (Hermeto sert yarn 1 par un miroir hors ligne : yarn_classic/main.py, l. 92). Les verrous sont réécrits sur place ;
+// l'original est gardé à côté (« .avant-fermeture »).
 func Injecter(sortie, src string, paquets []verrous.Paquet) ([]Injection, error) {
 	sortie, err := filepath.Abs(sortie)
 	if err != nil {

@@ -14,3 +14,15 @@ func TestEstExpression(t *testing.T) {
 		}
 	}
 }
+
+func TestLicencesMultiplesJamaisCombinees(t *testing.T) {
+	if l := licencesCDX([]string{"MIT", "Apache-2.0"}); len(l) != 2 {
+		t.Fatalf("CycloneDX : %v", l)
+	}
+	if d, c := licenceSPDX([]string{"MIT", "Apache-2.0"}); d != "NOASSERTION" || c == "" {
+		t.Fatalf("SPDX : %s %s", d, c)
+	}
+	if d, _ := licenceSPDX([]string{"MIT OR Apache-2.0"}); d != "MIT OR Apache-2.0" {
+		t.Fatalf("SPDX expression seule : %s", d)
+	}
+}

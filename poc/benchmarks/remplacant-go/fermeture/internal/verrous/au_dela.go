@@ -4,6 +4,7 @@ import (
 	"encoding/hex"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 
 	"fermeture/internal/commun"
@@ -181,7 +182,7 @@ func conan(racine, sous string, _ Options) (Lecture, error) {
 	for _, k := range d.Cles() {
 		if !clesConan[k] {
 			cs := d.Cles()
-			sortStrings(cs)
+			sort.Strings(cs)
 			return Lecture{}, refus("conan.lock : champs non prévus %s", repr(cs))
 		}
 	}

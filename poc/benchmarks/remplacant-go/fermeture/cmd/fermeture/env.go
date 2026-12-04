@@ -53,19 +53,11 @@ func commandeEnv(args []string) int {
 		vars.Poser(v[0], v[1])
 	}
 	o.Ajouter("variables", vars)
-	o.Ajouter("ecrits", liste(e.Ecrits))
-	o.Ajouter("non_couverts", liste(e.NonCouverts))
+	o.Ajouter("ecrits", valeur.Liste(e.Ecrits))
+	o.Ajouter("non_couverts", valeur.Liste(e.NonCouverts))
 	os.Stdout.Write(jsonstrict.Ecrire(o, jsonstrict.Options{Retrait: 1}))
 	fmt.Println()
 	return 0
-}
-
-func liste(l []string) []any {
-	r := make([]any, len(l))
-	for i, s := range l {
-		r[i] = s
-	}
-	return r
 }
 
 // injecter : réécrit sur place les verrous npm et yarn 1 vers les archives de la fermeture (originaux gardés).

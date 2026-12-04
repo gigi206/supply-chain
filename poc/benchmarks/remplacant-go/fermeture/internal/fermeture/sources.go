@@ -15,6 +15,7 @@ import (
 
 	"fermeture/internal/commun"
 	"fermeture/internal/empreinte"
+	"fermeture/internal/pyrepr"
 	"fermeture/internal/valeur"
 	"fermeture/internal/verrous"
 )
@@ -242,20 +243,12 @@ func (f *Fermeture) gradle(e commun.Entree) (commun.Entree, error) {
 			parts = append(parts, fmt.Sprintf("%s : %d", k, vu[k]))
 		}
 		m := fmt.Sprintf("Gradle : %s non servi par les %d dépôts du réglage (%s)", commun.Val(e.URL), len(depots), strings.Join(parts, " ; "))
-		return commun.Entree{}, commun.Refuser("%s", tronque(m, 400))
+		return commun.Entree{}, commun.Refuser("%s", pyrepr.Tronque(m, 400))
 	}
 	if m, ok := f.modules[cleModule{e.Nom, commun.Val(e.Version)}]; ok && commun.Val(m.URL) != commun.Val(e.URL) {
 		return f.gradleModule(e, m, depots, dossier)
 	}
 	return commun.Entree{}, commun.Refuser("Gradle : %s absent des %d dépôts du réglage", commun.Val(e.URL), len(depots))
-}
-
-func tronque(s string, n int) string {
-	r := []rune(s)
-	if len(r) > n {
-		return string(r[:n])
-	}
-	return s
 }
 
 func (f *Fermeture) ecrireGradle(e commun.Entree, rel string, b []byte, u string, ok map[string]string, enPlus []string, note string) (commun.Entree, error) {
@@ -437,10 +430,10 @@ func membresTgz(b []byte) (map[string]string, error) {
 		}
 		nom := strings.TrimRight(h.Name, "/")
 		if h.Typeflag != tar.TypeReg {
-			return nil, commun.Refuser("conan : membre non ordinaire %s", commun.ReprChaine(tronque(nom, 80)))
+			return nil, commun.Refuser("conan : membre non ordinaire %s", commun.ReprChaine(pyrepr.Tronque(nom, 80)))
 		}
 		if _, ok := r[nom]; ok {
-			return nil, commun.Refuser("conan : membre en double %s", commun.ReprChaine(tronque(nom, 80)))
+			return nil, commun.Refuser("conan : membre en double %s", commun.ReprChaine(pyrepr.Tronque(nom, 80)))
 		}
 		c, err := io.ReadAll(t)
 		if err != nil {

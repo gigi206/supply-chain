@@ -36,7 +36,7 @@ Codes de sortie de `fermer` : 0 fermeture complète, 2 refus (la fermeture écri
 ## Découpage
 
 ```
-cmd/fermeture/            la commande (une sous-commande par fichier : lire, fermer, env)
+cmd/fermeture/            la commande (sous-commandes réparties en lire.go, fermer.go, env.go)
 internal/
   valeur/                 valeurs lues, dictionnaire ordonné (l'ordre du verrou compte, comme en Python)
   pyrepr/                 repr() de Python (raisons de refus identiques à l'oracle)
@@ -56,7 +56,7 @@ internal/
   licences/               licences déclarées : package.json, Cargo.toml, METADATA/PKG-INFO, gem, POM, nuspec, en-tête rpm
   sbom/                   pièce S : modèle (composants de l'oracle + arêtes, portée, licences), CycloneDX 1.6, SPDX 2.3
   environnement/          pièce E : env, vendor cargo, settings Maven, nuget.config, injection npm/yarn 1
-cmd/sonde-{yaml,toml,ini} sondes des bancs différentiels des lecteurs stricts
+banc/sonde-{yaml,toml,ini} sondes des bancs différentiels des lecteurs stricts (hors du produit)
 ```
 
 ## Ce qui n'est pas couvert, ou pas comme l'oracle
@@ -64,5 +64,8 @@ cmd/sonde-{yaml,toml,ini} sondes des bancs différentiels des lecteurs stricts
 - **xz** : `.tar.xz` des archives source Python (Cargo.lock cachés) refusé avec sa raison, faute de décodeur dans la bibliothèque standard.
 - **Textes des refus** : le *fait* de refuser est égal à l'oracle partout où il est mesuré ; le texte diffère parfois (1 168 sur 13 980 cas altérés), et une exception de Python autre qu'un refus (KeyError…) est un refus ordinaire ici.
 - **Complément** : relu entier au chargement (une empreinte illisible refuse le passage), là où l'oracle refuse l'entrée concernée.
-- **Pièce E** : pnpm, yarn 2+, composer, conan, CMake, meson, Gradle et rpm n'ont pas de réglage de gestionnaire ; leurs fichiers contrôlés sont sous `deps/`. cargo : dépendances git non servies par le dossier vendor. bundler : variables écrites, construction non mesurée.
+- **Pièce E** : pnpm, yarn 2+, composer, conan, CMake, meson, Gradle et rpm n'ont pas de réglage de gestionnaire ; leurs fichiers contrôlés sont sous `deps/`. cargo : dépendances git non servies par le dossier vendor. Seules Go et npm sont mesurées par une construction hors réseau (sample-app) ; pip, cargo, Maven, NuGet, bundler et yarn 1 : réglages écrits, construction non mesurée.
+- **injecter** : pour npm, même réécriture que Hermeto 0.64.0 (`javascript/npm/resolver.py`, l. 208-209 : `resolved` vers `file://…`, `integrity` gardée), sans réécrire les `package.json` des espaces de travail ; pour yarn 1, choix de l'outil (Hermeto sert yarn 1 par un miroir hors ligne).
+- **Maven** : `MAVEN_ARGS` reprend les propriétés de Maven Resolver mesurées par `fermetures/hors_reseau_images.py` (l. 194 à 196) pour les sommes de confiance.
+- **rpm** : arborescence de Hermeto 0.64.0 (`rpm/main.py`, l. 38, 313 et 355 : `deps/rpm/<arch>/<repoid>/<fichier>`) ; « sans-depot » quand le verrou ne donne pas de `repoid`, choix de l'outil.
 - **Pièce S** : licences de Go absentes (aucune n'est déclarée ; la détection relève de la brique 13b) ; licences hors de la forme SPDX gardées en nom (CycloneDX) ou en `licenseComments` (SPDX) ; portée « test » lue seulement chez Maven ; arêtes pip, generic, rpm, conan, Gradle : aucune (leurs verrous n'en portent pas).

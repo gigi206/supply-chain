@@ -4,8 +4,6 @@
 package verrous
 
 import (
-	"sort"
-
 	"fermeture/internal/commun"
 	"fermeture/internal/pyrepr"
 	"fermeture/internal/valeur"
@@ -130,8 +128,6 @@ func optChaine(v any) *string {
 	}
 	return nil
 }
-
-func sortStrings(l []string) { sort.Strings(l) }
 
 // iterPy suit « for x in v » de Python : une liste donne ses éléments, un dictionnaire ses clés, une chaîne ses
 // caractères ; toute autre valeur est refusée (TypeError dans l'oracle).

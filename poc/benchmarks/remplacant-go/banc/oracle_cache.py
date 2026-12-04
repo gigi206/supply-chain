@@ -2,7 +2,7 @@
 <cache>/<hôte>/<chemin> (sans requête, sans « .. »), puis le réseau. Le cache n'est pas cru : l'adresse passe controler_url, et chaque
 fichier est vérifié par fermer.py comme un fichier reçu. Rien n'est écrit dans fermetures/.
 
-Usage : python3 -I oracle_cache.py <cache> <sources> <sortie> '<paquets>' [complément.json]
+Usage : python3 -I oracle_cache.py <cache> <sources> <sortie> '<paquets>' [--complement f.json] [--reglage f.json] [--roues]
 """
 import json
 import pathlib
@@ -32,10 +32,21 @@ def get(u, accept=None):
 F.get = get
 
 if __name__ == "__main__":
-    src, sortie, paquets = sys.argv[2:5]
-    comp = json.loads(pathlib.Path(sys.argv[5]).read_text()) if len(sys.argv) > 5 else {}
+    a = sys.argv[2:]
+    roues = "--roues" in a
+    a = [x for x in a if x != "--roues"]
+    comp, regl = {}, None
+    for opt in ("--complement", "--reglage"):
+        if opt in a:
+            i = a.index(opt)
+            if opt == "--complement":
+                comp = json.loads(pathlib.Path(a[i + 1]).read_text())
+            else:
+                regl = a[i + 1]
+            a = a[:i] + a[i + 2:]
+    src, sortie, paquets = a
     try:
-        f, faits, b = F.fermer(src, sortie, json.loads(paquets), comp)
+        f, faits, b = F.fermer(src, sortie, json.loads(paquets), comp, roues, F.lire_reglage(regl, src) if regl else None)
     except (X.Refus, yaml_strict.Illisible) as e:
         print(f"REFUS : {e}", file=sys.stderr)
         sys.exit(1)

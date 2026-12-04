@@ -128,8 +128,14 @@ func mavenSettings(sortie, travail string, e *Environnement) error {
 	}
 	args := "-s " + p
 	if commun.EstFichier(filepath.Join(sortie, "maven-sommes", "checksums.sha256")) {
-		args += " -Daether.trustedChecksumsSource.summaryFile=true -Daether.trustedChecksumsSource.summaryFile.basedir=" +
-			filepath.Join(sortie, "maven-sommes") + " -Daether.artifactResolver.postProcessor.trustedChecksums=true"
+		// propriétés de Maven Resolver mesurées par le banc hors_reseau_images.py (l. 194 à 196) : « Loaded 1008 trusted
+		// checksums », puis refus d'un jar changé (resultats/img-7-java.log)
+		args += " -Daether.artifactResolver.postProcessor.trustedChecksums=true" +
+			" -Daether.artifactResolver.postProcessor.trustedChecksums.checksumAlgorithms=SHA-256" +
+			" -Daether.artifactResolver.postProcessor.trustedChecksums.failIfMissing=true" +
+			" -Daether.trustedChecksumsSource.summaryFile=true" +
+			" -Daether.trustedChecksumsSource.summaryFile.basedir=" + filepath.Join(sortie, "maven-sommes") +
+			" -Daether.trustedChecksumsSource.summaryFile.originAware=false"
 	}
 	e.poser("MAVEN_ARGS", args)
 	e.Ecrits = append(e.Ecrits, p)

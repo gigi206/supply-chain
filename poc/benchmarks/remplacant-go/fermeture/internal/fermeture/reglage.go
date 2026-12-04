@@ -122,10 +122,10 @@ func LireReglage(f, src string) (Reglage, error) {
 func (r Reglage) JSON() *valeur.Objet {
 	o := valeur.NouvelObjet()
 	if len(r.Hotes) > 0 {
-		o.Ajouter("hotes", chaines(r.Hotes))
+		o.Ajouter("hotes", valeur.Liste(r.Hotes))
 	}
 	if len(r.DepotsMaven) > 0 {
-		o.Ajouter("depots_maven", chaines(r.DepotsMaven))
+		o.Ajouter("depots_maven", valeur.Liste(r.DepotsMaven))
 	}
 	if r.Roues != nil {
 		c := valeur.NouvelObjet()
@@ -134,12 +134,4 @@ func (r Reglage) JSON() *valeur.Objet {
 		o.Ajouter("roues", c)
 	}
 	return o
-}
-
-func chaines(l []string) []any {
-	r := make([]any, len(l))
-	for i, s := range l {
-		r[i] = s
-	}
-	return r
 }

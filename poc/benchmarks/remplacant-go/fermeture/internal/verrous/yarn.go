@@ -451,7 +451,7 @@ var (
 	reDieseLoc    = regexp.MustCompile(`#|::`)
 )
 
-func lireYAML(t, quoi string) (any, error) {
+func lireYAML(t string) (any, error) {
 	v, err := yamlstrict.Lire(t)
 	if err != nil {
 		return nil, err
@@ -492,7 +492,7 @@ func yarn2(racine, sous string, o Options) (Lecture, error) {
 		if err != nil {
 			return Lecture{}, err
 		}
-		v, err := lireYAML(t, ".yarnrc.yml")
+		v, err := lireYAML(t)
 		if err != nil {
 			return Lecture{}, err
 		}
@@ -508,7 +508,7 @@ func yarn2(racine, sous string, o Options) (Lecture, error) {
 	if err != nil {
 		return Lecture{}, err
 	}
-	v, err := lireYAML(t, "yarn.lock")
+	v, err := lireYAML(t)
 	if err != nil {
 		return Lecture{}, err
 	}

@@ -179,7 +179,7 @@ func (f *Fermeture) gitUn(e commun.Entree, depot string, archive bool) (commun.E
 		return commun.Entree{}, err
 	}
 	if liens > 0 {
-		n := itoa(liens) + " sous-modules non rapatriés"
+		n := strconv.Itoa(liens) + " sous-modules non rapatriés"
 		f.mu.Lock()
 		f.GitNotes[rel] = n
 		f.mu.Unlock()
@@ -196,10 +196,6 @@ func fin(s string, n int) string {
 	}
 	return s
 }
-
-func itoa(n int) string { return strconv.Itoa(n) }
-
-func fmtInt(n int) string { return strconv.Itoa(n) }
 
 var (
 	reGitPlus   = regexp.MustCompile(`^git\+`)
@@ -437,7 +433,7 @@ func Deballer(sortie, dest string) (string, error) {
 			if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 				return "", err
 			}
-			brut := append([]byte(o.Genre+" "+fmtInt(len(o.Contenu))+"\x00"), o.Contenu...)
+			brut := append([]byte(o.Genre+" "+strconv.Itoa(len(o.Contenu))+"\x00"), o.Contenu...)
 			if err := os.WriteFile(p, depotgit.DeflateStocke(brut), 0o644); err != nil {
 				return "", err
 			}

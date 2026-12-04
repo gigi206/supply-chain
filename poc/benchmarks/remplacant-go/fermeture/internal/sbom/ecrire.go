@@ -5,26 +5,20 @@ import (
 	"encoding/hex"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
+	"fermeture/internal/commun"
 	"fermeture/internal/format/jsonstrict"
 	"fermeture/internal/valeur"
 	"fermeture/internal/verrous"
 )
 
-func obj(paires ...any) *valeur.Objet {
-	o := valeur.NouvelObjet()
-	for i := 0; i+1 < len(paires); i += 2 {
-		o.Ajouter(paires[i].(string), paires[i+1])
-	}
-	return o
-}
-
 func proprietes(l [][2]string) []any {
 	r := make([]any, len(l))
 	for i, p := range l {
-		r[i] = obj("name", p[0], "value", p[1])
+		r[i] = valeur.De("name", p[0], "value", p[1])
 	}
 	return r
 }
@@ -38,16 +32,43 @@ func EstExpression(s string) bool {
 	return reExpression.MatchString(s) && strings.Count(s, "(") == strings.Count(s, ")")
 }
 
+// licencesCDX suit licenseChoice de CycloneDX 1.6 : une expression SPDX est seule dans la liste ; plusieurs licences
+// déclarées (dont le sens, ET ou OU, n'est pas établi) sont écrites par leur nom, sans les combiner.
+func licencesCDX(l []string) []any {
+	if len(l) == 1 && EstExpression(l[0]) {
+		return []any{valeur.De("expression", l[0])}
+	}
+	r := make([]any, len(l))
+	for i, x := range l {
+		r[i] = valeur.De("license", valeur.De("name", x))
+	}
+	return r
+}
+
+// licenceSPDX : licenseDeclared et licenseComments. Une seule licence en forme d'expression est déclarée telle quelle ;
+// sinon NOASSERTION, les licences lues étant dites en commentaire (rien n'est combiné ni deviné).
+func licenceSPDX(l []string) (string, string) {
+	switch {
+	case len(l) == 0:
+		return "NOASSERTION", ""
+	case len(l) == 1 && EstExpression(l[0]):
+		return l[0], ""
+	case len(l) == 1:
+		return "NOASSERTION", "licence déclarée hors de la forme SPDX : " + l[0]
+	}
+	return "NOASSERTION", "licences déclarées, sens de la liste non établi : " + strings.Join(l, " ; ")
+}
+
 // CycloneDX écrit le SBOM en CycloneDX 1.6, octet pour octet comme l'oracle pour ce qu'il écrit, plus la portée et
 // les licences des composants, et les arêtes (dependencies).
 func (m *Modele) CycloneDX() []byte {
 	var comps []any
 	for _, c := range m.Composants {
-		o := obj("type", "library", "bom-ref", c.Ref, "name", c.Nom, "purl", c.Purl)
+		o := valeur.De("type", "library", "bom-ref", c.Ref, "name", c.Nom, "purl", c.Purl)
 		if len(c.Hashes) > 0 {
 			var hs []any
 			for _, h := range c.Hashes {
-				hs = append(hs, obj("alg", h[0], "content", h[1]))
+				hs = append(hs, valeur.De("alg", h[0], "content", h[1]))
 			}
 			o.Ajouter("hashes", hs)
 		}
@@ -61,25 +82,17 @@ func (m *Modele) CycloneDX() []byte {
 			o.Ajouter("scope", c.Portee)
 		}
 		if len(c.Licences) > 0 {
-			var ls []any
-			for _, l := range c.Licences {
-				if EstExpression(l) {
-					ls = append(ls, obj("expression", l))
-				} else {
-					ls = append(ls, obj("license", obj("name", l)))
-				}
-			}
-			o.Ajouter("licenses", ls)
+			o.Ajouter("licenses", licencesCDX(c.Licences))
 		}
 		comps = append(comps, o)
 	}
 	if comps == nil {
 		comps = []any{}
 	}
-	meta := obj("component", obj("type", "application", "name", m.Nom, "bom-ref", "racine"),
-		"tools", obj("components", []any{obj("type", "application", "name", "fermeture")}),
+	meta := valeur.De("component", valeur.De("type", "application", "name", m.Nom, "bom-ref", "racine"),
+		"tools", valeur.De("components", []any{valeur.De("type", "application", "name", "fermeture")}),
 		"properties", proprietes(m.Tete))
-	b := obj("bomFormat", "CycloneDX", "specVersion", "1.6", "version", 1, "metadata", meta, "components", comps)
+	b := valeur.De("bomFormat", "CycloneDX", "specVersion", "1.6", "version", 1, "metadata", meta, "components", comps)
 	if len(m.Liens) > 0 {
 		dep := map[string][]string{}
 		for _, l := range m.Liens {
@@ -87,7 +100,7 @@ func (m *Modele) CycloneDX() []byte {
 			if de == "" {
 				de = "racine"
 			}
-			if !contient(dep[de], l.Vers) {
+			if !commun.A(dep[de], l.Vers) {
 				dep[de] = append(dep[de], l.Vers)
 			}
 		}
@@ -100,28 +113,11 @@ func (m *Modele) CycloneDX() []byte {
 		for _, k := range refs {
 			vs := dep[k]
 			sort.Strings(vs)
-			ds = append(ds, obj("ref", k, "dependsOn", chaines(vs)))
+			ds = append(ds, valeur.De("ref", k, "dependsOn", valeur.Liste(vs)))
 		}
 		b.Ajouter("dependencies", ds)
 	}
 	return append(jsonstrict.Ecrire(b, jsonstrict.Options{Retrait: 1}), '\n')
-}
-
-func contient(l []string, x string) bool {
-	for _, y := range l {
-		if y == x {
-			return true
-		}
-	}
-	return false
-}
-
-func chaines(l []string) []any {
-	r := make([]any, len(l))
-	for i, s := range l {
-		r[i] = s
-	}
-	return r
 }
 
 // spdxAlg : algorithmes de checksum de SPDX 2.3.
@@ -148,15 +144,15 @@ func (m *Modele) SPDX(date time.Time) []byte {
 	ids := map[string]string{"": "SPDXRef-racine"}
 	h := sha256.New()
 	for i, c := range m.Composants {
-		ids[c.Ref] = "SPDXRef-Paquet-" + itoa(i+1)
+		ids[c.Ref] = "SPDXRef-Paquet-" + strconv.Itoa(i+1)
 		h.Write([]byte(c.Ref + "\n"))
 	}
 	espace := "https://spdx.invalid/fermeture/" + nettoyer(m.Nom) + "-" + hex.EncodeToString(h.Sum(nil))[:16]
-	paquets := []any{obj("SPDXID", "SPDXRef-racine", "name", m.Nom, "downloadLocation", "NOASSERTION", "filesAnalyzed", false,
+	paquets := []any{valeur.De("SPDXID", "SPDXRef-racine", "name", m.Nom, "downloadLocation", "NOASSERTION", "filesAnalyzed", false,
 		"licenseConcluded", "NOASSERTION", "licenseDeclared", "NOASSERTION", "copyrightText", "NOASSERTION",
 		"primaryPackagePurpose", "APPLICATION")}
 	for _, c := range m.Composants {
-		o := obj("SPDXID", ids[c.Ref], "name", c.Nom)
+		o := valeur.De("SPDXID", ids[c.Ref], "name", c.Nom)
 		if c.Version != "" {
 			o.Ajouter("versionInfo", c.Version)
 		}
@@ -169,33 +165,20 @@ func (m *Modele) SPDX(date time.Time) []byte {
 		var cs []any
 		for _, x := range c.Hashes {
 			if a, ok := spdxAlg[x[0]]; ok {
-				cs = append(cs, obj("algorithm", a, "checksumValue", x[1]))
+				cs = append(cs, valeur.De("algorithm", a, "checksumValue", x[1]))
 			}
 		}
 		if len(cs) > 0 {
 			o.Ajouter("checksums", cs)
 		}
 		o.Ajouter("licenseConcluded", "NOASSERTION")
-		decl := "NOASSERTION"
-		var horsForme []string
-		for _, l := range c.Licences {
-			if !EstExpression(l) {
-				horsForme = append(horsForme, l)
-			}
-		}
-		if len(c.Licences) > 0 && len(horsForme) == 0 {
-			if len(c.Licences) == 1 {
-				decl = c.Licences[0]
-			} else {
-				decl = "(" + strings.Join(c.Licences, ") AND (") + ")"
-			}
-		}
+		decl, comm := licenceSPDX(c.Licences)
 		o.Ajouter("licenseDeclared", decl)
-		if len(horsForme) > 0 {
-			o.Ajouter("licenseComments", "licences déclarées hors de la forme SPDX : "+strings.Join(horsForme, " ; "))
+		if comm != "" {
+			o.Ajouter("licenseComments", comm)
 		}
 		o.Ajouter("copyrightText", "NOASSERTION")
-		o.Ajouter("externalRefs", []any{obj("referenceCategory", "PACKAGE-MANAGER", "referenceType", "purl", "referenceLocator", c.Purl)})
+		o.Ajouter("externalRefs", []any{valeur.De("referenceCategory", "PACKAGE-MANAGER", "referenceType", "purl", "referenceLocator", c.Purl)})
 		var notes []string
 		for _, p := range c.Props {
 			notes = append(notes, p[0]+"="+p[1])
@@ -208,17 +191,17 @@ func (m *Modele) SPDX(date time.Time) []byte {
 		}
 		paquets = append(paquets, o)
 	}
-	rels := []any{obj("spdxElementId", "SPDXRef-DOCUMENT", "relationshipType", "DESCRIBES", "relatedSpdxElement", "SPDXRef-racine")}
+	rels := []any{valeur.De("spdxElementId", "SPDXRef-DOCUMENT", "relationshipType", "DESCRIBES", "relatedSpdxElement", "SPDXRef-racine")}
 	for _, l := range m.Liens {
 		r := relationSPDX[l.Portee]
 		de, vers := ids[l.De], ids[l.Vers]
 		if l.De == "" && l.Portee == verrous.Inconnue {
-			rels = append(rels, obj("spdxElementId", de, "relationshipType", "DEPENDS_ON", "relatedSpdxElement", vers))
+			rels = append(rels, valeur.De("spdxElementId", de, "relationshipType", "DEPENDS_ON", "relatedSpdxElement", vers))
 			continue
 		}
-		o := obj("spdxElementId", de, "relationshipType", r.genre, "relatedSpdxElement", vers)
+		o := valeur.De("spdxElementId", de, "relationshipType", r.genre, "relatedSpdxElement", vers)
 		if r.inverse {
-			o = obj("spdxElementId", vers, "relationshipType", r.genre, "relatedSpdxElement", de)
+			o = valeur.De("spdxElementId", vers, "relationshipType", r.genre, "relatedSpdxElement", de)
 		}
 		if l.Portee == verrous.Pair {
 			o.Ajouter("comment", "dépendance de pair (peerDependencies)")
@@ -230,11 +213,11 @@ func (m *Modele) SPDX(date time.Time) []byte {
 		tete = append(tete, p[0]+"="+p[1])
 	}
 	if m.SansCible > 0 {
-		tete = append(tete, "supply-chain:aretes-sans-composant="+itoa(m.SansCible))
+		tete = append(tete, "supply-chain:aretes-sans-composant="+strconv.Itoa(m.SansCible))
 	}
-	doc := obj("spdxVersion", "SPDX-2.3", "dataLicense", "CC0-1.0", "SPDXID", "SPDXRef-DOCUMENT", "name", m.Nom,
+	doc := valeur.De("spdxVersion", "SPDX-2.3", "dataLicense", "CC0-1.0", "SPDXID", "SPDXRef-DOCUMENT", "name", m.Nom,
 		"documentNamespace", espace,
-		"creationInfo", obj("created", date.UTC().Format("2006-01-02T15:04:05Z"), "creators", []any{"Tool: fermeture"}, "comment", strings.Join(tete, "\n")),
+		"creationInfo", valeur.De("created", date.UTC().Format("2006-01-02T15:04:05Z"), "creators", []any{"Tool: fermeture"}, "comment", strings.Join(tete, "\n")),
 		"documentDescribes", []any{"SPDXRef-racine"},
 		"packages", paquets, "relationships", rels)
 	return append(jsonstrict.Ecrire(doc, jsonstrict.Options{Retrait: 1}), '\n')

@@ -1,63 +1,125 @@
 # Remplaçant de Hermeto en Go : verdicts des prédictions du prototype
 
-**Écrit** à partir de 2026-12-04T01:02:07Z (`date -u`). Prédictions : [predictions-prototype.md](predictions-prototype.md), commitées avant le code (`57102cea`), non réécrites. Outil : [fermeture/](fermeture/README.md). Journaux : [resultats/](resultats/).
+**Écrit** à partir de 2026-12-04T01:02:07Z (`date -u`), **complété** à partir de 01:19:01Z après la relecture du conseiller. Cette relecture a élargi la pièce R à toutes les familles mesurables, rejoué les témoins de la section 6 du cadrage, ajouté le témoin négatif de la pièce E et corrigé l'écriture des licences multiples. Prédictions : [predictions-prototype.md](predictions-prototype.md), commitées avant le code (`57102cea`), non réécrites. Outil : [fermeture/](fermeture/README.md). Journaux : [resultats/](resultats/) (`final-*` : binaire final, rejeu complet).
 
-## 1. Bilan en une phrase
+## 1. Bilan
 
-Tous les types de `fermer.py` sont tenus en Go, sans dépendance tierce, à une exception écrite : xz. Les lecteurs et la pièce R sont **égaux à l'oracle partout où ils ont été mesurés**. Les pièces S et E et le lecteur rpm sont **écrits et essayés, sans oracle** : rien ne dit qu'ils sont justes au-delà des essais nommés ci-dessous.
+- **Tous les types de `fermer.py` sont tenus en Go**, sans dépendance tierce, à une exception écrite : xz.
+- **Lecteurs** : égaux à l'oracle sur tout le corpus.
+- **Pièce R** : égale à l'oracle sur **toutes les familles de `fermer.py`**. Exceptions : le chemin `.module` de Gradle et les sous-modules git, jamais exécutés (tableau 2).
+- **Écrits et essayés sans oracle** : les pièces S et E et le type rpm. Rien ne dit qu'ils sont justes au-delà des essais nommés.
 
-## 2. Ce qui est égal à l'oracle (mesuré)
+## 2. Couverture par type
+
+« R mesuré » : au moins une fermeture comparée à l'oracle sur trois points : `deps/`, `fermeture.json` octet pour octet, et `bom.json` octet pour octet une fois ôtés les ajouts de S.
+
+| Type | Lecteur face à l'oracle | R face à l'oracle (cas) | S : arêtes, portée, licences | E |
+|---|---|---|---|---|
+| gomod | égal | mesuré : sample-app, go-oras, go-yq, vendor ggcr et chains | arêtes (`go.mod`) ; licences : aucune déclarée | **construction hors réseau mesurée** |
+| npm | égal | mesuré : sample-app, npm-setup-node, npm-cache, npm-chalk, npm-fecha, npm-positif (git) | arêtes, portée, licences | **construction mesurée** (`injecter`) |
+| pnpm | égal | mesuré : pnpm-ni, pnpm-defu | arêtes, portée, licences | non couvert |
+| yarn 1 | égal | mesuré : trois scénarios `yarn_classic` du corpus | arêtes, portée, licences | `injecter` écrit, non mesuré |
+| yarn 4 | égal | mesuré : yarn-traefik, et N-TOFU sans complément | arêtes, portée | non couvert |
+| cargo | égal | mesuré : ripgrep, fd, rand, randr, uuid, yazi (git) | arêtes, licences | dossier vendor écrit, non mesuré |
+| pip | égal | mesuré : pip-sigstore, pip-certbot, pip-git (roues, git) | portée `build`, licences | variables écrites, non mesuré |
+| uv | égal | mesuré : uv-sigstore, uv-docker | arêtes, licences | variables pip, non mesuré |
+| bundler | égal | mesuré : arturo, gemspec, kamal, propshaft | arêtes ; licences des gems | variables écrites, non mesuré |
+| Maven (maven-lockfile) | égal | mesuré : `maven_e2e` (636 fichiers, 372 refus égaux, sommes Maven) | arêtes, portées `test` et `build`, licences (POM) | `settings.xml` et sommes de confiance écrits, non mesuré |
+| generic | égal | mesuré : `generic_e2e`, `generic_e2e_maven`, `generic_file_not_reachable` | aucune arête | non couvert (fichiers sous `deps/`) |
+| composer | égal | mesuré : php-composer, php-symfony-demo | arêtes, portée, licences (verrou) | non couvert |
+| conan | égal | mesuré : cpp-openvino (recettes contrôlées, sources de `conandata.yml`, complément) | portée `build` | non couvert |
+| meson, CMake | égal | mesuré : c-glib, cpp-sfml | aucune arête | non couvert |
+| poetry, Pipfile | égal | mesuré : py-poetry, py-pipenv | poetry : arêtes ; les deux : portée, licences | non couvert |
+| Gradle | égal | mesuré : java-gradle, avec réglage de dépôts. **Chemin `.module` jamais exécuté** : seul Signal-Android (1,9 Go) l'emploie | aucune arête | non couvert |
+| NuGet | égal | mesuré : dotnet-bitwarden (159 paquets « sans signature de dépôt ») | arêtes, licences | `nuget.config` écrit, non mesuré |
+| sous-modules git | égal | **jamais exécuté** (`partie_b_fermer.py` ne les ferme pas non plus) | aucune arête | `deballer` mesuré sur les dépôts git, non sur des sous-modules |
+| rpm | **sans oracle** (15 verrous lus, 290 entrées) | **jamais exécuté** : les hôtes de Red Hat sont hors de la liste revue, il faut un réglage | aucune arête | non couvert |
+
+**Autres chemins exercés** :
+- `proposer` sur yarn-traefik : 45 entrées, sortie identique octet pour octet à celle de l'oracle, et égale au complément figé de `reel.py` ;
+- `deballer` : témoin N-npm-1 ;
+- `vendor/` de Go : 3 refus égaux à l'oracle, sans altération.
+
+**Jamais exécutés** :
+- **client HTTP réel** : redirection hors de la liste revue, reprises sur 5xx et 429, refus « trop gros ». Le contrôle d'adresse et le cache ont des tests unitaires ; le client lui-même a servi sur le réseau pour sample-app, les index de PyPI, le registre npm, les dépôts git, la partie B et le corpus ;
+- **xz** : refus écrit, sans essai.
+
+## 3. Mesures égales à l'oracle
 
 | Mesure | Journal | Résultat |
 |---|---|---|
-| Lecteurs, sur les 251 verrous de cinq corpus (15 070 entrées comparées) | `lecteurs-diff-1.txt` | **0 écart** (entrées, ordre et refus) |
-| Lecteurs, 13 980 textes altérés (60 par verrou, tirage `random.Random(1)`) | `lecteurs-diff-alterations-1.txt` | **0 écart** ; 1 168 refus au texte différent (pas des écarts) |
-| YAML strict, 27 655 textes ; TOML, 800 fichiers ; INI, 38 textes | bancs des lecteurs stricts (commit `1c249c88`) | **0 écart** |
-| Pièce R, sample-app (gomod et npm) | — | `deps/` et `fermeture.json` identiques ; `bom.json` identique octet pour octet hors ajouts de S |
-| Pièce R, les 13 vrais projets de `reel.py` (npm, pnpm, pip, uv, cargo, gomod, yarn 4 ; 5 025 fichiers, 2,18 Go) | `fermetures-reelles-1.txt`, `fermetures-reelles-2.txt` (binaire final) | **13 sur 13** égaux sur trois points : `deps/` (chemin et sha256), `fermeture.json` octet pour octet, `bom.json` octet pour octet hors ajouts. Au premier passage, 10 sur 13, voir Q8 |
-| Témoins négatifs sur sample-app : archive npm altérée, zip Go altéré octet ou contenu, `go.mod` altéré, `go.sum` et `integrity` altérés dans les sources | `temoins-1.txt` | **6 sur 6** : mêmes PURL refusées, même code de sortie, aucun fichier altéré sous `deps/`, chez l'oracle comme chez le Go |
-| Tests unitaires Go : tar git, deflate, PURL, h1 (valeurs relevées sur l'oracle), réseau, cache, crate, JSON, fermeture de bout en bout avec un faux réseau | `go test ./...` | tous passent |
+| Lecteurs, 251 verrous de cinq corpus (15 070 entrées) | `final-lecteurs.txt` | **0 écart** (entrées, ordre et refus) |
+| Lecteurs, 13 980 textes altérés (60 par verrou, `random.Random(1)`) | `final-lecteurs-alt.txt` | **0 écart** ; 1 168 refus au texte différent, qui ne sont pas des écarts |
+| YAML strict, 27 655 textes ; TOML, 800 fichiers ; INI, 38 textes | commit `1c249c88` | **0 écart** |
+| Pièce R, 36 fermetures en cinq familles : 13 de `reel.py`, 14 bundler, git, pip-git et vendor, 9 de la partie B légère | `final-fermetures.txt` | **36 sur 36**. Avant la correction du tar (Q8) : 33 sur 36 |
+| Pièce R, corpus de Hermeto : generic, Maven, yarn 1 | `final-fermetures.txt` | **7 sur 7** |
+| `proposer` (yarn-traefik) | ci-dessus | identique octet pour octet |
+| Tests unitaires Go, sur 12 paquets, dont `verrous` | `go test ./...` | tous passent |
 
-Le banc des fermetures réelles passe par un cache en lecture seule. Ce cache est fait des fichiers que l'oracle avait déjà reçus, et il est donné **aux deux côtés**. Ce qui n'y est pas vient du réseau, pour les deux aussi : index de PyPI, métadonnées du registre npm, dépôts git.
+Le **cache** du banc est en lecture seule et donné **aux deux côtés**. Il est fait des fichiers que l'oracle avait déjà reçus. Pour la partie B et le corpus, l'oracle télécharge d'abord, puis le Go relit ces fichiers et les contrôle comme des fichiers reçus. Ce qui manque au cache vient du réseau, pour les deux côtés. Conséquence : **les durées de la partie B et du corpus ne comparent rien** (l'oracle télécharge, le Go lit un cache).
 
-## 3. Ce qui est écrit sans oracle (essayé, non prouvé)
+## 4. Témoins de la section 6 du cadrage, un par un
+
+| Témoin | État | Mesure |
+|---|---|---|
+| P-corpus | **en partie** | lecteurs : tout le corpus. Fermetures : les scénarios du corpus seulement pour generic, Maven, yarn 1, cargo (git) et npm (git), pas « chaque scénario » |
+| P-Traefik (`8fcaa7cd`, comptes de test2) | **non rejoué tel quel** | yarn-traefik (commit `1267c74a`, celui de `reel.py`) égal à l'oracle ; les comptes de test2 viennent de générateurs, une autre mesure |
+| P-sample-app (`4d7cceff`, `a8921a2e`) | **rejoué** | zip `4d7cceff…` et `.mod` `a8921a2e…` retrouvés. Instrument : sha256 et `cmp`, pas `empreintes.py` ni `comparer_fermetures.py` |
+| P-consommateurs (05, 06) | **non rejoué** | demande le cluster. Seul analogue : la construction hors réseau de sample-app |
+| P-Grype | **non rejoué** | base de Grype absente du poste |
+| P-hors-réseau | **rejoué, autre forme** | construction sous `unshare -rn`, espace réseau sans interface : aucune connexion n'est possible. Aucun relevé de connexions n'a été fait |
+| N-Go-1 | **rejoué en partie** | zip altéré (octet, puis contenu) et ligne d'archive retirée de `go.sum` : refus égaux. Les « trois réglages » de construction : non rejoués |
+| N-Go-2 | **rejoué en partie** | fichier modifié, puis fichier ajouté, dans `vendor/` (tektoncd/chains) : refus égaux. GD3, GD4C et GDP : non rejoués |
+| N-Go-3 | **rejoué** | empreinte de tout l'arbre des sources avant et après chaque `fermer` : inchangée |
+| N-npm-1 | **rejoué** | `.git.tar` altéré puis déballé : refus des deux côtés, sur le sha256 de `fermeture.json`. Le recalcul des objets a un test unitaire |
+| N-npm-2 | **rejoué** | `integrity` fausse d'un caractère : refus égaux |
+| N-yarn4 | **non rejoué** | le checksum de yarn 4 n'est pas vérifié à la récupération, ni par l'oracle ni par l'outil : preuve « différée » |
+| N-TOFU | **rejoué** | yarn 4 sans complément : 45 refus égaux, aucune empreinte prise au registre |
+| N-SBOM | **sans objet** | aucun générateur n'est employé ; sortie en CycloneDX 1.6, jamais en 1.7 |
+| N-mutations | **non rejoué** | aucune mutation du code Go |
+| E négatif (ajouté) | **rejoué** | après `env` et `injecter`, zip Go puis archive npm altérés sous `deps/` : la construction sans réseau échoue (code 1, puis 253) |
+
+## 5. Écrit sans oracle (essayé, non prouvé)
 
 | Pièce | Essai | Résultat | Ce qui manque pour conclure |
 |---|---|---|---|
-| E (gomod, npm) | sample-app construit **sans réseau** (`unshare -rn`) depuis la fermeture Go, avec `env` et `injecter` | binaire `99ddc97c…`, `web/dist/index.html` `4edbd0c5…`, `marked.umd.js` `aced5612…` : **les trois empreintes de référence** du banc B | les autres types (pip, cargo, Maven, NuGet, bundler) : réglages écrits, aucune construction mesurée |
-| S, arêtes | `lire` sur le corpus, puis `fermer` sur les 13 projets | arêtes pour 11 types (tableau Q9) ; 0 pour pip, generic, rpm, conan, Gradle | aucune référence pour dire qu'une arête est juste ; résolution des `node_modules` et choix des versions Go non confrontés à `npm ls` ni `go mod graph` |
-| S, licences | 13 projets | 4 856 licences déclarées lues, dont 4 694 faites d'identifiants de la liste SPDX 3.23 (copie du cache, schéma de CycloneDX) | Maven, NuGet, gem et rpm non mesurés sur un vrai projet |
-| S, formats | — | CycloneDX 1.6 : identique à l'oracle hors ajouts ; SPDX 2.3 : écrit | aucun schéma SPDX 2.3 dans le cache, aucun validateur JSON Schema installé, base de Grype absente : **aucune lecture par un consommateur** |
-| rpm | 15 verrous de Hermeto lus | 15 sur 15 lus (290 entrées) | aucun oracle ; téléchargement non essayé (hôtes de Red Hat hors de la liste revue : réglage nécessaire) |
+| E (gomod, npm) | sample-app construit sans réseau depuis la fermeture Go, avec `env` et `injecter` | binaire `99ddc97c…`, `index.html` `4edbd0c5…`, `marked.umd.js` `aced5612…` : **les empreintes de référence** du banc B | les autres types : réglages écrits, aucune construction mesurée |
+| S, arêtes | 36 fermetures, corpus des lecteurs | arêtes pour 11 types (Q9) | aucune référence pour dire qu'une arête est juste |
+| S, licences | 36 fermetures | 4 694 licences sur 4 856, dans les 13 projets de `reel.py`, faites d'identifiants de la liste SPDX 3.23 (liste du cache) | aucun avis juridique (brique 13b) |
+| S, formats | — | CycloneDX 1.6 identique à l'oracle hors ajouts. `licenses` suit `licenseChoice` (schéma 1.6 du cache) : une expression seule, sinon des noms ; corrigé après relecture, 53 composants concernés. SPDX 2.3 : plusieurs licences donnent `NOASSERTION` et un commentaire | aucun schéma SPDX 2.3 dans le cache, aucun validateur, aucune lecture par un consommateur |
 
-## 4. Verdicts
+## 6. Verdicts
 
 | N° | Prédiction (résumé) | Verdict | Mesure |
 |---|---|---|---|
-| Q1 | Bibliothèque standard seule, construit avec `GOPROXY=off` | **tenue** | `go.mod` sans `require` ; toutes les constructions faites en `GOPROXY=off` |
-| Q2 | ≥ 95 % des appels de lecteur égaux à la première mesure complète | **tenue** | première mesure : 251 sur 251 (100 %). Premier passage avec altérations : 4 633 sur 4 660 (99,4 %), écarts corrigés ensuite |
-| Q3 | Premier écart dû au TOML ou à `quote` | **démentie** | TOML et `quote` : 0 écart. Les premiers écarts (passage altéré) viennent de trois causes : `Path.resolve()` sur un lien cassé (realpath recopié depuis Python 3.13), l'itération de Python sur un dictionnaire, et un `KeyError` de Python sur un paquet cargo sans version |
-| Q4 | Port de `yaml_strict` égal sur tous les YAML du corpus | **tenue** | 0 écart sur 157 fichiers et leurs altérations |
-| Q5 | sample-app : mêmes chemins et sha256 sous `deps/` | **tenue** | 3 fichiers identiques ; `fermeture.json` identique octet pour octet |
-| Q6 | Trois témoins négatifs refusés pareil, aucun fichier altéré | **tenue** | six témoins au lieu de trois, tous tenus |
-| Q7 | Mêmes composants ; S n'ajoute que `dependencies` et `scope` | **démentie en partie** | composants identiques octet pour octet ; mais S ajoute aussi `licenses`, ce que la prédiction ne disait pas |
-| Q8 | `.git.tar` égal octet pour octet | **démentie à la première mesure** | 3 projets en écart : `tarfile` laisse devmajor et devminor vides (NUL) hors périphériques. Corrigé, puis 3 sur 3 égaux, et le test unitaire garde la valeur de l'oracle |
-| Q9 | Arêtes pour npm, pnpm, yarn 1, yarn 4, cargo, uv, poetry, composer, NuGet, bundler, Maven ; aucune pour pip, generic, rpm, conan ; gomod par les `go.mod` | **tenue** | corpus : npm 653, pnpm 26, yarn 6 062, cargo 139, uv 12, poetry 80, composer 780, NuGet 315, bundler 7 756, Maven 1 438, gomod 87 (lecteur) et 76 pour go-oras (go.mod contrôlés) ; pip, generic, rpm, conan : 0 |
-| Q10 | `dev` lu pour npm, pnpm, yarn, composer, poetry, Pipfile ; `build` par requirements-build et conan ; `test` seulement Maven ; rien de deviné | **démentie en partie** | `test` : Maven seul (73 arêtes). Mais `build` vient aussi de Maven : plugins, extensions, portée `provided` et `system` (553 arêtes). La structure du verrou le dit, sans rien deviner, mais la prédiction ne le disait pas. La correspondance `provided` vers `build` est une **lecture de l'outil**, à confirmer |
-| Q11 | Licences pour npm, cargo, Python, Maven (POM) ; aucune pour gomod | **tenue pour npm, cargo, Python ; Maven non mesurée** | npm 474/474, 584/584 et 522/522 ; cargo 54/54 et 88/88 ; Python 205/207 et 1 155/1 157 ; Maven : aucun projet Maven dans les 13 |
-| Q12 | SPDX 2.3 validé par le schéma s'il est dans le cache | **non vérifiée** | le `spdx.schema.json` du cache est la liste des licences de CycloneDX, pas le schéma d'un document SPDX 2.3 |
+| Q1 | Bibliothèque standard seule, construction en `GOPROXY=off` | **tenue** | `go.mod` sans `require` ; toutes les constructions en `GOPROXY=off` |
+| Q2 | ≥ 95 % des lecteurs égaux à la première mesure complète | **tenue** | 251 sur 251 ; premier passage altéré : 4 633 sur 4 660 (99,4 %) |
+| Q3 | Premier écart dû au TOML ou à `quote` | **démentie** | TOML et `quote` : 0 écart. Premiers écarts : `Path.resolve()` sur un lien cassé, itération de Python sur un dictionnaire, `KeyError` de Python |
+| Q4 | Port de `yaml_strict` égal sur tous les YAML | **tenue** | 0 écart sur 157 fichiers et leurs altérations |
+| Q5 | sample-app : mêmes chemins et sha256 ; `comparer_fermetures.py` sans écart | **tenue, autre instrument** | 3 fichiers identiques, `fermeture.json` identique octet pour octet ; comparé par sha256 et `cmp`, pas par `comparer_fermetures.py` |
+| Q6 | Trois témoins refusés pareil, aucun fichier altéré | **tenue** | 6 témoins, plus 7 de la section 6, tous tenus |
+| Q7 | Mêmes composants ; S n'ajoute que `dependencies` et `scope` | **démentie en partie** | composants identiques ; S ajoute aussi `licenses` |
+| Q8 | `.git.tar` égal octet pour octet | **démentie à la première mesure** | devmajor et devminor vides chez `tarfile`. Corrigé, puis égal ; le test unitaire garde la valeur de l'oracle |
+| Q9 | Arêtes pour npm, pnpm, yarn 1 et 4, cargo, uv, poetry, composer, NuGet, bundler, Maven ; aucune pour pip, generic, rpm, conan ; gomod par `go.mod` | **tenue** | corpus : npm 653, pnpm 26, yarn 6 062, cargo 139, uv 12, poetry 80, composer 780, NuGet 315, bundler 7 756, Maven 1 438, gomod 87 ; pip, generic, rpm, conan : 0 |
+| Q10 | `dev` pour npm, pnpm, yarn, composer, poetry, Pipfile ; `build` par requirements-build et conan ; `test` par Maven seul ; rien de deviné | **démentie en partie** | `test` : Maven seul (73). Mais `build` vient aussi de Maven : plugins, extensions, `provided`, `system` (553). « `provided` vaut `build` » est une **lecture de l'outil**, à confirmer |
+| Q11 | Licences pour npm, cargo, Python, Maven (POM) ; aucune pour gomod | **tenue** | npm 474/474 et 584/584 ; cargo 54/54 et 88/88 ; Python 205/207 et 1 155/1 157 ; Maven : 156 dans `maven_e2e` ; gomod : 0 |
+| Q12 | SPDX 2.3 validé par le schéma s'il est dans le cache | **non vérifiée** | le `spdx.schema.json` du cache est la liste des licences de CycloneDX |
 
-## 5. Choix faits par défaut, à confirmer (questions 2 à 9 de l'état en vigueur)
+## 7. Choix faits par défaut, à confirmer (questions 2 à 9 de l'état en vigueur)
 
-- **« Comme Hermeto » (q. 2)** : même *résultat* sans lancer d'outil, comme l'oracle. yarn 4 passe par le registre, avec une preuve « différée » (q. 6). Rien d'autre n'est lancé que `/usr/bin/git`.
-- **Banc (q. 3)** : aucun générateur tiers n'a servi d'oracle. Les seules références sont `fermer.py` et les empreintes de référence du banc B.
-- **rpm (q. 4)** : lecteur écrit, sans oracle.
-- **Ce que le verrou ne porte pas (q. 8)** : refus, ou complément relu, comme l'oracle.
-- **Journaux GPL (q. 9)** : rien n'est poussé.
+- **q. 2** : même *résultat* que Hermeto, sans lancer d'outil, comme l'oracle. Seul `/usr/bin/git` est lancé.
+- **q. 6** : yarn 4 passe par le registre, avec une preuve « différée ».
+- **q. 3** : aucun générateur tiers n'a servi d'oracle.
+- **q. 4** : rpm a un lecteur, sans oracle.
+- **q. 8** : refus, ou complément relu.
+- **q. 9** : rien n'est poussé.
+- **injecter** : pour npm, même réécriture que Hermeto (lue dans `resolver.py`, l. 208-209) ; pour yarn 1, réécriture du verrou, choix de l'outil (Hermeto emploie un miroir hors ligne).
+- **Maven** : les propriétés des sommes de confiance sont celles déjà mesurées par `hors_reseau_images.py`.
 
-## 6. Limites connues
+## 8. Limites connues
 
 - xz non lu, à cause de la bibliothèque standard.
 - Surrogates isolées dans le JSON : Go les remplace par U+FFFD, Python les garde.
-- Unicode 15.0 pour Go 1.24, 15.1 pour Python 3.13. Écart possible sur un caractère neuf, jamais rencontré.
-- « Plus rapide » n'est pas mesuré comme tel. Les durées ne sont qu'indicatives, sur un cache chaud et la même machine : yarn-traefik 7,9 s en Go contre 21,3 s pour l'oracle ; pnpm-ni 3,8 s contre 0,7 s. Le Go y relit chaque archive pour les licences, ce que l'oracle ne fait pas.
+- Unicode 15.0 pour Go, 15.1 pour Python 3.13.
+- Le complément est relu entier au chargement : une empreinte illisible refuse le passage, là où l'oracle ne refuse que l'entrée.
+- « Plus rapide » n'est pas mesuré. Sur un cache chaud partagé, les durées vont dans les deux sens : yarn-traefik 7,9 s en Go contre 21,3 s, mais pnpm-ni 3,8 s contre 0,7 s, car le Go relit chaque archive pour les licences.

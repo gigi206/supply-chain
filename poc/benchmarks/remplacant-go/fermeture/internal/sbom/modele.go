@@ -6,6 +6,7 @@ package sbom
 
 import (
 	"sort"
+	"strconv"
 	"strings"
 
 	"fermeture/internal/commun"
@@ -65,8 +66,8 @@ var alg = map[string]string{"md5": "MD5", "sha1": "SHA-1", "sha256": "SHA-256", 
 // cdx : propriétés npm de CycloneDX (CDX de l'oracle).
 var cdx = map[string]string{"dev": "cdx:npm:package:development", "bundled": "cdx:npm:package:bundled"}
 
-// plateformeGem suit plateforme_gem.
-func plateformeGem(e commun.Entree) string {
+// PlateformeGem suit plateforme_gem.
+func PlateformeGem(e commun.Entree) string {
 	u := commun.Val(e.URL)
 	n := strings.TrimSuffix(u[strings.LastIndex(u, "/")+1:], ".gem")
 	return strings.TrimPrefix(strings.TrimPrefix(n, e.Nom+"-"+commun.Val(e.Version)), "-")
@@ -101,7 +102,7 @@ func Purls(es []commun.Entree) []string {
 			q := ""
 			pf := ""
 			if e.Type == "gem" {
-				pf = plateformeGem(e)
+				pf = PlateformeGem(e)
 			}
 			u := commun.Val(e.URL)
 			f := commun.Unquote(u[strings.LastIndex(u, "/")+1:])
@@ -265,7 +266,7 @@ func Construire(d Donnees) (*Modele, error) {
 	}
 	complet := len(d.Refusees) == 0 && len(d.Autres) == 0 && len(d.Manques) == 0
 	oui := map[bool]string{true: "oui", false: "non"}[complet]
-	m.Tete = [][2]string{{"supply-chain:fermeture-complete", oui}, {"supply-chain:refus", itoa(len(d.Refusees) + len(d.Autres))}}
+	m.Tete = [][2]string{{"supply-chain:fermeture-complete", oui}, {"supply-chain:refus", strconv.Itoa(len(d.Refusees) + len(d.Autres))}}
 	manques := append([]string(nil), d.Manques...)
 	sort.Strings(manques)
 	for _, x := range manques {
@@ -333,16 +334,4 @@ func (m *Modele) relier(d Donnees) {
 		a, b := m.Liens[i], m.Liens[j]
 		return a.De < b.De || a.De == b.De && (a.Vers < b.Vers || a.Vers == b.Vers && a.Portee < b.Portee)
 	})
-}
-
-func itoa(n int) string {
-	if n == 0 {
-		return "0"
-	}
-	s := ""
-	for n > 0 {
-		s = string(rune('0'+n%10)) + s
-		n /= 10
-	}
-	return s
 }
