@@ -114,3 +114,4 @@
 17 J9 retrait	2026-12-04T11:15:35Z	
 17 J9 retrait fait	2026-12-04T11:16:07Z	code 0
 17 J9 consigné	2026-12-04T11:16:43Z	S1 à S9 et S11 à S14 tenues, S10 non tenue (témoin 5 s) ; parent juste après l'agent ; sock_arg daddr dport ; sujet 3c1d9f28 ; retrait complet au premier passage
+17 J9, retouches après relecture	2026-12-04T11:19:11Z	relecture du conseiller après b6f7d581 : lecture Tekton inversée corrigée, « avant que l'agent soit prêt » (heures des conteneurs lues dans le relevé gardé)

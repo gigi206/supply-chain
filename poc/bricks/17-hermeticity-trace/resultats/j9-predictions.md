@@ -59,7 +59,7 @@ Passage le 04/12 de 11:14:03Z à 11:16:07Z, les quatre étapes au code 0 (journa
 | S2 | **Tenue** | Trois noms ajoutés par l'import, dont `sha256:18976367…` ; 14 contenus et 12 instantanés ajoutés |
 | S3 | **Tenue** | `tetragon` démarré en 8 s, sans tirage ; `tetra status` : « running » au premier essai |
 | S4 | **Tenue** | Chargement de la politique et sentinelle lancés à 11:14:53 (code 0) ; le témoin voit la sentinelle à 11:14:55 et n'écrit rien avant |
-| S5 | **Tenue** | Marqueur A : parent `/usr/bin/tetragon` (faux). Exécution du shell fils (PID 248) : parent `/usr/bin/tetragon` (faux). Marqueur B (PID 251) et `tee` (PID 254) : parent `/bin/sh`, PID 248, celui du shell fils. **Le parent est juste pour tout processus dont le parent est né après l'agent** |
+| S5 | **Tenue** | Marqueur A : parent `/usr/bin/tetragon` (faux). Exécution du shell fils (PID 248) : parent `/usr/bin/tetragon` (faux). Marqueur B (PID 251) et `tee` (PID 254) : parent `/bin/sh`, PID 248, celui du shell fils. Ici, le parent est juste pour les processus dont le parent est né après que l'agent soit prêt (trois processus, un pod ; les trois conteneurs démarrent à 11:14:51Z, l'agent répond à 11:14:53) |
 | S6 | **Tenue** | Deux `tcp_connect`, un par `nc`, codes 1 ; le `nc` A a pour parent `/usr/bin/tetragon` (faux), le `nc` B `/bin/sh` (PID 248) |
 | S7 | **Tenue** | Argument `sock_arg` avec `daddr` et `dport`, plus `saddr`, `sport`, `family`, `protocol`, `type`, `state` et `cookie` (chemins de clés seulement) |
 | S8 | **Tenue** | Sujet reconstruit sur l'hôte : 2 lignes, 65 octets, sha256 `3c1d9f28…`, égal à la somme écrite dans le pod ; un événement `tee` dont le parent est le shell fils |
