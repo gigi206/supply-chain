@@ -103,6 +103,16 @@ Accord : « Lance J1 (Recommandé) », réponse du propriétaire à 2026-12-04T1
 - **Complément** (même accord, mêmes hôtes, mêmes dépôts ; écart annoncé ; prédictions `3b75f36d`, étape `4b535cd1`, passage de 15:23:21Z à 15:23:34Z, code 0 ; Q1 à Q7) : Ceph `v21.2.0`, dernière `vX.2.Z`, documente toujours COMPLIANCE ; **le manuel de `radosgw-admin` décrit `object rm` et `bucket rm --purge-objects` sans citer Object Lock dans les lignes montrées** ; recommandations matérielles : 4 GiB par OSD par défaut, mémoire totale au-delà du double ; journal des opérations de RGW non trouvé. SeaweedFS : **`s3.bucket.delete` de `weed shell` vérifie les objets verrouillés** ; 42 commandes de l'outil non lues ; refus d'un contournement de GOVERNANCE journalisé en `glog.V(2)`, refus COMPLIANCE non vu dans les lignes montrées. Ce que peut l'administrateur face à COMPLIANCE reste à mesurer par un essai.
 - Les verdicts du doc 04 ne changent pas. Les points 1 à 8 restent ouverts.
 
+## J2 fait (04/12/2026) : Ceph à `v21.2.0`, lu par `api.github.com`
+
+Accord : « Lance J2 (Recommandé) », réponse du propriétaire à 2026-12-04T15:51:22Z. Script [`j2-releve.sh`](j2-releve.sh) commité avant le passage (`0f929b1d`) ; passage de 15:52:19Z à 15:53:05Z, code 0 ; détail dans les [prédictions et résultats](resultats/j2-predictions.md) (R1 à R8 : 6 tenues, dont R2 pour le registre et R6 pour un fichier ; R5 et R8 en partie).
+
+- **Un seul hôte** : `--single-host-defaults` au bootstrap de cephadm ; prérequis : Python 3, systemd, Podman ou Docker, Chrony ou `ntpd`, LVM2.
+- **Distribution** : images sur Quay, paquets signés par la clé OpenPGP `release.asc` de `download.ceph.com` ; aucune signature d'image documentée. Hôtes cités relevés, non joints.
+- **Administrateur face à COMPLIANCE** : le manuel de `radosgw-admin`, relu en entier, ne cite ni Object Lock ni rétention ; dans `radosgw-admin.cc`, `object rm` et `bucket rm` appellent des fonctions de suppression, sans aucune ligne sur la rétention dans ce fichier. Les fonctions appelées ne sont pas lues : **seul l'essai tranche**.
+- **Journal des opérations de RGW** : options documentées (`rgw_enable_ops_log` et trois autres), contenu par requête non décrit.
+- **Version à épingler, non tranchée** : les versions nommées sont en `X.2.Z` ; à `v21.2.0`, la liste ne contient aucune version 21 et s'arrête à Tentacle 20.2.1 (l'étiquette `v20.2.5` existe).
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |

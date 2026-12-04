@@ -1,0 +1,132 @@
+# j2-releve.sh deploiement, 2026-12-04T15:52:22Z
+pages (par chemin) :
+  doc/cephadm/install.rst
+  doc/install/containers.rst
+  doc/install/get-packages.rst
+  doc/install/get-tarballs.rst
+  doc/install/index.rst
+  doc/install/mirrors.rst
+R1, un seul hôte (single host, single-host-defaults, one host, single node) :
+  doc/cephadm/install.rst (610 lignes) : 4 lignes du motif
+    423:Single Host
+    426:To deploy a Ceph cluster running on a single host, use the
+    427:``--single-host-defaults`` flag when bootstrapping. For use cases, see
+    432:The ``--single-host-defaults`` flag sets the following configuration options::
+  doc/install/containers.rst (113 lignes) : 0 lignes du motif
+  doc/install/get-packages.rst (392 lignes) : 0 lignes du motif
+  doc/install/get-tarballs.rst (14 lignes) : 0 lignes du motif
+  doc/install/index.rst (68 lignes) : 0 lignes du motif
+  doc/install/mirrors.rst (65 lignes) : 0 lignes du motif
+R7, prérequis (podman, docker, python3, systemd, lvm, chrony, ntp) dans doc/cephadm/install.rst :
+  doc/cephadm/install.rst (610 lignes) : 17 lignes du motif
+    17:- Python 3
+    18:- Systemd
+    19:- Podman or Docker for running containers
+    20:- Time synchronization (such as Chrony or the legacy ``ntpd``)
+    21:- LVM2 for provisioning storage devices
+    26:See `Docker Live Restore <https://docs.docker.com/engine/daemon/live-restore/>`_
+    27:for an optional feature that allows restarting Docker Engine without restarting
+    30:See the section :ref:`Compatibility With Podman
+    31:Versions<cephadm-compatibility-with-podman>` for a table of Ceph versions that
+    32:are compatible with Podman. Not every version of Podman is compatible with
+    126:Cephadm Requires Python 3.6 or Later
+    129:``cephadm`` requires Python 3.6 or later. If you encounter difficulties
+    139:   python3.8 ./cephadm <arguments...>
+    232:  up by the container runtime (Docker or Podman) and (on most systems) sent to
+    451:Podman-based or Docker-based insecure registry, or (2) a secure registry.
+    464:      podman run --privileged -d --name registry -p 5000:5000 -v /var/lib/registry:/var/lib/registry --restart=always registry:2
+    466:#. If you are using an insecure registry, configure Podman or Docker with the
+R2, registre et images (quay.io, docker.io, registry, image) :
+  doc/cephadm/install.rst (610 lignes) : 22 lignes du motif, 15 montrées
+    272:* If you are using a container image from a registry that requires
+    273:  login, you may add the argument ``--registry-json <path to JSON file>``.
+    277:      {"url":"REGISTRY_URL", "username":"REGISTRY_USERNAME", "password":"REGISTRY_PASSWORD"}
+    279:  Cephadm will attempt to log in to this registry so it can pull your container
+    281:  the cluster will then also be able to make use of the authenticated container registry.
+    449:environment). This requires the use of a custom container registry. Either
+    450:of two kinds of custom container registry can be used in this scenario: (1) a
+    451:Podman-based or Docker-based insecure registry, or (2) a secure registry.
+    457:Make sure that your container image is inside the registry. Make sure that you
+    460:#. Run a local container registry:
+    464:      podman run --privileged -d --name registry -p 5000:5000 -v /var/lib/registry:/var/lib/registry --restart=always registry:2
+    466:#. If you are using an insecure registry, configure Podman or Docker with the
+    467:   hostname and port where the registry is running.
+    470:             insecure registry.
+    472:#. Push your container image to your local registry. Here are some acceptable
+  doc/install/containers.rst (113 lignes) : 6 lignes du motif
+    3:Ceph Container Images
+    22:Ceph Container images are available from Quay:
+    24:  https://quay.io/repository/ceph/ceph
+    45:Legacy container images
+    48:Legacy container images are available from Docker Hub at::
+    94:We automatically build container images for development ``wip-*``
+  doc/install/get-packages.rst (392 lignes) : 0 lignes du motif
+  doc/install/get-tarballs.rst (14 lignes) : 0 lignes du motif
+  doc/install/index.rst (68 lignes) : 0 lignes du motif
+  doc/install/mirrors.rst (65 lignes) : 0 lignes du motif
+R3, clés et signatures des paquets (.asc, release key, gpg, keys) :
+  doc/cephadm/install.rst (610 lignes) : 0 lignes du motif
+  doc/install/containers.rst (113 lignes) : 0 lignes du motif
+  doc/install/get-packages.rst (392 lignes) : 12 lignes du motif
+    81:(``release-name-rc1``, ``release-name-rc2``), use the ``release.asc`` key.
+    87:To install the ``release.asc`` key, execute the following::
+    89:	wget -q -O- 'https://download.ceph.com/keys/release.asc' | sudo tee /etc/apt/trusted.gpg.d/ceph.asc
+    95:To install the ``release.asc`` key, execute the following::
+    97:	sudo rpm --import 'https://download.ceph.com/keys/release.asc'
+    102:Release repositories use the ``release.asc`` key to verify packages.
+    196:	gpgcheck=1
+    197:	gpgkey=https://download.ceph.com/keys/release.asc
+    204:	gpgcheck=1
+    205:	gpgkey=https://download.ceph.com/keys/release.asc
+    212:	gpgcheck=1
+    213:	gpgkey=https://download.ceph.com/keys/release.asc
+  doc/install/get-tarballs.rst (14 lignes) : 0 lignes du motif
+  doc/install/index.rst (68 lignes) : 0 lignes du motif
+  doc/install/mirrors.rst (65 lignes) : 0 lignes du motif
+R4, signatures d'images (cosign, sigstore, signature, signed) :
+  doc/cephadm/install.rst (610 lignes) : 13 lignes du motif
+    526:.. _cephadm-bootstrap-ca-signed-keys:
+    528:Deployment with CA-signed SSH Keys
+    532:deployment using CA-signed keys. Before bootstrapping it is recommended to set up
+    565:to use a private key/CA-signed cert combination for SSH. Continuing with our
+    585:   # verify our signed key is working. To do this, make sure the generated private
+    586:   # key ("cephadm-ssh-key" in our example) and the newly signed cert are stored
+    590:Once you have your private key and the corresponding CA-signed cert and have tested
+    599:   [root@host1 ~]# cephadm bootstrap --mon-ip <ip-addr> --ssh-private-key cephadm-ssh-key --ssh-signed-cert cephadm-ssh-key-cert.pub
+    603:reject the ``--ssh-public-key`` argument when passed along with ``--ssh-signed-cert``.
+    605:and helps the bootstrap command differentiate if the user wants the CA-signed
+    607:would simply be a matter of getting another key signed by the same CA and providing
+    608:cephadm with the new private key and the new signed certificate. No additional distribution of
+    610:no matter how many new private key/signed cert pairs are rotated in.
+  doc/install/containers.rst (113 lignes) : 0 lignes du motif
+  doc/install/get-packages.rst (392 lignes) : 0 lignes du motif
+  doc/install/get-tarballs.rst (14 lignes) : 0 lignes du motif
+  doc/install/index.rst (68 lignes) : 0 lignes du motif
+  doc/install/mirrors.rst (65 lignes) : 0 lignes du motif
+hôtes cités par ces pages (relevés, jamais joints) :
+       32 download.ceph.com
+        5 shaman.ceph.com
+        4 eu.ceph.com
+        3 github.com
+        2 hub.docker.com
+        1 us-west.ceph.com
+        1 uk.ceph.com
+        1 shaman.ceph.com.
+        1 se.ceph.com
+        1 rook.io
+        1 repo.openeuler.org
+        1 quay.io
+        1 quay.ceph.io
+        1 mirrors.ustc.edu.cn
+        1 mirrors.gigenet.com
+        1 jaas.ai
+        1 fr.ceph.com
+        1 download.opensuse.org
+        1 docs.openstack.org
+        1 docs.opennebula.io
+        1 docs.docker.com
+        1 docs.ceph.com
+        1 dl.fedoraproject.org
+        1 de.ceph.com
+        1 au.ceph.com
+# fin deploiement, 2026-12-04T15:52:25Z

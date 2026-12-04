@@ -1,0 +1,12 @@
+# j2-releve.sh opslog, 2026-12-04T15:52:25Z
+R5, pages de doc/radosgw (ops log, rgw_enable_ops_log, rgw_ops_log) :
+  doc/radosgw/config-ref.rst (393 lignes) : 4 lignes du motif
+    208:.. confval:: rgw_enable_ops_log
+    210:.. confval:: rgw_ops_log_rados
+    211:.. confval:: rgw_ops_log_socket_path
+    212:.. confval:: rgw_ops_log_data_backlog
+  doc/radosgw/lua-scripting.rst (606 lignes) : 2 lignes du motif
+    456:    RGWDebugLog("request is bad, use ops log")
+    458:    RGWDebugLog("ops log return code: " .. rc)
+  pages lues : 76 ; pages qui citent le motif : 2
+# fin opslog, 2026-12-04T15:53:01Z

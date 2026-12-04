@@ -1,0 +1,63 @@
+# j2-releve.sh admin, 2026-12-04T15:53:01Z
+manuel, toutes les lignes (rm, purge, bypass, object lock, retention, governance) :
+  doc/man/8/radosgw-admin.rst (1089 lignes) : 30 lignes du motif
+    42::command:`user rm`
+    63::command:`caps rm`
+    72::command:`subuser rm`
+    78::command:`key rm`
+    107::command:`bucket rm`
+    150::command:`bi purge`
+    151:  Purge bucket index entries.
+    153::command:`object rm`
+    223::command:`realm rm`
+    289::command:`zonegroup placement rm`
+    349::command:`zone placement rm`
+    355::command:`pool rm`
+    371::command:`log rm`
+    404::command:`metadata rm`
+    502::command:`topic rm`
+    572:    If this option set to true, then user cannot set  --secret-key/--access-key and bypass options for --gen-secret/--gen-access-key.
+    649:.. option:: --purge-data
+    651:   When specified, user removal will also purge the user's data.
+    653:.. option:: --purge-keys
+    655:   When specified, subuser removal will also purge the subuser' keys.
+    657:.. option:: --purge-objects
+    659:   When specified, the bucket removal will also purge all objects in it.
+    757:.. option:: --tags-rm=<list>
+    793:.. option:: --tier-config-rm=<k>[,...]
+    805:.. option:: --sync-from-rm=[zone-name][,...]
+    895:.. option:: --bypass-gc
+    902:   When specified with bucket deletion and bypass-gc set to true,
+    1025:        $ radosgw-admin user rm --uid=johnny
+    1033:        $ radosgw-admin user rm --uid=johnny --purge-data
+    1037:	$ radosgw-admin bucket rm --bucket=foo
+source de radosgw-admin sous src/rgw (chemins qui citent radosgw_admin, radosgw-admin ou rgw_admin) :
+  src/rgw/radosgw-admin/orphan.cc
+  src/rgw/radosgw-admin/orphan.h
+  src/rgw/radosgw-admin/radosgw-admin.cc
+  src/rgw/radosgw-admin/sync_checkpoint.cc
+  src/rgw/radosgw-admin/sync_checkpoint.h
+R6, chemins object rm et bucket rm (OPT::OBJECT_RM, OPT::BUCKET_RM et leurs fonctions) :
+  src/rgw/radosgw-admin/orphan.cc (1612 lignes) : 0 lignes du motif
+  src/rgw/radosgw-admin/orphan.h (304 lignes) : 0 lignes du motif
+  src/rgw/radosgw-admin/radosgw-admin.cc (12820 lignes) : 11 lignes du motif
+    1048:  { "bucket rm", OPT::BUCKET_RM },
+    1078:  { "object rm", OPT::OBJECT_RM },
+    4891:			 OPT::OBJECT_RM,
+    4892:			 OPT::BUCKET_RM,  // --purge-objects
+    8804:  if (opt_cmd == OPT::OBJECT_RM) {
+    8813:    ret = rgw_remove_object(dpp(), driver, bucket.get(), key, null_yield, yes_i_really_mean_it);
+    9594:  if (opt_cmd == OPT::BUCKET_RM) {
+    9596:      RGWBucketAdminOp::remove_bucket(driver, *site, bucket_op, null_yield, dpp(), bypass_gc, true, false);
+    9603:      RGWBucketAdminOp::remove_bucket(driver, *site, bucket_op, null_yield, dpp(), bypass_gc, false, false);
+    11373:    pipe->source.remove_bucket(opt_source_tenant,
+    11379:    pipe->dest.remove_bucket(opt_dest_tenant,
+  src/rgw/radosgw-admin/sync_checkpoint.cc (285 lignes) : 0 lignes du motif
+  src/rgw/radosgw-admin/sync_checkpoint.h (35 lignes) : 0 lignes du motif
+R6, rétention et Object Lock (retention, object_lock, ObjectLock, bypass_governance, COMPLIANCE) :
+  src/rgw/radosgw-admin/orphan.cc (1612 lignes) : 0 lignes du motif
+  src/rgw/radosgw-admin/orphan.h (304 lignes) : 0 lignes du motif
+  src/rgw/radosgw-admin/radosgw-admin.cc (12820 lignes) : 0 lignes du motif
+  src/rgw/radosgw-admin/sync_checkpoint.cc (285 lignes) : 0 lignes du motif
+  src/rgw/radosgw-admin/sync_checkpoint.h (35 lignes) : 0 lignes du motif
+# fin admin, 2026-12-04T15:53:04Z

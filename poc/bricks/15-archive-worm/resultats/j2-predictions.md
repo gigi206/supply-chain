@@ -38,3 +38,27 @@ Une lecture à distance, en lecture seule, vers **un seul hôte** : `api.github.
 
 - Aucun hôte de distribution n'est joint : sommes et signatures réelles non vérifiées.
 - Aucun comportement : rien n'est installé, aucune suppression n'est tentée.
+
+## Résultats (« Lance J2 (Recommandé) », 2026-12-04T15:51:22Z ; passage de 15:52:19Z à 15:53:05Z, code 0)
+
+Journaux : [`arbre`](j2-arbre.log), [`deploiement`](j2-deploiement.log), [`opslog`](j2-opslog.log), [`admin`](j2-admin.log), [`versions`](j2-versions.log), par [`j2-releve.sh`](../j2-releve.sh), commité avant le passage (`0f929b1d`). D'un trait, sans reprise. Arbres à `v21.2.0` (commit `b060042deb05`) : `doc/` 754 fichiers, `src/rgw/` 606, non tronqués. Fichiers gardés un par un dans `~/.cache/supply-chain-poc/15/j2/fichiers` (hors git).
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| R1 | **Tenue** | `doc/cephadm/install.rst`, lignes 423 à 432 : section « Single Host », drapeau `--single-host-defaults` au bootstrap |
+| R2 | **Tenue pour le registre** | `doc/install/containers.rst`, lignes 22 et 24 : images sur Quay (`quay.io/repository/ceph/ceph`) ; images héritées sur Docker Hub (ligne 48). La forme des étiquettes d'image n'est pas dans les lignes du motif |
+| R3 | **Tenue** | `doc/install/get-packages.rst` : clé `https://download.ceph.com/keys/release.asc` (lignes 89 et 97), « Release repositories use the release.asc key to verify packages » (ligne 102), `gpgcheck=1` (lignes 196 à 213) |
+| R4 | **Tenue** | Aucune signature d'image dans les six pages : les 13 lignes « signed » de `install.rst` parlent de clés SSH signées par une autorité (lignes 526 à 610) |
+| R5 | **En partie** | `doc/radosgw/config-ref.rst`, lignes 208 à 212 : options `rgw_enable_ops_log`, `rgw_ops_log_rados`, `rgw_ops_log_socket_path`, `rgw_ops_log_data_backlog`. Le contenu par requête n'est décrit dans aucune des 76 pages lues |
+| R6 | **Tenue pour ce fichier** | `src/rgw/radosgw-admin/radosgw-admin.cc` (12 820 lignes) : `object rm` appelle `rgw_remove_object(…, yes_i_really_mean_it)` (ligne 8813), `bucket rm` appelle `RGWBucketAdminOp::remove_bucket` (lignes 9596 et 9603) ; **0 ligne** du fichier ne cite la rétention, Object Lock, `bypass_governance` ou COMPLIANCE. *Réserve inchangée* : les fonctions appelées ne sont pas lues ; seul l'essai tranche |
+| R7 | **Tenue** | `doc/cephadm/install.rst`, lignes 17 à 21 : Python 3, systemd, Podman ou Docker, synchronisation de l'heure (Chrony ou `ntpd`), LVM2 |
+| R8 | **En partie** | `doc/dev/release-process.rst`, ligne 93 : « a stable/regular 19.2.2 release of Squid ». `doc/releases/releases.yml` : versions nommées toutes en `X.2.Z`, section `development` en `X.0.Z` et `X.1.Z` (dernière : 15.1.1). **Aucune phrase n'énonce la règle.** Relu en local dans le fichier gardé : à `v21.2.0`, la liste ne contient **aucune version 21** ; la plus récente est Tentacle **20.2.1** du 06/04/2026 (fin de vie prévue le 18/11/2027), alors que l'étiquette `v20.2.5` existe (J1). Le statut de `v21.2.0` n'est pas lu |
+
+**Le manuel de `radosgw-admin`, relu en entier** (30 lignes du motif sur 1 089) : `bucket rm`, `object rm`, `--purge-objects` (« the bucket removal will also purge all objects in it », ligne 659), `--bypass-gc` (lignes 895 et 902), et aucune ligne sur Object Lock, la rétention ou la gouvernance. La borne « 12 lignes sur 15 » du complément est levée.
+
+**Hôtes cités par les pages de déploiement** (relevés, jamais joints) : `download.ceph.com` (32 mentions), `quay.io` et `quay.ceph.io`, `hub.docker.com`, des miroirs nationaux de `ceph.com`, et d'autres sites de documentation. Joindre l'un d'eux demande un accord nommé.
+
+**Constats**
+- La version à épingler pour l'essai n'est pas tranchée par J2 : 20.2.x (Tentacle, dernière liste lue 20.2.1, étiquette 20.2.5) ou 21.2.0 (absente de la liste à sa propre étiquette).
+- Les paquets sont signés par une clé OpenPGP (`release.asc`) ; aucune signature des images n'est documentée.
+
