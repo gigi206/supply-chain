@@ -1,0 +1,144 @@
+# jalon2-kata.sh temoin, 2026-12-04T14:20:20Z
+KUBECONFIG=/home/gigi/.kube/supply-chain-poc.yaml ; contexte supply-chain-poc
+## changements nommés (banc-b-construire de captures-b vers les pods de l'essai)
+  1 métadonnées : nom j2-*, espace essai-kata-argo, étiquette essai=jalon2 ; annotations, étiquettes d'Argo, propriétaire, uid, versions retirés
+  2 image : busybox de Zot par digest pour init, wait et main (argoexec et l'image de l'étape)
+  3 commandes : sondes (init copie busybox dans /var/run/argo/busybox, que main exécute, comme argoexec) à la place d'argoexec init, wait et emissary ; variables ARGO_* et TRACE* retirées
+  4 runtimeClassName: kata
+  5 main privilégié, en root (privileged, runAsUser 0, runAsNonRoot false), à la place de drop ALL et sans escalade
+  6 limites et requêtes sur les trois conteneurs (aucune dans la capture) : init et wait à 32Mi pour j2t-* (série 1 et témoin), à executor.resources de B1 (64Mi/256Mi) pour j2-* et j2-t1c depuis la série 2 ; main à 64Mi
+  7 volume travail (PVC) retiré, avec ses montages dans wait et main
+  8 compte essai au lieu de build (serviceAccountName ; serviceAccount, alias posé par l'API, retiré)
+  9 champs posés après la création retirés : nodeName, tolérances par défaut, priority, preemptionPolicy, schedulerName ; status
+## gardés tels quels : volume projeté {"name": "exec-sa-token", "projected": {"defaultMode": 292, "sources": [{"serviceAccountToken": {"expirationSeconds": 3600, "path": "token"}}, {"configMap": {"items": [{"key": "ca.crt", "path": "ca.crt"}], "name": "kube-root-ca.crt"}}, {"downwardAPI": {"items": [{"fieldRef": {"apiVersion": "v1", "fieldPath": "metadata.namespace"}, "path": "namespace"}]}}]}}
+## securityContext du pod gardé : {"fsGroup": 65532, "runAsNonRoot": true, "runAsUser": 65532, "seccompProfile": {"type": "RuntimeDefault"}}
+j2t-01.json sha256 ebe8dfe07c17b294…
+j2t-02.json sha256 86a693ab3a949a04…
+j2t-03.json sha256 f822c6c829251201…
+j2t-04.json sha256 631b8d71a2a75119…
+j2t-05.json sha256 69a19ce251d418d3…
+j2t-06.json sha256 8c193d94a304ed5a…
+j2t-07.json sha256 692afa33b019a1b5…
+j2t-08.json sha256 730b4d8549242bc1…
+j2t-09.json sha256 ad03ec9db3dedfe3…
+j2t-10.json sha256 1db1efcf66a867e5…
+j2-01.json sha256 8c3d88d844933e4c…
+j2-02.json sha256 47bb4e6794e71062…
+j2-03.json sha256 9808f2cb43ab68b0…
+j2-04.json sha256 cffa90d47e06a48b…
+j2-05.json sha256 3203e39c12ca50b5…
+j2-06.json sha256 694594801f114d7c…
+j2-07.json sha256 3333cf657d29af17…
+j2-08.json sha256 06ff21f260d29c67…
+j2-09.json sha256 b2a86c5ab6713a87…
+j2-10.json sha256 98e5d37d948883d1…
+j2-t1c.json sha256 372cc9b7d2a93e50… (T1c)
+message de fin attendu de main : main outil=ok empreinte=egal jeton=absent
+### j2t-01 : phase Failed ; codes init=0 main=137 wait=0
+  échec main : OOMKilled ; main outil=ok empreinte=egal jeton=absent
+  init : init : jeton present, taille 1144, outil copié
+  init : init cgroup max=33554432 pic=3153920 oom_kill=0
+  wait : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : wait cgroup max=33554432 pic=2936832 oom_kill=0
+  main : Killed
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+KO   j2t-01
+### j2t-02 : phase Failed ; codes init=137 main=- wait=-
+  échec init : OOMKilled ; 
+  échec main : PodInitializing ; 
+  échec wait : PodInitializing ; 
+  init : Killed
+  wait : Error from server (BadRequest): container "wait" in pod "j2t-02" is waiting to start: PodInitializing
+  main : Error from server (BadRequest): container "main" in pod "j2t-02" is waiting to start: PodInitializing
+  message de fin de main : (aucun)
+KO   j2t-02
+### j2t-03 : phase Failed ; codes init=0 main=137 wait=137
+  échec main : OOMKilled ; 
+  échec wait : OOMKilled ; 
+  init : init : jeton present, taille 1144, outil copié
+  init : init cgroup max=33554432 pic=2797568 oom_kill=0
+  message de fin de main : (aucun)
+KO   j2t-03
+### j2t-04 : phase Failed ; codes init=0 main=137 wait=1
+  échec main : OOMKilled ; main outil=ok empreinte=egal jeton=absent
+  échec wait : OOMKilled ; 
+  init : init : jeton present, taille 1144, outil copié
+  init : init cgroup max=33554432 pic=2822144 oom_kill=0
+  wait : Killed
+  wait : DEBUT jeton=present empreinte=egal ca=present namespace= outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : wait cgroup max=33554432 pic=2699264 oom_kill=1
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+KO   j2t-04
+### j2t-05 : phase Failed ; codes init=0 main=0 wait=137
+  échec wait : OOMKilled ; 
+  init : init : jeton present, taille 1144, outil copié
+  init : init cgroup max=33554432 pic=2912256 oom_kill=0
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  main : Killed
+  main : main cgroup max=67108864 pic=2125824 oom_kill=0 memtotal=37300kB oom-invite=0 tues= 4 sh,
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+KO   j2t-05
+### j2t-06 : phase Failed ; codes init=0 main=137 wait=0
+  échec main : OOMKilled ; main outil=ok empreinte=egal jeton=absent
+  init : init : jeton present, taille 1144, outil copié
+  init : init cgroup max=33554432 pic=3198976 oom_kill=0
+  wait : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : wait cgroup max=33554432 pic=2891776 oom_kill=0
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+KO   j2t-06
+### j2t-07 : phase Failed ; codes init=0 main=137 wait=0
+  échec main : OOMKilled ; main outil=ok empreinte=egal jeton=absent
+  init : init : jeton present, taille 1144, outil copié
+  init : init cgroup max=33554432 pic=2936832 oom_kill=0
+  wait : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : wait cgroup max=33554432 pic=3043328 oom_kill=0
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+KO   j2t-07
+### j2t-08 : phase Failed ; codes init=0 main=0 wait=1
+  échec wait : OOMKilled ; 
+  init : init : jeton present, taille 1144, outil copié
+  init : init cgroup max=33554432 pic=3031040 oom_kill=0
+  wait : Killed
+  wait : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=different fs-jeton=virtiofs fs-argo=virtiofs
+  wait : APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : wait cgroup max=33554432 pic=2732032 oom_kill=1
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  main : Killed
+  main : main cgroup max=67108864 pic=2306048 oom_kill=0 memtotal=37300kB oom-invite=3 tues=
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+KO   j2t-08
+### j2t-09 : phase Failed ; codes init=0 main=0 wait=1
+  échec wait : OOMKilled ; 
+  init : init : jeton present, taille 1144, outil copié
+  init : init cgroup max=33554432 pic=3203072 oom_kill=0
+  wait : Killed
+  wait : DEBUT jeton=present empreinte=egal ca=present namespace=egal outil=different fs-jeton=virtiofs fs-argo=virtiofs
+  wait : APRES jeton=present empreinte=egal ca=present namespace=egal outil=egal fs-jeton=virtiofs fs-argo=virtiofs
+  wait : wait cgroup max=33554432 pic=3047424 oom_kill=1
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  main : Killed
+  main : main cgroup max=67108864 pic=2662400 oom_kill=0 memtotal=37300kB oom-invite=0 tues=
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+KO   j2t-09
+### j2t-10 : phase Failed ; codes init=0 main=0 wait=137
+  échec wait : OOMKilled ; 
+  init : init : jeton present, taille 1144, outil copié
+  init : init cgroup max=33554432 pic=3158016 oom_kill=0
+  main : main outil=ok empreinte=egal jeton=absent noyau=6.18.56 fs-argo=virtiofs
+  main : main cgroup max=67108864 pic=2420736 oom_kill=0 memtotal=37300kB oom-invite=0 tues= 2 sh,
+  message de fin de main : main outil=ok empreinte=egal jeton=absent
+KO   j2t-10
+## noyaux de l'invité relevés par main :       8 6.18.56
+## lignes OOM de l'invité vues par main, par pod : j2t-01= j2t-02= j2t-03= j2t-04= j2t-05=0 j2t-06= j2t-07= j2t-08=3 j2t-09=0 j2t-10=0
+## pics de mémoire (memory.peak) d'init et de wait :       1 init:2797568:0       1 init:2822144:0       1 init:2912256:0       1 init:2936832:0       1 init:3031040:0       1 init:3153920:0       1 init:3158016:0       1 init:3198976:0       1 init:3203072:0       1 wait:2699264:1       1 wait:2732032:1       1 wait:2891776:0       1 wait:2936832:0       1 wait:3043328:0       1 wait:3047424:1
+## événements de l'espace, par motif : Created=56 Failed=1 Pulled=56 Scheduled=20 Started=55
+## témoin : 0 pods sur 10 réussis à 32Mi (relevé, hors seuil)
+RÉSULTAT : relevé
