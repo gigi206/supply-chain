@@ -433,6 +433,10 @@ Passage le 04/12 à 11:21:14Z, au code 0 ([journal](resultats/conversion.log)), 
   - `type` : `https://supply-chain.example/runtime-trace/essai/v1` ;
   - `event` : `urn:uuid:` suivi de l'UID du pod.
 
+**Caches gardés** : la spec relevée par J8 (`~/.cache/supply-chain-poc/17/j8`) et le relevé de J9 (`17/j9`) restent jusqu'à l'enveloppe vérifiée (J11). Relire la spec coûterait un nouvel accord. **Avant tout nouveau passage de `conversion.sh`** (par exemple si `hostID`, `type` ou `event` changent) : renommer d'abord `conversion.log` et `j9-predicat.json`, que le script réécrit, et sortir ces valeurs des constantes.
+
+**Effort au 04/12 à 11:21:14Z** : 7 h 00 min 33 s au [chrono](resultats/chrono.tsv), pour 1,5 pw estimées, avec la règle de la section « Effort » (écarts de plus d'une heure exclus ; elle redonne 5 h 07 min 04 s jusqu'à 09:27:45Z). Ce total compte une attente de réponse de 55 min 37 s (09:53:03Z à 10:48:40Z), sous le seuil d'une heure. Aucune conversion des pw en heures n'est lue.
+
 **Préalable de J10, relevé** : [`tools/secrets-depot.sh`](../../../tools/secrets-depot.sh) énumère nommément les dossiers de secrets (08, 10, 09, 07d, 07a). Un dossier `17/secrets` pour le secret de la clé `trace` devra y entrer avant la création du secret.
 
 ## Décisions

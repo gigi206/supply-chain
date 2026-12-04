@@ -117,3 +117,4 @@
 17 J9, retouches après relecture	2026-12-04T11:19:11Z	relecture du conseiller après b6f7d581 : lecture Tekton inversée corrigée, « avant que l'agent soit prêt » (heures des conteneurs lues dans le relevé gardé)
 17 conversion	2026-12-04T11:21:14Z	
 17 conversion faite	2026-12-04T11:21:14Z	code 0
+17 convertisseur, retouches après relecture	2026-12-04T11:23:29Z	relecture du conseiller après d5e3fced : caches j8 et j9 gardés jusqu'à J11, réécriture de conversion.sh signalée, effort 7 h 00 min 33 s
