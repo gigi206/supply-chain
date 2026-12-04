@@ -45,3 +45,5 @@
 15 messages du propriétaire sur Rook et une seule VM	2026-12-04T16:21:16Z	heure de mise en file du second message ; le premier à 16:19:15Z
 15 relectures locales (Rook, séparation des nœuds)	2026-12-04T16:25:21Z	toutes branches, mémoire, admission.yaml, taints
 15 relevé Rook prédictions	2026-12-04T16:25:39Z	V1 à V7, avant la question
+15 relevé Rook accord	2026-12-04T16:33:09Z	« Relevé Rook (Recommandé) », heure du message dans le journal de la session
+15 relevé Rook script	2026-12-04T16:34:05Z	jr-releve.sh, script frère
