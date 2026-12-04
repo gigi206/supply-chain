@@ -238,6 +238,16 @@ Accord : « Lis les referrers », réponse du propriétaire à 2026-12-04T19:45:
 - Identité des 4 certificats : le workflow `push-build.yaml` de `rook/rook` à l'étiquette `v1.21.3`, signé le 24/11/2026 ; ce workflow est dans l'arbre gardé par le relevé Rook (lu en local).
 - **Aucune vérification cryptographique faite.** La prochaine étape proposée est `cosign verify` par digest, avec un témoin négatif, et la lecture du workflow ([prédictions W1 à W5](resultats/kv-predictions.md), écrites avant la question).
 
+## Signatures de Rook vérifiées (04/12/2026)
+
+Accord : « Vérifie », réponse du propriétaire à 2026-12-04T19:53:21Z. Script [`kv-verifier.sh`](kv-verifier.sh) commité avant le passage (`d9a9d609`) ; passage de 19:54:14Z à 19:54:28Z ; étape `signature` repassée de 19:55:16Z à 19:55:28Z après un faux KO du script (émetteur lu dans des champs que cosign 3.1.4 ne sort pas ; remplacé par un témoin négatif d'émetteur, `c667de0d`, premier journal gardé) ; détail dans les [prédictions et résultats](resultats/kv-predictions.md) (W1 à W3 et W5 tenues, W4 en partie).
+
+- **`cosign verify` réussit par digest** pour l'index (`3956e9b9…`) et le manifeste amd64 (`bf09f463…`) : 2 signatures chacun, identité exacte `push-build.yaml@refs/tags/v1.21.3` de `rook/rook`, émetteur de GitHub Actions. Une fausse identité (`v1.21.2`) et un faux émetteur sont refusés, chacun pour sa cause.
+- Le workflow installe cosign mais ne le lance pas lui-même : la signature passe par `tests/scripts/build-release.sh`, non lu.
+- L'identité n'est ancrée que par le certificat et la présence du workflow dans l'arbre de l'étiquette : Rook ne documente pas sa signature.
+- **Écart** : `production.cloudfront.docker.com`, où `docker.io` redirige les blobs, a été joint sans avoir été nommé dans la question (relevé par cosign en mode verbeux ; la lecture des referrers l'a sans doute joint aussi).
+- L'image de Ceph reste sans signature trouvée (J3) : réserve pour K3.
+
 **Point ouvert de K3 : index entier ou manifeste amd64 seul.** K2 épingle les digests des **index** (Rook et Ceph), alors que la 08 ne copie dans Zot que des manifestes linux/amd64 ([README de la 08](../08-trust-plane/README.md), ligne 285). Le manifeste amd64 de Rook est signé lui aussi (M3 fausse) : les deux choix restent vérifiables. Le choix pèse sur les 14 Go libres de `sc-stockage` ; si l'amd64 seul est retenu, `IMAGE_ROOK` et `IMAGE_CEPH` changent et K2 est à rendre de nouveau.
 
 ## Décisions du propriétaire
@@ -257,3 +267,4 @@ Accord : « Lis les referrers », réponse du propriétaire à 2026-12-04T19:45:
 | 2026-12-04T17:24:58Z | « Lance » | « Je lance K1, la lecture groupée du cluster, de sc-stockage et des images ? » | K1 (lecture seule), voir « K1 fait » ; ligne ajoutée au tableau le 04/12 après coup |
 | 2026-12-04T19:30:50Z | « rook-ceph (Recommandé) » | « Dans quel espace pose-t-on Rook pour l'essai ? » (choix : « rook-ceph (Recommandé) », « kube-system » ; recommandation relue par le conseiller après `c9dc4763`) | **espace `rook-ceph` retenu**, préparation à sec seulement : ni l'étiquette `privileged`, ni l'exclusion de `pods-isolation` ne sont accordées (elles le seront, ou non, à K5) |
 | 2026-12-04T19:45:13Z | « Lis les referrers » | « Je lis les 2 referrers de l'index de Rook sur docker.io ? » (choix : « Lis les referrers », « Pas maintenant » ; la réponse ne valait ni `cosign verify` ni K3) | lecture des referrers (`docker.io` seul), voir « Referrers de Rook lus » |
+| 2026-12-04T19:53:21Z | « Vérifie » | « Je vérifie les signatures de Rook (cosign verify) et lis son workflow ? » (choix : « Vérifie », « Pas maintenant » ; la réponse ne valait pas K3) | vérification des signatures et lecture du workflow, voir « Signatures de Rook vérifiées » |

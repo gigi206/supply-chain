@@ -76,3 +76,5 @@
 15 vérification : prédictions écrites	2026-12-04T19:47:40Z	W1 à W5, avant la question
 15 vérification : accord	2026-12-04T19:53:21Z	« Vérifie »
 15 vérification : script écrit	2026-12-04T19:54:11Z	kv-verifier.sh, commité avant le passage
+15 vérification : passage fait	2026-12-04T19:54:28Z	faux KO de l émetteur (champs absents)
+15 vérification : signature repassée	2026-12-04T19:55:28Z	W1-W3, W5 tenues, W4 en partie, W1b refus pour l émetteur, 0 échec

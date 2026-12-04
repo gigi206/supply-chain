@@ -32,3 +32,21 @@ Hôtes : `docker.io` en anonyme, par `auth.docker.io` et `registry-1.docker.io` 
 - La copie dans Zot (K3) et la survie du digest.
 - L'image de Ceph (aucune signature trouvée à J3).
 - Ce que le workflow construit réellement (aucune provenance SLSA trouvée parmi les referrers).
+
+## Résultats (« Vérifie », 2026-12-04T19:53:21Z ; passage de 19:54:14Z à 19:54:28Z ; étape `signature` repassée de 19:55:16Z à 19:55:28Z)
+
+Journaux : [`signature`](kv-signature.log) (premier passage gardé : [`kv-signature-passage1.log`](kv-signature-passage1.log)), [`workflow`](kv-workflow.log), par [`kv-verifier.sh`](../kv-verifier.sh), commité avant le passage (`d9a9d609`). cosign v3.1.4 ; aucun certificat imprimé.
+
+**Faux KO au premier passage, défaut du script** : la sortie JSON de cosign 3.1.4 ne porte que les champs `critical` (type, digest, référence), ni émetteur ni sujet ; le verdict d'égalité de l'émetteur lisait des champs absents et concluait « différent ». Remplacé par un **témoin négatif d'émetteur** (W1b : identité exacte, émetteur `https://accounts.google.com`), commité avant le passage 2 (`c667de0d`) ; motif des refus imprimé. Le premier passage avait déjà donné W1 et W2 à code 0, W3 refusé.
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| W1 | **Tenue** | Index `3956e9b9…` : code 0, **2 signatures vérifiées**, type `cosign/sign/v1`, digest signé égal à l'index. **W1b** : avec un faux émetteur, refus « expected issuer value » : l'émetteur de GitHub Actions exigé à W1 est bien contrôlé par cosign (mesuré par ce témoin, la valeur n'étant pas dans la sortie) |
+| W2 | **Tenue** | Manifeste amd64 `bf09f463…` : code 0, 2 signatures vérifiées, digest signé égal |
+| W3 | **Tenue** | Identité `@refs/tags/v1.21.2` : code 1, motif « expected SAN value … v1.21.2, got … v1.21.3 » ; compté, W1 ayant réussi dans le même passage |
+| W4 | **En partie** | `push-build.yaml` (empreinte git conforme au blob `eb0e0f0b…`, 109 lignes) installe cosign (`sigstore/cosign-installer`, épinglé par commit, v4.1.2) et a une permission masquée par le filtre du journal (motif « token », sans doute celle du jeton OIDC) ; **aucune commande `cosign sign`** : la construction et la publication passent par `tests/scripts/build-release.sh`, non lu |
+| W5 | **Tenue** | Cache TUF neuf rempli au premier passage (6 fichiers sous `tuf-repo-cdn.sigstore.dev`) ; `~/.sigstore` non utilisé |
+
+**Hôtes nommés par cosign en mode verbeux** (noms seulement) : `auth.docker.io`, `index.docker.io`, `production.cloudfront.docker.com`, et `sigstore.dev` (10 occurrences, sans doute les URI de type dans la sortie, pas forcément un hôte joint). `rekor.sigstore.dev` n'apparaît pas : les bundles portent leur entrée du journal et se vérifient sans le joindre (lecture de la session). **Écart** : `production.cloudfront.docker.com`, vers lequel `docker.io` redirige les blobs, n'était pas nommé dans la question ; la lecture des referrers (`oras blob fetch`) l'a sans doute joint aussi, sans relevé. `tuf-repo-cdn.sigstore.dev` n'apparaît pas dans le passage verbeux, le cache étant déjà rempli ; il a été joint au premier passage (dossier du cache).
+
+**Conclusion** : l'image de l'opérateur Rook (index et manifeste amd64) est **signée par le workflow de release de `rook/rook` à `v1.21.3`, et la signature est vérifiée** ; l'identité n'est ancrée que par le certificat et par la présence du workflow dans l'arbre de l'étiquette (Rook ne documente pas sa signature). L'image de Ceph reste sans signature trouvée (J3) : réserve.
