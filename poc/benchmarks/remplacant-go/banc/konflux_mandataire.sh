@@ -9,9 +9,11 @@
 #   mesure  : avec mandataire, sous unshare -rn, mandataire en mode copie (aucun autre hôte joignable, pas de CLOSURE_CACHE) ;
 #   X1 base = mesure hors marque ; X2 requêtes servies ; X6 aucune URL du mandataire dans ce que lit la construction ;
 #   X3 marques de Hermeto 0.64.0 sur le même mandataire (npm, pnpm, bundler, gomod), CycloneDX, et SPDX pour pnpm ;
-#   X4 les sept URL sans celle de gomod : yq inchangé ; X8 plateforme sans autorisation, paramètre false : aucune variable ;
+#   X4 les sept URL sans celle de gomod : yq inchangé ; les sept URL, generic (generic_e2e de Hermeto) : inchangé ;
+#   X8 plateforme sans autorisation, paramètre false : aucune variable ;
 #   X5 témoins (façade seule) : archive altérée, redirection hors préfixe, identifiant, URL à identifiants, http, liste gomod,
-#      pip et cargo avec leur mandataire ; X7 mobster sur les SBOM marqués (CycloneDX et SPDX).
+#      pip et cargo avec leur mandataire, URL du mandataire écrite dans les sources (package-lock), et pas de repli : le
+#      mandataire répond 404, réseau ouvert ; X7 mobster sur les SBOM marqués (CycloneDX et SPDX).
 # Usage : bash konflux_mandataire.sh <dossier contenant l'exécutable hermeto> <dossier de travail neuf>
 set -u
 H=$1; W=$2
@@ -120,6 +122,14 @@ for cas in sans-go:plateforme-sans-go.ini:true interdite:plateforme-interdite.in
   python3 -I "$BANC/mandataire_compare.py" sorties "$W/gomod-base/cachi2" "$d/cachi2"
 done
 
+# X4 bis : generic, les sept URL posées
+G=$HOME/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/generic/scenarios/generic_e2e/in
+for cas in base:"":false mandataire:$W/plateforme.ini:true; do
+  IFS=: read -r nom ini param <<< "$cas"; d=$W/generic-$nom; mkdir -p "$d"; cp -r "$G" "$d/source"; kbc "$d" '{"type": "generic"}' cyclonedx "$ini" "$param"
+  echo "X4 generic $nom : code $? ; variables passées : $(grep -c 'registry proxy for' "$d/kbc.log")"
+done
+echo -n "X4 generic : "; python3 -I "$BANC/mandataire_compare.py" sorties "$W/generic-base/cachi2" "$W/generic-mandataire/cachi2"
+
 # X5 : témoins par la façade seule, sous unshare -rn sauf les refus de réglage
 temoin() {  # $1 nom, $2 options du mandataire, $3 variables, $4 entrée, $5 source
   local d=$W/temoin-$1; mkdir -p "$d/maison"; cp -r "$5" "$d/source"
@@ -137,6 +147,21 @@ temoin http "" "HERMETO_PNPM__PROXY_URL=http://127.0.0.1:$PORT/repository/npm-pr
 temoin liste-gomod "" "HERMETO_GOMOD__PROXY_URL=$M/go-proxy/,direct" '{"type": "gomod"}' "$W/gomod-base/source"
 temoin pip "" "HERMETO_PIP__PROXY_URL=$M/pypi-proxy/simple/" '{"type": "pip"}' "$F/pip-certbot/depot"
 temoin cargo "" "HERMETO_CARGO__PROXY_URL=$M/cargo-proxy/" '{"type": "cargo"}' "$F/cargo-fd/depot"
+# URL du mandataire écrite dans les sources : le premier « resolved » du registre de package-lock.json pointe sous le préfixe
+mkdir -p "$W/npm-source-mandataire"; source_de npm "$W/npm-source-mandataire/s"  # source intacte (inject-files a réécrit celle de la base)
+python3 -I - "$W/npm-source-mandataire/s/package-lock.json" "$M/npm-proxy/" <<'PY'
+import sys
+p, m = sys.argv[1], sys.argv[2]; t = open(p).read(); a = '"resolved": "https://registry.npmjs.org/'
+assert a in t; open(p, "w").write(t.replace(a, '"resolved": "' + m, 1))
+PY
+temoin url-sources "" "HERMETO_NPM__PROXY_URL=$M/npm-proxy/" '{"type": "npm"}' "$W/npm-source-mandataire/s"
+# pas de repli : le mandataire répond 404 pour une archive, réseau ouvert (hors unshare) ; refus attendu, aucune requête au registre
+d=$W/temoin-sans-repli; mkdir -p "$d/maison"; cp -r "$PN" "$d/source"; mandataire copie "$d.journal" --absent /typescript/-/typescript-6.0.3.tgz
+env -i HOME="$d/maison" PATH=/usr/bin:/bin SSL_CERT_FILE="$W/tls/ac.pem" HERMETO_PNPM__PROXY_URL="$M/npm-proxy/" \
+  "$W/bin/hermeto" fetch-deps '{"type": "pnpm"}' --source "$d/source" --output "$d/output" > "$d.log" 2>&1; r=$?; arreter
+raison=$(grep -m1 -oE '(ERROR|Error:) .*' "$d.log" | cut -c1-150)
+if [ $r != 0 ] && [ ! -e "$d/output/bom.json" ] && ! grep -q 'registry.npmjs.org/typescript' "$d.log"; then echo "X5 OK sans-repli (réseau ouvert) : code $r ; 404 servis : $(grep -c '^404' "$d.journal") ; $raison"
+else echo "X5 KO sans-repli : code $r ; $raison"; fi
 echo "X5 requêtes servies par les témoins altere et redirige : $(cat "$W/temoin-altere.journal" "$W/temoin-redirige.journal" | awk '{print $1}' | sort | uniq -c | tr '\n' ' ' | tr -s ' ')"
 
 # X7 : mobster sur les SBOM marqués (syft sur la source de pnpm)

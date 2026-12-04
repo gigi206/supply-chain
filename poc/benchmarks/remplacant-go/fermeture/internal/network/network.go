@@ -54,8 +54,11 @@ func New(extraHosts []string) *Client {
 			return errors.New("too many redirects")
 		}
 		// a redirect from a registry proxy stays under that proxy's prefix: no other host, no fallback to the registry
-		if p := c.underProxy(via[0].URL.String()); p != "" && c.underProxy(r.URL.String()) != p {
-			return errNotListed
+		if p := c.underProxy(via[0].URL.String()); p != "" {
+			if c.underProxy(r.URL.String()) != p {
+				return errNotListed
+			}
+			return nil
 		}
 		if err := c.Check(r.URL.String()); err != nil {
 			return errNotListed
@@ -79,9 +82,6 @@ func (c *Client) SortedHosts() []string {
 
 // Check mirrors the oracle URL check (fermer.py): https, no user, port 443 or none, reviewed host.
 func (c *Client) Check(u string) error {
-	if c.underProxy(u) != "" {
-		return nil
-	}
 	a := common.URLSplit(u)
 	p := a.Port()
 	if a.Scheme != "https" || a.AUser() || (p != -1 && p != 443) || !c.hosts[a.Host()] {
@@ -96,8 +96,12 @@ func (c *Client) Allowed(u string) bool { return c.Check(u) == nil }
 // Get downloads u. Three attempts on transport error, 5xx or 429; any other HTTP code is refused at once,
 // with its code. A redirect outside the list is refused under the requested address.
 func (c *Client) Get(u, accept string) ([]byte, error) {
-	if err := c.Check(u); err != nil {
-		return nil, err
+	// a URL under a proxy's prefix is only reached as the target of a registry URL rewritten by Proxied, which checked the
+	// registry URL first; Check itself never accepts it (a URL the sources give under that prefix is refused)
+	if c.underProxy(u) == "" {
+		if err := c.Check(u); err != nil {
+			return nil, err
+		}
 	}
 	short := pyrepr.Truncated(u, 160)
 	var last error

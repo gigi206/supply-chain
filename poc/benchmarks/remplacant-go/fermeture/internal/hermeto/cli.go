@@ -187,9 +187,12 @@ func cmdFetchDeps(args []string, g globals, log logFunc) error {
 	if sbomType != "cyclonedx" && sbomType != "spdx" {
 		return fail(codeUsage, "--sbom-output-type: cyclonedx or spdx")
 	}
-	env, err := environProxies()
+	env, ignored, err := environProxies()
 	if err != nil {
 		return err
+	}
+	for _, k := range ignored {
+		log("WARNING", "%s: unknown package manager, ignored (as Hermeto)", k)
 	}
 	cfg, err := readConfig(g.config)
 	if err != nil {

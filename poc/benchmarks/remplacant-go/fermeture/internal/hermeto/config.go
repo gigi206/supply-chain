@@ -133,9 +133,12 @@ var reProxyVar = regexp.MustCompile(`^HERMETO_([A-Z0-9_]+?)__(PROXY_URL|PROXY_LO
 
 // environProxies reads HERMETO_<MANAGER>__PROXY_URL (konflux-build-cli sets it from the platform's configuration when
 // enable-package-registry-proxy is true and the platform allows it); names are case-insensitive, as in Hermeto. An empty value
-// counts as unset. Credentials are refused.
-func environProxies() (map[string]string, error) {
+// counts as unset. Credentials are refused. A manager Hermeto does not know is ignored, as Hermeto 0.64.0 does (measured on
+// 04/12/2026: HERMETO_NOPE__PROXY_URL accepted without error), and returned to be logged; http and runtime have no proxy
+// (Hermeto refuses them).
+func environProxies() (map[string]string, []string, error) {
 	r := map[string]string{}
+	var ignored []string
 	var creds []string
 	for _, kv := range os.Environ() {
 		k, v, _ := strings.Cut(kv, "=")
@@ -144,23 +147,28 @@ func environProxies() (map[string]string, error) {
 			continue
 		}
 		sec := strings.ToLower(m[1])
-		if _, ok := hermetoSections[sec]; !ok || sec == "http" || sec == "runtime" {
-			return nil, fail(codeInvalid, "%s: unknown package manager", k)
+		if sec == "http" || sec == "runtime" {
+			return nil, nil, fail(codeInvalid, "%s: %s has no registry proxy", k, sec)
+		}
+		if _, ok := hermetoSections[sec]; !ok {
+			ignored = append(ignored, k)
+			continue
 		}
 		if m[2] != "PROXY_URL" {
 			creds = append(creds, k)
 			continue
 		}
 		if old, ok := r[sec]; ok && old != v {
-			return nil, fail(codeInvalid, "%s: given twice with different values", k)
+			return nil, nil, fail(codeInvalid, "%s: given twice with different values", k)
 		}
 		r[sec] = v
 	}
 	if len(creds) > 0 {
 		sort.Strings(creds)
-		return nil, fail(codeUnsupported, "%s: proxy credentials are not supported by closure", strings.Join(creds, ", "))
+		return nil, nil, fail(codeUnsupported, "%s: proxy credentials are not supported by closure", strings.Join(creds, ", "))
 	}
-	return r, nil
+	sort.Strings(ignored)
+	return r, ignored, nil
 }
 
 // Proxy is one registry proxy, checked: Mark is the URL as Hermeto writes it in bom.json, Base the prefix of the requests.

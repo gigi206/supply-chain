@@ -111,7 +111,7 @@ func TestConfig(t *testing.T) {
 		t.Errorf("goproxy_url wins over gomod.proxy_url: %v", s.Proxies)
 	}
 	t.Setenv("hermeto_npm__proxy_url", "https://e.example.org/npm")
-	env, err := environProxies()
+	env, _, err := environProxies()
 	if err != nil || env["npm"] != "https://e.example.org/npm" {
 		t.Fatalf("%v %v", env, err)
 	}
@@ -125,12 +125,17 @@ func TestConfig(t *testing.T) {
 	}
 	t.Setenv("HERMETO_NPM__PROXY_LOGIN", "")
 	t.Setenv("HERMETO_NOPE__PROXY_URL", "https://x/")
+	if env, ign, err := environProxies(); err != nil || len(env) != 0 || len(ign) != 1 {
+		t.Errorf("unknown manager: %v %v %v", env, ign, err)
+	}
+	t.Setenv("HERMETO_NOPE__PROXY_URL", "")
+	t.Setenv("HERMETO_HTTP__PROXY_URL", "https://x/")
 	if code2(environProxies()) != codeInvalid {
-		t.Error("unknown manager accepted")
+		t.Error("http proxy accepted")
 	}
 }
 
-func code2(_ map[string]string, err error) int { return code(err) }
+func code2(_ map[string]string, _ []string, err error) int { return code(err) }
 
 func TestProxyFor(t *testing.T) {
 	for _, c := range []struct{ typ, raw, mark, base string }{

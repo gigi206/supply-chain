@@ -4,8 +4,9 @@ Mode « amont » : va chercher à l'amont (réseau) ce qu'il n'a pas encore, en 
 Mode « copie » : ne sert que sa copie (404 sinon) ; c'est le mode des passages mesurés, sous unshare -rn.
 Chaque requête est journalisée (« <code> <chemin> »). Témoins :
   --altere SUFFIXE : sert le fichier dont le chemin finit par SUFFIXE avec un octet changé ;
-  --redirige SUFFIXE : répond 302 vers /hors-prefixe/<chemin> (hors du préfixe du dépôt), qui sert la vraie copie.
-Usage : python3 -I mandataire_banc.py <port> <copie> <journal> <cert.pem> <cle.pem> amont|copie [--altere S] [--redirige S]
+  --redirige SUFFIXE : répond 302 vers /hors-prefixe/<chemin> (hors du préfixe du dépôt), qui sert la vraie copie ;
+  --absent SUFFIXE : répond 404 pour ce chemin (pas de repli attendu vers le registre).
+Usage : python3 -I mandataire_banc.py <port> <copie> <journal> <cert.pem> <cle.pem> amont|copie [--altere S] [--redirige S] [--absent S]
 """
 import http.server
 import os
@@ -21,13 +22,15 @@ DEPOTS = {
 }
 
 port, copie, journal, cert, cle, mode = sys.argv[1:7]
-altere = redirige = None
+altere = redirige = absent = None
 args = sys.argv[7:]
 while args:
     if args[0] == "--altere":
         altere, args = args[1], args[2:]
     elif args[0] == "--redirige":
         redirige, args = args[1], args[2:]
+    elif args[0] == "--absent":
+        absent, args = args[1], args[2:]
     else:
         sys.exit("option inconnue : " + args[0])
 
@@ -56,6 +59,9 @@ class Mandataire(http.server.BaseHTTPRequestHandler):
         if redirige and not hors and vrai.endswith(redirige):
             note(302, chemin)
             return self.repondre(302, entetes=[("Location", "/hors-prefixe" + vrai)])
+        if absent and vrai.endswith(absent):
+            note(404, chemin)
+            return self.repondre(404)
         parties = vrai.split("?", 1)[0].split("/", 3)  # "", "repository", "<dépôt>", reste
         if len(parties) != 4 or parties[1] != "repository" or parties[2] not in DEPOTS or ".." in parties[3].split("/"):
             note(404, chemin)

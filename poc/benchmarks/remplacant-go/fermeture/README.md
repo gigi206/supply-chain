@@ -120,12 +120,13 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   `deps/yarn`, mirror on). Canaries: `../banc/yarn_canaris.sh`.
 - **Registry proxy** (owner's decisions "Les honorer", then "Oui, le mandataire", 04/12/2026; ADR 0009 additif):
   `HERMETO_<MANAGER>__PROXY_URL` (case-insensitive, wins over `<manager>.proxy_url` of `--config-file`; `goproxy_url` moves to
-  gomod), set by konflux-build-cli for all seven managers whatever the request; the proxy of a manager not requested is
-  ignored, as in Hermeto. For npm, pnpm, yarn 2+, bundler and gomod, the registry's URLs (`registry.npmjs.org`,
+  gomod), set by konflux-build-cli for all seven managers whatever the request; the proxy of a manager not requested, and the
+  variable of a manager Hermeto does not know, are ignored, as in Hermeto. For npm, pnpm, yarn 2+, bundler and gomod, the registry's URLs (`registry.npmjs.org`,
   `registry.yarnpkg.com`, `rubygems.org`, `proxy.golang.org`) are fetched from the proxy URL plus the request path (Hermeto's
   `patch_url_to_point_to_proxy`, Nexus or Artifactory layout); the recorded URLs stay the registry's, every file is checked
   against the lockfile as without the proxy, there is no fallback to the registry, and a redirect must stay under the
-  proxy's prefix. Only that origin and path prefix are accepted, https only (Hermeto also takes http), no credentials in
+  proxy's prefix. Only that origin and path prefix are accepted, and only as the target of a rewritten registry URL (a URL
+  the sources give under it is refused), https only (Hermeto also takes http), no credentials in
   the URL. A gomod value is one URL, or a canonical list (`https://proxy.golang.org`, `direct`) meaning no proxy. Two
   requested managers sharing a registry host must agree. yarn 1 takes no proxy, as in Hermeto. `bom.json` carries
   Hermeto's mark (CycloneDX `externalReferences` `distribution` / `proxy URL`, SPDX `sourceInfo`). Bench:

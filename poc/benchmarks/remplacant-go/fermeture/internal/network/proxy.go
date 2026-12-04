@@ -88,7 +88,7 @@ func badSegments(p string) bool {
 	return false
 }
 
-// AllowProxy accepts the URLs under one proxy prefix (ProxyBase form).
+// AllowProxy accepts the URLs under one proxy prefix (ProxyBase form) as targets of Get, never through Check.
 func (c *Client) AllowProxy(base string) { c.prefixes = append(c.prefixes, base) }
 
 // underProxy returns the proxy prefix a URL lies under, or "".
