@@ -1,0 +1,41 @@
+# jalon2-kata.sh cli, 2026-12-04T14:01:10Z
+Version: 1.19.2
+OK   règles inchangées de e91e91eb à la tête de la branche de service
+règles jugées : espace-default-interdit images-zot-par-digest jeton-compte-default limites-obligatoires pods-isolation stepactions-interdites tekton-references zone-build zone-confiance
+## changements nommés (banc-b-construire de captures-b vers les pods de l'essai)
+  1 métadonnées : nom j2-*, espace essai-kata-argo, étiquette essai=jalon2 ; annotations, étiquettes d'Argo, propriétaire, uid, versions retirés
+  2 image : busybox de Zot par digest pour init, wait et main (argoexec et l'image de l'étape)
+  3 commandes : sondes (init copie busybox dans /var/run/argo/busybox, que main exécute, comme argoexec) à la place d'argoexec init, wait et emissary ; variables ARGO_* et TRACE* retirées
+  4 runtimeClassName: kata
+  5 main privilégié, en root (privileged, runAsUser 0, runAsNonRoot false), à la place de drop ALL et sans escalade
+  6 limites et requêtes sur les trois conteneurs (aucune dans la capture)
+  7 volume travail (PVC) retiré, avec ses montages dans wait et main
+  8 compte essai au lieu de build (serviceAccountName ; serviceAccount, alias posé par l'API, retiré)
+  9 champs posés après la création retirés : nodeName, tolérances par défaut, priority, preemptionPolicy, schedulerName ; status
+## gardés tels quels : volume projeté {"name": "exec-sa-token", "projected": {"defaultMode": 292, "sources": [{"serviceAccountToken": {"expirationSeconds": 3600, "path": "token"}}, {"configMap": {"items": [{"key": "ca.crt", "path": "ca.crt"}], "name": "kube-root-ca.crt"}}, {"downwardAPI": {"items": [{"fieldRef": {"apiVersion": "v1", "fieldPath": "metadata.namespace"}, "path": "namespace"}]}}]}}
+## securityContext du pod gardé : {"fsGroup": 65532, "runAsNonRoot": true, "runAsUser": 65532, "seccompProfile": {"type": "RuntimeDefault"}}
+j2-01.json sha256 52dbe422089564e9…
+j2-02.json sha256 cc66f271c9a7fbbc…
+j2-03.json sha256 b90215c34c540014…
+j2-04.json sha256 fea588b001ff16e0…
+j2-05.json sha256 85e5eab04bba17b5…
+j2-06.json sha256 af9941926a146ce4…
+j2-07.json sha256 60ba47f7b2030769…
+j2-08.json sha256 910423f72332bf04…
+j2-09.json sha256 e932562e27780b6b…
+j2-10.json sha256 4fdded7557fb3bf6…
+j2-t1c.json sha256 97401d38c2aaeebe… (T1c)
+message de fin attendu de main : main outil=ok empreinte=egal jeton=absent
+j2-01 ["images-zot-par-digest:pass","jeton-compte-default:pass","limites-obligatoires:pass","pods-isolation:pass"]
+j2-02 ["images-zot-par-digest:pass","jeton-compte-default:pass","limites-obligatoires:pass","pods-isolation:pass"]
+j2-03 ["images-zot-par-digest:pass","jeton-compte-default:pass","limites-obligatoires:pass","pods-isolation:pass"]
+j2-04 ["images-zot-par-digest:pass","jeton-compte-default:pass","limites-obligatoires:pass","pods-isolation:pass"]
+j2-05 ["images-zot-par-digest:pass","jeton-compte-default:pass","limites-obligatoires:pass","pods-isolation:pass"]
+j2-06 ["images-zot-par-digest:pass","jeton-compte-default:pass","limites-obligatoires:pass","pods-isolation:pass"]
+j2-07 ["images-zot-par-digest:pass","jeton-compte-default:pass","limites-obligatoires:pass","pods-isolation:pass"]
+j2-08 ["images-zot-par-digest:pass","jeton-compte-default:pass","limites-obligatoires:pass","pods-isolation:pass"]
+j2-09 ["images-zot-par-digest:pass","jeton-compte-default:pass","limites-obligatoires:pass","pods-isolation:pass"]
+j2-10 ["images-zot-par-digest:pass","jeton-compte-default:pass","limites-obligatoires:pass","pods-isolation:pass"]
+j2-t1c ["images-zot-par-digest:pass","jeton-compte-default:pass","limites-obligatoires:pass","pods-isolation:pass"]
+OK   pods jugés : 11
+RÉSULTAT : conforme
