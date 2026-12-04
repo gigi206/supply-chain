@@ -297,7 +297,7 @@ Sur « Corrige et reprends » (2026-12-04T20:25:28Z) : script [`k5-hosts.sh`](k5
 - **`sc-stockage` après K5** : 3 655 Mio de mémoire disponible ; **8,87 Go libres sur `/`** (13,3 Go après K4) : environ 4,46 Go pris par les images décompressées et `/var/lib/rook`. Réserve.
 - Restent posés jusqu'à J7 : tout Rook dans `rook-ceph`, la variante de `pods-isolation`, la correction de `/etc/hosts`, le disque, les deux dépôts de Zot.
 
-**Suite** : J6, l'essai du seuil par l'API S3 (Object Lock), qui demande de trancher la durée de rétention de l'essai (point 5).
+**Suite** : J6, l'essai du seuil par l'API S3 (Object Lock). [Prédictions C1 à C12](resultats/j6-predictions.md) écrites avant la question : durée d'essai de 10 minutes (paramètre d'essai, pas le point 5 : Rook refuse de supprimer un object store qui contient des buckets, une durée longue bornerait J7), port-forward vers RGW, clés lues par le script et effacées après, bucket `archive-essai` avec Object Lock, quatre objets, essais par les deux comptes, contournements de B9 rejoués, vidage après l'échéance ; `radosgw-admin` retiré (il demanderait un `exec`).
 
 ## Décisions du propriétaire
 
