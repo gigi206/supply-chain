@@ -118,3 +118,36 @@ Script [`j2-locale.sh`](../j2-locale.sh), commité avant le passage (`7d191efd`)
 | Q2 | **Tenue** | Une ligne changée (`Date`) : `BADSIG 871920D1991BC93C`, code 1 |
 
 Ce que cela établit : l'`InRelease` de noble gardé par J1 est signé par une clé que le trousseau de l'hôte connaît, et `gpgv` refuse une copie altérée. L'ancre reste le paquet `ubuntu-keyring` de l'hôte, pas une source indépendante. La part B n'est pas lancée.
+
+## Additif du 04/12/2026, 22:47:00Z : variantes de la part B (avant la question)
+
+Écrit après une seconde relecture du conseiller, avant la question. Les prédictions déjà commitées ne sont pas réécrites ; cet additif les précise.
+
+**Lien des fichiers gardés avec J1, établi** (corrige « seul leur horodatage les relie ») : le sha1 de `debian12-InRelease` vaut `736a99b8b096598d48c438eb356bd074fecfbf23`, le chemin `/file/736a99b8…` relevé par J1 ([`j1-sources.log`](j1-sources.log), ligne 3). Les tailles des quatre fichiers sont celles du journal de J1 : 151 075, 255 850, 3 883 et 2 145 octets.
+
+**Hôte de stockage de `quay.io`** : il n'apparaît dans aucun journal archivé des briques 14, 15 et 17 (seuls `quay.io` et `quay.ceph.io`). Il ne peut donc pas être nommé : **la couche de Stream 10 sort de J2**, dans toutes les variantes. Le second canal de CentOS Stream est laissé à une question ultérieure.
+
+### Variante réduite
+
+Clés, vérifications et `noble-updates`, sans couche d'image. Cinq hôtes : `ftp-master.debian.org`, `salsa.debian.org`, `repo.almalinux.org`, `www.centos.org`, `snapshot.ubuntu.com`. Quelques fichiers de clés (quelques Ko chacun) et deux `InRelease`, soit quelques centaines de Ko au plus.
+
+| N° | Prédiction précisée | Confiance |
+|---|---|---|
+| Q6r | La clé d'AlmaLinux 9 vient d'**une seule source**, le même hôte que le `repomd.xml` : son empreinte se termine par `D36CB86CB86B3716` et le `repomd.xml` gardé est valide. **Limite écrite** : sans second canal, la clé ne prouve que la cohérence de cet hôte avec lui-même | moyenne |
+| Q7r | De même pour CentOS Stream 10, clé de `www.centos.org` seule, `05B555B38483C65D`, avec la même limite | moyenne |
+| Q10r | Aucun hôte hors des cinq, sans exception | haute |
+
+Q1 à Q5, Q8 et Q9 restent tels quels.
+
+### Variante avec la couche d'AlmaLinux
+
+La variante réduite, plus le second canal d'AlmaLinux (geste B3) par `docker.io/library/almalinux:9`, **au digest amd64 de J1** (`1a53e1f4…`), jamais par l'étiquette.
+
+- Hôtes en plus : `auth.docker.io`, `index.docker.io`, `production.cloudfront.docker.com`, soit huit en tout.
+- Le manifeste est lu d'abord, la taille de la couche journalisée. **Arrêt sans tirage si elle dépasse 100 Mo** (100 000 000 octets).
+- Le sha256 de la couche tirée est comparé à son digest. Seuls les fichiers de `etc/pki/rpm-gpg/` sont gardés.
+- Q6 s'applique tel qu'écrit ; Q7r et Q10r aussi (sans exception pour `quay.io`).
+
+### Ce que l'accord ne couvrira pas, dans les deux variantes
+
+Ni `gh`, ni VM, ni pod, ni Zot, ni signature, ni installation, ni la couche de Stream 10.
