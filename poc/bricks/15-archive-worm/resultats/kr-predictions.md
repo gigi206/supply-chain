@@ -28,7 +28,7 @@ Par `oras` 1.3.6 sans identifiants, vers `docker.io` seul (hôtes relevés par K
 
 ## Résultats (« Lis les referrers », 2026-12-04T19:45:13Z ; passage de 19:46:11Z à 19:46:19Z ; étape `manifestes` repassée de 19:46:37Z à 19:46:39Z)
 
-Journaux : [`liste`](kr-liste.log), [`manifestes`](kr-manifestes.log) (premier passage gardé : [`kr-manifestes-passage1.log`](kr-manifestes-passage1.log)), [`contenu`](kr-contenu.log), par [`kr-referrers.sh`](../kr-referrers.sh), commité avant le passage (`0c8fb8a3`). `docker.io` seul, sans identifiants ; aucun certificat imprimé ; pas de `cosign verify`. **Défaut du script au premier passage** : l'étape `manifestes` s'est arrêtée sur une erreur de `jq` (virgule plus liante que le tube) ; expression corrigée et commitée (`5dc281f5`), étape repassée seule. Les étapes `liste` et `contenu` n'en dépendaient pas.
+Journaux : [`liste`](kr-liste.log), [`manifestes`](kr-manifestes.log) (premier passage gardé : [`kr-manifestes-passage1.log`](kr-manifestes-passage1.log)), [`contenu`](kr-contenu.log), par [`kr-referrers.sh`](../kr-referrers.sh), commité avant le passage (`0c8fb8a3`). `docker.io` seul, sans identifiants ; aucun certificat imprimé ; pas de `cosign verify`. **Défaut du script au premier passage** : l'étape `manifestes` s'est arrêtée sur une erreur de `jq` (virgule plus liante que le tube) ; expression corrigée et commitée (`5dc281f5`), étape repassée seule. `contenu` lit les fichiers que `manifestes` avait déjà récupérés : il en dépend, mais l'erreur de `jq` n'a touché que l'affichage, pas les fichiers gardés.
 
 | N° | Tenue ? | Mesure |
 |---|---|---|

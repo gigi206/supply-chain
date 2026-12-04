@@ -13,15 +13,15 @@ La lecture des referrers a trouvé deux signatures cosign sans clé sur l'index 
 1. **`cosign verify`** (cosign 3.1.4, `mise.toml`), par digest, de l'index (`3956e9b9…`) et du manifeste amd64 (`bf09f463…`), avec l'identité exacte ci-dessus et l'émetteur OIDC de GitHub Actions ; un **témoin négatif** avec une identité fausse (étiquette `v1.21.2`). Configuration Docker vide, cache TUF neuf dans le dossier de l'étape (`TUF_ROOT`), variables de Sigstore retirées, comme à la 17. Sortie résumée sans certificat.
 2. **Lecture de `push-build.yaml`** à `v1.21.3` par `api.github.com` (blob `eb0e0f0b…` de l'arbre gardé ; `gh` sans GITHUB_TOKEN, avec les identifiants enregistrés de gh : les requêtes partent sous le compte GitHub du propriétaire) : lignes qui citent `cosign`, `sigstore`, `sign` et `rook/ceph`.
 
-Hôtes : `auth.docker.io` et `registry-1.docker.io` (anonyme), Sigstore (racine TUF ; journal de transparence si cosign le joint), `api.github.com`.
+Hôtes : `docker.io` en anonyme, par `auth.docker.io` et `registry-1.docker.io` (relevés pour `oras` à K1 ; cosign passe par une autre bibliothèque et peut joindre aussi `index.docker.io`, non relevé) ; Sigstore : racine TUF (`tuf-repo-cdn.sigstore.dev`, cache écrit sous ce nom à la 17) et journal de transparence (`rekor.sigstore.dev`) si cosign le joint ; `api.github.com`. Les hôtes réellement joints seront relevés dans le journal quand cosign les nomme.
 
 ## Prédictions
 
 | N° | Prédiction | Confiance |
 |---|---|---|
-| W1 | `cosign verify` de l'index par digest, identité exacte et émetteur de GitHub Actions : code 0 | haute |
+| W1 | `cosign verify` de l'index par digest, identité exacte et émetteur de GitHub Actions : code 0. L'émetteur est imprimé comme un verdict d'égalité à la valeur attendue (son nom d'hôte porte le motif masqué par le filtre des journaux) ; jusque-là, il est déduit, pas mesuré | haute |
 | W2 | Même chose pour le manifeste amd64 : code 0 | haute |
-| W3 | Avec l'identité fausse (`@refs/tags/v1.21.2`), `cosign verify` échoue (code non nul) | haute |
+| W3 | Avec l'identité fausse (`@refs/tags/v1.21.2`), `cosign verify` échoue **pour l'identité** (message d'erreur classé : identité refusée, ou autre cause). W3 ne compte que si W1 réussit dans le même passage : un code non nul vaut aussi pour un réseau coupé ou un bundle introuvable | haute |
 | W4 | `push-build.yaml` à `v1.21.3` contient une étape de signature cosign qui vise les images de Rook sur `docker.io` | moyenne |
 | W5 | cosign joint la racine TUF de Sigstore (cache neuf rempli) | haute |
 

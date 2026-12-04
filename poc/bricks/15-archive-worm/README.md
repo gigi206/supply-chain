@@ -238,6 +238,8 @@ Accord : « Lis les referrers », réponse du propriétaire à 2026-12-04T19:45:
 - Identité des 4 certificats : le workflow `push-build.yaml` de `rook/rook` à l'étiquette `v1.21.3`, signé le 24/11/2026 ; ce workflow est dans l'arbre gardé par le relevé Rook (lu en local).
 - **Aucune vérification cryptographique faite.** La prochaine étape proposée est `cosign verify` par digest, avec un témoin négatif, et la lecture du workflow ([prédictions W1 à W5](resultats/kv-predictions.md), écrites avant la question).
 
+**Point ouvert de K3 : index entier ou manifeste amd64 seul.** K2 épingle les digests des **index** (Rook et Ceph), alors que la 08 ne copie dans Zot que des manifestes linux/amd64 ([README de la 08](../08-trust-plane/README.md), ligne 285). Le manifeste amd64 de Rook est signé lui aussi (M3 fausse) : les deux choix restent vérifiables. Le choix pèse sur les 14 Go libres de `sc-stockage` ; si l'amd64 seul est retenu, `IMAGE_ROOK` et `IMAGE_CEPH` changent et K2 est à rendre de nouveau.
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -254,3 +256,4 @@ Accord : « Lis les referrers », réponse du propriétaire à 2026-12-04T19:45:
 | 2026-12-04T16:47:57Z | « Rook (Recommandé) » | « Rook dans le cluster maintenant, ou une seule VM d'abord ? » (recommandation relue par le conseiller ; préparation à sec seulement) | **essai par Rook dans le cluster existant** ; `sc-worm` abandonnée ; une seule VM reste un chantier à part, après la brique 15 |
 | 2026-12-04T17:24:58Z | « Lance » | « Je lance K1, la lecture groupée du cluster, de sc-stockage et des images ? » | K1 (lecture seule), voir « K1 fait » ; ligne ajoutée au tableau le 04/12 après coup |
 | 2026-12-04T19:30:50Z | « rook-ceph (Recommandé) » | « Dans quel espace pose-t-on Rook pour l'essai ? » (choix : « rook-ceph (Recommandé) », « kube-system » ; recommandation relue par le conseiller après `c9dc4763`) | **espace `rook-ceph` retenu**, préparation à sec seulement : ni l'étiquette `privileged`, ni l'exclusion de `pods-isolation` ne sont accordées (elles le seront, ou non, à K5) |
+| 2026-12-04T19:45:13Z | « Lis les referrers » | « Je lis les 2 referrers de l'index de Rook sur docker.io ? » (choix : « Lis les referrers », « Pas maintenant » ; la réponse ne valait ni `cosign verify` ni K3) | lecture des referrers (`docker.io` seul), voir « Referrers de Rook lus » |
