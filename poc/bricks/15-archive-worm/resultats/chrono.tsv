@@ -114,3 +114,4 @@
 15 retrait : script écrit	2026-12-04T21:16:13Z	j7-retrait.sh, commité avant le passage
 15 retrait fait	2026-12-04T21:21:07Z	F1 à F9 tenues, 0 objet restant, politique égale à la 08
 15 ADR 0006 rédigé (Proposé)	2026-12-04T21:22:43Z	effort 4 h 28 min 07 s au chrono
+15 retrait : preuves complétées	2026-12-04T21:26:17Z	F7 inactive 0, état du cluster identique à K1, cache OCI de K3 effacé ; ADR 0006 corrigé

@@ -304,7 +304,7 @@ Sur « Corrige et reprends » (2026-12-04T20:25:28Z) : script [`k5-hosts.sh`](k5
 Accord : « Lance J6 », réponse du propriétaire à 2026-12-04T20:35:56Z. Script [`j6-seuil.sh`](j6-seuil.sh) commité avant le passage (`86dae0a6`) ; passage de 20:37:41Z à 20:48:14Z, code 0 ; détail dans les [prédictions et résultats](resultats/j6-predictions.md) (C1 à C12 tenues ; C4 et C5 non mesurées pour l'administrateur).
 
 - Bucket `archive-essai` avec Object Lock ; `verrouille` en COMPLIANCE pour 10 minutes (heure du serveur).
-- **Effacement par identifiant de version, rétention raccourcie, passage en GOVERNANCE, en-tête de contournement de gouvernance, clé à barre finale : tous refusés (403) pour `ecrivain` et pour `administrateur`.** `DeleteBucket` refusé (409 `BucketNotEmpty` pour l'administrateur). Témoin positif : `ecrivain` efface une version libre (204).
+- **Effacement par identifiant de version, rétention raccourcie, passage en GOVERNANCE, en-tête de contournement de gouvernance, clé à barre finale : tous refusés (403) pour `ecrivain` et pour `administrateur`** (propriétaire du bucket, compte S3 sans capacité d'administration de RGW ; l'API d'administration de RGW, `purge-objects`, n'est pas essayée). `DeleteBucket` refusé (409 `BucketNotEmpty` pour l'administrateur). Témoin positif : `ecrivain` efface une version libre (204).
 - Effacement sans identifiant et écrasement acceptés, sans rien détruire (marqueur d'effacement, nouvelle version).
 - GOVERNANCE contourné par l'administrateur (204), refusé à `ecrivain` : la différence avec COMPLIANCE est mesurée.
 - Après l'échéance, la version s'efface (204) ; bucket vidé et supprimé.

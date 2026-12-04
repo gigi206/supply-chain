@@ -30,19 +30,23 @@ Cet ADR n'a pas de grille chiffrée : l'ADR 0000 n'en fixe aucune pour ce choix,
 
 ## Décision proposée
 
-**L'archive WORM du projet s'appuie sur S3 Object Lock en mode COMPLIANCE, servi par Ceph RGW.** C'est le mécanisme dont la brique 15 a mesuré le refus de suppression. **L'emplacement de production n'est pas fixé** : Ceph hors du cluster de build, ou un fournisseur S3 hors site en COMPLIANCE ; l'essai par Rook dans le cluster du PoC n'en est pas un.
+Trois choses distinctes :
+- **Mécanisme retenu** : **S3 Object Lock en mode COMPLIANCE**, avec versionnement. C'est ce que la brique 15 a mesuré.
+- **Seule mise en œuvre mesurée** : **Ceph RGW (20.2.5) posé par Rook (v1.21.3) dans le cluster du PoC**, un nœud, retiré après l'essai. Ce n'est pas un emplacement de production.
+- **Emplacement de production : non fixé et non mesuré** : Ceph hors du cluster de build, ou un fournisseur S3 hors site en COMPLIANCE. Un autre serveur S3 que RGW demanderait ses propres essais.
 
-*Lecture de la session* : le verrou ne dépend pas de Rook. Rook ne l'expose pas (relevé Rook, V5) ; il se pose par l'API S3, et tout serveur S3 qui le tient de la même façon passerait les mêmes essais.
+Verdicts du doc 04 (ligne 130 et 134) : Rook « Sain » (Scorecard 8,8) ; Ceph « À surveiller » (Scorecard 4,6).
 
 ## Mesures (brique 15, 04/12/2026)
 
-- **J6** (bucket avec Object Lock, objet en COMPLIANCE de 10 minutes sur l'heure du serveur) : effacement par identifiant de version, rétention raccourcie, passage en GOVERNANCE, en-tête de contournement de gouvernance, clé à barre finale : **refusés (403) au compte d'écriture et à l'administrateur** ; `DeleteBucket` refusé (409) ; témoin positif tenu (une version libre s'efface) ; effacement sans identifiant et écrasement acceptés sans rien détruire ; GOVERNANCE contourné par l'administrateur seul ; après l'échéance, la version s'efface.
+- **J6** (bucket avec Object Lock, objet en COMPLIANCE de 10 minutes sur l'heure du serveur) : effacement par identifiant de version, rétention raccourcie, passage en GOVERNANCE, en-tête de contournement de gouvernance, clé à barre finale : **refusés (403) au compte d'écriture et au propriétaire du bucket** (« administrateur » de l'essai : un compte S3 créé par Rook, **sans capacité d'administration de RGW**) ; `DeleteBucket` refusé (409) ; témoin positif tenu (une version libre s'efface) ; effacement sans identifiant et écrasement acceptés sans rien détruire ; GOVERNANCE contourné par l'administrateur seul ; après l'échéance, la version s'efface.
 - **Complément** (objet de l'administrateur, 3 minutes) : suspension du versionnement refusée (409), désactivation du verrou refusée (400, refus de forme) ; rétention par défaut GOVERNANCE et règle de cycle de vie acceptées **sans changer la rétention de l'objet** ; version toujours ineffaçable après chaque voie.
 - **Audit** : les lignes d'accès de RGW, leurs refus et leur auteur sont consultables dans Grafana (18 lignes du compte d'écriture, 14 refus portant un compte), après une extension de la collecte (voir les prérequis).
 - **Pose et retrait** : Rook v1.21.3 (signature cosign vérifiée), Ceph 20.2.5 (sans signature trouvée), un nœud, un OSD sur un disque de 10 Gio ; aucun refus d'admission pour les pods de Rook une fois son espace exclu de `pods-isolation` ; retrait complet (0 objet restant, politique égale au fichier de la 08).
 
 ## Ce qui n'est pas mesuré (réserves)
 
+- **L'API d'administration de RGW** (« Admin Ops ») : sa page gardée par J2 (`doc/radosgw/adminops.rst`, ligne 2240) décrit « Remove Bucket » avec l'option `purge-objects` (« Remove a bucket's objects before deletion »), réservée à un compte de capacité `buckets=write`. **Non essayée** ; plus mesurable sans reposer Rook. C'est la voie d'un administrateur de RGW, distinct du propriétaire du bucket mesuré.
 - **root de l'hôte ou des VM** : `radosgw-admin`, accès direct aux pools, effacement du disque. Hors du PoC (point 1) ; c'est la limite de tout WORM posé sur une machine qu'on administre.
 - **L'effet d'une règle de cycle de vie** sur une version verrouillée (rythme du cycle de vie de RGW non lu).
 - **La lecture des objets du compte d'écriture par l'administrateur** (refusée par la propriété d'objet S3 ; défaut de conception de l'essai).
@@ -51,6 +55,8 @@ Cet ADR n'a pas de grille chiffrée : l'ADR 0000 n'en fixe aucune pour ce choix,
 
 ## Prérequis de production (constats de l'essai)
 
+- **Ce que le verrou ne couvre pas** (mesuré) : un objet déposé **sans rétention** s'efface (témoin positif de J6) ; le propriétaire du bucket peut changer la **rétention par défaut** des objets à venir (complément, E3). Il faut donc une rétention par défaut COMPLIANCE sur le bucket et un compte d'écriture qui ne peut pas la changer : **non mesuré**.
+- **Capacités de RGW** : aucun compte du service d'écriture ne doit porter de capacité d'administration (`buckets=write`), sous peine de `purge-objects` (non essayé).
 - **Séparation** : pour que root du cluster de build ne puisse pas détruire l'archive, la placer hors de ce cluster (Ceph à part ou hors site) ; c'est ce que l'essai dans le cluster ne fournit pas.
 - **Audit** : `sc-stockage` ne collecte pas les journaux de ses pods (rôles de la 19b) ; un service d'archive sur ce nœud ne serait pas audité dans Grafana sans `pods.alloy`, posé puis retiré pendant l'essai. À son premier envoi, 15 933 lignes d'historique ont été refusées par Loki (« entry too far behind »), sans toucher l'essai.
 - **Nom de Zot** : sur `sc-stockage`, `/etc/hosts` (géré par cloud-init) résout le nom de Zot en `127.0.1.1` : aucun pod de ce nœud ne peut tirer d'image de Zot sans correction (piège connu de la 08c).

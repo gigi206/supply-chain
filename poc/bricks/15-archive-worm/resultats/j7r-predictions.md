@@ -47,4 +47,9 @@ Journaux : [`avant`](j7r-avant.log), [`rook`](j7r-rook.log), [`politique`](j7r-p
 | F8 | **Tenue** | Témoin avant : 1 026 lignes de pods de `sc-stockage` dans Loki sur 2 min ; `pods.alloy` retiré, validation acceptée, Alloy actif ; 150 s plus tard, **0 ligne** sur la dernière minute ; 0 ligne perdue depuis le redémarrage |
 | F9 | **Tenue** | Place libre de `/` sur `sc-stockage` : 8 853 774 336 octets (8,85 Go), comme après K5 : les images décompressées restent |
 
+**Preuves complétées après relecture du conseiller** (lectures du geste déjà accordé, hors du script, annoncées au propriétaire) :
+- **F7, configuration persistante** : `virsh dumpxml --inactive sc-stockage` ne nomme plus le disque (`rook-osd` : 0 occurrence) ; la VM redémarrera sans le volume supprimé.
+- **F4 étendu, état relu par le script de K1** (`k1-lecture.sh cluster noeud`, journaux de K1 gardés sous leur nom, relecture sous [`k1-cluster-apres-retrait.log`](k1-cluster-apres-retrait.log) et [`k1-noeud-apres-retrait.log`](k1-noeud-apres-retrait.log)) : côté cluster, **aucune différence avec K1** (nœuds, pods de `sc-stockage`, espaces et Pod Security, politiques et leurs portées, politiques réseau, quotas, Rook absent) ; côté nœud, seules la mémoire en cache et la place libre changent (14 Go puis 8,3 Go libres sur `/`, images décompressées).
+- **Cache de l'hôte** : copies OCI de K3 (`15/k3/oci`, 1,11 Go) effacées, sans script qui les relise.
+
 **Restent après le retrait**, comme annoncé : les dépôts `amont/rook/ceph` et `amont/ceph/ceph` de Zot (1,11 Go, retirés seulement sur demande) ; les images décompressées et le dossier vide `/var/lib/rook` sur `sc-stockage` ; les lignes de l'essai dans Loki jusqu'à la fin de sa rétention (720 h). **Constat pour le propriétaire** : sans `pods.alloy`, les journaux des pods de `sc-stockage` ne vont pas à Loki (rôles de la 19b) ; un service posé sur ce nœud n'y serait pas audité. Prérequis à écrire dans l'ADR 0006.
