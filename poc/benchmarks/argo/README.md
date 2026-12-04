@@ -876,3 +876,64 @@ Le constat lu sur `wait` reste à porter au modèle de menace du jalon 2 : il mo
 - la règle neuve `zone-build-argo` ;
 - les images d'Argo, copiées dans Zot ;
 - la configuration de l'attesteur, qui doit nommer la copie Zot de l'exécuteur.
+
+## Jalon 1c, passe B2 : Cilium, Zot, OpenBao et `limites.tsv`, lus et non jugés (04/12/2026, 11:24:16 UTC, à sec)
+
+Rien n'est posé ni jugé, et le cluster n'est pas lu : aucun schéma de Cilium, aucun effet n'est vérifié. Sauf mention, tout est lu dans les fichiers du service à `e91e91eb`. Cette passe ne compte pas au seuil du 1c.
+
+**`limites.tsv` : aucune ligne pour Argo.** L'ADR en prévoyait (l. 87) ; la lecture l'infirme.
+- `durcissement.sh` de la 08c tourne sous `set -euo pipefail`. Son étape `h5_limites` relit chaque objet de la table par `kubectl get` (l. 473), avant de suspendre les CronJobs et de rien patcher. Un objet absent l'arrête là, sans rien changer.
+- `rejeu.sh` de la 08 joue cette étape (« 08c (H5, limites) », l. 266), lui aussi sous `set -euo pipefail`, et ne pose pas Argo. Une ligne d'Argo arrêterait donc tout rejeu de zéro à cette étape, tant qu'Argo n'y est pas. `h5_sec` finirait aussi en KO, sur le dry-run du correctif (l. 400).
+- Ces lignes ne servent pas. La table corrige des manifestes amont qu'on ne réécrit pas. Les manifestes de service d'Argo portent eux-mêmes leurs `resources`, et `executor.resources` couvre `init` et `wait` (passe B1).
+- Les autres lecteurs de la table (`s6a.sh` de la 06, `piece5-pose.sh` et `piece5-scanner.sh` de la 07a) ne lisent que la ligne `revocation`.
+
+C'est lu, pas exécuté.
+
+**Requêtes de CPU ajoutées à `sc-confiance`.**
+- 120 m en permanence : contrôleur 100 m (valeur amont), attesteur 20 m.
+- Plus 10 m pendant chaque passage du rattrapage, 0 tant qu'il est suspendu.
+- Les pods des Workflows vont sur `sc-build`.
+
+Seul repère écrit : 1 875 m demandés sur 4 000 allouables, le 06/11/2026, avant les 270 m de la table (en-tête de `limites.tsv`, `durcissement-h5_sec.log` l. 24). Aucun relevé plus récent n'a été trouvé. Aucun total d'aujourd'hui n'est calculé : il est à relever au jalon 3.
+
+**Cilium** : [`deploiement-service/reseau.yaml`](deploiement-service/reseau.yaml). Une CiliumNetworkPolicy par espace, à refus par défaut et à liste d'autorisations seulement (forme de `prefetch-sortie`). L'API y est désignée par `toEntities: [kube-apiserver]`, Zot et Forgejo par un /32 laissé en paramètre (`@STOCKAGE@`).
+- `espaces-sans-politique` (08c) reste inchangée. Son en-tête garde hors de sa liste les espaces qui ont leurs propres politiques. `intercepteurs.yaml` dit pourquoi `declencheurs` n'y est pas entré : la liste lui ouvrirait tous les espaces de la plateforme. L'ADR la comptait parmi les objets modifiés (l. 75).
+- Les politiques d'hôte `hote-confiance` et `hote-stockage` admettent déjà `cluster` en 6443, 5000 et 3000 : elles restent inchangées.
+- **Correction de l'ADR (l. 89) : l'ipBlock désigne bien un nœud ici.** Le service règle `policyCIDRMatchMode: nodes` (`cilium/valeurs.yaml` de la 08). La NetworkPolicy `rattrapage` de `declencheurs` joint ainsi l'API, par l'adresse du nœud en 6443. Seule l'adresse de service de kind, dans `reseau.yaml` du banc, ne sert à rien.
+  - Aucune des deux formes n'est un précédent mesuré pour un pod autorisé de `sc-build` vers l'API : `espaces-sans-politique` accorde aussi `cluster`, et le rattrapage tourne en zone de confiance.
+  - Le pod de construction relève du jalon 2, les autres du jalon 3.
+- **DNS.** Les politiques du service qui joignent OpenBao ou Zot par leur nom ont toutes la clause `kube-dns` : scan, horodatage, porte, rattrapage. La politique du contrôleur ne l'a pas : il ne joint que l'API, par la configuration interne au cluster (non mesuré).
+- **`builds-argo` : point ouvert pour D5.** Les pods de `sample-app-v1` ne portent que `workflows.argoproj.io/workflow` et `completed` (`captures-b`) : aucune étiquette ne distingue une étape. La politique accorde donc à toutes les étapes l'union de ce que le modèle demande : API, DNS, Zot (`entrees`, `publier`) et Forgejo (`sources`).
+  - `construire`, privilégié sous Kata, gagne ainsi Zot et Forgejo. En service, `construire-image` n'a aucun réseau (`construction-sans-sortie`), et D5 ne concède que l'API.
+  - Sélectionner par étape demanderait des étiquettes par gabarit, donc un modèle révisé, que ni le jalon 1a ni la passe B1 ne couvrent. Il faudrait aussi contrôler que le créateur d'un Workflow ne peut pas en ajouter (`podMetadata`) : c'est le souci écrit dans `construction-sans-sortie.yaml`. Rien de cela n'est écrit.
+
+**Zot** : [`deploiement-service/zot-acces.json`](deploiement-service/zot-acces.json). L'entrée `argo/**` est calquée sur `signes/**` (09) et `builds/vex/**` (07b) : lecture anonyme, création par digest seulement (`req.referenceType != "tag"`), ni `update` ni suppression.
+- **Deux comptes.** `poc-argo` sert l'étape `publier` (D11, Secret `zot-argo`). L'ADR annonce un second compte sans le nommer (l. 74) : c'est celui de l'attesteur, qui écrit dans Zot les blobs et le manifeste de ses bundles (`clients.go` l. 314 et 339, option `-registre-auth`). **Nom proposé : `poc-argo-attesteur`.**
+- **`poc-ecriture` n'y est pas listé.** Il perd donc l'écriture dans `argo/**`, comme dans `signes/**` et `builds/vex/**` : le motif le plus long remplace `**`. Cette règle est mesurée deux fois :
+  - par la 07a : `poc-images` refusé dans `builds/scan/` (`g1_droits.log`, 01/12/2026) ;
+  - par la 07b, sur un Zot 2.1.22 jetable à l'`accessControl` du dépôt : `poc-ecriture` refusé dans `builds/vex/sample-app` (`piece4-sec.log`, 23/11/2026).
+
+  Aucun motif existant autre que `**` ne couvre `argo/`.
+- **Comptes dans `stockage.sh` (08).** Ils s'ajoutent par un bloc par compte, sur le patron de `poc-vex` et `poc-lien` : seule la ligne htpasswd (bcrypt, coût 12) est lue, dans un dossier de secrets de la piste. Zot redémarre (ADR, l. 74).
+- **Rétention.** Elle ne touche pas `argo/**` : sa règle `**` a `deleteReferrers` et `deleteUntagged` à faux (relu).
+- **Réserve sur B1.** L'attesteur jugé en B1 n'a ni identifiant Zot monté ni `-registre-ca`, et garde `-registre-http`, une option du banc. Au jalon 3, son pod gagnera au moins un volume et une CA. Il n'est pas rejugé ici.
+
+**OpenBao** : [`deploiement-service/openbao.md`](deploiement-service/openbao.md).
+- **Objets neufs** : la clé `argo-provenance`, la politique et le rôle JWT `argo-attesteur`, sur le patron de Chains (`openbao.sh` l. 154 à 162). `auth/jwt/config` reste inchangé.
+- **Objet existant modifié** : la NetworkPolicy `openbao` gagne une entrée `from` (espace `attesteur`, `app: attesteur`), de la forme des entrées `tsa` et `scan`.
+- **Non tranché : l'identifiant Zot de l'attesteur.** Il serait soit un Secret monté, soit lu dans OpenBao, comme celui du job d'horodatage. Dans le second cas, la politique s'élargit.
+
+**Corrections de l'ADR, datées** : l. 74 (le second compte), l. 75 (objets existants), l. 87 (`limites.tsv`), l. 89 (ipBlock), et D5 (point ouvert de `builds-argo`).
+
+**Écarts attendus chez l'autre session, à la fin de B2** (jalon 3) :
+- la liste de `zone-confiance` ;
+- la règle neuve `zone-build-argo` ;
+- les images d'Argo, copiées dans Zot ;
+- la configuration de l'attesteur, qui doit nommer la copie Zot de l'exécuteur ;
+- dans Zot : l'entrée `argo/**` de `zot.json` et deux comptes dans `stockage.sh`, puis un redémarrage ;
+- une entrée de plus dans la NetworkPolicy `openbao` ;
+- dans OpenBao : une clé, une politique et un rôle.
+
+D'après la lecture, trois objets restent inchangés : `limites.tsv`, `espaces-sans-politique` et les politiques d'hôte de Cilium. Les quatre politiques Cilium sont neuves, dans des espaces neufs.
+
+Reste la passe C : trier les lectures à l'échelle du cluster dans les scripts de l'autre session, dont la couverture de `h5_sec` (l. 404 à 451). Le seuil du 1c sera déclaré après.

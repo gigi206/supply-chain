@@ -1,0 +1,130 @@
+# Jalon 1c de l'ADR 0008, passe B2 (04/12/2026, à sec, jamais appliqué) : politiques Cilium des quatre espaces d'Argo. Lues, non
+# jugées : aucun schéma ni effet vérifié hors du cluster. Remplace deploiement/reseau.yaml (banc kind, inchangé) pour le service.
+# Forme : celle de prefetch-sortie (08) : CiliumNetworkPolicy à refus par défaut dans les deux sens, liste d'autorisations seulement ;
+# l'API désignée par toEntities: [kube-apiserver], comme espaces-sans-politique (08c), donc sans adresse. @STOCKAGE@ : adresse de
+# sc-stockage (Zot en 5000, Forgejo en 3000), comme les /32 de prefetch-sortie et scan ; à remplir au jalon 3, jamais écrite ici.
+# Le service règle policyCIDRMatchMode à nodes (cilium/valeurs.yaml de la 08) : un /32 désigne bien ce nœud.
+# Aucun précédent mesuré pour un pod autorisé de sc-build vers l'API : espaces-sans-politique accorde aussi « cluster », et le
+# rattrapage de Tekton tourne en zone de confiance. Jalon 2 pour le pod de construction, jalon 3 pour les autres.
+# Ces espaces restent hors d'espaces-sans-politique, comme builds, porte, openbao et declencheurs (en-tête de ce fichier, 08c).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: argo
+  namespace: argo
+spec:
+  description: "Contrôleur d'Argo : l'API seulement, aucune entrée"
+  endpointSelector: {}
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress: []
+  egress:
+  - toEntities: [kube-apiserver]
+---
+# Attesteur : l'API (lecture de builds-argo), OpenBao (signature Transit), Zot (lecture des images, écriture des bundles). DNS pour
+# openbao.openbao.svc et sc-stockage.poc.test : les politiques du service qui joignent OpenBao ou Zot par leur nom ont toutes
+# cette clause (scan, horodatage, porte, rattrapage).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: attesteur
+  namespace: attesteur
+spec:
+  description: "Attesteur : API, OpenBao en 8200, Zot en 5000, DNS ; aucune entrée"
+  endpointSelector:
+    matchLabels:
+      app: attesteur
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress: []
+  egress:
+  - toEntities: [kube-apiserver]
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: kube-system
+        k8s-app: kube-dns
+    toPorts:
+    - ports:
+      - {port: "53", protocol: UDP}
+      - {port: "53", protocol: TCP}
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: openbao
+        app: openbao
+    toPorts:
+    - ports:
+      - {port: "8200", protocol: TCP}
+  - toCIDR:
+    - "@STOCKAGE@/32"
+    toPorts:
+    - ports:
+      - {port: "5000", protocol: TCP}
+---
+# Rattrapage d'Argo : Forgejo (lecture de la tête de main), l'API (création de Workflows), DNS ; les mêmes flux que la
+# NetworkPolicy rattrapage de declencheurs (08), l'API par entité au lieu d'une adresse.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: rattrapage
+  namespace: declencheurs-argo
+spec:
+  description: "Rattrapage d'Argo : API, Forgejo en 3000, DNS ; aucune entrée"
+  endpointSelector:
+    matchLabels:
+      app: rattrapage
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress: []
+  egress:
+  - toEntities: [kube-apiserver]
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: kube-system
+        k8s-app: kube-dns
+    toPorts:
+    - ports:
+      - {port: "53", protocol: UDP}
+      - {port: "53", protocol: TCP}
+  - toCIDR:
+    - "@STOCKAGE@/32"
+    toPorts:
+    - ports:
+      - {port: "3000", protocol: TCP}
+---
+# Pods des Workflows. init et wait parlent à l'API dans chaque pod, et le conteneur principal partage leur réseau : chaque étape
+# a donc l'API (ADR 0008, « Ce qui régresse », point 2, et D5). Les pods de sample-app-v1 ne portent que les étiquettes
+# workflows.argoproj.io/workflow et completed (captures-b) : rien ne distingue une étape. Cette politique accorde donc l'union de
+# ce que demande sample-app-v1 à toutes ses étapes : Forgejo pour sources, Zot pour entrees et publier. Elle ouvre ainsi Zot et
+# Forgejo à construire aussi, privilégié sous Kata, là où construire-image n'a aucun réseau en service (construction-sans-sortie).
+# Point ouvert pour D5 (README du banc, passe B2) ; la sélection par étape demande un modèle révisé.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: builds-argo
+  namespace: builds-argo
+spec:
+  description: "Pods des Workflows : API, Zot en 5000, Forgejo en 3000, DNS ; aucune entrée"
+  endpointSelector: {}
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress: []
+  egress:
+  - toEntities: [kube-apiserver]
+  - toEndpoints:
+    - matchLabels:
+        k8s:io.kubernetes.pod.namespace: kube-system
+        k8s-app: kube-dns
+    toPorts:
+    - ports:
+      - {port: "53", protocol: UDP}
+      - {port: "53", protocol: TCP}
+  - toCIDR:
+    - "@STOCKAGE@/32"
+    toPorts:
+    - ports:
+      - {port: "5000", protocol: TCP}
+      - {port: "3000", protocol: TCP}

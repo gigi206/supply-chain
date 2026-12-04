@@ -1,0 +1,15 @@
+{
+  "argo/**": {
+    "anonymousPolicy": ["read"],
+    "policies": [
+      {"users": ["poc-argo"], "actions": ["read"]},
+      {"users": ["poc-argo"], "actions": ["create"], "conditions": [
+        {"expression": "req.referenceType != \"tag\"", "message": "poc-argo : écriture par digest seulement, aucun tag"}
+      ]},
+      {"users": ["poc-argo-attesteur"], "actions": ["read"]},
+      {"users": ["poc-argo-attesteur"], "actions": ["create"], "conditions": [
+        {"expression": "req.referenceType != \"tag\"", "message": "poc-argo-attesteur : écriture par digest seulement, aucun tag"}
+      ]}
+    ]
+  }
+}
