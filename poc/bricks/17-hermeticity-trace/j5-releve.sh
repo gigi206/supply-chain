@@ -76,7 +76,7 @@ etape_chart() {
 
 motif() { # $1 = libellé, $2 = motif (grep -E, sans casse), sur $T/lignes.txt
   echo "## $1 : $(grep -ciE -- "$2" "$T/lignes.txt") lignes, dans $(grep -iE -- "$2" "$T/lignes.txt" | cut -f1 | sort -u | wc -l) fichiers"
-  grep -iE -- "$2" "$T/lignes.txt" | head -25 | awk -F'\t' '{printf "  %s:%s : %s\n", $1, $2, $3}'
+  grep -iE -- "$2" "$T/lignes.txt" | head -25 | awk -F'\t' '{t = $0; sub(/^[^\t]*\t[^\t]*\t/, "", t); gsub(/\t/, " ", t); printf "  %s:%s : %s\n", $1, $2, t}'
 }
 
 etape_options() {
@@ -112,9 +112,12 @@ etape_options() {
 etape_manifeste() {
   local v i d
   [ -s "$T/verify.md" ] && [ -s "$T/values.yaml" ] || { echo "KO   verify et chart d'abord"; return; }
-  v=$(grep -c "$IMAGE_PREDITE" "$T/verify.md"); i=$(grep -cE 'quay\.io' "$T/values.yaml")
-  echo "$IMAGE_PREDITE dans verify.md : $v ligne(s) ; quay.io dans values.yaml : $i ligne(s)"
-  [ "$v" -gt 0 ] && [ "$i" -gt 0 ] || { echo "ARRÊT : registre différent de la prédiction P1, aucune requête vers un registre"; return; }
+  # Correction du 04/12 après le premier passage : verify.md n'écrit que « <Image URL> », sans registre. La garde porte
+  # désormais sur le seul bloc de l'agent dans values.yaml (lignes 43 à 46 au passage) : dépôt et étiquette exacts.
+  v=$(grep -c '<Image URL>' "$T/verify.md")
+  i=$(awk '/^  image:/ {b = 1} b && /repository:/ {r = $2} b && /tag:/ {print r ":" $2; exit}' "$T/values.yaml")
+  echo "« <Image URL> » dans verify.md : $v ligne(s) ; image de l'agent dans values.yaml : $i"
+  [ "$i" = "$IMAGE_PREDITE:$ETIQUETTE" ] || { echo "ARRÊT : image de values.yaml différente de $IMAGE_PREDITE:$ETIQUETTE, aucune requête vers un registre"; return; }
   mkdir -p "$T/vide" && echo '{}' > "$T/vide/config.json"
   DOCKER_CONFIG=$T/vide crane manifest "$IMAGE_PREDITE:$ETIQUETTE" > "$T/index.json" || { echo "KO   manifeste de $IMAGE_PREDITE:$ETIQUETTE illisible"; return; }
   echo "$IMAGE_PREDITE:$ETIQUETTE : $(jq -r '.mediaType // "sans mediaType"' "$T/index.json") ; digest sha256:$(sha256sum < "$T/index.json" | cut -c1-64)"

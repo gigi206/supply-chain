@@ -1,0 +1,143 @@
+# j5-releve.sh chart, 2026-12-03T23:58:24Z
+arbre à v1.8.0 (commit a5a667837d4b) : 17776 fichiers ; tronqué : false
+chart : install/kubernetes/tetragon ; autres Chart.yaml : 
+  Chart.yaml:6:version: 1.8.0
+  Chart.yaml:12:appVersion: 1.8.0
+## values.yaml (634 lignes) : image, digest, host*, privileged, BTF, bpf, procfs
+  3:imagePullSecrets: []
+  6:imagePullPolicy: IfNotPresent
+  18:extraHostPathMounts: []
+  39:hostNetwork: true
+  43:  image:
+  45:    repository: quay.io/cilium/tetragon
+  46:    tag: v1.8.0
+  57:    privileged: false
+  58:    # Dropped by the chart when privileged is true, as the API server rejects
+  68:        # Mount bpffs, tracefs and cgroup2, and load BPF programs. The kernel
+  69:        # accepts it in place of CAP_BPF and CAP_PERFMON.
+  72:        # Raise RLIMIT_MEMLOCK for BPF memory (kernels < 5.11 only).
+  195:  # -- Set --btf option to explicitly specify an absolute path to a btf file. For advanced users only.
+  196:  btf: ""
+  226:    # exposes Tetragon to unprivileged users on the host or with network access.
+  337:    socketHostPath: ""
+  421:  # -- tetragon-operator image.
+  422:  image:
+  424:    repository: quay.io/cilium/tetragon-operator
+  425:    tag: v1.8.0
+  511:    image:
+  513:      repository: quay.io/cilium/hubble-export-stdout
+  514:      tag: v1.1.1
+  582:  # -- image for the Tetragon rthooks pod
+  583:  image:
+  585:    repository: quay.io/cilium/tetragon-rthooks
+  586:    tag: v0.9
+  591:  # Uses the same image as the rthooks container.
+  601:  image:
+  603:    repository: quay.io/cilium/certgen
+  605:    tag: v0.4.13
+## gabarits
+fichiers : 34
+### install/kubernetes/tetragon/templates/_container_export_stdout.tpl
+  42:  args:
+  53:      mountPath: {{ .Values.exportDirectory | quote }}
+### install/kubernetes/tetragon/templates/_container_mount_bpf_fs.tpl
+  2:Mounts bpffs on the host when the agent is not privileged, so that pinned
+  16:  args:
+  19:    privileged: true
+  21:    - mountPath: /sys/fs/bpf
+### install/kubernetes/tetragon/templates/_container_rthooks.tpl
+  10:    - --local-install-dir={{  include "container.tetragonOCIHookSetup.installPath" . }}
+  12:    - --oci-hooks.local-dir={{ include "container.tetragonOCIHookSetup.hooksPath" . }}
+  13:    - --daemonize
+  16:    - --fail-allow-namespaces
+  23:    - --{{ $key }}
+  25:    - --{{ $key }}={{ $value }}
+  33:      mountPath: {{  include "container.tetragonOCIHookSetup.installPath" . }}
+  36:      mountPath: {{  include "container.tetragonOCIHookSetup.hooksPath" . }}
+  40:      mountPath: {{ .Values.rthooks.nriHook.nriSocket | quote }}
+  58:      mountPath: {{ .Values.rthooks.installDir | quote }}
+### install/kubernetes/tetragon/templates/_container_tetragon.tpl
+  3:{{- /* The API server rejects a privileged container with allowPrivilegeEscalation: false. */}}
+  4:{{- if and $securityContext.privileged (not $securityContext.allowPrivilegeEscalation) }}
+  17:  args:
+  18:    - --config-dir=/etc/tetragon/tetragon.conf.d/
+  24:    - --{{ $key }}={{ $value }}
+  26:    - --{{ $key }}
+  34:    - mountPath: /etc/tetragon/tetragon.conf.d/
+  37:    - mountPath: /sys/fs/bpf
+  38:      {{- /* Bidirectional propagation is only allowed for privileged containers,
+  40:      {{- if .Values.tetragon.securityContext.privileged }}
+  46:    - mountPath: "/var/run/cilium"
+  48:    - mountPath: "/var/run/tetragon"
+  50:    - mountPath: {{ .Values.exportDirectory | quote }}
+  52:    - mountPath: "/procRoot"
+  54:{{- if and (.Values.tetragon.cri.enabled) (.Values.tetragon.cri.socketHostPath) }}
+  55:    - mountPath: {{ dir .Values.tetragon.cri.socketHostPath | quote }}
+  59:    - mountPath: /var/lib/tetragon/tls
+  63:{{- range .Values.extraHostPathMounts }}
+  65:      mountPath: {{ .mountPath }}
+  73:      mountPath: {{ .mountPath }}
+  81:            fieldPath: spec.nodeName
+### install/kubernetes/tetragon/templates/_extensions.tpl : aucune ligne retenue
+### install/kubernetes/tetragon/templates/_helpers.tpl : aucune ligne retenue
+### install/kubernetes/tetragon/templates/clusterrole.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/clusterrolebinding.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/crds.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/daemonset.yaml
+  55:      {{- if not .Values.tetragon.securityContext.privileged }}
+  77:      hostNetwork: {{ include "tetragon.bool" .Values.hostNetwork }}
+  85:        hostPath:
+  86:          path: /var/run/cilium
+  89:        hostPath:
+  90:          path: /var/run/tetragon
+  93:        hostPath:
+  94:          path: {{ .Values.exportDirectory | quote }}
+  100:        hostPath:
+  101:          path: /sys/fs/bpf
+  104:        hostPath:
+  105:          path: {{ .Values.tetragon.hostProcPath | quote }}
+  107:{{- if and (.Values.tetragon.cri.enabled) (.Values.tetragon.cri.socketHostPath) }}
+  109:        hostPath:
+  110:          path: {{ dir .Values.tetragon.cri.socketHostPath | quote }}
+  122:{{- range .Values.extraHostPathMounts }}
+  124:        hostPath:
+  125:          path: {{ .mountPath }}
+### install/kubernetes/tetragon/templates/operator_clusterrole.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/operator_clusterrolebinding.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/operator_configmap.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/operator_deployment.yaml
+  37:        args:
+  39:          - --config-dir=/etc/tetragon/operator.conf.d/
+  46:          - mountPath: /etc/tetragon/operator.conf.d/
+  67:            path: /healthz
+  73:            path: /readyz
+### install/kubernetes/tetragon/templates/operator_role.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/operator_rolebinding.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/operator_service.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/operator_serviceaccount.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/operator_servicemonitor.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/role.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/rolebinding.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/rthooks-daemonset.yaml
+  69:        hostPath:
+  70:          path: {{ quote .Values.rthooks.installDir }}
+  74:        hostPath:
+  75:          path: {{ quote .Values.rthooks.ociHooks.hooksPath }}
+  80:        hostPath:
+  81:          path: {{ quote .Values.rthooks.nriHook.nriSocket }}
+### install/kubernetes/tetragon/templates/service.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/serviceaccount.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/servicemonitor.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/tetragon_configmap.yaml
+  102:{{- if and (.Values.tetragon.cri.enabled) (.Values.tetragon.cri.socketHostPath) }}
+  103:  cri-endpoint: {{ printf "unix://%v" .Values.tetragon.cri.socketHostPath | quote }}
+### install/kubernetes/tetragon/templates/tls-certmanager/server-secret.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/tls-cronjob/_job-spec.tpl
+  58:        args:
+### install/kubernetes/tetragon/templates/tls-cronjob/cronjob.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/tls-cronjob/job.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/tls-cronjob/role.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/tls-cronjob/rolebinding.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/tls-cronjob/serviceaccount.yaml : aucune ligne retenue
+### install/kubernetes/tetragon/templates/tls-helm/server-secret.yaml : aucune ligne retenue
+# fin chart, 2026-12-03T23:58:39Z

@@ -71,3 +71,6 @@
 17 J5 additif après relecture du conseiller	2026-12-03T23:52:50Z	étape manifeste (quay.io, crane, anonyme, sans couche), verify.md par titres et blocs entiers, options élargies (k8s-api, mount, repli flags), Chart.yaml version seule ; P9, P10
 17 J5 accordé	2026-12-03T23:57:29Z	« Lance J5 (Recommandé) », heure du message dans le journal de la session
 17 J5 script écrit	2026-12-03T23:58:18Z	j5-releve.sh
+17 J5 passage	2026-12-03T23:58:24Z	
+17 J5 passé	2026-12-03T23:58:24Z	fin 23:59:22Z, code 0 ; manifeste arrêté par sa garde (verify.md sans registre, <Image URL>) ; texte des lignes Go perdu à l affichage
+17 J5 complément et correction	2026-12-04T00:00:04Z	lignes Go tirées du cache sans requête (j5-options-complement.log) ; affichage de motif et garde du manifeste (image de values.yaml) corrigés avant le second passage de manifeste

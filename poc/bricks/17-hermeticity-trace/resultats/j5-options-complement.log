@@ -1,0 +1,19 @@
+# complément local de j5-options (lignes des fichiers Go, dont le texte commençait par une tabulation et a été perdu par l'affichage du passage), tiré du cache du passage, sans requête, 2026-12-03T23:59:59Z
+  pkg/api/flags.go:10 :  // EventProcFS for the other option. A correctly formatted event should
+  pkg/api/flags.go:11 :  // either set EventExecve or EventProcFS.
+  pkg/api/flags.go:15 :  // EventProcFS indicates the event is generated from a proc interface.
+  pkg/api/flags.go:18 :  // EventProcFS set.
+  pkg/api/flags.go:19 :  EventProcFS = 0x04
+  pkg/option/flags.go:29 :  KeyBTF                    = "btf"
+  pkg/option/flags.go:30 :  KeyProcFS                 = "procfs"
+  pkg/option/flags.go:47 :  KeyEnableK8sAPI         = "enable-k8s-api"
+  pkg/option/flags.go:48 :  KeyK8sKubeConfigPath    = "k8s-kubeconfig-path"
+  pkg/option/flags.go:142 :  KeyEnableCRI   = "enable-cri"
+  pkg/option/flags.go:143 :  KeyCRIEndpoint = "cri-endpoint"
+  pkg/option/flags.go:198 :  Config.BTF = viper.GetString(KeyBTF)
+  pkg/option/flags.go:199 :  Config.ProcFS = viper.GetString(KeyProcFS)
+  pkg/option/flags.go:213 :  Config.K8sKubeConfigPath = viper.GetString(KeyK8sKubeConfigPath)
+  pkg/option/flags.go:533 :  flags.String(KeyHubbleLib, defaults.DefaultTetragonLib, "Location of Tetragon libs (btf and bpf files)")
+  pkg/option/flags.go:534 :  flags.String(KeyBTF, "", "Location of btf")
+  pkg/option/flags.go:537 :  flags.String(KeyProcFS, "/proc/", "Location of procfs to consume existing PIDs")
+  pkg/option/flags.go:560 :  flags.String(KeyK8sKubeConfigPath, "", "Absolute path of the kubernetes kubeconfig file")

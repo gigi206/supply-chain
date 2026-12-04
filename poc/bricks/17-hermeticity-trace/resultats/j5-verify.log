@@ -1,0 +1,22 @@
+# j5-releve.sh verify, 2026-12-03T23:58:24Z
+docs/content/en/docs/installation/verify.md : 67 lignes ; titres et blocs de commande, entiers :
+  8 : ## Verify Tetragon image signature
+  12 : ### Prerequisites
+  16 : ### Verify Signed Container Images
+  22 : ```shell
+  23 : cosign verify
+  24 : --certificate-identity 'https://github.com/cilium/tetragon/.github/workflows/build-images-releases.yml@refs/tags/<release tag>' \
+  25 : --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  26 : <Image URL> | jq
+  27 : ```
+  34 : ## Verify the SBOM signature
+  48 : ### Download SBOM
+  53 : ```shell
+  54 : cosign download sbom --output-file sbom.spdx <Image URL>
+  55 : ```
+  57 : ### Verify SBOM Image Signature
+  62 : ```shell
+  63 : COSIGN_EXPERIMENTAL=1 cosign verify --certificate-github-workflow-repository cilium/tetragon --certificate-oidc-issuer https://token.actions.githubusercontent.com --attachment sbom <Image URL> | jq
+  64 : ```
+images nommées dans la page : github.com/cilium/tetragon 
+# fin verify, 2026-12-03T23:58:24Z

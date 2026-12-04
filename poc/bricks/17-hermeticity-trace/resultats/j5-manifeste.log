@@ -1,0 +1,4 @@
+# j5-releve.sh manifeste, 2026-12-03T23:59:22Z
+quay.io/cilium/tetragon dans verify.md : 0 ligne(s) ; quay.io dans values.yaml : 6 ligne(s)
+ARRÊT : registre différent de la prédiction P1, aucune requête vers un registre
+# fin manifeste, 2026-12-03T23:59:22Z
