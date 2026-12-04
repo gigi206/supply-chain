@@ -1,0 +1,10 @@
+# Inventaire avant code (cadrage-local-racine.md), 2026-12-04 de 23:20:49Z à 23:20:56Z, binaire 690d29fc : verrous npm, pnpm, yarn, uv, poetry,
+# Pipfile, composer et Gemfile sous ~/.cache/supply-chain-argo-l3/fermetures et hermeto/src/tests/integration ; chemin pris relativement au dossier du verrou.
+~/.cache/supply-chain-argo-l3/fermetures/inedits/facebook_react [yarn] eslint-plugin-react-internal './scripts/eslint-rules' : simple, dedans, ABSENT
+total bundler / simple / dedans / dossier : 68
+total npm / simple / dedans / dossier : 47
+total pnpm / simple / dedans / dossier : 9
+total uv / simple / dedans / dossier : 11
+total yarn / simple / dedans / ABSENT : 1
+total yarn / simple / dedans / dossier : 31
+verrous lus : 226 ; refusés par closure read : 0

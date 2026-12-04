@@ -1,0 +1,88 @@
+# Entrées local, mesures avant code (cadrage-local-racine.md), 2026-12-04 de 23:18:04Z à 23:23:21Z, binaire 690d29fc (= HEAD 261c5618).
+# Projets de banc/local_racine.py ; closure fetch sous unshare -rn ; Hermeto 0.64.0 et façade sous env -i, unshare -rn.
+# Lignes Hermeto pnpm écartées : Hermeto a pris le projet pour un paquet de registre (téléchargement de lib-file:…tgz), elles ne disent rien des chemins.
+
+closure bundler-absent : admis (bom.json écrit)
+closure bundler-dedans : admis (bom.json écrit)
+closure bundler-hors : admis (bom.json écrit)
+closure composer-absent : admis (bom.json écrit)
+closure composer-dedans : admis (bom.json écrit)
+closure composer-hors : admis (bom.json écrit)
+closure npm-absent : refusé ; REFUSED: package-lock.json: lib without package.json
+closure npm-dedans : admis (bom.json écrit)
+closure npm-hors : refusé ; REFUSED: path outside the sources: '../hors'
+closure pipfile-absent : admis (bom.json écrit)
+closure pipfile-dedans : admis (bom.json écrit)
+closure pipfile-hors : admis (bom.json écrit)
+closure pnpm-absent : admis (bom.json écrit)
+closure pnpm-dedans : admis (bom.json écrit)
+closure pnpm-hors : refusé ; REFUSED: path outside the sources: '../hors/package.json'
+closure poetry-absent : admis (bom.json écrit)
+closure poetry-dedans : admis (bom.json écrit)
+closure poetry-hors : admis (bom.json écrit)
+closure uv-directory-absent : admis (bom.json écrit)
+closure uv-directory-dedans : admis (bom.json écrit)
+closure uv-directory-hors : admis (bom.json écrit)
+closure uv-editable-absent : admis (bom.json écrit)
+closure uv-editable-dedans : admis (bom.json écrit)
+closure uv-editable-hors : admis (bom.json écrit)
+closure uv-virtual-absent : admis (bom.json écrit)
+closure uv-virtual-dedans : admis (bom.json écrit)
+closure uv-virtual-hors : admis (bom.json écrit)
+closure yarn1-absent : admis (bom.json écrit)
+closure yarn1-dedans : admis (bom.json écrit)
+closure yarn1-hors : refusé ; REFUSED: path outside the sources: '../hors/package.json'
+closure bundler-absolu : admis (bom.json écrit)
+closure bundler-lien : admis (bom.json écrit)
+closure bundler-point : admis (bom.json écrit)
+closure bundler-vide : admis (bom.json écrit)
+closure composer-absolu : admis (bom.json écrit)
+closure composer-lien : admis (bom.json écrit)
+closure composer-point : admis (bom.json écrit)
+closure composer-vide : admis (bom.json écrit)
+closure pipfile-absolu : admis (bom.json écrit)
+closure pipfile-lien : admis (bom.json écrit)
+closure pipfile-point : admis (bom.json écrit)
+closure pipfile-vide : admis (bom.json écrit)
+closure poetry-absolu : admis (bom.json écrit)
+closure poetry-lien : admis (bom.json écrit)
+closure poetry-point : admis (bom.json écrit)
+closure poetry-vide : admis (bom.json écrit)
+closure uv-directory-absolu : admis (bom.json écrit)
+closure uv-directory-lien : admis (bom.json écrit)
+closure uv-directory-point : admis (bom.json écrit)
+closure uv-directory-vide : admis (bom.json écrit)
+closure uv-editable-absolu : admis (bom.json écrit)
+closure uv-editable-lien : admis (bom.json écrit)
+closure uv-editable-point : admis (bom.json écrit)
+closure uv-editable-vide : admis (bom.json écrit)
+closure uv-virtual-absolu : admis (bom.json écrit)
+closure uv-virtual-lien : admis (bom.json écrit)
+closure uv-virtual-point : admis (bom.json écrit)
+closure uv-virtual-vide : admis (bom.json écrit)
+
+# Hermeto 0.64.0, 23:18:20Z à 23:23Z (sortie recopiée ; chemins personnels abrégés)
+Hermeto npm dedans : code 0 ; bom.json
+Hermeto npm hors : code 3 ; Error: PathOutsideRoot: Path ../hors/… outside …
+Hermeto npm absent : code 0 ; bom.json
+Hermeto uv-editable dedans : code 0 ; bom.json
+Hermeto uv-editable hors : code 5 ; Error: PackageRejected: lib's editable source '../hors' in uv.lock escapes the repository root
+Hermeto uv-editable absent : code 0 ; bom.json
+Hermeto uv-directory dedans : code 0 ; bom.json
+Hermeto uv-directory hors : code 5 ; Error: PackageRejected: lib's directory source '../hors' in uv.lock escapes the repository root
+Hermeto uv-directory absent : code 0 ; bom.json
+Hermeto uv-virtual dedans : code 0 ; bom.json
+Hermeto uv-virtual hors : code 5 ; Error: PackageRejected: lib's virtual source '../hors' in uv.lock escapes the repository root
+Hermeto uv-virtual absent : code 0 ; bom.json
+Hermeto bundler dedans : code 0 ; bom.json
+Hermeto bundler hors : code 1 ; ValidationError: 1 validation error for PathDependency : PATH dependencies should be within the package root
+Hermeto bundler absent : code 0 ; bom.json
+
+# Façade closure (lien bin/hermeto vers le binaire), 23:23Z
+façade bundler dedans : code 0 ; bom.json
+façade bundler hors : code 0 ; bom.json
+façade uv-editable dedans : code 8 ; Error: x-uv: not served by closure (no uv settings written)
+façade uv-editable hors : code 8 ; Error: x-uv: not served by closure (no uv settings written)
+
+# Constat à part, hors de ce chapitre : Pipfile.lock {"x": {"file": "https://example.org/x-1.0.tar.gz"}, "y": {"editable": true}}
+# closure read : x et y deviennent local sans URL ; closure fetch : « 0 files, 0 bytes, 2 components, 0 edges, 0 refused ».
