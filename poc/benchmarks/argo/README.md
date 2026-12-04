@@ -1057,3 +1057,101 @@ Les lanceurs :
 - **Comptes d'Argo.** Les cinq `Role` sont dans `builds-argo` (quatre) et dans `argo` (un), aucun dans `kube-system` ni dans `builds`. Les cinq `RoleBinding` les lient aux comptes d'Argo. Six rangées du tri de la classe `tenu` (neuf lignes) reposent sur ce point.
 - **PB3 et PB4.** Leurs verdicts sont dans la table des verdicts de B1 (« Tenue », [`kyverno-service-1.log`](resultats/kyverno-service-1.log)), et non dans les lignes de prédiction.
 - **Chiffres de l'ADR.** « 231 lignes dans 59 scripts » y devient « 252 lignes dans 28 des 59 scripts cherchés ».
+
+## Jalon 2 de l'ADR 0008 : essai Kata sans Argo, prédictions (écrites le 04/12/2026 à 13:55:37 UTC, avant le code et avant tout contact avec le cluster)
+
+Accord du propriétaire : « Oui, jalon 2 » (04/12/2026), sur la question « Lancer le jalon 2 (essai Kata) ? ». Seuil de l'ADR (l. 140) :
+- `wait` lit le volume projeté après la sortie d'`init`, **10 fois sur 10** ;
+- l'`emptyDir` partagé est conservé ;
+- le message de fin de `main` privilégié est rendu ;
+- T1c est mesuré.
+
+Retour arrière : suppression de l'espace, sans aucune écriture dans Zot.
+
+**Ce qui est déjà connu, et d'où vient le risque.**
+- Le constat de l'ADR 0001 (l. 142) dit que, sous Kata 4.3.1 (runtime-rs), la copie d'une ConfigMap disparaît dès qu'un conteneur qui la monte se termine.
+- `construction.sh constat_cm` le mesure sur deux conteneurs ordinaires. Constat reproduit du 30/10 au 02/11. Il ne l'est plus depuis le 03/11, ni au rejeu RKE2 du 01/12 (`construction-constat_cm.log`, 15:32:38Z) : la CA reste lisible après la sortie du premier conteneur. Cause inconnue.
+- Le cas d'Argo n'a jamais été mesuré : c'est un **conteneur d'init** qui monte le **volume projeté** (jeton, `ca.crt`, `namespace`) et se termine. `wait` monte le même volume et s'en sert après la sortie de `main`. `main` ne le monte pas. Il exécute un binaire qu'`init` a déposé dans l'`emptyDir` `var-run-argo` (`captures-b`, pod `banc-b-construire`).
+
+**Où et avec quoi.**
+- **Le cluster en service**, au moment choisi par le propriétaire (question posée avant tout contact). L'accès passe par le kubeconfig d'administration qu'exporte `commun.sh` de la 08.
+- **Un espace neuf, `essai-kata-argo`**, avec :
+  - un compte `essai` sans droit ;
+  - une `CiliumNetworkPolicy` qui refuse tout, dans les deux sens (`enableDefaultDeny`, `ingress` et `egress` vides) : les pods n'ont besoin d'aucun réseau.
+- **Une seule image**, busybox de Zot par digest : `amont/rancher/mirrored-library-busybox@sha256:ad9fa4d0…`, tirée par un pod du rejeu du 01/12. Aucune écriture dans Zot.
+
+**Les pods sont générés depuis `captures-b`** par un script, `jalon2-pods.py`. Le pod `banc-b-construire` est gardé, sauf neuf changements nommés et contrôlés par le script :
+1. espace et nom ;
+2. image busybox de Zot à la place d'`argoexec` et de l'image de l'étape ;
+3. commandes remplacées par les sondes décrites ci-dessous ;
+4. `runtimeClassName: kata` ;
+5. `main` privilégié, en root ;
+6. limites et requêtes sur les trois conteneurs ;
+7. volume `travail` (PVC) retiré, avec ses montages ;
+8. compte `essai` au lieu de `build` ;
+9. `restartPolicy: Never`, et rien de ce que pose le contrôleur après la création.
+
+Restent tels quels :
+- le volume projeté (`expirationSeconds: 3600`, `ca.crt`, `namespace`, `defaultMode: 292`) ;
+- les deux `emptyDir` ;
+- les montages d'`init` et de `wait` ;
+- le `securityContext` du pod, et ceux d'`init` et de `wait`.
+
+**Sondes**, dans chaque pod. Les journaux ne portent que des booléens, des tailles et des noms : ni le jeton, ni son empreinte complète.
+- **`init`** :
+  - copie `/bin/busybox` dans `/var/run/argo/outil` ;
+  - écrit dans `/var/run/argo` l'empreinte sha256 du jeton et celle de l'outil ;
+  - se termine.
+- **`main`** (privilégié) :
+  - exécute `/var/run/argo/outil` ;
+  - vérifie que le jeton n'est pas dans son système de fichiers (témoin négatif : il ne le monte pas) ;
+  - relève le noyau de l'invité et le type de système de fichiers de `/var/run/argo` ;
+  - écrit un message de fin fixe, pose un marqueur, puis sort.
+- **`wait`** : contrôle à deux instants, à son démarrage puis 5 s après le marqueur de `main` :
+  - jeton présent, non vide, d'empreinte égale à celle d'`init` ;
+  - `ca.crt` présent ;
+  - `namespace` égal à `essai-kata-argo` ;
+  - outil présent et égal ;
+  - type de système de fichiers du volume projeté.
+
+  `wait` sort en 0 si tout tient aux deux instants, et en 1 sinon.
+- **Règle fixée d'avance : « présent mais changé » compte comme un échec.** Le kubelet ne renouvelle un jeton de 3 600 s qu'après environ 80 % de sa durée, et un pod d'essai vit moins d'une minute.
+
+**Ordre.**
+- **`prealables`** (lecture seule) :
+  - identité ;
+  - nœud sc-build : état et version du runtime ;
+  - RuntimeClass `kata`, comparée au dépôt ;
+  - noms et modes des règles Kyverno ;
+  - espace absent ;
+  - image busybox parmi celles du nœud ;
+  - pods en cours sur sc-build.
+- **`cli`** (hors ligne) : les onze pods jugés par les règles Kyverno du service, comme en B1 (`admission.yaml` de la 08 et `durcissement.yaml` de la 08c en `Deny`, à `e91e91eb`).
+- **`poser`** : espace, compte et politique. La politique doit être `Valid` pour Cilium. Puis **un seul** essai à blanc côté serveur (le pod 1), seulement si le CLI l'admet. Un refus, même à blanc, émet un événement `PolicyViolation` (`politique.sh`, l. 479) et compterait sans doute pour `KyvernoRefusAnormaux` (non vérifié).
+- **`essai`** : dix pods neufs, l'un après l'autre.
+- **`t1c`** : le onzième, à part.
+- **`retrait`** : l'espace est supprimé, puis son absence est vérifiée.
+
+Chaque étape écrit son journal numéroté dans `resultats/` ; aucun n'est réécrit.
+
+**Prédictions** (confiance entre parenthèses) :
+
+| # | Prédiction | Confiance |
+|---|---|---|
+| PJ2-1 | Préalables : sc-build `Ready` ; RuntimeClass `kata` égale au dépôt (handler `kata`, surcoût 320Mi/250m, zone build) ; espace absent ; aucun objet d'Argo | haute |
+| PJ2-2 | Image busybox parmi les images de sc-build (`status.images` n'en liste que 50) | moyenne |
+| PJ2-3 | CLI : les onze pods admis par toutes les règles Kyverno du service. `pods-isolation` admet `main` privilégié parce que la RuntimeClass est `kata` ; les quatre règles de la 08c passent ; les règles de zone ne rendent aucun verdict (espace hors de leurs listes) | haute |
+| PJ2-4 | Pose : politique `Valid` ; essai à blanc du pod 1 admis. Pod Security l'admet par l'exemption `runtimeClasses: [kata]`, qui vaut pour tout le cluster (`config/admission.yaml` de la 08c) | haute ; `Valid` avec deux listes vides : moyenne |
+| PJ2-5 | **Seuil : 10 pods sur 10 réussis.** Dans chacun, `wait` voit aux deux instants le jeton présent et égal, `ca.crt`, `namespace` et l'outil égal. Le message de fin de `main` est rendu tel quel dans le statut. Le témoin négatif tient (jeton absent de `main`) | moyenne : l'ancrage est le non-reproduit du 01/12, mais cette forme (conteneur d'init, volume projeté) n'a jamais été mesurée |
+| PJ2-6 | Noyau de l'invité identique dans les dix pods ; volume projeté et `emptyDir` vus par `wait` sur un système de fichiers de l'invité, relevé sans prédire lequel | — (relevé) |
+| PJ2-7 | **T1c** (onzième pod) : `main` privilégié tente de monter le partage virtio-fs de l'invité (étiquette `kataShared`) et d'y trouver le jeton. Prédit : montage possible, jeton non trouvé. Selon ma lecture, non vérifiée, Kata copie les volumes projetés dans l'invité hors de ce partage. Le résultat est mesuré, sans effet sur le verdict si T1b tient | basse |
+| PJ2-8 | Retrait : espace absent ; aucun objet restant ; aucune écriture dans Zot | haute |
+| PJ2-9 | Effets sur l'autre session : aucun refus, donc aucun événement `PolicyViolation` ni `FailedCreate`, et `KyvernoRefusAnormaux` reste muette. Pendant l'essai, `kata.sh`, l. 209, s'arrêterait si l'autre session redémarrait l'agent de sc-build | haute |
+
+**Arrêt (ADR).** Si le jeton manque ou change dans un seul des dix pods, le jalon 2 est en échec sur le volume projeté. Un seul essai de plus est alors prévu : le mode sans `init` d'Argo, sur un nouvel accord.
+
+**Ce que l'essai ne prouve pas.**
+- Ni Argo lui-même, ni `argoexec` : les sondes imitent sa forme, pas son code.
+- Ni la durée d'une vraie construction.
+- Ni le renouvellement du jeton au-delà de 48 minutes.
+- Ni l'effet d'un PVC, retiré ici.

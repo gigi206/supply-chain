@@ -5,7 +5,8 @@
 # sc-stockage (Zot en 5000, Forgejo en 3000), comme les /32 de prefetch-sortie et scan ; à remplir au jalon 3, jamais écrite ici.
 # Le service règle policyCIDRMatchMode à nodes (cilium/valeurs.yaml de la 08) : un /32 désigne bien ce nœud.
 # Aucun précédent mesuré pour un pod autorisé de sc-build vers l'API : espaces-sans-politique accorde aussi « cluster », et le
-# rattrapage de Tekton tourne en zone de confiance. Jalon 2 pour le pod de construction, jalon 3 pour les autres.
+# rattrapage de Tekton tourne en zone de confiance. Jalon 3 pour tous : l'essai Kata du jalon 2 n'ouvre aucune sortie, et son
+# seuil ne demande pas l'API (corrigé le 04/12/2026, prédictions du jalon 2 ; écrit avant : « jalon 2 pour le pod de construction »).
 # Ces espaces restent hors d'espaces-sans-politique, comme builds, porte, openbao et declencheurs (en-tête de ce fichier, 08c).
 # Chaque politique sélectionne tout son espace (endpointSelector: {}), comme scan, porte, horodatage et le banc : sous
 # policyEnforcementMode default, un pod qu'aucune politique ne sélectionne garde toute sa sortie. La NetworkPolicy rattrapage de
