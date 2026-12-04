@@ -4,7 +4,9 @@
   N-Go-3  les sources ne sont jamais réécrites par « fermer » (empreinte de tout l'arbre avant et après, à chaque témoin) ;
   N-npm-1 .git.tar altéré dans une fermeture (npm-chalk), puis déballé : refus des deux côtés ;
   N-TOFU  yarn 4 sans le complément relu (yarn-traefik) : les entrées sans checksum sont refusées, jamais prises au registre ;
-  E       après « env » et « injecter », zip Go puis archive npm altérés sous deps/ : la construction sans réseau (unshare -rn) échoue.
+  E       après « env » et « injecter », zip Go puis archive npm remplacés sous deps/ par des archives VALIDES au contenu modifié (zip refait,
+          tgz recompressé) : la construction sans réseau (unshare -rn) échoue, et le refus vient du contrôle contre le verrou (go.sum : « checksum
+          mismatch » ; integrity : « EINTEGRITY »), pas d'une erreur de format.
 
 Usage : python3 -I temoins_suite.py <binaire fermeture> <sources de sample-app> <dossier de travail> <journal>
 """
@@ -105,7 +107,20 @@ if __name__ == "__main__":
           f"N-TOFU yarn 4 sans complément : oracle {ro[0]}, go {rg[0]} ; {len(refus[1])} refus égaux {refus[0] == refus[1]} {refus[1][:1]} ; sources intactes {intact}")
 
     # E : construction sans réseau après altération sous deps/
-    for genre, motif in (("zip-go", ".zip"), ("tgz-npm", ".tgz")):
+    def tgz_modifie(b):
+        """Archive npm valide, package.json changé (même nom et version), recompressée."""
+        import gzip, io, tarfile
+        src, out = tarfile.open(fileobj=io.BytesIO(b), mode="r:gz"), io.BytesIO()
+        with tarfile.open(fileobj=out, mode="w") as dst:
+            for m in src.getmembers():
+                c = src.extractfile(m).read() if m.isreg() else None
+                if m.name.endswith("/package.json"):
+                    c = c.replace(b'"description"', b'"x-altere": true, "description"', 1) if b'"description"' in c else c + b" "
+                    m.size = len(c)
+                dst.addfile(m, io.BytesIO(c) if c is not None else None)
+        return gzip.compress(out.getvalue())
+
+    for genre, motif, alterer, attendu in (("zip-go", ".zip", T.zip_modifie, "checksum mismatch"), ("tgz-npm", ".tgz", tgz_modifie, "EINTEGRITY")):
         e = travail / f"e-{genre}"
         (e / "maison").mkdir(parents=True)
         shutil.copytree(sample, e / "src", ignore=shutil.ignore_patterns("node_modules", "dist", "sample-app"))
@@ -114,7 +129,7 @@ if __name__ == "__main__":
         subprocess.run([str(binaire), "env", str(e / "sortie"), str(e / "travail")], check=True, capture_output=True)
         subprocess.run([str(binaire), "injecter", str(e / "sortie"), str(e / "src"), p], check=True, capture_output=True)
         f = next(x for x in (e / "sortie/deps").rglob("*" + motif))
-        f.write_bytes(T.octet(f.read_bytes()))
+        f.write_bytes(alterer(f.read_bytes()))
         node = subprocess.run(["mise", "which", "node"], capture_output=True, text=True).stdout.strip()
         go = subprocess.run(["mise", "x", "go@1.24.7", "--", "which", "go"], capture_output=True, text=True).stdout.strip()
         etape = "cd src/web && npm ci --offline --no-audit --no-fund --ignore-scripts" if genre == "tgz-npm" else \
@@ -123,7 +138,10 @@ if __name__ == "__main__":
                   f"HOME={e}/maison CGO_ENABLED=0 npm_config_update_notifier=false; cd {e}; {etape}")
         p = subprocess.run(["unshare", "-rn", "bash", "-c", script], capture_output=True, text=True)
         derniere = (p.stderr.strip() or p.stdout.strip()).splitlines()
-        noter(p.returncode != 0, f"E {genre} altéré sous deps/ après env : construction code {p.returncode} ({' '.join(derniere[-2:])[:160]})")
+        sortie = p.stderr + p.stdout
+        noter(p.returncode != 0 and attendu in sortie,
+              f"E {genre} valide mais modifié sous deps/ après env : construction code {p.returncode}, « {attendu} » {'trouvé' if attendu in sortie else 'ABSENT'} "
+              f"({' '.join(derniere[-2:])[:160]})")
 
     lignes.append(f"bilan : {sum(l.startswith('OK') for l in lignes)} tenus sur {len(lignes)}")
     print(lignes[-1])

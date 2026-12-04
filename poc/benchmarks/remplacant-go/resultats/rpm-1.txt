@@ -1,0 +1,10 @@
+# rpm-1 : fermeture de trois scénarios rpm du corpus de Hermeto par le Go, sans oracle ; réglage {"hotes": ["mirror.stream.centos.org"]} ; 2026-12-04T01:31:54Z-01:31:56Z ; copié à 2026-12-04T01:32:09Z
+== rpm_e2e
+4 fichiers ['rpm/x86_64/appstream/gpm-libs-1.20.7-29.el9.x86_64.rpm', 'rpm/x86_64/appstream/vim-common-8.2.2637-41.el9.x86_64.rpm', 'rpm/x86_64/appstream/vim-enhanced-8.2.2637-41.el9.x86_64.rpm', 'rpm/x86_64/baseos/vim-filesystem-8.2.2637-41.el9.noarch.rpm']
+refus []
+== rpm_unmatched_checksum
+0 fichiers []
+refus [('pkg:rpm/redhat/centos-stream-repos@9.0-36.el9?arch=x86_64&repository_id=baseos', 'empreinte sha256 fausse : attendu 36f90791ba4dc3b160ec9129…, reçu da62952810eacfb857532029…')]
+== rpm_missing_checksum
+0 fichiers []
+refus [('pkg:rpm/redhat/centos-stream-repos@9.0-36.el9?arch=x86_64&repository_id=baseos', 'aucune empreinte dans le verrou')]

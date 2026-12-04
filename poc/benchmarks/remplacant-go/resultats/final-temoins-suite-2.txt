@@ -1,0 +1,9 @@
+# final-temoins-suite-2 : témoins de la section 6, témoin E avec archives valides au contenu modifié ; binaire 8cb67caa1091… ; 2026-12-04T01:30:13Z-01:31:44Z ; copié à 2026-12-04T01:32:09Z
+OK N-Go-1 ligne d'archive retirée de go.sum : oracle 2, go 2 ; refus égaux True ["pkg:golang/github.com/go-chi/chi/v5@v5.2.3 | requis par go.mod, sans empreinte d'archive dans go.sum"] ; sources intactes True
+OK N-Go-2 vendor/ modifie (vendor/github.com/4meepo/tagalign/options.go) : oracle 2, go 2 ; refus égaux True ; 2 refus contre 1 sans altération ; sources intactes True
+OK N-Go-2 vendor/ ajoute (vendor/github.com/4meepo/tagalign/options.go) : oracle 2, go 2 ; refus égaux True ; 2 refus contre 1 sans altération ; sources intactes True
+OK N-npm-1 .git.tar altéré puis déballé : oracle 1 (verrous.commun.Refus: git/chalk-chalk-f399cd0ff69841e88cca89d43a49f1cc9ba2efd5.git.tar : sha256 diff) ; go 1 (REFUS : git/chalk-chalk-f399cd0ff69841e88cca89d43a49f1cc9ba2efd5.git.tar : sha256 différent de ferme)
+OK N-TOFU yarn 4 sans complément : oracle 2, go 2 ; 45 refus égaux True ['pkg:npm/%40rolldown/binding-android-arm-eabi@1.2.15 | sans empreinte, paquet à conditions'] ; sources intactes True
+OK E zip-go valide mais modifié sous deps/ après env : construction code 1, « checksum mismatch » trouvé ( For more information, see 'go help module-auth'.)
+OK E tgz-npm valide mais modifié sous deps/ après env : construction code 1, « EINTEGRITY » trouvé (npm error sha512-ntROs7RaN3EvWfy3EZi14H4YxmT6A5YvywfhO+0pm+cH/dnSQRmdAmoFIc3B9aiwTehyk7pESH4ofyBY+V5hZg== integrity checksum failed when using sha512: wanted sh)
+bilan : 7 tenus sur 7

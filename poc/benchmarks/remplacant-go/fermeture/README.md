@@ -1,6 +1,6 @@
 # fermeture : remplaçant de Hermeto, en Go
 
-**Prototype** écrit du 2026-12-04T00:14:05Z au 2026-12-04T01:02:07Z (`date -u`), après la validation par le propriétaire de l'[état en vigueur](../etat-en-vigueur.md) (« je valide », option O3 en Go) et sa demande : « tu codes tout sans t'arrêter en go, […] un programme propre et découpé ». Le [verdict de faisabilité](../faisabilite-go.md) et les [prédictions](../predictions-prototype.md) ont été commités avant la première ligne de code. Mesures et verdicts : [verdicts-prototype.md](../verdicts-prototype.md).
+**Prototype** écrit du 2026-12-04T00:14:05Z au 2026-12-04T01:32:09Z (`date -u`), après la validation par le propriétaire de l'[état en vigueur](../etat-en-vigueur.md) (« je valide », option O3 en Go) et sa demande : « tu codes tout sans t'arrêter en go, […] un programme propre et découpé ». Le [verdict de faisabilité](../faisabilite-go.md) et les [prédictions](../predictions-prototype.md) ont été commités avant la première ligne de code. Mesures et verdicts : [verdicts-prototype.md](../verdicts-prototype.md).
 
 Un seul binaire, **sans aucune dépendance tierce** : la bibliothèque standard de Go 1.24 seulement (`go.mod` sans `require`). Il se construit hors réseau :
 

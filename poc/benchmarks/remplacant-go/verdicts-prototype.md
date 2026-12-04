@@ -1,13 +1,14 @@
 # Remplaçant de Hermeto en Go : verdicts des prédictions du prototype
 
-**Écrit** à partir de 2026-12-04T01:02:07Z (`date -u`), **complété** à partir de 01:19:01Z après la relecture du conseiller. Cette relecture a élargi la pièce R à toutes les familles mesurables, rejoué les témoins de la section 6 du cadrage, ajouté le témoin négatif de la pièce E et corrigé l'écriture des licences multiples. Prédictions : [predictions-prototype.md](predictions-prototype.md), commitées avant le code (`57102cea`), non réécrites. Outil : [fermeture/](fermeture/README.md). Journaux : [resultats/](resultats/) (`final-*` : binaire final, rejeu complet).
+**Écrit** à partir de 2026-12-04T01:02:07Z (`date -u`). **Complété** à partir de 01:19:01Z, puis à 01:32:09Z, après deux relectures du conseiller. Cette relecture a élargi la pièce R à toutes les familles mesurables, rejoué les témoins de la section 6 du cadrage, ajouté le témoin négatif de la pièce E et corrigé l'écriture des licences multiples. Prédictions : [predictions-prototype.md](predictions-prototype.md), commitées avant le code (`57102cea`), non réécrites. Outil : [fermeture/](fermeture/README.md). Journaux : [resultats/](resultats/) (`final-*` : binaire final, rejeu complet).
 
 ## 1. Bilan
 
 - **Tous les types de `fermer.py` sont tenus en Go**, sans dépendance tierce, à une exception écrite : xz.
 - **Lecteurs** : égaux à l'oracle sur tout le corpus.
 - **Pièce R** : égale à l'oracle sur **toutes les familles de `fermer.py`**. Exceptions : le chemin `.module` de Gradle et les sous-modules git, jamais exécutés (tableau 2).
-- **Écrits et essayés sans oracle** : les pièces S et E et le type rpm. Rien ne dit qu'ils sont justes au-delà des essais nommés.
+- **Écrits et essayés sans oracle** : les pièces S et E et le type rpm. rpm est lu (15 verrous) et téléchargé sur trois scénarios (`rpm-1.txt`). Rien ne dit que ces trois-là sont justes au-delà des essais nommés.
+- **Oracle vérifié gelé** à 01:29:51Z. Empreinte recalculée selon la recette de `tache/fermer-gomod.yaml` (l. 94) : `2c396824aaef…3147`, égale à celle du gel. Aucun changement sous `fermetures/` depuis le départ de la branche (`32bfd4a7`).
 
 ## 2. Couverture par type
 
@@ -33,7 +34,7 @@
 | Gradle | égal | mesuré : java-gradle, avec réglage de dépôts. **Chemin `.module` jamais exécuté** : seul Signal-Android (1,9 Go) l'emploie | aucune arête | non couvert |
 | NuGet | égal | mesuré : dotnet-bitwarden (159 paquets « sans signature de dépôt ») | arêtes, licences | `nuget.config` écrit, non mesuré |
 | sous-modules git | égal | **jamais exécuté** (`partie_b_fermer.py` ne les ferme pas non plus) | aucune arête | `deballer` mesuré sur les dépôts git, non sur des sous-modules |
-| rpm | **sans oracle** (15 verrous lus, 290 entrées) | **jamais exécuté** : les hôtes de Red Hat sont hors de la liste revue, il faut un réglage | aucune arête | non couvert |
+| rpm | **sans oracle** (15 verrous lus, 290 entrées) | **essayé sans oracle** : `rpm_e2e` donne 4 fichiers contrôlés sous `deps/rpm/<arch>/<repoid>/`. `rpm_unmatched_checksum` et `rpm_missing_checksum` sont refusés, avec un réglage pour l'hôte | licences de l'en-tête rpm (« Vim and MIT », gardées en nom) ; aucune arête | non couvert |
 
 **Autres chemins exercés** :
 - `proposer` sur yarn-traefik : 45 entrées, sortie identique octet pour octet à celle de l'oracle, et égale au complément figé de `reel.py` ;
@@ -43,6 +44,8 @@
 **Jamais exécutés** :
 - **client HTTP réel** : redirection hors de la liste revue, reprises sur 5xx et 429, refus « trop gros ». Le contrôle d'adresse et le cache ont des tests unitaires ; le client lui-même a servi sur le réseau pour sample-app, les index de PyPI, le registre npm, les dépôts git, la partie B et le corpus ;
 - **xz** : refus écrit, sans essai.
+- **Lecteurs** : les options `workspaces` et `arbre`, et un `go.work` au-dessus du module, ne sont jamais comparés à l'oracle. Le banc appelle chaque lecteur à la racine du verrou, sans option.
+- **`essai_lecteurs.py` et `essai_fermer.py`** ne sont pas rejoués, alors que les prédictions annonçaient le premier.
 
 ## 3. Mesures égales à l'oracle
 
@@ -51,8 +54,8 @@
 | Lecteurs, 251 verrous de cinq corpus (15 070 entrées) | `final-lecteurs.txt` | **0 écart** (entrées, ordre et refus) |
 | Lecteurs, 13 980 textes altérés (60 par verrou, `random.Random(1)`) | `final-lecteurs-alt.txt` | **0 écart** ; 1 168 refus au texte différent, qui ne sont pas des écarts |
 | YAML strict, 27 655 textes ; TOML, 800 fichiers ; INI, 38 textes | commit `1c249c88` | **0 écart** |
-| Pièce R, 36 fermetures en cinq familles : 13 de `reel.py`, 14 bundler, git, pip-git et vendor, 9 de la partie B légère | `final-fermetures.txt` | **36 sur 36**. Avant la correction du tar (Q8) : 33 sur 36 |
-| Pièce R, corpus de Hermeto : generic, Maven, yarn 1 | `final-fermetures.txt` | **7 sur 7** |
+| Pièce R, 43 fermetures en sept familles : `reel.py` 13, bundler 4, git 7, pip-git 1, vendor 2, partie B légère 9, corpus de Hermeto 7 (generic, Maven, yarn 1) | `final-fermetures.txt` | **43 sur 43**. Seul passage fait avant la correction du tar (Q8) : 10 sur 13, sur les projets de `reel.py` |
+| `bom.json` sans aucun ajout de S (7 cas : generic ×3, c-glib, cpp-sfml, java-gradle, pip-certbot) | `cmp` brut | **identique octet pour octet**. Ailleurs, « identique hors ajouts » se lit après retrait des ajouts et réécriture par `json.dumps(indent=1)`, la forme de l'oracle |
 | `proposer` (yarn-traefik) | ci-dessus | identique octet pour octet |
 | Tests unitaires Go, sur 12 paquets, dont `verrous` | `go test ./...` | tous passent |
 
@@ -77,7 +80,7 @@ Le **cache** du banc est en lecture seule et donné **aux deux côtés**. Il est
 | N-TOFU | **rejoué** | yarn 4 sans complément : 45 refus égaux, aucune empreinte prise au registre |
 | N-SBOM | **sans objet** | aucun générateur n'est employé ; sortie en CycloneDX 1.6, jamais en 1.7 |
 | N-mutations | **non rejoué** | aucune mutation du code Go |
-| E négatif (ajouté) | **rejoué** | après `env` et `injecter`, zip Go puis archive npm altérés sous `deps/` : la construction sans réseau échoue (code 1, puis 253) |
+| E négatif (ajouté) | **rejoué** (`final-temoins-suite-2.txt`) | après `env` et `injecter`, archives **valides au contenu modifié** sous `deps/` (zip refait, tgz recompressé) : la construction sans réseau échoue sur le contrôle contre le verrou, « checksum mismatch » (`go.sum`) puis « EINTEGRITY » (`integrity`). Un premier passage avec des archives seulement corrompues échouait sur leur format, ce qui ne prouvait pas le contrôle |
 
 ## 5. Écrit sans oracle (essayé, non prouvé)
 
@@ -97,7 +100,7 @@ Le **cache** du banc est en lecture seule et donné **aux deux côtés**. Il est
 | Q3 | Premier écart dû au TOML ou à `quote` | **démentie** | TOML et `quote` : 0 écart. Premiers écarts : `Path.resolve()` sur un lien cassé, itération de Python sur un dictionnaire, `KeyError` de Python |
 | Q4 | Port de `yaml_strict` égal sur tous les YAML | **tenue** | 0 écart sur 157 fichiers et leurs altérations |
 | Q5 | sample-app : mêmes chemins et sha256 ; `comparer_fermetures.py` sans écart | **tenue, autre instrument** | 3 fichiers identiques, `fermeture.json` identique octet pour octet ; comparé par sha256 et `cmp`, pas par `comparer_fermetures.py` |
-| Q6 | Trois témoins refusés pareil, aucun fichier altéré | **tenue** | 6 témoins, plus 7 de la section 6, tous tenus |
+| Q6 | Trois témoins refusés pareil, aucun fichier altéré | **tenue** | 6 témoins, plus 7 de la section 6, tous tenus (`final-temoins.txt`, `final-temoins-suite-2.txt`) |
 | Q7 | Mêmes composants ; S n'ajoute que `dependencies` et `scope` | **démentie en partie** | composants identiques ; S ajoute aussi `licenses` |
 | Q8 | `.git.tar` égal octet pour octet | **démentie à la première mesure** | devmajor et devminor vides chez `tarfile`. Corrigé, puis égal ; le test unitaire garde la valeur de l'oracle |
 | Q9 | Arêtes pour npm, pnpm, yarn 1 et 4, cargo, uv, poetry, composer, NuGet, bundler, Maven ; aucune pour pip, generic, rpm, conan ; gomod par `go.mod` | **tenue** | corpus : npm 653, pnpm 26, yarn 6 062, cargo 139, uv 12, poetry 80, composer 780, NuGet 315, bundler 7 756, Maven 1 438, gomod 87 ; pip, generic, rpm, conan : 0 |
