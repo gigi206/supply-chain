@@ -86,6 +86,12 @@ func families(fs []File) map[string]bool {
 
 // Prepare writes the build environment into work (a new or empty directory) for the closure in output.
 func Prepare(output, work string) (*Environment, error) {
+	return PrepareExcept(output, work)
+}
+
+// PrepareExcept is Prepare without the families named in skip (the hermeto front-end writes the rpm repositories itself,
+// with locations relative to each repository).
+func PrepareExcept(output, work string, skip ...string) (*Environment, error) {
 	output, err := filepath.Abs(output)
 	if err != nil {
 		return nil, err
@@ -109,6 +115,9 @@ func Prepare(output, work string) (*Environment, error) {
 		}
 	}
 	famSet := families(fs)
+	for _, x := range skip {
+		delete(famSet, x)
+	}
 	e := &Environment{}
 	deps := filepath.Join(output, "deps")
 	if famSet["gomod"] {

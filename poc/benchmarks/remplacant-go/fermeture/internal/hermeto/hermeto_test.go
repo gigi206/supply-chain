@@ -1,0 +1,152 @@
+package hermeto
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"closure/internal/sbom"
+)
+
+func code(err error) int {
+	var e *exitError
+	if errors.As(err, &e) {
+		return e.code
+	}
+	if err == nil {
+		return 0
+	}
+	return -1
+}
+
+func TestParseInput(t *testing.T) {
+	src := t.TempDir()
+	for _, d := range []string{"web", "sub"} {
+		if err := os.Mkdir(filepath.Join(src, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ok := []struct {
+		in    string
+		types string
+	}{
+		{"gomod", "gomod"},
+		{`{"type": "npm", "path": "web"}`, "npm"},
+		{`[{"type": "gomod"}, {"type": "npm", "path": "web"}]`, "gomod npm"},
+		{`{"packages": [{"type": "x-maven"}], "flags": ["cgo-disable"]}`, "maven"},
+		{`[{"type": "rpm", "include_summary_in_sbom": true, "options": {"dnf": {"baseos": {"gpgcheck": 0}}}}]`, "rpm"},
+		{`[{"type": "gomod"}, {"type": "gomod", "path": "."}]`, "gomod"},
+	}
+	for _, c := range ok {
+		r, err := ParseInput(c.in, src)
+		if err != nil {
+			t.Fatalf("%s: %v", c.in, err)
+		}
+		var l []string
+		for _, p := range r.Packages {
+			l = append(l, p.Type)
+		}
+		if strings.Join(l, " ") != c.types {
+			t.Errorf("%s: types %v", c.in, l)
+		}
+	}
+	refused := []struct {
+		in   string
+		code int
+	}{
+		{`{"type": "gomod", "unknown": 1}`, codeInvalid},
+		{`{"type": "maven"}`, codeInvalid},
+		{`{"type": "gomod", "path": "../x"}`, codeInvalid},
+		{`{"type": "gomod", "path": "absent"}`, codeInvalid},
+		{`{"packages": []}`, codeInvalid},
+		{`{"packages": [{"type": "gomod"}], "flags": ["other"]}`, codeInvalid},
+		{`{"type": "pnpm"}`, codeUnsupported},
+		{`{"type": "rpm", "options": {"ssl": {"client_cert": "c", "client_key": "k"}}}`, codeUnsupported},
+		{`{"type": "rpm", "binary": {"arch": "x86_64"}}`, codeUnsupported},
+		{`[{"type": "gomod"}, {"type": "gomod", "path": ".", "x": 1}]`, codeInvalid},
+		{`{"type": "gomod"`, codeUsage},
+	}
+	for _, c := range refused {
+		if _, err := ParseInput(c.in, src); code(err) != c.code {
+			t.Errorf("%s: code %d (%v), %d expected", c.in, code(err), err, c.code)
+		}
+	}
+}
+
+func TestConfig(t *testing.T) {
+	d := t.TempDir()
+	write := func(s string) string {
+		p := filepath.Join(d, "c.yaml")
+		if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	s, err := readConfig(write("closure:\n  hosts:\n  - dl.rockylinux.org\nhttp:\n  read_timeout: 30\n"))
+	if err != nil || len(s.Hosts) != 1 {
+		t.Fatalf("%v %v", s, err)
+	}
+	for in, c := range map[string]int{
+		"npm:\n  proxy_url: https://proxy.example.org/\n": codeUnsupported,
+		"goproxy_url: https://proxy.example.org\n":        codeUnsupported,
+		"other: 1\n":             codeInvalid,
+		"closure:\n  other: 1\n": codeInvalid,
+	} {
+		if _, err := readConfig(write(in)); code(err) != c {
+			t.Errorf("%q: code %d (%v)", in, code(err), err)
+		}
+	}
+	t.Setenv("HERMETO_NPM__PROXY_URL", "https://proxy.example.org/")
+	if code(checkEnvironment()) != codeUnsupported {
+		t.Error("proxy variable accepted")
+	}
+	t.Setenv("HERMETO_NPM__PROXY_URL", "")
+	if err := checkEnvironment(); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestShellQuoteLikePython(t *testing.T) {
+	for in, out := range map[string]string{"": "''", "/cachi2/output/deps": "/cachi2/output/deps", "-s /a/b.xml": "'-s /a/b.xml'",
+		"it's": `'it'"'"'s'`, "a=b,c:d@e%f+g": "a=b,c:d@e%f+g"} {
+		if got := shellQuote(in); got != out {
+			t.Errorf("%q: %s", in, got)
+		}
+	}
+}
+
+func TestMarkerIsPythonJSON(t *testing.T) {
+	if sbom.HermetoMarker != `{"name": "hermeto:found_by", "value": "hermeto"}` {
+		t.Fatal(sbom.HermetoMarker)
+	}
+}
+
+func TestGenerateEnvFormats(t *testing.T) {
+	o := t.TempDir()
+	c := BuildConfig{Variables: [][2]string{{"B", Placeholder + "/x y"}, {"A", "1"}}}
+	if err := os.WriteFile(filepath.Join(o, ".build-config.json"), c.json(), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	log := func(string, string, ...any) {}
+	env, js := filepath.Join(o, "p.env"), filepath.Join(o, "p.json")
+	if err := cmdGenerateEnv([]string{o, "--for-output-dir", "/cachi2/output", "--output", env}, log); err != nil {
+		t.Fatal(err)
+	}
+	if err := cmdGenerateEnv([]string{o, "--for-output-dir", "/cachi2/output", "-o", js}, log); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(env); string(b) != "export A=1\nexport B='/cachi2/output/x y'\n" {
+		t.Errorf("env: %q", b)
+	}
+	if b, _ := os.ReadFile(js); string(b) != `[{"name": "A", "value": "1"}, {"name": "B", "value": "/cachi2/output/x y"}]`+"\n" {
+		t.Errorf("json: %q", b)
+	}
+	if code(cmdGenerateEnv([]string{o, "-o", filepath.Join(o, "p.txt")}, log)) != codeUnsupported {
+		t.Error("suffix .txt accepted")
+	}
+	if code(cmdGenerateEnv([]string{o, "--for-output-dir", "/a b"}, log)) != codeUnsupported {
+		t.Error("--for-output-dir with a space accepted")
+	}
+}

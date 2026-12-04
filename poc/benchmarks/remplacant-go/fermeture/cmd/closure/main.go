@@ -10,14 +10,25 @@
 //	closure env <output> <work-dir> [--format sh|json]
 //	closure inject <output> <sources> '<packages>'
 //	closure read <sources> '<packages>'
+//	closure hermeto ...  (or the binary named hermeto): Hermeto's command line, for Konflux (internal/hermeto)
 package main
 
 import (
 	"fmt"
 	"os"
+	"path/filepath"
+
+	"closure/internal/hermeto"
 )
 
 func main() {
+	// called as "hermeto" (Konflux's prefetch-dependencies task), or "closure hermeto ...": Hermeto's command line
+	if filepath.Base(os.Args[0]) == "hermeto" {
+		os.Exit(hermeto.Main(os.Args[1:]))
+	}
+	if len(os.Args) > 1 && os.Args[1] == "hermeto" {
+		os.Exit(hermeto.Main(os.Args[2:]))
+	}
 	if len(os.Args) < 2 {
 		usage()
 		os.Exit(64)

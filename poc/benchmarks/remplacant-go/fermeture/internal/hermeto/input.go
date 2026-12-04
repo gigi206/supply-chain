@@ -1,0 +1,293 @@
+// Package hermeto is closure's Hermeto-compatible front-end: the command line Konflux's prefetch-dependencies task runs
+// (konflux-build-cli 5cc0980d calls "hermeto --version", "fetch-deps", "generate-env" and "inject-files"), on top of the
+// tool's own fetch, env and inject, which it does not change. Contract read from Hermeto 0.64.0 (hermeto/interface/cli.py,
+// core/models/input.py, core/models/output.py, core/extras/envfile.py, package_managers/rpm/main.py): see
+// ../../../cadrage-konflux.md.
+package hermeto
+
+import (
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"closure/internal/closure"
+	"closure/internal/common"
+	"closure/internal/format/jsonstrict"
+	"closure/internal/lockfiles"
+	"closure/internal/value"
+)
+
+// exitError is a refusal with Hermeto's exit code (hermeto/core/errors.py).
+type exitError struct {
+	code int
+	msg  string
+}
+
+func (e *exitError) Error() string { return e.msg }
+
+const (
+	codeBase        = 1
+	codeUsage       = 2
+	codeInvalid     = 4
+	codeRejected    = 5
+	codeUnsupported = 8
+)
+
+func fail(code int, format string, a ...any) *exitError {
+	return &exitError{code, strings.TrimSpace(common.Refuse(format, a...).Reason)}
+}
+
+// Request is a decoded fetch-deps input.
+type Request struct {
+	Packages []lockfiles.Package
+	Types    map[string]bool
+	Wheels   bool
+	DNF      *value.Object // options.dnf of the rpm package, written into hermeto.repo by inject-files
+	Summary  bool          // include_summary_in_sbom: hermeto:rpm_summary on rpm components (set by konflux-build-cli)
+}
+
+// allowed lists, per Hermeto type, the keys its input model accepts besides "type" and "path" (extra="forbid").
+var allowed = map[string][]string{
+	"bundler": {"allow_binary", "binary"}, "cargo": nil, "generic": {"lockfile"}, "gomod": nil, "npm": nil,
+	"pip": {"requirements_files", "requirements_build_files", "allow_binary", "binary"}, "pnpm": nil,
+	"rpm": {"include_summary_in_sbom", "options", "binary"}, "yarn": {"workspaces"}, "x-maven": nil, "x-uv": nil,
+}
+
+// types maps a Hermeto type to the tool's.
+var types = map[string]string{"x-maven": "maven", "x-uv": "uv"}
+
+var flags = map[string]bool{"cgo-disable": true, "dev-package-managers": true, "force-gomod-tidy": true, "gomod-vendor": true,
+	"gomod-vendor-check": true}
+
+// ParseInput decodes PKG as Hermeto does (cli.py, l. 344-397): a path to a file is read first; text starting with "{" or
+// "[" is JSON (an object with "packages", another object, or a list); anything else is a bare type.
+func ParseInput(pkg, source string) (*Request, error) {
+	t := pkg
+	if common.IsRegularFile(pkg) {
+		b, err := os.ReadFile(pkg)
+		if err != nil {
+			return nil, fail(codeInvalid, "%v", err)
+		}
+		t = string(b)
+	}
+	var top *value.Object
+	if s := strings.TrimLeft(t, " \t\r\n"); strings.HasPrefix(s, "{") || strings.HasPrefix(s, "[") {
+		v, err := jsonstrict.Unmarshal([]byte(t))
+		if err != nil {
+			return nil, fail(codeUsage, "input is not valid JSON: %v", err)
+		}
+		switch x := v.(type) {
+		case *value.Object:
+			if x.A("packages") {
+				top = x
+			} else {
+				top = value.Of("packages", []any{x})
+			}
+		case []any:
+			top = value.Of("packages", x)
+		default:
+			return nil, fail(codeInvalid, "input: object or list expected")
+		}
+	} else {
+		top = value.Of("packages", []any{value.Of("type", t)})
+	}
+	for _, k := range top.Keys() {
+		if k != "packages" && k != "flags" {
+			return nil, fail(codeInvalid, "input: unexpected key %s", k)
+		}
+	}
+	if fl, ok := top.Lookup("flags"); ok {
+		l, ok := fl.([]any)
+		if !ok {
+			return nil, fail(codeInvalid, "input: flags must be a list")
+		}
+		for _, f := range l {
+			s, ok := f.(string)
+			if !ok || !flags[strings.TrimSpace(s)] {
+				return nil, fail(codeInvalid, "input: unknown flag %v", f)
+			}
+		}
+	}
+	l, ok := top.Get("packages").([]any)
+	if !ok || len(l) == 0 {
+		return nil, fail(codeInvalid, "input: at least one package is required")
+	}
+	r := &Request{Types: map[string]bool{}}
+	seen := map[string]string{}
+	var out []any
+	for _, x := range l {
+		o, ok := x.(*value.Object)
+		if !ok {
+			return nil, fail(codeInvalid, "input: package must be an object")
+		}
+		typ, _ := o.Get("type").(string)
+		keys, ok := allowed[typ]
+		if !ok {
+			return nil, fail(codeInvalid, "input: requested backend type %q is not one of bundler, cargo, generic, gomod, npm, pip, pnpm, rpm, yarn, x-maven, x-uv", typ)
+		}
+		for _, k := range o.Keys() {
+			if k != "type" && k != "path" && !common.A(keys, k) {
+				return nil, fail(codeInvalid, "input: %s: unexpected key %s", typ, k)
+			}
+		}
+		path := "."
+		if p, ok := o.Lookup("path"); ok {
+			s, ok := p.(string)
+			if !ok || filepath.IsAbs(s) || common.A(strings.Split(filepath.ToSlash(s), "/"), "..") {
+				return nil, fail(codeInvalid, "input: %s: path must be relative, without \"..\"", typ)
+			}
+			path = s
+		}
+		if _, err := common.Within(source, path); err != nil || !common.IsDirectory(filepath.Join(source, path)) {
+			return nil, fail(codeInvalid, "input: %s: path %s is not a directory of the sources", typ, path)
+		}
+		key := typ + "\x00" + filepath.Clean(path)
+		// compared as Hermeto's models are: path normalised, absent keys at their default
+		norm := value.NewObject()
+		for _, k := range o.Keys() {
+			norm.Add(k, o.Get(k))
+		}
+		norm.Set("path", filepath.Clean(path))
+		self := string(jsonstrict.Marshal(norm, jsonstrict.Options{SortKeys: true}))
+		if prev, ok := seen[key]; ok {
+			if prev != self {
+				return nil, fail(codeInvalid, "input: %s at %s given twice with different options", typ, path)
+			}
+			continue
+		}
+		seen[key] = self
+		p := value.Of("type", typ, "path", path)
+		if t, ok := types[typ]; ok {
+			p.Set("type", t)
+		}
+		switch typ {
+		case "pnpm":
+			// measured on 04/12/2026 (verdicts-e-types.md): pnpm 12 takes neither a file: registry nor archives named in the
+			// lockfile; serving it needs an HTTP registry, which the tool does not provide (owner's decision pending)
+			return nil, fail(codeUnsupported, "pnpm: not served by closure (pnpm needs an HTTP registry during the build)")
+		case "pip":
+			for _, k := range []string{"requirements_files", "requirements_build_files"} {
+				if v, ok := o.Lookup(k); ok {
+					p.Add(k, v)
+				}
+			}
+			if wheels(o) {
+				r.Wheels = true
+			}
+		case "bundler":
+			if wheels(o) {
+				return nil, fail(codeUnsupported, "bundler: binary gems are not served by closure")
+			}
+		case "yarn":
+			if v, ok := o.Lookup("workspaces"); ok {
+				p.Add("workspaces", v)
+			}
+		case "generic":
+			if v, ok := o.Lookup("lockfile"); ok && v != "artifacts.lock.yaml" {
+				return nil, fail(codeUnsupported, "generic: only the default lockfile (artifacts.lock.yaml) is read")
+			}
+		case "rpm":
+			switch o.Get("include_summary_in_sbom") {
+			case true, "true", "True", "1":
+				r.Summary = true
+			case nil, false, "false", "False", "0":
+			default:
+				return nil, fail(codeInvalid, "input: rpm: include_summary_in_sbom must be a boolean")
+			}
+			if b, ok := o.Lookup("binary"); ok {
+				bo, _ := b.(*value.Object)
+				if bo == nil || bo.Len() != 1 || bo.Get("arch") != ":all:" {
+					return nil, fail(codeUnsupported, "rpm: architecture filters are not supported")
+				}
+			}
+			if v, ok := o.Lookup("options"); ok {
+				opts, ok := v.(*value.Object)
+				if !ok {
+					return nil, fail(codeInvalid, "input: rpm: options must be an object")
+				}
+				for _, k := range opts.Keys() {
+					switch k {
+					case "dnf":
+						d, ok := opts.Get(k).(*value.Object)
+						if !ok {
+							return nil, fail(codeInvalid, "input: rpm: options.dnf must be an object")
+						}
+						r.DNF = d
+					case "ssl":
+						if opts.Get(k) != nil {
+							return nil, fail(codeUnsupported, "rpm: options.ssl (client certificates) is not supported by closure")
+						}
+					default:
+						return nil, fail(codeInvalid, "input: rpm: options: unexpected key %s", k)
+					}
+				}
+			}
+		}
+		r.Types[typ] = true
+		out = append(out, p)
+	}
+	ps, err := lockfiles.ReadPackages(string(jsonstrict.Marshal(out, jsonstrict.Options{})))
+	if err != nil {
+		return nil, fail(codeInvalid, "%v", err)
+	}
+	r.Packages = ps
+	return r, nil
+}
+
+// wheels says whether binary artifacts are requested (allow_binary, or a binary filter).
+func wheels(o *value.Object) bool {
+	if b, ok := o.Get("allow_binary").(bool); ok && b {
+		return true
+	}
+	return o.A("binary") && o.Get("binary") != nil
+}
+
+// supplements reads the supplement file of each package (closure-supplement.json next to its lockfile, decision of the
+// owner of 04/12/2026): digests reviewed with the lockfile, in the same commit.
+func supplements(source string, ps []lockfiles.Package) (map[string]common.Digests, []string, error) {
+	r := map[string]common.Digests{}
+	var used []string
+	dirs := map[string]bool{}
+	for _, p := range ps {
+		dirs[filepath.Join(source, p.Path)] = true
+	}
+	var l []string
+	for d := range dirs {
+		l = append(l, d)
+	}
+	sort.Strings(l)
+	for _, d := range l {
+		f := filepath.Join(d, SupplementName)
+		if !common.IsRegularFile(f) {
+			continue
+		}
+		s, err := closure.ReadSupplement(f)
+		if err != nil {
+			return nil, nil, err
+		}
+		for k, v := range s {
+			if old, ok := r[k]; ok && !sameDigests(old, v) {
+				return nil, nil, fail(codeInvalid, "%s: %s given with different digests by two supplements", SupplementName, k)
+			}
+			r[k] = v
+		}
+		used = append(used, f)
+	}
+	return r, used, nil
+}
+
+// SupplementName is the fixed name of a package's supplement in the sources.
+const SupplementName = "closure-supplement.json"
+
+func sameDigests(a, b common.Digests) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}

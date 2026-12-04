@@ -1,0 +1,357 @@
+package hermeto
+
+import (
+	"bytes"
+	"compress/gzip"
+	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"closure/internal/closure"
+	"closure/internal/common"
+	"closure/internal/digest"
+	"closure/internal/environment"
+	"closure/internal/format/jsonstrict"
+	"closure/internal/lockfiles"
+	"closure/internal/network"
+	"closure/internal/rpm"
+	"closure/internal/value"
+)
+
+// Placeholder is replaced by --for-output-dir in .build-config.json (literally, once: nothing else is substituted).
+const Placeholder = "${output_dir}"
+
+// envDir is the work directory of the tool's env inside the output.
+const envDir = "closure-env"
+
+// safePath: the output directory and --for-output-dir must need no escaping in a file: URL, XML, TOML or shell, so that
+// replacing one by the other in every file is exact (the Konflux task uses /var/workdir/cachi2/output and /cachi2/output).
+var safePath = regexp.MustCompile(`^/[A-Za-z0-9._/-]*$`)
+
+// BuildConfig is .build-config.json: Hermeto's schema; the values hold Placeholder where the output directory goes.
+type BuildConfig struct {
+	Variables [][2]string
+	Files     [][2]string // (absolute path, template)
+	DNF       *value.Object
+}
+
+func (c BuildConfig) json() []byte {
+	vs := []any{}
+	for _, v := range c.Variables {
+		vs = append(vs, value.Of("name", v[0], "value", v[1]))
+	}
+	fs := []any{}
+	for _, f := range c.Files {
+		fs = append(fs, value.Of("abspath", f[0], "template", f[1]))
+	}
+	o := value.Of("environment_variables", vs, "project_files", fs)
+	if c.DNF != nil {
+		o.Add("options", value.Of("rpm", value.Of("dnf", c.DNF)))
+	}
+	return jsonstrict.Marshal(o, jsonstrict.Options{Indent: 2})
+}
+
+func readBuildConfig(output string) (BuildConfig, error) {
+	var c BuildConfig
+	t, err := common.Text(filepath.Join(output, ".build-config.json"))
+	if err != nil {
+		return c, fail(codeBase, "%v", err)
+	}
+	v, err := jsonstrict.Unmarshal([]byte(t))
+	if err != nil {
+		return c, fail(codeBase, ".build-config.json: %v", err)
+	}
+	o, ok := v.(*value.Object)
+	if !ok {
+		return c, fail(codeBase, ".build-config.json: object expected")
+	}
+	vs, _ := o.Get("environment_variables").([]any)
+	for _, x := range vs {
+		e, _ := x.(*value.Object)
+		n, ok1 := e.Get("name").(string)
+		val, ok2 := e.Get("value").(string)
+		if e == nil || !ok1 || !ok2 {
+			return c, fail(codeBase, ".build-config.json: unreadable variable")
+		}
+		c.Variables = append(c.Variables, [2]string{n, val})
+	}
+	fs, _ := o.Get("project_files").([]any)
+	for _, x := range fs {
+		e, _ := x.(*value.Object)
+		p, ok1 := e.Get("abspath").(string)
+		t, ok2 := e.Get("template").(string)
+		if e == nil || !ok1 || !ok2 || !filepath.IsAbs(p) {
+			return c, fail(codeBase, ".build-config.json: unreadable project file")
+		}
+		c.Files = append(c.Files, [2]string{p, t})
+	}
+	if opts, ok := o.Get("options").(*value.Object); ok {
+		if r, ok := opts.Get("rpm").(*value.Object); ok {
+			c.DNF, _ = r.Get("dnf").(*value.Object)
+		}
+	}
+	return c, nil
+}
+
+// FetchDeps runs the closure for the request and prepares, once, everything the later commands need.
+func FetchDeps(req *Request, source, output, sbomType string, settings closure.Settings, log logFunc) error {
+	if !safePath.MatchString(output) {
+		return fail(codeUnsupported, "output directory %s: only [A-Za-z0-9._/-] are supported", output)
+	}
+	sup, used, err := supplements(source, req.Packages)
+	if err != nil {
+		return err
+	}
+	for _, f := range used {
+		log("INFO", "supplement read: %s", f)
+	}
+	opts := closure.Options{Supplement: sup, Wheels: req.Wheels, Settings: settings, Date: date()}
+	opts.Net = network.New(settings.Hosts)
+	if c := os.Getenv("CLOSURE_CACHE"); c != "" {
+		// the tool's read-only cache (closure fetch --cache): every file read from it passes the same checks
+		log("INFO", "read-only cache: %s", c)
+		opts.Net = network.WithCache{Downloader: opts.Net, Dir: c}
+	}
+	r, err := closure.Fetch(source, output, req.Packages, opts)
+	if err != nil {
+		return fail(codeRejected, "%v", err)
+	}
+	// the tool's own SBOMs are renamed first: bom.json is only ever Hermeto's, and is absent after a refusal
+	for _, x := range [][2]string{{"bom.json", "closure.bom.cdx.json"}, {"bom.spdx.json", "closure.bom.spdx.json"}} {
+		if err := os.Rename(filepath.Join(output, x[0]), filepath.Join(output, x[1])); err != nil {
+			return err
+		}
+	}
+	if n := len(r.F.Refusal); n > 0 {
+		rs := append([]closure.RefusalPurl(nil), r.F.Refusal...)
+		sort.Slice(rs, func(i, j int) bool { return rs[i].Purl+rs[i].Reason < rs[j].Purl+rs[j].Reason })
+		for _, x := range rs {
+			log("ERROR", "refused %s: %s", x.Purl, x.Reason)
+		}
+		return fail(codeRejected, "%d packages refused (see the log and closure.json)", n)
+	}
+	log("INFO", "%d files verified, %d components, %d edges", len(r.F.Files), len(r.Model.Components), len(r.Model.Links))
+	summaries, err := rpmRepodata(output)
+	if err != nil {
+		return err
+	}
+	if req.Summary {
+		for _, c := range r.Model.Components {
+			for _, h := range c.Hashes {
+				if s, ok := summaries[h[1]]; ok && h[0] == "SHA-256" {
+					c.Props = append(c.Props, [2]string{"hermeto:rpm_summary", s})
+					break
+				}
+			}
+		}
+	}
+	bom := r.Model.HermetoCycloneDX()
+	if sbomType == "spdx" {
+		bom = r.Model.HermetoSPDX(opts.Date)
+	}
+	if err := os.WriteFile(filepath.Join(output, "bom.json"), bom, 0o644); err != nil {
+		return err
+	}
+	c, err := prepare(output, source, req)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(output, ".build-config.json"), c.json(), 0o644)
+}
+
+// date is the SBOM creation date: SOURCE_DATE_EPOCH when set, otherwise the clock.
+func date() time.Time {
+	if s := os.Getenv("SOURCE_DATE_EPOCH"); s != "" {
+		var n int64
+		for _, ch := range s {
+			if ch < '0' || ch > '9' {
+				return time.Now()
+			}
+			n = n*10 + int64(ch-'0')
+		}
+		return time.Unix(n, 0)
+	}
+	return time.Now()
+}
+
+// rpmRepodata writes, inside each deps/rpm/<arch>/<repoid>/, the repodata of its verified rpm files with locations
+// relative to the repository (as createrepo_c does for Hermeto's inject-files): nothing in it depends on where the
+// output is mounted. It returns the Summary tag of each rpm, by sha256.
+func rpmRepodata(output string) (map[string]string, error) {
+	summaries := map[string]string{}
+	fs, err := environment.ReadClosure(output)
+	if err != nil {
+		return nil, err
+	}
+	groups := map[[2]string][]rpm.RepoPackage{}
+	for _, f := range fs {
+		parts := strings.Split(f.Path, "/")
+		if len(parts) != 4 || parts[0] != "rpm" || !strings.HasSuffix(parts[3], ".rpm") {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(output, "deps", filepath.FromSlash(f.Path)))
+		if err != nil {
+			return nil, err
+		}
+		if digest.SHA256(b) != f.SHA256 {
+			return nil, fail(codeRejected, "%s: sha256 differs from closure.json", f.Path)
+		}
+		p, err := rpm.Read(b)
+		if err != nil {
+			return nil, fail(codeRejected, "%s: %v", f.Path, err)
+		}
+		summaries[f.SHA256] = p.Summary
+		k := [2]string{parts[1], parts[2]}
+		groups[k] = append(groups[k], rpm.RepoPackage{Package: p, Href: parts[3], SHA256: f.SHA256, Size: int64(len(b))})
+	}
+	for k, pkgs := range groups {
+		if err := rpm.WriteRepodata(filepath.Join(output, "deps", "rpm", k[0], k[1]), pkgs, ""); err != nil {
+			return nil, err
+		}
+	}
+	return summaries, nil
+}
+
+// prepare runs the tool's env (all families but rpm) into <output>/closure-env and its lockfile injection on copies, then
+// turns every occurrence of the output directory into Placeholder: in variables, and in text files, which become project
+// files written by inject-files. A binary or compressed file holding the output directory refuses the run.
+func prepare(output, source string, req *Request) (BuildConfig, error) {
+	var c BuildConfig
+	c.DNF = req.DNF
+	work := filepath.Join(output, envDir)
+	e, err := environment.PrepareExcept(output, work, "rpm")
+	if err != nil {
+		return c, fail(codeRejected, "env: %v", err)
+	}
+	for _, u := range e.Uncovered {
+		if !strings.HasPrefix(u, "npm: ") && !strings.HasPrefix(u, "files: ") {
+			return c, fail(codeUnsupported, "env: %s", u)
+		}
+	}
+	seen := map[string]string{}
+	for _, v := range e.Variables {
+		if strings.Contains(v[1], Placeholder) {
+			return c, fail(codeBase, "variable %s already holds %s", v[0], Placeholder)
+		}
+		val := strings.ReplaceAll(v[1], output, Placeholder)
+		if old, ok := seen[v[0]]; ok && old != val {
+			return c, fail(codeBase, "variable %s set twice with different values", v[0])
+		}
+		seen[v[0]] = val
+	}
+	for k, v := range seen {
+		c.Variables = append(c.Variables, [2]string{k, v})
+	}
+	sort.Slice(c.Variables, func(i, j int) bool { return c.Variables[i][0] < c.Variables[j][0] })
+	// files written by env
+	err = filepath.WalkDir(work, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.Type()&fs.ModeSymlink != 0 {
+			t, err := os.Readlink(p)
+			if err != nil {
+				return err
+			}
+			if strings.Contains(t, output) {
+				return fail(codeBase, "%s: link into the output directory", p)
+			}
+			return nil
+		}
+		if !d.Type().IsRegular() {
+			return nil
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		if strings.HasSuffix(p, ".gz") {
+			if z, err := gzip.NewReader(bytes.NewReader(b)); err == nil {
+				if u, err := io.ReadAll(z); err == nil && bytes.Contains(u, []byte(output)) {
+					return fail(codeBase, "%s: compressed file holding the output directory", p)
+				}
+			}
+		}
+		if !bytes.Contains(b, []byte(output)) {
+			return nil
+		}
+		if !utf8.Valid(b) || bytes.IndexByte(b, 0) >= 0 {
+			return fail(codeBase, "%s: binary file holding the output directory", p)
+		}
+		if bytes.Contains(b, []byte(Placeholder)) {
+			return fail(codeBase, "%s already holds %s", p, Placeholder)
+		}
+		c.Files = append(c.Files, [2]string{p, strings.ReplaceAll(string(b), output, Placeholder)})
+		return nil
+	})
+	if err != nil {
+		return c, err
+	}
+	// lockfiles rewritten by the tool's inject, on copies: the sources are changed by inject-files only, as with Hermeto
+	files, err := injectCopies(output, source, req.Packages)
+	if err != nil {
+		return c, err
+	}
+	c.Files = append(c.Files, files...)
+	sort.Slice(c.Files, func(i, j int) bool { return c.Files[i][0] < c.Files[j][0] })
+	return c, nil
+}
+
+func injectCopies(output, source string, ps []lockfiles.Package) ([][2]string, error) {
+	var sel []lockfiles.Package
+	for _, p := range ps {
+		if p.Type == "npm" || p.Type == "yarn" {
+			sel = append(sel, p)
+		}
+	}
+	if len(sel) == 0 {
+		return nil, nil
+	}
+	tmp := filepath.Join(output, ".closure-inject")
+	defer os.RemoveAll(tmp)
+	for _, p := range sel {
+		for _, n := range []string{"package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "package.json"} {
+			f := filepath.Join(source, p.Path, n)
+			if !common.IsRegularFile(f) {
+				continue
+			}
+			b, err := os.ReadFile(f)
+			if err != nil {
+				return nil, err
+			}
+			d := filepath.Join(tmp, p.Path)
+			if err := os.MkdirAll(d, 0o755); err != nil {
+				return nil, err
+			}
+			if err := os.WriteFile(filepath.Join(d, n), b, 0o644); err != nil {
+				return nil, err
+			}
+		}
+	}
+	is, err := environment.Inject(output, tmp, sel)
+	if err != nil {
+		return nil, fail(codeRejected, "inject: %v", err)
+	}
+	var r [][2]string
+	for _, x := range is {
+		b, err := os.ReadFile(x.File)
+		if err != nil {
+			return nil, err
+		}
+		rel, err := filepath.Rel(tmp, x.File)
+		if err != nil {
+			return nil, err
+		}
+		if bytes.Contains(b, []byte(Placeholder)) {
+			return nil, fail(codeBase, "%s already holds %s", rel, Placeholder)
+		}
+		r = append(r, [2]string{filepath.Join(source, rel), strings.ReplaceAll(string(b), output, Placeholder)})
+	}
+	return r, nil
+}
