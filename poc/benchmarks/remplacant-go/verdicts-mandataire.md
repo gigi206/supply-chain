@@ -95,4 +95,4 @@ source locale, sans vérifier que le chemin reste dans le projet. Sur le même v
 | X6 | aucune URL du mandataire côté construction | conforme |
 | X7 | mobster accepte | conforme |
 | X8 | variables seulement avec les deux réglages | conforme |
-| X9 | rejeu entier | voir ci-dessous |
+| X9 | rejeu entier | conforme : rejeu final sur `9ec7797f`, de 20:09:28Z à 20:32:37Z, binaire `318467f3` ([resultats/rejeu-final-10.log](resultats/rejeu-final-10.log)). Comparé au rejeu 9 (heures et dossiers neutralisés), il ne change qu'en trois points attendus : le témoin `proxy` devenu `proxy-identifiant`, les lignes du nouveau banc (X1 à X8 comme ci-dessus, X5 10 sur 10), et les commits des sources de banc recréées à chaque passage. Pièce R et autres bancs inchangés |
