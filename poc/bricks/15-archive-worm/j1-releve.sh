@@ -6,6 +6,9 @@
 #   seaweedfs  santé de seaweedfs/seaweedfs (mêmes lectures, releases et pièces) ; à la dernière release : fichiers de
 #              weed/s3api dont le chemin cite lock, retention ou legal hold, et leurs lignes COMPLIANCE, GOVERNANCE ou bypass ;
 #              présence d'un wiki (has_wiki) et pages de documentation du dépôt qui citent l'Object Lock
+#   complement  (ajouté après le premier passage, même accord, mêmes hôtes, mêmes dépôts) : Ceph à l'étiquette vX.2.Z la plus
+#              haute (Object Lock, manuel de radosgw-admin, recommandations matérielles, journal des opérations de RGW) ;
+#              SeaweedFS (commandes d'effacement de weed shell, glog du code de rétention, mémoire dans le README)
 #   Auteurs et fusionneurs COMPTÉS, jamais nommés. Hôtes joints : api.securityscorecards.dev (curl sans -L, par
 #   tools/health/scorecard.sh) et api.github.com (gh sans GITHUB_TOKEN, avec les identifiants enregistrés de gh : les requêtes
 #   partent sous le compte GitHub du propriétaire). Rien n'est installé ni exécuté depuis l'extérieur ; les réponses brutes
@@ -105,6 +108,33 @@ etape_seaweedfs() {
     | compter "$r" "$t" 'COMPLIANCE|GOVERNANCE|bypass' 4
   echo "documentation du dépôt (md, rst) dont le chemin cite lock, retention ou worm :"
   grep -iE '\.(md|rst)$' "$T/seaweedfs-arbre.txt" | grep -iE 'lock|retention|worm' | head -10 | sed 's/^/  /'
+}
+
+etape_complement() { # complément (mêmes hôtes, mêmes dépôts) : items 2 et 3 du J1 proposé, pages trouvées par chemin
+  local r=ceph/ceph t d s
+  t=$(grep -E '^v[0-9]+\.2\.[0-9]+$' "$T/ceph-etiquettes.txt" | sort -V | tail -1)
+  echo "## Ceph, étiquette vX.2.Z la plus haute : $t (commit $(gh api "repos/$r/commits/$t" --jq '.sha[0:12]'))"
+  echo "Q1 : objectops.rst à $t, lignes COMPLIANCE ou GOVERNANCE"
+  echo doc/radosgw/s3/objectops.rst | compter "$r" "$t" 'COMPLIANCE|GOVERNANCE' 4
+  s=$(gh api "repos/$r/git/trees/$(gh api "repos/$r/commits/$t" --jq .commit.tree.sha)" --jq '.tree[] | select(.path == "doc") | .sha')
+  gh api "repos/$r/git/trees/$s?recursive=1" --jq '(.truncated | tostring), (.tree[] | select(.type == "blob") | "doc/" + .path)' > "$T/ceph-doc.txt"
+  echo "arbre de doc/ à $t : $(($(wc -l < "$T/ceph-doc.txt") - 1)) fichiers ; tronqué : $(head -1 "$T/ceph-doc.txt")"
+  sed -i 1d "$T/ceph-doc.txt"
+  echo "Q2 : pages dont le chemin cite radosgw-admin ; lignes rm, purge, bypass, lock, retention, compliance"
+  grep -E 'radosgw-admin.*\.rst$' "$T/ceph-doc.txt" | head -5 | compter "$r" "$t" '(object|bucket) rm|purge|bypass|lock|retention|compliance' 12
+  echo "Q3 : pages dont le chemin cite hardware ; lignes memory, RAM, GB, GiB"
+  grep -iE 'hardware.*\.rst$' "$T/ceph-doc.txt" | head -5 | compter "$r" "$t" 'memory|\bRAM\b|[0-9] ?GB|[0-9] ?GiB' 10
+  echo "Q4 : pages de doc/radosgw dont le chemin cite log ; lignes ops log, http_status, status"
+  grep -E '^doc/radosgw/.*log.*\.rst$' "$T/ceph-doc.txt" | head -8 | compter "$r" "$t" 'ops.?log|http_status|"status"' 6
+  echo "## SeaweedFS (arbre de la dernière release, en cache)"
+  echo "Q5 : commandes de weed/shell dont le chemin cite delete, rm, remove, bucket ou s3 (hors tests) : $(grep -E '^weed/shell/command_.*(delete|_rm|remove|bucket|s3).*\.go$' "$T/seaweedfs-arbre.txt" | grep -vc '_test\.go$')"
+  t=$(gh api "repos/seaweedfs/seaweedfs/releases/latest" --jq '.tag_name')
+  grep -E '^weed/shell/command_.*(delete|_rm|remove|bucket|s3).*\.go$' "$T/seaweedfs-arbre.txt" | grep -v '_test\.go$' | head -15 \
+    | compter seaweedfs/seaweedfs "$t" 'lock|retention|compliance' 4
+  echo "Q6 : s3api_object_retention.go et object_lock_utils.go, lignes glog"
+  printf '%s\n' weed/s3api/s3api_object_retention.go weed/s3api/object_lock_utils.go | compter seaweedfs/seaweedfs "$t" 'glog\.' 8
+  echo "Q7 : README.md, lignes memory, RAM, GB"
+  echo README.md | compter seaweedfs/seaweedfs "$t" 'memory|\bRAM\b|[0-9] ?GB' 8
 }
 
 for e in "$@"; do
