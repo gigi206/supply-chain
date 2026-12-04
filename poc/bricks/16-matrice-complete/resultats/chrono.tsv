@@ -28,3 +28,5 @@
 16 J3 rectification finale	2026-12-04T23:22:36Z	écarts de la reprise, relecture après d8817cea, R4 ramenée à « non établi »
 16 grille verdict-j3	2026-12-04T23:29:33Z	grille écrite à sec (debuerreotype, amorce de bookworm), cadrage relu par le conseiller avant l'écriture
 16 grille verdict-j3 rectifiée	2026-12-04T23:31:40Z	relecture du conseiller après 3e5abbda : questions en deux envois, justification de la question 1 corrigée, critères du doc 04 complétés (maturité, CVE, CLA)
+16 verdict debuerreotype réponse du propriétaire	2026-12-04T23:32:16Z	« Risqué au 09/12 (Reco.) », heure du résultat de la question dans le journal de la session, tronquée à la seconde
+16 verdict debuerreotype inscrit	2026-12-04T23:32:22Z	doc 04, ligne 137, en place ; README de la 16, docs/03 ligne 41, grille

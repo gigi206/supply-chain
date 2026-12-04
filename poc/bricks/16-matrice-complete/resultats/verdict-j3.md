@@ -2,7 +2,7 @@
 
 Écrite le 04/12/2026, à partir de 23:28:44Z, après le « continue » du propriétaire, lu comme « préparer à sec la grille ». **Lecture locale seulement** : dépôt et journaux archivés. Aucune requête externe, aucune lecture dans Zot, sur une VM ou dans le cluster. Le conseiller a relu le cadrage **avant l'écriture**.
 
-**Statut** : aucun verdict inscrit au doc 04. Cette grille prépare deux questions, posées en deux envois : le verdict de debuerreotype au doc 04 d'abord, puis l'amorce de bookworm (à sec), après la réponse, car sa recommandation dépend du verdict. Les trois autres images viennent ensuite, chacune sous sa question.
+**Statut** : question 1 répondue, « Risqué au 09/12 (Reco.) », verbatim, réponse reçue à 2026-12-04T23:32:16Z (heure du résultat de la question dans le journal de la session, tronquée à la seconde) ; inscrit en place au doc 04, ligne 137, à 2026-12-04T23:32:22Z. Question 2 pas encore posée. Cette grille prépare deux questions, posées en deux envois : le verdict de debuerreotype au doc 04 d'abord, puis l'amorce de bookworm (à sec), après la réponse, car sa recommandation dépend du verdict. Les trois autres images viennent ensuite, chacune sous sa question.
 
 ## debuerreotype : grille du doc 04 (§1), à la lettre
 

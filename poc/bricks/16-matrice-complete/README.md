@@ -111,4 +111,6 @@ Après le « continue » du propriétaire. La relecture du conseiller a eu lieu 
 - **CentOS Stream** : le geste n'a pas été fait. Le script demandait un digest de config tronqué (faute de recopie, trouvée par la relecture du conseiller après d5fb2964), et son 404 ne mesure rien. Reprise faite (« Reprendre G2 (Reco.) », 23:18:41Z ; quay.io et cdn01.quay.io) : 6 étiquettes (« CentOS Stream 10 Base Image », vendeur CentOS, Buildah 1.45.2), aucune ne nomme de dépôt source. L'amont reste inconnu.
 - **AlmaLinux sur quay.io** : lu à la reprise, 0 étiquette ; l'image ne dit rien de son origine. Si elle a le même contenu que `docker.io/library/almalinux:9`, ce n'est pas établi.
 
-Aucun verdict n'est posé. La suite est une grille, puis une question par verdict.
+Aucun verdict n'est posé par J3. La suite est une grille, puis une question par verdict.
+
+**Verdict de debuerreotype inscrit** ([grille](resultats/verdict-j3.md), relue par le conseiller avant l'écriture et après `3e5abbda`) : « Risqué au 09/12 (Reco.) », réponse du propriétaire à 2026-12-04T23:32:16Z ; inscrit en place au doc 04, ligne 137. Debuerreotype est « Risqué » le 09/12/2026 sans pondération ; seul un relevé montrant une nouvelle release le lèverait. Aucune image de debuerreotype n'est prise pour un nouvel usage. L'amorce trixie des 06 et 07d n'est pas modifiée : son plan de sortie est à décider à part. Question suivante : l'amorce de bookworm pour A (à sec).
