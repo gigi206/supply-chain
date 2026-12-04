@@ -69,6 +69,7 @@ bash "$BANC/konflux_yarn.sh" "$D/bin-hermeto" "$D/konflux/yarn" 2>&1 | tee "$D/k
 bash "$BANC/yarn_canaris.sh" "$D/bin/closure" "$D/konflux/yarn-canaris" 2>&1 | tee "$D/yarn-canaris.txt"
 bash "$BANC/konflux_generic.sh" "$D/bin-hermeto" "$D/konflux/generic" 2>&1 | tee "$D/konflux-generic.txt"
 bash "$BANC/konflux_temoins.sh" "$D/bin-hermeto" "$D/konflux/temoins" 2>&1 | tee "$D/konflux-temoins.txt"
+bash "$BANC/konflux_mandataire.sh" "$D/bin-hermeto" "$D/konflux/mandataire" 2>&1 | tee "$D/konflux-mandataire.txt"
 # SPDX et CycloneDX de toutes les sorties
 python3 -I "$BANC/spdx_controle.py" "$SPDX_LISTE" "$D"/f/go-*/bom.spdx.json "$D/deb/bom.spdx.json" "$D/rpm/bom.spdx.json" > "$D/spdx.txt"; tail -1 "$D/spdx.txt"
 n=0; k=0

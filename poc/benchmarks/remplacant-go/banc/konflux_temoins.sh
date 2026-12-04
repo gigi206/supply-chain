@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Témoins de la CLI hermeto de closure, conduite par konflux-build-cli : chaque cas doit faire échouer prefetch-dependencies
 # (code non nul) sans laisser de bom.json ni de .build-config.json utilisables.
-#   proxy    : HERMETO_NPM__PROXY_URL posé (mandataire décidé « à honorer », pas encore fait : refus) ;
+#   proxy-identifiant : HERMETO_GOMOD__PROXY_URL et __PROXY_LOGIN posés (le mandataire est honoré depuis le 04/12/2026, les
+#              identifiants ne le sont pas : refus ; le mandataire lui-même est mesuré par konflux_mandataire.sh) ;
 #   x-uv     : type x-uv (closure n'écrit aucun réglage uv) ;
 #   cle      : clé inconnue dans l'entrée ;
 #   rpm-alt  : un rpm du cache altéré (le cache n'est pas cru : refus au contrôle du verrou).
@@ -29,7 +30,7 @@ lancer() {  # $1 nom, $2 entrée, $3 source, $4 variables en plus
   if [ $r != 0 ] && [ -z "$laisse" ]; then echo "OK $1 : code $r ; $raison"; else echo "KO $1 : code $r ; laissé :$laisse ; $raison"; fi
 }
 SA=$(git rev-parse --show-toplevel)/poc/sample-app
-lancer proxy '[{"type": "gomod"}]' "$SA" "HERMETO_NPM__PROXY_URL=https://proxy.example.org/"
+lancer proxy-identifiant '[{"type": "gomod"}]' "$SA" "HERMETO_GOMOD__PROXY_URL=https://proxy.example.org/ HERMETO_GOMOD__PROXY_LOGIN=u"
 lancer x-uv '[{"type": "x-uv"}]' "$SA" ""
 lancer cle '[{"type": "gomod", "allow_binary": true}]' "$SA" ""
 printf 'closure:\n  hosts:\n  - dl.rockylinux.org\n' > "$W/config.yaml"

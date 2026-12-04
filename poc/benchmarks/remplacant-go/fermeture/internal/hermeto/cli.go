@@ -187,18 +187,20 @@ func cmdFetchDeps(args []string, g globals, log logFunc) error {
 	if sbomType != "cyclonedx" && sbomType != "spdx" {
 		return fail(codeUsage, "--sbom-output-type: cyclonedx or spdx")
 	}
-	if err := checkEnvironment(); err != nil {
-		return err
-	}
-	settings, err := readConfig(g.config)
+	env, err := environProxies()
 	if err != nil {
 		return err
 	}
+	cfg, err := readConfig(g.config)
+	if err != nil {
+		return err
+	}
+	cfg.Proxies = mergeProxies(cfg.Proxies, env)
 	req, err := ParseInput(rest[0], source)
 	if err != nil {
 		return err
 	}
-	return FetchDeps(req, source, output, sbomType, settings, log)
+	return FetchDeps(req, source, output, sbomType, cfg, log)
 }
 
 func valueOr(s, d string) string {

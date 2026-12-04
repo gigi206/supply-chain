@@ -40,7 +40,8 @@ type Component struct {
 	Type                     string
 	URL                      string
 	Licenses                 []string
-	Scope                    string // required | optional | excluded | "" (not stated)
+	Scope                    string   // required | optional | excluded | "" (not stated)
+	Proxy                    []string // registry proxies it was fetched through (Hermeto's bom.json mark only), sorted
 	node                     lockfiles.Node
 }
 

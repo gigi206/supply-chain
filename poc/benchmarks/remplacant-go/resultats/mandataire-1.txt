@@ -1,0 +1,54 @@
+gomod : base code 0 ; remplir code 0 ; mesure (unshare -rn) code 0 ; registry proxy for gomod: https://127.0.0.1:18443/repository/go-proxy/ (requests under https://127.0.0.1:18443/repositor
+  X2 requêtes du mandataire (mesure) :  89 200 
+  X1 89 fichiers sous deps/ ; marqués : 0 sans mandataire, 41 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s)
+npm : base code 0 ; remplir code 0 ; mesure (unshare -rn) code 0 ; registry proxy for npm: https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/repository
+  X2 requêtes du mandataire (mesure) :  474 200 
+  X1 474 fichiers sous deps/ ; marqués : 0 sans mandataire, 474 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s)
+pnpm : base code 0 ; remplir code 0 ; mesure (unshare -rn) code 0 ; registry proxy for pnpm: https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/repositor
+  X2 requêtes du mandataire (mesure) :  522 200 
+  X1 522 fichiers sous deps/ ; marqués : 0 sans mandataire, 522 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s)
+yarn : base code 0 ; remplir code 0 ; mesure (unshare -rn) code 0 ; registry proxy for yarn: https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/repositor
+  X2 requêtes du mandataire (mesure) :  1277 200 
+  X1 1283 fichiers sous deps/ ; marqués : 0 sans mandataire, 661 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s)
+bundler : base code 0 ; remplir code 0 ; mesure (unshare -rn) code 0 ; registry proxy for bundler: https://127.0.0.1:18443/repository/rubygems-proxy/ (requests under https://127.0.0.1:18443/r
+  X2 requêtes du mandataire (mesure) :  86 200 
+  X1 86 fichiers sous deps/ ; marqués : 0 sans mandataire, 86 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s)
+X3 npm : Hermeto code 0 ; Hermeto : 474 marqués sur 475 ; closure : 474 sur 475 ; purls communs 474, marques différentes 0 ; purls d'un seul côté 2 (marqués : 0) ; URL de closure ['https://127.0.0.1:18443/repository/npm-proxy/']
+    seul : pkg:npm/setup-node@7.1.0 []
+    seul : pkg:npm/setup-node@7.1.0?vcs_url=git%2Bhttps://git.example.invalid/hermeto-tests/scenario.git%4030c0e993340c50f1f87843866d18786708b75fce []
+X3 pnpm : Hermeto code 0 ; Hermeto : 522 marqués sur 523 ; closure : 522 sur 523 ; purls communs 522, marques différentes 0 ; purls d'un seul côté 2 (marqués : 0) ; URL de closure ['https://127.0.0.1:18443/repository/npm-proxy/']
+    seul : pkg:npm/%40antfu/ni@30.5.0 []
+    seul : pkg:npm/%40antfu/ni@30.5.0?vcs_url=git%2Bhttps://git.example.invalid/hermeto-tests/scenario.git%40d9049e55f2b68d6a1a6baac4ff633d00dc4e3115 []
+X3 bundler : Hermeto code 0 ; Hermeto : 83 marqués sur 84 ; closure : 86 sur 87 ; purls communs 83, marques différentes 0 ; purls d'un seul côté 5 (marqués : 3) ; URL de closure ['https://127.0.0.1:18443/repository/rubygems-proxy/']
+    seul : pkg:gem/nokogiri@1.19.4?platform=arm64-darwin ['https://127.0.0.1:18443/repository/rubygems-proxy/']
+    seul : pkg:gem/nokogiri@1.19.4?platform=x86_64-darwin ['https://127.0.0.1:18443/repository/rubygems-proxy/']
+    seul : pkg:gem/nokogiri@1.19.4?platform=x86_64-linux-gnu ['https://127.0.0.1:18443/repository/rubygems-proxy/']
+    seul : pkg:gem/propshaft@1.3.2 []
+X3 gomod : Hermeto code 0 ; Hermeto : 139 marqués sur 353 ; closure : 41 sur 42 ; purls communs 0, marques différentes 0 ; purls d'un seul côté 395 (marqués : 180) ; URL de closure ['https://127.0.0.1:18443/repository/go-proxy/']
+    seul : pkg:golang/bufio?type=package []
+    seul : pkg:golang/bytes?type=package []
+    seul : pkg:golang/cmp?type=package []
+    seul : pkg:golang/compress/flate?type=package []
+X3 pnpm SPDX : closure code 0 ; Hermeto code 0 ; Hermeto : 522 marqués sur 523 ; closure : 522 sur 523 ; purls communs 522, marques différentes 0 ; purls d'un seul côté 2 (marqués : 0) ; URL de closure ['https://127.0.0.1:18443/repository/npm-proxy/']
+    seul : pkg:npm/%40antfu/ni@30.5.0 []
+    seul : pkg:npm/%40antfu/ni@30.5.0?vcs_url=git%2Bhttps://git.example.invalid/hermeto-tests/scenario.git%40d9049e55f2b68d6a1a6baac4ff633d00dc4e3115 []
+X4/X8 gomod sans-go : code 0 ; variables passées : 0 ; 89 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X4/X8 gomod interdite : code 0 ; variables passées : 0 ; Not using package registry proxy because allow-package-registry-proxy 89 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X4/X8 gomod parametre-false : code 0 ; variables passées : 0 ; Not using package registry proxy because enable-package-registry-proxy 89 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X5 OK altere : code 5 ; ERROR refused pkg:npm/typescript@6.0.3: sha512 digest mismatch: expected cb64efbb14993c3c906a4905…, got 4ca7bc099e9389e9fbe2c14d…
+X5 OK redirige : code 5 ; ERROR refused pkg:npm/typescript@6.0.3: redirect outside the reviewed list from https://127.0.0.1:18443/repository/npm-proxy/typescript/-/typescript-6
+X5 OK identifiant : code 8 ; ERROR HERMETO_PNPM__PROXY_LOGIN: proxy credentials are not supported by closure
+X5 OK url-identifiants : code 8 ; ERROR pnpm proxy "https://u:p@127.0.0.1:18443/repository/npm-proxy/": credentials in the URL are refused
+X5 OK http : code 8 ; ERROR pnpm proxy "http://127.0.0.1:18443/repository/npm-proxy/": https only
+X5 OK liste-gomod : code 8 ; ERROR gomod proxy "https://127.0.0.1:18443/repository/go-proxy/,direct": one proxy URL alone is supported (no list, no direct)
+X5 OK pip : code 8 ; ERROR pip: the registry proxy https://127.0.0.1:18443/repository/pypi-proxy/simple/ is not served by closure yet; refused rather than fetched directly
+X5 OK cargo : code 8 ; ERROR cargo: the registry proxy https://127.0.0.1:18443/repository/cargo-proxy/ is not served by closure yet; refused rather than fetched directly
+X5 requêtes servies par les témoins altere et redirige :  1043 200 1 302 
+X7 mobster cdx : code 0 ; 0 lignes error/warning ; marques gardées : 522
+X7 mobster spdx : code 0 ; 0 lignes error/warning ; marques gardées : 528
+fin code 0 2026-12-04T19:57:49Z

@@ -81,6 +81,14 @@ func (m *Model) HermetoCycloneDX() []byte {
 		if len(c.Licenses) > 0 {
 			o.Add("licenses", cdxLicenses(c.Licenses))
 		}
+		if len(c.Proxy) > 0 {
+			// Hermeto's mark of a registry proxy (models/sbom.py: PROXY_REF_TYPE, PROXY_COMMENT)
+			var rs []any
+			for _, p := range c.Proxy {
+				rs = append(rs, value.Of("url", p, "type", "distribution", "comment", "proxy URL"))
+			}
+			o.Add("externalReferences", rs)
+		}
 		comps = append(comps, o)
 	}
 	b := value.Of("bomFormat", "CycloneDX", "components", comps,
@@ -142,6 +150,9 @@ func (m *Model) HermetoSPDX(date time.Time) []byte {
 			dl = c.URL
 		}
 		o.Add("downloadLocation", dl)
+		if len(c.Proxy) > 0 {
+			o.Add("sourceInfo", strings.Join(c.Proxy, ";")) // Hermeto: the proxy URLs, sorted, joined by ";"
+		}
 		var cs []any
 		for _, x := range c.Hashes {
 			if a, ok := spdxAlg[x[0]]; ok {

@@ -37,7 +37,7 @@ et lit son origine (`git fetch origin`). La source est un dépôt d'un commit, l
 | Marque pour mobster | `{"name": "hermeto:found_by", "value": "hermeto"}` présente sur nos 4 paquets dans la sortie de mobster (179 sur 179 chez Hermeto) ; créateurs `Tool: closure` |
 | rpm (222 paquets), SPDX et CycloneDX | prefetch code 0, avec `include_summary_in_sbom: true` injecté par konflux-build-cli et accepté (vu en debug) ; `hermeto.repo` **identique** à celui de Hermeto 0.65.1 à la racine près ; dnf installe les 222 paquets hors réseau depuis `repos.d` monté sur `/etc/yum.repos.d`, signatures contrôlées ; content-sets `appstream`, `baseos` ; 222 résumés `hermeto:rpm_summary` ; mobster garde 222 rpm (154 x86_64, 68 noarch) |
 | Maven (`maven_e2e`, `x-maven`) | complément lu depuis `closure-supplement.json` dans les sources ; sortie **déplacée** vers le point de montage annoncé ; « Loaded 1008 trusted checksums », BUILD SUCCESS ; témoin (jar embarqué changé après `generate-env`) refusé : « Checksum validation failed » |
-| Témoins | 4 sur 4 font échouer le prefetch **sans laisser de `bom.json`** : mandataire posé, type pnpm, clé inconnue, rpm altéré dans le cache |
+| Témoins | 4 sur 4 font échouer le prefetch **sans laisser de `bom.json`** : mandataire posé, type pnpm, clé inconnue, rpm altéré dans le cache | *(04/12, 19:37Z : « mandataire posé » remplacé par « identifiant du mandataire posé », le mandataire étant honoré)*
 
 ## Après relecture du conseiller (14:48Z à 14:55Z)
 
@@ -87,6 +87,13 @@ et lit son origine (`git fetch origin`). La source est un dépôt d'un commit, l
   package registry proxy enabled » de `policy/release/prefetch_dependencies/prefetch_dependencies.rego`, `effective_on`
   2026-05-13, lue dans la copie locale de la bibliothèque (`~/.cache/supply-chain-argo-l3/conforma-policy/x`, version non
   relevée). Tant que le mandataire n'est pas codé, la tâche doit tourner sans lui, et Conforma refuse alors la release.
+
+  *Correction du 2026-12-04, 19:37Z* ([cadrage-mandataire.md](cadrage-mandataire.md)) : la règle Conforma ne lit que le
+  paramètre de la tâche ; konflux-build-cli ne pose les variables que si la plateforme a aussi
+  `allow-package-registry-proxy=true`. La dernière phrase était donc trop large : seule une plateforme qui configure un
+  mandataire faisait refuser le prefetch. Le mandataire est désormais honoré pour npm, pnpm, yarn 2+, bundler et gomod
+  ([verdicts-mandataire.md](verdicts-mandataire.md)) ; le témoin « mandataire posé » est remplacé par « identifiant du
+  mandataire posé ».
 - **Pas d'essai en cluster** : ni image de tâche, ni bundle, ni buildah, ni Conforma. La construction est imitée.
 - **Version** : contrat lu dans Hermeto 0.64.0 ; la tâche 0.10.1 embarque 0.61.0 ; écarts entre versions non relevés.
 - **Types non servis, refusés par nom** : pnpm, yarn 2+, rpm `options.ssl` (abonnement RHSM) et filtres d'architecture,

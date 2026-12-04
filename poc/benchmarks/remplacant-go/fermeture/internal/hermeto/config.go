@@ -1,20 +1,24 @@
 package hermeto
 
 import (
+	"fmt"
 	"os"
+	"regexp"
 	"sort"
 	"strings"
 
 	"closure/internal/closure"
 	"closure/internal/common"
 	"closure/internal/format/yamlstrict"
+	"closure/internal/network"
 	"closure/internal/value"
 )
 
 // Configuration (--config-file and HERMETO_* variables). Hermeto's own keys (hermeto/core/config.py) are accepted; those
-// that change what is fetched are refused until the tool implements them, never ignored:
-//   - <manager>.proxy_url and HERMETO_<MANAGER>__PROXY_URL: the owner decided to honour the registry proxy (04/12/2026);
-//     not implemented yet, so a non-empty value refuses the run;
+// that change what is fetched are either honoured or refused, never ignored:
+//   - <manager>.proxy_url and HERMETO_<MANAGER>__PROXY_URL: the registry proxy, honoured (owner's decision "Les honorer",
+//     then "Oui, le mandataire", 04/12/2026; see proxyFor in fetch.go); the variable wins over the file, as in Hermeto;
+//   - <manager>.proxy_login and proxy_password (file or variable): refused, konflux-build-cli never sends them;
 //   - gomod.environment_variables: extra variables for the build, not supported.
 // The "closure" section holds the tool's reviewed settings (hosts, maven_repositories, wheels): settings widen what the
 // network may reach, so they come from the platform's configuration, never from the sources (owner's decision of 04/12/2026).
@@ -31,87 +35,190 @@ var hermetoSections = map[string][]string{
 	"pip":     {"proxy_url", "proxy_login", "proxy_password", "ignore_dependencies_crates"},
 }
 
-// legacy flat keys (config.py, l. 38-46), accepted with no effect on what is fetched
+// legacy flat keys (config.py, l. 38-46), accepted with no effect on what is fetched, except goproxy_url (gomod.proxy_url)
 var legacyKeys = map[string]bool{"goproxy_url": true, "gomod_download_max_tries": true, "requests_timeout": true,
 	"subprocess_timeout": true, "concurrency_limit": true, "allow_yarnberry_processing": true, "ignore_pip_dependencies_crates": true,
 	"default_environment_variables": true, "gomod_strict_vendor": true, "mode": true}
 
-// readConfig reads --config-file (YAML) and returns the tool's settings from its "closure" section.
-func readConfig(f string) (closure.Settings, error) {
-	var s closure.Settings
+// Config is what --config-file and the environment give the façade.
+type Config struct {
+	Settings closure.Settings
+	Proxies  map[string]string // Hermeto type -> proxy URL as given (validated by proxyFor)
+}
+
+// readConfig reads --config-file (YAML): the tool's settings from its "closure" section, and the registry proxies.
+func readConfig(f string) (Config, error) {
+	c := Config{Proxies: map[string]string{}}
 	if f == "" {
-		return s, nil
+		return c, nil
 	}
 	t, err := common.Text(f)
 	if err != nil {
-		return s, fail(codeUsage, "--config-file: %v", err)
+		return c, fail(codeUsage, "--config-file: %v", err)
 	}
 	v, err := yamlstrict.Read(t)
 	if err != nil {
-		return s, fail(codeInvalid, "--config-file: %v", err)
+		return c, fail(codeInvalid, "--config-file: %v", err)
 	}
 	if v == nil {
-		return s, nil
+		return c, nil
 	}
 	d, ok := v.(*value.Object)
 	if !ok {
-		return s, fail(codeInvalid, "--config-file: mapping expected")
+		return c, fail(codeInvalid, "--config-file: mapping expected")
 	}
+	legacyGo := ""
 	for _, k := range d.Keys() {
 		if k == "closure" {
-			if s, err = closure.ValidateSettings(d.Get(k)); err != nil {
-				return s, fail(codeInvalid, "--config-file: closure: %v", err)
+			if c.Settings, err = closure.ValidateSettings(d.Get(k)); err != nil {
+				return c, fail(codeInvalid, "--config-file: closure: %v", err)
 			}
 			continue
 		}
 		if legacyKeys[k] {
 			if k == "goproxy_url" && d.Get(k) != nil && d.Get(k) != "" {
-				return s, fail(codeUnsupported, "--config-file: goproxy_url: the registry proxy is not implemented yet")
+				s, ok := d.Get(k).(string)
+				if !ok {
+					return c, fail(codeInvalid, "--config-file: goproxy_url: string expected")
+				}
+				legacyGo = s
 			}
 			continue
 		}
 		keys, ok := hermetoSections[k]
 		if !ok {
-			return s, fail(codeInvalid, "--config-file: unexpected key %s", k)
+			return c, fail(codeInvalid, "--config-file: unexpected key %s", k)
 		}
 		sec, ok := d.Get(k).(*value.Object)
 		if !ok {
 			if d.Get(k) == nil {
 				continue
 			}
-			return s, fail(codeInvalid, "--config-file: %s must be a mapping", k)
+			return c, fail(codeInvalid, "--config-file: %s must be a mapping", k)
 		}
 		for _, kk := range sec.Keys() {
 			if !common.A(keys, kk) {
-				return s, fail(codeInvalid, "--config-file: %s: unexpected key %s", k, kk)
+				return c, fail(codeInvalid, "--config-file: %s: unexpected key %s", k, kk)
 			}
 			x := sec.Get(kk)
 			empty := x == nil || x == ""
 			if o, ok := x.(*value.Object); ok && o.Len() == 0 {
 				empty = true
 			}
-			if (kk == "proxy_url" || kk == "environment_variables") && !empty {
-				return s, fail(codeUnsupported, "--config-file: %s.%s: not implemented yet by closure", k, kk)
+			if empty {
+				continue
+			}
+			switch kk {
+			case "proxy_url":
+				s, ok := x.(string)
+				if !ok {
+					return c, fail(codeInvalid, "--config-file: %s.proxy_url: string expected", k)
+				}
+				c.Proxies[k] = s
+			case "proxy_login", "proxy_password":
+				return c, fail(codeUnsupported, "--config-file: %s.%s: proxy credentials are not supported by closure", k, kk)
+			case "environment_variables":
+				return c, fail(codeUnsupported, "--config-file: %s.%s: not implemented by closure", k, kk)
 			}
 		}
 	}
-	return s, nil
+	// config.py: goproxy_url moves to gomod.proxy_url unless the latter is set
+	if _, ok := c.Proxies["gomod"]; !ok && legacyGo != "" {
+		c.Proxies["gomod"] = legacyGo
+	}
+	return c, nil
 }
 
-// checkEnvironment refuses a non-empty registry proxy given by HERMETO_<MANAGER>__PROXY_URL (konflux-build-cli sets it
-// from the cluster's configuration when enable-package-registry-proxy is true).
-func checkEnvironment() error {
-	var l []string
+var reProxyVar = regexp.MustCompile(`^HERMETO_([A-Z0-9_]+?)__(PROXY_URL|PROXY_LOGIN|PROXY_PASSWORD)$`)
+
+// environProxies reads HERMETO_<MANAGER>__PROXY_URL (konflux-build-cli sets it from the platform's configuration when
+// enable-package-registry-proxy is true and the platform allows it); names are case-insensitive, as in Hermeto. An empty value
+// counts as unset. Credentials are refused.
+func environProxies() (map[string]string, error) {
+	r := map[string]string{}
+	var creds []string
 	for _, kv := range os.Environ() {
 		k, v, _ := strings.Cut(kv, "=")
-		u := strings.ToUpper(k)
-		if strings.HasPrefix(u, "HERMETO_") && strings.HasSuffix(u, "__PROXY_URL") && v != "" {
-			l = append(l, k)
+		m := reProxyVar.FindStringSubmatch(strings.ToUpper(k))
+		if m == nil || v == "" {
+			continue
 		}
+		sec := strings.ToLower(m[1])
+		if _, ok := hermetoSections[sec]; !ok || sec == "http" || sec == "runtime" {
+			return nil, fail(codeInvalid, "%s: unknown package manager", k)
+		}
+		if m[2] != "PROXY_URL" {
+			creds = append(creds, k)
+			continue
+		}
+		if old, ok := r[sec]; ok && old != v {
+			return nil, fail(codeInvalid, "%s: given twice with different values", k)
+		}
+		r[sec] = v
 	}
-	if len(l) > 0 {
-		sort.Strings(l)
-		return fail(codeUnsupported, "registry proxy (%s): not implemented yet by closure", strings.Join(l, ", "))
+	if len(creds) > 0 {
+		sort.Strings(creds)
+		return nil, fail(codeUnsupported, "%s: proxy credentials are not supported by closure", strings.Join(creds, ", "))
 	}
-	return nil
+	return r, nil
 }
+
+// Proxy is one registry proxy, checked: Mark is the URL as Hermeto writes it in bom.json, Base the prefix of the requests.
+type Proxy struct {
+	Mark, Base string
+}
+
+// goCanonical: entries of a GOPROXY list that are not a proxy (Hermeto, gomod/main.py _get_proxy_for_module)
+var goCanonical = map[string]bool{"direct": true, "https://proxy.golang.org": true}
+
+// proxyFor checks the proxy of one Hermeto type; ok is false when the type has none.
+func proxyFor(typ, raw string) (Proxy, bool, error) {
+	if raw == "" {
+		return Proxy{}, false, nil
+	}
+	mark := ""
+	if typ == "gomod" {
+		// a GOPROXY list: only canonical entries means no proxy; otherwise exactly one proxy URL, alone
+		var l []string
+		for _, p := range regexp.MustCompile(`[|,]`).Split(raw, -1) {
+			if p = strings.TrimSpace(p); p != "" {
+				l = append(l, p)
+			}
+		}
+		custom := 0
+		for _, p := range l {
+			if !goCanonical[p] {
+				custom++
+			}
+		}
+		if custom == 0 {
+			return Proxy{}, false, nil
+		}
+		if len(l) != 1 {
+			return Proxy{}, false, fail(codeUnsupported, "gomod proxy %q: one proxy URL alone is supported (no list, no direct)", raw)
+		}
+		raw, mark = l[0], l[0] // Hermeto marks the gomod entry as given
+	}
+	n, err := network.NormalizeProxy(raw)
+	if err != nil {
+		return Proxy{}, false, fail(codeUnsupported, "%s proxy %q: %v", typ, raw, err)
+	}
+	if mark == "" {
+		mark = n
+	}
+	return Proxy{Mark: mark, Base: network.ProxyBase(n)}, true, nil
+}
+
+// mergeProxies: the variable wins over the file (config.py, settings_customise_sources).
+func mergeProxies(file, env map[string]string) map[string]string {
+	r := map[string]string{}
+	for k, v := range file {
+		r[k] = v
+	}
+	for k, v := range env {
+		r[k] = v
+	}
+	return r
+}
+
+func (p Proxy) String() string { return fmt.Sprintf("%s (requests under %s)", p.Mark, p.Base) }

@@ -100,7 +100,8 @@ func readBuildConfig(output string) (BuildConfig, error) {
 }
 
 // FetchDeps runs the closure for the request and prepares, once, everything the later commands need.
-func FetchDeps(req *Request, source, output, sbomType string, settings closure.Settings, log logFunc) error {
+func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log logFunc) error {
+	settings := cfg.Settings
 	if !safePath.MatchString(output) {
 		return fail(codeUnsupported, "output directory %s: only [A-Za-z0-9._/-] are supported", output)
 	}
@@ -121,8 +122,21 @@ func FetchDeps(req *Request, source, output, sbomType string, settings closure.S
 			berry = append(berry, p)
 		}
 	}
+	byHost, err := proxyPlan(req, source, cfg.Proxies, log)
+	if err != nil {
+		return err
+	}
 	opts := closure.Options{Supplement: sup, Wheels: req.Wheels, Settings: settings, Date: date()}
-	opts.Net = network.New(settings.Hosts)
+	client := network.New(settings.Hosts)
+	opts.Net = client
+	if len(byHost) > 0 {
+		bases := map[string]string{}
+		for h, p := range byHost {
+			bases[h] = p.Base
+			client.AllowProxy(p.Base)
+		}
+		opts.Net = network.Proxied{Downloader: client, Bases: bases}
+	}
 	if c := os.Getenv("CLOSURE_CACHE"); c != "" {
 		// the tool's read-only cache (closure fetch --cache): every file read from it passes the same checks
 		log("INFO", "read-only cache: %s", c)
@@ -147,6 +161,9 @@ func FetchDeps(req *Request, source, output, sbomType string, settings closure.S
 		return fail(codeRejected, "%d packages refused (see the log and closure.json)", n)
 	}
 	log("INFO", "%d files verified, %d components, %d edges", len(r.F.Files), len(r.Model.Components), len(r.Model.Links))
+	if n := markProxied(r, byHost); n > 0 {
+		log("INFO", "%d components marked as fetched through a registry proxy", n)
+	}
 	if err := genericLayout(output); err != nil {
 		return err
 	}

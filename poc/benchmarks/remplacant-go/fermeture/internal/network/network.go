@@ -34,8 +34,9 @@ type Downloader interface {
 
 // Client is the real downloader.
 type Client struct {
-	hosts map[string]bool
-	http  *http.Client
+	hosts    map[string]bool
+	prefixes []string // registry proxies (proxy.go)
+	http     *http.Client
 }
 
 // New returns a client limited to the reviewed hosts and those of the settings.
@@ -51,6 +52,10 @@ func New(extraHosts []string) *Client {
 	c.http = &http.Client{Transport: t, CheckRedirect: func(r *http.Request, via []*http.Request) error {
 		if len(via) >= 10 {
 			return errors.New("too many redirects")
+		}
+		// a redirect from a registry proxy stays under that proxy's prefix: no other host, no fallback to the registry
+		if p := c.underProxy(via[0].URL.String()); p != "" && c.underProxy(r.URL.String()) != p {
+			return errNotListed
 		}
 		if err := c.Check(r.URL.String()); err != nil {
 			return errNotListed
@@ -74,6 +79,9 @@ func (c *Client) SortedHosts() []string {
 
 // Check mirrors the oracle URL check (fermer.py): https, no user, port 443 or none, reviewed host.
 func (c *Client) Check(u string) error {
+	if c.underProxy(u) != "" {
+		return nil
+	}
 	a := common.URLSplit(u)
 	p := a.Port()
 	if a.Scheme != "https" || a.AUser() || (p != -1 && p != 443) || !c.hosts[a.Host()] {

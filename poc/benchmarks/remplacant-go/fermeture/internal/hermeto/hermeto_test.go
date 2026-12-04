@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"closure/internal/lockfiles"
 	"closure/internal/sbom"
 )
 
@@ -85,26 +86,122 @@ func TestConfig(t *testing.T) {
 		return p
 	}
 	s, err := readConfig(write("closure:\n  hosts:\n  - dl.rockylinux.org\nhttp:\n  read_timeout: 30\n"))
-	if err != nil || len(s.Hosts) != 1 {
+	if err != nil || len(s.Settings.Hosts) != 1 {
 		t.Fatalf("%v %v", s, err)
 	}
 	for in, c := range map[string]int{
-		"npm:\n  proxy_url: https://proxy.example.org/\n": codeUnsupported,
-		"goproxy_url: https://proxy.example.org\n":        codeUnsupported,
-		"other: 1\n":             codeInvalid,
-		"closure:\n  other: 1\n": codeInvalid,
+		"npm:\n  proxy_login: u\n":                     codeUnsupported,
+		"pip:\n  proxy_password: p\n":                  codeUnsupported,
+		"gomod:\n  environment_variables:\n    A: b\n": codeUnsupported,
+		"npm:\n  proxy_url:\n    a: b\n":               codeInvalid,
+		"other: 1\n":                                   codeInvalid,
+		"closure:\n  other: 1\n":                       codeInvalid,
 	} {
 		if _, err := readConfig(write(in)); code(err) != c {
 			t.Errorf("%q: code %d (%v)", in, code(err), err)
 		}
 	}
-	t.Setenv("HERMETO_NPM__PROXY_URL", "https://proxy.example.org/")
-	if code(checkEnvironment()) != codeUnsupported {
-		t.Error("proxy variable accepted")
+	// proxies: read from the file, goproxy_url moved to gomod unless gomod.proxy_url is set, the variable wins
+	s, err = readConfig(write("npm:\n  proxy_url: https://f.example.org/npm/\ngoproxy_url: https://g.example.org/go/\n"))
+	if err != nil || s.Proxies["npm"] != "https://f.example.org/npm/" || s.Proxies["gomod"] != "https://g.example.org/go/" {
+		t.Fatalf("%v %v", s.Proxies, err)
 	}
-	t.Setenv("HERMETO_NPM__PROXY_URL", "")
-	if err := checkEnvironment(); err != nil {
-		t.Error(err)
+	s, _ = readConfig(write("gomod:\n  proxy_url: https://a.example.org/\ngoproxy_url: https://b.example.org/\n"))
+	if s.Proxies["gomod"] != "https://a.example.org/" {
+		t.Errorf("goproxy_url wins over gomod.proxy_url: %v", s.Proxies)
+	}
+	t.Setenv("hermeto_npm__proxy_url", "https://e.example.org/npm")
+	env, err := environProxies()
+	if err != nil || env["npm"] != "https://e.example.org/npm" {
+		t.Fatalf("%v %v", env, err)
+	}
+	if m := mergeProxies(map[string]string{"npm": "https://f/", "pnpm": "https://p/"}, env); m["npm"] != env["npm"] || m["pnpm"] != "https://p/" {
+		t.Errorf("merge: %v", m)
+	}
+	t.Setenv("hermeto_npm__proxy_url", "")
+	t.Setenv("HERMETO_NPM__PROXY_LOGIN", "u")
+	if code2(environProxies()) != codeUnsupported {
+		t.Error("proxy login accepted")
+	}
+	t.Setenv("HERMETO_NPM__PROXY_LOGIN", "")
+	t.Setenv("HERMETO_NOPE__PROXY_URL", "https://x/")
+	if code2(environProxies()) != codeInvalid {
+		t.Error("unknown manager accepted")
+	}
+}
+
+func code2(_ map[string]string, err error) int { return code(err) }
+
+func TestProxyFor(t *testing.T) {
+	for _, c := range []struct{ typ, raw, mark, base string }{
+		{"npm", "https://Nexus.example.org:443/repository/npm-proxy", "https://nexus.example.org/repository/npm-proxy", "https://nexus.example.org/repository/npm-proxy/"},
+		{"npm", "https://nexus.example.org:8443/repository/npm-proxy/", "https://nexus.example.org:8443/repository/npm-proxy/", "https://nexus.example.org:8443/repository/npm-proxy/"},
+		{"bundler", "https://h.example.org", "https://h.example.org/", "https://h.example.org/"},
+		{"gomod", " https://h.example.org/go ", "https://h.example.org/go", "https://h.example.org/go/"},
+	} {
+		p, ok, err := proxyFor(c.typ, c.raw)
+		if err != nil || !ok || p.Mark != c.mark || p.Base != c.base {
+			t.Errorf("%s %q: %v %v %v", c.typ, c.raw, p, ok, err)
+		}
+	}
+	for _, raw := range []string{"https://proxy.golang.org,direct", "direct", "https://proxy.golang.org"} {
+		if _, ok, err := proxyFor("gomod", raw); ok || err != nil {
+			t.Errorf("gomod %q: canonical list taken as a proxy (%v)", raw, err)
+		}
+	}
+	for typ, raw := range map[string]string{"npm": "http://h.example.org/", "pnpm": "https://u:p@h.example.org/", "yarn": "https://h.example.org/?a=b",
+		"bundler": "https://h.example.org/a/../b/", "gomod": "https://h.example.org/go,direct", "cargo": "https://h.example.org/%2e%2e/x"} {
+		if _, _, err := proxyFor(typ, raw); code(err) != codeUnsupported {
+			t.Errorf("%s %q accepted (%v)", typ, raw, err)
+		}
+	}
+}
+
+func TestProxyPlan(t *testing.T) {
+	d := t.TempDir()
+	for _, x := range []string{"a", "b"} {
+		os.MkdirAll(filepath.Join(d, x), 0o755)
+	}
+	os.WriteFile(filepath.Join(d, "b", "yarn.lock"), []byte("# yarn lockfile v1\n"), 0o644)
+	os.WriteFile(filepath.Join(d, "b", "package.json"), []byte("{}"), 0o644)
+	nolog := func(string, string, ...any) {}
+	req := func(ts ...string) *Request {
+		r := &Request{}
+		for i, typ := range ts {
+			r.Packages = append(r.Packages, lockfiles.Package{Type: typ, Path: []string{"a", "b"}[i%2]})
+		}
+		return r
+	}
+	all := map[string]string{"npm": "https://n.example.org/npm/", "pnpm": "https://n.example.org/npm/", "yarn": "https://n.example.org/npm/",
+		"gomod": "https://n.example.org/go/", "bundler": "https://n.example.org/gems/", "pip": "https://n.example.org/pypi/simple/",
+		"cargo": "https://n.example.org/cargo/"}
+	// all seven variables, a request without pip or cargo: accepted; types not requested take nothing
+	m, err := proxyPlan(req("gomod"), d, all, nolog)
+	if err != nil || len(m) != 1 || m["proxy.golang.org"].Base != "https://n.example.org/go/" {
+		t.Fatalf("%v %v", m, err)
+	}
+	if m, err := proxyPlan(req("rpm", "generic"), d, all, nolog); err != nil || len(m) != 0 {
+		t.Fatalf("%v %v", m, err)
+	}
+	if m, err := proxyPlan(req("npm", "pnpm"), d, all, nolog); err != nil || len(m) != 2 {
+		t.Fatalf("%v %v", m, err)
+	}
+	for name, c := range map[string]struct {
+		r *Request
+		p map[string]string
+	}{
+		"pip with its proxy":         {req("pip"), all},
+		"cargo with its proxy":       {req("cargo"), all},
+		"npm proxied, pnpm direct":   {req("npm", "pnpm"), map[string]string{"npm": "https://n.example.org/npm/"}},
+		"npm and pnpm, two proxies":  {req("npm", "pnpm"), map[string]string{"npm": "https://n.example.org/a/", "pnpm": "https://n.example.org/b/"}},
+		"npm proxied, yarn 1 direct": {req("npm", "yarn"), all},
+	} {
+		if _, err := proxyPlan(c.r, d, c.p, nolog); code(err) != codeUnsupported {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	if m, err := proxyPlan(req("pip", "cargo"), d, map[string]string{"npm": "https://n.example.org/npm/"}, nolog); err != nil || len(m) != 0 {
+		t.Errorf("pip and cargo without their proxy: %v %v", m, err)
 	}
 }
 
