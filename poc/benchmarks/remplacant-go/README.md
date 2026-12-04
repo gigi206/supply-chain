@@ -266,3 +266,9 @@ J1 a tourné sur « Lance J1 », en lecture seule ; verdicts et erratum dans [j1
 **`fermer.py`** n'a qu'une pièce de ce genre : `--deballer` (dépôts git nus et réglage git `insteadOf`, l. 5 et 433). Il n'écrit ni variables ni fichiers réécrits pour les autres types.
 
 **Effet sur le cadrage** : l'outil a trois pièces, pas deux : **R** (récupérer et contrôler), **S** (SBOM), **E** (environnement de construction : variables et fichiers réécrits pour que la construction hors réseau trouve la fermeture). E est à écrire dans les deux langages. Pour Go, la règle mesurée de la plateforme (`GOPROXY` en lecture seule) est la référence, pas l'environnement de Hermeto.
+
+## Additif du 2026-12-04T00:00:07Z : motif de Go, recommandation révisée
+
+**Mots du propriétaire**, tels quels : « Go = un seul binaire et plus rapide / Pourquoi python et pas rust ou go ? / Et hermeto ne gère pas les licences, ni les arretes des sbom, ni leur type, etc » ; puis « en gros quel langage est le mieux à meme de remplir la tache pour le remplacement de hermeto ? ».
+
+**Recommandation révisée : Go**, détaillée dans l'additif de même heure de l'ADR 0009 (bibliothèques standard de Go et de Rust relevées, prix en pièces comptées, `fermer.py` gardé comme oracle gelé, comparateurs repris tels quels). La recommandation Python donnée en séance n'est plus tenue. « Plus rapide » n'est pas mesuré. Restent ouverts : « ou autre » (bibliothèques tierces), « comme le fait Hermeto » (résultat ou méthode), qui construit l'image du binaire. Le titre « écrit en Go » de ce cadrage redevient exact.

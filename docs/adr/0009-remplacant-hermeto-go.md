@@ -99,3 +99,36 @@ Le propriétaire précise le but (mots tels quels dans l'additif du cadrage) : f
 - **Le critère du 27/11** (« si c'est pour au final réécrire hermeto ») est levé de fait pour ce remplaçant : c'est une lecture de ce message, pas une décision écrite. La lettre du gel ne tombe que si O4 est retenue.
 - **La règle de choix du langage** de l'additif de 23:25:15Z tombe : elle portait sur la reprise de lecteurs tiers.
 - **La moitié S** devient le repli du cadrage (section 4) : arbre, portée et licences déclarées tirés du verrou, des manifestes et des métadonnées des paquets contrôlés. Aucun générateur n'est lancé : la classe 4 de la moitié S disparaît, sauf là où la portée ou l'arbre exigerait d'évaluer un fichier du projet (`Gemfile`, patchs intégrés et `resolutions` de yarn berry).
+
+## Additif du 2026-12-04T00:00:07Z : le motif de Go, et la recommandation révisée
+
+**Mots du propriétaire**, tels quels :
+
+> « Go = un seul binaire et plus rapide
+> Pourquoi python et pas rust ou go ?
+> Et hermeto ne gère pas les licences, ni les arretes des sbom, ni leur type, etc »
+
+> « en gros quel langage est le mieux à meme de remplir la tache pour le remplacement de hermeto ? »
+
+**La recommandation Python (O4), donnée en séance le 03/12 et validée alors par le conseiller, n'est plus tenue.** Elle reposait sur un seul argument, l'existant : la pièce R mesurée de `fermer.py`. Ce n'est pas une qualité du langage, et « un seul binaire » est un critère que Python ne remplit pas (un interpréteur dans l'image).
+
+**Recommandation révisée, relue par le conseiller : Go (O3).** Elle découle du critère du propriétaire et d'un contrôle des bibliothèques standard (03/12), pas de J1 :
+- **Go** (`go list std`, go 1.24.7 du poste) : `net/http`, `crypto/tls`, `crypto/sha256`, `crypto/sha512`, `crypto/sha1`, `crypto/md5`, `archive/zip`, `archive/tar`, `compress/gzip`, `encoding/json`, `encoding/xml`, `os/exec`, `go/build`, `go/parser`. Manquent : TOML et YAML.
+- **Rust** (sources de std 1.99.1 du poste) : `net` n'a que TCP, UDP et les adresses ; `hash` n'a que les fonctions des tables ; aucun HTTP, TLS, SHA, JSON, zip, tar ni gzip. Le socle de l'outil passe par des crates tierces. Rust n'est écarté que si les bibliothèques tierces le sont ; sinon, rien n'est lu.
+- **Précédent** : l'attesteur de l'ADR 0008, en Go, bibliothèque standard seule, `CGO_ENABLED=0`, `GOPROXY=off`, construit hors réseau en un binaire (`poc/benchmarks/argo/construire-images.sh`, l. 9 et 12).
+- **« Plus rapide »** : non mesuré (N).
+
+**Prix de Go, en pièces comptées** :
+- port de la pièce R : 3 071 lignes, 19 lecteurs, 177 refus ;
+- à écrire faute de bibliothèque standard : un lecteur TOML (Python a `tomllib`), un lecteur YAML strict (281 lignes chez nous), le h1 de Go (une dizaine de lignes dans `fermer.py`) si `golang.org/x/mod` n'est pas permis ;
+- essais et mutations à réécrire.
+- Les pièces S (arbre, portée, licences) et E (environnement) sont à écrire dans tous les langages : Hermeto n'écrit ni licence, ni arête, ni type d'arête.
+
+**Ce que Go garde de l'existant** :
+- `fermer.py` reste **l'oracle**, gelé : il n'est pas étendu, la lettre du gel tient. Le point « dégel explicite » ne valait que pour O4.
+- `empreintes.py`, `comparer_fermetures.py` et `comparer_boms.py` n'importent pas `fermer.py` (relevé du 04/12) : ils comparent la sortie d'un outil Go à celle de `fermer.py` sans réécriture.
+
+**Ouvert** :
+- **« ou autre »** : sans bibliothèque tierce, l'outil n'a aucune dépendance et se construit sans lui-même ni Hermeto, mais TOML, YAML et h1 sont à écrire ; avec `x/mod`, un lecteur TOML ou YAML, il lui faut une fermeture pour se construire ;
+- **« comme le fait Hermeto »** : un binaire qui lance go, cargo ou yarn n'est plus seul ; même résultat, ou même méthode ;
+- **l'image** : un binaire n'entre pas par la ConfigMap de la tâche (`tache.py` la mesure face à un plafond de 1 Mio), et le levier (c) du 10/11 refuse une image d'outils construite avec le réseau. Qui la construit (chaîne de la plateforme ou Nix) est ouvert.
