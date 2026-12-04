@@ -62,7 +62,7 @@ Noms proposés : espaces `argo`, `builds-argo`, `declencheurs-argo`, `attesteur`
 | Dépendances | Hermeto | `go mod download` natif (D6) | à mesurer ; mesuré à sec au jalon 1b (04/12/2026), Go seul |
 | Porte | Conforma | `cosign` et Rego (D7) | hors cluster et kind |
 | Horodatage | CronJob qui réémet des bundles | Jeton RFC 3161 dans le bundle de l'attesteur (D10) | à écrire |
-| Construction | BuildKit, pod Kata privilégié | Le même, sous Argo | **non mesuré, jalon 2** |
+| Construction | BuildKit, pod Kata privilégié | Le même, sous Argo | **non mesuré** ; la forme du pod d'Argo sous Kata est mesurée au jalon 2 (04/12/2026), par des sondes et sans BuildKit |
 | Replay | Brique 10 | La 10, adaptée (D8) | à écrire |
 
 Conservés tels quels : RKE2, Cilium, Kata, Forgejo, Zot, OpenBao, TSA, Loki et Grafana, Kyverno pour ses autres règles.
@@ -81,7 +81,7 @@ Le jalon 3 serait la **première écriture de cette branche dans le cluster en s
 
 | Existant | Conflit | Traitement proposé |
 |---|---|---|
-| **Constat Kata** (ADR 0001, l. 142) : une ConfigMap partagée disparaît quand un conteneur se termine ; non reproduit le 03/11, cause inconnue | Un pod Argo a un `init` qui se termine, puis `wait` et `main` qui partagent ses volumes, dont le **jeton projeté** | **Jalon 2, avant tout le reste** |
+| **Constat Kata** (ADR 0001, l. 142) : une ConfigMap partagée disparaît quand un conteneur se termine ; non reproduit le 03/11, cause inconnue | Un pod Argo a un `init` qui se termine, puis `wait` et `main` qui partagent ses volumes, dont le **jeton projeté** | **Jalon 2, avant tout le reste.** Mesuré le 04/12/2026 (README du banc) : dans 35 pods, le jeton est présent au démarrage de `wait` et après la sortie de `main` ; jamais disparu |
 | Pod Security `restricted` par défaut (`08b-rke2/config/pod-security.yaml`) | Le banc était en `baseline`. Les contextes capturés (non root, seccomp, capacités retirées) y répondent à la lecture ; `main` privilégié sous Kata passe par l'exemption existante | Contrôler en dry-run serveur. Jugé au CLI par un intermédiaire au jalon 1c, passe B1 (04/12/2026) : six pods sur sept passent `restricted` ; `construire` n'est admis que par l'exemption `kata`, lue |
 | `images-zot-par-digest` (08c) | Images d'Argo venues de quay.io | Copie dans Zot au même digest, signatures revérifiées. Manifestes de service écrits avec les copies et jugés au CLI au jalon 1c, passe B1 (04/12/2026) ; la règle est en `Deny` en service depuis `h5_deny` (06/11/2026) ; copie au jalon 3 |
 | `limites-obligatoires` (08c) | `wait` et `main` capturés ont des `resources` vides | `executor.resources` dans la configuration, `resources` dans les modèles, lignes dans `limites.tsv`. Les deux premiers écrits et jugés au CLI au jalon 1c, passe B1 (04/12/2026), règle en `Deny` en service ; **aucune ligne dans `limites.tsv`** (jalon 1c, passe B2, 04/12/2026, lu) : un objet absent arrêterait `h5_limites`, donc tout rejeu de zéro, et les manifestes portent déjà leurs `resources` |
@@ -168,6 +168,18 @@ Restent hors de 1a : la règle `argo-pods` (jalon 1c), la 10 (jalon 6, D8) et to
 - deux règles proposées et Pod Security `restricted` par intermédiaire : 51 cas sur 51, puis 54 sur 54 avec trois témoins ajoutés après relecture ; l'exemption `kata` est mesurée par le service dans `builds` (rejeu du 01/12), pas dans `builds-argo`.
 
 Écarts attendus chez l'autre session, à ce stade : la liste de `zone-confiance` ; la règle neuve `zone-build-argo` ; les images d'Argo copiées dans Zot ; la configuration de l'attesteur, qui doit nommer la copie Zot de l'exécuteur (additif du 04/12/2026). Le jalon 1a a jugé `sample-app-v1` sur une forme de `wait` que le contrôleur ne produit pas (montages de `main` recopiés) ; l'attesteur ne lit pas ces montages. Passe B2, lue et non jugée : dans Zot, l'entrée `argo/**` de `zot.json` et deux comptes dans `stockage.sh`, puis un redémarrage ; une entrée de plus dans la NetworkPolicy d'OpenBao ; dans OpenBao, une clé, une politique et un rôle. `limites.tsv`, `espaces-sans-politique` et les politiques d'hôte de Cilium restent inchangés. Réserve sur B1 : le pod de l'attesteur gagnera un identifiant Zot et une CA, non rejugés. Passe C, lue : aucune lecture à l'échelle du cluster des scripts de la 08 et de la 08c ne casse à coup sûr. Neuf décomptes sur une fenêtre de temps (`FailedCreate`, `PolicyViolation`, pods en cours sur sc-build, redémarrages, capture de H6) bougeraient si Argo agissait pendant la fenêtre. L'alerte `KyvernoRefusAnormaux` (19) compte les refus de Kyverno de tout le cluster, sans lanceur : au-delà de cinq refus des règles Kyverno d'Argo en cinq minutes, elle se déclencherait (additif de C). Les suspensions faites avant un redémarrage (`kata.sh`, `durcissement.sh`, `j7.sh` de la 19b) ne visent que le rattrapage de Tekton et les PipelineRun de `builds` : un Workflow d'Argo traverserait le redémarrage. Les huit CRD, les six règles natives et leurs liaisons ne font l'objet d'aucune assertion de ces scripts. Non triés : les lecteurs des autres briques que `rejeu.sh` lance.
+
+**Jalon 2 : seuil atteint sur le cluster en service, avec réserves, le 04/12/2026** ([README du banc](../../poc/benchmarks/argo/README.md), section « Jalon 2 : résultats »). Essai Kata sans Argo dans un espace retiré ensuite :
+- **lecture du volume projeté après la sortie d'`init`** : 10 sur 10 aux limites de l'exécuteur de B1, puis 10 sur 10 en confirmation ;
+- **`emptyDir` et message de fin de `main` privilégié** : tenus ;
+- **T1c** : `main` privilégié monte le partage virtio-fs de l'invité, sans y trouver de fichier `token`.
+
+Une première série a donné 7 sur 10, à des limites de 32Mi : la taille de la VM suit les limites (37 300 kB de mémoire, contre 262 004 kB à 256Mi), et la VM entière y manque de mémoire. Réserves :
+- un `StartError` de l'agent Kata dans une VM de 36 Mo, cause probable la mémoire, non établie ;
+- la mémoire d'un vrai `init` copiant `argoexec` n'est pas mesurée : écart pour le jalon 3, où les limites de l'exécuteur doivent dimensionner la VM ;
+- les sondes imitent la forme d'Argo, pas son code.
+
+D1 = (a) est ainsi épuisé : l'évaluation va jusqu'au jalon 2, sans adoption. Faisable n'est pas adopté.
 
 **Arrêt.** Jalon 2 en échec sur le volume projeté : un seul essai de plus, le mode sans `init` d'Argo (bêta, désactivé par défaut), qui change la forme des pods donc l'attesteur et les règles. S'il échoue aussi : repli hybride. Jalon 4 sans le même digest : arrêt et diagnostic avant le jalon 5.
 

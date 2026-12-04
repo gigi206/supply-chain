@@ -1178,3 +1178,47 @@ Chaque étape écrit son journal numéroté dans `resultats/` ; aucun n'est ré�
   - **Le seuil exige 10 sur 10.** Un `StartError` compte comme un échec. S'il survient, la série s'arrête là, et la question va au propriétaire.
   - Même à 10 sur 10, si la cause de `j2-10` reste inexpliquée, le seuil sera déclaré **avec cette réserve nommée** : un événement d'environ 1 sur 10 peut ne pas se montrer en dix passages.
 - **Ce que la sonde ne représente pas.** Le vrai `init` copie `argoexec` (image de 70 Mo compressés), et non busybox. La sonde a pourtant été tuée à 32Mi en copiant busybox. Avec 256Mi, la mémoire d'un vrai `init` sous Kata n'est pas mesurée : c'est un écart à porter au jalon 3, où l'on verra le vrai `argoexec`.
+
+## Jalon 2 de l'ADR 0008 : résultats (04/12/2026, 14:34:25 UTC)
+
+Joué sur le cluster en service le 04/12/2026, de 14:07:45Z (préalables) à 14:33:10Z (retrait), avec le kubeconfig d'administration de la 08 (`system:admin`), sur accord du propriétaire (« Maintenant »). Le moment a été choisi pendant que la session de service travaillait sur la brique 17, dont l'étape J11 se fait hors de sc-build. Rien n'est resté : l'espace est retiré, et sc-build n'a plus aucun pod en cours hors DaemonSet. Rien n'a été écrit dans Zot ; l'image busybox y a seulement été tirée.
+
+| # | Verdict | Journal |
+|---|---|---|
+| PJ2-1 | **Tenue.** sc-build `Ready` (containerd 2.2.7-k3s1, noyau de l'hôte 6.12.113, Debian 13) ; RuntimeClass `kata` égale au dépôt ; espace et espaces d'Argo absents ; aucun pod en cours sur sc-build. Les neuf règles Kyverno du service sont en `Deny` | [`jalon2-prealables-1.log`](resultats/jalon2-prealables-1.log) |
+| PJ2-2 | **Tenue.** Image busybox parmi celles de sc-build (deux noms) | idem |
+| PJ2-3 | **Tenue, à une nuance près.** Les 11 pods, puis les 21 régénérés, sont admis hors ligne : `pods-isolation` passe grâce à `kata`, les trois autres règles de la 08c passent. `espace-default-interdit` ne rend aucun verdict, alors que la prédiction le comptait parmi les règles qui passent | [`jalon2-cli-1.log`](resultats/jalon2-cli-1.log), [`-2`](resultats/jalon2-cli-2.log) |
+| PJ2-4 | **Non tenue à la première pose, puis tenue.** Cilium refuse la politique à deux listes vides (« rule must have at least one of Ingress, IngressDeny, Egress, EgressDeny »). Aucun pod n'a été créé, et l'espace a été retiré. Corrigée par une règle vide dans chaque sens, la politique est `Valid`, et l'essai à blanc du pod 1 est admis par le serveur | [`poser-1`](resultats/jalon2-poser-1.log), [`retrait-1`](resultats/jalon2-retrait-1.log), [`poser-2`](resultats/jalon2-poser-2.log) |
+| PJ2-5 | **Non tenue en série 1 (7 sur 10), tenue aux limites de l'exécuteur de B1 (10 sur 10, puis 10 sur 10 en confirmation).** Détail ci-dessous | [`essai-1`](resultats/jalon2-essai-1.log), [`temoin-1`](resultats/jalon2-temoin-1.log), [`essai-2`](resultats/jalon2-essai-2.log) et son [recompte](resultats/jalon2-essai-2-recompte.log), [`essai-3`](resultats/jalon2-essai-3.log) |
+| PJ2-6 | **Relevé.** Noyau de l'invité 6.18.56 dans tous les pods où `main` a tourné. Le volume projeté et l'`emptyDir` sont servis par virtio-fs | idem |
+| PJ2-7 | **Tenue (confiance basse).** `main` privilégié monte le partage virtio-fs de l'invité (`kataShared`) et n'y trouve aucun fichier nommé `token`. Seule cette recherche par nom a été faite dans le partage ; aucun autre chemin de l'invité n'a été essayé | [`jalon2-t1c-1.log`](resultats/jalon2-t1c-1.log) |
+| PJ2-8 | **Tenue.** Espace absent après le retrait ; aucune écriture dans Zot | [`jalon2-retrait-2.log`](resultats/jalon2-retrait-2.log) |
+| PJ2-9 | **Tenue pour l'espace d'essai.** Aucun refus, ni `PolicyViolation` ni `FailedCreate`. Un seul événement d'échec : le `StartError` de `j2-10` en série 1. Les lectures et l'alerte de l'autre session n'ont pas été relues. Entre 14:09 et 14:33 UTC, une quarantaine de pods et leurs événements ordinaires (`Scheduled`, `Pulled`, `Created`, `Started`) sont entrés dans les fenêtres de ses contrôles, s'ils ont tourné à ce moment | relevé de la séance |
+
+**Le volume projeté n'a jamais disparu.** `wait` a tourné dans 35 pods, toutes séries confondues.
+- Au démarrage de `wait`, après la sortie d'`init`, le jeton était présent et égal dans les 35.
+- Après la sortie de `main`, il était présent dans les 35, et égal dans 34. Le 35e a été tué pendant le calcul de l'empreinte (série 1, `j2-06`).
+
+Le constat de l'ADR 0001 (une ConfigMap qui disparaît à la sortie d'un conteneur) ne se reproduit donc pas sous la forme d'Argo : conteneur d'init, volume projeté, Kata runtime-rs, virtio-fs.
+
+**Ce qui a fait échouer la série 1 : la mémoire de toute la VM, et non le volume.**
+- **La taille de la VM suit les limites des conteneurs.** L'invité a 37 300 kB de mémoire quand `init` et `wait` sont limités à 32Mi, et 262 004 kB à 256Mi.
+- **À 32Mi, la VM manque de mémoire.** Les cgroups des conteneurs culminent vers 3 Mo, mais la VM entière tombe à court : manques de mémoire du noyau de l'invité, lignes OOM dans son `dmesg`, processus `sh` tués. La série témoin y perd ses dix pods.
+- **Aux limites de B1, aucune ligne OOM** dans les 20 pods.
+
+**Seuil du jalon 2** (ADR, l. 140) : **atteint sur le cluster en service, avec réserves**, pour l'évaluation seulement (D1 = (a)). Il demandait que `wait` lise le volume projeté après la sortie d'`init` dix fois sur dix, que l'`emptyDir` partagé soit conservé, que le message de fin de `main` privilégié soit rendu, et que T1c soit mesuré.
+- Lecture du volume après `init` : 10 sur 10 dans la série du seuil, puis 10 sur 10 en confirmation, avec le décompte du script corrigé.
+- `emptyDir` conservé : `main` exécute le binaire déposé par `init`, et `wait` le retrouve égal aux deux instants.
+- Message de fin de `main` privilégié : rendu tel quel dans le statut.
+- T1c : mesuré.
+
+**Réserves** :
+1. **`j2-10` reste inexpliqué.** Un `StartError` de l'agent Kata (« Broken pipe ») est survenu à la création de `wait`, dans une VM d'environ 36 Mo. La mémoire en est la cause probable : la série témoin à 32Mi a montré des manques de mémoire de toute la VM. Mais la série témoin n'a reproduit aucun `StartError`, et la cause n'est pas établie. 20 passages propres n'excluent pas un événement rare.
+2. **La mémoire d'un vrai `init` sous Kata n'est pas mesurée.** La sonde copie busybox, et non `argoexec` (image de 70 Mo compressés). Écart pour le jalon 3 : les limites de l'exécuteur doivent donner à la VM assez de mémoire. Une limite trop basse ne casse pas le volume, elle casse la VM.
+3. **Les sondes imitent la forme d'Argo, pas son code.** Pas de PVC, pas de renouvellement du jeton, pas de construction réelle.
+4. **Défauts du banc, corrigés et consignés** :
+   - la politique Cilium à listes vides ;
+   - la copie nommée `outil` (busybox, binaire multi-appel, lit son nom d'appel) ;
+   - le décompte de la série du seuil, faux à cause d'une variable non locale, recompté pod par pod sur les fichiers sauvegardés.
+
+**Effets sur l'autre session** : aucun objet restant, aucun refus, aucune écriture dans Zot. Aucune de ses étapes n'a été vue redémarrer l'agent de sc-build pendant l'essai.
