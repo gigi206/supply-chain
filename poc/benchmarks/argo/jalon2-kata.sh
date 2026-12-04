@@ -2,7 +2,9 @@
 # Jalon 2 de l'ADR 0008 : essai Kata sans Argo dans l'espace essai-kata-argo du cluster en service (prédictions du README, 04/12/2026).
 #   prealables  lecture seule : identité, sc-build, RuntimeClass kata face au dépôt, règles Kyverno, espace absent, image, pods en cours
 #   cli         hors ligne : les onze pods (jalon2-pods.py) jugés par les règles Kyverno du service à e91e91eb, comme en B1
-#   poser       espace, compte essai, CiliumNetworkPolicy qui refuse tout (Valid attendu), puis un seul essai à blanc serveur (j2-01)
+#   poser       espace, compte essai, CiliumNetworkPolicy qui refuse tout (Valid attendu), puis un seul essai à blanc serveur (j2-01).
+#               Correctif du 04/12/2026 après poser-1 : « ingress: [] » et « egress: [] » seuls sont refusés par Cilium (« rule must
+#               have at least one of Ingress, IngressDeny, Egress, EgressDeny ») ; une règle vide dans chaque sens (« - {} ») n'autorise rien
 #   essai       dix pods neufs, l'un après l'autre : phase, codes de sortie, message de fin de main, contrôles de wait et de main
 #   t1c         onzième pod : main privilégié cherche le jeton par le partage virtio-fs de l'invité ; mesuré
 #   retrait     espace supprimé, absence vérifiée
@@ -81,8 +83,10 @@ spec:
   enableDefaultDeny:
     ingress: true
     egress: true
-  ingress: []
-  egress: []
+  ingress:
+  - {}
+  egress:
+  - {}
 EOF
   local v=""
   for _ in $(seq 30); do v=$(kubectl get cnp -n "$NS" essai -o jsonpath='{.status.conditions[?(@.type=="Valid")].status}' 2>/dev/null); [ "$v" = True ] && break; sleep 2; done
