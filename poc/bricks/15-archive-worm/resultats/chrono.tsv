@@ -85,3 +85,5 @@
 15 K3 passage fait	2026-12-04T20:04:15Z	X1 à X6 tenues, 1,11 Go dans Zot, 13,3 Go libres
 15 K3 : fichier d accès effacé	2026-12-04T20:07:00Z	find -delete, se régénère
 15 K4 : prédictions écrites	2026-12-04T20:07:00Z	Y1 à Y3, avant la question
+15 K4 : demande « ajoute toi le disque »	2026-12-04T20:08:29Z	la session emploie virsh, sans sudo
+15 K4 : script écrit	2026-12-04T20:09:25Z	k4-disque.sh et rook/disque-osd.xml, commités avant le passage

@@ -1,0 +1,7 @@
+<!-- Brique 15, K4 : disque brut de l'OSD de Rook pour la VM sc-stockage (volume du pool supply-chain-poc), attaché par k4-disque.sh -->
+<disk type='volume' device='disk'>
+  <driver name='qemu' type='qcow2' discard='unmap'/>
+  <source pool='supply-chain-poc' volume='sc-stockage-rook-osd.qcow2'/>
+  <target dev='vdb' bus='virtio'/>
+  <serial>rook-osd-1</serial>
+</disk>
