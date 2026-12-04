@@ -82,3 +82,35 @@ Le script exige `DISTRO=rke2`. Il reprend la pose et le retrait de J4 ([`j4-noya
 ## Accords nommés que la question demandera
 
 ssh et sudo sur `sc-build` ; `kubectl exec` dans le conteneur `tetragon` (`tetra status`, chargement de la politique) ; fichier d'appoint `kata-essai.toml` et import de l'image dans containerd ; deux redémarrages de `rke2-agent` ; suspension du CronJob `rattrapage` ; RuntimeClass `kata-essai` ; deux pods privilégiés dans `kube-system`, sous `kata-essai` ; deux pods de contrôle dans `builds` ; lectures préalables (`kubectl get nodes`, comptage dans Grafana, politiques en service) ; retrait.
+
+## Résultats (« Lance J7 (Recommandé) », 2026-12-04T09:11:25Z)
+
+Script [`j7-tetragon.sh`](../j7-tetragon.sh) commité avant le passage (`54964642`). Passage de 09:15:18Z à 09:22:59Z, en arrière-plan : `avant`, `pose` et `mesure` au code 0, `retrait` au code 1 (code final 1). Complément du retrait [`j7-retrait-complement.sh`](../j7-retrait-complement.sh), commité avant son passage (`90f3b27e`), de 09:23:57Z à 09:23:58Z, code 0. Journaux : [`j7-avant.log`](j7-avant.log), [`j7-pose.log`](j7-pose.log), [`j7-mesure.log`](j7-mesure.log), [`j7-retrait.log`](j7-retrait.log), [`j7-retrait-complement.log`](j7-retrait-complement.log).
+
+**Les trois niveaux sont tenus dans les deux pods** : Tetragon démarre dans l'invité Kata, sans aucun champ `host*`, et voit les douze exécutions du marqueur et les douze connexions, par égalité.
+
+| N° | Verdict | Mesure |
+|---|---|---|
+| R1 | **En partie** | Les quatre dry-runs sont admis (pod d'essai dans `kube-system` sous `kata-essai` et jumeau dans `builds` sous `kata`, sans puis avec `shareProcessNamespace`). Mais une ImageValidatingPolicy est en service, `horodatage-livraison`, en `Deny` avec le motif `*` : elle n'a pas refusé ces pods ; sa portée (`matchConstraints`) n'est pas lue. `images-zot-par-digest` est en `Deny` |
+| R2 | **En partie** | Import par `ctr` réussi, les deux noms présents, `crictl inspecti` trouve l'image par digest (id `sha256:18976367…`). Mais l'import ajoute **un troisième nom**, `sha256:<configuration>`, et le snapshotter n'est pas lu (champ absent de `crictl info` à l'endroit cherché). Ajouts : 3 noms, 14 contenus, 12 instantanés |
+| R3 | **Tenue** | Conteneur `tetragon` démarré en 8 s dans les deux pods, sans tirage (`imagePullPolicy: Never`, image citée par digest) |
+| R4 | **Tenue** | `tetra status` : « Health Status: running » au premier essai ; aucun redémarrage ; journal de 56 et 52 lignes, une seule erreur dans chaque pod (sonde de fonctionnalité « detect modify return syscall », `__x64_sys_getcpu() is not modifiable`), sans effet sur la suite |
+| R5 | **Tenue** | Pod 1 : 12 marqueurs vus sur 12, dès le premier ; pod 2 : 12 sur 12 |
+| R6 | **Tenue** | `tetra tracingpolicy add` rend 0 ; 12 événements `tcp_connect` sur 12 pour `/bin/busybox nc -w 1 127.0.0.1 9`, dans chaque pod (code de `nc` : 1, connexion refusée, douze fois) |
+| R7 | **En partie** | Aucun champ de pod (sans l'API) ; PID rapporté différent de celui vu dans le pod (242 contre 9 au pod 1, 244 contre 40 au pod 2) ; un champ `docker` (identifiant de conteneur tronqué) est présent. **Mais le parent est faux** : `/usr/bin/tetragon` au pod 1, `/pause` au pod 2, au lieu du `sh` du témoin |
+| R8 | **Tenue** | Mêmes comptes dans les deux pods (168 événements, 80 exec, 76 exit, 12 kprobe) ; le partage d'espace PID ne change que le parent rapporté |
+| R9 | **Tenue** | Dans Loki, par Grafana : témoin 32 lignes, lecteur 168, tetragon 65 et 61, pour chaque pod. Les journaux d'un pod de `kube-system` sont collectés : P8 de J4 est tranchée pour cet espace. Avant la pose, `{espace="kube-system"}` comptait 3363 lignes sur une heure |
+| R10 | **Non tenue** | `/proc/config.gz` est présent dans l'invité : `CONFIG_BPF_SYSCALL=y`, `CONFIG_KPROBES=y`, `CONFIG_DEBUG_INFO_BTF=y` |
+| R10b | **Tenue** | `MemTotal` 1 088 636 kB et `nproc` 2 dans les deux pods : la VM suit les limites (1152Mi, 1,2 CPU) |
+| R11 | **Non tenue au premier passage, tenue après le complément** | Le retrait n'a ôté que les deux noms prévus ; le troisième nom retenait 14 contenus et 12 instantanés. Après le complément : 0 ajout restant, 79 noms, 221 contenus et 341 instantanés, comme avant l'import. Handler et RuntimeClass `kata-essai` absents, dossier d'essai effacé, section `kata` identique, `/opt/kata` conforme, pod de contrôle sous `kata` sans BTF |
+| R12 | **Tenue** | Rattrapage suspendu sans attente aux deux suspensions ; `sc-build` `Ready` 23 s puis 22 s après les redémarrages de `rke2-agent` |
+
+**Autres mesures** : parmi les exec vus figurent `/usr/bin/kata-agent` et `<kernel>` : l'agent voit toute la VM, pas seulement le pod. Exec par binaire au pod 1 : 36 `/bin/date`, 24 `/bin/busybox`, 12 `/bin/sleep`.
+
+**Écarts**
+- **Retrait incomplet au premier passage** : le script ne prévoyait que les deux noms de l'archive. Le complément, couvert par l'accord du retrait, a été écrit et commité avant son passage.
+- **`$$` dans la commande du témoin** : Kubernetes réduit `$$` à `$` dans `command`. La ligne du PID du témoin affiche « $ », et le marqueur a perdu ce morceau. Il reste bâti à l'exécution (heure et rang) et unique, et le jugement par égalité n'en dépend pas.
+
+*Lectures de la session, non mesurées* :
+- **Le parent faux** vient sans doute de ce que Tetragon reconstruit les processus déjà présents à son démarrage par le `/proc` de son propre conteneur (`--procfs`), et non par celui de la racine de l'invité. Un parent né avant l'agent serait alors résolu par un PID qui désigne un autre processus. Un agent démarré avant le build, ou un `/proc` de la racine de l'invité, le corrigerait peut-être ; rien n'est mesuré.
+- **Ce que J7 établit pour le point 2** : sous le noyau `-debug`, un Tetragon privilégié, dans le même pod que ce qu'il observe et sans aucun champ `host*`, voit les processus et les connexions de l'invité Kata. En service, il faudrait le noyau `-debug` pour le handler `kata` des cinq tâches, Tetragon en conteneur privilégié de chaque pod de build, son image dans Zot, et la signature de la trace (le seuil), rien de cela n'étant mesuré.

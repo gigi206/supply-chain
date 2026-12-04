@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 et J6 faits)
+# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 à J7 faits : Tetragon voit les processus et les connexions dans l'invité)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -251,6 +251,17 @@ Prédictions écrites et commitées avant la question ; script [`j6-releve.sh`](
 Prédictions R1 à R12 écrites le 04/12 et commitées avant la question ([prédictions](resultats/j7-predictions.md)). Lectures locales annoncées : l'archive de J6 (configuration, fichiers des couches, noms d'options par `strings`, rien exécuté, extraction effacée) et la configuration du noyau `-debug` relevée à J2 (kprobes et tracepoints présents). Un pod de trois conteneurs dans `kube-system`, sous `kata-essai` : Tetragon privilégié, sans aucun champ `host*`, image importée par `ctr` et citée par digest ; un témoin qui exécute un marqueur bâti à l'exécution et tente une connexion sur la boucle locale ; un lecteur qui recopie les événements sur sa sortie, donc dans Loki. Deux pods, sans puis avec `shareProcessNamespace`. Trois niveaux jugés à part : l'agent démarre, l'exécution est vue, la connexion est vue ; le rattachement (PID, parent, pod) est relevé à part. Rien n'est lancé avant l'accord nommé.
 
 **Écart sur J6** : `shellcheck` a tourné sur `j6-releve.sh` avant son commit sans être annoncé (déclaré dans les [résultats de J6](resultats/j6-predictions.md)).
+
+## J7 : Tetragon dans l'invité Kata (« Lance J7 (Recommandé) », réponse du propriétaire à 2026-12-04T09:11:25Z)
+
+Script [`j7-tetragon.sh`](j7-tetragon.sh) commité avant le passage (`54964642`). Passage de 09:15:18Z à 09:22:59Z ; complément du retrait ([`j7-retrait-complement.sh`](j7-retrait-complement.sh), `90f3b27e`) à 09:23:57Z ([prédictions et résultats](resultats/j7-predictions.md)). Neuf prédictions tenues (R3 à R6, R8, R9, R10b, R12), trois en partie (R1, R2, R7), R10 non tenue, R11 tenue après le complément.
+
+- **Les trois niveaux sont tenus, dans les deux pods** : Tetragon v1.8.0 démarre dans la VM de Kata sous le noyau `-debug`, privilégié, **sans aucun champ `host*`**, image importée et citée par digest ; il voit les **12 exécutions du marqueur sur 12** (binaire et arguments égaux) et, après le chargement d'une politique `tcp_connect`, les **12 connexions sur 12**. Il voit toute la VM, `kata-agent` compris.
+- **Rattachement** : pas de champ de pod (sans l'API), un identifiant de conteneur présent, mais **le parent rapporté est faux** (`/usr/bin/tetragon` sans partage, `/pause` avec). `shareProcessNamespace` ne change rien d'autre.
+- **Grafana** : les événements, recopiés sur la sortie d'un conteneur, sont comptés dans Loki (168 lignes par pod). Les journaux de `kube-system` sont collectés : P8 de J4 est tranchée pour cet espace.
+- **Retrait** : complet après un complément. L'import avait ajouté un troisième nom (`sha256:<configuration>`), que le script ne retirait pas. containerd de `sc-build` est revenu à 79 noms, 221 contenus et 341 instantanés, comme avant l'import ; handler, RuntimeClass et dossier d'essai retirés, `/opt/kata` conforme.
+- **Écarts** : retrait incomplet au premier passage ; `$$` réduit à `$` par Kubernetes dans la commande du témoin (PID du témoin non écrit, marqueur toujours bâti à l'exécution).
+- **Ce qui reste avant le seuil** (« Trace Tetragon `runtime-trace` signée ») : la forme en service (noyau `-debug` pour le handler `kata` des cinq tâches, Tetragon dans chaque pod de build, image dans Zot), le parent faux, et la signature de la trace. Rien de cela n'est mesuré ; la suite demande une décision.
 
 ## Décisions
 
