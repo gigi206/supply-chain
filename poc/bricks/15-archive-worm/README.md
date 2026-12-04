@@ -325,7 +325,9 @@ Accord : « Lis puis étends », réponse du propriétaire à 2026-12-04T20:58:0
 - Écarts : deux lectures sans sudo refusées dans le script (liste de la configuration d'Alloy, empreinte après la pose), empreinte et journal d'Alloy relus par ssh et sudo hors script.
 - **`pods.alloy` reste posé sur `sc-stockage`**, contre la ligne 262 de la 19b : à retirer avec l'essai ou à garder.
 
-**Suite** : le retrait (Rook, variante de `pods-isolation`, `/etc/hosts`, disque et volume, dépôts de Zot sur demande, `pods.alloy` selon le choix), puis l'ADR 0006 et la clôture.
+- **Alerte `LignesPerdues`** (règle lue dans la 19, `alertes.yml`, ligne 169) : elle sonne dès qu'une ligne est perdue sur 10 minutes, sans délai ; elle a donc sonné à la pose (vers 20:59Z) et s'éteint 10 minutes après la dernière perte. Lignes de J6 consultables dans Loki jusqu'à la fin de sa rétention (720 h).
+
+**Suite, préparée à sec** : un [complément court de J6](resultats/j6b-predictions.md) (E1 à E5 : suspension du versionnement, modification du verrou du bucket, règle de cycle de vie, par l'administrateur ; 3 minutes de rétention), puis le [retrait](resultats/j7r-predictions.md) (F1 à F9 : Rook, politique, `/etc/hosts`, disque, `pods.alloy` en dernier ; dépôts de Zot et images du nœud hors du retrait). Ensuite l'ADR 0006, l'effort et la clôture.
 
 ## Décisions du propriétaire
 
