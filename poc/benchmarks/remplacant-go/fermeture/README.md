@@ -107,7 +107,7 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   files, and `deps/rpm/<arch>/repos.d/hermeto.repo` (`baseurl`, `gpgcheck = 1`, the input's `options.dnf` first).
 - **Supplement and settings**: a package's supplement is `closure-supplement.json` next to its lockfile, in the sources;
   the reviewed settings are the `closure:` section of `--config-file`, never in the sources (owner's decisions, 04/12/2026).
-- **Refused, by name**: pnpm (needs an HTTP registry), x-uv (the tool writes no uv settings), yarn 2+, rpm `options.ssl` and architecture filters, bundler binary
+- **Refused, by name**: pnpm (not served yet; a `file:` registry with `trustLockfile` works, see Part E), x-uv (the tool writes no uv settings), yarn 2+, rpm `options.ssl` and architecture filters, bundler binary
   gems, a generic lockfile other than `artifacts.lock.yaml`, `gomod.environment_variables`, and any registry proxy
   (`HERMETO_*__PROXY_URL`, `<manager>.proxy_url`): the owner decided to honour it; not implemented yet. Output and mount
   directories must be made of `[A-Za-z0-9._/-]`. `--mode permissive` is run as strict. `CLOSURE_CACHE` names the tool's
@@ -157,9 +157,10 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   the wrap's hashes). CMake: `env` writes `FetchContent_Declare` lines (local file, sha256) into `closure.cmake`; CMake reads
   that file only through a cache variable, so the build passes `$CLOSURE_CMAKE_ARGS`; options of the project's own
   declaration are lost. NuGet: `dotnet restore` takes `--configfile $CLOSURE_NUGET_CONFIG`; MSBuild project SDKs
-  (`global.json` `msbuild-sdks`) are not in `packages.lock.json` and so not in the closure. pnpm 12 and yarn 2+ read
-  neither a `file:` registry nor archives named in the lockfile: they need a registry over HTTP, which the tool does not
-  provide (measured with a bench registry, `../banc/registre_banc.py`). composer, conan and Gradle have no package-manager
+  (`global.json` `msbuild-sdks`) are not in `packages.lock.json` and so not in the closure. pnpm 12.26.0 installs offline
+  from a `file:` registry on `deps/npm` with `PNPM_CONFIG_TRUST_LOCKFILE=true` (measured on 04/12/2026, integrity checked by
+  pnpm); `env` does not write these two settings yet. yarn 4 refuses a `file:` registry ("Unsupported protocol") and has no
+  other file route but its own cache zips: not served (Hermeto runs yarn at fetch time). composer, conan and Gradle have no package-manager
   settings (the Maven settings written for Gradle's `deps/maven` are not read by Gradle); their verified files are under
   `deps/`. pip builds from sources need the build backends in `requirements-build.txt` (as with Hermeto).
 - **inject**: for npm, the same rewrite as Hermeto 0.64.0 (`resolved` to `file://…`, `integrity` kept); for yarn 1, the

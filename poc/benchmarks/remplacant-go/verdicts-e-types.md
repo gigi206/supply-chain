@@ -123,3 +123,25 @@ YAML, TOML, INI sans écart ; pièce R 43 sur 43 ; témoins 6 sur 6 et 7 sur 7 ;
 inchangés (162 et 222 paquets installés, repodata sans écart, PURL rpm égales à Hermeto) ; arêtes 13 cas égaux aux
 gestionnaires ; témoins deb/rpm 6 sur 6 ; pièce E précédente (pip, Bundler, cargo, yarn 1) tenue ; nouveau banc 18 lignes sur
 18 ; SPDX 45 sans faute, CycloneDX 45 valides.
+
+## Correction du 2026-12-04, 15:21:02Z : pnpm se sert par fichiers
+
+Le verdict « pnpm 12 : état 2, registre HTTP nécessaire » était faux : l'essai du registre `file://` (voie 2) n'avait pas
+`PNPM_CONFIG_TRUST_LOCKFILE=true`, et son refus (« URL scheme is not allowed ») venait de la recherche de métadonnées du
+contrôle de politique de pnpm, que `trustLockfile` supprime. Relevé par le conseiller, puis remesuré (pnpm 12.26.0,
+`antfu/ni`, fermeture du rejeu `56153384`, hors réseau, `HOME` et caches neufs) :
+
+| Essai | Résultat |
+|---|---|
+| forme exacte de Hermeto 0.64.0 : archives à plat `<portée>-<nom>-<version>.tgz`, `tarball` = nom de fichier dans le verrou, `.npmrc` `registry=file://…`, `trustLockfile` | **refus** : « relative URL without a base » (pnpm 12 ne joint pas le nom au registre `file://`) |
+| registre `file://` sur `deps/npm` de la fermeture (forme `<nom>/-/<fichier>.tgz`), `trustLockfile`, verrou intact | **construit** : 396 paquets installés, code 0 |
+| témoin : `typescript-6.0.3.tgz` changé (lien rompu) | **refus** : « ERR_PNPM_TARBALL_INTEGRITY », aucun fichier altéré installé |
+
+pnpm passe donc en **état 2 → état 1 possible** : la fermeture suffit, et deux variables suffisent (`npm_config_registry` ou
+`pnpm_config_registry` vers `file://<sortie>/deps/npm/`, `PNPM_CONFIG_TRUST_LOCKFILE=true`). `env` ne les écrit pas encore :
+pas codé, pas mesuré par `env` seul. Aide du banc encore nécessaire : `pnpm_config_manage_package_manager_versions=false`, car le
+projet épingle pnpm 11.20.0 et l'hôte a pnpm 12.26.0 (cause : chaîne de l'hôte). pnpm 11.20.0 n'est pas mesuré (non installé).
+
+yarn 4.18.0 : registre `file://` refusé (« UnsupportedProtocolError … Unsupported protocol "file:" »), mesuré au même moment.
+Sans service, la seule autre voie par fichiers serait de fabriquer les zips du cache de yarn, c'est-à-dire faire le travail de
+yarn : écartée. Hermeto, lui, exécute yarn pendant le prefetch (`yarn install --mode skip-build`, `yarn/main.py`, l. 492).
