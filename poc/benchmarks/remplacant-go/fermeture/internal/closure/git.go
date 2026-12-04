@@ -452,7 +452,12 @@ func Unpack(output, dest string) (string, error) {
 		}
 		unique := common.SortedSet(d.commits)
 		write := func(p, s string) error { return os.WriteFile(filepath.Join(d.g, p), []byte(s), 0o644) }
-		if err := write("HEAD", d.commits[0]+"\n"); err != nil {
+		// HEAD names a branch on the locked commit rather than the commit itself: a clone then lands on a branch, which
+		// clients that run "git pull" after cloning (yarn 1) need; the objects and the commit are unchanged.
+		if err := write("refs/heads/closure-head", d.commits[0]+"\n"); err != nil {
+			return "", err
+		}
+		if err := write("HEAD", "ref: refs/heads/closure-head\n"); err != nil {
 			return "", err
 		}
 		if err := write("shallow", strings.Join(unique, "\n")+"\n"); err != nil {

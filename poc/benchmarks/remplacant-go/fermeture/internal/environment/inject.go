@@ -33,7 +33,8 @@ func Inject(output, src string, packages []lockfiles.Package) ([]Injection, erro
 	if err != nil {
 		return nil, err
 	}
-	locals := map[string]string{} // adresse -> file:// address -> file://path
+	locals := map[string]string{} // address -> file:// URL (npm decodes it)
+	raw := map[string]string{}    // address -> file:// + path as is: yarn 1 takes what follows "file:" as a path, undecoded
 	for _, f := range fs {
 		if !strings.HasPrefix(f.Path, "npm/") && !strings.HasPrefix(f.Path, "npm-url/") {
 			continue
@@ -42,6 +43,7 @@ func Inject(output, src string, packages []lockfiles.Package) ([]Injection, erro
 			return nil, err
 		}
 		locals[f.URL] = "file://" + common.Quote(filepath.Join(output, "deps", filepath.FromSlash(f.Path)), "/")
+		raw[f.URL] = "file://" + filepath.Join(output, "deps", filepath.FromSlash(f.Path)) // SafeRel: no character to escape
 	}
 	var r []Injection
 	for _, p := range packages {
@@ -72,7 +74,7 @@ func Inject(output, src string, packages []lockfiles.Package) ([]Injection, erro
 			if strings.Contains(t, "\n__metadata:") || strings.HasPrefix(t, "__metadata:") {
 				return nil, common.Refuse("yarn 2+: injection not covered (yarn verifies the zip it builds)")
 			}
-			n, err := injectYarn1(f, t, locals)
+			n, err := injectYarn1(f, t, raw)
 			if err != nil {
 				return nil, err
 			}

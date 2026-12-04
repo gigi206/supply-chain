@@ -141,7 +141,6 @@ func Prepare(output, work string) (*Environment, error) {
 		e.place("BUNDLE_CACHE_PATH", filepath.Join(deps, "gem"))
 		e.place("BUNDLE_FROZEN", "true")
 		e.place("BUNDLE_DISABLE_SHARED_GEMS", "true")
-		e.Uncovered = append(e.Uncovered, "bundler: variables written, offline build not measured")
 	}
 	if famSet["maven"] {
 		if err := mavenSettings(output, work, e); err != nil {

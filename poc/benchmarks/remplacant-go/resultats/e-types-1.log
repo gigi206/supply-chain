@@ -1,0 +1,10 @@
+# Pièce E par type, relevé 2026-12-04T10:02:59Z ; binaire closure-c ; chaque essai sans réseau (unshare -rn, ou conteneur --network none)
+gomod, npm : sample-app construit, empreintes de référence (99ddc97c, 4edbd0c5, aced5612) ; témoins zip et tgz valides modifiés : checksum mismatch, EINTEGRITY
+deb : mmdebstrap 1.5.7 (racine Debian 13 locale) installe les 162 paquets du verrou, ni plus ni moins ; .deb valide modifié : Hash Sum mismatch
+rpm : dnf 4.14.0 (racine Rocky 9.8 locale, gpgcheck = 1) installe les 222 paquets du verrou ; env refuse un rpm changé ; rpm changé après env : incorrect checksum
+cargo : fd 10.5.2 construit (cargo build --release --locked --no-default-features ; avec jemalloc, la compilation C échoue au gcc de l'hôte : make Error 1, hors fermeture) ; cargo-rand, -randr, -uuid, -yazi : dépendances git résolues par cargo depuis les dépôts nus de la fermeture (cargo metadata) ; fichier de crate vendorisée modifié : the listed checksum has changed
+pip : pip-git installé (itsdangerous depuis le dépôt git de la fermeture, flit_core de requirements-build.txt en roue) ; pip-sigstore (26 sdists, sans requirements-build.txt) : échec, hatchling absent de la fermeture comme du verrou ; témoin pip non fait
+bundler : propshaft installé (bundle install --local, 84 gems, Bundler 2.5.22 de l'hôte pour un verrou 4.0.16) ; arturo : extension native de psych non compilée (en-têtes libyaml absents de l'hôte) ; gem valide modifiée, sommes internes recalculées : Bundler found mismatched checksums (CHECKSUMS du Gemfile.lock)
+yarn 1 : yarn_classic_e2e installé par yarn 1.22.22 (node:24), 51 paquets, dépendance git servie par la fermeture (HEAD des dépôts nus sur une branche : yarn lance git pull) ; l'entrée mkdirp sha1 seul a demandé un complément TOFU relevé au banc ; tgz valide modifié : Integrity check failed
+NuGet : non mesuré (le cas du banc n'a que packages.lock.json, sans projet ; une restauration demanderait aussi des packs de ciblage hors fermeture)
+Maven, Gradle, pnpm, yarn 2+, composer, conan, CMake, meson : non tentés (outil absent de l'hôte et des images locales, ou aucun réglage de gestionnaire écrit)

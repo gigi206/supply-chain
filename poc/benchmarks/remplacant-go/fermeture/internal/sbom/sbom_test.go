@@ -3,12 +3,14 @@ package sbom
 import "testing"
 
 func TestIsExpression(t *testing.T) {
-	for _, s := range []string{"MIT", "MIT OR Apache-2.0", "(MIT OR Apache-2.0) AND BSD-3-Clause", "Apache-2.0 WITH LLVM-exception"} {
+	for _, s := range []string{"MIT", "MIT OR Apache-2.0", "(MIT OR Apache-2.0) AND BSD-3-Clause", "Apache-2.0 WITH LLVM-exception",
+		"GPL-2.0+", "GPL-3.0-or-later WITH GCC-exception-3.1"} {
 		if !IsExpression(s) {
 			t.Errorf("%s refused", s)
 		}
 	}
-	for _, s := range []string{"MIT License", "BSD (3 clause)", "LicenseRef-file:LICENSE", "(MIT"} {
+	for _, s := range []string{"MIT License", "BSD (3 clause)", "LicenseRef-file:LICENSE", "(MIT", "BSD", "GPLv2+", "LGPLv2+",
+		"MIT or Apache-2.0", "GPL-2.0-only WITH Not-an-exception", "MIT AND", "MIT)"} {
 		if IsExpression(s) {
 			t.Errorf("%s accepted", s)
 		}
