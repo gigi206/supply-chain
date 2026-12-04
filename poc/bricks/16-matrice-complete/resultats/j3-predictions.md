@@ -103,3 +103,23 @@ Le geste CentOS n'a pas été fait, et les étiquettes d'AlmaLinux sont derrièr
 | R3 | Les étiquettes de l'image de CentOS Stream ne nomment aucun dépôt source | basse |
 | R4 | Les étiquettes de `quay.io/almalinuxorg/almalinux:9` ne nomment aucun dépôt source | basse |
 | R5 | Aucun hôte hors de `quay.io` et `cdn01.quay.io` n'est joint | haute |
+
+### Résultats de la reprise (« Reprendre G2 (Reco.) », 2026-12-04T23:18:41Z ; passage de 23:19:35Z à 23:19:37Z, code 0)
+
+Journal : [`j3-releve-passage2.log`](j3-releve-passage2.log). Script : `00dadd34`, commité avant le passage. Le fichier d'en-tête et celui de l'URL signée sont effacés (0 restant dans le cache, compté après le passage).
+
+| N° | Verdict | Mesure |
+|---|---|---|
+| R1 | **Tenue** | Config de CentOS Stream (digest lu dans `amd64.json`, 64 caractères) : 302 vers `cdn01.quay.io` |
+| R2 | **Tenue** | 200 sur `cdn01.quay.io` pour les deux blobs ; sha256 égal au digest pour chacun |
+| R3 | **Tenue** | CentOS Stream 10 : 6 étiquettes. `org.label-schema.name` = « CentOS Stream 10 Base Image », `vendor` = « CentOS », `license` = « GPLv2 », `build-date` = 20261130, `io.buildah.version` = 1.45.2. **Aucune ne nomme un dépôt source** |
+| R4 | **Tenue** | `quay.io/almalinuxorg/almalinux:9` : **0 étiquette** ; config créée le 2026-11-16T17:58:20Z, alors que `docker.io/library/almalinux:9` porte `created` 2026-11-16T21:44:12Z (J1) : deux constructions distinctes du même jour, d'après ces dates |
+| R5 | **Tenue** | Hôtes joints : `quay.io`, `cdn01.quay.io` |
+
+Q5, non évaluable au premier passage, est tenue par la reprise : les étiquettes de CentOS Stream ne nomment aucun dépôt source.
+
+**Bilan de J3 pour la grille (lecture, aucun verdict).**
+- **Debian 12** : l'image vient de `docker-debian-artifacts`, qui publie ; l'outil qui la produit, debuerreotype, passe en « Risqué » le 09/12/2026 sans nouvelle release.
+- **Ubuntu 24.04** : l'image vient d'une étiquette de `ubuntu-base` sur Launchpad, actif ; soutien et domaines non mesurés.
+- **AlmaLinux 9** : `AlmaLinux/container-images` relevé par J1 (aucune release, fusions concentrées). L'image de quay.io ne dit rien de son origine.
+- **CentOS Stream 10** : l'image se déclare de CentOS, construite par Buildah, sans dépôt source. **Son amont reste inconnu** : aucune santé n'est mesurable par les moyens de J1 et J3.

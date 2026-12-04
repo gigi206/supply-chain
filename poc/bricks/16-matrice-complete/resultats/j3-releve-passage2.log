@@ -1,0 +1,36 @@
+# j3-releve.sh g2, 2026-12-04T23:19:35Z
+## G2 : quay.io/centos/centos:stream10, config amd64
+  OK   digest de config lu dans amd64.json : 64 caractères hexadécimaux
+  OK   manifeste gardé par J1 égal à sha256:7425e78c1422…
+  blob sha256:702e8d07f7be… :
+  302 vers l'hôte cdn01.quay.io (accordé), suivie une fois
+  code après la redirection : 200
+  OK   sha256 du blob égal au digest
+  étiquettes : 6 au total
+    io.buildah.version : 1.45.2
+    org.label-schema.build-date : 20261130
+    org.label-schema.license : GPLv2
+    org.label-schema.name : CentOS Stream 10 Base Image
+    org.label-schema.schema-version : 1.0
+    org.label-schema.vendor : CentOS
+  créée : 2026-12-01T01:27:14.43493806Z
+## G2 : quay.io/almalinuxorg/almalinux:9, index, manifeste et config amd64
+  index (étiquette 9) :
+  code : 200
+  OK   index égal à celui de J1
+  manifeste amd64 : sha256:dfdd539c4d7d… (égal à J1)
+  code : 200
+  OK   sha256 du manifeste égal
+  blob sha256:fef3f5b52773… :
+  302 vers l'hôte cdn01.quay.io (accordé), suivie une fois
+  code après la redirection : 200
+  OK   sha256 du blob égal au digest
+  étiquettes : 0 au total
+  créée : 2026-11-16T17:58:20.879632877Z
+  fichier d'en-tête effacé
+## hôtes joints, face à la liste accordée
+  OK   cdn01.quay.io
+  OK   quay.io
+  journal verbeux de gh vidé
+## erreurs de curl : 0 ligne(s)
+# fin, 2026-12-04T23:19:37Z

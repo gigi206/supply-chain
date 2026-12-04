@@ -21,3 +21,5 @@
 16 J3 passage	2026-12-04T23:13:18Z	fin 23:14:08Z, code 0, trois hôtes accordés seulement ; Q1-Q3, Q6-Q8 tenues, Q4 en partie, Q5 non évaluable
 16 J3 consigné	2026-12-04T23:14:51Z	j3-predictions.md (résultats), README, docs/03 ligne 41 en place
 16 J3 rectification et additif	2026-12-04T23:18:14Z	Q4 CentOS non mesurée (digest tronqué dans le script, trouvé par le conseiller après d5fb2964) ; limite Ubuntu levée sans réseau ; reprise G2 prédite (R1-R5)
+16 J3 reprise G2	2026-12-04T23:19:35Z	fin 23:19:37Z, code 0, quay.io et cdn01.quay.io seulement ; R1-R5 tenues, Q5 tenue
+16 J3 reprise consignée	2026-12-04T23:19:55Z	j3-predictions.md, README

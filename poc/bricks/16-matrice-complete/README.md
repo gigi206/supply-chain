@@ -108,7 +108,7 @@ Après le « continue » du propriétaire. La relecture du conseiller a eu lieu 
 - **debuerreotype** : la dernière release est toujours la 0.17 du 08/12/2025. Un seul auteur, 100 fusions sur 100 par un même compte, aucun commit depuis le 08/09/2026. Sans nouvelle release, il passe en « Risqué » le 09/12/2026, comme annoncé par le doc 04.
 - **`docker-debian-artifacts`** : il publie toujours (8 branches `dist-*` au 23/11/2026). Le « 0 commit » de J1 tenait à la branche lue.
 - **Ubuntu** : la branche `noble-24.04` d'`ubuntu-base` compte 3 commits depuis le 05/09/2026, et 5 auteurs sur sa page. L'image vient de l'étiquette `dist-noble-amd64-20261120.1-0816ddea` (lu sans réseau dans `library/ubuntu`), dont le lien avec cette branche n'est pas établi.
-- **CentOS Stream** : le geste n'a pas été fait. Le script demandait un digest de config tronqué (faute de recopie, trouvée par la relecture du conseiller après d5fb2964), et son 404 ne mesure rien. L'amont reste inconnu ; une reprise de G2 est préparée ([additif](resultats/j3-predictions.md)).
-- **AlmaLinux sur quay.io** : les étiquettes sont derrière `cdn01.quay.io`, un hôte non accordé.
+- **CentOS Stream** : le geste n'a pas été fait. Le script demandait un digest de config tronqué (faute de recopie, trouvée par la relecture du conseiller après d5fb2964), et son 404 ne mesure rien. Reprise faite (« Reprendre G2 (Reco.) », 23:18:41Z ; quay.io et cdn01.quay.io) : 6 étiquettes (« CentOS Stream 10 Base Image », vendeur CentOS, Buildah 1.45.2), aucune ne nomme de dépôt source. L'amont reste inconnu.
+- **AlmaLinux sur quay.io** : lu à la reprise, 0 étiquette ; l'image ne dit rien de son origine, et sa date diffère de celle de `docker.io/library/almalinux:9`.
 
 Aucun verdict n'est posé. La suite est une grille, puis une question par verdict.
