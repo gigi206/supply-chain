@@ -266,6 +266,15 @@ Accord : « Lance K3 », réponse du propriétaire à 2026-12-04T20:02:39Z. Scri
 
 **Suite** : K4, le disque brut ajouté à la VM `sc-stockage`, geste du propriétaire (libvirt). Demande de la session ([prédictions Y1 à Y3](resultats/k4-predictions.md), écrites avant la question) : 10 Gio (minimum non lu), vierge, bus virtio avec un numéro de série, pour un chemin stable `/dev/disk/by-id/virtio-<série>` accepté par Rook (champ `name`) ; puis une seule lecture par ssh (`lsblk`, `/dev/disk/by-id/`, `df`). Alternative lue, non recommandée : un périphérique de boucle (sudo sur la VM, fichier sur les 13,3 Go partagés, réglage réservé aux clusters de test). Lu en local avant K5 : CA et `registries.yaml` posés par la 08 sur les trois nœuds (aucun tirage depuis Zot mesuré sur `sc-stockage`) ; la rétention du `zot.json` du dépôt garde les manifestes sans étiquette.
 
+## K4 fait (04/12/2026) : disque brut ajouté à `sc-stockage`
+
+Sur la demande du propriétaire « ajoute toi le disque » (2026-12-04T20:08:29Z), la session a employé `virsh` (`qemu:///system`, sans sudo : compte dans le groupe `libvirt`). Script [`k4-disque.sh`](k4-disque.sh) et déclaration [`rook/disque-osd.xml`](rook/disque-osd.xml) commités avant le passage (`fb1705f9`) ; passage de 20:09:28Z à 20:09:29Z, 0 échec, sans redémarrage ; détail dans les [prédictions et résultats](resultats/k4-predictions.md) (Z1, Z2, Y1 à Y3 tenues).
+
+- Volume `sc-stockage-rook-osd.qcow2` de 10 Gio dans le pool `supply-chain-poc` (200 704 octets alloués), attaché à chaud et en configuration persistante.
+- Dans la VM : `vdb` vierge de 10G, série `rook-osd-1`, chemin stable `/dev/disk/by-id/virtio-rook-osd-1` ; `vda` inchangé, 13,3 Go libres sur `/`.
+- K2 repassé avec ce chemin (passage 5, de 20:09:47Z à 20:09:51Z, 0 échec ; journaux du passage 4 gardés).
+- Retrait à J7 : `detach-device --live --config`, puis suppression du volume.
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -285,3 +294,4 @@ Accord : « Lance K3 », réponse du propriétaire à 2026-12-04T20:02:39Z. Scri
 | 2026-12-04T19:45:13Z | « Lis les referrers » | « Je lis les 2 referrers de l'index de Rook sur docker.io ? » (choix : « Lis les referrers », « Pas maintenant » ; la réponse ne valait ni `cosign verify` ni K3) | lecture des referrers (`docker.io` seul), voir « Referrers de Rook lus » |
 | 2026-12-04T19:53:21Z | « Vérifie » | « Je vérifie les signatures de Rook (cosign verify) et lis son workflow ? » (choix : « Vérifie », « Pas maintenant » ; la réponse ne valait pas K3) | vérification des signatures et lecture du workflow, voir « Signatures de Rook vérifiées » |
 | 2026-12-04T20:02:39Z | « Lance K3 » | « Je lance K3, la copie des images amd64 de Rook et Ceph dans le vrai Zot ? » (choix : « Lance K3 », « Pas maintenant » ; choix des manifestes amd64 annoncé par la session) | K3, écriture dans le vrai Zot, voir « K3 fait » |
+| 2026-12-04T20:08:29Z | « ajoute toi le disque » | « Ajoutes-tu le disque brut à sc-stockage (K4) ? » (choix : « Disque ajouté », « Pas maintenant ») | **la session ajoute le disque par `virsh`** (demande explicite pour cet outil, que la session n'employait pas), voir « K4 fait » |

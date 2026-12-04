@@ -87,3 +87,6 @@
 15 K4 : prédictions écrites	2026-12-04T20:07:00Z	Y1 à Y3, avant la question
 15 K4 : demande « ajoute toi le disque »	2026-12-04T20:08:29Z	la session emploie virsh, sans sudo
 15 K4 : script écrit	2026-12-04T20:09:25Z	k4-disque.sh et rook/disque-osd.xml, commités avant le passage
+15 K4 passage fait	2026-12-04T20:09:29Z	Z1, Z2, Y1 à Y3 tenues
+15 K2 passage 5 (disque)	2026-12-04T20:09:51Z	0 échec
+15 K5 : prédictions écrites	2026-12-04T20:10:43Z	A1 à A7, avant la question
