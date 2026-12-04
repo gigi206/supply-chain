@@ -54,3 +54,31 @@
 | Q6 | `git.launchpad.net` répond 200 sans redirection pour la page des références d'`ubuntu-base` | moyenne |
 | Q7 | Une branche d'`ubuntu-base` nomme noble ou 24.04 et porte au moins un commit depuis le 05/09/2026 | moyenne |
 | Q8 | Aucun hôte hors des trois demandés n'est joint | haute |
+
+## Résultats (« Lancer J3, 3 hôtes (Reco.) », 2026-12-04T23:11:23Z ; passage de 23:13:18Z à 23:14:08Z, code 0)
+
+Journal : [`j3-releve.log`](j3-releve.log). Script : [`j3-releve.sh`](../j3-releve.sh) (`7b8e876c`, commité avant le passage).
+
+| N° | Verdict | Mesure |
+|---|---|---|
+| Q1 | **Tenue** | Dernière release de `debuerreotype/debuerreotype` : **0.17, publiée le 2025-12-08T22:14:17Z**. La précédente est la 0.16 du 02/09/2025, et avant elle la 0.15 du 01/07/2022. Les dix étiquettes lues donnent le même ordre |
+| Q2 | **Tenue** | 2 commits depuis le 05/09/2026, d'un seul auteur ; dernier commit et dernière fusion le 08/09/2026. **100 des 100 dernières fusions par un même compte**. SECURITY.md absent ou illisible ; 0 avis |
+| Q3 | **Tenue** | `docker-debian-artifacts` : 9 branches. Les 8 branches `dist-*` ont leur dernier commit le 2026-11-23T00:00:00Z ; `master`, branche par défaut, le 27/11/2024. Le « 0 commit » de J1 tient à la branche lue. La révision annotée sur `debian:bookworm-slim` (`865e49bb…`) est un commit du 23/11/2026 |
+| Q4 | **Tenue pour AlmaLinux, fausse pour CentOS** | `almalinuxorg/almalinux` : index et manifeste amd64 égaux à ceux de J1, sha256 vérifiés ; le blob de config répond **302 vers `cdn01.quay.io`**, non suivie. `centos/centos` : manifeste gardé par J1 égal à son digest, mais le blob de config `702e8d07…` répond **404**. Cause non cherchée : pas de nouveau geste sans accord |
+| Q5 | **Non évaluable** | Aucune étiquette lue |
+| Q6 | **Tenue** | Page des références d'`ubuntu-base` : 200, sans redirection ; 44 branches citées (40 écrites au journal) |
+| Q7 | **Tenue** | Branche `noble-24.04` : 14 commits sur la première page, du 30/08/2022 au 02/12/2026, dont 3 depuis le 05/09/2026 ; 5 auteurs distincts sur la page (comptés par analyse du HTML, non nommés) |
+| Q8 | **Tenue** | Hôtes joints : `api.github.com`, `git.launchpad.net`, `quay.io`. `cdn01.quay.io` n'est que nommé par la redirection ; il n'est pas joint |
+
+**Limites.**
+- **Ubuntu** : le script a lu la première branche qui nomme noble (`noble-24.04`). Une branche `oci-noble-24.04` existe aussi. Laquelle porte la révision annotée sur `ubuntu:24.04` (`0816ddea…`) n'est pas vérifié.
+- **Ubuntu** : les auteurs sont comptés sur une page HTML, sans domaine d'adresse. Le soutien (Canonical) n'est pas mesuré.
+- **CentOS Stream** : le 404 sur un blob que le manifeste désigne n'est pas expliqué. L'amont de l'image reste inconnu.
+- **AlmaLinux sur quay.io** : les étiquettes sont derrière `cdn01.quay.io`, un hôte non accordé.
+
+**Ce que la mesure dit de l'échéance (lecture, aucun verdict posé).**
+- La règle du doc 04 (§1) range en « Risqué » un projet sans release depuis plus de 12 mois.
+- La 0.17 date du 08/12/2025. Sans nouvelle release, debuerreotype passe donc en « Risqué » le 09/12/2026, comme le doc 04 l'annonçait (ligne 137).
+- La mesure ne dit pas si une release sortira d'ici là. Elle montre un seul auteur et un seul fusionneur, et aucun commit depuis le 08/09/2026.
+- `docker-debian-artifacts`, lui, publie toujours : 8 branches au 23/11/2026, mais sans release ni étiquette.
+- Ce qui en découle pour l'amorce bookworm de A, et pour l'amorce trixie des 06 et 07d, est une décision du propriétaire. Précédent : la pondération de dnf 4 (doc 04, ligne 220).

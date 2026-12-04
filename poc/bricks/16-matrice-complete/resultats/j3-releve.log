@@ -1,0 +1,117 @@
+# j3-releve.sh, 2026-12-04T23:13:18Z
+## G1 : debuerreotype/debuerreotype (api.github.com, par gh)
+  archivé false, licence MIT, branche par défaut master, dernier push 2026-09-08T23:50:54Z
+  dernière release : 0.17 publiée le 2025-12-08T22:14:17Z
+  releases publiées depuis 2025-12-04 (100 dernières lues) : 1
+  cinq releases les plus récentes (étiquette, date de publication) :
+    0.17 2025-12-08T22:14:17Z brouillon false préversion false
+    0.16 2025-09-02T21:08:25Z brouillon false préversion false
+    0.15 2022-07-01T18:29:55Z brouillon false préversion false
+    0.14 2022-03-18T21:59:10Z brouillon false préversion false
+    0.13 2021-07-30T23:21:51Z brouillon false préversion false
+  étiquettes (ordre de l'API, non trié par date ; 10 premières, date du commit) :
+    0.17 2025-12-08T22:13:29Z
+    0.16 2025-09-02T20:46:07Z
+    0.15 2022-07-01T18:25:41Z
+    0.14 2022-03-18T19:37:10Z
+    0.13 2021-07-30T23:10:23Z
+    0.12 2021-03-29T22:50:59Z
+    0.11 2020-09-08T19:23:53Z
+    0.10 2019-04-23T20:34:39Z
+    0.9 2019-02-27T22:05:16Z
+    0.8 2018-06-25T19:32:11Z
+  commits depuis 2026-09-05T00:00:00Z sur la branche par défaut : 2
+  auteurs humains : 1 compte(s), 2 au total, le premier en fait 2
+  domaines des adresses : gmail.com 2 ; 
+  dernier commit de la branche par défaut : 2026-09-08T23:50:54Z
+  fusions des 100 dernières PR : 1 compte(s), 100 au total, le premier en fait 100
+  date de la dernière PR fusionnée : 2026-09-08T23:50:55Z
+  SECURITY.md : absent ou illisible
+  avis publiés : 0
+## G1 : debuerreotype/docker-debian-artifacts, branches
+  branche par défaut master, dernier push 2026-11-23T22:20:21Z
+  branches : 9 (30 premières lues ci-dessous : nom, date du dernier commit)
+    dist-amd64 2026-11-23T00:00:00Z
+    dist-arm32v5 2026-11-23T00:00:00Z
+    dist-arm32v7 2026-11-23T00:00:00Z
+    dist-arm64v8 2026-11-23T00:00:00Z
+    dist-i386 2026-11-23T00:00:00Z
+    dist-ppc64le 2026-11-23T00:00:00Z
+    dist-riscv64 2026-11-23T00:00:00Z
+    dist-s390x 2026-11-23T00:00:00Z
+    master 2024-11-27T19:26:22Z
+  branches lues dont le dernier commit est postérieur à 2026-09-05T00:00:00Z : 8
+  révision annotée sur debian:bookworm-slim (865e49bb5782…) : commit du 2026-11-23T00:00:00Z
+## G2 : quay.io/centos/centos:stream10, config amd64
+  OK   manifeste gardé par J1 égal à sha256:7425e78c1422…
+  blob sha256:702e8d07bed6… :
+  code : 404
+  étiquettes non lues (arrêt du geste)
+## G2 : quay.io/almalinuxorg/almalinux:9, index, manifeste et config amd64
+  index (étiquette 9) :
+  code : 200
+  OK   index égal à celui de J1
+  manifeste amd64 : sha256:dfdd539c4d7d… (égal à J1)
+  code : 200
+  OK   sha256 du manifeste égal
+  blob sha256:fef3f5b52773… :
+  302 vers l'hôte cdn01.quay.io, non suivie
+  étiquettes non lues (arrêt du geste)
+  fichier d'en-tête effacé
+## G3 : git.launchpad.net, cloud-images/+oci/ubuntu-base
+  page des références :
+  code : 200
+  branches citées : 44
+    _dist
+    _dist-trusty
+    _dist-xenial
+    bionic-18.04
+    dist
+    dist-amd64
+    dist-arm32v7
+    dist-arm64v8
+    dist-i386
+    dist-ppc64le
+    dist-riscv64
+    dist-s390x
+    docker-library
+    focal-20.04
+    groovy-20.10
+    hirsute-21.04
+    impish-21.10
+    jammy-22.04
+    kinetic-22.10
+    lunar-23.04
+    main
+    mantic-23.10
+    noble-24.04
+    oci-bionic-18.04
+    oci-focal-20.04
+    oci-jammy-22.04
+    oci-kinetic-22.10
+    oci-lunar-23.04
+    oci-mantic-23.10
+    oci-noble-24.04
+    oci-oracular-24.10
+    oci-plucky-25.04
+    oci-questing-25.10
+    oci-resolute-26.04
+    oci-stonking-26.10
+    oci-tenacious-27.04
+    oracular-24.10
+    plucky-25.04
+    questing-25.10
+    resolute-26.04
+  dates relevées sur la page : 86 ; la plus récente : 2026-12-02 20:43:46 +0000
+  journal de la branche noble-24.04 :
+  code : 200
+  commits listés sur la première page : 14 ; depuis 2026-09-05 : 3
+  plus récent : 2026-12-02 ; plus ancien de la page : 2022-08-30
+  auteurs distincts sur la page (comptés, non nommés) : 5
+## hôtes joints, face à la liste accordée
+  OK   api.github.com
+  OK   git.launchpad.net
+  OK   quay.io
+  journal verbeux de gh vidé
+## erreurs de curl : 0 ligne(s)
+# fin, 2026-12-04T23:14:08Z
