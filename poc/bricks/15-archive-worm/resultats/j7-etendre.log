@@ -1,0 +1,16 @@
+# j7-audit.sh etendre, 2026-12-04T20:59:23Z
+## Alloy de sc-stockage avant : fichiers de configuration et lignes perdues
+ls: cannot access '/etc/alloy/config/': Permission denied
+  actif : active
+  loki_write_dropped_entries_total{component_id="loki.write.sortie",component_path="/",host="192.168.161.13:3100",reason="batch_too_large"} 0
+  loki_write_dropped_entries_total{component_id="loki.write.sortie",component_path="/",host="192.168.161.13:3100",reason="ingester_error"} 0
+  loki_write_dropped_entries_total{component_id="loki.write.sortie",component_path="/",host="192.168.161.13:3100",reason="queue_is_full"} 0
+  loki_write_dropped_entries_total{component_id="loki.write.sortie",component_path="/",host="192.168.161.13:3100",reason="rate_limited"} 0
+  loki_write_dropped_entries_total{component_id="loki.write.sortie",component_path="/",host="192.168.161.13:3100",reason="stream_limited"} 0
+  loki_write_sent_entries_total{component_id="loki.write.sortie",component_path="/",host="192.168.161.13:3100"} 3.122482e+06
+## pose de pods.alloy (sudo)
+bash: line 6: /etc/alloy/config/pods.alloy: Permission denied
+  configuration valide ; sha256 de pods.alloy : …
+  actif après redémarrage : active
+  sha256 attendu (dépôt) : a5d7f0e018d8d14e…
+# fin etendre, 2026-12-04T20:59:30Z, arrêts : 0

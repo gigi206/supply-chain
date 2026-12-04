@@ -9,7 +9,8 @@
 #   relire   après 120 s : mêmes comptes sur la fenêtre de J6 (D5), lignes du compte ecrivain, lignes perdues (D6)
 # Le retrait de pods.alloy (écart à la ligne 262 de la 19b) n'est pas fait ici.
 #
-# Usage (racine du dépôt) : mise exec -- poc/bricks/15-archive-worm/j7-audit.sh lire etendre relire
+#   complement  (ajouté après le passage) D2 sur la fenêtre de K5
+# Usage (racine du dépôt) : mise exec -- poc/bricks/15-archive-worm/j7-audit.sh lire etendre relire [complement]
 set -uo pipefail
 export LC_ALL=C
 
@@ -89,6 +90,15 @@ etape_relire() {
   echo "## D6 : lignes envoyées et perdues par l'Alloy de sc-stockage"
   perdues
   sur_stockage 'echo "  erreurs ou avertissements d'"'"'Alloy depuis 3 min : $(sudo journalctl -u alloy --since "-3 min" -o cat 2>/dev/null | grep -cE "level=(error|warn)")"'
+}
+
+etape_complement() { # ajouté après le passage : D2 sur la fenêtre de K5 (les Events de rook-ceph datent de la pose, pas de J6)
+  local fin=$FENETRE_FIN
+  FENETRE_FIN=2026-12-04T20:31:00Z
+  echo "## D2 sur la fenêtre de K5 (2026-12-04T20:18:00Z à 20:31:00Z, 13 min)"
+  echo "  {source=\"evenements-k8s\"} |= \"$NS\" : $(loki "sum(count_over_time({source=\"evenements-k8s\"} |= \"$NS\" [13m]))")"
+  echo "  témoin {source=\"evenements-k8s\"} : $(loki 'sum(count_over_time({source="evenements-k8s"}[13m]))')"
+  FENETRE_FIN=$fin
 }
 
 for e in "$@"; do

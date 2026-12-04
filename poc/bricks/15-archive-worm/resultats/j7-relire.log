@@ -1,0 +1,18 @@
+# j7-audit.sh relire, 2026-12-04T20:59:30Z
+## attente de 120 s (envoi de l'historique des pods du nœud)
+## Loki, mêmes comptes sur la fenêtre de J6 (D5)
+  D0 témoin {espace="openbao", pod="openbao-0"} : 79
+  D1 {espace="rook-ceph"} : 3188
+  D1 {espace="rook-ceph", pod=~"rook-ceph-rgw.*"} |= "ecrivain" : 18
+  D1 {espace="rook-ceph", pod=~"rook-ceph-rgw.*"} |= " 403 " : 14
+  D2 {source="evenements-k8s"} |= "rook-ceph" : 0
+  D3 {source="journal", noeud="sc-stockage"} : 16591
+## D6 : lignes envoyées et perdues par l'Alloy de sc-stockage
+  loki_write_dropped_entries_total{component_id="loki.write.sortie",component_path="/",host="192.168.161.13:3100",reason="batch_too_large"} 0
+  loki_write_dropped_entries_total{component_id="loki.write.sortie",component_path="/",host="192.168.161.13:3100",reason="ingester_error"} 15933
+  loki_write_dropped_entries_total{component_id="loki.write.sortie",component_path="/",host="192.168.161.13:3100",reason="queue_is_full"} 0
+  loki_write_dropped_entries_total{component_id="loki.write.sortie",component_path="/",host="192.168.161.13:3100",reason="rate_limited"} 0
+  loki_write_dropped_entries_total{component_id="loki.write.sortie",component_path="/",host="192.168.161.13:3100",reason="stream_limited"} 0
+  loki_write_sent_entries_total{component_id="loki.write.sortie",component_path="/",host="192.168.161.13:3100"} 26364
+  erreurs ou avertissements d'Alloy depuis 3 min : 4
+# fin relire, 2026-12-04T21:01:30Z, arrêts : 0

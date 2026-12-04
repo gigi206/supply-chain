@@ -1,0 +1,12 @@
+# j7-audit.sh lire, 2026-12-04T20:59:22Z
+## Loki, fenêtre de J6 (2026-12-04T20:37:41Z à 2026-12-04T20:48:30Z, 11 min), comptes seuls
+  D0 témoin {espace="openbao", pod="openbao-0"} : 79
+  D1 {espace="rook-ceph"} : 0
+  D1 {espace="rook-ceph", pod=~"rook-ceph-rgw.*"} |= "ecrivain" : 0
+  D1 {espace="rook-ceph", pod=~"rook-ceph-rgw.*"} |= " 403 " : 0
+  D2 {source="evenements-k8s"} |= "rook-ceph" : 0
+  D3 {source="journal", noeud="sc-stockage"} : 16591
+## D4 : lignes d'accès du pod de RGW, par compte S3 (comptes seuls)
+  lignes d'accès : 199 ; portant ecrivain : 18 ; portant administrateur : 49
+  refus (403) portant un compte : 14
+# fin lire, 2026-12-04T20:59:23Z, arrêts : 0
