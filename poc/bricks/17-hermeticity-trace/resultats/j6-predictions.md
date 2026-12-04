@@ -52,3 +52,5 @@ Script [`j6-releve.sh`](../j6-releve.sh) commité avant le passage (`cf4d8d33`).
 **Ce qui reste** : l'archive est gardée dans `~/.cache/supply-chain-poc/17/j6/tetragon-amd64.tar` jusqu'à l'import sur `sc-build`. Le layout, l'index, les sorties de cosign et la configuration vide sont effacés. La reproductibilité de l'archive n'est pas mesurée (un seul tar).
 
 **Écart** (relevé le 04/12 en préparant J7) : `shellcheck` a tourné sur `j6-releve.sh` avant le commit du script, sans avoir été annoncé (binaire installé, lecture locale, deux avertissements SC2088 sur un libellé voulu).
+
+**Additif du 04/12, après J7** : l'archive a été importée puis retirée de `sc-build` par J7. Elle reste gardée sur l'hôte, puisque la retélécharger demanderait un nouvel accord nommé.

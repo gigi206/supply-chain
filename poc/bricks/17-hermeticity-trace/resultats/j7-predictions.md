@@ -114,3 +114,18 @@ Script [`j7-tetragon.sh`](../j7-tetragon.sh) commité avant le passage (`5496464
 *Lectures de la session, non mesurées* :
 - **Le parent faux** vient sans doute de ce que Tetragon reconstruit les processus déjà présents à son démarrage par le `/proc` de son propre conteneur (`--procfs`), et non par celui de la racine de l'invité. Un parent né avant l'agent serait alors résolu par un PID qui désigne un autre processus. Un agent démarré avant le build, ou un `/proc` de la racine de l'invité, le corrigerait peut-être ; rien n'est mesuré.
 - **Ce que J7 établit pour le point 2** : sous le noyau `-debug`, un Tetragon privilégié, dans le même pod que ce qu'il observe et sans aucun champ `host*`, voit les processus et les connexions de l'invité Kata. En service, il faudrait le noyau `-debug` pour le handler `kata` des cinq tâches, Tetragon en conteneur privilégié de chaque pod de build, son image dans Zot, et la signature de la trace (le seuil), rien de cela n'étant mesuré.
+
+## Additif après relecture du conseiller (après le commit `28cd0fd0`) : relevé hors script, sur les sorties brutes du passage
+
+Lectures locales des sorties brutes gardées dans `~/.cache/supply-chain-poc/17/j7` (aucune requête), annoncées, faites avant leur effacement.
+
+- **Parent, selon l'âge du parent.** Les 12 marqueurs ont le même parent faux dans chaque pod (`/usr/bin/tetragon` au pod 1, `/pause` au pod 2) : leur `sh` est né avant l'agent. En revanche, les processus nés **après** l'agent par `kubectl exec` ont le bon parent : `/bin/cat` a pour parent `/bin/sh` (PID 228 au pod 1, 232 au pod 2), et `tetra` aussi. Le `sh` du `kubectl exec`, lancé par `kata-agent` qui était là avant l'agent, a de nouveau un parent faux. **Le parent est donc faux quand il est né avant le démarrage de Tetragon.** Tetragon l'écrit lui-même : « inode mismatch: procfs does not appear to be host procfs » (un avertissement dans chaque pod).
+- **Avertissements de Tetragon** (8 au pod 1, 7 au pod 2), chacun une fois :
+  - détection du mode de déploiement et des cgroups en échec, « advanced Cgroups tracking will be disabled » (rattachement aux conteneurs limité) ;
+  - procfs qui n'est pas celui de l'hôte (ci-dessus) ;
+  - **l'API gRPC de Tetragon écoute en TCP sans TLS ni vérification du client** ; l'avertissement dit que tout utilisateur non privilégié qui a un accès réseau peut modifier sa configuration. Dans un pod de build, le build partagerait l'espace réseau du pod, donc cette API.
+- **Portée de `horodatage-livraison`** (lue dans le dépôt, pas dans le cluster) : son `namespaceSelector` ne vise que l'espace `livraison` ([`kyverno-permanent.sh`](../../08-trust-plane/kyverno-permanent.sh), lignes 26 et 45). Cela explique qu'elle n'ait refusé aucun des pods de J7.
+
+*Lecture de la session, non mesurée* : un agent dans la VM où le build est root tend contre « signée hors du build » (README, ligne 67). J7 mesure ce que voit l'agent, pas ce qu'un build root ou un processus du pod peut lui faire ; l'API gRPC ouverte en est un premier exemple lu.
+
+**Archive de J6** : gardée dans `~/.cache/supply-chain-poc/17/j6/tetragon-amd64.tar` (sha256 `bf5fbd96…`). La retélécharger demanderait un nouvel accord nommé, et la suite de la brique en aura sans doute besoin. Le cache de J7 (noyau extrait, sorties brutes, ensembles) est effacé.
