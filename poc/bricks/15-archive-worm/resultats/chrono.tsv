@@ -36,3 +36,6 @@
 15 J3 passage fait	2026-12-04T16:02:50Z	fin du journal code, code 0
 15 J3 résultats écrits	2026-12-04T16:03:53Z	prédictions, README, docs/03 (ligne 40 en place), index des ADR, statut racine ; écart du script déclaré
 15 J3 retouches après relecture du conseiller	2026-12-04T16:08:25Z	dimensions relues en local (moniteur 5 Go minimum, disques 100 Go et 100 Gio), hôte relu (44 Go libres sous les VM), lectures bornées, Podman au doc 04
+15 emplacement	2026-12-04T16:12:03Z	« on a pas besoin d'autant de stockage pour faire quelques tests ! », lu comme la nouvelle VM recommandée, en bac à sable
+15 essai préparation à sec	2026-12-04T16:12:42Z	
+15 essai préparation à sec faite	2026-12-04T16:12:58Z	README : bac à sable sc-worm, jalons J4 à J7, choix ouverts
