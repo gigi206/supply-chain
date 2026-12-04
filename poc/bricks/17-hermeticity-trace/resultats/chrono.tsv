@@ -130,3 +130,6 @@
 17 J10 audit	2026-12-04T12:51:15Z	
 17 J10 audit fait	2026-12-04T12:51:47Z	code 0
 17 J10, résultats inscrits	2026-12-04T12:52:28Z	T1 à T9c tenues, T10 en partie
+17 J10 complément d'audit	2026-12-04T12:54:52Z	
+17 J10 complément d'audit fait	2026-12-04T12:54:53Z	
+17 J10, audit corrigé après complément	2026-12-04T12:55:24Z	audit de trace dans Loki sous le sélecteur du pod ; zéro de T9c dû au sélecteur job

@@ -54,8 +54,15 @@ Passage le 04/12 de 12:51:00Z à 12:51:47Z, les quatre étapes au code 0 (journa
 | T8 | **Tenue** | Clés Transit inchangées pendant l'étape d'accès, `trace` comprise |
 | T9a | **Tenue** | Fichier d'audit du pod : 16 lignes citent `transit/keys/trace`, 2 `transit/sign/trace`, 33 `trace-signature` |
 | T9b | **Tenue** | Loki, par Grafana : 542 lignes du pod `openbao-0` en une heure |
-| T9c | **Tenue** | Loki, par Grafana : 0 ligne pour chacun des trois motifs (3 h, toutes sources). L'audit de la clé existe dans le pod, et le pod écrit dans Loki, mais ces lignes d'audit n'y arrivent pas : **la réserve d'audit de l'ADR 0003 s'étend à `trace`**, et elle est mieux située que pour `lien` |
+| T9c | **Tenue à la lettre, sans valeur** | 0 ligne pour chacun des trois motifs sous `{job=~".+"}`. *Corrigé par le complément* : ce sélecteur ne voit aucune ligne du pod `openbao-0` (les flux du pod n'ont pas d'étiquette `job`). Sous le sélecteur du témoin, Loki compte 16, 2 et 33 lignes, les comptes exacts du fichier d'audit : **l'audit de la clé `trace` est consultable dans Grafana** |
 | T10 | **Tenue en partie** | `tools/secrets-depot.sh` ne trouve rien (58 motifs, 7 fichiers, clé publique comprise). Le motif ajouté par le secret `trace` n'est pas distingué : le compte d'avant J10 n'a pas été relevé |
+
+**Complément de l'audit** (relecture du conseiller après le commit `d4345a71`, amendé en `0743ff9b` ; [`j10-audit-complement.sh`](../j10-audit-complement.sh) commité avant son passage, `891e4c4c` ; [journal](j10-audit-2.log), 12:54:52Z, code 0 ; même lecture que celle accordée, déclarée comme complément, comme pour J8) :
+- lignes du pod `openbao-0` en une heure : 542 sous `{espace="openbao", pod="openbao-0"}`, **0** sous `{job=~".+", espace="openbao", pod="openbao-0"}` ;
+- sous le sélecteur du pod, en 3 h : `transit/keys/trace` 16, `transit/sign/trace` 2, `trace-signature` 33 (égaux au fichier d'audit), `transit/` 96 ;
+- sous `{job=~".+"}`, 3 min plus tard : 9 lignes pour chacun des trois motifs. Ce ne sont pas les lignes du pod (0 sous ce sélecteur) ; leur source n'est pas relevée. Piste non vérifiée : des journaux qui recopient le texte des requêtes faites entre-temps.
+
+**Conséquence** : la phrase « audit absent de Loki », écrite au premier passage dans ce fichier, le README, l'ADR 0003, docs/03 et le message du commit `0743ff9b`, est fausse ; elle est corrigée ici, sauf dans le message du commit. La requête `{job=~".+"} |= "…"` est celle du relevé de l'étape 7 de la 07d ([`releve-grafana-etape7.sh`](../../07d-deb-go126/releve-grafana-etape7.sh), ligne 13), dont vient la réserve de « Cérémonie » pour `lien` (G2). *Lu, non mesuré* : cette réserve pourrait venir du même sélecteur. La section acceptée n'est pas réécrite ; c'est au propriétaire de dire si on la requalifie.
 
 **Constats**
 - Le journal de `cle_trace` affiche la clé publique dans la réponse de création, comme le modèle ; c'est une clé publique, commitée de toute façon.

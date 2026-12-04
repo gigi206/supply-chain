@@ -1,0 +1,11 @@
+# j10-audit-complement.sh, 2026-12-04T12:54:52Z ; 891e4c4c
+lignes du pod, sélecteur du témoin (1 h) : 542
+lignes du pod vues aussi par job=~".+" (1 h) : 0
+sélecteur du témoin |= "transit/keys/trace" (3 h) : 16
+sélecteur du témoin |= "transit/sign/trace" (3 h) : 2
+sélecteur du témoin |= "trace-signature" (3 h) : 33
+sélecteur du témoin |= "transit/" (3 h) : 96
+requête de T9c, job=~".+" |= "transit/keys/trace" (3 h) : 9
+requête de T9c, job=~".+" |= "transit/sign/trace" (3 h) : 9
+requête de T9c, job=~".+" |= "trace-signature" (3 h) : 9
+# fin, 2026-12-04T12:54:53Z
