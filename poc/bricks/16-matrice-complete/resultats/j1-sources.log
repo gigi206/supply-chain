@@ -1,0 +1,39 @@
+# j1-releve.sh sources, 2026-12-04T22:13:22Z
+## Debian 12 (bookworm), snapshot.debian.org, horodatage de la 06 (s4b.sh)
+  https://snapshot.debian.org/archive/debian/20261105T000000Z/dists/bookworm/InRelease : 302 vers le même hôte, suivie une fois : /file/736a99b8b096598d48c438eb356bd074fecfbf23/InRelease
+  code après la redirection : 200
+  taille : 151075 octets ; signature en ligne : 1
+  Origin: Debian
+  Suite: oldstable
+  Codename: bookworm
+  Date: Sat, 11 Jul 2026 10:16:37 UTC
+## Ubuntu 24.04 (noble), snapshot.ubuntu.com, même horodatage
+  https://snapshot.ubuntu.com/ubuntu/20261105T000000Z/dists/noble/InRelease : 200
+  taille : 255850 octets ; signature en ligne : 1
+  Origin: Ubuntu
+  Suite: noble
+  Codename: noble
+  Date: Thu, 25 Apr 2024 15:10:33 UTC
+## AlmaLinux 9, repo.almalinux.org (BaseOS x86_64) et versions gardées
+  https://repo.almalinux.org/almalinux/9/BaseOS/x86_64/os/repodata/repomd.xml : 200
+  taille : 3883 octets ; révision : 1796292177
+  https://repo.almalinux.org/almalinux/9/BaseOS/x86_64/os/repodata/repomd.xml.asc : 200
+  signature détachée : 1 bloc(s)
+  https://repo.almalinux.org/almalinux/ : 200
+  entrées (^9[.0-9]*/?$) : 11 ; première : 9.0/ ; dernière : 9/
+## AlmaLinux, vault.almalinux.org : versions mineures gardées
+  https://vault.almalinux.org/ : 200
+  entrées (^9[.0-9]*/?$) : 11 ; première : 9.0/ ; dernière : 9/
+## CentOS Stream 10, mirror.stream.centos.org (BaseOS x86_64)
+  https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/os/repodata/repomd.xml : 200
+  taille : 2145 octets ; révision : 
+  https://mirror.stream.centos.org/10-stream/BaseOS/x86_64/os/repodata/repomd.xml.asc : 200
+  signature détachée : 1 bloc(s)
+## CentOS Stream 10, composes.stream.centos.org
+  https://composes.stream.centos.org/ : 200
+  entrées (^[A-Za-z0-9._-]+/?$) : 11 ; première : cache-test ; dernière : test/
+  https://composes.stream.centos.org/stream-10/production/ : 200
+  entrées (^CentOS-Stream-10-[0-9]) : 15 ; première : CentOS-Stream-10-20261120.0/ ; dernière : CentOS-Stream-10-20261204.0/
+## erreurs de curl (noms d'hôtes seuls)
+  lignes d'erreur : 0
+# fin sources, 2026-12-04T22:13:24Z

@@ -4,3 +4,5 @@
 16 J1 prédictions écrites	2026-12-04T22:10:00Z	avant la question ; relecture du conseiller faite avant le commit
 16 J1 réponse du propriétaire	2026-12-04T22:10:31Z	« Lancer J1 (Recommandé) », heure du message dans le journal de la session, tronquée à la seconde
 16 J1 script écrit	2026-12-04T22:12:27Z	j1-releve.sh, commité avant le passage
+16 J1 passage	2026-12-04T22:12:49Z	fin 2026-12-04T22:13:24Z, code 0 (premier lancement non démarré : dossier de cache absent)
+16 J1 résultats écrits	2026-12-04T22:14:34Z	j1-predictions.md, README, docs/03 (ligne 41 en place), statut racine

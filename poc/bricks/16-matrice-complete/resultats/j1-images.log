@@ -1,0 +1,103 @@
+# j1-releve.sh images, 2026-12-04T22:12:51Z
+### docker.io/library/debian:bookworm-slim
+digest : sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
+type : application/vnd.oci.image.index.v1+json
+plateformes : amd64 arm/v7 arm64/v8 386 ppc64le
+manifestes d'attestation : 5
+annotations de l'index :
+annotations du descripteur amd64 :
+  com.docker.official-images.bashbrew.arch = amd64
+  org.opencontainers.image.base.name = scratch
+  org.opencontainers.image.created = 2026-11-23T00:00:00Z
+  org.opencontainers.image.revision = 865e49bb5782df1fa4b4c4d8d474e3583b67bfda
+  org.opencontainers.image.source = https://github.com/debuerreotype/docker-debian-artifacts.git
+  org.opencontainers.image.url = https://hub.docker.com/_/debian
+  org.opencontainers.image.version = bookworm-slim
+amd64 : sha256:311f7a192fd9a92b165a86b32fa3aae9005b11849bfb1db2d4fd784559ee464f
+annotations du manifeste amd64 :
+cosign tree : rc 0 ; 0 entrée(s)
+  📦 Supply Chain Security Related artifacts for an image: docker.io/library/debian:bookworm-slim
+  No Supply Chain Security Related Artifacts found for image docker.io/library/debian:bookworm-slim,
+   start creating one with simply running$ cosign sign <img>
+
+### docker.io/library/ubuntu:24.04
+digest : sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+type : application/vnd.oci.image.index.v1+json
+plateformes : amd64 arm/v7 arm64/v8 ppc64le riscv64 s390x
+manifestes d'attestation : 6
+annotations de l'index :
+annotations du descripteur amd64 :
+  com.docker.official-images.bashbrew.arch = amd64
+  org.opencontainers.image.base.name = scratch
+  org.opencontainers.image.created = 2026-11-20T00:00:00Z
+  org.opencontainers.image.revision = 0816ddea57d8625393c41dbcb72a88bd8531c752
+  org.opencontainers.image.source = https://git.launchpad.net/cloud-images/+oci/ubuntu-base
+  org.opencontainers.image.url = https://hub.docker.com/_/ubuntu
+  org.opencontainers.image.version = 24.04
+amd64 : sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+annotations du manifeste amd64 :
+cosign tree : rc 0 ; 0 entrée(s)
+  📦 Supply Chain Security Related artifacts for an image: docker.io/library/ubuntu:24.04
+  No Supply Chain Security Related Artifacts found for image docker.io/library/ubuntu:24.04,
+   start creating one with simply running$ cosign sign <img>
+
+### docker.io/library/almalinux:9
+digest : sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047
+type : application/vnd.oci.image.index.v1+json
+plateformes : amd64 arm64/v8 ppc64le s390x
+manifestes d'attestation : 4
+annotations de l'index :
+annotations du descripteur amd64 :
+  com.docker.official-images.bashbrew.arch = amd64
+  org.opencontainers.image.base.name = scratch
+  org.opencontainers.image.created = 2026-11-16T21:44:12Z
+  org.opencontainers.image.revision = 4c7693aeaade1d62fa407b3b37b500f55ee51871
+  org.opencontainers.image.source = https://github.com/AlmaLinux/container-images.git#4c7693aeaade1d62fa407b3b37b500f55ee51871:default/amd64
+  org.opencontainers.image.url = https://hub.docker.com/_/almalinux
+  org.opencontainers.image.version = 9
+amd64 : sha256:1a53e1f464e0c45e33fa151792506425d07daed052ede38b106a3926f1a73019
+annotations du manifeste amd64 :
+  com.docker.official-images.bashbrew.arch = amd64
+  org.opencontainers.image.base.name = scratch
+  org.opencontainers.image.created = 2026-11-16T21:44:12Z
+  org.opencontainers.image.revision = 4c7693aeaade1d62fa407b3b37b500f55ee51871
+  org.opencontainers.image.source = https://github.com/AlmaLinux/container-images.git#4c7693aeaade1d62fa407b3b37b500f55ee51871:default/amd64
+  org.opencontainers.image.url = https://hub.docker.com/_/almalinux
+  org.opencontainers.image.version = 9
+cosign tree : rc 0 ; 0 entrée(s)
+  📦 Supply Chain Security Related artifacts for an image: docker.io/library/almalinux:9
+  No Supply Chain Security Related Artifacts found for image docker.io/library/almalinux:9,
+   start creating one with simply running$ cosign sign <img>
+
+### quay.io/almalinuxorg/almalinux:9
+digest : sha256:b47d8370be0b2981b257c5ecbb02ead92be6c9a248502e84de149ee51c1eaf2f
+type : application/vnd.oci.image.index.v1+json
+plateformes : 386 amd64 ppc64le s390x arm64
+manifestes d'attestation : 0
+annotations de l'index :
+annotations du descripteur amd64 :
+amd64 : sha256:dfdd539c4d7db1c675b69e28888c7f52007a82f5f6ab327dfb947f4870282527
+annotations du manifeste amd64 :
+cosign tree : rc 0 ; 0 entrée(s)
+  📦 Supply Chain Security Related artifacts for an image: quay.io/almalinuxorg/almalinux:9
+  No Supply Chain Security Related Artifacts found for image quay.io/almalinuxorg/almalinux:9,
+   start creating one with simply running$ cosign sign <img>
+
+### quay.io/centos/centos:stream10
+digest : sha256:abf577fce5826c48210096f341287db694188426dcc0f8b68a02d0d96b936d33
+type : application/vnd.oci.image.index.v1+json
+plateformes : arm64/v8 ppc64le s390x amd64
+manifestes d'attestation : 0
+annotations de l'index :
+annotations du descripteur amd64 :
+amd64 : sha256:7425e78c14220527a40d90423349b45de4eeec3edfa42e02c96b2aabbd71f37e
+annotations du manifeste amd64 :
+  org.opencontainers.image.base.digest = sha256:db7fc11537cd2f1dc5058027edf40a59579072b3ce07bf1b3260c9fc753db346
+  org.opencontainers.image.created = 2026-12-01T01:27:14.43493806Z
+cosign tree : rc 0 ; 0 entrée(s)
+  📦 Supply Chain Security Related artifacts for an image: quay.io/centos/centos:stream10
+  No Supply Chain Security Related Artifacts found for image quay.io/centos/centos:stream10,
+   start creating one with simply running$ cosign sign <img>
+
+dépôts GitHub nommés par les annotations : AlmaLinux/container-images debuerreotype/docker-debian-artifacts 
+# fin images, 2026-12-04T22:13:10Z

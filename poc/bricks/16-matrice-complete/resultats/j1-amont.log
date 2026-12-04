@@ -1,0 +1,24 @@
+# j1-releve.sh amont, 2026-12-04T22:12:49Z
+## library/debian
+lignes : 169 ; étiquettes déclarées : 24
+mainteneurs déclarés : 2 (noms et adresses non relevés)
+GitRepo :
+        1 GitRepo: https://github.com/debuerreotype/docker-debian-artifacts.git
+
+## library/ubuntu
+lignes : 123 ; étiquettes déclarées : 5
+mainteneurs déclarés : 2 (noms et adresses non relevés)
+GitRepo :
+        1 GitRepo: https://git.launchpad.net/cloud-images/+oci/ubuntu-base
+
+## library/almalinux
+lignes : 81 ; étiquettes déclarées : 8
+mainteneurs déclarés : 1 (noms et adresses non relevés)
+GitRepo :
+        1 GitRepo: https://github.com/AlmaLinux/container-images.git
+
+## library/centos
+absent ou illisible (rc 1)
+
+dépôts GitHub retenus pour la santé : AlmaLinux/container-images debuerreotype/docker-debian-artifacts 
+# fin amont, 2026-12-04T22:12:51Z

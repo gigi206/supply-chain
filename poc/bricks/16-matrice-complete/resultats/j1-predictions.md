@@ -69,3 +69,37 @@ EL8 est hors de J1, car le point 6 n'est pas tranché. Aucun verdict n'est inscr
 ## Ce qui reste ouvert après J1
 
 Les points 1 à 9 du README. Les verdicts du doc 04 se décideront avec le propriétaire, sur le relevé. La vérification des signatures des sources est pour J2.
+
+## Résultats (« Lancer J1 (Recommandé) », 2026-12-04T22:10:31Z ; passage de 22:12:49Z à 22:13:24Z, code 0)
+
+Journaux : [`amont`](j1-amont.log), [`images`](j1-images.log), [`sante`](j1-sante.log), [`sources`](j1-sources.log), [`hotes`](j1-hotes.log), par [`j1-releve.sh`](../j1-releve.sh), commité avant le passage (`337ce5dd`). Un premier lancement n'a pas démarré : la redirection de sa sortie visait `~/.cache/supply-chain-poc/16`, qui n'existait pas. Le shell a échoué avant le script, sans aucune requête ni journal. Le dossier a été créé, puis le script relancé à l'identique.
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| P1 | **Tenue** | `library/debian` : `GitRepo` unique `debuerreotype/docker-debian-artifacts` ; 2 mainteneurs déclarés |
+| P2 | **Tenue** | `library/ubuntu` : `git.launchpad.net/cloud-images/+oci/ubuntu-base`, hors GitHub : ni Scorecard ni relevé de dépôt |
+| P3 | **Tenue** | `library/almalinux` : `AlmaLinux/container-images` ; 1 mainteneur déclaré |
+| P4 | **Tenue** | `library/centos` : absent ou illisible (rc 1 ; les deux cas ne sont pas distingués). L'image de `quay.io` ne porte pas d'annotation `source`, seulement `base.digest` et `created` (01/12/2026). **Le trou annoncé est réel** : aucune santé relevée pour CentOS Stream |
+| P5 | **Tenue** | `cosign tree` : 0 entrée sur `debian:bookworm-slim`, `ubuntu:24.04` et `almalinux:9` de `docker.io/library` |
+| P6 | **Tenue en partie** | Les manifestes d'attestation sont présents : 5 pour Debian, 6 pour Ubuntu, 4 pour AlmaLinux. Leur signature n'est pas lue à part : la 05 le faisait, pas J1 |
+| P7 | **Tenue** | `quay.io/centos/centos:stream10` : 0 entrée ; 0 manifeste d'attestation. `quay.io/almalinuxorg/almalinux:9` : de même, sans annotation |
+| P8 | **Tenue** | `snapshot.debian.org` : 302 vers le même hôte (`/file/…`), suivie une fois, puis 200. `InRelease` signé en ligne ; `Suite: oldstable`, `Date` du 11/07/2026 ; aucun champ `Valid-Until` |
+| P9 | **Tenue** | `snapshot.ubuntu.com` : 200 du premier coup. `InRelease` signé en ligne, `Date` du 25/04/2024 : c'est la poche de sortie de noble, figée à la sortie de la version. `noble-updates` et `noble-security` ne sont pas lues |
+| P10 | **Non tenue telle qu'écrite** | Les listes de `repo.almalinux.org/almalinux/` et de `vault.almalinux.org/` nomment toutes deux 9.0 à 9.9, plus `9`. Sur `repo`, 9.0 à 9.5 sont datées du 24/05/2025. Le contenu de chaque entrée n'est pas lu : on ignore si elle sert des paquets ou renvoie au vault. `repomd.xml.asc` est présent pour BaseOS 9 |
+| P11 | **Tenue** | `mirror.stream.centos.org` : `repomd.xml` (révision `10-stream`) et `.asc` présents. `composes.stream.centos.org/stream-10/production/` : 15 composes datés, du `CentOS-Stream-10-20261120.0` au `20261204.0`. La conservation est d'environ deux semaines dans cette liste ; ce qui est purgé et quand n'est pas lu |
+| P12 | **Non tranchée** | Aucun des deux dépôts n'est archivé. Mais aucun n'a de release ni d'étiquette : au sens littéral, le critère « aucune release depuis plus de 12 mois » est rempli, comme pour les images Debian déjà classées « À surveiller » (doc 04, ligne 137). `AlmaLinux/container-images` : 17 commits en 90 jours, par 2 auteurs ; un fusionneur fait 65 des 69 PR fusionnées lues ; ni SECURITY.md ni Scorecard (n/d). `docker-debian-artifacts` : 0 commit en 90 jours (les images sont poussées par robot), dernier push le 23/11/2026 |
+
+**Hôtes** :
+- `gh` n'a nommé qu'`api.github.com`.
+- `cosign` a nommé `auth.docker.io`, `index.docker.io` et `quay.io`.
+- `crane` a nommé ces trois-là, plus **`github.com` (2 fois) et `hub.docker.com` (2 fois)**. Ces deux noms ne sont pas dans la liste accordée : **écart relevé, non expliqué avec certitude**. Ce sont aussi les valeurs des annotations `source` et `url` des images, que le mode verbeux de crane imprime avec le corps des manifestes : c'est l'explication probable, mais elle n'est pas prouvée, et les comptes ne correspondent pas exactement au nombre d'images. Les journaux verbeux ont été vidés comme prévu, la vérification n'est donc plus possible.
+- Côté `curl`, aucun hôte hors liste et aucune erreur.
+- `production.cloudfront.docker.com` et `tuf-repo-cdn.sigstore.dev` n'apparaissent dans aucun journal verbeux.
+
+**Pour les verdicts du doc 04** (au propriétaire) :
+- `AlmaLinux/container-images` : à inscrire, avec le choix entre `docker.io/library/almalinux` et `quay.io/almalinuxorg`.
+- La base Ubuntu : hors GitHub (Launchpad), non relevée.
+- L'image de CentOS Stream : amont non trouvé.
+- Debian 12 : même dépôt que Debian 13, déjà inscrit.
+
+Aucune image n'est signée. Toutes les sources lues portent une signature, non vérifiée (J2). Pour Ubuntu et CentOS Stream, ce qui se fige reste à lire : poches `-updates` et `-security` d'Ubuntu, conservation des composes de CentOS.

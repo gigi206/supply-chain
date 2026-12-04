@@ -72,7 +72,11 @@ Chaque étape fera l'objet d'une question à part :
 - écriture dans le vrai Zot ;
 - mise en service.
 
-## J1 proposé (non lancé) : relevé à distance, en lecture seule
+## J1 fait le 04/12/2026 : relevé à distance, en lecture seule
+
+**Fait** sur « Lancer J1 (Recommandé) » (réponse à 2026-12-04T22:10:31Z), passage de 22:12:49Z à 22:13:24Z, code 0 ; résultats face à P1-P12 dans [`j1-predictions.md`](resultats/j1-predictions.md). Aucune image signée ; sources toutes signées (non vérifiées) ; aucune santé relevée pour CentOS Stream ni pour la base Ubuntu (hors GitHub) ; écart : `github.com` et `hub.docker.com` nommés par le mode verbeux de crane, hors liste accordée.
+
+### Gestes de J1
 
 Rien n'est installé ni exécuté depuis l'extérieur. Prédictions, gestes et hôtes nommés un par un : [`j1-predictions.md`](resultats/j1-predictions.md), écrites avant la question.
 

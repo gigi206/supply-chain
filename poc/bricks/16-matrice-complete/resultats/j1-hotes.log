@@ -1,0 +1,23 @@
+# j1-releve.sh hotes, 2026-12-04T22:13:24Z
+## gh (mode verbeux, noms seuls)
+       26 api.github.com
+## crane (mode verbeux, noms seuls)
+       36 auth.docker.io
+        2 github.com
+        2 hub.docker.com
+       60 index.docker.io
+       64 quay.io
+## cosign (mode verbeux, noms seuls)
+        9 auth.docker.io
+       42 index.docker.io
+       34 quay.io
+## face à la liste accordée
+  OK   api.github.com
+  OK   auth.docker.io
+  ÉCART github.com (non nommé dans la question ; nom relevé dans un journal verbeux, pas forcément joint)
+  ÉCART hub.docker.com (non nommé dans la question ; nom relevé dans un journal verbeux, pas forcément joint)
+  OK   index.docker.io
+  OK   quay.io
+noms hors de la liste : 2
+journaux verbeux vidés (ils peuvent porter des jetons anonymes de registre)
+# fin hotes, 2026-12-04T22:13:24Z

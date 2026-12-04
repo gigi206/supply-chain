@@ -1,0 +1,35 @@
+# j1-releve.sh sante, 2026-12-04T22:13:10Z
+Fenêtres : commits depuis 2026-09-05T00:00:00Z (90 jours), avis et releases depuis 2025-12-04 (un an)
+
+Relevé du 2026-12-04 via https://api.securityscorecards.dev
+
+| Projet | Dépôt | Domaine | Chemin critique | Score | Date du relevé | Maintained | Signed-Releases | Code-Review | Vulnerabilities |
+|---|---|---|---|---|---|---|---|---|---|
+| container-images | AlmaLinux/container-images | image de base | oui | n/d | — | — | — | — | — |
+| docker-debian-artifacts | debuerreotype/docker-debian-artifacts | image de base | oui | n/d | — | — | — | — | — |
+
+## AlmaLinux/container-images
+nom final AlmaLinux/container-images, archivé false, licence GPL-3.0, dernier push 2026-11-19
+description : null
+dernière release : aucune
+releases publiées depuis 2025-12-04 (100 dernières lues) : 0
+aucune étiquette
+commits depuis 2026-09-05T00:00:00Z : 17 ; auteurs humains les plus actifs (compte, domaine de l'adresse) :
+       11 yuravk	gmail.com
+        6 andrewlukoshko	gmail.com
+fusionneurs des 100 dernières PR : andrewlukoshko 65, ykohut 1, yuravk 3
+SECURITY.md : absent
+avis publiés : 0 ; depuis un an : 0
+
+## debuerreotype/docker-debian-artifacts
+nom final debuerreotype/docker-debian-artifacts, archivé false, licence Apache-2.0, dernier push 2026-11-23
+description : Official builds of debuerreotype-generated Debian tarballs for use in Docker
+dernière release : aucune
+releases publiées depuis 2025-12-04 (100 dernières lues) : 0
+aucune étiquette
+commits depuis 2026-09-05T00:00:00Z : 0 ; auteurs humains les plus actifs (compte, domaine de l'adresse) :
+fusionneurs des 100 dernières PR : tianon 2, yosifkit 1
+SECURITY.md : absent
+avis publiés : 0 ; depuis un an : 0
+
+# fin sante, 2026-12-04T22:13:22Z
