@@ -29,8 +29,11 @@ lecture est refusée. Le détail est dans le cadrage.
 ## Limites
 
 - **Ce qui est corrigé** : un chemin hors de la racine, ou de forme non simple, est refusé.
-- **Ce qui reste** : une entrée `file` restée dans la racine est toujours reprise sans contrôle d'existence ni d'empreinte,
-  alors que son composant porte dans le SBOM l'empreinte du verrou. Hermeto fait de même : il a rendu le code 0 sur
-  `file:../hors/…` resté dans la racine, avec le fichier absent.
+- **Ce qui restait** : une entrée `file` restée dans la racine était reprise sans contrôle d'existence ni d'empreinte,
+  alors que son composant porte dans le SBOM l'empreinte du verrou. Hermeto non plus ne contrôle rien : il a rendu le code 0
+  sur `file:../hors/…` resté dans la racine, avec le fichier absent. Mais il n'écrit pas d'empreinte pour ces composants
+  (mesuré ensuite).
+  - **Levée le 2026-12-04** : existence et empreintes sont désormais contrôlées
+    ([cadrage-file-racine.md](cadrage-file-racine.md), [verdicts-file-racine.md](verdicts-file-racine.md)).
 - Les entrées `local` de poetry (type `directory`) ne sont pas couvertes.
 - Un chemin de forme simple qui ne contient ni `%` ni `~` est cru tel que closure le lit.

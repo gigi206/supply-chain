@@ -210,3 +210,19 @@ Statut inchangé : **Proposé**.
 - identifiants du mandataire et listes gomod refusés.
 
 Détail : [verdicts-mandataire-2.md](../../poc/benchmarks/remplacant-go/verdicts-mandataire-2.md). Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-04T22:42:36Z : entrées `file` restées dans la racine
+
+**Décision du propriétaire** : « Entrées file racine », en réponse à « Que fait-on ensuite pour closure ? ».
+
+**Effet** : une entrée `file` (npm `file:`, yarn 1, pnpm `tarball: file:`, uv `path`, poetry `file`) restée dans les sources
+doit exister. Chaque empreinte que donne le verrou doit correspondre au fichier ; un dossier n'est admis que sans empreinte.
+Sinon, toute la lecture est refusée (code 5 par la façade).
+
+**Invariant** : une empreinte écrite dans le SBOM pour ces composants a été vérifiée sur les octets des sources.
+
+**Écarts** : l'oracle et Hermeto 0.64.0 ne contrôlent ni existence ni empreinte. Ils rendent le code 0 sur une archive
+absente ou altérée (mesuré), et Hermeto n'écrit pas d'empreinte pour ces composants.
+
+Détail : [cadrage-file-racine.md](../../poc/benchmarks/remplacant-go/cadrage-file-racine.md) et
+[verdicts-file-racine.md](../../poc/benchmarks/remplacant-go/verdicts-file-racine.md). Statut inchangé : **Proposé**.

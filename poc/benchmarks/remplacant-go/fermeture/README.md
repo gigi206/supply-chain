@@ -193,6 +193,12 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   backslash, empty segment or absolute path) and stay in the source root, links followed; otherwise the whole read is
   refused. Hermeto refuses a path outside the root too (`PathOutsideRoot`) but takes `~`, `%` and backslashes literally.
   poetry `directory` entries (source `local`) are not covered.
+  Then the path found must exist, and every digest the lockfile gives must match the file, weak ones included (yarn 1 gives
+  sha1 only), without requiring a strong one; a directory is admitted only without a digest, anything else than a file or a
+  directory is refused (owner's decision "Entrées file racine", 04/12/2026; `../cadrage-file-racine.md`). Invariant: a digest
+  written for a `file` entry has been checked against the bytes in the sources. Neither the oracle nor Hermeto 0.64.0 checks
+  existence or digest (measured: code 0 for a missing or altered archive; Hermeto writes no digest for these components).
+  poetry's reader keeps no digest for a `file` source: only its absence is refused.
 - **Supplement**: read whole when loaded (an unreadable digest refuses the run), where the oracle refuses the entry concerned.
 - **Part E**: meson reads `deps/meson` as its package cache (`MESON_PACKAGE_CACHE_DIR`, each archive checked by meson against
   the wrap's hashes). CMake: `env` writes `FetchContent_Declare` lines (local file, sha256) into `closure.cmake`; CMake reads

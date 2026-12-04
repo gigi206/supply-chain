@@ -1,0 +1,232 @@
+début 2026-12-04T22:41:57Z ; commit 7839b865 ; dossier /home/gigi/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261204T224157Z
+tests go : paquets ok 16
+binaire : 690d29fca45e74437dfc9cce90275fafa54edbc802d89f0be87337981e6f4182
+total : 251 cas avec oracle, 0 écarts, 3 messages de refus différents
+total : 13980 cas avec oracle, 0 écarts, 1168 messages de refus différents
+BILAN|157 fichiers, 11415 textes : 5651 valeurs égales, 5764 refusés des deux côtés (1 messages différents), 0 écarts
+432 fichiers : 432 valeurs égales, 0 refus communs, 0 écarts
+38 textes (19 cas) : 31 égaux, 7 refus communs, 0 écarts
+bilan : 43 cas égaux sur 43 ; écarts : []
+bilan : tous tenus
+bilan : 7 tenus sur 7
+3 files, 218905 bytes, 4 components, 4 edges, 0 refused
+go: downloading github.com/go-chi/chi/v5 v5.2.3
+99ddc97c9fa3ddb3e9e90e3330597e65ef6256b379bb37cd2f52d44bcf4c862b  sample-app
+4edbd0c5062a0ca56bf30317e0a21df520e156682e104a95d220d453abe097d9  web/dist/index.html
+aced561246e2cf95f6a7007310a73c2edfc86e2ee136ae0c11a59f9ac8fee097  web/dist/marked.umd.js
+167 files, 240140655 bytes, 162 components, 456 edges, 0 refused
+A4 : 162 ensembles égaux sur 162 ; 0 écarts
+A5 témoin : arête bsdextrautils -> libsmartcols1 retirée, 3 ensembles deviennent différents
+D2 : mmdebstrap installe les 162 paquets du verrou
+222 files, 219543349 bytes, 222 components, 895 edges, 0 refused
+bilan : 0 écarts
+PURL rpm face à Hermeto : égales 222 222
+arêtes rpm : 217 ensembles égaux sur 222 ; 5 écarts
+R1 : dnf installe les 222 paquets du verrou
+arêtes égales aux gestionnaires : cas 13
+bilan : 6 tenus sur 6
+pip : pip-git installé (Successfully installed itsdangerous-2.2.0)
+bundler : propshaft installé (Bundle complete! 7 Gemfile dependencies, 84 gems now installed.)
+bundler témoin : refus : Bundler found mismatched checksums
+cargo : fd construit (fd 10.5.2)
+cargo témoin : refus : the listed checksum has changed
+yarn 1 : yarn_classic_e2e installé (51 paquets)
+yarn 1 témoin : refus : Integrity check failed
+maven fermeture : 1008 files, 116202331 bytes, 1009 components, 4074 edges, 0 refused
+maven : construit par env seul (Loaded 1008 trusted checksums, 1 jar)
+maven témoin : 33 jars de la fermeture dans le jar produit, tomcat-embed-core-11.0.14.jar changé
+maven témoin : refus : Checksum validation failed
+meson cli11 fermeture : 2 files, 847695 bytes, 2 components, 0 edges, 0 refused
+meson cli11 : construit par env seul (2 archives lues du cache, [2/2] Linking static target tests/libcatch_main.a)
+meson cli11 témoin : refus : Incorrect hash for source (Catch2-2.13.7.zip)
+meson sqlitecpp fermeture : 4 files, 3821072 bytes, 4 components, 0 edges, 0 refused
+meson sqlitecpp : construit par env seul (4 archives lues du cache, [34/34] Linking target testexe)
+meson sqlitecpp témoin : refus : Incorrect hash for source (sqlite-amalgamation-3530200.zip)
+cmake hexi fermeture : 1 files, 876245 bytes, 1 components, 0 edges, 0 refused
+cmake hexi : construit par env et $CLOSURE_CMAKE_ARGS (24 exécutables)
+cmake hexi témoin : refus : SHA256 hash does not match expected value
+cmake ninja fermeture : 1 files, 876245 bytes, 1 components, 0 edges, 0 refused
+cmake ninja : construit par env et $CLOSURE_CMAKE_ARGS (32 exécutables)
+cmake ninja témoin : refus : SHA256 hash does not match expected value
+pnpm (env) : construit par env seul (Packages: +396, typescript@6.0.3 installé)
+pnpm (env) témoin : refus : ERR_PNPM_TARBALL_INTEGRITY ; fichiers altérés installés : 0
+== sample-app spdx
+source : commit 4e6d9df
+prefetch : code 0 ; hermeto [stdout] closure (hermeto-compatible command line; contract of Hermeto 0.64.0)
+prefetch-env.json : JSON lisible, 13 variables
+sources modifiées par inject-files :  M web/package-lock.json 
+construction : code 0 ; go: downloading github.com/go-chi/chi/v5 v5.2.3
+99ddc97c9fa3ddb3e9e90e3330597e65ef6256b379bb37cd2f52d44bcf4c862b  sample-app
+4edbd0c5062a0ca56bf30317e0a21df520e156682e104a95d220d453abe097d9  web/dist/index.html
+aced561246e2cf95f6a7007310a73c2edfc86e2ee136ae0c11a59f9ac8fee097  web/dist/marked.umd.js
+syft : code 0
+mobster : code 0 ; 0 lignes error/warning
+== sample-app cyclonedx
+source : commit 8d5b198
+prefetch : code 0 ; hermeto [stdout] closure (hermeto-compatible command line; contract of Hermeto 0.64.0)
+prefetch-env.json : JSON lisible, 13 variables
+sources modifiées par inject-files :  M web/package-lock.json 
+construction : code 0 ; go: downloading github.com/go-chi/chi/v5 v5.2.3
+99ddc97c9fa3ddb3e9e90e3330597e65ef6256b379bb37cd2f52d44bcf4c862b  sample-app
+4edbd0c5062a0ca56bf30317e0a21df520e156682e104a95d220d453abe097d9  web/dist/index.html
+aced561246e2cf95f6a7007310a73c2edfc86e2ee136ae0c11a59f9ac8fee097  web/dist/marked.umd.js
+syft : code 0
+mobster : code 0 ; 0 lignes error/warning
+== rpm spdx
+prefetch : code 0
+entrée reçue : 
+dnf : code 0
+dnf installe les 222 paquets du verrou
+content-sets (repository_id) : ['appstream', 'baseos'] sur 222 PURL
+mobster : code 0 ; 0 lignes error/warning
+== rpm cyclonedx
+prefetch : code 0
+entrée reçue : 
+dnf : code 0
+dnf installe les 222 paquets du verrou
+content-sets (repository_id) : ['appstream', 'baseos'] sur 222 PURL
+mobster : code 0 ; 0 lignes error/warning
+prefetch : code 0 ; supplement read: source/closure-supplement.json
+chemin d'écriture encore présent dans la sortie déplacée : 1 fichiers
+maven : code 0 ; Loaded 1008 trusted checksums ; BUILD SUCCESS
+maven témoin : tomcat-embed-core-11.0.14.jar changé
+maven témoin : refus (Checksum validation failed)
+prefetch : code 0 ; 2 variables pnpm dans prefetch.env
+chemin d'écriture dans les fichiers lus à la construction : 0
+pnpm : code 0 ; Packages: +396
+pnpm témoin : refus (ERR_PNPM_TARBALL_INTEGRITY), fichiers altérés installés : 0
+Y1 prefetch : code 0 ; yarn cache: 619 zips equal to yarn.lock, 3 conditional without checksum (archive checked by fetch), 619 archives served
+export YARN_ENABLE_GLOBAL_CACHE=false export YARN_ENABLE_IMMUTABLE_CACHE=false export YARN_ENABLE_MIRROR=true export YARN_GLOBAL_FOLDER=/home/gigi/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261204T224157Z/konflux/yarn/y1/monte/output/deps/yarn 
+Y1 construction : code 0 ; 426 entrées dans node_modules ; ➤ YN0000: · Done with warnings in 5s 174ms
+Y3 : refus à la construction (YN0018: │ react-icons@npm:5.7.0: The remote archive doesn't match the expected checksum)
+chemin d'écriture dans les fichiers lus à la construction : 0
+Y2 : prefetch refusé (code 1), aucun bom.json ; YN0018: │ react-icons@npm:5.7.0: The remote archive doesn't match the expected checksum
+A : code 0 ; exécutions vues : 5 commandes distinctes ; commandes de paquet : 0 ; canaris : []
+    1 /home/gigi/.cache/supply-chain-argo-l3/remplacant-go/rejeu-2 hermeto fetch-deps {\"type\": \"yarn\"}
+    1 node /home/gigi/.cache/supply-chain-poc/outils/corepack/bin/yarn --version
+    1 node /home/gigi/.cache/supply-chain-poc/outils/corepack/bin/yarn install --immutable
+    1 yarn --version
+    1 yarn install --immutable --mode
+B scripts (enableScripts et construction remis) : postinstall de dépendances exécutés : 2 sur 2 ; canaris : [racine ]
+B contraintes (enableConstraintsChecks remis) : canaris : [contraintes ]
+C greffon : code 8 ; yarn lancé : 0 ; Error: yarn: .yarnrc.yml: key plugins is not allowed by closure ; canaris : []
+C yarnPath : code 8 ; yarn lancé : 0 ; Error: yarn: .yarnrc.yml: key yarnPath is not allowed by closure ; canaris : []
+C exec : code 8 ; yarn lancé : 0 ; Error: yarn: canari@exec:./canari.js#./canari.js::hash=0&locator=x: protocol exec: is not served by closure (o ; canaris : []
+C workspaces : code 8 ; yarn lancé : 0 ; Error: yarn 2+: projects with workspaces are not served by closure ; canaris : []
+C greffon témoin (yarn lancé directement) : canaris : [greffon ]
+C yarnPath témoin (yarn lancé directement) : canaris : [yarnpath ]
+C hermeto-disallowed : code 8 ; yarn lancé : 0 ; Error: yarn 2+: projects with workspaces are not served by closure
+prefetch : code 0
+conteneur : code 0 ; 7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e  is-number-7.0.0.tgz
+deps/generic : sommes du verrou toutes présentes (1 fichiers, 1 dans le verrou)
+OK proxy-identifiant : code 1 ; Error: HERMETO_GOMOD__PROXY_LOGIN: proxy credentials are not supported by closure
+OK x-uv : code 1 ; Error: x-uv: not served by closure (no uv settings written)
+OK cle : code 1 ; Error: input: gomod: unexpected key allow_binary
+OK rpm-alt : code 1 ; Error: 1 packages refused (see the log and closure.json)
+OK npm-injecte : code 1 ; Error: pkg:npm/%40actions/cache@6.3.0: local path not in a plain relative form: '///cachi2/output/deps/npm/cache-6.3.0.tgz'
+captures vérifiées : 5054 fichiers
+gomod : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for gomod (gomod): https://127.0.0.1:18443/repository/go-proxy/ (requests under https://127.0.0.1:18443/r
+  X2 requêtes du mandataire (mesure) :  89 200 
+  X1 89 fichiers sous deps/ ; marqués : 0 sans mandataire, 41 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+npm : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for npm (npm): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/repo
+  X2 requêtes du mandataire (mesure) :  474 200 
+  X1 474 fichiers sous deps/ ; marqués : 0 sans mandataire, 474 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+pnpm : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for pnpm (pnpm): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/re
+  X2 requêtes du mandataire (mesure) :  522 200 
+  X1 522 fichiers sous deps/ ; marqués : 0 sans mandataire, 522 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+yarn : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for yarn (yarn): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/re
+  X2 requêtes du mandataire (mesure) :  1277 200 
+  X1 1283 fichiers sous deps/ ; marqués : 0 sans mandataire, 661 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+bundler : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for bundler (bundler): https://127.0.0.1:18443/repository/rubygems-proxy/ (requests under https://127.0.0
+  X2 requêtes du mandataire (mesure) :  86 200 
+  X1 86 fichiers sous deps/ ; marqués : 0 sans mandataire, 86 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+pip : base code 0 ; mesure (HTTPS_PROXY mort) code 0 ; registry proxy for pip (pip): https://127.0.0.1:18443/repository/pypi-proxy/simple/ (requests under https://127.0.0.1:18
+  X2 requêtes du mandataire (mesure) :  233 200 
+  X1 207 fichiers sous deps/ ; marqués : 0 sans mandataire, 206 avec ; url de fichiers pip vers le mandataire dans closure.json : 26 ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+cargo : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for cargo (cargo): https://127.0.0.1:18443/repository/cargo-proxy/ (requests under https://127.0.0.1:1844
+  X2 requêtes du mandataire (mesure) :  89 200 
+  X1 88 fichiers sous deps/ ; marqués : 0 sans mandataire, 88 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+témoin pip sans mandataire, HTTPS_PROXY mort : code 1 ; Error: https://pypi.org/simple/annotated-types/: Get \
+pnpm SPDX : code 0 ; paquets avec sourceInfo : 522
+X4/X8 gomod sans-go : code 0 ; variables passées : 0 ; 89 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X4/X8 gomod interdite : code 0 ; variables passées : 0 ; Not using package registry proxy because allow-package-registry-proxy 89 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X4/X8 gomod parametre-false : code 0 ; variables passées : 0 ; Not using package registry proxy because enable-package-registry-proxy 89 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X4 generic base : code 0 ; variables passées : 0
+X4 generic mandataire : code 0 ; variables passées : 0
+X4 generic : 2 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X5 OK altere : code 5 ; ERROR refused pkg:npm/typescript@6.0.3: sha512 digest mismatch: expected cb64efbb14993c3c906a4905…, got 4ca7bc099e9389e9fbe2c14d…
+X5 OK redirige : code 5 ; ERROR refused pkg:npm/typescript@6.0.3: redirect outside the reviewed list from https://127.0.0.1:18443/repository/npm-proxy/typescript/-/typescript-6
+X5 OK identifiant : code 8 ; ERROR HERMETO_PNPM__PROXY_LOGIN: proxy credentials are not supported by closure
+X5 OK url-identifiants : code 8 ; ERROR pnpm proxy "https://u:p@127.0.0.1:18443/repository/npm-proxy/": credentials in the URL are refused
+X5 OK http : code 8 ; ERROR pnpm proxy "http://127.0.0.1:18443/repository/npm-proxy/": https only
+X5 OK liste-gomod : code 8 ; ERROR gomod proxy "https://127.0.0.1:18443/repository/go-proxy/,direct": one proxy URL alone is supported (no list, no direct)
+X5 OK pip-index-hors : code 5 ; ERROR pip registry proxy: file link 'https://127.0.0.1:18443/repository/hors/packages/annotated-types/0.8.0/annotated_types-0.8.0-py3-none-any.whl' ou
+X5 OK cargo-dl-hors : code 5 ; ERROR refused pkg:cargo/aho-corasick@1.1.5: cargo registry proxy: dl 'https://127.0.0.2:18443/repository/cargo-proxy/crates' is not on the proxy's ori
+X5 OK url-sources : code 5 ; ERROR refused pkg:npm/%40actions/cache@6.3.0?download_url=https://127.0.0.1:18443/repository/npm-proxy/%40actions/cache/-/cache-6.3.0.tgz: URL outside
+X5 OK sans-repli (réseau ouvert) : code 5 ; 404 servis : 1 ; ERROR refused pkg:npm/typescript@6.0.3: https://127.0.0.1:18443/repository/npm-proxy/typescript/-/typescript-6.0.3.tgz: 404
+X5 requêtes servies par les témoins altere et redirige :  1043 200 1 302 
+X7 mobster cdx : code 0 ; 0 lignes error/warning ; marques gardées : 522
+X7 mobster spdx : code 0 ; 0 lignes error/warning ; marques gardées : 528
+OK yarn1 admis : lecture passée (code 2, la suite échoue faute de réseau)
+OK yarn1 refusé : path outside the sources: '../../../hors/boxen-5.1.2.tgz'
+OK yarn1-point admis : lecture passée (code 2, la suite échoue faute de réseau)
+OK yarn1-point refusé : path outside the sources: './../../../hors/is-buffer-1.1.6.tgz'
+OK pnpm admis : lecture passée (code 2, la suite échoue faute de réseau)
+OK pnpm refusé : path outside the sources: './../../../hors/is-number-7.0.0.tgz'
+OK uv admis : lecture passée (code 2, la suite échoue faute de réseau)
+OK uv refusé : path outside the sources: './../../../hors/localpkg-0.1.0.tar.gz'
+OK closure npm ok : admis (code 0)
+OK façade npm ok : code 0, bom.json écrit
+Hermeto npm ok : code 0 ; bom.json écrit 
+OK closure npm absent : refusé (local file missing: 'vendor/is-number-7.0.0.tgz')
+OK façade npm absent : code 5, sans bom.json
+Hermeto npm absent : code 0 ; bom.json écrit 
+OK closure npm altere : refusé (digest mismatch: expected e350a27e483a7bc4f2952a5db53a5)
+OK façade npm altere : code 5, sans bom.json
+Hermeto npm altere : code 0 ; bom.json écrit 
+OK closure npm dossier : refusé (is a directory, the lockfile's digest cannot be checke)
+OK façade npm dossier : code 5, sans bom.json
+Hermeto npm dossier : code 0 ; bom.json écrit 
+OK closure pnpm ok : admis (code 0)
+OK façade pnpm ok : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm ok : code 0 ; bom.json écrit 
+OK closure pnpm absent : refusé (local file missing: 'vendor/is-number-7.0.0.tgz')
+OK façade pnpm absent : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm absent : code 0 ; bom.json écrit 
+OK closure pnpm altere : refusé (digest mismatch: expected e350a27e483a7bc4f2952a5db53a5)
+OK façade pnpm altere : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm altere : code 0 ; bom.json écrit 
+OK closure pnpm dossier : refusé (is a directory, the lockfile's digest cannot be checke)
+OK façade pnpm dossier : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm dossier : code 0 ; bom.json écrit 
+OK closure yarn1 ok : admis (code 0)
+OK façade yarn1 ok : code 0, bom.json écrit
+OK closure yarn1 absent : refusé (local file missing: './vendor/is-buffer-1.1.6.tgz')
+OK façade yarn1 absent : code 5, sans bom.json
+OK closure yarn1 altere : refusé (digest mismatch: expected efaa2ea9daa0d7ab2ea13a97b2b8a)
+OK façade yarn1 altere : code 5, sans bom.json
+OK closure yarn1 dossier : refusé (is a directory, the lockfile's digest cannot be checke)
+OK façade yarn1 dossier : code 5, sans bom.json
+OK closure uv ok : admis (code 0)
+Hermeto uv ok : code 0 ; bom.json écrit 
+OK closure uv absent : refusé (local file missing: 'vendor/localpkg-0.1.0.tar.gz')
+Hermeto uv absent : code 0 ; bom.json écrit 
+OK closure uv altere : refusé (digest mismatch: expected b8121b2d6560d293fbc229abaa9c2)
+Hermeto uv altere : code 0 ; bom.json écrit 
+OK closure uv dossier : refusé (is a directory, the lockfile's digest cannot be checke)
+Hermeto uv dossier : code 0 ; bom.json écrit 
+OK closure poetry ok : admis (code 0)
+OK closure poetry absent : refusé (local file missing: 'vendor/localpkg-0.1.0.tar.gz')
+OK closure poetry altere : admis (code 0)
+OK closure poetry dossier : admis (code 0)
+bilan : 45 documents sans faute sur 45
+CycloneDX 1.6 (cyclonedx-cli 0.33.1) : 45 valides sur 45
+fin 2026-12-04T23:11:46Z
+fin code 0 2026-12-04T23:11:46Z
