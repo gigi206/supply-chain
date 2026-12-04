@@ -315,6 +315,18 @@ Accord : « Lance J6 », réponse du propriétaire à 2026-12-04T20:35:56Z. Scri
 
 **Suite** : J7, audit dans Grafana **avant** tout retrait. **Constat (lu en local, sur la 19b, sans la rouvrir)** : `sc-stockage` ne porte pas le rôle « noeud » d'Alloy (`journalisation.sh`, ligne 262) ; les journaux des pods de ce nœud, dont les 132 lignes d'accès de RGW, ne partiraient pas vers Loki ; seuls les Events Kubernetes et le journal système y vont. [Prédictions D0 à D6](resultats/j7-predictions.md) écrites avant la question : lecture de Loki (comptes, témoin de sélecteur), auteur dans les lignes d'accès, et extension proposée (`pods.alloy` seul sur `sc-stockage`).
 
+## J7, audit fait (04/12/2026) : J6 consultable dans Grafana
+
+Accord : « Lis puis étends », réponse du propriétaire à 2026-12-04T20:58:08Z. Script [`j7-audit.sh`](j7-audit.sh) commité avant le passage (`ae5e479c`) ; passage de 20:59:22Z à 21:01:30Z, complément à 21:02:05Z ; détail dans les [prédictions et résultats](resultats/j7-predictions.md) (D0, D1, D3 à D5 tenues ; D2 fausse sur la fenêtre de J6, tenue sur celle de K5 ; D6 fausse).
+
+- Avant : **0 ligne** des pods de `rook-ceph` dans Loki (témoin du sélecteur : 79 lignes d'OpenBao) ; les Events de l'espace y sont (163 sur la fenêtre de K5).
+- `pods.alloy` de la 19b posé seul sur `sc-stockage` (sudo, validation, redémarrage d'Alloy). Alloy relit les fichiers existants : **les lignes d'accès de J6 sont dans Loki sans rejouer J6** ; 18 portent `ecrivain` et 14 refus (403) portent un compte, égaux aux comptes du pod.
+- **15 933 lignes perdues** en envoyant l'historique des pods du nœud (« entry too far behind », lignes plus anciennes qu'une ligne déjà reçue dans le même flux) ; lignes de J6 intactes. **L'alerte `LignesPerdues` a dû sonner** (non relue).
+- Écarts : deux lectures sans sudo refusées dans le script (liste de la configuration d'Alloy, empreinte après la pose), empreinte et journal d'Alloy relus par ssh et sudo hors script.
+- **`pods.alloy` reste posé sur `sc-stockage`**, contre la ligne 262 de la 19b : à retirer avec l'essai ou à garder.
+
+**Suite** : le retrait (Rook, variante de `pods-isolation`, `/etc/hosts`, disque et volume, dépôts de Zot sur demande, `pods.alloy` selon le choix), puis l'ADR 0006 et la clôture.
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -338,3 +350,4 @@ Accord : « Lance J6 », réponse du propriétaire à 2026-12-04T20:35:56Z. Scri
 | 2026-12-04T20:16:38Z | « Lance K5 » | « Je lance K5 : exclusion de politique, espace privileged et pose de Rook ? » (choix : « Lance K5 », « Pas maintenant ») | K5, changement de politique du cluster et pods ; arrêt à A3, voir « K5 passé, arrêté à A3 » |
 | 2026-12-04T20:25:28Z | « Corrige et reprends » | « Je corrige /etc/hosts de sc-stockage (sudo) et je reprends K5 ? » (choix : « Corrige et reprends », « Retire tout » ; recommandation relue par le conseiller) | `/etc/hosts` de `sc-stockage` corrigé pour la durée de l'essai, puis reprise de K5, voir « K5 fait après correction » |
 | 2026-12-04T20:35:56Z | « Lance J6 » | « Je lance J6, l'essai du seuil par l'API S3 (rétention de 10 minutes) ? » (choix : « Lance J6 », « Pas maintenant » ; durée d'essai annoncée comme paramètre, pas comme le point 5) | J6, voir « J6 fait » |
+| 2026-12-04T20:58:08Z | « Lis puis étends » | « Pour l'audit de J6 dans Grafana, je lis Loki puis j'étends la collecte à sc-stockage ? » (choix : « Lis puis étends », « Lis seulement » ; recommandation relue par le conseiller) | lecture de Loki, puis `pods.alloy` posé sur `sc-stockage`, voir « J7, audit fait » |

@@ -36,3 +36,24 @@ L'exigence « tout consultable dans Grafana » n'est pas tenue pour J6 : ses ref
 | D4 | Les lignes d'accès du pod de RGW portent le compte S3 (`ecrivain`, `administrateur`) | moyenne |
 | D5 | Après la pose de `pods.alloy`, Alloy lit les fichiers existants depuis leur début : les lignes de la fenêtre de J6 apparaissent dans Loki, sans rejouer J6 (sinon J6 serait rejoué) | basse |
 | D6 | L'envoi de l'historique des pods de `sc-stockage` ne perd aucune ligne (limite de Loki relevée à 960KB par la 19b ; alerte `LignesPerdues` muette) | moyenne |
+
+## Résultats de l'audit (« Lis puis étends », 2026-12-04T20:58:08Z ; passage de 20:59:22Z à 21:01:30Z, complément à 21:02:05Z)
+
+Journaux : [`lire`](j7-lire.log), [`etendre`](j7-etendre.log), [`relire`](j7-relire.log), [`complement`](j7-complement.log), par [`j7-audit.sh`](../j7-audit.sh), commité avant le passage (`ae5e479c` ; étape `complement` ajoutée et commitée avant la sienne, `7b2ee805`). Comptes seuls ; aucun corps lu dans Loki.
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| D0 | **Tenue** | Témoin `{espace="openbao", pod="openbao-0"}` : 79 lignes sur la fenêtre de J6 (le sélecteur fonctionne) |
+| D1 | **Tenue** | Avant l'extension : `{espace="rook-ceph"}` : **0** ; lignes de RGW portant `ecrivain` : 0 ; refus 403 : 0 |
+| D2 | **Fausse sur la fenêtre de J6, tenue sur celle de K5** | 0 Event de `rook-ceph` pendant J6 (aucun Event émis alors) ; **163** sur la fenêtre de K5 (452 Events en tout) : les Events de l'espace sont bien collectés |
+| D3 | **Tenue** | Journal système de `sc-stockage` : 16 591 lignes sur la fenêtre |
+| D4 | **Tenue** | Pod de RGW depuis le début de J6 : 199 lignes d'accès (dont celles de l'audit), 18 portant `ecrivain`, 49 `administrateur` ; **les 14 refus (403) portent un compte** |
+| D5 | **Tenue** | `pods.alloy` posé seul sur `sc-stockage` (sha256 `a5d7f0e0…` égal au dépôt, validation acceptée, Alloy actif), puis, 120 s plus tard, sur la même fenêtre : `{espace="rook-ceph"}` : **3 188** ; lignes de RGW portant `ecrivain` : **18** ; refus 403 : **14**, égaux aux comptes du pod. **Les refus de J6 et leur auteur sont consultables dans Grafana, sans rejouer J6** (Alloy relit les fichiers existants) |
+| D6 | **Fausse** | **15 933 lignes perdues** (`ingester_error`), 26 364 envoyées depuis le redémarrage ; journal d'Alloy : 4 erreurs, motif « entry too far behind » (HTTP 400) : Loki refuse des lignes plus anciennes qu'une ligne déjà reçue dans le même flux, sans doute l'historique des fichiers tournés des pods du nœud. Les lignes de J6 ne sont pas touchées (comptes égaux au pod). **L'alerte `LignesPerdues` de la 19b a dû sonner** (non relue) |
+
+**Écarts** :
+- La ligne qui imprime l'empreinte de `pods.alloy` après la pose a tourné sans sudo (« Permission denied ») : empreinte relue ensuite par ssh et sudo, hors script, égale au dépôt.
+- `ls /etc/alloy/config/` sans sudo (« Permission denied ») : la liste des fichiers d'Alloy avant la pose n'est pas relevée.
+- Lecture du journal d'Alloy par ssh et sudo **hors script** (motifs seuls).
+
+**Écart de configuration en service** : `pods.alloy` reste posé sur `sc-stockage`, contre la ligne 262 de `journalisation.sh` de la 19b. À retirer avec l'essai ou à garder : choix du propriétaire.

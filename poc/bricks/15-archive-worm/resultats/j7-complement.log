@@ -1,0 +1,5 @@
+# j7-audit.sh complement, 2026-12-04T21:02:05Z
+## D2 sur la fenêtre de K5 (2026-12-04T20:18:00Z à 20:31:00Z, 13 min)
+  {source="evenements-k8s"} |= "rook-ceph" : 163
+  témoin {source="evenements-k8s"} : 452
+# fin complement, 2026-12-04T21:02:05Z, arrêts : 0
