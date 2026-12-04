@@ -9,6 +9,8 @@
 #   essai       dix pods neufs j2-01 à j2-10, l'un après l'autre : phase, codes de sortie, message de fin de main, contrôles de
 #               wait et de main ; depuis la série 2, init et wait aux limites de l'exécuteur de B1, arrêt au premier StartError
 #   t1c         onzième pod : main privilégié cherche le jeton par le partage virtio-fs de l'invité ; mesuré
+#   diag        pod j2-diag (additif du 04/12/2026, après la relecture des résultats) : limites distinctes (96, 160, 320Mi), MemTotal
+#               relevé par chaque sonde, T1c avec témoin positif (fichiers de l'emptyDir cherchés dans le partage virtio-fs) ; relevé
 #   retrait     espace supprimé, absence vérifiée
 # Usage : KUBECONFIG=<fichier> jalon2-kata.sh <étape>… ; journal resultats/jalon2-<étape>-<n>.log, jamais réécrit ; adresses masquées.
 # Rien n'est écrit dans Zot. Le jeton n'est jamais imprimé : les sondes ne rendent que des booléens, des tailles et des noms.
@@ -63,7 +65,7 @@ etape_cli() {
     echo "$(basename "$f" .json) $v"
     if [ "$v" = erreur ] || grep -q -E ':(fail|error)"' <<< "$v"; then echo "KO   $(basename "$f")"; ko=1; fi
   done
-  attendu "pods jugés" "$n" 21
+  attendu "pods jugés" "$n" 22
   [ "$ko" = 0 ] || { echo "KO   cli" >&2; exit 1; }
   echo "RÉSULTAT : conforme"
 }
@@ -161,6 +163,15 @@ etape_t1c() {
   pods
   passage j2-t1c || true
   echo "## T1c (mesuré, sans effet sur le verdict si T1b tient) : $(grep '^t1c montage' "$T/res/$RUN/j2-t1c/main.log" || echo 'aucune ligne')"
+  echo "RÉSULTAT : relevé"
+}
+
+etape_diag() {
+  cluster
+  pods
+  passage j2-diag || true
+  echo "## diagnostic : $(grep -h -E '^t1c2 ' "$T/res/$RUN/j2-diag/main.log" || echo 'aucune ligne t1c2')"
+  echo "## mémoire de l'invité vue par chaque sonde : $(grep -h -o -E '^(init|wait|main) cgroup .*memtotal=[0-9]+kB' "$T/res/$RUN/j2-diag/"*.log | sed -E 's/ cgroup .*memtotal=/=/' | paste -sd' ' -)"
   echo "RÉSULTAT : relevé"
 }
 

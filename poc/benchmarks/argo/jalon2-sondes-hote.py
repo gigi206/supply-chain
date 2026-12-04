@@ -13,6 +13,8 @@ def scripts(nom, d):
         s = c["command"][2]
         s = (s.replace("/var/run/secrets/kubernetes.io/serviceaccount", f"{d}/sa").replace("/var/run/argo", f"{d}/argo")
              .replace("/dev/termination-log", f"{d}/term").replace("cp /bin/busybox", "cp /usr/bin/busybox"))
+        if c["name"] == "main" and "t1c2" in s:   # diag : le montage devient le dossier jetable lui-même (témoin de la recherche)
+            s = s.replace("mkdir -p /mnt/k\n", "").replace("mount -t virtiofs kataShared /mnt/k", "true").replace("umount /mnt/k", "true").replace("/mnt/k", d)
         if c["name"] == "main":
             s = s.replace(f"{d}/sa", f"{d}/sa-main")   # main ne monte pas le volume projeté
         r[c["name"]] = s
@@ -43,7 +45,7 @@ def cas(nom, alteration):
         print(f"  main code {m.returncode} : {m.stdout.strip()} | {m.stderr.strip()[:100]}")
         print(f"  term : {term}")
         print(f"  wait code {w.returncode} : {out.strip()}")
-        return i.returncode, m.returncode, w.returncode, term, out
+        return i.returncode, m.returncode, w.returncode, term, out, m.stdout
 
 
 ok = True
@@ -54,5 +56,7 @@ for a in ("jeton-retire", "jeton-change", "outil-corrompu"):
     ok &= r[2] == 1 and "DEBUT jeton=present empreinte=egal" in r[4] and "APRES" in r[4]
 r = cas("j2-t1c", "nominal")
 ok &= r[2] == 0 and r[3] == "main outil=ok empreinte=egal jeton=absent"
+r = cas("j2-diag", "nominal")
+ok &= r[2] == 0 and "t1c2 montage=oui" in r[5] and "temoin-jeton.sha-trouves=1 egaux=1 temoin-outil.sha-egaux=1" in r[5] and "contenu-egal-au-jeton=1" in r[5]
 print("BILAN", "OK" if ok else "KO")
 sys.exit(0 if ok else 1)

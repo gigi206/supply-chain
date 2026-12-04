@@ -1222,3 +1222,16 @@ Le constat de l'ADR 0001 (une ConfigMap qui disparaît à la sortie d'un contene
    - le décompte de la série du seuil, faux à cause d'une variable non locale, recompté pod par pod sur les fichiers sauvegardés.
 
 **Effets sur l'autre session** : aucun objet restant, aucun refus, aucune écriture dans Zot. Aucune de ses étapes n'a été vue redémarrer l'agent de sc-build pendant l'essai.
+
+**Additif du 04/12/2026 (14:39:24 UTC) : pod de diagnostic `j2-diag`, prédictions avant passage** (après la relecture des résultats par le conseiller).
+- **Deux points des résultats sont trop forts.**
+  - T1c n'a pas de témoin positif : la sonde n'a jamais montré qu'elle trouvait un fichier connu dans le partage, alors que `wait` lit le jeton sur virtio-fs. Le motif donné pour PJ2-7 est d'ailleurs contredit par `fs-jeton=virtiofs`.
+  - « Les limites de l'exécuteur dimensionnent la VM » n'est pas montré : `init` et `wait` ont changé ensemble, et `main` est resté à 64Mi.
+- **Un seul pod, `j2-diag`, dans le même espace reposé** (`prealables`, `cli`, `poser`, `diag`, `retrait`).
+  - Les limites sont distinctes : `init` 96Mi, `wait` 160Mi, `main` 320Mi. Chaque sonde relève `MemTotal` à son moment : `init` avant la création de `wait` et de `main`.
+  - Dans le partage virtio-fs, `main` compte tous les fichiers. Il y cherche ceux de l'`emptyDir` (`jeton.sha`, `outil.sha`, à comparer aux originaux), puis le jeton par son contenu, parmi les fichiers de moins de 64 Ko.
+  - Le banc sur l'hôte, où le montage devient le dossier jetable, retrouve les deux témoins et le jeton ([`jalon2-sondes-hote-3.log`](resultats/jalon2-sondes-hote-3.log)).
+- **Prédictions** :
+  - PD-1 (moyenne) : les deux fichiers de l'`emptyDir` sont retrouvés dans le partage, égaux.
+  - PD-2 (basse) : si PD-1 tient, le jeton y est trouvé par son contenu. Sinon, T1c reste non concluant.
+  - PD-3 : la taille de la VM est relevée, sans hypothèse retenue. Les deux points connus (36,4 Mio et 255,9 Mio de `MemTotal`) ne collent ni à la somme des limites, ni à la plus grande.
