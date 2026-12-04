@@ -65,3 +65,9 @@ Aucune des deux briques ne prend une image amont telle quelle comme base. Aucune
 - les images n'ont pas de signature trouvée, alors que J2 a vérifié les dépôts signés ;
 - B dépend d'un amorçage croisé qui n'est pas mesuré ;
 - C s'écarte de D4 (a).
+
+## Réponse du propriétaire
+
+« A, amorce native (Reco.) », verbatim, reçue à 2026-12-04T23:04:39Z (heure du résultat de la question dans le journal de la session, tronquée à la seconde), sur la question « Brique 16 : quelle base pour les images de build des quatre cibles ? (Préparation à sec seulement : ni téléchargement, ni verdict au doc 04 ; détail dans q-base-options.md.) ».
+
+Elle retient A pour la préparation à sec. Elle ne vaut ni téléchargement d'image, ni verdict au doc 04, ni installation, ni pod, ni écriture dans Zot. Suites, chacune sous sa propre question : verdicts des quatre images et des distributions au doc 04 (point 2), puis le relevé des digests des amorces.

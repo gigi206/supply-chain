@@ -96,4 +96,6 @@ Sur « Préparer J2 à sec » (réponse à 2026-12-04T22:39:47Z), qui ne vaut qu
 
 ## Base des images de build : question préparée à sec le 04/12/2026
 
-Après le « continue » du propriétaire, lu comme « préparer à sec la question suivante ». Options A, B et C dans [`q-base-options.md`](resultats/q-base-options.md), écrites avant la question ; la relecture du conseiller a eu lieu avant l'écriture. Les 05 et 06 suivent un modèle hybride : racine reconstruite depuis les dépôts signés, image amont épinglée en amorce ; côté rpm, `rockylinux:9.7` sert en plus de base au bootstrap de mock. Rien n'est téléchargé ni tranché.
+Après le « continue » du propriétaire, lu comme « préparer à sec la question suivante ». Options A, B et C dans [`q-base-options.md`](resultats/q-base-options.md), écrites avant la question ; la relecture du conseiller a eu lieu avant l'écriture. Les 05 et 06 suivent un modèle hybride : racine reconstruite depuis les dépôts signés, image amont épinglée en amorce ; côté rpm, `rockylinux:9.7` sert en plus de base au bootstrap de mock. Rien n'est téléchargé.
+
+**A retenue à sec** sur « A, amorce native (Reco.) » (réponse à 2026-12-04T23:04:39Z) : racine reconstruite depuis les dépôts signés, une amorce native épinglée par cible. Elle ne vaut ni téléchargement ni verdict ; les quatre images demandent un verdict au doc 04 avant usage (point 2).
