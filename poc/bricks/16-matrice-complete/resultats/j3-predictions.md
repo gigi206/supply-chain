@@ -57,7 +57,7 @@
 
 ## Résultats (« Lancer J3, 3 hôtes (Reco.) », 2026-12-04T23:11:23Z ; passage de 23:13:18Z à 23:14:08Z, code 0)
 
-Journal : [`j3-releve.log`](j3-releve.log). Script : [`j3-releve.sh`](../j3-releve.sh) (`7b8e876c`, commité avant le passage).
+Journal : [`j3-releve-passage1.log`](j3-releve-passage1.log) (nommé `j3-releve.log` jusqu'à la reprise de G2). Script : [`j3-releve.sh`](../j3-releve.sh) (`7b8e876c`, commité avant le passage).
 
 | N° | Verdict | Mesure |
 |---|---|---|

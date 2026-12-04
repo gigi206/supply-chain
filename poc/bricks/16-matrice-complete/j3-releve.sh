@@ -9,19 +9,26 @@
 #   G3 références et journal d'ubuntu-base sur git.launchpad.net.
 # curl : HTTPS seul, sans -L, une redirection suivie au plus, vers le même hôte seulement (règle de la 14, comme J1 et J2).
 # Journal public : comptes, dates et domaines seulement ; aucun identifiant de compte, nom ni adresse de personne.
+# Reprise de G2 (additif de resultats/j3-predictions.md, c28c470a) : « Reprendre G2 (Reco.) », réponse reçue à
+#   2026-12-04T23:18:41Z, hôtes quay.io et cdn01.quay.io, deux blobs de config seulement. Usage : j3-releve.sh g2
+#   (journal j3-releve-passage2.log) ; une redirection suivie au plus, vers cdn01.quay.io seulement, URL signée passée
+#   par un fichier de config curl 0600 effacé aussitôt. Correction : digest de config de CentOS lu dans amd64.json
+#   (il était recopié et tronqué au premier passage).
 set -uo pipefail
 export LC_ALL=C
 umask 077
 here=$(cd "$(dirname "$0")" && pwd)
 C=$HOME/.cache/supply-chain-poc/16
 W=$C/j3
+ETAPES=${*:-g1 g2 g3}
 L=$here/resultats/j3-releve.log
 mkdir -p "$W" && chmod 700 "$W"
-ACCORDES="api.github.com quay.io git.launchpad.net"
+ACCORDES="api.github.com quay.io git.launchpad.net"; AUTRE=
+if [ "$ETAPES" = g2 ]; then L=$here/resultats/j3-releve-passage2.log; ACCORDES="quay.io cdn01.quay.io"; AUTRE=cdn01.quay.io; fi
 DEPUIS=2026-09-05T00:00:00Z          # même fenêtre que J1
 UN_AN=2025-12-04
 CENTOS_MAN=sha256:7425e78c14220527a40d90423349b45de4eeec3edfa42e02c96b2aabbd71f37e   # j1-images.log
-CENTOS_CFG=sha256:702e8d07bed650d7bf7a99e4cfe7dc97eb9432a897c66975dcf383d950ece5     # amd64.json gardé par J1
+CENTOS_CFG=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["config"]["digest"])' "$C/j1/amd64.json")   # lu, jamais recopié
 ALMA_IDX_J1=sha256:b47d8370be0b2981b257c5ecbb02ead92be6c9a248502e84de149ee51c1eaf2f  # j1-images.log
 ALMA_MAN_J1=sha256:dfdd539c4d7db1c675b69e28888c7f52007a82f5f6ab327dfb947f4870282527  # j1-images.log
 DDA_REV=865e49bb5782df1fa4b4c4d8d474e3583b67bfda   # révision annotée sur debian:bookworm-slim (j1-images.log)
@@ -40,7 +47,15 @@ lire() { # $1 = URL HTTPS, $2 = fichier, $3 = fichier de config curl (facultatif
   case "$c" in
     3??)
       lh=${l#https://}; lh=${lh%%/*}
-      if [ "${l#https://}" != "$l" ] && [ "$lh" = "$h" ]; then
+      if [ -n "$AUTRE" ] && [ "${l#https://}" != "$l" ] && [ "$lh" = "$AUTRE" ]; then
+        echo "  $c vers l'hôte $lh (accordé), suivie une fois"
+        echo "$lh" >> "$W/hotes.txt"
+        printf 'url = "%s"\n' "$l" > "$W/url-signee.cfg"
+        read -r c l < <(curl -sS --proto '=https' --max-time 30 -K "$W/url-signee.cfg" -o "$o" -w '%{http_code} %{redirect_url}\n' 2>>"$W/curl-err.txt" || echo "000 -")
+        find "$HOME/.cache/supply-chain-poc/16/j3" -maxdepth 1 -name 'url-signee.cfg' -delete
+        lh=${l#https://}; lh=${lh%%/*}
+        case "$c" in 3??) echo "  code après la redirection : $c, vers l'hôte ${lh:-?}, non suivie" ;; *) echo "  code après la redirection : $c" ;; esac
+      elif [ "${l#https://}" != "$l" ] && [ "$lh" = "$h" ]; then
         echo "  $c vers le même hôte, suivie une fois"
         read -r c l < <(curl -sS --proto '=https' --max-time 30 "${k[@]}" -o "$o" -w '%{http_code} %{redirect_url}\n' "$l" 2>>"$W/curl-err.txt" || echo "000 -")
         lh=${l#https://}; lh=${lh%%/*}
@@ -129,6 +144,7 @@ blob() { # $1 = dépôt, $2 = digest, $3 = fichier
 
 g2() {
   echo "## G2 : quay.io/centos/centos:stream10, config amd64"
+  [[ "$CENTOS_CFG" =~ ^sha256:[0-9a-f]{64}$ ]] && echo "  OK   digest de config lu dans amd64.json : 64 caractères hexadécimaux" || { echo "  KO   digest de config mal formé : arrêt"; return; }
   [ "sha256:$(sha256sum < "$C/j1/amd64.json" | cut -c1-64)" = "$CENTOS_MAN" ] && echo "  OK   manifeste gardé par J1 égal à ${CENTOS_MAN:0:19}…" || echo "  KO   manifeste gardé par J1 différent de ${CENTOS_MAN:0:19}…"
   if jeton centos/centos; then blob centos/centos "$CENTOS_CFG" "$W/centos-config.json"; fi
   echo "## G2 : quay.io/almalinuxorg/almalinux:9, index, manifeste et config amd64"
@@ -197,12 +213,10 @@ print("  auteurs distincts sur la page (comptés, non nommés) : %d" % len([a fo
 }
 
 {
-  echo "# j3-releve.sh, $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  g1
-  g2
-  g3
+  echo "# j3-releve.sh $ETAPES, $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  for e in $ETAPES; do case "$e" in g1|g2|g3) "$e" ;; *) echo "étape inconnue : $e" ;; esac; done
   echo "## hôtes joints, face à la liste accordée"
-  grep -oE 'https?://[A-Za-z0-9.-]+' "$W/gh-verbeux.txt" | sed -E 's#https?://##' >> "$W/hotes.txt"
+  grep -oE 'https?://[A-Za-z0-9.-]+' "$W/gh-verbeux.txt" | sed -E 's#https?://##' >> "$W/hotes.txt" || true
   for h in $(sort -u "$W/hotes.txt"); do case " $ACCORDES " in *" $h "*) echo "  OK   $h" ;; *) echo "  ÉCART $h" ;; esac; done
   : > "$W/gh-verbeux.txt"
   echo "  journal verbeux de gh vidé"
