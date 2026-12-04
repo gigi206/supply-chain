@@ -1,0 +1,12 @@
+# jalon2-kata.sh prealables, 2026-12-04T14:39:32Z
+KUBECONFIG=/home/gigi/.kube/supply-chain-poc.yaml ; contexte supply-chain-poc
+identité : system:admin
+OK   sc-build prêt : True
+sc-build : containerd://2.2.7-k3s1 ; noyau 6.12.113+deb13-amd64 ; Debian GNU/Linux 13 (trixie)
+OK   RuntimeClass kata égale au dépôt (e91e91eb) : {"handler":"kata","overhead":{"podFixed":{"cpu":"250m","memory":"320Mi"}},"scheduling":{"nodeSelector":{"zone":"build"},"tolerations":[{"effect":"NoSchedule","key":"zone","operator":"Equal","value":"build"}]}}
+règles Kyverno : espace-default-interdit=Deny images-zot-par-digest=Deny jeton-compte-default=Deny limites-obligatoires=Deny pods-isolation=Deny stepactions-interdites=Deny tekton-references=Deny zone-build=Deny zone-confiance=Deny
+OK   espace essai-kata-argo : 
+OK   espaces d'Argo : 
+image busybox parmi celles de sc-build (status.images, 50 au plus) : 2
+pods en cours sur sc-build hors DaemonSet : aucun
+RÉSULTAT : conforme

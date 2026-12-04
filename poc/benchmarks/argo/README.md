@@ -1235,3 +1235,31 @@ Le constat de l'ADR 0001 (une ConfigMap qui disparaît à la sortie d'un contene
   - PD-1 (moyenne) : les deux fichiers de l'`emptyDir` sont retrouvés dans le partage, égaux.
   - PD-2 (basse) : si PD-1 tient, le jeton y est trouvé par son contenu. Sinon, T1c reste non concluant.
   - PD-3 : la taille de la VM est relevée, sans hypothèse retenue. Les deux points connus (36,4 Mio et 255,9 Mio de `MemTotal`) ne collent ni à la somme des limites, ni à la plus grande.
+
+**Additif du 04/12/2026 (14:41:10 UTC) : pod de diagnostic joué, résultats corrigés.** Le seuil ne change pas. Passage : [`prealables-2`](resultats/jalon2-prealables-2.log), [`cli-3`](resultats/jalon2-cli-3.log), [`poser-3`](resultats/jalon2-poser-3.log), [`diag-1`](resultats/jalon2-diag-1.log), [`retrait-3`](resultats/jalon2-retrait-3.log) (14:39:46Z à 14:40:30Z). L'espace est retiré, et sc-build n'a plus aucun pod en cours hors DaemonSet.
+
+- **T1c, corrigé.** Le « Tenue » de PJ2-7 était trop fort : le premier pod n'avait pas de témoin positif, et le motif donné est contredit par `fs-jeton=virtiofs`. Le pod de diagnostic donne :
+  - `main` privilégié monte le partage `kataShared` et y voit trois fichiers ;
+  - les deux témoins de l'`emptyDir` (`jeton.sha`, `outil.sha`) y sont, égaux aux originaux ;
+  - aucun fichier n'y a le contenu du jeton.
+
+  **PD-1 tenue, PD-2 non tenue.** Par ce partage, `main` privilégié atteint l'`emptyDir`, qu'il monte déjà, mais pas le volume projeté. Aucun autre chemin de l'invité n'a été essayé. T1c reste mesuré, sans effet sur le verdict si T1b tient.
+- **Taille de la VM (PD-3), corrigée.** `MemTotal` vaut 423 796 kB aux limites 96/160/320Mi. La même valeur est vue dès `init`, avant la création de `wait` et de `main`. Les trois points mesurés :
+
+  | Limites `init` / `wait` / `main` | `wait` + `main` | `MemTotal` de l'invité | Écart |
+  |---|---|---|---|
+  | 32 / 32 / 64 Mi | 96 Mio | 37 300 kB (36,4 Mio) | 59,6 Mio |
+  | 256 / 256 / 64 Mi | 320 Mio | 262 004 kB (255,9 Mio) | 64,1 Mio |
+  | 96 / 160 / 320 Mi | 480 Mio | 423 796 kB (413,9 Mio) | 66,1 Mio |
+
+  Une seule hypothèse colle aux trois points : la VM reçoit la somme des limites des conteneurs ordinaires (`wait` et `main`), sans celle d'`init`. Il en manque ensuite 60 à 66 Mio dans `MemTotal`. Ni la somme des trois limites, ni la plus grande ne collent. Trois points ne prouvent pas une règle : elle est compatible, non établie. Elle remplace la phrase « les limites de l'exécuteur doivent dimensionner la VM ».
+
+  **Écart pour le jalon 3** : sous Kata, la mémoire d'une étape d'Argo vient des limites de `wait` (l'exécuteur) et de `main` (l'étape). `init`, qui copie `argoexec`, tourne dans cette VM sans que sa limite compte. Une étape à petite limite, avec un exécuteur à petite limite, donne une VM trop petite.
+- **Décompte des lectures, précisé.** Une lecture de `wait` a été obtenue dans 36 pods, pod de diagnostic compris. Le jeton y était présent et égal au démarrage de `wait` dans les 36. Après la sortie de `main`, il était présent dans les 36, et égal dans 35.
+
+  Dans la série témoin, `wait` a démarré dans neuf pods : `j2t-02` n'est jamais allé au-delà d'`init`. Il n'a imprimé que dans six : les trois sortis en 137 (`j2t-03`, `j2t-05`, `j2t-10`) sont morts avant leur première ligne.
+- **Le 0 sur 10 de la série témoin n'est pas le taux de base à 32Mi.** Ses sondes, instrumentées, sont plus lourdes que celles de la série 1, qui a donné 7 sur 10 aux mêmes limites.
+- **L'autre session n'a pas été relue.** La phrase « aucune de ses étapes n'a été vue redémarrer l'agent de sc-build » est retirée.
+- **Invité mesuré.**
+  - Kata 4.3.1, runtime-rs. Ce runtime se lit dans la trace de `j2-10` (`virt_container`, `runtimes::manager`). La version vient de l'ADR 0001 et de la brique 17.
+  - Noyau `vmlinux-6.18.56-208` de l'installation. Le README de la brique 17, à la tête de la branche de service, le dit pointé par le shim, et `uname -r` rend 6.18.56 dans tous les pods. Le noyau `-debug` de la brique 17 était sous un autre handler, et il est retiré.

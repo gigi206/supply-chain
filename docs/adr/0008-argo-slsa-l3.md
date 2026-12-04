@@ -81,7 +81,7 @@ Le jalon 3 serait la **première écriture de cette branche dans le cluster en s
 
 | Existant | Conflit | Traitement proposé |
 |---|---|---|
-| **Constat Kata** (ADR 0001, l. 142) : une ConfigMap partagée disparaît quand un conteneur se termine ; non reproduit le 03/11, cause inconnue | Un pod Argo a un `init` qui se termine, puis `wait` et `main` qui partagent ses volumes, dont le **jeton projeté** | **Jalon 2, avant tout le reste.** Mesuré le 04/12/2026 (README du banc) : dans 35 pods, le jeton est présent au démarrage de `wait` et après la sortie de `main` ; jamais disparu |
+| **Constat Kata** (ADR 0001, l. 142) : une ConfigMap partagée disparaît quand un conteneur se termine ; non reproduit le 03/11, cause inconnue | Un pod Argo a un `init` qui se termine, puis `wait` et `main` qui partagent ses volumes, dont le **jeton projeté** | **Jalon 2, avant tout le reste.** Mesuré le 04/12/2026 (README du banc) : dans 36 pods où `wait` a lu (additif du même jour), le jeton est présent au démarrage de `wait` et après la sortie de `main` ; jamais disparu |
 | Pod Security `restricted` par défaut (`08b-rke2/config/pod-security.yaml`) | Le banc était en `baseline`. Les contextes capturés (non root, seccomp, capacités retirées) y répondent à la lecture ; `main` privilégié sous Kata passe par l'exemption existante | Contrôler en dry-run serveur. Jugé au CLI par un intermédiaire au jalon 1c, passe B1 (04/12/2026) : six pods sur sept passent `restricted` ; `construire` n'est admis que par l'exemption `kata`, lue |
 | `images-zot-par-digest` (08c) | Images d'Argo venues de quay.io | Copie dans Zot au même digest, signatures revérifiées. Manifestes de service écrits avec les copies et jugés au CLI au jalon 1c, passe B1 (04/12/2026) ; la règle est en `Deny` en service depuis `h5_deny` (06/11/2026) ; copie au jalon 3 |
 | `limites-obligatoires` (08c) | `wait` et `main` capturés ont des `resources` vides | `executor.resources` dans la configuration, `resources` dans les modèles, lignes dans `limites.tsv`. Les deux premiers écrits et jugés au CLI au jalon 1c, passe B1 (04/12/2026), règle en `Deny` en service ; **aucune ligne dans `limites.tsv`** (jalon 1c, passe B2, 04/12/2026, lu) : un objet absent arrêterait `h5_limites`, donc tout rejeu de zéro, et les manifestes portent déjà leurs `resources` |
@@ -172,11 +172,11 @@ Restent hors de 1a : la règle `argo-pods` (jalon 1c), la 10 (jalon 6, D8) et to
 **Jalon 2 : seuil atteint sur le cluster en service, avec réserves, le 04/12/2026** ([README du banc](../../poc/benchmarks/argo/README.md), section « Jalon 2 : résultats »). Essai Kata sans Argo dans un espace retiré ensuite :
 - **lecture du volume projeté après la sortie d'`init`** : 10 sur 10 aux limites de l'exécuteur de B1, puis 10 sur 10 en confirmation ;
 - **`emptyDir` et message de fin de `main` privilégié** : tenus ;
-- **T1c** : `main` privilégié monte le partage virtio-fs de l'invité, sans y trouver de fichier `token`.
+- **T1c** : `main` privilégié monte le partage virtio-fs de l'invité et y retrouve l'`emptyDir`, mais pas le jeton (pod de diagnostic, additif du même jour ; le premier pod n'avait pas de témoin positif).
 
 Une première série a donné 7 sur 10, à des limites de 32Mi : la taille de la VM suit les limites (37 300 kB de mémoire, contre 262 004 kB à 256Mi), et la VM entière y manque de mémoire. Réserves :
 - un `StartError` de l'agent Kata dans une VM de 36 Mo, cause probable la mémoire, non établie ;
-- la mémoire d'un vrai `init` copiant `argoexec` n'est pas mesurée : écart pour le jalon 3, où les limites de l'exécuteur doivent dimensionner la VM ;
+- la mémoire d'un vrai `init` copiant `argoexec` n'est pas mesurée. **Corrigé** (additif du même jour, trois points mesurés) : la VM reçoit la somme des limites de `wait` et de `main`, sans celle d'`init`, moins 60 à 66 Mio. C'est une hypothèse compatible avec ces trois points, non établie. Écart pour le jalon 3 : une étape et un exécuteur à petites limites donnent une VM trop petite ;
 - les sondes imitent la forme d'Argo, pas son code.
 
 D1 = (a) est ainsi épuisé : l'évaluation va jusqu'au jalon 2, sans adoption. Faisable n'est pas adopté.

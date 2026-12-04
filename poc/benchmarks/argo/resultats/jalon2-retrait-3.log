@@ -1,0 +1,5 @@
+# jalon2-kata.sh retrait, 2026-12-04T14:40:30Z
+KUBECONFIG=/home/gigi/.kube/supply-chain-poc.yaml ; contexte supply-chain-poc
+namespace "essai-kata-argo" deleted
+OK   espace essai-kata-argo : 
+RÉSULTAT : conforme
