@@ -1,0 +1,36 @@
+# j6b-voies.sh prep, 2026-12-04T21:11:28Z
+port-forward vers rook-ceph-rgw-archive prêt après 2 s
+bucket archive-essai-2 avec Object Lock : 200 
+pose de verrouille (COMPLIANCE jusqu'à 2026-12-04T21:14:30Z) : 200 
+version iX5P3ex6MFGUsyA93Lvo9wAkW4lulm5
+rétention lue : COMPLIANCE 2026-12-04T21:14:30.000000000Z 
+OK   témoin de départ, effacement de la version verrouillée ensuite : 403 AccessDenied
+# fin prep, 2026-12-04T21:11:30Z, contrôles en échec cumulés : 0
+# j6b-voies.sh voies, 2026-12-04T21:11:30Z
+## E1 : suspension du versionnement
+  réponse : 409 InvalidBucketState
+OK   E1 refusée
+  versionnement relu : Enabled
+OK   E1, effacement de la version verrouillée ensuite : 403 AccessDenied
+## E2 : désactivation du verrou du bucket
+  réponse : 400 MalformedXML
+OK   E2 refusée
+  ObjectLockEnabled relu : Enabled
+OK   E2, effacement de la version verrouillée ensuite : 403 AccessDenied
+## E3 : rétention par défaut GOVERNANCE d'un jour
+  réponse : 200 
+OK   E3 rétention de l'objet déjà déposé inchangée : COMPLIANCE 2026-12-04T21:14:30.000000000Z 
+OK   E3, effacement de la version verrouillée ensuite : 403 AccessDenied
+## E4 : règle de cycle de vie (versions anciennes et courantes expirées après un jour)
+  réponse : 200 
+  règle relue : 200  ; 1 règle(s)
+OK   E4, effacement de la version verrouillée ensuite : 403 AccessDenied
+# fin voies, 2026-12-04T21:11:30Z, contrôles en échec cumulés : 0
+# j6b-voies.sh fin, 2026-12-04T21:11:30Z
+échéance passée (heure du serveur 2026-12-04T21:14:50Z, attente de 200 s)
+OK   E5 effacement de la version après l'échéance : 204
+versions restantes : 0
+OK   E5 bucket supprimé : 204
+OK   E5 bucket absent : 404
+# fin fin, 2026-12-04T21:14:50Z, contrôles en échec cumulés : 0
+# fichiers d'accès effacés : 0 restant(s) ; port-forward arrêté

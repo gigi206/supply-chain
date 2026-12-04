@@ -28,3 +28,17 @@ Même chemin que J6 : port-forward vers RGW, clés lues par le script et passée
 ## Ce que le complément ne mesure pas
 
 - L'effet réel d'une règle de cycle de vie sur une version verrouillée (rythme non lu, accélération hors de l'accord).
+
+## Résultats (« Complément puis retrait », 2026-12-04T21:10:37Z ; passage de 21:11:28Z à 21:14:50Z, 0 contrôle en échec)
+
+Journal : [`j6b-voies.log`](j6b-voies.log), par [`j6b-voies.sh`](../j6b-voies.sh), commité avant le passage (`ccde3d6c`). Objet `verrouille` déposé par l'administrateur, COMPLIANCE jusqu'à 21:14:30Z ; témoin de départ : son effacement par version refusé (403). Clés effacées à la sortie, port-forward arrêté.
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| E1 | **Tenue** | Suspension du versionnement : **409 `InvalidBucketState`** ; versionnement relu `Enabled` |
+| E2 | **Tenue, avec réserve** | Désactivation du verrou : **400 `MalformedXML`** ; `ObjectLockEnabled` relu `Enabled`. Le refus porte sur la forme (le schéma exige `ObjectLockEnabled`, sans valeur pour « désactivé ») |
+| E3 | **Tenue** | Rétention par défaut GOVERNANCE d'un jour acceptée (200) ; rétention de l'objet déjà déposé **inchangée** (COMPLIANCE, même échéance) |
+| E4 | **Tenue** | Règle de cycle de vie acceptée (200) et relue (1 règle) ; effacement de la version verrouillée toujours refusé juste après. Son effet sur une version verrouillée n'est pas mesuré (rythme du cycle de vie non lu) |
+| E5 | **Tenue** | Après l'échéance (heure du serveur 21:14:50Z) : version effacée (204), 0 version restante, bucket supprimé (204) puis absent (404) |
+
+Après chacune des quatre voies, l'effacement de la version verrouillée par son identifiant reste refusé (403 `AccessDenied`).
