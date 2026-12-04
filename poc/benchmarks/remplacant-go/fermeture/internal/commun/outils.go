@@ -127,31 +127,102 @@ func DictOuVide(x any, quoi string) (*valeur.Objet, error) {
 	return EstDict(x, quoi)
 }
 
-// Resoudre suit Path.resolve() (non strict) : liens suivis sur la partie existante, le reste ajouté tel quel.
-func Resoudre(p string) string {
-	p, _ = filepath.Abs(p)
-	p = filepath.Clean(p)
-	if r, err := filepath.EvalSymlinks(p); err == nil {
-		return r
+// Resoudre suit Path.resolve() (os.path.realpath non strict de Python 3.13, recopié pas à pas) : les liens sont
+// suivis composant par composant, même cassés ; un composant absent est gardé tel quel, et « .. » remonte le chemin
+// déjà résolu.
+func Resoudre(nom string) string {
+	reste := strings.Split(nom, "/")
+	for i, j := 0, len(reste)-1; i < j; i, j = i+1, j-1 {
+		reste[i], reste[j] = reste[j], reste[i]
 	}
-	parent, nom := filepath.Split(p)
-	parent = filepath.Clean(parent)
-	if parent == p {
-		return p
+	type part struct {
+		nom    string
+		marque bool // la cible d'un lien vient d'être résolue : la part suivante est le chemin du lien
 	}
-	return filepath.Join(Resoudre(parent), nom)
+	pile := make([]part, len(reste))
+	for i, x := range reste {
+		pile[i] = part{nom: x}
+	}
+	compte := len(pile)
+	chemin := "/"
+	if !strings.HasPrefix(nom, "/") {
+		chemin, _ = os.Getwd()
+	}
+	vus := map[string]*string{}
+	for compte > 0 {
+		x := pile[len(pile)-1]
+		pile = pile[:len(pile)-1]
+		if x.marque {
+			lien := pile[len(pile)-1]
+			pile = pile[:len(pile)-1]
+			c := chemin
+			vus[lien.nom] = &c
+			continue
+		}
+		compte--
+		if x.nom == "" || x.nom == "." {
+			continue
+		}
+		if x.nom == ".." {
+			chemin = chemin[:strings.LastIndex(chemin, "/")]
+			if chemin == "" {
+				chemin = "/"
+			}
+			continue
+		}
+		nouveau := chemin + "/" + x.nom
+		if chemin == "/" {
+			nouveau = "/" + x.nom
+		}
+		st, err := os.Lstat(nouveau)
+		if err != nil {
+			chemin = nouveau
+			continue
+		}
+		if st.Mode()&os.ModeSymlink == 0 {
+			chemin = nouveau
+			continue
+		}
+		if v, ok := vus[nouveau]; ok {
+			if v != nil {
+				chemin = *v
+				continue
+			}
+			chemin = nouveau // boucle de liens
+			continue
+		}
+		cible, err := os.Readlink(nouveau)
+		if err != nil {
+			chemin = nouveau
+			continue
+		}
+		if strings.HasPrefix(cible, "/") {
+			chemin = "/"
+		}
+		vus[nouveau] = nil
+		pile = append(pile, part{nom: nouveau}, part{marque: true})
+		parts := strings.Split(cible, "/")
+		for i := len(parts) - 1; i >= 0; i-- {
+			pile = append(pile, part{nom: parts[i]})
+		}
+		compte += len(parts)
+	}
+	return chemin
+}
+
+// Joindre suit « Path(racine) / chemin » : un chemin absolu remplace la racine ; « .. » n'est pas réduit.
+func Joindre(racine, chemin string) string {
+	if strings.HasPrefix(chemin, "/") {
+		return chemin
+	}
+	return strings.TrimRight(racine, "/") + "/" + chemin
 }
 
 // Dans renvoie racine/chemin résolu ; refuse un chemin absolu, une remontée ou un lien qui sort.
 func Dans(racine, chemin string) (string, error) {
 	r := Resoudre(racine)
-	var p string
-	if filepath.IsAbs(chemin) {
-		p = Resoudre(chemin)
-	} else {
-		p = Resoudre(filepath.Join(r, chemin))
-	}
-	if p != r && !strings.HasPrefix(p, r+string(filepath.Separator)) && r != "/" {
+	p := Resoudre(Joindre(r, chemin))
+	if p != r && !strings.HasPrefix(p, r+"/") && r != "/" {
 		return "", Refuser("chemin hors des sources : %s", pyrepr.Chaine(chemin))
 	}
 	return p, nil

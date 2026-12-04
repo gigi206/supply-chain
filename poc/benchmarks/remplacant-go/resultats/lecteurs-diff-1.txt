@@ -1,0 +1,45 @@
+# lecteurs-diff-1 : journal du banc différentiel des lecteurs (banc/diff_lecteurs.py), copié à 2026-12-04T00:38:54Z ; binaire construit depuis l'arbre de travail du commit suivant 1c249c88
+bundler      refus des deux         13
+bundler      égaux                  91
+cargo        égaux                  5
+cmake        égaux                  7
+composer     égaux                  3
+conan        égaux                  3
+generic      égaux                  8
+gomod        refus des deux         4
+gomod        égaux                  43
+gradle       égaux                  2
+maven        égaux                  1
+meson        égaux                  1
+npm          égaux                  20
+nuget        égaux                  1
+pip          refus des deux         1
+pip          égaux                  16
+pipfile      égaux                  1
+pnpm         égaux                  2
+poetry       égaux                  1
+rpm          go seul : ok           15
+sousmodules  égaux                  3
+uv           égaux                  3
+yarn         refus des deux         8
+yarn         égaux                  14
+total : 251 cas avec oracle, 0 écarts, 3 messages de refus différents
+
+MESSAGE gomod hermeto/src/tests/integration/gomod/scenarios/gomod_e2e_vendor_nonvendor_module_mix_ordering_1/in/non-vendored-module : py="chemin hors des sources : '/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/gomod/scenarios/gomod_e2e_vendor_nonvendor_module_mix_ordering_1/in/non-vendored-module/../vendored-modu" go="chemin hors des sources : '/home/gigi/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/gomod/scenarios/gomod_e2e_vendor_nonvendor_module_mix_ordering_1/in/vendored-module'"
+GO SEUL rpm hermeto/src/tests/integration/multiple/scenarios/multiple_gomod_and_npm/in : ok 117 entrées
+GO SEUL rpm hermeto/src/tests/integration/pip/scenarios/pip_e2e_rust_extensions/in : ok 108 entrées
+GO SEUL rpm hermeto/src/tests/integration/rpm/scenarios/rpm_dnf_tls_client_auth/in : ok 1 entrées
+GO SEUL rpm hermeto/src/tests/integration/rpm/scenarios/rpm_e2e/in : ok 4 entrées
+GO SEUL rpm hermeto/src/tests/integration/rpm/scenarios/rpm_e2e_modularity/in : ok 8 entrées
+GO SEUL rpm hermeto/src/tests/integration/rpm/scenarios/rpm_missing_checksum/in : ok 1 entrées
+GO SEUL rpm hermeto/src/tests/integration/rpm/scenarios/rpm_multiple_archs/in : ok 2 entrées
+GO SEUL rpm hermeto/src/tests/integration/rpm/scenarios/rpm_multiple_packages/in/another-project : ok 3 entrées
+GO SEUL rpm hermeto/src/tests/integration/rpm/scenarios/rpm_multiple_packages/in/this-project : ok 3 entrées
+GO SEUL rpm hermeto/src/tests/integration/rpm/scenarios/rpm_multiple_packages_summary/in/another-project : ok 3 entrées
+GO SEUL rpm hermeto/src/tests/integration/rpm/scenarios/rpm_multiple_packages_summary/in/this-project : ok 3 entrées
+GO SEUL rpm hermeto/src/tests/integration/rpm/scenarios/rpm_repo_file/in : ok 3 entrées
+GO SEUL rpm hermeto/src/tests/integration/rpm/scenarios/rpm_repo_metadata_compression_type/in : ok 32 entrées
+GO SEUL rpm hermeto/src/tests/integration/rpm/scenarios/rpm_unexpected_size/in : ok 1 entrées
+GO SEUL rpm hermeto/src/tests/integration/rpm/scenarios/rpm_unmatched_checksum/in : ok 1 entrées
+MESSAGE yarn hermeto/src/tests/integration/yarn/scenarios/yarn_git_resolve_permissive/in : py="chemin hors des sources : PurePosixPath('packages/the-answer/../../external-packages/strip-ansi-4.0.0.tgz')" go="chemin hors des sources : 'packages/the-answer/../../external-packages/strip-ansi-4.0.0.tgz'"
+MESSAGE yarn hermeto/src/tests/integration/yarn/scenarios/yarn_v4/in : py="chemin hors des sources : PurePosixPath('packages/the-answer/../../external-packages/strip-ansi-4.0.0.tgz')" go="chemin hors des sources : 'packages/the-answer/../../external-packages/strip-ansi-4.0.0.tgz'"
