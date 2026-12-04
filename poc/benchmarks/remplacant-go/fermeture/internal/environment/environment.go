@@ -135,7 +135,14 @@ func PrepareExcept(output, work string, skip ...string) (*Environment, error) {
 		e.place("npm_config_audit", "false")
 		e.place("npm_config_fund", "false")
 		e.place("npm_config_cache", filepath.Join(work, "npm", "cache"))
-		e.Uncovered = append(e.Uncovered, "npm: the lockfiles must be rewritten by \"closure inject\" (package-lock and yarn 1); pnpm and yarn 2+ not covered")
+		e.Uncovered = append(e.Uncovered, "npm: the lockfiles must be rewritten by \"closure inject\" (package-lock and yarn 1); yarn 2+ not covered")
+	}
+	if famSet["npm"] {
+		// pnpm (measured with pnpm 12.26.0 on 04/12/2026, verdicts-e-types.md): a file: registry on deps/npm, whose layout is
+		// the registry's (<name>/-/<file>.tgz), and trustLockfile, so that pnpm asks no metadata and takes each archive at
+		// the lockfile's integrity, which it checks; npm and yarn 1 ignore pnpm's settings
+		e.place("pnpm_config_registry", "file://"+common.Quote(filepath.Join(deps, "npm"), "/")+"/")
+		e.place("PNPM_CONFIG_TRUST_LOCKFILE", "true")
 	}
 	if famSet["pip"] {
 		e.place("PIP_NO_INDEX", "1")

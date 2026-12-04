@@ -106,3 +106,20 @@ témoins, tous comme mesuré ci-dessus. K7 conforme.
 Rejeu final sur `56153384` (x-uv refusé, `deps/generic`), de 14:51:22Z à 15:10:36Z, binaire `e14e30fc`
 ([resultats/rejeu-final-6.log](resultats/rejeu-final-6.log)) : mêmes résultats que ci-dessus, plus le banc generic (somme du
 verrou retrouvée sous `/cachi2/output/deps/generic/`). Pièce R 43 sur 43 ; tous les bancs tenus.
+
+## pnpm servi par env (2026-12-04, 15:29:16Z à 15:29:55Z)
+
+Accord du propriétaire (« Oui, fais-le »). `env` écrit `pnpm_config_registry=file://<sortie>/deps/npm/` et
+`PNPM_CONFIG_TRUST_LOCKFILE=true` dès que la fermeture a des paquets npm ; npm et yarn 1 ignorent ces réglages. La façade
+hermeto accepte `pnpm` et refuse par son nom un verrou pnpm qui a des entrées hors registre (`tarball`, `repo`, `directory`),
+que pnpm irait chercher lui-même. Mesures (pnpm 12.26.0, `antfu/ni`, aide du banc nommée :
+`pnpm_config_manage_package_manager_versions=false`, le projet épinglant pnpm 11.20.0) :
+- par konflux-build-cli ([banc/konflux_pnpm.sh](banc/konflux_pnpm.sh)) : prefetch code 0, 2 variables pnpm dans
+  `prefetch.env`, sortie déplacée vers le point de montage annoncé (aucun chemin d'écriture dans les fichiers lus à la
+  construction), 396 paquets installés hors réseau ; témoin (`typescript-6.0.3.tgz` changé) refusé
+  (`ERR_PNPM_TARBALL_INTEGRITY`), aucun fichier altéré installé ;
+- par `env` seul : banc `pieces_e_types.sh` (rejeu final ci-dessous) ;
+- témoins de la façade : `pnpm` remplacé par `x-uv` (refus par son nom), 4 sur 4.
+
+pnpm passe en état 1. yarn 2+ reste refusé (yarn refuse `file:`), en attendant la décision du propriétaire : garder le
+refus, ou exécuter yarn au prefetch comme Hermeto.

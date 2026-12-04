@@ -62,7 +62,6 @@ func TestParseInput(t *testing.T) {
 		{`{"type": "gomod", "path": "absent"}`, codeInvalid},
 		{`{"packages": []}`, codeInvalid},
 		{`{"packages": [{"type": "gomod"}], "flags": ["other"]}`, codeInvalid},
-		{`{"type": "pnpm"}`, codeUnsupported},
 		{`{"type": "x-uv"}`, codeUnsupported},
 		{`{"type": "rpm", "options": {"ssl": {"client_cert": "c", "client_key": "k"}}}`, codeUnsupported},
 		{`{"type": "rpm", "binary": {"arch": "x86_64"}}`, codeUnsupported},
@@ -149,5 +148,28 @@ func TestGenerateEnvFormats(t *testing.T) {
 	}
 	if code(cmdGenerateEnv([]string{o, "--for-output-dir", "/a b"}, log)) != codeUnsupported {
 		t.Error("--for-output-dir with a space accepted")
+	}
+}
+
+func TestPnpmOutsideRegistryRefused(t *testing.T) {
+	src := t.TempDir()
+	write := func(d, lock string) {
+		if err := os.MkdirAll(filepath.Join(src, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(src, d, "pnpm-lock.yaml"), []byte(lock), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("reg", "packages:\n  a@1.0.0:\n    resolution: {integrity: sha512-AAAA}\n")
+	write("url", "packages:\n  a@1.0.0:\n    resolution: {integrity: sha512-AAAA, tarball: https://example.org/a.tgz}\n")
+	write("git", "packages:\n  a@git+https://example.org/a.git#0:\n    resolution: {commit: 0, repo: https://example.org/a.git, type: git}\n")
+	if _, err := ParseInput(`{"type": "pnpm", "path": "reg"}`, src); err != nil {
+		t.Fatal(err)
+	}
+	for _, d := range []string{"url", "git"} {
+		if _, err := ParseInput(`{"type": "pnpm", "path": "`+d+`"}`, src); code(err) != codeUnsupported {
+			t.Errorf("%s: %v", d, err)
+		}
 	}
 }

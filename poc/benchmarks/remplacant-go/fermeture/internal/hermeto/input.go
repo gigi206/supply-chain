@@ -8,6 +8,7 @@ package hermeto
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -167,9 +168,12 @@ func ParseInput(pkg, source string) (*Request, error) {
 			// rather than a closure uv could not use (uv not measured: not installed on the bench host)
 			return nil, fail(codeUnsupported, "x-uv: not served by closure (no uv settings written)")
 		case "pnpm":
-			// measured on 04/12/2026 (verdicts-e-types.md): pnpm 12 takes neither a file: registry nor archives named in the
-			// lockfile; serving it needs an HTTP registry, which the tool does not provide (owner's decision pending)
-			return nil, fail(codeUnsupported, "pnpm: not served by closure (pnpm needs an HTTP registry during the build)")
+			// served by env through a file: registry on deps/npm and trustLockfile (pnpm 12.26.0, measured on 04/12/2026);
+			// entries outside the registry (tarball address, git, directory) would still be fetched by pnpm: refused
+			b, err := os.ReadFile(filepath.Join(source, path, "pnpm-lock.yaml"))
+			if err == nil && rePnpmOutside.Match(b) {
+				return nil, fail(codeUnsupported, "pnpm: entries outside the npm registry (tarball, git, directory) are not served by closure")
+			}
 		case "pip":
 			for _, k := range []string{"requirements_files", "requirements_build_files"} {
 				if v, ok := o.Lookup(k); ok {
@@ -280,6 +284,9 @@ func supplements(source string, ps []lockfiles.Package) (map[string]common.Diges
 	}
 	return r, used, nil
 }
+
+// rePnpmOutside finds a pnpm-lock.yaml resolution that is not the registry's (integrity only).
+var rePnpmOutside = regexp.MustCompile(`resolution: \{[^}\n]*\b(tarball|repo|directory):`)
 
 // SupplementName is the fixed name of a package's supplement in the sources.
 const SupplementName = "closure-supplement.json"

@@ -2,7 +2,7 @@
 # Témoins de la CLI hermeto de closure, conduite par konflux-build-cli : chaque cas doit faire échouer prefetch-dependencies
 # (code non nul) sans laisser de bom.json ni de .build-config.json utilisables.
 #   proxy    : HERMETO_NPM__PROXY_URL posé (mandataire décidé « à honorer », pas encore fait : refus) ;
-#   pnpm     : type pnpm (non servi sans registre HTTP) ;
+#   x-uv     : type x-uv (closure n'écrit aucun réglage uv) ;
 #   cle      : clé inconnue dans l'entrée ;
 #   rpm-alt  : un rpm du cache altéré (le cache n'est pas cru : refus au contrôle du verrou).
 # Usage : bash konflux_temoins.sh <dossier contenant l'exécutable hermeto> <dossier de travail neuf>
@@ -30,7 +30,7 @@ lancer() {  # $1 nom, $2 entrée, $3 source, $4 variables en plus
 }
 SA=$(git rev-parse --show-toplevel)/poc/sample-app
 lancer proxy '[{"type": "gomod"}]' "$SA" "HERMETO_NPM__PROXY_URL=https://proxy.example.org/"
-lancer pnpm '[{"type": "pnpm"}]' "$SA" ""
+lancer x-uv '[{"type": "x-uv"}]' "$SA" ""
 lancer cle '[{"type": "gomod", "allow_binary": true}]' "$SA" ""
 printf 'closure:\n  hosts:\n  - dl.rockylinux.org\n' > "$W/config.yaml"
 lancer rpm-alt '[{"type": "rpm"}]' "$RC/src" "CLOSURE_CACHE=$W/cache-alt KBC_PD_CONFIG_FILE=$W/config.yaml"

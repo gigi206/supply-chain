@@ -20,7 +20,7 @@ revision of the parent repository; without the flag the binary depends on an unr
 | R | `fetch` | reads the lockfiles, downloads (https, reviewed hosts, redirects included), **checks every file against the lockfile before writing it**, refuses what is missing or does not match its digest |
 | R | `propose` | supplement to review for entries without a digest (trust on first use, said as such) |
 | S | (in `fetch`) | `bom.json` (CycloneDX 1.6) and `bom.spdx.json` (SPDX 2.3): components, **edges**, **scope** when the lockfile states it, **declared licenses** read in the verified archives |
-| E | `env`, `inject`, `unpack` | offline build environment: variables and settings (Go, npm, pip, cargo, bundler, Maven, NuGet, meson, CMake, git, apt, dnf), cargo vendor directory, dnf repodata, npm and yarn 1 lockfiles rewritten to the closure, git repositories served |
+| E | `env`, `inject`, `unpack` | offline build environment: variables and settings (Go, npm, pnpm, pip, cargo, bundler, Maven, NuGet, meson, CMake, git, apt, dnf), cargo vendor directory, dnf repodata, npm and yarn 1 lockfiles rewritten to the closure, git repositories served |
 | — | `read` | read-only parse of the lockfiles (entries and edges), no network |
 
 ```bash
@@ -107,7 +107,7 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   files, and `deps/rpm/<arch>/repos.d/hermeto.repo` (`baseurl`, `gpgcheck = 1`, the input's `options.dnf` first).
 - **Supplement and settings**: a package's supplement is `closure-supplement.json` next to its lockfile, in the sources;
   the reviewed settings are the `closure:` section of `--config-file`, never in the sources (owner's decisions, 04/12/2026).
-- **Refused, by name**: pnpm (not served yet; a `file:` registry with `trustLockfile` works, see Part E), x-uv (the tool writes no uv settings), yarn 2+, rpm `options.ssl` and architecture filters, bundler binary
+- **Refused, by name**: pnpm entries outside the npm registry (tarball, git, directory), x-uv (the tool writes no uv settings), yarn 2+, rpm `options.ssl` and architecture filters, bundler binary
   gems, a generic lockfile other than `artifacts.lock.yaml`, `gomod.environment_variables`, and any registry proxy
   (`HERMETO_*__PROXY_URL`, `<manager>.proxy_url`): the owner decided to honour it; not implemented yet. Output and mount
   directories must be made of `[A-Za-z0-9._/-]`. `--mode permissive` is run as strict. `CLOSURE_CACHE` names the tool's
@@ -157,9 +157,10 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   the wrap's hashes). CMake: `env` writes `FetchContent_Declare` lines (local file, sha256) into `closure.cmake`; CMake reads
   that file only through a cache variable, so the build passes `$CLOSURE_CMAKE_ARGS`; options of the project's own
   declaration are lost. NuGet: `dotnet restore` takes `--configfile $CLOSURE_NUGET_CONFIG`; MSBuild project SDKs
-  (`global.json` `msbuild-sdks`) are not in `packages.lock.json` and so not in the closure. pnpm 12.26.0 installs offline
-  from a `file:` registry on `deps/npm` with `PNPM_CONFIG_TRUST_LOCKFILE=true` (measured on 04/12/2026, integrity checked by
-  pnpm); `env` does not write these two settings yet. yarn 4 refuses a `file:` registry ("Unsupported protocol") and has no
+  (`global.json` `msbuild-sdks`) are not in `packages.lock.json` and so not in the closure. pnpm: `env` writes `pnpm_config_registry`
+  (a `file:` registry on `deps/npm`, laid out like the registry) and `PNPM_CONFIG_TRUST_LOCKFILE=true`, so pnpm asks for no
+  metadata and checks each archive against the lockfile's integrity (pnpm 12.26.0, measured on 04/12/2026); entries outside
+  the registry (tarball address, git, directory) are not served. yarn 4 refuses a `file:` registry ("Unsupported protocol") and has no
   other file route but its own cache zips: not served (Hermeto runs yarn at fetch time). composer, conan and Gradle have no package-manager
   settings (the Maven settings written for Gradle's `deps/maven` are not read by Gradle); their verified files are under
   `deps/`. pip builds from sources need the build backends in `requirements-build.txt` (as with Hermeto).

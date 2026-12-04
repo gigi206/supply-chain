@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Pièce E des types mesurés à la demande « ben vérifie » (04/12/2026), sans réseau, avec le binaire d'un rejeu (<dossier>/bin/closure) :
 #   état 1, env seul : Maven (maven_e2e du corpus de Hermeto), meson (CLI11, SQLiteCpp) ; CMake (Hexi, ninja) avec $CLOSURE_CMAKE_ARGS ;
-#   état 2, dispositif du banc : pnpm 12 (antfu/ni) et yarn 4.18.0 (Traefik webui) servis par registre_banc.py sur 127.0.0.1,
+#   état 1, env seul : pnpm 12 (antfu/ni ; aide du banc nommée : pnpm_config_manage_package_manager_versions=false, le projet
+#   épinglant pnpm 11.20.0) ;
+#   état 2, dispositif du banc : yarn 4.18.0 (Traefik webui) servi par registre_banc.py sur 127.0.0.1,
 #   que l'outil ne fournit pas ; fermetures prises dans <dossier>/f (diff_fermetures.py).
 # Chaque cas est suivi de son témoin (archive réellement consommée, changée après env). Les fermetures Maven, meson et CMake sont
 # refaites par l'outil, avec le réseau. Outils : mise (outils:remplacant), Java de l'hôte, ninja du premier banc (roue PyPI contrôlée).
@@ -79,10 +81,21 @@ for c in hexi:-DENABLE_TESTING=ON ninja:-DBUILD_TESTING=ON:-DCMAKE_DISABLE_FIND_
   done
 done
 
-# --- pnpm 12 et yarn 4 : registre local du banc (état 2), puis archive servie changée
+# --- pnpm 12 : env seul (registre file: sur deps/npm et trustLockfile, écrits par env), puis typescript-6.0.3 changé
+for cas in sain temoin; do
+  W=$E/pnpm-env/$cas; mkdir -p "$W/maison"; cp -al "$D/f/go-reel-pnpm-ni" "$W/out"; cp -r "$F/reel/pnpm-ni/src" "$W/src"
+  "$B" env "$W/out" "$W/travail" >/dev/null
+  [ $cas = temoin ] && echo "200 /typescript/-/typescript-6.0.3.tgz" > "$W/servi.log" && python3 -I "$BANC/changer_npm.py" "$W/servi.log" "$W/out/deps/npm" >/dev/null
+  timeout 900 unshare -rn bash -c ". $W/travail/closure.env; export HOME=$W/maison XDG_DATA_HOME=$W/x/data XDG_CACHE_HOME=$W/x/cache XDG_STATE_HOME=$W/x/state XDG_CONFIG_HOME=$W/x/config CI=1 PATH=$PN:$NODE:/usr/bin:/bin pnpm_config_manage_package_manager_versions=false pnpm_config_fetch_retries=0; cd $W/src && pnpm install --frozen-lockfile --ignore-scripts > $W/install.log 2>&1"
+  r=$?
+  if [ $cas = sain ]; then [ $r = 0 ] && [ -d "$W/src/node_modules/.pnpm/typescript@6.0.3" ] && ok "pnpm (env)" "construit par env seul ($(grep -o 'Packages: +[0-9]*' "$W/install.log"), typescript@6.0.3 installé)" || ok "pnpm (env)" "ÉCHEC ($W/install.log)"
+  else grep -q 'ERR_PNPM_TARBALL_INTEGRITY' "$W/install.log" && [ $r != 0 ] && ok "pnpm (env) témoin" "refus : ERR_PNPM_TARBALL_INTEGRITY ; fichiers altérés installés : $(grep -rl '"x-altered"' "$W/src/node_modules" 2>/dev/null | wc -l)" || ok "pnpm (env) témoin" "NON VU ($W/install.log)"; fi
+done
+
+# --- yarn 4 : registre local du banc (état 2 : yarn refuse file:), puis archive servie changée
 PNX="CI=1 PATH=$PN:$NODE:/usr/bin:/bin pnpm_config_manage_package_manager_versions=false pnpm_config_fetch_retries=0 PNPM_CONFIG_TRUST_LOCKFILE=true pnpm_config_registry=http://127.0.0.1:4873/"
 YX="COREPACK_HOME=$CP COREPACK_ENABLE_NETWORK=0 PATH=$CP/bin:$NODE:/usr/bin:/bin YARN_ENABLE_GLOBAL_CACHE=false YARN_ENABLE_TELEMETRY=0 YARN_NPM_REGISTRY_SERVER=http://127.0.0.1:4873 YARN_UNSAFE_HTTP_WHITELIST=127.0.0.1 YARN_HTTP_RETRY=0"
-for genre in pnpm yarn4; do
+for genre in yarn4; do
   if [ $genre = pnpm ]; then f=$D/f/go-reel-pnpm-ni; src=$F/reel/pnpm-ni/src; sous=.; motif='ERR_PNPM_TARBALL_INTEGRITY'
   else f=$D/f/go-reel-yarn-traefik; src=$F/reel/yarn-traefik/src; sous=webui; motif="doesn't match the expected checksum"; fi
   for cas in sain temoin; do
