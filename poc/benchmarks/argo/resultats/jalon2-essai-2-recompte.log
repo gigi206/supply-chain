@@ -1,0 +1,14 @@
+# recompte de jalon2-essai-2.log, 2026-12-04T14:29:45Z : le décompte du script disait 0 (défaut : la variable de boucle c de passage, non locale,
+# écrasait celle de l'appelant ; corrigé ensuite). Recompte pod par pod sur les fichiers sauvegardés par passage (pod.json, journaux) :
+# phase, codes de sortie d'init, main et wait, message de fin de main, contrôles DEBUT et APRES de wait, témoin négatif de main.
+j2-01 phase=Succeeded codes=[0, 0, 0] message=egal wait-ok=2 temoin-negatif=oui : OK
+j2-02 phase=Succeeded codes=[0, 0, 0] message=egal wait-ok=2 temoin-negatif=oui : OK
+j2-03 phase=Succeeded codes=[0, 0, 0] message=egal wait-ok=2 temoin-negatif=oui : OK
+j2-04 phase=Succeeded codes=[0, 0, 0] message=egal wait-ok=2 temoin-negatif=oui : OK
+j2-05 phase=Succeeded codes=[0, 0, 0] message=egal wait-ok=2 temoin-negatif=oui : OK
+j2-06 phase=Succeeded codes=[0, 0, 0] message=egal wait-ok=2 temoin-negatif=oui : OK
+j2-07 phase=Succeeded codes=[0, 0, 0] message=egal wait-ok=2 temoin-negatif=oui : OK
+j2-08 phase=Succeeded codes=[0, 0, 0] message=egal wait-ok=2 temoin-negatif=oui : OK
+j2-09 phase=Succeeded codes=[0, 0, 0] message=egal wait-ok=2 temoin-negatif=oui : OK
+j2-10 phase=Succeeded codes=[0, 0, 0] message=egal wait-ok=2 temoin-negatif=oui : OK
+seuil recompté : 10 pods sur 10

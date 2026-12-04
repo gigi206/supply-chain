@@ -101,7 +101,7 @@ EOF
 }
 
 passage() { # nom : crée le pod, attend sa fin, imprime son bilan, le supprime ; code 0 si tout tient, 2 sur un StartError
-  local p=$1 ph="" r=$T/res/$RUN/$1 bon=1 se=0
+  local p=$1 ph="" r=$T/res/$RUN/$1 bon=1 se=0 c   # c local : la boucle des journaux écrasait le c de l'appelant (essai-2)
   mkdir -p "$r"
   kubectl create -f "$T/pods/$p.json" > /dev/null
   for _ in $(seq 150); do ph=$(kubectl get pod -n "$NS" "$p" -o jsonpath='{.status.phase}'); case $ph in Succeeded|Failed) break ;; esac; sleep 2; done
