@@ -1,0 +1,46 @@
+# j7-tetragon.sh pose, 2026-12-04T09:15:25Z
+## section kata avant la pose
+{"runtimeType":"io.containerd.kata.v2","runtimePath":"/opt/kata/runtime-rs/bin/containerd-shim-kata-v2","privileged_without_host_devices":true,"PodAnnotations":[],"ContainerAnnotations":["io.kubernetes.container.terminationMessage*"],"ConfigPath":"/opt/kata/share/defaults/kata-containers/runtime-rs/configuration-qemu-runtime-rs.toml"}
+## snapshotter (crictl info) : {"snapshotter":null,"kata":""}
+## /opt/kata conforme au manifeste avant la pose : oui
+## rattrapage
+rattrapage suspendu ; aucun PipelineRun actif, aucun pod hors DaemonSet sur sc-build
+## archives : Kata sha256 revérifié ; Tetragon sha256 revérifié
+OK   configuration de l'archive = celle du manifeste
+diff de la configuration d'essai :
+  17c17
+  < kernel = "/opt/kata/share/kata-containers/vmlinux.container"
+  ---
+  > kernel = "/var/lib/kata-essai/vmlinux-6.18.56-208-debug"
+## sc-build : place libre sous /var/lib : 13191 Mo
+OK   /var/lib/kata-essai : noyau et configuration conformes
+## fichier d'appoint
+OK   kata-essai.toml posé, identique au fichier versionné
+## redémarrage de rke2-agent
+rke2-agent : active ; kata chargé : oui ; kata-essai chargé : oui ; sc-build Ready 23 s après le redémarrage
+## import de l'image (rattrapage toujours suspendu)
+avant-import : 79 noms, 221 contenus, 341 instantanés
+OK   archive sur sc-build : sha256 bf5fbd966c0addf04e35d247674eef0ce2b164607fec6943734d8601fbe73cba
+  ctr : quay.io/cilium/tetragon:v1.8.0          	saved	
+  ctr : application/vnd.oci.image.manifest.v1+json sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f
+  ctr : Importing	elapsed: 5.2 s	total:   0.0 B	(0.0 B/s)	
+  ctr : quay.io/cilium/tetragon:v1.8.0          	saved	
+  ctr : quay.io/cilium/tetragon@sha256:ecd2dc7dc	saved	
+  ctr : application/vnd.oci.image.manifest.v1+json sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f
+  ctr : application/vnd.oci.image.manifest.v1+json sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f
+  ctr : Importing	elapsed: 5.2 s	total:   0.0 B	(0.0 B/s)	
+apres-import : 82 noms, 235 contenus, 353 instantanés
+  ajouts (images) : 3
+  ajouts (contenus) : 14
+  ajouts (instantanes) : 12
+    nom ajouté : quay.io/cilium/tetragon:v1.8.0
+    nom ajouté : quay.io/cilium/tetragon@sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f
+    nom ajouté : sha256:189763672677480d714c762aeb693e129d186597e7d84319c66615c1725ec297
+OK   R2 : deux noms (étiquette et digest)
+OK   R2 : crictl inspecti trouve quay.io/cilium/tetragon@sha256:ecd2dc7dc31beccc54e40b7a3180f4a7c1f5feb27c901c26fb83af80bd38504f (id sha256:189763672677)
+rattrapage repris
+## sections après la pose
+kata-essai : {"runtimeType":"io.containerd.kata.v2","runtimePath":"/opt/kata/runtime-rs/bin/containerd-shim-kata-v2","privileged_without_host_devices":true,"PodAnnotations":[],"ContainerAnnotations":["io.kubernetes.container.terminationMessage*"],"ConfigPath":"/var/lib/kata-essai/configuration-essai.toml"}
+OK   section kata identique avant et après la pose
+## /opt/kata conforme au manifeste après la pose : oui
+# fin pose (code 0), 2026-12-04T09:16:07Z

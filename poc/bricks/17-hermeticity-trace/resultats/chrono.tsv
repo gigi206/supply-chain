@@ -85,3 +85,11 @@
 17 J7 prédictions retouchées	2026-12-04T09:09:39Z	relecture du conseiller avant la question ; recommandation « Lance J7 »
 17 J7 accordé	2026-12-04T09:11:25Z	« Lance J7 (Recommandé) », heure de la réponse dans le journal de la session, tronquée à la seconde
 17 J7 script écrit	2026-12-04T09:15:10Z	j7-tetragon.sh, écrit après l'accord, testé à sec (jq du pod, analyse sur données factices, sh -n), commité avant le passage
+17 J7 avant	2026-12-04T09:15:18Z	
+17 J7 avant fait	2026-12-04T09:15:25Z	code 0
+17 J7 pose	2026-12-04T09:15:25Z	
+17 J7 pose fait	2026-12-04T09:16:07Z	code 0
+17 J7 mesure	2026-12-04T09:16:07Z	
+17 J7 mesure fait	2026-12-04T09:22:28Z	code 0
+17 J7 retrait	2026-12-04T09:22:28Z	
+17 J7 retrait fait	2026-12-04T09:22:59Z	code 1

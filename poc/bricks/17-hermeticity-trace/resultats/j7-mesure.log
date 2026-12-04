@@ -1,0 +1,112 @@
+# j7-tetragon.sh mesure, 2026-12-04T09:16:07Z
+## pod 1, sans shareProcessNamespace
+### j7-tetragon-1 (shareProcessNamespace false), créé à 09:16:07
+tetragon démarré (8 s)
+tetra status (09:16:15, essai 1) : Health Status: running
+politique tcp_connect chargée à 09:16:15 : code 0 ; tracing policy "/tmp/j7-connect.yaml" added
+fenêtre close à 09:18:45, 158 s après la création
+  lecteur : running - code - ; redémarrages 0
+  temoin : terminated Completed code 0 ; redémarrages 0
+  tetragon : running - code - ; redémarrages 0
+## témoin (hors marqueurs et nc) :
+    temoin pid $
+    nproc 2
+    MemTotal:        1088636 kB
+    config.gz présent
+    CONFIG_BPF_SYSCALL=y
+    CONFIG_KPROBES=y
+    CONFIG_DEBUG_INFO_BTF=y
+    temoin fin
+## journal de tetragon : 56 lignes ; niveaux : level=error 1 ; level=info 47 ; level=warn 8 ; 
+    level=error msg="detect modify return syscall" error="failed to load: load program: invalid argument: __x64_sys_getcpu() is not modifiable (1 line(s) omitted)"
+événements JSON recopiés : 168
+types : process_exec 80 ; process_exit 76 ; process_kprobe 12 ; 
+binaires des exec (10 premiers) :
+         36 /bin/date
+         24 /bin/busybox
+         12 /bin/sleep
+          2 /usr/bin/tetra
+          1 <kernel>
+          1 /usr/bin/tetragon
+          1 /usr/bin/kata-agent
+          1 /bin/tail
+          1 /bin/sh
+          1 /bin/cat
+## niveau 2 : exécutions du marqueur (binaire /bin/busybox, arguments « echo <marqueur> », par égalité)
+  marqueur 1 (09:16:33, PID du fils dans le pod 9) : 1 événement(s)
+    rattachement : {"pid":242,"parent":"/usr/bin/tetragon","arguments_du_parent":113,"docker":"6fc1dba9c4ae434e104fb9c65f94079","pod":null,"uid":65532}
+  marqueur 2 (09:16:43, PID du fils dans le pod 15) : 1 événement(s)
+  marqueur 3 (09:16:54, PID du fils dans le pod 21) : 1 événement(s)
+  marqueur 4 (09:17:04, PID du fils dans le pod 27) : 1 événement(s)
+  marqueur 5 (09:17:14, PID du fils dans le pod 33) : 1 événement(s)
+  marqueur 6 (09:17:25, PID du fils dans le pod 39) : 1 événement(s)
+  marqueur 7 (09:17:35, PID du fils dans le pod 45) : 1 événement(s)
+  marqueur 8 (09:17:46, PID du fils dans le pod 51) : 1 événement(s)
+  marqueur 9 (09:17:56, PID du fils dans le pod 57) : 1 événement(s)
+  marqueur 10 (09:18:07, PID du fils dans le pod 63) : 1 événement(s)
+  marqueur 11 (09:18:18, PID du fils dans le pod 69) : 1 événement(s)
+  marqueur 12 (09:18:28, PID du fils dans le pod 75) : 1 événement(s)
+R5 : 12 marqueur(s) vu(s) sur 12 ; rang du premier vu : 1
+## niveau 3 : connexions (kprobe tcp_connect, processus /bin/busybox, arguments « nc -w 1 127.0.0.1 9 »)
+  codes de nc : 12×1 
+  événements tcp_connect : 12 ; dont nc vers la boucle : 12
+  heures des nc vus : 09:16:33 09:16:43 09:16:54 09:17:04 09:17:14 09:17:25 09:17:35 09:17:46 09:17:57 09:18:07 09:18:18 09:18:28 
+## Loki (30 s après la suppression)
+lignes de j7-tetragon-1/temoin dans Loki (1 h) : 32
+lignes de j7-tetragon-1/lecteur dans Loki (1 h) : 168
+lignes de j7-tetragon-1/tetragon dans Loki (1 h) : 65
+## pod 2, avec shareProcessNamespace
+### j7-tetragon-2 (shareProcessNamespace true), créé à 09:19:16
+tetragon démarré (8 s)
+tetra status (09:19:24, essai 1) : Health Status: running
+politique tcp_connect chargée à 09:19:24 : code 0 ; tracing policy "/tmp/j7-connect.yaml" added
+fenêtre close à 09:21:56, 160 s après la création
+  lecteur : running - code - ; redémarrages 0
+  temoin : terminated Completed code 0 ; redémarrages 0
+  tetragon : running - code - ; redémarrages 0
+## témoin (hors marqueurs et nc) :
+    temoin pid $
+    nproc 2
+    MemTotal:        1088636 kB
+    config.gz présent
+    CONFIG_BPF_SYSCALL=y
+    CONFIG_KPROBES=y
+    CONFIG_DEBUG_INFO_BTF=y
+    temoin fin
+## journal de tetragon : 52 lignes ; niveaux : level=error 1 ; level=info 44 ; level=warn 7 ; 
+    level=error msg="detect modify return syscall" error="failed to load: load program: invalid argument: __x64_sys_getcpu() is not modifiable (1 line(s) omitted)"
+événements JSON recopiés : 168
+types : process_exec 80 ; process_exit 76 ; process_kprobe 12 ; 
+binaires des exec (10 premiers) :
+         36 /bin/date
+         24 /bin/busybox
+         14 /bin/sleep
+          2 /bin/sh
+          1 /usr/bin/tetra
+          1 /usr/bin/kata-agent
+          1 /bin/tail
+          1 /bin/cat
+## niveau 2 : exécutions du marqueur (binaire /bin/busybox, arguments « echo <marqueur> », par égalité)
+  marqueur 1 (09:19:42, PID du fils dans le pod 40) : 1 événement(s)
+    rattachement : {"pid":244,"parent":"/pause","arguments_du_parent":0,"docker":"747b8818acfacf5c6b2ab91ef941b70","pod":null,"uid":65532}
+  marqueur 2 (09:19:53, PID du fils dans le pod 46) : 1 événement(s)
+  marqueur 3 (09:20:03, PID du fils dans le pod 52) : 1 événement(s)
+  marqueur 4 (09:20:14, PID du fils dans le pod 58) : 1 événement(s)
+  marqueur 5 (09:20:25, PID du fils dans le pod 64) : 1 événement(s)
+  marqueur 6 (09:20:35, PID du fils dans le pod 70) : 1 événement(s)
+  marqueur 7 (09:20:46, PID du fils dans le pod 76) : 1 événement(s)
+  marqueur 8 (09:20:56, PID du fils dans le pod 82) : 1 événement(s)
+  marqueur 9 (09:21:07, PID du fils dans le pod 88) : 1 événement(s)
+  marqueur 10 (09:21:17, PID du fils dans le pod 94) : 1 événement(s)
+  marqueur 11 (09:21:28, PID du fils dans le pod 100) : 1 événement(s)
+  marqueur 12 (09:21:38, PID du fils dans le pod 106) : 1 événement(s)
+R5 : 12 marqueur(s) vu(s) sur 12 ; rang du premier vu : 1
+## niveau 3 : connexions (kprobe tcp_connect, processus /bin/busybox, arguments « nc -w 1 127.0.0.1 9 »)
+  codes de nc : 12×1 
+  événements tcp_connect : 12 ; dont nc vers la boucle : 12
+  heures des nc vus : 09:19:42 09:19:53 09:20:04 09:20:14 09:20:25 09:20:35 09:20:46 09:20:57 09:21:07 09:21:17 09:21:28 09:21:39 
+## Loki (30 s après la suppression)
+lignes de j7-tetragon-2/temoin dans Loki (1 h) : 32
+lignes de j7-tetragon-2/lecteur dans Loki (1 h) : 168
+lignes de j7-tetragon-2/tetragon dans Loki (1 h) : 61
+# fin mesure (code 0), 2026-12-04T09:22:28Z

@@ -1,0 +1,23 @@
+# j7-tetragon.sh avant, 2026-12-04T09:15:18Z
+## nœuds
+  sc-build : Ready True
+  sc-confiance : Ready True
+  sc-stockage : Ready True
+## Grafana : comptage de {espace="kube-system"} sur une heure
+  lignes : 3363
+## politiques d'images en service
+  IVP horodatage-livraison : ["Deny"] ["*"]
+  ImageValidatingPolicy : 1
+  images-zot-par-digest : ["Deny"]
+## pod de contrôle sous kata
+### j7-0-kata-avant (kata) :
+     noyau : 6.18.56
+     btf : absent
+## RuntimeClass kata-essai
+{"handler":"kata-essai","overhead":{"podFixed":{"cpu":"250m","memory":"320Mi"}},"scheduling":{"nodeSelector":{"zone":"build"},"tolerations":[{"effect":"NoSchedule","key":"zone","operator":"Equal","value":"build"}]}}
+## dry-runs serveur (même fonction ; différences : espace, RuntimeClass, image, compte de service)
+OK   j7-essai-false (shareProcessNamespace false) admis
+OK   j7-jumeau-false (shareProcessNamespace false) admis
+OK   j7-essai-true (shareProcessNamespace true) admis
+OK   j7-jumeau-true (shareProcessNamespace true) admis
+# fin avant (code 0), 2026-12-04T09:15:25Z
