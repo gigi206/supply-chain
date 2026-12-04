@@ -288,6 +288,17 @@ Accord : « Lance K5 », réponse du propriétaire à 2026-12-04T20:16:38Z. Scri
 - L'étape `retrait` de `k5-pose.sh` part désormais aussi d'un état partiel (`--ignore-not-found`).
 - **Correction proposée** ([prédictions B1 à B5](resultats/k5c-predictions.md), écrites avant la question, recommandation relue par le conseiller) : `/etc/hosts` de `sc-stockage` modifié pour la durée de l'essai (défait par cloud-init au prochain démarrage), puis reprise de K5 à `pose lecture`.
 
+## K5 fait après correction (04/12/2026) : Rook et l'object store en service
+
+Sur « Corrige et reprends » (2026-12-04T20:25:28Z) : script [`k5-hosts.sh`](k5-hosts.sh) commité avant le passage (`1300bfb6`) ; [prédictions et résultats](resultats/k5c-predictions.md) (B1, B3 à B5 tenues, B2 en partie) ; reprise détaillée dans les [résultats de K5](resultats/k5-predictions.md).
+
+- **Correction** (sudo sur la VM, de 20:26:12Z à 20:26:13Z) : ligne 8 de `/etc/hosts` de `sc-stockage` passée à `192.168.161.13 sc-stockage.poc.test sc-stockage` ; copie d'origine gardée (`1f908d57…`) ; connexion au port 5000 par le nom aboutie. **Défaite au prochain démarrage de la VM** (cloud-init).
+- **Reprise** (de 20:26:18Z à 20:30:49Z, 0 arrêt) : opérateur prêt en 21 s ; **aucun refus d'admission** pour les pods que Rook crée (A4, la prédiction la moins sûre) ; `CephCluster` **`HEALTH_OK`**, un OSD sur `/dev/disk/by-id/virtio-rook-osd-1` ; `CephObjectStore` `Ready`, passerelle RGW en marche ; comptes `ecrivain` et `administrateur` `Ready` ; aucun conteneur tué pour mémoire.
+- **`sc-stockage` après K5** : 3 655 Mio de mémoire disponible ; **8,87 Go libres sur `/`** (13,3 Go après K4) : environ 4,46 Go pris par les images décompressées et `/var/lib/rook`. Réserve.
+- Restent posés jusqu'à J7 : tout Rook dans `rook-ceph`, la variante de `pods-isolation`, la correction de `/etc/hosts`, le disque, les deux dépôts de Zot.
+
+**Suite** : J6, l'essai du seuil par l'API S3 (Object Lock), qui demande de trancher la durée de rétention de l'essai (point 5).
+
 ## Décisions du propriétaire
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
@@ -309,3 +320,4 @@ Accord : « Lance K5 », réponse du propriétaire à 2026-12-04T20:16:38Z. Scri
 | 2026-12-04T20:02:39Z | « Lance K3 » | « Je lance K3, la copie des images amd64 de Rook et Ceph dans le vrai Zot ? » (choix : « Lance K3 », « Pas maintenant » ; choix des manifestes amd64 annoncé par la session) | K3, écriture dans le vrai Zot, voir « K3 fait » |
 | 2026-12-04T20:08:29Z | « ajoute toi le disque » | « Ajoutes-tu le disque brut à sc-stockage (K4) ? » (choix : « Disque ajouté », « Pas maintenant ») | **la session ajoute le disque par `virsh`** (demande explicite pour cet outil, que la session n'employait pas), voir « K4 fait » |
 | 2026-12-04T20:16:38Z | « Lance K5 » | « Je lance K5 : exclusion de politique, espace privileged et pose de Rook ? » (choix : « Lance K5 », « Pas maintenant ») | K5, changement de politique du cluster et pods ; arrêt à A3, voir « K5 passé, arrêté à A3 » |
+| 2026-12-04T20:25:28Z | « Corrige et reprends » | « Je corrige /etc/hosts de sc-stockage (sudo) et je reprends K5 ? » (choix : « Corrige et reprends », « Retire tout » ; recommandation relue par le conseiller) | `/etc/hosts` de `sc-stockage` corrigé pour la durée de l'essai, puis reprise de K5, voir « K5 fait après correction » |

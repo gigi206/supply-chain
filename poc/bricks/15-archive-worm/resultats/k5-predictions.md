@@ -62,3 +62,21 @@ Journaux : [`avant`](k5-avant.log), [`variante`](k5-variante.log), [`temoin`](k5
 **Ce qui reste posé** (arrêt en route, comme annoncé) : la variante de `pods-isolation`, l'espace `rook-ceph` `privileged`, 21 CRD, les 36 objets de `common.yaml`, la ConfigMap et le Deployment de l'opérateur (pod en `ImagePullBackOff`, qui réessaie seul). Le témoin n'a rien créé (à blanc).
 
 **Écarts du diagnostic** : deux lectures `kubectl` (Events classés, pods) et deux lectures par ssh sur `sc-stockage` ont tourné **hors script**, avec la clé ssh du PoC, réservée aux scripts ; la seconde a lancé **`sudo -n true`** sur la VM (commande vide, pour savoir si sudo demande un mot de passe : il n'en demande pas), **sans accord pour sudo**.
+
+## Reprise après correction (« Corrige et reprends », 2026-12-04T20:25:28Z ; reprise de 20:26:18Z à 20:30:49Z, 0 arrêt)
+
+Correction de `/etc/hosts` par [`k5-hosts.sh`](../k5-hosts.sh) (voir [ses résultats](k5c-predictions.md)), puis étapes `pose` et `lecture` de `k5-pose.sh` (journal du premier passage de `pose` gardé : [`k5-pose-passage1.log`](k5-pose-passage1.log) ; reprise : [`k5-pose.log`](k5-pose.log), [`k5-lecture.log`](k5-lecture.log)).
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| A3 | **Tenue après correction** | Pod de l'opérateur supprimé, recréé, image tirée de Zot : opérateur prêt en 21 s (au premier passage : fausse, voir plus haut) |
+| A4 | **Tenue** | Aucun refus d'admission : détection de version, moniteur, gestionnaire, préparation d'OSD, OSD et passerelle créés et admis ; aucun Event `FailedCreate`. Seules images en service : les deux de Zot, par digest |
+| A5 | **Tenue** | `CephCluster` `Ready`, **`HEALTH_OK`**, un OSD sur le disque de K4 en 123 s ; capacité 10 737 418 240 octets, 47 562 752 utilisés |
+| A6 | **Tenue** | `CephObjectStore` `Ready`, passerelle RGW en marche, comptes `ecrivain` et `administrateur` `Ready`, leurs deux Secrets présents (noms seuls lus) ; mesuré à 123 s après la pose de l'object store (même valeur que A5, relevée telle quelle) |
+| A7 | **Tenue** | Aucun conteneur `OOMKilled`, aucun redémarrage |
+
+**Pods** (tous sur `sc-stockage`) : opérateur, `mon-a`, `mgr-a`, `osd-0`, `rgw-archive-a` en marche ; `osd-prepare` terminé.
+
+**Avertissements** (raison et objet, messages non lus) : `Failed` sur l'ancien pod de l'opérateur (26 fois, échecs de tirage du premier passage) ; `ReconcileFailed` une fois sur le `CephCluster` et sur chacun des deux comptes, au début (tous `Ready` ensuite, cause non lue).
+
+**`sc-stockage` après K5** (ssh en lecture) : mémoire disponible 3 655 Mio (4 156 à K1), utilisée 2 276 Mio ; **place libre de `/` : 8 866 684 928 octets (8,87 Go), contre 13,3 Go après K4** : les images décompressées dans containerd et `/var/lib/rook` (40 Mo) prennent environ 4,46 Go. Réserve pour la suite : la place partagée avec Zot et Forgejo a baissé d'un tiers.

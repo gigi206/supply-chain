@@ -1,0 +1,15 @@
+# k5-hosts.sh apres, 2026-12-04T20:26:12Z
+  sha256 de /etc/hosts : aea9d3f8c9f6a3b7deb5c9d9f33426de32877b74b08ee1c45e22106b7498b110
+  ligne 8 : 192.168.161.13 sc-stockage.poc.test sc-stockage
+  getent sc-stockage.poc.test : 192.168.161.13  sc-stockage.poc.test sc-stockage
+  getent sc-stockage : fe80::5054:ff:fe5c:813 sc-stockage
+fe80::c3a:feff:fe5b:fe49 sc-stockage
+fe80::d857:63ff:fe1a:5116 sc-stockage
+fe80::3885:b1ff:fe21:921 sc-stockage
+fe80::3400:c5ff:fe62:f947 sc-stockage
+fe80::104c:56ff:fefa:4387 sc-stockage
+  hostname -f : sc-stockage.poc.test
+  sockets en écoute sur 127.0.1.1 : 0
+  lignes changées face à l'origine : 2
+  connexion TCP à sc-stockage.poc.test:5000 depuis le nœud : aboutie
+# fin apres, 2026-12-04T20:26:13Z, arrêts : 0

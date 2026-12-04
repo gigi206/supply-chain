@@ -1,0 +1,9 @@
+# k5-hosts.sh reprise, 2026-12-04T20:26:18Z
+pod "rook-ceph-operator-6647d4f98c-wf2qz" deleted from rook-ceph namespace
+  reprise de K5 : étapes pose et lecture de k5-pose.sh (journaux k5-pose.log et k5-lecture.log)
+  OK   A3 opérateur prêt après 21 s
+  OK   A5 cluster sain avec un OSD après 123 s
+  OK   A6 object store prêt, Secrets des comptes après 123 s
+  # fin pose, 2026-12-04T20:30:49Z, arrêts : 0
+  # fin lecture, 2026-12-04T20:30:49Z, arrêts : 0
+# fin reprise, 2026-12-04T20:30:49Z, arrêts : 0

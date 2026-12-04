@@ -1,0 +1,15 @@
+# k5-hosts.sh avant, 2026-12-04T20:26:12Z
+  sha256 de /etc/hosts : 1f908d57837cb3ef86a22edf2c53e1ff9375571cb27b1538e6eb13e10fd9eb3d
+  ligne 8 : 127.0.1.1 sc-stockage.poc.test sc-stockage
+  getent sc-stockage.poc.test : 127.0.1.1       sc-stockage.poc.test sc-stockage
+  getent sc-stockage : fe80::5054:ff:fe5c:813 sc-stockage
+fe80::c3a:feff:fe5b:fe49 sc-stockage
+fe80::d857:63ff:fe1a:5116 sc-stockage
+fe80::3885:b1ff:fe21:921 sc-stockage
+fe80::3400:c5ff:fe62:f947 sc-stockage
+fe80::104c:56ff:fefa:4387 sc-stockage
+  hostname -f : sc-stockage.poc.test
+  sockets en écoute sur 127.0.1.1 : 0
+  copie d'origine dans le cache de l'hôte : sha256 1f908d57837cb3ef86a22edf2c53e1ff9375571cb27b1538e6eb13e10fd9eb3d
+OK   B1 : rien n'écoute sur 127.0.1.1 ; ligne 8 attendue
+# fin avant, 2026-12-04T20:26:12Z, arrêts : 0

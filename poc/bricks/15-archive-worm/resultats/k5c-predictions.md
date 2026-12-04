@@ -31,3 +31,17 @@ Alternatives lues, non recommandées :
 | B5 | À la reprise, le pod de l'opérateur tire son image de Zot et devient prêt en moins de 5 minutes (A3) | moyenne |
 
 Les prédictions A4 à A7 de K5 restent celles écrites avant K5.
+
+## Résultats (« Corrige et reprends », 2026-12-04T20:25:28Z ; correction de 20:26:12Z à 20:26:13Z, reprise de 20:26:18Z à 20:30:49Z, 0 arrêt)
+
+Journaux : [`avant`](k5c-avant.log), [`corriger`](k5c-corriger.log), [`apres`](k5c-apres.log), [`reprise`](k5c-reprise.log), par [`k5-hosts.sh`](../k5-hosts.sh), commité avant le passage (`1300bfb6`).
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| B1 | **Tenue** | Rien n'écoute sur `127.0.1.1` ; ligne 8 égale à l'attendu ; copie d'origine sur la VM (`/etc/hosts.avant-k5`) et dans le cache, sha256 `1f908d57…` |
+| B2 | **Tenue en partie** | `sc-stockage.poc.test` résout en `192.168.161.13` ; mais le nom court `sc-stockage` résout, **avant comme après**, en six adresses IPv6 de lien local (résolution par le nom de la machine, avant `/etc/hosts` sans doute) : ce point ne venait pas de la ligne 8 |
+| B3 | **Tenue** | `hostname -f` : `sc-stockage.poc.test` avant et après |
+| B4 | **Tenue** | Connexion TCP à `sc-stockage.poc.test:5000` depuis le nœud : aboutie |
+| B5 | **Tenue** | Opérateur prêt en 21 s après la reprise |
+
+`/etc/hosts` : deux lignes du diff (la ligne 8 avant et après), nouvelle empreinte `aea9d3f8…`. **Défait au prochain démarrage de la VM** (cloud-init) ; retour arrière écrit (`restaurer`), non lancé.

@@ -1,0 +1,31 @@
+# k5-pose.sh lecture, 2026-12-04T20:30:49Z
+## pods de rook-ceph (nom, phase, nœud, redémarrages, attente, dernière fin)
+  rook-ceph-mgr-a-845f7c9f99-h97vd	Running	sc-stockage	redémarrages 0	attente -	fin -
+  rook-ceph-mon-a-cdfc9fb96-mxp8p	Running	sc-stockage	redémarrages 0	attente -	fin -
+  rook-ceph-operator-6647d4f98c-qbnws	Running	sc-stockage	redémarrages 0	attente -	fin -
+  rook-ceph-osd-0-55c9bd874d-9ft6t	Running	sc-stockage	redémarrages 0	attente -	fin -
+  rook-ceph-osd-prepare-sc-stockage-7s55h	Succeeded	sc-stockage	redémarrages 0	attente -	fin -
+  rook-ceph-rgw-archive-a-8d96596c4-tkbz7	Running	sc-stockage	redémarrages 0	attente -	fin -
+## images des pods
+  sc-stockage.poc.test:5000/amont/ceph/ceph@sha256:b2f0255d0e2626473e72f2ded7e67dfaf546272f1c6fa699e1aaffce288b6e57
+  sc-stockage.poc.test:5000/amont/rook/ceph@sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc
+## A7 : conteneurs tués pour mémoire : 0
+## CephCluster : {"phase":"Ready","sante":"HEALTH_OK","capacite":{"bytesAvailable":10689855488,"bytesTotal":10737418240,"bytesUsed":47562752,"lastUpdated":"2026-12-04T20:30:45Z"}}
+## CephObjectStore : {"phase":"Ready"}
+## comptes S3 : [{"nom":"administrateur","phase":"Ready"},{"nom":"ecrivain","phase":"Ready"}]
+## Secrets des comptes (noms seuls) : rook-ceph-object-user-archive-administrateur, rook-ceph-object-user-archive-ecrivain
+## Events d'avertissement
+  avertissement : Failed ; Pod/rook-ceph-operator-6647d4f98c-wf2qz ; 21 fois ; classe : autre
+  avertissement : Failed ; Pod/rook-ceph-operator-6647d4f98c-wf2qz ; 5 fois ; classe : autre
+  avertissement : ReconcileFailed ; CephCluster/archive ; 1 fois ; classe : autre
+  avertissement : ReconcileFailed ; CephObjectStoreUser/administrateur ; 1 fois ; classe : autre
+  avertissement : ReconcileFailed ; CephObjectStoreUser/ecrivain ; 1 fois ; classe : autre
+  avertissements distincts : 5
+## sc-stockage (ssh, lecture)
+                 total        used        free      shared  buff/cache   available
+  Mem:            5931        2276         154           5        3800        3655
+  Swap:              0           0           0
+  Mounted on      Avail
+  /          8866684928
+  /var/lib/rook : 40M
+# fin lecture, 2026-12-04T20:30:49Z, arrêts : 0

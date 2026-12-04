@@ -1,0 +1,12 @@
+# k5-pose.sh pose, 2026-12-04T20:18:26Z
+## CRD (server-side), rôles et comptes, opérateur
+  CRD : 21 appliquées
+  common : 36 objets
+  configmap/rook-ceph-operator-config created
+  deployment.apps/rook-ceph-operator created
+ARRÊT : A3 opérateur prêt : échec de tirage ou de création de conteneur après 10 s
+  rook-ceph-operator-6647d4f98c-wf2qz	Pending	sc-stockage	redémarrages 0	attente ErrImagePull	fin -
+  avertissement : Failed ; Pod/rook-ceph-operator-6647d4f98c-wf2qz ; 1 fois ; classe : autre
+  avertissements distincts : 1
+  journal de l'opérateur, motifs d'erreur seulement (20 dernières lignes) :
+# fin pose, 2026-12-04T20:18:38Z, arrêts : 1
