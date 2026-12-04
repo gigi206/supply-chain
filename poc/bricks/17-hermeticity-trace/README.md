@@ -1,4 +1,4 @@
-# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 à J7 faits : Tetragon voit les processus et les connexions dans l'invité ; voies vers le seuil préparées à sec ; voie 1, « Essai signé », retenue et préparée à sec)
+# Brique 17 : hermeticity-trace (ouverte le 03/12/2026, J1 à J3 faits, Tetragon « Sain » au doc 04, point 2 tranché, essai complet par la voie « politiques », J4 fait, variante `kube-system` pour Tetragon, J5 à J7 faits : Tetragon voit les processus et les connexions dans l'invité ; voies vers le seuil préparées à sec ; voie 1, « Essai signé », retenue et préparée à sec ; J8 fait : schéma du prédicat relevé)
 
 Seuil (README racine, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Estimation : 1,5 pw (règle des 2× : 3 pw).
 
@@ -99,7 +99,7 @@ J1 ne mesure pas ce que Tetragon voit sous Kata : cela demande une installation,
 Script [`j1-releve.sh`](j1-releve.sh), commité avant le passage (`4cf62fd6`). Passage d'un trait, de 20:16:45Z à 20:17:52Z, sous le compte GitHub du propriétaire ([prédictions et résultats](resultats/j1-predictions.md)). Les 8 prédictions : 7 tenues, P7 en partie.
 
 - **Tetragon** : v1.8.0 du 30/10, 4 releases en un an ; Scorecard « n/d » ; SECURITY.md présent, 3 avis en un an ; 36 comptes humains en 90 jours (le plus actif à 15 %), 8 comptes de fusion ; archives de release avec sommes `.sha256sum`, sans signature ni provenance parmi les pièces (images non lues) ; licence Apache-2.0. **Sa documentation ne cite ni Kata ni gVisor.**
-- **Prédicat `runtime-trace`** : v0.2 (0.2.0), sans champ `REQUIRED`. La spécification ne nomme pas de producteur ; son exemple prend Tetragon comme moniteur. Elle note qu'un moniteur eBPF ne peut pas suspendre le build avant qu'un fichier soit utilisé. *Lecture de la session* : le convertisseur reste à écrire.
+- **Prédicat `runtime-trace`** : v0.2 (0.2.0), sans champ `REQUIRED` *(corrigé par J8 : sept champs marqués `_required_`, en minuscules, que cette recherche ne voyait pas)*. La spécification ne nomme pas de producteur ; son exemple prend Tetragon comme moniteur. Elle note qu'un moniteur eBPF ne peut pas suspendre le build avant qu'un fichier soit utilisé. *Lecture de la session* : le convertisseur reste à écrire.
 - **Noyau invité de Kata 4.3.1** (v6.18.56) : `CONFIG_BPF_SYSCALL=y` dans les fragments communs ; aucune ligne BTF dans les fragments `common/` et `x86_64/` (les autres dossiers ne sont pas lus). **Lecture locale hors liste (écart annoncé)** : la configuration du noyau posé par le PoC (`vmlinux-6.18.56-208`) n'a ni kprobes, ni ftrace, ni BTF ; le noyau `-debug` de la même archive les a. *Lecture de la session* : un agent dans l'invité demanderait au moins ce noyau.
 - **Écart de périmètre** : signatures des images et du chart de Tetragon non lues (renvoyées à l'installation).
 
@@ -280,7 +280,7 @@ Les cinq tâches de construction tournent en root privilégié dans la VM de Kat
 
 | Élément | Ce qu'il demande | Lu dans le dépôt |
 |---|---|---|
-| Convertisseur | Il traduit les événements de Tetragon en prédicat `runtime-trace` v0.2. Aucun producteur n'est nommé : il est à écrire (J1). Le prédicat n'a aucun champ requis, et son exemple nomme Tetragon comme moniteur | [`j1-intoto.log`](resultats/j1-intoto.log), lignes 24, 43 et 53 (ligne 241 de la spec) |
+| Convertisseur | Il traduit les événements de Tetragon en prédicat `runtime-trace` v0.2. Aucun producteur n'est nommé : il est à écrire (J1). Son exemple nomme Tetragon comme moniteur. *Corrigé par J8* : sept champs sont requis (`monitor`, `monitor.type`, `monitoredProcess` et ses `hostID`, `type` et `event`, `monitorLog`), et non aucun | [`j1-intoto.log`](resultats/j1-intoto.log), lignes 24 et 53 (ligne 241 de la spec) ; [complément de J8](resultats/j8-spec-complement.log) |
 | Sujet | Ce que la trace atteste. Pour un build, c'est l'artefact construit, par exemple le résultat `DIGEST_CONSTRUIT` de `construire-image`. Un pod d'essai n'a pas d'artefact : son témoin devrait produire un fichier, dont le digest serait le sujet | [`construire-image.yaml`](../08-trust-plane/politique/taches/construire-image.yaml), lignes 31 et 32 |
 | Source des événements | Ils sortent déjà de la VM par la sortie d'un conteneur, jusqu'à Loki (J7 : 168 lignes par pod). Le flux porte le nom du pod, et l'agent voit toute la VM du pod : la trace d'un pod est donc celle de sa VM. Un build ne joint pas Loki : la NetworkPolicy `construction-sans-sortie` refuse toute sortie aux pods de construction, d'après le commentaire de la tâche | [`j7-mesure.log`](resultats/j7-mesure.log), lignes 55 à 57 et 109 à 111 ; [`construire-image.yaml`](../08-trust-plane/politique/taches/construire-image.yaml), lignes 10 et 11 |
 | Clé | L'ADR 0003 sépare les clés par usage, et aucune n'est prévue pour une trace. Une clé Transit `trace` dans OpenBao serait un changement de configuration, et un additif à l'ADR 0003, accepté le 02/12 | [ADR 0003](../../../docs/adr/0003-cles-signature.md), lignes 11 à 24 |
@@ -360,6 +360,44 @@ Choix du propriétaire : « Essai signé (Recommandé) », réponse reçue à 20
 **Question de ce tour** : je lance J8 (relevé de la spec) ? Les prédictions sont écrites et commitées (`ea261634`, retouchées ensuite) avant la question.
 
 *Retouches après relecture du conseiller (après le commit `ea261634`)* : P9 compte le chrono ; ce que J8 archive (noms et lignes, pas de texte recopié) ; `50bf01716982` vérifié comme SHA de commit (fonction `arbre` de [`j1-releve.sh`](j1-releve.sh), lignes 62 à 68) ; heures des réponses corrigées ci-dessous.
+
+## J8 : relevé de la spec `runtime-trace` (« Lance J8 (Recommandé) », réponse du propriétaire à 2026-12-04T10:47:37Z)
+
+Passage le 04/12 de 10:48:40Z à 10:48:42Z, au code 0 ([journal](resultats/j8-spec.log)), par [`j8-spec.sh`](j8-spec.sh), commité avant le passage (`e783e68b`). Un complément lit ensuite, localement et sans réseau, le fichier relevé ([complément](resultats/j8-spec-complement.log), 10:49:07Z). Le fichier (`e2b6bad3…`, 342 lignes, blob git recalculé égal à celui annoncé) reste dans `~/.cache/supply-chain-poc/17/j8` jusqu'au convertisseur. Aucun texte de la spec n'est recopié dans le dépôt, hors des titres et de la ligne 241, déjà au journal de J1.
+
+**Prédictions** ([`j8-predictions.md`](resultats/j8-predictions.md)) :
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| P1 | oui | `50bf0171…` se résout en `50bf01716982189898823e90586075f37cd9bb7d`, commit du 21/10/2026 |
+| P2 | oui | 342 lignes |
+| P3 | oui | type URI et version 0.2.0, lignes 3 et 5 |
+| P4 | oui, à la lettre | aucune ligne ne contient `REQUIRED` ; mais voir la correction ci-dessous |
+| P5 | oui | ligne 241, `monitor.type` de l'exemple : Tetragon v0.8.4 |
+| P6 | oui | douze titres, dans le même ordre (`### Fields` ligne 102, `## Example` ligne 225) |
+| P7 | oui | champs de tête `monitor`, `monitoredProcess`, `monitorLog` et `metadata` ; `monitorLog` regroupe `process`, `network` et `fileAccess` |
+| P8 | sans objet | voir le format des événements ci-dessous |
+| P9 | oui, par construction (aucune capture réseau) | seul `gh api` est appelé ; deux fichiers dans `~/.cache`, deux lignes au chrono |
+
+**Correction d'un fait écrit depuis J1 : le prédicat a des champs requis.** La spec les marque `_required_`, en minuscules et entre soulignés, ce que la recherche de `REQUIRED` de J1 ne voyait pas. Sept lignes de champ sont requises ([complément](resultats/j8-spec-complement.log)) :
+- `monitor` et `monitor.type` ;
+- `monitoredProcess`, avec `hostID`, `type` et `event` ;
+- `monitorLog`, qui doit porter au moins une des listes `process`, `network` ou `fileAccess` (ligne 152 de la spec).
+
+Tout le reste est optionnel, dont `monitor.configSource`, `monitor.tracePolicy` et `metadata` (dates de début et de fin). La phrase « aucun champ requis » du tronc commun et la mention « sans champ `REQUIRED` » de J1 sont corrigées plus haut.
+
+**Format des entrées** (lu dans la spec, sans texte recopié) :
+- `monitorLog.process` : format propre au moniteur. L'exemple Tetragon donne `eventType`, `processBinary`, `arguments` et `privileged`.
+- `monitorLog.network` : format commun recommandé (`ip`, `hostname`, `port`, `protocol`, `invokingProcess`) ; des champs propres au moniteur sont permis.
+- `monitorLog.fileAccess` : des ResourceDescriptor (chemin et digests). La spec avertit qu'un moniteur eBPF ne peut pas garantir le digest d'un fichier lu. Ce champ n'est pas visé par l'essai.
+- `monitoredProcess.event` doit identifier de façon unique le passage, pour le relier aux autres attestations du même passage.
+
+**Conséquences pour J9 et pour le convertisseur** (*lecture de la session*, non mesurée) :
+- `monitoredProcess.event` : le passage d'essai n'a pas d'identifiant de build. L'UID du pod en tiendrait lieu, et **J9 doit le relever**.
+- `metadata.buildStartedOn` et `buildFinishedOn` : les heures de début et de fin du conteneur témoin, que **J9 doit relever** dans l'état du pod.
+- `monitorLog.network` : J7 n'a jamais lu l'argument `sock` des événements `tcp_connect` (son analyse portait sur le processus). Les noms de ses champs (adresse et port de destination) sont inconnus. **J9 doit garder les chemins de clés d'un événement de chaque type**, sans valeurs, pour écrire le convertisseur sur des noms lus.
+- `monitor.tracePolicy` et `configSource` : la politique `tcp_connect` de J7 est un texte de la session. Son digest et son nom suffiraient.
+- `monitoredProcess.hostID` et `type` : il n'existe aucune URI de plateforme ni aucun `buildType` SLSA pour un pod d'essai. Le modèle serait l'URI propre du prédicat de scan de la 07a (`https://supply-chain.example/scan/v1`). Le choix reste à faire à l'écriture du convertisseur.
 
 ## Décisions
 

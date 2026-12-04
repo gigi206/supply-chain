@@ -1,0 +1,25 @@
+# complément de J8 (lecture locale du fichier relevé, sans réseau), 2026-12-04T10:49:07Z
+sha256 relu : e2b6bad3e9a5969a51a03005bc420899f415fe8a2836045f968f716da8dacfb7
+lignes de champ marquées _required_ : 7 ; _optional_ : 14
+  104 monitor required
+  108 monitor.type required
+  112 monitor.configSource optional
+  116 monitor.tracePolicy optional
+  124 monitoredProcess required
+  128 monitoredProcess.hostID required
+  134 monitoredProcess.type required
+  141 monitoredProcess.event required
+  150 monitorLog required
+  155 monitorLog.process optional
+  162 monitorLog.network optional
+  169 monitorLog.network[*].ip optional
+  174 monitorLog.network[*].hostname optional
+  180 monitorLog.network[*].port optional
+  184 monitorLog.network[*].protocol optional
+  189 monitorLog.network[*].invokingProcess optional
+  195 monitorLog.fileAccess optional
+  217 metadata optional
+  221 metadata.buildStartedOn optional
+  223 metadata.buildFinishedOn optional
+phrase « au moins un de process, network, fileAccess » : ligne 152
+ligne 99 : _optional_ hors de « Fields » (section « Parsing Rules », lignes 87 à 101) ; 13 lignes de champ optionnelles relevées ci-dessus

@@ -101,3 +101,6 @@
 17 voies, retouches après relecture	2026-12-04T09:39:42Z	relecture du conseiller après f1a4e45f : lignes de kata.sh, consommateur vérifié sous poc/, sidecar non mesuré, destination de la trace, recoupement J3, falsification, deux inconnues ; recommandation voie 1
 17 voie 1 retenue, préparée à sec	2026-12-04T09:49:52Z	« Essai signé (Recommandé) » à 09:45:00Z ; jalons J8 à J11, prédictions de J8 ; relecture du conseiller avant écriture
 17 voie 1, retouches après relecture	2026-12-04T09:53:03Z	relecture du conseiller après ea261634 : P9 (chrono), archivage de J8 sans texte recopié, SHA de commit vérifié, heures des réponses corrigées par une table
+17 J8 relevé de la spec runtime-trace	2026-12-04T10:48:40Z	
+17 J8 relevé fait	2026-12-04T10:48:42Z	code 0
+17 J8 consigné	2026-12-04T10:50:02Z	P1 à P9 tenues ; sept champs requis (correction de J1) ; conséquences pour J9 ; complément local

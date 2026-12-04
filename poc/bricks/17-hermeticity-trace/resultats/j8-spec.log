@@ -1,0 +1,57 @@
+# j8-spec.sh, 2026-12-04T10:48:40Z
+P1 commit 50bf01716982 résolu en 50bf01716982189898823e90586075f37cd9bb7d
+     date du commit : 2026-10-21T13:40:56Z
+OK   blob git ec629c1a0e2fbd7853a9e0195d29130332a84cfd : recalculé sur le fichier décodé, égal
+     sha256 du fichier : e2b6bad3e9a5969a51a03005bc420899f415fe8a2836045f968f716da8dacfb7 ; 13759 octets
+P2 lignes : 342
+P3 type et version :
+     3:Type URI: https://in-toto.io/attestation/runtime-trace/v0.2
+     5:Version: 0.2.0
+P4 lignes contenant REQUIRED : 0
+P5 ligne 241 :       "type": "https://github.com/cilium/tetragon/v0.8.4",
+P6 titres de niveau 1 à 3 (hors blocs de code) :
+     1: # Predicate type: Runtime Trace
+     10: ## Purpose
+     19: ## Use Cases
+     34: ## Prerequisites
+     38: ## Model
+     46: ## Schema
+     87: ### Parsing Rules
+     102: ### Fields
+     225: ## Example
+     329: ## Changelog and Migrations
+     331: ### v0.2
+     338: ### v0.1
+## champs : identifiants entre accents graves, par ligne, dans « Schema » et « Fields » (hors blocs de code)
+     Fields 104: monitor
+     Fields 108: monitor.type
+     Fields 112: monitor.configSource
+     Fields 116: monitor.tracePolicy
+     Fields 120: monitor.type
+     Fields 124: monitoredProcess
+     Fields 128: monitoredProcess.hostID
+     Fields 134: monitoredProcess.type
+     Fields 138: buildType
+     Fields 141: monitoredProcess.event
+     Fields 150: monitorLog
+     Fields 152: process
+     Fields 153: network fileAccess
+     Fields 155: monitorLog.process
+     Fields 158: monitor.type
+     Fields 162: monitorLog.network
+     Fields 177: ip hostname
+     Fields 186: tcp udp port
+     Fields 187: protocol
+     Fields 192: monitor.type
+     Fields 195: monitorLog.fileAccess
+     Fields 208: ptrace
+     Fields 217: metadata
+     Fields 221: metadata.buildStartedOn
+     Fields 223: metadata.buildFinishedOn
+## blocs de code : langue, lignes, clés JSON (chemins, sans valeurs)
+     bloc 48-85 (Schema, json)
+       JSON non analysable (Expecting property name enclosed in double quotes: line 3 co) ; clés par ligne : _type@50 subject@51 predicateType@52 predicate@53 monitor@54 type@55 configSource@56 tracePolicy@57 monitoredProcess@59 hostID@60 type@61 event@62 monitorLog@64 process@65 network@68 ip@70 hostname@71 port@72 protocol@73 invokingProcess@74 fileAccess@77 metadata@79 buildStartedOn@80 buildFinishedOn@81
+     bloc 227-327 (Example, json)
+       JSON non analysable (Expecting value: line 60 column 9 (char 2570)) ; clés par ligne : _type@229 predicateType@230 subject@231 name@233 digest@234 sha256@235 predicate@239 monitor@240 type@241 configSource@242 tracePolicy@243 policies@244 Name@246 Config@247 Name@250 Config@251 monitoredProcess@256 hostID@257 type@258 event@259 monitorLog@261 process@262 eventType@264 processBinary@265 arguments@266 privileged@269 eventType@272 processBinary@273 arguments@274 privileged@277 eventType@280 processBinary@281 arguments@282 privileged@285 eventType@289 processBinary@290 arguments@291 privileged@295 eventType@298 processBinary@299 arguments@300 privileged@304 network@307 ip@309 hostname@310 port@311 protocol@312 ip@315 port@316 protocol@317 metadata@321 buildStartedOn@322 buildFinishedOn@323
+P9 fichiers écrits hors du dépôt : 2 dans ~/.cache/supply-chain-poc/17/j8
+# fin (code 0), 2026-12-04T10:48:42Z
