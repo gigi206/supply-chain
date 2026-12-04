@@ -31,3 +31,19 @@ func (c WithCache) Get(u, accept string) ([]byte, error) {
 	}
 	return c.Downloader.Get(u, accept)
 }
+
+// Resolve and Admitted pass through to the downloader below when it resolves pip index links (a registry proxy); otherwise the
+// link is returned as given and nothing is admitted.
+func (c WithCache) Resolve(indexURL, href string) (string, error) {
+	if r, ok := c.Downloader.(IndexResolver); ok {
+		return r.Resolve(indexURL, href)
+	}
+	return href, nil
+}
+
+func (c WithCache) Admitted(u string) bool {
+	if r, ok := c.Downloader.(IndexResolver); ok {
+		return r.Admitted(u)
+	}
+	return false
+}

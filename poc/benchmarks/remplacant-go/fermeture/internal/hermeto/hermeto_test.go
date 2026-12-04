@@ -195,8 +195,6 @@ func TestProxyPlan(t *testing.T) {
 		r *Request
 		p map[string]string
 	}{
-		"pip with its proxy":         {req("pip"), all},
-		"cargo with its proxy":       {req("cargo"), all},
 		"npm proxied, pnpm direct":   {req("npm", "pnpm"), map[string]string{"npm": "https://n.example.org/npm/"}},
 		"npm and pnpm, two proxies":  {req("npm", "pnpm"), map[string]string{"npm": "https://n.example.org/a/", "pnpm": "https://n.example.org/b/"}},
 		"npm proxied, yarn 1 direct": {req("npm", "yarn"), all},
@@ -207,6 +205,14 @@ func TestProxyPlan(t *testing.T) {
 	}
 	if m, err := proxyPlan(req("pip", "cargo"), d, map[string]string{"npm": "https://n.example.org/npm/"}, nolog); err != nil || len(m) != 0 {
 		t.Errorf("pip and cargo without their proxy: %v %v", m, err)
+	}
+	// phase 2: pip takes pypi.org through its proxy and the crates of its sdists through the cargo proxy
+	m, err = proxyPlan(req("pip"), d, all, nolog)
+	if err != nil || m["pypi.org"].Kind != "pip" || m["static.crates.io"].Kind != "cargo" || m["static.crates.io"].Mark != "https://n.example.org/cargo/" {
+		t.Errorf("pip: %v %v", m, err)
+	}
+	if m, err := proxyPlan(req("pip"), d, map[string]string{"pip": "https://n.example.org/pypi/simple/"}, nolog); err != nil || len(m) != 1 {
+		t.Errorf("pip without a cargo proxy: %v %v", m, err)
 	}
 }
 

@@ -48,7 +48,28 @@ def sorties(a, b):
     if ta != tb:
         ecarts.append(f"deps/ : {len(set(ta) ^ set(tb))} chemins d'un seul côté, "
                       f"{sum(1 for k in set(ta) & set(tb) if ta[k] != tb[k])} contenus différents")
-    for f in ["output/closure.json", "output/.build-config.json", "prefetch.env", "prefetch-env.json"]:
+    # closure.json : champ par champ ; seule l'url des fichiers pip/ peut différer, et seulement vers le mandataire (phase 2 :
+    # l'URL de fichier enregistrée pour pip est celle du mandataire, cadrage-mandataire-2.md)
+    lire = lambda d: json.loads(open(os.path.join(d, "output", "closure.json")).read().replace(os.path.dirname(os.path.abspath(d)), "<passage>"))
+    ca, cb = lire(a), lire(b)
+    fa = {x["path"]: x for x in ca.get("files", [])}
+    fb = {x["path"]: x for x in cb.get("files", [])}
+    urls = 0
+    if set(fa) != set(fb):
+        ecarts.append(f"closure.json : {len(set(fa) ^ set(fb))} fichiers d'un seul côté")
+    for k in set(fa) & set(fb):
+        x, y = dict(fa[k]), dict(fb[k])
+        if x.get("url") != y.get("url"):
+            if k.startswith("pip/") and "127.0.0.1:" in str(y.get("url")):
+                urls += 1
+            else:
+                ecarts.append(f"closure.json : url de {k} différente")
+        x.pop("url", None); y.pop("url", None)
+        if x != y:
+            ecarts.append(f"closure.json : {k} différent")
+    if {k: v for k, v in ca.items() if k != "files"} != {k: v for k, v in cb.items() if k != "files"}:
+        ecarts.append("closure.json hors fichiers : différent")
+    for f in ["output/.build-config.json", "prefetch.env", "prefetch-env.json"]:
         pa, pb = os.path.join(a, f), os.path.join(b, f)
         if not (os.path.exists(pa) and os.path.exists(pb)):
             ecarts.append(f"{f} : absent ({os.path.exists(pa)}, {os.path.exists(pb)})")
@@ -61,6 +82,7 @@ def sorties(a, b):
     if ba != bb:
         ecarts.append("bom.json hors marque : différent")
     print(f"{len(ta)} fichiers sous deps/ ; marqués : {na} sans mandataire, {nb} avec ; "
+          + (f"url de fichiers pip vers le mandataire dans closure.json : {urls} ; " if urls else "")
           + ("sortie identique hors marque" if not ecarts else "ÉCARTS : " + " ; ".join(ecarts)))
     return 1 if ecarts or na else 0
 
@@ -77,6 +99,11 @@ def marques(p):
                 continue
             if "?type=module" in c.get("purl", ""):
                 c["purl"] = c["purl"].replace("?type=module&", "?").replace("?type=module", "")
+            # cargo : Hermeto ajoute le qualificatif checksum au purl, closure non
+            if c.get("purl", "").startswith("pkg:cargo/") and "checksum=" in c["purl"]:
+                base, _, q = c["purl"].partition("?")
+                q = "&".join(x for x in q.split("&") if not x.startswith("checksum="))
+                c["purl"] = base + ("?" + q if q else "")
             refs = [x for x in c.get("externalReferences", []) if x.get("comment") == "proxy URL"]
             if any(x.get("type") != "distribution" for x in refs):
                 r[c.get("purl")] = ["TYPE NON distribution"]

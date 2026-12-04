@@ -9,7 +9,9 @@ Mode « relais » (vrai Nexus, décision du propriétaire du 04/12/2026) : passe
 Chaque requête est journalisée (« <code> <chemin> »). Témoins :
   --altere SUFFIXE : sert le fichier dont le chemin finit par SUFFIXE avec un octet changé ;
   --redirige SUFFIXE : répond 302 vers /hors-prefixe/<chemin> (hors du préfixe du dépôt), qui sert la vraie copie ;
-  --absent SUFFIXE : répond 404 pour ce chemin (pas de repli attendu vers le registre).
+  --absent SUFFIXE : répond 404 pour ce chemin (pas de repli attendu vers le registre) ;
+  --index-hors : les liens de fichiers des index pip (« ../../packages/ ») sortent du préfixe des fichiers (« ../../../hors/… ») ;
+  --dl-hors : le dl du config.json de cargo désigne une autre origine (127.0.0.2).
 Usage : python3 -I mandataire_banc.py <port> <copie> <journal> <cert.pem> <cle.pem> amont|copie|relais [--altere S] [--redirige S]
         [--absent S] [--nexus URL] [--capture] [--sans-proto]
 """
@@ -31,7 +33,7 @@ DEPOTS = {
 
 port, copie, journal, cert, cle, mode = sys.argv[1:7]
 altere = redirige = absent = nexus = None
-capture, proto = False, True
+capture, proto, index_hors, dl_hors = False, True, False, False
 args = sys.argv[7:]
 while args:
     if args[0] == "--altere":
@@ -46,6 +48,10 @@ while args:
         capture, args = True, args[1:]
     elif args[0] == "--sans-proto":
         proto, args = False, args[1:]
+    elif args[0] == "--index-hors":
+        index_hors, args = True, args[1:]
+    elif args[0] == "--dl-hors":
+        dl_hors, args = True, args[1:]
     else:
         sys.exit("option inconnue : " + args[0])
 
@@ -109,6 +115,10 @@ class Mandataire(http.server.BaseHTTPRequestHandler):
             b = bytearray(corps)
             b[len(b) // 2] ^= 1
             corps = bytes(b)
+        if index_hors and "/repository/pypi-proxy/simple/" in vrai:
+            corps = corps.replace(b'"../../packages/', b'"../../../hors/packages/')
+        if dl_hors and vrai.endswith("/repository/cargo-proxy/config.json"):
+            corps = corps.replace(b"127.0.0.1:", b"127.0.0.2:")
         code = meta.get("code", 200)
         entetes = [(k, meta[c]) for k, c in (("Content-Type", "type"), ("Location", "location")) if meta.get(c)]
         note(code, chemin)

@@ -16,6 +16,7 @@ import (
 	"closure/internal/common"
 	"closure/internal/digest"
 	"closure/internal/lockfiles"
+	"closure/internal/network"
 	"closure/internal/pyrepr"
 	rpmpkg "closure/internal/rpm"
 	"closure/internal/value"
@@ -134,7 +135,11 @@ func (f *Closure) yarn(e common.Entry) (common.Entry, error) {
 
 func (f *Closure) pypi(e common.Entry) (common.Entry, error) {
 	u := common.Val(e.URL)
-	if e.Source == "url" || strings.HasPrefix(u, "https://files.pythonhosted.org/") {
+	admitted := false
+	if r, ok := f.Net.(network.IndexResolver); ok {
+		admitted = r.Admitted(u) // a file link given by a proxied pip index
+	}
+	if e.Source == "url" || strings.HasPrefix(u, "https://files.pythonhosted.org/") || admitted {
 		b, ok, err := f.downloadVerify(e, u)
 		if err != nil {
 			return common.Entry{}, err

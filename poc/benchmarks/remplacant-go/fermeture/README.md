@@ -118,7 +118,7 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   zip is re-checked against `yarn.lock` (its checksum is the zip's sha512); conditional packages have no checksum there
   and rest on fetch's check of their archive. The build gets Hermeto's four variables (`YARN_GLOBAL_FOLDER` on
   `deps/yarn`, mirror on). Canaries: `../banc/yarn_canaris.sh`.
-- **Registry proxy** (owner's decisions "Les honorer", then "Oui, le mandataire", 04/12/2026; ADR 0009 additif):
+- **Registry proxy** (owner's decisions "Les honorer", "Oui, le mandataire", then "Oui, phase 2", 04/12/2026; ADR 0009 additifs):
   `HERMETO_<MANAGER>__PROXY_URL` (case-insensitive, wins over `<manager>.proxy_url` of `--config-file`; `goproxy_url` moves to
   gomod), set by konflux-build-cli for all seven managers whatever the request; the proxy of a manager not requested, and the
   variable of a manager Hermeto does not know, are ignored, as in Hermeto. For npm, pnpm, yarn 2+, bundler and gomod, the registry's URLs (`registry.npmjs.org`,
@@ -129,12 +129,22 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   the sources give under it is refused), https only (Hermeto also takes http), no credentials in
   the URL. A gomod value is one URL, or a canonical list (`https://proxy.golang.org`, `direct`) meaning no proxy. Two
   requested managers sharing a registry host must agree. yarn 1 takes no proxy, as in Hermeto. `bom.json` carries
-  Hermeto's mark (CycloneDX `externalReferences` `distribution` / `proxy URL`, SPDX `sourceInfo`). Bench:
-  `../banc/konflux_mandataire.sh`.
+  Hermeto's mark (CycloneDX `externalReferences` `distribution` / `proxy URL`, SPDX `sourceInfo`).
+  **pip** (phase 2): the index `https://pypi.org/simple/<rest>` is read at `<proxy><rest>` (other pypi.org URLs are refused);
+  the file links it gives (PEP 691 JSON; relative on Nexus, `../../packages/…`) are resolved against the index URL actually
+  requested and admitted only on the proxy's origin under its files prefix (the proxy path without its final `simple/`), and
+  only as links given by the index (`network.Proxied.Resolve`); the lockfile digest is still required; `closure.json` records
+  the proxy's file URL, `bom.json` none (`downloadLocation` `NOASSERTION`, as Hermeto). Direct URL requirements stay direct,
+  as in Hermeto (logged). **cargo**: `https://static.crates.io/crates/<n>/<n>-<v>.crate` is fetched through the `dl` of the
+  proxy's `config.json`, read at the first crate; `dl` must have the proxy's host and port and stay under its path; requests
+  always go in https to the proxy's origin (an http `dl`, as Nexus gives behind a TLS terminator without
+  `X-Forwarded-Proto`, is logged); markers `{crate}`, `{version}`, `{prefix}`, `{lowerprefix}`; `{sha256-checksum}` refused;
+  the cargo mark ends with `/`, as Hermeto's. The crates of a pip request's sdists go through the cargo proxy, as in
+  Hermeto. Bench: `../banc/nexus_capture.sh` (real Nexus 3.94.0, once) and `../banc/konflux_mandataire.sh` (its captures,
+  offline).
 - **Refused, by name**: pnpm entries outside the npm registry (tarball, git, directory), x-uv (the tool writes no uv settings), rpm `options.ssl` and architecture filters, bundler binary
   gems, a generic lockfile other than `artifacts.lock.yaml`, `gomod.environment_variables`, registry proxy credentials
-  (`HERMETO_*__PROXY_LOGIN`, `__PROXY_PASSWORD`, `<manager>.proxy_login`…), and a pip or cargo request with its registry
-  proxy (not served yet: refused rather than fetched directly). Output and mount
+  (`HERMETO_*__PROXY_LOGIN`, `__PROXY_PASSWORD`, `<manager>.proxy_login`…). Output and mount
   directories must be made of `[A-Za-z0-9._/-]`. `--mode permissive` is run as strict. `CLOSURE_CACHE` names the tool's
   read-only cache (outside Hermeto's contract).
 - **Not like Hermeto**: Go components are modules only (Hermeto also lists packages and the standard library); npm

@@ -130,12 +130,12 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 	client := network.New(settings.Hosts)
 	opts.Net = client
 	if len(byHost) > 0 {
-		bases := map[string]string{}
-		for h, p := range byHost {
-			bases[h] = p.Base
-			client.AllowProxy(p.Base)
+		rs := rules(byHost)
+		for _, r := range rs {
+			client.AllowProxy(r.FilesPrefix()) // the files prefix of a pip proxy contains its base
+			client.AllowProxy(r.Base)
 		}
-		opts.Net = network.Proxied{Downloader: client, Bases: bases}
+		opts.Net = &network.Proxied{Downloader: client, Rules: rs}
 	}
 	if c := os.Getenv("CLOSURE_CACHE"); c != "" {
 		// the tool's read-only cache (closure fetch --cache): every file read from it passes the same checks
@@ -161,8 +161,12 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 		return fail(codeRejected, "%d packages refused (see the log and closure.json)", n)
 	}
 	log("INFO", "%d files verified, %d components, %d edges", len(r.F.Files), len(r.Model.Components), len(r.Model.Links))
-	if n := markProxied(r, byHost); n > 0 {
+	n, direct := markProxied(r, byHost)
+	if n > 0 {
 		log("INFO", "%d components marked as fetched through a registry proxy", n)
+	}
+	if direct > 0 {
+		log("INFO", "%d pip files fetched directly from files.pythonhosted.org (direct URL requirements: the pip proxy serves the index only, as in Hermeto)", direct)
 	}
 	if err := genericLayout(output); err != nil {
 		return err

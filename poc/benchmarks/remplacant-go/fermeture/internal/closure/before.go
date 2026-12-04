@@ -272,7 +272,8 @@ func pypiFiles(es []common.Entry, wheels bool, c *Target, net network.Downloader
 			r = append(r, l...)
 			continue
 		}
-		b, err := net.Get("https://pypi.org/simple/"+k.name+"/", "application/vnd.pypi.simple.v1+json")
+		indexURL := "https://pypi.org/simple/" + k.name + "/"
+		b, err := net.Get(indexURL, "application/vnd.pypi.simple.v1+json")
 		if err != nil {
 			return nil, err
 		}
@@ -302,6 +303,13 @@ func pypiFiles(es []common.Entry, wheels bool, c *Target, net network.Downloader
 			}
 			name, _ := f.Get("filename").(string)
 			url, _ := f.Get("url").(string)
+			// registry proxy (cadrage-mandataire-2.md): a proxied index gives relative links, resolved against the index URL
+			// actually requested and admitted only under the proxy's files prefix; without a proxy the link is kept as given
+			if r, ok := net.(network.IndexResolver); ok {
+				if url, err = r.Resolve(indexURL, url); err != nil {
+					return nil, err
+				}
+			}
 			x := file{name, url, sha}
 			with = append(with, x)
 			if retain(name, wheels, c) {

@@ -171,9 +171,10 @@ func environProxies() (map[string]string, []string, error) {
 	return r, ignored, nil
 }
 
-// Proxy is one registry proxy, checked: Mark is the URL as Hermeto writes it in bom.json, Base the prefix of the requests.
+// Proxy is one registry proxy, checked: Mark is the URL as Hermeto writes it in bom.json, Base the prefix of the requests,
+// Kind the transport rule of a host reached through it (network.Rule).
 type Proxy struct {
-	Mark, Base string
+	Mark, Base, Kind string
 }
 
 // goCanonical: entries of a GOPROXY list that are not a proxy (Hermeto, gomod/main.py _get_proxy_for_module)
@@ -213,6 +214,9 @@ func proxyFor(typ, raw string) (Proxy, bool, error) {
 	}
 	if mark == "" {
 		mark = n
+	}
+	if typ == "cargo" {
+		mark = network.ProxyBase(n) // CargoSettings: the proxy URL always ends with "/"
 	}
 	return Proxy{Mark: mark, Base: network.ProxyBase(n)}, true, nil
 }
