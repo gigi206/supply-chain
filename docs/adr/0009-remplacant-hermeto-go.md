@@ -180,3 +180,12 @@ télécharge yarn lui-même. Les 3 zips de paquets conditionnels n'ont pas de so
 l'empreinte de l'archive, donnée par le complément (premier usage), et yarn ne les contrôle pas à la construction. La porte
 de `yarn.lock` lit désormais le verrou comme un document YAML et refuse toute entrée hors des formes exactes admises
 (`npm:` sans suffixe, `workspace:`, correctifs intégrés à yarn). Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-04T19:38:20Z : mandataire de registres honoré
+
+**Décisions du propriétaire** : « Les honorer » (mandataire `HERMETO_*__PROXY_URL`, cadrage Konflux), puis « Oui, le
+mandataire ». **Effet** : la liste d'hôtes revue s'ouvre, pour une demande, à l'origine et au préfixe de chemin exacts du
+mandataire configuré (https seul) ; ce n'est pas écrit dans `closure.json`. Chaque fichier reste contrôlé contre le verrou,
+sans repli direct. Phase 1 : npm, pnpm, yarn 2+, bundler, gomod ; pip et cargo avec mandataire, identifiants et http sont
+refusés (code 8). Détail et prédictions : [cadrage-mandataire.md](../../poc/benchmarks/remplacant-go/cadrage-mandataire.md).
+Statut inchangé : **Proposé**.
