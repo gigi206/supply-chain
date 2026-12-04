@@ -107,7 +107,16 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   files, and `deps/rpm/<arch>/repos.d/hermeto.repo` (`baseurl`, `gpgcheck = 1`, the input's `options.dnf` first).
 - **Supplement and settings**: a package's supplement is `closure-supplement.json` next to its lockfile, in the sources;
   the reviewed settings are the `closure:` section of `--config-file`, never in the sources (owner's decisions, 04/12/2026).
-- **Refused, by name**: pnpm entries outside the npm registry (tarball, git, directory), x-uv (the tool writes no uv settings), yarn 2+, rpm `options.ssl` and architecture filters, bundler binary
+- **Yarn 2+** (owner's decision of 04/12/2026, ADR 0009 additif): the one package manager the tool runs, at prefetch only.
+  Gates before yarn runs at all: `yarn.lock` protocols `npm:`, `workspace:`, `patch:` over `npm:` only (no `exec:`, git,
+  http, `file:`, `portal:`, `link:`); `.yarnrc.yml` keys from an allow-list (no plugins, `yarnPath`, registries,
+  `injectEnvironmentFiles`…); `packageManager` pinning yarn 4; no workspaces. yarn then runs on a disposable copy, with
+  `.yarnrc.yml` rewritten, an emptied environment and a new `HOME`, `install --immutable --mode skip-build`, scripts and
+  constraints off, `checksumBehavior: throw`, and only a loopback registry serving the archives fetch checked. Every cache
+  zip is re-checked against `yarn.lock` (its checksum is the zip's sha512); conditional packages have no checksum there
+  and rest on fetch's check of their archive. The build gets Hermeto's four variables (`YARN_GLOBAL_FOLDER` on
+  `deps/yarn`, mirror on). Canaries: `../banc/yarn_canaris.sh`.
+- **Refused, by name**: pnpm entries outside the npm registry (tarball, git, directory), x-uv (the tool writes no uv settings), rpm `options.ssl` and architecture filters, bundler binary
   gems, a generic lockfile other than `artifacts.lock.yaml`, `gomod.environment_variables`, and any registry proxy
   (`HERMETO_*__PROXY_URL`, `<manager>.proxy_url`): the owner decided to honour it; not implemented yet. Output and mount
   directories must be made of `[A-Za-z0-9._/-]`. `--mode permissive` is run as strict. `CLOSURE_CACHE` names the tool's
@@ -160,8 +169,8 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   (`global.json` `msbuild-sdks`) are not in `packages.lock.json` and so not in the closure. pnpm: `env` writes `pnpm_config_registry`
   (a `file:` registry on `deps/npm`, laid out like the registry) and `PNPM_CONFIG_TRUST_LOCKFILE=true`, so pnpm asks for no
   metadata and checks each archive against the lockfile's integrity (pnpm 12.26.0, measured on 04/12/2026); entries outside
-  the registry (tarball address, git, directory) are not served. yarn 4 refuses a `file:` registry ("Unsupported protocol") and has no
-  other file route but its own cache zips: not served (Hermeto runs yarn at fetch time). composer, conan and Gradle have no package-manager
+  the registry (tarball address, git, directory) are not served. yarn 4 refuses a `file:` registry ("Unsupported protocol"); it is
+  served by the hermeto front-end only, by running yarn at prefetch (below). composer, conan and Gradle have no package-manager
   settings (the Maven settings written for Gradle's `deps/maven` are not read by Gradle); their verified files are under
   `deps/`. pip builds from sources need the build backends in `requirements-build.txt` (as with Hermeto).
 - **inject**: for npm, the same rewrite as Hermeto 0.64.0 (`resolved` to `file://…`, `integrity` kept); for yarn 1, the

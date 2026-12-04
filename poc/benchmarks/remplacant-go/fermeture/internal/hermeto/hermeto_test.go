@@ -173,3 +173,43 @@ func TestPnpmOutsideRegistryRefused(t *testing.T) {
 		}
 	}
 }
+
+func TestYarnGates(t *testing.T) {
+	const lock = "__metadata:\n  version: 8\n  cacheKey: 10c0\n\n" +
+		"\"a@npm:^1.0.0\":\n  version: 1.0.0\n  resolution: \"a@npm:1.0.0\"\n  checksum: 10c0/aa\n  languageName: node\n  linkType: hard\n\n" +
+		"\"@s/b-linux@npm:2.0.0\":\n  version: 2.0.0\n  resolution: \"@s/b-linux@npm:2.0.0\"\n  conditions: os=linux\n  languageName: node\n  linkType: hard\n\n" +
+		"\"p@workspace:.\":\n  version: 0.0.0-use.local\n  resolution: \"p@workspace:.\"\n  languageName: unknown\n  linkType: soft\n"
+	mk := func(pkg, rc, extra string) string {
+		d := t.TempDir()
+		for n, c := range map[string]string{"package.json": pkg, "yarn.lock": lock + extra, ".yarnrc.yml": rc} {
+			if err := os.WriteFile(filepath.Join(d, n), []byte(c), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return d
+	}
+	good := `{"name": "p", "packageManager": "yarn@4.18.0+sha512.abc"}`
+	_, v, l, err := yarnGates(mk(good, "nodeLinker: node-modules\nenableScripts: false\n", ""), false)
+	if err != nil || v != "4.18.0" || !l.sums["aa"] || len(l.conditional) != 1 || l.conditional[0] != "@s-b-linux-npm-2.0.0-" {
+		t.Fatalf("%v %s %+v", err, v, l)
+	}
+	refused := map[string][3]string{
+		"plugins":        {good, "plugins:\n  - path: x.cjs\n", ""},
+		"yarnPath":       {good, "yarnPath: x.cjs\n", ""},
+		"registry":       {good, "npmRegistryServer: https://example.org\n", ""},
+		"no pin":         {`{"name": "p"}`, "", ""},
+		"yarn 3":         {`{"name": "p", "packageManager": "yarn@3.6.4"}`, "", ""},
+		"workspaces":     {`{"name": "p", "packageManager": "yarn@4.18.0", "workspaces": ["a"]}`, "", ""},
+		"exec":           {good, "", "\n\"c@exec:./c.js\":\n  version: 0.0.0\n  resolution: \"c@exec:./c.js#./c.js::hash=0&locator=p\"\n"},
+		"git":            {good, "", "\n\"d@https://example.org/d.git\":\n  version: 1.0.0\n  resolution: \"d@https://example.org/d.git#commit=0\"\n"},
+		"patch over git": {good, "", "\n\"e@patch:e@x\":\n  version: 1.0.0\n  resolution: \"e@patch:e@https%3A//x#./p.patch\"\n"},
+	}
+	for name, c := range refused {
+		if _, _, _, err := yarnGates(mk(c[0], c[1], c[2]), false); code(err) != codeUnsupported {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	if _, _, _, err := yarnGates(mk(good, "", ""), true); code(err) != codeUnsupported {
+		t.Error("workspaces option accepted")
+	}
+}

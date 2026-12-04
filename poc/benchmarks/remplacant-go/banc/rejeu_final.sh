@@ -57,7 +57,7 @@ python3 -I "$BANC/aretes_gestionnaires.py" "$D/f" "$D/aretes-gest" "$D/aretes-ge
 python3 -I "$BANC/temoins_debrpm.py" "$B" "$R/deb" "$R/rpm" "$D/temoins-debrpm" "$D/temoins-debrpm.txt" | tail -1
 # pièce E par type (pip, Bundler, cargo, yarn 1) et témoins
 bash "$BANC/pieces_e.sh" "$D" | tee "$D/pieces-e.txt"
-# pièce E des types mesurés le 04/12 (Maven, meson, CMake, pnpm 12 : env ; yarn 4 : registre du banc) et témoins
+# pièce E des types mesurés le 04/12 (Maven, meson, CMake, pnpm 12 : env) et témoins
 bash "$BANC/pieces_e_types.sh" "$D" | tee "$D/pieces-e-types.txt"
 # closure à la place de la CLI hermeto dans Konflux : konflux-build-cli 5cc0980d et mobster 4e1b13c1 (tâches mise), le binaire appelé hermeto
 mkdir -p "$D/bin-hermeto" && ln -s "$D/bin/closure" "$D/bin-hermeto/hermeto"
@@ -65,6 +65,8 @@ for f in spdx cyclonedx; do echo "== sample-app $f"; bash "$BANC/konflux_e2e.sh"
 for f in spdx cyclonedx; do echo "== rpm $f"; bash "$BANC/konflux_rpm.sh" "$D/bin-hermeto" "$D/konflux/rpm-$f" $f | grep -vE '^(\[|baseurl|gpgcheck|$)'; done 2>&1 | tee "$D/konflux-rpm.txt"
 bash "$BANC/konflux_maven.sh" "$D/bin-hermeto" "$D/konflux/maven" 2>&1 | tee "$D/konflux-maven.txt"
 bash "$BANC/konflux_pnpm.sh" "$D/bin-hermeto" "$D/konflux/pnpm" 2>&1 | tee "$D/konflux-pnpm.txt"
+bash "$BANC/konflux_yarn.sh" "$D/bin-hermeto" "$D/konflux/yarn" 2>&1 | tee "$D/konflux-yarn.txt"
+bash "$BANC/yarn_canaris.sh" "$D/bin/closure" "$D/konflux/yarn-canaris" 2>&1 | tee "$D/yarn-canaris.txt"
 bash "$BANC/konflux_generic.sh" "$D/bin-hermeto" "$D/konflux/generic" 2>&1 | tee "$D/konflux-generic.txt"
 bash "$BANC/konflux_temoins.sh" "$D/bin-hermeto" "$D/konflux/temoins" 2>&1 | tee "$D/konflux-temoins.txt"
 # SPDX et CycloneDX de toutes les sorties

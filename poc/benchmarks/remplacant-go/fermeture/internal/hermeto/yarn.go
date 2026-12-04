@@ -1,0 +1,353 @@
+package hermeto
+
+import (
+	"context"
+	"crypto/sha512"
+	"encoding/hex"
+	"io"
+	"io/fs"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"time"
+
+	"closure/internal/common"
+	"closure/internal/digest"
+	"closure/internal/environment"
+	"closure/internal/format/jsonstrict"
+	"closure/internal/format/yamlstrict"
+	"closure/internal/value"
+)
+
+// yarn 2+ (Berry) is the one type for which a package manager runs, at prefetch only: owner's decisions of 04/12/2026
+// (« Exécuter yarn », and « il faut s'assurer de bloquer les commandes des paquets tiers »), docs/adr/0009 additif.
+// fetch has already checked every archive (deps/npm) against the registry, the yarn.lock checksum being deferred; yarn then
+// turns them into its cache zips itself and checks each against yarn.lock (the checksum is the zip's sha512, measured), and
+// closure re-checks every zip. No third-party command may run:
+//   - gates before yarn runs at all (even "yarn --version", which reads .yarnrc.yml): yarn.lock protocols npm:, workspace:
+//     and patch: over npm: only (exec: runs a script, git runs the cloned repository's pack, others fetch outside the
+//     closure); .yarnrc.yml keys from an allow-list (no plugins, yarnPath, registries, injectEnvironmentFiles…);
+//     packageManager yarn@4; no workspaces;
+//   - yarn runs on a disposable copy of the sources, with .yarnrc.yml rewritten, an emptied environment and a new HOME,
+//     scripts, builds (--mode skip-build) and constraints off, checksumBehavior throw, and only a loopback registry that
+//     serves the checked archives.
+// Canaries for each vector: ../../../banc/yarn_canaris.sh.
+
+var yarnrcAllowed = map[string]bool{"nodeLinker": true, "nmMode": true, "nmHoistingLimits": true, "nmSelfReferences": true,
+	"pnpMode": true, "pnpFallbackMode": true, "compressionLevel": true, "enableTelemetry": true, "enableScripts": true,
+	"enableGlobalCache": true, "enableImmutableInstalls": true, "enableImmutableCache": true, "enableMirror": true,
+	"defaultSemverRangePrefix": true, "supportedArchitectures": true, "packageExtensions": true, "enableHardenedMode": true,
+	"enableTransparentWorkspaces": true, "logFilters": true, "enableProgressBars": true, "enableColors": true,
+	"enableInlineBuilds": true, "enableMessageNames": true, "preferInteractive": true}
+
+var reYarnVersion = regexp.MustCompile(`^yarn@(4\.[0-9]+\.[0-9]+)(\+sha(?:224|256|384|512)\.[0-9a-f]+)?$`)
+
+// isBerry says whether the yarn.lock of the package is Yarn 2+ (it carries __metadata).
+func isBerry(dir string) bool {
+	b, err := os.ReadFile(filepath.Join(dir, "yarn.lock"))
+	return err == nil && (strings.HasPrefix(string(b), "__metadata:") || strings.Contains(string(b), "\n__metadata:"))
+}
+
+type yarnLock struct {
+	sums        map[string]bool // sha512 of the cache zips (checksum 10c0/<hex>)
+	conditional []string        // zip name prefixes of the conditional entries without checksum
+}
+
+var reLockResolution = regexp.MustCompile(`(?m)^  resolution: "(.*)"$`)
+
+// readYarnLock checks the protocols of every resolution and collects the checksums.
+func readYarnLock(dir string) (*yarnLock, error) {
+	b, err := os.ReadFile(filepath.Join(dir, "yarn.lock"))
+	if err != nil {
+		return nil, fail(codeRejected, "yarn: %v", err)
+	}
+	l := &yarnLock{sums: map[string]bool{}}
+	for _, block := range strings.Split(string(b), "\n\n") {
+		m := reLockResolution.FindStringSubmatch(block)
+		if m == nil {
+			continue
+		}
+		r := m[1]
+		name, rest := splitIdent(r)
+		proto, _, ok := strings.Cut(rest, ":")
+		if !ok {
+			return nil, fail(codeRejected, "yarn: unreadable resolution %s", r)
+		}
+		switch proto {
+		case "npm", "workspace":
+		case "patch":
+			if !strings.Contains(rest, "@npm%3A") {
+				return nil, fail(codeUnsupported, "yarn: %s: patch over a non-npm package is not served", r)
+			}
+		default:
+			return nil, fail(codeUnsupported, "yarn: %s: protocol %s: is not served by closure (only npm:, workspace:, patch: over npm:)", r, proto)
+		}
+		sum := ""
+		for _, line := range strings.Split(block, "\n") {
+			if s, ok := strings.CutPrefix(strings.TrimSpace(line), "checksum: "); ok {
+				_, sum, _ = strings.Cut(s, "/")
+			}
+		}
+		if sum != "" {
+			l.sums[sum] = true
+		} else if proto == "npm" && strings.Contains(block, "\n  conditions: ") {
+			version := strings.TrimPrefix(rest, "npm:")
+			l.conditional = append(l.conditional, strings.ReplaceAll(name, "/", "-")+"-npm-"+version+"-")
+		}
+	}
+	return l, nil
+}
+
+// splitIdent splits "name@rest" where name may be "@scope/name".
+func splitIdent(r string) (string, string) {
+	i := strings.Index(r[min(1, len(r)):], "@")
+	if i < 0 {
+		return r, ""
+	}
+	i += min(1, len(r))
+	return r[:i], r[i+1:]
+}
+
+// yarnGates refuses, before any execution of yarn, what could run third-party code or fetch outside the closure.
+func yarnGates(dir string, workspaces bool) (*value.Object, string, *yarnLock, error) {
+	if workspaces {
+		return nil, "", nil, fail(codeUnsupported, "yarn 2+: the workspaces option is not served by closure")
+	}
+	pj, err := common.Text(filepath.Join(dir, "package.json"))
+	if err != nil {
+		return nil, "", nil, fail(codeRejected, "yarn: %v", err)
+	}
+	v, err := jsonstrict.Unmarshal([]byte(pj))
+	if err != nil {
+		return nil, "", nil, fail(codeRejected, "yarn: package.json: %v", err)
+	}
+	p, _ := v.(*value.Object)
+	if p == nil {
+		return nil, "", nil, fail(codeRejected, "yarn: package.json: object expected")
+	}
+	if p.A("workspaces") {
+		return nil, "", nil, fail(codeUnsupported, "yarn 2+: projects with workspaces are not served by closure")
+	}
+	pm, _ := p.Get("packageManager").(string)
+	m := reYarnVersion.FindStringSubmatch(pm)
+	if m == nil {
+		return nil, "", nil, fail(codeUnsupported, "yarn 2+: package.json must pin yarn 4 in packageManager (found %q)", pm)
+	}
+	rc := value.NewObject()
+	if t, err := common.Text(filepath.Join(dir, ".yarnrc.yml")); err == nil {
+		x, err := yamlstrict.Read(t)
+		if err != nil {
+			return nil, "", nil, fail(codeRejected, "yarn: .yarnrc.yml: %v", err)
+		}
+		if x != nil {
+			o, ok := x.(*value.Object)
+			if !ok {
+				return nil, "", nil, fail(codeRejected, "yarn: .yarnrc.yml: mapping expected")
+			}
+			for _, k := range o.Keys() {
+				if !yarnrcAllowed[k] {
+					return nil, "", nil, fail(codeUnsupported, "yarn: .yarnrc.yml: key %s is not allowed by closure", k)
+				}
+				rc.Add(k, o.Get(k))
+			}
+		}
+	}
+	lock, err := readYarnLock(dir)
+	if err != nil {
+		return nil, "", nil, err
+	}
+	return rc, m[1], lock, nil
+}
+
+// yarnRegistry serves, on a loopback port, the archives of deps/npm of the closure, each re-checked against closure.json.
+func yarnRegistry(output string, log logFunc) (string, func() int, error) {
+	fs, err := environment.ReadClosure(output)
+	if err != nil {
+		return "", nil, err
+	}
+	sha := map[string]string{}
+	for _, f := range fs {
+		if strings.HasPrefix(f.Path, "npm/") {
+			sha[strings.TrimPrefix(f.Path, "npm/")] = f.SHA256
+		}
+	}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return "", nil, err
+	}
+	served := 0
+	srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		p, err := url.PathUnescape(strings.TrimPrefix(r.URL.EscapedPath(), "/"))
+		want, ok := sha[p]
+		if err != nil || !ok || r.Method != http.MethodGet {
+			log("DEBUG", "yarn registry: refused %s", r.URL.Path)
+			http.NotFound(w, r)
+			return
+		}
+		b, err := os.ReadFile(filepath.Join(output, "deps", "npm", filepath.FromSlash(p)))
+		if err != nil || digest.SHA256(b) != want {
+			http.Error(w, "closure: file differs from closure.json", http.StatusInternalServerError)
+			return
+		}
+		served++
+		w.Header().Set("Content-Type", "application/octet-stream")
+		_, _ = w.Write(b)
+	})}
+	go func() { _ = srv.Serve(ln) }()
+	stop := func() int {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = srv.Shutdown(ctx)
+		return served
+	}
+	return "http://" + ln.Addr().String(), stop, nil
+}
+
+// yarnEnviron keeps only what yarn needs: PATH and corepack's settings (to find the pinned yarn); everything else (YARN_*,
+// NODE_OPTIONS, proxies, npm settings) is dropped, and HOME is new.
+func yarnEnviron(home string) []string {
+	r := []string{"HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"), "CI=1"}
+	for _, kv := range os.Environ() {
+		k, _, _ := strings.Cut(kv, "=")
+		if k == "PATH" || strings.HasPrefix(k, "COREPACK_") {
+			r = append(r, kv)
+		}
+	}
+	return r
+}
+
+// runYarn fills <output>/deps/yarn with yarn's cache for the package in dir, then re-checks every zip.
+func runYarn(output, dir string, workspaces bool, log logFunc) error {
+	rc, version, lock, err := yarnGates(dir, workspaces)
+	if err != nil {
+		return err
+	}
+	tmp := filepath.Join(output, ".closure-yarn")
+	defer os.RemoveAll(tmp)
+	src := filepath.Join(tmp, "src")
+	if err := copyTree(dir, src); err != nil {
+		return err
+	}
+	reg, stop, err := yarnRegistry(output, log)
+	if err != nil {
+		return err
+	}
+	served := -1
+	defer func() {
+		if served < 0 {
+			stop()
+		}
+	}()
+	global := filepath.Join(output, "deps", "yarn")
+	for _, kv := range [][2]any{{"enableGlobalCache", true}, {"globalFolder", global}, {"enableMirror", false},
+		{"enableScripts", false}, {"enableConstraintsChecks", false}, {"checksumBehavior", "throw"},
+		{"enableImmutableInstalls", true}, {"enableTelemetry", false}, {"npmRegistryServer", reg},
+		{"unsafeHttpWhitelist", []any{"127.0.0.1"}}, {"enableStrictSsl", true}, {"enableNetwork", true}} {
+		rc.Set(kv[0].(string), kv[1])
+	}
+	if err := os.WriteFile(filepath.Join(src, ".yarnrc.yml"), jsonstrict.Marshal(rc, jsonstrict.Options{Indent: 2}), 0o644); err != nil {
+		return err
+	}
+	home := filepath.Join(tmp, "home")
+	if err := os.MkdirAll(home, 0o755); err != nil {
+		return err
+	}
+	run := func(args ...string) (string, error) {
+		c := exec.Command("yarn", args...)
+		c.Dir, c.Env = src, yarnEnviron(home)
+		out, err := c.CombinedOutput()
+		return string(out), err
+	}
+	out, err := run("--version")
+	if err != nil || strings.TrimSpace(out) != version {
+		return fail(codeRejected, "yarn: version %q, packageManager pins %s (%v)", strings.TrimSpace(out), version, err)
+	}
+	log("INFO", "yarn %s: install --immutable --mode skip-build, registry %s", version, reg)
+	out, err = run("install", "--immutable", "--mode", "skip-build")
+	served = stop()
+	if err != nil {
+		tail := out
+		if len(tail) > 2000 {
+			tail = tail[len(tail)-2000:]
+		}
+		log("ERROR", "%s", tail)
+		return fail(codeRejected, "yarn install failed (%v)", err)
+	}
+	// re-check the cache: every zip has a yarn.lock checksum, or is a conditional entry without one
+	n, cond := 0, 0
+	err = filepath.WalkDir(filepath.Join(global, "cache"), func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() || !strings.HasSuffix(p, ".zip") {
+			return nil
+		}
+		f, err := os.Open(p)
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		h := sha512.New()
+		if _, err := io.Copy(h, f); err != nil {
+			return err
+		}
+		if lock.sums[hex.EncodeToString(h.Sum(nil))] {
+			n++
+			return nil
+		}
+		for _, c := range lock.conditional {
+			if strings.HasPrefix(d.Name(), c) {
+				cond++
+				return nil
+			}
+		}
+		return fail(codeRejected, "yarn: %s matches no yarn.lock checksum", d.Name())
+	})
+	if err != nil {
+		return err
+	}
+	log("INFO", "yarn cache: %d zips equal to yarn.lock, %d conditional without checksum (archive checked by fetch), %d archives served", n, cond, served)
+	return nil
+}
+
+// copyTree copies the package directory, without node_modules nor yarn's own caches and install state.
+func copyTree(from, to string) error {
+	return filepath.WalkDir(from, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(from, p)
+		if rel != "." && (d.Name() == "node_modules" || rel == filepath.Join(".yarn", "cache") || rel == filepath.Join(".yarn", "install-state.gz") || d.Name() == ".git") {
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		t := filepath.Join(to, rel)
+		switch {
+		case d.IsDir():
+			return os.MkdirAll(t, 0o755)
+		case d.Type()&fs.ModeSymlink != 0:
+			return fail(codeUnsupported, "yarn: %s: symbolic links in the package are not copied", rel)
+		case d.Type().IsRegular():
+			b, err := os.ReadFile(p)
+			if err != nil {
+				return err
+			}
+			return os.WriteFile(t, b, 0o644)
+		}
+		return nil
+	})
+}
+
+// yarnVariables are Hermeto's build settings for Yarn 2+ (yarn/main.py, l. 505-514): yarn copies the zips of the mirror
+// (deps/yarn/cache) into the project's cache, checking each against yarn.lock.
+func yarnVariables() [][2]string {
+	return [][2]string{{"YARN_ENABLE_GLOBAL_CACHE", "false"}, {"YARN_ENABLE_IMMUTABLE_CACHE", "false"},
+		{"YARN_ENABLE_MIRROR", "true"}, {"YARN_GLOBAL_FOLDER", Placeholder + "/deps/yarn"}}
+}

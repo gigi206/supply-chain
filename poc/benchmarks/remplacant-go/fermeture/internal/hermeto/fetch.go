@@ -111,6 +111,16 @@ func FetchDeps(req *Request, source, output, sbomType string, settings closure.S
 	for _, f := range used {
 		log("INFO", "supplement read: %s", f)
 	}
+	// yarn 2+: gates before anything runs or is fetched
+	var berry []lockfiles.Package
+	for _, p := range req.Packages {
+		if p.Type == "yarn" && isBerry(filepath.Join(source, p.Path)) {
+			if _, _, _, err := yarnGates(filepath.Join(source, p.Path), p.Options.AWorkspaces); err != nil {
+				return err
+			}
+			berry = append(berry, p)
+		}
+	}
 	opts := closure.Options{Supplement: sup, Wheels: req.Wheels, Settings: settings, Date: date()}
 	opts.Net = network.New(settings.Hosts)
 	if c := os.Getenv("CLOSURE_CACHE"); c != "" {
@@ -140,6 +150,11 @@ func FetchDeps(req *Request, source, output, sbomType string, settings closure.S
 	if err := genericLayout(output); err != nil {
 		return err
 	}
+	for _, p := range berry {
+		if err := runYarn(output, filepath.Join(source, p.Path), p.Options.AWorkspaces, log); err != nil {
+			return err
+		}
+	}
 	summaries, err := rpmRepodata(output)
 	if err != nil {
 		return err
@@ -161,7 +176,7 @@ func FetchDeps(req *Request, source, output, sbomType string, settings closure.S
 	if err := os.WriteFile(filepath.Join(output, "bom.json"), bom, 0o644); err != nil {
 		return err
 	}
-	c, err := prepare(output, source, req)
+	c, err := prepare(output, source, req, len(berry) > 0)
 	if err != nil {
 		return err
 	}
@@ -224,7 +239,7 @@ func rpmRepodata(output string) (map[string]string, error) {
 // prepare runs the tool's env (all families but rpm) into <output>/closure-env and its lockfile injection on copies, then
 // turns every occurrence of the output directory into Placeholder: in variables, and in text files, which become project
 // files written by inject-files. A binary or compressed file holding the output directory refuses the run.
-func prepare(output, source string, req *Request) (BuildConfig, error) {
+func prepare(output, source string, req *Request, berry bool) (BuildConfig, error) {
 	var c BuildConfig
 	c.DNF = req.DNF
 	work := filepath.Join(output, envDir)
@@ -247,6 +262,28 @@ func prepare(output, source string, req *Request) (BuildConfig, error) {
 			return c, fail(codeBase, "variable %s set twice with different values", v[0])
 		}
 		seen[v[0]] = val
+	}
+	if berry {
+		for _, v := range yarnVariables() {
+			if old, ok := seen[v[0]]; ok && old != v[1] {
+				return c, fail(codeBase, "variable %s set twice with different values", v[0])
+			}
+			seen[v[0]] = v[1]
+		}
+		// yarn's cache must not hold the output directory (zips excepted: archives of the packages themselves)
+		err := filepath.WalkDir(filepath.Join(output, "deps", "yarn"), func(p string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() || strings.HasSuffix(p, ".zip") {
+				return err
+			}
+			b, err := os.ReadFile(p)
+			if err == nil && bytes.Contains(b, []byte(output)) {
+				return fail(codeBase, "%s holds the output directory", p)
+			}
+			return err
+		})
+		if err != nil {
+			return c, err
+		}
 	}
 	for k, v := range seen {
 		c.Variables = append(c.Variables, [2]string{k, v})
@@ -309,7 +346,7 @@ func prepare(output, source string, req *Request) (BuildConfig, error) {
 func injectCopies(output, source string, ps []lockfiles.Package) ([][2]string, error) {
 	var sel []lockfiles.Package
 	for _, p := range ps {
-		if p.Type == "npm" || p.Type == "yarn" {
+		if p.Type == "npm" || (p.Type == "yarn" && !isBerry(filepath.Join(source, p.Path))) {
 			sel = append(sel, p)
 		}
 	}
