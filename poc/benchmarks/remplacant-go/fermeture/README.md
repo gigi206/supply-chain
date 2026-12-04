@@ -177,6 +177,12 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   the oracle's French output with the table drawn from the code, `../banc/traduction.py`), and some differ already in French.
 - **xz**: source archives in `.tar.xz` are read (hidden `Cargo.lock` files) with the module's own decoder, as the oracle reads
   them with Python's `lzma`; Debian `data.tar.xz` too. Filters other than LZMA2 (BCJ, delta) are refused.
+- **Local paths of `file` entries** (npm `resolved` `file:`, `./`, `../`; yarn 1; uv `path`; poetry `file`): deliberately
+  unlike the oracle, which takes them unchecked (owner's decision "Oui, corrige-le", 04/12/2026; `../cadrage-chemins-file.md`).
+  The path, relative to its lockfile's directory, must be plain (segments of `[A-Za-z0-9._@+-]`, `.` and `..`; no `~`, `%`,
+  backslash, empty segment or absolute path) and stay in the source root, links followed; otherwise the whole read is
+  refused. Hermeto refuses a path outside the root too (`PathOutsideRoot`) but takes `~`, `%` and backslashes literally.
+  poetry `directory` entries (source `local`) are not covered.
 - **Supplement**: read whole when loaded (an unreadable digest refuses the run), where the oracle refuses the entry concerned.
 - **Part E**: meson reads `deps/meson` as its package cache (`MESON_PACKAGE_CACHE_DIR`, each archive checked by meson against
   the wrap's hashes). CMake: `env` writes `FetchContent_Declare` lines (local file, sha256) into `closure.cmake`; CMake reads

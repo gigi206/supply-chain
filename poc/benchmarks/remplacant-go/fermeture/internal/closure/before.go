@@ -43,6 +43,9 @@ func Read(src string, packages []lockfiles.Package) (Parsed, error) {
 		es := l.Entries
 		for i := range es {
 			es[i].ReadScope = scopeTypes[pk.Type]
+			if err := checkFile(src, pk.Path, es[i]); err != nil {
+				return Parsed{}, err
+			}
 		}
 		if pk.Type == "maven" || pk.Type == "x-maven" {
 			d, err := derivedPoms(es)
@@ -67,6 +70,31 @@ func Read(src string, packages []lockfiles.Package) (Parsed, error) {
 		}
 	}
 	return wasRead, nil
+}
+
+// rePlainSegment: one segment of a plain relative path ("." and ".." included).
+var rePlainSegment = regexp.MustCompile(`^[A-Za-z0-9._@+-]+$`)
+
+// checkFile: an entry of source "file" names a path in the sources, relative to its lockfile's directory (npm resolved, yarn 1,
+// uv path, poetry file); nothing is downloaded or checked for it. Its path must be plain (segments of [A-Za-z0-9._@+-], "." and
+// ".." included: no "~", "%", backslash, empty segment or absolute path, whose reading by the package manager is not guessed),
+// then stay in the source root, links followed. Hermeto refuses a path outside the root (PathOutsideRoot, measured on
+// 04/12/2026); fermer.py does not check it: a deliberate gap from the oracle (owner's decision "Oui, corrige-le", 04/12/2026;
+// cadrage-chemins-file.md). Go's vendor/ (written by the tool) and yarn 2+ zips (confined by their reader) are not concerned.
+func checkFile(src, sub string, e common.Entry) error {
+	if e.Source != "file" || common.A(e.Props, "vendor") || common.Val(e.Form) == common.YarnZip {
+		return nil
+	}
+	p := common.Val(e.URL)
+	for _, s := range strings.Split(p, "/") {
+		if !rePlainSegment.MatchString(s) {
+			return common.Refuse("%s: local path not in a plain relative form: %s", common.Purl(e), pyrepr.Str(p))
+		}
+	}
+	if _, err := common.Within(src, common.Join(sub, p)); err != nil {
+		return common.Refuse("%s: %v", common.Purl(e), err)
+	}
+	return nil
 }
 
 // derivedPoms mirrors the oracle step for derived poms (fermer.py): one entry without a digest per missing .pom of a Maven artifact.

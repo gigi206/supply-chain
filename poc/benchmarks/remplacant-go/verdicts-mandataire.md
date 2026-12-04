@@ -61,8 +61,9 @@ comparaison ne normalisait pas encore `?type=module`. La sortie du rejeu final f
 Un `package-lock.json` déjà réécrit par `inject-files` (`"resolved": "file:///cachi2/output/deps/npm/…"`) est accepté par
 closure : code 0, 475 composants dans le SBOM, **0 fichier vérifié**. Le lecteur npm range tout `resolved` en `file:` comme
 source locale, sans vérifier que le chemin reste dans le projet. Sur le même verrou, Hermeto 0.64.0 refuse (code 3,
-`PathOutsideRoot`). Ce n'est pas corrigé ici : c'est hors du périmètre du mandataire, et `fermer.py`, l'oracle gelé, n'a pas
-été lu sur ce point.
+`PathOutsideRoot`). Ce n'est pas corrigé ici : c'est hors du périmètre du mandataire. `fermer.py`, l'oracle gelé, a ensuite été lu
+sur ce point (non exécuté) : il range ces chemins de même, sans contrôle. *Corrigé depuis, sur décision du propriétaire
+(« Oui, corrige-le ») : [verdicts-chemins-file.md](verdicts-chemins-file.md).*
 
 ## Limites
 

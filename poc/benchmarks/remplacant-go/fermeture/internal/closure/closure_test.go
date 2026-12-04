@@ -110,3 +110,46 @@ func TestNonEmptyOutputRefused(t *testing.T) {
 		t.Fatal("non-empty output accepted")
 	}
 }
+
+// Entries of source "file" (cadrage-chemins-file.md, F3 and F4): plain relative path, then confined to the source root.
+func TestReadFileEntries(t *testing.T) {
+	npmCase := func(t *testing.T, resolved string) error {
+		src := t.TempDir()
+		sub := filepath.Join(src, "sub")
+		os.MkdirAll(sub, 0o755)
+		os.Symlink("/etc", filepath.Join(sub, "lien"))
+		dep := map[string]any{"x": resolved}
+		pj, _ := json.Marshal(map[string]any{"name": "t", "version": "1.0.0", "dependencies": dep})
+		os.WriteFile(filepath.Join(sub, "package.json"), pj, 0o644)
+		lk, _ := json.Marshal(map[string]any{"name": "t", "version": "1.0.0", "lockfileVersion": 3, "requires": true,
+			"packages": map[string]any{"": map[string]any{"name": "t", "version": "1.0.0", "dependencies": dep},
+				"node_modules/x": map[string]any{"version": "1.0.0", "resolved": resolved,
+					"integrity": "sha512-" + strings.Repeat("A", 86) + "=="}}})
+		os.WriteFile(filepath.Join(sub, "package-lock.json"), lk, 0o644)
+		_, err := Read(src, []lockfiles.Package{{Type: "npm", Path: "sub"}})
+		return err
+	}
+	for _, r := range []string{"file:x-1.0.0.tgz", "file:../voisin/x-1.0.0.tgz", "file:./x-1.0.0.tgz"} {
+		if err := npmCase(t, r); err != nil {
+			t.Errorf("%s refused: %v", r, err)
+		}
+	}
+	for _, r := range []string{"file:../../hors/x.tgz", "file:///etc/passwd", "file://hote/x.tgz", "./../../x.tgz", "file:~/x.tgz",
+		"file:%2e%2e/x.tgz", "file:..%2fx.tgz", `file:..\x.tgz`, "file:lien/passwd", "file:a//x.tgz", "file:"} {
+		if err := npmCase(t, r); err == nil {
+			t.Errorf("%s accepted", r)
+		} else if !strings.Contains(err.Error(), "outside the sources") && !strings.Contains(err.Error(), "plain relative form") {
+			t.Errorf("%s refused for another reason: %v", r, err)
+		} else {
+			t.Logf("%s: %v", r, err)
+		}
+	}
+	// uv: a path source outside the root
+	src := t.TempDir()
+	os.MkdirAll(filepath.Join(src, "p"), 0o755)
+	os.WriteFile(filepath.Join(src, "p", "uv.lock"), []byte("version = 1\n\n[[package]]\nname = \"a\"\nversion = \"1.0\"\n"+
+		"source = { path = \"../../hors/a-1.0.tar.gz\" }\nsdist = { hash = \"sha256:"+strings.Repeat("0", 64)+"\" }\n"), 0o644)
+	if _, err := Read(src, []lockfiles.Package{{Type: "uv", Path: "p"}}); err == nil || !strings.Contains(err.Error(), "outside the sources") {
+		t.Errorf("uv path outside the root: %v", err)
+	}
+}

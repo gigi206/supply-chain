@@ -5,7 +5,10 @@
 #              identifiants ne le sont pas : refus ; le mandataire lui-même est mesuré par konflux_mandataire.sh) ;
 #   x-uv     : type x-uv (closure n'écrit aucun réglage uv) ;
 #   cle      : clé inconnue dans l'entrée ;
-#   rpm-alt  : un rpm du cache altéré (le cache n'est pas cru : refus au contrôle du verrou).
+#   rpm-alt  : un rpm du cache altéré (le cache n'est pas cru : refus au contrôle du verrou) ;
+#   npm-injecte : package-lock.json de setup-node aux resolved réécrits en file:///cachi2/output/deps/npm/… (comme après
+#              inject-files ; décision du propriétaire « Oui, corrige-le », 04/12/2026) : chemin hors des sources, refus
+#              (avant : code 0, 475 composants, 0 fichier vérifié).
 # Usage : bash konflux_temoins.sh <dossier contenant l'exécutable hermeto> <dossier de travail neuf>
 set -u
 H=$1; W=$2
@@ -35,3 +38,12 @@ lancer x-uv '[{"type": "x-uv"}]' "$SA" ""
 lancer cle '[{"type": "gomod", "allow_binary": true}]' "$SA" ""
 printf 'closure:\n  hosts:\n  - dl.rockylinux.org\n' > "$W/config.yaml"
 lancer rpm-alt '[{"type": "rpm"}]' "$RC/src" "CLOSURE_CACHE=$W/cache-alt KBC_PD_CONFIG_FILE=$W/config.yaml"
+cp -r "$HOME/.cache/supply-chain-argo-l3/fermetures/reel/npm-setup-node/depot" "$W/src-npm-injecte"
+python3 -I - "$W/src-npm-injecte/package-lock.json" <<'PY'
+import re, sys
+p = sys.argv[1]; t = open(p).read()
+t, n = re.subn(r'"resolved": "https://registry\.npmjs\.org/(?:[^"]*/)?-/([^"/]+)"', r'"resolved": "file:///cachi2/output/deps/npm/\1"', t)
+assert n > 400, n
+open(p, "w").write(t)
+PY
+lancer npm-injecte '[{"type": "npm"}]' "$W/src-npm-injecte" ""
