@@ -272,3 +272,9 @@ J1 a tourné sur « Lance J1 », en lecture seule ; verdicts et erratum dans [j1
 **Mots du propriétaire**, tels quels : « Go = un seul binaire et plus rapide / Pourquoi python et pas rust ou go ? / Et hermeto ne gère pas les licences, ni les arretes des sbom, ni leur type, etc » ; puis « en gros quel langage est le mieux à meme de remplir la tache pour le remplacement de hermeto ? ».
 
 **Recommandation révisée : Go**, détaillée dans l'additif de même heure de l'ADR 0009 (bibliothèques standard de Go et de Rust relevées, prix en pièces comptées, `fermer.py` gardé comme oracle gelé, comparateurs repris tels quels). La recommandation Python donnée en séance n'est plus tenue. « Plus rapide » n'est pas mesuré. Restent ouverts : « ou autre » (bibliothèques tierces), « comme le fait Hermeto » (résultat ou méthode), qui construit l'image du binaire. Le titre « écrit en Go » de ce cadrage redevient exact.
+
+## Additif du 2026-12-04T00:05:08Z : bibliothèques admises, état en vigueur
+
+**Mots du propriétaire**, tels quels : « donc go te semble plus pertinent ? oui tierces admises ». Détail dans l'additif de 00:02:57Z de l'ADR 0009, corrigé ici sur deux points : aucune bibliothèque TOML ni YAML n'est choisie ni lue (N) ; `encoding/json` de Go 1.24.7 accepte les clés en double (testé), donc ce refus de `fermer.py` reste à écrire.
+
+**L'état consolidé** est dans [etat-en-vigueur.md](etat-en-vigueur.md). Il remplace pour la suite les sections de ce cadrage que les additifs ont contredites, sans rien effacer. Il est proposé, **non validé**.

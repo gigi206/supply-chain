@@ -1,0 +1,92 @@
+# Remplaçant de Hermeto : état en vigueur, à valider
+
+**Rédigé** à partir de 2026-12-04T00:05:08Z (`date -u`). **Statut** : proposé au propriétaire, **non validé**. Aucune ligne de code de l'outil avant sa validation.
+
+Ce texte **remplace**, pour la suite, les sections du [cadrage](README.md) que les additifs ont contredites (sections 1 à 9 et additifs du 03/12 au 04/12). Il n'efface rien : le cadrage, ses additifs, l'[ADR 0009](../../../docs/adr/0009-remplacant-hermeto-go.md) et les [verdicts de J1](j1-verdicts.md) restent tels quels, comme historique.
+
+## 1. But (mots du propriétaire, dans l'ordre)
+
+- « faire mieux que hermeto : ne pas être bloquer sur les langages qu'ils ne sait pas gérer ; générer les sbom avec les arretes, etc et préciser si c'est depenances de build, de tests, de run, etc et avoir les licences » ;
+- « pouvoir générer en SPDX ou CycloneDX » ;
+- « on developpe dans un langage qui télécharge les dépendances comme le fait hermeto et génère les depndances comme le fait hermeto ; on utilise pas syft ou autre » ; puis « tierces admises » (bibliothèques) ;
+- « Go = un seul binaire et plus rapide ».
+
+**Hermeto reste la référence et le repli en service** (décision du 27/11, non touchée) tant que l'outil n'a pas tenu ses témoins.
+
+## 2. Décision proposée (ADR 0009, à trancher)
+
+- **Option O3, en Go**. O1 (Hermeto + contrôles) et O2 (générateurs ou lecteurs tiers) sont écartées par les mots du propriétaire ; O4 (dégel du Python) n'est plus recommandée : elle ne remplit pas « un seul binaire ».
+- **`fermer.py` reste gelé** (empreinte `2c396824`) et sert d'**oracle** pour la pièce R. La lettre du gel tient.
+- **Le critère du 27/11** (« si c'est pour au final réécrire hermeto ») est levé par l'acceptation écrite de cet état, pas avant.
+- **Ce qui reste propre à Go** face à Rust, une fois les bibliothèques admises : `golang.org/x/mod` de l'équipe Go (règles des zips de modules, `go.mod`, chemins), `go/build` et `go/parser` en standard (portée test ou exécution des modules Go sans lancer go), le précédent de l'attesteur (ADR 0008), la préférence du propriétaire. Rust n'est pas lu au-delà de sa bibliothèque standard et de quatre recherches sur crates.io. « Plus rapide » n'est pas mesuré.
+
+## 3. Trois pièces
+
+| Pièce | Ce qu'elle fait | Existant | Oracle de banc |
+|---|---|---|---|
+| **R** : récupérer et contrôler | lire le verrou, télécharger, contrôler chaque fichier contre le verrou, écrire la fermeture dans la forme que consomment la 05 et la 06 (Go en `cache/download`, npm à plat) | `fermer.py` (Python, 19 lecteurs, 177 refus tenus) : à porter | `fermer.py` lui-même, par `empreintes.py`, `comparer_fermetures.py`, `comparer_boms.py` (n'importent pas `fermer.py`, repris tels quels) |
+| **S** : SBOM | composants, **arêtes**, **portée** quand elle est lisible, **licences déclarées**, empreintes contrôlées ; SPDX 2.3 et CycloneDX 1.6 | aucun : Hermeto n'écrit ni arête, ni licence, ni type d'arête | **aucun dans l'outil**. Les SBOM des générateurs déjà mesurés (Go : 368 composants, 2 697 arêtes ; yarn 4 : 661, 1 688) pourraient servir de témoins de banc, hors de l'outil, si l'exclusion « syft ou autre » ne couvre pas le banc (question 3) |
+| **E** : environnement de construction | variables et fichiers réécrits pour que la construction hors réseau trouve la fermeture (ce que font `generate-env` et `inject-files` de Hermeto) | `--deballer` de `fermer.py` (git seul) ; pour Go, la règle de la plateforme : fermeture en `GOPROXY` en lecture seule, caches neufs | les consommateurs de la 05 et de la 06 |
+
+**Aucun outil tiers n'est lancé** par S ni par E : ni générateur, ni gestionnaire de paquets. Exceptions possibles, à trancher type par type (question 2) : yarn 4 (checksum du zip fabriqué par yarn) et ce qui n'est lisible qu'en évaluant un fichier du projet (`Gemfile`).
+
+## 4. Types, dans l'ordre
+
+1. **Service d'abord** : `gomod` et `npm`, ceux qu'appellent les tâches de la 08 et de la 06.
+2. **Puis Hermeto** : pnpm, yarn 1, yarn 4, cargo, pip, uv, bundler, Maven, generic.
+3. **Puis au-delà** (« ne pas être bloqué », première lecture) : les 9 formats que `fermer.py` lit déjà hors de Hermeto (composer, conan, meson, cmake, sous-modules git, poetry, pipfile, gradle, nuget).
+4. **Repli** (seconde lecture) : un format `generic` étendu, qui porte PURL, version, licence et portée.
+5. **rpm** : selon la question 4.
+
+## 5. Ce que S peut promettre, par type (J1, corpus de Hermeto)
+
+| Type | Arêtes depuis le verrou | Portée | Licences déclarées |
+|---|---|---|---|
+| npm | oui (résolution des `node_modules`) | **au verrou** : développement, optionnel, pair | `license` dans 81 entrées sur 441 ; sinon `package.json` de chaque archive contrôlée |
+| pnpm | oui (`importers`, `snapshots`) | **au verrou** pour les directes de chaque `importer` | `package.json` des archives |
+| yarn 1 | oui | absente du verrou ; où elle se trouve : N | `package.json` des archives |
+| yarn 4 | oui, avec deux règles de yarn hors du verrou (patchs intégrés, `resolutions`) | absente du verrou : N | `package.json` des archives |
+| cargo | oui | absente du verrou : N | `Cargo.toml` des `.crate` |
+| uv | oui | non tranché (aucun groupe dans le corpus) | métadonnées des roues et sdists |
+| pip | **non** : le verrou n'a pas de graphe ; `Requires-Dist` des métadonnées, marqueurs à évaluer (N) | construction par `requirements-build.txt` seulement | métadonnées des paquets |
+| bundler | N (J1 n'a relevé que les sections ; les `specs` ne sont pas lues) | absente du verrou ; les groupes sont dans le `Gemfile`, du code Ruby | `metadata.gz` des `.gem` |
+| Maven | N (`lockfile.json`, structure non lue en détail) | **au verrou** : `compile`, `runtime`, `test`, `provided` | POM, parents hors verrou |
+| gomod | `go.mod` des modules (N) | absente ; test ou exécution par `go/build` (N) | **aucune déclarée** : détectées seulement, ce qui relève de la 13b, en attente |
+| generic | aucune | à porter dans le format étendu | à porter dans le format étendu |
+
+**Pas de promesse « build, test, run » en bloc** : build et test ne sont distingués aujourd'hui que par Maven (`test`) et par le fichier à part de pip.
+
+**Licences de Go** : sans `cyclonedx-gomod` (outil écarté) et sans la 13b (en attente), `gomod` n'aura aucune licence. C'est un manque face à « avoir les licences ».
+
+## 6. Formats et bibliothèques (à choisir, rien n'est lu en détail)
+
+| Usage | Candidat relevé | Version | Licence | Note |
+|---|---|---|---|---|
+| modules Go | `golang.org/x/mod` | v0.43.0 | BSD-3-Clause | 1 `require` |
+| SPDX | `spdx/tools-golang` | v0.5.7 (12/01/2026) | code : Apache-2.0 **ou** GPL-2.0-or-later, au choix ; documentation : CC-BY-4.0 | SPDX 2.1 à 2.3 ; pas de SPDX 3 à l'étiquette |
+| CycloneDX | `CycloneDX/cyclonedx-go` | v0.12.0 | Apache-2.0 | 4 `require` directs, 5 indirects ; défaut 1.7, écrire le 1.6 |
+| PURL | `package-url/packageurl-go` | v0.1.7 | MIT | — |
+| TOML, YAML | **à choisir (N)** | — | — | refus des ancres, alias et clés en double à vérifier ou à écrire |
+| JSON | `encoding/json` (standard) | go 1.24.7 | — | **accepte les clés en double** (testé le 04/12 : la dernière valeur gagne) ; le refus de `fermer.py` (`commun.py`, l. 82 à 95) reste à écrire |
+
+**SPDX 2.3** porte le type d'arête (`BUILD_`, `TEST_`, `RUNTIME_`, `DEV_DEPENDENCY_OF`…) ; **CycloneDX 1.6** ne porte la portée que par composant. Lecture de SPDX 2.3 par Grype 0.104.1 : N.
+
+**Fermeture propre à l'outil** : avec des bibliothèques tierces, l'outil a ses propres dépendances. Il lui faut une fermeture contrôlée pour se construire hors réseau (`go.sum` et `vendor/` relus, ou fermeture produite par la plateforme), sans dépendre de lui-même au premier passage.
+
+## 7. Questions ouvertes, et ce que chacune change
+
+1. **Retenez-vous O3 en Go, et validez-vous cet état ?** Lève par écrit le critère du 27/11 ; ouvre la rédaction des prédictions du prototype, puis son code.
+2. **« comme le fait Hermeto » : même résultat ou même méthode ?** Méthode : l'outil lance go, cargo ou yarn (classe 4, plus un seul binaire). Résultat : il ne lance rien, et yarn 4 demande de refaire le zip de yarn ou de croire le registre.
+3. **L'exclusion « syft ou autre » couvre-t-elle aussi le banc ?** Sinon, les SBOM des générateurs servent d'oracle à la pièce S.
+4. **rpm** : dans l'outil, ou laissé aux chaînes de la 05 et de la 06 (décision du 27/11) ? Le verrou porte `sourcerpm`.
+5. **« ne pas être bloqué »** : plus de formats (ordre 3), repli `generic` étendu (ordre 4), ou les deux.
+6. **yarn 4** : registre, yarn lancé, ou zip refait.
+7. **Qui construit l'image du binaire** : la chaîne de la plateforme ou Nix ; et d'où vient la chaîne Go (nixpkgs, avec la parade `hashedMirrors = []` des constats M2 et DC1, ou autre).
+8. **Ce que le verrou ne porte pas** (entrées sans empreinte : 8 npm sans `integrity` et 71 en sha1 seul dans le corpus) : refus, ou complément relu, type par type.
+9. **Journaux qui recopient du code GPL de Hermeto** (`j1-hermeto-extraits-1`, section Hermeto de `j1-releve-*`) : les garder, les réduire ou les sortir avant toute poussée.
+
+## 8. Ensuite, si l'état est validé
+
+- prédictions du prototype, écrites avant sa première mesure ;
+- prototype sur les types du service (`gomod`, npm), comparé à `fermer.py` par les comparateurs existants, avec les témoins négatifs de la section 6 du cadrage ;
+- aucun déploiement ni signature sans accord par jalon.

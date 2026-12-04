@@ -146,6 +146,6 @@ Le propriétaire précise le but (mots tels quels dans l'additif du cadrage) : f
   - `go/build` et `go/parser` en standard : la séparation test et exécution des modules Go (l. 3600 du README des fermetures) se lit sans lancer go ;
   - le précédent de l'attesteur ; la préférence du propriétaire.
 - **Formats** : `spdx/tools-golang` v0.5.7 couvre SPDX 2.1 à 2.3 (`spdx/v2/v2_1`, `v2_2`, `v2_3`), qui portent le type d'arête ; SPDX 3 n'y est pas à l'étiquette ; `cyclonedx-go` v0.12.0 écrit le 1.6.
-- **Prix** : TOML, YAML et h1 ne sont plus à écrire. Reste le port de la pièce R (3 071 lignes, 19 lecteurs, 177 refus) et l'écriture de S et E.
+- **Prix** : TOML, YAML et h1 ne sont plus à écrire *(corrigé à 00:05:08Z : aucune bibliothèque TOML ni YAML n'est choisie ni lue, N ; `encoding/json` accepte les clés en double, testé, donc ce refus reste à écrire ; licence de `spdx/tools-golang` lue : code sous Apache-2.0 ou GPL-2.0-or-later, au choix ; état consolidé : `poc/benchmarks/remplacant-go/etat-en-vigueur.md`)*. Reste le port de la pièce R (3 071 lignes, 19 lecteurs, 177 refus) et l'écriture de S et E.
 - **Nouvelle contrainte** : l'outil a ses propres dépendances. Il lui faut une fermeture contrôlée pour se construire hors réseau (`go.sum` et dossier `vendor/` relu, ou fermeture produite par la plateforme), sans dépendre de lui-même au premier passage.
 - **Toujours ouvert** : « comme le fait Hermeto » (résultat ou méthode) ; qui construit l'image ; « plus rapide » non mesuré.
