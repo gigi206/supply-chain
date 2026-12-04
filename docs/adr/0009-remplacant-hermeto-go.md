@@ -230,3 +230,20 @@ Détail : [cadrage-file-racine.md](../../poc/benchmarks/remplacant-go/cadrage-fi
 *Validation du 2026-12-04 (relevé à 23:13:22Z)* : « Je valide », en réponse à « Tu valides les deux choix de session des
 entrées file ? ». Choix validés : un dossier qui porte une empreinte est refusé ; les empreintes faibles sont vérifiées, sans
 en exiger une forte. Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-04T23:52:09Z : entrées `local` confinées aux sources
+
+**Décision du propriétaire** : « Entrées local » (relevé à 23:16:27Z).
+
+**Mesuré avant code** : closure admettait un chemin `local` hors des sources pour uv (`editable`, `directory`, `virtual`),
+poetry `directory`, Pipfile `path`, composer `path` et bundler `PATH`, façade comprise pour bundler (code 0). Hermeto
+0.64.0 le refuse pour x-uv et bundler. npm, pnpm et yarn 1 le refusaient déjà.
+
+**Effet** : pour ces cinq types, une entrée `local` qui porte un chemin passe la forme et le confinement des entrées
+`file`, avec les mêmes messages. `.` reste admis ; un chemin vide ou absolu est refusé. Un refus refuse toute la lecture :
+code 5 par la façade. L'existence n'est pas contrôlée.
+
+**Écarts** : l'oracle ne contrôle rien. Hermeto admet le chemin vide, que closure refuse.
+
+Détail : [cadrage-local-racine.md](../../poc/benchmarks/remplacant-go/cadrage-local-racine.md) et
+[verdicts-local-racine.md](../../poc/benchmarks/remplacant-go/verdicts-local-racine.md). Statut inchangé : **Proposé**.
