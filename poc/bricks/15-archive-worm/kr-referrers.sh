@@ -35,6 +35,7 @@ etape_liste() {
 }
 
 etape_manifestes() {
+  # passage 1 : la dernière expression de jq n'était pas entre parenthèses, la virgule liait plus fort que le tube (erreur jq)
   local d k=0
   for d in $(jq -r '(.referrers // .manifests // [])[].digest' "$T/ref-index.json" "$T/ref-amd64.json"); do
     k=$((k + 1))
@@ -43,7 +44,7 @@ etape_manifestes() {
     jq -r '"  type de média : \(.mediaType // "-") ; type d'"'"'artefact : \(.artifactType // "-") ; configuration : \(.config.mediaType // "-")",
            "  sujet : \(.subject.digest // "aucun") (\(.subject.mediaType // "-"))",
            "  clés d'"'"'annotations : \(.annotations // {} | keys | join(", "))",
-           (.layers // [])[] | "  couche : \(.mediaType) ; \(.size) octets ; \(.digest) ; clés d'"'"'annotations : \(.annotations // {} | keys | join(", "))"' \
+           ((.layers // [])[] | "  couche : \(.mediaType) ; \(.size) octets ; \(.digest) ; clés d'"'"'annotations : \(.annotations // {} | keys | join(", "))")' \
       "$T/manifeste-${d#sha256:}.json"
   done
   echo "manifestes lus : $k"

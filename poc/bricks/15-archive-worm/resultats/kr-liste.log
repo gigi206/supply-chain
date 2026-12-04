@@ -1,0 +1,10 @@
+# kr-referrers.sh liste, 2026-12-04T19:46:11Z
+## referrers de index (sha256:3956e9b95a3c1803e5ae5db12d28b61f937faba753fcc50c3d068e08a1f0ecbe)
+  sha256:caadf4faf870f1ad245b3a75b127a1749446716828325bf47af9f1ab3a08c9bf	application/vnd.dev.sigstore.bundle.v0.3+json	application/vnd.oci.image.manifest.v1+json	894 octets
+  sha256:ee9e09db49ee7c2cc8225e76b7d675e208a469512a91917be80a27c10d10983d	application/vnd.dev.sigstore.bundle.v0.3+json	application/vnd.oci.image.manifest.v1+json	894 octets
+  total : 2
+## referrers de amd64 (sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc)
+  sha256:0e728dcc7853a2cba9703319c91a4854758ad9083525ca34c3d412dd8f3a251e	application/vnd.dev.sigstore.bundle.v0.3+json	application/vnd.oci.image.manifest.v1+json	890 octets
+  sha256:dd20667b6aa8a7c808b36640d4628daa473a502179bf23a2ad6acb845f46f2f3	application/vnd.dev.sigstore.bundle.v0.3+json	application/vnd.oci.image.manifest.v1+json	890 octets
+  total : 2
+# fin liste, 2026-12-04T19:46:13Z

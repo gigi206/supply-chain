@@ -1,0 +1,11 @@
+# kr-referrers.sh manifestes, 2026-12-04T19:46:13Z
+## referrer sha256:caadf4faf870f1ad245b3a75b127a1749446716828325bf47af9f1ab3a08c9bf (sha256 du fichier lu : caadf4faf870f1ad245b3a75b127a1749446716828325bf47af9f1ab3a08c9bf)
+jq: error (at ~/.cache/supply-chain-poc/15/kr/manifeste-caadf4faf870f1ad245b3a75b127a1749446716828325bf47af9f1ab3a08c9bf.json:0): Cannot index string with string "annotations"
+## referrer sha256:ee9e09db49ee7c2cc8225e76b7d675e208a469512a91917be80a27c10d10983d (sha256 du fichier lu : ee9e09db49ee7c2cc8225e76b7d675e208a469512a91917be80a27c10d10983d)
+jq: error (at ~/.cache/supply-chain-poc/15/kr/manifeste-ee9e09db49ee7c2cc8225e76b7d675e208a469512a91917be80a27c10d10983d.json:0): Cannot index string with string "annotations"
+## referrer sha256:0e728dcc7853a2cba9703319c91a4854758ad9083525ca34c3d412dd8f3a251e (sha256 du fichier lu : 0e728dcc7853a2cba9703319c91a4854758ad9083525ca34c3d412dd8f3a251e)
+jq: error (at ~/.cache/supply-chain-poc/15/kr/manifeste-0e728dcc7853a2cba9703319c91a4854758ad9083525ca34c3d412dd8f3a251e.json:0): Cannot index string with string "annotations"
+## referrer sha256:dd20667b6aa8a7c808b36640d4628daa473a502179bf23a2ad6acb845f46f2f3 (sha256 du fichier lu : dd20667b6aa8a7c808b36640d4628daa473a502179bf23a2ad6acb845f46f2f3)
+jq: error (at ~/.cache/supply-chain-poc/15/kr/manifeste-dd20667b6aa8a7c808b36640d4628daa473a502179bf23a2ad6acb845f46f2f3.json:0): Cannot index string with string "annotations"
+manifestes lus : 4
+# fin manifestes, 2026-12-04T19:46:15Z

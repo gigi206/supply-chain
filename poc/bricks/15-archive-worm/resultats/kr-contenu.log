@@ -1,0 +1,34 @@
+# kr-referrers.sh contenu, 2026-12-04T19:46:15Z
+## manifeste-0e728dcc7853a2cba9703319c91a4854758ad9083525ca34c3d412dd8f3a251e
+  couche application/vnd.dev.sigstore.bundle.v0.3+json (10415 octets), sha256 relu 407bcd6cc9e5db09df7bebf2913f277c1e2c691fb1e4cd74189ea6ed4a45bc97 (attendu 407bcd6cc9e5db09df7bebf2913f277c1e2c691fb1e4cd74189ea6ed4a45bc97)
+    bundle : application/vnd.dev.sigstore.bundle.v0.3+json ; contenu : DSSE, application/vnd.in-toto+json
+    matériel : certificate, timestampVerificationData, tlogEntries ; entrées du journal de transparence : 1
+    énoncé : https://in-toto.io/Statement/v1 ; prédicat : https://sigstore.dev/cosign/sign/v1 ; sujets : -@sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc
+    certificat : SAN URI:https://github.com/rook/rook/.github/workflows/push-build.yaml@refs/tags/v1.21.3 ; émetteur du certificat : O=sigstore.dev, CN=sigstore-intermediate
+[ligne masquée : motif jeton|token]
+    validité : notBefore=Nov 24 18:23:30 2026 GMT notAfter=Nov 24 18:33:30 2026 GMT 
+## manifeste-caadf4faf870f1ad245b3a75b127a1749446716828325bf47af9f1ab3a08c9bf
+  couche application/vnd.dev.sigstore.bundle.v0.3+json (10463 octets), sha256 relu f1788eed6a14d5d4d277d3ee94ec8883352493de4d97d5b8646aacaff499f096 (attendu f1788eed6a14d5d4d277d3ee94ec8883352493de4d97d5b8646aacaff499f096)
+    bundle : application/vnd.dev.sigstore.bundle.v0.3+json ; contenu : DSSE, application/vnd.in-toto+json
+    matériel : certificate, timestampVerificationData, tlogEntries ; entrées du journal de transparence : 1
+    énoncé : https://in-toto.io/Statement/v1 ; prédicat : https://sigstore.dev/cosign/sign/v1 ; sujets : -@sha256:3956e9b95a3c1803e5ae5db12d28b61f937faba753fcc50c3d068e08a1f0ecbe
+    certificat : SAN URI:https://github.com/rook/rook/.github/workflows/push-build.yaml@refs/tags/v1.21.3 ; émetteur du certificat : O=sigstore.dev, CN=sigstore-intermediate
+[ligne masquée : motif jeton|token]
+    validité : notBefore=Nov 24 18:24:42 2026 GMT notAfter=Nov 24 18:34:42 2026 GMT 
+## manifeste-dd20667b6aa8a7c808b36640d4628daa473a502179bf23a2ad6acb845f46f2f3
+  couche application/vnd.dev.sigstore.bundle.v0.3+json (10363 octets), sha256 relu f9ae3309b467c713087a69f344ed3d9d791662bb8d681dcaa23c2b13abcd0a60 (attendu f9ae3309b467c713087a69f344ed3d9d791662bb8d681dcaa23c2b13abcd0a60)
+    bundle : application/vnd.dev.sigstore.bundle.v0.3+json ; contenu : DSSE, application/vnd.in-toto+json
+    matériel : certificate, timestampVerificationData, tlogEntries ; entrées du journal de transparence : 1
+    énoncé : https://in-toto.io/Statement/v1 ; prédicat : https://sigstore.dev/cosign/sign/v1 ; sujets : -@sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc
+    certificat : SAN URI:https://github.com/rook/rook/.github/workflows/push-build.yaml@refs/tags/v1.21.3 ; émetteur du certificat : O=sigstore.dev, CN=sigstore-intermediate
+[ligne masquée : motif jeton|token]
+    validité : notBefore=Nov 24 18:23:35 2026 GMT notAfter=Nov 24 18:33:35 2026 GMT 
+## manifeste-ee9e09db49ee7c2cc8225e76b7d675e208a469512a91917be80a27c10d10983d
+  couche application/vnd.dev.sigstore.bundle.v0.3+json (10179 octets), sha256 relu d798de429b80caa7b5d1a817349b78a490d84df0481a60f36a6b870755b332b7 (attendu d798de429b80caa7b5d1a817349b78a490d84df0481a60f36a6b870755b332b7)
+    bundle : application/vnd.dev.sigstore.bundle.v0.3+json ; contenu : DSSE, application/vnd.in-toto+json
+    matériel : certificate, timestampVerificationData, tlogEntries ; entrées du journal de transparence : 1
+    énoncé : https://in-toto.io/Statement/v1 ; prédicat : https://sigstore.dev/cosign/sign/v1 ; sujets : -@sha256:3956e9b95a3c1803e5ae5db12d28b61f937faba753fcc50c3d068e08a1f0ecbe
+    certificat : SAN URI:https://github.com/rook/rook/.github/workflows/push-build.yaml@refs/tags/v1.21.3 ; émetteur du certificat : O=sigstore.dev, CN=sigstore-intermediate
+[ligne masquée : motif jeton|token]
+    validité : notBefore=Nov 24 18:24:46 2026 GMT notAfter=Nov 24 18:34:46 2026 GMT 
+# fin contenu, 2026-12-04T19:46:19Z
