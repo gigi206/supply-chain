@@ -475,19 +475,42 @@ Passage le 04/12 de 12:51:00Z à 12:51:47Z, quatre étapes au code 0, par [`j10-
 - **Accès** : politique `trace-signature`, secret de service orphelin de 72 h (fin au plus tard le 2026-12-07T12:51:09Z), dans `17/secrets`. 2 essais acceptés, 12 refusés, dont les signatures avec les cinq clés en service. Une signature d'essai d'un texte fixe est vérifiée par `openssl`.
 - **Audit** : le fichier d'audit du pod cite la clé (16 lignes), la signature (2) et la politique (33). Au premier passage, la requête de G2 (`{job=~".+"}`) rendait zéro dans Loki, et j'en avais conclu à une absence. Le [complément](resultats/j10-audit-2.log) montre que ce sélecteur ne voit aucune ligne du pod : sous `{espace="openbao", pod="openbao-0"}`, Loki compte 16, 2 et 33 lignes, les comptes du fichier. **L'audit de `trace` est consultable dans Grafana.** La réserve de `lien` (G2) vient de la même requête : elle pourrait être un effet du sélecteur (lu, non mesuré), et c'est à toi de dire si on la requalifie.
 - **Effort au 04/12 à 12:55:24Z** : 8 h 34 min 43 s au [chrono](resultats/chrono.tsv), pour 1,5 pw estimées, avec la règle de la section « Effort » (un seul écart exclu, la nuit du 04/12 de 00:06:06Z à 08:18:29Z). Ce total compte deux attentes de réponse de moins d'une heure. Aucune conversion des pw en heures n'est lue.
-- **Échéance du secret** : 2026-12-07T12:51:09Z. Passé cette date, J11 demanderait un nouveau secret, donc un nouvel accord.
-- **Suite** : J11, la signature du prédicat par `cosign attest-blob --key hashivault://trace`, puis la révocation du secret et la suppression de la clé, sur accord. Les prédictions de J11 sont écrites avant la question ([`j11-predictions.md`](resultats/j11-predictions.md), U1 à U15, conditionnelles aux valeurs de `hostID`, `type` et `event`).
+- **Échéance du secret** : 2026-12-07T12:51:09Z. Passé cette date, J11 demanderait un nouveau secret, donc un nouvel accord. *Sans objet depuis J11 : secret révoqué le 04/12.*
+- **Suite** (*fait : voir J11*) : J11, la signature du prédicat par `cosign attest-blob --key hashivault://trace`, puis la révocation du secret et la suppression de la clé, sur accord. Les prédictions de J11 sont écrites avant la question ([`j11-predictions.md`](resultats/j11-predictions.md), U1 à U15, conditionnelles aux valeurs de `hostID`, `type` et `event`).
 
 ## J11 : signature de la trace, révocation du secret et suppression de la clé (« Lance J11 (Recommandé) », réponse du propriétaire à 2026-12-04T14:00:04Z)
 
 Passages le 04/12 de 14:04:03Z à 14:05:11Z, tous au code 0, par [`j11-trace.sh`](j11-trace.sh) (commité avant le passage, `8d5d8527`). **U1 à U15 tenues** ([prédictions et résultats](resultats/j11-predictions.md)). Valeurs de `hostID`, `type` et `event` acceptées telles quelles.
 - **Trace signée** : le prédicat `runtime-trace` v0.2 de J9 est signé par `cosign attest-blob --key hashivault://trace`, à travers une redirection de port fermée après ; sujet `j9-sujet.txt` (`3c1d9f28…`) ; [enveloppe](resultats/j11-trace.bundle.json) (bundle v0.3, clé publique seule, sans journal de transparence, sha256 `67479f55…`) et [énoncé décodé](resultats/j11-enonce.json) commités en `67737feb`, avant toute révocation.
 - **Vérification** : hors réseau, par la clé publique commitée (`Verified OK`) ; prédicat égal en JSON à celui du convertisseur ; quatre témoins refusés (autre clé, prédicat altéré, autre entrée, autre type).
-- **Secret** : révoqué par lui-même (première révocation de soi mesurée) ; lecture refusée ensuite (403), accesseur invalide ; fichiers effacés. `tools/secrets-depot.sh` passe de 58 à 57 motifs : il lisait bien le secret `trace`.
-- **Clé** : `deletion_allowed=true` puis suppression par root, au premier essai ; cinq clés Transit inchangées, comme avant J10 ; la politique `trace-signature` reste, sans clé ni secret. Après la suppression, l'enveloppe se vérifie toujours par la clé publique commitée.
+- **Secret** : révoqué par lui-même (première fois pour un secret orphelin posé par root, modèle `lien` ; la 07a la mesurait déjà pour ses rôles) ; lecture refusée ensuite (403), accesseur invalide ; fichiers effacés. `tools/secrets-depot.sh` passe de 58 à 57 motifs : il lisait bien le secret `trace`.
+- **Clé** : `deletion_allowed=true` puis suppression par root, au premier essai (première suppression de clé Transit dans l'OpenBao en service) ; cinq clés Transit inchangées, comme avant J10 ; la politique `trace-signature` reste, sans clé ni secret. Après la suppression, l'enveloppe se vérifie toujours par la clé publique commitée.
 - **Audit** : sous le sélecteur du pod, Loki compte 16, 2 et 8 lignes pour la clé, la signature et la politique depuis le début de J11, les écarts exacts du fichier d'audit : consultable dans Grafana.
 - **Effort au 04/12 à 14:05:39Z** : 9 h 44 min 58 s au [chrono](resultats/chrono.tsv), pour 1,5 pw estimées, avec la règle de la section « Effort » (un seul écart exclu, la nuit du 04/12). Les heures de la rédaction des prédictions, de la réponse et de deux commits sont inscrites au chrono après coup, depuis des mesures. Aucune conversion des pw en heures n'est lue.
 - **Seuil** « Trace Tetragon `runtime-trace` signée » : atteint par la voie 1, avec la réserve « la trace n'est pas celle d'un build » (pod d'essai, rien en service). La clôture est au propriétaire.
+
+## Bilan proposé pour la clôture (aucune décision inscrite)
+
+**Seuil du tableau** (docs/03, ligne 137) : « Trace Tetragon `runtime-trace` signée ». Atteint à la lettre par J11, par la voie 1 retenue avec sa réserve.
+
+**Points 3 à 8 du cadrage** (lecture de la session) :
+- **3, contenu** : couvert pour l'essai : exécutions et connexions du seul conteneur témoin, parent gardé seulement s'il est observé, sujet = un fichier produit par le témoin. Les accès aux fichiers ne sont pas tracés ; aucun lien avec la provenance de Chains (réserve).
+- **4, signée hors du build** : couvert. Convertisseur à nous ; signature sur l'hôte d'administration par la clé Transit `trace` (additif à l'ADR 0003) ; enveloppe en fichier dans `resultats/`, pas dans Zot. L'agent qui observe reste dans la VM du build (limite de tête).
+- **5, ce qu'une trace prouve** : un témoin positif existe (marqueurs A et B, deux `nc` vus, J9) ; mais le parent est faux pour les processus nés avant l'agent, et l'agent est falsifiable depuis le pod (réserves).
+- **6, couverture** : **non couvert**. Aucune tâche de `builds` n'est tracée ; c'est la réserve « la trace n'est pas celle d'un build ». Rien dans le cadrage ne fait de ce point une condition du seuil.
+- **7, Grafana** : couvert en partie. Les événements de Tetragon (J7, J9) et l'audit de la clé (J10, J11) sont dans Loki ; l'enveloppe signée n'y est pas.
+- **8, rejeu** : tranché pour la clé par l'additif (hors de `rejeu.sh`, enveloppe vérifiable par la clé publique commitée). Tetragon n'est pas en service : rien à rejouer.
+
+**Réserves si la brique est close** :
+- la trace est celle d'un pod d'essai, pas d'un build ; rien en service, aucun consommateur (aucune règle de la porte ne lit `runtime-trace`) ;
+- l'agent est dans la VM du build : API gRPC en TCP sans TLS, aveuglement ou falsification possibles depuis le pod ;
+- le parent est faux pour les processus nés avant l'agent ;
+- l'enveloppe n'a ni horodatage ni entrée de journal de transparence, et la clé est supprimée : la date de signature n'est pas prouvable ;
+- l'énoncé est en `Statement/v0.1` (forme de cosign v3.1.4) ;
+- la politique `trace-signature` reste dans OpenBao, sans clé ni secret ;
+- effort de 9 h 44 min 58 s au chrono pour 1,5 pw, sans conversion des pw en heures lue.
+
+**Recommandation du conseiller, relecture faite après le commit `259e37f8`** : « Clore avec réserves ». Le seuil est atteint à la lettre, par la voie choisie avec cette réserve ; la voie 2 toucherait des briques closes et bute sur la limite de l'agent. Elle cède à « Garder ouverte » si le propriétaire juge que le point 6 (couverture des tâches de `builds`) est une condition du seuil.
 
 ## Décisions
 
