@@ -1,0 +1,987 @@
+[
+  {
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+      "name": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f-sources-1851018839",
+      "namespace": "builds-argo",
+      "uid": "uid-sources",
+      "deletionTimestamp": "",
+      "labels": {
+        "workflows.argoproj.io/workflow": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f"
+      },
+      "annotations": {
+        "workflows.argoproj.io/node-name": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f.sources"
+      },
+      "ownerReferences": [
+        {
+          "apiVersion": "argoproj.io/v1alpha1",
+          "kind": "Workflow",
+          "name": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f",
+          "uid": "11111111-2222-3333-4444-555555555555",
+          "controller": true
+        }
+      ]
+    },
+    "spec": {
+      "serviceAccountName": "build",
+      "automountServiceAccountToken": false,
+      "runtimeClassName": "",
+      "nodeName": "sc-build",
+      "hostNetwork": false,
+      "hostPID": false,
+      "hostIPC": false,
+      "shareProcessNamespace": false,
+      "containers": [
+        {
+          "name": "wait",
+          "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+          "command": [
+            "argoexec",
+            "wait"
+          ],
+          "args": null,
+          "securityContext": null,
+          "volumeMounts": [
+            {
+              "name": "exec-sa-token",
+              "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+              "subPath": "",
+              "readOnly": true
+            },
+            {
+              "name": "var-run-argo",
+              "mountPath": "/var/run/argo",
+              "subPath": "",
+              "readOnly": false
+            }
+          ],
+          "env": null,
+          "envFrom": null
+        },
+        {
+          "name": "main",
+          "image": "sc-stockage.poc.test:5000/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b",
+          "command": [
+            "/var/run/argo/argoexec",
+            "emissary",
+            "--loglevel",
+            "info",
+            "--",
+            "/bin/sh",
+            "-euc"
+          ],
+          "args": [
+            "case $COMMIT in *[!0-9a-f]*) echo \"commit invalide : $COMMIT\" \u003e\u00262; exit 1 ;; esac\n[ ${#COMMIT} = 40 ] || { echo \"commit invalide : $COMMIT\" \u003e\u00262; exit 1; }\ncase $DEPOT in https://sc-stockage.poc.test:3000/*.git) ;; *) echo \"dépôt hors de Forgejo : $DEPOT\" \u003e\u00262; exit 1 ;; esac\ne=/travail/entrees\n[ ! -e \"$e\" ] || { echo \"volume déjà rempli : $e\" \u003e\u00262; exit 1; }\nexport HOME=/tmp GIT_CONFIG_NOSYSTEM=1 GIT_SSL_CAINFO=/etc/ca-poc/ca.crt GIT_TERMINAL_PROMPT=0\ngit clone --quiet --no-checkout \"$DEPOT\" /tmp/depot\ngit -C /tmp/depot checkout --quiet --detach \"$COMMIT\"\n[ \"$(git -C /tmp/depot rev-parse HEAD)\" = \"$COMMIT\" ] || { echo \"HEAD différent du commit demandé\" \u003e\u00262; exit 1; }\necho \"$(git --version) ; commit $COMMIT, arbre $(git -C /tmp/depot rev-parse 'HEAD^{tree}')\"\nmkdir -p \"$e/src\"\ngit -C /tmp/depot archive --format=tar HEAD | tar -xf - -C \"$e/src\"\n"
+          ],
+          "securityContext": {
+            "privileged": null,
+            "capabilities": {
+              "add": null
+            }
+          },
+          "volumeMounts": [
+            {
+              "name": "travail",
+              "mountPath": "/travail",
+              "subPath": "",
+              "readOnly": false
+            },
+            {
+              "name": "ca-poc",
+              "mountPath": "/etc/ca-poc",
+              "subPath": "",
+              "readOnly": true
+            },
+            {
+              "name": "var-run-argo",
+              "mountPath": "/var/run/argo",
+              "subPath": "",
+              "readOnly": false
+            }
+          ],
+          "env": [
+            {
+              "name": "DEPOT",
+              "value": "https://sc-stockage.poc.test:3000/workspace/sample-app.git",
+              "valueFrom": null
+            },
+            {
+              "name": "COMMIT",
+              "value": "6391fd437f26696847041be3226bbbf633f55a2f",
+              "valueFrom": null
+            },
+            {
+              "name": "ARGO_CONTAINER_NAME",
+              "value": "main",
+              "valueFrom": null
+            },
+            {
+              "name": "TRACEPARENT",
+              "value": "",
+              "valueFrom": null
+            },
+            {
+              "name": "ARGO_POD_NAME",
+              "value": "",
+              "valueFrom": {
+                "fieldRef": {
+                  "fieldPath": "metadata.name"
+                }
+              }
+            }
+          ],
+          "envFrom": null
+        }
+      ],
+      "initContainers": [
+        {
+          "name": "init",
+          "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+          "command": [
+            "argoexec",
+            "init"
+          ],
+          "args": null,
+          "securityContext": null,
+          "volumeMounts": [
+            {
+              "name": "exec-sa-token",
+              "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+              "subPath": "",
+              "readOnly": true
+            },
+            {
+              "name": "var-run-argo",
+              "mountPath": "/var/run/argo",
+              "subPath": "",
+              "readOnly": false
+            }
+          ],
+          "env": null,
+          "envFrom": null
+        }
+      ],
+      "ephemeralContainers": null,
+      "volumes": [
+        {
+          "emptyDir": {},
+          "name": "var-run-argo"
+        },
+        {
+          "emptyDir": {},
+          "name": "tmp-dir-argo"
+        },
+        {
+          "name": "exec-sa-token",
+          "projected": {
+            "defaultMode": 292,
+            "sources": [
+              {
+                "serviceAccountToken": {
+                  "expirationSeconds": 3600,
+                  "path": "token"
+                }
+              },
+              {
+                "configMap": {
+                  "name": "kube-root-ca.crt"
+                }
+              },
+              {
+                "downwardAPI": {
+                  "items": []
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "travail",
+          "persistentVolumeClaim": {
+            "claimName": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f-travail"
+          }
+        },
+        {
+          "configMap": {
+            "defaultMode": 420,
+            "name": "ca-poc"
+          },
+          "name": "ca-poc"
+        }
+      ]
+    },
+    "status": {
+      "phase": "Succeeded",
+      "containerStatuses": [
+        {
+          "name": "main",
+          "imageID": "sc-stockage.poc.test:5000/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b",
+          "restartCount": 0,
+          "state": {
+            "terminated": {
+              "exitCode": 0,
+              "reason": "Completed",
+              "message": ""
+            }
+          }
+        },
+        {
+          "name": "wait",
+          "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+          "restartCount": 0,
+          "state": {
+            "terminated": {
+              "exitCode": 0,
+              "reason": "Completed",
+              "message": ""
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+      "name": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f-entrees-1017379469",
+      "namespace": "builds-argo",
+      "uid": "uid-entrees",
+      "deletionTimestamp": "",
+      "labels": {
+        "workflows.argoproj.io/workflow": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f"
+      },
+      "annotations": {
+        "workflows.argoproj.io/node-name": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f.entrees"
+      },
+      "ownerReferences": [
+        {
+          "apiVersion": "argoproj.io/v1alpha1",
+          "kind": "Workflow",
+          "name": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f",
+          "uid": "11111111-2222-3333-4444-555555555555",
+          "controller": true
+        }
+      ]
+    },
+    "spec": {
+      "serviceAccountName": "build",
+      "automountServiceAccountToken": false,
+      "runtimeClassName": "",
+      "nodeName": "sc-build",
+      "hostNetwork": false,
+      "hostPID": false,
+      "hostIPC": false,
+      "shareProcessNamespace": false,
+      "containers": [
+        {
+          "name": "wait",
+          "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+          "command": [
+            "argoexec",
+            "wait"
+          ],
+          "args": null,
+          "securityContext": null,
+          "volumeMounts": [
+            {
+              "name": "exec-sa-token",
+              "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+              "subPath": "",
+              "readOnly": true
+            },
+            {
+              "name": "var-run-argo",
+              "mountPath": "/var/run/argo",
+              "subPath": "",
+              "readOnly": false
+            }
+          ],
+          "env": null,
+          "envFrom": null
+        },
+        {
+          "name": "main",
+          "image": "sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0",
+          "command": [
+            "/var/run/argo/argoexec",
+            "emissary",
+            "--loglevel",
+            "info",
+            "--",
+            "/busybox/sh",
+            "-euc"
+          ],
+          "args": [
+            "for r in \"$FERMETURE\" \"$WEB_DIST\" \"$BUILDER\"; do\n  case $r in sc-stockage.poc.test:5000/*@sha256:*) ;; *) echo \"référence hors de Zot ou sans digest : $r\" \u003e\u00262; exit 1 ;; esac\ndone\nexport HOME=/tmp\ne=/travail/entrees\noras pull --no-tty --ca-file /etc/ca-poc/ca.crt -o \"$e/deps\" \"$FERMETURE\" \u003e /dev/null\noras pull --no-tty --ca-file /etc/ca-poc/ca.crt -o \"$e/src/web/dist\" \"$WEB_DIST\" \u003e /dev/null\noras cp --no-tty --from-ca-file /etc/ca-poc/ca.crt \"$BUILDER\" --to-oci-layout \"$e/builder:builder\" \u003e /dev/null\ni=$(sed -n 's/.*\"digest\": *\"\\(sha256:[0-9a-f]\\{64\\}\\)\".*/\\1/p' \"$e/builder/index.json\")\n[ \"$i\" = \"${BUILDER#*@}\" ] || { echo \"layout de l'image de build : $i, attendu ${BUILDER#*@}\" \u003e\u00262; exit 1; }\necho \"fermeture : $(find \"$e/deps\" -type f | wc -l) fichiers ; web/dist : $(find \"$e/src/web/dist\" -type f | wc -l) fichiers ; image de build en layout OCI : $i\"\n"
+          ],
+          "securityContext": {
+            "privileged": null,
+            "capabilities": {
+              "add": null
+            }
+          },
+          "volumeMounts": [
+            {
+              "name": "travail",
+              "mountPath": "/travail",
+              "subPath": "",
+              "readOnly": false
+            },
+            {
+              "name": "ca-poc",
+              "mountPath": "/etc/ca-poc",
+              "subPath": "",
+              "readOnly": true
+            },
+            {
+              "name": "var-run-argo",
+              "mountPath": "/var/run/argo",
+              "subPath": "",
+              "readOnly": false
+            }
+          ],
+          "env": [
+            {
+              "name": "FERMETURE",
+              "value": "sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd",
+              "valueFrom": null
+            },
+            {
+              "name": "WEB_DIST",
+              "value": "sc-stockage.poc.test:5000/entrees/sample-app/web-dist@sha256:47f72275aa786c3c2d4393d7601e118fb2b1a17d928dca477f6dac89eb852bcb",
+              "valueFrom": null
+            },
+            {
+              "name": "BUILDER",
+              "value": "sc-stockage.poc.test:5000/plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7",
+              "valueFrom": null
+            },
+            {
+              "name": "ARGO_CONTAINER_NAME",
+              "value": "main",
+              "valueFrom": null
+            },
+            {
+              "name": "TRACEPARENT",
+              "value": "",
+              "valueFrom": null
+            },
+            {
+              "name": "ARGO_POD_NAME",
+              "value": "",
+              "valueFrom": {
+                "fieldRef": {
+                  "fieldPath": "metadata.name"
+                }
+              }
+            }
+          ],
+          "envFrom": null
+        }
+      ],
+      "initContainers": [
+        {
+          "name": "init",
+          "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+          "command": [
+            "argoexec",
+            "init"
+          ],
+          "args": null,
+          "securityContext": null,
+          "volumeMounts": [
+            {
+              "name": "exec-sa-token",
+              "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+              "subPath": "",
+              "readOnly": true
+            },
+            {
+              "name": "var-run-argo",
+              "mountPath": "/var/run/argo",
+              "subPath": "",
+              "readOnly": false
+            }
+          ],
+          "env": null,
+          "envFrom": null
+        }
+      ],
+      "ephemeralContainers": null,
+      "volumes": [
+        {
+          "emptyDir": {},
+          "name": "var-run-argo"
+        },
+        {
+          "emptyDir": {},
+          "name": "tmp-dir-argo"
+        },
+        {
+          "name": "exec-sa-token",
+          "projected": {
+            "defaultMode": 292,
+            "sources": [
+              {
+                "serviceAccountToken": {
+                  "expirationSeconds": 3600,
+                  "path": "token"
+                }
+              },
+              {
+                "configMap": {
+                  "name": "kube-root-ca.crt"
+                }
+              },
+              {
+                "downwardAPI": {
+                  "items": []
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "travail",
+          "persistentVolumeClaim": {
+            "claimName": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f-travail"
+          }
+        },
+        {
+          "configMap": {
+            "defaultMode": 420,
+            "name": "ca-poc"
+          },
+          "name": "ca-poc"
+        }
+      ]
+    },
+    "status": {
+      "phase": "Succeeded",
+      "containerStatuses": [
+        {
+          "name": "main",
+          "imageID": "sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0",
+          "restartCount": 0,
+          "state": {
+            "terminated": {
+              "exitCode": 0,
+              "reason": "Completed",
+              "message": ""
+            }
+          }
+        },
+        {
+          "name": "wait",
+          "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+          "restartCount": 0,
+          "state": {
+            "terminated": {
+              "exitCode": 0,
+              "reason": "Completed",
+              "message": ""
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+      "name": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f-construire-2653944907",
+      "namespace": "builds-argo",
+      "uid": "uid-construire",
+      "deletionTimestamp": "",
+      "labels": {
+        "workflows.argoproj.io/workflow": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f"
+      },
+      "annotations": {
+        "workflows.argoproj.io/node-name": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f.construire"
+      },
+      "ownerReferences": [
+        {
+          "apiVersion": "argoproj.io/v1alpha1",
+          "kind": "Workflow",
+          "name": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f",
+          "uid": "11111111-2222-3333-4444-555555555555",
+          "controller": true
+        }
+      ]
+    },
+    "spec": {
+      "serviceAccountName": "build",
+      "automountServiceAccountToken": false,
+      "runtimeClassName": "kata",
+      "nodeName": "sc-build",
+      "hostNetwork": false,
+      "hostPID": false,
+      "hostIPC": false,
+      "shareProcessNamespace": false,
+      "containers": [
+        {
+          "name": "wait",
+          "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+          "command": [
+            "argoexec",
+            "wait"
+          ],
+          "args": null,
+          "securityContext": null,
+          "volumeMounts": [
+            {
+              "name": "exec-sa-token",
+              "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+              "subPath": "",
+              "readOnly": true
+            },
+            {
+              "name": "var-run-argo",
+              "mountPath": "/var/run/argo",
+              "subPath": "",
+              "readOnly": false
+            }
+          ],
+          "env": null,
+          "envFrom": null
+        },
+        {
+          "name": "main",
+          "image": "sc-stockage.poc.test:5000/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b",
+          "command": [
+            "/var/run/argo/argoexec",
+            "emissary",
+            "--loglevel",
+            "info",
+            "--",
+            "/bin/sh",
+            "-euc"
+          ],
+          "args": [
+            "e=/entrees\n! touch \"$e/.ecriture\" 2\u003e /dev/null || { echo \"entrées inscriptibles\" \u003e\u00262; exit 1; }\n[ ! -e /sortie/image.tar ] || { echo \"sortie déjà remplie\" \u003e\u00262; exit 1; }\nmkdir -p /tmp/run /tmp/df\ni=$(sed -n 's/.*\"digest\": *\"\\(sha256:[0-9a-f]\\{64\\}\\)\".*/\\1/p' \"$e/builder/index.json\")\n[ \"$i\" = sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 ] || { echo \"layout de l'image de build : $i\" \u003e\u00262; exit 1; }\nn=0\nfor f in \"$e\"/builder/blobs/sha256/*; do\n  [ \"$(sha256sum \u003c \"$f\" | cut -c1-64)\" = \"${f##*/}\" ] || { echo \"blob altéré : ${f##*/}\" \u003e\u00262; exit 1; }\n  n=$((n + 1))\ndone\ncat \u003e /tmp/df/Dockerfile \u003c\u003c'FIN'\n# sample-app : binaire compilé sans réseau dans l'image de build (contexte nommé\n# « builder », épinglé par digest), fermeture Hermeto montée en lecture seule\n# (contexte nommé « deps »), image finale minimale.\nFROM builder AS build\nWORKDIR /src\nCOPY . .\nRUN --network=none --mount=type=bind,from=deps,target=/deps \\\n    GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download GOMODCACHE=/tmp/mod GOCACHE=/tmp/cache \\\n    go build -trimpath -buildvcs=false -ldflags \"-s -w -buildid= -X main.Version=1.0.0\" -o /out/sample-app .\n\nFROM scratch\nCOPY --from=build /out/sample-app /sample-app\nUSER 65532:65532\nENTRYPOINT [\"/sample-app\"]\nFIN\n[ \"$(sha256sum \u003c /tmp/df/Dockerfile | cut -c1-64)\" = d56985c19fe26f361b824ac7de71b88590310356fcbba0bc4842323c200b0619 ] || { echo \"Dockerfile différent de la brique 04\" \u003e\u00262; exit 1; }\necho \"invité : $(nproc) vCPU, $(awk '/MemTotal/ {print $2}' /proc/meminfo) kB ; racine de BuildKit : $(awk '$2 == \"/bk\" {print $3}' /proc/mounts) ; image de build $i, $n blobs conformes\"\nbuildkitd --oci-worker-snapshotter=native --addr unix:///tmp/run/bk.sock --root /bk \u003e /tmp/bkd.log 2\u003e\u00261 \u0026\nk=$!\nfor _ in $(seq 30); do buildctl --addr unix:///tmp/run/bk.sock debug workers \u003e /dev/null 2\u003e\u00261 \u0026\u0026 break; sleep 1; done\nt=$(date +%s)\nbuildctl --addr unix:///tmp/run/bk.sock build --frontend dockerfile.v0 --no-cache --opt build-arg:SOURCE_DATE_EPOCH=0 \\\n  --local context=\"$e/src\" --local dockerfile=/tmp/df --opt filename=Dockerfile \\\n  --oci-layout magasin=\"$e/builder\" --opt context:builder=oci-layout://magasin@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 \\\n  --local deps=\"$e/deps\" --opt context:deps=local:deps \\\n  --output type=oci,dest=/sortie/image.tar,rewrite-timestamp=true\nd=$(tar -xOf /sortie/image.tar index.json | sed -n 's/.*\"digest\": *\"\\(sha256:[0-9a-f]\\{64\\}\\)\".*/\\1/p')\necho \"construction en $(($(date +%s) - t)) s : $d ; tmpfs de BuildKit $(du -sm /bk | cut -f1) Mo\"\nkill $k 2\u003e /dev/null || true; wait $k 2\u003e /dev/null || true\nprintf '%s' \"$d\" \u003e /sortie/digest\n"
+          ],
+          "securityContext": {
+            "privileged": true,
+            "capabilities": null
+          },
+          "volumeMounts": [
+            {
+              "name": "travail",
+              "mountPath": "/entrees",
+              "subPath": "entrees",
+              "readOnly": true
+            },
+            {
+              "name": "travail",
+              "mountPath": "/sortie",
+              "subPath": "sortie",
+              "readOnly": false
+            },
+            {
+              "name": "buildkit",
+              "mountPath": "/bk",
+              "subPath": "",
+              "readOnly": false
+            },
+            {
+              "name": "var-run-argo",
+              "mountPath": "/var/run/argo",
+              "subPath": "",
+              "readOnly": false
+            }
+          ],
+          "env": [
+            {
+              "name": "ARGO_CONTAINER_NAME",
+              "value": "main",
+              "valueFrom": null
+            },
+            {
+              "name": "TRACEPARENT",
+              "value": "",
+              "valueFrom": null
+            },
+            {
+              "name": "ARGO_POD_NAME",
+              "value": "",
+              "valueFrom": {
+                "fieldRef": {
+                  "fieldPath": "metadata.name"
+                }
+              }
+            }
+          ],
+          "envFrom": null
+        }
+      ],
+      "initContainers": [
+        {
+          "name": "init",
+          "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+          "command": [
+            "argoexec",
+            "init"
+          ],
+          "args": null,
+          "securityContext": null,
+          "volumeMounts": [
+            {
+              "name": "exec-sa-token",
+              "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+              "subPath": "",
+              "readOnly": true
+            },
+            {
+              "name": "var-run-argo",
+              "mountPath": "/var/run/argo",
+              "subPath": "",
+              "readOnly": false
+            }
+          ],
+          "env": null,
+          "envFrom": null
+        }
+      ],
+      "ephemeralContainers": null,
+      "volumes": [
+        {
+          "emptyDir": {},
+          "name": "var-run-argo"
+        },
+        {
+          "emptyDir": {},
+          "name": "tmp-dir-argo"
+        },
+        {
+          "emptyDir": {
+            "medium": "Memory",
+            "sizeLimit": "4Gi"
+          },
+          "name": "buildkit"
+        },
+        {
+          "name": "exec-sa-token",
+          "projected": {
+            "defaultMode": 292,
+            "sources": [
+              {
+                "serviceAccountToken": {
+                  "expirationSeconds": 3600,
+                  "path": "token"
+                }
+              },
+              {
+                "configMap": {
+                  "name": "kube-root-ca.crt"
+                }
+              },
+              {
+                "downwardAPI": {
+                  "items": []
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "travail",
+          "persistentVolumeClaim": {
+            "claimName": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f-travail"
+          }
+        }
+      ]
+    },
+    "status": {
+      "phase": "Succeeded",
+      "containerStatuses": [
+        {
+          "name": "main",
+          "imageID": "sc-stockage.poc.test:5000/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b",
+          "restartCount": 0,
+          "state": {
+            "terminated": {
+              "exitCode": 0,
+              "reason": "Completed",
+              "message": ""
+            }
+          }
+        },
+        {
+          "name": "wait",
+          "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+          "restartCount": 0,
+          "state": {
+            "terminated": {
+              "exitCode": 0,
+              "reason": "Completed",
+              "message": ""
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+      "name": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f-publier-2453936826",
+      "namespace": "builds-argo",
+      "uid": "uid-publier",
+      "deletionTimestamp": "",
+      "labels": {
+        "workflows.argoproj.io/workflow": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f"
+      },
+      "annotations": {
+        "workflows.argoproj.io/node-name": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f.publier"
+      },
+      "ownerReferences": [
+        {
+          "apiVersion": "argoproj.io/v1alpha1",
+          "kind": "Workflow",
+          "name": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f",
+          "uid": "11111111-2222-3333-4444-555555555555",
+          "controller": true
+        }
+      ]
+    },
+    "spec": {
+      "serviceAccountName": "build",
+      "automountServiceAccountToken": false,
+      "runtimeClassName": "",
+      "nodeName": "sc-build",
+      "hostNetwork": false,
+      "hostPID": false,
+      "hostIPC": false,
+      "shareProcessNamespace": false,
+      "containers": [
+        {
+          "name": "wait",
+          "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+          "command": [
+            "argoexec",
+            "wait"
+          ],
+          "args": null,
+          "securityContext": null,
+          "volumeMounts": [
+            {
+              "name": "exec-sa-token",
+              "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+              "subPath": "",
+              "readOnly": true
+            },
+            {
+              "name": "var-run-argo",
+              "mountPath": "/var/run/argo",
+              "subPath": "",
+              "readOnly": false
+            }
+          ],
+          "env": null,
+          "envFrom": null
+        },
+        {
+          "name": "main",
+          "image": "sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0",
+          "command": [
+            "/var/run/argo/argoexec",
+            "emissary",
+            "--loglevel",
+            "info",
+            "--",
+            "/busybox/sh",
+            "-euc"
+          ],
+          "args": [
+            "case $IMAGE in sc-stockage.poc.test:5000/argo/*) ;; *) echo \"dépôt hors de argo/ : $IMAGE\" \u003e\u00262; exit 1 ;; esac\ncase $IMAGE in *@*|*:*:*) echo \"dépôt avec tag ou digest : $IMAGE\" \u003e\u00262; exit 1 ;; esac\nDIGEST=$(cat /sortie/digest)\ncase ${DIGEST#sha256:} in *[!0-9a-f]*) echo \"digest invalide : $DIGEST\" \u003e\u00262; exit 1 ;; esac\n[ ${#DIGEST} = 71 ] || { echo \"digest invalide : $DIGEST\" \u003e\u00262; exit 1; }\nexport HOME=/tmp\ntar -xf /sortie/image.tar -C /layout\ni=$(sed -n 's/.*\"digest\": *\"\\(sha256:[0-9a-f]\\{64\\}\\)\".*/\\1/p' /layout/index.json)\n[ \"$i\" = \"$DIGEST\" ] || { echo \"tar OCI : $i, différent du digest construit $DIGEST\" \u003e\u00262; exit 1; }\noras cp --no-tty --from-oci-layout \"/layout@$DIGEST\" \"$IMAGE@$DIGEST\" --to-ca-file /etc/ca-poc/ca.crt \\\n  --to-registry-config /etc/zot/config.json \u003e /dev/null\nlu=$(oras manifest fetch --descriptor --ca-file /etc/ca-poc/ca.crt \"$IMAGE@$DIGEST\" | sed -n 's/.*\"digest\": *\"\\(sha256:[0-9a-f]\\{64\\}\\)\".*/\\1/p')\n[ \"$lu\" = \"$DIGEST\" ] || { echo \"relu dans Zot : $lu\" \u003e\u00262; exit 1; }\necho \"publiée : $IMAGE@$DIGEST (relue en lecture anonyme)\"\nprintf '%s' \"$DIGEST\" \u003e /dev/termination-log\n"
+          ],
+          "securityContext": {
+            "privileged": null,
+            "capabilities": {
+              "add": null
+            }
+          },
+          "volumeMounts": [
+            {
+              "name": "travail",
+              "mountPath": "/sortie",
+              "subPath": "sortie",
+              "readOnly": true
+            },
+            {
+              "name": "zot",
+              "mountPath": "/etc/zot",
+              "subPath": "",
+              "readOnly": true
+            },
+            {
+              "name": "layout",
+              "mountPath": "/layout",
+              "subPath": "",
+              "readOnly": false
+            },
+            {
+              "name": "ca-poc",
+              "mountPath": "/etc/ca-poc",
+              "subPath": "",
+              "readOnly": true
+            },
+            {
+              "name": "var-run-argo",
+              "mountPath": "/var/run/argo",
+              "subPath": "",
+              "readOnly": false
+            }
+          ],
+          "env": [
+            {
+              "name": "IMAGE",
+              "value": "sc-stockage.poc.test:5000/argo/sample-app",
+              "valueFrom": null
+            },
+            {
+              "name": "ARGO_CONTAINER_NAME",
+              "value": "main",
+              "valueFrom": null
+            },
+            {
+              "name": "TRACEPARENT",
+              "value": "",
+              "valueFrom": null
+            },
+            {
+              "name": "ARGO_POD_NAME",
+              "value": "",
+              "valueFrom": {
+                "fieldRef": {
+                  "fieldPath": "metadata.name"
+                }
+              }
+            }
+          ],
+          "envFrom": null
+        }
+      ],
+      "initContainers": [
+        {
+          "name": "init",
+          "image": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+          "command": [
+            "argoexec",
+            "init"
+          ],
+          "args": null,
+          "securityContext": null,
+          "volumeMounts": [
+            {
+              "name": "exec-sa-token",
+              "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+              "subPath": "",
+              "readOnly": true
+            },
+            {
+              "name": "var-run-argo",
+              "mountPath": "/var/run/argo",
+              "subPath": "",
+              "readOnly": false
+            }
+          ],
+          "env": null,
+          "envFrom": null
+        }
+      ],
+      "ephemeralContainers": null,
+      "volumes": [
+        {
+          "emptyDir": {},
+          "name": "var-run-argo"
+        },
+        {
+          "emptyDir": {},
+          "name": "tmp-dir-argo"
+        },
+        {
+          "name": "zot",
+          "secret": {
+            "defaultMode": 420,
+            "secretName": "zot-argo"
+          }
+        },
+        {
+          "emptyDir": {},
+          "name": "layout"
+        },
+        {
+          "name": "exec-sa-token",
+          "projected": {
+            "defaultMode": 292,
+            "sources": [
+              {
+                "serviceAccountToken": {
+                  "expirationSeconds": 3600,
+                  "path": "token"
+                }
+              },
+              {
+                "configMap": {
+                  "name": "kube-root-ca.crt"
+                }
+              },
+              {
+                "downwardAPI": {
+                  "items": []
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "travail",
+          "persistentVolumeClaim": {
+            "claimName": "sample-app-6391fd437f26696847041be3226bbbf633f55a2f-travail"
+          }
+        },
+        {
+          "configMap": {
+            "defaultMode": 420,
+            "name": "ca-poc"
+          },
+          "name": "ca-poc"
+        }
+      ]
+    },
+    "status": {
+      "phase": "Succeeded",
+      "containerStatuses": [
+        {
+          "name": "main",
+          "imageID": "sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0",
+          "restartCount": 0,
+          "state": {
+            "terminated": {
+              "exitCode": 0,
+              "reason": "Completed",
+              "message": "sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7"
+            }
+          }
+        },
+        {
+          "name": "wait",
+          "imageID": "quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00",
+          "restartCount": 0,
+          "state": {
+            "terminated": {
+              "exitCode": 0,
+              "reason": "Completed",
+              "message": ""
+            }
+          }
+        }
+      ]
+    }
+  }
+]

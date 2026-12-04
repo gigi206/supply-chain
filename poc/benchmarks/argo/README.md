@@ -700,3 +700,23 @@ Rien n'est posé ; aucun accès au cluster.
 - Le CLI de Kyverno n'est pas le binaire corrigé en service. Les politiques Kyverno du service (`pods-isolation`, `zone-build`) et Pod Security `restricted` ne sont pas jugées ici : c'est la passe B.
 - Les pods exportés n'ont pas encore les champs que le service imposera (limites sur `wait` et `init`, zone, `seccompProfile`) : c'est aussi la passe B.
 - L'annotation `node-name` est fiable parce que seul le contrôleur crée les pods, ce que la même règle exige. Un contrôleur compromis échappe à toute règle de ce banc, comme avant.
+
+## Jalon 1c, passe A : résultats (04/12/2026, de 09:40:51 à 09:43:21 UTC, à sec)
+
+Code : [`admission/regles-service.yaml`](admission/regles-service.yaml) (dérivé de `regles.yaml` par 15 remplacements exacts, les cinq changements nommés), `cas.py` en mode `service`, [`essais-admission-vap.sh`](essais-admission-vap.sh) en mode `service`, `essais.sh admission-natives`, [`attesteur/export_test.go`](attesteur/export_test.go) et [`attesteur/testdata/sample-app-pods.json`](attesteur/testdata/sample-app-pods.json). Code de l'attesteur inchangé (0.3.0). Réseau : le manifeste `namespace-install.yaml` d'Argo v4.1.6, depuis la release GitHub, 11 984 924 octets, empreinte égale à celle du 24/11 (`acf23714…`), gardé dans `~/.cache/supply-chain-argo-l3/argo-v4.1.6` pour les essais suivants.
+
+| # | Verdict | Journal |
+|---|---|---|
+| CA1 | **Tenue.** `cas.py` sans le mode `service` rend exactement la sortie de `c17490f4` : dossier entier identique, 73 cas. Les règles du banc donnent 73 cas conformes sur 73, comme le 24/11 | [`admission-natives-1.log`](resultats/admission-natives-1.log) |
+| CA2 | **Tenue.** Les quatre pods exportés sont admis par `argo-pods` de la variante. Face à la règle du banc, `sources`, `entrees` et `publier` sont refusés (« volumes : emptyDir, PVC, et le jeton projeté »), et `construire` est admis | idem |
+| CA3 | **Tenue.** Le corps du rattrapage, créé par `declencheurs-argo:rattrapage`, est admis. Tous les refus prédits tombent, plus un cas : `parameters` vide | idem |
+| CA4 | **Tenue.** Le Secret `zot` du pod `publier`, avec `defaultMode: 420`, est admis. Neuf refus : Secret dans `entrees` ; autre `secretName` ; `items` ; volume renommé ; annotation `node-name` absente ; `node-name` de `construire` ; label du Workflow d'un autre nom ; ConfigMap d'un autre nom ; `ca-poc` vers une autre ConfigMap | idem |
+| CA5 | **En partie tenue ; témoin démenti.** Les 73 cas du banc, passés sous les noms du service, gardent leur verdict, sauf `wf-sans-arguments`, passé de `pass` à `fail`. Les 102 cas du mode `service` sont conformes. Mais le témoin « règle face à un objet qu'elle ne vise pas » n'a jamais été sans verdict : il rend `fail: 1`, en mode kind comme en mode `service`, et déjà le 24/11 ([`admission-vap-3.log`](resultats/admission-vap-3.log) ; README, résultats à sec). J'avais mal relu le libellé du script, qui dit « attendu : sans verdict ». Conséquence : le CLI ne juge ni les critères de ressource ni les sélecteurs d'espace. Le passage de `builds` à `builds-argo` dans les deux liaisons à sélecteur n'est donc **pas mesuré**. Seules les validations qui nomment l'espace dans l'expression le sont | idem |
+| CA6 | **Tenue.** Attesteur inchangé (0.3.0) : 247 tests et sous-tests (246 + `TestPodsSampleAppExport`), couverture 75,7 %. Le banc atteste les quatre pods avant de les comparer au fichier | [`go-9.log`](resultats/go-9.log) |
+
+**Bilan de la passe A** : les cinq changements nommés sont écrits dans `regles-service.yaml`, et chacun est couvert par des cas, admis comme refusés : 102 cas conformes au CLI. `sample-app-v1` et le corps du rattrapage passent les règles natives de service, à la lecture du CLI, pour des créations seulement. Ce qui reste hors de la mesure :
+- les sélecteurs d'espace des liaisons et les critères de ressource (CA5) ;
+- les modifications et les entrées (`UPDATE`, `CONNECT`) ;
+- les politiques Kyverno du service, Pod Security, et les champs que le service imposera aux pods : c'est la passe B.
+
+Le libellé du témoin dans `essais-admission-vap.sh` n'est pas corrigé ici ; il le sera avec la passe B.

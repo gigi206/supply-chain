@@ -6,6 +6,7 @@
 #   essais.sh admission  règles d'admission évaluées par le CLI de Kyverno
 #   essais.sh rattrapage            format, vet, tests du rattrapage (jalon 1b), contre un Forgejo et une API factices
 #   essais.sh mutations-rattrapage  chaque garde du rattrapage retirée une à une doit faire échouer au moins un test
+#   essais.sh admission-natives     règles natives du banc et variante de service (jalon 1c), par le CLI de Kyverno
 # Lecture seule du cache de Go de la plateforme (chaîne 1.26.11) ; tout le reste sous ~/.cache/supply-chain-argo-l3.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -53,7 +54,29 @@ case ${1:-} in
     "$GO" -C rattrapage test -count=1 -v -run TestSimulation ./... | grep -E 'TTL' | sed 's/^ */  /'
     date -u +%Y-%m-%dT%H:%M:%SZ ;;
   mutations-rattrapage) exec python3 -I mutations.py "$GO" rattrapage ;;
+  admission-natives) # jalon 1c, passe A : témoin du mode kind de cas.py, puis règles du banc et variante de service (CLI)
+    date -u +%Y-%m-%dT%H:%M:%SZ
+    I=$C/argo-v4.1.6/namespace-install.yaml
+    if [ ! -e "$I" ]; then
+      mkdir -p "$(dirname "$I")"
+      curl -fsSL --proto '=https' -o "$I" https://github.com/argoproj/argo-workflows/releases/download/v4.1.6/namespace-install.yaml
+      echo "téléchargé : namespace-install.yaml d'Argo v4.1.6, $(stat -c %s "$I") octets, sha256 $(sha256sum < "$I" | cut -c1-16)"
+    fi
+    X=quay.io/argoproj/argoexec@sha256:28432d912a716167709429b28e2755f49416eb4754c35ca3013863fb72717a00
+    t=$(mktemp -d "$C/cas-temoin.XXXXXX")
+    git show c17490f4:poc/benchmarks/argo/admission/cas.py > "$t/cas-avant.py"
+    python3 -I "$t/cas-avant.py" "$t/avant" "$X" > /dev/null
+    python3 -I admission/cas.py "$t/apres" "$X" > /dev/null
+    if diff -r "$t/avant" "$t/apres" > /dev/null; then echo "OK   cas.py, mode kind : sortie identique à celle de c17490f4 ($(wc -l < "$t/apres/cas.tsv") cas)"
+    else echo "KO   cas.py, mode kind : sortie différente de celle de c17490f4"; fi
+    rm -rf -- "${t:?}"
+    c=0
+    echo "######## règles du banc (kind)"
+    bash essais-admission-vap.sh "$I" banc || c=1
+    echo "######## variante de service"
+    bash essais-admission-vap.sh "$I" service || c=1
+    exit $c ;;
   cosign) exec bash essais-cosign.sh "$GO" ;;
   admission) exec bash essais-admission.sh ;;
-  *) sed -n '2,10p' "$0"; exit 2 ;;
+  *) sed -n '2,11p' "$0"; exit 2 ;;
 esac
