@@ -50,6 +50,9 @@ func Read(src string, packages []lockfiles.Package) (Parsed, error) {
 			if err := checkFile(src, pk.Path, es[i]); err != nil {
 				return Parsed{}, err
 			}
+			if err := checkLocal(src, pk.Type, pk.Path, es[i]); err != nil {
+				return Parsed{}, err
+			}
 		}
 		if pk.Type == "maven" || pk.Type == "x-maven" {
 			d, err := derivedPoms(es)
@@ -79,6 +82,40 @@ func Read(src string, packages []lockfiles.Package) (Parsed, error) {
 // rePlainSegment: one segment of a plain relative path ("." and ".." included).
 var rePlainSegment = regexp.MustCompile(`^[A-Za-z0-9._@+-]+$`)
 
+// plainOrRefuse refuses a path that is not plain (segments of [A-Za-z0-9._@+-], "." and ".." included) or that leaves the source
+// root once taken from sub, links followed.
+func plainOrRefuse(src, sub string, e common.Entry, p string) (string, error) {
+	for _, s := range strings.Split(p, "/") {
+		if !rePlainSegment.MatchString(s) {
+			return "", common.Refuse("%s: local path not in a plain relative form: %s", common.Purl(e), pyrepr.Str(p))
+		}
+	}
+	f, err := common.Within(src, common.Join(sub, p))
+	if err != nil {
+		return "", common.Refuse("%s: %v", common.Purl(e), err)
+	}
+	return f, nil
+}
+
+// localPathTypes: package types whose reader copies the path of a "local" entry as the lockfile gives it, relative to the
+// lockfile's directory (uv editable/directory/virtual, poetry directory, Pipfile path, composer dist path, bundler PATH remote).
+// npm, pnpm and yarn (jsLocal) and golang confine their own local paths, taken from the root; maven, nuget and cargo write none.
+var localPathTypes = map[string]bool{"uv": true, "x-uv": true, "poetry": true, "pipfile": true, "composer": true, "bundler": true}
+
+// checkLocal: a "local" entry of those types must name a plain path that stays in the source root, links followed (the form and
+// confinement steps of checkFile, same messages). "." stays admitted (uv root, bundler root gem); an empty or absolute path is
+// refused. Nothing is said of existence: an absent directory stays admitted, as with Hermeto. An entry without a path, and
+// composer's "metapackage" marker, are not concerned. Hermeto 0.64.0 refuses a path outside the root for x-uv and bundler
+// (measured on 04/12/2026); fermer.py checks nothing: deliberate gap. Owner's decision "Entrées local", 04/12/2026;
+// cadrage-local-racine.md.
+func checkLocal(src, typ, sub string, e common.Entry) error {
+	if e.Source != "local" || !localPathTypes[typ] || e.URL == nil || (typ == "composer" && *e.URL == "metapackage") {
+		return nil
+	}
+	_, err := plainOrRefuse(src, sub, e, *e.URL)
+	return err
+}
+
 // checkFile: an entry of source "file" names a path in the sources, relative to its lockfile's directory (npm resolved, yarn 1,
 // uv path, poetry file); nothing is downloaded for it. Four steps, in this order:
 //   - form: its path must be plain (segments of [A-Za-z0-9._@+-], "." and ".." included: no "~", "%", backslash, empty segment
@@ -100,14 +137,9 @@ func checkFile(src, sub string, e common.Entry) error {
 		return nil
 	}
 	p := common.Val(e.URL)
-	for _, s := range strings.Split(p, "/") {
-		if !rePlainSegment.MatchString(s) {
-			return common.Refuse("%s: local path not in a plain relative form: %s", common.Purl(e), pyrepr.Str(p))
-		}
-	}
-	f, err := common.Within(src, common.Join(sub, p))
+	f, err := plainOrRefuse(src, sub, e, p)
 	if err != nil {
-		return common.Refuse("%s: %v", common.Purl(e), err)
+		return err
 	}
 	i, err := os.Stat(f)
 	switch {

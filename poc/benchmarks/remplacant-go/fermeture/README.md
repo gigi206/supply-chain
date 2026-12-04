@@ -192,13 +192,19 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   The path, relative to its lockfile's directory, must be plain (segments of `[A-Za-z0-9._@+-]`, `.` and `..`; no `~`, `%`,
   backslash, empty segment or absolute path) and stay in the source root, links followed; otherwise the whole read is
   refused. Hermeto refuses a path outside the root too (`PathOutsideRoot`) but takes `~`, `%` and backslashes literally.
-  poetry `directory` entries (source `local`) are not covered.
   Then the path found must exist, and every digest the lockfile gives must match the file, weak ones included (yarn 1 gives
   sha1 only), without requiring a strong one; a directory is admitted only without a digest, anything else than a file or a
   directory is refused (owner's decision "Entrées file racine", 04/12/2026; `../cadrage-file-racine.md`). Invariant: a digest
   written for a `file` entry has been checked against the bytes in the sources. Neither the oracle nor Hermeto 0.64.0 checks
   existence or digest (measured: code 0 for a missing or altered archive; Hermeto writes no digest for these components).
   poetry's reader keeps no digest for a `file` source: only its absence is refused.
+- **Local paths of `local` entries** of uv (`editable`, `directory`, `virtual`), poetry (`directory`), Pipfile (`path`),
+  composer (`dist.type` `path`) and bundler (`PATH` `remote`): same form and confinement as `file` entries, same messages,
+  deliberately unlike the oracle (owner's decision "Entrées local", 04/12/2026; `../cadrage-local-racine.md`). `.` stays
+  admitted (uv root, bundler root gem); an empty or absolute path is refused. Existence is not checked: an absent directory
+  stays admitted, as with Hermeto. An entry without a path and composer's `metapackage` marker are not concerned. npm, pnpm,
+  yarn and golang confine their own local paths (taken from the root) in their readers. Hermeto 0.64.0 refuses a path outside
+  the root for x-uv and bundler; it does not read poetry, Pipfile or composer. A cargo `path` of `Cargo.toml` is not read.
 - **Supplement**: read whole when loaded (an unreadable digest refuses the run), where the oracle refuses the entry concerned.
 - **Part E**: meson reads `deps/meson` as its package cache (`MESON_PACKAGE_CACHE_DIR`, each archive checked by meson against
   the wrap's hashes). CMake: `env` writes `FetchContent_Declare` lines (local file, sha256) into `closure.cmake`; CMake reads

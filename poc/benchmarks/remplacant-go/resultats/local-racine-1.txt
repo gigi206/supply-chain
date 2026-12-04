@@ -1,0 +1,168 @@
+# Banc local_racine.sh, 2026-12-04 de 23:26:47Z à 23:27:21Z (Hermeto compris), binaire ab0bdc70 (code non commité, arbre de 360850f3 plus checkLocal),
+# référence : même banc joué avec 690d29fc (23:26:24Z à 23:26:43Z : 32 OK, 32 KO attendus, l'écart à corriger). Chemins personnels abrégés.
+OK closure uv-editable dedans : admis (code 0)
+OK closure uv-editable dedans : closure.json identique à la référence
+OK closure uv-editable dedans : bom.json identique à la référence
+OK closure uv-editable dedans : bom.spdx.json identique à la référence
+OK façade x-uv dedans : code 8, non servi (inchangé)
+Hermeto uv-editable dedans : code 0 ; bom.json écrit 
+OK closure uv-editable point : admis (code 0)
+OK closure uv-editable point : closure.json identique à la référence
+OK closure uv-editable point : bom.json identique à la référence
+OK closure uv-editable point : bom.spdx.json identique à la référence
+Hermeto uv-editable point : code 0 ; bom.json écrit 
+OK closure uv-editable absent : admis (code 0)
+OK closure uv-editable absent : closure.json identique à la référence
+OK closure uv-editable absent : bom.json identique à la référence
+OK closure uv-editable absent : bom.spdx.json identique à la référence
+Hermeto uv-editable absent : code 0 ; bom.json écrit 
+OK closure uv-editable hors : refusé (path outside the sources: './../hors')
+OK façade x-uv hors : code 8, non servi (inchangé)
+Hermeto uv-editable hors : code 5 ;  ERROR PackageRejected: lib's editable source '../hors' in uv.lock escapes the repository root
+OK closure uv-editable lien : refusé (path outside the sources: './lib')
+Hermeto uv-editable lien : code 5 ;  ERROR PackageRejected: lib's editable source 'lib' in uv.lock escapes the repository root
+OK closure uv-editable absolu : refusé (plain relative form: '~/.cache/supply-chain-argo-l3/remplacant-go/loca)
+Hermeto uv-editable absolu : code 5 ;  ERROR PackageRejected: lib's editable source '~/.cache/supply-chain-argo-l3/remplacant-go/local-banc/apres/uv-editable-absolu/hors' in uv.loc
+OK closure uv-editable vide : refusé (plain relative form: '')
+Hermeto uv-editable vide : code 0 ; bom.json écrit 
+OK closure uv-directory dedans : admis (code 0)
+OK closure uv-directory dedans : closure.json identique à la référence
+OK closure uv-directory dedans : bom.json identique à la référence
+OK closure uv-directory dedans : bom.spdx.json identique à la référence
+Hermeto uv-directory dedans : code 0 ; bom.json écrit 
+OK closure uv-directory point : admis (code 0)
+OK closure uv-directory point : closure.json identique à la référence
+OK closure uv-directory point : bom.json identique à la référence
+OK closure uv-directory point : bom.spdx.json identique à la référence
+Hermeto uv-directory point : code 0 ; bom.json écrit 
+OK closure uv-directory absent : admis (code 0)
+OK closure uv-directory absent : closure.json identique à la référence
+OK closure uv-directory absent : bom.json identique à la référence
+OK closure uv-directory absent : bom.spdx.json identique à la référence
+Hermeto uv-directory absent : code 0 ; bom.json écrit 
+OK closure uv-directory hors : refusé (path outside the sources: './../hors')
+Hermeto uv-directory hors : code 5 ;  ERROR PackageRejected: lib's directory source '../hors' in uv.lock escapes the repository root
+OK closure uv-directory lien : refusé (path outside the sources: './lib')
+Hermeto uv-directory lien : code 5 ;  ERROR PackageRejected: lib's directory source 'lib' in uv.lock escapes the repository root
+OK closure uv-directory absolu : refusé (plain relative form: '~/.cache/supply-chain-argo-l3/remplacant-go/loca)
+Hermeto uv-directory absolu : code 5 ;  ERROR PackageRejected: lib's directory source '~/.cache/supply-chain-argo-l3/remplacant-go/local-banc/apres/uv-directory-absolu/hors' in uv.l
+OK closure uv-directory vide : refusé (plain relative form: '')
+Hermeto uv-directory vide : code 0 ; bom.json écrit 
+OK closure uv-virtual dedans : admis (code 0)
+OK closure uv-virtual dedans : closure.json identique à la référence
+OK closure uv-virtual dedans : bom.json identique à la référence
+OK closure uv-virtual dedans : bom.spdx.json identique à la référence
+Hermeto uv-virtual dedans : code 0 ; bom.json écrit 
+OK closure uv-virtual point : admis (code 0)
+OK closure uv-virtual point : closure.json identique à la référence
+OK closure uv-virtual point : bom.json identique à la référence
+OK closure uv-virtual point : bom.spdx.json identique à la référence
+Hermeto uv-virtual point : code 0 ; bom.json écrit 
+OK closure uv-virtual absent : admis (code 0)
+OK closure uv-virtual absent : closure.json identique à la référence
+OK closure uv-virtual absent : bom.json identique à la référence
+OK closure uv-virtual absent : bom.spdx.json identique à la référence
+Hermeto uv-virtual absent : code 0 ; bom.json écrit 
+OK closure uv-virtual hors : refusé (path outside the sources: './../hors')
+Hermeto uv-virtual hors : code 5 ;  ERROR PackageRejected: lib's virtual source '../hors' in uv.lock escapes the repository root
+OK closure uv-virtual lien : refusé (path outside the sources: './lib')
+Hermeto uv-virtual lien : code 5 ;  ERROR PackageRejected: lib's virtual source 'lib' in uv.lock escapes the repository root
+OK closure uv-virtual absolu : refusé (plain relative form: '~/.cache/supply-chain-argo-l3/remplacant-go/loca)
+Hermeto uv-virtual absolu : code 5 ;  ERROR PackageRejected: lib's virtual source '~/.cache/supply-chain-argo-l3/remplacant-go/local-banc/apres/uv-virtual-absolu/hors' in uv.lock 
+OK closure uv-virtual vide : refusé (plain relative form: '')
+Hermeto uv-virtual vide : code 0 ; bom.json écrit 
+OK closure poetry dedans : admis (code 0)
+OK closure poetry dedans : closure.json identique à la référence
+OK closure poetry dedans : bom.json identique à la référence
+OK closure poetry dedans : bom.spdx.json identique à la référence
+OK closure poetry point : admis (code 0)
+OK closure poetry point : closure.json identique à la référence
+OK closure poetry point : bom.json identique à la référence
+OK closure poetry point : bom.spdx.json identique à la référence
+OK closure poetry absent : admis (code 0)
+OK closure poetry absent : closure.json identique à la référence
+OK closure poetry absent : bom.json identique à la référence
+OK closure poetry absent : bom.spdx.json identique à la référence
+OK closure poetry hors : refusé (path outside the sources: './../hors')
+OK closure poetry lien : refusé (path outside the sources: './lib')
+OK closure poetry absolu : refusé (plain relative form: '~/.cache/supply-chain-argo-l3/remplacant-go/loca)
+OK closure poetry vide : refusé (plain relative form: '')
+OK closure pipfile dedans : admis (code 0)
+OK closure pipfile dedans : closure.json identique à la référence
+OK closure pipfile dedans : bom.json identique à la référence
+OK closure pipfile dedans : bom.spdx.json identique à la référence
+OK closure pipfile point : admis (code 0)
+OK closure pipfile point : closure.json identique à la référence
+OK closure pipfile point : bom.json identique à la référence
+OK closure pipfile point : bom.spdx.json identique à la référence
+OK closure pipfile absent : admis (code 0)
+OK closure pipfile absent : closure.json identique à la référence
+OK closure pipfile absent : bom.json identique à la référence
+OK closure pipfile absent : bom.spdx.json identique à la référence
+OK closure pipfile hors : refusé (path outside the sources: './../hors')
+OK closure pipfile lien : refusé (path outside the sources: './lib')
+OK closure pipfile absolu : refusé (plain relative form: '~/.cache/supply-chain-argo-l3/remplacant-go/loca)
+OK closure pipfile vide : refusé (plain relative form: '')
+OK closure composer dedans : admis (code 0)
+OK closure composer dedans : closure.json identique à la référence
+OK closure composer dedans : bom.json identique à la référence
+OK closure composer dedans : bom.spdx.json identique à la référence
+OK closure composer point : admis (code 0)
+OK closure composer point : closure.json identique à la référence
+OK closure composer point : bom.json identique à la référence
+OK closure composer point : bom.spdx.json identique à la référence
+OK closure composer absent : admis (code 0)
+OK closure composer absent : closure.json identique à la référence
+OK closure composer absent : bom.json identique à la référence
+OK closure composer absent : bom.spdx.json identique à la référence
+OK closure composer hors : refusé (path outside the sources: './../hors')
+OK closure composer lien : refusé (path outside the sources: './lib')
+OK closure composer absolu : refusé (plain relative form: '~/.cache/supply-chain-argo-l3/remplacant-go/loca)
+OK closure composer vide : refusé (plain relative form: '')
+OK closure bundler dedans : admis (code 0)
+OK closure bundler dedans : closure.json identique à la référence
+OK closure bundler dedans : bom.json identique à la référence
+OK closure bundler dedans : bom.spdx.json identique à la référence
+OK façade bundler dedans : code 0, bom.json écrit
+Hermeto bundler dedans : code 0 ; bom.json écrit 
+OK closure bundler point : admis (code 0)
+OK closure bundler point : closure.json identique à la référence
+OK closure bundler point : bom.json identique à la référence
+OK closure bundler point : bom.spdx.json identique à la référence
+OK façade bundler point : code 0, bom.json écrit
+Hermeto bundler point : code 0 ; bom.json écrit 
+OK closure bundler absent : admis (code 0)
+OK closure bundler absent : closure.json identique à la référence
+OK closure bundler absent : bom.json identique à la référence
+OK closure bundler absent : bom.spdx.json identique à la référence
+OK façade bundler absent : code 0, bom.json écrit
+Hermeto bundler absent : code 0 ; bom.json écrit 
+OK closure bundler hors : refusé (path outside the sources: './../hors')
+OK façade bundler hors : code 5, sans bom.json
+Hermeto bundler hors : code 1 ;  ERROR ValidationError: 1 validation error for PathDependency\n  Value error, PATH dependencies should be within the package root [type=value_error, in
+OK closure bundler lien : refusé (path outside the sources: './lib')
+OK façade bundler lien : code 5, sans bom.json
+Hermeto bundler lien : code 1 ;  ERROR ValidationError: 1 validation error for PathDependency\n  Value error, PATH dependencies should be within the package root [type=value_error, in
+OK closure bundler absolu : refusé (plain relative form: '~/.cache/supply-chain-argo-l3/remplacant-go/loca)
+OK façade bundler absolu : code 5, sans bom.json
+Hermeto bundler absolu : code 1 ;  ERROR ValidationError: 1 validation error for PathDependency\n  Value error, PATH dependencies should be within the package root [type=value_error, in
+OK closure bundler vide : refusé (plain relative form: '')
+OK façade bundler vide : code 5, sans bom.json
+Hermeto bundler vide : code 0 ; bom.json écrit 
+OK closure npm dedans : admis (code 0)
+OK closure npm dedans : closure.json identique à la référence
+OK closure npm dedans : bom.json identique à la référence
+OK closure npm dedans : bom.spdx.json identique à la référence
+Hermeto npm dedans : code 0 ; bom.json écrit 
+OK closure npm hors : refusé (path outside the sources: '../hors')
+Hermeto npm hors : code 3 ;  ERROR PathOutsideRoot: Path ../hors/~/.cache/supply-chain-argo-l3/remplacant-go/local-banc/apres/npm-hors/source/tmpncglp84_.hermeto-source-c
+OK closure pnpm dedans : admis (code 0)
+OK closure pnpm dedans : closure.json identique à la référence
+OK closure pnpm dedans : bom.json identique à la référence
+OK closure pnpm dedans : bom.spdx.json identique à la référence
+OK closure pnpm hors : refusé (path outside the sources: '../hors/package.json')
+OK closure yarn1 dedans : admis (code 0)
+OK closure yarn1 dedans : closure.json identique à la référence
+OK closure yarn1 dedans : bom.json identique à la référence
+OK closure yarn1 dedans : bom.spdx.json identique à la référence
+OK closure yarn1 hors : refusé (path outside the sources: '../hors/package.json')

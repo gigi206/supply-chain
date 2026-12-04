@@ -261,3 +261,68 @@ func TestFileEntriesExistenceAndDigests(t *testing.T) {
 		}
 	}
 }
+
+// TestLocalEntriesConfined: a local entry of uv, poetry, pipfile, composer or bundler must name a plain path that stays in the
+// sources (cadrage-local-racine.md); absence is not checked; npm, pnpm and yarn confine their own paths (unchanged)
+func TestLocalEntriesConfined(t *testing.T) {
+	lock := map[string]func(path string) (string, string){
+		"uv": func(path string) (string, string) {
+			return "uv.lock", "version = 1\n\n[[package]]\nname = \"lib\"\nversion = \"1.0\"\nsource = { editable = \"" + path + "\" }\n\n" +
+				"[[package]]\nname = \"p\"\nversion = \"1.0\"\nsource = { virtual = \".\" }\ndependencies = [{ name = \"lib\" }]\n"
+		},
+		"poetry": func(path string) (string, string) {
+			return "poetry.lock", "[[package]]\nname = \"lib\"\nversion = \"1.0\"\nfiles = []\n\n[package.source]\ntype = \"directory\"\nurl = \"" +
+				path + "\"\n\n[metadata]\nlock-version = \"2.0\"\n"
+		},
+		"pipfile": func(path string) (string, string) {
+			b, _ := json.Marshal(map[string]any{"_meta": map[string]any{"pipfile-spec": 6}, "default": map[string]any{"lib": map[string]any{"path": path}}, "develop": map[string]any{}})
+			return "Pipfile.lock", string(b)
+		},
+		"composer": func(path string) (string, string) {
+			b, _ := json.Marshal(map[string]any{"packages": []any{map[string]any{"name": "t/lib", "version": "1.0", "dist": map[string]any{"type": "path", "url": path}}}, "packages-dev": []any{}})
+			return "composer.lock", string(b)
+		},
+		"bundler": func(path string) (string, string) {
+			return "Gemfile.lock", "PATH\n  remote: " + path + "\n  specs:\n    lib (1.0)\n\nGEM\n  remote: https://rubygems.org/\n  specs:\n\n" +
+				"PLATFORMS\n  ruby\n\nDEPENDENCIES\n  lib!\n\nBUNDLED WITH\n   2.5.0\n"
+		},
+	}
+	// sources: src/p is the package, src/p/lib a directory, src/p/lien a link to the outside, outside src: hors
+	read := func(t *testing.T, typ, path string) error {
+		d := t.TempDir()
+		src, p := filepath.Join(d, "src"), filepath.Join(d, "src", "p")
+		os.MkdirAll(filepath.Join(p, "lib"), 0o755)
+		os.MkdirAll(filepath.Join(d, "hors"), 0o755)
+		os.Symlink("../../hors", filepath.Join(p, "lien"))
+		os.WriteFile(filepath.Join(p, "Gemfile"), []byte("gem 'lib'\n"), 0o644)
+		name, text := lock[typ](strings.ReplaceAll(path, "@HORS@", filepath.Join(d, "hors")))
+		os.WriteFile(filepath.Join(p, name), []byte(text), 0o644)
+		_, err := Read(src, []lockfiles.Package{{Type: typ, Path: "p"}})
+		return err
+	}
+	for _, typ := range []string{"uv", "poetry", "pipfile", "composer", "bundler"} {
+		for _, c := range []struct{ path, why string }{
+			{"lib", ""}, {"./lib", ""}, {".", ""}, {"absent", ""}, {"lib/../lib", ""}, {"..", ""}, // ".." from src/p is the root itself
+			{"../../hors", "path outside the sources"}, {"lien", "path outside the sources"}, {"../..", "path outside the sources"},
+			{"@HORS@", "plain relative form"}, {"", "plain relative form"}, {"~/x", "plain relative form"}, {"a//b", "plain relative form"},
+		} {
+			err := read(t, typ, c.path)
+			switch {
+			case c.why == "" && err != nil:
+				t.Errorf("%s %q refused: %v", typ, c.path, err)
+			case c.why != "" && (err == nil || !strings.Contains(err.Error(), c.why)):
+				t.Errorf("%s %q: %v, expected %q", typ, c.path, err, c.why)
+			}
+		}
+	}
+	// composer's metapackage marker and a Pipfile entry without a path are not paths
+	d := t.TempDir()
+	os.MkdirAll(filepath.Join(d, "p"), 0o755)
+	b, _ := json.Marshal(map[string]any{"packages": []any{map[string]any{"name": "t/m", "version": "1.0", "type": "metapackage"}}, "packages-dev": []any{}})
+	os.WriteFile(filepath.Join(d, "p", "composer.lock"), b, 0o644)
+	b, _ = json.Marshal(map[string]any{"_meta": map[string]any{"pipfile-spec": 6}, "default": map[string]any{"y": map[string]any{"editable": true}}, "develop": map[string]any{}})
+	os.WriteFile(filepath.Join(d, "p", "Pipfile.lock"), b, 0o644)
+	if _, err := Read(d, []lockfiles.Package{{Type: "composer", Path: "p"}, {Type: "pipfile", Path: "p"}}); err != nil {
+		t.Errorf("metapackage or entry without a path refused: %v", err)
+	}
+}
