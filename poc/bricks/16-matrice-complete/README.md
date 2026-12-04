@@ -74,10 +74,10 @@ Chaque étape fera l'objet d'une question à part :
 
 ## J1 proposé (non lancé) : relevé à distance, en lecture seule
 
-Rien n'est installé ni exécuté depuis l'extérieur. Seuls des textes sont lus.
+Rien n'est installé ni exécuté depuis l'extérieur. Prédictions, gestes et hôtes nommés un par un : [`j1-predictions.md`](resultats/j1-predictions.md), écrites avant la question.
 
-1. **Santé** des projets sans entrée au doc 04 : images de base d'AlmaLinux, de CentOS Stream et d'Ubuntu, `tools/health/scorecard.sh` (`api.securityscorecards.dev`) et `gh api` (releases, dernier commit, SECURITY.md, signatures).
-2. **Sources** : forme des instantanés ou des dépôts versionnés de chaque cible, leurs signatures et leur durée de conservation, lues dans la documentation.
-3. **Images de base** : digests, signatures et attestations, par `cosign tree` comme au doc 04, lignes 194 et 195.
+1. **Amont des images officielles et santé** : `docker-library/official-images` lu par `gh api`, puis `releve_depot` (repris de la 14) et Scorecard sur les dépôts GitHub trouvés.
+2. **Images de base** : manifestes, attestations et annotations, par `crane` et `cosign tree`, sans lire de blob.
+3. **Sources** : forme des instantanés ou des dépôts de chaque cible, lue sur leurs fichiers d'index (`InRelease`, `repomd.xml` et leur signature), gardés en cache hors de git ; vérification des signatures laissée à J2.
 
-Hôtes : `api.securityscorecards.dev` et `api.github.com`, et ceux de chaque distribution, à nommer un par un dans la question de J1. Les points 1 à 9 restent ouverts. Ils se tranchent après J1, avec le propriétaire, en commençant par le point 1.
+Les points 1 à 9 restent ouverts. Ils se tranchent après J1, avec le propriétaire, en commençant par le point 1.
