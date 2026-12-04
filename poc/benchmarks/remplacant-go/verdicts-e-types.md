@@ -162,3 +162,7 @@ que pnpm irait chercher lui-même. Mesures (pnpm 12.26.0, `antfu/ni`, aide du ba
 
 pnpm passe en état 1. yarn 2+ reste refusé (yarn refuse `file:`), en attendant la décision du propriétaire : garder le
 refus, ou exécuter yarn au prefetch comme Hermeto.
+
+Rejeu final sur `4347e7c1`, de 15:30:14Z à 15:50:27Z, binaire `eddbebbe` ([resultats/rejeu-final-7.log](resultats/rejeu-final-7.log)) :
+tous les bancs tenus, pièce R 43 sur 43 ; pnpm par `env` seul construit (396 paquets, `typescript@6.0.3` installé) et témoin
+refusé ; pnpm par konflux-build-cli comme ci-dessus ; témoins de la façade 4 sur 4.
