@@ -1,0 +1,51 @@
+étape signer commencée : 2026-12-04T14:04:06Z ; 8d5d8527 ; j11-trace.sh 69153ed780e9db38… ; accord du propriétaire, recopié : « Lance J11 (Recommandé) »
+### gardes
+OK   secret trace et accesseur présents dans 17/secrets (non lus par la session)
+OpenBao : version 2.7.2, initialisé true, scellé false
+OK   OpenBao initialisé et descellé
+OK   durée restante du secret trace : 254823 s (fin au plus tard 2026-12-07T12:51:10Z)
+OK   clé publique archivée : SPKI 5dc687f895a0861383ceb119edf6a25fd9aa0a0fe1575c183ad1a7f4edbb432d
+OK   prédicat resultats/j9-predicat.json : sha256 d54f082b1228027f68432a0f78a738fc786a792744c20c67ca9b61fcf9236ff7
+OK   sujet resultats/j9-sujet.txt : sha256 3c1d9f283e15e2b8bcc9759adb34523f412e2d8ca78e9c173d4bb514d95e6549
+OK   enveloppe et énoncé absents de resultats/ (rien n'est écrasé)
+     cosign v3.1.4 ; kubectl v1.35.10
+audit avant (fichier du pod ; transit/keys/trace transit/sign/trace trace-signature) : 16 2 33
+OK   U1 : comptes de J10
+### signature
+OK   redirection ouverte : 127.0.0.1:35489 → openbao-0:8200 (processus 177111)
+OK   U2 : cosign public-key --key hashivault://trace : code 0, SPKI 5dc687f895a0861383ceb119edf6a25fd9aa0a0fe1575c183ad1a7f4edbb432d
+OK   redirection fermée : processus 177111 arrêté, 127.0.0.1:35489 n'écoute plus
+OK   U3 : cosign attest-blob --key hashivault://trace --hash … j9-sujet.txt : code 0
+### enveloppe et énoncé
+     enveloppe : mediaType application/vnd.dev.sigstore.bundle.v0.3+json ; verificationMaterial : publicKey ; tlogEntries : 0 ; payloadType application/vnd.in-toto+json ; signatures : 1
+OK   U3 : bundle v0.3, matériel publicKey seul, DSSE in-toto, une signature
+     énoncé : _type https://in-toto.io/Statement/v0.1 ; predicateType https://in-toto.io/attestation/runtime-trace/v0.2 ; sujet [{"name": "j9-sujet.txt", "digest": {"sha256": "3c1d9f283e15e2b8bcc9759adb34523f412e2d8ca78e9c173d4bb514d95e6549"}}] ; 6569 octets
+OK   U5 : _type Statement/v0.1
+OK   U5 : predicateType runtime-trace v0.2
+OK   U5 : un seul sujet, j9-sujet.txt, sha256 3c1d9f28…
+OK   U5 : prédicat égal en JSON à j9-predicat.json
+     octets du fichier du prédicat présents tels quels dans la charge : non
+OK   U5 : sept champs requis présents (monitor, monitor.type, monitoredProcess, hostID, type, event, monitorLog)
+     monitoredProcess : {"event": "urn:uuid:33eadf00-857a-472a-b782-2565b52da287", "hostID": "https://supply-chain.example/poc/sc-build/kata-essai", "type": "https://supply-chain.example/runtime-trace/essai/v1"}
+OK   U4 : vérification hors réseau avec la clé publique commitée, sur resultats/j9-sujet.txt : Verified OK
+### témoins (U6), sans signature de plus
+OK   témoin autre clé (lien de la 09) : refusé (code 1 ; Error: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1)
+     copie altérée : un octet du prédicat changé (kata-essai → kata-essaj)
+OK   témoin prédicat altéré : refusé (code 1 ; Error: failed to verify signature: could not verify envelope: accepted signatures do not match threshold, Found: 0, Expected 1)
+OK   témoin autre entrée : refusé (code 1 ; Error: failed to verify signature: provided artifact digests do not match digests in statement)
+OK   témoin autre type (runtime-trace v0.1) : refusé (code 1 ; Error: invalid predicate type, expected https://in-toto.io/attestation/runtime-trace/v0.1 got https://in-toto.io/attestation/runtime-trace/v)
+### chemins personnels et secret
+OK   trace.bundle sans chemin personnel
+OK   trace.bundle sans la valeur du secret trace
+OK   enonce.json sans chemin personnel
+OK   enonce.json sans la valeur du secret trace
+OK   enveloppe archivée : resultats/j11-trace.bundle.json et resultats/j11-enonce.json ; sha256 67479f55d65921eaecabe2ff5e70ae28d6011a23d468433fa8f6c17bea2c7d9e
+audit après (fichier du pod) : 20 4 39
+     écarts pendant signer : transit/keys/trace +4, transit/sign/trace +2, trace-signature +6
+OK   U7 : écarts dans les bornes
+à effacer après le passage supprimer (chemin littéral) : ~/.cache/supply-chain-poc/17/j11
+étape signer finie : 2026-12-04T14:04:10Z
+OK   K3 : aucune ligne de bloc privé dans le journal
+OK   K4 : valeur du jeton root absente du journal
+OK   K6 : chemin personnel absent du journal
+OK   K5 : valeur du secret trace absente du journal, du dossier de travail, de l'enveloppe et de l'énoncé

@@ -1,0 +1,8 @@
+étape temoin_garde commencée : 2026-12-04T14:04:03Z ; 8d5d8527 ; j11-trace.sh 69153ed780e9db38…
+OK   U9 témoin : la garde refuse une enveloppe non suivie (garde : poc/bricks/17-hermeticity-trace/resultats/j11-temoin-garde.bundle.json non suivi par git)
+fichiers et dossier du témoin effacés : oui
+étape temoin_garde finie : 2026-12-04T14:04:03Z
+OK   K3 : aucune ligne de bloc privé dans le journal
+OK   K4 : valeur du jeton root absente du journal
+OK   K6 : chemin personnel absent du journal
+OK   K5 : valeur du secret trace absente du journal, du dossier de travail, de l'enveloppe et de l'énoncé
