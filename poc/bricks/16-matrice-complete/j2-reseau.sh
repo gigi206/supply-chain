@@ -18,7 +18,7 @@ W=$C/j2/reseau
 L=$here/resultats/j2-reseau.log
 mkdir -p "$W/gnupg" && chmod 700 "$C/j2" "$W" "$W/gnupg"
 ACCORDES="ftp-master.debian.org salsa.debian.org repo.almalinux.org www.centos.org snapshot.ubuntu.com"
-FPR_ARCH12=B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8   # banc OBS, depots.log ligne 9 (deux canaux)
+FPR_ARCH12=B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8   # banc OBS, depots.log ligne 7 (deux canaux)
 FPR_ARCH13=04B54C3CDCA79751B16BC6B5225629DF75B188BD   # banc OBS, depots.log ligne 3 (deux canaux)
 masque() { sed -E -e 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#[adresse masquée]#g' -e "s#$HOME#~#g"; }
 : > "$W/hotes.txt"; : > "$W/curl-err.txt"

@@ -165,14 +165,14 @@ Accord : « Réduite (Recommandé) », réponse du propriétaire à 2026-12-04T2
 | Q7r | **Tenue** | Clé de CentOS : `99DB70FAE1D7CE227FB6488205B555B38483C65D` ; `repomd.xml` gardé valide (signature du 30/11/2026). **Limite** : une seule source |
 | Q8 | **Tenue** | `noble-updates` à `20240601T000000Z` : `Date` du 31/05/2024 23:05:48Z ; à `20261105T000000Z` : `Date` du 04/11/2026 22:21:27Z. Chacune antérieure à l'horodatage demandé, les deux différentes ; deux `VALIDSIG` par `…871920D1991BC93C`. L'instantané d'Ubuntu honore l'horodatage pour cette poche mobile, sur ces deux points |
 | Q9 | Relevé | **Aucun champ `Valid-Until`** dans les deux `InRelease` de `noble-updates` |
-| Q10r | **Tenue** | Hôtes joints par curl : les cinq accordés, aucun autre ; aucune redirection ; aucune erreur de curl |
+| Q10r | **Tenue** | Hôtes des URL demandées : les cinq accordés. Ce qui tient la liste, c'est l'absence de `-L` et d'aucune réponse 3xx : curl n'a joint aucun autre hôte. Aucune erreur de curl |
 
 **Relevés non prédits** :
 
 - Les deux `InRelease` de `noble-updates` font **la même taille** (126 125 octets) avec des sha256 différents. Ce n'est pas expliqué ; le contenu n'est pas comparé.
 - `archive-key-12.asc` et `archive-key-13.asc` font aussi la même taille (11 861 octets), avec des sha256 différents.
 
-**Ce que cela établit** : les quatre sources de la matrice, telles que J1 les a lues, sont signées par des clés connues.
+**Ce que cela établit** : les quatre sources de la matrice, telles que J1 les a lues, sont signées par les clés relevées.
 
 - **Debian 12** : les trois signataires sont ancrés, deux par les empreintes du banc OBS (deux canaux, 29/10) et le troisième par deux canaux le 04/12. Les deux canaux sont des hôtes du projet Debian ; ce ne sont pas des organisations distinctes.
 - **Ubuntu** : ancrée par le trousseau de l'hôte seulement.
@@ -180,3 +180,5 @@ Accord : « Réduite (Recommandé) », réponse du propriétaire à 2026-12-04T2
 - Les fichiers de clés gardés sont dans `~/.cache/supply-chain-poc/16/j2/reseau`, hors git.
 
 Ce qui reste ouvert est listé plus haut (vérificateurs des cibles, poches de sécurité, point 3, verdicts du doc 04).
+
+**Complément non annoncé** (2026-12-04T22:55:58Z, sans réseau, après la relecture du conseiller qui a suivi `746bfb65`) : le journal ne garde pas les mots-clés `EXPKEYSIG`, `REVKEYSIG`, `EXPSIG`, `KEYEXPIRED` et `KEYREVOKED`, qui peuvent accompagner un `VALIDSIG`. `gpgv` a été relancé sur les six fichiers vérifiés (InRelease de bookworm et de noble, deux `repomd.xml`, deux `InRelease` de `noble-updates`), avec les mêmes trousseaux : **0 occurrence** pour chacun. Les verdicts Q1, Q5 à Q8 restent tels quels.
