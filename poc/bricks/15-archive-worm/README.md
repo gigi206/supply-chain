@@ -172,7 +172,18 @@ Accord : « Lance », réponse du propriétaire à 2026-12-04T17:24:58Z. Script 
 - **Exclusions lues** : les filtres de Kyverno écartent `kube-system` de toutes ses politiques, et Pod Security l'exempte. Rook dans `kube-system` : aucun changement de politique, mais il échappe aussi à `images-zot-par-digest` et `limites-obligatoires`. Rook dans `rook-ceph` : étiquette `privileged`, **exclusion de `pods-isolation`**, images dans Zot, limites.
 - **Images** : `rook/ceph:v1.21.3` (`sha256:3956e9b9…`, 2 referrers OCI et 48 étiquettes d'objets cosign dans le dépôt : signatures possibles, non lues) et `ceph/ceph:v20.2.5` (`sha256:4337ac8a…`, sans signature trouvée) ; 1,11 Go de couches amd64 ensemble. `docker.io` passe par `auth.docker.io` et `registry-1.docker.io`.
 
-## Recommandation (proposée le 2026-12-04T16:47:00Z, relue par le conseiller ; aucune décision)
+### Espace de Rook : lectures locales et recommandation (2026-12-04T17:31:53Z, relue par le conseiller ; aucune décision)
+
+**Lu dans le dépôt et les caches, sans réseau :**
+- **Seul précédent d'exemption** : D9 de la 08b ([README](../08b-rke2/README.md), ligne 182 ; [`politique.sh`](../08-trust-plane/politique.sh), lignes 166 à 168) a sorti `local-path-storage` **de tous les webhooks de Kyverno**, parce que `pods-isolation` y refusait le pod auxiliaire à `hostPath`. Une exclusion plus étroite (un sélecteur `NotIn` sur `pods-isolation` seule) est possible techniquement, mais n'a pas de précédent : ce serait une modification de cette politique.
+- `espaces-sans-politique` (Cilium) vise une liste d'espaces (`tekton-chains`, `tekton-pipelines`, `tekton-pipelines-resolvers`, `kyverno`, `local-path-storage`, `observabilite`) : un espace neuf n'y est pas (L10 précisée).
+- **Placement** : `sc-confiance` n'a pas de taint, et `cluster-test.yaml` prend `useAllNodes` et `useAllDevices`. Sans réglage, des pods privilégiés avec `/dev` de l'hôte pourraient aller sur le nœud de confiance. Rook a des clés de placement (`all`, `mon`, `mgr`, `osd`, `prepareosd`, `cleanup`) et de ressources (`mon`, `osd`, `mgr`, `prepareosd`, `crashcollector`…) : l'essai épinglerait **tout** (opérateur compris) sur `zone=stockage`, un nœud et un disque nommés. Une exemption d'espace n'est pas liée à un nœud : la borne serait les manifestes et l'arrêt de K5 au premier écart.
+- **Signature de Rook** : aucune étiquette d'objet cosign ne porte le digest de `v1.21.3` (`3956e9b9…`) ni celui du manifeste amd64 ; les 48 étiquettes `.sig` du dépôt visent d'autres digests ; les 2 referrers OCI de l'index ne sont pas lus (type, signataire) : à lire avant K3, la règle du propriétaire demandant de vérifier les signatures qui existent.
+- **Place sur `sc-stockage`** : la copie dans Zot, les images décompressées et `/var/lib/rook` partagent les mêmes 14 Go libres que le vrai Zot et Forgejo ; la mémoire de l'essai serait plafonnée par des limites.
+- Non lus : l'expression entière de `limites-obligatoires` (conteneurs d'initialisation compris ?), les trois politiques d'admission natives.
+
+**Recommandation : espace `rook-ceph`** plutôt que `kube-system`. Les manifestes de Rook restent tels quels ; le retrait est la suppression d'un espace, comparée à l'état relevé par K1 ; `kube-system` porte Cilium et CoreDNS et y échapperait aussi à `images-zot-par-digest` et aux limites. **Son prix** : un changement de politique du cluster, l'étiquette `privileged` sur l'espace et son exclusion de `pods-isolation` (sélecteur sur cette seule politique, ou, comme D9, sortie de tous les webhooks), posé à K5 sous son propre accord et retiré à J7.
+ 2026-12-04T16:47:00Z, relue par le conseiller ; aucune décision)
 
 **Rook dans le cluster existant maintenant ; une seule VM comme chantier à part, après la brique 15.**
 
