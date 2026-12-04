@@ -645,3 +645,58 @@ Code : [`fermeture-native.sh`](fermeture-native.sh), [`rattrapage/`](rattrapage/
   Une étape avec réseau dans le Workflow de construction retirerait l'entrée épinglée que la passe B du jalon 1a vient d'inscrire. Rien de cela ne fait de `go mod download` un remplaçant de Hermeto : Go seul, un module, sans SBOM ; la piste de l'ADR 0009 recoupe la question.
 
 **D6, 04/12/2026 (09:30:47 UTC)** : **Reporté le 04/12/2026 (09:30 UTC) par le propriétaire** (« Reporter D6 »), sur la proposition relue par le conseiller : `sample-app-v1` garde la fermeture de Hermeto `74c265e7` ; aucun Workflow de préfetch au jalon 1c. La fermeture native mesurée ici n'est pas publiée ; `fermeture-native.sh` reste rejouable.
+
+## Jalon 1c de l'ADR 0008, passe A : règles natives sous les noms du service, prédictions (écrites le 04/12/2026 à 09:37:27 UTC, avant le code)
+
+Base : `c17490f4` (D6 reporté : `sample-app-v1` garde `74c265e7`). Le jalon 1c est découpé en trois passes, relu par le conseiller ; son seuil (« objets jugés au CLI ; liste des écarts attendus chez l'autre session ») ne sera déclaré qu'après la troisième :
+- **A** : règles natives sous les noms du service ;
+- **B** : manifestes, jugés par les politiques Kyverno du service et par les règles natives ;
+- **C** : tri des lectures à l'échelle du cluster dans les scripts de l'autre session.
+
+Rien n'est posé ; aucun accès au cluster.
+
+**Faits relevés avant d'écrire** (lecture seule, dépôt à `e91e91eb` par `git show` ; aucun commit de la branche de service n'a touché la 08, la 08b ni la 08c depuis) :
+- **Version** : RKE2 `v1.35.9+rke2r1`, lue dans le dépôt (README et journal d'installation de la 08b), pas dans le cluster : aucun accès n'est configuré ici. Le banc kind tournait en 1.35.8 ; ses règles natives y avaient passé 73 cas sur l'API server.
+- **Kyverno en service** : contrôleur d'admission v1.19.2 avec correctif local (`kyverno-admission.sh` de la 08). Ses règles sont des `ValidatingPolicy` en CEL.
+  - `zone-build` (refus) ne vise que `builds`, et y interdit tout jeton projeté : Argo en a besoin, d'où « une règle propre pour `builds-argo` » (ADR).
+  - `zone-confiance` (refus) vise une liste fermée de 9 espaces, sans les espaces d'Argo.
+  - `pods-isolation` (refus) vise tous les pods.
+  - `limites-obligatoires`, `images-zot-par-digest`, `jeton-compte-default` et `espace-default-interdit` sont en audit.
+- **Pod Security** : `restricted` partout, sauf `kube-system` et la RuntimeClass `kata`.
+- **Cilium** : `espaces-sans-politique` couvre une liste fermée d'espaces, et les sorties de `builds` passent par des CIDR. Aucune politique ne viserait les espaces d'Argo.
+- **Argo v4.1.6, lu au tag** (`workflow/controller/workflowpod.go`, l. 476-485) : le contrôleur crée chaque pod avec le label `workflows.argoproj.io/workflow` et l'annotation `workflows.argoproj.io/node-name`, qui vaut `<workflow>.publier` pour l'étape de publication. Le nœud vient du modèle revu, et seul le contrôleur crée les pods.
+- **Ce qui refuserait `sample-app-v1` dans la règle `argo-pods` du banc**, à la lecture :
+  - le Secret de publication, déjà connu ;
+  - le volume ConfigMap `ca-poc` des étapes `sources`, `entrees` et `publier`, constat neuf : la règle n'admet que `emptyDir`, PVC et le jeton projeté.
+
+**Ce qui sera fait** :
+- **`admission/regles.yaml` reste tel quel** : c'est le texte que kind a jugé. Une variante, `admission/regles-service.yaml`, en dérive, et le `diff` est journalisé. Chaque ligne qui diffère est un changement nommé, couvert par au moins un cas :
+  1. **espaces et comptes** : `builds` → `builds-argo` ; déclencheur `declencheurs:declencheur` → `declencheurs-argo:rattrapage` ; étapes `builds-argo:build` ; contrôleur `argo:argo` inchangé ; déployeur toujours `@DEPLOYEUR@`, l'identité RKE2 étant à lire en passe B ;
+  2. **liste des modèles** : `['sample-app-v1']` ;
+  3. **nom lié au commit** : exactement deux paramètres, `depot` et `commit`, chacun une fois ; commit de 40 caractères hexadécimaux en minuscules ; `metadata.name == 'sample-app-' + commit`. Les arguments deviennent obligatoires : `wf-sans-arguments` passe de `pass` à `fail` ;
+  4. **`ca-poc`** : un volume `configMap` admis s'il s'appelle `ca-poc` et vise la ConfigMap `ca-poc` ;
+  5. **Secret de publication** : un volume `secret` admis s'il s'appelle `zot`, vise `zot-argo` sans `items`, et seulement dans un pod dont l'annotation `node-name` finit par `.publier`.
+- **Une seule source de pods.** Les quatre pods de `sample-app-v1` du banc Go sont exportés une fois dans `attesteur/testdata/sample-app-pods.json`, sous le nom `sample-app-<commit>` du rattrapage. Un test Go compare le fichier à chaque passage ; l'écriture se fait par une variable d'environnement. Le même fichier, réduit à la forme de création (sans `status`, ni `uid`, ni `nodeName`), est donné aux règles natives, puis, en passe B, à Kyverno.
+- **`cas.py` prend un mode `service`.**
+  - Les 73 cas du banc y sont repris sous les noms du service.
+  - S'y ajoutent les cas des cinq changements, les quatre pods exportés et le corps du rattrapage.
+  - Sans le mode, la sortie reste celle d'avant.
+
+  `essais-admission-vap.sh` prend le mode en second argument. Le manifeste `namespace-install.yaml` d'Argo v4.1.6, qui fournit les CRD, est téléchargé depuis la release GitHub et contrôlé par son empreinte du 24/11 (`acf23714…`). Il est gardé dans `~/.cache/supply-chain-argo-l3/argo-v4.1.6`, puisque les essais le relisent.
+
+**Prédictions** :
+
+| # | Prédiction | Confiance |
+|---|---|---|
+| CA1 | Témoin de non-régression : règles et cas du banc, sans le mode `service`, 73 cas conformes sur 73, comme le 24/11. Le fichier `cas.tsv` du mode kind est identique, octet pour octet, à celui produit par `cas.py` à `c17490f4` | haute |
+| CA2 | Les quatre pods exportés de `sample-app-v1` sont admis par `argo-pods` de la variante, et refusés par celle du banc : `entrees` et `publier` pour `ca-poc` et le Secret, `sources` pour `ca-poc`. `construire` est admis par les deux, sans `ca-poc` et sous Kata | haute |
+| CA3 | Le corps du rattrapage (`rattrapage/testdata/workflow.json`), créé par `declencheurs-argo:rattrapage`, est admis par `argo-workflows` de la variante. Sont refusés : un nom d'un autre commit, un nom sans préfixe, un commit en majuscules ou de 39 caractères, `commit` en double, `depot` absent, des arguments absents, le modèle `banc-v1`, l'ancien déclencheur, l'espace `builds` | haute |
+| CA4 | Secret et ConfigMap : refus pour le Secret `zot` dans le pod `entrees`, un autre `secretName`, un Secret avec `items`, une annotation `node-name` absente ou finissant par `.construire`, un ConfigMap d'un autre nom, et `ca-poc` qui vise une autre ConfigMap. Le Secret avec `defaultMode: 420` est admis | haute |
+| CA5 | Les 73 cas du banc, passés sous les noms du service, gardent leur verdict, sauf `wf-sans-arguments`, qui passe de `pass` à `fail` (changement 3). Tous les cas du mode `service` sont conformes ; leur nombre sera fixé avec le code. Le témoin « règle face à un objet qu'elle ne vise pas » reste sans verdict | moyenne |
+| CA6 | Attesteur inchangé (0.3.0). Tous les tests passent, dont la comparaison du fichier exporté. Le banc synthétique attestait déjà ces pods : rien ne change de son côté | haute |
+
+**Limites connues avant le passage** :
+- Le CLI ne juge que des créations : la sémantique des expressions changées en UPDATE et en CONNECT n'est pas mesurée avant un API server.
+- Le CLI de Kyverno n'est pas le binaire corrigé en service. Les politiques Kyverno du service (`pods-isolation`, `zone-build`) et Pod Security `restricted` ne sont pas jugées ici : c'est la passe B.
+- Les pods exportés n'ont pas encore les champs que le service imposera (limites sur `wait` et `init`, zone, `seccompProfile`) : c'est aussi la passe B.
+- L'annotation `node-name` est fiable parce que seul le contrôleur crée les pods, ce que la même règle exige. Un contrôleur compromis échappe à toute règle de ce banc, comme avant.
