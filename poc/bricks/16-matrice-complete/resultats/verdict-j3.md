@@ -2,20 +2,25 @@
 
 Écrite le 04/12/2026, à partir de 23:28:44Z, après le « continue » du propriétaire, lu comme « préparer à sec la grille ». **Lecture locale seulement** : dépôt et journaux archivés. Aucune requête externe, aucune lecture dans Zot, sur une VM ou dans le cluster. Le conseiller a relu le cadrage **avant l'écriture**.
 
-**Statut** : aucun verdict inscrit au doc 04. Cette grille prépare deux questions, posées l'une après l'autre dans le même envoi : le verdict de debuerreotype au doc 04, puis l'amorce de bookworm (à sec). Les trois autres images viennent ensuite, chacune sous sa question.
+**Statut** : aucun verdict inscrit au doc 04. Cette grille prépare deux questions, posées en deux envois : le verdict de debuerreotype au doc 04 d'abord, puis l'amorce de bookworm (à sec), après la réponse, car sa recommandation dépend du verdict. Les trois autres images viennent ensuite, chacune sous sa question.
 
 ## debuerreotype : grille du doc 04 (§1), à la lettre
+
+Critères lus dans le doc 04, lignes 9 à 16 (après la relecture du conseiller qui a suivi `3e5abbda`).
 
 Sources : [`j3-releve-passage1.log`](j3-releve-passage1.log), lignes 2 à 30 (relevé du 2026-12-04T23:13:18Z) ; [doc 04](../../../../docs/04-sante-projets.md), lignes 78 et 137.
 
 | Critère | Mesure | Lecture |
 |---|---|---|
 | Release ≤ 6 mois | 0.17 du 2025-12-08T22:14:17Z, soit 361 jours au 04/12/2026 ; avant elle, la 0.16 du 02/09/2025, puis la 0.15 du 01/07/2022 | **manque** |
-| Commits sur 90 jours | 2 depuis le 05/09/2026 ; dernier commit le 2026-09-08T23:50:54Z | tenu, de peu |
+| Commits sur 90 jours | 2 depuis le 05/09/2026 ; dernier commit le 2026-09-08T23:50:54Z | tenu (le critère ne fixe pas de nombre) |
 | ≥ 3 contributeurs actifs, d'au moins 2 employeurs | 1 auteur humain sur 90 jours ; employeurs non relevés | **manque** |
 | Processus de sécurité | SECURITY.md absent ou illisible ; 0 avis publié | **manque** |
 | Releases signées avec provenance | non relevé par J3 ; l'image trixie relevée le 05/11 était sans signature ni provenance (doc 04, ligne 137) | **non établi** |
 | Scorecard ≥ 6 | n/d (doc 04, ligne 78) | **non établi** |
+| Délai de correction des CVE | non mesuré | — |
+| CLA et éditeur unique | non relevé | — |
+| Maturité | 0.x (0.17) | notée à part : À surveiller |
 | Bus factor (fusions) | 100 des 100 dernières PR fusionnées par un même compte ; dernière fusion le 2026-09-08T23:50:55Z ; **période couverte par ces 100 fusions non relevée** | « bus factor de 1 » : au moins **À surveiller** |
 
 ## debuerreotype : règle « Risqué », au 04/12 et au 09/12
@@ -56,11 +61,13 @@ Sources : [`j3-releve-passage1.log`](j3-releve-passage1.log), lignes 2 à 30 (re
 
 | Option | Effet |
 |---|---|
-| **« Risqué » au 09/12, à la lettre** (Recommandé) | Inscrit l'échéance comme verdict : « Risqué » le 09/12/2026 sans nouvelle release, sans relevé de plus. Ouvre le plan de sortie (doc 04, ligne 243), à décider à part pour les 06 et 07d |
+| **« Risqué » au 09/12, à la lettre** (Recommandé) | Confirme la ligne 137 avec la mesure du 04/12, sans pondération. Par défaut, debuerreotype est « Risqué » le 09/12/2026 ; seul un relevé montrant une nouvelle release le lèverait. Dès maintenant, la 16 ne prend aucune image de debuerreotype pour un nouvel usage. Le plan de sortie (doc 04, ligne 243) est à décider à part pour les 06 et 07d, où rien n'est modifié |
 | Pondéré, comme dnf 4 | Garde « À surveiller » au-delà du 09/12, par décision du propriétaire. Demande un relevé sur `api.github.com` avant tout usage après cette date (accord nommé) |
 | « Risqué » dès maintenant | Lit le bus factor de 1 comme « mainteneur unique sans soutien ». Le soutien n'est pas mesuré : ce serait une décision, pas une lecture |
 
 ## Question 2 : amorce de bookworm pour A (à sec)
+
+Posée après la réponse à la question 1. La recommandation ci-dessous suppose « Risqué » ; si debuerreotype est pondéré, l'amorce native redevient A à la lettre, et la question sera réécrite.
 
 | Option | Effet |
 |---|---|
@@ -70,8 +77,8 @@ Sources : [`j3-releve-passage1.log`](j3-releve-passage1.log), lignes 2 à 30 (re
 
 ## Recommandation
 
-Relue par le conseiller **avant l'écriture** (cadrage) :
-- la règle verbatim « rien de « Risqué » » et l'échéance mesurée par J3 portent la question 1 : la voie à la lettre ne dépend ni du calendrier ni d'une release ;
-- pour la question 2, `sbuild-debian13` est la seule voie qui ne tire aucune image de debuerreotype pour bookworm ; sa limite (debuerreotype en amont, par la 06) est dite, non levée.
+Cadrage relu par le conseiller **avant l'écriture** ; grille relue **après `3e5abbda`**, justification de la question 1 corrigée ensuite :
+- question 1 : la règle verbatim « rien de « Risqué » » et la mesure de J3 (aucun commit depuis le 08/09/2026) ; l'option confirme le verdict sans pondération et fait agir la 16 dès maintenant comme s'il était acquis. Elle dépend, elle aussi, du calendrier : seul un relevé montrant une release la lèverait ;
+- question 2, si la question 1 donne « Risqué » : `sbuild-debian13` est la seule voie qui ne tire aucune image de debuerreotype pour bookworm ; sa limite (debuerreotype en amont, par la 06) est dite, non levée.
 
 Portée des réponses : la préparation à sec seulement. Ni téléchargement, ni pod, ni écriture dans Zot, ni modification des 06 et 07d. L'inscription au doc 04 suit la réponse à la question 1.
