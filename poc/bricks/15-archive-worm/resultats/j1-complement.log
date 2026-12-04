@@ -1,0 +1,77 @@
+# j1-releve.sh complement, 2026-12-04T15:23:21Z
+## Ceph, étiquette vX.2.Z la plus haute : v21.2.0 (commit b060042deb05)
+Q1 : objectops.rst à v21.2.0, lignes COMPLIANCE ou GOVERNANCE
+  doc/radosgw/s3/objectops.rst : 2 lignes
+    491:| ``Mode``            | String      | Retention mode for the specified object. Valid Values:  GOVERNANCE/COMPLIANCE |    Yes     |
+    517:| ``Mode``            | String      | Retention mode for the specified object. Valid Values:  GOVERNANCE/COMPLIANCE |    Yes     |
+  fichiers lus : 1 ; fichiers qui citent le motif : 1
+arbre de doc/ à v21.2.0 : 754 fichiers ; tronqué : false
+Q2 : pages dont le chemin cite radosgw-admin ; lignes rm, purge, bypass, lock, retention, compliance
+  doc/man/8/radosgw-admin.rst : 15 lignes
+    107::command:`bucket rm`
+    150::command:`bi purge`
+    151:  Purge bucket index entries.
+    153::command:`object rm`
+    572:    If this option set to true, then user cannot set  --secret-key/--access-key and bypass options for --gen-secret/--gen-access-key.
+    649:.. option:: --purge-data
+    651:   When specified, user removal will also purge the user's data.
+    653:.. option:: --purge-keys
+    655:   When specified, subuser removal will also purge the subuser' keys.
+    657:.. option:: --purge-objects
+    659:   When specified, the bucket removal will also purge all objects in it.
+    895:.. option:: --bypass-gc
+  fichiers lus : 1 ; fichiers qui citent le motif : 1
+Q3 : pages dont le chemin cite hardware ; lignes memory, RAM, GB, GiB
+  doc/hardware-monitoring/index.rst : 3 lignes
+    85:* memory
+    107:  |    HOST    | STORAGE | CPU | NET | MEMORY | POWER | FANS |
+    185:.. automethod:: NodeProxyEndpoint.memory
+  doc/start/hardware-recommendations.rst : 68 lignes
+    56:RAM
+    59:Generally, more RAM is better.  Monitor / Manager nodes for a modest cluster
+    60:might do fine with 64 GB; for a larger cluster with hundreds of OSDs 128 GB
+    63:.. tip:: When we speak of RAM and storage requirements, we often describe
+    67:     system components.  Keep in mind that a server's need for RAM
+    73:There is an :confval:`osd_memory_target` setting for BlueStore OSDs that
+    74:defaults to 4 GiB. Factor in a prudent margin for the operating system and
+    76:consumption during recovery. We recommend ensuring that total server RAM
+    77:is greater than (number of OSDs * ``osd_memory_target`` * 2), which
+    79:8-10 OSDs thus is well-provisioned with 128 GB of physical memory. Enabling
+  fichiers lus : 2 ; fichiers qui citent le motif : 2
+Q4 : pages de doc/radosgw dont le chemin cite log ; lignes ops log, http_status, status
+  fichiers lus : 1 ; fichiers qui citent le motif : 0
+## SeaweedFS (arbre de la dernière release, en cache)
+Q5 : commandes de weed/shell dont le chemin cite delete, rm, remove, bucket ou s3 (hors tests) : 57
+  weed/shell/command_collection_delete.go : 1 lignes
+    50:	if err = commandEnv.confirmIsLocked(args); err != nil {
+  weed/shell/command_s3_bucket_create.go : 11 lignes
+    35:		s3.bucket.create -name <bucket_name> -withLock
+    45:	The -withLock flag enables S3 Object Lock on the bucket. This provides WORM
+    46:	(Write Once Read Many) protection for objects. Once enabled, Object Lock
+    60:	withLock := bucketCommand.Bool("withLock", false, "enable Object Lock on the bucket (requires and enables versioning)")
+  weed/shell/command_s3_bucket_delete.go : 3 lignes
+    10:	"github.com/seaweedfs/seaweedfs/weed/s3api/s3_objectlock"
+    58:	// Check if bucket has Object Lock enabled and if there are locked objects
+    61:		return s3_objectlock.CheckBucketForLockedObjects(ctx, client, filerBucketsPath, *bucketName)
+  fichiers lus : 15 ; fichiers qui citent le motif : 3
+Q6 : s3api_object_retention.go et object_lock_utils.go, lignes glog
+  weed/s3api/s3api_object_retention.go : 15 lignes
+    114:		glog.V(2).Infof("DefaultRetention.UnmarshalXML: decode error: %v", err)
+    120:		glog.V(4).Infof("DefaultRetention.UnmarshalXML: Days present, value=%d", dr.Days)
+    122:		glog.V(4).Infof("DefaultRetention.UnmarshalXML: Days not present")
+    127:		glog.V(4).Infof("DefaultRetention.UnmarshalXML: Years present, value=%d", dr.Years)
+    129:		glog.V(4).Infof("DefaultRetention.UnmarshalXML: Years not present")
+    533:			glog.V(3).Infof("IAM authentication failed for governance bypass: %v", errCode)
+    541:		glog.V(3).Infof("IAM authorization failed for governance bypass on %s/%s: %v", bucket, object, errCode)
+    563:		glog.V(2).Infof("Governance bypass denied for %s/%s: user lacks s3:BypassGovernanceRetention permission", bucket, object)
+  weed/s3api/object_lock_utils.go : 1 lignes
+    304:	glog.V(2).Infof("validateDefaultRetention: Mode=%s, Days=%d (set=%v), Years=%d (set=%v)",
+  fichiers lus : 2 ; fichiers qui citent le motif : 2
+Q7 : README.md, lignes memory, RAM, GB
+  README.md : 4 lignes
+    204:* One disk read per blob. A small file is one blob; a large file is split into chunks of a few MB, each its own blob. A volume server keeps a 16-byte index entry per blob in memory and reads it in
+    311:* **Volume** servers store blobs in append-only volume files, keep a 16-byte in-memory index per blob, and replicate or erasure-code at the volume level.
+    349:| MooseFS        | in memory        |                  | FUSE               |       | No                          |
+    359:MooseFS Master Server keeps all meta data in memory. Same issue as HDFS namenode.
+  fichiers lus : 1 ; fichiers qui citent le motif : 1
+# fin complement, 2026-12-04T15:23:34Z

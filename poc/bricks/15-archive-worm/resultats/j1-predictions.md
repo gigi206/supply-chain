@@ -83,3 +83,19 @@ Même accord, mêmes hôtes (`api.github.com` seul ici), mêmes dépôts, en lec
 | Q7 | Le README de SeaweedFS ne chiffre pas de mémoire minimale | basse |
 
 **Q2 et Q5 comptent le plus** : elles disent ce que peut l'administrateur de l'archive face à COMPLIANCE, pour le point 1. Une documentation muette ne prouve pas que la commande passe outre : seul un essai le dirait.
+
+## Résultats du complément (passage de 15:23:21Z à 15:23:34Z, code 0)
+
+[Journal](j1-complement.log), par l'étape `complement` de [`j1-releve.sh`](../j1-releve.sh), commitée avant le passage (`4b535cd1`). Prédictions Q1 à Q7 commitées avant (`3b75f36d`).
+
+| N° | Tenue ? | Mesure |
+|---|---|---|
+| Q1 | **Tenue** | Ceph `v21.2.0` (commit `b060042deb05`), étiquette `vX.2.Z` la plus haute : `objectops.rst`, lignes 491 et 517, « GOVERNANCE/COMPLIANCE ». La réserve « peut-être pas stable » de J1 ne joue plus pour ce point |
+| Q2 | **Tenue pour 12 des 15 lignes** | `doc/man/8/radosgw-admin.rst` : `bucket rm` (ligne 107), `bi purge` (150), `object rm` (153), `--purge-objects` (657, « the bucket removal will also purge all objects in it »), `--bypass-gc` (895). Aucune des 12 lignes montrées ne cite lock, retention ni compliance ; les 3 autres ne sont pas montrées. **Le manuel ne dit pas si ces commandes respectent une rétention COMPLIANCE** : seul un essai le dirait |
+| Q3 | **Tenue** | `doc/start/hardware-recommendations.rst`, lignes 73 à 77 : `osd_memory_target` vaut 4 GiB par défaut ; mémoire totale recommandée supérieure à (nombre d'OSD × `osd_memory_target` × 2) |
+| Q4 | **Non établie** | Une seule page de `doc/radosgw` a « log » dans son chemin, et aucune ligne du motif : le journal des opérations de RGW n'est pas trouvé par cette recherche |
+| Q5 | **Fausse pour la commande lue** | 57 commandes de `weed/shell` ont un chemin qui correspond, 15 sont lues. `command_s3_bucket_delete.go`, lignes 58 à 61 : vérifie si le bucket a Object Lock et des objets verrouillés (`CheckBucketForLockedObjects`). `command_s3_bucket_create.go` documente `-withLock` (« WORM », ligne 45). Les 42 autres commandes, dont l'effacement de fichiers, ne sont pas lues |
+| Q6 | **En partie** | `s3api_object_retention.go`, ligne 563 : refus d'un contournement de GOVERNANCE journalisé en `glog.V(2)` (niveau verbeux). Aucune ligne `glog` montrée (8 sur 15) ne journalise un refus COMPLIANCE |
+| Q7 | **Tenue** | Le README cite un index en mémoire de 16 octets par blob (lignes 204 et 311), pas de mémoire minimale |
+
+**Ce qui reste non lu** : la forme de distribution de Ceph (hors de ces deux hôtes), le journal des opérations de RGW, les 42 autres commandes de `weed shell`, le comportement réel de l'un ou l'autre face à COMPLIANCE.
