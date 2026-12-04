@@ -399,6 +399,8 @@ Tout le reste est optionnel, dont `monitor.configSource`, `monitor.tracePolicy` 
 - `monitor.tracePolicy` et `configSource` : la politique `tcp_connect` de J7 est un texte de la session. Son digest et son nom suffiraient.
 - `monitoredProcess.hostID` et `type` : il n'existe aucune URI de plateforme ni aucun `buildType` SLSA pour un pod d'essai. Le modèle serait l'URI propre du prédicat de scan de la 07a (`https://supply-chain.example/scan/v1`). Le choix reste à faire à l'écriture du convertisseur.
 
+**J9 préparé** : [prédictions](resultats/j9-predictions.md), écrites et commitées avant la question, après relecture du conseiller (après le commit `e251c960`). Un seul pod, celui du pod 1 de J7. Une sentinelle, posée après le chargement de la politique, fait attendre le témoin. Un marqueur est lancé par le shell né avant l'agent, un autre par un shell fils né après lui. Le sujet est produit par `tee` dans le shell fils, et son digest est recalculé sur l'hôte. Le relevé couvre l'UID, les conteneurs, les heures, la politique et les chemins de clés. Le troisième nom est retiré, et les sorties sont gardées dans `~/.cache`. Le script sera écrit après l'accord.
+
 ## Décisions
 
 | Heure (UTC) | Réponse, verbatim | Question | Effet |
