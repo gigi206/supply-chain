@@ -4,7 +4,7 @@
 
 C'est un **ordre de grandeur lu, non mesuré**. Il extrapole deux cibles construites (Rocky 9 et Debian 13, sample-app) vers quatre cibles qui n'ont jamais été construites. Il ne conclut pas que la matrice « tient » : le README ne fixe aucun seuil au point 1, et la session n'en propose pas.
 
-Ce constat porte sur le disque de `sc-stockage` seulement. La mémoire de l'hôte (11 Go disponibles) et `sc-build` restent ouverts au point 1.
+Ce constat porte sur le disque de `sc-stockage` seulement. La mémoire de l'hôte et `sc-build` sont lus à part ([constat](p1-sc-build-memoire.md)) ; le « 11 Go disponibles » écrit ici d'abord était la colonne libre de `free -g`, en Gio (14 Gio disponibles).
 
 ## Place libre de référence
 
