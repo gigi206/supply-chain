@@ -113,4 +113,8 @@ La réponse ne vaut que la préparation à sec. Elle n'autorise ni modification 
 
 ## Réponse du propriétaire
 
-*(en attente)*
+« Graine (Reco.) », verbatim, reçue à 2026-12-05T21:18:03Z (heure du résultat de la question dans le journal de la session, tronquée à la seconde). La question posée renvoyait à la mise en œuvre en C et rappelait la mesure (mêmes binaires d'apt et de sqv, `Check-Valid-Until` à « false » dans la racine seulement).
+
+- **Retenu à sec** : après le 09/12, le second passage de vérification du dépôt apt signé se fera dans la couche racine `999a0ae4…` de `sbuild-debian13@627a3614`, extraite à neuf, à la place de l'amorce.
+- **Ne vaut** ni modification des 07d et 09, ni signature, ni pod, ni écriture dans Zot. Les scripts touchés (`o4.sh`, `openpgp-go.sh`, `openpgp-go-4.sh`, `variante_openpgp` de `rejeu-bloc.sh`, banc de la 09 du rejeu) et la mesure par `repetition` (sous accord) passent en C.
+- **Restent ouverts pour C** : le rôle d'O2 (racine de signature bâtie depuis l'amorce, génération 0) et le réglage `Check-Valid-Until` de cette racine, en questions séparées si besoin.
