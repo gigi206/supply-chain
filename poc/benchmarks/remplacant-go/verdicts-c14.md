@@ -70,7 +70,7 @@ Différences avec le rejeu 20 :
 - **Caractères de contrôle** : Hermeto les admet (tabulation mesurée) ; closure les refuse, ses sorties et ses journaux se
   lisant ligne à ligne.
 
-## Choix de session, à valider par le propriétaire
+## Choix de session (validés)
 
 - Adresse partagée refusée sur l'ensemble des paquets generic de l'entrée (et non verrou par verrou comme Hermeto).
 - Vrai doublon toujours admis en natif (inchangé depuis C13).
@@ -89,3 +89,8 @@ Différences avec le rejeu 20 :
   propriétaire.
 - **Heure estimée dans un brouillon du cadrage** (« relevé à 22:13Z environ ») : retirée avant le commit ; l'heure n'avait pas
   été relevée.
+
+## Validation du propriétaire
+
+« Je valide (Recommandé) » (relevé `date -u` lancé juste après la réponse : 23:22:56Z) : les quatre choix de session
+ci-dessus sont validés, et le constat sur K3 est pris acte. C14 est clos, sans code en plus ni rejeu 22.

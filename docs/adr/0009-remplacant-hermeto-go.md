@@ -396,3 +396,7 @@ l'absence de rejeu 21 (binaire inchangé). C14 ira dans un chapitre à part, non
 
 Détail : [cadrage-c14.md](../../poc/benchmarks/remplacant-go/cadrage-c14.md) et
 [verdicts-c14.md](../../poc/benchmarks/remplacant-go/verdicts-c14.md). Statut inchangé : **Proposé**.
+
+*Validation du 2026-12-05 (relevée à 23:22:56Z)* : les choix de session du chapitre C14 sont validés (adresse partagée
+refusée sur tous les paquets generic, vrai doublon admis en natif, caractère de contrôle refusé après téléchargement,
+`closure read` sans le chemin). C14 est clos. Statut inchangé : **Proposé**.
