@@ -1,0 +1,49 @@
+cas generic : hermeto/src/tests/integration/generic/scenarios/generic_e2e/in
+cas generic : hermeto/src/tests/integration/generic/scenarios/generic_e2e_auth_wrong_creds/in
+cas generic : hermeto/src/tests/integration/generic/scenarios/generic_e2e_basic_auth/in
+cas generic : hermeto/src/tests/integration/generic/scenarios/generic_e2e_bearer_auth/in
+cas generic : hermeto/src/tests/integration/generic/scenarios/generic_e2e_maven/in
+cas generic : hermeto/src/tests/integration/generic/scenarios/generic_file_not_reachable/in
+cas generic : hermeto/src/tests/integration/pnpm/scenarios/pnpm_e2e_v10/in
+cas generic : hermeto/src/tests/integration/pnpm/scenarios/pnpm_e2e_v11/in
+altérations : clés du haut ['artifac[s', 'metadata'] ; 0 entrées ; hors modèle ['haut:artifac[s']
+altérations : clés du haut ['artifa^bs', 'metadata'] ; 0 entrées ; hors modèle ['haut:artifa^bs']
+altérations : clés du haut ['artifact', 'metadata'] ; 0 entrées ; hors modèle ['haut:artifact']
+altérations : clés du haut ['artifacts', 'metadata'] ; 1 entrées ; hors modèle ['url:6      password']
+altérations : clés du haut ['artif!cts', 'metadata'] ; 0 entrées ; hors modèle ['haut:artif!cts']
+altérations : clés du haut ['ar7ifacts', 'metadata'] ; 0 entrées ; hors modèle ['haut:ar7ifacts']
+altérations : clés du haut ['artifacts:', 'metadata'] ; 0 entrées ; hors modèle ['haut:artifacts:']
+altérations : clés du haut ['7rtifacts', 'metadata'] ; 0 entrées ; hors modèle ['haut:7rtifacts']
+altérations : clés du haut ['metadata', 'rtifacts'] ; 0 entrées ; hors modèle ['haut:rtifacts']
+altérations : clés du haut ['artif2cts', 'metadata'] ; 0 entrées ; hors modèle ['haut:artif2cts']
+altérations : clés du haut ['artifacts', 'metadata', 'metedata'] ; 1 entrées ; hors modèle ['haut:metedata']
+altérations : clés du haut ['metadata', 'rtifacts'] ; 0 entrées ; hors modèle ['haut:rtifacts']
+altérations : clés du haut ['a,rtifacts', 'metadata'] ; 0 entrées ; hors modèle ['haut:a,rtifacts']
+altérations : clés du haut ['artifacts.', 'metadata'] ; 0 entrées ; hors modèle ['haut:artifacts.']
+altérations : clés du haut ['artifcts', 'metadata'] ; 0 entrées ; hors modèle ['haut:artifcts']
+altérations : clés du haut ['artibacts', 'metadata'] ; 0 entrées ; hors modèle ['haut:artibacts']
+altérations : clés du haut ['aratifacts', 'metadata'] ; 0 entrées ; hors modèle ['haut:aratifacts']
+altérations : acceptées : 101
+altérations : acceptées avec auth : 29
+altérations : acceptées avec une clé hors modèle : 17
+altérations : acceptées sans artifacts (absente ou nulle) : 15
+altérations : acceptées à 0 entrée : 15
+altérations : refusées par closure : 379
+cas : acceptées : 8
+cas : acceptées avec auth : 3
+clé hors modèle haut:7rtifacts : 1 lectures
+clé hors modèle haut:a,rtifacts : 1 lectures
+clé hors modèle haut:ar7ifacts : 1 lectures
+clé hors modèle haut:aratifacts : 1 lectures
+clé hors modèle haut:artibacts : 1 lectures
+clé hors modèle haut:artif!cts : 1 lectures
+clé hors modèle haut:artif2cts : 1 lectures
+clé hors modèle haut:artifa^bs : 1 lectures
+clé hors modèle haut:artifac[s : 1 lectures
+clé hors modèle haut:artifact : 1 lectures
+clé hors modèle haut:artifacts. : 1 lectures
+clé hors modèle haut:artifacts: : 1 lectures
+clé hors modèle haut:artifcts : 1 lectures
+clé hors modèle haut:metedata : 1 lectures
+clé hors modèle haut:rtifacts : 2 lectures
+clé hors modèle url:6      password : 1 lectures
