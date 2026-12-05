@@ -68,3 +68,41 @@ Banc `banc/c14_sous_dossiers.sh`, binaire `c9ff72b7` (celui du rejeu 20, code de
 
 Un rejeu final (environ 21 Go et 26 min) après effacement du dossier du rejeu 20 et relevé de `df`. Le banc
 `c14_sous_dossiers.sh` est branché dans `rejeu_final.sh` (réseau, quelques secondes).
+
+## Additif : caractères admis sous files/
+
+Écrit avant le code, après la mesure des caractères ([c14-avant-4](resultats/c14-avant-4.txt), binaire `c9ff72b7` ;
+[c14-apres-3](resultats/c14-apres-3.txt), binaire `b4cb7869`, 22:39:28Z-22:39:58Z).
+
+**Le constat** : `SafeRel` reprend la liste de caractères de l'oracle (`sur()`, `fermer.py` l. 239-242 : lettres ASCII,
+chiffres, `@ ! + . _ ~ - /`). Avant C14, seul le nom final y passait. Depuis C14, les dossiers y passent aussi :
+`a b/x.bin`, `a=b/x.bin` et `é/x.bin`, admis avant (code 0, natif et façade), sont refusés (code 2 natif, code 5 façade).
+Le nom final était déjà refusé hors de la liste (`x b.bin`, `x(1).bin`, tabulation). Hermeto 0.64.0 admet tous ces cas.
+Les 61 noms des 43 verrous des corpus (`filename` et nom final des adresses) sont tous dans la liste.
+
+**Questions et réponses du propriétaire** :
+- « un espace n'est pas un soucis, si ? » (message reçu pendant la question sur l'espace ; relevé `date -u` 22:39:22Z) ;
+- à la question « quels caractères admettre … sous files/ », « que recommande l'advisor ? » (avant 22:43:24Z) ;
+- puis « Tout sauf contrôle » (relevé `date -u` juste après : 22:50:35Z).
+
+**Ce qui change** :
+1. Pour les chemins sous `files/` seulement, à l'écriture (`Write`) et à la relecture de `closure.json` (`ReadClosure`,
+   utilisé par `env`, `inject` et la façade) : tout caractère est admis sauf les caractères de contrôle (catégorie Unicode
+   Cc : tabulation, retour à la ligne, DEL…) et l'UTF-8 invalide. Un segment `..`, un chemin absolu ou un segment vide restent
+   refusés. Les autres arbres (npm, maven, nuget, git, …) gardent la liste de l'oracle.
+2. Le nom final suit la même règle que les dossiers : des noms refusés avant C14 (`x b.bin`, `x(1).bin`) sont admis. C'est
+   un **nouvel écart voulu** avec l'oracle, au fetch ; il dépasse le titre de C14.
+3. La règle plus stricte des entrées `file` lues dans les sources (`checkFile`, confinement des chemins d'entrée) ne change pas.
+
+**Prédictions** :
+
+| N° | Prédiction | Juge |
+|---|---|---|
+| K9 | `espace-dossier`, `egal-dossier`, `accent-dossier` : closure code 0, fichier à son chemin (`files/a b/x.bin`, …) ; façade code 0, `deps/generic/` égal à Hermeto ; PURL `pkg:generic/x.bin?…` | `c14_sous_dossiers.sh` |
+| K10 | `espace-nom`, `parenthese-nom` : closure code 0, `files/x b.bin`, `files/x(1).bin` ; façade code 0, comme Hermeto | `c14_sous_dossiers.sh` |
+| K11 | `tab-nom` : closure code 2 et façade code 5, refus inchangé ; Hermeto code 0 | `c14_sous_dossiers.sh` |
+| K12 | Les SBOM des cas admis du banc C14 (closure natif : SPDX et CycloneDX ; façade : CycloneDX) sont valides : `spdx_controle.py` et cyclonedx-cli, branchés dans le rejeu | rejeu final 21 |
+| K13 | Tests Go : règle de `files/` (admis, refusés), relecture de `closure.json`, autres arbres inchangés ; chaque partie a un témoin | `go test` |
+| K14 | Verrous sans sous-dossier (`generic_e2e`, `generic_e2e_maven`) : `closure.json`, `bom.json` et `deps/` identiques entre `c9ff72b7` et le binaire final, SPDX à la date près | comparaison archivée |
+
+K1 à K8 restent valables ; K7 et K8 portent sur le rejeu 21, fait après ce code.
