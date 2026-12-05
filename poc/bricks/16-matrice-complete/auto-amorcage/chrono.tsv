@@ -26,3 +26,4 @@ auto-amorçage V réponse relance	2026-12-05T20:51:44Z	« Relancer, 2 reprises (
 auto-amorçage V banc relancé	2026-12-05T20:51:53Z	banc-reprises 2, en arrière-plan
 auto-amorçage V banc, passage 2	2026-12-05T20:51:56Z	à 21:00:19Z, 0 écart, aucune reprise ; manifeste 627a3614 : critère tenu ; V0 non joué
 auto-amorçage V résultats	2026-12-05T21:01:02Z	V1-V14 (V11 sans objet) ; graine = génération 0 au bit près
+auto-amorçage V résultats retouchés	2026-12-05T21:03:33Z	après la relecture du conseiller (après 18672c69) : Deny posé par h5_deny (pas un écart), v-verif-gpg.sh (21:03:16Z), apt 3.0.3 cité, tirage et cache non distingués, estimation à jour

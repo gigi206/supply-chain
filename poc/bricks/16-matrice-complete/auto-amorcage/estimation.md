@@ -78,4 +78,4 @@ Seuil propre au chantier : **44 h** (47 h si V0 est retenu), hors du budget de l
 
 ## Portée
 
-Cette estimation ne vaut ni pod, ni requête, ni signature, ni écriture dans Zot, ni modification des 06, 07d, 08 et 09. Le jalon suivant est V : prédictions écrites et commitées avant sa question, qui nommera les pods, l'hôte et les lectures de Zot, et posera le choix de V0 (daté par le 09/12).
+Cette estimation ne vaut ni pod, ni requête, ni signature, ni écriture dans Zot, ni modification des 06, 07d, 08 et 09. Le jalon suivant était V : **fait le 05/12**, critère tenu ([`v-predictions.md`](v-predictions.md)), V0 non joué. Le total reste 22 h et le seuil 44 h (V0 n'étant pas joué, les chiffres « avec V0 » ne s'appliquent plus). Suivant : O, question à sec.

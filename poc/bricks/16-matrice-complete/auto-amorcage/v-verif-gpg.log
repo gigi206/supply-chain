@@ -1,0 +1,6 @@
+# v-verif-gpg.sh, 2026-12-05T21:03:16Z ; dossier ~/.cache/supply-chain-poc/16/auto-amorcage/v/essai-aa-v
+OK   mm-racine.log : 1856 fcb1394475e05eb933d6d74849fbd26f62150a66429a40f2bce83b77ad2d7efe (égal à v-banc-banc.log)
+     « finding correct signed-by value » : 1 ; « gpg --version failed » : 0 ; lignes E: 0
+OK   mm-chroot.log : 1472 4be18b46e79f2941718f3abe627231ae8b1c1defec3e0494235b606c0830c865 (égal à v-banc-banc.log)
+     « finding correct signed-by value » : 1 ; « gpg --version failed » : 0 ; lignes E: 0
+# fin, 2026-12-05T21:03:16Z

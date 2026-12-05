@@ -109,7 +109,7 @@ Après la relecture du conseiller (après `53d383ee`, avant le banc), le script 
 
 ## Passage 1 du banc et retouches (05/12/2026)
 
-- **Passage 1** (2026-12-05T20:45:51Z, journal [`v-banc-banc-passage1.log`](v-banc-banc-passage1.log)) : arrêt à 20:45:52Z. Kyverno (politique `limites-obligatoires` de la 08c, en refus dans le cluster alors que le fichier de la 08c dit `Audit`) a refusé `essai-aa-prefetch`, dont les conteneurs n'avaient pas de limites. **V1 n'a pas tenu** au premier passage, parce que la forme était sans limites. Rien n'a tourné : le PVC a été retiré et aucun objet ne reste.
+- **Passage 1** (2026-12-05T20:45:51Z, journal [`v-banc-banc-passage1.log`](v-banc-banc-passage1.log)) : arrêt à 20:45:52Z. Kyverno (politique `limites-obligatoires` de la 08c, en refus dans le cluster : la pose `h5_deny` de [`durcissement.sh`](../../08c-durcissement/durcissement.sh) passe les quatre règles du fichier, écrites en `Audit`, en `Deny`) a refusé `essai-aa-prefetch`, dont les conteneurs n'avaient pas de limites. **V1 n'a pas tenu** au premier passage, parce que la forme était sans limites. Rien n'a tourné : le PVC a été retiré et aucun objet ne reste.
 - **Retouches, avant toute relance** :
   - les conteneurs de prefetch et preparer reçoivent les ressources que Tekton pose aux conteneurs sans ressources (`config-defaults`, [`tekton-defauts.yaml`](../../08c-durcissement/politiques/tekton-defauts.yaml) : 50m et 64Mi demandés, 1 CPU et 512Mi au plus), comme sous Tekton ;
   - après la relecture du conseiller (après `871187a1`), l'admission des quatre formes de pods (V0 compris) est vérifiée par `kubectl create --dry-run=server` **avant toute création**. Au premier refus, rien n'est créé ;
@@ -125,11 +125,11 @@ Après la relecture du conseiller (après `53d383ee`, avant le banc), le script 
 | N° | Verdict | Mesure |
 |---|---|---|
 | V1 | **Tenue au passage 2** (non tenue au passage 1) | Admission des quatre formes par dry-run serveur ; PVC lié (`local-path`, 2Gi) ; prefetch et preparer en runc sur `sc-build`, construction sous Kata sur `sc-build` |
-| V2 | **Tenue** | `prefetch-deb` dans la graine : code 0, 199 paquets, 133 065 812 octets en 343 s |
+| V2 | **Tenue** | `prefetch-deb` dans la graine (en tête du journal : « uid=65532 … ; apt 3.0.3 (amd64) », l'apt de la graine) : code 0, 199 paquets, 133 065 812 octets en 343 s |
 | V3 | **Tenue** | Archive Go `9849f4e0…` écrite dans `go/` |
 | V4 | **Tenue** | 4 témoins réseau en échec ; miroir revérifié (InRelease, 2 index, 199 paquets) ; archive Go revérifiée ; `entrees` et `go` en lecture seule (contrôles du script passés) |
 | V5 | **Tenue** | « 0 upgraded, 0 newly installed » ; mmdebstrap 1.5.7 |
-| V6 | **Tenue** | mmdebstrap racine (26 s) et chroot (23 s) : code 0 ; aucune ligne « gpg --version failed ». **Le chemin gpg a été joué** : « finding correct signed-by value » dans les deux journaux de mmdebstrap, sans échec |
+| V6 | **Tenue** | mmdebstrap racine (26 s) et chroot (23 s) : code 0 ; aucune ligne « gpg --version failed ». **Le chemin gpg a été joué** : « finding correct signed-by value » une fois dans chacun des deux journaux de mmdebstrap, aucune ligne `E:` (journaux rapatriés dans `~/.cache/supply-chain-poc/16/auto-amorcage/v/essai-aa-v/`, hors git ; revérifiés par [`v-verif-gpg.sh`](v-verif-gpg.sh), journal [`v-verif-gpg.log`](v-verif-gpg.log), 21:03:16Z) |
 | V7 | **Tenue** | Couche racine `999a0ae4…`, 287 874 560 octets |
 | V8 | **Tenue** | Chroot sans Go `aec1c7a9…` ; avec Go `6e91a3c7…` (696 913 920 octets) ; couche du chroot `afb00709…`, 696 924 160 octets |
 | V9 | **Tenue : critère tenu** | Manifeste **`627a3614`** |
@@ -137,13 +137,13 @@ Après la relecture du conseiller (après `53d383ee`, avant le banc), le script 
 | V11 | **Sans objet** | V0 non joué : V a produit `627a3614` (accord « V, V0 si écart ») |
 | V12 | **Tenue** | Lignes dans Loki, lues par Grafana : au moins une pour `essai-aa-prefetch`, `essai-aa-preparer` et `essai-aa-v` (25 pour ce dernier, avant son retrait) |
 | V13 | **Tenue** | Aucun TaskRun ni PipelineRun apparu pendant le banc ; rien signé, rien écrit dans Zot ; pods et PVC retirés (0 restant à 21:00:19Z) |
-| V14 | **Tenue** | 8 min 23 s pour le passage 2, tirages compris |
+| V14 | **Tenue** | 8 min 23 s pour le passage 2. Le pod Kata était prêt en 6 s : tirage depuis Zot et cache du nœud ne sont pas distingués |
 
 **Lecture** : **la graine `sbuild-debian13@627a3614` rebâtit l'image au bit près**, en jouant le script de `construire-builder` de la 07d en entier, mmdebstrap compris. La génération 1 est égale à la génération 0. Les différences relevées à E0 et en V entre la graine et l'amorce (sept paquets, dont apt 3.0.3 contre 3.0.4 ; gpg ; configuration docker ; `Env`) n'atteignent pas le contenu produit. Le banc est validé du même coup. **Le témoin V0 n'apprend plus rien** : la date du 09/12 ne pèse plus sur V.
 
 **Limites.**
 - **Pods nus, pas un TaskRun** : les scripts des tâches sont joués tels quels, rendus avec les paramètres de la pipeline signée, mais sans l'entrypoint de Tekton ni le résolveur de bundles. Les scripts sont lus dans les fichiers signés de git (`*.signee.yaml`), **pas dans les bundles de Zot** : leur égalité n'est pas revérifiée ici. La reconstruction signée sous Tekton est le jalon R.
-- La graine a été tirée depuis Zot, pas depuis la copie gardée par G1 : la restauration de la graine dans Zot n'est toujours pas essayée.
+- La graine venait de Zot ou du cache du nœud (non distingués), pas de la copie gardée par G1 : la restauration de la graine dans Zot n'est toujours pas essayée.
 - Un seul passage réussi : la reproductibilité de la graine contre elle-même est une mesure, pas une série.
-- **Écart d'état du cluster relevé, sans le toucher** : la politique Kyverno `limites-obligatoires` refuse dans le cluster, alors que [`durcissement.yaml`](../../08c-durcissement/politiques/kyverno/durcissement.yaml) de la 08c la déclare en `Audit` (même constat probable pour `images-zot-par-digest`, non éprouvé).
+- La politique Kyverno `limites-obligatoires` refuse dans le cluster : c'est l'état posé par `h5_deny` de la 08c (le fichier [`durcissement.yaml`](../../08c-durcissement/politiques/kyverno/durcissement.yaml) est écrit en `Audit`, la pose le passe en `Deny`). Ce n'est pas un écart ; mes prédictions ne l'avaient pas lu.
 - Le prefetch dépend toujours de `snapshot.debian.org` : 343 s pour 133 Mo, débit non comparé.
