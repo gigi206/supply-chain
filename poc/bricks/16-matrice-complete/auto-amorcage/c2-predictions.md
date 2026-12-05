@@ -1,0 +1,111 @@
+# Chantier d'auto-amorçage, C2 : prédictions
+
+Préparé le 05/12/2026, à partir de 22:36:45Z (« continue » du propriétaire, heure lue dans le journal de la session). **À sec** : lectures du dépôt et de l'hôte seulement. Aucune requête, ni Zot, ni pod, ni VM, ni signature. Le conseiller a relu l'approche **avant l'écriture**. Il a demandé quatre lectures (a à d, ci-dessous), l'ordre « signer, puis Zot jetable, puis vrai Zot », et deux envois de questions.
+
+## Ce que fait C2
+
+C2 refait les deux tâches de niveau 0 de la cascade ([`c-cadrage.md`](c-cadrage.md), fermeture transitive) avec la graine pour image :
+
+| Tâche | Fichier signé actuel (source) | Bundle actuel | Nouveau fichier signé |
+|---|---|---|---|
+| `prefetch-deb` | `06-deb-sbuild/builder/prefetch-deb.signee.yaml` | `tekton/tasks/prefetch-deb@4dac0609` | `16-matrice-complete/auto-amorcage/taches/prefetch-deb.signee.yaml` |
+| `construire-builder` | `07d-deb-go126/builder/construire-builder.signee.yaml` | `tekton/tasks/construire-builder@ee7e49ac` | `16-matrice-complete/auto-amorcage/taches/construire-builder.signee.yaml` |
+
+Image nouvelle : `sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614…`. Le digest sera lu dans l'index de la disposition de G1, par le nom de son `.att`, jamais recopié.
+
+**Rendu** : le fichier signé actuel, dont seul `.spec.steps[0].image` change et dont l'annotation `tekton.dev/signature` est retirée. Le rendu ne part pas du gabarit : la règle 4 du cadrage (« seul le champ `image:` change ») se contrôle ainsi directement sur le contenu signé en service. Le gabarit de la 06 et celui de la 07d gardent leurs en-têtes, qui citent l'amorce. `tkn task sign` retire de toute façon les commentaires.
+
+C2 ne touche ni `taches.yml`, ni la ConfigMap de la porte, ni les 06, 07d, 08 et 09 (C4 et C5). Les anciens bundles restent servis.
+
+## Lectures faites avant l'écriture
+
+- **(a) Ce que le rejeu compare.** Les tables `F_*` de `07d/rejeu-bloc.sh` (lignes 98 à 106) donnent, par fichier signé : chemin relatif à `poc/bricks`, dépôt, sha256 du fichier, digest attendu du bundle et étiquette. `republier` (lignes 163 à 188) contrôle le sha256 du fichier, la présence dans Zot de chaque référence citée, la liste revue pour `tekton/tasks/*`, puis exige que l'étiquette soit absente ou déjà sur le digest attendu (« jamais déplacé »). **Aucun gabarit n'est relu** : un fichier signé seul suffit, sous n'importe quel dossier de `poc/bricks`. La mesure 3 du cadrage (« sous ce dossier ») est lue ainsi : le dossier du chantier, `16-matrice-complete/auto-amorcage/taches/`, comme la 07d a écrit dans le sien sans toucher la 06.
+- **(b) REUSE et contrôle des secrets.** `REUSE.toml` couvre `path = "**"` (ligne 7) : un `.signee.yaml` sans en-tête passe. `tools/secrets-depot.sh` cherche les secrets nommés des 08, 09, 07a, 07d, 10 et 17, et tout en-tête de clé privée seul sur sa ligne. Une signature `tekton.dev/signature` n'en contient pas, et les signatures de la 07d ont été commitées sous ce contrôle.
+- **(c) Étiquettes.** Le rejeu emploie `07d` pour ces deux dépôts (`07d-4` pour la pipeline du deb). C2 prend l'étiquette neuve **`16`**. `07d` n'est jamais déplacée.
+- **(d) Audit de Zot.** `zot.json` : `"log": {"level": "info", "audit": "/var/log/zot/audit.log"}`. Le dépôt ne relève que des écritures dans cet audit (08, 08c, 03). Qu'il consigne aussi les lectures n'est **pas mesuré** : le tirage par un nœud se lira par les Events et l'`imageID`, pas par l'audit.
+- **Fuseau.** `tkn bundle push` donne un digest qui dépend du fuseau (`rejeu-bloc.sh`, ligne 61 : `TZ=Europe/Paris`, B5 du 01/12). Toutes les poussées de C2 se font sous ce fuseau.
+- **Outils** (lus par `mise exec`) : `zot` 2.1.22, `tkn` 0.46.2, `crane` 0.20.6, `cosign` 3.1.4. `yq` vient de linuxbrew, comme pour les scripts de la 07d et V. Rien à installer.
+- **Admission** (`08-trust-plane/politique/admission.yaml`, `pods-isolation`) : conteneur privilégié admis sous Kata seulement. V a fait admettre les deux formes de pod employées ici (`v-banc.sh`, `json_prefetch` ligne 168, `json_construire` ligne 193).
+
+## Étapes du script (écrit après l'accord)
+
+Script prévu : `c2-taches.sh`, journal `c2-taches-<étape>.log`, refus de tourner si le journal existe.
+
+| Étape | Lieu | Accord |
+|---|---|---|
+| `sec` | hôte seul : valeurs, rendu, contrôles C2-1 à C2-6, témoin dans un Zot jetable (127.0.0.1, processus local, effacé) | aucun (préparation) |
+| `pods` | cluster : dry-run serveur, deux pods courts, lectures, retrait ; Loki par Grafana | **envoi 1** : pods et lectures nommées |
+| `signer` | hôte : `tkn task sign` par la clé des tâches (lue par tkn, jamais affichée), contrôles, Zot jetable | **envoi 2** : signature |
+| `bundles` | écriture dans le vrai Zot, compte `poc-ecriture` | **envoi 2** : écriture nommée |
+
+## Prédictions
+
+### `sec` (hôte seul)
+
+- **C2-1** Sources : sha256 des deux fichiers signés actuels égaux à ceux des tables `F_TACHES` (`1cd6c3b7…`, `069453d3…`, lus dans `rejeu-bloc.sh`). Les deux signatures actuelles sont acceptées par `tkn task verify` avec la clé publique des tâches.
+- **C2-2** Rendu : le JSON normalisé du rendu et celui de la source (annotation de signature exceptée, `resources: {}` retirées des deux côtés, règle de `builder-go.sh`) ne diffèrent **qu'en un chemin** : `.spec.steps[0].image`.
+- **C2-3** Script : `.spec.steps[0].script` du rendu égal **au bit près** à celui de la source (`cmp`), pour chaque tâche. Une seule étape dans chaque tâche.
+- **C2-4** Aucune occurrence de `7378260c` dans les deux rendus ; une occurrence exacte de la référence de la graine dans chacun.
+- **C2-5** Témoin du Zot jetable, sous `TZ=Europe/Paris` : les deux fichiers signés actuels poussés par `tkn bundle push` donnent `sha256:4dac0609…` et `sha256:ee7e49ac…`, lus dans `taches.yml`. Cela valide la version de tkn, le fuseau et la source.
+- **C2-6** Pods rendus, sans les créer : image lue par `yq` dans chaque rendu.
+  - `essai-aa-c2-prefetch` : forme de `json_prefetch` de V (runc, UID 65532, étiquette `tekton.dev/task=prefetch-deb`).
+  - `essai-aa-c2-construire` : forme de `json_construire` de V (Kata, privilégié, root, étiquette `tekton.dev/task=construire-builder`), sans PVC.
+  - Commande courte : `id -u`, puis la présence des outils du script (`/usr/lib/apt/apt-helper` et `sha256sum` pour l'une, `mmdebstrap` et `tar` pour l'autre).
+
+### `pods` (cluster, envoi 1)
+
+V a déjà joué les deux scripts entiers avec ce digest. **La seule nouveauté est le chemin** `plateforme/graines/…`.
+
+- **C2-7** Dry-run serveur des deux pods : admis.
+- **C2-8** `essai-aa-c2-prefetch`, créé en premier : `Succeeded`, code 0, `id -u` = 65532, outils présents, sur `sc-build`, runtime vide (runc).
+- **C2-9** `essai-aa-c2-construire`, créé après la fin du premier : `Succeeded`, code 0, `id -u` = 0, outils présents, sur `sc-build`, runtime `kata`.
+- **C2-10** `imageID` des deux conteneurs : digest `627a3614…`. **Le nom de dépôt n'est pas prédit** : containerd peut rendre le premier nom connu du nœud (`builds/builders/…`, tiré par V).
+- **C2-11** Raisons des Events (jamais le MESSAGE), confiance **moyenne** : le premier pod porte `Pulling` puis `Pulled`, car ce nom est neuf pour le nœud ; le second ne porte que `Pulled` (image déjà présente).
+  - **Limite écrite d'avance** : `sc-build` a très probablement déjà les couches depuis V. Le pod prouve la résolution de `sc-stockage.poc.test` et le manifeste servi au nouveau chemin, pas le transfert des blobs.
+- **C2-12** Lignes d'audit de Zot qui citent `plateforme/graines` dans Loki (Grafana, compte auditeur), comptées sur une même fenêtre avant les pods et après eux : **compte inchangé**, confiance moyenne. Une hausse dirait que l'audit consigne aussi les lectures : ce serait une lecture, pas un échec.
+- **C2-13** Retrait : les deux pods absents à la fin, même en cas d'échec (`trap`). Aucun objet laissé dans le cluster.
+
+### `signer` (hôte, envoi 2)
+
+- **C2-14** Deux signatures neuves par `tkn task sign`, jamais refaites. Une signature déjà présente dans le cache est reprise telle quelle, avec son sha256 et sa date au journal.
+- **C2-15** Chaque signature est acceptée par la clé publique. Une copie altérée (`set -eu` → `set -e`) est refusée.
+- **C2-16** Contenu signé = rendu (comparaison normalisée). Contenu signé neuf et contenu signé ancien ne diffèrent qu'en `.spec.steps[0].image`.
+- **C2-17** Zot jetable, `TZ=Europe/Paris` : témoin C2-5 rejoué, puis deux poussées de chaque bundle neuf au même digest. Ce digest prédit le vrai : il n'est **pas calculable avant la signature** (signature ECDSA aléatoire).
+- **C2-18** Les deux fichiers sont écrits sous `auto-amorcage/taches/` seulement sans écart, avec leur sha256 au journal.
+
+### `bundles` (vrai Zot, envoi 2)
+
+- **C2-19** Avant : `tekton/tasks/prefetch-deb:16` et `tekton/tasks/construire-builder:16` absents (lecture anonyme).
+- **C2-20** Deux poussées de chaque bundle par `poc-ecriture` sous `TZ=Europe/Paris` : même digest, égal au digest prédit en C2-17. Le fichier d'authentification est effacé à la sortie.
+- **C2-21** Après : les étiquettes `16` sont relues en anonyme sur les nouveaux digests. Les étiquettes `07d` sont toujours sur `4dac0609` et `ee7e49ac`, qui restent servis.
+- **C2-22** Catalogue comparé par ensemble : **aucun dépôt nouveau**, aucun disparu.
+- **C2-23** Les lignes d'audit qui citent `tekton/tasks/prefetch-deb` et `tekton/tasks/construire-builder` sont en hausse.
+- **C2-24** Disque de sc-stockage (`disque_utilise_ratio`) : 0,7324 ± 0,001 (bundles de quelques Ko). L'alerte `DisqueStockagePlein` est à 0,8.
+- **C2-25** `politique/porte/taches.yml` inchangé (`git diff` vide). La ConfigMap n'est ni lue ni touchée.
+
+## Effets ailleurs, par lecture
+
+- **Relevé de la 20** : `releve-zot.sh` compte les attestations par sujet. C2 ne pousse que des bundles, sans attestation, et n'ajoute aucun dépôt : aucune valeur du seuil ne change.
+- **Rejeu de zéro** : rien ne change avant C5. Les tables `F_*` citent toujours les anciens fichiers.
+- **Porte** : la liste ne connaît pas les bundles neufs avant C4. Aucun PipelineRun ne les emploie avant C3 et R.
+
+## Règles du passage
+
+- Valeurs lues dans les fichiers (digest de la graine, sha256 et digests attendus), jamais recopiées à la main.
+- Arrêt fermé en `sec` et avant toute signature ou écriture si un contrôle échoue. Les écarts mesurés après une écriture sont comptés, pas rattrapés.
+- La clé privée n'est jamais lue par la session (`test -s` seulement) : elle est passée à tkn.
+- Journaux : chemins personnels remplacés par `~`, lignes jeton ou token masquées. Les journaux porteront `sc-stockage.poc.test` (liste de poussée).
+- Dossier de travail : `~/.cache/supply-chain-poc/16/c2`, effacé à la fin, sauf les signatures du cache, gardées jusqu'aux bundles.
+
+## Estimation
+
+C n'est pas découpé par sous-jalon dans [`estimation.md`](estimation.md) : 12 h pour C, dont C1 a pris 21 min 49 s. Pour C2, je prévois **environ 2 h** (préparation, pods, signature, bundles). Le cumul du chantier est de 2 h 19 min 46 s, pour un seuil de 44 h.
+
+## Accords demandés
+
+**Envoi 1 (maintenant)** : lancer `pods`. Cela couvre :
+- deux pods dans `builds`, avec leur dry-run serveur ;
+- les lectures du cluster sur ces seuls pods : `get pod`, `logs`, raisons des Events, `delete` ;
+- les lectures de Loki et de Prometheus par Grafana, compte auditeur.
+
+**Envoi 2 (après les pods)** : `signer` (deux signatures par la clé des tâches) et `bundles` (écriture dans le vrai Zot par `poc-ecriture`, étiquette `16`). La recommandation dépend du résultat des pods : cette question ne sera posée qu'après eux.
