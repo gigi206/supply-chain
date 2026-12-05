@@ -337,3 +337,5 @@ Sous A, l'image serait l'amorce de la racine **et** la base du bootstrap de mock
 **Portée** : la réponse ne vaut ni téléchargement, ni accord nommé, ni épinglage, ni installation, ni pod, ni écriture dans Zot.
 
 **Recommandation** : « À surveiller », chemin critique, par précédent, appuis partiels ; cadrage relu par le conseiller **avant l'écriture**. La première option tient la matrice à quatre cibles sous A ; les écarts restent écrits au doc 04, et osbuild y est nommé comme admis sans entrée.
+
+**Réponse du propriétaire à la question 9** : « À surveiller (Reco.) », verbatim, reçue à 2026-12-05T14:04:00Z (heure du résultat de la question dans le journal de la session, tronquée à la seconde). La question a été posée après la retouche `54016222`, faite sur la relecture du conseiller (après `114a37bc`). Inscrit en place au doc 04, lignes 137, 195 et 223, à 2026-12-05T14:04:04Z ; rien en ligne 78. osbuild est admis sans entrée par cette décision. Le digest n'est pas épinglé.

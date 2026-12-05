@@ -56,3 +56,4 @@
 16 J5 résultats	2026-12-05T13:13:47Z	T1-T6 tenues ; image reliée au compose du 30/11 (manifeste égal à base.digest, diff_id égal)
 16 question 9 préparée	2026-12-05T13:53:04Z	verdict de l'image CentOS Stream 10 à sec : précédent Rocky appui par appui, osbuild sans entrée comme kiwi ; relu par le conseiller avant l'écriture
 16 question 9 retouchée	2026-12-05T13:55:17Z	après la relecture du conseiller (après 114a37bc) : l'outil de construction des images Rocky n'est lu que dans le nom du dépôt de la source ; buildah « Sain » (doc 04, ligne 130)
+16 question 9 réponse	2026-12-05T14:04:00Z	« À surveiller (Reco.) » ; inscrit au doc 04, lignes 137, 195 et 223, à 14:04:04Z
