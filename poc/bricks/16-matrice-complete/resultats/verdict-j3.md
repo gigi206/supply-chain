@@ -87,3 +87,54 @@ Portée des réponses : la préparation à sec seulement. Ni téléchargement, n
 
 - **Question 1** : « Risqué au 09/12 (Reco.) », 2026-12-04T23:32:16Z ; inscrit au doc 04, ligne 137.
 - **Question 2** : « sbuild-debian13 (Reco.) », 2026-12-04T23:33:16Z. Pour la préparation à sec seulement, l'amorce de la cible Debian 12 sous A est l'image `sbuild-debian13` de la 06, et non `debian:bookworm-slim`. C'est un écart à « amorce native » pour Debian. Restent non mesurés : mmdebstrap 1.5.7 qui installe une racine bookworm, et le choix du digest de `sbuild-debian13` à employer. debuerreotype reste en amont, par l'amorce trixie de la 06. Aucun téléchargement, pod, écriture dans Zot ni modification des 06 et 07d.
+
+## Ubuntu 24.04 : verdict de l'image (préparé le 05/12/2026, à partir de 09:07:57Z)
+
+Lecture locale seulement, comme plus haut. Le conseiller a relu le cadrage **avant l'écriture**. Le verdict se tranche par la lettre du doc 04 et par le précédent des images Rocky et Debian (doc 04, ligne 137), pas par la cohérence avec le choix fait pour Debian.
+
+**Image relevée par J1** ([`j1-images.log`](j1-images.log), lignes 23 à 42) : `docker.io/library/ubuntu:24.04`, index `sha256:168a88cc…`, **relevé le 04/12, non épinglé** (étiquette mobile). Source annotée : `git.launchpad.net/cloud-images/+oci/ubuntu-base`, révision `0816ddea…`, étiquette `dist-noble-amd64-20261120.1-0816ddea` ([`j3-predictions.md`](j3-predictions.md), limites de J3). Rôle sous A : **amorce seulement**, comme `debian:trixie` dans la 06 ([`q-base-options.md`](q-base-options.md)).
+
+### Grille du doc 04 (§1), à la lettre
+
+Sources : J1 ([`j1-images.log`](j1-images.log), [`j1-predictions.md`](j1-predictions.md), P2, P5, P6) ; J3 ([`j3-releve-passage1.log`](j3-releve-passage1.log), section G3) ; J2 ([`j2-locale.log`](j2-locale.log), ligne 8).
+
+| Critère | Mesure | Lecture |
+|---|---|---|
+| Release ≤ 6 mois | Pas de release : l'image vient d'une étiquette datée du 20/11/2026 (annotation `created` du même jour) | **non établi** (pas de release au sens du critère) |
+| Commits sur 90 jours | 3 depuis le 05/09/2026 sur la branche `noble-24.04` ; une branche `oci-noble-24.04` existe aussi ; **lien entre l'étiquette de l'image et la branche lue non établi** ; date la plus récente de la page des références : 2026-12-02 | **non établi** |
+| ≥ 3 contributeurs actifs, d'au moins 2 employeurs | 5 auteurs distincts sur une page de 14 commits qui va du 30/08/2022 au 02/12/2026, **pas sur 90 jours** ; employeurs et domaines non relevés | **non établi** |
+| Processus de sécurité | non relevé (avis de sécurité d'Ubuntu non lus) | **non établi** |
+| Releases signées avec provenance | `cosign tree` : 0 entrée ; 6 manifestes d'attestation présents, ni lus ni vérifiés | **manque** (aucune signature trouvée) |
+| Délai de correction des CVE | non mesuré | — |
+| CLA et éditeur unique | non relevé | — |
+| Scorecard ≥ 6 | hors GitHub : pas de Scorecard (P2) | **non établi** |
+| Bus factor | non mesuré | **non établi** |
+
+**Ancre des sources** : l'`InRelease` de noble gardé par J1 est `VALIDSIG` par `F6ECB376…871920D1991BC93C`, avec une copie du trousseau du paquet `ubuntu-keyring` de l'hôte seulement (J2, part A). Ce n'est pas une source indépendante.
+
+### Règle « Risqué »
+
+| Cas | Mesure |
+|---|---|
+| Aucune release depuis plus de 12 mois | non réalisé : étiquette du 20/11/2026, commits jusqu'au 02/12/2026 |
+| Projet archivé | non relevé ; page servie (200) et commits récents |
+| Mainteneur unique sans soutien | non réalisé sur la page lue (5 auteurs), soutien non mesuré |
+| Compromission non résolue | non recherchée |
+
+**Lecture à la lettre : « À surveiller ».** Un critère manque de façon mesurée (aucune signature trouvée) ; aucun cas de « Risqué » n'est réalisé parmi ceux que J1 et J3 mesurent ; le reste est « non établi ». Aucun relevé de plus ne ferait passer l'image en « Sain » tant qu'elle n'est pas signée : aucun n'est proposé.
+
+**Précédent** : les images Rocky et `debian:trixie` sont « À surveiller, chemin critique » (doc 04, ligne 137), non signées (lignes 194 et 195), avec pour plan de sortie la base reconstruite (ligne 223).
+
+**Chemin critique et plan de sortie** : sous A, l'amorce exécute la construction de la racine ; elle est donc au chemin critique, comme l'amorce trixie de la 06. Le doc 04 (ligne 4) exige alors un plan de sortie. Celui qui existe déjà pour Debian 12 : `sbuild-debian13` comme amorce de noble. Non mesurés : mmdebstrap 1.5.7 de trixie qui installe une racine noble, et le trousseau d'Ubuntu ancré par l'hôte seul.
+
+### Question 3 : verdict de l'image Ubuntu au doc 04
+
+| Option | Effet |
+|---|---|
+| **« À surveiller », chemin critique** (Recommandé) | Lecture à la lettre et précédent de la ligne 137. L'amorce native `ubuntu:24.04` reste celle de A ; plan de sortie : `sbuild-debian13` comme amorce de noble, non mesuré |
+| Pas d'image Ubuntu | `sbuild-debian13` sert d'amorce à noble dès maintenant : **second écart à A**, que rien de mesuré ne déclenche pour Ubuntu, contrairement à Debian. Aucun verdict d'image à inscrire |
+| « Risqué » | Aucun cas de « Risqué » n'est mesuré : ce serait une décision, pas une lecture |
+
+**Inscription prévue, en place pour garder les 243 lignes du doc 04 et ses renvois** : ligne 137 (verdict), ligne 195 (signatures : `ubuntu:24.04`, `cosign tree` 0 entrée, relevé le 04/12), ligne 223 (plan de sortie : « Images de base Rocky, Debian et Ubuntu »). Le digest n'est pas épinglé : le relevé des digests des amorces reste sous accord nommé.
+
+**Recommandation** : « À surveiller », chemin critique, relue par le conseiller **avant l'écriture**.
