@@ -78,4 +78,4 @@ La préparation à sec seulement : ni pod, ni écriture dans Zot, ni signature, 
 
 ## Mise en œuvre
 
-- **G1, graine du rejeu** : préparé à sec le 05/12 ([`g1-predictions.md`](../auto-amorcage/g1-predictions.md)), chrono à part ([`chrono.tsv`](../auto-amorcage/chrono.tsv)), hors du budget de la 16. En attente de l'accord nommé.
+- **G1, graine du rejeu** : préparé à sec le 05/12 ([`g1-predictions.md`](../auto-amorcage/g1-predictions.md)), chrono à part ([`chrono.tsv`](../auto-amorcage/chrono.tsv)), hors du budget de la 16. **Fait** le 05/12 sur « Image et provenance (Reco.) » (19:47:44Z), passage de 19:53:19Z à 19:53:23Z, 0 écart : `627a3614` et ses objets `.att` et `.sig` gardés hors de Zot ; les trois autres digests cités ne sont plus servis (404).

@@ -57,3 +57,27 @@ L'auto-amorçage est un chantier transverse (06, 07d, 08, 09), **hors du budget 
 | Pas maintenant | Rien n'est lu. **Prix** : si Zot est perdu après le 09/12, il faut lever l'interdit ou renoncer à la chaîne deb jusqu'à la fin du chantier |
 
 **Portée de l'accord** : la lecture du vrai Zot, en anonyme : une image par digest, la liste des étiquettes de son dépôt, ses referrers, les objets de signature et d'attestation qui la désignent, et trois `HEAD` informatifs (variante recommandée). L'écriture dans le cache de l'hôte seulement. Si Zot ne répond pas, rien n'est démarré : démarrer une VM serait une autre question. Ni pod, ni VM touchée, ni signature, ni écriture dans Zot, ni installation, ni modification des 06, 07d, 08 et 09, ni estimation du chantier.
+
+## Résultats (écrits le 05/12/2026, à partir de 2026-12-05T19:53:55Z)
+
+**Passage** sur « Image et provenance (Reco.) » (réponse à 2026-12-05T19:47:44Z), de 19:53:19Z à 19:53:23Z, 0 écart. Journal : [`g1-graine.log`](g1-graine.log). Script : [`g1-graine.sh`](g1-graine.sh), `52b0aecc`, corrigé en `26d4c298` après la relecture du conseiller, **avant le passage** (complétude des descripteurs, écarts et code de sortie, reprise après G1, étiquettes illisibles en KO, referrers hors Chains en écart), et essayé hors réseau (copies de disposition à disposition, contrôle OK, puis KO sur une couche retirée).
+
+| N° | Verdict | Mesure |
+|---|---|---|
+| G1 | **Tenue** | `HEAD` du manifeste `627a3614`, HTTP 200 en lecture anonyme, type `application/vnd.oci.image.manifest.v1+json` |
+| G2 | **Tenue** | `cosign verify-attestation` : code 0, 2 enveloppes valides (`https://slsa.dev/provenance/v1`, buildType `slsa-tekton`), sujet = la graine pour les deux, avec la clé de `752d2902` |
+| G3 | **Tenue** | La disposition résout `627a3614` ; config `ff14a192…`, deux couches `tar` non compressées de 287 874 560 et 696 924 160 octets ; config, couches et objets de signature présents sur le disque, à la bonne taille |
+| G4 | **Tenue** | 11 blobs, 985 077 670 octets, sha256 égal au nom pour tous ; couches égales à `999a0ae4…` et `afb00709…` du journal du rejeu |
+| G5 | **Tenue** | Aucune requête refusée par le mandataire mort : aucun autre hôte que Zot n'a été nécessaire ; `TUF_ROOT` et `DOCKER_CONFIG` vides à la fin ; 0 erreur de curl |
+| G5b | **Tenue** | La forme est lue : **étiquettes** `sha256-627a3614….att` (795 octets) et `.sig` (626 octets), seules étiquettes du dépôt avec la graine ; **0 referrer**. Les deux objets sont copiés tels quels |
+| G6 | **Tenue** | Disposition : 985 078 506 octets ; `/home` : 79 Gio libres |
+
+**HEAD informatifs** : `749d746c`, `d8041f9c` et `1475738b` répondent **HTTP 404** : ils ne sont plus servis par Zot. Seule `627a3614` subsiste, et elle est maintenant gardée hors de Zot.
+
+**Lecture** : la graine du rejeu est archivée dans `~/.cache/supply-chain-poc/08/telechargements/oci/graines/builds/builders/sbuild-debian13`, vérifiable par digest et par sa provenance signée. La sortie de cosign est gardée à côté, pour lecture.
+
+**Limites.**
+- **Clé de Chains** : lu dans git, le rejeu de zéro du 01/12 a commité des « clés publiques neuves » (`752d2902`), et le fichier a changé de contenu à chacun de ses cinq derniers commits. Après un prochain rejeu de zéro, la signature et l'attestation gardées ne se vérifieront qu'avec la clé de `752d2902`, pas avec la clé du nouveau rejeu.
+- **Restauration** dans Zot non essayée : elle demande une écriture dans le vrai Zot (accord nommé).
+- **Génération 0** : l'image a été bâtie par l'apt et le dpkg de l'amorce trixie ; la graine ne lève pas cette limite. La viabilité de l'auto-amorçage reste **non mesurée**.
+- L'avertissement de cosign sur le journal de transparence ignoré est attendu (`transparency.enabled: "false"` dans la configuration de Chains).
