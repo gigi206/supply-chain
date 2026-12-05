@@ -11,7 +11,9 @@ import (
 	"path/filepath"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
+	"sync"
 	"syscall"
 	"testing"
 	"time"
@@ -814,5 +816,39 @@ func TestArtifactsShared(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(out, "deps", "files", "x.bin")); err != nil {
 		t.Errorf("true duplicate not written: %v", err)
+	}
+}
+
+// TestWriteConcurrent: chapter C13, lot A. Eight writers of the same content, each with its own address and PURL, run at once,
+// many times: the line of Files always carries the eight PURLs and the smallest address.
+func TestWriteConcurrent(t *testing.T) {
+	const rel, n = "files/x.bin", 8
+	lost, other := 0, 0
+	for run := 0; run < 300; run++ {
+		f := NewClosure(t.TempDir(), nil, false, Settings{}, nil, "")
+		var wg sync.WaitGroup
+		for i := 0; i < n; i++ {
+			wg.Add(1)
+			go func(i int) {
+				defer wg.Done()
+				u := "https://registry.npmjs.org/x/-/x-" + strconv.Itoa(i) + ".tgz"
+				if _, err := f.Write(rel, []byte("x"), u, []string{"sha256"}, []string{"pkg:generic/x.bin?n=" + strconv.Itoa(i)}); err != nil {
+					t.Error(err)
+				}
+			}(i)
+		}
+		wg.Wait()
+		if len(f.Files) != 1 {
+			t.Fatalf("lines of Files: %d", len(f.Files))
+		}
+		if len(f.Files[0].Purls) != n {
+			lost++
+		}
+		if f.Files[0].URL != "https://registry.npmjs.org/x/-/x-0.tgz" {
+			other++
+		}
+	}
+	if lost > 0 || other > 0 {
+		t.Errorf("out of 300 runs: %d lost a PURL, %d kept another address than the smallest", lost, other)
 	}
 }

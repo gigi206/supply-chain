@@ -1,0 +1,15 @@
+== deux-contenus
+closure : code 2 ; 1 files, 18871 bytes, 2 components, 0 edges, 1 refused
+   refus two contents for files/x.bin
+   fichier files/x.bin
+facade : code 5 2026-12-05 21:52:08 ERROR refused pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz: two contents for files/x.bin
+   deps : deps/files/x.bin 
+hermeto : code 0 
+   deps : deps/generic/a/x.bin deps/generic/b/x.bin 
+== meme-contenu
+closure : code 0 ; 1 files, 3730 bytes, 2 components, 0 edges, 0 refused
+   fichier files/x.bin
+facade : code 5 2026-12-05 21:52:09 ERROR generic: not found in closure.json: a/x.bin (https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz)
+   deps : deps/files/x.bin deps/generic/b/x.bin 
+hermeto : code 0 
+   deps : deps/generic/a/x.bin deps/generic/b/x.bin 

@@ -363,6 +363,9 @@ et un nom non relié) sont validés. Le complément du rejeu 19 est accepté. St
   plus s'y perdre.
 - **Limite** : deux contenus pour un même chemin restent tranchés par l'ordre d'arrivée hors de `artifacts.lock.yaml`. Aucun
   cas n'est connu dans les corpus.
+- **Constat C14** : le rangement natif ne garde que le nom final (`files/<nom>`). Deux `filename` `a/x.bin` et `b/x.bin`
+  partagent donc un chemin : la façade refusait déjà ce verrou, valide pour Hermeto, et closure natif refuse maintenant aussi le
+  cas du même contenu, qu'il admettait. À trancher par le propriétaire.
 
 **Écarts avec l'oracle** : voulus et sans référence à égaler, puisque l'oracle n'a pas de sortie stable sur ces cas. Ni la
 pièce R ni le banc des lecteurs ne changent. Le rejeu final 20 est sans KO.

@@ -1,0 +1,14 @@
+== deux-contenus
+closure : code 2 ; 0 files, 0 bytes, 2 components, 0 edges, 2 refused
+   refus path shared by different artifacts of artifacts.lock.yaml: files/x.bin
+   refus path shared by different artifacts of artifacts.lock.yaml: files/x.bin
+facade : code 5 2026-12-05 21:51:57 ERROR refused pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz: path shared by different artifacts of artifacts.lock.yaml: files/x.bin
+hermeto : code 0 
+   deps : deps/generic/a/x.bin deps/generic/b/x.bin 
+== meme-contenu
+closure : code 2 ; 0 files, 0 bytes, 2 components, 0 edges, 2 refused
+   refus path shared by different artifacts of artifacts.lock.yaml: files/x.bin
+   refus path shared by different artifacts of artifacts.lock.yaml: files/x.bin
+facade : code 5 2026-12-05 21:51:58 ERROR refused pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz: path shared by different artifacts of artifacts.lock.yaml: files/x.bin
+hermeto : code 0 
+   deps : deps/generic/a/x.bin deps/generic/b/x.bin 

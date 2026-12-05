@@ -8,6 +8,8 @@ Mesures du 2026-12-05 (`date -u`). Cadrage, décisions et prédictions : [cadrag
 | Décisions du propriétaire (relevé 21:16:36Z), cadrage et prédictions K1 à K8 | `70c70117` | 21:18:37Z |
 | Code (lots A et B), tests K4 et K5 avec témoin, banc après code (binaire `c9ff72b7`) | `d53a506a` | 21:21:44Z |
 | Banc C13 branché dans le rejeu final | `02368758` | 21:21:58Z |
+| Verdicts, additif ADR | `7aa8e8e1`, `0ad1dfff` | 21:49:31Z, 21:49:38Z |
+| Relecture du conseiller : sous-dossiers mesurés (C14), test concurrent du lot A avec témoin, `-race` | ce commit | |
 
 ## Ce qui change
 
@@ -27,7 +29,7 @@ Mesures du 2026-12-05 (`date -u`). Cadrage, décisions et prédictions : [cadrag
 | K1 | **Tenue.** `doublon-url` : code 2, deux refus « path shared by different artifacts of artifacts.lock.yaml: files/x.bin », `deps/` vide, `bom.json` `5d9e07890478` ; 8 sorties identiques sur 8 après code, 4 sur 4 au rejeu | [c13-apres-1](resultats/c13-apres-1.txt), rejeu 20 |
 | K2 | **Tenue.** `meme-contenu` : même chose, `bom.json` `3d64f49b5c36` ; 8 sur 8, puis 4 sur 4 | idem |
 | K3 | **Tenue.** `doublon` : les 8 lignes de sortie sont identiques octet pour octet à celles d'avant code (`cmp`), `bom.json` `5787e7d9386a` | idem |
-| K4 | **Tenue.** `TestWriteOrder` : avec le même contenu, la même ligne dans les deux ordres (plus petite adresse, union des PURL) ; un écrivain arrivé dans la fenêtre garde ses PURL ; un second contenu est refusé « two contents » | `go test` |
+| K4 | **Tenue.** `TestWriteOrder` : avec le même contenu, la même ligne dans les deux ordres (plus petite adresse, union des PURL) ; un écrivain arrivé dans la fenêtre garde ses PURL ; un second contenu est refusé « two contents ». `TestWriteConcurrent` (ajouté après le rejeu, binaire inchangé `c9ff72b7`) : 8 écrivains à la fois, 300 fois : 0 PURL perdu, toujours la plus petite adresse. **Témoin** : le même test sur l'arbre de `39efd5a8` échoue, 299 passages sur 300 perdent un PURL et 290 gardent une autre adresse. `go test -race` (gcc, `CGO_ENABLED=1`) passe sur le paquet `closure` | `go test` |
 | K5 | **Tenue.** `TestArtifactsShared` : deux contenus, un contenu à deux adresses, maven du même GAV à deux dépôts. Dans les deux ordres du verrou, les deux entrées sont refusées, rien n'est écrit, et `closure.json` et `bom.json` sont identiques. Le vrai doublon est écrit. **Témoin** : contrôle désactivé, le test échoue sur les trois cas (« two contents », fichier écrit, sorties différentes selon l'ordre) | `go test` |
 | K6 | **Tenue.** `generic_sbom.sh` : seule la ligne closure de `doublon-url` change (0 fichier, 2 refus) ; la façade (code 5) et Hermeto (code 14) ne changent pas. `generic_etendu.sh` est inchangé | rejeu 20 |
 | K7 | **Tenue.** 16 paquets de tests Go ; pièce R à 43 sur 43 ; 432 valeurs sur 432 ; lecteurs à 251/0/1/0 et 13 980/0/19/15 ; SPDX 45 sans faute et CycloneDX 45 valides | rejeu 20 |
@@ -43,6 +45,26 @@ Différences avec le rejeu 19 :
 
 Les arêtes rpm restent à 217 ensembles sur 222 (5 écarts, comme au rejeu 19).
 
+## Constat C14 : sous-dossiers aplatis en natif
+
+Mesuré après la relecture du conseiller ([c13-sous-dossiers-avant](resultats/c13-sous-dossiers-avant.txt) avec le binaire
+`6693617d` reconstruit depuis `39efd5a8`, [c13-sous-dossiers-1](resultats/c13-sous-dossiers-1.txt) avec `c9ff72b7`), banc
+`banc/c13_sous_dossiers.sh` : deux artefacts de `filename` `a/x.bin` et `b/x.bin`.
+
+| Cas | closure natif avant | closure natif après | façade avant | façade après | Hermeto 0.64.0 |
+|---|---|---|---|---|---|
+| deux contenus | code 2, un fichier gardé, « two contents » | code 2, les deux refusés « path shared » | code 5 (« two contents ») | code 5 (« path shared ») | code 0, `deps/generic/a/x.bin` et `b/x.bin` |
+| même contenu (deux hôtes) | code 0, un fichier, deux PURL | code 2, les deux refusés | code 5, « not found in closure.json: a/x.bin » | code 5 (« path shared ») | code 0, les deux fichiers |
+
+- Le lecteur garde le nom final (`FinalName`) et le rangement natif écrit `files/<nom final>` : deux `filename` différents
+  mènent au même chemin. Hermeto garde les sous-dossiers.
+- **La façade refusait déjà ces deux verrous**, valides pour Hermeto. Ce n'est pas un effet de C13.
+- **Effet de C13** : le même contenu sous deux sous-dossiers, admis en natif avant (code 0), est maintenant refusé. La
+  décision du propriétaire visait « même filename » ; ici les `filename` diffèrent. C'est à trancher par lui.
+- Le refus « not found in closure.json » de la façade (nom non relié), jamais exercé jusqu'ici, l'a été par le binaire
+  d'avant ; avec `c9ff72b7` ce cas est refusé plus tôt.
+- Garder les sous-dossiers en natif changerait le rangement de `deps/` et l'écart avec l'oracle : ce serait un autre chapitre.
+
 ## Choix de session, à valider par le propriétaire
 
 - **Adresse et preuve gardées** pour un fichier écrit plusieurs fois avec le même contenu : la plus petite paire dans l'ordre
@@ -57,8 +79,10 @@ Les arêtes rpm restent à 217 ensembles sur 222 (5 écarts, comme au rejeu 19).
 - **L'oracle reste instable** sur ces cas, par construction. Sur `doublon-url` : 2 sorties sur 8 avant, 2 sur 8 après (3 contre 5),
   1 sur 4 au rejeu. Sur `meme-contenu` : 2 sorties à chaque mesure. Ce cas n'a pas de référence à égaler, et l'écart avec
   l'oracle est voulu. Aucun banc avec oracle ne le contient (pièce R et lecteurs inchangés).
-- **Hermeto 0.64.0 aussi** : sur le banc pnpm, son message d'échec nomme tour à tour `prodlib` et `devlib` selon les rejeux.
-  L'ordre de ses téléchargements n'est pas fixe. Ce n'est pas un défaut de closure, et il n'est pas corrigé ici.
+- **Hermeto 0.64.0** : sur le banc pnpm, son message d'échec nomme `prodlib` (rejeu 18), `devlib` (rejeu 19), puis `prodlib`
+  (rejeu 20). Cause non établie. Ce n'est pas un défaut de closure.
+- **Lignes de l'oracle du banc C13** : elles varient d'un rejeu à l'autre par construction ; elles ne se comparent pas entre
+  rejeux. Seules les lignes de closure doivent rester stables.
 - **C13 est levé pour `artifacts.lock.yaml`** ([verdicts-generic.md](verdicts-generic.md), constats).
 
 ## Limites
@@ -67,10 +91,11 @@ Les arêtes rpm restent à 217 ensembles sur 222 (5 écarts, comme au rejeu 19).
   contents » du second). Les dix appels de `Write` sont listés au cadrage (lot C). Aucun cas n'est connu dans les corpus. Sur
   les 230 `closure.json` du rejeu 20, les refus « two contents » ou « path shared » ne viennent que des cas `doublon-url` et
   `meme-contenu` des bancs. Une adresse perdue, elle, ne se voit pas dans la sortie.
-- **La course du lot A** est jugée par un test qui reproduit la fenêtre, pas par le détecteur de courses de Go : `-race` exige
-  cgo, et le projet se construit avec `CGO_ENABLED=0`.
-- **Un `maven` d'un autre verrou** (maven-lockfile, Gradle) qui écrirait le même chemin qu'un artefact de `artifacts.lock.yaml`
-  différent est refusé aussi. C'est voulu (chemin ambigu) mais non mesuré.
+- **La course du lot A** est jugée par deux tests (fenêtre reproduite, 8 écrivains concurrents) et par `-race` ; le
+  rejeu final ne l'exerce pas.
+- **Un `maven` de maven-lockfile** (adresse complète, écrit par `maven()`) qui écrirait le même chemin qu'un artefact différent
+  de `artifacts.lock.yaml` est refusé aussi. C'est voulu (chemin ambigu) mais non mesuré. Gradle écrit par `writeGradle`, qui ne
+  consulte pas ce contrôle.
 - **Le PURL déclaré** : deux artefacts `closure-1.0` de noms différents peuvent déclarer le même PURL ; ils restent deux
   composants distincts (`TestGenericDeclaredTwice`, inchangé).
 
