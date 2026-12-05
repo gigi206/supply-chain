@@ -111,5 +111,5 @@ règle du rejeu complet.
   (C9).
 - **Fusion de la 07a** : elle perd les CPE, donc un CPE déclaré y serait perdu (mesure du 27/11).
 - **Nom non relié dans la façade** : le refus n'est exercé que par lecture du code. *Note du 2026-12-05 :* il a été déclenché par le binaire `6693617d` sur deux
-  `filename` de même nom final (`a/x.bin`, `b/x.bin`, même contenu), voir C14 dans [verdicts-c13.md](verdicts-c13.md). Le cas du mandataire de registre est couvert
+  `filename` de même nom final (`a/x.bin`, `b/x.bin`, même contenu), voir C14 dans [verdicts-c13.md](verdicts-c13.md) ; depuis le chapitre C14 ([verdicts-c14.md](verdicts-c14.md)), ces deux `filename` sont rangés à part et admis. Le cas du mandataire de registre est couvert
   par `konflux_mandataire.sh` du rejeu (X4, generic).

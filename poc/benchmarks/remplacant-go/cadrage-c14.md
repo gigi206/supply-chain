@@ -81,7 +81,7 @@ Le nom final était déjà refusé hors de la liste (`x b.bin`, `x(1).bin`, tabu
 Les 61 noms des 43 verrous des corpus (`filename` et nom final des adresses) sont tous dans la liste.
 
 **Questions et réponses du propriétaire** :
-- « un espace n'est pas un soucis, si ? » (message reçu pendant la question sur l'espace ; relevé `date -u` 22:39:22Z) ;
+- « un espace n'est pas un soucis, si ? » (message reçu pendant la question sur l'espace ; premier relevé `date -u` qui le suit, pris au début de la mesure suivante : 22:39:22Z) ;
 - à la question « quels caractères admettre … sous files/ », « que recommande l'advisor ? » (avant 22:43:24Z) ;
 - puis « Tout sauf contrôle » (relevé `date -u` juste après : 22:50:35Z).
 

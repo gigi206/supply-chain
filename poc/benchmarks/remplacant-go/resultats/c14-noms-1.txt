@@ -1,0 +1,76 @@
+== accent
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/é.bin
+   composant 'é.bin' pkg:generic/%C3%A9.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/é.bin:3730 deps/generic/é.bin:3730 
+   composant 'é.bin' pkg:generic/%C3%A9.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/é.bin:3730 
+   composant 'é.bin' pkg:generic/%C3%A9.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== pourcent
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/x%41.bin
+   composant 'x%41.bin' pkg:generic/x%2541.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/x%41.bin:3730 deps/generic/x%41.bin:3730 
+   composant 'x%41.bin' pkg:generic/x%2541.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/x%41.bin:3730 
+   composant 'x%41.bin' pkg:generic/x%2541.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== diese
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/x#1.bin
+   composant 'x#1.bin' pkg:generic/x%231.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/x#1.bin:3730 deps/generic/x#1.bin:3730 
+   composant 'x#1.bin' pkg:generic/x%231.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/x#1.bin:3730 
+   composant 'x#1.bin' pkg:generic/x%231.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== question
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/x?1.bin
+   composant 'x?1.bin' pkg:generic/x%3F1.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/x?1.bin:3730 deps/generic/x?1.bin:3730 
+   composant 'x?1.bin' pkg:generic/x%3F1.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/x?1.bin:3730 
+   composant 'x?1.bin' pkg:generic/x%3F1.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== esperluette
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/x&1.bin
+   composant 'x&1.bin' pkg:generic/x%261.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/x&1.bin:3730 deps/generic/x&1.bin:3730 
+   composant 'x&1.bin' pkg:generic/x%261.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/x&1.bin:3730 
+   composant 'x&1.bin' pkg:generic/x%261.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== egal
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/x=1.bin
+   composant 'x=1.bin' pkg:generic/x%3D1.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/x=1.bin:3730 deps/generic/x=1.bin:3730 
+   composant 'x=1.bin' pkg:generic/x%3D1.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/x=1.bin:3730 
+   composant 'x=1.bin' pkg:generic/x%3D1.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== adresse-encodee
+closure : code 0 ; 1 files, 18871 bytes, 1 components, 0 edges, 0 refused
+   fichier files/ant%2Dlauncher-1.10.14.jar
+   composant 'ant%2Dlauncher-1.10.14.jar' pkg:generic/ant%252Dlauncher-1.10.14.jar?download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant%252Dlauncher-1.10.14.jar
+facade : code 0 
+   deps : deps/files/ant%2Dlauncher-1.10.14.jar:18871 deps/generic/ant%2Dlauncher-1.10.14.jar:18871 
+   composant 'ant%2Dlauncher-1.10.14.jar' pkg:generic/ant%252Dlauncher-1.10.14.jar?download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant%252Dlauncher-1.10.14.jar
+hermeto : code 0 
+   deps : deps/generic/ant%2Dlauncher-1.10.14.jar:18871 
+   composant 'ant%2Dlauncher-1.10.14.jar' pkg:generic/ant%252Dlauncher-1.10.14.jar?checksum=sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5&download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant%252Dlauncher-1.10.14.jar
+== vrai-doublon
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/a/x.bin
+   composant 'x.bin' pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 5 2026-12-05 23:21:56 ERROR generic: file name given twice or empty: a/x.bin
+hermeto : code 14 /artifacts.lock.yaml' format is not valid: '('1.0',): Value error, Duplicate download_urls: ['https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz']\nDuplicate filenames: ['/home/gigi/.cache/sup
