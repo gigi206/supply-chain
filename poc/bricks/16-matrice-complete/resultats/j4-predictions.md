@@ -54,3 +54,26 @@ Une chaîne retrouvée dans un dépôt est une inférence de la session : elle n
 **Fenêtre** : J1 voyait 15 composes, du 20/11 au 04/12. Si cette conservation d'environ deux semaines tient (non mesuré), un compose du 30/11 sort de la liste vers le 14/12 : c'est le prix d'un report.
 
 **Portée de l'accord** : les hôtes nommés, les bornes écrites, aucun artefact. Ni pod, ni VM, ni Zot, ni signature, ni installation, ni verdict.
+
+## Résultats (écrits le 05/12/2026, à partir de 2026-12-05T12:39:27Z)
+
+**Passage** sur « Complète, 2 hôtes (Reco.) » (réponse à 2026-12-05T12:32:53Z), de 12:38:31Z à 12:38:42Z, code 0. Journal : [`j4-releve.log`](j4-releve.log). Script : [`j4-releve.sh`](../j4-releve.sh), `7fcf520b`, puis corrigé en `07ff2090` après la relecture du conseiller, **avant le passage** (compteur de G2, ordre de la recherche, fichier par dépôt, chaîne exacte comptée, code de sortie de curl, ordre des fichiers JSON).
+
+| N° | Verdict | Mesure |
+|---|---|---|
+| S1 | **Tenue** | 15 composes listés, du `20261121.0` au `20261205.0` ; voisins : `20261129.0`, `20261130.0`, `20261201.0` |
+| S2 | **Tenue** | Les listes mènent à `compose/metadata/images.json` (les chemins connus de la session existaient). Chaque compose décrit deux images de conteneur x86_64, `container-base` et `container-minimal`, au format `oci.tar`. Celle du 30/11 : `BaseOS/x86_64/images/CentOS-Stream-Container-Base-10-20261130.0.x86_64.oci.tar`, 63 692 800 octets, `mtime` 2026-11-30T04:24:01Z |
+| S3 | **Tenue** | Aucun des six digests de l'image dans `images.json` ni dans `composeinfo.json` : les sommes (md5, sha1, sha256) portent sur l'archive, **champs non comparables** |
+| S4 | **Non tenue telle qu'écrite** | La recherche donne 9 éléments, dont 4 dans des dépôts d'organisation (README, propositions, configuration de renovate), mais **la chaîne exacte n'apparaît dans aucun des 4 fichiers lus** : la recherche a apparié des mots, pas la phrase |
+| S5 | **Tenue** | Aucun digest de l'image dans les 4 fichiers. Aucun n'est même un candidat : ce ne sont pas des définitions de l'image |
+| S6 | **Tenue** | Hôtes joints : `composes.stream.centos.org` (15 lectures, 30 requêtes avec les HEAD) et `api.github.com` (9 requêtes) ; aucun écart ; 0 erreur de curl ; 307 462 octets lus. **La borne de G1 a été atteinte** : `composeinfo.json` du 29/11 n'est pas lu |
+
+**Candidat consigné, non relié** : l'archive `container-base` du compose du 30/11. Son `mtime` (04:24:01Z) précède de 20 secondes l'entrée d'osbuild de l'historique de l'image (04:24:21Z), et l'image se déclare construite « FROM oci-archive ». **Au sens du critère fixé avant le passage, c'est un candidat non relié** : un nom et une date en commun, aucun digest égal ni déclaration de l'éditeur. Issue : « Rien » pour la grille.
+
+**Écarts et rectifications.**
+- Le script cherche **six** digests (l'index en plus), les prédictions en annonçaient cinq.
+- G2 lit 4 dépôts (borne de 10 requêtes), pour « 5 au plus » annoncés.
+- **Rectification de la question** : elle disait que la variante complète « peut produire les trois issues ». Ce n'était pas le cas pour G2 : un fichier de définition ne porte pas le digest de ce qu'il produit, et GitHub n'est pas un hôte de l'éditeur. Selon le critère écrit, G2 ne pouvait donner au mieux qu'un candidat non relié. Rien n'est requalifié.
+- **Conservation des composes, lue à deux dates** : 15 composes du 20/11 au 04/12 (J1, le 04/12), puis 15 du 21/11 au 05/12 (J4, le 05/12). La liste glisse d'un compose par jour : celui du 30/11 en sortirait vers le 14/12 si le rythme tient (deux points seulement).
+
+**Ce qui relierait le candidat** : le digest du manifeste contenu dans l'archive du 30/11, comparé à `base.digest` (`db7fc115…`), ou le `diff_id` de sa couche comparé à celui de la config. Cela demande de tirer l'archive, **un artefact de 63 692 800 octets** : hors de l'accord de J4, à une question à part.

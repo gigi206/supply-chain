@@ -1,0 +1,136 @@
+# j4-releve.sh, 2026-12-05T12:38:31Z
+## G1 : composes.stream.centos.org
+  digests de l'image lus dans les fichiers gardés : 6
+  GET 200 /stream-10/production/ : 11117 octets
+  composes listés : 15 ; premier : CentOS-Stream-10-20261121.0/ ; dernier : CentOS-Stream-10-20261205.0/
+  voisins de l'entrée d'osbuild (29/11 au 01/12) : CentOS-Stream-10-20261129.0/ CentOS-Stream-10-20261130.0/ CentOS-Stream-10-20261201.0/ 
+### compose CentOS-Stream-10-20261130.0/
+  GET 200 /stream-10/production/CentOS-Stream-10-20261130.0/ : 9332 octets
+  liste : COMPOSE_ID STATUS compose/ logs/ work/ 
+  GET 200 /stream-10/production/CentOS-Stream-10-20261130.0/compose/ : 10111 octets
+  liste compose/ : AppStream/ BaseOS/ CRB/ HighAvailability/ NFV/ RT/ SAP/ SAPHANA/ metadata/ 
+  GET 200 /stream-10/production/CentOS-Stream-10-20261130.0/compose/metadata/ : 9646 octets
+  liste metadata/ : composeinfo.json extra_files.json images.json modules.json rpms.json 
+  GET 200 /stream-10/production/CentOS-Stream-10-20261130.0/compose/metadata/images.json : 51200 octets
+  images.json : digests de l'image trouvés tels quels :
+    index abf577fce582…: 0
+    manifeste 7425e78c1422…: 0
+    base db7fc11537cd…: 0
+    config 702e8d07f7be…: 0
+    couche 5416526b8ffc…: 0
+    diff_id 86dcf86e26c0…: 0
+    valeurs distinctes de type/format : boot/iso container/tar dvd/iso production/None productmd.images/None qcow2/qcow2 raw-xz/raw.xz vagrant-libvirt/vagrant-libvirt.box vagrant-virtualbox/vagrant-virtualbox.box vhd-compressed/vhd.xz wsl2/wsl
+    entrées d'image de conteneur x86_64 : 2
+      type container ; format tar ; chemin BaseOS/x86_64/images/CentOS-Stream-Container-Base-10-20261130.0.x86_64.oci.tar ; taille 63692800 ; sha256 75601e4b49f5
+      type container ; format tar ; chemin BaseOS/x86_64/images/CentOS-Stream-Container-Minimal-10-20261130.0.x86_64.oci.tar ; taille 29511680 ; sha256 63527e2cc171
+  GET 200 /stream-10/production/CentOS-Stream-10-20261130.0/compose/metadata/composeinfo.json : 27739 octets
+  composeinfo.json : digests de l'image trouvés tels quels :
+    index abf577fce582…: 0
+    manifeste 7425e78c1422…: 0
+    base db7fc11537cd…: 0
+    config 702e8d07f7be…: 0
+    couche 5416526b8ffc…: 0
+    diff_id 86dcf86e26c0…: 0
+    valeurs distinctes de type/format : ga/None production/None productmd.composeinfo/None variant/None
+    entrées d'image de conteneur x86_64 : 0
+### compose CentOS-Stream-10-20261201.0/
+  GET 200 /stream-10/production/CentOS-Stream-10-20261201.0/ : 9332 octets
+  liste : COMPOSE_ID STATUS compose/ logs/ work/ 
+  GET 200 /stream-10/production/CentOS-Stream-10-20261201.0/compose/ : 10111 octets
+  liste compose/ : AppStream/ BaseOS/ CRB/ HighAvailability/ NFV/ RT/ SAP/ SAPHANA/ metadata/ 
+  GET 200 /stream-10/production/CentOS-Stream-10-20261201.0/compose/metadata/ : 9646 octets
+  liste metadata/ : composeinfo.json extra_files.json images.json modules.json rpms.json 
+  GET 200 /stream-10/production/CentOS-Stream-10-20261201.0/compose/metadata/images.json : 51200 octets
+  images.json : digests de l'image trouvés tels quels :
+    index abf577fce582…: 0
+    manifeste 7425e78c1422…: 0
+    base db7fc11537cd…: 0
+    config 702e8d07f7be…: 0
+    couche 5416526b8ffc…: 0
+    diff_id 86dcf86e26c0…: 0
+    valeurs distinctes de type/format : boot/iso container/tar dvd/iso production/None productmd.images/None qcow2/qcow2 raw-xz/raw.xz vagrant-libvirt/vagrant-libvirt.box vagrant-virtualbox/vagrant-virtualbox.box vhd-compressed/vhd.xz wsl2/wsl
+    entrées d'image de conteneur x86_64 : 2
+      type container ; format tar ; chemin BaseOS/x86_64/images/CentOS-Stream-Container-Base-10-20261201.0.x86_64.oci.tar ; taille 63723520 ; sha256 e8a4e50f828d
+      type container ; format tar ; chemin BaseOS/x86_64/images/CentOS-Stream-Container-Minimal-10-20261201.0.x86_64.oci.tar ; taille 29532160 ; sha256 cebcea64dcc4
+  GET 200 /stream-10/production/CentOS-Stream-10-20261201.0/compose/metadata/composeinfo.json : 27739 octets
+  composeinfo.json : digests de l'image trouvés tels quels :
+    index abf577fce582…: 0
+    manifeste 7425e78c1422…: 0
+    base db7fc11537cd…: 0
+    config 702e8d07f7be…: 0
+    couche 5416526b8ffc…: 0
+    diff_id 86dcf86e26c0…: 0
+    valeurs distinctes de type/format : ga/None production/None productmd.composeinfo/None variant/None
+    entrées d'image de conteneur x86_64 : 0
+### compose CentOS-Stream-10-20261129.0/
+  GET 200 /stream-10/production/CentOS-Stream-10-20261129.0/ : 9332 octets
+  liste : COMPOSE_ID STATUS compose/ logs/ work/ 
+  GET 200 /stream-10/production/CentOS-Stream-10-20261129.0/compose/ : 10111 octets
+  liste compose/ : AppStream/ BaseOS/ CRB/ HighAvailability/ NFV/ RT/ SAP/ SAPHANA/ metadata/ 
+  GET 200 /stream-10/production/CentOS-Stream-10-20261129.0/compose/metadata/ : 9646 octets
+  liste metadata/ : composeinfo.json extra_files.json images.json modules.json rpms.json 
+  GET 200 /stream-10/production/CentOS-Stream-10-20261129.0/compose/metadata/images.json : 51200 octets
+  images.json : digests de l'image trouvés tels quels :
+    index abf577fce582…: 0
+    manifeste 7425e78c1422…: 0
+    base db7fc11537cd…: 0
+    config 702e8d07f7be…: 0
+    couche 5416526b8ffc…: 0
+    diff_id 86dcf86e26c0…: 0
+    valeurs distinctes de type/format : boot/iso container/tar dvd/iso production/None productmd.images/None qcow2/qcow2 raw-xz/raw.xz vagrant-libvirt/vagrant-libvirt.box vagrant-virtualbox/vagrant-virtualbox.box vhd-compressed/vhd.xz wsl2/wsl
+    entrées d'image de conteneur x86_64 : 2
+      type container ; format tar ; chemin BaseOS/x86_64/images/CentOS-Stream-Container-Base-10-20261129.0.x86_64.oci.tar ; taille 63692800 ; sha256 84b5e2e9c40a
+      type container ; format tar ; chemin BaseOS/x86_64/images/CentOS-Stream-Container-Minimal-10-20261129.0.x86_64.oci.tar ; taille 29511680 ; sha256 eb136714456b
+  BORNE requêtes atteinte (30) : https://composes.stream.centos.org/stream-10/production/CentOS-Stream-10-20261129.0/compose/metadata/composeinfo.json non lu
+  requêtes G1 : 30 (borne 30) ; octets lus : 307462 (borne 20971520)
+## G2 : api.github.com (gh, compte du propriétaire)
+  chaîne cherchée : l'étiquette name de la config, « CentOS Stream 10 Base Image »
+  total 9 ; éléments reçus 9 ; dépôts d'organisation 4 ; éléments sous des comptes personnels 4
+  dépôts d'organisation, par rang (20 au plus) :
+    1. candlepin/candlepin (containers/active-dev/README.md)
+    2. sclorg/s2i-base-container (base/README.md)
+    3. kubevirt/enhancements (veps/sig-compute/210-centos-stream-10/vep.md)
+    4. deskosproject/deskos-core (.github/workflows/renovate.yml)
+### candlepin/candlepin (containers/active-dev/README.md)
+  archivé false ; dernier push 2026-12-04T15:49:58Z ; licence GPL-2.0 ; branche main
+  fichier : 982 octets ; chaîne exacte de l'étiquette : 0 ligne(s) ; digests de l'image trouvés tels quels :
+    index abf577fce582…: 0
+    manifeste 7425e78c1422…: 0
+    base db7fc11537cd…: 0
+    config 702e8d07f7be…: 0
+    couche 5416526b8ffc…: 0
+    diff_id 86dcf86e26c0…: 0
+### sclorg/s2i-base-container (base/README.md)
+  archivé false ; dernier push 2026-12-03T15:09:11Z ; licence Apache-2.0 ; branche master
+  fichier : 4297 octets ; chaîne exacte de l'étiquette : 0 ligne(s) ; digests de l'image trouvés tels quels :
+    index abf577fce582…: 0
+    manifeste 7425e78c1422…: 0
+    base db7fc11537cd…: 0
+    config 702e8d07f7be…: 0
+    couche 5416526b8ffc…: 0
+    diff_id 86dcf86e26c0…: 0
+### kubevirt/enhancements (veps/sig-compute/210-centos-stream-10/vep.md)
+  archivé false ; dernier push 2026-12-03T17:56:36Z ; licence - ; branche main
+  fichier : 21094 octets ; chaîne exacte de l'étiquette : 0 ligne(s) ; digests de l'image trouvés tels quels :
+    index abf577fce582…: 0
+    manifeste 7425e78c1422…: 0
+    base db7fc11537cd…: 0
+    config 702e8d07f7be…: 0
+    couche 5416526b8ffc…: 0
+    diff_id 86dcf86e26c0…: 0
+### deskosproject/deskos-core (.github/workflows/renovate.yml)
+  archivé false ; dernier push 2026-12-02T15:43:40Z ; licence Apache-2.0 ; branche main
+  fichier : 2048 octets ; chaîne exacte de l'étiquette : 0 ligne(s) ; digests de l'image trouvés tels quels :
+    index abf577fce582…: 0
+    manifeste 7425e78c1422…: 0
+    base db7fc11537cd…: 0
+    config 702e8d07f7be…: 0
+    couche 5416526b8ffc…: 0
+    diff_id 86dcf86e26c0…: 0
+  requêtes G2 : 9 (borne 10)
+## hôtes joints, face à la liste accordée
+  OK   api.github.com (9)
+  OK   composes.stream.centos.org (15)
+  journal verbeux de gh vidé
+## erreurs de curl : 0 ligne(s)
+# fin, 2026-12-05T12:38:42Z
