@@ -101,7 +101,9 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   package; tool name "closure"). It writes the rpm repodata with relative locations, prepares the environment once (`env`
   without rpm, `inject` on copies of the lockfiles) and stores it in `O/.build-config.json` with the output directory
   replaced by `${output_dir}`. A binary or compressed file holding the output directory refuses the run. Generic
-  artifacts also get Hermeto's path, `deps/generic/<file>` (hard links), which Containerfiles read literally.
+  artifacts, maven ones included, also get Hermeto's path, `deps/generic/<name>` (hard links), which Containerfiles read
+  literally: the lockfile's `filename` (subpath kept) or the last name of the address. A name that is empty, absolute, holds
+  `..` or is given twice refuses the run before anything is fetched, as Hermeto does.
 - **generate-env** and **inject-files** only read `.build-config.json`: they replace `${output_dir}` by `--for-output-dir`
   (literally, once), write the variables (shell quoting of Python's `shlex.quote`, JSON list of `{name, value}`) or the
   files, and `deps/rpm/<arch>/repos.d/hermeto.repo` (`baseurl`, `gpgcheck = 1`, the input's `options.dnf` first).
@@ -224,6 +226,15 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   decision "On traite d'abord tous les autres", 05/12/2026; `../cadrage-local-dev-js.md`). The root, workspaces and pnpm
   importers never do. Hermeto 0.64.0 marks such an npm package `cdx:npm:package:development` too. One corpus entry changes
   (react, yarn 1 `link:` in `devDependencies`); `diff_lecteurs.py` counts it as a deliberate gap, not as an equality.
+- **Extended generic lockfile, `metadata.version: "closure-1.0"`** (owner's decision "(c) closure-1.0", 05/12/2026;
+  `../cadrage-generic.md`): Hermeto's model without `auth`, every key checked, plus optional declared fields per artifact:
+  `purl` (with a version; not on a maven artifact), `cpe` (CPE 2.3 formatted string), `license` (SPDX expression) and `scope`
+  (`dev` or `build`, giving `excluded`). The component takes the declared PURL, its name and version, the CPE (CycloneDX
+  `cpe`, SPDX `SECURITY`/`cpe23Type`) and `supply-chain:declared-identity=true`: only the digest is checked, never the identity.
+  Versions 1.0, 1.1 and 2.0 are read as before; Hermeto refuses `closure-1.0` (unknown version), so such a lockfile has no
+  Hermeto fallback. The oracle has no such version.
+- **Maven classifier in a generic lockfile**: a non-empty `classifier` is a qualifier of the entry and of its PURL
+  (`?classifier=sources`), as Hermeto writes it, where the oracle drops it.
 - **Supplement**: read whole when loaded (an unreadable digest refuses the run), where the oracle refuses the entry concerned.
 - **Part E**: meson reads `deps/meson` as its package cache (`MESON_PACKAGE_CACHE_DIR`, each archive checked by meson against
   the wrap's hashes). CMake: `env` writes `FetchContent_Declare` lines (local file, sha256) into `closure.cmake`; CMake reads

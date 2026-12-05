@@ -66,6 +66,9 @@ func (m *Model) HermetoCycloneDX() []byte {
 		if c.Version != "" {
 			o.Add("version", c.Version)
 		}
+		if c.CPE != "" {
+			o.Add("cpe", c.CPE)
+		}
 		o.Add("properties", properties(hermetoProps(c)))
 		o.Add("type", "library")
 		if len(c.Hashes) > 0 {
@@ -143,7 +146,7 @@ func (m *Model) HermetoSPDX(date time.Time) []byte {
 				"comment", string(jsonstrict.Marshal(value.Of("name", p[0], "value", p[1]), jsonstrict.Options{}))))
 		}
 		o := value.Of("SPDXID", ids[c.Ref], "name", c.Name, "versionInfo", c.Version)
-		o.Add("externalRefs", []any{value.Of("referenceCategory", "PACKAGE-MANAGER", "referenceType", "purl", "referenceLocator", c.Purl)})
+		o.Add("externalRefs", externalRefs(c))
 		o.Add("annotations", notes)
 		dl := "NOASSERTION"
 		if strings.HasPrefix(c.URL, "https://") || strings.HasPrefix(c.URL, "http://") {

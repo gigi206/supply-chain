@@ -19,6 +19,7 @@ import (
 	"closure/internal/digest"
 	"closure/internal/lockfiles"
 	"closure/internal/network"
+	"closure/internal/sbom"
 )
 
 // falsy is a fake network: addresses are served from a table; everything else is refused like a 404.
@@ -524,5 +525,123 @@ func TestLocalEntriesDevJS(t *testing.T) {
 		if strings.Join(got, ",") != strings.Join(want, ",") || locals < 3 {
 			t.Errorf("%s: dev on %v (%d local entries), expected %v", c.name, got, locals, want)
 		}
+	}
+}
+
+// TestGenericExtended: the closure-1.0 generic lockfile (cadrage-generic.md, H2, H3, H4, H7). Every key is checked, the declared
+// identity reaches the entry and the SBOM, and the same lockfile in version 1.0 (without the extended field) is accepted.
+func TestGenericExtended(t *testing.T) {
+	const sum = "sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e"
+	url := "  - download_url: https://example.org/x-1.0.tgz\n    checksum: \"" + sum + "\"\n"
+	maven := "  - type: maven\n    checksum: \"" + sum + "\"\n    attributes:\n      repository_url: https://repo.example.org/m2\n" +
+		"      group_id: org.example\n      artifact_id: x\n      version: \"1.0\"\n"
+	read := func(t *testing.T, version, body string) ([]common.Entry, error) {
+		d := t.TempDir()
+		os.MkdirAll(filepath.Join(d, "p"), 0o755)
+		os.WriteFile(filepath.Join(d, "p", "artifacts.lock.yaml"), []byte("metadata:\n  version: \""+version+"\"\nartifacts:\n"+body), 0o644)
+		r, err := Read(d, []lockfiles.Package{{Type: "generic", Path: "p"}})
+		if err != nil {
+			return nil, err
+		}
+		return r.Entries, nil
+	}
+	for _, c := range []struct{ body, extra, why string }{
+		{url, "    flavour: x\n", "unexpected key 'flavour'"},
+		{url, "    auth:\n      bearer:\n        value: x\n", "unexpected key 'auth'"},
+		{url, "    purl: npm/x@1.0\n", "unreadable purl"},
+		{url, "    purl: pkg:npm/x\n", "purl without a version"},
+		{url, "    purl: \"\"\n", "must be a non-empty string"},
+		{maven, "    purl: pkg:maven/org.example/x@1.0\n", "unexpected key 'purl'"},
+		{maven, "    flavour: x\n", "unexpected key 'flavour'"},
+		{url, "    cpe: cpe:/a:x:x:1.0\n", "not a CPE 2.3"},
+		{url, "    cpe: cpe:2.3:a:x:x:1.0:*:*:*:*:*:*\n", "not a CPE 2.3"},
+		{url, "    license: GPLv2+\n", "not an SPDX expression"},
+		{url, "    scope: test\n", "unexpected scope"},
+		{url, "    scope: 1\n", "unexpected scope"},
+	} {
+		_, err := read(t, "closure-1.0", c.body+c.extra)
+		if err == nil || !strings.Contains(err.Error(), c.why) {
+			t.Errorf("%q: %v, want a refusal with %q", c.extra, err, c.why)
+		}
+		if strings.Contains(c.extra, "flavour") || strings.Contains(c.extra, "auth") {
+			continue // not extended fields: version 1.0 ignores them, as the oracle does
+		}
+		if _, err := read(t, "1.0", c.body); err != nil {
+			t.Errorf("%q: version 1.0 without the field refused: %v", c.extra, err)
+		}
+	}
+	for _, c := range []struct{ version, body, why string }{
+		{"closure-1.0", "", "artifacts must be a list"},
+		{"closure-1.0", "  x: 1\n", "artifacts must be a list"},
+	} {
+		d := t.TempDir()
+		os.MkdirAll(filepath.Join(d, "p"), 0o755)
+		os.WriteFile(filepath.Join(d, "p", "artifacts.lock.yaml"), []byte("metadata:\n  version: \""+c.version+"\"\nartifacts:\n"+c.body), 0o644)
+		if _, err := Read(d, []lockfiles.Package{{Type: "generic", Path: "p"}}); err == nil || !strings.Contains(err.Error(), c.why) {
+			t.Errorf("%q: %v, want %q", c.body, err, c.why)
+		}
+	}
+	for _, c := range []struct{ head, why string }{
+		{"metadata:\n  version: \"closure-1.0\"\n", "artifacts must be a list"},
+		{"metadata:\n  version: \"closure-1.0\"\n  x: 1\nartifacts: []\n", "unexpected key 'x'"},
+		{"metadata:\n  version: \"closure-1.0\"\nartifacts: []\nflavour: 1\n", "unexpected key 'flavour'"},
+	} {
+		d := t.TempDir()
+		os.MkdirAll(filepath.Join(d, "p"), 0o755)
+		os.WriteFile(filepath.Join(d, "p", "artifacts.lock.yaml"), []byte(c.head), 0o644)
+		if _, err := Read(d, []lockfiles.Package{{Type: "generic", Path: "p"}}); err == nil || !strings.Contains(err.Error(), c.why) {
+			t.Errorf("%q: %v, want %q", c.head, err, c.why)
+		}
+	}
+	d := t.TempDir()
+	os.MkdirAll(filepath.Join(d, "p"), 0o755)
+	os.WriteFile(filepath.Join(d, "p", "artifacts.lock.yaml"), []byte("metadata:\n  version: \"closure-1.0\"\nartifacts: []\n"), 0o644)
+	if r, err := Read(d, []lockfiles.Package{{Type: "generic", Path: "p"}}); err != nil || len(r.Entries) != 0 {
+		t.Errorf("empty list: %v %v", r.Entries, err)
+	}
+
+	// accepted: lodash-like (typed purl, license), zlib-like (generic purl, cpe, build), maven with a classifier
+	cpe := "cpe:2.3:a:zlib:zlib:1.2.11:*:*:*:*:*:*:*"
+	body := url + "    purl: pkg:npm/%40scope/x@1.0\n    license: MIT\n" +
+		"  - download_url: https://example.org/zlib-1.2.11.tar.gz\n    checksum: \"" + sum + "\"\n    purl: pkg:generic/zlib@1.2.11\n" +
+		"    cpe: " + cpe + "\n    license: Zlib\n    scope: build\n" +
+		strings.Replace(maven, "      version: \"1.0\"\n", "      version: \"1.0\"\n      classifier: sources\n", 1) + "    scope: dev\n"
+	es, err := read(t, "closure-1.0", body)
+	if err != nil || len(es) != 3 {
+		t.Fatalf("accepted lockfile: %v %v", es, err)
+	}
+	if d := es[0].Declared; d == nil || d.Purl != "pkg:npm/%40scope/x@1.0" || d.Name != "@scope/x" || d.Version != "1.0" || es[0].Name != "x-1.0.tgz" ||
+		common.Purl(es[0]) != "pkg:npm/%40scope/x@1.0" || strings.Join(es[0].Licenses, ",") != "MIT" {
+		t.Errorf("lodash-like: %+v %+v", es[0], es[0].Declared)
+	}
+	if d := es[1].Declared; d == nil || d.CPE != cpe || d.Name != "zlib" || !common.A(es[1].Props, "build") {
+		t.Errorf("zlib-like: %+v %+v", es[1], es[1].Declared)
+	}
+	if es[2].Declared == nil || es[2].Declared.Scope != "dev" || !common.A(es[2].Props, "dev") ||
+		common.Purl(es[2]) != "pkg:maven/org.example/x@1.0?classifier=sources" {
+		t.Errorf("maven: %+v %q", es[2], common.Purl(es[2]))
+	}
+	for i := range es {
+		es[i].SHA256 = common.S(strings.TrimPrefix(sum, "sha256:"))
+	}
+	m, err := sbom.Assemble(sbom.Data{Name: "p", Completed: es})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cdx, spdx := string(m.CycloneDX()), string(m.SPDX(time.Unix(0, 0)))
+	for _, w := range []string{`"name": "@scope/x"`, `"version": "1.0"`, `"purl": "pkg:npm/%40scope/x@1.0"`, `"cpe": "` + cpe + `"`,
+		`"name": "zlib"`, `"version": "1.2.11"`, `"scope": "excluded"`, `"name": "supply-chain:declared-identity"`,
+		`"purl": "pkg:maven/org.example/x@1.0?classifier=sources"`} {
+		if !strings.Contains(cdx, w) {
+			t.Errorf("CycloneDX without %s", w)
+		}
+	}
+	for _, w := range []string{`"referenceType": "cpe23Type"`, `"referenceCategory": "SECURITY"`, `"licenseDeclared": "Zlib"`, `"licenseDeclared": "MIT"`} {
+		if !strings.Contains(spdx, w) {
+			t.Errorf("SPDX without %s", w)
+		}
+	}
+	if n := strings.Count(cdx, `"supply-chain:declared-identity"`); n != 2 {
+		t.Errorf("declared-identity on %d components, want 2 (the maven one declares neither purl nor cpe)", n)
 	}
 }

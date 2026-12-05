@@ -346,3 +346,69 @@ func TestYarnGates(t *testing.T) {
 		t.Errorf("CRLF: accepted (%v)", err)
 	}
 }
+
+// TestGenericNames: Hermeto's names under deps/generic (cadrage-generic.md, volet 1, G6): the lockfile's filename, subpath
+// included, or the last name of the address, maven artifacts too; a name outside deps/generic or given twice is refused
+// before anything is fetched.
+func TestGenericNames(t *testing.T) {
+	const sum = "sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e"
+	maven := func(name, classifier string) string {
+		s := "  - type: maven\n    checksum: \"" + sum + "\"\n    attributes:\n      repository_url: https://repo.example.org/m2\n" +
+			"      group_id: org.example\n      artifact_id: x\n      version: \"1.0\"\n"
+		if classifier != "" {
+			s += "      classifier: " + classifier + "\n"
+		}
+		if name != "" {
+			s += "    filename: " + name + "\n"
+		}
+		return s
+	}
+	url := func(u, name string) string {
+		s := "  - download_url: " + u + "\n    checksum: \"" + sum + "\"\n"
+		if name != "" {
+			s += "    filename: " + name + "\n"
+		}
+		return s
+	}
+	names := func(t *testing.T, body string) (map[string]string, error) {
+		d := t.TempDir()
+		os.MkdirAll(filepath.Join(d, "p"), 0o755)
+		os.WriteFile(filepath.Join(d, "p", "artifacts.lock.yaml"), []byte("metadata:\n  version: \"1.0\"\nartifacts:\n"+body), 0o644)
+		return genericNames(d, []lockfiles.Package{{Type: "generic", Path: "p"}, {Type: "npm", Path: "."}})
+	}
+	m, err := names(t, url("https://example.org/a/x-1.0.tgz", "")+url("https://example.org/y.tgz", "outils/y.tgz")+
+		maven("x.jar", "")+maven("", "sources"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{
+		"https://example.org/a/x-1.0.tgz":                                 "x-1.0.tgz",
+		"https://example.org/y.tgz":                                       "outils/y.tgz",
+		"https://repo.example.org/m2/org/example/x/1.0/x-1.0.jar":         "x.jar",
+		"https://repo.example.org/m2/org/example/x/1.0/x-1.0-sources.jar": "x-1.0-sources.jar",
+	}
+	if len(m) != len(want) {
+		t.Errorf("names: %v", m)
+	}
+	for k, v := range want {
+		if m[k] != v {
+			t.Errorf("%s: %q, want %q", k, m[k], v)
+		}
+	}
+	for _, c := range []struct{ body, why string }{
+		{maven("../x.jar", ""), "outside deps/generic"},
+		{maven("/x.jar", ""), "outside deps/generic"},
+		{maven("a/../../x.jar", ""), "outside deps/generic"},
+		{url("https://example.org/x.bin", "") + maven("x.bin", ""), "given twice"},
+		{url("https://example.org/x.bin", "") + url("https://example.org/b/x.bin", ""), "given twice"},
+		{maven("a/./x.jar", "") + url("https://example.org/x.bin", "a/x.jar"), "given twice"},
+	} {
+		if _, err := names(t, c.body); code(err) != codeRejected || !strings.Contains(err.Error(), c.why) {
+			t.Errorf("%q: %v (code %d), want code %d and %q", c.body, err, code(err), codeRejected, c.why)
+		}
+	}
+	// a lockfile the reader refuses is left to the closure
+	if m, err := names(t, url("ftp://example.org/x", "")); err != nil || len(m) != 0 {
+		t.Errorf("refused lockfile: %v %v", m, err)
+	}
+}

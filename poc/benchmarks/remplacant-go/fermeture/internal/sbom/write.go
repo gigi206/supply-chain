@@ -12,6 +12,7 @@ import (
 	"closure/internal/common"
 	"closure/internal/format/jsonstrict"
 	"closure/internal/lockfiles"
+	"closure/internal/spdxlic"
 	"closure/internal/value"
 )
 
@@ -23,70 +24,11 @@ func properties(l [][2]string) []any {
 	return r
 }
 
-func words(s string) map[string]bool {
-	m := map[string]bool{}
-	for _, w := range strings.Fields(s) {
-		m[w] = true
-	}
-	return m
-}
+// IsExpression reports whether a declared license is a valid SPDX 2.3 license expression (spdxlic.IsExpression).
+func IsExpression(s string) bool { return spdxlic.IsExpression(s) }
 
-// IsExpression reports whether a declared license is a valid SPDX 2.3 license expression (annex D): identifiers of
-// the SPDX License List (optionally with "+"), WITH and an exception of the list, AND, OR (uppercase) and parentheses.
-// Anything else (a name such as "BSD" or "GPLv2+", a LicenseRef the document does not define) is not one.
-func IsExpression(s string) bool {
-	var toks []string
-	cur := ""
-	for _, c := range s {
-		switch c {
-		case '(', ')', ' ':
-			if cur != "" {
-				toks = append(toks, cur)
-				cur = ""
-			}
-			if c != ' ' {
-				toks = append(toks, string(c))
-			}
-		default:
-			cur += string(c)
-		}
-	}
-	if cur != "" {
-		toks = append(toks, cur)
-	}
-	depth, wantTerm := 0, true
-	for i := 0; i < len(toks); i++ {
-		t := toks[i]
-		if wantTerm {
-			switch {
-			case t == "(":
-				depth++
-			case spdxLicenseIDs[strings.TrimSuffix(t, "+")]:
-				wantTerm = false
-				if i+2 < len(toks) && toks[i+1] == "WITH" {
-					if !spdxExceptionIDs[toks[i+2]] {
-						return false
-					}
-					i += 2
-				}
-			default:
-				return false
-			}
-			continue
-		}
-		switch t {
-		case ")":
-			if depth--; depth < 0 {
-				return false
-			}
-		case "AND", "OR":
-			wantTerm = true
-		default:
-			return false
-		}
-	}
-	return !wantTerm && depth == 0
-}
+// spdxLicenseIDs and spdxExceptionIDs are the lists of spdxlic, kept under their former names.
+var spdxLicenseIDs, spdxExceptionIDs = spdxlic.LicenseIDs, spdxlic.ExceptionIDs
 
 // cdxLicenses follows CycloneDX 1.6 licenseChoice: an SPDX expression is alone in the list; several declared licenses
 // (whose meaning, AND or OR, is not established) are written by name, without combining them.
@@ -130,6 +72,9 @@ func (m *Model) CycloneDX() []byte {
 		}
 		if c.Version != "" {
 			o.Add("version", c.Version)
+		}
+		if c.CPE != "" {
+			o.Add("cpe", c.CPE)
 		}
 		if len(c.Props) > 0 {
 			o.Add("properties", properties(c.Props))
@@ -234,7 +179,7 @@ func (m *Model) SPDX(date time.Time) []byte {
 			o.Add("licenseComments", comm)
 		}
 		o.Add("copyrightText", "NOASSERTION")
-		o.Add("externalRefs", []any{value.Of("referenceCategory", "PACKAGE-MANAGER", "referenceType", "purl", "referenceLocator", c.Purl)})
+		o.Add("externalRefs", externalRefs(c))
 		var notes []string
 		for _, p := range c.Props {
 			notes = append(notes, p[0]+"="+p[1])
@@ -287,4 +232,13 @@ func clean(s string) string {
 		return "project"
 	}
 	return s
+}
+
+// externalRefs gives the purl reference of a package and, when declared, its CPE (SECURITY, cpe23Type).
+func externalRefs(c *Component) []any {
+	r := []any{value.Of("referenceCategory", "PACKAGE-MANAGER", "referenceType", "purl", "referenceLocator", c.Purl)}
+	if c.CPE != "" {
+		r = append(r, value.Of("referenceCategory", "SECURITY", "referenceType", "cpe23Type", "referenceLocator", c.CPE))
+	}
+	return r
 }

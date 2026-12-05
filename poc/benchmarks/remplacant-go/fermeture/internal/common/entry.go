@@ -116,6 +116,13 @@ type Entry struct {
 	Values    map[string][]string // Gradle: values allowed per algorithm (also-trust)
 	Licenses  []string            // part S: declared licenses (read, never guessed)
 	ReadScope bool                // part S: the lockfile says whether the entry is for development
+	Declared  *Declared           // generic closure-1.0: identity, license and scope declared in the lockfile (only the digest is checked)
+}
+
+// Declared is what a closure-1.0 artifacts.lock.yaml declares beyond Hermeto's model. Purl, when set, is the component's PURL as
+// written; Name and Version are read from it (namespace included in Name).
+type Declared struct {
+	Purl, Name, Version, CPE, License, Scope string
 }
 
 // S returns a pointer to a copy of s (optional field).

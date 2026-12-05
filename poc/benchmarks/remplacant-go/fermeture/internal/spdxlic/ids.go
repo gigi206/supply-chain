@@ -2,10 +2,10 @@
 // /opt/cdxgen/data/spdx-license-list.json: 729 licenses and 85 exceptions; the file states no version (the image's
 // spdx.schema.json, v1.0-3.28.0, holds 727 of these licenses and 84 of these exceptions). DO NOT EDIT.
 
-package sbom
+package spdxlic
 
-// spdxLicenseIDs and spdxExceptionIDs are the identifiers an SPDX license expression may use (deprecated ones included).
-var spdxLicenseIDs = words(
+// LicenseIDs and ExceptionIDs are the identifiers an SPDX license expression may use (deprecated ones included).
+var LicenseIDs = words(
 	"0BSD 3D-Slicer-1.0 AAL ADSL AFL-1.1 AFL-1.2 AFL-2.0 AFL-2.1 AFL-3.0 AGPL-1.0 AGPL-1.0-only AGPL-1.0-or-later " +
 		"AGPL-3.0 AGPL-3.0-only AGPL-3.0-or-later ALGLIB-Documentation AMD-newlib AMDPLPA AML AML-glslang AMPAS " +
 		"ANTLR-PD ANTLR-PD-fallback APAFML APL-1.0 APSL-1.0 APSL-1.1 APSL-1.2 APSL-2.0 ASWF-Digital-Assets-1.0 " +
@@ -95,7 +95,7 @@ var spdxLicenseIDs = words(
 		"xinetd xkeyboard-config-Zinoviev xlock xpp xzoom zlib-acknowledgement " +
 		"")
 
-var spdxExceptionIDs = words(
+var ExceptionIDs = words(
 	"389-exception Asterisk-exception Asterisk-linking-protocols-exception Autoconf-exception-2.0 " +
 		"Autoconf-exception-3.0 Autoconf-exception-generic Autoconf-exception-generic-3.0 Autoconf-exception-macro " +
 		"Bison-exception-1.24 Bison-exception-2.2 Bootloader-exception CGAL-linking-exception CLISP-exception-2.0 " +

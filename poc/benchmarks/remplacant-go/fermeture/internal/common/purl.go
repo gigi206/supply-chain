@@ -2,6 +2,7 @@ package common
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 )
@@ -55,6 +56,9 @@ func hexVal(c byte) byte {
 
 // Purl mirrors the oracle PURL function (verrous/commun.py): commit and address as qualifiers, no digest.
 func Purl(e Entry) string {
+	if e.Declared != nil && e.Declared.Purl != "" {
+		return e.Declared.Purl
+	}
 	q := map[string]string{}
 	if e.Source == "git" && e.Repo != nil && *e.Repo != "" {
 		if e.Commit != nil && *e.Commit != "" {
@@ -152,3 +156,43 @@ func Merge(es []Entry) []Entry {
 func MergeKey(e Entry) string {
 	return coordKey(e) + "\x00" + e.Source + "\x00" + optKey(e.URL) + "\x00" + e.Hashes.Key()
 }
+
+// ParsePurl reads a package URL (pkg:type/namespace/name@version?qualifiers#subpath): the name with its namespace
+// (percent-decoded, joined by "/") and the version. ok is false for anything that is not one, or without a name.
+func ParsePurl(s string) (typ, name, version string, ok bool) {
+	rest, found := strings.CutPrefix(s, "pkg:")
+	if !found {
+		return "", "", "", false
+	}
+	if i := strings.Index(rest, "#"); i >= 0 {
+		rest = rest[:i]
+	}
+	if i := strings.Index(rest, "?"); i >= 0 {
+		rest = rest[:i]
+	}
+	rest = strings.Trim(rest, "/")
+	i := strings.Index(rest, "/")
+	if i <= 0 {
+		return "", "", "", false
+	}
+	typ, rest = rest[:i], rest[i+1:]
+	if !purlType.MatchString(typ) {
+		return "", "", "", false
+	}
+	if j := strings.LastIndex(rest, "@"); j >= 0 {
+		version, rest = Unquote(rest[j+1:]), rest[:j]
+	}
+	var parts []string
+	for _, x := range strings.Split(rest, "/") {
+		if x == "" {
+			return "", "", "", false
+		}
+		parts = append(parts, Unquote(x))
+	}
+	if len(parts) == 0 || parts[len(parts)-1] == "" {
+		return "", "", "", false
+	}
+	return strings.ToLower(typ), strings.Join(parts, "/"), version, true
+}
+
+var purlType = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9.+-]*$`)

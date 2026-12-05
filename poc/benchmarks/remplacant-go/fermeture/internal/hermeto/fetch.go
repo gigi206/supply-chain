@@ -6,6 +6,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -112,6 +113,11 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 	for _, f := range used {
 		log("INFO", "supplement read: %s", f)
 	}
+	// generic: Hermeto's names under deps/generic, checked before anything is fetched, as Hermeto validates its lockfile
+	generic, err := genericNames(source, req.Packages)
+	if err != nil {
+		return err
+	}
 	// yarn 2+: gates before anything runs or is fetched
 	var berry []lockfiles.Package
 	for _, p := range req.Packages {
@@ -168,7 +174,7 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 	if direct > 0 {
 		log("INFO", "%d pip files fetched directly from files.pythonhosted.org (direct URL requirements: the pip proxy serves the index only, as in Hermeto)", direct)
 	}
-	if err := genericLayout(output); err != nil {
+	if err := genericLayout(output, generic); err != nil {
 		return err
 	}
 	for _, p := range berry {
@@ -417,20 +423,56 @@ func injectCopies(output, source string, ps []lockfiles.Package) ([][2]string, e
 	return r, nil
 }
 
-// genericLayout gives the generic artifacts Hermeto's path, deps/generic/<file>, which Containerfiles read literally
-// (Hermeto's generic_e2e: "cp -r /tmp/hermeto-output/deps/generic/ /deps"): a hard link to each verified file of
-// deps/files/, re-checked against closure.json first.
-func genericLayout(output string) error {
+// genericNames gives, for each artifact of the generic lockfiles requested, its path under deps/generic by download address:
+// Hermeto's name (the lockfile's filename, subpath included, or the last name of the address; maven artifacts too).
+// A name that is empty, absolute, holds "..", or is given twice is refused, as Hermeto does (PathOutsideRoot,
+// "Duplicate filenames"). A lockfile the reader refuses is left to the closure, which reports it.
+func genericNames(source string, pkgs []lockfiles.Package) (map[string]string, error) {
+	r := map[string]string{}
+	seen := map[string]bool{}
+	for _, p := range pkgs {
+		if p.Type != "generic" {
+			continue
+		}
+		fs, err := lockfiles.GenericNames(source, p.Path)
+		if err != nil {
+			continue
+		}
+		for _, f := range fs {
+			n := f.Name
+			if n == "" || strings.HasPrefix(n, "/") || common.A(strings.Split(n, "/"), "..") {
+				return nil, fail(codeRejected, "generic: file name outside deps/generic: %s", n)
+			}
+			n = path.Clean(n)
+			if n == "." || seen[n] {
+				return nil, fail(codeRejected, "generic: file name given twice or empty: %s", f.Name)
+			}
+			seen[n] = true
+			r[f.URL] = n
+		}
+	}
+	return r, nil
+}
+
+// genericLayout gives the generic artifacts Hermeto's path, deps/generic/<name>, which Containerfiles read literally
+// (Hermeto's generic_e2e: "cp -r /tmp/hermeto-output/deps/generic/ /deps"; generic_e2e_maven: deps/generic/ant.jar):
+// a hard link to each verified file, re-checked against closure.json first. names (genericNames) gives the name by
+// download address; another file of deps/files/ keeps its own name.
+func genericLayout(output string, names map[string]string) error {
 	fs, err := environment.ReadClosure(output)
 	if err != nil {
 		return err
 	}
 	for _, f := range fs {
-		parts := strings.Split(f.Path, "/")
-		if len(parts) != 2 || parts[0] != "files" {
-			continue
+		n, ok := names[f.URL]
+		if !ok {
+			parts := strings.Split(f.Path, "/")
+			if len(parts) != 2 || parts[0] != "files" {
+				continue
+			}
+			n = parts[1]
 		}
-		src := filepath.Join(output, "deps", "files", parts[1])
+		src := filepath.Join(output, "deps", filepath.FromSlash(f.Path))
 		b, err := os.ReadFile(src)
 		if err != nil {
 			return err
@@ -438,11 +480,11 @@ func genericLayout(output string) error {
 		if digest.SHA256(b) != f.SHA256 {
 			return fail(codeRejected, "%s: sha256 differs from closure.json", f.Path)
 		}
-		d := filepath.Join(output, "deps", "generic")
-		if err := os.MkdirAll(d, 0o755); err != nil {
+		dst := filepath.Join(output, "deps", "generic", filepath.FromSlash(n))
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 			return err
 		}
-		if err := os.Link(src, filepath.Join(d, parts[1])); err != nil {
+		if err := os.Link(src, dst); err != nil {
 			return err
 		}
 	}

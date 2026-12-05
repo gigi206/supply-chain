@@ -40,6 +40,7 @@ type Component struct {
 	Type                     string
 	URL                      string
 	Licenses                 []string
+	CPE                      string   // declared (generic closure-1.0)
 	Scope                    string   // required | optional | excluded | "" (not stated)
 	Proxy                    []string // registry proxies it was fetched through (Hermeto's bom.json mark only), sorted
 	node                     lockfiles.Node
@@ -165,6 +166,18 @@ func Assemble(d Data) (*Model, error) {
 		}
 		if e.Version != nil && *e.Version != "" {
 			a.c.Version = *e.Version
+		}
+		if d := e.Declared; d != nil {
+			// generic closure-1.0: the identity is the lockfile's word, only the digest is checked
+			if d.Name != "" {
+				a.c.Name, a.c.Version = d.Name, d.Version
+			}
+			if d.CPE != "" {
+				a.c.CPE = d.CPE
+			}
+			if d.Purl != "" || d.CPE != "" {
+				a.props[[2]string{"supply-chain:declared-identity", "true"}] = true
+			}
 		}
 		if a.c.URL == "" {
 			a.c.URL = common.Val(e.URL)

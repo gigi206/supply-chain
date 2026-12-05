@@ -1,0 +1,33 @@
+lodash : curl code 0
+zlib : curl code 0
+sha256 lodash d2aa8c6afc3c8591765785a37d1c5acae482a8eb3ab9729ed28922692454f2e2 ; zlib 629380c90a77b964d896ed37163f5c3a34f6e6d897311f1df2a7016355c45eff
+== closure fetch natif
+closure : code 0 ; 2 files, 961172 bytes, 2 components, 0 edges, 0 refused
+   CDX {"cpe": "cpe:2.3:a:zlib:zlib:1.2.11:*:*:*:*:*:*:*", "hashes": [{"alg": "SHA-256", "content": "629380c90a77b964d896ed37163f5c3a34f6e6d897311f1df2a7016355c45eff"}], "licenses": [{"expression": "Zlib"}], "name": "zlib", "properties": [{"name": "supply-chain:build", "value": "true"}, {"name": "supply-chain:declared-identity", "value": "true"}], "purl": "pkg:generic/zlib@1.2.11", "scope": "excluded", "type": "library", "version": "1.2.11"}
+   CDX {"hashes": [{"alg": "SHA-256", "content": "d2aa8c6afc3c8591765785a37d1c5acae482a8eb3ab9729ed28922692454f2e2"}], "licenses": [{"expression": "MIT"}], "name": "lodash", "properties": [{"name": "supply-chain:declared-identity", "value": "true"}], "purl": "pkg:npm/lodash@4.17.20", "type": "library", "version": "4.17.20"}
+   SPDX {"comment": "supply-chain:build=true\nsupply-chain:declared-identity=true\nscope=excluded", "externalRefs": [{"referenceCategory": "PACKAGE-MANAGER", "referenceLocator": "pkg:generic/zlib@1.2.11", "referenceType": "purl"}, {"referenceCategory": "SECURITY", "referenceLocator": "cpe:2.3:a:zlib:zlib:1.2.11:*:*:*:*:*:*:*", "referenceType": "cpe23Type"}], "licenseDeclared": "Zlib", "name": "zlib", "versionInfo": "1.2.11"}
+   SPDX {"comment": "supply-chain:declared-identity=true", "externalRefs": [{"referenceCategory": "PACKAGE-MANAGER", "referenceLocator": "pkg:npm/lodash@4.17.20", "referenceType": "purl"}], "licenseDeclared": "MIT", "name": "lodash", "versionInfo": "4.17.20"}
+bilan : 1 documents sans faute sur 1
+CycloneDX 1.6 : code 0 (BOM validated successfully.)
+facade cyclonedx : code 0 
+facade spdx : code 0 
+   deps : deps/files/lodash-4.17.20.tgz deps/files/v1.2.11.tar.gz deps/generic/lodash-4.17.20.tgz deps/generic/v1.2.11.tar.gz 
+   CDX {"cpe": "cpe:2.3:a:zlib:zlib:1.2.11:*:*:*:*:*:*:*", "hashes": [{"alg": "SHA-256", "content": "629380c90a77b964d896ed37163f5c3a34f6e6d897311f1df2a7016355c45eff"}], "licenses": [{"expression": "Zlib"}], "name": "zlib", "properties": [{"name": "hermeto:found_by", "value": "hermeto"}, {"name": "supply-chain:build", "value": "true"}, {"name": "supply-chain:declared-identity", "value": "true"}], "purl": "pkg:generic/zlib@1.2.11", "scope": "excluded", "type": "library", "version": "1.2.11"}
+   CDX {"hashes": [{"alg": "SHA-256", "content": "d2aa8c6afc3c8591765785a37d1c5acae482a8eb3ab9729ed28922692454f2e2"}], "licenses": [{"expression": "MIT"}], "name": "lodash", "properties": [{"name": "hermeto:found_by", "value": "hermeto"}, {"name": "supply-chain:declared-identity", "value": "true"}], "purl": "pkg:npm/lodash@4.17.20", "type": "library", "version": "4.17.20"}
+   SPDX {"externalRefs": [{"referenceCategory": "PACKAGE-MANAGER", "referenceLocator": "pkg:generic/zlib@1.2.11", "referenceType": "purl"}, {"referenceCategory": "SECURITY", "referenceLocator": "cpe:2.3:a:zlib:zlib:1.2.11:*:*:*:*:*:*:*", "referenceType": "cpe23Type"}], "licenseDeclared": "Zlib", "name": "zlib", "versionInfo": "1.2.11"}
+   SPDX {"externalRefs": [{"referenceCategory": "PACKAGE-MANAGER", "referenceLocator": "pkg:npm/lodash@4.17.20", "referenceType": "purl"}], "licenseDeclared": "MIT", "name": "lodash", "versionInfo": "4.17.20"}
+hermeto cyclonedx : code 14 /artifacts.lock.yaml' format is not valid: Input tag 'closure-1.0' found using _get_lockfile_version() does not match any of the expected tags: '1.0', '2.0'
+hermeto spdx : code 14 /artifacts.lock.yaml' format is not valid: Input tag 'closure-1.0' found using _get_lockfile_version() does not match any of the expected tags: '1.0', '2.0'
+== closure read, verrous fautifs (refus attendu) puis version 1.0 sans le champ (lecture attendue)
+cle-inconnue : closure-1.0 : refus : artifact: unexpected key 'flavour' (closure-1.0) ; 1.0 sans le champ : lu : 1 entrées
+auth : closure-1.0 : refus : artifact: unexpected key 'auth' (closure-1.0) ; 1.0 sans le champ : lu : 1 entrées
+purl-illisible : closure-1.0 : refus : lodash-4.17.20.tgz: unreadable purl: 'npm/x@1.0' ; 1.0 sans le champ : lu : 1 entrées
+purl-sans-version : closure-1.0 : refus : lodash-4.17.20.tgz: purl without a version: 'pkg:npm/x' ; 1.0 sans le champ : lu : 1 entrées
+purl-sur-maven : closure-1.0 : refus : maven artifact: unexpected key 'purl' (closure-1.0) ; 1.0 sans le champ : lu : 1 entrées
+cle-sous-attributes : closure-1.0 : refus : attributes: unexpected key 'flavour' (closure-1.0) ; 1.0 sans le champ : lu : 1 entrées
+cpe-mal-forme : closure-1.0 : refus : lodash-4.17.20.tgz: not a CPE 2.3 formatted string: 'cpe:/a:x:x:1.0' ; 1.0 sans le champ : lu : 1 entrées
+licence-hors-spdx : closure-1.0 : refus : lodash-4.17.20.tgz: license is not an SPDX expression: 'GPLv2+' ; 1.0 sans le champ : lu : 1 entrées
+portee-inconnue : closure-1.0 : refus : lodash-4.17.20.tgz: unexpected scope: 'test' (dev or build) ; 1.0 sans le champ : lu : 1 entrées
+cle-sous-metadata : [ {  "type": "generic",  "path": ".",  "kind": "refusal",  "refusal": "metadata: unexpected key 'x' (closure-1.0)" }]
+artifacts-absente : [ {  "type": "generic",  "path": ".",  "kind": "refusal",  "refusal": "artifacts.lock.yaml (closure-1.0): artifacts must be a list" }]
+liste-vide : [ {  "type": "generic",  "path": ".",  "entries": [],  "edges": [] }]

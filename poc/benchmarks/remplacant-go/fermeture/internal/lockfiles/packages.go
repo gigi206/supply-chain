@@ -107,6 +107,15 @@ func EntryJSON(e common.Entry) *value.Object {
 	o.Add("props", props)
 	o.Add("pattern", opt(e.Pattern))
 	o.Add("form", opt(e.Form))
+	if d := e.Declared; d != nil {
+		x := value.NewObject()
+		for _, kv := range [][2]string{{"purl", d.Purl}, {"cpe", d.CPE}, {"license", d.License}, {"scope", d.Scope}} {
+			if kv[1] != "" {
+				x.Add(kv[0], kv[1])
+			}
+		}
+		o.Add("declared", x)
+	}
 	if len(e.Qualif) > 0 {
 		q := value.NewObject()
 		for _, x := range e.Qualif {

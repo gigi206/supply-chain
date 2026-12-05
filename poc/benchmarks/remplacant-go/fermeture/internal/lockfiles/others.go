@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"closure/internal/common"
+	"closure/internal/spdxlic"
 	"closure/internal/value"
 )
 
@@ -890,8 +891,21 @@ func files(root, sub string, _ Options) (LockData, error) {
 	if err != nil {
 		return LockData{}, err
 	}
+	strict := false
 	switch meta.Get("version") {
 	case "1.0", "1.1", "2.0":
+	case ExtendedGeneric:
+		// closure-1.0: Hermeto's model (without auth) plus the declared identity, every key checked
+		strict = true
+		if err := onlyKeys(d, "artifacts.lock.yaml", "metadata", "artifacts"); err != nil {
+			return LockData{}, err
+		}
+		if err := onlyKeys(meta, "metadata", "version"); err != nil {
+			return LockData{}, err
+		}
+		if _, ok := d.Get("artifacts").([]any); !ok {
+			return LockData{}, refusals("artifacts.lock.yaml (%s): artifacts must be a list", ExtendedGeneric)
+		}
 	default:
 		return LockData{}, refusals("artifacts.lock.yaml of unexpected version")
 	}
@@ -905,66 +919,233 @@ func files(root, sub string, _ Options) (LockData, error) {
 		if err != nil {
 			return LockData{}, err
 		}
-		alg, hx, _ := strings.Cut(strPy(a.Get("checksum")), ":")
-		if a.Get("checksum") == nil {
-			alg, hx = "None", ""
-		}
-		h, err := common.HexDigest(alg, hx)
+		e, err := genericArtifact(a, strict)
 		if err != nil {
 			return LockData{}, err
 		}
-		switch a.Get("type") {
-		case "maven":
-			at, err := common.IsDict(a.Get("attributes"), "attributes")
-			if err != nil {
-				return LockData{}, err
-			}
-			gs, ok1 := at.Get("group_id").(string)
-			n, ok2 := at.Get("artifact_id").(string)
-			ver, ok3 := at.Get("version").(string)
-			repo, ok4 := at.Get("repository_url").(string)
-			if !ok1 || !ok2 || !ok3 || !ok4 {
-				return LockData{}, refusals("artifacts.lock.yaml: unreadable maven artifact")
-			}
-			ext := "jar"
-			if x, ok := at.Get("type").(string); ok && x != "" {
-				ext = x
-			}
-			cl, _ := at.Get("classifier").(string)
-			f := n + "-" + ver
-			if cl != "" {
-				f += "-" + cl
-			}
-			f += "." + ext
-			url := strings.TrimRight(repo, "/") + "/" + strings.ReplaceAll(gs, ".", "/") + "/" + n + "/" + ver + "/" + f
-			e, err := common.NewEntry("maven", gs+"/"+n, ver, "registry", common.Opts{URL: common.S(url), Hashes: h})
-			if err != nil {
-				return LockData{}, err
-			}
-			r = append(r, e)
-		case nil:
-			url, ok := a.Get("download_url").(string)
-			if !ok || (common.URLSplit(url).Scheme != "https" && common.URLSplit(url).Scheme != "http") {
-				return LockData{}, refusals("unexpected address: %s", repr(a.Get("download_url")))
-			}
-			var f any = a.Get("filename")
-			if !value.Truthy(f) {
-				f = common.FinalName(common.URLSplit(url).Path)
-			}
-			fs, ok := f.(string)
-			if !ok || fs == "" || strings.HasPrefix(fs, "/") || common.A(common.PosixParts(fs), "..") {
-				return LockData{}, refusals("unexpected file name: %s", repr(f))
-			}
-			e, err := common.NewEntry("generic", common.FinalName(fs), nil, "url", common.Opts{URL: common.S(url), Hashes: h})
-			if err != nil {
-				return LockData{}, err
-			}
-			r = append(r, e)
-		default:
-			return LockData{}, refusals("artifact of unexpected type: %s", repr(a.Get("type")))
-		}
+		r = append(r, e)
 	}
 	return LockData{Entries: r}, nil
+}
+
+// GenericFile is an artifact of artifacts.lock.yaml under Hermeto's name: the download address (assembled for maven) and
+// the path under deps/generic, the lockfile's filename as written (subpath included) or the last name of the address.
+type GenericFile struct {
+	URL, Name string
+}
+
+// GenericNames lists the artifacts of the generic lockfile of a package with their Hermeto name, for the hermeto facade.
+// The lockfile is read by the same reader; the names are not checked here.
+func GenericNames(root, sub string) ([]GenericFile, error) {
+	base, err := common.Within(root, sub)
+	if err != nil {
+		return nil, err
+	}
+	t, err := common.Text(filepath.Join(base, "artifacts.lock.yaml"))
+	if err != nil {
+		return nil, err
+	}
+	v, err := readYAML(t)
+	if err != nil {
+		return nil, err
+	}
+	d, err := common.IsDict(v, "artifacts.lock.yaml")
+	if err != nil {
+		return nil, err
+	}
+	arts, err := iterOr(d.Get("artifacts"), "artifacts")
+	if err != nil {
+		return nil, err
+	}
+	var r []GenericFile
+	for _, av := range arts {
+		a, err := common.IsDict(av, "artifact")
+		if err != nil {
+			return nil, err
+		}
+		e, err := genericArtifact(a, false)
+		if err != nil {
+			return nil, err
+		}
+		u := common.Val(e.URL)
+		n := common.FinalName(common.URLSplit(u).Path)
+		if f := a.Get("filename"); value.Truthy(f) {
+			s, ok := f.(string)
+			if !ok {
+				return nil, refusals("unexpected file name: %s", repr(f))
+			}
+			n = s
+		}
+		r = append(r, GenericFile{URL: u, Name: n})
+	}
+	return r, nil
+}
+
+// ExtendedGeneric is the metadata.version of the extended generic lockfile: Hermeto refuses it (unknown version), so a
+// lockfile that declares an identity is never read by Hermeto without it.
+const ExtendedGeneric = "closure-1.0"
+
+var (
+	genericURLKeys   = []string{"download_url", "checksum", "filename", "purl", "cpe", "license", "scope"}
+	genericMavenKeys = []string{"type", "filename", "checksum", "attributes", "cpe", "license", "scope"}
+	genericAttrKeys  = []string{"repository_url", "group_id", "artifact_id", "version", "classifier", "type"}
+	cpe23            = regexp.MustCompile(`^cpe:2\.3:[aho](:(?:[^:\\]|\\.)+){10}$`)
+)
+
+func onlyKeys(o *value.Object, what string, keys ...string) error {
+	for _, k := range o.Keys() {
+		if !common.A(keys, k) {
+			return refusals("%s: unexpected key %s (%s)", what, repr(k), ExtendedGeneric)
+		}
+	}
+	return nil
+}
+
+// genericArtifact reads one artifact of artifacts.lock.yaml; strict (closure-1.0) checks every key and reads the
+// declared fields.
+func genericArtifact(a *value.Object, strict bool) (common.Entry, error) {
+	alg, hx, _ := strings.Cut(strPy(a.Get("checksum")), ":")
+	if a.Get("checksum") == nil {
+		alg, hx = "None", ""
+	}
+	h, err := common.HexDigest(alg, hx)
+	if err != nil {
+		return common.Entry{}, err
+	}
+	var e common.Entry
+	switch a.Get("type") {
+	case "maven":
+		if strict {
+			if err := onlyKeys(a, "maven artifact", genericMavenKeys...); err != nil {
+				return common.Entry{}, err
+			}
+		}
+		at, err := common.IsDict(a.Get("attributes"), "attributes")
+		if err != nil {
+			return common.Entry{}, err
+		}
+		if strict {
+			if err := onlyKeys(at, "attributes", genericAttrKeys...); err != nil {
+				return common.Entry{}, err
+			}
+		}
+		gs, ok1 := at.Get("group_id").(string)
+		n, ok2 := at.Get("artifact_id").(string)
+		ver, ok3 := at.Get("version").(string)
+		repo, ok4 := at.Get("repository_url").(string)
+		if !ok1 || !ok2 || !ok3 || !ok4 {
+			return common.Entry{}, refusals("artifacts.lock.yaml: unreadable maven artifact")
+		}
+		ext := "jar"
+		if x, ok := at.Get("type").(string); ok && x != "" {
+			ext = x
+		}
+		cl, _ := at.Get("classifier").(string)
+		f := n + "-" + ver
+		if cl != "" {
+			f += "-" + cl
+		}
+		f += "." + ext
+		url := strings.TrimRight(repo, "/") + "/" + strings.ReplaceAll(gs, ".", "/") + "/" + n + "/" + ver + "/" + f
+		var q map[string]string
+		if cl != "" {
+			// the classifier tells the file apart from the main artifact: it belongs in the PURL, as Hermeto writes it
+			q = map[string]string{"classifier": cl}
+		}
+		e, err = common.NewEntry("maven", gs+"/"+n, ver, "registry", common.Opts{URL: common.S(url), Hashes: h, Qualif: q})
+		if err != nil {
+			return common.Entry{}, err
+		}
+	case nil:
+		if strict {
+			if err := onlyKeys(a, "artifact", genericURLKeys...); err != nil {
+				return common.Entry{}, err
+			}
+		}
+		url, ok := a.Get("download_url").(string)
+		if !ok || (common.URLSplit(url).Scheme != "https" && common.URLSplit(url).Scheme != "http") {
+			return common.Entry{}, refusals("unexpected address: %s", repr(a.Get("download_url")))
+		}
+		var f any = a.Get("filename")
+		if !value.Truthy(f) {
+			f = common.FinalName(common.URLSplit(url).Path)
+		}
+		fs, ok := f.(string)
+		if !ok || fs == "" || strings.HasPrefix(fs, "/") || common.A(common.PosixParts(fs), "..") {
+			return common.Entry{}, refusals("unexpected file name: %s", repr(f))
+		}
+		e, err = common.NewEntry("generic", common.FinalName(fs), nil, "url", common.Opts{URL: common.S(url), Hashes: h})
+		if err != nil {
+			return common.Entry{}, err
+		}
+	default:
+		return common.Entry{}, refusals("artifact of unexpected type: %s", repr(a.Get("type")))
+	}
+	if !strict {
+		return e, nil
+	}
+	return declared(a, e)
+}
+
+// declared reads the closure-1.0 fields of an artifact: purl (with a version; a maven artifact may not carry one, its
+// coordinates are its identity: genericMavenKeys), cpe (CPE 2.3
+// formatted string), license (SPDX expression), scope (dev or build). Nothing is guessed.
+func declared(a *value.Object, e common.Entry) (common.Entry, error) {
+	var d common.Declared
+	str := func(k string) (string, error) {
+		v, ok := a.Lookup(k)
+		if !ok {
+			return "", nil
+		}
+		s, isStr := v.(string)
+		if !isStr || s == "" {
+			return "", refusals("%s: %s must be a non-empty string", e.Name, k)
+		}
+		return s, nil
+	}
+	var err error
+	if d.Purl, err = str("purl"); err != nil {
+		return common.Entry{}, err
+	}
+	if d.Purl != "" {
+		_, n, ver, ok := common.ParsePurl(d.Purl)
+		if !ok {
+			return common.Entry{}, refusals("%s: unreadable purl: %s", e.Name, repr(d.Purl))
+		}
+		if ver == "" {
+			return common.Entry{}, refusals("%s: purl without a version: %s", e.Name, repr(d.Purl))
+		}
+		d.Name, d.Version = n, ver
+	}
+	if d.CPE, err = str("cpe"); err != nil {
+		return common.Entry{}, err
+	}
+	if d.CPE != "" && !cpe23.MatchString(d.CPE) {
+		return common.Entry{}, refusals("%s: not a CPE 2.3 formatted string: %s", e.Name, repr(d.CPE))
+	}
+	if d.License, err = str("license"); err != nil {
+		return common.Entry{}, err
+	}
+	if d.License != "" {
+		if !spdxlic.IsExpression(d.License) {
+			return common.Entry{}, refusals("%s: license is not an SPDX expression: %s", e.Name, repr(d.License))
+		}
+		e.Licenses = []string{d.License}
+	}
+	if d.Scope, err = str("scope"); err != nil {
+		return common.Entry{}, err
+	}
+	switch d.Scope {
+	case "":
+	case "dev", "build":
+		e.Props = common.SortedSet(append(e.Props, d.Scope))
+	default:
+		return common.Entry{}, refusals("%s: unexpected scope: %s (dev or build)", e.Name, repr(d.Scope))
+	}
+	if d != (common.Declared{}) {
+		e.Declared = &d
+	}
+	return e, nil
 }
 
 // --- rpm (rpms.lock.yaml): new reader, no oracle in fermer.py ---
