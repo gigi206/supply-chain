@@ -1,0 +1,18 @@
+2026-12-05T22:53:22Z
+espace-nom façade spdx : code 0
+   SPDXRef-DocumentRoot-File- ''
+   SPDXRef-Package-x-b.bin-1 'x b.bin'
+parenthese-nom façade spdx : code 0
+   SPDXRef-DocumentRoot-File- ''
+   SPDXRef-Package-x-1-.bin-1 'x(1).bin'
+accent-dossier façade spdx : code 0
+   SPDXRef-DocumentRoot-File- ''
+   SPDXRef-Package-x.bin-1 'x.bin'
+FAUTE /home/gigi/.cache/supply-chain-argo-l3/remplacant-go/c14-apres-4/out-accent-dossier-facade-spdx/bom.json : 2 paquets, 2 relations ; 3 fautes, dont name du document; documentNamespace 'NOASSERTION'; SPDXRef-DocumentRoot-File- name
+FAUTE /home/gigi/.cache/supply-chain-argo-l3/remplacant-go/c14-apres-4/out-espace-nom-facade-spdx/bom.json : 2 paquets, 2 relations ; 3 fautes, dont name du document; documentNamespace 'NOASSERTION'; SPDXRef-DocumentRoot-File- name
+FAUTE /home/gigi/.cache/supply-chain-argo-l3/remplacant-go/c14-apres-4/out-parenthese-nom-facade-spdx/bom.json : 2 paquets, 2 relations ; 3 fautes, dont name du document; documentNamespace 'NOASSERTION'; SPDXRef-DocumentRoot-File- name
+bilan : 0 documents sans faute sur 3
+2026-12-05T22:53:22Z
+témoin : façade SPDX de generic_e2e au rejeu 20 (sans caractère nouveau)
+FAUTE /home/gigi/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261205T212216Z/generic-sbom/out-e2e-facade-spdx/bom.json : 2 paquets, 2 relations ; 3 fautes, dont name du document; documentNamespace 'NOASSERTION'; SPDXRef-DocumentRoot-File- name
+bilan : 0 documents sans faute sur 1

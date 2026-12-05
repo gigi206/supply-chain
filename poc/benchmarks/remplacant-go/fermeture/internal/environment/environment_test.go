@@ -6,6 +6,7 @@ import (
 	"compress/gzip"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 )
 
@@ -62,5 +63,27 @@ func TestCMakeDeclarations(t *testing.T) {
 	}
 	if got := cmakeArgument("a]]b]=]c"); got != "[==[a]]b]=]c]==]" {
 		t.Fatalf("bracket argument: %s", got)
+	}
+}
+
+// TestReadClosureFiles: chapter C14. closure.json is read back with the rule of the paths written: under files/ any character
+// but control characters; elsewhere the oracle's list.
+func TestReadClosureFiles(t *testing.T) {
+	read := func(p string) error {
+		d := t.TempDir()
+		j := `{"files": [{"path": ` + strconv.Quote(p) + `, "url": "https://example.org/x", "sha256": "aa"}]}`
+		os.WriteFile(filepath.Join(d, "closure.json"), []byte(j), 0o644)
+		_, err := ReadClosure(d)
+		return err
+	}
+	for _, p := range []string{"files/a b/x.bin", "files/é/x(1).bin"} {
+		if err := read(p); err != nil {
+			t.Errorf("%q: %v", p, err)
+		}
+	}
+	for _, p := range []string{"files/x\tb.bin", "files/../x", "npm/a b.tgz"} {
+		if err := read(p); err == nil {
+			t.Errorf("%q read", p)
+		}
 	}
 }

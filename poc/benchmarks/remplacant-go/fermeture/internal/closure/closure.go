@@ -11,6 +11,8 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"unicode"
+	"unicode/utf8"
 
 	"closure/internal/common"
 	"closure/internal/digest"
@@ -75,8 +77,21 @@ func NewClosure(output string, supplement map[string]common.Digests, wheels bool
 
 var reOn = regexp.MustCompile(`^[A-Za-z0-9@!+._~][A-Za-z0-9@!+._~/\-]*$`)
 
-// SafeRel mirrors the oracle safe-path check (fermer.py): expected relative file name, without "..".
+// SafeRel mirrors the oracle safe-path check (fermer.py): expected relative file name, without "..". Paths under files/
+// (generic artifacts by address) follow a wider rule instead (chapter C14, owner's choice "Tout sauf contrôle", 05/12/2026):
+// any character but control characters (Unicode Cc) and invalid UTF-8, and no empty, "." or ".." segment, as Hermeto lays
+// such names under deps/generic; the oracle keeps its list there too, an intended difference.
 func SafeRel(name string) (string, error) {
+	if rest, ok := strings.CutPrefix(name, "files/"); ok {
+		bad := !utf8.ValidString(rest) || strings.IndexFunc(rest, unicode.IsControl) >= 0
+		for _, s := range strings.Split(rest, "/") {
+			bad = bad || s == "" || s == "." || s == ".."
+		}
+		if bad {
+			return "", common.Refuse("unexpected file name: %s", common.ReprStr(name))
+		}
+		return name, nil
+	}
 	if !reOn.MatchString(name) || common.A(common.PosixParts(name), "..") {
 		return "", common.Refuse("unexpected file name: %s", common.ReprStr(name))
 	}

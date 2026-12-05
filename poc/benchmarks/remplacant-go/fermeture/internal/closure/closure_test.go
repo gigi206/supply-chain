@@ -863,6 +863,8 @@ func TestSubdirectories(t *testing.T) {
 	}{
 		{"alone", art("outils/sous/x.bin", nu, sx), "", []string{"files/outils/sous/x.bin"}, ""},
 		{"double slash", art("a//x.bin", nu, sx), "", []string{"files/a/x.bin"}, ""},
+		{"characters outside the oracle's list", art("a b/é=(1)/x.bin", nu, sx), "", []string{"files/a b/é=(1)/x.bin"}, ""},
+		{"control character", art(`a/x\tb.bin`, nu, sx), "", nil, `unexpected file name: 'files/a/x\tb.bin'`},
 		{"two contents", art("a/x.bin", nu, sx), art("b/x.bin", au, sy), []string{"files/a/x.bin", "files/b/x.bin"}, ""},
 		{"one content, two addresses", art("a/x.bin", nu, sx), art("b/x.bin", yu, sx), []string{"files/a/x.bin", "files/b/x.bin"}, ""},
 		{"flat and under", art("x.bin", nu, sx), art("a/x.bin", au, sy), []string{"files/a/x.bin", "files/x.bin"}, ""},
@@ -963,5 +965,21 @@ func TestWriteConcurrent(t *testing.T) {
 	}
 	if lost > 0 || other > 0 {
 		t.Errorf("out of 300 runs: %d lost a PURL, %d kept another address than the smallest", lost, other)
+	}
+}
+
+// TestSafeRelFiles: chapter C14, owner's choice "Tout sauf contrôle". Under files/, any character but control characters and
+// invalid UTF-8, without empty, "." or ".." segments; the other trees keep the oracle's list.
+func TestSafeRelFiles(t *testing.T) {
+	for _, n := range []string{"files/a b/x.bin", "files/a=b/x.bin", "files/é/x.bin", "files/x(1).bin", "files/x b.bin", "files/x.bin"} {
+		if _, err := SafeRel(n); err != nil {
+			t.Errorf("%q refused: %v", n, err)
+		}
+	}
+	for _, n := range []string{"files/x\tb.bin", "files/x\nb", "files/x\x7f", "files/x\u0085", "files/\xff.bin", "files/a//b",
+		"files/./a", "files/a/../b", "files/..", "files/", "files/a/", "npm/a b.tgz", "maven/x(1).jar", "nuget/é/x.nupkg"} {
+		if _, err := SafeRel(n); err == nil {
+			t.Errorf("%q admitted", n)
+		}
 	}
 }

@@ -1,0 +1,17 @@
+2026-12-05T22:53:36Z
+binaires : c9ff72b7 (avant C14) et 96c7d6fd (C14 final)
+generic_e2e c9ff72b7 : code 0
+generic_e2e 96c7d6fd : code 0
+  closure.json identique
+  bom.json identique
+  bom.spdx.json identique
+  deps identiques (1 fichiers, chemins et sommes)
+generic_e2e_maven c9ff72b7 : code 0
+generic_e2e_maven 96c7d6fd : code 0
+  closure.json identique
+  bom.json identique
+  bom.spdx.json diffère :
+    <   "created": "2026-12-05T22:53:36Z",
+    >   "created": "2026-12-05T22:53:37Z",
+  deps identiques (2 fichiers, chemins et sommes)
+2026-12-05T22:53:37Z

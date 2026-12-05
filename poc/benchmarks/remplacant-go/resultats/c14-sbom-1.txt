@@ -1,0 +1,6 @@
+2026-12-05T22:53:03Z
+OK   /home/gigi/.cache/supply-chain-argo-l3/remplacant-go/c14-apres-4/out-seul-closure/bom.spdx.json : 2 paquets, 1 relations
+OK   /home/gigi/.cache/supply-chain-argo-l3/remplacant-go/c14-apres-4/out-tab-nom-closure/bom.spdx.json : 2 paquets, 1 relations
+bilan : 14 documents sans faute sur 14
+CycloneDX 1.6 : 24 valides sur 24
+2026-12-05T22:53:14Z

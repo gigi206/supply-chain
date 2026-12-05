@@ -85,10 +85,11 @@ bash "$BANC/generic_etendu.sh" "$D/bin/closure" "$HOME/.cache/supply-chain-poc/o
 bash "$BANC/c13_ordre.sh" "$D/bin/closure" 4 "$D/c13-ordre" 2>&1 | tee "$D/c13-ordre.txt"
 # C14 : sous-dossiers de filename (closure, façade, Hermeto 0.64.0), cadrage-c14.md
 bash "$BANC/c14_sous_dossiers.sh" "$D/bin/closure" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" "$D/c14-sous-dossiers" 2>&1 | tee "$D/c14-sous-dossiers.txt"
-# SPDX et CycloneDX de toutes les sorties
-python3 -I "$BANC/spdx_controle.py" "$SPDX_LISTE" "$D"/f/go-*/bom.spdx.json "$D/deb/bom.spdx.json" "$D/rpm/bom.spdx.json" > "$D/spdx.txt"; tail -1 "$D/spdx.txt"
+# SPDX et CycloneDX de toutes les sorties (C14 : celles du banc des sous-dossiers, closure et façade, cadrage-c14.md K12)
+python3 -I "$BANC/spdx_controle.py" "$SPDX_LISTE" "$D"/f/go-*/bom.spdx.json "$D/deb/bom.spdx.json" "$D/rpm/bom.spdx.json" "$D"/c14-sous-dossiers/out-*-closure/bom.spdx.json > "$D/spdx.txt"; tail -1 "$D/spdx.txt"
 n=0; k=0
-for b in "$D"/f/go-*/bom.json "$D/deb/bom.json" "$D/rpm/bom.json"; do
+for b in "$D"/f/go-*/bom.json "$D/deb/bom.json" "$D/rpm/bom.json" "$D"/c14-sous-dossiers/out-*-closure/bom.json "$D"/c14-sous-dossiers/out-*-facade/bom.json; do
+  [ -f "$b" ] || continue
   n=$((n + 1))
   docker run --rm --network none -v "$(dirname "$b"):/b:ro" cyclonedx/cyclonedx-cli:latest validate --input-file /b/bom.json --input-format json --input-version v1_6 --fail-on-errors > /dev/null 2>&1 && k=$((k + 1)) || echo "CycloneDX invalide : $b"
 done

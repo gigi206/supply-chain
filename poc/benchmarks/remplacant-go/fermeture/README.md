@@ -256,6 +256,12 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   different artifacts", Hermeto refuses "Duplicate download_urls"; the read merges such lines, so one refusal may stand for
   two lines), and a path that is also the directory of another (`a` and `a/x.bin`: "path is both a file and a directory";
   Hermeto fails while writing). The hermeto front-end refuses the latter too, maven names included, instead of failing.
+- **Characters under files/** (chapter C14, owner's choice "Tout sauf contrôle", 05/12/2026): a path under `files/` admits any
+  character but control characters (Unicode Cc: tab, newline, DEL…) and invalid UTF-8, with no empty, `.` or `..` segment,
+  when written and when `closure.json` is read back; `a b/x.bin`, `é/x.bin` or `x(1).bin` are written as Hermeto writes them.
+  The other trees (npm, maven, nuget, …) keep the oracle's list (`[A-Za-z0-9@!+._~/-]`), which the oracle applies under its
+  `fichiers/` too: an intended difference. Hermeto also admits control characters; closure does not, its outputs and logs
+  being read line by line.
 - **A path written twice with the same content** (every type): the line of `closure.json` is made under the lock by the first
   writer, every writer adds its PURLs to it, and the address and proof kept are the smallest pair in byte order. The oracle
   keeps those of the first to arrive and can lose the PURLs of a writer arriving just after it (read in its code, not
