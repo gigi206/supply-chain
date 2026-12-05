@@ -252,3 +252,23 @@ Détail : [cadrage-local-racine.md](../../poc/benchmarks/remplacant-go/cadrage-l
 d'existence, chemin vide refusé), ou tu veux qu'on vérifie aussi que le dossier existe ? », après l'avis du conseiller.
 Choix validés : l'existence d'un dossier `local` n'est pas contrôlée ; le chemin vide est refusé. Statut inchangé :
 **Proposé**.
+
+## Additif du 2026-12-05T10:35:57Z : formes d'entrée de Pipfile.lock
+
+**Décision du propriétaire** : « Oui pipfile d'abord » (relevé à 09:58:18Z).
+
+**Mesuré avant code** : toute entrée de `Pipfile.lock` autre que `git` ou `version` devenait un composant interne sans URL,
+code 0. C'était le cas d'une archive distante `file` (même avec son empreinte : rien de téléchargé ni de vérifié), d'un autre
+VCS (`hg`), de `{}`, de `markers` ou d'`index` seuls.
+
+**Effet** :
+- `path` seul reste `local`.
+- `file` seul devient une entrée `url` (URL `http` ou `https` avec un hôte), téléchargée et vérifiée, ou une entrée `file`,
+  confinée et vérifiée par `checkFile`.
+- Plusieurs empreintes d'un même algorithme sont refusées.
+- Toute autre forme refuse la lecture : « unexpected form ».
+
+**Écarts** : l'oracle garde l'ancien comportement. Hermeto ne lit pas Pipfile.
+
+Détail : [cadrage-pipfile-formes.md](../../poc/benchmarks/remplacant-go/cadrage-pipfile-formes.md) et
+[verdicts-pipfile-formes.md](../../poc/benchmarks/remplacant-go/verdicts-pipfile-formes.md). Statut inchangé : **Proposé**.

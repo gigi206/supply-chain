@@ -12,7 +12,8 @@ Mesures du 2026-12-04 (`date -u`). Le cadrage et les prédictions ont été comm
   - Un chemin vide ou absolu est refusé.
   - L'existence n'est pas contrôlée.
 - **Exclusions** :
-  - l'entrée sans chemin ;
+  - l'entrée sans chemin. *Correction du 2026-12-05* : une entrée Pipfile sans chemin est désormais refusée plus tôt, par
+    le lecteur ([verdicts-pipfile-formes.md](verdicts-pipfile-formes.md)) ;
   - le marqueur `metapackage` de composer.
 - **Factorisation** : la forme et le confinement sont passés dans `plainOrRefuse`, que `checkFile` appelle aussi.
 
