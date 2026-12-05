@@ -169,6 +169,8 @@ La grille plus bas mesure `AlmaLinux/container-images`. Elle ne vaut que pour l'
 | **`docker.io/library/almalinux`** (Recommandé) | Image reliée à un dépôt et à une révision par son annotation ; la grille s'applique. Le lien n'est qu'une annotation : il ne prouve pas le contenu |
 | `quay.io/almalinuxorg/almalinux` | Amont non établi : aucune grille applicable ; un verdict porterait sur l'inconnu, comme pour CentOS Stream. La question 5 serait réécrite |
 
+**Réponse du propriétaire à la question 4** : « docker.io (Reco.) », verbatim, reçue à 2026-12-05T10:31:20Z (heure du résultat de la question dans le journal de la session, tronquée à la seconde). Elle retient `docker.io/library/almalinux` pour la préparation à sec : ni téléchargement, ni épinglage, ni verdict. La question 5 s'applique telle qu'écrite.
+
 ### Grille du doc 04 (§1), à la lettre, pour `AlmaLinux/container-images`
 
 Sources : J1 ([`j1-sante.log`](j1-sante.log), lignes 11 à 22 ; [`j1-predictions.md`](j1-predictions.md), P3, P5, P6, P12) ; J2 ([`j2-predictions.md`](j2-predictions.md), Q6r, ligne 164). Comptes seulement : aucun identifiant n'est écrit ici.
