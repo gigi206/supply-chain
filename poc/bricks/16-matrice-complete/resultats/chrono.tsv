@@ -49,3 +49,4 @@
 16 J4 script	2026-12-05T12:34:22Z	j4-releve.sh écrit après l'accord, commité avant le passage
 16 J4 passage	2026-12-05T12:38:31Z	jusqu'à 12:38:42Z, code 0 ; composes.stream.centos.org et api.github.com, aucun écart d'hôte
 16 J4 résultats	2026-12-05T12:39:27Z	S1-S3, S5, S6 tenues, S4 non tenue telle qu'écrite ; candidat non relié : archive container-base du compose du 30/11
+16 J5 prédictions	2026-12-05T12:42:58Z	j5-predictions.md écrit à sec, lecture de J4 et cadrage relus par le conseiller avant l'écriture ; résultats de J4 retouchés (ordre des heures, comptes de G2)
