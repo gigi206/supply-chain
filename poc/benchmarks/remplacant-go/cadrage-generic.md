@@ -278,3 +278,46 @@ relever leur empreinte et écrire le verrou :
 | H9 | Rejeu final : aucun KO, pièce R à 43 sur 43 |
 
 **Limite** : sans la base de Grype, H5 juge la forme, pas la remontée des avis.
+
+## Additif du 2026-12-05 : volet 3 et champs étendus hors `closure-1.0`, décisions et prédictions
+
+**Décisions du propriétaire** (relevées à 20:24:20Z, par deux questions posées ensemble) :
+- volet 3 : « Refuser, compté à part (Recommandé) » ;
+- champs étendus hors `closure-1.0` : « Refuser hors closure-1.0 (Recommandé) ». C'est un point soulevé par le conseiller après
+  le premier code : oublier de passer la version à `closure-1.0` retirait l'identité sans message.
+
+**Corrections de code sur avis du conseiller**, avant ces décisions :
+- **Table `already` des crates cargo cachées** : elle ignore les PURL déclarés. Un `pkg:cargo/…` déclaré ne peut donc pas
+  masquer une crate à prendre.
+- **Façade** :
+  - une même adresse donnée deux fois est refusée, comme Hermeto (« Duplicate download_urls », lu) ;
+  - un nom résolu qui n'a pas été relié, faute d'adresse correspondante dans `closure.json`, refuse le run au lieu de laisser
+    `deps/generic/` incomplet avec le code 0.
+- **CPE et PURL** : ceux qui contiennent un espace ou un caractère de contrôle sont refusés.
+- **Même PURL déclaré par deux fichiers** : deux composants, distingués par `file_name=` (test, puis banc). Le même fichier,
+  déclaré du PURL de son entrée npm, reste un seul composant (test).
+- **H1 jugée** avec le binaire `c45335bd` (commit `e2d6a158`), de 20:18:54Z à 20:20:31Z : 251 cas, 0 écart, 1 écart voulu ;
+  13 980 cas, 0 écart, 19 écarts voulus. Les comptes sont inchangés.
+
+### Règles
+
+- **Volet 3** : en versions 1.0, 1.1 et 2.0, un verrou dont `artifacts` est absente, nulle ou n'est pas une liste est refusé
+  (« missing or unreadable artifacts list »). `artifacts: []` reste admis. `diff_lecteurs.py` gagne la catégorie comptée
+  « écart voulu : artifacts absente » : un cas n'y est rangé que si l'oracle lit une liste vide et que closure refuse par ce
+  message. Toute autre différence reste un ÉCART.
+- **Champs étendus hors `closure-1.0`** : `purl`, `cpe`, `license` et `scope` sur un artefact d'un verrou 1.0 à 2.0 sont
+  refusés, avec un message qui nomme `closure-1.0`. Les autres clés inconnues restent ignorées dans ces versions, comme chez
+  l'oracle.
+
+### Prédictions
+
+| N° | Prédiction |
+|---|---|
+| G3 | `generic_sbom.sh`, `faute` : closure et la façade refusent, avec un code non nul et un message qui nomme `artifacts`. Les autres cas rendent les mêmes codes qu'avant. `champ` (`version`, qui n'est pas un champ étendu) reste lu |
+| G5 | Banc des lecteurs, sans altération : 0 écart voulu nouveau, 0 ÉCART (251 cas, 1 écart voulu dev local). Avec altérations : **exactement 15** écarts voulus « artifacts absente », 19 écarts voulus dev local, 0 ÉCART |
+| I1 | `closure read` sur un verrou 1.0 : `purl`, `cpe`, `license` ou `scope`, sur un artefact par adresse comme sur un artefact maven, sont refusés, avec un message qui nomme `closure-1.0`. Test Go et banc `generic_etendu.sh` |
+| I2 | Les champs étendus hors `closure-1.0` n'ajoutent aucun écart au banc des lecteurs (borne mesurée : 0) |
+| G7/H9 | Rejeu final unique sur le commit final : aucun KO, pièce R à 43 sur 43 |
+
+**Comparaison des rejeux** : le cas `doublon-url` de `generic_sbom.sh` garde un fichier qui change d'un passage à l'autre, avec
+les deux binaires (constat C13, mesuré six fois chacun, hors chapitre). Sa ligne est neutralisée quand on compare deux rejeux.

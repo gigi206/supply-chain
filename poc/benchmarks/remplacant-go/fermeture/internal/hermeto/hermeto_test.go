@@ -402,6 +402,9 @@ func TestGenericNames(t *testing.T) {
 		{url("https://example.org/x.bin", "") + maven("x.bin", ""), "given twice"},
 		{url("https://example.org/x.bin", "") + url("https://example.org/b/x.bin", ""), "given twice"},
 		{maven("a/./x.jar", "") + url("https://example.org/x.bin", "a/x.jar"), "given twice"},
+		{maven(".", ""), "given twice or empty"},
+		{maven("./", ""), "given twice or empty"},
+		{url("https://example.org/x.bin", "") + url("https://example.org/x.bin", "y.bin"), "download address given twice"},
 	} {
 		if _, err := names(t, c.body); code(err) != codeRejected || !strings.Contains(err.Error(), c.why) {
 			t.Errorf("%q: %v (code %d), want code %d and %q", c.body, err, code(err), codeRejected, c.why)

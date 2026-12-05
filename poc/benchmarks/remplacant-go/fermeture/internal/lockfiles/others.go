@@ -989,7 +989,7 @@ var (
 	genericURLKeys   = []string{"download_url", "checksum", "filename", "purl", "cpe", "license", "scope"}
 	genericMavenKeys = []string{"type", "filename", "checksum", "attributes", "cpe", "license", "scope"}
 	genericAttrKeys  = []string{"repository_url", "group_id", "artifact_id", "version", "classifier", "type"}
-	cpe23            = regexp.MustCompile(`^cpe:2\.3:[aho](:(?:[^:\\]|\\.)+){10}$`)
+	cpe23            = regexp.MustCompile(`^cpe:2\.3:[aho](:(?:[^:\\\s]|\\[^\s])+){10}$`)
 )
 
 func onlyKeys(o *value.Object, what string, keys ...string) error {

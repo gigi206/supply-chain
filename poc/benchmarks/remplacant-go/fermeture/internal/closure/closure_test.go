@@ -558,6 +558,9 @@ func TestGenericExtended(t *testing.T) {
 		{url, "    license: GPLv2+\n", "not an SPDX expression"},
 		{url, "    scope: test\n", "unexpected scope"},
 		{url, "    scope: 1\n", "unexpected scope"},
+		{url, "    cpe: \"cpe:2.3:a:x y:x:1.0:*:*:*:*:*:*:*\"\n", "not a CPE 2.3"},
+		{url, "    purl: \"pkg:npm/x y@1.0\"\n", "unreadable purl"},
+		{url, "    purl: \"pkg:npm/x@1.0\\n\"\n", "unreadable purl"},
 	} {
 		_, err := read(t, "closure-1.0", c.body+c.extra)
 		if err == nil || !strings.Contains(err.Error(), c.why) {
@@ -643,5 +646,30 @@ func TestGenericExtended(t *testing.T) {
 	}
 	if n := strings.Count(cdx, `"supply-chain:declared-identity"`); n != 2 {
 		t.Errorf("declared-identity on %d components, want 2 (the maven one declares neither purl nor cpe)", n)
+	}
+}
+
+// TestGenericDeclaredTwice: two artifacts declaring the same PURL stay two components (told apart by file_name=, the model's
+// collision rule); a declared PURL equal to an npm entry of the same file is one component.
+func TestGenericDeclaredTwice(t *testing.T) {
+	a := common.Entry{Type: "generic", Name: "a.tgz", Source: "url", URL: common.S("https://example.org/a.tgz"), SHA256: common.S(strings.Repeat("a", 64)),
+		Declared: &common.Declared{Purl: "pkg:generic/x@1.0", Name: "x", Version: "1.0"}}
+	b := a
+	b.Name, b.URL, b.SHA256 = "b.tgz", common.S("https://example.org/b.tgz"), common.S(strings.Repeat("b", 64))
+	m, err := sbom.Assemble(sbom.Data{Name: "p", Completed: []common.Entry{a, b}})
+	if err != nil || len(m.Components) != 2 {
+		t.Fatalf("two files, one declared PURL: %v %v", m, err)
+	}
+	for _, c := range m.Components {
+		if !strings.HasPrefix(c.Purl, "pkg:generic/x@1.0?file_name=") || len(c.Hashes) != 1 {
+			t.Errorf("component %q %v", c.Purl, c.Hashes)
+		}
+	}
+	n := common.Entry{Type: "npm", Name: "x", Version: common.S("1.0"), Source: "registry", URL: a.URL, SHA256: a.SHA256}
+	c := a
+	c.Declared = &common.Declared{Purl: "pkg:npm/x@1.0", Name: "x", Version: "1.0"}
+	m, err = sbom.Assemble(sbom.Data{Name: "p", Completed: []common.Entry{n, c}})
+	if err != nil || len(m.Components) != 1 || m.Components[0].Purl != "pkg:npm/x@1.0" {
+		t.Fatalf("same file declared as the npm entry: %+v %v", m.Components, err)
 	}
 }

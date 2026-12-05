@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"unicode"
 )
 
 // Quote follows urllib.parse.quote(s, safe): letters, digits, "_.-~" and the characters of safe are kept;
@@ -161,7 +162,7 @@ func MergeKey(e Entry) string {
 // (percent-decoded, joined by "/") and the version. ok is false for anything that is not one, or without a name.
 func ParsePurl(s string) (typ, name, version string, ok bool) {
 	rest, found := strings.CutPrefix(s, "pkg:")
-	if !found {
+	if !found || strings.IndexFunc(s, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }) >= 0 {
 		return "", "", "", false
 	}
 	if i := strings.Index(rest, "#"); i >= 0 {

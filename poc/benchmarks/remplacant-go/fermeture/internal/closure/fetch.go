@@ -87,7 +87,9 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 		}
 		already := map[string]bool{}
 		for _, x := range doneSet {
-			already[common.Purl(x)] = true
+			if x.Declared == nil { // a PURL declared by a generic closure-1.0 lockfile never stands for a crate fetched
+				already[common.Purl(x)] = true
+			}
 		}
 		var hidden []common.Entry
 		for _, x := range c {

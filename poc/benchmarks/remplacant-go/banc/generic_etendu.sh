@@ -71,6 +71,14 @@ for outil in facade hermeto; do
   [ -d "$W/out-$outil-cyclonedx/deps" ] && echo "   deps : $(cd "$W/out-$outil-cyclonedx" && find deps \( -type f -o -type l \) | sort | tr '\n' ' ')"
   montrer "$W/out-$outil-cyclonedx/bom.json" "$W/out-$outil-spdx/bom.json"
 done
+echo "== même PURL déclaré par les deux fichiers (pkg:generic/x@1.0)"
+mkdir -p "$W/meme"; sed -e 's|purl: pkg:npm/lodash@4.17.20|purl: pkg:generic/x@1.0|' -e 's|purl: pkg:generic/zlib@1.2.11|purl: pkg:generic/x@1.0|' \
+  "$W/p/artifacts.lock.yaml" > "$W/meme/artifacts.lock.yaml"
+(cd "$W/meme" && git init -q && git add -A && git -c user.name=banc -c user.email=banc@example.org commit -q -m p)
+"$B" fetch "$W/meme" "$W/out-meme" '[{"type": "generic"}]' > "$W/meme.log" 2>&1; echo "closure : code $? ; $(head -1 "$W/meme.log")"
+python3 -I -c 'import json, sys; [print("   CDX", c["purl"], c.get("version"), [h["content"][:12] for h in c.get("hashes", [])]) for c in json.load(open(sys.argv[1]))["components"]]' "$W/out-meme/bom.json"
+mkdir -p "$W/maison-meme"; env -i HOME="$W/maison-meme" PATH="/usr/bin:/bin" "$W/bin/hermeto" fetch-deps '{"type": "generic"}' --source "$W/meme" \
+  --output "$W/out-meme-facade" > "$W/meme-facade.log" 2>&1; echo "facade : code $? ; deps : $(cd "$W/out-meme-facade" && find deps/generic -type f | sort | tr '\n' ' ')"
 echo "== closure read, verrous fautifs (refus attendu) puis version 1.0 sans le champ (lecture attendue)"
 base="  - download_url: $LU
     checksum: \"sha256:$LS\"

@@ -447,6 +447,9 @@ func genericNames(source string, pkgs []lockfiles.Package) (map[string]string, e
 			if n == "." || seen[n] {
 				return nil, fail(codeRejected, "generic: file name given twice or empty: %s", f.Name)
 			}
+			if _, ok := r[f.URL]; ok {
+				return nil, fail(codeRejected, "generic: download address given twice: %s", f.URL)
+			}
 			seen[n] = true
 			r[f.URL] = n
 		}
@@ -487,6 +490,17 @@ func genericLayout(output string, names map[string]string) error {
 		if err := os.Link(src, dst); err != nil {
 			return err
 		}
+		delete(names, f.URL)
+	}
+	// every artifact of the generic lockfiles has its name: a file closure.json does not list under the lockfile's address
+	// would be missing under deps/generic with the run passing
+	if len(names) > 0 {
+		var l []string
+		for u, n := range names {
+			l = append(l, n+" ("+u+")")
+		}
+		sort.Strings(l)
+		return fail(codeRejected, "generic: not found in closure.json: %s", strings.Join(l, ", "))
 	}
 	return nil
 }
