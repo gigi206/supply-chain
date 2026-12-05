@@ -70,3 +70,7 @@ La préparation à sec seulement : ni pod, ni écriture dans Zot, ni signature, 
 ## Recommandation
 
 **Option 1, puis « les seuls passages qui tirent l'amorce »**, relue par le conseiller **avant l'écriture** : la ligne 243 du doc 04 impose la mise en œuvre du plan de sortie ; l'option 2 revient sur une décision de la veille ; l'option 3 est une attente sans signe de release. L'option 1 est retenue à sec, **viabilité non mesurée**, avec le critère écrit plus haut.
+
+## Réponses du propriétaire
+
+- **Question 6** : « Auto-amorçage (Reco.) », verbatim, reçue à 2026-12-05T12:03:18Z (heure du résultat de la question dans le journal de la session, tronquée à la seconde). Retenu à sec, viabilité non mesurée. Ne vaut ni pod, ni écriture dans Zot, ni signature, ni modification des 06, 07d, 08 et 09. La question 7 s'applique.
