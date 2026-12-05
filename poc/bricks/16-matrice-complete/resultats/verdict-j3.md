@@ -310,10 +310,11 @@ Un seul des quatre appuis propres à Rocky est tenu ici (les dépôts signés), 
 ### osbuild : deux précédents divergent
 
 - **debuerreotype** : le verdict a porté sur l'outil qui produit les images Debian (doc 04, ligne 137).
-- **Rocky** : kiwi, l'outil qui produit les images Rocky, **n'a pas d'entrée** au doc 04. Sa seule occurrence est le nom du dépôt `sig_core/rocky-kiwi-descriptions`, ligne 137 (recherche dans le doc 04 le 05/12). Les images Rocky sont « À surveiller » sans verdict de kiwi.
+- **Rocky** : l'outil de construction des images Rocky **n'a pas d'entrée** au doc 04. Son nom n'est lu que dans celui du dépôt de la source déclarée, `sig_core/rocky-kiwi-descriptions` (doc 04, ligne 137 ; `sante-releves.log` de la 05, seule occurrence dans les relevés de santé de la 05, recherche du 05/12) ; l'outil lui-même n'a pas été relevé. Les images Rocky sont « À surveiller » sans verdict de leur outil de construction.
+- **buildah** (1.45.2, deux entrées de l'historique, après celle d'osbuild) a une entrée : « Sain » (doc 04, ligne 130). Seul osbuild, dans la chaîne de l'image, n'en a pas.
 - **README de la 16, ligne 52** : un projet sans entrée ne sert pas avant un verdict du propriétaire.
 
-L'option recommandée **admet osbuild sans entrée, comme kiwi pour Rocky** : c'est écrit dans l'option, pour que la réponse le couvre. La santé d'osbuild reste un relevé possible, avec son prix : un jalon prédit et des hôtes nommés, sous accord.
+L'option recommandée **admet osbuild sans entrée, comme l'outil de construction des images Rocky** : c'est écrit dans l'option, pour que la réponse le couvre. La santé d'osbuild reste un relevé possible, avec son prix : un jalon prédit et des hôtes nommés, sous accord.
 
 ### Chemin critique et plan de sortie
 
@@ -326,7 +327,7 @@ Sous A, l'image serait l'amorce de la racine **et** la base du bootstrap de mock
 
 | Option | Effet |
 |---|---|
-| **« À surveiller », chemin critique, par précédent, appuis partiels** (Recommandé) | Précédent Rocky avec ses écarts écrits (source non déclarée, sécurité et errata non relevés, clé d'une seule source, image non signée). **osbuild admis sans entrée, comme kiwi pour Rocky.** L'amorce native reste celle de A ; plan de sortie : l'amorçage croisé, non mesuré |
+| **« À surveiller », chemin critique, par précédent, appuis partiels** (Recommandé) | Précédent Rocky avec ses écarts écrits (source non déclarée, sécurité et errata non relevés, clé d'une seule source, image non signée). **osbuild admis sans entrée, comme l'outil de construction des images Rocky** (buildah est « Sain », ligne 130). L'amorce native reste celle de A ; plan de sortie : l'amorçage croisé, non mesuré |
 | Pas d'image CentOS | L'amorçage croisé sert dès maintenant : écart à A, el9 vers el10 non mesuré ; l'image Rocky devient le repli des deux cibles rpm. Aucun verdict d'image à inscrire |
 | Relever d'abord osbuild | Un jalon de plus, prédit à sec, hôtes nommés sous accord ; le verdict de l'image vient ensuite. Ne mènerait pas à « Sain » (image non signée) ; ne change le choix que si osbuild tombait en « Risqué » (précédent de debuerreotype) |
 | « Risqué » | Aucun cas mesuré : ce serait une décision, pas une lecture. Repli par l'amorçage croisé, non mesuré |
