@@ -191,6 +191,9 @@ Les digests complets se lisent dans les journaux (`BUNDLE PRÉDIT`, `BUNDLE POUS
 **Lectures**
 - Le disque est à 0,7336 avant les poussées, contre 0,7324 après C1 : la hausse est venue entre les deux, et C2 n'y a rien ajouté de mesurable. Elle reste sous l'alerte (0,8).
 - 162 dépôts au catalogue : 161 avant C1, plus `plateforme/graines/sbuild-debian13`.
+- **Loki** (relevé après la relecture du conseiller, après `4edef4de`, à 23:11:58Z, par Grafana, compte auditeur, fenêtre depuis 22:55:00Z ; lecture couverte par l'accord de l'envoi 1) : 3 lignes pour `essai-aa-c2-prefetch` et 3 pour `essai-aa-c2-construire`, soit les trois lignes de sortie de chaque pod. Les journaux des pods sont donc consultables dans Grafana, bien qu'ils aient été retirés dès leur fin.
+- **Disque** : la hausse de 0,7324 à 0,7336 entre C1 et C2 n'a pas de cause lue. Elle est à relever dans les prédictions de C6 et de R.
+- **Heure de fin de `bundles`** : lue sur la date du fichier journal, faute de ligne de fin. Les scripts de C3 écriront une ligne de fin.
 
 **Accord** : signatures, lectures anonymes de Zot, quatre poussées par `poc-ecriture` sur les deux dépôts et l'étiquette `16`, Loki et Prometheus par Grafana. Aucun appel au cluster, aucun ssh. Le Zot jetable est un processus local de l'hôte. Aucun écart d'accord.
 
