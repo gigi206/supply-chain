@@ -146,6 +146,10 @@ Le chemin entre dans les deux tâches signées : il se décide avant C2. Lecture
 
 `amont/` n'est pas proposé : la graine n'est pas une image de tiers.
 
+**Réponse** : « **Dépôt à part (Reco.)** », 2026-12-05T22:01:11Z (heure lue dans le journal de la session). La graine sera copiée sous `plateforme/graines/sbuild-debian13` en C1, avec son `.att` et son `.sig`. Ce choix ne vaut que la préparation : l'écriture dans le vrai Zot reste soumise à son accord nommé.
+
+**Pour R, quelle que soit cette réponse** : `627a3614` est déjà servie sous `builds/builders`, donc R poussera un digest présent. Or `zot.json` donne à `poc-images` la création sans la mise à jour. Le compte et la forme de la poussée de `publier-image` sont à lire, avec pour précédent les deux PipelineRuns du deb au rejeu. Ce point entre dans les prédictions de R, qui conditionne les deux retraits.
+
 ## Estimation
 
 - C reste à **10 h** avec l'option 2 de la question 1 (C1 à C5). L'option 1 l'élèverait à environ **12 h** : le total du chantier passerait de 22 h à 24 h. **Option 1 retenue (21:47:02Z) : C à 12 h, total 24 h.** L'option 1 de la question 3 n'ajoute qu'une copie à C1, dans les 12 h. La question 2 ne change pas le nombre de poses : une seule, après R.
@@ -155,4 +159,4 @@ Le chemin entre dans les deux tâches signées : il se décide avant C2. Lecture
 
 ## Portée
 
-Ce cadrage ne vaut ni pod, ni requête, ni signature, ni écriture dans Zot, ni modification des 06, 07d, 08 et 09. Les fichiers signés actuels restent en place.
+Ce cadrage ne vaut ni pod, ni requête, ni signature, ni écriture dans Zot, ni modification des 06, 07d, 08 et 09. Les fichiers signés actuels restent en place. Temps passé : de 21:22:54Z à la réponse 3 (22:01:11Z), 38 min 17 s. Suivant : C1 (restauration de la graine sous `plateforme/graines/sbuild-debian13`), à préparer à sec, prédire et commiter avant son accord nommé.

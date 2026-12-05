@@ -42,3 +42,5 @@ auto-amorçage C cadrage retouché (4)	2026-12-05T21:46:04Z	après la relecture 
 auto-amorçage C réponses 1 et 2	2026-12-05T21:47:02Z	« Retirer, rejouer (Reco.) » et « Après R (Reco.) » (heure du résultat de la question dans le journal de la session) ; C à 12 h, total 24 h
 auto-amorçage C question 3 écrite	2026-12-05T21:48:18Z	emplacement de la graine : plateforme/graines/sbuild-debian13 (recommandé) ou builds/builders/sbuild-debian13 ; admission, droits, provenance et préfixes lus
 auto-amorçage C question 3 retouchée	2026-12-05T21:51:39Z	après la relecture du conseiller (après 2a043de6, avant la question) : genre() hors sujet, sort du .att dans les deux options, dépôt hors builds/ seulement listé par la 20 (HORS), nom proposé
+auto-amorçage C réponse 3	2026-12-05T22:01:11Z	« Dépôt à part (Reco.) » : graine copiée sous plateforme/graines/sbuild-debian13 en C1 (heure du résultat de la question dans le journal de la session) ; cadrage de C : 38 min 17 s
+auto-amorçage C consigné	2026-12-05T22:01:50Z	c-cadrage.md, estimation.md (ligne C, 12 h, total 24 h, ordre, rejeu suspendu jusqu'à C5), docs/03 ligne 41, README de la 16 ; suivant C1 à sec
