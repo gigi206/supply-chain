@@ -115,9 +115,37 @@ Tous restent à préparer, prédire et commiter avant leur accord. **Mesuré une
 
 La question 3 décidera de l'**emplacement** de la graine dans Zot (`builds/builders/sbuild-debian13`, où R la republie, ou un dépôt d'amorce à part sous `amont/`). Elle dépend du périmètre : elle sera posée après les réponses, dans un second envoi.
 
+## Réponses aux questions 1 et 2
+
+2026-12-05T21:47:02Z (heure lue dans le journal de la session), dans le même envoi :
+
+- question 1 : « **Retirer, rejouer (Reco.)** ». La fermeture sera rejouée par la nouvelle pipeline (C6). `prefetch-deb@4dac0609` ne sortira de la liste, à la pose unique après R, que si `e47f8719` **et** `627a3614` sont reproduits ; sinon, décision avec toi ;
+- question 2 : « **Après R (Reco.)** ». `construire-builder@ee7e49ac` sortira à la même pose, si R reproduit `627a3614`.
+
+Ces choix ne valent que pour la préparation : ni pod, ni signature, ni écriture dans Zot, ni pose. Chaque sous-jalon garde ses accords.
+
+## Question 3 (emplacement de la graine dans Zot)
+
+Le chemin entre dans les deux tâches signées : il se décide avant C2. Lectures (hôte et dépôt seuls) :
+
+- **Admission** : la règle `images-zot-par-digest` exige seulement une image du Zot du PoC, par digest (`08c/politiques/kyverno/durcissement.yaml`, ligne 56). Les deux emplacements passent.
+- **Droits** (`zot.json`) : `builds/**` s'écrit par `poc-ecriture` et `poc-build` (création et mise à jour) et par `poc-replay` (création). Un dépôt hors de `builds/` (`amont/`, `plateforme/`) s'écrit par `poc-ecriture` seul. Le rejeu écrit avec `poc-ecriture` (`auth_ouvrir`, `rejeu-bloc.sh`, ligne 117).
+- **Provenance de R** : d'après la provenance de `627a3614`, Chains inscrit l'image des étapes parmi les dépendances. La provenance de `627a3614` cite ainsi `amont/library/debian@7378260c` et `plateforme/outils-horodatage@c7bebae2` (`c-lectures-2.log`).
+- **Préfixes en usage** : `amont/` pour les copies d'images de tiers (`amont/library/debian`), `plateforme/` pour les images que le PoC bâtit pour lui-même (`plateforme/outils-prefetch`, `plateforme/outils-horodatage`).
+
+1. **Dépôt à part, `plateforme/graines/sbuild-debian13` (Recommandé)** : la graine est copiée depuis le cache de G1, avec son `.att` et son `.sig`, dans un dépôt qui n'a qu'elle.
+   - **Gain** : la provenance de R citera `plateforme/graines/sbuild-debian13@627a3614` comme entrée, distincte du sujet `builds/builders/sbuild-debian13@627a3614`. Le critère de viabilité se lit dans la provenance elle-même : même digest, deux noms.
+   - **Gain pour le rejeu de zéro** : B1 restaure la graine à part, et B7 reconstruit `builds/builders` sur un dépôt vide. Chaque rejeu rejoue donc le critère de V.
+   - **Prix** : C1 écrit **maintenant** dans le vrai Zot, par `poc-ecriture` (accord nommé). Il y a un dépôt de plus, avec les mêmes blobs (déduplication active). L'attestation copiée garde le nom de sujet `builds/builders/...`. Que cosign la vérifie à ce nouvel emplacement, par digest, n'est **pas mesuré** : ce sera prédit en C1.
+2. **Emplacement du produit, `builds/builders/sbuild-debian13@627a3614`** : la graine est déjà servie à cet endroit (G1). C1 n'écrit rien dans le vrai Zot aujourd'hui ; le rejeu restaurera ce dépôt avant B5.
+   - **Prix** : la provenance de R citera comme dépendance **le nom et le digest de son propre sujet**. Ce point fixe n'est pas une erreur, mais il est moins lisible, et l'effet sur la catégorisation des dépendances de la 20 (`genre()`) n'est pas mesuré.
+   - **Prix pour le rejeu de zéro** : B7 pousserait un digest déjà présent, restauré par B1. Le critère reste vérifié par le digest calculé, mais il ne se lit plus dans Zot.
+
+`amont/` n'est pas proposé : la graine n'est pas une image de tiers.
+
 ## Estimation
 
-- C reste à **10 h** avec l'option 2 de la question 1 (C1 à C5). L'option 1 l'élèverait à environ **12 h** : le total du chantier passerait de 22 h à 24 h. La question 2 ne change pas le nombre de poses : une seule, après R.
+- C reste à **10 h** avec l'option 2 de la question 1 (C1 à C5). L'option 1 l'élèverait à environ **12 h** : le total du chantier passerait de 22 h à 24 h. **Option 1 retenue (21:47:02Z) : C à 12 h, total 24 h.** L'option 1 de la question 3 n'ajoute qu'une copie à C1, dans les 12 h. La question 2 ne change pas le nombre de poses : une seule, après R.
 - Les six fichiers ajoutés au tri ne changent pas C5. Le rejeu ne joue pas les fonctions qui les citent ; seules les deux constantes `PIPE_*` s'ajoutent à C5.
 - Le seuil reste à **44 h** : il a été fixé sur l'estimation initiale, et un dépassement déclenche une décision.
 - Ces chiffres sont **estimés, non mesurés**.
