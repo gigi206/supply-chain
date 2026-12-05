@@ -269,3 +269,70 @@ Lecture locale seulement : dépôt, journaux archivés et config gardée par J3 
 **Recommandation** : la recherche de l'amont, relue par le conseiller **avant l'écriture** : chacune de ses issues mène à un choix différent, et elle garde l'amorçage croisé comme plan de sortie.
 
 **Réponse du propriétaire à la question 8** : « Rechercher l'amont (Reco.) », verbatim, reçue à 2026-12-05T12:18:19Z (heure du résultat de la question dans le journal de la session, tronquée à la seconde). Pour la préparation à sec seulement : le jalon J4 sera écrit et prédit, puis ses hôtes demandés par un accord nommé à part. Ni requête, ni téléchargement, ni verdict.
+
+## CentOS Stream 10 : verdict de l'image (préparé le 05/12/2026, à partir de 2026-12-05T13:53:04Z)
+
+Lecture locale seulement : dépôt, journaux archivés de J1 à J5. Aucune requête externe. Le conseiller a relu le cadrage **avant l'écriture**. Il a remplacé les « trois trous » annoncés en J5 par une comparaison au précédent Rocky, appui par appui : l'écart est plus large que trois trous.
+
+### Ce que J4 et J5 établissent, et leur portée
+
+- **Image** : `quay.io/centos/centos:stream10`, index `sha256:abf577fc…`, manifeste amd64 `sha256:7425e78c…`, relevés le 04/12, **non épinglés** (étiquette mobile) ([`j1-images.log`](j1-images.log)).
+- **Lien mesuré** : le digest du manifeste de l'archive `container-base` du compose `CentOS-Stream-10-20261130.0` est égal à `base.digest` de l'image ; le `diff_id` recalculé de sa couche est égal à celui que déclare la config de l'image ([`j5-predictions.md`](j5-predictions.md), T3 et T4).
+- **Limites de J5** : `base.digest` et le `diff_id` sont des déclarations de l'image de quay.io sur elle-même ; sa couche n'a pas été tirée ; rien n'est signé dans ce qui a été lu ; l'archive et son `images.json` viennent du même hôte.
+- **Portée** : le lien vaut pour **ce digest**. Un verdict porte sur le canal `quay.io/centos/centos:stream10`. Que les images suivantes soient bâties de la même façon (compose, puis buildah) est une **hypothèse**, non mesurée.
+- **Rejouabilité** : le compose du 30/11 sortirait de la liste de l'éditeur vers le 14/12, si le glissement d'un compose par jour tient ([`j4-predictions.md`](j4-predictions.md), conservation lue à deux dates). Il restera le journal [`j5-relier.log`](j5-relier.log) dans git, et `index.json`, le manifeste et la config dans le cache de l'hôte, hors git.
+
+### Face au précédent des images Rocky (doc 04, ligne 137), appui par appui
+
+| Appui des images Rocky | Mesure pour CentOS Stream 10 | Lecture |
+|---|---|---|
+| Source déclarée (`sig_core/rocky-kiwi-descriptions`), activité mesurée (dernier commit, 8 auteurs sur 50 commits) | Aucune source déclarée. Le lien au compose (J5) dit **qui publie** la base, pas si sa définition est maintenue ni par combien de personnes | **manque** : contributeurs, employeurs et bus factor ne sont pas mesurables sans dépôt |
+| security.txt signé | non relevé | **non établi** |
+| Errata publiés | non relevé | **non établi** |
+| Dépôts signés et vérifiés | `repomd.xml` de BaseOS valide, signé le 30/11/2026 par `…05B555B38483C65D` (J2, Q7r) ; clé d'une seule source (`www.centos.org`) ; fichier du miroir courant, pas du compose | **tenu**, avec ces deux limites |
+| Images non signées (commun aux deux) | `cosign tree` : 0 entrée ; 0 manifeste d'attestation (J1, P7) | **manque**, comme pour Rocky |
+
+**Substitut d'activité, pas le critère** : 15 composes listés à chacune des deux lectures, la liste glissant d'un compose par jour (J1 le 04/12, J4 le 05/12). Cela montre une publication quotidienne ; cela ne mesure ni contributeurs, ni employeurs, ni processus de sécurité.
+
+Un seul des quatre appuis propres à Rocky est tenu ici (les dépôts signés), et l'image partage avec Rocky l'absence de signature.
+
+### Règle « Risqué »
+
+| Cas | Mesure |
+|---|---|
+| Aucune release depuis plus de 12 mois | sans objet : aucun projet nommé ; composes quotidiens |
+| Projet archivé | sans objet |
+| Mainteneur unique sans soutien | non établi : aucun dépôt à lire |
+| Compromission non résolue | non recherchée |
+
+**Aucun cas n'est mesurable.** « À surveiller » ne serait donc pas une lecture à la lettre : ce serait le **précédent Rocky, avec ses écarts**, comme pour AlmaLinux (« pas par la lettre seule »). Aucun relevé ne ferait passer l'image en « Sain » tant qu'elle n'est pas signée : aucun relevé préalable n'est proposé pour ce motif.
+
+### osbuild : deux précédents divergent
+
+- **debuerreotype** : le verdict a porté sur l'outil qui produit les images Debian (doc 04, ligne 137).
+- **Rocky** : kiwi, l'outil qui produit les images Rocky, **n'a pas d'entrée** au doc 04. Sa seule occurrence est le nom du dépôt `sig_core/rocky-kiwi-descriptions`, ligne 137 (recherche dans le doc 04 le 05/12). Les images Rocky sont « À surveiller » sans verdict de kiwi.
+- **README de la 16, ligne 52** : un projet sans entrée ne sert pas avant un verdict du propriétaire.
+
+L'option recommandée **admet osbuild sans entrée, comme kiwi pour Rocky** : c'est écrit dans l'option, pour que la réponse le couvre. La santé d'osbuild reste un relevé possible, avec son prix : un jalon prédit et des hôtes nommés, sous accord.
+
+### Chemin critique et plan de sortie
+
+Sous A, l'image serait l'amorce de la racine **et** la base du bootstrap de mock ([`q-base-options.md`](q-base-options.md), ligne 33) : chemin critique, plan de sortie exigé (doc 04, ligne 4). Plan : l'**amorçage croisé**. Une image Rocky 9 déjà en service dans la 05 installe la racine de Stream 10 par `dnf --installroot`, et le bootstrap de mock se passe d'image de la cible. Limites :
+- non mesuré ;
+- plus exposé que le el9 vers el9 d'AlmaLinux : dnf 4 et rpm d'el9 pour une racine el10 ([`q-base-options.md`](q-base-options.md), option B) ;
+- l'image Rocky deviendrait le repli des **deux** cibles rpm (AlmaLinux et CentOS) : une concentration, elle-même « À surveiller » et non signée (doc 04, lignes 137 et 194).
+
+### Question 9 : verdict de l'image CentOS Stream 10 au doc 04
+
+| Option | Effet |
+|---|---|
+| **« À surveiller », chemin critique, par précédent, appuis partiels** (Recommandé) | Précédent Rocky avec ses écarts écrits (source non déclarée, sécurité et errata non relevés, clé d'une seule source, image non signée). **osbuild admis sans entrée, comme kiwi pour Rocky.** L'amorce native reste celle de A ; plan de sortie : l'amorçage croisé, non mesuré |
+| Pas d'image CentOS | L'amorçage croisé sert dès maintenant : écart à A, el9 vers el10 non mesuré ; l'image Rocky devient le repli des deux cibles rpm. Aucun verdict d'image à inscrire |
+| Relever d'abord osbuild | Un jalon de plus, prédit à sec, hôtes nommés sous accord ; le verdict de l'image vient ensuite. Ne mènerait pas à « Sain » (image non signée) ; ne change le choix que si osbuild tombait en « Risqué » (précédent de debuerreotype) |
+| « Risqué » | Aucun cas mesuré : ce serait une décision, pas une lecture. Repli par l'amorçage croisé, non mesuré |
+
+**Inscription prévue, après la réponse seulement, en place pour garder les 243 lignes du doc 04** : ligne 137 (verdict, additif), ligne 195 (signatures : `centos:stream10`, `cosign tree` 0 entrée, 0 attestation, relevé le 04/12), ligne 223 (plan de sortie). **Rien en ligne 78** : aucun dépôt n'est nommé. Le digest n'est pas épinglé : le relevé des digests des amorces reste sous accord nommé.
+
+**Portée** : la réponse ne vaut ni téléchargement, ni accord nommé, ni épinglage, ni installation, ni pod, ni écriture dans Zot.
+
+**Recommandation** : « À surveiller », chemin critique, par précédent, appuis partiels ; cadrage relu par le conseiller **avant l'écriture**. La première option tient la matrice à quatre cibles sous A ; les écarts restent écrits au doc 04, et osbuild y est nommé comme admis sans entrée.
