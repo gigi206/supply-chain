@@ -51,3 +51,4 @@
 16 J4 résultats	2026-12-05T12:39:27Z	S1-S3, S5, S6 tenues, S4 non tenue telle qu'écrite ; candidat non relié : archive container-base du compose du 30/11
 16 J5 prédictions	2026-12-05T12:42:58Z	j5-predictions.md écrit à sec, lecture de J4 et cadrage relus par le conseiller avant l'écriture ; résultats de J4 retouchés (ordre des heures, comptes de G2)
 16 J5 accord du propriétaire	2026-12-05T13:07:52Z	« L'archive seule (Reco.) », composes.stream.centos.org, un fichier
+16 J5 script corrigé	2026-12-05T13:13:12Z	après la relecture du conseiller (après 0c623b66, avant le passage) ; essai hors réseau sur deux archives OCI fabriquées (gzip, zstd) : lecture allée au bout
