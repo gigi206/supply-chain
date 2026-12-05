@@ -224,9 +224,12 @@ func NpmFlat(e common.Entry) string {
 // 05/12/2026, "Tous refusés" and "Refuser les deux"). Every entry writing such a path is refused before any download, with a
 // reason that does not depend on the order of arrival, and nothing is written there: two contents, or one content under two
 // addresses, would otherwise be decided by the first download to arrive. Two artifacts are the same only if every field read
-// is equal (a true duplicate, admitted). The paths are those of the functions that write (genericRel, mavenRel).
+// is equal (a true duplicate, admitted). The paths are those of the functions that write (genericRel, mavenRel). Chapter C14
+// adds two refusals, once the subpath of filename is kept: one address with several paths, and a path that is also the
+// directory of another. All of them hold across the generic packages of the input, as the merge of the entries does.
 func artifactsShared(src string, packages []lockfiles.Package) (map[string]string, error) {
 	by := map[string]map[string]bool{}
+	byURL := map[string]map[string]bool{}
 	for _, pk := range packages {
 		if pk.Type != "generic" {
 			continue
@@ -253,12 +256,58 @@ func artifactsShared(src string, packages []lockfiles.Package) (map[string]strin
 				by[rel] = map[string]bool{}
 			}
 			by[rel][string(k)] = true
+			// the paths of an address: two paths are two different artifacts (the path is read from their fields)
+			u := common.Val(e.URL)
+			if byURL[u] == nil {
+				byURL[u] = map[string]bool{}
+			}
+			byURL[u][rel] = true
 		}
 	}
 	r := map[string]string{}
 	for rel, s := range by {
 		if len(s) > 1 {
 			r[rel] = "path shared by different artifacts of artifacts.lock.yaml: " + rel
+		}
+	}
+	// chapter C14: the same address given by different artifacts (filename a/x.bin and b/x.bin) is refused, as Hermeto
+	// does ("Duplicate download_urls"): the merge of the entries would otherwise keep one path without a word
+	for u, s := range byURL {
+		if len(s) < 2 {
+			continue
+		}
+		for rel := range s {
+			if _, ok := r[rel]; !ok {
+				r[rel] = "address shared by different artifacts of artifacts.lock.yaml: " + u
+			}
+		}
+	}
+	// chapter C14: a path that is also the directory of another (a and a/x.bin) cannot be written; both are refused, the
+	// reason naming the shortest such path, whatever the order of the lockfile
+	dirs := map[string]bool{}
+	for rel := range by {
+		for i := range len(rel) {
+			if rel[i] == '/' {
+				dirs[rel[:i]] = true
+			}
+		}
+	}
+	for rel := range by {
+		var c []string
+		for i := range len(rel) {
+			if rel[i] == '/' && by[rel[:i]] != nil {
+				c = append(c, rel[:i])
+			}
+		}
+		if dirs[rel] {
+			c = append(c, rel)
+		}
+		if len(c) == 0 {
+			continue
+		}
+		sort.Strings(c)
+		if _, ok := r[rel]; !ok {
+			r[rel] = "path is both a file and a directory in artifacts.lock.yaml: " + c[0]
 		}
 	}
 	return r, nil

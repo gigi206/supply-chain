@@ -1,0 +1,78 @@
+== seul
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/outils/sous/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/outils/sous/x.bin:3730 deps/generic/outils/sous/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/outils/sous/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== deux-contenus
+closure : code 0 ; 2 files, 22601 bytes, 2 components, 0 edges, 0 refused
+   fichier files/a/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   fichier files/b/x.bin f0909725a7a2 pkg:generic/x.bin?download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+facade : code 0 
+   deps : deps/files/a/x.bin:3730 deps/files/b/x.bin:18871 deps/generic/a/x.bin:3730 deps/generic/b/x.bin:18871 
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   composant x.bin pkg:generic/x.bin?download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+hermeto : code 0 
+   deps : deps/generic/a/x.bin:3730 deps/generic/b/x.bin:18871 
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   composant x.bin pkg:generic/x.bin?checksum=sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5&download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+== meme-contenu
+closure : code 0 ; 2 files, 7460 bytes, 2 components, 0 edges, 0 refused
+   fichier files/a/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   fichier files/b/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.yarnpkg.com/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/a/x.bin:3730 deps/files/b/x.bin:3730 deps/generic/a/x.bin:3730 deps/generic/b/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.yarnpkg.com/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/a/x.bin:3730 deps/generic/b/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.yarnpkg.com/is-number/-/is-number-7.0.0.tgz
+== meme-url
+closure : code 2 ; 0 files, 0 bytes, 1 components, 0 edges, 1 refused
+   refus address shared by different artifacts of artifacts.lock.yaml: https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 5 2026-12-05 22:22:32 ERROR generic: download address given twice: https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 14 /artifacts.lock.yaml' format is not valid: '('1.0',): Value error, Duplicate download_urls: ['https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz']\n'
+== plat-et-sous
+closure : code 0 ; 2 files, 22601 bytes, 2 components, 0 edges, 0 refused
+   fichier files/a/x.bin f0909725a7a2 pkg:generic/x.bin?download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+   fichier files/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/a/x.bin:18871 deps/files/x.bin:3730 deps/generic/a/x.bin:18871 deps/generic/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   composant x.bin pkg:generic/x.bin?download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+hermeto : code 0 
+   deps : deps/generic/a/x.bin:18871 deps/generic/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   composant x.bin pkg:generic/x.bin?checksum=sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5&download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+== fichier-dossier
+closure : code 2 ; 0 files, 0 bytes, 2 components, 0 edges, 2 refused
+   refus path is both a file and a directory in artifacts.lock.yaml: files/a
+   refus path is both a file and a directory in artifacts.lock.yaml: files/a
+facade : code 5 2026-12-05 22:22:33 ERROR generic: file name is also a directory: a
+hermeto : code 15 2026-12-05 23:22:34,347 ERROR FetchError: Could not download https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   deps : deps/generic/a/x.bin:18871 
+== points
+closure : code 2 ; 0 files, 0 bytes, 2 components, 0 edges, 2 refused
+   refus path shared by different artifacts of artifacts.lock.yaml: files/a/x.bin
+   refus path shared by different artifacts of artifacts.lock.yaml: files/a/x.bin
+facade : code 5 2026-12-05 22:22:34 ERROR generic: file name given twice or empty: a/x.bin
+hermeto : code 14 /artifacts.lock.yaml' format is not valid: '('1.0',): Value error, Duplicate filenames: ['/home/gigi/.cache/supply-chain-argo-l3/remplacant-go/c14-apres-1/out-points-hermeto/deps/generic/a/x.bin']'
+== double-barre
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/a/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/a/x.bin:3730 deps/generic/a/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/a/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== point
+closure : code 1 ; REFUSED: entry without a name or with an unreadable version: generic '' None
+facade : code 5 2026-12-05 22:22:35 ERROR entry without a name or with an unreadable version: generic '' None
+hermeto : code 0 
+   deps : deps/generic:3730 
+   composant generic pkg:generic/generic?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz

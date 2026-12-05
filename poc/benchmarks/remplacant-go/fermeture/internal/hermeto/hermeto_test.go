@@ -405,6 +405,10 @@ func TestGenericNames(t *testing.T) {
 		{maven(".", ""), "given twice or empty"},
 		{maven("./", ""), "given twice or empty"},
 		{url("https://example.org/x.bin", "") + url("https://example.org/x.bin", "y.bin"), "download address given twice"},
+		// chapter C14: a name that is the directory of another, maven names included (Hermeto fails while writing)
+		{url("https://example.org/x.bin", "a") + url("https://example.org/y.bin", "a/x.bin"), "file name is also a directory: a"},
+		{url("https://example.org/y.bin", "a/b/x.bin") + maven("a/b", ""), "file name is also a directory: a/b"},
+		{url("https://example.org/y.bin", "a//b/x.bin") + url("https://example.org/x.bin", "a/b"), "file name is also a directory: a/b"},
 	} {
 		if _, err := names(t, c.body); code(err) != codeRejected || !strings.Contains(err.Error(), c.why) {
 			t.Errorf("%q: %v (code %d), want code %d and %q", c.body, err, code(err), codeRejected, c.why)

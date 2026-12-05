@@ -243,12 +243,19 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   (`?classifier=sources`), as Hermeto writes it, where the oracle drops it.
 - **One deps/ path, several artifacts of artifacts.lock.yaml** (owner's decisions "Tous refusés" and "Refuser les deux",
   05/12/2026; `../cadrage-c13.md`): when artifacts that are not the same (every field read compared) lead to the same path
-  (`files/<name>`, or `maven/<group>/<artifact>/<version>/<file>`), all the entries writing that path are refused before any
+  (`files/<filename>`, or `maven/<group>/<artifact>/<version>/<file>`), all the entries writing that path are refused before any
   download ("path shared by different artifacts of artifacts.lock.yaml"), whatever their contents, and nothing is written
   there. The oracle, like closure before, kept the first download to arrive (eight at a time), so its output changed from run
   to run. A true duplicate is still written once. For a same `filename`, Hermeto and the hermeto front-end refuse the
-  whole lockfile. The native layout keeps only the final name (`files/<name>`), so `a/x.bin` and `b/x.bin` share a path
-  here too, where Hermeto keeps both (`../verdicts-c13.md`, C14).
+  whole lockfile.
+- **Subpath of filename kept** (chapter C14, owner's choice "C14", 05/12/2026; `../cadrage-c14.md`): an artifact by address
+  is written under `files/<filename>`, the filename cleaned (`a//x.bin` is `a/x.bin`) with its subpath, as Hermeto lays it
+  under `deps/generic/`; the oracle keeps only the final name (`fichiers/<name>`), an intended difference. The name and the
+  PURL stay the final name, as for Hermeto, and `closure read` does not show the path. Two more refusals before any download,
+  across the generic packages of the input: one address given by artifacts with different paths ("address shared by
+  different artifacts", Hermeto refuses "Duplicate download_urls"; the read merges such lines, so one refusal may stand for
+  two lines), and a path that is also the directory of another (`a` and `a/x.bin`: "path is both a file and a directory";
+  Hermeto fails while writing). The hermeto front-end refuses the latter too, maven names included, instead of failing.
 - **A path written twice with the same content** (every type): the line of `closure.json` is made under the lock by the first
   writer, every writer adds its PURLs to it, and the address and proof kept are the smallest pair in byte order. The oracle
   keeps those of the first to arrive and can lose the PURLs of a writer arriving just after it (read in its code, not

@@ -426,7 +426,8 @@ func injectCopies(output, source string, ps []lockfiles.Package) ([][2]string, e
 // genericNames gives, for each artifact of the generic lockfiles requested, its path under deps/generic by download address:
 // Hermeto's name (the lockfile's filename, subpath included, or the last name of the address; maven artifacts too).
 // A name that is empty, absolute, holds "..", or is given twice is refused, as Hermeto does (PathOutsideRoot,
-// "Duplicate filenames"). A lockfile the reader refuses is left to the closure, which reports it.
+// "Duplicate filenames"), as is a name that is the directory of another. A lockfile the reader refuses is left to the
+// closure, which reports it.
 func genericNames(source string, pkgs []lockfiles.Package) (map[string]string, error) {
 	r := map[string]string{}
 	seen := map[string]bool{}
@@ -453,6 +454,20 @@ func genericNames(source string, pkgs []lockfiles.Package) (map[string]string, e
 			seen[n] = true
 			r[f.URL] = n
 		}
+	}
+	// chapter C14: a name that is also the directory of another (a and a/x.bin) cannot be laid out under deps/generic;
+	// refused before anything is fetched (Hermeto fails while writing, code 15), the shortest such name given
+	var both []string
+	for n := range seen {
+		for i := range len(n) {
+			if n[i] == '/' && seen[n[:i]] {
+				both = append(both, n[:i])
+			}
+		}
+	}
+	if len(both) > 0 {
+		sort.Strings(both)
+		return nil, fail(codeRejected, "generic: file name is also a directory: %s", both[0])
 	}
 	return r, nil
 }

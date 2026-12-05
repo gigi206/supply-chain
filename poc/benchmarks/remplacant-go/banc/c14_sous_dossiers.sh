@@ -9,7 +9,8 @@
 #   plat-et-sous  : x.bin et a/x.bin, deux contenus ;
 #   fichier-dossier : a et a/x.bin, deux contenus (un fichier et un dossier de même chemin) ;
 #   points        : a/./x.bin et a/x.bin, deux contenus (même chemin une fois nettoyé) ;
-#   double-barre  : a//x.bin seul.
+#   double-barre  : a//x.bin seul ;
+#   point         : filename « . » seul (nom vide une fois nettoyé).
 # Usage : bash c14_sous_dossiers.sh <binaire closure> <exécutable hermeto> <dossier de travail neuf>
 set -u
 B=$1; HM=$2; W=$3
@@ -38,7 +39,8 @@ verrou plat-et-sous x.bin "$NU" "$NS" a/x.bin "$AU" "$AS"
 verrou fichier-dossier a "$NU" "$NS" a/x.bin "$AU" "$AS"
 verrou points a/./x.bin "$NU" "$NS" a/x.bin "$AU" "$AS"
 verrou double-barre a//x.bin "$NU" "$NS"
-for c in seul deux-contenus meme-contenu meme-url plat-et-sous fichier-dossier points double-barre; do
+verrou point . "$NU" "$NS"
+for c in seul deux-contenus meme-contenu meme-url plat-et-sous fichier-dossier points double-barre point; do
   echo "== $c"
   "$B" fetch "$W/$c" "$W/out-$c-closure" '[{"type": "generic"}]' > "$W/$c-closure.log" 2>&1
   echo "closure : code $? ; $(head -1 "$W/$c-closure.log")"

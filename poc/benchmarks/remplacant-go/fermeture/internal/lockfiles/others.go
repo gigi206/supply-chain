@@ -1,6 +1,7 @@
 package lockfiles
 
 import (
+	"path"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -1086,6 +1087,9 @@ func genericArtifact(a *value.Object, strict bool) (common.Entry, error) {
 		if err != nil {
 			return common.Entry{}, err
 		}
+		// the name (and so the PURL) is the final name, as for Hermeto and the oracle; the path under files/ keeps the
+		// subpath, as Hermeto does under deps/generic (chapter C14, an intended difference with the oracle)
+		e.File = path.Clean(fs)
 	default:
 		return common.Entry{}, refusals("artifact of unexpected type: %s", repr(a.Get("type")))
 	}

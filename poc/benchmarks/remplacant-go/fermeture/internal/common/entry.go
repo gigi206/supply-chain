@@ -117,6 +117,7 @@ type Entry struct {
 	Licenses  []string            // part S: declared licenses (read, never guessed)
 	ReadScope bool                // part S: the lockfile says whether the entry is for development
 	Declared  *Declared           // generic closure-1.0: identity, license and scope declared in the lockfile (only the digest is checked)
+	File      string              // generic artifact by address: its path under files/, the filename cleaned, subpath kept (chapter C14)
 }
 
 // Declared is what a closure-1.0 artifacts.lock.yaml declares beyond Hermeto's model. Purl, when set, is the component's PURL as

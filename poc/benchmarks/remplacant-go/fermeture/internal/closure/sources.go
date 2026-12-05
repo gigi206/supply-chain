@@ -389,7 +389,8 @@ func (f *Closure) generic(e common.Entry) (common.Entry, error) {
 }
 
 // genericRel is the deps/ path of a file given by its address (generic type): under conan-sources/, cmake/ or meson/ for the
-// sources of those tools, files/<name> otherwise (artifacts.lock.yaml).
+// sources of those tools, files/<filename> otherwise (artifacts.lock.yaml, subpath kept: chapter C14; the oracle keeps only
+// the final name).
 func genericRel(e common.Entry) string {
 	n := urlName(common.Val(e.URL))
 	switch {
@@ -405,6 +406,9 @@ func genericRel(e common.Entry) string {
 		return "cmake/" + e.Name + "/" + n
 	case common.A(e.Props, "meson"):
 		return "meson/" + e.Name
+	}
+	if e.File != "" {
+		return "files/" + e.File
 	}
 	return "files/" + e.Name
 }

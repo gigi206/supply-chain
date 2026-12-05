@@ -833,6 +833,105 @@ func TestArtifactsShared(t *testing.T) {
 	}
 }
 
+// TestSubdirectories: chapter C14. The subpath of filename is kept under files/ (Hermeto keeps it under deps/generic), the
+// name and PURL stay the final name; one address with several paths, and a path that is also a directory, are refused
+// before any download, whatever the order of the lockfile; closure read does not show the path (compared with the oracle).
+func TestSubdirectories(t *testing.T) {
+	x, y := []byte("x"), []byte("y")
+	sx, sy := digest.SHA256(x), digest.SHA256(y)
+	nu, yu := "https://registry.npmjs.org/x/-/x-1.0.tgz", "https://registry.yarnpkg.com/x/-/x-1.0.tgz"
+	au := "https://repo1.maven.org/maven2/org/example/y/1.0/y-1.0.jar"
+	art := func(name, u, s string) string {
+		return "  - download_url: " + u + "\n    filename: \"" + name + "\"\n    checksum: \"sha256:" + s + "\"\n"
+	}
+	net := falsy{network.New(nil), map[string][]byte{nu: x, yu: x, au: y}}
+	run := func(body string) (*Result, string) {
+		src := filepath.Join(t.TempDir(), "p")
+		os.MkdirAll(src, 0o755)
+		os.WriteFile(filepath.Join(src, "artifacts.lock.yaml"), []byte("metadata:\n  version: \"1.0\"\nartifacts:\n"+body), 0o644)
+		out := filepath.Join(t.TempDir(), "o")
+		r, err := Fetch(src, out, []lockfiles.Package{{Type: "generic", Path: "."}}, Options{Net: net, Date: time.Unix(0, 0)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r, out
+	}
+	for _, c := range []struct {
+		name, one, two string
+		files          []string // paths written under deps/, when nothing is refused
+		reason         string   // the reason of every refusal, when the artifacts are refused
+	}{
+		{"alone", art("outils/sous/x.bin", nu, sx), "", []string{"files/outils/sous/x.bin"}, ""},
+		{"double slash", art("a//x.bin", nu, sx), "", []string{"files/a/x.bin"}, ""},
+		{"two contents", art("a/x.bin", nu, sx), art("b/x.bin", au, sy), []string{"files/a/x.bin", "files/b/x.bin"}, ""},
+		{"one content, two addresses", art("a/x.bin", nu, sx), art("b/x.bin", yu, sx), []string{"files/a/x.bin", "files/b/x.bin"}, ""},
+		{"flat and under", art("x.bin", nu, sx), art("a/x.bin", au, sy), []string{"files/a/x.bin", "files/x.bin"}, ""},
+		{"true duplicate", art("a/x.bin", nu, sx), art("a/x.bin", nu, sx), []string{"files/a/x.bin"}, ""},
+		{"one address, two paths", art("a/x.bin", nu, sx), art("b/x.bin", nu, sx), nil, "address shared by different artifacts of artifacts.lock.yaml: " + nu},
+		{"file and directory", art("a", nu, sx), art("a/x.bin", au, sy), nil, "path is both a file and a directory in artifacts.lock.yaml: files/a"},
+		{"dot segment", art("a/./x.bin", nu, sx), art("a/x.bin", au, sy), nil, "path shared by different artifacts of artifacts.lock.yaml: files/a/x.bin"},
+	} {
+		var outs []string
+		for _, body := range []string{c.one + c.two, c.two + c.one} {
+			r, out := run(body)
+			var reasons, paths, purls []string
+			for _, x := range r.F.Refusal {
+				reasons = append(reasons, x.Reason)
+			}
+			for _, f := range r.F.Files {
+				paths = append(paths, f.Path)
+				purls = append(purls, f.Purls...)
+			}
+			sort.Strings(paths)
+			if c.reason == "" {
+				if len(reasons) != 0 || !reflect.DeepEqual(paths, c.files) {
+					t.Errorf("%s: refusals %q, files %q", c.name, reasons, paths)
+				}
+				for _, p := range purls {
+					if !strings.HasPrefix(p, "pkg:generic/x.bin?") {
+						t.Errorf("%s: PURL %s", c.name, p)
+					}
+				}
+				for _, p := range c.files {
+					if _, err := os.Stat(filepath.Join(out, "deps", filepath.FromSlash(p))); err != nil {
+						t.Errorf("%s: %v", c.name, err)
+					}
+				}
+			} else {
+				if len(reasons) == 0 || len(paths) != 0 {
+					t.Errorf("%s: refusals %q, files %q", c.name, reasons, paths)
+				}
+				for _, s := range reasons {
+					if s != c.reason {
+						t.Errorf("%s: reason %q", c.name, s)
+					}
+				}
+				if es, _ := os.ReadDir(filepath.Join(out, "deps", "files")); len(es) != 0 {
+					t.Errorf("%s: written under deps/files: %d", c.name, len(es))
+				}
+			}
+			j, _ := os.ReadFile(filepath.Join(out, "closure.json"))
+			bom, _ := os.ReadFile(filepath.Join(out, "bom.json"))
+			outs = append(outs, string(j)+string(bom))
+		}
+		if outs[0] != outs[1] {
+			t.Errorf("%s: closure.json or bom.json depends on the order of the lockfile:\n%s\n----\n%s", c.name, outs[0], outs[1])
+		}
+	}
+	// closure read: the name is the final name and the path is not shown (the output is compared with the oracle's)
+	src := filepath.Join(t.TempDir(), "p")
+	os.MkdirAll(src, 0o755)
+	os.WriteFile(filepath.Join(src, "artifacts.lock.yaml"), []byte("metadata:\n  version: \"1.0\"\nartifacts:\n"+art("a/x.bin", nu, sx)), 0o644)
+	l, err := lockfiles.Readers["generic"](src, ".", lockfiles.Options{})
+	if err != nil || len(l.Entries) != 1 || l.Entries[0].Name != "x.bin" || l.Entries[0].File != "a/x.bin" {
+		t.Fatalf("read: %v %+v", err, l.Entries)
+	}
+	j, _ := json.Marshal(lockfiles.EntryJSON(l.Entries[0]))
+	if strings.Contains(string(j), "a/x.bin") {
+		t.Errorf("closure read shows the path: %s", j)
+	}
+}
+
 // TestWriteConcurrent: chapter C13, lot A. Eight writers of the same content, each with its own address and PURL, run at once,
 // many times: the line of Files always carries the eight PURLs and the smallest address.
 func TestWriteConcurrent(t *testing.T) {
