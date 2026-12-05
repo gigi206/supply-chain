@@ -9,11 +9,17 @@ Binaire `40121c65` (commit `0b1e6c65` pour le code, celui des rejeux 17 et 18 ; 
 dossier du rejeu 18, qui sera effacé avant le prochain rejeu ; il se reconstruit depuis `c6e1e9e5` par la commande de
 construction de [banc/rejeu_final.sh](banc/rejeu_final.sh). Hermeto 0.64.0 (`~/.cache/supply-chain-poc/outils/hermeto`).
 
+*Correction du 2026-12-05 (retouche avant présentation)* : `0b1e6c65` est le commit du binaire `807ee710` (rejeu 17). `40121c65`
+est construit depuis l'arbre de `9cc4c582`, celui du rejeu 18 (`4689488b`). `git diff 4689488b HEAD -- fermeture` est vide :
+il se reconstruit depuis tout commit de cette branche jusqu'à `12a72a65`.
+
 Bancs, avec réseau :
 - [banc/generic_sbom.sh](banc/generic_sbom.sh), sortie [resultats/generic-sbom-avant.txt](resultats/generic-sbom-avant.txt), de
-  19:54:56Z à 19:55:11Z. Le dossier `generic-sbom-5` est gardé : il sert de référence au `cmp` de la mesure d'après.
+  20:00:02Z à 20:00:25Z. Le dossier `generic-sbom-7` est gardé : il sert de référence au `cmp` de la mesure d'après.
+  - **Témoin du `cmp`** : le même binaire, rejoué dans un dossier neuf, donne des `bom.json` natifs identiques (`cmp`) à ceux du
+    passage précédent, pour les 9 cas acceptés communs. G4 est donc jugeable.
 - [banc/alterations_generic.py](banc/alterations_generic.py), sortie
-  [resultats/generic-alterations.txt](resultats/generic-alterations.txt), de 19:55:51Z à 19:55:55Z. Même suite aléatoire que le
+  [resultats/generic-alterations.txt](resultats/generic-alterations.txt), de 20:00:48Z à 20:00:52Z. Même suite aléatoire que le
   banc des lecteurs, 60 altérations par cas.
 
 Les sorties du banc contiennent des dates SPDX qui changent à chaque passage. Les comparaisons d'avant et d'après portent sur les
@@ -49,9 +55,12 @@ déclarer : c'est l'objection « on ne peut pas ajouter de version à généric 
 | C4 | **Clé `artifacts` mal écrite** (`artifcts`) : closure lit 0 entrée et rend le code 0, avec une fermeture et un SBOM vides ; l'oracle rend aussi une liste vide. Hermeto refuse (code 14, `('1.0', 'artifacts'): Field required`) | mesuré |
 | C5 | **Champ inconnu** (`version` sur un artefact) : closure et l'oracle l'ignorent. Hermeto refuse (code 14, `Extra inputs are not permitted`) : tous ses modèles generic portent `extra="forbid"` (lu) | mesuré |
 | C6 | **Clé `lockfile`** de l'entrée JSON : Hermeto la suit. La façade refuse (code 8, `only the default lockfile`), le natif aussi (`missing file`) | mesuré |
-| C7 | **Version 1.1** : acceptée par closure et l'oracle, absente des modèles de Hermeto (`1.0` et `2.0`, lu) | lu |
+| C7 | **Version 1.1** : acceptée par closure et l'oracle, absente des modèles de Hermeto (`1.0` et `2.0`, lu). **Version inconnue** (`closure-1.0`) : refusée par closure (code 1), la façade (code 5), l'oracle (« version non prévue ») et Hermeto (code 14, « does not match any of the expected tags ») | 1.1 lu ; version inconnue mesurée |
 | C8 | **`auth`** (v2.0) : ignoré par closure et l'oracle, le téléchargement part sans identifiants. Trois cas du corpus en portent | lu, cas comptés |
 | C9 | **Usage en service** : aucune tâche ne passe le type `generic` (`git grep` hors `poc/benchmarks`, à `52b0aecc` pour la principale et `e3f95f62` pour cette branche ; les autres branches ne sont pas lues) | lu |
+| C10 | **`filename` avec un sous-chemin** (`outils/is-number.tgz`) : Hermeto range `deps/generic/outils/is-number.tgz` (le `filename` est un sous-chemin de `deps/generic`, `models.py` l. 157). closure ne garde que le dernier nom : `deps/files/is-number.tgz`, et la façade `deps/generic/is-number.tgz` | mesuré |
+| C11 | **Deux artefacts de même `filename`** : Hermeto refuse (code 14, « Duplicate filenames », `models.py` l. 360 à 372). closure refuse déjà deux archives par adresse (code 2, « two contents for files/x.bin »). Il accepte une archive et un jar maven de même `filename`, car il ignore le `filename` maven | mesuré |
+| C12 | **`filename` maven qui sort du dossier** (`../ant.jar`) : Hermeto refuse (code 3, `PathOutsideRoot`). closure l'accepte, puisqu'il ignore ce champ | mesuré |
 
 **Bornes sur les altérations** (8 cas, 480 altérations, dont 101 acceptées par closure) :
 
@@ -61,6 +70,7 @@ déclarer : c'est l'objection « on ne peut pas ajouter de version à généric 
 | refus de toute clé hors du modèle de Hermeto | 0 | **17** : ces 15 clés `artifacts` mal écrites, une clé `metedata` à côté d'une vraie `metadata`, une clé altérée sous `auth` |
 | un PURL qui porte le classifier | 0 | 0 (aucun classifier non vide) |
 | verrous en version 1.1 | 0 | 0 |
+| textes qui contiennent `closure-` (préfixe candidat, option (c)) | 0 | 0, sur les 480 textes, lus ou non |
 
 `metedata` n'est pas un second trou : le verrou altéré garde aussi sa clé `metadata`.
 
@@ -68,9 +78,26 @@ déclarer : c'est l'objection « on ne peut pas ajouter de version à généric 
 
 ### Volet 1 : « comme Hermeto », dans la façade seulement
 
-**Règle** : la façade range aussi les artefacts maven du verrou generic sous `deps/generic/<filename>`, en lien dur vers le
-fichier vérifié, comme elle le fait déjà pour les archives par adresse. Le nom est le `filename` du verrou ; à défaut, celui de
-l'adresse.
+**Règle** : la façade range chaque artefact du verrou generic, par adresse ou maven, sous `deps/generic/<nom>`, en lien dur
+vers le fichier vérifié.
+- **Le nom** est celui de Hermeto :
+  - le `filename` du verrou, sous-chemin compris (C10) ;
+  - à défaut, pour une archive par adresse, le dernier nom de l'adresse ;
+  - pour un jar maven, `<artifact_id>-<version>[-<classifier>].<type>`.
+- **Trajet du nom** : la façade relit elle-même `artifacts.lock.yaml`, déjà confiné aux sources. Elle apparie chaque artefact au
+  fichier de `closure.json` qui porte la même adresse : l'adresse de téléchargement, ou celle que le lecteur assemble pour maven.
+  La somme du fichier est contrôlée contre `closure.json`, comme aujourd'hui.
+  - Le lecteur, `closure read`, `closure.json` et les `bom.json` ne changent pas.
+  - Le volet ne touche donc ni le banc des lecteurs ni la pièce R.
+- **Confinement**, refusé par la façade, comme Hermeto (C12) :
+  - un nom vide ou absolu ;
+  - un nom qui contient `..` ;
+  - un nom qui ne reste pas sous `deps/generic`.
+- **Collision**, refusée par la façade, comme Hermeto (C11) : deux artefacts qui donnent le même nom.
+- **Refus dans la façade seulement** : elle n'est pas comparée à l'oracle, donc aucun écart. Le natif garde son comportement :
+  il ignore le `filename` maven et garde le dernier nom pour les archives.
+- **Ce qui change pour les archives par adresse** : seul le cas du sous-chemin (C10). `deps/generic/outils/is-number.tgz`
+  remplace `deps/generic/is-number.tgz`.
 
 **Banc** : [banc/konflux_generic.sh](banc/konflux_generic.sh) gagne le scénario `generic_e2e_maven`, avec la même méthode :
 somme de chaque fichier de `deps/generic/` dans un conteneur sans réseau (image `node:24`, déjà utilisée, aucune image nouvelle).
@@ -103,6 +130,11 @@ licence et portée.
 
 **Classifier (C3)** : dans ce volet. Un artefact maven dont le classifier n'est pas vide le porte en qualificatif du PURL, comme
 Hermeto. La borne est 0 sur le corpus et les altérations.
+- **Exception à l'additif** : ce point change le `bom.json` sans champ nouveau, pour les seuls verrous qui ont un classifier non
+  vide. Ce sont les cas `classifier` et `sources` du banc.
+- **Prédiction** : `sources` passe à `pkg:maven/org.apache.ant/ant@1.10.14?classifier=sources`. Dans `classifier`, les deux PURL
+  de base deviennent différents : la collision disparaît, et `file_name=` aussi. Le jar principal garde
+  `pkg:maven/org.apache.ant/ant@1.10.14`.
 
 **Seuil** : la base de Grype n'est plus sur le poste. Sans accord pour la télécharger, le seuil s'écrit : « la forme écrite est
 égale aux formes mesurées le 27/11 » (type `library`, version, puis PURL typé ou CPE), sur deux témoins repris du 27/11 :
@@ -126,6 +158,18 @@ Avec la base, il s'écrirait : « les avis du 27/11 remontent ».
 Prix commun du repli perdu, en (a) et (c) : aucune tâche ne passe `generic` aujourd'hui (C9). Le prix vaut pour les verrous qui
 utilisent le format étendu, pas pour les autres.
 
+**Recommandation (conseiller, puis session) : (c).**
+- **Contre (b)** : le repli gardé rend le SBOM de Hermeto, de type `file`, que Grype ne lit pas. Il sauve le téléchargement, pas
+  l'objet du chapitre, et il demande de tenir deux fichiers d'accord.
+- **Contre (a)** : elle impose de refuser les clés inconnues en 1.0 à 2.0, soit jusqu'à 17 écarts avec l'oracle.
+- **Prix de (c)** : le repli est perdu pour les seuls verrous étendus, alors qu'aucune tâche ne passe `generic` (C9). C'est à
+  revoir si une tâche en service le prenait.
+- **Mesures faites pour la tenir** :
+  - Hermeto refuse une version inconnue (C7, code 14) ;
+  - l'oracle et closure la refusent aussi ;
+  - aucun des 480 textes altérés ne contient `closure-`.
+- **Valeur proposée** : `closure-1.0`.
+
 Les prédictions du volet 2 s'écriront dans un additif, une fois l'emplacement choisi.
 
 ### Volet 3 : `artifacts` obligatoire
@@ -144,11 +188,11 @@ refuse pour cette raison. C'est un nouveau choix de session : la catégorie vali
 | N° | Prédiction |
 |---|---|
 | G1 | `konflux_generic.sh`, `generic_e2e_maven` : prefetch code 0. Dans le conteneur sans réseau, `deps/generic/` porte `ant.jar` et `ant-launcher.jar`, et leurs sommes sont celles du verrou. `generic_e2e` reste inchangé |
-| G2 | `generic_sbom.sh`, façade : `maven`, `classifier` et `sources` portent `deps/generic/<filename>` en plus de `deps/maven/…`. Les autres cas ont les mêmes rangements qu'avant |
-| G3 | `generic_sbom.sh`, `faute` : closure et la façade refusent, avec un code non nul et un message qui nomme `artifacts`. Les autres cas rendent les mêmes codes qu'avant |
-| G4 | `bom.json` natifs des cas acceptés de `generic_sbom.sh` : identiques à la référence `generic-sbom-5` (`cmp`), hors `faute` |
+| G2 | `generic_sbom.sh`, façade :<br>- `maven`, `classifier` et `sources` portent `deps/generic/<filename>` (`ant.jar`, `ant-launcher.jar`, `ant-sources.jar`) en plus de `deps/maven/…` ;<br>- `sous-dossier` porte `deps/generic/outils/is-number.tgz` au lieu de `deps/generic/is-number.tgz` ;<br>- `doublon` (code 14 chez Hermeto) et `maven-hors` (code 3) sont refusés par la façade, avec un code non nul ;<br>- `doublon-url` garde son code 5.<br>Les autres cas ont les mêmes rangements et les mêmes codes qu'avant |
+| G3 | `generic_sbom.sh`, `faute` : closure et la façade refusent, avec un code non nul et un message qui nomme `artifacts`. Le natif rend les mêmes codes qu'avant pour les autres cas, `doublon` et `maven-hors` compris |
+| G4 | `bom.json` natifs des cas acceptés de `generic_sbom.sh` : identiques à la référence `generic-sbom-7` (`cmp`), hors `faute` |
 | G5 | Banc des lecteurs, sans altération : 0 écart voulu nouveau, 0 ÉCART. Avec altérations : **exactement 15** écarts voulus « artifacts absente », 0 ÉCART ; les 19 écarts voulus du dev local restent 19 |
-| G6 | Tests Go : un test vérifie le refus (clé absente, nulle, chaîne, nombre) et l'admission de `artifacts: []` ; un test de la façade vérifie `deps/generic/<filename>` pour un artefact maven. Les tests existants passent sans retouche |
+| G6 | Tests Go :<br>- un test vérifie le refus de `artifacts` absente, nulle, chaîne ou nombre, et l'admission de `artifacts: []` ;<br>- un test de la façade vérifie le nom sous `deps/generic/` : `filename` maven, nom par défaut maven, sous-chemin ;<br>- il vérifie aussi les refus : nom vide, absolu, avec `..`, collision.<br>Les tests existants passent sans retouche |
 | G7 | Rejeu final : aucun KO, pièce R à 43 sur 43 (ses trois cas generic ont tous `artifacts`) |
 
 ## Limites connues avant code

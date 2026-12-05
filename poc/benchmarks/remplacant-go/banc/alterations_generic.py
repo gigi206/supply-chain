@@ -4,7 +4,8 @@ hors du modèle de Hermeto 0.64.0 (models.py, extra="forbid" : lu). Chacune devi
 inconnues, puisque l'oracle les ignore. Compte aussi les verrous lus en version 1.1 (acceptée par l'oracle, pas par Hermeto)
 et ceux qui portent auth (ignoré par closure et par l'oracle). Borne aussi « artifacts obligatoire » : lectures acceptées sans clé
 artifacts (ou avec artifacts nul), et lectures acceptées à 0 entrée. Le texte des lectures acceptées sans clé metadata est affiché. Compte enfin les lectures acceptées dont un artefact maven porte
-un classifier non vide (seules celles-là changeraient si le PURL portait le classifier).
+un classifier non vide (seules celles-là changeraient si le PURL portait le classifier), et les textes (lus ou non) qui contiennent
+« closure- », préfixe candidat d'une version du format étendu.
 
 Usage : python3 -I alterations_generic.py <binaire closure> <N> <dossier de travail neuf>"""
 import collections
@@ -62,6 +63,8 @@ def lire(d):
 
 
 def examiner(d, ou, compte, cles):
+    if "closure-" in (d / "artifacts.lock.yaml").read_text(encoding="utf-8", errors="replace"):
+        compte[(ou, "textes qui contiennent closure-")] += 1
     nb = lire(d)
     if nb is None:
         compte[(ou, "refusées par closure")] += 1
