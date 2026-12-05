@@ -115,3 +115,5 @@ Après la relecture du conseiller (après `53d383ee`, avant le banc), le script 
   - après la relecture du conseiller (après `871187a1`), l'admission des quatre formes de pods (V0 compris) est vérifiée par `kubectl create --dry-run=server` **avant toute création**. Au premier refus, rien n'est créé ;
   - la sortie de la construction est montée sur le PVC, sous-chemin `image`, comme dans la pipeline (et non plus sur un `emptyDir` sous Kata, dont le support pour 985 Mo n'est pas mesuré) ; `image.tar` est effacé avant le retrait du pod ;
   - un mode `banc-reprises N` borne les reprises aux arrêts **avant le démarrage** du script de construction de `essai-aa-v` (refus d'admission à la création, pod non prêt). Chaque reprise rejoue le prefetch, et donc les requêtes vers `snapshot.debian.org`.
+
+**Réponse sur la relance** : « Relancer, 2 reprises (Reco.) », à 2026-12-05T20:51:44Z (heure du résultat de la question dans le journal de la session). Lancement par `banc-reprises 2`.
