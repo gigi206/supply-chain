@@ -68,3 +68,4 @@ auto-amorçage C2 envoi 2 préparé	2026-12-05T23:01:00Z	après la relecture du 
 auto-amorçage C2 réponse 2	2026-12-05T23:04:18Z	« Signer et pousser (Reco.) » (heure lue dans le journal de la session)
 auto-amorçage C2 script complété	2026-12-05T23:06:04Z	repetition, signer, bundles ajoutés ; repetition jouée sans la clé sur la paire actuelle : conforme (vérification, copie altérée refusée, comparaisons, Zot jetable 4dac0609 et ee7e49ac deux fois)
 auto-amorçage C2 script retouché	2026-12-05T23:08:53Z	après la relecture du conseiller (après b3cec6c6, avant la signature) : première poussée égale au prédit en arrêt fermé, C2-16 par JSON normalisé entier et structure, catalogue non vide exigé, tkn sign sans entrée ; repetition rejouée (passage 2) conforme
+auto-amorçage C2 signer	2026-12-05T23:08:55Z	c2-taches.sh signer, HEAD 542dbdd3 (heure de l'en-tête du journal) : deux signatures, C2-14 à C2-18 et C2-27 conformes, bundles prédits 0af5fd86 et 4a50d537
