@@ -267,3 +267,5 @@ Lecture locale seulement : dépôt, journaux archivés et config gardée par J3 
 **Portée** : la réponse ne vaut que la préparation à sec. Ni requête externe, ni accord d'hôte, ni téléchargement, ni verdict.
 
 **Recommandation** : la recherche de l'amont, relue par le conseiller **avant l'écriture** : chacune de ses issues mène à un choix différent, et elle garde l'amorçage croisé comme plan de sortie.
+
+**Réponse du propriétaire à la question 8** : « Rechercher l'amont (Reco.) », verbatim, reçue à 2026-12-05T12:18:19Z (heure du résultat de la question dans le journal de la session, tronquée à la seconde). Pour la préparation à sec seulement : le jalon J4 sera écrit et prédit, puis ses hôtes demandés par un accord nommé à part. Ni requête, ni téléchargement, ni verdict.
