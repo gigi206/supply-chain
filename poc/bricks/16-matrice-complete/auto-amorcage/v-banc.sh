@@ -16,7 +16,12 @@
 #               auditeur) ; pods et PVC retirés à la fin, même en cas d'échec. Corrigé après la relecture du conseiller (après
 #               53d383ee, avant le banc).
 # Arrêt fermé si prefetch ou preparer échoue : rien n'est repris. Rien n'est signé ni écrit dans Zot ; aucune VM n'est touchée.
+# Passage 1 (20:45:51Z) arrêté à l'admission (limites-obligatoires) : ressources par défaut de Tekton posées sur prefetch et
+# preparer ; puis, après la relecture du conseiller (après 871187a1) : admission de toutes les formes de pods vérifiée par
+# dry-run serveur avant toute création, sortie de la construction sur le PVC (sous-chemin image, comme la pipeline, image.tar
+# effacé avant le retrait), mode banc-reprises N (reprises bornées aux arrêts avant la construction de essai-aa-v).
 # Usage (racine du dépôt) : DISTRO=rke2 mise exec -- bash poc/bricks/16-matrice-complete/auto-amorcage/v-banc.sh <étape>
+#   étapes : prealables, banc, banc-reprises 0|1|2
 #   (journal : v-banc-<étape>.log ; refuse de tourner si le journal existe : le renommer en -passageN.log avant de repasser)
 set -euo pipefail
 export LC_ALL=C
@@ -160,8 +165,8 @@ rapatrier() { # pod chemin-pod fichier-hôte : copie par exec, sha256 et taille 
   mesure "transfert de $2" "$nh $sh" "$np $sp"
 }
 
-pod_prefetch() {
-  local p=essai-aa-prefetch r
+json_prefetch() { # forme du pod de prefetch dans $T/pod-prefetch.json
+  local p=essai-aa-prefetch
   base_pod "$p" prefetch-deb | jq --arg i "$GRAINE" --rawfile s "$T/prefetch.sh" --slurpfile e "$T/env-prefetch.json" --arg c "$PVC" --argjson r "$DEFAUTS" '
     {runAsUser: 65532, runAsGroup: 65532, runAsNonRoot: true, allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}} as $sc
     | [{name: "tmp", mountPath: "/tmp"}, {name: "sortie", mountPath: "/workspace/sortie"}, {name: "resultats", mountPath: "/resultats"}] as $vm
@@ -170,6 +175,39 @@ pod_prefetch() {
       initContainers: [{name: "prefetch", image: $i, command: ["/bin/sh", "-c", $s], env: $e[0], securityContext: $sc, volumeMounts: $vm, resources: $r}],
       containers: [{name: "resultat", image: $i, securityContext: $sc, volumeMounts: $vm, resources: $r,
         command: ["/bin/sh", "-c", "set -eu; echo \"résultat INSTANTANE_ARTIFACT_INPUTS : $(cat /resultats/INSTANTANE_ARTIFACT_INPUTS)\"; cd /workspace/sortie/miroir; echo \"miroir : $(find . -type f | wc -l) fichiers, $(du -sb . | cut -f1) octets\""]}]}' > "$T/pod-prefetch.json"
+}
+
+json_preparer() { # forme du pod de preparer dans $T/pod-preparer.json
+  local p=essai-aa-preparer
+  base_pod "$p" preparer-builder | jq --arg i "$OUTILS_IMG" --rawfile s "$T/preparer.sh" --slurpfile e "$T/env-preparer.json" --arg c "$PVC" --argjson r "$DEFAUTS" '
+    {runAsUser: 65532, runAsNonRoot: true, allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}} as $sc
+    | [{name: "ca-poc", mountPath: "/etc/ca-poc", readOnly: true}, {name: "tmp", mountPath: "/tmp"},
+       {name: "sortie", mountPath: "/workspace/sortie"}, {name: "resultats", mountPath: "/resultats"}] as $vm
+    | .spec += {securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: "RuntimeDefault"}},
+      volumes: [{name: "ca-poc", configMap: {name: "ca-poc"}}, {name: "tmp", emptyDir: {}}, {name: "sortie", persistentVolumeClaim: {claimName: $c}}, {name: "resultats", emptyDir: {}}],
+      initContainers: [{name: "tirer", image: $i, command: ["/busybox/sh", "-c", $s], env: $e[0], securityContext: $sc, volumeMounts: $vm, resources: $r}],
+      containers: [{name: "resultat", image: $i, securityContext: $sc, volumeMounts: $vm, resources: $r,
+        command: ["/busybox/sh", "-c", "set -eu; echo \"résultat GO_ARCHIVE_ARTIFACT_INPUTS : $(cat /resultats/GO_ARCHIVE_ARTIFACT_INPUTS)\"; cd /workspace/sortie/go; for f in *; do echo \"go/$f : $(wc -c < \"$f\") octets, sha256 $(sha256sum \"$f\" | cut -c1-64)\"; done"]}]}' > "$T/pod-preparer.json"
+}
+
+json_construire() { # nom image fichier : forme du pod de construction ; sortie sur le PVC, sous-chemin image, comme la pipeline
+  local p=$1
+  base_pod "$p" construire-builder | jq --arg i "$2" --slurpfile e "$T/env-construire.json" --arg c "$PVC" --argjson l "$LIMITES" '
+    {privileged: true, allowPrivilegeEscalation: true, runAsUser: 0, runAsNonRoot: false} as $sc
+    | .spec += {runtimeClassName: "kata", securityContext: {seccompProfile: {type: "RuntimeDefault"}},
+      volumes: [{name: "w", emptyDir: {medium: "Memory", sizeLimit: "4Gi"}},
+        {name: "pvc", persistentVolumeClaim: {claimName: $c}}, {name: "resultats", emptyDir: {}}],
+      containers: [{name: "essai", image: $i, command: ["sleep", "3600"], env: $e[0], securityContext: $sc,
+        resources: {requests: $l, limits: $l},
+        volumeMounts: [{name: "w", mountPath: "/w"},
+          {name: "pvc", mountPath: "/workspace/entrees", subPath: "miroir", readOnly: true},
+          {name: "pvc", mountPath: "/workspace/go", subPath: "go", readOnly: true},
+          {name: "pvc", mountPath: "/workspace/sortie", subPath: "image"}, {name: "resultats", mountPath: "/resultats"}]}]}' > "$3"
+}
+
+pod_prefetch() {
+  local p=essai-aa-prefetch r
+  json_prefetch
   kubectl create -f "$T/pod-prefetch.json" < /dev/null > /dev/null
   echo "## pod $p créé à $(date -u +%H:%M:%S) (image graine, runc, étiquette tekton.dev/task=prefetch-deb)"
   r=$(attendre_fin "$p" 450)
@@ -182,15 +220,7 @@ pod_prefetch() {
 
 pod_preparer() {
   local p=essai-aa-preparer r
-  base_pod "$p" preparer-builder | jq --arg i "$OUTILS_IMG" --rawfile s "$T/preparer.sh" --slurpfile e "$T/env-preparer.json" --arg c "$PVC" --argjson r "$DEFAUTS" '
-    {runAsUser: 65532, runAsNonRoot: true, allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}} as $sc
-    | [{name: "ca-poc", mountPath: "/etc/ca-poc", readOnly: true}, {name: "tmp", mountPath: "/tmp"},
-       {name: "sortie", mountPath: "/workspace/sortie"}, {name: "resultats", mountPath: "/resultats"}] as $vm
-    | .spec += {securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: "RuntimeDefault"}},
-      volumes: [{name: "ca-poc", configMap: {name: "ca-poc"}}, {name: "tmp", emptyDir: {}}, {name: "sortie", persistentVolumeClaim: {claimName: $c}}, {name: "resultats", emptyDir: {}}],
-      initContainers: [{name: "tirer", image: $i, command: ["/busybox/sh", "-c", $s], env: $e[0], securityContext: $sc, volumeMounts: $vm, resources: $r}],
-      containers: [{name: "resultat", image: $i, securityContext: $sc, volumeMounts: $vm, resources: $r,
-        command: ["/busybox/sh", "-c", "set -eu; echo \"résultat GO_ARCHIVE_ARTIFACT_INPUTS : $(cat /resultats/GO_ARCHIVE_ARTIFACT_INPUTS)\"; cd /workspace/sortie/go; for f in *; do echo \"go/$f : $(wc -c < \"$f\") octets, sha256 $(sha256sum \"$f\" | cut -c1-64)\"; done"]}]}' > "$T/pod-preparer.json"
+  json_preparer
   kubectl create -f "$T/pod-preparer.json" < /dev/null > /dev/null
   echo "## pod $p créé à $(date -u +%H:%M:%S) (image de la tâche, runc, étiquette tekton.dev/task=preparer-builder)"
   r=$(attendre_fin "$p" 450)
@@ -204,17 +234,7 @@ pod_construire() { # nom image : script de construire-builder en entier ; manife
   # journaux de /w, relevé des couches et dpkg/status rapatriés (sha256 contrôlé) et compte Loki lu avant le retrait
   local p=$1 x=$T/$1 rc=0 m f
   rm -rf "$x"; mkdir -p "$x"
-  base_pod "$p" construire-builder | jq --arg i "$2" --slurpfile e "$T/env-construire.json" --arg c "$PVC" --argjson l "$LIMITES" '
-    {privileged: true, allowPrivilegeEscalation: true, runAsUser: 0, runAsNonRoot: false} as $sc
-    | .spec += {runtimeClassName: "kata", securityContext: {seccompProfile: {type: "RuntimeDefault"}},
-      volumes: [{name: "w", emptyDir: {medium: "Memory", sizeLimit: "4Gi"}},
-        {name: "pvc", persistentVolumeClaim: {claimName: $c}}, {name: "sortie", emptyDir: {}}, {name: "resultats", emptyDir: {}}],
-      containers: [{name: "essai", image: $i, command: ["sleep", "3600"], env: $e[0], securityContext: $sc,
-        resources: {requests: $l, limits: $l},
-        volumeMounts: [{name: "w", mountPath: "/w"},
-          {name: "pvc", mountPath: "/workspace/entrees", subPath: "miroir", readOnly: true},
-          {name: "pvc", mountPath: "/workspace/go", subPath: "go", readOnly: true},
-          {name: "sortie", mountPath: "/workspace/sortie"}, {name: "resultats", mountPath: "/resultats"}]}]}' > "$x/pod.json"
+  json_construire "$p" "$2" "$x/pod.json"
   kubectl create -f "$x/pod.json" < /dev/null > /dev/null
   echo "## pod $p créé à $(date -u +%H:%M:%S) (image ${2##*/}, Kata, étiquette tekton.dev/task=construire-builder)"
   kubectl wait -n "$NS" "pod/$p" --for=condition=Ready --timeout=900s < /dev/null > /dev/null \
@@ -246,6 +266,7 @@ pod_construire() { # nom image : script de construire-builder en entier ; manife
   rapatrier "$p" /w/rel/status-intérieur "$x/status-intérieur"
   echo "relevé de $p : $(grep -vc '^#' "$x/releve.tsv" 2> /dev/null || true) membres"
   printf '%s' "$(loki_pod "$p")" > "$x/loki"
+  kubectl exec -n "$NS" "$p" -- rm -f /workspace/sortie/image.tar < /dev/null 2> /dev/null && echo "image.tar effacé du PVC (sous-chemin image)" || echo "W: image.tar non effacé"
   echo "lignes de $p dans Loki avant le retrait : $(cat "$x/loki")"
   kubectl delete pod -n "$NS" "$p" --wait=true --timeout=300s < /dev/null > /dev/null && echo "pod $p retiré à $(date -u +%H:%M:%S)"
 }
@@ -292,6 +313,14 @@ etape_banc() {
   echo "rendu refait : $(grep -c '^OK' "$T/rendre.log") contrôles OK"
   for p in $PODS; do ! pod_existe "$p" || { echo "KO   pod $p déjà présent : rien n'est créé" >&2; exit 1; }; done
   [ -z "$(kubectl get pvc -n "$NS" "$PVC" --ignore-not-found -o name < /dev/null)" ] || { echo "KO   PVC $PVC déjà présent : rien n'est créé" >&2; exit 1; }
+  attendu "ressources par défaut de Tekton lues (limites cpu et mémoire)" "$(jq -r '[.limits.cpu, .limits.memory] | map(select(. != null)) | length' <<< "$DEFAUTS")" 2
+  json_prefetch; json_preparer; mkdir -p "$T/formes"
+  json_construire essai-aa-v "$GRAINE" "$T/formes/essai-aa-v.json"; json_construire essai-aa-v0 "$AMORCE" "$T/formes/essai-aa-v0.json"
+  for f in "$T/pod-prefetch.json" "$T/pod-preparer.json" "$T/formes/essai-aa-v.json" "$T/formes/essai-aa-v0.json"; do
+    kubectl create --dry-run=server -f "$f" < /dev/null > "$T/dry.out" 2>&1 \
+      && echo "OK   admission (dry-run serveur) : $(jq -r .metadata.name "$f")" \
+      || { echo "KO   admission refusée (dry-run serveur, rien n'est créé) : $(jq -r .metadata.name "$f") : $(head -c 400 "$T/dry.out")" >&2; exit 1; }
+  done
   kubectl get taskruns,pipelineruns -n "$NS" -o name < /dev/null | sort > "$T/runs-avant.txt"
   trap retirer EXIT
   jq -n --arg n "$PVC" '{apiVersion: "v1", kind: "PersistentVolumeClaim", metadata: {name: $n, namespace: "builds", labels: {"essai": "auto-amorcage-v"}},
@@ -338,5 +367,25 @@ case $e in
       "etape_$e"
       echo "# fin, $(date -u +%Y-%m-%dT%H:%M:%SZ)"; } 2>&1 | sed "s#$HOME#~#g" | tee "$j"
     exit "${PIPESTATUS[0]}" ;;
-  *) echo "usage : $0 prealables|banc" >&2; exit 2 ;;
+  banc-reprises)
+    # banc, puis au plus N reprises (accord du propriétaire), seulement si le passage s'est arrêté AVANT le démarrage du script
+    # de construction de essai-aa-v, sur un refus d'admission ou un pod non prêt ; jamais après un résultat de V. Chaque reprise
+    # rejoue le prefetch. Le journal de chaque passage arrêté est renommé en -passageK.log (K libre suivant).
+    n=${2:-}; case $n in [0-2]) ;; *) echo "usage : $0 banc-reprises 0|1|2" >&2; exit 2 ;; esac
+    j=$h/v-banc-banc.log
+    for ((i = 0; i <= n; i++)); do
+      rc=0; bash "$0" banc || rc=$?
+      [ $rc != 0 ] || exit 0
+      [ -e "$j" ] || exit "$rc"
+      if grep -q '^### script de construire-builder dans le pod' "$j" \
+         || grep -q "KO   admission refusée (dry-run" "$j" \
+         || ! grep -qE "denied the request|KO   pod essai-aa-[a-z0-9]* non prêt" "$j"; then
+        echo "arrêt sans reprise : code $rc (script de construction démarré, ou arrêt d'une autre nature)"; exit "$rc"
+      fi
+      k=2; while [ -e "$h/v-banc-banc-passage$k.log" ]; do k=$((k + 1)); done
+      mv "$j" "$h/v-banc-banc-passage$k.log"
+      [ $i -lt "$n" ] && echo "reprise $((i + 1)) sur $n après un arrêt avant la construction (journal v-banc-banc-passage$k.log)" \
+        || { echo "reprises épuisées (journal v-banc-banc-passage$k.log)"; exit "$rc"; }
+    done ;;
+  *) echo "usage : $0 prealables|banc|banc-reprises N" >&2; exit 2 ;;
 esac

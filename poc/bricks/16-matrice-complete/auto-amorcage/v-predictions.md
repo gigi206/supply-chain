@@ -106,3 +106,12 @@ Ne sont pas couverts : signature, écriture dans Zot, TaskRun, PipelineRun, chan
 ## Banc retouché avant le passage
 
 Après la relecture du conseiller (après `53d383ee`, avant le banc), le script garde en plus, hors git, les journaux complets de `/w` (`apt-amorce.log`, `mm-racine.log`, `mm-chroot.log`) et `var/lib/dpkg/status` de la racine et du chroot intérieur, comparé paquet par paquet à celui de la graine. Chaque fichier rapatrié est contrôlé par son sha256 et sa taille, calculés dans le pod. Le compte Loki d'un pod de construction est lu avant son retrait ; prefetch et preparer restent présents, terminés, jusqu'à la lecture du leur. V0 n'est joué que si V s'arrête ou diffère **après** la revérification du miroir, et jamais après le 09/12 (date UTC). V13 compte les TaskRuns et PipelineRuns du banc par leur nom, pas l'ensemble de `builds`.
+
+## Passage 1 du banc et retouches (05/12/2026)
+
+- **Passage 1** (2026-12-05T20:45:51Z, journal [`v-banc-banc-passage1.log`](v-banc-banc-passage1.log)) : arrêt à 20:45:52Z. Kyverno (politique `limites-obligatoires` de la 08c, en refus dans le cluster alors que le fichier de la 08c dit `Audit`) a refusé `essai-aa-prefetch`, dont les conteneurs n'avaient pas de limites. **V1 n'a pas tenu** au premier passage, parce que la forme était sans limites. Rien n'a tourné : le PVC a été retiré et aucun objet ne reste.
+- **Retouches, avant toute relance** :
+  - les conteneurs de prefetch et preparer reçoivent les ressources que Tekton pose aux conteneurs sans ressources (`config-defaults`, [`tekton-defauts.yaml`](../../08c-durcissement/politiques/tekton-defauts.yaml) : 50m et 64Mi demandés, 1 CPU et 512Mi au plus), comme sous Tekton ;
+  - après la relecture du conseiller (après `871187a1`), l'admission des quatre formes de pods (V0 compris) est vérifiée par `kubectl create --dry-run=server` **avant toute création**. Au premier refus, rien n'est créé ;
+  - la sortie de la construction est montée sur le PVC, sous-chemin `image`, comme dans la pipeline (et non plus sur un `emptyDir` sous Kata, dont le support pour 985 Mo n'est pas mesuré) ; `image.tar` est effacé avant le retrait du pod ;
+  - un mode `banc-reprises N` borne les reprises aux arrêts **avant le démarrage** du script de construction de `essai-aa-v` (refus d'admission à la création, pod non prêt). Chaque reprise rejoue le prefetch, et donc les requêtes vers `snapshot.debian.org`.

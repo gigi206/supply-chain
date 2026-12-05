@@ -21,3 +21,4 @@ auto-amorçage V script corrigé	2026-12-05T20:45:44Z	après la relecture du con
 auto-amorçage V banc lancé	2026-12-05T20:45:51Z	v-banc.sh banc, HEAD 27badc4c, en arrière-plan
 auto-amorçage V banc, passage 1	2026-12-05T20:45:51Z	arrêt à 20:45:52Z : pod essai-aa-prefetch refusé à l'admission (Kyverno, limites-obligatoires de la 08c : limites de mémoire et de CPU obligatoires) ; rien n'a tourné, PVC retiré, 0 pod restant
 auto-amorçage V script corrigé (2)	2026-12-05T20:46:44Z	ressources par défaut de Tekton (08c, tekton-defauts.yaml, lues par yq) posées sur les conteneurs de prefetch et preparer, comme Tekton le fait ; journal du passage 1 renommé
+auto-amorçage V script corrigé (3)	2026-12-05T20:51:16Z	après la relecture du conseiller (après 871187a1) : admission des quatre formes par dry-run serveur avant toute création, sortie sur le PVC (sous-chemin image), mode banc-reprises ; prealables rejoué (20:51:06Z, passage 2 renommé) ; relance soumise à l'accord
