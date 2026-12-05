@@ -773,16 +773,67 @@ func pipfile(root, sub string, _ Options) (LockData, error) {
 					}
 					r = append(r, e)
 				}
-			default:
+			case p.A("file") && !p.A("path"):
+				e, err := pipfileFile(name, p, sec.props)
+				if err != nil {
+					return LockData{}, err
+				}
+				r = append(r, e)
+			case p.A("path") && !p.A("file"):
+				if _, ok := p.Get("path").(string); !ok {
+					return LockData{}, refusals("Pipfile.lock: unexpected form for %s: %s", name, repr(p.Keys()))
+				}
 				e, err := common.NewEntry("pypi", common.PypiName(name), nil, "local", common.Opts{URL: optStr(p.Get("path"))})
 				if err != nil {
 					return LockData{}, err
 				}
 				r = append(r, e)
+			default: // another VCS (hg, svn, bzr), {}, markers or index alone, file with path (cadrage-pipfile-formes.md)
+				return LockData{}, refusals("Pipfile.lock: unexpected form for %s: %s", name, repr(p.Keys()))
 			}
 		}
 	}
 	return LockData{Entries: r}, nil
+}
+
+// pipfileFile: an entry "file" of Pipfile.lock, as pipenv writes it (an http(s) URL; a file:// URL rewritten to a path relative
+// to the project). An http(s) URL with a host becomes a "url" entry (downloaded and verified as poetry's and uv's), any other value
+// a "file" entry (confined, checked and verified by checkFile). Several values of one algorithm are refused, as pip does for a URL:
+// checkFile would require them all, the download admits one. Decision « Oui pipfile d'abord », cadrage-pipfile-formes.md.
+func pipfileFile(name string, p *value.Object, props []string) (common.Entry, error) {
+	u, ok := p.Get("file").(string)
+	if !ok {
+		return common.Entry{}, refusals("Pipfile.lock: unexpected form for %s: %s", name, repr(p.Keys()))
+	}
+	var h common.Digests
+	if hv := p.Get("hashes"); hv != nil {
+		hs, ok := hv.([]any)
+		if !ok {
+			return common.Entry{}, refusals("Pipfile.lock: unreadable digests for %s: %s", name, repr(hv))
+		}
+		seen := map[string]bool{}
+		for _, x := range hs {
+			s, _ := x.(string)
+			a, v, ok := strings.Cut(s, ":")
+			if !ok {
+				return common.Entry{}, refusals("Pipfile.lock: unreadable digest %s", repr(x))
+			}
+			d, err := common.HexDigest(a, v)
+			if err != nil {
+				return common.Entry{}, err
+			}
+			if seen[d[0].Alg] {
+				return common.Entry{}, refusals("Pipfile.lock: several digests for %s: %s", name, repr(hv))
+			}
+			seen[d[0].Alg] = true
+			h = append(h, d...)
+		}
+	}
+	src := "file"
+	if s := common.URLSplit(u); (s.Scheme == "http" || s.Scheme == "https") && s.Host() != "" {
+		src = "url"
+	}
+	return common.NewEntry("pypi", common.PypiName(name), nil, src, common.Opts{URL: common.S(u), Hashes: h, Props: props})
 }
 
 const nsGradle = "https://schema.gradle.org/dependency-verification"

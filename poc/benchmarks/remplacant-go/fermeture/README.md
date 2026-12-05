@@ -202,9 +202,18 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   composer (`dist.type` `path`) and bundler (`PATH` `remote`): same form and confinement as `file` entries, same messages,
   deliberately unlike the oracle (owner's decision "Entrées local", 04/12/2026; `../cadrage-local-racine.md`). `.` stays
   admitted (uv root, bundler root gem); an empty or absolute path is refused. Existence is not checked: an absent directory
-  stays admitted, as with Hermeto. An entry without a path and composer's `metapackage` marker are not concerned. npm, pnpm,
+  stays admitted, as with Hermeto. Composer's `metapackage` marker is not concerned (a Pipfile entry without a path is refused by
+  its reader, see below). npm, pnpm,
   yarn and golang confine their own local paths (taken from the root) in their readers. Hermeto 0.64.0 refuses a path outside
   the root for x-uv and bundler; it does not read poetry, Pipfile or composer. A cargo `path` of `Cargo.toml` is not read.
+- **Entry forms of Pipfile.lock**: deliberately unlike the oracle, which makes any entry other than `git` or `version` an
+  internal (`local`) component, without a URL (owner's decision "Oui pipfile d'abord", 05/12/2026;
+  `../cadrage-pipfile-formes.md`). `path` alone (a string) stays `local`. `file` alone, as pipenv writes it, becomes a `url`
+  entry for an http(s) URL with a host (downloaded and verified, as poetry's and uv's), a `file` entry otherwise (confined,
+  checked and verified as above; a `file://` URL is refused by its form); several digests of one algorithm are refused, as
+  pip does for a URL. Any other form (another VCS such as `hg`, `{}`, `markers` or `index` alone, `file` with `path`) refuses
+  the read: "unexpected form". The `git` and `version` branches are unchanged; a `path` entry of `develop` still loses `dev`,
+  as in the oracle.
 - **Supplement**: read whole when loaded (an unreadable digest refuses the run), where the oracle refuses the entry concerned.
 - **Part E**: meson reads `deps/meson` as its package cache (`MESON_PACKAGE_CACHE_DIR`, each archive checked by meson against
   the wrap's hashes). CMake: `env` writes `FetchContent_Declare` lines (local file, sha256) into `closure.cmake`; CMake reads

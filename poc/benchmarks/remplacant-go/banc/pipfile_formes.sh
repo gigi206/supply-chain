@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Formes d'entrée de Pipfile.lock (cadrage-pipfile-formes.md, F1-F7). Projets minimaux de pipfile_formes.py, une seule entrée.
 # closure read puis closure fetch ; fetch sous unshare -rn, sauf file-pypi et file-pypi-faux (réseau réel, files.pythonhosted.org).
-# Sources en dépôt git avec « origin » ; SOURCE_DATE_EPOCH fixe la date du SPDX.
+# Sources en dépôt git avec « origin » ; SOURCE_DATE_EPOCH fixe la date du SPDX. closure read appelle le lecteur seul : un refus du
+# lecteur y sort en JSON (« kind »: « refusal ») avec le code 0, et les contrôles de checkFile n'ont lieu qu'au fetch.
 #   témoins (F1) : version, path, path-dev, git, git-sans-ref : si un dossier de référence est donné (même banc joué avec le
 #     binaire d'avant), read.json identique (cmp), même code de fetch, et bom.json identique quand il existe ;
 #   formes refusées à la lecture (F2) : hg, vide, markers, index, file-et-path (« unexpected form »), file-double (« several
@@ -45,7 +46,8 @@ for f in version path path-dev git git-sans-ref hg vide markers index file-et-pa
       fi ;;
     hg|vide|markers|index|file-et-path|file-double)
       a="unexpected form"; [ $f = file-double ] && a="several digests"
-      [ $rr != 0 ] && [ $rf != 0 ] && [ $bom = non ] && grep -q "$a" "$d/read.err" && echo "OK $f : refusé à la lecture ($a), sans bom.json" \
+      [ $rr = 0 ] && grep -q "\"refusal\": .*$a" "$d/read.json" && [ $rf != 0 ] && [ $bom = non ] && grep -q "$a" "$d/fetch.log" \
+        && echo "OK $f : refusé par le lecteur ($a), fetch code $rf, sans bom.json" \
         || echo "KO $f : codes $rr $rf, bom.json $bom ; attendu « $a » ; $raison" ;;
     file-https|file-https-nu|file-http)
       s=$(source_de "$d/read.json"); i=-; [ $bom = oui ] && i=$(interne "$d/closure/bom.json")
@@ -63,7 +65,8 @@ for f in version path path-dev git git-sans-ref hg vide markers index file-et-pa
           || echo "KO $f : read $rr ($s) ; fetch $rf ; bom.json $bom ($i) ; $raison"
       else
         a="digest mismatch"; [ $f = file-fileurl ] && a="plain relative form"
-        [ $rr != 0 ] && [ $rf != 0 ] && [ $bom = non ] && grep -q "$a" "$d/read.err" && echo "OK $f : refusé ($a), sans bom.json" \
+        [ $rr = 0 ] && [ "${s%% *}" = file ] && [ $rf != 0 ] && [ $bom = non ] && grep -q "$a" "$d/fetch.log" \
+          && echo "OK $f : entrée file, refusée au fetch ($a), sans bom.json" \
           || echo "KO $f : read $rr ($s) ; fetch $rf ; bom.json $bom ; attendu « $a » ; $raison"
       fi ;;
     file-pypi)

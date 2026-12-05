@@ -315,14 +315,83 @@ func TestLocalEntriesConfined(t *testing.T) {
 			}
 		}
 	}
-	// composer's metapackage marker and a Pipfile entry without a path are not paths
+	// composer's metapackage marker is not a path; a Pipfile entry without a path is refused by the reader since
+	// cadrage-pipfile-formes.md (it was admitted as local before)
 	d := t.TempDir()
 	os.MkdirAll(filepath.Join(d, "p"), 0o755)
 	b, _ := json.Marshal(map[string]any{"packages": []any{map[string]any{"name": "t/m", "version": "1.0", "type": "metapackage"}}, "packages-dev": []any{}})
 	os.WriteFile(filepath.Join(d, "p", "composer.lock"), b, 0o644)
+	if _, err := Read(d, []lockfiles.Package{{Type: "composer", Path: "p"}}); err != nil {
+		t.Errorf("metapackage refused: %v", err)
+	}
 	b, _ = json.Marshal(map[string]any{"_meta": map[string]any{"pipfile-spec": 6}, "default": map[string]any{"y": map[string]any{"editable": true}}, "develop": map[string]any{}})
 	os.WriteFile(filepath.Join(d, "p", "Pipfile.lock"), b, 0o644)
-	if _, err := Read(d, []lockfiles.Package{{Type: "composer", Path: "p"}, {Type: "pipfile", Path: "p"}}); err != nil {
-		t.Errorf("metapackage or entry without a path refused: %v", err)
+	if _, err := Read(d, []lockfiles.Package{{Type: "pipfile", Path: "p"}}); err == nil || !strings.Contains(err.Error(), "unexpected form") {
+		t.Errorf("Pipfile entry without a path: %v, expected \"unexpected form\"", err)
+	}
+}
+
+// TestPipfileForms: each entry form of Pipfile.lock (cadrage-pipfile-formes.md). Only git, version, path alone and file alone are
+// read; file is a "url" entry for an http(s) URL with a host, a "file" entry otherwise (checkFile confines and verifies it).
+func TestPipfileForms(t *testing.T) {
+	archive := []byte("archive x-1.0\n")
+	good := "sha256:" + digest.SHA256(archive)
+	bad := "sha256:" + strings.Repeat("0", 64)
+	commit := strings.Repeat("0123456789", 4)
+	read := func(t *testing.T, section string, entry map[string]any) ([]common.Entry, error) {
+		d := t.TempDir()
+		os.MkdirAll(filepath.Join(d, "p", "lib"), 0o755)
+		os.MkdirAll(filepath.Join(d, "p", "dist"), 0o755)
+		os.WriteFile(filepath.Join(d, "p", "dist", "x-1.0.tar.gz"), archive, 0o644)
+		lock := map[string]any{"_meta": map[string]any{"pipfile-spec": 6}, "default": map[string]any{}, "develop": map[string]any{}}
+		lock[section].(map[string]any)["x"] = entry
+		b, _ := json.Marshal(lock)
+		os.WriteFile(filepath.Join(d, "p", "Pipfile.lock"), b, 0o644)
+		r, err := Read(d, []lockfiles.Package{{Type: "pipfile", Path: "p"}})
+		if err != nil {
+			return nil, err
+		}
+		return r.Entries, nil
+	}
+	for _, c := range []struct {
+		section string
+		entry   map[string]any
+		source  string // expected source, or "" for a refusal
+		url     string
+		dev     bool
+		why     string
+	}{
+		{"default", map[string]any{"version": "==1.0", "hashes": []any{good}}, "registry", "", false, ""},
+		{"default", map[string]any{"editable": true, "path": "lib"}, "local", "lib", false, ""},
+		{"default", map[string]any{"git": "https://example.org/x.git", "ref": commit}, "git", "", false, ""},
+		{"default", map[string]any{"file": "https://example.org/x-1.0.tar.gz", "hashes": []any{good}}, "url", "https://example.org/x-1.0.tar.gz", false, ""},
+		{"develop", map[string]any{"file": "https://example.org/x-1.0.tar.gz", "hashes": []any{good}}, "url", "https://example.org/x-1.0.tar.gz", true, ""},
+		{"default", map[string]any{"file": "https://example.org/x-1.0.tar.gz"}, "url", "https://example.org/x-1.0.tar.gz", false, ""},
+		{"default", map[string]any{"file": "http://example.org/x-1.0.tar.gz", "hashes": []any{good}}, "url", "http://example.org/x-1.0.tar.gz", false, ""},
+		{"default", map[string]any{"file": "dist/x-1.0.tar.gz", "hashes": []any{good}}, "file", "dist/x-1.0.tar.gz", false, ""},
+		{"default", map[string]any{"file": "dist/x-1.0.tar.gz", "hashes": []any{bad}}, "", "", false, "digest mismatch"},
+		{"default", map[string]any{"file": "../../x-1.0.tar.gz", "hashes": []any{good}}, "", "", false, "path outside the sources"},
+		{"default", map[string]any{"file": "file:///x-1.0.tar.gz"}, "", "", false, "plain relative form"},
+		{"default", map[string]any{"file": "https:///x-1.0.tar.gz"}, "", "", false, "plain relative form"},
+		{"default", map[string]any{"file": "dist/absent.tar.gz"}, "", "", false, "local file missing"},
+		{"default", map[string]any{"file": "https://example.org/x-1.0.tar.gz", "hashes": []any{good, bad}}, "", "", false, "several digests"},
+		{"default", map[string]any{"file": "https://example.org/x-1.0.tar.gz", "hashes": good}, "", "", false, "unreadable digests"},
+		{"default", map[string]any{"file": "https://example.org/x-1.0.tar.gz", "path": "lib"}, "", "", false, "unexpected form"},
+		{"default", map[string]any{"file": 1}, "", "", false, "unexpected form"},
+		{"default", map[string]any{"path": 1}, "", "", false, "unexpected form"},
+		{"default", map[string]any{"hg": "https://example.org/x", "ref": commit}, "", "", false, "unexpected form"},
+		{"default", map[string]any{}, "", "", false, "unexpected form"},
+		{"default", map[string]any{"markers": "python_version >= '3'"}, "", "", false, "unexpected form"},
+		{"default", map[string]any{"index": "pypi"}, "", "", false, "unexpected form"},
+	} {
+		es, err := read(t, c.section, c.entry)
+		switch {
+		case c.source == "" && (err == nil || !strings.Contains(err.Error(), c.why)):
+			t.Errorf("%v: %v, expected %q", c.entry, err, c.why)
+		case c.source != "" && err != nil:
+			t.Errorf("%v refused: %v", c.entry, err)
+		case c.source != "" && (len(es) != 1 || es[0].Source != c.source || common.Val(es[0].URL) != c.url || common.A(es[0].Props, "dev") != c.dev):
+			t.Errorf("%v: %+v, expected source %s, url %q, dev %v", c.entry, es, c.source, c.url, c.dev)
+		}
 	}
 }

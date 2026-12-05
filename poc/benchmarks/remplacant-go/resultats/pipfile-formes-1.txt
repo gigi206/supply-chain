@@ -1,0 +1,21 @@
+pipfile_formes.sh, binaire a30e1624 (arbre de travail sur 25d866bb), référence ab0bdc70, début 2026-12-05T10:09:19Z
+OK version : témoin identique à la référence (codes 0 1, bom.json non)
+OK path : témoin identique à la référence (codes 0 0, bom.json oui)
+OK path-dev : témoin identique à la référence (codes 0 0, bom.json oui)
+OK git : témoin identique à la référence (codes 0 2, bom.json oui)
+OK git-sans-ref : témoin identique à la référence (codes 0 2, bom.json oui)
+KO hg : codes 0 1, bom.json non ; attendu « unexpected form » ; REFUSED: Pipfile.lock: unexpected form for x: ['hg', 'ref']
+KO vide : codes 0 1, bom.json non ; attendu « unexpected form » ; REFUSED: Pipfile.lock: unexpected form for x: []
+KO markers : codes 0 1, bom.json non ; attendu « unexpected form » ; REFUSED: Pipfile.lock: unexpected form for x: ['markers']
+KO index : codes 0 1, bom.json non ; attendu « unexpected form » ; REFUSED: Pipfile.lock: unexpected form for x: ['index']
+KO file-et-path : codes 0 1, bom.json non ; attendu « unexpected form » ; REFUSED: Pipfile.lock: unexpected form for x: ['file', 'path']
+KO file-double : codes 0 1, bom.json non ; attendu « several digests » ; REFUSED: Pipfile.lock: several digests for x: ['sha256:f828ac6b9f6e5312dc7250208e2cc766c0736377d8443941b168bde948f2b9e5', 'sha256:00000000000000000000000000000000000000000000000
+OK file-https : entrée url, refusée au fetch (URL outside the reviewed list), non interne
+OK file-https-nu : entrée url, refusée au fetch (no digest in the lockfile), non interne
+INFO file-http : read 0 (url http://example.org/paquets/x-1.0.tar.gz) ; fetch 2 ; bom.json oui (non interne) ; REFUSED pkg:pypi/x?download_url=http://example.org/paquets/x-1.0.tar.gz URL outside the reviewed list: http://example.org/paquets/x-1.0.tar.gz
+OK file-relatif : entrée file, admise (code 0), non interne
+KO file-relatif-faux : read 0 (file dist/x-1.0.tar.gz) ; fetch 1 ; bom.json non ; attendu « digest mismatch » ; REFUSED: pkg:pypi/x: local file 'dist/x-1.0.tar.gz': sha256 digest mismatch: expected 0000000000000000000000000000000000000000000000000000000000000000, got f828ac6b9f6e5312dc725
+KO file-fileurl : read 0 (file file://~/.cache/supply-chain-argo-l3/remplacant-go/pipfile-apres/banc/file-fileurl/source/dist/x-1.0.tar.gz) ; fetch 1 ; bom.json non ; attendu « plain relative form » ; REFUSED: pkg:pypi/x: local path not in a plain relative form: 'file://~/.cache/supply-chain-argo-l3/remplacant-go/pipfile-apres/banc/file-fileurl/source/dist/x-1.0.tar.
+OK file-pypi : code 0, pip/cfgv-3.5.0.tar.gz de sha256 d5b10343… téléchargé, non interne
+OK file-pypi-faux : refusé au fetch (digest mismatch), aucun fichier pip/
+fin 2026-12-05T10:09:27Z
