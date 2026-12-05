@@ -67,7 +67,7 @@ Pas de TaskRun ni de PipelineRun : Chains ne signe rien. Ce sont des pods nus da
 | V9 | **Manifeste : `627a3614`. Critère tenu** | moyenne (apt de l'hôte de version différente, effet non mesuré) |
 | V10 | Relevé des membres : égal à celui des couches de la graine. S'il ne l'est pas, l'écart porte sur des fichiers d'état écrits par apt dans le chroot, pas sur le contenu des paquets | basse pour la localisation, si écart |
 | V11 | V0, s'il est joué : manifeste `627a3614` | haute (même tâche, même amorce : `627a3614` obtenu au rejeu du 01/12, comme deux fois en S4a pour la racine) |
-| V12 | Sorties des pods consultables dans Grafana (Loki, `namespace=builds` et nom du pod) : au moins une ligne par pod, relevée par compte | moyenne (le sélecteur `job=~` ne voit pas ces pods, lu à la 17) |
+| V12 | Sorties des pods consultables dans Grafana (Loki, étiquettes `espace="builds"` et `pod`) : au moins une ligne par pod, relevée par compte | moyenne (le sélecteur `job=~` ne voit pas ces pods, lu à la 17) |
 | V13 | Aucun TaskRun, aucun PipelineRun, aucune signature, aucune écriture dans Zot ; pods et PVC retirés à la fin | haute |
 | V14 | Durée du passage, hors tirage des images : moins de 15 min (au rejeu du 01/12, `construire` a pris 2 min 12 s et la pipeline 3 min 13 s) | moyenne (tirage de la graine, 985 Mo, et de l'amorce sur le nœud Kata non mesuré) |
 
@@ -80,6 +80,7 @@ Pas de TaskRun ni de PipelineRun : Chains ne signe rien. Ce sont des pods nus da
 | en échec (arrêt du script) | `627a3614` | le banc reproduit la tâche ; **la tâche ne tourne pas telle quelle dans la graine**. Branche d'échec de l'estimation où le script change et la tâche devient neuve (décision du propriétaire) |
 | autre | autre | **le banc est infidèle** : V ne se lit pas. Le diagnostic porte sur le banc, pas sur la graine |
 | autre | non joué | on ne peut pas dire si l'écart vient du banc ou de la graine. Le relevé des membres reste la seule piste. Après le 09/12, V0 n'est plus permis |
+| `627a3614` | | si le relevé des membres diffère malgré tout (V10), c'est l'outil de relevé ou le transfert qui est en cause, pas l'image |
 
 ## Variantes, pour la question
 
@@ -101,3 +102,7 @@ Ne sont pas couverts : signature, écriture dans Zot, TaskRun, PipelineRun, chan
 ## Réponse
 
 « V, V0 si écart (Reco.) », à 2026-12-05T20:34:11Z (heure du résultat de la question dans le journal de la session). Portée : celle écrite ci-dessus, V0 seulement si `essai-aa-v` ne produit pas `627a3614`. Le script s'écrit maintenant, se commite, est relu par le conseiller, puis se lance.
+
+## Banc retouché avant le passage
+
+Après la relecture du conseiller (après `53d383ee`, avant le banc), le script garde en plus, hors git, les journaux complets de `/w` (`apt-amorce.log`, `mm-racine.log`, `mm-chroot.log`) et `var/lib/dpkg/status` de la racine et du chroot intérieur, comparé paquet par paquet à celui de la graine. Chaque fichier rapatrié est contrôlé par son sha256 et sa taille, calculés dans le pod. Le compte Loki d'un pod de construction est lu avant son retrait ; prefetch et preparer restent présents, terminés, jusqu'à la lecture du leur. V0 n'est joué que si V s'arrête ou diffère **après** la revérification du miroir, et jamais après le 09/12 (date UTC). V13 compte les TaskRuns et PipelineRuns du banc par leur nom, pas l'ensemble de `builds`.

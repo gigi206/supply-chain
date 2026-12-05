@@ -8,9 +8,13 @@
 #                 essai-aa-prefetch  runc, image = graine, script de prefetch-deb, écrit miroir/ (sortie : prefetch-deb-sortie)
 #                 essai-aa-preparer  runc, image de la tâche, script de preparer-builder, écrit go/ (Zot en lecture anonyme)
 #                 essai-aa-v         Kata, privilégié, root, image = graine, script de construire-builder de la 07d en entier,
-#                                    miroir/ et go/ en lecture seule ; relevé des membres des couches avant le retrait
+#                                    miroir/ et go/ en lecture seule ; avant le retrait : journaux de /w, relevé des membres
+#                                    des couches et dpkg/status rapatriés (sha256 comparé à celui du pod), compte Loki
 #                 essai-aa-v0        idem avec l'amorce pour image, SEULEMENT si essai-aa-v ne produit pas le manifeste attendu
-#               puis comptes de lignes dans Loki par Grafana (compte auditeur) ; pods et PVC retirés, même en cas d'échec.
+#                                    après la revérification du miroir, et pas après le 09/12/2026 (date UTC)
+#               prefetch et preparer gardés (terminés) jusqu'à la lecture de leurs lignes dans Loki par Grafana (compte
+#               auditeur) ; pods et PVC retirés à la fin, même en cas d'échec. Corrigé après la relecture du conseiller (après
+#               53d383ee, avant le banc).
 # Arrêt fermé si prefetch ou preparer échoue : rien n'est repris. Rien n'est signé ni écrit dans Zot ; aucune VM n'est touchée.
 # Usage (racine du dépôt) : DISTRO=rke2 mise exec -- bash poc/bricks/16-matrice-complete/auto-amorcage/v-banc.sh <étape>
 #   (journal : v-banc-<étape>.log ; refuse de tourner si le journal existe : le renommer en -passageN.log avant de repasser)
@@ -99,7 +103,8 @@ etape_prealables() {
   echo "graine : $GRAINE ; amorce : $AMORCE ; image de preparer : $OUTILS_IMG"
   echo "attendu : couche racine $L1 ($S1 octets) ; chroot sans Go $SANS_GO ; chroot avec Go ${AVEC_GO% *} (${AVEC_GO#* } octets) ; couche du chroot $L2 ($S2 octets) ; manifeste $GR"
   rendre
-  python3 -I "$h/v-releve.py" layout "$GRAINE_DIR" "$GR" > "$T/releve-graine.tsv"
+  python3 -I "$h/v-releve.py" --status "$T/graine" layout "$GRAINE_DIR" "$GR" > "$T/releve-graine.tsv"
+  echo "dpkg/status de la graine : racine $(sha "$T/graine/status-racine" | cut -c1-12) ; intérieur $(sha "$T/graine/status-intérieur" | cut -c1-12)"
   attendu "relevé de la graine : en-tête" "$(head -n 1 "$T/releve-graine.tsv" | cut -d' ' -f3)" "$GR"
   echo "relevé des couches de la graine : $(grep -vc '^#' "$T/releve-graine.tsv") membres ($(cut -f1 "$T/releve-graine.tsv" | grep -v '^#' | sort | uniq -c | awk '{printf "%s %s ; ", $2, $1}'))sha256 $(sha "$T/releve-graine.tsv")"
 }
@@ -125,12 +130,31 @@ attendre_fin() { # pod délai : phase finale (Succeeded ou Failed), « délai »
   done
   echo "délai ($r)"
 }
-journaux() { # pod conteneur… : journaux (lignes jeton/token masquées) et code de sortie
-  local p=$1 c; shift
+journaux() { # pod conteneur… : journaux (lignes jeton/token masquées) et code de sortie ; ne fait jamais échouer le script
+  local p=$1 c k; shift
   for c in "$@"; do
-    echo "### $p/$c (code $(kubectl get pod -n "$NS" "$p" -o json < /dev/null | jq -r --arg c "$c" '[.status.initContainerStatuses[]?, .status.containerStatuses[]?] | map(select(.name == $c)) | .[0].state.terminated.exitCode // "-"'))"
-    kubectl logs -n "$NS" "$p" -c "$c" < /dev/null 2>&1 | sed '/jeton\|token/I c\[ligne masquée : motif jeton|token]' | sed 's/^/     /'
+    k=$(kubectl get pod -n "$NS" "$p" -o json < /dev/null 2> /dev/null | jq -r --arg c "$c" '[.status.initContainerStatuses[]?, .status.containerStatuses[]?] | map(select(.name == $c)) | .[0].state.terminated.exitCode // "-"' 2> /dev/null || echo "?")
+    echo "### $p/$c (code $k)"
+    { kubectl logs -n "$NS" "$p" -c "$c" < /dev/null 2>&1 || true; } | sed '/jeton\|token/I c\[ligne masquée : motif jeton|token]' | sed 's/^/     /'
   done
+}
+loki_pod() { # pod : compte de lignes dans Loki, réessayé toutes les 15 s jusqu'à 90 s
+  local n=0
+  for _ in 1 2 3 4 5 6 7; do
+    n=$(loki "sum(count_over_time({espace=\"builds\", pod=\"$1\"}[1h]))")
+    [ "$n" != illisible ] && [ "$n" -gt 0 ] 2> /dev/null && break
+    sleep 15
+  done
+  echo "$n"
+}
+rapatrier() { # pod chemin-pod fichier-hôte : copie par exec, sha256 et taille comparés à ceux calculés dans le pod
+  local sp np sh nh
+  sp=$(kubectl exec -n "$NS" "$1" -- sha256sum "$2" < /dev/null 2> /dev/null | cut -c1-64 || true)
+  np=$(kubectl exec -n "$NS" "$1" -- stat -c %s "$2" < /dev/null 2> /dev/null || true)
+  [ -n "$sp" ] || { echo "     $2 : absent du pod"; return 0; }
+  kubectl exec -n "$NS" "$1" -- cat "$2" < /dev/null > "$3" 2> /dev/null || true
+  sh=$(sha "$3"); nh=$(stat -c %s "$3")
+  mesure "transfert de $2" "$nh $sh" "$np $sp"
 }
 
 pod_prefetch() {
@@ -173,8 +197,9 @@ pod_preparer() {
   attendu "V3 archive Go dans go/" "$(sed -n 's/^ *go\/go[0-9.]*\.linux-amd64\.tar\.gz : [0-9]* octets, sha256 \([0-9a-f]*\)$/\1/p' "$T/preparer.log")" "$(param construire go-sha256)"
 }
 
-pod_construire() { # nom image : script de construire-builder en entier ; manifeste obtenu dans $T/<nom>/manifeste (vide si arrêt)
-  local p=$1 x=$T/$1 rc=0 m
+pod_construire() { # nom image : script de construire-builder en entier ; manifeste dans $T/<nom>/manifeste (vide si arrêt) ;
+  # journaux de /w, relevé des couches et dpkg/status rapatriés (sha256 contrôlé) et compte Loki lu avant le retrait
+  local p=$1 x=$T/$1 rc=0 m f
   rm -rf "$x"; mkdir -p "$x"
   base_pod "$p" construire-builder | jq --arg i "$2" --slurpfile e "$T/env-construire.json" --arg c "$PVC" --argjson l "$LIMITES" '
     {privileged: true, allowPrivilegeEscalation: true, runAsUser: 0, runAsNonRoot: false} as $sc
@@ -195,6 +220,7 @@ pod_construire() { # nom image : script de construire-builder en entier ; manife
   kubectl exec -i -n "$NS" "$p" -- sh -c 'cat > /tmp/construire.sh' < "$T/construire.sh"
   attendu "$p : script copié (sha256)" "$(kubectl exec -n "$NS" "$p" -- sha256sum /tmp/construire.sh < /dev/null | cut -c1-64)" "$(sha "$T/construire.sh")"
   kubectl exec -i -n "$NS" "$p" -- sh -c 'cat > /tmp/v-releve.py' < "$h/v-releve.py"
+  attendu "$p : v-releve.py copié (sha256)" "$(kubectl exec -n "$NS" "$p" -- sha256sum /tmp/v-releve.py < /dev/null | cut -c1-64)" "$(sha "$h/v-releve.py")"
   echo "### script de construire-builder dans le pod, de $(date -u +%H:%M:%S)"
   # sortie recopiée sur celle du conteneur (/proc/1/fd/1) pour entrer dans Loki ; code = celui du script, pas celui de tee
   timeout 1500 kubectl exec -n "$NS" "$p" -- bash -c 'bash /tmp/construire.sh 2>&1 | tee -a /proc/1/fd/1; exit ${PIPESTATUS[0]}' < /dev/null > "$x/construire.log" 2>&1 || rc=$?
@@ -202,74 +228,100 @@ pod_construire() { # nom image : script de construire-builder en entier ; manife
   sed '/jeton\|token/I c\[ligne masquée : motif jeton|token]' "$x/construire.log" | sed 's/^/     /'
   m=$(kubectl exec -n "$NS" "$p" -- cat /resultats/DIGEST_CONSTRUIT < /dev/null 2> /dev/null | sed -n 's/^sha256:\([0-9a-f]\{64\}\)$/\1/p' || true)
   printf '%s' "$m" > "$x/manifeste"
-  # relevé des membres des couches, avant le retrait (python3 de l'image ; l'amorce ne l'a qu'après l'apt-get install)
+  # journaux complets de /w (la tâche n'en affiche que des extraits), hors git
+  echo "### rapatriés dans le cache de l'hôte (hors git)"
+  for f in apt-amorce.log mm-racine.log mm-chroot.log; do rapatrier "$p" "/w/$f" "$x/$f"; done
+  # relevé des membres des couches et dpkg/status, écrits dans le pod puis rapatriés (python3 de l'image ; l'amorce ne l'a
+  # qu'après l'apt-get install)
   if kubectl exec -n "$NS" "$p" -- test -s /w/layout/index.json < /dev/null 2> /dev/null; then
-    kubectl exec -n "$NS" "$p" -- python3 -I /tmp/v-releve.py layout /w/layout < /dev/null > "$x/releve.tsv" 2> "$x/releve.err" || echo "W: relevé des couches en échec : $(head -c 300 "$x/releve.err")"
+    kubectl exec -n "$NS" "$p" -- sh -c 'python3 -I /tmp/v-releve.py --status /w/rel layout /w/layout > /w/rel-releve.tsv' < /dev/null 2> "$x/releve.err" || echo "W: relevé des couches en échec : $(head -c 300 "$x/releve.err")"
   else
-    kubectl exec -n "$NS" "$p" -- python3 -I /tmp/v-releve.py brut racine=/w/racine.tar intérieur=/w/chroot.tar intérieur=/w/cc/opt/sbuild/trixie-amd64.tar < /dev/null > "$x/releve.tsv" 2> "$x/releve.err" || echo "W: relevé brut en échec : $(head -c 300 "$x/releve.err")"
+    kubectl exec -n "$NS" "$p" -- sh -c 'python3 -I /tmp/v-releve.py --status /w/rel brut racine=/w/racine.tar intérieur=/w/chroot.tar intérieur=/w/cc/opt/sbuild/trixie-amd64.tar > /w/rel-releve.tsv' < /dev/null 2> "$x/releve.err" || echo "W: relevé brut en échec : $(head -c 300 "$x/releve.err")"
   fi
-  echo "relevé de $p : $(grep -vc '^#' "$x/releve.tsv" || true) membres, sha256 $(sha "$x/releve.tsv")"
+  rapatrier "$p" /w/rel-releve.tsv "$x/releve.tsv"
+  rapatrier "$p" /w/rel/status-racine "$x/status-racine"
+  rapatrier "$p" /w/rel/status-intérieur "$x/status-intérieur"
+  echo "relevé de $p : $(grep -vc '^#' "$x/releve.tsv" 2> /dev/null || true) membres"
+  printf '%s' "$(loki_pod "$p")" > "$x/loki"
+  echo "lignes de $p dans Loki avant le retrait : $(cat "$x/loki")"
   kubectl delete pod -n "$NS" "$p" --wait=true --timeout=300s < /dev/null > /dev/null && echo "pod $p retiré à $(date -u +%H:%M:%S)"
 }
 
-lire_construire() { # nom : mesures V4 à V10 sur le journal et le relevé
-  local x=$T/$1 l=$T/$1/construire.log d
+lire_construire() { # nom : mesures V4 à V12 sur le journal, le relevé et dpkg/status
+  local x=$T/$1 l=$T/$1/construire.log d c
   mesure "$1 V4 témoins réseau en échec (attendus)" "$(grep -c '^témoin .* : échec, code [0-9]* (attendu)$' "$l" || true)" 4
   mesure "$1 V4 miroir revérifié" "$(grep -o 'miroir revérifié : InRelease [0-9a-f]*, 2 index, [0-9]* paquets' "$l" | sed 's/InRelease [0-9a-f]*/InRelease (sha256 de la pipeline)/')" "miroir revérifié : InRelease (sha256 de la pipeline), 2 index, 199 paquets"
   mesure "$1 V4 archive Go revérifiée" "$(sed -n 's/^archive Go revérifiée : .*, sha256 \([0-9a-f]*\)$/\1/p' "$l")" "$(param construire go-sha256)"
-  mesure "$1 V5 apt-get install hors ligne" "$(grep -o '0 upgraded, [0-9]* newly installed' "$l" | head -n 1)" "0 upgraded, 0 newly installed"
-  mesure "$1 V6 lignes « gpg --version failed »" "$(grep -c 'gpg --version failed' "$l" || true)" 0
+  mesure "$1 V5 apt-get install hors ligne" "$(grep -o '[0-9]* upgraded, [0-9]* newly installed' "$l" | head -n 1)" "0 upgraded, 0 newly installed"
+  mesure "$1 V6 lignes « gpg --version failed » (journal de la tâche et journaux de mmdebstrap)" "$(cat "$l" "$x"/mm-*.log 2> /dev/null | grep -c 'gpg --version failed' || true)" 0
   mesure "$1 V6 mmdebstrap racine et chroot : code 0" "$(grep -c '^mmdebstrap \(racine\|chroot\) : rc 0 ' "$l" || true)" 2
   mesure "$1 V7 couche racine" "$(sed -n 's/^mmdebstrap racine : rc 0 en [0-9]* s, \([0-9]*\) octets, sha256 \([0-9a-f]*\)$/\2 \1/p' "$l")" "$L1 $S1"
   mesure "$1 V8 chroot sans Go" "$(sed -n 's/^chroot sans Go amont : sha256 \([0-9a-f]*\),.*/\1/p' "$l")" "$SANS_GO"
   mesure "$1 V8 chroot avec Go" "$(sed -n 's/^chroot avec Go amont : sha256 \([0-9a-f]*\), \([0-9]*\) octets ;.*/\1 \2/p' "$l")" "$AVEC_GO"
   mesure "$1 V8 couche du chroot" "$(sed -n 's/^couche racine sha256:[0-9a-f]* ([0-9]* octets) ; couche du chroot sha256:\([0-9a-f]*\) (\([0-9]*\) octets).*/\1 \2/p' "$l")" "$L2 $S2"
   mesure "$1 V9 manifeste" "$(cat "$x/manifeste")" "$GR"
-  # V10 : relevé des membres comparé à celui de la graine (lignes sans l'en-tête, triées)
-  d=$(diff <(grep -v '^#' "$T/releve-graine.tsv" | sort) <(grep -v '^#' "$x/releve.tsv" | sort) > "$x/releve.diff"; grep -c '^[<>]' "$x/releve.diff" || true)
+  # V10 : relevé des membres comparé à celui de la graine (lignes sans l'en-tête, triées), puis dpkg/status paquet par paquet
+  d=$(diff <(grep -v '^#' "$T/releve-graine.tsv" | sort) <(grep -v '^#' "$x/releve.tsv" 2> /dev/null | sort) > "$x/releve.diff"; grep -c '^[<>]' "$x/releve.diff" || true)
   mesure "$1 V10 lignes du relevé différentes de la graine" "$d" 0
   if [ "$d" != 0 ]; then
-    echo "     membres différents (nom seulement, 40 au plus ; détail dans $x/releve.diff, hors git) :"
+    echo "     membres différents (nom seulement, 40 au plus ; détail dans le cache de l'hôte, hors git) :"
     grep '^[<>]' "$x/releve.diff" | awk -F'\t' '{print $1 "\t" $2 "\t" $3}' | sort -u -k2 | head -n 40 | sed 's/^/       /'
     echo "     par couche : $(grep '^[<>]' "$x/releve.diff" | cut -f1 | sed 's/^[<>] //' | sort | uniq -c | awk '{printf "%s %s ; ", $2, $1}')"
+    [ "$(cat "$x/manifeste")" != "$GR" ] || echo "     LECTURE : manifeste égal et relevé différent : l'outil de relevé ou le transfert est en cause, pas l'image"
   fi
+  for c in racine intérieur; do
+    if [ -s "$x/status-$c" ]; then
+      echo "     dpkg/status $c, graine puis $1 : $(python3 -I "$h/v-releve.py" status-diff "$T/graine/status-$c" "$x/status-$c" | head -n 1)"
+      python3 -I "$h/v-releve.py" status-diff "$T/graine/status-$c" "$x/status-$c" | tail -n +2 | sed 's/^/     /'
+    else
+      echo "     dpkg/status $c : absent de $1"
+    fi
+  done
+  c=$(cat "$x/loki")
+  mesure "$1 V12 lignes dans Loki (au moins une)" "$([ "$c" != illisible ] && [ "$c" -gt 0 ] 2> /dev/null && echo "au moins une" || echo "$c")" "au moins une"
 }
 
 etape_banc() {
-  local p v0=non e0 ev tr0
+  local p v0=non e0 ev
   valeurs
-  [ -s "$T/releve-graine.tsv" ] && [ -s "$T/construire.sh" ] || { echo "KO   lancer d'abord prealables" >&2; exit 1; }
+  [ -s "$T/releve-graine.tsv" ] && [ -s "$T/graine/status-racine" ] && [ -s "$T/construire.sh" ] || { echo "KO   lancer d'abord prealables" >&2; exit 1; }
   rendre > "$T/rendre.log"   # rendu refait (même contrôle), pour que le banc joue les scripts du commit en cours
   echo "rendu refait : $(grep -c '^OK' "$T/rendre.log") contrôles OK"
   for p in $PODS; do ! pod_existe "$p" || { echo "KO   pod $p déjà présent : rien n'est créé" >&2; exit 1; }; done
-  tr0=$(kubectl get taskruns,pipelineruns -n "$NS" -o name < /dev/null | sort | sha256sum | cut -c1-64)
   [ -z "$(kubectl get pvc -n "$NS" "$PVC" --ignore-not-found -o name < /dev/null)" ] || { echo "KO   PVC $PVC déjà présent : rien n'est créé" >&2; exit 1; }
+  kubectl get taskruns,pipelineruns -n "$NS" -o name < /dev/null | sort > "$T/runs-avant.txt"
   trap retirer EXIT
   jq -n --arg n "$PVC" '{apiVersion: "v1", kind: "PersistentVolumeClaim", metadata: {name: $n, namespace: "builds", labels: {"essai": "auto-amorcage-v"}},
     spec: {accessModes: ["ReadWriteOnce"], resources: {requests: {storage: "2Gi"}}}}' | kubectl create -f - > /dev/null
   echo "PVC $PVC créé à $(date -u +%H:%M:%S) (2Gi, classe par défaut)"
   pod_prefetch
   pod_preparer
-  kubectl delete pod -n "$NS" essai-aa-prefetch essai-aa-preparer --wait=true --timeout=300s < /dev/null > /dev/null && echo "pods prefetch et preparer retirés à $(date -u +%H:%M:%S)"
-  echo "PVC : $(kubectl get pvc -n "$NS" "$PVC" -o jsonpath='{.status.phase}, {.spec.storageClassName}, {.status.capacity.storage}' < /dev/null)"
+  echo "PVC : $(kubectl get pvc -n "$NS" "$PVC" -o jsonpath='{.status.phase}, {.spec.storageClassName}, {.status.capacity.storage}' < /dev/null) ; pods prefetch et preparer gardés (terminés) jusqu'à la lecture de Loki"
   pod_construire essai-aa-v "$GRAINE"
   e0=$ECARTS
   lire_construire essai-aa-v
   ev=$((ECARTS - e0))
-  if [ "$(cat "$T/essai-aa-v/manifeste")" != "$GR" ]; then
+  # V0 (accord « V, V0 si écart ») : seulement si V ne donne pas le manifeste attendu ET que son script a passé la revérification
+  # du miroir ; refusé après le 09/12/2026 (date UTC)
+  if [ "$(cat "$T/essai-aa-v/manifeste")" = "$GR" ]; then
+    echo "## V produit le manifeste attendu : V0 non joué"
+  elif ! grep -q '^miroir revérifié : ' "$T/essai-aa-v/construire.log"; then
+    echo "## V s'est arrêté avant la revérification du miroir : arrêt fermé, V0 non joué"
+  elif [ "$(date -u +%Y%m%d)" -gt 20261209 ]; then
+    echo "## date UTC après le 09/12/2026 : V0 interdit, non joué"
+  else
     v0=oui
-    echo "## V ne produit pas le manifeste attendu : V0 joué (accord « V, V0 si écart »)"
+    echo "## V ne produit pas le manifeste attendu après la revérification du miroir : V0 joué"
     pod_construire essai-aa-v0 "$AMORCE"
     lire_construire essai-aa-v0
-  else
-    echo "## V produit le manifeste attendu : V0 non joué (accord « V, V0 si écart »)"
   fi
-  echo "## Loki par Grafana (comptes de lignes sur une heure, sélecteur espace=builds et nom du pod), après 60 s"
-  sleep 60
-  for p in essai-aa-prefetch essai-aa-preparer essai-aa-v $([ $v0 = oui ] && echo essai-aa-v0); do
-    mesure "V12 lignes de $p dans Loki (au moins une)" "$(n=$(loki "sum(count_over_time({espace=\"builds\", pod=\"$p\"}[1h]))"); [ "$n" != illisible ] && [ "$n" -gt 0 ] && echo "au moins une" || echo "$n")" "au moins une"
+  echo "## Loki par Grafana (comptes de lignes sur une heure, sélecteur espace=\"builds\" et nom du pod), pods prefetch et preparer encore présents"
+  for p in essai-aa-prefetch essai-aa-preparer; do
+    mesure "V12 lignes de $p dans Loki (au moins une)" "$(n=$(loki_pod "$p"); [ "$n" != illisible ] && [ "$n" -gt 0 ] 2> /dev/null && echo "au moins une" || echo "$n")" "au moins une"
   done
-  mesure "V13 liste des TaskRuns et PipelineRuns de builds inchangée pendant le banc" "$(kubectl get taskruns,pipelineruns -n "$NS" -o name < /dev/null | sort | sha256sum | cut -c1-64)" "$tr0"
+  kubectl get taskruns,pipelineruns -n "$NS" -o name < /dev/null | sort > "$T/runs-apres.txt"
+  echo "TaskRuns et PipelineRuns apparus pendant le banc : $(comm -13 "$T/runs-avant.txt" "$T/runs-apres.txt" | paste -sd' ' | sed 's/^$/aucun/')"
+  mesure "V13 TaskRuns et PipelineRuns du banc (nom essai-aa)" "$(comm -13 "$T/runs-avant.txt" "$T/runs-apres.txt" | grep -c 'essai-aa' || true)" 0
   echo "écarts : $ECARTS (mesures de V : $ev ; V0 joué : $v0)"
   [ "$ECARTS" = 0 ]
 }

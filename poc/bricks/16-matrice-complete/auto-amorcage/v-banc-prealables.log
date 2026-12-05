@@ -1,4 +1,4 @@
-# v-banc.sh prealables, 2026-12-05T20:38:34Z, HEAD 35250e11, script c0689c0df0f82ca9
+# v-banc.sh prealables, 2026-12-05T20:45:34Z, HEAD 53d383ee, script f7528e3a7e1d0c77
 OK   manifeste de la graine gardée (sha256 recalculé) : 627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
 graine : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e ; amorce : sc-stockage.poc.test:5000/amont/library/debian@sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392 ; image de preparer : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
 attendu : couche racine 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 (287874560 octets) ; chroot sans Go aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086 ; chroot avec Go 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 (696913920 octets) ; couche du chroot afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 (696924160 octets) ; manifeste 627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
@@ -18,6 +18,7 @@ OK   paquets de l'amorce : 20
 OK   sha256 de l'archive Go : preparer = construire : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
 fichiers signés lus : prefetch-deb.signee.yaml 1cd6c3b78954 ; preparer-builder.signee.yaml 8fc4c421bbb5 ; construire-builder.signee.yaml 069453d3b7e7 ; builder-sbuild.signee.yaml afa2bf5e1a24 ; 
 scripts rendus : prefetch.sh ddad98ff963e ; preparer.sh 77a612f38103 ; construire.sh ad89a4db03fc ; 
+dpkg/status de la graine : racine 658921970d16 ; intérieur c30c3b702411
 OK   relevé de la graine : en-tête : 627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
 relevé des couches de la graine : 41286 membres (chroot 3 ; intérieur 29230 ; racine 12053 ; )sha256 7ce53e9c1121f52b79577a9eb6ab4fa5832a4e62528a93acf9495d1679f36d7f
-# fin, 2026-12-05T20:38:37Z
+# fin, 2026-12-05T20:45:37Z
