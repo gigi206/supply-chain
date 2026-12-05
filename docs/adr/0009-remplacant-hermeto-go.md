@@ -272,3 +272,6 @@ VCS (`hg`), de `{}`, de `markers` ou d'`index` seuls.
 
 Détail : [cadrage-pipfile-formes.md](../../poc/benchmarks/remplacant-go/cadrage-pipfile-formes.md) et
 [verdicts-pipfile-formes.md](../../poc/benchmarks/remplacant-go/verdicts-pipfile-formes.md). Statut inchangé : **Proposé**.
+
+*Validation du 2026-12-05 (relevé à 11:08:18Z)* : « Ok », en réponse à « Tu valides ces trois choix, ou tu préfères que `file` soit refusé lui aussi au lieu d'être téléchargé ? » Choix validés : une forme inconnue est refusée ; `file`
+est servi ; plusieurs empreintes d'un même algorithme sont refusées. Statut inchangé : **Proposé**.

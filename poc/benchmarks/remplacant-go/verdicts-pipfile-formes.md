@@ -51,7 +51,8 @@ pas marquée interne.
 - **Avec l'oracle `fermer.py`** : voulu. L'oracle garde l'entrée `local` sans URL. Le banc des lecteurs n'en voit rien : le
   seul `Pipfile.lock` des corpus ne porte que des `version`, et aucune des 60 altérations n'est touchée (mesuré avant code).
 - **Hermeto 0.64.0** ne lit pas Pipfile.
-- **Choix de session, à valider par le propriétaire** :
+- **Choix de session, validés par le propriétaire** : « Ok » (2026-12-05, relevé à 11:08:18Z), en réponse à « Tu valides ces trois choix, ou tu préfères que `file` soit refusé lui aussi au lieu d'être téléchargé ? », après l'avis du
+  conseiller :
   - une forme inconnue est refusée, au lieu d'être déclarée interne ;
   - `file` est servi, au lieu d'être refusé ;
   - plusieurs empreintes d'un même algorithme sont refusées.
