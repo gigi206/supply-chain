@@ -117,3 +117,33 @@ Après la relecture du conseiller (après `53d383ee`, avant le banc), le script 
   - un mode `banc-reprises N` borne les reprises aux arrêts **avant le démarrage** du script de construction de `essai-aa-v` (refus d'admission à la création, pod non prêt). Chaque reprise rejoue le prefetch, et donc les requêtes vers `snapshot.debian.org`.
 
 **Réponse sur la relance** : « Relancer, 2 reprises (Reco.) », à 2026-12-05T20:51:44Z (heure du résultat de la question dans le journal de la session). Lancement par `banc-reprises 2`.
+
+## Résultats (écrits le 05/12/2026, à partir de 2026-12-05T21:01:02Z)
+
+**Passage 2** (`banc-reprises 2`, aucune reprise utilisée), de 2026-12-05T20:51:56Z à 21:00:19Z, **0 écart**. Journal : [`v-banc-banc.log`](v-banc-banc.log) ; script [`v-banc.sh`](v-banc.sh) au commit `96dac8cf`. Le prefetch a pris 343 s pour 199 paquets (133 065 812 octets) ; le script de construction, de 20:58:01Z à 21:00:11Z.
+
+| N° | Verdict | Mesure |
+|---|---|---|
+| V1 | **Tenue au passage 2** (non tenue au passage 1) | Admission des quatre formes par dry-run serveur ; PVC lié (`local-path`, 2Gi) ; prefetch et preparer en runc sur `sc-build`, construction sous Kata sur `sc-build` |
+| V2 | **Tenue** | `prefetch-deb` dans la graine : code 0, 199 paquets, 133 065 812 octets en 343 s |
+| V3 | **Tenue** | Archive Go `9849f4e0…` écrite dans `go/` |
+| V4 | **Tenue** | 4 témoins réseau en échec ; miroir revérifié (InRelease, 2 index, 199 paquets) ; archive Go revérifiée ; `entrees` et `go` en lecture seule (contrôles du script passés) |
+| V5 | **Tenue** | « 0 upgraded, 0 newly installed » ; mmdebstrap 1.5.7 |
+| V6 | **Tenue** | mmdebstrap racine (26 s) et chroot (23 s) : code 0 ; aucune ligne « gpg --version failed ». **Le chemin gpg a été joué** : « finding correct signed-by value » dans les deux journaux de mmdebstrap, sans échec |
+| V7 | **Tenue** | Couche racine `999a0ae4…`, 287 874 560 octets |
+| V8 | **Tenue** | Chroot sans Go `aec1c7a9…` ; avec Go `6e91a3c7…` (696 913 920 octets) ; couche du chroot `afb00709…`, 696 924 160 octets |
+| V9 | **Tenue : critère tenu** | Manifeste **`627a3614`** |
+| V10 | **Tenue** | Relevé : 41 286 membres, 0 ligne différente ; `dpkg/status` : racine 166 paquets, chroot intérieur 122, 0 différent ; fichiers rapatriés contrôlés par sha256 et taille |
+| V11 | **Sans objet** | V0 non joué : V a produit `627a3614` (accord « V, V0 si écart ») |
+| V12 | **Tenue** | Lignes dans Loki, lues par Grafana : au moins une pour `essai-aa-prefetch`, `essai-aa-preparer` et `essai-aa-v` (25 pour ce dernier, avant son retrait) |
+| V13 | **Tenue** | Aucun TaskRun ni PipelineRun apparu pendant le banc ; rien signé, rien écrit dans Zot ; pods et PVC retirés (0 restant à 21:00:19Z) |
+| V14 | **Tenue** | 8 min 23 s pour le passage 2, tirages compris |
+
+**Lecture** : **la graine `sbuild-debian13@627a3614` rebâtit l'image au bit près**, en jouant le script de `construire-builder` de la 07d en entier, mmdebstrap compris. La génération 1 est égale à la génération 0. Les différences relevées à E0 et en V entre la graine et l'amorce (sept paquets, dont apt 3.0.3 contre 3.0.4 ; gpg ; configuration docker ; `Env`) n'atteignent pas le contenu produit. Le banc est validé du même coup. **Le témoin V0 n'apprend plus rien** : la date du 09/12 ne pèse plus sur V.
+
+**Limites.**
+- **Pods nus, pas un TaskRun** : les scripts des tâches sont joués tels quels, rendus avec les paramètres de la pipeline signée, mais sans l'entrypoint de Tekton ni le résolveur de bundles. Les scripts sont lus dans les fichiers signés de git (`*.signee.yaml`), **pas dans les bundles de Zot** : leur égalité n'est pas revérifiée ici. La reconstruction signée sous Tekton est le jalon R.
+- La graine a été tirée depuis Zot, pas depuis la copie gardée par G1 : la restauration de la graine dans Zot n'est toujours pas essayée.
+- Un seul passage réussi : la reproductibilité de la graine contre elle-même est une mesure, pas une série.
+- **Écart d'état du cluster relevé, sans le toucher** : la politique Kyverno `limites-obligatoires` refuse dans le cluster, alors que [`durcissement.yaml`](../../08c-durcissement/politiques/kyverno/durcissement.yaml) de la 08c la déclare en `Audit` (même constat probable pour `images-zot-par-digest`, non éprouvé).
+- Le prefetch dépend toujours de `snapshot.debian.org` : 343 s pour 133 Mo, débit non comparé.

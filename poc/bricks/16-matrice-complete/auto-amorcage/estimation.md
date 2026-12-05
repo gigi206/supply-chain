@@ -46,8 +46,8 @@ Conséquences :
 |---|---|---|---|---|
 | G1 | Graine gardée hors de Zot | lecture anonyme de Zot | non | 1,5 h (**fait**, 16 min 14 s) |
 | E0 | Estimation, lectures locales | aucun | non | 1 h |
-| V | **Viabilité** : pods d'essai de `prefetch-deb` et de `construire-builder` de la 07d avec la graine pour image (`preparer-builder` garde la sienne, il ne cite pas l'amorce), mmdebstrap rejoué en entier, sans signature, sans écriture dans Zot ; digest comparé à `627a3614` | pods ; `snapshot.debian.org` depuis le cluster ; lecture anonyme de Zot (graine, archive Go) | non | 5 h |
-| V0 | **Témoin à amorce constante**, au choix du propriétaire : le même banc avec l'amorce pour image. Il dit si le banc reproduit la tâche (`627a3614` attendu) ; sans lui, un digest différent en V ne distingue pas « banc différent de la tâche » de « graine différente de l'amorce » | pods ; `snapshot.debian.org` | **oui** : à faire **au plus tard le 09/12**, sinon interdit | 1,5 h |
+| V | **Viabilité** : pods d'essai de `prefetch-deb` et de `construire-builder` de la 07d avec la graine pour image (`preparer-builder` garde la sienne, il ne cite pas l'amorce), mmdebstrap rejoué en entier, sans signature, sans écriture dans Zot ; digest comparé à `627a3614` | pods ; `snapshot.debian.org` depuis le cluster ; lecture anonyme de Zot (graine, archive Go) | non | 5 h (**fait** le 05/12, critère tenu : [`v-predictions.md`](v-predictions.md) ; de 20:20:13Z à 21:01:02Z, 40 min 49 s) |
+| V0 | **Témoin à amorce constante**, au choix du propriétaire : le même banc avec l'amorce pour image. Il dit si le banc reproduit la tâche (`627a3614` attendu) ; sans lui, un digest différent en V ne distingue pas « banc différent de la tâche » de « graine différente de l'amorce » | pods ; `snapshot.debian.org` | **oui** : à faire **au plus tard le 09/12**, sinon interdit | 1,5 h (**non joué** : V a produit `627a3614`, accord « V, V0 si écart ») |
 | O | Second vérificateur OpenPGP (07d, 09) : question au propriétaire, à sec | réponse du propriétaire | non | 1 h |
 | C | **Cascade** : tri des fichiers ; tâches rendues avec la graine, signées, bundles dans Zot ; liste revue de la 08 ; pipeline `builder-sbuild` re-signée ; banc B5 et `rejeu-bloc.sh` ; bloc 06 du rejeu (B1) restaurant la graine au lieu de copier l'amorce, essayé dans un Zot jetable | signatures ; écritures dans Zot ; revue de la liste de la 08 par le propriétaire | non | 10 h |
 | R | Reconstruction signée : PipelineRun `builder-sbuild` avec la graine ; provenance (la graine remplace l'amorce dans `resolvedDependencies`) vérifiée par cosign | PipelineRun ; écriture dans Zot | non | 2 h |
@@ -74,7 +74,7 @@ Si le digest diffère (couches comparées une à une, `dpkg/status` comparé paq
 
 ## Règle des 2×
 
-Seuil propre au chantier : **44 h** (47 h si V0 est retenu), hors du budget de la 16 (4 pw, seuil 8 pw). Au-delà, décision avec le propriétaire. Cumul consommé à l'écriture : G1, 16 min 14 s ; E0, à partir de 20:09:18Z ([`chrono.tsv`](chrono.tsv)). Ces chiffres sont ceux de la session : **non validés** par le propriétaire.
+Seuil propre au chantier : **44 h** (47 h si V0 est retenu), hors du budget de la 16 (4 pw, seuil 8 pw). Au-delà, décision avec le propriétaire. Cumul consommé à l'écriture : G1, 16 min 14 s ; E0, à partir de 20:09:18Z ([`chrono.tsv`](chrono.tsv)). Après V (05/12, 21:01:02Z) : G1, 16 min 14 s ; E0 et V, de 20:09:18Z à 21:01:02Z, soit 51 min 44 s ; 1 h 7 min 58 s en tout, contre 7,5 h estimées pour G1, E0 et V. Ces chiffres sont ceux de la session : **non validés** par le propriétaire.
 
 ## Portée
 

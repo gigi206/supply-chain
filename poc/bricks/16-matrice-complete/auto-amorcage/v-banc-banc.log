@@ -1,0 +1,97 @@
+# v-banc.sh banc, 2026-12-05T20:51:56Z, HEAD 96dac8cf, script 7d2fac4bcfa76cbe
+OK   manifeste de la graine gardée (sha256 recalculé) : 627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+rendu refait : 14 contrôles OK
+OK   ressources par défaut de Tekton lues (limites cpu et mémoire) : 2
+OK   admission (dry-run serveur) : essai-aa-prefetch
+OK   admission (dry-run serveur) : essai-aa-preparer
+OK   admission (dry-run serveur) : essai-aa-v
+OK   admission (dry-run serveur) : essai-aa-v0
+PVC essai-aa-v créé à 20:51:58 (2Gi, classe par défaut)
+## pod essai-aa-prefetch créé à 20:51:58 (image graine, runc, étiquette tekton.dev/task=prefetch-deb)
+pod essai-aa-prefetch : Succeeded à 20:57:48, sur sc-build, runtimeClassName «  »
+### essai-aa-prefetch/prefetch (code 0)
+     uid=65532 gid=65532 groups=65532 ; apt 3.0.3 (amd64) ; instantané http://snapshot.debian.org/archive/debian/20261105T000000Z
+     index main/binary-amd64/Packages.xz : sha256 7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498, 9678380 octets (InRelease)
+     index main/i18n/Translation-en.xz : sha256 800dd225bc6fabe4dfc0b039c7b33a8f0cd52309d34dc69a24959daa31af6251, 6485704 octets (InRelease)
+     miroir : 199 paquets, 133065812 octets, en 343 s
+### essai-aa-prefetch/resultat (code 0)
+     résultat INSTANTANE_ARTIFACT_INPUTS : {"uri":"http://snapshot.debian.org/archive/debian/20261105T000000Z/dists/trixie/InRelease","digest":"sha256:0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675"}
+     miroir : 204 fichiers, 165534401 octets
+OK   V2 prefetch dans la graine : phase : Succeeded
+OK   V2 paquets téléchargés : 199
+## pod essai-aa-preparer créé à 20:57:48 (image de la tâche, runc, étiquette tekton.dev/task=preparer-builder)
+pod essai-aa-preparer : Succeeded à 20:57:54, sur sc-build
+### essai-aa-preparer/tirer (code 0)
+     archive Go tirée par digest : go1.26.11.linux-amd64.tar.gz, 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec (fixé par la pipeline) ; manifeste sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+### essai-aa-preparer/resultat (code 0)
+     résultat GO_ARCHIVE_ARTIFACT_INPUTS : {"uri":"oci://sc-stockage.poc.test:5000/entrees/builders/go","digest":"sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399"}
+     go/go1.26.11.linux-amd64.tar.gz : 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   V3 preparer : phase : Succeeded
+OK   V3 archive Go dans go/ : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+PVC : Bound, local-path, 2Gi ; pods prefetch et preparer gardés (terminés) jusqu'à la lecture de Loki
+## pod essai-aa-v créé à 20:57:55 (image sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e, Kata, étiquette tekton.dev/task=construire-builder)
+pod prêt à 20:58:01 sur sc-build, runtimeClassName kata
+OK   essai-aa-v : script copié (sha256) : ad89a4db03fc5fc2d3e909e8124d5c7fac79fc4b15a8af09aec0ab9235b9e61f
+OK   essai-aa-v : v-releve.py copié (sha256) : d33da073d2062f8cb634e357a6051a66e6063f831ac1633a6bff79e42baf5204
+### script de construire-builder dans le pod, de 20:58:01
+à 21:00:11, code 0
+     invité : 3 vCPU, 6119664 kB ; /w : tmpfs ; entrees : virtiofs ro,relatime, écriture refusée
+     témoin DNS snapshot.debian.org : échec, code 124 (attendu)
+     témoin TCP 192.168.161.13/5000 : échec, code 124 (attendu)
+     témoin TCP 192.168.161.13/3000 : échec, code 124 (attendu)
+     témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+     miroir revérifié : InRelease 0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675, 2 index, 199 paquets
+     archive Go revérifiée : go1.26.11.linux-amd64.tar.gz, 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+     apt-get install hors ligne de 20 paquets : rc 0 en 0 s ; 0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded. ; mmdebstrap 1.5.7
+     mmdebstrap racine : rc 0 en 26 s, 287874560 octets, sha256 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+     bind-mounting /workspace/entrees/ into the chroot
+     unmounting the following mountpoints:
+     I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'workspace/entrees' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /w/mmdebstrap.1nK8VkBeET
+     tmpfs /w : 275 Mo (après racine)
+     mmdebstrap chroot : rc 0 en 23 s, 451786240 octets, sha256 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086
+     bind-mounting /workspace/entrees/ into the chroot
+     unmounting the following mountpoints:
+     I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'workspace/entrees' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /w/mmdebstrap.zXLhlILbKQ
+     tmpfs /w : 706 Mo (après chroot)
+     chroot sans Go amont : sha256 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086, 451786240 octets
+     chroot avec Go amont : sha256 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8, 696913920 octets ; go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35
+     tmpfs /w : 1202 Mo (Go amont ajouté au chroot)
+     tmpfs /w : 1604 Mo (couche du chroot écrite)
+     couche racine sha256:999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 (287874560 octets) ; couche du chroot sha256:afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 (696924160 octets), chroot intérieur sha256 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 ; configuration sha256:ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac ; manifeste sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+     image.tar : 984811520 octets en 17 s
+     pic du tmpfs /w : 395 Mo sur 54 relevés ; memory.peak du cgroup : 2259722240
+### rapatriés dans le cache de l'hôte (hors git)
+OK   transfert de /w/apt-amorce.log : 2095 7abcbd1083483da4d8c31a8d17494ba22ad647fb71d708b8d7c122301a608378
+OK   transfert de /w/mm-racine.log : 1856 fcb1394475e05eb933d6d74849fbd26f62150a66429a40f2bce83b77ad2d7efe
+OK   transfert de /w/mm-chroot.log : 1472 4be18b46e79f2941718f3abe627231ae8b1c1defec3e0494235b606c0830c865
+OK   transfert de /w/rel-releve.tsv : 5741076 7ce53e9c1121f52b79577a9eb6ab4fa5832a4e62528a93acf9495d1679f36d7f
+OK   transfert de /w/rel/status-racine : 158826 658921970d16f106264606ba9d854650edaebcaf7cfe46c5a86b2760483a7f3e
+OK   transfert de /w/rel/status-intérieur : 115345 c30c3b7024119b724f832c74c41fcb94c51e93688b44c56f3b5a69098eadbed5
+relevé de essai-aa-v : 41286 membres
+image.tar effacé du PVC (sous-chemin image)
+lignes de essai-aa-v dans Loki avant le retrait : 25
+pod essai-aa-v retiré à 21:00:19
+OK   essai-aa-v V4 témoins réseau en échec (attendus) : 4
+OK   essai-aa-v V4 miroir revérifié : miroir revérifié : InRelease (sha256 de la pipeline), 2 index, 199 paquets
+OK   essai-aa-v V4 archive Go revérifiée : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   essai-aa-v V5 apt-get install hors ligne : 0 upgraded, 0 newly installed
+OK   essai-aa-v V6 lignes « gpg --version failed » (journal de la tâche et journaux de mmdebstrap) : 0
+OK   essai-aa-v V6 mmdebstrap racine et chroot : code 0 : 2
+OK   essai-aa-v V7 couche racine : 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 287874560
+OK   essai-aa-v V8 chroot sans Go : aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086
+OK   essai-aa-v V8 chroot avec Go : 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 696913920
+OK   essai-aa-v V8 couche du chroot : afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 696924160
+OK   essai-aa-v V9 manifeste : 627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   essai-aa-v V10 lignes du relevé différentes de la graine : 0
+     dpkg/status racine, graine puis essai-aa-v : paquets : 166 et 166 ; différents ou absents d'un côté : 0
+     dpkg/status intérieur, graine puis essai-aa-v : paquets : 122 et 122 ; différents ou absents d'un côté : 0
+OK   essai-aa-v V12 lignes dans Loki (au moins une) : au moins une
+## V produit le manifeste attendu : V0 non joué
+## Loki par Grafana (comptes de lignes sur une heure, sélecteur espace="builds" et nom du pod), pods prefetch et preparer encore présents
+OK   V12 lignes de essai-aa-prefetch dans Loki (au moins une) : au moins une
+OK   V12 lignes de essai-aa-preparer dans Loki (au moins une) : au moins une
+TaskRuns et PipelineRuns apparus pendant le banc : aucun
+OK   V13 TaskRuns et PipelineRuns du banc (nom essai-aa) : 0
+écarts : 0 (mesures de V : 0 ; V0 joué : non)
+# fin, 2026-12-05T21:00:19Z
+retrait à 21:00:19 : pods restants du banc ; PVC 0

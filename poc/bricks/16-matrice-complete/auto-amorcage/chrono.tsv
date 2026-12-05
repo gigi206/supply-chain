@@ -24,3 +24,5 @@ auto-amorçage V script corrigé (2)	2026-12-05T20:46:44Z	ressources par défaut
 auto-amorçage V script corrigé (3)	2026-12-05T20:51:16Z	après la relecture du conseiller (après 871187a1) : admission des quatre formes par dry-run serveur avant toute création, sortie sur le PVC (sous-chemin image), mode banc-reprises ; prealables rejoué (20:51:06Z, passage 2 renommé) ; relance soumise à l'accord
 auto-amorçage V réponse relance	2026-12-05T20:51:44Z	« Relancer, 2 reprises (Reco.) »
 auto-amorçage V banc relancé	2026-12-05T20:51:53Z	banc-reprises 2, en arrière-plan
+auto-amorçage V banc, passage 2	2026-12-05T20:51:56Z	à 21:00:19Z, 0 écart, aucune reprise ; manifeste 627a3614 : critère tenu ; V0 non joué
+auto-amorçage V résultats	2026-12-05T21:01:02Z	V1-V14 (V11 sans objet) ; graine = génération 0 au bit près
