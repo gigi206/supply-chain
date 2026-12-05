@@ -231,8 +231,9 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   `purl` (with a version; not on a maven artifact), `cpe` (CPE 2.3 formatted string), `license` (SPDX expression) and `scope`
   (`dev` or `build`, giving `excluded`). The component takes the declared PURL, its name and version, the CPE (CycloneDX
   `cpe`, SPDX `SECURITY`/`cpe23Type`) and `supply-chain:declared-identity=true`: only the digest is checked, never the identity.
-  Versions 1.0, 1.1 and 2.0 are read as before; Hermeto refuses `closure-1.0` (unknown version), so such a lockfile has no
-  Hermeto fallback. The oracle has no such version.
+  Versions 1.0, 1.1 and 2.0 keep the oracle's reading, except for the three points below (`artifacts` required, declared
+  fields refused, maven classifier). Hermeto refuses `closure-1.0` (unknown version), so such a lockfile has no Hermeto
+  fallback. The oracle has no such version.
 - **artifacts.lock.yaml without an `artifacts` list** (absent, null or not a list, in any version): refused, as Hermeto does
   ("Field required"), where the oracle reads an empty list (owner's decision "Refuser, compté à part", 05/12/2026). A
   misspelt key no longer gives an empty closure with code 0. `diff_lecteurs.py` counts these cases as deliberate gaps.

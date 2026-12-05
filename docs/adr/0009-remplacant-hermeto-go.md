@@ -332,8 +332,9 @@ inchangé : **Proposé**.
 **Effet** :
 - **Façade** : elle range comme Hermeto sous `deps/generic/<nom>`, artefacts maven et sous-chemins compris, et refuse avant
   tout téléchargement un nom hors du dossier ou en double.
-- **Format `closure-1.0`** : il déclare `purl`, `cpe`, `license` et `scope`. Le composant devient lisible par un scanner (forme
-  `library`, version, PURL typé ou CPE) : c'est la réponse à l'objection « on ne peut pas ajouter de version à généric ».
+- **Format `closure-1.0`** : il déclare `purl`, `cpe`, `license` et `scope`. Le composant prend la forme que Grype lisait le 27/11
+  (`library`, version, PURL typé ou CPE) : c'est la réponse à l'objection « on ne peut pas ajouter de version à généric ». La
+  remontée des avis n'est pas mesurée (base de Grype absente du poste).
   L'identité est marquée déclarée, seule l'empreinte est vérifiée. Hermeto refuse ce format.
 - **Classifier maven** : il entre dans le PURL.
 - **Verrou sans liste `artifacts`** : il est refusé au lieu de donner une fermeture vide.

@@ -47,7 +47,7 @@ Mesures du 2026-12-05 (`date -u`). Cadrage, additifs et prédictions : [cadrage-
 | H2 | **Tenue.** Chaque verrou fautif est refusé par `closure read` ; le même verrou en 1.0 sans le champ est lu | [resultats/generic-etendu-2.txt](resultats/generic-etendu-2.txt), 20:26:48Z à 20:26:55Z |
 | H3 | **Tenue.** lodash : `library`, nom `lodash`, version `4.17.20`, PURL `pkg:npm/lodash@4.17.20`, SHA-256, `supply-chain:declared-identity=true`, licence `MIT` (CycloneDX et `licenseDeclared` SPDX) | generic-etendu-2 |
 | H4 | **Tenue.** zlib : nom `zlib`, version `1.2.11`, `cpe` `cpe:2.3:a:zlib:zlib:1.2.11:*:*:*:*:*:*:*`, référence SPDX `SECURITY`/`cpe23Type`, licence `Zlib`, portée `excluded`, `supply-chain:build` | generic-etendu-2 |
-| H5 | **Tenue pour la forme.** Formes `L1` (lodash) et `G3L` (zlib) du 27/11. SPDX : « 1 documents sans faute sur 1 » ; CycloneDX 1.6 : « BOM validated successfully ». La remontée des avis n'est pas mesurée : la base de Grype n'est plus sur le poste | generic-etendu-2 |
+| H5 | **Tenue pour la forme, bornée à cinq champs** (type, nom, version, PURL, CPE ; gabarits de `poc/benchmarks/fermetures/scanner-cve.sh`, passage 2) :<br>- lodash égale **L2** sur les cinq (`library`, `lodash`, `4.17.20`, `pkg:npm/lodash@4.17.20`, sans CPE) ;<br>- zlib égale **G3L** sur le type, le nom, la version et le CPE ; son PURL `pkg:generic/zlib@1.2.11` n'a pas les qualificatifs `checksum` et `download_url` du gabarit.<br>La portée `excluded`, la licence et les propriétés n'étaient dans aucun cas du 27/11 : leur effet sur Grype n'est pas mesuré. SPDX : « 1 documents sans faute sur 1 » ; CycloneDX 1.6 : « BOM validated successfully ». La remontée des avis n'est pas mesurée (base de Grype absente du poste). *Correction du 2026-12-05* : l'additif du cadrage citait `L1` pour lodash ; le cas npm typé du 27/11 est `L2` | generic-etendu-2 |
 | H6 | **Tenue.** Façade code 0, `deps/generic/lodash-4.17.20.tgz` et `v1.2.11.tar.gz`, même identité. Hermeto 0.64.0 : code 14 | generic-etendu-2 |
 | H7 | **Tenue.** `sources` : `pkg:maven/org.apache.ant/ant@1.10.14?classifier=sources`. `classifier` : le jar principal garde `pkg:maven/org.apache.ant/ant@1.10.14` et `file_name=` disparaît | `diff` des `bom.json`, generic-sbom-1 |
 | H8 | **Tenue.** Les tests de `sbom` passent sans retouche, `spdxLicenseIDs` restant un alias | `go test ./...` |
@@ -67,6 +67,17 @@ Mesures du 2026-12-05 (`date -u`). Cadrage, additifs et prédictions : [cadrage-
 - **Annotation de la façade** : un PURL déclaré `pkg:npm/…` donne `hermeto:backend:npm`. Un `pkg:rpm` déclaré serait traité comme
   rpm pour les arêtes seulement (`isRPM`, lu) ; un artefact generic n'en a pas.
 - **C2, C6, C8** (annotation `x-maven` des artefacts maven, clé `lockfile`, `auth`) : inchangés, hors chapitre.
+
+## Choix de session, à valider par le propriétaire
+
+- **Champ `version` retiré** du format `closure-1.0`, alors que la question posée le nommait : la version vient du PURL, qui
+  l'exige.
+- **`auth` refusé en `closure-1.0`**, puisque closure ne l'applique pas (C8).
+- **`purl` refusé sur un artefact maven** : son identité vient des coordonnées.
+- **Portée limitée à `dev` et `build`.**
+- **Façade** : une adresse en double et un nom non relié refusent le run. Le refus du nom non relié n'a jamais été déclenché par
+  un banc ; le rejeu montre seulement que le mandataire de registre passe encore (X4).
+- **Rejeu 19 avec complément** plutôt qu'un rejeu 20 complet (voir G7/H9).
 
 ## Écarts
 
