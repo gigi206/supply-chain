@@ -15,12 +15,13 @@ Valeurs lues dans les fichiers, jamais recopiées : adresse de Zot (`commun.sh`)
 
 ## Lectures faites pour ces prédictions (hôte et dépôt seuls)
 
-- **Droits** : `poc-ecriture` a `read`, `create` et `update` sur `**`, **pas `delete`**. Aucun autre compte n'écrit sous `plateforme/`.
+- **Droits** : `poc-ecriture` a `read`, `create` et `update` sur `**`, **pas `delete`**. Aucun autre compte n'écrit sous `plateforme/`. Lu après la relecture du conseiller (après `525b4b93`) : `zot.json` n'a ni `adminPolicy`, ni `defaultPolicy`, ni groupe, et aucune politique de dépôt ne donne `delete` à un compte.
 - **Rétention** : le motif `**` a `deleteUntagged: false` et `deleteReferrers: false`. L'image sans étiquette reste servie, comme l'actuelle sous `builds/builders`. `dedupe: true`, `gc: true`.
 - **Extensions de Zot** : `metrics` seule. Zot ne scanne rien lui-même.
 - **Scans** : les CronJob de scan visent des images fixes (`07d-deb-go126/scan-planifie.sh` : cible `17cc214b`). Aucun ne parcourt le catalogue.
 - **Brique 20** : `releve-zot.sh` ne fait que lister les dépôts hors de `builds/` (`HORS|`, ligne 53). Il n'est lancé qu'à la main (aucun timer ne le cite). `recalcul.py` ne se sert du catalogue qu'à la ligne 227, pour des dépôts de `builds/` nommés. Par lecture, aucune valeur du seuil de la 20 ne change. Un relevé archivé, comparé au suivant, montrerait **une ligne `HORS|` de plus** et un dépôt de plus au catalogue.
 - **Admission** (pour C2, prédite ici) : dans l'espace `builds`, s'appliquent `images-zot-par-digest` (`08c/politiques/kyverno/durcissement.yaml`, ligne 56 : préfixe `sc-stockage.poc.test:5000/` et digest), `limites-obligatoires` (08c), `pods-isolation`, `zone-build` et `tekton-references` (`08-trust-plane/politique/admission.yaml`). Dans le dépôt, la politique de signatures posée en permanence, `horodatage-livraison`, est bornée à l'espace `livraison` (`kyverno-permanent.sh`, lignes 8 et 45). Celles du contrôle 9 de `politique.sh` visent `192.168.161.13:5000/*` (`commun.sh`, ligne 82), alors que les pods tirent par `sc-stockage.poc.test:5000`. Aucune règle lue ne borne le dépôt : `plateforme/graines` passe **par lecture**. L'état du cluster n'est pas relu ici : C1-15 le mesure.
+- **Alertes** (`19-observabilite/config/regles/alertes.yml`) : aucune ne porte sur les écritures de Zot ou sur `audit-zot`. `KpiSignatureRefusee` vient de l'exportateur de la 20, qui ne lit que trois produits nommés (`20-kpi/exportateur-zot.sh`, ligne 29). `KyvernoRefusAnormaux` demande plus de 5 refus en 5 min : un dry-run admis n'en compte aucun. Par lecture, C1 ne déclenche aucune alerte.
 - **Audit** : les écritures de Zot entrent dans Loki sous `{noeud="sc-stockage", source="audit-zot"}` (témoin J6 de la 19b : `journalisation.sh`, lignes 515 à 520, poussée par `poc-ecriture`). Lecture par Grafana, compte auditeur, comptes seulement (forme de `loki()` de [`v-banc.sh`](v-banc.sh), ligne 54).
 - **Disque** : `disque_utilise_ratio{point=…}` de sc-stockage, écrit chaque minute (`19b-journalisation/systemd/disque-metriques.sh`), lisible par Grafana (source `prometheus`, forme de `20-kpi/alertes-verif.sh`, ligne 18). Alerte à 0,8 (`DisqueStockagePlein`).
 - **Déduplication à l'envoi** : non tranchée par lecture. Depuis une disposition OCI, oras ne monte pas les blobs d'un autre dépôt. Il demande à Zot si chaque blob existe **dans le dépôt cible**. Je n'ai pas lu dans le code de Zot si, avec `dedupe`, cette question reçoit « oui » pour un blob déjà présent dans un autre dépôt. L'envoi va donc de presque rien à environ 985 Mo. Il est mesuré (lignes `Exists` et `Uploaded` de la sortie d'oras, durée), sans écart dans un sens ou dans l'autre.
@@ -32,7 +33,7 @@ Valeurs lues dans les fichiers, jamais recopiées : adresse de Zot (`commun.sh`)
 | N° | Mesure | Prédit | Confiance |
 |---|---|---|---|
 | C1-1 | Disposition de G1 revérifiée hors réseau (`verifier` de `g1-graine.sh`, valeurs attendues) | 11 blobs, 0 sha256 différent du nom, 3 entrées complètes, 2 couches `999a0ae4` et `afb00709` | haute |
-| C1-2 | État de départ, anonyme | `plateforme/graines/sbuild-debian13` absent (`NAME_UNKNOWN`). Seul autre état accepté : présent avec les mêmes trois digests (reprise après coupure). Tout autre état : arrêt | haute |
+| C1-2 | État de départ, anonyme | `plateforme/graines/sbuild-debian13` absent (`NAME_UNKNOWN`). Reprise après coupure : tout état où chaque objet trouvé est l'un des trois attendus (sous-ensemble ou dépôt vide compris) est accepté, et la copie reprend. Tout objet étranger (autre étiquette, autre digest) arrête | haute |
 | C1-3 | Témoins relevés avant : nombre de dépôts au catalogue (N) ; étiquettes de `builds/builders/sbuild-debian13` et leurs digests | relevés, comparés après | — |
 | C1-4 | `disque_utilise_ratio` de sc-stockage avant (`/` et `/var/lib`), par Grafana | inférieur à 0,75 ; sinon arrêt avant la copie | haute |
 
@@ -52,9 +53,9 @@ Valeurs lues dans les fichiers, jamais recopiées : adresse de Zot (`commun.sh`)
 | C1-9 | Étiquettes du nouveau dépôt | exactement 2 : `sha256-<graine>.sig` (`c940f809`) et `sha256-<graine>.att` (`dd970e4b`), digests lus par HEAD | haute |
 | C1-10 | HEAD de la config et des deux couches au nouveau chemin | HTTP 200, tailles égales à celles du manifeste ; rien n'est téléchargé | haute |
 | C1-11 | Referrers du digest au nouveau chemin | 0 manifeste (comme G1) | haute |
-| C1-12 | Catalogue ; `builds/builders/sbuild-debian13` | N + 1 ; étiquettes et digests de `builds/builders` inchangés | haute |
+| C1-12 | Catalogue ; `builds/builders/sbuild-debian13` | N + 1 si le dépôt était absent au départ, N s'il existait déjà ; étiquettes et digests de `builds/builders` inchangés | haute |
 
-**cosign, confiné** (clé publique de Chains commitée, sans journal de transparence, comme G2) :
+**cosign, confiné** (exactement les options de G2, `g1-graine.sh`, ligne 173 : même clé publique de Chains commitée, `--insecure-ignore-tlog=true`, `--registry-cacert` de la CA du PoC ; un refus ne peut pas venir d'une différence d'options) :
 
 | N° | Mesure | Prédit | Confiance |
 |---|---|---|---|
@@ -66,7 +67,7 @@ Valeurs lues dans les fichiers, jamais recopiées : adresse de Zot (`commun.sh`)
 | N° | Mesure | Prédit | Confiance |
 |---|---|---|---|
 | C1-15 | Dry-run serveur d'un pod nu dans `builds` (forme de `essai-aa-prefetch` de V : runc, compte `build`, limites par défaut de Tekton, commande `true`), image `sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:<graine>` | admis ; aucun pod créé | haute (par lecture des politiques) |
-| C1-16 | Loki par Grafana : `sum(count_over_time({noeud="sc-stockage", source="audit-zot"} \|= "plateforme/graines" [1h]))` | au moins une ligne | moyenne : le contenu des lignes d'audit n'est pas relu ici |
+| C1-16 | Loki par Grafana : `sum(count_over_time({noeud="sc-stockage", source="audit-zot"} \|= "plateforme/graines" [1h]))` | au moins une ligne, lue avec reprises toutes les 15 s jusqu'à 90 s (forme de `loki_pod` de V) : un zéro immédiat serait un délai de collecte, pas un écart | moyenne : le contenu des lignes d'audit n'est pas relu ici |
 | C1-17 | `disque_utilise_ratio` après (au moins 2 minutes après la copie) | hausse inférieure à 0,04 sur chaque point | moyenne |
 | C1-18 | Confinement et secrets | `TUF_ROOT` vide ; 0 requête refusée par le mandataire mort ; dossier d'authentification vide à la sortie | haute |
 
