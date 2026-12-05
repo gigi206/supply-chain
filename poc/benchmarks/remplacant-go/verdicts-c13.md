@@ -1,0 +1,73 @@
+# Chapitre C13 : verdicts
+
+Mesures du 2026-12-05 (`date -u`). Cadrage, décisions et prédictions : [cadrage-c13.md](cadrage-c13.md).
+
+| Étape | Commit | Heure |
+|---|---|---|
+| Mesure avant code (banc `c13_ordre.sh`, binaire `6693617d`) | `16fe74b2` | 21:15:22Z |
+| Décisions du propriétaire (relevé 21:16:36Z), cadrage et prédictions K1 à K8 | `70c70117` | 21:18:37Z |
+| Code (lots A et B), tests K4 et K5 avec témoin, banc après code (binaire `c9ff72b7`) | `d53a506a` | 21:21:44Z |
+| Banc C13 branché dans le rejeu final | `02368758` | 21:21:58Z |
+
+## Ce qui change
+
+- **Lot A, tous types** : la ligne de `closure.json` d'un fichier est faite sous le verrou par le premier écrivain. Chaque
+  écrivain de même contenu y ajoute ses PURL, et l'adresse et la preuve gardées sont la plus petite paire dans l'ordre des
+  octets. Avant, un PURL pouvait se perdre (2 passages sur 8 pour `meme-contenu`), et l'adresse gardée était celle du premier
+  arrivé.
+- **Lot B, `artifacts.lock.yaml`** : des artefacts différents (tous les champs lus comparés) qui mènent au même chemin de
+  `deps/` (`files/<nom>`, ou `maven/<groupe>/<artefact>/<version>/<fichier>`) sont tous refusés avant tout téléchargement, avec
+  la raison « path shared by different artifacts of artifacts.lock.yaml: <chemin> ». Rien n'est écrit sur ce chemin. Le vrai
+  doublon reste écrit une fois. Le contrôle a lieu au fetch : `closure read` ne change pas.
+
+## Verdicts
+
+| N° | Verdict | Source |
+|---|---|---|
+| K1 | **Tenue.** `doublon-url` : code 2, deux refus « path shared by different artifacts of artifacts.lock.yaml: files/x.bin », `deps/` vide, `bom.json` `5d9e07890478` ; 8 sorties identiques sur 8 après code, 4 sur 4 au rejeu | [c13-apres-1](resultats/c13-apres-1.txt), rejeu 20 |
+| K2 | **Tenue.** `meme-contenu` : même chose, `bom.json` `3d64f49b5c36` ; 8 sur 8, puis 4 sur 4 | idem |
+| K3 | **Tenue.** `doublon` : les 8 lignes de sortie sont identiques octet pour octet à celles d'avant code (`cmp`), `bom.json` `5787e7d9386a` | idem |
+| K4 | **Tenue.** `TestWriteOrder` : avec le même contenu, la même ligne dans les deux ordres (plus petite adresse, union des PURL) ; un écrivain arrivé dans la fenêtre garde ses PURL ; un second contenu est refusé « two contents » | `go test` |
+| K5 | **Tenue.** `TestArtifactsShared` : deux contenus, un contenu à deux adresses, maven du même GAV à deux dépôts. Dans les deux ordres du verrou, les deux entrées sont refusées, rien n'est écrit, et `closure.json` et `bom.json` sont identiques. Le vrai doublon est écrit. **Témoin** : contrôle désactivé, le test échoue sur les trois cas (« two contents », fichier écrit, sorties différentes selon l'ordre) | `go test` |
+| K6 | **Tenue.** `generic_sbom.sh` : seule la ligne closure de `doublon-url` change (0 fichier, 2 refus) ; la façade (code 5) et Hermeto (code 14) ne changent pas. `generic_etendu.sh` est inchangé | rejeu 20 |
+| K7 | **Tenue.** 16 paquets de tests Go ; pièce R à 43 sur 43 ; 432 valeurs sur 432 ; lecteurs à 251/0/1/0 et 13 980/0/19/15 ; SPDX 45 sans faute et CycloneDX 45 valides | rejeu 20 |
+| K8 | **Tenue.** Rejeu final 20 sur `02368758`, de 21:22:16Z à 21:48:22Z, binaire `c9ff72b7`, **aucun KO** ([resultats/rejeu-final-20.log](resultats/rejeu-final-20.log)). Différences avec le rejeu 19 (heures, dossiers et empreintes neutralisés), sans neutraliser `doublon-url` : voir la liste sous le tableau | rejeu 20 |
+
+Différences avec le rejeu 19 :
+- le commit, et les deux « source : commit » de `konflux_e2e.sh` ;
+- le nom du dossier temporaire dans le message de Hermeto pour `npm-hors` ;
+- les lignes de `pipfile_formes.sh` et de `local_dev.py` absentes du rejeu 19 (incident de `mise`), égales à son complément ;
+- le message pnpm de Hermeto, qui nomme `prodlib` (rejeu 18 : `prodlib`, rejeu 19 : `devlib`) ;
+- la ligne closure de `doublon-url` (K1) ;
+- la nouvelle section du banc C13.
+
+Les arêtes rpm restent à 217 ensembles sur 222 (5 écarts, comme au rejeu 19).
+
+## Constats
+
+- **L'oracle reste instable** sur ces cas, par construction. Sur `doublon-url` : 2 sorties sur 8 avant, 2 sur 8 après (3 contre 5),
+  1 sur 4 au rejeu. Sur `meme-contenu` : 2 sorties à chaque mesure. Ce cas n'a pas de référence à égaler, et l'écart avec
+  l'oracle est voulu. Aucun banc avec oracle ne le contient (pièce R et lecteurs inchangés).
+- **Hermeto 0.64.0 aussi** : sur le banc pnpm, son message d'échec nomme tour à tour `prodlib` et `devlib` selon les rejeux.
+  L'ordre de ses téléchargements n'est pas fixe. Ce n'est pas un défaut de closure, et il n'est pas corrigé ici.
+- **C13 est levé pour `artifacts.lock.yaml`** ([verdicts-generic.md](verdicts-generic.md), constats).
+
+## Limites
+
+- **Hors `artifacts.lock.yaml`**, deux contenus pour un même chemin restent tranchés par l'ordre d'arrivée (refus « two
+  contents » du second). Les dix appels de `Write` sont listés au cadrage (lot C). Aucun cas n'est connu dans les corpus. Sur
+  les 230 `closure.json` du rejeu 20, les refus « two contents » ou « path shared » ne viennent que des cas `doublon-url` et
+  `meme-contenu` des bancs. Une adresse perdue, elle, ne se voit pas dans la sortie.
+- **La course du lot A** est jugée par un test qui reproduit la fenêtre, pas par le détecteur de courses de Go : `-race` exige
+  cgo, et le projet se construit avec `CGO_ENABLED=0`.
+- **Un `maven` d'un autre verrou** (maven-lockfile, Gradle) qui écrirait le même chemin qu'un artefact de `artifacts.lock.yaml`
+  différent est refusé aussi. C'est voulu (chemin ambigu) mais non mesuré.
+- **Le PURL déclaré** : deux artefacts `closure-1.0` de noms différents peuvent déclarer le même PURL ; ils restent deux
+  composants distincts (`TestGenericDeclaredTwice`, inchangé).
+
+## Erreurs de ma part pendant le chapitre
+
+- **Relevé égaré** : la sortie du premier banc a été écrite par `tee ../../../../scratch-c13.txt` hors du worktree
+  (`.claude/worktrees/`), puis déplacée dans `resultats/` avant le commit.
+- **Premier test K5 faux** : il comparait deux projets de noms différents (`t.TempDir()`), d'où un faux « dépend de l'ordre ».
+  Corrigé avec un même nom de projet avant le commit.

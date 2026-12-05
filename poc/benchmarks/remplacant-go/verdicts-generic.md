@@ -64,6 +64,8 @@ Mesures du 2026-12-05 (`date -u`). Cadrage, additifs et prédictions : [cadrage-
   files/x.bin »). Lequel est gardé change d'un passage à l'autre : six passages par binaire, avec `40121c65` comme avec
   `c45335bd`. La sortie native n'est donc pas reproductible dans ce cas. C'est un comportement antérieur au chapitre ; la façade
   refuse maintenant ce verrou avant tout téléchargement.
+  *Note du 2026-12-05 :* traité au chapitre C13 ([verdicts-c13.md](verdicts-c13.md)). closure refuse maintenant les deux
+  artefacts avant téléchargement, et la sortie est stable.
 - **Annotation de la façade** : un PURL déclaré `pkg:npm/…` donne `hermeto:backend:npm`. Un `pkg:rpm` déclaré serait traité comme
   rpm pour les arêtes seulement (`isRPM`, lu) ; un artefact generic n'en a pas.
 - **C2, C6, C8** (annotation `x-maven` des artefacts maven, clé `lockfile`, `auth`) : inchangés, hors chapitre.

@@ -348,3 +348,24 @@ Détail : [cadrage-generic.md](../../poc/benchmarks/remplacant-go/cadrage-generi
 *Validation du 2026-12-05 (relevée à 21:01:48Z)* : les cinq choix de session du chapitre generic (champ `version` retiré,
 `auth` refusé en `closure-1.0`, `purl` refusé sur maven, portée `dev` ou `build`, refus de la façade pour une adresse en double
 et un nom non relié) sont validés. Le complément du rejeu 19 est accepté. Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-05 : chapitre C13
+
+**Décisions du propriétaire** :
+- « C13 (Recommandé) », en réponse à « Que fait-on ensuite pour closure ? » ;
+- « Tous refusés » pour deux contenus et « Refuser les deux » pour un même contenu à deux adresses (relevé à 21:16:36Z).
+
+**Effet** :
+- **Chemins partagés** : des artefacts différents de `artifacts.lock.yaml` qui écrivent le même chemin de `deps/` sont tous
+  refusés avant tout téléchargement. Avant, le premier téléchargement arrivé gagnait : la sortie native changeait d'un passage
+  à l'autre, chez l'oracle comme chez closure.
+- **Écriture d'un fichier**, tous types : la ligne de `closure.json` ne dépend plus de l'ordre d'arrivée, et un PURL ne peut
+  plus s'y perdre.
+- **Limite** : deux contenus pour un même chemin restent tranchés par l'ordre d'arrivée hors de `artifacts.lock.yaml`. Aucun
+  cas n'est connu dans les corpus.
+
+**Écarts avec l'oracle** : voulus et sans référence à égaler, puisque l'oracle n'a pas de sortie stable sur ces cas. Ni la
+pièce R ni le banc des lecteurs ne changent. Le rejeu final 20 est sans KO.
+
+Détail : [cadrage-c13.md](../../poc/benchmarks/remplacant-go/cadrage-c13.md) et
+[verdicts-c13.md](../../poc/benchmarks/remplacant-go/verdicts-c13.md). Statut inchangé : **Proposé**.
