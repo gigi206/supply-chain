@@ -124,8 +124,8 @@ Réponse de l'envoi 1 : « **Lancer les pods (Reco.)** », 2026-12-05T22:50:31Z 
 |---|---|---|
 | C2-1 à C2-6 | rendu, script au bit près, témoin du Zot jetable, pods rendus | conformes (`4dac0609` et `ee7e49ac` redonnés) |
 | C2-7 | dry-run serveur | les deux pods admis |
-| C2-8 | `essai-aa-c2-prefetch` (runc) | `Succeeded` en 2 s, code 0, `id -u` 65532, `apt-helper` et `sha256sum` présents, sur `sc-build` |
-| C2-9 | `essai-aa-c2-construire` (Kata, privilégié) | `Succeeded` en 9 s, code 0, `id -u` 0, `mmdebstrap` et `tar` présents, sur `sc-build`, runtime `kata` |
+| C2-8 | `essai-aa-c2-prefetch` (runc) | `Succeeded` vu 2 s après la création (sondage toutes les 2 s), code 0, `id -u` 65532, `apt-helper` et `sha256sum` présents, sur `sc-build` |
+| C2-9 | `essai-aa-c2-construire` (Kata, privilégié) | `Succeeded` vu 9 s après la création, code 0, `id -u` 0, `mmdebstrap` et `tar` présents, sur `sc-build`, runtime `kata` |
 | C2-10 | digest de l'`imageID` | `627a3614…` pour les deux |
 | C2-11 | raisons des Events | premier pod : `Scheduled Pulling Pulled Created Started` ; second : `Scheduled Pulled Created Started` |
 | C2-12 | lignes d'audit qui citent `plateforme/graines` | 19 avant, 19 après (et 19 consignées après C1) |
@@ -140,3 +140,24 @@ Réponse de l'envoi 1 : « **Lancer les pods (Reco.)** », 2026-12-05T22:50:31Z 
 **Accord** : les appels au cluster sont restés dans la liste de l'envoi 1 (dry-run, `create`, `get pod`, `logs`, `get events` filtré par nom et uid, `delete`), plus Loki par Grafana. Aucun écart d'accord.
 
 **Suivant** : l'envoi 2 (signature, puis bundles dans le vrai Zot), à demander.
+
+## Envoi 2 : compléments, avant la question
+
+Ajoutés après la relecture du conseiller (après `7b6de2d0`), avant la question.
+
+- **C2-26 Ordre.** `signer`, puis commit des deux fichiers signés et du journal de `signer`, puis `bundles`. Zot n'a pas de `delete` : un bundle poussé y reste, et son digest dépend des octets du fichier signé. `bundles` refuse si les fichiers de `taches/` ne sont pas suivis par git ou diffèrent de HEAD.
+- **C2-27 Ce qui est signé est ce que les pods ont essayé.** `signer` refait le rendu et exige, pour chaque tâche, un sha256 égal à celui de la ligne « rendu … sha256 » de [`c2-taches-pods.log`](c2-taches-pods.log), lu dans le fichier : `5b2d2d4b…` pour `prefetch-deb`, `cf5dca14…` pour `construire-builder`.
+- **C2-28 Digest prédit.** `bundles` relit le digest prédit dans le journal commité de `signer`, le recalcule dans le Zot jetable, et exige l'égalité avant la première poussée. Le digest n'est **pas connu avant la signature**.
+- **C2-29 Reprise.** Une signature déjà dans le cache est reprise, jamais refaite. L'étiquette `16` doit être absente, ou déjà sur le digest prédit ; sinon, arrêt. « Absente » se lit sur `MANIFEST_UNKNOWN` ou `NAME_UNKNOWN` seuls, comme `present()` du rejeu.
+- **Témoin négatif** : `set -eu` figure une fois dans chacun des deux scripts (lu par `yq`) : la copie altérée de C2-15 diffère donc bien.
+- **Rodage** : le chemin de `signer` sera d'abord joué sans la clé, sur la paire actuelle (vérification, comparaison, copie altérée, Zot jetable), avant toute signature.
+- **Disque** : C2-24 est lu par Grafana (Prometheus). `bundles` ne lit pas le disque par ssh, contrairement à `republier` du rejeu.
+
+**Accord de l'envoi 2**, liste complète :
+- deux signatures par la clé des tâches (`tkn task sign`, clé lue par tkn seul) ;
+- les lectures anonymes du vrai Zot : étiquettes, digests, catalogue ;
+- quatre poussées par `poc-ecriture` : deux par dépôt, sur `tekton/tasks/prefetch-deb` et `tekton/tasks/construire-builder`, étiquette `16` seulement ;
+- Loki et Prometheus par Grafana, compte auditeur ;
+- aucun appel au cluster, aucun ssh.
+
+La poussée ne part que si `signer` est sans écart et commité.
