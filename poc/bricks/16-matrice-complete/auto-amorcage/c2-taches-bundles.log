@@ -1,0 +1,99 @@
+# c2-taches.sh bundles, 2026-12-05T23:09:10Z, HEAD 70089a71
+accord du propriétaire, recopié : « Signer et pousser (Reco.), 2026-12-05T23:04:18Z »
+## valeurs lues dans les fichiers
+  yq (https://github.com/mikefarah/yq/) version v4.54.3 ; Client version: 0.46.2 ; crane 0.20.6
+OK   disposition de G1 : une étiquette .att : 1
+OK   disposition de G1 : manifeste de la graine présent dans l'index : 1
+OK   disposition de G1 : blob du manifeste conforme : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  graine : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   prefetch-deb : une ligne dans les tables F_* du rejeu : 1
+  prefetch-deb : source 06-deb-sbuild/builder/prefetch-deb.signee.yaml, sha256 1cd6c3b78954…, bundle 4dac0609a5d1…
+OK   prefetch-deb : bundle actuel dans la liste revue (taches.yml)
+OK   construire-builder : une ligne dans les tables F_* du rejeu : 1
+  construire-builder : source 07d-deb-go126/builder/construire-builder.signee.yaml, sha256 069453d3b7e7…, bundle ee7e49ac8740…
+OK   construire-builder : bundle actuel dans la liste revue (taches.yml)
+## prefetch-deb
+OK   C2-1 sha256 de la source (tables F_*) : 1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811
+OK   C2-1 signature actuelle vérifiée par la clé publique : acceptée
+OK   rendu : annotations restantes : 0
+OK   C2-2 chemins qui diffèrent entre source et rendu : spec.steps.0.image
+OK   C2-2 structure (ensemble des chemins, sha256 de la liste triée) égale : 00f4d3830108228e
+     62 chemins de chaque côté
+OK   C2-3 nombre d'étapes (source, rendu) : 1 1
+OK   C2-3 script égal au bit près : égal
+OK   C2-4 occurrences de 7378260c dans le rendu : 0
+OK   C2-4 occurrences de la référence de la graine : 1
+OK   image de l'étape lue par yq : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+rendu prefetch-deb : 91 lignes, sha256 5b2d2d4bb7043d3775097d1796a5e5bf1917438ff922f9877550844476c4a74a
+## construire-builder
+OK   C2-1 sha256 de la source (tables F_*) : 069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a
+OK   C2-1 signature actuelle vérifiée par la clé publique : acceptée
+OK   rendu : annotations restantes : 0
+OK   C2-2 chemins qui diffèrent entre source et rendu : spec.steps.0.image
+OK   C2-2 structure (ensemble des chemins, sha256 de la liste triée) égale : 630895268ad9d199
+     89 chemins de chaque côté
+OK   C2-3 nombre d'étapes (source, rendu) : 1 1
+OK   C2-3 script égal au bit près : égal
+OK   C2-4 occurrences de 7378260c dans le rendu : 0
+OK   C2-4 occurrences de la référence de la graine : 1
+OK   image de l'étape lue par yq : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+rendu construire-builder : 193 lignes, sha256 cf5dca143371321791adfff2d7c567a56b9a4d97d95dc93db7ae11f467fdf6b0
+OK   C2-26 journal de signer : suivi et égal à HEAD
+OK   C2-26 prefetch-deb : fichier signé : suivi et égal à HEAD
+OK   C2-27 prefetch-deb : sha256 du rendu = rendu essayé par les pods : 5b2d2d4bb7043d3775097d1796a5e5bf1917438ff922f9877550844476c4a74a
+OK   C2-15 prefetch-deb : signature vérifiée par la clé publique : acceptée
+OK   C2-15 prefetch-deb : la copie altérée diffère : oui
+OK   C2-15 prefetch-deb : copie altérée (set -eu → set -e) : refusée
+OK   C2-16 prefetch-deb : contenu signé = rendu (chemins qui diffèrent) : 
+OK   C2-16 prefetch-deb : contenu signé = rendu (JSON normalisé entier, objets vides compris) : égal
+OK   C2-16 prefetch-deb : structure du signé = structure du rendu : 00f4d3830108228e
+OK   C2-16 prefetch-deb : contenu signé et source (chemins qui diffèrent) : spec.steps.0.image
+OK   C2-28 prefetch-deb : digest prédit lu dans le journal de signer : 1
+OK   C2-26 construire-builder : fichier signé : suivi et égal à HEAD
+OK   C2-27 construire-builder : sha256 du rendu = rendu essayé par les pods : cf5dca143371321791adfff2d7c567a56b9a4d97d95dc93db7ae11f467fdf6b0
+OK   C2-15 construire-builder : signature vérifiée par la clé publique : acceptée
+OK   C2-15 construire-builder : la copie altérée diffère : oui
+OK   C2-15 construire-builder : copie altérée (set -eu → set -e) : refusée
+OK   C2-16 construire-builder : contenu signé = rendu (chemins qui diffèrent) : 
+OK   C2-16 construire-builder : contenu signé = rendu (JSON normalisé entier, objets vides compris) : égal
+OK   C2-16 construire-builder : structure du signé = structure du rendu : 630895268ad9d199
+OK   C2-16 construire-builder : contenu signé et source (chemins qui diffèrent) : spec.steps.0.image
+OK   C2-28 construire-builder : digest prédit lu dans le journal de signer : 1
+Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris, décalage de l'époque 0 : +01:00)
+OK   C2-5 (rejoué) prefetch-deb : bundle du fichier signé actuel : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   C2-5 (rejoué) construire-builder : bundle du fichier signé actuel : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   C2-28 prefetch-deb : digest recalculé dans le Zot jetable = digest prédit : sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   C2-28 construire-builder : digest recalculé dans le Zot jetable = digest prédit : sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+Zot jetable arrêté et effacé
+## avant les poussées (lectures anonymes de Zot, Grafana)
+C2-19 tekton/tasks/prefetch-deb:16 avant : absent
+OK   C2-21 (avant) tekton/tasks/prefetch-deb:07d : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+C2-19 tekton/tasks/construire-builder:16 avant : absent
+OK   C2-21 (avant) tekton/tasks/construire-builder:07d : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+dépôts au catalogue : 162
+C2-23 lignes d'audit qui citent les deux dépôts, avant : 0
+C2-24 disque avant : /=0.7336
+## poussées par poc-ecriture (TZ=Europe/Paris)
+OK   C2-20 prefetch-deb : première poussée, digest égal au digest prédit (arrêt fermé sinon) : sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   C2-20 prefetch-deb : seconde poussée, même digest : sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+BUNDLE POUSSÉ prefetch-deb : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   C2-20 construire-builder : première poussée, digest égal au digest prédit (arrêt fermé sinon) : sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+OK   C2-20 construire-builder : seconde poussée, même digest : sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+BUNDLE POUSSÉ construire-builder : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+OK   authentification effacée : 0
+## après
+OK   C2-21 tekton/tasks/prefetch-deb:16 (anonyme) : sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   C2-21 tekton/tasks/prefetch-deb:07d inchangée : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   C2-21 tekton/tasks/prefetch-deb@4dac0609a5d1… servi : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   C2-21 tekton/tasks/construire-builder:16 (anonyme) : sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+OK   C2-21 tekton/tasks/construire-builder:07d inchangée : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   C2-21 tekton/tasks/construire-builder@ee7e49ac8740… servi : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   C2-22 catalogue après non vide : oui
+OK   C2-22 dépôts nouveaux au catalogue : 0
+OK   C2-22 dépôts disparus du catalogue : 0
+C2-23 lignes d'audit qui citent les deux dépôts, après : 9
+OK   C2-23 audit en hausse : hausse
+C2-24 disque après : /=0.7336
+OK   C2-24 écart du disque au plus 0,001 (par point) : oui
+OK   C2-25 taches.yml inchangé (git diff) : inchangé
+écarts : 0

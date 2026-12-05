@@ -161,3 +161,39 @@ Ajoutés après la relecture du conseiller (après `7b6de2d0`), avant la questio
 - aucun appel au cluster, aucun ssh.
 
 La poussée ne part que si `signer` est sans écart et commité.
+
+## Résultats de l'envoi 2 (passage du 05/12)
+
+Réponse : « **Signer et pousser (Reco.)** », 2026-12-05T23:04:18Z (heure lue dans le journal de la session). Le script a été complété, relu par le conseiller après `b3cec6c6`, puis retouché (`542dbdd3`) : première poussée exigée égale au digest prédit avant toute autre, JSON normalisé entier comparé, catalogue non vide exigé.
+
+- **Rodage** sans la clé, sur la paire actuelle : [`c2-taches-repetition.log`](c2-taches-repetition.log), conforme. Le premier passage ([`c2-taches-repetition-passage1.log`](c2-taches-repetition-passage1.log)) était conforme lui aussi, mais il précédait la retouche : il a été rejoué pour roder les contrôles ajoutés.
+- **`signer`** : [`c2-taches-signer.log`](c2-taches-signer.log), à partir de 23:08:55Z, **0 écart**. Les fichiers signés et le journal ont été commités (`70089a71`) avant toute écriture dans le vrai Zot.
+- **`bundles`** : [`c2-taches-bundles.log`](c2-taches-bundles.log), de 23:09:10Z à 23:09:16Z (heure du fichier journal), **0 écart**.
+
+| N° | Mesure | Résultat |
+|---|---|---|
+| C2-14 | signatures | deux signatures neuves, à 23:08:56Z |
+| C2-15 | vérification | acceptées par la clé publique ; copies altérées refusées |
+| C2-16 | contenu | signé = rendu (JSON normalisé entier et structure) ; seul `.spec.steps[0].image` diffère des signatures actuelles |
+| C2-17 | Zot jetable | deux poussées au même digest : `prefetch-deb` `0af5fd86…`, `construire-builder` `4a50d537…` |
+| C2-18 | fichiers | `taches/prefetch-deb.signee.yaml` (sha256 `37dbfb8f…`), `taches/construire-builder.signee.yaml` (sha256 `3a864cbf…`) |
+| C2-19 | étiquette `16` avant | absente sur les deux dépôts |
+| C2-20 | vrai Zot | première poussée égale au prédit, seconde au même digest, pour les deux ; authentification effacée |
+| C2-21 | relectures anonymes | `16` sur les digests poussés ; `07d` toujours sur `4dac0609` et `ee7e49ac`, servis |
+| C2-22 | catalogue | 162 dépôts ; aucun nouveau, aucun disparu |
+| C2-23 | audit | 0 ligne avant, 9 après, sur les deux dépôts |
+| C2-24 | disque | 0,7336 avant et après |
+| C2-25 | `taches.yml` | inchangé |
+| C2-26 à C2-29 | ordre, rendu essayé, digest prédit, reprise | conformes |
+
+Les digests complets se lisent dans les journaux (`BUNDLE PRÉDIT`, `BUNDLE POUSSÉ`) : C3 et C5 les reliront là, jamais recopiés.
+
+**Lectures**
+- Le disque est à 0,7336 avant les poussées, contre 0,7324 après C1 : la hausse est venue entre les deux, et C2 n'y a rien ajouté de mesurable. Elle reste sous l'alerte (0,8).
+- 162 dépôts au catalogue : 161 avant C1, plus `plateforme/graines/sbuild-debian13`.
+
+**Accord** : signatures, lectures anonymes de Zot, quatre poussées par `poc-ecriture` sur les deux dépôts et l'étiquette `16`, Loki et Prometheus par Grafana. Aucun appel au cluster, aucun ssh. Le Zot jetable est un processus local de l'hôte. Aucun écart d'accord.
+
+**Effets** : la porte ne connaît pas encore les nouveaux bundles (C4). Aucun PipelineRun ne les emploie avant C3 et R. Le rejeu cite toujours les anciens fichiers (C5).
+
+**Estimation** : C2, de 22:36:45Z à 23:09:16Z, soit 32 min 31 s ; cumul du chantier **2 h 52 min 17 s**, pour un seuil de 44 h. **Suivant : C3** (les pipelines `builder-sbuild` et `prefetch-deb-sample-app` re-signées avec les nouvelles tâches), à préparer à sec.
