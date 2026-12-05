@@ -1,2 +1,3 @@
-auto-amorçage G1 préparation	2026-12-05T19:42:14Z	début, après le « continue » du propriétaire ; conseiller avant l'écriture
+auto-amorçage G1 préparation	2026-12-05T19:39:27Z	début : « continue » du propriétaire (heure lue dans le journal de la session) ; lectures locales, conseiller avant l'écriture
 auto-amorçage G1 prédictions écrites	2026-12-05T19:43:03Z	graine sbuild-debian13@627a3614 (builder de la 07d), lecture anonyme de Zot, cache de l'hôte ; hors budget de la 16
+auto-amorçage G1 retouche	2026-12-05T19:46:41Z	après la relecture du conseiller (après ab229b80, avant la question) : prémisse élargie, provenance en octets bruts, confinement réseau, emplacement, Gio, heure de début
