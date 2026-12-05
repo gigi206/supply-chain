@@ -1,0 +1,84 @@
+# v-lectures.sh, 2026-12-05T20:27:27Z
+## (1) outils : présents dans la graine / dans l'amorce
+  usr/bin/gpg              graine présent  amorce absent
+  usr/bin/gpgv             graine absent   amorce absent
+  usr/bin/sqv              graine présent  amorce présent
+  usr/bin/python3          graine présent  amorce absent
+  usr/bin/getent           graine présent  amorce présent
+  usr/bin/timeout          graine présent  amorce présent
+  usr/bin/mawk             graine présent  amorce présent
+  usr/bin/du               graine présent  amorce présent
+  usr/bin/find             graine présent  amorce présent
+  usr/bin/bash             graine présent  amorce présent
+  usr/bin/gzip             graine présent  amorce présent
+  usr/bin/xz               graine présent  amorce absent
+  usr/bin/mmdebstrap       graine présent  amorce absent
+  usr/lib/apt/apt-helper   graine présent  amorce présent
+## (2) paquets installés hors ligne dans l'amorce par construire-builder (paramètre amorce de la pipeline signée de la 07d)
+  20 paquets listés ; installés à version égale dans la graine : 20 ; mmdebstrap de la liste : 1.5.7-1+deb13u1
+## (3) configuration d'hôte (etc/apt/ etc/dpkg/dpkg.cfg.d/ usr/share/keyrings/) : entrées graine 43, amorce 49
+  égal   etc/apt/                                                   graine dossier 755
+  égal   etc/apt/apt.conf.d/                                        graine dossier 755
+  égal   etc/apt/apt.conf.d/01autoremove                            graine fichier 644 399 35b4360d9126e5e5efc1ce42cea8a957ba42921de749ad8502922d536c9f385c
+  égal   etc/apt/apt.conf.d/70debconf                               graine fichier 644 182 db749e19baf3b72ca2c157c70c52522cae23d94bc8b2dc5793fd43d427445367
+  DIFF   etc/apt/apt.conf.d/docker-autoremove-suggests              graine absent
+                                                                    amorce fichier 644 759 e34a13a90adbd88a66e1273ef3aa8f0be1d76336539ef94b6a6a1fb5704e6b09
+  DIFF   etc/apt/apt.conf.d/docker-clean                            graine absent
+                                                                    amorce fichier 644 1175 484f60f8d215bf22008b5fe7dd8484350d7abd44655ea79accee79ce11976c81
+  DIFF   etc/apt/apt.conf.d/docker-gzip-indexes                     graine absent
+                                                                    amorce fichier 644 481 9da4604fbac169caa47e787b4d85c8e06c887603878afa2a61f39fd551a41359
+  DIFF   etc/apt/apt.conf.d/docker-no-languages                     graine absent
+                                                                    amorce fichier 644 269 a7fea31d968796bf459a439279abdf8d45f5e3f68bbaa9e09dbd9e7f3bd831f6
+  égal   etc/apt/auth.conf.d/                                       graine dossier 755
+  égal   etc/apt/keyrings/                                          graine dossier 755
+  égal   etc/apt/preferences.d/                                     graine dossier 755
+  DIFF   etc/apt/sources.list                                       graine fichier 644 98 d4cc8fcd89d11255be1abc2ef889cbd402577c7f4eaad608dcb2ed0ba1296f87
+                                                                    amorce absent
+  égal   etc/apt/sources.list.d/                                    graine dossier 755
+  DIFF   etc/apt/sources.list.d/debian.sources                      graine absent
+                                                                    amorce fichier 644 437 3a246d4d7ba0856ce89d8c4221f00bfd135753f85d08027e9a961521a94b339a
+  égal   etc/apt/trusted.gpg.d/                                     graine dossier 755
+  égal   etc/apt/trusted.gpg.d/debian-archive-bookworm-automatic.asc graine fichier 644 11861 c2a9a16fde95e037bafd0fa6b7e31f41b4ff1e85851de5558f19a2a2f0e955e2
+  égal   etc/apt/trusted.gpg.d/debian-archive-bookworm-security-automatic.asc graine fichier 644 11873 74f81645b4e3156d1e9a88c8dd9259271b89c7099d64af89a2a6996b592faa1f
+  égal   etc/apt/trusted.gpg.d/debian-archive-bookworm-stable.asc   graine fichier 644 461 521e9f6a9f9b92ee8d5ce74345e8cfd04028dae9db6f571259d584b293549824
+  égal   etc/apt/trusted.gpg.d/debian-archive-bullseye-automatic.asc graine fichier 644 11861 0b7dc94b880f0b63e2093394b113cafd870badb86e020a35614f49b9d83beb1e
+  égal   etc/apt/trusted.gpg.d/debian-archive-bullseye-security-automatic.asc graine fichier 644 11873 716e79393c724d14ecba8be46e99ecbe1b689f67ceff3cb3cab28f6e69e8b8b8
+  égal   etc/apt/trusted.gpg.d/debian-archive-bullseye-stable.asc   graine fichier 644 3403 fb260ce8521a2faa4937d98a29a5347807e10614b97d510fbabe5480c803bda9
+  égal   etc/apt/trusted.gpg.d/debian-archive-trixie-automatic.asc  graine fichier 644 11861 6f1d277429dd7ffedcc6f8688a7ad9a458859b1139ffa026d1eeaadcbffb0da7
+  égal   etc/apt/trusted.gpg.d/debian-archive-trixie-security-automatic.asc graine fichier 644 11873 844c07d242db37f283afab9d5531270a0550841e90f9f1a9c3bd599722b808b7
+  égal   etc/apt/trusted.gpg.d/debian-archive-trixie-stable.asc     graine fichier 644 1384 4d097bb93f83d731f475c5b92a0c2fcf108cfce1d4932792fca72d00b48d198b
+  égal   etc/dpkg/dpkg.cfg.d/                                       graine dossier 755
+  DIFF   etc/dpkg/dpkg.cfg.d/docker                                 graine absent
+                                                                    amorce fichier 644 3501 050ba34b74480e1cc00dd774153e729e76553b0af595e0d517fddc95b855d4ce
+  DIFF   etc/dpkg/dpkg.cfg.d/docker-apt-speedup                     graine absent
+                                                                    amorce fichier 644 259 ab3af717d57cbbea36555833dc1ae031fa46750b879199ec579ee00be9aa0124
+  égal   usr/share/keyrings/                                        graine dossier 755
+  égal   usr/share/keyrings/debian-archive-bookworm-automatic.gpg   graine lien -> debian-archive-bookworm-automatic.pgp
+  égal   usr/share/keyrings/debian-archive-bookworm-automatic.pgp   graine fichier 644 8700 59dbde1397f8edc4e4aa24829ba36f9583ea5b4480091c34b89dad9e56360a19
+  égal   usr/share/keyrings/debian-archive-bookworm-security-automatic.gpg graine lien -> debian-archive-bookworm-security-automatic.pgp
+  égal   usr/share/keyrings/debian-archive-bookworm-security-automatic.pgp graine fichier 644 8709 8bdddebd345030721f22d0f6a7291a4791a2183621bd444cc6a683d7ade73a6e
+  égal   usr/share/keyrings/debian-archive-bookworm-stable.gpg      graine lien -> debian-archive-bookworm-stable.pgp
+  égal   usr/share/keyrings/debian-archive-bookworm-stable.pgp      graine fichier 644 280 1891e84fa2e1ff6db0acfbc0e398824379b415534dd0154ecb1d21e70fe2ac62
+  égal   usr/share/keyrings/debian-archive-bullseye-automatic.gpg   graine lien -> debian-archive-bullseye-automatic.pgp
+  égal   usr/share/keyrings/debian-archive-bullseye-automatic.pgp   graine fichier 644 8700 9395df01c1c6226584206a77d237c60fdc7039a015ece4e6bd3b1947db6c3b1e
+  égal   usr/share/keyrings/debian-archive-bullseye-security-automatic.gpg graine lien -> debian-archive-bullseye-security-automatic.pgp
+  égal   usr/share/keyrings/debian-archive-bullseye-security-automatic.pgp graine fichier 644 8709 e551f90fa954a65b3b6c54160f9d8485bee806318afe7a6998c4d9bece8e0df3
+  égal   usr/share/keyrings/debian-archive-bullseye-stable.gpg      graine lien -> debian-archive-bullseye-stable.pgp
+  égal   usr/share/keyrings/debian-archive-bullseye-stable.pgp      graine fichier 644 2453 0cdd043ff2e04448802488fd4a4e3812c298a1ab5d81374ea9a9693a274cef8c
+  égal   usr/share/keyrings/debian-archive-keyring.gpg              graine lien -> debian-archive-keyring.pgp
+  égal   usr/share/keyrings/debian-archive-keyring.pgp              graine fichier 644 55918 506b815cbb32d9b6066b4a2aa524071e071761e7e7f68c3ac74f3061ba852017
+  égal   usr/share/keyrings/debian-archive-removed-keys.gpg         graine lien -> debian-archive-removed-keys.pgp
+  égal   usr/share/keyrings/debian-archive-removed-keys.pgp         graine fichier 644 72636 0ff45da93c7fd62cc3f10b4c5019985caf49e5959bb3bf992f558d11963870fa
+  égal   usr/share/keyrings/debian-archive-trixie-automatic.gpg     graine lien -> debian-archive-trixie-automatic.pgp
+  égal   usr/share/keyrings/debian-archive-trixie-automatic.pgp     graine fichier 644 8698 8dbd0029697f8c9b009eeb9a153c6536b62ca031fa0a5b4cec74e8d718fccef6
+  égal   usr/share/keyrings/debian-archive-trixie-security-automatic.gpg graine lien -> debian-archive-trixie-security-automatic.pgp
+  égal   usr/share/keyrings/debian-archive-trixie-security-automatic.pgp graine fichier 644 8707 be1a7981908ab9010352131fcbf101a9556f6a61db76a19a1c146d31ef2d72d8
+  égal   usr/share/keyrings/debian-archive-trixie-stable.gpg        graine lien -> debian-archive-trixie-stable.pgp
+  égal   usr/share/keyrings/debian-archive-trixie-stable.pgp        graine fichier 644 962 abced156a22aa8683b228299ac35c1ea51515eef900cec0e562f56716dfe3915
+## (4) mmdebstrap de la graine : sha256 c8a55d9731e81c00a78db8824854a099adbdb516f83f88b6d546d4d17b03ea1a, 9141 lignes
+  avertissement « cannot infer signed-by » (gpg absent) : lignes [6435]
+  appel de l'inférence (gpgproc) : lignes [6522]
+  argument « deb … » pris tel quel, sans signed-by : lignes [6560]
+  signed-by ajouté aux seules URI nues et sources devinées : lignes [5359, 5361, 5362, 5364, 5367, 5439, 5442, 6583]
+  dossier temporaire de gpg sous TMPDIR, effacé : lignes [6411]
+# fin, 2026-12-05T20:27:28Z

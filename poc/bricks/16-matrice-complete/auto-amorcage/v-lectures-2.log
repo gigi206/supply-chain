@@ -1,0 +1,8 @@
+# v-lectures-2.sh, 2026-12-05T20:28:01Z
+## mmdebstrap de la graine : sha256 c8a55d9731e81c00a78db8824854a099adbdb516f83f88b6d546d4d17b03ea1a
+  Dir = racine du chroot (apt.conf.d et sources lus sous le chroot) : lignes [3106]
+  DPkg::Chroot-Directory = racine du chroot (dpkg et sa configuration du chroot) : lignes [3107]
+  trousseaux de l'hôte (Dir::Etc::Trusted, TrustedParts) : lignes [3112, 3113]
+  APT_CONFIG pointé sur le fichier écrit : lignes [3365]
+  APT_CONFIG et TMPDIR retirés dans les commandes du chroot : lignes [3824]
+# fin, 2026-12-05T20:28:01Z

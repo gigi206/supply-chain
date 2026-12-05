@@ -1,0 +1,84 @@
+# Auto-amorçage, V : viabilité de la graine (prédictions)
+
+Écrit le 05/12/2026, à partir de 2026-12-05T20:29:01Z, après le « continue » du propriétaire (2026-12-05T20:20:13Z, heure lue dans le journal de la session). **Préparation à sec** : lectures locales seulement (dépôt, graine gardée par G1, cache OCI de l'hôte). Aucune requête, ni Zot, ni pod, ni VM, ni signature. Le conseiller a relu l'approche **avant l'écriture** : il a demandé d'archiver les lectures, de jouer le script de la tâche en entier, avec un volume partagé, et de poser V0 comme une variante de la question. Le script s'écrit après l'accord, se commite, est relu, puis se lance. Estimation et jalons : [`estimation.md`](estimation.md).
+
+## Ce que V doit dire
+
+Critère fixé à E0 : la tâche `construire-builder` de la 07d, rejouée **avec la graine `627a3614` pour image** à la place de l'amorce, sur les mêmes entrées, produit le manifeste `627a3614`. À défaut, les couches sont comparées une à une. V ne signe rien, n'écrit rien dans Zot et ne touche pas aux 06, 07d, 08 et 09.
+
+## Lectures locales (avant les prédictions)
+
+Scripts [`v-lectures.sh`](v-lectures.sh) (journal [`v-lectures.log`](v-lectures.log), 2026-12-05T20:27:27Z) et [`v-lectures-2.sh`](v-lectures-2.sh) (journal [`v-lectures-2.log`](v-lectures-2.log), 20:28:01Z). Le code de mmdebstrap n'est pas recopié : seuls des numéros de ligne sont relevés.
+
+| Lecture | Graine | Amorce | Portée pour V |
+|---|---|---|---|
+| Les 20 paquets que la tâche installe hors ligne (paramètre `amorce` de la pipeline signée de la 07d, dont mmdebstrap 1.5.7-1+deb13u1) | **20 sur 20 déjà installés, à version égale** | aucun installé | l'`apt-get install` ne devrait rien installer |
+| `gpg` | **présent** | absent | la ligne « W: gpg --version failed: cannot infer signed-by value » du rejeu (ligne 6435 de mmdebstrap) doit disparaître |
+| Valeur `signed-by` inférée | | | elle s'ajoute aux seules URI nues et sources devinées (lignes 5359 à 5442 et 6583). La source de la tâche est une ligne `deb …` entière, prise telle quelle (ligne 6560). `sources.list` est ensuite réécrit par un crochet. **Elle ne peut pas atteindre le contenu produit** |
+| `etc/apt/trusted.gpg.d/`, `usr/share/keyrings/` | égaux, au sha256 près | égaux | les trousseaux de l'hôte que mmdebstrap passe à apt (lignes 3112 et 3113) sont les mêmes |
+| `etc/apt/apt.conf.d/docker-*` (4 fichiers), `etc/dpkg/dpkg.cfg.d/docker*` (2 fichiers) | absents | présents | mmdebstrap pose `Dir` et `DPkg::Chroot-Directory` sur le chroot (lignes 3106 et 3107) et passe sa configuration par `APT_CONFIG` (ligne 3365) : la configuration d'apt et de dpkg de l'image hôte **n'est pas lue** pour bâtir le chroot. Ces fichiers n'ont agi dans l'amorce que sur l'installation hors ligne de mmdebstrap |
+| `sources.list` / `debian.sources` | `sources.list` (instantané) | `debian.sources` | non lus (aucune liste d'apt ; mmdebstrap prend sa source en argument) |
+| python3, xz | présents | absents (python3 arrive avec les 20 paquets) | outils du relevé des couches, après le script |
+
+Avec E0 (sept paquets communs de version différente, dont apt 3.0.3 contre 3.0.4 ; tar, dpkg, perl-base, coreutils et gzip égaux), ce qui peut encore séparer V de la référence est **le comportement du binaire apt de l'hôte**. Ce binaire résout, télécharge depuis `file://` et lance dpkg dans le chroot. Il peut aussi écrire des fichiers d'état dans le chroot (par exemple `var/lib/apt/extended_states`). Cela n'est pas mesuré : la confiance reste **moyenne**.
+
+## Banc (prévu ; le script le reprendra après l'accord)
+
+Pas de TaskRun ni de PipelineRun : Chains ne signe rien. Ce sont des pods nus dans `builds`, comme les pods d'essai de la 07d, mais avec **le script de chaque tâche en entier**, rendu avec les paramètres lus dans [`builder-sbuild.signee.yaml`](../../07d-deb-go126/builder/builder-sbuild.signee.yaml) (instantané, InRelease, liste, paquets de l'amorce, `SOURCE_DATE_EPOCH`, paquets inclus, référence et sha256 de l'archive Go). Seules les variables de Tekton sont remplacées, par les chemins que Tekton donne (`/workspace/entrees`, `/workspace/go`, `/workspace/sortie`), puisque `$e` entre dans `file://$e` et dans le crochet `rmdir -p`.
+
+| Objet | Rôle | Forme |
+|---|---|---|
+| PVC `essai-aa-v`, 2Gi, RWO, classe par défaut | workspace partagé, comme le `volumeClaimTemplate` du PipelineRun | sous-dossiers `miroir/` et `go/` comme la pipeline |
+| Pod `essai-aa-prefetch` | script de `prefetch-deb` (bundle `4dac0609`) **dans la graine** | runc, UID 65532, `restricted` ; étiquette `tekton.dev/task=prefetch-deb`, donc la seule sortie est la CiliumNetworkPolicy `prefetch-deb-sortie` (DNS, adresses publiques en 80) vers `snapshot.debian.org` ; écrit `miroir/` |
+| Pod `essai-aa-preparer` | script de `preparer-builder` (bundle `b4635986`) dans **sa propre image** (`plateforme/outils-horodatage`, elle ne cite pas l'amorce) | runc, `restricted` ; lecture anonyme de l'archive Go dans Zot, par digest ; écrit `go/` |
+| Pod `essai-aa-v` | script de `construire-builder` de la 07d (bundle `ee7e49ac`) **dans la graine** | Kata, privilégié, root, 2 vCPU et 6Gi, tmpfs `/w` de 4Gi, comme la tâche ; étiquette `tekton.dev/task=construire-builder`, donc `builder-sans-sortie` et les quatre témoins réseau ; `miroir/` et `go/` montés **en lecture seule**, comme la pipeline ; `sortie` sur un `emptyDir` (l'`image.tar` n'est pas gardé, il est écrit après le calcul du digest) |
+| Pod `essai-aa-v0` (selon la variante) | même script, avec **l'amorce** pour image | même forme que `essai-aa-v`, même PVC : **pas de nouvelle requête externe** (le miroir est revérifié par sha256, il ne dépend pas de l'image qui l'a écrit) |
+
+- Ordre : prefetch et preparer, puis `essai-aa-v`, puis `essai-aa-v0` selon la variante retenue. Les pods de construction gardent un conteneur en attente (`sleep`) ; le script y est joué par `kubectl exec`, sa sortie est **recopiée sur la sortie du conteneur** (`/proc/1/fd/1`) pour entrer dans Loki, comme celle des deux autres pods.
+- Second `exec`, avant le retrait du pod : **relevé des membres de chaque couche** (nom, type, mode, propriétaire, taille, mtime, sha256), y compris l'archive intérieure `opt/sbuild/trixie-amd64.tar`, par le python3 de l'image. Le même relevé est fait sur l'hôte pour les couches de la graine (gardées par G1). Un écart se localise donc sans second passage et sans tirer l'amorce. Les relevés restent dans le cache de l'hôte, hors de git ; le journal en garde les comptes et les écarts.
+- Fin : pods et PVC retirés, même en cas d'échec. Aucun objet ne reste dans le cluster.
+
+## Prédictions
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| V1 | PVC lié ; les trois pods (quatre avec V0) sont admis et placés sur la zone `build`, runc pour prefetch et preparer, Kata pour la construction | moyenne (forme admise pour les pods d'essai de la 07d le 26/11 ; politiques non relues depuis le rejeu du 01/12) |
+| V2 | `prefetch-deb` dans la graine : `apt-helper` (apt 3.0.3) télécharge l'InRelease au sha256 attendu, les 2 index et les **199 paquets**, environ 133 Mo, tous à sha256 et taille égaux ; code 0 | moyenne (sortie vers `snapshot.debian.org` non relue depuis le rejeu du 01/12) |
+| V3 | `preparer-builder` écrit l'archive Go au sha256 `9849f4e0…` (fixé par la pipeline) ; code 0 | haute (image et tâche inchangées ; Zot a répondu à G1) |
+| V4 | Dans `essai-aa-v` : les quatre témoins réseau échouent, le miroir est revérifié (InRelease, 2 index, 199 paquets), l'archive Go aussi, et `entrees` et `go` refusent l'écriture | haute |
+| V5 | `apt-get install` hors ligne des 20 paquets : code 0, **0 paquet nouvellement installé, 0 mis à jour** ; mmdebstrap 1.5.7 | haute (20 sur 20 déjà installés à version égale) |
+| V6 | mmdebstrap racine et chroot : code 0 ; **la ligne « W: gpg --version failed » disparaît** | haute |
+| V7 | Couche racine : sha256 `999a0ae4…`, 287 874 560 octets | moyenne |
+| V8 | Chroot sans Go : `aec1c7a9…` ; chroot avec Go : `6e91a3c7…` ; couche du chroot : `afb00709…`, 696 924 160 octets | moyenne |
+| V9 | **Manifeste : `627a3614`. Critère tenu** | moyenne (apt de l'hôte de version différente, effet non mesuré) |
+| V10 | Relevé des membres : égal à celui des couches de la graine. S'il ne l'est pas, l'écart porte sur des fichiers d'état écrits par apt dans le chroot, pas sur le contenu des paquets | basse pour la localisation, si écart |
+| V11 | V0, s'il est joué : manifeste `627a3614` | haute (même tâche, même amorce : `627a3614` obtenu au rejeu du 01/12, comme deux fois en S4a pour la racine) |
+| V12 | Sorties des pods consultables dans Grafana (Loki, `namespace=builds` et nom du pod) : au moins une ligne par pod, relevée par compte | moyenne (le sélecteur `job=~` ne voit pas ces pods, lu à la 17) |
+| V13 | Aucun TaskRun, aucun PipelineRun, aucune signature, aucune écriture dans Zot ; pods et PVC retirés à la fin | haute |
+| V14 | Durée du passage, hors tirage des images : moins de 15 min (au rejeu du 01/12, `construire` a pris 2 min 12 s et la pipeline 3 min 13 s) | moyenne (tirage de la graine, 985 Mo, et de l'amorce sur le nœud Kata non mesuré) |
+
+## Lecture prévue des issues
+
+| V | V0 | Lecture |
+|---|---|---|
+| `627a3614` | non joué, ou `627a3614` | **critère tenu** : la graine rebâtit l'image au bit près. Le banc est validé du même coup, puisque l'issue égale ne peut venir que d'un banc fidèle |
+| autre | `627a3614` | le banc reproduit la tâche ; **la graine diffère de l'amorce** dans ce qui atteint le contenu. Le relevé des membres localise l'écart. Cela ouvre la branche d'échec de l'estimation (décision du propriétaire) |
+| autre | autre | **le banc est infidèle** : V ne se lit pas. Le diagnostic porte sur le banc, pas sur la graine |
+| autre | non joué | on ne peut pas dire si l'écart vient du banc ou de la graine. Le relevé des membres reste la seule piste. Après le 09/12, V0 n'est plus permis |
+
+## Variantes, pour la question
+
+| Variante | Effet |
+|---|---|
+| **V, puis V0 si écart** (recommandation à faire relire par le conseiller) | V0 n'est joué que si V ne donne pas `627a3614`, dans le même passage et avant le 09/12. Si V est tenu, V0 n'apprend rien. S'il est joué, il coûte un pod de construction de plus, sans requête externe : environ 0,5 h au lieu de 1,5 h estimée |
+| V et V0 toujours | V0 joué quoi qu'il arrive : témoin écrit même si V est tenu ; l'amorce est tirée une fois de plus |
+| V seul | Pas de V0 : en cas d'écart, son absence est une **limite écrite** ; après le 09/12, elle ne pourra plus être levée |
+| Pas maintenant | Rien n'est lancé. **Prix** : après le 09/12, V0 n'est plus permis ; le chantier attend |
+
+**Portée de l'accord demandé** (une seule question) :
+- dans `builds`, le PVC `essai-aa-v` (2Gi) et les pods `essai-aa-prefetch`, `essai-aa-preparer`, `essai-aa-v`, plus `essai-aa-v0` selon la variante ; tous retirés à la fin ;
+- la sortie du pod de prefetch vers `snapshot.debian.org` (HTTP), par la CiliumNetworkPolicy en service, sans la modifier ;
+- les tirages, par les nœuds, depuis le vrai Zot et par digest : la graine, l'image `outils-horodatage`, et l'amorce si V0 est joué ; la lecture anonyme de l'archive Go par le pod preparer ;
+- la lecture de Loki par Grafana (comptes seulement).
+
+Ne sont pas couverts : signature, écriture dans Zot, TaskRun, PipelineRun, changement de politique ou de configuration du cluster, action sur une VM (ssh compris), installation, modification des 06, 07d, 08 et 09.
