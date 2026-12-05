@@ -1,0 +1,32 @@
+# o-lectures-5.sh, 2026-12-05T21:14:24Z
+  ~/.cache/supply-chain-poc/09/o4/signer/depot/dists/poc/InRelease : Valid-Until 0 ; Date: Thu, 19 Nov 2026 18:36:57 +0000
+  ~/.cache/supply-chain-poc/09/o4/signer/depot/dists/poc/Release : Valid-Until 0 ; Date: Thu, 19 Nov 2026 18:36:57 +0000
+  ~/.cache/supply-chain-poc/09/o4/signer/temoins/autre-cle/dists/poc/InRelease : Valid-Until 0 ; Date: Thu, 19 Nov 2026 18:36:57 +0000
+  ~/.cache/supply-chain-poc/09/o4/signer/temoins/autre-cle/dists/poc/Release : Valid-Until 0 ; Date: Thu, 19 Nov 2026 18:36:57 +0000
+  ~/.cache/supply-chain-poc/09/o4/signer/temoins/deb-modifie/dists/poc/InRelease : Valid-Until 0 ; Date: Thu, 19 Nov 2026 18:36:57 +0000
+  ~/.cache/supply-chain-poc/09/o4/signer/temoins/deb-modifie/dists/poc/Release : Valid-Until 0 ; Date: Thu, 19 Nov 2026 18:36:57 +0000
+  ~/.cache/supply-chain-poc/09/o4/signer/temoins/packages-modifie/dists/poc/InRelease : Valid-Until 0 ; Date: Thu, 19 Nov 2026 18:36:57 +0000
+  ~/.cache/supply-chain-poc/09/o4/signer/temoins/packages-modifie/dists/poc/Release : Valid-Until 0 ; Date: Thu, 19 Nov 2026 18:36:57 +0000
+  ~/.cache/supply-chain-poc/09/o4/signer/temoins/release-gpg-binaire/dists/poc/Release : Valid-Until 0 ; Date: Thu, 19 Nov 2026 18:36:57 +0000
+  ~/.cache/supply-chain-poc/09/o4/signer/temoins/release-modifie/dists/poc/InRelease : Valid-Until 0 ; Date: Thu, 19 Nov 2026 18:36:57 +0000
+  ~/.cache/supply-chain-poc/09/o4/signer/temoins/release-modifie/dists/poc/Release : Valid-Until 0 ; Date: Thu, 19 Nov 2026 18:36:57 +0000
+  ~/.cache/supply-chain-poc/09/o4/signer/temoins/sans-inrelease/dists/poc/Release : Valid-Until 0 ; Date: Thu, 19 Nov 2026 18:36:57 +0000
+  ~/.cache/supply-chain-poc/09/o4/signer/temoins/sha1/dists/poc/InRelease : Valid-Until 0 ; Date: Thu, 19 Nov 2026 18:36:57 +0000
+  ~/.cache/supply-chain-poc/09/o4/signer/temoins/sha1/dists/poc/Release : Valid-Until 0 ; Date: Thu, 19 Nov 2026 18:36:57 +0000
+## ~/.cache/supply-chain-poc/09/o4/signer : 14 fichiers Release ou InRelease
+  ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer/depot/dists/poc/InRelease : Valid-Until 0 ; Date: Fri, 27 Nov 2026 16:31:01 +0000
+  ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer/depot/dists/poc/Release : Valid-Until 0 ; Date: Fri, 27 Nov 2026 16:31:01 +0000
+  ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer/temoins/autre-cle/dists/poc/InRelease : Valid-Until 0 ; Date: Fri, 27 Nov 2026 16:31:01 +0000
+  ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer/temoins/autre-cle/dists/poc/Release : Valid-Until 0 ; Date: Fri, 27 Nov 2026 16:31:01 +0000
+  ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer/temoins/deb-modifie/dists/poc/InRelease : Valid-Until 0 ; Date: Fri, 27 Nov 2026 16:31:01 +0000
+  ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer/temoins/deb-modifie/dists/poc/Release : Valid-Until 0 ; Date: Fri, 27 Nov 2026 16:31:01 +0000
+  ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer/temoins/packages-modifie/dists/poc/InRelease : Valid-Until 0 ; Date: Fri, 27 Nov 2026 16:31:01 +0000
+  ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer/temoins/packages-modifie/dists/poc/Release : Valid-Until 0 ; Date: Fri, 27 Nov 2026 16:31:01 +0000
+  ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer/temoins/release-gpg-binaire/dists/poc/Release : Valid-Until 0 ; Date: Fri, 27 Nov 2026 16:31:01 +0000
+  ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer/temoins/release-modifie/dists/poc/InRelease : Valid-Until 0 ; Date: Fri, 27 Nov 2026 16:31:01 +0000
+  ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer/temoins/release-modifie/dists/poc/Release : Valid-Until 0 ; Date: Fri, 27 Nov 2026 16:31:01 +0000
+  ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer/temoins/sans-inrelease/dists/poc/Release : Valid-Until 0 ; Date: Fri, 27 Nov 2026 16:31:01 +0000
+  ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer/temoins/sha1/dists/poc/InRelease : Valid-Until 0 ; Date: Fri, 27 Nov 2026 16:31:01 +0000
+  ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer/temoins/sha1/dists/poc/Release : Valid-Until 0 ; Date: Fri, 27 Nov 2026 16:31:01 +0000
+## ~/.cache/supply-chain-poc/07d/openpgp-go-4/signer : 14 fichiers Release ou InRelease
+# fin, 2026-12-05T21:14:24Z

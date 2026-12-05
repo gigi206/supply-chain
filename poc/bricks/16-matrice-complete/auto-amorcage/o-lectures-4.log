@@ -1,0 +1,12 @@
+# o-lectures-4.sh, 2026-12-05T21:13:59Z
+## openpgp-go-4-signer.log : 400 lignes ; journal entier : OK 63, KO 0
+  section amorce : lignes 236 à 389 ; OK 22 ; KO 0 ; dont « (amorce) » : 20
+## graine : entrées sous etc/apt/ 18 ; fichiers et liens qu'aucun paquet ne possède : 1
+  /etc/apt/sources.list                                        fichier 98 d4cc8fcd89d11255
+## racine : entrées sous etc/apt/ 19 ; fichiers et liens qu'aucun paquet ne possède : 2
+  /etc/apt/apt.conf.d/99mmdebstrap                             fichier 36 92dd8add3f0093b4
+  /etc/apt/sources.list                                        fichier 98 d4cc8fcd89d11255
+## racine : etc/apt/apt.conf.d/99mmdebstrap (36 octets), contenu :
+  | Acquire::Check-Valid-Until "false";
+  | 
+# fin, 2026-12-05T21:13:59Z
