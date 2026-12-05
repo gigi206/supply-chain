@@ -1,0 +1,47 @@
+pipfile_formes, binaire ab0bdc70 (c1b3484a), début 2026-12-05T10:01:23Z
+== version : {"default": {"x": {"version": "==1.0", "hashes": ["sha256:f828ac6b9f6e5312dc7250208e2cc766c0736377d8443941b168bde948f2b9e5"]}}}
+  read : code 0 ; [{"source": "registry", "url": null, "version": "1.0", "props": [], "hashes": {"sha256": "f828ac6b9f6e5312dc7250208e2cc766c0736377d8443941b168bde948f2b9e5"}, "commit": null, "repo": null}] 
+  fetch : code 1 ; bom.json : non ;  ; REFUSED: https://pypi.org/simple/x/: Get "https://pypi.org/simple/x/": dial tcp: lookup pypi.org on 127.0.0.53:53: dial udp 127.0.0.53:53: connect: network is u
+== path : {"default": {"x": {"editable": true, "path": "lib"}}}
+  read : code 0 ; [{"source": "local", "url": "lib", "version": null, "props": [], "hashes": {}, "commit": null, "repo": null}] 
+  fetch : code 0 ; bom.json : oui ; pkg:pypi/x [{"name": "supply-chain:internal", "value": "true"}] ; 
+== path-dev : {"develop": {"x": {"editable": true, "path": "lib"}}}
+  read : code 0 ; [{"source": "local", "url": "lib", "version": null, "props": [], "hashes": {}, "commit": null, "repo": null}] 
+  fetch : code 0 ; bom.json : oui ; pkg:pypi/x [{"name": "supply-chain:internal", "value": "true"}] ; 
+== git : {"default": {"x": {"git": "https://example.org/x.git", "ref": "0123456789abcdef0123456789abcdef01234567"}}}
+  read : code 0 ; [{"source": "git", "url": null, "version": null, "props": [], "hashes": {}, "commit": "0123456789abcdef0123456789abcdef01234567", "repo": "https://example.org/x.git"}] 
+  fetch : code 2 ; bom.json : oui ; pkg:pypi/x?vcs_url=git%2Bhttps://example.org/x.git%400123456789abcdef0123456789abcdef01234567 [] ; REFUSED pkg:pypi/x?vcs_url=git%2Bhttps://example.org/x.git%400123456789abcdef0123456789abcdef01234567 URL outside the reviewed list: https://example.org/x.git
+== git-sans-ref : {"default": {"x": {"git": "https://example.org/x.git"}}}
+  read : code 0 ; [{"source": "git", "url": null, "version": null, "props": [], "hashes": {}, "commit": null, "repo": "https://example.org/x.git"}] 
+  fetch : code 2 ; bom.json : oui ; pkg:pypi/x?vcs_url=git%2Bhttps://example.org/x.git [] ; REFUSED pkg:pypi/x?vcs_url=git%2Bhttps://example.org/x.git git dependency without a commit
+== hg : {"default": {"x": {"hg": "https://example.org/x", "ref": "0123456789abcdef0123456789abcdef01234567"}}}
+  read : code 0 ; [{"source": "local", "url": null, "version": null, "props": [], "hashes": {}, "commit": null, "repo": null}] 
+  fetch : code 0 ; bom.json : oui ; pkg:pypi/x [{"name": "supply-chain:internal", "value": "true"}] ; 
+== file-https : {"default": {"x": {"file": "https://example.org/paquets/x-1.0.tar.gz", "hashes": ["sha256:f828ac6b9f6e5312dc7250208e2cc766c0736377d8443941b168bde948f2b9e5"]}}}
+  read : code 0 ; [{"source": "local", "url": null, "version": null, "props": [], "hashes": {}, "commit": null, "repo": null}] 
+  fetch : code 0 ; bom.json : oui ; pkg:pypi/x [{"name": "supply-chain:internal", "value": "true"}] ; 
+== file-https-nu : {"default": {"x": {"file": "https://example.org/paquets/x-1.0.tar.gz"}}}
+  read : code 0 ; [{"source": "local", "url": null, "version": null, "props": [], "hashes": {}, "commit": null, "repo": null}] 
+  fetch : code 0 ; bom.json : oui ; pkg:pypi/x [{"name": "supply-chain:internal", "value": "true"}] ; 
+== file-http : {"default": {"x": {"file": "http://example.org/paquets/x-1.0.tar.gz", "hashes": ["sha256:f828ac6b9f6e5312dc7250208e2cc766c0736377d8443941b168bde948f2b9e5"]}}}
+  read : code 0 ; [{"source": "local", "url": null, "version": null, "props": [], "hashes": {}, "commit": null, "repo": null}] 
+  fetch : code 0 ; bom.json : oui ; pkg:pypi/x [{"name": "supply-chain:internal", "value": "true"}] ; 
+== file-relatif : {"default": {"x": {"file": "dist/x-1.0.tar.gz", "hashes": ["sha256:f828ac6b9f6e5312dc7250208e2cc766c0736377d8443941b168bde948f2b9e5"]}}}
+  read : code 0 ; [{"source": "local", "url": null, "version": null, "props": [], "hashes": {}, "commit": null, "repo": null}] 
+  fetch : code 0 ; bom.json : oui ; pkg:pypi/x [{"name": "supply-chain:internal", "value": "true"}] ; 
+== file-fileurl : {"default": {"x": {"file": "file://~/.cache/supply-chain-argo-l3/remplacant-go/pipfile-avant/m/file-fileurl/source/dist/x-1.0.tar.gz", "hashes": ["sha256:f828ac6b9f6e5312dc7250208e2cc766c0736377d8443941b168bde948f2b9e5"]}}}
+  read : code 0 ; [{"source": "local", "url": null, "version": null, "props": [], "hashes": {}, "commit": null, "repo": null}] 
+  fetch : code 0 ; bom.json : oui ; pkg:pypi/x [{"name": "supply-chain:internal", "value": "true"}] ; 
+== file-et-path : {"default": {"x": {"file": "https://example.org/paquets/x-1.0.tar.gz", "path": "lib"}}}
+  read : code 0 ; [{"source": "local", "url": "lib", "version": null, "props": [], "hashes": {}, "commit": null, "repo": null}] 
+  fetch : code 0 ; bom.json : oui ; pkg:pypi/x [{"name": "supply-chain:internal", "value": "true"}] ; 
+== vide : {"default": {"x": {}}}
+  read : code 0 ; [{"source": "local", "url": null, "version": null, "props": [], "hashes": {}, "commit": null, "repo": null}] 
+  fetch : code 0 ; bom.json : oui ; pkg:pypi/x [{"name": "supply-chain:internal", "value": "true"}] ; 
+== markers : {"default": {"x": {"markers": "python_version >= '3'"}}}
+  read : code 0 ; [{"source": "local", "url": null, "version": null, "props": [], "hashes": {}, "commit": null, "repo": null}] 
+  fetch : code 0 ; bom.json : oui ; pkg:pypi/x [{"name": "supply-chain:internal", "value": "true"}] ; 
+== index : {"default": {"x": {"index": "pypi"}}}
+  read : code 0 ; [{"source": "local", "url": null, "version": null, "props": [], "hashes": {}, "commit": null, "repo": null}] 
+  fetch : code 0 ; bom.json : oui ; pkg:pypi/x [{"name": "supply-chain:internal", "value": "true"}] ; 
+fin 2026-12-05T10:01:30Z

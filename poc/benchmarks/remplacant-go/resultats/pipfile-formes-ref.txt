@@ -1,0 +1,21 @@
+pipfile_formes.sh, binaire ab0bdc70 (c1b3484a, avant code), début 2026-12-05T10:06:54Z
+INFO version : codes 0 1 ; bom.json non
+INFO path : codes 0 0 ; bom.json oui
+INFO path-dev : codes 0 0 ; bom.json oui
+INFO git : codes 0 2 ; bom.json oui
+INFO git-sans-ref : codes 0 2 ; bom.json oui
+KO hg : codes 0 0, bom.json oui ; attendu « unexpected form » ; 
+KO vide : codes 0 0, bom.json oui ; attendu « unexpected form » ; 
+KO markers : codes 0 0, bom.json oui ; attendu « unexpected form » ; 
+KO index : codes 0 0, bom.json oui ; attendu « unexpected form » ; 
+KO file-et-path : codes 0 0, bom.json oui ; attendu « unexpected form » ; 
+KO file-double : codes 0 0, bom.json oui ; attendu « several digests » ; 
+KO file-https : read 0 (local None) ; fetch 0 ; bom.json oui (interne) ; attendu url et « URL outside the reviewed list » ; 
+KO file-https-nu : read 0 (local None) ; fetch 0 ; bom.json oui (interne) ; attendu url et « no digest in the lockfile » ; 
+INFO file-http : read 0 (local None) ; fetch 0 ; bom.json oui (interne) ; 
+KO file-relatif : read 0 (local None) ; fetch 0 ; bom.json oui (interne) ; 
+KO file-relatif-faux : read 0 (local None) ; fetch 0 ; bom.json oui ; attendu « digest mismatch » ; 
+KO file-fileurl : read 0 (local None) ; fetch 0 ; bom.json oui ; attendu « plain relative form » ; 
+KO file-pypi : fetch 0 ; fichier 0 ; bom.json oui (interne) ; 
+KO file-pypi-faux : fetch 0 ; fichiers pip/ 0 ; 
+fin 2026-12-05T10:07:01Z

@@ -1,0 +1,3 @@
+alterations_pipfile.py, binaire ab0bdc70, N=60, début 2026-12-05T10:07:06Z
+altérations de Pipfile.lock : 60 ; dont une entrée hors des formes git, version, path seul : 0
+fin 2026-12-05T10:07:08Z
