@@ -1,0 +1,89 @@
+# c2-taches.sh pods, 2026-12-05T22:56:26Z, HEAD 44d83a66
+accord du propriétaire, recopié : « Lancer les pods (Reco.), 2026-12-05T22:50:31Z »
+## valeurs lues dans les fichiers
+  yq (https://github.com/mikefarah/yq/) version v4.54.3 ; Client version: 0.46.2 ; crane 0.20.6
+OK   disposition de G1 : une étiquette .att : 1
+OK   disposition de G1 : manifeste de la graine présent dans l'index : 1
+OK   disposition de G1 : blob du manifeste conforme : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  graine : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   prefetch-deb : une ligne dans les tables F_* du rejeu : 1
+  prefetch-deb : source 06-deb-sbuild/builder/prefetch-deb.signee.yaml, sha256 1cd6c3b78954…, bundle 4dac0609a5d1…
+OK   prefetch-deb : bundle actuel dans la liste revue (taches.yml)
+OK   construire-builder : une ligne dans les tables F_* du rejeu : 1
+  construire-builder : source 07d-deb-go126/builder/construire-builder.signee.yaml, sha256 069453d3b7e7…, bundle ee7e49ac8740…
+OK   construire-builder : bundle actuel dans la liste revue (taches.yml)
+## prefetch-deb
+OK   C2-1 sha256 de la source (tables F_*) : 1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811
+OK   C2-1 signature actuelle vérifiée par la clé publique : acceptée
+OK   rendu : annotations restantes : 0
+OK   C2-2 chemins qui diffèrent entre source et rendu : spec.steps.0.image
+OK   C2-2 structure (ensemble des chemins, sha256 de la liste triée) égale : 00f4d3830108228e
+     62 chemins de chaque côté
+OK   C2-3 nombre d'étapes (source, rendu) : 1 1
+OK   C2-3 script égal au bit près : égal
+OK   C2-4 occurrences de 7378260c dans le rendu : 0
+OK   C2-4 occurrences de la référence de la graine : 1
+OK   image de l'étape lue par yq : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+rendu prefetch-deb : 91 lignes, sha256 5b2d2d4bb7043d3775097d1796a5e5bf1917438ff922f9877550844476c4a74a
+## construire-builder
+OK   C2-1 sha256 de la source (tables F_*) : 069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a
+OK   C2-1 signature actuelle vérifiée par la clé publique : acceptée
+OK   rendu : annotations restantes : 0
+OK   C2-2 chemins qui diffèrent entre source et rendu : spec.steps.0.image
+OK   C2-2 structure (ensemble des chemins, sha256 de la liste triée) égale : 630895268ad9d199
+     89 chemins de chaque côté
+OK   C2-3 nombre d'étapes (source, rendu) : 1 1
+OK   C2-3 script égal au bit près : égal
+OK   C2-4 occurrences de 7378260c dans le rendu : 0
+OK   C2-4 occurrences de la référence de la graine : 1
+OK   image de l'étape lue par yq : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+rendu construire-builder : 193 lignes, sha256 cf5dca143371321791adfff2d7c567a56b9a4d97d95dc93db7ae11f467fdf6b0
+OK   C2-6 prefetch-deb : pod rendu (conteneurs, initContainers, volumes, image) : 1 0 0 sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   C2-6 construire-builder : pod rendu (conteneurs, initContainers, volumes, image) : 1 0 0 sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+fenêtre de l'audit : depuis 2026-12-05T22:22:22Z (5 min avant le passage de C1)
+C2-12 lignes d'audit qui citent plateforme/graines/sbuild-debian13, avant : 19
+     lecture : compte consigné après C1 : 19 (c1-predictions.md)
+## C2-7 : dry-run serveur
+OK   C2-7 essai-aa-c2-prefetch admis (dry-run serveur) : pod/essai-aa-c2-prefetch
+OK   C2-7 essai-aa-c2-construire admis (dry-run serveur) : pod/essai-aa-c2-construire
+## essai-aa-c2-prefetch (prefetch-deb)
+pod essai-aa-c2-prefetch créé à 22:56:27
+pod essai-aa-c2-prefetch : Succeeded à 22:56:29
+     id -u : 65532
+     outil /usr/lib/apt/apt-helper : présent (/usr/lib/apt/apt-helper)
+     outil sha256sum : présent (/usr/bin/sha256sum)
+OK   C2-8 phase : Succeeded
+OK   C2-8 code de sortie : 0
+OK   C2-8 id -u : 65532
+OK   C2-8 outils présents (sur /usr/lib/apt/apt-helper sha256sum) : 2 0
+OK   C2-8 nœud : sc-build
+OK   C2-8 runtimeClassName : 
+image du conteneur : sha256:ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac ; imageID : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   C2-10 essai-aa-c2-prefetch : digest de l'imageID : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+raisons des Events de essai-aa-c2-prefetch : Scheduled Pulling Pulled Created Started
+OK   C2-11 essai-aa-c2-prefetch : raisons de tirage : Pulling=1 Pulled=1
+pod essai-aa-c2-prefetch retiré à 22:56:29
+## essai-aa-c2-construire (construire-builder)
+pod essai-aa-c2-construire créé à 22:56:29
+pod essai-aa-c2-construire : Succeeded à 22:56:38
+     id -u : 0
+     outil mmdebstrap : présent (/usr/bin/mmdebstrap)
+     outil tar : présent (/usr/bin/tar)
+OK   C2-9 phase : Succeeded
+OK   C2-9 code de sortie : 0
+OK   C2-9 id -u : 0
+OK   C2-9 outils présents (sur mmdebstrap tar) : 2 0
+OK   C2-9 nœud : sc-build
+OK   C2-9 runtimeClassName : kata
+image du conteneur : sha256:ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac ; imageID : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   C2-10 essai-aa-c2-construire : digest de l'imageID : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+raisons des Events de essai-aa-c2-construire : Scheduled Pulled Created Started
+OK   C2-11 essai-aa-c2-construire : raisons de tirage : Pulling=0 Pulled=1
+pod essai-aa-c2-construire retiré à 22:56:38
+## C2-12 : audit de Zot après les pods (attente de 90 s)
+C2-12 lignes d'audit qui citent plateforme/graines/sbuild-debian13, après : 19
+OK   C2-12 compte d'audit inchangé (avant, après) : 19 19
+## C2-13 : retrait
+retrait à 22:58:08 : pods de C2 restants : 
+OK   C2-13 pods de C2 restants : 0
+écarts : 0

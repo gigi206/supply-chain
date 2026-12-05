@@ -115,3 +115,28 @@ C n'est pas découpé par sous-jalon dans [`estimation.md`](estimation.md) : 12 
 Prometheus n'est lu qu'à l'étape `bundles` (C2-24). Le script sera écrit après l'accord, commité, relu par le conseiller, puis `sec` sera joué d'abord, avec arrêt fermé avant tout pod.
 
 **Envoi 2 (après les pods)** : `signer` (deux signatures par la clé des tâches) et `bundles` (écriture dans le vrai Zot par `poc-ecriture`, étiquette `16`). La recommandation dépend du résultat des pods : cette question ne sera posée qu'après eux.
+
+## Résultats de l'étape `pods` (passage du 05/12)
+
+Réponse de l'envoi 1 : « **Lancer les pods (Reco.)** », 2026-12-05T22:50:31Z (heure lue dans le journal de la session). Script [`c2-taches.sh`](c2-taches.sh), relu par le conseiller après `37c2b9b2` puis corrigé (`44d83a66`). `sec` : [`c2-taches-sec.log`](c2-taches-sec.log), conforme ; le premier passage ([`c2-taches-sec-passage1.log`](c2-taches-sec-passage1.log)) s'est arrêté en C2-3 sur une parenthèse en trop dans le script, sans écart du contenu. `pods` : [`c2-taches-pods.log`](c2-taches-pods.log), de 22:56:26Z à 22:58:08Z, **0 écart**.
+
+| N° | Mesure | Résultat |
+|---|---|---|
+| C2-1 à C2-6 | rendu, script au bit près, témoin du Zot jetable, pods rendus | conformes (`4dac0609` et `ee7e49ac` redonnés) |
+| C2-7 | dry-run serveur | les deux pods admis |
+| C2-8 | `essai-aa-c2-prefetch` (runc) | `Succeeded` en 2 s, code 0, `id -u` 65532, `apt-helper` et `sha256sum` présents, sur `sc-build` |
+| C2-9 | `essai-aa-c2-construire` (Kata, privilégié) | `Succeeded` en 9 s, code 0, `id -u` 0, `mmdebstrap` et `tar` présents, sur `sc-build`, runtime `kata` |
+| C2-10 | digest de l'`imageID` | `627a3614…` pour les deux |
+| C2-11 | raisons des Events | premier pod : `Scheduled Pulling Pulled Created Started` ; second : `Scheduled Pulled Created Started` |
+| C2-12 | lignes d'audit qui citent `plateforme/graines` | 19 avant, 19 après (et 19 consignées après C1) |
+| C2-13 | retrait | aucun pod de C2 restant |
+
+**Lectures**
+- L'`imageID` porte le nom `builds/builders/sbuild-debian13@sha256:627a3614…`, celui que le nœud connaissait depuis V. Le nom n'était pas prédit, et il ne prouve pas à lui seul le chemin neuf.
+- La raison `Pulling` du premier pod montre que kubelet a demandé le tirage de la référence neuve. Le second pod a trouvé l'image déjà présente sous ce nom. C'est la limite écrite en C2-11 : le chemin neuf est résolu, mais le transfert des blobs n'est pas prouvé. Le MESSAGE des Events n'a pas été lu.
+- L'audit de Zot n'a pas bougé pendant ces tirages. C'est cohérent avec un audit des seules écritures, mais un seul passage ne le prouve pas.
+- Le champ `image` de l'état des conteneurs vaut le digest de la configuration de la graine (`ff14a192…`, la configuration relevée en G1), et non la référence demandée.
+
+**Accord** : les appels au cluster sont restés dans la liste de l'envoi 1 (dry-run, `create`, `get pod`, `logs`, `get events` filtré par nom et uid, `delete`), plus Loki par Grafana. Aucun écart d'accord.
+
+**Suivant** : l'envoi 2 (signature, puis bundles dans le vrai Zot), à demander.

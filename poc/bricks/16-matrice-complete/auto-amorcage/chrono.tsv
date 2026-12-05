@@ -61,3 +61,6 @@ auto-amorçage C2 retouche	2026-12-05T22:44:55Z	après la relecture du conseille
 auto-amorçage C2 réponse 1	2026-12-05T22:50:31Z	« Lancer les pods (Reco.) » (heure lue dans le journal de la session)
 auto-amorçage C2 script écrit	2026-12-05T22:53:14Z	c2-taches.sh (sec, pods) ; sec joué deux fois : passage 1 arrêté en C2-3 (parenthèse en trop dans le script, aucun écart du contenu), passage 2 conforme (C2-1 à C2-6, témoin 4dac0609 et ee7e49ac)
 auto-amorçage C2 script corrigé	2026-12-05T22:56:21Z	après la relecture du conseiller (après 37c2b9b2, avant les pods) : compte d'audit avant exigé > 0 (fenêtre contenant C1), Events lus par uid sans fichier, chemins personnels retirés dans le pipeline, heure de C1 gardée
+auto-amorçage C2 pods lancés	2026-12-05T22:56:26Z	c2-taches.sh pods, HEAD 44d83a66, en arrière-plan (heure de l'en-tête du journal)
+auto-amorçage C2 pods	2026-12-05T22:58:08Z	fin du retrait (journal), 0 écart : deux pods admis et Succeeded sur sc-build (runc 65532, Kata root), imageID 627a3614, Pulling sur le premier seulement, audit inchangé (19), aucun pod restant
+auto-amorçage C2 pods consignés	2026-12-05T22:58:33Z	c2-predictions.md (résultats de pods) ; suivant : question de l'envoi 2
