@@ -69,15 +69,16 @@ L'auto-amorçage est un chantier transverse (06, 07d, 08, 09), **hors du budget 
 | G3 | **Tenue** | La disposition résout `627a3614` ; config `ff14a192…`, deux couches `tar` non compressées de 287 874 560 et 696 924 160 octets ; config, couches et objets de signature présents sur le disque, à la bonne taille |
 | G4 | **Tenue** | 11 blobs, 985 077 670 octets, sha256 égal au nom pour tous ; couches égales à `999a0ae4…` et `afb00709…` du journal du rejeu |
 | G5 | **Tenue** | Aucune requête refusée par le mandataire mort : aucun autre hôte que Zot n'a été nécessaire ; `TUF_ROOT` et `DOCKER_CONFIG` vides à la fin ; 0 erreur de curl |
-| G5b | **Tenue** | La forme est lue : **étiquettes** `sha256-627a3614….att` (795 octets) et `.sig` (626 octets), seules étiquettes du dépôt avec la graine ; **0 referrer**. Les deux objets sont copiés tels quels |
+| G5b | **Tenue** | La forme est lue : **étiquettes** `sha256-627a3614….att` (manifeste de 795 octets) et `.sig` (manifeste de 626 octets), seules étiquettes du dépôt avec la graine ; **0 referrer**. Les deux objets sont copiés tels quels ; seule l'attestation est vérifiée, **le `.sig` n'est pas vérifié** |
 | G6 | **Tenue** | Disposition : 985 078 506 octets ; `/home` : 79 Gio libres |
 
-**HEAD informatifs** : `749d746c`, `d8041f9c` et `1475738b` répondent **HTTP 404** : ils ne sont plus servis par Zot. Seule `627a3614` subsiste, et elle est maintenant gardée hors de Zot.
+**HEAD informatifs** : `749d746c`, `d8041f9c` et `1475738b` répondent **HTTP 404** : ils ne sont plus servis par Zot. Seule `627a3614` subsiste, et elle est maintenant gardée hors de Zot. Conséquence, écrite comme un fait, sans requalifier : `749d746c`, le builder « de la 06 » nommé pour l'amorce de Debian 12 ([`verdict-j3.md`](../resultats/verdict-j3.md), question 2), n'existe plus dans Zot ; la seule image `sbuild-debian13` qui reste est `627a3614`, de même couche racine, avec Go amont en plus. La ligne « 740 Mo publiés » de [`p1-place-sc-stockage.md`](../resultats/p1-place-sc-stockage.md) est périmée.
 
 **Lecture** : la graine du rejeu est archivée dans `~/.cache/supply-chain-poc/08/telechargements/oci/graines/builds/builders/sbuild-debian13`, vérifiable par digest et par sa provenance signée. La sortie de cosign est gardée à côté, pour lecture.
 
 **Limites.**
 - **Clé de Chains** : lu dans git, le rejeu de zéro du 01/12 a commité des « clés publiques neuves » (`752d2902`), et le fichier a changé de contenu à chacun de ses cinq derniers commits. Après un prochain rejeu de zéro, la signature et l'attestation gardées ne se vérifieront qu'avec la clé de `752d2902`, pas avec la clé du nouveau rejeu.
+- **Confinement** : « aucun autre hôte » repose sur le fait qu'oras et cosign honorent les variables du mandataire ; aucun témoin négatif ne l'a montré (le lancer joindrait un hôte non accordé si elles n'étaient pas honorées).
 - **Restauration** dans Zot non essayée : elle demande une écriture dans le vrai Zot (accord nommé).
 - **Génération 0** : l'image a été bâtie par l'apt et le dpkg de l'amorce trixie ; la graine ne lève pas cette limite. La viabilité de l'auto-amorçage reste **non mesurée**.
 - L'avertissement de cosign sur le journal de transparence ignoré est attendu (`transparency.enabled: "false"` dans la configuration de Chains).
