@@ -1,0 +1,49 @@
+complément du rejeu 19 : début 2026-12-05T20:57:27Z ; commit 39efd5a8 ; binaire 6693617de915c1c0d8da306ef75cff8c26b32ec518b2a7964adcdfe90de04785
+cause : mise mis à jour par Homebrew (2026.12.3, 20:54:13Z) pendant le rejeu ; shim python3 absent à 20:54:12Z pour pipfile_formes.sh et local_dev.py
+INFO version : codes 0 1 ; bom.json non
+INFO path : codes 0 0 ; bom.json oui
+OK path-dev : entrée local avec dev, fetch code 0, composant x de portée excluded (supply-chain:dev, supply-chain:internal)
+INFO git : codes 0 2 ; bom.json oui
+INFO git-sans-ref : codes 0 2 ; bom.json oui
+OK hg : refusé par le lecteur (unexpected form), fetch code 1, sans bom.json
+OK vide : refusé par le lecteur (unexpected form), fetch code 1, sans bom.json
+OK markers : refusé par le lecteur (unexpected form), fetch code 1, sans bom.json
+OK index : refusé par le lecteur (unexpected form), fetch code 1, sans bom.json
+OK file-et-path : refusé par le lecteur (unexpected form), fetch code 1, sans bom.json
+OK file-double : refusé par le lecteur (several digests), fetch code 1, sans bom.json
+OK file-https : entrée url, refusée au fetch (URL outside the reviewed list), non interne
+OK file-https-nu : entrée url, refusée au fetch (no digest in the lockfile), non interne
+INFO file-http : read 0 (url http://example.org/paquets/x-1.0.tar.gz) ; fetch 2 ; bom.json oui (non interne) ; REFUSED pkg:pypi/x?download_url=http://example.org/paquets/x-1.0.tar.gz URL outside the reviewed list: http://example.org/paquets/x-1.0.tar.gz
+OK file-relatif : entrée file, admise (code 0), non interne
+OK file-relatif-faux : entrée file, refusée au fetch (digest mismatch), sans bom.json
+OK file-fileurl : entrée file, refusée au fetch (plain relative form), sans bom.json
+OK file-pypi : code 0, pip/cfgv-3.5.0.tar.gz de sha256 d5b10343… téléchargé, non interne
+OK file-pypi-faux : refusé au fetch (digest mismatch), aucun fichier pip/
+pipfile : lib source local url 'lib' props ['dev']
+pipfile : r source registry url None props ['dev']
+composer : t/lib source local url 'lib' props ['dev']
+composer : t/r source git url None props ['dev']
+poetry-directory : lib source local url 'lib' props ['dev']
+poetry-directory : r source registry url None props ['dev']
+poetry-file : lib source file url 'lib-1.0.tar.gz' props ['dev']
+poetry-file : r source registry url None props ['dev']
+npm : p source local url '.' props []
+npm : lib source local url 'lib' props ['dev']
+npm : r source registry url 'https://registry.npmjs.org/r/-/r-1.0.0.tgz' props ['dev']
+pnpm : p source local url '.' props []
+pnpm : lib source local url 'lib' props ['dev']
+pnpm : r source registry url None props ['dev']
+yarn1 : p source local url '.' props []
+yarn1 : lib source local url 'lib' props ['dev']
+yarn1 : r source registry url 'https://registry.yarnpkg.com/r/-/r-1.0.0.tgz' props ['dev']
+seul pipfile : fetch code 0 ; CycloneDX pkg:pypi/lib propriétés ['supply-chain:dev', 'supply-chain:internal'] portée 'excluded'
+seul pipfile : SPDX lib commentaire 'supply-chain:dev=true\nsupply-chain:internal=true\nscope=excluded'
+seul composer : fetch code 0 ; CycloneDX pkg:composer/t/lib@1.0 propriétés ['supply-chain:dev', 'supply-chain:internal'] portée 'excluded'
+seul composer : SPDX t/lib commentaire 'supply-chain:dev=true\nsupply-chain:internal=true\nscope=excluded'
+seul composer-meta : fetch code 0 ; CycloneDX pkg:composer/t/lib@1.0 propriétés ['supply-chain:dev', 'supply-chain:internal'] portée 'excluded'
+seul composer-meta : SPDX t/lib commentaire 'supply-chain:dev=true\nsupply-chain:internal=true\nscope=excluded'
+seul poetry-directory : fetch code 0 ; CycloneDX pkg:pypi/lib@1.0 propriétés ['supply-chain:dev', 'supply-chain:internal'] portée 'excluded'
+seul poetry-directory : SPDX lib commentaire 'supply-chain:dev=true\nsupply-chain:internal=true\nscope=excluded'
+seul poetry-file : fetch code 0 ; CycloneDX pkg:pypi/lib@1.0 propriétés ['supply-chain:dev', 'supply-chain:to-complete'] portée 'excluded'
+seul poetry-file : SPDX lib commentaire 'supply-chain:dev=true\nsupply-chain:to-complete=no digest in the lockfile\nscope=excluded'
+fin 2026-12-05T20:57:37Z

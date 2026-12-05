@@ -320,3 +320,26 @@ Détail : [cadrage-local-dev-js.md](../../poc/benchmarks/remplacant-go/cadrage-l
 part, ou tu préfères le laisser en ÉCART ? ». Choix validé : l'écart voulu est compté à part dans `diff_lecteurs.py`, sans
 être masqué. Les valeurs attendues (1 sans altération, 19 en altérations) se lisent sur la ligne « total » du rejeu. Statut
 inchangé : **Proposé**.
+
+## Additif du 2026-12-05 : chapitre generic
+
+**Décisions du propriétaire** :
+- « On passe au chapitre generic » (relevé à 19:46:00Z) ;
+- « (c) closure-1.0 » (20:07:11Z) pour l'emplacement des champs étendus ;
+- « Refuser, compté à part » pour le volet 3 et « Refuser hors closure-1.0 » pour les champs étendus des autres versions
+  (20:24:20Z).
+
+**Effet** :
+- **Façade** : elle range comme Hermeto sous `deps/generic/<nom>`, artefacts maven et sous-chemins compris, et refuse avant
+  tout téléchargement un nom hors du dossier ou en double.
+- **Format `closure-1.0`** : il déclare `purl`, `cpe`, `license` et `scope`. Le composant devient lisible par un scanner (forme
+  `library`, version, PURL typé ou CPE) : c'est la réponse à l'objection « on ne peut pas ajouter de version à généric ».
+  L'identité est marquée déclarée, seule l'empreinte est vérifiée. Hermeto refuse ce format.
+- **Classifier maven** : il entre dans le PURL.
+- **Verrou sans liste `artifacts`** : il est refusé au lieu de donner une fermeture vide.
+
+**Écarts avec l'oracle** : « artifacts absente », compté à part (15 en altérations). Le classifier et les champs hors
+`closure-1.0` n'en ajoutent aucun.
+
+Détail : [cadrage-generic.md](../../poc/benchmarks/remplacant-go/cadrage-generic.md) et
+[verdicts-generic.md](../../poc/benchmarks/remplacant-go/verdicts-generic.md). Statut inchangé : **Proposé**.
