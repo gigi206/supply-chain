@@ -9,7 +9,8 @@ Mesures du 2026-12-05 (`date -u`). Cadrage, décisions et prédictions : [cadrag
 | Code (lots A et B), tests K4 et K5 avec témoin, banc après code (binaire `c9ff72b7`) | `d53a506a` | 21:21:44Z |
 | Banc C13 branché dans le rejeu final | `02368758` | 21:21:58Z |
 | Verdicts, additif ADR | `7aa8e8e1`, `0ad1dfff` | 21:49:31Z, 21:49:38Z |
-| Relecture du conseiller : sous-dossiers mesurés (C14), test concurrent du lot A avec témoin, `-race` | ce commit | |
+| Relecture du conseiller : sous-dossiers mesurés (C14), test concurrent du lot A avec témoin, `-race` | `50587e6d` | 21:53:45Z |
+| Cas des licences mesuré dans `TestArtifactsShared` ; suite Go relancée à la main (16 paquets, `-race` sur `closure`, 21:55:42Z) | le commit qui suit | |
 
 ## Ce qui change
 
@@ -45,6 +46,9 @@ Différences avec le rejeu 19 :
 
 Les arêtes rpm restent à 217 ensembles sur 222 (5 écarts, comme au rejeu 19).
 
+**Après le rejeu 20**, seuls des tests, le README, les documents et un banc hors rejeu (`c13_sous_dossiers.sh`) ont changé.
+Le binaire reconstruit reste `c9ff72b7` (vérifié deux fois), donc il n'y a pas de rejeu 21 : c'est soumis au propriétaire.
+
 ## Constat C14 : sous-dossiers aplatis en natif
 
 Mesuré après la relecture du conseiller ([c13-sous-dossiers-avant](resultats/c13-sous-dossiers-avant.txt) avec le binaire
@@ -70,7 +74,8 @@ Mesuré après la relecture du conseiller ([c13-sous-dossiers-avant](resultats/c
 - **Adresse et preuve gardées** pour un fichier écrit plusieurs fois avec le même contenu : la plus petite paire dans l'ordre
   des octets (lot A), et non l'ordre du verrou, que `Write` ne connaît pas.
 - **« Même artefact »** : tous les champs de l'entrée lue sont égaux (adresse, empreintes, nom, champs déclarés,
-  qualificatifs). Deux lignes qui ne diffèrent que par `license` sont donc refusées.
+  qualificatifs). Deux lignes qui ne diffèrent que par `license` (mesuré, `TestArtifactsShared`) : la lecture les fusionne
+  en une entrée (même PURL), qui est refusée, et rien n'est écrit. Avant C13, cette entrée fusionnée était écrite.
 - **Portée du lot B** : les chemins écrits par `generic()` sans `Props` et par `maven()`. Une entrée d'un autre verrou sur le
   même chemin est refusée aussi.
 

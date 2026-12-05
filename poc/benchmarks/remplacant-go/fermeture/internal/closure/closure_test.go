@@ -810,6 +810,20 @@ func TestArtifactsShared(t *testing.T) {
 			t.Errorf("%s: closure.json or bom.json depends on the order of the lockfile:\n%s\n----\n%s", c.name, outs[0], outs[1])
 		}
 	}
+	// closure-1.0: same address, digest and filename, two declared licenses: not the same artifact. The read merges the two lines
+	// (same PURL) into one entry, which is refused; nothing is written.
+	src := filepath.Join(t.TempDir(), "p")
+	os.MkdirAll(src, 0o755)
+	os.WriteFile(filepath.Join(src, "artifacts.lock.yaml"), []byte("metadata:\n  version: \"closure-1.0\"\nartifacts:\n"+
+		art(nu, sx)+"    license: MIT\n"+art(nu, sx)+"    license: Apache-2.0\n"), 0o644)
+	lo := filepath.Join(t.TempDir(), "o")
+	lic, err := Fetch(src, lo, []lockfiles.Package{{Type: "generic", Path: "."}}, Options{Net: net, Date: time.Unix(0, 0)})
+	if err != nil || len(lic.F.Refusal) != 1 || !strings.HasPrefix(lic.F.Refusal[0].Reason, "path shared") {
+		t.Fatalf("two declared licenses: %v %+v", err, lic.F.Refusal)
+	}
+	if _, err := os.Stat(filepath.Join(lo, "deps", "files", "x.bin")); err == nil {
+		t.Errorf("two declared licenses: file written")
+	}
 	r, out := run(art(nu, sx) + art(nu, sx))
 	if len(r.F.Refusal) != 0 {
 		t.Errorf("true duplicate refused: %+v", r.F.Refusal)
