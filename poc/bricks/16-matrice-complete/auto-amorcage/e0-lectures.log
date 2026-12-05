@@ -1,0 +1,48 @@
+# e0-lectures.sh, 2026-12-05T20:13:11Z
+## graine sbuild-debian13, couche racine 999a0ae45936…
+  fichiers présents : usr/bin/apt-get usr/bin/dpkg usr/bin/mmdebstrap usr/bin/sbuild usr/bin/sqv usr/lib/apt/apt-helper
+  fichiers absents  : usr/bin/gpgv
+  paquets installés : 166
+  apt            3.0.3
+  libapt-pkg7.0  3.0.3
+  dpkg           1.22.22
+  mmdebstrap     1.5.7-1+deb13u1
+  sqv            1.3.0-3+b2
+  gpgv           absent
+  sbuild         0.89.3+deb13u4
+  base-files     13.8+deb13u7
+## amorce debian, manifeste 7378260c0a09…, 1 couche(s)
+  fichiers présents : usr/bin/apt-get usr/bin/dpkg usr/bin/sqv usr/lib/apt/apt-helper
+  fichiers absents  : usr/bin/gpgv usr/bin/mmdebstrap usr/bin/sbuild
+  paquets installés : 78
+  apt            3.0.4
+  libapt-pkg7.0  3.0.4
+  dpkg           1.22.22
+  mmdebstrap     absent
+  sqv            1.3.0-3+b2
+  gpgv           absent
+  sbuild         absent
+  base-files     13.8+deb13u7
+## fichiers du dépôt qui citent le digest de l'amorce (7378260c0a09…), par brique : fichiers
+  05-rpm-mock : 4
+  06-deb-sbuild : 11
+  07d-deb-go126 : 9
+  08-trust-plane : 4
+  09-openpgp-signing : 4
+## dont tâches signées et scripts
+  tâche signée : poc/bricks/07d-deb-go126/builder/construire-builder.signee.yaml
+  tâche signée : poc/bricks/06-deb-sbuild/builder/prefetch-deb.signee.yaml
+  tâche signée : poc/bricks/06-deb-sbuild/builder/construire-builder.signee.yaml
+  script : poc/bricks/05-rpm-mock/resultats/m4b-provenance-banc.sh
+  script : poc/bricks/06-deb-sbuild/s1.sh
+  script : poc/bricks/06-deb-sbuild/s2.sh
+  script : poc/bricks/06-deb-sbuild/s4a.sh
+  script : poc/bricks/06-deb-sbuild/s5.sh
+  script : poc/bricks/07d-deb-go126/builder-go.sh
+  script : poc/bricks/07d-deb-go126/openpgp-go-4.sh
+  script : poc/bricks/07d-deb-go126/openpgp-go.sh
+  script : poc/bricks/07d-deb-go126/pipeline-go.sh
+  script : poc/bricks/09-openpgp-signing/o2.sh
+  script : poc/bricks/09-openpgp-signing/o4-releve.sh
+  script : poc/bricks/09-openpgp-signing/o4.sh
+# fin, 2026-12-05T20:13:12Z

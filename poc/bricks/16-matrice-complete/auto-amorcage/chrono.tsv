@@ -7,3 +7,6 @@ auto-amorçage G1 script corrigé	2026-12-05T19:53:13Z	après la relecture du co
 auto-amorçage G1 passage	2026-12-05T19:53:19Z	à 19:53:23Z, 0 écart
 auto-amorçage G1 résultats	2026-12-05T19:53:55Z	G1-G6 tenues ; graine et objets .att/.sig gardés hors de Zot ; 749d746c, d8041f9c, 1475738b en 404
 auto-amorçage G1 résultats retouchés	2026-12-05T19:55:41Z	après la relecture du conseiller (après 673f26b3) : limite du confinement, .sig non vérifié, tailles de manifestes, conséquence des 404
+auto-amorçage E0 début	2026-12-05T20:09:18Z	« continue » du propriétaire (heure lue dans le journal de la session) ; conseiller avant l'écriture
+auto-amorçage E0 lectures	2026-12-05T20:13:11Z	e0-lectures.sh : graine et amorce lues en flux, citations du digest de l'amorce comptées
+auto-amorçage E0 estimation écrite	2026-12-05T20:14:25Z	estimation.md : 22 h, seuil 44 h ; critère rapporté à 627a3614 ; jalons V, O, C, R, Z
