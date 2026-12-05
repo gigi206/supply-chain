@@ -373,5 +373,5 @@ pièce R ni le banc des lecteurs ne changent. Le rejeu final 20 est sans KO.
 Détail : [cadrage-c13.md](../../poc/benchmarks/remplacant-go/cadrage-c13.md) et
 [verdicts-c13.md](../../poc/benchmarks/remplacant-go/verdicts-c13.md). Statut inchangé : **Proposé**.
 
-*Validation du 2026-12-05 (relevée à 21:56:45Z)* : les trois choix de session du chapitre C13 sont validés, ainsi que
+*Validation du 2026-12-05 (relevée à 22:01:26Z)* : les trois choix de session du chapitre C13 sont validés, ainsi que
 l'absence de rejeu 21 (binaire inchangé). C14 ira dans un chapitre à part, non ouvert. Statut inchangé : **Proposé**.
