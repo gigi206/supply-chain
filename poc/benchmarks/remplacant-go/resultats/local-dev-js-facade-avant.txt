@@ -1,0 +1,14 @@
+façade (closure 807ee710) et Hermeto 0.64.0, avant code, début 2026-12-05T13:21:47Z
+facade npm : code 0 
+   devlib pkg:npm/devlib@1.0.0 portée None [('hermeto:found_by', 'hermeto'), ('supply-chain:internal', 'true')]
+   p pkg:npm/p@1.0.0 portée None [('hermeto:found_by', 'hermeto'), ('supply-chain:internal', 'true')]
+   prodlib pkg:npm/prodlib@1.0.0 portée None [('hermeto:found_by', 'hermeto'), ('supply-chain:internal', 'true')]
+hermeto npm : code 0 
+   devlib pkg:npm/devlib@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%404ded3e42cfce73361a7cdba870cd4fb772b31bf2#devlib portée None [('cdx:npm:package:development', 'true'), ('hermeto:found_by', 'hermeto')]
+   p pkg:npm/p@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%404ded3e42cfce73361a7cdba870cd4fb772b31bf2 portée None [('hermeto:found_by', 'hermeto')]
+   prodlib pkg:npm/prodlib@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%404ded3e42cfce73361a7cdba870cd4fb772b31bf2#prodlib portée None [('hermeto:found_by', 'hermeto')]
+facade pnpm : code 8 2026-12-05 13:21:48 ERROR pnpm: entries outside the npm registry (tarball, git, directory) are not served by closure
+hermeto pnpm : code 15 2026-12-05 14:23:15,911 ERROR FetchError: Could not download https://registry.npmjs.org/devlib/-/devlib-file:devlib.tgz
+facade yarn4 : code 8 2026-12-05 13:23:16 ERROR yarn: devfile@file:devfile#devfile::hash=b5633e&locator=p%40workspace%3A.: protocol file: is not served by closure
+hermeto yarn4 : code 16 2026-12-05 14:23:16,653 ERROR The command "yarn --version" failed
+fin 2026-12-05T13:23:16Z

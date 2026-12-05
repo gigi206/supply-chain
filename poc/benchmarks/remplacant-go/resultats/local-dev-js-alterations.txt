@@ -1,0 +1,18 @@
+alterations_local_dev_js.py, binaire 807ee710, N=60, début 2026-12-05T13:23:40Z
+hermeto/src/tests/integration/npm/scenarios/npm_dev_optional_peer_deps/in [npm] : 17 altérations lues avec une entrée local hors racine
+hermeto/src/tests/integration/npm/scenarios/npm_multiple_dep_versions/in [npm] : 13 altérations lues avec une entrée local hors racine
+hermeto/src/tests/integration/npm/scenarios/npm_smoketest_lockfile2/in [npm] : 20 altérations lues avec une entrée local hors racine
+hermeto/src/tests/integration/npm/scenarios/npm_smoketest_lockfile3/in [npm] : 20 altérations lues avec une entrée local hors racine
+hermeto/src/tests/integration/pnpm/scenarios/pnpm_e2e_v10/in [pnpm] : 22 altérations lues avec une entrée local hors racine
+hermeto/src/tests/integration/pnpm/scenarios/pnpm_e2e_v11/in [pnpm] : 20 altérations lues avec une entrée local hors racine
+fermetures/inedits/facebook_react [yarn] : 19 altérations lues avec une entrée local hors racine
+hermeto/src/tests/integration/yarn/scenarios/yarn_e2e/in [yarn] : 15 altérations lues avec une entrée local hors racine
+hermeto/src/tests/integration/yarn/scenarios/yarn_e2e_workspace_focus/in [yarn] : 16 altérations lues avec une entrée local hors racine
+hermeto/src/tests/integration/yarn_classic/scenarios/yarn_classic_e2e/in [yarn] : 14 altérations lues avec une entrée local hors racine
+borne altérations npm : 70
+borne altérations pnpm : 42
+borne altérations yarn : 64
+borne cas npm : 4
+borne cas pnpm : 2
+borne cas yarn : 4
+fin 2026-12-05T13:23:55Z

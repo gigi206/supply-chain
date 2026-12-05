@@ -56,4 +56,5 @@ changent dans `beyond_hermeto.go` : composer chemin, composer `metapackage`, poe
 - **Asymétrie de portée** : une entrée `local` de production reste sans portée, alors qu'une entrée `local` de développement
   est désormais `excluded`. La raison de la condition du modèle n'est pas écrite dans les documents.
 - **Constat à part** : les entrées `local` de npm, pnpm et yarn ne portent toujours pas `dev`. Cela concerne 88 entrées des
-  corpus, égales à l'oracle.
+  corpus, égales à l'oracle. *Correction du 2026-12-05 ([cadrage-local-dev-js.md](cadrage-local-dev-js.md))* : sur ces 88 entrées, 68 sont des
+  projets ; seuls 20 paquets locaux sont des dépendances (npm 14, yarn 6), et un seul serait `dev` (react).

@@ -55,7 +55,8 @@ Rien d'autre ne change.
   même correction d'une ligne, et aucune entrée touchée dans les corpus.
 - **npm, pnpm et yarn restent hors du chapitre**, constat à part. Les corpus en portent 88 entrées `local` (bundler mis à
   part : npm 47, yarn 32, pnpm 9), et leur `dev` est calculé par paquet ou par atteignabilité, pas lu dans une section. Y
-  toucher changerait les sorties de corpus égales à l'oracle. C'est à décider à part.
+  toucher changerait les sorties de corpus égales à l'oracle. C'est à décider à part. *Correction du 2026-12-05 ([cadrage-local-dev-js.md](cadrage-local-dev-js.md))* : sur ces 88 entrées, 68 sont des
+  projets ; seuls 20 paquets locaux sont des dépendances (npm 14, yarn 6), et un seul serait `dev` (react).
 - **La condition `Source != "local"` du modèle ne change pas** : une entrée `local` de production reste sans portée, alors
   qu'une entrée `local` de développement sera `excluded`. Cette asymétrie est gardée et notée comme limite ; sa raison n'est
   pas écrite dans les documents.

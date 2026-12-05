@@ -1,0 +1,32 @@
+~/.cache/supply-chain-argo-l3/fermetures/reel/git/npm-positif/src [npm] foo 'foo' : dépendance (lien node_modules) ; drapeaux -
+~/.cache/supply-chain-argo-l3/fermetures/reel/git/npm-chalk/src [npm] foo 'foo' : dépendance (lien node_modules) ; drapeaux -
+~/.cache/supply-chain-argo-l3/fermetures/inedits/facebook_react [yarn] eslint-plugin-react-internal './scripts/eslint-rules' : autre (espace de travail, link, portal, file) ; drapeaux ?
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn/scenarios/yarn_e2e_workspace_focus/in [yarn] app 'packages/app' : autre (espace de travail, link, portal, file) ; drapeaux ?
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn/scenarios/yarn_e2e_workspace_focus/in [yarn] shared 'packages/shared' : autre (espace de travail, link, portal, file) ; drapeaux ?
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn/scenarios/yarn_e2e_workspace_focus/in [yarn] tooling 'packages/tooling' : autre (espace de travail, link, portal, file) ; drapeaux ?
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn/scenarios/yarn_e2e_workspace_focus/in [yarn] unrelated 'packages/unrelated' : autre (espace de travail, link, portal, file) ; drapeaux ?
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn/scenarios/yarn_e2e/in [yarn] ansi-regex 'external-packages/ansi-regex' : autre (espace de travail, link, portal, file) ; drapeaux ?
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn/scenarios/yarn_e2e/in [yarn] holy-hand-grenade 'book-of-armaments' : autre (espace de travail, link, portal, file) ; drapeaux ?
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn/scenarios/yarn_e2e/in [yarn] old-man-from-scene-24 'packages/old-man-from-scene-24' : autre (espace de travail, link, portal, file) ; drapeaux ?
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn/scenarios/yarn_e2e/in [yarn] once 'external-packages/once' : autre (espace de travail, link, portal, file) ; drapeaux ?
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn/scenarios/yarn_e2e/in [yarn] supports-hyperlinks 'external-packages/supports-hyperlinks' : autre (espace de travail, link, portal, file) ; drapeaux ?
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn/scenarios/yarn_e2e/in [yarn] the-answer 'packages/the-answer' : autre (espace de travail, link, portal, file) ; drapeaux ?
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn_classic/scenarios/yarn_classic_e2e/in [yarn] foo 'packages/foo' : autre (espace de travail, link, portal, file) ; drapeaux ?
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn_classic/scenarios/yarn_classic_e2e/in [yarn] is-number 'external-packages/is-number' : autre (espace de travail, link, portal, file) ; drapeaux ?
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/npm/scenarios/npm_smoketest_lockfile3/in [npm] bar 'bar' : dépendance (lien node_modules) ; drapeaux -
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/npm/scenarios/npm_smoketest_lockfile3/in [npm] not-baz 'baz' : dépendance (lien node_modules) ; drapeaux -
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/npm/scenarios/npm_smoketest_lockfile3/in [npm] eggs 'eggs-packages/eggs' : dépendance (lien node_modules) ; drapeaux -
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/npm/scenarios/npm_smoketest_lockfile3/in [npm] foo 'foo' : dépendance (lien node_modules) ; drapeaux -
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/npm/scenarios/npm_smoketest_lockfile3/in [npm] spam 'spam-packages/spam' : dépendance (lien node_modules) ; drapeaux -
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/npm/scenarios/npm_dev_optional_peer_deps/in [npm] foo 'foo' : dépendance (lien node_modules) ; drapeaux -
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/npm/scenarios/npm_multiple_dep_versions/in [npm] foo 'foo' : dépendance (lien node_modules) ; drapeaux -
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/npm/scenarios/npm_smoketest_lockfile2/in [npm] bar 'bar' : dépendance (lien node_modules) ; drapeaux -
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/npm/scenarios/npm_smoketest_lockfile2/in [npm] not-baz 'baz' : dépendance (lien node_modules) ; drapeaux -
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/npm/scenarios/npm_smoketest_lockfile2/in [npm] eggs 'eggs-packages/eggs' : dépendance (lien node_modules) ; drapeaux -
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/npm/scenarios/npm_smoketest_lockfile2/in [npm] foo 'foo' : dépendance (lien node_modules) ; drapeaux -
+~/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/npm/scenarios/npm_smoketest_lockfile2/in [npm] spam 'spam-packages/spam' : dépendance (lien node_modules) ; drapeaux -
+total npm / dépendance (lien node_modules) / - : 14
+total npm / projet / - : 33
+total pnpm / projet (importeur) / ? : 9
+total yarn / autre (espace de travail, link, portal, file) / ? : 13
+total yarn / projet / ? : 19
