@@ -225,3 +225,5 @@ Deux cas de « Risqué » ne sont pas écartés. Contrairement à Ubuntu, « Ris
 **Portée** : les réponses ne valent ni téléchargement, ni accord nommé, ni épinglage, ni installation, ni pod, ni écriture dans Zot.
 
 **Recommandations** : docker.io, puis « À surveiller », chemin critique ; cadrage relu par le conseiller **avant l'écriture**.
+
+**Réponse du propriétaire à la question 5** : « À surveiller (Reco.) », verbatim, reçue à 2026-12-05T11:07:41Z (même méthode). Inscrit en place au doc 04, lignes 78, 137, 195 et 223, à 2026-12-05T11:08:12Z. Le digest n'est pas épinglé.
