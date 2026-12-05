@@ -297,3 +297,21 @@ Détail : [cadrage-local-dev.md](../../poc/benchmarks/remplacant-go/cadrage-loca
 *Validation du 2026-12-05 (relevé à 13:10:16Z)* : « Oui je valide », en réponse à « Tu valides les trois choix tels quels, ou tu préfères qu'on ouvre ensuite le chapitre `required` pour les paquets internes de production ? » Choix validés : le périmètre Pipfile, composer
 et poetry ; npm, pnpm et yarn hors du chapitre ; la règle de portée du modèle inchangée (une portée absente vaut `required`
 d'après le schéma CycloneDX 1.6). Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-05T13:55:44Z : paquets locaux de développement de npm, pnpm et yarn
+
+**Décision du propriétaire** : « On traite d'abord tous les autres » (relevé à 13:16:33Z).
+
+**Mesuré avant code** : sur de vrais verrous écrits hors réseau par npm 10.9.4, pnpm 12.26.0 et yarn 4.18.0, aucun paquet
+local de développement ne portait `dev`. Hermeto 0.64.0 marque pourtant celui de npm `cdx:npm:package:development`.
+
+**Effet** : un paquet local pris comme dépendance reçoit le `dev` que son lecteur calcule pour ses autres entrées. La
+racine et les espaces de travail ne le reçoivent jamais. Pour npm, la façade écrit maintenant la même propriété que Hermeto,
+avec la portée `excluded`.
+
+**Écarts** : c'est le premier écart voulu avec l'oracle sur les corpus.
+- Une entrée change : react, `link:` en `devDependencies`.
+- `diff_lecteurs.py` le compte à part : 1 cas, et 19 altérations, avec 0 ÉCART.
+
+Détail : [cadrage-local-dev-js.md](../../poc/benchmarks/remplacant-go/cadrage-local-dev-js.md) et
+[verdicts-local-dev-js.md](../../poc/benchmarks/remplacant-go/verdicts-local-dev-js.md). Statut inchangé : **Proposé**.
