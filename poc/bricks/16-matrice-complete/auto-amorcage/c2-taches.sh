@@ -275,6 +275,8 @@ controles() { # libellé fichier-signé rendu-attendu source : C2-15 et C2-16
   attendu "C2-15 $1 : la copie altérée diffère" "$(cmp -s "$2" "$T/alteree.yaml" && echo non || echo oui)" oui
   attendu "C2-15 $1 : copie altérée (set -eu → set -e)" "$(verifie "$T/alteree.yaml" | sed 's/ .*//')" refusée
   attendu "C2-16 $1 : contenu signé = rendu (chemins qui diffèrent)" "$(chemins_differents "$2" "$3")" ""
+  attendu "C2-16 $1 : contenu signé = rendu (JSON normalisé entier, objets vides compris)" "$(cmp -s <(norme "$2") <(norme "$3") && echo égal || echo différent)" égal
+  attendu "C2-16 $1 : structure du signé = structure du rendu" "$(structure "$2")" "$(structure "$3")"
   attendu "C2-16 $1 : contenu signé et source (chemins qui diffèrent)" "$(chemins_differents "$2" "$4")" "$([ "$2" = "$4" ] && echo "" || echo spec.steps.0.image)"
 }
 sha_pods() { sed -n "s/^rendu $1 : [0-9]* lignes, sha256 \([0-9a-f]\{64\}\)\$/\1/p" "$J_PODS"; }
@@ -316,7 +318,7 @@ etape_signer() {
     if [ -s "$s" ]; then
       echo "C2-14 $t : signature REPRISE (non refaite) du $(date -u -r "$s" +%FT%TZ), sha256 $(sha "$s")"
     else
-      tkn task sign "$T/$t.yaml" -K "$CLE" -f "$s" > "$T/sign.out" 2>&1 || { sed 's/^/  /' "$T/sign.out" >&2; echo "KO   tkn task sign $t" >&2; exit 1; }
+      timeout 120 tkn task sign "$T/$t.yaml" -K "$CLE" -f "$s" < /dev/null > "$T/sign.out" 2>&1 || { sed 's/^/  /' "$T/sign.out" >&2; echo "KO   tkn task sign $t" >&2; exit 1; }
       echo "C2-14 $t : signée à $(date -u -r "$s" +%FT%TZ), sha256 $(sha "$s")"
     fi
     controles "$t" "$s" "$T/$t.yaml" "$B/${SRC[$t]}"
@@ -387,7 +389,8 @@ etape_bundles() {
     echo "C2-19 tekton/tasks/$t:$ETIQ avant : $d1"
     attendu "C2-21 (avant) tekton/tasks/$t:07d" "$(present "tekton/tasks/$t:07d")" "${BUNDLE[$t]}"
   done
-  catalogue > "$T/catalogue-avant"; echo "dépôts au catalogue : $(grep -c . "$T/catalogue-avant")"
+  catalogue > "$T/catalogue-avant"; n=$(grep -c . "$T/catalogue-avant" || true); echo "dépôts au catalogue : $n"
+  [ "$n" -gt 0 ] 2> /dev/null || { echo "KO   catalogue vide avant les poussées" >&2; exit 1; }
   DEBUT_FENETRE=$(( $(date -u +%s) - 600 ))
   av=$(audit_depots); echo "C2-23 lignes d'audit qui citent les deux dépôts, avant : $av"
   [ "$av" != illisible ] || { echo "KO   Loki illisible avant les poussées" >&2; exit 1; }
@@ -397,9 +400,10 @@ etape_bundles() {
   (umask 077 && mkdir -p "$T/auth/docker")
   auth_zot "$T/auth/docker/config.json"
   for t in $TACHES; do
-    d1=$(bundle "$SIGNEES/$t.signee.yaml" "tekton/tasks/$t" "$ETIQ"); d2=$(bundle "$SIGNEES/$t.signee.yaml" "tekton/tasks/$t" "$ETIQ")
-    mesure "C2-20 $t : deux poussées, même digest" "$d2" "$d1"
-    mesure "C2-20 $t : digest égal au digest prédit" "$d1" "${PREDIT[$t]}"
+    d1=$(bundle "$SIGNEES/$t.signee.yaml" "tekton/tasks/$t" "$ETIQ")
+    attendu "C2-20 $t : première poussée, digest égal au digest prédit (arrêt fermé sinon)" "$d1" "${PREDIT[$t]}"
+    d2=$(bundle "$SIGNEES/$t.signee.yaml" "tekton/tasks/$t" "$ETIQ")
+    mesure "C2-20 $t : seconde poussée, même digest" "$d2" "$d1"
     echo "BUNDLE POUSSÉ $t : $REG/tekton/tasks/$t@$d1"
   done
   find ~/.cache/supply-chain-poc/16/c2/auth -mindepth 1 -delete
@@ -411,6 +415,7 @@ etape_bundles() {
     mesure "C2-21 tekton/tasks/$t@${BUNDLE[$t]:7:12}… servi" "$(present "tekton/tasks/$t@${BUNDLE[$t]}")" "${BUNDLE[$t]}"
   done
   catalogue > "$T/catalogue-apres"
+  mesure "C2-22 catalogue après non vide" "$([ -s "$T/catalogue-apres" ] && echo oui || echo non)" oui
   mesure "C2-22 dépôts nouveaux au catalogue" "$(comm -13 "$T/catalogue-avant" "$T/catalogue-apres" | grep -c . || true)" 0
   mesure "C2-22 dépôts disparus du catalogue" "$(comm -23 "$T/catalogue-avant" "$T/catalogue-apres" | grep -c . || true)" 0
   for _ in 1 2 3 4 5 6 7; do ap=$(audit_depots); [ "$ap" != illisible ] && [ "$ap" -gt "$av" ] 2> /dev/null && break; sleep 15; done

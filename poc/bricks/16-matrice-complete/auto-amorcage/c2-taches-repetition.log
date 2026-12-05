@@ -1,4 +1,4 @@
-# c2-taches.sh repetition, 2026-12-05T23:05:55Z, HEAD 832c8031
+# c2-taches.sh repetition, 2026-12-05T23:08:45Z, HEAD b3cec6c6
 ## valeurs lues dans les fichiers
   yq (https://github.com/mikefarah/yq/) version v4.54.3 ; Client version: 0.46.2 ; crane 0.20.6
 OK   disposition de G1 : une étiquette .att : 1
@@ -42,12 +42,16 @@ OK   C2-15 prefetch-deb (paire actuelle) : signature vérifiée par la clé publ
 OK   C2-15 prefetch-deb (paire actuelle) : la copie altérée diffère : oui
 OK   C2-15 prefetch-deb (paire actuelle) : copie altérée (set -eu → set -e) : refusée
 OK   C2-16 prefetch-deb (paire actuelle) : contenu signé = rendu (chemins qui diffèrent) : 
+OK   C2-16 prefetch-deb (paire actuelle) : contenu signé = rendu (JSON normalisé entier, objets vides compris) : égal
+OK   C2-16 prefetch-deb (paire actuelle) : structure du signé = structure du rendu : 00f4d3830108228e
 OK   C2-16 prefetch-deb (paire actuelle) : contenu signé et source (chemins qui diffèrent) : 
 OK   C2-27 (rodage) construire-builder : sha256 du rendu = journal des pods : cf5dca143371321791adfff2d7c567a56b9a4d97d95dc93db7ae11f467fdf6b0
 OK   C2-15 construire-builder (paire actuelle) : signature vérifiée par la clé publique : acceptée
 OK   C2-15 construire-builder (paire actuelle) : la copie altérée diffère : oui
 OK   C2-15 construire-builder (paire actuelle) : copie altérée (set -eu → set -e) : refusée
 OK   C2-16 construire-builder (paire actuelle) : contenu signé = rendu (chemins qui diffèrent) : 
+OK   C2-16 construire-builder (paire actuelle) : contenu signé = rendu (JSON normalisé entier, objets vides compris) : égal
+OK   C2-16 construire-builder (paire actuelle) : structure du signé = structure du rendu : 630895268ad9d199
 OK   C2-16 construire-builder (paire actuelle) : contenu signé et source (chemins qui diffèrent) : 
 Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris, décalage de l'époque 0 : +01:00)
 OK   C2-5 (rejoué) prefetch-deb : bundle du fichier signé actuel : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
