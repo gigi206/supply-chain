@@ -3,3 +3,4 @@ auto-amorçage G1 prédictions écrites	2026-12-05T19:43:03Z	graine sbuild-debia
 auto-amorçage G1 retouche	2026-12-05T19:46:41Z	après la relecture du conseiller (après ab229b80, avant la question) : prémisse élargie, provenance en octets bruts, confinement réseau, emplacement, Gio, heure de début
 auto-amorçage G1 réponse	2026-12-05T19:47:44Z	« Image et provenance (Reco.) » (heure du résultat de la question dans le journal de la session)
 auto-amorçage G1 script écrit	2026-12-05T19:49:18Z	g1-graine.sh ; essais hors réseau : sec, verifier sur amont/library/debian (OK, puis KO attendu)
+auto-amorçage G1 script corrigé	2026-12-05T19:53:13Z	après la relecture du conseiller (après 52b0aecc, avant le passage) : complétude des descripteurs, écarts et code de sortie, reprise après G1, étiquettes illisibles en KO, referrers hors Chains en écart ; port 9 libre ; essai hors réseau (cp -r et copie par étiquette, OK puis KO couche retirée), dossier d'essai effacé

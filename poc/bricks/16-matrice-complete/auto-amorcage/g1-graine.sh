@@ -72,6 +72,27 @@ ko += len(mauvais) > 0
 idx = json.load(open(os.path.join(lay, "index.json")))
 print("  index.json : %d entrée(s) : %s" % (len(idx.get("manifests", [])), " ; ".join(
     "%s… %s" % (m["digest"][7:19], (m.get("annotations") or {}).get("org.opencontainers.image.ref.name", "-")) for m in idx.get("manifests", []))))
+def complet(dg, nom, prof=0):
+    # chaque descripteur déclaré (config, couches, manifestes d'un index) présent sur le disque, à la bonne taille
+    global ko
+    f = os.path.join(bl, dg.split(":")[-1])
+    if not os.path.exists(f):
+        print("  KO   %s : manifeste %s… absent" % (nom, dg[-64:][:12])); ko += 1; return
+    x = json.load(open(f)); manque = []
+    descs = ([x["config"]] if "config" in x else []) + x.get("layers", []) + x.get("manifests", [])
+    for de in descs:
+        g = os.path.join(bl, de["digest"].split(":")[1])
+        if not os.path.exists(g) or os.path.getsize(g) != de["size"]: manque.append(de["digest"][7:19])
+    print("  %s complétude de %s (%s… ; %s ; artifactType %s) : %d descripteur(s), %d absent(s) ou de taille fausse %s" % (
+        "OK  " if not manque else "KO  ", nom, dg[-64:][:12], x.get("mediaType"), x.get("artifactType") or (x.get("config") or {}).get("mediaType"),
+        len(descs), len(manque), " ".join(manque)))
+    ko += len(manque) > 0
+    for de in x.get("manifests", []):
+        if prof < 3: complet(de["digest"], nom + " > " + de["digest"][7:15], prof + 1)
+complet("sha256:" + d, "la graine")
+for e in idx.get("manifests", []):
+    if e["digest"] != "sha256:" + d:
+        complet(e["digest"], "entrée " + ((e.get("annotations") or {}).get("org.opencontainers.image.ref.name") or e["digest"][7:15]))
 p = os.path.join(bl, d)
 if not os.path.exists(p):
     print("  KO   manifeste %s… absent de la disposition" % d[:12]); sys.exit(1)
@@ -99,8 +120,10 @@ esac
 
 [ ! -e "$L" ] || { echo "journal de premier passage présent : $L ; le renommer en -passageN.log avant de repasser" >&2; exit 1; }
 [ ! -e "$DEST" ] || [ -z "$(ls -A "$DEST")" ] || { echo "disposition non vide : $DEST" >&2; exit 1; }
-[ ! -e "$W" ] || [ -z "$(ls -A "$W")" ] || { echo "dossier de travail non vide : $W" >&2; exit 1; }
-mkdir -p "$W/vide" "$W/tuf" "$DEST" && chmod 700 "$W"
+# dossier de travail : vide, ou restes d'un G1 en échec seulement (vide/ et tuf/ vides, curl.err)
+[ ! -e "$W" ] || [ -z "$(ls -A "$W" | grep -vxE 'vide|tuf|curl.err')" ] && [ -z "$(find "$W/vide" "$W/tuf" -mindepth 1 2>/dev/null)" ] \
+  || { echo "dossier de travail non vide : $W" >&2; exit 1; }
+mkdir -p "$W/vide" "$W/tuf" && chmod 700 "$W" && : > "$W/curl.err"
 export DOCKER_CONFIG=$W/vide TUF_ROOT=$W/tuf
 export HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 http_proxy=http://127.0.0.1:9
 export NO_PROXY=$IP no_proxy=$IP
@@ -114,15 +137,17 @@ ACC='application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribut
   read -r c x ct < <(curl -sS --proto '=https' --cacert "$CA" --max-time 20 -I -o /dev/null -H "Accept: $ACC" \
     -w '%{http_code} %{exitcode} %{content_type}\n' "$U/manifests/sha256:$D" 2>>"$W/curl.err")
   echo "  HTTP ${c:-?}, curl ${x:-?}, type ${ct:-?}"
-  [ "${c:-}" = 200 ] || { echo "KO   G1 : Zot ne sert pas la graine ; arrêt, rien n'est écrit (aucune VM démarrée)"; exit 1; }
+  [ "${c:-}" = 200 ] || { echo "KO   G1 : Zot ne sert pas la graine ; arrêt : rien n'est écrit dans le cache OCI (dossier de travail seulement), aucune VM démarrée"; exit 1; }
   echo "OK   G1 : la graine est servie en lecture anonyme"
+  mkdir -p "$DEST"
 
   echo "## liste des étiquettes du dépôt et referrers du digest"
   c=$(curl -sS --proto '=https' --cacert "$CA" --max-time 20 -o "$W/etiquettes.json" -w '%{http_code}' "$U/tags/list?n=1000" 2>>"$W/curl.err")
   ETIQ=$(python3 -I -c 'import json,sys; t=json.load(open(sys.argv[1])).get("tags") or []; print(len(t)); print(" ".join(x for x in t if x.startswith("sha256-"+sys.argv[2])))' "$W/etiquettes.json" "$D" 2>/dev/null)
   echo "  étiquettes : HTTP $c ; $(head -1 <<<"$ETIQ") au total ; qui désignent la graine : $(sed -n 2p <<<"$ETIQ")"
+  [ "$c" = 200 ] && [ -n "$(head -1 <<<"$ETIQ")" ] || echo "KO   liste des étiquettes illisible : objets de signature et d'attestation par étiquette non copiés"
   c=$(curl -sS --proto '=https' --cacert "$CA" --max-time 20 -o "$W/referrers.json" -w '%{http_code}' "$U/referrers/sha256:$D" 2>>"$W/curl.err")
-  echo "  referrers : HTTP $c ; $(python3 -I -c 'import json,sys; m=json.load(open(sys.argv[1])).get("manifests") or []; print(len(m), "manifeste(s) :", " ; ".join("%s %s" % (x.get("artifactType") or "-", x["digest"][7:19]) for x in m))' "$W/referrers.json" 2>/dev/null || echo illisible)"
+  echo "  referrers : HTTP $c ; $(python3 -I -c 'import json,sys; m=json.load(open(sys.argv[1])).get("manifests") or []; print(len(m), "manifeste(s) :", " ; ".join("%s %s %s octets" % (x.get("artifactType") or "-", x["digest"][7:19], x.get("size")) for x in m)); h=[x for x in m if not any(k in (x.get("artifactType") or "") for k in ("sigstore", "in-toto", "dsse"))]; print("\nÉCART %d referrer(s) hors signatures et attestations (copiés par -r) : %s" % (len(h), " ; ".join("%s %s" % (x.get("artifactType") or "-", x["digest"][7:19]) for x in h)) if h else "")' "$W/referrers.json" 2>/dev/null || echo illisible)"
 
   echo "## copie par digest vers la disposition OCI (oras cp -r : referrers compris)"
   if oras cp -r --from-ca-file "$CA" "$REG/$DEPOT@sha256:$D" --to-oci-layout "$DEST@sha256:$D" > "$W/oras-image.out" 2> "$W/oras-image.err"; then
@@ -182,4 +207,7 @@ PY
   echo "  disposition : $(du -sb "$DEST" | cut -f1) octets ; /home : $(df -BG --output=avail /home | tail -1 | tr -d ' ') libres (Gio)"
   echo "# fin, $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 } 2>&1 | masque > "$L"
+N=$(grep -cE '^ *(KO|ÉCART)' "$L")
+echo "écarts : $N" >> "$L"
 cat "$L"
+[ "$N" = 0 ]
