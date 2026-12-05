@@ -20,11 +20,13 @@ C2 ne touche ni `taches.yml`, ni la ConfigMap de la porte, ni les 06, 07d, 08 et
 ## Lectures faites avant l'écriture
 
 - **(a) Ce que le rejeu compare.** Les tables `F_*` de `07d/rejeu-bloc.sh` (lignes 98 à 106) donnent, par fichier signé : chemin relatif à `poc/bricks`, dépôt, sha256 du fichier, digest attendu du bundle et étiquette. `republier` (lignes 163 à 188) contrôle le sha256 du fichier, la présence dans Zot de chaque référence citée, la liste revue pour `tekton/tasks/*`, puis exige que l'étiquette soit absente ou déjà sur le digest attendu (« jamais déplacé »). **Aucun gabarit n'est relu** : un fichier signé seul suffit, sous n'importe quel dossier de `poc/bricks`. La mesure 3 du cadrage (« sous ce dossier ») est lue ainsi : le dossier du chantier, `16-matrice-complete/auto-amorcage/taches/`, comme la 07d a écrit dans le sien sans toucher la 06.
-- **(b) REUSE et contrôle des secrets.** `REUSE.toml` couvre `path = "**"` (ligne 7) : un `.signee.yaml` sans en-tête passe. `tools/secrets-depot.sh` cherche les secrets nommés des 08, 09, 07a, 07d, 10 et 17, et tout en-tête de clé privée seul sur sa ligne. Une signature `tekton.dev/signature` n'en contient pas, et les signatures de la 07d ont été commitées sous ce contrôle.
+- **(b) REUSE et contrôle des secrets.** `REUSE.toml` couvre `path = "**"` (ligne 7) : un `.signee.yaml` sans en-tête passe. `tools/secrets-depot.sh` cherche les secrets nommés des 08, 09, 07a, 07d, 10 et 17, et tout en-tête de clé privée seul sur sa ligne. Une signature `tekton.dev/signature` n'en contient pas. Par les dates de git : le script existe depuis le 03/11 (`a72d39e0`), et la signature de `construire-builder` de la 07d a été commitée le 26/11 (`399827ca`). **Retouché** après la relecture du conseiller (après `f5157910`) : que ce contrôle ait été lancé avant ce commit est une règle de la session, pas une lecture.
 - **(c) Étiquettes.** Le rejeu emploie `07d` pour ces deux dépôts (`07d-4` pour la pipeline du deb). C2 prend l'étiquette neuve **`16`**. `07d` n'est jamais déplacée.
 - **(d) Audit de Zot.** `zot.json` : `"log": {"level": "info", "audit": "/var/log/zot/audit.log"}`. Le dépôt ne relève que des écritures dans cet audit (08, 08c, 03). Qu'il consigne aussi les lectures n'est **pas mesuré** : le tirage par un nœud se lira par les Events et l'`imageID`, pas par l'audit.
 - **Fuseau.** `tkn bundle push` donne un digest qui dépend du fuseau (`rejeu-bloc.sh`, ligne 61 : `TZ=Europe/Paris`, B5 du 01/12). Toutes les poussées de C2 se font sous ce fuseau.
-- **Outils** (lus par `mise exec`) : `zot` 2.1.22, `tkn` 0.46.2, `crane` 0.20.6, `cosign` 3.1.4. `yq` vient de linuxbrew, comme pour les scripts de la 07d et V. Rien à installer.
+- **Outils** (lus par `mise exec`) : `zot` 2.1.22, `tkn` 0.46.2, `crane` 0.20.6, `cosign` 3.1.4. `yq` vient de linuxbrew, comme pour les scripts de la 07d et V. Rien à installer. `yq` (v4.54.3) écrit désormais le contenu qui sera signé : sa version sera journalisée, et C2-2 et C2-3 contrôlent ce contenu.
+- **Outils de la graine** (lus sur l'hôte, liste des membres de la couche racine `999a0ae4` de la disposition de G1) : `usr/bin/mmdebstrap`, `usr/bin/tar`, `usr/bin/sha256sum`, `usr/bin/id`, `usr/bin/bash`, `usr/bin/sh` et `usr/lib/apt/apt-helper` sont présents. Les scripts signés les emploient : `prefetch-deb`, `/usr/lib/apt/apt-helper` (ligne 9 du script) et `sha256sum` (ligne 15) ; `construire-builder`, `sha256sum` (ligne 26), `tar` (ligne 45) et `mmdebstrap` (ligne 50).
+- **Limites par défaut de Tekton** : lues dans le dépôt (`08c-durcissement/politiques/tekton-defauts.yaml`, comme V et C1), pas dans le cluster.
 - **Admission** (`08-trust-plane/politique/admission.yaml`, `pods-isolation`) : conteneur privilégié admis sous Kata seulement. V a fait admettre les deux formes de pod employées ici (`v-banc.sh`, `json_prefetch` ligne 168, `json_construire` ligne 193).
 
 ## Étapes du script (écrit après l'accord)
@@ -48,8 +50,9 @@ Script prévu : `c2-taches.sh`, journal `c2-taches-<étape>.log`, refus de tourn
 - **C2-4** Aucune occurrence de `7378260c` dans les deux rendus ; une occurrence exacte de la référence de la graine dans chacun.
 - **C2-5** Témoin du Zot jetable, sous `TZ=Europe/Paris` : les deux fichiers signés actuels poussés par `tkn bundle push` donnent `sha256:4dac0609…` et `sha256:ee7e49ac…`, lus dans `taches.yml`. Cela valide la version de tkn, le fuseau et la source.
 - **C2-6** Pods rendus, sans les créer : image lue par `yq` dans chaque rendu.
-  - `essai-aa-c2-prefetch` : forme de `json_prefetch` de V (runc, UID 65532, étiquette `tekton.dev/task=prefetch-deb`).
-  - `essai-aa-c2-construire` : forme de `json_construire` de V (Kata, privilégié, root, étiquette `tekton.dev/task=construire-builder`), sans PVC.
+  - `essai-aa-c2-prefetch` : contexte de sécurité et étiquette de `json_prefetch` de V (runc, UID 65532, `tekton.dev/task=prefetch-deb`), limites par défaut de Tekton.
+  - `essai-aa-c2-construire` : contexte de sécurité et étiquette de `json_construire` de V (Kata, privilégié, root, `tekton.dev/task=construire-builder`), mêmes limites que V.
+  - Pour les deux : **un seul conteneur, sans initContainer, sans PVC ni workspace**, aucun volume hors des `emptyDir` exigés par la forme.
   - Commande courte : `id -u`, puis la présence des outils du script (`/usr/lib/apt/apt-helper` et `sha256sum` pour l'une, `mmdebstrap` et `tar` pour l'autre).
 
 ### `pods` (cluster, envoi 1)
@@ -80,7 +83,7 @@ V a déjà joué les deux scripts entiers avec ce digest. **La seule nouveauté 
 - **C2-21** Après : les étiquettes `16` sont relues en anonyme sur les nouveaux digests. Les étiquettes `07d` sont toujours sur `4dac0609` et `ee7e49ac`, qui restent servis.
 - **C2-22** Catalogue comparé par ensemble : **aucun dépôt nouveau**, aucun disparu.
 - **C2-23** Les lignes d'audit qui citent `tekton/tasks/prefetch-deb` et `tekton/tasks/construire-builder` sont en hausse.
-- **C2-24** Disque de sc-stockage (`disque_utilise_ratio`) : 0,7324 ± 0,001 (bundles de quelques Ko). L'alerte `DisqueStockagePlein` est à 0,8.
+- **C2-24** Disque de sc-stockage (`disque_utilise_ratio`), relevé juste avant et juste après les poussées : écart de 0,001 au plus (bundles de quelques Ko ; d'autres sessions écrivent aussi sur ce disque). L'alerte `DisqueStockagePlein` est à 0,8.
 - **C2-25** `politique/porte/taches.yml` inchangé (`git diff` vide). La ConfigMap n'est ni lue ni touchée.
 
 ## Effets ailleurs, par lecture
@@ -103,9 +106,12 @@ C n'est pas découpé par sous-jalon dans [`estimation.md`](estimation.md) : 12 
 
 ## Accords demandés
 
-**Envoi 1 (maintenant)** : lancer `pods`. Cela couvre :
-- deux pods dans `builds`, avec leur dry-run serveur ;
-- les lectures du cluster sur ces seuls pods : `get pod`, `logs`, raisons des Events, `delete` ;
-- les lectures de Loki et de Prometheus par Grafana, compte auditeur.
+**Envoi 1 (maintenant)** : lancer `pods`. Cela couvre, dans l'espace `builds` et pour ces deux pods seulement :
+- `create` en dry-run serveur, puis `create` ;
+- les lectures `get pod`, `logs`, et `get events` filtré sur ces deux pods (raisons seulement, jamais le MESSAGE) ;
+- `delete` ;
+- les lectures de Loki par Grafana, compte auditeur (C2-12).
+
+Prometheus n'est lu qu'à l'étape `bundles` (C2-24). Le script sera écrit après l'accord, commité, relu par le conseiller, puis `sec` sera joué d'abord, avec arrêt fermé avant tout pod.
 
 **Envoi 2 (après les pods)** : `signer` (deux signatures par la clé des tâches) et `bundles` (écriture dans le vrai Zot par `poc-ecriture`, étiquette `16`). La recommandation dépend du résultat des pods : cette question ne sera posée qu'après eux.
