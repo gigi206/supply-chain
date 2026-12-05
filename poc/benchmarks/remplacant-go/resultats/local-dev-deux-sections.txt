@@ -1,0 +1,8 @@
+deux sections, binaire rejeu-20261205T122924Z
+pipfile read : [('lib', 'local', []), ('r', 'registry', []), ('lib', 'local', ['dev']), ('r', 'registry', ['dev'])]
+pipfile fetch code 1, pas de bom.json ; REFUSED: https://pypi.org/simple/r/: Get "https://pypi.org/simple/r/": dial tcp: lookup pypi.org on 127.0.0.53:53: dial udp 127.0.0.53:53: connect: network is unreachable
+composer read : [('t/lib', 'local', []), ('t/r', 'git', []), ('t/lib', 'local', ['dev']), ('t/r', 'git', ['dev'])]
+composer fetch code 2 ; pkg:composer/t/lib@1.0 portée None propriétés ['supply-chain:internal']
+composer fetch code 2 ; pkg:composer/t/r@1.0?vcs_url=git%2Bhttps://example.org/r.git%40cccccccccccccccccccccccccccccccccccccccc portée 'required' propriétés ['supply-chain:commit', 'supply-chain:not-closed']
+pipfile (témoin git) fetch code 2 ; pkg:pypi/lib portée None propriétés ['supply-chain:internal']
+pipfile (témoin git) fetch code 2 ; pkg:pypi/r?vcs_url=git%2Bhttps://example.org/r.git%40cccccccccccccccccccccccccccccccccccccccc portée 'required' propriétés ['supply-chain:commit', 'supply-chain:not-closed']
