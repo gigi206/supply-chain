@@ -1,0 +1,21 @@
+# c2-taches.sh sec, 2026-12-05T22:52:54Z, HEAD 150cf5bb
+## valeurs lues dans les fichiers
+  yq (https://github.com/mikefarah/yq/) version v4.54.3 ; Client version: 0.46.2 ; crane 0.20.6
+OK   disposition de G1 : une étiquette .att : 1
+OK   disposition de G1 : manifeste de la graine présent dans l'index : 1
+OK   disposition de G1 : blob du manifeste conforme : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  graine : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   prefetch-deb : une ligne dans les tables F_* du rejeu : 1
+  prefetch-deb : source 06-deb-sbuild/builder/prefetch-deb.signee.yaml, sha256 1cd6c3b78954…, bundle 4dac0609a5d1…
+OK   prefetch-deb : bundle actuel dans la liste revue (taches.yml)
+OK   construire-builder : une ligne dans les tables F_* du rejeu : 1
+  construire-builder : source 07d-deb-go126/builder/construire-builder.signee.yaml, sha256 069453d3b7e7…, bundle ee7e49ac8740…
+OK   construire-builder : bundle actuel dans la liste revue (taches.yml)
+## prefetch-deb
+OK   C2-1 sha256 de la source (tables F_*) : 1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811
+OK   C2-1 signature actuelle vérifiée par la clé publique : acceptée
+OK   rendu : annotations restantes : 0
+OK   C2-2 chemins qui diffèrent entre source et rendu : spec.steps.0.image
+OK   C2-2 structure (ensemble des chemins) égale : ["apiVersion","kind","metadata","metadata.name","spec","spec.params","spec.params.0","spec.params.0.name","spec.params.0.type","spec.params.1","spec.params.1.name","spec.params.1.type","spec.params.2","spec.params.2.name","spec.params.2.type","spec.results","spec.results.0","spec.results.0.name","spec.results.0.properties","spec.results.0.properties.digest","spec.results.0.properties.digest.type","spec.results.0.properties.uri","spec.results.0.properties.uri.type","spec.results.0.type","spec.stepTemplate","spec.stepTemplate.securityContext","spec.stepTemplate.securityContext.allowPrivilegeEscalation","spec.stepTemplate.securityContext.capabilities","spec.stepTemplate.securityContext.capabilities.drop","spec.stepTemplate.securityContext.capabilities.drop.0","spec.stepTemplate.securityContext.runAsGroup","spec.stepTemplate.securityContext.runAsNonRoot","spec.stepTemplate.securityContext.runAsUser","spec.stepTemplate.volumeMounts","spec.stepTemplate.volumeMounts.0","spec.stepTemplate.volumeMounts.0.mountPath","spec.stepTemplate.volumeMounts.0.name","spec.steps","spec.steps.0","spec.steps.0.env","spec.steps.0.env.0","spec.steps.0.env.0.name","spec.steps.0.env.0.value","spec.steps.0.env.1","spec.steps.0.env.1.name","spec.steps.0.env.1.value","spec.steps.0.env.2","spec.steps.0.env.2.name","spec.steps.0.env.2.value","spec.steps.0.env.3","spec.steps.0.env.3.name","spec.steps.0.env.3.value","spec.steps.0.image","spec.steps.0.name","spec.steps.0.script","spec.volumes","spec.volumes.0","spec.volumes.0.emptyDir","spec.volumes.0.name","spec.workspaces","spec.workspaces.0","spec.workspaces.0.name"]
+OK   C2-3 nombre d'étapes (source, rendu) : 1 1
+KO   C2-3 script égal au bit près :  && echo égal || echo différent) (attendu : égal)
