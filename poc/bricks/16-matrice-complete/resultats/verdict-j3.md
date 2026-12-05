@@ -138,3 +138,5 @@ Sources : J1 ([`j1-images.log`](j1-images.log), [`j1-predictions.md`](j1-predict
 **Inscription prévue, en place pour garder les 243 lignes du doc 04 et ses renvois** : ligne 137 (verdict), ligne 195 (signatures : `ubuntu:24.04`, `cosign tree` 0 entrée, relevé le 04/12), ligne 223 (plan de sortie : « Images de base Rocky, Debian et Ubuntu »). Le digest n'est pas épinglé : le relevé des digests des amorces reste sous accord nommé.
 
 **Recommandation** : « À surveiller », chemin critique, relue par le conseiller **avant l'écriture**.
+
+**Réponse du propriétaire** : « À surveiller (Reco.) », verbatim, reçue à 2026-12-05T09:28:29Z (heure du résultat de la question dans le journal de la session, tronquée à la seconde). Inscrit en place au doc 04, lignes 137, 195 et 223, à 2026-12-05T09:28:33Z. Le digest n'est pas épinglé.
