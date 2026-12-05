@@ -5,7 +5,9 @@
 #   partent sous le compte GitHub du propriétaire).
 # Bornes : G1 30 requêtes au plus (HEAD compris), 5 Mo par fichier, 20 Mo en tout, listes et métadonnées JSON seulement,
 #   aucun artefact ; G2 10 requêtes au plus. Ni VM, ni pod, ni Zot, ni signature, ni installation, ni verdict.
-# curl : HTTPS seul, sans -L, une redirection suivie au plus, vers le même hôte seulement.
+# curl : HTTPS seul, sans -L, aucune redirection suivie (une 3xx est journalisée avec l'hôte nommé, non jointe).
+# Relu par le conseiller après 7fcf520b et avant le passage : compteur de G2, ordre de la recherche, fichier par dépôt,
+#   chaîne exacte comptée, code de sortie de curl, ordre des fichiers JSON, valeurs de type et de format, journal protégé.
 # Digests de l'image lus dans les fichiers gardés par J1 et J3, jamais recopiés.
 # Journal public : comptes, dates et dépôts d'organisation seulement ; aucun compte personnel, nom ni adresse.
 set -uo pipefail
@@ -16,6 +18,7 @@ C=$HOME/.cache/supply-chain-poc/16
 W=$C/j4
 L=$here/resultats/j4-releve.log
 mkdir -p "$W" && chmod 700 "$W"
+[ ! -e "$L" ] || { echo "journal de premier passage présent : $L ; le renommer en -passageN.log avant de repasser" >&2; exit 1; }
 ACCORDES="composes.stream.centos.org api.github.com"
 PROD=https://composes.stream.centos.org/stream-10/production/   # j1-sources.log, ligne 35
 MAX_REQ_G1=30; MAX_FICHIER=5242880; MAX_TOTAL=20971520; MAX_REQ_G2=10
@@ -45,18 +48,24 @@ cherche_digests() { # $1 = fichier : compte de chaque digest de l'image, tel que
 }
 
 lire() { # $1 = URL HTTPS, $2 = fichier ; HEAD puis GET, bornes vérifiées ; rc 1 si refusé
-  local u=$1 o=$2 h c l t
+  local u=$1 o=$2 h c l t x
   [ $((NREQ + 2)) -le $MAX_REQ_G1 ] || { echo "  BORNE requêtes atteinte ($NREQ) : $u non lu"; return 1; }
   h=${u#https://}; h=${h%%/*}; echo "$h" >> "$W/hotes.txt"
   NREQ=$((NREQ + 1))
-  read -r c t < <(curl -sS --proto '=https' --max-time 30 -I -o /dev/null -w '%{http_code} %header{content-length}\n' "$u" 2>>"$W/curl-err.txt" || echo "000 -")
+  read -r c x t < <(curl -sS --proto '=https' --max-time 30 -I -o /dev/null -w '%{http_code} %{exitcode} %header{content-length}\n' "$u" 2>>"$W/curl-err.txt")
+  [ "${x:-1}" = 0 ] || { echo "  HEAD échec de curl (code ${x:-?}, HTTP ${c:-?}) : ${u#https://$h}"; return 1; }
   case "$c" in 2??) ;; *) echo "  HEAD $c : ${u#https://$h}"; return 1 ;; esac
   if [ -n "$t" ] && [ "$t" != "-" ]; then
     [ "$t" -le $MAX_FICHIER ] || { echo "  BORNE fichier : ${u#https://$h} annonce $t octets, non lu"; return 1; }
     [ $((TOTAL + t)) -le $MAX_TOTAL ] || { echo "  BORNE totale : ${u#https://$h} non lu"; return 1; }
   fi
   NREQ=$((NREQ + 1))
-  read -r c l < <(curl -sS --proto '=https' --max-time 60 --max-filesize $MAX_FICHIER -o "$o" -w '%{http_code} %{redirect_url}\n' "$u" 2>>"$W/curl-err.txt" || echo "000 -")
+  read -r c x l < <(curl -sS --proto '=https' --max-time 60 --max-filesize $MAX_FICHIER -o "$o" -w '%{http_code} %{exitcode} %{redirect_url}\n' "$u" 2>>"$W/curl-err.txt")
+  if [ "${x:-1}" != 0 ]; then
+    echo "  GET échec de curl (code ${x:-?}, HTTP ${c:-?}) : ${u#https://$h} ; fichier écarté"
+    [ -e "$o" ] && TOTAL=$((TOTAL + $(stat -c %s "$o"))) && mv "$o" "$o.tronque"
+    return 1
+  fi
   case "$c" in
     2??) t=$(stat -c %s "$o"); TOTAL=$((TOTAL + t)); echo "  GET 200 ${u#https://$h} : $t octets" ;;
     3??) echo "  GET $c ${u#https://$h} : redirection vers l'hôte $(printf '%s' "$l" | sed -E 's#^https?://([^/]*).*#\1#'), non suivie"; return 1 ;;
@@ -64,14 +73,18 @@ lire() { # $1 = URL HTTPS, $2 = fichier ; HEAD puis GET, bornes vérifiées ; rc
   esac
 }
 
-liens() { # $1 = page HTML : liens relatifs de la liste
+liens() { # $1 = page HTML : liens relatifs de la liste (motif essayé hors réseau sur la page gardée par J1 : 15 composes)
   grep -oE 'href="[^"?#/][^"]*"' "$1" | sed -E 's/^href="//; s/"$//' | grep -v '^https\?:' | sort -u
+}
+vide() { # $1 = page HTML, $2 = nom : message distinct si une page 200 ne donne aucun lien relatif
+  [ -n "$(liens "$1")" ] || echo "  page $2 reçue ($(stat -c %s "$1") octets) mais aucun lien relatif reconnu : analyse, pas mesure"
 }
 
 g1() {
   echo "## G1 : composes.stream.centos.org"
   echo "  digests de l'image lus dans les fichiers gardés : $(echo $DIGESTS | wc -w)"
   lire "$PROD" "$W/production.html" || return
+  vide "$W/production.html" production
   liens "$W/production.html" | grep -E '^CentOS-Stream-10-[0-9]{8}\.[0-9]+/$' > "$W/composes.txt"
   echo "  composes listés : $(wc -l < "$W/composes.txt") ; premier : $(head -1 "$W/composes.txt") ; dernier : $(tail -1 "$W/composes.txt")"
   grep -E '^CentOS-Stream-10-202611(29|30)\.|^CentOS-Stream-10-20261201\.' "$W/composes.txt" > "$W/voisins.txt"
@@ -83,14 +96,14 @@ g1() {
   while read -r cp; do
     n=$((n + 1)); echo "### compose $cp"
     lire "$PROD$cp" "$W/c$n-racine.html" || continue
-    echo "  liste : $(liens "$W/c$n-racine.html" | tr '\n' ' ')"
+    vide "$W/c$n-racine.html" racine; echo "  liste : $(liens "$W/c$n-racine.html" | tr '\n' ' ')"
     liens "$W/c$n-racine.html" | grep -qx 'compose/' || { echo "  aucune entrée compose/ : descente arrêtée"; continue; }
     lire "$PROD${cp}compose/" "$W/c$n-compose.html" || continue
-    echo "  liste compose/ : $(liens "$W/c$n-compose.html" | tr '\n' ' ')"
+    vide "$W/c$n-compose.html" compose/; echo "  liste compose/ : $(liens "$W/c$n-compose.html" | tr '\n' ' ')"
     liens "$W/c$n-compose.html" | grep -qx 'metadata/' || { echo "  aucune entrée metadata/ : descente arrêtée"; continue; }
     lire "$PROD${cp}compose/metadata/" "$W/c$n-metadata.html" || continue
-    echo "  liste metadata/ : $(liens "$W/c$n-metadata.html" | tr '\n' ' ')"
-    liens "$W/c$n-metadata.html" | grep -E '\.json$' | grep -E 'image|^composeinfo\.json$' > "$W/c$n-json.txt"
+    vide "$W/c$n-metadata.html" metadata/; echo "  liste metadata/ : $(liens "$W/c$n-metadata.html" | tr '\n' ' ')"
+    { liens "$W/c$n-metadata.html" | grep -E '\.json$' | grep image; liens "$W/c$n-metadata.html" | grep -x 'composeinfo\.json'; } > "$W/c$n-json.txt"   # fichiers d'images d'abord
     while read -r f; do
       m=$W/c$n-$f
       lire "$PROD${cp}compose/metadata/$f" "$m" || continue
@@ -111,6 +124,15 @@ def marche(x):
         for v in x.values(): marche(v)
     elif isinstance(x, list):
         for v in x: marche(v)
+tf = set()
+def tous(x):
+    if isinstance(x, dict):
+        if "type" in x or "format" in x: tf.add("%s/%s" % (x.get("type"), x.get("format")))
+        for v in x.values(): tous(v)
+    elif isinstance(x, list):
+        for v in x: tous(v)
+tous(d)
+print("    valeurs distinctes de type/format : %s" % (" ".join(sorted(tf))[:600] or "aucune"))
 marche(d)
 print("    entrées d'image de conteneur x86_64 : %d" % len(vus))
 for x in vus[:6]:
@@ -125,30 +147,37 @@ PY
 g2() {
   echo "## G2 : api.github.com (gh, compte du propriétaire)"
   echo "  chaîne cherchée : l'étiquette name de la config, « $ETIQ »"
-  gh api -X GET search/code -f q="\"$ETIQ\"" -f per_page=100 > "$W/recherche.json" || { echo "  recherche refusée (rc $?)"; return; }
+  if ! gh api -X GET search/code -f q="\"$ETIQ\"" -f per_page=100 > "$W/recherche.json"; then
+    echo "  recherche refusée : $(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("message","?"))' "$W/recherche.json" 2>/dev/null || head -c 200 "$W/recherche.json")"
+    return
+  fi
   python3 -I - "$W/recherche.json" > "$W/depots.txt" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))
 it = d.get("items", [])
 org = {}
-for i in it:
+for i in it:  # ordre de la recherche gardé (rang du premier élément de chaque dépôt)
     r = i["repository"]
-    if r["owner"]["type"] == "Organization":
-        org.setdefault(r["full_name"], []).append(i["path"])
+    if r["owner"]["type"] == "Organization" and r["full_name"] not in org:
+        org[r["full_name"]] = i["path"]
 print("#total %s ; éléments reçus %d ; dépôts d'organisation %d ; éléments sous des comptes personnels %d" % (
     d.get("total_count"), len(it), len(org), sum(1 for i in it if i["repository"]["owner"]["type"] != "Organization")))
-for k in sorted(org):
-    print(k + "\t" + "\t".join(sorted(org[k])[:1]))
+for k in org:
+    print(k + "\t" + org[k])
 PY
   sed -n 's/^#/  /p' "$W/depots.txt"
-  local dep chemin
+  echo "  dépôts d'organisation, par rang (20 au plus) :"
+  grep -v '^#' "$W/depots.txt" | head -20 | awk -F'\t' '{printf "    %d. %s (%s)\n", NR, $1, $2}'
+  local dep chemin k=0
   while IFS=$'\t' read -r dep chemin; do
     [ $((NGH + 2)) -le $MAX_REQ_G2 ] || { echo "  BORNE G2 atteinte : $dep non lu"; break; }
     echo "### $dep ($chemin)"
     gh api "repos/$dep" --jq '"  archivé \(.archived) ; dernier push \(.pushed_at) ; licence \(.license.spdx_id // "-") ; branche \(.default_branch)"' || echo "  dépôt illisible"
-    gh api "repos/$dep/contents/$chemin" --jq '.content' 2>/dev/null | base64 -d > "$W/fichier.txt" 2>/dev/null || true
-    echo "  fichier : $(wc -c < "$W/fichier.txt") octets ; digests de l'image trouvés tels quels :"
-    cherche_digests "$W/fichier.txt"
+    k=$((k + 1))
+    gh api "repos/$dep/contents/$chemin" --jq '.content' > "$W/fichier-$k.b64" || echo "  contenu illisible"
+    base64 -d "$W/fichier-$k.b64" > "$W/fichier-$k.txt" 2>/dev/null || true
+    echo "  fichier : $(wc -c < "$W/fichier-$k.txt") octets ; chaîne exacte de l'étiquette : $(grep -cF "$ETIQ" "$W/fichier-$k.txt") ligne(s) ; digests de l'image trouvés tels quels :"
+    cherche_digests "$W/fichier-$k.txt"
   done < <(grep -v '^#' "$W/depots.txt" | head -4)
   echo "  requêtes G2 : $NGH (borne $MAX_REQ_G2)"
 }
