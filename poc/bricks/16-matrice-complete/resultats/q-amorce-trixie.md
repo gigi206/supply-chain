@@ -74,3 +74,4 @@ La préparation à sec seulement : ni pod, ni écriture dans Zot, ni signature, 
 ## Réponses du propriétaire
 
 - **Question 6** : « Auto-amorçage (Reco.) », verbatim, reçue à 2026-12-05T12:03:18Z (heure du résultat de la question dans le journal de la session, tronquée à la seconde). Retenu à sec, viabilité non mesurée. Ne vaut ni pod, ni écriture dans Zot, ni signature, ni modification des 06, 07d, 08 et 09. La question 7 s'applique.
+- **Question 7** : « Passages seuls (Reco.) », verbatim, reçue à 2026-12-05T12:04:12Z (même méthode). Après le 09/12/2026 et jusqu'à la fin de l'auto-amorçage, les seuls passages qui tirent l'amorce sont interdits ; les images déjà bâties restent admises. Inscrit en place au doc 04, ligne 223, à 2026-12-05T12:04:34Z.
