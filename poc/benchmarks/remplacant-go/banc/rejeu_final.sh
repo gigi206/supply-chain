@@ -81,6 +81,8 @@ bash "$BANC/verrous_local_dev_js.sh" "$D/bin/closure" "$D/local-dev-js" "$HOME/.
 # generic : trois SBOM et rangements (closure, façade, Hermeto 0.64.0), puis le format étendu closure-1.0 (cadrage-generic.md)
 bash "$BANC/generic_sbom.sh" "$D/bin/closure" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" "$D/generic-sbom" 2>&1 | grep -v -E '^   (CDX|SPDX)' | tee "$D/generic-sbom.txt"
 bash "$BANC/generic_etendu.sh" "$D/bin/closure" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" "$SPDX_LISTE" "$D/generic-etendu" 2>&1 | tee "$D/generic-etendu.txt"
+# C13 : sorties de closure et de l'oracle sur plusieurs passages, un même chemin écrit par deux artefacts (cadrage-c13.md)
+bash "$BANC/c13_ordre.sh" "$D/bin/closure" 4 "$D/c13-ordre" 2>&1 | tee "$D/c13-ordre.txt"
 # SPDX et CycloneDX de toutes les sorties
 python3 -I "$BANC/spdx_controle.py" "$SPDX_LISTE" "$D"/f/go-*/bom.spdx.json "$D/deb/bom.spdx.json" "$D/rpm/bom.spdx.json" > "$D/spdx.txt"; tail -1 "$D/spdx.txt"
 n=0; k=0
