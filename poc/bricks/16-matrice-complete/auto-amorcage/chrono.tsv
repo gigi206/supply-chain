@@ -48,3 +48,5 @@ auto-amorçage C consigné (2)	2026-12-05T22:05:45Z	après la relecture du conse
 auto-amorçage C1 début	2026-12-05T22:07:45Z	« continue » du propriétaire (heure lue dans le journal de la session) ; C1 préparé à sec, conseiller avant l'écriture
 auto-amorçage C1 prédictions écrites	2026-12-05T22:12:56Z	c1-predictions.md : C1-1 à C1-18 ; admission, audit de Zot dans Loki, disque par Prometheus et relevé de la 20 lus ; poc-ecriture sans delete (irréversible par la session)
 auto-amorçage C1 prédictions retouchées	2026-12-05T22:15:10Z	après la relecture du conseiller (après 525b4b93, avant la question) : aucun delete dans zot.json (ni adminPolicy, ni defaultPolicy), reprise sur sous-ensemble des trois objets, alertes lues (aucune sur Zot), options de cosign de G2, Loki avec reprises
+auto-amorçage C1 réponse	2026-12-05T22:18:21Z	« Écrire (Reco.) » (heure du résultat de la question dans le journal de la session)
+auto-amorçage C1 script écrit	2026-12-05T22:21:01Z	c1-graine.sh (sec, essai, copie) ; sec joué (22:20:49Z, disposition conforme) ; essai hors réseau joué (22:20:53Z, disposition d'essai conforme puis effacée), avant la relecture du conseiller
