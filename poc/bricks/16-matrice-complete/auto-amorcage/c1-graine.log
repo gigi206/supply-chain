@@ -1,0 +1,89 @@
+# c1-graine.sh copie, 2026-12-05T22:27:22Z, HEAD 2fb9c94b, oras 1.3.6, cosign v3.1.4
+accord du propriétaire, recopié : « Écrire (Reco.), 2026-12-05T22:18:21Z »
+## valeurs lues dans les fichiers
+  Zot depuis l'hôte : 192.168.161.13:5000 ; depuis les pods : sc-stockage.poc.test:5000 (commun.sh) ; Grafana : https://192.168.161.13:3001
+  graine : 627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e (E6 du rejeu du 01/12) ; dépôt de destination : plateforme/graines/sbuild-debian13
+  objets de la disposition : .sig c940f8099b2b… ; .att dd970e4bb84f… ; config ff14a1923654…
+  couches attendues (E3, E5) : 999a0ae45936… 287874560 octets ; afb007093f15… 696924160 octets
+  clé de Chains : 815d0fbebf2c… ; CA : présente
+## C1-1 : disposition de G1, revérifiée hors réseau
+  blobs : 11 ; 985077670 octets ; sha256 différent du nom : 0 
+  index.json : 3 entrée(s) : c940f8099b2b… sha256-627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e.sig ; dd970e4bb84f… sha256-627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e.att ; 627a3614d734… -
+  OK   complétude de la graine (627a3614d734… ; application/vnd.oci.image.manifest.v1+json ; artifactType application/vnd.oci.image.config.v1+json) : 3 descripteur(s), 0 absent(s) ou de taille fausse 
+  OK   complétude de entrée sha256-627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e.sig (c940f8099b2b… ; application/vnd.oci.image.manifest.v1+json ; artifactType application/vnd.oci.image.config.v1+json) : 2 descripteur(s), 0 absent(s) ou de taille fausse 
+  OK   complétude de entrée sha256-627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e.att (dd970e4bb84f… ; application/vnd.oci.image.manifest.v1+json ; artifactType application/vnd.oci.image.config.v1+json) : 3 descripteur(s), 0 absent(s) ou de taille fausse 
+  manifeste 627a3614d734… : application/vnd.oci.image.manifest.v1+json ; config ff14a1923654… ; 2 couche(s)
+    couche 1 : 999a0ae45936… 287874560 octets ; application/vnd.oci.image.layer.v1.tar
+    couche 2 : afb007093f15… 696924160 octets ; application/vnd.oci.image.layer.v1.tar
+  OK   G3 nombre de couches : 2
+  OK   G4 couche racine (digest) : sha256:999a0ae4593639e7a
+  OK   G3 couche racine (taille) : 287874560
+  OK   G4 couche du chroot (digest) : sha256:afb007093f154a7f4
+  OK   G3 couche du chroot (taille) : 696924160
+OK   C1-1 disposition de G1 conforme
+## C1-2 : état de départ du dépôt de destination (anonyme)
+  étiquettes : HTTP 404 ; -
+OK   C1-2 départ : absent
+## C1-3 : témoins avant, sur builds/builders/sbuild-debian13 (instrument relu avant toute écriture ; un KO arrête)
+  dépôts au catalogue : 161
+OK   C1-3 témoin HEAD du manifeste (builds/builders/sbuild-debian13) : 200 sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   C1-3 témoin étiquettes (builds/builders/sbuild-debian13) : 200 sha256-627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e.att sha256-627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e.sig
+OK   C1-3 témoin .sig (builds/builders/sbuild-debian13) : 200 sha256:c940f8099b2b3159b4eac938e184335e3610afac304a90534ce9ec0a46fb2467
+OK   C1-3 témoin .att (builds/builders/sbuild-debian13) : 200 sha256:dd970e4bb84fb295c88535d54574e02748ba75cbcc3299a3c10eff4ed98f80f8
+OK   C1-3 témoin HEAD du blob ff14a1923654… (builds/builders/sbuild-debian13) : 200 296
+OK   C1-3 témoin HEAD du blob 999a0ae45936… (builds/builders/sbuild-debian13) : 200 287874560
+OK   C1-3 témoin HEAD du blob afb007093f15… (builds/builders/sbuild-debian13) : 200 696924160
+OK   C1-3 témoin referrers (builds/builders/sbuild-debian13) : 200 0
+OK   C1-3 témoin verify-attestation (builds/builders/sbuild-debian13 ; code, enveloppes dont le sujet est la graine) : 0 2
+OK   C1-3 témoin verify du .sig (builds/builders/sbuild-debian13 ; code, signatures) : 0 1
+  C1-16 compte Loki avant : 0
+## C1-4 : disque de sc-stockage avant (Prometheus par Grafana)
+  /=0.7322
+OK   C1-4 disque sous 0,75
+## copie (poc-ecriture), début 22:27:23
+OK   C1-5 oras cp de l'image par digest (code) : 0
+  C1-6 sortie d'oras : 0 Exists, 5 Uploaded ou Copied ; durée 6 s
+    Copying ff14a1923654 application/vnd.oci.image.config.v1+json
+    Copying 999a0ae45936 application/vnd.oci.image.layer.v1.tar
+    Copying afb007093f15 application/vnd.oci.image.layer.v1.tar
+    Copied  ff14a1923654 application/vnd.oci.image.config.v1+json
+    Copied  999a0ae45936 application/vnd.oci.image.layer.v1.tar
+    Copied  afb007093f15 application/vnd.oci.image.layer.v1.tar
+    Copying 627a3614d734 application/vnd.oci.image.manifest.v1+json
+    Copied  627a3614d734 application/vnd.oci.image.manifest.v1+json
+OK   C1-6 durée inférieure à 600 s : oui
+OK   C1-7 oras cp de l'étiquette sig (code) : 0
+OK   C1-7 oras cp de l'étiquette att (code) : 0
+  fin des copies 22:27:33 ; authentification effacée : oui
+## relectures anonymes et cosign au nouveau chemin (C1-8 à C1-14 ; options de cosign de G2)
+OK   C1-8..14 HEAD du manifeste (plateforme/graines/sbuild-debian13) : 200 sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   C1-8..14 étiquettes (plateforme/graines/sbuild-debian13) : 200 sha256-627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e.att sha256-627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e.sig
+OK   C1-8..14 .sig (plateforme/graines/sbuild-debian13) : 200 sha256:c940f8099b2b3159b4eac938e184335e3610afac304a90534ce9ec0a46fb2467
+OK   C1-8..14 .att (plateforme/graines/sbuild-debian13) : 200 sha256:dd970e4bb84fb295c88535d54574e02748ba75cbcc3299a3c10eff4ed98f80f8
+OK   C1-8..14 HEAD du blob ff14a1923654… (plateforme/graines/sbuild-debian13) : 200 296
+OK   C1-8..14 HEAD du blob 999a0ae45936… (plateforme/graines/sbuild-debian13) : 200 287874560
+OK   C1-8..14 HEAD du blob afb007093f15… (plateforme/graines/sbuild-debian13) : 200 696924160
+OK   C1-8..14 referrers (plateforme/graines/sbuild-debian13) : 200 0
+OK   C1-8..14 verify-attestation (plateforme/graines/sbuild-debian13 ; code, enveloppes dont le sujet est la graine) : 0 2
+OK   C1-8..14 verify du .sig (plateforme/graines/sbuild-debian13 ; code, signatures) : 0 1
+OK   C1-12 dépôts nouveaux au catalogue : plateforme/graines/sbuild-debian13
+OK   C1-12 dépôts disparus du catalogue : 0
+OK   C1-12 builds/builders/sbuild-debian13 inchangé (étiquettes et digests, graine) : sha256-627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e.att=sha256:dd970e4bb84fb295c88535d54574e02748ba75cbcc3299a3c10eff4ed98f80f8 sha256-627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e.sig=sha256:c940f8099b2b3159b4eac938e184335e3610afac304a90534ce9ec0a46fb2467  sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+## C1-15 : admission (dry-run serveur, aucun pod créé)
+OK   C1-15 pod à la nouvelle référence admis : admis
+  pods essai-aa-c1 présents dans builds : 0
+## C1-16 : audit de Zot dans Loki (Grafana, compte auditeur ; reprises toutes les 15 s jusqu'à 90 s)
+OK   C1-16 lignes d'audit qui citent plateforme/graines (hausse) : hausse
+  compte : 0 avant, 19 après
+## C1-17 : disque de sc-stockage après (au moins 120 s après la fin des copies)
+  avant : /=0.7322 ; après : /=0.7324
+OK   C1-17 hausse sur / inférieure à 0,04 : oui
+## C1-18 : confinement et secrets
+OK   C1-18 TUF_ROOT vide : oui
+OK   C1-18 DOCKER_CONFIG vide : oui
+OK   C1-18 requêtes refusées par le mandataire mort : 0
+OK   C1-18 dossier d'authentification vide : oui
+  erreurs de curl : 0 ligne(s)
+# fin, 2026-12-05T22:29:34Z
+écarts mesurés : 0
+écarts : 0

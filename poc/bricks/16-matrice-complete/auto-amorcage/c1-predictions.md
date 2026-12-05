@@ -82,3 +82,21 @@ Valeurs lues dans les fichiers, jamais recopiées : adresse de Zot (`commun.sh`)
 ## Accord demandé
 
 Accord nommé pour : l'écriture dans le vrai Zot de `plateforme/graines/sbuild-debian13` (image par digest, `.sig`, `.att`) par `poc-ecriture` ; les lectures anonymes de Zot ; un dry-run serveur dans `builds` (aucun pod créé) ; les lectures de Grafana (Loki et Prometheus) par le compte auditeur. Ni pod, ni VM touchée, ni signature, ni installation ; l'amorce n'est pas tirée. Le script est écrit après l'accord, commité, relu par le conseiller, recommité, puis lancé.
+
+## Résultats (passage du 05/12)
+
+Accord « **Écrire (Reco.)** », 2026-12-05T22:18:21Z (heure lue dans le journal de la session). Script [`c1-graine.sh`](c1-graine.sh) : écrit et commité (`cb3b8d18`), relu par le conseiller, corrigé et recommité (`2fb9c94b`), puis lancé. Avant le passage, `sec` (22:20:49Z) et l'essai hors réseau (22:20:53Z, disposition d'essai conforme puis effacée) ont été joués. Journal : [`c1-graine.log`](c1-graine.log), de 22:27:22Z à 22:29:34Z. **0 écart.**
+
+- **Avant toute écriture** : disposition de G1 conforme (C1-1). Dépôt de destination absent (C1-2, HTTP 404). 161 dépôts au catalogue. Témoin complet sur `builds/builders/sbuild-debian13`, avec arrêt fermé : manifeste, deux étiquettes, trois blobs, 0 referrer, `verify-attestation` (code 0, 2 enveloppes) et `verify` du `.sig` (code 0, 1 signature). Le `.sig` de la graine est ainsi vérifié à l'ancien chemin, ce que G1 n'avait pas fait. Compte Loki avant : 0. Disque de sc-stockage : `/` à 0,7322 (C1-4, sous le seuil d'arrêt de 0,75).
+- **Copie** (`poc-ecriture`, de 22:27:23Z à 22:27:33Z) : image par digest en 6 s, puis `.sig` et `.att`, code 0 aux trois (C1-5, C1-7). oras a envoyé les trois blobs (`Copied` pour chacun, aucun `Exists`) : la question « blob présent dans ce dépôt ? » a reçu non, alors que les blobs existent sous `builds/builders` (C1-6, relevé). Fichier d'authentification effacé à la fin des copies.
+- **Au nouveau chemin** (C1-8 à C1-14) : manifeste `627a3614`, exactement les deux étiquettes `.sig` (`c940f809`) et `.att` (`dd970e4b`), trois blobs aux bonnes tailles, 0 referrer. **`verify-attestation` : code 0, 2 enveloppes dont le sujet est la graine** (C1-13, prédit en confiance moyenne : tenu). **`verify` du `.sig` : code 0, 1 signature** (C1-14, tenu). Catalogue : un seul dépôt nouveau, `plateforme/graines/sbuild-debian13`, et aucun disparu. `builds/builders` est inchangé (C1-12).
+- **Admission** (C1-15) : le dry-run serveur d'un pod nu dans `builds`, à la nouvelle référence, est admis. Aucun pod n'a été créé (0 relu).
+- **Audit** (C1-16) : 0 ligne avant, puis 19 lignes d'audit de Zot qui citent `plateforme/graines`, dans Loki par Grafana.
+- **Disque** (C1-17) : `/` passe de 0,7322 à 0,7324 deux minutes après la copie. Malgré l'envoi complet, Zot n'a presque rien gardé de plus : la déduplication se fait au stockage, pas à l'envoi.
+- **Confinement** (C1-18) : `TUF_ROOT` et `DOCKER_CONFIG` vides, 0 requête refusée par le mandataire mort, 0 erreur de curl, dossier d'authentification vide (relu aussi après la sortie).
+
+**Écart d'accord, signalé** : pour montrer qu'aucun pod n'a été créé, le script relit le pod par `kubectl get pod`. Cette lecture du cluster n'était pas nommée dans l'accord.
+
+**Constat pour la suite** : le disque de sc-stockage est occupé à **73,2 %**. C'est près du seuil d'arrêt de C1 (75 %) et de l'alerte `DisqueStockagePlein` (80 %). C1 n'y a presque rien ajouté. C6 (une nouvelle attestation sur la fermeture) et R (pousse un digest déjà présent) devraient peu ajouter, mais ce n'est pas mesuré. Il faudra relever le disque dans leurs prédictions.
+
+**Limites** : l'attestation copiée n'est vérifiable par la clé de Chains en service que jusqu'au prochain rejeu de zéro. Le dépôt ne peut être retiré que par une action sur la VM de Zot (aucun compte n'a `delete`).
