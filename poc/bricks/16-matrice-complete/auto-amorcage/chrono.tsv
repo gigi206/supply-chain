@@ -18,3 +18,6 @@ auto-amorçage V prédictions retouchées	2026-12-05T20:33:34Z	après la relectu
 auto-amorçage V réponse	2026-12-05T20:34:11Z	« V, V0 si écart (Reco.) » (heure du résultat de la question dans le journal de la session)
 auto-amorçage V script écrit	2026-12-05T20:38:50Z	v-banc.sh et v-releve.py ; prealables joué sur l'hôte seul (20:38:34Z, 0 KO), avant la relecture du conseiller
 auto-amorçage V script corrigé	2026-12-05T20:45:44Z	après la relecture du conseiller (après 53d383ee, avant le banc) : journaux de /w et dpkg/status rapatriés avec contrôle, Loki lu avant les retraits, V0 conditionné à la revérification du miroir et au 09/12, V13 par noms ; prealables rejoué (20:45:34Z, passage 1 renommé)
+auto-amorçage V banc lancé	2026-12-05T20:45:51Z	v-banc.sh banc, HEAD 27badc4c, en arrière-plan
+auto-amorçage V banc, passage 1	2026-12-05T20:45:51Z	arrêt à 20:45:52Z : pod essai-aa-prefetch refusé à l'admission (Kyverno, limites-obligatoires de la 08c : limites de mémoire et de CPU obligatoires) ; rien n'a tourné, PVC retiré, 0 pod restant
+auto-amorçage V script corrigé (2)	2026-12-05T20:46:44Z	ressources par défaut de Tekton (08c, tekton-defauts.yaml, lues par yq) posées sur les conteneurs de prefetch et preparer, comme Tekton le fait ; journal du passage 1 renommé

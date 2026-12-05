@@ -1,0 +1,6 @@
+# v-banc.sh banc, 2026-12-05T20:45:51Z, HEAD 27badc4c, script f7528e3a7e1d0c77
+OK   manifeste de la graine gardée (sha256 recalculé) : 627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+rendu refait : 14 contrôles OK
+PVC essai-aa-v créé à 20:45:52 (2Gi, classe par défaut)
+Error from server: error when creating "~/.cache/supply-chain-poc/16/auto-amorcage/v/pod-prefetch.json": admission webhook "vpol.validate.kyverno.svc-fail-b220f2cf" denied the request: Policy limites-obligatoires failed: durcissement : limites de mémoire et de CPU obligatoires
+retrait à 20:45:52 : pods restants du banc ; PVC 0

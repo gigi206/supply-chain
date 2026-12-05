@@ -35,6 +35,9 @@ NS=builds
 PVC=essai-aa-v
 PODS="essai-aa-prefetch essai-aa-preparer essai-aa-v essai-aa-v0"
 LIMITES='{"cpu": "2", "memory": "6Gi"}'
+# ressources que Tekton pose aux conteneurs sans ressources (config-defaults, 08c/politiques/tekton-defauts.yaml), lues dans le
+# fichier : prefetch et preparer n'en déclarent pas ; la politique limites-obligatoires de la 08c refuse un pod sans limites
+DEFAUTS=$(yq -o=json '.default' "$repo/poc/bricks/08c-durcissement/politiques/tekton-defauts.yaml")
 ECARTS=0
 mkdir -p "$T"
 
@@ -159,13 +162,13 @@ rapatrier() { # pod chemin-pod fichier-hôte : copie par exec, sha256 et taille 
 
 pod_prefetch() {
   local p=essai-aa-prefetch r
-  base_pod "$p" prefetch-deb | jq --arg i "$GRAINE" --rawfile s "$T/prefetch.sh" --slurpfile e "$T/env-prefetch.json" --arg c "$PVC" '
+  base_pod "$p" prefetch-deb | jq --arg i "$GRAINE" --rawfile s "$T/prefetch.sh" --slurpfile e "$T/env-prefetch.json" --arg c "$PVC" --argjson r "$DEFAUTS" '
     {runAsUser: 65532, runAsGroup: 65532, runAsNonRoot: true, allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}} as $sc
     | [{name: "tmp", mountPath: "/tmp"}, {name: "sortie", mountPath: "/workspace/sortie"}, {name: "resultats", mountPath: "/resultats"}] as $vm
     | .spec += {securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: "RuntimeDefault"}},
       volumes: [{name: "tmp", emptyDir: {}}, {name: "sortie", persistentVolumeClaim: {claimName: $c}}, {name: "resultats", emptyDir: {}}],
-      initContainers: [{name: "prefetch", image: $i, command: ["/bin/sh", "-c", $s], env: $e[0], securityContext: $sc, volumeMounts: $vm}],
-      containers: [{name: "resultat", image: $i, securityContext: $sc, volumeMounts: $vm,
+      initContainers: [{name: "prefetch", image: $i, command: ["/bin/sh", "-c", $s], env: $e[0], securityContext: $sc, volumeMounts: $vm, resources: $r}],
+      containers: [{name: "resultat", image: $i, securityContext: $sc, volumeMounts: $vm, resources: $r,
         command: ["/bin/sh", "-c", "set -eu; echo \"résultat INSTANTANE_ARTIFACT_INPUTS : $(cat /resultats/INSTANTANE_ARTIFACT_INPUTS)\"; cd /workspace/sortie/miroir; echo \"miroir : $(find . -type f | wc -l) fichiers, $(du -sb . | cut -f1) octets\""]}]}' > "$T/pod-prefetch.json"
   kubectl create -f "$T/pod-prefetch.json" < /dev/null > /dev/null
   echo "## pod $p créé à $(date -u +%H:%M:%S) (image graine, runc, étiquette tekton.dev/task=prefetch-deb)"
@@ -179,14 +182,14 @@ pod_prefetch() {
 
 pod_preparer() {
   local p=essai-aa-preparer r
-  base_pod "$p" preparer-builder | jq --arg i "$OUTILS_IMG" --rawfile s "$T/preparer.sh" --slurpfile e "$T/env-preparer.json" --arg c "$PVC" '
+  base_pod "$p" preparer-builder | jq --arg i "$OUTILS_IMG" --rawfile s "$T/preparer.sh" --slurpfile e "$T/env-preparer.json" --arg c "$PVC" --argjson r "$DEFAUTS" '
     {runAsUser: 65532, runAsNonRoot: true, allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}} as $sc
     | [{name: "ca-poc", mountPath: "/etc/ca-poc", readOnly: true}, {name: "tmp", mountPath: "/tmp"},
        {name: "sortie", mountPath: "/workspace/sortie"}, {name: "resultats", mountPath: "/resultats"}] as $vm
     | .spec += {securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: "RuntimeDefault"}},
       volumes: [{name: "ca-poc", configMap: {name: "ca-poc"}}, {name: "tmp", emptyDir: {}}, {name: "sortie", persistentVolumeClaim: {claimName: $c}}, {name: "resultats", emptyDir: {}}],
-      initContainers: [{name: "tirer", image: $i, command: ["/busybox/sh", "-c", $s], env: $e[0], securityContext: $sc, volumeMounts: $vm}],
-      containers: [{name: "resultat", image: $i, securityContext: $sc, volumeMounts: $vm,
+      initContainers: [{name: "tirer", image: $i, command: ["/busybox/sh", "-c", $s], env: $e[0], securityContext: $sc, volumeMounts: $vm, resources: $r}],
+      containers: [{name: "resultat", image: $i, securityContext: $sc, volumeMounts: $vm, resources: $r,
         command: ["/busybox/sh", "-c", "set -eu; echo \"résultat GO_ARCHIVE_ARTIFACT_INPUTS : $(cat /resultats/GO_ARCHIVE_ARTIFACT_INPUTS)\"; cd /workspace/sortie/go; for f in *; do echo \"go/$f : $(wc -c < \"$f\") octets, sha256 $(sha256sum \"$f\" | cut -c1-64)\"; done"]}]}' > "$T/pod-preparer.json"
   kubectl create -f "$T/pod-preparer.json" < /dev/null > /dev/null
   echo "## pod $p créé à $(date -u +%H:%M:%S) (image de la tâche, runc, étiquette tekton.dev/task=preparer-builder)"
