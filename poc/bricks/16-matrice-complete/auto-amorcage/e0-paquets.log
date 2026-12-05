@@ -1,0 +1,19 @@
+# e0-paquets.sh, 2026-12-05T20:17:29Z
+## (1) paquets : graine 166, amorce 78, communs 78, de version différente 7, de l'amorce absents de la graine 0
+  différent : apt                      graine 3.0.3                        amorce 3.0.4
+  différent : libapt-pkg7.0            graine 3.0.3                        amorce 3.0.4
+  différent : liblzma5                 graine 5.8.1-1+deb13u1              amorce 5.8.1-1+deb13u2
+  différent : libpcre2-8-0             graine 10.46-1~deb13u2              amorce 10.46-1~deb13u3
+  différent : libssl3t64               graine 3.5.7-1~deb13u2              amorce 3.5.7-1~deb13u3
+  différent : openssl-provider-legacy  graine 3.5.7-1~deb13u2              amorce 3.5.7-1~deb13u3
+  différent : tzdata                   graine 2026c-0+deb13u1              amorce 2026f-0+deb13u1
+  tar        graine 1.35+dfsg-3.1            amorce 1.35+dfsg-3.1
+  perl-base  graine 5.40.1-6+deb13u1         amorce 5.40.1-6+deb13u1
+  coreutils  graine 9.7-3                    amorce 9.7-3
+  gzip       graine 1.13-1+deb13u1           amorce 1.13-1+deb13u1
+  xz-utils   graine 5.8.1-1+deb13u1          amorce absent
+  dpkg       graine 1.22.22                  amorce 1.22.22
+  apt        graine 3.0.3                    amorce 3.0.4
+## (2) liste du constructeur : 199 entrées ; présentes à sha256 égal dans le cache de l'hôte : 131 ; manquantes : 68
+  manquantes : adduser apt apt-utils debian-archive-keyring dirmngr gnupg gnupg-l10n gpg gpg-agent gpgconf gpgsm iproute2 libapt-pkg7.0 libassuan9 libbpf1 libbsd0 libcap2-bin libclass-data-inheritable-perl libcom-err2 libdevel-stacktrace-perl libemail-date-format-perl libexception-class-perl libfilesys-df-perl libgcrypt20 libgnutls30t64 libgpg-error0 libgssapi-krb5-2 libhogweed6t64 libidn2-0 libio-socket-ssl-perl libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0 libksba8 libldap2 liblz4-1 libmailtools-perl libmime-lite-perl libmnl0 libnet-smtp-ssl-perl libnet-ssleay-perl libnettle8t64 libnpth0t64 libp11-kit0 libsasl2-2 libsasl2-modules-db libsbuild-perl libsemanage-common libsemanage2 libsepol2 libsubid5 libtasn1-6 libtimedate-perl libtirpc-common libtirpc3t64 libxtables12 libxxhash0 login login.defs mount passwd perl-openssl-defaults pinentry-curses sbuild sqv tzdata uidmap
+# fin, 2026-12-05T20:17:34Z

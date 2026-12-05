@@ -10,3 +10,4 @@ auto-amorçage G1 résultats retouchés	2026-12-05T19:55:41Z	après la relecture
 auto-amorçage E0 début	2026-12-05T20:09:18Z	« continue » du propriétaire (heure lue dans le journal de la session) ; conseiller avant l'écriture
 auto-amorçage E0 lectures	2026-12-05T20:13:11Z	e0-lectures.sh : graine et amorce lues en flux, citations du digest de l'amorce comptées
 auto-amorçage E0 estimation écrite	2026-12-05T20:14:25Z	estimation.md : 22 h, seuil 44 h ; critère rapporté à 627a3614 ; jalons V, O, C, R, Z
+auto-amorçage E0 retouche	2026-12-05T20:18:19Z	après la relecture du conseiller (après 9357c05f) : témoin V0 daté, e0-paquets.sh (7 paquets différents, 131/199 dans le cache), étape 6 de la 07d, porte et provenance de l'image de build
