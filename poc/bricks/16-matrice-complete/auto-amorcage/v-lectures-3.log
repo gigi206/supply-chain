@@ -1,0 +1,14 @@
+# v-lectures-3.sh, 2026-12-05T20:33:06Z
+## graine, manifeste 627a3614d734…, configuration ff14a1923654…
+  Env        ["PATH=/usr/sbin:/usr/bin:/sbin:/bin", "HOME=/w/home"]
+  User       null
+  WorkingDir null
+  Entrypoint null
+  Cmd        null
+## amorce, manifeste 7378260c0a09…, configuration 596c6d80c879…
+  Env        ["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"]
+  User       null
+  WorkingDir null
+  Entrypoint []
+  Cmd        ["bash"]
+# fin, 2026-12-05T20:33:06Z
