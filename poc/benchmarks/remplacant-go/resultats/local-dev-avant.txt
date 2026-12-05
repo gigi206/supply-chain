@@ -1,0 +1,29 @@
+local_dev.py, binaire a30e1624 (be21f355), début 2026-12-05T12:03:06Z
+pipfile : lib source local url 'lib' props []
+pipfile : r source registry url None props ['dev']
+composer : t/lib source local url 'lib' props []
+composer : t/r source git url None props ['dev']
+poetry-directory : lib source local url 'lib' props []
+poetry-directory : r source registry url None props ['dev']
+poetry-file : lib source file url 'lib-1.0.tar.gz' props []
+poetry-file : r source registry url None props ['dev']
+npm : p source local url '.' props []
+npm : lib source local url 'lib' props []
+npm : r source registry url 'https://registry.npmjs.org/r/-/r-1.0.0.tgz' props ['dev']
+pnpm : p source local url '.' props []
+pnpm : lib source local url 'lib' props []
+pnpm : r source registry url None props ['dev']
+yarn1 : p source local url '.' props []
+yarn1 : lib source local url 'lib' props []
+yarn1 : r source registry url 'https://registry.yarnpkg.com/r/-/r-1.0.0.tgz' props ['dev']
+seul pipfile : fetch code 0 ; CycloneDX pkg:pypi/lib propriétés ['supply-chain:internal'] portée None
+seul pipfile : SPDX lib commentaire 'supply-chain:internal=true'
+seul composer : fetch code 0 ; CycloneDX pkg:composer/t/lib@1.0 propriétés ['supply-chain:internal'] portée None
+seul composer : SPDX t/lib commentaire 'supply-chain:internal=true'
+seul composer-meta : fetch code 0 ; CycloneDX pkg:composer/t/lib@1.0 propriétés ['supply-chain:internal'] portée None
+seul composer-meta : SPDX t/lib commentaire 'supply-chain:internal=true'
+seul poetry-directory : fetch code 0 ; CycloneDX pkg:pypi/lib@1.0 propriétés ['supply-chain:internal'] portée None
+seul poetry-directory : SPDX lib commentaire 'supply-chain:internal=true'
+seul poetry-file : fetch code 0 ; CycloneDX pkg:pypi/lib@1.0 propriétés ['supply-chain:to-complete'] portée 'required'
+seul poetry-file : SPDX lib commentaire 'supply-chain:to-complete=no digest in the lockfile\nscope=required'
+fin 2026-12-05T12:03:08Z

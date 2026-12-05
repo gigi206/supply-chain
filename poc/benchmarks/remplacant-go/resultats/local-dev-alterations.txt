@@ -1,0 +1,4 @@
+alterations_local_dev.py, binaire a30e1624, N=60, début 2026-12-05T12:02:10Z
+cas pipfile, composer, poetry : 5 ; dont une entrée local (ou file de poetry) : 0
+altérations pipfile, composer, poetry : 300 ; dont une entrée local (ou file de poetry) : 0
+fin 2026-12-05T12:02:16Z
