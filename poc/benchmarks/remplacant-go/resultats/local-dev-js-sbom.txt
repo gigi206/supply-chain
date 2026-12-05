@@ -1,0 +1,31 @@
+SBOM natif (closure fetch hors réseau), binaire 40121c65, projets du rejeu 18 (vrais verrous) et yarn 1 écrit à la main
+npm : fetch code 0
+  CycloneDX devlib portée 'excluded' ['cdx:npm:package:development=true', 'supply-chain:internal=true']
+  CycloneDX p portée None ['supply-chain:internal=true']
+  CycloneDX prodlib portée None ['supply-chain:internal=true']
+  SPDX devlib commentaire 'cdx:npm:package:development=true\nsupply-chain:internal=true\nscope=excluded'
+  SPDX p commentaire 'supply-chain:internal=true'
+  SPDX prodlib commentaire 'supply-chain:internal=true'
+pnpm : fetch code 0
+  CycloneDX devlib portée 'excluded' ['cdx:npm:package:development=true', 'supply-chain:internal=true']
+  CycloneDX p portée None ['supply-chain:internal=true']
+  CycloneDX prodlib portée None ['supply-chain:internal=true']
+  SPDX devlib commentaire 'cdx:npm:package:development=true\nsupply-chain:internal=true\nscope=excluded'
+  SPDX p commentaire 'supply-chain:internal=true'
+  SPDX prodlib commentaire 'supply-chain:internal=true'
+yarn4 : fetch code 0
+  CycloneDX devfile portée 'excluded' ['cdx:npm:package:development=true', 'supply-chain:internal=true']
+  CycloneDX devlib portée 'excluded' ['cdx:npm:package:development=true', 'supply-chain:internal=true']
+  CycloneDX p portée None ['supply-chain:internal=true']
+  CycloneDX prodlib portée None ['supply-chain:internal=true']
+  SPDX devfile commentaire 'cdx:npm:package:development=true\nsupply-chain:internal=true\nscope=excluded'
+  SPDX devlib commentaire 'cdx:npm:package:development=true\nsupply-chain:internal=true\nscope=excluded'
+  SPDX p commentaire 'supply-chain:internal=true'
+  SPDX prodlib commentaire 'supply-chain:internal=true'
+yarn1 : fetch code 0
+  CycloneDX devlib portée 'excluded' ['cdx:npm:package:development=true', 'supply-chain:internal=true']
+  CycloneDX p portée None ['supply-chain:internal=true']
+  CycloneDX prodlib portée None ['supply-chain:internal=true']
+  SPDX devlib commentaire 'cdx:npm:package:development=true\nsupply-chain:internal=true\nscope=excluded'
+  SPDX p commentaire 'supply-chain:internal=true'
+  SPDX prodlib commentaire 'supply-chain:internal=true'

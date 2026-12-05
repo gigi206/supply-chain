@@ -37,6 +37,23 @@ Binaire `40121c65`, construit depuis l'arbre que `9cc4c582` commite ensuite. Sor
 | J5 | `TestLocalEntriesDevJS` porte six verrous : npm, espaces de travail npm, pnpm, yarn 4 et espaces de travail yarn 4 sont écrits par les vrais outils ; yarn 1 est écrit à la main.<br>- `dev` est vérifié sur les paquets de développement, et son absence sur la racine, le paquet de production et les espaces de travail.<br>- **Témoin** : avec les anciens lecteurs remis un instant, le test échoue 4 fois (npm, pnpm, yarn 4 et yarn 1). Les deux cas d'espaces de travail passent dans les deux versions.<br>- Les tests existants passent sans retouche ; les 16 paquets de tests Go passent. |
 | J6 | Rejeu final sur `4689488b`, de 13:28:45Z à 13:55:20Z, binaire `40121c65`, le même que celui du banc ([resultats/rejeu-final-18.log](resultats/rejeu-final-18.log)). **Aucun KO.** Pièce R à 43 sur 43, 432 valeurs égales sur 432, 16 paquets de tests Go. Comparé au rejeu 17 (heures, dossiers, empreintes neutralisés), seules diffèrent : le commit ; les deux « source : commit » de `konflux_e2e.sh` ; une durée de yarn ; les deux lignes « total » des lecteurs (écarts voulus) ; les trois lignes `lib` de `local_dev.py` (npm, pnpm et yarn1, de `[]` à `['dev']`) ; les lignes du nouveau banc `verrous_local_dev_js.sh`, égales à J1 et J2. **Partie fausse, mesurée avant le rejeu** : la prédiction disait que `local_dev.py` garderait `lib` sans `dev` pour npm, pnpm et yarn1. Or ses verrous écrits à la main déclarent bien `lib` en développement : `"dev": true` pour npm, `devDependencies` pour pnpm et yarn 1. Avec le nouveau code, `lib` porte donc `['dev']` dans les trois cas. C'est le comportement voulu ; la prédiction avait été écrite sans relire ces verrous |
 
+**SBOM natif de pnpm et yarn** (mesuré après le rejeu, sur avis du conseiller, binaire `40121c65` ;
+[resultats/local-dev-js-sbom.txt](resultats/local-dev-js-sbom.txt)). `closure fetch` hors réseau sur les vrais verrous npm,
+pnpm et yarn 4 du rejeu 18, et sur un yarn 1 écrit à la main :
+- `devlib` (et `devfile` pour yarn 4) sort avec la portée `excluded` et `cdx:npm:package:development=true`, dans le
+  CycloneDX comme dans le commentaire SPDX ;
+- `prodlib` et la racine `p` sortent sans portée, avec `supply-chain:internal` seul.
+
+Le cadrage annonçait `supply-chain:dev` pour pnpm et yarn : c'est faux. Le modèle écrit `cdx:npm:package:development` pour
+toute entrée de type `npm` (`model.go` l. 68), ce qui est le cas des trois lecteurs. Le cadrage porte une note datée.
+
+**« Tous les autres »** (lu) : les six lecteurs de Q10 sont couverts. Les autres lecteurs qui posent une propriété de portée
+n'ont pas de paquet local pris comme dépendance :
+- pip (`build` par `requirements-build.txt`) refuse les chemins locaux ;
+- conan (`build`) n'a pas d'entrée `local` ;
+- maven passe la portée par les arêtes, et son entrée `local` est le projet ;
+- bundler ne pose que `binary`.
+
 ## Écarts
 
 - **Avec l'oracle** : voulu et compté, voir J3 et J4.
@@ -49,5 +66,7 @@ Binaire `40121c65`, construit depuis l'arbre que `9cc4c582` commite ensuite. Sor
 - **yarn 1** : non installé. Mesuré sur react (corpus) et sur des verrous écrits à la main.
 - **Façade** : pnpm `directory` et yarn `file:` ne sont pas servis.
 - **Option `workspaces`** de yarn 2+ : non mesurée.
+- **Compte des écarts voulus** : le rejeu ne le juge pas (« aucun KO » ne porte pas dessus). 1 sans altération et 19 en altérations sont les valeurs attendues ; un autre compte se lit comme une régression.
+- **Constat encore ouvert** : Pipfile, une entrée `git` ou `version` qui porte aussi `file` ou `path` (non mesuré).
 - **Espaces de travail npm** : la règle lit le drapeau du verrou. npm ne l'écrit pas sur un espace de travail (mesuré), mais un
   verrou écrit à la main qui le porterait le verrait suivi.

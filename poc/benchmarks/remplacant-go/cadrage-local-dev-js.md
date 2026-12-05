@@ -86,7 +86,8 @@ Une entrée `local` **prise comme dépendance** reçoit le `dev` que son lecteur
 
 **Effet attendu dans le SBOM** :
 - **npm** : la propriété `cdx:npm:package:development` (`model.go` l. 68), comme Hermeto, et la portée `excluded`.
-- **pnpm et yarn** : `supply-chain:dev` et `excluded`.
+- **pnpm et yarn** : `supply-chain:dev` et `excluded`. *Correction du 2026-12-05, après mesure* : faux. Ces lecteurs créent des entrées de type `npm` : la propriété
+  est `cdx:npm:package:development`, comme pour npm ([verdicts-local-dev-js.md](verdicts-local-dev-js.md)).
 
 **Banc des lecteurs, choix de session à valider** : c'est le premier chapitre où une sortie de corpus diffère de l'oracle.
 - L'écart n'est pas masqué : `diff_lecteurs.py` gagne une catégorie comptée, « écart voulu : dev d'une entrée local ».
