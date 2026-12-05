@@ -173,10 +173,11 @@ attendre_fin() { # pod délai(×2 s) : phase finale (Succeeded ou Failed), « d�
   done
   echo "délai ($r)"
 }
-raisons() { # pod : « Pulling=N Pulled=N », puis toutes les raisons dans l'ordre (jamais le MESSAGE)
-  kc get events -n "$NS" --field-selector "involvedObject.kind=Pod,involvedObject.name=$1" -o json > "$T/events.json"
-  jq -r '[.items | sort_by(.firstTimestamp // .eventTime) | .[].reason] as $r
-    | "Pulling=\([$r[] | select(. == "Pulling")] | length) Pulled=\([$r[] | select(. == "Pulled")] | length)|\($r | join(" "))"' "$T/events.json"
+raisons() { # pod uid : « Pulling=N Pulled=N|raisons dans l'ordre » (jamais le MESSAGE, rien sur le disque) ; « illisible » sinon
+  kc get events -n "$NS" --field-selector "involvedObject.kind=Pod,involvedObject.name=$1,involvedObject.uid=$2" -o json \
+    | jq -r '[.items | sort_by(.firstTimestamp // .eventTime) | .[].reason] as $r
+      | "Pulling=\([$r[] | select(. == "Pulling")] | length) Pulled=\([$r[] | select(. == "Pulled")] | length)|\($r | join(" "))"' \
+    || echo "illisible|illisible"
 }
 
 etape_pods() {
@@ -186,10 +187,13 @@ etape_pods() {
   valeurs; rendre
   for t in $TACHES; do pod_json "$t"; done
   for t in $TACHES; do ! pod_existe "${POD[$t]}" || { echo "KO   pod ${POD[$t]} déjà présent : rien n'est créé" >&2; exit 1; }; done
-  DEBUT_FENETRE=$(( $(date -u -d "$(sed -n '1s/^# c1-graine.sh copie, \([0-9TZ:-]*\),.*/\1/p' "$C1_LOG")" +%s) - 300 ))
+  x=$(sed -n '1s/^# c1-graine.sh copie, \([0-9]\{4\}-[0-9-]*T[0-9:]*Z\),.*/\1/p' "$C1_LOG")
+  [ -n "$x" ] || { echo "KO   heure du passage de C1 illisible dans ${C1_LOG##*/}" >&2; exit 1; }
+  DEBUT_FENETRE=$(( $(date -u -d "$x" +%s) - 300 ))
   echo "fenêtre de l'audit : depuis $(date -u -d @"$DEBUT_FENETRE" +%FT%TZ) (5 min avant le passage de C1)"
   av=$(audit_graine); echo "C2-12 lignes d'audit qui citent $DEPOT_GRAINE, avant : $av"
-  [ "$av" != illisible ] || { echo "KO   Loki illisible avant les pods" >&2; exit 1; }
+  [ "$av" != illisible ] && [ "$av" -gt 0 ] 2> /dev/null || { echo "KO   compte d'audit avant les pods : $av (la fenêtre contient les écritures de C1 : 0 ou illisible arrête)" >&2; exit 1; }
+  echo "     lecture : compte consigné après C1 : $(sed -n 's/.*puis \([0-9]*\) lignes d.audit de Zot qui citent .*/\1/p' "$h/c1-predictions.md" | head -n 1) (c1-predictions.md)"
   echo "## C2-7 : dry-run serveur"
   for t in $TACHES; do
     attendu "C2-7 ${POD[$t]} admis (dry-run serveur)" "$(kc create --dry-run=server -f "$T/pod-$t.json" -o name 2>&1 | head -n 3 | paste -sd' ')" "pod/${POD[$t]}"
@@ -214,7 +218,7 @@ etape_pods() {
     mesure "$x runtimeClassName" "$(jq -r '.spec.runtimeClassName // ""' "$T/pod-$t.etat.json")" "${RUNTIME[$t]}"
     echo "image du conteneur : $(jq -r '.status.containerStatuses[0].image' "$T/pod-$t.etat.json") ; imageID : $(jq -r '.status.containerStatuses[0].imageID' "$T/pod-$t.etat.json")"
     mesure "C2-10 $p : digest de l'imageID" "$(jq -r '.status.containerStatuses[0].imageID' "$T/pod-$t.etat.json" | sed 's/.*@//')" "$GD"
-    r=$(raisons "$p"); echo "raisons des Events de $p : ${r#*|}"
+    r=$(raisons "$p" "$(jq -r '.metadata.uid' "$T/pod-$t.etat.json")"); echo "raisons des Events de $p : ${r#*|}"
     mesure "C2-11 $p : raisons de tirage" "${r%%|*}" "$([ "$t" = prefetch-deb ] && echo 'Pulling=1 Pulled=1' || echo 'Pulling=0 Pulled=1')"
     kc delete pod -n "$NS" "$p" --wait=true --timeout=300s > /dev/null
     echo "pod $p retiré à $(date -u +%H:%M:%S)"
@@ -235,7 +239,6 @@ j=$h/c2-taches-$e.log
 [ ! -e "$j" ] || { echo "journal de premier passage présent : $j ; le renommer en -passageN.log avant de repasser" >&2; exit 1; }
 case $e in
   sec|pods) { echo "# c2-taches.sh $e, $(date -u +%FT%TZ), HEAD $(git -C "$repo" rev-parse --short=8 HEAD)"; "etape_$e"; } 2>&1 \
-      | sed '/jeton\|token/I c\[ligne masquée : motif jeton|token]' | tee "$j"
-    rc=${PIPESTATUS[0]}; sed -i "s#$HOME#~#g" "$j"; exit "$rc" ;;
+      | sed '/jeton\|token/I c\[ligne masquée : motif jeton|token]' | sed "s#$HOME#~#g" | tee "$j" ;;   # échec : pipefail et set -e
   *) echo "étape inconnue : $e" >&2; exit 2 ;;
 esac
