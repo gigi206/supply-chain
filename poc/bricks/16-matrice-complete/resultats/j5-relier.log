@@ -1,0 +1,27 @@
+# j5-relier.sh, 2026-12-05T13:13:16Z
+## archive lue dans images.json (J4) : BaseOS/x86_64/images/CentOS-Stream-Container-Base-10-20261130.0.x86_64.oci.tar ; 63692800 octets ; sha256 75601e4b49f5…
+  HEAD : HTTP 200, curl 0, taille annoncée 63692800
+  GET : HTTP 200, curl 0, 63692800 octets
+  OK   taille de l'archive face à images.json : 63692800
+  OK   sha256 de l'archive face à images.json : 75601e4b49f50a11f76
+  membres de l'archive : 7 ; racine : blobs index.json oci-layout
+  oci-layout : {"imageLayoutVersion": "1.0.0"}
+  sha256 de index.json : 10e533019e10… ; égal à base.digest : False
+  T2 manifestes désignés par index.json : 1
+### manifeste 1 : db7fc11537cd… (application/vnd.oci.image.manifest.v1+json ; plateforme None)
+  T3 digest du manifeste égal à base.digest (db7fc11537cd…) : True
+  OK   sha256 du blob db7fc11537cd (manifeste-1.json) : sha256:db7fc11537cd
+  OK   sha256 du blob 56679595299a (config-1.json) : sha256:56679595299a
+  config : created 2026-11-30T04:24:21+00:00 ; diff_ids déclarés 1
+  T5 historique : 2026-11-30T04:24:21+00:00 /bin/sh -c #(nop) osbuild input 'base'
+  couche 1 : a2759814e7df… ; 63680448 octets ; application/vnd.oci.image.layer.v1.tar+gzip
+  OK   digest de la couche recalculé : sha256:a2759814e7df
+  OK   diff_id recalculé face à la config de l'archive : sha256:86dcf86e26c0
+  T4 diff_id recalculé face au diff_id déclaré par quay.io (86dcf86e26c0…) : True
+  lecture allée au bout
+## effacement de l'archive
+  restants : config-1.json curl-err.txt index.json lecture-complete manifeste-1.json 
+## hôte joint, face à la liste accordée
+  OK   composes.stream.centos.org (par construction : seul hôte des 2 requêtes, HEAD et GET, sans redirection suivie)
+## erreurs de curl : 0 ligne(s)
+# fin, 2026-12-05T13:13:22Z

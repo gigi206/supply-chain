@@ -54,3 +54,25 @@ Sans aucune égalité, **le candidat tombe** : issue « Rien ».
 | Pas maintenant | Si la liste continue de glisser d'un compose par jour, celui du 30/11 n'y figure plus vers le 14/12 |
 
 **Portée de l'accord** : un artefact d'environ 64 Mo sur un hôte nommé, pour la comparaison seulement. Ni pod, ni VM, ni Zot, ni signature, ni installation, ni verdict.
+
+## Résultats (écrits le 05/12/2026, à partir de 2026-12-05T13:13:47Z)
+
+**Passage** sur « L'archive seule (Reco.) » (réponse à 2026-12-05T13:07:52Z), de 13:13:16Z à 13:13:22Z, code 0. Journal : [`j5-relier.log`](j5-relier.log). Script : [`j5-relier.sh`](../j5-relier.sh), `0c623b66`, corrigé en `9dbf9b3f` après la relecture du conseiller, **avant le passage**, et essayé hors réseau sur deux archives OCI fabriquées (gzip et zstd).
+
+| N° | Verdict | Mesure |
+|---|---|---|
+| T1 | **Tenue** | 63 692 800 octets ; sha256 égal à celui d'`images.json` (même hôte : cohérence de l'hôte seulement) |
+| T2 | **Tenue** | `index.json` désigne un seul manifeste ; 7 membres dans l'archive |
+| T3 | **Tenue** | Digest du manifeste de l'archive **égal à `base.digest`** du manifeste de `quay.io/centos/centos:stream10` (`db7fc115…`) ; sha256 du blob recalculé |
+| T4 | **Tenue** | Couche gzip, digest recalculé ; **`diff_id` recalculé égal** à celui de la config de l'archive et à celui que déclare la config de quay.io (`86dcf86e…`) |
+| T5 | **Tenue** | Config de l'archive : `created` 2026-11-30T04:24:21Z ; historique : l'entrée d'osbuild (« input 'base' ») |
+| T6 | **Tenue** | Un hôte, `composes.stream.centos.org`, par construction (HEAD et GET, sans redirection suivie) ; 0 erreur de curl ; environ 64 Mo lus |
+
+**Lecture, au sens du critère fixé avant J4** : deux digests égaux. **L'image `quay.io/centos/centos:stream10` (relevée le 04/12) est reliée au compose `CentOS-Stream-10-20261130.0`** : sa base est l'archive OCI `container-base` publiée par ce compose, à laquelle buildah n'a ajouté que des étiquettes et une commande (historique de J3). Issue : **« compose relié »**.
+
+**Limites.**
+- Le `diff_id` de quay.io reste une **déclaration** de sa config : sa couche n'a pas été tirée. L'égalité du manifeste (T3), elle, porte sur un digest du manifeste de quay.io.
+- Le compose et son `images.json` viennent du même hôte ; rien n'est signé dans ce que J5 a lu.
+- L'archive est **effacée** (lecture allée au bout) ; `index.json`, le manifeste et la config sont gardés en octets bruts dans le cache de l'hôte.
+
+**Pour la question de verdict (à préparer à sec)** : lecture par le précédent des images Rocky (doc 04, ligne 137), avec l'écart « sans source déclarée », désormais réduit à un lien mesuré au compose, et les **trois trous** : processus de sécurité de la distribution non relevé, osbuild sans entrée au doc 04, image non signée.
