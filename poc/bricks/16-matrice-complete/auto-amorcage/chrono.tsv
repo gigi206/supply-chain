@@ -31,3 +31,4 @@ auto-amorçage O début	2026-12-05T21:06:21Z	« continue » du propriétaire (he
 auto-amorçage O lectures	2026-12-05T21:08:34Z	o-lectures.sh : graine, amorce et racine Debian de la 09 comparées
 auto-amorçage O question retouchée	2026-12-05T21:14:24Z	lectures 4 et 5 (Check-Valid-Until false dans la racine de la 09, aucun Valid-Until dans les dépôts du PoC) ; relecture du conseiller après 1a1cba1d
 auto-amorçage O réponse	2026-12-05T21:18:03Z	« Graine (Reco.) » : second passage dans la couche racine de la graine, mise en œuvre en C ; O fait (11 min 42 s jusqu'à la réponse)
+auto-amorçage O consigné	2026-12-05T21:21:11Z	relecture du conseiller après 747113ec : origine du réglage Check-Valid-Until (o2.sh, ligne 309), ADR 0003 relu sans modification

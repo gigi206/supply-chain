@@ -53,7 +53,7 @@ Graine et racine de la 09 sont comparées fichier par fichier (`o-lectures-2.log
 
 Fichiers de `etc/apt/` qu'aucun paquet ne possède (`o-lectures-4.log`) :
 - **Graine** : `sources.list` seul.
-- **Racine de la 09** : `sources.list`, au même sha256, et **`apt.conf.d/99mmdebstrap`**, qui porte `Acquire::Check-Valid-Until "false";`. Ce fichier est écrit par mmdebstrap à la construction de la racine.
+- **Racine de la 09** : `sources.list`, au même sha256, et **`apt.conf.d/99mmdebstrap`**, qui porte `Acquire::Check-Valid-Until "false";`. Ce fichier est écrit par mmdebstrap à la construction de la racine, **à la demande du projet** : `o2.sh` passe `--aptopt='Acquire::Check-Valid-Until "false"'` à mmdebstrap (ligne 309) et `check-valid-until=no` à la source de l'instantané (lignes 291 et 312), puisque l'instantané est figé. Note ajoutée après la réponse, sur relecture du conseiller (après `747113ec`).
 - Le passage dans la racine lit ce dossier : les options passées à apt ne changent ni ce réglage ni `Dir::Etc::Parts` ([`openpgp-interne-4.sh`](../../07d-deb-go126/openpgp-interne-4.sh), lignes 144 et 145). C'est **lu dans la configuration, effet non mesuré**.
 - **Sans effet sur les verdicts d'aujourd'hui** : aucun des 28 `Release` et `InRelease` signés archivés (09 et 07d, dépôt et témoins) ne porte de champ `Valid-Until` (`o-lectures-5.log`). Il compterait pour un `Release` daté, ou pour un témoin d'expiration, qui n'existe pas aujourd'hui.
 
@@ -117,4 +117,5 @@ La réponse ne vaut que la préparation à sec. Elle n'autorise ni modification 
 
 - **Retenu à sec** : après le 09/12, le second passage de vérification du dépôt apt signé se fera dans la couche racine `999a0ae4…` de `sbuild-debian13@627a3614`, extraite à neuf, à la place de l'amorce.
 - **Ne vaut** ni modification des 07d et 09, ni signature, ni pod, ni écriture dans Zot. Les scripts touchés (`o4.sh`, `openpgp-go.sh`, `openpgp-go-4.sh`, `variante_openpgp` de `rejeu-bloc.sh`, banc de la 09 du rejeu) et la mesure par `repetition` (sous accord) passent en C.
-- **Restent ouverts pour C** : le rôle d'O2 (racine de signature bâtie depuis l'amorce, génération 0) et le réglage `Check-Valid-Until` de cette racine, en questions séparées si besoin.
+- **Restent ouverts pour C** : le rôle d'O2 (racine de signature bâtie depuis l'amorce, génération 0) et le réglage `Check-Valid-Until` de cette racine, choix d'`o2.sh` pour lire l'instantané figé. Ils feront l'objet de questions séparées si besoin.
+- **ADR 0003** ([ligne 121](../../../../docs/adr/0003-cles-signature.md)) : relu, **non modifié**. Il ne nomme pas l'amorce pour la vérification ; il dit que chaque image d'amorce ne sert qu'une fois, ce que le second passage dans l'amorce contredisait déjà (écart d'O4). Sa relecture est prévue en Z.
