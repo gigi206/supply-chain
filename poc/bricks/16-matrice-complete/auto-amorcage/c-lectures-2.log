@@ -1,0 +1,21 @@
+# c-lectures-2.sh, 2026-12-05T21:42:13Z
+manifestes .att dans l'index : 1
+manifeste .att dd970e4bb84f : 2 couche(s)
+## enveloppe 6da4a0fed231 : https://slsa.dev/provenance/v1
+  sujet : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734
+  invocationId : 90789177-6a03-4148-9cb5-c41857c9beab
+  dépendance task           sc-stockage.poc.test:5000/tekton/tasks/publier-image sha256:d21931f3807b
+  dépendance -              oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage sha256:c7bebae2bd33
+## enveloppe 92b93ec2a7e1 : https://slsa.dev/provenance/v1
+  sujet : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734
+  invocationId : 31a429d8-2092-4a07-bb33-8123c75903ba
+  dépendance pipeline       sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild sha256:271dbb2fe442
+  dépendance pipelineTask   sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb sha256:4dac0609a5d1
+  dépendance -              oci://sc-stockage.poc.test:5000/amont/library/debian sha256:7378260c0a09
+  dépendance pipelineTask   sc-stockage.poc.test:5000/tekton/tasks/preparer-builder sha256:b4635986e675
+  dépendance -              oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage sha256:c7bebae2bd33
+  dépendance pipelineTask   sc-stockage.poc.test:5000/tekton/tasks/construire-builder sha256:ee7e49ac8740
+  dépendance pipelineTask   sc-stockage.poc.test:5000/tekton/tasks/publier-image sha256:d21931f3807b
+  dépendance inputs/result  http://snapshot.debian.org/archive/debian/20261105T000000Z/dists/trixie/InRelease sha256:0584fba32e13
+  dépendance inputs/result  oci://sc-stockage.poc.test:5000/entrees/builders/go sha256:2dfbca42f64f
+# fin, 2026-12-05T21:42:14Z
