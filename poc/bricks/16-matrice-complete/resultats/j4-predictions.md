@@ -1,0 +1,56 @@
+# Brique 16, J4 : recherche de l'amont de l'image CentOS Stream 10 (prédictions)
+
+Écrit le 05/12/2026, après « Rechercher l'amont (Reco.) » (réponse du propriétaire à 2026-12-05T12:18:19Z ; [`verdict-j3.md`](verdict-j3.md), question 8). **Lecture locale seulement** : dépôt, journaux archivés et fichiers gardés par J1 et J3 dans le cache de l'hôte. Aucune requête externe. Le conseiller a relu le cadrage **avant l'écriture** : critère de lien écrit avant le passage, hôtes tirés des journaux seulement, aucun téléchargement d'artefact, fenêtre et variante dites dans la question. Le script s'écrit après l'accord nommé des hôtes, et se commite avant le passage.
+
+## Ce qui est déjà lu, sans réseau
+
+- Historique de la config (J3, gardée) : base produite par **osbuild** le 2026-11-30T04:24:21Z, réétiquetée par buildah depuis une archive OCI le 01/12 ([`verdict-j3.md`](verdict-j3.md), section CentOS Stream).
+- **`base.digest` du manifeste** (`sha256:db7fc115…`), comparé le 05/12 par script aux digests de couche du manifeste amd64 gardé par J1, aux `diff_ids` de la config gardée par J3 et au digest de la config : **égal à aucun**. Sa nature n'est pas établie (manifeste de la base, sans doute, mais non prouvé).
+- **osbuild** n'a pas d'entrée au doc 04. Le précédent de debuerreotype fait porter le verdict sur l'outil qui produit l'image : **trou assumé**, J4 ne relève pas sa santé. Elle se relèvera à part, si la recherche aboutit.
+
+## Critère de lien, fixé avant le passage
+
+| Niveau | Ce qui le prouve | Issue (question 8) |
+|---|---|---|
+| **Relié** | Un digest de l'image (`base.digest`, couche, `diff_id`, config ou manifeste) retrouvé tel quel dans des métadonnées publiées par l'éditeur ; ou une déclaration de l'éditeur, sur un hôte de l'éditeur, qui nomme le dépôt de définition de cette image | Dépôt relié : grille ; compose relié : précédent Rocky |
+| **Candidat non relié** | Un nom, une date ou une chaîne d'étiquette en commun, sans digest égal ni déclaration | « Rien » pour la grille ; le candidat est consigné |
+| **Champs non comparables** | Sommes portant sur des fichiers compressés, ou formats différents (précédent : R4 de J3) | « Rien » |
+
+Une chaîne retrouvée dans un dépôt est une inférence de la session : elle ne vaut pas « relié ».
+
+## Gestes (prévus ; le script les reprendra après l'accord)
+
+1. **G1, `composes.stream.centos.org`** (joint par J1, [`j1-sources.log`](j1-sources.log), lignes 33 à 36 ; curl, HTTPS seul, sans `-L`) :
+   - relire la liste `stream-10/production/` et prendre les composes **voisins** de l'entrée d'osbuild, du 29/11 au 01/12 (le lien entre l'heure d'osbuild et un identifiant de compose n'est pas établi : rien n'est figé sur « 20261130 ») ;
+   - pour chacun (3 au plus), descendre de liste en liste jusqu'aux métadonnées du compose. Les chemins internes connus de la session (`compose/metadata/`, `images.json`, `composeinfo.json`) sont **non vérifiés** : seul ce que les listes nomment est lu ;
+   - fichiers lus : listes et métadonnées JSON seulement, **aucun artefact** (archive d'image, ISO, rpm). Taille lue par `HEAD` avant chaque `GET` ; refus au-delà de 5 Mo par fichier et de 20 Mo en tout ; **30 requêtes au plus** ;
+   - dans les métadonnées : entrées d'image de conteneur pour x86_64 (nom, taille, sommes) ; recherche des cinq digests de l'image, lus dans les fichiers gardés, jamais recopiés.
+2. **G2, `api.github.com`** (variante complète seulement ; par `gh`, sans `GITHUB_TOKEN` : les requêtes partent sous le compte GitHub du propriétaire) :
+   - une recherche de code sur la chaîne exacte de l'étiquette `name` lue dans la config (2 pages au plus) ;
+   - pour 5 dépôts d'organisation au plus : métadonnées du dépôt (archivé, dernier push, licence), et recherche des digests de l'image dans le fichier trouvé ;
+   - **10 requêtes au plus**. Les comptes personnels s'écrivent en nombres ; seuls les dépôts d'organisation sont nommés.
+3. **Hôtes** : relevés dans le mode verbeux, noms seuls, face à la liste accordée. Un hôte que J4 ne ferait que nommer (redirection) n'est pas joint ; il passe par un nouvel accord.
+
+## Prédictions
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| S1 | La liste de `stream-10/production/` nomme au moins un compose daté du 29/11 au 01/12 | haute |
+| S2 | Les listes d'un de ces composes mènent à des métadonnées JSON qui décrivent une image de conteneur x86_64 | moyenne (chemins non vérifiés) |
+| S3 | Aucun des cinq digests de l'image n'apparaît tel quel dans ces métadonnées : **champs non comparables** | moyenne |
+| S4 | La recherche de code trouve au moins un fichier qui porte la chaîne de l'étiquette, dans un dépôt d'organisation | moyenne |
+| S5 | Aucun fichier trouvé par G2 ne porte un digest de l'image : au mieux un **candidat non relié** | haute |
+| S6 | Hôtes joints : `composes.stream.centos.org` et `api.github.com` seulement ; aucune requête au-delà des bornes | haute |
+
+**Lecture attendue si S3 et S5 tiennent** : l'issue est « Rien » ; la question suivante porte sur une décision du propriétaire ou sur l'amorçage croisé, avec le candidat consigné.
+
+## Variantes, pour la question
+
+| Variante | Hôtes | Ce qu'elle peut produire |
+|---|---|---|
+| **Complète, bornée** (G1 et G2) | `composes.stream.centos.org`, `api.github.com` | Les trois issues |
+| Réduite (G1 seul) | `composes.stream.centos.org` | Pas l'issue « dépôt relié » : au mieux le compose |
+
+**Fenêtre** : J1 voyait 15 composes, du 20/11 au 04/12. Si cette conservation d'environ deux semaines tient (non mesuré), un compose du 30/11 sort de la liste vers le 14/12 : c'est le prix d'un report.
+
+**Portée de l'accord** : les hôtes nommés, les bornes écrites, aucun artefact. Ni pod, ni VM, ni Zot, ni signature, ni installation, ni verdict.

@@ -44,3 +44,4 @@
 16 plan de sortie amorce trixie inscrit	2026-12-05T12:04:34Z	doc 04, ligne 223 en place ; README, docs/03 ligne 41, q-amorce-trixie.md
 16 grille CentOS Stream	2026-12-05T12:10:51Z	section CentOS Stream de verdict-j3.md écrite à sec (choix de la session après « Ce que tu préfères », relu par le conseiller après l'annonce et avant l'écriture) ; question 8 : voie
 16 voie CentOS Stream réponse du propriétaire	2026-12-05T12:18:19Z	« Rechercher l'amont (Reco.) », heure du résultat de la question dans le journal de la session, tronquée à la seconde ; à sec
+16 J4 prédictions	2026-12-05T12:20:52Z	j4-predictions.md écrit à sec, cadrage relu par le conseiller avant l'écriture ; base.digest égal à aucune couche, aucun diff_id ni la config
