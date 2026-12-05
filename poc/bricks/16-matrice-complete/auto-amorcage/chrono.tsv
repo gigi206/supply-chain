@@ -32,3 +32,6 @@ auto-amorçage O lectures	2026-12-05T21:08:34Z	o-lectures.sh : graine, amorce et
 auto-amorçage O question retouchée	2026-12-05T21:14:24Z	lectures 4 et 5 (Check-Valid-Until false dans la racine de la 09, aucun Valid-Until dans les dépôts du PoC) ; relecture du conseiller après 1a1cba1d
 auto-amorçage O réponse	2026-12-05T21:18:03Z	« Graine (Reco.) » : second passage dans la couche racine de la graine, mise en œuvre en C ; O fait (11 min 42 s jusqu'à la réponse)
 auto-amorçage O consigné	2026-12-05T21:21:11Z	relecture du conseiller après 747113ec : origine du réglage Check-Valid-Until (o2.sh, ligne 309), ADR 0003 relu sans modification
+auto-amorçage C début	2026-12-05T21:22:54Z	« continue » du propriétaire (heure lue dans le journal de la session) ; C préparé à sec, conseiller avant l'écriture
+auto-amorçage C lectures	2026-12-05T21:27:55Z	c-lectures.sh : 88 fichiers citent l'amorce, 4 bundles dans la fermeture des épingles (passage 1 renommé et gardé hors de git : worktrees des autres sessions lus)
+auto-amorçage C cadrage écrit	2026-12-05T21:29:56Z	c-cadrage.md : tri, six mesures, sous-jalons C1 à C6, question 1 (périmètre) ; pipeline prefetch-deb-sample-app ajoutée à la cascade

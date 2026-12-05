@@ -1,0 +1,74 @@
+# c-lectures.sh, 2026-12-05T21:27:55Z, HEAD 0a1befe9
+fichiers texte lus : 4276 (hors .git, .claude et poc/bricks/16-matrice-complete/auto-amorcage)
+## 1. citations de l'amorce : 88 fichiers
+classe signe              3
+  poc/bricks/06-deb-sbuild/builder/construire-builder.signee.yaml          digest,prefixe
+  poc/bricks/06-deb-sbuild/builder/prefetch-deb.signee.yaml                digest,prefixe
+  poc/bricks/07d-deb-go126/builder/construire-builder.signee.yaml          digest,prefixe
+classe gabarit            5
+  poc/bricks/05-rpm-mock/builders/construire-racine-rpm.yaml               @AMORCE@
+  poc/bricks/05-rpm-mock/builders/prefetch-racine-rpm.yaml                 @AMORCE@
+  poc/bricks/06-deb-sbuild/builder/construire-builder.yaml                 @AMORCE@
+  poc/bricks/06-deb-sbuild/builder/prefetch-deb.yaml                       etiquette,@AMORCE@
+  poc/bricks/07d-deb-go126/builder/construire-builder.yaml                 @AMORCE@
+classe porte-ou-config    1
+  poc/bricks/08-trust-plane/politique/porte/taches.yml                     prefixe,etiquette
+classe script            15
+  poc/bricks/05-rpm-mock/m1b-builders.sh                                   @AMORCE@
+  poc/bricks/05-rpm-mock/sante.sh                                          etiquette,DEBIAN_IMAGE=
+  poc/bricks/06-deb-sbuild/s1.sh                                           digest,prefixe,etiquette
+  poc/bricks/06-deb-sbuild/s2.sh                                           digest,prefixe,etiquette
+  poc/bricks/06-deb-sbuild/s4a.sh                                          digest,prefixe,@AMORCE@,AMORCE=
+  poc/bricks/06-deb-sbuild/s5.sh                                           digest,prefixe,AMORCE=
+  poc/bricks/07d-deb-go126/builder-go.sh                                   digest,prefixe,@AMORCE@,AMORCE=
+  poc/bricks/07d-deb-go126/openpgp-go-4.sh                                 digest,prefixe,DEB_M=
+  poc/bricks/07d-deb-go126/openpgp-go.sh                                   digest,prefixe,DEB_M=
+  poc/bricks/07d-deb-go126/pipeline-go.sh                                  digest,prefixe
+  poc/bricks/07d-deb-go126/rejeu-bloc.sh                                   prefixe
+  poc/bricks/09-openpgp-signing/o2-releve.sh                               prefixe,etiquette,DEB_M=
+  poc/bricks/09-openpgp-signing/o2.sh                                      digest,prefixe,DEB_M=
+  poc/bricks/09-openpgp-signing/o4-releve.sh                               digest,prefixe,DEB_M=
+  poc/bricks/09-openpgp-signing/o4.sh                                      digest,prefixe,DEB_M=
+classe document           4
+  docs/04-sante-projets.md                                                 prefixe,etiquette
+  poc/bricks/06-deb-sbuild/README.md                                       prefixe,etiquette
+  poc/bricks/08-trust-plane/README.md                                      prefixe
+  poc/bricks/09-openpgp-signing/README.md                                  prefixe
+classe resultat          60
+  05-rpm-mock                5
+  06-deb-sbuild             11
+  07d-deb-go126             16
+  08-trust-plane            12
+  09-openpgp-signing        11
+  11-builder-bootstrap       1
+  16-matrice-complete        4
+## 2. fermeture transitive des épingles (tables F_* de rejeu-bloc.sh : 8 fichiers signés)
+niveau 0 : poc/bricks/06-deb-sbuild/builder/construire-builder.signee.yaml : signé, cite l'amorce, ABSENT des tables F_* (hors du rejeu)
+niveau 0 : poc/bricks/06-deb-sbuild/builder/prefetch-deb.signee.yaml -> bundle 4dac0609a5d1 (tekton/tasks/prefetch-deb)
+niveau 0 : poc/bricks/07d-deb-go126/builder/construire-builder.signee.yaml -> bundle ee7e49ac8740 (tekton/tasks/construire-builder)
+niveau 1 : poc/bricks/07d-deb-go126/builder/builder-sbuild.signee.yaml cite 4dac0609a5d1 -> bundle 271dbb2fe442 (tekton/pipelines/builder-sbuild)
+niveau 1 : poc/bricks/07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml cite 4dac0609a5d1 -> bundle 83169ee012df (tekton/pipelines/prefetch-deb-sample-app)
+niveau 1 : poc/bricks/07d-deb-go126/builder/builder-sbuild.signee.yaml cite ee7e49ac8740 -> bundle 271dbb2fe442 (tekton/pipelines/builder-sbuild)
+bundles de la fermeture : 4 ; fichiers qui en citent au moins un : 85
+classe signe              2
+  poc/bricks/07d-deb-go126/builder/builder-sbuild.signee.yaml              4dac0609a5d1(n1) ee7e49ac8740(n1)
+  poc/bricks/07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml  4dac0609a5d1(n1)
+classe porte-ou-config    2
+  poc/bricks/08-trust-plane/politique/porte/porte_test.rego                4dac0609a5d1(n1)
+  poc/bricks/08-trust-plane/politique/porte/taches.yml                     4dac0609a5d1(n1) ee7e49ac8740(n1)
+classe script             7
+  poc/bricks/06-deb-sbuild/s4b.sh                                          4dac0609a5d1(n1)
+  poc/bricks/07d-deb-go126/fermeture-go.sh                                 4dac0609a5d1(n1)
+  poc/bricks/07d-deb-go126/pipeline-go.sh                                  4dac0609a5d1(n1) ee7e49ac8740(n1)
+  poc/bricks/07d-deb-go126/porte-go-4.sh                                   ee7e49ac8740(n1)
+  poc/bricks/07d-deb-go126/porte-go-9.sh                                   ee7e49ac8740(n1)
+  poc/bricks/07d-deb-go126/porte-go.sh                                     ee7e49ac8740(n1)
+  poc/bricks/07d-deb-go126/rejeu-bloc.sh                                   271dbb2fe442(n2) 4dac0609a5d1(n1) 83169ee012df(n2) ee7e49ac8740(n1)
+classe document           4
+  docs/03-validation-briques.md                                            271dbb2fe442(n2) ee7e49ac8740(n1)
+  poc/bricks/06-deb-sbuild/README.md                                       4dac0609a5d1(n1)
+  poc/bricks/07d-deb-go126/README.md                                       271dbb2fe442(n2) 4dac0609a5d1(n1) 83169ee012df(n2) ee7e49ac8740(n1)
+  poc/bricks/08-trust-plane/README.md                                      4dac0609a5d1(n1)
+classe gabarit            0
+classe resultat          70
+# fin, 2026-12-05T21:27:55Z
