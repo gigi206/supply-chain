@@ -3,7 +3,8 @@
 Cas : chaque verrou des corpus du cache (hors node_modules), avec son type ; racine = dossier du verrou, sous-dossier « . » (Gradle :
 dossier parent de gradle/ ; meson : parent de subprojects/). Pour chaque cas : même liste d'entrées, dans le même ordre (empreintes
 comparées comme dictionnaires), ou refus des deux côtés. Une exception de Python autre qu'un refus est comptée « erreur » et vaut refus.
-Les textes de refus différents sont comptés à part, sans être des écarts.
+Les textes de refus différents sont comptés à part, sans être des écarts. Écart voulu, compté à part : « dev » sur une entrée de
+source local, que l'oracle ne donne jamais (cadrage-local-dev-js.md) ; seulement si les listes deviennent égales sans lui.
 
 Altérations (--alterations N <dossier de travail>) : chaque cas est copié (hors node_modules et .git, 20 Mo au plus) dans le dossier de
 travail, puis son verrou est altéré N fois (random.Random(1) : ligne ôtée, doublée ou échangée ; caractère ôté, ajouté ou changé ;
@@ -154,6 +155,13 @@ def premier_ecart(a, b):
     return f"longueurs py={len(a)} go={len(b)}"
 
 
+def sans_dev_local(es):
+    """Entrées Go sans « dev » sur les entrées de source local : seul écart voulu avec l'oracle, qui ne le leur donne jamais
+    (cadrage-local-dev.md, cadrage-local-dev-js.md). Un cas n'est rangé en « écart voulu » que si les listes deviennent égales."""
+    return [dict(e, props=[p for p in e["props"] if p != "dev"]) if e.get("source") == "local" and "dev" in (e.get("props") or []) else e
+            for e in es]
+
+
 def comparer(binaire, t, racine, rel, tot, lignes):
     """Compare un cas ; renvoie 1 si les textes de refus diffèrent."""
     gp, vp = python(t, racine)
@@ -173,6 +181,9 @@ def comparer(binaire, t, racine, rel, tot, lignes):
     if gp == "ok" and gg == "ok":
         if vp == vg:
             tot[(t, "égaux")] += 1
+        elif vp == sans_dev_local(vg):
+            tot[(t, "écart voulu : dev local")] += 1
+            lignes.append(f"VOULU {t} {rel} : dev sur " + ", ".join(e["name"] for e in vg if e.get("source") == "local" and "dev" in (e.get("props") or [])))
         else:
             tot[(t, "ÉCART")] += 1
             lignes.append(f"ÉCART {t} {rel} : {premier_ecart(vp, vg)}"[:1500])
@@ -211,7 +222,8 @@ if __name__ == "__main__":
             messages += comparer(binaire, t, racine, rel, tot, lignes)
     r = [f"{t:12} {k:22} {n}" for (t, k), n in sorted(tot.items())]
     ecarts = sum(n for (t, k), n in tot.items() if k == "ÉCART")
-    r.append(f"total : {sum(n for (t, k), n in tot.items() if k in ('égaux', 'refus des deux', 'ÉCART'))} cas avec oracle, {ecarts} écarts, "
-             f"{messages} messages de refus différents")
+    voulus = sum(n for (t, k), n in tot.items() if k == "écart voulu : dev local")
+    r.append(f"total : {sum(n for (t, k), n in tot.items() if k in ('égaux', 'refus des deux', 'ÉCART', 'écart voulu : dev local'))} cas avec oracle, "
+             f"{ecarts} écarts, {voulus} écarts voulus (dev d'une entrée local), {messages} messages de refus différents")
     journal.write_text("\n".join(r + [""] + lignes) + "\n")
     print("\n".join(r))

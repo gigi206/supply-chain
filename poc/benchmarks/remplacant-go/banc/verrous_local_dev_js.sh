@@ -6,9 +6,11 @@
 #   yarn 4.18.0 (corepack, sans réseau) : « portal: » en dependencies, « link: » et « file: » (dossier) en devDependencies ;
 #   un espace de travail lié aussi en devDependencies (deux entrées de même coordonnée) : npm et yarn 4.
 # yarn 1 n'est pas présent : non couvert.
-# Usage : bash verrous_local_dev_js.sh <binaire closure> <dossier de travail neuf>
+# Puis la façade (le binaire appelé hermeto) et, si un exécutable est donné, Hermeto 0.64.0 : fetch-deps sous unshare -rn sur npm,
+# pnpm et yarn 4 ; composants du bom.json (portée, propriétés).
+# Usage : bash verrous_local_dev_js.sh <binaire closure> <dossier de travail neuf> [exécutable hermeto|-]
 set -u
-B=$1; W=$2
+B=$1; W=$2; HM=${3:--}
 if [ -e "$W" ]; then echo "ARRÊT : $W existe déjà"; exit 1; fi
 NODE=$HOME/.local/share/mise/installs/node/22.22.0/bin
 PNPM=$HOME/.local/share/mise/installs/aqua-pnpm-pnpm/12.26.0/pnpm
@@ -60,3 +62,18 @@ printf 'nodeLinker: node-modules\nenableGlobalCache: false\nenableTelemetry: fal
 (cd "$d" && env -i HOME="$W/maison" PATH="$CP/bin:$NODE:/usr/bin:/bin" COREPACK_HOME="$CP" COREPACK_ENABLE_NETWORK=0 timeout 300 unshare -rn \
   yarn install --mode=update-lockfile > "$W/yarn4-ws.log" 2>&1); echo "yarn 4 espaces de travail (b en devDependencies de a) : code $? ; $(grep -m1 -E 'YN0001|Error' "$W/yarn4-ws.log" | cut -c1-150)"
 [ -f "$d/yarn.lock" ] && lire "$d" yarn
+
+mkdir -p "$W/bin"; ln -s "$B" "$W/bin/hermeto"
+for t in npm pnpm yarn4; do
+  typ=$t; [ $t = yarn4 ] && typ=yarn; s=$W/$t
+  (cd "$s" && git init -q && git add -A && GIT_AUTHOR_DATE=2026-12-01T00:00:00Z GIT_COMMITTER_DATE=2026-12-01T00:00:00Z \
+    git -c user.name=banc -c user.email=banc@example.org commit -q -m p && git remote add origin https://example.org/p.git)
+  for outil in facade hermeto; do
+    X=$W/bin/hermeto; [ $outil = hermeto ] && X=$HM; [ "$X" = - ] && continue
+    mkdir -p "$W/maison-$t-$outil"
+    env -i HOME="$W/maison-$t-$outil" PATH="$CP/bin:$NODE:/usr/bin:/bin" COREPACK_HOME="$CP" COREPACK_ENABLE_NETWORK=0 timeout 300 unshare -rn \
+      "$X" fetch-deps "{\"type\": \"$typ\"}" --source "$s" --output "$W/out-$t-$outil" > "$W/$t-$outil.log" 2>&1
+    echo "$outil $t : code $? $(grep -m1 -E '^Error|ERROR' "$W/$t-$outil.log" | sed -E 's/^[0-9-]+ [0-9:,]+ //' | cut -c1-140)"
+    [ -f "$W/out-$t-$outil/bom.json" ] && python3 -I -c 'import json,sys; b=json.load(open(sys.argv[1])); [print("  ", c.get("name"), "portée", c.get("scope"), sorted((p["name"], p["value"]) for p in c.get("properties",[]))) for c in b.get("components",[])]' "$W/out-$t-$outil/bom.json"
+  done
+done

@@ -253,8 +253,9 @@ func pnpm(root, sub string, _ Options) (LockData, error) {
 			}
 			if x != nil {
 				e = *x
+				e.Props = props // dev computed as for the other packages (cadrage-local-dev-js.md)
 			} else {
-				e, err = common.NewEntry("npm", name, p.Get("version"), "local", common.Opts{URL: common.S(dir)})
+				e, err = common.NewEntry("npm", name, p.Get("version"), "local", common.Opts{URL: common.S(dir), Props: props})
 			}
 		case res.A("type"):
 			return LockData{}, refusals("pnpm-lock.yaml: unexpected resolution %s %s", k, repr(typ))

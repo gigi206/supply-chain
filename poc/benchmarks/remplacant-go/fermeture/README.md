@@ -217,8 +217,13 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   (`directory` and `file` of a non-`main` group or `category = "dev"`): they keep their section's `dev` property like the
   other entries of these readers, deliberately unlike the oracle (owner's decision "On corrige d'abord", 05/12/2026;
   `../cadrage-local-dev.md`). In the SBOM the component gets `supply-chain:dev` and the scope `excluded`; a poetry `file`
-  entry of a dev group was written `required` before. npm, pnpm and yarn local entries still carry no `dev` (their `dev` is
-  computed per package or by reachability). A production `local` entry still has no scope (`model.go`).
+  entry of a dev group was written `required` before. A production `local` entry still has no scope (`model.go`).
+- **`dev` on local packages of npm, pnpm and yarn** taken as dependencies (npm folder linked from `node_modules`, pnpm
+  `directory` resolution, yarn 1 `link:` block, yarn 2+ `link:`, `portal:` and `file:` directory): they get the `dev` their
+  reader computes for its other entries (npm's `dev` flag, `!serving`, `!prod`), deliberately unlike the oracle (owner's
+  decision "On traite d'abord tous les autres", 05/12/2026; `../cadrage-local-dev-js.md`). The root, workspaces and pnpm
+  importers never do. Hermeto 0.64.0 marks such an npm package `cdx:npm:package:development` too. One corpus entry changes
+  (react, yarn 1 `link:` in `devDependencies`); `diff_lecteurs.py` counts it as a deliberate gap, not as an equality.
 - **Supplement**: read whole when loaded (an unreadable digest refuses the run), where the oracle refuses the entry concerned.
 - **Part E**: meson reads `deps/meson` as its package cache (`MESON_PACKAGE_CACHE_DIR`, each archive checked by meson against
   the wrap's hashes). CMake: `env` writes `FetchContent_Declare` lines (local file, sha256) into `closure.cmake`; CMake reads

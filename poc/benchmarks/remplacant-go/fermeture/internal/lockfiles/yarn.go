@@ -340,6 +340,9 @@ func yarn1(root, sub string, _ Options) (LockData, error) {
 					}
 					e = &x
 				}
+				if !serving[i] { // a link: block keeps the dev computed for the other blocks (cadrage-local-dev-js.md)
+					e.Props = []string{"dev"}
+				}
 				r = append(r, *e)
 				blockNode[i] = NodeOf(*e)
 			}
@@ -746,6 +749,7 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 				x = &y
 			}
 			e = *x
+			e.Props = props // link: and portal: keep the dev computed for the other entries (cadrage-local-dev-js.md)
 		case kind == "file":
 			pathname := common.Unquote(reHashLoc.Split(ref[5:], 2)[0])
 			p := subPath(fromBerry(ref), pathname)
@@ -766,6 +770,7 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 					x = &y
 				}
 				e = *x
+				e.Props = props // file: on a directory, as link: and portal:
 			} else {
 				var n, v *string
 				if common.IsRegularFile(f) {

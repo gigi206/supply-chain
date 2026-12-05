@@ -167,7 +167,11 @@ func npm(root, sub string, _ Options) (LockData, error) {
 			if u == "" {
 				u = "."
 			}
-			e, err := common.NewEntry("npm", n, p.Get("version"), "local", common.Opts{URL: common.S(u)})
+			var props []string // a local package taken as a dependency keeps npm's dev flag (cadrage-local-dev-js.md); never the root
+			if b, _ := p.Get("dev").(bool); b && pathname != "" {
+				props = []string{"dev"}
+			}
+			e, err := common.NewEntry("npm", n, p.Get("version"), "local", common.Opts{URL: common.S(u), Props: props})
 			if err != nil {
 				return LockData{}, err
 			}
