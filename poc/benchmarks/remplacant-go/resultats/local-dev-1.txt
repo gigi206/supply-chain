@@ -1,0 +1,44 @@
+local_dev.py, binaire 807ee710 (arbre de travail sur 653d9f70), référence a30e1624, début 2026-12-05T12:04:41Z
+pipfile : lib source local url 'lib' props ['dev']
+pipfile : r source registry url None props ['dev']
+composer : t/lib source local url 'lib' props ['dev']
+composer : t/r source git url None props ['dev']
+poetry-directory : lib source local url 'lib' props ['dev']
+poetry-directory : r source registry url None props ['dev']
+poetry-file : lib source file url 'lib-1.0.tar.gz' props ['dev']
+poetry-file : r source registry url None props ['dev']
+npm : p source local url '.' props []
+npm : lib source local url 'lib' props []
+npm : r source registry url 'https://registry.npmjs.org/r/-/r-1.0.0.tgz' props ['dev']
+pnpm : p source local url '.' props []
+pnpm : lib source local url 'lib' props []
+pnpm : r source registry url None props ['dev']
+yarn1 : p source local url '.' props []
+yarn1 : lib source local url 'lib' props []
+yarn1 : r source registry url 'https://registry.yarnpkg.com/r/-/r-1.0.0.tgz' props ['dev']
+seul pipfile : fetch code 0 ; CycloneDX pkg:pypi/lib propriétés ['supply-chain:dev', 'supply-chain:internal'] portée 'excluded'
+seul pipfile : SPDX lib commentaire 'supply-chain:dev=true\nsupply-chain:internal=true\nscope=excluded'
+seul pipfile : closure.json identique à la référence
+seul pipfile : bom.json identique à la référence, supply-chain:dev et portée de lib retirés
+seul pipfile : bom.spdx.json identique à la référence, supply-chain:dev et portée de lib retirés
+seul composer : fetch code 0 ; CycloneDX pkg:composer/t/lib@1.0 propriétés ['supply-chain:dev', 'supply-chain:internal'] portée 'excluded'
+seul composer : SPDX t/lib commentaire 'supply-chain:dev=true\nsupply-chain:internal=true\nscope=excluded'
+seul composer : closure.json identique à la référence
+seul composer : bom.json identique à la référence, supply-chain:dev et portée de lib retirés
+seul composer : bom.spdx.json identique à la référence, supply-chain:dev et portée de lib retirés
+seul composer-meta : fetch code 0 ; CycloneDX pkg:composer/t/lib@1.0 propriétés ['supply-chain:dev', 'supply-chain:internal'] portée 'excluded'
+seul composer-meta : SPDX t/lib commentaire 'supply-chain:dev=true\nsupply-chain:internal=true\nscope=excluded'
+seul composer-meta : closure.json identique à la référence
+seul composer-meta : bom.json identique à la référence, supply-chain:dev et portée de lib retirés
+seul composer-meta : bom.spdx.json identique à la référence, supply-chain:dev et portée de lib retirés
+seul poetry-directory : fetch code 0 ; CycloneDX pkg:pypi/lib@1.0 propriétés ['supply-chain:dev', 'supply-chain:internal'] portée 'excluded'
+seul poetry-directory : SPDX lib commentaire 'supply-chain:dev=true\nsupply-chain:internal=true\nscope=excluded'
+seul poetry-directory : closure.json identique à la référence
+seul poetry-directory : bom.json identique à la référence, supply-chain:dev et portée de lib retirés
+seul poetry-directory : bom.spdx.json identique à la référence, supply-chain:dev et portée de lib retirés
+seul poetry-file : fetch code 0 ; CycloneDX pkg:pypi/lib@1.0 propriétés ['supply-chain:dev', 'supply-chain:to-complete'] portée 'excluded'
+seul poetry-file : SPDX lib commentaire 'supply-chain:dev=true\nsupply-chain:to-complete=no digest in the lockfile\nscope=excluded'
+seul poetry-file : closure.json identique à la référence
+seul poetry-file : bom.json identique à la référence, supply-chain:dev et portée de lib retirés
+seul poetry-file : bom.spdx.json identique à la référence, supply-chain:dev et portée de lib retirés
+fin 2026-12-05T12:04:43Z

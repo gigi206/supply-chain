@@ -62,6 +62,6 @@ pas marquée interne.
 - **Format lu, non exécuté** : le format de pipenv est lu sur `main` (2026.12.4), non exécuté ; pipenv n'est pas installé.
 - **Verrous écrits à la main**, sauf l'URL et le sha256 de `cfgv`.
 - **Façade** : elle ne sert pas `pipfile`.
-- **Constat à part, hors de ce chapitre** : une entrée `path` de `develop` perd la propriété `dev`, comme dans l'oracle.
+- **Constat à part, hors de ce chapitre** : une entrée `path` de `develop` perd la propriété `dev`, comme dans l'oracle. *Correction du 2026-12-05* : corrigé par le chapitre suivant ([verdicts-local-dev.md](verdicts-local-dev.md)).
 - **Constat à part, non mesuré** : les branches `git` et `version` passent avant les autres. Une entrée qui porte aussi `file`
   ou `path` les voit ignorés, et ce que pipenv ferait d'une telle entrée n'est pas connu.

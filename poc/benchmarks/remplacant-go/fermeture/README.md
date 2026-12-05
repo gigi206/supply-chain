@@ -212,8 +212,13 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   entry for an http(s) URL with a host (downloaded and verified, as poetry's and uv's), a `file` entry otherwise (confined,
   checked and verified as above; a `file://` URL is refused by its form); several digests of one algorithm are refused, as
   pip does for a URL. Any other form (another VCS such as `hg`, `{}`, `markers` or `index` alone, `file` with `path`) refuses
-  the read: "unexpected form". The `git` and `version` branches are unchanged; a `path` entry of `develop` still loses `dev`,
-  as in the oracle.
+  the read: "unexpected form". The `git` and `version` branches are unchanged.
+- **`dev` on local entries** of Pipfile (`path` of `develop`), composer (path and `metapackage` of `packages-dev`) and poetry
+  (`directory` and `file` of a non-`main` group or `category = "dev"`): they keep their section's `dev` property like the
+  other entries of these readers, deliberately unlike the oracle (owner's decision "On corrige d'abord", 05/12/2026;
+  `../cadrage-local-dev.md`). In the SBOM the component gets `supply-chain:dev` and the scope `excluded`; a poetry `file`
+  entry of a dev group was written `required` before. npm, pnpm and yarn local entries still carry no `dev` (their `dev` is
+  computed per package or by reachability). A production `local` entry still has no scope (`model.go`).
 - **Supplement**: read whole when loaded (an unreadable digest refuses the run), where the oracle refuses the entry concerned.
 - **Part E**: meson reads `deps/meson` as its package cache (`MESON_PACKAGE_CACHE_DIR`, each archive checked by meson against
   the wrap's hashes). CMake: `env` writes `FetchContent_Declare` lines (local file, sha256) into `closure.cmake`; CMake reads

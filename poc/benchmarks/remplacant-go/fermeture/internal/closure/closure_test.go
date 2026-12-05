@@ -395,3 +395,54 @@ func TestPipfileForms(t *testing.T) {
 		}
 	}
 }
+
+// TestLocalEntriesDev: a local entry of Pipfile, composer or poetry (and poetry's file entry) keeps its section's dev property,
+// as the other entries of these readers do; none in a production section (cadrage-local-dev.md)
+func TestLocalEntriesDev(t *testing.T) {
+	poetry := func(group, typ, url string) string {
+		return "[[package]]\nname = \"lib\"\nversion = \"1.0\"\n" + group + "\nfiles = []\n\n[package.source]\ntype = \"" + typ +
+			"\"\nurl = \"" + url + "\"\n\n[metadata]\nlock-version = \"2.1\"\n"
+	}
+	composer := func(section string, p map[string]any) string {
+		l := map[string]any{"packages": []any{}, "packages-dev": []any{}}
+		l[section] = []any{p}
+		b, _ := json.Marshal(l)
+		return string(b)
+	}
+	pipfile := func(section string) string {
+		l := map[string]any{"_meta": map[string]any{"pipfile-spec": 6}, "default": map[string]any{}, "develop": map[string]any{}}
+		l[section].(map[string]any)["lib"] = map[string]any{"editable": true, "path": "lib"}
+		b, _ := json.Marshal(l)
+		return string(b)
+	}
+	path := map[string]any{"name": "t/lib", "version": "1.0", "dist": map[string]any{"type": "path", "url": "lib"}}
+	meta := map[string]any{"name": "t/lib", "version": "1.0", "type": "metapackage"}
+	for _, c := range []struct {
+		typ, file, text, source string
+		dev                     bool
+	}{
+		{"pipfile", "Pipfile.lock", pipfile("develop"), "local", true},
+		{"pipfile", "Pipfile.lock", pipfile("default"), "local", false},
+		{"composer", "composer.lock", composer("packages-dev", path), "local", true},
+		{"composer", "composer.lock", composer("packages", path), "local", false},
+		{"composer", "composer.lock", composer("packages-dev", meta), "local", true},
+		{"composer", "composer.lock", composer("packages", meta), "local", false},
+		{"poetry", "poetry.lock", poetry(`groups = ["dev"]`, "directory", "lib"), "local", true},
+		{"poetry", "poetry.lock", poetry(`groups = ["main"]`, "directory", "lib"), "local", false},
+		{"poetry", "poetry.lock", poetry(`category = "dev"`, "directory", "lib"), "local", true},
+		{"poetry", "poetry.lock", poetry(`groups = ["dev"]`, "file", "lib-1.0.tar.gz"), "file", true},
+		{"poetry", "poetry.lock", poetry(`groups = ["main"]`, "file", "lib-1.0.tar.gz"), "file", false},
+	} {
+		d := t.TempDir()
+		os.MkdirAll(filepath.Join(d, "p", "lib"), 0o755)
+		os.WriteFile(filepath.Join(d, "p", "lib-1.0.tar.gz"), []byte("x\n"), 0o644)
+		os.WriteFile(filepath.Join(d, "p", c.file), []byte(c.text), 0o644)
+		r, err := Read(d, []lockfiles.Package{{Type: c.typ, Path: "p"}})
+		switch {
+		case err != nil:
+			t.Errorf("%s %s: %v", c.typ, c.text, err)
+		case len(r.Entries) != 1 || r.Entries[0].Source != c.source || common.A(r.Entries[0].Props, "dev") != c.dev:
+			t.Errorf("%s %s: %+v, expected source %s, dev %v", c.typ, c.text, r.Entries, c.source, c.dev)
+		}
+	}
+}

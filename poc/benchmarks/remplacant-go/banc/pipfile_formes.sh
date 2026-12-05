@@ -3,7 +3,9 @@
 # closure read puis closure fetch ; fetch sous unshare -rn, sauf file-pypi et file-pypi-faux (réseau réel, files.pythonhosted.org).
 # Sources en dépôt git avec « origin » ; SOURCE_DATE_EPOCH fixe la date du SPDX. closure read appelle le lecteur seul : un refus du
 # lecteur y sort en JSON (« kind »: « refusal ») avec le code 0, et les contrôles de checkFile n'ont lieu qu'au fetch.
-#   témoins (F1) : version, path, path-dev, git, git-sans-ref : si un dossier de référence est donné (même banc joué avec le
+#   path-dev (cadrage-local-dev.md, D4) : entrée local portant dev ; fetch code 0, composant x de portée excluded avec
+#     supply-chain:dev ;
+#   témoins (F1) : version, path, git, git-sans-ref : si un dossier de référence est donné (même banc joué avec le
 #     binaire d'avant), read.json identique (cmp), même code de fetch, et bom.json identique quand il existe ;
 #   formes refusées à la lecture (F2) : hg, vide, markers, index, file-et-path (« unexpected form »), file-double (« several
 #     digests »), sans bom.json ;
@@ -35,7 +37,13 @@ for f in version path path-dev git git-sans-ref hg vide markers index file-et-pa
   raison=$(grep -h -m1 -oE '(REFUSED|Error).{0,170}' "$d/read.err" "$d/fetch.log" | head -1)
   bom=non; [ -f "$d/closure/bom.json" ] && bom=oui
   case $f in
-    version|path|path-dev|git|git-sans-ref)
+    path-dev)
+      dv=$(python3 -I -c 'import json,sys; print(" ".join(str(e.get("props")) for p in json.load(open(sys.argv[1])) for e in p.get("entries",[])))' "$d/read.json")
+      sc=$(python3 -I -c 'import json,sys; b=json.load(open(sys.argv[1])); print(" ".join(str(c.get("scope"))+" "+str(sorted(p["name"] for p in c.get("properties",[]))) for c in b.get("components",[]) if c.get("name")=="x"))' "$d/closure/bom.json" 2>/dev/null)
+      [ $rr = 0 ] && [ $rf = 0 ] && [ "$dv" = "['dev']" ] && [ "$sc" = "excluded ['supply-chain:dev', 'supply-chain:internal']" ] \
+        && echo "OK $f : entrée local avec dev, fetch code 0, composant x de portée excluded (supply-chain:dev, supply-chain:internal)" \
+        || echo "KO $f : codes $rr $rf ; props $dv ; composant x : ${sc:-absent}" ;;
+    version|path|git|git-sans-ref)
       if [ -n "$REF" ]; then
         cmp -s "$d/read.json" "$REF/$f/read.json" && [ "$(cat "$d/codes")" = "$(cat "$REF/$f/codes")" ] \
           && { [ $bom = non ] && [ ! -e "$REF/$f/closure/bom.json" ] || cmp -s "$d/closure/bom.json" "$REF/$f/closure/bom.json"; } \

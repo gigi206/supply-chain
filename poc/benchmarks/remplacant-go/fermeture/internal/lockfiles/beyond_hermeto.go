@@ -73,9 +73,9 @@ func composer(root, sub string, _ Options) (LockData, error) {
 			var e common.Entry
 			switch {
 			case p.Get("type") == "metapackage":
-				e, err = common.NewEntry("composer", name, ver, "local", common.Opts{URL: common.S("metapackage")})
-			case dist.Get("type") == "path":
-				e, err = common.NewEntry("composer", name, ver, "local", common.Opts{URL: optStr(dist.Get("url"))})
+				e, err = common.NewEntry("composer", name, ver, "local", common.Opts{URL: common.S("metapackage"), Props: sec.props})
+			case dist.Get("type") == "path": // local entries keep their section's props too (cadrage-local-dev.md)
+				e, err = common.NewEntry("composer", name, ver, "local", common.Opts{URL: optStr(dist.Get("url")), Props: sec.props})
 			case value.Truthy(dist.Get("shasum")) && (dist.Get("type") == "zip" || dist.Get("type") == "tar"):
 				sh, _ := dist.Get("shasum").(string)
 				h, err2 := common.HexDigest("sha1", sh)
@@ -611,7 +611,7 @@ func poetry(root, sub string, _ Options) (LockData, error) {
 			if typ == "directory" {
 				src = "local"
 			}
-			e, err := common.NewEntry("pypi", name, ver, src, common.Opts{URL: optStr(s.Get("url"))})
+			e, err := common.NewEntry("pypi", name, ver, src, common.Opts{URL: optStr(s.Get("url")), Props: props}) // cadrage-local-dev.md
 			if err != nil {
 				return LockData{}, err
 			}
@@ -783,7 +783,7 @@ func pipfile(root, sub string, _ Options) (LockData, error) {
 				if _, ok := p.Get("path").(string); !ok {
 					return LockData{}, refusals("Pipfile.lock: unexpected form for %s: %s", name, repr(p.Keys()))
 				}
-				e, err := common.NewEntry("pypi", common.PypiName(name), nil, "local", common.Opts{URL: optStr(p.Get("path"))})
+				e, err := common.NewEntry("pypi", common.PypiName(name), nil, "local", common.Opts{URL: optStr(p.Get("path")), Props: sec.props}) // cadrage-local-dev.md
 				if err != nil {
 					return LockData{}, err
 				}
