@@ -275,3 +275,21 @@ Détail : [cadrage-pipfile-formes.md](../../poc/benchmarks/remplacant-go/cadrage
 
 *Validation du 2026-12-05 (relevé à 11:08:18Z)* : « Ok », en réponse à « Tu valides ces trois choix, ou tu préfères que `file` soit refusé lui aussi au lieu d'être téléchargé ? » Choix validés : une forme inconnue est refusée ; `file`
 est servi ; plusieurs empreintes d'un même algorithme sont refusées. Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-05T12:54:48Z : entrées `local` de développement
+
+**Décision du propriétaire** : « On corrige d'abord » (relevé à 11:58:42Z).
+
+**Mesuré avant code** : les six lecteurs pour lesquels `dev` est lu dans le verrou (règle Q10) ne le donnaient jamais à
+leurs entrées `local`. Une entrée `file` de poetry en groupe dev était même déclarée `required` dans le SBOM.
+
+**Effet** : pour Pipfile, composer et poetry, les entrées `local` (et `file` de poetry) gardent `dev`. Dans le SBOM, elles
+portent `supply-chain:dev` et la portée `excluded`.
+
+**Hors du chapitre** : npm, pnpm et yarn, dont le `dev` est calculé par paquet ou par atteignabilité. Une entrée `local` de
+production reste sans portée.
+
+**Écarts** : l'oracle garde ces entrées sans `dev`.
+
+Détail : [cadrage-local-dev.md](../../poc/benchmarks/remplacant-go/cadrage-local-dev.md) et
+[verdicts-local-dev.md](../../poc/benchmarks/remplacant-go/verdicts-local-dev.md). Statut inchangé : **Proposé**.
