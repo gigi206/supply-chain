@@ -43,6 +43,15 @@ Différences avec le rejeu 19 :
 
 Les arêtes rpm restent à 217 ensembles sur 222 (5 écarts, comme au rejeu 19).
 
+## Choix de session, à valider par le propriétaire
+
+- **Adresse et preuve gardées** pour un fichier écrit plusieurs fois avec le même contenu : la plus petite paire dans l'ordre
+  des octets (lot A), et non l'ordre du verrou, que `Write` ne connaît pas.
+- **« Même artefact »** : tous les champs de l'entrée lue sont égaux (adresse, empreintes, nom, champs déclarés,
+  qualificatifs). Deux lignes qui ne diffèrent que par `license` sont donc refusées.
+- **Portée du lot B** : les chemins écrits par `generic()` sans `Props` et par `maven()`. Une entrée d'un autre verrou sur le
+  même chemin est refusée aussi.
+
 ## Constats
 
 - **L'oracle reste instable** sur ces cas, par construction. Sur `doublon-url` : 2 sorties sur 8 avant, 2 sur 8 après (3 contre 5),
