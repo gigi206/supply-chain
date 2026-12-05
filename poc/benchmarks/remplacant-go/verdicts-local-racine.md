@@ -43,9 +43,11 @@ Banc [banc/local_racine.sh](banc/local_racine.sh), de 23:26:47Z à 23:27:21Z, bi
   - pour uv et bundler, closure refuse désormais ce que Hermeto refuse ;
   - il est plus strict sur le chemin vide, que Hermeto admet ;
   - Hermeto ne lit ni poetry, ni Pipfile, ni composer.
-- **Choix de session, à valider par le propriétaire** :
-  - pas de contrôle d'existence (un dossier `local` absent reste admis, comme chez Hermeto) ;
-  - le chemin vide est refusé.
+- **Choix de session, validés par le propriétaire** : « Oui » (2026-12-05, relevé à 09:29:38Z), en réponse à « Tu valides
+  les deux choix (pas de contrôle d'existence, chemin vide refusé), ou tu veux qu'on vérifie aussi que le dossier existe ? » :
+  - pas de contrôle d'existence (un dossier `local` absent reste admis, comme chez Hermeto). Prix : un chemin `local` mal
+    écrit n'est pas détecté par closure ;
+  - le chemin vide est refusé. Prix : écart voulu avec Hermeto, visible par la façade bundler (code 5 contre code 0).
 
 ## Limites
 

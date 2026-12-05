@@ -70,7 +70,9 @@ Un contrôle générique testerait le mauvais chemin pour ceux-là.
 **Choix de session, à valider par le propriétaire** :
 - **Pas de contrôle d'existence** : un dossier `local` absent reste admis.
   - L'option choisie visait les chemins hors des sources.
-  - Le corpus réduit aux verrous (react) serait refusé.
+  - ~~Le corpus réduit aux verrous (react) serait refusé.~~ *Correction du 2026-12-05, sur avis du conseiller* : faux pour
+    ce chapitre. La seule entrée absente de l'inventaire (`./scripts/eslint-rules` de react) est du yarn, qui n'est pas
+    parmi les cinq types visés. Le choix tient sans cet argument.
   - Hermeto admet l'absence lui aussi.
   - L'asymétrie existante est gardée : npm refuse un paquet sans `package.json` ; pnpm et yarn 1 l'admettent.
 - **Un chemin vide est refusé** (forme), comme `file:` vide le 04/12.

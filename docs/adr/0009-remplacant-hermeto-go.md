@@ -247,3 +247,8 @@ code 5 par la façade. L'existence n'est pas contrôlée.
 
 Détail : [cadrage-local-racine.md](../../poc/benchmarks/remplacant-go/cadrage-local-racine.md) et
 [verdicts-local-racine.md](../../poc/benchmarks/remplacant-go/verdicts-local-racine.md). Statut inchangé : **Proposé**.
+
+*Validation du 2026-12-05 (relevé à 09:29:38Z)* : « Oui », en réponse à « Tu valides les deux choix (pas de contrôle
+d'existence, chemin vide refusé), ou tu veux qu'on vérifie aussi que le dossier existe ? », après l'avis du conseiller.
+Choix validés : l'existence d'un dossier `local` n'est pas contrôlée ; le chemin vide est refusé. Statut inchangé :
+**Proposé**.
