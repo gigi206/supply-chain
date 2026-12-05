@@ -35,3 +35,4 @@ auto-amorçage O consigné	2026-12-05T21:21:11Z	relecture du conseiller après 7
 auto-amorçage C début	2026-12-05T21:22:54Z	« continue » du propriétaire (heure lue dans le journal de la session) ; C préparé à sec, conseiller avant l'écriture
 auto-amorçage C lectures	2026-12-05T21:27:55Z	c-lectures.sh : 88 fichiers citent l'amorce, 4 bundles dans la fermeture des épingles (passage 1 renommé et gardé hors de git : worktrees des autres sessions lus)
 auto-amorçage C cadrage écrit	2026-12-05T21:29:56Z	c-cadrage.md : tri, six mesures, sous-jalons C1 à C6, question 1 (périmètre) ; pipeline prefetch-deb-sample-app ajoutée à la cascade
+auto-amorçage C cadrage retouché	2026-12-05T21:34:29Z	après la relecture du conseiller (après a58a4560, avant la question) : code de porte.rego lu (some att : une fermeture reproduite suffit), construire-builder ee7e49ac retirée dans toutes les options, six fichiers classés, rejeu limité à etape_pipeline (E11 non joué), PIPE_* ajoutées à C5

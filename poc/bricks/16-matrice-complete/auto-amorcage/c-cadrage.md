@@ -34,15 +34,20 @@ Script [`c-lectures.sh`](c-lectures.sh), journal [`c-lectures.log`](c-lectures.l
 
 Le troisième fichier signé, `06/builder/construire-builder.signee.yaml`, est hors du rejeu et hors de la liste depuis D2 (01/12). Sa génération `749d746c` n'est plus servie : il reste **intouché**.
 
-**Scripts, classés à la main**
+**Scripts et fichiers, classés à la main** : les deux sections du journal. **Retouché** après la relecture du conseiller (après `a58a4560`), qui a relevé six fichiers de la fermeture sans classe.
 
-| Script | Rôle | Sort |
+| Fichier | Rôle | Sort |
 |---|---|---|
 | `06/s1.sh` (étape `amorce`) | B1 du rejeu : copie l'amorce **depuis docker.io** dans `amont/library/debian` (ligne 138) | remplacé dans le rejeu par la restauration de la graine |
-| `07d/rejeu-bloc.sh` | tables `F_*`, `PLATEFORME_AVANT` (ligne 193), `variante_openpgp` | modifié (C) |
-| `07d/pipeline-go.sh` | B7 : contrôle E11 de la provenance, amorce attendue dans `resolvedDependencies` (ligne 348) | substitution dans le rejeu (R) |
-| `07d/openpgp-go-4.sh` | second passage OpenPGP du rejeu, `couche()` à une seule couche | substitution dans `variante_openpgp` (C) |
-| `07d/builder-go.sh`, `06/s4a.sh` | scripts de rendu et de signature des tâches de la 07d et de la 06 | modèles des nouveaux rendus, intouchés |
+| `07d/rejeu-bloc.sh` | tables `F_*` (lignes 98 à 106), `PIPE_BUILDER` et `PIPE_FERMETURE` (lignes 85 et 86 : les pipelines ne sont lancées que par ces digests, aucune étiquette), `PLATEFORME_AVANT` (ligne 193), `variante_openpgp` | modifié (C5) |
+| `07d/pipeline-go.sh` | rendu et signature de `builder-sbuild` (`rendre`, `etape_prealables` : `PF`, `CB`, lignes 54 et 57) ; contrôle E11 de la provenance (amorce et bundles attendus, lignes 347 à 352) dans `etape_provenance` | **le rejeu n'en joue que `etape_pipeline`** (B7, `charger_builder`, constantes `IMAGE GO_SHA PVC PR ECARTS`) : le journal `builder.log` du rejeu s'arrête à E9. Modèle du rendu de C3 ; le contrôle de la provenance avec la graine relève de R |
+| `07d/fermeture-go.sh` | rendu et signature de `prefetch-deb-sample-app` (`PD`, ligne 40 ; `rendre`, `etape_prealables`) ; B8 du rejeu par `etape_pipeline` seule | modèle du rendu de C3, intouché ; B8 suit `PIPE_FERMETURE` |
+| `07d/openpgp-go-4.sh` | second passage OpenPGP du rejeu, `couche()` à une seule couche | substitution dans `variante_openpgp` (C5) |
+| `07d/builder-go.sh`, `06/s4a.sh` | rendu et signature des tâches de la 07d et de la 06 | modèles des rendus de C2, intouchés |
+| `06/s4b.sh` | `ref_revue prefetch-deb 4dac0609` (ligne 211) dans `etape_taches_deb` ; le rejeu ne joue que `taches_sources` et `sources` (B3) | intouché |
+| `07d/porte-go-9.sh` | `NOUVELLES` (ligne 33, dont `ee7e49ac`) lu seulement par `etape_poser` (lignes 53 et 59) ; le rejeu ne joue que `juger` (B14), dont J0 compare la liste du cluster à celle du dépôt | intouché ; J0 suit la liste posée en C4 |
+| `07d/porte-go.sh`, `07d/porte-go-4.sh` | étapes closes de la porte | intouchés |
+| `08/politique/porte/porte_test.rego` | `_prefetch_deb` (ligne 261) : tests sur des provenances réelles, joués avec la liste | à rejouer en C4 ; à changer seulement si la référence sort de la liste |
 | `06/s2.sh`, `06/s5.sh`, `07d/openpgp-go.sh`, `09/o2.sh`, `09/o4.sh` | étapes closes | intouchés ; **les rejouer tirerait l'amorce : interdit après le 09/12** |
 | `09/o2-releve.sh`, `09/o4-releve.sh` | relevés des étapes closes de la 09 | intouchés |
 | `05/sante.sh` | relevé de santé de debuerreotype (doc 04) | intouché : ce n'est pas un rôle de l'amorce |
@@ -56,7 +61,11 @@ Le troisième fichier signé, `06/builder/construire-builder.signee.yaml`, est h
    - `builds/**` : `poc-ecriture` et `poc-build` en lecture, création et mise à jour ; `poc-replay` en création ;
    - `**` (dont `amont/`) : `poc-ecriture` seul.
    La rétention `**` a `deleteUntagged: false` : un manifeste épinglé par digest reste servi si l'étiquette bouge. L'emplacement entre dans le fichier signé : **il se décide avant toute signature** (question 2).
-2. **Anciennes références de `taches.yml`.** La règle `porte.fermeture_plateforme` (`porte.rego`, lignes 78 à 88) exige que la pipeline qui prouve la fermeture deb utilise `prefetch-deb` et `publier-fermeture`, **tous deux dans la liste revue**. La fermeture `e47f8719`, que la pipeline signée du deb en service `17cc214b` épingle (`pipeline_deb.log` du rejeu, ligne 4), a été produite par `prefetch-deb-sample-app@83169ee0`, donc par `prefetch-deb@4dac0609` (`fermeture.log`, lignes 4 et 22). Ce point est lu dans le commentaire de la règle ; le code de la règle n'a pas été rejoué. Retirer `4dac0609` ferait donc refuser ce deb au prochain jugement. La liste n'utilise pas `expires_on` : les anciennes références ont toujours été gardées ou retirées (« Garde les deux » le 26/11, retrait par D2 le 01/12).
+2. **Anciennes références de `taches.yml`**, lues dans le **code** de `porte.rego` (règle non rejouée).
+   - **`prefetch-deb@4dac0609`.** La règle `porte.fermeture_plateforme` (lignes 107 à 112, puis `_fermeture_prouvee` et `_prefetch`, lignes 155 à 172) exige qu'**au moins une** attestation de la fermeture soit la provenance d'une pipeline aux deux tâches `prefetch-deb` et `publier-fermeture`. Elle exige aussi `count(tekton.untrusted_task_refs(taches, {})) == 0` (ligne 170) : les deux tâches doivent être dans la liste. La fermeture `e47f8719` est épinglée par la pipeline signée du deb en service `17cc214b` (`pipeline_deb.log` du rejeu, ligne 4). Elle a été produite par `prefetch-deb-sample-app@83169ee0`, donc par `prefetch-deb@4dac0609` (`fermeture.log`, lignes 4 et 22). **Retirer `4dac0609` seul ferait refuser ce deb au prochain jugement.**
+   - En revanche, la règle lit **toutes** les attestations de la fermeture (`some att`, ligne 156). Si la nouvelle pipeline de fermeture reproduit le digest `e47f8719`, sa provenance, qui cite la nouvelle `prefetch-deb`, suffit à prouver la fermeture. Le deb en service reste alors admis **sans reconstruire le deb**. Le rejeu a déjà reproduit `e47f8719` deux fois (P2, `fermeture.log`, lignes 19 et 37), mais avec l'amorce pour image. Avec la graine, ce n'est **pas mesuré** : V n'a joué `prefetch-deb` que sur la liste du constructeur.
+   - **`construire-builder@ee7e49ac`.** Aucune provenance jugée ne la cite. La porte ne juge pas la provenance de l'image de build (lignes 87 et 88). Le deb cite `construire-deb`, pas `construire-builder`. Les scripts du rejeu ne la contrôlent que par les tables `F_*`, que C5 change. Seule `etape_poser` de `porte-go-9.sh` la nomme, et le rejeu ne la joue pas. **La retirer ne change aucun verdict mesuré**. La garder ferait toujours confiance à une tâche **privilégiée** dont l'image est l'amorce, sans contrepartie.
+   - La liste n'utilise pas `expires_on`. Les anciennes références ont toujours été gardées ou retirées (« Garde les deux » le 26/11, retrait par D2 le 01/12, banc à sec `rejeu-go-amont-d2-predictions.md`).
 3. **Emplacement des nouveaux fichiers signés.** Les 06 et 07d sont closes, et leurs journaux citent les sha256 actuels des fichiers. Je suis le précédent de la 07d, qui a écrit ses variantes dans son propre dossier sans toucher la 06 : les quatre nouveaux fichiers signés iront sous ce dossier. Les anciens restent en place.
 4. **Script des tâches.** V a joué les scripts lus dans les fichiers signés (`v-banc.sh`, lignes 52 et 79 à 83 : `yq '.spec.steps[0].script'`). Seules les variables de Tekton y étaient remplacées. Règle de C : **seul le champ `image:` change**, avec les commentaires d'en-tête. Le `script` de chaque tâche doit rester égal au bit près à celui du fichier signé actuel, contrôlé avant la signature. Les paramètres de la pipeline (`AMORCE_PAQUETS` compris) ne changent pas : seules les épingles des tâches changent.
 5. **09 et second passage.** `couche()` exige une seule couche dans `openpgp-go-4.sh` (ligne 75), `openpgp-go.sh` (ligne 66) et `o4.sh` (ligne 55). La graine en a deux. Seul `openpgp-go-4.sh` est dans le rejeu : C le change par substitution dans `variante_openpgp`. Il faut choisir la couche racine par son digest, lu dans le journal de G1, et remplacer `DEB_M` ainsi que le chemin du cache. `openpgp-go.sh` et `o4.sh` sont des étapes closes, intouchées.
@@ -71,23 +80,26 @@ Tous restent à préparer, prédire et commiter avant leur accord.
 | C1 | Restauration de la graine dans Zot à l'emplacement choisi (question 2), depuis le cache de G1, image et `.att` ; relecture anonyme | écriture dans le vrai Zot (accord nommé) |
 | C2 | Rendu des deux tâches (image = graine, script égal au bit près), pod d'essai court de chacune, signature par la clé des tâches, bundles poussés | pods, signatures, écritures dans Zot |
 | C3 | Rendu et signature des deux pipelines (épingles des nouvelles tâches), bundles poussés | signatures, écritures dans Zot |
-| C4 | Liste de la porte : deux références ajoutées ; sort des anciennes selon la question 1 ; pose dans la ConfigMap de la porte | revue de la liste par le propriétaire ; changement de politique du cluster |
-| C5 | Rejeu : tables `F_*`, `PLATEFORME_AVANT`, B1 remplacé par la restauration, substitutions de `variante_openpgp` et du contrôle E11 de B7 ; banc à sec, puis bloc 06 essayé dans un Zot jetable | pods du Zot jetable |
-| C6 | Selon la question 1 : rien de plus, ou chaîne deb rejouée (fermeture, deb, VSA, dépôt signé, porte) | selon l'option |
+| C4 | Liste de la porte : deux références ajoutées ; sort des anciennes selon la question 1 ; tests de la porte rejoués ; pose dans la ConfigMap de la porte | revue de la liste par le propriétaire ; changement de politique du cluster |
+| C5 | Rejeu : tables `F_*`, `PIPE_BUILDER`, `PIPE_FERMETURE`, `PLATEFORME_AVANT`, B1 remplacé par la restauration, substitution de `variante_openpgp` ; banc à sec, puis bloc 06 essayé dans un Zot jetable | pods du Zot jetable |
+| C6 | Selon la question 1 : rien, ou fermeture rejouée par la nouvelle pipeline (digest `e47f8719` attendu) puis porte jugée sur le deb en service | PipelineRuns, `snapshot.debian.org` depuis le cluster, écriture dans Zot, Job de la porte |
 
 ## Question 1 (périmètre) : que deviennent les anciennes tâches dans la liste de la porte ?
 
-1. **Garder les deux (Recommandé)** : les nouvelles références de `prefetch-deb` et `construire-builder` sont ajoutées, les anciennes restent. Le deb en service et sa fermeture restent admis sans rien reconstruire. C s'arrête à C5.
-   - **Prix** : la liste fait encore confiance à deux tâches dont l'image est l'amorce. Une fermeture construite par l'ancienne pipeline resterait admise. Le retrait est reporté à une reconstruction de la chaîne deb, comme pour la 06 (« Garde les deux » le 26/11, retrait par D2 le 01/12).
-2. **Retirer les anciennes** : la liste ne fait plus confiance qu'aux tâches de la graine. Le deb en service serait refusé au prochain jugement, donc la chaîne deb est rejouée en C6, avec ses accords : signature OpenPGP, push de VSA, porte.
-   - **Prix** : environ 4 h de plus (C6), estimé d'après le rejeu du bloc de la 07d. Le rejeu de zéro entier a pris 2 h 39 min le 01/12.
-Une troisième voie, garder puis retirer en R, revient à l'option 2 : R ne reconstruit que la graine, donc le deb en service serait refusé sauf si la chaîne deb est rejouée.
+`construire-builder@ee7e49ac` est retirée dans toutes les options : la mesure 2 montre que son retrait ne change aucun verdict. La question porte sur `prefetch-deb@4dac0609`.
+
+1. **Retirer, fermeture rejouée (Recommandé)** : les deux anciennes références sortent de la liste. En C6, la nouvelle pipeline rejoue la fermeture, puis la porte juge le deb en service. La liste ne fait plus confiance à aucune tâche dont l'image est l'amorce, et la nouvelle pipeline de fermeture est jouée une fois.
+   - **Prix** : environ 2 h de plus. Le prefetch sort par `snapshot.debian.org`. Des cas de `porte_test.rego` sont à changer.
+   - **Branche non mesurée** : si le digest diffère de `e47f8719`, le deb en service serait refusé tant que la chaîne deb n'est pas rejouée. Comme pour V, ce serait une **décision** avec toi, pas une rallonge silencieuse. Pour l'éviter, le retrait de `4dac0609` n'est posé dans le cluster **qu'après** la fermeture reproduite (C6 avant la pose du retrait).
+2. **Garder `prefetch-deb@4dac0609`** : sa nouvelle référence est ajoutée, l'ancienne reste. Rien n'est rejoué. C s'arrête à C5.
+   - **Prix** : la liste fait encore confiance à une tâche dont l'image est l'amorce. Une fermeture construite par l'ancienne pipeline resterait admise. La nouvelle pipeline de fermeture ne sera jouée qu'au prochain rejeu : c'est une limite écrite. Le retrait est reporté, comme pour la 06 (« Garde les deux » le 26/11, retrait par D2 le 01/12).
 
 Cette question décide du **périmètre**. La question 2 décidera de l'**emplacement** de la graine dans Zot (`builds/builders/sbuild-debian13`, où R la republie, ou un dépôt d'amorce à part sous `amont/`). Elle sera posée après la réponse, dans un second envoi.
 
 ## Estimation
 
-- C reste à **10 h** avec l'option 1 (C1 à C5). L'option 2 l'élèverait à environ **14 h** : le total du chantier passerait de 22 h à 26 h.
+- C reste à **10 h** avec l'option 2 (C1 à C5). L'option 1 l'élèverait à environ **12 h** : le total du chantier passerait de 22 h à 24 h.
+- Les six fichiers ajoutés au tri ne changent pas C5. Le rejeu ne joue pas les fonctions qui les citent ; seules les deux constantes `PIPE_*` s'ajoutent à la liste de C5.
 - Le seuil reste à **44 h** : il a été fixé sur l'estimation initiale, et un dépassement déclenche une décision.
 - Ces chiffres sont **estimés, non mesurés**.
 
