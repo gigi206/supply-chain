@@ -1,0 +1,37 @@
+# o-lectures-2.sh, 2026-12-05T21:10:46Z
+paquets : graine 166, racine 106, communs 105 ; seulement graine 61 ; seulement racine 1
+  seulement dans la racine : gpgv
+  apt                      fichiers égaux  191 ; différents 0
+  base-files               fichiers égaux   55 ; différents 0
+  debian-archive-keyring   fichiers égaux   35 ; différents 0
+  libapt-pkg7.0            fichiers égaux   48 ; différents 0
+  libbz2-1.0               fichiers égaux    6 ; différents 0
+  libc6                    fichiers égaux  286 ; différents 0
+  libcap2                  fichiers égaux    8 ; différents 0
+  libgcc-s1                fichiers égaux    3 ; différents 0
+  libgcrypt20              fichiers égaux   10 ; différents 0
+  libgmp10                 fichiers égaux    6 ; différents 0
+  libgpg-error0            fichiers égaux    6 ; différents 0
+  libhogweed6t64           fichiers égaux    6 ; différents 0
+  liblz4-1                 fichiers égaux    4 ; différents 0
+  liblzma5                 fichiers égaux    8 ; différents 0
+  libnettle8t64            fichiers égaux    8 ; différents 0
+  libseccomp2              fichiers égaux    5 ; différents 0
+  libssl3t64               fichiers égaux   10 ; différents 0
+  libstdc++6               fichiers égaux    8 ; différents 0
+  libsystemd0              fichiers égaux    5 ; différents 0
+  libudev1                 fichiers égaux    5 ; différents 0
+  libxxhash0               fichiers égaux    5 ; différents 0
+  libzstd1                 fichiers égaux    5 ; différents 0
+  sqv                      fichiers égaux    9 ; différents 0
+  zlib1g                   fichiers égaux    6 ; différents 0
+tous paquets communs : fichiers égaux 4721 ; différents 1
+  DIFF perl-base            /usr/bin/perl5.40.1 graine absent racine b85210f03baeb859
+  /usr/bin/apt-get                         graine 67072be139e90c73 ; racine 67072be139e90c73
+  /usr/bin/sqv                             graine 48c720d78ad921e2 ; racine 48c720d78ad921e2
+  /usr/lib/apt/methods/sqv                 graine dafa69f09bd7fead ; racine dafa69f09bd7fead
+  /usr/lib/apt/methods/gpgv                graine 0c1203e878e3d261 ; racine 0c1203e878e3d261
+  /usr/lib/apt/methods/file                graine f8458f48867e8cb3 ; racine f8458f48867e8cb3
+  /usr/lib/apt/methods/store               graine fbc20971affe3cf2 ; racine fbc20971affe3cf2
+  /usr/share/apt/default-sequoia.config    graine eacdcdb5edffbbed ; racine eacdcdb5edffbbed
+# fin, 2026-12-05T21:10:47Z

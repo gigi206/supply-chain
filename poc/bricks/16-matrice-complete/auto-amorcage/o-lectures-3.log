@@ -1,0 +1,5 @@
+# o-lectures-3.sh, 2026-12-05T21:11:04Z
+graine : usr/bin/perl5.40.1 : lien dur, cible ./usr/bin/perl
+graine : sha256 de la cible usr/bin/perl : b85210f03baeb859ee20b1324e59497f27f319eda9e2d3d1ecd163a79d884a7d
+racine : usr/bin/perl5.40.1 : fichier, sha256 b85210f03baeb859ee20b1324e59497f27f319eda9e2d3d1ecd163a79d884a7d, liens 2
+# fin, 2026-12-05T21:11:05Z
