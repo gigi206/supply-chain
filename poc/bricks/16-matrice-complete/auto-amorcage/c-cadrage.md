@@ -148,6 +148,8 @@ Le chemin entre dans les deux tâches signées : il se décide avant C2. Lecture
 
 **Réponse** : « **Dépôt à part (Reco.)** », 2026-12-05T22:01:11Z (heure lue dans le journal de la session). La graine sera copiée sous `plateforme/graines/sbuild-debian13` en C1, avec son `.att` et son `.sig`. Ce choix ne vaut que la préparation : l'écriture dans le vrai Zot reste soumise à son accord nommé.
 
+**Après C1** (05/12, passage terminé à 22:29:34Z, [`c1-predictions.md`](c1-predictions.md)) : la graine est écrite sous `plateforme/graines/sbuild-debian13`. Le nom n'est plus modifiable sans action sur la VM de Zot : aucun compte n'a `delete`.
+
 **Pour R, quelle que soit cette réponse** : `627a3614` est déjà servie sous `builds/builders`, donc R poussera un digest présent. Or `zot.json` donne à `poc-images` la création sans la mise à jour. Le compte et la forme de la poussée de `publier-image` sont à lire, avec pour précédent les deux PipelineRuns du deb au rejeu. Ce point entre dans les prédictions de R, qui conditionne les deux retraits.
 
 ## Estimation
@@ -159,4 +161,4 @@ Le chemin entre dans les deux tâches signées : il se décide avant C2. Lecture
 
 ## Portée
 
-Ce cadrage ne vaut ni pod, ni requête, ni signature, ni écriture dans Zot, ni modification des 06, 07d, 08 et 09. Les fichiers signés actuels restent en place. Temps passé : de 21:22:54Z à la réponse 3 (22:01:11Z), 38 min 17 s. Suivant : C1 (restauration de la graine sous `plateforme/graines/sbuild-debian13`), à préparer à sec, prédire et commiter avant son accord nommé.
+Ce cadrage ne vaut ni pod, ni requête, ni signature, ni écriture dans Zot, ni modification des 06, 07d, 08 et 09. Les fichiers signés actuels restent en place. Temps passé : de 21:22:54Z à la réponse 3 (22:01:11Z), 38 min 17 s. Suivant : C1 (restauration de la graine sous `plateforme/graines/sbuild-debian13`), à préparer à sec, prédire et commiter avant son accord nommé. **Mise à jour du 05/12** : C1 est fait (0 écart, [`c1-predictions.md`](c1-predictions.md)) ; suivant : C2, à sec.
