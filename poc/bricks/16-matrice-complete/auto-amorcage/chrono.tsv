@@ -65,3 +65,5 @@ auto-amorçage C2 pods lancés	2026-12-05T22:56:26Z	c2-taches.sh pods, HEAD 44d8
 auto-amorçage C2 pods	2026-12-05T22:58:08Z	fin du retrait (journal), 0 écart : deux pods admis et Succeeded sur sc-build (runc 65532, Kata root), imageID 627a3614, Pulling sur le premier seulement, audit inchangé (19), aucun pod restant
 auto-amorçage C2 pods consignés	2026-12-05T22:58:33Z	c2-predictions.md (résultats de pods) ; suivant : question de l'envoi 2
 auto-amorçage C2 envoi 2 préparé	2026-12-05T23:01:00Z	après la relecture du conseiller (après 7b6de2d0, avant la question) : ordre signer, commit, bundles ; rendu signé égal au rendu essayé ; digest prédit relu et recalculé ; reprise ; accord de l'envoi 2 listé en entier
+auto-amorçage C2 réponse 2	2026-12-05T23:04:18Z	« Signer et pousser (Reco.) » (heure lue dans le journal de la session)
+auto-amorçage C2 script complété	2026-12-05T23:06:04Z	repetition, signer, bundles ajoutés ; repetition jouée sans la clé sur la paire actuelle : conforme (vérification, copie altérée refusée, comparaisons, Zot jetable 4dac0609 et ee7e49ac deux fois)

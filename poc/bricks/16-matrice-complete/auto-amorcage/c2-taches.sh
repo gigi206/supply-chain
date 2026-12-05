@@ -8,7 +8,14 @@
 #         essai-aa-c2-prefetch (runc) et essai-aa-c2-construire (Kata) l'un après l'autre, commande courte ; imageID, raisons
 #         des Events (jamais le MESSAGE), audit de Zot dans Loki (Grafana, compte auditeur) avant et après ; pods retirés à la
 #         fin, même en cas d'échec. Rien n'est signé ni écrit dans Zot.
-# Les étapes signer et bundles (envoi 2) seront ajoutées après leur accord.
+#   repetition  hôte seul, sans la clé : chemin de signer joué sur la paire actuelle (vérification, comparaisons, copie altérée,
+#         Zot jetable)
+#   signer  hôte, ACCORD NOMMÉ : rendu égal au rendu essayé par les pods (sha256 du journal), deux signatures par la clé des
+#         tâches (jamais refaites : reprise du cache), contrôles C2-14 à C2-18, digests prédits dans le Zot jetable, fichiers
+#         écrits sous taches/ ; à commiter avant bundles
+#   bundles vrai Zot, ACCORD NOMMÉ : fichiers signés et journal de signer suivis par git et égaux à HEAD, digest prédit relu et
+#         recalculé, étiquette 16 absente ou déjà sur le digest prédit, quatre poussées par poc-ecriture, relectures anonymes,
+#         catalogue, audit dans Loki et disque par Grafana ; aucun appel au cluster, aucun ssh
 # Usage (racine du dépôt) : DISTRO=rke2 mise exec -- bash poc/bricks/16-matrice-complete/auto-amorcage/c2-taches.sh <étape>
 #   (journal : c2-taches-<étape>.log ; refuse de tourner si le journal existe : le renommer en -passageN.log avant de repasser)
 set -euo pipefail
@@ -234,11 +241,197 @@ etape_pods() {
   [ "$ECARTS" = 0 ]
 }
 
-e=${1:?étape : sec ou pods}
+# --- envoi 2 : repetition (rodage sans la clé), signer, bundles (accord « Signer et pousser (Reco.) », 2026-12-05T23:04:18Z) ---
+CLE=$S/taches.key   # jamais lue ni affichée par la session : passée à tkn
+SIGNEES=$h/taches
+J_PODS=$h/c2-taches-pods.log
+J_SIGNER=$h/c2-taches-signer.log
+ETIQ=16
+nettoyer() { # Zot jetable arrêté et effacé, authentification effacée ; appelé à la sortie, même en échec
+  [ -z "$ZJPID" ] || { kill "$ZJPID" 2> /dev/null || true; wait "$ZJPID" 2> /dev/null || true; }
+  [ ! -e "$T/zot" ] || find ~/.cache/supply-chain-poc/16/c2/zot -delete
+  [ ! -e "$T/auth" ] || find ~/.cache/supply-chain-poc/16/c2/auth -mindepth 1 -delete
+}
+zj_ouvrir() { # Zot jetable local (127.0.0.1:5078), fermé par nettoyer
+  [ ! -e "$T/zot" ] || find ~/.cache/supply-chain-poc/16/c2/zot -delete
+  ! curl -s --max-time 2 "http://$ZJ/v2/" > /dev/null 2>&1 || { echo "KO   port de $ZJ déjà pris" >&2; exit 1; }
+  mkdir -p "$T/zot/data" "$T/vide"
+  jq --arg d "$T/zot/data" '.storage.rootDirectory = $d | .http.port = "5078" | .http.compat = ["docker2s2"]' "$B/03-deps-closure/zot-config.json" > "$T/zot/config.json"
+  zot serve "$T/zot/config.json" > "$T/zot/zot.log" 2>&1 &
+  ZJPID=$!
+  for _ in $(seq 1 30); do curl -fsS "http://$ZJ/v2/" > /dev/null 2>&1 && break; sleep 1; done
+  echo "Zot jetable : $ZJ (TZ=$TZ, décalage de l'époque 0 : $(date -d @0 +%:z))"
+}
+zj_fermer() { kill "$ZJPID" 2> /dev/null || true; wait "$ZJPID" 2> /dev/null || true; ZJPID=""; find ~/.cache/supply-chain-poc/16/c2/zot -delete; echo "Zot jetable arrêté et effacé"; }
+zj_digest() { # fichier dépôt étiquette : poussée dans le Zot jetable, digest relu
+  DOCKER_CONFIG=$T/vide tkn bundle push "$ZJ/$2:$3" -f "$1" > "$T/tkn.out" 2>&1 || { cat "$T/tkn.out" >&2; echo "KO   tkn bundle push $2:$3 (Zot jetable)" >&2; exit 1; }
+  DOCKER_CONFIG=$T/vide crane digest --insecure "$ZJ/$2:$3"
+}
+zj_temoin2() { local t; for t in $TACHES; do attendu "C2-5 (rejoué) $t : bundle du fichier signé actuel" "$(zj_digest "$B/${SRC[$t]}" "tekton/tasks/$t" temoin)" "${BUNDLE[$t]}"; done; }
+alterer() { sed '0,/set -eu/s//set -e/' "$1" > "$2"; }
+controles() { # libellé fichier-signé rendu-attendu source : C2-15 et C2-16
+  attendu "C2-15 $1 : signature vérifiée par la clé publique" "$(verifie "$2")" acceptée
+  alterer "$2" "$T/alteree.yaml"
+  attendu "C2-15 $1 : la copie altérée diffère" "$(cmp -s "$2" "$T/alteree.yaml" && echo non || echo oui)" oui
+  attendu "C2-15 $1 : copie altérée (set -eu → set -e)" "$(verifie "$T/alteree.yaml" | sed 's/ .*//')" refusée
+  attendu "C2-16 $1 : contenu signé = rendu (chemins qui diffèrent)" "$(chemins_differents "$2" "$3")" ""
+  attendu "C2-16 $1 : contenu signé et source (chemins qui diffèrent)" "$(chemins_differents "$2" "$4")" "$([ "$2" = "$4" ] && echo "" || echo spec.steps.0.image)"
+}
+sha_pods() { sed -n "s/^rendu $1 : [0-9]* lignes, sha256 \([0-9a-f]\{64\}\)\$/\1/p" "$J_PODS"; }
+suivi_git() { # fichier : « suivi et égal à HEAD » ou la raison
+  git -C "$repo" ls-files --error-unmatch "$1" > /dev/null 2>&1 || { echo "non suivi"; return; }
+  git -C "$repo" diff --quiet HEAD -- "$1" && echo "suivi et égal à HEAD" || echo "différent de HEAD"
+}
+
+etape_repetition() { # hôte seul, sans la clé privée : chemin de signer joué sur la paire actuelle
+  local t s
+  valeurs; rendre
+  trap nettoyer EXIT
+  for t in $TACHES; do
+    s=$B/${SRC[$t]}
+    yq 'del(.metadata.annotations."tekton.dev/signature") | del(.metadata.annotations | select(length == 0))' "$s" > "$T/$t-actuel.yaml"
+    attendu "C2-27 (rodage) $t : sha256 du rendu = journal des pods" "$(sha "$T/$t.yaml")" "$(sha_pods "$t")"
+    controles "$t (paire actuelle)" "$s" "$T/$t-actuel.yaml" "$s"
+  done
+  zj_ouvrir; zj_temoin2
+  for t in $TACHES; do
+    attendu "C2-17 (rodage) $t : deux poussées, même digest" "$(zj_digest "$B/${SRC[$t]}" "tekton/tasks/$t" a) $(zj_digest "$B/${SRC[$t]}" "tekton/tasks/$t" b)" "${BUNDLE[$t]} ${BUNDLE[$t]}"
+  done
+  zj_fermer
+  echo "repetition : conforme ; aucune signature, aucune requête vers Zot ou le cluster"
+}
+
+etape_signer() {
+  local t s d a b
+  : "${ACCORD:?accord nommé du propriétaire requis (ACCORD=…)}"
+  echo "accord du propriétaire, recopié : « $ACCORD »"
+  test -s "$CLE" || { echo "KO   clé des tâches absente" >&2; exit 1; }
+  for t in $TACHES; do [ ! -e "$SIGNEES/$t.signee.yaml" ] || { echo "KO   déjà écrit (jamais refait) : taches/$t.signee.yaml" >&2; exit 1; }; done
+  echo "$(tkn version | head -1) ; clé publique des tâches : sha256 $(openssl pkey -pubin -in "$PUB" -outform DER | sha256sum | cut -c1-16)… (DER)"
+  valeurs; rendre
+  trap nettoyer EXIT
+  for t in $TACHES; do
+    attendu "C2-27 $t : sha256 du rendu = rendu essayé par les pods" "$(sha "$T/$t.yaml")" "$(sha_pods "$t")"
+    s=$T/$t-signee.yaml
+    if [ -s "$s" ]; then
+      echo "C2-14 $t : signature REPRISE (non refaite) du $(date -u -r "$s" +%FT%TZ), sha256 $(sha "$s")"
+    else
+      tkn task sign "$T/$t.yaml" -K "$CLE" -f "$s" > "$T/sign.out" 2>&1 || { sed 's/^/  /' "$T/sign.out" >&2; echo "KO   tkn task sign $t" >&2; exit 1; }
+      echo "C2-14 $t : signée à $(date -u -r "$s" +%FT%TZ), sha256 $(sha "$s")"
+    fi
+    controles "$t" "$s" "$T/$t.yaml" "$B/${SRC[$t]}"
+  done
+  zj_ouvrir; zj_temoin2
+  for t in $TACHES; do
+    a=$(zj_digest "$T/$t-signee.yaml" "tekton/tasks/$t" a); b=$(zj_digest "$T/$t-signee.yaml" "tekton/tasks/$t" b)
+    attendu "C2-17 $t : deux poussées dans le Zot jetable, même digest" "$b" "${a:-vide}"
+    echo "BUNDLE PRÉDIT $t : $REG/tekton/tasks/$t@$a"
+  done
+  zj_fermer
+  mkdir -p "$SIGNEES"
+  for t in $TACHES; do
+    cp "$T/$t-signee.yaml" "$SIGNEES/$t.signee.yaml"
+    attendu "C2-18 $t : fichier signé écrit sous taches/" "$(cmp -s "$T/$t-signee.yaml" "$SIGNEES/$t.signee.yaml" && echo oui)" oui
+    echo "taches/$t.signee.yaml : sha256 $(sha "$SIGNEES/$t.signee.yaml")"
+  done
+}
+
+present() { # dépôt:étiquette ou dépôt@digest : digest si présent (anonyme), « absent » sur MANIFEST_UNKNOWN ou NAME_UNKNOWN seuls
+  local d
+  mkdir -p "$T/anonyme" && echo '{}' > "$T/anonyme/config.json"
+  if d=$(DOCKER_CONFIG=$T/anonyme SSL_CERT_FILE=$CA crane digest "$REG_HOTE/$1" < /dev/null 2> "$T/crane.err"); then echo "$d"
+  elif grep -q -E 'MANIFEST_UNKNOWN|NAME_UNKNOWN' "$T/crane.err"; then echo absent
+  else echo "KO   $1 : lecture NON CONCLUANTE, $(grep -v 'falling back on GET' "$T/crane.err" | head -c 160 | tr '\n' ' ')" >&2; exit 1; fi
+}
+catalogue() { # dépôts triés, lecture anonyme ; arrêt si illisible
+  curl -sS --noproxy '*' --cacert "$CA" --max-time 30 "https://$REG_HOTE/v2/_catalog?n=10000" > "$T/catalogue.json" 2> /dev/null || { echo "KO   catalogue illisible" >&2; exit 1; }
+  jq -r '.repositories[]' "$T/catalogue.json" | sort
+}
+graf_prom() { # expression PromQL : réponse dans $T/r.json, code HTTP en sortie (compte auditeur)
+  jq -nc --arg e "$1" --arg t "$(date -u +%s)000" '{from: $t, to: $t, queries: [{refId: "A", datasource: {uid: "prometheus"}, expr: $e, instant: true, range: false, queryType: "instant"}]}' > "$T/q.json"
+  printf 'user = "auditeur:%s"\n' "$(cat "$S/grafana-auditeur.password")" | curl -sS -K - --max-time 30 --cacert "$CA" -o "$T/r.json" -w '%{http_code}' \
+    -X POST -H 'Content-Type: application/json' -d @"$T/q.json" "$GRAF/api/ds/query" 2> /dev/null || true
+}
+disque() { # « point=valeur » par système de fichiers de sc-stockage (forme de c1-graine.sh)
+  local c; c=$(graf_prom 'disque_utilise_ratio')
+  [ "$c" = 200 ] || { echo "illisible"; return; }
+  jq -r '[.results.A.frames[]? | select((.data.values | length) > 1) | "\(.schema.fields[1].labels.point)=\(.data.values[1][0])"] | if length == 0 then "aucune" else join(" ") end' "$T/r.json"
+}
+audit_depots() { # lignes d'audit qui citent les deux dépôts de tâches, de DEBUT_FENETRE à maintenant
+  local n=$(( $(date -u +%s) - DEBUT_FENETRE ))
+  loki_compte "sum(count_over_time({noeud=\"sc-stockage\", source=\"audit-zot\"} |~ \"tekton/tasks/(prefetch-deb|construire-builder)\" [${n}s]))"
+}
+
+etape_bundles() {
+  local t d1 d2 p av ap dav dap ca n
+  : "${ACCORD:?accord nommé du propriétaire requis (ACCORD=…)}"
+  echo "accord du propriétaire, recopié : « $ACCORD »"
+  valeurs; rendre
+  trap nettoyer EXIT
+  attendu "C2-26 journal de signer" "$(suivi_git "$J_SIGNER")" "suivi et égal à HEAD"
+  for t in $TACHES; do
+    p=$SIGNEES/$t.signee.yaml
+    attendu "C2-26 $t : fichier signé" "$(suivi_git "$p")" "suivi et égal à HEAD"
+    attendu "C2-27 $t : sha256 du rendu = rendu essayé par les pods" "$(sha "$T/$t.yaml")" "$(sha_pods "$t")"
+    controles "$t" "$p" "$T/$t.yaml" "$B/${SRC[$t]}"
+    PREDIT[$t]=$(sed -n "s#^BUNDLE PRÉDIT $t : .*@\(sha256:[0-9a-f]\{64\}\)\$#\1#p" "$J_SIGNER")
+    attendu "C2-28 $t : digest prédit lu dans le journal de signer" "$(grep -c . <<< "${PREDIT[$t]}")" 1
+  done
+  zj_ouvrir; zj_temoin2
+  for t in $TACHES; do attendu "C2-28 $t : digest recalculé dans le Zot jetable = digest prédit" "$(zj_digest "$SIGNEES/$t.signee.yaml" "tekton/tasks/$t" c)" "${PREDIT[$t]}"; done
+  zj_fermer
+  echo "## avant les poussées (lectures anonymes de Zot, Grafana)"
+  for t in $TACHES; do
+    d1=$(present "tekton/tasks/$t:$ETIQ")
+    [ "$d1" = absent ] || [ "$d1" = "${PREDIT[$t]}" ] || { echo "KO   tekton/tasks/$t:$ETIQ déjà sur $d1 (attendu : absent ou ${PREDIT[$t]}) ; jamais déplacé" >&2; exit 1; }
+    echo "C2-19 tekton/tasks/$t:$ETIQ avant : $d1"
+    attendu "C2-21 (avant) tekton/tasks/$t:07d" "$(present "tekton/tasks/$t:07d")" "${BUNDLE[$t]}"
+  done
+  catalogue > "$T/catalogue-avant"; echo "dépôts au catalogue : $(grep -c . "$T/catalogue-avant")"
+  DEBUT_FENETRE=$(( $(date -u +%s) - 600 ))
+  av=$(audit_depots); echo "C2-23 lignes d'audit qui citent les deux dépôts, avant : $av"
+  [ "$av" != illisible ] || { echo "KO   Loki illisible avant les poussées" >&2; exit 1; }
+  dav=$(disque); echo "C2-24 disque avant : $dav"
+  case $dav in illisible|aucune) echo "KO   disque illisible avant les poussées" >&2; exit 1 ;; esac
+  echo "## poussées par poc-ecriture (TZ=$TZ)"
+  (umask 077 && mkdir -p "$T/auth/docker")
+  auth_zot "$T/auth/docker/config.json"
+  for t in $TACHES; do
+    d1=$(bundle "$SIGNEES/$t.signee.yaml" "tekton/tasks/$t" "$ETIQ"); d2=$(bundle "$SIGNEES/$t.signee.yaml" "tekton/tasks/$t" "$ETIQ")
+    mesure "C2-20 $t : deux poussées, même digest" "$d2" "$d1"
+    mesure "C2-20 $t : digest égal au digest prédit" "$d1" "${PREDIT[$t]}"
+    echo "BUNDLE POUSSÉ $t : $REG/tekton/tasks/$t@$d1"
+  done
+  find ~/.cache/supply-chain-poc/16/c2/auth -mindepth 1 -delete
+  attendu "authentification effacée" "$(find "$T/auth" -mindepth 1 | grep -c . || true)" 0
+  echo "## après"
+  for t in $TACHES; do
+    mesure "C2-21 tekton/tasks/$t:$ETIQ (anonyme)" "$(present "tekton/tasks/$t:$ETIQ")" "${PREDIT[$t]}"
+    mesure "C2-21 tekton/tasks/$t:07d inchangée" "$(present "tekton/tasks/$t:07d")" "${BUNDLE[$t]}"
+    mesure "C2-21 tekton/tasks/$t@${BUNDLE[$t]:7:12}… servi" "$(present "tekton/tasks/$t@${BUNDLE[$t]}")" "${BUNDLE[$t]}"
+  done
+  catalogue > "$T/catalogue-apres"
+  mesure "C2-22 dépôts nouveaux au catalogue" "$(comm -13 "$T/catalogue-avant" "$T/catalogue-apres" | grep -c . || true)" 0
+  mesure "C2-22 dépôts disparus du catalogue" "$(comm -23 "$T/catalogue-avant" "$T/catalogue-apres" | grep -c . || true)" 0
+  for _ in 1 2 3 4 5 6 7; do ap=$(audit_depots); [ "$ap" != illisible ] && [ "$ap" -gt "$av" ] 2> /dev/null && break; sleep 15; done
+  echo "C2-23 lignes d'audit qui citent les deux dépôts, après : $ap"
+  mesure "C2-23 audit en hausse" "$([ "$ap" != illisible ] && [ "$ap" -gt "$av" ] 2> /dev/null && echo hausse || echo "pas de hausse")" hausse
+  dap=$(disque); echo "C2-24 disque après : $dap"
+  mesure "C2-24 écart du disque au plus 0,001 (par point)" "$(python3 -I -c '
+import sys
+a = dict(x.split("=") for x in sys.argv[1].split()); b = dict(x.split("=") for x in sys.argv[2].split())
+print("oui" if a.keys() == b.keys() and all(abs(float(b[k]) - float(a[k])) <= 0.001 for k in a) else "non")' "$dav" "$dap" 2> /dev/null || echo illisible)" oui
+  mesure "C2-25 taches.yml inchangé (git diff)" "$(git -C "$repo" diff --quiet HEAD -- poc/bricks/08-trust-plane/politique/porte/taches.yml && echo inchangé || echo modifié)" inchangé
+  echo "écarts : $ECARTS"
+  [ "$ECARTS" = 0 ]
+}
+declare -A PREDIT
+
+e=${1:?étape : sec, pods, repetition, signer ou bundles}
 j=$h/c2-taches-$e.log
 [ ! -e "$j" ] || { echo "journal de premier passage présent : $j ; le renommer en -passageN.log avant de repasser" >&2; exit 1; }
 case $e in
-  sec|pods) { echo "# c2-taches.sh $e, $(date -u +%FT%TZ), HEAD $(git -C "$repo" rev-parse --short=8 HEAD)"; "etape_$e"; } 2>&1 \
+  sec|pods|repetition|signer|bundles) { echo "# c2-taches.sh $e, $(date -u +%FT%TZ), HEAD $(git -C "$repo" rev-parse --short=8 HEAD)"; "etape_$e"; } 2>&1 \
       | sed '/jeton\|token/I c\[ligne masquée : motif jeton|token]' | sed "s#$HOME#~#g" | tee "$j" ;;   # échec : pipefail et set -e
   *) echo "étape inconnue : $e" >&2; exit 2 ;;
 esac

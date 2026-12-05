@@ -1,0 +1,58 @@
+# c2-taches.sh repetition, 2026-12-05T23:05:55Z, HEAD 832c8031
+## valeurs lues dans les fichiers
+  yq (https://github.com/mikefarah/yq/) version v4.54.3 ; Client version: 0.46.2 ; crane 0.20.6
+OK   disposition de G1 : une étiquette .att : 1
+OK   disposition de G1 : manifeste de la graine présent dans l'index : 1
+OK   disposition de G1 : blob du manifeste conforme : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  graine : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   prefetch-deb : une ligne dans les tables F_* du rejeu : 1
+  prefetch-deb : source 06-deb-sbuild/builder/prefetch-deb.signee.yaml, sha256 1cd6c3b78954…, bundle 4dac0609a5d1…
+OK   prefetch-deb : bundle actuel dans la liste revue (taches.yml)
+OK   construire-builder : une ligne dans les tables F_* du rejeu : 1
+  construire-builder : source 07d-deb-go126/builder/construire-builder.signee.yaml, sha256 069453d3b7e7…, bundle ee7e49ac8740…
+OK   construire-builder : bundle actuel dans la liste revue (taches.yml)
+## prefetch-deb
+OK   C2-1 sha256 de la source (tables F_*) : 1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811
+OK   C2-1 signature actuelle vérifiée par la clé publique : acceptée
+OK   rendu : annotations restantes : 0
+OK   C2-2 chemins qui diffèrent entre source et rendu : spec.steps.0.image
+OK   C2-2 structure (ensemble des chemins, sha256 de la liste triée) égale : 00f4d3830108228e
+     62 chemins de chaque côté
+OK   C2-3 nombre d'étapes (source, rendu) : 1 1
+OK   C2-3 script égal au bit près : égal
+OK   C2-4 occurrences de 7378260c dans le rendu : 0
+OK   C2-4 occurrences de la référence de la graine : 1
+OK   image de l'étape lue par yq : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+rendu prefetch-deb : 91 lignes, sha256 5b2d2d4bb7043d3775097d1796a5e5bf1917438ff922f9877550844476c4a74a
+## construire-builder
+OK   C2-1 sha256 de la source (tables F_*) : 069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a
+OK   C2-1 signature actuelle vérifiée par la clé publique : acceptée
+OK   rendu : annotations restantes : 0
+OK   C2-2 chemins qui diffèrent entre source et rendu : spec.steps.0.image
+OK   C2-2 structure (ensemble des chemins, sha256 de la liste triée) égale : 630895268ad9d199
+     89 chemins de chaque côté
+OK   C2-3 nombre d'étapes (source, rendu) : 1 1
+OK   C2-3 script égal au bit près : égal
+OK   C2-4 occurrences de 7378260c dans le rendu : 0
+OK   C2-4 occurrences de la référence de la graine : 1
+OK   image de l'étape lue par yq : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+rendu construire-builder : 193 lignes, sha256 cf5dca143371321791adfff2d7c567a56b9a4d97d95dc93db7ae11f467fdf6b0
+OK   C2-27 (rodage) prefetch-deb : sha256 du rendu = journal des pods : 5b2d2d4bb7043d3775097d1796a5e5bf1917438ff922f9877550844476c4a74a
+OK   C2-15 prefetch-deb (paire actuelle) : signature vérifiée par la clé publique : acceptée
+OK   C2-15 prefetch-deb (paire actuelle) : la copie altérée diffère : oui
+OK   C2-15 prefetch-deb (paire actuelle) : copie altérée (set -eu → set -e) : refusée
+OK   C2-16 prefetch-deb (paire actuelle) : contenu signé = rendu (chemins qui diffèrent) : 
+OK   C2-16 prefetch-deb (paire actuelle) : contenu signé et source (chemins qui diffèrent) : 
+OK   C2-27 (rodage) construire-builder : sha256 du rendu = journal des pods : cf5dca143371321791adfff2d7c567a56b9a4d97d95dc93db7ae11f467fdf6b0
+OK   C2-15 construire-builder (paire actuelle) : signature vérifiée par la clé publique : acceptée
+OK   C2-15 construire-builder (paire actuelle) : la copie altérée diffère : oui
+OK   C2-15 construire-builder (paire actuelle) : copie altérée (set -eu → set -e) : refusée
+OK   C2-16 construire-builder (paire actuelle) : contenu signé = rendu (chemins qui diffèrent) : 
+OK   C2-16 construire-builder (paire actuelle) : contenu signé et source (chemins qui diffèrent) : 
+Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris, décalage de l'époque 0 : +01:00)
+OK   C2-5 (rejoué) prefetch-deb : bundle du fichier signé actuel : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   C2-5 (rejoué) construire-builder : bundle du fichier signé actuel : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   C2-17 (rodage) prefetch-deb : deux poussées, même digest : sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5 sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   C2-17 (rodage) construire-builder : deux poussées, même digest : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+Zot jetable arrêté et effacé
+repetition : conforme ; aucune signature, aucune requête vers Zot ou le cluster
