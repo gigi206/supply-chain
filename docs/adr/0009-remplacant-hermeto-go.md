@@ -293,3 +293,7 @@ production reste sans portée.
 
 Détail : [cadrage-local-dev.md](../../poc/benchmarks/remplacant-go/cadrage-local-dev.md) et
 [verdicts-local-dev.md](../../poc/benchmarks/remplacant-go/verdicts-local-dev.md). Statut inchangé : **Proposé**.
+
+*Validation du 2026-12-05 (relevé à 13:10:16Z)* : « Oui je valide », en réponse à « Tu valides les trois choix tels quels, ou tu préfères qu'on ouvre ensuite le chapitre `required` pour les paquets internes de production ? » Choix validés : le périmètre Pipfile, composer
+et poetry ; npm, pnpm et yarn hors du chapitre ; la règle de portée du modèle inchangée (une portée absente vaut `required`
+d'après le schéma CycloneDX 1.6). Statut inchangé : **Proposé**.

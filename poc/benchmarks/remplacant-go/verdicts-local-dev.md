@@ -41,7 +41,9 @@ changent dans `beyond_hermeto.go` : composer chemin, composer `metapackage`, poe
 
 - **Avec l'oracle `fermer.py`** : voulu ; il garde ces entrées sans `dev`. Les corpus n'en portent aucune (5 cas, 300
   altérations), donc le banc des lecteurs n'en voit rien.
-- **Choix de session, à valider par le propriétaire** :
+- **Choix de session, validés par le propriétaire** : « Oui je valide » (2026-12-05, relevé à 13:10:16Z), en réponse à « Tu valides les trois choix tels quels, ou tu préfères qu'on ouvre ensuite le chapitre `required` pour les paquets internes de production ? », après
+  une explication de l'asymétrie de portée. Une portée absente vaut `required` pour le lecteur du SBOM, d'après le schéma
+  CycloneDX 1.6 (« If scope is not specified, 'required' scope SHOULD be assumed », `default: required`) :
   - le périmètre étendu à composer et poetry ;
   - npm, pnpm et yarn laissés hors du chapitre, en constat à part ;
   - la condition `Source != "local"` du modèle inchangée.
