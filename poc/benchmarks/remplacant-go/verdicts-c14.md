@@ -93,4 +93,4 @@ Différences avec le rejeu 20 :
 ## Validation du propriétaire
 
 « Je valide (Recommandé) » (relevé `date -u` lancé juste après la réponse : 23:22:56Z) : les quatre choix de session
-ci-dessus sont validés, et le constat sur K3 est pris acte. C14 est clos, sans code en plus ni rejeu 22.
+ci-dessus sont validés, et la prédiction K3 manquée est connue du propriétaire. C14 est clos, sans code en plus ni rejeu 22.
