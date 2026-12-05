@@ -315,3 +315,8 @@ avec la portée `excluded`.
 
 Détail : [cadrage-local-dev-js.md](../../poc/benchmarks/remplacant-go/cadrage-local-dev-js.md) et
 [verdicts-local-dev-js.md](../../poc/benchmarks/remplacant-go/verdicts-local-dev-js.md). Statut inchangé : **Proposé**.
+
+*Validation du 2026-12-05 (relevé à 19:43:24Z)* : « Je valide », en réponse à « Tu valides que l'écart voulu soit compté à
+part, ou tu préfères le laisser en ÉCART ? ». Choix validé : l'écart voulu est compté à part dans `diff_lecteurs.py`, sans
+être masqué. Les valeurs attendues (1 sans altération, 19 en altérations) se lisent sur la ligne « total » du rejeu. Statut
+inchangé : **Proposé**.

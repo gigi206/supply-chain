@@ -58,8 +58,12 @@ n'ont pas de paquet local pris comme dépendance :
 
 - **Avec l'oracle** : voulu et compté, voir J3 et J4.
 - **Avec Hermeto 0.64.0** : pour npm, closure le rattrape (même propriété) et ajoute la portée `excluded`.
-- **Choix de session, à valider par le propriétaire** : l'écart voulu est compté à part dans `diff_lecteurs.py`, plutôt que
+- **Choix de session, validé par le propriétaire** : l'écart voulu est compté à part dans `diff_lecteurs.py`, plutôt que
   masqué ou laissé en ÉCART.
+  - *Validation du 2026-12-05 (relevé à 19:43:24Z)* : « Je valide », en réponse à « Tu valides que l'écart voulu soit
+    compté à part, ou tu préfères le laisser en ÉCART ? ».
+  - Prix accepté : le rejeu imprime la ligne « total » sans la juger, comme pour « 0 écarts ». Pour les écarts voulus, il
+    faut connaître les valeurs attendues (1 sans altération, 19 en altérations) pour la lire.
 
 ## Limites
 
