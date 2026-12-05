@@ -344,3 +344,7 @@ inchangé : **Proposé**.
 
 Détail : [cadrage-generic.md](../../poc/benchmarks/remplacant-go/cadrage-generic.md) et
 [verdicts-generic.md](../../poc/benchmarks/remplacant-go/verdicts-generic.md). Statut inchangé : **Proposé**.
+
+*Validation du 2026-12-05 (relevée à 21:01:48Z)* : les cinq choix de session du chapitre generic (champ `version` retiré,
+`auth` refusé en `closure-1.0`, `purl` refusé sur maven, portée `dev` ou `build`, refus de la façade pour une adresse en double
+et un nom non relié) sont validés. Le complément du rejeu 19 est accepté. Statut inchangé : **Proposé**.

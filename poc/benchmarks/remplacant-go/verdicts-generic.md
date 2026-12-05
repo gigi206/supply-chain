@@ -68,7 +68,11 @@ Mesures du 2026-12-05 (`date -u`). Cadrage, additifs et prédictions : [cadrage-
   rpm pour les arêtes seulement (`isRPM`, lu) ; un artefact generic n'en a pas.
 - **C2, C6, C8** (annotation `x-maven` des artefacts maven, clé `lockfile`, `auth`) : inchangés, hors chapitre.
 
-## Choix de session, à valider par le propriétaire
+## Choix de session, validés par le propriétaire
+
+*Validation du 2026-12-05 (relevée à 21:01:48Z)* : « Je valide les cinq (Recommandé) » pour les cinq premiers points, et
+« Accepter le complément (Recommandé) » pour le rejeu 19. Le complément vaut donc rejeu final, et c'est noté comme écart à la
+règle du rejeu complet.
 
 - **Champ `version` retiré** du format `closure-1.0`, alors que la question posée le nommait : la version vient du PURL, qui
   l'exige.
