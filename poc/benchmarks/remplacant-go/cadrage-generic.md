@@ -207,3 +207,74 @@ refuse pour cette raison. C'est un nouveau choix de session : la catégorie vali
   gardée.
 - **Containerfile de `generic_e2e_maven`** : lu, non lancé (image `eclipse-temurin` non tirée).
 - **Identifiants** : ceux des scénarios `auth` du corpus ne sont recopiés nulle part dans le dépôt.
+
+## Additif du 2026-12-05 : emplacement (c) retenu, règle et prédictions du volet 2
+
+**Décision du propriétaire** : « (c) closure-1.0 » (relevé à 20:07:11Z), en réponse à « Où vivent les champs étendus (version,
+PURL, licence, portée) ? ». Le volet 3 et sa catégorie comptée attendent toujours sa réponse : G3 et G5 ne seront jouées
+qu'après.
+
+### Règle du format `closure-1.0`
+
+**Lecture** : `metadata.version: "closure-1.0"` ouvre un modèle strict, dans le même `artifacts.lock.yaml`. Les versions 1.0,
+1.1 et 2.0 sont lues exactement comme avant.
+
+**Clés admises**, toute autre clé est refusée, à tous les niveaux :
+- en haut : `metadata` et `artifacts`, tous deux obligatoires ; `artifacts` est une liste ;
+- sous `metadata` : `version` ;
+- un artefact par adresse : `download_url`, `checksum`, `filename`, et les champs étendus ;
+- un artefact maven : `type`, `filename`, `checksum`, `attributes`, et les champs étendus sauf `purl` ;
+- sous `attributes` : `repository_url`, `group_id`, `artifact_id`, `version`, `classifier`, `type`.
+
+`auth` n'est pas admis : closure ne l'applique pas (C8), donc l'accepter serait mentir.
+
+**Champs étendus**, tous facultatifs :
+- `purl` : un PURL lisible, avec une version.
+  - Il devient le PURL du composant, tel qu'écrit.
+  - Le nom (espace de noms compris) et la version du composant en sont tirés.
+  - Il est refusé pour un artefact maven, dont l'identité vient déjà des coordonnées.
+- `cpe` : un CPE 2.3 formaté (`cpe:2.3:`, 13 champs, partie `a`, `o` ou `h`). Il est écrit dans le `cpe` du composant
+  CycloneDX et en référence `SECURITY`/`cpe23Type` du paquet SPDX.
+- `license` : une expression SPDX valide (même contrôle que celui du SBOM).
+- `scope` : `dev` ou `build`. Il donne la propriété du même nom et la portée `excluded`.
+
+**Écart avec le cadrage** : le champ `version` séparé est retiré. La version vient du PURL, qui l'exige. Il n'y a donc plus de
+contradiction possible entre deux champs. Un composant sans écosystème s'écrit `pkg:generic/<nom>@<version>`.
+
+**Identité déclarée** : dès que `purl` ou `cpe` est présent, le composant porte `supply-chain:declared-identity=true`. Seule
+l'empreinte est vérifiée.
+
+**Sorties** :
+- `closure read` ajoute à l'entrée un objet `declared` (`purl`, `cpe`, `license`, `scope`), seulement quand il existe.
+- Le nom de l'entrée reste le nom du fichier : le fetch range toujours sous `files/<nom>`.
+- `closure.json` porte le PURL déclaré.
+
+**Licences SPDX** : la liste et le contrôle passent du paquet `sbom` à un petit paquet commun, que le lecteur peut importer sans
+cycle. Le contrôle ne change pas.
+
+**Classifier** : il est mis en qualificatif de l'entrée (`classifier=`) quand il n'est pas vide, dans toutes les versions du
+format. C'est l'exception à l'additif notée plus haut.
+
+**Volet 1, précision** : les noms sous `deps/generic/` sont résolus et contrôlés (confinement, collision) avant tout
+téléchargement, comme Hermeto, qui valide le verrou d'abord. Le refus rend le code 5.
+
+### Prédictions du volet 2
+
+Banc neuf [banc/generic_etendu.sh](banc/generic_etendu.sh), avec réseau. Il télécharge lui-même les deux témoins du 27/11 pour
+relever leur empreinte et écrire le verrou :
+- l'archive npm de lodash 4.17.20 ;
+- l'archive `zlib-1.2.11.tar.gz`.
+
+| N° | Prédiction |
+|---|---|
+| H1 | `closure read` sur un verrou `closure-1.0` : chaque entrée porte `declared`. Le banc des lecteurs, sans et avec altérations, ne change pas : mêmes comptes, 0 ÉCART, aucun verrou du corpus n'est en `closure-1.0` |
+| H2 | Refus de lecture, un par cas : clé inconnue en haut, sous `metadata`, sur un artefact, sous `attributes` ; `auth` ; `artifacts` absente ; PURL illisible ; PURL sans version ; `purl` sur maven ; CPE mal formé ; licence hors expression SPDX ; portée inconnue. Les mêmes verrous en version `1.0`, débarrassés du seul champ étendu fautif, sont acceptés |
+| H3 | Fetch natif, lodash déclaré `pkg:npm/lodash@4.17.20`, licence `MIT` :<br>- composant `library`, nom `lodash`, version `4.17.20`, PURL `pkg:npm/lodash@4.17.20`, empreinte SHA-256 ;<br>- propriété `supply-chain:declared-identity=true`, licence `MIT` dans CycloneDX et en `licenseDeclared` SPDX. |
+| H4 | Fetch natif, zlib déclaré `pkg:generic/zlib@1.2.11`, CPE `cpe:2.3:a:zlib:zlib:1.2.11:*:*:*:*:*:*:*`, licence `Zlib`, portée `build` :<br>- nom `zlib`, version `1.2.11`, `cpe` du composant égal au CPE déclaré, référence SPDX `cpe23Type` ;<br>- portée `excluded`, propriété `supply-chain:build`. |
+| H5 | Ces formes sont celles mesurées le 27/11 : `L1` (PURL npm typé, version) pour lodash, `G3L` (generic versionné avec CPE) pour zlib. CycloneDX 1.6 valide (cyclonedx-cli, comme le rejeu) ; SPDX sans faute au contrôle interne |
+| H6 | Façade sur ces verrous : code 0, `deps/generic/<fichier>`, même identité dans `bom.json`. Hermeto 0.64.0 : code 14 |
+| H7 | Classifier : `sources` donne `pkg:maven/org.apache.ant/ant@1.10.14?classifier=sources`. Dans `classifier`, le jar principal garde `pkg:maven/org.apache.ant/ant@1.10.14` et `file_name=` disparaît. Les autres `bom.json` natifs de `generic_sbom.sh` sont identiques à `generic-sbom-7` (`cmp`) |
+| H8 | Tests Go : un test par refus de H2, un test d'acceptation qui vérifie `declared`, le PURL, le CPE et la portée dans le modèle. Les tests existants passent, sauf ceux qui appellent `sbom.IsExpression` s'ils doivent suivre le déplacement (retouche de chemin seulement) |
+| H9 | Rejeu final : aucun KO, pièce R à 43 sur 43 |
+
+**Limite** : sans la base de Grype, H5 juge la forme, pas la remontée des avis.
