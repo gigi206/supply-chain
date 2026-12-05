@@ -97,3 +97,7 @@ Pas de TaskRun ni de PipelineRun : Chains ne signe rien. Ce sont des pods nus da
 - la lecture de Loki par Grafana (comptes seulement).
 
 Ne sont pas couverts : signature, écriture dans Zot, TaskRun, PipelineRun, changement de politique ou de configuration du cluster, action sur une VM (ssh compris), installation, modification des 06, 07d, 08 et 09.
+
+## Réponse
+
+« V, V0 si écart (Reco.) », à 2026-12-05T20:34:11Z (heure du résultat de la question dans le journal de la session). Portée : celle écrite ci-dessus, V0 seulement si `essai-aa-v` ne produit pas `627a3614`. Le script s'écrit maintenant, se commite, est relu par le conseiller, puis se lance.

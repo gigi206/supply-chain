@@ -15,3 +15,5 @@ auto-amorçage V début	2026-12-05T20:20:13Z	« continue » du propriétaire (he
 auto-amorçage V lectures	2026-12-05T20:27:27Z	v-lectures.sh (20 paquets de l'amorce déjà dans la graine, gpg présent, trousseaux égaux, configuration docker de l'amorce) et v-lectures-2.sh (20:28:01Z, configuration d'apt de mmdebstrap)
 auto-amorçage V prédictions écrites	2026-12-05T20:29:51Z	v-predictions.md : V1-V14, PVC partagé, script de chaque tâche en entier, V0 en variante (V puis V0 si écart)
 auto-amorçage V prédictions retouchées	2026-12-05T20:33:34Z	après la relecture du conseiller (après 987d650b, avant la question) : déclencheur de V0 et arrêt fermé, v-lectures-3.sh (Env des images, 20:33:06Z), chemin gpg jamais joué (V6 moyenne), liste ouverte des causes possibles
+auto-amorçage V réponse	2026-12-05T20:34:11Z	« V, V0 si écart (Reco.) » (heure du résultat de la question dans le journal de la session)
+auto-amorçage V script écrit	2026-12-05T20:38:50Z	v-banc.sh et v-releve.py ; prealables joué sur l'hôte seul (20:38:34Z, 0 KO), avant la relecture du conseiller
