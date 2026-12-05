@@ -98,7 +98,6 @@ etiquettes() { # dépôt : code HTTP, puis les étiquettes triées sur une ligne
   local c; c=$(cu -o "$W/tags.json" -w '%{http_code}' "$U/$1/tags/list?n=1000")
   echo "$c $(python3 -I -c 'import json,sys; t=sorted(json.load(open(sys.argv[1])).get("tags") or []); print(" ".join(t) if t else "-")' "$W/tags.json" 2>/dev/null || echo "-")"
 }
-catalogue() { cu -o "$W/catalogue.json" "$U/_catalog?n=1000" > /dev/null; python3 -I -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["repositories"]))' "$W/catalogue.json" 2>/dev/null || echo illisible; }
 graf() { # uid expression : réponse brute dans $W/r.json, code HTTP en sortie (compte auditeur, comme 20-kpi/alertes-verif.sh)
   jq -nc --arg u "$1" --arg e "$2" --arg t "$(date -u +%s)000" '{from: $t, to: $t, queries: [{refId: "A", datasource: {uid: $u}, expr: $e, instant: true, range: false, queryType: "instant", maxLines: 1}]}' > "$W/q.json"
   printf 'user = "auditeur:%s"\n' "$(cat "$S/grafana-auditeur.password")" | curl -sS -K - --max-time 30 --cacert "$CA" -o "$W/r.json" -w '%{http_code}' \
@@ -113,6 +112,46 @@ loki_compte() { # expression LogQL de compte : nombre (0 si aucune série), « i
   local c; c=$(graf loki "$1")
   [ "$c" = 200 ] || { echo illisible; return; }
   jq -r '[.results.A.frames[]?.data.values[1][0]?] | map(select(. != null)) | if length == 0 then "0" else (add | tostring) end' "$W/r.json" 2>/dev/null || echo illisible
+}
+verdict() { # libellé obtenu attendu : arrêt fermé en mode témoin (avant toute écriture), écart mesuré sinon
+  if [ "$MODE" = temoin ]; then [ "$2" = "$3" ] && echo "OK   $1 : $2" || arret "$1 : $2 (attendu : $3)"; else mesure "$@"; fi
+}
+relire() { # dépôt suffixe : relectures anonymes et cosign d'un dépôt qui doit porter la graine et ses deux objets (MODE fixé par l'appelant)
+  local dep=$1 s=$2 h dg ln c tags rc n bd bt
+  read -r h dg _ < <(tete "$dep/manifests/sha256:$D")
+  verdict "$s HEAD du manifeste ($dep)" "$h $dg" "200 sha256:$D"
+  read -r c tags < <(etiquettes "$dep")
+  verdict "$s étiquettes ($dep)" "$c $tags" "200 $(printf '%s\n' "$T_ATT" "$T_SIG" | sort | tr '\n' ' ' | sed 's/ $//')"
+  read -r h dg _ < <(tete "$dep/manifests/$T_SIG"); verdict "$s .sig ($dep)" "$h $dg" "200 sha256:$SIG_D"
+  read -r h dg _ < <(tete "$dep/manifests/$T_ATT"); verdict "$s .att ($dep)" "$h $dg" "200 sha256:$ATT_D"
+  for b in "${CFG_D% *} ${CFG_D#* }" "$RAC_D $RAC_T" "$CHR_D $CHR_T"; do
+    read -r bd bt <<< "$b"
+    read -r h _ ln < <(tete "$dep/blobs/sha256:$bd")
+    verdict "$s HEAD du blob ${bd:0:12}… ($dep)" "$h $ln" "200 $bt"
+  done
+  c=$(cu -o "$W/referrers-$s.json" -w '%{http_code}' "$U/$dep/referrers/sha256:$D")
+  verdict "$s referrers ($dep)" "$c $(python3 -I -c 'import json,sys; print(len(json.load(open(sys.argv[1])).get("manifests") or []))' "$W/referrers-$s.json" 2>/dev/null || echo illisible)" "200 0"
+  rc=0
+  cosign verify-attestation --key "$CLE" --type slsaprovenance1 --insecure-ignore-tlog=true --registry-cacert "$CA" \
+    "$REG_HOTE/$dep@sha256:$D" > "$W/att-$s.json" 2> "$W/cosign-att-$s.err" < /dev/null || rc=$?
+  n=$(python3 -I - "$W/att-$s.json" "$D" <<'PY'
+import base64, json, sys
+n = 0
+for l in open(sys.argv[1]):
+    l = l.strip()
+    if not l: continue
+    s = json.loads(base64.b64decode(json.loads(l)["payload"]))
+    n += any((x.get("digest") or {}).get("sha256") == sys.argv[2] for x in s.get("subject", []))
+print(n)
+PY
+)
+  [ "$rc" = 0 ] || grep -v '^$' "$W/cosign-att-$s.err" | sed -E 's#https?://([A-Za-z0-9.:-]+)[^ ]*#\1#g' | sed 's/^/    cosign : /' | head -6
+  verdict "$s verify-attestation ($dep ; code, enveloppes dont le sujet est la graine)" "$rc ${n:-illisible}" "0 2"
+  rc=0
+  cosign verify --key "$CLE" --insecure-ignore-tlog=true --registry-cacert "$CA" "$REG_HOTE/$dep@sha256:$D" \
+    > "$W/sig-$s.json" 2> "$W/cosign-sig-$s.err" < /dev/null || rc=$?
+  [ "$rc" = 0 ] || grep -v '^$' "$W/cosign-sig-$s.err" | sed -E 's#https?://([A-Za-z0-9.:-]+)[^ ]*#\1#g' | sed 's/^/    cosign : /' | head -6
+  verdict "$s verify du .sig ($dep ; code, signatures)" "$rc $(python3 -I -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' "$W/sig-$s.json" 2>/dev/null || echo illisible)" "0 1"
 }
 auth_fermer() { find "$HOME/.cache/supply-chain-poc/16/c1/auth" -mindepth 1 -delete 2> /dev/null || true; }
 
@@ -172,14 +211,17 @@ esac
   fi
   echo "OK   C1-2 départ : $DEPART"
 
-  echo "## C1-3 : témoins avant"
-  N=$(catalogue); echo "  dépôts au catalogue : $N"
-  [ "$N" != illisible ] || arret "C1-3 catalogue illisible"
+  echo "## C1-3 : témoins avant, sur $ANCIEN (instrument relu avant toute écriture ; un KO arrête)"
+  python3 -I -c 'import json,sys; print("\n".join(sorted(json.load(open(sys.argv[1]))["repositories"])))' <(cu "$U/_catalog?n=1000") > "$W/catalogue-avant" 2>/dev/null
+  N=$(grep -c . "$W/catalogue-avant"); echo "  dépôts au catalogue : $N"
+  [ "$N" -gt 0 ] || arret "C1-3 catalogue illisible"
   read -r c AV_TAGS < <(etiquettes "$ANCIEN")
   AV=$(for t in $AV_TAGS; do read -r h dg _ < <(tete "$ANCIEN/manifests/$t"); echo "$t=$dg"; done | sort | tr '\n' ' ')
   read -r h AV_D _ < <(tete "$ANCIEN/manifests/sha256:$D")
-  echo "  $ANCIEN : HTTP $c ; graine HTTP $h ; $(wc -w <<< "$AV") étiquette(s)"
-
+  MODE=temoin relire "$ANCIEN" "C1-3 témoin"
+  Q_LOKI='sum(count_over_time({noeud="sc-stockage", source="audit-zot"} |= "plateforme/graines" [1h]))'
+  LOKI_AV=$(loki_compte "$Q_LOKI"); echo "  C1-16 compte Loki avant : $LOKI_AV"
+  [ "$LOKI_AV" != illisible ] || arret "C1-3 Loki illisible"
   echo "## C1-4 : disque de sc-stockage avant (Prometheus par Grafana)"
   DQ_AV=$(disque); echo "  $DQ_AV"
   case $DQ_AV in illisible*|aucune) arret "C1-4 disque illisible" ;; esac
@@ -202,58 +244,23 @@ esac
   mesure "C1-6 durée inférieure à 600 s" "$([ $((t1 - t0)) -lt 600 ] && echo oui || echo "non ($((t1 - t0)) s)")" oui
   for e in "$T_SIG" "$T_ATT"; do
     oras cp --from-oci-layout "$G:$e" "$REG_HOTE/$DEPOT:$e" --to-ca-file "$CA" --to-registry-config "$W/auth/config.json" \
-      > "$W/oras-tag.out" 2> "$W/oras-tag.err" < /dev/null; rc=$?
+      > "$W/oras-${e: -3}.out" 2> "$W/oras-${e: -3}.err" < /dev/null; rc=$?
     mesure "C1-7 oras cp de l'étiquette ${e: -3} (code)" "$rc" 0
-    [ "$rc" = 0 ] || sed 's/^/    erreur : /' "$W/oras-tag.err" | tail -4
+    [ "$rc" = 0 ] || sed 's/^/    erreur : /' "$W/oras-${e: -3}.err" | tail -4
   done
   auth_fermer
   T_FIN=$(date -u +%s)
   echo "  fin des copies $(date -u +%H:%M:%S) ; authentification effacée : $([ -z "$(ls -A "$W/auth")" ] && echo oui || echo NON)"
 
-  echo "## relectures anonymes"
-  read -r h dg _ < <(tete "$DEPOT/manifests/sha256:$D")
-  mesure "C1-8 HEAD du manifeste au nouveau chemin" "$h $dg" "200 sha256:$D"
-  read -r c tags < <(etiquettes "$DEPOT")
-  mesure "C1-9 étiquettes du nouveau dépôt" "$c $tags" "200 $(printf '%s\n' "$T_ATT" "$T_SIG" | sort | tr '\n' ' ' | sed 's/ $//')"
-  read -r h dg _ < <(tete "$DEPOT/manifests/$T_SIG"); mesure "C1-9 .sig" "$h $dg" "200 sha256:$SIG_D"
-  read -r h dg _ < <(tete "$DEPOT/manifests/$T_ATT"); mesure "C1-9 .att" "$h $dg" "200 sha256:$ATT_D"
-  for b in "${CFG_D% *} ${CFG_D#* }" "$RAC_D $RAC_T" "$CHR_D $CHR_T"; do
-    read -r bd bt <<< "$b"
-    read -r h _ ln < <(tete "$DEPOT/blobs/sha256:$bd")
-    mesure "C1-10 HEAD du blob ${bd:0:12}…" "$h $ln" "200 $bt"
-  done
-  c=$(cu -o "$W/referrers.json" -w '%{http_code}' "$U/$DEPOT/referrers/sha256:$D")
-  mesure "C1-11 referrers au nouveau chemin" "$c $(python3 -I -c 'import json,sys; print(len(json.load(open(sys.argv[1])).get("manifests") or []))' "$W/referrers.json" 2>/dev/null || echo illisible)" "200 0"
-  mesure "C1-12 dépôts au catalogue" "$(catalogue)" "$([ "$DEPART" = absent ] && echo $((N + 1)) || echo "$N")"
+  echo "## relectures anonymes et cosign au nouveau chemin (C1-8 à C1-14 ; options de cosign de G2)"
+  MODE=mesure relire "$DEPOT" "C1-8..14"
+  python3 -I -c 'import json,sys; print("\n".join(sorted(json.load(open(sys.argv[1]))["repositories"])))' <(cu "$U/_catalog?n=1000") > "$W/catalogue-apres" 2>/dev/null
+  mesure "C1-12 dépôts nouveaux au catalogue" "$(comm -13 "$W/catalogue-avant" "$W/catalogue-apres" | tr '\n' ' ' | sed 's/ $//')" "$([ "$DEPART" = absent ] && echo "$DEPOT")"
+  mesure "C1-12 dépôts disparus du catalogue" "$(comm -23 "$W/catalogue-avant" "$W/catalogue-apres" | grep -c . || true)" 0
   read -r c AP_TAGS < <(etiquettes "$ANCIEN")
   AP=$(for t in $AP_TAGS; do read -r h dg _ < <(tete "$ANCIEN/manifests/$t"); echo "$t=$dg"; done | sort | tr '\n' ' ')
   read -r h AP_D _ < <(tete "$ANCIEN/manifests/sha256:$D")
   mesure "C1-12 $ANCIEN inchangé (étiquettes et digests, graine)" "$AP $AP_D" "$AV $AV_D"
-
-  echo "## cosign, confiné (options de G2)"
-  rc=0
-  cosign verify-attestation --key "$CLE" --type slsaprovenance1 --insecure-ignore-tlog=true --registry-cacert "$CA" \
-    "$REG_HOTE/$DEPOT@sha256:$D" > "$W/att.json" 2> "$W/cosign-att.err" < /dev/null || rc=$?
-  n=$(python3 -I - "$W/att.json" "$D" <<'PY'
-import base64, json, sys
-n = 0
-for l in open(sys.argv[1]):
-    l = l.strip()
-    if not l: continue
-    s = json.loads(base64.b64decode(json.loads(l)["payload"]))
-    n += any((x.get("digest") or {}).get("sha256") == sys.argv[2] for x in s.get("subject", []))
-print(n)
-PY
-)
-  mesure "C1-13 verify-attestation au nouveau chemin (code, enveloppes dont le sujet est la graine)" "$rc ${n:-illisible}" "0 2"
-  [ "$rc" = 0 ] || grep -v '^$' "$W/cosign-att.err" | sed -E 's#https?://([A-Za-z0-9.:-]+)[^ ]*#\1#g' | sed 's/^/    cosign : /' | head -6
-  for dep in "$ANCIEN" "$DEPOT"; do
-    rc=0
-    cosign verify --key "$CLE" --insecure-ignore-tlog=true --registry-cacert "$CA" "$REG_HOTE/$dep@sha256:$D" \
-      > "$W/sig.json" 2> "$W/cosign-sig.err" < /dev/null || rc=$?
-    mesure "C1-14 verify du .sig à $dep (code, signatures)" "$rc $(python3 -I -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' "$W/sig.json" 2>/dev/null || echo illisible)" "0 1"
-    [ "$rc" = 0 ] || grep -v '^$' "$W/cosign-sig.err" | sed -E 's#https?://([A-Za-z0-9.:-]+)[^ ]*#\1#g' | sed 's/^/    cosign : /' | head -6
-  done
 
   echo "## C1-15 : admission (dry-run serveur, aucun pod créé)"
   pod_json > "$W/pod.json"
@@ -262,13 +269,12 @@ PY
   echo "  pods essai-aa-c1 présents dans builds : $(kc get pod -n builds essai-aa-c1 --ignore-not-found -o name | grep -c . || true)"
 
   echo "## C1-16 : audit de Zot dans Loki (Grafana, compte auditeur ; reprises toutes les 15 s jusqu'à 90 s)"
-  q='sum(count_over_time({noeud="sc-stockage", source="audit-zot"} |= "plateforme/graines" [1h]))'
   for i in 1 2 3 4 5 6 7; do
-    v=$(loki_compte "$q"); [ "$v" != illisible ] && [ "$v" -gt 0 ] 2> /dev/null && break
+    v=$(loki_compte "$Q_LOKI"); [ "$v" != illisible ] && [ "$v" -gt "$LOKI_AV" ] 2> /dev/null && break
     [ "$i" = 7 ] || sleep 15
   done
-  mesure "C1-16 lignes d'audit qui citent plateforme/graines (au moins une)" "$([ "$v" != illisible ] && [ "$v" -gt 0 ] 2> /dev/null && echo "au moins une" || echo "$v")" "au moins une"
-  echo "  compte : $v"
+  mesure "C1-16 lignes d'audit qui citent plateforme/graines (hausse)" "$([ "$v" != illisible ] && [ "$v" -gt "$LOKI_AV" ] 2> /dev/null && echo hausse || echo "$v")" hausse
+  echo "  compte : $LOKI_AV avant, $v après"
 
   echo "## C1-17 : disque de sc-stockage après (au moins 120 s après la fin des copies)"
   while [ $(( $(date -u +%s) - T_FIN )) -lt 120 ]; do sleep 10; done
