@@ -375,3 +375,24 @@ Détail : [cadrage-c13.md](../../poc/benchmarks/remplacant-go/cadrage-c13.md) et
 
 *Validation du 2026-12-05 (relevée à 22:01:26Z)* : les trois choix de session du chapitre C13 sont validés, ainsi que
 l'absence de rejeu 21 (binaire inchangé). C14 ira dans un chapitre à part, non ouvert. Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-05 : chapitre C14
+
+**Décisions du propriétaire** :
+- « C14 (Recommandé) », en réponse à « Par quel chapitre du remplaçant closure continuer ? » (relevé à 22:15:29Z) ;
+- « Tout sauf contrôle » pour les caractères admis sous `files/` (relevé à 22:50:35Z), après « un espace n'est pas un soucis,
+  si ? ».
+
+**Effet** :
+- **Sous-dossiers** : un artefact par adresse de `artifacts.lock.yaml` est rangé sous `files/<filename>` avec ses
+  sous-dossiers, comme Hermeto sous `deps/generic/`. Le nom et le PURL restent le nom final, comme chez Hermeto.
+- **Refus avant téléchargement** : une même adresse donnée sous deux chemins (comme Hermeto), et un chemin qui est aussi le
+  dossier d'un autre (Hermeto échoue à l'écriture ; la façade plantait, elle refuse maintenant).
+- **Caractères** : sous `files/`, tout caractère sauf les caractères de contrôle ; les autres arbres gardent la liste de
+  l'oracle. Hermeto admet aussi les caractères de contrôle.
+
+**Écarts avec l'oracle**, voulus : l'oracle range sous le nom final et garde sa liste de caractères. Aucun des 61 noms des
+43 verrous des corpus n'est touché : la pièce R et le banc des lecteurs ne changent pas. Le rejeu final 21 est sans KO.
+
+Détail : [cadrage-c14.md](../../poc/benchmarks/remplacant-go/cadrage-c14.md) et
+[verdicts-c14.md](../../poc/benchmarks/remplacant-go/verdicts-c14.md). Statut inchangé : **Proposé**.
