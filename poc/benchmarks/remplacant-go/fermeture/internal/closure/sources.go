@@ -181,13 +181,21 @@ func (f *Closure) maven(e common.Entry) (common.Entry, error) {
 	if !strings.Contains(u, "://") {
 		return f.gradle(e)
 	}
+	rel := mavenRel(e)
+	if r, shared := f.shared[rel]; shared {
+		return common.Entry{}, common.Refuse("%s", r)
+	}
 	b, ok, err := f.downloadVerify(e, u)
 	if err != nil {
 		return common.Entry{}, err
 	}
-	g, a, _ := strings.Cut(e.Name, "/")
-	rel := "maven/" + strings.ReplaceAll(g, ".", "/") + "/" + a + "/" + version(e) + "/" + common.FinalName(common.URLSplit(u).Path)
 	return f.writeEntry(e, rel, b, u, ok)
+}
+
+// mavenRel is the deps/ path of a Maven file given by its address: maven/<group>/<artifact>/<version>/<file>.
+func mavenRel(e common.Entry) string {
+	g, a, _ := strings.Cut(e.Name, "/")
+	return "maven/" + strings.ReplaceAll(g, ".", "/") + "/" + a + "/" + version(e) + "/" + common.FinalName(common.URLSplit(common.Val(e.URL)).Path)
 }
 
 // gradle: verification-metadata.xml gives the file name, not the repository: only the Maven repositories of the reviewed
@@ -369,29 +377,36 @@ func (f *Closure) composer(e common.Entry) (common.Entry, error) {
 
 func (f *Closure) generic(e common.Entry) (common.Entry, error) {
 	u := common.Val(e.URL)
+	rel := genericRel(e)
+	if r, shared := f.shared[rel]; shared {
+		return common.Entry{}, common.Refuse("%s", r)
+	}
 	b, ok, err := f.downloadVerify(e, u)
 	if err != nil {
 		return common.Entry{}, err
 	}
-	n := urlName(u)
-	var rel string
+	return f.writeEntry(e, rel, b, u, ok)
+}
+
+// genericRel is the deps/ path of a file given by its address (generic type): under conan-sources/, cmake/ or meson/ for the
+// sources of those tools, files/<name> otherwise (artifacts.lock.yaml).
+func genericRel(e common.Entry) string {
+	n := urlName(common.Val(e.URL))
 	switch {
 	case common.A(e.Props, "conan"):
 		if n == "" {
 			n = "archive"
 		}
-		rel = "conan-sources/" + e.Name + "/" + version(e) + "/" + n
+		return "conan-sources/" + e.Name + "/" + version(e) + "/" + n
 	case common.A(e.Props, "cmake"):
 		if n == "" {
 			n = "archive"
 		}
-		rel = "cmake/" + e.Name + "/" + n
+		return "cmake/" + e.Name + "/" + n
 	case common.A(e.Props, "meson"):
-		rel = "meson/" + e.Name
-	default:
-		rel = "files/" + e.Name
+		return "meson/" + e.Name
 	}
-	return f.writeEntry(e, rel, b, u, ok)
+	return "files/" + e.Name
 }
 
 // rpm: new reader, no oracle. Hermeto layout: rpm/<arch>/<repository>/<file>.

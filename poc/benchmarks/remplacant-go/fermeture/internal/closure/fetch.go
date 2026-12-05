@@ -70,6 +70,9 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	f := NewClosure(output, o.Supplement, o.Wheels, o.Settings, o.Net, o.Git)
 	f.modules = gradleModules(es)
 	f.collisions = npmCollisions(es)
+	if f.shared, err = artifactsShared(src, packages); err != nil {
+		return nil, err
+	}
 	for _, p := range packages {
 		if p.Type == "deb" {
 			repos, err := lockfiles.DebRepositories(src, p.Path)

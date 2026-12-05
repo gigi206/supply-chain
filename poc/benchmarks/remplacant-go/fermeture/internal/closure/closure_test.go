@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strings"
 	"syscall"
@@ -713,5 +714,105 @@ func TestGenericArtifactsRequired(t *testing.T) {
 		if es, err := read(base + "    flavour: x\n"); err != nil || len(es) != 1 {
 			t.Errorf("unknown key outside closure-1.0: %v %v", es, err)
 		}
+	}
+}
+
+// TestWriteOrder: chapter C13, K4. The line of Files of a path written twice with the same content does not depend on the order
+// of arrival (smallest address, union of the PURLs); a writer arriving before the first has added its line keeps its PURLs.
+func TestWriteOrder(t *testing.T) {
+	const rel = "files/x.bin"
+	a := [2]string{"https://registry.yarnpkg.com/x/-/x-1.0.tgz", "pkg:generic/x.bin?download_url=a"}
+	b := [2]string{"https://registry.npmjs.org/x/-/x-1.0.tgz", "pkg:generic/x.bin?download_url=b"}
+	line := func(order ...[2]string) File {
+		f := NewClosure(t.TempDir(), nil, false, Settings{}, nil, "")
+		for _, w := range order {
+			if _, err := f.Write(rel, []byte("x"), w[0], []string{"sha256", w[0]}, []string{w[1]}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if len(f.Files) != 1 {
+			t.Fatalf("lines of Files: %d", len(f.Files))
+		}
+		return *f.Files[0]
+	}
+	x, y := line(a, b), line(b, a)
+	if !reflect.DeepEqual(x, y) || x.URL != b[0] || !reflect.DeepEqual(x.Proof, []string{"sha256", b[0]}) || len(x.Purls) != 2 {
+		t.Errorf("order a, b: %+v\norder b, a: %+v", x, y)
+	}
+	// the window of the oracle's write step: the first writer has made its line but not yet added it to Files
+	f := NewClosure(t.TempDir(), nil, false, Settings{}, nil, "")
+	r := &File{Path: rel, URL: a[0], Size: 1, SHA256: digest.SHA256([]byte("x")), Proof: []string{"sha256"}, Purls: []string{a[1]}}
+	f.records[rel], f.seen[rel] = r, r.SHA256
+	if _, err := f.Write(rel, []byte("x"), b[0], []string{"sha256"}, []string{b[1]}); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Purls) != 2 || r.URL != b[0] {
+		t.Errorf("second writer inside the window: %+v", r)
+	}
+	if _, err := f.Write(rel, []byte("y"), a[0], nil, nil); err == nil || !strings.Contains(err.Error(), "two contents for files/x.bin") {
+		t.Errorf("second content: %v", err)
+	}
+}
+
+// TestArtifactsShared: chapter C13, K5. Artifacts of artifacts.lock.yaml writing the same deps/ path are all refused before any
+// download, whatever their order in the lockfile, unless they are the same artifact.
+func TestArtifactsShared(t *testing.T) {
+	x, y := []byte("x"), []byte("y")
+	sx, sy := digest.SHA256(x), digest.SHA256(y)
+	nu, yu := "https://registry.npmjs.org/x/-/x-1.0.tgz", "https://registry.yarnpkg.com/x/-/x-1.0.tgz"
+	au := "https://repo1.maven.org/maven2/org/example/y/1.0/y-1.0.jar"
+	art := func(u, s string) string {
+		return "  - download_url: " + u + "\n    filename: x.bin\n    checksum: \"sha256:" + s + "\"\n"
+	}
+	mav := func(repo, s string) string {
+		return "  - type: maven\n    checksum: \"sha256:" + s + "\"\n    attributes:\n      repository_url: " + repo + "\n" +
+			"      group_id: org.example\n      artifact_id: y\n      version: \"1.0\"\n"
+	}
+	net := falsy{network.New(nil), map[string][]byte{nu: x, yu: x, au: y,
+		"https://repo.maven.apache.org/maven2/org/example/y/1.0/y-1.0.jar": x}}
+	run := func(body string) (*Result, string) {
+		src := filepath.Join(t.TempDir(), "p") // same project name in both orders
+		os.MkdirAll(src, 0o755)
+		os.WriteFile(filepath.Join(src, "artifacts.lock.yaml"), []byte("metadata:\n  version: \"1.0\"\nartifacts:\n"+body), 0o644)
+		out := filepath.Join(t.TempDir(), "o")
+		r, err := Fetch(src, out, []lockfiles.Package{{Type: "generic", Path: "."}}, Options{Net: net, Date: time.Unix(0, 0)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r, out
+	}
+	for _, c := range []struct{ name, one, two, rel string }{
+		{"two contents", art(nu, sx), art(au, sy), "files/x.bin"},
+		{"one content, two addresses", art(nu, sx), art(yu, sx), "files/x.bin"},
+		{"maven, two repositories", mav("https://repo1.maven.org/maven2", sy), mav("https://repo.maven.apache.org/maven2", sx), "maven/org/example/y/1.0/y-1.0.jar"},
+	} {
+		var outs []string
+		for _, body := range []string{c.one + c.two, c.two + c.one} {
+			r, out := run(body)
+			var reasons []string
+			for _, x := range r.F.Refusal {
+				reasons = append(reasons, x.Reason)
+			}
+			want := "path shared by different artifacts of artifacts.lock.yaml: " + c.rel
+			if len(reasons) != 2 || reasons[0] != want || reasons[1] != want {
+				t.Errorf("%s: refusals %q", c.name, reasons)
+			}
+			if _, err := os.Stat(filepath.Join(out, "deps", filepath.FromSlash(c.rel))); err == nil {
+				t.Errorf("%s: file written", c.name)
+			}
+			j, _ := os.ReadFile(filepath.Join(out, "closure.json"))
+			bom, _ := os.ReadFile(filepath.Join(out, "bom.json"))
+			outs = append(outs, string(j)+string(bom))
+		}
+		if outs[0] != outs[1] {
+			t.Errorf("%s: closure.json or bom.json depends on the order of the lockfile:\n%s\n----\n%s", c.name, outs[0], outs[1])
+		}
+	}
+	r, out := run(art(nu, sx) + art(nu, sx))
+	if len(r.F.Refusal) != 0 {
+		t.Errorf("true duplicate refused: %+v", r.F.Refusal)
+	}
+	if _, err := os.Stat(filepath.Join(out, "deps", "files", "x.bin")); err != nil {
+		t.Errorf("true duplicate not written: %v", err)
 	}
 }

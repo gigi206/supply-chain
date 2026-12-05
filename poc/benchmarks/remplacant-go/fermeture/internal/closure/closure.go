@@ -55,6 +55,8 @@ type Closure struct {
 	Missing        []string
 	GitNotes       map[string]string
 	seen           map[string]string
+	records        map[string]*File  // deps/ path -> its line of Files, made under mu by the first writer (C13)
+	shared         map[string]string // deps/ path written by different artifacts of artifacts.lock.yaml -> reason (C13)
 	gitDone        map[string]*sync.Mutex
 	modules        map[moduleKey]common.Entry
 	collisions     map[string]string
@@ -68,7 +70,7 @@ func NewClosure(output string, supplement map[string]common.Digests, wheels bool
 		supplement = map[string]common.Digests{}
 	}
 	return &Closure{Output: output, Supplement: supplement, Wheels: wheels, Settings: r, Net: net, Git: git,
-		GitNotes: map[string]string{}, seen: map[string]string{}, gitDone: map[string]*sync.Mutex{}}
+		GitNotes: map[string]string{}, seen: map[string]string{}, records: map[string]*File{}, gitDone: map[string]*sync.Mutex{}}
 }
 
 var reOn = regexp.MustCompile(`^[A-Za-z0-9@!+._~][A-Za-z0-9@!+._~/\-]*$`)
@@ -82,24 +84,28 @@ func SafeRel(name string) (string, error) {
 }
 
 // Write mirrors the oracle write step (fermer.py): writes b under deps/rel (partial file, then renamed), only once per path.
+// Unlike the oracle (chapter C13), the line of Files is made under the lock by the first writer: a later writer of the same
+// content always adds its PURLs to it, even before the file is written, and the address and proof kept are the smallest pair
+// in byte order, whatever the order of arrival. A second content for the path is still refused ("two contents").
 func (f *Closure) Write(rel string, b []byte, url string, proof []string, purls []string) (string, error) {
 	if _, err := SafeRel(rel); err != nil {
 		return "", err
 	}
 	s := digest.SHA256(b)
 	f.mu.Lock()
-	if old, ok := f.seen[rel]; ok {
+	if r, ok := f.records[rel]; ok {
 		defer f.mu.Unlock()
-		if old != s {
+		if r.SHA256 != s {
 			return "", common.Refuse("two contents for %s", rel)
 		}
-		for _, x := range f.Files {
-			if x.Path == rel {
-				x.Purls = common.SortedSet(append(x.Purls, purls...))
-			}
+		r.Purls = common.SortedSet(append(r.Purls, purls...))
+		if before(url, proof, r.URL, r.Proof) {
+			r.URL, r.Proof = url, append([]string(nil), proof...)
 		}
 		return s, nil
 	}
+	r := &File{Path: rel, URL: url, Size: len(b), SHA256: s, Proof: append([]string(nil), proof...), Purls: common.SortedSet(purls)}
+	f.records[rel] = r
 	f.seen[rel] = s
 	f.mu.Unlock()
 	p := filepath.Join(f.Output, "deps", filepath.FromSlash(rel))
@@ -114,9 +120,17 @@ func (f *Closure) Write(rel string, b []byte, url string, proof []string, purls 
 		return "", err
 	}
 	f.mu.Lock()
-	f.Files = append(f.Files, &File{Path: rel, URL: url, Size: len(b), SHA256: s, Proof: proof, Purls: common.SortedSet(purls)})
+	f.Files = append(f.Files, r)
 	f.mu.Unlock()
 	return s, nil
+}
+
+// before orders two (address, proof) pairs in byte order: the pair kept for a file does not depend on the order of arrival.
+func before(url string, proof []string, url2 string, proof2 []string) bool {
+	if url != url2 {
+		return url < url2
+	}
+	return strings.Join(proof, "\x00") < strings.Join(proof2, "\x00")
 }
 
 // refuse records a refusal that is not tied to an entry (Go vendor/).

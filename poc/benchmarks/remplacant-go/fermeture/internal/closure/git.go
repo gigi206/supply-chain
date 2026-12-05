@@ -81,10 +81,8 @@ func (f *Closure) gitOne(e common.Entry, repo string, archive bool) (common.Entr
 	purl := common.Purl(e)
 	f.mu.Lock()
 	if s, ok := f.seen[rel]; ok {
-		for _, x := range f.Files {
-			if x.Path == rel {
-				x.Purls = common.SortedSet(append(x.Purls, purl))
-			}
+		if r := f.records[rel]; r != nil {
+			r.Purls = common.SortedSet(append(r.Purls, purl))
 		}
 		if n, ok := f.GitNotes[rel]; ok {
 			e.Note = &n

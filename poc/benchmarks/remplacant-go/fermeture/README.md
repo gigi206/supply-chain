@@ -241,6 +241,17 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   closure-1.0 (owner's decision, 05/12/2026); other unknown keys are still ignored there, as the oracle does.
 - **Maven classifier in a generic lockfile**: a non-empty `classifier` is a qualifier of the entry and of its PURL
   (`?classifier=sources`), as Hermeto writes it, where the oracle drops it.
+- **One deps/ path, several artifacts of artifacts.lock.yaml** (owner's decisions "Tous refusés" and "Refuser les deux",
+  05/12/2026; `../cadrage-c13.md`): when artifacts that are not the same (every field read compared) lead to the same path
+  (`files/<name>`, or `maven/<group>/<artifact>/<version>/<file>`), all the entries writing that path are refused before any
+  download ("path shared by different artifacts of artifacts.lock.yaml"), whatever their contents, and nothing is written
+  there. The oracle, like closure before, kept the first download to arrive (eight at a time), so its output changed from run
+  to run. A true duplicate is still written once. Hermeto and the hermeto front-end refuse the whole lockfile.
+- **A path written twice with the same content** (every type): the line of `closure.json` is made under the lock by the first
+  writer, every writer adds its PURLs to it, and the address and proof kept are the smallest pair in byte order. The oracle
+  keeps those of the first to arrive and can lose the PURLs of a writer arriving just after it (read in its code, not
+  observed on it; measured on closure before, 2 runs out of 8). Two different contents for one path outside artifacts.lock.yaml are still decided by the order of
+  arrival (refusal "two contents" of the later one).
 - **Supplement**: read whole when loaded (an unreadable digest refuses the run), where the oracle refuses the entry concerned.
 - **Part E**: meson reads `deps/meson` as its package cache (`MESON_PACKAGE_CACHE_DIR`, each archive checked by meson against
   the wrap's hashes). CMake: `env` writes `FetchContent_Declare` lines (local file, sha256) into `closure.cmake`; CMake reads

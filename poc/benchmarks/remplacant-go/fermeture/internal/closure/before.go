@@ -1,6 +1,7 @@
 package closure
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -217,6 +218,50 @@ func NpmFlat(e common.Entry) string {
 		v = *e.Version
 	}
 	return "npm/" + strings.ReplaceAll(strings.TrimPrefix(e.Name+"-"+v+".tgz", "@"), "/", "-")
+}
+
+// artifactsShared: deps/ paths written by different artifacts of artifacts.lock.yaml (chapter C13, owner's decisions of
+// 05/12/2026, "Tous refusés" and "Refuser les deux"). Every entry writing such a path is refused before any download, with a
+// reason that does not depend on the order of arrival, and nothing is written there: two contents, or one content under two
+// addresses, would otherwise be decided by the first download to arrive. Two artifacts are the same only if every field read
+// is equal (a true duplicate, admitted). The paths are those of the functions that write (genericRel, mavenRel).
+func artifactsShared(src string, packages []lockfiles.Package) (map[string]string, error) {
+	by := map[string]map[string]bool{}
+	for _, pk := range packages {
+		if pk.Type != "generic" {
+			continue
+		}
+		l, err := lockfiles.Readers[pk.Type](src, pk.Path, pk.Options)
+		if err != nil {
+			return nil, err
+		}
+		for _, e := range l.Entries {
+			var rel string
+			switch {
+			case e.Type == "generic":
+				rel = genericRel(e)
+			case e.Type == "maven" && strings.Contains(common.Val(e.URL), "://"):
+				rel = mavenRel(e)
+			default:
+				continue
+			}
+			k, err := json.Marshal(e)
+			if err != nil {
+				return nil, err
+			}
+			if by[rel] == nil {
+				by[rel] = map[string]bool{}
+			}
+			by[rel][string(k)] = true
+		}
+	}
+	r := map[string]string{}
+	for rel, s := range by {
+		if len(s) > 1 {
+			r[rel] = "path shared by different artifacts of artifacts.lock.yaml: " + rel
+		}
+	}
+	return r, nil
 }
 
 // npmCollisions mirrors the oracle npm collision check (fermer.py): a flat path shared by several archives makes all of them refused.
