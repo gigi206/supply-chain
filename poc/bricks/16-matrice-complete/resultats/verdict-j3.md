@@ -140,3 +140,86 @@ Sources : J1 ([`j1-images.log`](j1-images.log), [`j1-predictions.md`](j1-predict
 **Recommandation** : « À surveiller », chemin critique, relue par le conseiller **avant l'écriture**.
 
 **Réponse du propriétaire** : « À surveiller (Reco.) », verbatim, reçue à 2026-12-05T09:28:29Z (heure du résultat de la question dans le journal de la session, tronquée à la seconde). Inscrit en place au doc 04, lignes 137, 195 et 223, à 2026-12-05T09:28:33Z. Le digest n'est pas épinglé.
+
+## AlmaLinux 9 : registre, puis verdict de l'image (préparé le 05/12/2026, à partir de 10:00:51Z)
+
+Lecture locale seulement, comme plus haut. Le conseiller a relu le cadrage **avant l'écriture**. Il a changé l'ordre prévu : le registre d'abord, le verdict ensuite. Il a aussi relevé que deux cas de « Risqué » ne sont pas écartés ici, contrairement à Ubuntu.
+
+**Deux images relevées par J1** ([`j1-images.log`](j1-images.log), lignes 44 à 84), aucune épinglée (étiquette mobile `9`) :
+
+| | `docker.io/library/almalinux:9` | `quay.io/almalinuxorg/almalinux:9` |
+|---|---|---|
+| Index, relevé le 04/12 | `sha256:02df0571…` | `sha256:b47d8370…` |
+| Amont déclaré | annotation `source` : `AlmaLinux/container-images`, révision `4c7693ae…` ; entrée `library/almalinux` de `docker-library/official-images` (J1, P3) | aucun : 0 annotation (J1, P7), 0 étiquette dans la config (J3, R4) |
+| Date | annotation `created` : 2026-11-16T21:44:12Z | champ `created` de la config : 2026-11-16T17:58:20Z |
+| `cosign tree` | 0 entrée | 0 entrée |
+| Manifestes d'attestation | 4, ni lus ni vérifiés | 0 |
+
+- Même contenu ou non : **non établi** (J3, R4).
+- Aucun relevé de couche ni de config n'est proposé pour les comparer : la couche d'AlmaLinux a été écartée par le propriétaire (J2), et aucun choix n'en dépend.
+
+**Rôle sous A** : à la lettre du modèle de la 05 ([`q-base-options.md`](q-base-options.md), ligne 33), l'image rpm de la cible est l'amorce de la racine **et** la base du bootstrap de mock. Son contenu entre dans l'environnement de build : ce n'est pas « amorce seulement », comme pour Ubuntu.
+
+### Question 4 : registre de l'image AlmaLinux (posée en premier)
+
+La grille plus bas mesure `AlmaLinux/container-images`. Elle ne vaut que pour l'image dont l'annotation nomme ce dépôt : celle de docker.io. Pour celle de quay.io, l'amont n'est pas établi, et aucune grille n'est applicable, comme pour CentOS Stream. La recommandation du verdict dépend donc du registre : deux envois, le registre d'abord.
+
+| Option | Effet |
+|---|---|
+| **`docker.io/library/almalinux`** (Recommandé) | Image reliée à un dépôt et à une révision par son annotation ; la grille s'applique. Le lien n'est qu'une annotation : il ne prouve pas le contenu |
+| `quay.io/almalinuxorg/almalinux` | Amont non établi : aucune grille applicable ; un verdict porterait sur l'inconnu, comme pour CentOS Stream. La question 5 serait réécrite |
+
+### Grille du doc 04 (§1), à la lettre, pour `AlmaLinux/container-images`
+
+Sources : J1 ([`j1-sante.log`](j1-sante.log), lignes 11 à 22 ; [`j1-predictions.md`](j1-predictions.md), P3, P5, P6, P12) ; J2 ([`j2-predictions.md`](j2-predictions.md), Q6r, ligne 164). Comptes seulement : aucun identifiant n'est écrit ici.
+
+| Critère | Mesure | Lecture |
+|---|---|---|
+| Release ≤ 6 mois | Aucune release ni étiquette ; l'image publiée est datée du 16/11/2026 | **non établi** au sens du critère : le dépôt ne publie pas de release |
+| Commits sur 90 jours | 17 depuis le 05/09/2026 ; dernier push le 19/11/2026 | **tenu** |
+| ≥ 3 contributeurs actifs, d'au moins 2 employeurs | 2 auteurs de commits depuis le 05/09/2026 ; employeurs non établis | **manque** |
+| Processus de sécurité | SECURITY.md absent ; 0 avis publié ; le processus de la distribution (errata d'AlmaLinux) n'est pas relevé | **manque** pour le dépôt. La pondération « outil de distro » du §1 n'est pas invoquée, faute de relevé |
+| Releases signées avec provenance | `cosign tree` : 0 entrée ; 4 manifestes d'attestation, ni lus ni vérifiés | **manque** (aucune signature trouvée) |
+| Délai de correction des CVE | non mesuré | — |
+| CLA et éditeur unique | non relevé | — |
+| Scorecard ≥ 6 | « n/d », qui ne distingue pas une absence d'analyse d'une requête échouée (J1) | **non établi** |
+| Bus factor | 65 des 69 fusions lues (100 dernières PR) par un même compte ; 2 auteurs de commits ; 1 mainteneur déclaré dans `library/almalinux` | **1 ou 2**, mesuré |
+
+**Ancre des sources** : `repomd.xml` de BaseOS 9 valide, signé le 03/12/2026 par la clé `…D36CB86CB86B3716`, venue d'une seule source, le même hôte (J2, Q6r). Cela prouve la cohérence de cet hôte avec lui-même, pas plus.
+
+### Règle « Risqué »
+
+| Cas | Mesure | Lecture |
+|---|---|---|
+| Aucune release depuis plus de 12 mois | Aucune release ni étiquette, jamais | **rempli au sens littéral** (J1, P12, laissé non tranché) ; voir plus bas |
+| Projet archivé | `archivé false` | non réalisé |
+| Mainteneur unique sans soutien | 1 mainteneur déclaré, 65 fusions sur 69 par un même compte ; mais 2 auteurs et 3 comptes fusionneurs ; soutien (fondation ou employeur) non mesuré | **ni réalisé ni écarté** |
+| Compromission non résolue | non recherchée | — |
+
+Deux cas de « Risqué » ne sont pas écartés. Contrairement à Ubuntu, « Risqué » ne serait donc pas une décision sans appui dans la mesure.
+
+**Pourquoi la règle des 12 mois ne s'applique pas ici comme à debuerreotype** :
+- debuerreotype publie des releases (0.15, 0.16, 0.17) et a cessé d'en publier : la règle porte sur ce qu'il publie.
+- `AlmaLinux/container-images`, comme `docker-debian-artifacts`, ne publie jamais de release : il publie des images. La dernière date du 16/11/2026.
+- **Précédent** : `docker-debian-artifacts`, sans release ni étiquette, est « À surveiller » depuis le 05/11/2026 (doc 04, ligne 137). debuerreotype l'était aussi avant son échéance, à 100 fusions sur 100 par un même compte.
+
+**Lecture** : « À surveiller », par ce précédent, **pas par la lettre seule**. Deux critères manquent de façon mesurée (contributeurs, signatures), un troisième pour le dépôt (sécurité), et le bus factor est de 1 ou 2.
+
+**Chemin critique et plan de sortie** : base du bootstrap de mock, l'image est au chemin critique ; le doc 04 (ligne 4) exige un plan de sortie. Repli : une image Rocky 9 déjà en service dans la 05 comme amorce, qui installe la racine d'AlmaLinux 9 par `dnf --installroot` (el9 vers el9). Limites :
+- cette image Rocky est elle-même « À surveiller » et non signée (doc 04, lignes 137 et 194) ;
+- ni l'installation de la racine d'AlmaLinux par l'amorce Rocky, ni le bootstrap de mock sans image d'AlmaLinux ne sont mesurés ;
+- aucun digest de Rocky n'est cité ici : le doc 04 et `q-base-options.md` n'en citent pas les mêmes, il sera lu dans les fichiers au moment voulu.
+
+### Question 5 : verdict de l'image AlmaLinux au doc 04 (après la question 4, si docker.io)
+
+| Option | Effet |
+|---|---|
+| **« À surveiller », chemin critique** (Recommandé) | Précédent de `docker-debian-artifacts` (ligne 137). L'amorce native reste celle de A ; plan de sortie : amorce Rocky 9 en service, non mesuré |
+| Pas d'image AlmaLinux | L'amorce Rocky sert dès maintenant : écart à A, non mesuré. Aucun verdict d'image à inscrire |
+| « Risqué » | Lecture stricte de deux cas non écartés (release au sens littéral, mainteneur unique au soutien non mesuré). Elle contredit le précédent de `docker-debian-artifacts` ; repli par l'amorce Rocky, non mesuré |
+
+**Inscription prévue, en place pour garder les 243 lignes du doc 04 et ses renvois** : ligne 78 (tableau des dépôts : `AlmaLinux/container-images`, « n/d »), ligne 137 (verdict), ligne 195 (signatures : `almalinux:9`, `cosign tree` 0 entrée, relevé le 04/12), ligne 223 (plan de sortie). Le digest n'est pas épinglé : le relevé des digests des amorces reste sous accord nommé.
+
+**Portée** : les réponses ne valent ni téléchargement, ni accord nommé, ni épinglage, ni installation, ni pod, ni écriture dans Zot.
+
+**Recommandations** : docker.io, puis « À surveiller », chemin critique ; cadrage relu par le conseiller **avant l'écriture**.
