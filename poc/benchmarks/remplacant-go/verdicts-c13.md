@@ -110,3 +110,11 @@ Mesuré après la relecture du conseiller ([c13-sous-dossiers-avant](resultats/c
   (`.claude/worktrees/`), puis déplacée dans `resultats/` avant le commit.
 - **Premier test K5 faux** : il comparait deux projets de noms différents (`t.TempDir()`), d'où un faux « dépend de l'ordre ».
   Corrigé avec un même nom de projet avant le commit.
+
+## Validation du propriétaire
+
+Réponses relevées à 22:01:26Z (`date -u` lancé juste après la réponse) :
+- « Je valide les trois (Recommandé) » : la plus petite adresse gardée pour un même contenu, « même artefact » au sens de tous
+  les champs lus, et le contrôle étendu aux maven de maven-lockfile sont validés. L'absence de rejeu 21 est acceptée.
+- « Chapitre à part (Recommandé) » pour C14 : C13 reste tel quel. Un chapitre à part gardera plus tard les sous-dossiers en
+  natif ; il n'est pas ouvert.
