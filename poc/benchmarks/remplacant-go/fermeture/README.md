@@ -233,6 +233,11 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   `cpe`, SPDX `SECURITY`/`cpe23Type`) and `supply-chain:declared-identity=true`: only the digest is checked, never the identity.
   Versions 1.0, 1.1 and 2.0 are read as before; Hermeto refuses `closure-1.0` (unknown version), so such a lockfile has no
   Hermeto fallback. The oracle has no such version.
+- **artifacts.lock.yaml without an `artifacts` list** (absent, null or not a list, in any version): refused, as Hermeto does
+  ("Field required"), where the oracle reads an empty list (owner's decision "Refuser, compté à part", 05/12/2026). A
+  misspelt key no longer gives an empty closure with code 0. `diff_lecteurs.py` counts these cases as deliberate gaps.
+- **Declared fields outside closure-1.0**: `purl`, `cpe`, `license` or `scope` in a 1.0 to 2.0 lockfile is refused, naming
+  closure-1.0 (owner's decision, 05/12/2026); other unknown keys are still ignored there, as the oracle does.
 - **Maven classifier in a generic lockfile**: a non-empty `classifier` is a qualifier of the entry and of its PURL
   (`?classifier=sources`), as Hermeto writes it, where the oracle drops it.
 - **Supplement**: read whole when loaded (an unreadable digest refuses the run), where the oracle refuses the entry concerned.

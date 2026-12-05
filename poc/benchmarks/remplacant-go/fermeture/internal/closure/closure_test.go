@@ -574,8 +574,8 @@ func TestGenericExtended(t *testing.T) {
 		}
 	}
 	for _, c := range []struct{ version, body, why string }{
-		{"closure-1.0", "", "artifacts must be a list"},
-		{"closure-1.0", "  x: 1\n", "artifacts must be a list"},
+		{"closure-1.0", "", "missing or unreadable artifacts list"},
+		{"closure-1.0", "  x: 1\n", "missing or unreadable artifacts list"},
 	} {
 		d := t.TempDir()
 		os.MkdirAll(filepath.Join(d, "p"), 0o755)
@@ -585,7 +585,7 @@ func TestGenericExtended(t *testing.T) {
 		}
 	}
 	for _, c := range []struct{ head, why string }{
-		{"metadata:\n  version: \"closure-1.0\"\n", "artifacts must be a list"},
+		{"metadata:\n  version: \"closure-1.0\"\n", "missing or unreadable artifacts list"},
 		{"metadata:\n  version: \"closure-1.0\"\n  x: 1\nartifacts: []\n", "unexpected key 'x'"},
 		{"metadata:\n  version: \"closure-1.0\"\nartifacts: []\nflavour: 1\n", "unexpected key 'flavour'"},
 	} {
@@ -671,5 +671,47 @@ func TestGenericDeclaredTwice(t *testing.T) {
 	m, err = sbom.Assemble(sbom.Data{Name: "p", Completed: []common.Entry{n, c}})
 	if err != nil || len(m.Components) != 1 || m.Components[0].Purl != "pkg:npm/x@1.0" {
 		t.Fatalf("same file declared as the npm entry: %+v %v", m.Components, err)
+	}
+}
+
+// TestGenericArtifactsRequired: volet 3 and the declared fields outside closure-1.0 (cadrage-generic.md, G6, I1). In versions
+// 1.0 to 2.0, artifacts absent, null or not a list is refused, an empty list is admitted; purl, cpe, license and scope are
+// refused with a message naming closure-1.0; another unknown key is still ignored, as the oracle does.
+func TestGenericArtifactsRequired(t *testing.T) {
+	read := func(text string) ([]common.Entry, error) {
+		d := t.TempDir()
+		os.MkdirAll(filepath.Join(d, "p"), 0o755)
+		os.WriteFile(filepath.Join(d, "p", "artifacts.lock.yaml"), []byte(text), 0o644)
+		r, err := Read(d, []lockfiles.Package{{Type: "generic", Path: "p"}})
+		return r.Entries, err
+	}
+	for _, v := range []string{"1.0", "1.1", "2.0", "closure-1.0"} {
+		head := "metadata:\n  version: \"" + v + "\"\n"
+		for _, body := range []string{"", "artifacts:\n", "artifacts: x\n", "artifacts: 1\n", "artifcts:\n  - download_url: https://example.org/x\n"} {
+			_, err := read(head + body)
+			if v == "closure-1.0" && err != nil && strings.Contains(err.Error(), "unexpected key 'artifcts'") {
+				continue // closure-1.0 checks every key first
+			}
+			if err == nil || !strings.Contains(err.Error(), "missing or unreadable artifacts list") {
+				t.Errorf("%s %q: %v", v, body, err)
+			}
+		}
+		if es, err := read(head + "artifacts: []\n"); err != nil || len(es) != 0 {
+			t.Errorf("%s empty list: %v %v", v, es, err)
+		}
+	}
+	const sum = "sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e"
+	url := "metadata:\n  version: \"1.0\"\nartifacts:\n  - download_url: https://example.org/x-1.0.tgz\n    checksum: \"" + sum + "\"\n"
+	maven := "metadata:\n  version: \"2.0\"\nartifacts:\n  - type: maven\n    checksum: \"" + sum + "\"\n    attributes:\n" +
+		"      repository_url: https://repo.example.org/m2\n      group_id: org.example\n      artifact_id: x\n      version: \"1.0\"\n"
+	for _, base := range []string{url, maven} {
+		for _, f := range []string{"    purl: pkg:npm/x@1.0\n", "    cpe: \"cpe:2.3:a:x:x:1.0:*:*:*:*:*:*:*\"\n", "    license: MIT\n", "    scope: dev\n"} {
+			if _, err := read(base + f); err == nil || !strings.Contains(err.Error(), "is read only in a closure-1.0 lockfile") {
+				t.Errorf("%q: %v", f, err)
+			}
+		}
+		if es, err := read(base + "    flavour: x\n"); err != nil || len(es) != 1 {
+			t.Errorf("unknown key outside closure-1.0: %v %v", es, err)
+		}
 	}
 }

@@ -5,6 +5,8 @@ dossier parent de gradle/ ; meson : parent de subprojects/). Pour chaque cas : m
 comparées comme dictionnaires), ou refus des deux côtés. Une exception de Python autre qu'un refus est comptée « erreur » et vaut refus.
 Les textes de refus différents sont comptés à part, sans être des écarts. Écart voulu, compté à part : « dev » sur une entrée de
 source local, que l'oracle ne donne jamais (cadrage-local-dev-js.md) ; seulement si les listes deviennent égales sans lui.
+Second écart voulu, compté à part : un artifacts.lock.yaml sans liste artifacts, que l'oracle lit comme une liste vide et
+que closure refuse (cadrage-generic.md, volet 3) ; seulement pour ce message de refus.
 
 Altérations (--alterations N <dossier de travail>) : chaque cas est copié (hors node_modules et .git, 20 Mo au plus) dans le dossier de
 travail, puis son verrou est altéré N fois (random.Random(1) : ligne ôtée, doublée ou échangée ; caractère ôté, ajouté ou changé ;
@@ -194,6 +196,10 @@ def comparer(binaire, t, racine, rel, tot, lignes):
         if vp != vg:
             lignes.append(f"MESSAGE {t} {rel} : py={vp[:200]!r} go={vg[:200]!r}")
             return 1
+    elif t == "generic" and gp == "ok" and vp == [] and gg != "ok" and "missing or unreadable artifacts list" in str(vg):
+        # écart voulu (cadrage-generic.md, volet 3) : l'oracle lit une liste vide là où artifacts manque ; closure refuse
+        tot[(t, "écart voulu : artifacts absente")] += 1
+        lignes.append(f"VOULU {t} {rel} : artifacts absente, refusé")
     else:
         tot[(t, "ÉCART")] += 1
         lignes.append(f"ÉCART {t} {rel} : py={gp} {str(vp)[:300]!r} go={gg} {str(vg)[:300]!r}")
@@ -223,7 +229,8 @@ if __name__ == "__main__":
     r = [f"{t:12} {k:22} {n}" for (t, k), n in sorted(tot.items())]
     ecarts = sum(n for (t, k), n in tot.items() if k == "ÉCART")
     voulus = sum(n for (t, k), n in tot.items() if k == "écart voulu : dev local")
-    r.append(f"total : {sum(n for (t, k), n in tot.items() if k in ('égaux', 'refus des deux', 'ÉCART', 'écart voulu : dev local'))} cas avec oracle, "
-             f"{ecarts} écarts, {voulus} écarts voulus (dev d'une entrée local), {messages} messages de refus différents")
+    voulus_a = sum(n for (t, k), n in tot.items() if k == "écart voulu : artifacts absente")
+    r.append(f"total : {sum(n for (t, k), n in tot.items() if k in ('égaux', 'refus des deux', 'ÉCART', 'écart voulu : dev local', 'écart voulu : artifacts absente'))} cas avec oracle, "
+             f"{ecarts} écarts, {voulus} écarts voulus (dev d'une entrée local), {voulus_a} écarts voulus (artifacts absente), {messages} messages de refus différents")
     journal.write_text("\n".join(r + [""] + lignes) + "\n")
     print("\n".join(r))

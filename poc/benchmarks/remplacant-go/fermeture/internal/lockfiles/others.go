@@ -903,11 +903,13 @@ func files(root, sub string, _ Options) (LockData, error) {
 		if err := onlyKeys(meta, "metadata", "version"); err != nil {
 			return LockData{}, err
 		}
-		if _, ok := d.Get("artifacts").([]any); !ok {
-			return LockData{}, refusals("artifacts.lock.yaml (%s): artifacts must be a list", ExtendedGeneric)
-		}
 	default:
 		return LockData{}, refusals("artifacts.lock.yaml of unexpected version")
+	}
+	// artifacts is required and a list, as in Hermeto's model ("Field required"): a misspelt key no longer gives an empty
+	// closure (cadrage-generic.md, volet 3; the oracle reads an empty list)
+	if _, ok := d.Get("artifacts").([]any); !ok {
+		return LockData{}, refusals(missingArtifacts)
 	}
 	var r []common.Entry
 	arts, err := iterOr(d.Get("artifacts"), "artifacts")
@@ -953,6 +955,10 @@ func GenericNames(root, sub string) ([]GenericFile, error) {
 	if err != nil {
 		return nil, err
 	}
+	strict := false
+	if meta, ok := d.Get("metadata").(*value.Object); ok && meta.Get("version") == ExtendedGeneric {
+		strict = true
+	}
 	arts, err := iterOr(d.Get("artifacts"), "artifacts")
 	if err != nil {
 		return nil, err
@@ -963,7 +969,7 @@ func GenericNames(root, sub string) ([]GenericFile, error) {
 		if err != nil {
 			return nil, err
 		}
-		e, err := genericArtifact(a, false)
+		e, err := genericArtifact(a, strict)
 		if err != nil {
 			return nil, err
 		}
@@ -980,6 +986,8 @@ func GenericNames(root, sub string) ([]GenericFile, error) {
 	}
 	return r, nil
 }
+
+const missingArtifacts = "artifacts.lock.yaml: missing or unreadable artifacts list"
 
 // ExtendedGeneric is the metadata.version of the extended generic lockfile: Hermeto refuses it (unknown version), so a
 // lockfile that declares an identity is never read by Hermeto without it.
@@ -1082,6 +1090,12 @@ func genericArtifact(a *value.Object, strict bool) (common.Entry, error) {
 		return common.Entry{}, refusals("artifact of unexpected type: %s", repr(a.Get("type")))
 	}
 	if !strict {
+		// the declared fields are read only in closure-1.0: in another version they would be dropped without a word
+		for _, k := range []string{"purl", "cpe", "license", "scope"} {
+			if a.A(k) {
+				return common.Entry{}, refusals("%s: %s is read only in a %s lockfile (metadata.version)", e.Name, k, ExtendedGeneric)
+			}
+		}
 		return e, nil
 	}
 	return declared(a, e)

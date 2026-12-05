@@ -8,7 +8,8 @@
 #      (cyclonedx-cli, sans réseau).
 #   3. La façade (le binaire appelé hermeto) et Hermeto 0.64.0 sur le même verrou.
 #   4. closure read sur des verrous fautifs (un champ étendu ou une clé à la fois) : refus attendu ; puis le même verrou en
-#      version 1.0 sans le champ étendu : lecture attendue.
+#      version 1.0 sans le champ étendu : lecture attendue ; puis en 1.0 avec le champ : refus pour purl, cpe, license et scope
+#      (« read only in a closure-1.0 lockfile »), lecture pour une autre clé (ignorée, comme l'oracle).
 # Usage : bash generic_etendu.sh <binaire closure> <exécutable hermeto> <spdx-license-list.json> <dossier de travail neuf>
 set -u
 B=$1; HM=$2; L=$3; W=$4
@@ -102,7 +103,7 @@ while IFS='|' read -r nom corps extra; do
   [ -z "$nom" ] && continue
   c=$base; [ "$corps" = mav ] && c=$mav
   e=$(printf '%b' "$extra")
-  echo "$nom : closure-1.0 : $(lire closure-1.0 "$c$e") ; 1.0 sans le champ : $(lire 1.0 "$c")"
+  echo "$nom : closure-1.0 : $(lire closure-1.0 "$c$e") ; 1.0 sans le champ : $(lire 1.0 "$c") ; 1.0 avec le champ : $(lire 1.0 "$c$e")"
 done <<'CAS'
 cle-inconnue|base|    flavour: x\n
 auth|base|    auth:\n      bearer:\n        value: x\n
