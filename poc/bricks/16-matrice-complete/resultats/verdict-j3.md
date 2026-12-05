@@ -227,3 +227,43 @@ Deux cas de « Risqué » ne sont pas écartés. Contrairement à Ubuntu, « Ris
 **Recommandations** : docker.io, puis « À surveiller », chemin critique ; cadrage relu par le conseiller **avant l'écriture**.
 
 **Réponse du propriétaire à la question 5** : « À surveiller (Reco.) », verbatim, reçue à 2026-12-05T11:07:41Z (même méthode). Inscrit en place au doc 04, lignes 78, 137, 195 et 223, à 2026-12-05T11:08:12Z. Le digest n'est pas épinglé.
+
+## CentOS Stream 10 : quelle voie (préparé le 05/12/2026, à partir de 2026-12-05T12:10:51Z)
+
+Lecture locale seulement : dépôt, journaux archivés et config gardée par J3 dans le cache de l'hôte. Après « Ce que tu préfères » du propriétaire, la session a choisi CentOS Stream avant les jalons de l'auto-amorçage ; le conseiller a relu ce choix **après son annonce et avant l'écriture**, avec le cadrage. Aucune question de verdict n'est posée ici : la question 8 porte sur la voie.
+
+### Ce qui est lu
+
+- **Image** : `quay.io/centos/centos:stream10`, index `sha256:abf577fc…`, manifeste amd64 `sha256:7425e78c…`, relevés le 04/12, non épinglés ([`j1-images.log`](j1-images.log)) ; `cosign tree` 0 entrée, 0 manifeste d'attestation (J1, P7).
+- **Config** (`sha256:702e8d07…`, lue par J3, sha256 vérifié) : 6 étiquettes, dont `name` « CentOS Stream 10 Base Image », `vendor` « CentOS », `build-date` 20261130 et `io.buildah.version` 1.45.2 ; **aucune ne nomme un dépôt source** ([`j3-releve-passage2.log`](j3-releve-passage2.log), lignes 9 à 16).
+- **Historique de la config**, lu le 05/12 dans la config gardée par J3 (non lu jusqu'ici) : 3 entrées. La première, du 2026-11-30T04:24:21Z, est une entrée d'**osbuild** (« input 'base' ») ; les deux suivantes, du 2026-12-01T01:27:14Z, ajoutent les étiquettes et la commande par buildah, avec le commentaire « FROM oci-archive ». La base est donc produite par osbuild, puis réétiquetée à partir d'une archive OCI.
+- **Base** : l'annotation `org.opencontainers.image.base.digest` du manifeste (`sha256:db7fc115…`) dit qu'une base existe, **sans la nommer** : trou.
+- **Piste, non une preuve** : J1 a listé 15 composes de Stream 10, du `20261120.0` au `20261204.0` ([`j1-sources.log`](j1-sources.log), ligne 36), sans écrire chaque nom. Qu'un compose du 30/11 porte cette base n'est pas établi.
+- **Distribution** : `repomd.xml` de BaseOS signé le 30/11/2026 par la clé `…05B555B38483C65D`, venue d'une seule source, `www.centos.org` (J2, Q7r) ; composes publiés sur environ deux semaines (J1, P11).
+
+### Pourquoi pas de grille
+
+- La grille du doc 04 porte sur un projet. Ici, aucun projet n'est nommé : comme écrit à la question 4, sans amont **aucune grille n'est applicable**.
+- Le précédent le plus proche est celui des **images Rocky** (doc 04, ligne 137) : source déclarée, errata publiés, security.txt signé, dépôts signés. **Écart** : ici, aucune source n'est déclarée. Ni `docker-debian-artifacts`, ni `AlmaLinux/container-images` ne s'appliquent.
+- **Chemin critique** : sous A, l'image serait la base du bootstrap de mock ; quelle que soit la voie, un plan de sortie est exigé (doc 04, ligne 4).
+
+### Question 8 : voie pour CentOS Stream 10
+
+| Option | Effet |
+|---|---|
+| **Recherche de l'amont** (Recommandé) | Un jalon J4, écrit et prédit à sec : le compose du 30/11 et la définition de l'image. Les hôtes seront lus dans les journaux (J1 a joint `composes.stream.centos.org` et `quay.io`), jamais de mémoire, et feront l'objet d'un **accord nommé à part**. Plan de sortie : l'amorçage croisé |
+| Amorçage croisé | Aucune image CentOS : une image Rocky 9 déjà en service installe la racine de Stream 10 par `dnf --installroot`, et le bootstrap de mock se passe d'image de la cible. **Écart à A**. Non mesuré, et plus exposé que le el9 vers el9 d'AlmaLinux : dnf 4 et rpm d'el9 pour une racine el10 ([`q-base-options.md`](q-base-options.md), option B). L'image Rocky deviendrait le repli des deux cibles rpm |
+| Verdict sur l'inconnu | Une **décision** du propriétaire, pas une lecture : aucune grille n'est applicable |
+| Hors de la matrice | La 16 garde trois cibles ; le seuil (README de la 16, ligne 3) et l'exigence B8 ([docs/01](../../../docs/01-exigences.md), ligne 17) ne sont plus tenus tels quels |
+
+**Ce que chaque issue de la recherche changerait** :
+
+| Issue | Suite |
+|---|---|
+| Dépôt de définition trouvé et relié à l'image | La grille du doc 04 s'applique ; question de verdict |
+| Lien au compose seul | Lecture par le précédent Rocky (distribution, dépôts signés), avec l'écart « sans source déclarée » ; question de verdict |
+| Rien | Décision du propriétaire (verdict sur l'inconnu) ou amorçage croisé ; nouvelle question |
+
+**Portée** : la réponse ne vaut que la préparation à sec. Ni requête externe, ni accord d'hôte, ni téléchargement, ni verdict.
+
+**Recommandation** : la recherche de l'amont, relue par le conseiller **avant l'écriture** : chacune de ses issues mène à un choix différent, et elle garde l'amorçage croisé comme plan de sortie.
