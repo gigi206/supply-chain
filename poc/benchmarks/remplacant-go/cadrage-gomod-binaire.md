@@ -507,3 +507,22 @@ une requête vers sum.golang.org sortirait de l'URL unique, alors que la règle 
 | GM27 | Comme GM26 (b), mais avec `GOSUMDB=off` : aucune connexion hors boucle locale. Le code de go : N. Le contrôle trouve le `.mod` hors des sommes |
 | GM28 | Hors réseau, proxy `file://` dont un zip est altéré, ligne `h1:` présente dans `go.sum`, `GOSUMDB=off` : go refuse (« checksum mismatch », « SECURITY ERROR ») |
 | GM29 | `gomod_go_seul.sh` et `gomod_go_seul_2.sh` rejoués avec go 1.27.3 : mêmes verdicts qu'avec la 1.26.10 |
+
+## Mesure GM26 à GM29 (2026-12-06T23:29:28Z à 23:30:23Z, `banc/gomod_sumdb.sh`, journaux `sumdb.txt`, `go-seul-127.txt`, `go-seul-2-127.txt`)
+
+| N° | Mesure | Verdict |
+|---|---|---|
+| GM26 | **(a)** En mode amont, le mandataire répond **404** à `sumdb/sum.golang.org/supported`. proxy.golang.org lui-même répond 404 à cette adresse (relevé par `curl`). go se connecte alors **directement** à une adresse de Google, port 443, et écrit 8 fichiers `sumdb/`. Le code est 0, et le contrôle trouve « `.mod` hors des sommes : blackfriday v2.1.0 ». **(b)** En mode copie : même chose, avec la même connexion directe | (a) **démentie** (pas de 200 ; la recherche ne passe pas par le mandataire) ; (b) **tenue** |
+| GM27 | `GOSUMDB=off` : **aucune connexion hors boucle locale**, pas de `sumdb/`, code 0. go prend le `.mod` sans le vérifier, et le contrôle le trouve hors des sommes | **tenue** |
+| GM28 | `GOSUMDB=off`, zip altéré, ligne `h1:` présente : code 1, « checksum mismatch… SECURITY ERROR ». Ce message sort sur la **sortie d'erreur**, pas dans le flux `-json` | **tenue** |
+| GM29 | Rejoués avec go 1.27.3, les mêmes verdicts qu'avec la 1.26.10 : GM1 à GM8, GM12, GM13, GM21, GM22 (27, 32 et 27 ; 33, 43 et 33, `.info` égaux en octets), GM23, GM24 et GM25. Seuls changent l'ordre des requêtes et le nombre de zips pris avant l'arrêt de GM7 (5 ou 6) | **tenue** |
+
+**Conséquences** :
+- Sous `GOSUMDB=sum.golang.org`, une somme manquante fait joindre sum.golang.org **directement**, hors du `GOPROXY` et hors du
+  mandataire. C'est le cas dès qu'une ligne `/go.mod` manque, et la porte d'avant go ne le voit pas. Le nom et la version du
+  module partent alors vers un service public.
+- Sous `GOSUMDB=off`, go ne joint que le `GOPROXY`. Il refuse toujours un fichier qui contredit une ligne de `go.sum` (GM28), et le
+  contrôle de closure refuse ce qu'aucune ligne ne couvre (GM27). La vérification « sumdb » de go ne sert qu'aux modules absents
+  de `go.sum`, que closure refuse de toute façon.
+- **Message de refus** : il se lit dans les champs `Error` du flux `-json` (GM24) **et** sur la sortie d'erreur (GM28).
+- **Nouvelle question pour le propriétaire** : `GOSUMDB=off` au lieu de `sum.golang.org` (la section 2 avait suivi Hermeto).
