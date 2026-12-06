@@ -191,3 +191,11 @@ Pour chacune sont relevés le digest du manifeste, la configuration et le binair
 - **E6.** D a le même digest que U1 et U2. Confiance faible : l'espace utilisateur pourrait changer les propriétaires enregistrés dans la couche.
 
 **Lecture prévue.** Si E2, E3 et E4 tiennent, sample-app réelle se construit en root sans `privileged` sous Kata, hors réseau, de façon reproductible, avec le même binaire que la voie A. Ce n'est pas la même image, ce qui touche le rejeu (brique 10) et les signatures. Rien n'est signé, publié ni comparé à la porte.
+
+*Retouche avant le lancement, après la relecture du conseiller (E1 à E6 inchangées) :*
+- **Espace.** Le pod relève l'espace de `/w` au départ, avant chaque construction et en cas d'échec. Il retire la copie des entrées, le stockage de D après son relevé, et les images de chaque construction après analyse : un ENOSPC ne doit pas passer pour un refus de la plateforme.
+- **Réseau.** Une connexion `/dev/tcp` vers Zot est tentée dans l'espace utilisateur, sans puis avec `unshare --net` : « hors réseau » ne repose plus seulement sur le banc précédent.
+- **Digests.** Les digests des couches sont relevés, et l'image de build chargée est comparée à `8c11e856`.
+- **Référence.** L'image `builds/sample-app@f5e6bcb0` est tirée de Zot par l'init `entrees` et analysée de la même façon : la comparaison du binaire avec la voie A est directe, et non tirée d'une constante.
+- **Défaut possible du banc.** Que `container-image://localhost/…` se résolve depuis le stockage local avec `--pull=never` n'est pas vérifié. Un échec de D sur la résolution de `builder` serait un défaut du banc, pas un résultat.
+- **Portée de E4.** U1 et U2 partagent un pod, une VM et un stockage : « reproductible dans un même pod », pas d'un pod à l'autre.

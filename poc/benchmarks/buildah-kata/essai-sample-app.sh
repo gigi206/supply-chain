@@ -34,6 +34,7 @@ COMMIT=6391fd437f26696847041be3226bbbf633f55a2f
 FERMETURE=$REG/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
 WEB_DIST=$REG/entrees/sample-app/web-dist@sha256:47f72275aa786c3c2d4393d7601e118fb2b1a17d928dca477f6dac89eb852bcb
 BUILDER=$REG/plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+REFERENCE=$REG/builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7   # BuildKit, voie A (TaskRun du 01/12)
 TACHE=$repo/poc/bricks/08-trust-plane/politique/taches/construire-image.signee.yaml
 DF_SHA=d56985c19fe26f361b824ac7de71b88590310356fcbba0bc4842323c200b0619
 S=$HOME/.cache/supply-chain-poc/08/secrets
@@ -65,6 +66,7 @@ e=/w/entrees
 oras pull --no-tty --ca-file /ca/ca.crt -o "$e/deps" "$FERMETURE" > /dev/null
 oras pull --no-tty --ca-file /ca/ca.crt -o "$e/src/web/dist" "$WEB_DIST" > /dev/null
 oras cp --no-tty --from-ca-file /ca/ca.crt "$BUILDER" --to-oci-layout "$e/builder:builder" > /dev/null
+oras cp --no-tty --from-ca-file /ca/ca.crt "$REFERENCE" --to-oci-layout "$e/reference:reference" > /dev/null
 i=$(sed -n "s/.*\"digest\": *\"\(sha256:[0-9a-f]\{64\}\)\".*/\1/p" "$e/builder/index.json")
 [ "$i" = "${BUILDER#*@}" ] || { echo "layout de l image de build : $i" >&2; exit 1; }
 echo "fermeture : $(find "$e/deps" -type f | wc -l) fichiers ; web/dist : $(find "$e/src/web/dist" -type f | wc -l) fichiers ; image de build en layout OCI : $i"'
@@ -72,18 +74,24 @@ echo "fermeture : $(find "$e/deps" -type f | wc -l) fichiers ; web/dist : $(find
 # construire.sh <etiquette> : une construction chroot du Dockerfile signé, image poussée en layout OCI, digests relevés.
 # Le préfixe (unshare --net) est passé par PRE ; le stockage par G.
 CONSTRUIRE='k=$1
+echo "  espace /w avant $k : $(df -m /w | awk "NR == 2 {print \$3 \" Mo utilisés sur \" \$2}")"
 t=$(date +%s)
 $PRE podman $G build --no-cache --isolation=chroot --pull=never --format oci $SDE \
   --build-context builder=container-image://localhost/builder:voie-d --build-context deps=/w/e/deps \
   -f /w/df/Dockerfile -t localhost/sortie:$k /w/e/src > /w/b-$k.out 2>&1; b=$?
 echo "RESULTAT build $k code=$b en $(($(date +%s) - t)) s"
-[ $b = 0 ] || { tail -n 12 /w/b-$k.out | sed "s/^/  | /"; exit 0; }
+[ $b = 0 ] || { tail -n 12 /w/b-$k.out | sed "s/^/  | /"; df -m /w | sed "s/^/  df | /"; exit 0; }
 grep -c -E "^(STEP|COMMIT)" /w/b-$k.out | sed "s/^/  lignes STEP et COMMIT : /"
 podman $G push --quiet localhost/sortie:$k oci:/w/sortie-$k:sample-app > /w/p-$k.out 2>&1; p=$?
 echo "RESULTAT push $k code=$p"
 [ $p = 0 ] || { tail -n 5 /w/p-$k.out | sed "s/^/  | /"; exit 0; }
-python3 -I - /w/sortie-$k <<"FIN"
-import hashlib, json, sys, tarfile
+python3 -I /w/analyse.py /w/sortie-$k
+rm -rf /w/sortie-$k
+podman $G rmi -f localhost/sortie:$k > /dev/null 2>&1; podman $G image prune -f > /dev/null 2>&1
+echo "  espace /w après nettoyage : $(df -m /w | awk "NR == 2 {print \$3 \" Mo utilisés sur \" \$2}")"'
+
+# analyse.py <layout> : digests du manifeste, de la configuration, des couches et du binaire sample-app.
+ANALYSE='import hashlib, json, sys, tarfile
 d = sys.argv[1]
 def h(x): return x.split(":")[1]
 def chemin(x): return d + "/blobs/sha256/" + h(x)
@@ -103,18 +111,21 @@ cc = cfg.get("config", {})
 types = [c["mediaType"] for c in couches]
 print("RESULTAT image manifeste=%s configuration=%s couches=%d binaire=%s" % (m, cfgd, len(couches), b))
 print("  types : %s ; %s" % (man.get("mediaType"), types))
+print("  couches : %s" % [c["digest"] for c in couches])
 print("  config : created=%s user=%s entrypoint=%s historique=%d" % (cfg.get("created"), cc.get("User"), cc.get("Entrypoint"), len(cfg.get("history", []))))
-FIN'
+'
 
 # charger.sh <etiquette> : image de build chargée depuis le layout OCI, sans réseau (stockage par G).
 CHARGER='podman $G pull -q oci:/w/e/builder:builder > /w/charger-$1.out 2>&1 \
   && podman $G tag "$(tail -n 1 /w/charger-$1.out)" localhost/builder:voie-d \
-  && echo "image de build chargée ($1) : $(podman $G images --digests --format "{{.Digest}}" localhost/builder:voie-d)" \
+  && { x=$(podman $G images --digests --format "{{.Digest}}" localhost/builder:voie-d); [ "$x" = "$BUILDER_DIGEST" ] && echo "OK image de build chargée ($1) : $x" || echo "KO image de build chargée ($1) : $x, attendu $BUILDER_DIGEST"; } \
   || { echo "KO chargement de l image de build ($1)"; tail -n 5 /w/charger-$1.out | sed "s/^/  | /"; }'
 
 # userns.sh : lancé dans l espace utilisateur ; stockage à part, construction sous unshare --net.
 USERNS_SCRIPT='export G="--root /w/u-c --runroot /w/u-run --storage-driver overlay --cgroup-manager cgroupfs --events-backend file" PRE="unshare --net"
 echo "[userns] uid $(id -u) ; uid_map $(tr -s " " < /proc/self/uid_map | tr "\n" "/")"
+timeout 4 bash -c "echo > /dev/tcp/192.168.161.13/5000" 2> /dev/null && r=ouvert || r=ferme; echo "RESULTAT [userns] connexion vers Zot sans unshare --net : $r"
+unshare --net timeout 4 bash -c "echo > /dev/tcp/192.168.161.13/5000" 2> /dev/null && r=ouvert || r=ferme; echo "RESULTAT [userns] connexion vers Zot sous unshare --net : $r"
 bash /w/charger.sh U
 bash /w/construire.sh U1
 bash /w/construire.sh U2'
@@ -129,7 +140,10 @@ printf "%s\n" "$DF" > /w/df/Dockerfile
 echo "Dockerfile : $(sha256sum < /w/df/Dockerfile | cut -c1-64) (attendu $DF_SHA)"
 printf "%s\n" "$CONSTRUIRE" > /w/construire.sh
 # Entrées recopiées en root (les init les ont écrites en 65532, UID absent de l espace utilisateur).
-cp -r --no-preserve=ownership /w/entrees /w/e
+echo "espace /w au départ : $(df -m /w | awk "NR == 2 {print \$3 \" Mo utilisés sur \" \$2}")"
+cp -r --no-preserve=ownership /w/entrees /w/e && rm -rf /w/entrees
+printf "%s\n" "$ANALYSE" > /w/analyse.py
+echo "référence (BuildKit, voie A) :"; python3 -I /w/analyse.py /w/e/reference; rm -rf /w/e/reference
 echo "entrees : $(find /w/e/src -type f | wc -l) fichiers de source, $(find /w/e/deps -type f | wc -l) de fermeture"
 if podman build --help 2>/dev/null | grep -q -- --rewrite-timestamp; then export SDE="--source-date-epoch 0 --rewrite-timestamp"; else export SDE=""; fi
 echo "options de date : ${SDE:-absentes}"
@@ -139,6 +153,8 @@ printf "%s\n" "$USERNS_SCRIPT" > /w/userns.sh
 export G="--root /w/d-c --runroot /w/d-run --storage-driver overlay --cgroup-manager cgroupfs --events-backend file" PRE=""
 bash /w/charger.sh D
 bash /w/construire.sh D
+podman $G system reset --force > /dev/null 2>&1; rm -rf /w/d-c /w/d-run
+echo "espace /w après le retrait du stockage de D : $(df -m /w | awk "NR == 2 {print \$3 \" Mo utilisés sur \" \$2}")"
 # U1 et U2 : forme de Konflux, espace utilisateur créé par root, unshare --net autour de la construction.
 mkfifo -m 0644 /w/go
 unshare --user --mount bash -c "read x < /w/go; exec bash /w/userns.sh" &
@@ -159,8 +175,8 @@ echo "fin $(date -u +%H:%M:%S)"'
 RESTREINT='{"runAsNonRoot":true,"runAsUser":65532,"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"seccompProfile":{"type":"RuntimeDefault"}}'
 ROOT='{"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":false,"allowPrivilegeEscalation":true}'
 jq -n --arg n "$POD" --arg e "$ETIQUETTE" --arg i "$IMAGE" --arg bk "$BUILDKIT" --arg ou "$OUTILS" \
-  --arg sources "$SOURCES" --arg entrees "$ENTREES" --arg s "$MESURE" --arg c "$CONSTRUIRE" --arg ch "$CHARGER" --arg us "$USERNS_SCRIPT" --arg df "$DF" --arg dfs "$DF_SHA" \
-  --arg depot "$DEPOT" --arg commit "$COMMIT" --arg ferm "$FERMETURE" --arg web "$WEB_DIST" --arg bld "$BUILDER" \
+  --arg sources "$SOURCES" --arg entrees "$ENTREES" --arg s "$MESURE" --arg c "$CONSTRUIRE" --arg ch "$CHARGER" --arg us "$USERNS_SCRIPT" --arg an "$ANALYSE" --arg df "$DF" --arg dfs "$DF_SHA" \
+  --arg depot "$DEPOT" --arg commit "$COMMIT" --arg ferm "$FERMETURE" --arg web "$WEB_DIST" --arg bld "$BUILDER" --arg ref "$REFERENCE" --arg bldd "${BUILDER#*@}" \
   --argjson restreint "$RESTREINT" --argjson root "$ROOT" '
   {requests: {cpu: "100m", memory: "128Mi"}, limits: {cpu: "1", memory: "512Mi"}} as $petit
   | [{name: "w", mountPath: "/w"}, {name: "ca", mountPath: "/ca", readOnly: true}] as $montages
@@ -173,10 +189,10 @@ jq -n --arg n "$POD" --arg e "$ETIQUETTE" --arg i "$IMAGE" --arg bk "$BUILDKIT" 
        {name: "sources", image: $bk, command: ["sh", "-c", $sources], env: [{name: "DEPOT", value: $depot}, {name: "COMMIT", value: $commit}],
         securityContext: $restreint, resources: $petit, volumeMounts: $montages},
        {name: "entrees", image: $ou, command: ["sh", "-c", $entrees],
-        env: [{name: "FERMETURE", value: $ferm}, {name: "WEB_DIST", value: $web}, {name: "BUILDER", value: $bld}],
+        env: [{name: "FERMETURE", value: $ferm}, {name: "WEB_DIST", value: $web}, {name: "BUILDER", value: $bld}, {name: "REFERENCE", value: $ref}],
         securityContext: $restreint, resources: $petit, volumeMounts: $montages}],
      containers: [{name: "essai", image: $i, command: ["bash", "-c", $s],
-       env: [{name: "DF", value: $df}, {name: "DF_SHA", value: $dfs}, {name: "CONSTRUIRE", value: $c}, {name: "CHARGER", value: $ch}, {name: "USERNS_SCRIPT", value: $us}],
+       env: [{name: "DF", value: $df}, {name: "DF_SHA", value: $dfs}, {name: "CONSTRUIRE", value: $c}, {name: "CHARGER", value: $ch}, {name: "USERNS_SCRIPT", value: $us}, {name: "ANALYSE", value: $an}, {name: "BUILDER_DIGEST", value: $bldd}],
        securityContext: $root, volumeMounts: $montages,
        resources: {requests: {cpu: "2", memory: "1Gi"}, limits: {cpu: "2", memory: "6Gi"}}}]}}' > "$T/$POD.json"
 
