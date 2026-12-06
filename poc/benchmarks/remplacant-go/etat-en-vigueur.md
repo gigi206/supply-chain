@@ -139,3 +139,5 @@ ne sont pas touchés (hors de ce dossier). Détail et mesures : [j1-verdicts.md]
   téléchargement, la façon dont les scripts sont bloqués (Hermeto, puis la mesure), ce que closure contrôle encore contre le
   verrou, et N là où rien n'est mesuré. Le refus d'un type, ou son maintien au téléchargement par closure, se décidera d'après
   ce tableau. Les chapitres validés restent en place jusque-là.
+
+Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md](cadrage-binaires-origine.md). Il corrige « pour chaque type » : generic n'a pas de binaire d'origine, et rpm et deb restent à trancher.

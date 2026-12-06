@@ -475,3 +475,15 @@ Réponses du propriétaire, relevées à 21:43:33Z. Le détail et les mots cité
   préciser** (phase visée, sens de « script »). Aucune règle ni aucun code ne change d'ici là.
 
 Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-06T22:23:02Z : vrais binaires d'origine, aussi au téléchargement
+
+**Décisions du propriétaire** : « Aussi au téléchargement », en réponse à « Où veux-tu les vrais binaires ? ». Pour les
+scripts : « hermeto applique dejà ce principe, tu peux regarder son travail ».
+
+**Effet** : la règle « aucun gestionnaire de paquets exécuté » cède au-delà de yarn 2+. Le vrai binaire télécharge. Aucun code
+d'un paquet ni du projet ne s'exécute pendant le téléchargement. closure garde ses portes avant le binaire, contrôle chaque
+fichier contre le verrou et écrit le SBOM. Hermeto est le plancher, pas le plafond : il ne lance l'outil d'origine que pour
+gomod, yarn 1, yarn 2+ et cargo. Cadrage général à sec, avec le tableau par type, les points durs et trois décisions ouvertes
+(types sans binaire, registre de yarn 2+, forme de sortie) : `poc/benchmarks/remplacant-go/cadrage-binaires-origine.md`.
+Aucun code ne change avant un chapitre cadré par type. Statut inchangé : **Proposé**.
