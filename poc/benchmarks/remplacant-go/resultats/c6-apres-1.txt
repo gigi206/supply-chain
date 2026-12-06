@@ -1,0 +1,106 @@
+début 2026-12-06T17:06:04Z, binaire 64714372, Hermeto hermeto 0.64.0
+== defaut : {"type": "generic", "lockfile": "artifacts.lock.yaml"}
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/a.tgz
+facade : code 0 
+   deps : deps/files/a.tgz:3730 deps/generic/a.tgz:3730 
+hermeto : code 0 
+   deps : deps/generic/a.tgz:3730 
+== autre-nom : {"type": "generic", "lockfile": "outils.lock.yaml"}
+closure : code 0 ; 1 files, 18871 bytes, 1 components, 0 edges, 0 refused
+   fichier files/b.jar
+facade : code 0 
+   deps : deps/files/b.jar:18871 deps/generic/b.jar:18871 
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== silencieux : {"type": "generic", "lockfile": "outils.lock.yaml"}
+closure : code 0 ; 1 files, 18871 bytes, 1 components, 0 edges, 0 refused
+   fichier files/b.jar
+facade : code 0 
+   deps : deps/files/b.jar:18871 deps/generic/b.jar:18871 
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== point : {"type": "generic", "lockfile": "./outils.lock.yaml"}
+closure : code 0 ; 1 files, 18871 bytes, 1 components, 0 edges, 0 refused
+   fichier files/b.jar
+facade : code 0 
+   deps : deps/files/b.jar:18871 deps/generic/b.jar:18871 
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== sous-dossier : {"type": "generic", "lockfile": "lock/outils.lock.yaml"}
+closure : code 0 ; 1 files, 18871 bytes, 1 components, 0 edges, 0 refused
+   fichier files/b.jar
+facade : code 0 
+   deps : deps/files/b.jar:18871 deps/generic/b.jar:18871 
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== chemin-paquet : {"type": "generic", "path": "sous", "lockfile": "outils.lock.yaml"}
+closure : code 0 ; 1 files, 18871 bytes, 1 components, 0 edges, 0 refused
+   fichier files/b.jar
+facade : code 0 
+   deps : deps/files/b.jar:18871 deps/generic/b.jar:18871 
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== remonte : {"type": "generic", "path": "sous", "lockfile": "../outils.lock.yaml"}
+closure : code 1 ; REFUSED: lockfile outside its package directory: '../outils.lock.yaml'
+facade : code 4 2026-12-06 17:06:14 ERROR input: generic: lockfile outside its package directory: '../outils.lock.yaml'
+hermeto : code 5 2026-12-06 18:06:14,907 ERROR PackageRejected: Supplied generic lockfile path '../outils.lock.yaml' must be inside the package path 'sous'.
+== hors-racine : {"type": "generic", "lockfile": "../dehors.lock.yaml"}
+closure : code 1 ; REFUSED: lockfile outside its package directory: '../dehors.lock.yaml'
+facade : code 4 2026-12-06 17:06:14 ERROR input: generic: lockfile outside its package directory: '../dehors.lock.yaml'
+hermeto : code 3 
+== lien-dedans : {"type": "generic", "lockfile": "lien.lock.yaml"}
+closure : code 0 ; 1 files, 18871 bytes, 1 components, 0 edges, 0 refused
+   fichier files/b.jar
+facade : code 0 
+   deps : deps/files/b.jar:18871 deps/generic/b.jar:18871 
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== lien-dehors : {"type": "generic", "lockfile": "lien.lock.yaml"}
+closure : code 1 ; REFUSED: lockfile outside its package directory: 'lien.lock.yaml'
+facade : code 5 2026-12-06 17:06:16 ERROR lockfile outside its package directory: 'lien.lock.yaml'
+hermeto : code 3 
+== lien-remonte : {"type": "generic", "path": "sous", "lockfile": "lien.lock.yaml"}
+closure : code 1 ; REFUSED: lockfile outside its package directory: 'lien.lock.yaml'
+facade : code 5 2026-12-06 17:06:16 ERROR lockfile outside its package directory: 'lien.lock.yaml'
+hermeto : code 5 2026-12-06 18:06:16,820 ERROR PackageRejected: Supplied generic lockfile path 'lien.lock.yaml' must be inside the package path 'sous'.
+== nul : {"type": "generic", "lockfile": null}
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/a.tgz
+facade : code 0 
+   deps : deps/files/a.tgz:3730 deps/generic/a.tgz:3730 
+hermeto : code 0 
+   deps : deps/generic/a.tgz:3730 
+== absolu-dedans : {"type": "generic", "lockfile": "<W>/absolu-dedans/outils.lock.yaml"}
+closure : code 1 ; REFUSED: lockfile not in a plain relative form: '<W>/absolu-dedans/outils.lock.yaml'
+facade : code 4 2026-12-06 17:06:17 ERROR input: generic: lockfile not in a plain relative form: '<W>/absolu-dedans/outils.lock.yaml'
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== absolu-dehors : {"type": "generic", "lockfile": "<W>/dehors.lock.yaml"}
+closure : code 1 ; REFUSED: lockfile not in a plain relative form: '<W>/dehors.lock.yaml'
+facade : code 4 2026-12-06 17:06:18 ERROR input: generic: lockfile not in a plain relative form: '<W>/dehors.lock.yaml'
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== absent : {"type": "generic", "lockfile": "rien.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: rien.lock.yaml
+facade : code 5 2026-12-06 17:06:18 ERROR missing file: rien.lock.yaml
+hermeto : code 13 /rien.lock.yaml
+== dossier : {"type": "generic", "lockfile": "lock"}
+closure : code 1 ; REFUSED: lockfile is not a regular file: 'lock'
+facade : code 5 2026-12-06 17:06:18 ERROR lockfile is not a regular file: 'lock'
+hermeto : code 1 /lock'
+== vide : {"type": "generic", "lockfile": ""}
+closure : code 1 ; REFUSED: package: lockfile must be a non-empty relative path
+facade : code 4 2026-12-06 17:06:19 ERROR input: generic: lockfile must be a non-empty relative path
+hermeto : code 1 
+== non-chaine : {"type": "generic", "lockfile": 3}
+closure : code 1 ; REFUSED: package: lockfile must be a non-empty relative path
+facade : code 4 2026-12-06 17:06:20 ERROR input: generic: lockfile must be a non-empty relative path
+hermeto : code 4 2026-12-06 18:06:20,351 ERROR InvalidInput: 1 validation error for user input\npackages -> 0 -> generic -> lockfile\n  Input is not a valid path for <class 'pathlib._local.Path'>
+== deux-paquets : {"type": "generic", "lockfile": "a.lock.yaml"}, {"type": "generic", "lockfile": "b.lock.yaml"}
+closure : code 0 ; 2 files, 22601 bytes, 2 components, 0 edges, 0 refused
+   fichier files/a.tgz
+   fichier files/b.jar
+facade : code 4 2026-12-06 17:06:20 ERROR input: generic at . given twice with different options
+hermeto : code 4 2026-12-06 18:06:20,870 ERROR InvalidInput: 1 validation error for user input\npackages\n  Value error, conflict by ('generic', PosixPath('.')): type='generic' path=PosixPath('.') lockfile=PosixPath('a.lock.yaml') X type
+fin 2026-12-06T17:06:20Z

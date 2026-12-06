@@ -130,6 +130,12 @@ func Merge(es []Entry) []Entry {
 			scopes[c] = here
 		}
 	}
+	// the backends of every copy of an entry are kept (chapter C2): the same package found by two package managers
+	backends := map[string][]string{}
+	for _, e := range es {
+		k := coordKey(e) + "\x00" + e.Source + "\x00" + optKey(e.URL) + "\x00" + e.Hashes.Key()
+		backends[k] = append(backends[k], e.Backends...)
+	}
 	var r []Entry
 	seen := map[string]bool{}
 	for _, e := range es {
@@ -147,6 +153,9 @@ func Merge(es []Entry) []Entry {
 		k := c + "\x00" + e.Source + "\x00" + optKey(e.URL) + "\x00" + e.Hashes.Key()
 		if !seen[k] {
 			seen[k] = true
+			if len(backends[k]) > 0 {
+				e.Backends = SortedSet(backends[k])
+			}
 			r = append(r, e)
 		}
 	}

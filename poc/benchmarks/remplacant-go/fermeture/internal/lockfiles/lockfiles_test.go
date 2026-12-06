@@ -224,3 +224,105 @@ func TestDebLock(t *testing.T) {
 		}
 	}
 }
+
+// TestGenericLockfileKey: the "lockfile" key of a generic package (chapter C6, cadrage-c6-c2.md L9): followed, relative to the
+// package directory, plain segments, confined to the package directory (links followed), a regular file; null stands for the
+// default, an empty string, a number and an absolute path are refused. Each refusal is a witness of its check.
+func TestGenericLockfileKey(t *testing.T) {
+	art := func(n string) string {
+		return "metadata:\n  version: \"1.0\"\nartifacts:\n  - download_url: https://example.org/" + n +
+			"\n    checksum: \"sha256:" + strings.Repeat("a", 64) + "\"\n"
+	}
+	root := project(t, map[string]string{
+		"p/artifacts.lock.yaml":      art("a.tgz"),
+		"p/outils.lock.yaml":         art("b.jar"),
+		"p/lock/outils.lock.yaml":    art("c.bin"),
+		"p/lock/README":              "",
+		"hors.lock.yaml":             art("d.bin"),
+		"p/a b.lock.yaml":            art("e.bin"),
+		"autre/outils.lock.yaml":     art("f.bin"),
+		"p/sous/vide/README":         "",
+		"p/sous/artifacts.lock.yaml": art("g.bin"),
+	})
+	for n, to := range map[string]string{"p/lien.lock.yaml": "outils.lock.yaml", "p/sort.lock.yaml": "../hors.lock.yaml",
+		"p/dehors.lock.yaml": "/etc/hostname"} {
+		if err := os.Symlink(to, filepath.Join(root, n)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	name := func(o Options) (string, error) {
+		l, err := Readers["generic"](root, "p", o)
+		if err != nil {
+			return "", err
+		}
+		if len(l.Entries) != 1 {
+			t.Fatalf("%v: %d entries", o, len(l.Entries))
+		}
+		return l.Entries[0].Name, nil
+	}
+	for k, want := range map[string]string{"": "a.tgz", "artifacts.lock.yaml": "a.tgz", "outils.lock.yaml": "b.jar",
+		"./outils.lock.yaml": "b.jar", "lock/outils.lock.yaml": "c.bin", "lock/../outils.lock.yaml": "b.jar",
+		"lien.lock.yaml": "b.jar", "sous/artifacts.lock.yaml": "g.bin"} {
+		if n, err := name(Options{Lockfile: k}); err != nil || n != want {
+			t.Errorf("lockfile %q: %q %v, %q expected", k, n, err, want)
+		}
+		if fs, err := GenericNames(root, "p", Options{Lockfile: k}); err != nil || len(fs) != 1 || fs[0].Name != want {
+			t.Errorf("GenericNames, lockfile %q: %v %v", k, fs, err)
+		}
+	}
+	for k, want := range map[string]string{
+		"../hors.lock.yaml":                       "outside its package directory",
+		"../autre/outils.lock.yaml":               "outside its package directory",
+		"sort.lock.yaml":                          "outside its package directory",
+		"dehors.lock.yaml":                        "outside its package directory",
+		filepath.Join(root, "p/outils.lock.yaml"): "plain relative form",
+		"a b.lock.yaml":                           "plain relative form",
+		"lock//outils.lock.yaml":                  "plain relative form",
+		"rien.lock.yaml":                          "missing file: rien.lock.yaml",
+		"lock":                                    "not a regular file",
+		"sous/vide":                               "not a regular file",
+	} {
+		if _, err := name(Options{Lockfile: k}); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("lockfile %q: %v, %q expected", k, err, want)
+		}
+		if _, err := GenericNames(root, "p", Options{Lockfile: k}); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("GenericNames, lockfile %q: %v, %q expected", k, err, want)
+		}
+	}
+	// the refusal texts name the lockfile read, the default one unchanged
+	if _, err := Readers["generic"](project(t, map[string]string{"x.yaml": "metadata:\n  version: \"1.0\"\n"}), ".", Options{Lockfile: "x.yaml"}); err == nil || err.Error() != "x.yaml: missing or unreadable artifacts list" {
+		t.Errorf("x.yaml: %v", err)
+	}
+	if _, err := Readers["generic"](project(t, map[string]string{"artifacts.lock.yaml": "metadata:\n  version: \"1.0\"\n"}), ".", Options{}); err == nil || err.Error() != "artifacts.lock.yaml: missing or unreadable artifacts list" {
+		t.Errorf("default: %v", err)
+	}
+	// the key in the list of packages: null is the default, an empty string or a number is refused, other types ignore it
+	for in, want := range map[string]string{
+		`[{"type": "generic", "lockfile": "outils.lock.yaml"}]`: "outils.lock.yaml",
+		`[{"type": "generic", "lockfile": null}]`:               "",
+		`[{"type": "generic"}]`:                                 "",
+		`[{"type": "npm", "lockfile": 3}]`:                      "",
+	} {
+		if ps, err := ReadPackages(in); err != nil || ps[0].Options.Lockfile != want {
+			t.Errorf("%s: %v %v", in, ps, err)
+		}
+	}
+	for _, in := range []string{`[{"type": "generic", "lockfile": ""}]`, `[{"type": "generic", "lockfile": 3}]`} {
+		if _, err := ReadPackages(in); err == nil || !strings.Contains(err.Error(), "lockfile must be a non-empty relative path") {
+			t.Errorf("%s: %v", in, err)
+		}
+	}
+}
+
+// TestHermetoBackend: the Hermeto backend of each package type (chapter C2), yarn-classic for a yarn.lock v1.
+func TestHermetoBackend(t *testing.T) {
+	root := project(t, map[string]string{"v1/yarn.lock": "# yarn lockfile v1\n", "berry/yarn.lock": "__metadata:\n  version: 8\n"})
+	for _, c := range [][3]string{{"npm", ".", "npm"}, {"pnpm", ".", "pnpm"}, {"generic", ".", "generic"}, {"maven", ".", "x-maven"},
+		{"x-maven", ".", "x-maven"}, {"uv", ".", "x-uv"}, {"pip", ".", "pip"}, {"gomod", ".", "gomod"}, {"rpm", ".", "rpm"},
+		{"cargo", ".", "cargo"}, {"bundler", ".", "bundler"}, {"yarn", "v1", "yarn-classic"}, {"yarn", "berry", "yarn"},
+		{"composer", ".", ""}, {"deb", ".", ""}} {
+		if b := HermetoBackend(root, c[1], c[0]); b != c[2] {
+			t.Errorf("%s at %s: %q, %q expected", c[0], c[1], b, c[2])
+		}
+	}
+}

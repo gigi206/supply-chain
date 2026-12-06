@@ -192,8 +192,17 @@ func ParseInput(pkg, source string) (*Request, error) {
 				p.Add("workspaces", v)
 			}
 		case "generic":
-			if v, ok := o.Lookup("lockfile"); ok && v != "artifacts.lock.yaml" {
-				return nil, fail(codeUnsupported, "generic: only the default lockfile (artifacts.lock.yaml) is read")
+			// the "lockfile" key is followed as Hermeto does (chapter C6, cadrage-c6-c2.md): its form is checked here (code 4),
+			// its place and the file by the reader before anything is fetched (code 5); null stands for the default
+			if v, ok := o.Lookup("lockfile"); ok && v != nil {
+				s, ok := v.(string)
+				if !ok || s == "" {
+					return nil, fail(codeInvalid, "input: generic: lockfile must be a non-empty relative path")
+				}
+				if err := lockfiles.CheckLockfileForm(s); err != nil {
+					return nil, fail(codeInvalid, "input: generic: %v", err)
+				}
+				p.Add("lockfile", s)
 			}
 		case "rpm":
 			switch o.Get("include_summary_in_sbom") {

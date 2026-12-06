@@ -85,13 +85,20 @@ bash "$BANC/generic_etendu.sh" "$D/bin/closure" "$HOME/.cache/supply-chain-poc/o
 bash "$BANC/c13_ordre.sh" "$D/bin/closure" 4 "$D/c13-ordre" 2>&1 | tee "$D/c13-ordre.txt"
 # C14 : sous-dossiers de filename (closure, façade, Hermeto 0.64.0), cadrage-c14.md
 bash "$BANC/c14_sous_dossiers.sh" "$D/bin/closure" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" "$D/c14-sous-dossiers" 2>&1 | tee "$D/c14-sous-dossiers.txt"
+# C6 + C2 : clé lockfile d'un paquet generic (closure, façade, Hermeto 0.64.0), annotations backend (façade, Hermeto), cadrage-c6-c2.md
+bash "$BANC/c6_lockfile.sh" "$D/bin/closure" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" "$D/c6-lockfile" 2>&1 | sed -E 's/20[0-9]{2}-[0-9]{2}-[0-9]{2} [0-9:,]+ //' | tee "$D/c6-lockfile.txt"
+bash "$BANC/c2_backends.sh" "$D/bin/closure" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" "$D/c2-backends" 2>&1 | sed -E 's/@[0-9a-f]{40}/@<commit>/g; s/20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9:]+Z/<date>/g' | tee "$D/c2-backends.txt"
 # SPDX et CycloneDX de toutes les sorties (C14 : celles du banc des sous-dossiers, closure et façade, cadrage-c14.md K12)
-python3 -I "$BANC/spdx_controle.py" "$SPDX_LISTE" "$D"/f/go-*/bom.spdx.json "$D/deb/bom.spdx.json" "$D/rpm/bom.spdx.json" "$D"/c14-sous-dossiers/out-*-closure/bom.spdx.json > "$D/spdx.txt"; tail -1 "$D/spdx.txt"
+python3 -I "$BANC/spdx_controle.py" "$SPDX_LISTE" "$D"/f/go-*/bom.spdx.json "$D/deb/bom.spdx.json" "$D/rpm/bom.spdx.json" "$D"/c14-sous-dossiers/out-*-closure/bom.spdx.json "$D"/c6-lockfile/out-*-closure/bom.spdx.json > "$D/spdx.txt"; tail -1 "$D/spdx.txt"
 n=0; k=0
-for b in "$D"/f/go-*/bom.json "$D/deb/bom.json" "$D/rpm/bom.json" "$D"/c14-sous-dossiers/out-*-closure/bom.json "$D"/c14-sous-dossiers/out-*-facade/bom.json; do
+for b in "$D"/f/go-*/bom.json "$D/deb/bom.json" "$D/rpm/bom.json" "$D"/c14-sous-dossiers/out-*-closure/bom.json "$D"/c14-sous-dossiers/out-*-facade/bom.json \
+  "$D"/c6-lockfile/out-*-closure/bom.json "$D"/c6-lockfile/out-*-facade/bom.json "$D/c2-backends/out-facade-cyclonedx/bom.json"; do
   [ -f "$b" ] || continue
   n=$((n + 1))
   docker run --rm --network none -v "$(dirname "$b"):/b:ro" cyclonedx/cyclonedx-cli:latest validate --input-file /b/bom.json --input-format json --input-version v1_6 --fail-on-errors > /dev/null 2>&1 && k=$((k + 1)) || echo "CycloneDX invalide : $b"
 done
 echo "CycloneDX 1.6 (cyclonedx-cli 0.33.1) : $k valides sur $n" | tee "$D/cyclonedx.txt"
+# C2 : annotations backend de tous les SBOM du rejeu (cadrage-c6-c2.md L6, L7) ; lignes des scénarios Konflux et des façades yarn 1
+bash "$BANC/c2_annotations.sh" "$D" > "$D/c2-annotations.txt"
+grep -E '^\./konflux/|file-racine/yarn1-ok/facade/' "$D/c2-annotations.txt"
 echo "fin $(date -u +%FT%TZ)"

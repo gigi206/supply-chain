@@ -58,3 +58,19 @@ func TestWithinRefusesParentEscapes(t *testing.T) {
 		t.Fatalf("inner path refused: %v", err)
 	}
 }
+
+// TestMergeKeepsBackends: the merge keeps the union of the backends of every copy of an entry (chapter C2).
+func TestMergeKeepsBackends(t *testing.T) {
+	a, _ := NewEntry("npm", "x", "1.0.0", "registry", Opts{URL: S("https://r/x.tgz"), Hashes: Digests{{"sha512", "aa"}}})
+	b, c := a, a
+	a.Backends, b.Backends = []string{"pnpm"}, []string{"npm"}
+	c.Hashes = Digests{{"sha512", "bb"}}
+	c.Backends = []string{"yarn"}
+	r := Merge([]Entry{a, b, c})
+	if len(r) != 2 || len(r[0].Backends) != 2 || r[0].Backends[0] != "npm" || r[0].Backends[1] != "pnpm" || len(r[1].Backends) != 1 || r[1].Backends[0] != "yarn" {
+		t.Fatalf("merge: %+v", r)
+	}
+	if r := Merge([]Entry{{Type: "npm", Name: "y", Source: "local"}}); r[0].Backends != nil {
+		t.Errorf("no backend: %v", r[0].Backends)
+	}
+}

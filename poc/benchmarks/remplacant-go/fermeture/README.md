@@ -98,7 +98,13 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
 - **fetch-deps** reads PKG as Hermeto does (bare type, object, list, `{"packages", "flags"}`; unknown keys refused), runs the
   verified closure into `O`, renames the tool's SBOMs to `closure.bom.cdx.json` and `closure.bom.spdx.json`, and writes
   `O/bom.json` in Hermeto's shape for mobster (`hermeto:found_by` marker byte for byte, empty-named SPDX root, one purl per
-  package; tool name "closure"). It writes the rpm repodata with relative locations, prepares the environment once (`env`
+  package; tool name "closure"). Each component is annotated with the Hermeto backend of the packages that gave it (chapter
+  C2, owner's choice "SPDX + CycloneDX", 06/12/2026; `../cadrage-c6-c2.md`): `npm`, `pnpm`, `yarn` or `yarn-classic`, `pip`,
+  `generic` (maven artifacts of artifacts.lock.yaml included), `experimental:x-maven`, …, sorted, one per backend; an entry
+  derived after reading (Go modules, crates, rpm) takes the backend of its purl type. In SPDX, one package annotation per
+  backend (annotator `Tool: closure:backend`); in CycloneDX, a top-level `annotations` block right after `bomFormat`, one
+  per backend with its subjects (bom-ref) sorted, annotator closure (a component, not Hermeto's organisation), timestamp
+  `SOURCE_DATE_EPOCH` or the run's time, as for the SPDX. mobster and konflux-build-cli do not read it. It writes the rpm repodata with relative locations, prepares the environment once (`env`
   without rpm, `inject` on copies of the lockfiles) and stores it in `O/.build-config.json` with the output directory
   replaced by `${output_dir}`. A binary or compressed file holding the output directory refuses the run. Generic
   artifacts, maven ones included, also get Hermeto's path, `deps/generic/<name>` (hard links), which Containerfiles read
@@ -256,6 +262,14 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   different artifacts", Hermeto refuses "Duplicate download_urls"; the read merges such lines, so one refusal may stand for
   two lines), and a path that is also the directory of another (`a` and `a/x.bin`: "path is both a file and a directory";
   Hermeto fails while writing). The hermeto front-end refuses the latter too, maven names included, instead of failing.
+- **`lockfile` key of a generic package** (chapter C6, owner's choice "C6 + C2", 06/12/2026; `../cadrage-c6-c2.md`):
+  followed by `fetch`, `read` and the hermeto front-end, where the oracle ignores it (an intended difference; before, closure
+  read `artifacts.lock.yaml` whatever the key said). The path is relative to the package directory, made of plain segments
+  (`[A-Za-z0-9._@+-]`, `.` and `..` included), must stay in the package directory once links are followed, as Hermeto checks,
+  and be a regular file; `null` stands for the default. An absolute path is refused, where Hermeto takes it as is, even
+  outside the sources; an empty string, a number, a directory are refused (Hermeto crashes on the first two). The front-end
+  refuses a faulty form at input (code 4), the rest before anything is fetched (code 5), and two generic packages at one path
+  with different lockfiles (code 4), as Hermeto does; `fetch` admits them. The supplement stays in the package directory.
 - **Characters under files/** (chapter C14, owner's choice "Tout sauf contrôle", 05/12/2026): a path under `files/` admits any
   character but control characters (Unicode Cc: tab, newline, DEL…) and invalid UTF-8, with no empty, `.` or `..` segment,
   when written and when `closure.json` is read back; `a b/x.bin`, `é/x.bin` or `x(1).bin` are written as Hermeto writes them.

@@ -196,7 +196,7 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 			}
 		}
 	}
-	bom := r.Model.HermetoCycloneDX()
+	bom := r.Model.HermetoCycloneDX(opts.Date)
 	if sbomType == "spdx" {
 		bom = r.Model.HermetoSPDX(opts.Date)
 	}
@@ -435,7 +435,7 @@ func genericNames(source string, pkgs []lockfiles.Package) (map[string]string, e
 		if p.Type != "generic" {
 			continue
 		}
-		fs, err := lockfiles.GenericNames(source, p.Path)
+		fs, err := lockfiles.GenericNames(source, p.Path, p.Options)
 		if err != nil {
 			continue
 		}

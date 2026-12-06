@@ -14,6 +14,28 @@ import (
 
 var reYarnBerry = regexp.MustCompile(`(?m)^__metadata:`)
 
+// HermetoBackend gives the name of the Hermeto 0.64.0 backend that reads a package of this type, "" for a type Hermeto does
+// not read (chapter C2, cadrage-c6-c2.md; create_backend_annotation of each backend, read): the type itself, x-maven and x-uv
+// for maven-lockfile and uv, yarn-classic for a yarn.lock v1 and yarn for yarn 2 and later (same choice as the reader).
+func HermetoBackend(root, sub, typ string) string {
+	switch typ {
+	case "npm", "pnpm", "bundler", "cargo", "gomod", "pip", "rpm", "generic":
+		return typ
+	case "maven", "x-maven":
+		return "x-maven"
+	case "uv", "x-uv":
+		return "x-uv"
+	case "yarn":
+		if d, err := common.Within(root, sub); err == nil {
+			if t, err := common.Text(filepath.Join(d, "yarn.lock")); err == nil && !reYarnBerry.MatchString(t) {
+				return "yarn-classic"
+			}
+		}
+		return "yarn"
+	}
+	return ""
+}
+
 // yarn chooses yarn 1 or yarn 2 and later according to the lockfile.
 func yarn(root, sub string, o Options) (LockData, error) {
 	d, err := common.Within(root, sub)

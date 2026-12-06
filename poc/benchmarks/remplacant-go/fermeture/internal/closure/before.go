@@ -62,6 +62,12 @@ func Read(src string, packages []lockfiles.Package) (Parsed, error) {
 			}
 			es = append(es, d...)
 		}
+		// the Hermeto backend of the package, kept by the merge (union) for the facade's annotation (chapter C2)
+		if b := lockfiles.HermetoBackend(src, pk.Path, pk.Type); b != "" {
+			for i := range es {
+				es[i].Backends = []string{b}
+			}
+		}
 		if pk.Type == "npm" {
 			for _, e := range es {
 				flats[common.MergeKey(e)] = true

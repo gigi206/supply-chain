@@ -17,6 +17,7 @@ type Options struct {
 	Tree                   map[string]string
 	AWorkspaces            bool
 	AReqFiles, AReqBuild   bool
+	Lockfile               string // generic: the "lockfile" key, "" for the default artifacts.lock.yaml (chapter C6)
 }
 
 // Edge scopes. Unknown: the lockfile does not state it.

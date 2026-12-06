@@ -1,0 +1,12 @@
+début 2026-12-06T17:06:44Z, avant 96c7d6fd, après 64714372
+c2 avant : code 0 ; 3 files, 26331 bytes, 5 components, 6 edges, 0 refused
+c2 apres : code 0 ; 3 files, 26331 bytes, 5 components, 6 edges, 0 refused
+OK c2 : closure.json identique
+OK c2 : bom.json identique
+OK c2 : bom.spdx.json identique
+e2e avant : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+e2e apres : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+OK e2e : closure.json identique
+OK e2e : bom.json identique
+OK e2e : bom.spdx.json identique
+fin 2026-12-06T17:06:45Z

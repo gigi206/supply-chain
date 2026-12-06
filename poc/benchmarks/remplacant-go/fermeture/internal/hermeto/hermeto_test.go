@@ -419,3 +419,38 @@ func TestGenericNames(t *testing.T) {
 		t.Errorf("refused lockfile: %v %v", m, err)
 	}
 }
+
+// TestParseInputLockfile: the "lockfile" key of a generic package is followed (chapter C6, cadrage-c6-c2.md L3, L9): its form
+// is refused at input (code 4), null is the default, two generic packages at one path with different lockfiles are refused
+// as Hermeto does.
+func TestParseInputLockfile(t *testing.T) {
+	src := t.TempDir()
+	if err := os.Mkdir(filepath.Join(src, "sous"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for in, want := range map[string]string{
+		`{"type": "generic", "lockfile": "outils.lock.yaml"}`:                              "outils.lock.yaml",
+		`{"type": "generic", "path": "sous", "lockfile": "lock/../a.yaml"}`:                "lock/../a.yaml",
+		`{"type": "generic", "lockfile": null}`:                                            "",
+		`{"type": "generic", "lockfile": "artifacts.lock.yaml"}`:                           "artifacts.lock.yaml",
+		`[{"type": "generic"}, {"type": "generic", "path": "sous", "lockfile": "b.yaml"}]`: "",
+	} {
+		r, err := ParseInput(in, src)
+		if err != nil || r.Packages[0].Options.Lockfile != want {
+			t.Errorf("%s: %v %v, %q expected", in, r, err, want)
+		}
+	}
+	for _, in := range []string{
+		`{"type": "generic", "lockfile": ""}`,
+		`{"type": "generic", "lockfile": 3}`,
+		`{"type": "generic", "lockfile": "/abs/artifacts.lock.yaml"}`,
+		`{"type": "generic", "lockfile": "../outils.lock.yaml"}`,
+		`{"type": "generic", "path": "sous", "lockfile": "a/../../x.yaml"}`,
+		`{"type": "generic", "lockfile": "a b.yaml"}`,
+		`[{"type": "generic", "lockfile": "a.yaml"}, {"type": "generic", "lockfile": "b.yaml"}]`,
+	} {
+		if _, err := ParseInput(in, src); code(err) != codeInvalid {
+			t.Errorf("%s: code %d (%v), %d expected", in, code(err), err, codeInvalid)
+		}
+	}
+}

@@ -1,6 +1,7 @@
 package lockfiles
 
 import (
+	"os"
 	"path"
 	"path/filepath"
 	"regexp"
@@ -871,12 +872,63 @@ func maven(root, sub string, _ Options) (LockData, error) {
 
 // --- miscellaneous files (artifacts.lock.yaml, the list re-read from Hermeto) ---
 
-func files(root, sub string, _ Options) (LockData, error) {
+// DefaultGenericLockfile is the lockfile of a generic package without the "lockfile" key.
+const DefaultGenericLockfile = "artifacts.lock.yaml"
+
+// rePlainSegment: one segment of a plain relative path ("." and ".." included), as for the paths of file and local entries.
+var rePlainSegment = regexp.MustCompile(`^[A-Za-z0-9._@+-]+$`)
+
+// CheckLockfileForm checks the form of the "lockfile" key of a generic package (chapter C6, cadrage-c6-c2.md): a non-empty
+// relative path of plain segments, which does not leave the package directory as written. Hermeto 0.64.0 takes any name and an
+// absolute path as is, even outside the sources (measured on 06/12/2026, resultats/c6-avant-1.txt); the oracle does not know
+// the key.
+func CheckLockfileForm(name string) error {
+	for _, s := range strings.Split(name, "/") {
+		if !rePlainSegment.MatchString(s) {
+			return refusals("lockfile not in a plain relative form: %s", repr(name))
+		}
+	}
+	if c := path.Clean(name); c == ".." || strings.HasPrefix(c, "../") {
+		return refusals("lockfile outside its package directory: %s", repr(name))
+	}
+	return nil
+}
+
+// genericLockfile gives the path of the generic lockfile of a package and its name as given. Without the key, the package's
+// artifacts.lock.yaml, as before. With it: the form above, then, taken from the package directory with links followed, the
+// file must stay in that directory, as Hermeto checks (generic/main.py l. 48-70; a link leaving the package is refused there
+// too, measured), and be a regular file.
+func genericLockfile(root, sub string, o Options) (string, string, error) {
 	base, err := common.Within(root, sub)
+	if err != nil {
+		return "", "", err
+	}
+	name := o.Lockfile
+	if name == "" {
+		return filepath.Join(base, DefaultGenericLockfile), DefaultGenericLockfile, nil
+	}
+	if err := CheckLockfileForm(name); err != nil {
+		return "", "", err
+	}
+	f, err := common.Within(root, common.Join(sub, name))
+	if err != nil || f != base && !strings.HasPrefix(f, base+"/") {
+		return "", "", refusals("lockfile outside its package directory: %s", repr(name))
+	}
+	if !common.IsRegularFile(f) {
+		if _, err := os.Lstat(f); err == nil {
+			return "", "", refusals("lockfile is not a regular file: %s", repr(name))
+		}
+		return "", "", refusals("missing file: %s", name)
+	}
+	return f, name, nil
+}
+
+func files(root, sub string, o Options) (LockData, error) {
+	f, name, err := genericLockfile(root, sub, o)
 	if err != nil {
 		return LockData{}, err
 	}
-	t, err := common.Text(filepath.Join(base, "artifacts.lock.yaml"))
+	t, err := common.Text(f)
 	if err != nil {
 		return LockData{}, err
 	}
@@ -884,7 +936,7 @@ func files(root, sub string, _ Options) (LockData, error) {
 	if err != nil {
 		return LockData{}, err
 	}
-	d, err := common.IsDict(v, "artifacts.lock.yaml")
+	d, err := common.IsDict(v, name)
 	if err != nil {
 		return LockData{}, err
 	}
@@ -898,19 +950,19 @@ func files(root, sub string, _ Options) (LockData, error) {
 	case ExtendedGeneric:
 		// closure-1.0: Hermeto's model (without auth) plus the declared identity, every key checked
 		strict = true
-		if err := onlyKeys(d, "artifacts.lock.yaml", "metadata", "artifacts"); err != nil {
+		if err := onlyKeys(d, name, "metadata", "artifacts"); err != nil {
 			return LockData{}, err
 		}
 		if err := onlyKeys(meta, "metadata", "version"); err != nil {
 			return LockData{}, err
 		}
 	default:
-		return LockData{}, refusals("artifacts.lock.yaml of unexpected version")
+		return LockData{}, refusals("%s of unexpected version", name)
 	}
 	// artifacts is required and a list, as in Hermeto's model ("Field required"): a misspelt key no longer gives an empty
 	// closure (cadrage-generic.md, volet 3; the oracle reads an empty list)
 	if _, ok := d.Get("artifacts").([]any); !ok {
-		return LockData{}, refusals(missingArtifacts)
+		return LockData{}, refusals("%s%s", name, missingArtifacts)
 	}
 	var r []common.Entry
 	arts, err := iterOr(d.Get("artifacts"), "artifacts")
@@ -938,13 +990,13 @@ type GenericFile struct {
 }
 
 // GenericNames lists the artifacts of the generic lockfile of a package with their Hermeto name, for the hermeto facade.
-// The lockfile is read by the same reader; the names are not checked here.
-func GenericNames(root, sub string) ([]GenericFile, error) {
-	base, err := common.Within(root, sub)
+// The lockfile is found and read as by the reader; the names are not checked here.
+func GenericNames(root, sub string, o Options) ([]GenericFile, error) {
+	f, name, err := genericLockfile(root, sub, o)
 	if err != nil {
 		return nil, err
 	}
-	t, err := common.Text(filepath.Join(base, "artifacts.lock.yaml"))
+	t, err := common.Text(f)
 	if err != nil {
 		return nil, err
 	}
@@ -952,7 +1004,7 @@ func GenericNames(root, sub string) ([]GenericFile, error) {
 	if err != nil {
 		return nil, err
 	}
-	d, err := common.IsDict(v, "artifacts.lock.yaml")
+	d, err := common.IsDict(v, name)
 	if err != nil {
 		return nil, err
 	}
@@ -988,7 +1040,7 @@ func GenericNames(root, sub string) ([]GenericFile, error) {
 	return r, nil
 }
 
-const missingArtifacts = "artifacts.lock.yaml: missing or unreadable artifacts list"
+const missingArtifacts = ": missing or unreadable artifacts list"
 
 // ExtendedGeneric is the metadata.version of the extended generic lockfile: Hermeto refuses it (unknown version), so a
 // lockfile that declares an identity is never read by Hermeto without it.

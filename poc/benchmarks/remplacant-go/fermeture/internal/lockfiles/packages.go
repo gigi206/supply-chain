@@ -66,6 +66,15 @@ func ReadPackages(t string) ([]Package, error) {
 		if p.Options.Workspaces, p.Options.AWorkspaces, err = lst("workspaces"); err != nil {
 			return nil, err
 		}
+		// generic: the "lockfile" key (chapter C6, cadrage-c6-c2.md); null stands for the default, as in Hermeto's model; an
+		// empty string does not (Hermeto crashes on it); its form and place are checked by the reader (genericLockfile)
+		if t == "generic" && o.A("lockfile") && o.Get("lockfile") != nil {
+			s, ok := o.Get("lockfile").(string)
+			if !ok || s == "" {
+				return nil, refusals("package: lockfile must be a non-empty relative path")
+			}
+			p.Options.Lockfile = s
+		}
 		if a, ok := o.Get("tree").(*value.Object); ok {
 			p.Options.Tree = map[string]string{}
 			for _, k := range a.Keys() {

@@ -40,6 +40,29 @@ func backendOf(purl string) string {
 	return t
 }
 
+// backendTexts gives the texts of Hermeto's backend annotations of a component, sorted (models/sbom.py l. 985-1007): one per
+// backend that found it, "experimental:" before the name of an x- backend (l. 240-260); a component without a known backend
+// (entries derived after reading: Go modules, crates, rpm, …) takes the backend of its purl type, as before chapter C2.
+func backendTexts(c *Component) []string {
+	bs := c.Backends
+	if len(bs) == 0 {
+		bs = []string{backendOf(c.Purl)}
+	}
+	seen := map[string]bool{}
+	var r []string
+	for _, b := range bs {
+		if strings.HasPrefix(b, "x-") {
+			b = "experimental:" + b
+		}
+		if t := "hermeto:backend:" + b; !seen[t] {
+			seen[t] = true
+			r = append(r, t)
+		}
+	}
+	sort.Strings(r)
+	return r
+}
+
 func isRPM(purl string) bool { return strings.HasPrefix(purl, "pkg:rpm/") }
 
 // hermetoProps returns the component's properties with hermeto:found_by first, sorted like Hermeto by (name, value).
@@ -54,8 +77,10 @@ func hermetoProps(c *Component) [][2]string {
 	return l
 }
 
-// HermetoCycloneDX writes the SBOM as CycloneDX 1.6 in the shape of Hermeto's bom.json.
-func (m *Model) HermetoCycloneDX() []byte {
+// HermetoCycloneDX writes the SBOM as CycloneDX 1.6 in the shape of Hermeto's bom.json. Like Hermeto's, it carries one
+// top-level annotation per backend (chapter C2), right after bomFormat and absent when empty; the annotator is closure (a
+// component) and not Hermeto's organisation, the timestamp is date (SOURCE_DATE_EPOCH, as for the SPDX).
+func (m *Model) HermetoCycloneDX(date time.Time) []byte {
 	comps := []any{}
 	rpmRefs := map[string]bool{}
 	for _, c := range m.Components {
@@ -94,9 +119,32 @@ func (m *Model) HermetoCycloneDX() []byte {
 		}
 		comps = append(comps, o)
 	}
-	b := value.Of("bomFormat", "CycloneDX", "components", comps,
-		"metadata", value.Of("tools", value.Of("components", []any{value.Of("type", "application", "name", "closure")})),
-		"specVersion", "1.6", "version", 1)
+	subjects := map[string][]string{}
+	for _, c := range m.Components {
+		for _, t := range backendTexts(c) {
+			subjects[t] = append(subjects[t], c.Ref)
+		}
+	}
+	b := value.Of("bomFormat", "CycloneDX")
+	if len(subjects) > 0 {
+		texts := make([]string, 0, len(subjects))
+		for t := range subjects {
+			texts = append(texts, t)
+		}
+		sort.Strings(texts)
+		var notes []any
+		for _, t := range texts {
+			s := subjects[t]
+			sort.Strings(s)
+			notes = append(notes, value.Of("subjects", s, "annotator", value.Of("component", value.Of("type", "application", "name", "closure")),
+				"timestamp", date.UTC().Format("2006-01-02T15:04:05Z"), "text", t))
+		}
+		b.Add("annotations", notes)
+	}
+	b.Add("components", comps)
+	b.Add("metadata", value.Of("tools", value.Of("components", []any{value.Of("type", "application", "name", "closure")})))
+	b.Add("specVersion", "1.6")
+	b.Add("version", 1)
 	dep := map[string][]string{}
 	for _, l := range m.Links {
 		if l.From == "" || rpmRefs[l.From] || rpmRefs[l.To] {
@@ -139,8 +187,11 @@ func (m *Model) HermetoSPDX(date time.Time) []byte {
 		"downloadLocation", "NOASSERTION")}
 	rels := []any{value.Of("spdxElementId", "SPDXRef-DOCUMENT", "relationshipType", "DESCRIBES", "relatedSpdxElement", root)}
 	for _, c := range m.Components {
-		notes := []any{value.Of("annotator", "Tool: closure:backend", "annotationDate", when, "annotationType", "OTHER",
-			"comment", "hermeto:backend:"+backendOf(c.Purl))}
+		var notes []any
+		for _, t := range backendTexts(c) {
+			notes = append(notes, value.Of("annotator", "Tool: closure:backend", "annotationDate", when, "annotationType", "OTHER",
+				"comment", t))
+		}
 		for _, p := range hermetoProps(c) {
 			notes = append(notes, value.Of("annotator", "Tool: closure:jsonencoded", "annotationDate", when, "annotationType", "OTHER",
 				"comment", string(jsonstrict.Marshal(value.Of("name", p[0], "value", p[1]), jsonstrict.Options{}))))

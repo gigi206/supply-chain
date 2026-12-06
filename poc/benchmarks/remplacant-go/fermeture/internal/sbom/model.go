@@ -41,6 +41,7 @@ type Component struct {
 	URL                      string
 	Licenses                 []string
 	CPE                      string   // declared (generic closure-1.0)
+	Backends                 []string // Hermeto backends that found it, sorted (hermeto facade annotation, chapter C2); empty: unknown
 	Scope                    string   // required | optional | excluded | "" (not stated)
 	Proxy                    []string // registry proxies it was fetched through (Hermeto's bom.json mark only), sorted
 	node                     lockfiles.Node
@@ -148,6 +149,7 @@ func Assemble(d Data) (*Model, error) {
 		hashes map[[2]string]bool
 		props  map[[2]string]bool
 		lic    map[string]bool
+		bk     map[string]bool
 		dev    bool
 		nonDev bool
 	}
@@ -161,7 +163,7 @@ func Assemble(d Data) (*Model, error) {
 		a, ok := comps[ref]
 		if !ok {
 			a = &acc{c: &Component{Ref: ref, Name: e.Name, Purl: p, Type: e.Type, node: lockfiles.NodeOf(e)},
-				hashes: map[[2]string]bool{}, props: map[[2]string]bool{}, lic: map[string]bool{}}
+				hashes: map[[2]string]bool{}, props: map[[2]string]bool{}, lic: map[string]bool{}, bk: map[string]bool{}}
 			comps[ref] = a
 		}
 		if e.Version != nil && *e.Version != "" {
@@ -181,6 +183,9 @@ func Assemble(d Data) (*Model, error) {
 		}
 		if a.c.URL == "" {
 			a.c.URL = common.Val(e.URL)
+		}
+		for _, b := range e.Backends {
+			a.bk[b] = true
 		}
 		if reason == nil {
 			for _, h := range e.Hashes {
@@ -270,6 +275,10 @@ func Assemble(d Data) (*Model, error) {
 			a.c.Licenses = append(a.c.Licenses, l)
 		}
 		sort.Strings(a.c.Licenses)
+		for b := range a.bk {
+			a.c.Backends = append(a.c.Backends, b)
+		}
+		sort.Strings(a.c.Backends)
 		switch {
 		case a.dev && !a.nonDev:
 			a.c.Scope = "excluded"

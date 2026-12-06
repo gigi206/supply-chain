@@ -983,3 +983,52 @@ func TestSafeRelFiles(t *testing.T) {
 		}
 	}
 }
+
+// TestReadBackends: each entry read gets the Hermeto backend of its package (chapter C2, cadrage-c6-c2.md L9): npm and pnpm
+// with the same registry package, a maven artifact of artifacts.lock.yaml (generic), the roots of the projects, a yarn 1
+// project.
+func TestReadBackends(t *testing.T) {
+	src := t.TempDir()
+	integ := "sha512-41Cifkg6e8TylSpdtTpeLVMqvSBEVzTttHvERD741+pnZ8ANv0004MRL43QKPDlK9cGvNp6NZWZUBlbGXYxxng=="
+	files := map[string]string{
+		"a/package.json": `{"name": "a", "version": "1.0.0", "dependencies": {"is-number": "7.0.0"}}`,
+		"a/package-lock.json": `{"name": "a", "version": "1.0.0", "lockfileVersion": 3, "requires": true, "packages": {
+  "": {"name": "a", "version": "1.0.0", "dependencies": {"is-number": "7.0.0"}},
+  "node_modules/is-number": {"version": "7.0.0", "resolved": "https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz", "integrity": "` + integ + `"}}}`,
+		"b/package.json": `{"name": "b", "version": "1.0.0", "dependencies": {"is-number": "7.0.0"}}`,
+		"b/pnpm-lock.yaml": "lockfileVersion: '9.0'\n\nsettings:\n  autoInstallPeers: true\n  excludeLinksFromLockfile: false\n\nimporters:\n\n  .:\n" +
+			"    dependencies:\n      is-number:\n        specifier: 7.0.0\n        version: 7.0.0\n\npackages:\n\n  is-number@7.0.0:\n" +
+			"    resolution: {integrity: " + integ + "}\n\nsnapshots:\n\n  is-number@7.0.0: {}\n",
+		"artifacts.lock.yaml": "metadata:\n  version: \"1.0\"\nartifacts:\n  - type: maven\n    filename: ant-launcher.jar\n    attributes:\n" +
+			"      repository_url: https://repo1.maven.org/maven2\n      group_id: org.apache.ant\n      artifact_id: ant-launcher\n" +
+			"      version: 1.10.14\n      type: jar\n    checksum: \"sha256:" + strings.Repeat("a", 64) + "\"\n",
+		"c/package.json": `{"name": "c", "version": "1.0.0", "dependencies": {"is-odd": "3.0.1"}}`,
+		"c/yarn.lock": "# yarn lockfile v1\n\n\nis-odd@3.0.1:\n  version \"3.0.1\"\n  resolved \"https://registry.yarnpkg.com/is-odd/-/is-odd-3.0.1.tgz#" +
+			strings.Repeat("b", 40) + "\"\n  integrity " + integ + "\n",
+	}
+	for n, c := range files {
+		os.MkdirAll(filepath.Dir(filepath.Join(src, n)), 0o755)
+		if err := os.WriteFile(filepath.Join(src, n), []byte(c), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	p, err := Read(src, []lockfiles.Package{{Type: "npm", Path: "a"}, {Type: "pnpm", Path: "b"}, {Type: "generic", Path: "."}, {Type: "yarn", Path: "c"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string][]string{}
+	for _, e := range p.Entries {
+		k := e.Name + "@" + common.Val(e.Version)
+		got[k] = append(got[k], strings.Join(e.Backends, "+"))
+	}
+	// is-number stays two entries: pnpm's has no address (url null), npm's has the registry's, so the merge key differs (the
+	// facade writes two components, measured in c2-backends-avant-1); the union is judged by TestMergeKeepsBackends and
+	// TestHermetoBackendAnnotations
+	want := map[string][]string{"a@1.0.0": {"npm"}, "b@1.0.0": {"pnpm"}, "is-number@7.0.0": {"npm", "pnpm"},
+		"org.apache.ant/ant-launcher@1.10.14": {"generic"}, "is-odd@3.0.1": {"yarn-classic"}}
+	for k, v := range want {
+		if !reflect.DeepEqual(got[k], v) {
+			t.Errorf("%s: %v, %v expected (all: %v)", k, got[k], v, got)
+		}
+	}
+}
