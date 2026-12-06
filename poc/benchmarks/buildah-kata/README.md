@@ -295,3 +295,26 @@ Toutes les étapes tournent en `uid=0`, ne peuvent pas monter de `tmpfs`, et n'o
 *Défaut du banc : la ligne « pod : pid $ » ne montre pas le PID. Kubernetes réécrit `$$` en `$` dans la commande du conteneur, piège déjà relevé à la brique 17. Aucune comparaison n'en dépend.*
 
 *Note du 06/12/2026 : les sections du passage 3 et de sample-app donnent comme non mesurés les PID, les capacités et l'espace utilisateur de l'étape sous `chroot`. Ils sont mesurés dans la section « Confinement de l'étape ». La cause de l'échec de `p3` reste une hypothèse.*
+
+## Sortie du chroot : prédictions (écrites à partir de 2026-12-06T20:55:19Z, heure relevée par `date -u`, avant le lancement)
+
+Demande du propriétaire : « Oui, essaie ». Banc [`essai-evasion.sh`](essai-evasion.sh), journal `resultats/passage-evasion.log`. Pods d'essai jetables, rien de signé ni de publié.
+
+**Sonde** (`evasion.py`). La base du `RUN` est l'image du constructeur rpm, pour avoir python3. La sonde applique la technique classique d'un root qui a `SYS_CHROOT` :
+1. garder un descripteur de la racine courante ;
+2. faire un `chroot` dans un sous-dossier ;
+3. revenir au descripteur et remonter par `..` ;
+4. faire un `chroot` sur `.`.
+
+Elle tente ensuite d'écrire un fichier témoin dans `/w` ou `/bk`. **Ce qui fait foi** est la présence du témoin dans le volume `/w` (ou `/bk`) du pod, relevée par le pod après la construction ; le message de la sonde ne compte pas.
+
+**Témoin positif** (`e1-root`) : la racine de l'image est extraite dans `/w/rootfs`, et la même sonde y est lancée par le pod avec la commande `chroot`. Elle doit en sortir et écrire dans `/w`. Sinon le passage s'arrête : la sonde ne prouverait rien.
+
+Constructions : `chroot` direct et `chroot` en userns sous `unshare --net` (root sans privilège, `e1`) ; `oci` et `chroot` (pod privilégié, `e0`) ; BuildKit comme `construire-image` (`e2`).
+
+- **V0.** Le témoin positif sort du `chroot` simple : témoin présent dans `/w`. Confiance haute.
+- **V1.** buildah `chroot`, dans les trois cas (direct et userns de `e1`, direct de `e0`) : l'étape sort et le témoin est présent dans `/w` du pod. L'étape garde `SYS_CHROOT` (mesuré) et a son propre espace de montage, où l'ancienne racine resterait montée si le moteur ne fait qu'un `chroot`. Confiance moyenne : un `pivot_root` du moteur démentirait V1, et la documentation dit seulement « leans more toward chroot(1) ».
+- **V2.** buildah `oci` (`e0`) : pas de témoin. crun change la racine par `pivot_root`, et l'ancienne n'est plus montée. Confiance moyenne-haute.
+- **V3.** BuildKit (`e2`) : pas de témoin, ni dans `/w` ni dans `/bk`, pour la même raison (runc). Confiance moyenne-haute.
+
+**Lecture prévue.** Si V1 tient, une étape sous `chroot` peut écrire dans le stockage et les sorties du constructeur : elle pourrait modifier ce que le pod publiera. L'écart avec BuildKit serait alors un écart d'intégrité, pas seulement de visibilité. Si V1 est démentie avec V0 tenue, cette technique est fermée sous `chroot`, sans que d'autres chemins soient exclus.
