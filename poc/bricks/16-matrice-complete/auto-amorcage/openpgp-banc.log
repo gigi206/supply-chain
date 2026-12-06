@@ -1,0 +1,37 @@
+# openpgp-banc.sh, 2026-12-06T22:51:04Z, 7e25566f
+OK   B-0 rejeu-bloc.sh, openpgp-go-4.sh, openpgp-inserer.py, openpgp-banc.sh égaux à HEAD (lignes de git status) : 0
+OK   7 lignes insérées dans variante_openpgp de rejeu-bloc.sh (DEB_M lu : 7378260c0a09)
+OK   B-1 copie de rejeu-bloc.sh : lignes retirées, ajoutées ; bash -n : 0 7 0
+OK   B-1 seconde insertion sur la même copie : refusée
+  OK   variante d'openpgp-go-4.sh : syntaxe
+OK   B-2 variante_openpgp : code ; lignes KO ; ligne OK de syntaxe : 0 0 1
+OK   B-3 lignes retirées, ajoutées (openpgp-go-4.sh, variante) : 10 10
+OK   B-3 occurrences dans la variante : library/debian ; sbuild-debian13 ; retrait des ./ : 0 3 1
+OK   B-3 lignes OCI= et DEB_M= de la variante : OCI=~/.cache/supply-chain-poc/08/telechargements/oci/graines/builds/builders DEB_M=627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   B-4 couche() de la variante sur la graine : 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+OK   B-4 couche() de la variante sur l'artefact du deb (ligne 186) : égale à l'origine ; contenu de la couche : égale sample-app_1.0.0-4_amd64.deb
+OK   B-5 témoins : couche() d'origine sur la graine ; de la variante sur l'amorce ; d'origine sur l'amorce : refus admis admis
+  | OK   manifeste 627a3614d734 et couche 999a0ae45936 de l'amorce Debian 13 contrôlés par sha256
+  | amorce Debian 13, entrées de la couche (tar -t, sans extraction ; liste lue en entier, sans grep -q dans un tube) :
+  |   12053 entrées
+  |   usr/bin/sqv : présent
+  |   usr/bin/gpgv : absent
+  |   usr/bin/gpg : présent
+  |   usr/share/apt/default-sequoia.config : présent
+  |   etc/apt/apt.conf.d/docker-clean : absent
+  | chaînes de libapt-pkg.so.7.0 de la racine Debian (grep -a, relevé du choix du vérificateur) :
+  |         1 /usr/bin/gpgv
+  |         1 /usr/bin/sqv
+  |         1 APT::Key::GPGVCommand
+  |         1 Debug::Acquire::gpgv
+  |         1 Preparing to exec: 
+  | utilisateur _apt dans la racine Debian : 1 ligne(s) ; dans la couche de l'amorce : 1 fichier passwd
+OK   B-6 préalables de la variante sur la graine : code ; lignes KO : 0 0
+OK   B-6 manifeste et couche racine contrôlés ; nombre d'entrées : 1 12053
+OK   B-6 présents, absents : usr/bin/sqv : présent;usr/bin/gpgv : absent;usr/bin/gpg : présent;usr/share/apt/default-sequoia.config : présent;etc/apt/apt.conf.d/docker-clean : absent
+OK   B-6 _apt et passwd : utilisateur _apt dans la racine Debian : 1 ligne(s) ; dans la couche de l'amorce : 1 fichier passwd
+OK   B-7 témoin sans retrait des ./ : code ; entrées ; présents, absents ; passwd : 0 12053 usr/bin/sqv : absent;usr/bin/gpgv : absent;usr/bin/gpg : absent;usr/share/apt/default-sequoia.config : absent;etc/apt/apt.conf.d/docker-clean : absent 0 fichier passwd
+OK   B-7 contrôle positif, lignes d'origine sur l'amorce : code ; entrées ; présents, absents ; passwd : 0 3271 usr/bin/sqv : présent;usr/bin/gpgv : absent;usr/bin/gpg : absent;usr/share/apt/default-sequoia.config : présent;etc/apt/apt.conf.d/docker-clean : présent 1 fichier passwd
+OK   B-8 ligne t= de la variante sur une couche absente (pipefail) : KO   tar -t de la couche : code 2
+dossier de banc effacé : oui
+# fin 2026-12-06T22:51:06Z ; bilan : 17 OK, 0 KO

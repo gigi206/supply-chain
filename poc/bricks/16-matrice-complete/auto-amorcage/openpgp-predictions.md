@@ -82,6 +82,11 @@ Précédent D2 : joué **avant la question**, une fois commité et relu par le c
 
 Bilan prédit : **17 OK, 0 KO** (B-1, B-4 et B-7 en deux lignes, B-3 en trois, B-6 en quatre).
 
+**Résultat** ([`openpgp-banc.log`](openpgp-banc.log), joué sur `7e25566f` de 2026-12-06T22:51:04Z à 22:51:06Z) : **17 OK, 0 KO**,
+toutes les prédictions tenues. Le témoin sans retrait des `./` donne bien « absent » partout et « 0 fichier passwd » ; le contrôle
+positif sur l'amorce redonne les valeurs du rejeu go-amont-3. Dossier de banc effacé. Le conseiller a relu le banc avant les
+retouches de `7e25566f`, pas après.
+
 ## Mesure par `repetition` (sous accord)
 
 Un script `openpgp-repetition.sh`, **écrit après l'accord**, commité et relu par le conseiller avant tout lancement :
@@ -167,6 +172,14 @@ Commandes, dans l'ordre :
 4. si tout est conforme, le **second commit** décrit plus haut.
 
 Il ne couvre ni `signer` avec la clé du PoC, ni Zot, ni le cluster, ni les VM, ni le rejeu réel, ni la poussée.
+
+## Question
+
+**Lancer `repetition` d'OpenPGP dans la graine ?**
+1. **Lancer repetition (Reco.)** : tout ce que liste « Ce que l'accord couvrirait », second commit compris si R-1 à R-10 sont
+   conformes. C'est la seule mesure qui montre que la vérification tient dans la couche racine de la graine avant le 09/12.
+2. **Reporter OpenPGP** : rien n'est lancé. Le rejeu garde le second passage dans l'amorce : son étape `openpgp_signer` ne pourra
+   plus tourner après le 09/12, jusqu'à ce jalon.
 
 ## Temps
 
