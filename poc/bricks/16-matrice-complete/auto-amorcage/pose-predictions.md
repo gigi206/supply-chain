@@ -184,26 +184,29 @@ Les trois étapes sont lancées en arrière-plan, le témoin seul d'abord, puis 
 - P-1 : code 0, la liste du cluster vaut `8951cb81`.
 - P-2 : `0af5fd86` et `4a50d537` présentes, `4dac0609` et `ee7e49ac` absentes, 21 références.
 - P-3 : les autres clés sont inchangées (`7a27c02b`).
-- Job `porte-16-pose-apres-223009` : J-1, J-2 et J-3 sont **égaux au témoin**. `fermeture_plateforme` est parmi les succès : la
-  fermeture `e47f8719` est donc admise sous la nouvelle liste, et la seule provenance qui puisse l'y admettre est celle de C6
-  (première mesure réelle de `_prefetch` sur cet énoncé).
+- Job `porte-16-pose-apres-223009` : J-1, J-2 et J-3 sont **égaux au témoin**, `fermeture_plateforme` comprise. Le Job n'affiche
+  pas la liste qu'il a lue. Que la fermeture `e47f8719` ait été admise sous la nouvelle liste, donc par la provenance de C6, repose
+  sur une chaîne : P-1 mesuré avant le Job, montage de la ConfigMap par le Job (par lecture : `porte-job.yaml`, ligne 219), et M-3
+  au banc (les anciennes provenances seules sont refusées sous la nouvelle liste).
 - Aucun retour.
 
-**`grafana`**, à 22:30:17Z ([`pose-grafana.log`](pose-grafana.log)) :
-- G-1 est conforme : 18 lignes citent `porte-16-pose-apres` sous `job=evenements-k8s`.
-- **G-2 est en écart** : aucune ligne ne cite à la fois `namespaces/porte/configmaps/porte` et `patch` sur 3 h. La confiance
-  prédite était basse : le journal d'audit de l'API n'avait pas été relu pour ce cas.
-- Le patch de la ConfigMap n'est donc pas retrouvé dans Grafana par ce motif. Que la politique d'audit l'écarte, ou que la ligne
-  ait une autre forme, n'est pas établi. C'est un point ouvert au regard de l'exigence « tout consultable dans Grafana ».
+**`grafana`**, deux passages :
+- Passage 1, à 22:30:17Z, soit une cinquantaine de secondes après le patch ([`pose-grafana-passage1.log`](pose-grafana-passage1.log)) :
+  G-1 conforme (18 lignes sous `job=evenements-k8s`) ; **G-2 en écart**, aucune ligne citant à la fois
+  `namespaces/porte/configmaps/porte` et `patch`.
+- Passage 2, à 22:34:05Z, sur avis du conseiller ([`pose-grafana.log`](pose-grafana.log)) : G-1 conforme (18 lignes sous
+  `job=evenements-k8s`, 14 sous le journal) ; **G-2 conforme**, 9 lignes sous `job=loki.source.journal.journal`.
+- L'écart du passage 1 tenait donc au délai d'ingestion du journal d'audit, pas à son absence : le patch de la ConfigMap est
+  consultable dans Grafana.
 
-**Bilan** : 15 mesures, 14 conformes, 1 écart (G-2), aucun retour.
+**Bilan** : 15 mesures, toutes conformes au passage 2 de `grafana` (G-2 en écart au passage 1, par délai d'ingestion), aucun
+retour.
 
 **État** : la porte en service fait confiance à `prefetch-deb@0af5fd86` et `construire-builder@4a50d537`, dont l'image est la
 graine. Elle ne fait plus confiance à `4dac0609` ni à `ee7e49ac`, dont l'image est l'amorce. Le deb en service reste admis.
 
 **Non mesuré** :
 - **« la porte refuse les anciennes tâches » n'est pas mesuré dans le cluster**, seulement au banc (M-3) ;
-- la cause de l'écart G-2 ;
 - `repetition` d'OpenPGP.
 
 **Conservé** : la liste d'avant reste dans `~/.cache/supply-chain-poc/16/pose/taches-avant.yml` pour un retour (étape `retour`,

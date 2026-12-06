@@ -1,9 +1,10 @@
-# pose.sh grafana, 2026-12-06T22:30:17Z, c44de599, journal pose-grafana.log
+# pose.sh grafana, 2026-12-06T22:34:05Z, 0351e7bf, journal pose-grafana.log
 ## G-1 Loki : lignes citant porte-16-pose-apres (3 h)
 job=evenements-k8s 18
+job=loki.source.journal.journal 14
 OK   G-1 lignes sous job=evenements-k8s, au moins une : oui
 ## G-2 Loki : lignes citant namespaces/porte/configmaps/porte et patch (3 h)
-
-ÉCART G-2 lignes, au moins une : non (attendu : oui)
-écarts G : 1
-# fin 2026-12-06T22:30:18Z, code 0
+job=loki.source.journal.journal 9
+OK   G-2 lignes, au moins une : oui
+écarts G : 0
+# fin 2026-12-06T22:34:06Z, code 0

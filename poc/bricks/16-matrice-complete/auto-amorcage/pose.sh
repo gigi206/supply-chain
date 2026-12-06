@@ -93,7 +93,7 @@ etape_temoin() {
   v=$(passage "$(date -u +%Y-%m-%dT%H:%M:%SZ)"); echo "passage d'horodatage $v"
   echo "## Job témoin sur $DEB, liste en service"
   nom=16-pose-temoin-$(date -u +%H%M%S)   # nom neuf à chaque passage : juger supprime d'abord un Job du même nom
-  find "$T" -maxdepth 1 \( -name temoin.verdict -o -name temoin.nom \) -delete
+  find ~/.cache/supply-chain-poc/16/pose -maxdepth 1 \( -name temoin.verdict -o -name temoin.nom \) -delete   # chemin littéral (règle)
   v=$(juger "$nom" "$REG/$DEB" policy.yaml porte "$SRC" "$REG/$DEPOT_BUNDLES"); echo "$v"
   [ "$(champ "$v" 1)" = VERDICT ] || { echo "KO   T-3 Job témoin sans verdict : arrêt avant le patch" >&2; exit 1; }
   attendu "T-3 témoin : succès, violations, avertissements" "$(champ "$v" 3)|$(champ "$v" 4)|$(champ "$v" 5)" "true||trusted_task.tagged"

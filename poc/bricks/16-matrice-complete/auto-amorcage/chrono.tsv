@@ -128,3 +128,4 @@ auto-amorçage pose temoin	2026-12-06T22:29:17Z	pose.sh temoin : T-1 à T-7 conf
 auto-amorçage pose pose	2026-12-06T22:30:17Z	pose.sh pose : liste 8951cb81 posée, Job d'après égal au témoin, aucun retour
 auto-amorçage pose grafana	2026-12-06T22:30:18Z	pose.sh grafana : G-1 conforme, G-2 en écart
 auto-amorçage pose résultats	2026-12-06T22:31:38Z	pose-predictions.md, docs/03 ligne 41, README, q-amorce-trixie, estimation ; pose 18 min 28 s, cumul 5 h 24 min 29 s
+auto-amorçage pose grafana passage 2	2026-12-06T22:34:06Z	pose.sh grafana relancé (passage 1 renommé) : G-1 et G-2 conformes (9 lignes d audit du patch) ; écart du passage 1 = délai d ingestion ; non compté dans le temps
