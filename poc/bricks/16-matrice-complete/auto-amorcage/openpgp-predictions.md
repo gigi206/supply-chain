@@ -35,7 +35,7 @@ hors de `./dev/`.
 
 **Conséquences pour la variante d'`openpgp-go-4.sh`** :
 - `extraire()` (ligne 85) : l'exclusion `dev/*` retire aussi `./dev/…` (mesuré par `tar -t`). Rien à changer.
-- `couche()` (ligne 75) : exige une seule couche ; la graine en a deux. Remplacement déjà prévu en C5.
+- `couche()` (ligne 75) : exige une seule couche ; la graine en a deux. Remplacement prévu en C5, dont la forme est corrigée plus bas.
 - **Préalables, lignes 195 à 202** : les tests `grep -x "$p"` et `grep -x 'etc/passwd'` échouent sur des noms en `./`. Ils
   donneraient « absent » partout et « 0 fichier passwd ». Ces lignes ne servent qu'aux **préalables**, que le rejeu joue
   (`openpgp_prealables`), pas à `repetition`.
@@ -55,6 +55,14 @@ valeur de `DEB_M` y est lue dans `openpgp-go-4.sh`, jamais recopiée. Il refuse 
 
 `c45-banc.sh` n'est pas repris : ses `rep()` s'ancraient sur le `rejeu-bloc.sh` d'avant `c1342317`.
 
+**Écart au dessin de C5** (point 5 de `c45-predictions.md`), relevé par le conseiller après `1afedf1d` : l'assertion « deux couches,
+racine en tête » aurait aussi frappé `couche()` à la **ligne 186 des préalables**, qui lit l'artefact du deb `17cc214b`. Celui-ci
+n'a qu'une couche (manifeste relu sur l'hôte dans la disposition gardée par la 07d : sha256 égal au digest, 1 couche). Les
+préalables du rejeu se seraient arrêtés sur `couche unique de l'artefact`, et `openpgp_signer` n'aurait plus eu de deb. Le banc de
+C5 ne passait pas par cette ligne. **Correction** : l'assertion exige deux couches, racine en tête, si le manifeste est celui de la
+graine, et une couche unique sinon. Le diff reste à « 10 10 ». `couche()` de la variante admet donc aussi l'amorce : ce qui
+l'écarte, ce sont `OCI` et `DEB_M` (B-3).
+
 ## Banc sur l'hôte seul ([`openpgp-banc.sh`](openpgp-banc.sh))
 
 Précédent D2 : joué **avant la question**, une fois commité et relu par le conseiller. Sur des copies, sous
@@ -62,24 +70,25 @@ Précédent D2 : joué **avant la question**, une fois commité et relu par le c
 
 | N° | Mesure | Prédiction | Confiance |
 |---|---|---|---|
-| B-0 | `rejeu-bloc.sh`, `openpgp-go-4.sh`, `openpgp-inserer.py` égaux à HEAD | 0 ligne de `git status` | haute |
+| B-0 | `rejeu-bloc.sh`, `openpgp-go-4.sh`, `openpgp-inserer.py`, `openpgp-banc.sh` égaux à HEAD | 0 ligne de `git status` | haute |
 | B-1 | insertion sur une copie : lignes retirées, ajoutées ; `bash -n` ; seconde insertion | « 0 7 0 » ; refusée | haute |
 | B-2 | `variante_openpgp` de la copie (sous `set -e`) : code ; lignes `KO` ; ligne de syntaxe | « 0 0 1 » | haute |
-| B-3 | diff `openpgp-go-4.sh` / variante ; occurrences `library/debian`, `sbuild-debian13`, retrait des `./` | « 10 10 » ; « 0 3 1 » | haute |
-| B-4 | `couche()` de la variante sur la graine | `999a0ae4…` (64 caractères) | haute |
-| B-5 | témoins de `couche()` : d'origine sur la graine ; de la variante sur l'amorce ; d'origine sur l'amorce | « refus refus admis » | haute |
+| B-3 | diff `openpgp-go-4.sh` / variante ; occurrences `library/debian`, `sbuild-debian13`, retrait des `./` ; lignes `OCI=` et `DEB_M=` | « 10 10 » ; « 0 3 1 » ; disposition des graines et `627a3614…` | haute |
+| B-4 | `couche()` de la variante sur la graine ; sur l'artefact du deb (ligne 186) | `999a0ae4…` (64 caractères) ; couche égale à celle de `couche()` d'origine, qui ne contient que `sample-app_1.0.0-4_amd64.deb` | haute |
+| B-5 | témoins de `couche()` : d'origine sur la graine ; de la variante sur l'amorce ; d'origine sur l'amorce | « refus admis admis » | haute |
 | B-6 | lignes 193 à 202 de la variante, jouées sur la graine : code et `KO` ; manifeste et entrées ; présences ; passwd | « 0 0 » ; « 1 12053 » ; sqv, gpg, sequoia présents, gpgv et docker-clean absents ; « 1 ligne(s) … 1 fichier passwd » | haute |
 | B-7 | témoin sans retrait des `./` ; contrôle positif : lignes d'origine sur l'amorce | tout absent et « 0 fichier passwd » ; égal au journal du rejeu go-amont-3 (3271, docker-clean présent) | haute |
 | B-8 | ligne `t=` de la variante sur une couche absente | `KO   tar -t de la couche : code 2` | haute |
 
-Bilan prédit : **15 OK, 0 KO** (B-1, B-3 et B-7 en deux lignes, B-6 en quatre).
+Bilan prédit : **17 OK, 0 KO** (B-1, B-4 et B-7 en deux lignes, B-3 en trois, B-6 en quatre).
 
 ## Mesure par `repetition` (sous accord)
 
 Un script `openpgp-repetition.sh`, **écrit après l'accord**, commité et relu par le conseiller avant tout lancement :
 1. contrôles : HEAD sans modification des trois fichiers de B-0 ; `openpgp-banc.log` à 0 KO ; dossier de travail absent ;
 2. variante construite comme au banc (copie de `rejeu-bloc.sh`, `openpgp-inserer.py`, `variante_openpgp`), avec `TD` et `RB` sous
-   `~/.cache/supply-chain-poc/16/openpgp` ;
+   `~/.cache/supply-chain-poc/16/openpgp`, et `RB` créé d'avance (la variante ne crée pas `R` : sans lui, `tee` échouerait et
+   l'étape sortirait en KO après la signature) ; sha256 de la variante noté au journal ;
 3. deb d'entrée : copie de `~/.cache/supply-chain-poc/07d/openpgp-go-4-entree/deb/sample-app_1.0.0-4_amd64.deb` (emplacement
    stable du deb `17cc214b`, tiré de Zot par les préalables de la 07d) dans l'entrée de la variante, contrôlée par sha256
    (`b87f58bd…`). **Aucune requête vers Zot** ; `chaine()` recontrôle ce sha256 ;
@@ -102,11 +111,16 @@ second passage dans l'amorce).
 | R-3 | ligne `tar : code` (fichiers spéciaux) | absente | moyenne |
 | R-4 | `outils (amorce)` | apt 3.0.3 ; sqv 1.3.0-3+b2 ; gnupg 2.4.7-21+deb13u1 ; gpgv non trouvé ; `/usr/bin/sqv présent`, `/usr/bin/gpgv absent` | haute |
 | R-5 | P5 dans la graine | `OK   P5 (amorce)`, refus nommant `/usr/bin/sqv` (2 fois) | haute |
-| R-6 | suite des libellés `OK` | égale à celle du journal de la 07d, après normalisation des empreintes hexadécimales et des chemins | moyenne |
+| R-6 | suite des lignes `OK` normalisées | égale à celle du journal de la 07d (66 lignes) | moyenne |
 | R-7 | contrôles sur l'hôte | 4 deb téléchargés égaux à `b87f58bd…` (racine et graine, `depot` et `sans-inrelease`) ; deb du dépôt inchangé ; aucun en-tête de clé privée | haute |
 | R-8 | journal archivé | aucun `$HOME`, aucune adresse, aucun bloc OpenPGP armuré | haute |
 | R-9 | effacement | `~/.cache/supply-chain-poc/16/openpgp` absent | haute |
 | R-10 | dépôt après la mesure | seul `openpgp-repetition.log` est nouveau (hors `01-forgejo-sync/README.md`) | haute |
+
+**Normalisation de R-6**, fixée avant la mesure : sur chaque ligne qui commence par `OK`, dans cet ordre, (1) toute suite d'au
+moins 12 chiffres hexadécimaux (majuscules ou minuscules) bornée par des caractères non alphanumériques devient `H` ; (2) toute
+taille `[<nombre> B]` ou `[<nombre> kB]` devient `[N]` ; (3) toute suite qui commence par `/` ou `~` et va jusqu'à l'espace
+suivant devient `P`. Les deux suites de lignes ainsi normalisées sont comparées dans l'ordre.
 
 La confiance de R-6 est moyenne : une ligne de plus ou de moins dans la graine (par exemple un `chown _apt` refusé) déplacerait la
 suite sans changer les verdicts.
@@ -114,8 +128,9 @@ suite sans changer les verdicts.
 ## Second commit (si R-1 à R-10 sont conformes)
 
 - `openpgp-inserer.py` appliqué à `07d-deb-go126/rejeu-bloc.sh` du dépôt ;
-- contrôle : la variante produite par la fonction commitée a le **même sha256** que la variante mesurée (empreinte notée par le
-  script de mesure) ; `bash -n` de `rejeu-bloc.sh` ;
+- contrôle : la variante produite par la fonction commitée, construite avec les **mêmes `h`, `TD` et `RB`** que la variante
+  mesurée (ses chemins y sont écrits en clair), a le même sha256 que celle-ci (empreinte notée par le script de mesure) ;
+  `bash -n` de `rejeu-bloc.sh` ;
 - mises à jour : `docs/03` ligne 41, README de la 16, `q-amorce-trixie.md`, `c45-predictions.md` (note datée), `estimation.md`,
   `chrono.tsv` ;
 - `make reuse` et `tools/secrets-depot.sh` avant le commit.
@@ -128,8 +143,9 @@ rejoué : il passerait à « 10 10 ».
 - **Le second passage n'apporte plus apt 3.0.4** : graine et racine de la 09 ont les mêmes binaires d'apt et de sqv
   (`o-lectures-2.log`). Il reste « racine neuve, configuration d'apt de Debian, gpgv absent ». C'est la conséquence de la décision
   O, pas une question rouverte.
-- **Préalables de la variante non joués en entier** : leurs lignes 181 à 189 tirent le deb de Zot (`oras cp`). Seul `ENTREE`
-  change par rapport à la variante en service, que le rejeu go-amont-3 a jouée. Les lignes 193 à 202 sont mesurées par B-6.
+- **Préalables de la variante non joués en entier** : leurs lignes 181 à 189 tirent le deb de Zot (`oras cp`). Par rapport à
+  la variante en service, que le rejeu go-amont-3 a jouée, elles ne diffèrent que par `couche()` (ligne 186), mesurée sur la
+  disposition gardée par la 07d (B-4). Les lignes 193 à 202 sont mesurées par B-6.
 - **`signer` avec la clé du PoC dans la graine n'est pas mesuré** : seul un rejeu réel le jouera.
 - Les libellés « amorce Debian 13 » des journaux restent : c'est du texte.
 

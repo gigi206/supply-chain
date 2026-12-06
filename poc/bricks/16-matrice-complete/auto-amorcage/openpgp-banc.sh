@@ -3,12 +3,15 @@
 # Auto-amorçage, OpenPGP : banc sur l'hôte seul (ni cluster, ni Zot, ni VM, ni clé, ni signature, rien d'extrait), sur des COPIES.
 # Précédent D2 : joué avant la question, une fois commité et relu par le conseiller. Prédictions : openpgp-predictions.md (B-0 à B-8).
 # Journal : openpgp-banc.log (jamais réécrit). Dossier de travail sous ~/.cache/supply-chain-poc/16/openpgp-banc, effacé à la fin.
-#   B-0  rejeu-bloc.sh, openpgp-go-4.sh et openpgp-inserer.py égaux à HEAD
+#   B-0  rejeu-bloc.sh, openpgp-go-4.sh, openpgp-inserer.py et ce banc égaux à HEAD
 #   B-1  openpgp-inserer.py sur une copie de rejeu-bloc.sh : 0 ligne retirée, 7 ajoutées, bash -n ; seconde insertion refusée
 #   B-2  variante_openpgp (copie, set -e comme rejeu-bloc.sh) : code 0, aucune ligne KO, syntaxe de la variante OK
-#   B-3  diff openpgp-go-4.sh / variante : « 10 10 » ; occurrences library/debian, sbuild-debian13, sed des ./ : « 0 3 1 »
-#   B-4  couche() de la variante sur la graine : la couche racine 999a0ae4…
-#   B-5  témoins de couche() : d'origine sur la graine, de la variante sur l'amorce, d'origine sur l'amorce
+#   B-3  diff openpgp-go-4.sh / variante : « 10 10 » ; occurrences library/debian, sbuild-debian13, sed des ./ : « 0 3 1 » ;
+#        lignes OCI= et DEB_M= de la variante : la disposition des graines et le manifeste de la graine
+#   B-4  couche() de la variante sur la graine : la couche racine ; sur l'artefact du deb (disposition gardée par la 07d, ligne 186
+#        des préalables) : sa couche unique, qui ne contient que le deb, égale à celle de couche() d'origine
+#   B-5  témoins de couche() : d'origine sur la graine (refus), de la variante et d'origine sur l'amorce (admis tous deux : ce qui
+#        écarte l'amorce, ce sont OCI et DEB_M, B-3)
 #   B-6  lignes 193 à 202 des préalables de la variante, jouées sur la graine (tar -t en flux, sans extraction)
 #   B-7  témoin : les mêmes lignes sans le retrait des ./ (tout « absent », 0 fichier passwd) ; contrôle positif : lignes
 #        d'origine sur l'amorce, égales au journal du rejeu go-amont-3
@@ -23,6 +26,7 @@ J=$h/openpgp-banc.log
 OPGP=$b/07d-deb-go126/openpgp-go-4.sh
 FRERE=$b/07d-deb-go126/rejeu-bloc.sh
 AMORCE_OCI=$HOME/.cache/supply-chain-poc/08/telechargements/oci/amont/library/debian
+ARTEFACT_OCI=$HOME/.cache/supply-chain-poc/07d/openpgp-go-4-entree/layout   # disposition tirée de Zot par les préalables de la 07d
 [ ! -e "$J" ] || { echo "KO   journal existant openpgp-banc.log : le renommer en -passageN d'abord" >&2; exit 1; }
 [ ! -e "$B" ] || { echo "KO   dossier de banc existant" >&2; exit 1; }
 mkdir -p "$B"
@@ -81,8 +85,8 @@ presences() { sed -n -E 's/^  ([^ ]+ : (présent|absent))$/\1/p' "$1" | paste -s
 
 {
   echo "# openpgp-banc.sh, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD)"
-  egal "B-0 rejeu-bloc.sh, openpgp-go-4.sh, openpgp-inserer.py égaux à HEAD (lignes de git status)" \
-    "$(git -C "$repo" status --porcelain -- "$FRERE" "$OPGP" "$h/openpgp-inserer.py" | wc -l)" 0
+  egal "B-0 rejeu-bloc.sh, openpgp-go-4.sh, openpgp-inserer.py, openpgp-banc.sh égaux à HEAD (lignes de git status)" \
+    "$(git -C "$repo" status --porcelain -- "$FRERE" "$OPGP" "$h/openpgp-inserer.py" "$h/openpgp-banc.sh" | wc -l)" 0
 
   cp "$FRERE" "$B/rejeu-bloc.sh"; cp "$FRERE" "$B/rejeu-bloc-2.sh"
   python3 -I "$h/openpgp-inserer.py" "$B/rejeu-bloc.sh" "$OPGP"
@@ -106,18 +110,24 @@ presences() { sed -n -E 's/^  ([^ ]+ : (présent|absent))$/\1/p' "$1" | paste -s
     "$(compte 'library/debian' "$V") $(compte 'sbuild-debian13' "$V") $(compte -F ' | sed "s#^[.]/##")' "$V")" "0 3 1"
 
   . <(extraire_defs "$B/rejeu-bloc.sh" GRAINE_OCI GRAINE RACINE_GRAINE)
+  egal "B-3 lignes OCI= et DEB_M= de la variante" "$(grep -E '^(OCI|DEB_M)=' "$V" | paste -sd' ' -)" "OCI=${GRAINE_OCI%/*} DEB_M=${GRAINE#sha256:}"
   DEB_M=$(sed -n -E 's/^DEB_M=([0-9a-f]{64})$/\1/p' "$OPGP")
   egal "B-4 couche() de la variante sur la graine" "$(couche_de "$V" "$GRAINE_OCI" "${GRAINE#sha256:}")" "${RACINE_GRAINE#sha256:}"
+  ART_M=$(sed -n -E 's/^ARTEFACT=.*@sha256:([0-9a-f]{64})$/\1/p' "$OPGP")
+  c=$(couche_de "$V" "$ARTEFACT_OCI" "$ART_M" || true)
+  egal "B-4 couche() de la variante sur l'artefact du deb (ligne 186) : égale à l'origine ; contenu de la couche" \
+    "$([ -n "$c" ] && [ "$c" = "$(couche_de "$OPGP" "$ARTEFACT_OCI" "$ART_M")" ] && echo égale || echo "différente ou refusée (${c:-vide})") $(tar -tf "$ARTEFACT_OCI/blobs/sha256/${c:-absente}" 2> /dev/null || echo illisible)" \
+    "égale $(sed -n -E 's/^DEB=([^ ]+)$/\1/p' "$OPGP")"
   egal "B-5 témoins : couche() d'origine sur la graine ; de la variante sur l'amorce ; d'origine sur l'amorce" \
     "$(couche_de "$OPGP" "$GRAINE_OCI" "${GRAINE#sha256:}" > /dev/null && echo admis || echo refus) $(couche_de "$V" "$AMORCE_OCI" "$DEB_M" > /dev/null && echo admis || echo refus) $(couche_de "$OPGP" "$AMORCE_OCI" "$DEB_M" > /dev/null && echo admis || echo refus)" \
-    "refus refus admis"
+    "refus admis admis"
 
   preal "$V" "$B/pre.sh"
   set +e; bash "$B/pre.sh" > "$B/pre.out" 2>&1; rc=$?; set -e
   sed 's/^/  | /' "$B/pre.out"
   egal "B-6 préalables de la variante sur la graine : code ; lignes KO" "$rc $(compte '^KO' "$B/pre.out")" "0 0"
   egal "B-6 manifeste et couche racine contrôlés ; nombre d'entrées" \
-    "$(compte '^OK   manifeste 627a3614d734 et couche 999a0ae45936 ' "$B/pre.out") $(sed -n -E 's/^  ([0-9]+) entrées$/\1/p' "$B/pre.out")" "1 12053"
+    "$(compte "^OK   manifeste ${GRAINE:7:12} et couche ${RACINE_GRAINE:7:12} " "$B/pre.out") $(sed -n -E 's/^  ([0-9]+) entrées$/\1/p' "$B/pre.out")" "1 12053"
   egal "B-6 présents, absents" "$(presences "$B/pre.out")" \
     "usr/bin/sqv : présent;usr/bin/gpgv : absent;usr/bin/gpg : présent;usr/share/apt/default-sequoia.config : présent;etc/apt/apt.conf.d/docker-clean : absent"
   egal "B-6 _apt et passwd" "$(grep '^utilisateur _apt' "$B/pre.out")" \

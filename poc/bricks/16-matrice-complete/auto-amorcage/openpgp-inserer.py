@@ -1,6 +1,8 @@
 # Chantier d'auto-amorçage, OpenPGP (second commit après C4 et C5) : insère dans variante_openpgp de rejeu-bloc.sh les remplacements
 # du second passage dans la couche racine de la graine (décision O, « Graine (Reco.) », 2026-12-05T21:18:03Z) :
-#   OCI (1), DEB_M (1), $OCI/library/debian (3), assertion de couche() (1) : les six de C5 (c45-predictions.md, point 5) ;
+#   OCI (1), DEB_M (1), $OCI/library/debian (3), assertion de couche() (1) : les six de C5 (c45-predictions.md, point 5) ; écart
+#   au dessin de C5 : l'assertion est conditionnée au manifeste de la graine (deux couches, racine en tête), et exige une couche
+#   unique sinon, car couche() lit aussi l'artefact du deb à la ligne 186 des préalables (une couche) ;
 #   liste tar -t des préalables sans le ./ de tête (1) : noms de la couche racine en ./, constat de c45-predictions.md (ligne 97).
 # Un seul outil pour les deux usages : le banc (openpgp-banc.sh, sur une copie) et, après l'accord, le second commit (sur le fichier
 # du dépôt). La valeur de DEB_M est lue dans openpgp-go-4.sh, jamais recopiée.
@@ -32,8 +34,9 @@ ajout = (
     f"  remplacer_texte \"$v\" 'DEB_M={deb_m}' \"DEB_M=${{GRAINE#sha256:}}\" 1\n"
     "  remplacer_texte \"$v\" '$OCI/library/debian' '$OCI/sbuild-debian13' 3\n"
     "  remplacer_texte \"$v\" 'assert len(j[\"layers\"]) == 1, \"une seule couche attendue\"' "
-    "\"assert len(j[\\\"layers\\\"]) == 2 and j[\\\"layers\\\"][0][\\\"digest\\\"] == \\\"$RACINE_GRAINE\\\", "
-    "\\\"couche racine de la graine attendue\\\"\" 1\n"
+    "\"assert (len(j[\\\"layers\\\"]) == 2 and j[\\\"layers\\\"][0][\\\"digest\\\"] == \\\"$RACINE_GRAINE\\\") "
+    "if m == \\\"${GRAINE#sha256:}\\\" else len(j[\\\"layers\\\"]) == 1, "
+    "\\\"couche racine en tête pour la graine, couche unique sinon\\\"\" 1\n"
     "  remplacer_texte \"$v\" 't=$(tar -tf \"$OCI/sbuild-debian13/blobs/sha256/$l\")' "
     "'t=$(tar -tf \"$OCI/sbuild-debian13/blobs/sha256/$l\" | sed \"s#^[.]/##\")' 1\n"
 )
