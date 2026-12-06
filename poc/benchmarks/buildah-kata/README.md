@@ -121,3 +121,21 @@ Mêmes résultats avec `overlay` et `vfs`. Dans la série userns, les deux corre
 - `chroot` confine moins qu'`oci` : en série directe, l'étape partage le réseau du pod (mesuré) ; ses PID, ses capacités et son espace utilisateur ne sont pas mesurés. Ils expliqueraient peut-être l'échec de `p3`, qui a plus de capacités que `p1`. La VM reste la frontière avec le nœud.
 
 C'est une piste à chiffrer, pas un remplaçant de la voie A. Avant sample-app, un préalable : son Dockerfile (brique 04, ligne 7) emploie `RUN --network=none --mount=…`, et podman refuse `--network=none` avec `chroot` en ligne de commande. Que la forme par `RUN` soit refusée aussi n'est pas mesuré ; si elle l'est, cette voie exigerait de modifier le Dockerfile du projet, ce que l'ADR 0007 exclut.
+
+## Forme par RUN : prédictions (écrites à partir de 2026-12-06T20:21:50Z, heure relevée par `date -u`, avant le lancement)
+
+Demande du propriétaire : « Oui, mesure-le » (mesurer `RUN --network=none` sous `chroot`, préalable à sample-app). Banc [`essai-run.sh`](essai-run.sh), journal `resultats/passage-run.log`.
+
+Le Dockerfile de sample-app (brique 04, ligne 7) porte l'option réseau sur le `RUN` lui-même, avec un montage du contexte nommé `deps` : `RUN --network=none --mount=type=bind,from=deps,target=/deps`. Le passage 3 n'a mesuré que l'option en ligne de commande, refusée avec `chroot`. Trois Containerfile, même base busybox, `deps` en contexte nommé (`--build-context deps=<dossier>`), pilote `vfs`, sans cache ; le `RUN` affiche le fichier de `deps`, un fichier copié des sources et le résultat d'une connexion vers Zot :
+- **F1** : `--network=none` et `--mount` (forme de sample-app) ;
+- **F2** : `--network=none` seul ;
+- **F3** : `--mount` seul (témoin « ouvert » en série directe).
+
+Pods : `r0-privilegie` (`chroot` et `oci`, témoin ; arrêt si `oci` + F1 n'y construit pas) et `r1-root` (root sans privilège : `chroot` en série directe, puis `chroot` dans un espace utilisateur sous `unshare --net`, forme de Konflux).
+
+- **C1.** `r0`, `oci` : F1 et F2 construisent, « fermé » ; F1 et F3 lisent le fichier de `deps`.
+- **C2.** `chroot` + `--network=none` porté par le `RUN` (F1, F2), dans `r0` et en série directe de `r1` : refusé, comme l'option en ligne de commande. Confiance faible. **Le cas à surveiller** est l'inverse : une construction acceptée qui dit « ouvert », c'est-à-dire une option ignorée sans erreur, qui ferait croire à une construction hermétique.
+- **C3.** `chroot` + `--mount` (F3) : construit et lit `deps`, dans `r0` et dans les deux séries de `r1` ; « ouvert » en série directe.
+- **C4.** Série userns de `r1` (sous `unshare --net`) : F3 construit, « fermé » ; F1 et F2 se comportent comme en série directe (refus si C2 tient).
+
+**Lecture prévue.** Si C2 tient, la forme de Konflux ne peut construire sample-app qu'en retirant `--network=none` du `RUN`, donc en modifiant le Dockerfile du projet (exclu par l'ADR 0007) ; le réseau serait coupé par `unshare --net` autour de toute la construction. Si F1 construit sous `chroot` avec « fermé », la forme de sample-app passe telle quelle. Si F1 construit avec « ouvert », l'option est ignorée en silence : à consigner comme un risque, quelle que soit la suite.
