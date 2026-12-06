@@ -68,12 +68,16 @@ etape_effacer() {
     unshare --map-auto --map-root-user find "$HOME/.cache/supply-chain-poc/16/openpgp" -delete || echo "  find : code $?"
   fi
   egal "R-9 dossier de travail absent" "$([ -e "$W" ] && echo présent || echo absent)" absent
+  [ "$k" = 0 ]
 }
 etape_mesure() {
   local s rc V deb_sha
   egal "contrôle : rejeu-bloc.sh, openpgp-go-4.sh, openpgp-inserer.py, ce script égaux à HEAD (lignes de git status)" \
     "$(git -C "$repo" status --porcelain -- "$FRERE" "$OPGP" "$h/openpgp-inserer.py" "$h/openpgp-repetition.sh" | wc -l)" 0
   egal "contrôle : bilan du banc" "$(tail -1 "$h/openpgp-banc.log" | sed -E 's/.*bilan : //')" "17 OK, 0 KO"
+  s=$(sed -n -E '1s/.*, ([0-9a-f]{8})$/\1/p' "$h/openpgp-banc.log")
+  egal "contrôle : rejeu-bloc.sh, openpgp-go-4.sh, openpgp-inserer.py inchangés depuis le commit du banc (${s:-?})" \
+    "$(git -C "$repo" diff --quiet "${s:-HEAD}" HEAD -- "$FRERE" "$OPGP" "$h/openpgp-inserer.py" && echo inchangés || echo modifiés)" inchangés
   [ "$k" = 0 ] || ko "contrôles en écart : rien n'est lancé"
   [ ! -e "$W" ] || ko "dossier de travail existant : étape effacer d'abord"
   [ ! -e "$COPIE" ] || ko "openpgp-repetition.log existe déjà : le renommer en -passageN d'abord"
@@ -83,6 +87,7 @@ etape_mesure() {
 
   cp "$FRERE" "$W/rejeu-bloc.sh"
   python3 -I "$h/openpgp-inserer.py" "$W/rejeu-bloc.sh" "$OPGP"
+  echo "copie de rejeu-bloc.sh après insertion : sha256 $(sha256sum < "$W/rejeu-bloc.sh" | cut -c1-64) (contrôle du second commit)"
   extraire_defs "$W/rejeu-bloc.sh" echec remplacer_texte variante_openpgp GRAINE_OCI GRAINE RACINE_GRAINE > "$W/defs.sh"
   set +e
   ( set -e; . "$W/defs.sh"; h=$b/07d-deb-go126; TD=$W/td; RB=$W/rb; variante_openpgp ) 2>&1 | sed 's/^/  /'; rc=${PIPESTATUS[0]}
@@ -101,7 +106,7 @@ etape_mesure() {
 
   echo "### repetition de la variante : $(date -u +%FT%TZ)"
   set +e
-  timeout 600 bash "$V" repetition > "$W/repetition.out" 2>&1; rc=$?
+  timeout 300 bash "$V" repetition > "$W/repetition.out" 2>&1; rc=$?
   set -e
   echo "### fin de repetition : $(date -u +%FT%TZ), code $rc"
   [ -f "$W/rb/openpgp-go-4-repetition.log" ] || ko "journal de la variante absent (sortie : $(wc -l < "$W/repetition.out") lignes, gardée dans le dossier de travail)"
@@ -120,14 +125,14 @@ etape_mesure() {
   normaliser "$REF" > "$W/ref.norm"; normaliser "$COPIE" > "$W/copie.norm"
   egal "R-6 lignes OK normalisées : nombres (07d, graine) ; suites" \
     "$(wc -l < "$W/ref.norm") $(wc -l < "$W/copie.norm") $(cmp -s "$W/ref.norm" "$W/copie.norm" && echo égales || echo différentes)" "66 66 égales"
-  cmp -s "$W/ref.norm" "$W/copie.norm" || diff "$W/ref.norm" "$W/copie.norm" | head -20 | sed 's/^/  | /'
+  cmp -s "$W/ref.norm" "$W/copie.norm" || { diff "$W/ref.norm" "$W/copie.norm" | head -20 | sed 's/^/  | /'; } || true
   egal "R-7 deb téléchargés égaux ; deb du dépôt inchangé ; aucun en-tête de clé privée" \
     "$(compte '^OK   deb téléchargé par apt' "$COPIE") $(compte '^OK   deb du dépôt signé inchangé' "$COPIE") $(compte "^OK   aucun fichier .* ne porte d'en-tête de clé privée" "$COPIE")" "4 1 1"
   egal "R-8 journal recopié : \$HOME ; adresses ; blocs OpenPGP armurés" \
     "$(compte -F "$HOME" "$COPIE") $(compte -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' "$COPIE") $(compte -e '-----BEGIN PGP' "$COPIE")" "0 0 0"
 
   if [ "$k" = 0 ]; then
-    etape_effacer
+    etape_effacer || true   # R-9 compté par egal ; le bilan final le reprend
   else
     echo "écart : dossier de travail gardé pour le diagnostic (la clé jetable est effacée par le piège) ; décision avec le propriétaire"
   fi
