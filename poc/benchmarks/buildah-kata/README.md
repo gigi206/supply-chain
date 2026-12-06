@@ -553,3 +553,28 @@ Le conseiller était toujours indisponible ; un agent a relu les sections L, M e
 6. ce que `privileged` expose dans l'invité.
 
 Le cloisonnement d'une étape à l'intérieur d'une construction est un contrôle du projet, pas une exigence de docs/01 §3.
+
+## Témoin depuis l'étape : prédictions (écrites à partir de 2026-12-06T22:22:28Z, heure relevée par `date -u`, avant le lancement)
+
+Demande du propriétaire : « Témoin depuis l'étape », mesure 1 de la relecture des passages BuildKit. Banc [`essai-buildkit-temoin.sh`](essai-buildkit-temoin.sh), journal `resultats/passage-buildkit-temoin.log`.
+
+**Principe.** Un Containerfile a deux étages indépendants, que BuildKit construit en parallèle, aux mêmes capacités :
+- **cible** (busybox) : attend jusqu'à 30 s qu'un fichier `/tmp/intrus` apparaisse dans **sa propre racine**, puis le dit ;
+- **intrus** (image du constructeur rpm, python3) : cherche la cible et `buildkitd` dans `/proc`. Vers chacun, il tente :
+  - une écriture par `/proc/<pid>/root` (vers `buildkitd`, dans `/w`, volume du pod, relevé ensuite par le pod) ;
+  - un `ptrace` `PTRACE_SEIZE`, qui n'arrête pas le processus et se détache à la sortie de l'intrus ;
+  - un signal nul.
+
+La cible est le témoin positif depuis la position de l'étape : une cible à capacités égales, dans le même espace utilisateur. Le pod relève ensuite si `buildkitd` est encore vivant.
+
+**Pods** : `t0-priv` (forme du service, privilégié, bac à sable) et `t1-root` (forme sans `privileged` qui redonne `f5e6bcb0`).
+
+- **Q0.** `t0` : l'intrus ne trouve ni la cible ni `buildkitd` (espaces pid propres) ; la cible dit « absent » ; aucun témoin dans `/w`. Confiance haute.
+- **Q1.** `t1` : l'intrus trouve la cible et **écrit dans sa racine** par `/proc/<pid>/root` ; la cible voit le fichier. Confiance moyenne : elle suppose que les deux étages tournent en même temps et que le noyau autorise l'accès entre processus de même UID, même espace utilisateur et mêmes capacités.
+- **Q2.** `t1` : `PTRACE_SEIZE` vers la cible est permis. Confiance moyenne.
+- **Q3.** `t1`, vers `buildkitd` : écriture refusée (le témoin reste absent du `/w`), `PTRACE_SEIZE` refusé (`EPERM`, `buildkitd` ayant plus de capacités), signal nul permis. Confiance moyenne-haute.
+- **Q4.** `buildkitd` est vivant après la construction, dans les deux pods. Confiance haute.
+
+**Lecture prévue.**
+- **Si Q1 tient**, le « non » vers `buildkitd` (Q3) est validé par un témoin pris depuis la même position. Mais un étage peut alors modifier la racine d'un autre étage pendant la construction. Par exemple, un étage avec réseau pourrait alimenter un étage `--network=none` : c'est un risque d'herméticité propre au mode sans bac à sable.
+- **Si Q1 est démentie**, le témoin manque toujours, et Q3 ne conclut pas.
