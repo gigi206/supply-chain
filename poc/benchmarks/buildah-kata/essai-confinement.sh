@@ -66,13 +66,14 @@ RUN ETIQ=$ETIQ sh /sonde.sh'
 # Construction buildah (pods c0, c1) : construire-b.sh <etiquette> <isolation> ; G et PRE dans l'environnement.
 CONSTRUIRE_B='k=$1; i=$2
 rm -f /w/sonde-$k
-$PRE podman $G build --no-cache --isolation=$i --pull=never --build-arg BASE="$BASE" --build-arg ETIQ=$k -t localhost/c-$k -f /w/ctx/Containerfile /w/ctx > /w/b-$k.out 2>&1; b=$?
+$PRE podman $G build --no-cache --isolation=$i --pull=never --build-arg BASE="$BASE" --build-arg ETIQ=$k -t localhost/c:$(echo $k | tr A-Z a-z) -f /w/ctx/Containerfile /w/ctx > /w/b-$k.out 2>&1; b=$?
 echo "RESULTAT [$k] build isolation=$i code=$b"
 grep "SONDE" /w/b-$k.out | grep -v "RUN ETIQ" | sed "s/^/  /"
 [ $b = 0 ] || tail -n 8 /w/b-$k.out | sed "s/^/  | /"
 [ -e /w/sonde-$k ] && echo "RESULTAT [$k] fichier témoin dans /w après la construction : présent" || echo "RESULTAT [$k] fichier témoin dans /w après la construction : absent"'
 
-USERNS_B='export G="--root /w/u-c --runroot /w/u-run --storage-driver vfs --cgroup-manager cgroupfs --events-backend file" PRE="unshare --net"
+USERNS_B='l=""; for n in user pid mnt net ipc uts cgroup; do l="$l $n=$(readlink /proc/self/ns/$n | tr -dc 0-9)"; done; echo "constructeur userns : pid $$ ; ns$l"
+export G="--root /w/u-c --runroot /w/u-run --storage-driver vfs --cgroup-manager cgroupfs --events-backend file" PRE="unshare --net"
 podman $G pull -q "$BASE" > /w/u-pull.out 2>&1 || { echo "KO pull userns"; tail -n 5 /w/u-pull.out; exit 0; }
 bash /w/construire-b.sh U-chroot chroot'
 
@@ -85,7 +86,7 @@ printf "%s\n" "$SONDE" > /w/ctx/sonde.sh
 printf "%s\n" "$CONTAINERFILE" > /w/ctx/Containerfile
 printf "%s\n" "$CONSTRUIRE_B" > /w/construire-b.sh
 printf "%s\n" "$USERNS_B" > /w/userns.sh
-echo "pod : pid $$ ; ns pid=$(readlink /proc/self/ns/pid | tr -dc 0-9) user=$(readlink /proc/self/ns/user | tr -dc 0-9) mnt=$(readlink /proc/self/ns/mnt | tr -dc 0-9) net=$(readlink /proc/self/ns/net | tr -dc 0-9)"
+l=""; for n in user pid mnt net ipc uts cgroup; do l="$l $n=$(readlink /proc/self/ns/$n | tr -dc 0-9)"; done; echo "pod : pid $$ ; ns$l"
 export G="--root /w/d-c --runroot /w/d-run --storage-driver vfs --cgroup-manager cgroupfs --events-backend file" PRE=""
 podman $G pull -q "$BASE" > /w/d-pull.out 2>&1 || { echo "KO pull"; tail -n 5 /w/d-pull.out; }
 for i in $ISOS; do bash /w/construire-b.sh D-$i $i; done
@@ -111,7 +112,7 @@ echo "fin $(date -u +%H:%M:%S)"'
 MESURE_K='set -u
 echo "debut $(date -u +%H:%M:%S)"
 grep -E "^(CapEff|NoNewPrivs|Seccomp):" /proc/self/status
-echo "pod : pid $$ ; ns pid=$(readlink /proc/self/ns/pid | tr -dc 0-9) user=$(readlink /proc/self/ns/user | tr -dc 0-9) mnt=$(readlink /proc/self/ns/mnt | tr -dc 0-9) net=$(readlink /proc/self/ns/net | tr -dc 0-9)"
+l=""; for n in user pid mnt net ipc uts cgroup; do l="$l $n=$(readlink /proc/self/ns/$n | tr -dc 0-9)"; done; echo "pod : pid $$ ; ns$l"
 mkdir -p /w/ctx /tmp/run /etc/buildkit
 printf "%s\n" "$SONDE" > /w/ctx/sonde.sh
 printf "%s\n" "$CONTAINERFILE" > /w/ctx/Containerfile
@@ -119,14 +120,14 @@ printf "[registry.\"sc-stockage.poc.test:5000\"]\n  ca = [\"/ca/ca.crt\"]\n" > /
 buildkitd --config /etc/buildkit/buildkitd.toml --oci-worker-snapshotter=native --addr unix:///tmp/run/bk.sock --root /bk > /tmp/bkd.log 2>&1 &
 k=$!
 for _ in $(seq 30); do buildctl --addr unix:///tmp/run/bk.sock debug workers > /dev/null 2>&1 && break; sleep 1; done
-rm -f /bk/sonde-K
+rm -f /bk/sonde-K /w/sonde-K
 buildctl --addr unix:///tmp/run/bk.sock build --frontend dockerfile.v0 --no-cache --progress=plain \
   --local context=/w/ctx --local dockerfile=/w/ctx --opt filename=Containerfile \
   --opt build-arg:BASE="$BASE" --opt build-arg:ETIQ=K > /w/b-K.out 2>&1; b=$?
 echo "RESULTAT [K] build buildkit code=$b"
 grep "SONDE" /w/b-K.out | grep -v "RUN ETIQ" | sed "s/^/  /"
 [ $b = 0 ] || { tail -n 8 /w/b-K.out | sed "s/^/  | /"; tail -n 5 /tmp/bkd.log | sed "s/^/  bkd | /"; }
-[ -e /bk/sonde-K ] && echo "RESULTAT [K] fichier témoin dans /bk après la construction : présent" || echo "RESULTAT [K] fichier témoin dans /bk après la construction : absent"
+for d in w bk; do [ -e /$d/sonde-K ] && echo "RESULTAT [K] fichier témoin dans /$d après la construction : présent" || echo "RESULTAT [K] fichier témoin dans /$d après la construction : absent"; done
 kill $k 2> /dev/null; wait $k 2> /dev/null
 echo "fin $(date -u +%H:%M:%S)"'
 

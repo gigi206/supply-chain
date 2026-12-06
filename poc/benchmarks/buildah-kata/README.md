@@ -259,3 +259,10 @@ Trois pods :
 - **K5.** buildah `chroot` dans `c0` : comme K3. Les capacités ne sont pas prédites.
 
 **Lecture prévue.** Si K3 ou K4 tient, une étape sous `chroot` peut modifier le stockage ou les sorties du constructeur dans le même pod. Le pod privilégié de BuildKit confinerait alors mieux l'étape que le pod non privilégié de buildah, et la recommandation tient. Si K3 et K4 sont démenties (ni processus du constructeur visibles, ni écriture), l'écart de confinement se réduit aux capacités et à l'espace utilisateur, et le choix se rouvre.
+
+*Retouche avant le lancement, après la relecture du conseiller (K1 à K5 inchangées) :*
+- **Étiquette.** `localhost/c:<étiquette en minuscules>` : sinon podman aurait refusé les noms à majuscules, comme au premier passage de la forme par RUN.
+- **Espaces de noms.** Les sept espaces sont relevés pour le pod, et pour le constructeur de la série userns.
+- **Pod `c2`.** Le fichier témoin est cherché dans `/w` et `/bk`. Si buildkitd ne tire pas busybox depuis Zot (configuration de la CA jamais essayée, la tâche en service passe par un layout OCI), ce sera un défaut du banc, et K1 ne reposera que sur la mesure J7 de la 08.
+- **Lecture corrigée.** Le test d'écriture est dissymétrique : un fichier témoin présent conclut, un absent ne conclut pas, car la sonde n'essaie qu'un chemin (`/proc/<pid>/root`). Si K3 et K4 sont démenties, ce chemin seul est fermé : le choix ne se rouvre pas pour autant.
+- **Documentation lue** (`man podman-build`, podman 5.7 de l'hôte) : l'isolation `chroot` est « an internal wrapper that leans more toward chroot(1) than container technology ». Le bit 18 de `CapEff` (`SYS_CHROOT`, 0x40000) sera lu dans la sortie.
