@@ -50,3 +50,26 @@ Pour chaque série : premier point disponible, valeur au 05/12 23:00Z et à la d
 ## Accord
 
 Option « Grafana d'abord », choisie par le propriétaire le 06/12 : lectures L0 à L4 ci-dessus, compte auditeur, source Prometheus seule.
+
+## Résultats (passage du 06/12, de 17:25:33Z à 17:25:34Z, journal [`disque-lectures.log`](disque-lectures.log))
+
+Un seul passage, après la relecture du conseiller et les retouches (`981aaf18`). Source Prometheus seule, compte auditeur.
+
+| N° | Mesure | Prédiction | Verdict |
+|---|---|---|---|
+| D1 | les quatre métriques visées existent (`disque_utilise_ratio`, `prometheus_tsdb_*`, `zot_repo_storage_bytes`, `loki_write_sent_bytes_total`) | présentes | tenue |
+| D2 | premier point le 01/12 à 17:00Z (Prometheus remis à vide par le rejeu) ; 0,3391 ce jour-là, 0,7496 le 06/12 à 17:00Z ; **marche de +0,1786 (environ 5,4 Go) le 04/12 de 20:00Z à 21:00Z** | pas de marche de plus de 0,02 hors des écritures connues | **écart** : cette marche n'est rattachée à aucune écriture lue |
+| D3 | Prometheus : +0,004 Go depuis le repère (0,073 Go en tout) | moins de 0,1 Go | tenue |
+| D4 | Zot (somme par dépôt) : +0,217 Go depuis le repère (8,559 Go en tout) | moins de 0,1 Go | **écart** : la base Grype (H4) n'était pas dans la prédiction |
+| D5 | Loki : 1,970 Go envoyés par Alloy depuis le repère (19 heures, 103,7 Mo par heure ; 72,4 Mo par heure sur toute la plage) | 10 à 60 Mo par heure | **écart** : débit plus haut que prévu |
+| D7 | L5 : `vulndb/grype` +0,216 Go, en tête ; les autres dépôts à 0 Go | `vulndb/grype` en tête | tenue (la marche horaire de L3 n'a pas été lue) |
+| D6 | répartition sur les 18 h depuis le repère : disque +0,0161 (environ 0,48 Go sur 30 Go) ; Zot 0,217 Go (environ 45 %) ; Prometheus 0,004 Go ; **reste environ 0,26 Go, non mesuré** | Loki cause la plus probable par élimination, sans être nommé | tenue en partie : la base Grype est **nommée** pour environ 45 % ; Loki reste la cause probable du reste, **par élimination seulement** |
+
+**Ce que cela dit** :
+- **Base Grype** : une base par jour (environ 0,2 Go) s'ajoute dans `vulndb/grype`. `zot.json` en garde 11 : la croissance de ce dépôt s'arrête quand 11 bases sont gardées, vers le 11/12 si une base a été poussée chaque jour depuis le 01/12 (non lu).
+- **Loki** : 72 à 104 Mo par heure envoyés, rétention de 30 jours, rien n'est effacé avant le 31/12. Sa taille sur disque n'est pas mesurée : aucune métrique ne la donne.
+- **Marge** : 0,0504 sous l'alerte à 0,8 au dernier point, soit environ 1,5 Go sur un disque de 30 Go. Au rythme des 18 dernières heures (environ 0,48 Go), cela fait environ trois jours. **C'est une extrapolation, pas une mesure** : la base Grype s'arrêtera, et le débit de Loki varie.
+- **Non expliqué** : la marche du 04/12 de 20:00Z à 21:00Z (+0,1786) et celle du 04/12 au 05/12 (0,4528 puis 0,6817 au premier point de chaque jour).
+- **Limites** : la somme par dépôt de Zot peut surcompter (déduplication) ; la taille en octets du disque est un ordre de grandeur ; seul un `du` sur la VM nommerait Loki et la marche du 04/12.
+
+Ces lectures entrent dans le cumul du chantier (voir [`estimation.md`](estimation.md)).

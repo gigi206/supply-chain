@@ -84,3 +84,4 @@ auto-amorçage C3 résultats	2026-12-06T16:42:18Z	c3-predictions.md, estimation 
 auto-amorçage C3 relevé du disque	2026-12-06T16:46:07Z	c3-disque.sh (Grafana, Prometheus, compte auditeur) : 72 points depuis le 05/12 23:09Z, pente continue de 0,7335 à 0,7486, reculs ponctuels, cause non lue
 auto-amorçage disque réponse	2026-12-06T17:20:52Z	« Grafana d'abord » (heure lue dans le journal de la session)
 auto-amorçage disque prédictions écrites	2026-12-06T17:22:12Z	disque-predictions.md : lectures L0 à L4 par Grafana (Prometheus seul), hypothèses Loki, Prometheus, Zot, prédictions D1 à D6
+auto-amorçage disque lectures	2026-12-06T17:25:34Z	disque-lectures.sh, HEAD 981aaf18 (de 17:25:33Z à 17:25:34Z) : Zot +0,217 Go (vulndb/grype 0,216), Prometheus +0,004 Go, Loki 1,97 Go envoyés depuis le repère, reste environ 0,26 Go non mesuré ; marche du 04/12 20:00Z-21:00Z non expliquée ; écarts D2, D4, D5
