@@ -1,0 +1,10 @@
+=== passage du 2026-12-06T19:56:52Z
+image : sc-stockage.poc.test:5000/builds/builders/mock-rocky9@sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+base  : sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f
+OK   admission (dry-run) p0-privilegie
+OK   admission (dry-run) p1-root
+OK   admission (dry-run) p2-setfcap
+OK   admission (dry-run) p3-sysadmin
+KO   1 PipelineRun(s) actif(s) dans builds avant p0-privilegie : arrêt
+Loki : 0 lignes des pods p0 à p3 dans builds sur la dernière heure ; journaux locaux : 8 lignes
+=== fin du passage 2026-12-06T19:57:53Z

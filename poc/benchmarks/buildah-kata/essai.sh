@@ -166,5 +166,5 @@ body=$(jq -nc --arg q "$q" --arg t "$t" '{from:$t,to:$t,queries:[{refId:"A",data
 l=$(printf 'user = "auditeur:%s"\n' "$(cat "$S/grafana-auditeur.password")" \
   | curl -sS -K - --max-time 30 --cacert "$P/ca-poc.crt" -H 'Content-Type: application/json' -X POST "$GRAF/api/ds/query" -d "$body" 2>/dev/null \
   | jq -r '[.results.A.frames[]?.data.values[1][0]?] | map(select(. != null)) | if length == 0 then "0" else (add | tostring) end' 2>/dev/null || echo illisible)
-echo "Loki : $l lignes des pods p0 à p3 dans builds sur la dernière heure ; journaux locaux : $(cat "$R"/p*.log 2>/dev/null | wc -l) lignes"
+echo "Loki : $l lignes des pods p0 à p3 dans builds sur la dernière heure ; journaux locaux : $(cat "$R"/p[0-3]-*.log 2>/dev/null | wc -l) lignes"
 echo "=== fin du passage $(date -u +%FT%TZ)"
