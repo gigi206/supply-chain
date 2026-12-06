@@ -707,3 +707,36 @@ Tous les montages sont en lecture seule et démontés aussitôt.
 - **X8.** La socket brute est permise dans les deux pods (`NET_RAW` est dans le jeu par défaut). Confiance moyenne-haute.
 
 **Lecture prévue.** Ce que X2 à X7 montrent dans `x0` et que `x1` ferme est le bénéfice concret du retrait de `privileged`. Il ne vaut que pour un code qui atteint le niveau du conteneur, c'est-à-dire `buildkitd` ou une sortie du bac à sable. L'étape de la voie A n'a que `a80425fb` (mesuré).
+
+## Ce qu'expose privileged (06/12/2026, de 22:41:54Z à 22:44:37Z) : résultats
+
+Deux pods en `Completed`, de 22:41:54Z à 22:43:37Z, puis supprimés ; [journal](resultats/passage-exposition.log), `resultats/x0-priv.log` et `resultats/x1-root.log`. Loki : 50 lignes, autant que les journaux locaux. Le voisin a écrit son marqueur dans les deux pods.
+
+| Relevé depuis la sonde root | `x0`, privilégié | `x1`, sans privilège |
+|---|---|---|
+| `CapEff` | `1ffffffffff` | `a80425fb` |
+| Processus visibles | 4 | 4 |
+| `/dev` | 15 entrées, aucun nœud bloc | 15 entrées, aucun nœud bloc |
+| `lsblk` (par sysfs) | `pmem0` 254M, lecture seule (image de l'invité) | idem |
+| sysfs, cgroup2 | **rw** | ro |
+| `/proc/sys`, `/proc/bus`, `/proc/fs`, `/proc/irq` | **rw** (pas de surmontage) | ro (surmontés) |
+| `dmesg` | lisible (483 lignes) | lisible (484 lignes) |
+| Écriture de `kernel.printk`, global à l'invité | **permise** (même valeur) | refusée (système en lecture seule) |
+| Montage `tmpfs` | **permis** | refusé |
+| Montage du partage virtiofs `kataShared` (lecture seule) | **permis** ; la racine montée contient `bin dev etc …` et **le marqueur du voisin** | refusé |
+| Socket brute `AF_PACKET` | permise | permise |
+
+**Prédictions**
+- **X1, X3, X5, X7 et X8 tenues.**
+- **X2 démentie** : aucun nœud bloc dans `/dev`, ni dans l'un ni dans l'autre. `pmem0`, l'image de l'invité en lecture seule, n'est vue que par sysfs.
+- **X4 démentie** : `dmesg` est lisible même sans privilège (le journal du noyau de l'invité n'est pas restreint).
+- **X6 non mesurée** : sans nœud bloc, rien n'a été monté. Créer le nœud (`mknod`, permis par `MKNOD` dans le pod privilégié) n'a pas été essayé.
+
+**Lecture, dans les limites annoncées.** Le bénéfice du retrait de `privileged` est maintenant mesuré. Un code root au niveau du conteneur privilégié peut :
+- **lire la racine d'un autre conteneur du même pod**, par le partage virtiofs. Le montage était en lecture seule ; l'écriture n'a pas été essayée. Le bac à sable du voisin est donc franchi dans le pod. La racine montée paraît être celle du voisin ; ce que `kataShared` expose exactement selon l'ordre des conteneurs n'est pas lu ;
+- **écrire des réglages globaux du noyau de l'invité** (`/proc/sys`), et modifier sysfs et les cgroups ;
+- **monter des systèmes de fichiers**.
+
+Le conteneur sans privilège ferme tout cela. Dans une tâche Tekton, les autres conteneurs du pod sont les init et étapes de la même tâche. Le pod `construire-image` en service n'a qu'une étape : ce qu'un voisin y exposerait n'est pas mesuré.
+
+**Ce bénéfice ne vaut que pour un code qui atteint le niveau du conteneur** : `buildkitd` lui-même, ou une étape sortie du bac à sable. L'étape de la voie A n'a que `a80425fb`, sans montage (mesuré au confinement). Le choix pèse donc un bénéfice en profondeur (si `buildkitd` est compromis) contre un coût mesuré dans la forme sans bac à sable : espace pid partagé, étages et survivants qui se modifient, survivant qui dure après la construction.

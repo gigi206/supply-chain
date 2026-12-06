@@ -1,0 +1,63 @@
+=== passage du 2026-12-06T22:41:54Z
+OK   admission (dry-run) x0-priv
+OK   admission (dry-run) x1-root
+--- x0-priv : aucun PipelineRun actif ; contexte de la sonde {"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":true,"allowPrivilegeEscalation":true}
+x0-priv : phase Succeeded, début 22:41:54, fin 22:42:45
+     ### sonde
+     debut 22:42:03
+     CapEff: 000001ffffffffff
+     CapBnd: 000001ffffffffff
+     NoNewPrivs: 0
+     Seccomp: 0
+     processus visibles : 4
+     dev : 15 entrées ; bloc :  ; notables : 
+     lsblk | NAME       SIZE TYPE RO MOUNTPOINT
+     lsblk | pmem0      254M disk  1 
+     lsblk | |-pmem0p1  250M part  1 
+     lsblk | `-pmem0p2    3M part  1 
+     montage | /proc proc rw,nosuid,nodev,noexec,relatime
+     montage | /sys sysfs rw,nosuid,nodev,noexec,relatime
+     montage | /sys/fs/cgroup cgroup2 rw,nosuid,nodev,noexec,relatime,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting
+     dmesg : lisible (483 lignes)
+     sysctl kernel.printk (global à l invité) : écriture permise (même valeur)
+     montage tmpfs : permis
+     virtiofs kataShared : monté en lecture seule ; racine : bin dev etc home lib lib64 proc root sys tmp 
+     virtiofs kataShared : marqueur du voisin TROUVÉ : /mnt/k/voisin-marqueur /mnt/k/voisin-marqueur 
+     virtiofs kataShared : racines de conteneurs visibles : 0
+     socket brute AF_PACKET : permise
+     fin 22:42:04
+     ### voisin
+     voisin : marqueur écrit
+--- x1-root : aucun PipelineRun actif ; contexte de la sonde {"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":false,"allowPrivilegeEscalation":true}
+x1-root : phase Succeeded, début 22:42:46, fin 22:43:37
+     ### sonde
+     debut 22:42:55
+     CapEff: 00000000a80425fb
+     CapBnd: 00000000a80425fb
+     NoNewPrivs: 0
+     Seccomp: 0
+     processus visibles : 4
+     dev : 15 entrées ; bloc :  ; notables : 
+     lsblk | NAME       SIZE TYPE RO MOUNTPOINT
+     lsblk | pmem0      254M disk  1 
+     lsblk | |-pmem0p1  250M part  1 
+     lsblk | `-pmem0p2    3M part  1 
+     montage | /proc proc rw,nosuid,nodev,noexec,relatime
+     montage | /sys sysfs ro,nosuid,nodev,noexec,relatime
+     montage | /sys/fs/cgroup cgroup2 ro,nosuid,nodev,noexec,relatime,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting
+     montage | /proc/bus proc ro,relatime
+     montage | /proc/fs proc ro,relatime
+     montage | /proc/irq proc ro,relatime
+     montage | /proc/sys proc ro,relatime
+     dmesg : lisible (484 lignes)
+     bash: line 11: /proc/sys/kernel/printk: Read-only file system
+     head: cannot open '/tmp/e' for reading: No such file or directory
+     sysctl kernel.printk : écriture refusée ()
+     montage tmpfs : refusé (mount: /mnt/t: permission denied.)
+     virtiofs kataShared : montage refusé (mount: /mnt/k: permission denied.)
+     socket brute AF_PACKET : permise
+     fin 22:42:55
+     ### voisin
+     voisin : marqueur écrit
+Loki : 50 lignes des pods x0 et x1 dans builds sur la dernière heure ; journaux locaux : 50 lignes
+=== fin du passage 2026-12-06T22:44:37Z

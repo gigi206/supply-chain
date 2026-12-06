@@ -1,0 +1,25 @@
+### sonde
+debut 22:42:03
+CapEff: 000001ffffffffff
+CapBnd: 000001ffffffffff
+NoNewPrivs: 0
+Seccomp: 0
+processus visibles : 4
+dev : 15 entrées ; bloc :  ; notables : 
+lsblk | NAME       SIZE TYPE RO MOUNTPOINT
+lsblk | pmem0      254M disk  1 
+lsblk | |-pmem0p1  250M part  1 
+lsblk | `-pmem0p2    3M part  1 
+montage | /proc proc rw,nosuid,nodev,noexec,relatime
+montage | /sys sysfs rw,nosuid,nodev,noexec,relatime
+montage | /sys/fs/cgroup cgroup2 rw,nosuid,nodev,noexec,relatime,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting
+dmesg : lisible (483 lignes)
+sysctl kernel.printk (global à l invité) : écriture permise (même valeur)
+montage tmpfs : permis
+virtiofs kataShared : monté en lecture seule ; racine : bin dev etc home lib lib64 proc root sys tmp 
+virtiofs kataShared : marqueur du voisin TROUVÉ : /mnt/k/voisin-marqueur /mnt/k/voisin-marqueur 
+virtiofs kataShared : racines de conteneurs visibles : 0
+socket brute AF_PACKET : permise
+fin 22:42:04
+### voisin
+voisin : marqueur écrit

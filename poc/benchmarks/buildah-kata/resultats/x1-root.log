@@ -1,0 +1,29 @@
+### sonde
+debut 22:42:55
+CapEff: 00000000a80425fb
+CapBnd: 00000000a80425fb
+NoNewPrivs: 0
+Seccomp: 0
+processus visibles : 4
+dev : 15 entrées ; bloc :  ; notables : 
+lsblk | NAME       SIZE TYPE RO MOUNTPOINT
+lsblk | pmem0      254M disk  1 
+lsblk | |-pmem0p1  250M part  1 
+lsblk | `-pmem0p2    3M part  1 
+montage | /proc proc rw,nosuid,nodev,noexec,relatime
+montage | /sys sysfs ro,nosuid,nodev,noexec,relatime
+montage | /sys/fs/cgroup cgroup2 ro,nosuid,nodev,noexec,relatime,nsdelegate,memory_recursiveprot,memory_hugetlb_accounting
+montage | /proc/bus proc ro,relatime
+montage | /proc/fs proc ro,relatime
+montage | /proc/irq proc ro,relatime
+montage | /proc/sys proc ro,relatime
+dmesg : lisible (484 lignes)
+bash: line 11: /proc/sys/kernel/printk: Read-only file system
+head: cannot open '/tmp/e' for reading: No such file or directory
+sysctl kernel.printk : écriture refusée ()
+montage tmpfs : refusé (mount: /mnt/t: permission denied.)
+virtiofs kataShared : montage refusé (mount: /mnt/k: permission denied.)
+socket brute AF_PACKET : permise
+fin 22:42:55
+### voisin
+voisin : marqueur écrit
