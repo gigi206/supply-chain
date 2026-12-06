@@ -1,0 +1,44 @@
+# z-releve.py, 2026-12-06T23:18:32Z, 6a84a049
+occurrences : 610 lignes, 197 fichiers
+    527 lignes,  145 fichiers : texte ou journal
+     32 lignes,   29 fichiers : autre image du cache oci/amont (pas l'amorce trixie)
+     21 lignes,   10 fichiers : script de ce chantier (lecture, banc, outil)
+     17 lignes,   10 fichiers : étape close, interdite après le 09/12 si rejouée
+      3 lignes,    2 fichiers : banc ou lecture archivés (resultats/)
+      3 lignes,    3 fichiers : fichier signé ancien, hors liste et hors tables F_*
+      3 lignes,    2 fichiers : script repris par le rejeu, ligne hors des étapes jouées
+      2 lignes,    2 fichiers : commentaire
+      1 lignes,    1 fichiers : HORS CLASSE
+      1 lignes,    1 fichiers : texte remplacé par une variante
+     étape close, interdite après poc/bricks/06-deb-sbuild/s1.sh
+     étape close, interdite après poc/bricks/06-deb-sbuild/s2.sh
+     étape close, interdite après poc/bricks/06-deb-sbuild/s5.sh
+     étape close, interdite après poc/bricks/07d-deb-go126/builder-go.sh
+     étape close, interdite après poc/bricks/07d-deb-go126/openpgp-go-4.sh
+     étape close, interdite après poc/bricks/07d-deb-go126/openpgp-go.sh
+     étape close, interdite après poc/bricks/09-openpgp-signing/o2-releve.sh
+     étape close, interdite après poc/bricks/09-openpgp-signing/o2.sh
+     étape close, interdite après poc/bricks/09-openpgp-signing/o4-releve.sh
+     étape close, interdite après poc/bricks/09-openpgp-signing/o4.sh
+     script repris par le rejeu,  poc/bricks/06-deb-sbuild/s4a.sh
+     script repris par le rejeu,  poc/bricks/07d-deb-go126/pipeline-go.sh
+     fichier signé ancien, hors l poc/bricks/06-deb-sbuild/builder/construire-builder.signee.yaml
+     fichier signé ancien, hors l poc/bricks/06-deb-sbuild/builder/prefetch-deb.signee.yaml
+     fichier signé ancien, hors l poc/bricks/07d-deb-go126/builder/construire-builder.signee.yaml
+     commentaire                  poc/bricks/06-deb-sbuild/builder/prefetch-deb.yaml
+     commentaire                  poc/bricks/08-trust-plane/politique/porte/taches.yml
+     texte remplacé par une varia poc/bricks/07d-deb-go126/rejeu-bloc.sh
+KO   lignes hors classe : 1
+     poc/bricks/05-rpm-mock/sante.sh:39: DEBIAN_IMAGE=docker.io/library/debian:trixie-20261104-slim
+OK   fichiers signés de C2 et C3 : 4, dont 0 citant l'amorce
+OK   fichiers signés anciens cités par rejeu-bloc.sh : 0
+OK   liste de la porte : 21 références, dont 0 anciennes
+commentaires « S1 amorce » des scripts du rejeu (relevé, non classé) :
+     08-trust-plane/rejeu.sh:38: # cilium-operator, que seule la 08c donne ; le chemin k3s ne la rejoue plus), puis bloc 06 (étapes durables de S1 amorce, S4c, S4a,
+     08-trust-plane/rejeu.sh:54: # s1.sh amorce et m3_reseau, signature (les deux pipelines des builders signées à nouveau, clé des tâches lue par tkn), images,
+     08-trust-plane/rejeu.sh:106: # rejeu-bloc.sh entree est appelée hors de etape, après rejeu-entrees.sh garder (G2). Bloc 06 : S1 amorce et entrées de l'hôte
+     08-trust-plane/rejeu.sh:281: etape "07d (graine)" bloc07d graine   # B1 : graine sous plateforme/graines (C5 de la 16), à la place de « 06 (S1, amorce) »
+     08-trust-plane/rejeu.sh:326: etape "05 (S1, amorce et m3_reseau)" env PREFIXE="$TAG_05" mise exec -- "$b05/s1.sh" amorce m3_reseau
+     07d-deb-go126/rejeu-bloc.sh:18: #   graine           B1 (C5 de la 16, à la place de « 06 (S1, amorce) ») : graine 627a3614 copiée sous plateforme/graines depuis
+     07d-deb-go126/rejeu-bloc.sh:293: etape_graine() { # B1 (C5 de la 16, à la place de « 06 (S1, amorce) ») : commandes d'oras de C1 (c1-graine.sh, copie), compte poc-ecriture
+# fin ; hors classe 1 ; contrôles en écart 0
