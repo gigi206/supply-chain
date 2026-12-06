@@ -603,3 +603,25 @@ Deux pods en `Completed`, de 22:23:06Z à 22:24:22Z, puis supprimés ; [journal]
 - **Le démon reste hors d'atteinte**, sauf pour un signal : il peut être tué, ce qui ne fait qu'échouer la construction.
 
 **Portée.** Tous les étages viennent du même Dockerfile, celui du projet. Ce risque ne fait franchir aucune frontière de confiance entre projets : une VM Kata par pod, un démon par construction. Mais il affaiblit l'herméticité *à l'intérieur* d'une construction, que `RUN --network=none` est censé garantir étage par étage. Le Dockerfile de sample-app n'a qu'un étage qui exécute du code. Non mesurés : un processus laissé par un `RUN` qui survivrait à l'étape suivante, et un vrai signal dans une vraie tâche.
+
+## Processus survivant : prédictions (écrites à partir de 2026-12-06T22:30:05Z, heure relevée par `date -u`, avant le lancement)
+
+Demande du propriétaire : « Processus survivant », mesure 2 de la relecture des passages BuildKit. Banc [`essai-buildkit-survivant.sh`](essai-buildkit-survivant.sh), journal `resultats/passage-buildkit-survivant.log`.
+
+**Principe.** Un seul étage busybox, deux `RUN` successifs :
+- **`RUN 1`** (réseau du pod) lance en arrière-plan, détaché par `setsid`, un « survivant ». Celui-ci teste le réseau, guette le processus de la `RUN` suivante, écrit dans sa racine par `/proc/<pid>/root`, puis reste en vie jusqu'à 60 s ;
+- **`RUN 2`** (`--network=none`) est la « victime ». Elle attend 10 s, puis dit si un fichier injecté est apparu dans sa racine et si elle a le réseau.
+
+Relevés :
+- ce que lit la victime ;
+- la présence du fichier injecté dans une couche de l'image exportée ;
+- les survivants encore vivants dans le pod après la construction (tués ensuite).
+
+**Pods** : `s0-priv` (forme du service, privilégié, bac à sable) et `s1-root` (forme sans `privileged` qui redonne `f5e6bcb0`).
+
+- **S0.** `s0` : le survivant meurt avec l'espace pid de `RUN 1`. La victime lit « rien » et n'a pas le réseau ; aucun fichier injecté dans l'image ; aucun survivant après la construction. Confiance haute.
+- **S1.** `s1` : le survivant survit à `RUN 1` et écrit dans la racine de la victime. Elle lit « injecte par le survivant, reseau du survivant : ouvert », alors qu'elle-même est « fermé ». Confiance moyenne : BuildKit pourrait attendre ou tuer les processus restants à la fin d'une `RUN`.
+- **S2.** `s1` : le fichier injecté est dans une couche de l'image exportée. Confiance moyenne, si S1 tient.
+- **S3.** `s1` : le survivant est encore vivant dans le pod après la construction. Confiance moyenne.
+
+**Lecture prévue.** Si S1 et S2 tiennent, une `RUN` avec réseau peut alimenter une `RUN --network=none` ultérieure et modifier l'image produite, sans bac à sable. La promesse d'herméticité par étape ne tiendrait alors que sous la voie A, ou avec une politique réseau qui coupe tout le pod.
