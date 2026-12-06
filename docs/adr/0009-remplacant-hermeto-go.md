@@ -422,5 +422,10 @@ CycloneDX est closure et non l'organisation de Hermeto, et is-number donné par 
 l'oracle, qui ignore la clé, le natif la suit. Les octets natifs sont inchangés (mesuré). Le rejeu final 22 est sans KO.
 
 Détail : [cadrage-c6-c2.md](../../poc/benchmarks/remplacant-go/cadrage-c6-c2.md) et
-[verdicts-c6-c2.md](../../poc/benchmarks/remplacant-go/verdicts-c6-c2.md). Choix de session à valider. Statut inchangé :
+[verdicts-c6-c2.md](../../poc/benchmarks/remplacant-go/verdicts-c6-c2.md). Choix de session validés (ci-dessous). Statut inchangé :
 **Proposé**.
+
+*Validation du 2026-12-06 (relevée à 17:39:05Z)* : les choix de session du chapitre C6 + C2 sont validés (chemin absolu
+refusé, segments simples, confinement au paquet, natif qui suit la clé, `null` par défaut et chaîne vide refusée, deux paquets
+generic de même chemin admis au natif et refusés par la façade, annotateur CycloneDX closure, deux composants is-number gardés,
+textes des refus partagés inchangés). C6 + C2 est clos. Statut inchangé : **Proposé**.

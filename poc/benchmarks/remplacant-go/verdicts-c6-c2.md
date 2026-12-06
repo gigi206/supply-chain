@@ -59,7 +59,7 @@ d'après code : `64714372`.
   (`prefetch_dependencies/main.go` et `utils.go`, lus). Aucun scénario Konflux du banc ne passe la clé : son trajet par
   Konflux n'est pas mesuré.
 
-## Choix de session, à valider
+## Choix de session (validés)
 
 - Chemin absolu refusé, même dans la source (Hermeto l'accepte, même hors de la source).
 - Segments simples seulement (`[A-Za-z0-9._@+-]`), comme les entrées `file` et `local` ; Hermeto prend tout nom de fichier.
@@ -83,3 +83,8 @@ d'après code : `64714372`.
 - **Premier `TestReadBackends` faux** : il attendait la fusion des entrées npm et pnpm d'is-number, alors que la mesure
   d'avant code montrait déjà deux composants. Corrigé avant le commit.
 - **Chemin de mobster** : la première version de `c2_mobster.sh` visait un environnement absent ; corrigée avant toute mesure.
+
+## Validation du propriétaire
+
+Réponse « Je valide » à « Valides-tu ces choix de session ? » (relevé `date -u` juste après la réponse : 17:39:05Z) : les
+choix de session ci-dessus sont validés. C6 + C2 est clos. C8 (`auth`) reste ouvert.
