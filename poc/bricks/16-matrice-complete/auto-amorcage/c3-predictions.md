@@ -144,3 +144,12 @@ Le script sera écrit après l'accord, commité, relu par le conseiller, puis `s
 **Limites** : la première exécution des nouvelles pipelines sera C6 (fermeture), puis R (builder) ; l'admission par le webhook de Tekton n'a pas été rejouée. Les pipelines épinglent des tâches hors de la liste revue jusqu'à C4.
 
 **Temps** : deux segments, la pause entre la question et la réponse (17 h 8 min 44 s) étant exclue. Préparation, de 23:18:35Z à 23:25:21Z (05/12), 6 min 46 s ; passage, de 16:34:05Z à 16:41:32Z (06/12), 7 min 27 s. **C3 : 14 min 13 s.** Le dossier de travail `~/.cache/supply-chain-poc/16/c3` est effacé après ce relevé.
+
+## Relevé complémentaire du disque (après la consignation)
+
+Demandé par le conseiller après `2de1aea4` : deux points ne disent ni pente ni cause. Courbe de `disque_utilise_ratio` (point `/` de sc-stockage) lue par Grafana, compte auditeur (Prometheus, source nommée dans l'accord de C3), du 05/12 à 23:09Z au 06/12 à 16:46:07Z, pas de 15 min : script [`c3-disque.sh`](c3-disque.sh), journal [`c3-disque.log`](c3-disque.log), 72 points. Ni ssh ni autre source.
+
+- **Pente continue, pas une marche** : 0,7335 (05/12, 23:00Z), 0,7397 (02:00Z), 0,7424 (08:00Z), 0,7502 (10:00Z), 0,7486 (16:45Z), soit **+0,0151 en 17 h 45 min**.
+- La courbe recule par moments (03:00Z, 06:00Z, 11:00Z, 16:00Z), puis remonte : des fichiers sont aussi effacés ou compactés.
+- Plus forte hausse entre deux points : +0,0042 de 08:00Z à 08:15Z ; les autres sont de 0,001 au plus.
+- **La cause n'est pas lue** : la métrique ne dit pas quel dossier grossit. Aucune date d'atteinte de 0,8 n'est écrite : ce serait une extrapolation, non une mesure.
