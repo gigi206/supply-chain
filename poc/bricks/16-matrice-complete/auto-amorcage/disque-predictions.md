@@ -148,7 +148,7 @@ Choix « **Retirer les 2 images** », **2026-12-06T17:37:16Z** (heure lue dans l
 
 ## Retrait des deux images : accord et résultats (06/12)
 
-Accord « **Lancer le retrait (Reco.)** », **2026-12-06T17:45:02Z** (heure lue dans le journal de la session). Script [`disque-images.sh`](disque-images.sh) écrit après l'accord (`e500e57a`), relu par le conseiller, retouché (`48059e52` : retrait gardé par la mesure d'avant, un `rmi` par image avec son code, relevés dans un seul appel, cinq appels ssh en tout). Un seul passage, de 17:47:49Z à 17:50:51Z, journal [`disque-images.log`](disque-images.log). **0 écart.**
+Accord « **Lancer le retrait (Reco.)** », **2026-12-06T17:45:02Z** (heure lue dans le journal de la session). Script [`disque-images.sh`](disque-images.sh) écrit après l'accord (`e500e57a`), relu par le conseiller, retouché (`48059e52` : retrait gardé par la mesure d'avant, un `rmi` par image avec son code, relevés dans un seul appel, cinq appels ssh en tout). Un seul passage, de 17:47:49Z à 17:50:51Z, journal [`disque-images.log`](disque-images.log). **0 écart compté par le script** ; l'estimation de R4 est dépassée, sa borne est tenue (corrigé après la relecture du conseiller, après `eb646ed5`).
 
 | N° | Prédiction | Mesure | Verdict |
 |---|---|---|---|
@@ -159,5 +159,7 @@ Accord « **Lancer le retrait (Reco.)** », **2026-12-06T17:45:02Z** (heure lue 
 | R5 | la pente ne change pas | non mesurée dans ce passage | — |
 
 - La place est rendue **d'un coup** : dès le premier relevé (17:47:51Z), `du` de containerd passe de 6,328 à 1,939 Go et ne bouge plus. `df` varie ensuite de quelques Mo (autres écritures sur la VM).
-- **La marge sous l'alerte à 0,8 passe de 1,55 Go à environ 5,9 Go.** La pente (base Grype, Loki) reste : la rétention de Loki (D13 de la 19b) et la taille du disque restent des décisions du propriétaire.
+- **La marge sous l'alerte à 0,8 passe de 1,55 Go à environ 5,94 Go**, soit environ 11,7 périodes de 18 h (environ 8,8 jours) au rythme mesuré avant le retrait : **extrapolation**. Loki pèserait environ 5 Go à 30 jours et la base Grype s'ajoute : la marge rendue est du même ordre. La rétention de Loki (D13 de la 19b) et la taille du disque restent des décisions du propriétaire.
+- `date -u` a tourné sur la VM dans la boucle des relevés : utilitaire hors de la liste de l'accord, sans lecture de contenu. Cinq appels ssh en tout.
+- Environ 4 min ne sont comptées nulle part (retouche après `515e4193`, de 17:33Z à 17:37:16Z).
 - Une note datée est ajoutée au README de la 15, sans réécrire la brique.

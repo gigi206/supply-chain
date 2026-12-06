@@ -156,3 +156,5 @@ Demandé par le conseiller après `2de1aea4` : deux points ne disent ni pente ni
 - **Marge** : 0,0514 sous l'alerte à 0,8, soit environ 3,4 fois la hausse relevée. Ce sont deux mesures, pas une date.
 - **Écart** : `c3-disque.sh` a été lancé avant son commit et sans relecture du conseiller. Le premier lancement a échoué au chargement de `commun.sh`, avant toute requête ; le second a fait la lecture. Le script et son journal sont commités ensuite (`7bc916ce`).
 - **Ce que le dépôt dit des lectures possibles** (le dépôt n'est pas l'état en service) : la métrique vient de `19b-journalisation/systemd/disque-metriques.sh`, un `df` de `/` et `/var/lib` sans détail par dossier ; Prometheus tourne sur sc-stockage avec `--storage.tsdb.retention.time=15d` ; Loki garde 720 h (`19b-journalisation/config/loki.yaml`, ligne 77) ; Zot passe sa collecte toutes les 24 h, avec `deleteUntagged: false` sur `**`. Aucune métrique par service n'est décrite dans le dépôt.
+
+**Suite du relevé du disque** : causes lues le 06/12 par Grafana puis par ssh, et images de la 15 retirées (4,396 Go rendus) : [`disque-predictions.md`](disque-predictions.md).
