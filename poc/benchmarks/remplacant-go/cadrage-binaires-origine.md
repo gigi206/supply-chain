@@ -107,3 +107,26 @@ plus étroite (par exemple `gem fetch` par entrée, à mesurer). Le choix se fer
 - **G4** : le SBOM de closure est inchangé à forme égale (mêmes composants, arêtes, portées et licences), puis vérifié par
   un outil tiers (Q3).
 - **G5** : aucune poussée, aucune installation et aucun téléchargement de base (Grype) sans accord.
+
+## Correction du 2026-12-06, après relecture du conseiller (avant les questions D1 et D2)
+
+- **deb** : ce n'est pas un type de Hermeto ([verdicts-konflux.md](verdicts-konflux.md), l. 58), et Hermeto n'a pas de module
+  deb. La phrase de la section 1, « Pour rpm et deb, Hermeto télécharge lui-même aussi », ne vaut que pour rpm : il y
+  télécharge par `async_download_files` (`rpm/main.py`:28 et 366), puis vérifie (`rpm/main.py`:375).
+- **plugin-exec** : ce n'est pas un écart. D'après sa documentation (`yarn/main.py`:307-321), l'entrée est gardée pour que yarn
+  puisse lister les paquets et que Hermeto signale un protocole refusé, et elle n'a aucun effet en v4. L'endroit où Hermeto
+  refuse `exec:` n'est pas lu : N.
+- **gomod** : Hermeto lance d'autres commandes go que `go mod download`. Il lance `go env` (`GOVERSION`, `GOWORK`,
+  `GOTELEMETRY` : `go.py`:247 et 538, `main.py`:677), `go telemetry off` (`main.py`:680), `go work edit -json`
+  (`go.py`:319), `go list -e -deps` (`main.py`:693), `go list -e -m -json` (`main.py`:870), `go clean -modcache`
+  (`utils.py`:12), et `go mod vendor` ou `go work vendor` quand le projet vendorise (`main.py`:1448). Le chapitre gomod devra
+  les traiter un par un.
+- **pip** : « aucun `run_cmd` » est trop fort. pip appelle le module cargo de Hermeto pour les paquets Rust
+  (`python/pip/rust.py`:14 et 111), donc `cargo vendor` (`cargo/main.py`:118-121).
+- **N** : « sous `auto`, go peut télécharger et exécuter une chaîne d'outils » et « le `.crate` d'origine n'est plus là »
+  ne sont ni lus ni mesurés : N.
+- **G3** : elle ne tient que là où le binaire laisse le fichier que nomme le verrou. Ce n'est pas le cas de `cargo vendor`,
+  qui dépaquette les crates. Là, le contrôle porte sur ce qu'il écrit à la place (N), et le choix de forme (D3) se fera dans
+  le chapitre du type.
+- **D3** n'est pas posée maintenant. Pour gomod, la forme ne change pas, car go écrit le `cache/download` que consomme la 05.
+  D3 sera posée dans chaque chapitre où la forme change.
