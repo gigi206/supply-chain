@@ -198,3 +198,23 @@ liste par la mesure) :
 - la forme de la fermeture gomod est celle d'aujourd'hui. Seul l'ensemble des modules change, par D-G2.
 
 Choix de session, à valider par le propriétaire.
+
+## Correction et prédictions avant le second passage (relecture du conseiller)
+
+- **Journal** : `gm14.txt` vient du premier passage et garde les comptes faux (`info` 16 et 19 « ouverts »). Les chiffres du
+  tableau ci-dessus viennent d'une relecture des traces par l'analyse corrigée, faite à la main. Le script corrigé est rejoué en
+  entier dans un dossier neuf (`gm14-2`).
+- **Couverture** : la mesure n'a servi que la sortie de closure (35 et 41 zips). Sous D-G2 « go décide », la fermeture contiendra
+  l'ensemble de go. La question D-G2 ne disait pas que go-oras et go-yq doivent encore se construire sur cet ensemble plus
+  petit.
+- **Commandes des consommateurs** : le banc de la 05 (sample-app) lance `go build`. Des `go test` et `go vet` existent ailleurs
+  dans le dépôt (scripts de la 08 et de la 07a), mais ils ne sont pas lus : on ne sait pas s'ils sont nourris par une
+  fermeture (N). La mesure ne couvre que `go build`.
+
+| N° | Prédiction (second passage, `go build -trimpath -ldflags=-buildid= -o <dossier>/ ./...`) |
+|---|---|
+| GM16 | go-oras et go-yq se construisent hors réseau (code 0) sur la **sortie de Hermeto** servie en `file://` (27 et 33 zips, avec `.info`), et sur la même sortie **sans ses `.info`** |
+| GM17 | Pour chaque cas, les binaires construits ont la même sha256 sur les trois proxys (closure, Hermeto avec `.info`, Hermeto sans `.info`) : ni les `.info` ni les zips en plus ne changent ce qui est construit |
+| GM18 | Chemins uniques (et non plus appels `openat`) : chaque module ouvert avec succès est dans l'ensemble servi. Sur la sortie de Hermeto avec `.info`, les `.info` des modules pris sont lus |
+
+Le résultat est étiqueté « sur la sortie de Hermeto ». L'ensemble réel de go sous `local` ne viendra qu'avec GM8.
