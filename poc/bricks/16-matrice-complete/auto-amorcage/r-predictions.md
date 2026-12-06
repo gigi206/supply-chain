@@ -13,7 +13,7 @@ R ne touche ni `taches.yml`, ni la ConfigMap de la porte, ni `rejeu-bloc.sh`, ni
 ## Lectures faites avant l'écriture
 
 - **Pipeline signée** (`pipelines/builder-sbuild.signee.yaml`, C3) : quatre tâches. `prefetch` et `preparer` d'abord, puis `construire` après les deux, puis `publier`. Paramètres de `construire` : instantané, InRelease, `amorce` (liste hors ligne), `sde` = `1789199741`, `inclure`, `go-sha256`. `publier` pousse vers `builds/builders/sbuild-debian13`. Un seul workspace, `sortie`.
-- **Forme du PipelineRun.** `pr_json` de `07d/pipeline-go.sh` (lignes 263 à 271) : espace `builds`, résolveur `bundles`, PVC de **2 Gi**, compte `build`, nœud `zone=build`, et **Kata pour la seule tâche `construire`** (`taskRunSpecs`). Le rejeu l'a jouée telle quelle (`rejeu-bloc.sh`, ligne 26, B7). R extraira `pr_json` et `fin_pr` seulement. `etape_pipeline` appelle aussi `purger_pr` (ligne 289), qui **supprime** des PipelineRuns et des TaskRuns (`08-trust-plane/commun.sh`, lignes 114 à 122) : R ne l'appelle pas. Le nom `r-16-builder-1` est neuf.
+- **Forme du PipelineRun.** `pr_json` de `07d/pipeline-go.sh` (lignes 263 à 272) : espace `builds`, résolveur `bundles`, PVC de **2 Gi**, compte `build`, nœud `zone=build`, et **Kata pour la seule tâche `construire`** (`taskRunSpecs`). Le rejeu l'a jouée telle quelle (`rejeu-bloc.sh`, ligne 26, B7). R extraira `pr_json` et `fin_pr` seulement. `etape_pipeline` appelle aussi `purger_pr` (ligne 289), qui **supprime** des PipelineRuns et des TaskRuns (`08-trust-plane/commun.sh`, lignes 114 à 122) : R ne l'appelle pas. Le nom `r-16-builder-1` est neuf.
 - **Poussée d'un digest déjà servi.** `627a3614` est déjà servi sous `builds/builders/sbuild-debian13` (G1). `publier-image` pousse **par digest** (`oras cp … "$IMAGE@$DIGEST"`, script signé, `08-trust-plane/politique/taches/publier-image.signee.yaml`), avec le Secret `zot-images`, soit le compte `poc-images`. Ce compte a `create` sous condition « pas d'étiquette », et **pas `update`** (`08-trust-plane/stockage/zot.json`, lignes 97 à 118, fichier du dépôt).
   - **Précédent mesuré** : `f3-construire.log` (03, lignes 26 et 28, 03/11 à 19:28:14Z). `publier-image` a republié par `poc-images` un manifeste de `builds/sample-app` qui existait déjà. Le PipelineRun a réussi et une écriture a été comptée, « non jugée : le manifeste existe déjà ».
   - La règle actuelle de `zot.json` date du 30/10 (`b7861b2e`), et le dernier commit qui touche ces lignes du 03/11 au matin (`94681432`). Le précédent est **postérieur** à la règle.
@@ -152,3 +152,9 @@ Lancer `reconstruction`. Cela couvre, et rien d'autre :
 - Grafana, compte auditeur : Loki (comptes seulement) et Prometheus.
 
 Ni ssh, ni VM, ni téléchargement des couches. Le conseiller a relu ces prédictions après `baf3e497` ; leurs retouches (commit suivant) n'ont pas été relues. Le script sera écrit après l'accord, commité, relu par le conseiller, puis `sec` sera joué d'abord, avec arrêt fermé avant tout appel au cluster.
+
+## Accord et passages
+
+- Question posée à 20:27:49Z ; réponse « **Lancer R (Reco.)** » à 2026-12-06T20:29:04Z (heures lues dans le journal de la session).
+- Correction de lecture : `pr_json` occupe les lignes 263 à **272** de `pipeline-go.sh` (accolade fermante comprise). La retouche `832f9410` l'avait ramené à 271 par erreur.
+- Script [`r-reconstruction.sh`](r-reconstruction.sh) écrit après l'accord, commité avant la relecture du conseiller et tout lancement.
