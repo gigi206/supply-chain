@@ -112,6 +112,30 @@ Bilan prédit : 30 mesures conformes, 0 écart. Durée : moins de 5 minutes. La 
 2. **`repetition` d'OpenPGP** : chaîne complète avec une clé jetable dans la couche racine de la graine. C'est une signature, sous accord. Elle vient **avant** le commit, si bien que le commit ne porte qu'une variante mesurée. Si elle échoue, les remplacements d'OpenPGP sortent du commit, et c'est une décision avec toi.
 3. **Pose** : la ConfigMap de la porte reçoit la liste du commit, puis le Job de la porte juge le deb en service `17cc214b`. Le retour arrière se fait par la liste d'avant, gardée en `taches-avant.yml` comme dans `porte-go.sh`. Branche de refus : si le deb est refusé, la liste d'avant est reposée, et c'est une décision avec toi.
 
+## Résultats
+
+Deux passages, sur l'hôte seul. Le script a été relu par le conseiller après `4f568fd1`, puis retouché (`4ea21c7c`) avant tout lancement. La correction du passage 1 (`8d6bba0a`) n'a pas été relue.
+
+- **Passage 1** ([`c45-banc-passage1.log`](c45-banc-passage1.log), de 21:14:40Z à 21:14:49Z, dépôt `4ea21c7c`) : 29 OK, 2 KO, tous deux de forme du banc.
+  - T-3 : seul `test_deb_accepte` échoue, comme prédit. Mais `ec opa test -v` écrit deux fois le test en échec, et la liste n'était pas dédoublonnée.
+  - O-1 : la retouche `4ea21c7c` a mis un commentaire en fin de ligne, si bien que la redirection et `rc=$?` étaient en commentaire. La sortie de `variante_openpgp` est passée dans le journal : syntaxe OK, aucune ligne `KO`.
+- **Passage 2** ([`c45-banc.log`](c45-banc.log), de 21:15:25Z à 21:15:34Z, dépôt `8d6bba0a`) : **31 OK, 0 KO**, comme prédit.
+
+| Groupe | Résultat |
+|---|---|
+| A | 6 fichiers égaux à HEAD ; une seule valeur pour chaque digest (`0af5fd86`, `4a50d537`, `4e91e6d9`, `5cdee245`) ; 4 fichiers de C2 et C3 acceptés par `tkn verify` |
+| V | 2 lignes retirées, 2 ajoutées, 21 références, aucun ancien digest ; sha256 de la variante `0c878e50…` |
+| T | HEAD 39/39 ; liste variante avec les tests de HEAD : 38/39, `test_deb_accepte` seul ; avec la ligne 261 retouchée : 39/39 (variante des tests `908ceae6…`) |
+| M | sous la liste variante, les trois provenances réelles de `e47f8719` (deux anciennes, une nouvelle) sont admises dans les deux ordres, et les deux anciennes seules sont refusées ; sous la liste de HEAD, les anciennes seules sont admises |
+| P | tâches du deb `17cc214b` (3/3), de la provenance de C6 (2/2) et de celle de R (4/4) : toutes dans la variante |
+| R | remplacements au compte (rejeu-bloc.sh : 11 lignes retirées, 61 ajoutées ; rejeu.sh : 1 et 1) ; `bash -n` et shellcheck sans avis ; aucun ancien digest cité par les 8 fichiers des tables ; 4/4 tâches listées ; `ordre_references` à 0, et à 2 sans la graine (témoin) ; options d'`oras cp` égales à celles de C1 (2 commandes) |
+| G | disposition de la graine : 2 couches, racine `999a0ae4…`, sha256 conformes ; étape `graine` jouée vers le Zot jetable : 3 copies, graine, `.sig` (`c940f809…`) et `.att` (`dd970e4b…`) relues |
+| O | remplacements au compte, 0 ligne `KO`, syntaxe OK ; `couche()` de la variante rend `999a0ae4…` ; témoins : refus de l'origine sur la graine et de la variante sur l'amorce, admission de l'origine sur l'amorce ; 10 lignes retirées et 10 ajoutées |
+
+**Critère** : le retrait de `4dac0609` et `ee7e49ac` ne change pas le jugement du deb en service, à condition que les tests prennent la nouvelle `prefetch-deb` (ligne 261). Le cas réel de `e47f8719`, qui porte trois provenances, est admis. Le script frère et `rejeu.sh` modifiés restaurent la graine, sans aucune référence à l'amorce dans les fichiers signés. Ce banc ne joue que `porte.rego` et ses tests, pas le Job de la porte.
+
+**Non mesuré** : le Job de la porte et la ConfigMap ; `repetition` d'OpenPGP (avec le constat des noms en `./`) ; le rejeu réel. Le dossier du banc et le Zot jetable sont effacés.
+
 ## Temps
 
-Compté depuis 20:48:23Z, en segments, comme pour les jalons précédents.
+Compté depuis 20:48:23Z, en segments, comme pour les jalons précédents. Arrêté à la question, plus bas.

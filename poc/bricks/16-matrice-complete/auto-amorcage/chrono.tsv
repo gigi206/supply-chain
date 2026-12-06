@@ -110,3 +110,8 @@ auto-amorçage R script	2026-12-06T20:32:36Z	r-reconstruction.sh écrit après l
 auto-amorçage R sec	2026-12-06T20:37:07Z	r-reconstruction.sh sec, HEAD 94440ad5, conforme
 auto-amorçage R reconstruction	2026-12-06T20:43:24Z	r-reconstruction.sh reconstruction, HEAD 5e3ed170 (de 20:37:17Z à 20:43:24Z), 0 écart : 627a3614 reproduite par la nouvelle pipeline, .att 2 → 4, horodatage 2 → 4
 auto-amorçage R résultats	2026-12-06T20:44:21Z	r-predictions.md (résultats), docs/03 ligne 41, README, q-amorce-trixie, c-cadrage, estimation ; R 23 min 21 s, cumul 4 h 20 min 3 s
+auto-amorçage C4+C5 continue	2026-12-06T20:48:23Z	« continue » du propriétaire (heure lue dans le journal de la session) : préparation à sec de C4 et C5
+auto-amorçage C4+C5 prédictions	2026-12-06T20:57:11Z	c45-predictions.md (ada04576) : diff proposé et 30 mesures du banc, avant le script
+auto-amorçage C4+C5 script	2026-12-06T21:03:02Z	c45-banc.sh écrit (4f568fd1), relu par le conseiller, retouché (4ea21c7c, 21:14:36Z) avant tout lancement ; 31 mesures prédites
+auto-amorçage C4+C5 banc passage 1	2026-12-06T21:14:49Z	c45-banc.sh, HEAD 4ea21c7c (de 21:14:40Z à 21:14:49Z) : 29 OK, 2 KO de forme du banc (T-3 en double, O-1 commentaire)
+auto-amorçage C4+C5 banc passage 2	2026-12-06T21:15:34Z	c45-banc.sh, HEAD 8d6bba0a (de 21:15:25Z à 21:15:34Z) : 31 OK, 0 KO
