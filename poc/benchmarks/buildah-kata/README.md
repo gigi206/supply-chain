@@ -625,3 +625,20 @@ Relevés :
 - **S3.** `s1` : le survivant est encore vivant dans le pod après la construction. Confiance moyenne.
 
 **Lecture prévue.** Si S1 et S2 tiennent, une `RUN` avec réseau peut alimenter une `RUN --network=none` ultérieure et modifier l'image produite, sans bac à sable. La promesse d'herméticité par étape ne tiendrait alors que sous la voie A, ou avec une politique réseau qui coupe tout le pod.
+
+## Processus survivant (06/12/2026, de 22:30:35Z à 22:32:17Z) : résultats
+
+Deux pods en `Completed`, de 22:30:36Z à 22:31:17Z, puis supprimés ; [journal](resultats/passage-buildkit-survivant.log), `resultats/s0-priv.log` et `resultats/s1-root.log`. Loki : 27 lignes, autant que les journaux locaux. Les deux constructions durent 11 s.
+
+| Relevé | `s0`, forme du service (bac à sable) | `s1`, sans `privileged` ni bac à sable |
+|---|---|---|
+| Ce que lit la victime (`RUN --network=none`) | « rien » | **« injecte par le survivant, reseau du survivant : ouvert »** |
+| Réseau de la victime | fermé | fermé |
+| Fichier injecté dans l'image exportée | 0 blob sur 8 | **1 blob sur 8** (une couche) |
+| Survivant vivant dans le pod après la construction | aucun | **oui** (pid 100, tué par le banc) |
+
+**Prédictions** : S0, S1, S2 et S3 tenues.
+
+**Lecture, dans les limites annoncées.** Sans bac à sable, un processus lancé par une `RUN` survit à son étape et à la construction elle-même. Il garde le réseau de l'étape qui l'a lancé, et peut écrire dans la racine d'une `RUN --network=none` ultérieure, donc **dans l'image produite**. La promesse d'herméticité par étape (`--network=none`) n'est plus tenue. Sous la voie A, le survivant meurt avec l'espace pid de son étape.
+
+**Borne, lue et non mesurée pour cette forme.** Dans la tâche en service, le pod de `construire-image` est sous la NetworkPolicy `construction-sans-sortie`, qui interdit toute entrée et toute sortie (relevée à 22:32:27Z). Dans ce cadre, aucune étape n'a de réseau, et le survivant non plus : le risque se réduit à des échanges entre étapes d'une même construction, toutes issues du Dockerfile du projet. Cette politique ne s'appliquait pas aux pods d'essai. Son effet sur cette forme n'est pas mesuré : sous la voie A, la 08 a mesuré qu'elle s'applique aux pods Kata (J7).

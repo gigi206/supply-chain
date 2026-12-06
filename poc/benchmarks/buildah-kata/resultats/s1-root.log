@@ -1,55 +1,15 @@
-### sources
-git version 2.52.0 ; commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77
-### entrees
-fermeture : 7 fichiers ; web/dist : 2 fichiers ; image de build en layout OCI : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
-### essai
-debut 20:36:17
+debut 22:31:00
 CapEff:	00000000a80425fb
 NoNewPrivs:	0
 Seccomp:	0
-podman version 5.8.2
-Dockerfile : d56985c19fe26f361b824ac7de71b88590310356fcbba0bc4842323c200b0619 (attendu d56985c19fe26f361b824ac7de71b88590310356fcbba0bc4842323c200b0619)
-espace /w au départ : 76 Mo utilisés sur 2989
-référence (BuildKit, voie A) :
-RESULTAT image manifeste=sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 configuration=sha256:b2ebfe8d7a141da5bb39ab29c61e9f9397786beff5ba024ded6c8eff4642a6cf couches=1 binaire=56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2
-  types : application/vnd.oci.image.manifest.v1+json ; ['application/vnd.oci.image.layer.v1.tar+gzip']
-  couches : ['sha256:3b169908b239b9e2cafd4ca98ffd4a55b15d9aaac210b7bab1144fcb26f7d9c1']
-  config : created=1970-01-01T00:00:00Z user=65532:65532 entrypoint=['/sample-app'] historique=3
-entrees : 14 fichiers de source, 7 de fermeture
-options de date : --source-date-epoch 0 --rewrite-timestamp
-OK image de build chargée (D) : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
-  espace /w avant D : 311 Mo utilisés sur 2989
-RESULTAT build D code=0 en 31 s
-  lignes STEP et COMMIT : 0
-RESULTAT push D code=0
-RESULTAT image manifeste=sha256:75df84af1cfe83b29fd427b367468cad7c8e7d678d0e4f34b85ffb96c09da54c configuration=sha256:c9208b1caf65072eac339bf2d831e5acc17234e5f687ea39b0d767159407c8ae couches=1 binaire=56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2
-  types : application/vnd.oci.image.manifest.v1+json ; ['application/vnd.oci.image.layer.v1.tar+gzip']
-  couches : ['sha256:de6eb5878fc967d02de7b74c8046592ec91432c922e3c25ead861da8441a6fca']
-  config : created=1970-01-01T00:00:00Z user=65532:65532 entrypoint=['/sample-app'] historique=3
-  espace /w après nettoyage : 311 Mo utilisés sur 2989
-espace /w après le retrait du stockage de D : 73 Mo utilisés sur 2989
 RESULTAT [userns] correspondances uid_map code=0 gid_map code=0
-[userns] uid 0 ; uid_map  0 0 1/ 1 100000 65536/
-RESULTAT [userns] connexion vers Zot sans unshare --net : ouvert
-RESULTAT [userns] connexion vers Zot sous unshare --net : ferme
-OK image de build chargée (U) : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
-  espace /w avant U1 : 311 Mo utilisés sur 2989
-RESULTAT build U1 code=0 en 26 s
-  lignes STEP et COMMIT : 0
-RESULTAT push U1 code=0
-RESULTAT image manifeste=sha256:75df84af1cfe83b29fd427b367468cad7c8e7d678d0e4f34b85ffb96c09da54c configuration=sha256:c9208b1caf65072eac339bf2d831e5acc17234e5f687ea39b0d767159407c8ae couches=1 binaire=56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2
-  types : application/vnd.oci.image.manifest.v1+json ; ['application/vnd.oci.image.layer.v1.tar+gzip']
-  couches : ['sha256:de6eb5878fc967d02de7b74c8046592ec91432c922e3c25ead861da8441a6fca']
-  config : created=1970-01-01T00:00:00Z user=65532:65532 entrypoint=['/sample-app'] historique=3
-  espace /w après nettoyage : 311 Mo utilisés sur 2989
-  espace /w avant U2 : 311 Mo utilisés sur 2989
-RESULTAT build U2 code=0 en 25 s
-  lignes STEP et COMMIT : 0
-RESULTAT push U2 code=0
-RESULTAT image manifeste=sha256:75df84af1cfe83b29fd427b367468cad7c8e7d678d0e4f34b85ffb96c09da54c configuration=sha256:c9208b1caf65072eac339bf2d831e5acc17234e5f687ea39b0d767159407c8ae couches=1 binaire=56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2
-  types : application/vnd.oci.image.manifest.v1+json ; ['application/vnd.oci.image.layer.v1.tar+gzip']
-  couches : ['sha256:de6eb5878fc967d02de7b74c8046592ec91432c922e3c25ead861da8441a6fca']
-  config : created=1970-01-01T00:00:00Z user=65532:65532 entrypoint=['/sample-app'] historique=3
-  espace /w après nettoyage : 311 Mo utilisés sur 2989
+[userns] uid 0 ; uid_map  0 0 65536/
+[K] démon prêt (pid 17) ; options : --rootless --oci-worker-no-process-sandbox ; process-mode:no-sandbox
+RESULTAT [K] build code=0 en 11 s
+  #8 0.201 RUN1 survivant lance
+  #9 10.12 VICTIME lit : injecte par le survivant, reseau du survivant : ouvert
+  #9 10.12 VICTIME reseau : ferme
+RESULTAT [K] fichier injecté dans une couche de l image exportée : 1 blob(s) sur 8
+RESULTAT [K] survivants encore vivants dans le pod après la construction : 100
 RESULTAT [userns] code=0
-fin 20:38:00
+fin 22:31:13

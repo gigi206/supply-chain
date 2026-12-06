@@ -1,0 +1,36 @@
+=== passage du 2026-12-06T22:30:35Z
+OK   admission (dry-run) s0-priv
+OK   admission (dry-run) s1-root
+--- s0-priv : aucun PipelineRun actif ; contexte {"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":true,"allowPrivilegeEscalation":true}
+s0-priv : phase Succeeded, début 22:30:36, fin 22:30:55
+     debut 22:30:40
+     CapEff:	000001ffffffffff
+     NoNewPrivs:	0
+     Seccomp:	0
+     [A] démon prêt (pid 7) ; options :  ; process-mode:sandbox
+     RESULTAT [A] build code=0 en 11 s
+       #8 0.183 RUN1 survivant lance
+       #9 10.14 VICTIME lit : rien
+       #9 10.14 VICTIME reseau : ferme
+     RESULTAT [A] fichier injecté dans une couche de l image exportée : 0 blob(s) sur 8
+     RESULTAT [A] survivants encore vivants dans le pod après la construction : aucun
+     fin 22:30:52
+--- s1-root : aucun PipelineRun actif ; contexte {"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":false,"allowPrivilegeEscalation":true}
+s1-root : phase Succeeded, début 22:30:55, fin 22:31:17
+     debut 22:31:00
+     CapEff:	00000000a80425fb
+     NoNewPrivs:	0
+     Seccomp:	0
+     RESULTAT [userns] correspondances uid_map code=0 gid_map code=0
+     [userns] uid 0 ; uid_map  0 0 65536/
+     [K] démon prêt (pid 17) ; options : --rootless --oci-worker-no-process-sandbox ; process-mode:no-sandbox
+     RESULTAT [K] build code=0 en 11 s
+       #8 0.201 RUN1 survivant lance
+       #9 10.12 VICTIME lit : injecte par le survivant, reseau du survivant : ouvert
+       #9 10.12 VICTIME reseau : ferme
+     RESULTAT [K] fichier injecté dans une couche de l image exportée : 1 blob(s) sur 8
+     RESULTAT [K] survivants encore vivants dans le pod après la construction : 100
+     RESULTAT [userns] code=0
+     fin 22:31:13
+Loki : 27 lignes des pods s0 et s1 dans builds sur la dernière heure ; journaux locaux : 27 lignes
+=== fin du passage 2026-12-06T22:32:17Z
