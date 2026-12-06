@@ -315,3 +315,14 @@ Restent dehors : `.ziphash`, `sumdb/`, `list` et `.lock`. L'usage d'`Origin` dan
 valider en fin de chapitre : le refus de `--cache` pour gomod.
 
 **Suite** : mesurer go seul (GM1 à GM8, GM12, GM13 et `vendor/`), sans code de closure, puis écrire le code du chapitre.
+
+## Prédictions complémentaires avant la mesure de go seul (`banc/gomod_go_seul.sh`)
+
+Les commandes passent par le réseau réel (proxy.golang.org) pour GM8, GM13, GM1, GM6 et GM21. Elles se font hors réseau
+(`unshare -rn`, proxy `file://` sur la sortie de Hermeto) pour GM2 à GM5 et GM7. Dans tous les cas, l'environnement est
+celui de la section 2.
+
+| N° | Prédiction |
+|---|---|
+| GM3b | Une ligne `go 1.99.0` dans `go.mod`, sous `local` : refus, et aucun `.info` de `golang.org/toolchain` cherché. Remarque écrite avant la mesure : pour une simple ligne `toolchain go1.99.0` avec `go 1.24` (GM3), go la tient peut-être pour une suggestion sous `local`, sans refus. GM3 est mesurée telle qu'elle est écrite |
+| GM21 | Scénario `gomod_correct_vendor_passes_vendor_check` du corpus de Hermeto (projet vendorisé) : `go mod download -json` passe (code 0) et télécharge les zips des modules de `vendor/modules.txt` |
