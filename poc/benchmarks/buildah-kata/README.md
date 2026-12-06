@@ -835,3 +835,28 @@ Le choix reste donc entre deux formes :
 - la forme sans `privileged` et sans bac à sable, aux coûts mesurés plus haut.
 
 Sous `runc`, les user namespaces sont déclarés, mais cette voie perd la VM qu'exige l'ADR 0001, et `restricted` y refuse le root : elle n'a pas été mesurée. Une version de Kata qui déclarerait les user namespaces rouvrirait la question : ce point n'est ni lu ni mesuré.
+
+## Vérification : user namespaces dans les versions récentes de Kata (07/12/2026, lecture seule)
+
+Demande du propriétaire : « Oui, vérifie ». Lecture des sources publiques sur GitHub, par `gh api`. Rien n'a été exécuté sur le cluster.
+
+**Comment containerd décide.** Fichier `internal/cri/server/service.go` de containerd, branche principale :
+- pour chaque handler, `introspectRuntimeHandler` lit les `features` que le shim renvoie dans son `RuntimeInfo` ;
+- `supportsCRIUserns` exige à la fois l'espace `user` dans `Linux.Namespaces` et `MountExtensions.IDMap.Enabled` ;
+- sans `features`, `UserNamespaces` vaut `false`. C'est ce que le nœud déclare pour `kata`, avec `recursiveReadOnlyMounts: false`.
+
+**Ce que renvoient les shims de Kata** (branche principale, dernier commit `3e21792e` du 05/12/2026) :
+- `runtime-rs` (`src/runtime-rs/crates/shim/src/bin/main.rs`) remplit `name`, `version` et une annotation de montages, **sans `features`** ;
+- le shim Go (`src/runtime/pkg/containerd-shim-v2/service.go`) renvoie seulement le nom et la version.
+
+Aucune version publiée ne déclare donc les user namespaces : ni 4.3.1 (en service), ni 4.4.0 (17/11/2026, la plus récente). Les notes de 4.4.0 n'en parlent pas.
+
+**État amont.** Le ticket kata-containers#8170, « support user namespace », est ouvert depuis le 08/10/2023 (22 commentaires, dernière mise à jour le 31/07/2026). Dans les derniers commentaires (28/05/2026), des participants avancent deux arguments :
+- Kata découple déjà les UID de l'hôte et de l'invité par la VM (« la VM est l'espace de noms ») ;
+- activer les user namespaces dans l'invité ajoute de la surface d'attaque au noyau, exemple DirtyFrag : `unshare(CLONE_NEWUSER|CLONE_NEWNET)` pour obtenir `CAP_NET_ADMIN`.
+
+Un autre répond que ces analyses exagèrent le risque. Aucune décision n'est lue.
+
+**Lecture.** Aucune version de Kata ne permet aujourd'hui `hostUsers: false`, donc aucune ne permet `procMount: Unmasked`. La forme qui garderait le bac à sable sans `privileged` n'existe pas sous Kata, et rien n'indique qu'elle existera bientôt.
+
+**Conséquence pour la forme sans bac à sable.** Elle repose précisément sur `unshare` d'un espace utilisateur dans l'invité, autorisé parce que la seccomp de l'invité est désactivée. C'est la surface que ces participants jugent risquée. Le risque est lu, pas mesuré, et c'est un argument de plus pour la voie A.
