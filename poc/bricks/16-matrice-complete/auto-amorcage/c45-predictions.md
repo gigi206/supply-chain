@@ -136,6 +136,60 @@ Deux passages, sur l'hôte seul. Le script a été relu par le conseiller après
 
 **Non mesuré** : le Job de la porte et la ConfigMap ; `repetition` d'OpenPGP (avec le constat des noms en `./`) ; le rejeu réel. Le dossier du banc et le Zot jetable sont effacés.
 
+## Découplage d'OpenPGP (avis du conseiller, après `145637c0`)
+
+Le cadrage (ligne 84) ne justifie le commit unique de C4 et C5 que par `republier` : les tables `F_*` doivent citer des tâches présentes dans la liste du dépôt. Les remplacements d'OpenPGP ne dépendent pas de la liste. Le rejeu non modifié sur ce point vérifie encore dans l'amorce, tirée du cache de l'hôte (`08/telechargements/oci/amont`), que le démontage n'efface pas. **Écart à la lettre du cadrage, proposé** : liste, tests et rejeu dans un commit ; OpenPGP dans un second commit, après `repetition`. Celle-ci attend la correction des noms en `./` et ses propres prédictions. Le banc de la 09 n'est alors pas à rejouer : A6 reste « 4 4 ».
+
+## Question : application de la liste, des tests et du rejeu
+
+**Diff exact** (rendu depuis les fichiers de HEAD et les journaux du banc ; sha256 égaux aux variantes mesurées, `0c878e50…` et `908ceae6…`) :
+
+- `taches.yml`, ligne 55 : `4dac0609a5d1…` remplacé par `0af5fd864126…` ; ligne 75 : `ee7e49ac8740…` remplacé par `4a50d53749f5…`.
+- `porte_test.rego`, ligne 261 : `_prefetch_deb` passe de `4dac0609…` à `0af5fd86…`, avec un commentaire en fin de ligne (C4 de la 16, heure de l'accord, digest remplacé).
+- Commentaires ajoutés dans `taches.yml`, juste avant chaque nouvelle référence (`@…@` est rempli par la date, l'accord et l'heure, lus dans le journal de la session) :
+
+```
+    # Auto-amorçage de la brique 16, C2 (signée le 05/12/2026 à 23:08:56 UTC, c2-taches-signer.log ; accord du propriétaire
+    # « Signer et pousser (Reco.) ») : 16-matrice-complete/auto-amorcage/taches/prefetch-deb.signee.yaml, fichier signé de la 06
+    # dont seule l'image change : graine plateforme/graines/sbuild-debian13@627a3614 au lieu de l'amorce. Jouée dans un pod
+    # d'essai avant signature (C2). Remplace 4dac0609 (image d'amorce), retirée le @DATE@ (accord « @ACCORD@ », @HEURE@) après
+    # C6 (fermeture e47f8719 reproduite) et R (graine 627a3614 reproduite) ; banc : 16-matrice-complete/auto-amorcage/c45-predictions.md
+```
+
+```
+    # Auto-amorçage de la brique 16, C2 (même signature, même accord) : 16-matrice-complete/auto-amorcage/taches/
+    # construire-builder.signee.yaml, fichier signé de la 07d dont seule l'image change (graine au lieu de l'amorce). Jouée dans
+    # un pod d'essai avant signature (C2), puis par R (graine reconstruite au bit près). Remplace ee7e49ac (image d'amorce),
+    # retirée le @DATE@ (même accord) ; le commentaire de la 07d ci-dessus la décrit pour mémoire
+```
+
+- `rejeu-bloc.sh` et `rejeu.sh` : variantes du banc **sans** le bloc OpenPGP.
+
+**Ce que l'accord couvrirait**, dans l'ordre :
+1. `c45-banc.sh` en passage 3, sur la variante sans OpenPGP (`OPENPGP=0`) ;
+2. écriture des quatre fichiers dans le dépôt ;
+3. `ec opa test` sur les fichiers du dépôt ;
+4. un commit ;
+5. bancs existants rejoués : celui du script frère (passage 6) et celui du branchement (passage 3), puis commit de leurs journaux.
+
+Le script d'application est écrit après l'accord, commité et relu par le conseiller avant d'être lancé.
+
+**Ce qu'il ne couvrirait pas** : la pose dans la ConfigMap, le Job de la porte, `repetition` d'OpenPGP, toute poussée. Jusqu'à la pose, le dépôt et la ConfigMap diffèrent, comme après D2. Le deb en service reste admis par la liste en service (M-4).
+
+**Prédictions de l'application**
+
+| N° | Mesure | Prédiction | Confiance |
+|---|---|---|---|
+| X-1 | banc, passage 3 (`OPENPGP=0`) | 29 OK, 0 KO : O-3 et O-4 sans objet ; O-1 « 0 0 », O-5 « 4 4 » | haute |
+| X-2 | fichiers du dépôt après écriture | `rejeu-bloc.sh` et `rejeu.sh` égaux aux variantes du passage 3 ; `taches.yml` et `porte_test.rego` égaux aux variantes, commentaires exceptés | haute |
+| X-3 | `ec opa test` sur les fichiers du dépôt | 39/39 | haute |
+| X-4 | banc du script frère, passage 6 | 27 OK, 4 KO attendus : B2 et F1 (PipelineRuns rendus avec les nouveaux bundles, différents des témoins de la 07d) ; O2 « 1 5 » au lieu de « 1 1 » (le témoin `7fc9db05` cite l'amorce, absente de `PLATEFORME_AVANT`, et la nouvelle pipeline cite les nouvelles tâches, absentes de ses groupes) ; G2, KO de forme déjà connu depuis le passage 3 | moyenne (O2) |
+| X-5 | banc du branchement, passage 3 | 42 OK, 4 KO attendus, tous dus à l'étape ajoutée : Z3 (29 au lieu de 28), Z4 (21 au lieu de 20), N3 (21/21 au lieu de 20/20), R9-3 (29/29 au lieu de 28/28). N2, N11 et D2 tiennent : `graine` vient entre `entree` et `sources`, et la reprise saute l'étape | haute |
+
+**Options**
+1. **Appliquer (Reco.)** : maintenant, liste, tests et rejeu sans OpenPGP, en un commit. OpenPGP suivra dans son propre commit, après `repetition`. La pose reste un accord à part.
+2. **Attendre `repetition`** : un seul commit, comme le dit le cadrage. Il viendra après la correction des noms en `./`, les prédictions de `repetition`, son accord (signature par une clé jetable) et sa mesure.
+
 ## Temps
 
 Compté depuis 20:48:23Z, en segments, comme pour les jalons précédents. Arrêté à la question, plus bas.
