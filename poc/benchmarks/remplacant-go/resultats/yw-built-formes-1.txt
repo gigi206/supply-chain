@@ -1,0 +1,15 @@
+# banc/yw_built_formes.sh (essai ponctuel), binaire 4050f73d (code de b8bb60d9), yarn 4.18.0, fermeture Traefik du rejeu 24 pour le registre du banc, avec réseau (fetch)
+# début 2026-12-06T20:50:04Z, fin 2026-12-06T20:52:06Z
+== B1 : built 1, verrou réécrit 0
+B1 : code 0 ; postinstall de dépendances exécutés : 0 sur 2 ; exécutions de yarn : 2 ; 
+== B2 : built "1", verrou réécrit 0
+B2 : code 0 ; postinstall de dépendances exécutés : 0 sur 2 ; exécutions de yarn : 2 ; 
+   verrou réécrit : code 0 ;  dependenciesMeta: lightningcss-android-arm64: optional: true -- dependenciesMeta: "@rolldown/binding-android-arm-eabi": optional: true -- dependenciesMeta: "@unrs/resolver-binding-android-arm-eabi": optional: true -- dependenciesMeta: fsevents: optional: true 
+== B3 : built 1, verrou réécrit 1
+B3 : code 0 ; postinstall de dépendances exécutés : 0 sur 2 ; exécutions de yarn : 2 ; 
+   verrou réécrit : code 0 ;  dependenciesMeta: lightningcss-android-arm64: optional: true -- dependenciesMeta: "@rolldown/binding-android-arm-eabi": optional: true -- dependenciesMeta: "@unrs/resolver-binding-android-arm-eabi": optional: true -- dependenciesMeta: fsevents: optional: true 
+== B4 : built "1", verrou réécrit 1
+B4 : code 0 ; postinstall de dépendances exécutés : 0 sur 2 ; exécutions de yarn : 2 ; 
+== K : yarn.config.cjs canari sous l'option
+K : code 0 ; postinstall de dépendances exécutés : 0 sur 2 ; exécutions de yarn : 2 ; 
+   canaris : []

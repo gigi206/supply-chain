@@ -55,6 +55,16 @@ rejoué (`147e8945`, 20:20:34Z).
 - **`dependenciesMeta.<paquet>.built: true`** rouvre le script d'un paquet malgré `enableScripts: false` (F3). `--mode
   skip-build` le coupe en `install` (F4), et `workspaces focus` n'a pas ce mode. D'où la porte. Hermeto lance lui aussi
   `focus` avec `enableScripts: false` (lu) ; son comportement avec `built: true` n'est pas mesuré.
+- **Autres écritures de `built`** (seconde relecture du conseiller ; essai `banc/yw_built_formes.sh`, 20:50:04Z-20:52:06Z,
+  [resultats/yw-built-formes-1.txt](resultats/yw-built-formes-1.txt), binaire `4050f73d`) : `"built": 1` et `"built": "1"`
+  dans `package.json`, verrou réécrit ou non, sous l'option : code 0, 0 postinstall sur 2. yarn ne les retient pas (le verrou
+  réécrit ne porte aucun `built`). Le même relevé voyait le postinstall de `msw` avec `true` avant la porte (F2).
+- **Contraintes sous l'option** : un `yarn.config.cjs` canari ne se déclenche pas sous `workspaces focus` (même essai, cas K),
+  comme en `install` (partie A des canaris).
+- **Option `workspaces` sur un verrou yarn 1** : ignorée en silence par le natif et la façade, même avec un nom inconnu
+  (code 0, toutes les entrées ; mesuré à 20:52Z sur un verrou écrit à la main). Hermeto l'ignore aussi (lu : son backend yarn
+  classic ne la lit pas ; le refus « Workspace focus requires Yarn v4 » ne vise que le backend yarn 2+). Non traité dans ce
+  chapitre.
 - **Motif d'espace de travail sans dossier correspondant** (`../x`) : admis par le natif et la façade, puisque yarn l'ignore
   et que rien ne sort de la source ; Hermeto non mesuré sur ce cas.
 - **Espace de travail imbriqué** (déclaré par un espace de travail, pas par la racine) : lu et sélectionnable par l'option
@@ -67,7 +77,7 @@ rejoué (`147e8945`, 20:20:34Z).
 - **yarn 4.18.0 seul** : le scénario épingle 4.14.1, absent du cache corepack (son téléchargement demanderait ton accord).
 - **Hermeto mesuré avec réseau**, la façade aussi au prefetch (registre en boucle locale pour yarn, réseau pour `fetch`).
 - **Pas d'essai en cluster** : konflux-build-cli est lancé sur l'hôte (W11), comme aux chapitres précédents.
-- **Option `workspaces` avec un verrou yarn 1** : non mesurée (Hermeto la refuse sous yarn 4, lu).
+- **Option `workspaces` avec un verrou yarn 1** : ignorée en silence (constat ci-dessus) ; Hermeto lu, non mesuré.
 - **La porte `dependenciesMeta` n'est jugée au rejeu que par les tests Go** : l'essai `yw_scripts_deps.sh` est ponctuel, hors
   rejeu (il lit une fermeture Traefik d'un dossier de rejeu).
 - **La portée des espaces non retenus écarte le natif de l'oracle gelé** ; aucun banc du rejeu ne la compare à l'oracle (aucun
