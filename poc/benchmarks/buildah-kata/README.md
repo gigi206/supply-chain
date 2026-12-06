@@ -658,3 +658,24 @@ Sans réseau, la base ne peut pas venir de Zot. Elle est faite depuis `scratch`,
 - **SP2.** `sp1` : le survivant survit encore et injecte dans la `RUN --network=none`, mais **son propre réseau est fermé**. La victime lit « injecte par le survivant, reseau du survivant : ferme ». Le fichier est dans l'image exportée, et le survivant est vivant après la construction. Confiance moyenne-haute.
 
 **Lecture prévue.** Si SP0 et SP2 tiennent, la politique en service borne le risque du survivant : plus aucun réseau dans la construction. Ce qui reste, c'est l'influence d'une étape sur une étape ultérieure de la même construction, et la fuite d'un processus hors de la construction, jusqu'à la fin du pod.
+
+## Survivant sous politique (06/12/2026, de 22:34:54Z à 22:36:42Z) : résultats
+
+Deux pods en `Completed`, de 22:34:54Z à 22:35:42Z, puis supprimés ; [journal](resultats/passage-buildkit-survivant-politique.log), `resultats/sp0-priv.log` et `resultats/sp1-root.log`. Loki : 31 lignes, autant que les journaux locaux. Les deux constructions durent 11 s, sur une base faite depuis `scratch` (busybox et `ld-musl` de l'image BuildKit).
+
+| Relevé | `sp0`, forme du service | `sp1`, sans `privileged` ni bac à sable |
+|---|---|---|
+| Réseau du pod vers Zot, avant la construction | **fermé** | **fermé** |
+| Ce que lit la victime (`RUN --network=none`) | « rien » | « injecte par le survivant, reseau du survivant : **ferme** » |
+| Fichier injecté dans l'image exportée | 0 blob sur 9 | **1 blob sur 10** |
+| Survivant vivant après la construction | aucun | **oui** (pid 151, tué par le banc) |
+
+**Prédictions** : SP0, SP1 et SP2 tenues.
+
+**Lecture, dans les limites annoncées.**
+- **La politique en service borne le réseau.** Sous `construction-sans-sortie`, appliquée par l'étiquette de la tâche, ni le pod ni le survivant n'ont de réseau : un étage ne peut plus faire entrer de contenu extérieur dans un autre.
+- **Ce qui reste dans cette forme :**
+  - une étape peut encore modifier une étape ultérieure de la même construction, donc l'image produite. Le contenu ne peut venir que du contexte de construction et des étapes du Dockerfile du projet ;
+  - un processus lancé par une étape survit à la construction, jusqu'à la fin du pod.
+- **Sous la voie A, rien de tout cela.**
+- **Portée :** l'étiquette `tekton.dev/task` a été posée à la main sur un pod d'essai. Hors de ce banc, la politique n'est mesurée qu'en J7 de la 08, et pour la voie A.

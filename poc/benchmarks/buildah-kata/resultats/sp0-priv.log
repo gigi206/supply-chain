@@ -1,0 +1,14 @@
+debut 22:34:59
+CapEff:	000001ffffffffff
+NoNewPrivs:	0
+Seccomp:	0
+base depuis scratch : /w/ctx/racine/bin: busybox  /w/ctx/racine/lib: ld-musl-x86_64.so.1 
+RESULTAT réseau du pod avant la construction : ferme
+[A] démon prêt (pid 15) ; options :  ; process-mode:sandbox
+RESULTAT [A] build code=0 en 11 s
+  #9 0.107 RUN1 survivant lance
+  #10 10.12 VICTIME lit : rien
+  #10 10.12 VICTIME reseau : ferme
+RESULTAT [A] fichier injecté dans une couche de l image exportée : 0 blob(s) sur 9
+RESULTAT [A] survivants encore vivants dans le pod après la construction : aucun
+fin 22:35:14

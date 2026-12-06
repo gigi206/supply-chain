@@ -1,0 +1,17 @@
+debut 22:35:23
+CapEff:	00000000a80425fb
+NoNewPrivs:	0
+Seccomp:	0
+base depuis scratch : /w/ctx/racine/bin: busybox  /w/ctx/racine/lib: ld-musl-x86_64.so.1 
+RESULTAT réseau du pod avant la construction : ferme
+RESULTAT [userns] correspondances uid_map code=0 gid_map code=0
+[userns] uid 0 ; uid_map  0 0 65536/
+[K] démon prêt (pid 25) ; options : --rootless --oci-worker-no-process-sandbox ; process-mode:no-sandbox
+RESULTAT [K] build code=0 en 11 s
+  #9 0.095 RUN1 survivant lance
+  #10 10.10 VICTIME lit : injecte par le survivant, reseau du survivant : ferme
+  #10 10.10 VICTIME reseau : ferme
+RESULTAT [K] fichier injecté dans une couche de l image exportée : 1 blob(s) sur 10
+RESULTAT [K] survivants encore vivants dans le pod après la construction : 151
+RESULTAT [userns] code=0
+fin 22:35:38
