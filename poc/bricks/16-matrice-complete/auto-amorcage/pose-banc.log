@@ -1,0 +1,18 @@
+# pose-banc.sh, 2026-12-06T22:28:44Z, b4944f13
+OK   B-1 code de sortie, mesure en KO : 1
+OK   B-1 lignes du piège dans le journal : 2
+OK   B-1 ligne KO dans le journal (stderr) : 1
+OK   B-1 ligne de fin, code du sous-shell : # fin, code 1
+OK   B-1 « liste posée » absente : 0
+OK   B-1b code de sortie, commande en échec : 1
+OK   B-1b lignes du piège, fin : 2 # fin, code 1
+OK   B-2 code de sortie, mesure conforme : 0
+OK   B-2 lignes du piège : 0
+OK   B-2 « liste posée » et fin : 1 # fin, code 0
+OK   B-3 avant : ajoutées 0af5fd86 4a50d537, retirées 4dac0609 ee7e49ac, total : 0 0, 1 1, 21
+OK   B-4 avant : aller-retour jq --rawfile / jq -j : f21ec945501be82d
+OK   B-3 apres : ajoutées 0af5fd86 4a50d537, retirées 4dac0609 ee7e49ac, total : 1 1, 0 0, 21
+OK   B-4 apres : aller-retour jq --rawfile / jq -j : 8951cb81a52b01aa
+OK   B-4 empreintes des deux listes : f21ec945501be82d 8951cb81a52b01aa
+dossier de banc effacé : oui
+# fin 2026-12-06T22:28:44Z ; bilan : 15 OK, 0 KO
