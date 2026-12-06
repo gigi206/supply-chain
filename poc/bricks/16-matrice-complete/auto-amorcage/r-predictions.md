@@ -31,7 +31,7 @@ R ne touche ni `taches.yml`, ni la ConfigMap de la porte, ni `rejeu-bloc.sh`, ni
   - Le rejeu du 01/12 (`07d/resultats/rejeu-bloc-go-amont-3/builder.log`, lignes 50 à 57) a donné les valeurs E2 à E7 de la 07d. Le script les lira dans ce journal, sans les recopier.
   - V (`v-banc-banc.log`) a joué le prefetch dans la graine : `apt 3.0.3` (ligne 13), **199 paquets, 133065812 octets** (ligne 16), comme au rejeu.
   - V a aussi joué la construction **sous Kata dans la graine**, et a obtenu le manifeste `627a3614` (ligne 84), avec des `dpkg/status` égaux (lignes 86 et 87). Ses pods, Kata compris, avaient des lignes dans Loki (lignes 88, 91 et 92).
-- **Nom de la graine dans la provenance** (écart de C6-16). En C6, le pod demandait `plateforme/graines/…`, mais kubelet a rapporté `imageID` = `builds/builders/sbuild-debian13@627a3614`. `sc-build` tenait déjà ce contenu sous ce nom : V l'avait tiré sous `builds/builders` (`v-banc.sh`, ligne 64), et les constructions deb le tirent sous ce nom. Le pod `construire` tourne **sous Kata**, et son `imageID` n'a jamais été lu. Le nom n'est donc pas prédit avec confiance. R cherchera la graine **par digest** dans les dépendances, et relèvera le ou les noms.
+- **Nom de la graine dans la provenance** (écart de C6-16). En C6, le pod demandait `plateforme/graines/…`, mais kubelet a rapporté `imageID` = `builds/builders/sbuild-debian13@627a3614`. `sc-build` tenait déjà ce contenu sous ce nom : V l'avait tiré sous `builds/builders` (`v-banc.sh`, ligne 64), et la tâche `construire-deb` a ce nom pour image (`07d/deb/construire-deb.signee.yaml`, lu par `yq`). Le pod `construire` tourne **sous Kata**, et son `imageID` n'a jamais été lu. Le nom n'est donc pas prédit avec confiance. R cherchera la graine **par digest** dans les dépendances, et relèvera le ou les noms.
 - **Valeurs** lues dans les fichiers, jamais recopiées :
   - le bundle de la pipeline, dans la ligne `BUNDLE POUSSÉ builder-sbuild` de `c3-pipelines-bundles.log` ;
   - les bundles des tâches de C2, dans les lignes `BUNDLE POUSSÉ` de `c2-taches-bundles.log` ;
@@ -67,7 +67,7 @@ Script prévu : `r-reconstruction.sh`, journal `r-reconstruction-<étape>.log`. 
 
 **Avant**
 - **R-5** Le PipelineRun `r-16-builder-1` n'existe pas. `627a3614` est servi en lecture anonyme sous `builds/builders/sbuild-debian13` et sous `plateforme/graines/sbuild-debian13`.
-- **R-6** Couches de l'étiquette `.att` de `627a3614` sous `builds/builders` : compte `A` lu ; `cosign verify-attestation` (clé de Chains) en vérifie `A`. **Prédit : `A` = 2**, confiance moyenne-haute (G1, rien depuis par lecture). Couches de `.sig` : compte lu. Sous `plateforme/graines`, les comptes `.att` et `.sig` sont lus, pour R-18.
+- **R-6** Couches de l'étiquette `.att` de `627a3614` sous `builds/builders` : compte `A` lu ; `cosign verify-attestation` (clé de Chains) en vérifie `A`. **Prédit : `A` = 2**, confiance moyenne-haute (G1, rien depuis par lecture). Couches de `.sig` : compte lu. Sous `plateforme/graines`, les comptes `.att` et `.sig` sont lus, pour R-18. Referrers de `627a3614` dans `horodatage/bundles` (lecture anonyme) : compte lu, pour R-20.
 - **R-7** **Témoin**, arrêt fermé avant le `create` : les contrôles de R-14 et R-15 sont joués sur l'enveloppe de PipelineRun actuelle (rejeu du 01/12), avec les valeurs de la 07d. Elle doit citer :
   - la pipeline `271dbb2f`, et les tâches `ee7e49ac`, `4dac0609`, `b4635986` et `d21931f3` ;
   - l'amorce `7378260c`, trouvée par digest.
@@ -90,7 +90,7 @@ Script prévu : `r-reconstruction.sh`, journal `r-reconstruction-<étape>.log`. 
   - archive Go, mmdebstrap racine, chroot sans Go amont, chroot avec Go amont (et `go version`, `tar`) ;
   - couche du chroot, configuration, `image.tar`.
 
-  Toutes égales, confiance **haute** : V a produit ces valeurs avec la graine, sous Kata, par les mêmes scripts. Les bornes de E8 (tmpfs, `memory.peak`) sont reprises de `pipeline-go.sh`.
+  Toutes égales, confiance **haute** : V a produit ces valeurs avec la graine, sous Kata, par les mêmes scripts. Les bornes de E8 (tmpfs, `memory.peak`) sont reprises de `pipeline-go.sh`. Elles ont été mesurées avec l'amorce pour image, mais les valeurs de V, avec la graine sous Kata, y tombent : tmpfs `/w` à 1202 et 1604 Mo, `memory.peak` à 2259722240 octets (`v-banc-banc.log`, lignes 58, 59 et 62).
 - **R-13** **Critère** : `IMAGE_DIGEST` du PipelineRun = `627a3614…` (valeur E6 de `builder.log`), confiance **haute**. Le pod de `publier` écrit `publiée : … (relue en lecture anonyme)`. Chains signe le PipelineRun et ses TaskRuns.
 
 **Après**
@@ -110,17 +110,21 @@ Script prévu : `r-reconstruction.sh`, journal `r-reconstruction-<étape>.log`. 
   - Loki : des lignes pour chacun des quatre pods de tâches (`{espace="builds", pod=…}`, compte seulement). Confiance haute, Kata compris, d'après V12 ;
   - audit de Zot citant `builds/builders/sbuild-debian13` : hausse sur la fenêtre de R ;
   - Prometheus : `disque_utilise_ratio` de sc-stockage en hausse de moins de 0,001 si le digest est égal, puisque les blobs sont dédupliqués et que seules des attestations s'ajoutent. S'il diffère, la hausse reste sous un plafond d'environ 0,032 (985 Mo de couches neuves sur 31,5 Go).
-- **R-20** Horodatage : dans les 5 min qui suivent la signature, les referrers de `627a3614` dans `horodatage/bundles` (lecture anonyme) augmentent de 2, soit le nombre d'enveloppes neuves de R-14. Le compte d'avant est lu en R-6. Confiance moyenne-haute (C6 : 4 → 6 en 50 s).
+- **R-20** Horodatage : dans les 5 min qui suivent la signature, les referrers de `627a3614` dans `horodatage/bundles` (lecture anonyme) augmentent de 2, soit le nombre d'enveloppes neuves de R-14. Le compte d'avant est celui de R-6. Confiance moyenne-haute (C6 : 4 → 6 en 50 s).
 - **R-21** Objets laissés :
   - le PipelineRun, ses quatre TaskRuns et son PVC de 2 Gi sont **gardés**, comme pour C6 et la 07d. Leur uid est écrit au journal ;
-  - le PVC occupera environ 1,2 Go sur `sc-build` : `image.tar`, le miroir et l'archive Go. Il s'ajoute aux PVC déjà gardés, dont celui de C6 ;
+  - le PVC occupera environ 1,2 Go sur `sc-build` : `image.tar`, le miroir et l'archive Go. Il s'ajoute aux PVC déjà gardés, dont celui de C6. Le disque de `sc-build` n'a jamais été lu, et R ne le lit pas ;
   - rien n'est retiré dans le cluster ni dans Zot.
 
 ### Branches d'échec, écrites d'avance
 
 Chacune est une **décision** avec toi. Aucune ne touche à la politique de Zot ni à la liste de la porte.
 
-- **Résolution refusée** (VerificationPolicy ou résolveur). C'est la première résolution réelle de `4e91e6d9` et `4a50d537` par le cluster. Le PipelineRun échoue sans pod, et rien n'est écrit dans Zot. La raison est lue dans les conditions du PipelineRun et des TaskRuns ; les Events ne sont pas lus.
+- **Résolution refusée** (VerificationPolicy ou résolveur). C'est la première résolution réelle de `4e91e6d9` et `4a50d537` par le cluster. La raison est lue dans les conditions du PipelineRun et des TaskRuns ; les Events ne sont pas lus. Deux cas :
+  - si c'est la pipeline `4e91e6d9` qui est refusée, le PipelineRun échoue sans pod ;
+  - si c'est la tâche `4a50d537`, les pods de `prefetch` et de `preparer` auront probablement déjà tourné, et le PVC sera rempli.
+
+  Dans les deux cas, rien n'est publié dans Zot.
 - **Échec de `prefetch` ou de `construire`** (réseau, Kata, image) : rien n'est publié.
 - **Publication refusée** (403 de `poc-images` sur un digest existant). Le digest construit se lit alors dans le journal de `construire`, ce qui donne le critère. Mais il n'y a **pas de provenance signée** de l'image publiée par la nouvelle pipeline.
 - **Digest différent de `627a3614`** : écart. Les digests des couches sont lus dans le journal de `construire`, et comparés à E3 à E5, sans téléchargement. Le manifeste neuf reste sans étiquette (aucun compte n'a `delete`). `627a3614` et le deb en service ne sont pas touchés. **Aucune ancienne référence ne sort** de la liste.
@@ -147,4 +151,4 @@ Lancer `reconstruction`. Cela couvre, et rien d'autre :
 - les lectures anonymes de Zot, et `cosign verify-attestation` avec la clé de Chains et la clé publique des tâches ;
 - Grafana, compte auditeur : Loki (comptes seulement) et Prometheus.
 
-Ni ssh, ni VM, ni téléchargement des couches. Le script sera écrit après l'accord, commité, relu par le conseiller, puis `sec` sera joué d'abord, avec arrêt fermé avant tout appel au cluster.
+Ni ssh, ni VM, ni téléchargement des couches. Le conseiller a relu ces prédictions après `baf3e497` ; leurs retouches (commit suivant) n'ont pas été relues. Le script sera écrit après l'accord, commité, relu par le conseiller, puis `sec` sera joué d'abord, avec arrêt fermé avant tout appel au cluster.
