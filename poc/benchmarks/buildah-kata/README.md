@@ -679,3 +679,31 @@ Deux pods en `Completed`, de 22:34:54Z à 22:35:42Z, puis supprimés ; [journal]
   - un processus lancé par une étape survit à la construction, jusqu'à la fin du pod.
 - **Sous la voie A, rien de tout cela.**
 - **Portée :** l'étiquette `tekton.dev/task` a été posée à la main sur un pod d'essai. Hors de ce banc, la politique n'est mesurée qu'en J7 de la 08, et pour la voie A.
+
+## Ce qu'expose privileged : prédictions (écrites à partir de 2026-12-06T22:41:13Z, heure relevée par `date -u`, avant le lancement)
+
+Demande du propriétaire : « Ce qu'expose privileged », mesure 6 de la relecture des passages BuildKit, qui demandait le bénéfice du retrait de `privileged`. Banc [`essai-exposition.sh`](essai-exposition.sh), journal `resultats/passage-exposition.log`.
+
+**Principe.** Deux pods Kata, chacun avec deux conteneurs :
+- **sonde** : image du constructeur rpm, root. Privilégiée dans `x0-priv`, avec les capacités par défaut et sans privilège dans `x1-root` (contexte du conteneur de la forme qui redonne `f5e6bcb0`) ;
+- **voisin** : busybox, root sans capacité. Il écrit un marqueur dans sa propre racine et tient lieu des autres conteneurs d'un même pod Tekton.
+
+La sonde relève :
+- ses capacités, ses périphériques (`/dev`, `lsblk`), les montages de proc, sysfs et cgroup, et `dmesg` ;
+- l'écriture d'un sysctl global de l'invité (`kernel.printk`, même valeur réécrite) ;
+- un montage `tmpfs`, et un montage en lecture seule de chaque périphérique bloc ;
+- un montage en lecture seule du partage virtiofs du pod (`kataShared`), avec la recherche du marqueur du voisin ;
+- une socket brute.
+
+Tous les montages sont en lecture seule et démontés aussitôt.
+
+- **X1.** `CapEff` : `1ffffffffff` contre `a80425fb`. Confiance haute.
+- **X2.** `x0` voit au moins un périphérique bloc de l'invité ; `x1` aucun. Confiance moyenne : `privileged_without_host_devices` retire les périphériques de l'hôte, pas forcément ceux de l'invité.
+- **X3.** sysfs et `/proc/sys` sont en écriture dans `x0`, en lecture seule dans `x1` ; l'écriture de `kernel.printk` est permise dans `x0`, refusée dans `x1`. Confiance haute.
+- **X4.** `dmesg` est lisible dans `x0`, refusé dans `x1`. Confiance moyenne.
+- **X5.** Le montage `tmpfs` est permis dans `x0`, refusé dans `x1`. Confiance haute.
+- **X6.** `x0` monte un périphérique bloc de l'invité en lecture seule. Confiance moyenne.
+- **X7.** `x0` monte `kataShared` et **trouve le marqueur du voisin**, c'est-à-dire la racine d'un autre conteneur du pod ; `x1` ne peut pas monter. Confiance moyenne-faible : où runtime-rs place la racine des conteneurs n'est pas lu.
+- **X8.** La socket brute est permise dans les deux pods (`NET_RAW` est dans le jeu par défaut). Confiance moyenne-haute.
+
+**Lecture prévue.** Ce que X2 à X7 montrent dans `x0` et que `x1` ferme est le bénéfice concret du retrait de `privileged`. Il ne vaut que pour un code qui atteint le niveau du conteneur, c'est-à-dire `buildkitd` ou une sortie du bac à sable. L'étape de la voie A n'a que `a80425fb` (mesuré).
