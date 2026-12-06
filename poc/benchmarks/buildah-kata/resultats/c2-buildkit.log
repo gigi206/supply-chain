@@ -1,0 +1,23 @@
+debut 20:48:42
+CapEff:	000001ffffffffff
+NoNewPrivs:	0
+Seccomp:	0
+pod : pid $ ; ns user=4026531837 pid=4026532296 mnt=4026532297 net=4026531833 ipc=4026532291 uts=4026532292 cgroup=4026532298
+RESULTAT [K] build buildkit code=0
+  #7 0.206 SONDE id uid=0(root) gid=0(root) groups=0(root),10(wheel)
+  #7 0.209 SONDE uid_map  0 0 4294967295/
+  #7 0.230 SONDE ns user=4026531837 pid=4026532302 mnt=4026532299 net=4026531833 ipc=4026532301 uts=4026532300 cgroup=4026532303
+  #7 0.234 SONDE CapEff: 00000000a80425fb
+  #7 0.234 SONDE CapBnd: 00000000a80425fb
+  #7 0.234 SONDE NoNewPrivs: 0
+  #7 0.234 SONDE Seccomp: 2
+  #7 0.239 SONDE pids visibles 4
+  #7 0.247 SONDE proc 1 sh /sonde.sh 
+  #7 0.247 SONDE proc 38 sh /sonde.sh 
+  #7 0.247 SONDE proc 39 head -n 12 
+  #7 0.247 SONDE acces au dossier du constructeur : non ; ecriture : non
+  #7 0.252 SONDE montage tmpfs : non
+  #7 0.255 SONDE reseau : ouvert
+RESULTAT [K] fichier témoin dans /w après la construction : absent
+RESULTAT [K] fichier témoin dans /bk après la construction : absent
+fin 20:48:44

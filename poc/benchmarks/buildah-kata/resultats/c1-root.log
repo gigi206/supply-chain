@@ -1,0 +1,39 @@
+debut 20:48:25
+CapEff:	00000000a80425fb
+NoNewPrivs:	0
+Seccomp:	0
+pod : pid $ ; ns user=4026531837 pid=4026532296 mnt=4026532297 net=4026531833 ipc=4026532291 uts=4026532292 cgroup=4026532299
+RESULTAT [D-chroot] build isolation=chroot code=0
+  SONDE id uid=0(root) gid=0(root) groups=0(root),10(wheel)
+  SONDE uid_map  0 0 1/ 1 1 4294967294/
+  SONDE ns user=4026532298 pid=4026532296 mnt=4026532302 net=4026531833 ipc=4026532291 uts=4026532303 cgroup=4026532299
+  SONDE CapEff: 00000000800405fb
+  SONDE CapBnd: 00000000800405fb
+  SONDE NoNewPrivs: 0
+  SONDE Seccomp: 2
+  SONDE pids visibles 10
+  SONDE proc 1 bash -c set -u
+  printf "%s\n" "$SONDE" > /w/ctx/sonde.sh
+  SONDE acces au dossier du constructeur : non ; ecriture : non
+  SONDE montage tmpfs : non
+  SONDE reseau : ouvert
+RESULTAT [D-chroot] fichier témoin dans /w après la construction : absent
+RESULTAT [userns] correspondances uid_map code=0 gid_map code=0
+constructeur userns : pid $ ; ns user=4026532301 pid=4026532296 mnt=4026532302 net=4026531833 ipc=4026532291 uts=4026532292 cgroup=4026532299
+RESULTAT [U-chroot] build isolation=chroot code=0
+  SONDE id uid=0(root) gid=0(root) groups=0(root),10(wheel)
+  SONDE uid_map  0 0 1/ 1 100000 65536/
+  SONDE ns user=4026532301 pid=4026532296 mnt=4026532371 net=4026532303 ipc=4026532291 uts=4026532372 cgroup=4026532299
+  SONDE CapEff: 00000000800405fb
+  SONDE CapBnd: 00000000800405fb
+  SONDE NoNewPrivs: 0
+  SONDE Seccomp: 2
+  SONDE pids visibles 11
+  SONDE proc 1 bash -c set -u
+  printf "%s\n" "$SONDE" > /w/ctx/sonde.sh
+  SONDE acces au dossier du constructeur : non ; ecriture : non
+  SONDE montage tmpfs : non
+  SONDE reseau : ferme
+RESULTAT [U-chroot] fichier témoin dans /w après la construction : absent
+RESULTAT [userns] code=0
+fin 20:48:34

@@ -1,0 +1,37 @@
+debut 20:48:08
+CapEff:	000001ffffffffff
+NoNewPrivs:	0
+Seccomp:	0
+pod : pid $ ; ns user=4026531837 pid=4026532296 mnt=4026532297 net=4026531833 ipc=4026532291 uts=4026532292 cgroup=4026532298
+RESULTAT [D-oci] build isolation=oci code=0
+  SONDE id uid=0(root) gid=0(root) groups=0(root),10(wheel)
+  SONDE uid_map  0 0 4294967295/
+  SONDE ns user=4026531837 pid=4026532370 mnt=4026532300 net=4026532371 ipc=4026532334 uts=4026532301 cgroup=4026532302
+  SONDE CapEff: 00000000800405fb
+  SONDE CapBnd: 00000000800405fb
+  SONDE NoNewPrivs: 0
+  SONDE Seccomp: 2
+  SONDE pids visibles 4
+  SONDE proc 1 sh /sonde.sh 
+  SONDE proc 33 sh /sonde.sh 
+  SONDE proc 34 head -n 12 
+  SONDE acces au dossier du constructeur : non ; ecriture : non
+  SONDE montage tmpfs : non
+  SONDE reseau : ouvert
+RESULTAT [D-oci] fichier témoin dans /w après la construction : absent
+RESULTAT [D-chroot] build isolation=chroot code=0
+  SONDE id uid=0(root) gid=0(root) groups=0(root),10(wheel)
+  SONDE uid_map  0 0 4294967295/
+  SONDE ns user=4026531837 pid=4026532296 mnt=4026532300 net=4026531833 ipc=4026532291 uts=4026532301 cgroup=4026532298
+  SONDE CapEff: 00000000800405fb
+  SONDE CapBnd: 00000000800405fb
+  SONDE NoNewPrivs: 0
+  SONDE Seccomp: 2
+  SONDE pids visibles 8
+  SONDE proc 1 bash -c set -u
+  printf "%s\n" "$SONDE" > /w/ctx/sonde.sh
+  SONDE acces au dossier du constructeur : non ; ecriture : non
+  SONDE montage tmpfs : non
+  SONDE reseau : ouvert
+RESULTAT [D-chroot] fichier témoin dans /w après la construction : absent
+fin 20:48:18

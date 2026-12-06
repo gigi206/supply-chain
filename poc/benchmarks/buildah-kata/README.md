@@ -266,3 +266,30 @@ Trois pods :
 - **Pod `c2`.** Le fichier témoin est cherché dans `/w` et `/bk`. Si buildkitd ne tire pas busybox depuis Zot (configuration de la CA jamais essayée, la tâche en service passe par un layout OCI), ce sera un défaut du banc, et K1 ne reposera que sur la mesure J7 de la 08.
 - **Lecture corrigée.** Le test d'écriture est dissymétrique : un fichier témoin présent conclut, un absent ne conclut pas, car la sonde n'essaie qu'un chemin (`/proc/<pid>/root`). Si K3 et K4 sont démenties, ce chemin seul est fermé : le choix ne se rouvre pas pour autant.
 - **Documentation lue** (`man podman-build`, podman 5.7 de l'hôte) : l'isolation `chroot` est « an internal wrapper that leans more toward chroot(1) than container technology ». Le bit 18 de `CapEff` (`SYS_CHROOT`, 0x40000) sera lu dans la sortie.
+
+## Confinement de l'étape (06/12/2026, de 20:48:03Z à 20:49:47Z) : résultats
+
+Trois pods en `Completed`, de 20:48:03Z à 20:48:47Z, supprimés (aucun relevé à 20:50:18Z) ; [journal](resultats/passage-confinement.log), `resultats/c*-*.log`. Loki : 99 lignes, autant que les journaux locaux. Toutes les constructions réussissent, y compris le tirage de busybox par buildkitd via la configuration de la CA.
+
+Espaces de noms de l'étape : « = pod » signifie le même identifiant que le conteneur du pod (ou que le constructeur, pour la série userns).
+
+| Étape | user | pid | mnt | net | ipc | uts | `CapEff` | `Seccomp` | Processus visibles | Écriture dans `/w` ou `/bk` |
+|---|---|---|---|---|---|---|---|---|---|---|
+| BuildKit, pod privilégié (`c2`, voie A) | = pod | propre | propre | **= pod** (« ouvert ») | propre | propre | `a80425fb` | 2 | 4 (la sonde seule) | non |
+| buildah `oci`, pod privilégié (`c0`) | = pod | propre | propre | propre (« ouvert ») | propre | propre | `800405fb` | 2 | 4 (la sonde seule) | non |
+| buildah `chroot`, pod privilégié (`c0`) | = pod | **= pod** | propre | **= pod** (« ouvert ») | **= pod** | propre | `800405fb` | 2 | 8, dont le shell du pod | non |
+| buildah `chroot`, root sans privilège (`c1`) | **propre** (`0 0 1`, `1 1 4294967294`) | **= pod** | propre | **= pod** (« ouvert ») | **= pod** | propre | `800405fb` | 2 | 10, dont le shell du pod | non |
+| buildah `chroot`, userns sous `unshare --net` (`c1`) | = constructeur (`0 0 1`, `1 100000 65536`) | **= pod** | propre | propre (« fermé ») | **= pod** | propre | `800405fb` | 2 | 11, dont le shell du pod | non |
+
+Toutes les étapes tournent en `uid=0`, ne peuvent pas monter de `tmpfs`, et n'ont pas laissé de fichier témoin. `800405fb` est `a80425fb` sans `NET_RAW`, `MKNOD` ni `AUDIT_WRITE` ; `SYS_CHROOT` (bit 18) est présent dans les deux, `SYS_PTRACE` dans aucun.
+
+**Prédictions**
+- K1 tenue en partie : l'étape BuildKit a ses propres espaces pid, mnt, ipc et uts, ne voit que ses processus, n'atteint pas `/bk`, ne monte pas, et a `CapEff` `a80425fb` dans l'espace utilisateur du pod. **Démentie pour le réseau** : sans option `--network`, l'étape partage l'espace réseau du pod. Le Dockerfile en service porte `--network=none`, qui coupe le réseau (mesuré en J7 de la 08).
+- K2 tenue en partie : mêmes espaces propres, réseau propre. Les capacités sont `800405fb`, pas `a80425fb`.
+- K3 tenue pour le partage des espaces pid et réseau et pour les processus visibles. **Démentie pour l'accès et l'écriture** par `/proc/<pid>/root`, refusés. Cause lue, non mesurée : l'étape n'a ni `SYS_PTRACE` ni le jeu de capacités du shell du pod. Non prédit : en root sans privilège, `chroot` crée son propre espace utilisateur, presque à l'identique (`0 0 1`, `1 1 4294967294`) ; il ne le fait pas dans le pod privilégié. C'est peut-être ce qui le fait construire sans `SYS_ADMIN`, et ce qui l'a fait échouer avec (`p3`) ; non lu.
+- K4 : comme K3, réseau fermé.
+- K5 : partage des espaces pid, réseau et ipc ; `800405fb`.
+
+**Lecture, dans les limites annoncées.** Le chemin `/proc/<pid>/root` est fermé dans les cinq cas : une absence n'exclut pas d'autres chemins. La seccomp est posée dans toutes les étapes (2), même là où le pod n'en a pas (0). Sous `chroot`, l'écart avec BuildKit tient en ceci : l'étape partage les espaces pid et ipc du pod, voit les processus du constructeur avec leur ligne de commande, et partage le réseau sauf `unshare --net`. Envoyer un signal au constructeur depuis l'étape (même UID 0) n'a pas été essayé. L'écart de confinement est donc plus étroit que craint, sans être nul. La recommandation « garder BuildKit » reste, avec un argument de moins.
+
+*Défaut du banc : la ligne « pod : pid $ » ne montre pas le PID. Kubernetes réécrit `$$` en `$` dans la commande du conteneur, piège déjà relevé à la brique 17. Aucune comparaison n'en dépend.*
