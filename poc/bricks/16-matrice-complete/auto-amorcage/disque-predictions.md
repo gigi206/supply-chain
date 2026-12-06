@@ -89,3 +89,26 @@ Grafana ne peut pas aller plus loin : aucune métrique ne donne la taille de `/v
 - **S2** Les images de Rook et de Ceph sont encore dans containerd sur sc-stockage, pour **plus de 2 Go** (confiance moyenne : le retrait n'a pas rendu les 4,46 Go).
 - **S3** `/var/lib/rook` vide ou absent (le retrait l'a relevé vide).
 - **S4** `/var/lib/prometheus` environ 0,07 Go (L2) ; `/var/lib/zot` autour de 8 Go, moins que la somme par dépôt (déduplication).
+
+## Lecture par ssh : accord et résultats (06/12)
+
+Réponse « **ssh en lecture** », **2026-12-06T17:30:20Z** (heure lue dans le journal de la session). Script [`disque-ssh.sh`](disque-ssh.sh) écrit après l'accord (`be9b88ac`), relu par le conseiller, retouché (`adc9d412` : lecture de `/var/lib` à profondeur 1 **retirée**, car elle n'était pas dans la liste montrée au propriétaire ; `sudo -n` contrôlé ; codes de sortie écrits ; ssh borné à 300 s). Un seul passage, de 17:32:40Z à 17:32:43Z, journal [`disque-ssh.log`](disque-ssh.log) : `df`, six `du` (code 0 chacun), `crictl images` (code 0). Aucun fichier lu, rien sous `/etc/rancher`, aucune écriture.
+
+**Mesures** (octets lus, conversions en Go décimaux) :
+- `/` : **31 491 104 768 octets** (la taille réelle, pas 30 Go), 23 639 764 992 utilisés, soit **0,7507**.
+- `/var/lib/zot` 7,025 Go ; `/var/lib/rancher/rke2/agent/containerd` 6,328 Go ; `/var/log` **3,194 Go** ; `/var/lib/loki` 0,865 Go ; `/var/lib/prometheus` 0,077 Go ; `/var/lib/rook` 4 096 octets (vide).
+- **Somme des six : 17,489 Go. Reste non attribué : 6,151 Go** (système, reste de `/var/lib`, Forgejo, Grafana… non lus : la lecture de `/var/lib` serait une question nommée).
+- Images du nœud (20) : `amont/ceph/ceph` 545 MB et `amont/rook/ceph` 566 MB (tailles de `crictl`, qui peuvent différer de la place réelle : le `du` de containerd fait foi), plus les images de RKE2 et de Cilium.
+
+| N° | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| S1 | `/var/lib/loki` entre 0,5 et 3 Go | 0,865 Go | tenue |
+| S2 | images de Rook et de Ceph encore présentes, plus de 2 Go | présentes ; 1,11 Go selon `crictl` | **tenue en partie** : présentes, mais sous 2 Go selon `crictl` ; leur place décompressée dans les 6,33 Go de containerd n'est pas séparée |
+| S3 | `/var/lib/rook` vide ou absent | vide (4 096 octets) | tenue |
+| S4 | Prometheus environ 0,07 Go ; Zot autour de 8 Go, sous la somme par dépôt | 0,077 Go ; 7,025 Go (somme par dépôt : 8,559 Go) | tenue |
+
+**Nouveau** : `/var/log` pèse 3,194 Go, environ 10 % du système de fichiers. Ce n'était pas prédit. Que journald soit à son plafond par défaut (10 % du système de fichiers) est une **hypothèse** : sa configuration sur la VM n'est pas lue.
+
+**Conversions refaites avec la taille réelle** : la pente des 18 h vaut environ **0,51 Go** ; la marge sous 0,8 vaut **1,55 Go**, soit 3,06 périodes de 18 h, **environ 55 heures** au même rythme. Toujours une extrapolation.
+
+**Ce qui est nommé** : Zot (7,0 Go, dont la base Grype qui grossit chaque jour), containerd (6,3 Go, dont les images de Rook et de Ceph laissées par la 15), `/var/log` (3,2 Go), Loki (0,9 Go, encore en remplissage). **Aucun remède n'est appliqué** : supprimer des images ou changer une rétention est une action sur la VM.

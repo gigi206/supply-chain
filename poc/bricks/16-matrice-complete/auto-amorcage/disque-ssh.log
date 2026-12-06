@@ -1,0 +1,36 @@
+# disque-ssh.sh, 2026-12-06T17:32:40Z, HEAD adc9d412
+accord du propriétaire, recopié : « ssh en lecture », 2026-12-06T17:30:20Z (liste : df de /, du sur six dossiers, crictl images)
+## df de /
+Mounted on   1B-blocks        Used      Avail
+/          31491104768 23639764992 6520655872
+## du par dossier (octets, -x : même système de fichiers ; code de sortie)
+865169408	/var/lib/loki (code 0)
+76599296	/var/lib/prometheus (code 0)
+7024865280	/var/lib/zot (code 0)
+6327816192	/var/lib/rancher/rke2/agent/containerd (code 0)
+4096	/var/lib/rook (code 0)
+3194380288	/var/log (code 0)
+## images de containerd sur le nœud (référence, étiquette, taille)
+crictl : code 0, 21 lignes
+IMAGE TAG SIZE
+docker.io/rancher/hardened-addon-resizer 1.8.23-build20260909 14.6MB
+docker.io/rancher/hardened-cluster-autoscaler v1.10.3-build20260819 14.2MB
+docker.io/rancher/hardened-coredns v1.14.7-build20260909 26.8MB
+docker.io/rancher/hardened-dns-node-cache 1.27.0-r1-build20260923 20.6MB
+docker.io/rancher/hardened-etcd v3.6.14-k3s3-build20260915 18.6MB
+docker.io/rancher/hardened-k8s-metrics-server v0.9.0-build20260909 22MB
+docker.io/rancher/hardened-kubernetes v1.35.9-rke2r1-build20260923 155MB
+docker.io/rancher/hardened-snapshot-controller v8.6.0-build20260909 39.2MB
+docker.io/rancher/klipper-helm v0.13.3-build20260909 77.2MB
+docker.io/rancher/klipper-lb v0.4.17 5.28MB
+docker.io/rancher/kube-webhook-certgen v1.14.5-hardened2 26.5MB
+docker.io/rancher/local-path-provisioner v0.0.37 15.1MB
+docker.io/rancher/mirrored-library-busybox 1.37.0 2.15MB
+docker.io/rancher/mirrored-pause 3.10.2 321kB
+docker.io/rancher/nginx-ingress-controller v1.14.5-hardened2 274MB
+docker.io/rancher/rke2-cloud-provider v1.35.9-0.20260915234130-a341ba01f9eb-build20260916 21.2MB
+docker.io/rancher/rke2-runtime v1.35.9-rke2r1 103MB
+quay.io/cilium/cilium v1.20.4 256MB
+sc-stockage.poc.test:5000/amont/ceph/ceph <none> 545MB
+sc-stockage.poc.test:5000/amont/rook/ceph <none> 566MB
+# fin : 2026-12-06T17:32:43Z
