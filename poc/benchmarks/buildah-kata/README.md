@@ -642,3 +642,19 @@ Deux pods en `Completed`, de 22:30:36Z à 22:31:17Z, puis supprimés ; [journal]
 **Lecture, dans les limites annoncées.** Sans bac à sable, un processus lancé par une `RUN` survit à son étape et à la construction elle-même. Il garde le réseau de l'étape qui l'a lancé, et peut écrire dans la racine d'une `RUN --network=none` ultérieure, donc **dans l'image produite**. La promesse d'herméticité par étape (`--network=none`) n'est plus tenue. Sous la voie A, le survivant meurt avec l'espace pid de son étape.
 
 **Borne, lue et non mesurée pour cette forme.** Dans la tâche en service, le pod de `construire-image` est sous la NetworkPolicy `construction-sans-sortie`, qui interdit toute entrée et toute sortie (relevée à 22:32:27Z). Dans ce cadre, aucune étape n'a de réseau, et le survivant non plus : le risque se réduit à des échanges entre étapes d'une même construction, toutes issues du Dockerfile du projet. Cette politique ne s'appliquait pas aux pods d'essai. Son effet sur cette forme n'est pas mesuré : sous la voie A, la 08 a mesuré qu'elle s'applique aux pods Kata (J7).
+
+## Survivant sous politique : prédictions (écrites à partir de 2026-12-06T22:34:20Z, heure relevée par `date -u`, avant le lancement)
+
+Demande du propriétaire : « Survivant sous politique ». Banc [`essai-buildkit-survivant-politique.sh`](essai-buildkit-survivant-politique.sh), journal `resultats/passage-buildkit-survivant-politique.log`.
+
+**Principe.** C'est le banc du processus survivant, mais les pods portent l'étiquette `tekton.dev/task=construire-image`. La NetworkPolicy `construction-sans-sortie` (aucune entrée ni sortie) et la CiliumNetworkPolicy `builds-sans-internet` s'y appliquent donc, comme au pod de la tâche en service. Aucun objet du cluster n'est créé ni modifié.
+
+Sans réseau, la base ne peut pas venir de Zot. Elle est faite depuis `scratch`, avec le busybox et le chargeur musl de l'image BuildKit (comme en J7 de la 08). Le pod relève son propre réseau vers Zot avant de construire.
+
+**Pods** : `sp0-priv` (forme du service) et `sp1-root` (forme sans `privileged`).
+
+- **SP0.** Le réseau du pod est fermé dans les deux pods : la politique s'applique. Confiance haute (mesuré pour les pods Kata en J7 de la 08).
+- **SP1.** `sp0` : comme S0 (victime « rien », aucune injection, aucun survivant). Confiance haute.
+- **SP2.** `sp1` : le survivant survit encore et injecte dans la `RUN --network=none`, mais **son propre réseau est fermé**. La victime lit « injecte par le survivant, reseau du survivant : ferme ». Le fichier est dans l'image exportée, et le survivant est vivant après la construction. Confiance moyenne-haute.
+
+**Lecture prévue.** Si SP0 et SP2 tiennent, la politique en service borne le risque du survivant : plus aucun réseau dans la construction. Ce qui reste, c'est l'influence d'une étape sur une étape ultérieure de la même construction, et la fuite d'un processus hors de la construction, jusqu'à la fin du pod.
