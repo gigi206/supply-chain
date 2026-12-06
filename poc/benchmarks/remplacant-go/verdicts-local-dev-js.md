@@ -70,6 +70,9 @@ n'ont pas de paquet local pris comme dépendance :
 - **yarn 1** : non installé. Mesuré sur react (corpus) et sur des verrous écrits à la main.
 - **Façade** : pnpm `directory` et yarn `file:` ne sont pas servis.
 - **Option `workspaces`** de yarn 2+ : non mesurée.
+  *Note du 2026-12-06 :* mesurée et servie au chapitre yarn 2+ workspaces
+  ([verdicts-yarn-workspaces.md](verdicts-yarn-workspaces.md)). Sur la réponse « Suivre Hermeto », un espace de travail que
+  l'option écarte et que seules des `devDependencies` atteignent reçoit `dev` ; sans option, la règle « jamais » est inchangée.
 - **Compte des écarts voulus** : le rejeu ne le juge pas (« aucun KO » ne porte pas dessus). 1 sans altération et 19 en altérations sont les valeurs attendues ; un autre compte se lit comme une régression.
 - **Constat encore ouvert** : Pipfile, une entrée `git` ou `version` qui porte aussi `file` ou `path` (non mesuré).
 - **Espaces de travail npm** : la règle lit le drapeau du verrou. npm ne l'écrit pas sur un espace de travail (mesuré), mais un

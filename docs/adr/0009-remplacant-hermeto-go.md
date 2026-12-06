@@ -429,3 +429,26 @@ Détail : [cadrage-c6-c2.md](../../poc/benchmarks/remplacant-go/cadrage-c6-c2.md
 refusé, segments simples, confinement au paquet, natif qui suit la clé, `null` par défaut et chaîne vide refusée, deux paquets
 generic de même chemin admis au natif et refusés par la façade, annotateur CycloneDX closure, deux composants is-number gardés,
 textes des refus partagés inchangés). C6 + C2 est clos. Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-06 : chapitre yarn 2+ workspaces
+
+**Décisions du propriétaire** :
+- « yarn 2+ workspaces (Recommandé) », en réponse à « Quel chapitre du remplaçant closure ouvrir maintenant ? » (relevé à
+  17:48:10Z) ;
+- « Suivre Hermeto (Recommandé) » pour la portée d'un espace de travail que l'option écarte, et « Oui, code-le (Recommandé) »
+  (relevé à 19:35:07Z).
+
+**Effet** :
+- **Espaces de travail servis par la façade** : les portes « option `workspaces` » et « projet à espaces de travail » sont
+  retirées. Sans option, `yarn install --immutable --mode skip-build` ; avec, `yarn workspaces focus <noms…>`, comme Hermeto.
+- **Scripts** : la clé `scripts` est retirée de chaque `package.json` de la copie jetable avant yarn. Mesuré :
+  `enableScripts: false` ne coupe pas les scripts des espaces de travail du projet.
+- **Option** : noms en forme de nom de paquet, sans `-` ni `.` en tête (code 4) ; nom inconnu refusé avant téléchargement
+  (code 5) ; `null` vaut l'absence ; liste vide refusée, au natif aussi (écart avec l'oracle).
+- **Portée** : un espace de travail que l'option écarte et que seules des `devDependencies` atteignent reçoit `dev`, comme
+  chez Hermeto ; sans option, rien ne change.
+
+**Mesures** : façade égale à Hermeto 0.64.0 sur le scénario `yarn_e2e_workspace_focus` (changé sur quatre points), aux
+`vcs_url` des paquets locaux près (écart antérieur) ; aucun canari ; construction hors réseau ; konflux-build-cli avec
+l'option. Rejeu final 23 sans KO sur `50bbeab6`. Verdicts :
+`poc/benchmarks/remplacant-go/verdicts-yarn-workspaces.md`. Choix de session à valider. Statut inchangé : **Proposé**.

@@ -50,6 +50,8 @@ posé en `closure-supplement.json`.
   installée ; dans Konflux, corepack la téléchargerait au prefetch.
 - Le cache est celui de l'architecture du prefetch.
 - yarn 2 et 3 sont refusés (non mesurés), ainsi que les workspaces.
+  *Note du 2026-12-06 :* les workspaces sont servis depuis le chapitre yarn 2+ workspaces
+  ([verdicts-yarn-workspaces.md](verdicts-yarn-workspaces.md)) ; yarn 2 et 3 restent refusés.
 - Le réseau de yarn au prefetch n'est pas isolé par l'outil (voir Y5).
 - Les entrées `patch:` du verrou (4 : fsevents, resolve deux fois, typescript) sont toutes des correctifs intégrés à yarn (`optional!builtin<compat/…>`) ;
   les correctifs de fichiers du projet ne sont pas mesurés.

@@ -119,13 +119,20 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   Gates before yarn runs at all: `yarn.lock` read as YAML, every entry's resolution in an exact form (`npm:` without
   suffix, `workspace:`, yarn's built-in `patch:`), anything else refused (`exec:`, git, http, `file:`, `portal:`, `link:`,
   patch files, `__archiveUrl`, unreadable entries); `.yarnrc.yml` keys from an allow-list (no plugins, `yarnPath`, registries,
-  `injectEnvironmentFiles`…); `packageManager` pinning yarn 4; no workspaces. yarn then runs on a disposable copy, with
-  `.yarnrc.yml` rewritten, an emptied environment and a new `HOME`, `install --immutable --mode skip-build`, scripts and
+  `injectEnvironmentFiles`…); `packageManager` pinning yarn 4. yarn then runs on a disposable copy, with
+  `.yarnrc.yml` rewritten, an emptied environment and a new `HOME`, the `scripts` key removed from every `package.json` of the
+  copy, `install --immutable --mode skip-build` (or `workspaces focus <names>` with the `workspaces` option), scripts and
   constraints off, `checksumBehavior: throw`, and directed to a loopback registry serving the archives fetch checked
   (nothing else stops yarn from reaching the network in a pod; corepack downloads yarn itself). Every cache
   zip is re-checked against `yarn.lock` (its checksum is the zip's sha512); conditional packages have no checksum there
   and rest on fetch's check of their archive. The build gets Hermeto's four variables (`YARN_GLOBAL_FOLDER` on
   `deps/yarn`, mirror on). Canaries: `../banc/yarn_canaris.sh`.
+  **Workspaces** (chapter yarn 2+ workspaces, owner's answers of 06/12/2026; `../cadrage-yarn-workspaces.md`): projects with
+  workspaces and the `workspaces` option are served, as by Hermeto. `enableScripts: false` does not cover the scripts of the
+  project's own workspaces (measured), hence the removal of the `scripts` keys; `--mode skip-build` stays on `install`. Option
+  names must have the form of a package name and not start with `-` or `.` (code 4); an unknown name is refused before any
+  download (code 5); `null` stands for no option, an empty list is refused (also natively, unlike the oracle). Checked by
+  `../banc/yw_apres.sh` against Hermeto 0.64.0, konflux-build-cli included.
 - **Registry proxy** (owner's decisions "Les honorer", "Oui, le mandataire", then "Oui, phase 2", 04/12/2026; ADR 0009 additifs):
   `HERMETO_<MANAGER>__PROXY_URL` (case-insensitive, wins over `<manager>.proxy_url` of `--config-file`; `goproxy_url` moves to
   gomod), set by konflux-build-cli for all seven managers whatever the request; the proxy of a manager not requested, and the
@@ -230,7 +237,8 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
   `directory` resolution, yarn 1 `link:` block, yarn 2+ `link:`, `portal:` and `file:` directory): they get the `dev` their
   reader computes for its other entries (npm's `dev` flag, `!serving`, `!prod`), deliberately unlike the oracle (owner's
   decision "On traite d'abord tous les autres", 05/12/2026; `../cadrage-local-dev-js.md`). The root, workspaces and pnpm
-  importers never do. Hermeto 0.64.0 marks such an npm package `cdx:npm:package:development` too. One corpus entry changes
+  importers never do, except, with the yarn 2+ `workspaces` option, a workspace the option leaves out that only
+  devDependencies reach: it gets `dev`, as in Hermeto (owner's answer "Suivre Hermeto", 06/12/2026). Hermeto 0.64.0 marks such an npm package `cdx:npm:package:development` too. One corpus entry changes
   (react, yarn 1 `link:` in `devDependencies`); `diff_lecteurs.py` counts it as a deliberate gap, not as an equality.
 - **Extended generic lockfile, `metadata.version: "closure-1.0"`** (owner's decision "(c) closure-1.0", 05/12/2026;
   `../cadrage-generic.md`): Hermeto's model without `auth`, every key checked, plus optional declared fields per artifact:
