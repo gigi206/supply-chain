@@ -162,3 +162,32 @@ Deux pods en `Completed`, supprimés ; [journal](resultats/passage-run.log), `re
 **Lecture.** Les options du `RUN` de sample-app (`--network=none --mount=type=bind,from=deps,…`) ne sont pas refusées sous `chroot` : l'obstacle de l'ADR 0007 envisagé avant la mesure (devoir retirer l'option du Dockerfile) ne se présente pas pour cette ligne. Le reste du Dockerfile n'est pas mesuré : `FROM builder` en contexte nommé, l'étape `FROM scratch`, un vrai `go build`. Mais sous `chroot`, la promesse `--network=none` écrite dans un Dockerfile n'est pas tenue, et rien ne le signale. Dans cette forme, l'étanchéité réseau ne peut venir que de l'extérieur de la construction : `unshare --net` autour d'elle (mesuré ici, forme de Konflux), ou une politique réseau du pod (non mesuré dans ce banc). Le mesurer est le préalable à toute provenance qui affirmerait une construction hors réseau par cette voie. Toujours dans la portée annoncée : busybox, `RUN` trivial, pas encore sample-app, voie A inchangée.
 
 *Correction du 06/12/2026 (après la relecture du conseiller) : la section « Forme par RUN : prédictions » attribue au passage 3 la mesure de l'option en ligne de commande ; c'est le passage 2 (code 125, « cannot set --network other than host with --isolation chroot »). Le passage 3 a lancé `chroot` sans cette option. Les prédictions ne sont pas réécrites.*
+
+## sample-app : prédictions (écrites à partir de 2026-12-06T20:32:11Z, heure relevée par `date -u`, avant le lancement)
+
+Demande du propriétaire : « Oui, sample-app ». Banc [`essai-sample-app.sh`](essai-sample-app.sh), journal `resultats/passage-sample-app.log`.
+
+**Entrées**, celles du PipelineRun en service du 01/12 (`sample-app-6391fd43…-preparer`, puis `-construire`, qui a donné `f5e6bcb0`) :
+- commit `6391fd43` de `workspace/sample-app` (Forgejo) ;
+- fermeture `builds/fermetures/sample-app@74c265e7` ;
+- web/dist `entrees/sample-app/web-dist@47f72275` ;
+- image de build `plateforme/builder-go-voie-d@8c11e856`.
+
+Elles sont préparées par deux conteneurs d'init qui reprennent les deux étapes de `preparer-entrees` signée : mêmes images, UID 65532 restreint. Le Dockerfile est tiré de `construire-image` signée et vérifié (`d56985c1`, celui de la brique 04).
+
+**Construction.** Un pod Kata `s1-root`, root, **sans `privileged` ni capacité ajoutée**. `podman build` (moteur buildah), isolation `chroot`, pilote `overlay`, sans cache, `--source-date-epoch 0 --rewrite-timestamp` si l'option existe (relevé dans le pod ; présente dans la documentation de podman 5.7 de l'hôte). L'image de build est chargée depuis le layout OCI, sans réseau, et passée en contexte nommé `builder` ; `deps` est un dossier en contexte nommé. Trois constructions :
+- **D** : témoin, réseau du pod ;
+- **U1** et **U2** : forme de Konflux, espace utilisateur créé par root, `unshare --net` autour de la construction.
+
+Pour chacune sont relevés le digest du manifeste, la configuration et le binaire extrait de l'image.
+
+**Références** : image `f5e6bcb0` (BuildKit en pod privilégié, voie A, en service) ; binaire `56f3cd7d` (Go 1.26.11, `construction.sh`).
+
+- **E1.** Les deux conteneurs d'init réussissent (mêmes étapes qu'en service).
+- **E2.** D, U1 et U2 construisent. U1 et U2 sans réseau : `go build` ne lit que la fermeture servie en `file://`.
+- **E3.** Le binaire des trois images est `56f3cd7d`, identique à celui de BuildKit. Confiance moyenne-haute : mêmes entrées, même chaîne d'outils, `-trimpath` et `-buildid=`.
+- **E4.** U1 et U2 ont le même digest de manifeste (reproductible d'un passage à l'autre). Confiance moyenne : elle dépend des options de date.
+- **E5.** Ce digest diffère de `f5e6bcb0` (autre outil d'assemblage : configuration, historique, en-têtes de l'archive). Confiance haute.
+- **E6.** D a le même digest que U1 et U2. Confiance faible : l'espace utilisateur pourrait changer les propriétaires enregistrés dans la couche.
+
+**Lecture prévue.** Si E2, E3 et E4 tiennent, sample-app réelle se construit en root sans `privileged` sous Kata, hors réseau, de façon reproductible, avec le même binaire que la voie A. Ce n'est pas la même image, ce qui touche le rejeu (brique 10) et les signatures. Rien n'est signé, publié ni comparé à la porte.
