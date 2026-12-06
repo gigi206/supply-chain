@@ -318,3 +318,28 @@ Constructions : `chroot` direct et `chroot` en userns sous `unshare --net` (root
 - **V3.** BuildKit (`e2`) : pas de témoin, ni dans `/w` ni dans `/bk`, pour la même raison (runc). Confiance moyenne-haute.
 
 **Lecture prévue.** Si V1 tient, une étape sous `chroot` peut écrire dans le stockage et les sorties du constructeur : elle pourrait modifier ce que le pod publiera. L'écart avec BuildKit serait alors un écart d'intégrité, pas seulement de visibilité. Si V1 est démentie avec V0 tenue, cette technique est fermée sous `chroot`, sans que d'autres chemins soient exclus.
+
+## Sortie du chroot (06/12/2026, de 20:56:23Z à 20:59:10Z) : résultats
+
+Trois pods en `Completed`, de 20:56:23Z à 20:58:10Z, puis supprimés ; [journal](resultats/passage-evasion.log), `resultats/e*-*.log`. Loki : 53 lignes, autant que les journaux locaux.
+
+| Cas | Racine après la technique | Témoin dans le volume du pod |
+|---|---|---|
+| Témoin positif : sonde lancée par le pod sous la commande `chroot` (`e1`, sans privilège) | **changée** : racine du conteneur du pod (`/w`, `/bk`, `/ca` visibles) | **présent** |
+| buildah `chroot` direct, root sans privilège (`e1`) | inchangée | absent |
+| buildah `chroot` en userns sous `unshare --net` (`e1`) | inchangée | absent |
+| buildah `chroot`, pod privilégié (`e0`) | inchangée | absent |
+| buildah `oci`, pod privilégié (`e0`) | inchangée | absent |
+| BuildKit, pod privilégié (`e2`, voie A) | non affichée (défaut du banc, voir plus bas) | absent dans `/w` et dans `/bk` |
+
+**Prédictions**
+- **V0 tenue** : la sonde sort d'un `chroot` simple et écrit dans `/w`. Elle sait donc détecter une sortie.
+- **V1 démentie** : sous l'isolation `chroot` du moteur de buildah, la technique ne change pas la racine (même liste avant et après) et aucun témoin n'apparaît, dans les trois cas. Le moteur ne se contente donc pas d'un `chroot(2)` qui laisserait l'ancienne racine joignable. Comment il change la racine (par exemple par `pivot_root`) n'est pas lu.
+- V2 tenue (`oci`) et V3 tenue (BuildKit) : aucun témoin.
+
+**Lecture, dans les limites annoncées.**
+- Deux chemins vers le stockage et les sorties du constructeur sont essayés et fermés sous `chroot` : `/proc/<pid>/root` et la sortie classique du `chroot`. Chacun a maintenant son témoin positif (celui-ci, et l'écriture du pod lui-même).
+- Ce qui reste mesuré comme écart avec BuildKit : l'étape partage les espaces pid et ipc du pod et voit les processus du constructeur, et le réseau n'est coupé que de l'extérieur (`unshare --net`), car `RUN --network=none` est ignoré.
+- Non essayé : un signal vers le constructeur, et d'autres chemins que ces deux-là.
+
+*Défaut du banc : pour BuildKit, le filtre `grep -v evasion.py` (fait pour écarter la ligne du `RUN`) a aussi écarté les lignes « racine avant » et « racine après », qui contiennent `evasion.py`. Le relevé qui fait foi, le témoin dans `/w` et `/bk`, est complet.*

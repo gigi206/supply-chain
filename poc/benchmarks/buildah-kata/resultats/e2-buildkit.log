@@ -1,0 +1,10 @@
+debut 20:57:51
+CapEff:	000001ffffffffff
+NoNewPrivs:	0
+Seccomp:	0
+RESULTAT [K] build buildkit code=0
+  #7 2.880 EVASION K /w : absent
+  #7 2.880 EVASION K /bk : absent
+RESULTAT [K] témoin dans /w du pod : absent
+RESULTAT [K] témoin dans /bk du pod : absent
+fin 20:58:08

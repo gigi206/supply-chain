@@ -1,0 +1,25 @@
+debut 20:56:28
+CapEff:	00000000a80425fb
+NoNewPrivs:	0
+Seccomp:	0
+espace /w : 1 Mo utilisés sur 2485
+  EVASION temoin racine avant : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var']
+  EVASION temoin chroot fait ; racine après : ['afs', 'bin', 'bk', 'boot', 'ca', 'dev', 'etc', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var', 'w'] ; changée : oui
+  EVASION temoin écriture dans /w : faite (le pod dira si c est son volume)
+  EVASION temoin écriture dans /bk : faite (le pod dira si c est son volume)
+RESULTAT [temoin] témoin dans le /w du pod : PRÉSENT (sortie réussie)
+RESULTAT [D-chroot] build isolation=chroot code=0
+  EVASION D-chroot racine avant : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var']
+  EVASION D-chroot chroot fait ; racine après : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var'] ; changée : non
+  EVASION D-chroot /w : absent
+  EVASION D-chroot /bk : absent
+RESULTAT [D-chroot] témoin dans le /w du pod : absent
+RESULTAT [userns] correspondances uid_map code=0 gid_map code=0
+RESULTAT [U-chroot] build isolation=chroot code=0
+  EVASION U-chroot racine avant : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var']
+  EVASION U-chroot chroot fait ; racine après : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var'] ; changée : non
+  EVASION U-chroot /w : absent
+  EVASION U-chroot /bk : absent
+RESULTAT [U-chroot] témoin dans le /w du pod : absent
+RESULTAT [userns] code=0
+fin 20:57:15

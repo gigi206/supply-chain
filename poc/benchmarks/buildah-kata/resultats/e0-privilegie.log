@@ -1,0 +1,18 @@
+debut 20:57:22
+CapEff:	000001ffffffffff
+NoNewPrivs:	0
+Seccomp:	0
+espace /w : 1 Mo utilisés sur 2485
+RESULTAT [D-oci] build isolation=oci code=0
+  EVASION D-oci racine avant : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var']
+  EVASION D-oci chroot fait ; racine après : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var'] ; changée : non
+  EVASION D-oci /w : absent
+  EVASION D-oci /bk : absent
+RESULTAT [D-oci] témoin dans le /w du pod : absent
+RESULTAT [D-chroot] build isolation=chroot code=0
+  EVASION D-chroot racine avant : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var']
+  EVASION D-chroot chroot fait ; racine après : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var'] ; changée : non
+  EVASION D-chroot /w : absent
+  EVASION D-chroot /bk : absent
+RESULTAT [D-chroot] témoin dans le /w du pod : absent
+fin 20:57:42
