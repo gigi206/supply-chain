@@ -385,3 +385,31 @@ Autres points du conseiller, repris dans l'additif de conception après les mesu
 | GM23 | Scénario `gomod_workspaces` du corpus de Hermeto, paquet `workspace_modules/hello`, `GOWORK` = le `go.work` de la copie : code 0 ; `go.work`, `go.work.sum`, les `go.mod` et `go.sum` inchangés ; les zips sont les 21 modules non locaux du `bom.json` attendu de Hermeto ; chaque zip et chaque `.mod` a sa ligne dans l'un des `go.sum` ou dans `go.work.sum` |
 | GM24 | Mandataire de banc en mode copie (captures, sous `unshare -rn`), go-yq, `GOPROXY` = le dépôt `go-proxy` : sans l'autorité du banc, refus TLS ; avec `SSL_CERT_FILE` passé à go, refus sur le premier `.info` (404), les captures n'en ayant pas |
 | GM25 | Témoin réaliste du contrôle « `go.sum` inchangé » : une ligne `h1:` de zip retirée du `go.sum` de la copie de go-oras, pour un module que go télécharge. Ce que fait go : N, relevé tel quel (refus « missing go.sum entry », ou téléchargement avec consultation de sum.golang.org, `sumdb/` écrit et `go.sum` changé) |
+
+## Mesure GM22 à GM25 (2026-12-06T23:23:13Z à 23:23:26Z, `banc/gomod_go_seul_2.sh` et `banc/gomod_controle.py`, journal `go-seul-2.txt`)
+
+`gomod_controle.py` applique au dossier `cache/download` le contrôle prévu pour closure. Il recalcule le h1 de chaque `.zip` et de
+chaque `.mod` et le compare aux sommes lues **dans les sources d'origine**, jamais dans la copie. Il vérifie aussi la `Version`
+de chaque `.info`.
+
+| N° | Mesure | Verdict |
+|---|---|---|
+| GM22 | go-oras : 27 zips, 32 `.mod`, 27 `.info` ; go-yq : 33, 43 et 33. Aucun écart face à `go.sum`. Les noms des `.zip`, `.mod` et `.info` sont ceux de la sortie de Hermeto, et les **octets des `.info` sont égaux** (27 sur 27, 33 sur 33). Les `.info` portent `Version` et `Time`, et `Origin` dans 22 et 30 cas. go écrit aussi `list` (31 et 42), `.lock` et `.ziphash` | **tenue** |
+| GM23 | `gomod_workspaces` : code 0, et les 21 zips sont ceux de Hermeto. Mais **`go.work.sum` a changé**, un `sumdb/` est écrit (24 fichiers), et le contrôle trouve 6 écarts : les zips de go-spew v1.1.1 et yaml.v3 v3.0.1, et quatre `.mod`, sont absents de toutes les sommes. Le scénario n'a pas toutes ses sommes : go les a prises à sum.golang.org et les a ajoutées à `go.work.sum` | **démentie** (« inchangés » et « chaque zip a sa ligne ») |
+| GM24 | Sans l'autorité du banc : refus TLS (« x509: certificate signed by unknown authority »), aucune requête n'arrive au mandataire. Avec `SSL_CERT_FILE` : 43 réponses 200 (les `.mod`), puis 66 réponses 404, toutes sur des `.info`. Code 1. Les erreurs sont dans le flux `-json` (champ `Error`), pas sur la sortie d'erreur | **tenue** |
+| GM25 | Ligne `h1:` du zip de mergo retirée : go télécharge quand même le zip et le vérifie par sum.golang.org (`sumdb/`, 8 fichiers). Code 0, et **`go.sum` reste inchangé**. Seul le contrôle fichier par fichier trouve l'écart (« zip hors des sommes : dario.cat/mergo v1.0.2 ») | N levé |
+
+**Conséquences pour la conception** :
+- **Contrôle fichier par fichier** : c'est le seul qui voit GM25. Le contrôle « `go.sum` inchangé » ne le voit pas, car `go mod
+  download` ne réécrit pas `go.sum`. En espace de travail, il réécrit `go.work.sum` (GM23). Les deux contrôles restent, chacun
+  avec son témoin : GM25 pour le premier, GM23 pour le second.
+- **`sumdb/` présent** : il signale que go a consulté sum.golang.org, donc qu'un module manquait aux sommes. Les deux cas mesurés
+  ont aussi un fichier hors des sommes.
+- **Porte d'avant go** : dans les deux cas, le lecteur refuse déjà avant go, parce que le module est requis par un `go.mod` sans
+  ligne `h1:`. C'est le cas de mergo, marqué `// indirect` dans le `go.mod` de go-oras, et de go-spew et yaml.v3 dans
+  `echo/go.mod`. closure ne lance donc pas go quand cette porte refuse un module d'un paquet.
+- **Mandataire de banc** : les captures n'ont pas de `.info`, donc le cas gomod de `konflux_mandataire.sh` échouera avec le
+  nouveau code. Elles sont à refaire par `nexus_capture.sh`, avec la façade nouvelle, à travers le vrai Nexus. Le conteneur
+  `closure-nexus`, lancé par son digest, n'est pas encore vérifié.
+- **Autorité de certification** : sans transmission de `SSL_CERT_FILE`, go ne joint pas un mandataire sous une autorité privée.
+- **Message de refus** : il se lit dans les champs `Error` du flux `-json`.
