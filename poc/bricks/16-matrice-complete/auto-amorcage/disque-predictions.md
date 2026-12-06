@@ -66,10 +66,26 @@ Un seul passage, après la relecture du conseiller et les retouches (`981aaf18`)
 | D6 | répartition sur les 18 h depuis le repère : disque +0,0161 (environ 0,48 Go sur 30 Go) ; Zot 0,217 Go (environ 45 %) ; Prometheus 0,004 Go ; **reste environ 0,26 Go, non mesuré** | Loki cause la plus probable par élimination, sans être nommé | tenue en partie : la base Grype est **nommée** pour environ 45 % ; Loki reste la cause probable du reste, **par élimination seulement** |
 
 **Ce que cela dit** :
-- **Base Grype** : une base par jour (environ 0,2 Go) s'ajoute dans `vulndb/grype`. `zot.json` en garde 11 : la croissance de ce dépôt s'arrête quand 11 bases sont gardées, vers le 11/12 si une base a été poussée chaque jour depuis le 01/12 (non lu).
+- **Base Grype** : une base par jour (environ 0,2 Go) s'ajoute dans `vulndb/grype`. `zot.json` en garde 11, avec un délai de 336 h : la croissance de ce dépôt s'arrête quand la rétention commence à effacer. **La date n'est pas établie** : la combinaison du délai et des 11 étiquettes n'a pas été lue (corrigé après `5d91f986`).
 - **Loki** : 72 à 104 Mo par heure envoyés, rétention de 30 jours, rien n'est effacé avant le 31/12. Sa taille sur disque n'est pas mesurée : aucune métrique ne la donne.
-- **Marge** : 0,0504 sous l'alerte à 0,8 au dernier point, soit environ 1,5 Go sur un disque de 30 Go. Au rythme des 18 dernières heures (environ 0,48 Go), cela fait environ trois jours. **C'est une extrapolation, pas une mesure** : la base Grype s'arrêtera, et le débit de Loki varie.
-- **Non expliqué** : la marche du 04/12 de 20:00Z à 21:00Z (+0,1786) et celle du 04/12 au 05/12 (0,4528 puis 0,6817 au premier point de chaque jour).
-- **Limites** : la somme par dépôt de Zot peut surcompter (déduplication) ; la taille en octets du disque est un ordre de grandeur ; seul un `du` sur la VM nommerait Loki et la marche du 04/12.
+- **Marge** : 0,0504 sous l'alerte à 0,8 au dernier point, soit environ 1,5 Go sur un disque de 30 Go. Au rythme des 18 dernières heures (environ 0,48 Go), cela fait environ **56 heures** (1,5 / 0,48 = 3,1 périodes de 18 h). **C'est une extrapolation, pas une mesure** : la base Grype s'arrêtera, et le débit de Loki varie. **Corrigé** après la relecture du conseiller (après `5d91f986`) : la première version disait « environ trois jours », une erreur de calcul.
+- **Marche du 04/12 de 20:00Z à 21:00Z (+0,1786), lue ensuite dans les journaux archivés de la 15** (après `5d91f986`) : c'est le plus gros poste, environ 5 Go. Espace libre sur `/` de sc-stockage : 13 326 442 496 octets après K4, 8 866 684 928 après K5, 8 853 774 336 après le retrait (`15-archive-worm/resultats/j7r-place.log`, lignes 1 à 4, 21:21:07Z). **K5 (Rook et Ceph posés, pods sur sc-stockage) a pris environ 4,46 Go sur `/`, et le retrait ne les a pas rendus.** Sa marche horaire tombe dans la fenêtre de K5 (passages de 20:18Z à 21:21Z). Ce que ces 4,46 Go contiennent (images de containerd, données du nœud) **n'est pas lu** : c'est une hypothèse à tester. La marche du 04/12 au 05/12 au premier point de chaque jour (0,4528 puis 0,6817) la contient.
+- **Limites** : L3 n'a que 82 points sur 121 (trous de collecte de Zot, non lus) ; la somme par dépôt de Zot peut surcompter (déduplication) ; la taille en octets du disque est un ordre de grandeur ; seul un `du` sur la VM nommerait Loki et la marche du 04/12.
 
-Ces lectures entrent dans le cumul du chantier (voir [`estimation.md`](estimation.md)).
+Ces lectures entrent dans le cumul du chantier : segment compté de la réponse « Grafana d'abord » (17:20:52Z) à la question suivante, inscrit dans [`estimation.md`](estimation.md) à la fin de ce segment.
+
+## Suite proposée : lecture par ssh (prédictions écrites avant la question)
+
+Grafana ne peut pas aller plus loin : aucune métrique ne donne la taille de `/var/lib/loki`, et les 4,46 Go de K5 sont hors de Zot. Seule une lecture sur la VM nommerait les deux postes. **Aucun remède n'est proposé avant cette lecture** : rétention, nettoyage ou agrandissement seraient des changements de configuration de la VM, à décider sur l'état lu.
+
+**Lectures demandées** (un script commité avant le passage, relu par le conseiller ; `sur sc-stockage` de `08-trust-plane/commun.sh`, clé des scripts, compte `poc`) :
+- `df -B1 /` ;
+- `sudo du -x -s -B1` sur `/var/lib/loki`, `/var/lib/prometheus`, `/var/lib/zot`, `/var/lib/rancher/rke2/agent/containerd`, `/var/lib/rook`, `/var/log`, puis `sudo du -x -d 1 -B1 /var/lib` : **tailles et noms de dossiers seulement** ;
+- `sudo env CRI_CONFIG_FILE=/var/lib/rancher/rke2/agent/etc/crictl.yaml /var/lib/rancher/rke2/bin/crictl images` (`D_CRICTL` de `08-trust-plane/distro.sh`, ligne 28) : référence et taille des images du nœud.
+- **Rien d'autre** : aucun fichier lu, aucun contenu affiché, rien sous `/etc/rancher`, aucune écriture, aucun redémarrage.
+
+**Prédictions**
+- **S1** `/var/lib/loki` : entre 0,5 et 3 Go (confiance basse : 72 à 104 Mo par heure envoyés depuis le 01/12 à 17:00Z, compression inconnue).
+- **S2** Les images de Rook et de Ceph sont encore dans containerd sur sc-stockage, pour **plus de 2 Go** (confiance moyenne : le retrait n'a pas rendu les 4,46 Go).
+- **S3** `/var/lib/rook` vide ou absent (le retrait l'a relevé vide).
+- **S4** `/var/lib/prometheus` environ 0,07 Go (L2) ; `/var/lib/zot` autour de 8 Go, moins que la somme par dépôt (déduplication).
