@@ -1,0 +1,115 @@
+# Auto-amorçage, pose de la liste revue dans la ConfigMap de la porte (suite de C4 + C5)
+
+Écrit à sec le 06/12/2026, après « continue » (2026-12-06T21:45:16Z, heure lue dans le journal de la session). Aucune commande
+`kubectl` dans ce tour, même en lecture : la lecture de la ConfigMap est la première mesure du script, sous l'accord.
+
+## Ce que fait la pose
+
+- **Objet** : ConfigMap `porte/porte`, seule clé `taches.yml`. La liste de `c1342317` (empreinte `8951cb81a52b01aa`, 16 premiers
+  caractères du sha256) remplace la liste en service.
+- **Liste en service, prédite** : celle de `2a4ce9d0` (D2), empreinte `f21ec945501be82d`. Appuis : J0 du rejeu du 01/12
+  (`07d-deb-go126/resultats/rejeu-bloc-go-amont-4/porte-go-9-juger.log`, ligne 3) et aucun commit sur `taches.yml` entre
+  `2a4ce9d0` et `c1342317` (`git log`). La liste d'avant est **lue dans la ConfigMap**, pas dans git.
+- **Lecteurs** : seuls les Jobs de la porte, créés à la demande (`08-trust-plane/politique/porte-job.yaml`, volume `configMap`,
+  ligne 219). Aucun lecteur périodique (lecture faite avant `3b223849`).
+- **Diff** : celui de `c1342317` (deux références remplacées, neuf lignes de commentaires), à relire par toi avant toute poussée.
+
+## Ce que la nouvelle liste change pour le deb en service `17cc214b` (lecture)
+
+La porte consulte la liste à trois endroits pour ce deb. Le quatrième artefact, le builder, n'est pas jugé.
+
+| Endroit | Artefact en service | Tâches de sa provenance | Effet du retrait de `4dac0609` et `ee7e49ac` |
+|---|---|---|---|
+| `trusted_task` (bibliothèque de ec) sur la provenance du deb | `17cc214b` | `construire-deb@fc29f221`, `preparer-deb@588617b8`, `publier-image@d21931f3` (`07d-deb-go126/resultats/construction-go-4-provenance.log`, lignes 22 à 24) | aucun : les trois restent dans la liste (P-1 du banc de C4 + C5, 3 sur 3) |
+| `porte.fermeture_plateforme`, fermeture des sources | `builds/fermetures/sample-app-sources@50dc73f7` (même journal, ligne 18) | `prefetch-gomod` et `publier-fermeture` | aucun : ni l'une ni l'autre n'est une référence retirée (les retirées sont `prefetch-deb` et `construire-builder`) |
+| `porte.fermeture_plateforme`, fermeture deb | `builds/fermetures/sample-app-deb@e47f8719` (`construction-go-4-preparer.log`, ligne 5) | trois provenances : deux par `prefetch-deb@4dac0609`, une par `prefetch-deb@0af5fd86` (C6) | admise par `some att` (`porte.rego`, ligne 156) grâce à celle de C6 : M-1 et M-2 du banc ; P-2, 2 sur 2 |
+| builder de `construire-deb` | `builds/builders/sbuild-debian13@627a3614` (ligne 20), égal à la graine au bit près (V) | `construire-builder@ee7e49ac` | **hors du jugement** : `porte.rego`, lignes 87 et 88 (« la provenance de l'image de build de construire-deb », dette de la 06) |
+
+Le retrait de `ee7e49ac` est donc sans effet sur la porte, par lecture. Il agit sur les `prealables` des scripts anciens
+(réserves de `c45-predictions.md`), pas sur le jugement.
+
+## Déroulé prévu
+
+Le script est **neuf**, sous `auto-amorcage/`, et source `08-trust-plane/politique.sh` comme `07d-deb-go126/porte-go-9.sh`. Les
+étapes `poser` des scripts `porte-go*.sh` refuseraient (`AVANT=ef20de14`, `NOUVELLES`). Le script est écrit après l'accord, commité,
+relu par le conseiller, recommité, puis lancé. Il s'arrête au premier `KO`.
+
+1. **`temoin`**, avant tout changement :
+   - accord recopié dans le journal ; liste du dépôt égale à HEAD et empreinte `8951cb81` ;
+   - empreinte de `taches.yml` dans le cluster égale à `f21ec945`, sinon arrêt sans patch ;
+   - liste du cluster sauvée dans `~/.cache/supply-chain-poc/16/pose/taches-avant.yml`. Le script **refuse d'écraser** ce fichier
+     s'il existe : relancé après le patch, il sauverait sinon la nouvelle liste comme liste d'avant ;
+   - aucun PipelineRun en cours dans `builds` ;
+   - passage d'horodatage (attente du CronJob `horodatage`, chaque minute, lecture seule), puis Job de la porte
+     `porte-16-pose-temoin` sur `17cc214b` sous la liste en service. Le dernier verdict archivé date du 01/12 : depuis, le scan, la
+     VSA ou l'horodatage ont pu bouger sans lien avec la liste. Seul l'écart entre ce témoin et le Job d'après est imputable à la
+     pose.
+2. **`poser`** : patch de la seule clé `taches.yml`, depuis le fichier du dépôt (méthode de `porte-go-9.sh`), puis contrôles.
+3. **`juger`** : passage d'horodatage, Job `porte-16-pose-apres` sur `17cc214b`, comparaison au témoin.
+4. **`retour`**, automatique seulement sur l'écart défini plus bas : même patch depuis `taches-avant.yml`, empreinte recontrôlée,
+   autres clés inchangées. Puis arrêt : décision avec toi.
+5. **Relevé Grafana**, en lecture seule (compte auditeur, comme `07d-deb-go126/releve-grafana-etape7.sh`) : comptes de lignes
+   seulement.
+
+Les deux Jobs restent dans l'espace `porte`, comme les précédents. `juger()` de `politique.sh` supprime d'abord un Job du même nom
+(`--ignore-not-found`) : les noms sont neufs, rien n'est supprimé. Les journaux passent par `sed "s#$HOME#~#g"` avant `tee`, avec le
+masque jeton|token. Ils porteront `sc-stockage.poc.test` (liste de relecture avant poussée).
+
+## Prédictions
+
+| Id | Mesure | Prédiction | Confiance |
+|---|---|---|---|
+| T-1 | liste du dépôt : modifications hors commit ; empreinte | 0 ; `8951cb81a52b01aa` | haute |
+| T-2 | empreinte de `taches.yml` dans le cluster | `f21ec945501be82d` | haute |
+| T-3 | Job témoin : succès de ec, violations, avertissements | `true`, aucune, `trusted_task.tagged` | haute |
+| T-4 | Job témoin : règles `porte.*` parmi les succès | `construction_kata`, `fermeture_plateforme`, `image_signature`, `preparation_appariee`, `taches_vues` | haute |
+| T-5 | Job témoin : horodatage | `ok`, enveloppes toutes couvertes (compte non prédit, 8 au 01/12) | moyenne |
+| T-6 | Job témoin : VSA | `ok` | moyenne (validité de la VSA non relue) |
+| T-7 | Job témoin : scan | `ok` ou refus | basse (fraîcheur exigée de 24 h ; date du dernier scan non relue) |
+| P-1 | patch ; empreinte du cluster après | code 0 ; `8951cb81a52b01aa` | haute |
+| P-2 | références dans le cluster | `0af5fd86` et `4a50d537` : 1 chacune ; `4dac0609` et `ee7e49ac` : 0 ; 21 en tout | haute |
+| P-3 | autres clés de la ConfigMap (empreinte) | inchangées | haute |
+| J-1 | Job d'après : succès, violations, avertissements | égaux au témoin | haute (lecture et M-1) |
+| J-2 | Job d'après : règles `porte.*` parmi les succès | égales au témoin, `fermeture_plateforme` comprise | haute |
+| J-3 | Job d'après : horodatage, VSA, scan (champs 7, 9, 11) | égaux au témoin | moyenne (deux Jobs à quelques minutes d'écart) |
+| G-1 | Loki : lignes citant `porte-16-pose-apres` (3 h) | au moins une, sous `job=evenements-k8s` | moyenne |
+| G-2 | Loki : lignes citant `configmaps` et `porte` (3 h) | au moins une | basse (journal d'audit de l'API non relu pour ce cas) |
+
+**Bilan prédit** : 15 mesures, toutes conformes, T-7 et G-2 exceptés, qui peuvent ne pas l'être sans conséquence sur la pose.
+
+**Limite** : J-1 et J-2 ne distinguent pas les deux listes, car le deb est admis sous l'une comme sous l'autre (M-4 du banc). La
+preuve que la porte lit la nouvelle liste vient de P-1 et P-2 (ConfigMap montée par le Job) et du banc (M-3 : les deux anciennes
+provenances seules sont refusées sous la nouvelle liste). Un témoin négatif dans le cluster demanderait une image dont la fermeture
+ne porte que les anciennes provenances : je n'en ai pas cherché.
+
+## Branches d'échec
+
+- **T-2 différent** : arrêt avant le patch, rien n'est posé. La liste en service n'est pas celle qu'on croit : décision avec toi.
+- **T-3 ou T-4 différent, ou témoin sans verdict (`ERREUR|…`)** : arrêt avant le patch. La porte a bougé sans lien avec la liste :
+  décision avec toi.
+- **T-5 à T-7 en refus au témoin** : pas d'arrêt. Seule la comparaison compte.
+- **Après le patch, écart sur J-1 ou J-2, ou Job d'après sans verdict** : retour automatique à la liste d'avant (R-1 : empreinte
+  `f21ec945`, autres clés inchangées), puis décision avec toi.
+- **Écart sur J-3 seulement** : pas de retour, consigné.
+- **Patch en échec** : empreinte relue ; si elle vaut toujours `f21ec945`, rien n'est à rendre.
+
+## Variante, non recommandée d'office
+
+Le quatrième argument de `juger()` permet de juger sous une **ConfigMap d'essai** portant la nouvelle liste, sans toucher celle en
+service. Elle coûte un objet de plus à créer puis à retirer, et ne pose pas la liste : la pose resterait à faire.
+
+## Ce que l'accord couvrirait
+
+Commandes, toutes dans le cluster ou vers Grafana, par le script :
+
+- lecture : `kubectl get cm -n porte porte`, `kubectl get pipelineruns -n builds`, `kubectl get jobs -n horodatage` (passages),
+  `kubectl get pod` et `kubectl logs` des deux Jobs ;
+- écriture : `kubectl patch cm -n porte porte` (clé `taches.yml`), deux `kubectl create` de Job dans `porte`, précédés chacun de
+  `kubectl delete job --ignore-not-found` sur un nom neuf ; le patch de retour, seulement sur écart ;
+- Grafana : requêtes de lecture `/api/ds/query` par le compte auditeur.
+
+Il ne couvrirait ni OpenPGP, ni `repetition`, ni aucune signature, ni la poussée.
+
+## Temps
+
+La pose se compte depuis 2026-12-06T21:45:16Z. La pause entre la question et la réponse sera exclue.
