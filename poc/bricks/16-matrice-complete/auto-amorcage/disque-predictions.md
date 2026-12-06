@@ -14,19 +14,21 @@ Préparé le 06/12/2026 après la réponse « **Grafana d'abord** » du proprié
 - **H1, Loki** : remplissage depuis le 01/12, jusqu'à 30 jours. Ordre de grandeur compatible : 1,4 Go par jour divisé par 5 à 10 donne 0,14 à 0,28 Go par jour, sous les 0,6 Go relevés. H1 seule n'expliquerait donc pas tout.
 - **H2, Prometheus** : remplissage jusqu'à 15 jours, si ses données ont aussi été remises à vide le 01/12 (non lu).
 - **H3, Zot** : les écritures des sessions (C1 à C3 n'ont ajouté que des Ko ; les autres sessions, non lues).
+- **H4, base Grype** (lue après la relecture du conseiller, après `85f8fe51`) : le minuteur `07a-sbom-grype/systemd/base-grype.timer` pousse chaque jour à 08:00 UTC (`RandomizedDelaySec=15min`) la base du jour dans `vulndb/grype:<date>` (`base-grype.sh`, ligne 3). `zot.json` garde les **11** étiquettes les plus récentes de `vulndb/grype` (`mostRecentlyPushedCount`, lignes 14 à 24), avec un délai de 336 h. Depuis le rejeu du 01/12, moins de 11 bases sont gardées : Zot **grossit d'une base par jour** sans en effacer. La plus forte marche de la courbe (+0,0042, environ 0,13 Go, de 08:00Z à 08:15Z le 06/12) tombe dans cette fenêtre. C'est une piste, pas une conclusion.
 - Les reculs ponctuels de la courbe vont avec une compaction (blocs de Prometheus toutes les 2 h, compacteur de Loki) ou la collecte de Zot (24 h).
 
 ## Lectures prévues (script écrit après le commit de ce fichier)
 
-Toutes par `/api/ds/query`, source Prometheus, compte auditeur ; corps des réponses jamais affichés en entier : seules des valeurs numériques et des noms de métriques entrent au journal.
+Retouchées après la relecture du conseiller (après `85f8fe51`). Toutes par `/api/ds/query`, source Prometheus, compte auditeur ; corps des réponses jamais affichés en entier : seules des valeurs numériques et des noms de métriques entrent au journal.
 
 | N° | Requête | Forme |
 |---|---|---|
-| L0 | inventaire : `count by (__name__, job) ({__name__=~"disque_utilise_ratio\|prometheus_tsdb_storage_blocks_bytes\|prometheus_tsdb_wal_storage_size_bytes\|zot_repo_storage_bytes\|loki_write_sent_bytes_total\|loki_write_encoded_bytes_total"})` | instantanée |
+| L0 | inventaire des noms : `count by (__name__, job) ({job=~"zot\|alloy\|prometheus", __name__=~".*(bytes\|size).*"})` (élargi après `85f8fe51` : les noms de L3 et L4 sont supposés) ; « illisible » si le nom n'est pas rendu | instantanée |
 | L1 | `disque_utilise_ratio`, du 21/11 à maintenant (limite des 15 jours), pas d'1 h | plage |
 | L2 | `prometheus_tsdb_storage_blocks_bytes + prometheus_tsdb_wal_storage_size_bytes`, même plage | plage |
-| L3 | `sum(zot_repo_storage_bytes)`, même plage, si L0 la trouve | plage |
-| L4 | `sum(increase(loki_write_sent_bytes_total[1h]))` (octets envoyés à Loki par Alloy, par heure), même plage, si L0 la trouve | plage |
+| L3 | `sum(zot_repo_storage_bytes)`, même plage, lancée sans condition (0 point si absente) | plage |
+| L4 | `sum(increase(loki_write_sent_bytes_total[1h]))` (octets envoyés à Loki par Alloy, par heure), même plage, sans condition. **C'est un débit** : le chiffre à comparer à 0,45 Go est la somme des points du repère au dernier, avec la moyenne par heure | plage |
+| L5 | les cinq dépôts de Zot qui ont le plus grossi depuis le repère : `topk(5, zot_repo_storage_bytes - zot_repo_storage_bytes offset <secondes depuis le repère>)` ; la seule lecture qui nomme quelque chose. Limite : avec la déduplication des blobs, la somme par dépôt peut surcompter | instantanée |
 
 Pour chaque série : premier point disponible, valeur au 05/12 23:00Z et à la dernière heure, écart en octets (ou en ratio pour L1), et la hausse par jour depuis le premier point.
 
@@ -37,6 +39,7 @@ Pour chaque série : premier point disponible, valeur au 05/12 23:00Z et à la d
 - **D3** L2 : Prometheus grossit, mais de **moins de 0,1 Go** sur les 17 h 45 min (confiance moyenne : quelques milliers de séries).
 - **D4** L3 : Zot varie de **moins de 0,1 Go** sur la même fenêtre (confiance moyenne : aucune écriture connue de cette session hors bundles de quelques Ko).
 - **D5** L4 : de l'ordre de **10 à 60 Mo par heure** envoyés à Loki (confiance basse : la 19b mesurait 59 Mo/h avant compression, et `sent_bytes` compte des données déjà encodées).
+- **D7** L5 (si la métrique existe) : `vulndb/grype` parmi les dépôts qui ont le plus grossi (confiance moyenne) ; L3 montre une marche le 06/12 entre 08:00Z et 09:00Z.
 - **D6** Conclusion attendue : la hausse se répartit sans que L2 et L3 l'expliquent ; **Loki reste la cause la plus probable, par élimination, sans être nommé** (aucune métrique de sa taille sur disque). Si L2 ou L3 expliquent plus de la moitié de 0,45 Go, l'hypothèse change.
 
 ## Limites écrites d'avance

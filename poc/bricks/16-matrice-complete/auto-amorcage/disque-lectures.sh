@@ -29,7 +29,7 @@ requete() { # expression instantanée(0|1) : réponse dans $T/r.json ; arrêt si
     -X POST -H 'Content-Type: application/json' -d @"$T/q.json" "$GRAF/api/ds/query" 2> /dev/null || true)
   [ "$c" = 200 ] || { echo "KO   réponse HTTP $c" >&2; exit 1; }
 }
-resume() { # libellé expression unité(ratio|octets) : premier point, repère du 05/12 23:00Z, dernier point, hausses
+resume() { # libellé expression unité(ratio|octets|debit) : premier point, repère du 05/12 23:00Z, dernier point, hausses (ou somme pour un débit)
   local n
   echo "## $1 : $2"
   requete "$2" 0
@@ -43,6 +43,13 @@ f, rep, u = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 pts = sorted((int(a), float(b)) for a, b in (l.split() for l in open(f)))
 d = lambda t: datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
 v = (lambda x: f'{x:.4f}') if u == 'ratio' else (lambda x: f'{x / 1e9:.3f} Go')
+if u == 'debit':
+    w = [x for t, x in pts if t >= rep]
+    d = lambda t: datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
+    print(f'premier point : {d(pts[0][0])} ; dernier point : {d(pts[-1][0])}')
+    print(f'somme depuis le repère (05/12 23:00Z) : {v(sum(w))} sur {len(w)} heures ; moyenne : {sum(w) / max(len(w), 1) / 1e6:.1f} Mo par heure')
+    print(f'moyenne sur toute la plage : {sum(x for t, x in pts) / len(pts) / 1e6:.1f} Mo par heure')
+    sys.exit(0)
 p0, pn = pts[0], pts[-1]
 pr = next((p for p in pts if p[0] >= rep), None)
 print(f'premier point : {d(p0[0])} {v(p0[1])}')
@@ -64,12 +71,15 @@ FIN
 releve() {
   echo "# disque-lectures.sh, $(date -u +%FT%TZ), HEAD $(git -C "$repo" rev-parse --short=8 HEAD)"
   echo "## L0 inventaire"
-  requete 'count by (__name__, job) ({__name__=~"disque_utilise_ratio|prometheus_tsdb_storage_blocks_bytes|prometheus_tsdb_wal_storage_size_bytes|zot_repo_storage_bytes|loki_write_sent_bytes_total|loki_write_encoded_bytes_total"})' 1
-  jq -r '[.results.A.frames[]? | .schema.fields[1].labels | "\(.__name__) (job \(.job))"] | sort | if length == 0 then "aucune" else .[] end' "$T/r.json" | tee "$T/inventaire"
+  requete 'count by (__name__, job) ({job=~"zot|alloy|prometheus", __name__=~".*(bytes|size).*"})' 1
+  jq -r '[.results.A.frames[]? | .schema.fields[1].labels | if .__name__ == null then "illisible (nom non rendu)" else "\(.__name__) (job \(.job))" end] | sort | if length == 0 then "aucune" else .[] end' "$T/r.json" | tee "$T/inventaire"
   resume L1 'disque_utilise_ratio{point="/"}' ratio
   resume L2 'sum(prometheus_tsdb_storage_blocks_bytes + prometheus_tsdb_wal_storage_size_bytes)' octets
-  if grep -q '^zot_repo_storage_bytes ' "$T/inventaire"; then resume L3 'sum(zot_repo_storage_bytes)' octets; else echo "## L3 : métrique absente de l'inventaire, non lue"; fi
-  if grep -q '^loki_write_sent_bytes_total ' "$T/inventaire"; then resume L4 'sum(increase(loki_write_sent_bytes_total[1h]))' octets; else echo "## L4 : métrique absente de l'inventaire, non lue"; fi
+  resume L3 'sum(zot_repo_storage_bytes)' octets
+  resume L4 'sum(increase(loki_write_sent_bytes_total[1h]))' debit
+  echo "## L5 dépôts de Zot qui ont le plus grossi depuis le repère"
+  requete "topk(5, zot_repo_storage_bytes - zot_repo_storage_bytes offset $(( $(date -u +%s) - REPERE ))s)" 1
+  jq -r '[.results.A.frames[]? | (.schema.fields[1].labels | del(.__name__) | to_entries | map("\(.key)=\(.value)") | join(",")) + " " + ((.data.values[1][0] // 0) / 1e9 * 1000 | round / 1000 | tostring) + " Go"] | if length == 0 then "aucun (métrique absente)" else .[] end' "$T/r.json"
   find ~/.cache/supply-chain-poc/16/disque -delete
   echo "# fin : $(date -u +%FT%TZ)"
 }
