@@ -235,6 +235,42 @@ code 0 ([`openpgp-repetition-mesure.log`](openpgp-repetition-mesure.log), [`open
 - Empreintes notées au journal : copie de `rejeu-bloc.sh` après insertion `781f326d…` (contrôle du second commit), variante
   `56dff0b4…`.
 
+### Lectures après coup, non prédites (avant la seconde question)
+
+Demandées par le conseiller après `c0e48fa9`, faites sur l'hôte seul ; aucune nouvelle signature.
+
+- **Journaux entiers comparés** (07d et graine, 412 lignes chacun). La règle n'est pas celle de R-6 : toutes les lignes, pas
+  seulement les `OK` ; heures ISO, dates RFC 2822, dates `créée`/`expire`, octets `begin of digest` et suites d'au moins
+  **8** chiffres hexadécimaux normalisés, en plus des tailles et des chemins. Résultat : **2 lignes différentes**, l'ancienne et
+  la nouvelle ligne `outils (amorce)`. Sans les trois motifs de date et d'octets, 46 lignes diffèrent : 44 portent des dates ou
+  des octets de signature (nouvelle clé, nouvelle heure).
+- **Version vide de gpgv**, mesurée avec le **`dpkg-query` 1.23.7 de l'hôte, pas celui de la graine**, sur une copie de
+  `var/lib/dpkg/status` de la couche racine (`--admindir`, dans le scratchpad, effacée) : `apt 3.0.3;gnupg 2.4.7-21+deb13u1;gpgv
+  ;sqv 1.3.0-3+b2`, la ligne du journal. Témoin, la même base sans `gnupg`, `dpkg-dev` et `libdpkg-perl` : « aucun paquet ne
+  correspond à gpgv ». La version vide vient donc des paquets qui citent gpgv.
+- **`shellcheck`** sur `rejeu-bloc.sh` de HEAD et sur la copie insérée gardée (`781f326d…`) : code 0, aucune ligne, pour les
+  deux. Avec B-1 (`bash -n`, 0 ligne retirée, 7 ajoutées), les bancs du script frère (`rejeu-go-amont-bloc-banc.sh`, aucune
+  mention d'OpenPGP) et du branchement (`rejeu-go-amont-branchement-banc.sh` : noms d'étapes seulement, inchangés) ne sont **pas
+  rejoués** : l'insertion ne touche que le corps de `variante_openpgp`, qu'aucun des deux ne lit. Le banc de la 09
+  (`rejeu-go-amont-09-banc.sh`) reste archivé ; rejoué, il changerait en A6 (« 10 10 ») et en A7 (remplacements comptés).
+
+## Seconde question : suite après l'écart de forme de R-4
+
+R-4 reste `KO` au journal ; `mesure` n'est pas rejouée (ce serait une nouvelle signature).
+
+1. **Appliquer (Reco.)** : étape `effacer` (journal `openpgp-repetition-effacer.log`) ; `openpgp-inserer.py` sur
+   `07d-deb-go126/rejeu-bloc.sh` du dépôt ; mises à jour (`docs/03` ligne 41, README de la 16, `q-amorce-trixie.md`, note datée
+   de `c45-predictions.md`, `estimation.md`, `chrono.tsv`) ; `make reuse`, contrôle des secrets, commit.
+2. **Effacer seulement** : étape `effacer` et consignation. Le rejeu reste sur l'amorce pour OpenPGP, interdit après le 09/12.
+
+Prédictions pour l'option 1 :
+
+| N° | Mesure | Prédiction | Confiance |
+|---|---|---|---|
+| S-1 | `effacer` : R-9 | `~/.cache/supply-chain-poc/16/openpgp` absent, 1 OK, 0 KO | haute |
+| S-2 | `rejeu-bloc.sh` du dépôt après insertion : sha256 | égal à celui de la copie lu par `sed` dans `openpgp-repetition-mesure.log` (`781f326d…`) | haute |
+| S-3 | diff avec HEAD : lignes retirées, ajoutées ; `bash -n` ; `shellcheck` | « 0 7 » ; code 0 ; code 0, aucune ligne | haute |
+
 ## Temps
 
 Segment ouvert à 2026-12-06T22:36:39Z (« continue »).
