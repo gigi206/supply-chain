@@ -1,0 +1,24 @@
+# pose.sh pose, 2026-12-06T22:29:27Z, c44de599, journal pose-pose.log
+accord du propriétaire, recopié : « Poser (Reco.) »
+OK   J0 témoin 16-pose-temoin-222910 : succès, violations, avertissements : true||trusted_task.tagged
+OK   J0 liste d'avant sauvée : f21ec945501be82d
+OK   J0 taches.yml du cluster, avant le patch : f21ec945501be82d
+OK   J0 liste du dépôt : 8951cb81a52b01aa
+autres clés de la ConfigMap (empreinte) : 7a27c02ba3e6eeba
+P-1 patch : code 0
+OK   P-1 taches.yml du cluster = dépôt : 8951cb81a52b01aa
+OK   P-2 référence 0af5fd86 : 1
+OK   P-2 référence 4a50d537 : 1
+OK   P-2 référence 4dac0609 : 0
+OK   P-2 référence ee7e49ac : 0
+OK   P-2 références en tout : 21
+OK   P-3 autres clés inchangées : 7a27c02ba3e6eeba
+OK   J0 PipelineRuns en cours dans builds : 0
+passage d'horodatage horodatage-29943270
+## Job d'après sur builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, liste posée
+VERDICT|16-pose-apres-223009|true||trusted_task.tagged|1|ok|8/8 enveloppe(s) couverte(s), 8 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb|ok|6 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb
+OK   J-1 après = témoin : succès, violations, avertissements : true||trusted_task.tagged
+OK   J-2 après = témoin : règles porte.* parmi les succès : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+OK   J-3 après = témoin : horodatage, VSA, scan : ok|toutes|ok|ok
+liste posée : 8951cb81a52b01aa ; écart J-3 : 0
+# fin 2026-12-06T22:30:17Z, code 0
