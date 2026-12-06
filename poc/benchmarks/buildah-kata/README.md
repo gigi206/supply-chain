@@ -71,3 +71,26 @@ Témoin réseau de `p0` : `overlay` + `chroot` sans `--network=none` construit e
 1. Correspondances écrites en deux appels : passage à `/usr/bin/printf` (coreutils), qui écrit d'un seul coup en sortie de programme.
 2. `chroot` combiné à `--network=none`, que podman refuse : `chroot` est désormais lancé sans option réseau en série directe (réseau du pod, consigné comme tel), et sous `unshare --net` dans la série userns, comme Konflux.
 3. Cache de construction partagé : avec `overlay`, les constructions `oci` de `p0` ont réutilisé les couches de la construction `chroot` précédente (aucune ligne « preuve » relevée, donc rien d'exécuté). Passage à `--no-cache`, comme la tâche buildah de Konflux. Seul `vfs` + `oci` de `p0` a vraiment exécuté ses `RUN`.
+
+## Passage 3 : prédictions (écrites à partir de 2026-12-06T20:11:16Z, heure relevée par `date -u`, avant le lancement)
+
+Même banc, les trois défauts corrigés ; mêmes pods, même image, même base. `oci` avec `--network=none` ; `chroot` avec le réseau du pod en série directe, sous `unshare --net` en série userns.
+
+- **B1.** `p0-privilegie` : les quatre constructions exécutent leurs `RUN` (ligne « preuve » présente). `chroot` dit « ouvert », `oci` dit « fermé ».
+- **B2.** `p1-root` et `p2-setfcap`, série directe : `oci` échoue sur `mount proc` (comme au passage 2). `chroot` échoue aussi, sur un montage ou la création d'un espace de noms de montage (EPERM, sans `CAP_SYS_ADMIN`).
+- **B3.** `p3-sysadmin` : `oci` échoue sur `setrlimit RLIMIT_NPROC` (comme au passage 2). Pour `chroot`, aucune prédiction ferme.
+- **B4.** `p1-root` et `p2-setfcap`, série userns : les deux correspondances s'écrivent (code 0, deux lignes relues) et les deux `pull` réussissent.
+- **B5.** Série userns, `chroot` sous `unshare --net` : construit et dit « fermé », avec `vfs` au moins. Confiance moyenne : AppArmor dans l'invité n'a pas été lu.
+- **B6.** Série userns, `oci` : échec. Monter un `/proc` neuf depuis un espace utilisateur non initial est refusé quand le `/proc` du conteneur porte des chemins masqués (cas d'un pod non privilégié). Lu, non mesuré.
+
+- **B7.** Reprise ajoutée sur relecture du conseiller : le pod relève ses limites dures (`nproc`, `nofile`). Toute construction qui échoue sur `setrlimit` est relancée une fois avec `--ulimit nproc=` et `--ulimit nofile=` égaux à ces limites (étiquette `build-ulimit`). Prédiction : dans `p3-sysadmin`, `oci` passe alors le `setrlimit` ; qu'il construise ensuite n'est pas prédit. L'échec du passage 2 venait d'une limite demandée au-dessus de la limite dure du pod, pas de la frontière de privilège. Confiance moyenne.
+
+**Lecture prévue.** Si B5 tient, un `RUN` s'exécute en root sans `privileged` ni capacité ajoutée sous Kata, par la forme de Konflux (`chroot` dans un espace utilisateur créé par root). La portée est alors bornée :
+- root, avec les capacités par défaut de containerd (dont SETUID, SETGID et SETFCAP) et `allowPrivilegeEscalation: true` ;
+- uniquement sous l'exemption Pod Security de Kata, donc pas en `restricted` ;
+- moteur de podman 1.43.1, base busybox, `RUN` trivial ;
+- isolation `chroot`, au confinement plus faible qu'`oci`, sans comparaison à sample-app ni à `3a7ca1b1`.
+
+C'est une piste à chiffrer, pas un remplaçant de la voie A. Si B5 est démentie sur autre chose que `setrlimit`, la frontière mesurée reste `privileged` dans cette configuration.
+
+Les journaux des pods (`resultats/p*-*.log`) sont réécrits à chaque passage : ceux du passage 2 restent dans le commit `0ac04811` et dans `resultats/passage.log`.

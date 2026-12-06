@@ -27,8 +27,9 @@ ETIQUETTE=essai-buildah-kata
 masque() { sed -u -e "s#$HOME#~#g" -E -e 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#[adresse masquée]#g'; }
 exec > >(masque | tee -a "$J") 2>&1
 
-# serie.sh <mode> : matrice (overlay, vfs) x (chroot, oci), racines /w/<mode>-* ; réseau coupé par --network=none,
-# plus le témoin réseau sans --network=none (TEMOIN_RESEAU=1, mode direct, overlay seulement).
+# serie.sh <mode> : matrice (overlay, vfs) x (chroot, oci), racines /w/<mode>-*, sans cache de construction.
+# oci : --network=none ; chroot : réseau du pod en série directe, unshare --net en série userns (forme de Konflux).
+# TEMOIN_RESEAU n'est plus lu depuis le passage 3 : chroot en série directe sert de témoin « ouvert ».
 SERIE='m=$1
 echo "[$m] uid $(id -u) ; espace utilisateur $(readlink /proc/self/ns/user) ; uid_map $(tr -s " " < /proc/self/uid_map | tr "\n" "/")"
 grep -E "^CapEff:" /proc/self/status | sed "s/^/[$m] /"
@@ -37,18 +38,25 @@ for d in overlay vfs; do
   podman $g pull -q "$BASE" > /w/$m-pull-$d.out 2>&1; rc=$?
   echo "RESULTAT [$m] pull pilote=$d code=$rc"
   [ $rc = 0 ] || tail -n 5 /w/$m-pull-$d.out | sed "s/^/  | /"
-  reseaux="none"
-  [ "$TEMOIN_RESEAU" = 1 ] && [ $m = direct ] && [ $d = overlay ] && reseaux="none defaut"
   for i in chroot oci; do
-    for r in $reseaux; do
-      if [ $rc != 0 ]; then echo "RESULTAT [$m] build pilote=$d isolation=$i reseau=$r code=saute"; continue; fi
-      n=""; [ $r = none ] && n="--network=none"
-      o=/w/$m-b-$d-$i-$r.out
-      podman $g build --isolation=$i $n --pull=never --build-arg BASE="$BASE" -t essai-$i-$r -f /w/ctx/Containerfile /w/ctx > $o 2>&1; b=$?
-      echo "RESULTAT [$m] build pilote=$d isolation=$i reseau=$r code=$b"
-      grep -E "^preuve:" $o | sed "s/^/  | /"
-      [ $b = 0 ] || tail -n 6 $o | sed "s/^/  | /"
-    done
+    # Passage 3 : oci avec --network=none ; chroot sans option réseau (podman la refuse), sous unshare --net en userns.
+    if [ $i = oci ]; then r=none; pre=""; n="--network=none"
+    elif [ $m = userns ]; then r=unshare-net; pre="unshare --net"; n=""
+    else r=pod; pre=""; n=""; fi
+    if [ $rc != 0 ]; then echo "RESULTAT [$m] build pilote=$d isolation=$i reseau=$r code=saute"; continue; fi
+    o=/w/$m-b-$d-$i.out
+    $pre podman $g build --no-cache --isolation=$i $n --pull=never --build-arg BASE="$BASE" -t essai-$i -f /w/ctx/Containerfile /w/ctx > $o 2>&1; b=$?
+    echo "RESULTAT [$m] build pilote=$d isolation=$i reseau=$r code=$b"
+    grep -E "^preuve:" $o | sed "s/^/  | /"
+    [ $b = 0 ] || tail -n 6 $o | sed "s/^/  | /"
+    if [ $b != 0 ] && grep -q setrlimit $o; then
+      # Passage 3 : reprise avec les limites dures lues dans le pod, pour séparer limite du pod et frontière de privilège.
+      hu=$(ulimit -Hu); hn=$(ulimit -Hn); [ "$hu" = unlimited ] && hu=-1; [ "$hn" = unlimited ] && hn=-1
+      $pre podman $g build --no-cache --isolation=$i $n --ulimit nproc=$hu:$hu --ulimit nofile=$hn:$hn --pull=never --build-arg BASE="$BASE" -t essai-$i -f /w/ctx/Containerfile /w/ctx > $o.ulimit 2>&1; b=$?
+      echo "RESULTAT [$m] build-ulimit pilote=$d isolation=$i reseau=$r nproc=$hu nofile=$hn code=$b"
+      grep -E "^preuve:" $o.ulimit | sed "s/^/  | /"
+      [ $b = 0 ] || tail -n 6 $o.ulimit | sed "s/^/  | /"
+    fi
   done
 done'
 
@@ -58,6 +66,7 @@ echo "debut $(date -u +%H:%M:%S)"
 echo "uid $(id -u)"
 grep -E "^(CapEff|CapBnd|NoNewPrivs|Seccomp):" /proc/self/status
 echo "uid_map $(tr -s " " < /proc/self/uid_map)"
+echo "limites : nproc douce $(ulimit -Su) dure $(ulimit -Hu) ; nofile douce $(ulimit -Sn) dure $(ulimit -Hn)"
 podman --version
 echo "moteur buildah de podman : $(podman --root /w/info --runroot /w/info-run --cgroup-manager cgroupfs --events-backend file info --format "{{.Host.BuildahVersion}}" 2>&1 | tail -n 1)"
 echo "unshare : $(unshare --version 2>&1) ; option --map-auto : $(unshare --help 2>&1 | grep -c -- --map-auto)"
@@ -80,11 +89,10 @@ if [ "$USERNS" = 1 ]; then
   moi=$(readlink /proc/self/ns/user)
   for k in $(seq 50); do [ "$(readlink /proc/$p/ns/user 2>/dev/null)" != "$moi" ] && break; sleep 0.1; done
   if [ "$(readlink /proc/$p/ns/user 2>/dev/null)" != "$moi" ] && kill -0 $p 2>/dev/null; then
-    if printf "0 0 1\n1 100000 65536\n" > /proc/$p/uid_map && printf "0 0 1\n1 100000 65536\n" > /proc/$p/gid_map; then
-      echo "RESULTAT [userns] correspondances code=0"
-    else
-      echo "RESULTAT [userns] correspondances code=1"
-    fi
+    # Passage 3 : /usr/bin/printf (coreutils) écrit en un seul appel ; le printf intégré de bash en faisait deux (passage 2).
+    /usr/bin/printf "0 0 1\n1 100000 65536\n" > /proc/$p/uid_map; u=$?
+    /usr/bin/printf "0 0 1\n1 100000 65536\n" > /proc/$p/gid_map; v=$?
+    echo "RESULTAT [userns] correspondances uid_map code=$u gid_map code=$v ; uid_map $(tr -s " " < /proc/$p/uid_map | tr "\n" "/") ; gid_map $(tr -s " " < /proc/$p/gid_map | tr "\n" "/")"
     echo > /w/go
     wait $p; echo "RESULTAT [userns] serie code=$?"
   else
