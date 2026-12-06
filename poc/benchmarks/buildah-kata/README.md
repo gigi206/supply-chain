@@ -1,0 +1,48 @@
+# Buildah en root non privilégié sous Kata
+
+Demande du propriétaire (06/12/2026) : « on peut mesurer buildah en root non privilégié sous Kata ».
+
+**Question.** Un `RUN` de Containerfile s'exécute-t-il dans un pod Kata en root, **sans `privileged`** ? La brique 08 n'a mesuré que deux cas pour BuildKit : rootless (impossible sous Kata, capacités de fichier de `newuidmap` invisibles) et root privilégié (passe, `3a7ca1b1`). Le root non privilégié n'a jamais été essayé, ni pour BuildKit ni pour buildah.
+
+**Portée.** Une mesure, pas une adoption. La voie A (BuildKit en root dans un pod Kata privilégié) reste la décision du propriétaire du 30/10/2026. Rien n'est signé, rien n'est publié, aucune tâche ni politique n'est modifiée.
+
+## Ce qui est mesuré
+
+- **Outil.** `podman build` de l'image du constructeur rpm en service, `builds/builders/mock-rocky9@sha256:70f8c412…` (image de la tâche signée `construire-rpm` de M1b, podman 5.8.2 de Rocky 9.8). `podman build` passe par le moteur de buildah intégré à podman ; ce n'est pas la commande `buildah` elle-même, absente de l'image. Le pod relève le nombre de mentions de `github.com/containers/buildah` dans `/usr/bin/podman` pour l'attester. Aucun téléchargement extérieur : l'image et la base viennent du Zot du PoC, par digest.
+- **Base du `FROM`.** `amont/rancher/mirrored-library-busybox@sha256:ad9fa4d0…` (celle des pods de contrôle de la 17), tirée par le pod depuis Zot en lecture anonyme (200 relevé depuis l'hôte le 06/12 à 19:50Z), CA du PoC depuis la ConfigMap `ca-poc`.
+- **Containerfile.** Deux `RUN` : le premier écrit un fichier et tente une connexion TCP vers Zot (`192.168.161.13:5000`) ; le second affiche les deux fichiers dans le journal de construction. Construction avec `--network=none --pull=never`.
+- **Matrice dans chaque pod.** Pilote de stockage `overlay` puis `vfs`, isolation `chroot` puis `oci` : quatre constructions indépendantes (racines de stockage séparées).
+- **Quatre pods**, même image, `runtimeClassName: kata`, espace `builds`, compte `build` sans jeton, `zone=build`, racine de stockage sur un `emptyDir` en mémoire :
+
+| Pod | Contexte du conteneur |
+|---|---|
+| `p0-privilegie` (témoin positif) | root, `privileged: true` |
+| `p1-root` | root, `privileged: false`, `allowPrivilegeEscalation: true`, aucune capacité ajoutée |
+| `p2-setfcap` | comme `p1`, plus `SETFCAP` (forme de la tâche buildah de Konflux, `dc5e66f`) |
+| `p3-sysadmin` | comme `p1`, plus `SYS_ADMIN` (diagnostic : situe la frontière) |
+
+- **Variante « userns » dans `p1-root` et `p2-setfcap`.** C'est la forme de `konflux-build-cli` en root (clone local `5cc0980` du 03/12, `pkg/commands/build_linux.go`) : la commande se relance sous `unshare --map-root-user --map-auto --mount`, donc dans un nouvel espace de noms utilisateur et de montage, en restant root, avec une plage d'UID subordonnés ; l'isolation habituelle est `chroot` et le réseau est coupé par `unshare --net`, car `--network=none` « ne marche pas avec chroot » selon le commentaire de `build.go`. Ici, les correspondances sont écrites à la main par le parent (`0 0 1` puis `1 100000 65536`), car l'option `--map-auto` dépend de la version d'util-linux (relevée dans le pod). Root écrit `uid_map` directement : l'échec de `newuidmap` de la 08 ne s'applique pas. La même matrice est rejouée dans cet espace.
+- **Témoin réseau** dans `p0-privilegie` : `overlay`, `chroot` et `oci` sans `--network=none` ; le fichier de connexion doit y dire « ouvert », sinon « fermé » ne prouve rien.
+- **Relevés dans chaque pod.** UID, `CapEff`, `CapBnd`, `NoNewPrivs`, `Seccomp`, `uid_map`, version de podman, version du moteur buildah (`podman info`, `.Host.BuildahVersion`), version d'util-linux, résultat de chaque `pull` et de chaque construction (code, dernières lignes d'erreur).
+- **Avant les pods.** Dry-run serveur des quatre pods (admission). Avant chaque pod : aucun PipelineRun actif, sinon arrêt (la session principale travaille en parallèle). Le témoin passe le premier ; s'il ne construit rien, arrêt.
+- **Après.** Pods supprimés. Lignes des pods comptées dans Loki par Grafana (compte auditeur).
+
+## Prédictions (écrites le 06/12/2026 à partir de 19:55:33Z, heure relevée par `date -u`, avant tout lancement)
+
+- **A1.** Les quatre pods sont admis : Pod Security exempte la RuntimeClass `kata`, `pods-isolation` admet tout contexte sous Kata, l'image vient de Zot par digest, les limites sont posées.
+- **A2.** Sous containerd, `p1-root` porte déjà `SETFCAP` dans `CapEff` (jeu par défaut de containerd, contrairement à CRI-O) : `p2-setfcap` donne les mêmes capacités effectives et les mêmes résultats que `p1-root`.
+- **A3.** `Seccomp` vaut 0 dans les quatre pods (pas de seccomp dans l'invité, mesuré en J7 de la 08).
+- **A4.** `p0-privilegie` : les quatre constructions avec `--network=none` réussissent. Le fichier de connexion dit « fermé » avec `oci` ; avec `chroot`, aucune prédiction ferme (commentaire de Konflux). Le témoin sans `--network=none` dit « ouvert ».
+- **A5.** `p1-root` et `p2-setfcap`, série directe : échec. Sans `CAP_SYS_ADMIN`, le montage `overlay` et la création d'un espace de noms de montage sont refusés (EPERM) ; avec `vfs`, l'isolation `chroot` comme `oci` exige encore un espace de noms de montage.
+- **A6.** `p3-sysadmin` : au moins une construction réussit (`vfs` et `chroot` au minimum). Confiance moyenne.
+- **A7.** Le moteur buildah de podman est relevé par `podman info` (une version 1.4x attendue).
+- **A8.** `p1-root` et `p2-setfcap`, série « userns » : l'espace de noms utilisateur se crée (pas de seccomp dans l'invité) et les correspondances s'écrivent ; au moins `vfs` avec `chroot` construit. Confiance moyenne : AppArmor dans l'invité et la limite `user.max_user_namespaces` n'ont pas été lus.
+- **A9.** `--map-auto` est absent de l'unshare de l'image (util-linux 2.37 de Rocky 9 attendu).
+
+**Lecture prévue.** Si A8 tient, un `RUN` passe en root sans `privileged` ni capacité ajoutée, par la forme de Konflux : retirer `privileged` des constructions d'images devient une piste à chiffrer. Si A8 est démentie et A6 tient, la frontière mesurée est `SYS_ADMIN` dans cette configuration. Si A5 est démentie, la série directe suffit déjà.
+
+## Fichiers
+
+- [`essai.sh`](essai.sh) : le banc, lancé depuis la racine du dépôt.
+- `resultats/` : journal du passage et journal de chaque pod.
+- Cache hors git : `~/.cache/supply-chain-poc/buildah-kata` (spécifications des pods).
