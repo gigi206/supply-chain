@@ -147,3 +147,7 @@ Montages faux ou incomplets gardés : `j1-releve-1`, `j1-releve-2` (hors suivi d
 - Même mesure sur les fichiers suivis de `remplacant-go` : plus aucune ligne recopiée du code de Hermeto (une seule ligne commune,
   l'espace de noms XML des réglages Maven dans `managers.go`, qui n'est pas du code de Hermeto) ; aucun fichier égal à un
   fichier de `tests/` de Hermeto (sha256).
+  Mesure faite sur les lignes de 50 caractères ou plus de `hermeto/**/*.py`, sur les fichiers suivis de `remplacant-go` et ceux
+  que la branche change hors de ce dossier (ADR 0009, `mise.toml`, `mise.lock`) : aucune. La section Hermeto de `j1-releve-4` ne
+  garde que des mots-clés (le plus long : `requirements-build`).
+- Les journaux `j1-biblio-*` (lignes de Trivy, scalibr et Syft, Apache-2.0) n'étaient pas dans la question posée : inchangés.

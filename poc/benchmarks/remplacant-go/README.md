@@ -245,7 +245,7 @@ J1 a tourné sur « Lance J1 », en lecture seule ; verdicts et erratum dans [j1
   - l'existant Go (Trivy, Syft, lus par motifs) tient des arêtes et une marque de développement pour plusieurs types, sans rien récupérer ni contrôler ;
   - personne ne distingue build et test, hors de la portée `test` de Maven ;
   - le coût d'import d'un lecteur Go est N.
-- **Questions ajoutées** : une nouvelle règle de choix du langage, ou un essai de Syft comme lecteur de la moitié S ; la licence des journaux qui recopient du code de Hermeto, avant toute poussée.
+- **Questions ajoutées** : une nouvelle règle de choix du langage, ou un essai de Syft comme lecteur de la moitié S ; la licence des journaux qui recopient du code de Hermeto, avant toute poussée. *Note du 2026-12-06 :* tranchée par le propriétaire (« Réduire » à la pointe, historique laissé ; voir la section Licence des journaux de [j1-verdicts.md](j1-verdicts.md)).
 
 ## Additif du 2026-12-03T23:51:53Z : outil à nous, sans lecteur ni générateur tiers
 
