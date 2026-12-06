@@ -1,0 +1,10 @@
+debut 21:22:16
+CapEff:	000001ffffffffff
+NoNewPrivs:	0
+Seccomp:	0
+outils : buildkitd github.com/moby/buildkit v0.34.1 f5b59a1f2fb25a0cb7072c398cab9aed7835da4e ; unshare /usr/bin/unshare ; mkfifo /usr/bin/mkfifo
+[a] démon prêt ; options :  ; process-mode:sandbox
+RESULTAT [a] build code=0
+  #5 0.159 preuve-none: uid=0 ; reseau: ferme
+  #6 0.142 preuve-defaut: uid=0 ; reseau: ouvert
+fin 21:22:18

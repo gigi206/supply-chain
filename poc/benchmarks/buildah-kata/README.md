@@ -393,3 +393,35 @@ Demande du propriétaire : « Oui, mesure-le », sur le point 3 de la relecture 
 - **Si L4 tient**, BuildKit construit en root sans `privileged`, sans changer d'outil, et respecte `--network=none`. Mais c'est sans bac à sable des processus : l'étape partagerait alors l'espace pid du démon, à mesurer.
 - **Si a ou b construisent**, c'est mieux encore.
 - **Si toutes échouent**, le retrait de `privileged` n'existe mesuré que pour buildah en `chroot`.
+
+## BuildKit non privilégié (06/12/2026, de 21:22:11Z à 21:24:06Z) : résultats
+
+Deux pods en `Completed`, de 21:22:12Z à 21:23:06Z, puis supprimés (aucun relevé à 21:24:20Z) ; [journal](resultats/passage-buildkit.log), `resultats/k0-privilegie.log` et `resultats/k1-root.log`. Loki : 50 lignes, autant que les journaux locaux. BuildKit v0.34.1 (`f5b59a1f`).
+
+| Variante | Pod | Mode de processus | Résultat | `RUN --network=none` | `RUN` sans option |
+|---|---|---|---|---|---|
+| a | `k0` privilégié (voie A) | sandbox | **construit** | fermé | ouvert |
+| a | `k1` root sans privilège | sandbox | échec avant toute étape : montage *bind* d'un instantané (lecture du Dockerfile), `operation not permitted` | — | — |
+| b | `k1` | (`--oci-worker-no-process-sandbox`) | démon non démarré en 30 s ; cause non relevée (défaut du banc : seule la fin de la pile d'appels est gardée) | — | — |
+| c | `k1`, userns créé par root, `--rootless` | sandbox | échec dans l'étape : runc ne peut pas monter `/proc` | — | — |
+| d | `k1`, userns créé par root, `--rootless --oci-worker-no-process-sandbox` | no-sandbox | **construit** | **fermé** | ouvert |
+
+Dans l'espace utilisateur : correspondances `0 0 65536` écrites (code 0), `CapEff` complet, uid 0. L'espace pid est celui du pod, l'espace réseau aussi (avant toute construction).
+
+**Prédictions**
+- L0 tenue.
+- L1 tenue sur l'échec, démentie sur la cause : il survient avant l'étape, sur un montage *bind* du démon, pas sur `/proc`.
+- L2 tenue sur l'échec ; cause non relevée.
+- L3 tenue (`/proc`, comme crun en userns).
+- **L4 tenue** : BuildKit, sans changer d'outil ni d'image d'outils, construit en root **sans `privileged` ni capacité ajoutée**, dans un espace utilisateur créé par root et sans bac à sable des processus. Les deux causes d'échec de la 08 (un seul UID) sont levées par la correspondance `0 0 65536`, sans `newuidmap`. `RUN --network=none` est respecté (« fermé »), contrairement à buildah `chroot`.
+
+**Lecture, dans les limites annoncées.** La comparaison n'est plus asymétrique : les deux outils peuvent se passer de `privileged`, et chacun perd quelque chose.
+- **buildah `chroot`** perd l'isolation pid, ipc et cgroup (mesuré) et le respect de `RUN --network=none`.
+- **BuildKit sans bac à sable** perd lui aussi son bac à sable des processus. La documentation de l'option l'avertit : une étape pourrait tuer, voire tracer, les processus visibles. C'est lu, pas mesuré ici. Mais il garde `--network=none` (mesuré), le même outil et la même image d'outils que la voie A.
+
+**Non mesuré pour BuildKit sans bac à sable :**
+- les espaces de noms et les capacités de l'étape ;
+- la sortie du `chroot` et l'accès au démon ;
+- sample-app réelle, son digest face à `f5e6bcb0`, et sa reproductibilité.
+
+Busybox et un `RUN` trivial seulement. La voie A ne change pas.

@@ -1,0 +1,40 @@
+debut 21:22:25
+CapEff:	00000000a80425fb
+NoNewPrivs:	0
+Seccomp:	0
+outils : buildkitd github.com/moby/buildkit v0.34.1 f5b59a1f2fb25a0cb7072c398cab9aed7835da4e ; unshare /usr/bin/unshare ; mkfifo /usr/bin/mkfifo
+[a] démon prêt ; options :  ; process-mode:sandbox
+RESULTAT [a] build code=1
+  | error: failed to solve: failed to read dockerfile: failed to mount /home/user/.local/tmp/buildkit-mount4260329841: [{Type:bind Source:/w/bk-a/runc-native/snapshots/snapshots/1 Target: Options:[rbind ro]}]: mount source: "/w/bk-a/runc-native/snapshots/snapshots/1", target: "/home/user/.local/tmp/buildkit-mount4260329841", fstype: bind, flags: 20481, data: "", err: operation not permitted
+  bkd | time="2026-12-06T21:22:26Z" level=warning msg="currently, only the default worker can be used."
+  bkd | time="2026-12-06T21:22:26Z" level=info msg="running server on /w/run-a/bk.sock"
+  bkd | time="2026-12-06T21:22:27Z" level=error msg="/moby.buildkit.v1.frontend.LLBBridge/Solve returned error: rpc error: code = Unknown desc = failed to read dockerfile: failed to mount /home/user/.local/tmp/buildkit-mount4260329841: [{Type:bind Source:/w/bk-a/runc-native/snapshots/snapshots/1 Target: Options:[rbind ro]}]: mount source: \"/w/bk-a/runc-native/snapshots/snapshots/1\", target: \"/home/user/.local/tmp/buildkit-mount4260329841\", fstype: bind, flags: 20481, data: \"\", err: operation not permitted" spanID=d2a5e5cb6e5f7274 traceID=2dd19f9f883b6c1070b21011dbaeff04
+  bkd | time="2026-12-06T21:22:27Z" level=error msg="/moby.buildkit.v1.Control/Solve returned error: rpc error: code = Unknown desc = failed to read dockerfile: failed to mount /home/user/.local/tmp/buildkit-mount4260329841: [{Type:bind Source:/w/bk-a/runc-native/snapshots/snapshots/1 Target: Options:[rbind ro]}]: mount source: \"/w/bk-a/runc-native/snapshots/snapshots/1\", target: \"/home/user/.local/tmp/buildkit-mount4260329841\", fstype: bind, flags: 20481, data: \"\", err: operation not permitted" spanID=332dbc1c661f543c traceID=2dd19f9f883b6c1070b21011dbaeff04
+RESULTAT [b] démon non prêt en 30 s
+  bkd | main.main
+  bkd | 	/src/cmd/buildkitd/main.go:495
+  bkd | runtime.main
+  bkd | 	/usr/local/go/src/runtime/proc.go:290
+  bkd | runtime.goexit
+  bkd | 	/usr/local/go/src/runtime/asm_amd64.s:1771
+RESULTAT [userns] correspondances uid_map code=0 gid_map code=0
+[userns] uid 0 ; uid_map  0 0 65536/ ; gid_map  0 0 65536/ ; ns user=4026532298 pid=4026532296 mnt=4026532300 net=4026531833
+[userns] CapEff:	000001ffffffffff
+[c] démon prêt ; options : --rootless ; process-mode:sandbox
+RESULTAT [c] build code=1
+  #5 ERROR: process "/bin/sh -c echo \"preuve-none: uid=$(id -u) ; reseau: $(busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme)\"" did not complete successfully: exit code: 1
+  error: failed to solve: process "/bin/sh -c echo \"preuve-none: uid=$(id -u) ; reseau: $(busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme)\"" did not complete successfully: exit code: 1
+  | #5 0.151 runc run failed: unable to start container process: error during container init: error mounting "proc" to rootfs at "/proc": mount src=proc, dst=/proc, dstFd=/proc/thread-self/fd/12, flags=MS_NOSUID|MS_NODEV|MS_NOEXEC: operation not permitted
+  | #5 ERROR: process "/bin/sh -c echo \"preuve-none: uid=$(id -u) ; reseau: $(busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme)\"" did not complete successfully: exit code: 1
+  | 0.151 runc run failed: unable to start container process: error during container init: error mounting "proc" to rootfs at "/proc": mount src=proc, dst=/proc, dstFd=/proc/thread-self/fd/12, flags=MS_NOSUID|MS_NODEV|MS_NOEXEC: operation not permitted
+  | error: failed to solve: process "/bin/sh -c echo \"preuve-none: uid=$(id -u) ; reseau: $(busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme)\"" did not complete successfully: exit code: 1
+  bkd | time="2026-12-06T21:22:59Z" level=info msg="found 1 workers, default=\"tq0mkx8o1yoospdilludnx604\""
+  bkd | time="2026-12-06T21:22:59Z" level=warning msg="currently, only the default worker can be used."
+  bkd | time="2026-12-06T21:22:59Z" level=info msg="running server on /w/run-c/bk.sock"
+  bkd | time="2026-12-06T21:23:00Z" level=error msg="/moby.buildkit.v1.Control/Solve returned error: rpc error: code = Unknown desc = process \"/bin/sh -c echo \\\"preuve-none: uid=$(id -u) ; reseau: $(busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme)\\\"\" did not complete successfully: exit code: 1" spanID=ce13282a6cd4e1fc traceID=249f8c3c4bccf9972cc8625e7a377cc8
+[d] démon prêt ; options : --rootless --oci-worker-no-process-sandbox ; process-mode:no-sandbox
+RESULTAT [d] build code=0
+  #5 0.096 preuve-none: uid=0 ; reseau: ferme
+  #6 0.106 preuve-defaut: uid=0 ; reseau: ouvert
+RESULTAT [userns] code=0
+fin 21:23:02
