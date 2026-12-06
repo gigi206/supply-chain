@@ -240,3 +240,31 @@ Le résultat est étiqueté « sur la sortie de Hermeto ». L'ensemble réel de 
   les `.info`, comme dit plus haut.
 - **Portée** : ces mesures valent sur la sortie de Hermeto et pour `go build`. L'ensemble réel de go sous `local` viendra avec
   GM8.
+
+## Mesure de plus avant D-G3 (demande transmise par la session « btw », faite dans cette session)
+
+Relecture de son conseiller, reprise ici :
+- La recommandation « `.zip` et `.mod` seuls » ne vaut que pour `go build`. go **demande** un `.info` par module ; c'est
+  `go build` qui s'en passe.
+- Différence d'usage : closure et la façade donnent à la construction un `GOMODCACHE` vide, nourri par `GOPROXY=file://`.
+  Hermeto fournit un cache déjà rempli. Un Containerfile qui commence par `go mod download` ou `go mod vendor` lit donc la
+  fermeture sans `.info`. GM12 laisse ce cas en N.
+- Usages relevés (vérifiés ici) :
+  - `go mod vendor` puis `go mod verify`, sous `GOTOOLCHAIN=local` et `GOFLAGS=-mod=mod`, dans `poc/packaging/sources.sh`
+    (l. 41) ;
+  - `go mod vendor` cité dans un commentaire de `poc/bricks/06-deb-sbuild/s6b.sh` (l. 563).
+
+  On ne sait pas si ces commandes sont nourries par une fermeture.
+- Le choix de D-G3 se révise facilement : c'est un filtre sur ce qui est copié, et aucun chapitre validé n'en dépend.
+- Le `.info` est le seul fichier qui donne le dépôt d'origine et le commit d'un module (`Origin`). Il pourrait alimenter le SBOM,
+  indépendamment de son entrée dans la fermeture. C'est **nommé, pas tranché**.
+
+| N° | Prédiction |
+|---|---|
+| GM19 | Hors réseau, sous l'environnement de GM14, sur go-oras, go-yq et sample-app, et sur chaque proxy (sortie de closure sans `.info`, sortie de Hermeto, sortie de Hermeto sans ses `.info`) : `go mod download` passe (code 0) ; `go mod vendor` passe (code 0), puis `go mod verify` aussi. Même chose avec `GOFLAGS=-mod=mod`, comme `sources.sh` |
+| GM20 | Pour un même cas, le `vendor/` produit est identique sur les trois proxys (même liste de fichiers et mêmes sha256) |
+
+Règle de décision donnée par btw :
+- si tout passe sans `.info`, on garde « `.zip` et `.mod` seuls » ;
+- si une commande échoue sans `.info`, on recommande la voie médiane, au moins pour les `.info` dont la `Version` est
+  contrôlée.
