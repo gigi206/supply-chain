@@ -258,7 +258,7 @@ _preparer_deb := "sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50
 
 _construire_deb := "sha256:3726ff0b116cb6f4e13a44de69ca7a9be84061f4f70585783932f2685c79d10a"
 
-_prefetch_deb := "sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5"
+_prefetch_deb := "sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a"   # C4 de la brique 16 (accord du 06/12/2026, 21:25:45 UTC) : remplace sha256:4dac0609 (image d'amorce)
 
 _prefetch_v2 := "sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f"
 

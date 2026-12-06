@@ -52,7 +52,12 @@ trusted_tasks:
   # sortie limitée par la CiliumNetworkPolicy prefetch-deb-sortie de la 08c (DNS, adresses publiques en 80) ; téléchargement par
   # apt-helper avec le hash attendu (InRelease épinglé, index selon l'InRelease, paquets selon la liste fixée par la pipeline)
   oci://sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb:
-    - ref: sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+    # Auto-amorçage de la brique 16, C2 (signée le 05/12/2026 à 23:08:56 UTC, c2-taches-signer.log ; accord du propriétaire
+    # « Signer et pousser (Reco.) ») : 16-matrice-complete/auto-amorcage/taches/prefetch-deb.signee.yaml, fichier signé de la 06
+    # dont seule l'image change : graine plateforme/graines/sbuild-debian13@627a3614 au lieu de l'amorce. Jouée dans un pod
+    # d'essai avant signature (C2). Remplace 4dac0609 (image d'amorce), retirée le 06/12/2026 (accord « Appliquer (Reco.) », 21:25:45 UTC) après
+    # C6 (fermeture e47f8719 reproduite) et R (graine 627a3614 reproduite) ; banc : 16-matrice-complete/auto-amorcage/c45-predictions.md
+    - ref: sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
   # Brique 06, S4a : 06-deb-sbuild/builder/construire-builder.signee.yaml, pod Kata privilégié en root (mmdebstrap --mode=root),
   # même image d'amorce, sans aucune entrée ni sortie réseau (NetworkPolicy builder-sans-sortie), miroir lu en lecture seule et
   # revérifié, image sbuild-debian13 en layout OCI écrit à la main. Tâche privilégiée : acceptée par la porte dans toute
@@ -72,7 +77,11 @@ trusted_tasks:
     # Retrait du 01/12/2026 (rejeu de zéro « go-amont », D2 ; accord du propriétaire « Oui, applique D2 », 12:00:08Z) : la version
     # de la 06 (746c2e11) n'est plus listée ; le commentaire de la 06 ci-dessus la décrit pour mémoire. Banc à sec :
     # 08-trust-plane/resultats/rejeu-go-amont-d2-predictions.md (12 OK)
-    - ref: sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+    # Auto-amorçage de la brique 16, C2 (même signature, même accord) : 16-matrice-complete/auto-amorcage/taches/
+    # construire-builder.signee.yaml, fichier signé de la 07d dont seule l'image change (graine au lieu de l'amorce). Jouée dans
+    # un pod d'essai avant signature (C2), puis par R (graine reconstruite au bit près). Remplace ee7e49ac (image d'amorce),
+    # retirée le 06/12/2026 (même accord) ; le commentaire de la 07d ci-dessus la décrit pour mémoire
+    - ref: sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
   # Brique 07d, étape 4 (signée le 26/11/2026 à 17:01:20 UTC, builder-go-signer.log, reprise sans re-signature dans
   # builder-go-signer-2.log ; accord du propriétaire « J'autorise ») : 07d-deb-go126/builder/preparer-builder.signee.yaml, pod runc
   # restreint (UID 65532, capacités retirées, sans élévation) sans secret, image d'outils plateforme/outils-horodatage@c7bebae2 ;

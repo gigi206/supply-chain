@@ -1,0 +1,21 @@
+# c45-appliquer.sh controler, 2026-12-06T21:34:53Z, dépôt ee0c2660, script f50ec5394a6eba42
+accord du propriétaire, recopié : « Appliquer (Reco.), 2026-12-06T21:25:45Z » (jour 06/12/2026, heure 21:25:45 UTC)
+## gardes
+OK   journal du passage 3 : bilan : 29 OK, 0 KO
+OK   journal du passage 3 : OPENPGP et GARDER : 0 1
+OK   variante gardée taches.yml = sha256 du journal du passage 3 : 0c878e50ac832b2ff07c2dc288a2a456dc59698435fb520f8e3296af398e8bc5
+OK   variante gardée porte_test.rego = sha256 du journal du passage 3 : 908ceae63233d14a5c0ab99a4afe00d39d9d9b26aeb9c6c8f01c80517d54c5d8
+OK   variante gardée rejeu-bloc.sh = sha256 du journal du passage 3 : 4b245331a2ea92702792c44a5ca3faae217ccc142a5a96fe0781e1e598dfa0e1
+OK   variante gardée rejeu.sh = sha256 du journal du passage 3 : 9d27125af3a257a07dfde1c7d6a04abdbafb2a1c3ef4b6ecd762dc279f858cbd
+OK   digests lus dans le journal du passage 3 (préfixes) : 0af5fd86 4a50d537 4dac0609 ee7e49ac
+OK   liste du dépôt = liste commentée préparée par ecrire : 8951cb81a52b01aa7c513c25498fe53b8a239ac79c7ca3ba672cccbad7d75a37
+OK   X-2 liste du dépôt hors commentaires = variante : f9dbc1a4e781d4a0
+OK   X-2 rejeu-bloc.sh et rejeu.sh toujours ceux d'ecrire : 4b245331a2ea9270 9d27125af3a257a0
+OK   X-3 ec opa test sur les fichiers du dépôt : 39/39 
+   poc/bricks/07d-deb-go126/rejeu-bloc.sh             | 67 ++++++++++++++++++----
+   .../08-trust-plane/politique/porte/porte_test.rego |  2 +-
+   .../08-trust-plane/politique/porte/taches.yml      | 13 ++++-
+   poc/bricks/08-trust-plane/rejeu.sh                 |  5 +-
+   4 files changed, 71 insertions(+), 16 deletions(-)
+variantes gardées effacées : oui
+# fin 2026-12-06T21:34:53Z ; bilan : 11 OK, 0 KO

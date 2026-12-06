@@ -15,14 +15,16 @@
 #                    tkn, crane, oras, clé des tâches présente (test -s), archive Go (sha256), les 8 fichiers signés (sha256,
 #                    tkn verify contre taches.pub), poc/packaging et les scripts repris sans modification hors commit, type de
 #                    l'artefact de packaging, ordre des références des fichiers signés, ACCORD présent.
+#   graine           B1 (C5 de la 16, à la place de « 06 (S1, amorce) ») : graine 627a3614 copiée sous plateforme/graines depuis
+#                    la disposition de G1 (commandes d'oras de C1), relue anonymement avec .sig et .att.
 #   sources          B3 : après « s4b.sh taches_sources sources », fermeture des sources = 50dc73f7 ($W/s4b-06/sources-1.digest).
 #   reseau           B6 : après « s4a.sh reseau » et « s4d.sh reseau », lecture seule : politiques qui sélectionnent les tâches
 #                    de la 07d (requêtes de pipeline-go.sh reseau, étendues aux tâches du deb), coschedule, VerificationPolicy.
 #   taches           B5a : republication sans signature de prefetch-deb, preparer-deb, construire-builder et preparer-builder
 #                    (TZ=Europe/Paris, compte poc-ecriture).
-#   pipeline_fermeture  B5a : pipeline prefetch-deb-sample-app (83169ee0), qui cite prefetch-deb@4dac0609 : après taches.
+#   pipeline_fermeture  B5a : pipeline prefetch-deb-sample-app (5cdee245 depuis C5 de la 16), qui cite prefetch-deb@0af5fd86 : après taches.
 #   go               B4 : archive Go amont publiée (entrees/builders/go@2dfbca42), logique d'entree-go.sh local et publier.
-#   pipeline_builder B5b : pipeline builder-sbuild (271dbb2f).
+#   pipeline_builder B5b : pipeline builder-sbuild (4e91e6d9 depuis C5 de la 16).
 #   builder          B7 : PipelineRun s5-07d-builder-1 (etape_pipeline de pipeline-go.sh sans E12) : image 627a3614.
 #   tache_deb        B5c : tâche construire-deb (fc29f221), qui cite l'image 627a3614.
 #   fermeture        B8 : deux PipelineRuns de fermeture (etape_pipeline de fermeture-go.sh) : fermeture e47f8719.
@@ -82,10 +84,16 @@ GO_ARCHIVE_FICHIER=$HOME/.cache/supply-chain-poc/10/telechargements/go1.26.11.li
 GO_SHA=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec   # entree-go.sh, pipeline-go.sh
 GO_ARCHIVE=sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399   # entree-go-publier.log, B4
 SOURCES_ATTENDUES=sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21   # rejeu-06-reprise-a.log l. 438, B3
-PIPE_BUILDER=$REG/tekton/pipelines/builder-sbuild@sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
-PIPE_FERMETURE=$REG/tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+PIPE_BUILDER=$REG/tekton/pipelines/builder-sbuild@sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577   # C5 de la 16 (C3)
+PIPE_FERMETURE=$REG/tekton/pipelines/prefetch-deb-sample-app@sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f   # C5 de la 16 (C3)
 PIPE_DEB=$REG/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
 FERMETURE_ATTENDUE=sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+# Auto-amorçage de la 16, C5 : graine sbuild-debian13 (disposition gardée par G1, hors de $W que le démontage efface), copiée par
+# l'étape graine (B1) sous plateforme/graines à la place de l'amorce ; RACINE_GRAINE : première couche, contrôlée par entree et graine
+GRAINE_OCI=$HOME/.cache/supply-chain-poc/08/telechargements/oci/graines/builds/builders/sbuild-debian13
+GRAINE=sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e   # E6 du rejeu du 01/12 (rejeu-go-amont-1-reprise-2.log), G1, C1
+DEPOT_GRAINE=plateforme/graines/sbuild-debian13   # C1 (question 3 du cadrage de C, « Dépôt à part »)
+RACINE_GRAINE=sha256:999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242   # E3 du rejeu du 01/12 : couche racine, première couche de la graine
 PACKAGING_ATTENDU=sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3   # R2, R3 de la 07d ; B9
 DEB_ATTENDU=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
 DEB_FICHIER_SHA=b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf   # fichier sample-app_1.0.0-4_amd64.deb (construction-go-4.sh, DEB_ATTENDU)
@@ -95,13 +103,13 @@ LIBRE_MIN=1073741824   # m4b.sh, m5b-republier.sh
 S09=$HOME/.cache/supply-chain-poc/07d/secrets-rejeu-$TAG   # 09 : secret lien de ce TAG (écrit et lu par les variantes, jamais par la session)
 # Fichiers signés : chemin (relatif à poc/bricks) | dépôt | sha256 du fichier | digest attendu | tag (lisibilité seulement :
 # tout est relu par digest en aval, additif B11 du protocole)
-F_TACHES="06-deb-sbuild/builder/prefetch-deb.signee.yaml|tekton/tasks/prefetch-deb|1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811|sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5|07d
+F_TACHES="16-matrice-complete/auto-amorcage/taches/prefetch-deb.signee.yaml|tekton/tasks/prefetch-deb|37dbfb8fcbbd779955e011f13a702be5b5d19964ca641333165f976207b41459|sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a|16
 06-deb-sbuild/deb/preparer-deb.signee.yaml|tekton/tasks/preparer-deb|5d8afd769eb6736d9ffb5548e031ab545da610828b50f7f3bf2cc780788c8a2f|sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492|07d
-07d-deb-go126/builder/construire-builder.signee.yaml|tekton/tasks/construire-builder|069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a|sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed|07d
+16-matrice-complete/auto-amorcage/taches/construire-builder.signee.yaml|tekton/tasks/construire-builder|3a864cbf671d501d21dc0268259f8efafe83657cc18a0e0da51e556d23e183cf|sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5|16
 07d-deb-go126/builder/preparer-builder.signee.yaml|tekton/tasks/preparer-builder|8fc4c421bbb58e091c7a19081c43991577bcff37b506f1423c67bea67440b9ce|sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347|07d"
-# La pipeline de fermeture cite prefetch-deb@4dac0609 : groupe à part, après les tâches (republier contrôle avant de pousser)
-F_PIPE_FERMETURE="07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml|tekton/pipelines/prefetch-deb-sample-app|1e02bc0b44de1faad476bd8f1863291cb8e50c710027e21b573699da6f6a4b1f|sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd|07d"
-F_PIPE_BUILDER="07d-deb-go126/builder/builder-sbuild.signee.yaml|tekton/pipelines/builder-sbuild|afa2bf5e1a2469fa770b8c7dbf8624f689488edf3dedcfcae566fa5bfee31145|sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8|07d"
+# La pipeline de fermeture cite prefetch-deb@0af5fd86 : groupe à part, après les tâches (republier contrôle avant de pousser)
+F_PIPE_FERMETURE="16-matrice-complete/auto-amorcage/pipelines/prefetch-deb-sample-app.signee.yaml|tekton/pipelines/prefetch-deb-sample-app|06304bd08066f3adce33827b6d1a64ccf56213e74197ebbfc77596ceea7b4473|sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f|16"
+F_PIPE_BUILDER="16-matrice-complete/auto-amorcage/pipelines/builder-sbuild.signee.yaml|tekton/pipelines/builder-sbuild|1daea0081edc2784e5adcf83b9e8f58510a8af836af40a9e5a2adc625167e4f0|sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577|16"
 F_TACHE_DEB="07d-deb-go126/deb/construire-deb.signee.yaml|tekton/tasks/construire-deb|73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0|sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb|07d"
 F_PIPE_DEB="07d-deb-go126/deb/sample-app-deb-4.signee.yaml|tekton/pipelines/sample-app-deb|c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033|sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af|07d-4"
 # Scripts dont ce script extrait du texte ou tire une variante : sha256 au commit d'écriture (entree les relit ; une
@@ -190,7 +198,7 @@ republier() { # lignes du tableau F_* : contrôles de tous les fichiers, puis po
 
 # --- ordre des références (contrôle statique, entree) : chaque référence citée par un fichier signé est produite avant le
 # groupe qui la contrôle, par la plateforme (avant le bloc), par une étape antérieure du bloc ou par un groupe antérieur ---
-PLATEFORME_AVANT="amont/library/debian@sha256:7378260c   06 (S1, amorce), B1
+PLATEFORME_AVANT="plateforme/graines/sbuild-debian13@sha256:627a3614   B1 (graine, C5 de la 16)
 plateforme/outils-horodatage@sha256:c7bebae2   J5
 plateforme/outils-prefetch@sha256:68e0ae70   F2 de la 03
 tekton/tasks/publier-fermeture@sha256:7fa92ad3   F2 de la 03
@@ -233,6 +241,8 @@ etape_entree() { # hôte seul, avant le démontage
   attendu "clé des tâches présente (test -s, jamais lue ici)" "$([ -s "$S/taches.key" ] && echo présente || echo absente)" présente
   echo "## entrées hors de git (hors de \$W, que le démontage efface)"
   attendu "archive Go amont (sha256)" "$(sha256sum < "$GO_ARCHIVE_FICHIER" | cut -c1-64)" "$GO_SHA"
+  read -r s c f depot < <(graine_disposition) || echec "disposition de la graine (${GRAINE_OCI/#$HOME/\~})"
+  attendu "graine ${GRAINE:0:15} (disposition de G1, sha256 contrôlés) : couches ; couche racine" "$s $c" "2 $RACINE_GRAINE"
   echo "## fichiers signés, vérifiés contre la clé publique des tâches"
   while IFS='|' read -r f depot sha att tag; do
     attendu "${f##*/} (sha256)" "$(sha256sum < "$b/$f" | cut -c1-64)" "$sha"
@@ -259,6 +269,41 @@ $F_PIPE_DEB"
   echo "## accord"
   accord
   echo "HEAD $(git -C "$repo" rev-parse --short=8 HEAD)"
+}
+
+graine_disposition() { # hôte seul : manifeste, configuration et couches de la graine, puis .sig et .att, contrôlés par sha256
+  python3 -I - "$GRAINE_OCI" "${GRAINE#sha256:}" <<'PYG'
+import hashlib, json, sys
+o, d = sys.argv[1], sys.argv[2]
+b = lambda x: f"{o}/blobs/sha256/{x}"
+h = lambda x: hashlib.sha256(open(b(x), "rb").read()).hexdigest()
+def manifeste(x):
+    assert h(x) == x, x
+    m = json.load(open(b(x)))
+    for y in [m["config"]] + m["layers"]:
+        assert h(y["digest"][7:]) == y["digest"][7:], y["digest"]
+    return m
+m = manifeste(d)
+idx = {(e.get("annotations") or {}).get("org.opencontainers.image.ref.name"): e["digest"][7:] for e in json.load(open(f"{o}/index.json"))["manifests"]}
+s, a = idx[f"sha256-{d}.sig"], idx[f"sha256-{d}.att"]
+manifeste(s); manifeste(a)
+print(len(m["layers"]), m["layers"][0]["digest"], s, a)
+PYG
+}
+etape_graine() { # B1 (C5 de la 16, à la place de « 06 (S1, amorce) ») : commandes d'oras de C1 (c1-graine.sh, copie), compte poc-ecriture
+  local c r s a e
+  read -r c r s a < <(graine_disposition) || echec "disposition de la graine (${GRAINE_OCI/#$HOME/\~})"
+  attendu "graine : couches ; couche racine (disposition de G1)" "$c $r" "2 $RACINE_GRAINE"
+  auth_ouvrir
+  oras cp --from-oci-layout "$GRAINE_OCI@$GRAINE" "$REG_HOTE/$DEPOT_GRAINE@$GRAINE" --to-ca-file "$P/ca-poc.crt" --to-registry-config "$TD/auth/docker/config.json" \
+    > "$TD/oras-graine.out" 2>&1 < /dev/null || echec "oras cp de la graine : $(tail -n 2 "$TD/oras-graine.out" | tr '\n' ' ')"
+  for e in sig att; do
+    oras cp --from-oci-layout "$GRAINE_OCI:sha256-${GRAINE#sha256:}.$e" "$REG_HOTE/$DEPOT_GRAINE:sha256-${GRAINE#sha256:}.$e" --to-ca-file "$P/ca-poc.crt" --to-registry-config "$TD/auth/docker/config.json" \
+      > "$TD/oras-graine-$e.out" 2>&1 < /dev/null || echec "oras cp de .$e : $(tail -n 2 "$TD/oras-graine-$e.out" | tr '\n' ' ')"
+  done
+  attendu "graine relue (anonyme)" "$(present "$DEPOT_GRAINE@$GRAINE")" "$GRAINE"
+  attendu ".sig relue (anonyme)" "$(present "$DEPOT_GRAINE:sha256-${GRAINE#sha256:}.sig")" "sha256:$s"
+  attendu ".att relue (anonyme)" "$(present "$DEPOT_GRAINE:sha256-${GRAINE#sha256:}.att")" "sha256:$a"
 }
 
 etape_sources() { # B3, après s4b.sh taches_sources sources
@@ -537,7 +582,7 @@ etape_signes_publier() { accord; variante_signes; ACCORD=$ACCORD bash "$TD/varia
 etape_signes_attester() { accord; variante_signes; ACCORD=$ACCORD bash "$TD/variantes/signes-go-4.sh" attester; }
 etape_signes_verifier() { variante_signes; bash "$TD/variantes/signes-go-4.sh" verifier; }
 
-E="entree sources reseau taches pipeline_fermeture go pipeline_builder builder tache_deb fermeture packaging pipeline_deb deb declencheurs
+E="entree graine sources reseau taches pipeline_fermeture go pipeline_builder builder tache_deb fermeture packaging pipeline_deb deb declencheurs
 scan_periodique scan_fraicheur scan_grafana pousser_vsa lire_vsa porte
 lien_cle lien_acces openpgp_prealables openpgp_signer signes_construire signes_publier signes_attester signes_verifier"
 [ $# = 1 ] && [[ " ${E//$'\n'/ } " == *" $1 "* ]] || { echo "usage : TAG=<tag> $0 ${E//[$'\n ']/|}" >&2; exit 2; }

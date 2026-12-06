@@ -269,15 +269,16 @@ if [ "$DISTRO" = rke2 ] && [ "$RESEAU" = cilium ]; then
   etape "08c (sortie des builds)" mise exec -- "$b08c/sortie-builds.sh" rejeu
   # Résolveurs bornés à builds (02/11/2026) : après la bascule et après H4 (tls.secretSync coupé : 4 lecteurs de Secrets)
   etape "J8 (résolveurs)" mise run confiance:preuves -- resolveurs
-  # Exclues : S1 sauf amorce, S2, S3 (mesures ; leurs fichiers de l'hôte lus ici sont gardés hors de $W par rejeu-entrees.sh,
+  # Exclues : S1 (son étape amorce est remplacée depuis le 06/12/2026 par l'étape graine du script frère, C5 de la 16), S2, S3 (mesures ; leurs fichiers de l'hôte lus ici sont gardés hors de $W par rejeu-entrees.sh,
   # corrigé le 23/11/2026 : $W est effacé au démontage), s4a comparaison (seule à lire racine.tar et chroot.tar), s4b provenance,
   # essais, provenance, comparaison, S4d2, S5a, diag-exec-kata.sh. s4d prealables, rejouée du 23/11/2026 au
   # 01/12/2026, sort du rejeu avec le branchement de la 07d (digest-attendu n'a plus de lecteur).
-  etape "06 (S1, amorce)" mise exec -- "$b06/s1.sh" amorce
   etape "06 (entrées de l'hôte)" "$b06/rejeu-entrees.sh" replacer   # additif du 23/11/2026 (voir garder, avant le démontage)
   # Rejeu go-amont (suite du 2026-12-01, en-tête) : S4c, S4d prealables, S4d3, S6a et S6b remplacées par le script frère de la
   # 07d (une étape par appel, Bn = étape du protocole). B3 et B6 : s4b.sh et s4a.sh/s4d.sh tels quels, journaux dans $RB07D.
   bloc07d() { env TAG="$TAG_07D" DISTRO="$DISTRO" mise exec -- "$b07d/rejeu-bloc.sh" "$1"; }
+  # Additif du 2026-12-06 (auto-amorçage de la 16, C5 ; accord du propriétaire « Appliquer (Reco.) », 21:25:45Z) : la graine remplace l'amorce
+  etape "07d (graine)" bloc07d graine   # B1 : graine sous plateforme/graines (C5 de la 16), à la place de « 06 (S1, amorce) »
   etape "06 (S4b, sources)" env RESULTATS="$RB07D" mise exec -- "$b06/s4b.sh" taches_sources sources   # B3
   etape "07d (sources)" bloc07d sources
   etape "06 (S4a, reseau)" env RESULTATS="$RB07D" mise exec -- "$b06/s4a.sh" reseau   # B6
