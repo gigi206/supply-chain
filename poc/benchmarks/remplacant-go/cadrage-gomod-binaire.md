@@ -218,3 +218,25 @@ Choix de session, à valider par le propriétaire.
 | GM18 | Chemins uniques (et non plus appels `openat`) : chaque module ouvert avec succès est dans l'ensemble servi. Sur la sortie de Hermeto avec `.info`, les `.info` des modules pris sont lus |
 
 Le résultat est étiqueté « sur la sortie de Hermeto ». L'ensemble réel de go sous `local` ne viendra qu'avec GM8.
+
+## Second passage (2026-12-06T23:03:15Z à 23:04:41Z, `banc/gomod_info.sh` rejoué en entier, journal `gm14-2.txt`)
+
+| Cas, proxy `file://` servi | Code | Binaires (empreinte de la liste) | Chemins uniques ouverts | Absents (ENOENT) | Zips servis, pris |
+|---|---|---|---|---|---|
+| go-oras, closure (sans `.info`) | 0 | 1 (`2b0c7887…`) | 26 `.mod`, 26 `.zip` | 26 `.info` | 35, 26 |
+| go-oras, Hermeto (avec `.info`) | 0 | 1 (`2b0c7887…`) | 26 `.info`, 26 `.mod`, 26 `.zip` | aucun | 27, 26 |
+| go-oras, Hermeto sans `.info` | 0 | 1 (`2b0c7887…`) | 26 `.mod`, 26 `.zip` | 26 `.info` | 27, 26 |
+| go-yq, closure | 0 | 2 (`bbf80c03…`) | 27 `.mod`, 27 `.zip` | 27 `.info` | 41, 27 |
+| go-yq, Hermeto (avec `.info`) | 0 | 2 (`bbf80c03…`) | 27 `.info`, 27 `.mod`, 27 `.zip` | aucun | 33, 27 |
+| go-yq, Hermeto sans `.info` | 0 | 2 (`bbf80c03…`) | 27 `.mod`, 27 `.zip` | 27 `.info` | 33, 27 |
+| sample-app, closure | 0 | 1 (`a410bcf7…`) | 1 `.mod`, 1 `.zip` | 1 `.info` | 1, 1 |
+
+- **GM16 tenue** : go-oras et go-yq se construisent sur la sortie de Hermeto, avec et sans ses `.info`.
+- **GM17 tenue** : pour chaque cas, les sha256 des binaires sont égales sur les trois proxys. Ni les `.info` ni les zips en
+  plus ne changent ce qui est construit.
+- **GM18 tenue** : chaque zip pris est dans l'ensemble servi. Quand les `.info` sont là, go lit ceux des modules qu'il prend,
+  sans effet sur les binaires.
+- Les tableaux du premier passage concordent (26, 27 et 1). Le journal `gm14.txt` du premier passage reste faux pour
+  les `.info`, comme dit plus haut.
+- **Portée** : ces mesures valent sur la sortie de Hermeto et pour `go build`. L'ensemble réel de go sous `local` viendra avec
+  GM8.
