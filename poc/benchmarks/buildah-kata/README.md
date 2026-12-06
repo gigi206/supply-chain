@@ -425,3 +425,26 @@ Dans l'espace utilisateur : correspondances `0 0 65536` écrites (code 0), `CapE
 - sample-app réelle, son digest face à `f5e6bcb0`, et sa reproductibilité.
 
 Busybox et un `RUN` trivial seulement. La voie A ne change pas.
+
+## sample-app par BuildKit sans privilège : prédictions (écrites à partir de 2026-12-06T21:27:27Z, heure relevée par `date -u`, avant le lancement)
+
+Demande du propriétaire : « Oui, sample-app ». Banc [`essai-buildkit-sample-app.sh`](essai-buildkit-sample-app.sh), journal `resultats/passage-buildkit-sample-app.log`.
+
+**Entrées et Dockerfile** : les mêmes que la section « sample-app », c'est-à-dire les init de `preparer-entrees` signée et le Dockerfile `d56985c1`. Les arguments de `buildctl` sont ceux de `construire-image` signée : builder en layout OCI épinglé, `deps` en contexte local, `SOURCE_DATE_EPOCH=0`, `rewrite-timestamp`, sortie OCI. Le script d'analyse (sh, sans python) a été essayé à sec sur le layout local de la voie A : il retrouve `f5e6bcb0` et le binaire `56f3cd7d`.
+
+**Pods**
+- `b0-privilegie` : témoin, forme du service (root privilégié, bac à sable), une construction **A** ;
+- `b1-root` : root sans privilège, espace utilisateur créé par root (`0 0 65536`), `--rootless --oci-worker-no-process-sandbox`, deux constructions **K1** et **K2**.
+
+La référence `f5e6bcb0` est tirée de Zot et analysée dans chaque pod.
+
+**Prédictions**
+- **M1.** A donne `f5e6bcb0`. Confiance haute : même forme, mêmes entrées que le TaskRun du 01/12.
+- **M2.** K1 et K2 construisent. Confiance moyenne : la variante d a construit busybox, mais pas une image en deux étapes avec contexte en layout OCI et `--mount` de `deps`.
+- **M3.** K1 = K2. Confiance moyenne-haute.
+- **M4.** K1 = `f5e6bcb0`. Confiance moyenne : le mode rootless et l'absence de bac à sable ne devraient changer ni la compilation ni l'assemblage de l'archive, mais les propriétaires de fichiers vus à travers l'espace utilisateur pourraient changer la couche.
+
+**Lecture prévue**
+- **Si M4 tient**, retirer `privileged` des constructions d'images ne change ni l'outil, ni l'image, ni le digest : le rejeu et les signatures sont intacts.
+- **Si M4 est démentie avec le même binaire**, l'écart est dans l'archive, comme pour buildah.
+- **Dans les deux cas**, le confinement de l'étape sans bac à sable reste à mesurer.
