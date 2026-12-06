@@ -1,0 +1,31 @@
+début 2026-12-06T16:53:38Z, binaire 96c7d6fd
+== facade spdx : code 0 
+   paquet ''  []
+   paquet 'org.apache.ant/ant-launcher' 1.10.14 ['Tool: closure:backend | hermeto:backend:x-maven']
+   paquet 'a' 1.0.0 ['Tool: closure:backend | hermeto:backend:npm']
+   paquet 'b' 1.0.0 ['Tool: closure:backend | hermeto:backend:npm']
+   paquet 'is-number' 7.0.0 ['Tool: closure:backend | hermeto:backend:npm']
+   paquet 'is-number' 7.0.0 ['Tool: closure:backend | hermeto:backend:npm']
+== facade cyclonedx : code 0 
+   clés ['bomFormat', 'components', 'metadata', 'specVersion', 'version', 'dependencies']
+   composant pkg:maven/org.apache.ant/ant-launcher@1.10.14
+   composant pkg:npm/a@1.0.0
+   composant pkg:npm/b@1.0.0
+   composant pkg:npm/is-number@7.0.0
+   composant pkg:npm/is-number@7.0.0?file_name=is-number-7.0.0.tgz
+== hermeto spdx : code 0 
+   paquet ''  []
+   paquet 'a' 1.0.0 ['Tool: hermeto:backend | hermeto:backend:npm']
+   paquet 'ant-launcher' 1.10.14 ['Tool: hermeto:backend | hermeto:backend:generic']
+   paquet 'b' 1.0.0 ['Tool: hermeto:backend | hermeto:backend:pnpm']
+   paquet 'is-number' 7.0.0 ['Tool: hermeto:backend | hermeto:backend:npm', 'Tool: hermeto:backend | hermeto:backend:pnpm']
+== hermeto cyclonedx : code 0 
+   clés ['bomFormat', 'annotations', 'components', 'metadata', 'specVersion', 'version']
+   composant pkg:maven/org.apache.ant/ant-launcher@1.10.14?checksum=sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5&repository_url=https://repo1.maven.org/maven2&type=jar
+   composant pkg:npm/a@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%400614d407e58fd8b19c995d2b177580c541644d5f#a
+   composant pkg:npm/b@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%400614d407e58fd8b19c995d2b177580c541644d5f#b
+   composant pkg:npm/is-number@7.0.0
+   annotation hermeto:backend:generic {"organization": {"name": "red hat"}} 2026-12-06T16:53:40Z ['pkg:maven/org.apache.ant/ant-launcher@1.10.14?checksum=sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5&repository_url=https://repo1.maven.org/maven2&type=jar']
+   annotation hermeto:backend:npm {"organization": {"name": "red hat"}} 2026-12-06T16:53:40Z ['pkg:npm/a@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%400614d407e58fd8b19c995d2b177580c541644d5f#a', 'pkg:npm/is-number@7.0.0']
+   annotation hermeto:backend:pnpm {"organization": {"name": "red hat"}} 2026-12-06T16:53:40Z ['pkg:npm/b@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%400614d407e58fd8b19c995d2b177580c541644d5f#b', 'pkg:npm/is-number@7.0.0']
+fin 2026-12-06T16:53:40Z

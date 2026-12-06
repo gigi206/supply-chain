@@ -1,0 +1,6 @@
+début 2026-12-06T16:59:54Z ; Hermeto 0.64.0, fetch-deps '{"type": "x-uv"}' --sbom-output-type spdx sur la source file-racine/uv-ok du rejeu 21
+code 0
+paquet '' []
+paquet 'localpkg' ['Tool: hermeto:backend | hermeto:backend:experimental:x-uv']
+paquet 'p' ['Tool: hermeto:backend | hermeto:backend:experimental:x-uv']
+fin 2026-12-06T16:59:55Z

@@ -1,0 +1,12 @@
+début 2026-12-06T16:58:49Z
+== rpm-cyclonedx
+composants 222 clés ['bomFormat', 'annotations', 'components', 'metadata', 'specVersion', 'version']
+cyclonedx-cli : code 0 ; BOM validated successfully.
+mobster : code 0 ; 0 lignes error/warning ; 
+sortie mobster : composants 224 annotations 0 []
+== e2e-cyclonedx
+composants 4 clés ['bomFormat', 'annotations', 'components', 'metadata', 'specVersion', 'version', 'dependencies']
+cyclonedx-cli : code 0 ; BOM validated successfully.
+mobster : code 0 ; 0 lignes error/warning ; 
+sortie mobster : composants 8 annotations 0 []
+fin 2026-12-06T16:58:51Z

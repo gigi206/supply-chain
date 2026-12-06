@@ -1,0 +1,92 @@
+début 2026-12-06T16:59:29Z, binaire 96c7d6fd, Hermeto hermeto 0.64.0
+== defaut : {"type": "generic", "lockfile": "artifacts.lock.yaml"}
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/a.tgz
+facade : code 0 
+   deps : deps/files/a.tgz:3730 deps/generic/a.tgz:3730 
+hermeto : code 0 
+   deps : deps/generic/a.tgz:3730 
+== autre-nom : {"type": "generic", "lockfile": "outils.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:36 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== silencieux : {"type": "generic", "lockfile": "outils.lock.yaml"}
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/a.tgz
+facade : code 8 2026-12-06 16:59:36 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== point : {"type": "generic", "lockfile": "./outils.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:37 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== sous-dossier : {"type": "generic", "lockfile": "lock/outils.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:37 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== chemin-paquet : {"type": "generic", "path": "sous", "lockfile": "outils.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:38 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== remonte : {"type": "generic", "path": "sous", "lockfile": "../outils.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:38 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 5 2026-12-06 17:59:39,181 ERROR PackageRejected: Supplied generic lockfile path '../outils.lock.yaml' must be inside the package path 'sous'.
+== hors-racine : {"type": "generic", "lockfile": "../dehors.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:39 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 3 
+== lien-dedans : {"type": "generic", "lockfile": "lien.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:39 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== lien-dehors : {"type": "generic", "lockfile": "lien.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:40 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 3 
+== lien-remonte : {"type": "generic", "path": "sous", "lockfile": "lien.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:40 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 5 2026-12-06 17:59:40,947 ERROR PackageRejected: Supplied generic lockfile path 'lien.lock.yaml' must be inside the package path 'sous'.
+== nul : {"type": "generic", "lockfile": null}
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/a.tgz
+facade : code 8 2026-12-06 16:59:41 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 0 
+   deps : deps/generic/a.tgz:3730 
+== absolu-dedans : {"type": "generic", "lockfile": "<W>/absolu-dedans/outils.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:41 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== absolu-dehors : {"type": "generic", "lockfile": "<W>/dehors.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:42 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== absent : {"type": "generic", "lockfile": "rien.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:42 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 13 /rien.lock.yaml
+== dossier : {"type": "generic", "lockfile": "lock"}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:42 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 1 /lock'
+== vide : {"type": "generic", "lockfile": ""}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:43 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 1 
+== non-chaine : {"type": "generic", "lockfile": 3}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:44 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 4 2026-12-06 17:59:44,407 ERROR InvalidInput: 1 validation error for user input\npackages -> 0 -> generic -> lockfile\n  Input is not a valid path for <class 'pathlib._local.Path'>
+== deux-paquets : {"type": "generic", "lockfile": "a.lock.yaml"}, {"type": "generic", "lockfile": "b.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: artifacts.lock.yaml
+facade : code 8 2026-12-06 16:59:44 ERROR generic: only the default lockfile (artifacts.lock.yaml) is read
+hermeto : code 4 2026-12-06 17:59:44,827 ERROR InvalidInput: 1 validation error for user input\npackages\n  Value error, conflict by ('generic', PosixPath('.')): type='generic' path=PosixPath('.') lockfile=PosixPath('a.lock.yaml') X type
+fin 2026-12-06T16:59:44Z
