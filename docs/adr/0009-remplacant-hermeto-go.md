@@ -456,3 +456,8 @@ textes des refus partagés inchangés). C6 + C2 est clos. Statut inchangé : **P
 `vcs_url` des paquets locaux près (écart antérieur) ; aucun canari ; construction hors réseau ; konflux-build-cli avec
 l'option. Rejeu final 24 sans KO sur `147e8945` (binaire `4050f73d`). Verdicts :
 `poc/benchmarks/remplacant-go/verdicts-yarn-workspaces.md`. Choix de session à valider. Statut inchangé : **Proposé**.
+
+*Validation du 2026-12-06 (relevée à 20:53:09Z)* : les choix de session du chapitre yarn 2+ workspaces sont validés (retrait
+des scripts de la copie, forme des noms, nom inconnu refusé avant téléchargement, `null` et liste vide, `yarnPath` refusé,
+porte `dependenciesMeta` avec l'option, `package.json` illisible refusé, écart `vcs_url` et option ignorée sous yarn 1 hors
+chapitre). Le chapitre est clos. Statut inchangé : **Proposé**.

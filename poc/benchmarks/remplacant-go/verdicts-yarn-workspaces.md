@@ -83,7 +83,7 @@ rejoué (`147e8945`, 20:20:34Z).
 - **La portée des espaces non retenus écarte le natif de l'oracle gelé** ; aucun banc du rejeu ne la compare à l'oracle (aucun
   verrou du corpus ne passe l'option). Elle est jugée par les tests Go et face à Hermeto (W2).
 
-## Choix de session, à valider
+## Choix de session (validés)
 
 - Retrait de la clé `scripts` de chaque `package.json` de la copie, dans les deux modes (Hermeto : racine et premier niveau, en
   `focus` seulement).
@@ -120,3 +120,9 @@ rejoué (`147e8945`, 20:20:34Z).
   lectures natives non archivées, PURL coupés, phrase fausse sur les projets yarn 3 (refusés alors par la porte des espaces de
   travail, pas par `packageManager`). Second passage d'avant code ([yw-avant-2](resultats/yw-avant-2.txt)) et cadrage corrigé
   avant le commit.
+
+## Validation du propriétaire
+
+Réponse « Je valide » à « Valides-tu ces choix ? » (relevé `date -u` juste après la réponse : 20:53:09Z) : les choix de session
+ci-dessus sont validés, avec leurs conséquences (porte `dependenciesMeta`, `package.json` illisible refusé, écarts laissés hors
+chapitre). Le chapitre yarn 2+ workspaces est clos.
