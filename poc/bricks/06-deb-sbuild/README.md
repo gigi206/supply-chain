@@ -2152,3 +2152,5 @@ Question posée : « Je clos la 06 maintenant, avec la réserve du rejeu de zér
 
 Le passage du deb à Go 1.26.11 de trixie-backports (choix du propriétaire « Deb en Go 1.26 », verbatim, sur la question « Quel chantier ensuite ? ») est mené dans la [brique 07d](../07d-deb-go126/README.md).
 La 06 reste close ; rien de ce README n'est réécrit.
+
+**Additif du 06/12/2026 (2026-12-06T23:29:12Z), auto-amorçage de la brique 16, clos** ([clôture](../16-matrice-complete/auto-amorcage/z-cloture.md)) : les tâches `prefetch-deb` et `construire-builder` en service ont pour image la graine `sbuild-debian13@627a3614` (bundles `0af5fd86` et `4a50d537`, 16/C2) et non plus l'amorce `debian:trixie-20261104-slim`. Dans le rejeu de zéro, l'étape `amorce` de `s1.sh` est remplacée par l'étape `graine` du script frère de la 07d. `s1.sh`, `s2.sh` et `s5.sh` tirent encore l'amorce : rejoués, ils resteraient interdits (doc 04, lignes 137 et 223). Les fichiers signés de `builder/` restent, hors de la liste de la porte.

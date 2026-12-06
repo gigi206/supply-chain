@@ -2333,6 +2333,8 @@ Exclus : `verifier`, `h2_*`, `h3_*`, `flux*`, les étapes `*_sec`, `h5_cilium` (
 | 6 | `s4d3.sh prealables deployer chemins` | Trigger, TriggerTemplate, CronJob `rattrapage-deb` repris ; chemin 2 au même digest |
 | 7 | `s4d3.sh porte`, compteurs adaptés | porte : deb jugé sans violation, sample-app inchangée |
 
+*Additif du 06/12/2026 (2026-12-06T23:29:12Z), auto-amorçage de la brique 16 : depuis `c1342317`, l'étape 1 n'est plus `s1.sh amorce` mais l'étape `graine` du script frère (`07d (graine)`, B1), qui copie la graine `sbuild-debian13@627a3614` sous `plateforme/graines/`. Les commentaires d'en-tête de `rejeu.sh` (lignes 38 et 106) disent encore « S1 amorce » : non modifiés, le banc du branchement comparant ce fichier à HEAD. Clôture : [z-cloture.md](../16-matrice-complete/auto-amorcage/z-cloture.md).*
+
 Exclus : S1 sauf `amorce`, S2, S3, `s4a comparaison`, `s4b provenance`, `s4d prealables`, essais, `provenance` et `comparaison`, S4d2 (`porte` exige l'état d'avant, son effet passe par `cm_porte` en J6), `s4d3 retirer`, S5a, `diag-exec-kata.sh`.
 
 **Modifications de scripts à préparer** (aucune faite) :

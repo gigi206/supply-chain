@@ -135,3 +135,6 @@ auto-amorçage openpgp repetition	2026-12-06T23:02:02Z	openpgp-repetition.sh mes
 auto-amorçage openpgp question 2	2026-12-06T23:07:46Z	lectures après coup ; seconde question posée
 auto-amorçage openpgp accord 2	2026-12-06T23:07:55Z	« Appliquer (Reco.) » (heure lue dans le journal de la session)
 auto-amorçage openpgp résultats	2026-12-06T23:08:42Z	effacer (R-9), rejeu-bloc.sh inséré (781f326d), docs/03, README, q-amorce-trixie, c45, estimation ; OpenPGP 31 min 36 s, cumul 5 h 56 min 5 s
+auto-amorçage Z question	2026-12-06T23:24:34Z	z-cloture.md, z-releve.log, z-epingles.log ; question de clôture posée
+auto-amorçage Z accord	2026-12-06T23:28:22Z	« Clore, réserves (Reco.) » (heure lue dans le journal de la session)
+auto-amorçage Z clôture	2026-12-06T23:29:12Z	doc 04, README 06, 08, 09, docs/03, README 16, q-amorce-trixie, estimation ; Z 11 min 23 s, cumul 6 h 7 min 28 s ; chantier clos

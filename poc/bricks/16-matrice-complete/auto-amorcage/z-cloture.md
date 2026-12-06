@@ -143,6 +143,15 @@ restent interdites.
    `08-trust-plane/resultats/rejeu-go-amont-etat.md`, ligne 308), avec démontage et reconstruction des VM, signatures, écritures
    dans Zot et perte de Loki, de Zot et des VSA ; chaque étape sous son accord.
 
+## Réponse et application
+
+« Clore, réserves (Reco.) », verbatim ; question posée à 2026-12-06T23:24:34Z, réponse reçue à 23:28:22Z. **Chantier
+d'auto-amorçage clos avec les 12 réserves ci-dessus.** Textes appliqués : doc 04 (ligne 223, additif ; ligne 195, renvoi),
+README de la 06 (additif final), de la 08 (additif après le tableau du bloc 06) et de la 09 (additif final), `docs/03` ligne 41,
+README de la 16, `q-amorce-trixie.md`, `estimation.md`, `chrono.tsv`. ADR 0003 relu sans modification. Ni Zot, ni cluster, ni VM.
+
 ## Temps
 
-Segment ouvert à 2026-12-06T23:14:01Z (« on continue ? »).
+Deux segments, la pause entre la question et la réponse étant exclue : de 23:14:01Z à 23:24:34Z (10 min 33 s), puis de 23:28:22Z
+à 23:29:12Z, fin de la consignation (0 min 50 s). Soit **11 min 23 s** pour Z. Cumul du chantier : **6 h 7 min 28 s**, contre 24 h
+estimées et un seuil de 44 h.
