@@ -119,3 +119,28 @@ Réponse « **ssh en lecture** », **2026-12-06T17:30:20Z** (heure lue dans le j
 - **Nettoyage des images par le kubelet** : aucun seuil n'est réglé dans le dépôt (`image-gc-high-threshold` absent) ; le défaut de Kubernetes est 85 %, au-dessus de l'alerte à 80 %. La configuration en service n'est pas lue.
 - **Constat sur la 15 (close)** : son retrait (`bd775aac`) annonce Rook retiré, `/var/lib/rook` vide et 0 objet restant ; il ne parle pas des images du nœud. Les images `amont/ceph/ceph` et `amont/rook/ceph` restent dans containerd sur sc-stockage, et l'espace pris par K5 n'a pas été rendu. La 15 n'est pas réécrite.
 - **Écart** : `sudo -n true` (contrôle de sudo) et `sudo -n test -d` (existence des dossiers) ont tourné sur la VM sans figurer dans la liste montrée au propriétaire. Ce sont des contrôles sans lecture de contenu.
+
+## Retrait des deux images de la 15 sur sc-stockage : préparation à sec
+
+Choix « **Retirer les 2 images** », **2026-12-06T17:37:16Z** (heure lue dans le journal de la session). **Ce choix ne vaut que la préparation** : l'action sur la VM attend un accord nommé sur la liste ci-dessous. Rien n'a tourné.
+
+**Images visées**, digests lus dans les journaux de K3 de la 15 (`15-archive-worm/resultats/k3-relecture.log`, lignes 3 et 5), jamais recopiés à la main par le script :
+- `sc-stockage.poc.test:5000/amont/rook/ceph@sha256:bf09f463…` ;
+- `sc-stockage.poc.test:5000/amont/ceph/ceph@sha256:b2f0255d…`.
+
+**Commandes prévues** (script `disque-images.sh`, écrit après l'accord, commité, relu, puis lancé ; ssh par la forme de `sur()`, clé des scripts, compte `poc`, `sudo -n`, borné à 300 s) :
+1. **Avant, sur l'hôte** : lecture anonyme de Zot (`crane digest`) des deux références par digest : présentes. Arrêt fermé sinon : le retrait doit rester réversible par un nouveau tirage.
+2. **Avant, sur la VM** : `df -B1 /` ; `du -x -s -B1` de `/var/lib/rancher/rke2/agent/containerd` ; `crictl images --digests` (référence, digest, identifiant, taille) ; l'identifiant de chaque image visée est pris **par son digest**, une seule image par digest exigée.
+3. **Contrôle d'usage** : `crictl ps -a -q --image <identifiant>` vide pour chacune (aucun conteneur, en cours ou arrêté, ne l'emploie). Arrêt fermé sinon, rien n'est retiré.
+4. **Retrait** : `crictl rmi <identifiant>`, une fois par image, et rien d'autre.
+5. **Après** : `crictl images --digests` sans les deux digests ; `df` et `du` de containerd relus ; lecture anonyme de Zot : les deux références toujours servies.
+- **Rien d'autre** : aucun fichier lu, aucune autre image touchée, rien sous `/etc/rancher`, aucun redémarrage, aucune action dans le cluster.
+
+**Prédictions**
+- **R1** Les deux références sont servies par Zot avant et après (lecture anonyme).
+- **R2** Aucun conteneur n'emploie les deux images (le retrait de la 15 a supprimé l'espace `rook-ceph`).
+- **R3** `crictl rmi` réussit pour les deux ; les autres images (18) restent.
+- **R4** Place rendue sur `/` entre **1,1 Go** (tailles compressées de `crictl`) et **4,46 Go** (borne mesurée de K5) ; estimation de **2 à 3,5 Go**, confiance basse (couches décompressées). Le ratio du disque passe sous 0,70 si plus de 1,6 Go sont rendus.
+- **R5** La pente ne change pas : ce retrait rend une fois de la place, il ne corrige ni la base Grype ni Loki.
+
+**Retour arrière** : un pod qui demanderait ces images les retirerait de Zot par digest. Aucun ne doit le faire : la 15 est close.

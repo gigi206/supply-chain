@@ -89,3 +89,5 @@ auto-amorçage disque corrections et suite	2026-12-06T17:29:26Z	après la relect
 auto-amorçage disque ssh réponse	2026-12-06T17:30:20Z	« ssh en lecture » (heure lue dans le journal de la session)
 auto-amorçage disque ssh lecture	2026-12-06T17:32:43Z	disque-ssh.sh, HEAD adc9d412 (de 17:32:40Z à 17:32:43Z) : / 0,7507 (31,49 Go) ; zot 7,03 Go, containerd 6,33 Go (Ceph 545 MB, Rook 566 MB), /var/log 3,19 Go, loki 0,87 Go, prometheus 0,08 Go, rook vide ; reste 6,15 Go non attribué ; S1, S3, S4 tenues, S2 en partie
 auto-amorçage disque ssh résultats	2026-12-06T17:33:20Z	disque-predictions.md, estimation
+auto-amorçage disque images réponse	2026-12-06T17:37:16Z	« Retirer les 2 images » (heure lue dans le journal de la session) ; préparation à sec seulement
+auto-amorçage disque images prédictions	2026-12-06T17:37:47Z	disque-predictions.md : commandes du retrait (Zot avant et après, crictl images, ps -a, rmi par identifiant, df et du), R1 à R5
