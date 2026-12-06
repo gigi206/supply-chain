@@ -1,0 +1,68 @@
+# banc/yw_apres.sh corrigé (W7 avec un espace de travail hors de la source inscrit au verrou par yarn, W11 avec son dossier), binaire 5d2d33de (code de 09085efe), Hermeto 0.64.0, yarn 4.18.0, avec réseau
+# début 2026-12-06T19:42:13Z, fin 2026-12-06T19:42:34Z
+== W1, W2 : façade et Hermeto 0.64.0
+-- sans : {"type": "yarn"} : Hermeto code 0, façade code 0 
+   = app 1.0.0  | Hermeto pkg:npm/app@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40f09ac0ddd4d09bd0d134024373c8e2803face463#packages/app | façade pkg:npm/app@1.0.0
+   = is-number 6.0.0  | Hermeto pkg:npm/is-number@6.0.0 | façade pkg:npm/is-number@6.0.0
+   = is-number 7.0.0  | Hermeto pkg:npm/is-number@7.0.0 | façade pkg:npm/is-number@7.0.0
+   = is-odd 3.0.1  | Hermeto pkg:npm/is-odd@3.0.1 | façade pkg:npm/is-odd@3.0.1
+   = left-pad 1.3.0  | Hermeto pkg:npm/left-pad@1.3.0 | façade pkg:npm/left-pad@1.3.0
+   = ms 2.1.3  | Hermeto pkg:npm/ms@2.1.3 | façade pkg:npm/ms@2.1.3
+   = nanoid 5.1.9  | Hermeto pkg:npm/nanoid@5.1.9 | façade pkg:npm/nanoid@5.1.9
+   = root -  | Hermeto pkg:npm/root?vcs_url=git%2Bhttps://example.org/p.git%40f09ac0ddd4d09bd0d134024373c8e2803face463 | façade pkg:npm/root
+   = shared 1.0.0  | Hermeto pkg:npm/shared@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40f09ac0ddd4d09bd0d134024373c8e2803face463#packages/shared | façade pkg:npm/shared@1.0.0
+   = tooling 1.0.0  | Hermeto pkg:npm/tooling@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40f09ac0ddd4d09bd0d134024373c8e2803face463#packages/tooling | façade pkg:npm/tooling@1.0.0
+   = unrelated 1.0.0  | Hermeto pkg:npm/unrelated@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40f09ac0ddd4d09bd0d134024373c8e2803face463#packages/unrelated | façade pkg:npm/unrelated@1.0.0
+   zips façade : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 left-pad-npm-1.3.0 ms-npm-2.1.3 nanoid-npm-5.1.9 
+OK sans : code 0, zips égaux à ceux de Hermeto
+OK sans : aucun canari (exécutions 0, fichiers [])
+   yarn cache: 6 zips equal to yarn.lock, 0 conditional without checksum (archive checked by fetch), 6 archives served
+-- app : {"type": "yarn", "workspaces": ["app"]} : Hermeto code 0, façade code 0 
+   = app 1.0.0  | Hermeto pkg:npm/app@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40133af70a03d22c00d82e65c01c02c1fc8d03d279#packages/app | façade pkg:npm/app@1.0.0
+   = is-number 6.0.0  | Hermeto pkg:npm/is-number@6.0.0 | façade pkg:npm/is-number@6.0.0
+   = is-number 7.0.0  | Hermeto pkg:npm/is-number@7.0.0 | façade pkg:npm/is-number@7.0.0
+   = is-odd 3.0.1  | Hermeto pkg:npm/is-odd@3.0.1 | façade pkg:npm/is-odd@3.0.1
+   = ms 2.1.3 dev | Hermeto pkg:npm/ms@2.1.3 | façade pkg:npm/ms@2.1.3
+   = shared 1.0.0  | Hermeto pkg:npm/shared@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40133af70a03d22c00d82e65c01c02c1fc8d03d279#packages/shared | façade pkg:npm/shared@1.0.0
+   = tooling 1.0.0 dev | Hermeto pkg:npm/tooling@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40133af70a03d22c00d82e65c01c02c1fc8d03d279#packages/tooling | façade pkg:npm/tooling@1.0.0
+   zips façade : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 ms-npm-2.1.3 
+OK app : code 0, zips égaux à ceux de Hermeto
+OK app : aucun canari (exécutions 0, fichiers [])
+   yarn cache: 4 zips equal to yarn.lock, 0 conditional without checksum (archive checked by fetch), 4 archives served
+-- app-shared : {"type": "yarn", "workspaces": ["app", "shared"]} : Hermeto code 0, façade code 0 
+   = app 1.0.0  | Hermeto pkg:npm/app@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40f0ca9986c317768644369f78ed8a92b215adda96#packages/app | façade pkg:npm/app@1.0.0
+   = is-number 6.0.0  | Hermeto pkg:npm/is-number@6.0.0 | façade pkg:npm/is-number@6.0.0
+   = is-number 7.0.0  | Hermeto pkg:npm/is-number@7.0.0 | façade pkg:npm/is-number@7.0.0
+   = is-odd 3.0.1  | Hermeto pkg:npm/is-odd@3.0.1 | façade pkg:npm/is-odd@3.0.1
+   = ms 2.1.3 dev | Hermeto pkg:npm/ms@2.1.3 | façade pkg:npm/ms@2.1.3
+   = shared 1.0.0  | Hermeto pkg:npm/shared@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40f0ca9986c317768644369f78ed8a92b215adda96#packages/shared | façade pkg:npm/shared@1.0.0
+   = tooling 1.0.0 dev | Hermeto pkg:npm/tooling@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40f0ca9986c317768644369f78ed8a92b215adda96#packages/tooling | façade pkg:npm/tooling@1.0.0
+   zips façade : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 ms-npm-2.1.3 
+OK app-shared : code 0, zips égaux à ceux de Hermeto
+OK app-shared : aucun canari (exécutions 0, fichiers [])
+   yarn cache: 4 zips equal to yarn.lock, 0 conditional without checksum (archive checked by fetch), 4 archives served
+== W3 : témoins, yarn 4.18.0 seul (registre public), protections de la façade coupées une à une
+OK témoin focus-sans-retrait : yarn workspaces focus app : 9 canaris (9 attendus)
+OK témoin install-sans-protection : yarn install --immutable : 13 canaris (13 attendus)
+OK témoin focus-retrait : yarn workspaces focus app : 0 canaris (0 attendus)
+== W4 : formes de l'option à la façade
+OK workspaces [] : code 4 (4 attendu), fichiers téléchargés 0 ; package: workspaces must not be an empty list
+OK workspaces "app" : code 4 (4 attendu), fichiers téléchargés 0 ; package: workspaces must be a list
+OK workspaces [3] : code 4 (4 attendu), fichiers téléchargés 0 ; package: unreadable workspaces
+OK workspaces ["-x"] : code 4 (4 attendu), fichiers téléchargés 0 ; input: yarn: workspace name "-x" not in the form of a package name
+OK workspaces ["--all"] : code 4 (4 attendu), fichiers téléchargés 0 ; input: yarn: workspace name "--all" not in the form of a package name
+OK workspaces ["nope"] : code 5 (5 attendu), fichiers téléchargés 0 ; unknown workspace: ['nope']
+OK workspaces null : code 0 (0 attendu), fichiers téléchargés 0 ; 
+== W5 : formes de l'option au natif (closure read)
+   null : code 0  app is-number is-number is-odd left-pad ms nanoid root shared tooling unrelated
+   [] : code 1 REFUSED: package: workspaces must not be an empty list 
+   ["app"] : code 0  app is-number is-number is-odd ms(dev) shared tooling(dev)
+== W6 : construction hors réseau après le prefetch de ["app"]
+   generate-env : code 0 ; 10 lignes
+OK W6 : construction hors réseau code 0 ; isNumber(3): true isOdd(3): true workspace focus works! (node:344774) [DEP0151] DeprecationWarning: No "main" or "export ; canaris de la construction [app-install app-postinstall app-preinstall shared-install shared-postinstall shared-preinstall tooling-install tooling-postinstall tooling-preinstall ]
+== W7 : espace de travail hors de la source, espace de travail en lien symbolique
+   verrou réécrit par yarn : code 0 ; 2 entrée(s) x@workspace:../w7-x
+OK W7 motif : façade code 5 (path outside the sources: '../w7-x') ; natif : path outside the sources: '../w7-x' ; Hermeto code 16 The command "yarn install --mode skip-build" failed
+OK W7 lien : façade code 5 (path outside the sources: 'packages/unrelated') ; natif : path outside the sources: 'packages/unrelated' ; Hermeto code 3 PathOutsideRoot: Path packages/unrelated/package.json/<W>/w7-lien/tmphuvoy4x1.hermeto-source-copy outside <W>/
+== W11 : konflux-build-cli, workspaces ["app"]
+OK W11 : prefetch code 0 ; zips [is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 ms-npm-2.1.3 ] ; canaris [] ; workspaces focus app

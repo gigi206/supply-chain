@@ -7,8 +7,9 @@
 #      (corepack, node), aucun fichier canari ;
 #   B. témoins positifs : yarn seul (registre du banc sur la fermeture de A, sous unshare -rn), une protection coupée à la fois ;
 #      attendu : le canari correspondant se déclenche (sinon le canari de A ne prouve rien) ;
-#   C. portes (refus avant toute exécution de yarn) : greffon, yarnPath, protocole exec:, workspaces ; témoins pour le greffon et
-#      yarnPath : yarn lancé directement avec la clé exécute le code canari.
+#   C. portes (refus avant toute exécution de yarn) : greffon, yarnPath, protocole exec: ; témoins pour le greffon et yarnPath :
+#      yarn lancé directement avec la clé exécute le code canari. La porte des espaces de travail est retirée au chapitre yarn 2+
+#      workspaces (cadrage-yarn-workspaces.md, W8) : les espaces de travail sont servis, leurs scripts jugés par yw_apres.sh.
 # Usage : bash yarn_canaris.sh <binaire closure> <dossier de travail neuf>
 set -u
 W=$2; mkdir -p "$W"; ln -s "$1" "$W/closure"; B=$W/closure   # appelé closure, puis « hermeto » en sous-commande
@@ -81,7 +82,6 @@ r = p / '.yarnrc.yml'; r.write_text(r.read_text() + 'plugins:\n  - path: canari.
 porte yarnPath "(p / 'canari.cjs').write_text(f\"require('fs').writeFileSync('{can}/yarnpath', 'x');\\n\")
 r = p / '.yarnrc.yml'; r.write_text(r.read_text() + 'yarnPath: canari.cjs\n')"
 porte exec "l = p / 'yarn.lock'; t = l.read_text(); l.write_text(t + '\n\"canari@exec:./canari.js\":\n  version: 0.0.0\n  resolution: \"canari@exec:./canari.js#./canari.js::hash=0&locator=x\"\n  languageName: node\n  linkType: hard\n')"
-porte workspaces "import json; f = p / 'package.json'; d = json.loads(f.read_text()); d['workspaces'] = ['packages/*']; f.write_text(json.dumps(d))"
 # témoins des portes : yarn lancé directement avec la clé (aucun réseau nécessaire pour charger greffon ou yarnPath)
 for x in greffon yarnPath; do
   rm -f "$CAN"/*; d=$W/c-$x
@@ -89,7 +89,8 @@ for x in greffon yarnPath; do
   echo "C $x témoin (yarn lancé directement) : canaris : [$(canaris)]"
 done
 
-# scénario yarn_disallowed_protocols de Hermeto (link:, file:, exec:, portal:, patch de fichiers…) : refus avant yarn
+# scénario yarn_disallowed_protocols de Hermeto (yarn 3.6.1 ; link:, file:, exec:, portal:, patch de fichiers…) : refus avant yarn,
+# par la porte packageManager depuis le chapitre yarn 2+ workspaces (avant : par la porte des espaces de travail)
 d=$W/c-hermeto; cp -r "$HOME/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn/scenarios/yarn_disallowed_protocols/in" "$d"
 env -i HOME="$d.maison" PATH="$CP/bin:$NODE:/usr/bin:/bin" COREPACK_HOME="$CP" COREPACK_ENABLE_NETWORK=0 \
   strace -f -qq -s 300 -e trace=execve -o "$d.strace" "$B" hermeto fetch-deps '{"type": "yarn"}' --source "$d" --output "$d.out" > "$d.log" 2>&1
