@@ -125,3 +125,17 @@ ne sont pas touchés (hors de ce dossier). Détail et mesures : [j1-verdicts.md]
 - **Encore ouverts** : les choix de la section 10 de [verdicts-suite.md](verdicts-suite.md) (nom `closure`, format
   `debs.lock.yaml`, `if` et `unless` de rpm en arêtes optionnelles, liste SPDX tirée de l'image cdxgen, Grype et schéma SPDX
   2.3), et « `provided` vaut `build` ».
+
+**Additif du 2026-12-06T22:23:02Z** (heure relevée juste après les réponses) : portée de la réponse aux questions 2 et 6.
+- **Phase** : « Aussi au téléchargement ». La question rappelait que la construction hors réseau utilise déjà les vrais
+  binaires, et que Hermeto ne lance l'outil d'origine au téléchargement que pour gomod, yarn 1, yarn 4 et cargo. Désormais,
+  pour chaque type, le vrai binaire télécharge, puis closure contrôle chaque fichier contre le verrou et écrit le SBOM. On va
+  donc plus loin que Hermeto pour npm, pnpm, pip, uv, bundler et Maven. closure reste un seul binaire, mais chaque
+  gestionnaire doit être présent au prefetch, ce qui pèse sur Q7.
+- **Scripts** : « hermeto applique dejà ce principe, tu peux regarder son travail ». La règle est à lire dans Hermeto 0.64.0 :
+  comment il empêche, type par type, le binaire qu'il lance d'exécuter du code. Elle sera citée en fichier et ligne, sans
+  copier de code GPL.
+- **Suite** : un cadrage, commité avant tout code, avec un tableau par type. Chaque ligne donne la commande de
+  téléchargement, la façon dont les scripts sont bloqués (Hermeto, puis la mesure), ce que closure contrôle encore contre le
+  verrou, et N là où rien n'est mesuré. Le refus d'un type, ou son maintien au téléchargement par closure, se décidera d'après
+  ce tableau. Les chapitres validés restent en place jusque-là.
