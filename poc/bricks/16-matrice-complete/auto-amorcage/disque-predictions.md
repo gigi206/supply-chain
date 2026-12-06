@@ -103,7 +103,7 @@ Réponse « **ssh en lecture** », **2026-12-06T17:30:20Z** (heure lue dans le j
 | N° | Prédiction | Mesure | Verdict |
 |---|---|---|---|
 | S1 | `/var/lib/loki` entre 0,5 et 3 Go | 0,865 Go | tenue |
-| S2 | images de Rook et de Ceph encore présentes, plus de 2 Go | présentes ; 1,11 Go selon `crictl` | **tenue en partie** : présentes, mais sous 2 Go selon `crictl` ; leur place décompressée dans les 6,33 Go de containerd n'est pas séparée |
+| S2 | images de Rook et de Ceph encore présentes, plus de 2 Go | présentes ; 1,11 Go selon `crictl` | **présence tenue, taille non tranchée** (corrigé après la relecture du conseiller, après `515e4193`) : `crictl` donne des tailles compressées, qui ne mesurent pas la place sur disque. Indice : Ceph et Rook font 1,11 Go sur environ 2,2 Go d'images compressées du nœud. Borne haute mesurée de ce qu'un retrait rendrait : les 4,46 Go pris par K5 |
 | S3 | `/var/lib/rook` vide ou absent | vide (4 096 octets) | tenue |
 | S4 | Prometheus environ 0,07 Go ; Zot autour de 8 Go, sous la somme par dépôt | 0,077 Go ; 7,025 Go (somme par dépôt : 8,559 Go) | tenue |
 
@@ -112,3 +112,10 @@ Réponse « **ssh en lecture** », **2026-12-06T17:30:20Z** (heure lue dans le j
 **Conversions refaites avec la taille réelle** : la pente des 18 h vaut environ **0,51 Go** ; la marge sous 0,8 vaut **1,55 Go**, soit 3,06 périodes de 18 h, **environ 55 heures** au même rythme. Toujours une extrapolation.
 
 **Ce qui est nommé** : Zot (7,0 Go, dont la base Grype qui grossit chaque jour), containerd (6,3 Go, dont les images de Rook et de Ceph laissées par la 15), `/var/log` (3,2 Go), Loki (0,9 Go, encore en remplissage). **Aucun remède n'est appliqué** : supprimer des images ou changer une rétention est une action sur la VM.
+
+**Retouches après la relecture du conseiller (après `515e4193`)**
+- **Loki n'explique qu'une partie de la pente.** 0,865 Go depuis le 01/12 vers 17:00Z (premier point de Prometheus, si le rejeu a aussi vidé Loki) : environ 0,17 Go par jour, soit environ 0,13 Go en 18 h (0,19 Go au débit récent, 103,7 contre 72,4 Mo par heure). Le reste de la pente des 18 h vaut 0,507 − 0,217 (Zot) − 0,004 (Prometheus) = 0,286 Go : **0,10 à 0,16 Go en 18 h restent non attribués** (`/var/log`, containerd, reste non lu).
+- **Loki à 30 jours** : au même rythme, environ **5 Go**, pour une marge de 1,55 Go sous l'alerte. C'est une extrapolation, mais c'est le poste qui pèse ; la rétention de 30 jours (D13 de la 19b) est une décision du propriétaire.
+- **Nettoyage des images par le kubelet** : aucun seuil n'est réglé dans le dépôt (`image-gc-high-threshold` absent) ; le défaut de Kubernetes est 85 %, au-dessus de l'alerte à 80 %. La configuration en service n'est pas lue.
+- **Constat sur la 15 (close)** : son retrait (`bd775aac`) annonce Rook retiré, `/var/lib/rook` vide et 0 objet restant ; il ne parle pas des images du nœud. Les images `amont/ceph/ceph` et `amont/rook/ceph` restent dans containerd sur sc-stockage, et l'espace pris par K5 n'a pas été rendu. La 15 n'est pas réécrite.
+- **Écart** : `sudo -n true` (contrôle de sudo) et `sudo -n test -d` (existence des dossiers) ont tourné sur la VM sans figurer dans la liste montrée au propriétaire. Ce sont des contrôles sans lecture de contenu.
