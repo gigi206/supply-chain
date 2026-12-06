@@ -57,9 +57,11 @@ reposer() { # R-1 : liste d'avant reposée ; appelé par le piège EXIT de pose 
     else echo "KO   R-1 autres clés : $e (attendu : $AUTRES)" >&2; return 1; fi
   fi
 }
-# Piège EXIT de pose : retour si la liste est posée sans comparaison conforme. Il remplace celui de politique.sh (ligne 113,
-# effacement de $T/auth et $W/refus.out) : ni juger ni passage ne créent ces fichiers (seules les étapes de politique.sh qui
-# appellent auth_zot, lignes 131 et 248), il n'y a donc rien à effacer ici.
+# Piège EXIT de pose : retour si la liste est posée sans comparaison conforme. Il est posé dans le sous-shell du tube de
+# journalisation (boucle du bas) ; celui de politique.sh (ligne 113, effacement de $T/auth et $W/refus.out) reste actif dans le
+# shell parent. Ni juger ni passage ne créent $T/auth (seules les étapes de politique.sh qui appellent auth_zot, lignes 131 et 248).
+# Banc du squelette : pose-banc.sh (B-1, B-2). Un SIGKILL n'exécute aucun piège : si le journal de pose n'a ni « liste posée » ni
+# « RETOUR fait », lancer l'étape retour.
 retour_auto() {
   local rc=$?
   trap - EXIT
@@ -74,7 +76,7 @@ retour_auto() {
 }
 
 etape_temoin() {
-  local c v
+  local c v nom
   accord
   attendu "T-1 liste du dépôt : modifications hors commit" "$(git -C "$repo" status --porcelain -- "$L" | wc -l)" 0
   attendu "T-1 liste du dépôt : empreinte" "$(empreinte < "$L")" "$APRES_ATTENDU"
@@ -90,12 +92,14 @@ etape_temoin() {
   attendu "T-2 PipelineRuns en cours dans builds" "$(pipelineruns)" 0
   v=$(passage "$(date -u +%Y-%m-%dT%H:%M:%SZ)"); echo "passage d'horodatage $v"
   echo "## Job témoin sur $DEB, liste en service"
-  v=$(juger 16-pose-temoin "$REG/$DEB" policy.yaml porte "$SRC" "$REG/$DEPOT_BUNDLES"); echo "$v"
+  nom=16-pose-temoin-$(date -u +%H%M%S)   # nom neuf à chaque passage : juger supprime d'abord un Job du même nom
+  find "$T" -maxdepth 1 \( -name temoin.verdict -o -name temoin.nom \) -delete
+  v=$(juger "$nom" "$REG/$DEB" policy.yaml porte "$SRC" "$REG/$DEPOT_BUNDLES"); echo "$v"
   [ "$(champ "$v" 1)" = VERDICT ] || { echo "KO   T-3 Job témoin sans verdict : arrêt avant le patch" >&2; exit 1; }
-  printf '%s\n' "$v" > "$T/temoin.verdict"
   attendu "T-3 témoin : succès, violations, avertissements" "$(champ "$v" 3)|$(champ "$v" 4)|$(champ "$v" 5)" "true||trusted_task.tagged"
-  attendu "T-4 témoin : règles porte.* parmi les succès" "$(regles "$T/porte-16-pose-temoin.json")" \
+  attendu "T-4 témoin : règles porte.* parmi les succès" "$(regles "$T/porte-$nom.json")" \
     porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+  printf '%s\n' "$v" > "$T/temoin.verdict"; echo "$nom" > "$T/temoin.nom"   # seulement après T-3 et T-4 : garde de pose
   mesure "T-5 témoin : horodatage, enveloppes toutes couvertes ($(champ "$v" 8 | cut -d' ' -f1))" "$(champ "$v" 7)|$(toutes "$(champ "$v" 8)")" "ok|toutes"
   mesure "T-6 témoin : VSA" "$(champ "$v" 9)" ok
   mesure "T-7 témoin : scan" "$(champ "$v" 11)" ok
@@ -103,10 +107,11 @@ etape_temoin() {
 }
 
 etape_pose() {
-  local v t p
+  local v t p nt nom
   accord
-  [ -s "$T/temoin.verdict" ] || { echo "KO   verdict du témoin absent (étape temoin d'abord)" >&2; exit 1; }
-  t=$(cat "$T/temoin.verdict")
+  [ -s "$T/temoin.verdict" ] && [ -s "$T/temoin.nom" ] || { echo "KO   témoin conforme absent (étape temoin d'abord)" >&2; exit 1; }
+  t=$(cat "$T/temoin.verdict"); nt=$(cat "$T/temoin.nom")
+  attendu "J0 témoin $nt : succès, violations, avertissements" "$(champ "$t" 3)|$(champ "$t" 4)|$(champ "$t" 5)" "true||trusted_task.tagged"
   attendu "J0 liste d'avant sauvée" "$(empreinte < "$T/taches-avant.yml")" "$AVANT_ATTENDU"
   attendu "J0 taches.yml du cluster, avant le patch" "$(cm_taches | empreinte)" "$AVANT_ATTENDU"
   attendu "J0 liste du dépôt" "$(empreinte < "$L")" "$APRES_ATTENDU"
@@ -122,10 +127,11 @@ etape_pose() {
   attendu "J0 PipelineRuns en cours dans builds" "$(pipelineruns)" 0
   v=$(passage "$(date -u +%Y-%m-%dT%H:%M:%SZ)"); echo "passage d'horodatage $v"
   echo "## Job d'après sur $DEB, liste posée"
-  v=$(juger 16-pose-apres "$REG/$DEB" policy.yaml porte "$SRC" "$REG/$DEPOT_BUNDLES"); echo "$v"
+  nom=16-pose-apres-$(date -u +%H%M%S)
+  v=$(juger "$nom" "$REG/$DEB" policy.yaml porte "$SRC" "$REG/$DEPOT_BUNDLES"); echo "$v"
   [ "$(champ "$v" 1)" = VERDICT ] || { echo "KO   Job d'après sans verdict" >&2; exit 1; }
   mesure "J-1 après = témoin : succès, violations, avertissements" "$(champ "$v" 3)|$(champ "$v" 4)|$(champ "$v" 5)" "$(champ "$t" 3)|$(champ "$t" 4)|$(champ "$t" 5)"
-  mesure "J-2 après = témoin : règles porte.* parmi les succès" "$(regles "$T/porte-16-pose-apres.json")" "$(regles "$T/porte-16-pose-temoin.json")"
+  mesure "J-2 après = témoin : règles porte.* parmi les succès" "$(regles "$T/porte-$nom.json")" "$(regles "$T/porte-$nt.json")"
   [ "$ECARTS" = 0 ] || { echo "KO   écarts J-1/J-2 : $ECARTS" >&2; exit 1; }
   if [ "$(champ "$v" 7)|$(toutes "$(champ "$v" 8)")|$(champ "$v" 9)|$(champ "$v" 11)" = "$(champ "$t" 7)|$(toutes "$(champ "$t" 8)")|$(champ "$t" 9)|$(champ "$t" 11)" ]; then
     echo "OK   J-3 après = témoin : horodatage, VSA, scan : $(champ "$v" 7)|$(toutes "$(champ "$v" 8)")|$(champ "$v" 9)|$(champ "$v" 11)"
@@ -163,8 +169,10 @@ for e in "$@"; do
   j=$h/pose-$e.log
   [ ! -e "$j" ] || { echo "KO   journal existant ${j##*/} : le renommer en -passageN d'abord" >&2; exit 1; }
   case $e in
-    temoin|pose|grafana|retour) { echo "# pose.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
-      | sed -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | sed "s#$HOME#~#g" | tee "$j"
+    temoin|pose|grafana|retour)
+      set +e   # la ligne « # fin » est écrite même si l'étape échoue (pose-banc.sh, B-1)
+      { set -e; echo "# pose.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), journal ${j##*/}"; "etape_$e"; } 2>&1 \
+        | sed -u -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | sed -u "s#$HOME#~#g" | tee "$j"
       rc=${PIPESTATUS[0]}; echo "# fin $(date -u +%FT%TZ), code $rc" | tee -a "$j"; [ "$rc" = 0 ] || exit 1 ;;
     *) echo "étape inconnue : $e" >&2; exit 2 ;;
   esac
