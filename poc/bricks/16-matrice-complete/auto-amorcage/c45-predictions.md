@@ -212,6 +212,29 @@ L'accord couvre ce qui est listé plus haut : le banc en passage 3 sans OpenPGP,
 
 Ne sont pas confrontés : le parallélisme de `prefetch` et `preparer`, ainsi que le nœud (E1). Ils ne dépendent pas des tâches changées, seulement de la forme de la pipeline, inchangée hors épingles.
 
+## Application (accord « Appliquer (Reco.) », 21:25:45Z)
+
+| N° | Résultat |
+|---|---|
+| X-1 | banc, passage 3 ([`c45-banc-passage3.log`](c45-banc-passage3.log), de 21:33:40Z à 21:33:48Z) : **29 OK, 0 KO**, conforme ; variantes gardées (`rejeu-bloc.sh` `4b245331…`, `rejeu.sh` `9d27125a…`) |
+| X-2, X-3 | `ecrire`, passage 1 ([`c45-appliquer-ecrire-passage1.log`](c45-appliquer-ecrire-passage1.log), 21:33:55Z) : arrêt sur un KO de forme. Le mode du disque (775 pour `rejeu.sh`, antérieur) était comparé au mode de git, qui ne garde que le bit d'exécution. Les trois fichiers ont été rendus à HEAD. **Écart** : ce retour s'est fait par `git checkout` sous `umask 077`, qui les a mis en 700 et 600. Modes rétablis à la main : 755 et 775, lus avant le passage ; 664 pour `porte_test.rego`, inféré de `porte.rego` et de `taches.yml`. Le script a été corrigé (bit d'exécution comparé, retour par `git show`) |
+| X-2, X-3 | `ecrire`, passage 2 ([`c45-appliquer-ecrire.log`](c45-appliquer-ecrire.log), 21:34:41Z) : 18 OK ; contrôles sur copies avant l'écriture (`ec opa test` 39/39), puis copie, modes gardés, `shellcheck` en place sans avis. Liste commentée recopiée par la session (`8951cb81…`, mode 664). `controler` ([`c45-appliquer-controler.log`](c45-appliquer-controler.log), 21:34:53Z) : 11 OK ; liste hors commentaires égale à la variante, **`ec opa test` sur les fichiers du dépôt : 39/39** ; variantes gardées effacées |
+| — | commit `c1342317` : `taches.yml`, `porte_test.rego`, `rejeu-bloc.sh`, `rejeu.sh` |
+| X-4 | banc du script frère, passage 6 (`08-trust-plane/resultats/rejeu-go-amont-bloc-banc-6.log`, 21:35:21Z) : **27 OK, 4 KO, tous prédits** (B2, F1, O2 « 1 5 », G2). `entree` jouée sous le TAG `banc-bloc-6` sans KO, graine contrôlée. La nature de l'écart de B2 et F1 (le bundle seul) est attendue par lecture, mais n'est pas mesurée : le banc ne garde pas les rendus |
+| X-5 | banc du branchement, passage 3 (`rejeu-go-amont-branchement-banc-3.log`, 21:35:25Z) : **42 OK, 4 KO, tous prédits** (Z3 29, Z4 21, N3 21/21, R9-3 29/29) |
+
+**État** : le dépôt fait confiance à `prefetch-deb@0af5fd86` et `construire-builder@4a50d537`, dont l'image est la graine, et plus à `4dac0609` ni `ee7e49ac`, dont l'image est l'amorce. Le rejeu restaure la graine au lieu de copier l'amorce depuis docker.io. **Rien n'est posé** : la ConfigMap de la porte garde l'ancienne liste, et le deb en service y reste admis (M-4). Le second passage d'OpenPGP vérifie encore dans l'amorce, tirée du cache de l'hôte.
+
+**Réserves** :
+- relancés, `s4b.sh` (`etape_taches_deb`), les `prealables` de `pipeline-go.sh`, `fermeture-go.sh` et `porte-go*.sh` (`poser`) refuseraient. Aucun n'est dans le rejeu ;
+- B7 et B8 n'ont jamais été joués tels quels avec les nouvelles pipelines (E1 non confronté) ;
+- les bancs existants gardent leurs attendus d'avant : leurs KO prédits sont documentés ici, sans retouche de ces bancs.
+
+**Suivant**, chacun avec ses accords :
+- la **pose** dans la ConfigMap, avec le Job de la porte sur le deb en service et le retour arrière par la liste d'avant ;
+- **OpenPGP** : corriger les noms en `./` dans la variante, prédire `repetition`, la jouer sous accord, puis faire le second commit ;
+- ensuite Z.
+
 ## Temps
 
-Compté depuis 20:48:23Z, en segments, comme pour les jalons précédents. Arrêté à la question, plus bas.
+Compté en deux segments, la pause entre la question et la réponse étant exclue : de 20:48:23Z à 21:24:04Z (35 min 41 s), puis de 21:25:45Z à la fin de la consignation, 21:36:02Z (10 min 17 s). Soit **45 min 58 s** pour le banc et l'application de C4 et C5. La pose et OpenPGP restent à compter.

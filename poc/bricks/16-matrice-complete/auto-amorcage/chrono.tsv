@@ -115,3 +115,9 @@ auto-amorçage C4+C5 prédictions	2026-12-06T20:57:11Z	c45-predictions.md (ada04
 auto-amorçage C4+C5 script	2026-12-06T21:03:02Z	c45-banc.sh écrit (4f568fd1), relu par le conseiller, retouché (4ea21c7c, 21:14:36Z) avant tout lancement ; 31 mesures prédites
 auto-amorçage C4+C5 banc passage 1	2026-12-06T21:14:49Z	c45-banc.sh, HEAD 4ea21c7c (de 21:14:40Z à 21:14:49Z) : 29 OK, 2 KO de forme du banc (T-3 en double, O-1 commentaire)
 auto-amorçage C4+C5 banc passage 2	2026-12-06T21:15:34Z	c45-banc.sh, HEAD 8d6bba0a (de 21:15:25Z à 21:15:34Z) : 31 OK, 0 KO
+auto-amorçage C4+C5 question	2026-12-06T21:24:04Z	question d'application posée (heure lue dans le journal de la session)
+auto-amorçage C4+C5 accord	2026-12-06T21:25:45Z	« Appliquer (Reco.) » (heure lue dans le journal de la session)
+auto-amorçage C4+C5 banc passage 3	2026-12-06T21:33:48Z	c45-banc.sh OPENPGP=0 GARDER=1, HEAD 630638ba (de 21:33:40Z à 21:33:48Z) : 29 OK, 0 KO
+auto-amorçage C4+C5 application	2026-12-06T21:34:53Z	c45-appliquer.sh ecrire (passage 1 arrêté sur un KO de forme, modes rétablis ; passage 2 18 OK) et controler (11 OK, ec opa test 39/39) ; commit c1342317
+auto-amorçage C4+C5 bancs existants	2026-12-06T21:35:36Z	banc frère passage 6 (27 OK, 4 KO prédits), branchement passage 3 (42 OK, 4 KO prédits)
+auto-amorçage C4+C5 résultats	2026-12-06T21:36:02Z	c45-predictions.md (application), docs/03 ligne 41, README, cadrage, estimation ; C4+C5 45 min 58 s, cumul 5 h 6 min 1 s
