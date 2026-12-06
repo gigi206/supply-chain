@@ -461,3 +461,17 @@ l'option. Rejeu final 24 sans KO sur `147e8945` (binaire `4050f73d`). Verdicts :
 des scripts de la copie, forme des noms, nom inconnu refusé avant téléchargement, `null` et liste vide, `yarnPath` refusé,
 porte `dependenciesMeta` avec l'option, `package.json` illisible refusé, écart `vcs_url` et option ignorée sous yarn 1 hors
 chapitre). Le chapitre est clos. Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-06T21:43:33Z : questions 2, 3 et 5 à 8 de l'état en vigueur
+
+Réponses du propriétaire, relevées à 21:43:33Z. Le détail et les mots cités sont dans l'additif du même nom de
+`poc/benchmarks/remplacant-go/etat-en-vigueur.md`.
+- **Q5 et Q8** : tranchées comme elles s'appliquent (tous les formats et le repli `closure-1.0` ; refus sans empreinte forte,
+  sauf complément relu).
+- **Q7** (qui construit l'image) : laissée ouverte.
+- **Q3** : l'outil écrit lui-même ses SBOM ; syft, cdxgen ou un autre outil peuvent servir à **vérifier** le résultat.
+- **Q2 et Q6** : l'état proposé n'est pas confirmé. Le propriétaire veut « utiliser les vrais binaires d'origine », sans « me
+  substitué au binaire d'origine », et sans faire exécuter de « script de fetch » par ces binaires. **La portée reste à
+  préciser** (phase visée, sens de « script »). Aucune règle ni aucun code ne change d'ici là.
+
+Statut inchangé : **Proposé**.

@@ -103,3 +103,25 @@ rejoué en un nouveau relevé numéroté, et les journaux qui recopient du code 
 git), sans retouche à la main. Historique : « Laisser l'historique », aucune réécriture ; le commit `a7e669a2` garde ces
 journaux dans l'historique de la branche. Les journaux `hermeto-releve-*` des fermetures, déjà poussés sur `claude/argo-l3`,
 ne sont pas touchés (hors de ce dossier). Détail et mesures : [j1-verdicts.md](j1-verdicts.md), section Licence des journaux.
+
+**Additif du 2026-12-06T21:43:33Z** (heure relevée juste après les réponses) : réponses du propriétaire aux questions 2, 3 et
+5 à 8. Chaque question rappelait l'état en vigueur et proposait de le confirmer.
+- **Q5 et Q8** : « Confirmer les deux ». Q5 est tranchée : les deux. Tous les formats de l'oracle sont lus, plus rpm et deb,
+  avec le repli generic `closure-1.0` (purl, version, cpe, license, scope `dev` ou `build`, chacun en option). Q8 est tranchée :
+  une entrée sans empreinte forte est refusée, sauf si un complément relu (`closure-supplement.json`) en donne une. Ce
+  complément, proposé par `closure propose`, repose sur la confiance au premier usage, et le dit.
+- **Q7** : « Laisser ouverte ». La question reste ouverte jusqu'à la revue de l'ADR 0009 pour « Accepté ».
+- **Q3** : tranchée, en ces mots : « tu peux utiliser ce que tu veux. Le but ici est de les écrire toi même. Tu peux utiliser
+  syft, cdxgen ou autre ou toi meme pour vérifier le résultat produit. Le but est de générer un sbom parfait et aucun outil ne
+  sait le faire propremet actuellement ». L'outil écrit donc lui-même ses SBOM, et tout outil peut servir à vérifier le
+  résultat. Que les autres outils ne savent pas écrire ces SBOM proprement est l'avis du propriétaire, pas une mesure. Aucune
+  comparaison n'est encore lancée, et Grype attend toujours l'accord pour le téléchargement de sa base.
+- **Q2 et Q6** : l'état proposé (« même résultat, closure ne lance que git, sauf yarn 2+ dans la façade ») n'est **pas
+  confirmé**. Réponse : « on s'est mal compris, je veux utiliser les vrais binaires d'origine pour être fiable, je ne veux en
+  aucun cas me substitué au binaire d'origine. Et il ne faut pas faire exécuter de script de fetch comme le fait hermeto appelé
+  par les binaires d'origine car il y aurait un risque ». **La portée reste à préciser**, par une question posée juste après :
+  quelle phase est visée, et ce que couvre « script ». Tant qu'elle n'est pas précisée, aucune règle ni aucun code ne change,
+  et les chapitres déjà validés restent tels quels.
+- **Encore ouverts** : les choix de la section 10 de [verdicts-suite.md](verdicts-suite.md) (nom `closure`, format
+  `debs.lock.yaml`, `if` et `unless` de rpm en arêtes optionnelles, liste SPDX tirée de l'image cdxgen, Grype et schéma SPDX
+  2.3), et « `provided` vaut `build` ».
