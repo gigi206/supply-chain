@@ -96,3 +96,6 @@ auto-amorçage disque images retrait	2026-12-06T17:50:51Z	disque-images.sh, HEAD
 auto-amorçage disque images résultats	2026-12-06T17:51:18Z	disque-predictions.md, note au README de la 15, docs/03 ligne 41, estimation
 auto-amorçage C6 prédictions	2026-12-06T19:41:00Z	c6-predictions.md : C6-1 à C6-20 et branches d'échec, à sec, avant la question (un PipelineRun c6-16-fermeture-1, fermeture attendue e47f8719)
 auto-amorçage C6 prédictions retouchées	2026-12-06T19:44:48Z	c6-predictions.md après la relecture du conseiller (après b3a1728a) : PVC et pods de Tekton dans la liste, précédent du pod nu de V, horodatage automatique (C6-20), KPI réduits à ce qui est lu
+auto-amorçage C6 question	2026-12-06T19:45:03Z	question de lancement de C6 posée (heure lue dans le journal de la session)
+auto-amorçage C6 accord	2026-12-06T19:46:07Z	« Lancer C6 (Reco.) » (heure lue dans le journal de la session)
+auto-amorçage C6 script	2026-12-06T19:49:53Z	c6-fermeture.sh écrit après l'accord, avant la relecture du conseiller et tout lancement
