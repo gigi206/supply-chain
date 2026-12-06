@@ -288,6 +288,7 @@ etape_bundles() {
   [ "$av" != illisible ] || { echo "KO   Loki illisible avant les poussées" >&2; exit 1; }
   dav=$(disque); echo "C3-20 disque avant : $dav (après C2 : /=0.7336, relevé sans prédiction)"
   case $dav in illisible|aucune) echo "KO   disque illisible avant les poussées" >&2; exit 1 ;; esac
+  [ "$ECARTS" = 0 ] || { echo "KO   $ECARTS écart(s) mesuré(s) avant les poussées : arrêt fermé, décision du propriétaire" >&2; exit 1; }
   echo "## poussées par poc-ecriture (TZ=$TZ)"
   (umask 077 && mkdir -p "$T/auth/docker")
   auth_zot "$T/auth/docker/config.json"
