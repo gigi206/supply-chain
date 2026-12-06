@@ -69,6 +69,7 @@ Mesures du 2026-12-05 (`date -u`). Cadrage, additifs et prédictions : [cadrage-
 - **Annotation de la façade** : un PURL déclaré `pkg:npm/…` donne `hermeto:backend:npm`. Un `pkg:rpm` déclaré serait traité comme
   rpm pour les arêtes seulement (`isRPM`, lu) ; un artefact generic n'en a pas.
 - **C2, C6, C8** (annotation `x-maven` des artefacts maven, clé `lockfile`, `auth`) : inchangés, hors chapitre.
+  *Note du 2026-12-06 :* C2 et C6 traités au chapitre C6 + C2 ([verdicts-c6-c2.md](verdicts-c6-c2.md)) ; C8 reste ouvert.
 
 ## Choix de session, validés par le propriétaire
 

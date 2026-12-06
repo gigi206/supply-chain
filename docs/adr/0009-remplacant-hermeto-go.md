@@ -400,3 +400,26 @@ Détail : [cadrage-c14.md](../../poc/benchmarks/remplacant-go/cadrage-c14.md) et
 *Validation du 2026-12-05 (relevée à 23:22:56Z)* : les choix de session du chapitre C14 sont validés (adresse partagée
 refusée sur tous les paquets generic, vrai doublon admis en natif, caractère de contrôle refusé après téléchargement,
 `closure read` sans le chemin). C14 est clos. Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-06 : chapitre C6 + C2, clé `lockfile` et annotation du backend
+
+**Décisions du propriétaire** :
+- « C6 + C2 (Recommandé) », en réponse à « Quel chapitre du remplaçant closure ouvrir maintenant ? » (relevé à 16:34:01Z) ;
+- « SPDX + CycloneDX » pour le périmètre de C2 (relevé à 16:50:38Z).
+
+**Effet** :
+- **Clé `lockfile`** d'un paquet generic : suivie par le natif et la façade. Chemin relatif au dossier du paquet, en segments
+  simples, qui doit y rester une fois les liens suivis (comme Hermeto), fichier régulier ; `null` vaut la valeur par défaut.
+  Avant, le natif lisait `artifacts.lock.yaml` quelle que soit la clé (code 0 sur le mauvais verrou), et la façade refusait
+  (code 8).
+- **Annotation du backend** dans le `bom.json` de la façade : celle du backend d'origine (`pnpm`, `yarn`, `yarn-classic`,
+  `generic` pour les maven d'`artifacts.lock.yaml`, `experimental:x-maven`…), une par backend, en SPDX et dans un bloc
+  `annotations` du CycloneDX, comme Hermeto. Avant, elle était tirée du type de PURL, en SPDX seulement.
+
+**Écarts** : avec Hermeto, un chemin absolu est refusé (Hermeto le prend tel quel, même hors de la source), l'annotateur
+CycloneDX est closure et non l'organisation de Hermeto, et is-number donné par npm et pnpm reste deux composants. Avec
+l'oracle, qui ignore la clé, le natif la suit. Les octets natifs sont inchangés (mesuré). Le rejeu final 22 est sans KO.
+
+Détail : [cadrage-c6-c2.md](../../poc/benchmarks/remplacant-go/cadrage-c6-c2.md) et
+[verdicts-c6-c2.md](../../poc/benchmarks/remplacant-go/verdicts-c6-c2.md). Choix de session à valider. Statut inchangé :
+**Proposé**.
