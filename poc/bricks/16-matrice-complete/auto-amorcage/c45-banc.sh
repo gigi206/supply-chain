@@ -125,7 +125,7 @@ egal "T-1 ec opa check (variante, tests retouchés)" "$( (cd "$B/var2" && ec opa
 nt=$(grep -c '^test_' "$P08/porte_test.rego")
 essai() { # dossier : PASS/total et tests en échec
   (cd "$1" && ec opa test -v policy porte.rego porte_test.rego taches.yml) > "$1/test.out" 2>&1
-  echo "$(grep -cE '^data\.porte_test\.test_[a-z0-9_]*: PASS' "$1/test.out")/$nt $(grep -oE '^data\.porte_test\.test_[a-z0-9_]*: (FAIL|ERROR)' "$1/test.out" | sed 's/^data\.porte_test\.//; s/: .*//' | sort | paste -sd' ' -)"
+  echo "$(grep -cE '^data\.porte_test\.test_[a-z0-9_]*: PASS' "$1/test.out")/$nt $(grep -oE '^data\.porte_test\.test_[a-z0-9_]*: (FAIL|ERROR)' "$1/test.out" | sed 's/^data\.porte_test\.//; s/: .*//' | sort -u | paste -sd' ' -)"   # sort -u : ec écrit deux fois un test en échec (passage 1)
 }
 egal "T-2 liste et tests de HEAD" "$(essai "$B/head")" "39/39 "
 egal "T-3 liste variante, tests de HEAD" "$(essai "$B/var")" "38/39 test_deb_accepte"
@@ -378,7 +378,8 @@ egal "G-3 relecture indépendante : graine ; .sig ; .att" \
 zj_fermer; echo "Zot jetable arrêté"
 
 echo "## O  variante d'OpenPGP (statique)"
-( set -e; h=$b/07d-deb-go126; TD=$B/td; RB=$B/rb-o; GRAINE_OCI=$G; variante_openpgp )   # set -e, comme rejeu-bloc.sh > "$B/o-var.out" 2>&1; rc=$?
+# set -e, comme rejeu-bloc.sh (commentaire placé en fin de ligne au passage 1 : redirection et rc=$? perdues)
+( set -e; h=$b/07d-deb-go126; TD=$B/td; RB=$B/rb-o; GRAINE_OCI=$G; variante_openpgp ) > "$B/o-var.out" 2>&1; rc=$?
 sed 's/^/  /' "$B/o-var.out"
 V=$B/td/variantes/openpgp-go-4.sh
 egal "O-1 remplacements de variante_openpgp : code ; lignes KO" "$rc $(grep -c '^KO' "$B/o-var.out")" "0 0"

@@ -1,0 +1,96 @@
+# c45-banc.sh, 2026-12-06T21:14:40Z, dépôt 4ea21c7c, script 2434262f5613d894
+ec v0.10.42 ; bibliothèque ebd3fbd270297c15f590f4023360465ffb41d4fe ; tkn 0.46.2 ; oras 1.3.6
+## valeurs lues dans les fichiers
+  PD=sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+  CB=sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+  PIB=sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+  PIF=sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f
+  GRAINE=sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  RACINE_G=999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+  O_PD=sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+  O_CB=sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+  O_PIB=sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+  O_PIF=sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+  DEB_M=7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392
+  A_PD=06-deb-sbuild/builder/prefetch-deb.signee.yaml|tekton/tasks/prefetch-deb|1cd6c3b789543f435fd39ab42e2d53469739c08dec2afbe3833731e1101d1811|sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5|07d
+  A_CB=07d-deb-go126/builder/construire-builder.signee.yaml|tekton/tasks/construire-builder|069453d3b7e7f3bd15d34206603a6d0c2e1edca41c49313abcdaa7d97cf0426a|sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed|07d
+  A_PIB=07d-deb-go126/builder/builder-sbuild.signee.yaml|tekton/pipelines/builder-sbuild|afa2bf5e1a2469fa770b8c7dbf8624f689488edf3dedcfcae566fa5bfee31145|sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8|07d
+  A_PIF=07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml|tekton/pipelines/prefetch-deb-sample-app|1e02bc0b44de1faad476bd8f1863291cb8e50c710027e21b573699da6f6a4b1f|sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd|07d
+## A  entrées
+OK   A-1 fichiers égaux à HEAD : 6
+OK   A-2 une seule valeur pour chaque digest de C2 et C3 : 1 1 1 1
+OK   A-2 préfixes : 0af5fd86 4a50d537 4e91e6d9 5cdee245
+OK   A-3 tkn verify des 4 fichiers de C2 et C3 (taches.pub) : 4
+## V  variante de la liste
+OK   V-1 lignes retirées, ajoutées ; références ; anciens digests : 2 2 ; 21 ; 0
+  sha256 de la variante de la liste : 0c878e50ac832b2ff07c2dc288a2a456dc59698435fb520f8e3296af398e8bc5
+## T  ec opa test (bibliothèque du commit de la porte, sans ses tests)
+  porte_test.rego : lignes changées 1 ; sha256 de la variante 908ceae63233d14a5c0ab99a4afe00d39d9d9b26aeb9c6c8f01c80517d54c5d8
+OK   T-1 ec opa check (variante, tests retouchés) : OK
+OK   T-2 liste et tests de HEAD : 39/39 
+KO   T-3 liste variante, tests de HEAD : 38/39 test_deb_accepte test_deb_accepte (attendu : 38/39 test_deb_accepte)
+OK   T-4 liste variante, tests retouchés : 39/39 
+## M  cas mixte (fichier du banc, paquet porte_test, hors du dépôt)
+  liste variante : m1_deux_anciennes_et_la_nouvelle PASS
+  liste variante : m2_nouvelle_en_premier PASS
+  liste variante : m3_anciennes_seules_refusees PASS
+  liste variante : m4_anciennes_seules_admises FAIL
+  liste variante : FAIL
+  liste de HEAD  : m1_deux_anciennes_et_la_nouvelle PASS
+  liste de HEAD  : m2_nouvelle_en_premier PASS
+  liste de HEAD  : m3_anciennes_seules_refusees FAIL
+  liste de HEAD  : FAIL
+  liste de HEAD  : m4_anciennes_seules_admises PASS
+OK   M-1 variante : deux anciennes et la nouvelle : PASS
+OK   M-2 variante : nouvelle en premier : PASS
+OK   M-3 témoin, variante : anciennes seules refusées : PASS
+OK   M-4 témoin, HEAD : anciennes seules admises : PASS
+## P  tâches des provenances archivées dans la variante de la liste
+  construire-deb sha256:fc29f22135579b10
+  preparer-deb sha256:588617b8382513c3aa
+  publier-image sha256:d21931f3807b4306a
+OK   P-1 deb 17cc214b : 3/3
+  prefetch-deb sha256:0af5fd8641265ca539
+  publier-fermeture sha256:7fa92ad3e4adb
+OK   P-2 provenance de C6 (après) : 2/2
+  construire-builder sha256:4a50d53749f5
+  prefetch-deb sha256:0af5fd8641265ca539
+  preparer-builder sha256:b4635986e675e0
+  publier-image sha256:d21931f3807b4306a
+OK   P-3 provenance de R (après) : 4/4
+## R  variante du script frère et de rejeu.sh
+opérations au compte : 18
+OK   R-1 variantes de rejeu-bloc.sh et rejeu.sh : remplacements comptés (code) : 0
+  sha256 : rejeu-bloc.sh a83ab995bab1f017 ; rejeu.sh b7fc8a7b3290a5cd ; diff rejeu-bloc.sh 11 61 ; rejeu.sh 1 1
+OK   R-2 bash -n (rejeu-bloc.sh, rejeu.sh) ; avis de shellcheck HEAD, variante : 0 0 ; 0 0
+fonctions et constantes de la variante chargées : 8 fonctions
+OK   R-3 références des 8 fichiers des tables F_* : anciens digests cités : 0
+OK   R-4 tâches de F_TACHES dans la variante de la liste : 4/4
+  OK   références citées avant d'être produites : 0
+OK   R-5 ordre_references de la variante (code) : 0
+       F_TACHES : prefetch-deb.signee.yaml cite plateforme/graines/sbuild-debian13@sha256:627a3614, produit après
+       F_TACHES : construire-builder.signee.yaml cite plateforme/graines/sbuild-debian13@sha256:627a3614, produit après
+  KO   références citées avant d'être produites : 2 (attendu : 0)
+OK   R-6 témoin sans la graine : code ; références citées avant d'être produites : 1 2
+OK   R-7 options d'oras cp : C1 (copie) ; étape graine : --from-oci-layout --to-ca-file --to-registry-config ; --from-oci-layout --to-ca-file --to-registry-config
+  options de C1 : --from-oci-layout --to-ca-file --to-registry-config ; commandes d'oras : C1 2 ; étape graine 2
+## G  graine : disposition, puis étape graine vers un Zot jetable local
+OK   G-1 disposition : code ; couches ; couche racine : 0 2 sha256:999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+  OK   graine : couches ; couche racine (disposition de G1) : 2 sha256:999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+  OK   graine relue (anonyme) : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  OK   .sig relue (anonyme) : sha256:c940f8099b2b3159b4eac938e184335e3610afac304a90534ce9ec0a46fb2467
+  OK   .att relue (anonyme) : sha256:dd970e4bb84fb295c88535d54574e02748ba75cbcc3299a3c10eff4ed98f80f8
+OK   G-2 étape graine vers le Zot jetable : code ; lignes OK : 0 4
+OK   G-3 relecture indépendante : graine ; .sig ; .att : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e sha256:c940f8099b2b3159b4eac938e184335e3610afac304a90534ce9ec0a46fb2467 sha256:dd970e4bb84fb295c88535d54574e02748ba75cbcc3299a3c10eff4ed98f80f8
+Zot jetable arrêté
+## O  variante d'OpenPGP (statique)
+OK   variante d'openpgp-go-4.sh : syntaxe
+sed: can't read ~/.cache/supply-chain-poc/16/c45-banc/o-var.out: No such file or directory
+grep: ~/.cache/supply-chain-poc/16/c45-banc/o-var.out: No such file or directory
+KO   O-1 remplacements de variante_openpgp : code ; lignes KO : 0  (attendu : 0 0)
+OK   O-2 bash -n de la variante : 0
+OK   O-3 couche() de la variante sur la graine : 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+OK   O-4 témoins : couche() d'origine sur la graine ; de la variante sur l'amorce ; d'origine sur l'amorce (contrôle positif) : refus refus admis
+OK   O-5 lignes retirées, ajoutées (openpgp-go-4.sh, variante) : 10 10
+dossier du banc effacé : oui
+# fin 2026-12-06T21:14:49Z ; bilan : 29 OK, 2 KO
