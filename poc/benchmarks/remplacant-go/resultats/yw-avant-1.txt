@@ -1,0 +1,83 @@
+# banc/yw_avant.sh, binaire 64714372 (code de 23149728), Hermeto 0.64.0, yarn 4.18.0 (corepack), avec réseau
+# début 2026-12-06T17:54:24Z, fin 2026-12-06T17:54:45Z
+== A. yarn 4.18.0 seul (réglages de runYarn), canaris des scripts de la racine et des espaces de travail
+install-protege : yarn install --immutable --mode skip-build : code 0 ; verrou inchangé ; canaris lancés 0 ; canaris []
+   zips : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 left-pad-npm-1.3.0 ms-npm-2.1.3 nanoid-npm-5.1.9 
+temoin-sans-rien : yarn install --immutable : code 0 ; verrou inchangé ; canaris lancés 26 ; canaris [app-install app-postinstall app-preinstall root-postinstall shared-install shared-postinstall shared-preinstall tooling-install tooling-postinstall tooling-preinstall unrelated-install unrelated-postinstall unrelated-preinstall ]
+   zips : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 left-pad-npm-1.3.0 ms-npm-2.1.3 nanoid-npm-5.1.9 
+install-scripts-faux : yarn install --immutable : code 0 ; verrou inchangé ; canaris lancés 26 ; canaris [app-install app-postinstall app-preinstall root-postinstall shared-install shared-postinstall shared-preinstall tooling-install tooling-postinstall tooling-preinstall unrelated-install unrelated-postinstall unrelated-preinstall ]
+   zips : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 left-pad-npm-1.3.0 ms-npm-2.1.3 nanoid-npm-5.1.9 
+install-skip-seul : yarn install --immutable --mode skip-build : code 0 ; verrou inchangé ; canaris lancés 0 ; canaris []
+   zips : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 left-pad-npm-1.3.0 ms-npm-2.1.3 nanoid-npm-5.1.9 
+focus-scripts : yarn workspaces focus app : code 0 ; verrou inchangé ; canaris lancés 18 ; canaris [app-install app-postinstall app-preinstall shared-install shared-postinstall shared-preinstall tooling-install tooling-postinstall tooling-preinstall ]
+   zips : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 ms-npm-2.1.3 
+focus-retires : yarn workspaces focus app : code 0 ; verrou inchangé ; canaris lancés 0 ; canaris []
+   zips : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 ms-npm-2.1.3 
+== B. Hermeto 0.64.0 (réseau), puis la façade d'aujourd'hui, sans option et avec ["app"]
+hermeto-sans : {"type": "yarn"} : code 0 ; canaris [] 
+    pkg:npm/app@1.0.0 1.0.0 
+    pkg:npm/is-number@6.0.0 6.0.0 
+    pkg:npm/is-number@7.0.0 7.0.0 
+    pkg:npm/is-odd@3.0.1 3.0.1 
+    pkg:npm/left-pad@1.3.0 1.3.0 
+    pkg:npm/ms@2.1.3 2.1.3 
+    pkg:npm/nanoid@5.1.9 5.1.9 
+    pkg:npm/root  
+    pkg:npm/shared@1.0.0 1.0.0 
+    pkg:npm/tooling@1.0.0 1.0.0 
+    pkg:npm/unrelated@1.0.0 1.0.0 
+    zips : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 left-pad-npm-1.3.0 ms-npm-2.1.3 nanoid-npm-5.1.9 
+hermeto-app : {"type": "yarn", "workspaces": ["app"]} : code 0 ; canaris [] 
+    pkg:npm/app@1.0.0 1.0.0 
+    pkg:npm/is-number@6.0.0 6.0.0 
+    pkg:npm/is-number@7.0.0 7.0.0 
+    pkg:npm/is-odd@3.0.1 3.0.1 
+    pkg:npm/ms@2.1.3 2.1.3 cdx:npm:package:development=true
+    pkg:npm/shared@1.0.0 1.0.0 
+    pkg:npm/tooling@1.0.0 1.0.0 cdx:npm:package:development=true
+    zips : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 ms-npm-2.1.3 
+hermeto-app-shared : {"type": "yarn", "workspaces": ["app", "shared"]} : code 0 ; canaris [] 
+    pkg:npm/app@1.0.0 1.0.0 
+    pkg:npm/is-number@6.0.0 6.0.0 
+    pkg:npm/is-number@7.0.0 7.0.0 
+    pkg:npm/is-odd@3.0.1 3.0.1 
+    pkg:npm/ms@2.1.3 2.1.3 cdx:npm:package:development=true
+    pkg:npm/shared@1.0.0 1.0.0 
+    pkg:npm/tooling@1.0.0 1.0.0 cdx:npm:package:development=true
+    zips : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 ms-npm-2.1.3 
+facade-sans : {"type": "yarn"} : code 8 ; canaris [] 2026-12-06 17:54:37 ERROR yarn 2+: projects with workspaces are not served by closure
+facade-app : {"type": "yarn", "workspaces": ["app"]} : code 8 ; canaris [] 2026-12-06 17:54:37 ERROR yarn 2+: the workspaces option is not served by closure
+== C. formes de l'option (Hermeto, façade, closure read)
+-- workspaces []
+   hermeto : code 4 2026-12-06 18:54:38,274 ERROR InvalidInput: 1 validation error for user input\npackages -> 0 -> yarn -> workspaces\n  Value error, 'workspaces' must not be an empty list, omit the field instead
+   facade : code 8 2026-12-06 17:54:38 ERROR yarn 2+: the workspaces option is not served by closure
+   read : code 0  (aucune entrée)
+-- workspaces ["nope"]
+   hermeto : code 16 2026-12-06 18:54:39,142 ERROR The command "yarn workspace nope info --recursive --cache --json" failed
+   facade : code 8 2026-12-06 17:54:39 ERROR yarn 2+: the workspaces option is not served by closure
+   read : code 0  unknown workspace: ['nope']
+-- workspaces "app"
+   hermeto : code 4 2026-12-06 18:54:39,604 ERROR InvalidInput: 1 validation error for user input\npackages -> 0 -> yarn -> workspaces\n  Input should be a valid list
+   facade : code 4 2026-12-06 17:54:39 ERROR package: workspaces must be a list
+   read : code 1 REFUSED: package: workspaces must be a list 
+-- workspaces [3]
+   hermeto : code 4 2026-12-06 18:54:40,083 ERROR InvalidInput: 1 validation error for user input\npackages -> 0 -> yarn -> workspaces -> 0\n  Input should be a valid string
+   facade : code 4 2026-12-06 17:54:40 ERROR package: unreadable workspaces
+   read : code 1 REFUSED: package: unreadable workspaces 
+-- workspaces null
+   hermeto : code 0 
+     composants : app is-number is-number is-odd left-pad ms nanoid root shared tooling unrelated
+   facade : code 4 2026-12-06 17:54:41 ERROR package: workspaces must be a list
+   read : code 1 REFUSED: package: workspaces must be a list 
+-- workspaces ["@s/x"]
+   hermeto : code 16 2026-12-06 18:54:42,668 ERROR The command "yarn workspace @s/x info --recursive --cache --json" failed
+   facade : code 8 2026-12-06 17:54:42 ERROR yarn 2+: the workspaces option is not served by closure
+   read : code 0  unknown workspace: ['@s/x']
+-- workspaces ["root"]
+   hermeto : code 0 
+     composants : nanoid root
+   facade : code 8 2026-12-06 17:54:44 ERROR yarn 2+: the workspaces option is not served by closure
+   read : code 0  nanoid root
+== D. closure fetch natif
+[{"type": "yarn"}] : code 0 ; fichiers : npm/is-number/-/is-number-6.0.0.tgz npm/is-number/-/is-number-7.0.0.tgz npm/is-odd/-/is-odd-3.0.1.tgz npm/left-pad/-/left-pad-1.3.0.tgz npm/ms/-/ms-2.1.3.tgz npm/nanoid/-/nanoid-5.1.9.tgz
+[{"type": "yarn", "workspaces": ["app"]}] : code 0 ; fichiers : npm/is-number/-/is-number-6.0.0.tgz npm/is-number/-/is-number-7.0.0.tgz npm/is-odd/-/is-odd-3.0.1.tgz npm/ms/-/ms-2.1.3.tgz
