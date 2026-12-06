@@ -789,3 +789,25 @@ Restent à mesurer :
 - la tâche signée avec Chains et la porte ;
 - le durcissement ;
 - un sidecar Tetragon privilégié, s'il est adopté (brique 17), garderait le pod privilégié quoi qu'il arrive à BuildKit.
+
+## Bac à sable sans privileged : prédictions (écrites à partir de 2026-12-06T23:04:47Z, heure relevée par `date -u`, avant le lancement)
+
+Demande du propriétaire : « Oui, mesure-la ». Banc [`essai-userns.sh`](essai-userns.sh), journal `resultats/passage-userns.log`.
+
+**Raisonnement.** Le bac à sable de BuildKit doit monter un `/proc` neuf. Hors pod privilégié, c'est refusé tant que `/proc` porte des chemins masqués (mesuré : L3, variante c, et 08 J7). Kubernetes ne lève ce masquage que par `procMount: Unmasked`, qui n'est admis qu'avec des user namespaces de pod (`hostUsers: false`).
+
+**Relevé à sec (06/12, 23:04:07Z) :**
+- les fonctions `ProcMountType` et `UserNamespacesSupport` sont actives (bêta) sur l'API et sur le kubelet de `sc-build` ;
+- mais le nœud déclare `userNamespaces: false` pour le handler `kata`, et `true` pour `runc`.
+
+**Pods Kata, busybox, root sans privilège :**
+- `u0-temoin` : sans `hostUsers` ni `procMount`, témoin positif ;
+- `u1-hostusers` : `hostUsers: false` ;
+- `u2-unmasked` : `hostUsers: false` et `procMount: Unmasked` ;
+- `u3-sans-userns` : en dry-run seulement, `procMount: Unmasked` sans `hostUsers: false`.
+
+- **U0.** `u0` tourne ; `/proc` est masqué ; `uid_map` est l'identité complète. Confiance haute.
+- **U1.** `u3` est refusé à l'admission par l'API, car `Unmasked` exige `hostUsers: false`. Confiance moyenne-haute.
+- **U2.** `u1` et `u2` passent l'admission de l'API, mais le kubelet de `sc-build` refuse de les lancer, le handler `kata` ne déclarant pas les user namespaces. Ils restent en échec, avec une raison qui le dit. Confiance moyenne : le refus pourrait venir d'ailleurs (Kyverno, ou le shim Kata), ou ne pas venir du tout si le kubelet ne consulte pas cette déclaration.
+
+**Lecture prévue.** Si U2 tient, aucune forme qui garde le bac à sable sans `privileged` n'est disponible **sous Kata 4.3.1** dans ce cluster. Sous `runc`, elle serait possible, mais sans la VM qu'exige l'ADR 0001, et `restricted` y refuse le root : ce n'est pas mesuré. Le choix reste alors entre la voie A et la forme sans bac à sable, ou dépend d'une version de Kata qui déclarerait les user namespaces.
