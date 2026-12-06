@@ -1,0 +1,25 @@
+debut 20:07:51
+uid 0
+CapEff:	000001ffffffffff
+CapBnd:	000001ffffffffff
+NoNewPrivs:	0
+Seccomp:	0
+uid_map  0 0 4294967295
+podman version 5.8.2
+moteur buildah de podman : 1.43.1
+unshare : unshare from util-linux 2.37.4 ; option --map-auto : 0
+[direct] uid 0 ; espace utilisateur user:[4026531837] ; uid_map  0 0 4294967295/
+[direct] CapEff:	000001ffffffffff
+RESULTAT [direct] pull pilote=overlay code=0
+RESULTAT [direct] build pilote=overlay isolation=chroot reseau=none code=125
+  | Error: cannot set --network other than host with --isolation chroot
+RESULTAT [direct] build pilote=overlay isolation=chroot reseau=defaut code=0
+  | preuve: construit ; reseau: ouvert
+RESULTAT [direct] build pilote=overlay isolation=oci reseau=none code=0
+RESULTAT [direct] build pilote=overlay isolation=oci reseau=defaut code=0
+RESULTAT [direct] pull pilote=vfs code=0
+RESULTAT [direct] build pilote=vfs isolation=chroot reseau=none code=125
+  | Error: cannot set --network other than host with --isolation chroot
+RESULTAT [direct] build pilote=vfs isolation=oci reseau=none code=0
+  | preuve: construit ; reseau: ferme
+fin 20:08:04

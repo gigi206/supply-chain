@@ -46,3 +46,28 @@ Demande du propriétaire (06/12/2026) : « on peut mesurer buildah en root non p
 - [`essai.sh`](essai.sh) : le banc, lancé depuis la racine du dépôt.
 - `resultats/` : journal du passage et journal de chaque pod.
 - Cache hors git : `~/.cache/supply-chain-poc/buildah-kata` (spécifications des pods).
+
+## Passage 2 (06/12/2026, de 20:07:46Z à 20:09:51Z) : résultats
+
+Lancé sur « Dès que libre » du propriétaire, après le passage 1 arrêté par sa garde (C6 de la 16 en cours). Quatre pods terminés en `Completed`, supprimés ; [journal](resultats/passage.log), journaux des pods dans `resultats/p*-*.log`. Loki : 144 lignes des pods vues par Grafana (compte auditeur), autant que les journaux locaux.
+
+| Pod | `CapEff` | `chroot` + `--network=none` | `oci` + `--network=none` | userns |
+|---|---|---|---|---|
+| `p0-privilegie` | `1ffffffffff` | refusé par podman (125) | **construit** (`vfs` : « fermé ») | non essayé |
+| `p1-root` | `a80425fb` | refusé par podman (125) | échec : `mount proc` EPERM | défaut du banc |
+| `p2-setfcap` | `a80425fb` | refusé par podman (125) | échec : `mount proc` EPERM | défaut du banc |
+| `p3-sysadmin` | `a82425fb` | refusé par podman (125) | échec : `setrlimit RLIMIT_NPROC` EPERM | non essayé |
+
+Témoin réseau de `p0` : `overlay` + `chroot` sans `--network=none` construit et dit « ouvert ».
+
+**Prédictions**
+- A1 tenue (quatre pods admis). A2 tenue : `SETFCAP` (bit 31) est déjà dans `CapEff` de `p1-root` (`a80425fb`), `p2` a les mêmes capacités. A3 tenue (`Seccomp` 0). A7 tenue (moteur buildah 1.43.1, podman 5.8.2). A9 tenue (util-linux 2.37.4, sans `--map-auto`).
+- A4 démentie en partie : podman refuse `--network=none` avec `--isolation chroot` (« cannot set --network other than host with --isolation chroot »), dans tous les pods. C'est ce que dit le commentaire de Konflux, qui coupe donc le réseau par `unshare --net`. `oci` + `--network=none` construit et dit « fermé » (`vfs`).
+- A5 tenue pour `oci` seulement (crun ne peut pas monter `/proc` sans `CAP_SYS_ADMIN`). `chroot` n'est pas mesuré : l'option réseau l'a fait refuser avant toute exécution.
+- A6 démentie pour `oci` : avec `SYS_ADMIN`, crun passe le montage de `/proc` et échoue sur `setrlimit RLIMIT_NPROC`. Cause lue, non mesurée : relever cette limite exige `CAP_SYS_RESOURCE`. `chroot` non mesuré.
+- A8 non mesurée, **défaut du banc**. `unshare --user --mount` réussit dans les pods non privilégiés (nouvel espace utilisateur, `CapEff` complet à l'intérieur). Mais le `printf` intégré de bash a écrit `uid_map` en deux appels : la première ligne (`0 0 1`) est passée, la seconde a été refusée (EINVAL, une seule écriture admise), et `gid_map` n'a pas été écrit. Le `pull` échoue alors faute d'UID (« insufficient UIDs or GIDs »). Rien n'est dit de la plateforme.
+
+**Défauts du banc**, corrigés pour le passage 3
+1. Correspondances écrites en deux appels : passage à `/usr/bin/printf` (coreutils), qui écrit d'un seul coup en sortie de programme.
+2. `chroot` combiné à `--network=none`, que podman refuse : `chroot` est désormais lancé sans option réseau en série directe (réseau du pod, consigné comme tel), et sous `unshare --net` dans la série userns, comme Konflux.
+3. Cache de construction partagé : avec `overlay`, les constructions `oci` de `p0` ont réutilisé les couches de la construction `chroot` précédente (aucune ligne « preuve » relevée, donc rien d'exécuté). Passage à `--no-cache`, comme la tâche buildah de Konflux. Seul `vfs` + `oci` de `p0` a vraiment exécuté ses `RUN`.

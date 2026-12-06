@@ -8,3 +8,168 @@ OK   admission (dry-run) p3-sysadmin
 KO   1 PipelineRun(s) actif(s) dans builds avant p0-privilegie : arrêt
 Loki : 0 lignes des pods p0 à p3 dans builds sur la dernière heure ; journaux locaux : 8 lignes
 === fin du passage 2026-12-06T19:57:53Z
+=== passage du 2026-12-06T20:07:46Z
+image : sc-stockage.poc.test:5000/builds/builders/mock-rocky9@sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae
+base  : sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f
+OK   admission (dry-run) p0-privilegie
+OK   admission (dry-run) p1-root
+OK   admission (dry-run) p2-setfcap
+OK   admission (dry-run) p3-sysadmin
+--- p0-privilegie : aucun PipelineRun actif ; contexte {"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":true,"allowPrivilegeEscalation":true} ; userns 0 ; témoin réseau 1
+p0-privilegie : phase Succeeded, début 20:07:46, fin 20:08:08
+  état : terminated Completed code 0
+     debut 20:07:51
+     uid 0
+     CapEff:	000001ffffffffff
+     CapBnd:	000001ffffffffff
+     NoNewPrivs:	0
+     Seccomp:	0
+     uid_map  0 0 4294967295
+     podman version 5.8.2
+     moteur buildah de podman : 1.43.1
+     unshare : unshare from util-linux 2.37.4 ; option --map-auto : 0
+     [direct] uid 0 ; espace utilisateur user:[4026531837] ; uid_map  0 0 4294967295/
+     [direct] CapEff:	000001ffffffffff
+     RESULTAT [direct] pull pilote=overlay code=0
+     RESULTAT [direct] build pilote=overlay isolation=chroot reseau=none code=125
+       | Error: cannot set --network other than host with --isolation chroot
+     RESULTAT [direct] build pilote=overlay isolation=chroot reseau=defaut code=0
+       | preuve: construit ; reseau: ouvert
+     RESULTAT [direct] build pilote=overlay isolation=oci reseau=none code=0
+     RESULTAT [direct] build pilote=overlay isolation=oci reseau=defaut code=0
+     RESULTAT [direct] pull pilote=vfs code=0
+     RESULTAT [direct] build pilote=vfs isolation=chroot reseau=none code=125
+       | Error: cannot set --network other than host with --isolation chroot
+     RESULTAT [direct] build pilote=vfs isolation=oci reseau=none code=0
+       | preuve: construit ; reseau: ferme
+     fin 20:08:04
+--- p1-root : aucun PipelineRun actif ; contexte {"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":false,"allowPrivilegeEscalation":true} ; userns 1 ; témoin réseau 0
+p1-root : phase Succeeded, début 20:08:09, fin 20:08:24
+  état : terminated Completed code 0
+     debut 20:08:14
+     uid 0
+     CapEff:	00000000a80425fb
+     CapBnd:	00000000a80425fb
+     NoNewPrivs:	0
+     Seccomp:	0
+     uid_map  0 0 4294967295
+     podman version 5.8.2
+     moteur buildah de podman : 1.43.1
+     unshare : unshare from util-linux 2.37.4 ; option --map-auto : 0
+     [direct] uid 0 ; espace utilisateur user:[4026531837] ; uid_map  0 0 4294967295/
+     [direct] CapEff:	00000000a80425fb
+     RESULTAT [direct] pull pilote=overlay code=0
+     RESULTAT [direct] build pilote=overlay isolation=chroot reseau=none code=125
+       | Error: cannot set --network other than host with --isolation chroot
+     RESULTAT [direct] build pilote=overlay isolation=oci reseau=none code=1
+       | STEP 1/3: FROM sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f
+       | STEP 2/3: RUN echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau
+       | error running container: from /usr/bin/crun creating container for [/bin/sh -c echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau]: mount `proc` to `proc`: Operation not permitted
+       | : exit status 1
+       | Error: building at STEP "RUN echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau": while running runtime: exit status 1
+     RESULTAT [direct] pull pilote=vfs code=0
+     RESULTAT [direct] build pilote=vfs isolation=chroot reseau=none code=125
+       | Error: cannot set --network other than host with --isolation chroot
+     RESULTAT [direct] build pilote=vfs isolation=oci reseau=none code=1
+       | STEP 1/3: FROM sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f
+       | STEP 2/3: RUN echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau
+       | error running container: from /usr/bin/crun creating container for [/bin/sh -c echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau]: mount `proc` to `proc`: Operation not permitted
+       | : exit status 1
+       | Error: building at STEP "RUN echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau": while running runtime: exit status 1
+     bash: line 28: printf: write error: Invalid argument
+     RESULTAT [userns] correspondances code=1
+     [userns] uid 0 ; espace utilisateur user:[4026532301] ; uid_map  0 0 1/
+     [userns] CapEff:	000001ffffffffff
+     RESULTAT [userns] pull pilote=overlay code=125
+       | Error: unable to copy from source docker://sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f: writing blob: adding layer with blob "sha256:97e70d161e81def43e2a371dea30a2ceb2e226e657cac20a243224f21c1bb36f"/""/"sha256:068f50152bbc6e10c9d223150c9fbd30d11bcfd7789c432152aa0a99703bd03a": potentially insufficient UIDs or GIDs available in user namespace (requested 0:0 for /w/userns-c-overlay/overlay/tempdirs/temp-dir-2435751455/0-addition): Check /etc/subuid and /etc/subgid if configured locally and run "podman system migrate": chown /w/userns-c-overlay/overlay/tempdirs/temp-dir-2435751455/0-addition: invalid argument
+     RESULTAT [userns] build pilote=overlay isolation=chroot reseau=none code=saute
+     RESULTAT [userns] build pilote=overlay isolation=oci reseau=none code=saute
+     RESULTAT [userns] pull pilote=vfs code=125
+       | Error: unable to copy from source docker://sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f: writing blob: adding layer with blob "sha256:97e70d161e81def43e2a371dea30a2ceb2e226e657cac20a243224f21c1bb36f"/""/"sha256:068f50152bbc6e10c9d223150c9fbd30d11bcfd7789c432152aa0a99703bd03a": creating read-only layer with ID "068f50152bbc6e10c9d223150c9fbd30d11bcfd7789c432152aa0a99703bd03a": potentially insufficient UIDs or GIDs available in user namespace (requested 0:0 for /w/userns-c-vfs/vfs/dir/068f50152bbc6e10c9d223150c9fbd30d11bcfd7789c432152aa0a99703bd03a): Check /etc/subuid and /etc/subgid if configured locally and run "podman system migrate": chown /w/userns-c-vfs/vfs/dir/068f50152bbc6e10c9d223150c9fbd30d11bcfd7789c432152aa0a99703bd03a: invalid argument
+     RESULTAT [userns] build pilote=vfs isolation=chroot reseau=none code=saute
+     RESULTAT [userns] build pilote=vfs isolation=oci reseau=none code=saute
+     RESULTAT [userns] serie code=0
+     fin 20:08:20
+--- p2-setfcap : aucun PipelineRun actif ; contexte {"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":false,"allowPrivilegeEscalation":true,"capabilities":{"add":["SETFCAP"]}} ; userns 1 ; témoin réseau 0
+p2-setfcap : phase Succeeded, début 20:08:24, fin 20:08:37
+  état : terminated Completed code 0
+     debut 20:08:29
+     uid 0
+     CapEff:	00000000a80425fb
+     CapBnd:	00000000a80425fb
+     NoNewPrivs:	0
+     Seccomp:	0
+     uid_map  0 0 4294967295
+     podman version 5.8.2
+     moteur buildah de podman : 1.43.1
+     unshare : unshare from util-linux 2.37.4 ; option --map-auto : 0
+     [direct] uid 0 ; espace utilisateur user:[4026531837] ; uid_map  0 0 4294967295/
+     [direct] CapEff:	00000000a80425fb
+     RESULTAT [direct] pull pilote=overlay code=0
+     RESULTAT [direct] build pilote=overlay isolation=chroot reseau=none code=125
+       | Error: cannot set --network other than host with --isolation chroot
+     RESULTAT [direct] build pilote=overlay isolation=oci reseau=none code=1
+       | STEP 1/3: FROM sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f
+       | STEP 2/3: RUN echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau
+       | error running container: from /usr/bin/crun creating container for [/bin/sh -c echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau]: mount `proc` to `proc`: Operation not permitted
+       | : exit status 1
+       | Error: building at STEP "RUN echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau": while running runtime: exit status 1
+     RESULTAT [direct] pull pilote=vfs code=0
+     RESULTAT [direct] build pilote=vfs isolation=chroot reseau=none code=125
+       | Error: cannot set --network other than host with --isolation chroot
+     RESULTAT [direct] build pilote=vfs isolation=oci reseau=none code=1
+       | STEP 1/3: FROM sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f
+       | STEP 2/3: RUN echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau
+       | error running container: from /usr/bin/crun creating container for [/bin/sh -c echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau]: mount `proc` to `proc`: Operation not permitted
+       | : exit status 1
+       | Error: building at STEP "RUN echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau": while running runtime: exit status 1
+     RESULTAT [userns] correspondances code=1
+     bash: line 28: printf: write error: Invalid argument
+     [userns] uid 0 ; espace utilisateur user:[4026532301] ; uid_map  0 0 1/
+     [userns] CapEff:	000001ffffffffff
+     RESULTAT [userns] pull pilote=overlay code=125
+       | Error: unable to copy from source docker://sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f: writing blob: adding layer with blob "sha256:97e70d161e81def43e2a371dea30a2ceb2e226e657cac20a243224f21c1bb36f"/""/"sha256:068f50152bbc6e10c9d223150c9fbd30d11bcfd7789c432152aa0a99703bd03a": potentially insufficient UIDs or GIDs available in user namespace (requested 0:0 for /w/userns-c-overlay/overlay/tempdirs/temp-dir-3825397310/0-addition): Check /etc/subuid and /etc/subgid if configured locally and run "podman system migrate": chown /w/userns-c-overlay/overlay/tempdirs/temp-dir-3825397310/0-addition: invalid argument
+     RESULTAT [userns] build pilote=overlay isolation=chroot reseau=none code=saute
+     RESULTAT [userns] build pilote=overlay isolation=oci reseau=none code=saute
+     RESULTAT [userns] pull pilote=vfs code=125
+       | Error: unable to copy from source docker://sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f: writing blob: adding layer with blob "sha256:97e70d161e81def43e2a371dea30a2ceb2e226e657cac20a243224f21c1bb36f"/""/"sha256:068f50152bbc6e10c9d223150c9fbd30d11bcfd7789c432152aa0a99703bd03a": creating read-only layer with ID "068f50152bbc6e10c9d223150c9fbd30d11bcfd7789c432152aa0a99703bd03a": potentially insufficient UIDs or GIDs available in user namespace (requested 0:0 for /w/userns-c-vfs/vfs/dir/068f50152bbc6e10c9d223150c9fbd30d11bcfd7789c432152aa0a99703bd03a): Check /etc/subuid and /etc/subgid if configured locally and run "podman system migrate": chown /w/userns-c-vfs/vfs/dir/068f50152bbc6e10c9d223150c9fbd30d11bcfd7789c432152aa0a99703bd03a: invalid argument
+     RESULTAT [userns] build pilote=vfs isolation=chroot reseau=none code=saute
+     RESULTAT [userns] build pilote=vfs isolation=oci reseau=none code=saute
+     RESULTAT [userns] serie code=0
+     fin 20:08:35
+--- p3-sysadmin : aucun PipelineRun actif ; contexte {"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":false,"allowPrivilegeEscalation":true,"capabilities":{"add":["SYS_ADMIN"]}} ; userns 0 ; témoin réseau 0
+p3-sysadmin : phase Succeeded, début 20:08:38, fin 20:08:51
+  état : terminated Completed code 0
+     debut 20:08:43
+     uid 0
+     CapEff:	00000000a82425fb
+     CapBnd:	00000000a82425fb
+     NoNewPrivs:	0
+     Seccomp:	0
+     uid_map  0 0 4294967295
+     podman version 5.8.2
+     moteur buildah de podman : 1.43.1
+     unshare : unshare from util-linux 2.37.4 ; option --map-auto : 0
+     [direct] uid 0 ; espace utilisateur user:[4026531837] ; uid_map  0 0 4294967295/
+     [direct] CapEff:	00000000a82425fb
+     RESULTAT [direct] pull pilote=overlay code=0
+     RESULTAT [direct] build pilote=overlay isolation=chroot reseau=none code=125
+       | Error: cannot set --network other than host with --isolation chroot
+     RESULTAT [direct] build pilote=overlay isolation=oci reseau=none code=1
+       | STEP 1/3: FROM sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f
+       | STEP 2/3: RUN echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau
+       | error running container: from /usr/bin/crun creating container for [/bin/sh -c echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau]: setrlimit `RLIMIT_NPROC`: Operation not permitted
+       | : exit status 1
+       | Error: building at STEP "RUN echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau": while running runtime: exit status 1
+     RESULTAT [direct] pull pilote=vfs code=0
+     RESULTAT [direct] build pilote=vfs isolation=chroot reseau=none code=125
+       | Error: cannot set --network other than host with --isolation chroot
+     RESULTAT [direct] build pilote=vfs isolation=oci reseau=none code=1
+       | STEP 1/3: FROM sc-stockage.poc.test:5000/amont/rancher/mirrored-library-busybox@sha256:ad9fa4d07136a83e69a54ef00102f579d04eba431932de3b0f098cc5d5948f9f
+       | STEP 2/3: RUN echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau
+       | error running container: from /usr/bin/crun creating container for [/bin/sh -c echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau]: setrlimit `RLIMIT_NPROC`: Operation not permitted
+       | : exit status 1
+       | Error: building at STEP "RUN echo construit > /preuve && (busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme) > /reseau": while running runtime: exit status 1
+     fin 20:08:47
+Loki : 144 lignes des pods p0 à p3 dans builds sur la dernière heure ; journaux locaux : 144 lignes
+=== fin du passage 2026-12-06T20:09:51Z
