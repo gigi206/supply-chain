@@ -250,7 +250,7 @@ rep('PLATEFORME_AVANT="amont/library/debian@sha256:${DEB_M:0:8}   06 (S1, amorce
 i = t.index('\nFERMETURE_ATTENDUE=') + 1
 j = t.index('\n', i) + 1
 t = t[:j] + '''# Auto-amorçage de la 16, C5 : graine sbuild-debian13 (disposition gardée par G1, hors de \$W que le démontage efface), copiée par
-# l'étape graine (B1) sous plateforme/graines à la place de l'amorce ; couche racine pour le second passage d'OpenPGP (décision O)
+# l'étape graine (B1) sous plateforme/graines à la place de l'amorce ; RACINE_GRAINE : première couche, contrôlée par entree et graine
 GRAINE_OCI=\$HOME/.cache/supply-chain-poc/08/telechargements/oci/graines/builds/builders/sbuild-debian13
 GRAINE=$GRAINE   # E6 du rejeu du 01/12 (rejeu-go-amont-1-reprise-2.log), G1, C1
 DEPOT_GRAINE=plateforme/graines/sbuild-debian13   # C1 (question 3 du cadrage de C, « Dépôt à part »)
@@ -317,10 +317,13 @@ r = open(rs, encoding='utf-8').read()
 a = '  etape "06 (S1, amorce)" mise exec -- "\$b06/s1.sh" amorce\n'
 assert r.count(a) == 1
 r = r.replace(a, ''); ops += 1
+a = '  # Exclues : S1 sauf amorce, S2, S3 ('
+assert r.count(a) == 1
+r = r.replace(a, "  # Exclues : S1 (son étape amorce est remplacée depuis le 06/12/2026 par l'étape graine du script frère, C5 de la 16), S2, S3 ("); ops += 1
 i = r.index('\n  bloc07d() {') + 1
 j = r.index('\n', i) + 1
 assert r[j:].startswith('  etape "06 (S4b, sources)"')
-r = r[:j] + '  etape "07d (graine)" bloc07d graine   # B1 : graine sous plateforme/graines (C5 de la 16), à la place de « 06 (S1, amorce) »\n' + r[j:]; ops += 1
+r = r[:j] + '  # Additif du 2026-12-06 (auto-amorçage de la 16, C5 ; accord du propriétaire « Appliquer (Reco.) », 21:25:45Z) : la graine remplace l\'amorce\n' + '  etape "07d (graine)" bloc07d graine   # B1 : graine sous plateforme/graines (C5 de la 16), à la place de « 06 (S1, amorce) »\n' + r[j:]; ops += 1
 open(rd, 'w', encoding='utf-8').write(r)
 print(f"opérations au compte : {ops}")
 PY

@@ -1,20 +1,24 @@
 #!/usr/bin/env bash
-# Auto-amorçage, C4 + C5 : application dans le dépôt de la liste de la porte, des tests et du rejeu sans OpenPGP (accord
-# « Appliquer (Reco.) » du propriétaire, 2026-12-06T21:25:45Z ; prédictions X-2 et X-3 de c45-predictions.md). Hôte seul : ni
-# cluster, ni Zot, ni VM, ni pose. Lit les variantes gardées par le passage 3 du banc (c45-banc.sh, OPENPGP=0 GARDER=1), dans
-# ~/.cache/supply-chain-poc/16/c45-variantes, contrôlées contre les sha256 du journal du passage 3, puis effacées.
-#   rejeu-bloc.sh et rejeu.sh : copiés tels quels ; taches.yml : variante plus deux commentaires datés ; porte_test.rego :
-#   variante plus un commentaire en fin de ligne 261. Puis contrôles (hors commentaires, fichiers = variantes) et ec opa test sur
-#   les fichiers du dépôt. Le commit est fait à part, après les contrôles du dépôt (reuse, secrets).
-# Usage (racine du dépôt) : ACCORD='Appliquer (Reco.), 2026-12-06T21:25:45Z' mise exec -- bash poc/bricks/16-matrice-complete/auto-amorcage/c45-appliquer.sh
-#   journal : c45-appliquer.log, jamais réécrit
+# Auto-amorçage, C4 + C5 : application dans le dépôt des tests de la porte et du rejeu sans OpenPGP, et contrôle de la liste de la
+# porte (accord « Appliquer (Reco.) » du propriétaire, 2026-12-06T21:25:45Z ; prédictions X-2 et X-3 de c45-predictions.md). Hôte
+# seul : ni cluster, ni Zot, ni VM, ni pose. Lit les variantes gardées par le passage 3 du banc (c45-banc.sh, OPENPGP=0 GARDER=1),
+# dans ~/.cache/supply-chain-poc/16/c45-variantes, contrôlées contre les sha256 du journal du passage 3.
+# taches.yml n'est JAMAIS écrit par ce script (son en-tête : « jamais écrit par les scripts ») : ecrire prépare la liste commentée
+# dans le dossier des variantes ; la session la recopie dans le dépôt, comme pour D2 ; controler la contrôle.
+# Étapes (journal c45-appliquer-<étape>.log, jamais réécrit) :
+#   ecrire     gardes (fichiers non vides, attendus non vides, GARDER=1 et OPENPGP=0 dans le journal du passage 3), fichiers préparés
+#              sous ~/.cache/supply-chain-poc/16/c45-appliquer, X-2 et X-3 joués sur eux ; puis seulement rejeu-bloc.sh, rejeu.sh et
+#              porte_test.rego copiés dans le dépôt, sha256 recomparés, shellcheck en place (comme A2 du banc frère et Z2 du
+#              branchement) ; si un contrôle après la copie échoue, les trois fichiers sont rendus à HEAD (git checkout).
+#   controler  après la recopie de taches.yml par la session : liste hors commentaires = variante, 9 lignes ajoutées, ec opa test sur
+#              les quatre fichiers du dépôt ; les variantes gardées ne sont effacées que si tout est conforme.
+# Usage (racine du dépôt) : ACCORD='Appliquer (Reco.), 2026-12-06T21:25:45Z' mise exec -- bash poc/bricks/16-matrice-complete/auto-amorcage/c45-appliquer.sh <étape>
 set -uo pipefail
 export LC_ALL=C
 umask 077
 RACINE=$PWD
 b=$RACINE/poc/bricks
 here=$b/16-matrice-complete/auto-amorcage
-LOG=$here/c45-appliquer.log
 GV=$HOME/.cache/supply-chain-poc/16/c45-variantes
 B=$HOME/.cache/supply-chain-poc/16/c45-appliquer
 J3=$here/c45-banc-passage3.log
@@ -23,38 +27,61 @@ FRERE=$b/07d-deb-go126/rejeu-bloc.sh
 REJEU=$b/08-trust-plane/rejeu.sh
 CPOL=$HOME/.cache/supply-chain-poc/08/telechargements/conforma-policy
 CPOL_COMMIT=$(sed -n 's/^CPOL_COMMIT=\([0-9a-f]\{40\}\).*/\1/p' "$b/08-trust-plane/politique.sh")
+case ${1:-} in ecrire|controler) ;; *) echo "usage : ACCORD='…' $0 ecrire|controler" >&2; exit 2 ;; esac
+LOG=$here/c45-appliquer-$1.log
 [ ! -e "$LOG" ] || { echo "journal déjà présent, jamais réécrit : $LOG" >&2; exit 2; }
 [ ! -e "$B" ] || { echo "dossier déjà présent : $B" >&2; exit 2; }
 [[ "${ACCORD:-}" =~ ^(.+),\ ([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}:[0-9]{2}:[0-9]{2})Z$ ]] || { echo "ACCORD='<réponse>, <AAAA-MM-JJTHH:MM:SSZ>' exigé" >&2; exit 2; }
 REPONSE=${BASH_REMATCH[1]}; JOUR="${BASH_REMATCH[4]}/${BASH_REMATCH[3]}/${BASH_REMATCH[2]}"; HEURE="${BASH_REMATCH[5]} UTC"
 exec > >(sed -u "s#$HOME#~#g" | tee "$LOG") 2>&1
 n=0; k=0
-egal() { if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; n=$((n + 1)); else echo "KO   $1 : $2 (attendu : $3)"; k=$((k + 1)); fi; }
-arret() { echo "KO   $* ; arrêt, rien n'est écrit"; exit 1; }
-sha() { sha256sum < "$1" | cut -c1-64; }
+egal() { if [ "$2" = "$3" ] && [ -n "$3" ]; then echo "OK   $1 : $2"; n=$((n + 1)); else echo "KO   $1 : $2 (attendu : ${3:-VIDE})"; k=$((k + 1)); fi; }
+arret() { echo "KO   $* ; arrêt"; exit 1; }
+sha() { if [ -s "$1" ]; then sha256sum < "$1" | cut -c1-64; else echo "absent ou vide : ${1##*/}"; fi; }
 nettoyer() { [ ! -e "$B" ] || find "$HOME/.cache/supply-chain-poc/16/c45-appliquer" -delete; }
 trap nettoyer EXIT
-echo "# c45-appliquer.sh, $(date -u +%Y-%m-%dT%H:%M:%SZ), dépôt $(git -C "$RACINE" rev-parse --short=8 HEAD), script $(sha "$0" | cut -c1-16)"
+echo "# c45-appliquer.sh $1, $(date -u +%Y-%m-%dT%H:%M:%SZ), dépôt $(git -C "$RACINE" rev-parse --short=8 HEAD), script $(sha "$0" | cut -c1-16)"
 echo "accord du propriétaire, recopié : « $ACCORD » (jour $JOUR, heure $HEURE)"
 
-echo "## avant l'écriture"
+echo "## gardes"
 egal "journal du passage 3 : bilan" "$(sed -n 's/^# fin .* ; bilan : \(.*\)$/\1/p' "$J3")" "29 OK, 0 KO"
-egal "journal du passage 3 : OPENPGP" "$(sed -n 's/^OPENPGP=\([01]\) .*/\1/p' "$J3")" 0
+egal "journal du passage 3 : OPENPGP et GARDER" "$(sed -n 's/^OPENPGP=\([01]\) GARDER=\([01]\)$/\1 \2/p' "$J3")" "0 1"
 for f in taches.yml porte_test.rego rejeu-bloc.sh rejeu.sh; do
   egal "variante gardée $f = sha256 du journal du passage 3" "$(sha "$GV/$f")" "$(sed -n "s/^  gardé : \([0-9a-f]\{64\}\)  $f\$/\1/p" "$J3")"
 done
-r=0; for f in "$P08/taches.yml" "$P08/porte_test.rego" "$FRERE" "$REJEU"; do
-  [ -z "$(git -C "$RACINE" status --porcelain -- "$f")" ] && r=$((r + 1)); done
-egal "fichiers du dépôt égaux à HEAD" "$r" 4
-[ "$k" = 0 ] || arret "contrôles avant l'écriture"
 PD=$(sed -n 's#^  PD=\(sha256:[0-9a-f]\{64\}\)$#\1#p' "$J3"); CB=$(sed -n 's#^  CB=\(sha256:[0-9a-f]\{64\}\)$#\1#p' "$J3")
 O_PD=$(sed -n 's#^  O_PD=\(sha256:[0-9a-f]\{64\}\)$#\1#p' "$J3"); O_CB=$(sed -n 's#^  O_CB=\(sha256:[0-9a-f]\{64\}\)$#\1#p' "$J3")
-echo "  PD=$PD CB=$CB O_PD=$O_PD O_CB=$O_CB"
-[ -n "$PD" ] && [ -n "$CB" ] && [ -n "$O_PD" ] && [ -n "$O_CB" ] || arret "digests du journal du passage 3"
+egal "digests lus dans le journal du passage 3 (préfixes)" "${PD:7:8} ${CB:7:8} ${O_PD:7:8} ${O_CB:7:8}" "0af5fd86 4a50d537 4dac0609 ee7e49ac"
+[ "$k" = 0 ] || arret "gardes : rien n'est écrit"
 
-echo "## écriture"
-cat "$GV/rejeu-bloc.sh" > "$FRERE"; cat "$GV/rejeu.sh" > "$REJEU"
-python3 -I - "$GV/taches.yml" "$P08/taches.yml" "$PD" "$CB" "$O_PD" "$O_CB" "$JOUR" "$REPONSE" "$HEURE" <<'PY' || arret "taches.yml"
+opa() { # dossier liste tests : PASS/total et tests en échec
+  mkdir -p "$1"
+  git -C "$CPOL" archive "$CPOL_COMMIT" policy/lib policy/release/lib < /dev/null | tar -xf - -C "$1"
+  find "$1/policy" -name '*_test.rego' -delete
+  cp "$P08/porte.rego" "$1/"; cp "$2" "$1/taches.yml"; cp "$3" "$1/porte_test.rego"
+  (cd "$1" && ec opa check policy porte.rego porte_test.rego > /dev/null 2>&1) || { echo "ec opa check en échec"; return; }
+  (cd "$1" && ec opa test -v policy porte.rego porte_test.rego taches.yml) > "$1/test.out" 2>&1
+  echo "$(grep -cE '^data\.porte_test\.test_[a-z0-9_]*: PASS' "$1/test.out")/$(grep -c '^test_' "$3") $(grep -oE '^data\.porte_test\.test_[a-z0-9_]*: (FAIL|ERROR)' "$1/test.out" | sed 's/^data\.porte_test\.//; s/: .*//' | sort -u | paste -sd' ' -)"
+}
+
+etape_ecrire() {
+  local r
+  r=0; for f in "$P08/taches.yml" "$P08/porte_test.rego" "$FRERE" "$REJEU"; do [ -z "$(git -C "$RACINE" status --porcelain -- "$f")" ] && r=$((r + 1)); done
+  egal "fichiers du dépôt égaux à HEAD" "$r" 4
+  [ ! -e "$GV/taches-commentee.yml" ] || arret "liste commentée déjà préparée"
+  [ "$k" = 0 ] || arret "rien n'est écrit"
+  echo "## préparation sous le dossier de l'étape (rien dans le dépôt)"
+  mkdir -p "$B"
+  python3 -I - "$GV/porte_test.rego" "$B/porte_test.rego" "$PD" "$O_PD" "$JOUR" "$HEURE" <<'PY' || arret "porte_test.rego"
+import sys
+s, d, pd, opd, jour, heure = sys.argv[1:]
+t = open(s, encoding='utf-8').read()
+a = '_prefetch_deb := "' + pd + '"\n'
+assert t.count(a) == 1
+t = t.replace(a, a[:-1] + f'   # C4 de la brique 16 (accord du {jour}, {heure}) : remplace {opd[:15]} (image d\'amorce)\n')
+open(d, 'w', encoding='utf-8').write(t)
+PY
+  python3 -I - "$GV/taches.yml" "$GV/taches-commentee.yml" "$PD" "$CB" "$O_PD" "$O_CB" "$JOUR" "$REPONSE" "$HEURE" <<'PY' || arret "liste commentée"
 import sys
 s, d, pd, cb, opd, ocb, jour, rep, heure = sys.argv[1:]
 t = open(s, encoding='utf-8').read()
@@ -75,35 +102,42 @@ for ref, c in ((pd, c_pd), (cb, c_cb)):
     t = t.replace(a, c + a)
 open(d, 'w', encoding='utf-8').write(t)
 PY
-python3 -I - "$GV/porte_test.rego" "$P08/porte_test.rego" "$PD" "$O_PD" "$JOUR" "$HEURE" <<'PY' || arret "porte_test.rego"
-import sys
-s, d, pd, opd, jour, heure = sys.argv[1:]
-t = open(s, encoding='utf-8').read()
-a = '_prefetch_deb := "' + pd + '"\n'
-assert t.count(a) == 1
-t = t.replace(a, a[:-1] + f'   # C4 de la brique 16 (accord du {jour}, {heure}) : remplace {opd[:15]} (image d\'amorce)\n')
-open(d, 'w', encoding='utf-8').write(t)
-PY
-echo "## contrôles (X-2)"
-egal "X-2 rejeu-bloc.sh = variante" "$(sha "$FRERE")" "$(sha "$GV/rejeu-bloc.sh")"
-egal "X-2 rejeu.sh = variante" "$(sha "$REJEU")" "$(sha "$GV/rejeu.sh")"
-egal "X-2 taches.yml hors commentaires = variante hors commentaires" "$(grep -v '^ *#' "$P08/taches.yml" | sha256sum | cut -c1-16)" "$(grep -v '^ *#' "$GV/taches.yml" | sha256sum | cut -c1-16)"
-egal "X-2 taches.yml : lignes ajoutées, retirées par rapport à la variante" "$(diff "$GV/taches.yml" "$P08/taches.yml" | grep -c '^>') $(diff "$GV/taches.yml" "$P08/taches.yml" | grep -c '^<')" "9 0"
-egal "X-2 porte_test.rego sans le commentaire de fin de ligne = variante" "$(sed 's/   # C4 de la brique 16 .*$//' "$P08/porte_test.rego" | sha256sum | cut -c1-16)" "$(sha256sum < "$GV/porte_test.rego" | cut -c1-16)"
-egal "X-2 bash -n (rejeu-bloc.sh, rejeu.sh)" "$(bash -n "$FRERE" && echo 0 || echo 1) $(bash -n "$REJEU" && echo 0 || echo 1)" "0 0"
-echo "## ec opa test sur les fichiers du dépôt (X-3)"
-mkdir -p "$B"
-git -C "$CPOL" archive "$CPOL_COMMIT" policy/lib policy/release/lib < /dev/null | tar -xf - -C "$B"
-find "$B/policy" -name '*_test.rego' -delete
-cp "$P08/porte.rego" "$P08/porte_test.rego" "$P08/taches.yml" "$B/"
-egal "X-3 ec opa check" "$( (cd "$B" && ec opa check policy porte.rego porte_test.rego) > /dev/null 2>&1 && echo OK || echo KO)" OK
-nt=$(grep -c '^test_' "$P08/porte_test.rego")
-(cd "$B" && ec opa test -v policy porte.rego porte_test.rego taches.yml) > "$B/test.out" 2>&1
-egal "X-3 ec opa test (PASS/total ; en échec)" "$(grep -cE '^data\.porte_test\.test_[a-z0-9_]*: PASS' "$B/test.out")/$nt $(grep -oE '^data\.porte_test\.test_[a-z0-9_]*: (FAIL|ERROR)' "$B/test.out" | sed 's/^data\.porte_test\.//; s/: .*//' | sort -u | paste -sd' ' -)" "39/39 "
-echo "## dépôt"
-git -C "$RACINE" diff --stat -- "$P08/taches.yml" "$P08/porte_test.rego" "$FRERE" "$REJEU" | sed 's/^/  /'
+  echo "## contrôles avant la copie (X-2, X-3)"
+  egal "X-2 porte_test.rego sans le commentaire de fin de ligne = variante" "$(sed 's/   # C4 de la brique 16 .*$//' "$B/porte_test.rego" | sha256sum | cut -c1-64)" "$(sha "$GV/porte_test.rego")"
+  egal "X-2 liste commentée : hors commentaires = variante ; lignes ajoutées, retirées" \
+    "$(grep -v '^ *#' "$GV/taches-commentee.yml" | sha256sum | cut -c1-16) $(diff "$GV/taches.yml" "$GV/taches-commentee.yml" | grep -c '^>') $(diff "$GV/taches.yml" "$GV/taches-commentee.yml" | grep -c '^<')" \
+    "$(grep -v '^ *#' "$GV/taches.yml" | sha256sum | cut -c1-16) 9 0"
+  egal "X-2 bash -n des variantes (rejeu-bloc.sh, rejeu.sh)" "$(bash -n "$GV/rejeu-bloc.sh" && echo 0 || echo 1) $(bash -n "$GV/rejeu.sh" && echo 0 || echo 1)" "0 0"
+  egal "X-3 ec opa test : liste commentée, tests préparés" "$(opa "$B/opa" "$GV/taches-commentee.yml" "$B/porte_test.rego")" "39/39 "
+  [ "$k" = 0 ] || arret "contrôles avant la copie : rien n'est écrit dans le dépôt"
+  echo "## copie dans le dépôt (rejeu-bloc.sh, rejeu.sh, porte_test.rego ; taches.yml : par la session)"
+  cat "$GV/rejeu-bloc.sh" > "$FRERE"; cat "$GV/rejeu.sh" > "$REJEU"; cat "$B/porte_test.rego" > "$P08/porte_test.rego"
+  egal "rejeu-bloc.sh du dépôt = variante" "$(sha "$FRERE")" "$(sha "$GV/rejeu-bloc.sh")"
+  egal "rejeu.sh du dépôt = variante" "$(sha "$REJEU")" "$(sha "$GV/rejeu.sh")"
+  egal "porte_test.rego du dépôt = fichier préparé" "$(sha "$P08/porte_test.rego")" "$(sha "$B/porte_test.rego")"
+  egal "modes inchangés (rejeu-bloc.sh, rejeu.sh)" "$(stat -c %a "$FRERE" "$REJEU" | paste -sd' ' -)" "$(git -C "$RACINE" ls-files -s -- "$FRERE" "$REJEU" | awk '{print substr($1, 4)}' | paste -sd' ' -)"
+  egal "shellcheck -x en place de rejeu-bloc.sh (code)" "$(cd "$(dirname "$FRERE")" && shellcheck -x "$FRERE" > /dev/null 2>&1; echo $?)" 0
+  egal "shellcheck -S warning en place de rejeu.sh (lignes)" "$(shellcheck -S warning "$REJEU" 2>&1 | wc -l)" 0
+  if [ "$k" != 0 ]; then
+    git -C "$RACINE" checkout -- "$FRERE" "$REJEU" "$P08/porte_test.rego"
+    arret "contrôle après la copie : les trois fichiers sont rendus à HEAD"
+  fi
+  git -C "$RACINE" diff --stat -- "$P08/porte_test.rego" "$FRERE" "$REJEU" | sed 's/^/  /'
+  echo "liste commentée préparée (à recopier par la session) : sha256 $(sha "$GV/taches-commentee.yml")"
+}
+
+etape_controler() {
+  egal "liste du dépôt = liste commentée préparée par ecrire" "$(sha "$P08/taches.yml")" "$(sha "$GV/taches-commentee.yml")"
+  egal "X-2 liste du dépôt hors commentaires = variante" "$(grep -v '^ *#' "$P08/taches.yml" | sha256sum | cut -c1-16)" "$(grep -v '^ *#' "$GV/taches.yml" | sha256sum | cut -c1-16)"
+  egal "X-2 rejeu-bloc.sh et rejeu.sh toujours ceux d'ecrire" \
+    "$(sha "$FRERE" | cut -c1-16) $(sha "$REJEU" | cut -c1-16)" "$(sha "$GV/rejeu-bloc.sh" | cut -c1-16) $(sha "$GV/rejeu.sh" | cut -c1-16)"
+  egal "X-3 ec opa test sur les fichiers du dépôt" "$(opa "$B/opa" "$P08/taches.yml" "$P08/porte_test.rego")" "39/39 "
+  git -C "$RACINE" diff --stat -- "$P08/taches.yml" "$P08/porte_test.rego" "$FRERE" "$REJEU" | sed 's/^/  /'
+  if [ "$k" = 0 ]; then find "$HOME/.cache/supply-chain-poc/16/c45-variantes" -delete; fi
+  echo "variantes gardées effacées : $([ -e "$GV" ] && echo non || echo oui)"
+}
+
+"etape_$1"
 nettoyer; trap - EXIT
-find "$HOME/.cache/supply-chain-poc/16/c45-variantes" -delete
-echo "variantes gardées effacées : $([ -e "$GV" ] && echo non || echo oui)"
 echo "# fin $(date -u +%Y-%m-%dT%H:%M:%SZ) ; bilan : $n OK, $k KO"
 [ "$k" = 0 ]

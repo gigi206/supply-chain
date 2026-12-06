@@ -196,6 +196,22 @@ Question posée à 2026-12-06T21:24:04Z. Réponse « **Appliquer (Reco.)** » à
 
 L'accord couvre ce qui est listé plus haut : le banc en passage 3 sans OpenPGP, l'écriture des quatre fichiers, `ec opa test`, un commit, puis les bancs du script frère et du branchement. Il ne couvre ni la pose, ni le Job, ni `repetition`, ni la poussée. Le script d'application est écrit après l'accord.
 
+## Scripts d'application (après l'accord)
+
+`c45-banc.sh` reçoit `OPENPGP=0` et `GARDER=1`. `c45-appliquer.sh` est écrit après l'accord et commité (`c1cb8625`). Le conseiller l'a relu, et l'a retouché avant tout lancement :
+- gardes contre les fichiers vides et les attendus vides ; `GARDER=1` et `OPENPGP=0` lus dans le journal du passage 3 ;
+- contrôles faits sur des copies **avant** toute écriture dans le dépôt, et retour à HEAD si un contrôle échoue après la copie ;
+- `shellcheck` en place, comme A2 du banc frère et Z2 du branchement ;
+- dans la variante, la ligne 272 de `rejeu.sh` (« S1 sauf amorce ») corrigée, un additif daté ajouté, et le commentaire des constantes de la graine qui annonçait OpenPGP corrigé.
+
+**`taches.yml` n'est pas écrit par le script.** Son en-tête dit « jamais écrit par les scripts ». L'étape `ecrire` prépare la liste commentée hors du dépôt. La session la recopie, comme pour D2. L'étape `controler` la contrôle ensuite, avec `ec opa test` sur les quatre fichiers du dépôt. Ces retouches n'ont pas été relues par le conseiller.
+
+**Réserve (B7 et B8)** : le rejeu joue `etape_pipeline` de `pipeline-go.sh` et de `fermeture-go.sh` avec les nouvelles pipelines, ce qui n'a jamais été joué tel quel. Par lecture :
+- R a mesuré, avec la nouvelle pipeline `builder-sbuild`, ce que vérifient E2 à E8, Kata pour `construire`, la réussite et la signature par Chains (E9) ;
+- C6 a mesuré ce que vérifient P1 à P3 de B8 : réussite, fermeture `e47f8719`, signature.
+
+Ne sont pas confrontés : le parallélisme de `prefetch` et `preparer`, ainsi que le nœud (E1). Ils ne dépendent pas des tâches changées, seulement de la forme de la pipeline, inchangée hors épingles.
+
 ## Temps
 
 Compté depuis 20:48:23Z, en segments, comme pour les jalons précédents. Arrêté à la question, plus bas.
