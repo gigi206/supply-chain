@@ -355,3 +355,33 @@ script corrigé pour les passages suivants.
 - L'ensemble de go est celui de Hermeto.
 - Prochaine étape : le code du chapitre dans closure et la façade (`go mod download -json`, puis le contrôle de closure et la
   voie médiane), avec le témoin de closure de GM7, puis un rejeu complet.
+
+## Relecture du conseiller avant le code, et prédictions des mesures qui manquent (écrites après le relevé `date -u` de 2026-12-06T23:21:45Z)
+
+Le conseiller arrête le code : la section 2 ne fixe pas plusieurs choix que le code figerait. Il faut d'abord trois mesures de
+go seul, puis un additif de conception.
+- **`.mod`** : `gomod_go_seul.sh` efface le modcache et ne garde que la liste des zips. On ne sait pas si chaque `.mod` écrit par
+  go a sa ligne `/go.mod h1:` dans `go.sum`. Sinon la règle 2.4 refuserait de vrais projets.
+- **`go.work`** : aucun cas d'espace de travail n'a été mesuré.
+- **Mandataire de banc** : les captures du vrai Nexus (`nexus/captures/go-proxy`) ont été faites par closure : 41 `.zip` et
+  48 `.mod`, **aucun `.info`** (relevé). Sous `env -i`, go ne reçoit pas l'autorité du banc. Hermeto la reçoit par une cale shell
+  (`mandataire_commun.sh`), qui lancerait `sh`.
+
+Autres points du conseiller, repris dans l'additif de conception après les mesures :
+- les trois téléchargements de closure à retirer (`golang()`, `GoMods`, `moduleContent`) ;
+- le lecteur reste intact (GM10) ;
+- deux fonctions séparées, « lancer go » et « contrôler le dossier » ;
+- `File.URL` garde l'hôte `proxy.golang.org`, pour `markProxied` ;
+- le nettoyage du modcache en lecture seule ;
+- un témoin par contrôle ;
+- la forme du refus de `--cache`, que le projet mixte gomod + npm départage ;
+- go absent du `PATH` de `kbc()` (relevé : ni `/usr/bin/go` ni `/usr/local/go/bin/go` sur l'hôte) ;
+- `aretes_gestionnaires.py` ;
+- une référence nommée pour les écarts gomod face à l'oracle.
+
+| N° | Prédiction (go 1.26.10, environnement de la section 2) |
+|---|---|
+| GM22 | Réseau réel, go-oras et go-yq : chaque `.mod` écrit par go a sa ligne `/go.mod h1:` dans `go.sum`, de même h1 recalculé ; chaque zip a sa ligne `h1:`, de même h1 ; la liste des `.mod` est celle de la sortie de Hermeto (32 et 43) ; un `.info` par zip, dont `Version` est égale à la version du chemin. Les octets des `.info` face à ceux de Hermeto : N |
+| GM23 | Scénario `gomod_workspaces` du corpus de Hermeto, paquet `workspace_modules/hello`, `GOWORK` = le `go.work` de la copie : code 0 ; `go.work`, `go.work.sum`, les `go.mod` et `go.sum` inchangés ; les zips sont les 21 modules non locaux du `bom.json` attendu de Hermeto ; chaque zip et chaque `.mod` a sa ligne dans l'un des `go.sum` ou dans `go.work.sum` |
+| GM24 | Mandataire de banc en mode copie (captures, sous `unshare -rn`), go-yq, `GOPROXY` = le dépôt `go-proxy` : sans l'autorité du banc, refus TLS ; avec `SSL_CERT_FILE` passé à go, refus sur le premier `.info` (404), les captures n'en ayant pas |
+| GM25 | Témoin réaliste du contrôle « `go.sum` inchangé » : une ligne `h1:` de zip retirée du `go.sum` de la copie de go-oras, pour un module que go télécharge. Ce que fait go : N, relevé tel quel (refus « missing go.sum entry », ou téléchargement avec consultation de sum.golang.org, `sumdb/` écrit et `go.sum` changé) |
