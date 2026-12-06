@@ -1,0 +1,254 @@
+# r-reconstruction.sh reconstruction, 2026-12-06T20:37:17Z, HEAD 5e3ed170, script 580d1d0734e9b310
+accord du propriétaire, recopié : « Lancer R (Reco.) »
+## valeurs lues dans les fichiers
+OK   bundle de la pipeline (c3-pipelines-bundles.log) : une seule valeur : 1
+OK   bundle de prefetch-deb (c2-taches-bundles.log) : une seule valeur : 1
+OK   bundle de construire-builder (c2-taches-bundles.log) : une seule valeur : 1
+OK   ancienne pipeline (PIPE_BUILDER de rejeu-bloc.sh) : une seule valeur : 1
+OK   ancienne prefetch-deb (PF de pipeline-go.sh) : une seule valeur : 1
+OK   ancienne construire-builder (CB de pipeline-go.sh) : une seule valeur : 1
+OK   preparer-builder (PB de pipeline-go.sh) : une seule valeur : 1
+OK   publier-image (PU de pipeline-go.sh) : une seule valeur : 1
+OK   archive Go (GO_ARCHIVE de pipeline-go.sh) : une seule valeur : 1
+OK   InRelease (pipeline-go.sh) : une seule valeur : 1
+OK   graine attendue (E6 de builder.log du rejeu) : une seule valeur : 1
+OK   sha256 du fichier signé (C3-9, c3-pipelines-signer.log) : une seule valeur : 1
+OK   graine (c2-taches-pods.log) : une seule valeur : 1
+OK   E2 archive tirée par preparer (builder.log du rejeu) : une seule valeur : 1
+OK   E3 mmdebstrap racine (builder.log du rejeu) : une seule valeur : 1
+OK   E3 chroot sans Go amont (builder.log du rejeu) : une seule valeur : 1
+OK   E4 chroot avec Go amont (builder.log du rejeu) : une seule valeur : 1
+OK   E5 couche du chroot, configuration (builder.log du rejeu) : une seule valeur : 1
+OK   E7 image.tar (builder.log du rejeu) : une seule valeur : 1
+OK   E8 tmpfs /w, Go amont ajouté au chroot (Mo) (bornes, builder.log du rejeu) : une seule valeur : 1
+OK   E8 tmpfs /w, couche du chroot écrite (Mo) (bornes, builder.log du rejeu) : une seule valeur : 1
+OK   E8 memory.peak (octets) (bornes, builder.log du rejeu) : une seule valeur : 1
+OK   apt de V (v-banc-banc.log) : une seule valeur : 1
+OK   miroir du rejeu (builder.log) : une seule valeur : 1
+  PIPE_NEUVE=sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+  PD_NEUVE=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+  CB_NEUVE=sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+  PIPE07D=sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+  PF_ANCIEN=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+  CB_ANCIEN=sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+  PB=sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+  PU=sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+  GO_ARCHIVE=entrees/builders/go@sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+  INREL=0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675
+  GD=sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  SHA_C3=1daea0081edc2784e5adcf83b9e8f58510a8af836af40a9e5a2adc625167e4f0
+  GRAINE=sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  OUTILS_H=sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  AMORCE=sc-stockage.poc.test:5000/amont/library/debian@sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392
+  E2=go1.26.11.linux-amd64.tar.gz 66999944 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+  E3R=287874560 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+  E3C=451786240 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086
+  E4=696913920 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35
+  E5=afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 696924160 ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac
+  E7=984811520
+  E8A=1198 1208
+  E8B=1599 1609
+  E8C=1800613889 6442450944
+  APT_V=apt 3.0.3 (amd64)
+  MIROIR=miroir : 199 paquets, 133065812 octets
+OK   graine (C2) = digest attendu : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   graine servie sous plateforme/graines/sbuild-debian13 (C2) : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13
+OK   image de publier-image épinglée par digest : 1
+OK   amorce épinglée par digest : 1
+OK   pr_json extrait de pipeline-go.sh (lignes) : 10
+OK   pr_json extrait : ni purger_pr ni kubectl : 0
+OK   R-4 chemins qui diffèrent entre le rendu de la 07d et celui de R : metadata.name spec.pipelineRef.params.0.value
+OK   R-4 bundle et nom du rendu : r-16-builder-1 sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+OK   R-4 Kata pour la seule tâche construire : ["construire=kata"]
+PipelineRun rendu : sha256 3a985968759bc848d68868762b9799fdecdfb16e6718f4cbb3c3d29ca3eb89c4
+OK   PipelineRun rendu identique à celui de sec : 3a985968759bc848d68868762b9799fdecdfb16e6718f4cbb3c3d29ca3eb89c4
+## avant (lectures)
+OK   R-5 r-16-builder-1 absent : 
+OK   R-5 graine servie sous builds/builders/sbuild-debian13 (anonyme) : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   R-5 graine servie sous plateforme/graines/sbuild-debian13 (anonyme) : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+couches avant : builds/builders/sbuild-debian13 .att 2, .sig 1 ; plateforme/graines/sbuild-debian13 .att 2, .sig 1
+OK   R-6 couches .att avant sous builds/builders/sbuild-debian13 (prédit) : 2
+OK   R-6 enveloppes vérifiées par la clé de Chains = couches .att : 2
+horodatage avant : 2 referrer(s) ; audit de Zot (builds/builders/sbuild-debian13, fenêtre depuis 20:32:17Z) : 0 ; disque_utilise_ratio : 0.6127
+OK   disque_utilise_ratio lu et positif : oui
+OK   R-7 au moins une provenance de PipelineRun actuelle cite construire-builder@ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed : oui
+OK   R-7 provenances de PipelineRun actuelles qui la citent : 1
+## R-7 témoin : contrôles R-14 et R-15 joués sur la provenance actuelle, valeurs de la 07d (arrêt fermé)
+OK   R-14 sujet : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+     tâche : construire-builder|sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed|
+     tâche : prefetch-deb|sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5|
+     tâche : preparer-builder|sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347|
+     tâche : publier-image|sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b|IMAGE_DIGEST=sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e,IMAGE_URL=sc-stockage.
+OK   R-14 tâches de la provenance : construire-builder prefetch-deb preparer-builder publier-image
+OK   R-14 publier-image : IMAGE_DIGEST et IMAGE_URL : IMAGE_DIGEST=sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e,IMAGE_URL=sc-stockage.poc.test:5000/builds/builders/sbuild-debian13
+OK   R-14 prefetch-deb : bundle : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   R-14 construire-builder : bundle : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+  pipeline sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+  - oci://sc-stockage.poc.test:5000/amont/library/debian sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/preparer-builder sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+  - oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/construire-builder sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/publier-image sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+  inputs/result http://snapshot.debian.org/archive/debian/20261105T000000Z/dists/trixie/InRelease sha256:0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675
+  inputs/result oci://sc-stockage.poc.test:5000/entrees/builders/go sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   R-15 dépendance résolue 271dbb2f : true
+OK   R-15 dépendance résolue 4dac0609 : true
+OK   R-15 dépendance résolue ee7e49ac : true
+OK   R-15 dépendance résolue b4635986 : true
+OK   R-15 dépendance résolue d21931f3 : true
+OK   R-15 dépendance résolue 2dfbca42 : true
+OK   R-15 dépendance résolue c7bebae2 : true
+OK   R-15 dépendance résolue 0584fba3 : true
+OK   R-15 dépendance résolue 7378260c : true
+     nom(s) sous lesquels l'image des étapes (digest 7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392) est citée : oci://sc-stockage.poc.test:5000/amont/library/debian
+OK   R-7 image des étapes citée sous oci://sc-stockage.poc.test:5000/amont/library/debian : oui
+OK   R-15 occurrences de 0af5fd86 (énoncé et contenus décodés) : 0
+OK   R-15 occurrences de 4a50d537 (énoncé et contenus décodés) : 0
+OK   R-15 occurrences de 4e91e6d9 (énoncé et contenus décodés) : 0
+## R-8 dry-run serveur
+OK   R-8 dry-run serveur : admis
+## PipelineRun
+r-16-builder-1 créé à 20:37:18Z (sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577)
+uid du PipelineRun : 0f34ada5-bc69-4d80-8550-851398b5237a
+fin à 20:42:32Z : True|Succeeded
+OK   R-9 r-16-builder-1 réussi : True|Succeeded
+OK   R-9 durée sous 900 s (312 s) : oui
+OK   R-10 TaskRuns du PipelineRun : 4
+### TaskRun r-16-builder-1-construire (Succeeded, 2026-12-06T20:40:06Z → 2026-12-06T20:42:20Z), pod r-16-builder-1-construire-pod sur sc-build, runtimeClassName « kata », tekton.dev/task=construire-builder
+     image : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+     imageID (rapporté par le nœud) : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+     apt-get install hors ligne de 20 paquets : rc 0 en 1 s ; 0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded. ; mmdebstrap 1.5.7
+     mmdebstrap racine : rc 0 en 25 s, 287874560 octets, sha256 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+     bind-mounting /workspace/entrees/ into the chroot
+     unmounting the following mountpoints:
+     I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'workspace/entrees' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /w/mmdebstrap.1e9spIHDEa
+     tmpfs /w : 275 Mo (après racine)
+     mmdebstrap chroot : rc 0 en 22 s, 451786240 octets, sha256 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086
+     bind-mounting /workspace/entrees/ into the chroot
+     unmounting the following mountpoints:
+     I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'workspace/entrees' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /w/mmdebstrap.1h7xni0H2T
+     tmpfs /w : 706 Mo (après chroot)
+     chroot sans Go amont : sha256 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086, 451786240 octets
+     chroot avec Go amont : sha256 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8, 696913920 octets ; go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35
+     tmpfs /w : 1202 Mo (Go amont ajouté au chroot)
+     tmpfs /w : 1604 Mo (couche du chroot écrite)
+     couche racine sha256:999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 (287874560 octets) ; couche du chroot sha256:afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 (696924160 octets), chroot intérieur sha256
+     image.tar : 984811520 octets en 17 s
+     pic du tmpfs /w : 395 Mo sur 55 relevés ; memory.peak du cgroup : 2298408960
+OK   R-10 construire-builder : nœud et runtimeClassName : sc-build|kata
+OK   R-10 construire-builder : image de l'étape = graine : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+### TaskRun r-16-builder-1-prefetch (Succeeded, 2026-12-06T20:37:20Z → 2026-12-06T20:40:06Z), pod r-16-builder-1-prefetch-pod sur sc-build, runtimeClassName «  », tekton.dev/task=prefetch-deb
+     image : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+     imageID (rapporté par le nœud) : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+     2026/12/06 20:37:24 Entrypoint initialization
+     2026/12/06 20:37:26 Decoded script /tekton/scripts/script-0-vp2l4
+     uid=65532 gid=65532 groups=65532 ; apt 3.0.3 (amd64) ; instantané http://snapshot.debian.org/archive/debian/20261105T000000Z
+     index main/binary-amd64/Packages.xz : sha256 7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498, 9678380 octets (InRelease)
+     index main/i18n/Translation-en.xz : sha256 800dd225bc6fabe4dfc0b039c7b33a8f0cd52309d34dc69a24959daa31af6251, 6485704 octets (InRelease)
+     miroir : 199 paquets, 133065812 octets, en 157 s
+OK   R-10 prefetch-deb : nœud et runtimeClassName : sc-build|
+OK   R-10 prefetch-deb : image de l'étape = graine : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+### TaskRun r-16-builder-1-preparer (Succeeded, 2026-12-06T20:37:19Z → 2026-12-06T20:37:31Z), pod r-16-builder-1-preparer-pod sur sc-build, runtimeClassName «  », tekton.dev/task=preparer-builder
+     image : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+     imageID (rapporté par le nœud) : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+     2026/12/06 20:37:26 Decoded script /tekton/scripts/script-0-66j7x
+     archive Go tirée par digest : go1.26.11.linux-amd64.tar.gz, 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec (fixé par la pipeline) ; manifeste sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d534
+     2026/12/06 20:37:24 Entrypoint initialization
+OK   R-10 preparer-builder : nœud et runtimeClassName : sc-build|
+     (image de l'étape : non prédite, relevée ci-dessus)
+### TaskRun r-16-builder-1-publier (Succeeded, 2026-12-06T20:42:20Z → 2026-12-06T20:42:30Z), pod r-16-builder-1-publier-pod sur sc-build, runtimeClassName «  », tekton.dev/task=publier-image
+     image : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+     imageID (rapporté par le nœud) : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+     2026/12/06 20:42:21 Entrypoint initialization
+     2026/12/06 20:42:23 Decoded script /tekton/scripts/script-0-td2mx
+     publiée : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e (relue en lecture anonyme)
+OK   R-10 publier-image : nœud et runtimeClassName : sc-build|
+     (image de l'étape : non prédite, relevée ci-dessus)
+OK   R-10 pods de tâches lus : 4
+OK   R-10 prefetch (2026-12-06T20:37:20Z 2026-12-06T20:40:06Z) et preparer (2026-12-06T20:37:19Z 2026-12-06T20:37:31Z) en parallèle : oui
+## R-11 et R-12 : journaux, comparés au rejeu du 01/12 (builder.log) et à V (v-banc-banc.log)
+OK   R-11 uid et instantané : 1
+OK   R-11 apt (V) : apt 3.0.3 (amd64)
+OK   R-11 miroir (rejeu) : miroir : 199 paquets, 133065812 octets
+OK   R-12 E2 archive tirée par preparer : go1.26.11.linux-amd64.tar.gz 66999944 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   R-12 E3 mmdebstrap racine : 287874560 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+OK   R-12 E3 chroot sans Go amont : 451786240 aec1c7a98b80772e032da0d54a622f6b42728069bf4cc36292c346a1e078d086
+OK   R-12 E4 chroot avec Go amont : 696913920 6e91a3c72bcf2c633231215b68d94799f104403db15e4e0e5a83ae8a711e7ff8 go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35
+OK   R-12 E5 couche du chroot, configuration : afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66 696924160 ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac
+     manifeste écrit au journal de construire : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   R-13 DIGEST_CONSTRUIT du TaskRun construire (critère, même si publier échoue) : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   R-12 E7 image.tar : 984811520
+OK   R-12 E8 tmpfs /w, Go amont ajouté au chroot (Mo) : 1202 (entre 1198 et 1208)
+OK   R-12 E8 tmpfs /w, couche du chroot écrite (Mo) : 1604 (entre 1599 et 1609)
+OK   R-12 E8 memory.peak (octets) : 2298408960 (entre 1800613889 et 6442450944)
+image publiée : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   R-13 CRITÈRE : IMAGE_DIGEST = graine : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   R-13 publier-image : publiée et relue : 1
+OK   R-13 r-16-builder-1 signé par Chains : true
+TaskRun r-16-builder-1-construire signé par Chains : true
+TaskRun r-16-builder-1-prefetch signé par Chains : true
+TaskRun r-16-builder-1-preparer signé par Chains : true
+TaskRun r-16-builder-1-publier signé par Chains : true
+PVC pvc-ee032c97ea, uid 4992826b-1cf5-41be-a810-4706ad329f77, Bound, classe local-path, 2Gi, propriétaire = PipelineRun : true
+## après (lectures)
+OK   R-14 couches .att sous builds/builders/sbuild-debian13 : 4
+OK   R-14 enveloppes vérifiées par la clé de Chains : 4
+couches .sig sous builds/builders/sbuild-debian13 : 1 → 1 (non prédit)
+OK   R-14 enveloppes du PipelineRun r-16-builder-1 (invocationId) : 1
+OK   R-14 predicateType, buildType, builder.id = ceux de la provenance du témoin : https://slsa.dev/provenance/v1|https://tekton.dev/chains/v2/slsa-tekton|https://supply-chain.example/builders/tekton-chains@v1
+OK   R-14 sujet : sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+     tâche : construire-builder|sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5|
+     tâche : prefetch-deb|sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a|
+     tâche : preparer-builder|sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347|
+     tâche : publier-image|sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b|IMAGE_DIGEST=sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e,IMAGE_URL=sc-stockage.
+OK   R-14 tâches de la provenance : construire-builder prefetch-deb preparer-builder publier-image
+OK   R-14 publier-image : IMAGE_DIGEST et IMAGE_URL : IMAGE_DIGEST=sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e,IMAGE_URL=sc-stockage.poc.test:5000/builds/builders/sbuild-debian13
+OK   R-14 prefetch-deb : bundle : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   R-14 construire-builder : bundle : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+  pipeline sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+  - oci://sc-stockage.poc.test:5000/builds/builders/sbuild-debian13 sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/preparer-builder sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+  - oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/construire-builder sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/publier-image sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+  inputs/result http://snapshot.debian.org/archive/debian/20261105T000000Z/dists/trixie/InRelease sha256:0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675
+  inputs/result oci://sc-stockage.poc.test:5000/entrees/builders/go sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   R-15 dépendance résolue 4e91e6d9 : true
+OK   R-15 dépendance résolue 0af5fd86 : true
+OK   R-15 dépendance résolue 4a50d537 : true
+OK   R-15 dépendance résolue b4635986 : true
+OK   R-15 dépendance résolue d21931f3 : true
+OK   R-15 dépendance résolue 2dfbca42 : true
+OK   R-15 dépendance résolue c7bebae2 : true
+OK   R-15 dépendance résolue 0584fba3 : true
+OK   R-15 dépendance résolue 627a3614 : true
+     nom(s) sous lesquels l'image des étapes (digest 627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e) est citée : oci://sc-stockage.poc.test:5000/builds/builders/sbuild-debian13
+OK   R-15 nom(s) de la graine = prédiction (confiance moyenne) : oci://sc-stockage.poc.test:5000/builds/builders/sbuild-debian13
+OK   R-15 occurrences de 7378260c (énoncé et contenus décodés) : 0
+OK   R-15 occurrences de ee7e49ac (énoncé et contenus décodés) : 0
+OK   R-15 occurrences de 4dac0609 (énoncé et contenus décodés) : 0
+OK   R-15 occurrences de 271dbb2f (énoncé et contenus décodés) : 0
+OK   R-16 clé des tâches refusée : refusée
+OK   R-17 invocationId de R-6 toujours présents : 0
+OK   R-18 plateforme/graines/sbuild-debian13 : couches .att et .sig inchangées : 2 1
+## R-20 horodatage automatique (relevé toutes les 15 s, 300 s au plus)
+horodatage : 2 → 4 referrer(s) à 20:43:23Z
+OK   R-20 bundles d'horodatage ajoutés : 2
+## R-19 Grafana
+Loki, pod r-16-builder-1-construire-pod : 27 ligne(s)
+OK   R-19 lignes du pod r-16-builder-1-construire-pod dans Loki : oui
+Loki, pod r-16-builder-1-prefetch-pod : 6 ligne(s)
+OK   R-19 lignes du pod r-16-builder-1-prefetch-pod dans Loki : oui
+Loki, pod r-16-builder-1-preparer-pod : 3 ligne(s)
+OK   R-19 lignes du pod r-16-builder-1-preparer-pod dans Loki : oui
+Loki, pod r-16-builder-1-publier-pod : 3 ligne(s)
+OK   R-19 lignes du pod r-16-builder-1-publier-pod dans Loki : oui
+audit de Zot (builds/builders/sbuild-debian13, même fenêtre) : 0 → 15 ; disque_utilise_ratio : 0.6127 → 0.6129
+OK   R-19 audit de Zot en hausse : oui
+OK   R-19 hausse du disque sous 0,001 : oui
+## R-21 objets laissés (gardés)
+PipelineRun r-16-builder-1, uid 0f34ada5-bc69-4d80-8550-851398b5237a ; PVC pvc-ee032c97ea, uid 4992826b-1cf5-41be-a810-4706ad329f77, Bound, classe local-path, 2Gi, propriétaire = PipelineRun : true
+écarts : 0
+# fin de l'étape reconstruction : 2026-12-06T20:43:24Z

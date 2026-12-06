@@ -102,3 +102,11 @@ auto-amorçage C6 script	2026-12-06T19:49:53Z	c6-fermeture.sh écrit après l'ac
 auto-amorçage C6 sec	2026-12-06T19:55:15Z	c6-fermeture.sh sec, HEAD c10d750e, conforme
 auto-amorçage C6 fermeture	2026-12-06T19:59:23Z	c6-fermeture.sh fermeture, HEAD 9c000d94 (de 19:55:22Z à 19:59:23Z), 1 écart (C6-16, nom de la graine dans la provenance) : e47f8719 reproduite, .att 4 → 6, horodatage 4 → 6
 auto-amorçage C6 résultats	2026-12-06T20:01:11Z	c6-predictions.md (résultats, lecture de l'imageID), docs/03 ligne 41, README, q-amorce-trixie, c-cadrage, estimation ; C6 24 min 36 s, cumul 3 h 56 min 42 s
+auto-amorçage R prédictions	2026-12-06T20:24:51Z	r-predictions.md : R-1 à R-21 et branches d'échec, à sec, avant la question (un PipelineRun r-16-builder-1, graine attendue 627a3614)
+auto-amorçage R prédictions retouchées	2026-12-06T20:27:44Z	r-predictions.md après la relecture du conseiller (après baf3e497) : referrers d'horodatage en R-6, bornes E8 confrontées à V, image de construire-deb lue, résolution refusée en deux cas
+auto-amorçage R question	2026-12-06T20:27:49Z	question de lancement de R posée (heure lue dans le journal de la session)
+auto-amorçage R accord	2026-12-06T20:29:04Z	« Lancer R (Reco.) » (heure lue dans le journal de la session)
+auto-amorçage R script	2026-12-06T20:32:36Z	r-reconstruction.sh écrit après l'accord, avant la relecture du conseiller et tout lancement (d27f62b6), retouché en 94440ad5
+auto-amorçage R sec	2026-12-06T20:37:07Z	r-reconstruction.sh sec, HEAD 94440ad5, conforme
+auto-amorçage R reconstruction	2026-12-06T20:43:24Z	r-reconstruction.sh reconstruction, HEAD 5e3ed170 (de 20:37:17Z à 20:43:24Z), 0 écart : 627a3614 reproduite par la nouvelle pipeline, .att 2 → 4, horodatage 2 → 4
+auto-amorçage R résultats	2026-12-06T20:44:21Z	r-predictions.md (résultats), docs/03 ligne 41, README, q-amorce-trixie, c-cadrage, estimation ; R 23 min 21 s, cumul 4 h 20 min 3 s
