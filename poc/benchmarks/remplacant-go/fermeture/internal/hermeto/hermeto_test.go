@@ -2,6 +2,7 @@ package hermeto
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -297,7 +298,7 @@ func TestYarnGates(t *testing.T) {
 		return d
 	}
 	good := `{"name": "p", "packageManager": "yarn@4.18.0+sha512.abc"}`
-	_, v, l, err := yarnGates(mk(good, "nodeLinker: node-modules\nenableScripts: false\n", ""))
+	_, v, l, err := yarnGates(mk(good, "nodeLinker: node-modules\nenableScripts: false\n", ""), false)
 	if err != nil || v != "4.18.0" || !l.sums[strings.Repeat("a", 128)] || len(l.conditional) != 1 || l.conditional[0] != "@s-b-linux-npm-2.0.0-" {
 		t.Fatalf("%v %s %+v", err, v, l)
 	}
@@ -312,12 +313,12 @@ func TestYarnGates(t *testing.T) {
 		"patch over git": {good, "", "\n\"e@patch:e@x\":\n  version: 1.0.0\n  resolution: \"e@patch:e@https%3A//x#./p.patch\"\n"},
 	}
 	for name, c := range refused {
-		if _, _, _, err := yarnGates(mk(c[0], c[1], c[2])); code(err) != codeUnsupported {
+		if _, _, _, err := yarnGates(mk(c[0], c[1], c[2]), false); code(err) != codeUnsupported {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
 	// a project with workspaces is served (chapter yarn 2+ workspaces): no gate on them any more
-	if _, _, _, err := yarnGates(mk(`{"name": "p", "packageManager": "yarn@4.18.0", "workspaces": ["a"]}`, "", "")); err != nil {
+	if _, _, _, err := yarnGates(mk(`{"name": "p", "packageManager": "yarn@4.18.0", "workspaces": ["a"]}`, "", ""), false); err != nil {
 		t.Errorf("workspaces: refused (%v)", err)
 	}
 	// ways to write an entry that a line-based gate would skip; each must be refused before yarn runs
@@ -332,7 +333,7 @@ func TestYarnGates(t *testing.T) {
 		"flow style":    "\n\"j@exec:./j.js\": {version: 0.0.0, resolution: \"j@exec:./j.js#./j.js::hash=0&locator=p\"}\n",
 	}
 	for name, extra := range bypass {
-		_, _, _, err := yarnGates(mk(good, "", extra))
+		_, _, _, err := yarnGates(mk(good, "", extra), false)
 		if code(err) != codeUnsupported && code(err) != codeRejected {
 			t.Errorf("%s: accepted (%v)", name, err)
 		}
@@ -342,7 +343,7 @@ func TestYarnGates(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(crlf, "yarn.lock"), []byte(strings.ReplaceAll(string(b), "\n", "\r\n")), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, _, err := yarnGates(crlf); code(err) != codeUnsupported && code(err) != codeRejected {
+	if _, _, _, err := yarnGates(crlf, false); code(err) != codeUnsupported && code(err) != codeRejected {
 		t.Errorf("CRLF: accepted (%v)", err)
 	}
 }
@@ -531,5 +532,50 @@ func TestStripScripts(t *testing.T) {
 	os.WriteFile(filepath.Join(bad, "package.json"), []byte(`{"name": "p", "name": "q"}`), 0o644)
 	if err := stripScripts(bad); code(err) != codeRejected {
 		t.Errorf("duplicate keys: %v", err)
+	}
+}
+
+// TestYarnBuiltGate: with the workspaces option, a dependenciesMeta "built: true" (in yarn.lock or in package.json) is refused
+// before yarn runs, since workspaces focus has no --mode skip-build (cadrage-yarn-workspaces.md, additif, W13); "built: false"
+// and the absence of the option are served.
+func TestYarnBuiltGate(t *testing.T) {
+	lock := func(meta string) string {
+		return "__metadata:\n  version: 10\n  cacheKey: 10c0\n\n" +
+			"\"a@npm:^1.0.0\":\n  version: 1.0.0\n  resolution: \"a@npm:1.0.0\"\n  checksum: 10c0/" + strings.Repeat("a", 128) + "\n  languageName: node\n  linkType: hard\n\n" +
+			"\"p@workspace:.\":\n  version: 0.0.0-use.local\n  resolution: \"p@workspace:.\"\n  dependencies:\n    a: \"npm:^1.0.0\"\n" + meta + "  languageName: unknown\n  linkType: soft\n"
+	}
+	mk := func(pkg, lk string) string {
+		d := t.TempDir()
+		for n, c := range map[string]string{"package.json": pkg, "yarn.lock": lk} {
+			if err := os.WriteFile(filepath.Join(d, n), []byte(c), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return d
+	}
+	plain := `{"name": "p", "packageManager": "yarn@4.18.0", "dependencies": {"a": "^1.0.0"}}`
+	withMeta := func(b string) string {
+		return `{"name": "p", "packageManager": "yarn@4.18.0", "dependencies": {"a": "^1.0.0"}, "dependenciesMeta": {"a": {"built": ` + b + `}}}`
+	}
+	lockMeta := func(b string) string { return "  dependenciesMeta:\n    a:\n      built: " + b + "\n" }
+	for name, c := range map[string]struct {
+		pkg, lock string
+		focus     bool
+		refused   bool
+	}{
+		"lock and package, focus":   {withMeta("true"), lock(lockMeta("true")), true, true},
+		"lock only, focus":          {plain, lock(lockMeta("true")), true, true},
+		"package only, focus":       {withMeta("true"), lock(""), true, true},
+		"built false, focus":        {withMeta("false"), lock(lockMeta("false")), true, false},
+		"no meta, focus":            {plain, lock(""), true, false},
+		"lock and package, install": {withMeta("true"), lock(lockMeta("true")), false, false},
+	} {
+		_, _, _, err := yarnGates(mk(c.pkg, c.lock), c.focus)
+		if c.refused && (code(err) != codeUnsupported || !strings.Contains(fmt.Sprint(err), "built: true")) {
+			t.Errorf("%s: %v, refusal expected", name, err)
+		}
+		if !c.refused && err != nil {
+			t.Errorf("%s: refused (%v)", name, err)
+		}
 	}
 }

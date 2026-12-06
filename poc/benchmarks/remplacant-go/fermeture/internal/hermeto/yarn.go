@@ -60,6 +60,21 @@ func isBerry(dir string) bool {
 type yarnLock struct {
 	sums        map[string]bool // sha512 of the cache zips (checksum 10c0/<hex>)
 	conditional []string        // zip name prefixes of the conditional entries without checksum
+	built       []string        // packages that a dependenciesMeta of an entry marks built: true
+}
+
+// builtMeta lists the packages that a dependenciesMeta mapping marks "built: true": yarn then runs their scripts even with
+// enableScripts: false (measured, chapter yarn 2+ workspaces, yw_scripts_deps.sh). The strict YAML reader gives every value
+// as a string, package.json gives a boolean: both are taken.
+func builtMeta(o *value.Object) []string {
+	m, _ := o.Get("dependenciesMeta").(*value.Object)
+	var r []string
+	for _, k := range m.Keys() {
+		if x, ok := m.Get(k).(*value.Object); ok && (x.Get("built") == true || x.Get("built") == "true") {
+			r = append(r, k)
+		}
+	}
+	return r
 }
 
 // Exact forms of a yarn.lock resolution that closure lets yarn read; anything else, unreadable entries included, is refused
@@ -102,6 +117,7 @@ func readYarnLock(dir string) (*yarnLock, error) {
 		if !ok {
 			return nil, fail(codeRejected, "yarn: yarn.lock: entry %q has no readable resolution", k)
 		}
+		l.built = append(l.built, builtMeta(e)...)
 		var name, version string
 		switch {
 		case reNpm.MatchString(r):
@@ -150,7 +166,10 @@ func splitIdent(r string) (string, string) {
 }
 
 // yarnGates refuses, before any execution of yarn, what could run third-party code or fetch outside the closure.
-func yarnGates(dir string) (*value.Object, string, *yarnLock, error) {
+// With the workspaces option (focus true), yarn runs "workspaces focus", which has no --mode skip-build: a package that
+// dependenciesMeta marks built: true would then run its scripts, so such a project is refused (cadrage-yarn-workspaces.md,
+// additif); without the option, --mode skip-build stops them (measured).
+func yarnGates(dir string, focus bool) (*value.Object, string, *yarnLock, error) {
 	pj, err := common.Text(filepath.Join(dir, "package.json"))
 	if err != nil {
 		return nil, "", nil, fail(codeRejected, "yarn: %v", err)
@@ -190,6 +209,11 @@ func yarnGates(dir string) (*value.Object, string, *yarnLock, error) {
 	lock, err := readYarnLock(dir)
 	if err != nil {
 		return nil, "", nil, err
+	}
+	if focus {
+		if b := append(builtMeta(p), lock.built...); len(b) > 0 {
+			return nil, "", nil, fail(codeUnsupported, "yarn 2+: dependenciesMeta marks %s built: true, whose scripts yarn would run under workspaces focus (no --mode skip-build): not served with the workspaces option", b[0])
+		}
 	}
 	return rc, m[1], lock, nil
 }
@@ -254,7 +278,7 @@ func yarnEnviron(home string) []string {
 // runYarn fills <output>/deps/yarn with yarn's cache for the package in dir (only the given workspaces and what they reach
 // when the list is not empty), then re-checks every zip.
 func runYarn(output, dir string, workspaces []string, log logFunc) error {
-	rc, version, lock, err := yarnGates(dir)
+	rc, version, lock, err := yarnGates(dir, len(workspaces) > 0)
 	if err != nil {
 		return err
 	}

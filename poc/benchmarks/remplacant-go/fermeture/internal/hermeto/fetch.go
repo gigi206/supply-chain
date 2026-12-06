@@ -122,7 +122,7 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 	var berry []lockfiles.Package
 	for _, p := range req.Packages {
 		if p.Type == "yarn" && isBerry(filepath.Join(source, p.Path)) {
-			if _, _, _, err := yarnGates(filepath.Join(source, p.Path)); err != nil {
+			if _, _, _, err := yarnGates(filepath.Join(source, p.Path), len(p.Options.Workspaces) > 0); err != nil {
 				return err
 			}
 			berry = append(berry, p)
