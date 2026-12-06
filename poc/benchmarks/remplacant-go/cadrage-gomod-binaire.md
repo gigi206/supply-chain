@@ -147,3 +147,27 @@ sans accord.
   égale à l'oracle gelé, et les composants du SBOM changent : ce sont des écarts attendus, à mesurer (GM8, prédiction 27 et 33).
 - **D-G3** (fichiers en plus) : pas encore tranchée. Réponse : « la session btw va te dire quoi faire (attend sa réponse) ».
   Rien n'est codé ni mesuré avant cette réponse.
+
+## D-G3 : réponse transmise par la session « btw » (message reçu après 22:57:41Z), et prédictions de mesure
+
+Le propriétaire a renvoyé D-G3 à la session « btw » (« la session btw va te dire quoi faire (attend sa réponse) »). Elle
+transmet l'avis de son conseiller : **ne pas trancher maintenant, fixer la liste par une mesure dans ce chapitre**, et garder la
+règle validée « rien n'entre sans contrôle ». Ses lectures ont été vérifiées ici sur la sortie de Hermeto de go-oras
+(`dario.cat/mergo` v1.0.2) :
+- **`.ziphash`** : il vaut `h1:85+piFYR1tMbRrLcDwR18y4UKJ3aH1Tbzi24VRW1TK8=`, égal à la ligne de `go.sum`. Il est donc
+  contrôlable. La question D-G3 disait à tort « qu'aucun `go.sum` ne vérifie » : c'est faux pour ce fichier.
+- **`.info`** : il porte `Version` (contrôlable), `Time` et `Origin` (VCS, URL, empreinte, référence). Le verrou ne porte ni
+  `Time` ni `Origin`. Le dossier a aussi un fichier `list` et un `.lock`.
+- **Usage** : closure et la façade servent la fermeture en `GOPROXY=file://…/cache/download` avec `GOSUMDB=off`
+  (`internal/environment/environment.go` l. 123-131). La façade prend ces variables par `environment.PrepareExcept`
+  (`internal/hermeto/fetch.go` l. 273-283). Hermeto sert le même dossier en `GOPROXY` et s'en sert aussi comme `GOMODCACHE`
+  (`gomod/main.py`:567-571).
+
+Issue probable si les `.info` sont demandés : une voie médiane. Entreraient les `.ziphash` contrôlés contre `go.sum`, et les
+`.info` dont la `Version` est contrôlée, avec `Time` et `Origin` déclarés non vérifiés. `sumdb/` resterait dehors : GM13 prévoit
+que go n'en écrit pas sous `local`.
+
+| N° | Prédiction |
+|---|---|
+| GM14 | go-oras et go-yq se construisent hors réseau (`unshare -rn`, go 1.26.10, `GOTOOLCHAIN=local`, `GOFLAGS=-mod=readonly`, `GOSUMDB=off`, `GOPROXY` en `file://` sur la sortie existante de closure, **sans `.info`**), avec `go build ./...`, code 0 |
+| GM15 | Pendant ces constructions et celle de sample-app, la trace `openat` des fichiers lus sous le proxy `file://` ne montre que des `.mod` et des `.zip` ouverts avec succès. Les tentatives sur `.info` ou `list` (ENOENT) : N, relevées telles quelles |
