@@ -144,3 +144,70 @@ Texte envoyé après le commit de ce fichier :
 ## Temps
 
 La pose se compte depuis 2026-12-06T21:45:16Z. La pause entre la question et la réponse sera exclue.
+
+**Compté** : de 21:45:16Z à 21:53:10Z (7 min 54 s), puis de 22:21:04Z à la fin de la consignation, 22:31:38ZZ (10 min 34 s), soit **18 min 28 s** pour la pose. Cumul du chantier : **5 h 24 min 29 s**, pour un seuil de 44 h. Les retouches après 22:31:38ZZ ne sont pas comptées.
+
+## Accord
+
+Question posée à 2026-12-06T21:53:10Z. Réponse « **Poser (Reco.)** » à 2026-12-06T22:21:04Z. Les deux heures sont lues dans le
+journal de la session.
+
+## Script et banc
+
+- `pose.sh` est écrit après l'accord (`f25bece9`), puis relu par le conseiller. Retouches demandées et faites (`b4944f13`) :
+  - nom de Job neuf à chaque passage : `16-pose-temoin-HHMMSS` et `16-pose-apres-HHMMSS` ;
+  - verdict du témoin écrit seulement après T-3 et T-4, et recontrôlé par `pose` ;
+  - `sed -u` ; ligne « # fin » écrite même en échec ;
+  - commentaire du piège corrigé.
+  Ces retouches n'ont pas été relues.
+- **Écart de nom** : les prédictions nommaient les Jobs `porte-16-pose-temoin` et `porte-16-pose-apres`. Ils portent un suffixe
+  horaire (`-222910`, `-223009`). G-1 cherche le préfixe et n'en est pas affecté.
+- `pose-banc.sh`, sur l'hôte seul, est demandé par le conseiller et n'est pas prédit par écrit. Journal [`pose-banc.log`](pose-banc.log),
+  2026-12-06T22:28:44Z : **15 OK, 0 KO**.
+  - Le piège de retour s'exécute, est journalisé et rend un code non nul, sur un `exit` explicite (B-1) comme sur une commande en
+    échec (B-1b).
+  - Sortie conforme : pas de piège (B-2).
+  - Les tubes de P-2 donnent les comptes attendus sur les deux listes (B-3).
+  - L'aller-retour par `jq` redonne `f21ec945` et `8951cb81` (B-4).
+
+## Résultats
+
+Les trois étapes sont lancées en arrière-plan, le témoin seul d'abord, puis `pose` et `grafana` après la lecture de son journal.
+
+**`temoin`**, de 22:28:53Z à 22:29:17Z ([`pose-temoin.log`](pose-temoin.log)) : T-1 à T-7 conformes.
+- La liste en service vaut `f21ec945` (21 références). Elle est sauvée depuis le cluster.
+- Job `porte-16-pose-temoin-222910` : ec en succès, sans violation, `trusted_task.tagged`.
+- Les cinq règles `porte.*` figurent parmi les succès.
+- Horodatage 8/8, VSA `ok`, scan `ok` (6 énoncés).
+
+**`pose`**, de 22:29:27Z à 22:30:17Z ([`pose-pose.log`](pose-pose.log)) :
+- P-1 : code 0, la liste du cluster vaut `8951cb81`.
+- P-2 : `0af5fd86` et `4a50d537` présentes, `4dac0609` et `ee7e49ac` absentes, 21 références.
+- P-3 : les autres clés sont inchangées (`7a27c02b`).
+- Job `porte-16-pose-apres-223009` : J-1, J-2 et J-3 sont **égaux au témoin**. `fermeture_plateforme` est parmi les succès : la
+  fermeture `e47f8719` est donc admise sous la nouvelle liste, et la seule provenance qui puisse l'y admettre est celle de C6
+  (première mesure réelle de `_prefetch` sur cet énoncé).
+- Aucun retour.
+
+**`grafana`**, à 22:30:17Z ([`pose-grafana.log`](pose-grafana.log)) :
+- G-1 est conforme : 18 lignes citent `porte-16-pose-apres` sous `job=evenements-k8s`.
+- **G-2 est en écart** : aucune ligne ne cite à la fois `namespaces/porte/configmaps/porte` et `patch` sur 3 h. La confiance
+  prédite était basse : le journal d'audit de l'API n'avait pas été relu pour ce cas.
+- Le patch de la ConfigMap n'est donc pas retrouvé dans Grafana par ce motif. Que la politique d'audit l'écarte, ou que la ligne
+  ait une autre forme, n'est pas établi. C'est un point ouvert au regard de l'exigence « tout consultable dans Grafana ».
+
+**Bilan** : 15 mesures, 14 conformes, 1 écart (G-2), aucun retour.
+
+**État** : la porte en service fait confiance à `prefetch-deb@0af5fd86` et `construire-builder@4a50d537`, dont l'image est la
+graine. Elle ne fait plus confiance à `4dac0609` ni à `ee7e49ac`, dont l'image est l'amorce. Le deb en service reste admis.
+
+**Non mesuré** :
+- **« la porte refuse les anciennes tâches » n'est pas mesuré dans le cluster**, seulement au banc (M-3) ;
+- la cause de l'écart G-2 ;
+- `repetition` d'OpenPGP.
+
+**Conservé** : la liste d'avant reste dans `~/.cache/supply-chain-poc/16/pose/taches-avant.yml` pour un retour (étape `retour`,
+sur demande). Les Jobs restent dans l'espace `porte`, comme les précédents.
+
+**Suite**, chacune avec son accord : OpenPGP (correction des noms en `./`, prédictions et mesure de `repetition`, puis son commit),
+puis Z.

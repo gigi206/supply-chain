@@ -4,6 +4,8 @@
 > - OpenPGP est sorti du commit de C4 et C5 (voir « Découplage d'OpenPGP ») : les six remplacements et `repetition` viendront dans un second commit ;
 > - le dépôt n'est plus à `dab9b17d` : la liste, les tests et le rejeu sont appliqués en `c1342317` (voir « Application ») ;
 > - rien n'est posé dans le cluster.
+>
+> **Note du 06/12/2026, 22:30Z.** La liste est désormais posée dans la ConfigMap de la porte, et le deb en service reste admis : voir [`pose-predictions.md`](pose-predictions.md).
 
 Préparé le 06/12/2026, à partir de 20:48:23Z (« continue » du propriétaire, heure lue dans le journal de la session). **À sec** : lectures du dépôt et de l'hôte, puis un banc sur l'hôte seul, sur des **copies**. Aucune requête vers Zot ou le cluster, aucun pod, aucune VM, aucune signature. **Rien n'est modifié dans le dépôt** avant l'accord, comme pour D2 (`08-trust-plane/resultats/rejeu-go-amont-d2-predictions.md`), dont le banc avait été joué avant la question. Le conseiller a relu l'approche après les premières lectures, avant l'écriture. Ses demandes sont ci-dessous : cas mixte, contrôle de la graine par `entree`, lectures de `s1.sh`, du nom `amont/library/debian`, du cache de G1 et d'OpenPGP, accords séparés.
 

@@ -121,3 +121,10 @@ auto-amorçage C4+C5 banc passage 3	2026-12-06T21:33:48Z	c45-banc.sh OPENPGP=0 G
 auto-amorçage C4+C5 application	2026-12-06T21:34:53Z	c45-appliquer.sh ecrire (passage 1 arrêté sur un KO de forme, modes rétablis ; passage 2 18 OK) et controler (11 OK, ec opa test 39/39) ; commit c1342317
 auto-amorçage C4+C5 bancs existants	2026-12-06T21:35:36Z	banc frère passage 6 (27 OK, 4 KO prédits), branchement passage 3 (42 OK, 4 KO prédits)
 auto-amorçage C4+C5 résultats	2026-12-06T21:36:02Z	c45-predictions.md (application), docs/03 ligne 41, README, cadrage, estimation ; C4+C5 45 min 58 s, cumul 5 h 6 min 1 s
+auto-amorçage pose prédictions	2026-12-06T21:53:10Z	pose-predictions.md (43399de3, 664324e2) ; question posée
+auto-amorçage pose accord	2026-12-06T22:21:04Z	« Poser (Reco.) » (heure lue dans le journal de la session)
+auto-amorçage pose banc	2026-12-06T22:28:44Z	pose-banc.sh (hôte seul) : 15 OK, 0 KO
+auto-amorçage pose temoin	2026-12-06T22:29:17Z	pose.sh temoin : T-1 à T-7 conformes, liste en service f21ec945
+auto-amorçage pose pose	2026-12-06T22:30:17Z	pose.sh pose : liste 8951cb81 posée, Job d'après égal au témoin, aucun retour
+auto-amorçage pose grafana	2026-12-06T22:30:18Z	pose.sh grafana : G-1 conforme, G-2 en écart
+auto-amorçage pose résultats	2026-12-06T22:31:38Z	pose-predictions.md, docs/03 ligne 41, README, q-amorce-trixie, estimation ; pose 18 min 28 s, cumul 5 h 24 min 29 s
