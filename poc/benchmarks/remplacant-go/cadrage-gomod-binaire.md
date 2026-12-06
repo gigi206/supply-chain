@@ -137,3 +137,13 @@ sans accord.
 - **GM8** : « 27 et 33 » est une prédiction. Sous « liste de `go.sum` », l'égalité avec l'oracle est N, car closure écrit 39 et
   48 `.mod` pour 35 et 41 zips. Que go télécharge aussi ces fichiers `go.mod` seuls quand on lui donne des arguments n'est pas
   mesuré.
+
+## Décisions du propriétaire (relevé `date -u` juste après les réponses : 2026-12-06T22:57:41Z)
+
+- **D-G1** : « local, sinon refus (Recommandé) ». `GOTOOLCHAIN=local` : aucune chaîne n'est téléchargée ni exécutée au
+  prefetch. Une ligne `go` au-dessus de la chaîne présente fait refuser. Au banc, la chaîne est la 1.26.10 de
+  `outils:go-toolchain`. L'image de prefetch devra porter une chaîne par ligne `go` des projets (Q7).
+- **D-G2** : « go décide ». C'est `go mod download -json` sans argument, comme Hermeto. Pour gomod, la fermeture n'est plus
+  égale à l'oracle gelé, et les composants du SBOM changent : ce sont des écarts attendus, à mesurer (GM8, prédiction 27 et 33).
+- **D-G3** (fichiers en plus) : pas encore tranchée. Réponse : « la session btw va te dire quoi faire (attend sa réponse) ».
+  Rien n'est codé ni mesuré avant cette réponse.
