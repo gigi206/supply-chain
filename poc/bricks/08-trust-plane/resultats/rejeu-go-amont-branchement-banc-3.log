@@ -1,0 +1,169 @@
+# rejeu-go-amont-branchement-banc.sh, 2026-12-06T21:35:25Z, dépôt c1342317
+## Z  entrées
+OK   Z1 copie égale au dépôt, dépôt égal à HEAD : égale 0
+OK   Z2 shellcheck -S warning de rejeu.sh : lignes : 0
+KO   Z3 liste E de rejeu-bloc.sh : étapes : 29 (attendu : 28)
+KO   Z4 liste E : les 8 étapes de la 09 en fin : 21 (attendu : 20)
+## N  nominal : RKE2, Cilium, POUSSER_VSA=1, TAG_05=t5, TAG_07D=t7, ACCORD
+## cas n : code 0, 101 appels
+OK   N1 code : 0
+OK   N2 étapes du script frère, dans l'ordre : entree graine sources reseau taches pipeline_fermeture go pipeline_builder builder tache_deb fermeture packaging pipeline_deb deb declencheurs scan_periodique scan_fraicheur scan_grafana pousser_vsa lire_vsa porte
+KO   N3 appels du script frère avec TAG=t7, ACCORD=banc, DISTRO=rke2 : 21/21 (attendu : 20/20)
+OK   N4 garder avant entree (07d), entree avant le démontage : oui oui
+OK   N5 entree de M5b avant le démontage, RESULTATS de la 05 : oui RESULTATS=B/05-rpm-mock/resultats
+OK   N6 appels de M5b avec RESULTATS de la 05 : 9/9
+OK   N7 appels de s4a.sh à s4d.sh (B3, B6) et leur RESULTATS : s4b.sh taches_sources sources|RESULTATS=B/07d-deb-go126/resultats/rejeu-bloc-t7 s4a.sh reseau|RESULTATS=B/07d-deb-go126/resultats/rejeu-bloc-t7 s4d.sh reseau|RESULTATS=B/07d-deb-go126/resultats/rejeu-bloc-t7
+OK   N8 appels de s4c.sh, s4d3.sh, s6a.sh, s6b.sh : 0
+OK   N9 appels avec RESULTATS (B3, B6, M5b seulement) : 12
+OK   N10 entrees-scan pose entre scan_fraicheur et scan_grafana : oui oui
+OK   N11 suite de s4b.sh à reseau (07d) : s4b.sh taches_sources sources|rejeu-bloc.sh sources|s4a.sh reseau|s4d.sh reseau|rejeu-bloc.sh reseau
+OK   N12 fin atteinte, aucun message de S6 de la 06 : 1 0
+OK   N13 ligne de saut de la 09 (REJOUER_09 absent) : 1
+## R9  nominal avec REJOUER_09=1 (passage 2)
+## cas r9 : code 0, 109 appels
+OK   R9-1 code : 0
+OK   R9-2 étapes du script frère, dans l'ordre (liste E entière) : entree graine sources reseau taches pipeline_fermeture go pipeline_builder builder tache_deb fermeture packaging pipeline_deb deb declencheurs scan_periodique scan_fraicheur scan_grafana pousser_vsa lire_vsa porte lien_cle lien_acces openpgp_prealables openpgp_signer signes_construire signes_publier signes_attester signes_verifier
+KO   R9-3 appels du script frère avec TAG=t7, ACCORD=banc, DISTRO=rke2 : 29/29 (attendu : 28/28)
+OK   R9-4 la 09 après porte, avant M5b : oui oui
+OK   R9-5 ligne de saut absente, fin atteinte : 0 1
+## S  sans POUSSER_VSA ni TAG_05
+## cas s : code 0, 82 appels
+OK   S1 code : 0
+OK   S2 étapes du script frère, dans l'ordre : entree graine sources reseau taches pipeline_fermeture go pipeline_builder builder tache_deb fermeture packaging pipeline_deb deb declencheurs scan_periodique scan_fraicheur scan_grafana
+OK   S3 message des étapes sautées : 1
+OK   S4 appels de M5b : 0
+OK   S5 ligne de saut de la 09 : 1
+## T  RKE2 et Cilium sans TAG_07D
+## cas t : code 1, 0 appels
+OK   T1 code : 1
+OK   T2 appels (aucun : ni garder, ni entree, ni démontage) : 0
+OK   T3 message : 1
+## A  sans ACCORD
+## cas a : code 1, 0 appels
+OK   A1 code : 1
+OK   A2 appels : 0
+OK   A3 message : 1
+## K  k3s
+## cas k : code 1, 0 appels
+OK   K1 code avec TAG_07D : 1
+OK   K2 appels avec TAG_07D : 0
+OK   K3 message : 1
+## cas k3s : code 0, 49 appels
+OK   K4 code sans TAG_07D : 0
+OK   K5 appels du script frère sans TAG_07D : 0
+OK   K6 appels de rejeu-entrees.sh sans TAG_07D : 0
+## E  entree du bloc 07d en échec
+## cas e : code 1, 2 appels
+OK   E1 code : 1
+OK   E2 démontage appelé : 0
+OK   E3 message : 1
+## D  reprise à « 07d (scan_periodique) »
+## cas d : code 0, 14 appels
+OK   D1 code : 0
+OK   D2 étapes du script frère : entree scan_periodique scan_fraicheur scan_grafana pousser_vsa lire_vsa porte
+OK   D3 démontage appelé : 0
+OK   D4 entrees-scan pose appelée : 1
+## appels du cas nominal (chemins du banc abrégés en B/)
+  mise exec -- B/05-rpm-mock/m5b-rejeu.sh entree	TAG=t5	RESULTATS=B/05-rpm-mock/resultats
+  direct rejeu-entrees.sh garder	TAG=absent	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh entree	TAG=t7	RESULTATS=absent
+  mise run confiance:vm -- detruire	TAG=absent	RESULTATS=absent
+  mise run confiance:vm -- creer	TAG=absent	RESULTATS=absent
+  mise exec -- B/08b-rke2/rke2.sh installer	TAG=absent	RESULTATS=absent
+  mise run confiance:cilium -- verifier	TAG=absent	RESULTATS=absent
+  mise run confiance:stockage -- pki zot registre containerd forgejo depot	TAG=absent	RESULTATS=absent
+  mise run confiance:openbao -- image deployer initialiser configurer essais redemarrage	TAG=absent	RESULTATS=absent
+  mise run confiance:tekton -- revue miroir installer signature verifier webhook essais_webhook	TAG=absent	RESULTATS=absent
+  mise run confiance:tsa -- image pki openbao deployer essais horodater chemins	TAG=absent	RESULTATS=absent
+  mise run confiance:politique -- image installer parite taches admission chains declencheurs restreint horodatage	TAG=absent	RESULTATS=absent
+  mise run confiance:tekton -- essais_webhook	TAG=absent	RESULTATS=absent
+  mise run confiance:politique -- porte rattrapage droits posture	TAG=absent	RESULTATS=absent
+  mise run confiance:kata -- verifier installer essais exemption	TAG=absent	RESULTATS=absent
+  mise run confiance:politique -- admission	TAG=absent	RESULTATS=absent
+  mise run confiance:buildkit -- image essais exempte	TAG=absent	RESULTATS=absent
+  mise run confiance:voie-d -- image compiler assembler	TAG=absent	RESULTATS=absent
+  mise run confiance:buildkit -- sample_app	TAG=absent	RESULTATS=absent
+  mise run confiance:buildkit -- sans_reseau	TAG=absent	RESULTATS=absent
+  mise run confiance:construction -- compte entrees	TAG=absent	RESULTATS=absent
+  mise run fermetures:f2 -- image compte reseau taches prefetch provenance	TAG=absent	RESULTATS=absent
+  mise run confiance:construction -- taches constat_cm construire provenance	TAG=absent	RESULTATS=absent
+  mise run confiance:kata -- reseau	TAG=absent	RESULTATS=absent
+  mise run confiance:preuves -- test2 test4 test5 test3 test1 test6 reglec test7 attseule test8 enveloppes decision3	TAG=absent	RESULTATS=absent
+  mise run confiance:preuves -- bascule	TAG=absent	RESULTATS=absent
+  mise run confiance:preuves -- helm_cilium	TAG=absent	RESULTATS=absent
+  mise run confiance:preuves -- controleurs	TAG=absent	RESULTATS=absent
+  mise run synchro:forgejo -- comptes organisations amont miroir archives fork protections refus bout_en_bout	TAG=absent	RESULTATS=absent
+  mise run synchro:executeur -- installer essai planifie fuites	TAG=absent	RESULTATS=absent
+  mise run synchro:forgejo -- negatifs	TAG=absent	RESULTATS=absent
+  mise run synchro:forgejo -- traefik	TAG=absent	RESULTATS=absent
+  mise run observabilite -- certificats compte installer	TAG=absent	RESULTATS=absent
+  mise run journalisation -- certificats installer controle	TAG=absent	RESULTATS=absent
+  mise run journalisation -- certificats_l3 evenements openbao_sortie alloy controle_l3	TAG=absent	RESULTATS=absent
+  mise run journalisation -- battement	TAG=absent	RESULTATS=absent
+  mise run observabilite -- cibles lecture_seule	TAG=absent	RESULTATS=absent
+  mise run observabilite -- regles deployer	TAG=absent	RESULTATS=absent
+  mise run journalisation -- controle_grpc	TAG=absent	RESULTATS=absent
+  mise run journalisation -- temoins secrets	TAG=absent	RESULTATS=absent
+  mise exec -- B/07a-sbom-grype/plateforme.sh g1_oras g1_droits g1_base g1_essai g1_grafana	TAG=absent	RESULTATS=absent
+  mise exec -- B/07a-sbom-grype/plateforme.sh g2_image	TAG=absent	RESULTATS=absent
+  mise exec -- B/07a-sbom-grype/plateforme.sh g3_cluster g3_openbao g3_essais g3_cosign g3_grafana	TAG=absent	RESULTATS=absent
+  direct vex-openbao.sh cle_vex	TAG=absent	RESULTATS=absent
+  direct vex-openbao.sh acces_vex	TAG=absent	RESULTATS=absent
+  mise exec -- B/07a-sbom-grype/plateforme.sh g4_scan g4_verifier g4_grafana	TAG=absent	RESULTATS=absent
+  mise exec -- B/07a-sbom-grype/plateforme.sh g7_periodique g7_grafana	TAG=absent	RESULTATS=absent
+  mise exec -- B/07a-sbom-grype/plateforme.sh g8_metriques	TAG=absent	RESULTATS=absent
+  mise run replay -- pousser_vsa	TAG=absent	RESULTATS=absent
+  mise run confiance:preuves -- controle6	TAG=absent	RESULTATS=absent
+  mise run confiance:preuves -- controle7	TAG=absent	RESULTATS=absent
+  mise exec -- B/07a-sbom-grype/plateforme.sh g6_temoins	TAG=absent	RESULTATS=absent
+  mise exec -- B/08c-durcissement/durcissement.sh h1_api	TAG=absent	RESULTATS=absent
+  mise exec -- B/08c-durcissement/durcissement.sh h4_bloque	TAG=absent	RESULTATS=absent
+  mise exec -- B/08c-durcissement/secrets.sh s1_source s1_chains s1_copies	TAG=absent	RESULTATS=absent
+  mise exec -- B/08c-durcissement/durcissement.sh h5_limites	TAG=absent	RESULTATS=absent
+  mise exec -- B/08c-durcissement/durcissement.sh h5_deny	TAG=absent	RESULTATS=absent
+  mise exec -- B/08c-durcissement/durcissement.sh h5_roles	TAG=absent	RESULTATS=absent
+  mise exec -- B/08c-durcissement/sortie-builds.sh rejeu	TAG=absent	RESULTATS=absent
+  mise run confiance:preuves -- resolveurs	TAG=absent	RESULTATS=absent
+  direct rejeu-entrees.sh replacer	TAG=absent	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh graine	TAG=t7	RESULTATS=absent
+  mise exec -- B/06-deb-sbuild/s4b.sh taches_sources sources	TAG=absent	RESULTATS=B/07d-deb-go126/resultats/rejeu-bloc-t7
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh sources	TAG=t7	RESULTATS=absent
+  mise exec -- B/06-deb-sbuild/s4a.sh reseau	TAG=absent	RESULTATS=B/07d-deb-go126/resultats/rejeu-bloc-t7
+  mise exec -- B/06-deb-sbuild/s4d.sh reseau	TAG=absent	RESULTATS=B/07d-deb-go126/resultats/rejeu-bloc-t7
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh reseau	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh taches	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh pipeline_fermeture	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh go	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh pipeline_builder	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh builder	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh tache_deb	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh fermeture	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh packaging	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh pipeline_deb	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh deb	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh declencheurs	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh scan_periodique	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh scan_fraicheur	TAG=t7	RESULTATS=absent
+  mise exec -- B/07a-sbom-grype/entrees-scan.sh pose	TAG=absent	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh scan_grafana	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh pousser_vsa	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh lire_vsa	TAG=t7	RESULTATS=absent
+  mise exec -- B/07d-deb-go126/rejeu-bloc.sh porte	TAG=t7	RESULTATS=absent
+  mise exec -- B/05-rpm-mock/s1.sh amorce m3_reseau	TAG=absent	RESULTATS=absent
+  mise exec -- B/05-rpm-mock/m5b-rejeu.sh signature	TAG=t5	RESULTATS=B/05-rpm-mock/resultats
+  mise exec -- B/05-rpm-mock/m5b-rejeu.sh images	TAG=t5	RESULTATS=B/05-rpm-mock/resultats
+  mise exec -- B/05-rpm-mock/m5b-republier.sh taches	TAG=t5	RESULTATS=B/05-rpm-mock/resultats
+  mise exec -- B/05-rpm-mock/m5b-rejeu.sh artefact	TAG=t5	RESULTATS=B/05-rpm-mock/resultats
+  mise exec -- B/05-rpm-mock/m5b-republier.sh pipeline_fermeture	TAG=t5	RESULTATS=B/05-rpm-mock/resultats
+  mise exec -- B/05-rpm-mock/m5b-rejeu.sh fermeture	TAG=t5	RESULTATS=B/05-rpm-mock/resultats
+  mise exec -- B/05-rpm-mock/m5b-republier.sh pipeline_construction	TAG=t5	RESULTATS=B/05-rpm-mock/resultats
+  mise exec -- B/05-rpm-mock/m5b-rejeu.sh construction_rpm	TAG=t5	RESULTATS=B/05-rpm-mock/resultats
+  mise exec -- B/08-trust-plane/kyverno-admission.sh construire	TAG=absent	RESULTATS=absent
+  mise exec -- B/08-trust-plane/kyverno-admission.sh image	TAG=absent	RESULTATS=absent
+  mise exec -- B/08-trust-plane/kyverno-permanent.sh pose rejeu-banc-n	TAG=absent	RESULTATS=absent
+  mise exec -- bash B/20-kpi/kpi-pose.sh compte	TAG=absent	RESULTATS=absent
+  mise exec -- bash B/20-kpi/kpi-pose.sh pose_rejeu	TAG=absent	RESULTATS=absent
+  mise run confiance:fuites -- banc-n	TAG=absent	RESULTATS=absent
+  mise exec -- B/08b-rke2/rke2.sh cis	TAG=absent	RESULTATS=absent
+dossier du banc effacé : oui
+bilan : 42 OK, 4 KO
