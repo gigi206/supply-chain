@@ -472,3 +472,23 @@ Le prix est connu sans être mesuré : l'étape tourne sans le bac à sable des 
 - l'exemption Pod Security de Kata, encore nécessaire (root), et la politique réseau `construction-sans-sortie`, qui s'appliquerait à cette tâche comme à l'actuelle.
 
 C'est une piste à chiffrer, pas une adoption : la voie A ne change pas.
+
+## Confinement de BuildKit sans bac à sable : prédictions (écrites à partir de 2026-12-06T21:36:41Z, heure relevée par `date -u`, avant le lancement)
+
+Demande du propriétaire : « Oui, mesure-le ». Banc [`essai-buildkit-confinement.sh`](essai-buildkit-confinement.sh), journal `resultats/passage-buildkit-confinement.log`.
+
+Les sondes sont celles de la section « Confinement de l'étape » (`sonde.sh`), complétée d'un signal nul (`kill -0`, sans effet) vers `buildkitd`, et de la section « Sortie du chroot » (`evasion.py`, base du constructeur rpm, technique validée par le témoin V0). Elles sont lancées par un `RUN` dans deux pods :
+- `c5-buildkit-priv` : forme du service, privilégié, bac à sable ;
+- `c4-buildkit-root` : forme qui redonne `f5e6bcb0` sans `privileged` (espace utilisateur créé par root, `--rootless --oci-worker-no-process-sandbox`).
+
+La racine de BuildKit est sous `/w` : un fichier témoin présent dans le `/w` du pod prouve l'écriture chez le constructeur. Témoin du chemin `/proc/<pid>/root` dans `c4` : `sonde.sh` lancée directement par le shell de l'espace utilisateur, avec les droits de `buildkitd`. C'est un témoin faible : il atteint `/w` par sa propre racine.
+
+- **N1.** `c5` (bac à sable) : espaces pid, mnt, ipc, uts et cgroup propres ; `buildkitd` introuvable ; aucun témoin. Confiance haute (mesuré au confinement et à la sortie du chroot).
+- **N2.** `c4` (sans bac à sable) : l'étape partage l'espace pid du démon, voit `buildkitd`, et le signal nul est **permis** (même UID dans le même espace utilisateur). Confiance moyenne-haute : c'est l'avertissement de la documentation de l'option.
+- **N3.** `c4` : pas d'écriture par `/proc/<pid>/root`, l'étape n'ayant pas `SYS_PTRACE` face à `buildkitd`. Confiance faible.
+- **N4.** `c4` : pas de sortie de la racine (runc change la racine par `pivot_root`). Confiance moyenne-haute.
+- **N5.** Le témoin du chemin, lancé par le shell, écrit son fichier. Confiance haute.
+
+**Lecture prévue.**
+- **Si N2 tient**, une étape peut signaler (donc tuer) le démon qui la construit : elle peut faire échouer sa propre construction, ce qu'elle peut déjà faire en sortant en erreur. Le risque d'intégrité serait ailleurs : écrire dans la racine de BuildKit ou dans les sorties (N3, N4).
+- **Si N3 et N4 tiennent**, l'écart avec la voie A se réduit à la visibilité des processus et au signal. Un « non » ne ferme toujours que les chemins essayés.
