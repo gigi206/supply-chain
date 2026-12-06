@@ -171,3 +171,30 @@ que go n'en écrit pas sous `local`.
 |---|---|
 | GM14 | go-oras et go-yq se construisent hors réseau (`unshare -rn`, go 1.26.10, `GOTOOLCHAIN=local`, `GOFLAGS=-mod=readonly`, `GOSUMDB=off`, `GOPROXY` en `file://` sur la sortie existante de closure, **sans `.info`**), avec `go build ./...`, code 0 |
 | GM15 | Pendant ces constructions et celle de sample-app, la trace `openat` des fichiers lus sous le proxy `file://` ne montre que des `.mod` et des `.zip` ouverts avec succès. Les tentatives sur `.info` ou `list` (ENOENT) : N, relevées telles quelles |
+
+## Mesure de D-G3 (2026-12-06T22:59:14Z à 22:59:46Z, `banc/gomod_info.sh`, journal `~/.cache/supply-chain-argo-l3/remplacant-go/gm14.txt`)
+
+go 1.26.10 (`outils:go-toolchain`), hors réseau, sur la sortie existante de closure, sans `.info`. L'analyse de la trace
+recolle les appels coupés de `strace -f` (`<unfinished ...>` puis `resumed`). Une première lecture les comptait à tort
+comme ouverts.
+
+| Cas | `go build ./...` | Ouverts sous le proxy `file://` | Absents (ENOENT) |
+|---|---|---|---|
+| go-oras (35 zips servis) | code 0 | 26 `.mod`, 26 `.zip` | 26 `.info` |
+| go-yq (41 zips servis) | code 0 | 27 `.mod`, 27 `.zip` | 27 `.info` |
+| sample-app (1 zip) | code 0 | 1 `.mod`, 1 `.zip` | 1 `.info` |
+
+- **GM14 tenue** : les trois cas se construisent hors réseau sans `.info`.
+- **GM15 tenue** : go n'ouvre avec succès que des `.mod` et des `.zip`. Il cherche le `.info` de chaque module dont il prend le
+  zip (26, 27 et 1), puis passe outre quand il manque. Aucune tentative sur `list`.
+- **Hors prédiction** : la construction ne prend que 26 et 27 zips, contre 27 et 33 dans la sortie de Hermeto, et 35 et 41
+  servis par closure.
+
+**Conclusion pour D-G3**, selon la consigne transmise par « btw » (garder la règle « rien n'entre sans contrôle » et fixer la
+liste par la mesure) :
+- n'entrent que les `.zip` et `.mod` contrôlés contre le `go.sum` lu avant go ;
+- les `.info` ne sont pas nécessaires à la construction, et `sumdb/` est laissé dehors (GM13) ;
+- le `.ziphash` est contrôlable, mais il n'est pas lu par la construction, donc il reste dehors ;
+- la forme de la fermeture gomod est celle d'aujourd'hui. Seul l'ensemble des modules change, par D-G2.
+
+Choix de session, à valider par le propriétaire.
