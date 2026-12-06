@@ -4,6 +4,8 @@
 # 2026-12-06T17:45:02Z). Sur la VM, rien d'autre que : sudo -n true, test -d, crictl images -o json, crictl ps -a -o json,
 # df -B1 /, du -x -s -B1 de containerd, deux crictl rmi. Aucun fichier lu, rien sous /etc/rancher, aucun redémarrage,
 # aucune action dans le cluster. Zot lu en anonyme depuis l'hôte avant et après.
+# Retouché après la relecture du conseiller (après e500e57a) : retrait gardé par la mesure d'avant, un rmi par image avec son
+# code, relevés dans un seul appel ; cinq appels ssh en tout (lectures, retrait, relevés, lectures après, taille de /).
 # Usage (racine du dépôt) : bash poc/bricks/16-matrice-complete/auto-amorcage/disque-images.sh   (journal : disque-images.log)
 set -euo pipefail
 export LC_ALL=C
@@ -37,9 +39,6 @@ lire_vm() { # images et conteneurs en JSON, sans troncature (appel ssh 1 ou 3)
   jq -e '.images | type == "array"' "$T/images.json" > /dev/null || { echo "KO   images illisibles" >&2; exit 1; }
   jq -e '.containers | type == "array"' "$T/ps.json" > /dev/null || { echo "KO   conteneurs illisibles" >&2; exit 1; }
 }
-place() { # « df-utilisé du-containerd » en octets
-  distant "df -B1 --output=used / | tail -1 | tr -d ' '; sudo -n du -x -s -B1 $CTRD | cut -f1" | paste -sd' '
-}
 
 releve() {
   local r d n id ids u av ap t0
@@ -69,27 +68,30 @@ releve() {
     attendu "R2 $r : conteneurs qui l'emploient (identifiant ou digest)" "$(jq --arg i "${ID[$r]}" --arg d "${DG[$r]}" '[.containers[] | select((.imageRef // "" | contains($i[7:]) or contains($d[7:])) or (.image.image // "" | contains($i[7:]) or contains($d[7:])))] | length' "$T/ps.json")" 0
   done
   echo "## appel ssh 2 : place juste avant, puis retrait"
-  distant "df -B1 --output=used / | tail -1 | tr -d ' '; sudo -n du -x -s -B1 $CTRD | cut -f1; $CRI rmi ${ID[amont/rook/ceph]} ${ID[amont/ceph/ceph]} > /dev/null 2>&1; echo rmi=\$?" > "$T/retrait.out"
-  av=$(sed -n '1,2p' "$T/retrait.out" | paste -sd' ')
-  echo "avant (df utilisé, du containerd) : $av"
-  mesure "R3 crictl rmi des deux identifiants" "$(grep -o 'rmi=[0-9]*' "$T/retrait.out")" rmi=0
-  echo "## appel ssh 3 : relevés toutes les 15 s pendant 3 min"
-  t0=$(date -u +%s)
-  for _ in $(seq 0 12); do
-    ap=$(place); echo "  $(date -u +%H:%M:%SZ) +$(( $(date -u +%s) - t0 )) s : $ap"
-    [ "$(date -u +%s)" -ge $(( t0 + 180 )) ] && break
-    sleep 15
-  done
+  distant "a=\$(df -B1 --output=used / | tail -1 | tr -d ' '); b=\$(sudo -n du -x -s -B1 $CTRD | cut -f1); echo \"avant \$a \$b\"
+    case \"\$a\$b\" in ''|*[!0-9]*) echo 'avant illisible : rien retiré'; exit 4 ;; esac
+    $CRI rmi ${ID[amont/rook/ceph]} > /dev/null 2>&1; echo rmi-rook=\$?
+    $CRI rmi ${ID[amont/ceph/ceph]} > /dev/null 2>&1; echo rmi-ceph=\$?" > "$T/retrait.out" || { cat "$T/retrait.out"; echo "KO   appel du retrait" >&2; exit 1; }
+  av=$(sed -n 's/^avant \([0-9]*\) \([0-9]*\)$/\1 \2/p' "$T/retrait.out")
+  attendu "place juste avant lue (df utilisé, du containerd)" "$(grep -c . <<< "$av")" 1
+  echo "avant : $av"
+  mesure "R3 crictl rmi de amont/rook/ceph" "$(grep -o 'rmi-rook=[0-9]*' "$T/retrait.out")" rmi-rook=0
+  mesure "R3 crictl rmi de amont/ceph/ceph" "$(grep -o 'rmi-ceph=[0-9]*' "$T/retrait.out")" rmi-ceph=0
+  echo "## appel ssh 3 : relevés toutes les 15 s pendant 3 min, dans un seul appel"
+  distant "for k in \$(seq 0 12); do echo \"\$(date -u +%H:%M:%SZ) \$(df -B1 --output=used / | tail -1 | tr -d ' ') \$(sudo -n du -x -s -B1 $CTRD | cut -f1)\"; [ \$k = 12 ] || sleep 15; done" > "$T/apres.out"
+  sed 's/^/  /' "$T/apres.out"
+  ap=$(tail -1 "$T/apres.out" | cut -d' ' -f2-)
+  echo "## appel ssh 4 : images et conteneurs après (JSON ; sudo -n true et test -d rejoués)"
   lire_vm
   for r in amont/rook/ceph amont/ceph/ceph; do
     mesure "R3 $r absente du nœud" "$(jq --arg d "${DG[$r]}" '[.images[] | select(any(.repoDigests[]?; endswith("@" + $d)))] | length' "$T/images.json")" 0
   done
   mesure "R3 autres images restantes" "$(jq '.images | length' "$T/images.json")" "$((n - 2))"
   for r in amont/rook/ceph amont/ceph/ceph; do mesure "R1 (après) Zot sert $r@${DG[$r]:7:12}…" "$(present "$r@${DG[$r]}")" "${DG[$r]}"; done
-  python3 -I - "$av" "$ap" <<'FIN'
+  python3 -I - "$av" "$ap" "$(distant "df -B1 --output=size / | tail -1 | tr -d ' '")" <<'FIN'
 import sys
 a = list(map(int, sys.argv[1].split())); b = list(map(int, sys.argv[2].split()))
-t = 31491104768
+t = int(sys.argv[3])
 print(f"R4 place rendue : df {(a[0] - b[0]) / 1e9:.3f} Go, du de containerd {(a[1] - b[1]) / 1e9:.3f} Go ; ratio {a[0] / t:.4f} → {b[0] / t:.4f}")
 FIN
   find ~/.cache/supply-chain-poc/16/disque-images -delete
