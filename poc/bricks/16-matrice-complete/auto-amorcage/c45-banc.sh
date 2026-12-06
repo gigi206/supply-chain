@@ -162,29 +162,29 @@ _banc_juge(fermetures) := {{d |
 		with ec.sigstore.verify_attestation as _banc_verif
 }}
 
-_a := _banc_prov("{a}")
+_banc_ancienne := _banc_prov("{a}")
 
-_n := _banc_prov("{n}")
+_banc_nouvelle := _banc_prov("{n}")
 
 test_banc_m1_deux_anciennes_et_la_nouvelle if {{
-	v := _banc_juge({{_ref_fd: [_a, _a, _n], _ref_fs: [_prov_fs]}})
+	v := _banc_juge({{_ref_fd: [_banc_ancienne, _banc_ancienne, _banc_nouvelle], _ref_fs: [_prov_fs]}})
 	not "porte.fermeture_plateforme" in _codes(v)
 	not "porte.construction_kata" in _codes(v)
 }}
 
 test_banc_m2_nouvelle_en_premier if {{
-	v := _banc_juge({{_ref_fd: [_n, _a, _a], _ref_fs: [_prov_fs]}})
+	v := _banc_juge({{_ref_fd: [_banc_nouvelle, _banc_ancienne, _banc_ancienne], _ref_fs: [_prov_fs]}})
 	not "porte.fermeture_plateforme" in _codes(v)
 	not "porte.construction_kata" in _codes(v)
 }}
 
 test_banc_m3_anciennes_seules_refusees if {{
-	v := _banc_juge({{_ref_fd: [_a, _a], _ref_fs: [_prov_fs]}})
+	v := _banc_juge({{_ref_fd: [_banc_ancienne, _banc_ancienne], _ref_fs: [_prov_fs]}})
 	"porte.fermeture_plateforme" in _codes(v)
 }}
 
 test_banc_m4_anciennes_seules_admises if {{
-	v := _banc_juge({{_ref_fd: [_a, _a], _ref_fs: [_prov_fs]}})
+	v := _banc_juge({{_ref_fd: [_banc_ancienne, _banc_ancienne], _ref_fs: [_prov_fs]}})
 	not "porte.fermeture_plateforme" in _codes(v)
 	not "porte.construction_kata" in _codes(v)
 }}
@@ -378,10 +378,10 @@ egal "G-3 relecture indépendante : graine ; .sig ; .att" \
 zj_fermer; echo "Zot jetable arrêté"
 
 echo "## O  variante d'OpenPGP (statique)"
-( h=$b/07d-deb-go126; TD=$B/td; RB=$B/rb-o; GRAINE_OCI=$G; variante_openpgp ) > "$B/o-var.out" 2>&1; rc=$?
+( set -e; h=$b/07d-deb-go126; TD=$B/td; RB=$B/rb-o; GRAINE_OCI=$G; variante_openpgp )   # set -e, comme rejeu-bloc.sh > "$B/o-var.out" 2>&1; rc=$?
 sed 's/^/  /' "$B/o-var.out"
 V=$B/td/variantes/openpgp-go-4.sh
-egal "O-1 remplacements de variante_openpgp (code)" "$rc" 0
+egal "O-1 remplacements de variante_openpgp : code ; lignes KO" "$rc $(grep -c '^KO' "$B/o-var.out")" "0 0"
 egal "O-2 bash -n de la variante" "$(bash -n "$V" && echo 0 || echo 1)" 0
 couche_de() { # fichier : fonction couche() extraite, jouée sur OCI MANIFESTE
   local f=$1; shift

@@ -82,6 +82,17 @@ Script `c45-banc.sh`, écrit et commité après ces prédictions, relu par le co
 
 Bilan prédit : 30 mesures conformes, 0 écart. Durée : moins de 5 minutes. La plus incertaine est T-3 : si d'autres tests tombent, la retouche de `porte_test.rego` reste la même ligne, mais il faudra le dire.
 
+## Ajouts avant le lancement (après la relecture du script par le conseiller, après `4f568fd1`)
+
+- **Compte** : A-2 tient en deux lignes (une seule valeur par digest, puis les préfixes). Le bilan prédit passe donc à **31 OK**. O-4 reçoit un contrôle positif : `couche()` d'origine sur l'amorce, « admis ». R-1 et R-2 couvrent aussi la variante de `rejeu.sh` (`bash -n` et remplacements comptés).
+- **O-1** se lit aux lignes `KO` de la sortie de `variante_openpgp`, jouée sous `set -e` comme `rejeu-bloc.sh` (ligne 59). Prédiction : code 0, 0 ligne `KO`.
+- **Fuseau** : les journaux de C2 et C3 montrent `TZ=Europe/Paris` (lignes 62 et 76, puis 78 et 96), comme `rejeu-bloc.sh` (ligne 61). Les poussées de `republier` redonneront donc les digests des tables, par lecture. Ce point n'est pas rejoué.
+- **Constat pour `repetition`** : les noms de la couche racine de la graine commencent par `./` (`tar -t`), ceux de l'amorce non. Les lignes « présent/absent » et le compte de `etc/passwd` des `prealables` d'`openpgp-go-4.sh` (lignes 196 à 202) seraient donc faux dans la variante. Ce n'est pas mesuré par ce banc : c'est à corriger dans la variante avant `repetition`, avec ses propres prédictions.
+- **Bancs à rejouer après le commit**, dans des passages numérotés :
+  - celui du script frère (`rejeu-go-amont-bloc-banc.sh`) : les PipelineRuns rendus différeront des témoins de la 07d par le bundle, ce qui est l'écart attendu ;
+  - celui de la 09 (`rejeu-go-amont-09-banc.sh`) : A6 passe de « 4 4 » à « 10 10 » ;
+  - celui du branchement (`rejeu-go-amont-branchement-banc.sh`) : la liste `E` et `rejeu.sh` changent, et le script frère passe de 20 à 21 étapes.
+
 ## Branches d'échec
 
 - **M-1 ou M-2 refusé** : la pose ferait refuser le deb en service. C'est **bloquant** : pas de question de pose, décision avec toi.
