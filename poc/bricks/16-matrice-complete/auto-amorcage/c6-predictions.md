@@ -18,8 +18,10 @@ C6 ne touche ni `taches.yml`, ni la ConfigMap de la porte, ni `rejeu-bloc.sh`, n
 
   La nouvelle attestation citera `prefetch-deb@0af5fd86`, hors de la liste jusqu'à C4. Elle ne satisfera donc pas la ligne 170 (`untrusted_task_refs` vide). Les attestations actuelles, qui citent `4dac0609`, restent. **Par lecture, le verdict du deb en service ne change pas entre C6 et la pose.** Ce n'est **pas mesuré** : le Job de la porte n'est pas joué en C6, mais en C4 et C5.
 - **Relevé et KPI de la 20.**
-  - `recalcul.py` (ligne 41) et `exportateur-zot.sh` (ligne 29) ne lisent que les produits `sample-app`, `sample-app-deb` et `sample-app-rpm`. La fermeture n'en fait pas partie : aucun KPI, aucune alerte ni le seuil 105/0 ne la comptent.
+  - `recalcul.py` (ligne 41) et `exportateur-zot.sh` (ligne 29) ne lisent que les produits `sample-app`, `sample-app-deb` et `sample-app-rpm`. La fermeture n'en fait pas partie : ces deux fichiers ne la comptent pas. Je n'ai pas relu les autres scripts de la 20 ni ses alertes.
   - `releve-zot.sh` (lignes 56 à 88, lancé à la main) liste chaque sujet de `builds/`, fermetures comprises, avec `att N` (couches de l'étiquette `.att`). Au prochain relevé, `att N` de `e47f8719` aura augmenté du delta mesuré en C6. `genre()` (`recalcul.py`, lignes 138 à 148) classe les dépendances des produits : il n'est pas concerné.
+- **Horodatage automatique.** Le CronJob `horodatage` (`08-trust-plane/politique/horodatage-cronjob.yaml`, lignes 8 à 14 et 87 à 88) tourne chaque minute avec `PREFIXES=builds`. Il horodate les enveloppes neuves de chaque dépôt sous `builds/`, fermetures comprises, et écrit leurs bundles dans `horodatage/bundles` (`tsa/horodater.sh`, ligne 5). C6 déclenchera donc **une écriture automatique** dans Zot, par ce CronJob en service et son compte, après le PipelineRun. C'est le cas de chaque PipelineRun signé depuis la 08.
+- **Autres lecteurs du catalogue** (`_catalog`, recherche dans le dépôt) : les scripts de la 16, `releve-zot.sh`, `recalcul.py`, `07a/plateforme.sh` et deux bancs. Ce sont des scripts lancés à la main. Le CronJob `rattrapage` (`politique/rattrapage.yaml`, lignes 1 à 5) ne crée des PipelineRuns que pour les commits de Forgejo : C6 n'en déclenche pas.
 - **Scan périodique.** Le journal du rejeu (`07d/resultats/rejeu-bloc-go-amont-3/scan_periodique.log`) ne nomme que des CronJobs de produits (`scan-sample-app`, `scan-sample-app-deb`). Leur cible exacte n'est pas relue ici.
 - **`publier-fermeture@7fa92ad3`** (script signé, `08-trust-plane/politique/taches/publier-fermeture.signee.yaml`, lignes 12 à 19 du script) :
   - poussée **par digest seulement** (`oras cp … "$DEPOT@$d"`), sans étiquette, avec le compte du Secret `zot-fermetures` ;
@@ -28,7 +30,7 @@ C6 ne touche ni `taches.yml`, ni la ConfigMap de la porte, ni `rejeu-bloc.sh`, n
   - s'il diffère, un manifeste neuf sans étiquette reste dans Zot (aucun compte n'a `delete`), à côté de `e47f8719`, qui n'est pas touché.
 - **Sortie réseau.** `08c-durcissement/politiques/cilium-sortie/prefetch-deb-sortie.yaml` choisit les pods par `tekton.dev/task: prefetch-deb` : DNS et port 80 vers les adresses publiques. La tâche de C2 garde ce nom. Lu dans le dépôt, pas dans le cluster : l'étiquette sera mesurée sur le pod.
 - **VerificationPolicy.** Le motif `tekton/(tasks|pipelines)/[a-z0-9-]+` couvre les deux bundles (lu dans le dépôt en C3). C6 est leur **première résolution réelle** par le cluster.
-- **apt.** V a lu `apt 3.0.3` avec la graine (`v-banc-banc.log`, ligne 13), contre `apt 3.0.4` avec l'amorce au rejeu du 01/12 (`fermeture.log`, ligne 8). Le contenu du miroir ne dépend pas de la version d'apt : chaque fichier est vérifié par son sha256 (lecture du cadrage, après `5f2a6475`).
+- **apt et précédent de V.** V a joué dans le cluster un pod nu `essai-aa-prefetch` (`v-banc-banc.log`, lignes 10 à 13) : image graine, runc, étiquette `tekton.dev/task=prefetch-deb`, sur `sc-build`, avec sortie vers l'instantané. Il a lu `apt 3.0.3`, contre `apt 3.0.4` avec l'amorce au rejeu du 01/12 (`fermeture.log`, ligne 8). Le contenu du miroir ne dépend pas de la version d'apt : chaque fichier est vérifié par son sha256 (lecture du cadrage, après `5f2a6475`).
 - **Enveloppes.** Le 26/11, deux passages ont laissé 4 enveloppes valides sur `e47f8719`, dont une seule par `invocationId` de PipelineRun (`fermeture-go-provenance.log`, lignes 2 et 3). Le rejeu du 01/12 a republié `e47f8719` deux fois, avec la clé de Chains actuelle. Le compte actuel **n'est pas lu** : il le sera avant le PipelineRun.
 - **Forme du PipelineRun.** `pr_json` de `07d/fermeture-go.sh` (lignes 207 à 215) : espace `builds`, résolveur `bundles`, PVC de 1 Gi, compte `build`, nœud `zone=build`, sans Kata. Le rejeu l'extrait du script de la 07d (`rejeu-bloc.sh`, ligne 346, `extraire`). C6 fera de même : seuls le nom et le bundle changent.
 - **Valeurs** lues dans les fichiers, jamais recopiées :
@@ -71,7 +73,7 @@ Script prévu : `c6-fermeture.sh`, journal `c6-fermeture-<étape>.log`, refus de
   - Le pod de `publier` a l'image `plateforme/outils-horodatage@c7bebae2…`.
 - **C6-11** Journal de `prefetch` :
   - `uid=65532` et l'instantané `20261105T000000Z` ;
-  - `apt 3.0.3`, confiance moyenne (mesuré par V sur l'hôte, pas dans le cluster) ;
+  - `apt 3.0.3`, confiance haute : mesuré par V dans le cluster, mais par un pod nu, pas par un TaskRun ;
   - `miroir : 158 paquets, 144073816 octets`, confiance haute.
 - **C6-12** `IMAGE_DIGEST` du PipelineRun = `e47f8719…`. Confiance **haute, non mesurée avec la graine** (lecture du cadrage).
 - **C6-13** Chains signe le PipelineRun (annotation `chains.tekton.dev/signed=true`).
@@ -90,14 +92,15 @@ Script prévu : `c6-fermeture.sh`, journal `c6-fermeture-<étape>.log`, refus de
 - **C6-19** Grafana (compte auditeur) :
   - Loki : des lignes pour chacun des deux pods (`{espace="builds", pod=…}`, compte seulement) ;
   - audit de Zot citant `builds/fermetures/sample-app-deb` : hausse sur la fenêtre de C6 ;
-  - Prometheus : `disque_utilise_ratio` de sc-stockage en hausse de moins de 0,001, puisque seules des attestations s'ajoutent et que les blobs sont dédupliqués. Si le digest différait, la hausse serait d'environ 0,005 (144 Mo sur 31,5 Go).
-- **C6-20** Objets laissés :
-  - le PipelineRun, ses deux TaskRuns et son PVC sont **gardés**, comme pour les précédents de la 07d et du rejeu. Leur uid est écrit au journal ;
+  - Prometheus : `disque_utilise_ratio` de sc-stockage en hausse de moins de 0,001, puisque seules des attestations s'ajoutent et que les blobs sont dédupliqués. Si le digest différait, la hausse resterait sous un plafond d'environ 0,005 (144 Mo sur 31,5 Go) : les blobs identiques resteraient dédupliqués.
+- **C6-20** Horodatage : dans les 5 min qui suivent la signature, les referrers de `e47f8719` dans `horodatage/bundles` (lecture anonyme) augmentent du nombre d'enveloppes neuves de C6-14, soit 2. Confiance moyenne : l'horodatage des fermetures n'a pas été relu.
+- **C6-21** Objets laissés :
+  - le PipelineRun, ses deux TaskRuns et son PVC (créé par Tekton depuis `volumeClaimTemplate`) sont **gardés**, comme pour les précédents de la 07d et du rejeu. Leur uid est écrit au journal ;
   - rien n'est retiré dans le cluster ni dans Zot.
 
 ### Branches d'échec, écrites d'avance
 
-- **Résolution refusée** (VerificationPolicy ou résolveur) : PipelineRun en échec sans pod de `prefetch`, rien n'est écrit dans Zot. Arrêt, lecture de la raison (jamais le MESSAGE des Events), décision avec toi.
+- **Résolution refusée** (VerificationPolicy ou résolveur) : PipelineRun en échec sans pod de `prefetch`, rien n'est écrit dans Zot. Arrêt, raison lue dans les conditions du PipelineRun et des TaskRuns (les Events ne sont pas lus), décision avec toi.
 - **Échec de `prefetch`** (réseau ou image) : rien n'est publié. Arrêt et décision avec toi.
 - **Digest différent de `e47f8719`** : écart. Le manifeste neuf reste sans étiquette ; `e47f8719` et le deb en service ne sont pas touchés. `4dac0609` reste dans la liste, et c'est une **décision** avec toi, comme pour V, pas une rallonge silencieuse.
 
@@ -109,11 +112,14 @@ C n'est pas découpé dans [`estimation.md`](estimation.md) : 12 h pour C, dont 
 
 Lancer `fermeture`. Cela couvre, et rien d'autre :
 
-- dans l'espace `builds` : `kubectl create --dry-run=server` puis `create` du PipelineRun `c6-16-fermeture-1`, ses deux pods, et les lectures `get` (PipelineRun, TaskRuns par étiquette, pods) et `logs` des deux pods. **Aucun `delete`** ;
+- dans l'espace `builds` : `kubectl create --dry-run=server` puis `create` du PipelineRun `c6-16-fermeture-1` ;
+- ce que Tekton crée pour lui : son PVC, ses deux pods de tâches et, par `coschedule: workspaces` (07d, `pipeline-go-predictions.md`, ligne 39), probablement le pod de l'affinity assistant, que Tekton crée et retire lui-même ;
+- les lectures `get` (PipelineRun, TaskRuns et pods par l'étiquette `tekton.dev/pipelineRun`, PVC) et `logs` des pods de tâches. Ni `get events`, ni **aucun `delete`** ;
 - la sortie du pod de `prefetch` vers `snapshot.debian.org` en 80, DNS compris ;
 - l'écriture dans le vrai Zot par `publier-fermeture`, dans `builds/fermetures/sample-app-deb`, par digest ;
 - les **signatures de Chains** et leurs écritures `.att` et `.sig` ;
+- l'**horodatage automatique** qui suit : le CronJob `horodatage` en service écrira les bundles des enveloppes neuves dans `horodatage/bundles` ;
 - les lectures anonymes de Zot, et `cosign verify-attestation` avec la clé de Chains et la clé publique des tâches ;
 - Grafana, compte auditeur : Loki (comptes seulement) et Prometheus.
 
-Ni ssh, ni VM. Le script sera écrit après l'accord, commité, relu par le conseiller, puis `sec` sera joué d'abord, avec arrêt fermé avant tout appel au cluster.
+Ni ssh, ni VM. Le conseiller a relu ces prédictions après `b3a1728a` ; leurs retouches (commit suivant) n'ont pas été relues. Le script sera écrit après l'accord, commité, relu par le conseiller, puis `sec` sera joué d'abord, avec arrêt fermé avant tout appel au cluster.
