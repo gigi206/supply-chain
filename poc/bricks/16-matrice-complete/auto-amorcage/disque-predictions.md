@@ -128,19 +128,20 @@ Choix « **Retirer les 2 images** », **2026-12-06T17:37:16Z** (heure lue dans l
 - `sc-stockage.poc.test:5000/amont/rook/ceph@sha256:bf09f463…` ;
 - `sc-stockage.poc.test:5000/amont/ceph/ceph@sha256:b2f0255d…`.
 
-**Commandes prévues** (script `disque-images.sh`, écrit après l'accord, commité, relu, puis lancé ; ssh par la forme de `sur()`, clé des scripts, compte `poc`, `sudo -n`, borné à 300 s) :
-1. **Avant, sur l'hôte** : lecture anonyme de Zot (`crane digest`) des deux références par digest : présentes. Arrêt fermé sinon : le retrait doit rester réversible par un nouveau tirage.
-2. **Avant, sur la VM** : `df -B1 /` ; `du -x -s -B1` de `/var/lib/rancher/rke2/agent/containerd` ; `crictl images --digests` (référence, digest, identifiant, taille) ; l'identifiant de chaque image visée est pris **par son digest**, une seule image par digest exigée.
-3. **Contrôle d'usage** : `crictl ps -a -q --image <identifiant>` vide pour chacune (aucun conteneur, en cours ou arrêté, ne l'emploie). Arrêt fermé sinon, rien n'est retiré.
-4. **Retrait** : `crictl rmi <identifiant>`, une fois par image, et rien d'autre.
-5. **Après** : `crictl images --digests` sans les deux digests ; `df` et `du` de containerd relus ; lecture anonyme de Zot : les deux références toujours servies.
-- **Rien d'autre** : aucun fichier lu, aucune autre image touchée, rien sous `/etc/rancher`, aucun redémarrage, aucune action dans le cluster.
+**Commandes prévues** (script `disque-images.sh`, écrit après l'accord, commité, relu, puis lancé ; ssh par la forme de `sur()`, clé des scripts, compte `poc`, `sudo -n`, chaque appel borné à 300 s ; **retouché après la relecture du conseiller, après `4c40159f`**) :
+1. **Hôte** : lecture anonyme de Zot (`crane digest`) des deux références par digest : présentes. Arrêt fermé sinon, pour que le retrait reste réversible par un nouveau tirage.
+2. **Appel ssh 1, lectures** : `sudo -n true` (arrêt si refusé) ; `test -d` de `/var/lib/rancher/rke2/agent/containerd` ; `crictl images -o json` et `crictl ps -a -o json` (identifiants, digests et images des conteneurs, **sans troncature**). La correspondance digest → identifiant se fait sur l'hôte : **une seule image par digest exigée**. Contrôle d'usage sur l'hôte : la liste des conteneurs doit être **non vide** (le nœud en a), et aucun conteneur, en cours ou arrêté, ne doit employer l'identifiant ou le digest d'une image visée. Arrêt fermé sinon : rien n'est retiré.
+3. **Appel ssh 2, retrait**, dans le même appel : `df -B1 /` et `du -x -s -B1` de containerd juste avant, puis `crictl rmi <identifiant>` pour les deux identifiants lus à l'étape 2, et rien d'autre.
+4. **Appel ssh 3, relevés après** : `df -B1 /` et `du` de containerd toutes les 15 s pendant 3 min (containerd libère les couches après coup), chaque relevé écrit ; `crictl images -o json` sans les deux digests.
+5. **Hôte** : lecture anonyme de Zot, les deux références toujours servies.
+- **Liste complète des commandes sur la VM** : `sudo -n true`, `test -d`, `crictl images -o json`, `crictl ps -a -o json`, `df -B1 /`, `du -x -s -B1` de containerd, deux `crictl rmi`. **Rien d'autre** : aucun fichier lu, aucune autre image touchée, rien sous `/etc/rancher`, aucun redémarrage, aucune action dans le cluster.
+- **Note à la 15** après le passage : une ligne datée dans son README, qui renvoie à ce relevé, sans réécrire la brique.
 
 **Prédictions**
 - **R1** Les deux références sont servies par Zot avant et après (lecture anonyme).
-- **R2** Aucun conteneur n'emploie les deux images (le retrait de la 15 a supprimé l'espace `rook-ceph`).
+- **R2** Liste des conteneurs non vide, et aucun n'emploie les deux images (le retrait de la 15 a supprimé l'espace `rook-ceph`).
 - **R3** `crictl rmi` réussit pour les deux ; les autres images (18) restent.
-- **R4** Place rendue sur `/` entre **1,1 Go** (tailles compressées de `crictl`) et **4,46 Go** (borne mesurée de K5) ; estimation de **2 à 3,5 Go**, confiance basse (couches décompressées). Le ratio du disque passe sous 0,70 si plus de 1,6 Go sont rendus.
+- **R4** Place rendue sur `/` : **au plus 4,46 Go** (borne mesurée de K5) ; estimation de **2 à 3,5 Go**, confiance basse. **La borne basse n'est pas établie** : `crictl` compte chaque image en entier (couches partagées entre Rook et Ceph possibles), containerd peut garder des blobs compressés en plus des couches, et une part des 4,46 Go de K5 a pu aller ailleurs (`/var/log`). Seul le `du` de containerd avant et après tranche. Le ratio du disque passe sous 0,70 si plus de 1,6 Go sont rendus.
 - **R5** La pente ne change pas : ce retrait rend une fois de la place, il ne corrige ni la base Grype ni Loki.
 
-**Retour arrière** : un pod qui demanderait ces images les retirerait de Zot par digest. Aucun ne doit le faire : la 15 est close.
+**Retour arrière** : un pod qui demanderait ces images les tirerait de nouveau depuis Zot, par digest. Aucun ne doit le faire : la 15 est close.
