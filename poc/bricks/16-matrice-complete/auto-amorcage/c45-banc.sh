@@ -6,6 +6,10 @@
 # Valeurs lues dans les fichiers et les journaux (C2, C3, rejeu du 01/12, G1), jamais recopiées.
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/16-matrice-complete/auto-amorcage/c45-banc.sh
 #   journal : c45-banc.log, jamais réécrit (un passage suivant : PASSAGE=N, journal c45-banc-passageN.log)
+# Passage 3 (après l'accord « Appliquer (Reco.) », 2026-12-06T21:25:45Z) : OPENPGP=0 retire de la variante du script frère les
+# remplacements de variante_openpgp (découplés, après repetition) : O-3 et O-4 sans objet, O-5 « 4 4 ». GARDER=1 copie les quatre
+# variantes (liste, tests, rejeu-bloc.sh, rejeu.sh) dans ~/.cache/supply-chain-poc/16/c45-variantes (refusé s'il existe), lues
+# par c45-appliquer.sh ; ce dossier est effacé par c45-appliquer.sh après l'écriture.
 # shellcheck disable=SC2034,SC2329  # variables et fonctions lues par les fonctions chargées de la variante (eval, source)
 set -uo pipefail
 export LC_ALL=C
@@ -34,10 +38,13 @@ G=$O8/telechargements/oci/graines/builds/builders/sbuild-debian13
 AMORCE_OCI=$O8/telechargements/oci/amont/library/debian
 TPUB=$O8/pki/taches.pub
 ZJ=127.0.0.1:5079
+OPENPGP=${OPENPGP:-1}
+GV=$HOME/.cache/supply-chain-poc/16/c45-variantes
 ZJPID=""
 REG=$(sed -n 's/^REG=\([a-z0-9.-]*:[0-9]*\) .*/\1/p' "$COMMUN")
 [ ! -e "$LOG" ] || { echo "journal déjà présent, jamais réécrit : $LOG" >&2; exit 2; }
 [ ! -e "$B" ] || { echo "dossier déjà présent : $B" >&2; exit 2; }
+[ "${GARDER:-0}" != 1 ] || [ ! -e "$GV" ] || { echo "dossier déjà présent : $GV" >&2; exit 2; }
 exec > >(sed -u "s#$HOME#~#g" | tee "$LOG") 2>&1
 n=0; k=0
 egal() { if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; n=$((n + 1)); else echo "KO   $1 : $2 (attendu : $3)"; k=$((k + 1)); fi; }
@@ -46,6 +53,7 @@ nettoyer() { zj_fermer; [ ! -e "$B" ] || find "$HOME/.cache/supply-chain-poc/16/
 trap nettoyer EXIT
 sha() { sha256sum < "$1" | cut -c1-64; }
 echo "# c45-banc.sh, $(date -u +%Y-%m-%dT%H:%M:%SZ), dépôt $(git -C "$RACINE" rev-parse --short=8 HEAD), script $(sha "$0" | cut -c1-16)"
+echo "OPENPGP=$OPENPGP GARDER=${GARDER:-0}"
 echo "ec $(ec version 2> /dev/null | awk '/^Version/ {print $2}') ; bibliothèque $CPOL_COMMIT ; tkn $(tkn version --component client) ; oras $(oras version | awk '$1 == "Version:" {print $2}')"
 mkdir -p "$B"
 
@@ -221,9 +229,9 @@ egal "P-3 provenance de R (après)" "$(sed -n '/^## après/,$p' "$RL" | sed -n '
 echo "## R  variante du script frère et de rejeu.sh"
 mkdir -p "$B/rb" "$B/rb-head" "$B/r"
 git -C "$RACINE" show HEAD:poc/bricks/07d-deb-go126/rejeu-bloc.sh > "$B/rb-head/rejeu-bloc.sh"
-python3 -I - "$FRERE" "$B/rb/rejeu-bloc.sh" "$REJEU" "$B/r/rejeu.sh" <<PY
+python3 -I - "$FRERE" "$B/rb/rejeu-bloc.sh" "$REJEU" "$B/r/rejeu.sh" "$OPENPGP" <<PY
 import sys
-s, d, rs, rd = sys.argv[1:]
+s, d, rs, rd, og = sys.argv[1:]
 t = open(s, encoding='utf-8').read()
 ops = 0
 def rep(a, n, k=1):
@@ -291,7 +299,7 @@ rep('  attendu "archive Go amont (sha256)" "\$(sha256sum < "\$GO_ARCHIVE_FICHIER
   attendu "graine \${GRAINE:0:15} (disposition de G1, sha256 contrôlés) : couches ; couche racine" "\$s \$c" "2 \$RACINE_GRAINE"
 ''')
 rep('E="entree sources reseau', 'E="entree graine sources reseau')
-rep('''  if bash -n "\$v"; then echo "OK   variante d'openpgp-go-4.sh : syntaxe"''',
+if og == '1': rep('''  if bash -n "\$v"; then echo "OK   variante d'openpgp-go-4.sh : syntaxe"''',
     r'''  # C5 de la 16 (décision O, « Graine (Reco.) ») : second passage dans la couche racine de la graine, à la place de l'amorce
   remplacer_texte "\$v" 'OCI=\$HOME/.cache/supply-chain-poc/08/telechargements/oci/amont' "OCI=\${GRAINE_OCI%/*}" 1
   remplacer_texte "\$v" 'DEB_M=$DEB_M' "DEB_M=\${GRAINE#sha256:}" 1
@@ -388,11 +396,21 @@ couche_de() { # fichier : fonction couche() extraite, jouée sur OCI MANIFESTE
   local f=$1; shift
   ( eval "$(awk '/^couche\(\) \{/,/^}/' "$f")"; couche "$@" ) 2> /dev/null
 }
+if [ "$OPENPGP" = 1 ]; then
 egal "O-3 couche() de la variante sur la graine" "$(couche_de "$V" "$G" "${GRAINE#sha256:}")" "$RACINE_G"
 egal "O-4 témoins : couche() d'origine sur la graine ; de la variante sur l'amorce ; d'origine sur l'amorce (contrôle positif)" \
   "$(couche_de "$OPGP" "$G" "${GRAINE#sha256:}" > /dev/null && echo admis || echo refus) $(couche_de "$V" "$AMORCE_OCI" "$DEB_M" > /dev/null && echo admis || echo refus) $(couche_de "$OPGP" "$AMORCE_OCI" "$DEB_M" > /dev/null && echo admis || echo refus)" "refus refus admis"
 egal "O-5 lignes retirées, ajoutées (openpgp-go-4.sh, variante)" "$(diff "$OPGP" "$V" | grep -c '^<') $(diff "$OPGP" "$V" | grep -c '^>')" "10 10"
+else
+echo "  O-3 et O-4 sans objet (OPENPGP=0 : variante_openpgp inchangée)"
+egal "O-5 lignes retirées, ajoutées (openpgp-go-4.sh, variante inchangée)" "$(diff "$OPGP" "$V" | grep -c '^<') $(diff "$OPGP" "$V" | grep -c '^>')" "4 4"
+fi
 
+if [ "${GARDER:-0}" = 1 ]; then
+  (umask 077 && mkdir -p "$GV")
+  cp "$L" "$GV/taches.yml"; cp "$B/v/porte_test.rego" "$GV/porte_test.rego"; cp "$B/rb/rejeu-bloc.sh" "$GV/rejeu-bloc.sh"; cp "$B/r/rejeu.sh" "$GV/rejeu.sh"
+  (cd "$GV" && sha256sum taches.yml porte_test.rego rejeu-bloc.sh rejeu.sh) | sed 's/^/  gardé : /'
+fi
 nettoyer; trap - EXIT
 echo "dossier du banc effacé : $([ -e "$B" ] && echo non || echo oui)"
 echo "# fin $(date -u +%Y-%m-%dT%H:%M:%SZ) ; bilan : $n OK, $k KO"

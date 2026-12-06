@@ -190,6 +190,12 @@ Le script d'application est écrit après l'accord, commité et relu par le cons
 1. **Appliquer (Reco.)** : maintenant, liste, tests et rejeu sans OpenPGP, en un commit. OpenPGP suivra dans son propre commit, après `repetition`. La pose reste un accord à part.
 2. **Attendre `repetition`** : un seul commit, comme le dit le cadrage. Il viendra après la correction des noms en `./`, les prédictions de `repetition`, son accord (signature par une clé jetable) et sa mesure.
 
+## Accord
+
+Question posée à 2026-12-06T21:24:04Z. Réponse « **Appliquer (Reco.)** » à 2026-12-06T21:25:45Z. Les deux heures sont lues dans le journal de la session.
+
+L'accord couvre ce qui est listé plus haut : le banc en passage 3 sans OpenPGP, l'écriture des quatre fichiers, `ec opa test`, un commit, puis les bancs du script frère et du branchement. Il ne couvre ni la pose, ni le Job, ni `repetition`, ni la poussée. Le script d'application est écrit après l'accord.
+
 ## Temps
 
 Compté depuis 20:48:23Z, en segments, comme pour les jalons précédents. Arrêté à la question, plus bas.
