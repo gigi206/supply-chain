@@ -48,6 +48,8 @@ une() { # libellé fichier motif-sed : valeur unique extraite, arrêt sinon
   attendu "$1 : une seule valeur" "$(grep -c . <<< "$v")" 1 >&2   # sur stderr : la sortie standard est la valeur
   printf '%s' "$v"
 }
+bl() { une "$1 (builder.log du rejeu)" "$BL" "s|^OK   $1 : \\(.*\\)\$|\\1|p"; }   # valeur attendue d'une ligne OK du rejeu
+bornes() { une "$1 (bornes, builder.log du rejeu)" "$BL" "s|^OK   $1 : [0-9]* (entre \\([0-9]*\\) et \\([0-9]*\\))\$|\\1 \\2|p"; }
 bref() { N=$2 yq '.spec.tasks[] | select(.name == strenv(N)) | .taskRef.params[] | select(.name == "bundle") | .value' "$1"; }
 
 valeurs() { # valeurs lues dans les fichiers, jamais recopiées
@@ -67,7 +69,12 @@ valeurs() { # valeurs lues dans les fichiers, jamais recopiées
   GRAINE=$(une "graine (c2-taches-pods.log)" "$h/c2-taches-pods.log" 's/^  graine : //p')
   OUTILS_H=$(yq '.spec.steps[0].image' "$here/politique/taches/publier-image.signee.yaml")
   AMORCE=$(yq '.spec.steps[0].image' "$B/06-deb-sbuild/builder/prefetch-deb.signee.yaml")
-  for v in PIPE_NEUVE PD_NEUVE CB_NEUVE PIPE07D PF_ANCIEN CB_ANCIEN PB PU GO_ARCHIVE INREL GD SHA_C3 GRAINE OUTILS_H AMORCE; do echo "  $v=${!v}"; done
+  E2=$(bl 'E2 archive tirée par preparer'); E3R=$(bl 'E3 mmdebstrap racine'); E3C=$(bl 'E3 chroot sans Go amont')
+  E4=$(bl 'E4 chroot avec Go amont'); E5=$(bl 'E5 couche du chroot, configuration'); E7=$(bl 'E7 image.tar')
+  E8A=$(bornes 'E8 tmpfs /w, Go amont ajouté au chroot (Mo)'); E8B=$(bornes 'E8 tmpfs /w, couche du chroot écrite (Mo)'); E8C=$(bornes 'E8 memory.peak (octets)')
+  APT_V=$(une "apt de V (v-banc-banc.log)" "$VB" 's/.*; \(apt [0-9.]* (amd64)\) ;.*/\1/p')
+  MIROIR=$(une "miroir du rejeu (builder.log)" "$BL" 's/.*\(miroir : [0-9]* paquets, [0-9]* octets\).*/\1/p')
+  for v in PIPE_NEUVE PD_NEUVE CB_NEUVE PIPE07D PF_ANCIEN CB_ANCIEN PB PU GO_ARCHIVE INREL GD SHA_C3 GRAINE OUTILS_H AMORCE E2 E3R E3C E4 E5 E7 E8A E8B E8C APT_V MIROIR; do echo "  $v=${!v}"; done
   attendu "graine (C2) = digest attendu" "${GRAINE#*@}" "$GD"
   attendu "graine servie sous $DEPOT_GRAINE (C2)" "${GRAINE%@*}" "$REG/$DEPOT_GRAINE"
   attendu "image de publier-image épinglée par digest" "$(grep -c '@sha256:[0-9a-f]\{64\}$' <<< "$OUTILS_H")" 1
@@ -129,6 +136,14 @@ etape_sec() {
   attendu "R-2 épingle de la tâche publier" "$(bref "$SIGNEE" publier)" "$PU"
   attendu "R-2 occurrences des anciennes références et de l'amorce" \
     "$(grep -c -e "${CB_ANCIEN#*@sha256:}" -e "${PF_ANCIEN#*@sha256:}" -e "${AMORCE#*@sha256:}" -e "${PIPE07D#*@sha256:}" "$SIGNEE" || true)" 0
+  echo "## R-2 : fichiers signés des quatre tâches (C2, 07d, 08)"
+  for x in "$h/taches/prefetch-deb.signee.yaml" "$h/taches/construire-builder.signee.yaml" "$B/07d-deb-go126/builder/preparer-builder.signee.yaml" "$here/politique/taches/publier-image.signee.yaml"; do
+    attendu "R-2 ${x##*/} : occurrences des anciennes références et de l'amorce" \
+      "$(grep -c -e "${CB_ANCIEN#*@sha256:}" -e "${PF_ANCIEN#*@sha256:}" -e "${AMORCE#*@sha256:}" -e "${PIPE07D#*@sha256:}" "$x" || true)" 0
+  done
+  for x in prefetch-deb construire-builder; do
+    attendu "R-2 $x (C2) : image de chaque étape = graine" "$(yq '[.spec.steps[].image] | unique | join(" ")' "$h/taches/$x.signee.yaml")" "$GRAINE"
+  done
   echo "## R-3 : témoin dans un Zot jetable"
   zj_ouvrir
   DOCKER_CONFIG=$T/vide tkn bundle push "$ZJ/tekton/pipelines/builder-sbuild:temoin" -f "$SIGNEE" > "$T/tkn.out" 2>&1 || { cat "$T/tkn.out" >&2; exit 1; }
@@ -185,14 +200,14 @@ controle_prov() { # mode(attendu|mesure) fichier pipeline prefetch-deb construir
   "$m" "R-14 publier-image : IMAGE_DIGEST et IMAGE_URL" "$(grep '^publier-image|' "$T/taches" | cut -d'|' -f3)" "IMAGE_DIGEST=$GD,IMAGE_URL=$REG/$DEPOT"
   "$m" "R-14 prefetch-deb : bundle" "$(grep '^prefetch-deb|' "$T/taches" | cut -d'|' -f2)" "$4"
   "$m" "R-14 construire-builder : bundle" "$(grep '^construire-builder|' "$T/taches" | cut -d'|' -f2)" "$5"
-  jq -r '.predicate.buildDefinition.resolvedDependencies[]? | "  \(.name // "-") \(.uri) \(.digest | to_entries | map(.key + ":" + .value) | join(","))"' "$f" | cut -c1-200
+  jq -r '.predicate.buildDefinition.resolvedDependencies[]? | "  \(.name // "-") \(.uri // "-") \(.digest // {} | to_entries | map(.key + ":" + .value) | join(","))"' "$f" | cut -c1-200
   for v in "${3#*@sha256:}" "${4#*@sha256:}" "${5#*@sha256:}" "${PB#*@sha256:}" "${PU#*@sha256:}" "${GO_ARCHIVE#*@sha256:}" "${OUTILS_H#*@sha256:}" "$INREL" "${6#*@sha256:}"; do
     "$m" "R-15 dépendance résolue ${v:0:8}" "$(jq --arg d "$v" '[.predicate.buildDefinition.resolvedDependencies[]? | select((.digest.sha256 // "") == $d)] | length > 0' "$f")" true
   done
   v=$(jq -r --arg d "${6#*@sha256:}" '[.predicate.buildDefinition.resolvedDependencies[]? | select((.digest.sha256 // "") == $d) | .uri] | unique | join(" ")' "$f")
   echo "     nom(s) sous lesquels l'image des étapes (digest ${6#*@sha256:}) est citée : $v"
-  "$m" "R-15 image des étapes citée sous $7" "$([[ " $v " == *" $7 "* ]] && echo oui || echo non)" oui
-  [ "$m" != mesure ] || mesure "R-15 nom(s) de la graine = prédiction (confiance moyenne)" "$v" "$7"
+  if [ "$m" = mesure ]; then mesure "R-15 nom(s) de la graine = prédiction (confiance moyenne)" "$v" "$7"
+  else attendu "R-7 image des étapes citée sous $7" "$([[ " $v " == *" $7 "* ]] && echo oui || echo non)" oui; fi
   { cat "$f"; jq -r '.predicate.buildDefinition.resolvedDependencies[]? | (.content // empty) | @base64d' "$f" 2> /dev/null; } > "$T/texte"
   for v in $8; do
     "$m" "R-15 occurrences de ${v:0:8} (énoncé et contenus décodés)" "$(grep -o "$v" "$T/texte" | grep -c . || true)" 0
@@ -206,8 +221,6 @@ fin_pr() { # attend la fin (3600 s au plus) ; « statut|raison »
   done
   kc get pipelinerun -n "$NS" "$PR" -o json | jq -r '.status.conditions[] | select(.type == "Succeeded") | "\(.status)|\(.reason)"'
 }
-bl() { une "$1 (builder.log du rejeu)" "$BL" "s|^OK   $1 : \\(.*\\)\$|\\1|p"; }   # valeur attendue d'une ligne OK du rejeu
-bornes() { une "$1 (bornes, builder.log du rejeu)" "$BL" "s|^OK   $1 : [0-9]* (entre \\([0-9]*\\) et \\([0-9]*\\))\$|\\1 \\2|p"; }
 val() { sed -n "$2" "$T/log-$1" | head -n 1; }   # tâche expression-sed : première valeur extraite du journal (expressions de pipeline-go.sh)
 
 etape_reconstruction() {
@@ -285,18 +298,20 @@ etape_reconstruction() {
   mesure "R-10 prefetch ($pa) et preparer ($pb) en parallèle" "$([[ ${pa% *} < ${pb#* } && ${pb% *} < ${pa#* } ]] && echo oui || echo non)" oui
   echo "## R-11 et R-12 : journaux, comparés au rejeu du 01/12 (builder.log) et à V (v-banc-banc.log)"
   mesure "R-11 uid et instantané" "$(grep -c 'uid=65532 .*instantané http://snapshot.debian.org/archive/debian/20261105T000000Z' "$T/log-prefetch-deb" || true)" 1
-  mesure "R-11 apt (V)" "$(grep -o 'apt [0-9.]* (amd64)' "$T/log-prefetch-deb" | head -1)" "$(grep -o 'apt [0-9.]* (amd64)' "$VB" | head -1)"
-  mesure "R-11 miroir (rejeu)" "$(grep -o 'miroir : [0-9]* paquets, [0-9]* octets' "$T/log-prefetch-deb" | head -1)" "$(grep -o 'miroir : [0-9]* paquets, [0-9]* octets' "$BL" | head -1)"
-  mesure "R-12 E2 archive tirée par preparer" "$(val preparer-builder 's/^archive Go tirée par digest : \([^,]*\), \([0-9]*\) octets, sha256 \([0-9a-f]*\) .*/\1 \2 \3/p')" "$(bl 'E2 archive tirée par preparer')"
-  mesure "R-12 E3 mmdebstrap racine" "$(val construire-builder 's/.*mmdebstrap racine : rc 0 en [0-9]* s, \([0-9]*\) octets, sha256 \([0-9a-f]*\).*/\1 \2/p')" "$(bl 'E3 mmdebstrap racine')"
-  mesure "R-12 E3 chroot sans Go amont" "$(val construire-builder 's/^chroot sans Go amont : sha256 \([0-9a-f]*\), \([0-9]*\) octets.*/\2 \1/p')" "$(bl 'E3 chroot sans Go amont')"
-  mesure "R-12 E4 chroot avec Go amont" "$(val construire-builder 's/^chroot avec Go amont : sha256 \([0-9a-f]*\), \([0-9]*\) octets ; \(go version [^;]*\) ; \(.*\)$/\2 \1 \3 ; \4/p')" "$(bl 'E4 chroot avec Go amont')"
-  mesure "R-12 E5 couche du chroot, configuration" "$(val construire-builder 's/.*couche du chroot sha256:\([0-9a-f]*\) (\([0-9]*\) octets).*configuration sha256:\([0-9a-f]*\).*/\1 \2 \3/p')" "$(bl 'E5 couche du chroot, configuration')"
-  echo "     couches et manifeste (journal de construire) : $(grep -o 'couche racine sha256:[0-9a-f]\{12\}.*manifeste sha256:[0-9a-f]\{12\}' "$T/log-construire-builder" | head -1 | cut -c1-240)"
-  mesure "R-12 E7 image.tar" "$(val construire-builder 's/^image.tar : \([0-9]*\) octets.*/\1/p')" "$(bl 'E7 image.tar')"
-  x=$(bornes 'E8 tmpfs /w, Go amont ajouté au chroot (Mo)'); borne "R-12 E8 tmpfs /w, Go amont ajouté au chroot (Mo)" "$(val construire-builder 's/^tmpfs \/w : \([0-9]*\) Mo (Go amont ajouté au chroot)/\1/p')" ${x% *} ${x#* }
-  x=$(bornes 'E8 tmpfs /w, couche du chroot écrite (Mo)'); borne "R-12 E8 tmpfs /w, couche du chroot écrite (Mo)" "$(val construire-builder 's/^tmpfs \/w : \([0-9]*\) Mo (couche du chroot écrite)/\1/p')" ${x% *} ${x#* }
-  x=$(bornes 'E8 memory.peak (octets)'); borne "R-12 E8 memory.peak (octets)" "$(val construire-builder 's/.*memory.peak du cgroup : \([0-9]*\).*/\1/p')" ${x% *} ${x#* }
+  mesure "R-11 apt (V)" "$(grep -o 'apt [0-9.]* (amd64)' "$T/log-prefetch-deb" | head -1)" "$APT_V"
+  mesure "R-11 miroir (rejeu)" "$(grep -o 'miroir : [0-9]* paquets, [0-9]* octets' "$T/log-prefetch-deb" | head -1)" "$MIROIR"
+  mesure "R-12 E2 archive tirée par preparer" "$(val preparer-builder 's/^archive Go tirée par digest : \([^,]*\), \([0-9]*\) octets, sha256 \([0-9a-f]*\) .*/\1 \2 \3/p')" "$E2"
+  mesure "R-12 E3 mmdebstrap racine" "$(val construire-builder 's/.*mmdebstrap racine : rc 0 en [0-9]* s, \([0-9]*\) octets, sha256 \([0-9a-f]*\).*/\1 \2/p')" "$E3R"
+  mesure "R-12 E3 chroot sans Go amont" "$(val construire-builder 's/^chroot sans Go amont : sha256 \([0-9a-f]*\), \([0-9]*\) octets.*/\2 \1/p')" "$E3C"
+  mesure "R-12 E4 chroot avec Go amont" "$(val construire-builder 's/^chroot avec Go amont : sha256 \([0-9a-f]*\), \([0-9]*\) octets ; \(go version [^;]*\) ; \(.*\)$/\2 \1 \3 ; \4/p')" "$E4"
+  mesure "R-12 E5 couche du chroot, configuration" "$(val construire-builder 's/.*couche du chroot sha256:\([0-9a-f]*\) (\([0-9]*\) octets).*configuration sha256:\([0-9a-f]*\).*/\1 \2 \3/p')" "$E5"
+  echo "     manifeste écrit au journal de construire : $(sed -n 's/.*; manifeste \(sha256:[0-9a-f]\{64\}\).*/\1/p' "$T/log-construire-builder" | head -1)"
+  mesure "R-13 DIGEST_CONSTRUIT du TaskRun construire (critère, même si publier échoue)" \
+    "$(kc get taskrun -n "$NS" "$PR-construire" -o json | jq -r '[.status.results[]? | select(.name == "DIGEST_CONSTRUIT") | .value] | join(" ")')" "$GD"
+  mesure "R-12 E7 image.tar" "$(val construire-builder 's/^image.tar : \([0-9]*\) octets.*/\1/p')" "$E7"
+  x=$E8A; borne "R-12 E8 tmpfs /w, Go amont ajouté au chroot (Mo)" "$(val construire-builder 's/^tmpfs \/w : \([0-9]*\) Mo (Go amont ajouté au chroot)/\1/p')" ${x% *} ${x#* }
+  x=$E8B; borne "R-12 E8 tmpfs /w, couche du chroot écrite (Mo)" "$(val construire-builder 's/^tmpfs \/w : \([0-9]*\) Mo (couche du chroot écrite)/\1/p')" ${x% *} ${x#* }
+  x=$E8C; borne "R-12 E8 memory.peak (octets)" "$(val construire-builder 's/.*memory.peak du cgroup : \([0-9]*\).*/\1/p')" ${x% *} ${x#* }
   d=$(kc get pipelinerun -n "$NS" "$PR" -o json | jq -r '.status.results[]? | select(.name == "IMAGE_DIGEST") | .value')
   echo "image publiée : $REG/$DEPOT@$d"
   mesure "R-13 CRITÈRE : IMAGE_DIGEST = graine" "$d" "$GD"
@@ -340,6 +355,11 @@ etape_reconstruction() {
   mesure "R-19 hausse du disque sous 0,001" "$(python3 -I -c 'import sys; a, b = sys.argv[1:3]; print("oui" if float(b) - float(a) < 0.001 else "non")' "$ra0" "$ra1" 2> /dev/null || echo illisible)" oui
   echo "## R-21 objets laissés (gardés)"
   echo "PipelineRun $PR, uid $uid ; $(cat "$T/pvc")"
+  if [ "$ECARTS" -gt 0 ]; then
+    mkdir -p ~/.cache/supply-chain-poc/16/r-pieces
+    cp "$T"/log-* "$T"/neuve.json "$T"/prov.json "$T"/apres.json "$T"/avant.json ~/.cache/supply-chain-poc/16/r-pieces/ 2> /dev/null
+    echo "pièces gardées pour lecture (écarts) : ~/.cache/supply-chain-poc/16/r-pieces ($(find ~/.cache/supply-chain-poc/16/r-pieces -type f | wc -l) fichiers)"
+  fi
   echo "écarts : $ECARTS"
 }
 
