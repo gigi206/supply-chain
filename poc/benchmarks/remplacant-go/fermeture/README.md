@@ -131,8 +131,11 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   workspaces and the `workspaces` option are served, as by Hermeto. `enableScripts: false` does not cover the scripts of the
   project's own workspaces (measured), hence the removal of the `scripts` keys; `--mode skip-build` stays on `install`. Option
   names must have the form of a package name and not start with `-` or `.` (code 4); an unknown name is refused before any
-  download (code 5); `null` stands for no option, an empty list is refused (also natively, unlike the oracle). Checked by
-  `../banc/yw_apres.sh` against Hermeto 0.64.0, konflux-build-cli included.
+  download (code 5); `null` stands for no option, an empty list is refused (also natively, unlike the oracle). With the
+  option, `workspaces focus` has no `--mode skip-build`, and a `dependenciesMeta.<package>.built: true` makes yarn run that
+  package's scripts despite `enableScripts: false` (measured): such a project (in `yarn.lock` or `package.json`) is refused
+  with the option (code 8). Checked by `../banc/yw_apres.sh` against Hermeto 0.64.0, konflux-build-cli included, and by the
+  one-off `../banc/yw_scripts_deps.sh`.
 - **Registry proxy** (owner's decisions "Les honorer", "Oui, le mandataire", then "Oui, phase 2", 04/12/2026; ADR 0009 additifs):
   `HERMETO_<MANAGER>__PROXY_URL` (case-insensitive, wins over `<manager>.proxy_url` of `--config-file`; `goproxy_url` moves to
   gomod), set by konflux-build-cli for all seven managers whatever the request; the proxy of a manager not requested, and the

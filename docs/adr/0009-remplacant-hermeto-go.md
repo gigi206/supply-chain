@@ -448,7 +448,11 @@ textes des refus partagés inchangés). C6 + C2 est clos. Statut inchangé : **P
 - **Portée** : un espace de travail que l'option écarte et que seules des `devDependencies` atteignent reçoit `dev`, comme
   chez Hermeto ; sans option, rien ne change.
 
+- **Porte `dependenciesMeta`** (après relecture du conseiller) : avec l'option, un paquet marqué `built: true` (verrou ou
+  `package.json`) fait refuser le projet (code 8), car `workspaces focus` n'a pas de `--mode skip-build` et yarn lancerait ses
+  scripts malgré `enableScripts: false` (mesuré). Le code `09085efe` et le rejeu 23 laissaient passer ce cas.
+
 **Mesures** : façade égale à Hermeto 0.64.0 sur le scénario `yarn_e2e_workspace_focus` (changé sur quatre points), aux
 `vcs_url` des paquets locaux près (écart antérieur) ; aucun canari ; construction hors réseau ; konflux-build-cli avec
-l'option. Rejeu final 23 sans KO sur `50bbeab6`. Verdicts :
+l'option. Rejeu final 24 sans KO sur `147e8945` (binaire `4050f73d`). Verdicts :
 `poc/benchmarks/remplacant-go/verdicts-yarn-workspaces.md`. Choix de session à valider. Statut inchangé : **Proposé**.

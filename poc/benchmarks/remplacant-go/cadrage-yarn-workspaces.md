@@ -76,7 +76,7 @@ Zips du cache : les six paquets du registre pour `install`, les quatre de la fer
 
 ### E. Scripts des dépendances sous `focus`
 
-Les paquets du scénario n'ont pas de script d'installation, donc la partie A ne juge pas ceux des dépendances. La mesure est
+Les paquets du scénario n'ont pas de script d'installation (non vérifié à l'écriture ; vérifié ensuite sur les six zips du rejeu 23, voir l'additif), donc la partie A ne juge pas ceux des dépendances. La mesure est
 faite sur Traefik `webui`, où `msw` et `unrs-resolver` en ont un :
 
 - `yarn workspaces focus traefik-proxy-dashboard` (l'espace racine), scripts du projet retirés ;
