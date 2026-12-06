@@ -164,7 +164,7 @@ Ni ssh, ni VM, ni téléchargement des couches. Le conseiller a relu ces prédic
   - l'affichage des dépendances a des valeurs par défaut ;
   - les pièces sont gardées en cas d'écart.
 - `sec` : [`r-reconstruction-sec.log`](r-reconstruction-sec.log), de 20:37:06Z à 20:37:07Z, conforme, hôte seul.
-- `reconstruction` : [`r-reconstruction-reconstruction.log`](r-reconstruction-reconstruction.log), de 20:37:17Z à 20:43:24Z, **0 écart**. Le témoin, joué sur la provenance du rejeu du 01/12 avec les valeurs de la 07d, est passé avant le `create`.
+- `reconstruction` : [`r-reconstruction-reconstruction.log`](r-reconstruction-reconstruction.log), de 20:37:17Z à 20:43:24Z, **0 écart**. Le témoin, joué sur la provenance de PipelineRun actuelle (celle du rejeu du 01/12, par lecture) avec les valeurs de la 07d, est passé avant le `create`.
 
 ## Résultats
 
@@ -172,13 +172,13 @@ Ni ssh, ni VM, ni téléchargement des couches. Le conseiller a relu ces prédic
 |---|---|---|
 | R-1 à R-4 | fichier signé de C3 (sha256 de C3-9, signature acceptée), épingles `0af5fd86`, `4a50d537`, `b4635986` et `d21931f3`, aucune ancienne référence dans la pipeline ni dans les quatre tâches, graine pour image des deux tâches de C2, témoin `4e91e6d9`, rendu égal à celui de la 07d hors nom et bundle, Kata pour `construire` seule | conformes |
 | R-5, R-6 | PipelineRun absent ; graine servie aux deux endroits ; `.att` 2 couches, 2 enveloppes vérifiées, `.sig` 1 (idem sous `plateforme/graines`) ; horodatage : 2 referrers | conformes |
-| R-7 | témoin : 1 provenance de PipelineRun du rejeu, qui cite la pipeline `271dbb2f`, les tâches `ee7e49ac`, `4dac0609`, `b4635986` et `d21931f3`, et l'amorce `7378260c` sous `amont/library/debian` ; aucun des nouveaux digests | conforme (arrêt fermé avant le `create`) |
+| R-7 | témoin : 1 provenance de PipelineRun actuelle (rattachée au rejeu du 01/12 par lecture seulement : clé de Chains actuelle, pipeline `271dbb2f` ; son `invocationId` n'est pas rapproché de `s5-07d-builder-1`), qui cite la pipeline `271dbb2f`, les tâches `ee7e49ac`, `4dac0609`, `b4635986` et `d21931f3`, et l'amorce `7378260c` sous `amont/library/debian` ; aucun des nouveaux digests | conforme (arrêt fermé avant le `create`) |
 | R-8 | dry-run serveur | admis |
-| R-9 | `True|Succeeded`, 312 s (créé à 20:37:18Z, fin à 20:42:32Z) | conforme |
+| R-9 | `True|Succeeded`, 312 s d'après le statut du PipelineRun (création et fin vues par le script à 20:37:18Z et 20:42:32Z) | conforme |
 | R-10 | quatre TaskRuns réussis sur `sc-build` ; Kata pour `construire` seule ; `prefetch` et `preparer` en parallèle ; image des étapes de `prefetch` et de `construire` = `plateforme/graines/sbuild-debian13@627a3614` ; `imageID` rapporté pour ces deux pods : **`builds/builders/sbuild-debian13@627a3614`**, Kata compris | conformes (`imageID` non prédit) |
 | R-11 | `uid=65532`, instantané du 05/11, `apt 3.0.3 (amd64)`, `miroir : 199 paquets, 133065812 octets` (en 157 s, contre 36 s au rejeu du 01/12 et 343 s en V) | conformes |
 | R-12 | E2 (archive Go), E3 (racine `999a0ae4`, chroot sans Go amont), E4 (chroot avec Go amont, `go1.26.11`, `tar 1.35`), E5 (couche `afb00709`, configuration `ff14a192`), E7 (`image.tar`, 984811520 octets) égaux au rejeu ; E8 dans les bornes (1202 Mo, 1604 Mo, `memory.peak` 2298408960) | conformes |
-| **R-13** | `DIGEST_CONSTRUIT` = `IMAGE_DIGEST` = **`627a3614…`** : la graine est **reproduite** par la nouvelle pipeline ; `publier-image` a poussé et relu le digest déjà servi ; PipelineRun et quatre TaskRuns signés par Chains | conforme |
+| **R-13** | `DIGEST_CONSTRUIT` = `IMAGE_DIGEST` = **`627a3614…`** : la graine est **reproduite** par la nouvelle pipeline ; `oras cp` de `publier-image` a réussi sur un digest déjà servi, relu ensuite (l'écriture d'un manifeste n'est pas distinguée : l'audit 0 → 15 n'est pas décomposé) ; PipelineRun et quatre TaskRuns signés par Chains | conforme |
 | R-14 | `.att` : 2 → 4 couches, 4 enveloppes vérifiées, une seule à l'`invocationId` du PipelineRun (`0f34ada5-bc69-4d80-8550-851398b5237a`) ; mêmes `predicateType`, `buildType` et `builder.id` que le témoin ; sujet `627a3614` ; quatre tâches, dont `publier-image` avec `IMAGE_DIGEST` et `IMAGE_URL` ; `.sig` : 1 → 1 | conformes |
 | R-15 | pipeline `4e91e6d9`, tâches `0af5fd86`, `4a50d537`, `b4635986` et `d21931f3`, archive Go, `outils-horodatage`, InRelease et graine `627a3614` cités ; la graine est citée sous **`builds/builders/sbuild-debian13`** seulement, le nom du sujet ; `7378260c`, `ee7e49ac`, `4dac0609` et `271dbb2f` absents (énoncé et contenus décodés) | conformes (nom prédit en confiance moyenne) |
 | R-16 à R-18 | clé des tâches refusée ; les 2 enveloppes de R-6 restent ; `plateforme/graines` inchangé (`.att` 2, `.sig` 1) | conformes |
@@ -194,6 +194,6 @@ Ni ssh, ni VM, ni téléchargement des couches. Le conseiller a relu ces prédic
 
 **Accord.** Les appels au cluster sont restés dans la liste : dry-run, `create`, `get` du PipelineRun, des TaskRuns, des pods (`imageID` compris) et du PVC, `logs` des quatre pods de tâches. Le reste aussi : lectures anonymes de Zot, cosign, Grafana. Ni Events, ni `delete`, ni ssh, ni téléchargement de couche.
 
-**Effets.** Zot porte deux enveloppes et deux bundles d'horodatage de plus sur `627a3614`, sous `builds/builders`. Aucun manifeste neuf, aucune étiquette déplacée. Au prochain `releve-zot.sh` de la 20, `att` passera de 2 à 4 pour ce sujet. Le PVC de R occupe environ 1,2 Go sur `sc-build` (non lu).
+**Effets.** Zot porte deux enveloppes et deux bundles d'horodatage de plus sur `627a3614`, sous `builds/builders`. Aucun manifeste neuf, aucune étiquette déplacée. Au prochain `releve-zot.sh` de la 20, `att` passera de 2 à 4 pour ce sujet. Le PVC de R occupe environ 1,2 Go sur `sc-build`, calculé d'après les tailles du journal (`image.tar`, miroir, archive Go) ; le disque de `sc-build` n'est pas lu.
 
 Suivant : C4 et C5 en un seul commit et une seule pose (liste de la porte, tables du rejeu, bloc 06), à préparer à sec.
