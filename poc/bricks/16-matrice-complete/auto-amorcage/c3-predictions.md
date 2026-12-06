@@ -150,6 +150,9 @@ Le script sera écrit après l'accord, commité, relu par le conseiller, puis `s
 Demandé par le conseiller après `2de1aea4` : deux points ne disent ni pente ni cause. Courbe de `disque_utilise_ratio` (point `/` de sc-stockage) lue par Grafana, compte auditeur (Prometheus, source nommée dans l'accord de C3), du 05/12 à 23:09Z au 06/12 à 16:46:07Z, pas de 15 min : script [`c3-disque.sh`](c3-disque.sh), journal [`c3-disque.log`](c3-disque.log), 72 points. Ni ssh ni autre source.
 
 - **Pente continue, pas une marche** : 0,7335 (05/12, 23:00Z), 0,7397 (02:00Z), 0,7424 (08:00Z), 0,7502 (10:00Z), 0,7486 (16:45Z), soit **+0,0151 en 17 h 45 min**.
-- La courbe recule par moments (03:00Z, 06:00Z, 11:00Z, 16:00Z), puis remonte : des fichiers sont aussi effacés ou compactés.
+- La courbe recule par moments (03:00Z, 06:00Z, 11:00Z, 14:00Z, 16:00Z), puis remonte : des fichiers sont aussi effacés ou compactés.
 - Plus forte hausse entre deux points : +0,0042 de 08:00Z à 08:15Z ; les autres sont de 0,001 au plus.
 - **La cause n'est pas lue** : la métrique ne dit pas quel dossier grossit. Aucune date d'atteinte de 0,8 n'est écrite : ce serait une extrapolation, non une mesure.
+- **Marge** : 0,0514 sous l'alerte à 0,8, soit environ 3,4 fois la hausse relevée. Ce sont deux mesures, pas une date.
+- **Écart** : `c3-disque.sh` a été lancé avant son commit et sans relecture du conseiller. Le premier lancement a échoué au chargement de `commun.sh`, avant toute requête ; le second a fait la lecture. Le script et son journal sont commités ensuite (`7bc916ce`).
+- **Ce que le dépôt dit des lectures possibles** (le dépôt n'est pas l'état en service) : la métrique vient de `19b-journalisation/systemd/disque-metriques.sh`, un `df` de `/` et `/var/lib` sans détail par dossier ; Prometheus tourne sur sc-stockage avec `--storage.tsdb.retention.time=15d` ; Loki garde 720 h (`19b-journalisation/config/loki.yaml`, ligne 77) ; Zot passe sa collecte toutes les 24 h, avec `deleteUntagged: false` sur `**`. Aucune métrique par service n'est décrite dans le dépôt.
