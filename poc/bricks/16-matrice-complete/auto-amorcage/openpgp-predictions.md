@@ -281,6 +281,16 @@ Prédictions pour l'option 1 :
   (`781f326d…`, lu par `sed` dans `openpgp-repetition-mesure.log`).
 - **S-3** : diff avec HEAD « 0 7 » ; `bash -n` code 0 ; `shellcheck` code 0, aucune ligne.
 
+**Lu, sans changement** (après le second commit, sur relecture du conseiller) : `lien-go-4.py`, qui relit le journal de
+`signer` dans le rejeu, n'y lit que la ligne `outils : ` (ligne 48), écrite par la phase de signature dans la racine de la 09 ;
+elle est égale dans `openpgp-repetition.log` et dans `openpgp-go-4-signer.log` de la 07d. Ni `lien-go-4.py` ni `signes-go-4.sh`
+ne citent `7378260c`, `37fb86c2`, `3.0.4` ou la ligne `outils (amorce)`.
+
+**Écart de méthode** : la comparaison des journaux entiers, la mesure de `dpkg-query` et les contrôles S-2 et S-3 ont été joués en
+ligne, sans script commité ni journal propre. Leurs résultats sont recopiés ici ; tout se rejoue depuis git (journaux commités,
+`openpgp-inserer.py`) et la couche de la graine gardée par G1. La seconde question disait « hors dates et octets de signature » :
+la règle appliquée normalise aussi empreintes, tailles et chemins (voir « Lectures après coup »).
+
 **État** : le rejeu de zéro vérifie le dépôt apt signé dans la racine de la 09, puis dans la couche racine de la graine, et ne
 tire plus l'amorce pour OpenPGP. Non mesuré : `signer` avec la clé du PoC dans la graine, qui ne sera joué que par un rejeu réel.
 

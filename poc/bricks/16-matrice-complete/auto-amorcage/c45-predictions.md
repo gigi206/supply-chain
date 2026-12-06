@@ -5,7 +5,7 @@
 > - le dépôt n'est plus à `dab9b17d` : la liste, les tests et le rejeu sont appliqués en `c1342317` (voir « Application ») ;
 > - rien n'est posé dans le cluster.
 >
-> **Note du 06/12/2026, après OpenPGP.** Le second commit est fait ([`openpgp-predictions.md`](openpgp-predictions.md)) : sept remplacements dans `variante_openpgp` (les six de C5, l'assertion de `couche()` conditionnée à la graine car l'artefact du deb n'a qu'une couche, et le retrait des `./` à la ligne 195). Le diff de la variante est à « 10 10 », comme prédit en O-5.
+> **Note du 06/12/2026, après OpenPGP.** Le second commit est fait ([`openpgp-predictions.md`](openpgp-predictions.md)) : sept remplacements dans `variante_openpgp` : les six de C5, dont l'assertion de `couche()`, désormais conditionnée à la graine car l'artefact du deb n'a qu'une couche, plus le retrait des `./` à la ligne 195. Le diff de la variante est à « 10 10 », comme prédit en O-5.
 >
 > **Note du 06/12/2026, 22:30Z.** La liste est désormais posée dans la ConfigMap de la porte, et le deb en service reste admis : voir [`pose-predictions.md`](pose-predictions.md).
 
