@@ -379,7 +379,7 @@ Demande du propriétaire : « Oui, mesure-le », sur le point 3 de la relecture 
 - `k1-root` (root, `privileged: false`, aucune capacité ajoutée) :
   - **a** : défaut, avec le bac à sable des processus ;
   - **b** : `--oci-worker-no-process-sandbox` ;
-  - **c** : dans un espace utilisateur créé par root, correspondance `0 0 65536` écrite d'un seul appel, `--rootless`. C'est la forme de Konflux. Elle lève les deux causes d'échec de la 08 sous `unshare -U -r` (un seul UID : `lchown` vers 65534, `devpts` en `gid=5`), sans `newuidmap` ;
+  - **c** : dans un espace utilisateur créé par root, correspondance `0 0 65536` écrite d'un seul appel, `--rootless`. Forme d'espace utilisateur reprise de `konflux-build-cli` pour buildah (Konflux n'emploie pas BuildKit). Elle lève les deux causes d'échec de la 08 sous `unshare -U -r` (un seul UID : `lchown` vers 65534, `devpts` en `gid=5`), sans `newuidmap` ;
   - **d** : comme c, avec `--oci-worker-no-process-sandbox`.
 
 **Prédictions**
@@ -464,7 +464,7 @@ Deux pods en `Completed`, de 21:28:04Z à 21:29:48Z, puis supprimés ; [journal]
 
 **Prédictions** : M1, M2, M3 et **M4 tenues**. Dans un pod root sans `privileged` ni capacité ajoutée, BuildKit reconstruit l'image en service **au bit près** (`f5e6bcb0`), deux fois de suite.
 
-**Lecture, dans les limites annoncées.** Retirer `privileged` des constructions d'images est possible sans changer d'outil, d'image d'outils, d'image produite ni de digest. Le rejeu (brique 10) et les signatures existantes ne sont pas touchés.
+**Lecture, dans les limites annoncées.** Pour sample-app, retirer `privileged` est possible sans changer d'outil, d'image d'outils, d'image produite ni de digest : les signatures existantes de `f5e6bcb0` restent valides. En revanche, la tâche `construire-image` changerait (contexte de sécurité, `unshare` et correspondances, options du démon). Elle devrait être re-signée, et sa référence changerait côté Chains et porte (correction après relecture indépendante).
 
 Le prix est connu sans être mesuré : l'étape tourne sans le bac à sable des processus de BuildKit. Restent à établir :
 - le confinement de l'étape dans cette forme (espaces de noms, visibilité et signal vers le démon, sortie de la racine) ;
@@ -517,3 +517,39 @@ Le réseau « = pod » vaut pour un `RUN` sans option ; `RUN --network=none` cou
 - **Comparée à buildah `chroot`**, cette forme garde en plus ses espaces ipc et cgroup, et `--network=none`.
 
 Un « non » ne ferme toujours que les chemins essayés ; `ptrace` vers `buildkitd` n'a pas été essayé. Busybox et l'image du constructeur rpm en base, `RUN` de sonde. La voie A ne change pas.
+
+## Relecture indépendante des passages BuildKit (06/12/2026)
+
+Le conseiller était toujours indisponible ; un agent a relu les sections L, M et N en lecture seule, à la demande du propriétaire (« par l'advisor ou un agent s'il est encore indisponible »). **Chronologie conforme** : chaque section de prédictions est commitée avant son passage, les commits de résultats n'ajoutent que des lignes, et il n'y a eu aucun amend. Les corrections ci-dessous sont vérifiées par la session.
+
+**Corrigé**
+- **Variante b et L2.** `buildkitd` v0.34.1 refuse cette option seule par configuration : « can't enable NoProcessSandbox without Rootless » (`cmd/buildkitd/main_oci_worker.go` l.303, sources `f5b59a1` du cache de la 08c, relu par la session). Ce n'est pas une mesure du pod ni de runc. La variante b ne pouvait pas exister, et le verdict de L2 est sans objet.
+- **Rejeu et signatures** (lecture de la section M) : phrase corrigée en place ci-dessus.
+- **Témoin du chemin `/proc/<pid>/root`.** Il a tourné **avant** le démarrage de `buildkitd` (signal « introuvable »), hors du conteneur de l'étape, avec `CapEff` complet. Il valide la chaîne de détection, pas la frontière. Toutes les cibles visibles de l'étape avaient plus de capacités ou un autre espace utilisateur. Aucune cible à capacités égales n'existait (autre `RUN`, étage parallèle, processus laissé par un `RUN`), et c'est là que la règle du noyau laisserait passer `/proc/<pid>/root` et `ptrace`. Le « non » de N3 ne vaut que face aux cibles présentes.
+
+**Nuancé**
+- **L1 démentie**, et non « tenue sur l'échec » : la prédiction nommait `/proc`, l'échec est un montage *bind* du démon.
+- **Cgroup.** L'espace de noms cgroup de l'étape est propre. Mais en `--rootless`, `ToRootless` vide `CgroupsPath` et `Resources` (`util/rootless/specconv/specconv_linux.go` l.43-44, relu par la session) : l'étape n'a pas de cgroup à elle.
+- **Correspondance identité.** `0 0 65536` fait de l'UID 0 de l'étape l'UID 0 de l'invité. Les capacités de l'espace utilisateur valent sur tous les fichiers d'UID 0 à 65535, et `kill` passe dès que les UID sont égaux. Le gain de l'espace non initial se limite aux objets de l'espace initial (montages, réseau du pod).
+- **Signal nul.** Il prouve que `SIGKILL` et `SIGSTOP` passeraient vers `buildkitd`. Il ne dit rien de l'effet sur la tâche, ni des autres processus (entrypoint Tekton dans une vraie tâche, `buildctl`).
+- **M4.** Elle discrimine peu : un seul fichier root dans `scratch`. Les propriétaires vus à travers l'espace utilisateur ne sont presque pas exercés.
+- **Seccomp.** « 2 » dit qu'un filtre existe, pas lequel.
+- **Autres :**
+  - les espaces de noms du pod de la section L sont déduits, puis observés en N ;
+  - la liste des processus est toujours tronquée par le PID 1 multi-ligne ;
+  - « aucun relevé à 21:24:20Z » vient d'une commande hors du journal.
+
+**Non vu par le banc, à mesurer**
+- **Seccomp de l'invité.** La création d'espace utilisateur dépend de `disable_guest_seccomp = true` (brique 17, README l.34). Avec une seccomp RuntimeDefault dans l'invité, elle serait probablement refusée sans `CAP_SYS_ADMIN`.
+- **`allowPrivilegeEscalation: false`**, jamais essayé.
+- **Processus survivant d'un `RUN`.** Sans espace pid ni cgroup par étape, il pourrait atteindre les étapes suivantes (`/proc/<pid>/root`, `ptrace`), y compris un `RUN --network=none`. Lu dans les sources, non mesuré.
+
+**Recommandation de l'agent** : cette forme est une piste à mesurer, pas encore recommandable pour l'adoption. Le bénéfice (ce que `privileged` expose dans l'invité et que cette forme fermerait) n'est pas mesuré, alors que la régression l'est (espace pid partagé, signal vers le démon). Mesures nécessaires avant toute adoption :
+1. un témoin positif depuis la position de l'étape (processus frère à `a80425fb`, cible `/proc/<buildkitd>/root` après démarrage, `ptrace`) ;
+2. un processus survivant et des étages parallèles ;
+3. un vrai signal dans une vraie tâche, avec échec fermé ;
+4. la tâche modifiée, signée et passée par Chains et la porte ;
+5. un durcissement : correspondance non identité, `allowPrivilegeEscalation: false`, capacités minimales, seccomp de l'invité ;
+6. ce que `privileged` expose dans l'invité.
+
+Le cloisonnement d'une étape à l'intérieur d'une construction est un contrôle du projet, pas une exigence de docs/01 §3.
