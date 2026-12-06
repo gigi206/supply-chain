@@ -215,15 +215,17 @@ Les quatre images ont une seule couche gzip, `created` à 1970-01-01, `User` 655
 
 **Prédictions**
 - E1 tenue (les deux init réussissent).
-- E2 tenue (D, U1 et U2 construisent ; U1 et U2 sous `unshare --net`, réseau fermé mesuré dans le même espace).
+- E2 tenue : D, U1 et U2 construisent. U1 et U2 sont lancées sous `unshare --net`, mais leur absence de réseau est **acquise par construction, pas observée** : la sonde `/dev/tcp` a tourné dans un appel `unshare --net` à part, pas dans la construction, et D, qui avait le réseau du pod, donne la même image.
 - **E3 tenue** : le binaire est `56f3cd7d` dans les trois images, égal à celui extrait de `f5e6bcb0` dans le même pod. C'est la même compilation que la voie A.
 - **E4 tenue** : U1 et U2 donnent le même manifeste `75df84af`, reproductible dans un même pod.
 - E5 tenue : l'image diffère de `f5e6bcb0`, par la couche (`de6eb587` contre `3b169908`, même binaire : écart dans l'archive) et par la configuration.
 - E6 tenue (confiance faible) : D donne le même manifeste que U1 et U2. Ni l'espace utilisateur ni le réseau du pod ne changent l'image.
 
-**Lecture.** sample-app réelle, avec ses entrées en service et le Dockerfile signé non modifié, se construit sous Kata en root **sans `privileged` ni capacité ajoutée**, hors réseau (forme de Konflux), de façon reproductible dans un même pod, avec le binaire de la voie A au bit près. L'image n'est pas celle de la voie A : la couche diffère alors que le binaire est le même. Ce que l'écart contient (en-têtes, propriétaires, ordre de l'archive) n'est pas lu.
+**Lecture.** sample-app réelle, avec ses entrées en service et le Dockerfile signé non modifié, se construit sous Kata en root **sans `privileged` ni capacité ajoutée**, dans la forme de Konflux (construction lancée sous `unshare --net`, sans sonde dans la construction elle-même), de façon reproductible dans un même pod, avec le binaire de la voie A au bit près. L'image n'est pas celle de la voie A : la couche diffère alors que le binaire est le même. Ce que l'écart contient (en-têtes, propriétaires, ordre de l'archive) n'est pas lu.
 
 **Ce qui n'est pas établi**
+- le digest tel que Zot et Chains le verraient : `75df84af` est celui d'un layout local écrit par `podman push oci:`, rien n'est parti vers un registre ;
+- l'absence de réseau observée dans la construction même (voir E2) ;
 - reproductibilité d'un pod ou d'un nœud à l'autre ;
 - passage par une tâche Tekton signée, provenance de Chains, porte et admission en service ;
 - effet sur le rejeu (brique 10), qui attend `f5e6bcb0` ;
@@ -231,3 +233,5 @@ Les quatre images ont une seule couche gzip, `created` à 1970-01-01, `User` 655
 - verdict de podman au doc 04 (« À surveiller »).
 
 Les pods privilégiés restent nécessaires pour deb et rpm. C'est une piste chiffrable, pas une adoption : la voie A ne change pas.
+
+*Défaut du banc relevé après le passage (relecture du conseiller) : la ligne « lignes STEP et COMMIT : 0 » ne prouve rien. Le motif ne correspond pas à la sortie de podman, et la cause n'est pas lue : les sorties de construction sont parties avec le pod. Ce qui montre que chaque construction a vraiment compilé, c'est `--no-cache` et les durées (31, 26 et 25 s). Pour mémoire, `f5e6bcb0` est le digest actuel de la voie A (Go 1.26.11, 07c) ; `3a7ca1b1`, cité plus haut, est celui d'avant.*
