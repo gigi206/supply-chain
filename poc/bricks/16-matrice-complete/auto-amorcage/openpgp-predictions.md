@@ -14,7 +14,12 @@ lectures, avant l'écriture : outil propre à la 16 au lieu des `rep()` de `c45-
 - **Découplé de C4 + C5** ([`c45-predictions.md`](c45-predictions.md), section « Découplage d'OpenPGP ») : le rejeu en service
   vérifie encore dans l'amorce, tirée du cache de l'hôte. Ce jalon ajoute les remplacements à `variante_openpgp` de
   [`rejeu-bloc.sh`](../../07d-deb-go126/rejeu-bloc.sh), dans un second commit, **après** une `repetition` mesurée.
-- **Rien ne change** dans les 07d et 09 : `openpgp-go-4.sh`, `openpgp-interne-4.sh`, `o2-interne.sh`, la racine Debian de la 09.
+- **Portée** : seule la variante du rejeu passe à la graine. `openpgp-go-4.sh`, `openpgp-interne-4.sh`, `o2-interne.sh` et la
+  racine Debian de la 09 ne changent pas. Ce resserrement est écrit dans le cadrage de C ([`c-cadrage.md`](c-cadrage.md),
+  lignes 45, 51 et 71) : `openpgp-go.sh` et `o4.sh` sont des étapes closes, intouchées, et `openpgp-go-4.sh` n'est changé que par
+  substitution dans `variante_openpgp`. La réponse O (`o-question.md`) les nommait tous comme touchés en C.
+- **Commentaires de `c1342317`** relus par grep (`rejeu-bloc.sh` lignes 91 et 92, `rejeu.sh` lignes 280 et 281) : aucun ne dit que
+  le second passage vérifie encore dans l'amorce. Rien à mettre à jour.
 
 ## Lectures (hôte seul, dans ce tour, avant l'écriture)
 
@@ -153,6 +158,9 @@ rejoué : il passerait à « 10 10 ».
   disposition gardée par la 07d (B-4). Les lignes 193 à 202 sont mesurées par B-6.
 - **`signer` avec la clé du PoC dans la graine n'est pas mesuré** : seul un rejeu réel le jouera.
 - Les libellés « amorce Debian 13 » des journaux restent : c'est du texte.
+- **Lancés seuls**, `openpgp-go-4.sh`, `openpgp-go.sh` (07d) et `o4.sh` (09) extraient encore l'amorce : ils restent interdits
+  après le 09/12 (cadrage de C, ligne 51).
+- **Le banc de la 09 du rejeu** (`rejeu-go-amont-09-banc.sh`, contrôles A6 et A7) reste archivé, non rejoué : c'est un choix.
 
 ## Branches d'échec
 
@@ -165,20 +173,26 @@ rejoué : il passerait à « 10 10 ».
 ## Ce que l'accord couvrirait
 
 Commandes, dans l'ordre :
-1. écriture et commit d'`openpgp-repetition.sh`, relecture par le conseiller, recommit ;
-2. `repetition` de la variante : création de la clé jetable, **signature** du dépôt par cette clé, vérifications dans la racine
-   de la 09 et dans la couche racine de la graine, sans réseau ;
-3. copie du journal, effacement du dossier de travail dans l'espace de noms, contrôle d'absence ;
-4. si tout est conforme, le **second commit** décrit plus haut.
+1. écriture et commit d'`openpgp-repetition.sh` (normalisation de R-6 comprise), relecture par le conseiller, recommit ;
+2. copie du deb d'entrée depuis le cache de la 07d (`07d/openpgp-go-4-entree/deb/`, lecture seule) vers le dossier de travail ;
+3. `repetition` de la variante : création de la clé jetable, **signature** du dépôt par cette clé, vérifications dans la racine
+   de la 09 et dans la couche racine de la graine, sans réseau (3 s pour la 07d, de 16:27:40Z à 16:27:43Z le 27/11) ;
+4. copie du journal, effacement du dossier de travail dans l'espace de noms, contrôle d'absence ;
+5. si tout est conforme, le **second commit** décrit plus haut, qui modifie `07d-deb-go126/rejeu-bloc.sh` (brique 07d close ; le
+   cadrage de C, ligne 42, l'inscrit comme modifié en C5).
+
+**En cas d'échec** : `repetition-secrets` (clé privée jetable) est effacé dans tous les cas, par un piège de sortie. Le reste du
+dossier de travail (dépôt signé, couche extraite, dossiers d'apt) est gardé pour le diagnostic jusqu'à ta décision ; le journal est
+recopié dans le dépôt.
 
 Il ne couvre ni `signer` avec la clé du PoC, ni Zot, ni le cluster, ni les VM, ni le rejeu réel, ni la poussée.
 
 ## Question
 
 **Lancer `repetition` d'OpenPGP dans la graine ?**
-1. **Lancer repetition (Reco.)** : tout ce que liste « Ce que l'accord couvrirait », second commit compris si R-1 à R-10 sont
+1. **Lancer (Reco.)** : tout ce que liste « Ce que l'accord couvrirait », second commit compris si R-1 à R-10 sont
    conformes. C'est la seule mesure qui montre que la vérification tient dans la couche racine de la graine avant le 09/12.
-2. **Reporter OpenPGP** : rien n'est lancé. Le rejeu garde le second passage dans l'amorce : son étape `openpgp_signer` ne pourra
+2. **Reporter** : rien n'est lancé. Le rejeu garde le second passage dans l'amorce : son étape `openpgp_signer` ne pourra
    plus tourner après le 09/12, jusqu'à ce jalon.
 
 ## Temps
