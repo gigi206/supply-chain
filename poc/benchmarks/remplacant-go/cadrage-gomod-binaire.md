@@ -1,0 +1,121 @@
+# gomod téléchargé par le vrai go : cadrage et prédictions, à sec
+
+Écrit le 2026-12-06, après les décisions relevées à 22:32:42Z (« gomod d'abord »), **avant le premier `go mod download`** et
+avant tout code. Le cadre général est [cadrage-binaires-origine.md](cadrage-binaires-origine.md). La référence est Hermeto 0.64.0
+(sources hors git, citées en fichier et ligne).
+
+## 1. Mesures préalables (lectures seules, non prédites)
+
+- **Sorties existantes** des cas go-oras et go-yq (`~/.cache/supply-chain-argo-l3/fermetures/reel`). `nous` est la sortie de
+  closure, `hermeto` celle de Hermeto. Le go qui a fait la sortie de Hermeto n'est pas connu.
+
+  | Cas | Zips de `go.sum` | `nous` : `.zip` et `.mod` | `hermeto` : `.zip` et `.mod` | `hermeto` : autres fichiers |
+  |---|---|---|---|---|
+  | go-oras | 35 | 35 et 39 | 27 et 32 | 27 `.info`, 27 `.ziphash`, 7 sous `sumdb/` |
+  | go-yq | 41 | 41 et 48 | 33 et 43 | 33 `.info`, 33 `.ziphash`, 7 sous `sumdb/` |
+
+- **Comparaison des modules** (tri `LC_ALL=C`) : tous les zips de la sortie de Hermeto sont dans celle de closure. closure a
+  8 zips de plus dans chaque cas.
+  - go-oras : quicktest, go-cmp, kr/pretty, kr/text, go-internal, testify, `go.yaml.in/yaml/v3`, `gopkg.in/check.v1`.
+  - go-yq : alecthomas/assert, go-spew, go-test/deep, gotextdiff, go-difflib, testify, go-cty-debug, `gopkg.in/yaml.v3`.
+
+  Ce sont surtout des modules de test. Hermeto prévient que d'autres commandes go téléchargent aussi, par effet de bord
+  (`gomod/main.py`:732). On ne peut donc pas tirer « l'ensemble de `go mod download` » de ces sorties.
+- **Lignes `go`** : sample-app `go 1.24`, go-yq `go 1.26.0`, go-oras `go 1.26.7`.
+- **Chaînes Go présentes** :
+  - par mise, la 1.24.7 seule (`1`, `1.24` et `latest` pointent sur elle) ;
+  - sous `~/go/pkg/mod/golang.org/toolchain`, les 1.26.0, 1.26.6 et 1.27.3, téléchargées un jour par un `GOTOOLCHAIN=auto`.
+    Leur origine n'est pas vérifiée.
+- **Réglages du binaire** : `go env -json` de go 1.24.7 (`env -i`, `GOENV=off`) donne 46 clés. Deux d'entre elles lancent un
+  programme : `GOAUTH`, qui peut nommer une commande, et `GOCACHEPROG`.
+- **Plancher de Hermeto** : go reçoit le vrai `PATH` et le vrai `HOME` (`gomod/go.py`:163-170). Il lit donc le fichier de
+  `go env -w` et le `.netrc` de l'utilisateur. Hermeto fixe `GOPATH`, `GO111MODULE`, `GOCACHE`, `GOMODCACHE`,
+  `GOSUMDB=sum.golang.org` et `GOTOOLCHAIN=auto`, et `GOPROXY` seulement s'il y a un mandataire (`gomod/main.py`:749-760). Il
+  choisit une chaîne installée de version au moins égale, sinon il en télécharge une (`gomod/go.py`:460-490).
+
+**Correction du cadrage général** : « pour gomod, la forme ne change pas » est faux. L'arborescence `cache/download` reste
+la même, mais le contenu change : plus `.info`, `.ziphash` et `sumdb/` chez Hermeto, et moins de modules.
+
+## 2. Conception proposée
+
+1. **Avant go, inchangé** :
+   - lecteur gomod ;
+   - refus d'un module requis sans ligne `h1:` ;
+   - confinement de `go.work` ;
+   - règles de `vendor/`.
+
+   go travaille sur une **copie jetable** des sources. closure garde le `go.sum` lu **avant** go : son contrôle n'en dépend
+   pas. Le README, section 3, mesure déjà pourquoi : T1B, GN, GV, et GT1 à GT4, où go recopie un h1 altéré.
+2. **Une seule commande** : `go mod download -json`, avec ou sans arguments selon D-G2. Pas de `go list`, de
+   `go telemetry`, de `go clean` ni de `go mod vendor`.
+3. **Environnement** : `env -i`, puis chaque réglage en trois classes.
+   - **Fixés** :
+     - `GOTOOLCHAIN=local` ;
+     - `GOENV=off` ;
+     - `GOFLAGS` vide ;
+     - `GOPROXY` : une URL seule, sans `direct` ni `off` (proxy.golang.org, ou le mandataire selon la règle validée) ;
+     - `GONOPROXY`, `GOPRIVATE`, `GONOSUMDB` et `GOINSECURE` vides ;
+     - `GOVCS=*:off` ;
+     - `GOSUMDB=sum.golang.org` ;
+     - `GOAUTH=off`, ou un `.netrc` temporaire en mode 0600 si le mandataire a un identifiant, comme Hermeto
+       (`gomod/main.py`:767-769) ;
+     - `GOCACHEPROG` vide ;
+     - `GOMODCACHE`, `GOCACHE`, `GOPATH`, `GOTMPDIR` et `HOME` dans un dossier neuf ;
+     - `GO111MODULE=on` ;
+     - `GOWORK` : le `go.work` admis par closure, sinon `off` ;
+     - `PATH` : le seul dossier de go.
+   - **Vidés** : tout le reste (`env -i`).
+   - **Refusés** (par go sous `local`) : une ligne `go` ou `toolchain` au-dessus de la chaîne choisie.
+4. **Après go** :
+   - `go.mod`, `go.sum` et `go.work` de la copie doivent être inchangés, sinon c'est un refus ;
+   - chaque `.zip` et chaque `.mod` de `cache/download` est recontrôlé par closure (h1 recalculé) contre le `go.sum` lu
+     avant ;
+   - un `.zip` ou un `.mod` absent de ce `go.sum` est refusé ;
+   - les autres fichiers relèvent de D-G3.
+5. **Règles validées que le téléchargement par go contourne** :
+   - **hôtes revus et redirections** : remplacés par le `GOPROXY` à une URL fixé par closure. Les hôtes réellement joints
+     sont N, à relever par le journal du mandataire de banc ;
+   - **mandataire** : gardé, avec la même règle (une URL, sans `direct`) ;
+   - **`--cache`** : N. Une piste est `GOPROXY=file://<cache>,<proxy>`, avec repli sur 404 ou 410 seulement. Sans mesure, la
+     clé est refusée pour gomod.
+
+## 3. Décisions qui reviennent au propriétaire
+
+- **D-G1, chaîne Go au prefetch** : `GOTOOLCHAIN=local` avec une chaîne présente de version au moins égale à la ligne `go`,
+  sinon refus. L'autre voie est `auto`, où go télécharge et exécute une chaîne, vérifiée par sum.golang.org, comme Hermeto. Pour
+  le banc, go-oras et go-yq demandent 1.26.x :
+  - installer une chaîne 1.26 par mise, avec ton accord ;
+  - ou prendre la 1.27.3 déjà présente sous `~/go/pkg/mod`, d'origine non vérifiée ;
+  - ou mesurer d'abord sample-app seul, avec go 1.24.7.
+- **D-G2, ensemble des modules** :
+  - go décide : `go mod download` sans argument, comme Hermeto. La fermeture perd les 8 modules relevés en section 1.
+    L'égalité avec l'oracle gelé ne tient plus pour gomod, et les composants du SBOM changent ;
+  - ou go télécharge la liste de `go.sum` : `go mod download -json <module>@<version>…`, dans l'ordre du lecteur. C'est
+    toujours le vrai go qui télécharge, et l'égalité avec l'oracle et le SBOM restent.
+- **D-G3, fichiers en plus** :
+  - n'entrent que les `.zip` et `.mod` contrôlés (forme actuelle de closure) ;
+  - ou tout ce que go écrit (forme de Hermeto), avec `.info`, `.ziphash` et `sumdb/`, qu'aucun `go.sum` ne vérifie.
+- **D-G4, `vendor/`** : Hermeto ne télécharge pas quand le projet vendorise (`gomod/main.py`:732), alors que la comparaison
+  validée de closure demande les zips. Deux choix :
+  - dans le chapitre : go télécharge aussi pour un projet vendorisé, ce qui est à mesurer ;
+  - ou hors du chapitre : closure garde son téléchargement pour la comparaison de `vendor/`, comme exception nommée.
+
+## 4. Prédictions (à tenir après les décisions, avant le code)
+
+| N° | Prédiction |
+|---|---|
+| GM1 | Sous l'environnement de la section 2, la trace `strace -f -e execve` du téléchargement ne montre que go (et la chaîne choisie) : aucune exécution de git, ni d'un programme de `GOAUTH` ou de `GOCACHEPROG` |
+| GM2 | Témoin VCS : avec `GOPROXY=<proxy>,direct` et sans `GOVCS`, un module absent du proxy de banc fait lancer git (execve vu). Sous la section 2, refus sans execve de git |
+| GM3 | Témoin de chaîne : `toolchain go1.99.0` dans `go.mod`. Sous `local`, refus, et le journal du proxy n'a aucune requête `golang.org/toolchain`. Sous `auto`, la requête apparaît |
+| GM4 | Témoin `GOAUTH` : une commande canari dans `GOAUTH` passée à go s'exécute (canari écrit). Avec `env -i` et `GOAUTH=off`, le canari reste muet |
+| GM5 | Témoin `GOENV` : un fichier `go env -w` qui met `GOPROXY=direct` et `GOFLAGS=-mod=mod` est suivi par go s'il est lu. Sous `GOENV=off`, il est ignoré |
+| GM6 | `go.mod`, `go.sum` et `go.work` de la copie sont inchangés après go, sur tous les cas Go du banc |
+| GM7 | Zip altéré servi par un proxy `file://` de banc : go refuse (somme différente de `go.sum`) et closure aussi. Témoin du contrôle propre à closure : un zip altéré **après** go dans `cache/download` est refusé par closure seule |
+| GM8 | Ensemble : sous D-G2 « go décide », les zips de go-oras et go-yq sont ceux de la sortie de Hermeto (27 et 33). Sous « liste de `go.sum` », ce sont ceux de closure (35 et 41), et la fermeture est égale à l'oracle (même deps/ et `closure.json`) |
+| GM9 | Construction hors réseau de sample-app (rejeu, `GOFLAGS=-mod=readonly`, `GOPROXY` en `file://`) : mêmes sommes de binaires qu'au rejeu 24, quelle que soit D-G2 |
+| GM10 | Les refus gomod de l'oracle et les témoins négatifs gomod restent tenus (module sans `h1:`, `vendor/` différent, `go.work` hors des sources) ; le banc des lecteurs garde 0 ÉCART |
+| GM11 | La sortie des cas `gomod_*` du corpus de Hermeto par la façade est égale à celle de Hermeto 0.64.0 sous D-G2 « go décide » et D-G3 « forme de Hermeto » ; elle n'est pas égale sous les autres choix (écart nommé) |
+| GM12 | `go mod download -json` fonctionne sur un proxy `file://` fait de la sortie de Hermeto (avec `.info`) ; sur la sortie de closure (sans `.info`) : N |
+
+Les témoins sont mesurés avec go 1.24.7 sur sample-app, sauf GM8 et GM11, qui attendent D-G1. Rien n'est poussé ni installé
+sans accord.

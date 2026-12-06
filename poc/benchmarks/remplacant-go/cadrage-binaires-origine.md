@@ -142,3 +142,8 @@ plus étroite (par exemple `gem fetch` par entrée, à mesurer). Le choix se fer
   mesuré. Le chapitre validé change donc. Il sera rouvert dans son propre chapitre, après gomod sauf avis contraire.
 - **Encore ouverts** : D3 (forme de sortie, posée par chapitre), Q7 (image, qui doit aussi porter chaque binaire retenu), la
   section 10 de [verdicts-suite.md](verdicts-suite.md), et « `provided` vaut `build` ».
+
+**Correction du 2026-12-06 (cadrage gomod)** : « Pour gomod, la forme ne change pas » est faux. L'arborescence
+`cache/download` reste la même, mais le contenu change. Sur go-oras et go-yq, la sortie de Hermeto a 27 et 33 zips, contre 35
+et 41 pour closure, et elle a en plus des `.info`, des `.ziphash` et des fichiers `sumdb/`. Cette phrase figurait aussi dans
+l'option « gomod d'abord » de la question d'ordre. Détail : [cadrage-gomod-binaire.md](cadrage-gomod-binaire.md).
