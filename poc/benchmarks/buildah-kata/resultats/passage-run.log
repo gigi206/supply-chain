@@ -32,3 +32,68 @@ r0-privilegie : phase Succeeded, début 20:22:24, fin 20:22:35
 KO   le témoin (oci, F1, pod privilégié) n'a pas construit : la forme elle-même est en cause, arrêt
 Loki : 26 lignes des pods r0 et r1 dans builds sur la dernière heure ; journaux locaux : 26 lignes
 === fin du passage 2026-12-06T20:23:35Z
+=== passage du 2026-12-06T20:24:08Z
+OK   admission (dry-run) r0-privilegie
+OK   admission (dry-run) r1-root
+--- r0-privilegie : aucun PipelineRun actif ; contexte {"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":true,"allowPrivilegeEscalation":true} ; userns 0 ; isolations chroot oci
+r0-privilegie : phase Succeeded, début 20:24:09, fin 20:24:43
+     debut 20:24:13
+     CapEff:	000001ffffffffff
+     NoNewPrivs:	0
+     Seccomp:	0
+     podman version 5.8.2
+     Containerfile F1 :
+       > ARG BASE
+       > FROM ${BASE} AS build
+       > WORKDIR /src
+       > COPY source .
+       > RUN --network=none --mount=type=bind,from=deps,target=/deps echo "preuve: deps=$(cat /deps/fichier 2>/dev/null || echo absent) ; src=$(cat /src/source) ; reseau: $(busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme)"
+     [direct] uid 0 ; espace utilisateur user:[4026531837] ; uid_map  0 0 4294967295/
+     RESULTAT [direct] pull code=0
+     RESULTAT [direct] build isolation=chroot forme=F1 code=0
+       | preuve: deps=fermeture lue ; src=source copiee ; reseau: ouvert
+     RESULTAT [direct] build isolation=chroot forme=F2 code=0
+       | preuve: deps=absent ; src=source copiee ; reseau: ouvert
+     RESULTAT [direct] build isolation=chroot forme=F3 code=0
+       | preuve: deps=fermeture lue ; src=source copiee ; reseau: ouvert
+     RESULTAT [direct] build isolation=oci forme=F1 code=0
+       | preuve: deps=fermeture lue ; src=source copiee ; reseau: ferme
+     RESULTAT [direct] build isolation=oci forme=F2 code=0
+       | preuve: deps=absent ; src=source copiee ; reseau: ferme
+     RESULTAT [direct] build isolation=oci forme=F3 code=0
+       | preuve: deps=fermeture lue ; src=source copiee ; reseau: ouvert
+     fin 20:24:40
+--- r1-root : aucun PipelineRun actif ; contexte {"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":false,"allowPrivilegeEscalation":true} ; userns 1 ; isolations chroot
+r1-root : phase Succeeded, début 20:24:44, fin 20:25:23
+     debut 20:24:49
+     CapEff:	00000000a80425fb
+     NoNewPrivs:	0
+     Seccomp:	0
+     podman version 5.8.2
+     Containerfile F1 :
+       > ARG BASE
+       > FROM ${BASE} AS build
+       > WORKDIR /src
+       > COPY source .
+       > RUN --network=none --mount=type=bind,from=deps,target=/deps echo "preuve: deps=$(cat /deps/fichier 2>/dev/null || echo absent) ; src=$(cat /src/source) ; reseau: $(busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme)"
+     [direct] uid 0 ; espace utilisateur user:[4026531837] ; uid_map  0 0 4294967295/
+     RESULTAT [direct] pull code=0
+     RESULTAT [direct] build isolation=chroot forme=F1 code=0
+       | preuve: deps=fermeture lue ; src=source copiee ; reseau: ouvert
+     RESULTAT [direct] build isolation=chroot forme=F2 code=0
+       | preuve: deps=absent ; src=source copiee ; reseau: ouvert
+     RESULTAT [direct] build isolation=chroot forme=F3 code=0
+       | preuve: deps=fermeture lue ; src=source copiee ; reseau: ouvert
+     RESULTAT [userns] correspondances uid_map code=0 gid_map code=0
+     [userns] uid 0 ; espace utilisateur user:[4026532301] ; uid_map  0 0 1/ 1 100000 65536/
+     RESULTAT [userns] pull code=0
+     RESULTAT [userns] build isolation=chroot forme=F1 code=0
+       | preuve: deps=fermeture lue ; src=source copiee ; reseau: ferme
+     RESULTAT [userns] build isolation=chroot forme=F2 code=0
+       | preuve: deps=absent ; src=source copiee ; reseau: ferme
+     RESULTAT [userns] build isolation=chroot forme=F3 code=0
+       | preuve: deps=fermeture lue ; src=source copiee ; reseau: ferme
+     RESULTAT [userns] serie code=0
+     fin 20:25:19
+Loki : 82 lignes des pods r0 et r1 dans builds sur la dernière heure ; journaux locaux : 56 lignes
+=== fin du passage 2026-12-06T20:26:23Z

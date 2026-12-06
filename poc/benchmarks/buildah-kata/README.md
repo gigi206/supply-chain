@@ -141,3 +141,22 @@ Pods : `r0-privilegie` (`chroot` et `oci`, témoin ; arrêt si `oci` + F1 n'y co
 **Lecture prévue.** Si C2 tient, la forme de Konflux ne peut construire sample-app qu'en retirant `--network=none` du `RUN`, donc en modifiant le Dockerfile du projet (exclu par l'ADR 0007) ; le réseau serait coupé par `unshare --net` autour de toute la construction. Si F1 construit sous `chroot` avec « fermé », la forme de sample-app passe telle quelle. Si F1 construit avec « ouvert », l'option est ignorée en silence : à consigner comme un risque, quelle que soit la suite.
 
 **Passage 1 de la forme par RUN (20:22:24Z à 20:23:35Z) : défaut du banc, rien de mesuré.** Les six constructions de `r0` sont refusées par podman avant toute exécution : l'étiquette `essai-F1` contient une majuscule (« repository name must be lowercase »). La garde du témoin a arrêté le passage avant `r1` ; son message attribuait l'échec à la forme, à tort. Correction : étiquette en minuscules, message de la garde neutre. Prédictions C1 à C4 inchangées.
+
+## Forme par RUN, passage 2 (06/12/2026, de 20:24:08Z à 20:26:23Z) : résultats
+
+Deux pods en `Completed`, supprimés ; [journal](resultats/passage-run.log), `resultats/r0-privilegie.log`, `resultats/r1-root.log`. Loki : 82 lignes sur la dernière heure, soit 26 du passage 1 et 56 de celui-ci, autant que les journaux locaux.
+
+| Construction | F1 (`--network=none` + `--mount`) | F2 (`--network=none`) | F3 (`--mount`) |
+|---|---|---|---|
+| `r0` privilégié, `oci` | construit, deps lu, **« fermé »** | construit, **« fermé »** | construit, deps lu, « ouvert » |
+| `r0` privilégié, `chroot` | construit, deps lu, **« ouvert »** | construit, **« ouvert »** | construit, deps lu, « ouvert » |
+| `r1` root sans privilège, `chroot` direct | construit, deps lu, **« ouvert »** | construit, **« ouvert »** | construit, deps lu, « ouvert » |
+| `r1`, `chroot` en userns sous `unshare --net` | construit, deps lu, « fermé » | construit, « fermé » | construit, deps lu, « fermé » |
+
+**Prédictions**
+- C1 tenue : sous `oci`, `--network=none` porté par le `RUN` coupe le réseau, et le montage de `deps` est lu.
+- **C2 démentie, dans le sens à surveiller** : sous `chroot`, `RUN --network=none` est **accepté et ignoré sans erreur**. La construction réussit et l'étape joint Zot (« ouvert »), dans le pod privilégié comme dans le pod sans privilège. L'option en ligne de commande, elle, est refusée (passage 3).
+- C3 tenue : `--mount=type=bind,from=deps` fonctionne sous `chroot`, dans les deux pods et dans l'espace utilisateur.
+- C4 : F3 « fermé » tenu. F1 et F2 construisent et disent « fermé », mais par l'effet de `unshare --net` autour de toute la construction, pas de l'option du `RUN`.
+
+**Lecture.** La forme de sample-app (`RUN --network=none --mount=type=bind,from=deps,…`) se construit sous `chroot` sans modifier le Dockerfile : l'obstacle de l'ADR 0007 envisagé avant la mesure ne se présente pas. Mais sous `chroot`, la promesse `--network=none` écrite dans un Dockerfile n'est pas tenue, et rien ne le signale. Dans cette forme, l'étanchéité réseau ne peut venir que de l'extérieur de la construction : `unshare --net` autour d'elle (mesuré ici, forme de Konflux), ou une politique réseau du pod (non mesuré dans ce banc). Le mesurer est le préalable à toute provenance qui affirmerait une construction hors réseau par cette voie. Toujours dans la portée annoncée : busybox, `RUN` trivial, pas encore sample-app, voie A inchangée.

@@ -1,4 +1,4 @@
-debut 20:22:29
+debut 20:24:13
 CapEff:	000001ffffffffff
 NoNewPrivs:	0
 Seccomp:	0
@@ -11,16 +11,16 @@ Containerfile F1 :
   > RUN --network=none --mount=type=bind,from=deps,target=/deps echo "preuve: deps=$(cat /deps/fichier 2>/dev/null || echo absent) ; src=$(cat /src/source) ; reseau: $(busybox nc -w 3 192.168.161.13 5000 < /dev/null > /dev/null 2>&1 && echo ouvert || echo ferme)"
 [direct] uid 0 ; espace utilisateur user:[4026531837] ; uid_map  0 0 4294967295/
 RESULTAT [direct] pull code=0
-RESULTAT [direct] build isolation=chroot forme=F1 code=125
-  | Error: tag essai-F1: invalid reference format: repository name must be lowercase
-RESULTAT [direct] build isolation=chroot forme=F2 code=125
-  | Error: tag essai-F2: invalid reference format: repository name must be lowercase
-RESULTAT [direct] build isolation=chroot forme=F3 code=125
-  | Error: tag essai-F3: invalid reference format: repository name must be lowercase
-RESULTAT [direct] build isolation=oci forme=F1 code=125
-  | Error: tag essai-F1: invalid reference format: repository name must be lowercase
-RESULTAT [direct] build isolation=oci forme=F2 code=125
-  | Error: tag essai-F2: invalid reference format: repository name must be lowercase
-RESULTAT [direct] build isolation=oci forme=F3 code=125
-  | Error: tag essai-F3: invalid reference format: repository name must be lowercase
-fin 20:22:31
+RESULTAT [direct] build isolation=chroot forme=F1 code=0
+  | preuve: deps=fermeture lue ; src=source copiee ; reseau: ouvert
+RESULTAT [direct] build isolation=chroot forme=F2 code=0
+  | preuve: deps=absent ; src=source copiee ; reseau: ouvert
+RESULTAT [direct] build isolation=chroot forme=F3 code=0
+  | preuve: deps=fermeture lue ; src=source copiee ; reseau: ouvert
+RESULTAT [direct] build isolation=oci forme=F1 code=0
+  | preuve: deps=fermeture lue ; src=source copiee ; reseau: ferme
+RESULTAT [direct] build isolation=oci forme=F2 code=0
+  | preuve: deps=absent ; src=source copiee ; reseau: ferme
+RESULTAT [direct] build isolation=oci forme=F3 code=0
+  | preuve: deps=fermeture lue ; src=source copiee ; reseau: ouvert
+fin 20:24:40
