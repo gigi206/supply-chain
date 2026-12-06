@@ -326,3 +326,32 @@ celui de la section 2.
 |---|---|
 | GM3b | Une ligne `go 1.99.0` dans `go.mod`, sous `local` : refus, et aucun `.info` de `golang.org/toolchain` cherché. Remarque écrite avant la mesure : pour une simple ligne `toolchain go1.99.0` avec `go 1.24` (GM3), go la tient peut-être pour une suggestion sous `local`, sans refus. GM3 est mesurée telle qu'elle est écrite |
 | GM21 | Scénario `gomod_correct_vendor_passes_vendor_check` du corpus de Hermeto (projet vendorisé) : `go mod download -json` passe (code 0) et télécharge les zips des modules de `vendor/modules.txt` |
+
+## Mesure de go seul (2026-12-06T23:14:52Z à 23:14:58Z, `banc/gomod_go_seul.sh`, journal `go-seul.txt`)
+
+Environnement de la section 2, go 1.26.10. Le compte « toolchain cherchée 4 » du journal comprend le chemin du binaire go
+lui-même, qui contient `golang.org/toolchain`. Il a été recompté sur les traces (requêtes `golang.org/toolchain/@v`), et le
+script corrigé pour les passages suivants.
+
+| N° | Mesure | Verdict |
+|---|---|---|
+| GM1 | Réseau réel : seul `go` est exécuté (go-oras, go-yq, sample-app, scénario vendor) | **tenue** |
+| GM2 | Témoin (`GOPROXY=file://…,direct`, `GOVCS` par défaut, git dans le `PATH`) : `git ls-remote` puis `git-remote-https` exécutés. Sous la section 2 : refus (`.info` absent du proxy), sans exécution de git | **tenue** |
+| GM3 | `toolchain go1.99.0` seul, avec `go 1.26.7`, sous `local` : **code 0**, aucune recherche de chaîne. go tient la ligne `toolchain` pour une suggestion. Sous `auto` : il cherche `golang.org/toolchain@v0.0.1-go1.99.0.linux-amd64`, puis « toolchain not available » | **démentie** (comme le prévoyait la remarque de GM3b) : il n'y a pas de refus, mais il n'y a pas non plus de téléchargement sous `local` |
+| GM3b | `go 1.99.0` sous `local` : refus, « go.mod requires go >= 1.99.0 (running go 1.26.10; GOTOOLCHAIN=local) », aucune recherche de chaîne. Sous `auto` : recherche de chaîne | **tenue** |
+| GM4 | Témoin : la commande de `GOAUTH` (canari) est exécutée dès la requête HTTPS, même sans réseau. Avec `GOAUTH=off`, le canari reste muet | **tenue** |
+| GM5 | Témoin `GOENV=<fichier>` : go lit `GOPROXY=direct` et `GOFLAGS=-mod=mod`. Sous `GOENV=off`, ces valeurs sont ignorées (`https://proxy.golang.org,direct`, `GOFLAGS` vide) | **tenue** |
+| GM6 | `go.mod` et `go.sum` inchangés après tous les passages | **tenue** |
+| GM7 (côté go) | Un `doc.go` changé dans le zip de `dario.cat/mergo` v1.0.2 donne « checksum mismatch… SECURITY ERROR », code 1. Le témoin du contrôle propre à closure attend le code | **tenue pour go**, reste à mesurer pour closure |
+| GM8 | Réseau réel : go télécharge 27 zips pour go-oras et 33 pour go-yq, **égaux** à la sortie de Hermeto, avec autant de `.info` | **tenue** |
+| GM12 | `go mod download` passe sur un proxy `file://` fait de la sortie de Hermeto, et échoue sur celle de closure, qui n'a pas de `.info` (mesure GM19) | **tenue**, cas N levé |
+| GM13 | Réseau réel avec `GOSUMDB=sum.golang.org` : aucun `sumdb/` écrit, tous les modules étant dans `go.sum` | **tenue** |
+| GM21 | Scénario vendor de Hermeto : code 0, 3 zips pour les 3 modules de `vendor/modules.txt` | **tenue** |
+
+**Conséquences pour le code** :
+- La ligne `toolchain` ne fait pas refuser sous `local`, et il n'y a rien à ajouter : go ne télécharge rien. Seule la ligne `go`
+  fait refuser.
+- `PATH` réduit au dossier de go, `GOVCS=*:off`, `GOAUTH=off` et `GOENV=off` ont chacun leur témoin.
+- L'ensemble de go est celui de Hermeto.
+- Prochaine étape : le code du chapitre dans closure et la façade (`go mod download -json`, puis le contrôle de closure et la
+  voie médiane), avec le témoin de closure de GM7, puis un rejeu complet.
