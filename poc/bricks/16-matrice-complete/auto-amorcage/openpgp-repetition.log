@@ -1,0 +1,412 @@
+étape repetition commencée : 2026-12-06T23:01:58Z ; fd2419a6 ; openpgp-go-4.sh e3e4ed514b2f3b5f… ; openpgp-interne-4.sh 3d8727a4abd07c8c… ; o2-interne.sh 7c91e50fd7921f89… ; journal openpgp-go-4-repetition.log
+### clé jetable créée dans la racine Debian (o2-interne.sh creer, RSA 4096, 2 jours)
+OK   réseau absent : seule l'interface lo est visible (K1)
+OK   GNUPGHOME sur tmpfs (/o2/g)
+gpg : gpg (GnuPG) 2.4.7
+  primaire : algo 1, 4096 bits, créée 2026-12-06, expire 2026-12-08, usages scSC
+  empreinte : F15232C677ECEA737D93F1EED82F458FFC93D4C3
+  cle-openpgp.asc : 600 3457 (mode, octets), sha256 134b1e6db884cacde96ec923ade67ec4e81e403a6dbcc4ef3ac99233ce52eff9
+  cle-publique.asc : 600 1709 (mode, octets), sha256 9ee41ed8e4894e6466b43c584132eed3da06531685c9bff89589317132801a6f
+  revocation.asc : 600 1847 (mode, octets), sha256 ab74b99cacf6ce155da5e578d942deb9a005fd6846e0951908f010a41d771502
+OK   clé privée exportée armurée (K3)
+empreinte créée : F15232C677ECEA737D93F1EED82F458FFC93D4C3
+  code 0
+OK   deb d'entrée égal à b87f58bde5308977… (tiré de 17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 aux préalables)
+### signer (racine Debian, sans réseau, GNUPGHOME sur tmpfs)
+OK   réseau absent : seule l'interface lo est visible (K1)
+OK   GNUPGHOME sur tmpfs (/o2/g)
+outils : apt-utils 3.0.3;gnupg 2.4.7-21+deb13u1;gpg 2.4.7-21+deb13u1+b5;gpgv 2.4.7-21+deb13u1+b5;gzip 1.13-1+deb13u1
+clé importée : F15232C677ECEA737D93F1EED82F458FFC93D4C3
+clé publique exportée : 1709 octets
+OK   A1 apt-ftparchive packages : code 0
+     | Package: sample-app
+     | Architecture: amd64
+     | Version: 1.0.0-4
+     | Priority: optional
+     | Section: web
+     | Maintainer: Contributeurs de gigi206/supply-chain <adresse retirée>
+     | Installed-Size: 6073
+     | Filename: pool/main/s/sample-app/sample-app_1.0.0-4_amd64.deb
+     | Size: 2048776
+     | MD5sum: 6b3db5948b04611fb101a3cfc11157a8
+     | SHA1: b33daf8659a3524fdb1cc19731ab2d558b62da9b
+     | SHA256: b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+     | SHA512: 6992e62356409dc87154539840b567c257ba9db4e599c97bb40446d9783d01ba73047cae76846454d109f011a5c541efd4896420e4015dd13c86a5c8bd423599
+     | Homepage: https://github.com/gigi206/supply-chain
+     | Description: application de démonstration de la plateforme supply-chain
+     |  Binaire Go qui sert une interface web construite avec npm et embarquée à la
+     |  compilation.
+     | 
+OK   A2 apt-ftparchive release : code 0
+     | Architectures: amd64
+     | Codename: poc
+     | Components: main
+     | Date: Sun, 06 Dec 2026 23:02:00 +0000
+     | Label: poc
+     | Origin: poc
+     | Suite: poc
+     | MD5Sum:
+     |  2e454ab1d9ae7eda7349f81aa7c82dce              778 main/binary-amd64/Packages
+     |  e67dbcdaf7cf3cb561439dde4cd23e06              538 main/binary-amd64/Packages.gz
+     | SHA1:
+     |  80c1e874a2315df6f53eec5e7f6b85a7dd9df831              778 main/binary-amd64/Packages
+     |  b613a2c7e5f2330fa4a01586bb3eef643537d5ea              538 main/binary-amd64/Packages.gz
+     | SHA256:
+     |  27f7d63b94188d3d8c4ad1134d28b6a58da6ee610664adc7edb00bc6136c86b7              778 main/binary-amd64/Packages
+     |  8f6e765df3cf5d8354b3ad9203ac0c85644a416ce91feca4aab468ce0370a46b              538 main/binary-amd64/Packages.gz
+     | SHA512:
+     |  e5332bd8c559a521bef509ca36e26847fff7fc8df3268cc613c6250726cfa3ac83e519efa64a806435ba906031c01c8ffe7d188ee011a37b341db6dbefff1eb7              778 main/binary-amd64/Packages
+     |  47f7280f81f9310ec75bcf69c5715e4ee22a5644f88976de3aff432cd2f02385ed331160f2315e94cadc980721510e1a6a0939fbecf2ae2d8c52b65e0f19e332              538 main/binary-amd64/Packages.gz
+R1 Date avec SOURCE_DATE_EPOCH=1763337600 : « Sun, 06 Dec 2026 23:02:00 +0000 » ; deux sorties identiques : oui
+     | 
+/o2/o4-interne.sh: line 31: MOTIF: motif absent
+OK   A3 signature de Release (SHA-512, clé du dépôt, Release.gpg armuré) : code 0
+     Release.gpg : :signature packet: algo 1, keyid D82F458FFC93D4C3  version 4, created 1796598120, md5len 0, sigclass 0x00  digest algo 10, begin of digest 71 28
+     InRelease : :signature packet: algo 1, keyid D82F458FFC93D4C3  version 4, created 1796598120, md5len 0, sigclass 0x01  digest algo 10, begin of digest d0 e3
+OK   A3 dépôt : Release.gpg InRelease, v4, RSA, clé D82F458FFC93D4C3, condensat 10
+OK   A3 Release.gpg armuré
+clé jetable du témoin « autre clé » : E0DB4402C25AB81B1F012D1A1D7F242F7144B04C
+     Release.gpg : :signature packet: algo 1, keyid 1D7F242F7144B04C  version 4, created 1796598120, md5len 0, sigclass 0x00  digest algo 10, begin of digest 2a 98
+     InRelease : :signature packet: algo 1, keyid 1D7F242F7144B04C  version 4, created 1796598120, md5len 0, sigclass 0x01  digest algo 10, begin of digest 92 19
+OK   construction du témoin autre-cle : Release.gpg InRelease, v4, RSA, clé 1D7F242F7144B04C, condensat 10
+     release-modifie : /o2/t/temoins/release-modifie/dists/poc/Release:1 /o2/t/temoins/release-modifie/dists/poc/InRelease:1
+     Release.gpg : :signature packet: algo 1, keyid D82F458FFC93D4C3  version 4, created 1796598120, md5len 0, sigclass 0x00  digest algo 2, begin of digest 8c 89
+     InRelease : :signature packet: algo 1, keyid D82F458FFC93D4C3  version 4, created 1796598120, md5len 0, sigclass 0x01  digest algo 2, begin of digest 4d 16
+OK   construction du témoin sha1 : Release.gpg InRelease, v4, RSA, clé D82F458FFC93D4C3, condensat 2
+     Release.gpg : :signature packet: algo 1, keyid D82F458FFC93D4C3  version 4, created 1796598120, md5len 0, sigclass 0x00  digest algo 10, begin of digest 71 28
+OK   construction du témoin release-gpg-binaire : Release.gpg, v4, RSA, clé D82F458FFC93D4C3, condensat 10
+OK   témoin release-gpg-binaire : Release.gpg binaire, sans InRelease
+     témoin autre-cle : InRelease Release Release.gpg main ; deb b87f58bde5308977…
+     témoin release-modifie : InRelease Release Release.gpg main ; deb b87f58bde5308977…
+     témoin packages-modifie : InRelease Release Release.gpg main ; deb b87f58bde5308977…
+     témoin deb-modifie : InRelease Release Release.gpg main ; deb 62a7e21c3f3643fa…
+     témoin sha1 : InRelease Release Release.gpg main ; deb b87f58bde5308977…
+     témoin sans-inrelease : Release Release.gpg main ; deb b87f58bde5308977…
+     témoin release-gpg-binaire : Release Release.gpg main ; deb b87f58bde5308977…
+  code 0
+### lien sur l'hôte
+     main/binary-amd64/Packages : sha256 et taille égaux à Release (27f7d63b94188d3d…, 778 octets)
+     main/binary-amd64/Packages.gz : sha256 et taille égaux à Release (8f6e765df3cf5d83…, 538 octets)
+     Packages : 1 strophe(s)
+     strophe : sample-app 1.0.0-4 Size 2048776 Filename pool/main/s/sample-app/sample-app_1.0.0-4_amd64.deb SHA256 b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+OK   L1 lien : Release → Packages → deb, strophe unique portant b87f58bd…, fichier égal
+sources apt écrites : autre-cle deb-modifie depot packages-modifie release-gpg-binaire release-modifie sans-inrelease sans-signed-by sha1
+### vérifier dans la racine Debian (apt 3.0.3, sqv et gpgv présents ; dossiers d'apt jetables liés, secrets non liés)
+OK   réseau absent : seule l'interface lo est visible (K1)
+outils (racine) : apt 3.0.3;gnupg 2.4.7-21+deb13u1;gpgv 2.4.7-21+deb13u1+b5;sqv 1.3.0-3+b2
+     /usr/bin/sqv présent
+     /usr/bin/gpgv présent
+     | Get:1 file:/o2/t/depot poc InRelease [1944 B]
+     | Get:1 file:/o2/t/depot poc InRelease [1944 B]
+     | Get:2 file:/o2/t/depot poc/main amd64 Packages [538 B]
+     | Reading package lists...
+/o2/o4-interne.sh: line 31: MOTIF: motif absent
+OK   V1 (racine) apt-get update, dépôt signé (Signed-By, InRelease) : code 0
+     | Get:1 file:/o2/t/depot poc/main amd64 sample-app amd64 1.0.0-4 [2049 kB]
+/o2/o4-interne.sh: line 31: MOTIF: motif absent
+OK   V6 (racine) apt-get download, cas depot : code 0
+     téléchargé (racine, depot) : sample-app_1.0.0-4_amd64.deb ; sha256 b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf ; octets 2048776
+     | Ign:1 file:/o2/t/temoins/sans-inrelease poc InRelease
+     | Get:2 file:/o2/t/temoins/sans-inrelease poc Release [1062 B]
+     | Get:2 file:/o2/t/temoins/sans-inrelease poc Release [1062 B]
+     | Get:3 file:/o2/t/temoins/sans-inrelease poc Release.gpg [833 B]
+     | Get:3 file:/o2/t/temoins/sans-inrelease poc Release.gpg [833 B]
+     | Get:4 file:/o2/t/temoins/sans-inrelease poc/main amd64 Packages [538 B]
+     | Reading package lists...
+/o2/o4-interne.sh: line 31: MOTIF: motif absent
+OK   V2 (racine) apt-get update, dépôt sans InRelease (Release + Release.gpg armuré) : code 0
+     | Get:1 file:/o2/t/temoins/sans-inrelease poc/main amd64 sample-app amd64 1.0.0-4 [2049 kB]
+/o2/o4-interne.sh: line 31: MOTIF: motif absent
+OK   V6 (racine) apt-get download, cas sans-inrelease : code 0
+     téléchargé (racine, sans-inrelease) : sample-app_1.0.0-4_amd64.deb ; sha256 b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf ; octets 2048776
+     | Get:1 file:/o2/t/temoins/autre-cle poc InRelease [1770 B]
+     | Get:1 file:/o2/t/temoins/autre-cle poc InRelease [1770 B]
+     | Err:1 file:/o2/t/temoins/autre-cle poc InRelease
+     |   Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key E0DB4402C25AB81B1F012D1A1D7F242F7144B04C, which is needed to verify signature.
+     | Reading package lists...
+     | W: OpenPGP signature verification failed: file:/o2/t/temoins/autre-cle poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key E0DB4402C25AB81B1F012D1A1D7F242F7144B04C, which is needed to verify signature.
+     | E: The repository 'file:/o2/t/temoins/autre-cle poc InRelease' is not signed.
+OK   V4 (racine) apt-get update, témoin autre-cle (refus attendu) : code 100, motif « Missing key » : Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key E0DB4402C25AB81B1F012D1A1D7F242F7144B04C, which is needed to verify signature.|W: OpenPGP signature verification failed: file:/o2/t/temoins/autre-cle poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key E0DB4402C25AB81B1F012D1A1D7F242F7144B04C, which is needed to verify signature.
+OK   P5 (racine) : vérificateur nommé par le refus :       2 Sub-process /usr/bin/sqv
+OK   (racine) sample-app inconnu d'apt après le témoin autre-cle
+     | Get:1 file:/o2/t/temoins/release-modifie poc InRelease [1944 B]
+     | Get:1 file:/o2/t/temoins/release-modifie poc InRelease [1944 B]
+     | Err:1 file:/o2/t/temoins/release-modifie poc InRelease
+     |   Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
+     | Reading package lists...
+     | W: OpenPGP signature verification failed: file:/o2/t/temoins/release-modifie poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
+     | E: The repository 'file:/o2/t/temoins/release-modifie poc InRelease' is not signed.
+OK   V4 (racine) apt-get update, témoin release-modifie (refus attendu) : code 100, motif « manipulated » : Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated|W: OpenPGP signature verification failed: file:/o2/t/temoins/release-modifie poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
+OK   (racine) sample-app inconnu d'apt après le témoin release-modifie
+     | Get:1 file:/o2/t/temoins/packages-modifie poc InRelease [1944 B]
+     | Get:1 file:/o2/t/temoins/packages-modifie poc InRelease [1944 B]
+     | Get:2 file:/o2/t/temoins/packages-modifie poc/main amd64 Packages [538 B]
+     | Err:2 file:/o2/t/temoins/packages-modifie poc/main amd64 Packages
+     |   Hash Sum mismatch
+     |   Hashes of expected file:
+     |    - Filesize:538 [weak]
+     |    - SHA512:47f7280f81f9310ec75bcf69c5715e4ee22a5644f88976de3aff432cd2f02385ed331160f2315e94cadc980721510e1a6a0939fbecf2ae2d8c52b65e0f19e332
+     |    - SHA256:8f6e765df3cf5d8354b3ad9203ac0c85644a416ce91feca4aab468ce0370a46b
+     |    - SHA1:b613a2c7e5f2330fa4a01586bb3eef643537d5ea [weak]
+     |    - MD5Sum:e67dbcdaf7cf3cb561439dde4cd23e06 [weak]
+     |   Hashes of received file:
+     |    - SHA512:bdf4b3f9f27b7a13c39d2a2a3b9c7d58ecb7d13d112c828e6087464b94971939cda5767e4dbc2dff95f1c235686600c50a80bb1d73e551b287d9b5d7c40bb54f
+     |    - SHA256:73ee25ae368f51fc9b7c9434b29a98c24dc7ce0705170e1a55fd4c5e2a029b1d
+     |    - SHA1:c131dfa57e05eb642457a0d795b1346c3d5ff70e [weak]
+     |    - MD5Sum:6ff29681ed64df2966580e6e042c91ff [weak]
+     |    - Filesize:549 [weak]
+     |   Last modification reported: Sun, 06 Dec 2026 23:02:00 +0000
+     |   Release file created at: Sun, 06 Dec 2026 23:02:00 +0000
+     | Reading package lists...
+     | E: Failed to fetch file:/o2/t/temoins/packages-modifie/dists/poc/main/binary-amd64/Packages.gz  Hash Sum mismatch
+     |    Hashes of expected file:
+     |     - Filesize:538 [weak]
+     |     - SHA512:47f7280f81f9310ec75bcf69c5715e4ee22a5644f88976de3aff432cd2f02385ed331160f2315e94cadc980721510e1a6a0939fbecf2ae2d8c52b65e0f19e332
+     |     - SHA256:8f6e765df3cf5d8354b3ad9203ac0c85644a416ce91feca4aab468ce0370a46b
+     |     - SHA1:b613a2c7e5f2330fa4a01586bb3eef643537d5ea [weak]
+     |     - MD5Sum:e67dbcdaf7cf3cb561439dde4cd23e06 [weak]
+     |    Hashes of received file:
+     |     - SHA512:bdf4b3f9f27b7a13c39d2a2a3b9c7d58ecb7d13d112c828e6087464b94971939cda5767e4dbc2dff95f1c235686600c50a80bb1d73e551b287d9b5d7c40bb54f
+     |     - SHA256:73ee25ae368f51fc9b7c9434b29a98c24dc7ce0705170e1a55fd4c5e2a029b1d
+     |     - SHA1:c131dfa57e05eb642457a0d795b1346c3d5ff70e [weak]
+     |     - MD5Sum:6ff29681ed64df2966580e6e042c91ff [weak]
+     |     - Filesize:549 [weak]
+     |    Last modification reported: Sun, 06 Dec 2026 23:02:00 +0000
+     |    Release file created at: Sun, 06 Dec 2026 23:02:00 +0000
+     | E: Some index files failed to download. They have been ignored, or old ones used instead.
+OK   V4 (racine) apt-get update, témoin packages-modifie (refus attendu) : code 100, motif « Hash Sum mismatch » : Hash Sum mismatch|E: Failed to fetch file:/o2/t/temoins/packages-modifie/dists/poc/main/binary-amd64/Packages.gz  Hash Sum mismatch
+OK   (racine) sample-app inconnu d'apt après le témoin packages-modifie
+     | Get:1 file:/o2/t/temoins/deb-modifie poc InRelease [1944 B]
+     | Get:1 file:/o2/t/temoins/deb-modifie poc InRelease [1944 B]
+     | Get:2 file:/o2/t/temoins/deb-modifie poc/main amd64 Packages [538 B]
+     | Reading package lists...
+/o2/o4-interne.sh: line 31: MOTIF: motif absent
+OK   V3 (racine) apt-get update, témoin deb-modifie (index intacts, accepté) : code 0
+     | Get:1 file:/o2/t/temoins/deb-modifie poc/main amd64 sample-app amd64 1.0.0-4 [2049 kB]
+     | Err:1 file:/o2/t/temoins/deb-modifie poc/main amd64 sample-app amd64 1.0.0-4
+     |   Hash Sum mismatch
+     |   Hashes of expected file:
+     |    - SHA512:6992e62356409dc87154539840b567c257ba9db4e599c97bb40446d9783d01ba73047cae76846454d109f011a5c541efd4896420e4015dd13c86a5c8bd423599
+     |    - SHA256:b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+     |    - SHA1:b33daf8659a3524fdb1cc19731ab2d558b62da9b [weak]
+     |    - MD5Sum:6b3db5948b04611fb101a3cfc11157a8 [weak]
+     |    - Filesize:2048776 [weak]
+     |   Hashes of received file:
+     |    - SHA512:d149d42d72bc4bc553d81d4c7e9305198b0108a37a7296d067cff774e9ff31eb30f294acfcd6ba194aa916b3d40eb8562eb2d79e35e86aa858aa2e3f870611ca
+     |    - SHA256:62a7e21c3f3643fa22227426944bd2ea92a72fa644e8e6ebc9c3c6d76f9aed39
+     |    - SHA1:9c96c88b057dfca62a6332e356cd18b5023a4f50 [weak]
+     |    - MD5Sum:4a77c89bf3da0e2f68f7ff4c02282839 [weak]
+     |    - Filesize:2048777 [weak]
+     |   Last modification reported: Sun, 06 Dec 2026 23:02:00 +0000
+     | E: Failed to fetch file:/o2/t/temoins/deb-modifie/pool/main/s/sample-app/sample-app_1.0.0-4_amd64.deb  Hash Sum mismatch
+     |    Hashes of expected file:
+     |     - SHA512:6992e62356409dc87154539840b567c257ba9db4e599c97bb40446d9783d01ba73047cae76846454d109f011a5c541efd4896420e4015dd13c86a5c8bd423599
+     |     - SHA256:b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+     |     - SHA1:b33daf8659a3524fdb1cc19731ab2d558b62da9b [weak]
+     |     - MD5Sum:6b3db5948b04611fb101a3cfc11157a8 [weak]
+     |     - Filesize:2048776 [weak]
+     |    Hashes of received file:
+     |     - SHA512:d149d42d72bc4bc553d81d4c7e9305198b0108a37a7296d067cff774e9ff31eb30f294acfcd6ba194aa916b3d40eb8562eb2d79e35e86aa858aa2e3f870611ca
+     |     - SHA256:62a7e21c3f3643fa22227426944bd2ea92a72fa644e8e6ebc9c3c6d76f9aed39
+     |     - SHA1:9c96c88b057dfca62a6332e356cd18b5023a4f50 [weak]
+     |     - MD5Sum:4a77c89bf3da0e2f68f7ff4c02282839 [weak]
+     |     - Filesize:2048777 [weak]
+     |    Last modification reported: Sun, 06 Dec 2026 23:02:00 +0000
+OK   V7 (racine) apt-get download, témoin deb-modifie (refus attendu) : code 100, motif « Hash Sum mismatch » : Hash Sum mismatch|E: Failed to fetch file:/o2/t/temoins/deb-modifie/pool/main/s/sample-app/sample-app_1.0.0-4_amd64.deb  Hash Sum mismatch
+OK   (racine) aucun deb dans le dossier de téléchargement
+     | Get:1 file:/o2/t/temoins/sha1 poc InRelease [1942 B]
+     | Get:1 file:/o2/t/temoins/sha1 poc InRelease [1942 B]
+     | Err:1 file:/o2/t/temoins/sha1 poc InRelease
+     |   Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Policy rejected non-revocation signature (Text) requiring collision resistance   because: SHA1 is not considered secure since 2013-02-01T00:00:00Z
+     | Reading package lists...
+     | W: OpenPGP signature verification failed: file:/o2/t/temoins/sha1 poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Policy rejected non-revocation signature (Text) requiring collision resistance   because: SHA1 is not considered secure since 2013-02-01T00:00:00Z
+     | E: The repository 'file:/o2/t/temoins/sha1 poc InRelease' is not signed.
+OK   V5 (racine) apt-get update, témoin sha1 (refus attendu) : code 100, motif « SHA1 » : Get:1 file:/o2/t/temoins/sha1 poc InRelease [1942 B]|Get:1 file:/o2/t/temoins/sha1 poc InRelease [1942 B]|Err:1 file:/o2/t/temoins/sha1 poc InRelease|Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Policy rejected non-revocation signature (Text) requiring collision resistance   because: SHA1 is not considered secure since 2013-02-01T00:00:00Z|W: OpenPGP signature verification failed: file:/o2/t/temoins/sha1 poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Policy rejected non-revocation signature (Text) requiring collision resistance   because: SHA1 is not considered secure since 2013-02-01T00:00:00Z|E: The repository 'file:/o2/t/temoins/sha1 poc InRelease' is not signed.
+OK   (racine) sample-app inconnu d'apt après le témoin sha1
+     | Get:1 file:/o2/t/depot poc InRelease [1944 B]
+     | Get:1 file:/o2/t/depot poc InRelease [1944 B]
+     | Err:1 file:/o2/t/depot poc InRelease
+     |   Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key F15232C677ECEA737D93F1EED82F458FFC93D4C3, which is needed to verify signature.
+     | Reading package lists...
+     | W: OpenPGP signature verification failed: file:/o2/t/depot poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key F15232C677ECEA737D93F1EED82F458FFC93D4C3, which is needed to verify signature.
+     | E: The repository 'file:/o2/t/depot poc InRelease' is not signed.
+OK   V4 (racine) apt-get update, témoin sans-signed-by (refus attendu) : code 100, motif « Missing key » : Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key F15232C677ECEA737D93F1EED82F458FFC93D4C3, which is needed to verify signature.|W: OpenPGP signature verification failed: file:/o2/t/depot poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key F15232C677ECEA737D93F1EED82F458FFC93D4C3, which is needed to verify signature.
+OK   (racine) sample-app inconnu d'apt après le témoin sans-signed-by
+     | Ign:1 file:/o2/t/temoins/release-gpg-binaire poc InRelease
+     | Get:2 file:/o2/t/temoins/release-gpg-binaire poc Release [1062 B]
+     | Get:2 file:/o2/t/temoins/release-gpg-binaire poc Release [1062 B]
+     | Get:3 file:/o2/t/temoins/release-gpg-binaire poc Release.gpg [566 B]
+     | Get:3 file:/o2/t/temoins/release-gpg-binaire poc Release.gpg [566 B]
+     | Err:3 file:/o2/t/temoins/release-gpg-binaire poc Release.gpg
+     |   Signed file isn't valid, got 'NODATA' (does the network require authentication?) Detached signature file '/o2/apt/release-gpg-binaire/listes/partial/_o2_t_temoins_release-gpg-binaire_dists_poc_Release.gpg' is in unsupported binary format
+     | Reading package lists...
+     | E: OpenPGP signature verification failed: file:/o2/t/temoins/release-gpg-binaire poc Release: Signed file isn't valid, got 'NODATA' (does the network require authentication?) Detached signature file '/o2/apt/release-gpg-binaire/listes/partial/_o2_t_temoins_release-gpg-binaire_dists_poc_Release.gpg' is in unsupported binary format
+OK   V8 (racine) apt-get update, témoin Release.gpg binaire sans InRelease (refus attendu) : code 100, motif « binary format » : Signed file isn't valid, got 'NODATA' (does the network require authentication?) Detached signature file '/o2/apt/release-gpg-binaire/listes/partial/_o2_t_temoins_release-gpg-binaire_dists_poc_Release.gpg' is in unsupported binary format|E: OpenPGP signature verification failed: file:/o2/t/temoins/release-gpg-binaire poc Release: Signed file isn't valid, got 'NODATA' (does the network require authentication?) Detached signature file '/o2/apt/release-gpg-binaire/listes/partial/_o2_t_temoins_release-gpg-binaire_dists_poc_Release.gpg' is in unsupported binary format
+OK   (racine) sample-app inconnu d'apt après le témoin release-gpg-binaire
+  code 0
+### vérifier (amorce Debian 13 neuve, sans réseau)
+OK   couche 999a0ae45936 de 627a3614d734 extraite dans ~/.cache/supply-chain-poc/16/openpgp/td/openpgp-go-4/repetition-vierge
+OK   réseau absent : seule l'interface lo est visible (K1)
+outils (amorce) : apt 3.0.3;gnupg 2.4.7-21+deb13u1;gpgv ;sqv 1.3.0-3+b2
+     /usr/bin/sqv présent
+     /usr/bin/gpgv absent
+     | Get:1 file:/o2/t/depot poc InRelease [1944 B]
+     | Get:1 file:/o2/t/depot poc InRelease [1944 B]
+     | Get:2 file:/o2/t/depot poc/main amd64 Packages [538 B]
+     | Reading package lists...
+/o2/o4-interne.sh: line 31: MOTIF: motif absent
+OK   V1 (amorce) apt-get update, dépôt signé (Signed-By, InRelease) : code 0
+     | Get:1 file:/o2/t/depot poc/main amd64 sample-app amd64 1.0.0-4 [2049 kB]
+/o2/o4-interne.sh: line 31: MOTIF: motif absent
+OK   V6 (amorce) apt-get download, cas depot : code 0
+     téléchargé (amorce, depot) : sample-app_1.0.0-4_amd64.deb ; sha256 b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf ; octets 2048776
+     | Ign:1 file:/o2/t/temoins/sans-inrelease poc InRelease
+     | Get:2 file:/o2/t/temoins/sans-inrelease poc Release [1062 B]
+     | Get:2 file:/o2/t/temoins/sans-inrelease poc Release [1062 B]
+     | Get:3 file:/o2/t/temoins/sans-inrelease poc Release.gpg [833 B]
+     | Get:3 file:/o2/t/temoins/sans-inrelease poc Release.gpg [833 B]
+     | Get:4 file:/o2/t/temoins/sans-inrelease poc/main amd64 Packages [538 B]
+     | Reading package lists...
+/o2/o4-interne.sh: line 31: MOTIF: motif absent
+OK   V2 (amorce) apt-get update, dépôt sans InRelease (Release + Release.gpg armuré) : code 0
+     | Get:1 file:/o2/t/temoins/sans-inrelease poc/main amd64 sample-app amd64 1.0.0-4 [2049 kB]
+/o2/o4-interne.sh: line 31: MOTIF: motif absent
+OK   V6 (amorce) apt-get download, cas sans-inrelease : code 0
+     téléchargé (amorce, sans-inrelease) : sample-app_1.0.0-4_amd64.deb ; sha256 b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf ; octets 2048776
+     | Get:1 file:/o2/t/temoins/autre-cle poc InRelease [1770 B]
+     | Get:1 file:/o2/t/temoins/autre-cle poc InRelease [1770 B]
+     | Err:1 file:/o2/t/temoins/autre-cle poc InRelease
+     |   Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key E0DB4402C25AB81B1F012D1A1D7F242F7144B04C, which is needed to verify signature.
+     | Reading package lists...
+     | W: OpenPGP signature verification failed: file:/o2/t/temoins/autre-cle poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key E0DB4402C25AB81B1F012D1A1D7F242F7144B04C, which is needed to verify signature.
+     | E: The repository 'file:/o2/t/temoins/autre-cle poc InRelease' is not signed.
+OK   V4 (amorce) apt-get update, témoin autre-cle (refus attendu) : code 100, motif « Missing key » : Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key E0DB4402C25AB81B1F012D1A1D7F242F7144B04C, which is needed to verify signature.|W: OpenPGP signature verification failed: file:/o2/t/temoins/autre-cle poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key E0DB4402C25AB81B1F012D1A1D7F242F7144B04C, which is needed to verify signature.
+OK   P5 (amorce) : vérificateur nommé par le refus :       2 Sub-process /usr/bin/sqv
+OK   (amorce) sample-app inconnu d'apt après le témoin autre-cle
+     | Get:1 file:/o2/t/temoins/release-modifie poc InRelease [1944 B]
+     | Get:1 file:/o2/t/temoins/release-modifie poc InRelease [1944 B]
+     | Err:1 file:/o2/t/temoins/release-modifie poc InRelease
+     |   Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
+     | Reading package lists...
+     | W: OpenPGP signature verification failed: file:/o2/t/temoins/release-modifie poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
+     | E: The repository 'file:/o2/t/temoins/release-modifie poc InRelease' is not signed.
+OK   V4 (amorce) apt-get update, témoin release-modifie (refus attendu) : code 100, motif « manipulated » : Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated|W: OpenPGP signature verification failed: file:/o2/t/temoins/release-modifie poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Message has been manipulated
+OK   (amorce) sample-app inconnu d'apt après le témoin release-modifie
+     | Get:1 file:/o2/t/temoins/packages-modifie poc InRelease [1944 B]
+     | Get:1 file:/o2/t/temoins/packages-modifie poc InRelease [1944 B]
+     | Get:2 file:/o2/t/temoins/packages-modifie poc/main amd64 Packages [538 B]
+     | Err:2 file:/o2/t/temoins/packages-modifie poc/main amd64 Packages
+     |   Hash Sum mismatch
+     |   Hashes of expected file:
+     |    - Filesize:538 [weak]
+     |    - SHA512:47f7280f81f9310ec75bcf69c5715e4ee22a5644f88976de3aff432cd2f02385ed331160f2315e94cadc980721510e1a6a0939fbecf2ae2d8c52b65e0f19e332
+     |    - SHA256:8f6e765df3cf5d8354b3ad9203ac0c85644a416ce91feca4aab468ce0370a46b
+     |    - SHA1:b613a2c7e5f2330fa4a01586bb3eef643537d5ea [weak]
+     |    - MD5Sum:e67dbcdaf7cf3cb561439dde4cd23e06 [weak]
+     |   Hashes of received file:
+     |    - SHA512:bdf4b3f9f27b7a13c39d2a2a3b9c7d58ecb7d13d112c828e6087464b94971939cda5767e4dbc2dff95f1c235686600c50a80bb1d73e551b287d9b5d7c40bb54f
+     |    - SHA256:73ee25ae368f51fc9b7c9434b29a98c24dc7ce0705170e1a55fd4c5e2a029b1d
+     |    - SHA1:c131dfa57e05eb642457a0d795b1346c3d5ff70e [weak]
+     |    - MD5Sum:6ff29681ed64df2966580e6e042c91ff [weak]
+     |    - Filesize:549 [weak]
+     |   Last modification reported: Sun, 06 Dec 2026 23:02:00 +0000
+     |   Release file created at: Sun, 06 Dec 2026 23:02:00 +0000
+     | Reading package lists...
+     | E: Failed to fetch file:/o2/t/temoins/packages-modifie/dists/poc/main/binary-amd64/Packages.gz  Hash Sum mismatch
+     |    Hashes of expected file:
+     |     - Filesize:538 [weak]
+     |     - SHA512:47f7280f81f9310ec75bcf69c5715e4ee22a5644f88976de3aff432cd2f02385ed331160f2315e94cadc980721510e1a6a0939fbecf2ae2d8c52b65e0f19e332
+     |     - SHA256:8f6e765df3cf5d8354b3ad9203ac0c85644a416ce91feca4aab468ce0370a46b
+     |     - SHA1:b613a2c7e5f2330fa4a01586bb3eef643537d5ea [weak]
+     |     - MD5Sum:e67dbcdaf7cf3cb561439dde4cd23e06 [weak]
+     |    Hashes of received file:
+     |     - SHA512:bdf4b3f9f27b7a13c39d2a2a3b9c7d58ecb7d13d112c828e6087464b94971939cda5767e4dbc2dff95f1c235686600c50a80bb1d73e551b287d9b5d7c40bb54f
+     |     - SHA256:73ee25ae368f51fc9b7c9434b29a98c24dc7ce0705170e1a55fd4c5e2a029b1d
+     |     - SHA1:c131dfa57e05eb642457a0d795b1346c3d5ff70e [weak]
+     |     - MD5Sum:6ff29681ed64df2966580e6e042c91ff [weak]
+     |     - Filesize:549 [weak]
+     |    Last modification reported: Sun, 06 Dec 2026 23:02:00 +0000
+     |    Release file created at: Sun, 06 Dec 2026 23:02:00 +0000
+     | E: Some index files failed to download. They have been ignored, or old ones used instead.
+OK   V4 (amorce) apt-get update, témoin packages-modifie (refus attendu) : code 100, motif « Hash Sum mismatch » : Hash Sum mismatch|E: Failed to fetch file:/o2/t/temoins/packages-modifie/dists/poc/main/binary-amd64/Packages.gz  Hash Sum mismatch
+OK   (amorce) sample-app inconnu d'apt après le témoin packages-modifie
+     | Get:1 file:/o2/t/temoins/deb-modifie poc InRelease [1944 B]
+     | Get:1 file:/o2/t/temoins/deb-modifie poc InRelease [1944 B]
+     | Get:2 file:/o2/t/temoins/deb-modifie poc/main amd64 Packages [538 B]
+     | Reading package lists...
+/o2/o4-interne.sh: line 31: MOTIF: motif absent
+OK   V3 (amorce) apt-get update, témoin deb-modifie (index intacts, accepté) : code 0
+     | Get:1 file:/o2/t/temoins/deb-modifie poc/main amd64 sample-app amd64 1.0.0-4 [2049 kB]
+     | Err:1 file:/o2/t/temoins/deb-modifie poc/main amd64 sample-app amd64 1.0.0-4
+     |   Hash Sum mismatch
+     |   Hashes of expected file:
+     |    - SHA512:6992e62356409dc87154539840b567c257ba9db4e599c97bb40446d9783d01ba73047cae76846454d109f011a5c541efd4896420e4015dd13c86a5c8bd423599
+     |    - SHA256:b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+     |    - SHA1:b33daf8659a3524fdb1cc19731ab2d558b62da9b [weak]
+     |    - MD5Sum:6b3db5948b04611fb101a3cfc11157a8 [weak]
+     |    - Filesize:2048776 [weak]
+     |   Hashes of received file:
+     |    - SHA512:d149d42d72bc4bc553d81d4c7e9305198b0108a37a7296d067cff774e9ff31eb30f294acfcd6ba194aa916b3d40eb8562eb2d79e35e86aa858aa2e3f870611ca
+     |    - SHA256:62a7e21c3f3643fa22227426944bd2ea92a72fa644e8e6ebc9c3c6d76f9aed39
+     |    - SHA1:9c96c88b057dfca62a6332e356cd18b5023a4f50 [weak]
+     |    - MD5Sum:4a77c89bf3da0e2f68f7ff4c02282839 [weak]
+     |    - Filesize:2048777 [weak]
+     |   Last modification reported: Sun, 06 Dec 2026 23:02:00 +0000
+     | E: Failed to fetch file:/o2/t/temoins/deb-modifie/pool/main/s/sample-app/sample-app_1.0.0-4_amd64.deb  Hash Sum mismatch
+     |    Hashes of expected file:
+     |     - SHA512:6992e62356409dc87154539840b567c257ba9db4e599c97bb40446d9783d01ba73047cae76846454d109f011a5c541efd4896420e4015dd13c86a5c8bd423599
+     |     - SHA256:b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+     |     - SHA1:b33daf8659a3524fdb1cc19731ab2d558b62da9b [weak]
+     |     - MD5Sum:6b3db5948b04611fb101a3cfc11157a8 [weak]
+     |     - Filesize:2048776 [weak]
+     |    Hashes of received file:
+     |     - SHA512:d149d42d72bc4bc553d81d4c7e9305198b0108a37a7296d067cff774e9ff31eb30f294acfcd6ba194aa916b3d40eb8562eb2d79e35e86aa858aa2e3f870611ca
+     |     - SHA256:62a7e21c3f3643fa22227426944bd2ea92a72fa644e8e6ebc9c3c6d76f9aed39
+     |     - SHA1:9c96c88b057dfca62a6332e356cd18b5023a4f50 [weak]
+     |     - MD5Sum:4a77c89bf3da0e2f68f7ff4c02282839 [weak]
+     |     - Filesize:2048777 [weak]
+     |    Last modification reported: Sun, 06 Dec 2026 23:02:00 +0000
+OK   V7 (amorce) apt-get download, témoin deb-modifie (refus attendu) : code 100, motif « Hash Sum mismatch » : Hash Sum mismatch|E: Failed to fetch file:/o2/t/temoins/deb-modifie/pool/main/s/sample-app/sample-app_1.0.0-4_amd64.deb  Hash Sum mismatch
+OK   (amorce) aucun deb dans le dossier de téléchargement
+     | Get:1 file:/o2/t/temoins/sha1 poc InRelease [1942 B]
+     | Get:1 file:/o2/t/temoins/sha1 poc InRelease [1942 B]
+     | Err:1 file:/o2/t/temoins/sha1 poc InRelease
+     |   Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Policy rejected non-revocation signature (Text) requiring collision resistance   because: SHA1 is not considered secure since 2013-02-01T00:00:00Z
+     | Reading package lists...
+     | W: OpenPGP signature verification failed: file:/o2/t/temoins/sha1 poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Policy rejected non-revocation signature (Text) requiring collision resistance   because: SHA1 is not considered secure since 2013-02-01T00:00:00Z
+     | E: The repository 'file:/o2/t/temoins/sha1 poc InRelease' is not signed.
+OK   V5 (amorce) apt-get update, témoin sha1 (refus attendu) : code 100, motif « SHA1 » : Get:1 file:/o2/t/temoins/sha1 poc InRelease [1942 B]|Get:1 file:/o2/t/temoins/sha1 poc InRelease [1942 B]|Err:1 file:/o2/t/temoins/sha1 poc InRelease|Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Policy rejected non-revocation signature (Text) requiring collision resistance   because: SHA1 is not considered secure since 2013-02-01T00:00:00Z|W: OpenPGP signature verification failed: file:/o2/t/temoins/sha1 poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Verifying signature:            Policy rejected non-revocation signature (Text) requiring collision resistance   because: SHA1 is not considered secure since 2013-02-01T00:00:00Z|E: The repository 'file:/o2/t/temoins/sha1 poc InRelease' is not signed.
+OK   (amorce) sample-app inconnu d'apt après le témoin sha1
+     | Get:1 file:/o2/t/depot poc InRelease [1944 B]
+     | Get:1 file:/o2/t/depot poc InRelease [1944 B]
+     | Err:1 file:/o2/t/depot poc InRelease
+     |   Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key F15232C677ECEA737D93F1EED82F458FFC93D4C3, which is needed to verify signature.
+     | Reading package lists...
+     | W: OpenPGP signature verification failed: file:/o2/t/depot poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key F15232C677ECEA737D93F1EED82F458FFC93D4C3, which is needed to verify signature.
+     | E: The repository 'file:/o2/t/depot poc InRelease' is not signed.
+OK   V4 (amorce) apt-get update, témoin sans-signed-by (refus attendu) : code 100, motif « Missing key » : Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key F15232C677ECEA737D93F1EED82F458FFC93D4C3, which is needed to verify signature.|W: OpenPGP signature verification failed: file:/o2/t/depot poc InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key F15232C677ECEA737D93F1EED82F458FFC93D4C3, which is needed to verify signature.
+OK   (amorce) sample-app inconnu d'apt après le témoin sans-signed-by
+     | Ign:1 file:/o2/t/temoins/release-gpg-binaire poc InRelease
+     | Get:2 file:/o2/t/temoins/release-gpg-binaire poc Release [1062 B]
+     | Get:2 file:/o2/t/temoins/release-gpg-binaire poc Release [1062 B]
+     | Get:3 file:/o2/t/temoins/release-gpg-binaire poc Release.gpg [566 B]
+     | Get:3 file:/o2/t/temoins/release-gpg-binaire poc Release.gpg [566 B]
+     | Err:3 file:/o2/t/temoins/release-gpg-binaire poc Release.gpg
+     |   Signed file isn't valid, got 'NODATA' (does the network require authentication?) Detached signature file '/var/tmp/o4/release-gpg-binaire/listes/partial/_o2_t_temoins_release-gpg-binaire_dists_poc_Release.gpg' is in unsupported binary format
+     | Reading package lists...
+     | E: OpenPGP signature verification failed: file:/o2/t/temoins/release-gpg-binaire poc Release: Signed file isn't valid, got 'NODATA' (does the network require authentication?) Detached signature file '/var/tmp/o4/release-gpg-binaire/listes/partial/_o2_t_temoins_release-gpg-binaire_dists_poc_Release.gpg' is in unsupported binary format
+OK   V8 (amorce) apt-get update, témoin Release.gpg binaire sans InRelease (refus attendu) : code 100, motif « binary format » : Signed file isn't valid, got 'NODATA' (does the network require authentication?) Detached signature file '/var/tmp/o4/release-gpg-binaire/listes/partial/_o2_t_temoins_release-gpg-binaire_dists_poc_Release.gpg' is in unsupported binary format|E: OpenPGP signature verification failed: file:/o2/t/temoins/release-gpg-binaire poc Release: Signed file isn't valid, got 'NODATA' (does the network require authentication?) Detached signature file '/var/tmp/o4/release-gpg-binaire/listes/partial/_o2_t_temoins_release-gpg-binaire_dists_poc_Release.gpg' is in unsupported binary format
+OK   (amorce) sample-app inconnu d'apt après le témoin release-gpg-binaire
+  code 0
+### contrôles sur l'hôte
+OK   deb téléchargé par apt (racine, depot) égal à b87f58bde5308977… (relu sur l'hôte)
+OK   deb téléchargé par apt (racine, sans-inrelease) égal à b87f58bde5308977… (relu sur l'hôte)
+OK   deb téléchargé par apt (amorce, depot) égal à b87f58bde5308977… (relu sur l'hôte)
+OK   deb téléchargé par apt (amorce, sans-inrelease) égal à b87f58bde5308977… (relu sur l'hôte)
+OK   deb du dépôt signé inchangé (D1 a)
+OK   aucun fichier de ~/.cache/supply-chain-poc/16/openpgp/td/openpgp-go-4/repetition ne porte d'en-tête de clé privée
+produits : InRelease ac7da37c7e6424fdad01984a6ea0d5329e22b469f6209223a55a1a198cb9d2b5 ; Release 0891124f497a49c53ab3cfc3037aa2f102fa9793430d126917933d96d86ed8dc ; Release.gpg 17f4df6e9d7da3b4dae2304b885ba11e4680201e707a6f38ff28278a32049b5d
+à effacer après archivage (chemins littéraux, dans l'espace de noms) : ~/.cache/supply-chain-poc/16/openpgp/td/openpgp-go-4/repetition-vierge et ~/.cache/supply-chain-poc/16/openpgp/td/openpgp-go-4/repetition-racine-apt et ~/.cache/supply-chain-poc/16/openpgp/td/openpgp-go-4/repetition
+à effacer aussi : ~/.cache/supply-chain-poc/16/openpgp/td/openpgp-go-4/repetition-secrets
+étape repetition finie : 2026-12-06T23:02:02Z
+OK   K3 : aucune ligne de bloc OpenPGP armuré dans le journal

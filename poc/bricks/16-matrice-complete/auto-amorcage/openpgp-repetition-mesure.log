@@ -1,0 +1,25 @@
+# openpgp-repetition.sh mesure, 2026-12-06T23:01:57Z, fd2419a6
+OK   contrôle : rejeu-bloc.sh, openpgp-go-4.sh, openpgp-inserer.py, ce script égaux à HEAD (lignes de git status) : 0
+OK   contrôle : bilan du banc : 17 OK, 0 KO
+OK   contrôle : rejeu-bloc.sh, openpgp-go-4.sh, openpgp-inserer.py inchangés depuis le commit du banc (7e25566f) : inchangés
+OK   7 lignes insérées dans variante_openpgp de rejeu-bloc.sh (DEB_M lu : 7378260c0a09)
+copie de rejeu-bloc.sh après insertion : sha256 781f326dcc649a47b03998e8181ee4731dfd38d14e2f6cf3c7a8ca6b68fb2d12 (contrôle du second commit)
+  OK   variante d'openpgp-go-4.sh : syntaxe
+variante : sha256 56dff0b4d103c8357ac707206dbbb39f0c939a6e11b04425c3014f250dbde063 (h = 07d-deb-go126, TD = ~/.cache/supply-chain-poc/16/openpgp/td, RB = …/rb) ; l'en-tête du journal de la variante porte le sha256 d'openpgp-go-4.sh d'origine (here=$h), pas celui de la variante
+OK   deb d'entrée copié du cache de la 07d (sha256) : b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+### repetition de la variante : 2026-12-06T23:01:58Z
+### fin de repetition : 2026-12-06T23:02:02Z, code 0
+journal de la variante recopié : poc/bricks/16-matrice-complete/auto-amorcage/openpgp-repetition.log (412 lignes)
+OK   R-1 code ; lignes OK, KO, ÉCART : 0 66 0 0
+OK   R-2 extraction de la couche racine : 1
+OK   R-3 lignes « tar : code » : 0
+KO   R-4 outils (amorce) : apt 3.0.3 ; sqv 1.3.0-3+b2 ; gnupg 2.4.7-21+deb13u1 ; gpgv non trouvé ; sqv présent ; gpgv absent : 1 1 1 0 1 1 (attendu : 1 1 1 1 1 1)
+OK   R-5 P5 dans la graine : 1
+OK   R-6 lignes OK normalisées : nombres (07d, graine) ; suites : 66 66 égales
+OK   R-7 deb téléchargés égaux ; deb du dépôt inchangé ; aucun en-tête de clé privée : 4 1 1
+OK   R-8 journal recopié : $HOME ; adresses ; blocs OpenPGP armurés : 0 0 0
+écart : dossier de travail gardé pour le diagnostic (la clé jetable est effacée par le piège) ; décision avec le propriétaire
+OK   R-10 dépôt : fichiers nouveaux hors journaux de ce script (01-forgejo-sync/README.md exclu) : ?? poc/bricks/16-matrice-complete/auto-amorcage/openpgp-repetition.log
+bilan : 12 OK, 1 KO
+piège : repetition-secrets effacé
+# fin 2026-12-06T23:02:02Z, code 1

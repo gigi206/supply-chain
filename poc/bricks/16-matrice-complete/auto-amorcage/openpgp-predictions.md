@@ -195,6 +195,46 @@ Il ne couvre ni `signer` avec la clé du PoC, ni Zot, ni le cluster, ni les VM, 
 2. **Reporter** : rien n'est lancé. Le rejeu garde le second passage dans l'amorce : son étape `openpgp_signer` ne pourra
    plus tourner après le 09/12, jusqu'à ce jalon.
 
+## Accord
+
+« Lancer (Reco.) », verbatim ; question posée à 2026-12-06T22:55:22Z, réponse reçue à 22:55:40Z (heures lues dans le journal de
+la session).
+
+## Script
+
+[`openpgp-repetition.sh`](openpgp-repetition.sh), écrit après l'accord (`78b8307d`). Le conseiller l'a relu et l'a fait retoucher
+avant tout lancement (`fd2419a6`, non relu après retouche) : l'affichage du diff de R-6 sortait du script sous `errexit` ; le délai
+interne est ramené à 300 s ; le sha256 de la copie de `rejeu-bloc.sh` après insertion est noté ; les fichiers sont contrôlés
+inchangés depuis le commit du banc ; l'étape `effacer` finit par le test des KO.
+
+## Résultats
+
+Étape `mesure` jouée sur `fd2419a6`, de 2026-12-06T23:01:57Z à 23:02:02Z ; `repetition` de la variante de 23:01:58Z à 23:02:02Z,
+code 0 ([`openpgp-repetition-mesure.log`](openpgp-repetition-mesure.log), [`openpgp-repetition.log`](openpgp-repetition.log)).
+**12 OK, 1 KO.**
+
+- **Conformes** : R-1 (code 0 ; 66 OK, 0 KO, 0 ÉCART), R-2 (couche `999a0ae45936` de `627a3614d734` extraite), R-3 (aucune
+  ligne `tar : code`), R-5 (P5 dans la graine : refus nommant `/usr/bin/sqv`, 2 fois), **R-6** (66 lignes `OK` normalisées,
+  égales à celles de la 07d), R-7 (4 deb téléchargés égaux à `b87f58bd…`, deb du dépôt inchangé, aucun en-tête de clé privée),
+  R-8 (journal sans `$HOME`, sans adresse, sans bloc armuré), R-10.
+- **R-4 en écart, sur une sous-mesure** : la ligne `outils (amorce)` porte `apt 3.0.3;gnupg 2.4.7-21+deb13u1;gpgv ;sqv 1.3.0-3+b2`.
+  Apt, sqv et gnupg sont aux versions prédites ; `/usr/bin/sqv présent` et `/usr/bin/gpgv absent` aussi. Mais gpgv paraît avec
+  une version vide, et non sous la forme `no packages found matching gpgv` de l'amorce (journal de la 07d, ligne 250), que la
+  prédiction attendait.
+  - Lu ensuite sur l'hôte, dans la couche racine : gpgv n'est **ni dans `var/lib/dpkg/status` ni dans `available`** ; trois
+    paquets installés le citent (`gnupg` et `dpkg-dev` en Recommends, `libdpkg-perl` en Suggests).
+  - **Explication probable, non mesurée** : `dpkg-query -W` affiche avec une version vide un paquet non installé que des
+    relations citent. C'est la forme de `gnupg ` dans la ligne de l'amorce, où gnupg n'est pas installé.
+  - Sur le fond, gpgv n'est pas installé dans la graine, et le vérificateur employé est sqv (R-5). L'écart tient à la forme
+    prédite.
+- **R-9 non joué** : la branche d'échec garde le dossier de travail (381 Mo sous `~/.cache/supply-chain-poc/16/openpgp` : dépôt
+  signé, couche extraite, dossiers d'apt). Le piège a effacé `repetition-secrets` (clé privée jetable), absent après la sortie.
+- **Second commit non fait** : la branche d'échec écrite le suspend sur un écart en R-4. Décision avec toi.
+- **Écart de prédiction** : `openpgp-repetition-mesure.log`, journal du script, n'était pas nommé dans R-10 ; le script l'exclut
+  du compte.
+- Empreintes notées au journal : copie de `rejeu-bloc.sh` après insertion `781f326d…` (contrôle du second commit), variante
+  `56dff0b4…`.
+
 ## Temps
 
 Segment ouvert à 2026-12-06T22:36:39Z (« continue »).
