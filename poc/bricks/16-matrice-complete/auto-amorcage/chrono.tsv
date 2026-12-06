@@ -91,3 +91,6 @@ auto-amorçage disque ssh lecture	2026-12-06T17:32:43Z	disque-ssh.sh, HEAD adc9d
 auto-amorçage disque ssh résultats	2026-12-06T17:33:20Z	disque-predictions.md, estimation
 auto-amorçage disque images réponse	2026-12-06T17:37:16Z	« Retirer les 2 images » (heure lue dans le journal de la session) ; préparation à sec seulement
 auto-amorçage disque images prédictions	2026-12-06T17:37:47Z	disque-predictions.md : commandes du retrait (Zot avant et après, crictl images, ps -a, rmi par identifiant, df et du), R1 à R5
+auto-amorçage disque images accord	2026-12-06T17:45:02Z	« Lancer le retrait (Reco.) » (heure lue dans le journal de la session)
+auto-amorçage disque images retrait	2026-12-06T17:50:51Z	disque-images.sh, HEAD 48059e52 (de 17:47:49Z à 17:50:51Z), 0 écart : amont/rook/ceph et amont/ceph/ceph retirées de sc-stockage, 4,396 Go rendus, disque 0,7511 → 0,6115, Zot les sert toujours
+auto-amorçage disque images résultats	2026-12-06T17:51:18Z	disque-predictions.md, note au README de la 15, docs/03 ligne 41, estimation

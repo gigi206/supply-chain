@@ -145,3 +145,19 @@ Choix « **Retirer les 2 images** », **2026-12-06T17:37:16Z** (heure lue dans l
 - **R5** La pente ne change pas : ce retrait rend une fois de la place, il ne corrige ni la base Grype ni Loki.
 
 **Retour arrière** : un pod qui demanderait ces images les tirerait de nouveau depuis Zot, par digest. Aucun ne doit le faire : la 15 est close.
+
+## Retrait des deux images : accord et résultats (06/12)
+
+Accord « **Lancer le retrait (Reco.)** », **2026-12-06T17:45:02Z** (heure lue dans le journal de la session). Script [`disque-images.sh`](disque-images.sh) écrit après l'accord (`e500e57a`), relu par le conseiller, retouché (`48059e52` : retrait gardé par la mesure d'avant, un `rmi` par image avec son code, relevés dans un seul appel, cinq appels ssh en tout). Un seul passage, de 17:47:49Z à 17:50:51Z, journal [`disque-images.log`](disque-images.log). **0 écart.**
+
+| N° | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| R1 | les deux références servies par Zot avant et après | `bf09f463` et `b2f0255d` servies avant et après (lecture anonyme) | tenue |
+| R2 | conteneurs du nœud non vide, aucun n'emploie les images | 9 conteneurs, 0 pour chacune | tenue |
+| R3 | deux `rmi` réussis, 18 images restantes | `rmi` code 0 pour les deux ; absentes après ; 18 restantes | tenue |
+| R4 | au plus 4,46 Go rendus ; estimation 2 à 3,5 Go | **4,396 Go** (df), 4,388 Go (du de containerd) ; disque **0,7511 → 0,6115** | **borne tenue, estimation dépassée** : la place décompressée était presque toute la place prise par K5 |
+| R5 | la pente ne change pas | non mesurée dans ce passage | — |
+
+- La place est rendue **d'un coup** : dès le premier relevé (17:47:51Z), `du` de containerd passe de 6,328 à 1,939 Go et ne bouge plus. `df` varie ensuite de quelques Mo (autres écritures sur la VM).
+- **La marge sous l'alerte à 0,8 passe de 1,55 Go à environ 5,9 Go.** La pente (base Grype, Loki) reste : la rétention de Loki (D13 de la 19b) et la taille du disque restent des décisions du propriétaire.
+- Une note datée est ajoutée au README de la 15, sans réécrire la brique.

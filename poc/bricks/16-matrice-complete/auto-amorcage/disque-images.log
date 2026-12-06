@@ -1,0 +1,46 @@
+# disque-images.sh, 2026-12-06T17:47:49Z, HEAD 48059e52
+accord du propriétaire, recopié : « Lancer le retrait (Reco.) », 2026-12-06T17:45:02Z
+OK   amont/rook/ceph : un digest dans k3-relecture.log (15) : 1
+OK   R1 (avant) Zot sert amont/rook/ceph@bf09f463b8cd… : sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc
+OK   amont/ceph/ceph : un digest dans k3-relecture.log (15) : 1
+OK   R1 (avant) Zot sert amont/ceph/ceph@b2f0255d0e26… : sha256:b2f0255d0e2626473e72f2ded7e67dfaf546272f1c6fa699e1aaffce288b6e57
+## appel ssh 1 : images et conteneurs (JSON)
+OK   sudo -n et dossier de containerd : 1
+images sur le nœud : 20
+OK   amont/rook/ceph : une seule image par digest sur le nœud : 1
+  amont/rook/ceph : identifiant sha256:9deea40e90c6…, taille 565533701 octets (crictl)
+OK   amont/ceph/ceph : une seule image par digest sur le nœud : 1
+  amont/ceph/ceph : identifiant sha256:26ed7271b5f8…, taille 545185299 octets (crictl)
+OK   R2 liste des conteneurs du nœud non vide : oui
+  conteneurs (en cours ou arrêtés) : 9
+OK   R2 amont/rook/ceph : conteneurs qui l'emploient (identifiant ou digest) : 0
+OK   R2 amont/ceph/ceph : conteneurs qui l'emploient (identifiant ou digest) : 0
+## appel ssh 2 : place juste avant, puis retrait
+OK   place juste avant lue (df utilisé, du containerd) : 1
+avant : 23653158912 6327816192
+OK   R3 crictl rmi de amont/rook/ceph : rmi-rook=0
+OK   R3 crictl rmi de amont/ceph/ceph : rmi-ceph=0
+## appel ssh 3 : relevés toutes les 15 s pendant 3 min, dans un seul appel
+  17:47:51Z 19264909312 1939480576
+  17:48:06Z 19266641920 1939480576
+  17:48:21Z 19266949120 1939480576
+  17:48:36Z 19267219456 1939480576
+  17:48:51Z 19267432448 1939480576
+  17:49:06Z 19269181440 1939480576
+  17:49:21Z 19269468160 1939480576
+  17:49:36Z 19271286784 1939480576
+  17:49:51Z 19255140352 1939480576
+  17:50:06Z 19255795712 1939480576
+  17:50:21Z 19256262656 1939480576
+  17:50:36Z 19256668160 1939480576
+  17:50:51Z 19257016320 1939480576
+## appel ssh 4 : images et conteneurs après (JSON ; sudo -n true et test -d rejoués)
+OK   sudo -n et dossier de containerd : 1
+OK   R3 amont/rook/ceph absente du nœud : 0
+OK   R3 amont/ceph/ceph absente du nœud : 0
+OK   R3 autres images restantes : 18
+OK   R1 (après) Zot sert amont/rook/ceph@bf09f463b8cd… : sha256:bf09f463b8cdeaed8db300c277f9adce7220e573e1ad64cd61cbd1801e26d9bc
+OK   R1 (après) Zot sert amont/ceph/ceph@b2f0255d0e26… : sha256:b2f0255d0e2626473e72f2ded7e67dfaf546272f1c6fa699e1aaffce288b6e57
+R4 place rendue : df 4.396 Go, du de containerd 4.388 Go ; ratio 0.7511 → 0.6115
+écarts : 0
+# fin : 2026-12-06T17:50:51Z
