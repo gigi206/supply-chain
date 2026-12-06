@@ -1,0 +1,5 @@
+début 2026-12-06T21:10:11Z ; tiré de j1-hermeto-extraits-1.log (sha256 8dd15a9c0af6e662, commit a7e669a2) par grep '^== ' : plages lues, sans le code de Hermeto (GPL-3.0-only)
+== javascript/pnpm/project.py l. 127-140
+== javascript/yarn/main.py l. 262-282
+== javascript/yarn_classic/main.py l. 216-232
+code 0 ; fin 2026-12-06T21:10:11Z

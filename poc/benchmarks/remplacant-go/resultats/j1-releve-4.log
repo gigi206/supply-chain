@@ -1,4 +1,4 @@
-début 2026-12-03T23:31:09Z ; script 91ede92be4b01e8d
+début 2026-12-06T21:09:57Z ; script cafc808dd922c8ea
 # J1 : archive de Hermeto contrôlée (b54a4c4fae6c89c3…) ; racine /home/gigi/.cache/supply-chain-argo-l3/hermeto
 
 ## npm : package-lock.json et npm-shrinkwrap.json (P2, P3, P5, P17)
@@ -156,295 +156,295 @@ uv/scenarios/uv_e2e/in/requirements-build.txt : 6 lignes
 options rencontrées : {'--hash': 716, '--index-url': 1, '-proxy': 1, '-client': 1, '-py': 2, '-data-server': 2, '-normalizer': 2, '-core': 4, '-version': 1, '-rust': 1, '-scm': 1, '-extensions': 1}
 
 ## Hermeto 0.64.0 : versions de verrou acceptées (P16) et requirements-build (P25), lignes relevées
-cargo/main.py:15: LockfileNotFound,
-cargo/main.py:42: lockfile_was_generated: bool
-cargo/main.py:45: class PackageWithCorruptLockfileRejected(PackageRejected):
-cargo/main.py:48: _exit_error: ClassVar[ExitError] = ExitError.ERR_PACKAGE_WITH_CORRUPT_LOCKFILE_REJECTED
-cargo/main.py:71: _verify_lockfile_is_present(package_dir)
-cargo/main.py:83: if vendor_result.lockfile_was_generated:
-cargo/main.py:97: def _verify_lockfile_is_present(package_dir: RootedPath) -> None:
-cargo/main.py:100: lockfile = package_dir.path / "Cargo.lock"
-cargo/main.py:101: if lockfile.exists():
-cargo/main.py:107: raise LockfileNotFound(
-cargo/main.py:108: lockfile,
-cargo/main.py:109: solution=f"Cargo.lock not found in {package_dir}, run `cargo generate-lockfile` or use permissive mode",
-cargo/main.py:166: update_cargo_lock_cmd = ["cargo", "generate-lockfile"]
-cargo/main.py:169: return CargoVendorResult(config_template=stdout, lockfile_was_generated=False)
-cargo/main.py:177: # Since Cargo version 1.93.0, the error message for an unsynchronized lockfile has changed.
-cargo/main.py:189: # Extract env from params if present to pass to cargo generate-lockfile
-cargo/main.py:195: return CargoVendorResult(config_template=stdout, lockfile_was_generated=True)
-cargo/main.py:197: raise PackageWithCorruptLockfileRejected(str(package_dir))
-cargo/main.py:210: text = f"{APP_NAME}:permissive-mode:cargo:generated-lockfile"
-cargo/resolver.py:171: parsed_lockfile = _parse_toml_project_file(package_dir.path / "Cargo.lock")
-cargo/resolver.py:173: all_packages = parsed_lockfile.get("package", [])
-javascript/metayarn.py:3: from hermeto.core.errors import LockfileNotFound
-javascript/metayarn.py:9: from hermeto.core.package_managers.javascript.yarn_classic.main import NotV1Lockfile
-javascript/metayarn.py:25: except (LockfileNotFound, NotV1Lockfile) as e:
-javascript/npm/project.py:15: InvalidLockfileFormat,
-javascript/npm/project.py:18: UnsupportedFeature,
-javascript/npm/project.py:119: # In v2+ lockfiles, direct dependencies do have "inBundle": true if they are to be
-javascript/npm/project.py:143: def __init__(self, lockfile_path: RootedPath, lockfile_data: dict[str, Any]) -> None:
-javascript/npm/project.py:146: self._lockfile_path = lockfile_path
-javascript/npm/project.py:147: self._lockfile_data = lockfile_data
-javascript/npm/project.py:161: def lockfile_data(self) -> dict[str, Any]:
-javascript/npm/project.py:163: return self._lockfile_data
-javascript/npm/project.py:168: "packages" not in self._lockfile_data
-javascript/npm/project.py:169: or "" not in self._lockfile_data["packages"]
-javascript/npm/project.py:170: or "workspaces" not in self._lockfile_data["packages"][""]
-javascript/npm/project.py:174: main_package_workspaces = self._lockfile_data["packages"][""]["workspaces"]
-javascript/npm/project.py:183: pkg_path = self._lockfile_path.join_within_root("..")
-javascript/npm/project.py:187: def from_file(cls, lockfile_path: RootedPath) -> "PackageLock":
-javascript/npm/project.py:189: lockfile_data = _load_json_file(lockfile_path.path)
-javascript/npm/project.py:191: lockfile_version = lockfile_data.get("lockfileVersion")
-javascript/npm/project.py:192: if lockfile_version not in (2, 3):
-javascript/npm/project.py:193: raise UnsupportedFeature(
-javascript/npm/project.py:194: f"lockfileVersion {lockfile_version} from {lockfile_path} is not supported. lockfileVersion 1 was deprecated.",
-javascript/npm/project.py:195: solution="Please use a supported lockfileVersion, which are versions 2 and 3",
-javascript/npm/project.py:198: return cls(lockfile_path, lockfile_data)
-javascript/npm/project.py:203: abspath=self._lockfile_path.path.resolve(),
-javascript/npm/project.py:204: template=json.dumps(self._lockfile_data, indent=2) + "\n",
-javascript/npm/project.py:219: for package_path, package_data in self._lockfile_data.get("packages", {}).items():
-javascript/npm/project.py:221: # for elsewhere in the lockfile
-javascript/npm/project.py:242: name = self._lockfile_data.get("name")
-javascript/npm/project.py:245: version = self._lockfile_data.get("version")
-javascript/npm/project.py:276: missing_hash_in_file = Path(self._lockfile_path.subpath_from_root)
-javascript/npm/project.py:390: raise InvalidLockfileFormat(
-javascript/npm/project.py:391: lockfile_path=file_path,
-javascript/npm/resolver.py:15: from hermeto.core.errors import LockfileNotFound, MissingChecksum, PackageRejected
-javascript/npm/resolver.py:263: raise LockfileNotFound(
-javascript/npm/resolver.py:267: "checked in to the repository, or the supplied lockfile path is correct."
-javascript/npm/utils.py:15: """Normalize the resolved URL format used in npm lockfiles."""
-javascript/package_json.py:7: from hermeto.core.errors import InvalidLockfileFormat, LockfileNotFound
-javascript/package_json.py:22: raise LockfileNotFound(
-javascript/package_json.py:31: raise InvalidLockfileFormat(
-javascript/package_json.py:32: lockfile_path=path,
-javascript/pnpm/main.py:46: lockfile = PnpmLock.from_dir(project_dir.path)
-javascript/pnpm/main.py:47: packages, updated_lockfile = _resolve_pnpm_project(deps_dir, lockfile)
-javascript/pnpm/main.py:48: project_files.append(updated_lockfile)
-javascript/pnpm/main.py:50: components.extend(generate_sbom_components(project_dir, packages, lockfile))
-javascript/pnpm/main.py:57: # https://pnpm.io/blog/releases/11.3#trustlockfile
-javascript/pnpm/main.py:59: EnvironmentVariable(name="PNPM_CONFIG_TRUST_LOCKFILE", value="true"),
-javascript/pnpm/main.py:67: deps_dir: Path, lockfile: PnpmLock
-javascript/pnpm/main.py:70: packages = parse_packages(lockfile)
-javascript/pnpm/main.py:71: log.info("Parsed %d packages from %s", len(packages), lockfile.path)
-javascript/pnpm/main.py:74: return packages, _prepare_lockfile_for_hermetic_build(lockfile, non_local)
-javascript/pnpm/main.py:124: def _prepare_lockfile_for_hermetic_build(
-javascript/pnpm/main.py:125: lockfile: PnpmLock, packages: list[PnpmPackage]
-javascript/pnpm/main.py:127: lockfile_copy = copy.deepcopy(lockfile)
-javascript/pnpm/main.py:130: data = lockfile_copy.packages[package.id]
-javascript/pnpm/main.py:138: abspath=lockfile_copy.path, template=yaml.safe_dump(lockfile_copy.data, sort_keys=False)
-javascript/pnpm/project.py:10: from hermeto.core.errors import InvalidLockfileFormat, LockfileNotFound, UnsupportedFeature
-javascript/pnpm/project.py:24: _ensure_lockfile_version_is_supported(self)
-javascript/pnpm/project.py:30: raise LockfileNotFound(
-javascript/pnpm/project.py:38: raise InvalidLockfileFormat(
-javascript/pnpm/project.py:73: # For JSR dependencies, version is not a semver, it's the full lockfile package ID.
-javascript/pnpm/project.py:91: # FIXME: Non-registry dependencies may lack the integrity field in lockfiles generated by pnpm v10.
-javascript/pnpm/project.py:97: # Once pnpm v10 is EOL and unsupported by Hermeto, integrity should be required.
-javascript/pnpm/project.py:127: def _ensure_lockfile_version_is_supported(lockfile: PnpmLock) -> None:
-javascript/pnpm/project.py:128: """Ensure Hermeto supports the lockfile version in the pnpm-lock.yaml file."""
-javascript/pnpm/project.py:129: raw_version = str(lockfile.get("lockfileVersion", ""))
-javascript/pnpm/project.py:131: raise InvalidLockfileFormat(
-javascript/pnpm/project.py:132: lockfile.path,
-javascript/pnpm/project.py:134: solution="The pnpm-lock.yaml file must contain a lockfileVersion field.",
-javascript/pnpm/project.py:139: raise UnsupportedFeature(f"Unsupported lockfileVersion: '{raw_version}'")
-javascript/pnpm/project.py:142: def parse_packages(lockfile: PnpmLock) -> list[PnpmPackage]:
-javascript/pnpm/project.py:146: for id, data in lockfile.packages.items():
-javascript/pnpm/resolver.py:13: from hermeto.core.errors import LockfileNotFound, NotAGitRepo, PackageRejected
-javascript/pnpm/resolver.py:40: project_dir: RootedPath, packages: list[PnpmPackage], lockfile: PnpmLock
-javascript/pnpm/resolver.py:57: *_create_dependency_components(packages, vcs_qualifiers, lockfile, workspace_data),
-javascript/pnpm/resolver.py:64: lockfile: PnpmLock,
-javascript/pnpm/resolver.py:70: non_dev_dependencies = _find_non_dev_dependencies(lockfile)
-javascript/pnpm/resolver.py:182: except LockfileNotFound:
-javascript/pnpm/resolver.py:219: def _find_non_dev_dependencies(lockfile: PnpmLock) -> set[str]:
-javascript/pnpm/resolver.py:226: seen = set(lockfile.direct_dependencies)
-javascript/pnpm/resolver.py:231: current_snapshot = lockfile.snapshots.get(current_id, {})
-javascript/pnpm/resolver.py:243: # the «packages» section of the lockfile. See:
-javascript/yarn/locators.py:11: from hermeto.core.errors import UnexpectedFormat, UnsupportedFeature
-javascript/yarn/locators.py:169: :raises UnsupportedFeature: if the locator has a type that we don't support
-javascript/yarn/locators.py:179: raise UnsupportedFeature(
-javascript/yarn/locators.py:184: # Locators that still carry a commit here are unsupported forms (e.g. workspace
-javascript/yarn/locators.py:186: raise UnsupportedFeature(
-javascript/yarn/locators.py:189: "Plain Git dependencies are supported with --mode=permissive. "
-javascript/yarn/locators.py:191: "inside the cloned repository are not supported."
-javascript/yarn/locators.py:249: raise UnsupportedFeature(
-javascript/yarn/locators.py:276: raise UnsupportedFeature(
-javascript/yarn/main.py:83: ignore (non-git, unparseable, supported npm/tarball patches), or raises for
-javascript/yarn/main.py:84: unsupported git forms.
-javascript/yarn/main.py:88: :raises UnsupportedFeature: if the resolution is a patched git dep or selects a
-javascript/yarn/main.py:111: # Raises UnsupportedFeature for #workspace=…&commit=…
-javascript/yarn/main.py:125: """Raise if the resolution is unsupported; discard the parsed locator."""
-javascript/yarn/main.py:203: git_deps = _parse_lockfile_git_deps(project)
-javascript/yarn/main.py:205: # Reject before mutating yarnrc / the lockfile when git deps need permissive mode.
-javascript/yarn/main.py:209: "because the lockfile must be modified to reference local tarballs."
-javascript/yarn/main.py:226: # lockfile with local tarball references) and then resolve (to parse
-javascript/yarn/main.py:227: # package data from the now-modified lockfile).
-javascript/yarn/main.py:233: project_files.append(_build_lockfile_project_file(project, output_dir))
-javascript/yarn/main.py:277: f"Unsupported Yarn version '{version}' detected",
-javascript/yarn/main.py:376: Yarn refuses to change the lockfile when enableImmutableInstalls is true
-javascript/yarn/main.py:413: filename = project.yarn_rc.get("lockfileFilename", "yarn.lock")
-javascript/yarn/main.py:414: lockfile = project.source_dir.join_within_root(filename)
-javascript/yarn/main.py:415: content = lockfile.path.read_text()
-javascript/yarn/main.py:417: run_yarn_cmd(["install", "--mode", "update-lockfile"], project.source_dir)
-javascript/yarn/main.py:424: lockfile.path.write_text(content)
-javascript/yarn/main.py:529: def _parse_lockfile_git_deps(project: Project) -> list[GitDep]:
-javascript/yarn/main.py:532: Loads the lockfile from disk, then delegates classification to
-javascript/yarn/main.py:533: ``_git_deps_from_lockfile``.
-javascript/yarn/main.py:537: :raises UnsupportedFeature: if a patched or workspace-selecting git dep is found.
-javascript/yarn/main.py:539: with project.lockfile_path.path.open("r") as f:
-javascript/yarn/main.py:540: lockfile_data: dict[str, Any] = yaml.safe_load(f) or {}
-javascript/yarn/main.py:541: return _git_deps_from_lockfile(lockfile_data)
-javascript/yarn/main.py:544: def _git_deps_from_lockfile(lockfile_data: dict[str, Any]) -> list[GitDep]:
-javascript/yarn/main.py:548: unsupported variants (patched git deps, workspace+commit) so Hermeto never
-javascript/yarn/main.py:549: rewrites ``resolutions`` over them. Supported npm/tarball patches are ignored.
-javascript/yarn/main.py:551: :param lockfile_data: parsed yarn.lock contents.
-javascript/yarn/main.py:553: :raises UnsupportedFeature: if a patched or workspace-selecting git dep is found.
-javascript/yarn/main.py:557: for key, entry in lockfile_data.items():
-javascript/yarn/main.py:558: if key == "__metadata":
-javascript/yarn/main.py:709: def _build_lockfile_project_file(project: Project, output_dir: RootedPath) -> ProjectFile:
-javascript/yarn/main.py:714: lockfile_path = project.lockfile_path.path
-javascript/yarn/main.py:715: lockfile_content = lockfile_path.read_text()
-javascript/yarn/main.py:718: lockfile_content = lockfile_content.replace(output_dir_str, "${output_dir}")
-javascript/yarn/main.py:721: abspath=lockfile_path.resolve(),
-javascript/yarn/main.py:722: template=lockfile_content,
-javascript/yarn/project.py:19: from hermeto.core.errors import LockfileNotFound, PackageRejected, PathOutsideRoot, UnexpectedFormat
-javascript/yarn/project.py:105: def lockfile_path(self) -> RootedPath:
-javascript/yarn/project.py:106: """The path to the lockfile for this project.
-javascript/yarn/project.py:108: The lockfile name is affected by the lockfileFilename configuration in yarnrc.
-javascript/yarn/project.py:110: filename = self.yarn_rc.get("lockfileFilename", "yarn.lock")
-javascript/yarn/project.py:126: Validates yarnrc paths, rejects zero-installs, and requires a lockfile
-javascript/yarn/project.py:140: _check_lockfile(project)
-javascript/yarn/project.py:174: (f"Yarn zero install detected, PnP zero installs are unsupported by {APP_NAME}"),
-javascript/yarn/project.py:183: def _check_lockfile(project: Project) -> None:
-javascript/yarn/project.py:184: if not project.lockfile_path.path.exists():
-javascript/yarn/project.py:185: raise LockfileNotFound(
-javascript/yarn/project.py:186: files=project.lockfile_path.path,
-javascript/yarn/resolver.py:32: UnsupportedFeature,
-javascript/yarn/resolver.py:154: :raises UnsupportedFeature: if an unsupported locator type is found in 'yarn info' output
-javascript/yarn/resolver.py:162: n_unsupported = 0
-javascript/yarn/resolver.py:166: except UnsupportedFeature as e:
-javascript/yarn/resolver.py:168: n_unsupported += 1
-javascript/yarn/resolver.py:170: if n_unsupported > 0:
-javascript/yarn/resolver.py:171: raise UnsupportedFeature(
-javascript/yarn/resolver.py:172: f"Found {n_unsupported} unsupported dependencies, more details in the logs."
-javascript/yarn/resolver.py:183: if e.stderr and "isn't supported by any available resolver" in e.stderr:
-javascript/yarn/resolver.py:184: raise UnsupportedFeature(
-javascript/yarn/resolver.py:185: "Found an unsupported dependency, more details in the logs.",
-javascript/yarn/resolver.py:562: raise UnsupportedFeature(f"{patch_locator}: {msg}")
-javascript/yarn/resolver.py:580: raise UnsupportedFeature(f"{patch} is not a builtin patch from plugin-compat")
-javascript/yarn_classic/main.py:13: LockfileNotFound,
-javascript/yarn_classic/main.py:45: _yarn_classic_pattern = "yarn lockfile v1"  # See [yarn_classic_trait].
-javascript/yarn_classic/main.py:48: class NotV1Lockfile(PackageRejected):
-javascript/yarn_classic/main.py:49: """Indicate that a lockfile is of wrong tyrpoe."""
-javascript/yarn_classic/main.py:51: _exit_error: ClassVar[ExitError] = ExitError.ERR_NOT_V1_LOCKFILE
-javascript/yarn_classic/main.py:54: """Initialize a Missing Lockfile error."""
-javascript/yarn_classic/main.py:117: frozen_lockfile: bool = False,
-javascript/yarn_classic/main.py:125: :param frozen_lockfile: don't generate a lockfile and fail if an update is needed
-javascript/yarn_classic/main.py:137: if frozen_lockfile:
-javascript/yarn_classic/main.py:138: cmd.append("--frozen-lockfile")
-javascript/yarn_classic/main.py:159: _run_yarn_install(source_dir, env, frozen_lockfile=True)
-javascript/yarn_classic/main.py:202: reason=(f"Yarn PnP install detected; PnP installs are unsupported by {APP_NAME}"),
-javascript/yarn_classic/main.py:216: def _reject_if_wrong_lockfile_version(project: Project) -> None:
-javascript/yarn_classic/main.py:220: raise NotV1Lockfile(project.source_dir)
-javascript/yarn_classic/main.py:223: def _reject_if_lockfile_is_missing(project: Project) -> None:
-javascript/yarn_classic/main.py:226: raise LockfileNotFound(
-javascript/yarn_classic/main.py:232: _reject_if_lockfile_is_missing(project)
-javascript/yarn_classic/main.py:233: _reject_if_wrong_lockfile_version(project)
-javascript/yarn_classic/project.py:12: from pyarn import lockfile  # type: ignore
-javascript/yarn_classic/project.py:14: from hermeto.core.errors import InvalidLockfileFormat, LockfileNotFound, PackageRejected
-javascript/yarn_classic/project.py:24: yarn_lockfile: lockfile.Lockfile
-javascript/yarn_classic/project.py:30: yarn_lockfile = lockfile.Lockfile.from_file(path)
-javascript/yarn_classic/project.py:32: raise LockfileNotFound(
-javascript/yarn_classic/project.py:40: raise InvalidLockfileFormat(
-javascript/yarn_classic/project.py:41: lockfile_path=path.path,
-javascript/yarn_classic/project.py:46: if not yarn_lockfile:
-javascript/yarn_classic/project.py:52: return cls(yarn_lockfile.data, yarn_lockfile)
-javascript/yarn_classic/resolver.py:13: from pyarn.lockfile import Package as PYarnPackage
-javascript/yarn_classic/resolver.py:310: def _get_packages_from_lockfile(
-javascript/yarn_classic/resolver.py:314: pyarn_packages: list[PYarnPackage] = yarn_lock.yarn_lockfile.packages()
-javascript/yarn_classic/resolver.py:361: _get_packages_from_lockfile(project.source_dir, mirror_dir, yarn_lock, runtime_deps)
-javascript/yarn_classic/utils.py:8: from pyarn.lockfile import Package as PYarnPackage
-python/pip/main.py:24: LockfileNotFound,
-python/pip/main.py:27: UnsupportedFeature,
-python/pip/main.py:72: DEFAULT_BUILD_REQUIREMENTS_FILE = "requirements-build.txt"
-python/pip/main.py:193: except UnsupportedFeature:
-python/pip/main.py:326: """Fetch a Python package from VCS (only git is supported)."""
-python/pip/main.py:563: raise LockfileNotFound(
-python/pip/main.py:598: :raises PackageRejected | UnsupportedFeature: if the package is not compatible with our
-python/pip/main.py:720: f"which does not have a known supported extension.",
-python/pip/project_files.py:355: # Relative import (supported only to the extent that one leading '.' is ignored)
-python/pip/project_files.py:442: Some supported examples:
-python/pip/project_files.py:658: log.error("setup kwarg %r is an unsupported expression: %s", arg_name, expr_type)
-python/pip/requirements.py:23: UnsupportedFeature,
-python/pip/requirements.py:33: # All supported sdist formats, see https://docs.python.org/3/distutils/sourcedist.html
-python/pip/requirements.py:344: Only ``url`` and ``vcs`` direct access requirements are supported. ``file`` is not.
-python/pip/requirements.py:424: raise UnsupportedFeature(
-python/pip/requirements.py:425: f"Direct references with {scheme!r} scheme are not supported, {line!r}"
-python/pip/requirements.py:468: raise UnsupportedFeature(
-python/pip/requirements.py:536: | -i --index-url      | Supported                                               |
-python/pip/requirements.py:542: :raise UnsupportedFeature: If any option was rejected
-python/pip/requirements.py:588: raise UnsupportedFeature(msg)
-python/pip/requirements.py:599: :raise UnsupportedFeature: If any requirement uses unsupported features
-python/pip/requirements.py:621: raise UnsupportedFeature(
-python/pip/requirements.py:622: f"Unsupported VCS for {req.download_line}: {url.scheme} (only git is supported)"
-python/pip/requirements.py:663: :raise UnsupportedFeature: If any VCS requirement is used in a hash-locked requirements file
-python/pip/requirements.py:675: raise UnsupportedFeature(
-python/pip/requirements.py:676: f"VCS requirements are not supported in hash-locked requirements files: {req.download_line}",
-python/pip/rust.py:62: if lockfiles := list(source_dir.rglob("Cargo.lock")):
-python/pip/rust.py:63: return _shortest_path_parent(lockfiles)
-python/uv/build_deps.py:19: """Download build-time dependencies listed in requirements-build.txt, if present.
-python/uv/build_deps.py:37: that gets here was declared in the uv project's own requirements-build.txt,
-python/uv/main.py:41: load_lockfile_document,
-python/uv/main.py:48: DEFAULT_LOCKFILE_NAME = "uv.lock"
-python/uv/main.py:69: rewritten_lockfile: ProjectFile | None
-python/uv/main.py:82: if resolution_result.rewritten_lockfile is not None:
-python/uv/main.py:83: project_files.append(resolution_result.rewritten_lockfile)
-python/uv/main.py:109: lockfile_doc = load_lockfile_document(package_dir)
-python/uv/main.py:110: lock = UvLock.from_toml(lockfile_doc, package_dir.join_within_root(DEFAULT_LOCKFILE_NAME).path)
-python/uv/main.py:111: log.debug("Parsed %d packages from %s", len(lock.packages), DEFAULT_LOCKFILE_NAME)
-python/uv/main.py:127: rewritten_lockfile=_rewrite_lockfile(lockfile_doc, package_dir, lock),
-python/uv/main.py:155: log.info("Downloading %d artifacts from %s", len(files_to_download), DEFAULT_LOCKFILE_NAME)
-python/uv/main.py:185: lockfile_relpath: str,
-python/uv/main.py:189: frozenset({lockfile_relpath}) if package.records_no_checksum else frozenset()
-python/uv/main.py:218: lockfile_relpath = str(package_dir.join_within_root(DEFAULT_LOCKFILE_NAME).subpath_from_root)
-python/uv/main.py:223: lockfile_relpath=lockfile_relpath,
-python/uv/main.py:231: Both the download and the lockfile rewrite go through this, so the
-python/uv/main.py:261: def _rewrite_lockfile(
-python/uv/main.py:267: back to UV_FIND_LINKS, so the lockfile itself must point at the prefetched
-python/uv/main.py:272: Returns None if the lockfile references no remote artifacts.
-python/uv/main.py:313: lockfile_path = package_dir.join_within_root(DEFAULT_LOCKFILE_NAME)
-python/uv/main.py:314: return ProjectFile(abspath=lockfile_path.path, template=tomlkit.dumps(doc))
-python/uv/models.py:17: InvalidLockfileFormat,
-python/uv/models.py:18: LockfileNotFound,
-python/uv/models.py:26: SUPPORTED_LOCKFILE_VERSION = 1
-python/uv/models.py:119: never produces - the lockfile must have been altered.
-python/uv/models.py:125: solution="The lockfile looks corrupted. Regenerate it with `uv lock`.",
-python/uv/models.py:178: uv requires one, and ``artifacts_to_download`` rejects a lockfile that
-python/uv/models.py:220: "This lockfile was likely generated against a local dependency or index "
-python/uv/models.py:255: modelling the field keeps such a lockfile readable instead of rejected as
-python/uv/models.py:278: Downloads are saved under it, and the lockfile rewrite redirects the
-python/uv/models.py:293: solution="Regenerate the lockfile with `uv lock`.",
-python/uv/models.py:339: name, and the rewritten lockfile pointed at that name. Refusing beats
-python/uv/models.py:419: solution="The lockfile looks corrupted. Regenerate it with `uv lock`.",
-python/uv/models.py:433: "uv requires a hash for URL dependencies, so this lockfile looks "
-python/uv/models.py:447: split once they are supported. Local sources need no fetching and git
-python/uv/models.py:495: def load_lockfile_document(directory: RootedPath) -> tomlkit.TOMLDocument:
-python/uv/models.py:499: lockfile rewrite edits it in place to preserve fields and formatting the
-python/uv/models.py:502: :raises LockfileNotFound: if no uv.lock file is found in the directory.
-python/uv/models.py:503: :raises InvalidLockfileFormat: if the file is not valid TOML.
-python/uv/models.py:507: raise LockfileNotFound(
-python/uv/models.py:516: raise InvalidLockfileFormat(
-python/uv/models.py:517: lockfile_path=path.path,
-python/uv/models.py:519: solution="Regenerate the lockfile with `uv lock`.",
-python/uv/models.py:538: def _supported_version(cls, version: int) -> int:
-python/uv/models.py:539: if version != SUPPORTED_LOCKFILE_VERSION:
-python/uv/models.py:541: f"unsupported uv.lock version: {version} "
-python/uv/models.py:542: f"(only version {SUPPORTED_LOCKFILE_VERSION} is supported)"
-python/uv/models.py:547: def from_toml(cls, doc: tomlkit.TOMLDocument, lockfile_path: Path) -> "UvLock":
-python/uv/models.py:550: :raises InvalidLockfileFormat: if the document does not match the
-python/uv/models.py:557: raise InvalidLockfileFormat(
-python/uv/models.py:558: lockfile_path=lockfile_path,
-python/uv/models.py:560: solution="Regenerate the lockfile with `uv lock` (matching your uv version).",
-python/uv/models.py:567: :raises InvalidLockfileFormat: if the file is not valid TOML, or does not
-python/uv/models.py:569: :raises LockfileNotFound: if no uv.lock file is found in the directory.
-python/uv/models.py:572: return cls.from_toml(load_lockfile_document(directory), path.path)
-code 0 ; fin 2026-12-03T23:31:09Z
+cargo/main.py:15: motif 'Lockfile'
+cargo/main.py:42: motif 'lockfile'
+cargo/main.py:45: motif 'Lockfile'
+cargo/main.py:48: motif 'LOCKFILE'
+cargo/main.py:71: motif 'lockfile'
+cargo/main.py:83: motif 'lockfile'
+cargo/main.py:97: motif 'lockfile'
+cargo/main.py:100: motif 'lockfile'
+cargo/main.py:101: motif 'lockfile'
+cargo/main.py:107: motif 'Lockfile'
+cargo/main.py:108: motif 'lockfile'
+cargo/main.py:109: motif 'lockfile'
+cargo/main.py:166: motif 'lockfile'
+cargo/main.py:169: motif 'lockfile'
+cargo/main.py:177: motif 'lockfile'
+cargo/main.py:189: motif 'lockfile'
+cargo/main.py:195: motif 'lockfile'
+cargo/main.py:197: motif 'Lockfile'
+cargo/main.py:210: motif 'lockfile'
+cargo/resolver.py:171: motif 'lockfile'
+cargo/resolver.py:173: motif 'lockfile'
+javascript/metayarn.py:3: motif 'Lockfile'
+javascript/metayarn.py:9: motif 'Lockfile'
+javascript/metayarn.py:25: motif 'Lockfile'
+javascript/npm/project.py:15: motif 'Lockfile'
+javascript/npm/project.py:18: motif 'supported'
+javascript/npm/project.py:119: motif 'lockfile'
+javascript/npm/project.py:143: motif 'lockfile'
+javascript/npm/project.py:146: motif 'lockfile'
+javascript/npm/project.py:147: motif 'lockfile'
+javascript/npm/project.py:161: motif 'lockfile'
+javascript/npm/project.py:163: motif 'lockfile'
+javascript/npm/project.py:168: motif 'lockfile'
+javascript/npm/project.py:169: motif 'lockfile'
+javascript/npm/project.py:170: motif 'lockfile'
+javascript/npm/project.py:174: motif 'lockfile'
+javascript/npm/project.py:183: motif 'lockfile'
+javascript/npm/project.py:187: motif 'lockfile'
+javascript/npm/project.py:189: motif 'lockfile'
+javascript/npm/project.py:191: motif 'lockfile_version'
+javascript/npm/project.py:192: motif 'lockfile_version'
+javascript/npm/project.py:193: motif 'supported'
+javascript/npm/project.py:194: motif 'lockfileVersion'
+javascript/npm/project.py:195: motif 'supported'
+javascript/npm/project.py:198: motif 'lockfile'
+javascript/npm/project.py:203: motif 'lockfile'
+javascript/npm/project.py:204: motif 'lockfile'
+javascript/npm/project.py:219: motif 'lockfile'
+javascript/npm/project.py:221: motif 'lockfile'
+javascript/npm/project.py:242: motif 'lockfile'
+javascript/npm/project.py:245: motif 'lockfile'
+javascript/npm/project.py:276: motif 'lockfile'
+javascript/npm/project.py:390: motif 'Lockfile'
+javascript/npm/project.py:391: motif 'lockfile'
+javascript/npm/resolver.py:15: motif 'Lockfile'
+javascript/npm/resolver.py:263: motif 'Lockfile'
+javascript/npm/resolver.py:267: motif 'lockfile'
+javascript/npm/utils.py:15: motif 'lockfile'
+javascript/package_json.py:7: motif 'Lockfile'
+javascript/package_json.py:22: motif 'Lockfile'
+javascript/package_json.py:31: motif 'Lockfile'
+javascript/package_json.py:32: motif 'lockfile'
+javascript/pnpm/main.py:46: motif 'lockfile'
+javascript/pnpm/main.py:47: motif 'lockfile'
+javascript/pnpm/main.py:48: motif 'lockfile'
+javascript/pnpm/main.py:50: motif 'lockfile'
+javascript/pnpm/main.py:57: motif 'lockfile'
+javascript/pnpm/main.py:59: motif 'LOCKFILE'
+javascript/pnpm/main.py:67: motif 'lockfile'
+javascript/pnpm/main.py:70: motif 'lockfile'
+javascript/pnpm/main.py:71: motif 'lockfile'
+javascript/pnpm/main.py:74: motif 'lockfile'
+javascript/pnpm/main.py:124: motif 'lockfile'
+javascript/pnpm/main.py:125: motif 'lockfile'
+javascript/pnpm/main.py:127: motif 'lockfile'
+javascript/pnpm/main.py:130: motif 'lockfile'
+javascript/pnpm/main.py:138: motif 'lockfile'
+javascript/pnpm/project.py:10: motif 'Lockfile'
+javascript/pnpm/project.py:24: motif 'lockfile_version'
+javascript/pnpm/project.py:30: motif 'Lockfile'
+javascript/pnpm/project.py:38: motif 'Lockfile'
+javascript/pnpm/project.py:73: motif 'lockfile'
+javascript/pnpm/project.py:91: motif 'lockfile'
+javascript/pnpm/project.py:97: motif 'supported'
+javascript/pnpm/project.py:127: motif 'lockfile_version'
+javascript/pnpm/project.py:128: motif 'lockfile'
+javascript/pnpm/project.py:129: motif 'lockfile'
+javascript/pnpm/project.py:131: motif 'Lockfile'
+javascript/pnpm/project.py:132: motif 'lockfile'
+javascript/pnpm/project.py:134: motif 'lockfileVersion'
+javascript/pnpm/project.py:139: motif 'supported'
+javascript/pnpm/project.py:142: motif 'lockfile'
+javascript/pnpm/project.py:146: motif 'lockfile'
+javascript/pnpm/resolver.py:13: motif 'Lockfile'
+javascript/pnpm/resolver.py:40: motif 'lockfile'
+javascript/pnpm/resolver.py:57: motif 'lockfile'
+javascript/pnpm/resolver.py:64: motif 'lockfile'
+javascript/pnpm/resolver.py:70: motif 'lockfile'
+javascript/pnpm/resolver.py:182: motif 'Lockfile'
+javascript/pnpm/resolver.py:219: motif 'lockfile'
+javascript/pnpm/resolver.py:226: motif 'lockfile'
+javascript/pnpm/resolver.py:231: motif 'lockfile'
+javascript/pnpm/resolver.py:243: motif 'lockfile'
+javascript/yarn/locators.py:11: motif 'supported'
+javascript/yarn/locators.py:169: motif 'supported'
+javascript/yarn/locators.py:179: motif 'supported'
+javascript/yarn/locators.py:184: motif 'supported'
+javascript/yarn/locators.py:186: motif 'supported'
+javascript/yarn/locators.py:189: motif 'supported'
+javascript/yarn/locators.py:191: motif 'supported'
+javascript/yarn/locators.py:249: motif 'supported'
+javascript/yarn/locators.py:276: motif 'supported'
+javascript/yarn/main.py:83: motif 'supported'
+javascript/yarn/main.py:84: motif 'supported'
+javascript/yarn/main.py:88: motif 'supported'
+javascript/yarn/main.py:111: motif 'supported'
+javascript/yarn/main.py:125: motif 'supported'
+javascript/yarn/main.py:203: motif 'lockfile'
+javascript/yarn/main.py:205: motif 'lockfile'
+javascript/yarn/main.py:209: motif 'lockfile'
+javascript/yarn/main.py:226: motif 'lockfile'
+javascript/yarn/main.py:227: motif 'lockfile'
+javascript/yarn/main.py:233: motif 'lockfile'
+javascript/yarn/main.py:277: motif 'supported'
+javascript/yarn/main.py:376: motif 'lockfile'
+javascript/yarn/main.py:413: motif 'lockfile'
+javascript/yarn/main.py:414: motif 'lockfile'
+javascript/yarn/main.py:415: motif 'lockfile'
+javascript/yarn/main.py:417: motif 'lockfile'
+javascript/yarn/main.py:424: motif 'lockfile'
+javascript/yarn/main.py:529: motif 'lockfile'
+javascript/yarn/main.py:532: motif 'lockfile'
+javascript/yarn/main.py:533: motif 'lockfile'
+javascript/yarn/main.py:537: motif 'supported'
+javascript/yarn/main.py:539: motif 'lockfile'
+javascript/yarn/main.py:540: motif 'lockfile'
+javascript/yarn/main.py:541: motif 'lockfile'
+javascript/yarn/main.py:544: motif 'lockfile'
+javascript/yarn/main.py:548: motif 'supported'
+javascript/yarn/main.py:549: motif 'Supported'
+javascript/yarn/main.py:551: motif 'lockfile'
+javascript/yarn/main.py:553: motif 'supported'
+javascript/yarn/main.py:557: motif 'lockfile'
+javascript/yarn/main.py:558: motif '__metadata'
+javascript/yarn/main.py:709: motif 'lockfile'
+javascript/yarn/main.py:714: motif 'lockfile'
+javascript/yarn/main.py:715: motif 'lockfile'
+javascript/yarn/main.py:718: motif 'lockfile'
+javascript/yarn/main.py:721: motif 'lockfile'
+javascript/yarn/main.py:722: motif 'lockfile'
+javascript/yarn/project.py:19: motif 'Lockfile'
+javascript/yarn/project.py:105: motif 'lockfile'
+javascript/yarn/project.py:106: motif 'lockfile'
+javascript/yarn/project.py:108: motif 'lockfile'
+javascript/yarn/project.py:110: motif 'lockfile'
+javascript/yarn/project.py:126: motif 'lockfile'
+javascript/yarn/project.py:140: motif 'lockfile'
+javascript/yarn/project.py:174: motif 'supported'
+javascript/yarn/project.py:183: motif 'lockfile'
+javascript/yarn/project.py:184: motif 'lockfile'
+javascript/yarn/project.py:185: motif 'Lockfile'
+javascript/yarn/project.py:186: motif 'lockfile'
+javascript/yarn/resolver.py:32: motif 'supported'
+javascript/yarn/resolver.py:154: motif 'supported'
+javascript/yarn/resolver.py:162: motif 'supported'
+javascript/yarn/resolver.py:166: motif 'supported'
+javascript/yarn/resolver.py:168: motif 'supported'
+javascript/yarn/resolver.py:170: motif 'supported'
+javascript/yarn/resolver.py:171: motif 'supported'
+javascript/yarn/resolver.py:172: motif 'supported'
+javascript/yarn/resolver.py:183: motif 'supported'
+javascript/yarn/resolver.py:184: motif 'supported'
+javascript/yarn/resolver.py:185: motif 'supported'
+javascript/yarn/resolver.py:562: motif 'supported'
+javascript/yarn/resolver.py:580: motif 'supported'
+javascript/yarn_classic/main.py:13: motif 'Lockfile'
+javascript/yarn_classic/main.py:45: motif 'lockfile'
+javascript/yarn_classic/main.py:48: motif 'Lockfile'
+javascript/yarn_classic/main.py:49: motif 'lockfile'
+javascript/yarn_classic/main.py:51: motif 'LOCKFILE'
+javascript/yarn_classic/main.py:54: motif 'Lockfile'
+javascript/yarn_classic/main.py:117: motif 'lockfile'
+javascript/yarn_classic/main.py:125: motif 'lockfile'
+javascript/yarn_classic/main.py:137: motif 'lockfile'
+javascript/yarn_classic/main.py:138: motif 'lockfile'
+javascript/yarn_classic/main.py:159: motif 'lockfile'
+javascript/yarn_classic/main.py:202: motif 'supported'
+javascript/yarn_classic/main.py:216: motif 'lockfile_version'
+javascript/yarn_classic/main.py:220: motif 'Lockfile'
+javascript/yarn_classic/main.py:223: motif 'lockfile'
+javascript/yarn_classic/main.py:226: motif 'Lockfile'
+javascript/yarn_classic/main.py:232: motif 'lockfile'
+javascript/yarn_classic/main.py:233: motif 'lockfile_version'
+javascript/yarn_classic/project.py:12: motif 'lockfile'
+javascript/yarn_classic/project.py:14: motif 'Lockfile'
+javascript/yarn_classic/project.py:24: motif 'lockfile'
+javascript/yarn_classic/project.py:30: motif 'lockfile'
+javascript/yarn_classic/project.py:32: motif 'Lockfile'
+javascript/yarn_classic/project.py:40: motif 'Lockfile'
+javascript/yarn_classic/project.py:41: motif 'lockfile'
+javascript/yarn_classic/project.py:46: motif 'lockfile'
+javascript/yarn_classic/project.py:52: motif 'lockfile'
+javascript/yarn_classic/resolver.py:13: motif 'lockfile'
+javascript/yarn_classic/resolver.py:310: motif 'lockfile'
+javascript/yarn_classic/resolver.py:314: motif 'lockfile'
+javascript/yarn_classic/resolver.py:361: motif 'lockfile'
+javascript/yarn_classic/utils.py:8: motif 'lockfile'
+python/pip/main.py:24: motif 'Lockfile'
+python/pip/main.py:27: motif 'supported'
+python/pip/main.py:72: motif 'requirements-build'
+python/pip/main.py:193: motif 'supported'
+python/pip/main.py:326: motif 'supported'
+python/pip/main.py:563: motif 'Lockfile'
+python/pip/main.py:598: motif 'supported'
+python/pip/main.py:720: motif 'supported'
+python/pip/project_files.py:355: motif 'supported'
+python/pip/project_files.py:442: motif 'supported'
+python/pip/project_files.py:658: motif 'supported'
+python/pip/requirements.py:23: motif 'supported'
+python/pip/requirements.py:33: motif 'supported'
+python/pip/requirements.py:344: motif 'supported'
+python/pip/requirements.py:424: motif 'supported'
+python/pip/requirements.py:425: motif 'supported'
+python/pip/requirements.py:468: motif 'supported'
+python/pip/requirements.py:536: motif 'Supported'
+python/pip/requirements.py:542: motif 'supported'
+python/pip/requirements.py:588: motif 'supported'
+python/pip/requirements.py:599: motif 'supported'
+python/pip/requirements.py:621: motif 'supported'
+python/pip/requirements.py:622: motif 'supported'
+python/pip/requirements.py:663: motif 'supported'
+python/pip/requirements.py:675: motif 'supported'
+python/pip/requirements.py:676: motif 'supported'
+python/pip/rust.py:62: motif 'lockfile'
+python/pip/rust.py:63: motif 'lockfile'
+python/uv/build_deps.py:19: motif 'requirements-build'
+python/uv/build_deps.py:37: motif 'requirements-build'
+python/uv/main.py:41: motif 'lockfile'
+python/uv/main.py:48: motif 'LOCKFILE'
+python/uv/main.py:69: motif 'lockfile'
+python/uv/main.py:82: motif 'lockfile'
+python/uv/main.py:83: motif 'lockfile'
+python/uv/main.py:109: motif 'lockfile'
+python/uv/main.py:110: motif 'lockfile'
+python/uv/main.py:111: motif 'LOCKFILE'
+python/uv/main.py:127: motif 'lockfile'
+python/uv/main.py:155: motif 'LOCKFILE'
+python/uv/main.py:185: motif 'lockfile'
+python/uv/main.py:189: motif 'lockfile'
+python/uv/main.py:218: motif 'lockfile'
+python/uv/main.py:223: motif 'lockfile'
+python/uv/main.py:231: motif 'lockfile'
+python/uv/main.py:261: motif 'lockfile'
+python/uv/main.py:267: motif 'lockfile'
+python/uv/main.py:272: motif 'lockfile'
+python/uv/main.py:313: motif 'lockfile'
+python/uv/main.py:314: motif 'lockfile'
+python/uv/models.py:17: motif 'Lockfile'
+python/uv/models.py:18: motif 'Lockfile'
+python/uv/models.py:26: motif 'SUPPORTED'
+python/uv/models.py:119: motif 'lockfile'
+python/uv/models.py:125: motif 'lockfile'
+python/uv/models.py:178: motif 'lockfile'
+python/uv/models.py:220: motif 'lockfile'
+python/uv/models.py:255: motif 'lockfile'
+python/uv/models.py:278: motif 'lockfile'
+python/uv/models.py:293: motif 'lockfile'
+python/uv/models.py:339: motif 'lockfile'
+python/uv/models.py:419: motif 'lockfile'
+python/uv/models.py:433: motif 'lockfile'
+python/uv/models.py:447: motif 'supported'
+python/uv/models.py:495: motif 'lockfile'
+python/uv/models.py:499: motif 'lockfile'
+python/uv/models.py:502: motif 'Lockfile'
+python/uv/models.py:503: motif 'Lockfile'
+python/uv/models.py:507: motif 'Lockfile'
+python/uv/models.py:516: motif 'Lockfile'
+python/uv/models.py:517: motif 'lockfile'
+python/uv/models.py:519: motif 'lockfile'
+python/uv/models.py:538: motif 'supported'
+python/uv/models.py:539: motif 'SUPPORTED'
+python/uv/models.py:541: motif 'supported'
+python/uv/models.py:542: motif 'SUPPORTED'
+python/uv/models.py:547: motif 'lockfile'
+python/uv/models.py:550: motif 'Lockfile'
+python/uv/models.py:557: motif 'Lockfile'
+python/uv/models.py:558: motif 'lockfile'
+python/uv/models.py:560: motif 'lockfile'
+python/uv/models.py:567: motif 'Lockfile'
+python/uv/models.py:569: motif 'Lockfile'
+python/uv/models.py:572: motif 'lockfile'
+code 0 ; fin 2026-12-06T21:09:58Z

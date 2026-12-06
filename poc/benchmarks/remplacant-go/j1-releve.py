@@ -451,8 +451,9 @@ def hermeto():
         if rel.parts[0] not in ("javascript", "cargo", "python"):
             continue
         for n, s in enumerate(f.read_text().split("\n"), 1):
-            if motifs.search(s):
-                print(f"{rel}:{n}: {s.strip()[:180]}")
+            m = motifs.search(s)
+            if m:  # fichier, ligne et mot relevé seulement : le code de Hermeto (GPL-3.0-only) n'est pas recopié
+                print(f"{rel}:{n}: motif {m.group(0)!r}")
 
 
 if __name__ == "__main__":

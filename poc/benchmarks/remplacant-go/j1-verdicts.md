@@ -12,8 +12,10 @@
 |---|---|---|
 | `j1-releve-1.log` | 23:30:03 | **montage faux**, gardé : liens vers les espaces de travail npm et alias pnpm comptés « non atteints » par erreur du script |
 | `j1-releve-2.log` | 23:30:45 | **montage faux**, gardé : descripteurs berry `link:` (suffixe `::locator=`) et `patch:` mal liés |
-| `j1-releve-3.log` | 23:31:09 | **référence** |
-| `j1-hermeto-extraits-1.log` | 23:31:34 | corps des contrôles de version de Hermeto (P16) |
+| `j1-releve-3.log` | 23:31:09 | **référence** jusqu'au 06/12 ; hors suivi depuis (voir Licence des journaux) |
+| `j1-hermeto-extraits-1.log` | 23:31:34 | corps des contrôles de version de Hermeto (P16) ; hors suivi depuis le 06/12 (voir Licence des journaux) |
+| `j1-releve-4.log` | 06/12 21:09:57 | **référence depuis le 06/12** : rejeu de `j1-releve.py` réduit ; lignes 2 à 158 égales à `j1-releve-3`, section Hermeto en fichier:ligne et mot relevé |
+| `j1-hermeto-extraits-2.log` | 06/12 21:10:11 | plages lues de `j1-hermeto-extraits-1` (fichier et lignes), sans le code |
 | `j1-biblio-1.log` | 23:32:33 | **montage bruité**, gardé : données d'essai `parse_testcase.go` de Trivy lues comme du code |
 | `j1-biblio-2.log` | 23:33:12 | **montage en échec**, gardé : arrêt sur un fichier sans motif (`pipefail`) |
 | `j1-biblio-3.log` | 23:33:23 à 23:33:34 | **référence** |
@@ -95,7 +97,7 @@ La règle proposée (additif du cadrage, 23:25:15Z) : Go si un lecteur existant 
 | `j1-controles-1.log` | 23:38:18 | [`j1-controles.py`](j1-controles.py) : `package.json` de `yarn_e2e` lu en entier ; `resolved` des entrées npm de P2 |
 | `j1-biblio-4.log` | 23:38:37 à 23:39:04 | taille de chaque fichier lu, motifs élargis (`DepGroup`, `Groups`, `ParentIDs`, relations, `Requires`), Syft lu **sans prédiction** |
 
-Montages faux ou incomplets gardés : `j1-releve-1`, `j1-releve-2`, `j1-biblio-1`, `j1-biblio-2` ; `j1-biblio-3` est complété par `j1-biblio-4`.
+Montages faux ou incomplets gardés : `j1-releve-1`, `j1-releve-2` (hors suivi depuis le 06/12, dans l'historique à `a7e669a2`), `j1-biblio-1`, `j1-biblio-2` ; `j1-biblio-3` est complété par `j1-biblio-4`.
 
 **Corrections** :
 - **P5, `ccto-wo-deps`** : « origine non établie » était faux. La sortie lue avant était coupée à 700 caractères. Le patch est nommé par `resolutions` du `package.json` (l. 32). Les entrées berry non atteintes demandent donc deux règles de yarn hors du verrou : les patchs intégrés (`~builtin<compat/…>`) et `resolutions` du `package.json`. P5 reste démentie pour berry.
@@ -135,4 +137,13 @@ Montages faux ou incomplets gardés : `j1-releve-1`, `j1-releve-2`, `j1-biblio-1
 **Licence des journaux** : `j1-hermeto-extraits-1.log` et la section Hermeto de `j1-releve-*.log` recopient des lignes du code de Hermeto (GPL-3.0-only), comme les journaux `hermeto-releve-*` des fermetures, déjà poussés. Les journaux `j1-biblio-*` recopient des lignes de Trivy, scalibr et Syft (Apache-2.0). À trancher par le propriétaire avant toute poussée de cette branche.
 
 *Additif du 2026-12-06T21:09:10Z* : tranché par le propriétaire, « Réduire » à la pointe et « Laisser l'historique »
-(voir l'additif de même heure de [etat-en-vigueur.md](etat-en-vigueur.md)). Ce qui est fait est écrit ci-dessous.
+(voir l'additif de même heure de [etat-en-vigueur.md](etat-en-vigueur.md)). Fait :
+- `j1-releve.py` n'écrit plus, pour Hermeto, que `fichier:ligne: motif '<mot relevé>'` ; rejoué en `j1-releve-4.log`
+  (21:09:57Z-21:09:58Z, code 0) : lignes 2 à 158 égales à `j1-releve-3`, mêmes 291 couples fichier:ligne dans la section Hermeto ;
+  aucune des 4 716 lignes de 50 caractères ou plus du code Python de Hermeto n'y figure (`grep -F -f`) ;
+- `j1-hermeto-extraits-2.log` garde les trois plages lues (fichier, lignes) de `j1-hermeto-extraits-1`, sans le code ;
+- `j1-hermeto-extraits-1.log` et `j1-releve-1` à `3` sortent du suivi git ; copie hors git, sommes contrôlées, dans
+  `~/.cache/supply-chain-argo-l3/remplacant-go/j1-gpl/` (fichier `SHA256SUMS`). Ils restent dans l'historique (`a7e669a2`).
+- Même mesure sur les fichiers suivis de `remplacant-go` : plus aucune ligne recopiée du code de Hermeto (une seule ligne commune,
+  l'espace de noms XML des réglages Maven dans `managers.go`, qui n'est pas du code de Hermeto) ; aucun fichier égal à un
+  fichier de `tests/` de Hermeto (sha256).
