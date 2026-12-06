@@ -1,0 +1,3 @@
+# lecture complémentaire de C6, 2026-12-06T19:59:55Z, HEAD 9c000d94 : get pod du TaskRun prefetch (accord de C6), image demandée et imageID rapporté par kubelet
+step-prefetch : image sha256:ff14a1923654ab119eec0f5b7699cec024d672a1cea149ae0cf2fd2dbd8f4eac ; imageID sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+# fin : 2026-12-06T19:59:55Z

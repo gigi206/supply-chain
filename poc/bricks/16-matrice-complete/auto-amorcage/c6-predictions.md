@@ -123,3 +123,45 @@ Lancer `fermeture`. Cela couvre, et rien d'autre :
 - Grafana, compte auditeur : Loki (comptes seulement) et Prometheus.
 
 Ni ssh, ni VM. Le conseiller a relu ces prédictions après `b3a1728a` ; leurs retouches (commit suivant) n'ont pas été relues. Le script sera écrit après l'accord, commité, relu par le conseiller, puis `sec` sera joué d'abord, avec arrêt fermé avant tout appel au cluster.
+
+## Accord et passages
+
+- Question posée à 19:45:03Z ; réponse « **Lancer C6 (Reco.)** » à 2026-12-06T19:46:07Z (heures lues dans le journal de la session).
+- Script [`c6-fermeture.sh`](c6-fermeture.sh) écrit après l'accord, commité (`21a2e87b`), relu par le conseiller, retouché et recommité (`c10d750e`) avant tout lancement : `set +e` après le `create`, contrôles C6-15 et C6-16 joués d'abord en témoin sur une provenance de C6-7, PVC lu par son nom, signature des TaskRuns attendue.
+- `sec` : [`c6-fermeture-sec.log`](c6-fermeture-sec.log), de 19:55:13Z à 19:55:15Z, conforme, hôte seul.
+- `fermeture` : [`c6-fermeture-fermeture.log`](c6-fermeture-fermeture.log), de 19:55:22Z à 19:59:23Z, **1 écart** (C6-16, nom de l'image ; voir ci-dessous). Le témoin sur la provenance de la 07d est passé avant le `create`.
+- Lecture complémentaire, sous le même accord (`get pod` du TaskRun `prefetch`) : [`c6-lecture-imageid.log`](c6-lecture-imageid.log), à 19:59:55Z. Deux premiers essais ([`-passage1`](c6-lecture-imageid-passage1.log), [`-passage2`](c6-lecture-imageid-passage2.log)) sont partis sans le kubeconfig du PoC : kubectl a visé `localhost:8080`, refusé, et **aucune requête n'a atteint le cluster**.
+
+## Résultats
+
+| Prédiction | Mesure | Verdict |
+|---|---|---|
+| C6-1 à C6-4 | fichier signé de C3 (sha256 de C3-9, signature acceptée), épingles `0af5fd86` et `7fa92ad3`, témoin `5cdee245`, rendu égal à celui de la 07d hors nom et bundle | conformes |
+| C6-5 à C6-7 | PipelineRun absent, `e47f8719` servi ; `.att` : 4 couches, 4 enveloppes vérifiées ; `.sig` : 1 couche ; 2 provenances de PipelineRun citent `4dac0609` | conformes |
+| témoin | contrôles C6-15 et C6-16 sur une provenance de C6-7, valeurs de la 07d : `.content` décodable, tâches, résultats, image `amont/library/debian@7378260c` citée sous son nom | conforme (arrêt fermé avant le `create`) |
+| C6-8 | dry-run serveur | admis |
+| C6-9 | `True|Succeeded`, 187 s (créé à 19:55:23Z, fin à 19:58:32Z) | conforme |
+| C6-10 | deux TaskRuns réussis sur `sc-build`, sans Kata ; `tekton.dev/task=prefetch-deb` ; image de l'étape = graine `627a3614` ; `publier` sur `outils-horodatage@c7bebae2` | conformes |
+| C6-11 | `uid=65532`, `apt 3.0.3 (amd64)`, instantané du 05/11, `miroir : 158 paquets, 144073816 octets` (en 169 s, contre 24 s au rejeu du 01/12) | conformes |
+| **C6-12** | `IMAGE_DIGEST` = **`e47f8719…`** : la fermeture en service est **reproduite** avec la graine pour image | conforme |
+| C6-13 | PipelineRun et ses deux TaskRuns signés par Chains | conforme |
+| C6-14 | `.att` : 4 → 6 couches, 6 enveloppes vérifiées, une seule à l'`invocationId` du PipelineRun (`4e19e97f-0dcc-41ce-8b31-79a7d0eab5fe`) ; `.sig` : 1 → 1 | conforme |
+| C6-15 | `predicateType`, `buildType` et `builder.id` égaux à ceux de la 07d ; sujet `e47f8719` ; tâches `prefetch-deb@0af5fd86` et `publier-fermeture` (`IMAGE_DIGEST`, `IMAGE_URL`) | conformes |
+| C6-16 | pipeline `5cdee245`, `prefetch-deb@0af5fd86`, `627a3614`, `7fa92ad3`, `c7bebae2`, InRelease cités ; `7378260c`, `4dac0609` et `83169ee0` absents (énoncé et contenus décodés) | conformes |
+| **C6-16** | la graine est citée sous **`builds/builders/sbuild-debian13@627a3614`**, pas sous `plateforme/graines/sbuild-debian13` | **écart** (prédiction fausse) |
+| C6-17, C6-18 | clé des tâches refusée ; les 2 provenances de C6-7 restent | conformes |
+| C6-19 | Loki : 6 lignes pour le pod `prefetch`, 4 pour `publier` ; audit de Zot citant le dépôt : 0 → 15 ; disque 0,611 → 0,6116 | conformes |
+| C6-20 | referrers d'horodatage : 4 → 6, relevé à 19:59:22Z, 50 s après la fin du PipelineRun | conforme |
+| C6-21 | PipelineRun (uid ci-dessus) et PVC `pvc-4bee5b5689` (uid `3cf3ffa0-b9dc-40b7-bf7e-6c4fbe74c5e3`, propriétaire : le PipelineRun) gardés ; rien retiré | conforme |
+
+**L'écart de C6-16.** La lecture complémentaire montre que le pod demande bien `plateforme/graines/sbuild-debian13@627a3614` (pod rendu, C6-10). Mais kubelet rapporte `imageID = sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614…`, et Chains recopie ce nom dans la provenance. Le nœud `sc-build` connaissait déjà ce contenu sous ce nom, par exemple par les constructions deb, dont `construire-deb` a le builder pour image. **Le digest est le bon** : c'est le même contenu, et la porte ne juge pas ce nom. Ma prédiction supposait que la provenance reprendrait le nom demandé par le pod : c'est faux sur un nœud qui a déjà l'image sous un autre nom.
+
+**Conséquence pour R, écrite d'avance.** Le gain annoncé pour l'option 1 de la question 3 ([`c-cadrage.md`](c-cadrage.md)) ne tient pas tel quel : « la provenance de R citera `plateforme/graines/sbuild-debian13@627a3614` comme entrée, distincte du sujet ». Sur `sc-build`, la provenance de R citera **probablement** `builds/builders/sbuild-debian13@627a3614`, soit le nom de son propre sujet (le « point fixe » de l'option 2). Le critère de viabilité reste lisible par le digest calculé. Il ne se lira par le nom que sur un nœud qui n'a jamais tiré l'image sous l'autre nom, par exemple après un rejeu de zéro. Cette limite entre dans les prédictions de R. Elle ne change ni C1, ni la liste de la porte, ni un verdict.
+
+**Condition du cadrage.** La première condition du retrait de `prefetch-deb@4dac0609` est remplie : la nouvelle pipeline reproduit `e47f8719`. La seconde, `627a3614` reproduite par R, reste à mesurer. Jusqu'à la pose de C4 et C5, la nouvelle provenance cite une tâche hors liste ; les deux anciennes restent, et le verdict du deb en service ne change pas (lecture de `porte.rego`, ligne 156 ; non rejoué).
+
+**Accord.** Les appels au cluster sont restés dans la liste : dry-run, `create`, `get` du PipelineRun, des TaskRuns, des pods et du PVC (par son nom), `logs` des deux pods de tâches. Le reste aussi : lectures anonymes de Zot, cosign, Grafana. Ni Events, ni `delete`, ni ssh. La lecture de l'imageID est un `get pod` de la liste, fait après le script, hors de lui : **écart de procédure**, car cette lecture n'était pas écrite d'avance dans le script.
+
+**Effets.** Zot porte deux enveloppes et deux bundles d'horodatage de plus sur `e47f8719`. Au prochain `releve-zot.sh` de la 20, `att` passera de 4 à 6 pour ce sujet. Aucun manifeste neuf, aucune étiquette déplacée.
+
+Suivant : R (reconstruction signée de la graine par la nouvelle pipeline `builder-sbuild`), à préparer à sec.

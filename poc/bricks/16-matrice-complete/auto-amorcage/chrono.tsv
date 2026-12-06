@@ -99,3 +99,6 @@ auto-amorçage C6 prédictions retouchées	2026-12-06T19:44:48Z	c6-predictions.m
 auto-amorçage C6 question	2026-12-06T19:45:03Z	question de lancement de C6 posée (heure lue dans le journal de la session)
 auto-amorçage C6 accord	2026-12-06T19:46:07Z	« Lancer C6 (Reco.) » (heure lue dans le journal de la session)
 auto-amorçage C6 script	2026-12-06T19:49:53Z	c6-fermeture.sh écrit après l'accord, avant la relecture du conseiller et tout lancement
+auto-amorçage C6 sec	2026-12-06T19:55:15Z	c6-fermeture.sh sec, HEAD c10d750e, conforme
+auto-amorçage C6 fermeture	2026-12-06T19:59:23Z	c6-fermeture.sh fermeture, HEAD 9c000d94 (de 19:55:22Z à 19:59:23Z), 1 écart (C6-16, nom de la graine dans la provenance) : e47f8719 reproduite, .att 4 → 6, horodatage 4 → 6
+auto-amorçage C6 résultats	2026-12-06T20:01:11Z	c6-predictions.md (résultats, lecture de l'imageID), docs/03 ligne 41, README, q-amorce-trixie, c-cadrage, estimation ; C6 24 min 36 s, cumul 3 h 56 min 42 s
