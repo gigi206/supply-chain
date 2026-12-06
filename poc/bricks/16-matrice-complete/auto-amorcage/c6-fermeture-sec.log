@@ -1,0 +1,40 @@
+# c6-fermeture.sh sec, 2026-12-06T19:55:13Z, HEAD c10d750e, script 7b141d2eef8746fa
+## valeurs lues dans les fichiers
+OK   bundle de la pipeline (c3-pipelines-bundles.log) : une seule valeur : 1
+OK   bundle de prefetch-deb (c2-taches-bundles.log) : une seule valeur : 1
+OK   fermeture attendue (FERMETURE_ATTENDUE de rejeu-bloc.sh) : une seule valeur : 1
+OK   ancienne pipeline (PIPE_FERMETURE de rejeu-bloc.sh) : une seule valeur : 1
+OK   ancienne prefetch-deb (PD de fermeture-go.sh) : une seule valeur : 1
+OK   publier-fermeture (PF de fermeture-go.sh) : une seule valeur : 1
+OK   InRelease (fermeture-go.sh) : une seule valeur : 1
+OK   sha256 du fichier signé (C3-9, c3-pipelines-signer.log) : une seule valeur : 1
+OK   graine (c2-taches-pods.log) : une seule valeur : 1
+  PIPE_NEUVE=sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f
+  PD_NEUVE=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+  FERM=sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+  PIPE07D=sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+  PD_ANCIEN=sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+  PF=sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+  INREL=0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675
+  SHA_C3=06304bd08066f3adce33827b6d1a64ccf56213e74197ebbfc77596ceea7b4473
+  GRAINE=sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  OUTILS_H=sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  AMORCE=sc-stockage.poc.test:5000/amont/library/debian@sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392
+OK   image de publier-fermeture épinglée par digest : 1
+OK   amorce épinglée par digest : 1
+## C6-1 et C6-2 : fichier signé de C3
+OK   C6-1 sha256 du fichier signé = C3-9 : 06304bd08066f3adce33827b6d1a64ccf56213e74197ebbfc77596ceea7b4473
+OK   C6-1 signature vérifiée par la clé publique des tâches : acceptée
+OK   C6-2 épingle de la tâche prefetch : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   C6-2 épingle de la tâche publier (digest) : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   C6-2 occurrences de l'ancienne prefetch-deb et de l'amorce : 0
+## C6-3 : témoin dans un Zot jetable
+OK   C6-3 bundle du fichier signé (Zot jetable) : sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f
+Zot jetable arrêté et effacé
+## C6-4 : PipelineRun rendu
+OK   pr_json extrait de fermeture-go.sh (lignes) : 9
+OK   C6-4 chemins qui diffèrent entre le rendu de la 07d et celui de C6 : metadata.name spec.pipelineRef.params.0.value
+OK   C6-4 bundle et nom du rendu : c6-16-fermeture-1 sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f
+PipelineRun rendu : sha256 b5e3428edd7473e6194dc63e794fc85d1b0f25c10f81c646e057eb79b87a0060
+sec : conforme ; aucun appel au cluster ni au vrai Zot
+# fin de l'étape sec : 2026-12-06T19:55:15Z
