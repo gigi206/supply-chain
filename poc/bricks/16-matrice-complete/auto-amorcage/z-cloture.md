@@ -155,3 +155,19 @@ README de la 16, `q-amorce-trixie.md`, `estimation.md`, `chrono.tsv`. ADR 0003 r
 Deux segments, la pause entre la question et la réponse étant exclue : de 23:14:01Z à 23:24:34Z (10 min 33 s), puis de 23:28:22Z
 à 23:29:12Z, fin de la consignation (0 min 50 s). Soit **11 min 23 s** pour Z. Cumul du chantier : **6 h 7 min 28 s**, contre 24 h
 estimées et un seuil de 44 h.
+
+## Retouches après la clôture (relecture du conseiller après `0d89726f`)
+
+- **`pipeline-go.sh`**, contrôle joué en ligne, sans script ni journal (écart) : ses lignes d'épingles anciennes sont le
+  commentaire de la ligne 3 et les constantes `PF` et `CB` (lignes 54 et 57), lues par `rendre`. Le rejeu n'en reprend que
+  `etape_reseau` (B6), `pr_json`, `fin_pr`, `val`, `mesure`, `borne`, `attendu`, `etape_pipeline` et les constantes `IMAGE`,
+  `GO_SHA`, `PVC`, `PR`, `ECARTS` (B7, `rejeu-bloc.sh`, lignes 316, 368 et 369) : aucune n'emploie `PF`, `CB` ni les quatre
+  digests.
+- **Doc 04, ligne 223** : la liste des étapes interdites était fermée ; elle devient une règle générale (tout passage qui tire
+  l'amorce, directement ou par une ancienne épingle) et une liste « relevée en Z, non limitative », avec `06/s4a.sh` hors
+  `reseau` (ses lignes 65 et 66 rendent les tâches avec `AMORCE`). **Ligne 195** : ramenée à un renvoi ; la première version
+  affirmait « plus de rôle en service », plus large que les réserves 5, 9 et 12.
+- **`docs/03`** : la description des relevés est complétée (fichiers signés anciens, lignes non jouées, commentaires, 3 lignes
+  hors classe).
+- **README de la 08** : l'additif dit que le tableau décrit le bloc 06 d'avant la 07d.
+- Ces retouches, faites après la réponse, ne sont ni relues ni comptées dans le temps de Z.
