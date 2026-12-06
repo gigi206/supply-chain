@@ -235,3 +235,27 @@ Les quatre images ont une seule couche gzip, `created` à 1970-01-01, `User` 655
 Les pods privilégiés restent nécessaires pour deb et rpm. C'est une piste chiffrable, pas une adoption : la voie A ne change pas.
 
 *Défaut du banc relevé après le passage (relecture du conseiller) : la ligne « lignes STEP et COMMIT : 0 » ne prouve rien. Le motif ne correspond pas à la sortie de podman, et la cause n'est pas lue : les sorties de construction sont parties avec le pod. Ce qui montre que chaque construction a vraiment compilé, c'est `--no-cache` et les durées (31, 26 et 25 s). Pour mémoire, `f5e6bcb0` est le digest actuel de la voie A (Go 1.26.11, 07c) ; `3a7ca1b1`, cité plus haut, est celui d'avant.*
+
+## Confinement de l'étape : prédictions (écrites à partir de 2026-12-06T20:45:09Z, heure relevée par `date -u`, avant le lancement)
+
+Demande du propriétaire : « Oui, mesure-le ». C'est le point qui renverserait la recommandation « garder BuildKit ». Banc [`essai-confinement.sh`](essai-confinement.sh), journal `resultats/passage-confinement.log`.
+
+Une même sonde est lancée par un `RUN` sur la base busybox. Depuis l'étape, elle relève :
+- l'identité (`id`, `uid_map`) et les espaces de noms (user, pid, mnt, net, ipc, uts, cgroup), comparés à ceux du pod ;
+- `CapEff`, `CapBnd`, `NoNewPrivs`, `Seccomp` ;
+- les processus visibles ;
+- l'accès aux dossiers du constructeur par `/proc/<pid>/root` : `/w` (stockage de podman et sorties) ou `/bk` (racine de BuildKit), avec une tentative d'y écrire un fichier témoin, cherché ensuite par le pod ;
+- un montage `tmpfs` et une connexion vers Zot.
+
+Trois pods :
+- `c0-privilegie` : podman build en `oci` puis en `chroot`, pod privilégié ;
+- `c1-root` : `chroot` direct, puis `chroot` en userns sous `unshare --net`, root sans privilège ;
+- `c2-buildkit` : image et forme de `construire-image` en service (BuildKit root, pod privilégié, snapshotter natif), référence de la voie A.
+
+- **K1.** BuildKit (`c2`) : l'étape a ses propres espaces pid, mnt, net, ipc et uts. Elle ne voit que ses propres processus, n'atteint pas `/bk`, ne peut pas monter, et `CapEff` est le jeu par défaut (`a80425fb`). Espace utilisateur : celui du pod (root réel de l'invité). Confiance moyenne-haute (bac à sable des processus mesuré en J7 de la 08 : « une étape ne voit pas le démon »).
+- **K2.** buildah `oci` dans `c0` : comme K1. Confiance moyenne.
+- **K3.** buildah `chroot` direct dans `c1` : l'étape partage le réseau (déjà mesuré) et l'espace pid du pod. Elle voit podman, atteint `/w` par `/proc/<pid>/root` et **y écrit le fichier témoin**. Confiance faible : l'isolation `chroot` crée peut-être ses propres espaces pid et mnt.
+- **K4.** buildah `chroot` en userns (`c1`) : comme K3, avec un espace utilisateur propre et le réseau fermé.
+- **K5.** buildah `chroot` dans `c0` : comme K3. Les capacités ne sont pas prédites.
+
+**Lecture prévue.** Si K3 ou K4 tient, une étape sous `chroot` peut modifier le stockage ou les sorties du constructeur dans le même pod. Le pod privilégié de BuildKit confinerait alors mieux l'étape que le pod non privilégié de buildah, et la recommandation tient. Si K3 et K4 sont démenties (ni processus du constructeur visibles, ni écriture), l'écart de confinement se réduit aux capacités et à l'espace utilisateur, et le choix se rouvre.
