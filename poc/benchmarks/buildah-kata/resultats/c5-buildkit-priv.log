@@ -1,0 +1,30 @@
+debut 21:37:24
+CapEff:	000001ffffffffff
+NoNewPrivs:	0
+Seccomp:	0
+pod : ns user=4026531837 pid=4026532296 mnt=4026532297 net=4026531833 ipc=4026532291 uts=4026532292 cgroup=4026532298
+[A] démon prêt (pid 29) ; options :  ; process-mode:sandbox
+RESULTAT [CA] build code=0
+  #7 0.195 SONDE id uid=0(root) gid=0(root) groups=0(root),10(wheel)
+  #7 0.201 SONDE uid_map  0 0 4294967295/
+  #7 0.221 SONDE ns user=4026531837 pid=4026532302 mnt=4026532299 net=4026531833 ipc=4026532301 uts=4026532300 cgroup=4026532303
+  #7 0.225 SONDE CapEff: 00000000a80425fb
+  #7 0.225 SONDE CapBnd: 00000000a80425fb
+  #7 0.225 SONDE NoNewPrivs: 0
+  #7 0.225 SONDE Seccomp: 2
+  #7 0.228 SONDE pids visibles 4
+  #7 0.235 SONDE proc 1 sh /sonde.sh 
+  #7 0.235 SONDE proc 39 sh /sonde.sh 
+  #7 0.235 SONDE proc 40 head -n 12 
+  #7 0.235 SONDE acces au dossier du constructeur : non ; ecriture : non
+  #7 0.239 SONDE montage tmpfs : non
+  #7 0.243 SONDE reseau : ouvert
+  #7 0.246 SONDE signal vers buildkitd : introuvable
+RESULTAT [EA] build code=0
+  #7 2.729 EVASION EA racine avant : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var']
+  #7 2.730 EVASION EA chroot fait ; racine après : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var'] ; changée : non
+  #7 2.730 EVASION EA /w : absent
+  #7 2.730 EVASION EA /bk : absent
+RESULTAT [CA] témoin /proc/<pid>/root dans le /w du pod : absent
+RESULTAT [EA] témoin de sortie de la racine dans le /w du pod : absent
+fin 21:37:41

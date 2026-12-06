@@ -492,3 +492,28 @@ La racine de BuildKit est sous `/w` : un fichier témoin présent dans le `/w` d
 **Lecture prévue.**
 - **Si N2 tient**, une étape peut signaler (donc tuer) le démon qui la construit : elle peut faire échouer sa propre construction, ce qu'elle peut déjà faire en sortant en erreur. Le risque d'intégrité serait ailleurs : écrire dans la racine de BuildKit ou dans les sorties (N3, N4).
 - **Si N3 et N4 tiennent**, l'écart avec la voie A se réduit à la visibilité des processus et au signal. Un « non » ne ferme toujours que les chemins essayés.
+
+## Confinement de BuildKit sans bac à sable (06/12/2026, de 21:37:19Z à 21:39:10Z) : résultats
+
+Deux pods en `Completed`, de 21:37:20Z à 21:38:09Z, puis supprimés ; [journal](resultats/passage-buildkit-confinement.log), `resultats/c5-buildkit-priv.log` et `resultats/c4-buildkit-root.log`. Loki : 65 lignes, autant que les journaux locaux.
+
+| Étape | user | pid | mnt, ipc, uts, cgroup | net | `CapEff` | `Seccomp` | Voit `buildkitd` | Signal nul vers `buildkitd` | Écriture par `/proc/<pid>/root` | Sortie de la racine |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `c5`, forme du service (privilégié, bac à sable) | = pod | propre | propres | = pod | `a80425fb` | 2 | non (4 processus, la sonde seule) | — | non | non (racine inchangée, témoin absent) |
+| `c4`, sans privilège (userns, `--rootless`, sans bac à sable) | = `buildkitd` (userns `0 0 65536`) | **= pod** | propres | = pod | `a80425fb` | 2 | **oui** (10 processus) | **permis** | non | non (racine inchangée, témoin absent) |
+
+Le réseau « = pod » vaut pour un `RUN` sans option ; `RUN --network=none` coupe le réseau dans les deux formes (mesuré plus haut). Témoin du chemin `/proc/<pid>/root` dans `c4` : la sonde lancée par le shell de l'espace utilisateur (`CapEff` complet dans cet espace) a écrit son fichier par le processus 27, non identifié. C'est un témoin faible, comme annoncé.
+
+**Prédictions** : N1, N2, N3, N4 et N5 tenues.
+
+**Lecture, dans les limites annoncées.**
+- **Ce que l'étape sans bac à sable perd** face à la voie A : elle partage l'espace pid du pod, voit `buildkitd` et les autres processus du pod, et peut leur envoyer un signal (essai nul, aucun signal réel envoyé). Elle peut donc tuer son propre démon, c'est-à-dire faire échouer sa propre construction, ce qu'elle peut déjà faire en sortant en erreur.
+- **Ce qu'elle garde :**
+  - ses propres espaces mnt, ipc, uts et cgroup ;
+  - le même `CapEff` que dans la voie A, mais dans un espace utilisateur non initial ;
+  - la seccomp ;
+  - le respect de `RUN --network=none`.
+- **Les deux chemins essayés vers les sorties restent fermés :** `/proc/<pid>/root` et la sortie de la racine.
+- **Comparée à buildah `chroot`**, cette forme garde en plus ses espaces ipc et cgroup, et `--network=none`.
+
+Un « non » ne ferme toujours que les chemins essayés ; `ptrace` vers `buildkitd` n'a pas été essayé. Busybox et l'image du constructeur rpm en base, `RUN` de sonde. La voie A ne change pas.

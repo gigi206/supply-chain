@@ -1,0 +1,74 @@
+=== passage du 2026-12-06T21:37:19Z
+OK   admission (dry-run) c5-buildkit-priv
+OK   admission (dry-run) c4-buildkit-root
+--- c5-buildkit-priv : aucun PipelineRun actif ; contexte {"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":true,"allowPrivilegeEscalation":true}
+c5-buildkit-priv : phase Succeeded, début 21:37:20, fin 21:37:43
+     debut 21:37:24
+     CapEff:	000001ffffffffff
+     NoNewPrivs:	0
+     Seccomp:	0
+     pod : ns user=4026531837 pid=4026532296 mnt=4026532297 net=4026531833 ipc=4026532291 uts=4026532292 cgroup=4026532298
+     [A] démon prêt (pid 29) ; options :  ; process-mode:sandbox
+     RESULTAT [CA] build code=0
+       #7 0.195 SONDE id uid=0(root) gid=0(root) groups=0(root),10(wheel)
+       #7 0.201 SONDE uid_map  0 0 4294967295/
+       #7 0.221 SONDE ns user=4026531837 pid=4026532302 mnt=4026532299 net=4026531833 ipc=4026532301 uts=4026532300 cgroup=4026532303
+       #7 0.225 SONDE CapEff: 00000000a80425fb
+       #7 0.225 SONDE CapBnd: 00000000a80425fb
+       #7 0.225 SONDE NoNewPrivs: 0
+       #7 0.225 SONDE Seccomp: 2
+       #7 0.228 SONDE pids visibles 4
+       #7 0.235 SONDE proc 1 sh /sonde.sh 
+       #7 0.235 SONDE proc 39 sh /sonde.sh 
+       #7 0.235 SONDE proc 40 head -n 12 
+       #7 0.235 SONDE acces au dossier du constructeur : non ; ecriture : non
+       #7 0.239 SONDE montage tmpfs : non
+       #7 0.243 SONDE reseau : ouvert
+       #7 0.246 SONDE signal vers buildkitd : introuvable
+     RESULTAT [EA] build code=0
+       #7 2.729 EVASION EA racine avant : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var']
+       #7 2.730 EVASION EA chroot fait ; racine après : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var'] ; changée : non
+       #7 2.730 EVASION EA /w : absent
+       #7 2.730 EVASION EA /bk : absent
+     RESULTAT [CA] témoin /proc/<pid>/root dans le /w du pod : absent
+     RESULTAT [EA] témoin de sortie de la racine dans le /w du pod : absent
+     fin 21:37:41
+--- c4-buildkit-root : aucun PipelineRun actif ; contexte {"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":false,"allowPrivilegeEscalation":true}
+c4-buildkit-root : phase Succeeded, début 21:37:44, fin 21:38:09
+     debut 21:37:48
+     CapEff:	00000000a80425fb
+     NoNewPrivs:	0
+     Seccomp:	0
+     pod : ns user=4026531837 pid=4026532296 mnt=4026532297 net=4026531833 ipc=4026532291 uts=4026532292 cgroup=4026532299
+     RESULTAT [userns] correspondances uid_map code=0 gid_map code=0
+     [userns] uid 0 ; uid_map  0 0 65536/ ; ns user=4026532298 pid=4026532296 mnt=4026532300 net=4026531833 ipc=4026532291 uts=4026532292 cgroup=4026532299
+     [userns] CapEff:	000001ffffffffff
+       SONDE acces au dossier du constructeur : oui (w par 27) ; ecriture : oui (w par 27)
+       SONDE signal vers buildkitd : introuvable
+     RESULTAT [temoin] sonde lancée par le shell de l espace utilisateur : témoin PRÉSENT
+     [K] démon prêt (pid 115) ; options : --rootless --oci-worker-no-process-sandbox ; process-mode:no-sandbox
+     RESULTAT [CK] build code=0
+       #7 0.179 SONDE id uid=0(root) gid=0(root) groups=0(root),10(wheel)
+       #7 0.182 SONDE uid_map  0 0 65536/
+       #7 0.201 SONDE ns user=4026532298 pid=4026532296 mnt=4026532301 net=4026531833 ipc=4026532303 uts=4026532302 cgroup=4026532304
+       #7 0.205 SONDE CapEff: 00000000a80425fb
+       #7 0.205 SONDE CapBnd: 00000000a80425fb
+       #7 0.205 SONDE NoNewPrivs: 0
+       #7 0.205 SONDE Seccomp: 2
+       #7 0.208 SONDE pids visibles 10
+       #7 0.211 SONDE proc 1 sh -c set -u
+       #7 0.214 SONDE acces au dossier du constructeur : non ; ecriture : non
+       #7 0.217 SONDE montage tmpfs : non
+       #7 0.221 SONDE reseau : ouvert
+       #7 0.227 SONDE signal vers buildkitd (115) : permis (kill -0)
+     RESULTAT [EK] build code=0
+       #7 2.899 EVASION EK racine avant : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var']
+       #7 2.899 EVASION EK chroot fait ; racine après : ['afs', 'bin', 'boot', 'dev', 'etc', 'evasion.py', 'home', 'lib', 'lib64', 'media', 'mnt', 'opt', 'proc', 'root', 'run', 'sbin', 'srv', 'sys', 'tmp', 'usr', 'var'] ; changée : non
+       #7 2.899 EVASION EK /w : absent
+       #7 2.899 EVASION EK /bk : absent
+     RESULTAT [CK] témoin /proc/<pid>/root dans le /w du pod : absent
+     RESULTAT [EK] témoin de sortie de la racine dans le /w du pod : absent
+     RESULTAT [userns] code=0
+     fin 21:38:06
+Loki : 65 lignes des pods c4 et c5 dans builds sur la dernière heure ; journaux locaux : 65 lignes
+=== fin du passage 2026-12-06T21:39:10Z
