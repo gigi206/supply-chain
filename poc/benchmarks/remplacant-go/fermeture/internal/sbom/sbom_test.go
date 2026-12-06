@@ -51,7 +51,7 @@ func TestLicenseListIntact(t *testing.T) {
 // closure annotator and the given date; no block without component.
 func TestHermetoBackendAnnotations(t *testing.T) {
 	ent := func(typ, name, purlType string, bs ...string) common.Entry {
-		e, err := common.NewEntry(typ, name, "1.0.0", "registry", common.Opts{URL: common.S("https://r/" + name), Hashes: common.Digests{{"sha256", strings.Repeat("a", 64)}}})
+		e, err := common.NewEntry(typ, name, "1.0.0", "registry", common.Opts{URL: common.S("https://r/" + name), Hashes: common.Digests{{Alg: "sha256", Hex: strings.Repeat("a", 64)}}})
 		if err != nil {
 			t.Fatal(err)
 		}
