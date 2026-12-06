@@ -94,3 +94,30 @@ Même banc, les trois défauts corrigés ; mêmes pods, même image, même base.
 C'est une piste à chiffrer, pas un remplaçant de la voie A. Si B5 est démentie sur autre chose que `setrlimit`, la frontière mesurée reste `privileged` dans cette configuration.
 
 Les journaux des pods (`resultats/p*-*.log`) sont réécrits à chaque passage : ceux du passage 2 restent dans le commit `0ac04811` et dans `resultats/passage.log`.
+
+## Passage 3 (06/12/2026, de 20:13:31Z à 20:16:16Z) : résultats
+
+Quatre pods en `Completed`, supprimés (aucun pod d'essai relevé à 20:16:39Z) ; [journal](resultats/passage.log), journaux des pods dans `resultats/p*-*.log`. Loki : 324 lignes sur la dernière heure, soit 144 du passage 2 et 180 du passage 3, autant que les journaux locaux. Limites dures des pods : `nproc` 11816, `nofile` 1073741824.
+
+| Pod | `chroot`, série directe (réseau du pod) | `oci` + `--network=none` | userns : `chroot` sous `unshare --net` | userns : `oci` |
+|---|---|---|---|---|
+| `p0-privilegie` | **construit**, « ouvert » | **construit**, « fermé » | non essayé | non essayé |
+| `p1-root` | **construit**, « ouvert » | échec : `mount proc` EPERM | **construit**, « fermé » | échec : `mount proc` EPERM |
+| `p2-setfcap` | **construit**, « ouvert » | échec : `mount proc` EPERM | **construit**, « fermé » | échec : `mount proc` EPERM |
+| `p3-sysadmin` | échec : podman veut porter `RLIMIT_NPROC` à 1048576 (dure 11816) | échec : `setrlimit RLIMIT_NPROC` ; reprise `build-ulimit` : `cgroup.subtree_control` en lecture seule | non essayé | non essayé |
+
+Mêmes résultats avec `overlay` et `vfs`. Dans la série userns, les deux correspondances sont écrites en un seul appel et relues (`0 0 1`, `1 100000 65536`) ; `CapEff` y est complet.
+
+**Prédictions**
+- B1 tenue : `p0` construit les quatre, `chroot` « ouvert », `oci` « fermé ».
+- **B2 démentie pour `chroot`** : en root sans `privileged` ni capacité ajoutée, `chroot` exécute les deux `RUN`, dans `p1` comme dans `p2`, en série directe. Comment le moteur s'en passe sans `CAP_SYS_ADMIN` n'est pas lu. B2 tenue pour `oci` (`mount proc` EPERM).
+- B3 tenue pour `oci`. Pour `chroot`, sans prédiction ferme : échec, parce que podman tente de relever `RLIMIT_NPROC` au-dessus de la limite dure du pod. Ce relèvement n'est tenté qu'avec `SYS_ADMIN` dans cette mesure ; la raison n'est pas lue.
+- B4 tenue. **B5 tenue** : la forme de Konflux (espace utilisateur créé par root, `chroot`, réseau coupé par `unshare --net`) construit sans `privileged` ni capacité ajoutée, réseau fermé, avec les deux pilotes. B6 tenue.
+- B7 en partie : la reprise n'a visé que `oci`, car le message de `chroot` (« setting "RLIMIT_NPROC" limit ») ne contient pas `setrlimit`, motif du banc. Pour `oci`, la reprise passe le `setrlimit` et échoue ensuite sur `cgroup.subtree_control` en lecture seule (gestionnaire `cgroupfs`).
+
+**Lecture, dans la portée annoncée.** Sous Kata, en root, avec les capacités par défaut de containerd et `allowPrivilegeEscalation: true`, **sans `privileged`**, un `RUN` de Containerfile s'exécute avec l'isolation `chroot` du moteur de buildah. C'est vrai en série directe, avec le réseau du pod, et dans la forme de Konflux, réseau coupé. L'isolation `oci` exige `privileged` dans cette configuration (`/proc`, puis limites et cgroups). Ces conditions bornent le résultat :
+- uniquement sous l'exemption Pod Security de Kata (root refusé en `restricted`) ;
+- moteur de podman 1.43.1, base busybox, `RUN` trivial, aucune comparaison à sample-app ni à `3a7ca1b1` ;
+- `chroot` confine moins qu'`oci` : en série directe, l'étape partage le réseau, les PID et les capacités du conteneur du pod ; la VM reste la frontière avec le nœud.
+
+C'est une piste à chiffrer, pas un remplaçant de la voie A. La mesure suivante serait sample-app construite par cette forme, deux fois, pour la reproductibilité et l'écart à `3a7ca1b1`.
