@@ -1,0 +1,16 @@
+# banc/yw_scripts_deps.sh (essai ponctuel), binaire 5d2d33de (code de 09085efe) et binaire sans l'appel de stripScripts b1764ab3 (construit hors git), yarn 4.18.0, fermeture Traefik du rejeu 23 pour le registre du banc, avec réseau (fetch)
+# début 2026-12-06T20:15:24Z, fin 2026-12-06T20:17:05Z
+== F1 : façade, workspaces ["traefik-proxy-dashboard"]
+f1 : {"type": "yarn", "workspaces": ["traefik-proxy-dashboard"]} : code 0 ; postinstall de dépendances exécutés : 0 sur 2 ; yarn 4.18.0: workspaces focus traefik-proxy-dashboard, registry ; yarn cache: 619 zips equal to yarn.lock, 3 conditional without checksum (archive checked by fetch), 619 archives served 
+== F2 : façade, workspaces ["traefik-proxy-dashboard"], dependenciesMeta.msw.built: true
+   verrou réécrit par yarn (built: true) : code 0 ; lignes « built: true » dans yarn.lock : 1
+f2 : {"type": "yarn", "workspaces": ["traefik-proxy-dashboard"]} : code 0 ; postinstall de dépendances exécutés : 1 sur 2 ; yarn 4.18.0: workspaces focus traefik-proxy-dashboard, registry ; yarn cache: 619 zips equal to yarn.lock, 3 conditional without checksum (archive checked by fetch), 619 archives served 
+== F3 : témoin, yarn seul, workspaces focus, enableScripts false, built: true
+   verrou réécrit par yarn (built: true) : code 0 ; lignes « built: true » dans yarn.lock : 1
+f3 : code 0 ; postinstall de dépendances exécutés : 1 sur 2 ; ➤ YN0007: │ msw@npm:2.15.0 [2a603] must be built because it never has been before or the last one failed
+== F4 : façade sans option, built: true
+   verrou réécrit par yarn (built: true) : code 0 ; lignes « built: true » dans yarn.lock : 1
+f4 : {"type": "yarn"} : code 0 ; postinstall de dépendances exécutés : 0 sur 2 ; yarn 4.18.0: install --immutable --mode skip-build, registry ; yarn cache: 619 zips equal to yarn.lock, 3 conditional without checksum (archive checked by fetch), 619 archives served 
+== F5 : façade sans l'appel de stripScripts, scénario des espaces de travail, ["app"]
+f5 mutant : code 0 ; canaris 9 [app-install app-postinstall app-preinstall shared-install shared-postinstall shared-preinstall tooling-install tooling-postinstall tooling-preinstall ]
+f5 normal : code 0 ; canaris 0 []

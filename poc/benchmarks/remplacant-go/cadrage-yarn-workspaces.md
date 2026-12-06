@@ -211,3 +211,31 @@ Relevé `date -u` juste après les réponses : 19:35:07Z.
   jamais `dev`. Un espace non retenu mais atteint est traité comme une dépendance : `dev` s'il n'est atteint que par des
   `devDependencies`. Le point 7 de « Ce qui change » et W2 s'en déduisent : `tooling` en `development` pour `["app"]`.
 - Accord pour coder : « Oui, code-le (Recommandé) ». Les autres choix de session restent à valider à la fin du chapitre.
+
+## Additif : scripts des dépendances sous `focus` et `dependenciesMeta`
+
+Écrit avant le code de la porte, après relecture du conseiller. Essai ponctuel `banc/yw_scripts_deps.sh` (hors rejeu, comme
+`c2_mobster.sh`), 20:15:24Z-20:17:05Z, [resultats/yw-scripts-deps-1.txt](resultats/yw-scripts-deps-1.txt), sur Traefik `webui`
+(espace racine `traefik-proxy-dashboard`, `msw` et `unrs-resolver` ont un postinstall) :
+
+| Cas | postinstall de dépendances exécutés |
+|---|---|
+| F1 : façade, `workspaces: ["traefik-proxy-dashboard"]` | 0 sur 2 |
+| F2 : idem, `dependenciesMeta.msw.built: true` (verrou réécrit par yarn 4.18.0, code 0, une ligne `built: true`) | **1 sur 2** : la façade lance le postinstall de `msw` |
+| F3 : témoin, yarn seul, `focus`, `enableScripts: false`, `built: true` | 1 sur 2 (`YN0007 … msw must be built`) |
+| F4 : façade sans option, `built: true` (`install --mode skip-build`) | 0 sur 2 |
+| F5 : façade sans l'appel de `stripScripts` (binaire hors git), scénario des espaces de travail, `["app"]` | 9 canaris ; avec l'appel : 0 |
+
+`dependenciesMeta.<paquet>.built: true` rouvre le script d'un paquet malgré `enableScripts: false`. En `install`,
+`--mode skip-build` le coupe ; `workspaces focus` n'a pas ce mode. Le code commité (`09085efe`) laisse donc passer, avec
+l'option, une commande de paquet tiers. Les paquets du scénario `yarn_e2e_workspace_focus` n'ont aucun script d'installation
+(vérifié sur les six zips du rejeu 23) : W1 à W3 ne jugeaient que les scripts du projet.
+
+**Porte** : avec l'option `workspaces`, refus en code 8, avant toute exécution de yarn, si une entrée de `yarn.lock` ou le
+`package.json` du paquet porte `dependenciesMeta.<nom>.built: true`. Sans l'option, rien ne change (`skip-build`, F4).
+
+| N° | Prédiction | Juge |
+|---|---|---|
+| W12 | F2 : façade code 8, 0 exécution de yarn, message nommant `dependenciesMeta` et `built` ; F4 : code 0, 0 postinstall ; F1 : inchangé (code 0, 0 sur 2) ; F5 : inchangé | essai ponctuel rejoué |
+| W13 | Test Go : la porte refuse `built: true` dans le verrou et dans `package.json` avec l'option, admet `built: false` et l'absence d'option ; témoin vérifié par mutation | `go test` |
+| W14 | Rejeu final 24 sans KO, mêmes lignes que le rejeu 23 aux lignes instables près | rejeu final 24 |
