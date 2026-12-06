@@ -111,7 +111,7 @@ Mêmes résultats avec `overlay` et `vfs`. Dans la série userns, les deux corre
 **Prédictions**
 - B1 tenue : `p0` construit les quatre, `chroot` « ouvert », `oci` « fermé ».
 - **B2 démentie pour `chroot`** : en root sans `privileged` ni capacité ajoutée, `chroot` exécute les deux `RUN`, dans `p1` comme dans `p2`, en série directe. Comment le moteur s'en passe sans `CAP_SYS_ADMIN` n'est pas lu. B2 tenue pour `oci` (`mount proc` EPERM).
-- B3 tenue pour `oci`. Pour `chroot`, sans prédiction ferme : échec, parce que podman tente de relever `RLIMIT_NPROC` au-dessus de la limite dure du pod. Ce relèvement n'est tenté qu'avec `SYS_ADMIN` dans cette mesure ; la raison n'est pas lue.
+- B3 tenue pour `oci`. Pour `chroot`, sans prédiction ferme : échec, parce que podman tente de relever `RLIMIT_NPROC` au-dessus de la limite dure du pod. Mesuré : l'échec n'apparaît qu'avec `SYS_ADMIN` sans `SYS_RESOURCE` (`p0` a les deux et construit) ; le journal ne distingue pas « non tenté » de « tenté et réussi ». La raison n'est pas lue.
 - B4 tenue. **B5 tenue** : la forme de Konflux (espace utilisateur créé par root, `chroot`, réseau coupé par `unshare --net`) construit sans `privileged` ni capacité ajoutée, réseau fermé, avec les deux pilotes. B6 tenue.
 - B7 en partie : la reprise n'a visé que `oci`, car le message de `chroot` (« setting "RLIMIT_NPROC" limit ») ne contient pas `setrlimit`, motif du banc. Pour `oci`, la reprise passe le `setrlimit` et échoue ensuite sur `cgroup.subtree_control` en lecture seule (gestionnaire `cgroupfs`).
 
@@ -338,8 +338,32 @@ Trois pods en `Completed`, de 20:56:23Z à 20:58:10Z, puis supprimés ; [journal
 - V2 tenue (`oci`) et V3 tenue (BuildKit) : aucun témoin.
 
 **Lecture, dans les limites annoncées.**
-- Deux chemins vers le stockage et les sorties du constructeur sont essayés et fermés sous `chroot` : `/proc/<pid>/root` et la sortie classique du `chroot`. Chacun a maintenant son témoin positif (celui-ci, et l'écriture du pod lui-même).
+- Deux chemins vers le stockage et les sorties du constructeur sont essayés et fermés sous `chroot` : `/proc/<pid>/root` et la sortie classique du `chroot`. Seule la sortie du `chroot` a un témoin positif (V0) ; `/proc/<pid>/root` n'en a toujours pas : l'écriture du pod dans son propre `/w` valide la détection du fichier, pas la traversée (correction après relecture indépendante).
 - Ce qui reste mesuré comme écart avec BuildKit : l'étape partage les espaces pid et ipc du pod et voit les processus du constructeur, et le réseau n'est coupé que de l'extérieur (`unshare --net`), car `RUN --network=none` est ignoré.
 - Non essayé : un signal vers le constructeur, et d'autres chemins que ces deux-là.
 
 *Défaut du banc : pour BuildKit, le filtre `grep -v evasion.py` (fait pour écarter la ligne du `RUN`) a aussi écarté les lignes « racine avant » et « racine après », qui contiennent `evasion.py`. Le relevé qui fait foi, le témoin dans `/w` et `/bk`, est complet.*
+
+## Relecture indépendante (06/12/2026, après le passage de sortie du chroot)
+
+Le conseiller étant indisponible, le propriétaire a demandé une relecture par un agent indépendant (« Oui, un agent »), en lecture seule, sans la conclusion de la session. Il a confronté le README aux journaux bruts et à l'historique git. **Chronologie conforme** : chaque section de prédictions est commitée avant son passage, et aucune prédiction n'a été réécrite après un résultat. Corrections retenues, vérifiées sur les journaux par la session :
+
+- **Espace cgroup, omis du tableau du confinement.** Sous `chroot`, l'étape partage aussi l'espace cgroup du pod (`c0-privilegie.log` l.5 et 25 ; `c1-root.log` l.5, 9, 22 et 26) ; BuildKit et `oci` ont le leur (`c2` l.9, `c0` l.9). Les écarts mesurés de `chroot` sont donc : pid, ipc et cgroup partagés, réseau partagé sauf `unshare --net`, `RUN --network=none` ignoré.
+- **Comparaison asymétrique.** Le root non privilégié a été mesuré pour buildah, jamais pour BuildKit (la 08 n'a que des prédictions pour BuildKit non privilégié). Rien ne soutient « buildah permet de retirer `privileged`, BuildKit non ».
+- **A6 entièrement démentie** : `p3` n'a rien construit au passage 3, ni en `oci` ni en `chroot`.
+- **E5 à nuancer** : seuls les digests de couche compressée sont comparés (`de6eb587` écrit par `podman push oci:`, `3b169908` par BuildKit). L'écart peut venir de la seule compression : « couche compressée différente, cause non lue ».
+- **Processus du constructeur** : seul le nombre de processus et la ligne du PID 1 (shell du pod) sont observés ; la ligne de commande longue de ce PID épuise le `head -n 12`, et podman n'apparaît pas. Voir podman se déduit du même espace pid, sans être observé. « Refusés » (accès par `/proc/<pid>/root`) devient « non atteint » : la sonde ne distingue pas un refus d'une absence.
+- **Passage 2, cache** : `overlay` + `chroot` sans option réseau a aussi exécuté ses `RUN`. Une construction `oci --network=none` a vraisemblablement réutilisé une couche construite réseau ouvert sous `chroot` (déduit de l'absence de la ligne « preuve », non vérifié).
+- **Autres précisions** :
+  - « Les pods privilégiés restent nécessaires pour deb et rpm » vient des briques 05 et 06 (tâches signées `construire-rpm` et `construire-deb`), pas de ce banc.
+  - Le comptage de `github.com/containers/buildah` annoncé au protocole n'a pas été fait ; `.Host.BuildahVersion` l'a remplacé.
+  - Les comptes Loki par passage sont des soustractions sur une fenêtre d'une heure.
+  - Le réseau « propre » de la série userns est l'espace créé par `unshare --net` autour du constructeur.
+  - « `gid_map` non écrit » au passage 2 est tiré du script, pas observé.
+  - Les identifiants d'espaces de noms sont recyclés d'une étape à l'autre : seule la comparaison au shell du pod est valable.
+
+**Recommandation de l'agent**, tirée des seules mesures : garder BuildKit. Elle concorde avec celle de la session. Ce qui la renverserait, selon lui :
+1. une mesure montrant que `privileged` expose dans l'invité un actif concret que buildah `chroot` non privilégié ferme ;
+2. buildah `oci` qui construit sans `privileged` ;
+3. BuildKit en root non privilégié qui construit (aucun changement d'outil ni d'image) ;
+4. côté `chroot` : signal et IPC vers le constructeur inoffensifs, sonde réseau dans la construction, et digest stable vu par Zot et Chains d'un pod à l'autre.
