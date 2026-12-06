@@ -114,3 +114,33 @@ Lancer `signer` puis `bundles`. Cela couvre :
 - **ni cluster, ni ssh, ni pod**.
 
 Le script sera écrit après l'accord, commité, relu par le conseiller, puis `sec` et `repetition` seront joués d'abord, avec arrêt fermé avant toute signature.
+
+## Accord et passage
+
+- Question posée le 05/12 à 23:25:21Z (heure de l'appel, lue dans le journal de la session) après la relecture du conseiller (après `4a5ea1ef`). Réponse : « **Signer et pousser (Reco.)** », **2026-12-06T16:34:05Z** (heure lue dans le journal de la session).
+- Script `c3-pipelines.sh` écrit après l'accord (`423d6731`), relu par le conseiller, retouché (`cb47260d` : arrêt fermé avant les poussées si une mesure a compté un écart).
+- Passages du 06/12, un seul chacun : `sec` (fin 16:40:55Z), `repetition` (fin 16:41:02Z), `signer` (16:41:06Z à 16:41:08Z), `bundles` (fin 16:41:32Z). Heures lues dans les journaux `c3-pipelines-<étape>.log`.
+
+## Résultats (passage du 06/12)
+
+**0 écart, aucun écart d'accord.** Ni cluster, ni ssh, ni pod.
+
+- **`sec`** : C3-1 à C3-7 conformes. Seuls les chemins prédits diffèrent (`spec.tasks.0` et `spec.tasks.2` pour `builder-sbuild`, `spec.tasks.0` pour la fermeture) ; structures égales (149 et 71 chemins) ; `4dac0609` et `ee7e49ac` absents des rendus ; épingles de `preparer-builder`, `publier-image` et `publier-fermeture` inchangées. Le Zot jetable redonne `271dbb2f` et `83169ee0` pour les pipelines actuelles, `0af5fd86` et `4a50d537` pour les tâches de C2. Les nouvelles tâches sont hors de la liste revue, comme prévu avant C4.
+- **`repetition`** : conforme sur la paire actuelle, 0 écart (comparaisons stricte et des pipelines égales, copie qui ré-épingle `0af5fd86` refusée, deux poussées au même digest).
+- **`signer`** : C3-8, les deux tâches de C2 sont servies par le vrai Zot à leur digest (lecture anonyme). Deux signatures neuves (16:41:07Z). Chaque signature est acceptée ; la copie qui ré-épingle `4dac0609` est refusée. Contenu signé = rendu, **par la norme des pipelines et par la comparaison stricte** : `tkn pipeline sign` n'a rien ajouté. Fichiers écrits sous `pipelines/`, commités avant les poussées (`517c0ee5`) :
+  - `pipelines/builder-sbuild.signee.yaml`, sha256 `1daea008…` ;
+  - `pipelines/prefetch-deb-sample-app.signee.yaml`, sha256 `06304bd0…`.
+- **`bundles`** :
+  - C3-15 : étiquettes `16` absentes avant ; `07d` sur `271dbb2f` et `83169ee0`.
+  - C3-16 : quatre poussées par `poc-ecriture`, chacune égale au digest prédit : **`tekton/pipelines/builder-sbuild@sha256:4e91e6d9…`** et **`tekton/pipelines/prefetch-deb-sample-app@sha256:5cdee245…`**, étiquette `16`. Authentification effacée.
+  - C3-17 : étiquettes `16` relues en anonyme ; `07d` inchangées ; anciens digests toujours servis.
+  - C3-18 : catalogue de 162 dépôts avant et après, aucun nouveau ni disparu.
+  - C3-19 : lignes d'audit de Zot qui citent les deux dépôts, de 0 à 9 (Loki, compte seulement).
+  - C3-20 : disque 0,7482 avant et après les poussées.
+  - C3-21 : `taches.yml` et `rejeu-bloc.sh` inchangés.
+
+**Constat sur le disque de sc-stockage** (relevé, sans prédiction) : 0,7324 après C1, 0,7336 après C2 (05/12, 23:09Z), **0,7482** avant C3 (06/12, 16:41Z). La hausse de 1,46 point en 17 h 32 min ne vient pas de C3 (avant = après). **Sa cause n'est pas lue.** L'alerte `DisqueStockagePlein` est à 0,8. C6 et R écriront dans Zot.
+
+**Limites** : la première exécution des nouvelles pipelines sera C6 (fermeture), puis R (builder) ; l'admission par le webhook de Tekton n'a pas été rejouée. Les pipelines épinglent des tâches hors de la liste revue jusqu'à C4.
+
+**Temps** : deux segments, la pause entre la question et la réponse (17 h 8 min 44 s) étant exclue. Préparation, de 23:18:35Z à 23:25:21Z (05/12), 6 min 46 s ; passage, de 16:34:05Z à 16:41:32Z (06/12), 7 min 27 s. **C3 : 14 min 13 s.** Le dossier de travail `~/.cache/supply-chain-poc/16/c3` est effacé après ce relevé.

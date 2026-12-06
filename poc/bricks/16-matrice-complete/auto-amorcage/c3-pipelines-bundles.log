@@ -1,0 +1,120 @@
+# c3-pipelines.sh bundles, 2026-12-06T16:41:27Z, HEAD 517c0ee5
+accord du propriétaire, recopié : « Signer et pousser (Reco.), 2026-12-06T16:34:05Z »
+## valeurs lues dans les fichiers
+  yq (https://github.com/mikefarah/yq/) version v4.54.3 ; Client version: 0.46.2 ; crane 0.20.6
+OK   prefetch-deb : une ligne dans la table F_TACHES du rejeu : 1
+OK   prefetch-deb : une ligne BUNDLE POUSSÉ dans c2-taches-bundles.log : 1
+  prefetch-deb : ancien 4dac0609a5d1…, nouveau 0af5fd864126…
+OK   C3-7 prefetch-deb : ancien bundle dans la liste revue : oui
+OK   C3-7 prefetch-deb : nouveau bundle hors de la liste revue (attendu avant C4) : non
+OK   construire-builder : une ligne dans la table F_TACHES du rejeu : 1
+OK   construire-builder : une ligne BUNDLE POUSSÉ dans c2-taches-bundles.log : 1
+  construire-builder : ancien ee7e49ac8740…, nouveau 4a50d53749f5…
+OK   C3-7 construire-builder : ancien bundle dans la liste revue : oui
+OK   C3-7 construire-builder : nouveau bundle hors de la liste revue (attendu avant C4) : non
+OK   builder-sbuild : une ligne F_PIPE_BUILDER dans le rejeu : 1
+OK   builder-sbuild : ligne de F_PIPE_BUILDER : 1
+  builder-sbuild : source 07d-deb-go126/builder/builder-sbuild.signee.yaml, sha256 afa2bf5e1a24…, bundle 271dbb2fe442…
+OK   prefetch-deb-sample-app : une ligne F_PIPE_FERMETURE dans le rejeu : 1
+OK   prefetch-deb-sample-app : ligne de F_PIPE_FERMETURE : 1
+  prefetch-deb-sample-app : source 07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml, sha256 1e02bc0b44de…, bundle 83169ee012df…
+## builder-sbuild
+OK   C3-1 sha256 de la source (F_PIPE_BUILDER) : afa2bf5e1a2469fa770b8c7dbf8624f689488edf3dedcfcae566fa5bfee31145
+OK   C3-1 signature actuelle vérifiée par la clé publique : acceptée
+OK   C3-2 tâche prefetch : épingle de la source = ancien bundle (F_TACHES) : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   tâche prefetch : épingle du rendu : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   C3-4 occurrences de la nouvelle référence prefetch-deb : 1
+OK   C3-2 tâche construire : épingle de la source = ancien bundle (F_TACHES) : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   tâche construire : épingle du rendu : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+OK   C3-4 occurrences de la nouvelle référence construire-builder : 1
+OK   C3-4 tâche preparer : épingle inchangée : sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   C3-4 tâche publier : épingle inchangée : sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   rendu : annotations restantes : 0
+OK   C3-3 chemins qui diffèrent entre source et rendu : spec.tasks.0.taskRef.params.0.value spec.tasks.2.taskRef.params.0.value
+OK   C3-3 structure (ensemble des chemins, sha256 de la liste triée) égale : 55217696f489488a
+     149 chemins de chaque côté
+OK   C3-4 occurrences de 4dac0609 dans le rendu : 0
+OK   C3-4 occurrences de ee7e49ac dans le rendu : 0
+rendu builder-sbuild : 508 lignes, sha256 569070e2c2a0cc944981703b6848105feb0edcbac058a70ce76c8916d35b0b7e
+## prefetch-deb-sample-app
+OK   C3-1 sha256 de la source (F_PIPE_FERMETURE) : 1e02bc0b44de1faad476bd8f1863291cb8e50c710027e21b573699da6f6a4b1f
+OK   C3-1 signature actuelle vérifiée par la clé publique : acceptée
+OK   C3-2 tâche prefetch : épingle de la source = ancien bundle (F_TACHES) : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+OK   tâche prefetch : épingle du rendu : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   C3-4 occurrences de la nouvelle référence prefetch-deb : 1
+OK   C3-4 tâche publier : épingle inchangée : sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   rendu : annotations restantes : 0
+OK   C3-3 chemins qui diffèrent entre source et rendu : spec.tasks.0.taskRef.params.0.value
+OK   C3-3 structure (ensemble des chemins, sha256 de la liste triée) égale : cbadecc981671bf6
+     71 chemins de chaque côté
+OK   C3-4 occurrences de 4dac0609 dans le rendu : 0
+OK   C3-4 occurrences de ee7e49ac dans le rendu : 0
+rendu prefetch-deb-sample-app : 212 lignes, sha256 8bdafbebafdc94282f79b749586aaed8d4f012d4c630f5b4c11634f87618b7e8
+OK   C3-14 journal de signer : suivi et égal à HEAD
+OK   C3-14 builder-sbuild : fichier signé : suivi et égal à HEAD
+OK   C3-10 builder-sbuild : signature vérifiée par la clé publique : acceptée
+OK   C3-6 occurrences de 0af5fd86 à remplacer : au moins une
+OK   C3-6 la copie altérée diffère : oui
+OK   C3-10 builder-sbuild : copie qui ré-épingle prefetch-deb 4dac0609 : refusée
+OK   C3-11 builder-sbuild : contenu signé = rendu (norme des pipelines) : égal
+OK   C3-11 builder-sbuild : structure du signé = structure du rendu (norme des pipelines) : 3682487f6bf09d89
+OK   C3-11 builder-sbuild : contenu signé et source, chemins qui diffèrent (norme des pipelines) : spec.tasks.0.taskRef.params.0.value spec.tasks.2.taskRef.params.0.value
+OK   C3-11 builder-sbuild : contenu signé = rendu (comparaison stricte) : égal
+OK   C3-11 builder-sbuild : structure du signé = structure du rendu (stricte) : 55217696f489488a
+OK   C3-11 builder-sbuild : contenu signé et source, chemins qui diffèrent (stricte) : spec.tasks.0.taskRef.params.0.value spec.tasks.2.taskRef.params.0.value
+OK   C3-14 builder-sbuild : digest prédit lu dans le journal de signer : 1
+OK   C3-14 prefetch-deb-sample-app : fichier signé : suivi et égal à HEAD
+OK   C3-10 prefetch-deb-sample-app : signature vérifiée par la clé publique : acceptée
+OK   C3-6 occurrences de 0af5fd86 à remplacer : au moins une
+OK   C3-6 la copie altérée diffère : oui
+OK   C3-10 prefetch-deb-sample-app : copie qui ré-épingle prefetch-deb 4dac0609 : refusée
+OK   C3-11 prefetch-deb-sample-app : contenu signé = rendu (norme des pipelines) : égal
+OK   C3-11 prefetch-deb-sample-app : structure du signé = structure du rendu (norme des pipelines) : bc1bfafc9ab362c7
+OK   C3-11 prefetch-deb-sample-app : contenu signé et source, chemins qui diffèrent (norme des pipelines) : spec.tasks.0.taskRef.params.0.value
+OK   C3-11 prefetch-deb-sample-app : contenu signé = rendu (comparaison stricte) : égal
+OK   C3-11 prefetch-deb-sample-app : structure du signé = structure du rendu (stricte) : cbadecc981671bf6
+OK   C3-11 prefetch-deb-sample-app : contenu signé et source, chemins qui diffèrent (stricte) : spec.tasks.0.taskRef.params.0.value
+OK   C3-14 prefetch-deb-sample-app : digest prédit lu dans le journal de signer : 1
+Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris, décalage de l'époque 0 : +01:00)
+OK   C3-5 builder-sbuild : bundle du fichier signé actuel : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+OK   C3-5 prefetch-deb-sample-app : bundle du fichier signé actuel : sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+OK   C3-2 prefetch-deb : bundle de taches/prefetch-deb.signee.yaml (C2) = BUNDLE POUSSÉ : sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   C3-2 construire-builder : bundle de taches/construire-builder.signee.yaml (C2) = BUNDLE POUSSÉ : sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+OK   C3-14 builder-sbuild : digest recalculé dans le Zot jetable = digest prédit : sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+OK   C3-14 prefetch-deb-sample-app : digest recalculé dans le Zot jetable = digest prédit : sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f
+Zot jetable arrêté et effacé
+## avant les poussées (lectures anonymes de Zot, Grafana)
+C3-15 tekton/pipelines/builder-sbuild:16 avant : absent
+OK   C3-15 (avant) tekton/pipelines/builder-sbuild:07d : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+C3-15 tekton/pipelines/prefetch-deb-sample-app:16 avant : absent
+OK   C3-15 (avant) tekton/pipelines/prefetch-deb-sample-app:07d : sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+dépôts au catalogue : 162
+OK   C3-18 (avant) tekton/pipelines/builder-sbuild au catalogue : 1
+OK   C3-18 (avant) tekton/pipelines/prefetch-deb-sample-app au catalogue : 1
+C3-19 lignes d'audit qui citent les deux dépôts, avant : 0
+C3-20 disque avant : /=0.7482 (après C2 : /=0.7336, relevé sans prédiction)
+## poussées par poc-ecriture (TZ=Europe/Paris)
+OK   C3-16 builder-sbuild : première poussée, digest égal au digest prédit (arrêt fermé sinon) : sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+OK   C3-16 builder-sbuild : seconde poussée, même digest : sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+BUNDLE POUSSÉ builder-sbuild : sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+OK   C3-16 prefetch-deb-sample-app : première poussée, digest égal au digest prédit (arrêt fermé sinon) : sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f
+OK   C3-16 prefetch-deb-sample-app : seconde poussée, même digest : sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f
+BUNDLE POUSSÉ prefetch-deb-sample-app : sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f
+OK   authentification effacée : 0
+## après
+OK   C3-17 tekton/pipelines/builder-sbuild:16 (anonyme) : sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+OK   C3-17 tekton/pipelines/builder-sbuild:07d inchangée : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+OK   C3-17 tekton/pipelines/builder-sbuild@271dbb2fe442… servi : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+OK   C3-17 tekton/pipelines/prefetch-deb-sample-app:16 (anonyme) : sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f
+OK   C3-17 tekton/pipelines/prefetch-deb-sample-app:07d inchangée : sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+OK   C3-17 tekton/pipelines/prefetch-deb-sample-app@83169ee012df… servi : sha256:83169ee012df81be880fbd82437f57362c5689b00cd515f2cbcf7fd0ae4580bd
+OK   C3-18 catalogue après non vide : oui
+OK   C3-18 dépôts nouveaux au catalogue : 0
+OK   C3-18 dépôts disparus du catalogue : 0
+C3-19 lignes d'audit qui citent les deux dépôts, après : 9
+OK   C3-19 audit en hausse : hausse
+C3-20 disque après : /=0.7482
+OK   C3-20 écart du disque au plus 0,001 (par point) : oui
+OK   C3-21 taches.yml et rejeu-bloc.sh inchangés (git diff) : inchangés
+écarts : 0
+# fin de l'étape bundles : 2026-12-06T16:41:32Z

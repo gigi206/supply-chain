@@ -74,3 +74,10 @@ auto-amorçage C2 résultats	2026-12-05T23:10:07Z	c2-predictions.md, estimation 
 auto-amorçage C2 retouche	2026-12-05T23:12:09Z	après la relecture du conseiller (après 4edef4de) : lignes des deux pods dans Loki relevées par Grafana (3 et 3, à 23:11:58Z), hausse du disque entre C1 et C2 sans cause lue, heure de fin de bundles lue sur le fichier
 auto-amorçage C3 préparation	2026-12-05T23:18:35Z	début : « Continue » du propriétaire (heure lue dans le journal de la session) ; lectures locales, conseiller avant l'écriture
 auto-amorçage C3 prédictions écrites	2026-12-05T23:22:40Z	c3-predictions.md : deux pipelines rendues depuis les fichiers signés en service, trois épingles changées, un seul envoi (signatures, bundles), ni cluster ni ssh
+auto-amorçage C3 question	2026-12-05T23:25:21Z	question posée (heure de l'appel, journal de la session) après la relecture du conseiller (après 4a5ea1ef) ; pause exclue du temps jusqu'à la réponse
+auto-amorçage C3 réponse	2026-12-06T16:34:05Z	« Signer et pousser (Reco.) » (heure lue dans le journal de la session) ; pause de 17 h 8 min 44 s exclue
+auto-amorçage C3 sec	2026-12-06T16:40:55Z	c3-pipelines.sh sec, HEAD cb47260d (ligne de fin) : C3-1 à C3-7 conformes
+auto-amorçage C3 repetition	2026-12-06T16:41:02Z	c3-pipelines.sh repetition (ligne de fin) : conforme, 0 écart
+auto-amorçage C3 signer	2026-12-06T16:41:08Z	c3-pipelines.sh signer, de 16:41:06Z (en-tête) à 16:41:08Z (ligne de fin) : deux signatures, 0 écart, bundles prédits 4e91e6d9 et 5cdee245
+auto-amorçage C3 bundles	2026-12-06T16:41:32Z	c3-pipelines.sh bundles, HEAD 517c0ee5 (ligne de fin), 0 écart : builder-sbuild 4e91e6d9 et prefetch-deb-sample-app 5cdee245 sous l'étiquette 16, 07d inchangées, catalogue 162, audit 0 puis 9, disque 0,7482 (0,7336 après C2)
+auto-amorçage C3 résultats	2026-12-06T16:42:18Z	c3-predictions.md, estimation (C3 14 min 13 s en deux segments, cumul 3 h 6 min 30 s), c-cadrage, q-amorce-trixie, docs/03 ligne 41, README de la 16 ; suivant C6 à sec
