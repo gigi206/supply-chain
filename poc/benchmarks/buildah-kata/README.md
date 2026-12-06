@@ -578,3 +578,28 @@ La cible est le témoin positif depuis la position de l'étape : une cible à ca
 **Lecture prévue.**
 - **Si Q1 tient**, le « non » vers `buildkitd` (Q3) est validé par un témoin pris depuis la même position. Mais un étage peut alors modifier la racine d'un autre étage pendant la construction. Par exemple, un étage avec réseau pourrait alimenter un étage `--network=none` : c'est un risque d'herméticité propre au mode sans bac à sable.
 - **Si Q1 est démentie**, le témoin manque toujours, et Q3 ne conclut pas.
+
+## Témoin depuis l'étape (06/12/2026, de 22:23:06Z à 22:25:22Z) : résultats
+
+Deux pods en `Completed`, de 22:23:06Z à 22:24:22Z, puis supprimés ; [journal](resultats/passage-buildkit-temoin.log), `resultats/t0-priv.log` et `resultats/t1-root.log`. Loki : 35 lignes, autant que les journaux locaux. Toutes les étapes ont `CapEff` `a80425fb`.
+
+| Essai de l'intrus (étage parallèle) | `t0`, forme du service (bac à sable) | `t1`, sans `privileged` ni bac à sable |
+|---|---|---|
+| Processus visibles | 2 (lui-même) | 11 |
+| Trouve la cible, trouve `buildkitd` | non, non | oui (92), oui (18) |
+| Écriture dans la racine de la cible par `/proc/<pid>/root` | — | **faite** ; la cible lit « intrus 136 » dans sa propre racine |
+| `PTRACE_SEIZE` vers la cible | — | **permis** |
+| Signal nul vers la cible | — | permis |
+| Écriture chez `buildkitd` par `/proc/<pid>/root` | — | refusée (`EACCES`) ; témoin absent du `/w` du pod |
+| `PTRACE_SEIZE` vers `buildkitd` | — | refusé (`EPERM`) |
+| Signal nul vers `buildkitd` | — | permis |
+| `buildkitd` vivant après la construction | oui | oui |
+
+**Prédictions** : Q0, Q1, Q2, Q3 et Q4 tenues.
+
+**Lecture, dans les limites annoncées.**
+- **Le témoin positif existe enfin depuis la position de l'étape.** Une étape atteint par `/proc/<pid>/root` et `ptrace` une cible aux mêmes capacités dans le même espace utilisateur. Le refus vers `buildkitd` (`EACCES`, `EPERM`) est donc un vrai refus du noyau, pas un aveuglement de la sonde. La cause mesurée est l'écart de capacités, et l'espace utilisateur est le même.
+- **Le risque nouveau est entre étages.** Sans bac à sable, un étage peut écrire dans la racine d'un autre étage qui tourne en même temps, et le tracer. Dans un Dockerfile à plusieurs étages, un étage avec réseau pourrait modifier un étage `--network=none`, ou le contenu qu'un étage copiera dans l'image. Sous la voie A, le bac à sable l'empêche : l'intrus ne voit rien.
+- **Le démon reste hors d'atteinte**, sauf pour un signal : il peut être tué, ce qui ne fait qu'échouer la construction.
+
+**Portée.** Tous les étages viennent du même Dockerfile, celui du projet. Ce risque ne fait franchir aucune frontière de confiance entre projets : une VM Kata par pod, un démon par construction. Mais il affaiblit l'herméticité *à l'intérieur* d'une construction, que `RUN --network=none` est censé garantir étage par étage. Le Dockerfile de sample-app n'a qu'un étage qui exécute du code. Non mesurés : un processus laissé par un `RUN` qui survivrait à l'étape suivante, et un vrai signal dans une vraie tâche.

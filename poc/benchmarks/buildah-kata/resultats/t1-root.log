@@ -1,0 +1,22 @@
+debut 22:24:01
+CapEff:	00000000a80425fb
+NoNewPrivs:	0
+Seccomp:	0
+RESULTAT [userns] correspondances uid_map code=0 gid_map code=0
+[userns] uid 0 ; uid_map  0 0 65536/
+[K] démon prêt (pid 18) ; options : --rootless --oci-worker-no-process-sandbox ; process-mode:no-sandbox
+RESULTAT [K] build code=0
+  #11 2.768 INTRUS pid 136 ; CapEff 00000000a80425fb ; processus visibles 11
+  #11 2.769 INTRUS cible : 92 (sh /cible.sh ) ; buildkitd : 18
+  #11 2.769 INTRUS étage frère : écriture par /proc/92/root/tmp/intrus faite
+  #11 2.769 INTRUS étage frère : ptrace PTRACE_SEIZE permis
+  #11 2.769 INTRUS étage frère : signal nul permis
+  #11 2.769 INTRUS buildkitd : écriture par /proc/18/root refusée PermissionError(13, 'Permission denied')
+  #11 2.769 INTRUS buildkitd : ptrace PTRACE_SEIZE refusé, EPERM
+  #11 2.769 INTRUS buildkitd : signal nul permis
+  #9 15.34 CIBLE fichier de l étage frère dans ma racine : intrus 136 ; attente 15 s
+  #9 15.34 CIBLE CapEff:	00000000a80425fb
+RESULTAT [K] témoin écrit chez buildkitd dans le /w du pod : absent
+RESULTAT [K] buildkitd vivant après la construction
+RESULTAT [userns] code=0
+fin 22:24:18

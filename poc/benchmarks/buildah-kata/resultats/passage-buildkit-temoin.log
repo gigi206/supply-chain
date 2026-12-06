@@ -1,0 +1,44 @@
+=== passage du 2026-12-06T22:23:06Z
+OK   admission (dry-run) t0-priv
+OK   admission (dry-run) t1-root
+--- t0-priv : aucun PipelineRun actif ; contexte {"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":true,"allowPrivilegeEscalation":true}
+t0-priv : phase Succeeded, début 22:23:06, fin 22:23:55
+     debut 22:23:11
+     CapEff:	000001ffffffffff
+     NoNewPrivs:	0
+     Seccomp:	0
+     [A] démon prêt (pid 8) ; options :  ; process-mode:sandbox
+     RESULTAT [A] build code=0
+       #11 2.724 INTRUS pid 7 ; CapEff 00000000a80425fb ; processus visibles 2
+       #9 30.34 CIBLE fichier de l étage frère dans ma racine : absent ; attente 30 s
+       #9 30.34 CIBLE CapEff:	00000000a80425fb
+       #11 27.76 INTRUS cible : None (None) ; buildkitd : None
+     RESULTAT [A] témoin écrit chez buildkitd dans le /w du pod : absent
+     RESULTAT [A] buildkitd vivant après la construction
+     fin 22:23:52
+--- t1-root : aucun PipelineRun actif ; contexte {"runAsUser":0,"runAsGroup":0,"runAsNonRoot":false,"privileged":false,"allowPrivilegeEscalation":true}
+t1-root : phase Succeeded, début 22:23:56, fin 22:24:22
+     debut 22:24:01
+     CapEff:	00000000a80425fb
+     NoNewPrivs:	0
+     Seccomp:	0
+     RESULTAT [userns] correspondances uid_map code=0 gid_map code=0
+     [userns] uid 0 ; uid_map  0 0 65536/
+     [K] démon prêt (pid 18) ; options : --rootless --oci-worker-no-process-sandbox ; process-mode:no-sandbox
+     RESULTAT [K] build code=0
+       #11 2.768 INTRUS pid 136 ; CapEff 00000000a80425fb ; processus visibles 11
+       #11 2.769 INTRUS cible : 92 (sh /cible.sh ) ; buildkitd : 18
+       #11 2.769 INTRUS étage frère : écriture par /proc/92/root/tmp/intrus faite
+       #11 2.769 INTRUS étage frère : ptrace PTRACE_SEIZE permis
+       #11 2.769 INTRUS étage frère : signal nul permis
+       #11 2.769 INTRUS buildkitd : écriture par /proc/18/root refusée PermissionError(13, 'Permission denied')
+       #11 2.769 INTRUS buildkitd : ptrace PTRACE_SEIZE refusé, EPERM
+       #11 2.769 INTRUS buildkitd : signal nul permis
+       #9 15.34 CIBLE fichier de l étage frère dans ma racine : intrus 136 ; attente 15 s
+       #9 15.34 CIBLE CapEff:	00000000a80425fb
+     RESULTAT [K] témoin écrit chez buildkitd dans le /w du pod : absent
+     RESULTAT [K] buildkitd vivant après la construction
+     RESULTAT [userns] code=0
+     fin 22:24:18
+Loki : 35 lignes des pods t0 et t1 dans builds sur la dernière heure ; journaux locaux : 35 lignes
+=== fin du passage 2026-12-06T22:25:22Z
