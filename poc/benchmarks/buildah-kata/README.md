@@ -199,3 +199,35 @@ Pour chacune sont relevés le digest du manifeste, la configuration et le binair
 - **Référence.** L'image `builds/sample-app@f5e6bcb0` est tirée de Zot par l'init `entrees` et analysée de la même façon : la comparaison du binaire avec la voie A est directe, et non tirée d'une constante.
 - **Défaut possible du banc.** Que `container-image://localhost/…` se résolve depuis le stockage local avec `--pull=never` n'est pas vérifié. Un échec de D sur la résolution de `builder` serait un défaut du banc, pas un résultat.
 - **Portée de E4.** U1 et U2 partagent un pod, une VM et un stockage : « reproductible dans un même pod », pas d'un pod à l'autre.
+
+## sample-app (06/12/2026, de 20:36:06Z à 20:39:03Z) : résultats
+
+Pod `s1-root` en `Completed` (init `sources` et `entrees`, puis `essai`), de 20:36:06Z à 20:38:03Z, puis supprimé ; [journal](resultats/passage-sample-app.log), `resultats/s1-root.log`. Loki : 52 lignes du pod, autant que le journal local. Contexte : root, `CapEff` `a80425fb` (défaut de containerd), `privileged: false`, `Seccomp` 0. Les init ont relu l'arbre `30e808ff` du commit et l'image de build `8c11e856` ; elle a été rechargée depuis le layout OCI avec le même digest. Options `--source-date-epoch 0 --rewrite-timestamp` présentes. Espace de `/w` : 311 Mo au plus sur 2989.
+
+| Image | Manifeste | Configuration | Couche | Binaire |
+|---|---|---|---|---|
+| Référence, BuildKit en pod privilégié (voie A, Zot) | `f5e6bcb0` | `b2ebfe8d` | `3b169908` | `56f3cd7d` |
+| D : `chroot`, réseau du pod | `75df84af` | `c9208b1c` | `de6eb587` | `56f3cd7d` |
+| U1 : `chroot`, userns, `unshare --net` | `75df84af` | `c9208b1c` | `de6eb587` | `56f3cd7d` |
+| U2 : idem, deuxième construction | `75df84af` | `c9208b1c` | `de6eb587` | `56f3cd7d` |
+
+Les quatre images ont une seule couche gzip, `created` à 1970-01-01, `User` 65532:65532, `Entrypoint` `/sample-app`, et un historique de 3 entrées. Dans l'espace utilisateur, la connexion vers Zot est « ouverte » sans `unshare --net` et « fermée » avec. Durées : D 31 s, U1 26 s, U2 25 s.
+
+**Prédictions**
+- E1 tenue (les deux init réussissent).
+- E2 tenue (D, U1 et U2 construisent ; U1 et U2 sous `unshare --net`, réseau fermé mesuré dans le même espace).
+- **E3 tenue** : le binaire est `56f3cd7d` dans les trois images, égal à celui extrait de `f5e6bcb0` dans le même pod. C'est la même compilation que la voie A.
+- **E4 tenue** : U1 et U2 donnent le même manifeste `75df84af`, reproductible dans un même pod.
+- E5 tenue : l'image diffère de `f5e6bcb0`, par la couche (`de6eb587` contre `3b169908`, même binaire : écart dans l'archive) et par la configuration.
+- E6 tenue (confiance faible) : D donne le même manifeste que U1 et U2. Ni l'espace utilisateur ni le réseau du pod ne changent l'image.
+
+**Lecture.** sample-app réelle, avec ses entrées en service et le Dockerfile signé non modifié, se construit sous Kata en root **sans `privileged` ni capacité ajoutée**, hors réseau (forme de Konflux), de façon reproductible dans un même pod, avec le binaire de la voie A au bit près. L'image n'est pas celle de la voie A : la couche diffère alors que le binaire est le même. Ce que l'écart contient (en-têtes, propriétaires, ordre de l'archive) n'est pas lu.
+
+**Ce qui n'est pas établi**
+- reproductibilité d'un pod ou d'un nœud à l'autre ;
+- passage par une tâche Tekton signée, provenance de Chains, porte et admission en service ;
+- effet sur le rejeu (brique 10), qui attend `f5e6bcb0` ;
+- confinement de l'étape sous `chroot` (PID, capacités, espace utilisateur de l'étape non mesurés ; seul le réseau l'est) ;
+- verdict de podman au doc 04 (« À surveiller »).
+
+Les pods privilégiés restent nécessaires pour deb et rpm. C'est une piste chiffrable, pas une adoption : la voie A ne change pas.
