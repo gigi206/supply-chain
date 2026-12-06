@@ -1,0 +1,24 @@
+### sources
+git version 2.52.0 ; commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77
+### entrees
+fermeture : 7 fichiers ; web/dist : 2 fichiers ; image de build en layout OCI : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+### essai
+debut 21:28:53
+CapEff:	00000000a80425fb
+NoNewPrivs:	0
+Seccomp:	0
+buildkitd github.com/moby/buildkit v0.34.1 f5b59a1f2fb25a0cb7072c398cab9aed7835da4e
+Dockerfile : d56985c19fe26f361b824ac7de71b88590310356fcbba0bc4842323c200b0619 (attendu d56985c19fe26f361b824ac7de71b88590310356fcbba0bc4842323c200b0619)
+entrees : 14 fichiers de source, 7 de fermeture ; espace /w 76 Mo
+référence (BuildKit, voie A, Zot) :
+RESULTAT image manifeste=sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 configuration=sha256:b2ebfe8d7a141da5bb39ab29c61e9f9397786beff5ba024ded6c8eff4642a6cf couches=sha256:3b169908b239b9e2cafd4ca98ffd4a55b15d9aaac210b7bab1144fcb26f7d9c1 binaire=56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2
+RESULTAT [userns] correspondances uid_map code=0 gid_map code=0
+[userns] uid 0 ; uid_map  0 0 65536/ ; ns user=4026532298 pid=4026532296 mnt=4026532300 net=4026531833
+[K1] démon prêt ; options : --rootless --oci-worker-no-process-sandbox ; process-mode:no-sandbox
+RESULTAT build K1 code=0 en 28 s ; racine de BuildKit 1124 Mo
+RESULTAT image manifeste=sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 configuration=sha256:b2ebfe8d7a141da5bb39ab29c61e9f9397786beff5ba024ded6c8eff4642a6cf couches=sha256:3b169908b239b9e2cafd4ca98ffd4a55b15d9aaac210b7bab1144fcb26f7d9c1 binaire=56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2
+[K2] démon prêt ; options : --rootless --oci-worker-no-process-sandbox ; process-mode:no-sandbox
+RESULTAT build K2 code=0 en 20 s ; racine de BuildKit 1124 Mo
+RESULTAT image manifeste=sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 configuration=sha256:b2ebfe8d7a141da5bb39ab29c61e9f9397786beff5ba024ded6c8eff4642a6cf couches=sha256:3b169908b239b9e2cafd4ca98ffd4a55b15d9aaac210b7bab1144fcb26f7d9c1 binaire=56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2
+RESULTAT [userns] code=0
+fin 21:29:46

@@ -448,3 +448,27 @@ La référence `f5e6bcb0` est tirée de Zot et analysée dans chaque pod.
 - **Si M4 tient**, retirer `privileged` des constructions d'images ne change ni l'outil, ni l'image, ni le digest : le rejeu et les signatures sont intacts.
 - **Si M4 est démentie avec le même binaire**, l'écart est dans l'archive, comme pour buildah.
 - **Dans les deux cas**, le confinement de l'étape sans bac à sable reste à mesurer.
+
+## sample-app par BuildKit sans privilège (06/12/2026, de 21:28:04Z à 21:30:48Z) : résultats
+
+Deux pods en `Completed`, de 21:28:04Z à 21:29:48Z, puis supprimés ; [journal](resultats/passage-buildkit-sample-app.log), `resultats/b0-privilegie.log` et `resultats/b1-root.log`. Loki : 36 lignes, autant que les journaux locaux. Les init ont relu l'arbre `30e808ff` et l'image de build `8c11e856` ; Dockerfile `d56985c1` vérifié dans les deux pods.
+
+| Construction | Pod | Mode | Durée | Manifeste | Configuration | Couche | Binaire |
+|---|---|---|---|---|---|---|---|
+| Référence (Zot, TaskRun du 01/12) | — | — | — | `f5e6bcb0` | `b2ebfe8d` | `3b169908` | `56f3cd7d` |
+| A | `b0` privilégié | sandbox (forme du service) | 27 s | `f5e6bcb0` | `b2ebfe8d` | `3b169908` | `56f3cd7d` |
+| K1 | `b1` root sans privilège, userns `0 0 65536`, `--rootless` | no-sandbox | 28 s | `f5e6bcb0` | `b2ebfe8d` | `3b169908` | `56f3cd7d` |
+| K2 | idem | no-sandbox | 20 s | `f5e6bcb0` | `b2ebfe8d` | `3b169908` | `56f3cd7d` |
+
+`b1` : `CapEff` `a80425fb` (défaut de containerd), `privileged: false`. Racine de BuildKit : 1124 Mo dans chaque construction, comme les 1,1 Go relevés dans la 08.
+
+**Prédictions** : M1, M2, M3 et **M4 tenues**. Dans un pod root sans `privileged` ni capacité ajoutée, BuildKit reconstruit l'image en service **au bit près** (`f5e6bcb0`), deux fois de suite.
+
+**Lecture, dans les limites annoncées.** Retirer `privileged` des constructions d'images est possible sans changer d'outil, d'image d'outils, d'image produite ni de digest. Le rejeu (brique 10) et les signatures existantes ne sont pas touchés.
+
+Le prix est connu sans être mesuré : l'étape tourne sans le bac à sable des processus de BuildKit. Restent à établir :
+- le confinement de l'étape dans cette forme (espaces de noms, visibilité et signal vers le démon, sortie de la racine) ;
+- le passage par une tâche Tekton signée, puis Chains, la porte et l'admission ;
+- l'exemption Pod Security de Kata, encore nécessaire (root), et la politique réseau `construction-sans-sortie`, qui s'appliquerait à cette tâche comme à l'actuelle.
+
+C'est une piste à chiffrer, pas une adoption : la voie A ne change pas.
