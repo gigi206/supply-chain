@@ -40,9 +40,30 @@ Joué sur `6a84a049`, le 06/12 à 23:18:32Z, hôte seul (`git grep`), règles de
   l'index et les manifestes de `debian:trixie-20261104-slim` sur docker.io (`crane`, `cosign tree`), sans tirer de couche ni
   exécuter l'image. Aucun script du rejeu ne l'appelle. **Classe ajoutée après coup** : « audit clos, manifestes lus seulement ».
   Le journal garde la ligne `KO`.
-- **Commentaires en retard**, relevés par le même script : l'en-tête de `08-trust-plane/rejeu.sh` (lignes 38, 54 et 106) décrit
-  encore le bloc 06 avec « S1 amorce ». Les lignes jouées (272, 281) sont à jour. De même, le README de la 08 (ligne 2328) cite
+- **Commentaires en retard**, relevés par le même script : l'en-tête de `08-trust-plane/rejeu.sh` (lignes 38 et 106) décrit
+  encore le bloc 06 avec « S1 amorce » (la ligne 54, relevée aussi, décrit le bloc de la 05 : amorce Rocky, hors sujet). Les lignes jouées (272, 281) sont à jour. De même, le README de la 08 (ligne 2328) cite
   encore `s1.sh amorce`.
+## Relevé des anciennes épingles ([`z-epingles.py`](z-epingles.py), [`z-epingles.log`](z-epingles.log))
+
+Demandé par le conseiller après `bfc39bef` : le relevé de l'amorce ne voit pas les bundles dont l'image, ou celle d'une tâche
+épinglée, est l'amorce. Quatre digests, lus dans le cadrage (lignes 28 à 30) et dans C3 (lignes 11 et 12) : `prefetch-deb@4dac0609`,
+`construire-builder@ee7e49ac`, `builder-sbuild@271dbb2f`, `prefetch-deb-sample-app@83169ee0`. Joué sur `bb72ccbd` à 23:23:17Z,
+classes écrites avant le lancement. 528 lignes dans 127 fichiers : textes et journaux (490), bancs archivés (12), scripts repris
+dont la ligne n'est lue que par une étape non jouée (8 : `06/s4b.sh`, `07d/fermeture-go.sh`, `pipeline-go.sh`, `porte-go-9.sh`),
+scripts de ce chantier (8), étapes closes `porte-go.sh` et `porte-go-4.sh` (4), fichier signé ancien `builder-sbuild` (2),
+commentaires de `taches.yml` (2). Aucun des 14 `.patch` de la 06 n'est cité par les 7 scripts du rejeu.
+
+**Deux lignes hors classe**, lues après le relevé (classes ajoutées après coup ; le journal garde la ligne `KO`) :
+- `07d/fermetures/prefetch-deb-sample-app.signee.yaml` (ligne 185) : l'ancien fichier signé de la pipeline de fermeture, qui
+  épingle `prefetch-deb@4dac0609`. Le rejeu n'emploie plus ce fichier (`F_PIPE_FERMETURE` désigne celui de C3) ; des fonctions de
+  `fermeture-go.sh` qu'il reprend en B8 (`pr_json`, `fin_pr`, `attendu`, `mesure`, `etape_pipeline`), aucune ne le cite. Il reste
+  lu par les étapes `signer` et `prealables` de `fermeture-go.sh`, non jouées, et par `14/j2-lectures.sh` (lecture de texte).
+- `08-trust-plane/politique/porte/porte_test.rego` (ligne 261) : la valeur est la nouvelle (`0af5fd86`) ; l'ancienne n'est citée
+  que par le commentaire de fin de ligne.
+
+**Non relu** : le cluster (TriggerTemplates, PipelineRuns ou objets qui épingleraient encore les anciens bundles) ; aucune
+commande `kubectl` dans ce jalon.
+
 - **Le rejeu n'exige plus l'amorce dans le cache de l'hôte** : `rejeu-entrees.sh` (06) ne la cite pas, et `etape_entree` de
   `rejeu-bloc.sh` contrôle la graine.
 
@@ -61,13 +82,15 @@ Joué sur `6a84a049`, le 06/12 à 23:18:32Z, hôte seul (`git grep`), règles de
 7. **Provenance de la graine** : après un rejeu de zéro, la clé de Chains change. Les enveloppes gardées par G1 restent signées
    par l'ancienne et reviennent sous l'étiquette `.att` du produit, à côté des nouvelles (cadrage, lignes 139 à 145 ; C1,
    ligne 80). La provenance de R nomme la graine sous `builds/builders/…` (C6, R).
-8. **Étapes closes** (10 fichiers) et `openpgp-go-4.sh` lancé seul tirent encore l'amorce : interdites après le 09/12 si
-   rejouées. `sante.sh` en lit les manifestes.
+8. **Étapes closes** qui tirent encore l'amorce si on les rejoue : `06/s1.sh`, `s2.sh`, `s5.sh`, `07d/openpgp-go.sh`,
+   `09/o2.sh`, `o4.sh` (cadrage, ligne 51) ; `09/o2-releve.sh`, `o4-releve.sh` (cadrage, ligne 52) ; `07d/builder-go.sh` et
+   `openpgp-go-4.sh` lancé seul (relevé de Z). `sante.sh` (05) n'en lit que les manifestes : il n'est pas visé par l'interdit.
 9. **Zot** : la copie de l'amorce sous `amont/library/debian` et les anciens bundles (`prefetch-deb@4dac0609`,
-   `construire-builder@ee7e49ac`, anciennes pipelines) y restent. État **non relu**, hors de ce jalon ; `06/s1.sh` (ligne 22)
-   note que Zot n'autorise pas la suppression.
+   `construire-builder@ee7e49ac`, anciennes pipelines) y restent. État **non relu**, hors de ce jalon ; un commentaire de `06/s1.sh` (ligne 22),
+   écrit le 05/11 et non remesuré, note que Zot n'autorise pas la suppression.
 10. **Banc de la 09 du rejeu** archivé, non rejoué (A6 et A7 changeraient).
 11. **R-4 d'OpenPGP** : `KO` de forme au journal (gpgv à version vide), expliqué par le `dpkg-query` de l'hôte.
+12. **Cluster non relu** : aucun objet du cluster n'a été lu en Z (pas de `kubectl`).
 
 ## ADR
 
@@ -81,12 +104,17 @@ Joué sur `6a84a049`, le 06/12 à 23:18:32Z, hôte seul (`git grep`), règles de
 ## Textes proposés (appliqués seulement après les réponses)
 
 - **Doc 04, ligne 223** : additif daté à la fin de l'additif « Amorce trixie » : auto-amorçage fait (critère tenu, V et R) ;
-  l'amorce n'a plus de rôle dans les tâches, pipelines, liste de la porte et rejeu en service ; **portée de l'interdit selon la
-  question 1**. Ligne 195 (image Debian) : renvoi à cet additif.
+  l'amorce n'a plus de rôle dans les tâches, pipelines, liste de la porte et rejeu en service. Phrase proposée, mot à mot :
+  « *Additif du <date> : auto-amorçage clos (« <réponse> », <heure>) : la graine `sbuild-debian13@627a3614` se rebâtit au bit près
+  (V, R) et remplace l'amorce dans les tâches, les pipelines, la liste de la porte, le rejeu de zéro et le second passage OpenPGP ;
+  l'interdit de la question 7 ne vise plus rien en service. Les étapes closes qui tirent l'amorce (`06/s1.sh`, `s2.sh`, `s5.sh`,
+  `07d/openpgp-go.sh`, `openpgp-go-4.sh` lancé seul, `builder-go.sh`, `09/o2.sh`, `o2-releve.sh`, `o4.sh`, `o4-releve.sh`)
+  restent interdites, par la règle de la ligne 137 (aucune image de debuerreotype pour un nouvel usage) ; réserves dans
+  `16-matrice-complete/auto-amorcage/z-cloture.md`.* » Ligne 195 (image Debian) : renvoi à cet additif.
 - **README de la 06** : additif daté : `prefetch-deb` et `construire-builder` en service ont la graine pour image (16/C2) ; S1
   `amorce` remplacée dans le rejeu par l'étape `graine`.
 - **README de la 08** : additif daté après la ligne 2328 (`s1.sh amorce` remplacé par `graine` depuis `c1342317`), en signalant
-  les commentaires en retard de `rejeu.sh` (lignes 38, 54, 106). Les commentaires de `rejeu.sh` ne sont pas modifiés : le banc du
+  les commentaires en retard de `rejeu.sh` (lignes 38 et 106). Les commentaires de `rejeu.sh` ne sont pas modifiés : le banc du
   branchement compare ce fichier à HEAD.
 - **README de la 09** : additif daté : second passage du rejeu dans la graine (OpenPGP de la 16) ; racine de signature
   génération 0 et `Check-Valid-Until` en réserves.
@@ -96,23 +124,24 @@ Joué sur `6a84a049`, le 06/12 à 23:18:32Z, hôte seul (`git grep`), règles de
 Prédictions de l'application : `docs/03` reste à 177 lignes (ligne 41 modifiée en place) ; doc 04 au même nombre de lignes
 (additifs dans les cellules) ; `make reuse` conforme ; `tools/secrets-depot.sh` sans secret ; un commit.
 
-## Question 1 : portée de l'interdit après la clôture
+## Portée de l'interdit après la clôture : pas une question
 
 La réponse à la question 7 (« Passages seuls (Reco.) », 2026-12-05T12:04:12Z) interdit, après le 09/12 et « jusqu'à la fin de
-l'auto-amorçage », les seuls passages qui tirent l'amorce. Elle ne dit pas ce qui vaut après la fin.
+l'auto-amorçage », les seuls passages qui tirent l'amorce. Elle ne dit pas ce qui vaut après la fin. Mais la ligne 137 du doc 04
+pose déjà, depuis le 04/12 : aucune image produite par debuerreotype n'est prise pour un nouvel usage. Lever l'interdit
+contredirait cette règle et « rien de Risqué » : ce n'est pas un vrai choix. Ce que devient l'« interdit levé » de
+[`estimation.md`](estimation.md) (ligne 54) : l'interdit ne mord plus sur rien en service ; les étapes closes de la réserve 8
+restent interdites.
 
-1. **Garder pour les étapes closes (Reco.)** : après la clôture, l'amorce n'a plus de rôle en service ; l'interdit reste pour les
-   10 étapes closes et `openpgp-go-4.sh` lancé seul, tant que debuerreotype est « Risqué ». C'est la règle « rien de Risqué »
-   appliquée aux scripts qui restent dans le dépôt.
-2. **Lever l'interdit** : rejouer une étape close redeviendrait permis, avec une image issue d'un projet « Risqué ». Non
-   recommandé.
+## Question : clôture du chantier
 
-## Question 2 : clôture (posée après la réponse à la question 1, dont dépend le texte du doc 04)
-
-1. **Clore avec réserves (Reco.)** : application des textes proposés, réserves 1 à 11 écrites. Le rejeu réel viendra à la
-   prochaine occasion de rejeu de zéro, sous ses propres accords.
-2. **Rejouer d'abord** : rejeu de zéro avant la clôture. Prix : le précédent a pris 2 h 39 min d'étapes de rejeu (01/12, `08-trust-plane/resultats/rejeu-go-amont-etat.md`, ligne 308), avec démontage
-   et reconstruction des VM, signatures, écritures dans Zot et perte de Loki, de Zot et des VSA ; chaque étape sous son accord.
+1. **Clore, réserves (Reco.)** : application des textes proposés (doc 04 avec la phrase ci-dessus, README des 06, 08 et 09,
+   `docs/03`, README de la 16, `q-amorce-trixie.md`, estimation, chrono), réserves 1 à 12 écrites, `make reuse`, contrôle des
+   secrets, un commit. Ni Zot, ni cluster, ni VM, ni poussée. Le rejeu réel viendra au prochain rejeu de zéro, sous ses propres
+   accords.
+2. **Rejouer d'abord** : rejeu de zéro avant la clôture. Prix : le précédent a pris 2 h 39 min d'étapes de rejeu (01/12,
+   `08-trust-plane/resultats/rejeu-go-amont-etat.md`, ligne 308), avec démontage et reconstruction des VM, signatures, écritures
+   dans Zot et perte de Loki, de Zot et des VSA ; chaque étape sous son accord.
 
 ## Temps
 

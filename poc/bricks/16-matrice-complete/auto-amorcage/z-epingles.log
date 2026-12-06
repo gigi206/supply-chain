@@ -1,0 +1,31 @@
+# z-epingles.py, 2026-12-06T23:23:17Z, bb72ccbd
+occurrences : 528 lignes, 127 fichiers
+    490 lignes,  106 fichiers : texte ou journal
+     12 lignes,    6 fichiers : banc ou lecture archivés (resultats/)
+      8 lignes,    4 fichiers : script repris, ligne lue par une étape non jouée (cadrage, lignes 47 et 48)
+         poc/bricks/06-deb-sbuild/s4b.sh
+         poc/bricks/07d-deb-go126/fermeture-go.sh
+         poc/bricks/07d-deb-go126/pipeline-go.sh
+         poc/bricks/07d-deb-go126/porte-go-9.sh
+      8 lignes,    5 fichiers : script ou fichier de ce chantier
+         poc/bricks/16-matrice-complete/auto-amorcage/c45-appliquer.sh
+         poc/bricks/16-matrice-complete/auto-amorcage/pose-banc.sh
+         poc/bricks/16-matrice-complete/auto-amorcage/pose.sh
+         poc/bricks/16-matrice-complete/auto-amorcage/z-epingles.py
+         poc/bricks/16-matrice-complete/auto-amorcage/z-releve.py
+      4 lignes,    2 fichiers : étape close de la 07d (porte-go d'une révision antérieure)
+         poc/bricks/07d-deb-go126/porte-go-4.sh
+         poc/bricks/07d-deb-go126/porte-go.sh
+      2 lignes,    1 fichiers : fichier signé ancien
+         poc/bricks/07d-deb-go126/builder/builder-sbuild.signee.yaml
+      2 lignes,    2 fichiers : HORS CLASSE
+         poc/bricks/07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml
+         poc/bricks/08-trust-plane/politique/porte/porte_test.rego
+      2 lignes,    1 fichiers : commentaire
+         poc/bricks/08-trust-plane/politique/porte/taches.yml
+KO   lignes hors classe : 2
+     poc/bricks/07d-deb-go126/fermetures/prefetch-deb-sample-app.signee.yaml:185: value: sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+     poc/bricks/08-trust-plane/politique/porte/porte_test.rego:261: _prefetch_deb := "sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a"   # C4 de la brique 16 (accord du 06/12/2026, 21:25:45 UTC) : remplace sha256:4
+OK   .patch de la 06 (14) cités par les scripts du rejeu (7) : 0
+# fin ; hors classe 2 ; .patch cités 0
+# code 1
