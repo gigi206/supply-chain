@@ -11,7 +11,7 @@ set -u
 W=$1
 if [ -e "$W" ]; then echo "ARRÊT : $W existe déjà"; exit 1; fi
 BANC=$(cd "$(dirname "$0")" && pwd)
-GO=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.26.10.linux-amd64/bin/go
+GO=${GO_BANC:-$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.26.10.linux-amd64/bin/go}
 GODIR=$(dirname "$GO")
 F=$HOME/.cache/supply-chain-argo-l3/fermetures/reel
 HI=$HOME/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/gomod/scenarios

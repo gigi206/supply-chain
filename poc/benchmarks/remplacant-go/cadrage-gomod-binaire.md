@@ -483,3 +483,27 @@ Elle complète la section 2. Les choix marqués « session » sont proposés ici
     - `konflux_mandataire.sh` attend des captures refaites par `nexus_capture.sh` avec le nouveau binaire (conteneur
       `closure-nexus` lancé par son digest) ;
     - `aretes_gestionnaires.py` : N, prédit avant le rejeu.
+
+## Seconde relecture du conseiller, vérifications et prédictions GM26 à GM28
+
+**Vérification de la porte d'avant go**, avec le binaire du rejeu 24 (`closure read`). L'affirmation de la section précédente
+venait d'une lecture ; elle est maintenant mesurée :
+- `gomod_workspaces` : motifs « required by go.mod, no archive digest in go.sum » pour go-spew v1.1.1 et yaml.v3 v3.0.1 ;
+- go-oras amputé : même motif pour mergo v1.0.2.
+
+closure refuse donc ce scénario du corpus là où Hermeto passe, avant comme après ce chapitre.
+
+**Chaîne du banc** : `vendor/chains` demande `go 1.27.3` (relevé), au-dessus de la 1.26.10. `vendor/ggcr` demande `go 1.26.0`
+avec `toolchain go1.26.6`, et sample-app `go 1.24`. Le banc prendra la 1.27.3 de la tâche `outils:go-1.27`, vérifiée par
+sum.golang.org comme la 1.26.10. Les mesures de go seul sont rejouées avec elle (GM28).
+
+**Second hôte** : GM23 et GM25 montrent que go consulte sum.golang.org dès qu'une somme manque. La porte d'avant go ne voit que
+les zips des modules requis. Une ligne `/go.mod` manquante, ou un module absent des `go.mod`, la contourne. Derrière un mandataire,
+une requête vers sum.golang.org sortirait de l'URL unique, alors que la règle validée du mandataire est « pas de repli ».
+
+| N° | Prédiction (environnement de la section 2 avec `SSL_CERT_FILE`, mandataire de banc, réseau ouvert, `strace -f -e trace=connect` sur go) |
+|---|---|
+| GM26 | Une ligne `/go.mod h1:` d'un module sans zip retirée du `go.sum` de go-oras. **(a)** Mandataire en mode amont : go demande `…/go-proxy/sumdb/sum.golang.org/supported` au mandataire (200) et fait ses recherches par lui ; go ne se connecte qu'à 127.0.0.1. **(b)** Mode copie, sans les réponses `sumdb/` : `supported` répond 404, et go se connecte **directement** à une adresse hors boucle locale, port 443 |
+| GM27 | Comme GM26 (b), mais avec `GOSUMDB=off` : aucune connexion hors boucle locale. Le code de go : N. Le contrôle trouve le `.mod` hors des sommes |
+| GM28 | Hors réseau, proxy `file://` dont un zip est altéré, ligne `h1:` présente dans `go.sum`, `GOSUMDB=off` : go refuse (« checksum mismatch », « SECURITY ERROR ») |
+| GM29 | `gomod_go_seul.sh` et `gomod_go_seul_2.sh` rejoués avec go 1.27.3 : mêmes verdicts qu'avec la 1.26.10 |
