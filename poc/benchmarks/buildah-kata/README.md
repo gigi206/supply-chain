@@ -139,3 +139,5 @@ Pods : `r0-privilegie` (`chroot` et `oci`, témoin ; arrêt si `oci` + F1 n'y co
 - **C4.** Série userns de `r1` (sous `unshare --net`) : F3 construit, « fermé » ; F1 et F2 se comportent comme en série directe (refus si C2 tient).
 
 **Lecture prévue.** Si C2 tient, la forme de Konflux ne peut construire sample-app qu'en retirant `--network=none` du `RUN`, donc en modifiant le Dockerfile du projet (exclu par l'ADR 0007) ; le réseau serait coupé par `unshare --net` autour de toute la construction. Si F1 construit sous `chroot` avec « fermé », la forme de sample-app passe telle quelle. Si F1 construit avec « ouvert », l'option est ignorée en silence : à consigner comme un risque, quelle que soit la suite.
+
+**Passage 1 de la forme par RUN (20:22:24Z à 20:23:35Z) : défaut du banc, rien de mesuré.** Les six constructions de `r0` sont refusées par podman avant toute exécution : l'étiquette `essai-F1` contient une majuscule (« repository name must be lowercase »). La garde du témoin a arrêté le passage avant `r1` ; son message attribuait l'échec à la forme, à tort. Correction : étiquette en minuscules, message de la garde neutre. Prédictions C1 à C4 inchangées.

@@ -44,7 +44,7 @@ for i in $isos; do
   for f in F1 F2 F3; do
     o=/w/$m-$i-$f.out
     $pre podman $g build --no-cache --isolation=$i --pull=never --build-arg BASE="$BASE" --build-context deps=/w/deps \
-      -t essai-$f -f /w/ctx/$f /w/ctx > $o 2>&1; b=$?
+      -t essai-$(echo $f | tr A-Z a-z) -f /w/ctx/$f /w/ctx > $o 2>&1; b=$?
     echo "RESULTAT [$m] build isolation=$i forme=$f code=$b"
     grep -E "^preuve:" $o | sed "s/^/  | /"
     [ $b = 0 ] || tail -n 6 $o | sed "s/^/  | /"
@@ -142,7 +142,7 @@ for p in "${PODS[@]}"; do
   sed 's/^/     /' "$R/$p.log"
   kubectl delete pod -n $NS "$p" --ignore-not-found --wait=false > /dev/null
   if [ "$p" = r0-privilegie ] && ! grep -qE 'RESULTAT \[direct\] build isolation=oci forme=F1 code=0$' "$R/$p.log"; then
-    echo "KO   le témoin (oci, F1, pod privilégié) n'a pas construit : la forme elle-même est en cause, arrêt"; break
+    echo "KO   le témoin (oci, F1, pod privilégié) n'a pas construit : la suite ne mesurerait rien, arrêt (cause à lire dans le journal du pod)"; break
   fi
 done
 
