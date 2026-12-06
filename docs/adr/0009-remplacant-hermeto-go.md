@@ -491,3 +491,12 @@ Aucun code ne change avant un chapitre cadré par type. Statut inchangé : **Pro
 *Décisions du 2026-12-06 (relevées à 22:32:42Z)* : gomod est le premier chapitre ; closure garde le téléchargement de
 generic, rpm et deb ; yarn 2+ joindra le vrai registre, comme dans Hermeto (le chapitre validé sera rouvert). Statut
 inchangé : **Proposé**.
+
+*Chapitre gomod par le vrai go (cadrage `poc/benchmarks/remplacant-go/cadrage-gomod-binaire.md`)* : décisions du propriétaire,
+relevées à 22:57:41Z et 23:13:02Z :
+- `GOTOOLCHAIN=local`, sinon refus ;
+- go décide de l'ensemble des modules ;
+- fermeture en voie médiane : `.zip` et `.mod` contrôlés, `.info` à version contrôlée. Mesure à l'appui : `go mod download`
+  échoue hors réseau sans `.info`.
+
+Statut inchangé : **Proposé**.

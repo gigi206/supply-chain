@@ -303,3 +303,15 @@ Les deux variantes de `GOFLAGS` donnent les mêmes résultats. `go.mod` et `go.s
 - Ce choix se révise facilement : c'est un filtre sur ce qui est copié.
 
 À valider par le propriétaire.
+
+## Décision D-G3 (relevé `date -u` juste après la réponse : 2026-12-06T23:13:02Z)
+
+« Voie médiane ». Pour gomod, la fermeture reçoit :
+- les `.zip` et `.mod` contrôlés contre le `go.sum` lu avant go ;
+- le `.info` de chaque module gardé, dont la `Version` est contrôlée (égale à la version du chemin et du verrou), avec `Time`
+  et `Origin` déclarés non vérifiés.
+
+Restent dehors : `.ziphash`, `sumdb/`, `list` et `.lock`. L'usage d'`Origin` dans le SBOM est nommé, pas tranché. Encore à
+valider en fin de chapitre : le refus de `--cache` pour gomod.
+
+**Suite** : mesurer go seul (GM1 à GM8, GM12, GM13 et `vendor/`), sans code de closure, puis écrire le code du chapitre.
