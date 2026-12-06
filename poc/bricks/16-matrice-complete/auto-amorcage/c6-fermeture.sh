@@ -140,11 +140,12 @@ enveloppes() { # clé fichier : énoncés vérifiés (un JSON par ligne) ; nombr
   else : > "$2"; echo refusée; fi
 }
 anciennes() { # fichier d'énoncés : invocationId des provenances de PipelineRun qui citent l'ancienne prefetch-deb, triés
-  jq -r --arg d "${PD_ANCIEN#sha256:}" 'select(any(.predicate.buildDefinition.resolvedDependencies[]; .name == "pipeline"))
-    | select(any(.predicate.buildDefinition.resolvedDependencies[]; (.digest.sha256 // "") == $d)) | .predicate.runDetails.metadata.invocationId' "$1" | sort
+  jq -r --arg d "${PD_ANCIEN#sha256:}" 'select(any(.predicate.buildDefinition.resolvedDependencies[]?; .name == "pipeline"))
+    | select(any(.predicate.buildDefinition.resolvedDependencies[]?; (.digest.sha256 // "") == $d)) | .predicate.runDetails.metadata.invocationId' "$1" | sort
 }
 referrers() { # bundles d'horodatage de la fermeture (referrers, anonyme)
-  curl -sS --noproxy '*' --max-time 30 --cacert "$CA" "https://$REG_HOTE/v2/horodatage/bundles/referrers/$FERM" 2> /dev/null | jq '.manifests | length' 2> /dev/null || echo illisible
+  curl -fsS --noproxy '*' --max-time 30 --cacert "$CA" "https://$REG_HOTE/v2/horodatage/bundles/referrers/$FERM" 2> /dev/null \
+    | jq -e '.manifests | if type == "array" then length else error("sans tableau") end' 2> /dev/null || echo illisible
 }
 graf() { # source expression : réponse dans $T/r.json, code HTTP en sortie (compte auditeur)
   jq -nc --arg s "$1" --arg e "$2" --arg t "$(date -u +%s)000" '{from: $t, to: $t, queries: [{refId: "A", datasource: {uid: $s}, expr: $e, instant: true, range: false, queryType: "instant", maxLines: 1}]}' > "$T/q.json"
@@ -157,6 +158,25 @@ nombre() { # source expression : somme des valeurs (0 si aucune série), « illi
 }
 audit() { nombre loki "sum(count_over_time({noeud=\"sc-stockage\", source=\"audit-zot\"} |= \"$DEPOT\" [$(( $(date -u +%s) - DEBUT_FENETRE ))s]))"; }
 ratio() { nombre prometheus 'disque_utilise_ratio{point="/"}'; }
+controle_prov() { # mode(attendu|mesure) fichier-énoncé pipeline prefetch-deb image-de-prefetch « absents… » : C6-15 (sujet, tâches) et C6-16
+  local m=$1 f=$2 v
+  "$m" "C6-15 sujet" "$(jq -r '[.subject[] | .name + "@sha256:" + .digest.sha256] | join(" ")' "$f")" "$REG/$DEPOT@$FERM"
+  jq -r '.predicate.buildDefinition.resolvedDependencies[]? | select((.name // "") | startswith("pipelineTask")) | (.content // empty) | @base64d | fromjson
+    | "\(.metadata.labels["tekton.dev/task"] // ([.spec.taskRef.params[]? | select(.name == "name") | .value] | join(",")))|\([.spec.taskRef.params[]? | select(.name == "bundle") | .value] | join(","))|\([.status.results[]? | select(.name == "IMAGE_URL" or .name == "IMAGE_DIGEST") | .name + "=" + .value] | sort | join(","))"' "$f" 2> /dev/null | sort > "$T/taches"
+  sed 's/^/     tâche : /' "$T/taches" | cut -c1-260
+  "$m" "C6-15 tâches de la provenance" "$(cut -d'|' -f1 "$T/taches" | paste -sd' ')" "prefetch-deb publier-fermeture"
+  "$m" "C6-15 publier-fermeture : IMAGE_DIGEST et IMAGE_URL" "$(grep '^publier-fermeture|' "$T/taches" | cut -d'|' -f3)" "IMAGE_DIGEST=$FERM,IMAGE_URL=$REG/$DEPOT"
+  "$m" "C6-15 prefetch-deb : bundle" "$(grep '^prefetch-deb|' "$T/taches" | cut -d'|' -f2)" "$4"
+  jq -r '.predicate.buildDefinition.resolvedDependencies[]? | "  \(.name // "-") \(.uri) \(.digest | to_entries | map(.key + ":" + .value) | join(","))"' "$f" | cut -c1-200
+  for v in "${3#*@sha256:}" "${4#*@sha256:}" "${5#*@sha256:}" "${PF#sha256:}" "${OUTILS_H#*@sha256:}" "$INREL"; do
+    "$m" "C6-16 dépendance résolue ${v:0:8}" "$(jq --arg d "$v" '[.predicate.buildDefinition.resolvedDependencies[]? | select((.digest.sha256 // "") == $d)] | length > 0' "$f")" true
+  done
+  "$m" "C6-16 image de prefetch citée sous son nom" "$(jq --arg u "oci://${5%@*}" '[.predicate.buildDefinition.resolvedDependencies[]? | select(.uri == $u)] | length > 0' "$f")" true
+  { cat "$f"; jq -r '.predicate.buildDefinition.resolvedDependencies[]? | (.content // empty) | @base64d' "$f" 2> /dev/null; } > "$T/texte"
+  for v in $6; do
+    "$m" "C6-16 occurrences de ${v:0:8} (énoncé et contenus décodés)" "$(grep -o "$v" "$T/texte" | grep -c . || true)" 0
+  done
+}
 fin_pr() { # attend la fin (3600 s au plus) ; « statut|raison »
   local st=""
   for _ in $(seq 1800); do
@@ -167,7 +187,7 @@ fin_pr() { # attend la fin (3600 s au plus) ; « statut|raison »
 }
 
 etape_fermeture() {
-  local a s0 old uid r t p tache img d n0 n1 prov au0 au1 ra0 ra1 hb0 hb1 k
+  local a s0 old uid r t p tache img d n0 n1 prov au0 au1 ra0 ra1 hb0 hb1 c v
   [ -n "${ACCORD:-}" ] || { echo "KO   accord nommé absent (ACCORD='…')" >&2; exit 1; }
   echo "accord du propriétaire, recopié : « $ACCORD »"
   valeurs
@@ -187,11 +207,17 @@ etape_fermeture() {
   hb0=$(referrers); au0=$(audit); ra0=$(ratio)
   echo "horodatage avant : $hb0 referrer(s) ; audit de Zot ($DEPOT, fenêtre depuis $(date -u -d @"$DEBUT_FENETRE" +%TZ)) : $au0 ; disque_utilise_ratio : $ra0"
   [ "$hb0" != illisible ] && [ "$au0" != illisible ] && [ "$ra0" != illisible ] || { echo "KO   lecture illisible avant le PipelineRun" >&2; exit 1; }
+  attendu "disque_utilise_ratio lu et positif" "$(python3 -I -c 'import sys; print("oui" if float(sys.argv[1]) > 0 else "non")' "$ra0")" oui
+  jq -nc --arg d "${PD_ANCIEN#sha256:}" 'first(inputs | select(any(.predicate.buildDefinition.resolvedDependencies[]?; .name == "pipeline"))
+    | select(any(.predicate.buildDefinition.resolvedDependencies[]?; (.digest.sha256 // "") == $d)))' "$T/avant.json" > "$T/ancienne.json"
+  echo "## témoin : contrôles C6-15 et C6-16 joués sur une provenance de C6-7, valeurs de la 07d (arrêt fermé)"
+  controle_prov attendu "$T/ancienne.json" "$PIPE07D" "$REG/tekton/tasks/prefetch-deb@$PD_ANCIEN" "$AMORCE" "${GRAINE#*@sha256:} ${PD_NEUVE#*@sha256:} ${PIPE_NEUVE#*@sha256:}"
   echo "## C6-8 dry-run serveur"
   kc create --dry-run=server -f "$T/pr.json" > "$T/dry.out" 2>&1 && r=admis || r="refusé ($(head -c 200 "$T/dry.out" | tr '\n' ' '))"
   attendu "C6-8 dry-run serveur" "$r" admis
   echo "## PipelineRun"
   kc create -f "$T/pr.json" > /dev/null
+  set +e   # après le create, plus rien n'arrête le script : tout est en mesure
   echo "$PR créé à $(date -u +%TZ) ($PIPE_NEUVE)"
   uid=$(kc get pipelinerun -n "$NS" "$PR" -o jsonpath='{.metadata.uid}')
   echo "uid du PipelineRun : $uid"
@@ -225,36 +251,24 @@ etape_fermeture() {
   d=$(kc get pipelinerun -n "$NS" "$PR" -o json | jq -r '.status.results[]? | select(.name == "IMAGE_DIGEST") | .value')
   mesure "C6-12 IMAGE_DIGEST = fermeture en service" "$d" "$FERM"
   mesure "C6-13 $PR signé par Chains" "$(signe pipelinerun "$PR")" true
-  kc get pvc -n "$NS" -o json | jq -r --arg u "$uid" '.items[] | select(any(.metadata.ownerReferences[]?; .uid == $u)) | "PVC \(.metadata.name), uid \(.metadata.uid), \(.status.phase), classe \(.spec.storageClassName)"' > "$T/pvc"
+  for t in $(kc get taskrun -n "$NS" -l "tekton.dev/pipelineRun=$PR" -o jsonpath='{.items[*].metadata.name}'); do echo "TaskRun $t signé par Chains : $(signe taskrun "$t")"; done
+  c=$(jq -r '[.spec.volumes[]? | select(.persistentVolumeClaim) | .persistentVolumeClaim.claimName] | unique | join(" ")' "$T/pod.json")
+  for v in $c; do kc get pvc -n "$NS" "$v" -o json | jq -r --arg u "$uid" '"PVC \(.metadata.name), uid \(.metadata.uid), \(.status.phase), classe \(.spec.storageClassName), propriétaire = PipelineRun : \(any(.metadata.ownerReferences[]?; .uid == $u))"'; done > "$T/pvc"
   cat "$T/pvc"
   echo "## après (lectures)"
+  for _ in $(seq 12); do [ "$(couches att)" -ge $((a + 2)) ] 2> /dev/null && break; sleep 5; done
   mesure "C6-14 couches .att" "$(couches att)" "$((a + 2))"
   n1=$(enveloppes "$CLE_CHAINS" "$T/apres.json")
   mesure "C6-14 enveloppes vérifiées par la clé de Chains" "$n1" "$((a + 2))"
   echo "couches .sig : $s0 → $(couches sig) (non prédit)"
   jq -c --arg u "$uid" 'select(.predicate.runDetails.metadata.invocationId == $u)' "$T/apres.json" > "$T/prov.json"
   mesure "C6-14 enveloppes du PipelineRun $PR (invocationId)" "$(grep -c . "$T/prov.json" || true)" 1
-  prov=$(head -1 "$T/prov.json")
-  if [ -n "$prov" ]; then
-    k=$(jq -c --arg d "${PD_ANCIEN#sha256:}" 'select(any(.predicate.buildDefinition.resolvedDependencies[]; .name == "pipeline")) | select(any(.predicate.buildDefinition.resolvedDependencies[]; (.digest.sha256 // "") == $d))' "$T/avant.json" | head -1)
+  head -1 "$T/prov.json" > "$T/neuve.json"
+  if [ -s "$T/neuve.json" ]; then
     mesure "C6-15 predicateType, buildType, builder.id = ceux d'une provenance de C6-7" \
-      "$(jq -r '[.predicateType, .predicate.buildDefinition.buildType, .predicate.runDetails.builder.id] | join("|")' <<< "$prov")" \
-      "$(jq -r '[.predicateType, .predicate.buildDefinition.buildType, .predicate.runDetails.builder.id] | join("|")' <<< "$k")"
-    mesure "C6-15 sujet" "$(jq -r '[.subject[] | .name + "@sha256:" + .digest.sha256] | join(" ")' <<< "$prov")" "$REG/$DEPOT@$FERM"
-    jq -r '.predicate.buildDefinition.resolvedDependencies[] | select((.name // "") | startswith("pipelineTask")) | .content | @base64d | fromjson
-      | "\(.metadata.labels["tekton.dev/task"] // ([.spec.taskRef.params[]? | select(.name == "name") | .value] | join(",")))|\([.spec.taskRef.params[]? | select(.name == "bundle") | .value] | join(","))|\([.status.results[]? | select(.name == "IMAGE_URL" or .name == "IMAGE_DIGEST") | .name + "=" + .value] | join(","))"' <<< "$prov" | sort > "$T/taches"
-    sed 's/^/     tâche : /' "$T/taches" | cut -c1-260
-    mesure "C6-15 tâches de la provenance" "$(cut -d'|' -f1 "$T/taches" | paste -sd' ')" "prefetch-deb publier-fermeture"
-    mesure "C6-15 publier-fermeture : IMAGE_URL et IMAGE_DIGEST" "$(grep '^publier-fermeture|' "$T/taches" | cut -d'|' -f3)" "IMAGE_URL=$REG/$DEPOT,IMAGE_DIGEST=$FERM"
-    mesure "C6-15 prefetch-deb : bundle" "$(grep '^prefetch-deb|' "$T/taches" | cut -d'|' -f2)" "$PD_NEUVE"
-    jq -r '.predicate.buildDefinition.resolvedDependencies[] | "  \(.name // "-") \(.uri) \(.digest | to_entries | map(.key + ":" + .value) | join(","))"' <<< "$prov" | cut -c1-200
-    for v in "${PIPE_NEUVE#*@sha256:}" "${PD_NEUVE#*@sha256:}" "${GRAINE#*@sha256:}" "${PF#sha256:}" "${OUTILS_H#*@sha256:}" "$INREL"; do
-      mesure "C6-16 dépendance résolue ${v:0:8}" "$(jq --arg d "$v" '[.predicate.buildDefinition.resolvedDependencies[] | select((.digest.sha256 // "") == $d)] | length > 0' <<< "$prov")" true
-    done
-    mesure "C6-16 la graine est citée sous son nom" "$(jq --arg u "oci://${GRAINE%@*}" '[.predicate.buildDefinition.resolvedDependencies[] | select(.uri == $u)] | length > 0' <<< "$prov")" true
-    for v in "${AMORCE#*@sha256:}" "${PD_ANCIEN#sha256:}" "${PIPE07D#*@sha256:}"; do
-      mesure "C6-16 occurrences de ${v:0:8} dans l'énoncé" "$(grep -o "$v" <<< "$prov" | grep -c . || true)" 0
-    done
+      "$(jq -r '[.predicateType, .predicate.buildDefinition.buildType, .predicate.runDetails.builder.id] | join("|")' "$T/neuve.json")" \
+      "$(jq -r '[.predicateType, .predicate.buildDefinition.buildType, .predicate.runDetails.builder.id] | join("|")' "$T/ancienne.json")"
+    controle_prov mesure "$T/neuve.json" "$PIPE_NEUVE" "$PD_NEUVE" "$GRAINE" "${AMORCE#*@sha256:} ${PD_ANCIEN#sha256:} ${PIPE07D#*@sha256:}"
   fi
   mesure "C6-17 clé des tâches refusée" "$(enveloppes "$PUB" "$T/autre.json")" refusée
   mesure "C6-18 provenances de C6-7 toujours présentes" "$(sha256sum <<< "$(anciennes "$T/apres.json")" | cut -c1-16)" "$(sha256sum <<< "$old" | cut -c1-16)"
@@ -286,5 +300,5 @@ j=$h/c6-fermeture-$1.log
 mkdir -p "$T"
 { trap nettoyer EXIT   # dans le sous-shell du tube : le Zot jetable y est lancé
   echo "# c6-fermeture.sh $1, $(date -u +%FT%TZ), HEAD $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"
-  "etape_$1"; fin "$1"; } 2>&1 | sed -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | sed "s#$HOME#~#g" | tee "$j"
+  "etape_$1"; fin "$1"; } 2>&1 | sed -u -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | sed -u "s#$HOME#~#g" | tee "$j"
 exit "${PIPESTATUS[0]}"
