@@ -202,3 +202,12 @@ un écart antérieur, non inscrit jusqu'ici, laissé hors de ce chapitre.
 - **Rejeu** : un rejeu final (environ 21 Go et 26 min), après effacement du dossier du rejeu 22 et relevé de `df`.
 - Le banc d'avant `yw_avant.sh` reste un essai ponctuel, hors rejeu. Sa partie E lit la fermeture Traefik du rejeu 22 : il ne
   rejoue plus tel quel une fois ce dossier effacé.
+
+## Réponses du propriétaire
+
+Relevé `date -u` juste après les réponses : 19:35:07Z.
+
+- Portée de `tooling` : « Suivre Hermeto (Recommandé) ». Un espace retenu par l'option (tous, sans option) reste un projet,
+  jamais `dev`. Un espace non retenu mais atteint est traité comme une dépendance : `dev` s'il n'est atteint que par des
+  `devDependencies`. Le point 7 de « Ce qui change » et W2 s'en déduisent : `tooling` en `development` pour `["app"]`.
+- Accord pour coder : « Oui, code-le (Recommandé) ». Les autres choix de session restent à valider à la fin du chapitre.
