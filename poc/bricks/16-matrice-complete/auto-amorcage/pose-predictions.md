@@ -37,8 +37,9 @@ relu par le conseiller, recommité, puis lancé. Il s'arrête au premier `KO`.
 1. **`temoin`**, avant tout changement :
    - accord recopié dans le journal ; liste du dépôt égale à HEAD et empreinte `8951cb81` ;
    - empreinte de `taches.yml` dans le cluster égale à `f21ec945`, sinon arrêt sans patch ;
-   - liste du cluster sauvée dans `~/.cache/supply-chain-poc/16/pose/taches-avant.yml`. Le script **refuse d'écraser** ce fichier
-     s'il existe : relancé après le patch, il sauverait sinon la nouvelle liste comme liste d'avant ;
+   - liste du cluster sauvée dans `~/.cache/supply-chain-poc/16/pose/taches-avant.yml`. Si ce fichier existe déjà, le script
+     l'admet seulement si son empreinte égale celle du cluster (relance après un arrêt au témoin), et refuse sinon : relancé après
+     le patch, il sauverait sinon la nouvelle liste comme liste d'avant ;
    - aucun PipelineRun en cours dans `builds` ;
    - passage d'horodatage (attente du CronJob `horodatage`, chaque minute, lecture seule), puis Job de la porte
      `porte-16-pose-temoin` sur `17cc214b` sous la liste en service. Le dernier verdict archivé date du 01/12 : depuis, le scan, la
@@ -46,8 +47,10 @@ relu par le conseiller, recommité, puis lancé. Il s'arrête au premier `KO`.
      pose.
 2. **`poser`** : patch de la seule clé `taches.yml`, depuis le fichier du dépôt (méthode de `porte-go-9.sh`), puis contrôles.
 3. **`juger`** : passage d'horodatage, Job `porte-16-pose-apres` sur `17cc214b`, comparaison au témoin.
-4. **`retour`**, automatique seulement sur l'écart défini plus bas : même patch depuis `taches-avant.yml`, empreinte recontrôlée,
-   autres clés inchangées. Puis arrêt : décision avec toi.
+4. **`retour`**, automatique sur l'écart défini plus bas **et sur toute sortie entre le patch et une comparaison conforme** (KO de
+   P-2 ou P-3, passage d'horodatage non vu en 200 s, Job sans verdict, erreur) : même patch depuis `taches-avant.yml`, empreinte
+   recontrôlée, autres clés inchangées. Puis arrêt : décision avec toi. J-1 et J-2 comptent les écarts sans sortir (comme `mesure`
+   de `porte-go-9.sh`, pas `attendu`), pour que le retour s'exécute.
 5. **Relevé Grafana**, en lecture seule (compte auditeur, comme `07d-deb-go126/releve-grafana-etape7.sh`) : comptes de lignes
    seulement.
 
@@ -70,17 +73,23 @@ masque jeton|token. Ils porteront `sc-stockage.poc.test` (liste de relecture ava
 | P-2 | références dans le cluster | `0af5fd86` et `4a50d537` : 1 chacune ; `4dac0609` et `ee7e49ac` : 0 ; 21 en tout | haute |
 | P-3 | autres clés de la ConfigMap (empreinte) | inchangées | haute |
 | J-1 | Job d'après : succès, violations, avertissements | égaux au témoin | haute (lecture et M-1) |
-| J-2 | Job d'après : règles `porte.*` parmi les succès | égales au témoin, `fermeture_plateforme` comprise | haute |
+| J-2 | Job d'après : règles `porte.*` parmi les succès | égales au témoin, `fermeture_plateforme` comprise | moyenne (voir plus bas) |
 | J-3 | Job d'après : horodatage, VSA, scan (champs 7, 9, 11) | égaux au témoin | moyenne (deux Jobs à quelques minutes d'écart) |
 | G-1 | Loki : lignes citant `porte-16-pose-apres` (3 h) | au moins une, sous `job=evenements-k8s` | moyenne |
 | G-2 | Loki : lignes citant `configmaps` et `porte` (3 h) | au moins une | basse (journal d'audit de l'API non relu pour ce cas) |
 
 **Bilan prédit** : 15 mesures, toutes conformes, T-7 et G-2 exceptés, qui peuvent ne pas l'être sans conséquence sur la pose.
 
+**J-2, confiance moyenne** : M-1 et M-2 du banc ont joué une provenance **reconstruite** depuis `_prov_fd` du fichier de test
+(`c45-banc.sh`, lignes 147 à 190), avec la référence de `prefetch-deb` remplacée, et non l'énoncé réel de C6. Le Job d'après est donc
+la première mesure réelle de `_prefetch` (`porte.rego`, lignes 160 à 177 : deux tâches, `IMAGE_URL`, sujet, `builder.id`)
+sur cet énoncé. Le retour automatique couvre ce risque.
+
 **Limite** : J-1 et J-2 ne distinguent pas les deux listes, car le deb est admis sous l'une comme sous l'autre (M-4 du banc). La
 preuve que la porte lit la nouvelle liste vient de P-1 et P-2 (ConfigMap montée par le Job) et du banc (M-3 : les deux anciennes
 provenances seules sont refusées sous la nouvelle liste). Un témoin négatif dans le cluster demanderait une image dont la fermeture
-ne porte que les anciennes provenances : je n'en ai pas cherché.
+ne porte que les anciennes provenances : je n'en ai pas cherché. **Après la pose, « la porte refuse les anciennes tâches » restera
+non mesuré dans le cluster** ; la consignation le dira tel quel.
 
 ## Branches d'échec
 
@@ -92,6 +101,8 @@ ne porte que les anciennes provenances : je n'en ai pas cherché.
   `f21ec945`, autres clés inchangées), puis décision avec toi.
 - **Écart sur J-3 seulement** : pas de retour, consigné.
 - **Patch en échec** : empreinte relue ; si elle vaut toujours `f21ec945`, rien n'est à rendre.
+- **Toute autre sortie après le patch** (P-2, P-3, passage d'horodatage, Job d'après sans verdict, erreur du script) : retour
+  automatique, comme ci-dessus. La nouvelle liste ne reste jamais posée sans comparaison conforme.
 
 ## Variante, non recommandée d'office
 
@@ -109,6 +120,26 @@ Commandes, toutes dans le cluster ou vers Grafana, par le script :
 - Grafana : requêtes de lecture `/api/ds/query` par le compte auditeur.
 
 Il ne couvrirait ni OpenPGP, ni `repetition`, ni aucune signature, ni la poussée.
+
+Ajouts à la liste de relecture avant poussée : `sc-stockage.poc.test` dans les journaux ; l'IP de Grafana (192.168.161.13) dans le
+script, comme dans `releve-grafana-etape7.sh`.
+
+## Question
+
+Texte envoyé après le commit de ce fichier :
+
+> Pose de la liste revue (c1342317) dans la ConfigMap de la porte. Deux natures d'accord en une question : un changement de
+> politique du cluster (patch de la seule clé `taches.yml` de `porte/porte`), puis deux Jobs de la porte dans l'espace `porte` (témoin
+> sous la liste en service, puis après le patch, sur le deb en service `17cc214b`). Lectures du cluster et de Grafana (compte
+> auditeur). Retour automatique à la liste d'avant, sauvée depuis le cluster, sur écart de ec ou des règles `porte.*` entre les deux
+> Jobs, et sur toute sortie entre le patch et une comparaison conforme. Après la pose, « la porte refuse les anciennes tâches »
+> restera non mesuré dans le cluster (seulement au banc). Le script est écrit après ta réponse, commité, relu par le conseiller,
+> recommité, puis lancé.
+
+1. **Poser (Reco.)** : témoin, patch, Job d'après, retour automatique comme décrit.
+2. **ConfigMap d'essai** : juger d'abord sous une copie portant la nouvelle liste, sans toucher la ConfigMap en service (un objet de
+   plus, créé puis retiré) ; la pose resterait à demander.
+3. **Plus tard** : rien n'est lancé.
 
 ## Temps
 
