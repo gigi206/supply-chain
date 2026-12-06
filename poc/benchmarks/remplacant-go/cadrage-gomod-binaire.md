@@ -119,3 +119,21 @@ la même, mais le contenu change : plus `.info`, `.ziphash` et `sumdb/` chez Her
 
 Les témoins sont mesurés avec go 1.24.7 sur sample-app, sauf GM8 et GM11, qui attendent D-G1. Rien n'est poussé ni installé
 sans accord.
+
+## Additif avant les questions, après relecture du conseiller
+
+- **Chaîne Go 1.26.10 d'origine contrôlée** : la tâche `outils:go-toolchain` de `mise.toml` (l. 71-77) prend Go 1.26.10 comme
+  module `golang.org/toolchain`, vérifié par sum.golang.org, dans `~/.cache/supply-chain-poc/outils/gomodcache`. On y trouve aussi
+  1.26.9, 1.26.11, 1.27.1 et 1.27.3, dont la 1.27.3 par la tâche `outils:go-1.27` (l. 79-85). La 1.26.10 couvre go-oras (1.26.7)
+  et go-yq (1.26.0) sans rien installer. La 1.27.3 de `~/go/pkg/mod`, d'origine non vérifiée, n'est pas proposée.
+- **sumdb** : les 7 fichiers `sumdb/` de la sortie de Hermeto sont des tuiles (`sum.golang.org/tile/8/…`), et un dossier
+  `lookup/golang.org` y existe. Cela fait penser à une recherche de chaîne d'outils sous `auto`, sans que ce soit établi.
+  Prédiction **GM13** : sous la section 2, avec tous les modules dans `go.sum`, go ne fait aucune requête à `sum.golang.org` et
+  n'écrit pas de `sumdb/`. Le téléchargement passe donc sous `unshare -rn` avec un `GOPROXY` en `file://`.
+- **`--cache`** : son refus pour gomod est un **choix de session, à valider**. `diff_fermetures.py` donne un cache à go-oras, à
+  go-yq et aux cas `vendor/`. Sans `--cache`, ces cas doivent être nourris par un proxy `file://` de banc, ou par le réseau.
+- **`vendor/`** reste dans le chapitre, en mesure. Le propriétaire n'est consulté que si go ne peut pas télécharger dans un
+  projet vendorisé.
+- **GM8** : « 27 et 33 » est une prédiction. Sous « liste de `go.sum` », l'égalité avec l'oracle est N, car closure écrit 39 et
+  48 `.mod` pour 35 et 41 zips. Que go télécharge aussi ces fichiers `go.mod` seuls quand on lui donne des arguments n'est pas
+  mesuré.
