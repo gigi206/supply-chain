@@ -1,0 +1,18 @@
+# pose.sh temoin, 2026-12-06T22:28:53Z, 7baa0767, journal pose-temoin.log
+accord du propriétaire, recopié : « Poser (Reco.) »
+OK   T-1 liste du dépôt : modifications hors commit : 0
+OK   T-1 liste du dépôt : empreinte : 8951cb81a52b01aa
+OK   T-2 taches.yml du cluster : f21ec945501be82d
+OK   T-2 liste d'avant sauvée depuis le cluster : f21ec945501be82d
+liste d'avant : ~/.cache/supply-chain-poc/16/pose/taches-avant.yml, 21 références
+OK   T-2 PipelineRuns en cours dans builds : 0
+passage d'horodatage horodatage-29943269
+## Job témoin sur builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, liste en service
+VERDICT|16-pose-temoin-222910|true||trusted_task.tagged|1|ok|8/8 enveloppe(s) couverte(s), 8 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb|ok|6 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb
+OK   T-3 témoin : succès, violations, avertissements : true||trusted_task.tagged
+OK   T-4 témoin : règles porte.* parmi les succès : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+OK   T-5 témoin : horodatage, enveloppes toutes couvertes (8/8) : ok|toutes
+OK   T-6 témoin : VSA : ok
+OK   T-7 témoin : scan : ok
+écarts T-5 à T-7 (sans arrêt) : 0
+# fin 2026-12-06T22:29:17Z, code 0
