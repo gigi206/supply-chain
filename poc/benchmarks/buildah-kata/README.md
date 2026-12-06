@@ -367,3 +367,29 @@ Le conseiller étant indisponible, le propriétaire a demandé une relecture par
 2. buildah `oci` qui construit sans `privileged` ;
 3. BuildKit en root non privilégié qui construit (aucun changement d'outil ni d'image) ;
 4. côté `chroot` : signal et IPC vers le constructeur inoffensifs, sonde réseau dans la construction, et digest stable vu par Zot et Chains d'un pod à l'autre.
+
+## BuildKit non privilégié : prédictions (écrites à partir de 2026-12-06T21:21:38Z, heure relevée par `date -u`, avant le lancement)
+
+Demande du propriétaire : « Oui, mesure-le », sur le point 3 de la relecture indépendante (la comparaison était asymétrique). Banc [`essai-buildkit.sh`](essai-buildkit.sh), journal `resultats/passage-buildkit.log`.
+
+**Conditions.** Image BuildKit de `construire-image` (v0.34.1, `ace6811c`), `buildkitd` en root, snapshotter natif, racine en mémoire. Containerfile sur busybox : un `RUN --network=none` et un `RUN` sans option, qui tentent chacun une connexion vers Zot.
+
+**Pods**
+- `k0-privilegie` (témoin, la voie A) : variante a. Le passage s'arrête si elle ne construit pas.
+- `k1-root` (root, `privileged: false`, aucune capacité ajoutée) :
+  - **a** : défaut, avec le bac à sable des processus ;
+  - **b** : `--oci-worker-no-process-sandbox` ;
+  - **c** : dans un espace utilisateur créé par root, correspondance `0 0 65536` écrite d'un seul appel, `--rootless`. C'est la forme de Konflux. Elle lève les deux causes d'échec de la 08 sous `unshare -U -r` (un seul UID : `lchown` vers 65534, `devpts` en `gid=5`), sans `newuidmap` ;
+  - **d** : comme c, avec `--oci-worker-no-process-sandbox`.
+
+**Prédictions**
+- **L0.** `k0`, variante a : construit ; « fermé » avec `--network=none`, « ouvert » sans. Confiance haute (08, J7).
+- **L1.** `k1`, variante a : échec au montage de `/proc` dans l'étape, comme crun dans le passage 3. Confiance moyenne-haute.
+- **L2.** `k1`, variante b : échec. runc a encore besoin d'un espace de montage et de montages sans `CAP_SYS_ADMIN`. Confiance faible.
+- **L3.** `k1`, variante c : échec au montage de `/proc` (chemins masqués d'un pod non privilégié, comme crun en userns). Confiance moyenne.
+- **L4.** `k1`, variante d : construit ; « fermé » avec `--network=none`. Confiance moyenne-faible : les deux causes de la 08 sont levées, mais `devpts` et les autres montages de runc en espace utilisateur ne sont pas mesurés ici.
+
+**Lecture prévue**
+- **Si L4 tient**, BuildKit construit en root sans `privileged`, sans changer d'outil, et respecte `--network=none`. Mais c'est sans bac à sable des processus : l'étape partagerait alors l'espace pid du démon, à mesurer.
+- **Si a ou b construisent**, c'est mieux encore.
+- **Si toutes échouent**, le retrait de `privileged` n'existe mesuré que pour buildah en `chroot`.
