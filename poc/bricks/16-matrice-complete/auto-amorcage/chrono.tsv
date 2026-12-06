@@ -129,3 +129,9 @@ auto-amorçage pose pose	2026-12-06T22:30:17Z	pose.sh pose : liste 8951cb81 pos�
 auto-amorçage pose grafana	2026-12-06T22:30:18Z	pose.sh grafana : G-1 conforme, G-2 en écart
 auto-amorçage pose résultats	2026-12-06T22:31:38Z	pose-predictions.md, docs/03 ligne 41, README, q-amorce-trixie, estimation ; pose 18 min 28 s, cumul 5 h 24 min 29 s
 auto-amorçage pose grafana passage 2	2026-12-06T22:34:06Z	pose.sh grafana relancé (passage 1 renommé) : G-1 et G-2 conformes (9 lignes d audit du patch) ; écart du passage 1 = délai d ingestion ; non compté dans le temps
+auto-amorçage openpgp prédictions	2026-12-06T22:55:22Z	openpgp-predictions.md, banc 17 OK 0 KO ; question posée
+auto-amorçage openpgp accord	2026-12-06T22:55:40Z	« Lancer (Reco.) » (heure lue dans le journal de la session)
+auto-amorçage openpgp repetition	2026-12-06T23:02:02Z	openpgp-repetition.sh mesure : 12 OK, 1 KO (R-4, forme)
+auto-amorçage openpgp question 2	2026-12-06T23:07:46Z	lectures après coup ; seconde question posée
+auto-amorçage openpgp accord 2	2026-12-06T23:07:55Z	« Appliquer (Reco.) » (heure lue dans le journal de la session)
+auto-amorçage openpgp résultats	2026-12-06T23:08:42Z	effacer (R-9), rejeu-bloc.sh inséré (781f326d), docs/03, README, q-amorce-trixie, c45, estimation ; OpenPGP 31 min 36 s, cumul 5 h 56 min 5 s

@@ -539,6 +539,13 @@ variante_openpgp() { # 09 : dossiers de travail et journaux de ce TAG ; clé du 
   remplacer_texte "$v" 'R=$here/resultats' "R=$RB   # rejeu go-amont : journaux de ce TAG" 1
   remplacer_texte "$v" 'O4=$HOME/.cache/supply-chain-poc/07d/openpgp-go-4' "O4=$TD/openpgp-go-4" 1
   remplacer_texte "$v" 'ENTREE=$HOME/.cache/supply-chain-poc/07d/openpgp-go-4-entree' "ENTREE=$TD/openpgp-go-4-entree" 1
+  # C5 de la 16 (décision O, « Graine (Reco.) ») : second passage dans la couche racine de la graine, à la place de l'amorce ;
+  # les noms de la couche racine commencent par ./ (tar -t) : retirés de la liste lue par les préalables (openpgp-predictions.md)
+  remplacer_texte "$v" 'OCI=$HOME/.cache/supply-chain-poc/08/telechargements/oci/amont' "OCI=${GRAINE_OCI%/*}" 1
+  remplacer_texte "$v" 'DEB_M=7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392' "DEB_M=${GRAINE#sha256:}" 1
+  remplacer_texte "$v" '$OCI/library/debian' '$OCI/sbuild-debian13' 3
+  remplacer_texte "$v" 'assert len(j["layers"]) == 1, "une seule couche attendue"' "assert (len(j[\"layers\"]) == 2 and j[\"layers\"][0][\"digest\"] == \"$RACINE_GRAINE\") if m == \"${GRAINE#sha256:}\" else len(j[\"layers\"]) == 1, \"couche racine en tête pour la graine, couche unique sinon\"" 1
+  remplacer_texte "$v" 't=$(tar -tf "$OCI/sbuild-debian13/blobs/sha256/$l")' 't=$(tar -tf "$OCI/sbuild-debian13/blobs/sha256/$l" | sed "s#^[.]/##")' 1
   if bash -n "$v"; then echo "OK   variante d'openpgp-go-4.sh : syntaxe"; else echec "variante d'openpgp-go-4.sh : syntaxe"; fi
 }
 variante_lien_py() { # 09 : H09 en clair ; dépôt signé et journaux relus de ce TAG (deb.log : lignes E3 s6-07d-deb4-N de B10)

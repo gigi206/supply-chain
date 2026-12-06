@@ -271,6 +271,21 @@ Prédictions pour l'option 1 :
 | S-2 | `rejeu-bloc.sh` du dépôt après insertion : sha256 | égal à celui de la copie lu par `sed` dans `openpgp-repetition-mesure.log` (`781f326d…`) | haute |
 | S-3 | diff avec HEAD : lignes retirées, ajoutées ; `bash -n` ; `shellcheck` | « 0 7 » ; code 0 ; code 0, aucune ligne | haute |
 
+### Seconde réponse et application
+
+« Appliquer (Reco.) », verbatim ; question posée à 2026-12-06T23:07:46Z, réponse reçue à 23:07:55Z.
+
+- **S-1** : étape `effacer` jouée à 23:08:00Z ([`openpgp-repetition-effacer.log`](openpgp-repetition-effacer.log)) : dossier de
+  travail absent, 1 OK, 0 KO.
+- **S-2** : `openpgp-inserer.py` appliqué à `07d-deb-go126/rejeu-bloc.sh` ; sha256 égal à celui de la copie mesurée
+  (`781f326d…`, lu par `sed` dans `openpgp-repetition-mesure.log`).
+- **S-3** : diff avec HEAD « 0 7 » ; `bash -n` code 0 ; `shellcheck` code 0, aucune ligne.
+
+**État** : le rejeu de zéro vérifie le dépôt apt signé dans la racine de la 09, puis dans la couche racine de la graine, et ne
+tire plus l'amorce pour OpenPGP. Non mesuré : `signer` avec la clé du PoC dans la graine, qui ne sera joué que par un rejeu réel.
+
 ## Temps
 
-Segment ouvert à 2026-12-06T22:36:39Z (« continue »).
+Trois segments, les pauses entre questions et réponses étant exclues : de 22:36:39Z à 22:55:22Z (18 min 43 s), de 22:55:40Z à
+23:07:46Z (12 min 6 s), puis de 23:07:55Z à 23:08:42Z, fin de la consignation (0 min 47 s). Soit **31 min 36 s** pour OpenPGP. Cumul du
+chantier : **5 h 56 min 5 s**, pour un seuil de 44 h.
