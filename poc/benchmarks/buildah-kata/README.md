@@ -811,3 +811,27 @@ Demande du propriétaire : « Oui, mesure-la ». Banc [`essai-userns.sh`](essai-
 - **U2.** `u1` et `u2` passent l'admission de l'API, mais le kubelet de `sc-build` refuse de les lancer, le handler `kata` ne déclarant pas les user namespaces. Ils restent en échec, avec une raison qui le dit. Confiance moyenne : le refus pourrait venir d'ailleurs (Kyverno, ou le shim Kata), ou ne pas venir du tout si le kubelet ne consulte pas cette déclaration.
 
 **Lecture prévue.** Si U2 tient, aucune forme qui garde le bac à sable sans `privileged` n'est disponible **sous Kata 4.3.1** dans ce cluster. Sous `runc`, elle serait possible, mais sans la VM qu'exige l'ADR 0001, et `restricted` y refuse le root : ce n'est pas mesuré. Le choix reste alors entre la voie A et la forme sans bac à sable, ou dépend d'une version de Kata qui déclarerait les user namespaces.
+
+## Bac à sable sans privileged (06/12/2026, de 23:05:20Z à 23:08:38Z) : résultats
+
+[Journal](resultats/passage-userns.log), `resultats/u0-temoin.log`. Aucun pod d'essai restant à 23:08:52Z.
+
+| Pod (Kata, root sans privilège) | Admission de l'API (dry-run) | Lancement |
+|---|---|---|
+| `u0-temoin` | admis | **tourne** : `uid_map` `0 0 4294967295` (pas d'espace utilisateur), 6 chemins de `/proc` masqués, `CapEff` `a80425fb` |
+| `u1-hostusers` (`hostUsers: false`) | admis | **refusé par le kubelet** : « can't set `spec.hostUsers: false`, RuntimeClass handler "kata" does not support user namespaces » (`FailedCreatePodSandBox`) ; resté `Pending` |
+| `u2-unmasked` (`hostUsers: false`, `procMount: Unmasked`) | admis | **refusé par le kubelet**, même message ; resté `Pending` |
+| `u3-sans-userns` (`procMount: Unmasked` seul) | **refusé** : « `hostUsers` must be false to use `Unmasked` » | — |
+
+**Prédictions** : U0, U1 et U2 tenues.
+
+**Lecture.** Dans ce cluster, sous Kata 4.3.1, il n'existe **aucune forme qui garde le bac à sable de BuildKit sans `privileged`** :
+- le bac à sable exige un `/proc` non masqué ;
+- Kubernetes ne l'accorde qu'avec des user namespaces de pod ;
+- le handler `kata` ne les prend pas en charge, et le kubelet refuse le pod.
+
+Le choix reste donc entre deux formes :
+- la voie A : privilégiée, avec bac à sable ;
+- la forme sans `privileged` et sans bac à sable, aux coûts mesurés plus haut.
+
+Sous `runc`, les user namespaces sont déclarés, mais cette voie perd la VM qu'exige l'ADR 0001, et `restricted` y refuse le root : elle n'a pas été mesurée. Une version de Kata qui déclarerait les user namespaces rouvrirait la question : ce point n'est ni lu ni mesuré.

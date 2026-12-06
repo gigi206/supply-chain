@@ -1,0 +1,22 @@
+=== passage du 2026-12-06T23:05:20Z
+handler kata : userNamespaces false
+handler runc : userNamespaces true
+OK   admission (dry-run) u0-temoin
+OK   admission (dry-run) u1-hostusers
+OK   admission (dry-run) u2-unmasked
+REFUS admission (dry-run) u3-sans-userns : The Pod "u3-sans-userns" is invalid: spec.containers[0].securityContext.procMount: Invalid value: "Unmasked": `hostUsers` must be false to use `Unmasked` 
+--- u0-temoin : phase Succeeded, début 23:05:21, fin 23:05:31
+  statut : reason=- message=-
+  conteneur : terminated Completed 
+     uid_map :  0 0 4294967295/
+     chemins masqués de /proc : 6 montages
+     CapEff:	00000000a80425fb
+--- u1-hostusers : phase Pending, début 23:05:31, fin 23:07:04
+  statut : reason=- message=-
+  conteneur : waiting ContainerCreating 
+  événement : FailedCreatePodSandBox : Failed to create pod sandbox: can't set `spec.hostUsers: false`, RuntimeClass handler "kata" does not support user namespaces
+--- u2-unmasked : phase Pending, début 23:07:05, fin 23:08:38
+  statut : reason=- message=-
+  conteneur : waiting ContainerCreating 
+  événement : FailedCreatePodSandBox : Failed to create pod sandbox: can't set `spec.hostUsers: false`, RuntimeClass handler "kata" does not support user namespaces
+=== fin du passage 2026-12-06T23:08:38Z
