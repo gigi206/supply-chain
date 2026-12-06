@@ -32,10 +32,14 @@ import (
 //   - gates before yarn runs at all (even "yarn --version", which reads .yarnrc.yml): yarn.lock protocols npm:, workspace:
 //     and patch: over npm: only (exec: runs a script, git runs the cloned repository's pack, others fetch outside the
 //     closure); .yarnrc.yml keys from an allow-list (no plugins, yarnPath, registries, injectEnvironmentFiles…);
-//     packageManager yarn@4; no workspaces;
+//     packageManager yarn@4;
 //   - yarn runs on a disposable copy of the sources, with .yarnrc.yml rewritten, an emptied environment and a new HOME,
 //     scripts, builds (--mode skip-build) and constraints off, checksumBehavior throw, and only a loopback registry that
-//     serves the checked archives.
+//     serves the checked archives;
+//   - workspaces (chapter yarn 2+ workspaces, cadrage-yarn-workspaces.md): the "scripts" key is removed from every
+//     package.json of the copy, since enableScripts: false does not cover the scripts of the project's own workspaces
+//     (measured); without the workspaces option yarn runs "install --immutable --mode skip-build", with it "workspaces
+//     focus <names>" (which takes no --mode skip-build), as Hermeto does.
 // Canaries for each vector: ../../../banc/yarn_canaris.sh.
 
 var yarnrcAllowed = map[string]bool{"nodeLinker": true, "nmMode": true, "nmHoistingLimits": true, "nmSelfReferences": true,
@@ -146,10 +150,7 @@ func splitIdent(r string) (string, string) {
 }
 
 // yarnGates refuses, before any execution of yarn, what could run third-party code or fetch outside the closure.
-func yarnGates(dir string, workspaces bool) (*value.Object, string, *yarnLock, error) {
-	if workspaces {
-		return nil, "", nil, fail(codeUnsupported, "yarn 2+: the workspaces option is not served by closure")
-	}
+func yarnGates(dir string) (*value.Object, string, *yarnLock, error) {
 	pj, err := common.Text(filepath.Join(dir, "package.json"))
 	if err != nil {
 		return nil, "", nil, fail(codeRejected, "yarn: %v", err)
@@ -161,9 +162,6 @@ func yarnGates(dir string, workspaces bool) (*value.Object, string, *yarnLock, e
 	p, _ := v.(*value.Object)
 	if p == nil {
 		return nil, "", nil, fail(codeRejected, "yarn: package.json: object expected")
-	}
-	if p.A("workspaces") {
-		return nil, "", nil, fail(codeUnsupported, "yarn 2+: projects with workspaces are not served by closure")
 	}
 	pm, _ := p.Get("packageManager").(string)
 	m := reYarnVersion.FindStringSubmatch(pm)
@@ -253,9 +251,10 @@ func yarnEnviron(home string) []string {
 	return r
 }
 
-// runYarn fills <output>/deps/yarn with yarn's cache for the package in dir, then re-checks every zip.
-func runYarn(output, dir string, workspaces bool, log logFunc) error {
-	rc, version, lock, err := yarnGates(dir, workspaces)
+// runYarn fills <output>/deps/yarn with yarn's cache for the package in dir (only the given workspaces and what they reach
+// when the list is not empty), then re-checks every zip.
+func runYarn(output, dir string, workspaces []string, log logFunc) error {
+	rc, version, lock, err := yarnGates(dir)
 	if err != nil {
 		return err
 	}
@@ -263,6 +262,9 @@ func runYarn(output, dir string, workspaces bool, log logFunc) error {
 	defer os.RemoveAll(tmp)
 	src := filepath.Join(tmp, "src")
 	if err := copyTree(dir, src); err != nil {
+		return err
+	}
+	if err := stripScripts(src); err != nil {
 		return err
 	}
 	reg, stop, err := yarnRegistry(output, log)
@@ -299,8 +301,9 @@ func runYarn(output, dir string, workspaces bool, log logFunc) error {
 	if err != nil || strings.TrimSpace(out) != version {
 		return fail(codeRejected, "yarn: version %q, packageManager pins %s (%v)", strings.TrimSpace(out), version, err)
 	}
-	log("INFO", "yarn %s: install --immutable --mode skip-build, registry %s", version, reg)
-	out, err = run("install", "--immutable", "--mode", "skip-build")
+	args := yarnArgs(workspaces)
+	log("INFO", "yarn %s: %s, registry %s", version, strings.Join(args, " "), reg)
+	out, err = run(args...)
 	served = stop()
 	if err != nil {
 		tail := out
@@ -308,7 +311,7 @@ func runYarn(output, dir string, workspaces bool, log logFunc) error {
 			tail = tail[len(tail)-2000:]
 		}
 		log("ERROR", "%s", tail)
-		return fail(codeRejected, "yarn install failed (%v)", err)
+		return fail(codeRejected, "yarn %s failed (%v)", args[0], err)
 	}
 	// re-check the cache: every zip has a yarn.lock checksum, or is a conditional entry without one
 	n, cond := 0, 0
@@ -345,6 +348,42 @@ func runYarn(output, dir string, workspaces bool, log logFunc) error {
 	}
 	log("INFO", "yarn cache: %d zips equal to yarn.lock, %d conditional without checksum (archive checked by fetch), %d archives served", n, cond, served)
 	return nil
+}
+
+// yarnArgs is the yarn command of the prefetch: "install --immutable --mode skip-build" without the workspaces option, as
+// Hermeto; with it, "workspaces focus <names>" (focus takes no --mode skip-build; the scripts are stripped from the copy).
+func yarnArgs(workspaces []string) []string {
+	if len(workspaces) == 0 {
+		return []string{"install", "--immutable", "--mode", "skip-build"}
+	}
+	return append([]string{"workspaces", "focus"}, workspaces...)
+}
+
+// stripScripts removes the "scripts" key of every package.json of the disposable copy (root, workspaces, nested ones and any
+// other: node_modules is not copied), so that no lifecycle script of the project runs, whatever yarn command follows.
+func stripScripts(src string) error {
+	return filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || d.Name() != "package.json" {
+			return err
+		}
+		rel, _ := filepath.Rel(src, p)
+		t, err := common.Text(p)
+		if err != nil {
+			return fail(codeRejected, "yarn: %s: %v", rel, err)
+		}
+		v, err := jsonstrict.Unmarshal([]byte(t))
+		if err != nil {
+			return fail(codeRejected, "yarn: %s: %v", rel, err)
+		}
+		o, ok := v.(*value.Object)
+		if !ok {
+			return fail(codeRejected, "yarn: %s: object expected", rel)
+		}
+		if _, ok := o.Remove("scripts"); !ok {
+			return nil
+		}
+		return os.WriteFile(p, jsonstrict.Marshal(o, jsonstrict.Options{Indent: 2}), 0o644)
+	})
 }
 
 // copyTree copies the package directory, without node_modules nor yarn's own caches and install state.

@@ -189,6 +189,15 @@ func ParseInput(pkg, source string) (*Request, error) {
 			}
 		case "yarn":
 			if v, ok := o.Lookup("workspaces"); ok {
+				// the names go to yarn as arguments ("workspaces focus <names>"): each must have the form of a package name and
+				// not start with "-" or "." (chapter yarn 2+ workspaces); list and element types are checked by the reader
+				if l, ok := v.([]any); ok {
+					for _, x := range l {
+						if s, ok := x.(string); ok && !reWorkspaceName.MatchString(s) {
+							return nil, fail(codeInvalid, "input: yarn: workspace name %q not in the form of a package name", s)
+						}
+					}
+				}
 				p.Add("workspaces", v)
 			}
 		case "generic":
@@ -295,6 +304,9 @@ func supplements(source string, ps []lockfiles.Package) (map[string]common.Diges
 }
 
 // rePnpmOutside finds a pnpm-lock.yaml resolution that is not the registry's (integrity only).
+// reWorkspaceName: a package name, scoped or not, that does not start with "-" or "." (option workspaces of yarn).
+var reWorkspaceName = regexp.MustCompile(`^(?:@[A-Za-z0-9_~][A-Za-z0-9._~-]*/)?[A-Za-z0-9_~][A-Za-z0-9._~-]*$`)
+
 var rePnpmOutside = regexp.MustCompile(`resolution: \{[^}\n]*\b(tarball|repo|directory):`)
 
 // SupplementName is the fixed name of a package's supplement in the sources.

@@ -326,3 +326,32 @@ func TestHermetoBackend(t *testing.T) {
 		}
 	}
 }
+
+// TestWorkspacesForms: forms of the yarn workspaces option (cadrage-yarn-workspaces.md, point 6): null stands for no option, an
+// empty list is refused, as in Hermeto's model; requirements_files, read by the same list helper, keeps the oracle's reading.
+func TestWorkspacesForms(t *testing.T) {
+	ps, err := ReadPackages(`[{"type": "yarn", "workspaces": null}]`)
+	if err != nil || ps[0].Options.AWorkspaces {
+		t.Errorf("null: %v %+v", err, ps)
+	}
+	ps, err = ReadPackages(`[{"type": "yarn", "workspaces": ["a", "@s/b"]}]`)
+	if err != nil || !ps[0].Options.AWorkspaces || strings.Join(ps[0].Options.Workspaces, " ") != "a @s/b" {
+		t.Errorf("list: %v %+v", err, ps)
+	}
+	for in, msg := range map[string]string{
+		`[{"type": "yarn", "workspaces": []}]`:    "workspaces must not be an empty list",
+		`[{"type": "yarn", "workspaces": "a"}]`:   "workspaces must be a list",
+		`[{"type": "yarn", "workspaces": [3]}]`:   "unreadable workspaces",
+		`[{"type": "yarn", "workspaces": false}]`: "workspaces must be a list",
+	} {
+		if _, err := ReadPackages(in); err == nil || !strings.Contains(err.Error(), msg) {
+			t.Errorf("%s: %v", in, err)
+		}
+	}
+	if ps, err := ReadPackages(`[{"type": "pip", "requirements_files": []}]`); err != nil || !ps[0].Options.AReqFiles {
+		t.Errorf("requirements_files []: %v %+v", err, ps)
+	}
+	if _, err := ReadPackages(`[{"type": "pip", "requirements_files": null}]`); err == nil {
+		t.Error("requirements_files null: accepted")
+	}
+}

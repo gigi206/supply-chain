@@ -63,8 +63,15 @@ func ReadPackages(t string) ([]Package, error) {
 		if p.Options.RequirementsBuildFiles, p.Options.AReqBuild, err = lst("requirements_build_files"); err != nil {
 			return nil, err
 		}
-		if p.Options.Workspaces, p.Options.AWorkspaces, err = lst("workspaces"); err != nil {
-			return nil, err
+		// workspaces (chapter yarn 2+ workspaces, cadrage-yarn-workspaces.md): null stands for no option and an empty list is
+		// refused, as in Hermeto's model; the other lists keep the oracle's reading
+		if o.Get("workspaces") != nil {
+			if p.Options.Workspaces, p.Options.AWorkspaces, err = lst("workspaces"); err != nil {
+				return nil, err
+			}
+		}
+		if p.Options.AWorkspaces && len(p.Options.Workspaces) == 0 {
+			return nil, refusals("package: workspaces must not be an empty list")
 		}
 		// generic: the "lockfile" key (chapter C6, cadrage-c6-c2.md); null stands for the default, as in Hermeto's model; an
 		// empty string does not (Hermeto crashes on it); its form and place are checked by the reader (genericLockfile)

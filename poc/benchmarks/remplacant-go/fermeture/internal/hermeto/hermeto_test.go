@@ -297,7 +297,7 @@ func TestYarnGates(t *testing.T) {
 		return d
 	}
 	good := `{"name": "p", "packageManager": "yarn@4.18.0+sha512.abc"}`
-	_, v, l, err := yarnGates(mk(good, "nodeLinker: node-modules\nenableScripts: false\n", ""), false)
+	_, v, l, err := yarnGates(mk(good, "nodeLinker: node-modules\nenableScripts: false\n", ""))
 	if err != nil || v != "4.18.0" || !l.sums[strings.Repeat("a", 128)] || len(l.conditional) != 1 || l.conditional[0] != "@s-b-linux-npm-2.0.0-" {
 		t.Fatalf("%v %s %+v", err, v, l)
 	}
@@ -307,18 +307,18 @@ func TestYarnGates(t *testing.T) {
 		"registry":       {good, "npmRegistryServer: https://example.org\n", ""},
 		"no pin":         {`{"name": "p"}`, "", ""},
 		"yarn 3":         {`{"name": "p", "packageManager": "yarn@3.6.4"}`, "", ""},
-		"workspaces":     {`{"name": "p", "packageManager": "yarn@4.18.0", "workspaces": ["a"]}`, "", ""},
 		"exec":           {good, "", "\n\"c@exec:./c.js\":\n  version: 0.0.0\n  resolution: \"c@exec:./c.js#./c.js::hash=0&locator=p\"\n"},
 		"git":            {good, "", "\n\"d@https://example.org/d.git\":\n  version: 1.0.0\n  resolution: \"d@https://example.org/d.git#commit=0\"\n"},
 		"patch over git": {good, "", "\n\"e@patch:e@x\":\n  version: 1.0.0\n  resolution: \"e@patch:e@https%3A//x#./p.patch\"\n"},
 	}
 	for name, c := range refused {
-		if _, _, _, err := yarnGates(mk(c[0], c[1], c[2]), false); code(err) != codeUnsupported {
+		if _, _, _, err := yarnGates(mk(c[0], c[1], c[2])); code(err) != codeUnsupported {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
-	if _, _, _, err := yarnGates(mk(good, "", ""), true); code(err) != codeUnsupported {
-		t.Error("workspaces option accepted")
+	// a project with workspaces is served (chapter yarn 2+ workspaces): no gate on them any more
+	if _, _, _, err := yarnGates(mk(`{"name": "p", "packageManager": "yarn@4.18.0", "workspaces": ["a"]}`, "", "")); err != nil {
+		t.Errorf("workspaces: refused (%v)", err)
 	}
 	// ways to write an entry that a line-based gate would skip; each must be refused before yarn runs
 	bypass := map[string]string{
@@ -332,7 +332,7 @@ func TestYarnGates(t *testing.T) {
 		"flow style":    "\n\"j@exec:./j.js\": {version: 0.0.0, resolution: \"j@exec:./j.js#./j.js::hash=0&locator=p\"}\n",
 	}
 	for name, extra := range bypass {
-		_, _, _, err := yarnGates(mk(good, "", extra), false)
+		_, _, _, err := yarnGates(mk(good, "", extra))
 		if code(err) != codeUnsupported && code(err) != codeRejected {
 			t.Errorf("%s: accepted (%v)", name, err)
 		}
@@ -342,7 +342,7 @@ func TestYarnGates(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(crlf, "yarn.lock"), []byte(strings.ReplaceAll(string(b), "\n", "\r\n")), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, _, err := yarnGates(crlf, false); code(err) != codeUnsupported && code(err) != codeRejected {
+	if _, _, _, err := yarnGates(crlf); code(err) != codeUnsupported && code(err) != codeRejected {
 		t.Errorf("CRLF: accepted (%v)", err)
 	}
 }
@@ -452,5 +452,84 @@ func TestParseInputLockfile(t *testing.T) {
 		if _, err := ParseInput(in, src); code(err) != codeInvalid {
 			t.Errorf("%s: code %d (%v), %d expected", in, code(err), err, codeInvalid)
 		}
+	}
+}
+
+// TestParseInputWorkspaces: the workspaces option at the façade (cadrage-yarn-workspaces.md, points 5 and 6). Names go to yarn
+// as arguments: a name that is not in the form of a package name, or starts with "-" or ".", is refused (code 4), as are the
+// empty list and the forms Hermeto's model refuses; null stands for no option.
+func TestParseInputWorkspaces(t *testing.T) {
+	src := t.TempDir()
+	for in, want := range map[string]string{
+		`{"type": "yarn", "workspaces": ["app", "@s/x", "a.b_c~d"]}`: "app @s/x a.b_c~d",
+		`{"type": "yarn", "workspaces": null}`:                       "",
+		`{"type": "yarn"}`:                                           "",
+	} {
+		r, err := ParseInput(in, src)
+		if err != nil || strings.Join(r.Packages[0].Options.Workspaces, " ") != want || r.Packages[0].Options.AWorkspaces != (want != "") {
+			t.Errorf("%s: %+v %v, %q expected", in, r, err, want)
+		}
+	}
+	for _, in := range []string{
+		`{"type": "yarn", "workspaces": ["--all"]}`,
+		`{"type": "yarn", "workspaces": ["app", "-x"]}`,
+		`{"type": "yarn", "workspaces": [".hidden"]}`,
+		`{"type": "yarn", "workspaces": ["a b"]}`,
+		`{"type": "yarn", "workspaces": ["@s/-x"]}`,
+		`{"type": "yarn", "workspaces": ["../x"]}`,
+		`{"type": "yarn", "workspaces": []}`,
+		`{"type": "yarn", "workspaces": "app"}`,
+		`{"type": "yarn", "workspaces": [3]}`,
+	} {
+		if _, err := ParseInput(in, src); code(err) != codeInvalid {
+			t.Errorf("%s: code %d (%v), %d expected", in, code(err), err, codeInvalid)
+		}
+	}
+}
+
+// TestYarnArgs: the yarn command of the prefetch, without and with the workspaces option.
+func TestYarnArgs(t *testing.T) {
+	if g := strings.Join(yarnArgs(nil), " "); g != "install --immutable --mode skip-build" {
+		t.Errorf("no option: %s", g)
+	}
+	if g := strings.Join(yarnArgs([]string{"app", "@s/x"}), " "); g != "workspaces focus app @s/x" {
+		t.Errorf("option: %s", g)
+	}
+}
+
+// TestStripScripts: the "scripts" key leaves every package.json of the copy (root, workspaces, nested ones), the other keys stay
+// in their order, and a package.json without scripts is left byte for byte.
+func TestStripScripts(t *testing.T) {
+	d := t.TempDir()
+	files := map[string]string{
+		"package.json":                  `{"name": "p", "scripts": {"postinstall": "x"}, "workspaces": ["packages/*"]}`,
+		"packages/a/package.json":       `{"name": "a", "version": "1.0.0", "scripts": {"install": "x"}, "dependencies": {"b": "workspace:^"}}`,
+		"packages/a/sub/w/package.json": `{"name": "w", "scripts": {"preinstall": "x"}}`,
+		"packages/b/package.json":       `{"name": "b",  "version": "1.0.0"}`,
+		"packages/b/package.json.orig":  `{"scripts": {"x": "y"}}`,
+	}
+	for f, text := range files {
+		os.MkdirAll(filepath.Dir(filepath.Join(d, f)), 0o755)
+		os.WriteFile(filepath.Join(d, f), []byte(text), 0o644)
+	}
+	if err := stripScripts(d); err != nil {
+		t.Fatal(err)
+	}
+	for f, want := range map[string]string{
+		"package.json":                  "{\n  \"name\": \"p\",\n  \"workspaces\": [\n    \"packages/*\"\n  ]\n}",
+		"packages/a/package.json":       "{\n  \"name\": \"a\",\n  \"version\": \"1.0.0\",\n  \"dependencies\": {\n    \"b\": \"workspace:^\"\n  }\n}",
+		"packages/a/sub/w/package.json": "{\n  \"name\": \"w\"\n}",
+		"packages/b/package.json":       files["packages/b/package.json"],
+		"packages/b/package.json.orig":  files["packages/b/package.json.orig"],
+	} {
+		b, _ := os.ReadFile(filepath.Join(d, f))
+		if strings.TrimSpace(string(b)) != want {
+			t.Errorf("%s: %q", f, b)
+		}
+	}
+	bad := t.TempDir()
+	os.WriteFile(filepath.Join(bad, "package.json"), []byte(`{"name": "p", "name": "q"}`), 0o644)
+	if err := stripScripts(bad); code(err) != codeRejected {
+		t.Errorf("duplicate keys: %v", err)
 	}
 }

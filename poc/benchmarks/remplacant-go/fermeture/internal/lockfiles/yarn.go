@@ -710,6 +710,13 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 			kept = append(kept, p.key)
 		}
 	}
+	// a workspace kept by the option (all of them without it) is a project and never dev; one the option leaves out but the
+	// kept ones reach is a dependency, dev when only devDependencies reach it, as in Hermeto (owner's answer of 06/12,
+	// cadrage-yarn-workspaces.md)
+	keptSet := map[string]bool{}
+	for _, k := range kept {
+		keptSet[k.(string)] = true
+	}
 	prod := common.Reached(gr, kept)
 	allStart := append([]any(nil), kept...)
 	for _, c := range kept {
@@ -753,6 +760,9 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 			e = *x
 			if _, ok := spaces[key]; ok && spaces[key].pathname == "." {
 				g.head(NodeOf(e))
+			}
+			if !keptSet[key] && len(props) > 0 && !common.A(e.Props, "dev") {
+				e.Props = append(append([]string(nil), e.Props...), "dev")
 			}
 		case kind == "patch":
 			continue
