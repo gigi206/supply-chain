@@ -202,7 +202,7 @@ Pour chacune sont relevés le digest du manifeste, la configuration et le binair
 
 ## sample-app (06/12/2026, de 20:36:06Z à 20:39:03Z) : résultats
 
-Pod `s1-root` en `Completed` (init `sources` et `entrees`, puis `essai`), de 20:36:06Z à 20:38:03Z, puis supprimé ; [journal](resultats/passage-sample-app.log), `resultats/s1-root.log`. Loki : 52 lignes du pod, autant que le journal local. Contexte : root, `CapEff` `a80425fb` (défaut de containerd), `privileged: false`, `Seccomp` 0. Les init ont relu l'arbre `30e808ff` du commit et l'image de build `8c11e856` ; elle a été rechargée depuis le layout OCI avec le même digest. Options `--source-date-epoch 0 --rewrite-timestamp` présentes. Espace de `/w` : 311 Mo au plus sur 2989.
+Pod `s1-root` en `Completed` (init `sources` et `entrees`, puis `essai`), de 20:36:06Z à 20:38:03Z, puis supprimé ; [journal](resultats/passage-sample-app.log), `resultats/s1-root-sample-app.log` (restauré après relecture : le passage du survivant avait réécrit `s1-root.log`). Loki : 52 lignes du pod, autant que le journal local. Contexte : root, `CapEff` `a80425fb` (défaut de containerd), `privileged: false`, `Seccomp` 0. Les init ont relu l'arbre `30e808ff` du commit et l'image de build `8c11e856` ; elle a été rechargée depuis le layout OCI avec le même digest. Options `--source-date-epoch 0 --rewrite-timestamp` présentes. Espace de `/w` : 311 Mo au plus sur 2989.
 
 | Image | Manifeste | Configuration | Couche | Binaire |
 |---|---|---|---|---|
@@ -647,7 +647,7 @@ Deux pods en `Completed`, de 22:30:36Z à 22:31:17Z, puis supprimés ; [journal]
 
 Demande du propriétaire : « Survivant sous politique ». Banc [`essai-buildkit-survivant-politique.sh`](essai-buildkit-survivant-politique.sh), journal `resultats/passage-buildkit-survivant-politique.log`.
 
-**Principe.** C'est le banc du processus survivant, mais les pods portent l'étiquette `tekton.dev/task=construire-image`. La NetworkPolicy `construction-sans-sortie` (aucune entrée ni sortie) et la CiliumNetworkPolicy `builds-sans-internet` s'y appliquent donc, comme au pod de la tâche en service. Aucun objet du cluster n'est créé ni modifié.
+**Principe.** C'est le banc du processus survivant, mais les pods portent l'étiquette `tekton.dev/task=construire-image`. La NetworkPolicy `construction-sans-sortie` (aucune entrée ni sortie) s'y applique donc, comme au pod de la tâche en service. La CiliumNetworkPolicy `builds-sans-internet` s'appliquait déjà à tous les pods d'essai, et elle excepte les plages privées : le test vers Zot ne l'exerce pas (correction après relecture). Aucun objet du cluster n'est créé ni modifié.
 
 Sans réseau, la base ne peut pas venir de Zot. Elle est faite depuis `scratch`, avec le busybox et le chargeur musl de l'image BuildKit (comme en J7 de la 08). Le pod relève son propre réseau vers Zot avant de construire.
 
@@ -678,7 +678,7 @@ Deux pods en `Completed`, de 22:34:54Z à 22:35:42Z, puis supprimés ; [journal]
   - une étape peut encore modifier une étape ultérieure de la même construction, donc l'image produite. Le contenu ne peut venir que du contexte de construction et des étapes du Dockerfile du projet ;
   - un processus lancé par une étape survit à la construction, jusqu'à la fin du pod.
 - **Sous la voie A, rien de tout cela.**
-- **Portée :** l'étiquette `tekton.dev/task` a été posée à la main sur un pod d'essai. Hors de ce banc, la politique n'est mesurée qu'en J7 de la 08, et pour la voie A.
+- **Portée :** l'étiquette `tekton.dev/task` a été posée à la main sur un pod d'essai. Hors de ce banc, la politique est mesurée en J7 et en J8 de la 08 (J8 sur un vrai TaskRun de `construire-image`, avec contre-épreuve), pour la voie A (correction après relecture).
 
 ## Ce qu'expose privileged : prédictions (écrites à partir de 2026-12-06T22:41:13Z, heure relevée par `date -u`, avant le lancement)
 
@@ -740,3 +740,52 @@ Deux pods en `Completed`, de 22:41:54Z à 22:43:37Z, puis supprimés ; [journal]
 Le conteneur sans privilège ferme tout cela. Dans une tâche Tekton, les autres conteneurs du pod sont les init et étapes de la même tâche. Le pod `construire-image` en service n'a qu'une étape : ce qu'un voisin y exposerait n'est pas mesuré.
 
 **Ce bénéfice ne vaut que pour un code qui atteint le niveau du conteneur** : `buildkitd` lui-même, ou une étape sortie du bac à sable. L'étape de la voie A n'a que `a80425fb`, sans montage (mesuré au confinement). Le choix pèse donc un bénéfice en profondeur (si `buildkitd` est compromis) contre un coût mesuré dans la forme sans bac à sable : espace pid partagé, étages et survivants qui se modifient, survivant qui dure après la construction.
+
+## Relecture indépendante des passages Q, S, SP et X (07/12/2026)
+
+Relecture par un agent en lecture seule, le conseiller restant indisponible (« Oui, un agent »). **Chronologie conforme** : chaque commit de prédictions précède son passage d'environ 20 s, et les commits de résultats n'ajoutent que des lignes au README. Tous les chiffres des tableaux sont dans les journaux. Corrections retenues, vérifiées par la session :
+
+**Corrigé**
+- **Journal écrasé.** Le passage du survivant (`ddc4a72b`) a réécrit `resultats/s1-root.log`, journal du pod sample-app buildah. Il est restauré depuis `5d9e4ddb` sous `resultats/s1-root-sample-app.log`, et le lien a été corrigé.
+- **`builds-sans-internet`** n'est pas exercée par le test vers Zot (plages privées exceptées) : seule `construction-sans-sortie` explique « fermé ». Corrigé en place.
+- **La politique a aussi été mesurée en J8 de la 08** sur un vrai TaskRun. Corrigé en place.
+- **« Le conteneur sans privilège ferme tout cela » (exposition) vaut pour le conteneur, pas pour `buildkitd`.**
+  - Dans la forme sans privilège, `buildkitd` tourne dans un espace utilisateur avec `CapEff` complet et son propre espace de montage. Il peut y monter ce qu'un espace utilisateur autorise (tmpfs, proc) : runc rootless le fait pour construire.
+  - `/proc/sys`, sysfs, cgroup et `kataShared` y restent probablement fermés. C'est déduit, pas mesuré à cette position.
+
+**Nuancé**
+- **Q.** La cause du refus vers `buildkitd` (capacités, même espace utilisateur) est déduite : ni `CapPrm`, ni l'espace de noms, ni « dumpable » de `buildkitd` ne sont relevés. Seuls deux chemins sont essayés. `buildctl` et le shell de l'espace utilisateur, qui ont toutes les capacités, ne sont pas visés.
+- **S.**
+  - Le blob injecté n'est pas relié au manifeste, et son contenu n'est pas relu ; l'écart de 9 et 10 blobs en SP n'est pas expliqué.
+  - Le réseau du survivant n'est testé qu'à son lancement.
+  - La mort du survivant sous la voie A n'est pas observée, seulement ses effets.
+  - « Jusqu'à la fin du pod » n'est pas mesuré : le banc tue le survivant.
+  - Dans un étage linéaire, une `RUN` influence déjà la suivante par sa couche. Le pouvoir réellement ajouté est d'écrire dans des étages non reliés, ou après coup, à l'insu du graphe de dépendances.
+- **SP.** « Fermé » vaut pour une destination TCP (Zot:5000). La généralisation à tout le réseau repose sur la lecture de la politique.
+- **X.**
+  - `kataShared` a monté une racine qui ressemble à celle du seul voisin (busybox, aucun dossier `rootfs`), et non le partage entier : pourquoi celle-là n'est pas expliqué. Le marqueur est assez solide pour dire qu'un fichier écrit par le voisin dans sa racine est lisible. Mais la liste est tronquée, le chemin sort deux fois, le contenu n'est pas lu, l'écriture n'est pas essayée, et les pods n'avaient aucun volume.
+  - « sysfs et cgroups modifiables » ne repose que sur les drapeaux `rw` des montages.
+  - « `pmem0` est l'image de l'invité » est une interprétation.
+  - Les conséquences directes d'un `/proc/sys` en écriture ne sont pas essayées : `core_pattern` (exécution en root de l'invité), `mknod` de `pmem0`, modules.
+
+**Arbitrage selon l'agent, tiré des seules mesures**
+- **Voie A.** Elle cloisonne les étapes (mesuré : espaces propres, rien de visible, aucun survivant, `--network=none`, aucune sortie de racine), et elle est déjà signée et passée par la chaîne. Elle expose ce que montre `x0`, mais seulement à un code qui atteindrait le conteneur, ce qu'aucun passage n'a obtenu.
+- **Forme sans privilège ni bac à sable.** Elle ferme `x0` au niveau du conteneur et garde l'image et `--network=none`. Ses coûts sont mesurés **et atteignables par le code même de l'étape** :
+  - espace pid partagé et signal vers le démon ;
+  - écriture et `ptrace` entre étages ;
+  - survivant qui injecte dans l'image.
+
+  S'y ajoutent des coûts lus : plus de cgroup par étape, dépendance à `disable_guest_seccomp`, correspondance identité, tâche à re-signer.
+- **docs/01 §3 ne départage pas les deux formes.** Elles partagent la provenance, l'absence de secrets, une VM et un démon éphémère par construction, aucun cache partagé et aucun service exposé. Le §4, aucune sortie réseau pendant le build, est tenu par la politique de pod dans les deux.
+- **Portée actuelle.** Le Dockerfile signé `d56985c1` n'a qu'une `RUN` qui exécute du code : les coûts entre étages n'y ont pas de victime aujourd'hui. Ils deviennent réels avec des Dockerfile à plusieurs étages (ADR 0007).
+
+**Recommandation de l'agent : garder la voie A, ne pas adopter la forme sans bac à sable.** Ce qui la renverserait :
+- une mesure montrant, sous la voie A, une sortie de la VM ou une atteinte à un autre build, par `core_pattern`, l'écriture par `kataShared`, les workspaces ou `mknod` ;
+- une forme qui garderait le bac à sable sans `privileged`, jamais mesurée ici. Par exemple rootless avec `/proc` non masqué (`procMount: Unmasked`, ou `hostUsers: false` sous Kata). C'est une piste de mémoire de l'agent, à vérifier.
+
+Restent à mesurer :
+- la sonde X depuis la position de `buildkitd` ;
+- le vrai signal en tâche ;
+- la tâche signée avec Chains et la porte ;
+- le durcissement ;
+- un sidecar Tetragon privilégié, s'il est adopté (brique 17), garderait le pod privilégié quoi qu'il arrive à BuildKit.
