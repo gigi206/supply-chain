@@ -130,3 +130,15 @@ plus étroite (par exemple `gem fetch` par entrée, à mesurer). Le choix se fer
   le chapitre du type.
 - **D3** n'est pas posée maintenant. Pour gomod, la forme ne change pas, car go écrit le `cache/download` que consomme la 05.
   D3 sera posée dans chaque chapitre où la forme change.
+
+## Décisions du propriétaire (relevé `date -u` juste après les réponses : 2026-12-06T22:32:42Z)
+
+- **Ordre** : « gomod d'abord (Recommandé) ». Le premier chapitre est gomod, cadré et prédit avant son code.
+- **D1** : « closure garde (Recommandé) ». closure continue de télécharger generic, rpm et deb et de contrôler chaque fichier
+  contre le verrou. Rien ne change pour ces trois types.
+- **D2** : « Vrai registre ». Pour yarn 2+, yarn joindra lui-même le vrai registre, comme dans Hermeto. Les portes, les
+  canaris et les témoins restent, et closure recontrôle ensuite les zips contre `yarn.lock`. Le coût est consigné : les 3
+  zips sur 622 sans somme dans `yarn.lock` perdent leur preuve par empreinte de l'archive, et ce qui la remplacera n'est pas
+  mesuré. Le chapitre validé change donc. Il sera rouvert dans son propre chapitre, après gomod sauf avis contraire.
+- **Encore ouverts** : D3 (forme de sortie, posée par chapitre), Q7 (image, qui doit aussi porter chaque binaire retenu), la
+  section 10 de [verdicts-suite.md](verdicts-suite.md), et « `provided` vaut `build` ».

@@ -487,3 +487,7 @@ fichier contre le verrou et écrit le SBOM. Hermeto est le plancher, pas le plaf
 gomod, yarn 1, yarn 2+ et cargo. Cadrage général à sec, avec le tableau par type, les points durs et trois décisions ouvertes
 (types sans binaire, registre de yarn 2+, forme de sortie) : `poc/benchmarks/remplacant-go/cadrage-binaires-origine.md`.
 Aucun code ne change avant un chapitre cadré par type. Statut inchangé : **Proposé**.
+
+*Décisions du 2026-12-06 (relevées à 22:32:42Z)* : gomod est le premier chapitre ; closure garde le téléchargement de
+generic, rpm et deb ; yarn 2+ joindra le vrai registre, comme dans Hermeto (le chapitre validé sera rouvert). Statut
+inchangé : **Proposé**.
