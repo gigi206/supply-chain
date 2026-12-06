@@ -1,0 +1,106 @@
+# Auto-amorçage, C4 + C5 : banc à sec, prédictions
+
+Préparé le 06/12/2026, à partir de 20:48:23Z (« continue » du propriétaire, heure lue dans le journal de la session). **À sec** : lectures du dépôt et de l'hôte, puis un banc sur l'hôte seul, sur des **copies**. Aucune requête vers Zot ou le cluster, aucun pod, aucune VM, aucune signature. **Rien n'est modifié dans le dépôt** avant l'accord, comme pour D2 (`08-trust-plane/resultats/rejeu-go-amont-d2-predictions.md`), dont le banc avait été joué avant la question. Le conseiller a relu l'approche après les premières lectures, avant l'écriture. Ses demandes sont ci-dessous : cas mixte, contrôle de la graine par `entree`, lectures de `s1.sh`, du nom `amont/library/debian`, du cache de G1 et d'OpenPGP, accords séparés.
+
+## Ce que C4 et C5 changeront, après l'accord
+
+Proposition. Le banc l'applique à des copies ; le dépôt reste à `dab9b17d`.
+
+1. **Liste de la porte** (`08-trust-plane/politique/porte/taches.yml`) :
+   - sous `tekton/tasks/prefetch-deb`, la référence `4dac0609` est remplacée par `0af5fd86` (C2) ;
+   - sous `tekton/tasks/construire-builder`, la référence `ee7e49ac` est remplacée par `4a50d537` (C2) ;
+   - les commentaires reçoivent une phrase datée de l'accord. Il reste 21 références.
+2. **Tests de la porte** (`porte_test.rego`, ligne 261) : `_prefetch_deb` passe de `4dac0609` à `0af5fd86`. C'est un changement de politique (précédent D2, lignes 42 et 43).
+3. **Script frère du rejeu** (`07d-deb-go126/rejeu-bloc.sh`) :
+   - `F_TACHES` : les lignes de `prefetch-deb` et de `construire-builder` désignent les fichiers signés de C2 (`16-matrice-complete/auto-amorcage/taches/`), avec leur sha256, leur digest et l'étiquette `16` ;
+   - `F_PIPE_FERMETURE` et `F_PIPE_BUILDER` désignent ceux de C3 (`…/pipelines/`), étiquette `16` ;
+   - `PIPE_BUILDER` passe à `4e91e6d9`, `PIPE_FERMETURE` à `5cdee245` ;
+   - dans `PLATEFORME_AVANT`, la ligne de l'amorce est remplacée par `plateforme/graines/sbuild-debian13@sha256:627a3614`, produite par la nouvelle étape `graine` ;
+   - nouvelle étape `graine` (B1) : les trois `oras cp` de C1 (`c1-graine.sh`, lignes 237 et 246 : image par digest, puis `.sig` et `.att` par étiquette), depuis la disposition gardée par G1, avec le compte `poc-ecriture`, puis relecture anonyme. Ces commandes sont écrites en ligne dans C1, pas dans des fonctions : elles sont reprises par le texte, et le banc les compare à celles de C1 ;
+   - `etape_entree` contrôle en plus la disposition de la graine, avant le démontage : sha256 du manifeste, de la configuration, des deux couches, et étiquettes `.sig` et `.att` ;
+   - `variante_openpgp` reçoit six remplacements de plus (point 5).
+4. **Rejeu** (`08-trust-plane/rejeu.sh`, ligne 276) : `06 (S1, amorce)` est remplacée par `07d (graine)`, placée après la définition de `bloc07d` et avant B3.
+   - Lu dans `06/s1.sh` (lignes 135 à 140) : `etape_amorce` ne fait que copier l'amorce depuis docker.io et relire son digest. Rien d'autre n'est posé.
+   - Le cache de la graine (`~/.cache/supply-chain-poc/08/telechargements/oci/graines/…`) survit au démontage : `detruire` (`vm.sh`, lignes 131 à 158) n'efface que `$W` (`08/travail`).
+5. **OpenPGP** (substitutions dans `variante_openpgp`, décision O du 05/12) :
+   - `OCI` désigne la disposition des graines ;
+   - `DEB_M` passe à `627a3614` ;
+   - `$OCI/library/debian` (lignes 156, 193 et 195) devient `$OCI/sbuild-debian13` ;
+   - l'assertion `une seule couche attendue` de `couche()` exige deux couches, dont la première est la couche racine `999a0ae4…` (ordre lu sur la graine : `999a0ae45936`, puis `afb007093f15`).
+
+   Le contrôle A6 du banc de la 09 (« 4 4 ») deviendra « 10 10 ». Les libellés « amorce Debian 13 » des journaux restent : c'est du texte. Le comportement réel ne se mesure que par `repetition` (signature par une clé jetable), qui demande son propre accord.
+
+**Lu, sans changement** : le nom `amont/library/debian` n'apparaît, dans les scripts que le rejeu joue, que dans `PLATEFORME_AVANT` et dans `openpgp-go-4.sh`. `pipeline-go.sh`, ligne 347, est dans `etape_provenance`, que le rejeu ne joue pas. `s4a.sh` définit `AMORCE` (ligne 43), mais son étape `reseau` (B6) ne la lit pas.
+
+**Lecteurs des anciens digests** (`git grep`, hors `resultats/`, `.md`, `.log` et la 16) :
+- `06/s4b.sh`, ligne 211 (`etape_taches_deb`) ;
+- `07d/pipeline-go.sh`, lignes 54 et 57 (`PF`, `CB` : rendu et `prealables`) ;
+- `07d/fermeture-go.sh`, ligne 40 (`PD`) ;
+- `07d/porte-go.sh`, `porte-go-4.sh` et `porte-go-9.sh`, ligne 30 ou 33 (`NOUVELLES` : `etape_poser`) ;
+- les deux anciennes pipelines signées de la 07d ;
+- `rejeu-bloc.sh` (tables `F_*`, changées) ;
+- `taches.yml` et `porte_test.rego` (changés).
+
+Aucune de ces fonctions n'est jouée par le rejeu. Ce sont des **réserves** à écrire au commit : relancées, elles refuseraient.
+
+## Banc à sec
+
+Script `c45-banc.sh`, écrit et commité après ces prédictions, relu par le conseiller avant d'être lancé. Il tourne dans `~/.cache/supply-chain-poc/16/c45-banc`, effacé à la fin. Journal `c45-banc.log`, jamais réécrit. Outils : `ec` de mise (bibliothèque `conforma-policy` du commit de `politique.sh`, déjà présente sous `08/telechargements`, comme D2), `tkn` 0.46.2, `oras`, `zot`, `shellcheck`. Les valeurs sont lues dans les fichiers et les journaux de C2, C3, G1 et du rejeu, jamais recopiées.
+
+| N° | Mesure | Prédiction | Confiance |
+|---|---|---|---|
+| A-1 | `taches.yml`, `porte.rego`, `porte_test.rego`, `rejeu-bloc.sh`, `rejeu.sh`, `openpgp-go-4.sh` égaux à HEAD | oui (6) | haute |
+| A-2 | sha256 des 4 fichiers signés de C2 et C3 ; digests lus dans `c2-taches-bundles.log` et `c3-pipelines-bundles.log` | une seule valeur chacun : `0af5fd86`, `4a50d537`, `4e91e6d9`, `5cdee245` | haute |
+| A-3 | `tkn task/pipeline verify` des 4 fichiers contre `taches.pub` (clé publique, hôte seul) | 4 acceptés | haute |
+| V-1 | variante de la liste : lignes `ref` retirées et ajoutées | 2 et 2 ; 21 références ; `4dac0609` et `ee7e49ac` absents | haute |
+| T-1 | `ec opa check` (variante) | sans erreur | haute |
+| T-2 | `ec opa test`, liste et tests de HEAD | 39/39 | haute |
+| T-3 | liste variante, tests de HEAD | **38/39** : seul `test_deb_accepte` échoue (fermeture deb `_prov_fd` faite par `4dac0609`, hors liste) | moyenne |
+| T-4 | liste variante, `_prefetch_deb` = `0af5fd86` | 39/39 | haute |
+| M-1 | **cas mixte réel** : fermeture deb portant trois provenances (deux par `4dac0609`, une par `0af5fd86`, comme `e47f8719` après C6, `c6-fermeture-fermeture.log`, lignes 37, 42 et 106), liste variante | ni `porte.fermeture_plateforme` ni `porte.construction_kata` | haute (lecture : `some att`, `porte.rego`, ligne 156) |
+| M-2 | même cas, ordre inverse (la nouvelle en premier) | même verdict | haute |
+| M-3 | témoin : les deux anciennes seules, liste variante | `porte.fermeture_plateforme` | haute |
+| M-4 | témoin : les deux anciennes seules, liste de HEAD | ni l'un ni l'autre code | haute |
+| P-1 | tâches de la provenance du deb `17cc214b` (`construction-go-4-provenance.log`, lignes 22 à 24) dans la variante | 3 sur 3 | haute |
+| P-2 | tâches de la provenance de C6 (`c6-fermeture-fermeture.log`, lignes 106 et 107) dans la variante | 2 sur 2 | haute |
+| P-3 | tâches de la provenance de R (`r-reconstruction-reconstruction.log`, lignes 201 à 204) dans la variante | 4 sur 4 | haute |
+| R-1 | variante du script frère : remplacements comptés (python, `count == 1` sauf `$OCI/library/debian` : 3) | tous au compte | haute |
+| R-2 | `bash -n` et `shellcheck` de la variante | sans erreur ; aucun avis de plus qu'à HEAD | moyenne |
+| R-3 | références des 8 fichiers des tables `F_*` (`refs_signees`) | aucune de `7378260c`, `4dac0609`, `ee7e49ac`, `271dbb2f`, `83169ee0` | haute |
+| R-4 | tâches de `F_TACHES` dans la variante de la liste (`listee`) | 4 sur 4 | haute |
+| R-5 | `ordre_references` de la variante | 0 référence citée avant d'être produite | haute |
+| R-6 | témoin : `ordre_references` sans la ligne de la graine dans `PLATEFORME_AVANT` | 2 (les deux tâches de C2 citent la graine) | moyenne |
+| R-7 | commandes d'`oras` de l'étape `graine` = celles de C1 (lignes 237 et 246), aux noms de variables près | égales | haute |
+| G-1 | contrôle de la disposition de la graine (ajout d'`entree`) | manifeste `627a3614`, configuration, 2 couches, `.sig` et `.att` : sha256 conformes | haute |
+| G-2 | étape `graine` jouée vers un Zot jetable local (127.0.0.1:5079, sans authentification, fermé et effacé ensuite) | 3 copies, code 0 | haute |
+| G-3 | relecture dans le Zot jetable | `627a3614` ; `.sig` et `.att` égaux aux digests de la disposition | haute |
+| O-1 | remplacements de `variante_openpgp` | `OCI` 1, `DEB_M` 1, `$OCI/library/debian` 3, assertion 1 | haute |
+| O-2 | `bash -n` de la variante d'`openpgp-go-4.sh` | sans erreur | haute |
+| O-3 | `couche()` de la variante sur la graine | `999a0ae4…`, sha256 contrôlés | haute |
+| O-4 | témoins : `couche()` d'origine sur la graine ; `couche()` de la variante sur l'amorce | les deux refusent | haute |
+| O-5 | lignes retirées et ajoutées entre `openpgp-go-4.sh` et sa variante | « 10 10 » | moyenne |
+
+Bilan prédit : 30 mesures conformes, 0 écart. Durée : moins de 5 minutes. La plus incertaine est T-3 : si d'autres tests tombent, la retouche de `porte_test.rego` reste la même ligne, mais il faudra le dire.
+
+## Branches d'échec
+
+- **M-1 ou M-2 refusé** : la pose ferait refuser le deb en service. C'est **bloquant** : pas de question de pose, décision avec toi.
+- **T-4 en échec** : la retouche des tests ne suffit pas. On cherche pourquoi avant toute question.
+- **R-5 non nul, ou G-2 / G-3 en échec** : on corrige la variante et on rejoue le banc dans un passage numéroté. Le premier journal est gardé.
+- **O-3 en échec** : la couche racine n'est pas la première, ou la substitution est fausse. On corrige la variante.
+
+## Non couvert par ce banc
+
+- le Job de la porte (`ec validate`, `trusted_task` de la bibliothèque, dans le cluster) et la ConfigMap ;
+- `repetition` d'OpenPGP, c'est-à-dire la vérification réelle dans la couche racine ;
+- le rejeu réel, ainsi que les bancs existants du script frère (`rejeu-go-amont-bloc-banc.sh`) et de la 09 (`rejeu-go-amont-09-banc.sh`). Ils comparent à HEAD : ils seront rejoués **après** le commit, dans des passages numérotés.
+
+## Suite, avec des accords séparés (jamais fondus ni joints à une poussée)
+
+1. **Liste et tests** : application du diff exact (quatre lignes `ref`, ligne 261, commentaires) dans le commit unique de C4 et C5.
+2. **`repetition` d'OpenPGP** : chaîne complète avec une clé jetable dans la couche racine de la graine. C'est une signature, sous accord. Elle vient **avant** le commit, si bien que le commit ne porte qu'une variante mesurée. Si elle échoue, les remplacements d'OpenPGP sortent du commit, et c'est une décision avec toi.
+3. **Pose** : la ConfigMap de la porte reçoit la liste du commit, puis le Job de la porte juge le deb en service `17cc214b`. Le retour arrière se fait par la liste d'avant, gardée en `taches-avant.yml` comme dans `porte-go.sh`. Branche de refus : si le deb est refusé, la liste d'avant est reposée, et c'est une décision avec toi.
+
+## Temps
+
+Compté depuis 20:48:23Z, en segments, comme pour les jalons précédents.
