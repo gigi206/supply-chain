@@ -133,3 +133,6 @@ Montages faux ou incomplets gardés : `j1-releve-1`, `j1-releve-2`, `j1-biblio-1
 **Effets reportés au cadrage** : additif du cadrage de la même heure.
 
 **Licence des journaux** : `j1-hermeto-extraits-1.log` et la section Hermeto de `j1-releve-*.log` recopient des lignes du code de Hermeto (GPL-3.0-only), comme les journaux `hermeto-releve-*` des fermetures, déjà poussés. Les journaux `j1-biblio-*` recopient des lignes de Trivy, scalibr et Syft (Apache-2.0). À trancher par le propriétaire avant toute poussée de cette branche.
+
+*Additif du 2026-12-06T21:09:10Z* : tranché par le propriétaire, « Réduire » à la pointe et « Laisser l'historique »
+(voir l'additif de même heure de [etat-en-vigueur.md](etat-en-vigueur.md)). Ce qui est fait est écrit ci-dessous.
