@@ -414,7 +414,8 @@ refusée sur tous les paquets generic, vrai doublon admis en natif, caractère d
   (code 8).
 - **Annotation du backend** dans le `bom.json` de la façade : celle du backend d'origine (`pnpm`, `yarn`, `yarn-classic`,
   `generic` pour les maven d'`artifacts.lock.yaml`, `experimental:x-maven`…), une par backend, en SPDX et dans un bloc
-  `annotations` du CycloneDX, comme Hermeto. Avant, elle était tirée du type de PURL, en SPDX seulement.
+  `annotations` du CycloneDX, sur le modèle de Hermeto (mesuré pour `npm`, `pnpm`, `generic`, `bundler` et
+  `experimental:x-uv`, lu pour les autres noms). Avant, elle était tirée du type de PURL, en SPDX seulement.
 
 **Écarts** : avec Hermeto, un chemin absolu est refusé (Hermeto le prend tel quel, même hors de la source), l'annotateur
 CycloneDX est closure et non l'organisation de Hermeto, et is-number donné par npm et pnpm reste deux composants. Avec

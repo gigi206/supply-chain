@@ -31,7 +31,7 @@ d'après code : `64714372`.
 | L6 | **Tenue** (rejeu 22, [c2-annotations-rejeu22](resultats/c2-annotations-rejeu22.txt)) : SPDX de la façade `pnpm` sur konflux/pnpm et mandataire/pnpm-spdx, `yarn` sur konflux/yarn, `experimental:x-maven` sur konflux/maven, `generic` sur generic_e2e_maven et sur les maven de `generic_sbom` (maven, classifier, sources), `generic` pour le PURL déclaré de `generic_etendu` ; gomod, npm, rpm et generic inchangés |
 | L7 | **Tenue** : aucun CycloneDX de la façade sans bloc `annotations` dans le rejeu (0 ligne « aucune ») ; `file-racine/yarn1-ok` en `yarn-classic` ; mobster code 0, sans erreur ni avertissement, sur sample-app et rpm en CycloneDX (sujets rpm compris) comme en SPDX |
 | L8 | **Tenue** ([c2-natif-identique-1](resultats/c2-natif-identique-1.txt), 17:06:44Z-17:06:45Z) : `closure.json`, `bom.json` et `bom.spdx.json` du natif identiques entre `96c7d6fd` et `64714372`, sur la source de `c2_backends.sh` et sur `generic_e2e` |
-| L9 | **Tenue** : 16 paquets de tests passent, `-race` passe sur closure, hermeto, sbom et lockfiles. Témoins neutralisés un à un (15 mutations, fichiers restaurés après chacune) : tous échouent, après deux reprises (ci-dessous) |
+| L9 | **Tenue** : 16 paquets de tests passent (rejeu 22) ; `-race` passe sur closure, hermeto, sbom, lockfiles et common, relancé sur le code final de `23149728` (17:37:15Z-17:37:19Z). Témoins neutralisés un à un (15 mutations, fichiers restaurés après chacune) : tous échouent, après deux reprises (ci-dessous) |
 | L10 | **Tenue**. Rejeu final 22 sur `23149728`, 17:08:37Z-17:33:12Z, binaire `64714372` ([resultats/rejeu-final-22.log](resultats/rejeu-final-22.log)) : aucun KO ; 16 paquets de tests ; pièce R 43/43 ; 432/432 ; lecteurs 251/0/1/0 et 13 980/0/19/15, inchangés ; SPDX 68/68 sans faute (59 + 9 sorties natives admises du banc C6) ; CycloneDX 87/87 valides (69 + 9 natives + 8 de la façade du banc C6 + 1 du banc C2). Différences avec le rejeu 21 (journaux comparés, dossier et heures normalisés) : lignes de commit, de binaire et de commit des sources ; durée de yarn ; nom tiré au hasard du dossier temporaire de Hermeto (npm hors) ; cas `autre-nom` de `generic_sbom` passé en code 0 au natif et à la façade (attendu) ; lignes de l'oracle du banc C13 (instables par construction) ; ligne de Hermeto `fichier-dossier` du banc C14 (instable, constat C14) ; sections C6 et C2 nouvelles et totaux SPDX et CycloneDX |
 
 ## Constats
@@ -49,6 +49,15 @@ d'après code : `64714372`.
   directs du `bom.json`.
 - **Le complément** (`closure-supplement.json`) reste cherché dans le dossier du paquet, et non à côté d'un verrou placé
   ailleurs par la clé `lockfile`.
+
+## Limites
+
+- **Côté Hermeto, seuls `npm`, `pnpm`, `generic`, `bundler` et `experimental:x-uv` sont mesurés.** `yarn`, `yarn-classic`,
+  `experimental:x-maven` et `cargo` pour les crates trouvées par pip sont lus dans son code. L6 et L7 jugent la sortie de la
+  façade, pas une égalité mesurée avec Hermeto pour ces noms.
+- **Konflux et la clé `lockfile`** : konflux-build-cli (5cc0980d) ne réécrit que l'entrée rpm et transmet le reste tel quel
+  (`prefetch_dependencies/main.go` et `utils.go`, lus). Aucun scénario Konflux du banc ne passe la clé : son trajet par
+  Konflux n'est pas mesuré.
 
 ## Choix de session, à valider
 
