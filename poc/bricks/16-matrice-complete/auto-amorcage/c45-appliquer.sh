@@ -115,11 +115,13 @@ PY
   egal "rejeu-bloc.sh du dépôt = variante" "$(sha "$FRERE")" "$(sha "$GV/rejeu-bloc.sh")"
   egal "rejeu.sh du dépôt = variante" "$(sha "$REJEU")" "$(sha "$GV/rejeu.sh")"
   egal "porte_test.rego du dépôt = fichier préparé" "$(sha "$P08/porte_test.rego")" "$(sha "$B/porte_test.rego")"
-  egal "modes inchangés (rejeu-bloc.sh, rejeu.sh)" "$(stat -c %a "$FRERE" "$REJEU" | paste -sd' ' -)" "$(git -C "$RACINE" ls-files -s -- "$FRERE" "$REJEU" | awk '{print substr($1, 4)}' | paste -sd' ' -)"
+  # passage 1 : le mode du disque (775 pour rejeu.sh, antérieur) était comparé au mode de git, qui ne garde que le bit d'exécution
+  egal "bit d'exécution inchangé (rejeu-bloc.sh, rejeu.sh ; git)" "$([ -x "$FRERE" ] && echo x || echo -) $([ -x "$REJEU" ] && echo x || echo -) ; $(git -C "$RACINE" ls-files -s -- "$FRERE" "$REJEU" | cut -c1-6 | paste -sd' ' -)" "x x ; 100755 100755"
   egal "shellcheck -x en place de rejeu-bloc.sh (code)" "$(cd "$(dirname "$FRERE")" && shellcheck -x "$FRERE" > /dev/null 2>&1; echo $?)" 0
   egal "shellcheck -S warning en place de rejeu.sh (lignes)" "$(shellcheck -S warning "$REJEU" 2>&1 | wc -l)" 0
   if [ "$k" != 0 ]; then
-    git -C "$RACINE" checkout -- "$FRERE" "$REJEU" "$P08/porte_test.rego"
+    # passage 1 : git checkout sous umask 077 avait mis les fichiers rendus en 700 et 600 ; contenu de HEAD réécrit en place (mode gardé)
+    for f in "$FRERE" "$REJEU" "$P08/porte_test.rego"; do git -C "$RACINE" show "HEAD:${f#"$RACINE"/}" > "$f"; done
     arret "contrôle après la copie : les trois fichiers sont rendus à HEAD"
   fi
   git -C "$RACINE" diff --stat -- "$P08/porte_test.rego" "$FRERE" "$REJEU" | sed 's/^/  /'

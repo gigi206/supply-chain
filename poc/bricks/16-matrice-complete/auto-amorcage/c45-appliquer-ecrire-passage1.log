@@ -1,0 +1,25 @@
+# c45-appliquer.sh ecrire, 2026-12-06T21:33:55Z, dépôt 630638ba, script 489dce3a6fff8af0
+accord du propriétaire, recopié : « Appliquer (Reco.), 2026-12-06T21:25:45Z » (jour 06/12/2026, heure 21:25:45 UTC)
+## gardes
+OK   journal du passage 3 : bilan : 29 OK, 0 KO
+OK   journal du passage 3 : OPENPGP et GARDER : 0 1
+OK   variante gardée taches.yml = sha256 du journal du passage 3 : 0c878e50ac832b2ff07c2dc288a2a456dc59698435fb520f8e3296af398e8bc5
+OK   variante gardée porte_test.rego = sha256 du journal du passage 3 : 908ceae63233d14a5c0ab99a4afe00d39d9d9b26aeb9c6c8f01c80517d54c5d8
+OK   variante gardée rejeu-bloc.sh = sha256 du journal du passage 3 : 4b245331a2ea92702792c44a5ca3faae217ccc142a5a96fe0781e1e598dfa0e1
+OK   variante gardée rejeu.sh = sha256 du journal du passage 3 : 9d27125af3a257a07dfde1c7d6a04abdbafb2a1c3ef4b6ecd762dc279f858cbd
+OK   digests lus dans le journal du passage 3 (préfixes) : 0af5fd86 4a50d537 4dac0609 ee7e49ac
+OK   fichiers du dépôt égaux à HEAD : 4
+## préparation sous le dossier de l'étape (rien dans le dépôt)
+## contrôles avant la copie (X-2, X-3)
+OK   X-2 porte_test.rego sans le commentaire de fin de ligne = variante : 908ceae63233d14a5c0ab99a4afe00d39d9d9b26aeb9c6c8f01c80517d54c5d8
+OK   X-2 liste commentée : hors commentaires = variante ; lignes ajoutées, retirées : f9dbc1a4e781d4a0 9 0
+OK   X-2 bash -n des variantes (rejeu-bloc.sh, rejeu.sh) : 0 0
+OK   X-3 ec opa test : liste commentée, tests préparés : 39/39 
+## copie dans le dépôt (rejeu-bloc.sh, rejeu.sh, porte_test.rego ; taches.yml : par la session)
+OK   rejeu-bloc.sh du dépôt = variante : 4b245331a2ea92702792c44a5ca3faae217ccc142a5a96fe0781e1e598dfa0e1
+OK   rejeu.sh du dépôt = variante : 9d27125af3a257a07dfde1c7d6a04abdbafb2a1c3ef4b6ecd762dc279f858cbd
+OK   porte_test.rego du dépôt = fichier préparé : c7d00908bec49fdbebba81f60b20e6e9de1ebc936b8e0170aa4c9eeb925f07f1
+KO   modes inchangés (rejeu-bloc.sh, rejeu.sh) : 755 775 (attendu : 755 755)
+OK   shellcheck -x en place de rejeu-bloc.sh (code) : 0
+OK   shellcheck -S warning en place de rejeu.sh (lignes) : 0
+KO   contrôle après la copie : les trois fichiers sont rendus à HEAD ; arrêt
