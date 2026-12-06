@@ -413,3 +413,73 @@ de chaque `.info`.
   `closure-nexus`, lancé par son digest, n'est pas encore vérifié.
 - **Autorité de certification** : sans transmission de `SSL_CERT_FILE`, go ne joint pas un mandataire sous une autorité privée.
 - **Message de refus** : il se lit dans les champs `Error` du flux `-json`.
+
+## Conception du code, après GM22 à GM25 (à sec, avant le code)
+
+Elle complète la section 2. Les choix marqués « session » sont proposés ici ; ceux marqués « propriétaire » lui sont posés.
+
+1. **Binaire go (session)** : le `go` trouvé dans le `PATH` de l'appelant, comme Hermeto, en chemin absolu. Le `PATH` de go est
+   réduit à son dossier. S'il n'y a pas de go, les paquets gomod sont refusés (« go not found »). Le banc met la 1.26.10 de
+   `outils:go-toolchain` en tête du `PATH` de closure et de `kbc()`.
+2. **Environnement** : celui de la section 2. Ajout proposé (**propriétaire**) : `SSL_CERT_FILE` et `SSL_CERT_DIR` sont transmis
+   à go quand l'appelant les a. Témoin : GM24.
+3. **`GOPROXY`** : `https://proxy.golang.org`, ou la base du mandataire de la façade (une URL, sans `direct`). Les hôtes revus de
+   closure ne s'appliquent pas à go.
+4. **Porte d'avant go (session)** : le lecteur gomod est relu pour le paquet. Si l'un de ses modules porte le refus « requis sans
+   ligne `h1:` », go n'est pas lancé pour ce paquet. Le refus reste celui de l'oracle (GM23, GM25).
+5. **Lancement** :
+   - copie de tout l'arbre des sources dans `<sortie>/tmp-go/<n>/src` ;
+   - sommes (`go.sum`, `go.work.sum`) et fichiers `go.mod`, `go.work` lus une fois, dans les sources d'origine, avant la copie ;
+   - `GOWORK` désigne le `go.work` **de la copie**, sinon `off` ;
+   - `go mod download -json` dans le dossier du paquet de la copie.
+6. **Contrôles après go, tous ou rien pour le paquet** (sinon, rien n'est écrit pour lui) :
+   - code de go non nul : refus, avec les champs `Error` du flux `-json` ;
+   - `go.mod`, `go.sum`, `go.work` ou `go.work.sum` de la copie différent de l'original : refus (témoin GM23) ;
+   - `sumdb/` présent : refus ;
+   - chaque `.zip` et chaque `.mod` doit avoir sa ligne dans les sommes, avec un h1 recalculé égal : sinon refus (témoins GM7
+     côté closure et GM25) ;
+   - chaque `.info` doit avoir le zip de son module, et une `Version` égale à la version du chemin ;
+   - `list`, `.lock` et `.ziphash` sont ignorés (voie médiane). Tout autre chemin fait refuser.
+7. **Écriture** sous `gomod/pkg/mod/cache/download` (disposition inchangée) :
+
+   | Fichier | Preuve | URL |
+   |---|---|---|
+   | zip | `h1` | canonique `https://proxy.golang.org/…` |
+   | `.mod` | `h1` et `graph metadata` | canonique `https://proxy.golang.org/…` |
+   | `.info` | `version`, puis `unverified: Time, Origin` | canonique `https://proxy.golang.org/…` |
+
+   L'URL reste canonique même par le mandataire, comme aujourd'hui, pour que `markProxied` marque les composants.
+8. **Entrées et SBOM (go décide)** :
+   - une entrée `golang` du registre dont go a téléchargé et contrôlé le zip est complétée ;
+   - les autres sont retirées de la fermeture, sans refus, et nommées dans `closure.json` ;
+   - les arêtes viennent des `.mod` contrôlés ;
+   - la clé `go.mod` de `closure.json` compte les `.mod` écrits.
+9. **Projet vendorisé (session)** : go télécharge aussi (GM21). La comparaison de `vendor/` lit les zips contrôlés du dossier de go
+   au lieu de les télécharger. Comme avant, ils ne sont pas écrits.
+10. **Retraits** : `golang()` (`sources.go`) ne télécharge plus. `GoMods` et `moduleContent` (`after.go`) lisent le dossier de go
+    au lieu du réseau.
+11. **Nettoyage** : `chmod u+w`, puis suppression de `tmp-go` en `defer`, aussi après un refus.
+12. **`--cache` (propriétaire)** :
+    - **A** : `--cache` (ou `CLOSURE_CACHE`) avec un paquet gomod refuse tout le passage ;
+    - **B** : le cache sert les autres types, et gomod passe par go, au réseau ou au mandataire. C'est dit dans le journal et dans
+      `closure.json`.
+
+    Le projet mixte gomod + npm (sample-app) départage. Sous A, il perd le cache pour npm aussi. Un cache ne peut pas nourrir go
+    en `file://` : il n'a pas de `.info` (GM19).
+13. **Témoins de closure, chacun nommé** : par un « go » de banc placé en tête du `PATH`, qui lance le vrai go puis altère le
+    dossier. Les cas sont :
+    - zip altéré ;
+    - `.mod` altéré ;
+    - `Version` d'un `.info` changée ;
+    - zip hors des sommes ajouté ;
+    - `sumdb/` ajouté ;
+    - `go.sum` de la copie changé.
+
+    S'y ajoutent des tests unitaires de la fonction de contrôle.
+14. **Banc (session)** :
+    - `diff_fermetures.py` compare les cas gomod réels (go-oras, go-yq) à la sortie de Hermeto, par les noms et octets des
+      `.zip`, `.mod` et `.info`. Il ne les compare plus à l'oracle ;
+    - les cas vendor gardent la comparaison des refus avec l'oracle ;
+    - `konflux_mandataire.sh` attend des captures refaites par `nexus_capture.sh` avec le nouveau binaire (conteneur
+      `closure-nexus` lancé par son digest) ;
+    - `aretes_gestionnaires.py` : N, prédit avant le rejeu.
