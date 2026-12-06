@@ -268,3 +268,38 @@ Règle de décision donnée par btw :
 - si tout passe sans `.info`, on garde « `.zip` et `.mod` seuls » ;
 - si une commande échoue sans `.info`, on recommande la voie médiane, au moins pour les `.info` dont la `Version` est
   contrôlée.
+
+## Mesure GM19 et GM20 (2026-12-06T23:10:10Z à 23:10:53Z, `banc/gomod_cmds.sh`, journal `gm19.txt`)
+
+Hors réseau, `GOMODCACHE` neuf à chaque passage, deux variantes de `GOFLAGS` (`-mod=readonly`, `-mod=mod`) :
+
+| Proxy servi | `go mod download` | `go mod vendor` puis `go mod verify` | `vendor/` |
+|---|---|---|---|
+| go-oras : closure (sans `.info`) | **code 1** | code 0 | `88c91510…` (1 210 fichiers) |
+| go-oras : Hermeto (avec `.info`) | code 0 (27 zips, 27 `.info` lus) | code 0 | `88c91510…` |
+| go-oras : Hermeto sans `.info` | **code 1** | code 0 | `88c91510…` |
+| go-yq : closure | **code 1** | code 0 | `277a8eaf…` (1 227 fichiers) |
+| go-yq : Hermeto | code 0 (33 zips, 33 `.info` lus) | code 0 | `277a8eaf…` |
+| go-yq : Hermeto sans `.info` | **code 1** | code 0 | `277a8eaf…` |
+| sample-app : closure | **code 1** | code 0 | `83b885f4…` (17 fichiers) |
+
+Les deux variantes de `GOFLAGS` donnent les mêmes résultats. `go.mod` et `go.sum` restent inchangés partout.
+- **GM19 démentie en partie** :
+  - `go mod download` échoue sans `.info`, par exemple
+    `go: github.com/go-chi/chi/v5@v5.2.3: reading file://…/v5.2.3.info: no such file or directory`. Il passe dès que les `.info`
+    sont là ;
+  - `go mod vendor` et `go mod verify` passent sur tous les proxys.
+- **GM20 tenue** : pour un même cas, le `vendor/` est identique sur les trois proxys.
+- **Constat sur l'état en vigueur** (antérieur à ce chapitre) : la fermeture gomod que closure écrit aujourd'hui ne sert pas
+  un Containerfile qui commence par `go mod download` hors réseau, alors que celle de Hermeto le sert. C'est un écart de
+  closure face à Hermeto qui n'avait pas été relevé.
+
+**Recommandation, selon la règle de décision transmise par btw** : la voie médiane, au moins pour les `.info`.
+- **Entrent** : les `.zip` et `.mod` contrôlés contre `go.sum`, et le `.info` de chaque module dont closure garde le zip. La
+  `Version` du `.info` est contrôlée : elle doit être égale à la version du chemin et du verrou. `Time` et `Origin` sont déclarés
+  non vérifiés.
+- **Pas nécessaires** : le `.ziphash`, contrôlable mais lu par aucune commande mesurée, et `sumdb/` (GM13).
+- **Nommé, non tranché** : `Origin` (dépôt et commit) pourrait alimenter le SBOM.
+- Ce choix se révise facilement : c'est un filtre sur ce qui est copié.
+
+À valider par le propriétaire.
