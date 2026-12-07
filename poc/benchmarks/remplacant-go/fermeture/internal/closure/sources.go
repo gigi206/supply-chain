@@ -15,7 +15,6 @@ import (
 
 	"closure/internal/common"
 	"closure/internal/digest"
-	"closure/internal/lockfiles"
 	"closure/internal/network"
 	"closure/internal/pyrepr"
 	rpmpkg "closure/internal/rpm"
@@ -158,13 +157,9 @@ func (f *Closure) cargo(e common.Entry) (common.Entry, error) {
 	return f.writeEntry(e, "cargo/"+e.Name+"-"+version(e)+".crate", b, u, ok)
 }
 
+// golang: the archives of the registry are downloaded by the real go (gomod.go), never here.
 func (f *Closure) golang(e common.Entry) (common.Entry, error) {
-	u := common.Val(e.URL)
-	b, ok, err := f.downloadVerify(e, u)
-	if err != nil {
-		return common.Entry{}, err
-	}
-	return f.writeEntry(e, GO+"/"+lockfiles.EscapePath(e.Name)+"/@v/"+lockfiles.EscapePath(version(e))+".zip", b, u, ok)
+	return common.Entry{}, common.Refuse("golang: archives are downloaded by go")
 }
 
 func (f *Closure) gem(e common.Entry) (common.Entry, error) {

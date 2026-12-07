@@ -1,0 +1,596 @@
+package closure
+
+// gomod by the real go (cadrage-gomod-binaire.md, owner's decisions of 06/12 and 07/12/2026): closure keeps its gates before
+// go, runs `go mod download -json` alone on a disposable copy of the sources (environment of section 2: env -i, GOTOOLCHAIN=local,
+// GOENV=off, GOVCS=*:off, GOAUTH=off, GOSUMDB=off...), then controls every file go wrote against the sums read before go: the
+// .zip and .mod by their h1, the .info by its Version (Time and Origin unverified). All or nothing for a package: one failed
+// control and nothing is written for it.
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"closure/internal/common"
+	"closure/internal/digest"
+	"closure/internal/lockfiles"
+)
+
+// DefaultGoProxy is the GOPROXY of go when no registry proxy is given.
+const DefaultGoProxy = "https://proxy.golang.org"
+
+// goFile is one file go wrote, controlled: its deps/ path, bytes, module and kind (zip, mod, info).
+type goFile struct {
+	rel  string
+	b    []byte
+	mv   lockfiles.ModVer
+	kind string
+}
+
+// goSums are the sums read before go: archive h1 and go.mod h1 by module and version.
+type goSums struct {
+	zips, mods map[lockfiles.ModVer]string
+}
+
+// FindGo returns the absolute path of the go found in PATH, as Hermeto does. A path whose last link is not named "go" (a
+// version manager's shim, for instance) is refused: only the real binary is run.
+func FindGo() (string, error) {
+	p, err := exec.LookPath("go")
+	if err != nil {
+		return "", common.Refuse("gomod: go not found in PATH")
+	}
+	a, err := filepath.Abs(p)
+	if err != nil {
+		return "", err
+	}
+	r, err := filepath.EvalSymlinks(a)
+	if err != nil {
+		return "", err
+	}
+	if filepath.Base(r) != "go" {
+		return "", common.Refuse("gomod: %s leads to %s, which is not a go binary", a, r)
+	}
+	return a, nil
+}
+
+// unescapePath is the inverse of EscapePath ("!x" stands for "X"); ok is false for a name EscapePath would not give.
+func unescapePath(s string) (string, bool) {
+	var b strings.Builder
+	up := false
+	for _, c := range s {
+		switch {
+		case c == '!':
+			if up {
+				return "", false
+			}
+			up = true
+			continue
+		case up && (c < 'a' || c > 'z'):
+			return "", false
+		case up:
+			c -= 'a' - 'A'
+		}
+		up = false
+		b.WriteRune(c)
+	}
+	r := b.String()
+	return r, !up && lockfiles.EscapePath(r) == s
+}
+
+// controlGoCache controls the cache/download directory written by go against the sums read before go. It returns the files to
+// write (zip, mod, info), or the refusals: (PURL, reason) of the modules at fault. list, .lock and .ziphash files are left out
+// (owner's decision "voie médiane", 06/12/2026); a sumdb/ directory, or any other path, refuses.
+func controlGoCache(dl string, sums goSums, mainPurl string) ([]goFile, []RefusalPurl, error) {
+	var files []goFile
+	var refusals []RefusalPurl
+	refuse := func(mv lockfiles.ModVer, f string, a ...any) {
+		refusals = append(refusals, RefusalPurl{modulePurl(mv), fmt.Sprintf(f, a...)})
+	}
+	other := func(f string, a ...any) {
+		refusals = append(refusals, RefusalPurl{mainPurl, fmt.Sprintf(f, a...)})
+	}
+	infos := map[lockfiles.ModVer]bool{}
+	zips := map[lockfiles.ModVer]bool{}
+	err := filepath.WalkDir(dl, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel := filepath.ToSlash(strings.TrimPrefix(p, dl+string(filepath.Separator)))
+		if p == dl {
+			return nil
+		}
+		if d.IsDir() {
+			if rel == "sumdb" {
+				other("go consulted the checksum database (sumdb/ written): a module was missing from the sums")
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if !d.Type().IsRegular() {
+			other("unexpected file written by go: %s", rel)
+			return nil
+		}
+		m, name, ok := strings.Cut(rel, "/@v/")
+		if !ok || strings.Contains(name, "/") {
+			other("unexpected file written by go: %s", rel)
+			return nil
+		}
+		mod, ok1 := unescapePath(m)
+		if name == "list" {
+			return nil
+		}
+		i := strings.LastIndex(name, ".")
+		if i < 0 {
+			other("unexpected file written by go: %s", rel)
+			return nil
+		}
+		ver, ok2 := unescapePath(name[:i])
+		ext := name[i+1:]
+		if !ok1 || !ok2 {
+			other("unexpected file name written by go: %s", rel)
+			return nil
+		}
+		mv := lockfiles.ModVer{Mod: mod, Ver: ver}
+		switch ext {
+		case "lock", "ziphash":
+			return nil
+		case "zip", "mod", "info":
+		default:
+			other("unexpected file written by go: %s", rel)
+			return nil
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		switch ext {
+		case "zip":
+			h, ok := sums.zips[mv]
+			if !ok {
+				refuse(mv, "archive downloaded by go without a line in the sums")
+				return nil
+			}
+			if calc, err := digest.H1Zip(b); err != nil || calc != h {
+				refuse(mv, "archive: h1 digest mismatch after go")
+				return nil
+			}
+			zips[mv] = true
+		case "mod":
+			h, ok := sums.mods[mv]
+			if !ok {
+				refuse(mv, "go.mod downloaded by go without a line in the sums")
+				return nil
+			}
+			if digest.H1Mod(b) != h {
+				refuse(mv, "go.mod of %s %s: digest mismatch after go", mod, ver)
+				return nil
+			}
+		case "info":
+			var x struct{ Version *string }
+			if err := json.Unmarshal(b, &x); err != nil || x.Version == nil || *x.Version != ver {
+				refuse(mv, ".info: Version differs from %s", ver)
+				return nil
+			}
+			infos[mv] = true
+		}
+		files = append(files, goFile{rel: GO + "/" + rel, b: b, mv: mv, kind: ext})
+		return nil
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	var lone []lockfiles.ModVer
+	for mv := range infos {
+		if !zips[mv] {
+			lone = append(lone, mv)
+		}
+	}
+	sortModVer(lone)
+	for _, mv := range lone {
+		refuse(mv, ".info without its archive")
+	}
+	sort.Slice(files, func(i, j int) bool { return files[i].rel < files[j].rel })
+	return files, refusals, nil
+}
+
+func sortModVer(l []lockfiles.ModVer) {
+	sort.Slice(l, func(i, j int) bool { return l[i].Mod < l[j].Mod || l[i].Mod == l[j].Mod && l[i].Ver < l[j].Ver })
+}
+
+// modulePurl is the PURL of a module of the registry (that of the lockfile's entries).
+func modulePurl(mv lockfiles.ModVer) string {
+	e, err := common.NewEntry("golang", mv.Mod, mv.Ver, "registry", common.Opts{})
+	if err != nil {
+		return "pkg:golang/" + mv.Mod + "@" + mv.Ver
+	}
+	return common.Purl(e)
+}
+
+// goRun is one run of go for a gomod package: where it runs, the sums and the files it must leave unchanged.
+type goRun struct {
+	base, workDir string // package folder; folder of the admitted go.work ("" when none)
+	sums          goSums
+	vendored      bool
+	mainPurl      string
+}
+
+// prepareGoRun reads, in the original sources and before any copy, what the run needs: the admitted go.work (the reader's rule:
+// base listed by it), the sums of the go.sum of the modules and of go.work.sum.
+func prepareGoRun(src string, pk lockfiles.Package, entries []common.Entry) (goRun, error) {
+	r := goRun{sums: goSums{zips: map[lockfiles.ModVer]string{}, mods: map[lockfiles.ModVer]string{}}}
+	base, err := common.Within(src, pk.Path)
+	if err != nil {
+		return r, err
+	}
+	r.base = base
+	folders := []string{base}
+	wd, wu, aw, err := lockfiles.GoWork(base, src)
+	if err != nil {
+		return r, err
+	}
+	if aw {
+		var members []string
+		for _, u := range wu {
+			d, err := common.Within(wd, u)
+			if err != nil {
+				return r, err
+			}
+			members = append(members, d)
+		}
+		if common.A(members, base) {
+			r.workDir, folders = wd, members
+		}
+	}
+	var sums []string
+	for _, d := range folders {
+		if common.IsRegularFile(filepath.Join(d, "go.sum")) {
+			sums = append(sums, filepath.Join(d, "go.sum"))
+		}
+	}
+	if r.workDir != "" && common.IsRegularFile(filepath.Join(r.workDir, "go.work.sum")) {
+		sums = append(sums, filepath.Join(r.workDir, "go.work.sum"))
+	}
+	for _, s := range sums {
+		t, err := common.Text(s)
+		if err != nil {
+			return r, err
+		}
+		z, o, err := lockfiles.GoSum(t)
+		if err != nil {
+			return r, err
+		}
+		for k, v := range z {
+			r.sums.zips[k] = v
+		}
+		for k, v := range o {
+			r.sums.mods[k] = v
+		}
+	}
+	root := base
+	if r.workDir != "" {
+		root = r.workDir
+	}
+	r.vendored = common.IsRegularFile(filepath.Join(root, "vendor", "modules.txt"))
+	rel := common.PosixRelative(src, base)
+	for _, e := range entries {
+		if e.Type == "golang" && e.Source == "local" && common.Val(e.URL) == rel {
+			r.mainPurl = common.Purl(e)
+		}
+	}
+	if r.mainPurl == "" {
+		r.mainPurl = "gomod " + rel
+	}
+	return r, nil
+}
+
+// goModFiles: sha256 of every go.mod, go.sum, go.work and go.work.sum under dir, by relative path.
+func goModFiles(dir string) (map[string]string, error) {
+	r := map[string]string{}
+	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		switch d.Name() {
+		case "go.mod", "go.sum", "go.work", "go.work.sum":
+			if d.Type().IsRegular() {
+				b, err := os.ReadFile(p)
+				if err != nil {
+					return err
+				}
+				rel, _ := filepath.Rel(dir, p)
+				r[filepath.ToSlash(rel)] = digest.SHA256(b)
+			}
+		}
+		return nil
+	})
+	return r, err
+}
+
+// copyTree copies the sources (folders, regular files, links as links), leaving out skip (the output, when it lies inside).
+func copyTree(src, dst, skip string) error {
+	return filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if skip != "" && p == skip {
+			return fs.SkipDir
+		}
+		rel, _ := filepath.Rel(src, p)
+		t := filepath.Join(dst, rel)
+		switch {
+		case d.IsDir():
+			return os.MkdirAll(t, 0o755)
+		case d.Type()&fs.ModeSymlink != 0:
+			l, err := os.Readlink(p)
+			if err != nil {
+				return err
+			}
+			return os.Symlink(l, t)
+		case d.Type().IsRegular():
+			in, err := os.Open(p)
+			if err != nil {
+				return err
+			}
+			defer in.Close()
+			i, err := in.Stat()
+			if err != nil {
+				return err
+			}
+			out, err := os.OpenFile(t, os.O_CREATE|os.O_EXCL|os.O_WRONLY, i.Mode().Perm()|0o200)
+			if err != nil {
+				return err
+			}
+			if _, err := io.Copy(out, in); err != nil {
+				out.Close()
+				return err
+			}
+			return out.Close()
+		}
+		return nil // sockets, devices, pipes: not copied
+	})
+}
+
+// removeAll removes a tree that go made read-only (module cache).
+func removeAll(dir string) {
+	_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && d.IsDir() {
+			_ = os.Chmod(p, 0o755)
+		}
+		return nil
+	})
+	_ = os.RemoveAll(dir)
+}
+
+// goEnv is the environment of go: section 2 of the cadrage, with the owner's decisions of 07/12/2026 (GOSUMDB=off,
+// SSL_CERT_FILE passed on when the caller has it).
+func goEnv(goBin, proxy, tmp, gowork string) []string {
+	e := []string{
+		"PATH=" + filepath.Dir(goBin), "HOME=" + filepath.Join(tmp, "home"), "GOENV=off", "GOTOOLCHAIN=local", "GOFLAGS=",
+		"GOPROXY=" + proxy, "GONOPROXY=", "GOPRIVATE=", "GONOSUMDB=", "GOINSECURE=", "GOVCS=*:off", "GOSUMDB=off",
+		"GOAUTH=off", "GOCACHEPROG=", "GO111MODULE=on", "GOWORK=" + gowork, "CGO_ENABLED=0",
+		"GOMODCACHE=" + filepath.Join(tmp, "modcache"), "GOCACHE=" + filepath.Join(tmp, "cache"),
+		"GOPATH=" + filepath.Join(tmp, "gopath"), "GOTMPDIR=" + filepath.Join(tmp, "home"),
+	}
+	if v, ok := os.LookupEnv("SSL_CERT_FILE"); ok {
+		e = append(e, "SSL_CERT_FILE="+v)
+	}
+	return e
+}
+
+// goErrors reads the Error fields of the stream of `go mod download -json`: (PURL, message) by module.
+func goErrors(out []byte, mainPurl string) []RefusalPurl {
+	var r []RefusalPurl
+	d := json.NewDecoder(bytes.NewReader(out))
+	for {
+		var m struct{ Path, Version, Error string }
+		if err := d.Decode(&m); err != nil {
+			break
+		}
+		if m.Error != "" {
+			p := mainPurl
+			if m.Path != "" && m.Version != "" {
+				p = modulePurl(lockfiles.ModVer{Mod: m.Path, Ver: m.Version})
+			}
+			r = append(r, RefusalPurl{p, "go mod download: " + m.Error})
+		}
+	}
+	return r
+}
+
+// firstLines returns at most n non-empty lines of s, joined by " | ".
+func firstLines(s string, n int) string {
+	var r []string
+	for _, l := range strings.Split(s, "\n") {
+		if l = strings.TrimSpace(l); l != "" && len(r) < n {
+			r = append(r, l)
+		}
+	}
+	return strings.Join(r, " | ")
+}
+
+// runGo runs go for one package, on a disposable copy of the sources under tmp, and controls what it wrote. It returns the
+// controlled files, or the refusals of the package (nothing of it is to be written then).
+func runGo(goBin, proxy, src, skip, tmp string, r goRun) ([]goFile, []RefusalPurl, error) {
+	before, err := goModFiles(src)
+	if err != nil {
+		return nil, nil, err
+	}
+	cp := filepath.Join(tmp, "src")
+	for _, d := range []string{cp, filepath.Join(tmp, "home")} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			return nil, nil, err
+		}
+	}
+	if err := copyTree(src, cp, skip); err != nil {
+		return nil, nil, err
+	}
+	rel, _ := filepath.Rel(src, r.base)
+	gowork := "off"
+	if r.workDir != "" {
+		w, _ := filepath.Rel(src, r.workDir)
+		gowork = filepath.Join(cp, w, "go.work")
+	}
+	cmd := exec.Command(goBin, "mod", "download", "-json")
+	cmd.Dir = filepath.Join(cp, rel)
+	cmd.Env = goEnv(goBin, proxy, tmp, gowork)
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	err = cmd.Run()
+	var exit *exec.ExitError
+	if err != nil && !errors.As(err, &exit) {
+		return nil, nil, err
+	}
+	if err != nil {
+		rs := goErrors(stdout.Bytes(), r.mainPurl)
+		if len(rs) == 0 {
+			rs = []RefusalPurl{{r.mainPurl, "go mod download: " + firstLines(stderr.String(), 4)}}
+		}
+		return nil, rs, nil
+	}
+	after, err := goModFiles(cp)
+	if err != nil {
+		return nil, nil, err
+	}
+	var changed []string
+	for k, v := range after {
+		if before[k] != v {
+			changed = append(changed, k)
+		}
+	}
+	for k := range before {
+		if _, ok := after[k]; !ok {
+			changed = append(changed, k)
+		}
+	}
+	if len(changed) > 0 {
+		sort.Strings(changed)
+		return nil, []RefusalPurl{{r.mainPurl, "go changed " + strings.Join(changed, ", ")}}, nil
+	}
+	files, rs, err := controlGoCache(filepath.Join(tmp, "modcache", "cache", "download"), r.sums, r.mainPurl)
+	if err != nil || len(rs) > 0 {
+		return nil, rs, err
+	}
+	return files, nil, nil
+}
+
+// goDownloads runs go for every gomod package whose gate passed (no module required by a go.mod without its archive line:
+// those are refused by the reader's entries, as the oracle refuses them), controls and writes the files. It returns the
+// archives written (sha256 by module), the go.mod files written (bytes, for the SBOM edges), the number of .mod written.
+// The archives of a vendored package are kept for the vendor/ comparison only, and nothing of it is written.
+func (f *Closure) goDownloads(src string, packages []lockfiles.Package, o Options) (map[lockfiles.ModVer]string, map[lockfiles.ModVer][]byte, int, error) {
+	f.goRefused = map[lockfiles.ModVer]bool{}
+	written := map[lockfiles.ModVer]string{}
+	mods := map[lockfiles.ModVer][]byte{}
+	nMods := 0
+	f.goZips = map[lockfiles.ModVer][]byte{}
+	var goBin string
+	done := map[string]bool{}
+	for i, pk := range packages {
+		if pk.Type != "gomod" {
+			continue
+		}
+		l, err := lockfiles.Readers["gomod"](src, pk.Path, pk.Options)
+		if err != nil {
+			return nil, nil, 0, err
+		}
+		gated := false
+		for _, e := range l.Entries {
+			gated = gated || e.Pattern != nil
+		}
+		if gated { // refused by the reader's entries; nothing of the package is downloaded
+			for _, e := range l.Entries {
+				if e.Source == "registry" && e.Version != nil {
+					f.goRefused[lockfiles.ModVer{Mod: e.Name, Ver: *e.Version}] = true
+				}
+			}
+			continue
+		}
+		r, err := prepareGoRun(src, pk, l.Entries)
+		if err != nil {
+			return nil, nil, 0, err
+		}
+		key := r.base
+		if r.workDir != "" {
+			key = r.workDir
+		}
+		if done[key] {
+			continue
+		}
+		done[key] = true
+		if goBin == "" {
+			if goBin, err = FindGo(); err != nil {
+				f.refuse(r.mainPurl, err.Error())
+				goBin = ""
+				for _, e := range l.Entries {
+					if e.Source == "registry" && e.Version != nil {
+						f.goRefused[lockfiles.ModVer{Mod: e.Name, Ver: *e.Version}] = true
+					}
+				}
+				continue
+			}
+			if o.Log != nil {
+				v, _ := exec.Command(goBin, "version").Output()
+				o.Log(fmt.Sprintf("gomod: go mod download by %s (%s), GOPROXY=%s", goBin, strings.TrimSpace(string(v)), o.GoProxy))
+			}
+		}
+		tmp := filepath.Join(f.Output, "tmp-go", fmt.Sprint(i))
+		files, rs, err := runGo(goBin, o.GoProxy, src, common.Resolve(f.Output), tmp, r)
+		removeAll(tmp)
+		if err != nil {
+			return nil, nil, 0, err
+		}
+		for _, x := range rs {
+			f.refuse(x.Purl, x.Reason)
+		}
+		if len(rs) > 0 {
+			for _, e := range l.Entries {
+				if e.Source == "registry" && e.Version != nil {
+					f.goRefused[lockfiles.ModVer{Mod: e.Name, Ver: *e.Version}] = true
+				}
+			}
+			continue
+		}
+		for _, x := range files {
+			if r.vendored {
+				if x.kind == "zip" {
+					f.goZips[x.mv] = x.b
+				}
+				continue
+			}
+			url := "https://proxy.golang.org/" + strings.TrimPrefix(x.rel, GO+"/")
+			var proof, purls []string
+			switch x.kind {
+			case "zip":
+				proof, purls = []string{"h1"}, []string{modulePurl(x.mv)}
+			case "mod":
+				proof = []string{"h1", "graph metadata"}
+			case "info":
+				proof = []string{"version", "unverified: Time, Origin"}
+			}
+			s, err := f.Write(x.rel, x.b, url, proof, purls)
+			if err != nil {
+				return nil, nil, 0, err
+			}
+			switch x.kind {
+			case "zip":
+				written[x.mv] = s
+				f.goZips[x.mv] = x.b
+			case "mod":
+				if _, ok := mods[x.mv]; !ok {
+					nMods++
+				}
+				mods[x.mv] = x.b
+			}
+		}
+	}
+	_ = os.Remove(filepath.Join(f.Output, "tmp-go"))
+	return written, mods, nMods, nil
+}

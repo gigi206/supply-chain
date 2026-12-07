@@ -86,6 +86,10 @@ func cmdFetch(args []string) int {
 		}
 	}
 	opts.Net = downloader(opts.Settings.Hosts, o.cache)
+	opts.Log = func(s string) { fmt.Fprintln(os.Stderr, s) }
+	if o.cache != "" && hasGomod(packages) {
+		opts.Log("gomod: the cache is not read for gomod, the real go downloads (owner's decision of 07/12/2026)")
+	}
 	r, err := closure.Fetch(src, output, packages, opts)
 	if err != nil {
 		return refusals(err)
@@ -107,6 +111,16 @@ func cmdFetch(args []string) int {
 		return 2
 	}
 	return 0
+}
+
+// hasGomod tells whether a gomod package is requested.
+func hasGomod(packages []lockfiles.Package) bool {
+	for _, p := range packages {
+		if p.Type == "gomod" {
+			return true
+		}
+	}
+	return false
 }
 
 // downloader is a client limited to the reviewed hosts, preceded by the read-only cache if one is given.

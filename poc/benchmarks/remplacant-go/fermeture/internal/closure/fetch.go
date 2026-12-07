@@ -1,6 +1,7 @@
 package closure
 
 import (
+	"fmt"
 	"os"
 	"path"
 	"path/filepath"
@@ -26,6 +27,8 @@ type Options struct {
 	Net        network.Downloader // nil: real client limited to the reviewed hosts
 	Git        string             // "": DefaultGit()
 	Date       time.Time          // SPDX creation date
+	GoProxy    string             // GOPROXY of go for gomod ("": DefaultGoProxy)
+	Log        func(string)       // notes for the caller's log (go used, cache not read for gomod); nil: none
 }
 
 // Result is the outcome of one run.
@@ -82,7 +85,35 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 			f.prepareDeb(repos)
 		}
 	}
-	doneSet := f.Launch(es)
+	if o.GoProxy == "" {
+		o.GoProxy = DefaultGoProxy
+	}
+	// gomod: the archives of the registry are downloaded by the real go (gomod.go), the others now
+	byGo := func(e common.Entry) bool {
+		return e.Type == "golang" && e.Source == "registry" && e.Pattern == nil && len(e.Hashes) > 0
+	}
+	launched := f.launch(es, byGo)
+	written, readMods, nMods, err := f.goDownloads(src, packages, o)
+	if err != nil {
+		return nil, err
+	}
+	var doneSet []common.Entry
+	var notByGo []string
+	for i, e := range es {
+		if !byGo(e) {
+			doneSet = append(doneSet, launched[i]...)
+			continue
+		}
+		if s, ok := written[lockfiles.ModVer{Mod: e.Name, Ver: version(e)}]; ok {
+			e.SHA256 = &s
+			doneSet = append(doneSet, e)
+		} else if !f.goRefused[lockfiles.ModVer{Mod: e.Name, Ver: version(e)}] {
+			notByGo = append(notByGo, common.Purl(e))
+		}
+	}
+	if len(notByGo) > 0 && o.Log != nil {
+		o.Log(fmt.Sprintf("gomod: %d modules of go.sum not downloaded by go (go decides), left out of the closure: %s", len(notByGo), strings.Join(notByGo, ", ")))
+	}
 	for i := 0; i < 3; i++ {
 		c, err := f.hiddenCrates(doneSet)
 		if err != nil {
@@ -107,10 +138,6 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	}
 	if s := f.conanSources(doneSet); len(s) > 0 {
 		doneSet = append(doneSet, f.Launch(s)...)
-	}
-	nMods, readMods, err := f.GoMods(src, packages)
-	if err != nil {
-		return nil, err
 	}
 	vendored, vendOrder, err := f.GoVendor(src, packages)
 	if err != nil {

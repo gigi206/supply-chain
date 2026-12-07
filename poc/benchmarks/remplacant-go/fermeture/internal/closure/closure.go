@@ -64,6 +64,8 @@ type Closure struct {
 	collisions     map[string]string
 	debRepos       map[string]*debRepo
 	vendorMods     map[lockfiles.ModVer][]byte // go.mod of vendored modules, from their verified archives
+	goZips         map[lockfiles.ModVer][]byte // archives written by go and controlled (gomod.go), for the vendor/ comparison
+	goRefused      map[lockfiles.ModVer]bool   // modules of a gomod package refused (nothing of the package written)
 }
 
 // NewClosure prepares a closure targeting output.
@@ -221,6 +223,15 @@ func single(e common.Entry, err error) ([]common.Entry, error) {
 
 // Launch mirrors the oracle launch step (fermer.py): eight downloads at a time; results keep the order of the entries.
 func (f *Closure) Launch(es []common.Entry) []common.Entry {
+	var r []common.Entry
+	for _, x := range f.launch(es, nil) {
+		r = append(r, x...)
+	}
+	return r
+}
+
+// launch runs the entries that skip does not hold back (those are left empty, for a later step), by entry.
+func (f *Closure) launch(es []common.Entry, skip func(common.Entry) bool) [][]common.Entry {
 	res := make([][]common.Entry, len(es))
 	sem := make(chan struct{}, 8)
 	var wg sync.WaitGroup
@@ -229,6 +240,9 @@ func (f *Closure) Launch(es []common.Entry) []common.Entry {
 		sem <- struct{}{}
 		go func(i int, e common.Entry) {
 			defer func() { <-sem; wg.Done() }()
+			if skip != nil && skip(e) {
+				return
+			}
 			x, err := f.one(e)
 			if err != nil {
 				reason := err.Error()
@@ -246,11 +260,7 @@ func (f *Closure) Launch(es []common.Entry) []common.Entry {
 		}(i, e)
 	}
 	wg.Wait()
-	var r []common.Entry
-	for _, x := range res {
-		r = append(r, x...)
-	}
-	return r
+	return res
 }
 
 // supplementKey mirrors the oracle supplement-key step (fermer.py): the address when the lockfile gives it, otherwise the PURL.

@@ -281,106 +281,6 @@ func tgzMember(b []byte, name string) (string, bool) {
 	}
 }
 
-// GoMods mirrors the oracle step for the go.mod files (fermer.py): the go.mod files of the graph ("/go.mod h1:" lines of go.sum), which Go reads before building.
-// Returns their count, and the verified bytes of each (for the SBOM edges).
-func (f *Closure) GoMods(src string, packages []lockfiles.Package) (int, map[lockfiles.ModVer][]byte, error) {
-	n := 0
-	readSet := map[lockfiles.ModVer][]byte{}
-	var mu sync.Mutex
-	for _, pk := range packages {
-		if pk.Type != "gomod" {
-			continue
-		}
-		base, err := common.Within(src, pk.Path)
-		if err != nil {
-			return 0, nil, err
-		}
-		folders := []string{base}
-		wd, wu, aw, err := lockfiles.GoWork(base, src)
-		if err != nil {
-			return 0, nil, err
-		}
-		if aw {
-			folders = nil
-			for _, u := range wu {
-				d, err := common.Within(wd, u)
-				if err != nil {
-					return 0, nil, err
-				}
-				folders = append(folders, d)
-			}
-		}
-		var checksums []string
-		for _, d := range folders {
-			if common.IsRegularFile(filepath.Join(d, "go.sum")) {
-				checksums = append(checksums, filepath.Join(d, "go.sum"))
-			}
-		}
-		if aw && common.IsRegularFile(filepath.Join(wd, "go.work.sum")) {
-			checksums = append(checksums, filepath.Join(wd, "go.work.sum"))
-		}
-		if common.IsRegularFile(filepath.Join(base, "vendor", "modules.txt")) {
-			continue
-		}
-		mods := map[lockfiles.ModVer]string{}
-		for _, s := range checksums {
-			t, err := common.Text(s)
-			if err != nil {
-				return 0, nil, err
-			}
-			_, o, err := lockfiles.GoSum(t)
-			if err != nil {
-				return 0, nil, err
-			}
-			for k, v := range o {
-				mods[k] = v
-			}
-		}
-		var keys []lockfiles.ModVer
-		for k := range mods {
-			keys = append(keys, k)
-		}
-		sort.Slice(keys, func(i, j int) bool {
-			return keys[i].Mod < keys[j].Mod || keys[i].Mod == keys[j].Mod && keys[i].Ver < keys[j].Ver
-		})
-		errs := make([]error, len(keys))
-		sem := make(chan struct{}, 8)
-		var wg sync.WaitGroup
-		for i, k := range keys {
-			wg.Add(1)
-			sem <- struct{}{}
-			go func(i int, k lockfiles.ModVer) {
-				defer func() { <-sem; wg.Done() }()
-				u := "https://proxy.golang.org/" + lockfiles.EscapePath(k.Mod) + "/@v/" + lockfiles.EscapePath(k.Ver) + ".mod"
-				b, err := f.Net.Get(u, "")
-				if err != nil {
-					errs[i] = err
-					return
-				}
-				if digest.H1Mod(b) != mods[k] {
-					errs[i] = common.Refuse("go.mod of %s %s: digest mismatch", k.Mod, k.Ver)
-					return
-				}
-				if _, err := f.Write(GO+"/"+lockfiles.EscapePath(k.Mod)+"/@v/"+lockfiles.EscapePath(k.Ver)+".mod", b, u, []string{"h1", "graph metadata"}, nil); err != nil {
-					errs[i] = err
-					return
-				}
-				mu.Lock()
-				readSet[k] = b
-				mu.Unlock()
-			}(i, k)
-		}
-		wg.Wait()
-		for _, err := range errs {
-			if err != nil {
-				return 0, nil, err
-			}
-		}
-		n += len(mods)
-	}
-	return n, readSet, nil
-}
-
 // byte pattern from the oracle: \s and \b are ASCII there, as in RE2
 var reIgnore = regexp.MustCompile(`(?m)^//(go:build|\s*\+build).*\bignore\b`)
 
@@ -657,9 +557,9 @@ func (f *Closure) moduleContent(m vendorMod, root, src string, z map[lockfiles.M
 	if !ok {
 		return nil, common.Refuse("no archive digest in go.sum")
 	}
-	b, err := f.Net.Get("https://proxy.golang.org/"+lockfiles.EscapePath(name)+"/@v/"+lockfiles.EscapePath(ver)+".zip", "")
-	if err != nil {
-		return nil, err
+	b, ok := f.goZips[lockfiles.ModVer{Mod: name, Ver: ver}] // downloaded by go and controlled (gomod.go)
+	if !ok {
+		return nil, common.Refuse("archive not downloaded by go")
 	}
 	if calc, err := digest.H1Zip(b); err != nil || calc != h {
 		return nil, common.Refuse("archive: h1 digest mismatch")

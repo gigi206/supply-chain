@@ -147,7 +147,18 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 		// the tool's read-only cache (closure fetch --cache): every file read from it passes the same checks
 		log("INFO", "read-only cache: %s", c)
 		opts.Net = network.WithCache{Downloader: opts.Net, Dir: c}
+		for _, p := range req.Packages {
+			if p.Type == "gomod" {
+				log("INFO", "gomod: the cache is not read for gomod, the real go downloads")
+				break
+			}
+		}
 	}
+	// gomod: go downloads, through the gomod registry proxy when one is given (one URL, no direct)
+	if px, ok := byHost["proxy.golang.org"]; ok {
+		opts.GoProxy = px.Base
+	}
+	opts.Log = func(s string) { log("INFO", "%s", s) }
 	r, err := closure.Fetch(source, output, req.Packages, opts)
 	if err != nil {
 		return fail(codeRejected, "%v", err)
