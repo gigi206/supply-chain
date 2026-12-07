@@ -159,3 +159,73 @@ Tous les verrous sont en `lockfileVersion` 3, et aucun cas n'a de `.npmrc`.
 - pnpm et yarn 1, qui partagent le type `npm`, restent téléchargés par closure jusqu'à leurs chapitres.
 - Q7 : l'image de prefetch devra porter node et npm, en plus de node, corepack et yarn.
 - `SSL_CERT_DIR`, `HTTPS_PROXY` et `NO_PROXY` ne sont pas transmis, comme pour go et yarn.
+
+## Additif après relecture du conseiller (relevé `date -u` : 2026-12-07T15:21:02Z), avant toute mesure
+
+### Corrections de la section 1
+
+- **Forme à plat** : elle ne vaut pas que dans la façade. `Read` marque `Flat` toute entrée lue d'un paquet de type `npm`
+  (`before.go`:70-85). `NpmFlat` la donne ensuite à toute entrée du registre de Hermeto, dans `closure fetch` comme dans la
+  façade. C'est pourquoi `nous/deps/npm` de npm-cache est à plat (`acorn-8.15.0.tgz`).
+- **Cas git** : `git/npm-*/hermeto` **n'existe pas**. Hermeto n'a pas été lancé sur ces cas, ou sa sortie n'a pas été gardée.
+  « Hermeto n'a rien écrit » était faux. Le `ls` masquait l'erreur.
+- **Le `npmrc` builtin** n'existe pas dans l'installation de mise (`lib/node_modules/npm/npmrc` absent).
+
+### Entrées de plateforme (lecture seule, comme YR0)
+
+| Verrou | Entrées à `os`, `cpu` ou `libc` | Compatibles avec l'hôte (x86_64, glibc), selon ma lecture des champs |
+|---|---|---|
+| npm-cache | 23 | 2 |
+| npm-setup-node | 23 | 2 |
+| sample-app `web` | 0 | — |
+| git/npm-chalk | 0 | — |
+
+C'est le cas des 42 paquets de yarn 2+. closure et Hermeto téléchargent toutes les entrées du verrou, mais `npm ci` saute
+celles d'une autre plateforme (N).
+- **Prédiction NB-C corrigée** : (a) laisse dans le cache 584 − 21 = **563** archives pour npm-cache. Il manque les 21
+  entrées incompatibles, soit 21 couples distincts. Les 474 de npm-setup-node donnent de même 474 − 21 = **453**.
+- **Prédiction NB-G** : (b) prend les 23, puisque closure choisit les entrées.
+- **Conséquence** : sous (a), « rien ne change sous DN2 » ne tient pas. Ces 21 archives n'auraient plus de fichier, donc
+  ni empreinte ni licence. Ce coût sera nommé dans la question DN1, comme celui des 42 paquets de yarn aurait dû l'être.
+  `--os`, `--cpu` et `--libc` de npm 10 pourraient-ils forcer une autre plateforme ? Ce n'est pas lu : N.
+
+### Recherche des archives dans le cache (section 2.5)
+
+Par **`integrity`**, pas par URL. `replace-registry-host` vaut `npmjs` par défaut (`definitions.js`:1619-1625). Sous un
+mandataire, npm réécrit les hôtes `registry.npmjs.org` du verrou vers le registre configuré, et la clé de cache n'est plus
+l'URL du verrou.
+- **NB-M** : une entrée du verrou résolue sur `registry.yarnpkg.com`, avec un mandataire configuré. Prédiction : npm va la
+  chercher **directement** chez `registry.yarnpkg.com`, sans passer par le mandataire, car seul `npmjs` est remplacé.
+  Si c'est le cas, l'écart est nommé, ou l'entrée est refusée sous mandataire.
+
+### Réglages fixés en plus (section 2.4)
+
+- `--update-notifier=false` : sous `env -i`, `CI` n'est pas posé, et npm pourrait faire une demande de plus au registre.
+- **`_logs`** : prédiction, npm écrit ses journaux sous `<cache>/_logs`, donc dans le dossier neuf. À relever en NB-C.
+
+### Canaris en plus (G2)
+
+- **NB-S3, scripts du projet** : `preinstall`, `install`, `postinstall` et `prepare` à la racine et dans un espace de
+  travail. Retirés de la copie : aucun canari. Témoin sans retrait, mais avec `--ignore-scripts` : aucun canari non plus
+  (prédiction). Témoin sans retrait ni option : les canaris.
+- **NB-S4, `binding.gyp`** : une dépendance qui a un `binding.gyp` et aucun script. Prédiction : sous `--ignore-scripts`, pas
+  de `node-gyp rebuild` implicite ; sans l'option, `node-gyp` est lancé (témoin).
+- **Espaces de travail sous (a)** : la copie garde aussi le `package.json` de chaque espace de travail nommé par le verrou,
+  sans ses scripts. Sinon npm-chalk et npm-positif ne se lisent pas.
+
+### G1 : refus du lecteur npm à garder
+
+Relevés dans `lockfiles/npm.go` :
+- version de verrou inattendue (l. 121) ;
+- `resolved` illisible (l. 24) ;
+- `package-lock.json` sans `package.json` (l. 141) ;
+- verrou différent de `package.json` (l. 149) ;
+- lien sans cible (l. 186).
+
+S'y ajoutent l'URL inattendue et le nom npm illisible (`jsURL`, `npmName`), les noms à plat partagés (`npmCollisions`) et
+l'`integrity` contredite. La liste complète, avec `registry.go`, sera relevée avant le code.
+
+### Note de procédure
+
+Au commit `534474eb`, `echo "code $?"` donnait le code de `tail`, pas celui de `tools/secrets-depot.sh`. La ligne « OK aucun
+secret » montre que ce passage était propre. Les commits suivants lisent le code du script lui-même.
