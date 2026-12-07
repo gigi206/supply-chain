@@ -55,8 +55,11 @@ zips() { find "$1.glob/cache" -name '*.zip' 2>/dev/null | wc -l; }
 erreur() { grep -o -E 'YN[0-9]{4}: .*' "$1.log" | grep -v -E 'YN0000|YN0085|YN0013' | head -1 | cut -c1-150; }
 fuites() { cat "$1.log" "$1.strace" 2>/dev/null | grep -c -F -e "$LOGIN" -e "$MDP" -e "$FAUX" -e "canari\${" -e "$(b64 "$LOGIN" "$MDP")"; }
 
+veut() { [ -z "${CAS:-}" ] || [[ " $CAS " == *" $1 "* ]]; }  # CAS="MY2d MY2e" : ces cas seuls
+
 cas() {  # $1 cas, $2 lignes de réglages, $3 en-tête exigé, $4 second registre ("" | port | hote)
   local c=$1 d=$W/$1 r o=() R1 R2=
+  veut "$c" || return 0
   case $4 in
     port) o=(--redirige "$R" "https://127.0.0.1:$P2/$R") ;;
     hote) o=(--redirige "$R" "https://127.0.0.2:$P1/$R") ;;
@@ -79,6 +82,11 @@ cas MY1b "$(printf 'npmRegistries:\n  "//127.0.0.1:%s":\n    npmAlwaysAuth: true
 cas MY2a "$(printf 'npmAlwaysAuth: true\nnpmAuthIdent: "%s"' "$(b64 "$LOGIN" "$MDP")")" "$W/auth-juste" ""
 cas MY2b "$(printf 'npmAlwaysAuth: true\nnpmAuthIdent: "%s"' "$yq_special")" "$W/auth-special" ""
 cas MY2c "$(printf 'npmAlwaysAuth: true\nnpmAuthIdent: "%s"' "$(b64 "$LOGIN" "$SPECIAL")")" "$W/auth-special" ""
+# MY2d et MY2e (relecture après MY) : séparer la cause de MY2b
+yq_d=$(printf '%s' "$LOGIN:canari\${HOME}" | sed 's/\\/\\\\/g; s/"/\\"/g'); printf 'Basic %s' "$(b64 "$LOGIN" 'canari${HOME}')" > "$W/auth-d"
+yq_e=$(printf '%s' "$LOGIN:canari#\"\\é" | sed 's/\\/\\\\/g; s/"/\\"/g'); printf 'Basic %s' "$(b64 "$LOGIN" 'canari#"\é')" > "$W/auth-e"
+cas MY2d "$(printf 'npmAlwaysAuth: true\nnpmAuthIdent: "%s"' "$yq_d")" "$W/auth-d" ""
+cas MY2e "$(printf 'npmAlwaysAuth: true\nnpmAuthIdent: "%s"' "$yq_e")" "$W/auth-e" ""
 cas MY3a "$(printf 'npmAlwaysAuth: true\nnpmAuthIdent: "%s:%s"' "$LOGIN" "$MDP")" "$W/auth-juste" port
 cas MY3b "$(printf 'npmAlwaysAuth: true\nnpmAuthIdent: "%s:%s"' "$LOGIN" "$MDP")" "$W/auth-juste" hote
 cas MY4 "$(printf 'npmAlwaysAuth: true\nnpmAuthIdent: "%s:%s"' "$LOGIN" "$FAUX")" "$W/auth-juste" ""

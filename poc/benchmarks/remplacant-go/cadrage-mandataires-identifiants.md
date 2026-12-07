@@ -354,11 +354,70 @@ Dans tous les cas, aucun canari n'apparaît dans la sortie de yarn, ni dans les 
 ### Ce que les mesures fixent pour la conception 2.4
 
 - **Forme** : `npmAuthIdent` est écrit en **base64** (MY2a, MY2c). Le même en-tête part, et un mot de passe à caractères
-  spéciaux passe. La forme claire de Hermeto échoue sur un tel mot de passe (MY2b). C'est un écart avec Hermeto, en faveur de
-  closure.
+  spéciaux passe. La forme claire, celle de Hermeto, échoue sur ce mot de passe dans le banc (MY2b, réglages écrits à la main par
+  le banc et non par Hermeto ; cause séparée par MY2d et MY2e).
 - **Place** : au premier niveau, comme Hermeto. MY1b donne le même résultat, et les portes de yarn n'admettent aucun autre
   registre (additif). `npmRegistries` reste une parade connue, non retenue.
 - **Redirections** : yarn ne recopie l'identifiant ni vers un autre port, ni vers un autre hôte. Une archive redirigée hors du
   registre échoue donc en 401 sous un mandataire authentifié. C'est le même refus que pour toute redirection hors du préfixe
   côté closure, mais par une autre voie, et c'est nommé. Comparé à go (MG3a), yarn est plus étroit.
 - **Mode** : le fichier de réglages est écrit en 0600 dans le banc (`-rw-------` relu sur MY1). closure fera de même.
+
+## Relecture du conseiller après MG et MY (relevé `date -u` : 2026-12-07T22:03:13Z), avant le code
+
+### MY2b : séparation de la cause (avant lancement)
+
+Deux cas de plus, avec le reste comme MY2b (en clair, premier niveau) :
+- **MY2d**, mot de passe `canari${HOME}` : prédiction faible « fausse », si yarn développe `${HOME}` ;
+- **MY2e**, mot de passe `canari#"\é` : prédiction faible « juste », la lecture YAML des échappements étant correcte.
+
+Dans les deux cas, la conception reste la forme base64.
+
+### gomod : relances sur 401 (choix de session, écart nommé)
+
+- **Constat** : `runGo` relance toute la commande jusqu'à 5 fois (`gomod.go`:31, 505-508), comme Hermeto, qui relance sur tout
+  échec (`gomod/go.py`:254-270).
+- **Risque** : avec un mot de passe faux, cela fait 5 passages d'environ 66 demandes refusées sur un vrai compte (MG1c), ce qui
+  peut verrouiller le compte.
+- **Choix** : closure **arrête les relances** quand la sortie de go dit `401 Unauthorized` ou `403 Forbidden`. C'est un écart
+  avec Hermeto, nommé.
+- **Prédiction du témoin** : un seul passage de go, environ 66 demandes « fausse » au journal, puis un refus qui nomme le 401.
+
+### `closure fetch` : conception (décision (a'))
+
+- **`--hermeto-proxies`** : lit les variables `HERMETO_<TYPE>__PROXY_URL`, `__PROXY_LOGIN` et `__PROXY_PASSWORD`, avec les
+  règles de la façade (`environProxies`, `environCredentials`).
+- **`--hermeto-config <fichier>`** : lit les sections de mandataire d'un fichier au format de Hermeto (`<type>.proxy_url`,
+  `proxy_login`, `proxy_password`), puis les variables, qui l'emportent, comme dans la façade. Toute autre clé du fichier est
+  ignorée par `closure fetch`.
+- **Sans ces options** : rien n'est lu, comme aujourd'hui.
+- **Commun** : plan, règles, identifiants et marques SBOM passent par le paquet commun, sorti de `internal/hermeto`. Une
+  option `--…` sans mandataire posé ne change rien.
+
+### Témoins ajoutés (section 5)
+
+- **`closure fetch` sans option** :
+  - variables `HERMETO_*` posées, mandataire injoignable ;
+  - sortie identique octet pour octet à celle sans variables ;
+  - aucune demande au mandataire.
+- **`closure fetch --hermeto-proxies`** :
+  - sur un même cas, mêmes `deps/`, `closure.json` et marques SBOM que la façade avec les mêmes variables ;
+  - mêmes refus que la façade : login seul refusé, type non utilisé ignoré.
+- **Forme base64 des canaris** : `base64(login:mdp)` est cherché en plus du login et du mot de passe, dans `closure.json`, les
+  SBOM, les journaux, les raisons de refus et tout l'arbre de sortie après le lancement.
+- **gomod sur 443 sans port** :
+  - mandataire de banc en `https://127.0.0.1/…`, sous `unshare -rn` ;
+  - `machine` tiré de la même base que `GOPROXY`, donc `127.0.0.1` sans port ;
+  - prédiction : code 0, toutes les demandes « juste ».
+- **Portée réduite au préfixe pour go** : non retenue. La remontée des préfixes de chemin dépend de la version de go (1.24.7
+  contre 1.27.3), et Hermeto écrit l'hôte et le port. Le prix « tout chemin de l'hôte » reste nommé.
+
+### Ordre du code
+
+1. Déplacement seul, tests verts : plan, règles, marques et identifiants sortis de `internal/hermeto` vers un paquet commun,
+   sans changement de comportement.
+2. Client de closure : tests MC1 écrits d'abord.
+3. gomod (`NETRC`, `GOAUTH`, arrêt des relances sur 401 et 403).
+4. yarn 2+ (base64, 0600).
+5. Options de `closure fetch`.
+6. Témoins, puis rejeu complet.
