@@ -108,7 +108,7 @@ Script [`d12-sante.sh`](../d12-sante.sh) écrit après l'accord (`f4fad29d`), re
 | P4 | **tenue** | `debian.csv` (ligne `bookworm`) : `eol` 2026-07-11, `eol-lts` 2028-06-30, `eol-elts` 2033-06-30. Lu dans `distro-info-data 0.58+deb12u7` de `main`, figé au 11/07/2026 : une révision plus récente de ces dates ne serait pas vue |
 | P5 | **non tenue** | nodejs **absent** de `security-support-limited` (32 entrées ; deux seules à motif, `golang.*` et `rust.*`, qui ne couvrent nodejs dans aucune lecture) et de `security-support-ended.deb12`. Seule entrée nodejs : `security-support-ended.deb9`, ligne 19 (Debian 9, sans objet) |
 | P6 | **tenue** | dernière 18.x : v18.20.8 du 2025-03-27 (620 jours) ; dernière 20.x : v20.20.2 du 2026-03-24 (258 jours) |
-| P7 | partie réseau **tenue** | deux hôtes, 5 requêtes de premier rang (6 au plus), 4 redirections vers le même hôte, 0 erreur de curl. Effacement de `16/sante/` après les verdicts |
+| P7 | partie réseau **tenue** ; effacement **fait** ; traces **non mesurées** | deux hôtes, 5 requêtes de premier rang (6 au plus), 4 redirections vers le même hôte, 0 erreur de curl. `16/sante/` effacé le 07/12 à 12:16:44Z, après L1b, son dernier lecteur ; l'index de `-security` a d'abord été copié sous `16/d12/bookworm-security/` pour L2, sha256 égaux. « Aucune trace hors de `16/sante/` » n'a pas été contrôlé par `d12-sante.sh` ([L1b](d12-l1b-predictions.md)) |
 
 **Écart** : P5, une extrapolation, est fausse. Debian ne restreint pas le support de nodejs dans bookworm, et `-security` en porte une correction (`deb12u3`).
 

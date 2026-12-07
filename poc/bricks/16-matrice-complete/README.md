@@ -180,10 +180,19 @@ Sur le « continue » de 2026-12-07T10:13:21Z : [dessin](resultats/d12-dessin.md
 Accords « Sans crochet (usrmerge) » (10:39:02Z) et « Relire puis lancer » (10:42:25Z). [Prédictions et résultats](resultats/d12-l1-predictions.md) ; script [`d12-l1.sh`](d12-l1.sh). Simulation par mmdebstrap de la graine, sur l'hôte, sans réseau ni sudo.
 
 - **Témoin tenu** : la simulation de trixie donne exactement les 122 paquets du vrai chroot de `627a3614`.
-- **Liste écrite** : [`debian12/chroot-bookworm.txt`](debian12/chroot-bookworm.txt), 141 paquets, 107 207 816 octets.
+- **Liste écrite** : [`debian12/chroot-bookworm.txt`](debian12/chroot-bookworm.txt), 141 paquets, 107 207 816 octets (version à une source, `63e9824d`, remplacée par L1b).
 - **Écart L1-10** : 141 au lieu de 140 au plus, prévu par extrapolation. Il s'explique par les noms (`usrmerge`, `gpgv`, piles Kerberos et GnuTLS) et n'est pas corrigé.
 - **Passage 1** : liste non écrite, à cause d'un défaut de condition du script, corrigé avant le passage 2.
-- **Suite** (retouchée le 07/12) : les verdicts sont posés (voir la section suivante). La liste est à refaire sur deux miroirs, `main` et `bookworm-security` (« Ajouter -security (Reco.) », 11:24:47Z).
+- **Suite** (retouchée le 07/12) : les verdicts sont posés (voir la section suivante). La liste a été refaite sur deux miroirs, `main` et `bookworm-security` (L1b, section suivante).
+
+## L1b : liste du chroot bookworm sur deux miroirs, faite le 07/12/2026
+
+Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord permanent du 18/11. [Prédictions et résultats](resultats/d12-l1b-predictions.md) ; script [`d12-l1b.sh`](d12-l1b.sh), frère de `d12-l1.sh`.
+
+- **50 cas, 0 écart** (12:16:12Z à 12:16:28Z) ; le témoin trixie tient de nouveau.
+- **Liste** : les mêmes 141 noms ; les 18 paquets corrigés sont pris dans `-security` (chemins `pool/updates/main/`). La liste fait 107 382 124 octets, avec le sha256 `66cb6aec…`, comme prédit.
+- **Versions égales** : 8 paquets ont la même version dans les deux sources, avec le même sha256. `apt-get download --print-uris` les prend dans `main`, et la liste suit ce choix. Pour T, l'ordre des sources doit rester le même.
+- **Dossiers** : l'index de `-security` est copié sous `16/d12/bookworm-security/` pour L2. `16/sante/` est effacé.
 
 ## Santé de bookworm et de nodejs 18, relevé fait le 07/12/2026
 
@@ -198,4 +207,4 @@ Accord « Relevé S1-S4 (Reco.) » (11:05:37Z). [Plan, prédictions et résultat
 - **Second passage de la lecture** : 18 des 141 paquets du chroot (dont `libssl3`, `zlib1g`, `xz-utils`, `perl`, `apt`) ont une correction dans `-security` que le build ne prendrait pas.
 - **`-security`** : « Ajouter -security (Reco.) » (11:24:47Z) : le chroot et le build de bookworm liront `bookworm-security` ; L1 à refaire hors réseau sur deux miroirs, puis T.
 - **Verdict de nodejs 18** : « À surveiller, chemin critique » (« À surveiller (Reco.) », 11:32:27Z), en additif au doc 04 (lignes 153 et 227).
-- **Suite** : L1 refaite sur deux miroirs (prédictions d'abord), avant T. Le dossier `16/sante/` est gardé jusque-là (index de `-security` pour L1).
+- **Suite** : L1 refaite sur deux miroirs (L1b, section précédente) ; ensuite, diffs des copies bookworm à rechiffrer (T). `16/sante/` effacé le 07/12 après L1b.

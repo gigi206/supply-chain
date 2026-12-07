@@ -80,3 +80,33 @@ Le conseiller a relu ces prédictions après `8dc58b46`. Une retouche bloquante 
 Relecture du script après `d2e6ded3` : deux retouches bloquantes, `Acquire::Languages=none` dans l'apt à part du geste 5 (les `InRelease` listent `Translation-en` ; mmdebstrap le règle lui-même, ligne 3147) et la condition d'écriture ci-dessus alignée sur le script ; une utile, les lignes brutes de `--print-uris` au journal. Retouches non relues.
 
 Aucune question n'est plus en suspens : le lancement local (sans réseau, sans sudo, sans cluster) relève de l'accord permanent du 18/11. Ordre : script écrit, commité, relu par le conseiller, recommité, puis lancé en arrière-plan.
+
+## Passage 1 (2026-12-07T12:16:12Z à 12:16:28Z, code 0) : toutes les prédictions tenues
+
+Lancé sous l'accord permanent du 18/11, sur `cba3bb3b`. Journal : [`d12-l1b.log`](d12-l1b.log), **50 cas, 0 écart**.
+
+- **Entrées et témoin** : les 8 entrées et la base `d49db0fb…` ont les sha256 attendus ; aucune `InRelease` ne porte `NotAutomatic`. Le témoin tient : 122 paquets simulés pour trixie, 122 dans le chroot de `627a3614`.
+- **Réseau** : `lo` seul et 0 ligne http(s), pour les deux simulations et pour le geste 5 (L1b-1).
+- **Simulation de bookworm sur deux sources** : code 0 (L1b-3, L1b-7). Mêmes 141 noms ; exactement les 18 triplets prévus changent, aux versions de `-security` (L1b-8, L1b-9). `usrmerge` présent, `usr-is-merged` absent (L1b-11).
+- **Rapprochement** : 0 triplet manquant, 0 conflit ; 8 triplets dans les deux index, avec le même sha256 et la même taille (L1b-10).
+- **Origines des lignes `Inst`** : 8 à deux origines, 115 `main` seul, 18 `-security` seul (L1b-10a). Exemple : `libgcrypt20 (1.10.1-3+deb12u1 Debian:12.15/oldstable, Debian-Security:12/oldstable-security [amd64])`.
+- **Source nommée par apt** : une URI par triplet, 123 vers le miroir `main` et 18 vers `-security`. **Les 8 versions égales sont prises dans `main`**, comme prédit sans mesure ; les URI brutes sont au journal (L1b-10b).
+- **URI** : apt code `+` en `%2b` et `~` en `%7e` dans les URI de `--print-uris` (lignes brutes du journal). Le décodage ajouté au script était donc nécessaire.
+- **Liste écrite** : [`debian12/chroot-bookworm.txt`](../debian12/chroot-bookworm.txt), 141 lignes, sha256 **`66cb6aec…`** et **107 382 124 octets**, égaux à L1b-12. Elle remplace la base `63e9824d`, et le diff git ne porte que sur les 18 lignes.
+- **Traces** : rien d'écrit hors de `16/l1b`, du journal et de la liste ; `16/sante/sec` inchangé ; `16/l1b` effacé (L1b-13).
+
+**Après le passage** :
+
+- À 12:16:39Z, `InRelease` et `Packages.xz` de `-security` sont copiés avec `integre` dans `~/.cache/supply-chain-poc/16/d12/bookworm-security/`. Leurs sha256 (`ae07932d…`, `47d7e382…`) sont égaux au relevé de santé.
+- À 12:16:44Z, `~/.cache/supply-chain-poc/16/sante/` est effacé (57 fichiers, 4,0 Mo, aucun sous uid décalé) par `find <chemin littéral> -delete`, code 0.
+
+**Limites** :
+
+- Le geste 5 mesure le choix d'`apt-get download`. Que l'installation réelle de mmdebstrap fasse le même choix reste à vérifier au jalon B.
+- Pour T, l'ordre des sources de l'appel réel doit être le même : `main` d'abord, `-security` ensuite.
+
+**Relectures** :
+
+- Le conseiller a relu les prédictions après `8dc58b46` et le script après `d2e6ded3`.
+- Les retouches de `b4ae112e` et de `cba3bb3b` n'ont pas été relues avant le lancement.
+- Cette consignation n'est pas relue.

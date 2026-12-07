@@ -1,0 +1,277 @@
+# d12-l1b.sh, 2026-12-07T12:16:12Z, cba3bb3b
+## 1. entrées (L1b-2)
+OK   digest de la graine lu dans poc/bricks/07d-deb-go126/deb/construire-deb.signee.yaml (ligne 12) : 627a3614d734
+OK   manifeste de la graine : sha256 égal à son nom : 627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   couche racine : sha256 égal à son nom : 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+OK   couche du chroot : sha256 égal à son nom : afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66
+OK   couche racine attendue : 999a0ae4
+OK   trixie : InRelease égal à celui de la pipeline signée (poc/bricks/16-matrice-complete/auto-amorcage/pipelines/builder-sbuild.signee.yaml, ligne 21) : 0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675
+OK   trixie : Packages.xz (InRelease) : 7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498 9678380
+OK   bookworm : InRelease égal au relevé (d12-releve-reseau.log) : 77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+OK   bookworm : Packages.xz égal au relevé : 9e0b5aabb2465b3d2e7a7fe27f9913846277833f7a2826e7767acccff5b588c5
+OK   bookworm : Packages.xz (InRelease) : 9e0b5aabb2465b3d2e7a7fe27f9913846277833f7a2826e7767acccff5b588c5 8790396
+OK   bookworm-security : InRelease égal au relevé de santé (d12-sante-reseau.log, ligne 20) : ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+OK   bookworm-security : Packages.xz égal au relevé de santé (ligne 23) : 47d7e3829622c50dba55b98905a48510352fb0baf31e283f593085bf8426fae2
+OK   bookworm-security : Packages.xz (InRelease) : 47d7e3829622c50dba55b98905a48510352fb0baf31e283f593085bf8426fae2 388024
+bookworm-security : 0 ligne(s) NotAutomatic ou ButAutomaticUpgrades
+OK   base à une source (63e9824d) : sha256 : d49db0fb
+## 2. racine et miroirs
+racine extraite : 12039 entrées ; mmdebstrap 1.5.7
+## 3. témoin : trixie
+OK   L1b-1 trixie : interfaces de l'espace : lo
+OK   L1b-1 trixie : lignes Get, Hit, Ign ou Err en http(s) : 0
+L1b-3 : le code de sortie fait foi (apt 3 vérifie par sqv, messages différents)
+OK   L1b-3 trixie : lignes NO_PUBKEY ou « not signed » : 0
+OK   L1b-4 trixie : code de la simulation : 0
+simulés : 122 ; installés dans le chroot de la graine : 122
+OK   L1b-5 témoin : différence symétrique : 0
+OK   L1b-6 paquets du chroot de la graine : 122
+## 4. bookworm, deux sources
+OK   L1b-1 bookworm : interfaces de l'espace : lo
+OK   L1b-1 bookworm : lignes Get, Hit, Ign ou Err en http(s) : 0
+OK   L1b-3 bookworm : lignes NO_PUBKEY ou « not signed » : 0
+OK   L1b-7 bookworm : code de la simulation : 0
+lignes Inst (bookworm) : 176 ; les trois premières :
+  | Inst gcc-12-base (12.2.0-14+deb12u1 Debian:12.15/oldstable [amd64])
+  | Inst libc6 (2.36-9+deb12u14 Debian:12.15/oldstable [amd64]) []
+  | Inst libgcc-s1 (12.2.0-14+deb12u1 Debian:12.15/oldstable [amd64])
+lignes Inst à deux origines (trois premières) :
+  | Inst libgcrypt20 (1.10.1-3+deb12u1 Debian:12.15/oldstable, Debian-Security:12/oldstable-security [amd64])
+  | Inst libfile-find-rule-perl (0.34-4~deb12u1 Debian:12.15/oldstable, Debian-Security:12/oldstable-security [all])
+  | Inst libgcrypt20 (1.10.1-3+deb12u1 Debian:12.15/oldstable, Debian-Security:12/oldstable-security [amd64])
+OK   L1b-8 noms : différence symétrique avec la base : 0
+triplets changés (retirés < , ajoutés >) :
+  < apt 2.6.1 amd64
+  > apt 2.6.2 amd64
+  < libapt-pkg6.0 2.6.1 amd64
+  > libapt-pkg6.0 2.6.2 amd64
+  < liblzma5 5.4.1-1+deb12u1 amd64
+  > liblzma5 5.4.1-1+deb12u2 amd64
+  < libpam-modules 1.5.2-6+deb12u2 amd64
+  > libpam-modules 1.5.2-6+deb12u3 amd64
+  < libpam-modules-bin 1.5.2-6+deb12u2 amd64
+  > libpam-modules-bin 1.5.2-6+deb12u3 amd64
+  < libpam-runtime 1.5.2-6+deb12u2 all
+  > libpam-runtime 1.5.2-6+deb12u3 all
+  < libpam0g 1.5.2-6+deb12u2 amd64
+  > libpam0g 1.5.2-6+deb12u3 amd64
+  < libpcre2-8-0 10.42-1 amd64
+  > libpcre2-8-0 10.42-1+deb12u2 amd64
+  < libperl5.36 5.36.0-7+deb12u3 amd64
+  > libperl5.36 5.36.0-7+deb12u4 amd64
+  < libssl3 3.0.20-1~deb12u2 amd64
+  > libssl3 3.0.22-1~deb12u2 amd64
+  < libzstd1 1.5.4+dfsg2-5 amd64
+  > libzstd1 1.5.4+dfsg2-5+deb12u1 amd64
+  < linux-libc-dev 6.1.176-1 amd64
+  > linux-libc-dev 6.1.192-3 amd64
+  < patch 2.7.6-7 amd64
+  > patch 2.7.6-7+deb12u1 amd64
+  < perl 5.36.0-7+deb12u3 amd64
+  > perl 5.36.0-7+deb12u4 amd64
+  < perl-base 5.36.0-7+deb12u3 amd64
+  > perl-base 5.36.0-7+deb12u4 amd64
+  < perl-modules-5.36 5.36.0-7+deb12u3 all
+  > perl-modules-5.36 5.36.0-7+deb12u4 all
+  < xz-utils 5.4.1-1+deb12u1 amd64
+  > xz-utils 5.4.1-1+deb12u2 amd64
+  < zlib1g 1:1.2.13.dfsg-1 amd64
+  > zlib1g 1:1.2.13.dfsg-1+deb12u1 amd64
+OK   L1b-9 triplets retirés : 18
+OK   L1b-9 triplets ajoutés : 18
+OK   L1b-9 noms des triplets changés : apt libapt-pkg6.0 liblzma5 libpam-modules libpam-modules-bin libpam-runtime libpam0g libpcre2-8-0 libperl5.36 libssl3 libzstd1 linux-libc-dev patch perl perl-base perl-modules-5.36 xz-utils zlib1g
+OK   L1b-11 présent : usrmerge : 1
+OK   L1b-11 absent : usr-is-merged : 0
+## 5. rapprochement et origines (L1b-10, L1b-10a)
+OK   L1b-10 triplets absents des deux index : 0
+OK   L1b-10 triplets dans les deux index, sha256 ou taille différents : 0
+OK   L1b-10 triplets dans les deux index : 8
+OK   L1b-10 une seule ligne par triplet dans main : 123
+OK   L1b-10 une seule ligne par triplet dans -security : 26
+OK   L1b-10a une seule classe d'origine par nom : 0
+OK   L1b-10a origines (les-deux main security) : 8 115 18
+## 6. source nommée par apt (L1b-10b)
+OK   L1b-1 geste 5 : interfaces de l'espace : lo
+OK   L1b-1 geste 5 : lignes Get, Hit, Ign ou Err en http(s) : 0
+OK   L1b-10b code d'apt-get (update puis download --print-uris) : 0
+OK   L1b-10b lignes d'URI au format attendu (miroir chemin) : 0
+lignes brutes après « == URI » (trois premières) :
+  | 'file:/miroir-bookworm/pool/main/a/acl/libacl1_2.3.1-3_amd64.deb' libacl1_2.3.1-3_amd64.deb 31488 SHA256:8be9df5795114bfe90e2be3d208ef47a5edd3fc7b3e20d387a597486d444e5e2
+  | 'file:/miroir-bookworm/pool/main/a/adduser/adduser_3.134_all.deb' adduser_3.134_all.deb 183272 SHA256:c24fe4eb8e60d8632d72ed104cce7c92cff200847c897dc8ba764b6c47b519e0
+  | 'file:/miroir-bookworm/pool/main/a/attr/libattr1_2.5.1-4_amd64.deb' libattr1_1%3a2.5.1-4_amd64.deb 22164 SHA256:c4945123d66d0503ba42e2fc0585abc76d0838978c6d277b9cc37a4da25d1a34
+URI lues : 141 ; par miroir :     123 bookworm      18 bookworm-security
+OK   L1b-10b triplets avec une URI d'apt : 141
+OK   L1b-10b une seule URI par triplet : 141
+OK   L1b-10b URI hors des deux index : 0
+source des 8 versions égales :
+  libfile-find-rule-perl 0.34-4~deb12u1 main
+    brute | 'file:/miroir-bookworm/pool/main/libf/libfile-find-rule-perl/libfile-find-rule-perl_0.34-4%7edeb12u1_all.deb' libfile-find-rule-perl_0.34-4~deb12u1_all.deb 26736 SHA256:d941143c65e47eff192195ed1b8367d3d74e5a0de668fc5ae9d787383ec48c23
+  libgcrypt20 1.10.1-3+deb12u1 main
+    brute | 'file:/miroir-bookworm/pool/main/libg/libgcrypt20/libgcrypt20_1.10.1-3%2bdeb12u1_amd64.deb' libgcrypt20_1.10.1-3+deb12u1_amd64.deb 696204 SHA256:e7a56552139c693904a6f9712234c05fe918353273a7cbdb5e62f423ad71bb97
+  libgnutls30 3.7.9-2+deb12u7 main
+    brute | 'file:/miroir-bookworm/pool/main/g/gnutls28/libgnutls30_3.7.9-2%2bdeb12u7_amd64.deb' libgnutls30_3.7.9-2+deb12u7_amd64.deb 1409084 SHA256:30abec8c824feb1d2d7e9000a34083cccd19d139625e1b21547e3ac53b922f8e
+  libgssapi-krb5-2 1.20.1-2+deb12u5 main
+    brute | 'file:/miroir-bookworm/pool/main/k/krb5/libgssapi-krb5-2_1.20.1-2%2bdeb12u5_amd64.deb' libgssapi-krb5-2_1.20.1-2+deb12u5_amd64.deb 135168 SHA256:d8b87aea91b956b416c01a28c44ff6228315ae3b73de40acddac3dc5043607d2
+  libk5crypto3 1.20.1-2+deb12u5 main
+    brute | 'file:/miroir-bookworm/pool/main/k/krb5/libk5crypto3_1.20.1-2%2bdeb12u5_amd64.deb' libk5crypto3_1.20.1-2+deb12u5_amd64.deb 79712 SHA256:7b6e47d15c5c9cdcd456137533d8308aeba608a54cec73b28bd59bfc4b54cf06
+  libkrb5-3 1.20.1-2+deb12u5 main
+    brute | 'file:/miroir-bookworm/pool/main/k/krb5/libkrb5-3_1.20.1-2%2bdeb12u5_amd64.deb' libkrb5-3_1.20.1-2+deb12u5_amd64.deb 332280 SHA256:c90801be09701af221b54dd502a59cb378b7284ff31e480738baca317d2f7653
+  libkrb5support0 1.20.1-2+deb12u5 main
+    brute | 'file:/miroir-bookworm/pool/main/k/krb5/libkrb5support0_1.20.1-2%2bdeb12u5_amd64.deb' libkrb5support0_1.20.1-2+deb12u5_amd64.deb 33212 SHA256:8b9c05f2d8d461a10d657b118f572af5bf8fd6c8f93dcef81e852c5ab0f428ab
+  libtasn1-6 4.19.0-2+deb12u1 main
+    brute | 'file:/miroir-bookworm/pool/main/libt/libtasn1-6/libtasn1-6_4.19.0-2%2bdeb12u1_amd64.deb' libtasn1-6_4.19.0-2+deb12u1_amd64.deb 48596 SHA256:2c27c613b69be248d09432839ea3d3382f6ee27fabaa65987aa2d884cd00afda
+OK   L1b-10b chemins (pool/updates/main/ pool/main/), prédiction main pour les 8 : 18 123
+## 7. liste (L1b-12)
+liste :
+  adduser 3.134 all pool/main/a/adduser/adduser_3.134_all.deb
+  apt 2.6.2 amd64 pool/updates/main/a/apt/apt_2.6.2_amd64.deb
+  base-files 12.4+deb12u15 amd64 pool/main/b/base-files/base-files_12.4+deb12u15_amd64.deb
+  base-passwd 3.6.1 amd64 pool/main/b/base-passwd/base-passwd_3.6.1_amd64.deb
+  bash 5.2.15-2+b13 amd64 pool/main/b/bash/bash_5.2.15-2+b13_amd64.deb
+  binutils 2.40-2 amd64 pool/main/b/binutils/binutils_2.40-2_amd64.deb
+  binutils-common 2.40-2 amd64 pool/main/b/binutils/binutils-common_2.40-2_amd64.deb
+  binutils-x86-64-linux-gnu 2.40-2 amd64 pool/main/b/binutils/binutils-x86-64-linux-gnu_2.40-2_amd64.deb
+  bsdutils 1:2.38.1-5+deb12u3 amd64 pool/main/u/util-linux/bsdutils_2.38.1-5+deb12u3_amd64.deb
+  build-essential 12.9 amd64 pool/main/b/build-essential/build-essential_12.9_amd64.deb
+  bzip2 1.0.8-5+b1 amd64 pool/main/b/bzip2/bzip2_1.0.8-5+b1_amd64.deb
+  coreutils 9.1-1 amd64 pool/main/c/coreutils/coreutils_9.1-1_amd64.deb
+  cpp 4:12.2.0-3 amd64 pool/main/g/gcc-defaults/cpp_12.2.0-3_amd64.deb
+  cpp-12 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/cpp-12_12.2.0-14+deb12u1_amd64.deb
+  dash 0.5.12-2 amd64 pool/main/d/dash/dash_0.5.12-2_amd64.deb
+  debconf 1.5.82 all pool/main/d/debconf/debconf_1.5.82_all.deb
+  debian-archive-keyring 2023.3+deb12u2 all pool/main/d/debian-archive-keyring/debian-archive-keyring_2023.3+deb12u2_all.deb
+  debianutils 5.7-0.5~deb12u1 amd64 pool/main/d/debianutils/debianutils_5.7-0.5~deb12u1_amd64.deb
+  diffutils 1:3.8-4 amd64 pool/main/d/diffutils/diffutils_3.8-4_amd64.deb
+  dpkg 1.21.23 amd64 pool/main/d/dpkg/dpkg_1.21.23_amd64.deb
+  dpkg-dev 1.21.23 all pool/main/d/dpkg/dpkg-dev_1.21.23_all.deb
+  findutils 4.9.0-4 amd64 pool/main/f/findutils/findutils_4.9.0-4_amd64.deb
+  g++ 4:12.2.0-3 amd64 pool/main/g/gcc-defaults/g++_12.2.0-3_amd64.deb
+  g++-12 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/g++-12_12.2.0-14+deb12u1_amd64.deb
+  gcc 4:12.2.0-3 amd64 pool/main/g/gcc-defaults/gcc_12.2.0-3_amd64.deb
+  gcc-12 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/gcc-12_12.2.0-14+deb12u1_amd64.deb
+  gcc-12-base 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/gcc-12-base_12.2.0-14+deb12u1_amd64.deb
+  gpgv 2.2.40-1.1+deb12u2 amd64 pool/main/g/gnupg2/gpgv_2.2.40-1.1+deb12u2_amd64.deb
+  grep 3.8-5 amd64 pool/main/g/grep/grep_3.8-5_amd64.deb
+  gzip 1.12-1 amd64 pool/main/g/gzip/gzip_1.12-1_amd64.deb
+  hostname 3.23+nmu1 amd64 pool/main/h/hostname/hostname_3.23+nmu1_amd64.deb
+  init-system-helpers 1.65.2+deb12u1 all pool/main/i/init-system-helpers/init-system-helpers_1.65.2+deb12u1_all.deb
+  libacl1 2.3.1-3 amd64 pool/main/a/acl/libacl1_2.3.1-3_amd64.deb
+  libapt-pkg6.0 2.6.2 amd64 pool/updates/main/a/apt/libapt-pkg6.0_2.6.2_amd64.deb
+  libasan8 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/libasan8_12.2.0-14+deb12u1_amd64.deb
+  libatomic1 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/libatomic1_12.2.0-14+deb12u1_amd64.deb
+  libattr1 1:2.5.1-4 amd64 pool/main/a/attr/libattr1_2.5.1-4_amd64.deb
+  libaudit-common 1:3.0.9-1 all pool/main/a/audit/libaudit-common_3.0.9-1_all.deb
+  libaudit1 1:3.0.9-1 amd64 pool/main/a/audit/libaudit1_3.0.9-1_amd64.deb
+  libbinutils 2.40-2 amd64 pool/main/b/binutils/libbinutils_2.40-2_amd64.deb
+  libblkid1 2.38.1-5+deb12u3 amd64 pool/main/u/util-linux/libblkid1_2.38.1-5+deb12u3_amd64.deb
+  libbz2-1.0 1.0.8-5+b1 amd64 pool/main/b/bzip2/libbz2-1.0_1.0.8-5+b1_amd64.deb
+  libc-bin 2.36-9+deb12u14 amd64 pool/main/g/glibc/libc-bin_2.36-9+deb12u14_amd64.deb
+  libc-dev-bin 2.36-9+deb12u14 amd64 pool/main/g/glibc/libc-dev-bin_2.36-9+deb12u14_amd64.deb
+  libc6 2.36-9+deb12u14 amd64 pool/main/g/glibc/libc6_2.36-9+deb12u14_amd64.deb
+  libc6-dev 2.36-9+deb12u14 amd64 pool/main/g/glibc/libc6-dev_2.36-9+deb12u14_amd64.deb
+  libcap-ng0 0.8.3-1+b3 amd64 pool/main/libc/libcap-ng/libcap-ng0_0.8.3-1+b3_amd64.deb
+  libcap2 1:2.66-4+deb12u3+b1 amd64 pool/main/libc/libcap2/libcap2_2.66-4+deb12u3+b1_amd64.deb
+  libcc1-0 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/libcc1-0_12.2.0-14+deb12u1_amd64.deb
+  libcom-err2 1.47.0-2+b2 amd64 pool/main/e/e2fsprogs/libcom-err2_1.47.0-2+b2_amd64.deb
+  libcrypt-dev 1:4.4.33-2 amd64 pool/main/libx/libxcrypt/libcrypt-dev_4.4.33-2_amd64.deb
+  libcrypt1 1:4.4.33-2 amd64 pool/main/libx/libxcrypt/libcrypt1_4.4.33-2_amd64.deb
+  libctf-nobfd0 2.40-2 amd64 pool/main/b/binutils/libctf-nobfd0_2.40-2_amd64.deb
+  libctf0 2.40-2 amd64 pool/main/b/binutils/libctf0_2.40-2_amd64.deb
+  libdb5.3 5.3.28+dfsg2-1 amd64 pool/main/d/db5.3/libdb5.3_5.3.28+dfsg2-1_amd64.deb
+  libdebconfclient0 0.270 amd64 pool/main/c/cdebconf/libdebconfclient0_0.270_amd64.deb
+  libdpkg-perl 1.21.23 all pool/main/d/dpkg/libdpkg-perl_1.21.23_all.deb
+  libffi8 3.4.4-1 amd64 pool/main/libf/libffi/libffi8_3.4.4-1_amd64.deb
+  libfile-find-rule-perl 0.34-4~deb12u1 all pool/main/libf/libfile-find-rule-perl/libfile-find-rule-perl_0.34-4~deb12u1_all.deb
+  libgcc-12-dev 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/libgcc-12-dev_12.2.0-14+deb12u1_amd64.deb
+  libgcc-s1 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/libgcc-s1_12.2.0-14+deb12u1_amd64.deb
+  libgcrypt20 1.10.1-3+deb12u1 amd64 pool/main/libg/libgcrypt20/libgcrypt20_1.10.1-3+deb12u1_amd64.deb
+  libgdbm-compat4 1.23-3 amd64 pool/main/g/gdbm/libgdbm-compat4_1.23-3_amd64.deb
+  libgdbm6 1.23-3 amd64 pool/main/g/gdbm/libgdbm6_1.23-3_amd64.deb
+  libgmp10 2:6.2.1+dfsg1-1.1 amd64 pool/main/g/gmp/libgmp10_6.2.1+dfsg1-1.1_amd64.deb
+  libgnutls30 3.7.9-2+deb12u7 amd64 pool/main/g/gnutls28/libgnutls30_3.7.9-2+deb12u7_amd64.deb
+  libgomp1 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/libgomp1_12.2.0-14+deb12u1_amd64.deb
+  libgpg-error0 1.46-1 amd64 pool/main/libg/libgpg-error/libgpg-error0_1.46-1_amd64.deb
+  libgprofng0 2.40-2 amd64 pool/main/b/binutils/libgprofng0_2.40-2_amd64.deb
+  libgssapi-krb5-2 1.20.1-2+deb12u5 amd64 pool/main/k/krb5/libgssapi-krb5-2_1.20.1-2+deb12u5_amd64.deb
+  libhogweed6 3.8.1-2 amd64 pool/main/n/nettle/libhogweed6_3.8.1-2_amd64.deb
+  libidn2-0 2.3.3-1+b1 amd64 pool/main/libi/libidn2/libidn2-0_2.3.3-1+b1_amd64.deb
+  libisl23 0.25-1.1 amd64 pool/main/i/isl/libisl23_0.25-1.1_amd64.deb
+  libitm1 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/libitm1_12.2.0-14+deb12u1_amd64.deb
+  libjansson4 2.14-2 amd64 pool/main/j/jansson/libjansson4_2.14-2_amd64.deb
+  libk5crypto3 1.20.1-2+deb12u5 amd64 pool/main/k/krb5/libk5crypto3_1.20.1-2+deb12u5_amd64.deb
+  libkeyutils1 1.6.3-2 amd64 pool/main/k/keyutils/libkeyutils1_1.6.3-2_amd64.deb
+  libkrb5-3 1.20.1-2+deb12u5 amd64 pool/main/k/krb5/libkrb5-3_1.20.1-2+deb12u5_amd64.deb
+  libkrb5support0 1.20.1-2+deb12u5 amd64 pool/main/k/krb5/libkrb5support0_1.20.1-2+deb12u5_amd64.deb
+  liblsan0 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/liblsan0_12.2.0-14+deb12u1_amd64.deb
+  liblz4-1 1.9.4-1 amd64 pool/main/l/lz4/liblz4-1_1.9.4-1_amd64.deb
+  liblzma5 5.4.1-1+deb12u2 amd64 pool/updates/main/x/xz-utils/liblzma5_5.4.1-1+deb12u2_amd64.deb
+  libmd0 1.0.4-2 amd64 pool/main/libm/libmd/libmd0_1.0.4-2_amd64.deb
+  libmount1 2.38.1-5+deb12u3 amd64 pool/main/u/util-linux/libmount1_2.38.1-5+deb12u3_amd64.deb
+  libmpc3 1.3.1-1 amd64 pool/main/m/mpclib3/libmpc3_1.3.1-1_amd64.deb
+  libmpfr6 4.2.0-1 amd64 pool/main/m/mpfr4/libmpfr6_4.2.0-1_amd64.deb
+  libnettle8 3.8.1-2 amd64 pool/main/n/nettle/libnettle8_3.8.1-2_amd64.deb
+  libnsl-dev 1.3.0-2 amd64 pool/main/libn/libnsl/libnsl-dev_1.3.0-2_amd64.deb
+  libnsl2 1.3.0-2 amd64 pool/main/libn/libnsl/libnsl2_1.3.0-2_amd64.deb
+  libnumber-compare-perl 0.03-3 all pool/main/libn/libnumber-compare-perl/libnumber-compare-perl_0.03-3_all.deb
+  libp11-kit0 0.24.1-2 amd64 pool/main/p/p11-kit/libp11-kit0_0.24.1-2_amd64.deb
+  libpam-modules 1.5.2-6+deb12u3 amd64 pool/updates/main/p/pam/libpam-modules_1.5.2-6+deb12u3_amd64.deb
+  libpam-modules-bin 1.5.2-6+deb12u3 amd64 pool/updates/main/p/pam/libpam-modules-bin_1.5.2-6+deb12u3_amd64.deb
+  libpam-runtime 1.5.2-6+deb12u3 all pool/updates/main/p/pam/libpam-runtime_1.5.2-6+deb12u3_all.deb
+  libpam0g 1.5.2-6+deb12u3 amd64 pool/updates/main/p/pam/libpam0g_1.5.2-6+deb12u3_amd64.deb
+  libpcre2-8-0 10.42-1+deb12u2 amd64 pool/updates/main/p/pcre2/libpcre2-8-0_10.42-1+deb12u2_amd64.deb
+  libperl5.36 5.36.0-7+deb12u4 amd64 pool/updates/main/p/perl/libperl5.36_5.36.0-7+deb12u4_amd64.deb
+  libquadmath0 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/libquadmath0_12.2.0-14+deb12u1_amd64.deb
+  libseccomp2 2.5.4-1+deb12u1 amd64 pool/main/libs/libseccomp/libseccomp2_2.5.4-1+deb12u1_amd64.deb
+  libselinux1 3.4-1+b6 amd64 pool/main/libs/libselinux/libselinux1_3.4-1+b6_amd64.deb
+  libsemanage-common 3.4-1 all pool/main/libs/libsemanage/libsemanage-common_3.4-1_all.deb
+  libsemanage2 3.4-1+b5 amd64 pool/main/libs/libsemanage/libsemanage2_3.4-1+b5_amd64.deb
+  libsepol2 3.4-2.1 amd64 pool/main/libs/libsepol/libsepol2_3.4-2.1_amd64.deb
+  libsmartcols1 2.38.1-5+deb12u3 amd64 pool/main/u/util-linux/libsmartcols1_2.38.1-5+deb12u3_amd64.deb
+  libssl3 3.0.22-1~deb12u2 amd64 pool/updates/main/o/openssl/libssl3_3.0.22-1~deb12u2_amd64.deb
+  libstdc++-12-dev 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/libstdc++-12-dev_12.2.0-14+deb12u1_amd64.deb
+  libstdc++6 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/libstdc++6_12.2.0-14+deb12u1_amd64.deb
+  libsystemd0 252.39-1~deb12u2 amd64 pool/main/s/systemd/libsystemd0_252.39-1~deb12u2_amd64.deb
+  libtasn1-6 4.19.0-2+deb12u1 amd64 pool/main/libt/libtasn1-6/libtasn1-6_4.19.0-2+deb12u1_amd64.deb
+  libtext-glob-perl 0.11-3 all pool/main/libt/libtext-glob-perl/libtext-glob-perl_0.11-3_all.deb
+  libtinfo6 6.4-4 amd64 pool/main/n/ncurses/libtinfo6_6.4-4_amd64.deb
+  libtirpc-common 1.3.3+ds-1 all pool/main/libt/libtirpc/libtirpc-common_1.3.3+ds-1_all.deb
+  libtirpc-dev 1.3.3+ds-1 amd64 pool/main/libt/libtirpc/libtirpc-dev_1.3.3+ds-1_amd64.deb
+  libtirpc3 1.3.3+ds-1 amd64 pool/main/libt/libtirpc/libtirpc3_1.3.3+ds-1_amd64.deb
+  libtsan2 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/libtsan2_12.2.0-14+deb12u1_amd64.deb
+  libubsan1 12.2.0-14+deb12u1 amd64 pool/main/g/gcc-12/libubsan1_12.2.0-14+deb12u1_amd64.deb
+  libudev1 252.39-1~deb12u2 amd64 pool/main/s/systemd/libudev1_252.39-1~deb12u2_amd64.deb
+  libunistring2 1.0-2 amd64 pool/main/libu/libunistring/libunistring2_1.0-2_amd64.deb
+  libuuid1 2.38.1-5+deb12u3 amd64 pool/main/u/util-linux/libuuid1_2.38.1-5+deb12u3_amd64.deb
+  libxxhash0 0.8.1-1 amd64 pool/main/x/xxhash/libxxhash0_0.8.1-1_amd64.deb
+  libzstd1 1.5.4+dfsg2-5+deb12u1 amd64 pool/updates/main/libz/libzstd/libzstd1_1.5.4+dfsg2-5+deb12u1_amd64.deb
+  linux-libc-dev 6.1.192-3 amd64 pool/updates/main/l/linux/linux-libc-dev_6.1.192-3_amd64.deb
+  login 1:4.13+dfsg1-1+deb12u2 amd64 pool/main/s/shadow/login_4.13+dfsg1-1+deb12u2_amd64.deb
+  make 4.3-4.1 amd64 pool/main/m/make-dfsg/make_4.3-4.1_amd64.deb
+  mawk 1.3.4.20200120-3.1 amd64 pool/main/m/mawk/mawk_1.3.4.20200120-3.1_amd64.deb
+  ncurses-base 6.4-4 all pool/main/n/ncurses/ncurses-base_6.4-4_all.deb
+  ncurses-bin 6.4-4 amd64 pool/main/n/ncurses/ncurses-bin_6.4-4_amd64.deb
+  passwd 1:4.13+dfsg1-1+deb12u2 amd64 pool/main/s/shadow/passwd_4.13+dfsg1-1+deb12u2_amd64.deb
+  patch 2.7.6-7+deb12u1 amd64 pool/updates/main/p/patch/patch_2.7.6-7+deb12u1_amd64.deb
+  perl 5.36.0-7+deb12u4 amd64 pool/updates/main/p/perl/perl_5.36.0-7+deb12u4_amd64.deb
+  perl-base 5.36.0-7+deb12u4 amd64 pool/updates/main/p/perl/perl-base_5.36.0-7+deb12u4_amd64.deb
+  perl-modules-5.36 5.36.0-7+deb12u4 all pool/updates/main/p/perl/perl-modules-5.36_5.36.0-7+deb12u4_all.deb
+  rpcsvc-proto 1.4.3-1 amd64 pool/main/r/rpcsvc-proto/rpcsvc-proto_1.4.3-1_amd64.deb
+  sed 4.9-1+deb12u1 amd64 pool/main/s/sed/sed_4.9-1+deb12u1_amd64.deb
+  sysvinit-utils 3.06-4 amd64 pool/main/s/sysvinit/sysvinit-utils_3.06-4_amd64.deb
+  tar 1.34+dfsg-1.2+deb12u1 amd64 pool/main/t/tar/tar_1.34+dfsg-1.2+deb12u1_amd64.deb
+  usrmerge 37~deb12u1 all pool/main/u/usrmerge/usrmerge_37~deb12u1_all.deb
+  util-linux 2.38.1-5+deb12u3 amd64 pool/main/u/util-linux/util-linux_2.38.1-5+deb12u3_amd64.deb
+  util-linux-extra 2.38.1-5+deb12u3 amd64 pool/main/u/util-linux/util-linux-extra_2.38.1-5+deb12u3_amd64.deb
+  xz-utils 5.4.1-1+deb12u2 amd64 pool/updates/main/x/xz-utils/xz-utils_5.4.1-1+deb12u2_amd64.deb
+  zlib1g 1:1.2.13.dfsg-1+deb12u1 amd64 pool/updates/main/z/zlib/zlib1g_1.2.13.dfsg-1+deb12u1_amd64.deb
+sha256 de la liste : 66cb6aec7e3036d6f5c7b94a50c75094d3846c177a2485de2989f16b34c7891f ; seconde issue (-security pour les 8) : e5c1ed862fc625c1688e7de4692ea94e9e786b7e47303a8f6038df5b9fab6f75
+OK   L1b-12 sha256 de la liste (prédiction main pour les 8) : 66cb6aec7e3036d6f5c7b94a50c75094d3846c177a2485de2989f16b34c7891f
+OK   L1b-12 somme des tailles : 107382124
+liste écrite : poc/bricks/16-matrice-complete/debian12/chroot-bookworm.txt, 141 lignes, sha256 66cb6aec7e3036d6f5c7b94a50c75094d3846c177a2485de2989f16b34c7891f (remplace la base 63e9824d)
+## 8. traces (L1b-13)
+OK   L1b-13 fichiers écrits sous 16/ et les dossiers d'entrée, hors de 16/l1b et du journal brut : 0
+OK   L1b-13 16/sante/sec inchangé (InRelease, Packages.xz) : ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e 47d7e3829622c50dba55b98905a48510352fb0baf31e283f593085bf8426fae2
+dépôt, chemins nouveaux ou modifiés : poc/bricks/16-matrice-complete/debian12/chroot-bookworm.txt
+OK   L1b-13 dossier 16/l1b effacé : absent
+## bilan : 50 cas, 0 écart(s) ; début 2026-12-07T12:16:12Z, fin 2026-12-07T12:16:28Z
+# code 0
