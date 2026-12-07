@@ -590,3 +590,39 @@ une requête vers sum.golang.org sortirait de l'URL unique, alors que la règle 
 
 Les autres lignes du rejeu restent celles du rejeu 24. Hors rejeu, non mesuré : GM11, c'est-à-dire les scénarios gomod du corpus
 de Hermeto par la façade.
+
+## Code du chapitre (249eac7a, 93368e96) et constats faits en l'écrivant
+
+Le code suit la conception, avec les décisions du 07/12 :
+- `internal/closure/gomod.go` : `FindGo`, `runGo` (copie jetable, environnement, `go mod download -json`), `controlGoCache`
+  (contrôle) et `goDownloads` (écriture) ;
+- `golang()` ne télécharge plus ; `GoMods` est retiré ; `moduleContent` lit les archives contrôlées de go ;
+- façade : `GOPROXY` pris du mandataire gomod, journal ;
+- tests unitaires de chaque branche du contrôle, et un passage du vrai go de la chaîne de test, hors réseau, sur un proxy `file://`.
+
+**Constats, mesurés pendant les essais** (binaire d'essai, avant le rejeu) :
+1. **Télémétrie de go** : `go mod download` lance un fils détaché, le même binaire avec l'argument « ** telemetry ** ». Ce fils
+   écrit des compteurs sous `$HOME/.config/go/telemetry/local`, parfois après le retour de go : le test unitaire perdait alors son
+   nettoyage par intermittence. Mesuré avec go 1.24.7 et 1.27.3 :
+   - `GOTELEMETRY=off` dans l'environnement est **ignoré** ;
+   - un fichier `$HOME/.config/go/telemetry/mode` contenant `off` (ce qu'écrit `go telemetry off`) arrête le fils.
+
+   closure pose ce fichier dans le `HOME` jetable. GM1 disait « seul go est exécuté » : c'est vrai, mais le second go était ce fils.
+   `gomod_temoins.sh` compte désormais les fils « ** telemetry ** » d'un passage sain.
+2. **Porte d'avant go** : seules les entrées **du registre** à motif la déclenchent. Un module vendorisé sans ligne `h1:`
+   (motif « no digest in the lockfile ») ne doit pas empêcher go de nourrir la comparaison de `vendor/`. vendor/chains en a un,
+   que l'oracle refuse seul. Le premier essai refusait ainsi les 485 modules de chains.
+3. **Paquet vendorisé, contrôle souple** : rien n'en est écrit, et ses archives ne servent qu'à la comparaison. Un fichier sans
+   ligne dans les sommes y est laissé de côté au lieu de faire refuser. Le module en cause est refusé par la comparaison, avec le
+   message de l'oracle « no archive digest in go.sum ». Un fichier **contredit** par les sommes fait toujours refuser.
+4. **Essais** sur le binaire d'essai :
+   - go-oras et go-yq : `.zip`, `.mod` et `.info` **égaux en noms et en octets** à la sortie de Hermeto ;
+   - vendor/ggcr : `closure.json` identique à celui du rejeu 24 ;
+   - `temoins.py` : tous tenus ;
+   - `gomod_temoins.sh` : 8 refus sur 8, et un passage sain sans fils de télémétrie.
+5. **Reprise de `go mod download`** : sur vendor/chains (plusieurs centaines de modules, réseau réel), un premier essai a refusé
+   5 modules. La cause était « lookup storage.googleapis.com on 127.0.0.53:53: i/o timeout » : proxy.golang.org redirige les zips
+   vers storage.googleapis.com, et la résolution DNS a manqué sous la charge. Hermeto relance toute la commande jusqu'à 5 fois,
+   avec les mêmes caches et une attente exponentielle (`gomod/go.py`:254-283, `download_max_tries` = 5 par défaut,
+   `config.py`:171). closure fait de même : 5 passages, attentes de 1, 2, 4 et 8 s, et contrôles une seule fois après le
+   passage réussi. La clé `download_max_tries` de la façade reste acceptée sans effet (N).

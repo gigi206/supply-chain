@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"closure/internal/common"
 	"closure/internal/digest"
@@ -26,6 +27,9 @@ import (
 
 // DefaultGoProxy is the GOPROXY of go when no registry proxy is given.
 const DefaultGoProxy = "https://proxy.golang.org"
+
+// goTries is the number of runs of `go mod download` before a refusal (Hermeto: gomod.download_max_tries, 5 by default).
+var goTries = 5
 
 // goFile is one file go wrote, controlled: its deps/ path, bytes, module and kind (zip, mod, info).
 type goFile struct {
@@ -454,15 +458,25 @@ func runGo(goBin, proxy, src, skip, tmp string, r goRun) ([]goFile, []RefusalPur
 		w, _ := filepath.Rel(src, r.workDir)
 		gowork = filepath.Join(cp, w, "go.work")
 	}
-	cmd := exec.Command(goBin, "mod", "download", "-json")
-	cmd.Dir = filepath.Join(cp, rel)
-	cmd.Env = goEnv(goBin, proxy, tmp, gowork)
+	// as Hermeto (gomod/go.py, _retry): the whole command is run again on failure, up to 5 times, with the same caches and an
+	// exponential wait (1 s, 2 s, 4 s, 8 s): go retries poorly on network errors
 	var stdout, stderr bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &stdout, &stderr
-	err = cmd.Run()
-	var exit *exec.ExitError
-	if err != nil && !errors.As(err, &exit) {
-		return nil, nil, err
+	for try := 0; ; try++ {
+		stdout.Reset()
+		stderr.Reset()
+		cmd := exec.Command(goBin, "mod", "download", "-json")
+		cmd.Dir = filepath.Join(cp, rel)
+		cmd.Env = goEnv(goBin, proxy, tmp, gowork)
+		cmd.Stdout, cmd.Stderr = &stdout, &stderr
+		err = cmd.Run()
+		var exit *exec.ExitError
+		if err != nil && !errors.As(err, &exit) {
+			return nil, nil, err
+		}
+		if err == nil || try == goTries-1 {
+			break
+		}
+		time.Sleep(time.Second << try)
 	}
 	if err != nil {
 		rs := goErrors(stdout.Bytes(), r.mainPurl)

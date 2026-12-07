@@ -170,6 +170,7 @@ func TestFindGoShim(t *testing.T) {
 // The real go of this toolchain, offline, on a file:// proxy: the sound run passes; with the archive line missing from go.sum
 // (GOSUMDB=off: go takes it unchecked, as measured in GM27), closure's control refuses.
 func TestRunGo(t *testing.T) {
+	goTries = 1
 	goBin := filepath.Join(runtime.GOROOT(), "bin", "go") //nolint:staticcheck // the toolchain that runs the test
 	if _, err := os.Stat(goBin); err != nil {
 		t.Skip("no go binary in GOROOT")
