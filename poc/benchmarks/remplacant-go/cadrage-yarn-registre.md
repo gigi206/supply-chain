@@ -555,3 +555,8 @@ Le défaut n'est pas présenté comme une faille.
 **Correction, intégrée à la conception** : yarn reçoit `YARN_IGNORE_PATH=1` et `YARN_RC_FILENAME=<nom propre à closure>`.
 Ses réglages sont écrits sous ce nom dans la copie, et le `.yarnrc.yml` du projet est retiré de la copie après lecture par les
 portes. Un témoin de banc (YP0 contre YP2) entre au rejeu.
+
+## Décision du propriétaire sur les portes du cœur (relevé `date -u` juste après la réponse : 2026-12-07T12:00:35Z)
+
+« Refuser (Recommandé) » : `closure fetch` applique les portes de la façade. Un projet yarn 2+ qu'elles refusent est refusé
+avant toute exécution de yarn. Le cœur et la façade n'ont qu'un chemin, toujours par le vrai yarn.
