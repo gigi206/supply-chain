@@ -1,0 +1,72 @@
+# d12-t2.sh signer-taches, 2026-12-07T17:53:37Z, HEAD 14bc151f
+accord du propriétaire, recopié : « Tout lancer (Reco.) »
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+OK   étape repetition : journal : suivi et égal à HEAD
+OK   étape repetition : ligne de fin : 1
+OK   étape admission : journal : suivi et égal à HEAD
+OK   étape admission : ligne de fin : 1
+Client version: 0.46.2 ; clé publique des tâches : sha256 9e118e036265b4de… (DER)
+## valeurs lues dans les fichiers
+  yq (https://github.com/mikefarah/yq/) version v4.54.3 ; Client version: 0.46.2 ; crane 0.20.6
+OK   sha256 des copies, ligne 2 de d12-t-banc.log : une valeur lue : 1
+OK   prefetch-deb : bundle 16 (BUNDLE POUSSÉ, C2) : une valeur lue : 1
+OK   prefetch-deb : bundle 07d (C2-21 avant) : une valeur lue : 1
+OK   prefetch-deb : sha256 du fichier signé de C2 : une valeur lue : 1
+  prefetch-deb : 16 0af5fd864126…, 07d 4dac0609a5d1…, copie 3ec14f206349…
+OK   construire-builder : bundle 16 (BUNDLE POUSSÉ, C2) : une valeur lue : 1
+OK   construire-builder : bundle 07d (C2-21 avant) : une valeur lue : 1
+OK   construire-builder : sha256 du fichier signé de C2 : une valeur lue : 1
+  construire-builder : 16 4a50d53749f5…, 07d ee7e49ac8740…, copie 682fb7f12a19…
+OK   pipeline : bundle 16 (C3) : une valeur lue : 1
+OK   pipeline : bundle 07d (C3-15 avant) : une valeur lue : 1
+OK   pipeline : sha256 du fichier signé de C3 : une valeur lue : 1
+  builder-sbuild : 16 4e91e6d97fc5…, 07d 271dbb2fe442…
+OK   liste du chroot (L1b) : 66cb6aec7e3036d6f5c7b94a50c75094d3846c177a2485de2989f16b34c7891f
+  chroot : http://snapshot.debian.org/archive/debian/20261105T000000Z (77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa) ; http://snapshot.debian.org/archive/debian-security/20261207T000000Z (ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e) ; liste 141 lignes
+## T2-1 et T2-2 : sources et ancres
+OK   T2-1 prefetch-deb : sha256 de la copie = ligne 2 du journal du banc : 3ec14f2063495b5df05b4418eeaaf7f77a48b1c483c1f911c96b68edc5cb6315
+OK   T2-1 prefetch-deb : copie : suivi et égal à HEAD
+OK   prefetch-deb : sha256 du fichier signé de C2 (journal) : 37dbfb8fcbbd779955e011f13a702be5b5d19964ca641333165f976207b41459
+OK   prefetch-deb : signature de C2 acceptée : acceptée
+OK   T2-1 construire-builder : sha256 de la copie = ligne 2 du journal du banc : 682fb7f12a19b83530d2db60de22da73ed2e2e898b9c0ec530a1c0294e5c9e89
+OK   T2-1 construire-builder : copie : suivi et égal à HEAD
+OK   construire-builder : sha256 du fichier signé de C2 (journal) : 3a864cbf671d501d21dc0268259f8efafe83657cc18a0e0da51e556d23e183cf
+OK   construire-builder : signature de C2 acceptée : acceptée
+OK   T2-1 pipeline : copie : suivi et égal à HEAD
+     copie de la pipeline : 831 lignes, sha256 275615206697308b78e68968b947e969f7fffed2a5e24e41ce0dd6469c0a236b
+OK   T2-2 pipeline en service : sha256 (c3-pipelines-signer.log) : 1daea0081edc2784e5adcf83b9e8f58510a8af836af40a9e5a2adc625167e4f0
+OK   T2-2 pipeline en service : signature acceptée : acceptée
+## prefetch-deb
+T2-11 prefetch-deb : signée à 2026-12-07T17:53:37Z, sha256 29999b39631b61484564f8b7cb65d186830c378fec01177773be46db74ce524d
+OK   T2-12 prefetch-deb : signature vérifiée par la clé publique : acceptée
+OK   T2-12 prefetch-deb : la copie altérée diffère : oui
+OK   T2-12 prefetch-deb : copie altérée (set -eu → set -e) : refusée
+OK   T2-13 prefetch-deb : contenu signé = référence (norme de C2) : égal
+OK   T2-13 prefetch-deb : chemins qui diffèrent (norme de C2) : 
+OK   T2-13 prefetch-deb : script au bit près : égal
+relevé (non compté) prefetch-deb, comparaison stricte : égal
+## construire-builder
+T2-11 construire-builder : signée à 2026-12-07T17:53:37Z, sha256 e95b2f1f468895e8ee9676c648da892984521fcfb3b2d6b4a8e53756ee8d08d5
+OK   T2-12 construire-builder : signature vérifiée par la clé publique : acceptée
+OK   T2-12 construire-builder : la copie altérée diffère : oui
+OK   T2-12 construire-builder : copie altérée (set -eu → set -e) : refusée
+OK   T2-13 construire-builder : contenu signé = référence (norme de C2) : égal
+OK   T2-13 construire-builder : chemins qui diffèrent (norme de C2) : 
+OK   T2-13 construire-builder : script au bit près : égal
+relevé (non compté) construire-builder, comparaison stricte : égal
+Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris, décalage de l'époque 0 : +01:00)
+OK   T2-7 prefetch-deb : bundle du fichier signé de C2 : sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   T2-7 construire-builder : bundle du fichier signé de C2 : sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+OK   T2-7 builder-sbuild : bundle du fichier signé de C3 : sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+OK   T2-14 prefetch-deb : deux poussées dans le Zot jetable, même digest : sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+BUNDLE PRÉDIT prefetch-deb : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+OK   T2-14 construire-builder : deux poussées dans le Zot jetable, même digest : sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+BUNDLE PRÉDIT construire-builder : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+Zot jetable arrêté et effacé
+OK   T2-14 prefetch-deb : fichier signé écrit sous debian12/taches/ : oui
+debian12/taches/prefetch-deb.signee.yaml : sha256 29999b39631b61484564f8b7cb65d186830c378fec01177773be46db74ce524d
+OK   T2-14 construire-builder : fichier signé écrit sous debian12/taches/ : oui
+debian12/taches/construire-builder.signee.yaml : sha256 e95b2f1f468895e8ee9676c648da892984521fcfb3b2d6b4a8e53756ee8d08d5
+écarts mesurés : 0
+# fin de l'étape signer-taches : 2026-12-07T17:53:38Z
