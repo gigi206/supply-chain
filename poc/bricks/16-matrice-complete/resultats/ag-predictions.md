@@ -1,0 +1,126 @@
+# Brique 16 : agrandissement du disque de `sc-stockage`, accord nommé préparé à sec
+
+Écrit le 07/12/2026, à partir de 08:41:01Z, sur « Accord du disque (Reco.) ». C'est la réponse du propriétaire à « Que préparer à sec d'abord ? », qui suit « Agrandir (Reco.) » (envoi 1, 08:33:07Z, [`d12-cadrage.md`](d12-cadrage.md)). Ces réponses ne valent que le choix et la préparation. **Rien n'est lancé** : aucun `virsh`, aucun ssh, aucune requête à Grafana. Le script s'écrira après l'accord, sera commité, relu, puis lancé. La direction a été relue par le conseiller avant l'écriture.
+
+Modèle : l'agrandissement du 20/11, de 20G à 30G à chaud, AG1 à AG5 tenues ([`m1b-carte.md`](../../05-rpm-mock/resultats/m1b-carte.md), lignes 1129 à 1155 ; script [`sc-stockage-agrandir.sh`](../../05-rpm-mock/resultats/sc-stockage-agrandir.sh)). **Ce n'est plus la même VM** : le rejeu de zéro du 01/12 l'a recréée directement à 30G. Sa table de partitions et son système de fichiers se relisent donc dans l'étape `avant`.
+
+## Lu sur l'hôte avant d'écrire (local, sans `virsh` ni sudo)
+
+| Lecture | Valeur | Heure (`date -u` de la même commande) |
+|---|---|---|
+| Chemin du pool, **déclaré** par `vm.sh` (ligne 22) | `/var/lib/libvirt/supply-chain-poc` | — |
+| `df -B1` sur ce chemin | système de fichiers `/` de l'hôte : 40 684 462 080 octets libres sur 184 770 260 992 | 2026-12-07T08:43:31Z |
+| `stat` des trois volumes (blocs de 512 octets alloués) | `sc-confiance` 12 889 812 992 octets, `sc-build` 18 007 875 584, `sc-stockage` 20 351 008 768 ; **51 248 697 344 en tout** | 2026-12-07T08:43:34Z |
+| `discard` des disques qcow2 | `discard='unmap'` sur les trois (`libvirt/sc-*.xml`, lignes 28 et 29) : l'allocation peut redescendre si l'invité libère des blocs | — |
+| Tailles déclarées | 25G, 30G, 30G (`vm.sh`, lignes 25 et 27, RKE2) | — |
+
+Le `df` local confirme que le pool est bien sur le `/` de l'hôte.
+
+Le 20/11, la 05 écrivait « 61G libres sous `/` », sans doute un `df -h`, donc en Gio : 61 Gio font environ 65,5 Go. Il en reste 40,7 Go aujourd'hui. La baisse, d'environ 25 Go, est **lue, non attribuée**.
+
+## La taille se décide sur l'hôte
+
+Les trois qcow2 sont fins et partagent le `/` de l'hôte. Le risque est un `/` plein sur l'hôte, qui figerait les VM.
+
+| Taille de `sc-stockage` | Somme déclarée | Croissance possible (déclaré − alloué) | Libre sur l'hôte | Surengagement au pire |
+|---|---|---|---|---|
+| 30G (aujourd'hui) | 85 Gio = 91,27 Go | 40,02 Go | 40,68 Go | aucun (0,66 Go de reste) |
+| **40G** | 95 Gio = 102,01 Go | 50,76 Go | 40,68 Go | **10,1 Go** |
+| 50G | 105 Gio = 112,74 Go | 61,49 Go | 40,68 Go | 20,8 Go |
+
+« Au pire » suppose les trois VM pleines à 100 %, et ne compte ni le surcoût du format qcow2 ni ce que l'hôte écrit lui-même.
+
+**Ce que `sc-stockage` peut réellement prendre à 40G** :
+
+- Elle peut allouer jusqu'à son alerte à 80 % : 0,8 × 42 061 529 088 octets (taille de `/` prévue, AG-4), moins les 20 351 008 768 octets déjà alloués, soit **environ 13,3 Go**.
+- C'est un tiers de la place libre de l'hôte. `sc-build` (30G, 18,0 Go alloués) peut encore croître de 14,2 Go au pire.
+
+**Recommandation : 40G**, un pas de +10G comme le 20/11. 50G doublerait le surengagement de l'hôte pour une marge que les quatre cibles ne demandent pas (voir le recalcul plus bas).
+
+**Limite** : le `/` de l'hôte n'est surveillé par rien de ce que le PoC décrit. Les métriques de disque de la 19b (`disque.prom`) sont relevées dans les VM. Un hôte plein ne déclencherait aucune alerte dans Grafana (non lu plus loin).
+
+## Recalcul de la marge (remplace les chiffres à +10G de `p1-marge-0712.md`)
+
+- **Gain du 20/11** : 19 953 → 30 033 Mio pour +10 Gio, soit **10 080 Mio** (10,57 Go), et non 10 Gio entiers.
+- **Gain de marge sous l'alerte** : 0,8 × 10,57 = **8,46 Go**, au lieu des 8,6 écrits.
+- **Reste pour les quatre cibles** : 5,89 + 8,46 − 4,1 − 2,7 = **7,55 Go**, au lieu des 7,7 écrits. Il vient avant la base Grype jusqu'à son palier, les deux images de build rpm et les itérations. C'est une extrapolation.
+
+## Gestes, un par un (tout ce que l'accord couvrira)
+
+Hôte : `virsh -c qemu:///system`, sans sudo de l'hôte, comme le 20/11. VM : ssh `poc@` sur `sc-stockage` (fonction `sur` de `commun.sh`), sudo du compte `poc` par `sudo -n`. **Rien n'est arrêté ni redémarré.**
+
+**Étape `avant`** (lecture seule) :
+
+1. `date -u` sur l'hôte.
+2. `virsh domstate sc-stockage`.
+3. `virsh domblkinfo sc-stockage vda` (capacité, allocation).
+4. `virsh vol-info --pool supply-chain-poc sc-stockage.qcow2`.
+5. `df -B1` sur le chemin du pool.
+6. ssh :
+   - `date -u` ;
+   - `sudo -n true` ;
+   - `lsblk -b -n -o NAME,SIZE,TYPE /dev/vda` ;
+   - `findmnt -no SOURCE,FSTYPE /` ;
+   - `df -B1 --output=size,used,avail /` ;
+   - `command -v growpart resize2fs` ;
+   - `systemctl list-units --type=service --state=running --no-legend --plain` (noms seulement) ;
+   - `systemctl is-active disque-metriques.timer`.
+7. `crane catalog` de Zot, en lecture anonyme (nombre de dépôts).
+
+**Conditions de passage**, écrites ici. Si l'une manque, `agrandir` ne part pas, et l'étape s'arrête avec un compte rendu :
+
+- la VM tourne ;
+- la capacité de `vda` vaut 32 212 254 720 octets ;
+- `/` est `/dev/vda1`, en ext4 ;
+- `vda1` est la dernière partition du disque, celle qui finit le plus loin : lu dans `lsblk`, à confirmer par `growpart --dry-run`, qui n'écrit rien ;
+- `growpart` et `resize2fs` sont présents ;
+- `sudo -n` est accepté ;
+- l'hôte a au moins **13,3 Go** libres, ce que `sc-stockage` peut allouer d'ici son alerte après agrandissement.
+
+**Étape `agrandir`** :
+
+1. `date -u`.
+2. `virsh blockresize sc-stockage vda 40G`.
+3. ssh :
+   - `sudo -n growpart --dry-run /dev/vda 1` ;
+   - `sudo -n growpart /dev/vda 1` ;
+   - `sudo -n resize2fs /dev/vda1` ;
+   - `date -u`.
+
+   Le code de chaque commande est relevé sans que `errexit` l'emporte : c'est le piège du script du 20/11, où `echo rc $?` n'était jamais atteint si `blockresize` échouait.
+
+**Étape `apres`** : les mêmes lectures qu'`avant`, puis, **quelques minutes plus tard** (délai d'ingestion), deux lectures par le mandataire de Grafana, en comptes seulement :
+
+- Prometheus : `disque_utilise_ratio` de `sc-stockage`, avant et après le geste ;
+- Loki : nombre de lignes de `{noeud="sc-stockage", source="journal", unite="sudo"}` qui contiennent `growpart` et `resize2fs`.
+
+**Pas d'étape `retour`** : un système de fichiers ext4 ne se réduit pas à chaud. L'agrandissement ne se défait pas sans arrêt de la VM. **Aucune sauvegarde n'est proposée** (perte de données acceptable en démonstration).
+
+## Prédictions
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| AG-1 | `blockresize` rend 0 ; la capacité de `vda` vaut 42 949 672 960 octets (40 × 2³⁰) | haute |
+| AG-2 | `growpart` rend 0, avec « CHANGED: partition=1 » ; le passage à sec qui le précède annonce le même changement | haute si `avant` est conforme |
+| AG-3 | `resize2fs` agrandit en ligne (« on-line resizing required ») et rend 0 | haute |
+| AG-4 | La taille de `/` passe d'environ 30 033 à environ **40 113 Mio** (gain du 20/11 : 10 080 Mio). L'utilisé ne bouge que des écritures du moment | haute (moyenne sur le chiffre exact) |
+| AG-5 | Le ratio d'après vaut l'utilisé lu par `avant`, divisé par la taille d'après. Il passe sous 0,5 si l'utilisé reste sous environ 21 Go ; il valait environ 19,3 Go au relevé de R | haute pour la formule |
+| AG-6 | La liste des services actifs et le nombre de dépôts de Zot sont **égaux** avant et après, sans compte fixe | haute |
+| AG-7 | L'allocation du qcow2 sur l'hôte ne grandit pas au geste lui-même : le format est fin | moyenne (métadonnées du qcow2) |
+| AG-8 | Dans Grafana, quelques minutes après : `disque_utilise_ratio` de `sc-stockage` baisse d'un coup, à la valeur d'AG-5 (minuteur `disque-metriques`, une minute) | haute |
+| AG-9 | Dans Loki : au moins une ligne `sudo` pour `growpart` et une pour `resize2fs` (journal de la VM collecté par Alloy, `journal.alloy`) | moyenne (format des lignes de sudo non relu) |
+| AG-10 | **Limite** : le geste `virsh` de l'hôte ne laisse aucune trace dans Grafana, puisque l'hôte n'est pas collecté. Il n'est consigné que par le journal du script | haute |
+
+## Question 2 du même envoi : `vm.sh`
+
+Le 20/11, `vm.sh` n'avait pas été modifié tout de suite, puis il est passé à 30G (dossier 3 de la 05, [`dossiers-decision.md`](../../05-rpm-mock/resultats/dossiers-decision.md), ligne 142).
+
+- **Option recommandée** : `TAILLE[sc-stockage]=40G` dans `vm.sh`, ligne 25, dans le commit qui consigne le passage, avec son commentaire daté.
+- **Prix d'un refus** : un rejeu de zéro recrée `sc-stockage` à 30G, et la marge redevient celle d'avant.
+- **Aucun banc** : `vm.sh creer` ne crée de disque qu'au rejeu, et aucun banc de `vm.sh creer` n'est joué.
+
+## Accord demandé
+
+Une seule question de geste, avec la liste ci-dessus : `virsh` (`domstate`, `domblkinfo`, `vol-info`, `blockresize`), ssh sur `sc-stockage` (lectures, `sudo -n` pour `growpart` et `resize2fs`), `crane catalog` anonyme, et deux lectures par le mandataire de Grafana. La taille est de 40G.
+
+Plus la question sur `vm.sh`.

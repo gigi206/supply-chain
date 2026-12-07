@@ -59,11 +59,11 @@ Aucune mesure préalable n'est proposée : aucun de ces deux choix n'en dépend 
 
 - **Loki réduit à 15 jours** (environ 2,55 Go au palier, soit 1,7 Go de plus que les 0,865 Go écrits) : 5,89 − 1,7 − 2,7 = **1,5 Go**. Ce chiffre vient avant la base Grype, les images de build rpm et les écritures non attribuées, qui le dépassent vraisemblablement. Il faut donc agrandir le disque même avec Loki réduit : **la recommandation sur le disque ne change pas avec Loki**.
 - **L'inverse ne tient pas.** Si le disque n'est pas agrandi, réduire Loki devient le seul levier : 1,5 Go au lieu de −0,9 Go. La recommandation sur Loki dépend donc de la réponse sur le disque. **Deux envois** : le disque (avec la cible), puis Loki **seulement si le disque est refusé**. Si le disque est accepté, D13 (a), soit 30 jours, reste la décision en vigueur, sans question.
-- **Pas d'agrandissement** : le précédent du 20/11 est de +10G, sur un qcow2 fin, à chaud. Avec 40G, la marge sous l'alerte gagne environ 8,6 Go (0,8 × 10 Gio). On obtient 5,89 + 8,6 − 4,1 − 2,7 = **environ 7,7 Go** avant la base Grype (palier d'environ 2,2 Go), les images rpm et les itérations (extrapolation). Le coût mesuré d'une cible devrait dépasser l'ordre de grandeur lu de deux à trois fois pour faire changer de pas. **Attendre la première cible ne change donc pas le choix** : cette option n'est pas recommandée (règle du propriétaire sur les mesures préalables).
+- **Attendre la première cible pour fixer la taille** : le précédent du 20/11 est de +10G, sur un qcow2 fin, à chaud. Avec 40G, la marge sous l'alerte gagne environ 8,6 Go (0,8 × 10 Gio). On obtient 5,89 + 8,6 − 4,1 − 2,7 = **environ 7,7 Go** avant la base Grype (palier d'environ 2,2 Go), les images rpm et les itérations (extrapolation). Le coût mesuré d'une cible devrait dépasser l'ordre de grandeur lu de deux à trois fois pour faire changer de pas. **Attendre la première cible ne change donc pas le choix** : cette option n'est pas recommandée (règle du propriétaire sur les mesures préalables).
 
 ## Options, avec leur prix
 
-La réponse ne vaut que le choix. **La taille, l'action sur la VM et tout changement de configuration feront chacun un accord nommé à part.** L'emplacement du pool libvirt n'est pas lu.
+La réponse ne vaut que le choix. **La taille, l'action sur la VM et tout changement de configuration feront chacun un accord nommé à part.** Le pool libvirt est déclaré sous `/var/lib/libvirt/supply-chain-poc` (`vm.sh`, ligne 22), sur le `/` de l'hôte (`df` local, voir [`ag-predictions.md`](ag-predictions.md)).
 
 | Question | Option | Prix |
 |---|---|---|
@@ -72,7 +72,7 @@ La réponse ne vaut que le choix. **La taille, l'action sur la VM et tout change
 | Disque | **Agrandir** | action sur la VM (sudo ; à chaud le 20/11), place prise sur l'hôte |
 | Disque | **Ne pas agrandir** | les quatre cibles ne tiennent pas sous l'alerte (−0,9 Go, extrapolation) ; sans la 16, l'alerte peut être franchie dès environ 8,7 jours, ou jamais (bornes ci-dessus). L'alerte n'est pas le disque plein : 6,30 Go au-delà |
 
-**Place sur l'hôte** (`df -B1` local, 2026-12-07T08:21:23Z) : 40 652 341 248 octets libres sur `/` (40,7 Go), 78 230 130 688 sur `/home` (78,2 Go). Le 20/11, la 05 notait 61G libres sous `/` ([`m1b-carte.md`](../../05-rpm-mock/resultats/m1b-carte.md), ligne 1131) ; que le pool soit sous `/` n'est pas lu. **Cela ne change pas le choix** : un pas de +10G tient sur l'une ou l'autre partition.
+**Place sur l'hôte** (`df -B1` local, 2026-12-07T08:21:23Z) : 40 652 341 248 octets libres sur `/` (40,7 Go), 78 230 130 688 sur `/home` (78,2 Go). Le 20/11, la 05 notait 61G libres sous `/` ([`m1b-carte.md`](../../05-rpm-mock/resultats/m1b-carte.md), ligne 1131) . **Corrigé le 07/12, après le `df` local de 08:43:31Z** : le pool est déclaré par `vm.sh` (ligne 22) sous `/var/lib/libvirt/supply-chain-poc`, et le `df` local le place sur le `/` de l'hôte. La phrase d'avant (« non lu », « l'une ou l'autre partition ») était fausse. Le prix sur l'hôte (surengagement de 10,1 Go au pire à 40G) est dans [`ag-predictions.md`](ag-predictions.md).
 
 ## `sc-build` : ce que le chantier a laissé (lu dans les fichiers, rien relu sur la VM)
 
@@ -81,3 +81,5 @@ La réponse ne vaut que le choix. **La taille, l'action sur la VM et tout change
 - **Autres PipelineRuns gardés** : ceux de la 07d et du rejeu, « comme les précédents ». Leur nombre n'est pas relu.
 - **Disque de `sc-build`** : jamais relu depuis J9 de la 17, le 04/12, qui donnait environ 13,8 Go libres sous `/var/lib`. Ni C6 ni R ne l'ont lu.
 - **Les PVC ne sont pas retirés** : `purger_pr` supprime, et la session ne l'appelle jamais.
+
+*Note du 07/12/2026* : avec le gain réel du 20/11 (10 080 Mio pour +10 Gio), la marge gagnée à 40G vaut 8,46 Go et le reste pour les quatre cibles 7,55 Go (au lieu de 8,6 et 7,7 ci-dessus). Recalcul dans [`ag-predictions.md`](ag-predictions.md).
