@@ -1002,3 +1002,35 @@ Hermeto. Avec le vrai npm, des identifiants passeraient par le `userconfig` de l
 **Ordre proposé** : finir le chapitre npm avec les identifiants du mandataire npm, puisque le vrai npm doit les recevoir.
 Ensuite, un petit chapitre « mandataires » : identifiants pour gomod, yarn 2+ et les types du client de closure (pip,
 cargo, bundler, pnpm), et mandataires dans `closure fetch`.
+
+## Identifiants du mandataire npm : lectures et prédictions NB-ID (écrites à 2026-12-07T17:57:54Z, avant lancement)
+
+### Lectures
+
+- **Hermeto 0.64.0** :
+  - `proxy_login` et `proxy_password` (`SecretStr`) sont lus du fichier ou de `HERMETO_<TYPE>__PROXY_LOGIN` et
+    `__PROXY_PASSWORD` (`core/config.py`:105-138) ;
+  - l'un ne va pas sans l'autre, et les deux exigent `proxy_url` (`InvalidInput`) ;
+  - pour npm, ils deviennent un en-tête `Authorization: Basic` envoyé au mandataire pour les seules entrées du registre
+    (`javascript/npm/resolver.py`:88-92 et 110-115).
+- **npm 10.9.4** (`npm-registry-fetch/lib/auth.js`:8-112) :
+  - l'authentification est cherchée par l'URL de la demande, sous les clés `//<hôte>[:port]/<chemin>/:_auth`,
+    `:_authToken` ou `:username` avec `:_password`, en remontant le chemin ;
+  - sans clé trouvée, npm prend celle du registre si l'hôte et le port sont ceux du registre (`sameHost`).
+- **Redirections** (`make-fetch-happen/lib/fetch.js`:64-68) : npm ne retire `Authorization` que si le **nom d'hôte**
+  change. Un autre port ou un autre chemin du même nom garde l'en-tête.
+- **Forme retenue pour le banc** : une ligne `//<hôte>:<port>/<chemin du mandataire>:_auth=<base64 de login:mot de passe>`
+  dans le `userconfig` de la copie, en droits 0600. Elle donne le même en-tête `Basic` que Hermeto, et rien ne passe en
+  ligne de commande. Un identifiant contenant `:` ne peut pas s'écrire en `Basic` : closure devra le refuser.
+
+### Prédictions (`banc/npm_auth.sh`, npm-fecha, registre de banc qui exige l'en-tête, identifiants canaris du banc)
+
+| Mesure | Ce qui est fait | Prédiction |
+|---|---|---|
+| ID0 | aucun identifiant | code 1, `E401` ; le banc journalise un 401 sans en-tête |
+| ID1 | identifiants justes | code 0 ; 2 archives servies, en-tête juste |
+| ID2 | mot de passe faux | code 1, `E401` ; en-tête faux journalisé |
+| ID3 | le registre redirige une archive vers `127.0.0.1`, autre port, hors du préfixe | code 0. Le second serveur **reçoit l'en-tête** (même nom d'hôte, `fetch.js`:64-68). Écart à nommer : les identifiants peuvent sortir du préfixe du mandataire, sur le même hôte |
+| ID4 | redirection vers `127.0.0.2` | le troisième serveur reçoit la demande **sans** en-tête |
+| ID5 | entrée https hors registre sur `127.0.0.1`, autre port, identifiants posés | le second serveur reçoit la demande sans en-tête (pas de clé, `sameHost` faux) |
+| fuite | chaque canari (identifiant, mot de passe, base64) cherché dans tout le dossier de travail, hors `userconfig` et fichier du banc | aucun fichier : ni journal de npm, ni `_logs`, ni cache, ni verrou de `node_modules` |
