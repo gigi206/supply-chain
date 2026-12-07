@@ -32,8 +32,10 @@ La présence réelle de ces objets dans Zot et du commit dans Forgejo n'est pas 
 - **Ligne 46** : la tâche copie la fermeture **à plat** et refuse un nom en double. Les 167 noms de fichier du verrou sont distincts, y compris entre `pool/main/` et `pool/updates/main/` (19 lignes).
 - **Ligne 50** : le pool doit compter autant de fichiers que le verrou. La fermeture `2ba7f426` porte 167 paquets (P-17), autant que le verrou.
 - **NetworkPolicy `construction-deb-sans-sortie`** : elle choisit les pods par l'étiquette `tekton.dev/task: construire-deb`. Le pod du banc la portera, sinon les témoins « sans sortie » des lignes 31 à 38 ne vaudraient rien.
-- **`preparer-deb`** compte trois étapes : `sources` (clone de Forgejo, image `outils-prefetch@68e0ae70`), `entrees` (trois `oras pull` par digest, verrou confronté à la fermeture, image `outils-horodatage@c7bebae2`), `assemblage` (`go mod vendor`, image `outils-prefetch`). Le banc les joue telles quelles.
+- **`preparer-deb`** compte trois étapes : `sources` (clone de Forgejo, image `outils-prefetch@68e0ae70`), `entrees` (trois `oras pull` par digest, verrou confronté à la fermeture, image `outils-horodatage@c7bebae2`), `assemblage` (`go mod vendor`, image `outils-prefetch`). La fin d'`assemblage` (lignes 140 à 170 du fichier signé) vérifie l'`integrity` de `marked` par un python local, puis copie `debian/` et le verrou : aucune requête. Le banc joue les trois étapes telles quelles.
+- **Sortie des pods de `builds`** (lu dans le dépôt) : `builds-sans-internet` (08c) refuse les adresses publiques à tout pod de `builds`, sauf aux tâches de prefetch, et n'ouvre rien par défaut. Aucune politique lue n'ouvre Forgejo ou Zot selon une étiquette posée par Tekton : un pod nu les joint comme un pod de tâche. L'état en service de cette politique et de `construction-deb-sans-sortie` est lu au début du banc.
 - **nodejs 18** : `web/build.mjs` copie `marked.umd.js` et remplace une chaîne dans `index.html`. Il n'emploie ni dépendance native, ni horodatage. Le lockfile déclare `engines: node >= 20` pour `marked` 16.4.1. Ce champ ne compte qu'à `npm install`, que le build ne joue pas : `node_modules` vient de la fermeture applicative. Que `node build.mjs` tourne sous nodejs 18 est **lu, non mesuré**.
+- **Go du chroot bookworm** : `go version go1.26.11 linux/amd64` (`d12-b-build.log`, ligne 133), le même Go amont que sur trixie.
 - **Témoin trixie, fichier `.build` de l'essai de la 07d** (cache `07d/deb-go-4/lintian/sortie/`, lu sans réseau) :
   - 45 lignes `Setting up`, dont une seule pour un paquet factice de sbuild (`sbuild-build-depends-main-dummy`), soit 44 paquets réels. L2 avait compté 44 paquets du verrou trixie hors chroot (L2-3) ;
   - sections dans l'ordre : `Chroot Setup Commands`, `Fetch source files`, `Install package build dependencies`, `Build`, `Buildinfo` ;
@@ -67,8 +69,10 @@ Script prévu : `d12-d.sh`, journal `d12-d-<étape>.log`, refus de tourner si le
 - **D-4** Verrou bookworm : 167 lignes, sha256 `ca4c668d…`, égal à celui de l'artefact de packaging, 167 noms de fichier distincts ; 43 paquets hors du chroot, 165 hors de {`fakeroot`, `libfakeroot`}.
 - **D-5** Deux pods rendus, sans appel au cluster :
   - `essai-d12-d-preparer` : runc, les trois étapes de `preparer-deb@588617b8` en conteneurs d'initialisation, avec leurs images, leurs paramètres réels et la CA du PoC ; étiquette `tekton.dev/task: preparer-deb` ;
-  - `essai-d12-d-construire` : Kata, image `sbuild-debian12@5b257f00`, même `securityContext` que la tâche (privilégié, UID et GID 1000), mêmes limites (2 CPU, 6 Gi), même `emptyDir` `/w` (mémoire, 4 Gi), `entrees` en lecture seule au sous-chemin `entrees` du PVC, `sortie` au sous-chemin `image` ; étiquette `tekton.dev/task: construire-deb`.
-  - Le script de la copie est extrait du YAML, `$(workspaces…)` et `$(results…)` remplacés par les chemins du pod, comme au banc de T.
+  - `essai-d12-d-construire` : Kata, image `sbuild-debian12@5b257f00`, même `securityContext` de conteneur que la tâche (privilégié, UID et GID 1000), mêmes limites (2 CPU, 6 Gi), même `emptyDir` `/w` (mémoire, 4 Gi), `entrees` en lecture seule au sous-chemin `entrees` du PVC, `sortie` au sous-chemin `image` ; étiquette `tekton.dev/task: construire-deb` ; conteneur en `sleep 7200`.
+  - Champs de niveau pod des deux pods : ceux du `podTemplate` de `pr_json` (`construction-go-4.sh`, lignes 311 et 312) et du pod d'essai de la 07d (`deb-go-4.sh`, lignes 108 à 113) : compte de service `build` sans jeton monté, `nodeSelector` `zone: build` et sa tolérance, `runAsNonRoot`, `runAsUser: 65532`, `seccompProfile: RuntimeDefault`.
+  - **Écriture de l'UID 1000 dans le PVC** : le banc de T tournait en root ; l'essai de la 07d écrivait dans des `emptyDir`. La forme du banc de D (PVC de la classe par défaut, sous-chemin `image` créé au montage, UID 1000) est celle des PipelineRuns de la 07d, qui y ont écrit `image.tar`. Elle n'a jamais été jouée hors de Tekton : un refus d'écriture serait une branche d'échec, pas un contournement.
+  - Le script de la copie est extrait du YAML, `$(workspaces…)` et `$(results…)` remplacés par les chemins du pod, comme au banc de T. Sa sortie est recopiée sur celle du conteneur (`/proc/1/fd/1`), comme au banc de T, pour que Loki la recueille (D-17). L'`exec` est coupé à 2 400 s, au-dessus de la borne de D-8.
 
 ### `banc` (Zot en lecture, cluster, Grafana)
 
@@ -100,7 +104,7 @@ Script prévu : `d12-d.sh`, journal `d12-d-<étape>.log`, refus de tourner si le
 - **D-10** **Critère du verrou, première moitié.** Les `Installed-Build-Depends` du `.buildinfo` comptent **165** lignes, égales en nom et version au verrou moins {`fakeroot`, `libfakeroot`} : 0 différence. Confiance moyenne : c'est la clôture que L2 a calculée hors ligne (L2-14).
 - **D-11** **Critère du verrou, seconde moitié.** Les lignes `Setting up` du `.build`, hors paquets factices de sbuild (`sbuild-build-depends-*`), désignent **43** paquets, égaux en nom et version aux 43 paquets du verrou absents du chroot, `fakeroot` et `libfakeroot` compris. Les 124 autres sont dans le chroot à la version du verrou. Les 167 paquets de la fermeture sont donc tous présents au build : aucun paquet en trop ne passe sans être vu. Le nombre de paquets factices est relevé, non jugé (1 sur trixie ; l'étape fakeroot peut en ajouter un).
 - **D-12** **Étape fakeroot.** Le `.build` montre `fakeroot` et `libfakeroot` en `1.31-1.2` installés, et aucun `pseudo` : au build, apt ne voit que la fermeture, qui ne contient pas `pseudo`. Confiance moyenne-haute.
-- **D-13** **Binaire.** `usr/bin/sample-app`, extrait du deb, vaut **`ce1a6502…`**, le binaire de trixie : même Go amont, mêmes sources, mêmes options, et `web/dist` identique si `build.mjs` se comporte de même sous nodejs 18. Confiance moyenne. Ce témoin juge à la fois le Go du chroot et la sortie de node.
+- **D-13** **Binaire.** `usr/bin/sample-app`, extrait du deb, vaut **`ce1a6502…`**, le binaire de trixie : même Go amont (go1.26.11, lu au journal de B), mêmes sources, mêmes options, et `web/dist` identique si `build.mjs` se comporte de même sous nodejs 18. Confiance moyenne. Ce témoin juge à la fois le Go du chroot et la sortie de node.
 - **D-14** **Deb.** Quatre fichiers, comme sur trixie : `usr/bin/sample-app`, `changelog.Debian.gz`, `copyright`, l'override lintian. Champ `Version` : `1.0.0-4~deb12u1`. Son sha256 diffère de celui du deb trixie (`b87f58bd…`) : la version et le changelog changent. Valeur relevée, non prédite.
 - **D-15** **Artefact.** `image.tar` contient une couche, le deb seul. Le digest du manifeste, `D_ATTENDU`, est écrit au journal. Il n'est pas prédit : il deviendra le critère du PipelineRun de l'envoi 2.
 
@@ -112,6 +116,7 @@ Script prévu : `d12-d.sh`, journal `d12-d-<étape>.log`, refus de tourner si le
 
 - **Objet absent de Zot ou commit absent de Forgejo** : arrêt fermé avant toute création, ou échec de `essai-d12-d-preparer`. Décision avec toi.
 - **`node build.mjs` en échec sous nodejs 18** : sbuild échoue, aucun deb. Ce n'est pas un correctif de D : choisir une autre source de node pour bookworm est une décision à toi.
+- **Écriture refusée dans le PVC** (`image.tar` ou résultats, UID 1000) : arrêt après le build ; le sbuild reste jugé, `D_ATTENDU` manque. Décision avec toi : le banc ne sera pas contourné par une forme que le PipelineRun n'aura pas.
 - **Témoin réseau joint** (DNS résolu ou TCP ouvert) : la copie s'arrête d'elle-même (lignes 31 à 38). La NetworkPolicy ne s'appliquerait pas au pod du banc. Arrêt et lecture de l'étiquette.
 - **D-10 ou D-11 en écart** : le verrou n'est pas retouché à la main. Les différences sont écrites au journal. Décision avec toi avant l'envoi 2.
 - **D-13 en écart** : le binaire diffère de trixie. Comparaison de `web/dist` et de la version de Go lue dans le binaire. Ce n'est pas forcément bloquant pour l'envoi 2 ; décision avec toi.
@@ -139,11 +144,15 @@ Lancer le banc de D : `sec`, puis `banc`. Cela couvre, et rien d'autre :
 - **sur l'hôte** : `sec`, avec un Zot jetable local (127.0.0.1, effacé) et `tkn task verify` par la clé publique des tâches. **Aucune signature** ;
 - **les lectures anonymes du vrai Zot** : les manifestes des quatre entrées ;
 - **dans l'espace `builds`** :
-  - `get` des pods, du PVC, des TaskRuns et des PipelineRuns ; `create --dry-run=server` des deux pods ;
+  - `get` des pods, du PVC, des TaskRuns et des PipelineRuns ; `get` en lecture de la NetworkPolicy `construction-deb-sans-sortie` et de la CiliumNetworkPolicy `builds-sans-internet` ; `create --dry-run=server` des deux pods ;
   - `create` du PVC `essai-d12-d` (2 Gi) et des deux pods nus `essai-d12-d-preparer` (runc) et `essai-d12-d-construire` (**Kata, privilégié**) ;
   - le clone de Forgejo et les trois `oras pull` anonymes faits par le pod de préparation ;
-  - `logs` des deux pods ; `exec` dans le pod de construction pour y copier le script, le lancer et rapatrier ses sorties ;
+  - `wait` et `logs` des deux pods ; `exec` dans le pod de construction pour y copier le script, le lancer et rapatrier ses sorties ;
   - `delete` des deux pods et du PVC, par leur nom littéral, même en échec. Ni `get events`, ni aucun autre `delete` ;
 - **Grafana**, compte auditeur : Loki (comptes seulement) et Prometheus.
 
 **Pas de** sortie vers Internet, ni signature, ni Chains, ni horodatage, ni écriture dans Zot, ni ssh, ni VM. Le script sera écrit après l'accord, commité, relu par le conseiller, recommité, puis lancé ; `sec` passe d'abord, avec arrêt fermé avant toute création dans le cluster.
+
+## Note de relecture
+
+Le conseiller a relu l'approche avant l'écriture, puis ces prédictions après `5cba274e`. Retouches faites ensuite, **non relues** : `wait` et lecture des deux politiques réseau ajoutées à la liste de l'accord ; champs de niveau pod tirés de `pr_json` et de l'essai de la 07d ; écriture de l'UID 1000 dans le PVC, jamais jouée hors de Tekton, et sa branche d'échec ; fin de `preparer-deb` lue (aucune requête) ; politique `builds-sans-internet` lue (aucune ouverture liée à une étiquette de Tekton) ; Go du chroot lu au journal de B ; digests de P relus dans leurs journaux ; sortie de l'`exec` recopiée pour Loki ; `exec` coupé à 2 400 s.
