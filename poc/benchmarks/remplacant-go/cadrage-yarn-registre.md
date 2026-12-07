@@ -614,3 +614,35 @@ Le premier passage de `yarn_projet.sh` (`resultats/yarn-projet-0.txt`) avait un 
   mesure sur les autres chemins ;
 - pour B4, le mandataire de banc doit servir `%2f` dans les noms à portée. Les captures de Nexus sont à relire pour cette
   forme.
+
+## Code écrit (`0eacace4`) et premiers essais
+
+- **Code** : `internal/closure/yarn.go` (déplacé de la façade et complété), `Fetch`, `closure env` (famille `yarn`), lecture des
+  licences dans les zips (`licenses.go`), façade réduite aux codes de sortie et aux variables de Hermeto. Les tests unitaires
+  passent : un témoin par règle de refus de la comparaison (13 cas, chacun vérifié sur le texte de sa règle), l'environnement,
+  les réglages, le contrôle du cache (7 refus) et les licences des zips.
+- **Essai `closure fetch`** (2026-12-07T12:14:51Z à 12:15:04Z, Traefik, vrai registre, corepack du banc) :
+  - code 0, 622 fichiers, 662 composants, 1 413 arêtes et 0 refus ;
+  - journal « yarn cache: 619 zips equal to yarn.lock, 3 conditional checked against the supplement » et « 42 conditional
+    entries without zip » ;
+  - les 622 zips sont égaux à ceux de Hermeto, noms et octets. `deps/` ne contient que `yarn/cache`, et le dossier
+    temporaire est effacé ;
+  - SBOM : 616 composants avec SHA-256 et SHA-512, 3 conditionnels avec le seul SHA-256 du zip, 43 sans empreinte (les 42 et
+    la racine) ;
+  - **licences** : égales à celles du SBOM propre de la façade au rejeu 27 pour 620 composants. Les 42 paquets des autres
+    architectures **perdent leur licence**, puisque aucun fichier n'est lu. C'est une conséquence de « sans fichier », non
+    nommée dans la question : elle le sera dans les verdicts.
+- **B3** (`diff_fermetures.py yarn-traefik`, 12:16:21Z à 12:16:55Z) : « .zip 622 (mêmes noms et octets) ; refus 0 ; fichiers hors
+  de yarn/ 0 », bilan 1/1.
+- **B4** : le mandataire de banc rejoue les captures **sans décoder** le chemin. Les noms à portée de yarn
+  (`@adobe%2fcss-tools`) ne correspondent pas aux captures, faites par le client de closure (`@adobe/css-tools`). Il faut une
+  recapture par le vrai Nexus (`nexus_capture.sh`), qui montrera aussi si Nexus accepte `%2f`.
+
+### Prédictions des témoins par la façade (`banc/yarn_temoins.sh`, avant lancement)
+
+| N° | Prédiction |
+|---|---|
+| B8 | Registre de banc en mandataire, sans altération : code 0 ; 622 zips égaux à ceux de Hermeto ; 619 demandes de yarn et 3 du client de closure (les archives conditionnelles) |
+| B6 | Archive de `lightningcss-linux-x64-gnu` altérée pour tous : refus « the archive differs from the supplement », aucun `bom.json` |
+| B7 | Même archive altérée pour yarn seul : refus par la comparaison (« LICENSE: content differs … »), aucun `bom.json` |
+| YP4 | Façade nouvelle, sortie sous un parent piégé, vrai registre : code 0, aucun canari, 622 zips |

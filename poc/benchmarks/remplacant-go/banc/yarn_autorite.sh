@@ -58,5 +58,5 @@ registre $P1 "$W/c1.registre.log" --redirige "$R" "https://127.0.0.1:$P2/$R"; R1
 registre $P2 "$W/c2.registre.log"; R2=$!
 cas C2 "https://127.0.0.1:$P1" "httpsCaFilePath: \"$AC\"\nnpmAlwaysAuth: true\nnpmAuthIdent: \"banc:banc\"\n"
 kill $R1 $R2; wait $R1 $R2 2>/dev/null
-echo "   premier registre : $(grep -c '^200 (Authorization)' "$W/c1.registre.log") archives avec Authorization, $(grep -c '^200 /' "$W/c1.registre.log") sans ; 302 : $(grep '^302' "$W/c1.registre.log" | cut -c1-40)"
+echo "   premier registre : $(grep -c '^200 (Authorization)' "$W/c1.registre.log") archives avec Authorization, $(grep -c -E '^200( yarn)? /' "$W/c1.registre.log") sans ; 302 : $(grep '^302' "$W/c1.registre.log" | cut -c1-40)"
 echo "   second registre : $(cat "$W/c2.registre.log" | tr '\n' ' ')"

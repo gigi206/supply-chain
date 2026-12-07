@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Banc yarn 2+ par la CLI hermeto de closure, conduite par konflux-build-cli : Traefik webui (yarn 4.18.0, .yarnrc.yml du
 # projet : nodeLinker, enableScripts false), complément du premier banc posé en closure-supplement.json (45 paquets de
-# plateforme). yarn tourne au prefetch (décision du propriétaire du 04/12/2026), avec le registre en boucle locale de closure.
+# plateforme). yarn tourne au prefetch (décision du propriétaire du 04/12/2026) et télécharge lui-même depuis le vrai registre
+# (chapitre « yarn 2+ par le vrai registre », cadrage-yarn-registre.md, 07/12/2026) ; les zips sont comparés à ceux de Hermeto.
 #   Y1 : prefetch, puis construction hors réseau (yarn install --immutable) avec prefetch.env seul, sortie déplacée vers le point
 #        de montage annoncé, sans registre ;
 #   Y2 : somme de yarn.lock contredite (react-icons) : le prefetch doit échouer sans bom.json ;
@@ -25,7 +26,10 @@ source_de() { cp -r "$T/src/webui" "$1/source"; cp "$T/complement.json" "$1/sour
 
 # Y1
 d=$W/y1; mkdir -p "$d/monte"; source_de "$d"
-prefetch "$d"; echo "Y1 prefetch : code $? ; $(grep -o 'yarn cache: [^"]*' "$d/kbc.log" | head -1)"
+prefetch "$d"; echo "Y1 prefetch : code $? ; $(grep -o 'yarn cache: [^"]*' "$d/kbc.log" | head -1) ; $(grep -o 'yarn 2+: [0-9]* conditional entries without zip' "$d/kbc.log" | head -1)"
+(cd "$d/cachi2/output/deps/yarn/cache" && sha256sum -- *.zip | LC_ALL=C sort -k2) > "$d/zips.sha"
+(cd "$T/hermeto/deps/yarn/cache" && sha256sum -- *.zip | LC_ALL=C sort -k2) > "$d/zips-hermeto.sha"
+echo "Y1 zips égaux à Hermeto 0.64.0 (noms et octets) : $(comm -12 "$d/zips.sha" "$d/zips-hermeto.sha" | wc -l) sur $(wc -l < "$d/zips-hermeto.sha") ; écarts $(comm -3 "$d/zips.sha" "$d/zips-hermeto.sha" | wc -l) ; deps/ : $(ls "$d/cachi2/output/deps" | tr '\n' ' ')"
 grep YARN "$d/cachi2/prefetch.env" | tr '\n' ' '; echo
 mv "$d/cachi2/output" "$d/monte/output"
 for cas in sain temoin; do

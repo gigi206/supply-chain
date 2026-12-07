@@ -2,20 +2,24 @@
 deps/npm (forme <nom>/-/<base>-<version>.tgz) ; toute autre demande reçoit 404. Chaque demande est journalisée, avec la présence (jamais la valeur) d'un en-tête Authorization.
 Options (mesures YR-C et YR-D de cadrage-yarn-registre.md) :
   --redirige <chemin> <url>   répond 302 vers <url> pour ce chemin (archive servie ailleurs, hors du préfixe) ;
-  --remplace <chemin> <fichier>   sert <fichier> à la place de l'archive de ce chemin (archive altérée).
+  --remplace <chemin> <fichier>   sert <fichier> à la place de l'archive de ce chemin (archive altérée) ;
+  --remplace-yarn <chemin> <fichier>   idem, mais seulement aux demandes de yarn (User-Agent commençant par « yarn/ ») : le client
+                                       de closure reçoit l'archive d'origine (témoin B7 de cadrage-yarn-registre.md).
 Usage : python3 -I registre_tls.py <deps/npm> <port> <journal> <certificat> <clé> [options]"""
 import http.server, pathlib, ssl, sys, urllib.parse
 
 a = sys.argv[1:]
 racine, port, journal = pathlib.Path(a[0]).resolve(), int(a[1]), open(a[2], "a", buffering=1)
 cert, cle = a[3], a[4]
-redirige, remplace = {}, {}
+redirige, remplace, remplace_yarn = {}, {}, {}
 i = 5
 while i < len(a):
     if a[i] == "--redirige":
         redirige[a[i + 1]] = a[i + 2]
     elif a[i] == "--remplace":
         remplace[a[i + 1]] = pathlib.Path(a[i + 2])
+    elif a[i] == "--remplace-yarn":
+        remplace_yarn[a[i + 1]] = pathlib.Path(a[i + 2])
     else:
         sys.exit(f"option inconnue : {a[i]}")
     i += 3
@@ -33,9 +37,11 @@ class H(http.server.BaseHTTPRequestHandler):
             journal.write(f"302{auth(self)} {self.path} -> {redirige[c]}\n")
             self.send_response(302); self.send_header("Location", redirige[c]); self.send_header("Content-Length", "0"); self.end_headers()
             return
-        p = remplace.get(c) or (racine / c).resolve()
-        ok = c.endswith(".tgz") and (c in remplace or racine in p.parents) and p.is_file()
-        journal.write(f"{200 if ok else 404}{' (remplacé)' if c in remplace else ''}{auth(self)} {self.path}\n")
+        par_yarn = self.headers.get("User-Agent", "").startswith("yarn/")
+        rempl = remplace.get(c) or (remplace_yarn.get(c) if par_yarn else None)
+        p = rempl or (racine / c).resolve()
+        ok = c.endswith(".tgz") and (rempl is not None or racine in p.parents) and p.is_file()
+        journal.write(f"{200 if ok else 404}{' (remplacé)' if rempl else ''}{auth(self)}{' yarn' if par_yarn else ''} {self.path}\n")
         if not ok:
             self.send_response(404); self.send_header("Content-Length", "0"); self.end_headers()
             return

@@ -19,6 +19,10 @@ plus comparés à l'oracle mais à la sortie de Hermeto 0.64.0 (<cas>/hermeto) :
 gomod/pkg/mod/cache/download, code 0 et aucun refus. Les cas vendor/ gardent la comparaison à l'oracle (go ne fait que nourrir la
 comparaison de vendor/). Le cache donné n'est plus lu pour gomod : go télécharge (PATH de l'appelant).
 
+Chapitre yarn 2+ par le vrai registre (cadrage-yarn-registre.md, « Comme gomod », 07/12/2026) : yarn-traefik n'est plus comparé à
+l'oracle mais aux zips de la sortie de Hermeto 0.64.0 (<cas>/hermeto/deps/yarn/cache, noms et octets), code 0 et aucun refus ;
+closure fetch reçoit corepack et node du banc (yarn 4.18.0 en cache, COREPACK_ENABLE_NETWORK=0), et le cache donné n'est pas lu.
+
 Usage : python3 -I diff_fermetures.py <binaire closure> <dossier de travail> <journal> [famille ou cas …]
 """
 import hashlib
@@ -32,6 +36,8 @@ import time
 import urllib.parse
 
 ICI = pathlib.Path(__file__).resolve().parent
+CP = pathlib.Path.home() / ".cache/supply-chain-poc/outils/corepack"  # corepack du banc (yarn 4.18.0 en cache)
+NODE = pathlib.Path.home() / ".local/share/mise/installs/node/22.22.0/bin"
 sys.path.insert(0, str(ICI))
 import traduction  # noqa: E402
 
@@ -51,6 +57,8 @@ def cas():
         o = {"cache": c / "nous", "complement": c / "complement.json"}
         if nom.startswith("go-"):
             o["reference"] = c / "hermeto/deps/gomod/pkg/mod/cache/download"
+        if nom == "yarn-traefik":
+            o["reference_yarn"] = c / "hermeto/deps/yarn/cache"
         r.append(("reel", nom, c / "src", [{"path": ".", **x} for x in p], o))
     for nom in ("arturo", "gemspec", "kamal", "propshaft"):
         c = REEL / "ruby" / nom
@@ -179,8 +187,12 @@ def lancer(cote, binaire, src, sortie, paquets, cache, o):
         opt = [anglais.get(x, x) for x in opt]
         paquets = [{("tree" if k == "arbre" else k): ("git-submodules" if v == "sousmodules" else v) for k, v in x.items()} for x in paquets]
         cmd = [str(binaire), "fetch", str(src), str(sortie), json.dumps(paquets), "--cache", str(cache)] + opt
+    env = None
+    if cote == "go" and any(x.get("type") == "yarn" for x in paquets):
+        # yarn 2+ par le vrai yarn (cadrage-yarn-registre.md) : corepack et node du banc, yarn 4.18.0 déjà dans son cache
+        env = dict(os.environ, PATH=f"{CP}/bin:{NODE}:{os.environ.get('PATH', '/usr/bin:/bin')}", COREPACK_HOME=str(CP), COREPACK_ENABLE_NETWORK="0")
     t = time.time()
-    p = subprocess.run(cmd, capture_output=True, text=True)
+    p = subprocess.run(cmd, capture_output=True, text=True, env=env)
     sortie_txt = (p.stdout.strip() or p.stderr.strip()).splitlines()
     return p.returncode, time.time() - t, sortie_txt[0][:200] if sortie_txt else ""
 
@@ -199,6 +211,19 @@ def face_a_hermeto(gc, ref, code):
         parts.append(f".{ext} {len(x)} ({'mêmes noms et octets' if eg else f'ÉCART : Hermeto {len(y)}'})")
     return ok, (f"  référence Hermeto (go décide, voie médiane) : {', '.join(parts)} ; refus {refus} ; fichiers hors de gomod/ {len(hors)}"
                 + ("" if ok else " ; ÉCART"))
+
+
+def face_a_hermeto_yarn(gc, ref, code):
+    """yarn 2+ par le vrai yarn : les zips de closure face à ceux de Hermeto (noms et octets), code 0, aucun refus, rien hors de yarn/."""
+    a, b = gc / "deps/yarn/cache", pathlib.Path(ref)
+    refus = len(json.loads((gc / "closure.json").read_text())["refused"]) if (gc / "closure.json").exists() else -1
+    hors = [p for p in deps(gc) if not p.startswith("deps/yarn/cache/")]
+    x = {p.name for p in a.glob("*.zip")} if a.is_dir() else set()
+    y = {p.name for p in b.glob("*.zip")}
+    eg = x == y and all((a / n).read_bytes() == (b / n).read_bytes() for n in x)
+    ok = code == 0 and refus == 0 and not hors and eg
+    return ok, (f"  référence Hermeto (yarn 2+ par le vrai yarn) : .zip {len(x)} ({'mêmes noms et octets' if eg else f'ÉCART : Hermeto {len(y)}'}) ; "
+                f"refus {refus} ; fichiers hors de yarn/ {len(hors)}" + ("" if ok else " ; ÉCART"))
 
 
 if __name__ == "__main__":
@@ -227,8 +252,8 @@ if __name__ == "__main__":
             cache_de_sortie(oc, c)
         rg = lancer("go", binaire, src, gc, paquets, c, o)
         r = [f"== {famille}/{nom} : oracle code {ro[0]} en {ro[1]:.1f} s ({ro[2]}) ; go code {rg[0]} en {rg[1]:.1f} s ({rg[2]})"]
-        if o.get("reference"):
-            ok, ligne = face_a_hermeto(gc, o["reference"], rg[0])
+        if o.get("reference") or o.get("reference_yarn"):
+            ok, ligne = face_a_hermeto(gc, o["reference"], rg[0]) if o.get("reference") else face_a_hermeto_yarn(gc, o["reference_yarn"], rg[0])
             r.append(ligne)
             bilan.append((f"{famille}/{nom}", ok))
             lignes += r

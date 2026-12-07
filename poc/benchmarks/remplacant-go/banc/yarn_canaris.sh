@@ -5,7 +5,8 @@
 #   A. passage protégé : closure hermeto fetch-deps sous strace -f -e execve, projet avec enableScripts: true, augmenté d'un postinstall racine et d'un
 #      yarn.config.cjs (contraintes), chacun écrivant un fichier canari ; attendu : code 0, aucune exécution hors yarn lui-même
 #      (corepack, node), aucun fichier canari ;
-#   B. témoins positifs : yarn seul (registre du banc sur la fermeture de A, sous unshare -rn), une protection coupée à la fois ;
+#   B. témoins positifs : yarn seul (registre du banc sur le deps/npm vérifié de fermetures/reel/yarn-traefik/nous, sous unshare -rn :
+#      la sortie de A n'a plus de deps/npm depuis le chapitre « yarn 2+ par le vrai registre »), une protection coupée à la fois ;
 #      attendu : le canari correspondant se déclenche (sinon le canari de A ne prouve rien) ;
 #   C. portes (refus avant toute exécution de yarn) : greffon, yarnPath, protocole exec: ; témoins pour le greffon et yarnPath :
 #      yarn lancé directement avec la clé exécute le code canari. La porte des espaces de travail est retirée au chapitre yarn 2+
@@ -53,10 +54,10 @@ n=$(grep -ciE 'postinstall|napi|config/scripts|racine|contraintes' "$W/a-execs.t
 echo "A : code $r ; exécutions vues : $(wc -l < "$W/a-execs.txt") commandes distinctes ; commandes de paquet : $n ; canaris : [$(canaris)]"
 sed 's/^/    /' "$W/a-execs.txt" | head -12
 
-# B. témoins positifs : yarn seul sur la fermeture de A, registre du banc, une protection coupée à la fois
+# B. témoins positifs : yarn seul, registre du banc sur les archives vérifiées de la fermeture de l'oracle, une protection coupée à la fois
 temoin() {  # $1 nom, $2 variables yarn, $3 arguments d'install
   local d=$W/b-$1; projet "$d"
-  timeout 600 unshare -rn bash -c "ip link set lo up; python3 -I $BANC/registre_banc.py $W/a-out/deps/npm 4873 $d.registre.log & sleep 1; \
+  timeout 600 unshare -rn bash -c "ip link set lo up; python3 -I $BANC/registre_banc.py $T/nous/deps/npm 4873 $d.registre.log & sleep 1; \
     env -i HOME=$d.maison PATH=$CP/bin:$NODE:/usr/bin:/bin COREPACK_HOME=$CP COREPACK_ENABLE_NETWORK=0 YARN_ENABLE_GLOBAL_CACHE=false \
     YARN_CACHE_FOLDER=$d.cache YARN_NPM_REGISTRY_SERVER=http://127.0.0.1:4873 YARN_UNSAFE_HTTP_WHITELIST=127.0.0.1 $2 \
     strace -f -qq -s 300 -e trace=execve -o $d.strace bash -c 'cd $d && yarn install --immutable $3' > $d.log 2>&1; kill %1"

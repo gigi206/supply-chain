@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Témoins par la façade du chapitre « yarn 2+ par le vrai registre » (cadrage-yarn-registre.md, B6, B7, B8 et YP4) : Traefik webui
+# (yarn 4.18.0, complément posé), registre de banc en https (registre_tls.py) donné comme mandataire du type yarn
+# (HERMETO_YARN__PROXY_URL), autorité par SSL_CERT_FILE (closure et yarn, décision « Magasin système »).
+#   B8 : mandataire sans altération : code 0, zips égaux à ceux de Hermeto ;
+#   B6 : archive conditionnelle altérée servie à tous : refus par le complément, aucun bom.json ;
+#   B7 : archive conditionnelle altérée servie à yarn seul (User-Agent), l'archive d'origine au client de closure : seule la
+#        comparaison archive-zip peut refuser ;
+#   YP4 : façade nouvelle, sortie sous un parent piégé (.yarnrc.yml à yarnPath et plugins canaris), vrai registre : aucun canari.
+# Usage : bash yarn_temoins.sh <exécutable hermeto de la façade> <dossier de travail neuf>
+set -u
+HB=$1; W=$2
+BANC=$(cd "$(dirname "$0")" && pwd)
+if [ -e "$W" ]; then echo "ARRÊT : $W existe déjà"; exit 1; fi
+mkdir -p "$W"
+CP=$HOME/.cache/supply-chain-poc/outils/corepack
+NODE=$HOME/.local/share/mise/installs/node/22.22.0/bin
+T=$HOME/.cache/supply-chain-argo-l3/fermetures/reel/yarn-traefik
+NPM=$T/nous/deps/npm
+P1=18471
+L=lightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.33.0.tgz
+bash "$BANC/ac_banc.sh" "$W/tls"
+AC=$W/tls/ac.pem
+python3 -I - "$NPM/$L" "$W/altere.tgz" <<'PY'
+import io, sys, tarfile
+src, dst = sys.argv[1], sys.argv[2]
+with tarfile.open(src) as t, tarfile.open(dst, "w:gz") as o:
+    fait = None
+    for m in t.getmembers():
+        b = t.extractfile(m).read() if m.isfile() else None
+        if b is not None and fait is None and m.name.endswith("LICENSE"):
+            b += b"\n// altere par le banc\n"; m.size = len(b); fait = m.name
+        o.addfile(m, io.BytesIO(b) if b is not None else None)
+print(f"archive altérée : {fait}")
+PY
+facade() {  # $1 nom, $2 sortie, $3… variables en plus
+  local n=$1 out=$2; shift 2
+  mkdir -p "$W/$n.maison"; cp -r "$T/src/webui" "$W/$n.src"; cp "$T/complement.json" "$W/$n.src/closure-supplement.json"
+  env -i "HOME=$W/$n.maison" "PATH=$CP/bin:$NODE:/usr/bin:/bin" "COREPACK_HOME=$CP" COREPACK_ENABLE_NETWORK=0 "$@" \
+    timeout 900 "$HB" fetch-deps '{"type": "yarn"}' --source "$W/$n.src" --output "$out" > "$W/$n.log" 2>&1
+}
+mandate() {  # $1 nom, $2… options de registre_tls.py
+  local n=$1; shift
+  python3 -I "$BANC/registre_tls.py" "$NPM" "$P1" "$W/$n.registre.log" "$W/tls/srv.pem" "$W/tls/srv.key" "$@" &
+  local rp=$!; sleep 1
+  facade "$n" "$W/$n.out" "HERMETO_YARN__PROXY_URL=https://127.0.0.1:$P1/" "SSL_CERT_FILE=$AC"; local r=$?
+  kill $rp; wait $rp 2>/dev/null
+  echo "$n : code $r ; bom.json : $([ -e "$W/$n.out/bom.json" ] && echo oui || echo non) ; demandes de yarn $(grep -c ' yarn /' "$W/$n.registre.log"), de closure $(grep -v -c ' yarn /' "$W/$n.registre.log") ; remplacées $(grep -c 'remplacé' "$W/$n.registre.log") ; $(grep -m1 -oE '(ERROR|Error:) .*' "$W/$n.log" | cut -c1-200)"
+}
+mandate B8
+if [ -d "$W/B8.out/deps/yarn/cache" ]; then
+  a=$(cd "$W/B8.out/deps/yarn/cache" && sha256sum -- *.zip | LC_ALL=C sort -k2 | sha256sum | cut -c1-16)
+  b=$(cd "$T/hermeto/deps/yarn/cache" && sha256sum -- *.zip | LC_ALL=C sort -k2 | sha256sum | cut -c1-16)
+  echo "   B8 zips : $(ls "$W/B8.out/deps/yarn/cache" | wc -l), empreinte de la liste $a, Hermeto $b ; $(grep -o 'yarn cache: [^"]*' "$W/B8.log" | head -1)"
+fi
+mandate B6 --remplace "$L" "$W/altere.tgz"
+mandate B7 --remplace-yarn "$L" "$W/altere.tgz"
+echo "== YP4 : façade, sortie sous un parent piégé, vrai registre"
+P=$W/YP4/parent; C=$W/YP4/canaris; mkdir -p "$P" "$C"
+printf "require('fs').writeFileSync('%s/yarnpath', 'x');\n" "$C" > "$P/canari-path.cjs"
+printf "require('fs').writeFileSync('%s/plugin', 'x');\nmodule.exports = {name: 'canari', factory: () => ({})};\n" "$C" > "$P/canari-plugin.cjs"
+printf 'yarnPath: %s/canari-path.cjs\nplugins:\n  - path: %s/canari-plugin.cjs\n' "$P" "$P" > "$P/.yarnrc.yml"
+facade YP4 "$P/sortie"; r=$?
+echo "YP4 : code $r ; canaris [$(ls "$C" | tr '\n' ' ')] ; zips $(ls "$P/sortie/deps/yarn/cache" 2>/dev/null | wc -l) ; $(grep -o 'yarn cache: [^"]*' "$W/YP4.log" | head -1)"
