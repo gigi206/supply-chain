@@ -96,19 +96,19 @@ Posée seule, avant le verdict de nodejs 18, dont le texte en dépend. Relecture
 
 ## Question 3 : verdict de nodejs 18 au doc 04 (préparée à sec, 07/12/2026)
 
-Second envoi, après la réponse à la question 2. nodejs est une dépendance de build du deb (`Build-Depends: debhelper-compat (= 13), nodejs`), pas un paquet du chroot.
+Second envoi, après la réponse à la question 2. Recommandation validée par le conseiller (relecture après `aec9040f`), retouches de texte faites ensuite, non relues. nodejs est une dépendance de build du deb (`Build-Depends: debhelper-compat (= 13), nodejs`), pas un paquet du chroot.
 
 | Critère ou cas | Mesure | Lecture |
 |---|---|---|
-| Amont : release ≤ 6 mois, et cas « Risqué » à plus de 12 mois | dernière 18.x : v18.20.8 du 2025-03-27, soit 620 jours au 07/12/2026 (`index.json`, non signé) | **remplit à la lettre le critère « Risqué »**, comme dnf 4 |
+| Amont : release ≤ 6 mois, et cas « Risqué » à plus de 12 mois | dernière 18.x : v18.20.8 du 2025-03-27, soit 620 jours au 07/12/2026 ; le projet Node.js publie encore (20.x du 2026-03-24) (`index.json`, non signé) | **remplit le critère « Risqué » lu par ligne de version** (la ligne 18.x) ; le projet, lui, publie. dnf 4 était un dépôt entier sans release. La fin de vie déclarée par l'amont n'est pas mesurée |
 | Distribution : support | nodejs absent de `security-support-limited` et de `security-support-ended.deb12` (`debian-security-support` du 30/06/2026, donc d'avant `eol`) | aucune restriction déclarée à cette date |
-| Distribution : corrections | `18.20.4+dfsg-1~deb12u3` dans `-security`, contre `deb12u2` dans `main`, sans date | une correction mesurée ; le build la prendra une fois `-security` mis en œuvre (question 2) |
+| Distribution : corrections | `18.20.4+dfsg-1~deb12u3` dans `-security`, contre `deb12u2` dans `main`, sans date | **une** correction, sans date (dnf 4 : trois mesurées en 12 mois) ; le build devrait la prendre une fois `-security` mis en œuvre (question 2), **à mesurer en L2** |
 | Contributeurs, Scorecard, délai des CVE | non mesurés pour le paquet Debian | **non établi** |
 
-**Pondération** : précédent de dnf 4 (ligne 140). L'amont est sans release depuis plus de 12 mois, mais la distribution le reconstruit et le corrige encore.
+**Pondération** : précédent de dnf 4 (ligne 140). La ligne 18.x de l'amont est sans release depuis plus de 12 mois, mais la distribution la reconstruit et l'a corrigée au moins une fois depuis `main`.
 
 **Retour à « Risqué »**, testable au ré-audit :
-- nodejs ou libnode108 entre dans une liste de support restreint ou de fin de support pour deb12 (ces listes ne peuvent plus changer que par `-security`) ;
+- nodejs ou libnode108 entre dans une liste de support restreint ou de fin de support pour deb12. Ces listes ne peuvent plus changer que par `-security` : si `-security` ne porte pas de `debian-security-support` plus récent, le ré-audit écrit « liste du 30/06/2026, non relue », pas « absent » ;
 - ou `eol-lts` de bookworm est atteint.
 
 **Plan de sortie** (proposé) :
@@ -118,5 +118,5 @@ Second envoi, après la réponse à la question 2. nodejs est une dépendance de
 | Option | Effet |
 |---|---|
 | **À surveiller (Reco.)** | « À surveiller, chemin critique », par précédent de dnf 4 ; on inscrit le retour à « Risqué » et le plan de sortie ci-dessus. Réserve tant que `-security` n'est pas mis en œuvre : le build prendrait `deb12u2` |
-| Sans entrée | Comme le nodejs de trixie aujourd'hui : aucune entrée (§1, ligne 24) ; l'amont « Risqué » à la lettre n'est alors écrit nulle part |
+| Sans entrée | Comme le nodejs de trixie aujourd'hui : aucune entrée (§1, ligne 24) ; la ligne 18.x sans release depuis 620 jours n'est alors écrite nulle part |
 | Risqué | Interdit : bookworm ne se construit plus sans changer la source de nodejs (Node amont, à évaluer) ou sans retirer la cible |
