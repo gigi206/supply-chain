@@ -871,3 +871,29 @@ Ce qui reste lisible, à confirmer au passage 2 :
 
 Si la première prédiction se vérifie, DN3 (`--legacy-peer-deps` toujours) fait refuser tout verrou qui a une entrée
 `peer`, par la règle d'union. Cette conséquence ne figurait pas dans la question de DN3. Elle reviendra au propriétaire.
+
+## Passage 2 de `banc/npm_vrais.sh` (2026-12-07T17:01:37Z à 17:01:46Z, sur `e3f92d01`, journal `resultats/npm-vrais-2.txt`)
+
+| Mesure | Prédiction | Passage 2 |
+|---|---|---|
+| NB-V0 | archives stables | **conforme**, et les sommes sont égales à celles du passage 1 (même hôte, autre lancement) |
+| NB-V corrigé, chalk | 3 `peer` absentes malgré `--include=peer` | **conforme** : code 0 ; 8 entrées à leur version, 3 non installées (`graceful-fs`, `jsonfile`, `universalify`) ; 6 sur 9 au cache, octets égaux à `nous/deps` |
+| NB-V corrigé, fecha et positif | 0 écart | **conforme** : 3 sur 3 à leur version pour chacun (les deux is-positive à leur chemin) ; fecha 2 sur 2 au cache |
+| NB-V-sl | sans `--legacy-peer-deps` : 9 sur 9 | **conforme** : code 0 ; 11 entrées à leur version ; 9 sur 9 au cache, octets égaux à `nous/deps` |
+| NB-VM, NB-VW, hôtes, exécutions | comme le passage 1 | **conformes**, mêmes résultats |
+
+### Ce qui en découle (relevé `date -u` : 2026-12-07T17:02:06Z)
+
+- **Archives git locales** : la forme est acceptée par npm sur les trois vrais cas. Rien n'est exécuté, et les versions
+  installées sont celles du verrou. Le refus « jusqu'à une mesure » est levé par la mesure.
+- **Entrées https par npm** : minimist et ms viennent de `codeload.github.com`, en direct même avec un registre de banc. Le
+  contrôle par `integrity` et les octets égaux à `nous/deps/npm-url` sont tenus.
+- **Entrée https sans `integrity`** : npm l'installe sans rien contrôler. Il calcule une `sha512` et range l'archive à la
+  clé `make-fetch-happen:request-cache:<URL>`. Le refus d'aujourd'hui (cœur de closure, et Hermeto `MissingChecksum`)
+  doit donc tomber **avant** npm. Avec un complément revu, closure écrit son empreinte en `integrity` dans le verrou de la
+  copie. npm la contrôle (VW-faux : `EINTEGRITY`) et la garde (VW-sri), et la règle d'union retrouve l'archive par cette
+  empreinte. C'est la règle d'aujourd'hui, appliquée plus tôt (choix de session, à confirmer).
+- **DN3 et les entrées `peer`** : `--legacy-peer-deps` fait sauter les entrées `peer` du verrou, même avec
+  `--include=peer`. La règle d'union refuse alors npm-chalk, qui passe aujourd'hui. NB-LP ne l'avait pas montré, parce
+  que les 3 `peer` de npm-setup-node sont aussi demandées par d'autres paquets (453 archives avec et sans l'option).
+  DN3 a été choisi sans connaître cette conséquence. La décision revient au propriétaire.
