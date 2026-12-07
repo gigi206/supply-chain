@@ -1280,3 +1280,17 @@ rejeu complet.
     pour octet, `bom.json` hors ajouts ;
   - npm-chalk et npm-positif refusaient (`unexpected URL: 'foo'`) : la boucle de réécriture lisait le `resolved` d'un
     lien d'espace de travail. Corrigé (liens sautés, comme le lecteur), puis égaux à l'oracle au second passage.
+
+### Corrections après relecture du conseiller sur le code
+
+- **Entrées incluses** (`inBundle`) : `IsNpmByNpm` les prenait (registre, sans adresse). La règle d'union aurait refusé
+  tout paquet qui en a. Elles en sont exclues (motif `Embedded`, adresse vide), avec deux cas au test unitaire.
+- **Specs** : la règle exacte de Hermeto (`_should_replace_dependency`, `resolver.py`:163-172) s'applique à **tous** les
+  paquets du verrou, `node_modules` compris, et aux `package.json` de la copie. Elle vide toute spec qui a un schéma autre
+  que `file:` et `npm:`, ou un `/`. Cela couvre une dépendance git d'un paquet installé.
+- **`npm --version`** : il reçoit les mêmes réglages que `ci` (`--prefix`, `--cache`, `--registry`), pour ne lire aucun
+  `.npmrc` d'un parent (NB-P).
+- **Adresses** : le client de closure refusait une URL qui n'était pas en https, qui portait un identifiant ou un autre port
+  que 443. Ce refus est gardé avant npm (`NpmURLCheck`), sans la liste d'hôtes (décision « npm les télécharge »).
+- **Journal** : le compte des archives git était faux quand un même nom a deux versions.
+- **Essai** des 5 cas, après ces corrections (`resultats/npm-essai-3.txt`) : 5 égaux sur 5 à l'oracle.

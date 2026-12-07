@@ -1,0 +1,21 @@
+== reel/npm-setup-node : oracle code 0 en 0.2 s (474 fichiers, 48851498 octets, 475 composants, 0 refusés) ; go code 0 en 47.1 s (474 files, 48851498 bytes, 475 components, 1046 edges, 0 refused)
+  deps/ égaux : 474 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 267, 'scope': 474, 'licenses': 474}
+== reel/npm-cache : oracle code 0 en 0.2 s (584 fichiers, 48932092 octets, 585 composants, 0 refusés) ; go code 0 en 49.4 s (584 files, 48932092 bytes, 585 components, 1373 edges, 0 refused)
+  deps/ égaux : 584 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 345, 'scope': 584, 'licenses': 584}
+== git/npm-chalk : oracle code 0 en 0.8 s (11 fichiers, 593034 octets, 13 composants, 0 refusés) ; go code 0 en 1.8 s (11 files, 593034 bytes, 13 components, 12 edges, 0 refused)
+  deps/ égaux : 11 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 4, 'scope': 11, 'licenses': 7}
+== git/npm-fecha : oracle code 0 en 0.7 s (3 fichiers, 381614 octets, 4 composants, 0 refusés) ; go code 0 en 1.1 s (3 files, 381614 bytes, 4 components, 4 edges, 0 refused)
+  deps/ égaux : 3 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 2, 'scope': 3, 'licenses': 2}
+== git/npm-positif : oracle code 0 en 0.8 s (3 fichiers, 81920 octets, 5 composants, 0 refusés) ; go code 0 en 1.0 s (3 files, 81920 bytes, 5 components, 4 edges, 0 refused)
+  deps/ égaux : 3 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 3, 'scope': 3}
+bilan : 5 cas égaux sur 5 ; écarts : []

@@ -63,9 +63,21 @@ const DefaultNpmRegistry = "https://registry.npmjs.org/"
 
 // IsNpmByNpm: an archive of a package-lock (registry or https) that the real npm downloads; closure only applies the supplement
 // rule to it in launch.
+// A bundled entry (inBundle, no address) comes inside its parent's archive and is not one of them.
 func IsNpmByNpm(e common.Entry) bool {
 	return e.Flat && e.Type == "npm" && e.Commit == nil && (e.Source == "registry" || e.Source == "url") &&
-		common.Val(e.Form) != common.YarnZip
+		common.Val(e.Form) != common.YarnZip && common.Val(e.Pattern) != common.Embedded && common.Val(e.URL) != ""
+}
+
+// NpmURLCheck is the check of closure's client without the reviewed hosts (decision « npm les télécharge »): https, no user,
+// port 443 or none; any other address is refused before npm runs, as the client refused it.
+func NpmURLCheck(u string) error {
+	a := common.URLSplit(u)
+	p := a.Port()
+	if a.Scheme != "https" || a.AUser() || (p != -1 && p != 443) {
+		return common.Refuse("npm: URL not https on port 443: %s", u)
+	}
+	return nil
 }
 
 // npmKey identifies one archive of a package-lock across packages (the merge of the entries keeps one by PURL and address).
@@ -229,9 +241,20 @@ func NpmArgs(copyDir, tmp, registry string, t [3]string, legacy bool) []string {
 // reNpmCode: the error code npm prints ("npm error code ERESOLVE").
 var reNpmCode = regexp.MustCompile(`(?m)^npm error code (\S+)`)
 
-// npmGitSpec: a dependency spec that is not a registry range or alias (git, hosted git, URL), emptied for a git entry.
+// reScheme: the scheme of a URL as Python's urlparse reads it (a letter, then letters, digits, "+", "-" or ".").
+var reScheme = regexp.MustCompile(`^([A-Za-z][A-Za-z0-9+.\-]*):`)
+
+// npmGitSpec is Hermeto's _should_replace_dependency (resolver.py:163-172): a spec with a scheme other than file: and npm:,
+// or with a "/" (git, hosted git, https, a GitHub shorthand), is emptied in the copy.
 func npmGitSpec(s string) bool {
-	return !strings.HasPrefix(s, "npm:") && strings.ContainsAny(s, ":/#")
+	scheme := ""
+	if m := reScheme.FindStringSubmatch(s); m != nil {
+		scheme = strings.ToLower(m[1])
+	}
+	if scheme == "file" || scheme == "npm" {
+		return false
+	}
+	return scheme != "" || strings.Contains(s, "/")
 }
 
 // NpmSRI writes the strongest digest of an entry npm can check (sha512, sha384, sha256, sha1) as an SRI string.
@@ -373,13 +396,14 @@ func (c *npmCopy) write() error {
 	return writeJSONObject(filepath.Join(c.dir, c.lockName), c.lock)
 }
 
-// emptySpecs empties, in the copy's package.json files and in the dependency maps of the lockfile's packages, the spec of the
-// given names when it is not a registry range or alias (Hermeto's rewrite for the build, resolver.py:163-226).
-func (c *npmCopy) emptySpecs(names map[string]bool) {
+// emptySpecs empties, as Hermeto's rewrite for the build does (resolver.py:174-226), every spec npmGitSpec holds in the
+// dependency maps of every package of the lockfile (node_modules included: a git dependency of an installed package) and of the
+// copy's package.json files.
+func (c *npmCopy) emptySpecs() {
 	packages, _ := c.lock.Get("packages").(*value.Object)
 	for _, k := range packages.Keys() {
 		maps := []*value.Object{}
-		if p, ok := packages.Get(k).(*value.Object); ok && !common.A(strings.Split(k, "/"), "node_modules") {
+		if p, ok := packages.Get(k).(*value.Object); ok {
 			maps = append(maps, p)
 		}
 		if pj := c.pjs[k]; pj != nil {
@@ -392,7 +416,7 @@ func (c *npmCopy) emptySpecs(names map[string]bool) {
 					continue
 				}
 				for _, n := range d.Keys() {
-					if s, ok := d.Get(n).(string); ok && names[n] && npmGitSpec(s) {
+					if s, ok := d.Get(n).(string); ok && npmGitSpec(s) {
 						d.Set(n, "")
 					}
 				}
@@ -695,8 +719,9 @@ func (f *Closure) runNpm(src string, pk lockfiles.Package, tmp, node, cli string
 		return string(out), code, nil
 	}
 	// versions, in a disposable directory, under the same environment (the lesson of go version)
-	nv, code, err := run(filepath.Join(tmp, "work"), "--version", "--userconfig", filepath.Join(tmp, "userconfig"),
-		"--globalconfig", filepath.Join(tmp, "globalconfig"), "--update-notifier=false")
+	nv, code, err := run(filepath.Join(tmp, "work"), "--version", "--prefix", filepath.Join(tmp, "work"), "--userconfig",
+		filepath.Join(tmp, "userconfig"), "--globalconfig", filepath.Join(tmp, "globalconfig"), "--cache", filepath.Join(tmp, "cache"),
+		"--registry", registry, "--update-notifier=false")
 	if err != nil || code != 0 || !strings.HasPrefix(strings.TrimSpace(nv), "10.") {
 		return nil, common.Refuse("npm: version %q, only npm 10 is admitted (measured: 10.9.4)", strings.TrimSpace(tail(nv, 80)))
 	}
@@ -722,7 +747,7 @@ func (f *Closure) runNpm(src string, pk lockfiles.Package, tmp, node, cli string
 			byURL[common.Val(e.URL)] = e
 		}
 	}
-	gitNames := map[string]bool{}
+	gitCount := 0
 	yarnpkg := 0
 	for _, k := range packages.Keys() {
 		p, ok := packages.Get(k).(*value.Object)
@@ -751,13 +776,13 @@ func (f *Closure) runNpm(src string, pk lockfiles.Package, tmp, node, cli string
 			if err != nil {
 				return nil, err
 			}
-			a := filepath.Join(tmp, "locales", fmt.Sprintf("%d-%s.tgz", len(gitNames), *com))
+			a := filepath.Join(tmp, "locales", fmt.Sprintf("%d-%s.tgz", gitCount, *com))
 			if err := os.WriteFile(a, tgz, 0o644); err != nil {
 				return nil, err
 			}
 			p.Set("resolved", "file://"+common.Quote(a, "/"))
 			p.Remove("integrity")
-			gitNames[k[strings.LastIndex(k, "node_modules/")+len("node_modules/"):]] = true
+			gitCount++
 		case source == "url" && !p.A("integrity"):
 			// refused before npm unless the supplement gives a digest (launch): npm checks the supplement's digest
 			e, ok := byURL[url]
@@ -775,13 +800,13 @@ func (f *Closure) runNpm(src string, pk lockfiles.Package, tmp, node, cli string
 			yarnpkg++
 		}
 	}
-	cp.emptySpecs(gitNames)
+	cp.emptySpecs()
 	if err := cp.write(); err != nil {
 		return nil, err
 	}
 	if o.Log != nil {
 		o.Log(fmt.Sprintf("npm %s (node %s, %s): %d triplet(s), registry %s, %d git archive(s) packed, %d registry.yarnpkg.com entries sent to the proxy, credentials %s",
-			strings.TrimSpace(nv), strings.TrimSpace(string(b)), cli, len(triplets), registry, len(gitNames), yarnpkg,
+			strings.TrimSpace(nv), strings.TrimSpace(string(b)), cli, len(triplets), registry, gitCount, yarnpkg,
 			map[bool]string{true: "given", false: "none"}[o.NpmAuth != ""]))
 	}
 	legacy := false

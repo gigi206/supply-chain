@@ -66,7 +66,8 @@ func TestNpmAuthLineAndSRI(t *testing.T) {
 
 func TestNpmGitSpec(t *testing.T) {
 	for s, want := range map[string]bool{"github:chalk/chalk": true, "git+https://h/r.git#npm/x": true, "chalk/chalk": true,
-		"^4.2.3": false, "4.2.0": false, "npm:fecha@^4.2.2": false, "": false, "*": false} {
+		"https://github.com/m/m/archive/v1.tar.gz": true, "^4.2.3": false, "4.2.0": false, "npm:fecha@^4.2.2": false,
+		"NPM:x@1": false, "file:../x": false, "": false, "*": false, ">=1.0.0 <2.0.0": false} {
 		if npmGitSpec(s) != want {
 			t.Errorf("%q: %v", s, !want)
 		}
@@ -98,7 +99,7 @@ func TestNpmCopy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	c.emptySpecs(map[string]bool{"g": true})
+	c.emptySpecs()
 	if err := c.write(); err != nil {
 		t.Fatal(err)
 	}
@@ -134,6 +135,7 @@ func TestNpmGitArchiveQuoted(t *testing.T) {
 func TestIsNpmByNpm(t *testing.T) {
 	u := "https://registry.npmjs.org/a/-/a-1.0.0.tgz"
 	c := "abc"
+	emb := common.Embedded
 	for name, x := range map[string]struct {
 		e    common.Entry
 		want bool
@@ -142,10 +144,21 @@ func TestIsNpmByNpm(t *testing.T) {
 		"https, package-lock":    {common.Entry{Type: "npm", Source: "url", URL: &u, Flat: true}, true},
 		"yarn 1 ou pnpm":         {common.Entry{Type: "npm", Source: "registry", URL: &u}, false},
 		"git":                    {common.Entry{Type: "npm", Source: "git", Commit: &c, Flat: true}, false},
+		"incluse (inBundle)":     {common.Entry{Type: "npm", Source: "registry", Pattern: &emb, Flat: true}, false},
+		"sans adresse":           {common.Entry{Type: "npm", Source: "registry", Flat: true}, false},
 		"local":                  {common.Entry{Type: "npm", Source: "local", Flat: true}, false},
 	} {
 		if IsNpmByNpm(x.e) != x.want {
 			t.Errorf("%s: %v", name, !x.want)
+		}
+	}
+}
+
+func TestNpmURLCheck(t *testing.T) {
+	for u, ok := range map[string]bool{"https://github.com/a/b.tgz": true, "https://codeload.github.com:443/a": true,
+		"http://registry.npmjs.org/a/-/a-1.tgz": false, "https://u@h/a.tgz": false, "https://h:8443/a.tgz": false} {
+		if (NpmURLCheck(u) == nil) != ok {
+			t.Errorf("%s: %v", u, !ok)
 		}
 	}
 }

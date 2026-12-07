@@ -210,7 +210,11 @@ func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
 		}
 	}
 	if IsNpmByNpm(e) {
-		// package-lock: the real npm downloads (npm.go); here only the supplement rule above, unchanged
+		// package-lock: the real npm downloads (npm.go); here only the supplement rule above, unchanged, and the address check of
+		// closure's client without its hosts (decision « npm les télécharge »)
+		if err := NpmURLCheck(common.Val(e.URL)); err != nil {
+			return nil, err
+		}
 		return []common.Entry{e}, nil
 	}
 	if e.Source == "git" {
