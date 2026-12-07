@@ -327,6 +327,13 @@ principal() {
   attendu "L2-13 fermée : clôture égale à l'ouverte (différence)" "$(comm -3 "$W/ibd-b-fermee.txt" "$W/ibd-b-ouverte.txt" | wc -l)" 0
   attendu "L2-13 fermée : verrou = clôture ∪ F (différence)" "$(comm -3 "$W/verrou.nv" <(sort -u "$W/ibd-b-fermee.txt" "$W/F.txt") | wc -l)" 0
 
+  local p1=$R/debian12/verrou-deb-passage1.txt
+  if [ -s "$p1" ]; then
+    echo "comparaison au verrou du passage 1 (retirées < , ajoutées >) :"
+    diff "$p1" "$W/verrou-candidat.txt" | grep '^[<>]' | awk '{print "  " $1, $2, $3}' || true
+    mesure "L2-13b verrou face au passage 1 (lignes retirées, ajoutées, retirées hors F du passage 1)" \
+      "$(comm -23 <(sort "$p1") <(sort "$W/verrou-candidat.txt") | wc -l) $(comm -13 <(sort "$p1") <(sort "$W/verrou-candidat.txt") | wc -l) $(comm -23 <(sort "$p1") <(sort "$W/verrou-candidat.txt") | awk '{print $1}' | grep -cvE '^(pseudo|libpseudo|libsqlite3-0)$' || true)" "3 2 0"
+  fi
   echo "## 6. écriture"
   if [ "$KO" = 0 ]; then
     cp "$W/verrou-candidat.txt" "$V"
