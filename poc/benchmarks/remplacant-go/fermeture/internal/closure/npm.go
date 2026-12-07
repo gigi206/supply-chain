@@ -238,6 +238,19 @@ func NpmArgs(copyDir, tmp, registry string, t [3]string, legacy bool) []string {
 	return a
 }
 
+// npmOutput keeps npm's output stable for a refusal reason (closure.json, SBOM): without the line naming npm's dated log, and
+// with the working directory under .tmp-npm written <tmp>.
+func npmOutput(out, tmp string) string {
+	var r []string
+	for _, l := range strings.Split(out, "\n") {
+		if strings.Contains(l, "A complete log of this run can be found in") {
+			continue
+		}
+		r = append(r, strings.ReplaceAll(l, tmp, "<tmp>"))
+	}
+	return strings.Join(r, "\n")
+}
+
 // reNpmCode: the error code npm prints ("npm error code ERESOLVE").
 var reNpmCode = regexp.MustCompile(`(?m)^npm error code (\S+)`)
 
@@ -839,7 +852,7 @@ func (f *Closure) runNpm(src string, pk lockfiles.Package, tmp, node, cli string
 			}
 		}
 		if code != 0 {
-			return nil, common.Refuse("npm ci %v failed (code %d): %s", t, code, strings.TrimSpace(tail(out, 1500)))
+			return nil, common.Refuse("npm ci %v failed (code %d): %s", t, code, strings.TrimSpace(tail(npmOutput(out, tmp), 1500)))
 		}
 		removeAll(filepath.Join(cp.dir, "node_modules"))
 	}

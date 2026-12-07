@@ -154,6 +154,13 @@ func TestIsNpmByNpm(t *testing.T) {
 	}
 }
 
+func TestNpmOutput(t *testing.T) {
+	out := "npm error code E401\nnpm error at /o/.tmp-npm/0/src/x\nnpm error A complete log of this run can be found in: /o/.tmp-npm/0/cache/_logs/2026-x.log\n"
+	if g := npmOutput(out, "/o/.tmp-npm/0"); g != "npm error code E401\nnpm error at <tmp>/src/x\n" {
+		t.Errorf("%q", g)
+	}
+}
+
 func TestNpmURLCheck(t *testing.T) {
 	for u, ok := range map[string]bool{"https://github.com/a/b.tgz": true, "https://codeload.github.com:443/a": true,
 		"http://registry.npmjs.org/a/-/a-1.tgz": false, "https://u@h/a.tgz": false, "https://h:8443/a.tgz": false} {

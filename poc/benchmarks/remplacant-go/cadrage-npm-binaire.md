@@ -1321,3 +1321,26 @@ rejeu complet.
 | T6 `resolved` en `http://` | refus avant npm (« URL not https ») |
 | T7 entrée incluse | code 0 ; seule l'archive de `canari-bundle` est écrite |
 | T8 canaris (scripts, `.npmrc` du projet, sortie dans les sources) | code 0 par le mandataire ; aucun canari créé ; aucune connexion au port 9 ; le `.npmrc` du projet n'est jamais ouvert |
+
+## Mesures des témoins NB-T (passage 2 : 2026-12-07T20:08Z environ, `banc/npm_temoins.sh`, journal `resultats/npm-temoins-2.txt` ; passage 1 : `npm-temoins-1.txt`)
+
+Toutes les prédictions sont tenues aux deux passages. Seuls deux points ont changé entre les passages : le témoin T8, rendu
+explicite, et la raison d'un refus, nettoyée. Détail :
+
+| Témoin | Mesure |
+|---|---|
+| T1 | **conforme** : code 0 ; 2 réponses 200 avec l'en-tête juste ; 2 sur 2 égales à `nous/deps/npm` ; aucun canari dans la sortie, le journal ni les arguments des processus (`strace -s 4096`) ; aucun `.tmp-npm` restant |
+| T1b | **conforme** : code 5 ; 2 réponses 401 ; refus « E401 » ; aucun canari nulle part |
+| T2 | **conforme** : code 0 ; 2 archives par le mandataire ; 2 entrées `registry.yarnpkg.com` réécrites |
+| T3 | **conforme** : C3 passe après `EUSAGE` (`Missing: react@18.3.1`), C4 après `ERESOLVE`. Le désaccord hors pairs est refusé aux deux lancements (`EUSAGE`, `Missing: scheduler@0.23.2`) ; le lecteur ne l'avait pas refusé avant npm |
+| T4 | **conforme** : sans complément, refus « no digest in the lockfile » sans aucune demande ; complément juste, code 0 et 1 fichier `npm-url/` ; complément faux, refus par npm (2 demandes) |
+| T5 | **conforme** : refus « only npm 10 » |
+| T6 | **conforme** : refus « URL not https » avant npm, puis le paquet |
+| T7 | **conforme** : code 0, seule `npm/canari-bundle-1.0.0.tgz` est écrite |
+| T8 | **conforme** : code 0 ; aucun canari créé ; aucune connexion au port 9. npm lit les `userconfig` et `globalconfig` de closure. Il tente `<npm>/npmrc` et le `.npmrc` de ses `--prefix` (`.tmp-npm/0/work` et `.tmp-npm/0/src`), tous absents. Il ne tente jamais le `.npmrc` du projet |
+
+**Correction faite entre les passages** : la raison d'un refus par npm citait le journal daté de npm sous `.tmp-npm`.
+Elle n'est donc pas stable d'un lancement à l'autre (relevé du conseiller). La ligne du journal est retirée, et le dossier de
+travail s'écrit `<tmp>` (`npmOutput`, témoin unitaire). Au passage 2, `closure.json` ne contient plus `.tmp-npm`.
+
+**Branchement** : `npm_temoins.sh` est ajouté à `rejeu_final.sh`, après `konflux_mandataire.sh`. Relevé à 2026-12-07T20:07:59Z.

@@ -90,7 +90,7 @@ echo "T7 : code $r ; mandataire : $(depuis "$a") ; deps : $(cd "$W/T7.out/deps" 
 echo "== T8 (canaris, sortie dans les sources)"
 a=$(avant); r=$(facade T8 "$W/src-canaris" "$W/src-canaris/sortie" "HERMETO_NPM__PROXY_URL=$MAND" "HERMETO_NPM__PROXY_LOGIN=$LOGIN" "HERMETO_NPM__PROXY_PASSWORD=$MDP")
 echo "T8 : code $r ; mandataire : $(depuis "$a") ; canaris créés : [$(ls "$W/canaris" | tr '\n' ' ')] ; connexions au port 9 : $(grep -c 'htons(9)' "$W/T8.strace")"
-echo "  fichiers de réglages ouverts par npm (openat réussis) : $(grep -E 'openat\(.*npmrc' "$W/T8.strace" | grep -v ' = -1' | grep -oE '"[^"]*npmrc[^"]*"' | sed "s|$W/||" | sort | uniq -c | tr -s ' ' | tr '\n' ';')"
+echo "  réglages lus ou tentés par npm (openat en lecture de userconfig, globalconfig, *npmrc) : $(grep -E 'openat\(' "$W/T8.strace" | grep 'O_RDONLY' | grep -E '"[^"]*(userconfig|globalconfig|npmrc)"' | sed -E 's/^[0-9]+ //; s/, O_RDONLY[^)]*\)//' | sed "s|$W/||" | sort | uniq -c | tr -s ' ' | tr '\n' ';')"
 echo "  dont .npmrc du projet : $(grep -E "openat\(.*\"$W/src-canaris/\.npmrc\"" "$W/T8.strace" | grep -v -c ' = -1')"
 kill $S1; wait $S1 2>/dev/null
 

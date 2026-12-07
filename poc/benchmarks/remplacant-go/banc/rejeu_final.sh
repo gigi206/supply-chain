@@ -93,6 +93,9 @@ bash "$BANC/yarn_nom.sh" "$D/bin/closure" "$D/yarn/nom" 2>&1 | tee "$D/yarn-nom.
 bash "$BANC/konflux_generic.sh" "$D/bin-hermeto" "$D/konflux/generic" 2>&1 | tee "$D/konflux-generic.txt"
 bash "$BANC/konflux_temoins.sh" "$D/bin-hermeto" "$D/konflux/temoins" 2>&1 | tee "$D/konflux-temoins.txt"
 bash "$BANC/konflux_mandataire.sh" "$D/bin-hermeto" "$D/konflux/mandataire" 2>&1 | tee "$D/konflux-mandataire.txt"
+# npm par le vrai npm (cadrage-npm-binaire.md) : témoins NB-T sur le binaire (mandataire et identifiants canaris, yarnpkg, O3, https
+# sans integrity, version, http, inBundle, canaris .npmrc et scripts) ; port 18481 et 127.0.0.1:443 sous unshare -rn
+bash "$BANC/npm_temoins.sh" "$B" "$D/npm-temoins" 2>&1 | tee "$D/npm-temoins.txt" | grep -E '^T[0-9]
 bash "$BANC/chemins_file.sh" "$D/bin/closure" "$D/chemins-file" 2>&1 | tee "$D/chemins-file.txt"
 bash "$BANC/file_racine.sh" "$D/bin/closure" "$D/file-racine" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" 2>&1 | tee "$D/file-racine.txt"
 bash "$BANC/local_racine.sh" "$D/bin/closure" "$D/local-racine" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" 2>&1 | tee "$D/local-racine.txt"

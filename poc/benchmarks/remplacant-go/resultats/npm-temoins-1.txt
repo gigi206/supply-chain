@@ -1,0 +1,31 @@
+début 2026-12-07T20:05:59Z
+sources des témoins écrites
+== T1 (identifiants justes)
+T1 : code 0 ; mandataire :  2 200 (Authorization juste); ; 2 sur 2 égales à nous/deps/npm ; journal : 1 ligne(s) d'identifiants
+  canaris dans la sortie et le journal : aucun ; dans les arguments des processus : aucun
+  .tmp-npm restant : 0
+== T1b (mot de passe faux)
+T1b : code 5 ; mandataire :  2 401 (Authorization fausse); ; ERROR refused pkg:npm/fecha@4.2.2: npm: package pkg:npm/npm-with-aliased-deps@1.0.0 refused: npm ci [  ] failed (code 1): npm error code E401
+  canaris dans la sortie et le journal : aucun ; dans les arguments : aucun
+== T2 (registry.yarnpkg.com sous mandataire)
+T2 : code 0 ; mandataire :  2 200 (Authorization juste); ; 2 sur 2 égales à nous/deps/npm ; 2 registry.yarnpkg.com entries sent to the proxy
+== T7 (entrée incluse)
+T7 : code 0 ; mandataire :  1 200 (Authorization juste); ; deps : ./npm/canari-bundle-1.0.0.tgz  ; 
+== T8 (canaris, sortie dans les sources)
+T8 : code 0 ; mandataire :  2 200 (Authorization juste); ; canaris créés : [] ; connexions au port 9 : 0
+  fichiers de réglages ouverts par npm (openat réussis) : 
+  dont .npmrc du projet : 0
+== T3 (O3, vrai registre)
+T3 C3 : code 0 ; relance : 1 ; failed with EUSAGE without --legacy-peer-deps (Missing: react@18.3.1 from lock file) ; 4 files, 1114818 bytes, 5 components, 6 edges, 0 refused
+T3 C4 : code 0 ; relance : 1 ; failed with ERESOLVE without --legacy-peer-deps () ; 6 files, 1192179 bytes, 7 components, 10 edges, 0 refused
+T3 desaccord : code 2 ; relance : 1 ; failed with EUSAGE without --legacy-peer-deps (Missing: scheduler@0.23.2 from lock file) ; npm error A complete log of this run can be found in: ~/.cache/supply-chain-argo-l3/remplacant-go/npm-temoins-1/T3-desaccord.out/.tmp-npm/0/cache/_logs
+npm error `npm ci` can only install packages when your package.json and package-lock.json or npm-shrinkwrap.json are 
+== T4 (https sans integrity, 127.0.0.1:443 sous unshare -rn)
+T4 sans : code 2 ; demandes au serveur : 0 ; npm-url : 0 ; refus : 2 | no digest in the lockfile
+T4 juste : code 0 ; demandes au serveur : 1 ; npm-url : 1 ; refus : 0 | 
+T4 faux : code 2 ; demandes au serveur : 2 ; npm-url : 0 ; refus : 2 | npm: package pkg:npm/t-https@1.0.0 refused: npm ci [  ] failed (code 1): rne/fecha-4.2.3.tgz (sha256-6ZbykUme9BkOR9KW4tlYmH89vHvkl/Vqq7Y8OmKc2rY=) seems to be c
+== T5 (refus de version)
+T5 : code 2 ; 3 refus | ['npm: package pkg:npm/npm-with-aliased-deps@1.0.0 refused: npm: version "9.9.9", only npm 10 is admitted (measured: 10.9.']
+== T6 (resolved en http://)
+T6 : code 2 ; 3 refus | ['another entry of the package-lock is refused, npm did not run', 'npm: URL not https on port 443: http://registry.npmjs.org/fecha/-/fecha-4.2.3.tgz', 'npm: package pkg:npm/npm-with-aliased-deps@1.0.0 refused: another entry of the package-lock is refused, npm di']
+fin 2026-12-07T20:06:20Z
