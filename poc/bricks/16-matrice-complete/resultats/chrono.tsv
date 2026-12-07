@@ -68,3 +68,4 @@
 16 réponses consignées	2026-12-07T08:33:32Z	d12-cadrage.md, README, docs/03 ligne 41 ; Loki non posé (D13 a en vigueur)
 16 accord du disque : réponse du propriétaire	2026-12-07T08:40:55Z	« Accord du disque (Reco.) », heure du message dans le journal de la session, tronquée à la seconde ; préparation à sec
 16 agrandissement : prédictions écrites	2026-12-07T08:45:12Z	ag-predictions.md à sec (lectures locales de l'hôte : df, stat ; direction relue par le conseiller avant l'écriture) ; p1-marge-0712.md corrigé (pool déclaré sur / de l'hôte, recalcul)
+16 agrandissement : prédictions retouchées	2026-12-07T08:47:51Z	après la relecture du conseiller (après 009eb75c) : début des partitions lu dans sysfs, growpart --dry-run après blockresize, états intermédiaires, Loki sans filtre unite, 50G en option, vol-info retiré, aucun autre attendu de 30G

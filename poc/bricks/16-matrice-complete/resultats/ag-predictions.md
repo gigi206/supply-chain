@@ -54,45 +54,50 @@ Hôte : `virsh -c qemu:///system`, sans sudo de l'hôte, comme le 20/11. VM : ss
 1. `date -u` sur l'hôte.
 2. `virsh domstate sc-stockage`.
 3. `virsh domblkinfo sc-stockage vda` (capacité, allocation).
-4. `virsh vol-info --pool supply-chain-poc sc-stockage.qcow2`.
-5. `df -B1` sur le chemin du pool.
-6. ssh :
+4. `df -B1` sur le chemin du pool, et `stat` du volume `sc-stockage.qcow2` (lectures locales, comme ci-dessus ; `virsh vol-info` n'apporterait rien de plus).
+5. ssh :
    - `date -u` ;
    - `sudo -n true` ;
    - `lsblk -b -n -o NAME,SIZE,TYPE /dev/vda` ;
+   - `cat` de `/sys/block/vda/vda*/start` et `/sys/block/vda/vda*/size` (début et taille de chaque partition, en secteurs) ;
    - `findmnt -no SOURCE,FSTYPE /` ;
    - `df -B1 --output=size,used,avail /` ;
    - `command -v growpart resize2fs` ;
    - `systemctl list-units --type=service --state=running --no-legend --plain` (noms seulement) ;
    - `systemctl is-active disque-metriques.timer`.
-7. `crane catalog` de Zot, en lecture anonyme (nombre de dépôts).
+6. `crane catalog` de Zot, en lecture anonyme (nombre de dépôts).
 
 **Conditions de passage**, écrites ici. Si l'une manque, `agrandir` ne part pas, et l'étape s'arrête avec un compte rendu :
 
 - la VM tourne ;
 - la capacité de `vda` vaut 32 212 254 720 octets ;
 - `/` est `/dev/vda1`, en ext4 ;
-- `vda1` est la dernière partition du disque, celle qui finit le plus loin : lu dans `lsblk`, à confirmer par `growpart --dry-run`, qui n'écrit rien ;
+- `vda1` est la dernière partition du disque : début plus taille le plus grand, lu dans `/sys/block/vda/vda*/` ;
 - `growpart` et `resize2fs` sont présents ;
 - `sudo -n` est accepté ;
-- l'hôte a au moins **13,3 Go** libres, ce que `sc-stockage` peut allouer d'ici son alerte après agrandissement.
+- l'hôte a au moins **13,3 Go** libres, ce que `sc-stockage` peut allouer d'ici son alerte après agrandissement à 40G (pour 50G : 0,8 × environ 52,6 Go − 20,35, soit environ **21,8 Go**).
 
 **Étape `agrandir`** :
 
 1. `date -u`.
-2. `virsh blockresize sc-stockage vda 40G`.
+2. `virsh blockresize sc-stockage vda <taille choisie>` (40G ou 50G).
 3. ssh :
    - `sudo -n growpart --dry-run /dev/vda 1` ;
    - `sudo -n growpart /dev/vda 1` ;
    - `sudo -n resize2fs /dev/vda1` ;
    - `date -u`.
 
-   Le code de chaque commande est relevé sans que `errexit` l'emporte : c'est le piège du script du 20/11, où `echo rc $?` n'était jamais atteint si `blockresize` échouait.
+   Le code de chaque commande est relevé sans que `errexit` l'emporte : c'est le piège du script du 20/11, où `echo rc $?` n'était jamais atteint si `blockresize` échouait. `growpart --dry-run` ne se lance qu'**après** `blockresize` : avant, il n'aurait rien à agrandir.
+
+   **États intermédiaires** : dans chacun, le script s'arrête et écrit son compte rendu. **Aucune reprise sans le propriétaire.**
+   - `blockresize` échoue : rien n'a changé.
+   - `blockresize` passe, mais le passage à sec de `growpart` n'est pas conforme (autre partition, « NOCHANGE », code non nul) : le disque est agrandi, la partition non.
+   - `growpart` passe, mais `resize2fs` échoue : la partition est agrandie, le système de fichiers non.
 
 **Étape `apres`** : les mêmes lectures qu'`avant`, puis, **quelques minutes plus tard** (délai d'ingestion), deux lectures par le mandataire de Grafana, en comptes seulement :
 
 - Prometheus : `disque_utilise_ratio` de `sc-stockage`, avant et après le geste ;
-- Loki : nombre de lignes de `{noeud="sc-stockage", source="journal", unite="sudo"}` qui contiennent `growpart` et `resize2fs`.
+- Loki : nombre de lignes de `{noeud="sc-stockage", source="journal"}` qui contiennent `growpart`, puis `resize2fs`. Il n'y a pas de filtre `unite` : dans `journal.alloy`, `unite` ne prend l'identifiant syslog que si l'unité systemd est vide, et les commandes lancées par ssh portent une unité `session-N.scope` (relevé de la 19b, `l1-releve.log`, lignes 20 à 47).
 
 **Pas d'étape `retour`** : un système de fichiers ext4 ne se réduit pas à chaud. L'agrandissement ne se défait pas sans arrêt de la VM. **Aucune sauvegarde n'est proposée** (perte de données acceptable en démonstration).
 
@@ -100,15 +105,15 @@ Hôte : `virsh -c qemu:///system`, sans sudo de l'hôte, comme le 20/11. VM : ss
 
 | N° | Prédiction | Confiance |
 |---|---|---|
-| AG-1 | `blockresize` rend 0 ; la capacité de `vda` vaut 42 949 672 960 octets (40 × 2³⁰) | haute |
+| AG-1 | `blockresize` rend 0 ; la capacité de `vda` vaut 42 949 672 960 octets (40 × 2³⁰) ; à 50G, 53 687 091 200 | haute |
 | AG-2 | `growpart` rend 0, avec « CHANGED: partition=1 » ; le passage à sec qui le précède annonce le même changement | haute si `avant` est conforme |
 | AG-3 | `resize2fs` agrandit en ligne (« on-line resizing required ») et rend 0 | haute |
-| AG-4 | La taille de `/` passe d'environ 30 033 à environ **40 113 Mio** (gain du 20/11 : 10 080 Mio). L'utilisé ne bouge que des écritures du moment | haute (moyenne sur le chiffre exact) |
+| AG-4 | La taille de `/` passe d'environ 30 033 à environ **40 113 Mio** (gain du 20/11 : 10 080 Mio par pas de 10 Gio ; à 50G, environ 50 193 Mio). L'utilisé ne bouge que des écritures du moment | haute (moyenne sur le chiffre exact) |
 | AG-5 | Le ratio d'après vaut l'utilisé lu par `avant`, divisé par la taille d'après. Il passe sous 0,5 si l'utilisé reste sous environ 21 Go ; il valait environ 19,3 Go au relevé de R | haute pour la formule |
 | AG-6 | La liste des services actifs et le nombre de dépôts de Zot sont **égaux** avant et après, sans compte fixe | haute |
 | AG-7 | L'allocation du qcow2 sur l'hôte ne grandit pas au geste lui-même : le format est fin | moyenne (métadonnées du qcow2) |
 | AG-8 | Dans Grafana, quelques minutes après : `disque_utilise_ratio` de `sc-stockage` baisse d'un coup, à la valeur d'AG-5 (minuteur `disque-metriques`, une minute) | haute |
-| AG-9 | Dans Loki : au moins une ligne `sudo` pour `growpart` et une pour `resize2fs` (journal de la VM collecté par Alloy, `journal.alloy`) | moyenne (format des lignes de sudo non relu) |
+| AG-9 | Dans Loki, sur le journal de `sc-stockage` : au moins une ligne qui contient `growpart` et une qui contient `resize2fs` (journal de la VM collecté par Alloy, `journal.alloy`) | moyenne (format et unité des lignes de sudo non relus) |
 | AG-10 | **Limite** : le geste `virsh` de l'hôte ne laisse aucune trace dans Grafana, puisque l'hôte n'est pas collecté. Il n'est consigné que par le journal du script | haute |
 
 ## Question 2 du même envoi : `vm.sh`
@@ -116,11 +121,20 @@ Hôte : `virsh -c qemu:///system`, sans sudo de l'hôte, comme le 20/11. VM : ss
 Le 20/11, `vm.sh` n'avait pas été modifié tout de suite, puis il est passé à 30G (dossier 3 de la 05, [`dossiers-decision.md`](../../05-rpm-mock/resultats/dossiers-decision.md), ligne 142).
 
 - **Option recommandée** : `TAILLE[sc-stockage]=40G` dans `vm.sh`, ligne 25, dans le commit qui consigne le passage, avec son commentaire daté.
+- **La valeur suit la taille choisie** (40G ou 50G).
 - **Prix d'un refus** : un rejeu de zéro recrée `sc-stockage` à 30G, et la marge redevient celle d'avant.
+- **Aucun autre attendu de 30G** : `git grep` de `30G`, `32212254720` et `31491104768` sur `poc`, hors journaux et hors `resultats/`, ne trouve que `vm.sh` (ligne 25) et le README de la 05 (historique).
 - **Aucun banc** : `vm.sh creer` ne crée de disque qu'au rejeu, et aucun banc de `vm.sh creer` n'est joué.
 
 ## Accord demandé
 
-Une seule question de geste, avec la liste ci-dessus : `virsh` (`domstate`, `domblkinfo`, `vol-info`, `blockresize`), ssh sur `sc-stockage` (lectures, `sudo -n` pour `growpart` et `resize2fs`), `crane catalog` anonyme, et deux lectures par le mandataire de Grafana. La taille est de 40G.
+Un seul envoi, deux questions.
 
-Plus la question sur `vm.sh`.
+1. **Lancement, avec la taille** : 40G (recommandé) ou 50G. Les gestes sont listés ci-dessus :
+   - `virsh` : `domstate`, `domblkinfo`, `blockresize` ;
+   - ssh sur `sc-stockage` : lectures, `sudo -n` pour `growpart` et `resize2fs` ;
+   - `crane catalog` anonyme ;
+   - deux lectures par le mandataire de Grafana.
+
+   Chaque option nomme son surengagement de l'hôte au pire, et rappelle que **l'hôte n'est pas surveillé**.
+2. **`vm.sh`** à la même taille, ou non.
