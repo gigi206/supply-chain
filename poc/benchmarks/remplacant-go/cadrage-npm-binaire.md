@@ -267,3 +267,61 @@ Les deux voies rendent les octets de Hermeto. DN2 « remettre la forme » est do
 **Incident de procédure** : au commit `5fd9529f`, cette section n'a pas été écrite. Un `cd` relatif a échoué, et la
 commande chaînée par `&&` qui l'ajoutait n'a pas tourné. Le commit ne contient que le journal, et son message annonce des
 verdicts absents du cadrage. Ce commit-ci les ajoute.
+
+## Relecture du conseiller après NB-C, NB-G et NB-R (relevé `date -u` : 2026-12-07T15:26:40Z), avant les mesures suivantes
+
+### Corrections : trois phrases données comme des faits, qui n'ont pas été mesurées (N)
+
+- « `npm cache add` ne contrôle rien contre le verrou » : c'est une inférence. N.
+- « sous (a), npm contrôle aussi » : c'est une inférence. N.
+- La moitié `EINTEGRITY` de la prédiction NB-C n'a pas tourné. La ligne NB-C n'est conforme que pour le code et les comptes.
+
+NB-B tranchera les trois, sur les deux commandes.
+
+### Comptes de `node_modules` expliqués (lecture du journal, `node_modules/.package-lock.json` face au verrou)
+
+- **npm-cache** : 26 chemins absents, soit 21 de plateforme et 5 autres.
+- **npm-setup-node** : 29 chemins absents, soit 21 de plateforme et 8 autres.
+
+Les autres sont `@emnapi/core`, `@emnapi/runtime`, `@emnapi/wasi-threads`, `@napi-rs/wasm-runtime` et `@tybys/wasm-util`.
+Tous sont `optional`, et ce sont les dépendances du paquet `@unrs/resolver-binding-wasm32-wasi`, qui a été sauté.
+- **Ils sont au cache**, puisque ce dernier ne manque que les 21 couples de plateforme. npm les a donc téléchargés, puis ne
+  les a pas extraits.
+- **Règle pour closure sous (a)** : une absence admise ne peut pas être « ce que `node_modules` n'a pas ». Elle ne peut être
+  que « ce que le cache n'a pas », borné aux entrées de plateforme. La stabilité de ce compte d'un passage à l'autre est à
+  mesurer (NB-C3).
+
+### Forcer une plateforme (lecture de npm 10.9.4, avant mesure)
+
+- `cpu`, `os` et `libc` sont des réglages à **une seule valeur** (`definitions.js`:451, 1127, 1392). Ils remplacent la
+  plateforme de l'hôte.
+- Le contrôle a lieu à l'extraction, pour les seuls nœuds optionnels. Une erreur de plateforme y est ignorée, et le nœud
+  est retiré (`arborist/lib/arborist/reify.js`:702-723, `npm-install-checks/lib/index.js`:30-41).
+- **Aucun réglage ne fait prendre toutes les plateformes en un passage.** La variante (a') demande un `npm ci` par couple
+  `os` et `cpu` du verrou : 18 couples pour npm-cache.
+- **Coût de (a), en plus du SBOM** : la fermeture dépendrait de l'hôte du prefetch.
+  `@unrs/resolver-binding-linux-arm64-gnu` en est absent, donc une construction sur arm64 ne le trouverait pas.
+
+### Ce que (b) laisse à closure
+
+closure choisit les entrées et les URL, et npm ne fait que le transfert HTTP et le cache. Que cela tienne la règle « je ne
+veux en aucun cas me substituer au binaire d'origine » est à trancher par le propriétaire, et sera dit dans la question DN1.
+Sous un mandataire, que `--registry` et `replace-registry-host` s'appliquent à une spec en URL complète n'est pas lu (N).
+NB-M et NB-X seront mesurés pour (a) **et** pour (b).
+
+### Ordre des mesures suivantes
+
+1. Ce qui départage les deux commandes, sur (a) et (b) : NB-C3, NB-C4, NB-B, NB-M, NB-X.
+2. **Puis la question DN1.**
+3. NB-P, NB-E, NB-K, NB-A, NB-H et NB-D valent pour les deux.
+4. NB-S, NB-S3, NB-S4 et la copie des espaces de travail ne valent que pour (a). Elles ne seront mesurées que si (a) est
+   retenu.
+
+Le banc lance désormais `node <npm>/bin/npm-cli.js` directement, ce que lancera closure.
+
+### Prédictions NB-C3 et NB-C4 (`banc/npm_repete.sh`, avant lancement)
+
+| N° | Prédiction |
+|---|---|
+| NB-C3 | `npm ci` sur npm-cache, trois passages à cache neuf : 563 archives à chaque fois, et le **même ensemble**. La seule exécution est node : plus de bash, de `basename` ni de `dirname` |
+| NB-C4 | un `npm ci --os <os> --cpu <cpu>` par couple du verrou de npm-cache (18), avec un seul cache partagé : l'union fait **584**. Les 23 entrées de plateforme y sont toutes. Chaque passage fait code 0 |
