@@ -4,7 +4,8 @@
 # (HERMETO_YARN__PROXY_URL), autorité par SSL_CERT_FILE (closure et yarn, décision « Magasin système »).
 #   B8 : mandataire sans altération : code 0, zips égaux à ceux de Hermeto ;
 #   B6 : archive conditionnelle altérée servie à tous : refus par le complément, aucun bom.json ;
-#   B7 : archive conditionnelle altérée servie à yarn seul (User-Agent), l'archive d'origine au client de closure : seule la
+#   B7 : archive conditionnelle altérée servie à tout client sauf celui de closure (User-Agent « closure »), l'archive d'origine
+#        à ce dernier : seule la
 #        comparaison archive-zip peut refuser ;
 #   YP4 : façade nouvelle, sortie sous un parent piégé (.yarnrc.yml à yarnPath et plugins canaris), vrai registre : aucun canari.
 # Usage : bash yarn_temoins.sh <exécutable hermeto de la façade> <dossier de travail neuf>

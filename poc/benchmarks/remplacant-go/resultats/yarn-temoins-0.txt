@@ -1,0 +1,7 @@
+archive altérée : package/LICENSE
+B8 : code 0 ; bom.json : oui ; demandes de yarn 0, de closure 622 ; remplacées 0 ; 
+   B8 zips : 622, empreinte de la liste 7930080e1cfaf9a0, Hermeto 7930080e1cfaf9a0 ; yarn cache: 619 zips equal to yarn.lock, 3 conditional checked against the supplement
+B6 : code 5 ; bom.json : non ; demandes de yarn 0, de closure 622 ; remplacées 2 ; ERROR refused pkg:npm/traefik-proxy-dashboard@0.1.0: yarn: lightningcss-linux-x64-gnu-npm-1.33.0-222ef84ed1-10c0.zip: the archive differs from the supplement
+B7 : code 0 ; bom.json : oui ; demandes de yarn 0, de closure 622 ; remplacées 0 ; 
+== YP4 : façade, sortie sous un parent piégé, vrai registre
+YP4 : code 0 ; canaris [] ; zips 622 ; yarn cache: 619 zips equal to yarn.lock, 3 conditional checked against the supplement

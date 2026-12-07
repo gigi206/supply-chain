@@ -646,3 +646,18 @@ Le premier passage de `yarn_projet.sh` (`resultats/yarn-projet-0.txt`) avait un 
 | B6 | Archive de `lightningcss-linux-x64-gnu` altérée pour tous : refus « the archive differs from the supplement », aucun `bom.json` |
 | B7 | Même archive altérée pour yarn seul : refus par la comparaison (« LICENSE: content differs … »), aucun `bom.json` |
 | YP4 | Façade nouvelle, sortie sous un parent piégé, vrai registre : code 0, aucun canari, 622 zips |
+
+### Mesure des témoins par la façade (2026-12-07T12:19:44Z à 12:20:44Z, `banc/yarn_temoins.sh`, journal `resultats/yarn-temoins-1.txt`)
+
+**Premier passage invalide** (12:18:10Z, `resultats/yarn-temoins-0.txt`). Le registre de banc reconnaissait yarn à un
+`User-Agent` commençant par `yarn/`. Mais yarn 4.18.0 envoie celui de sa bibliothèque HTTP,
+`got (https://github.com/sindresorhus/got)`, relevé au journal sur 619 demandes. Le client de closure envoie `closure`
+(`network.go`:113), sur 3 demandes. B7 n'avait donc rien remplacé et passait (code 0). Le registre de banc sert désormais
+l'archive altérée à tout client sauf `closure`, et le passage a été refait en entier.
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| B8 | code 0, 622 zips égaux à Hermeto, 619 demandes de yarn et 3 de closure | conforme : code 0, liste des 622 empreintes identique à celle de Hermeto (`7930080e…`), 619 et 3 demandes |
+| B6 | refus « the archive differs from the supplement », aucun `bom.json` | conforme : code 5, « refused pkg:npm/traefik-proxy-dashboard@0.1.0: yarn: lightningcss-linux-x64-gnu-npm-1.33.0-…zip: the archive differs from the supplement » |
+| B7 | refus par la comparaison seule, aucun `bom.json` | conforme : code 5, « … LICENSE: content differs between the archive and the zip ». Une seule archive remplacée, celle servie à yarn |
+| YP4 | façade nouvelle sous un parent piégé : code 0, aucun canari | conforme : code 0, aucun canari, 622 zips |
