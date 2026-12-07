@@ -88,7 +88,7 @@ gomod est clos depuis le 07/12. La référence est Hermeto 0.64.0 : ses sources 
 5. **Recontrôle après yarn** : chaque zip de `deps/yarn/cache` contre `yarn.lock`, inchangé pour les 619. Pour les zips
    conditionnels, la règle dépend de DY2.
 6. **Autorité de certification** (mandataire de banc, et TLS d'entreprise en général) : comment yarn 4.18 sous node 22.22
-   prend une autorité donnée (`caFilePath` du `.yarnrc.yml`, `NODE_EXTRA_CA_CERTS`, ou `NODE_USE_SYSTEM_CA=1` avec
+   prend une autorité donnée (`httpsCaFilePath` du `.yarnrc.yml`, nommée à tort `caFilePath` au premier jet, `NODE_EXTRA_CA_CERTS`, ou `NODE_USE_SYSTEM_CA=1` avec
    `SSL_CERT_FILE`) n'est pas mesuré. Ce sera mesuré **avant le code** (YR-A ci-dessous), pas laissé en reste comme pour
    gomod.
 7. **`--cache`** (`CLOSURE_CACHE`) : pas lu pour yarn 2+, puisque yarn télécharge. C'est la même règle que gomod (choix
@@ -243,3 +243,44 @@ Ce dernier point viendra avec YR1.
   `banc/yarn_conditionnels.py` laisserait passer un nom en double, et il ne sert pas de modèle au code.
 - **Prix concret** : les 3 paquets sont des **liaisons natives** (rolldown, unrs-resolver, lightningcss), c'est-à-dire du
   code machine chargé par node pendant la construction.
+
+## Décisions du propriétaire (relevé `date -u` juste après les réponses : 2026-12-07T11:19:59Z)
+
+- **DY1** : « Comme gomod (Recommandé) ». yarn télécharge aussi dans `closure fetch`. Pour yarn 2+, la fermeture devient
+  `deps/yarn/cache`, et `yarn-traefik` est comparé à la sortie de Hermeto. Le prix accepté est celui de la question :
+  - `closure.json` et les empreintes du SBOM passent au sha512 des zips ;
+  - les 42 composants des autres architectures restent dans le SBOM sans fichier ni preuve ;
+  - `closure env` doit servir yarn 2+.
+- **DY2** : « Complément (Recommandé) ». Le complément reste exigé pour les entrées conditionnelles. closure retélécharge
+  les archives des zips conditionnels écrits par yarn, les contrôle contre le complément et compare leur contenu au zip. Tout
+  ce qui ne se lit pas fait refuser.
+- **Encore à valider avant le code** (choix de session, après YR-A à YR-E) :
+  - le registre fixé ;
+  - `--cache` non lu ;
+  - la liste d'hôtes contournée ;
+  - le sort des 3 archives retéléchargées, absentes de la sortie et prouvées dans `closure.json` ;
+  - la voie d'autorité retenue par YR-A.
+
+**Correction** : la clé d'autorité de yarn 4.18 est `httpsCaFilePath`, pas `caFilePath` (lu dans le `yarn.js` du banc :
+« Path to file containing one or multiple Certificate Authority signing certificates »). Le binaire node 22.22.0 contient les
+chaînes `NODE_USE_SYSTEM_CA`, `use-system-ca` et `NODE_EXTRA_CA_CERTS`.
+
+## Prédictions des mesures avant le code (écrites avant toute mesure)
+
+Banc : yarn 4.18.0 seul, avec les réglages de `runYarn`, sur une copie de Traefik `webui`. Le registre de banc est en https
+sur `127.0.0.1`, avec une autorité de banc créée pour l'occasion, et sert le `deps/npm` déjà vérifié de
+`fermetures/reel/yarn-traefik/nous` (lecture seule). Le vrai registre n'est joint que pour YR-B et YR-E.
+
+| N° | Prédiction |
+|---|---|
+| YR-A0 | Sans aucune autorité donnée : yarn échoue sur une erreur de certificat, et aucun zip n'est écrit |
+| YR-A1 | `httpsCaFilePath` dans le `.yarnrc.yml` de la copie : install code 0, 622 zips |
+| YR-A2 | `NODE_EXTRA_CA_CERTS` : install code 0 |
+| YR-A3 | `NODE_USE_SYSTEM_CA=1` avec `SSL_CERT_FILE` : code 0. C'est la prédiction la moins sûre, car l'effet de `SSL_CERT_FILE` sur le magasin système de node n'est pas lu |
+| YR-B | Vrai registre, sans mandataire : les seuls noms résolus sont `registry.yarnpkg.com`, et les seules connexions hors boucle locale vont sur le port 443 de ses adresses. corepack ne joint rien. 622 zips, égaux à ceux de Hermeto (noms et octets) |
+| YR-C | Le registre de banc renvoie une archive par une redirection 302 vers un autre port de `127.0.0.1`, hors de son préfixe : yarn suit la redirection, et l'install passe |
+| YR-D1 | Archive altérée pour une entrée **avec** somme (`react-icons`) : yarn refuse (YN0018), code non nul |
+| YR-D2 | Archive altérée pour une entrée **conditionnelle** (`lightningcss-linux-x64-gnu`, un fichier changé, archive refaite) : yarn l'accepte, code 0. Le zip diffère de celui de Hermeto, et la comparaison de DY2 le verrait (`banc/yarn_conditionnels.py` adapté au zip de la mesure) |
+| YR-E1 | `enableHardenedMode: true` dans le projet, vrai registre : yarn demande aussi les métadonnées des paquets (`/<nom>`), et l'install passe. Sur le registre de banc, qui ne sert que des archives, elle échoue |
+| YR-E2 | `supportedArchitectures` élargi à `darwin` : yarn met en cache plus de zips conditionnels que 3 |
+| YR-E3 | `packageExtensions` qui ajoute une dépendance : refus sous `--immutable` (le verrou devrait changer, YN0028) |
