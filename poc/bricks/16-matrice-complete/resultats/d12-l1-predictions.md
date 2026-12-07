@@ -87,3 +87,26 @@ Journal : [`d12-l1-passage1.log`](d12-l1-passage1.log), 29 cas, 1 écart.
 - **Défaut du script** : la liste n'a pas été écrite, parce que le script exigeait 0 écart. Les prédictions (section « Ce qui en sortira ») ne l'écrivent qu'à la condition de L1-5 et L1-7, et l'en-tête du script ajoute L1-9. La condition est ramenée à ces trois points ; L1-10 ne bloque plus. Dossier `16/l1` effacé, aucune trace ailleurs.
 
 **Attendu du passage 2** (écrit avant son lancement, après la relecture du conseiller de `e3c2aac2`) : reprise de la même commande sous le même accord ; **code 1**, un seul écart (L1-10 à 141) ; liste écrite avec 141 lignes. Contrôles ad hoc ensuite : triplets égaux à ceux du passage 1, chemins sous `pool/main/` en `.deb`, somme des tailles, surplus de bookworm expliqué par les noms.
+
+## Passage 2 (2026-12-07T10:50:01Z à 10:50:09Z, code 1) : conforme à l'attendu
+
+Journal : [`d12-l1.log`](d12-l1.log), 29 cas, 1 écart (L1-10 à 141), comme attendu. Le témoin tient de nouveau (122 = 122).
+
+**Liste écrite** : [`debian12/chroot-bookworm.txt`](../debian12/chroot-bookworm.txt), 141 lignes, sha256 `d49db0fb…` (lu dans le journal).
+
+**Contrôles ad hoc** (commandes locales, 10:50:14Z et 10:50:30Z, non archivées en journal) :
+
+- **Déterminisme** : les 141 triplets (nom, version, architecture) sont égaux à ceux du passage 1.
+- **Chemins** : les 141 lignes sont sous `pool/main/` et finissent en `.deb` (condition de `prefetch-deb`, ligne 82).
+- **Poids** : 107 207 816 octets pour le miroir bookworm du chroot. C'est le premier chiffre lu, utile aux prédictions de B.
+- **L'écart L1-10, expliqué par les noms** (122 pour trixie, 141 pour bookworm, 95 communs ; 46 noms propres à bookworm, 27 à trixie) :
+  - **`/usr` fusionné** : `usrmerge`, `libfile-find-rule-perl`, `libnumber-compare-perl`, `libtext-glob-perl`, soit 4 paquets (choix « Sans crochet ») ;
+  - **vérification des signatures** : `gpgv`, `libgcrypt20` et `libgpg-error0` dans bookworm, à la place de `sqv` dans trixie ;
+  - **bibliothèques de bookworm sans équivalent dans le chroot trixie** : la pile Kerberos et RPC (`libtirpc*`, `libnsl*`, `libkrb5-3`, `libgssapi-krb5-2`, `libk5crypto3`, `libkrb5support0`, `libkeyutils1`, `libcom-err2`) ; la pile GnuTLS (`libgnutls30`, `libnettle8`, `libhogweed6`, `libp11-kit0`, `libtasn1-6`, `libidn2-0`, `libunistring2`) ; `adduser`, `login`, `passwd`, `libsemanage*`, `libsepol2`, `util-linux-extra`, `libffi8` ;
+  - **dans l'autre sens**, trixie découpe GCC 14 par triplet d'architecture (`*-x86-64-linux-gnu`, 7 noms) et renomme ses bibliothèques en `t64`.
+  - Ces regroupements sont lus dans les noms. **Les chaînes de dépendance qui les tirent ne sont pas lues**, sauf celle d'`usrmerge`, lue dans l'index.
+- **L'écart reste un écart** : la borne de L1-10 n'est pas corrigée.
+
+**Limite** : le témoin égal vaut pour trixie. Pour bookworm, `usrmerge` reste non exercé dans un vrai passage, et le contrôle qui fait foi est celui du jalon B : liste égale au `dpkg/status` du chroot bâti.
+
+**Relectures** : le conseiller a relu les prédictions et le script après `71b97e83`. Les retouches de `dd7d5453` n'ont pas été relues avant le passage 1, mais celle de l'architecture y a été confirmée (ligne `Inst` de `libc6` terminée par ` []`). Le correctif `e3c2aac2` a été relu ; la consignation de ces résultats ne l'est pas.

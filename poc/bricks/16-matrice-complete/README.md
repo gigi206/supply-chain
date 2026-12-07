@@ -174,3 +174,13 @@ Sur le « continue » de 2026-12-07T10:13:21Z : [dessin](resultats/d12-dessin.md
 - **Deux questions indépendantes** : l'origine des listes (résolution hors ligne ou build en réseau) et le rangement des produits (mêmes dépôts ou nouveaux). Recommandations : A1 (hors ligne) et B2 (nouveaux dépôts, un produit par cible). Le rangement vaudra précédent pour les trois autres cibles.
 - **Réponses** (2026-12-07T10:32:58Z) : « Hors ligne (Reco.) » et « Nouveaux dépôts (Reco.) », préparation à sec seulement.
 - **Avant T** : la question du verdict du doc 04 pour bookworm (`oldstable`) et nodejs 18.
+
+## L1 : liste du chroot bookworm, faite le 07/12/2026
+
+Accords « Sans crochet (usrmerge) » (10:39:02Z) et « Relire puis lancer » (10:42:25Z). [Prédictions et résultats](resultats/d12-l1-predictions.md) ; script [`d12-l1.sh`](d12-l1.sh). Simulation par mmdebstrap de la graine, sur l'hôte, sans réseau ni sudo.
+
+- **Témoin tenu** : la simulation de trixie donne exactement les 122 paquets du vrai chroot de `627a3614`.
+- **Liste écrite** : [`debian12/chroot-bookworm.txt`](debian12/chroot-bookworm.txt), 141 paquets, 107 207 816 octets.
+- **Écart L1-10** : 141 au lieu de 140 au plus, prévu par extrapolation. Il s'explique par les noms (`usrmerge`, `gpgv`, piles Kerberos et GnuTLS) et n'est pas corrigé.
+- **Passage 1** : liste non écrite, à cause d'un défaut de condition du script, corrigé avant le passage 2.
+- **Suite** : question du verdict du doc 04 pour bookworm et nodejs 18, avant T.
