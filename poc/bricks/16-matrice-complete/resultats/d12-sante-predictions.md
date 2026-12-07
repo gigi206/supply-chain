@@ -95,3 +95,29 @@ Commandes locales : `gpgv` avec `--homedir` et `--keyring` explicites sous `~/.c
 Script [`d12-sante.sh`](../d12-sante.sh) écrit après l'accord (`f4fad29d`), relu par le conseiller après `f4fad29d`, retouché : deux étapes (`reseau`, seule à faire des requêtes ; `lecture`, hors réseau et rejouable), listes de S2 lues comme des motifs, cas « non établie », strophe unique pour S2 et S3, statuts `EXPKEYSIG`, `REVKEYSIG` et `EXPSIG` comptés. Retouches non relues.
 
 Écart avec la question : le dossier `16/sante/` est **gardé jusqu'aux questions de verdict**, puis effacé (la question disait « effacé après ») ; P7 sera jugée à l'effacement.
+
+## Résultat (2026-12-07)
+
+Étape `reseau` : 11:12:51Z à 11:12:53Z, code 0, 16 cas, 0 écart ([journal](d12-sante-reseau.log)). Étape `lecture` : 11:12:57Z à 11:13:01Z, code 0 ([journal](d12-sante-lecture.log)).
+
+| # | Résultat | Mesure |
+|---|---|---|
+| P1 | **tenue** | S1 signé par deux clés de la graine : `bookworm-security` (`05AB9034…`) et `bullseye-security` (`AC530D52…`), lues dans les fichiers ; aucun autre statut. `Suite: oldstable-security`, `Date: Sun, 06 Dec 2026 14:53:04 UTC`, `Valid-Until` au 13/12. sha256 et taille de `Packages.xz` conformes. S2 et S3 : sha256 égaux à l'index de `main` (aucun des deux n'a de version dans `-security`) |
+| P2 | **tenue** | nodejs et libnode108 : `18.20.4+dfsg-1~deb12u3` dans `-security`, `deb12u2` dans `main` |
+| P3 | **tenue** | 3 119 couples (paquet, version) dans `-security` : 1 174 plus récents que `main`, 271 absents de `main`. Corrections publiées après le gel de `main`, sans date par paquet |
+| P4 | **tenue** | `debian.csv` (ligne `bookworm`) : `eol` 2026-07-11, `eol-lts` 2028-06-30, `eol-elts` 2033-06-30. Lu dans `distro-info-data 0.58+deb12u7` de `main`, figé au 11/07/2026 : une révision plus récente de ces dates ne serait pas vue |
+| P5 | **non tenue** | nodejs **absent** de `security-support-limited` (32 entrées ; deux seules à motif, `golang.*` et `rust.*`, qui ne couvrent nodejs dans aucune lecture) et de `security-support-ended.deb12`. Seule entrée nodejs : `security-support-ended.deb9`, ligne 19 (Debian 9, sans objet) |
+| P6 | **tenue** | dernière 18.x : v18.20.8 du 2025-03-27 (620 jours) ; dernière 20.x : v20.20.2 du 2026-03-24 (258 jours) |
+| P7 | partie réseau **tenue** | deux hôtes, 5 requêtes de premier rang (6 au plus), 4 redirections vers le même hôte, 0 erreur de curl. Effacement de `16/sante/` après les verdicts |
+
+**Écart** : P5, une extrapolation, est fausse. Debian ne restreint pas le support de nodejs dans bookworm, et `-security` en porte une correction (`deb12u3`).
+
+**Ligne de la table résultat → verdict** : la première. `eol-lts` est postérieur, P3 est vraie, nodejs est absent des deux listes et P2 est vraie.
+- **bookworm** : « À surveiller, chemin critique », par précédent de dnf 4, avec un retour à « Risqué » le 2028-06-30.
+- **nodejs 18** : « À surveiller, chemin critique », par précédent de dnf 4, avec une réserve : le build ne lit que `main` (`deb12u2`), donc la correction `deb12u3` n'est pas consommée.
+- Ce sont des propositions, à poser au propriétaire.
+
+**Limites**
+- « Par qui » n'est pas mesuré : `eol` est dépassé, mais le relevé ne dit pas quelle équipe publie dans `-security`.
+- Le script lit le premier champ des listes comme un motif glob, alors que les deux motifs de la liste restreinte ont une forme d'expression régulière. Le contrôle à la main (aucune entrée ne contient « node ») couvre les deux lectures.
+- La 20.x de trixie est relevée, sans verdict.

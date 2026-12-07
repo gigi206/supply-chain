@@ -1,0 +1,46 @@
+# d12-sante.sh reseau, 2026-12-07T11:12:51Z, 00043f8e
+## clés : *-security-automatic.asc de la racine de la graine
+OK   digest de la graine lu dans poc/bricks/07d-deb-go126/deb/construire-deb.signee.yaml : 627a3614d734
+OK   manifeste de la graine : sha256 égal à son nom : 627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   couche racine attendue : 999a0ae4
+OK   couche racine : sha256 égal à son nom : 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+OK   bullseye-security : sha256 égal à v-lectures.log : 716e79393c724d14ecba8be46e99ecbe1b689f67ceff3cb3cab28f6e69e8b8b8
+OK   bookworm-security : sha256 égal à v-lectures.log : 74f81645b4e3156d1e9a88c8dd9259271b89c7099d64af89a2a6996b592faa1f
+OK   trixie-security : sha256 égal à v-lectures.log : 844c07d242db37f283afab9d5531270a0550841e90f9f1a9c3bd599722b808b7
+  empreintes primaires importées : 05AB90340C0C5E797F44A8C8254CF3B5AEC0A8F0 5E04A1E3223A19A20706E20F9904613D4CCE68C6 AC530D520F2F3269F5E98313A48449044AAD5C5D
+OK   clés primaires importées : au moins trois : oui
+## S1 : bookworm-security, 20261207T000000Z
+  https://snapshot.debian.org/archive/debian-security/20261207T000000Z/dists/bookworm-security/InRelease : 302 vers le même hôte, suivie une fois : /file/2f0c1c6c159e03ae5693c805519e7ad268557175/InRelease
+  code après la redirection : 200
+  VALIDSIG ED541312A33F1128F10B1C6C54404762BBB6E853 2026-12-06 clé principale AC530D520F2F3269F5E98313A48449044AAD5C5D
+  VALIDSIG B0CAB9266E8C3929798B3EEEBDE6D2B9216EC7A8 2026-12-06 clé principale 05AB90340C0C5E797F44A8C8254CF3B5AEC0A8F0
+OK   S1 : au moins un signataire valide, aucun hors des clés *-security : oui,0
+OK   S1 : statuts autres que VALIDSIG (dont EXPKEYSIG, REVKEYSIG, EXPSIG) : 0
+  Suite: oldstable-security;Version: 12;Codename: bookworm-security;Date: Sun, 06 Dec 2026 14:53:04 UTC;Valid-Until: Sun, 13 Dec 2026 14:53:04 UTC
+  sha256 de l'InRelease : ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+  https://snapshot.debian.org/archive/debian-security/20261207T000000Z/dists/bookworm-security/main/binary-amd64/Packages.xz : 302 vers le même hôte, suivie une fois : /file/84d0700fb274765efeb2a85c26f1dc0318427287/47d7e3829622c50dba55b98905a48510352fb0baf31e283f593085bf8426fae2
+  code après la redirection : 200
+OK   S1 : sha256 de Packages.xz (InRelease) : 47d7e3829622c50dba55b98905a48510352fb0baf31e283f593085bf8426fae2
+OK   S1 : taille de Packages.xz (InRelease) : 388024
+VERDICT P1-S1 : tenue
+## S2 : debian-security-support
+  debian-security-support : source main (main 1:12+2026.06.30, -security absent)
+  https://snapshot.debian.org/archive/debian/20261105T000000Z/pool/main/d/debian-security-support/debian-security-support_12+2026.06.30_all.deb : 302 vers le même hôte, suivie une fois : /file/02f571b0f6d76bcefc53568cc7157c8276179f51/debian-security-support_12%2B2026.06.30_all.deb
+  code après la redirection : 200
+OK   debian-security-support : sha256 du .deb égal à l'index signé (main) : d3be827bec5831f8b7aba5fd73d1140e8973a4a25622ddcb0caa0f8437bac2dc
+## S3 : distro-info-data
+  distro-info-data : source main (main 0.58+deb12u7, -security absent)
+  https://snapshot.debian.org/archive/debian/20261105T000000Z/pool/main/d/distro-info-data/distro-info-data_0.58+deb12u7_all.deb : 302 vers le même hôte, suivie une fois : /file/4e183f3d601f861a2016635a4f88f02a97cd1481/distro-info-data_0.58%2Bdeb12u7_all.deb
+  code après la redirection : 200
+OK   distro-info-data : sha256 du .deb égal à l'index signé (main) : f015ac6966bea87484ef4f98a15077e46b410c0b3985ba55b428235cdb46663f
+## S4 : https://nodejs.org/dist/index.json (non signé)
+  https://nodejs.org/dist/index.json : 200
+  sha256 : a22c415707b67a59f1685ea1cf50e125d3004c77022d653d6968219e0da9ebef ; taille : 339616
+## hôtes joints (P7, partie réseau)
+        1 nodejs.org
+        8 snapshot.debian.org
+OK   hôtes joints : les deux de l'accord : nodejs.org snapshot.debian.org
+OK   requêtes de premier rang : six au plus : oui
+  requêtes de premier rang : 5 ; lignes de hotes.txt (redirections comprises) : 9 ; redirections non suivies : 0 ; lignes d'erreur de curl : 0
+## bilan : 16 cas, 0 écart(s) ; début 2026-12-07T11:12:51Z, fin 2026-12-07T11:12:53Z
+# code 0

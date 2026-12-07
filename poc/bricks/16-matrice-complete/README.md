@@ -184,3 +184,14 @@ Accords « Sans crochet (usrmerge) » (10:39:02Z) et « Relire puis lancer » (1
 - **Écart L1-10** : 141 au lieu de 140 au plus, prévu par extrapolation. Il s'explique par les noms (`usrmerge`, `gpgv`, piles Kerberos et GnuTLS) et n'est pas corrigé.
 - **Passage 1** : liste non écrite, à cause d'un défaut de condition du script, corrigé avant le passage 2.
 - **Suite** : question du verdict du doc 04 pour bookworm et nodejs 18, avant T.
+
+## Santé de bookworm et de nodejs 18, relevé fait le 07/12/2026
+
+Accord « Relevé S1-S4 (Reco.) » (11:05:37Z). [Plan, prédictions et résultats](resultats/d12-sante-predictions.md) ; script [`d12-sante.sh`](d12-sante.sh), étapes `reseau` (snapshot.debian.org et nodejs.org, 5 requêtes) et `lecture` (hors réseau, rejouable).
+
+- **bookworm** : `eol` le 2026-07-11, `eol-lts` le 2028-06-30 (`distro-info-data` de `main`). `bookworm-security`, signé par les clés de la graine, porte 1 174 paquets plus récents que `main`.
+- **nodejs 18** :
+  - Debian corrige encore nodejs : il est absent des listes de support restreint et de fin de support, et `deb12u3` est dans `-security`.
+  - L'amont, lui, n'a plus publié de 18.x depuis le 2025-03-27.
+- **Réserve** : aucune chaîne deb ne lit `-security` ; le build de bookworm prendrait `deb12u2`.
+- **Suite** : les verdicts du doc 04 (bookworm d'abord, puis nodejs 18 et le prix de `-security`), avant T. Le dossier `16/sante/` est gardé jusque-là.
