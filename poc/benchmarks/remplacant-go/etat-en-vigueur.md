@@ -172,5 +172,5 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
 - **Correction après la clôture (2026-12-07, `c9a832b2`, rejeu 27)** : l'appel à `go version`, qui sert au journal, héritait du
   dossier courant et de l'environnement de l'appelant (chaîne cherchée par `GOTOOLCHAIN` ou un `go.mod` plus haut, télémétrie sous
   le `HOME` de l'appelant). Il tourne désormais sous le même environnement que le téléchargement, dans un dossier jetable.
-  « Télémétrie coupée » vaut donc pour les deux appels. Voir [verdicts-gomod-binaire.md](verdicts-gomod-binaire.md). La correction
-  est à valider.
+  « Télémétrie coupée » vaut donc pour les deux appels. Voir [verdicts-gomod-binaire.md](verdicts-gomod-binaire.md). Correction
+  **validée** (« Je valide », relevé 2026-12-07T11:03:45Z).

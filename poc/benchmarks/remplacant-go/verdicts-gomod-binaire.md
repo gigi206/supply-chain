@@ -138,4 +138,6 @@ téléchargement jusqu'à `c9a832b2`. Elle vaut maintenant pour les deux appels 
 tenue que parce que la télémétrie de cet hôte est déjà `off`. C'est le témoin « appelant », avec un `HOME` neuf, qui la contrôle
 désormais.
 
-**Validation** : le défaut a été trouvé après « Je valide ». La correction est à valider par le propriétaire.
+**Validation** : le défaut a été trouvé après « Je valide ». Réponse « Je valide » à « Valides-tu la correction de go version
+(rejeu 27) ? » (relevé `date -u` juste après la réponse : 2026-12-07T11:03:45Z). La correction est validée, et le chapitre reste
+clos.

@@ -530,6 +530,6 @@ Statut inchangé : **Proposé**.
 - il écrivait la télémétrie sous le `HOME` de l'appelant.
 
 Il tourne désormais sous le même environnement que le téléchargement, dans un dossier jetable (`verdicts-gomod-binaire.md`, GM39
-à GM41). La correction est à valider.
+à GM41). Correction validée par le propriétaire (« Je valide », relevé 2026-12-07T11:03:45Z).
 
 Statut inchangé : **Proposé**.
