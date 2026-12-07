@@ -369,3 +369,17 @@ sur `127.0.0.1`, avec une autorité de banc créée pour l'occasion, et sert le 
 
 Le dossier du banc (`yr-autorite`) est effacé, ainsi que celui de YR-A à YR-E (`yr-mesures`), après relecture de leurs
 traces. Les journaux sont dans `resultats/`.
+
+## Ce que croit le client Go de closure (lu avant la question d'autorité)
+
+Avec `SSL_CERT_FILE`, Go 1.24.7 (`crypto/x509/root_unix.go`, `loadSystemRoots`) lit ce fichier **à la place** de ses fichiers
+par défaut. Il lit **en plus** les dossiers du système (`certDirectories` de `root_linux.go`, dont `/etc/ssl/certs`), sauf si
+`SSL_CERT_DIR` les remplace. Il n'a pas de racines propres. Pour les téléchargements de closure, l'ensemble de confiance est donc
+« le fichier nommé, plus les dossiers du système ».
+
+- `NODE_USE_SYSTEM_CA=1` avec `SSL_CERT_FILE` donne à yarn les racines de node, le magasin du système et le fichier nommé (A3,
+  A6). C'est l'ensemble le plus proche de celui de closure. Que node lise aussi les dossiers du système dans ce mode est N.
+- `NODE_EXTRA_CA_CERTS` donne à yarn les racines de node et le fichier, sans le magasin du système. Une autorité posée
+  seulement dans le magasin de l'image serait vue par closure (Go) et pas par yarn.
+
+Restes, comme pour gomod : `SSL_CERT_DIR`, `HTTPS_PROXY` et `NO_PROXY` ne sont pas transmis.
