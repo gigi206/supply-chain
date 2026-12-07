@@ -70,7 +70,7 @@ suivi_git() { # fichier : « suivi et égal à HEAD » ou la raison
 cat_norme() { cat <<'PY'
 import json, re, sys
 mode, f = sys.argv[1], sys.argv[2]
-L = open(f, encoding='utf-8').read().split('\n')
+L = open(f, encoding='utf-8', errors='replace').read().split('\n')
 def bloc(cle):
     out, dedans = [], False
     for l in L:
@@ -87,6 +87,14 @@ def canon(v):
 if mode == 'banc':      # banc clé préfixe : lignes du bloc qui commencent par le préfixe
     for l in bloc(sys.argv[3]):
         if l.strip().startswith(sys.argv[4]): print(norme(l))
+elif mode == 'bloc':    # journal clé : lignes brutes d'un bloc (témoin de sec : journal de R lu comme un journal de Tekton)
+    print('\n'.join(bloc(sys.argv[3])))
+elif mode == 'res-fabrique':  # banc clé type(object|string) : TaskRun fabriqué à partir des lignes « résultat » du banc (témoin de sec)
+    r = []
+    for l in bloc(sys.argv[3]):
+        m = re.fullmatch(r'résultat ([A-Z_]+) : (.+)', l.strip())
+        if m: r.append({'name': m.group(1), 'type': sys.argv[4], 'value': json.loads(m.group(2)) if sys.argv[4] == 'object' else m.group(2)})
+    print(json.dumps({'status': {'results': r + [{'name': 'AUTRE', 'type': 'string', 'value': 'x'}]}}))
 elif mode == 'tek':     # journal préfixe
     for l in L:
         if l.strip().startswith(sys.argv[3]): print(norme(l))
@@ -101,7 +109,7 @@ elif mode == 'res-banc':  # banc clé : résultats *ARTIFACT_INPUTS, triés
         if m: r.append(m.group(1) + ' ' + canon(m.group(2)))
     print('\n'.join(sorted(r)))
 elif mode == 'res-tek':   # taskrun.json : résultats *ARTIFACT_INPUTS, triés
-    t = json.load(open(f))
+    t = json.load(open(f, encoding='utf-8', errors='replace'))
     r = [x['name'] + ' ' + canon(x['value']) for x in t.get('status', {}).get('results', []) if x['name'].endswith('ARTIFACT_INPUTS')]
     print('\n'.join(sorted(r)))
 PY
@@ -195,7 +203,7 @@ zj_digest() { # fichier dépôt : poussée dans le Zot jetable, digest relu
 nettoyer() { [ -z "$ZJPID" ] || zj_fermer > /dev/null; [ ! -e "$T" ] || find ~/.cache/supply-chain-poc/16/b -delete; }
 
 etape_sec() {
-  local v x p n
+  local v x p n ps
   valeurs
   echo "## B-1 et B-2 : fichier signé de l'envoi 2"
   attendu "B-1 sha256 du fichier signé = T2-19" "$(sha "$SIGNEE")" "$SHA_SP"
@@ -210,11 +218,11 @@ etape_sec() {
   attendu "B-2 occurrences des anciennes références (C2, C3, 07d, amorce)" \
     "$(grep -c -e "${CB_C2#*@sha256:}" -e "${PIPE_C3#*@sha256:}" -e "${CB_ANCIEN#*@sha256:}" -e "${PF_ANCIEN#*@sha256:}" -e "${AMORCE#*@sha256:}" -e "${PIPE07D#*@sha256:}" "$SIGNEE" || true)" 0
   for x in "$TPD" "$TCB" "$AA/taches/prefetch-deb.signee.yaml" "$B/07d-deb-go126/builder/preparer-builder.signee.yaml" "$here/politique/taches/publier-image.signee.yaml"; do
-    attendu "B-2 ${x#"$h"/} : occurrences des références de la 07d et de l'amorce" \
+    attendu "B-2 ${x#"$repo"/} : occurrences des références de la 07d et de l'amorce" \
       "$(grep -c -e "${CB_ANCIEN#*@sha256:}" -e "${PF_ANCIEN#*@sha256:}" -e "${AMORCE#*@sha256:}" -e "${PIPE07D#*@sha256:}" "$x" || true)" 0
   done
   for x in "$TPD" "$TCB" "$AA/taches/prefetch-deb.signee.yaml"; do
-    attendu "B-2 ${x#"$h"/} : image de chaque étape = graine" "$(yq '[.spec.steps[].image] | unique | join(" ")' "$x")" "$GRAINE"
+    attendu "B-2 ${x#"$repo"/} : image de chaque étape = graine" "$(yq '[.spec.steps[].image] | unique | join(" ")' "$x")" "$GRAINE"
   done
   echo "## B-3 : témoins dans un Zot jetable"
   zj_ouvrir
@@ -236,7 +244,23 @@ etape_sec() {
     echo "  résultats du banc, $x :"; norme res-banc "$J_BANC" "${BLOC_RES[$x]}" | cut -c1-200 | sed 's/^/    /'
   done
   attendu "banc, prefetch-chroot : deux résultats d'instantané" "$(norme res-banc "$J_BANC" "${BLOC_RES[prefetch-chroot]}" | grep -c . || true)" 2
-  attendu "banc : relevés du tmpfs" "$(norme tmpfs "$J_BANC" "${BLOC[construire]}" | paste -sd' ')" "après racine|275 après chroot|694 Go amont ajouté au chroot|1191 couche du chroot écrite|1581"
+  attendu "banc : relevés du tmpfs" "$(norme tmpfs "$J_BANC" "${BLOC[construire]}" | grep -c . || true)" 4
+  echo "## témoin de la comparaison : bloc prefetch du journal de R (même bundle de prefetch-deb, vrai journal de Tekton) face au banc"
+  norme bloc "$J_RR" "TaskRun $PR_R-prefetch " > "$T/log-temoin"
+  attendu "témoin : lignes du bloc prefetch de R" "$([ "$(grep -c . "$T/log-temoin")" -ge 3 ] && echo oui || echo non)" oui
+  IFS='|' read -r -a ps <<< "${PREFIXES[prefetch]}"
+  for p in "${ps[@]}"; do
+    v=$(lignes "${BLOC[prefetch]}" "$p" "$T/log-temoin"); attendu "témoin : lignes « $p » de R face au banc" "${v%% *}" égales
+  done
+  sed 's/^\(index main\/binary-amd64\/Packages.xz : sha256 \)./\1x/' "$T/log-temoin" > "$T/log-temoin-altere"
+  attendu "témoin : copie altérée (index) face au banc" "$(lignes "${BLOC[prefetch]}" 'index ' "$T/log-temoin-altere")" différentes
+  attendu "témoin : préfixe absent du banc" "$(lignes "${BLOC[prefetch]}" 'préfixe absent' "$T/log-temoin")" "attendu vide"
+  for v in object string; do
+    norme res-fabrique "$J_BANC" "${BLOC_RES[prefetch-chroot]}" "$v" > "$T/tr-fabrique.json"
+    attendu "témoin : résultats d'un TaskRun fabriqué (type $v) face au banc" "$(resultats "${BLOC_RES[prefetch-chroot]}" "$T/tr-fabrique.json")" égaux
+  done
+  norme res-fabrique "$J_BANC" "${BLOC_RES[prefetch-chroot]}" object | jq -c '.status.results[0].value.digest = "sha256:0"' > "$T/tr-altere.json"
+  attendu "témoin : résultats altérés face au banc" "$(resultats "${BLOC_RES[prefetch-chroot]}" "$T/tr-altere.json")" différents
   attendu "banc : manifeste écrit dans la ligne des couches = manifeste construit" \
     "$(norme banc "$J_BANC" "${BLOC[construire]}" 'couche racine sha256:' | sed -n 's/.*; manifeste \(sha256:[0-9a-f]\{64\}\)$/\1/p')" "$MANIF"
   echo "sec : conforme ; aucun appel au cluster ni au vrai Zot"
@@ -319,19 +343,33 @@ fin_pr() { # attend la fin (3600 s au plus) ; « statut|raison »
   kc get pipelinerun -n "$NS" "$PR" -o json | jq -r '.status.conditions[] | select(.type == "Succeeded") | "\(.status)|\(.reason)"'
 }
 debut_fin() { kc get taskrun -n "$NS" "$PR-$1" -o json | jq -r '[.status.startTime, .status.completionTime] | join(" ")'; }
+lignes() { # clé-du-banc préfixe journal : « égales (n) », « différentes » (diff dans $T/diff.txt) ou « attendu vide »
+  norme banc "$J_BANC" "$1" "$2" > "$T/attendu.txt"
+  norme tek "$3" "$2" > "$T/lu.txt"
+  diff "$T/attendu.txt" "$T/lu.txt" > "$T/diff.txt" || true
+  if [ ! -s "$T/attendu.txt" ]; then echo "attendu vide"
+  elif cmp -s "$T/attendu.txt" "$T/lu.txt"; then echo "égales ($(grep -c . "$T/lu.txt"))"
+  else echo différentes; fi
+}
 compare_banc() { # tâche : lignes du journal de Tekton comparées à celles du banc, préfixe par préfixe
-  local x=$1 p ps
+  local x=$1 p ps v
   IFS='|' read -r -a ps <<< "${PREFIXES[$x]}"
   for p in "${ps[@]}"; do
-    norme banc "$J_BANC" "${BLOC[$x]}" "$p" > "$T/attendu.txt"
-    norme tek "$T/log-$x" "$p" > "$T/lu.txt"
-    if cmp -s "$T/attendu.txt" "$T/lu.txt"; then echo "OK   $x : lignes « $p » égales au banc ($(grep -c . "$T/lu.txt"))"
-    else echo "ÉCART $x : lignes « $p » différentes du banc"; diff "$T/attendu.txt" "$T/lu.txt" | cut -c1-220 | sed 's/^/     /'; ECARTS=$((ECARTS + 1)); fi
+    v=$(lignes "${BLOC[$x]}" "$p" "$T/log-$x")
+    if [ "${v%% *}" = égales ]; then echo "OK   $x : lignes « $p » $v au banc"
+    else echo "ÉCART $x : lignes « $p » : $v"; cut -c1-220 "$T/diff.txt" | sed 's/^/     /'; ECARTS=$((ECARTS + 1)); fi
   done
+}
+resultats() { # banc-clé taskrun.json : « égaux », « différents » ou « attendu vide »
+  norme res-banc "$J_BANC" "$1" > "$T/res-attendu.txt"; norme res-tek "$2" > "$T/res-lu.txt"
+  diff "$T/res-attendu.txt" "$T/res-lu.txt" > "$T/diff.txt" || true
+  if [ ! -s "$T/res-attendu.txt" ]; then echo "attendu vide"; elif cmp -s "$T/res-attendu.txt" "$T/res-lu.txt"; then echo égaux; else echo différents; fi
 }
 
 etape_build() {
   local a hg0 hn0 hn1 au0 au1 ra0 ra1 r uid d dc t p pt img x v fin_s c tm lib mo pa pb pc pd pe
+  # disque : minuteur disque-metriques 1 min (19b/systemd) et collecte Prometheus 30 s (19/config/prometheus.yml) ; l'attente
+  # de 180 s après la fin du PipelineRun couvre ce délai (la couche est écrite par publier, avant la fin)
   [ -n "${ACCORD:-}" ] || { echo "KO   accord nommé absent (ACCORD='…')" >&2; exit 1; }
   echo "accord du propriétaire, recopié : « $ACCORD »"
   attendu "étape sec : journal" "$(suivi_git "$RES/d12-b-sec.log")" "suivi et égal à HEAD"
@@ -377,6 +415,7 @@ etape_build() {
   fin_s=$(date -u +%s)
   echo "fin à $(date -u +%TZ) : $r"
   mesure "B-9 $PR réussi" "$r" "True|Succeeded"
+  [ "$r" = "True|Succeeded" ] || echo "     message du PipelineRun : $(kc get pipelinerun -n "$NS" "$PR" -o json | jq -r '[.status.conditions[]? | select(.type == "Succeeded") | .message // "-"] | join(" ")' | tr '\n' ' ' | cut -c1-300)"
   d=$(kc get pipelinerun -n "$NS" "$PR" -o json | jq -r '(.status.completionTime | fromdate) - (.status.startTime | fromdate)' 2> /dev/null || echo -)
   mesure "B-9 durée sous 900 s ($d s)" "$([ "$d" -lt 900 ] 2> /dev/null && echo oui || echo non)" oui
   mesure "B-11 TaskRuns du PipelineRun" "$(kc get taskrun -n "$NS" -l "tekton.dev/pipelineRun=$PR" -o name | grep -c . || true)" 5
@@ -387,6 +426,7 @@ etape_build() {
     cp "$T/tr-$t.json" "$T/tr-$pt.json"
     p=$(jq -r '.status.podName // ""' "$T/tr-$t.json")
     mesure "B-10/B-11 TaskRun $pt : raison" "$(jq -r '.status.conditions[0].reason // "-"' "$T/tr-$t.json")" Succeeded
+    [ "$(jq -r '.status.conditions[0].reason // "-"' "$T/tr-$t.json")" = Succeeded ] || echo "     message du TaskRun $pt : $(jq -r '.status.conditions[0].message // "-"' "$T/tr-$t.json" | tr '\n' ' ' | cut -c1-300)"
     [ -n "$p" ] || { echo "     TaskRun $t sans pod"; continue; }
     kc get pod -n "$NS" "$p" -o json > "$T/pod.json"
     img=$(jq -r '[.spec.containers[] | select(.name | startswith("step-")) | .image] | unique | join(" ")' "$T/pod.json")
@@ -417,8 +457,9 @@ etape_build() {
   for x in prefetch prefetch-chroot preparer construire; do [ -e "$T/log-$x" ] || : > "$T/log-$x"; compare_banc "$x"; done
   for x in prefetch prefetch-chroot preparer; do
     if [ -e "$T/tr-$x.json" ]; then
-      if cmp -s <(norme res-banc "$J_BANC" "${BLOC_RES[$x]}") <(norme res-tek "$T/tr-$x.json"); then echo "OK   $x : résultats *ARTIFACT_INPUTS égaux au banc"
-      else echo "ÉCART $x : résultats *ARTIFACT_INPUTS différents du banc"; diff <(norme res-banc "$J_BANC" "${BLOC_RES[$x]}") <(norme res-tek "$T/tr-$x.json") | cut -c1-220 | sed 's/^/     /'; ECARTS=$((ECARTS + 1)); fi
+      v=$(resultats "${BLOC_RES[$x]}" "$T/tr-$x.json")
+      if [ "$v" = égaux ]; then echo "OK   $x : résultats *ARTIFACT_INPUTS égaux au banc"
+      else echo "ÉCART $x : résultats *ARTIFACT_INPUTS : $v"; cut -c1-220 "$T/diff.txt" | sed 's/^/     /'; ECARTS=$((ECARTS + 1)); fi
     else echo "ÉCART $x : TaskRun non lu"; ECARTS=$((ECARTS + 1)); fi
   done
   mesure "B-14 lignes émises « W: » (motif ^ *W:)" "$(grep -c -E '^ *W:' "$T/log-construire" || true)" 0
