@@ -368,3 +368,29 @@ tous les clients.
 | NB-M (a) et (b) | `acorn` résolu sur `registry.yarnpkg.com` dans une copie du verrou, `--registry` n° 1 | npm va chercher `acorn` directement chez `registry.yarnpkg.com`. Le banc reçoit 562 demandes pour (a) et 583 pour (b), sans `acorn`. Le code est 0, car les octets sont les mêmes |
 
 Le `User-Agent` de npm est relevé dans le journal du banc.
+
+## Mesures NB-A, NB-B et NB-M (2026-12-07T15:30:34Z à 15:33:02Z, `banc/npm_registre.sh` sur `f2e90269`, journal `resultats/npm-registre-1.txt`)
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| NB-A0 | échec TLS, code non nul | **conforme sur le fond** : code 1, aucune demande HTTP au banc. Le journal de npm donne `UNABLE_TO_VERIFY_LEAF_SIGNATURE` pour chaque archive. Mais npm finit par « Exit handler never called! », une erreur interne, au lieu d'un message de certificat |
+| NB-A1 | `--cafile` : code 0, 563 en 200 | **conforme** : code 0, 563 chemins distincts. Il y a 595 demandes, car un même chemin est demandé jusqu'à 8 fois (archives à plusieurs places de `node_modules`). Les 563 sont égales à Hermeto |
+| NB-A2 | `NODE_USE_SYSTEM_CA=1` et `SSL_CERT_FILE` : code 0 | **conforme** : même résultat que NB-A1 |
+| NB-B (a) | `EINTEGRITY`, code non nul | **conforme** : code 1, `npm error code EINTEGRITY` après 2 demandes de l'archive altérée |
+| NB-B (b) | code 0, npm ne contrôle rien, 583 sur 584 par `integrity` | **conforme** : code 0 ; l'archive altérée est au cache, sous sa propre empreinte ; `acorn` n'est pas trouvé par `integrity` (583) ; closure refuserait |
+| NB-M0 (b) | le remplacement d'hôte vaut pour une spec en URL : 584 demandes au banc | **conforme** : 584 chemins, chacun demandé **2 fois** (1 168 demandes) ; aucune connexion hors de la boucle locale |
+| NB-M (a) | `acorn` direct chez `registry.yarnpkg.com` | **conforme** : 594 demandes au banc, sans `acorn` ; une connexion 443 hors de la boucle locale ; code 0 |
+| NB-M (b) | même chose | **conforme** : 1 166 demandes au banc, sans `acorn` ; une connexion hors de la boucle ; code 0 |
+
+**Relevés** :
+- **`User-Agent` de npm** : `npm/10.9.4 node/v22.22.0 linux x64 workspaces/false`, sur les 5 882 demandes. Les deux commandes
+  envoient le même.
+- **Les phrases marquées N à la relecture sont maintenant mesurées** :
+  - `npm cache add` ne contrôle pas l'archive contre le verrou (NB-B (b)) ;
+  - `npm ci` la contrôle (NB-B (a)).
+- **Écart commun aux deux commandes** : seul l'hôte `registry.npmjs.org` est remplacé par `--registry`. Une entrée résolue
+  ailleurs (`registry.yarnpkg.com`, ou un autre registre) va directement à son hôte, en contournant le mandataire. closure
+  peut la refuser avant npm quand un mandataire est donné, ou nommer l'écart.
+
+**NB-X** (vrai Nexus) ne départage pas (a) et (b). Les deux demandent la même forme de chemin, `<registre>/<nom>/-/<fichier>`
+(NB-A1 et NB-M0). Il sera mesuré après DN1, pour la commande retenue.

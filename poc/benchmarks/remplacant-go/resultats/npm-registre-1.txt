@@ -1,0 +1,27 @@
+début 2026-12-07T15:30:34Z
+584 archives au registre de banc
+A0 : code 1 ; banc 1 : 0 demandes (0) en 200), banc 2 : 0 (0 remplacée) ; connexions 443 hors boucle : 0 ; 
+A1 : code 0 ; banc 1 : 595 demandes (595) en 200), banc 2 : 0 (0 remplacée) ; connexions 443 hors boucle : 0 ; 
+  trouvés par integrity : 563 ; égaux à hermeto : 563 ; égaux à nous : 563 ; sans fichier hermeto : 0
+  absents : 21 dont plateforme 21
+A2 : code 0 ; banc 1 : 595 demandes (595) en 200), banc 2 : 0 (0 remplacée) ; connexions 443 hors boucle : 0 ; 
+  trouvés par integrity : 563 ; égaux à hermeto : 563 ; égaux à nous : 563 ; sans fichier hermeto : 0
+  absents : 21 dont plateforme 21
+B-a : code 1 ; banc 1 : 0 demandes (0) en 200), banc 2 : 596 (2 remplacée) ; connexions 443 hors boucle : 0 ; npm error code EINTEGRITY
+  trouvés par integrity : 562 ; égaux à hermeto : 562 ; égaux à nous : 562 ; sans fichier hermeto : 0
+  absents : 22 dont plateforme 21
+M0-b : code 0 ; banc 1 : 1168 demandes (1168) en 200), banc 2 : 0 (0 remplacée) ; connexions 443 hors boucle : 0 ; 
+  trouvés par integrity : 584 ; égaux à hermeto : 584 ; égaux à nous : 584 ; sans fichier hermeto : 0
+  absents : 0 dont plateforme 0
+B-b : code 0 ; banc 1 : 0 demandes (0) en 200), banc 2 : 1168 (2 remplacée) ; connexions 443 hors boucle : 0 ; 
+  trouvés par integrity : 583 ; égaux à hermeto : 583 ; égaux à nous : 583 ; sans fichier hermeto : 0
+  absents : 1 dont plateforme 0
+M-a : code 0 ; banc 1 : 594 demandes (594) en 200), banc 2 : 0 (0 remplacée) ; connexions 443 hors boucle : 1 ; 
+  trouvés par integrity : 563 ; égaux à hermeto : 563 ; égaux à nous : 563 ; sans fichier hermeto : 0
+  absents : 21 dont plateforme 21
+M-b : code 0 ; banc 1 : 1166 demandes (1166) en 200), banc 2 : 0 (0 remplacée) ; connexions 443 hors boucle : 1 ; 
+  trouvés par integrity : 584 ; égaux à hermeto : 584 ; égaux à nous : 584 ; sans fichier hermeto : 0
+  absents : 0 dont plateforme 0
+User-Agent vus :  5882 [npm/10.9.4 node/v22.22.0 linux x64 workspaces/false];
+acorn au banc pour M-a et M-b : 4 demandes au total dans le journal du n° 1
+fin 2026-12-07T15:33:02Z
