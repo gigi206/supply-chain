@@ -94,6 +94,22 @@ temporaires et empreintes neutralisés.
   - T1 cherche aussi dans l'environnement des processus enfants (`strace -v`).
 - Ce changement de l'outil demande un rejeu complet (rejeu 31).
 
+## Rejeu 31 (après la correction de l'origine du mandataire)
+
+`banc/rejeu_final.sh` sur `c3e531bd`, de 2026-12-07T20:58Z à 21:38:45Z, code 0, journal
+[resultats/rejeu-final-31.log](resultats/rejeu-final-31.log). Comparé ligne à ligne au rejeu 30 :
+- **identique**, plus les lignes des témoins ajoutés, toutes conformes :
+  - T1c fichier seul, et fichier faux avec variable juste : code 0, en-tête juste ;
+  - T10 : code 0 ;
+  - T9 : refus avant npm, aucune demande ;
+- **seuls autres écarts** : l'ordre d'arrivée de l'oracle et de Hermeto sur les cas `generic`, qui variait déjà entre les
+  rejeux 28, 29 et 30, et les empreintes de commits datés de `c2_backends.sh`.
+
+Toutes les prédictions du rejeu 31 sont tenues.
+
 ## Validation
 
-À demander au propriétaire, après le rejeu 31.
+À demander au propriétaire. Points à dire avec la question :
+- les identifiants du mandataire sont mesurés sur le registre de banc qui exige l'en-tête, pas sur le vrai Nexus
+  authentifié ;
+- l'image de service devra porter node 22 et npm 10.
