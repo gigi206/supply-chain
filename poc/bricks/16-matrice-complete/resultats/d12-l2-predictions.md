@@ -179,12 +179,11 @@ Journal : [`d12-l2.log`](d12-l2.log), de 21:01:19Z à 21:01:53Z, sur `dfb9f697`.
 
 ## Lecture
 
-- **Le témoin trixie tient entièrement** : la méthode reproduit, hors ligne, ce que le build réel de la 07d a installé et déclaré.
+- **Le témoin trixie tient**, sauf pour l'étape fakeroot, qu'il n'exerce pas : la méthode reproduit, hors ligne, ce que le build réel de la 07d a installé et déclaré.
 - **Sur bookworm, le critère de D change.** Le `.buildinfo` de D devrait déclarer les 165 paquets de la clôture. Le verrou contient en plus F, que sbuild installe pour son étape fakeroot.
 - **L'écart de L2-10.** Dans l'index bookworm, `pseudo` déclare `Provides: fakeroot` ; les deux paquets sont `Multi-Arch: foreign`. **Pourquoi apt préfère `pseudo` n'est pas expliqué.** Rien n'a été rejoué pour le savoir, par exemple sans le qualificatif `:native`.
   - La simulation emploie `apt-get satisfy "fakeroot:native"`, et non le paquet factice de sbuild. La dépendance est la même, mais l'équivalence des deux chemins est **déduite**, pas mesurée.
-  - Si le sbuild réel choisit `fakeroot` au jalon D, le build échouera, fermé : `fakeroot` n'est pas dans la fermeture. Si `pseudo` ne suffit pas à `dpkg-buildpackage`, l'échec sera aussi fermé.
-  - D tranchera. Une correction coûterait une fermeture et une pipeline re-signée.
+  - Voir le complément ci-dessous : D ne peut pas trancher ce point.
 - **Ce que L2 ne prouve pas** : que le sbuild réel installe exactement ces paquets. C'est le rôle de D, qui comparera le `.buildinfo` et les journaux d'installation au verrou.
 
 ## Temps
@@ -193,4 +192,15 @@ Le script a duré 34 s, pour une extrapolation d'environ 15 min. Du commit des p
 
 ## Relecture
 
-La consignation n'est pas relue.
+La consignation (`76332bcc`) a été relue par le conseiller. Son complément suit ; il n'est pas relu.
+
+## Complément après la relecture du conseiller (après `76332bcc`)
+
+**F n'est pas établi, et le verrou n'est pas encore l'entrée de P.**
+
+- **La simulation ne rejouait pas sbuild pour les étapes core et fakeroot.** `Sbuild/ResolverBase.pm`, lignes 1384 à 1396 (couche `999a0ae4`, lu après le passage) : en build natif, sbuild **retire le qualificatif `:native`** des dépendances du paquet factice. Il installe donc `fakeroot`, sans qualificatif. Le script, lui, a demandé `satisfy "fakeroot:native"` (et `build-essential:native` pour core). J'avais lu la ligne 2563 (`fakeroot:native`) sans lire ce traitement. Le choix de `pseudo` peut venir de là ; ce n'est pas mesuré.
+- **D ne peut pas trancher.** Au build, apt ne voit que la fermeture. Si elle ne contient que `pseudo`, son `Provides: fakeroot` peut satisfaire la dépendance : D installerait ce que le verrou contient, quel qu'il soit. L2-13 est circulaire de la même façon. La phrase retirée plus haut (« le build échouera, fermé ») était une déduction non mesurée.
+- **Suite** : rejouer core et fakeroot en forme ouverte, avec les chaînes exactes de sbuild, journalisées à côté des anciennes. Cela demande le chroot, donc un second tirage. Le verrou n'est pas retouché à la main. Si `pseudo` reste choisi sans qualificatif, le choix entre `pseudo` et `fakeroot` sera une question au propriétaire.
+- **Non relevé** : le tirage anonyme n'a pas été cherché dans l'audit de Zot (Grafana).
+- **Dossiers** : `16/d12` et `16/j2/d12-gnupg` sont gardés tant que F n'est pas réglé.
+- L2-10 reste un écart. L2-9 (core : 0 ligne `Inst`) tient sur un chemin qui n'est pas celui de sbuild : à rejouer aussi.
