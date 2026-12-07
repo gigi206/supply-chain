@@ -31,7 +31,6 @@ SIGNEE=$h/debian12/pipelines/builder-sbuild.signee.yaml
 TPD=$h/debian12/taches/prefetch-deb.signee.yaml
 TCB=$h/debian12/taches/construire-builder.signee.yaml
 PG=$B/07d-deb-go126/pipeline-go.sh
-RB=$B/07d-deb-go126/rejeu-bloc.sh
 BL=$B/07d-deb-go126/resultats/rejeu-bloc-go-amont-3/builder.log
 J_BANC=$RES/d12-t-banc.log
 J_BT=$RES/d12-t2-bundles-taches.log
@@ -129,7 +128,8 @@ valeurs() { # valeurs lues dans les fichiers, jamais recopiées
   PIPE_C3=$(une "pipeline de C3 (c3-pipelines-bundles.log)" "$AA/c3-pipelines-bundles.log" 's/^BUNDLE POUSSÉ builder-sbuild : //p')
   PD_C2=$(une "prefetch-deb de C2 (c2-taches-bundles.log)" "$AA/c2-taches-bundles.log" 's/^BUNDLE POUSSÉ prefetch-deb : //p')
   CB_C2=$(une "construire-builder de C2 (c2-taches-bundles.log)" "$AA/c2-taches-bundles.log" 's/^BUNDLE POUSSÉ construire-builder : //p')
-  PIPE07D=$REG/tekton/pipelines/builder-sbuild@$(une "ancienne pipeline (PIPE_BUILDER de rejeu-bloc.sh)" "$RB" 's/^PIPE_BUILDER=.*@\(sha256:[0-9a-f]\{64\}\)$/\1/p')
+  # pipeline 07d : ligne C3-15 (avant) du journal de C3, comme d12-t2.sh (rejeu-bloc.sh a été réécrit par C5 ; passage 1 de sec)
+  PIPE07D=$REG/tekton/pipelines/builder-sbuild@$(une "pipeline 07d (C3-15 avant, c3-pipelines-bundles.log)" "$AA/c3-pipelines-bundles.log" 's#^OK   C3-15 (avant) tekton/pipelines/builder-sbuild:07d : \(sha256:[0-9a-f]\{64\}\)$#\1#p')
   PF_ANCIEN=$REG/tekton/tasks/prefetch-deb@$(une "ancienne prefetch-deb (PF de pipeline-go.sh)" "$PG" 's/^PF=.*@\(sha256:[0-9a-f]\{64\}\)$/\1/p')
   CB_ANCIEN=$REG/tekton/tasks/construire-builder@$(une "ancienne construire-builder (CB de pipeline-go.sh)" "$PG" 's/^CB=.*@\(sha256:[0-9a-f]\{64\}\)$/\1/p')
   PB=$REG/tekton/tasks/preparer-builder@$(une "preparer-builder (PB de pipeline-go.sh)" "$PG" 's/^PB=.*@\(sha256:[0-9a-f]\{64\}\)$/\1/p')

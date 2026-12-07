@@ -1,0 +1,9 @@
+# d12-b.sh sec, 2026-12-07T19:58:51Z, HEAD d9b0b283, script eb2c1c1d4000d890
+## valeurs lues dans les fichiers
+OK   pipeline 16-d12 (d12-t2-bundles-pipeline.log) : une seule valeur : 1
+OK   prefetch-deb 16-d12 (d12-t2-bundles-taches.log) : une seule valeur : 1
+OK   construire-builder 16-d12 (d12-t2-bundles-taches.log) : une seule valeur : 1
+OK   pipeline de C3 (c3-pipelines-bundles.log) : une seule valeur : 1
+OK   prefetch-deb de C2 (c2-taches-bundles.log) : une seule valeur : 1
+OK   construire-builder de C2 (c2-taches-bundles.log) : une seule valeur : 1
+KO   ancienne pipeline (PIPE_BUILDER de rejeu-bloc.sh) : une seule valeur : 0 (attendu : 1)
