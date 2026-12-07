@@ -1,0 +1,50 @@
+"""Dispositif du banc (pas l'outil) : registre npm en lecture seule, en https sur 127.0.0.1, qui ne sert que les .tgz d'un dossier
+deps/npm (forme <nom>/-/<base>-<version>.tgz) ; toute autre demande reçoit 404. Chaque demande est journalisée.
+Options (mesures YR-C et YR-D de cadrage-yarn-registre.md) :
+  --redirige <chemin> <url>   répond 302 vers <url> pour ce chemin (archive servie ailleurs, hors du préfixe) ;
+  --remplace <chemin> <fichier>   sert <fichier> à la place de l'archive de ce chemin (archive altérée).
+Usage : python3 -I registre_tls.py <deps/npm> <port> <journal> <certificat> <clé> [options]"""
+import http.server, pathlib, ssl, sys, urllib.parse
+
+a = sys.argv[1:]
+racine, port, journal = pathlib.Path(a[0]).resolve(), int(a[1]), open(a[2], "a", buffering=1)
+cert, cle = a[3], a[4]
+redirige, remplace = {}, {}
+i = 5
+while i < len(a):
+    if a[i] == "--redirige":
+        redirige[a[i + 1]] = a[i + 2]
+    elif a[i] == "--remplace":
+        remplace[a[i + 1]] = pathlib.Path(a[i + 2])
+    else:
+        sys.exit(f"option inconnue : {a[i]}")
+    i += 3
+
+
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        c = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path).lstrip("/")
+        if c in redirige:
+            journal.write(f"302 {self.path} -> {redirige[c]}\n")
+            self.send_response(302); self.send_header("Location", redirige[c]); self.send_header("Content-Length", "0"); self.end_headers()
+            return
+        p = remplace.get(c) or (racine / c).resolve()
+        ok = c.endswith(".tgz") and (c in remplace or racine in p.parents) and p.is_file()
+        journal.write(f"{200 if ok else 404}{' (remplacé)' if c in remplace else ''} {self.path}\n")
+        if not ok:
+            self.send_response(404); self.send_header("Content-Length", "0"); self.end_headers()
+            return
+        b = p.read_bytes()
+        self.send_response(200); self.send_header("Content-Type", "application/octet-stream"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+
+    do_HEAD = do_GET
+
+    def log_message(self, *a):
+        pass
+
+
+s = http.server.ThreadingHTTPServer(("127.0.0.1", port), H)
+ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+ctx.load_cert_chain(cert, cle)
+s.socket = ctx.wrap_socket(s.socket, server_side=True)
+s.serve_forever()
