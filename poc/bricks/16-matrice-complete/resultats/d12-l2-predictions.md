@@ -240,7 +240,7 @@ Journal : [`d12-l2.log`](d12-l2.log), de 21:08:34Z à 21:09:11Z, sur `5a93a052`.
 ## Lecture du second passage
 
 - **F est simulé en forme ouverte, avec la chaîne de sbuild** : `fakeroot`, sans qualificatif.
-- **Mesuré sur deux passages aux entrées égales** : avec `:native`, apt choisit `pseudo` ; sans, il choisit `fakeroot`. Le mécanisme n'est pas lu.
+- **Mesuré sur deux passages aux entrées égales**, aux deux chaînes près (core et fakeroot ; core rend 0 ligne `Inst` aux deux passages) : avec `:native`, apt choisit `pseudo` ; sans, il choisit `fakeroot`. Le mécanisme n'est pas lu.
 - **Reste jugé à D**, par le journal de sbuild et le `.buildinfo` :
   - que sbuild joue réellement l'étape fakeroot ;
   - qu'il passe bien la chaîne sans qualificatif ;
@@ -250,4 +250,4 @@ Journal : [`d12-l2.log`](d12-l2.log), de 21:08:34Z à 21:09:11Z, sur `5a93a052`.
 
 **Temps** : le second passage a duré 37 s. De la réponse (21:06:16Z) à la fin du script (21:09:11Z) : 2 min 55 s, retouche et relecture comprises.
 
-**Relecture** : la consignation du second passage n'est pas relue.
+**Relectures** : `b1bc6bbf` et `496b0fda` relus par le conseiller ; `5a93a052` non relu avant le lancement ; consignation relue après `7e6ccb57`, retouches suivantes non relues.
