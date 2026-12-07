@@ -26,7 +26,7 @@ piege() {  # $1 dossier parent, $2 dossier des canaris : .yarnrc.yml à yarnPath
   printf 'yarnPath: %s/canari-path.cjs\nplugins:\n  - path: %s/canari-plugin.cjs\n' "$1" "$1" > "$1/.yarnrc.yml"
 }
 
-echo "== YF0 : façade validée ($(sha256sum "$HB" | cut -c1-8)), sortie sous un parent piégé"
+echo "== YF0 : façade donnée ($(sha256sum "$HB" | cut -c1-8)), sortie sous un parent piégé"
 P=$W/YF0/parent; C=$W/YF0/canaris; piege "$P" "$C"
 cp -r "$T/src/webui" "$W/YF0/source"; cp "$T/complement.json" "$W/YF0/source/closure-supplement.json"
 mkdir -p "$W/YF0/maison"

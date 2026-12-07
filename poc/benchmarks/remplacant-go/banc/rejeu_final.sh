@@ -76,6 +76,15 @@ bash "$BANC/konflux_maven.sh" "$D/bin-hermeto" "$D/konflux/maven" 2>&1 | tee "$D
 bash "$BANC/konflux_pnpm.sh" "$D/bin-hermeto" "$D/konflux/pnpm" 2>&1 | tee "$D/konflux-pnpm.txt"
 bash "$BANC/konflux_yarn.sh" "$D/bin-hermeto" "$D/konflux/yarn" 2>&1 | tee "$D/konflux-yarn.txt"
 bash "$BANC/yarn_canaris.sh" "$D/bin/closure" "$D/konflux/yarn-canaris" 2>&1 | tee "$D/yarn-canaris.txt"
+# yarn 2+ par le vrai registre (cadrage-yarn-registre.md) : yarn seul face au registre de banc et au vrai registre (YR-A à YR-E,
+# YR-A4 à YR-A8, YR-C2), parents de la copie (YP0 à YP2), fichiers du projet hors des portes (YF0 par la façade, YP3, YE, YC, YS),
+# .env.yarn (YE2), témoins par la façade (B6, B7, B8, YP4)
+bash "$BANC/yarn_registre.sh" "$D/yarn/registre" 2>&1 | tee "$D/yarn-registre.txt"
+bash "$BANC/yarn_autorite.sh" "$D/yarn/autorite" 2>&1 | tee "$D/yarn-autorite.txt"
+bash "$BANC/yarn_parents.sh" "$D/yarn/parents" 2>&1 | tee "$D/yarn-parents.txt"
+bash "$BANC/yarn_projet.sh" "$D/bin-hermeto/hermeto" "$D/yarn/projet" 2>&1 | tee "$D/yarn-projet.txt"
+bash "$BANC/yarn_envyarn.sh" "$D/yarn/envyarn" 2>&1 | tee "$D/yarn-envyarn.txt"
+bash "$BANC/yarn_temoins.sh" "$D/bin-hermeto/hermeto" "$D/yarn/temoins" 2>&1 | tee "$D/yarn-temoins.txt"
 bash "$BANC/konflux_generic.sh" "$D/bin-hermeto" "$D/konflux/generic" 2>&1 | tee "$D/konflux-generic.txt"
 bash "$BANC/konflux_temoins.sh" "$D/bin-hermeto" "$D/konflux/temoins" 2>&1 | tee "$D/konflux-temoins.txt"
 bash "$BANC/konflux_mandataire.sh" "$D/bin-hermeto" "$D/konflux/mandataire" 2>&1 | tee "$D/konflux-mandataire.txt"

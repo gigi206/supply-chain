@@ -63,3 +63,12 @@ printf "require('fs').writeFileSync('%s/plugin', 'x');\nmodule.exports = {name: 
 printf 'yarnPath: %s/canari-path.cjs\nplugins:\n  - path: %s/canari-plugin.cjs\n' "$P" "$P" > "$P/.yarnrc.yml"
 facade YP4 "$P/sortie"; r=$?
 echo "YP4 : code $r ; canaris [$(ls "$C" | tr '\n' ' ')] ; zips $(ls "$P/sortie/deps/yarn/cache" 2>/dev/null | wc -l) ; $(grep -o 'yarn cache: [^"]*' "$W/YP4.log" | head -1)"
+echo "== YR13 : closure fetch, closure env, puis construction hors réseau avec closure.env seul"
+B=$(readlink -f "$HB"); d=$W/YR13; mkdir -p "$d/maison" "$d/maison2"
+env -i "HOME=$d/maison" "PATH=$CP/bin:$NODE:/usr/bin:/bin" "COREPACK_HOME=$CP" COREPACK_ENABLE_NETWORK=0 \
+  "$B" fetch "$T/src" "$d/out" '[{"type": "yarn", "path": "webui"}]' --supplement "$T/complement.json" > "$d/fetch.log" 2>&1
+echo "YR13 fetch : code $? ; $(grep -E '^[0-9]+ files' "$d/fetch.log")"
+"$B" env "$d/out" "$d/travail" > "$d/env.log" 2>&1; echo "YR13 env : code $? ; $(grep -o 'YARN_[A-Z_]*=[^ ]*' "$d/travail/closure.env" | sed "s|$d/out|<sortie>|" | tr '\n' ' ')"
+cp -r "$T/src/webui" "$d/src"; rm -rf "$d/src/node_modules" "$d/src/.yarn/cache" "$d/src/.yarn/install-state.gz"
+timeout 900 unshare -rn bash -c ". $d/travail/closure.env; export HOME=$d/maison2 COREPACK_HOME=$CP COREPACK_ENABLE_NETWORK=0 PATH=$CP/bin:$NODE:/usr/bin:/bin; cd $d/src && yarn install --immutable > $d/build.log 2>&1"
+echo "YR13 construction : code $? ; $(ls "$d/src/node_modules" 2>/dev/null | wc -l) entrées dans node_modules ; $(tail -1 "$d/build.log" | cut -c1-80)"
