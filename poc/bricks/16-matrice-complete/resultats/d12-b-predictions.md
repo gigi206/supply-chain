@@ -33,7 +33,7 @@ B ne touche ni `taches.yml`, ni la ConfigMap de la porte, ni `rejeu-bloc.sh`, ni
   - Il n'a pas été vérifié que le dépôt était absent juste avant ce passage.
 - **Horodatage.** `horodater.sh` (lignes 117 à 127) énumère par `oras repo ls` chaque dépôt sous `$PREFIXES`, `builds` compris, puis chaque étiquette `.att`. Le dépôt neuf sera donc pris **sans réglage**.
 - **La 20, effet renvoyé à B par T2.**
-  - `recalcul.py` : produits fixés (`PRODUITS`, ligne 41 : `sample-app`, `sample-app-deb`, `sample-app-rpm`) et `N_SUJETS = 4` (ligne 56), comparés ligne 331. Le catalogue ne sert qu'à tester la présence d'un dépôt de produit (lignes 196 et 227). **Un dépôt `builds/builders/…` neuf ne change aucun KPI.**
+  - `recalcul.py` : produits fixés (`PRODUITS`, ligne 41 : `sample-app`, `sample-app-deb`, `sample-app-rpm`) et `N_SUJETS = 4` (ligne 56), comparés ligne 331. Les sujets ne viennent que de `PRODUITS` (lignes 208 à 218, étiquettes de `builds/<produit>`). Le catalogue ne sert qu'à tester la présence des dépôts d'attestations de chaque produit, `builds/scan|vsa|vex/<produit>` (lignes 196, 226 et 227). **Un dépôt `builds/builders/…` neuf ne change aucun KPI.**
   - `releve-zot.sh` (script manuel) rangera `builds/builders/sbuild-debian12` en « builder » (ligne 32).
   - B ne lance ni l'un ni l'autre.
 - **Autres lecteurs du catalogue** (`repo ls`, `_catalog`, `PREFIXES`, toutes briques, `resultats/` exclus) :
@@ -87,8 +87,8 @@ Différences de forme avec `r-reconstruction.sh` :
 
 **Avant**
 
-- **B-5** Le PipelineRun `b-16-d12-builder-1` n'existe pas. Le catalogue compte **162** dépôts, comme à la fin de T2. `builds/builders/sbuild-debian12` est **absent** (`NAME_UNKNOWN`). Les trois étiquettes `16-d12` renvoient les digests des lignes `BUNDLE POUSSÉ`.
-- **B-6** Sous `builds/builders/sbuild-debian13`, `627a3614` garde **4** couches `.att`, toutes vérifiées par la clé de Chains. Ses referrers d'horodatage sont au nombre de **4**. Ce sont les valeurs de la fin de R, et rien ne les a touchées depuis, par lecture. Confiance haute.
+- **B-5** Arrêt fermé si l'un de ces points manque : le PipelineRun `b-16-d12-builder-1` n'existe pas ; `builds/builders/sbuild-debian12` est **absent** (`NAME_UNKNOWN`) ; les trois étiquettes `16-d12` renvoient les digests des lignes `BUNDLE POUSSÉ`. Le catalogue est relevé (liste triée gardée pour B-16) : **162** dépôts sont prédits, comme à la fin de T2. Ce compte est mesuré, **sans arrêt** : d'autres sessions écrivent dans ce Zot.
+- **B-6** Sous `builds/builders/sbuild-debian13`, `627a3614` garde **4** couches `.att`, toutes vérifiées par la clé de Chains. Ses referrers d'horodatage sont au nombre de **4**. Ce sont les valeurs de la fin de R, et rien ne les a touchées depuis, par lecture. Confiance haute. Ces comptes sont mesurés **sans arrêt** ; B-20 se juge contre les valeurs lues ici.
 - **B-7** **Témoin**, avec arrêt fermé avant le `create`. Les contrôles de B-15 sont joués sur la provenance de PipelineRun de R (`invocationId` `0f34ada5…`), avec les valeurs de R. Elle doit citer :
   - la pipeline `4e91e6d9` ;
   - les tâches `0af5fd86`, `4a50d537`, `b4635986` et `d21931f3` ;
@@ -124,15 +124,15 @@ Différences de forme avec `r-reconstruction.sh` :
 
 **Après**
 
-- **B-16** Le catalogue passe de 162 à **163** dépôts : seul `builds/builders/sbuild-debian12` s'ajoute. `5b257f00` y est servi en lecture anonyme, **sans étiquette** de version.
+- **B-16** Différence des deux listes triées du catalogue : **un seul nom neuf**, `builds/builders/sbuild-debian12`, et aucun nom retiré (162 → 163 si B-5 a lu 162). Un autre nom neuf, écrit par une autre session, serait relevé sans être compté. `5b257f00` y est servi en lecture anonyme, **sans étiquette** de version.
 - **B-17** L'étiquette `.att` de `5b257f00` sous `sbuild-debian12` porte **2** couches, toutes deux vérifiées par la clé de Chains : la provenance du PipelineRun et celle du TaskRun `publier`. Confiance moyenne (rythme de C6 et de R, mais premier sujet dans un dépôt neuf). Une seule a l'`invocationId` du PipelineRun (son uid sera écrit au journal). Ses champs :
   - `predicateType`, `buildType` et `builder.id` égaux à ceux du témoin ;
   - sujet `builds/builders/sbuild-debian12@5b257f00…`.
 
-  Le `.sig` est relevé, sans prédiction : 1 couche est attendue, d'après R.
+  Le `.sig` est relevé, **non jugé** (R en avait 1).
 - **B-18** Dépendances résolues de cette provenance, cherchées aussi dans les contenus décodés :
-  - elle cite la pipeline `433eeb03`, les tâches `0af5fd86`, `c97c73d4`, `b4635986`, `fda4f065` et `d21931f3`, l'archive Go `2dfbca42` et `outils-horodatage` ;
-  - elle cite les **trois `InRelease`** : `0584fba3` (trixie), `77737fa4` (bookworm) et `ae07932d` (`bookworm-security`). Pour ce dernier, la confiance est **moyenne** : il dépend de la prise de `*_ARTIFACT_INPUTS` par Chains, pour un nom de résultat jamais employé. Un manque serait un écart, qui ne bloque pas le critère ; il serait lu comme une limite de la provenance ;
+  - elle cite la pipeline `433eeb03`, les tâches `0af5fd86`, `c97c73d4`, `b4635986`, `fda4f065` et `d21931f3`, l'archive Go `2dfbca42` et `outils-horodatage`. **Les deux bundles nommés `prefetch-deb` (`0af5fd86` et `c97c73d4`) doivent être cités tous les deux** : le contrôle de R en attendait un seul par nom, celui de B les cherche par digest ;
+  - elle cite les **trois `InRelease`** : `0584fba3` (trixie, confiance haute, comme R), `77737fa4` (bookworm) et `ae07932d` (`bookworm-security`). Pour ces deux derniers, la confiance est **moyenne**, pour deux raisons neuves : deux TaskRuns émettent le même nom de résultat, `INSTANTANE_ARTIFACT_INPUTS`, et `INSTANTANE_SECURITE_ARTIFACT_INPUTS` n'a jamais été employé. Un manque serait un écart, qui ne bloque pas le critère ; il serait lu comme une limite de la provenance ;
   - elle cite la graine **par le digest `627a3614`**. Son nom est relevé : je prédis `builds/builders/sbuild-debian13`, ce qui ne sera **plus le nom du sujet**. Confiance moyenne-haute (imageID de R) ;
   - elle ne cite ni `4a50d537`, ni `4e91e6d9`, ni `271dbb2f`, ni `ee7e49ac`, ni `4dac0609`, ni `7378260c`.
 - **B-19** La clé des tâches est refusée sur ces attestations (témoin négatif).
@@ -159,10 +159,13 @@ Le prix d'un défaut des objets signés est déjà écrit dans [`d12-t2-predicti
 - **Validation de la pipeline ou substitution refusée par Tekton** (paramètre, résultat, workspace `chroot`) : défaut des objets signés, au prix ci-dessus. Rien n'est publié.
 - **Échec de `prefetch-chroot`** (sortie vers `/archive/debian-security/`, instantané) : la politique en service est lue, sans être modifiée. Rien n'est publié.
 - **Échec de `construire`** (Kata, montage, mmdebstrap) : rien n'est publié.
-  - Si la couche racine diffère de `999a0ae4`, la copie est en cause (comme au banc).
-  - Si c'est le chroot qui diffère, l'écart vient de ce qui sépare Tekton du banc : chemins, environnement, montage.
+- **Disque de `sc-build` plein** : échec fermé d'une tâche, rien n'est publié. Le dépôt ne fixe aucune limite de taille au stockage `local-path` (lu : `08-trust-plane/distro.sh`, lignes 9 à 32, et `construction.sh`, ligne 336, ne parlent que de son espace et de son nœud). Que `local-path` n'impose pas les 2 Gi demandés n'est **pas vérifié** ; si c'est le cas, la limite réelle est le disque du nœud, qui n'est pas lu.
 - **Publication refusée** (403 de `poc-images` à la création du dépôt). Le critère se lit dans `DIGEST_CONSTRUIT`, mais il n'y a **pas de provenance signée** de l'image.
-- **Digest différent de `5b257f00`** : écart. `publier` ne compare rien : **l'image différente sera publiée et signée** sous `sbuild-debian12`, sans étiquette, et sans retrait possible (aucun compte n'a `delete`). Les couches sont lues dans le journal de `construire` et comparées au banc, sans téléchargement. La suite (L2, D) attend alors la décision.
+- **Digest différent de `5b257f00`** : écart. `publier` ne compare rien : **l'image différente sera publiée et signée** sous `sbuild-debian12`, sans étiquette, et sans retrait possible (aucun compte n'a `delete`). Les couches sont lues dans le journal de `construire` et comparées au banc, sans téléchargement :
+  - si la couche racine diffère de `999a0ae4`, la copie est en cause (comme au banc) ;
+  - si c'est la couche du chroot, l'écart vient de ce qui sépare Tekton du banc : chemins, environnement, montage.
+
+  La suite (L2, D) attend alors la décision.
 
 ## Effets ailleurs, par lecture
 
@@ -202,6 +205,10 @@ Lancer `build`. Cela couvre, et rien d'autre :
 - **Grafana**, compte auditeur : Loki (comptes seulement) et Prometheus ;
 - les commits locaux des journaux, sans poussée git.
 
-Ni ssh, ni VM, ni téléchargement de couche, ni signature par la clé des tâches. Le script sera écrit après l'accord, commité, relu par le conseiller, recommité, puis `sec` sera joué d'abord, avec arrêt fermé avant tout appel au cluster.
+Ni ssh, ni VM, ni téléchargement de couche, ni signature par la clé des tâches.
+
+**Relecture** : le conseiller a relu ces prédictions après `72bbddb4`. Ses retouches sont faites ici : origine des sujets de la 20, comptes de B-5 et B-6 mesurés sans arrêt, liste du catalogue comparée en B-16, deux bundles `prefetch-deb` et confiance des `InRelease` en B-18, `.sig` non jugé, branche du disque de `sc-build`, couche racine rangée sous « digest différent ». **Elles ne sont pas relues.**
+
+**À relire avant poussée** : ce fichier porte `sc-stockage.poc.test` et le nom du nœud `sc-build`. Le script sera écrit après l'accord, commité, relu par le conseiller, recommité, puis `sec` sera joué d'abord, avec arrêt fermé avant tout appel au cluster.
 
 **Autre option** : « Pas maintenant ». B attend, et rien ne change dans le cluster ni dans Zot.
