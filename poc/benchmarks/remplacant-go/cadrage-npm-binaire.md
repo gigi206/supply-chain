@@ -1383,3 +1383,13 @@ https des sources sur l'origine du mandataire npm est refusée avant npm (`sameO
 | T9 origine du mandataire (443) | refus avant npm (« on the registry proxy's origin »), aucune demande à `/autre/` |
 | T10 `bin` absent de la copie | code 0 (N : npm pourrait échouer sur le lien du `bin`) |
 | autres | comme avant |
+
+**Témoins complétés** (journal `resultats/npm-temoins-3.txt`) : toutes les prédictions sont tenues.
+- T1 : aucun canari dans les 14 exécutions enfants (arguments et environnement).
+- T1c : fichier seul, code 0 ; fichier faux et variable juste, code 0.
+- T9 : refus avant npm, 0 demande.
+- T10 : code 0.
+
+**Prédictions du rejeu 31** (écrites avant lancement, sur `707a8b7c`) : tout comme au rejeu 30, plus T1c, T9 et T10
+conformes dans `npm_temoins.txt`. Le témoin `url-sources` reste refusé par le port du banc, qui est contrôlé avant
+l'origine.
