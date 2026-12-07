@@ -14,10 +14,13 @@ GO=$HOME/.local/share/mise/installs/go/1.24.7/bin/go
 SPDX_LISTE=$R/spdx-license-list.json
 # gomod par le vrai go (cadrage-gomod-binaire.md, B1) : closure prend le go du PATH ; go 1.27.3 de outils:go-1.27 (chains demande 1.27.3)
 GO_FERMETURE=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/bin
-export PATH="$GO_FERMETURE:$PATH"
+# npm par le vrai npm (cadrage-npm-binaire.md) : closure prend le node du PATH (FindNode refuse la cale de mise), npm 10.9.4 à côté
+NODE_FERMETURE=$HOME/.local/share/mise/installs/node/22.22.0/bin
+export PATH="$GO_FERMETURE:$NODE_FERMETURE:$PATH"
 mkdir -p "$D/bin"
 echo "début $(date -u +%FT%TZ) ; commit $(git rev-parse --short HEAD) ; dossier $D"
 echo "go de closure (gomod) : $(command -v go) ; $(go version)"
+echo "node de closure (npm) : $(command -v node) ; $(node --version)"
 (cd "$M" && CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o "$D/bin/closure" ./cmd/closure \
   && for p in yaml toml ini xz; do CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" build -buildvcs=false -o "$D/bin/probe-$p" ./bench/probe-$p; done \
   && CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" test ./... 2>&1 | grep -c '^ok' | sed 's/^/tests go : paquets ok /')

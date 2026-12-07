@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Témoins de la CLI hermeto de closure, conduite par konflux-build-cli : chaque cas doit faire échouer prefetch-dependencies
 # (code non nul) sans laisser de bom.json ni de .build-config.json utilisables.
-#   proxy-identifiant : HERMETO_GOMOD__PROXY_URL et __PROXY_LOGIN posés (le mandataire est honoré depuis le 04/12/2026, les
-#              identifiants ne le sont pas : refus ; le mandataire lui-même est mesuré par konflux_mandataire.sh) ;
+#   proxy-identifiant : HERMETO_GOMOD__PROXY_URL et __PROXY_LOGIN posés (le mandataire est honoré depuis le 04/12/2026 ; depuis
+#              le chapitre npm, 07/12/2026, un login sans mot de passe est refusé comme chez Hermeto, « Proxy password must
+#              be set », et les identifiants d'un type demandé autre que npm restent refusés) ;
 #   x-uv     : type x-uv (closure n'écrit aucun réglage uv) ;
 #   cle      : clé inconnue dans l'entrée ;
 #   rpm-alt  : un rpm du cache altéré (le cache n'est pas cru : refus au contrôle du verrou) ;

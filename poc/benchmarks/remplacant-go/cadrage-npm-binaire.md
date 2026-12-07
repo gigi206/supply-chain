@@ -1294,3 +1294,30 @@ rejeu complet.
   que 443. Ce refus est gardé avant npm (`NpmURLCheck`), sans la liste d'hôtes (décision « npm les télécharge »).
 - **Journal** : le compte des archives git était faux quand un même nom a deux versions.
 - **Essai** des 5 cas, après ces corrections (`resultats/npm-essai-3.txt`) : 5 égaux sur 5 à l'oracle.
+
+## Adaptations du banc et prédictions des témoins NB-T (écrites à 2026-12-07T20:05:54Z, avant lancement)
+
+**Adaptations, après relecture du conseiller** :
+- `rejeu_final.sh` met le node du banc en tête du `PATH`, comme le go de closure ; `temoins.py`, `temoins_suite.py` et
+  `diff_fermetures.py` en héritent ;
+- `c2_backends.sh` donne ce node à la façade seule ;
+- `kbc` (`mandataire_commun.sh`) et `konflux_e2e.sh` l'avaient déjà ;
+- `konflux_temoins.sh` : commentaire du témoin `proxy-identifiant`. Il reste refusé, mais par « Proxy password must be set »,
+  comme chez Hermeto ;
+- `fermeture/README.md` est mis à jour ;
+- code : npm ne tourne pas pour un paquet qui n'a rien à lui faire télécharger (git et entrées locales seulement, ou
+  `file:` comme le témoin `npm-injecte`).
+
+**Témoins NB-T** (`banc/npm_temoins.sh`, identifiants canaris du banc) :
+
+| Témoin | Prédiction |
+|---|---|
+| T1 façade, mandataire qui exige l'en-tête, identifiants justes | code 0 ; 2 archives servies avec l'en-tête juste ; 2 sur 2 égales à `nous/deps/npm` ; aucun canari dans la sortie, le journal ni les arguments des processus ; aucun `.tmp-npm` restant |
+| T1b mot de passe faux | code non nul, refus ; aucun canari nulle part (la raison reprend la fin de la sortie de npm) |
+| T2 `registry.yarnpkg.com` sous mandataire | code 0 ; demandes au mandataire avec l'en-tête ; 2 entrées réécrites |
+| T3 O3, vrai registre | C3 et C4 : code 0, une relance. Désaccord hors pairs : refus (`EUSAGE` aux deux lancements), ou refus du lecteur avant npm (N) |
+| T4 https sans `integrity` sur 127.0.0.1:443 | sans complément : refus, aucune demande ; complément juste : code 0, 1 fichier `npm-url/` ; complément faux : refus (`EINTEGRITY`) |
+| T5 faux npm 9.9.9 | refus « only npm 10 » |
+| T6 `resolved` en `http://` | refus avant npm (« URL not https ») |
+| T7 entrée incluse | code 0 ; seule l'archive de `canari-bundle` est écrite |
+| T8 canaris (scripts, `.npmrc` du projet, sortie dans les sources) | code 0 par le mandataire ; aucun canari créé ; aucune connexion au port 9 ; le `.npmrc` du projet n'est jamais ouvert |

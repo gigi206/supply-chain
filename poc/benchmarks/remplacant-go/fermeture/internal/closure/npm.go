@@ -601,6 +601,9 @@ func (f *Closure) npmDownloads(src string, packages []lockfiles.Package, byKey m
 				res.failed[npmKey(e)] = fmt.Sprintf("npm: package %s refused: %s", mainPurl, why)
 			}
 		}
+		if len(mine) == 0 && !gated { // nothing for npm to download (git and local entries only): closure's archives suffice
+			continue
+		}
 		if gated { // an entry of the package is refused already (supplement, git): npm does not run, the package is refused
 			why = "another entry of the package-lock is refused, npm did not run"
 			f.refuse(mainPurl, why)

@@ -66,7 +66,9 @@ for outil in facade hermeto; do
   X=$W/bin/hermeto; [ $outil = hermeto ] && X=$HM
   for f in spdx cyclonedx; do
     mkdir -p "$W/maison-$outil-$f"
-    env -i HOME="$W/maison-$outil-$f" PATH="/usr/bin:/bin" SOURCE_DATE_EPOCH=1764547200 timeout 300 "$X" fetch-deps "$J" --source "$W/src" \
+    # npm par le vrai npm (cadrage-npm-binaire.md) : le node du banc pour la façade seule ; Hermeto garde son PATH d'avant
+    P=/usr/bin:/bin; [ $outil = facade ] && P=$HOME/.local/share/mise/installs/node/22.22.0/bin:/usr/bin:/bin
+    env -i HOME="$W/maison-$outil-$f" PATH="$P" SOURCE_DATE_EPOCH=1764547200 timeout 300 "$X" fetch-deps "$J" --source "$W/src" \
       --output "$W/out-$outil-$f" --sbom-output-type $f > "$W/$outil-$f.log" 2>&1
     echo "== $outil $f : code $? $(grep -m1 -E '^Error|ERROR' "$W/$outil-$f.log" | cut -c1-200)"
     [ -f "$W/out-$outil-$f/bom.json" ] && python3 -I - "$W/out-$outil-$f/bom.json" <<'EOF'

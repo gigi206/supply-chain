@@ -182,7 +182,8 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   offline).
 - **Refused, by name**: pnpm entries outside the npm registry (tarball, git, directory), x-uv (the tool writes no uv settings), rpm `options.ssl` and architecture filters, bundler binary
   gems, a generic lockfile other than `artifacts.lock.yaml`, `gomod.environment_variables`, registry proxy credentials
-  (`HERMETO_*__PROXY_LOGIN`, `__PROXY_PASSWORD`, `<manager>.proxy_login`…). Output and mount
+  of a requested type other than npm (`HERMETO_*__PROXY_LOGIN`, `__PROXY_PASSWORD`, `<manager>.proxy_login`…; npm's are
+  given to the real npm in its own settings file, never logged; those of a type not requested are ignored). Output and mount
   directories must be made of `[A-Za-z0-9._/-]`. `--mode permissive` is run as strict. `CLOSURE_CACHE` names the tool's
   read-only cache (outside Hermeto's contract).
 - **Not like Hermeto**: Go components are modules only (Hermeto also lists packages and the standard library); npm
