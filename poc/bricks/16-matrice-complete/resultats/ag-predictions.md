@@ -116,6 +116,19 @@ Hôte : `virsh -c qemu:///system`, sans sudo de l'hôte, comme le 20/11. VM : ss
 | AG-9 | Dans Loki, sur le journal de `sc-stockage` : au moins une ligne qui contient `growpart` et une qui contient `resize2fs` (journal de la VM collecté par Alloy, `journal.alloy`) | moyenne (format et unité des lignes de sudo non relus) |
 | AG-10 | **Limite** : le geste `virsh` de l'hôte ne laisse aucune trace dans Grafana, puisque l'hôte n'est pas collecté. Il n'est consigné que par le journal du script | haute |
 
+### Tolérances des verdicts, écrites avant le lancement (après la relecture du conseiller sur `76b28fbf`)
+
+Le script calcule lui-même chaque verdict :
+
+- **AG-1** : la capacité est égale à 42 949 672 960 octets. Contrôlée juste après `blockresize` ; une capacité différente **arrête** avant toute action sur la partition.
+- **AG-2** : la décision suit le **code de retour** de `growpart --dry-run` (0 = changement possible), pas une chaîne attendue, dont la forme exacte en passage à sec n'a jamais été vue. La sortie est écrite au journal.
+- **AG-4** : la taille de `/` d'après est comprise entre 40 000 et 40 200 Mio.
+- **AG-5** : l'utilisé d'après et l'utilisé d'avant diffèrent de moins de 0,5 Go. Le ratio d'après vaut l'utilisé d'avant divisé par la taille d'après, à 0,01 près.
+- **AG-6** : les listes de services actifs sont égales et non vides, et le nombre de dépôts de Zot est égal et non nul. Les différences sont nommées.
+- **AG-7** : l'allocation du volume sur l'hôte grandit de moins de 0,1 Go entre `avant` et `apres`.
+- **AG-8** : la valeur instantanée de `disque_utilise_ratio{point="/"}` est à 0,01 près de l'utilisé d'après divisé par la taille d'après, et le maximum sur 3 h la dépasse d'au moins 0,1.
+- **AG-9** : au moins une ligne pour `growpart` et au moins une pour `resize2fs`, dans le journal de `sc-stockage`, sur 3 h.
+
 ## Question 2 du même envoi : `vm.sh`
 
 Le 20/11, `vm.sh` n'avait pas été modifié tout de suite, puis il est passé à 30G (dossier 3 de la 05, [`dossiers-decision.md`](../../05-rpm-mock/resultats/dossiers-decision.md), ligne 142).
