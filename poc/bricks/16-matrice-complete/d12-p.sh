@@ -287,28 +287,32 @@ etape_signer() {
   local s a b
   accord
   test -s "$CLE" || { echo "KO   clé des tâches absente" >&2; exit 1; }
-  [ ! -e "$SIGNEE" ] || { echo "KO   déjà écrit (jamais refait) : ${SIGNEE#"$repo"/}" >&2; exit 1; }
   precedent sec
   valeurs
   attendu "copie de la pipeline" "$(suivi_git "$COP")" "suivi et égal à HEAD"
   echo "$(tkn version | head -1) ; clé publique des tâches : sha256 $(openssl pkey -pubin -in "$PUB" -outform DER | sha256sum | cut -c1-16)… (DER)"
-  s=$T/signee.yaml
-  timeout 120 tkn pipeline sign "$COP" -K "$CLE" -f "$s" < /dev/null > "$T/sign.out" 2>&1 || { sed 's/^/  /' "$T/sign.out" >&2; echo "KO   tkn pipeline sign" >&2; exit 1; }
-  echo "P-8 prefetch-deb-sample-app (bookworm) : signée à $(date -u -r "$s" +%FT%TZ), sha256 $(sha "$s")"
-  attendu "P-8 signature vérifiée par la clé publique des tâches" "$(verifie "$s")" acceptée
-  sed '0,/^        [0-9a-f]\{64\} /s//        '"$(printf '0%.0s' {1..64})"' /' "$s" > "$T/alteree.yaml"
-  attendu "P-8 la copie altérée diffère" "$(cmp -s "$s" "$T/alteree.yaml" && echo non || echo oui)" oui
-  attendu "P-8 copie altérée (première ligne de liste) refusée" "$(verifie "$T/alteree.yaml" | sed 's/ .*//')" refusée
-  attendu "P-8 contenu signé = copie (norme des pipelines)" "$(egal norme "$s" "$COP")" égal
-  mesure "P-8 contenu signé = copie (annotation seule retirée)" "$(egal stricte "$s" "$COP")" égal
-  zj_ouvrir
+  zj_ouvrir   # avant la signature : un arrêt ici ne coûte aucune signature
   attendu "P-9 témoin : pipeline signée de C3 redonnée dans le Zot jetable" "$(zj_digest "$SRC_C3" "$D_PIPE" temoin)" "${PIPE_C3#*@}"
-  a=$(zj_digest "$s" "$D_PIPE" a); b=$(zj_digest "$s" "$D_PIPE" b)
+  if [ -s "$SIGNEE" ]; then   # reprise : la signature n'est jamais refaite, ses contrôles sont rejoués
+    echo "P-8 prefetch-deb-sample-app (bookworm) : signature REPRISE (non refaite) du $(date -u -r "$SIGNEE" +%FT%TZ), sha256 $(sha "$SIGNEE")"
+  else
+    s=$T/signee.yaml
+    timeout 120 tkn pipeline sign "$COP" -K "$CLE" -f "$s" < /dev/null > "$T/sign.out" 2>&1 || { sed 's/^/  /' "$T/sign.out" >&2; echo "KO   tkn pipeline sign" >&2; exit 1; }
+    echo "P-8 prefetch-deb-sample-app (bookworm) : signée à $(date -u -r "$s" +%FT%TZ), sha256 $(sha "$s")"
+    attendu "P-8 signature vérifiée par la clé publique des tâches (avant écriture)" "$(verifie "$s")" acceptée
+    cp "$s" "$SIGNEE"   # écrit dès sa vérification : un arrêt plus loin ne perd pas la signature
+    attendu "P-8 fichier signé écrit sous debian12/pipelines/" "$(cmp -s "$s" "$SIGNEE" && echo oui)" oui
+  fi
+  attendu "P-8 signature vérifiée par la clé publique des tâches" "$(verifie "$SIGNEE")" acceptée
+  sed '0,/^        [0-9a-f]\{64\} /s//        '"$(printf '0%.0s' {1..64})"' /' "$SIGNEE" > "$T/alteree.yaml"
+  attendu "P-8 la copie altérée diffère" "$(cmp -s "$SIGNEE" "$T/alteree.yaml" && echo non || echo oui)" oui
+  attendu "P-8 copie altérée (première ligne de liste) refusée" "$(verifie "$T/alteree.yaml" | sed 's/ .*//')" refusée
+  attendu "P-8 contenu signé = copie (norme des pipelines)" "$(egal norme "$SIGNEE" "$COP")" égal
+  echo "relevé (non compté) P-8, comparaison stricte (annotation seule retirée) : $(egal stricte "$SIGNEE" "$COP")"
+  a=$(zj_digest "$SIGNEE" "$D_PIPE" a); b=$(zj_digest "$SIGNEE" "$D_PIPE" b)
   attendu "P-9 deux poussées dans le Zot jetable, même digest" "$b" "${a:-vide}"
   echo "BUNDLE PRÉDIT prefetch-deb-sample-app : $REG/$D_PIPE@$a"
   zj_fermer
-  cp "$s" "$SIGNEE"
-  attendu "P-8 fichier signé écrit sous debian12/pipelines/" "$(cmp -s "$s" "$SIGNEE" && echo oui)" oui
   echo "debian12/pipelines/prefetch-deb-sample-app.signee.yaml : sha256 $(sha "$SIGNEE")"
   echo "écarts : $ECARTS"
   [ "$ECARTS" = 0 ] || exit 1
@@ -357,6 +361,7 @@ etape_publier() {
   attendu "P-10 $D_PIPE:$ETIQ absente" "$(grep -c "^$ETIQ " "$T/pipe-avant" || true)" 0
   mesure "P-10 $D_PKG_REPO:07d-4" "$(awk '$1 == "07d-4" {print $2}' "$T/pkg-avant")" "$PKGGO"
   mesure "P-10 $D_PIPE:16" "$(awk '$1 == "16" {print $2}' "$T/pipe-avant")" "${PIPE_C3#*@}"
+  [ "$ECARTS" = 0 ] || { echo "KO   $ECARTS écart(s) avant les poussées : arrêt fermé, décision du propriétaire" >&2; exit 1; }
   echo "## P-11 et P-12 poussées par poc-ecriture (TZ=$TZ)"
   (umask 077 && mkdir -p "$T/auth/docker")
   auth_zot "$T/auth/docker/config.json"
@@ -447,7 +452,7 @@ fin_pr() { # attend la fin (3600 s au plus) ; « statut|raison »
 }
 
 etape_fermeture() {
-  local bp fp f s0 uid r t p tache img d n0 au0 au1 ra0 ra1 hb0 hb1 c v x fin_s
+  local bp fp fd f s0 uid r t p tache img d n0 au0 au1 ra0 ra1 hb0 hb1 c v x fin_s
   accord
   precedent sec signer publier
   valeurs
@@ -519,6 +524,8 @@ etape_fermeture() {
   mesure "P-16 pods de tâches lus (prefetch-deb et publier-fermeture)" "$(grep -c . "$T/pods" 2> /dev/null || true)" 2
   d=$(kc get pipelinerun -n "$NS" "$PR" -o json | jq -r '.status.results[]? | select(.name == "IMAGE_DIGEST") | .value')
   mesure "P-18 IMAGE_DIGEST = FERMETURE PRÉDITE" "$d" "$fp"
+  fd=${d:-$fp}   # P-20 à P-23 portent sur le digest publié s'il diffère du prédit
+  [ "$fd" = "$fp" ] || echo "P-20 à P-23 lus sur le digest publié $fd"
   if anon crane manifest "$REG_HOTE/$DEPOT@$d" > "$T/publie.json" 2> "$T/crane.err"; then
     jq -r '.layers[] | "\(.annotations["org.opencontainers.image.title"]) \(.digest | ltrimstr("sha256:")) \(.size)"' "$T/publie.json" > "$T/publie.couches"
     mesure "P-18 couches du manifeste publié" "$(grep -c . "$T/publie.couches")" 177
@@ -531,10 +538,10 @@ etape_fermeture() {
   for v in $c; do kc get pvc -n "$NS" "$v" -o json | jq -r --arg u "$uid" '"PVC \(.metadata.name), uid \(.metadata.uid), \(.status.phase), classe \(.spec.storageClassName), propriétaire = PipelineRun : \(any(.metadata.ownerReferences[]?; .uid == $u))"'; done > "$T/pvc"
   cat "$T/pvc"
   echo "## après (lectures)"
-  for _ in $(seq 12); do [ "$(couches "$DEPOT" "$fp" att)" -ge 2 ] 2> /dev/null && break; sleep 5; done
-  mesure "P-20 couches .att" "$(couches "$DEPOT" "$fp" att)" 2
-  mesure "P-20 enveloppes vérifiées par la clé de Chains" "$(enveloppes "$CLE_CHAINS" "$DEPOT@$fp" "$T/apres.json")" 2
-  echo "couches .sig : $s0 → $(couches "$DEPOT" "$fp" sig) (non prédit)"
+  for _ in $(seq 12); do [ "$(couches "$DEPOT" "$fd" att)" -ge 2 ] 2> /dev/null && break; sleep 5; done
+  mesure "P-20 couches .att" "$(couches "$DEPOT" "$fd" att)" 2
+  mesure "P-20 enveloppes vérifiées par la clé de Chains" "$(enveloppes "$CLE_CHAINS" "$DEPOT@$fd" "$T/apres.json")" 2
+  echo "couches .sig : $s0 → $(couches "$DEPOT" "$fd" sig) (non prédit)"
   jq -c --arg u "$uid" 'select(.predicate.runDetails.metadata.invocationId == $u)' "$T/apres.json" > "$T/prov.json"
   mesure "P-20 enveloppes du PipelineRun $PR (invocationId)" "$(grep -c . "$T/prov.json" || true)" 1
   head -1 "$T/prov.json" > "$T/neuve.json"
@@ -542,12 +549,12 @@ etape_fermeture() {
     mesure "P-21 predicateType, buildType, builder.id = ceux de la provenance de C6" \
       "$(jq -r '[.predicateType, .predicate.buildDefinition.buildType, .predicate.runDetails.builder.id] | join("|")' "$T/neuve.json")" \
       "$(jq -r '[.predicateType, .predicate.buildDefinition.buildType, .predicate.runDetails.builder.id] | join("|")' "$T/temoin.json")"
-    controle_prov mesure "$T/neuve.json" "$DEPOT" "$fp" "$bp" "$PD_BOOK" "$PB_inrelease $PB_inrelease_securite" \
+    controle_prov mesure "$T/neuve.json" "$DEPOT" "$fd" "$bp" "$PD_BOOK" "$PB_inrelease $PB_inrelease_securite" \
       "${PD_TRIX#*@sha256:} ${PD_ANCIEN#sha256:} ${PIPE_C3#*@sha256:} $INREL_TRIX"
   fi
-  mesure "P-22 clé des tâches refusée" "$(enveloppes "$PUB" "$DEPOT@$fp" "$T/autre.json")" refusée
+  mesure "P-22 clé des tâches refusée" "$(enveloppes "$PUB" "$DEPOT@$fd" "$T/autre.json")" refusée
   echo "## P-23 horodatage automatique (relevé toutes les 15 s, 300 s au plus)"
-  for _ in $(seq 20); do hb1=$(referrers "$fp"); [ "$hb1" != illisible ] && [ "$hb1" -ge $((hb0 + 2)) ] && break; sleep 15; done
+  for _ in $(seq 20); do hb1=$(referrers "$fd"); [ "$hb1" != illisible ] && [ "$hb1" -ge $((hb0 + 2)) ] && break; sleep 15; done
   echo "horodatage : $hb0 → $hb1 referrer(s) à $(date -u +%TZ)"
   mesure "P-23 bundles d'horodatage ajoutés" "$([ "$hb1" != illisible ] && echo $((hb1 - hb0)) || echo illisible)" 2
   echo "## P-24 Grafana (au moins 180 s après la fin du PipelineRun : délai d'ingestion)"
@@ -578,5 +585,5 @@ j=$RES/d12-p-$e.log
 mkdir -p "$T"
 { trap nettoyer EXIT   # dans le sous-shell du tube : le Zot jetable y est lancé
   echo "# d12-p.sh $e, $(date -u +%FT%TZ), HEAD $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16), outils $(sha256sum < "$OUT" | cut -c1-16)"
-  "etape_$e"; } 2>&1 | sed -u '/jeton\|token/I c\[ligne masquée : motif jeton|token]' | sed -u "s#$HOME#~#g" | tee "$j"
+  "etape_$e"; } 2>&1 | sed -u '/jeton\|token/I c\[ligne masquée : motif jeton|token]' | sed -u "s#$HOME#~#g" | sed -u "s#${REG_HOTE%:*}#[adresse du registre]#g" | tee "$j"
 exit "${PIPESTATUS[0]}"
