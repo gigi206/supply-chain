@@ -11,9 +11,13 @@
 #   4. témoin : ensemble simulé de trixie égal aux paquets installés du chroot de 627a3614 ; sinon, aucune liste écrite
 #   5. bookworm : liste au format de 06-deb-sbuild/builder/paquets.txt, écrite si L1-5, L1-7 et L1-9 tiennent
 # Rien n'est écrit hors de ~/.cache/supply-chain-poc/16/l1 (effacé à la fin), du journal et de la liste.
+# Retouché après la relecture du conseiller (après 71b97e83) : architecture lue sans ancre de fin de ligne ; nombre de lignes
+# Inst et trois premières au journal ; umask 022 et miroirs lisibles par tous ; L1-1 sur les lignes Get/Hit/Ign/Err en
+# http(s) (motif de construire-deb, ligne 73) ; L1-11 borné à 16/ et aux dossiers d'entrée ; le code de sortie fait foi pour L1-3.
 # Usage (racine du dépôt) : bash poc/bricks/16-matrice-complete/d12-l1.sh
 set -uo pipefail
 export LC_ALL=C
+umask 022
 R=poc/bricks/16-matrice-complete
 W=$HOME/.cache/supply-chain-poc/16/l1
 J=$R/resultats/d12-l1.log
@@ -44,6 +48,7 @@ miroir() { # suite dossier-source : miroir file:// dans la racine, avec la copie
   ns cp "$d/InRelease" "$m/InRelease"
   ns cp "$d/Packages.xz" "$m/main/binary-amd64/Packages.xz"
   ns cp "$d/Packages.xz" "$m/main/binary-amd64/by-hash/SHA256/${l% *}"
+  ns chmod -R a+rX "$W/racine/miroir-$1"
 }
 simuler() { # suite : sortie d'apt dans $W/sim-<suite>.out, code renvoyé
   local s=$1
@@ -58,7 +63,7 @@ simuler() { # suite : sortie d'apt dans $W/sim-<suite>.out, code renvoyé
 inst() { # sortie d'apt : « nom version architecture » des lignes Inst, union triée
   awk '$1 == "Inst" {n = $2; sub(/:.*/, "", n); v = ""; a = ""
          for (i = 3; i <= NF; i++) if (substr($i, 1, 1) == "(") { v = substr($i, 2); break }
-         if (match($0, /\[[a-z0-9]+\]\)$/)) a = substr($0, RSTART + 1, RLENGTH - 3)
+         if (match($0, /\[[a-z0-9]+\]\)/)) a = substr($0, RSTART + 1, RLENGTH - 3)
          print n, v, a}' "$1" | sort -u
 }
 installes() { # fichier status : « nom version architecture » des paquets install ok installed
@@ -99,11 +104,14 @@ etape() {
   simuler trixie; rt=$?
   grep -m1 '^interfaces de l espace' "$W/sim-trixie.out"
   attendu "L1-1 trixie : interfaces de l'espace" "$(grep -m1 '^interfaces de l espace' "$W/sim-trixie.out" | sed 's/.*: //')" lo
-  attendu "L1-1 trixie : lignes http(s) dans la sortie d'apt" "$(grep -cE 'https?://' "$W/sim-trixie.out")" 0
+  attendu "L1-1 trixie : lignes Get, Hit, Ign ou Err en http(s)" "$(grep -cE '^(Get|Hit|Ign|Err):[0-9]+ https?://' "$W/sim-trixie.out")" 0
+  echo "L1-3 : le code de sortie fait foi (apt 3 vérifie par sqv, messages différents)"
   attendu "L1-3 trixie : lignes NO_PUBKEY ou « not signed »" "$(grep -ciE 'NO_PUBKEY|not signed' "$W/sim-trixie.out")" 0
   attendu "L1-4 trixie : code de la simulation" "$rt" 0
   [ "$rt" = 0 ] || tail -n 40 "$W/sim-trixie.out"
   inst "$W/sim-trixie.out" > "$W/sim-trixie.txt"
+  echo "lignes Inst (trixie) : $(grep -c '^Inst ' "$W/sim-trixie.out") ; les trois premières :"; grep -m3 '^Inst ' "$W/sim-trixie.out" | sed 's/^/  | /'
+  echo "architectures lues (trixie) : $(awk '{print $3}' "$W/sim-trixie.txt" | sort | uniq -c | paste -sd' ')"
   tar -xOf "$GR/blobs/sha256/$lc" opt/sbuild/trixie-amd64.tar | tar -xOf - ./var/lib/dpkg/status > "$W/status-trixie" \
     || arret "lecture du dpkg/status du chroot de la graine"
   installes "$W/status-trixie" > "$W/reel-trixie.txt"
@@ -116,11 +124,12 @@ etape() {
   echo "## 4. bookworm"
   simuler bookworm; rb=$?
   attendu "L1-1 bookworm : interfaces de l'espace" "$(grep -m1 '^interfaces de l espace' "$W/sim-bookworm.out" | sed 's/.*: //')" lo
-  attendu "L1-1 bookworm : lignes http(s) dans la sortie d'apt" "$(grep -cE 'https?://' "$W/sim-bookworm.out")" 0
+  attendu "L1-1 bookworm : lignes Get, Hit, Ign ou Err en http(s)" "$(grep -cE '^(Get|Hit|Ign|Err):[0-9]+ https?://' "$W/sim-bookworm.out")" 0
   attendu "L1-3 bookworm : lignes NO_PUBKEY ou « not signed »" "$(grep -ciE 'NO_PUBKEY|not signed' "$W/sim-bookworm.out")" 0
   attendu "L1-7 bookworm : code de la simulation" "$rb" 0
   [ "$rb" = 0 ] || tail -n 40 "$W/sim-bookworm.out"
   inst "$W/sim-bookworm.out" > "$W/sim-bookworm.txt"
+  echo "lignes Inst (bookworm) : $(grep -c '^Inst ' "$W/sim-bookworm.out") ; les trois premières :"; grep -m3 '^Inst ' "$W/sim-bookworm.out" | sed 's/^/  | /'
   local p
   for p in usrmerge libfile-find-rule-perl perl; do attendu "L1-8 présent : $p" "$(awk -v p="$p" '$1 == p' "$W/sim-bookworm.txt" | wc -l)" 1; done
   attendu "L1-8 absent : usr-is-merged" "$(awk '$1 == "usr-is-merged"' "$W/sim-bookworm.txt" | wc -l)" 0
@@ -154,9 +163,9 @@ T=$(mktemp -p "$HOME/.cache/supply-chain-poc/16" d12-l1-brut.XXXXXX)   # journal
   echo "# d12-l1.sh, $debut, $(git rev-parse --short=8 HEAD)"
   etape
   echo "## 5. traces (L1-11)"
-  autres=$(find "$HOME/.cache/supply-chain-poc" -type f -newer "$HOME/.cache/supply-chain-poc/16/l1-repere" -not -path "$W" -not -path "$W/*" \
-    -not -path "$T" 2> /dev/null | wc -l)
-  attendu "L1-11 fichiers écrits dans le cache hors de 16/l1 et du journal brut" "$autres" 0
+  autres=$(find "$HOME/.cache/supply-chain-poc/16" "$GR" "$TX" -type f -newer "$HOME/.cache/supply-chain-poc/16/l1-repere" \
+    -not -path "$W/*" -not -path "$T" 2> /dev/null | wc -l)
+  attendu "L1-11 fichiers écrits sous 16/ et les dossiers d'entrée, hors de 16/l1 et du journal brut" "$autres" 0
   nouveaux=$(comm -13 <(printf '%s\n' "$avant") <(git status --porcelain | sort) | awk '{print $2}' | paste -sd' ')
   echo "dépôt, nouveaux chemins : ${nouveaux:-aucun}"
   if [ -e "$W" ]; then
