@@ -2,6 +2,8 @@
 
 Écrite le 07/12/2026, à partir de 11:16:10Z (`date -u`), après le relevé S1-S4 ([résultats](d12-sante-predictions.md), journaux [`reseau`](d12-sante-reseau.log) et [`lecture`](d12-sante-lecture.log)). Lecture locale seulement. La recommandation « À surveiller, chemin critique » a été validée par le conseiller (relecture après `1c12096f`) ; cette grille, écrite ensuite selon ses retouches, n'est pas relue.
 
+**Statut** : question 1 répondue, « À surveiller (Reco.) », verbatim, réponse reçue à 2026-12-07T11:17:33Z (question posée à 11:16:47Z) ; inscrit au doc 04 (§3, ligne 153 ; plan de sortie au §6, ligne 227) à 2026-12-07T11:18:05Z.
+
 nodejs 18 viendra dans un second envoi : sa question dépend de celle-ci, et elle porte aussi le prix de `-security`.
 
 ## bookworm : grille du doc 04 (§1), à la lettre
