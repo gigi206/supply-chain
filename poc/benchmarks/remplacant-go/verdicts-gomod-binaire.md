@@ -69,3 +69,29 @@ neutralisés les dates, les dossiers datés, les commits et les durées.
 - **`aretes_gestionnaires.py`** prend encore la 1.27.3 de `~/go/pkg/mod`, d'origine non vérifiée, alors que la tâche
   `outils:go-1.27` fournit une 1.27.3 vérifiée.
 - **`README.md` de `fermeture/`** : section « gomod by the real go » ajoutée, passage du mandataire corrigé (gomod passe par `GOPROXY`).
+
+## Après la relecture du conseiller : GM36, GM37, rejeu 26
+
+- **GM36 tenue** : go suit une redirection du mandataire hors de son préfixe, et closure accepte, car le zip est contrôlé et vrai.
+  La règle validée « redirection sous le préfixe » ne vaut donc pas pour gomod. C'est un écart nommé, qui s'ajoute aux choix à
+  valider. Corrigé dans l'additif de l'ADR et le README : go suit aussi les redirections de proxy.golang.org vers
+  `storage.googleapis.com`.
+- **GM37** : un défaut a été trouvé. Un module sans dépendance faisait échouer tout le passage (code 1), parce que go n'écrit
+  alors pas de `cache/download`. Corrigé, avec un test. La branche espace de travail a tourné
+  (`gomod_e2e_1_22_workspace_vendoring` : 16 modules comparés, identiques), et le cas à plusieurs paquets aussi
+  (`gomod_e2e_multiple_modules`, égal à Hermeto). `gomod_corpus.py` entre au rejeu.
+- **Rejeu 26** (2026-12-07T09:20:00Z à 09:55:32Z, commit `aae3c741`, binaire `22fe8f30…`, code 0, journal
+  [rejeu-final-26.log](resultats/rejeu-final-26.log)) : **GM38 tenue**.
+  - Toutes les lignes du rejeu 25 se retrouvent, plus « corpus gomod de Hermeto : 19 scénarios ; 12 égaux à Hermeto ; codes
+    11 × 0, 6 × 1, 2 × 2 ».
+  - Les autres différences avec le rejeu 25 viennent de l'oracle de C13 (répartition des sorties sur 4 passages) et de Hermeto :
+    dossier `deps/` partiel après son échec « fichier-dossier », déjà vu au rejeu 22.
+
+**Conséquences à valider avec les choix de session** (en plus de la liste ci-dessus) :
+- **Projets servis avant, refusés maintenant** : un `go.sum` ou un `go.work.sum` incomplet fait refuser tout le paquet, même s'il
+  ne manque qu'une ligne `/go.mod`, que la porte d'avant go ne voit pas. Pour un paquet arrêté par la porte, plus rien d'autre
+  n'est écrit, alors que l'oracle écrivait les autres modules.
+- **Coût** : la copie de tout l'arbre des sources et le modcache vont sous la sortie, pendant le passage (environ 2,5 Go pour
+  chains). Il faut le réseau (ou un mandataire) pour gomod, même avec `--cache`.
+- **Reprise** : un refus déterministe (404, somme contredite, ligne `go` trop haute) attend 15 s, soit 4 attentes.
+- **Redirections** : go suit celles du `GOPROXY`, y compris hors du préfixe d'un mandataire (GM36).
