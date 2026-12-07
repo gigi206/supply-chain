@@ -91,15 +91,15 @@ cles() { # importe, compare ; renvoie 1 si les empreintes diffèrent. Fixe A (tr
   ARCH=$(tr ' ' '\n' <<<"$A" | grep -vx "${rel:-x}" | sort | paste -sd' ')
   [ "$KO" = "$k0" ]
 }
-signes() { # $1 = InRelease, $2 = libellé, $3 = signataires attendus (vide : sous-ensemble non vide des trois) ; statuts au journal
+signes() { # $1 = InRelease, $2 = libellé, $3 = signataires attendus (vide : sous-ensemble non vide des trois), $4 = fichier des statuts
   local s hors=0 k
-  statuts "$1" | tee "$(dirname "$1")/statuts.txt" | sed 's/^/  /'
-  s=$(awk '$1 == "VALIDSIG" {print $NF}' "$(dirname "$1")/statuts.txt" | sort -u | paste -sd' ')
+  statuts "$1" | tee "$4" | sed 's/^/  /'
+  s=$(awk '$1 == "VALIDSIG" {print $NF}' "$4" | sort -u | paste -sd' ')
   if [ -n "$3" ]; then attendu "$2 : signataires valides, clés principales" "$s" "$3"; else
     for k in $s; do grep -qw "$k" <<<"$A" || hors=$((hors + 1)); done
     attendu "$2 : au moins un signataire valide, aucun hors des trois clés" "$([ -n "$s" ] && echo oui || echo non),$hors" "oui,0"
   fi
-  attendu "$2 : statuts autres que VALIDSIG" "$(grep -vc '^VALIDSIG' "$(dirname "$1")/statuts.txt")" 0
+  attendu "$2 : statuts autres que VALIDSIG" "$(grep -vc '^VALIDSIG' "$4")" 0
 }
 index_xz() { # $1 = InRelease vérifié, $2 = base de l'URL de la suite, $3 = dossier ; contrôle sha256 et taille, décompresse
   local l h s nom
@@ -121,7 +121,12 @@ etape_cles() {
   echo "## clés (reprises de J2, dossier gpg neuf), hors réseau"
   cles || echo "ARRÊT : empreintes non conformes"
   echo "## essai : gpgv sur l'InRelease de bookworm gardé par J1"
-  signes "$J1_INRELEASE" "InRelease de J1" "$A"
+  signes "$J1_INRELEASE" "InRelease de J1" "$A" "$G/statuts-j1.txt"   # rien n'est écrit dans le cache de J1
+
+  echo "## témoin négatif : copie altérée (ligne Date) de cet InRelease"
+  sed '0,/^Date: /s/^Date: /Date: 0/' "$J1_INRELEASE" > "$G/inrelease-altere"
+  statuts "$G/inrelease-altere" > "$G/statuts-altere.txt"; sed 's/^/  /' "$G/statuts-altere.txt"
+  attendu "témoin négatif : VALIDSIG, BADSIG" "$(grep -c '^VALIDSIG' "$G/statuts-altere.txt"),$(grep -c '^BADSIG' "$G/statuts-altere.txt")" "0,3"
 }
 etape_reseau() {
   local KO_MAIN
@@ -131,7 +136,7 @@ etape_reseau() {
   echo "## bookworm, main, $SNAP_MAIN"
   if lire "$BASE/$SNAP_MAIN/dists/bookworm/InRelease" "$M/InRelease" 30; then
     attendu "bookworm : sha256 de l'InRelease égal à celui de J1 (R2)" "$(sha256sum < "$M/InRelease" | cut -c1-64)" "$(sha256sum < "$J1_INRELEASE" | cut -c1-64)"
-    signes "$M/InRelease" "bookworm (R3)" "$A"
+    signes "$M/InRelease" "bookworm (R3)" "$A" "$M/statuts.txt"
     echo "  $(grep -E '^(Suite|Codename|Version|Date|Valid-Until):' "$M/InRelease" | paste -sd';')"
     [ "$KO" = 0 ] && index_xz "$M/InRelease" "$BASE/$SNAP_MAIN/dists/bookworm" "$M"
   else
@@ -146,7 +151,7 @@ etape_reseau() {
   echo "## bookworm-backports, $SNAP_BPO (ses écarts n'arrêtent pas la lecture de main)"
   if lire "$BASE/$SNAP_BPO/dists/bookworm-backports/InRelease" "$B/InRelease" 30; then
     local k0=$KO
-    signes "$B/InRelease" "bookworm-backports" ""
+    signes "$B/InRelease" "bookworm-backports" "" "$B/statuts.txt"
     echo "  $(grep -E '^(Suite|Codename|Version|Date|Valid-Until):' "$B/InRelease" | paste -sd';')"
     echo "  sha256 de l'InRelease : $(sha256sum < "$B/InRelease" | cut -c1-64)"
     if [ "$KO" = "$k0" ]; then
