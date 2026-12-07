@@ -457,3 +457,27 @@ Le `User-Agent` de npm est relevé dans le journal du banc.
 | (a') `npm ci` par triplet de plateforme | 584 et 474 | oui, contre le verrou | gardé | passées à npm, une fois par triplet | npm, puis closure pour la liste des triplets |
 | (b) `npm cache add <URL>` | 584 | **non** | **perdu** | non | closure |
 | (b2) `npm cache add <nom>@<version>` | 584 | N (contre le registre, pas le verrou) | N | non | closure |
+
+## Avant les questions DN1 et DN2 (relecture du conseiller)
+
+- **(b) est écarté par la mesure**. npm ne contrôle rien (NB-B (b)), et le chemin du mandataire est perdu (NB-PF (b)). Il
+  ne sera pas proposé. Le complément « `npm ci`, puis `npm cache add` des entrées sautées » ne l'est pas non plus : il
+  hériterait de (b) ou des deux N de (b2).
+- **Règle sous (a')** : après l'union des passages, chaque entrée du registre du verrou doit être au cache, sinon closure
+  refuse. C'est elle qui garde l'égalité avec Hermeto et l'oracle.
+- **Entrées git et https hors registre sous (a) et (a')** : npm reçoit tout le verrou, et le `prepare` des dépendances git
+  reste N (NB-S2). La seule règle sûre aujourd'hui est de refuser, avant npm, un projet npm à entrées git ou https hors
+  registre. npm-chalk, npm-fecha et npm-positif passeraient d'admis à refusés, jusqu'à une mesure contraire (NB-S2 sur un
+  dépôt de banc à canari, NB-U).
+- **Limites de (a'), N** :
+  - **moteurs** : arborist saute aussi un nœud optionnel dont `engines` ne convient pas (`reify.js`:711), et aucun réglage
+    de plateforme ne le couvre. Il y a des entrées optionnelles à `engines` : 4 dans npm-cache, 5 dans npm-setup-node et 1
+    dans npm-chalk. Avec node 22.22.0, elles sont au cache (NB-C3). Avec un autre node, la règle ci-dessus ferait refuser ;
+  - **triplets** : toutes les entrées du banc ont des `os` et `cpu` à une seule valeur. Une liste à plusieurs valeurs, ou
+    niée (`!win32`), demande une règle qui couvre tout, et un témoin unitaire avant le code ;
+  - **`omit`** : sa valeur par défaut dépend de `NODE_ENV`. closure fixera `--include` (ou `--omit`) explicitement ;
+  - **versions de verrou** : le lecteur n'admet que `lockfileVersion` 2 et 3 (`lockfiles/npm.go`:119-121). Les autres sont
+    refusées avant npm, comme aujourd'hui ;
+  - **chemin du mandataire** : il n'est mesuré que pour (a) (NB-PF). (a') fait la même commande avec d'autres réglages de
+    plateforme, mais c'est une prédiction.
+- **DN2 « garder `_cacache` »** : la construction hors réseau sur le cache de npm n'est pas mesurée (N).
