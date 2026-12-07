@@ -687,3 +687,47 @@ pour proxy.golang.org, ou hors du préfixe d'un mandataire (GM36).
 | N° | Prédiction du rejeu 26 (code corrigé, `5db41919` ou suivant) |
 |---|---|
 | GM38 | Toutes les lignes du rejeu 25, plus la ligne du corpus gomod : 19 scénarios, 12 « égaux True », codes 0 ×11, 1 ×6, 2 ×2 (relevé du second passage de GM37) |
+
+## Défaut trouvé après la validation : `go version` hors de l'environnement de go (mesures entre 2026-12-07T10:13:33Z et 10:17:39Z)
+
+Le défaut a été trouvé après « Je valide » (09:59:56Z), en relevant un `go.sum` non suivi à la racine du dépôt.
+
+**Constat.** Pour sa ligne de journal, `goDownloads` lance `exec.Command(goBin, "version")` (`internal/closure/gomod.go`:573). La
+commande n'a ni `Dir` ni `Env` : elle hérite du dossier courant de closure et de tout l'environnement de l'appelant, hors de
+l'environnement de la section 2. Son erreur est jetée. Les mesures sont faites avec le binaire du rejeu 26 (`22fe8f30…`), go
+1.27.3 et le projet sample-app (dossier `~/.cache/supply-chain-argo-l3/remplacant-go/defaut-goversion`).
+
+| N° | Mesure | Résultat |
+|---|---|---|
+| D1 | `closure fetch` lancé depuis un dossier qui contient un `go.mod` à `go 1.99`, sans `GOTOOLCHAIN`, avec `GOPROXY=off` chez l'appelant | `go version` tente de télécharger go1.99.0 et échoue (« toolchain not available »). L'erreur est jetée, et le journal écrit « (…/go ()) ». Le téléchargement par `runGo` passe : code 0, 3 fichiers |
+| D2 | Même binaire, lancé directement avec `GOTOOLCHAIN=auto` puis `GOTOOLCHAIN=go1.99.0` dans ce dossier, `GOPROXY=off` | « go: downloading go1.99.0 », code 1 dans les deux cas. Avec le réseau et le `GOPROXY` de l'appelant, go chercherait donc une autre chaîne hors des hôtes de closure. Ce cas n'est pas mesuré, car il installerait une chaîne sur la machine |
+| D3 | Dossier courant vide, `HOME` neuf, `strace -f -e trace=execve` | trois exécutions de go : `version`, `** telemetry **`, `mod download -json`. Le fils de télémétrie vient de `go version`, car le fichier `mode` n'est posé que dans le `HOME` jetable de `runGo`. Il écrit des compteurs dans le `HOME` de l'appelant (`.config/go/telemetry/local/…count`). GM32 (« sans fils de télémétrie ») n'était donc tenue que parce que le mode de cet hôte est déjà `off` |
+| D4 | Banc : le faux go de `gomod_temoins.sh` applique son altération à chaque appel, `version` compris | le témoin `go-sum-change` ajoutait une ligne à un `go.sum` du dossier courant du banc. Deux fichiers en sont nés : à la racine du dépôt (2 lignes, rejeux 25 et 26, non suivi), et `banc/go.sum` (3 lignes, **commité par erreur** dans `93368e96`). Les autres altérations visaient `/cache/download`, car `GOMODCACHE` est vide chez l'appelant ; elles ont échoué sans effet (`/cache` absent). Les verdicts des témoins tenaient par le second appel (`mod download`), mais « sources intactes » ne regardait pas le dossier courant |
+
+**Portée.** Le défaut joue dès qu'un `go.mod` est présent dans le dossier courant de closure ou dans un de ses parents, avec une
+ligne `go` ou `toolchain` plus haute que la chaîne du `PATH`, ou que l'appelant fixe `GOTOOLCHAIN`. Le rejeu lance closure depuis
+la racine du dépôt, sans `go.mod`. Le dossier courant de la tâche Konflux (kbc) n'est pas mesuré. Le téléchargement lui-même n'est
+pas touché : il garde l'environnement de la section 2.
+
+**Correction prévue (à sec).**
+- `go version` tourne sous le même environnement que le téléchargement, `goEnv` : `HOME` jetable avec le fichier `mode` à `off`,
+  `GOTOOLCHAIN=local`, `GOENV=off`, etc. Il est lancé depuis un dossier jetable, `<sortie>/tmp-go/version`, effacé ensuite.
+- Son erreur n'est plus jetée : elle est écrite au journal à la place de la version. Le téléchargement suit quand même, puisqu'il
+  garde `GOTOOLCHAIN=local`.
+- La pose du `HOME` jetable (fichier `mode`) est mise en commun entre les deux appels.
+- `banc/go.sum` est retiré de git, et le `go.sum` de la racine effacé.
+
+**Banc.** Dans `gomod_temoins.sh`, chaque cas est lancé depuis un dossier courant à lui, d'abord vide, qui doit le rester. S'y ajoute
+un témoin « appelant », lancé depuis un dossier qui contient un `go.mod` à `go 1.99` (relu après le passage), avec un `HOME` neuf,
+sans `GOTOOLCHAIN` et avec `GOPROXY=off` chez l'appelant. Il passe si :
+- la ligne de journal donne `go version go1.27.3` ;
+- la trace ne montre aucun fils « ** telemetry ** » ;
+- rien n'est écrit sous le `HOME` neuf ;
+- le dossier courant ne contient que son `go.mod`, inchangé ;
+- le code est 0.
+
+| N° | Prédiction |
+|---|---|
+| GM39 | `gomod_temoins.sh` modifié, binaire `22fe8f30…` (avant correction) : `go-sum-change` **KO** (un `go.sum` apparaît dans son dossier courant), « appelant » **KO** (version vide, un fils de télémétrie, compteurs sous le `HOME` neuf), les 8 autres lignes OK |
+| GM40 | Même banc, binaire corrigé : 10 OK sur 10. Tests unitaires : `go test ./...` passe, avec un test de `goVersion` lancé depuis un dossier à `go 1.99` |
+| GM41 | Rejeu 27, complet : toutes les lignes du rejeu 26, sauf « témoins gomod de closure : 10 OK, 0 KO ». La ligne « gomod: go mod download by … (go version go1.27.3 linux/amd64) » de l'e2e est inchangée. Aucun `go.sum` hors des dossiers du rejeu |
