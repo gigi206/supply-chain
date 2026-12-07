@@ -60,7 +60,8 @@ Ces comptes viennent de l'énumération des passages à changer, lus dans les so
 | 56 à 58 | nouveau workspace `chroot`, en lecture seule, contrôlé comme `entrees` (2 lignes) |
 | 76 à 89 | revérification du second arbre : deux `InRelease`, quatre index et leurs copies by-hash, 141 paquets (environ 12 lignes, copiées des lignes 77 à 89) |
 | 112 à 124 | `mm` lit la suite, les sources, le crochet de `sources.list` et le crochet `rmdir` dans des variables. Pour `racine`, ces variables redonnent **à l'octet** les chaînes actuelles (suite `trixie`, `$src`, `echo '$finale'`, `rmdir -p '${e#/}'`). Elles sont réaffectées avant `mm chroot` : suite `bookworm`, deux sources, `sources.list` final à deux lignes (instantanés de `main` et de `-security`), `rmdir -p` du chemin du workspace `chroot` (environ 8 lignes) |
-| 147 | `opt/sbuild/bookworm-amd64.tar` (1 ligne ; la ligne 148 suit) |
+| 133 et 134 | réaffectation des variables de `mm` juste avant `mm chroot buildd` (ligne 134). **Précisé à l'écriture des copies, avant tout lancement** : la ligne 134 était décrite dans la ligne « 112 à 124 » de cette table (« réaffectées avant `mm chroot` ») mais hors de sa plage |
+| 147 et 148 | `opt/sbuild/bookworm-amd64.tar` (2 lignes) |
 
 Les lignes 135 à 143 sont gardées : l'ajout de Go amont reste, Go 1.23.5 de bookworm étant trop ancien (relevé de bookworm, R1 à R12).
 
@@ -155,3 +156,14 @@ Les chiffres de T-9 et T-12 valent **sous réserve de T-4** : si apt nomme `-sec
 - La porte ne distingue pas la suite (limite du dessin). Une tâche bookworm admise par sa liste l'est au même titre qu'une tâche trixie.
 - L'effet des pipelines de même nom sur les lecteurs de la 20 n'est pas lu (dessin).
 - `-updates` de bookworm reste hors des miroirs.
+
+## Accord de l'envoi 1 et écriture
+
+« **Banc complet (Reco.)** », à 2026-12-07T12:35:18Z (question à 12:33:34Z, heures lues dans le journal de la session). Portée : celle de la section des variantes.
+
+Écrits après l'accord :
+
+- les copies [`debian12/taches/prefetch-deb.yaml`](../debian12/taches/prefetch-deb.yaml) et [`debian12/taches/construire-builder.yaml`](../debian12/taches/construire-builder.yaml), non signées. Elles sont produites par des remplacements contrôlés sur les fichiers signés en service, annotation de signature retirée. Diff des scripts mesuré à l'écriture : 32 lignes pour `prefetch-deb` et 38 pour `construire-builder` (sorties de `diff`, `<` et `>` comptés). Ce n'est pas encore le compte de T-2 ;
+- le script [`d12-t.sh`](../d12-t.sh), avec les étapes `sec` et `banc`. Les plages de T-2 y sont celles de la table, lignes 133 et 134 comprises.
+
+À l'écriture, la ligne neuve `suite=trixie; sources=("$src")` (affectation de la racine) contient `trixie`. T-6 l'admet nommément, et seule elle.
