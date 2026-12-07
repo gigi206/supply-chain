@@ -533,3 +533,20 @@ Il tourne désormais sous le même environnement que le téléchargement, dans u
 à GM41). Correction validée par le propriétaire (« Je valide », relevé 2026-12-07T11:03:45Z).
 
 Statut inchangé : **Proposé**.
+
+*Chapitre yarn 2+ par le vrai registre (2026-12-07, cadrage `poc/benchmarks/remplacant-go/cadrage-yarn-registre.md`, verdicts
+`verdicts-yarn-registre.md`, rejeu 28)*. Décisions du propriétaire :
+- **DY1 « Comme gomod »** : yarn télécharge dans le cœur et dans la façade. Fermeture en `deps/yarn/cache`, et `yarn-traefik`
+  comparé à Hermeto ;
+- **DY2 « Complément »** : un zip conditionnel sans somme entre si l'archive, contrôlée contre le complément, a le même
+  contenu ;
+- **autorité « Magasin système »** : `NODE_USE_SYSTEM_CA=1` et le `SSL_CERT_FILE` de l'appelant ;
+- **choix réseau et de sortie validés** : registre fixé, `--cache` non lu pour yarn 2+, liste d'hôtes contournée par yarn,
+  redirections suivies (écart nommé, comme GM36), 42 paquets sans fichier au SBOM ;
+- **portes du cœur « Refuser »**.
+
+Défaut du chapitre du 04/12 trouvé et corrigé : un `.yarnrc.yml` d'un dossier parent de la sortie était lu par yarn
+(`yarnPath` exécuté avant le refus, greffons chargés). yarn reçoit `YARN_RC_FILENAME`, `YARN_IGNORE_PATH`, `COREPACK_ENV_FILE=0`
+et `injectEnvironmentFiles` vide.
+
+Statut inchangé : **Proposé**. Chapitre à valider.

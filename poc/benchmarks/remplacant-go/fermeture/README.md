@@ -115,18 +115,23 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   files, and `deps/rpm/<arch>/repos.d/hermeto.repo` (`baseurl`, `gpgcheck = 1`, the input's `options.dnf` first).
 - **Supplement and settings**: a package's supplement is `closure-supplement.json` next to its lockfile, in the sources;
   the reviewed settings are the `closure:` section of `--config-file`, never in the sources (owner's decisions, 04/12/2026).
-- **Yarn 2+** (owner's decision of 04/12/2026, ADR 0009 additif): the one package manager the tool runs, at prefetch only.
-  Gates before yarn runs at all: `yarn.lock` read as YAML, every entry's resolution in an exact form (`npm:` without
-  suffix, `workspace:`, yarn's built-in `patch:`), anything else refused (`exec:`, git, http, `file:`, `portal:`, `link:`,
-  patch files, `__archiveUrl`, unreadable entries); `.yarnrc.yml` keys from an allow-list (no plugins, `yarnPath`, registries,
-  `injectEnvironmentFiles`…); `packageManager` pinning yarn 4. yarn then runs on a disposable copy, with
-  `.yarnrc.yml` rewritten, an emptied environment and a new `HOME`, the `scripts` key removed from every `package.json` of the
-  copy, `install --immutable --mode skip-build` (or `workspaces focus <names>` with the `workspaces` option), scripts and
-  constraints off, `checksumBehavior: throw`, and directed to a loopback registry serving the archives fetch checked
-  (nothing else stops yarn from reaching the network in a pod; corepack downloads yarn itself). Every cache
-  zip is re-checked against `yarn.lock` (its checksum is the zip's sha512); conditional packages have no checksum there
-  and rest on fetch's check of their archive. The build gets Hermeto's four variables (`YARN_GLOBAL_FOLDER` on
-  `deps/yarn`, mirror on). Canaries: `../banc/yarn_canaris.sh`.
+- **Yarn 2+** (owner's decisions of 04/12/2026 and, for the real registry, of 07/12/2026: `../cadrage-yarn-registre.md`): the
+  real yarn downloads, in `closure fetch` as in the hermeto front-end (`internal/closure/yarn.go`). Gates before yarn runs at
+  all, in the core too: `yarn.lock` read as YAML, every entry's resolution in an exact form (`npm:` without suffix,
+  `workspace:`, yarn's built-in `patch:`), anything else refused (`exec:`, git, http, `file:`, `portal:`, `link:`, patch files,
+  `__archiveUrl`, unreadable entries); `.yarnrc.yml` keys from an allow-list (no plugins, `yarnPath`, registries,
+  `injectEnvironmentFiles`…); `packageManager` pinning yarn 4. yarn then runs on a disposable copy, its settings in a file of
+  closure's own name (`YARN_RC_FILENAME`: no `.yarnrc.yml` of a parent directory is read), `YARN_IGNORE_PATH`,
+  `COREPACK_ENV_FILE=0`, no environment file, an emptied environment and a new `HOME`, the `scripts` key removed from every
+  `package.json` of the copy, `install --immutable --mode skip-build` (or `workspaces focus <names>` with the `workspaces`
+  option), scripts and constraints off, `checksumBehavior: throw`, the registry of the yarn proxy or
+  `https://registry.yarnpkg.com`, TLS by `NODE_USE_SYSTEM_CA=1` and the caller's `SSL_CERT_FILE`. yarn follows redirects and
+  ignores the reviewed host list (named gap). Every zip of yarn's cache is controlled before anything enters, all or nothing:
+  a `yarn.lock` checksum (the zip's sha512), or, for a conditional package without checksum, its archive fetched by closure's
+  own client, checked against the reviewed supplement, holding exactly the same files as the zip; anything else is refused.
+  The closure is `deps/yarn/cache` (Hermeto's form); conditional packages yarn did not cache stay in the SBOM without file,
+  digest nor license. The build gets Hermeto's four variables (`YARN_GLOBAL_FOLDER` on `deps/yarn`, mirror on), from
+  `closure env` too. Canaries and witnesses: `../banc/yarn_canaris.sh`, `yarn_temoins.sh`, `yarn_parents.sh`, `yarn_projet.sh`.
   **Workspaces** (chapter yarn 2+ workspaces, owner's answers of 06/12/2026; `../cadrage-yarn-workspaces.md`): projects with
   workspaces and the `workspaces` option are served, as by Hermeto. `enableScripts: false` does not cover the scripts of the
   project's own workspaces (measured), hence the removal of the `scripts` keys; `--mode skip-build` stays on `install`. Option

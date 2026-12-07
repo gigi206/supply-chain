@@ -174,3 +174,20 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   le `HOME` de l'appelant). Il tourne désormais sous le même environnement que le téléchargement, dans un dossier jetable.
   « Télémétrie coupée » vaut donc pour les deux appels. Voir [verdicts-gomod-binaire.md](verdicts-gomod-binaire.md). Correction
   **validée** (« Je valide », relevé 2026-12-07T11:03:45Z).
+
+## yarn 2+ par le vrai registre (2026-12-07, à valider)
+
+- **Décisions** : D2 « Vrai registre » (06/12), DY1 « Comme gomod », DY2 « Complément », choix de session validés, portes du
+  cœur « Refuser » (07/12). Détail : [cadrage-yarn-registre.md](cadrage-yarn-registre.md) et
+  [verdicts-yarn-registre.md](verdicts-yarn-registre.md), rejeu 28 sur `2031f296`.
+- **En vigueur si validé** :
+  - le vrai yarn télécharge yarn 2+, dans `closure fetch` comme dans la façade, depuis le mandataire du type ou
+    `https://registry.yarnpkg.com` ;
+  - fermeture en `deps/yarn/cache`, chaque zip contrôlé contre `yarn.lock`, ou contre le complément et le contenu de l'archive
+    pour un zip conditionnel ;
+  - portes appliquées par le cœur ;
+  - `closure env` sert yarn 2+.
+- **Défaut corrigé du chapitre du 04/12** : yarn lisait un `.yarnrc.yml` d'un dossier parent de la sortie. yarn lit désormais
+  le seul fichier de réglages de closure, et ni `.corepack.env` ni `.env.yarn`.
+- **Prix** : `yarn-traefik` est comparé à Hermeto et non plus à l'oracle. Les 42 paquets des autres architectures sont au SBOM
+  sans empreinte ni licence. Un projet yarn 2+ à `link:`, `portal:`, `file:`, git ou https est refusé par le cœur.
