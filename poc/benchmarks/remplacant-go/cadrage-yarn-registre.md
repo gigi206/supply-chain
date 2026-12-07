@@ -383,3 +383,18 @@ par défaut. Il lit **en plus** les dossiers du système (`certDirectories` de `
   seulement dans le magasin de l'image serait vue par closure (Go) et pas par yarn.
 
 Restes, comme pour gomod : `SSL_CERT_DIR`, `HTTPS_PROXY` et `NO_PROXY` ne sont pas transmis.
+
+## Décisions du propriétaire sur les choix de session (relevé `date -u` juste après les réponses : 2026-12-07T11:33:04Z)
+
+- **Autorité** : « Magasin système (Recommandé) ». yarn reçoit `NODE_USE_SYSTEM_CA=1`, comme dans Hermeto, et le
+  `SSL_CERT_FILE` de l'appelant quand il est posé, comme go.
+- **Réseau** : « Je valide (Recommandé) ». Quatre choix sont validés :
+  - le registre est fixé : le mandataire du type quand il y en a un, sinon `https://registry.yarnpkg.com` ;
+  - `--cache` n'est pas lu pour yarn 2+ ;
+  - la liste d'hôtes de closure est contournée par yarn, et la redirection suivie est un écart nommé ;
+  - les archives conditionnelles sont retéléchargées par le client de closure, depuis le même registre ou mandataire que
+    yarn.
+- **Sortie et liste blanche** : « Je valide (Recommandé) ». Trois choix sont validés :
+  - les archives retéléchargées sont jetées, et leur preuve va dans `closure.json` ;
+  - les 42 paquets des autres architectures restent dans le SBOM, sans empreinte ;
+  - `enableHardenedMode` et `supportedArchitectures` restent admis.
