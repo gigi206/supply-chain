@@ -219,3 +219,46 @@ Les mesures se font sur le banc, avec les canaris seuls (`canari-login-7f3a`, `c
 - **Jeton de cargo** : `cargo:token` est sans objet tant que closure télécharge les crates lui-même.
 - **Autres schémas** : pas de jeton porteur ni d'authentification autre que Basic. Hermeto n'en a pas non plus.
 - **Chapitres « vrai binaire »** : ceux de pip, pnpm, bundler et cargo ne sont pas ouverts ici.
+
+## Additif après relecture du conseiller (relevé `date -u` : 2026-12-07T21:52:02Z), avant toute mesure et avant Q1
+
+### Vérifié
+
+- **yarn et un second registre** : `yarnGates` refuse avant yarn tout protocole autre que `npm:`, `workspace:` et le
+  `patch:` intégré (`yarn.go`:188). Une entrée `jsr:` n'atteint donc pas le vrai yarn. Le seul registre de yarn reste celui
+  que closure pose, mais la portée de l'identifiant est mesurée quand même (MY1b).
+- **Témoins des identifiants** relus (grep de `banc/` et `fermeture/`) :
+  - `proxy-identifiant` (`konflux_temoins.sh`:37) : gomod, login sans mot de passe. Il **reste refusé**, par « Proxy password
+    must be set ». Ce n'est pas un témoin inversé, et la section 5 est corrigée ici ;
+  - `identifiant` (`konflux_mandataire.sh`:94) : pnpm, login sans mot de passe. Il reste refusé, pour la même raison ;
+  - `TestNpmCredentials` (`hermeto_test.go`:590) : le cas « autre type demandé » (gomod, `codeUnsupported`) **s'inverse**
+    (accepté). Le cas « type non demandé, ignoré » reste ;
+  - `fermeture/README.md`:185 dit « npm only » et doit être réécrit ;
+  - aucun autre témoin n'attend le refus « npm only ».
+
+### Corrections de la conception
+
+- **Choix de l'identifiant (2.2)** :
+  - `underProxy` sert aussi à `CheckRedirect` (`network.go`:57-61), qui compare l'identité du préfixe. Pour pip,
+    `FilesPrefix` est ajouté avant `Base`, et une redirection de l'index vers un chemin sous `FilesPrefix` est admise
+    aujourd'hui ;
+  - passer `underProxy` au plus long préfixe la ferait refuser. **`underProxy` ne change donc pas** ;
+  - l'identifiant est choisi par une recherche à part : le plus long préfixe muni d'identifiants ;
+  - le refus des préfixes égaux ou emboîtés à identifiants différents reste ;
+  - MC1 gagne un cas : une redirection de l'index pip vers `FilesPrefix` reste admise, avec l'en-tête.
+- **« : » dans le login** : chez Hermeto, ce refus vient d'aiohttp, donc de bundler, pip, pnpm et npm seulement. closure le
+  refuse aussi pour gomod, yarn 2+ et cargo : c'est **plus strict que Hermeto**, et c'est nommé.
+- **MG1d (ajout)** : un mot de passe à `#`, `"`, `\` et non-ASCII dans `NETRC`. Prédiction : l'en-tête est juste, car netrc
+  ne découpe que sur les blancs.
+- **MY1b (ajout)** : l'identifiant est rangé sous `npmRegistries["<mandataire>"]` au lieu du premier niveau. On compare la
+  portée des deux formes : quel en-tête part vers un autre hôte, ou un autre port, après redirection. C'est une prédiction
+  (N), et la forme retenue suivra la mesure.
+
+### Prix de l'option (a) de Q1, ajouté à la question
+
+- **Aujourd'hui** : `closure fetch` ignore les variables `HERMETO_*`.
+- **Avec (a)** : des variables présentes dans l'environnement changeraient ce qu'il écrit, à savoir l'URL pip du mandataire
+  dans `closure.json` et les marques au SBOM. Elles le feraient aussi sans que l'appelant l'ait voulu, par exemple dans une
+  CI qui les pose pour la façade.
+- **Variante (a')** : les mêmes noms et le même fichier, mais lus **seulement sur option explicite** de `closure fetch`
+  (par exemple `--proxies-hermeto`). Sans l'option, rien n'est lu, comme aujourd'hui.
