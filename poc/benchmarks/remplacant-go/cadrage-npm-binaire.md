@@ -325,3 +325,46 @@ Le banc lance désormais `node <npm>/bin/npm-cli.js` directement, ce que lancera
 |---|---|
 | NB-C3 | `npm ci` sur npm-cache, trois passages à cache neuf : 563 archives à chaque fois, et le **même ensemble**. La seule exécution est node : plus de bash, de `basename` ni de `dirname` |
 | NB-C4 | un `npm ci --os <os> --cpu <cpu>` par couple du verrou de npm-cache (18), avec un seul cache partagé : l'union fait **584**. Les 23 entrées de plateforme y sont toutes. Chaque passage fait code 0 |
+
+## Mesures NB-C3 et NB-C4 (2026-12-07T15:27:21Z à 15:29:08Z, `banc/npm_repete.sh` sur `2912eafd`, journal `resultats/npm-repete-1.txt`)
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| NB-C3 | 3 passages : 563 archives à chaque fois, même ensemble ; node seul | **conforme** : 563, 563 et 563, même liste (`c71cf5b2803e`) ; une seule exécution, node |
+| NB-C4 | un passage par couple (18), cache partagé : union de 584, code 0 partout | **conforme** : 18 codes 0 ; union de 584, toutes trouvées par `integrity` et égales à Hermeto et à `nous` |
+
+- **Relevé** : sous `linux x64`, `linux arm64` et les autres couples linux, npm extrait les liants `-gnu` **et** `-musl`. Les
+  entrées de npm-cache n'ont pas de champ `libc`, donc rien ne départage les deux. C'est pourquoi 2 entrées sur 23 étaient
+  compatibles avec l'hôte.
+- **Ce que cela donne pour DN1** :
+  - (a') est possible : un `npm ci` par couple de plateforme du verrou rend tout. Mais il demande une extraction complète
+    de `node_modules` par couple, soit 18 passages pour npm-cache ;
+  - (a) seul dépend de l'hôte ;
+  - (b) rend tout en un passage.
+
+## Lecture avant NB-A, NB-B et NB-M (npm 10.9.4)
+
+- **Remplacement de l'hôte du registre** :
+  - pacote fixe l'hôte à remplacer à `registry.npmjs.org` quand `replace-registry-host` vaut `npmjs` (`pacote/lib/fetcher.js`:86-91) ;
+  - le `RemoteFetcher`, celui d'une spec en URL, remplace l'hôte d'une URL dont l'hôte est celui-là (`pacote/lib/remote.js`:13-15) ;
+  - arborist fait de même pour `npm ci` (`arborist/lib/arborist/reify.js`:844-845).
+- **Prédiction tirée de la lecture** : `--registry` s'applique aux deux commandes pour les URL de `registry.npmjs.org`, et à
+  aucune autre.
+
+### Prédictions NB-A, NB-B et NB-M (`banc/npm_registre.sh`, avant lancement)
+
+Le registre de banc (`registre_tls.py`, https, autorité de `ac_banc.sh`) sert les archives de `npm-cache/nous`, recopiées
+dans la forme du registre. Le n° 1 sert tout tel quel. Le n° 2 sert `acorn-8.15.0.tgz` remplacé par une autre archive, à
+tous les clients.
+
+| N° | Mesure | Prédiction |
+|---|---|---|
+| NB-A0 | `npm ci` vers le n° 1, sans autorité | échec TLS (certificat), code non nul |
+| NB-A1 | même chose, `--cafile` de l'autorité | code 0, 563 demandes servies en 200 |
+| NB-A2 | même chose, `NODE_USE_SYSTEM_CA=1` et `SSL_CERT_FILE` | code 0, 563 demandes en 200 |
+| NB-B (a) | `npm ci` vers le n° 2 | `EINTEGRITY`, code non nul |
+| NB-B (b) | `npm cache add` des URL du verrou, `--registry` n° 2 | code 0 : npm ne contrôle rien. Le cache garde l'archive altérée, et la recherche par `integrity` ne trouve pas `acorn` (583 sur 584). closure refuserait |
+| NB-M0 (b) | `npm cache add` des URL du verrou, `--registry` n° 1 | 584 demandes au banc : le remplacement d'hôte vaut pour une spec en URL |
+| NB-M (a) et (b) | `acorn` résolu sur `registry.yarnpkg.com` dans une copie du verrou, `--registry` n° 1 | npm va chercher `acorn` directement chez `registry.yarnpkg.com`. Le banc reçoit 562 demandes pour (a) et 583 pour (b), sans `acorn`. Le code est 0, car les octets sont les mêmes |
+
+Le `User-Agent` de npm est relevé dans le journal du banc.
