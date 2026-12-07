@@ -1,0 +1,71 @@
+# gomod téléchargé par le vrai go : verdicts du rejeu 25
+
+Le cadrage, les décisions et les mesures sont dans [cadrage-gomod-binaire.md](cadrage-gomod-binaire.md).
+
+Le rejeu complet a tourné du 2026-12-07T08:41:56Z au 09:14:58Z, sur le commit `654365a4`, avec le binaire `f1ca7337…` et go
+1.27.3. Il sort avec le code 0. Son journal est archivé dans [rejeu-final-25.log](resultats/rejeu-final-25.log).
+
+Le journal a été comparé ligne à ligne à celui du rejeu 24 ([rejeu-final-24.log](resultats/rejeu-final-24.log)), une fois
+neutralisés les dates, les dossiers datés, les commits et les durées.
+
+## Verdicts des prédictions du rejeu
+
+| N° | Mesure | Verdict |
+|---|---|---|
+| GM9 | e2e hors réseau : `99ddc97c…`, `4edbd0c5…`, `aced5612…`, les sha256 du rejeu 24. Même chose par konflux_e2e en SPDX et en CycloneDX, avec mobster à 0 ligne error/warning | **tenue** |
+| GM10 | Lecteurs : 251 cas puis 13 980 cas altérés, 0 écart, comme au rejeu 24 | **tenue** |
+| GM30 | Fermetures : 43 cas égaux sur 43. go-oras et go-yq sont égaux à Hermeto en noms et en octets (27 `.zip`, 32 `.mod`, 27 `.info` ; 33, 43 et 33), code 0, sans refus. Les autres cas sont égaux à l'oracle, vendor/ggcr et vendor/chains compris | **tenue** |
+| GM31 | `temoins.py` : tous tenus (attendus de B4). `temoins_suite.py` : 7 tenus sur 7 | **tenue** |
+| GM32 | `gomod_temoins.sh` : 9 OK sur 9, soit 8 refus et un passage sain sans fils de télémétrie ; sources intactes | **tenue** |
+| GM33 | Mandataire gomod en mesure sous `unshare -rn` : code 0 ; X2 109 réponses 200 ; X1 « 109 fichiers sous deps/ », 33 composants marqués, sortie identique hors marque ; X4/X8 : 109 fichiers, identiques hors marque. Z3 de la capture : 0 marque différente | **tenue** |
+| GM34 | Arêtes : go-oras 59 et go-yq 70, référence seule 0 et outil seul 0. « arêtes égales aux gestionnaires » passe de 13 à **15** | **tenue** |
+| GM35 | SPDX : 68 documents sans faute sur 68. CycloneDX 1.6 : 90 valides sur 90 (mêmes comptes qu'au rejeu 24) | **tenue** |
+
+**Lignes changées hors prédiction**, toutes expliquées :
+- **e2e sample-app** : « 3 files, 218905 bytes » devient « 4 files, 219091 bytes ». C'est le `.info` de chi v5.2.3 (186 octets),
+  qui entre par la voie médiane. La ligne n'était pas prédite.
+- **Journal** : une ligne « gomod: go mod download by … (go version go1.27.3 …), GOPROXY=https://proxy.golang.org » sur la sortie
+  d'erreur du `fetch` de l'e2e. Elle est voulue : on sait quel go a téléchargé.
+- **Captures** : 5 094 fichiers contre 5 054 (B6). Les 89 réponses gomod passent à 109.
+- **Bom de Konflux** : 34 composants au lieu de 42 pour go-yq, ce qui suit « go décide ».
+- **Bruit déjà connu** :
+  - C13 : la répartition des sorties **de l'oracle** sur 4 passages varie (2 puis 1, 1 puis 2), car l'oracle est non
+    déterministe (cadrage C13). Les lignes de closure sont inchangées ;
+  - local-dev-js : le paquet que Hermeto cite dans son erreur pnpm (prodlib, puis devlib), non déterministe chez Hermeto ;
+  - noms temporaires de Hermeto, heures du journal, durée de yarn, coupe d'une ligne de W6.
+
+## Choix de session à valider
+
+1. **Binaire go** : le `go` du `PATH`, comme Hermeto. Un chemin dont le dernier lien ne s'appelle pas `go` (un shim) est refusé.
+   Le chemin et `go version` sont écrits au journal. Le banc met go 1.27.3 de `outils:go-1.27` en tête du `PATH`.
+2. **Refus** :
+   - un module en cause (champ `Error` du flux `-json`, ou contrôle de closure) refuse par son PURL ;
+   - un échec de go sans module (message sur la sortie d'erreur) refuse par le module principal du paquet ;
+   - rien n'est écrit pour un paquet refusé, et ses modules ne sont pas cités comme « non téléchargés ».
+3. **Porte d'avant go** : seules les entrées du registre à motif (« requis par un go.mod sans ligne d'archive ») empêchent de lancer
+   go. Les refus restent ceux de l'oracle.
+4. **Paquet vendorisé** : go télécharge, rien n'est écrit, et les archives contrôlées nourrissent la comparaison de `vendor/`.
+   Un fichier sans ligne dans les sommes y est laissé de côté ; un fichier contredit fait refuser.
+5. **Reprise** : jusqu'à 5 passages de `go mod download`, comme Hermeto, avec attentes de 1, 2, 4 et 8 s. La clé
+   `download_max_tries` de la façade reste acceptée sans effet.
+6. **Télémétrie** : fichier `mode` à `off` dans le `HOME` jetable. Sans lui, go lançait un fils détaché qui écrivait des compteurs.
+   `GOTELEMETRY=off` est ignoré par go.
+7. **Modules de `go.sum` non téléchargés par go** (8 pour go-oras, 8 pour go-yq) : ils sont cités au journal, pas dans
+   `closure.json`, dont la forme ne change pas.
+8. **Banc** :
+   - go-oras et go-yq sont comparés à Hermeto, et plus à l'oracle ;
+   - trois témoins gomod de `temoins.py` sont réorientés, puisque le cache n'est plus lu pour gomod ;
+   - `gomod_temoins.sh` est ajouté au rejeu ;
+   - les captures du vrai Nexus sont refaites, et les anciennes sont gardées hors git.
+
+## Restes nommés, hors du chapitre
+
+- **GM11** : les scénarios gomod du corpus de Hermeto par la façade ne sont pas mesurés. `gomod_workspaces` est refusé par closure
+  avant go, comme avant le chapitre (somme manquante), là où Hermeto passe en consultant sum.golang.org.
+- **Variables de transport** : `SSL_CERT_DIR`, `HTTPS_PROXY` et `NO_PROXY` ne sont pas transmises à go (N). Le client de closure
+  honore `HTTPS_PROXY`.
+- **`Origin` des `.info`** (dépôt et commit) pour le SBOM : nommé, pas tranché.
+- **Q7** : une chaîne Go par ligne `go` dans l'image de prefetch.
+- **`aretes_gestionnaires.py`** prend encore la 1.27.3 de `~/go/pkg/mod`, d'origine non vérifiée, alors que la tâche
+  `outils:go-1.27` fournit une 1.27.3 vérifiée.
+- **`README.md` de `fermeture/`** : section « gomod by the real go » ajoutée, passage du mandataire corrigé (gomod passe par `GOPROXY`).

@@ -640,3 +640,5 @@ Le code suit la conception, avec les décisions du 07/12 :
    - **Manifeste** : 616 réponses `npm-proxy` ont changé d'octets. Ce sont des métadonnées de version, où seuls changent les
      champs `created` et `modified` posés par Nexus (relu sur `@adobe/css-tools` 4.4.2). Aucun `.tgz` n'a changé.
    - Le conteneur `closure-nexus` et son volume ont été retirés ensuite, comme avant la capture.
+
+Verdicts du rejeu 25 : [verdicts-gomod-binaire.md](verdicts-gomod-binaire.md).

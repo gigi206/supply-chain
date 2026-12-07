@@ -136,16 +136,28 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   package's scripts despite `enableScripts: false` (measured): such a project (in `yarn.lock` or `package.json`) is refused
   with the option (code 8). Checked by `../banc/yw_apres.sh` against Hermeto 0.64.0, konflux-build-cli included, and by the
   one-off `../banc/yw_scripts_deps.sh`.
+- **gomod by the real go** (owner's decisions of 06/12 and 07/12/2026, `../cadrage-gomod-binaire.md`, ADR 0009 additifs):
+  closure no longer downloads Go modules. After its gates (a module required by a `go.mod` without its archive line is refused,
+  go is not run), it runs `go mod download -json` alone, the `go` of `PATH` (a link to another binary is refused), on a
+  disposable copy of the sources, under `env -i` with `GOTOOLCHAIN=local`, `GOENV=off`, `GOFLAGS` empty, one `GOPROXY` URL,
+  `GOVCS=*:off`, `GOSUMDB=off`, `GOAUTH=off`, fresh caches and `HOME` (telemetry off), and `SSL_CERT_FILE` passed on when set;
+  up to 5 runs, as Hermeto. Then every `.zip` and `.mod` go wrote is checked (h1) against the sums read before go, every `.info`
+  by its `Version` (`Time` and `Origin` unverified); `go.mod`, `go.sum`, `go.work` and `go.work.sum` must be unchanged, and a
+  `sumdb/` or any other file refuses. All or nothing per package. go decides the set (as Hermeto: modules of `go.sum` it does
+  not download are left out, named in the log); `deps/gomod/pkg/mod/cache/download` holds the `.zip`, `.mod` and `.info`
+  files, equal to Hermeto 0.64.0's on go-oras and go-yq. A vendored package: go's archives only feed the `vendor/` comparison,
+  nothing is written. `--cache` is not read for gomod.
 - **Registry proxy** (owner's decisions "Les honorer", "Oui, le mandataire", then "Oui, phase 2", 04/12/2026; ADR 0009 additifs):
   `HERMETO_<MANAGER>__PROXY_URL` (case-insensitive, wins over `<manager>.proxy_url` of `--config-file`; `goproxy_url` moves to
   gomod), set by konflux-build-cli for all seven managers whatever the request; the proxy of a manager not requested, and the
-  variable of a manager Hermeto does not know, are ignored, as in Hermeto. For npm, pnpm, yarn 2+, bundler and gomod, the registry's URLs (`registry.npmjs.org`,
-  `registry.yarnpkg.com`, `rubygems.org`, `proxy.golang.org`) are fetched from the proxy URL plus the request path (Hermeto's
+  variable of a manager Hermeto does not know, are ignored, as in Hermeto. For npm, pnpm, yarn 2+ and bundler, the registry's URLs (`registry.npmjs.org`,
+  `registry.yarnpkg.com`, `rubygems.org`) are fetched from the proxy URL plus the request path (Hermeto's
   `patch_url_to_point_to_proxy`, Nexus or Artifactory layout); the recorded URLs stay the registry's, every file is checked
   against the lockfile as without the proxy, there is no fallback to the registry, and a redirect must stay under the
   proxy's prefix. Only that origin and path prefix are accepted, and only as the target of a rewritten registry URL (a URL
   the sources give under it is refused), https only (Hermeto also takes http), no credentials in
-  the URL. A gomod value is one URL, or a canonical list (`https://proxy.golang.org`, `direct`) meaning no proxy. Two
+  the URL. A gomod value is one URL, or a canonical list (`https://proxy.golang.org`, `direct`) meaning no proxy; it becomes
+  the `GOPROXY` of the real go (below). Two
   requested managers sharing a registry host must agree. yarn 1 takes no proxy, as in Hermeto. `bom.json` carries
   Hermeto's mark (CycloneDX `externalReferences` `distribution` / `proxy URL`, SPDX `sourceInfo`).
   **pip** (phase 2): the index `https://pypi.org/simple/<rest>` is read at `<proxy><rest>` (other pypi.org URLs are refused);
@@ -201,6 +213,9 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
 
 ## Not covered, or not like the oracle
 
+- **gomod**: not like the oracle by design (owner's decision "go décide", 06/12/2026): the set of modules is go's (Hermeto's), not
+  every archive line of `go.sum`, and `.info` files are added (voie médiane); compared to Hermeto 0.64.0 instead
+  (`../banc/diff_fermetures.py`).
 - **Refusal texts**: the *fact* of refusing equals the oracle wherever it is measured; texts are English (the benches translate
   the oracle's French output with the table drawn from the code, `../banc/traduction.py`), and some differ already in French.
 - **xz**: source archives in `.tar.xz` are read (hidden `Cargo.lock` files) with the module's own decoder, as the oracle reads
