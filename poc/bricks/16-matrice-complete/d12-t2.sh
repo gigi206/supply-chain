@@ -81,6 +81,14 @@ suivi_git() { # fichier : « suivi et égal à HEAD » ou la raison
   git -C "$repo" ls-files --error-unmatch "$1" > /dev/null 2>&1 || { echo "non suivi"; return; }
   git -C "$repo" diff --quiet HEAD -- "$1" && echo "suivi et égal à HEAD" || echo "différent de HEAD"
 }
+precedent() { # étape… : journal de chaque étape précédente suivi, égal à HEAD et terminé (ligne de fin, écrite seulement sans écart)
+  local x f
+  for x in "$@"; do
+    f=$RES/d12-t2-$x.log
+    attendu "étape $x : journal" "$(suivi_git "$f")" "suivi et égal à HEAD"
+    attendu "étape $x : ligne de fin" "$(grep -c "^# fin de l'étape $x : " "$f" || true)" 1
+  done
+}
 une_ligne() { # libellé valeur : la valeur doit tenir sur une ligne non vide
   attendu "$1 : une valeur lue" "$(grep -c . <<< "$2")" 1
 }
@@ -132,7 +140,7 @@ sources() { # T2-1, T2-2
 diff_ferme() { # T2-3, T2-4, T2-5, T2-6 : jugés en python sur le JSON (yq), par nom de tâche, de paramètre et de workspace
   echo "## T2-3 à T2-6 : copie de la pipeline (diff fermé par nom, croisement, valeurs, runAfter)"
   [ -e "$TB/env-prefetch-chroot.json" ] && [ -e "$TB/env-construire.json" ] || { echo "KO   fichiers d'environnement du banc absents de ~/.cache/supply-chain-poc/16/t" >&2; exit 1; }
-  echo "     env-prefetch-chroot.json : sha256 $(sha "$TB/env-prefetch-chroot.json") ; env-construire.json : sha256 $(sha "$TB/env-construire.json")"
+  echo "     env-prefetch-chroot.json : sha256 $(sha "$TB/env-prefetch-chroot.json"), écrit le $(date -u -r "$TB/env-prefetch-chroot.json" +%FT%TZ) ; env-construire.json : sha256 $(sha "$TB/env-construire.json"), écrit le $(date -u -r "$TB/env-construire.json" +%FT%TZ) (banc : 12:49:02Z à 12:55:58Z)"
   yq -o=json '.' "$SRC_PI" > "$T/src-pi.json"; yq -o=json '.' "$COP_PI" > "$T/cop-pi.json"
   yq -o=json '.' "${COP[prefetch-deb]}" > "$T/t-pf.json"; yq -o=json '.' "${COP[construire-builder]}" > "$T/t-cb.json"
   jq -n --arg im "$I_MAIN" --arg rm "$R_MAIN" --arg is "$I_SEC" --arg rs "$R_SEC" --arg l "$L_CHROOT" \
@@ -163,6 +171,7 @@ for n, a in att.items():
     x = dict(plat(S[n])); y = dict(plat(C[n]))
     ok('T2-3 %s : chemins différents de la source' % n, ' '.join(sorted(k for k in set(x) | set(y) if x.get(k) != y.get(k))), ' '.join(a))
 ok('T2-3 prefetch-chroot : chemins (tâche neuve)', len(dict(plat(C['prefetch-chroot']))), 13)
+ok('T2-3 prefetch-chroot : taskRef égal à celui de prefetch (épingle provisoire)', C['prefetch-chroot']['taskRef'] == S['prefetch']['taskRef'], True)
 s2 = {k: v for k, v in src.items() if k != 'spec'}; c2 = {k: v for k, v in cop.items() if k != 'spec'}
 s2['metadata'] = {k: v for k, v in s2['metadata'].items() if k != 'annotations'}
 ok('T2-3 hors des tâches : égal, annotation de signature exceptée', s2 == c2 and {k: v for k, v in src['spec'].items() if k != 'tasks'} == {k: v for k, v in cop['spec'].items() if k != 'tasks'}, True)
@@ -236,6 +245,7 @@ etape_sec() {
   trap nettoyer EXIT
   zj_ouvrir; zj_temoins; zj_fermer
   echo "sec : conforme ; aucune signature, aucune requête vers Zot ou le cluster"
+  [ "$ECARTS" = 0 ]
   fin sec
 }
 
@@ -265,6 +275,7 @@ desannoter() { yq 'del(.metadata.annotations."tekton.dev/signature") | del(.meta
 
 etape_repetition() { # hôte seul, sans la clé : chemin de signature joué sur les fichiers signés en service
   local t
+  precedent sec
   valeurs; sources
   trap nettoyer EXIT
   for t in $TACHES; do desannoter "${SRC[$t]}" "$T/$t-actuel.yaml"; controles_tache "$t (C2, en service)" "${SRC[$t]}" "$T/$t-actuel.yaml"; done
@@ -277,6 +288,7 @@ etape_repetition() { # hôte seul, sans la clé : chemin de signature joué sur 
   attendu "rodage builder-sbuild : deux poussées, même digest" "$(zj_digest "$SRC_PI" tekton/pipelines/builder-sbuild a) $(zj_digest "$SRC_PI" tekton/pipelines/builder-sbuild b)" "$P16 $P16"
   zj_fermer
   echo "repetition : conforme ; aucune signature, aucune requête vers Zot ou le cluster"
+  [ "$ECARTS" = 0 ]
   fin repetition
 }
 
@@ -291,8 +303,12 @@ loki_compte() { # expression LogQL de compte : nombre (0 si aucune série), « i
   [ "$c" = 200 ] || { echo illisible; return; }
   jq -r '[.results.A.frames[]?.data.values[1][0]?] | map(select(. != null)) | if length == 0 then "0" else (add | tostring) end' "$T/r.json" 2> /dev/null || echo illisible
 }
-objets() { # objets Tekton de ces noms dans builds, triés (vide si aucun)
-  { kc get task prefetch-deb construire-builder -n "$NS" --ignore-not-found -o name; kc get pipeline builder-sbuild -n "$NS" --ignore-not-found -o name; } | sort | paste -sd' '
+objets() { # objets Tekton de ces noms dans builds, triés (vide si aucun) ; « illisible » si un get échoue
+  local a b c1=0 c2=0
+  a=$(kc get task prefetch-deb construire-builder -n "$NS" --ignore-not-found -o name 2> "$T/get.err") || c1=$?
+  b=$(kc get pipeline builder-sbuild -n "$NS" --ignore-not-found -o name 2>> "$T/get.err") || c2=$?
+  [ "$c1" = 0 ] && [ "$c2" = 0 ] || { echo "illisible (codes $c1 $c2 : $(head -c 160 "$T/get.err" | tr '\n' ' '))"; return; }
+  printf '%s\n%s\n' "$a" "$b" | grep . | sort | paste -sd' ' || true
 }
 dry_run() { # fichier attendu : stdout jugé, stderr (avertissements) journalisé à part
   local o c=0
@@ -304,6 +320,7 @@ dry_run() { # fichier attendu : stdout jugé, stderr (avertissements) journalis�
 etape_admission() {
   local d n x
   accord
+  precedent sec repetition
   valeurs; sources; diff_ferme
   echo "## T2-8 avant"
   d=$(date -u +%s)
@@ -322,6 +339,7 @@ etape_admission() {
   done
   echo "relevé (non compté) T2-10b lignes d'audit de l'API, create en dry-run de tasks ou pipelines dans $NS : $x (prédit : 3, confiance basse)"
   echo "admission : rien créé ; écarts mesurés : $ECARTS"
+  [ "$ECARTS" = 0 ]
   fin admission
 }
 
@@ -331,6 +349,7 @@ etape_signer_taches() {
   accord
   test -s "$CLE" || { echo "KO   clé des tâches absente" >&2; exit 1; }
   for t in $TACHES; do [ ! -e "$h/debian12/taches/$t.signee.yaml" ] || { echo "KO   déjà écrit (jamais refait) : debian12/taches/$t.signee.yaml" >&2; exit 1; }; done
+  precedent sec repetition admission
   echo "$(tkn version | head -1) ; clé publique des tâches : sha256 $(openssl pkey -pubin -in "$PUB" -outform DER | sha256sum | cut -c1-16)… (DER)"
   valeurs; sources
   trap nettoyer EXIT
@@ -358,6 +377,7 @@ etape_signer_taches() {
     echo "debian12/taches/$t.signee.yaml : sha256 $(sha "$h/debian12/taches/$t.signee.yaml")"
   done
   echo "écarts mesurés : $ECARTS"
+  [ "$ECARTS" = 0 ]
   fin signer-taches
 }
 
@@ -398,6 +418,8 @@ pousser() { # fichier dépôt prédit libellé : deux poussées (première égal
 etape_bundles_taches() {
   local t d av dav
   accord
+  precedent sec repetition admission signer-taches
+  [ ! -e "$RES/d12-t2-bundles-taches-passage1.log" ] || { echo "KO   bundles-taches déjà passé une fois : une nouvelle poussée dépasse l'accord, question au propriétaire" >&2; exit 1; }
   valeurs
   trap nettoyer EXIT
   attendu "T2-15 journal de signer-taches" "$(suivi_git "$J_ST")" "suivi et égal à HEAD"
@@ -422,9 +444,12 @@ etape_bundles_taches() {
   # état initial, gardé pour bundles-pipeline (T2-24 à T2-26)
   catalogue "$T/catalogue-initial"; echo "dépôts au catalogue : $(grep -c . "$T/catalogue-initial")"
   echo $(( $(date -u +%s) - 600 )) > "$T/fenetre-initiale"
-  av=$(audit_depots "tekton/(tasks/(prefetch-deb|construire-builder)|pipelines/builder-sbuild)" "$(cat "$T/fenetre-initiale")")
-  [ "$av" != illisible ] || { echo "KO   Loki illisible avant les poussées" >&2; exit 1; }
-  echo "$av" > "$T/audit-initial"; echo "T2-25 lignes d'audit de Zot qui citent les trois dépôts, avant : $av"
+  : > "$T/audit-initial"
+  for d in tekton/tasks/prefetch-deb tekton/tasks/construire-builder tekton/pipelines/builder-sbuild; do
+    av=$(audit_depots "$d" "$(cat "$T/fenetre-initiale")")
+    [ "$av" != illisible ] || { echo "KO   Loki illisible avant les poussées" >&2; exit 1; }
+    echo "$d $av" >> "$T/audit-initial"; echo "T2-25 lignes d'audit de Zot qui citent $d, avant : $av"
+  done
   dav=$(disque); case $dav in illisible|aucune) echo "KO   disque illisible avant les poussées" >&2; exit 1 ;; esac
   echo "$dav" > "$T/disque-initial"; echo "T2-26 disque avant : $dav"
   sans_ecart "les poussées"
@@ -446,6 +471,10 @@ etape_bundles_taches() {
 }
 
 # --- signer-pipeline ---
+copie_admise() { # la copie de la pipeline est celle que le dry-run a jugée (sha256 du journal d'admission)
+  attendu "copie de la pipeline : sha256 = celui du journal d'admission" "$(sha "$COP_PI")" \
+    "$(sed -n 's/^     copie de la pipeline : [0-9]* lignes, sha256 \([0-9a-f]\{64\}\)$/\1/p' "$RES/d12-t2-admission.log")"
+}
 rendre_pipeline() { # T2-18 : copie dont seules les épingles de prefetch-chroot et construire changent (par nom de tâche)
   local l t
   attendu "T2-18 journal de bundles-taches" "$(suivi_git "$J_BT")" "suivi et égal à HEAD"
@@ -473,15 +502,14 @@ etape_signer_pipeline() {
   accord
   test -s "$CLE" || { echo "KO   clé des tâches absente" >&2; exit 1; }
   [ ! -e "$h/debian12/pipelines/builder-sbuild.signee.yaml" ] || { echo "KO   déjà écrit (jamais refait) : debian12/pipelines/builder-sbuild.signee.yaml" >&2; exit 1; }
+  precedent sec repetition admission signer-taches bundles-taches
+  copie_admise
   echo "$(tkn version | head -1) ; clé publique des tâches : sha256 $(openssl pkey -pubin -in "$PUB" -outform DER | sha256sum | cut -c1-16)… (DER)"
   valeurs; sources
   trap nettoyer EXIT
   rendre_pipeline
   echo "## T2-18 tâches servies par le vrai Zot (lecture anonyme)"
-  for t in $TACHES; do
-    attendu "T2-18 tekton/tasks/$t@${NOUVEAU[$t]:7:12}…" "$(present "tekton/tasks/$t@${NOUVEAU[$t]}")" "${NOUVEAU[$t]}"
-    attendu "T2-18 tekton/tasks/$t:$ETIQ" "$(present "tekton/tasks/$t:$ETIQ")" "${NOUVEAU[$t]}"
-  done
+  for t in $TACHES; do attendu "T2-18 tekton/tasks/$t:$ETIQ" "$(present "tekton/tasks/$t:$ETIQ")" "${NOUVEAU[$t]}"; done
   s=$T/pi-signee.yaml
   if [ -s "$s" ]; then
     echo "T2-19 builder-sbuild : signature REPRISE (non refaite) du $(date -u -r "$s" +%FT%TZ), sha256 $(sha "$s")"
@@ -501,12 +529,16 @@ etape_signer_pipeline() {
   attendu "T2-21 fichier signé écrit sous debian12/pipelines/" "$(cmp -s "$s" "$h/debian12/pipelines/builder-sbuild.signee.yaml" && echo oui)" oui
   echo "debian12/pipelines/builder-sbuild.signee.yaml : sha256 $(sha "$h/debian12/pipelines/builder-sbuild.signee.yaml")"
   echo "écarts mesurés : $ECARTS"
+  [ "$ECARTS" = 0 ]
   fin signer-pipeline
 }
 
 etape_bundles_pipeline() {
   local t d p av ap dav dap f
   accord
+  precedent sec repetition admission signer-taches bundles-taches signer-pipeline
+  [ ! -e "$RES/d12-t2-bundles-pipeline-passage1.log" ] || { echo "KO   bundles-pipeline déjà passé une fois : une nouvelle poussée dépasse l'accord, question au propriétaire" >&2; exit 1; }
+  copie_admise
   valeurs; sources
   trap nettoyer EXIT
   attendu "T2-22 journal de signer-pipeline" "$(suivi_git "$J_SP")" "suivi et égal à HEAD"
@@ -540,14 +572,15 @@ etape_bundles_pipeline() {
   catalogue "$T/catalogue-final"
   mesure "T2-24 dépôts nouveaux au catalogue (depuis bundles-taches)" "$(comm -13 "$T/catalogue-initial" "$T/catalogue-final" | grep -c . || true)" 0
   mesure "T2-24 dépôts disparus du catalogue (depuis bundles-taches)" "$(comm -23 "$T/catalogue-initial" "$T/catalogue-final" | grep -c . || true)" 0
-  av=$(cat "$T/audit-initial")
-  for _ in $(seq 1 8); do
-    sleep 15
-    ap=$(audit_depots "tekton/(tasks/(prefetch-deb|construire-builder)|pipelines/builder-sbuild)" "$(cat "$T/fenetre-initiale")")
-    [ "$ap" != illisible ] && [ "$ap" -gt "$av" ] 2> /dev/null && break
-  done
-  echo "T2-25 lignes d'audit de Zot qui citent les trois dépôts, après : $ap (avant bundles-taches : $av)"
-  mesure "T2-25 audit en hausse" "$([ "$ap" != illisible ] && [ "$ap" -gt "$av" ] 2> /dev/null && echo hausse || echo "pas de hausse")" hausse
+  while read -r d av; do
+    for _ in $(seq 1 8); do
+      sleep 15
+      ap=$(audit_depots "$d" "$(cat "$T/fenetre-initiale")")
+      [ "$ap" != illisible ] && [ "$ap" -gt "$av" ] 2> /dev/null && break
+    done
+    echo "T2-25 lignes d'audit de Zot qui citent $d, après : $ap (avant bundles-taches : $av)"
+    mesure "T2-25 $d : audit en hausse" "$([ "$ap" != illisible ] && [ "$ap" -gt "$av" ] 2> /dev/null && echo hausse || echo "pas de hausse")" hausse
+  done < "$T/audit-initial"
   dav=$(cat "$T/disque-initial"); dap=$(disque); echo "T2-26 disque après : $dap (avant bundles-taches : $dav)"
   mesure "T2-26 écart du disque au plus 0,001 (par point)" "$(python3 -I -c '
 import sys

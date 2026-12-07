@@ -176,3 +176,18 @@ Le script sera écrit après l'accord, commité, relu par le conseiller, recommi
 ## Accord
 
 Question posée le 07/12 à 17:07:03Z ; réponse « **Tout lancer (Reco.)** », 2026-12-07T17:43:07Z (heures lues dans le journal de la session). Le script [`d12-t2.sh`](../d12-t2.sh) est écrit après l'accord, commité, puis relu par le conseiller avant tout lancement.
+
+## Retouches du script après la relecture du conseiller (après `36b2ccd4`), avant tout lancement
+
+- **Arrêt fermé d'une étape à l'autre** : chaque étape exige que le journal de chaque étape précédente soit suivi par git, égal à `HEAD` et terminé par sa ligne `# fin de l'étape`, écrite seulement sans écart. Les journaux de `sec`, `repetition` et `admission` sont donc commités avant `signer-taches`. `signer-pipeline` et `bundles-pipeline` exigent en plus que la copie de la pipeline ait le sha256 écrit au journal d'`admission`.
+- **`get` en échec** : il est lu « illisible », jamais « absent ».
+- **Lecture par digest retirée** de `signer-pipeline` : seule l'étiquette `16-d12` est lue, comme l'accord le nomme.
+- **T2-3** : le `taskRef` de `prefetch-chroot` doit être égal à celui de `prefetch` (épingle provisoire).
+- **T2-5** : la date d'écriture des fichiers d'environnement est journalisée, à comparer à la fenêtre du banc (12:49:02Z à 12:55:58Z).
+- **T2-25** : un compte par dépôt, pour que la hausse de la pipeline ne soit pas masquée par celle des tâches.
+- **Reprise des poussées** : `bundles-taches` et `bundles-pipeline` refusent de tourner si un premier passage a déjà été renommé. Toute poussée de plus dépasserait les six nommées : c'est une question au propriétaire, pas une relance.
+- **Arrêt sur la norme** (T2-13, T2-20) après une signature : rien n'est écrit ni poussé, la signature reste au cache, et la norme n'est pas retouchée pour repasser. Décision du propriétaire.
+
+**Lecture des politiques d'admission du dépôt** (avant `admission`) : aucune ne vise les Task ou les Pipeline. La ValidatingAdmissionPolicy `tekton-controleurs-builds` (08) vise les pods, PVC et StatefulSets créés par les contrôleurs. Celles de la 08c visent les jetons de comptes de service et les webhooks de Triggers. Les ClusterPolicy de Kyverno visent les pods, `taskruns`, `pipelineruns` et `stepactions`. **Autre issue, écrite d'avance** : un refus du dry-run qui viendrait d'une politique ou des droits, et non du webhook de Tekton, ne dirait rien des copies. Il arrêterait le passage et serait lu, sans rien modifier.
+
+Ces retouches ne sont pas relues.
