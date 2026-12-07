@@ -35,6 +35,7 @@ env -i "HOME=$W/YF0/maison" "PATH=$CP/bin:$NODE:/usr/bin:/bin" "COREPACK_HOME=$C
 r=$?
 echo "YF0 : code $r ; canaris [$(ls "$C" | tr '\n' ' ')] ; bom.json : $([ -e "$P/sortie/bom.json" ] && echo oui || echo non) ; $(grep -m1 -oE '(ERROR|Error:) .*' "$W/YF0.log" | cut -c1-140)"
 
+: > "$W/p1.log"; : > "$W/p2.log"
 python3 -I "$BANC/registre_tls.py" "$NPM" "$P1" "$W/p1.log" "$W/tls/srv.pem" "$W/tls/srv.key" &
 R1=$!
 python3 -I "$BANC/registre_tls.py" "$NPM" "$P2" "$W/p2.log" "$W/tls/srv.pem" "$W/tls/srv.key" &
@@ -58,9 +59,9 @@ cas() {  # $1 nom, $2 lignes ajoutées aux réglages, $3 « parent-projet » ou 
   mkdir -p "$d.maison"
   local base=("PATH=$CP/bin:$NODE:/usr/bin:/bin" CI=1 "HOME=$d.maison" "XDG_CONFIG_HOME=$d.maison/.config" NODE_USE_SYSTEM_CA=1
     "SSL_CERT_FILE=$AC" YARN_IGNORE_PATH=1 "YARN_RC_FILENAME=$RC" COREPACK_ENABLE_NETWORK=0)
-  local a1 a2; a1=$(grep -c . "$W/p1.log" 2>/dev/null || echo 0); a2=$(grep -c . "$W/p2.log" 2>/dev/null || echo 0)
+  local a1 a2; a1=$(wc -l < "$W/p1.log"); a2=$(wc -l < "$W/p2.log")
   (cd "$d" && env -i "${base[@]}" "$@" timeout 900 yarn install --immutable --mode skip-build > "$d.log" 2>&1); local r=$?
-  local b1 b2; b1=$(grep -c . "$W/p1.log"); b2=$(grep -c . "$W/p2.log")
+  local b1 b2; b1=$(wc -l < "$W/p1.log"); b2=$(wc -l < "$W/p2.log")
   echo "$n : code $r ; zips $(find "$d.glob/cache" -name '*.zip' 2>/dev/null | wc -l) ; demandes registre 1 : $((b1 - a1)), registre 2 : $((b2 - a2)) ; canaris [$(ls "$C" | tr '\n' ' ')] ; $(grep -o -E 'YN[0-9]{4}: .*|Usage Error.*|Error: .*' "$d.log" | grep -v -E 'YN0000|YN0085|YN0013' | head -1 | cut -c1-120)"
 }
 cas YP3 "" parent-projet "" "" "COREPACK_HOME=$CP"
