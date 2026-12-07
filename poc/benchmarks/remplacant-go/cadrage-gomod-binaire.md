@@ -746,3 +746,23 @@ go 1.24.7.
 | N° | Prédiction du rejeu 27 (code corrigé) |
 |---|---|
 | GM41 | Inchangée (voir plus haut) : toutes les lignes du rejeu 26, sauf « témoins gomod de closure : 10 OK, 0 KO » |
+
+## Précisions après la relecture du conseiller (après le rejeu 27)
+
+- **D2 était mal décrit.** Les deux sondes ont lancé le `go` 1.27.3 seul, pas closure, dans le dossier de travail de la session :
+  - `GOTOOLCHAIN=auto` dans un dossier à `go.mod` `go 1.99` ;
+  - `GOTOOLCHAIN=go1.99.0` dans son dossier parent, **sans** `go.mod`.
+
+  Les deux ont donné « go: downloading go1.99.0 », code 1. La seconde montre que le `GOTOOLCHAIN` de l'appelant suffit, sans
+  aucun `go.mod`. C'est ce qui fonde la portée « ou que l'appelant fixe `GOTOOLCHAIN` ».
+- **Dossiers effacés.** `defaut-goversion`, `gm39` et `gm40` sont effacés après la consignation. Restent `gm39.txt` et `gm40.txt`,
+  sous `~/.cache/supply-chain-argo-l3/remplacant-go`.
+- **D4, les fichiers égarés.** Une recherche sous tout `$HOME` (sans changer de système de fichiers, hors des dossiers de banc
+  du remplaçant et des `node_modules`) et sous le dossier de travail de la session n'a trouvé aucun autre `go.sum` portant la ligne
+  du témoin. Elle porte sur les fichiers plus récents que le journal du rejeu 24.
+- **Autres processus lancés par closure** (relevé de `exec.Command` hors des tests) :
+  - `git` (`internal/closure/git.go`) : environnement fixé (`PATH=/usr/bin:/bin`, `HOME` sous la sortie, configurations
+    globale et système coupées), et `-C` vers un dossier jetable ;
+  - `yarn` (façade, `internal/hermeto/yarn.go`) : `Dir` et `Env` fixés, avec `PATH` et `COREPACK_*` repris de l'appelant,
+    comme décidé au chapitre yarn ;
+  - aucun autre lancement n'hérite à la fois du dossier courant et de tout l'environnement.
