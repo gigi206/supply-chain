@@ -429,3 +429,31 @@ Le `User-Agent` de npm est relevé dans le journal du banc.
 | NB-PF (b) | `npm cache add` des URL du verrou, même registre | **aucune** demande sous `/prefixe/` : toutes à la racine |
 | NB-C5 (a') | npm-setup-node, un `npm ci` par triplet `os`, `cpu` et `libc` du verrou (21), avec `--libc` quand il y en a un, cache partagé | union de 474, égale à Hermeto ; codes 0 |
 | NB-G2 (b2) | `npm cache add <nom>@<version>` pour les 584 couples de npm-cache, vrai registre | code 0 ; 584 archives trouvées par `integrity` et égales à Hermeto ; le cache contient en plus un document par nom (packuments), hors verrou |
+
+## Mesures NB-PF, NB-C5 et NB-G2 (2026-12-07T15:37:26Z à 15:38:52Z, `banc/npm_prefixe.sh` sur `81e6b95e`, journal `resultats/npm-prefixe-1.txt`)
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| NB-PF (a) | tout sous `/prefixe/` | **conforme** : 595 demandes, toutes sous `/prefixe/`, code 0 |
+| NB-PF (b) | rien sous `/prefixe/` | **conforme** : 1 168 demandes, toutes à la racine. Le banc sert aussi la racine, d'où le code 0. Derrière un Nexus (`/repository/<dépôt>/`), ces demandes manqueraient le dépôt |
+| NB-C5 (a') | 21 triplets, union de 474 égale à Hermeto | **conforme** : 21 codes 0 ; 474 sur 474, égales à Hermeto et à `nous`, aucun fichier hors verrou |
+| NB-G2 (b2) | code 0, 584 égales à Hermeto, plus les documents du registre | **conforme** : code 0 ; 584 trouvées par `integrity`, égales aux deux ; 1 082 autres fichiers au cache ; le journal de npm compte 1 168 demandes réussies hors `.tgz`, deux par spec |
+
+**Relevés et limites** :
+- **Les 1 082 fichiers et les 1 168 demandes de (b2)** sont tenus pour des documents de paquet (packuments) par inférence :
+  ce sont des demandes hors `.tgz`. Leur contenu n'est pas lu.
+- **(b2) derrière un mandataire n'est pas lu.** Il y a deux points :
+  - le chemin du registre pour l'archive : l'adresse vient du document servi par le mandataire, et le remplacement d'hôte ne
+    s'applique qu'à `registry.npmjs.org` ;
+  - le contrôle que npm fait de l'archive, contre l'`integrity` du document du registre et non contre le verrou.
+- **NB-C5** prend 21 `npm ci` complets, chacun avec un `node_modules` extrait, et dure environ 50 s au total avec un cache
+  partagé.
+
+### Tableau des voies pour DN1 (mesures de ce jour)
+
+| Voie | Archives (npm-cache, npm-setup-node) | Contrôle par npm | Chemin du mandataire | Entrées git | Qui choisit les entrées |
+|---|---|---|---|---|---|
+| (a) `npm ci` | 563 et 453 : les 21 d'autres plateformes manquent ; dépend de l'hôte | oui, contre le verrou (`EINTEGRITY`) | gardé | passées à npm (`prepare` : NB-S2, N) | npm |
+| (a') `npm ci` par triplet de plateforme | 584 et 474 | oui, contre le verrou | gardé | passées à npm, une fois par triplet | npm, puis closure pour la liste des triplets |
+| (b) `npm cache add <URL>` | 584 | **non** | **perdu** | non | closure |
+| (b2) `npm cache add <nom>@<version>` | 584 | N (contre le registre, pas le verrou) | N | non | closure |

@@ -1,0 +1,42 @@
+début 2026-12-07T15:37:26Z
+== NB-PF
+PF-a : code 0 ; demandes 595, sous /prefixe/ 595, à la racine 0
+PF-b : code 0 ; demandes 1168, sous /prefixe/ 0, à la racine 1168
+== NB-C5 (vrai registre)
+triplets : 21
+C5-android-arm64-hote : code 0
+C5-android-arm-hote : code 0
+C5-darwin-arm64-hote : code 0
+C5-darwin-x64-hote : code 0
+C5-darwin-hote-hote : code 0
+C5-freebsd-x64-hote : code 0
+C5-linux-arm64-glibc : code 0
+C5-linux-arm64-musl : code 0
+C5-linux-arm-hote : code 0
+C5-linux-loong64-glibc : code 0
+C5-linux-loong64-musl : code 0
+C5-linux-ppc64-glibc : code 0
+C5-linux-riscv64-glibc : code 0
+C5-linux-riscv64-musl : code 0
+C5-linux-s390x-glibc : code 0
+C5-linux-x64-hote : code 0
+C5-openharmony-arm64-hote : code 0
+C5-win32-arm64-hote : code 0
+C5-win32-ia32-hote : code 0
+C5-win32-x64-hote : code 0
+C5-hote-wasm32-hote : code 0
+  couples du registre : 474 (dont 23 à os/cpu/libc) ; fichiers de content-v2 : 474
+  trouvés par integrity : 474 ; égaux à hermeto : 474 ; égaux à nous : 474 ; sans fichier hermeto : 0
+  absents : 0 dont plateforme 0
+  fichiers de content-v2 hors verrou : 0
+  _logs dans le cache : non
+== NB-G2 (vrai registre)
+specs : 584
+G2 : code 0
+  couples du registre : 584 (dont 23 à os/cpu/libc) ; fichiers de content-v2 : 1666
+  trouvés par integrity : 584 ; égaux à hermeto : 584 ; égaux à nous : 584 ; sans fichier hermeto : 0
+  absents : 0 dont plateforme 0
+  fichiers de content-v2 hors verrou : 1082
+  _logs dans le cache : non
+  documents du registre demandés (journal de npm) : 1168
+fin 2026-12-07T15:38:52Z
