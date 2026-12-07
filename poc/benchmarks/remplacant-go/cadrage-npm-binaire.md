@@ -394,3 +394,38 @@ Le `User-Agent` de npm est relevé dans le journal du banc.
 
 **NB-X** (vrai Nexus) ne départage pas (a) et (b). Les deux demandent la même forme de chemin, `<registre>/<nom>/-/<fichier>`
 (NB-A1 et NB-M0). Il sera mesuré après DN1, pour la commande retenue.
+
+## Relecture du conseiller avant DN1 (relevé `date -u` : 2026-12-07T15:36:27Z) : corrections, lecture et prédictions
+
+### Corrections
+
+- **NB-M** : « chez `registry.yarnpkg.com` » n'était qu'une inférence. strace ne donne qu'une adresse. Le journal de npm
+  le confirme maintenant : `http fetch GET 200 https://registry.yarnpkg.com/acorn/-/acorn-8.15.0.tgz`, dans M-a comme dans M-b.
+- **NB-A1** : la raison des 595 demandes (un chemin demandé à chaque place de `node_modules`) est inférée, pas mesurée.
+- **Section 5, « npm-cache et npm-setup-node restent égaux à l'oracle »** : c'est faux sous (a) seul. Il y aurait 563 et
+  453 fichiers, contre 584 et 474 pour l'oracle **et** pour Hermeto. Pour yarn 2+, la sortie de Hermeto elle-même n'avait pas
+  les 42 paquets. Ici, Hermeto a les 21.
+- **(a) et (a') passent tout le verrou à npm, entrées git comprises.** npm lancerait donc git, et le `prepare` éventuel des
+  dépendances git (NB-S2, encore N). Sinon, les projets à entrées git sont refusés, et npm-chalk, npm-fecha et npm-positif
+  changent. NB-S2 se mesurera sur un dépôt de banc à canari, jamais sur ces vrais cas.
+- **Précédent de gomod** : D-G2 « go décide » (`cadrage-gomod-binaire.md`, l. 146). Le binaire choisit l'ensemble, comme
+  Hermeto. Pour npm, Hermeto prend toutes les entrées du verrou. « npm décide » s'écarterait donc de Hermeto, ce qui n'était
+  pas le cas pour go.
+
+### Lecture : chemin du registre conservé ou non (npm 10.9.4)
+
+- **(b) en URL** : le `RemoteFetcher` remplace l'adresse par `new URL(<chemin absolu de l'URL>, <registre>)`
+  (`pacote/lib/remote.js`:16). Un chemin absolu remplace tout le chemin de la base. Le chemin du registre est donc **perdu**.
+  Derrière un mandataire en `https://hôte/repository/npm/`, la demande partirait vers `https://hôte/<nom>/-/<fichier>`.
+- **(a)** : arborist colle le registre et le chemin (`reify.js`:847). Le chemin du registre est **gardé**.
+- **(b2) `npm cache add <nom>@<version>`** : c'est une autre spec. npm passe par le document du paquet (packument), lu au
+  registre, puis par l'adresse d'archive qu'il donne. Elle n'est ni lue ni mesurée.
+
+### Prédictions NB-PF, NB-C5 et NB-G2 (`banc/npm_prefixe.sh`, avant lancement)
+
+| N° | Mesure | Prédiction |
+|---|---|---|
+| NB-PF (a) | `npm ci`, `--registry https://127.0.0.1:<n° 1>/prefixe/` (le banc sert la même chose avec et sans `prefixe/`) | toutes les demandes sous `/prefixe/` |
+| NB-PF (b) | `npm cache add` des URL du verrou, même registre | **aucune** demande sous `/prefixe/` : toutes à la racine |
+| NB-C5 (a') | npm-setup-node, un `npm ci` par triplet `os`, `cpu` et `libc` du verrou (21), avec `--libc` quand il y en a un, cache partagé | union de 474, égale à Hermeto ; codes 0 |
+| NB-G2 (b2) | `npm cache add <nom>@<version>` pour les 584 couples de npm-cache, vrai registre | code 0 ; 584 archives trouvées par `integrity` et égales à Hermeto ; le cache contient en plus un document par nom (packuments), hors verrou |
