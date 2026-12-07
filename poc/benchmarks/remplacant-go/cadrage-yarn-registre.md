@@ -693,3 +693,14 @@ B7 et YP4 comme ci-dessus. `closure fetch` rend le code 0 (622 fichiers, 0 refus
 `YARN_ENABLE_GLOBAL_CACHE='false'`, `YARN_ENABLE_IMMUTABLE_CACHE='false'`, `YARN_ENABLE_MIRROR='true'` et
 `YARN_GLOBAL_FOLDER='<sortie>/deps/yarn'`. La construction sous `unshare -rn`, avec `closure.env` seul, rend le code 0 avec
 426 entrées dans `node_modules`. **Conforme.**
+
+### Recapture B4 (2026-12-07T12:24:29Z à 12:27:37Z, `nexus_capture.sh` corrigé, journal `resultats/nexus-capture-yarn-1.txt`)
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| NX1 | yarn : code 0, archives à portée en `%2f` servies par Nexus | conforme : code 0, 622 demandes en 200 (619 de yarn, 3 de closure). 186 dossiers `@…%2f…` dans les captures de `npm-proxy`, et 190 demandes en `%2f` au journal. **Le vrai Nexus 3.94.0 accepte la forme de yarn** |
+| NX2 | autres projets et marques Z3 inchangés | conforme : à la ligne yarn près (1 277 demandes avant, quand closure téléchargeait les 661 archives et leurs métadonnées), le journal est identique à celui de la capture de 08:29Z, Z3 compris |
+
+Captures : 3 842 fichiers, 737 Mo, manifeste `banc/nexus-captures.sha256` réécrit. Les anciennes captures sont sous
+`nexus/captures-avant-yarn-20261207`, avec leur manifeste. Le conteneur `closure-nexus`, son volume et le mot de passe gardé
+sont retirés. NX3 sera mesurée au rejeu.

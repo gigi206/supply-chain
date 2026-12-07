@@ -1,0 +1,39 @@
+Nexus : docker.io/sonatype/nexus3@sha256:2f5fe227cc673b2ac3ec8ac2ebe4c4e3dfa4717ac837396be4469917e
+dépôt cargo-proxy (cargo) -> https://index.crates.io
+gomod : code 0 ; registry proxy for gomod (gomod): https://127.0.0.1:18443/repository/go-proxy/ (requests under https://127.0.0.1:18443/r ; requêtes :  109 200 
+npm : code 0 ; registry proxy for npm (npm): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/repo ; requêtes :  474 200 
+pnpm : code 0 ; registry proxy for pnpm (pnpm): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/re ; requêtes :  522 200 
+yarn : code 0 ; registry proxy for yarn (yarn): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/re ; requêtes :  622 200 
+bundler : code 0 ; registry proxy for bundler (bundler): https://127.0.0.1:18443/repository/rubygems-proxy/ (requests under https://127.0.0 ; requêtes :  86 200 
+pip : code 0 ; registry proxy for pip (pip): https://127.0.0.1:18443/repository/pypi-proxy/simple/ (requests under https://127.0.0.1:18 ; requêtes :  233 200 
+cargo : code 0 ; registry proxy for cargo (cargo): https://127.0.0.1:18443/repository/cargo-proxy/ (requests under https://127.0.0.1:1844 ; requêtes :  89 200 
+pnpm SPDX : code 0
+Z3 npm : Hermeto code 0 ; Hermeto : 474 marqués sur 475 ; closure : 474 sur 475 ; purls communs 474, marques différentes 0 ; purls d'un seul côté 2 (marqués : 0) ; URL de closure ['https://127.0.0.1:18443/repository/npm-proxy/']
+    seul : pkg:npm/setup-node@7.1.0 []
+    seul : pkg:npm/setup-node@7.1.0?vcs_url=git%2Bhttps://git.example.invalid/hermeto-tests/scenario.git%4030c0e993340c50f1f87843866d18786708b75fce []
+Z3 pnpm : Hermeto code 0 ; Hermeto : 522 marqués sur 523 ; closure : 522 sur 523 ; purls communs 522, marques différentes 0 ; purls d'un seul côté 2 (marqués : 0) ; URL de closure ['https://127.0.0.1:18443/repository/npm-proxy/']
+    seul : pkg:npm/%40antfu/ni@30.5.0 []
+    seul : pkg:npm/%40antfu/ni@30.5.0?vcs_url=git%2Bhttps://git.example.invalid/hermeto-tests/scenario.git%40d9049e55f2b68d6a1a6baac4ff633d00dc4e3115 []
+Z3 bundler : Hermeto code 0 ; Hermeto : 83 marqués sur 84 ; closure : 86 sur 87 ; purls communs 83, marques différentes 0 ; purls d'un seul côté 5 (marqués : 3) ; URL de closure ['https://127.0.0.1:18443/repository/rubygems-proxy/']
+    seul : pkg:gem/nokogiri@1.19.4?platform=arm64-darwin ['https://127.0.0.1:18443/repository/rubygems-proxy/']
+    seul : pkg:gem/nokogiri@1.19.4?platform=x86_64-darwin ['https://127.0.0.1:18443/repository/rubygems-proxy/']
+    seul : pkg:gem/nokogiri@1.19.4?platform=x86_64-linux-gnu ['https://127.0.0.1:18443/repository/rubygems-proxy/']
+    seul : pkg:gem/propshaft@1.3.2 []
+Z3 gomod : Hermeto code 0 ; [paquets Go listés par Hermeto seul : 319, dont 106 marqués] Hermeto : 33 marqués sur 34 ; closure : 33 sur 34 ; purls communs 33, marques différentes 0 ; purls d'un seul côté 2 (marqués : 0) ; URL de closure ['https://127.0.0.1:18443/repository/go-proxy/']
+    seul : pkg:golang/git.example.invalid/hermeto-tests/scenario@v4.0.0-19700101000000-8a999ae9e283?vcs_url=git%2Bhttps://git.example.invalid/hermeto-tests/scenario.git%408a999ae9e283e18face33a8b7d0f75dfc8eacf82 []
+    seul : pkg:golang/github.com/mikefarah/yq/v4 []
+Z3 pip : Hermeto code 0 ; Hermeto : 216 marqués sur 218 ; closure : 206 sur 218 ; purls communs 217, marques différentes 10 ; purls d'un seul côté 2 (marqués : 0) ; URL de closure ['https://127.0.0.1:18443/repository/cargo-proxy/', 'https://127.0.0.1:18443/repository/pypi-proxy/simple/']
+    pkg:cargo/cryptography-cffi@0.50.2 Hermeto ['https://127.0.0.1:18443/repository/cargo-proxy/'] closure []
+    pkg:cargo/cryptography-crypto@0.50.2 Hermeto ['https://127.0.0.1:18443/repository/cargo-proxy/'] closure []
+    pkg:cargo/cryptography-keepalive@0.50.2 Hermeto ['https://127.0.0.1:18443/repository/cargo-proxy/'] closure []
+    pkg:cargo/cryptography-key-parsing@0.50.2 Hermeto ['https://127.0.0.1:18443/repository/cargo-proxy/'] closure []
+    pkg:cargo/cryptography-openssl@0.50.2 Hermeto ['https://127.0.0.1:18443/repository/cargo-proxy/'] closure []
+    seul : pkg:cargo/pydantic-core@2.50.5 []
+    seul : pkg:pypi/scenario-install?vcs_url=git%2Bhttps://git.example.invalid/hermeto-tests/scenario.git%40ef5d460821a43b7a2db714a9396900f230bf96e5#install []
+Z3 cargo : Hermeto code 0 ; Hermeto : 88 marqués sur 89 ; closure : 88 sur 89 ; purls communs 88, marques différentes 0 ; purls d'un seul côté 2 (marqués : 0) ; URL de closure ['https://127.0.0.1:18443/repository/cargo-proxy/']
+    seul : pkg:cargo/fd-find@10.5.2 []
+    seul : pkg:cargo/fd-find@10.5.2?vcs_url=git%2Bhttps://git.example.invalid/hermeto-tests/scenario.git%403f113fe78ad1837fb698caeaaf4517db399a762c []
+Z3 pnpm SPDX : Hermeto code 0 ; Hermeto : 522 marqués sur 523 ; closure : 522 sur 523 ; purls communs 522, marques différentes 0 ; purls d'un seul côté 2 (marqués : 0) ; URL de closure ['https://127.0.0.1:18443/repository/npm-proxy/']
+    seul : pkg:npm/%40antfu/ni@30.5.0 []
+    seul : pkg:npm/%40antfu/ni@30.5.0?vcs_url=git%2Bhttps://git.example.invalid/hermeto-tests/scenario.git%40d9049e55f2b68d6a1a6baac4ff633d00dc4e3115 []
+captures : 3842 fichiers, 737M
