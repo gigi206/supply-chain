@@ -118,3 +118,4 @@
 16 Debian 12 : L2 passage 1	2026-12-07T21:01:19Z	fin 21:01:53Z, 51 OK, 1 écart (F = pseudo au lieu de fakeroot) ; verrou candidat 168 lignes, 12ca17e3
 16 Debian 12 : réponse L2 passage 2	2026-12-07T21:06:16Z	« Lancer le passage 2 » ; core et fakeroot sans :native
 16 Debian 12 : L2 passage 2	2026-12-07T21:08:34Z	fin 21:09:11Z, 53 OK, 0 écart ; F = fakeroot, libfakeroot ; verrou 167 lignes, ca4c668d
+16 Debian 12 : prédictions de P	2026-12-07T21:21:31Z	« continue » (préparation à sec) ; prédictions 275c6f21, relues par le conseiller ; retouches suivantes non relues

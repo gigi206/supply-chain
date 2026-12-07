@@ -36,7 +36,7 @@ P ne touche ni `taches.yml`, ni la ConfigMap de la porte, ni les briques closes,
   - ligne 68 : `--dist=trixie` est passé à sbuild, indépendamment du changelog. D le changera (diff de 2 lignes prévu par T).
 - **`debian/rules`** : `VERSION` retire la révision. Le binaire Go portera donc `main.Version=1.0.0`, comme sur trixie.
 - **Format source** `3.0 (quilt)` : une révision `-4~deb12u1` y est admise.
-- **Lecteurs de `entrees/sample-app/packaging-deb`** : `rejeu-bloc.sh` (lignes 406 à 420) ne lit et ne pousse que l'étiquette `07d-4`, après avoir vérifié son absence. Les autres mentions sont des digests figés de scripts joués (`construction-go*.sh`, bancs de la 08). Une étiquette `16-d12` ne les touche pas. `releve-zot.sh` de la 20 range `entrees/` en « autre ».
+- **Lecteurs de `entrees/sample-app/packaging-deb`** : `rejeu-bloc.sh` (lignes 406 à 420) ne lit et ne pousse que l'étiquette `07d-4`, après avoir vérifié son absence. Les autres mentions sont des digests figés de scripts joués (`construction-go*.sh`, bancs de la 08). Une étiquette `16-d12` ne les touche pas. `releve-zot.sh` de la 20 (lignes 31 à 35 et 51 à 54) liste les dépôts hors de `builds/` sans les relever, `entrees/` compris ; il classera `builds/fermetures/sample-app-deb12` en « fermeture ».
 - **Droits de Zot** (`08-trust-plane/stockage/zot.json`) :
   - `poc-ecriture` a `create` et `update` sur `**`, donc sur `entrees/` et `tekton/` ;
   - `poc-fermetures` (Secret `zot-fermetures` de `publier-fermeture`) a `create` par digest seulement sur `builds/fermetures/**`, qui couvre `sample-app-deb12`.
@@ -68,8 +68,9 @@ Script prévu : `d12-p.sh`, journal `d12-p-<étape>.log`, refus de tourner si le
 - **P-2** Témoin du packaging : le dossier `07d-deb-go126/packaging/`, poussé en deux layouts OCI locaux par la commande de `deb-go-4.sh` (type `application/vnd.supply-chain.packaging-deb.v1`), redonne **`d4b7f14c…`** (`PKGGO`, `deb-go-4.sh`, ligne 49), le packaging en service. Confiance haute.
 - **P-3** Packaging bookworm : deux layouts locaux, même digest `D_PKG`, écrit au journal. Valeur non prédite.
 - **P-4** Pipeline : diff face au fichier de C3 limité aux lignes listées plus haut ; valeurs égales aux fichiers sources ; épingle de `publier` = `7fa92ad3` (égale à `PF` de `fermeture-go.sh`) ; aucune occurrence de `0af5fd86`, `4dac0609`, `7378260c` ni `0584fba3`.
-- **P-5** Témoin du calcul de la fermeture : un calcul en python du manifeste qu'écrit `publier-fermeture` (une couche par fichier, titre = chemin, ordre `LC_ALL=C`, configuration vide, type d'artefact et annotation de date), appliqué aux données de trixie (verrou de la 07d, InRelease `0584fba3` en cache, `Packages.xz` et `Translation-en.xz` lus dans cet InRelease), redonne **`e47f8719…`** (`FERMETURE_ATTENDUE`, `rejeu-bloc.sh`, ligne 90). Ce calcul ne lit que des sha256 et des tailles : aucun paquet n'est tiré. Confiance moyenne : la forme exacte du manifeste d'oras n'est pas lue. **Si le témoin échoue, arrêt fermé avant la signature**, car le critère de P-14 repose sur le même modèle. Décision avec toi.
-- **P-6** Fermeture bookworm prédite : le même calcul sur le verrou bookworm et les deux InRelease du cache donne **177 couches** (167 paquets + 2 × 5) et un digest `F_PREDIT`, écrit au journal **avant** tout appel au cluster. Taille totale : **162 214 893 octets**, dont 146 685 685 en blobs distincts (les copies `by-hash` sont dédupliquées).
+- **P-5a** Forme du manifeste : le calcul en python décrit en P-5, appliqué à quelques fichiers factices, donne au bit près le blob de manifeste qu'écrit l'oras de l'hôte (`oras push --oci-layout`, mêmes options que `publier-fermeture`) dans un layout local. Confiance haute.
+- **P-5** Témoin du calcul de la fermeture : un calcul en python du manifeste qu'écrit `publier-fermeture` (une couche par fichier, titre = chemin, ordre `LC_ALL=C`, configuration vide, type d'artefact et annotation de date), appliqué aux données de trixie (verrou de la 07d, InRelease `0584fba3` en cache, `Packages.xz` et `Translation-en.xz` lus dans cet InRelease), redonne **`e47f8719…`** (`FERMETURE_ATTENDUE`, `rejeu-bloc.sh`, ligne 90). Ce calcul ne lit que des sha256 et des tailles : aucun paquet n'est tiré. Confiance moyenne : l'oras du pod de `publier` (`outils-horodatage@c7bebae2`) n'est pas celui de l'hôte, dont P-5a lit la forme. **Si le témoin échoue, arrêt fermé avant la signature**, car le critère de P-18 repose sur le même modèle. Le script lit alors en anonyme le manifeste de `e47f8719` (lecture comprise dans l'accord) et écrit au journal son diff face au calcul. Décision avec toi.
+- **P-6** Fermeture bookworm prédite : le même calcul sur le verrou bookworm et les deux InRelease du cache donne **177 couches** (167 paquets + 2 × 5) et un digest `F_PREDIT`, écrit au journal **avant** tout appel au cluster. Taille totale : **162 214 893 octets**, dont 146 685 685 en blobs distincts (les copies `by-hash` sont dédupliquées). Ce que le témoin trixie n'exerce pas, contrôlé à part : deux suites, et 19 chemins sous `pool/updates/main/`, seul motif de ce genre que la tâche admet. L'ordre du calcul doit être égal à `LC_ALL=C sort` des 177 chemins : en locale C, `bookworm-security/` passe avant `bookworm/`, puisque `-` trie avant `/`.
 - **P-7** PipelineRun `p-16-d12-fermeture-1` rendu par `pr_json`, extrait de `fermeture-go.sh` (lignes 207 à 215) comme en C6 : face au rendu de C6, il ne diffère qu'en deux chemins, `metadata.name` et la valeur du paramètre `bundle`.
 
 ### `signer` (hôte seul)
@@ -79,10 +80,10 @@ Script prévu : `d12-p.sh`, journal `d12-p-<étape>.log`, refus de tourner si le
 
 ### `publier` (vrai Zot, `poc-ecriture`)
 
-- **P-10** Avant : étiquettes `16-d12` absentes de `entrees/sample-app/packaging-deb` et de `tekton/pipelines/prefetch-deb-sample-app`. `07d-4` sert `d4b7f14c` ; `16` sert `5cdee245`.
+- **P-10** Avant : les listes d'étiquettes des deux dépôts sont **lues** et écrites au journal. `16-d12` y est absente. Seules deux valeurs sont prédites : `entrees/sample-app/packaging-deb:07d-4` sert `d4b7f14c` (repoussée par le rejeu du 01/12, `rejeu-bloc.sh`, lignes 406 à 415) et `tekton/pipelines/prefetch-deb-sample-app:16` sert `5cdee245` (C3). Les autres étiquettes ne sont pas prédites : le rejeu de zéro du 01/12 a vidé Zot.
 - **P-11** Packaging : deux poussées sous `entrees/sample-app/packaging-deb:16-d12`, même digest, égal à `D_PKG`. Tiré par digest dans un dossier vide, il redonne les sept fichiers, égaux à ceux du dépôt.
 - **P-12** Bundle : deux poussées sous `tekton/pipelines/prefetch-deb-sample-app:16-d12`, même digest, égal à `B_PREDIT`.
-- **P-13** Après : `07d-4`, `07d`, `s4c` et `16` inchangés.
+- **P-13** Après : chaque liste d'étiquettes = celle d'avant, plus `16-d12` ; les étiquettes d'avant servent les mêmes digests.
 
 ### `fermeture` (cluster, Zot, Grafana)
 
@@ -131,7 +132,7 @@ Zot n'a pas de droit de suppression. Le lancement fixerait donc trois choix que 
 
 - la **version** `1.0.0-4~deb12u1`, entrée dans l'artefact de packaging, que le dessin présentait comme une proposition ;
 - le **dépôt de la fermeture** `builds/fermetures/sample-app-deb12`, qui suit B2 (« à confirmer dans les prédictions ») ;
-- l'**artefact de packaging** sous le dépôt existant `entrees/sample-app/packaging-deb`, à l'étiquette `16-d12`, sur le précédent des étiquettes `s4c`, `07d` et `07d-4`. B2 ne tranche pas les entrées.
+- l'**artefact de packaging** sous le dépôt existant `entrees/sample-app/packaging-deb`, à l'étiquette `16-d12`, sur le précédent des étiquettes poussées par la 06 et la 07d (`s4c`, `07d`, `07d-4` ; présence actuelle non lue, sauf `07d-4`, repoussée par le rejeu). B2 ne tranche pas les entrées.
 
 ## Temps
 
@@ -153,7 +154,11 @@ Lancer P en entier : `sec`, puis `signer`, `publier` et `fermeture`. Cela couvre
 - **l'écriture** par `publier-fermeture`, par digest, dans le dépôt **neuf** `builds/fermetures/sample-app-deb12` ;
 - **les signatures de Chains** et leurs écritures `.att` et `.sig` ;
 - **l'horodatage automatique** qui suit : le CronJob `horodatage` en service écrira dans `horodatage/bundles` ;
-- **les lectures** anonymes de Zot, et `cosign verify-attestation` avec la clé de Chains et la clé publique des tâches ;
+- **les lectures** anonymes de Zot (listes d'étiquettes, manifestes, dont celui de `e47f8719` si le témoin P-5 échoue), et `cosign verify-attestation` avec la clé de Chains et la clé publique des tâches ;
 - **Grafana**, compte auditeur : Loki (comptes seulement) et Prometheus.
 
 Ni ssh, ni VM. Le lancement fixe les trois valeurs ci-dessus. Le script sera écrit après l'accord, commité, relu par le conseiller, recommité, puis lancé ; `sec` passe d'abord, avec arrêt fermé avant toute signature.
+
+## Note de relecture
+
+Le conseiller a relu l'approche avant l'écriture, puis ces prédictions après `275c6f21` : chiffres recalculés justes (`Timestamp`, tailles, 177 couches). Retouches faites ensuite, **non relues** : étiquettes d'avant lues et non supposées (P-10, P-13), classement de `releve-zot.sh` lu (lignes 31 à 35 et 51 à 54), renvoi de P-5 corrigé (P-18), forme du manifeste contrôlée sur l'oras de l'hôte (P-5a), contrôles de ce que le témoin trixie n'exerce pas (deux suites, `pool/updates/main/`, ordre en locale C), lecture du manifeste de `e47f8719` en branche d'échec, ajoutée à la liste de l'accord.
