@@ -930,3 +930,43 @@ C1 et C2 n'en ont pas.
 | C4 | `ERESOLVE` (NB-L) | code 0, toutes les entrées (NB-L) | `ERESOLVE`, puis code 0 et toutes les entrées |
 
 `--force` n'est pas mesuré : il change trop de contrôles à la fois.
+
+## Mesures NB-PR (2026-12-07T17:05:21Z à 17:05:32Z, `banc/npm_pairs.sh` sur `2c4a80e3`, journal `resultats/npm-pairs-1.txt`)
+
+**Verrous écrits** :
+- C2 : 5 entrées, `react@18.3.1` en `peer` ;
+- C3 : 4 entrées, sans `react` ;
+- C4 : 6 entrées, avec `react@17.0.2`.
+
+| Cas | O1 (jamais) | O2 (toujours, DN3) | O3 (sans, puis avec) |
+|---|---|---|---|
+| C1 chalk, `peer` de la racine | code 0, 9 sur 9 | code 0, **6 sur 9** | code 0, 9 sur 9 |
+| C2 `peer` d'un paquet installé | code 0, 5 sur 5 | code 0, **5 sur 5** | code 0, 5 sur 5 |
+| C3 verrou sous l'option | **`EUSAGE`** (« Missing: react@18.3.1 from lock file ») | code 0, 4 sur 4 | `EUSAGE`, puis code 0, 4 sur 4 |
+| C4 pair incompatible | **`ERESOLVE`** | code 0, 6 sur 6 | `ERESOLVE`, puis code 0, 6 sur 6 |
+
+**Verdicts** :
+- C1, C3, C4 et O3 : **conformes**.
+- C2 sous O2 : **non conforme**. `react` y est au cache. Sur ces cas, l'option ne fait sauter que les `peerDependencies`
+  **de la racine** (C1), pas le `peer` d'une dépendance (C2).
+- C3 sous O1 échoue en `EUSAGE`, et non en `ERESOLVE`. Le déclencheur de O3 doit donc couvrir deux codes, dont un
+  générique (`EUSAGE` sert aussi à d'autres erreurs d'usage).
+
+**Prix de chaque voie, mesuré sur ces cas** :
+- **O1 (jamais)** : refuse un projet dont le verrou a été écrit sous `legacy-peer-deps`, en `EUSAGE` ou `ERESOLVE` (C3,
+  C4). Ces projets passent aujourd'hui.
+- **O2 (toujours, DN3 actuel)** : refuse, par la règle d'union, un projet qui a des `peerDependencies` à la racine (C1).
+  Ce projet passe aujourd'hui.
+- **Clé lue dans le `.npmrc` du projet** : O1 pour C1 et C2, O2 pour C3 et C4, donc tous passent, à condition que le
+  `.npmrc` porte bien la clé. Prix : elle revient sur « aucune clé du `.npmrc` n'est lue », choisi à 16:05:44Z. Une seule
+  clé serait lue, qui n'exécute rien.
+- **O3 (sans, puis avec)** : tous les cas passent, et rien n'est lu du projet. Prix : deux lancements quand le premier
+  échoue. Le déclencheur porte sur `ERESOLVE` et `EUSAGE`. Le premier lancement laisse au cache ce qu'il a déjà pris,
+  qui ne sert pas à l'union (lecture par `integrity` du verrou). Un projet en échec pour une autre raison échoue deux fois.
+
+## Lecture : identifiants du mandataire chez Hermeto (relevé `date -u` : 2026-12-07T17:05:59Z)
+
+Hermeto 0.64.0 lit `proxy_login` et `proxy_password` pour npm. Il en fait un en-tête d'authentification de base vers le
+mandataire (`javascript/npm/resolver.py`:88-92). Les mêmes clés sont lues pour bundler, yarn, pip, gomod, pnpm et cargo.
+closure les refuse, parce que konflux-build-cli ne les envoie jamais. Sur ce point, closure ne fait donc **pas** comme
+Hermeto. Avec le vrai npm, des identifiants passeraient par le `userconfig` de la copie (N).

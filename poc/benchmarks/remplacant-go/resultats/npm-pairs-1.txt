@@ -1,0 +1,23 @@
+début 2026-12-07T17:05:21Z
+== préparation
+  C1 : copie de npm-chalk
+  verrou (normal) : code 0
+  verrou (legacy) : code 0
+  verrou (legacy) : code 0
+  C2 : verrou 5 entrées ; peer : ['react'] ; react : 18.3.1
+  C3 : verrou 4 entrées ; peer : [] ; react : absent
+  C4 : verrou 6 entrées ; peer : [] ; react : 17.0.2
+== mesures
+C1 O1 : code 0 () ; trouvées par integrity : 9 ; absentes : 0 []
+C1 O2 : code 0 () ; trouvées par integrity : 6 ; absentes : 3 ['node_modules/graceful-fs (registre)', 'node_modules/jsonfile (registre)', 'node_modules/universalify (registre)']
+C1 O3 : code 0 () ; trouvées par integrity : 9 ; absentes : 0 []
+C2 O1 : code 0 () ; trouvées par integrity : 5 ; absentes : 0 []
+C2 O2 : code 0 () ; trouvées par integrity : 5 ; absentes : 0 []
+C2 O3 : code 0 () ; trouvées par integrity : 5 ; absentes : 0 []
+C3 O1 : code 1 (npm error code EUSAGE) ; trouvées par integrity : 0 ; absentes : 4 ['node_modules/js-tokens (registre)', 'node_modules/loose-envify (registre)', 'node_modules/react-dom (registre)', 'node_modules/scheduler (registre)']
+C3 O2 : code 0 () ; trouvées par integrity : 4 ; absentes : 0 []
+C3 O3 : code 1 (npm error code EUSAGE) ; second lancement code 0 () ; trouvées par integrity : 4 ; absentes : 0 []
+C4 O1 : code 1 (npm error code ERESOLVE) ; trouvées par integrity : 0 ; absentes : 6 ['node_modules/js-tokens (registre)', 'node_modules/loose-envify (registre)', 'node_modules/object-assign (registre)', 'node_modules/react (registre)', 'node_modules/react-dom (registre)', 'node_modules/scheduler (registre)']
+C4 O2 : code 0 () ; trouvées par integrity : 6 ; absentes : 0 []
+C4 O3 : code 1 (npm error code ERESOLVE) ; second lancement code 0 () ; trouvées par integrity : 6 ; absentes : 0 []
+fin 2026-12-07T17:05:32Z
