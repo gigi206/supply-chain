@@ -1,0 +1,86 @@
+# d12-t.sh sec, 2026-12-07T12:48:39Z, HEAD ab068803, script b8eeaebc49e3499f
+chroot : http://snapshot.debian.org/archive/debian/20261105T000000Z (77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa) ; http://snapshot.debian.org/archive/debian-security/20261207T000000Z (ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e) ; liste 141 lignes, sha256 66cb6aec7e3036d6f5c7b94a50c75094d3846c177a2485de2989f16b34c7891f
+OK   liste du chroot (L1b) : 66cb6aec7e3036d6f5c7b94a50c75094d3846c177a2485de2989f16b34c7891f
+## T-1 sources ancrées hors d'elles-mêmes
+OK   T-1 prefetch-deb : signature (clé des tâches) : acceptée
+OK   T-1 construire-builder : signature : acceptée
+OK   T-1 builder-sbuild : signature : acceptée
+Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris, décalage de l'époque 0 : +01:00)
+OK   T-1 prefetch-deb : digest dans le Zot jetable = c2-taches-bundles.log : sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   T-1 construire-builder : digest = c2-taches-bundles.log : sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+OK   T-1 builder-sbuild : digest = c3-pipelines-bundles.log : sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+OK   T-1 bundles de la pipeline en service : sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+Zot jetable arrêté et effacé
+## T-2 prefetch-deb
+chemins JSON différents : .spec.params .spec.results .spec.steps[0].env .spec.steps[0].script
+image : égale
+  insert  lignes source après 55, 3 ligne(s) de la copie
+  replace lignes source 62-62, 2 ligne(s) de la copie
+  replace lignes source 69-76, 13 ligne(s) de la copie
+  replace lignes source 82-82, 1 ligne(s) de la copie
+  replace lignes source 88-88, 2 ligne(s) de la copie
+script : 11 ligne(s) source touchée(s), 21 ligne(s) de copie ; blocs hors des plages : 0
+OK   T-2 prefetch-deb : chemins JSON différents : .spec.params .spec.results .spec.steps[0].env .spec.steps[0].script
+OK   T-2 prefetch-deb : image : égale
+OK   T-2 prefetch-deb : blocs du script hors des plages : 0
+## T-2 construire-builder
+chemins JSON différents : .spec.params .spec.steps[0].env .spec.steps[0].script .spec.workspaces
+image : égale
+  insert  lignes source après 58, 2 ligne(s) de la copie
+  insert  lignes source après 89, 17 ligne(s) de la copie
+  insert  lignes source après 113, 4 ligne(s) de la copie
+  replace lignes source 122-124, 3 ligne(s) de la copie
+  insert  lignes source après 133, 5 ligne(s) de la copie
+  replace lignes source 147-148, 2 ligne(s) de la copie
+script : 5 ligne(s) source touchée(s), 33 ligne(s) de copie ; blocs hors des plages : 0
+OK   T-2 construire-builder : chemins JSON différents : .spec.params .spec.steps[0].env .spec.steps[0].script .spec.workspaces
+OK   T-2 construire-builder : image : égale
+OK   T-2 construire-builder : blocs du script hors des plages : 0
+## racine de la graine (couche 999a0ae4, sha256 contrôlé), pour T-3 et T-4
+OK   manifeste de la graine (sha256 = nom) : 627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   couche racine (sha256 = nom) : 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+OK   couche racine attendue : 999a0ae4
+## T-3 arguments de mm racine (faux mmdebstrap, racine de la graine, unshare -n -m)
+segment source : 24 lignes, sha256 380fbe606e78
+segment copie : 33 lignes, sha256 07f4d034950c
+OK   T-3 mm racine : arguments de la copie égaux à l'octet à ceux de la source : égaux
+arguments de mm racine : 15, sha256 a88fa0d7b226
+mm chroot, arguments différents (source < , copie >) :
+  < --customize-hook=echo 'deb [check-valid-until=no] http://instantane-trixie trixie main' > "$1/etc/apt/sources.list"
+  < --customize-hook=cd "$1" && { rmdir -p 'workspace/entrees' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }
+  < trixie
+  > --customize-hook=printf '%s\n' 'deb [check-valid-until=no] http://instantane-bookworm bookworm main' 'deb [check-valid-until=no] http://instantane-securite bookworm-security main' > "$1/etc/apt/sources.list"
+  > --customize-hook=cd "$1" && { rmdir -p 'workspace/chroot' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }
+  > bookworm
+  < deb [check-valid-until=no] file:///workspace/entrees trixie main
+  > deb [check-valid-until=no] file:///workspace/chroot bookworm main
+  > deb [check-valid-until=no] file:///workspace/chroot bookworm-security main
+OK   T-3 mm chroot : arguments différents (suite, 1 source contre 2, crochet final, crochet rmdir) : 9
+## T-4 arbre unique
+OK   bookworm : InRelease (relevé) : 77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+OK   bookworm-security : InRelease (relevé de santé) : ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+OK   bookworm : Packages.xz (InRelease) : 9e0b5aabb2465b3d2e7a7fe27f9913846277833f7a2826e7767acccff5b588c5 8790396
+OK   bookworm-security : Packages.xz (InRelease) : 47d7e3829622c50dba55b98905a48510352fb0baf31e283f593085bf8426fae2 388024
+OK   T-4 simulation : interfaces de l'espace : lo
+OK   T-4 simulation : code : 0
+OK   T-4 simulation : triplets égaux à ceux de la liste de L1b : 0
+OK   T-4 --print-uris : code : 0
+URI : 141 ; sous pool/updates/ : 18
+OK   T-4 une URI par triplet : 141 141
+sha256 de la liste selon apt (arbre unique) : 66cb6aec7e3036d6f5c7b94a50c75094d3846c177a2485de2989f16b34c7891f
+OK   T-4 liste inchangée (apt nomme main pour les 8 versions égales) : 66cb6aec7e3036d6f5c7b94a50c75094d3846c177a2485de2989f16b34c7891f
+## T-6 lignes neuves des copies
+  prefetch-deb : 28 lignes neuves
+OK   T-6 prefetch-deb : lignes neuves avec une adresse IPv4 ou un nom de VM (sc-) : 0
+  construire-builder : 44 lignes neuves
+OK   T-6 construire-builder : lignes neuves avec une adresse IPv4 ou un nom de VM (sc-) : 0
+OK   T-6 prefetch-deb : occurrences de trixie dans la copie : 0
+  lignes neuves de construire-builder avec trixie :
+    | suite=trixie; sources=("$src")
+OK   T-6 construire-builder : lignes neuves avec trixie (seule l'affectation de la racine) : suite=trixie; sources=("$src")
+## T-5 nettoyage
+OK   T-5 racine et Zot jetable effacés : absents
+OK   T-5 fichiers écrits sous 16/ hors de 16/t : 0
+OK   T-5 dépôt : chemins nouveaux ou modifiés (hors journal) : 0
+écarts : 0 ; T-4 : tenue ; marqueur sec-ok : écrit
+# fin, 2026-12-07T12:48:50Z
