@@ -96,3 +96,4 @@
 16 Debian 12 : verdict de bookworm	2026-12-07T11:17:33Z	question 11:16:47Z ; « À surveiller (Reco.) » ; inscrit au doc 04 à 11:18:05Z (§3 ligne 153, §6 ligne 227)
 16 Debian 12 : relevé de santé, lecture passage 2	2026-12-07T11:19:04Z	fin 11:19:08Z code 0 ; 18 des 141 paquets du chroot plus récents dans -security ; motifs de S2 en expression régulière : même résultat
 16 Debian 12 : question -security préparée	2026-12-07T11:24:20Z	(date -u avant l'écriture) cinq lectures du prix (Valid-Until, porte, 08c, portée, L1) ; recommandation « Ajouter » validée sous condition après a7413c44 ; lectures non relues
+16 Debian 12 : réponse -security	2026-12-07T11:24:47Z	question 11:24:34Z ; « Ajouter -security (Reco.) » ; additif au doc 04 (lignes 153 et 227) à 11:25:09Z

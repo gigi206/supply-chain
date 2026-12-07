@@ -196,4 +196,5 @@ Accord « Relevé S1-S4 (Reco.) » (11:05:37Z). [Plan, prédictions et résultat
 - **Réserve** : aucune chaîne deb ne lit `-security` ; le build de bookworm prendrait `deb12u2`.
 - **Verdict de bookworm** : « À surveiller, chemin critique » (« À surveiller (Reco.) », 11:17:33Z), inscrit au doc 04 avec la réserve, la définition de la release, le plan de sortie et le retour à « Risqué » ([grille](resultats/verdict-d12.md)).
 - **Second passage de la lecture** : 18 des 141 paquets du chroot (dont `libssl3`, `zlib1g`, `xz-utils`, `perl`, `apt`) ont une correction dans `-security` que le build ne prendrait pas.
-- **Suite** : le verdict de nodejs 18 et le prix de `-security`, avant T. Le dossier `16/sante/` est gardé jusque-là.
+- **`-security`** : « Ajouter -security (Reco.) » (11:24:47Z) : le chroot et le build de bookworm liront `bookworm-security` ; L1 à refaire hors réseau sur deux miroirs, puis T.
+- **Suite** : le verdict de nodejs 18, puis L1 refaite sur deux miroirs, avant T. Le dossier `16/sante/` est gardé jusque-là (index de `-security` pour L1).

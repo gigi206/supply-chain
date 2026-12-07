@@ -59,6 +59,8 @@ Critères lus dans le doc 04, lignes 9 à 16. Une distribution n'est pas un dép
 
 ## Question 2 : le chroot bookworm lit-il `bookworm-security` ? (préparée à sec, 07/12/2026)
 
+**Statut** : répondue, « Ajouter -security (Reco.) », verbatim, réponse reçue à 2026-12-07T11:24:47Z (question posée à 11:24:34Z) ; additif au doc 04 (lignes 153 et 227) à 2026-12-07T11:25:09Z. Mise en œuvre à faire : L1 refaite hors réseau sur deux miroirs, puis les copies bookworm (T).
+
 Posée seule, avant le verdict de nodejs 18, dont le texte en dépend. Relecture du conseiller après `a7413c44` : forme en deux envois, recommandation « Ajouter » validée **sous condition** que les lectures ci-dessous ne demandent ni la porte, ni un changement de politique, ni une tâche trixie. Ces lectures ne sont pas relues.
 
 **Constat** :
