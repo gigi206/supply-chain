@@ -151,6 +151,14 @@ func TestControlGoCacheVendored(t *testing.T) {
 	}
 }
 
+// A module without requirements: go writes no cache/download directory, and nothing is refused.
+func TestControlGoCacheNothing(t *testing.T) {
+	files, rs, err := controlGoCache(filepath.Join(t.TempDir(), "absent"), goSums{}, "p", false)
+	if err != nil || len(rs) != 0 || len(files) != 0 {
+		t.Errorf("%d files, refusals %v, %v", len(files), rs, err)
+	}
+}
+
 // FindGo refuses a "go" that leads to another binary (a shim).
 func TestFindGoShim(t *testing.T) {
 	d := t.TempDir()
@@ -170,7 +178,9 @@ func TestFindGoShim(t *testing.T) {
 // The real go of this toolchain, offline, on a file:// proxy: the sound run passes; with the archive line missing from go.sum
 // (GOSUMDB=off: go takes it unchecked, as measured in GM27), closure's control refuses.
 func TestRunGo(t *testing.T) {
+	old := goTries
 	goTries = 1
+	t.Cleanup(func() { goTries = old })
 	goBin := filepath.Join(runtime.GOROOT(), "bin", "go") //nolint:staticcheck // the toolchain that runs the test
 	if _, err := os.Stat(goBin); err != nil {
 		t.Skip("no go binary in GOROOT")

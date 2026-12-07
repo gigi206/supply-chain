@@ -32,6 +32,7 @@ python3 -I "$BANC/diff_fermetures.py" "$B" "$D/f" "$D/fermetures.txt" | tail -1
 python3 -I "$BANC/temoins.py" "$B" "$W/poc/sample-app" "$R/e2e-1/sortie" "$D/temoins" "$D/temoins.txt" | tail -1
 python3 -I "$BANC/temoins_suite.py" "$B" "$W/poc/sample-app" "$D/temoins-suite" "$D/temoins-suite.txt" | tail -1
 # gomod : témoins des contrôles propres à closure après go (go de banc qui altère), binaire absent ou faux, exécutions
+python3 -I "$BANC/gomod_corpus.py" "$B" "$D/gomod-corpus" > "$D/gomod-corpus.txt" 2>&1; echo "corpus gomod de Hermeto : $(grep -c '^== ' "$D/gomod-corpus.txt") scénarios ; $(grep -c 'égaux True' "$D/gomod-corpus.txt") égaux à Hermeto ; codes $(grep -o 'code [0-9]*' "$D/gomod-corpus.txt" | sort | uniq -c | tr -s ' ' | tr '\n' ';')"
 bash "$BANC/gomod_temoins.sh" "$B" "$D/gomod-temoins" > "$D/gomod-temoins.txt" 2>&1; echo "témoins gomod de closure : $(grep -c '^OK' "$D/gomod-temoins.txt") OK, $(grep -c '^KO' "$D/gomod-temoins.txt") KO ; $(grep 'sources intactes' "$D/gomod-temoins.txt")"
 # sample-app hors réseau
 E=$D/e2e; mkdir -p "$E/maison"

@@ -658,3 +658,28 @@ X5 « redirige » la juge pour npm. go, lui, a son propre client.
 |---|---|
 | GM36 | go suit la redirection hors du préfixe : le journal du mandataire montre un 302, puis un 200 sur `/hors-prefixe/…`. Le zip servi étant le vrai, les contrôles de closure passent : code 0. La règle « redirection sous le préfixe » n'est donc pas tenue pour gomod |
 | GM37 | Scénarios gomod du corpus de Hermeto par `closure fetch` (go 1.27.3, réseau réel) : `gomod_e2e_1_22_workspace_vendoring` et `gomod_e2e_multiple_modules` passent par go (branche espace de travail, et plusieurs paquets). Codes et refus : N, relevés tels quels, face à la sortie attendue de Hermeto (modules du `bom.json`) |
+
+## Mesure GM36 et GM37 (2026-12-07T09:17:54Z à 09:19:02Z, `banc/gomod_redirige.sh` et `banc/gomod_corpus.py`, journaux `gm36.txt`, `gm37.txt`)
+
+| N° | Mesure | Verdict |
+|---|---|---|
+| GM36 | Témoin sans redirection : code 0, 109 réponses 200. Avec `--redirige` : un 302, puis un 200 sur `/hors-prefixe/…/v1.67.0.zip`. **go suit la redirection hors du préfixe** ; closure contrôle le zip (le vrai) et l'accepte, code 0, 33 zips | **tenue** : la règle « redirection sous le préfixe » n'est pas tenue pour gomod (écart nommé) |
+| GM37 | **Premier passage** (binaire du rejeu 25) : `gomod_e2e_multiple_modules` **échoue (code 1)**, avec « lstat …/tmp-go/0/modcache/cache/download: no such file or directory ». Le module racine n'a pas de dépendance, go n'écrit donc pas de `cache/download`, et le contrôle s'arrêtait sur le dossier absent. **Corrigé** : un dossier absent ne donne rien à écrire et aucun refus (test unitaire ajouté). **Second passage** (binaire corrigé), sur les 19 scénarios gomod du corpus : voir ci-dessous | défaut trouvé et corrigé ; à rejouer |
+
+Second passage, 19 scénarios :
+- **Égaux à Hermeto (modules des zips)** : `gomod_with_deps` (3), `gomod_without_deps`, `gomod_local_deps`, `gomod_generate_imported`
+  (0), `gomod_e2e_1_18` et `gomod_e2e_1_21` (7), `gomod_e2e_multiple_modules` (4, trois paquets), `mix_ordering_1` et `_2` (1, un
+  paquet vendorisé et un qui ne l'est pas).
+- **Branche espace de travail exécutée** : `gomod_e2e_1_22_workspace_vendoring` (paquet `hi/hiii`, `go.work` à la racine), code 0.
+  go passe par le `go.work` de la copie, et la comparaison de `vendor/` porte sur 16 modules, tous identiques. Rien n'est écrit,
+  puisque le paquet est vendorisé.
+- **Écarts antérieurs au chapitre, inchangés** :
+  - projets vendorisés : closure n'écrit pas les zips, Hermeto les liste ;
+  - `missing file: go.mod` pour les deux scénarios « in_submodule » ;
+  - refus de `vendor/` incohérent, y compris en mode permissif chez Hermeto ;
+  - refus avant go de `gomod_missing_checksums` et de `gomod_workspaces` (sommes manquantes).
+- `gomod_corpus.py` entre dans `rejeu_final.sh`.
+
+**Corrections de texte** : l'additif de l'ADR du 07/12 et le README disaient que go ne joint que le `GOPROXY`. C'est corrigé :
+sous `GOSUMDB=off`, go ne consulte pas sum.golang.org, mais il suit les redirections du `GOPROXY`, vers `storage.googleapis.com`
+pour proxy.golang.org, ou hors du préfixe d'un mandataire (GM36).

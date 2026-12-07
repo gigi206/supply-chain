@@ -105,6 +105,9 @@ func controlGoCache(dl string, sums goSums, mainPurl string, lenient bool) ([]go
 	}
 	infos := map[lockfiles.ModVer]bool{}
 	zips := map[lockfiles.ModVer]bool{}
+	if _, err := os.Stat(dl); errors.Is(err, fs.ErrNotExist) { // a module without requirements: go downloads nothing
+		return nil, nil, nil
+	}
 	err := filepath.WalkDir(dl, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err

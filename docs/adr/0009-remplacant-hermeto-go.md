@@ -506,5 +506,9 @@ Statut inchangé : **Proposé**.
 - **`SSL_CERT_FILE`** est transmis à go quand l'appelant l'a. C'est un écart nommé face à Hermeto, qui ne transmet rien ;
 - **`GOSUMDB=off`** : go ne joint que le `GOPROXY`. Il refuse toujours un fichier contredit par `go.sum`, et closure refuse ce que
   `go.sum` ne couvre pas. Hermeto met `sum.golang.org`, qui est joint en direct, hors du mandataire, dès qu'une somme manque.
+  *Correction du 2026-12-07 (GM36)* : « ne joint que le `GOPROXY` » est trop fort. Sous `GOSUMDB=off`, go ne consulte plus
+  sum.golang.org, mais il suit les redirections du `GOPROXY` : proxy.golang.org renvoie les gros zips vers
+  `storage.googleapis.com`, et une redirection d'un mandataire hors de son préfixe est suivie. Chaque fichier reste contrôlé
+  contre `go.sum`.
 
 Statut inchangé : **Proposé**.
