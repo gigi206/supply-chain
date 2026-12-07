@@ -85,3 +85,5 @@ Journal : [`d12-l1-passage1.log`](d12-l1-passage1.log), 29 cas, 1 écart.
 - Entrées, absence de réseau, signatures et codes : L1-1 à L1-4, L1-7, L1-8, L1-9 et L1-11 tenues. `usrmerge`, `libfile-find-rule-perl` et `perl` sont dans la liste de bookworm ; `usr-is-merged` n'y est pas.
 - **Écart L1-10** : 141 paquets pour bookworm, un de plus que la borne extrapolée (110 à 140). La prédiction n'est pas corrigée.
 - **Défaut du script** : la liste n'a pas été écrite, parce que le script exigeait 0 écart. Les prédictions (section « Ce qui en sortira ») ne l'écrivent qu'à la condition de L1-5 et L1-7, et l'en-tête du script ajoute L1-9. La condition est ramenée à ces trois points ; L1-10 ne bloque plus. Dossier `16/l1` effacé, aucune trace ailleurs.
+
+**Attendu du passage 2** (écrit avant son lancement, après la relecture du conseiller de `e3c2aac2`) : reprise de la même commande sous le même accord ; **code 1**, un seul écart (L1-10 à 141) ; liste écrite avec 141 lignes. Contrôles ad hoc ensuite : triplets égaux à ceux du passage 1, chemins sous `pool/main/` en `.deb`, somme des tailles, surplus de bookworm expliqué par les noms.
