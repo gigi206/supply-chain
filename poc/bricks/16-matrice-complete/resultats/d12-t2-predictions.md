@@ -223,3 +223,12 @@ Ces retouches ne sont pas relues.
 
 **Suite : B**, premier PipelineRun de `builder-sbuild:16-d12`, lancé à la main comme R (dessin, ligne 114). Prédictions d'abord. À juger à B : l'exécution par Tekton (substitutions, second résultat, workspace `chroot`, ordre), la provenance de Chains (second résultat), le droit d'écrire `builds/builders/sbuild-debian12`, et le manifeste prédit `5b257f00…`.
 
+## Complément après la relecture du conseiller (après `16920816`)
+
+- **Début du passage** : 17:53:02Z, ligne 1 de [`d12-t2-sec.log`](d12-t2-sec.log). La chronologie portait d'abord 17:53:03Z, l'heure de fin de `sec` : corrigé. Le calcul du temps n'en dépendait pas.
+- **Commits** : l'accord nommait trois commits locaux intermédiaires. Il y en a eu sept, un par journal, imposés par la garde entre étapes ajoutée après la relecture du script. Tous sont locaux ; rien n'est poussé sur git.
+- **T2-25** : relevé quelques dizaines de secondes après la dernière poussée. La hausse est établie ; le total de 7 lignes par dépôt ne l'est pas (délai d'ingestion).
+- **Dossiers de travail** : `~/.cache/supply-chain-poc/16/t2` (signatures du cache, réponses de Grafana, état initial) et `~/.cache/supply-chain-poc/16/t` (fichiers d'environnement du banc, dont les sha256 sont dans les journaux) sont effacés à 17:57:48Z. Aucune étape à venir ne les lit ; `d12-t2.sh` ne repassera pas, et le banc de T les recréerait.
+
+Ce complément n'est pas relu.
+
