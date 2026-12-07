@@ -345,3 +345,27 @@ sur `127.0.0.1`, avec une autorité de banc créée pour l'occasion, et sert le 
 | YR-A7 | `SSL_CERT_FILE` seul contre le registre de banc : échec. node l'ignore sans le magasin système |
 | YR-A8 | `NODE_USE_SYSTEM_CA=1` seul contre le registre de banc : échec. L'autorité de banc n'est pas dans le magasin du système |
 | YR-C2 | Avec `npmAlwaysAuth` et `npmAuthIdent` de banc (valeur jamais journalisée), et la redirection de YR-C vers un autre port : le premier registre reçoit `Authorization`, le second ne la reçoit pas. C'est une prédiction peu sûre |
+
+## Mesures YR-A4 à YR-A8 et YR-C2 (2026-12-07T11:28:29Z à 11:29:33Z, `banc/yarn_autorite.sh` sur `5ed48336`, journal `resultats/yarn-autorite-1.txt`)
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| YR-A4 | `httpsCaFilePath` contre le vrai registre : échec, la clé remplace les racines | conforme : code 1, « unable to get local issuer certificate », 0 zip |
+| YR-A5 | `NODE_EXTRA_CA_CERTS` contre le vrai registre : code 0 | conforme, 622 zips |
+| YR-A6 | `NODE_USE_SYSTEM_CA=1` avec `SSL_CERT_FILE` contre le vrai registre : code 0 | conforme, 622 zips |
+| YR-A7 | `SSL_CERT_FILE` seul contre le banc : échec | conforme : code 1, « unable to verify the first certificate » |
+| YR-A8 | `NODE_USE_SYSTEM_CA=1` seul contre le banc : échec | conforme : code 1, même erreur |
+| YR-C2 | `Authorization` au premier registre, pas au second | conforme : 618 archives et la 302 avec `Authorization` au premier registre, et la demande suivie au second registre (autre port) sans `Authorization`. La valeur de banc n'apparaît dans aucun journal (vérifié) |
+
+**Lecture** :
+- `httpsCaFilePath` **remplace** les racines de node. Elle ne convient que si tout passe par un mandataire signé par cette
+  autorité.
+- `NODE_EXTRA_CA_CERTS` **ajoute** une autorité.
+- `NODE_USE_SYSTEM_CA=1`, la valeur que pose Hermeto (`yarn/utils.py`:36), lit le magasin du système. Avec `SSL_CERT_FILE`, il
+  y prend le fichier nommé, **en plus** des racines de node : A6 joint le vrai registre, et A3 le banc. Sans
+  `SSL_CERT_FILE`, l'autorité de banc n'est pas vue (A8). `SSL_CERT_FILE` seul ne fait rien (A7).
+- yarn ne renvoie pas l'identifiant du registre à une autre origine après une redirection, au moins quand c'est un autre
+  port du même hôte. Le cas d'un autre nom d'hôte n'est pas mesuré.
+
+Le dossier du banc (`yr-autorite`) est effacé, ainsi que celui de YR-A à YR-E (`yr-mesures`), après relecture de leurs
+traces. Les journaux sont dans `resultats/`.

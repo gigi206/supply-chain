@@ -1,0 +1,11 @@
+== autorité face au vrai registre
+A4-reel-httpsCaFilePath : code 1 ; zips 0 ; YN0001: │ RequestError: unable to get local issuer certificate
+A5-reel-NODE_EXTRA_CA_CERTS : code 0 ; zips 622 ; 
+A6-reel-SYSTEM_CA-et-SSL_CERT_FILE : code 0 ; zips 622 ; 
+== autorité face au registre de banc, une variable à la fois
+A7-banc-SSL_CERT_FILE-seul : code 1 ; zips 0 ; YN0001: │ RequestError: unable to verify the first certificate
+A8-banc-SYSTEM_CA-seul : code 1 ; zips 0 ; YN0001: │ RequestError: unable to verify the first certificate
+== C2 : identifiant et redirection vers une autre origine (port 18472)
+C2 : code 0 ; zips 622 ; 
+   premier registre : 618 archives avec Authorization, 0 sans ; 302 : 302 (Authorization) /react-icons/-/react
+   second registre : 200 /react-icons/-/react-icons-5.7.0.tgz 
