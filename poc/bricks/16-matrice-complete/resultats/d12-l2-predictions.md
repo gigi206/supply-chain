@@ -204,3 +204,19 @@ La consignation (`76332bcc`) a été relue par le conseiller. Son complément su
 - **Non relevé** : le tirage anonyme n'a pas été cherché dans l'audit de Zot (Grafana).
 - **Dossiers** : `16/d12` et `16/j2/d12-gnupg` sont gardés tant que F n'est pas réglé.
 - L2-10 reste un écart. L2-9 (core : 0 ligne `Inst`) tient sur un chemin qui n'est pas celui de sbuild : à rejouer aussi.
+
+## Second passage : prédictions (écrites le 07/12, avant la question)
+
+**Changement du script** : les étapes core et fakeroot demandent les chaînes que sbuild passe à apt en build natif, sans le qualificatif `:native` (`ResolverBase.pm`, lignes 1384 à 1396) : `satisfy build-essential` et `satisfy fakeroot`. Le journal écrit, à côté, la chaîne lue dans `Build.pm` (`fakeroot:native`, ligne 2563) et celle passée à apt. Le reste du script est inchangé : témoin trixie, tirage, verrou, boucle fermée.
+
+**Avant le lancement** : le journal du premier passage devient `d12-l2-passage1.log`, et son verrou `debian12/verrou-deb-passage1.txt` (`git mv`, sans retouche). Le second passage réécrit `debian12/verrou-deb.txt` par le script seul.
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| L2-2b | Témoin trixie : mêmes issues qu'au premier passage (pas d'étape fakeroot sur trixie) | haute |
+| L2-6b | Tirage : même blob `1690067a…` | haute |
+| L2-9b | core (`build-essential`) : 0 ligne `Inst` | haute |
+| L2-10b | fakeroot (`fakeroot`) : F = {`fakeroot 1.31-1.2`, `libfakeroot 1.31-1.2`}, hors de la clôture | moyenne |
+| L2-13b | Boucle fermée tenue ; verrou de 167 lignes (clôture de 165, plus F de 2), différent du premier passage par F seul | moyenne |
+
+**Issue écrite d'avance** : si apt choisit encore `pseudo` sans qualificatif, le verrou est écrit comme au premier passage, et le choix entre `pseudo` et `fakeroot` devient une question au propriétaire, avant P.
