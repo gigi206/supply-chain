@@ -1,0 +1,28 @@
+début 2026-12-07T17:58:59Z
+  2 archives au registre de banc
+== NB-ID
+ID0 : code 1 ; npm error code E401 ; droits du userconfig 600
+  p4 : 401 /prefixe/fecha/-/fecha-4.2.2.tgz
+  p4 : 401 /prefixe/fecha/-/fecha-4.2.3.tgz
+ID1 : code 0 ;  ; droits du userconfig 600
+  p4 : 200 (Authorization juste) yarn /prefixe/fecha/-/fecha-4.2.2.tgz
+  p4 : 200 (Authorization juste) yarn /prefixe/fecha/-/fecha-4.2.3.tgz
+ID2 : code 1 ; npm error code E401 ; droits du userconfig 600
+  p4 : 401 (Authorization fausse) /prefixe/fecha/-/fecha-4.2.2.tgz
+  p4 : 401 (Authorization fausse) /prefixe/fecha/-/fecha-4.2.3.tgz
+ID3-ID4 : code 0 ;  ; droits du userconfig 600
+  p1 : 302 (Authorization juste) /prefixe/fecha/-/fecha-4.2.2.tgz -> https://127.0.0.2:18482/fecha/-/fecha-4.2.2.tgz
+  p1 : 302 (Authorization juste) /prefixe/fecha/-/fecha-4.2.3.tgz -> https://127.0.0.1:18482/fecha/-/fecha-4.2.3.tgz
+  p2 : 200 (Authorization) yarn /fecha/-/fecha-4.2.3.tgz
+  p3 : 200 yarn /fecha/-/fecha-4.2.2.tgz
+ID5 : code 0 ;  ; droits du userconfig 600
+  p2 : 200 yarn /externe/fecha-git.tgz
+  p4 : 200 (Authorization juste) yarn /prefixe/fecha/-/fecha-4.2.2.tgz
+  p4 : 200 (Authorization juste) yarn /prefixe/fecha/-/fecha-4.2.3.tgz
+== fuite des canaris (hors */vu et exige)
+  canari canari-log… : aucun fichier
+  canari canari-mdp… : aucun fichier
+  canari canari-fau… : aucun fichier
+  canari Y2FuYXJpLW… : aucun fichier
+  canari Y2FuYXJpLW… : aucun fichier
+fin 2026-12-07T17:59:02Z

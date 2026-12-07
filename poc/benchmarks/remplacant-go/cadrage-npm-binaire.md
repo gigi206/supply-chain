@@ -1034,3 +1034,30 @@ cargo, bundler, pnpm), et mandataires dans `closure fetch`.
 | ID4 | redirection vers `127.0.0.2` | le troisième serveur reçoit la demande **sans** en-tête |
 | ID5 | entrée https hors registre sur `127.0.0.1`, autre port, identifiants posés | le second serveur reçoit la demande sans en-tête (pas de clé, `sameHost` faux) |
 | fuite | chaque canari (identifiant, mot de passe, base64) cherché dans tout le dossier de travail, hors `userconfig` et fichier du banc | aucun fichier : ni journal de npm, ni `_logs`, ni cache, ni verrou de `node_modules` |
+
+## Mesures NB-ID (2026-12-07T17:58:59Z à 17:59:02Z, `banc/npm_auth.sh` sur `36cc2b38`, journal `resultats/npm-auth-1.txt`)
+
+| Mesure | Prédiction | Mesure |
+|---|---|---|
+| ID0 | `E401`, 401 sans en-tête | **conforme** : code 1, `E401`, 2 réponses 401 sans en-tête |
+| ID1 | code 0, en-tête juste | **conforme** : code 0, 2 archives servies avec l'en-tête juste |
+| ID2 | `E401`, en-tête faux | **conforme** : code 1, `E401`, 2 réponses 401 avec l'en-tête faux |
+| ID3 | même nom d'hôte, autre port, hors préfixe : en-tête renvoyé | **conforme** : le second serveur reçoit `fecha-4.2.3` **avec** l'en-tête |
+| ID4 | autre nom d'hôte : sans en-tête | **conforme** : le troisième serveur reçoit `fecha-4.2.2` sans en-tête |
+| ID5 | https hors registre, même nom d'hôte, autre port : sans en-tête | **conforme** : `fecha-git.tgz` reçu sans en-tête ; les 2 archives du registre avec l'en-tête juste |
+| fuite | aucun fichier hors `userconfig` | **conforme** : ni l'identifiant, ni les mots de passe, ni les deux base64 n'apparaissent ailleurs (journal de npm, `_logs`, cache, `node_modules`, verrous) |
+
+Le mot « yarn » dans le journal du banc vient de son étiquette « User-Agent autre que closure ». Il ne dit rien de npm.
+
+**Ce qui en découle** :
+- **Forme pour le code** : une ligne `//<hôte>[:port]/<chemin du mandataire>:_auth=<base64 de login:mot de passe>`,
+  écrite dans le `userconfig` de la copie en droits 0600, puis effacée après npm. Ni la ligne de commande ni les journaux
+  ne portent les identifiants. Règles reprises de Hermeto :
+  - login et mot de passe vont ensemble ;
+  - les deux exigent le mandataire du type ;
+  - un login contenant `:` est refusé (forme `Basic`).
+- **Écart à nommer** (ID3) : sur une redirection, npm renvoie les identifiants à tout port et tout chemin du **même nom
+  d'hôte** que le mandataire, y compris hors de son préfixe. Il les retire pour un autre nom d'hôte (ID4). Cet écart
+  s'ajoute à « npm suit les redirections », déjà nommé. closure ne peut pas l'empêcher sans se substituer à npm.
+- **Entrées https hors registre** : npm n'y envoie pas les identifiants (ID5), comme Hermeto, qui ne les envoie qu'au
+  mandataire pour les entrées du registre.
