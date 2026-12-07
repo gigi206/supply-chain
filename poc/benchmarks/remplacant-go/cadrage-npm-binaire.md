@@ -713,3 +713,31 @@ verrou écrit à la main (NB-S).
   - chaque moitié est mesurée (NB-PF (a), NB-LOC), mais leur combinaison est une prédiction du rejeu ;
   - `npm.jsr.io` reste joint directement, comme aujourd'hui ;
   - la règle de l'union couvre les trois hôtes de registre et exclut les entrées servies en local.
+
+## Décisions du propriétaire (relevé `date -u` juste après les réponses : 2026-12-07T16:05:44Z)
+
+- **Entrées git** : « Archives locales (Recommandé) ». closure garde le clonage, crochets coupés. Il empaquette le commit en
+  `.tgz` sous `package/` (étape nouvelle), et npm l'installe depuis `file://` dans la copie. closure réécrit le verrou et les
+  `package.json` de la copie, sur le modèle de Hermeto (spec vidée, `integrity` retirée pour git). Le refus « jusqu'à une
+  mesure » de DN1 est levé pour git. npm-chalk, npm-fecha et npm-positif restent admis, et ces vrais cas seront mesurés
+  avant le code.
+- **Entrées https hors registre** : « npm les télécharge ». Ce n'était **pas** l'option recommandée. npm les joint
+  lui-même (NB-U0), sans liste d'hôtes ni mandataire. L'écart de portée était nommé dans la question, et il sera nommé
+  dans l'état en vigueur. Restent N, à mesurer avant le code :
+  - une entrée https sans `integrity` : ce que fait npm, et comment closure la retrouve au cache, puisque la recherche par
+    `integrity` ne peut pas la trouver ;
+  - les 2 entrées https de npm-chalk, par npm ;
+  - sous mandataire, ces entrées partent directement, car seul `registry.npmjs.org` est remplacé.
+- **DN3** : « Ignorer + legacy-peer-deps (Recommandé) ». Aucune clé du `.npmrc` du projet n'est lue au téléchargement, et
+  closure passe toujours `--legacy-peer-deps`. Un témoin à `.npmrc` canari sera ajouté.
+- **Réseau** : « Je valide (Recommandé) ».
+  - Autorité : magasin système.
+  - Registre : le mandataire du type npm, sinon `registry.npmjs.org`. `--cache` n'est pas lu.
+  - Écarts nommés : npm contourne la liste d'hôtes et suit les redirections.
+  - Sous mandataire, `registry.yarnpkg.com` est réécrit en `registry.npmjs.org` dans la copie (combinaison à vérifier au
+    rejeu). `npm.jsr.io` reste joint directement.
+
+**Prochaines étapes, avant le code** :
+1. les vrais cas npm-chalk, npm-fecha et npm-positif, avec les archives git locales et les entrées https par npm ;
+2. une entrée https sans `integrity` ;
+3. puis la conception du code, les changements du banc et les prédictions du rejeu.
