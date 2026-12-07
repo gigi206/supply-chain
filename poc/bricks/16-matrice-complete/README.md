@@ -183,7 +183,7 @@ Accords « Sans crochet (usrmerge) » (10:39:02Z) et « Relire puis lancer » (1
 - **Liste écrite** : [`debian12/chroot-bookworm.txt`](debian12/chroot-bookworm.txt), 141 paquets, 107 207 816 octets.
 - **Écart L1-10** : 141 au lieu de 140 au plus, prévu par extrapolation. Il s'explique par les noms (`usrmerge`, `gpgv`, piles Kerberos et GnuTLS) et n'est pas corrigé.
 - **Passage 1** : liste non écrite, à cause d'un défaut de condition du script, corrigé avant le passage 2.
-- **Suite** : question du verdict du doc 04 pour bookworm et nodejs 18, avant T.
+- **Suite** (retouchée le 07/12) : les verdicts sont posés (voir la section suivante). La liste est à refaire sur deux miroirs, `main` et `bookworm-security` (« Ajouter -security (Reco.) », 11:24:47Z).
 
 ## Santé de bookworm et de nodejs 18, relevé fait le 07/12/2026
 
@@ -197,4 +197,5 @@ Accord « Relevé S1-S4 (Reco.) » (11:05:37Z). [Plan, prédictions et résultat
 - **Verdict de bookworm** : « À surveiller, chemin critique » (« À surveiller (Reco.) », 11:17:33Z), inscrit au doc 04 avec la réserve, la définition de la release, le plan de sortie et le retour à « Risqué » ([grille](resultats/verdict-d12.md)).
 - **Second passage de la lecture** : 18 des 141 paquets du chroot (dont `libssl3`, `zlib1g`, `xz-utils`, `perl`, `apt`) ont une correction dans `-security` que le build ne prendrait pas.
 - **`-security`** : « Ajouter -security (Reco.) » (11:24:47Z) : le chroot et le build de bookworm liront `bookworm-security` ; L1 à refaire hors réseau sur deux miroirs, puis T.
-- **Suite** : le verdict de nodejs 18, puis L1 refaite sur deux miroirs, avant T. Le dossier `16/sante/` est gardé jusque-là (index de `-security` pour L1).
+- **Verdict de nodejs 18** : « À surveiller, chemin critique » (« À surveiller (Reco.) », 11:32:27Z), en additif au doc 04 (lignes 153 et 227).
+- **Suite** : L1 refaite sur deux miroirs (prédictions d'abord), avant T. Le dossier `16/sante/` est gardé jusque-là (index de `-security` pour L1).

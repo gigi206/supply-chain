@@ -51,6 +51,8 @@ Chaque variante est une copie de la tâche en service, où seule la suite change
 
 `preparer-deb` et `publier-image` ne nomment pas la suite : elles servent telles quelles.
 
+**Retouche du 07/12/2026 après la réponse « Ajouter -security (Reco.) » (11:24:47Z ; [grille](verdict-d12.md), question 2)** : les diffs prédits ci-dessus (6 et 2 lignes) ne tiennent plus. Les copies bookworm de `prefetch-deb`, `construire-deb` et du chroot de `construire-builder` prennent un second miroir `bookworm-security` : instantané, `InRelease`, chemins `pool/updates/main/` et second résultat d'instantané. Ces diffs sont à rechiffrer avant T.
+
 ### Le constructeur : racine trixie, chroot bookworm
 
 `construire-builder` installe la racine (sbuild, mmdebstrap) et le chroot depuis le même miroir. La variante sépare les deux :

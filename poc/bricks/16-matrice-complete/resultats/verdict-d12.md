@@ -96,6 +96,8 @@ Posée seule, avant le verdict de nodejs 18, dont le texte en dépend. Relecture
 
 ## Question 3 : verdict de nodejs 18 au doc 04 (préparée à sec, 07/12/2026)
 
+**Statut** : répondue, « À surveiller (Reco.) », verbatim, réponse reçue à 2026-12-07T11:32:27Z (question posée à 11:27:57Z) ; inscrit au doc 04 en additif aux lignes 153 et 227 à 2026-12-07T11:32:47Z.
+
 Second envoi, après la réponse à la question 2. Recommandation validée par le conseiller (relecture après `aec9040f`), retouches de texte faites ensuite, non relues. nodejs est une dépendance de build du deb (`Build-Depends: debhelper-compat (= 13), nodejs`), pas un paquet du chroot.
 
 | Critère ou cas | Mesure | Lecture |
