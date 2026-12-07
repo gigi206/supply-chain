@@ -949,6 +949,8 @@ C1 et C2 n'en ont pas.
 - C1, C3, C4 et O3 : **conformes**.
 - C2 sous O2 : **non conforme**. `react` y est au cache. Sur ces cas, l'option ne fait sauter que les `peerDependencies`
   **de la racine** (C1), pas le `peer` d'une dépendance (C2).
+  Les `peerDependencies` d'un espace de travail ne sont pas mesurées (N). C2 éclaire le N de NB-LP sans le lever : les
+  `@emnapi/*` de npm-setup-node sont, elles aussi, le `peer` d'un paquet installé.
 - C3 sous O1 échoue en `EUSAGE`, et non en `ERESOLVE`. Le déclencheur de O3 doit donc couvrir deux codes, dont un
   générique (`EUSAGE` sert aussi à d'autres erreurs d'usage).
 
@@ -967,6 +969,7 @@ C1 et C2 n'en ont pas.
 ## Lecture : identifiants du mandataire chez Hermeto (relevé `date -u` : 2026-12-07T17:05:59Z)
 
 Hermeto 0.64.0 lit `proxy_login` et `proxy_password` pour npm. Il en fait un en-tête d'authentification de base vers le
-mandataire (`javascript/npm/resolver.py`:88-92). Les mêmes clés sont lues pour bundler, yarn, pip, gomod, pnpm et cargo.
+mandataire (`javascript/npm/resolver.py`:88-92). `proxy_login` apparaît aussi dans les modules de bundler, yarn, pip,
+gomod, pnpm et cargo (recherche par nom, non lue en détail).
 closure les refuse, parce que konflux-build-cli ne les envoie jamais. Sur ce point, closure ne fait donc **pas** comme
 Hermeto. Avec le vrai npm, des identifiants passeraient par le `userconfig` de la copie (N).
