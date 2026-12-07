@@ -1,0 +1,11 @@
+Noms de variable du mandataire gomod (cadrage-npm-binaire.md, exigence du 2026-12-07T16:44:38Z)
+Hermeto 0.64.0 (~/.cache/supply-chain-poc/outils/hermeto/bin/hermeto), go 1.24.7, env -i, source git à origine file:// locale, go.mod sans dépendance, --log-level debug
+== hermeto, HERMETO_GO_MOD__PROXY_URL=https://nexus.example.org/repository/go-proxy/ : code 0
+   lignes WARNING : 0
+   INFO Using registry proxy https://proxy.golang.org,direct for registry dependencies
+== hermeto, HERMETO_GOMOD__PROXY_URL=https://nexus.example.org/repository/go-proxy/ : code 0
+   lignes WARNING : 0
+   INFO Using registry proxy https://nexus.example.org/repository/go-proxy/ for registry dependencies
+closure (d0e20f08, closure hermeto fetch-deps, source sans go.mod, mesuré à 16:44:31Z) :
+   HERMETO_GO_MOD__PROXY_URL : WARNING HERMETO_GO_MOD__PROXY_URL: unknown package manager, ignored (as Hermeto)
+   HERMETO_GOMOD__PROXY_URL : INFO registry proxy for gomod (gomod): https://nexus.example.org/repository/go-proxy/
