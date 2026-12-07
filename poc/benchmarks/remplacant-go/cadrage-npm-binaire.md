@@ -1241,3 +1241,17 @@ telle quelle dans la copie, et le verrou reste dans sa forme et son nom.
   espace, `#` et `%`.
 - **`FindNode`** : `npm-cli.js` est cherché à partir du binaire **résolu** (`EvalSymlinks`), sous
   `../lib/node_modules/npm/bin/npm-cli.js`.
+
+## Décisions du propriétaire (relevé `date -u` juste après les réponses : 2026-12-07T19:03:10Z)
+
+- **Choix de session de la conception** : « Je valide (Recommandé) ». Les quatre choix sont validés :
+  - une entrée refusée avant npm fait refuser tout le paquet, et npm ne tourne pas ;
+  - les identifiants sont pris en charge pour npm seul dans ce chapitre ;
+  - `npm-cli.js` est cherché à côté du `node` résolu, ou donné par `CLOSURE_NPM_CLI` ;
+  - la copie est sous `<sortie>/.tmp-npm` en 0700, effacée après, mais pas sur un signal.
+- **Canal des identifiants en service** : « Les deux ». closure accepte les variables
+  `HERMETO_NPM__PROXY_LOGIN` et `__PROXY_PASSWORD` comme les clés `npm.proxy_login` et `npm.proxy_password` de
+  `--config-file`, la variable l'emportant, comme chez Hermeto. La plateforme choisira au branchement.
+
+**Suite** : le code, puis les témoins et changements du banc (section 5), les prédictions détaillées du rejeu, et le
+rejeu complet.
