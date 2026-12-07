@@ -216,13 +216,14 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
 
 - **`sec`** : deux passages. Le premier s'est arrêté fermé à la lecture des valeurs : `rejeu-bloc.sh` avait été réécrit par C5. Le second est conforme (83 OK), témoin de la comparaison au banc compris.
 - **`build`, 0 écart** (166 OK, de 19:59:26Z à 20:10:18Z) :
-  - `b-16-d12-builder-1` a réussi en 468 s. Les trois bundles de T sont résolus par la VerificationPolicy, pour la première fois sous Tekton ;
+  - `b-16-d12-builder-1` a réussi en 468 s. Les trois bundles de T ont tourné pour la première fois sous Tekton, sous la VerificationPolicy en mode `enforce` (admission déduite du succès, condition non relevée) ;
   - **critère tenu** : `IMAGE_DIGEST` = `5b257f00…`, le manifeste du banc, publié sous le dépôt neuf `builds/builders/sbuild-debian12` ;
   - journaux des tâches égaux au banc, dont les couches `999a0ae4…` et `1690067a…` ;
-  - provenance de Chains vérifiée. Elle cite la pipeline `433eeb03`, les deux `prefetch-deb`, `fda4f065` et les trois `InRelease`, et elle ne cite aucun bundle de trixie ;
+  - provenance de Chains vérifiée. Elle cite la pipeline `433eeb03`, les deux `prefetch-deb`, `fda4f065` et les trois `InRelease`. Elle ne cite ni la pipeline de trixie `4e91e6d9`, ni son `construire-builder` `4a50d537`, ni les autres empreintes exclues ;
   - horodatage : 0 → 2 ; graine `627a3614` inchangée ;
   - Grafana relevé : Loki pour les cinq pods, audit de Zot de 0 à 28 lignes, disque de `sc-stockage` à +0,0169.
 - **Objets gardés** : le PipelineRun, ses cinq TaskRuns et son PVC de 2 Gi, sur `sc-build`. Le dépôt neuf serait perdu par un rejeu de zéro ; la décision reste à part.
+- **Non mesuré par B** : quelques clauses, déduites ou non relevées (liste dans le complément des résultats).
 - **Suite** : L2, le verrou résolu par l'apt 2.6.2 du chroot bâti, sur l'index gardé sous `16/d12`. Ensuite viendront P, D, Q et S.
 
 ## Santé de bookworm et de nodejs 18, relevé fait le 07/12/2026

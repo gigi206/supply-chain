@@ -219,7 +219,7 @@ Ni ssh, ni VM, ni téléchargement de couche, ni signature par la clé des tâch
 
 ## Résultats (passages du 07/12)
 
-**0 écart dans les prédictions, aucun écart d'accord.** Les heures sont lues dans les journaux.
+**0 écart sur ce que le script juge, aucun écart d'accord.** Quelques clauses ne sont pas mesurées par B : voir le complément en fin de fichier. Les heures sont lues dans les journaux.
 
 | Étape | Passage | Début → fin | Commit du journal | Résultat |
 |---|---|---|---|---|
@@ -234,8 +234,8 @@ Ni ssh, ni VM, ni téléchargement de couche, ni signature par la clé des tâch
 | B-6 | **4** couches `.att` vérifiées et **4** referrers d'horodatage sous `sbuild-debian13` (prédit 4 et 4) |
 | B-7 | témoin conforme sur la provenance de R : `4e91e6d9`, `0af5fd86`, `4a50d537`, `b4635986`, `d21931f3`, graine par digest ; aucun des trois bundles neufs |
 | B-8 | dry-run serveur admis |
-| B-9 | `True\|Succeeded`, **468 s** (borne 900 s ; banc 414 s, R 312 s) ; créé à 19:59:27Z, fin à 20:07:17Z |
-| B-10 | **première résolution réelle** des trois bundles de T : admise, cinq TaskRuns `Succeeded` |
+| B-9 | `True\|Succeeded`, **468 s** entre `startTime` et `completionTime` du PipelineRun (borne 900 s ; banc 414 s, R 312 s). Les heures 19:59:27Z et 20:07:17Z sont celles où le script a écrit, après le `create` et au relevé de la fin |
+| B-10 | **déduit, non relevé** : cinq TaskRuns `Succeeded` sous une VerificationPolicy lue en mode `enforce`, dont le motif couvre les trois bundles de T. La condition de vérification n'a pas été lue |
 | B-11 | cinq pods sur `sc-build`, Kata pour `construire` seule ; ordre tenu (`prefetch` et `preparer` en parallèle, `prefetch-chroot` de 20:04:30Z à 20:04:50Z après `prefetch`) ; `imageID` `builds/builders/sbuild-debian13@627a3614` comme prédit ; `tekton.dev/task=prefetch-deb` sur `prefetch-chroot` |
 | B-12 | lignes `uid=`, index et `miroir : 199 paquets, 133065812 octets` égales au banc (miroir en 295 s) |
 | B-13 | quatre index et `miroir : 141 paquets, 107382124 octets` égaux au banc (16 s) ; résultats `*ARTIFACT_INPUTS` égaux au banc : **première substitution par Tekton** des paramètres neufs tenue |
@@ -246,16 +246,16 @@ Ni ssh, ni VM, ni téléchargement de couche, ni signature par la clé des tâch
 | B-18 | provenance citant `433eeb03`, les **deux** `prefetch-deb` (`0af5fd86` et `c97c73d4`), `fda4f065`, `b4635986`, `d21931f3`, `2dfbca42`, `c7bebae2` et les **trois `InRelease`** (`0584fba3`, `77737fa4`, `ae07932d`) ; graine par le digest `627a3614`, sous le nom `builds/builders/sbuild-debian13` comme prédit ; aucune des six empreintes exclues |
 | B-19 | clé des tâches refusée |
 | B-20 | graine inchangée : 4 couches `.att`, 4 referrers d'horodatage |
-| B-21 | referrers d'horodatage de `5b257f00` : 0 → **2** à 20:08:09Z, moins de 1 min après la fin |
+| B-21 | referrers d'horodatage de `5b257f00` : 0 → **2**, au plus tard à 20:08:09Z (relevé du script, toutes les 15 s) |
 | B-22 | relevé à 20:10:17Z, 180 s après la fin : Loki compte 28, 6, 8, 3 et 3 lignes pour `construire`, `prefetch`, `prefetch-chroot`, `preparer` et `publier` ; audit de Zot pour `sbuild-debian12` de 0 à 28 lignes ; `disque_utilise_ratio` de 0,4677 à 0,4846, soit **+0,0169** (extrapolation : environ 0,016) |
 | B-23 | PipelineRun (uid `4317d130…`), cinq TaskRuns et PVC de 2 Gi (uid `a277deb9…`, `local-path`, propriétaire le PipelineRun) gardés ; rien n'est retiré |
 
 **Lectures**
 
-- **Ce qui est signé a tourné sous Tekton.** Les trois bundles de T sont résolus par la VerificationPolicy, les substitutions passent, le second résultat est émis, le workspace `chroot` est monté, et l'ordre est tenu. L'image est égale au bit près à celle du banc.
+- **Ce qui est signé a tourné sous Tekton.** Les trois bundles de T sont résolus sous la VerificationPolicy en mode `enforce` (déduction, voir B-10), les substitutions passent, le second résultat est émis, le workspace `chroot` est monté, et l'ordre est tenu. L'image est égale au bit près à celle du banc.
 - **Provenance** : deux TaskRuns émettent le même nom de résultat, et `INSTANTANE_SECURITE_ARTIFACT_INPUTS` était employé pour la première fois. Chains reporte tout de même les trois `InRelease`, sans perte. La réserve de confiance moyenne de B-18 est levée par la mesure.
 - **Graine** : la provenance la cite sous `builds/builders/sbuild-debian13`, le nom sous lequel le nœud l'a tirée, et non sous `plateforme/graines/…`, le nom de l'étape. C'est le même constat qu'en R.
-- **Pic échantillonné du tmpfs** : 395 Mo sur 56 relevés, contre 395 Mo sur 67 au banc. L'échantillonneur ne voit pas les pics que donnent les relevés par étape (1581 Mo). La mesure n'est pas jugée, et elle est égale au banc.
+- **Pic échantillonné du tmpfs** : 395 Mo sur 56 relevés, contre 395 Mo sur 67 au banc, alors que les relevés par étape montent à 1581 Mo. **Non expliqué**, égal au banc, non jugé.
 - **Durée** : 468 s, contre 414 s au banc. Le miroir de `prefetch` a pris 295 s, contre 175 s au banc (B-9). Il dépend du réseau et du dépôt distant, et la cause n'est pas mesurée. Seule la borne de 900 s est jugée.
 - **Disque de `sc-build`** : il n'est toujours ni lu ni dans Grafana. C'est le troisième PVC gardé.
 - **Rejeu de zéro** : ce dépôt serait perdu (voir « Effets ailleurs »). La décision reste à part.
@@ -265,3 +265,22 @@ Ni ssh, ni VM, ni téléchargement de couche, ni signature par la clé des tâch
 **Relectures** : le conseiller a relu les prédictions (après `72bbddb4`) et le script (après `c3e59b44`). Trois séries de retouches n'ont pas été relues avant le lancement : celles de `cdde86ed`, de `d9b0b283` et le correctif `95261cb0`.
 
 **Suite : L2**, le verrou résolu par l'apt 2.6.2 du chroot bâti, sur l'index gardé sous `16/d12`. Le chroot vient de `5b257f00` : il faudra prédire à L2 comment l'obtenir. Ensuite viendront P, D, Q et S.
+
+## Complément après la relecture du conseiller (après `38a4fc0b`)
+
+**Corrigé en place** : B-9 (origine des 468 s), B-10 (déduction, et non mesure), B-21 (« au plus tard »), le pic du tmpfs (non expliqué). Dans le README, la phrase « elle ne cite aucun bundle de trixie » était **fausse**. La provenance cite `0af5fd86`, `b4635986`, `d21931f3` et l'`InRelease` de trixie `0584fba3`, qui sont communs aux deux pipelines. Ce qui est mesuré, c'est l'absence de `4e91e6d9`, `4a50d537`, `271dbb2f`, `ee7e49ac`, `4dac0609` et `7378260c`. La phrase est réécrite. docs/03 est aligné sur B-10.
+
+**Clauses non mesurées par B** (aucune ligne `OK` ne les porte) :
+
+| Clause | État |
+|---|---|
+| B-10, condition de vérification des bundles | non relevée ; déduite du succès en mode `enforce`. Le dossier de travail `16/b`, effacé par le `trap` à la sortie (20:10:18Z), ne gardait de JSON qu'en cas d'écart (`16/b-pieces`, non créé) |
+| B-13, 123 `.deb` sous `pool/main` et 18 sous `pool/updates` | non mesurés : la tâche ne les compte pas, seul le conteneur `resultat` du banc le faisait. La ligne `miroir : 141 paquets, 107382124 octets` et les quatre index sont égaux au banc |
+| B-14, `sources.list` à deux lignes | non lu dans B. Il est **déduit** de l'égalité de la couche du chroot `1690067a…` avec celle du banc, où T-13 l'avait lu |
+| B-14, trois workspaces qui refusent l'écriture | seul `entrees` est relevé (`écriture refusée`). Pour `chroot` et `go`, c'est **déduit** du code de la tâche : [`construire-builder.yaml`](../debian12/taches/construire-builder.yaml), lignes 78 et 129, sort en échec si l'écriture réussit |
+| B-16, « sans étiquette de version » | non relevé |
+| B-23, uid des cinq TaskRuns | non écrits au journal : seuls ceux du PipelineRun et du PVC le sont |
+
+**Vérifié** : les 175 s du miroir de `prefetch` au banc sont lues dans `d12-t-banc.log`, ligne 20. **Dossier de travail** : `~/.cache/supply-chain-poc/16/b` n'existe plus (effacé par le script) ; `16/b-pieces` n'a pas été créé.
+
+Ce complément n'est pas relu.
