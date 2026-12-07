@@ -1184,3 +1184,23 @@ seul. yarn 1 et pnpm gardent le client de closure.
 - npm-chalk, npm-fecha et npm-positif : `deps/git` et `deps/npm` égaux à avant ; chalk passe au premier lancement (O1).
 - Mandataire Nexus (NB-X) : les archives de npm arrivent au journal du Nexus sous le chemin du mandataire.
 - Le reste du rejeu est inchangé.
+
+## Relecture du conseiller sur la conception, et prédictions NB-V2 et NB-SW (écrites à 2026-12-07T18:35:39Z, avant lancement)
+
+Points relevés, traités plus bas, après la mesure :
+- lecture du cache par chemin calculé, non mesurée ;
+- identifiants d'un type non demandé ;
+- verrous v2 et `npm-shrinkwrap.json`, jamais mesurés ;
+- plage de versions, droits et nettoyage du dossier, encodage `Basic`, relance sur `EUSAGE` ;
+- triplets dépendants de l'hôte, `file://` à encoder, chemin de `npm-cli.js`.
+
+**NB-V2 et NB-SW** (`banc/npm_v2.sh`) : la copie « Archives locales » de npm-fecha, dont seule la section `packages` est
+réécrite, sous trois formes de verrou :
+- V2 : `lockfileVersion` 2, avec une section héritée `dependencies` qui garde l'URL git d'origine ;
+- SW : le verrou v3 renommé `npm-shrinkwrap.json` ;
+- SW2 : la forme V2 renommée.
+
+**Prédiction pour les trois** :
+- code 0, et `git` n'est pas exécuté : npm 10 lit `packages` et non la section héritée ;
+- `fecha-4.2.0` est installé en 4.2.0 ;
+- les 2 entrées du registre sont au cache.
