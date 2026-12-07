@@ -1,0 +1,69 @@
+# Brique 16, Debian 12, jalon L1 : liste du chroot bookworm par simulation locale (prédictions)
+
+Écrit le 07/12/2026, à sec, après « on attend quoi ? » du propriétaire, lu comme un « continue » : il ne vaut que la préparation. Réponse « Hors ligne (Reco.) » (A1) du [dessin](d12-dessin.md). **Rien n'est lancé.** Le script sera écrit après l'accord de lancement, commité, relu par le conseiller, puis lancé.
+
+## But
+
+Écrire la liste des paquets que `prefetch-deb` (variante bookworm) tirera pour que mmdebstrap installe le chroot `buildd` de bookworm. Elle sera au format de [`builder/paquets.txt`](../../06-deb-sbuild/builder/paquets.txt) : nom, version, architecture, sha256, taille, chemin dans le pool.
+
+La liste vient de `mmdebstrap --simulate` de la graine, sur l'index de bookworm déjà en cache. C'est le même apt (3.0.3, couche racine `999a0ae4`) qui résoudra le chroot au passage réel du jalon B.
+
+## Témoin d'abord : trixie, dont le vrai chroot est connu
+
+La simulation n'a jamais été comparée à une installation réelle dans le PoC. Le témoin la compare d'abord sur trixie :
+
+- **simulation** : même commande, sur l'index de trixie du 05/11 (`InRelease` `0584fba3…`, celui de la pipeline signée du constructeur, lignes 18 à 21) ;
+- **réel** : les paquets installés du chroot trixie de la graine `627a3614`, lus dans `var/lib/dpkg/status` de `opt/sbuild/trixie-amd64.tar`, dans la couche `afb00709…` en cache.
+
+Si le témoin n'est pas égal, la liste de bookworm n'est **pas** écrite : la simulation ne prédit pas le passage réel, et c'est une décision avec le propriétaire.
+
+## Gestes (tous sur l'hôte, sans réseau, sans sudo)
+
+1. **Entrées, revérifiées par sha256** :
+   - couche racine de la graine, blob `999a0ae4…` (le nom du blob est son sha256), sous `~/.cache/supply-chain-poc/08/telechargements/oci/graines/…` ;
+   - couche du chroot, blob `afb00709…`, même dossier ;
+   - trixie : `InRelease` (`0584fba3…`) et `Packages.xz`, copie de `~/.cache/supply-chain-poc/06/rejeu-entrees/s1-06/hote/` ; `Packages.xz` contrôlé par l'`InRelease` ;
+   - bookworm : `InRelease` (`77737fa4…`) et `Packages.xz` (`9e0b5aab…`), sous `~/.cache/supply-chain-poc/16/d12/bookworm/`.
+2. **Racine extraite** de la couche `999a0ae4` dans `~/.cache/supply-chain-poc/16/l1/racine`, avec deux miroirs locaux (`dists/<suite>/InRelease` et `main/binary-amd64/Packages.xz`) montés en lecture seule.
+3. **Simulation**, dans `unshare --map-auto --map-root-user -n -m -p --fork` puis `chroot`, comme les scripts OpenPGP de la 07d et de la 16 : réseau coupé par l'espace de noms (`-n`), aucun privilège réel.
+   - Commande, copiée de l'appel `mm chroot buildd` de `construire-builder` (ligne 134), sans crochets ni sortie tar : `mmdebstrap --simulate --mode=root --variant=buildd <suite> <dossier vide> "deb [check-valid-until=no] file:///miroir <suite> main"`.
+   - Sortie d'apt lue en mode verbeux : les lignes `Inst <nom> (<version> …)`.
+4. **Écriture** : liste triée par nom, chaque ligne rapprochée de `Packages` (nom, version, architecture) pour le sha256, la taille et le chemin.
+5. **Nettoyage** : dossier `16/l1` effacé par `unshare --map-auto --map-root-user find <chemin littéral> -delete` (fichiers créés sous uid décalé, précédent `openpgp-repetition.sh`, ligne 68).
+
+## Le crochet de `/usr` fusionné
+
+Lu dans le dessin : dans bookworm, `init-system-helpers` dépend de `usrmerge | usr-is-merged`. En simulation, aucun crochet ne s'exécute (manuel, lignes 7894 à 7902).
+
+- **Choix de la session : sans crochet** (comportement par défaut de mmdebstrap 1.5.7 pour bookworm). apt prend la première alternative, `usrmerge`, qui fusionne `/usr` à l'installation. La simulation et le passage réel suivent alors le même chemin.
+- **Écarté** : le crochet `merged-usr`, qui installe `usr-is-merged`. La simulation ne l'exécuterait pas, et la liste simulée ne serait pas celle du passage réel.
+- Le propriétaire peut refuser ce choix.
+
+## Prédictions
+
+| N° | Prédiction | Mesure |
+|---|---|---|
+| L1-1 | Aucune sortie réseau : l'espace de noms n'a que `lo`, et apt ne tente aucun hôte hors `file:` | interfaces vues dans l'espace ; lignes `http` de la sortie d'apt : 0 |
+| L1-2 | Les entrées ont les sha256 attendus (4 fichiers d'index, 2 couches) | sha256 recalculés |
+| L1-3 | apt de la racine accepte les deux `InRelease` avec son trousseau (`etc/apt/trusted.gpg.d/`, trois signataires présents pour bookworm) | code 0, aucune ligne `NO_PUBKEY` ni `not signed` |
+| L1-4 | La simulation de trixie se termine avec le code 0 | code |
+| L1-5 | **Témoin** : l'ensemble simulé pour trixie (nom, version, architecture) est **égal** aux paquets `install ok installed` du chroot de `627a3614` | différence symétrique : 0 |
+| L1-6 | Ce chroot trixie compte **122** paquets, comme celui de S2 dans la 06 (README de la 06, ligne 838) | compte |
+| L1-7 | La simulation de bookworm se termine avec le code 0 | code |
+| L1-8 | La liste de bookworm contient `usrmerge`, `libfile-find-rule-perl` et `perl` ; elle ne contient pas `usr-is-merged` | présence |
+| L1-9 | Chaque paquet de la liste de bookworm est dans le `Packages` de bookworm, à la version simulée ; aucun ne vient des rétroportages | rapprochement : 0 manquant |
+| L1-10 | La liste de bookworm compte entre 110 et 140 paquets (**extrapolation** depuis les 122 de trixie, plus `usrmerge` et ses dépendances) | compte |
+| L1-11 | Rien n'est écrit hors de `~/.cache/supply-chain-poc/16/l1`, du journal et de la liste ; le dossier `16/l1` est effacé à la fin | `find` avant et après |
+
+## Ce qui en sortira
+
+- `resultats/d12-l1.log` : journal, chemins personnels remplacés par `~`.
+- `debian12/chroot-bookworm.txt` : la liste, seulement si L1-5 et L1-7 tiennent.
+- Les dossiers `16/d12` et `16/j2/d12-gnupg` restent gardés : L2 lira encore l'index.
+
+## Limites
+
+- Le témoin égal dit que la simulation prédit le passage réel **sur trixie**. Sur bookworm, l'écart possible reste `usrmerge`, que trixie n'a pas exercé. Le vrai contrôle vient au jalon B : liste égale au `dpkg/status` du chroot bâti.
+- En simulation, apt peut refuser une sélection que le passage réel accepte (manuel, lignes 5811 à 5818). Un refus se voit (code non nul) ; il ne donne pas de fausse liste.
+- La partie trixie du miroir du constructeur (racine) reste la liste en service, sans changement : elle n'est pas recalculée ici.
+- `-security` et `-updates` de bookworm restent hors de la liste.
