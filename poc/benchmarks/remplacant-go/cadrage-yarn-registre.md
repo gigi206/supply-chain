@@ -716,3 +716,33 @@ sources (recherche dans `internal/closure/fetch.go`, `internal/hermeto/fetch.go`
 |---|---|
 | YP5 | yarn seul, réglages YP2, avec un parent qui porte `.closure-yarnrc.yml` (greffon canari) : le canari est écrit. La correction de YP0 ne tient donc pas contre un parent qui connaît le nom |
 | YP6 | `closure fetch` (binaire du rejeu 28) sur Traefik, avec la sortie **dans** les sources et un `.closure-yarnrc.yml` à greffon canari posé à la racine des sources : la sortie est acceptée et le canari est écrit. Le projet lui-même fournit alors le parent |
+
+### Mesure YP5 et YP6 (2026-12-07T13:21:13Z à 13:21:38Z, `banc/yarn_nom.sh`, journal `resultats/yarn-nom-1.txt`)
+
+Le premier passage (13:20:58Z, `resultats/yarn-nom-0.txt`) n'a pas joué YP6 : le banc ne créait pas son dossier. Corrigé, puis
+rejoué en entier.
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| YP5 | parent avec `.closure-yarnrc.yml` à greffon canari : canari écrit | **conforme** : code 0, 622 zips, canari `plugin` écrit |
+| YP6 | sortie dans les sources, `.closure-yarnrc.yml` posé à la racine des sources : sortie acceptée, canari écrit | **conforme** : binaire `ccf1d2bc` du rejeu 28, code 0, 0 refus, canari `plugin` écrit |
+
+**La correction de YP0 ne tient pas.** Avec un nom fixe, un parent qui connaît ce nom charge son greffon. Quand la sortie est
+dans les sources, c'est le projet lui-même qui fournit ce parent : du code du projet s'exécute au prefetch. Les verdicts du
+rejeu 28 qui disent le défaut corrigé sont faux sur ce point. Le chapitre n'a pas été validé.
+
+**Correction** : le nom des réglages est tiré au hasard à chaque lancement de yarn (`.closure-yarnrc-<32 hex>.yml`, aléa
+cryptographique). Aucun parent ne peut le porter d'avance.
+
+**Autres retouches de la même relecture** :
+- **code de sortie** : une erreur des portes levée dans `Fetch` (lien symbolique dans le paquet, par exemple) garde le code 8
+  de la façade ;
+- **ordre** : les portes de yarn 2+ passent avant `Read` et toute demande d'index (pip), comme le dit le commentaire ;
+- **témoin de `--cache`** : B9, comme B8 avec `CLOSURE_CACHE` qui contient les archives conditionnelles. Le client de closure
+  doit quand même faire ses 3 demandes.
+
+| N° | Prédiction (après correction, rejeu 29) |
+|---|---|
+| YP7 | YP6 avec le binaire corrigé : code 0, aucun canari |
+| B9 | B8 avec `CLOSURE_CACHE` garni des 3 archives conditionnelles : code 0, toujours 3 demandes du client de closure au registre de banc |
+| YS8 | Lien symbolique dans le paquet yarn, par la façade : code 8, avant tout lancement de yarn |

@@ -1,0 +1,3 @@
+YP5 (fichier piégé « .closure-yarnrc.yml ») : code 0 ; zips 622 ; canaris [plugin ]
+cp: impossible de créer le répertoire '/home/gigi/.cache/supply-chain-argo-l3/remplacant-go/yr-nom/YP6/src': Aucun fichier ou dossier de ce nom
+YP6 (sortie dans les sources, « .closure-yarnrc.yml » à leur racine) : code 1 ; canaris [] ; 
