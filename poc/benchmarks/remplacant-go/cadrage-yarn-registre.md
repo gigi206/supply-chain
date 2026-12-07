@@ -221,3 +221,25 @@ tient, l'option DY2 « contrôler contre le complément » est mesurée faisable
 L'option DY2 « contrôler contre le complément » est donc faisable **sur ce cas**. Ce n'est pas mesuré pour un paquet à liens
 symboliques, ni pour un paquet dont yarn réécrirait un fichier, ni sur un zip fait par la façade elle-même depuis le registre.
 Ce dernier point viendra avec YR1.
+
+## Additif avant les questions (seconde relecture du conseiller)
+
+- **Règle d'aujourd'hui pour les entrées conditionnelles** : le lecteur marque une entrée `conditions` sans `checksum` avec
+  « no digest, conditional package » (`internal/lockfiles/yarn.go`:835-837). Sans complément, closure la refuse
+  (`internal/closure/closure.go`:191-195). **Les 45 entrées doivent donc toutes être dans le complément relu**, même les 42
+  que yarn ne met pas dans son cache.
+- **Ce que chaque option de DY2 fait au complément** :
+  - **accepter** : le complément ne sert plus. La preuve au premier usage que le projet a aujourd'hui disparaît pour les 45,
+    pas seulement la somme absente du verrou ;
+  - **refuser** : le complément ne sert plus, et Traefik est refusé ;
+  - **complément** : le complément reste exigé pour les 45, comme aujourd'hui. closure télécharge seulement les archives des
+    zips conditionnels que yarn a écrits (3 sur le banc), les contrôle contre le complément, puis compare leur contenu au zip.
+- **Choix de session, à valider avec ceux de la section 2** : sous « complément », les 3 archives retéléchargées ne restent
+  pas dans la sortie. La preuve est écrite dans `closure.json`, et la sortie garde la forme de Hermeto. Les 42 archives des
+  autres architectures ne sont plus téléchargées.
+- **Règle d'échec de la comparaison** : tout ce qu'elle ne peut pas lire fait refuser, jamais passer. Cela couvre un lien
+  symbolique ou un membre non ordinaire, un nom en double dans l'archive ou dans le zip, un fichier hors de
+  `node_modules/<nom>/`, un chemin présent d'un seul côté et un contenu différent. Le script de mesure
+  `banc/yarn_conditionnels.py` laisserait passer un nom en double, et il ne sert pas de modèle au code.
+- **Prix concret** : les 3 paquets sont des **liaisons natives** (rolldown, unrs-resolver, lightningcss), c'est-à-dire du
+  code machine chargé par node pendant la construction.
