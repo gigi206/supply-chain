@@ -63,6 +63,14 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	if o.Date.IsZero() {
 		o.Date = time.Now()
 	}
+	// yarn 2+: the gates before anything is read, fetched or run (owner's decision « Refuser », 07/12/2026)
+	for _, p := range packages {
+		if d := filepath.Join(src, p.Path); p.Type == "yarn" && IsBerry(d) {
+			if _, _, err := YarnGates(d, len(p.Options.Workspaces) > 0); err != nil {
+				return nil, err
+			}
+		}
+	}
 	wasRead, err := Read(src, packages)
 	if err != nil {
 		return nil, err
@@ -89,14 +97,6 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	}
 	if o.GoProxy == "" {
 		o.GoProxy = DefaultGoProxy
-	}
-	// yarn 2+: the gates before anything is fetched or run (owner's decision « Refuser », 07/12/2026)
-	for _, p := range packages {
-		if d := filepath.Join(src, p.Path); p.Type == "yarn" && IsBerry(d) {
-			if _, _, err := YarnGates(d, len(p.Options.Workspaces) > 0); err != nil {
-				return nil, err
-			}
-		}
 	}
 	// gomod: the archives of the registry are downloaded by the real go (gomod.go), the others now
 	byGo := func(e common.Entry) bool {

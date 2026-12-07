@@ -85,6 +85,8 @@ bash "$BANC/yarn_parents.sh" "$D/yarn/parents" 2>&1 | tee "$D/yarn-parents.txt"
 bash "$BANC/yarn_projet.sh" "$D/bin-hermeto/hermeto" "$D/yarn/projet" 2>&1 | tee "$D/yarn-projet.txt"
 bash "$BANC/yarn_envyarn.sh" "$D/yarn/envyarn" 2>&1 | tee "$D/yarn-envyarn.txt"
 bash "$BANC/yarn_temoins.sh" "$D/bin-hermeto/hermeto" "$D/yarn/temoins" 2>&1 | tee "$D/yarn-temoins.txt"
+# nom des réglages de yarn cherché dans les parents (YP5 : yarn seul, nom fixe ; YP7 : closure, sortie dans les sources)
+bash "$BANC/yarn_nom.sh" "$D/bin/closure" "$D/yarn/nom" 2>&1 | tee "$D/yarn-nom.txt"
 bash "$BANC/konflux_generic.sh" "$D/bin-hermeto" "$D/konflux/generic" 2>&1 | tee "$D/konflux-generic.txt"
 bash "$BANC/konflux_temoins.sh" "$D/bin-hermeto" "$D/konflux/temoins" 2>&1 | tee "$D/konflux-temoins.txt"
 bash "$BANC/konflux_mandataire.sh" "$D/bin-hermeto" "$D/konflux/mandataire" 2>&1 | tee "$D/konflux-mandataire.txt"

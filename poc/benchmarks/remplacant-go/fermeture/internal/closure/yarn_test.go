@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -154,12 +155,12 @@ func TestYarnEnviron(t *testing.T) {
 		"YARN_IGNORE_PATH": "0", "NODE_OPTIONS": "--require x", "HTTPS_PROXY": "http://p", "YARN_NPM_REGISTRY_SERVER": "http://r", "NODE_EXTRA_CA_CERTS": "/x"} {
 		t.Setenv(k, v)
 	}
-	env := YarnEnviron("/h")
+	env := YarnEnviron("/h", ".closure-yarnrc-x.yml")
 	got := map[string]int{}
 	for _, kv := range env {
 		got[kv]++
 	}
-	for _, want := range []string{"HOME=/h", "CI=1", "YARN_RC_FILENAME=" + YarnRcName, "YARN_IGNORE_PATH=1", "NODE_USE_SYSTEM_CA=1",
+	for _, want := range []string{"HOME=/h", "CI=1", "YARN_RC_FILENAME=.closure-yarnrc-x.yml", "YARN_IGNORE_PATH=1", "NODE_USE_SYSTEM_CA=1",
 		"SSL_CERT_FILE=/ca.pem", "COREPACK_HOME=/cp", "COREPACK_ENV_FILE=0", "PATH=" + os.Getenv("PATH")} {
 		if got[want] != 1 {
 			t.Errorf("%s: %d times in %v", want, got[want], env)
@@ -190,13 +191,20 @@ func TestYarnSettings(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := yarnSettings(d, rc, "/g", "https://proxy.example.org/npm"); err != nil {
+	name, err := yarnRcName()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if other, _ := yarnRcName(); other == name || !regexp.MustCompile(`^\.closure-yarnrc-[0-9a-f]{32}\.yml$`).MatchString(name) {
+		t.Errorf("settings names %s and %s: drawn for each run expected", name, other)
+	}
+	if err := yarnSettings(d, rc, "/g", "https://proxy.example.org/npm", name); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(d, ".yarnrc.yml")); !os.IsNotExist(err) {
 		t.Errorf(".yarnrc.yml still in the copy (%v)", err)
 	}
-	b, _ := os.ReadFile(filepath.Join(d, YarnRcName))
+	b, _ := os.ReadFile(filepath.Join(d, name))
 	for _, want := range []string{`"nodeLinker": "node-modules"`, `"npmRegistryServer": "https://proxy.example.org/npm"`, `"unsafeHttpWhitelist": []`,
 		`"injectEnvironmentFiles": []`, `"enableScripts": false`, `"checksumBehavior": "throw"`, `"globalFolder": "/g"`} {
 		if !strings.Contains(string(b), want) {

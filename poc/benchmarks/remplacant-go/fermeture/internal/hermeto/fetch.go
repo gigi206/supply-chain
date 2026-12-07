@@ -3,6 +3,7 @@ package hermeto
 import (
 	"bytes"
 	"compress/gzip"
+	"errors"
 	"io"
 	"io/fs"
 	"os"
@@ -170,6 +171,10 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 	opts.Log = func(s string) { log("INFO", "%s", s) }
 	r, err := closure.Fetch(source, output, req.Packages, opts)
 	if err != nil {
+		var g *closure.YarnGateError
+		if errors.As(err, &g) { // a yarn 2+ gate inside the core (a symbolic link in the package, for instance): code 8 or 5
+			return gateErr(err)
+		}
 		return fail(codeRejected, "%v", err)
 	}
 	// the tool's own SBOMs are renamed first: bom.json is only ever Hermeto's, and is absent after a refusal

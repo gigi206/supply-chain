@@ -8,7 +8,7 @@ package closure
 //     yarn's built-in patch: over npm: only; .yarnrc.yml keys from an allow-list; packageManager yarn@4; with the workspaces
 //     option, no dependenciesMeta built: true (chapters of 04/12 and 06/12, unchanged);
 //   - yarn runs on a disposable copy of the sources (scripts removed), with an emptied environment, a new HOME, its settings in a
-//     file of closure's own name (YARN_RC_FILENAME: a .yarnrc.yml of a parent directory is not read, measured YP0 to YP2),
+//     file whose name is drawn for the run (YARN_RC_FILENAME: no settings file of a parent directory is read, YP0 to YP7),
 //     YARN_IGNORE_PATH, COREPACK_ENV_FILE=0 (a .corepack.env of the project is not read, YC0 and YC1), no environment file
 //     (YE2), scripts, builds and constraints off, checksumBehavior throw, and the registry fixed by closure (a proxy, or
 //     https://registry.yarnpkg.com); TLS: NODE_USE_SYSTEM_CA=1 and the caller's SSL_CERT_FILE (decision « Magasin système »);
@@ -22,6 +22,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"compress/gzip"
+	"crypto/rand"
 	"crypto/sha512"
 	"encoding/hex"
 	"errors"
@@ -47,9 +48,17 @@ import (
 // DefaultYarnRegistry is yarn's own default registry (npmRegistryServer of yarn 4.18.0), written explicitly by closure.
 const DefaultYarnRegistry = "https://registry.yarnpkg.com"
 
-// YarnRcName is the name of closure's settings file for yarn (YARN_RC_FILENAME): yarn reads no .yarnrc.yml, neither the
-// project's (read by the gates, then removed from the copy) nor that of a parent directory.
-const YarnRcName = ".closure-yarnrc.yml"
+// yarnRcName draws the name of closure's settings file for one run of yarn (YARN_RC_FILENAME). yarn looks for that name in
+// every parent directory of the copy too, so the name must not be known in advance: with a fixed name, a parent of the output
+// (or the sources themselves, when the output is inside them) could carry one, whose plugins yarn loads (measured, YP5 and
+// YP6 of cadrage-yarn-registre.md). yarn reads no .yarnrc.yml either, the project's being read by the gates, then removed.
+func yarnRcName() (string, error) {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return ".closure-yarnrc-" + hex.EncodeToString(b) + ".yml", nil
+}
 
 // YarnGateError is a refusal of a yarn 2+ project before yarn runs. Unsupported: the project uses something closure does not
 // serve (the façade's code 8); otherwise the project could not be read.
@@ -337,11 +346,11 @@ func yarnCopy(from, to string) error {
 }
 
 // YarnEnviron keeps only what yarn needs: PATH and corepack's settings (to find the pinned yarn); everything else (YARN_*,
-// NODE_OPTIONS, proxies, npm settings) is dropped, HOME is new. Added: YARN_RC_FILENAME and YARN_IGNORE_PATH (no settings file
-// but closure's, no yarnPath), COREPACK_ENV_FILE=0 (no .corepack.env of the project), and the TLS trust of the owner's decision
+// NODE_OPTIONS, proxies, npm settings) is dropped, HOME is new. Added: YARN_RC_FILENAME (rcName, drawn for the run: no
+// settings file but closure's) and YARN_IGNORE_PATH (no yarnPath), COREPACK_ENV_FILE=0 (no .corepack.env of the project), and the TLS trust of the owner's decision
 // « Magasin système »: NODE_USE_SYSTEM_CA=1, as Hermeto (yarn/utils.py, l. 36), and the caller's SSL_CERT_FILE, as for go.
-func YarnEnviron(home string) []string {
-	r := []string{"HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"), "CI=1", "YARN_RC_FILENAME=" + YarnRcName,
+func YarnEnviron(home, rcName string) []string {
+	r := []string{"HOME=" + home, "XDG_CONFIG_HOME=" + filepath.Join(home, ".config"), "CI=1", "YARN_RC_FILENAME=" + rcName,
 		"YARN_IGNORE_PATH=1", "NODE_USE_SYSTEM_CA=1"}
 	for _, kv := range os.Environ() {
 		k, _, _ := strings.Cut(kv, "=")
@@ -353,8 +362,8 @@ func YarnEnviron(home string) []string {
 }
 
 // yarnSettings writes closure's settings for yarn into the copy (allowed keys of the project, then the tool's settings) and
-// removes the project's .yarnrc.yml from it (already read by the gates; yarn reads only YarnRcName).
-func yarnSettings(src string, rc *value.Object, global, registry string) error {
+// removes the project's .yarnrc.yml from it (already read by the gates; yarn reads only rcName).
+func yarnSettings(src string, rc *value.Object, global, registry, rcName string) error {
 	for _, kv := range [][2]any{{"enableGlobalCache", true}, {"globalFolder", global}, {"enableMirror", false},
 		{"enableScripts", false}, {"enableConstraintsChecks", false}, {"checksumBehavior", "throw"},
 		{"enableImmutableInstalls", true}, {"enableTelemetry", false}, {"npmRegistryServer", registry},
@@ -364,7 +373,7 @@ func yarnSettings(src string, rc *value.Object, global, registry string) error {
 	if err := os.Remove(filepath.Join(src, ".yarnrc.yml")); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	return os.WriteFile(filepath.Join(src, YarnRcName), jsonstrict.Marshal(rc, jsonstrict.Options{Indent: 2}), 0o644)
+	return os.WriteFile(filepath.Join(src, rcName), jsonstrict.Marshal(rc, jsonstrict.Options{Indent: 2}), 0o644)
 }
 
 // yarnZip is one zip of yarn's cache, controlled.
@@ -403,7 +412,11 @@ func (f *Closure) runYarn(dir, tmp string, workspaces []string, o Options) ([]ya
 	}
 	registry = strings.TrimSuffix(registry, "/")
 	global := filepath.Join(tmp, "global")
-	if err := yarnSettings(src, rc, global, registry); err != nil {
+	rcName, err := yarnRcName()
+	if err != nil {
+		return nil, err
+	}
+	if err := yarnSettings(src, rc, global, registry, rcName); err != nil {
 		return nil, err
 	}
 	home := filepath.Join(tmp, "home")
@@ -412,7 +425,7 @@ func (f *Closure) runYarn(dir, tmp string, workspaces []string, o Options) ([]ya
 	}
 	run := func(args ...string) (string, error) {
 		c := exec.Command("yarn", args...)
-		c.Dir, c.Env = src, YarnEnviron(home)
+		c.Dir, c.Env = src, YarnEnviron(home, rcName)
 		out, err := c.CombinedOutput()
 		return string(out), err
 	}
