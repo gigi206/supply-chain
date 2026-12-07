@@ -1,0 +1,77 @@
+début 2026-12-07T17:00:27Z
+== NB-V0 et NB-V (vrai registre)
+-- npm-chalk
+  V0 node_modules/chalk : 2 empaquetages égaux True ; sha256 8742f2a5c0624bea ; 45 entrées ; package.json chalk@5.3.0 (verrou chalk@5.3.0) ; .gitattributes 1 ; .git dedans False
+  V0 node_modules/is-interactive : 2 empaquetages égaux True ; sha256 b749069d5a7fe212 ; 17 entrées ; package.json is-interactive@2.0.0 (verrou is-interactive@2.0.0) ; .gitattributes 1 ; .git dedans False
+  copie écrite : espaces ['foo'] ; specs vidées 2
+  npm ci : code 0 ; 
+  File "<string>", line 13
+    ko.append(f"{k}: {w} au lieu de {e.get(\"version\")}")
+                                            ^
+SyntaxError: unexpected character after line continuation character
+  hôtes du journal de npm :  2 200 https://codeload.github.com; 4 200 https://registry.npmjs.org;
+  connexions : 443 8 vers 2 adresse(s) ; 18481 0 ; 18482 0 ; autres ports hors 53 et 0 : 0
+  exécutions :  1 execve("~/.local/share/mise/installs/node/22.22.0/bin/node";
+  entrées https du verrou : 7 du registre, 2 hors registre ; git : 2 ; content-v2 : 8 fichiers
+  trouvées par integrity : 6 ; égales à nous/deps : 6 ; absentes : 3 ['node_modules/graceful-fs (registre)', 'node_modules/jsonfile (registre)', 'node_modules/universalify (registre)']
+-- npm-fecha
+  V0 node_modules/fecha-4.2.0 : 2 empaquetages égaux True ; sha256 9d6515ba7b6278c7 ; 29 entrées ; package.json fecha@4.2.0 (verrou fecha@4.2.0) ; .gitattributes 0 ; .git dedans False
+  copie écrite : espaces [] ; specs vidées 1
+  npm ci : code 0 ; 
+  File "<string>", line 13
+    ko.append(f"{k}: {w} au lieu de {e.get(\"version\")}")
+                                            ^
+SyntaxError: unexpected character after line continuation character
+  hôtes du journal de npm :  2 200 https://registry.npmjs.org;
+  connexions : 443 2 vers 0 adresse(s) ; 18481 0 ; 18482 0 ; autres ports hors 53 et 0 : 0
+  exécutions :  1 execve("~/.local/share/mise/installs/node/22.22.0/bin/node";
+  entrées https du verrou : 2 du registre, 0 hors registre ; git : 1 ; content-v2 : 3 fichiers
+  trouvées par integrity : 2 ; égales à nous/deps : 2 ; absentes : 0 []
+-- npm-positif
+  V0 foo/node_modules/is-positive : 2 empaquetages égaux True ; sha256 3c1a0fbad463256d ; 11 entrées ; package.json is-positive@2.0.0 (verrou is-positive@2.0.0) ; .gitattributes 1 ; .git dedans False
+  V0 node_modules/is-positive : 2 empaquetages égaux True ; sha256 ce275dcd442f1de8 ; 11 entrées ; package.json is-positive@1.0.0 (verrou is-positive@1.0.0) ; .gitattributes 1 ; .git dedans False
+  V0 node_modules/npm-without-deps : 2 empaquetages égaux True ; sha256 36975c151656a513 ; 5 entrées ; package.json npm-without-deps@1.0.0 (verrou npm-without-deps@1.0.0) ; .gitattributes 0 ; .git dedans False
+  copie écrite : espaces ['foo'] ; specs vidées 3
+  npm ci : code 0 ; 
+  File "<string>", line 13
+    ko.append(f"{k}: {w} au lieu de {e.get(\"version\")}")
+                                            ^
+SyntaxError: unexpected character after line continuation character
+  hôtes du journal de npm : 
+  connexions : 443 0 vers 0 adresse(s) ; 18481 0 ; 18482 0 ; autres ports hors 53 et 0 : 0
+  exécutions :  1 execve("~/.local/share/mise/installs/node/22.22.0/bin/node";
+  entrées https du verrou : 0 du registre, 0 hors registre ; git : 3 ; content-v2 : 3 fichiers
+  trouvées par integrity : 0 ; égales à nous/deps : 0 ; absentes : 0 []
+== NB-VM (npm-chalk, registre de banc)
+  7 archives au registre de banc
+  npm ci : code 0 ; 
+  File "<string>", line 13
+    ko.append(f"{k}: {w} au lieu de {e.get(\"version\")}")
+                                            ^
+SyntaxError: unexpected character after line continuation character
+  hôtes du journal de npm :  4 200 https://127.0.0.1:18481; 2 200 https://codeload.github.com;
+  connexions : 443 4 vers 2 adresse(s) ; 18481 4 ; 18482 0 ; autres ports hors 53 et 0 : 0
+  exécutions :  1 execve("~/.local/share/mise/installs/node/22.22.0/bin/node";
+  registre de banc : 4 servies, 0 404
+  entrées https du verrou : 7 du registre, 2 hors registre ; git : 2 ; content-v2 : 8 fichiers
+  trouvées par integrity : 6 ; égales à nous/deps : 6 ; absentes : 3 ['node_modules/graceful-fs (registre)', 'node_modules/jsonfile (registre)', 'node_modules/universalify (registre)']
+== NB-VW (npm-fecha, entrée https hors registre sur le second serveur)
+-- VW-sans : npm ci code 0 ;  ; demandes au second serveur : 1
+  fecha-4.2.0 installé : 4.2.0 ; integrity au node_modules/.package-lock.json : aucune
+  entrées https du verrou : 2 du registre, 0 hors registre ; git : 1 ; content-v2 : 3 fichiers
+  trouvées par integrity : 2 ; égales à nous/deps : 2 ; absentes : 0 []
+  index-v5 : clé make-fetch-happen:request-cache:https://127.0.0.1:18482/externe/fecha-git.tgz ; integrity sha512-QSZYFJbxSb9Vg… ; contenu présent True
+  index-v5 à la clé de l'URL : 1
+-- VW-sri : npm ci code 0 ;  ; demandes au second serveur : 1
+  fecha-4.2.0 installé : 4.2.0 ; integrity au node_modules/.package-lock.json : sha256-nWUVuntieMddk4Uee
+  entrées https du verrou : 2 du registre, 0 hors registre ; git : 1 ; content-v2 : 3 fichiers
+  trouvées par integrity : 2 ; égales à nous/deps : 2 ; absentes : 0 []
+  index-v5 : clé make-fetch-happen:request-cache:https://127.0.0.1:18482/externe/fecha-git.tgz ; integrity sha256-nWUVuntieMddk… ; contenu présent True
+  index-v5 à la clé de l'URL : 1
+-- VW-faux : npm ci code 1 ; npm error code EINTEGRITY ; demandes au second serveur : 2
+  fecha-4.2.0 installé : FileNotFoundError: [Errno 2] No such file or directory: '~/.cache/supply-chain-argo-l3/remplacant-go/npm-vrais-1/VW-faux/copie/node_modules/fecha-4.2.0/package.json' ; integrity au node_modules/.package-lock.json : FileNotFoundError: [Errno 2] No such file or directory: '~/.cache/supply-chain-argo-l3/remplacant-go/npm-vrais-1/VW-faux/copie/node_modules/.package-lock.json'
+  entrées https du verrou : 2 du registre, 0 hors registre ; git : 1 ; content-v2 : 2 fichiers
+  trouvées par integrity : 2 ; égales à nous/deps : 2 ; absentes : 0 []
+  index-v5 à la clé de l'URL : 0
+  integrity juste (sha256 de l'archive) : sha256-nWUVuntieMddk4Uee…
+fin 2026-12-07T17:00:35Z

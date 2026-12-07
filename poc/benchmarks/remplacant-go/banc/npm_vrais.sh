@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Mesures NB-V0, NB-V, NB-VM et NB-VW (cadrage-npm-binaire.md) : vrais cas npm-chalk, npm-fecha et npm-positif en copie
+# Mesures NB-V0, NB-V, NB-V-sl, NB-VM et NB-VW (cadrage-npm-binaire.md) : vrais cas npm-chalk, npm-fecha et npm-positif en copie
 # « Archives locales » (npm_vrais_projet.py), node <npm>/bin/npm-cli.js, réglages de (a') et --legacy-peer-deps.
 #   NB-V  : vrai registre, sous strace (connect, execve) ; lecture du cache par npm_vrais_lire.py ;
+#   NB-V-sl : npm-chalk sans --legacy-peer-deps (passage 2) ;
 #   NB-VM : npm-chalk avec --registry sur le registre de banc (préfixe /prefixe/) ;
 #   NB-VW : npm-fecha, entrée git devenue https sur un second serveur de banc : sans integrity, sha256 juste, sha256 faux.
 # Usage : bash npm_vrais.sh <dossier de travail neuf>
@@ -20,7 +21,8 @@ bash "$BANC/ac_banc.sh" "$W/tls"; AC=$W/tls/ac.pem
 npmci() {  # $1 dossier de cas (copie sous $1/copie), $2 registre ; sortie : code
   local d=$1/copie; mkdir -p "$1/maison"; : > "$1/vu"; : > "$1/vg"
   (cd "$d" && env -i "PATH=/usr/bin:/bin" "HOME=$1/maison" NODE_USE_SYSTEM_CA=1 "SSL_CERT_FILE=$AC" timeout 900 \
-    strace -f -qq -e trace=connect,execve -o "$1/strace" "$NODE/node" "$CLI" ci --ignore-scripts --legacy-peer-deps \
+    strace -f -qq -e trace=connect,execve -o "$1/strace" "$NODE/node" "$CLI" ci --ignore-scripts ${SANS_LEGACY:---legacy-peer-deps} \
+    --include=dev --include=optional --include=peer \
     --no-audit --no-fund --prefix "$d" --userconfig "$1/vu" --globalconfig "$1/vg" --cache "$1/cache" --registry "$2" \
     --update-notifier=false > "$1/log" 2>&1)
   echo "$?"
@@ -35,10 +37,11 @@ for k, e in v.items():
         continue
     p = d / k / "package.json"
     w = json.load(open(p)).get("version") if p.is_file() else None
-    if w == e.get("version"):
+    attendu = e.get("version")
+    if w == attendu:
         ok += 1
     else:
-        ko.append(f"{k}: {w} au lieu de {e.get(\"version\")}")
+        ko.append(f"{k}: {w} au lieu de {attendu}")
 print(f"installés à leur version : {ok} ; écarts : {len(ko)} {ko}")' "$1/copie" "$2"
 }
 hotes() {  # $1 dossier de cas
@@ -57,6 +60,13 @@ for c in npm-chalk npm-fecha npm-positif; do
   hotes "$W/V-$c" | sed 's/^/  /'
   python3 -I "$BANC/npm_vrais_lire.py" "$W/V-$c/cache/_cacache" "$F/$c/src/package-lock.json" "$F/$c/nous/deps" | sed 's/^/  /'
 done
+
+echo "== NB-V-sl (npm-chalk sans --legacy-peer-deps, vrai registre)"
+python3 -I "$BANC/npm_vrais_projet.py" "$F/npm-chalk" "$W/V-sl" > /dev/null
+r=$(SANS_LEGACY=" " npmci "$W/V-sl" https://registry.npmjs.org/)
+echo "  npm ci : code $r ; $(grep -m1 -E 'npm error' "$W/V-sl/log" | cut -c1-160)"
+installes "$W/V-sl" "$F/npm-chalk/src/package-lock.json" | sed 's/^/  /'
+python3 -I "$BANC/npm_vrais_lire.py" "$W/V-sl/cache/_cacache" "$F/npm-chalk/src/package-lock.json" "$F/npm-chalk/nous/deps" | sed 's/^/  /'
 
 echo "== NB-VM (npm-chalk, registre de banc)"
 python3 -I "$BANC/npm_reg_banc.py" "$F/npm-chalk/src/package-lock.json" "$F/npm-chalk/nous/deps/npm" "$W/reg" | sed 's/^/  /'

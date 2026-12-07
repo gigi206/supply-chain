@@ -840,3 +840,34 @@ Hermeto, sauf avec un complément. Avec un complément, closure écrirait son em
 copie. npm la contrôlerait alors, et la règle d'union retrouverait l'archive par `integrity`. Cette voie est mesurée
 dans NB-VW, avec une `integrity` en `sha256-…` (la forme du complément) : prédiction, npm l'accepte et met l'archive au
 cache sous cette empreinte.
+
+## Passage 1 de `banc/npm_vrais.sh` (2026-12-07T17:00:27Z à 17:00:35Z, sur `0d262e6a`, journal `resultats/npm-vrais-1.txt`)
+
+**Deux défauts du banc, donc passage non concluant pour l'union et les versions installées** :
+- `npmci` n'a pas passé `--include=dev --include=optional --include=peer`, qui fait partie de la commande retenue (NB-I2,
+  section « Mesures NB-RH… ») ;
+- le contrôle des versions installées est tombé sur une erreur de syntaxe Python (guillemets échappés dans du bash entre
+  apostrophes). Il n'a rien mesuré.
+
+Ce qui reste lisible, à confirmer au passage 2 :
+
+| Mesure | Prédiction | Passage 1 |
+|---|---|---|
+| NB-V0 | archives stables, nom et version du verrou | **conforme** pour les 6 : deux empaquetages égaux, nom et version égaux à ceux du verrou, pas de `.git`. 4 archives ont un `.gitattributes` qui ne contient que `* text=auto` (et `eol=lf`) : ni `export-ignore` ni `export-subst` |
+| NB-V, code et exécutions | code 0, ni `git` ni `sh` | **conforme** : code 0 pour les trois, `node` seul exécuté |
+| NB-V, hôtes | fecha : registre seul ; chalk : registre et GitHub ; positif : aucune connexion | **conforme** : fecha `registry.npmjs.org` seul ; chalk `registry.npmjs.org` et `codeload.github.com` (le journal de npm ne garde que l'adresse finale, 2 adresses jointes) ; positif 0 connexion |
+| NB-V, union | registre et https trouvés au cache par `integrity` | fecha **conforme** (2 sur 2, octets égaux). chalk : 6 sur 9, octets égaux. **Absentes** : `jsonfile`, `graceful-fs` et `universalify`, les 3 entrées `peer` du verrou. À refaire avec `--include` |
+| NB-VM | registre par le banc, https en direct, `file://` lus | **conforme** : code 0 ; 4 archives servies par le banc, 0 404 ; `codeload.github.com` joint en direct (2 archives) ; mêmes 3 entrées `peer` absentes |
+| NB-VW | VW-faux `EINTEGRITY` ; VW-sri au cache sous l'empreinte ; sans : N | VW-faux **conforme** (`EINTEGRITY`, 2 demandes). VW-sri **conforme** : code 0, `sha256-…` gardée au verrou de `node_modules`, index à la clé de l'URL avec cette empreinte. **Sans `integrity`** : npm installe (code 0), calcule une `sha512` et met l'archive au cache à la clé `make-fetch-happen:request-cache:<URL>` |
+
+### Prédictions du passage 2 (écrites à 2026-12-07T17:01:14Z, avant lancement)
+
+- **NB-V corrigé**, avec les `--include` et `--legacy-peer-deps` : les trois `peer` de chalk restent **absentes**.
+  `--legacy-peer-deps` fait sauter les dépendances `peer`, quel que soit `--include` (lecture d'Arborist, non mesurée : N).
+  Le contrôle des versions donne 0 écart pour les trois cas.
+- **NB-V-sl** : chalk avec les `--include`, **sans** `--legacy-peer-deps`. Code 0, et les 9 entrées https sont toutes au
+  cache.
+- Le reste reproduit le passage 1.
+
+Si la première prédiction se vérifie, DN3 (`--legacy-peer-deps` toujours) fait refuser tout verrou qui a une entrée
+`peer`, par la règle d'union. Cette conséquence ne figurait pas dans la question de DN3. Elle reviendra au propriétaire.
