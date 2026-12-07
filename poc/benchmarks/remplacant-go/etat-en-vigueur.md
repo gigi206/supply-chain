@@ -192,3 +192,49 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   chaque lancement, et ni `.corepack.env` ni `.env.yarn` (rejeu 29 sur `860dccba`).
 - **Prix** : `yarn-traefik` est comparé à Hermeto et non plus à l'oracle. Les 42 paquets des autres architectures sont au SBOM
   sans empreinte ni licence. Un projet yarn 2+ à `link:`, `portal:`, `file:`, git ou https est refusé par le cœur.
+
+## npm par le vrai npm (2026-12-07, validé : « Je valide », 2026-12-07T21:40:11Z)
+
+- **Décisions** (07/12) :
+  - DN1 « npm ci par plateforme », DN2 « Remettre la forme » ;
+  - git « Archives locales », https « npm les télécharge » ;
+  - DN3 révisé « Sans, puis avec » ;
+  - https sans `integrity` « Je confirme » ;
+  - identifiants du mandataire « Oui, il en faut » et « Les deux » ;
+  - choix de session de la conception « Je valide ».
+
+  Détail : [cadrage-npm-binaire.md](cadrage-npm-binaire.md) et [verdicts-npm-binaire.md](verdicts-npm-binaire.md), rejeux
+  30 et 31 (`c3e531bd`).
+- **En vigueur** :
+  - pour un package-lock, le vrai npm 10 (node 22, `node <npm>/bin/npm-cli.js`) télécharge les archives du registre et
+    https, dans `closure fetch` comme dans la façade :
+    - sur une copie sans scripts ni `.npmrc`, sous `<sortie>/.tmp-npm` (0700), avec un environnement vidé ;
+    - avec le registre fixé (le mandataire du type npm, ou `https://registry.npmjs.org/`) ;
+    - un `npm ci --ignore-scripts` par triplet de plateforme ;
+    - sans `--legacy-peer-deps` d'abord, puis avec sur `ERESOLVE` ou `EUSAGE` ;
+  - closure relit le cache de npm, contrôle chaque archive contre le verrou et l'écrit à plat comme avant (`deps/npm`,
+    `deps/npm-url`), tout ou rien par paquet ;
+  - les entrées git sont clonées par closure (`deps/git`), puis empaquetées en archives locales pour npm ;
+  - une https sans `integrity` est refusée avant npm, sauf complément revu ;
+  - une URL des sources qui n'est pas en https, qui porte un identifiant, qui vise un autre port que 443 ou l'origine du
+    mandataire est refusée avant npm ;
+  - les identifiants du mandataire npm (variables `HERMETO_NPM__PROXY_LOGIN` et `__PROXY_PASSWORD`, ou fichier) vont à npm
+    dans son propre fichier de réglages (0600), jamais journalisés. Ceux d'un autre type demandé sont refusés, ceux d'un
+    type non demandé ignorés ;
+  - `--cache` n'est pas lu pour npm.
+- **Prix et écarts nommés** :
+  - npm contourne la liste d'hôtes et suit les redirections ;
+  - les https hors registre sont jointes en direct, même sous mandataire ;
+  - les identifiants sont renvoyés sur une redirection vers le même nom d'hôte ;
+  - un optionnel sauté pour `engines` fait refuser ;
+  - les archives git locales n'ont ni `.git` ni sous-modules ;
+  - la relance se fait sur `EUSAGE`, code générique ;
+  - `.tmp-npm` n'est pas effacé si closure est tué ;
+  - l'image de service doit porter node 22 et npm 10.
+- **Restes nommés** :
+  - identifiants mesurés sur le banc, pas sur le vrai Nexus authentifié ;
+  - chapitre « mandataires » : identifiants des autres types, mandataire et identifiants dans `closure fetch` ;
+  - autres versions de npm et de node ;
+  - `peerDependencies` d'un espace de travail.
+- **Suite** : le chapitre « mandataires », ou le chapitre suivant de [cadrage-binaires-origine.md](cadrage-binaires-origine.md),
+  au choix du propriétaire.

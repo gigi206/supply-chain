@@ -109,7 +109,7 @@ Toutes les prédictions du rejeu 31 sont tenues.
 
 ## Validation
 
-À demander au propriétaire. Points à dire avec la question :
+**Validé** : « Je valide », relevé `date -u` juste après la réponse : 2026-12-07T21:40:11Z. Points dits avec la question :
 - les identifiants du mandataire sont mesurés sur le registre de banc qui exige l'en-tête, pas sur le vrai Nexus
   authentifié ;
 - l'image de service devra porter node 22 et npm 10.
