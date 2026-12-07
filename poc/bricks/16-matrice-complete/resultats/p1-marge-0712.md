@@ -38,10 +38,10 @@ L'alerte à 0,8 n'est pas le disque plein : il reste 6,30 Go entre 0,8 et 1 (0,2
 
 **Sans aucune cible**, deux bornes, toutes deux des **extrapolations** depuis le relevé de R (06/12) :
 
-- **par composants** (Loki environ 0,17 Go par jour, base Grype au plus 0,2 Go par jour jusqu'à son palier) : au plus 0,37 Go par jour, soit au moins **environ 16 jours** avant l'alerte ;
+- **par composants** (Loki environ 0,17 Go par jour, base Grype au plus 0,2 Go par jour) : **pas avant environ 16 jours**. C'est un plancher, pas un plafond : Loki plafonne le 31/12 (+4,1 Go), et Grype à son palier (environ 2,2 Go en tout, dont une part déjà écrite, non lue). Si le reste de Grype jusqu'au palier est sous 1,79 Go (5,89 − 4,1), ces deux composants seuls **n'atteignent jamais** l'alerte ;
 - **au rythme total mesuré avant le retrait** (0,51 Go en 18 h, soit environ 0,68 Go par jour, qui porte aussi 0,10 à 0,16 Go par 18 h non attribués) : **environ 8,7 jours**, vers le 15/12.
 
-L'alerte peut donc être franchie **sans la 16**, entre ces deux bornes. **L'échéance de la décision ne dépend pas de Debian 12.**
+Sans la 16, l'alerte peut donc être franchie **dès environ 8,7 jours** (rythme total), ou **jamais** (composants seuls, si le reste de Grype tient sous 1,79 Go). **La recommandation d'agrandir ne repose pas sur cette échéance**, mais sur les quatre cibles (−0,9 Go ; 1,5 Go avec Loki à 15 jours).
 
 ## Lecture
 
@@ -53,11 +53,12 @@ L'alerte peut donc être franchie **sans la 16**, entre ces deux bornes. **L'éc
 Aucune mesure préalable n'est proposée : aucun de ces deux choix n'en dépend (vérifié ci-dessous).
 
 - **Une première cible tient dans la marge actuelle** : environ 0,97 Go pour une cible deb, d'après la 06, face à 5,89 Go.
-- **Le point bloque les quatre cibles ensemble**, et l'échéance court même sans elles.
+- **Le point bloque les quatre cibles ensemble.**
 
 ## Les deux choix sont-ils indépendants, et une mesure en change-t-elle un ?
 
-- **Loki réduit à 15 jours** (environ 2,55 Go au palier, soit 1,7 Go de plus que les 0,865 Go écrits) : 5,89 − 1,7 − 2,7 = **1,5 Go**. Ce chiffre vient avant la base Grype, les images de build rpm et les écritures non attribuées, qui le dépassent vraisemblablement. Il faut donc agrandir le disque même avec Loki réduit, et la recommandation sur le disque ne change pas avec la réponse sur Loki. Les deux questions peuvent partir dans le même envoi.
+- **Loki réduit à 15 jours** (environ 2,55 Go au palier, soit 1,7 Go de plus que les 0,865 Go écrits) : 5,89 − 1,7 − 2,7 = **1,5 Go**. Ce chiffre vient avant la base Grype, les images de build rpm et les écritures non attribuées, qui le dépassent vraisemblablement. Il faut donc agrandir le disque même avec Loki réduit : **la recommandation sur le disque ne change pas avec Loki**.
+- **L'inverse ne tient pas.** Si le disque n'est pas agrandi, réduire Loki devient le seul levier : 1,5 Go au lieu de −0,9 Go. La recommandation sur Loki dépend donc de la réponse sur le disque. **Deux envois** : le disque (avec la cible), puis Loki **seulement si le disque est refusé**. Si le disque est accepté, D13 (a), soit 30 jours, reste la décision en vigueur, sans question.
 - **Pas d'agrandissement** : le précédent du 20/11 est de +10G, sur un qcow2 fin, à chaud. Avec 40G, la marge sous l'alerte gagne environ 8,6 Go (0,8 × 10 Gio). On obtient 5,89 + 8,6 − 4,1 − 2,7 = **environ 7,7 Go** avant la base Grype (palier d'environ 2,2 Go), les images rpm et les itérations (extrapolation). Le coût mesuré d'une cible devrait dépasser l'ordre de grandeur lu de deux à trois fois pour faire changer de pas. **Attendre la première cible ne change donc pas le choix** : cette option n'est pas recommandée (règle du propriétaire sur les mesures préalables).
 
 ## Options, avec leur prix
@@ -69,9 +70,9 @@ La réponse ne vaut que le choix. **La taille, l'action sur la VM et tout change
 | Loki | **Garder 30 jours** (D13 a) | rien de rendu : environ 4,1 Go de plus d'ici le 31/12 (extrapolation) |
 | Loki | **15 jours** (D13 b) | environ 2,5 Go rendus au palier ; **historique d'audit dans Grafana raccourci de 15 jours** ; changement de configuration du cluster |
 | Disque | **Agrandir** | action sur la VM (sudo ; à chaud le 20/11), place prise sur l'hôte |
-| Disque | **Ne pas agrandir** | l'alerte sera franchie entre 8,7 et 16 jours après le 06/12, sans la 16 (extrapolation), et les quatre cibles ne tiennent pas |
+| Disque | **Ne pas agrandir** | les quatre cibles ne tiennent pas sous l'alerte (−0,9 Go, extrapolation) ; sans la 16, l'alerte peut être franchie dès environ 8,7 jours, ou jamais (bornes ci-dessus). L'alerte n'est pas le disque plein : 6,30 Go au-delà |
 
-**Place sur l'hôte** (`df -B1` local, 2026-12-07T08:21:23Z) : 40 652 341 248 octets libres sur `/` (40,7 Go), 78 230 130 688 sur `/home` (78,2 Go). Le 20/11, la 05 notait 61G libres sous `/` ([`m1b-carte.md`](../../05-rpm-mock/resultats/m1b-carte.md), ligne 1131) ; que le pool soit sous `/` n'est pas lu.
+**Place sur l'hôte** (`df -B1` local, 2026-12-07T08:21:23Z) : 40 652 341 248 octets libres sur `/` (40,7 Go), 78 230 130 688 sur `/home` (78,2 Go). Le 20/11, la 05 notait 61G libres sous `/` ([`m1b-carte.md`](../../05-rpm-mock/resultats/m1b-carte.md), ligne 1131) ; que le pool soit sous `/` n'est pas lu. **Cela ne change pas le choix** : un pas de +10G tient sur l'une ou l'autre partition.
 
 ## `sc-build` : ce que le chantier a laissé (lu dans les fichiers, rien relu sur la VM)
 

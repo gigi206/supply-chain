@@ -62,3 +62,4 @@
 16 inventaire lancé	2026-12-07T08:19:13Z	d12-inventaire.py (9be5bc08, retouché après la relecture du conseiller sur a62b6977), code 1 : 4 fichiers hors de poc/bricks hors classe, lus après coup
 16 retouches du cadrage	2026-12-07T08:21:43Z	après la relecture du conseiller (après 7319cf63) : amorce sans digest, graine retenue à sec ; inventaire complet ; options du point 1 ; docs/03 ligne 41 ; note datée à estimation.md
 16 questions préparées	2026-12-07T08:25:13Z	après la relecture du conseiller (après 698cf3b1) : bornes de l'alerte sans cible, Loki et disque en deux questions indépendantes (vérifié), « après la première cible » écarté (aucun choix n'en dépend), cohabitation non lue, limite de la passe 2
+16 envoi 1 préparé	2026-12-07T08:28:13Z	après la relecture du conseiller (après 3c61639f) : Loki en second envoi (sa recommandation dépend du disque), borne par composants = plancher, pool sans effet sur le choix

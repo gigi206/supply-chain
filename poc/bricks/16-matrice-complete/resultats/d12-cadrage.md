@@ -129,12 +129,11 @@ Les pipelines `sample-app-deb*` et `prefetch-deb-sample-app` ne nomment pas la s
 
 ## Questions
 
-Un seul envoi, avec trois questions indépendantes (vérifié pour Q1 et Q2 dans le relevé du point 1). L'amorce n'est plus une question : la graine est retenue sans alternative (inconnue 3).
+L'amorce n'est plus une question : la graine est retenue sans alternative (inconnue 3), si Debian 12 est choisie. **Envoi 1**, deux questions indépendantes :
 
-- **Q1, Loki** : garder la rétention de 30 jours ou passer à 15 jours ?
-- **Q2, disque de `sc-stockage`** : agrandir ou non ? Le choix seul ; taille et action sur la VM en accord nommé à part.
-- **Q3, cible** : quelle première cible préparer à sec ? La réponse ne vaut que la préparation.
+- **Q1, disque de `sc-stockage`** : agrandir ou non ? Le choix seul ; taille et action sur la VM en accord nommé à part.
+- **Q2, cible** : quelle première cible préparer à sec ? La réponse ne vaut que la préparation.
 
-Prix et indépendance de Q1 et Q2 : [`p1-marge-0712.md`](p1-marge-0712.md).
+**Envoi 2, seulement si le disque est refusé** : la rétention de Loki (30 ou 15 jours), parce que sa recommandation dépend de Q1. Si le disque est accepté, D13 (a) reste en vigueur, sans question. Prix et dépendance : [`p1-marge-0712.md`](p1-marge-0712.md).
 
 Les recommandations sont écrites au moment de poser l'envoi, après la relecture du conseiller. Elles ne sont pas fixées ici.
