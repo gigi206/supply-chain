@@ -220,3 +220,34 @@ La consignation (`76332bcc`) a été relue par le conseiller. Son complément su
 | L2-13b | Boucle fermée tenue ; verrou de 167 lignes (clôture de 165, plus F de 2), différent du premier passage par F seul | moyenne |
 
 **Issue écrite d'avance** : si apt choisit encore `pseudo` sans qualificatif, le verrou est écrit comme au premier passage, et le choix entre `pseudo` et `fakeroot` devient une question au propriétaire, avant P.
+
+## Second passage : résultats
+
+« **Lancer le passage 2** », à 2026-12-07T21:06:16Z. Avant le lancement : renommage du passage 1 et retouche du script (`496b0fda`), relus par le conseiller ; puis ajout de la mesure L2-13b (`5a93a052`), non relu.
+
+Journal : [`d12-l2.log`](d12-l2.log), de 21:08:34Z à 21:09:11Z, sur `5a93a052`. **53 OK, 0 KO, 0 écart.** Le dossier de travail est effacé.
+
+| N° | Issue | Mesure |
+|---|---|---|
+| L2-2b | **tenue** | témoin trixie : mêmes issues qu'au passage 1 (44 installés, 158 déclarés, formes ouverte et fermée) |
+| L2-6b | **tenue** | tirage anonyme en 2 s (21:08:50Z), même blob `1690067a…` |
+| L2-9b | **tenue** | core (`build-essential`) : 0 ligne `Inst` |
+| L2-10b | **tenue** | fakeroot (`fakeroot`) : 2 lignes `Inst`, F = {`fakeroot 1.31-1.2`, `libfakeroot 1.31-1.2`}, hors de la clôture (165 paquets) |
+| L2-13b | **tenue** | boucle fermée tenue ; verrou de 167 lignes ; face au passage 1 : `pseudo`, `libpseudo` et `libsqlite3-0` retirés, `fakeroot` et `libfakeroot` ajoutés, rien d'autre |
+
+**Verrou** : [`debian12/verrou-deb.txt`](../debian12/verrou-deb.txt), 167 lignes, dont 19 sous `pool/updates/`, sha256 `ca4c668d…`. **C'est lui qui fait foi**, et il est l'entrée de P. Celui du passage 1 reste comme archive.
+
+## Lecture du second passage
+
+- **F est simulé en forme ouverte, avec la chaîne de sbuild** : `fakeroot`, sans qualificatif.
+- **Mesuré sur deux passages aux entrées égales** : avec `:native`, apt choisit `pseudo` ; sans, il choisit `fakeroot`. Le mécanisme n'est pas lu.
+- **Reste jugé à D**, par le journal de sbuild et le `.buildinfo` :
+  - que sbuild joue réellement l'étape fakeroot ;
+  - qu'il passe bien la chaîne sans qualificatif ;
+  - que le `.buildinfo` déclare les 165 paquets de la clôture.
+- **Non relevé** : le tirage anonyme dans l'audit de Zot (Grafana).
+- **Dossiers** : `16/d12` (68 Mo) et `16/j2/d12-gnupg` sont gardés. P pourra relire les index ; leur effacement sera décidé à la fin de P.
+
+**Temps** : le second passage a duré 37 s. De la réponse (21:06:16Z) à la fin du script (21:09:11Z) : 2 min 55 s, retouche et relecture comprises.
+
+**Relecture** : la consignation du second passage n'est pas relue.

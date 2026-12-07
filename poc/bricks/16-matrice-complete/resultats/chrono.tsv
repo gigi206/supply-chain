@@ -116,3 +116,5 @@
 16 Debian 12 : prédictions de L2	2026-12-07T20:39:45Z	heure du commit 14e877e2 (début non mesuré), à sec après « continue » ; retouches 284834e2, 7ab2b001
 16 Debian 12 : réponse L2	2026-12-07T20:51:47Z	question 20:46:32Z ; « Lancer L2 (Reco.) »
 16 Debian 12 : L2	2026-12-07T21:01:19Z	fin 21:01:53Z, 51 OK, 1 écart (F = pseudo au lieu de fakeroot) ; verrou candidat 168 lignes, 12ca17e3
+16 Debian 12 : réponse L2 passage 2	2026-12-07T21:06:16Z	« Lancer le passage 2 » ; core et fakeroot sans :native
+16 Debian 12 : L2 passage 2	2026-12-07T21:08:34Z	fin 21:09:11Z, 53 OK, 0 écart ; F = fakeroot, libfakeroot ; verrou 167 lignes, ca4c668d

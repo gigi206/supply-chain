@@ -1,0 +1,151 @@
+# Brique 16, Debian 12, L2 : 2026-12-07T21:08:34Z, 5a93a052 ; unshare from util-linux 2.42.4 ; crane 0.20.6
+## 0. entrées
+OK   arbre de travail propre hors 01-forgejo-sync (relevé avant le journal) : 0
+OK   couche du chroot : même empreinte dans le journal de B (ligne 136) et dans celui du banc (ligne 80) : 1690067a504e0f095c1c6e3ab8b1f3ae9111331d71c4baeb66d26dafdd7d155c
+lu dans le journal de B : trixie 0584fba3, bookworm 77737fa4, bookworm-security ae07932d, couche 1690067a, chroot intérieur a63a4833
+OK   trixie : InRelease égal à celui de la provenance de B : 0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675
+OK   L2-2 trixie : Packages.xz (InRelease) : 7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498 9678380
+OK   L2-2 trixie : Packages.xz égal au journal de B (ligne 151) : 7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498
+OK   L2-7 bookworm : InRelease égal à celui de la provenance de B : 77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+OK   L2-7 bookworm-security : InRelease égal à celui de la provenance de B : ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+OK   L2-7 bookworm : Packages.xz (InRelease) : 9e0b5aabb2465b3d2e7a7fe27f9913846277833f7a2826e7767acccff5b588c5 8790396
+OK   L2-7 bookworm-security : Packages.xz (InRelease) : 47d7e3829622c50dba55b98905a48510352fb0baf31e283f593085bf8426fae2 388024
+OK   verrou trixie : lignes : 158
+OK   vérité trixie : clôture du .buildinfo 1.0.0-4 égale au verrou (noms et versions) : 158 0
+## 1. L2-1 témoin négatif du réseau
+OK   L2-1 curl vers snapshot.debian.org dans un espace sans réseau : échec : échec
+  code 6 : curl: (6) Could not resolve host: snapshot.debian.org
+## 2. témoin trixie (couches locales)
+OK   graine : manifeste servi par la disposition locale : 1
+OK   graine : manifeste local : 627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   L2-2 couche racine de la graine égale à celle du journal de B (nom, sha256) : 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+OK   L2-2 couche du chroot trixie : sha256 égal au nom : afb007093f154a7f40a77cd00cc51937a3d69476921f766999461ac0426edb66
+OK   L2-2 chroot trixie : paquets installés : 122
+t-ouverte core : chaîne lue build-essential:native (Conf.pm, ligne 1246) ; passée à apt : build-essential (ResolverBase.pm, lignes 1388 à 1396)
+t-ouverte core : lignes Inst 0 ; Remv ou mise à niveau 0
+t-ouverte principale (debhelper-compat (= 13), nodejs) : lignes Inst 44 ; Remv ou mise à niveau 0
+t-ouverte : dpkg-dev 1.22.22, pas d'étape fakeroot
+OK   t-ouverte : lignes Remv ou mise à niveau (trois étapes) : 0
+dpkg-genbuildinfo (t-ouverte) : lignes sur la sortie d'erreur 0
+t-ouverte : clôture 158 paquets
+OK   L2-1 trixie : interfaces de l'espace : lo
+OK   trixie : lignes NO_PUBKEY ou « not signed » : 0
+verrou trixie hors chroot : 44
+OK   L2-3 (i) ouverte : lignes Inst égales au verrou hors chroot (Inst, attendu, différence) : 44 44 0
+OK   ouverte : clôture égale au .buildinfo (paquets, différence) : 158 0
+depot : 158 strophes
+t-fermee core : chaîne lue build-essential:native (Conf.pm, ligne 1246) ; passée à apt : build-essential (ResolverBase.pm, lignes 1388 à 1396)
+t-fermee core : lignes Inst 0 ; Remv ou mise à niveau 0
+t-fermee principale (debhelper-compat (= 13), nodejs) : lignes Inst 44 ; Remv ou mise à niveau 0
+t-fermee : dpkg-dev 1.22.22, pas d'étape fakeroot
+OK   t-fermee : lignes Remv ou mise à niveau (trois étapes) : 0
+dpkg-genbuildinfo (t-fermee) : lignes sur la sortie d'erreur 0
+t-fermee : clôture 158 paquets
+OK   L2-4 (i) fermée : lignes Inst égales au verrou hors chroot (Inst, différence) : 44 0
+OK   L2-5 (ii) fermée : clôture du dpkg-genbuildinfo du chroot égale au .buildinfo (paquets, différence) : 158 0
+## 3. tirage (vrai Zot, lecture anonyme)
+commande : DOCKER_CONFIG=~/.cache/supply-chain-poc/16/l2/anonyme SSL_CERT_FILE=<CA du PoC> crane blob $REG_HOTE/builds/builders/sbuild-debian12@sha256:1690067a504e…
+tiré en 2 s, 2026-12-07T21:08:50Z
+OK   L2-6 couche du chroot bookworm (sha256, octets) : 1690067a504e0f095c1c6e3ab8b1f3ae9111331d71c4baeb66d26dafdd7d155c 684636160
+OK   L2-6 chroot intérieur (sha256) : a63a4833d5654c2629be00789165ac5cf0be977a6e776d13e3a54b425cbc2761
+## 4. verrou bookworm
+OK   L2-8 chroot bookworm : paquets installés : 141
+OK   L2-8 chroot bookworm : (nom, version, arch) égaux à la liste (différence) : 0
+OK   L2-8 apt du chroot : 2.6.2
+OK   L2-8 dpkg-dev du chroot : 1.21.23
+OK   L2-8 dpkg-genbuildinfo du chroot : option --admindir : 1
+  sources.list | deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261105T000000Z bookworm main
+  sources.list | deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261207T000000Z bookworm-security main
+OK   L2-8 sources.list : deux lignes, main puis -security : 2 1 1
+b-ouverte core : chaîne lue build-essential:native (Conf.pm, ligne 1246) ; passée à apt : build-essential (ResolverBase.pm, lignes 1388 à 1396)
+b-ouverte core : lignes Inst 0 ; Remv ou mise à niveau 0
+b-ouverte principale (debhelper-compat (= 13), nodejs) : lignes Inst 41 ; Remv ou mise à niveau 0
+b-ouverte : dpkg-dev 1.21.23 antérieur à 1.22.12, étape fakeroot (Build.pm, lignes 2544 à 2564)
+b-ouverte fakeroot : chaîne lue fakeroot:native (Build.pm, ligne 2563) ; passée à apt : fakeroot (ResolverBase.pm, lignes 1388 à 1396)
+b-ouverte fakeroot : lignes Inst 2 ; Remv ou mise à niveau 0
+OK   b-ouverte : lignes Remv ou mise à niveau (trois étapes) : 0
+dpkg-genbuildinfo (b-ouverte) : lignes sur la sortie d'erreur 0
+b-ouverte : clôture 165 paquets
+OK   L2-1 bookworm : interfaces de l'espace : lo
+OK   bookworm : lignes NO_PUBKEY ou « not signed » : 0
+OK   bookworm : aucune source backports : 0
+OK   L2-9 core : lignes Inst : 0
+OK   L2-10 bookworm : étape fakeroot jouée : jouée
+principale : lignes Inst
+  | autoconf 2.71-3 all
+  | automake 1:1.16.5-1.3 all
+  | autopoint 0.21-12 all
+  | autotools-dev 20220109.1 all
+  | bsdextrautils 2.38.1-5+deb12u3 amd64
+  | debhelper 13.11.4 all
+  | dh-autoreconf 20 all
+  | dh-strip-nondeterminism 1.13.1-1 all
+  | dwz 0.15-1 amd64
+  | file 1:5.44-3 amd64
+  | gettext 0.21-12 amd64
+  | gettext-base 0.21-12 amd64
+  | groff-base 1.22.4-10 amd64
+  | intltool-debian 0.35.0+20060710.6 all
+  | libarchive-zip-perl 1.68-1 all
+  | libbrotli1 1.0.9-2+deb12u1 amd64
+  | libc-ares2 1.18.1-3 amd64
+  | libdebhelper-perl 13.11.4 all
+  | libelf1 0.188-2.1 amd64
+  | libfile-stripnondeterminism-perl 1.13.1-1 all
+  | libicu72 72.1-3+deb12u1 amd64
+  | libmagic-mgc 1:5.44-3 amd64
+  | libmagic1 1:5.44-3 amd64
+  | libnghttp2-14 1.52.0-1+deb12u3 amd64
+  | libnode108 18.20.4+dfsg-1~deb12u3 amd64
+  | libpipeline1 1.5.7-1 amd64
+  | libsub-override-perl 0.09-4 all
+  | libtool 2.4.7-7~deb12u1 all
+  | libuchardet0 0.0.7-1 amd64
+  | libuv1 1.44.2-1+deb12u1 amd64
+  | libxml2 2.9.14+dfsg-1.3~deb12u6 amd64
+  | m4 1.4.19-3 amd64
+  | man-db 2.11.2-2 amd64
+  | node-acorn 8.8.1+ds+~cs25.17.7-2 all
+  | node-busboy 1.6.0+~cs2.6.0-2 all
+  | node-cjs-module-lexer 1.2.2+dfsg-5 all
+  | node-undici 5.15.0+dfsg1+~cs20.10.9.3-1+deb12u4 all
+  | node-xtend 4.0.2-3 all
+  | nodejs 18.20.4+dfsg-1~deb12u3 amd64
+  | po-debconf 1.0.21+nmu1 all
+  | sensible-utils 0.0.17+nmu1 all
+OK   L2-9 nodejs et libnode108 (versions) : libnode108=18.20.4+dfsg-1~deb12u3 nodejs=18.20.4+dfsg-1~deb12u3
+F (fakeroot hors clôture) : fakeroot 1.31-1.2 libfakeroot 1.31-1.2
+OK   L2-10b F : fakeroot=1.31-1.2 libfakeroot=1.31-1.2
+OK   L2-10 F hors de la clôture (paquets de l'étape fakeroot dans la clôture) : 0
+OK   verrou candidat : une ligne par paquet : 167
+OK   L2-11 paquets exclus dans le verrou : 0
+OK   L2-12 lignes du verrou déjà dans le chroot égales à l'octet à la liste (lignes, différentes) : 124 0
+verrou candidat : 167 lignes (IBD 165, F 2), sous pool/updates/ 19, sha256 ca4c668df9e4b6c759c0c3f7be3cd7ef03ce40d222415043abb11960702c7ef6
+OK   L2-14 taille du verrou (extrapolation : de l'ordre de 160) : dans 150-175
+## 5. L2-13 boucle fermée bookworm
+depot : 167 strophes
+b-fermee core : chaîne lue build-essential:native (Conf.pm, ligne 1246) ; passée à apt : build-essential (ResolverBase.pm, lignes 1388 à 1396)
+b-fermee core : lignes Inst 0 ; Remv ou mise à niveau 0
+b-fermee principale (debhelper-compat (= 13), nodejs) : lignes Inst 41 ; Remv ou mise à niveau 0
+b-fermee : dpkg-dev 1.21.23 antérieur à 1.22.12, étape fakeroot (Build.pm, lignes 2544 à 2564)
+b-fermee fakeroot : chaîne lue fakeroot:native (Build.pm, ligne 2563) ; passée à apt : fakeroot (ResolverBase.pm, lignes 1388 à 1396)
+b-fermee fakeroot : lignes Inst 2 ; Remv ou mise à niveau 0
+OK   b-fermee : lignes Remv ou mise à niveau (trois étapes) : 0
+dpkg-genbuildinfo (b-fermee) : lignes sur la sortie d'erreur 0
+b-fermee : clôture 165 paquets
+OK   L2-13 fermée, core : lignes Inst égales à l'ouverte (différence) : 0
+OK   L2-13 fermée, principale : lignes Inst égales à l'ouverte (différence) : 0
+OK   L2-13 fermée, fakeroot : lignes Inst égales à l'ouverte (différence) : 0
+OK   L2-13 fermée : clôture égale à l'ouverte (différence) : 0
+OK   L2-13 fermée : verrou = clôture ∪ F (différence) : 0
+comparaison au verrou du passage 1 (retirées < , ajoutées >) :
+  > fakeroot 1.31-1.2
+  > libfakeroot 1.31-1.2
+  < libpseudo 1.9.0+git20220404+2b4b88eb5133-1
+  < libsqlite3-0 3.40.1-2+deb12u2
+  < pseudo 1.9.0+git20220404+2b4b88eb5133-1
+OK   L2-13b verrou face au passage 1 (lignes retirées, ajoutées, retirées hors F du passage 1) : 3 2 0
+## 6. écriture
+écrit : poc/bricks/16-matrice-complete/debian12/verrou-deb.txt, 167 lignes, sha256 ca4c668df9e4b6c759c0c3f7be3cd7ef03ce40d222415043abb11960702c7ef6
+# fin 2026-12-07T21:09:11Z : 53 OK, 0 KO, 0 écart(s), 0 arrêt(s)
+dossier de travail effacé : oui

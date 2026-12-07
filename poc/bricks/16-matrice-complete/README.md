@@ -230,14 +230,17 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
 
 « Lancer L2 (Reco.) » (20:51:47Z). [Prédictions et résultats](resultats/d12-l2-predictions.md) ; script [`d12-l2.sh`](d12-l2.sh) et outil [`d12-l2-outils.py`](d12-l2-outils.py). Sur l'hôte, réseau coupé, sans pod ; seule la couche du chroot bookworm a été lue dans le vrai Zot, en anonyme.
 
-- **51 contrôles OK, 1 écart** (21:01:19Z à 21:01:53Z).
+- **Deux passages.** Le premier : 51 contrôles OK, 1 écart (21:01:19Z à 21:01:53Z, journal [`-passage1`](resultats/d12-l2-passage1.log)). Le second (« Lancer le passage 2 », 21:06:16Z) : **53 OK, 0 écart** (21:08:34Z à 21:09:11Z).
 - **Méthode** : les étapes de sbuild (core, principale, fakeroot) sont rejouées par `apt-get -s` dans le chroot, puis la clôture est calculée par le `dpkg-genbuildinfo` du chroot lui-même (`--admindir`).
 - **Témoin trixie tenu** (sauf l'étape fakeroot, qu'il n'exerce pas) : 44 paquets installés et 158 déclarés, égaux au verrou et au `.buildinfo` de la 07d, sous les formes ouverte et fermée.
 - **Constat fakeroot** : le dpkg-dev du chroot bookworm (1.21.23) est antérieur à 1.22.12. sbuild y joue donc une étape fakeroot, absente sur trixie. Le critère de D devient : verrou = `Installed-Build-Depends` ∪ F.
 - **Écart** : apt satisfait `fakeroot:native` par `pseudo` (`Provides: fakeroot`), et non par `fakeroot`. F = {`pseudo`, `libpseudo`, `libsqlite3-0`}.
 - **F n'est pas établi** (relecture du conseiller après `76332bcc`) : en build natif, sbuild retire le qualificatif `:native` (`ResolverBase.pm`, lignes 1384 à 1396), ce que la simulation n'a pas fait. D ne peut pas trancher : au build, apt ne voit que la fermeture.
 - **Verrou candidat du passage 1** : [`debian12/verrou-deb-passage1.txt`](debian12/verrou-deb-passage1.txt), 168 lignes (clôture de 165, plus F de 3), `nodejs` 18 pris dans `-security`. Ce n'est pas encore l'entrée de P.
-- **Suite** : second passage des étapes core et fakeroot, avec les chaînes exactes de sbuild (nouveau tirage). `16/d12` et `16/j2/d12-gnupg` sont gardés jusque-là.
+- **Second passage** : core et fakeroot demandés sans le qualificatif, comme sbuild. apt choisit alors `fakeroot` et `libfakeroot` : F est établi en simulation ouverte. Mesuré sur deux passages aux entrées égales : avec `:native`, `pseudo` ; sans, `fakeroot`. Le mécanisme n'est pas lu.
+- **Verrou qui fait foi** : [`debian12/verrou-deb.txt`](debian12/verrou-deb.txt), 167 lignes (clôture de 165, plus F de 2), sha256 `ca4c668d…`. La boucle fermée tient. C'est l'entrée de P.
+- **Reste à juger à D** : que sbuild joue l'étape fakeroot avec cette chaîne, et que le `.buildinfo` déclare les 165 paquets de la clôture.
+- **Suite** : P (artefact de packaging bookworm et fermeture), puis D, Q et S. `16/d12` et `16/j2/d12-gnupg` sont gardés jusqu'à la fin de P.
 
 ## Santé de bookworm et de nodejs 18, relevé fait le 07/12/2026
 
