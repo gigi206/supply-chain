@@ -78,3 +78,4 @@
 16 agrandissement : grafana	2026-12-07T09:32:53Z	code 0, AG-8 et AG-9 tenues (ratio 0,4649 ; growpart 2 lignes, resize2fs 1 ligne, sous session-N.scope)
 16 agrandissement : vérification complétée	2026-12-07T09:35:30Z	après la relecture du conseiller (après 709f9438) : aucun autre attendu de 30G (historique de la 05 seulement) ; note de marge mesurée dans p1-marge-0712.md ; écart : table GPT au journal
 16 Debian 12 : prédictions du relevé de bookworm	2026-12-07T09:46:43Z	à sec ; un hôte (snapshot.debian.org), 4 fichiers, 8 requêtes au plus ; R1-R12 ; critère du Go de Debian écrit avant la lecture
+16 Debian 12 : prédictions retouchées	2026-12-07T09:48:54Z	après la relecture du conseiller (après ade5ca58) : main au 05/11, rétroportages au 07/12 ; plan de sortie au lieu d option ; 1.27 bornée ; délais 30 et 300 s ; retouches non relues
