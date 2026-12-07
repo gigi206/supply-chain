@@ -206,7 +206,7 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
   - `sources.list` à deux lignes ;
   - manifeste `5b257f00…`.
 - **Écart** : un seul, de mesure (T-13). Mon motif comptait aussi le texte cité des crochets ; aucun avertissement n'a été émis.
-- **Suite** : envoi 2, signature des deux copies et de la pipeline, puis bundles sous `16-d12` dans le vrai Zot. Prédictions d'abord.
+- **Suite** : envoi 2, signature des deux copies et de la pipeline, puis bundles sous `16-d12` dans le vrai Zot. **Prédictions écrites à sec** le 07/12 ([`resultats/d12-t2-predictions.md`](resultats/d12-t2-predictions.md)), avec la copie non signée de la pipeline ([`debian12/pipelines/builder-sbuild.yaml`](debian12/pipelines/builder-sbuild.yaml)) : dry-run serveur, trois signatures, six poussées, à l'accord.
 
 ## Santé de bookworm et de nodejs 18, relevé fait le 07/12/2026
 

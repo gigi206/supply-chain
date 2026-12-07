@@ -131,6 +131,8 @@ Ce banc rejoue le script entier de `construire-builder` : **il fait presque B**,
 
 Comme C2-14 à C2-18 et C3 : signatures neuves, refus d'une copie altérée, contenu signé égal au rendu, deux poussées dans le Zot jetable au même digest, puis le vrai Zot sous `16-d12`. Ces digests ne sont pas calculables avant la signature.
 
+**Additif du 07/12** : les prédictions de l'envoi 2 sont écrites dans [`d12-t2-predictions.md`](d12-t2-predictions.md).
+
 ## Variantes de l'envoi 1 (pour la question)
 
 Les chiffres de T-9 et T-12 valent **sous réserve de T-4** : si apt nomme `-security` pour une version égale dans l'arbre unique, la liste est réécrite et T s'arrête avant le banc pour la consigner. Le choix ci-dessous n'en dépend pas.
