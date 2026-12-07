@@ -262,3 +262,53 @@ Les mesures se font sur le banc, avec les canaris seuls (`canari-login-7f3a`, `c
   CI qui les pose pour la façade.
 - **Variante (a')** : les mêmes noms et le même fichier, mais lus **seulement sur option explicite** de `closure fetch`
   (par exemple `--proxies-hermeto`). Sans l'option, rien n'est lu, comme aujourd'hui.
+
+## Décision du propriétaire (relevé `date -u` juste après la réponse : 2026-12-07T21:54:39Z)
+
+- **Q1 : « (a') Sur option »**.
+  - `closure fetch` lit les noms de la façade (`HERMETO_<TYPE>__PROXY_URL`, `__PROXY_LOGIN`, `__PROXY_PASSWORD`, et le
+    fichier de réglages au format de Hermeto) **seulement sur option explicite**. Sans l'option, rien n'est lu, comme
+    aujourd'hui.
+  - Le nom exact de l'option sera fixé à la conception du code.
+  - Les règles, les marques SBOM et les identifiants passent par le code commun avec la façade.
+
+## Prédictions détaillées des mesures MG et MY (écrites avant les scripts et avant tout lancement)
+
+- **Reclassement de MC1 et MC2** : elles mesurent le client de closure, qui n'envoie encore aucun en-tête. Elles deviennent
+  des témoins après le code (section 5).
+- **Communs aux mesures** :
+  - canaris seuls : login `canari-login-7f3a`, mot de passe `canari-mdp-91bd`, mot de passe faux `canari-faux-2c5e` ;
+  - « juste » veut dire `Basic base64(login:mdp)` octet pour octet ;
+  - les journaux des serveurs de banc notent la présence de l'en-tête (« juste », « fausse » ou « sans »), jamais sa
+    valeur.
+- **MG (`banc/mandataires_go.sh`)** :
+  - go 1.27.3, `go mod download -json` dans une copie de go-yq ;
+  - environnement de `goEnv` (`gomod.go`:392-403), sauf `GOAUTH` et `NETRC` ;
+  - `GOPROXY` = captures du vrai Nexus servies par `mandataire_banc.py` en mode copie, sous `unshare -rn`, avec l'option
+    `--exige-auth` ajoutée au banc ;
+  - cas :
+    - MG1 (`GOAUTH=netrc`) : code 0, toutes les demandes « juste », aucune 401 ;
+    - MG2 : la première ligne du journal est « juste » ;
+    - MG1b (`GOAUTH=off`) : code non nul, que des « sans » ;
+    - MG1c (mot de passe faux) : code non nul, que des « fausse » ;
+    - MG1d (mot de passe `canari#"\é-91bd`) : code 0, toutes « juste » ;
+    - MG3a : redirection d'un zip vers `https://127.0.0.1:18444/…` (même nom d'hôte, autre port), second serveur exigeant
+      l'en-tête. Prédiction : l'en-tête est recopié, « juste », code 0 ;
+    - MG3b : la même redirection vers `https://127.0.0.2:18443/…`. Prédiction : « sans », 401, code non nul ;
+    - MG4 (`strace -f -v -e trace=execve`) : ni le login ni le mot de passe dans les arguments ou l'environnement d'un
+      processus. Seul le chemin de `NETRC` paraît.
+- **MY (`banc/mandataires_yarn.sh`)** :
+  - yarn 4.18.0, copie de Traefik webui, réglages de `runYarn` comme `yarn_registre.sh` ;
+  - `registre_tls.py --exige-auth` sur `127.0.0.1:18481` ;
+  - cas :
+    - MY0 (sans identifiant) : code non nul, que des 401 « sans » ;
+    - MY1 (`npmAlwaysAuth` et `npmAuthIdent` en clair au premier niveau) : code 0, toutes « juste », 622 zips ;
+    - MY1b (identifiant sous `npmRegistries["//127.0.0.1:18481"]`, sans rien au premier niveau) : code 0, toutes « juste » ;
+    - MY2a (`npmAuthIdent` en base64) : code 0, toutes « juste » ;
+    - MY2b (en clair, mot de passe `canari${HOME}#"\é`) : (N). Prédiction : « fausse » si yarn développe `${HOME}` ;
+    - MY2c (le même mot de passe, en base64) : code 0, toutes « juste » ;
+    - MY3a : redirection de react-icons vers `127.0.0.1:18482` (autre port), second registre exigeant l'en-tête : (N), à
+      relever ;
+    - MY3b : la même vers `127.0.0.2:18481` (autre hôte) : (N). Prédiction faible : « sans » ;
+    - MY4 (mot de passe faux, `strace -f -v -e trace=execve`) : code non nul. Le login et le mot de passe n'apparaissent ni
+      dans la sortie de yarn ni dans les arguments ou l'environnement des processus. MY1 est relu de la même façon.
