@@ -175,12 +175,12 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   « Télémétrie coupée » vaut donc pour les deux appels. Voir [verdicts-gomod-binaire.md](verdicts-gomod-binaire.md). Correction
   **validée** (« Je valide », relevé 2026-12-07T11:03:45Z).
 
-## yarn 2+ par le vrai registre (2026-12-07, à valider)
+## yarn 2+ par le vrai registre (2026-12-07, validé : « Je valide », 2026-12-07T14:14:25Z)
 
 - **Décisions** : D2 « Vrai registre » (06/12), DY1 « Comme gomod », DY2 « Complément », choix de session validés, portes du
   cœur « Refuser » (07/12). Détail : [cadrage-yarn-registre.md](cadrage-yarn-registre.md) et
   [verdicts-yarn-registre.md](verdicts-yarn-registre.md), rejeux 28 et 29 (`860dccba`).
-- **En vigueur si validé** :
+- **En vigueur** :
   - le vrai yarn télécharge yarn 2+, dans `closure fetch` comme dans la façade, depuis le mandataire du type ou
     `https://registry.yarnpkg.com` ;
   - fermeture en `deps/yarn/cache`, chaque zip contrôlé contre `yarn.lock`, ou contre le complément et le contenu de l'archive

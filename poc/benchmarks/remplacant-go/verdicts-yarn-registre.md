@@ -126,4 +126,5 @@ Toutes les lignes du rejeu 28 sont tenues de nouveau. Lignes changées face au r
 
 ## Validation
 
-En attente du propriétaire.
+Réponse « Je valide » (relevé `date -u` juste après la réponse : 2026-12-07T14:14:25Z) à une question qui nommait aussi la perte de
+licence des 42 paquets et le défaut des parents, avec sa correction en deux temps. Le chapitre est clos.

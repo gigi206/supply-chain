@@ -550,4 +550,4 @@ avant le refus, greffons chargés), et, quand la sortie est dans les sources, ce
 par un nom fixe ne tenait pas (YP5, YP6). En vigueur depuis le rejeu 29 (`860dccba`) : `YARN_RC_FILENAME` tiré au hasard à
 chaque lancement, `YARN_IGNORE_PATH`, `COREPACK_ENV_FILE=0` et `injectEnvironmentFiles` vide.
 
-Statut inchangé : **Proposé**. Chapitre à valider.
+Chapitre validé par le propriétaire (« Je valide », relevé 2026-12-07T14:14:25Z). Statut inchangé : **Proposé**.
