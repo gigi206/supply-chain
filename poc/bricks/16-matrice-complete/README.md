@@ -136,3 +136,19 @@ Sur le « continue » du propriétaire (2026-12-07T08:08:23Z), qui ne vaut que l
 **Inventaire complet à HEAD** (`d12-inventaire.py`, retouché après relecture) : les règles de la porte, la 09 et la 20 prennent pour clé les **noms** des tâches et des dépôts, pas la suite. Garder ces noms n'est pas exclu par ces clés, mais la cohabitation avec la chaîne trixie n'est pas lue (dépôt apt de la 09, même version sous les mêmes dépôts, `verifier_deb.py`, attendus de la 20). De nouveaux noms toucheraient la porte, qui reste hors de cette brique. Écart : 4 fichiers hors de `poc/bricks` sont tombés HORS CLASSE ; ils ont été lus après coup. Envoi 1 (question 08:28:40Z, réponses 08:33:07Z) : disque « **Agrandir (Reco.)** » (le choix seul ; taille et action sur la VM en accord nommé à part), cible « **Debian 12 (Reco.)** » (préparation à sec ; graine `627a3614` pour amorce). La rétention de Loki n'est posée que si le disque est refusé ; sinon D13 (a), soit 30 jours, reste en vigueur. Sans la 16, l'alerte du disque peut être franchie dès environ 8,7 jours après le 06/12, ou jamais selon le palier de Grype (extrapolation). Rien n'est lancé sur le cluster.
 
 **Temps de la 16, hors chantier d'auto-amorçage** : borne haute de **6 h 32 min 5 s**, pauses comprises. Elle couvre deux plages : du 04/12 à 22:00:45Z (réponse d'ouverture) au commit `bd8160ce` (23:33:35Z), puis du 05/12 à 09:05:28Z (« Continue », journal de la session) au commit `b5c471c4` (14:04:43Z). Le temps de ce jour s'y ajoute (lignes du [chrono](resultats/chrono.tsv)). C'est loin de l'estimation de 4 pw et du seuil de 8 pw. Le chantier d'auto-amorçage (6 h 7 min 28 s) a son propre budget.
+
+## Agrandissement du disque de `sc-stockage`, fait le 07/12/2026
+
+Le propriétaire a répondu « **Lancer, 40G (Reco.) »** et « **vm.sh aussi (Reco.)** » à 09:22:41Z. L'accord a été préparé à sec, avec ses prédictions et ses tolérances : [`ag-predictions.md`](resultats/ag-predictions.md). Le script [`ag-agrandir.sh`](ag-agrandir.sh) a été relu par le conseiller et retouché avant tout lancement.
+
+**Passage à chaud, de 09:27:40Z à 09:27:48Z, code 0 à chaque étape. Rien n'a été arrêté.**
+
+- **AG-1 à AG-9 tenues** (AG-8 et AG-9 lues dans Grafana à 09:32:53Z : ratio 0,4649 dans Prometheus, lignes de `growpart` et `resize2fs` dans Loki ; le geste `virsh` de l'hôte n'y laisse aucune trace) :
+  - `/` passe de 30 032 à 40 110 Mio ;
+  - le ratio d'occupation passe de 0,6208 à 0,4649 ;
+  - la marge sous l'alerte passe de 5,64 à 14,09 Go ;
+  - les services et les dépôts de Zot sont inchangés ;
+  - l'allocation sur l'hôte n'a pas bougé (+3,6 Mo).
+- **Prix sur l'hôte** : surengagement de 10,1 Go au pire, sur un `/` d'hôte que rien ne surveille.
+- **`vm.sh`** crée désormais `sc-stockage` à 40G. L'ADR 0001 (ligne 120) est mis à jour.
+

@@ -151,3 +151,47 @@ Un seul envoi, deux questions.
 
    Chaque option nomme son surengagement de l'hôte au pire, et rappelle que **l'hôte n'est pas surveillé**.
 2. **`vm.sh`** à la même taille, ou non.
+
+## Résultats (07/12/2026)
+
+**Accord** : question à 2026-12-07T08:48:02Z, réponses « **Lancer, 40G (Reco.)** » et « **vm.sh aussi (Reco.)** » à 09:22:41Z (heures du journal de la session).
+
+**Script** :
+
+- [`ag-agrandir.sh`](../ag-agrandir.sh), écrit après l'accord (`76b28fbf`) ;
+- relu par le conseiller, qui y a relevé six défauts, dont le code de `resize2fs` masqué par `date` ;
+- retouché avant tout lancement (`ab7f936f`), avec les tolérances inscrites plus haut. Ces retouches n'ont pas été relues.
+
+**Passage** :
+
+| Étape | Heure | Code | Journal |
+|---|---|---|---|
+| `avant` | 2026-12-07T09:27:40Z | 0, conditions 8 sur 8 | [`ag-avant.log`](ag-avant.log) |
+| `agrandir` | 09:27:44Z à 09:27:45Z (`blockresize` à 09:27:44Z) | 0 | [`ag-agrandir.log`](ag-agrandir.log) |
+| `apres` | 09:27:48Z | 0, 0 écart | [`ag-apres.log`](ag-apres.log) |
+| `grafana` | 09:32:53Z (5 min après, délai d'ingestion) | 0, 0 écart | [`ag-grafana.log`](ag-grafana.log) |
+
+Rien n'a été arrêté ni redémarré.
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| AG-1 | capacité 42 949 672 960 octets, contrôlée juste après `blockresize` puis dans `apres` | **tenue** |
+| AG-2 | passage à sec : « CHANGE: partition=1 … new: size=83623903 », code 0 ; réel : « CHANGED: partition=1 », code 0 | **tenue** |
+| AG-3 | `resize2fs 1.47.2` : « on-line resizing required », 10 452 987 blocs de 4k, code 0 | **tenue** |
+| AG-4 | `/` : 31 491 104 768 → 42 058 584 064 octets, soit **40 110 Mio** | **tenue** |
+| AG-5 | utilisé : 19 551 535 104 → 19 554 906 112 octets ; ratio 0,4649 dans les deux calculs (contre 0,6208 avant) | **tenue** |
+| AG-6 | 23 services actifs, mêmes listes avant et après ; 162 dépôts dans Zot avant et après | **tenue** |
+| AG-7 | allocation du volume sur l'hôte : +3 559 424 octets (20 285 472 768 → 20 289 032 192) | **tenue** |
+| AG-8 | Grafana à 09:32:53Z ([`ag-grafana.log`](ag-grafana.log)) : `disque_utilise_ratio{point="/"}` instantané 0,4649, égal à l'attendu ; maximum sur 3 h 0,6238 | **tenue** |
+| AG-9 | Loki, journal de `sc-stockage`, 3 h : 2 lignes avec `growpart` (`session-71.scope`, `session-72.scope` : passage à sec et passage réel), 1 avec `resize2fs` (`session-73.scope`). Les lignes `sudo` sont rangées sous l'unité de session, comme le conseiller l'avait relevé | **tenue** |
+| AG-10 | le geste `virsh blockresize` de l'hôte n'apparaît dans aucune source de Grafana (l'hôte n'est pas collecté) ; il n'est consigné que par `ag-agrandir.log` | **limite constatée** (non cherchée dans Grafana au-delà de la 19b) |
+
+**Hôte** : 40 675 508 224 octets libres avant, 40 671 551 488 après.
+
+**Marge** :
+
+- sous l'alerte à 0,8 : 0,8 × 42 058 584 064 − 19 554 906 112 = **14,09 Go**, contre 5,64 Go juste avant le geste ;
+- surengagement de l'hôte au pire : environ 10,1 Go, comme prévu. Le `/` de l'hôte reste non surveillé.
+
+**`vm.sh`** : `TAILLE[sc-stockage]=40G` (ligne 25), avec un commentaire daté, dans le commit qui consigne ce passage. L'ADR 0001 (ligne 120) est mis à jour en place. Aucun autre attendu de 30G dans `poc/` ni dans `docs/`, hors historique.
+

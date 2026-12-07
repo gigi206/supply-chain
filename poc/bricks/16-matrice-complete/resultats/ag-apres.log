@@ -1,0 +1,57 @@
+# ag-agrandir.sh apres, 2026-12-07T09:27:48Z, HEAD ab7f936f
+accord recopié : « Lancer, 40G (Reco.) », « vm.sh aussi (Reco.) » (réponses 2026-12-07T09:22:41Z)
+hote_date 2026-12-07T09:27:48Z
+etat running
+capacite 42949672960
+hote_libre 40671551488
+volume_alloue 20289032192
+vm_date 2026-12-07T09:27:48Z
+sudo ok
+part vda1 262144 83623903
+part vda14 2048 6144
+part vda15 8192 253952
+lsblk vda     42949672960 disk
+lsblk |-vda1  42815438336 part
+lsblk |-vda14     3145728 part
+lsblk `-vda15   130023424 part
+racine /dev/vda1 ext4
+df 42058584064 19554906112 20743512064
+outil growpart present
+outil resize2fs present
+service alertmanager.service
+service alloy.service
+service dbus.service
+service fichiers-metriques.service
+service forgejo.service
+service getty@tty1.service
+service grafana.service
+service loki.service
+service polkit.service
+service prometheus.service
+service recepteur-alertes.service
+service rke2-agent.service
+service serial-getty@ttyS0.service
+service ssh.service
+service systemd-journald.service
+service systemd-logind.service
+service systemd-networkd.service
+service systemd-resolved.service
+service systemd-timesyncd.service
+service systemd-udevd.service
+service unattended-upgrades.service
+service user@1000.service
+service zot.service
+minuteur active
+zot_depots 162
+## verdicts
+OK   AG-1 capacité = 42949672960
+taille de / : 31491104768 → 42058584064 octets ; utilisé : 19551535104 → 19554906112
+OK   AG-4 taille de / entre 40 000 et 40 200 Mio (40110 Mio)
+OK   AG-5 utilisé avant et après à moins de 0,5 Go
+AG-5 ratio : utilisé d'avant / taille d'après = 0.4649 ; utilisé d'après / taille d'après = 0.4649
+OK   AG-5 les deux ratios à 0,01 près
+OK   AG-6 services actifs égaux et non vides (23 après)
+OK   AG-6 dépôts de Zot égaux et non nuls (162 → 162)
+OK   AG-7 allocation du volume : +3559424 octets, moins de 0,1 Go
+écarts : 0
+# code 0

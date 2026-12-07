@@ -1,0 +1,56 @@
+# ag-agrandir.sh avant, 2026-12-07T09:27:40Z, HEAD ab7f936f
+accord recopié : « Lancer, 40G (Reco.) », « vm.sh aussi (Reco.) » (réponses 2026-12-07T09:22:41Z)
+hote_date 2026-12-07T09:27:40Z
+etat running
+capacite 32212254720
+hote_libre 40675508224
+volume_alloue 20285472768
+vm_date 2026-12-07T09:27:40Z
+sudo ok
+part vda1 262144 62652383
+part vda14 2048 6144
+part vda15 8192 253952
+lsblk vda     32212254720 disk
+lsblk |-vda1  32078020096 part
+lsblk |-vda14     3145728 part
+lsblk `-vda15   130023424 part
+racine /dev/vda1 ext4
+df 31491104768 19551535104 10608885760
+outil growpart present
+outil resize2fs present
+service alertmanager.service
+service alloy.service
+service dbus.service
+service fichiers-metriques.service
+service forgejo.service
+service getty@tty1.service
+service grafana.service
+service loki.service
+service polkit.service
+service prometheus.service
+service recepteur-alertes.service
+service rke2-agent.service
+service serial-getty@ttyS0.service
+service ssh.service
+service systemd-journald.service
+service systemd-logind.service
+service systemd-networkd.service
+service systemd-resolved.service
+service systemd-timesyncd.service
+service systemd-udevd.service
+service unattended-upgrades.service
+service user@1000.service
+service zot.service
+minuteur active
+zot_depots 162
+## conditions
+OK   VM en marche
+OK   capacité de vda = 32212254720
+OK   racine /dev/vda1 en ext4
+OK   dernière partition (début + taille le plus grand) = vda1
+OK   growpart présent
+OK   resize2fs présent
+OK   sudo -n accepté
+OK   hôte : au moins 13300000000 octets libres
+conditions en écart : 0
+# code 0

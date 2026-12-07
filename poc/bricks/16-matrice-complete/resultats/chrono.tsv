@@ -71,3 +71,8 @@
 16 agrandissement : prédictions retouchées	2026-12-07T08:47:51Z	après la relecture du conseiller (après 009eb75c) : début des partitions lu dans sysfs, growpart --dry-run après blockresize, états intermédiaires, Loki sans filtre unite, 50G en option, vol-info retiré, aucun autre attendu de 30G
 16 agrandissement : accord du propriétaire	2026-12-07T09:22:41Z	« Lancer, 40G (Reco.) » et « vm.sh aussi (Reco.) » (question 08:48:02Z), heure du résultat dans le journal de la session
 16 agrandissement : script écrit	2026-12-07T09:24:09Z	ag-agrandir.sh après l'accord, commité avant relecture et lancement
+16 agrandissement : script retouché	2026-12-07T09:27:37Z	après la relecture du conseiller (après 76b28fbf), heure du commit ab7f936f
+16 agrandissement : avant	2026-12-07T09:27:40Z	code 0, conditions 8/8
+16 agrandissement : agrandir	2026-12-07T09:27:44Z	jusqu'à 09:27:45Z, code 0 ; 30G → 40G à chaud
+16 agrandissement : apres	2026-12-07T09:27:48Z	code 0, AG-1 à AG-7 tenues
+16 agrandissement : grafana	2026-12-07T09:32:53Z	code 0, AG-8 et AG-9 tenues (ratio 0,4649 ; growpart 2 lignes, resize2fs 1 ligne, sous session-N.scope)

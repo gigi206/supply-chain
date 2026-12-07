@@ -1,0 +1,14 @@
+# ag-agrandir.sh grafana, 2026-12-07T09:32:53Z, HEAD ab7f936f
+accord recopié : « Lancer, 40G (Reco.) », « vm.sh aussi (Reco.) » (réponses 2026-12-07T09:22:41Z)
+Prometheus : instantané 0.4649 ; maximum sur 3 h 0.6238 ; attendu (utilisé / taille d'après) 0.4649
+OK   AG-8 instantané à 0,01 près de l'attendu
+OK   AG-8 le maximum sur 3 h dépasse l'instantané d'au moins 0,1
+Loki, growpart, par unité :
+session-71.scope 1
+session-72.scope 1
+OK   AG-9 au moins une ligne contenant growpart (2)
+Loki, resize2fs, par unité :
+session-73.scope 1
+OK   AG-9 au moins une ligne contenant resize2fs (1)
+écarts : 0
+# code 0

@@ -1,0 +1,54 @@
+# ag-agrandir.sh agrandir, 2026-12-07T09:27:44Z, HEAD ab7f936f
+accord recopié : « Lancer, 40G (Reco.) », « vm.sh aussi (Reco.) » (réponses 2026-12-07T09:22:41Z)
+OK   VM en marche
+OK   capacité de vda = 32212254720
+OK   racine /dev/vda1 en ext4
+OK   dernière partition (début + taille le plus grand) = vda1
+OK   growpart présent
+OK   resize2fs présent
+OK   sudo -n accepté
+OK   hôte : au moins 13300000000 octets libres
+conditions en écart : 0
+## blockresize (2026-12-07T09:27:44Z)
+Block device 'vda' is resized
+blockresize : rc 0
+capacité après : 42949672960
+OK   AG-1 capacité = 42949672960
+## growpart à sec
+CHANGE: partition=1 start=262144 old: size=62652383 end=62914526 new: size=83623903 end=83886046
+# === old sfdisk -d ===
+label: gpt
+label-id: B3AD02B6-50C7-43BD-9766-46E352725A0F
+device: /dev/vda
+unit: sectors
+first-lba: 2048
+sector-size: 512
+
+/dev/vda1 : start=      262144, size=    62652383, type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, uuid=FFDC98F7-0BFB-4C53-A3D2-05081BE29BA1
+/dev/vda14 : start=        2048, size=        6144, type=21686148-6449-6E6F-744E-656564454649, uuid=A5739D5D-7ADB-41C9-984D-4FAD93B9AD8C
+/dev/vda15 : start=        8192, size=      253952, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=71C1DD74-8BD7-4FAF-937E-803B13593BF9
+# === new sfdisk -d ===
+label: gpt
+label-id: B3AD02B6-50C7-43BD-9766-46E352725A0F
+device: /dev/vda
+unit: sectors
+first-lba: 2048
+sector-size: 512
+
+/dev/vda1 : start=      262144, size=    83623903, type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, uuid=FFDC98F7-0BFB-4C53-A3D2-05081BE29BA1
+/dev/vda14 : start=        2048, size=        6144, type=21686148-6449-6E6F-744E-656564454649, uuid=A5739D5D-7ADB-41C9-984D-4FAD93B9AD8C
+/dev/vda15 : start=        8192, size=      253952, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=71C1DD74-8BD7-4FAF-937E-803B13593BF9
+growpart --dry-run : rc 0
+## growpart
+CHANGED: partition=1 start=262144 old: size=62652383 end=62914526 new: size=83623903 end=83886046
+growpart : rc 0
+## resize2fs
+resize2fs 1.47.2 (1-Jan-2025)
+Filesystem at /dev/vda1 is mounted on /; on-line resizing required
+old_desc_blocks = 4, new_desc_blocks = 5
+The filesystem on /dev/vda1 is now 10452987 (4k) blocks long.
+
+vm_date 2026-12-07T09:27:45Z
+resize2fs : rc 0
+## fin agrandir (2026-12-07T09:27:45Z)
+# code 0
