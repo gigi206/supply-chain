@@ -172,3 +172,7 @@ Le script sera écrit après l'accord, commité, relu par le conseiller, recommi
 
 - **Écart** : la copie de la pipeline a été écrite et commitée avec ces prédictions (`b1ab25d8`), avant tout accord. Les copies de T l'avaient été après l'accord de l'envoi 1. Mon annonce ne parlait que de prédictions. Elle n'a aucun effet hors du dépôt.
 - **Relecture** : le conseiller a relu ces prédictions après `b1ab25d8`. Ses retouches sont faites ici : nom de la pipeline, digests lus dans les journaux de C2 et C3, comparaison stricte relevée sans compter, arrêt avant la poussée qui suit toute mesure en écart, local avant le cluster, traçabilité du dry-run, arrêt entre les poussées, prix d'un défaut vu à B. **Elles ne sont pas relues.**
+
+## Accord
+
+Question posée le 07/12 à 17:07:03Z ; réponse « **Tout lancer (Reco.)** », 2026-12-07T17:43:07Z (heures lues dans le journal de la session). Le script [`d12-t2.sh`](../d12-t2.sh) est écrit après l'accord, commité, puis relu par le conseiller avant tout lancement.
