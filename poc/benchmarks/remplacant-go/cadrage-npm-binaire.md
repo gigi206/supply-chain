@@ -1349,3 +1349,21 @@ travail s'écrit `<tmp>` (`npmOutput`, témoin unitaire). Au passage 2, `closure
 avalée par la chaîne Python qui faisait la retouche. La vérification `bash -n` a bien signalé l'erreur, mais le commit
 était enchaîné sans condition sur elle. C'est corrigé au commit suivant, `bash -n` passe. À retenir : enchaîner le commit
 sur le code de `bash -n`.
+
+## Prédictions du rejeu 30 (écrites à 2026-12-07T20:09:26Z, avant lancement)
+
+`temoins.py` est adapté (deux témoins npm rejugés, docstring). Il est essayé hors rejeu sur le binaire courant : tous
+tenus (`resultats/npm-temoins-py-essai.txt`).
+
+| Partie du rejeu | Prédiction |
+|---|---|
+| tests go | 17 paquets ok |
+| `diff_fermetures.py` | 43 cas égaux sur 43, dont les 5 cas npm téléchargés par npm |
+| `temoins.py` | tous tenus. « archive npm modifiée » : l'oracle refuse, closure ne refuse rien. « integrity modifiée » : les deux refusent, et le refus de l'oracle est inclus dans celui de closure |
+| `temoins_suite.py` | inchangé (N-npm-1 refusé des deux côtés ; E tgz-npm : `EINTEGRITY` à la construction) |
+| `konflux_e2e.sh` (sample-app, web en npm) | prefetch et construction en code 0, les deux formats |
+| `konflux_temoins.sh` | tous OK ; `proxy-identifiant` refusé par « Proxy password must be set » |
+| `konflux_mandataire.sh`, cas npm (NB-X) | mesure en code 0 sous `unshare -rn`, archives servies par les captures du vrai Nexus ; X1 base = mesure hors marque. **N** : npm peut demander d'autres chemins que ceux capturés (noms à portée, en-têtes). Si c'est le cas, une recapture Nexus est nécessaire, et l'écart sera nommé. Le témoin `url-sources` reste refusé, mais par « URL not https on port 443 » (port du banc) au lieu de la liste d'hôtes |
+| `c2_backends.sh` | même annotation qu'au rejeu 29, la façade ayant le node du banc |
+| `npm_temoins.sh` | T1 à T8 conformes, comme hors rejeu |
+| reste | identique au rejeu 29 |

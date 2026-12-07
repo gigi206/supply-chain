@@ -9,6 +9,11 @@ les trois témoins gomod servis par le cache ne visent plus closure. Attendu pou
 télécharge les vrais fichiers), aucun fichier altéré sous deps/. Témoin « go.sum modifié dans les sources » : les deux refusent, et
 le refus de closure nomme le module (nom@version) refusé par l'oracle. Les témoins propres à closure sont dans gomod_temoins.sh.
 
+Chapitre npm par le vrai npm (cadrage-npm-binaire.md, 07/12/2026 : le cache n'est plus lu pour les package-locks, et un refus vaut
+pour tout le paquet) : « archive npm modifiée » servie par le cache ne vise plus closure (l'oracle refuse, closure ne refuse rien,
+aucun fichier altéré sous deps/) ; « integrity npm modifiée dans le verrou » : les deux refusent, et les PURL refusées par l'oracle
+sont parmi celles de closure (le paquet entier). Les témoins propres à closure sont dans npm_temoins.sh.
+
 Usage : python3 -I temoins.py <binaire closure> <sources de sample-app> <fermeture saine> <dossier de travail> <journal>
 """
 import hashlib
@@ -134,17 +139,19 @@ if __name__ == "__main__":
     temoin("go-sum-modifie-dans-les-sources", alterer_src=go_sum)
     temoin("integrite-npm-modifiee-dans-le-verrou", alterer_src=integrite)
 
-    CACHE_GO = {"zip-go-octet-change", "zip-go-valide-mais-modifie", "go-mod-modifie"}
+    CACHE_GO = {"zip-go-octet-change", "zip-go-valide-mais-modifie", "go-mod-modifie", "archive-npm-modifiee"}
     lignes, ok_tous = [], True
     for nom, cache, src, alteres in temoins:
         ro = lancer(binaire, cache, src, travail / f"oracle-{nom}", "oracle")
         rg = lancer(binaire, cache, src, travail / f"go-{nom}", "go")
         propre = not (alteres & ro[2]) and not (alteres & rg[2])
-        if nom in CACHE_GO:  # gomod ne lit plus le cache : seul l'oracle refuse
+        if nom in CACHE_GO:  # gomod et les package-locks ne lisent plus le cache : seul l'oracle refuse
             ok = ro[0] != 0 and rg[0] == 0 and rg[1] == [] and propre
         elif nom == "go-sum-modifie-dans-les-sources":  # go refuse ; le refus de closure nomme le module de l'oracle
             noms = [urllib.parse.unquote(x.split("?")[0].removeprefix("pkg:golang/")) for x in ro[1]]
             ok = ro[0] != 0 and rg[0] != 0 and bool(noms) and all(any(n in r for r in rg[4]) for n in noms) and propre
+        elif nom == "integrite-npm-modifiee-dans-le-verrou":  # npm refuse tout le paquet : les refus de l'oracle en font partie
+            ok = ro[0] != 0 and rg[0] != 0 and bool(ro[1]) and set(ro[1]) <= set(rg[1]) and propre
         else:
             ok = ro[0] == rg[0] and ro[1] == rg[1] and propre and ro[0] != 0 and rg[0] != 0
         ok_tous &= ok
