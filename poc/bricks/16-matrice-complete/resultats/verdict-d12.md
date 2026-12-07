@@ -56,3 +56,38 @@ Critères lus dans le doc 04, lignes 9 à 16. Une distribution n'est pas un dép
 | Sans entrée | Comme trixie aujourd'hui : aucune entrée pour la distribution, §1 ligne 24 (processus de sécurité de la distro). Le support régulier terminé n'est alors écrit nulle part au doc 04 |
 | Sain | Les critères non établis (contributeurs, Scorecard) et le support régulier terminé sont admis |
 | Risqué | Interdit : la cible Debian 12 est à revoir (plan de sortie appliqué) |
+
+## Question 2 : le chroot bookworm lit-il `bookworm-security` ? (préparée à sec, 07/12/2026)
+
+Posée seule, avant le verdict de nodejs 18, dont le texte en dépend. Relecture du conseiller après `a7413c44` : forme en deux envois, recommandation « Ajouter » validée **sous condition** que les lectures ci-dessous ne demandent ni la porte, ni un changement de politique, ni une tâche trixie. Ces lectures ne sont pas relues.
+
+**Constat** :
+- Sans `-security`, le chroot reste à l'état du 11/07/2026, quel que soit l'instantané choisi.
+- 18 des 141 paquets du chroot ont une correction dans `-security`, dont `libssl3`, `zlib1g`, `xz-utils`, `perl` et `apt`.
+- Ces paquets font partie de l'environnement de build. Leur entrée dans le produit n'est pas mesurée.
+
+**Lectures du prix** (dépôt seulement) :
+
+| Point | Lu | Effet |
+|---|---|---|
+| `Valid-Until` | `-security` en porte un (13/12/2026), `main` non. Le motif des 06 et 07d est `deb [check-valid-until=no] …` ([`construire-builder.signee.yaml`](../../06-deb-sbuild/builder/construire-builder.signee.yaml), lignes 97 et 98) ; `prefetch-deb` télécharge par sha256, sans lire `Valid-Until` | un instantané épinglé reste utilisable après le 13/12 |
+| Porte | `porte.rego` juge les fermetures par nom de tâche et nom de résultat (lignes 123, 124, 186, 187) ; le résultat `INSTANTANE_ARTIFACT_INPUTS` n'y est pas lu | aucune retouche de la porte (lu, non mesuré) |
+| Politique de sortie (08c) | `prefetch-deb-sortie.yaml` : port 80 vers les adresses publiques, sans règle de chemin (`l7Proxy: false`) ; même hôte | aucun changement de politique (lu dans le dépôt, état en service non relu) |
+| Portée | seules les copies bookworm, ni écrites ni signées (T), changent ; aucune tâche trixie | trixie intact |
+| Liste L1 | l'index de `-security` est vérifié et gardé sous `16/sante/sec` | L1 refaite hors réseau, sans nouveau GET |
+
+**Ce que coûte « Ajouter »** :
+- Les copies bookworm cessent d'être de simples changements de suite. Dans `prefetch-deb` :
+  - un second instantané `http://snapshot.debian.org/archive/debian-security/…` (contrôle de la ligne 53 élargi) ;
+  - un second sha256 d'`InRelease` ;
+  - des chemins `pool/updates/main/` (contrôle de la ligne 82 élargi) ;
+  - un second résultat d'instantané.
+- `construire-deb` et le chroot de `construire-builder` reçoivent deux sources.
+- Les pipelines reçoivent deux paramètres de plus.
+- L1 est à refaire sur deux miroirs ; la liste de 141 paquets change.
+- **Asymétrie** : trixie ne lit toujours pas `trixie-security`, une limite déjà écrite dans la 06.
+
+| Option | Effet |
+|---|---|
+| **Ajouter `-security` (Reco.)** | Le chroot et le build de bookworm prennent les corrections. Prix ci-dessus ; L1 refaite hors réseau avant T. La réserve du verdict de bookworm est levée pour le chroot ; les dépendances de build sont jugées à L2 |
+| Garder la réserve | État accepté au verdict de bookworm, comme pour trixie : les copies restent des changements de suite, le build prend `main` au 11/07/2026 (18 paquets du chroot sans leurs corrections) |
