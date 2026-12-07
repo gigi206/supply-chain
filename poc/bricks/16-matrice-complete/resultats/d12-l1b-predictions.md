@@ -56,7 +56,7 @@ L1b-12 est la prédiction forte : si la simulation tire un autre paquet, une aut
 
 ## Écriture de la liste
 
-Comme en L1, la liste n'est écrite que si le témoin (L1b-5), L1b-7 et le rapprochement (L1b-10, 0 manquant et 0 conflit) tiennent. Elle remplace alors `debian12/chroot-bookworm.txt` ; l'ancienne reste dans git (`63e9824d`). Un écart sur L1b-8, L1b-9 ou L1b-12 n'empêche pas l'écriture, mais il est un écart à expliquer avant T.
+La liste n'est écrite que si le témoin (L1b-5), L1b-7, le rapprochement (L1b-10, 0 manquant et 0 conflit) et le geste 5 (L1b-10b : code 0 d'apt-get, une URI par triplet, aucune URI hors des deux index) tiennent. Sans le geste 5, la source des 8 versions égales n'est pas connue, et la liste ne peut pas être écrite. Elle remplace alors `debian12/chroot-bookworm.txt` ; l'ancienne reste dans git (`63e9824d`). Un écart sur L1b-8, L1b-9 ou L1b-12 n'empêche pas l'écriture, mais il est un écart à expliquer avant T.
 
 ## Après le passage
 
@@ -76,5 +76,7 @@ Comme en L1, la liste n'est écrite que si le témoin (L1b-5), L1b-7 et le rappr
 ## Relecture et lancement
 
 Le conseiller a relu ces prédictions après `8dc58b46`. Une retouche bloquante : les 8 versions égales n'étaient pas un choix de présentation (geste 5, L1b-10a et L1b-10b, sha256 de la seconde issue calculé). Trois autres : base figée par `git show` (geste 6), index de `-security` gardé pour L2, absence de `NotAutomatic` lue. Retouches faites à 12:08:13Z, non relues.
+
+Relecture du script après `d2e6ded3` : deux retouches bloquantes, `Acquire::Languages=none` dans l'apt à part du geste 5 (les `InRelease` listent `Translation-en` ; mmdebstrap le règle lui-même, ligne 3147) et la condition d'écriture ci-dessus alignée sur le script ; une utile, les lignes brutes de `--print-uris` au journal. Retouches non relues.
 
 Aucune question n'est plus en suspens : le lancement local (sans réseau, sans sudo, sans cluster) relève de l'accord permanent du 18/11. Ordre : script écrit, commité, relu par le conseiller, recommité, puis lancé en arrière-plan.

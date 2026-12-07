@@ -10,7 +10,9 @@
 #   3. témoin trixie inchangé ; simulation de bookworm avec les deux sources, dans cet ordre
 #   4. rapprochement de chaque triplet sur les deux index ; origines des lignes Inst
 #   5. source nommée par apt : apt-get download --print-uris <nom>=<version> sur un état apt à part (/tmp/apt-l1b de la
-#      racine, statut vide), mêmes sources dans le même ordre ; APT::Sandbox::User=root (espace sans réseau, uid décalé)
+#      racine, statut vide), mêmes sources dans le même ordre ; APT::Sandbox::User=root (espace sans réseau, uid décalé) ;
+#      Acquire::Languages=none, comme mmdebstrap (ligne 3147 de la couche 999a0ae4) : les miroirs n'ont pas de Translation-en
+# Retouché après la relecture du conseiller (après d2e6ded3) : Acquire::Languages=none ; lignes brutes de --print-uris au journal.
 #   6. liste : chaque ligne prise dans l'index du miroir qu'apt nomme ; écrite (remplace debian12/chroot-bookworm.txt) si le
 #      témoin, L1b-7, le rapprochement et le geste 5 tiennent
 # Rien n'est écrit hors de ~/.cache/supply-chain-poc/16/l1b (effacé à la fin), du journal et de la liste.
@@ -78,7 +80,7 @@ uris() { # geste 5 : URI qu'apt nomme pour chaque « nom=version » de $W/racine
       set -- -o Dir::Etc::SourceList=\$a/sources.list -o Dir::Etc::SourceParts=\$a/sources.list.d \
         -o Dir::Etc::Preferences=\$a/preferences -o Dir::Etc::PreferencesParts=\$a/preferences.d \
         -o Dir::State=\$a/state -o Dir::State::status=\$a/status -o Dir::Cache=\$a/cache \
-        -o APT::Architecture=amd64 -o APT::Sandbox::User=root -o Debug::NoLocking=1
+        -o APT::Architecture=amd64 -o Acquire::Languages=none -o APT::Sandbox::User=root -o Debug::NoLocking=1
       apt-get \"\$@\" update
       echo == URI
       apt-get \"\$@\" download --print-uris \$(cat /tmp/demandes)" _ "$2" "$3"' _ "$W/racine" "$SRC_BW" "$SRC_SEC" > "$W/uris.out" 2>&1
@@ -209,6 +211,7 @@ etape() {
     | python3 -I -c 'import sys, urllib.parse; [print(urllib.parse.unquote(l.strip())) for l in sys.stdin]' \
     | sed -E "s#^'file:/+miroir-([a-z-]+)/(pool/[^']+\.deb)'\$#\1 \2#" | sort -u > "$W/uris.txt"
   attendu "L1b-10b lignes d'URI au format attendu (miroir chemin)" "$(awk 'NF != 2 || $2 !~ /^pool\//' "$W/uris.txt" | wc -l)" 0
+  echo "lignes brutes après « == URI » (trois premières) :"; sed -n '/^== URI$/,$p' "$W/uris.out" | sed -n '2,4p' | sed 's/^/  | /'
   echo "URI lues : $(wc -l < "$W/uris.txt") ; par miroir : $(awk '{print $1}' "$W/uris.txt" | sort | uniq -c | paste -sd' ')"
   # Ligne de la liste : celle de l'index du miroir qu'apt nomme, appariée par le chemin
   awk 'FILENAME ~ /uris/ {u[$1 " " $2] = 1; next}
@@ -220,7 +223,8 @@ etape() {
   attendu "L1b-10b URI hors des deux index" "$(( $(wc -l < "$W/uris.txt") - $(wc -l < "$W/liste.txt") ))" 0
   l5=$((KO - l5))
   echo "source des 8 versions égales :"; comm -12 <(awk '{print $1, $2, $3}' "$W/dans-main.txt" | sort -u) <(awk '{print $1, $2, $3}' "$W/dans-sec.txt" | sort -u) \
-    | while read -r n v _; do awk -v n="$n" -v v="$v" '$1 == n && $2 == v {print "  " n, v, ($6 ~ /^pool\/updates\//) ? "-security" : "main"}' "$W/liste.txt"; done
+    | while read -r n v _; do awk -v n="$n" -v v="$v" '$1 == n && $2 == v {print "  " n, v, ($6 ~ /^pool\/updates\//) ? "-security" : "main"}' "$W/liste.txt"
+        grep -F "/${n}_" "$W/uris.out" | sed 's/^/    brute | /'; done
   attendu "L1b-10b chemins (pool/updates/main/ pool/main/), prédiction main pour les 8" \
     "$(grep -c ' pool/updates/main/[^ ]*\.deb$' "$W/liste.txt") $(grep -c ' pool/main/[^ ]*\.deb$' "$W/liste.txt")" "18 123"
   echo "## 7. liste (L1b-12)"
