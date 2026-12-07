@@ -483,3 +483,51 @@ Restes, comme pour gomod : `SSL_CERT_DIR`, `HTTPS_PROXY` et `NO_PROXY` ne sont p
 | YR11 | Tests unitaires : un témoin par règle de refus du point 5, et chacun refuse |
 | YR12 | Témoin B6 : refus par le complément, aucun `bom.json` |
 | YR13 | `closure env` sur la sortie de `closure fetch` de Traefik pose les quatre variables, et la construction hors réseau passe avec elles |
+
+## Relecture du conseiller sur la conception, constats et prédictions avant le code
+
+1. **Portes dans le cœur** : `closure fetch` ne passait pas les portes. Il ferme aujourd'hui des projets yarn 2+ que la
+   façade refuse : entrées `file`, `git` et `https` en zip yarn (`lockfiles/yarn.go`:800-870), `link:` et `portal:`. Le cœur ne
+   contrôle pas non plus `packageManager` (aucune occurrence dans `internal/closure` ni `internal/lockfiles`).
+   **Cas du banc qui passent par `closure fetch` sur un verrou yarn 2+** (relevé par recherche dans `banc/`) :
+   - `diff_fermetures.py` sur `yarn-traefik` ; son changement de référence est prévu (B3) ;
+   - `temoins_suite.py` N-TOFU, Traefik sans complément : les entrées conditionnelles y sont refusées.
+   
+   Les bancs local-dev-js (`verrous_local_dev_js.sh`, `alterations_local_dev_js.py`) passent par `closure read`, pas par
+   `fetch`. `pieces_e.sh` et `local_dev.py` sont en yarn 1. **Aucun résultat validé du banc ne bascule.** C'est une
+   capacité du cœur qui disparaît sans cas mesuré : un projet yarn 2+ avec `link:`, `portal:`, `file:`, git ou https serait
+   refusé par `closure fetch`, comme il l'est déjà par la façade. C'est posé au propriétaire avec les questions suivantes.
+
+   **Règle ajoutée** : si une entrée d'un paquet yarn 2+ est refusée avant yarn (complément manquant, par exemple), yarn
+   n'est pas lancé pour ce paquet. C'est la règle de gomod (`goRefused`). N-TOFU garde ainsi les mêmes refus.
+2. **Règle 6 sous `workspaces focus`**, relue sur les sorties du rejeu 27 (`yw-apres`, lecture seule) : sans option, avec
+   `["app"]` et avec `["app", "shared"]`, closure télécharge 6, 4 et 4 archives, et yarn met en cache les mêmes 6, 4 et 4
+   paquets. Le lecteur restreint déjà ses entrées aux espaces choisis. L'ensemble lu égale celui de yarn **sur ce scénario**.
+3. **Ce que yarn lit au-dessus de la copie** : yarn 2+ cherche aussi des `.yarnrc.yml` dans les dossiers parents. closure
+   ne pose ni `ignorePath` ni `YARN_IGNORE_PATH`, alors que Hermeto pose les deux. La copie est sous la sortie, dont les
+   parents ne sont pas contrôlés. Le `yarn.js` 4.18.0 accepte `YARN_RC_FILENAME` (« The rcFilename settings can only be set
+   via … RC_FILENAME »). Prédictions (`banc/yarn_parents.sh`, yarn seul, un parent avec `.yarnrc.yml` qui porte `yarnPath`
+   et `plugins` canaris) :
+
+| N° | Prédiction |
+|---|---|
+| YP0 | Réglages d'aujourd'hui (copie sous un parent piégé) : le canari de `yarnPath` est écrit. **Défaut** du chapitre validé, de la même classe que celui de `go version` |
+| YP1 | Avec `YARN_IGNORE_PATH=1` : `yarnPath` est muet, mais le greffon du parent est chargé (canari écrit) |
+| YP2 | Avec `YARN_RC_FILENAME` (nom propre à closure, réglages écrits sous ce nom) et `YARN_IGNORE_PATH=1` : aucun canari, et l'install passe (622 zips) |
+
+4. **Empreintes du SBOM des entrées conditionnelles** : `sbom/model.go`:190-196 reprend toutes les empreintes de l'entrée.
+   Avec le complément mis à leur place, les 42 porteraient le sha512 de l'archive, alors que « sans empreinte » est validé,
+   et les 3 porteraient l'empreinte de l'archive à côté de celle du zip. **Correction de la conception** :
+   - les 42 sont complétées sans empreinte ;
+   - les 3 ne portent que le SHA-256 du zip écrit ;
+   - le complément sert de preuve dans `closure.json`, pas d'empreinte du composant.
+5. **Précisions de conception** :
+   - **tout ou rien** : tous les zips sont contrôlés avant le premier `f.Write`, comme `controlGoCache` le fait ;
+   - **journal** : la fin de la sortie de yarn reste au journal (Y2 cherche `YN0018` dans `kbc.log`) ;
+   - **codes** : les refus des portes gardent le code 8 de la façade (`yarn_canaris.sh` C) ;
+   - **zips de correctifs** : les 3 zips `-patch-` reçoivent le `purl` du paquet de base, auquel le lecteur rattache le
+     correctif (`patchOf`, `lockfiles/yarn.go`:881-885).
+6. **Banc** :
+   - B3 : `diff_fermetures.py` doit donner à `closure fetch` corepack, node et `COREPACK_HOME` ;
+   - B4 : la forme des demandes de yarn (noms à portée) face à `mandataire_banc.py` est à vérifier avant de supposer que les
+     captures les servent.
