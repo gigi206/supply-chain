@@ -545,8 +545,9 @@ Statut inchangé : **Proposé**.
   redirections suivies (écart nommé, comme GM36), 42 paquets sans fichier au SBOM ;
 - **portes du cœur « Refuser »**.
 
-Défaut du chapitre du 04/12 trouvé et corrigé : un `.yarnrc.yml` d'un dossier parent de la sortie était lu par yarn
-(`yarnPath` exécuté avant le refus, greffons chargés). yarn reçoit `YARN_RC_FILENAME`, `YARN_IGNORE_PATH`, `COREPACK_ENV_FILE=0`
-et `injectEnvironmentFiles` vide.
+Défaut du chapitre du 04/12 trouvé et corrigé : yarn lisait les réglages d'un dossier parent de la sortie (`yarnPath` exécuté
+avant le refus, greffons chargés), et, quand la sortie est dans les sources, ceux que le projet y pose. Une première correction
+par un nom fixe ne tenait pas (YP5, YP6). En vigueur depuis le rejeu 29 (`860dccba`) : `YARN_RC_FILENAME` tiré au hasard à
+chaque lancement, `YARN_IGNORE_PATH`, `COREPACK_ENV_FILE=0` et `injectEnvironmentFiles` vide.
 
 Statut inchangé : **Proposé**. Chapitre à valider.

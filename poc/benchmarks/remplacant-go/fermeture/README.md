@@ -120,8 +120,8 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   all, in the core too: `yarn.lock` read as YAML, every entry's resolution in an exact form (`npm:` without suffix,
   `workspace:`, yarn's built-in `patch:`), anything else refused (`exec:`, git, http, `file:`, `portal:`, `link:`, patch files,
   `__archiveUrl`, unreadable entries); `.yarnrc.yml` keys from an allow-list (no plugins, `yarnPath`, registries,
-  `injectEnvironmentFiles`…); `packageManager` pinning yarn 4. yarn then runs on a disposable copy, its settings in a file of
-  closure's own name (`YARN_RC_FILENAME`: no `.yarnrc.yml` of a parent directory is read), `YARN_IGNORE_PATH`,
+  `injectEnvironmentFiles`…); `packageManager` pinning yarn 4. yarn then runs on a disposable copy, its settings in a file whose
+  name is drawn at random for each run (`YARN_RC_FILENAME`: no settings file of a parent directory is read, YP5 to YP7), `YARN_IGNORE_PATH`,
   `COREPACK_ENV_FILE=0`, no environment file, an emptied environment and a new `HOME`, the `scripts` key removed from every
   `package.json` of the copy, `install --immutable --mode skip-build` (or `workspaces focus <names>` with the `workspaces`
   option), scripts and constraints off, `checksumBehavior: throw`, the registry of the yarn proxy or

@@ -1,4 +1,4 @@
-# yarn 2+ par le vrai registre : verdicts du rejeu 28
+# yarn 2+ par le vrai registre : verdicts des rejeux 28 et 29
 
 Le cadrage, les décisions, les mesures d'avant code et les témoins sont dans [cadrage-yarn-registre.md](cadrage-yarn-registre.md).
 Décisions du propriétaire du 2026-12-07 :
@@ -30,8 +30,9 @@ du dossier, des heures, des durées et des noms temporaires.
 | YP4 | façade nouvelle sous un parent piégé : aucun canari | **conforme**. YF0 dans le rejeu, avec le binaire nouveau : code 0, aucun canari, `bom.json` écrit |
 | N-TOFU | inchangé | **conforme** : oracle 2, go 2, 45 refus égaux, sources intactes (7 témoins sur 7) |
 
-Les mesures d'avant code (YR-A à YR-E, YR-A4 à YR-A8, YR-C2, YP0 à YP3, YE0 à YE2, YC0 et YC1, YS) sont rejouées à
-l'identique dans le rejeu.
+Les mesures d'avant code (YR-A à YR-E, YR-A4 à YR-A8, YR-C2, YP0 à YP3, YE0 à YE2, YC0 et YC1, YS) sont rejouées dans le
+rejeu avec les mêmes verdicts. Les comptes de connexions varient d'un passage à l'autre (port 443 : 38 puis 32 et 33 pour B ;
+port 53 : 46 puis 50 pour E1), toujours vers le seul `registry.yarnpkg.com`.
 
 **Lignes changées hors prédiction**, toutes expliquées :
 - commit, binaire, commits des sources de banc ;
@@ -63,11 +64,17 @@ l'identique dans le rejeu.
     pas nommée dans la question validée ;
   - les licences des autres composants sont égales à celles d'avant, lues dans le `package.json` du zip.
 - **`closure env`** pose les quatre variables de Hermeto pour yarn 2+.
-- **Défaut du chapitre du 04/12 corrigé** : un `.yarnrc.yml` d'un dossier parent de la sortie était lu par yarn. Son `yarnPath`
-  était exécuté (YF0 sur le binaire validé `b5bbbb4a` : le canari s'exécute **avant** le refus) et ses greffons chargés. yarn
-  ne lit plus que le fichier de réglages de closure (`YARN_RC_FILENAME`), ignore `yarnPath`, ne lit ni `.corepack.env`
-  (`COREPACK_ENV_FILE=0`) ni `.env.yarn` (`injectEnvironmentFiles` vide). Dans Konflux, les parents de la sortie ne sont pas
-  les sources, et qui peut y écrire n'est pas mesuré. Le défaut n'est pas présenté comme une faille.
+- **Défaut du chapitre du 04/12, corrigé en deux temps** : yarn cherche son fichier de réglages dans tous les dossiers parents
+  de sa copie, placée sous la sortie. Sur le binaire validé `b5bbbb4a`, un `.yarnrc.yml` d'un parent était lu : son `yarnPath`
+  s'exécutait **avant** le refus (YF0), et ses greffons étaient chargés (YP1).
+  - **Première correction**, au rejeu 28 : un nom fixe (`.closure-yarnrc.yml`). Elle **ne tenait pas**. Un parent qui porte ce
+    nom fait charger son greffon (YP5). Quand la sortie est dans les sources, ce que rien n'interdit, c'est le projet lui-même
+    qui fournit le parent : son greffon s'exécutait au prefetch, avec code 0 (YP6, binaire `ccf1d2bc` du rejeu 28).
+  - **Correction en vigueur** (`860dccba`, rejeu 29) : le nom est tiré au hasard à chaque lancement
+    (`.closure-yarnrc-<32 hex>.yml`). YP7 : même piège, aucun canari.
+  - Le reste tient : `YARN_IGNORE_PATH`, `COREPACK_ENV_FILE=0` (pas de `.corepack.env`) et `injectEnvironmentFiles` vide (pas de
+    `.env.yarn`). Dans Konflux, les parents de la sortie ne sont pas les sources, et qui peut y écrire n'est pas mesuré. Le
+    défaut n'est pas présenté comme une faille.
 
 ## Écarts et limites nommés
 
@@ -81,6 +88,8 @@ l'identique dans le rejeu.
 - Le contrôle de bout en bout de la comparaison ne porte que sur Traefik (3 paquets, archives de 3 et 4 fichiers). Un paquet
   à liens symboliques ou dont yarn réécrirait un fichier est refusé par règle, sans cas réel mesuré.
 - `.env.yarn` : son effet mesuré se limite à l'interpolation des réglages (YE2), et il est coupé.
+- La comparaison refuse une archive dont les fichiers ne sont pas sous `package/`. Certains paquets npm anciens ont un autre
+  dossier de tête : un tel paquet conditionnel serait refusé (échec fermé), sans cas réel mesuré.
 
 ## Défauts du banc trouvés en route
 
@@ -96,6 +105,24 @@ l'identique dans le rejeu.
 - `SSL_CERT_DIR`, `HTTPS_PROXY` et `NO_PROXY` ne sont pas transmis à yarn (comme pour go).
 - Q7 : l'image de prefetch doit porter node, corepack et la version de yarn épinglée.
 - yarn 2 et 3 restent refusés.
+
+## Rejeu 29 (après la relecture du conseiller sur le rejeu 28)
+
+Correction du nom des réglages, portes de yarn 2+ placées avant `Read` (aucune demande d'index pip avant elles), et code 8
+gardé quand une porte se lève dans `Fetch`. Rejeu complet 29 sur `860dccba`, de 2026-12-07T13:25:30Z à 14:09:47Z, code 0,
+binaire `a18f32b4` ([resultats/rejeu-final-29.log](resultats/rejeu-final-29.log)), aucun KO.
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| YP7 | YP6 avec le binaire corrigé : aucun canari | **conforme** : code 0, 0 refus, aucun canari. YP5 (yarn seul, nom fixe) garde son canari, et documente le mécanisme |
+| B9 | `CLOSURE_CACHE` garni des 3 archives : toujours 3 demandes du client de closure | **conforme** : 619 demandes de yarn, 3 de closure, « the cache is not read for yarn 2+ » |
+| YS8 | lien symbolique dans le paquet : code 8, yarn jamais lancé | **conforme** : code 8, 0 exécution de yarn, « symbolic links in the package are not copied » |
+
+Toutes les lignes du rejeu 28 sont tenues de nouveau. Lignes changées face au rejeu 28, hors des trois prédictions :
+- commit, binaire, commits des sources de banc ;
+- comptes de connexions de YR-B et de E1 ;
+- lignes instables connues : nom temporaire de Hermeto (`local-racine`), distribution de l'oracle au banc C13, sortie
+  partielle de Hermeto sur `fichier-dossier` (C14), commits des `vcs_url` de `c2_backends`.
 
 ## Validation
 
