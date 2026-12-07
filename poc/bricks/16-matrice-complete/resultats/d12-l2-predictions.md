@@ -7,7 +7,8 @@
 - **Relectures** :
   - le conseiller a relu l'approche avant l'écriture ;
   - il a relu la première version (`14e877e2`) et relevé deux points bloquants : L2-1 était fausse, et le témoin « partiel » n'était pas défini. Les deux sont corrigés ici, avec ses autres points ;
-  - cette version n'est pas relue.
+  - il a relu la deuxième version (`284834e2`) : méthode tenue, lancement recommandable, deux lectures locales à faire avant la question (faites : 158 lignes dans le seul index du 21/11, lecture anonyme du dépôt neuf déjà réussie en B) et des retouches ;
+  - ces retouches ne sont pas relues.
 - **Rien n'est lancé.** Le script s'écrit après l'accord. Il est ensuite commité, relu par le conseiller, puis lancé.
 
 ## Ce que L2 doit produire
@@ -39,13 +40,13 @@ Au jalon D, apt ne choisira donc que parmi le chroot et la fermeture. **Le verro
 | `Sbuild/ResolverBase.pm` | 1431 | le paquet factice dépend des `Build-Depends` fusionnés |
 | `Sbuild/AptResolver.pm` | 82 | `apt-get -yf install <factice>:<arch>` |
 | `Sbuild/Conf.pm` | 1246 | `CORE_DEPENDS` vaut par défaut `build-essential:native` |
-| `Sbuild/Build.pm` | 1008, 1009 | la version de dpkg est lue **dans le chroot** (`dump_build_environment`) |
+| `Sbuild/Build.pm` ; `Sbuild/ResolverBase.pm` | 1008, 1009 ; 970, 999, 1151 | la version comparée est celle de **dpkg-dev**, lue dans `/var/lib/dpkg/status` **du chroot** (`dump_build_environment`, puis `get_dpkg_status`) |
 | `Sbuild/Build.pm` | 2544 à 2564 | `fakeroot:native` est installé si cette version est **antérieure à 1.22.12** |
 | `/usr/bin/dpkg-genbuildinfo` (racine, dpkg-dev de trixie) | 409, 173 | option `--admindir`, lue pour le statut |
 
 ### Constat nouveau : fakeroot
 
-- Le dpkg du chroot bookworm est en **1.21.23** (`debian12/chroot-bookworm.txt`), donc antérieur à 1.22.12. sbuild y installera `fakeroot:native` dans une étape à part, avant `dpkg-buildpackage`.
+- Le dpkg-dev du chroot bookworm est en **1.21.23** (`debian12/chroot-bookworm.txt`), donc antérieur à 1.22.12. sbuild y installera `fakeroot:native` dans une étape à part, avant `dpkg-buildpackage`.
 - `fakeroot` n'est ni dans le chroot bookworm (0 ligne), ni dans le verrou trixie (0 ligne). Le dpkg de trixie passe le seuil, et `Rules-Requires-Root: no` y évite fakeroot.
 - Index bookworm en cache : `fakeroot 1.31-1.2` dépend de `libfakeroot` et de `libc6`.
 - `debhelper 13.11.4` ne dépend pas de fakeroot (champ `Depends` lu dans l'index). fakeroot ne devrait donc pas figurer dans les `Installed-Build-Depends`, même s'il est installé.
@@ -54,13 +55,13 @@ Au jalon D, apt ne choisira donc que parmi le chroot et la fermeture. **Le verro
 
 > verrou = `Installed-Build-Depends` ∪ F
 
-F est l'ensemble des paquets installés par l'étape fakeroot et absents de la clôture. Prédiction : F = {`fakeroot`, `libfakeroot`}. Le dessin recevra un additif à la consignation.
+F est l'ensemble des paquets installés par l'étape fakeroot et absents de la clôture. Prédiction : F = {`fakeroot`, `libfakeroot`}. F est **prédit, jugé à D** : la simulation dit ce qu'apt installerait, pas que sbuild joue l'étape fakeroot. Le dessin recevra un additif à la consignation.
 
 ### Le témoin trixie est entier et local
 
 - **Vérité** : `~/.cache/supply-chain-poc/07d/deb-go-4/lintian/sortie/sample-app_1.0.0-4_amd64.buildinfo`. Ses `Installed-Build-Depends` valent les 158 lignes du verrou, avec 0 différence (`construction-go-4.sh`, ligne 393).
 - **Chroot trixie** : couche locale `afb00709…` (696 924 160 octets), qui contient `opt/sbuild/trixie-amd64.tar`. Son `dpkg/status`, lu le 07/12, compte **122 paquets installés**.
-- **Strophes** : sur les 158 lignes du verrou, 114 sont dans ce chroot (nom et version) et 44 hors du chroot. Ces 44 ont toutes une strophe de même version et de même sha256 dans les index en cache de la 07d : **0 manque** (mesure locale du 07/12).
+- **Strophes** : sur les 158 lignes du verrou, 114 sont dans ce chroot (nom et version) et 44 hors du chroot. Les **158** ont une strophe de même nom, version, sha256 et chemin dans le **seul** index du 21/11 : **0 manque** (mesure locale du 07/12).
 - **Index de l'instantané du verrou** (`20261105T000000Z`, `fermeture-go.sh`, ligne 37) : son `Packages.xz` de trixie a pour sha256 `7778d3e3…` et 9 678 380 octets, valeurs lues dans l'`InRelease` du 05/11 par `prefetch` (journal de B, ligne 151). Le fichier en cache du 21/11 a **le même sha256**. L'index du 05/11 est donc local, sans aucun téléchargement.
 
 Le témoin trixie juge (i) et (ii), sous deux formes, toutes deux locales :
@@ -77,7 +78,15 @@ Hôte seul, sans pod. Le chroot est extrait sans root (`unshare --map-auto --map
 | `tirage` | `crane blob` anonyme de la couche `1690067a` dans le **vrai Zot** (lecture seule, par digest), 684 636 160 octets | nommé : le vrai Zot est lu par le réseau |
 | `verrou` | bookworm : (i), F, (ii), verrou candidat sous `debian12/verrou-deb.txt`, puis boucle fermée | accord du 18/11 |
 
-L'étape `tirage` sort de l'accord du 18/11, qui ne couvre que le local sans réseau. Elle figurera, commande comprise, dans la liste montrée au lancement. `temoin` peut tourner avant elle : s'il échoue, rien n'est tiré.
+L'étape `tirage` sort de l'accord du 18/11, qui ne couvre que le local sans réseau. `temoin` tourne avant elle : s'il échoue, rien n'est tiré. Commande du tirage, sur le modèle de `d12-b.sh` (ligne 270) :
+
+```
+DOCKER_CONFIG=<dossier vide> SSL_CERT_FILE=<CA du PoC> crane blob "$REG_HOTE/builds/builders/sbuild-debian12@<digest>" > <couche>
+```
+
+- Le digest est lu dans `d12-b-build.log` (ligne 136), jamais recopié.
+- Aucun compte : B a déjà lu ce dépôt en anonyme, le manifeste (B-16, ligne 242) et les couches `.att` (B-17, ligne 243).
+- Aucune écriture dans Zot.
 
 ## Prédictions
 
@@ -88,7 +97,7 @@ Chaque contrôle arrête le script, fermé, s'il échoue.
 | N° | Prédiction | Confiance |
 |---|---|---|
 | L2-1 | Témoin négatif du réseau : sous `unshare -n`, une connexion vers `snapshot.debian.org` échoue | haute |
-| L2-2 | Couches locales de la graine : sha256 égaux à leur nom ; `dpkg/status` du chroot trixie à 122 paquets installés ; `Packages.xz` du 21/11 de sha256 `7778d3e3…`, lu dans le journal de B (ligne 151) | haute |
+| L2-2 | Couches locales de la graine : sha256 égaux à leur nom ; `dpkg/status` du chroot trixie à 122 paquets installés ; le `Packages.xz` servi à apt (cache du 21/11) a le sha256 `7778d3e3…` lu dans le journal de B (ligne 151) | haute |
 | L2-3 | (i) ouverte : l'apt du chroot trixie, avec les options de sbuild, sur l'index du 05/11, rend **0 ligne `Upgr` ou `Remv`**, et des lignes `Inst` égales aux 44 paquets du verrou hors chroot, en noms et versions, sans un de plus | moyenne |
 | L2-4 | (i) fermée : même appel, apt ne voit que les 158 strophes du verrou ; mêmes 44 lignes `Inst`, aucune dépendance manquante | haute |
 | L2-5 | (ii) : la clôture calculée par le **`dpkg-genbuildinfo` du chroot trixie lui-même** (`--admindir` sur un statut synthétique : statut du chroot plus les strophes des lignes `Inst`, marquées installées) rend les 158 noms et versions du `.buildinfo` | moyenne |
@@ -105,9 +114,9 @@ Si l'outil refuse de tourner hors d'un vrai arbre de build, (ii) passe à un por
 
 | N° | Prédiction | Confiance |
 |---|---|---|
-| L2-7 | Les sha256 des `InRelease` de `16/d12/bookworm` et `16/d12/bookworm-security` sont égaux à ceux que cite la provenance de B (`77737fa4…` et `ae07932d…`, lus dans `d12-b-build.log`, lignes 267 et 268, jamais recopiés). Aucune source `backports` dans la simulation | haute |
+| L2-7 | Les sha256 des `InRelease` de `16/d12/bookworm` et `16/d12/bookworm-security` sont égaux à ceux que cite la provenance de B (`77737fa4…` et `ae07932d…`, lus dans `d12-b-build.log`, lignes 267 et 268, jamais recopiés). Les `Packages.xz` servis à apt ont le sha256 inscrit dans ces `InRelease`. Aucune source `backports` dans la simulation | haute |
 | L2-8 | Chroot bookworm : apt en 2.6.2 ; dpkg-dev en 1.21.23, son `dpkg-genbuildinfo` accepte `--admindir` ; `dpkg/status` à **141 paquets installés**, égaux en noms et versions à `debian12/chroot-bookworm.txt` ; `sources.list` à deux lignes (`main`, puis `-security`), ordre repris dans la simulation | haute |
-| L2-9 | Simulation de l'étape principale (paquet factice : `debhelper-compat (= 13), nodejs`) : 0 ligne `Upgr` ou `Remv`. `nodejs` et `libnode108` sont pris dans `-security`, en `18.20.4+dfsg-1~deb12u3`, plus haute que `~deb12u2` de `main` (les deux lus dans l'index de `-security`, chemins `pool/updates/main/n/nodejs/`) | moyenne |
+| L2-9 | Étape `core` (`build-essential:native`) : 0 ligne `Inst`, le paquet est dans le chroot. Simulation de l'étape principale (paquet factice : `debhelper-compat (= 13), nodejs`) : 0 ligne `Upgr` ou `Remv`. `nodejs` et `libnode108` sont pris dans `-security`, en `18.20.4+dfsg-1~deb12u3`, plus haute que `~deb12u2` de `main` (les deux lus dans l'index de `-security`, chemins `pool/updates/main/n/nodejs/`) | moyenne |
 | L2-10 | Simulation de l'étape fakeroot, sur le statut qui contient déjà l'étape principale : F = {`fakeroot 1.31-1.2`, `libfakeroot 1.31-1.2`}. Aucun des deux n'est dans la clôture (ii), calculée sur un statut qui les contient | moyenne |
 | L2-11 | Verrou candidat : aucun de `apt`, `libapt-pkg6.0`, `gpgv`, `debian-archive-keyring`, et aucun `golang-*` | haute |
 | L2-12 | Les lignes du verrou dont le paquet est déjà dans le chroot sont **égales à l'octet** aux lignes de `chroot-bookworm.txt`. Même règle qu'en L1b pour les 8 versions égales dans les deux sources : le chemin suit `apt-get download --print-uris` | haute |
@@ -118,7 +127,8 @@ Si l'outil refuse de tourner hors d'un vrai arbre de build, (ii) passe à un por
 
 | Issue | Lecture |
 |---|---|
-| L2-3 à L2-5 échouent | la méthode est en cause, pas bookworm. Arrêt avant le tirage, consignation, rien n'est écrit dans `debian12/` |
+| L2-4 ou L2-5 échoue | la méthode est en cause, pas bookworm. Arrêt avant le tirage, consignation, rien n'est écrit dans `debian12/` |
+| L2-3 échoue seule | la méthode n'est pas cassée : une résolution libre n'est pas unique. Les écarts sont consignés, puis question au propriétaire ; aucune conclusion automatique |
 | dépendance non satisfaite en L2-9 ou L2-10 | **pas de repli** automatique sur l'apt 3.0.3 de la graine : arrêt, et question au propriétaire |
 | L2-10 : F diffère | F mesuré est gardé ; la prédiction est notée en écart |
 | L2-13 échoue | le verrou candidat n'est pas écrit dans `debian12/` ; consignation, puis question |
