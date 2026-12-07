@@ -30,6 +30,8 @@ func Declared(pathname string, b []byte) []string {
 	switch {
 	case strings.HasSuffix(pathname, ".tgz") && (strings.HasPrefix(pathname, "npm/") || strings.HasPrefix(pathname, "npm-url/")):
 		return npm(b)
+	case strings.HasSuffix(pathname, ".zip") && strings.HasPrefix(pathname, "yarn/cache/"):
+		return yarnZip(b)
 	case strings.HasSuffix(pathname, ".crate"):
 		return cargo(b)
 	case strings.HasSuffix(pathname, ".whl"):
@@ -96,9 +98,55 @@ func npm(b []byte) []string {
 		if strings.Count(name, "/") != 1 || !strings.HasSuffix(name, "/package.json") {
 			return false
 		}
-		v, err := common.ReadJSON(string(read()))
+		r = packageJSONLicenses(read())
+		return true
+	})
+	return owns(r)
+}
+
+// yarnZip reads the package.json of the package itself in a zip of yarn 2+ (node_modules/<name>/package.json, the scope
+// included), with the rules of an npm archive.
+func yarnZip(b []byte) []string {
+	z, err := zip.NewReader(bytes.NewReader(b), int64(len(b)))
+	if err != nil {
+		return nil
+	}
+	var r []string
+	n := 0
+	for _, f := range z.File {
+		rest, ok := strings.CutPrefix(f.Name, "node_modules/")
+		if !ok || !strings.HasSuffix(rest, "/package.json") || !f.Mode().IsRegular() {
+			continue
+		}
+		parts := strings.Split(rest, "/")
+		if !(len(parts) == 2 || (len(parts) == 3 && strings.HasPrefix(parts[0], "@"))) {
+			continue
+		}
+		n++
+		rc, err := f.Open()
 		if err != nil {
-			return true
+			return nil
+		}
+		c, err := io.ReadAll(io.LimitReader(rc, 1<<24))
+		rc.Close()
+		if err != nil {
+			return nil
+		}
+		r = packageJSONLicenses(c)
+	}
+	if n != 1 { // one package per zip, or nothing is read
+		return nil
+	}
+	return owns(r)
+}
+
+// packageJSONLicenses: the license (or licenses) declared by a package.json.
+func packageJSONLicenses(t []byte) []string {
+	var r []string
+	{
+		v, err := common.ReadJSON(string(t))
+		if err != nil {
+			return nil
 		}
 		d, _ := v.(*value.Object)
 		switch l := d.Get("license").(type) {
@@ -120,9 +168,8 @@ func npm(b []byte) []string {
 				}
 			}
 		}
-		return true
-	})
-	return owns(r)
+	}
+	return r
 }
 
 func cargo(b []byte) []string {

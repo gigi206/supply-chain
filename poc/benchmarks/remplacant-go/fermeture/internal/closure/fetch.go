@@ -21,14 +21,16 @@ import (
 
 // Options holds the options of one run.
 type Options struct {
-	Supplement map[string]common.Digests
-	Wheels     bool
-	Settings   Settings
-	Net        network.Downloader // nil: real client limited to the reviewed hosts
-	Git        string             // "": DefaultGit()
-	Date       time.Time          // SPDX creation date
-	GoProxy    string             // GOPROXY of go for gomod ("": DefaultGoProxy)
-	Log        func(string)       // notes for the caller's log (go used, cache not read for gomod); nil: none
+	Supplement   map[string]common.Digests
+	Wheels       bool
+	Settings     Settings
+	Net          network.Downloader // nil: real client limited to the reviewed hosts
+	Git          string             // "": DefaultGit()
+	Date         time.Time          // SPDX creation date
+	GoProxy      string             // GOPROXY of go for gomod ("": DefaultGoProxy)
+	Log          func(string)       // notes for the caller's log (go used, cache not read for gomod); nil: none
+	YarnRegistry string             // npmRegistryServer of yarn for yarn 2+ ("": DefaultYarnRegistry)
+	YarnNet      network.Downloader // client of closure for the archives of the conditional yarn 2+ entries, without the read-only cache (nil: Net)
 }
 
 // Result is the outcome of one run.
@@ -88,6 +90,14 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	if o.GoProxy == "" {
 		o.GoProxy = DefaultGoProxy
 	}
+	// yarn 2+: the gates before anything is fetched or run (owner's decision « Refuser », 07/12/2026)
+	for _, p := range packages {
+		if d := filepath.Join(src, p.Path); p.Type == "yarn" && IsBerry(d) {
+			if _, _, err := YarnGates(d, len(p.Options.Workspaces) > 0); err != nil {
+				return nil, err
+			}
+		}
+	}
 	// gomod: the archives of the registry are downloaded by the real go (gomod.go), the others now
 	byGo := func(e common.Entry) bool {
 		return e.Type == "golang" && e.Source == "registry" && e.Pattern == nil && len(e.Hashes) > 0
@@ -97,9 +107,41 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	if err != nil {
 		return nil, err
 	}
+	// yarn 2+: the zips of yarn's cache, controlled (yarn.go); launch only applied the supplement rule to these entries
+	yarnWritten, yarnFailed, err := f.yarnDownloads(src, packages, o)
+	if err != nil {
+		return nil, err
+	}
+	var yarnNoZip []string
 	var doneSet []common.Entry
 	var notByGo []string
 	for i, e := range es {
+		if len(launched[i]) == 1 && IsYarnRegistry(launched[i][0]) {
+			x := launched[i][0]
+			nv := nameVersion{x.Name, version(x)}
+			switch s, ok := yarnWritten[nv]; {
+			case yarnFailed[nv]:
+				continue // the package's yarn was not run or failed: refused on the package
+			case ok:
+				x.SHA256 = &s
+				if len(x.Hashes) == 0 { // conditional entry: the zip's sha256 only, the supplement is its proof in closure.json
+					x.Hashes = nil
+				}
+			case f.yarnCond[nv]:
+				// a conditional package that yarn did not put in its cache (another architecture): in the SBOM, without
+				// file nor digest (owner's decision of 07/12/2026)
+				x.Hashes, x.SHA256 = nil, nil
+				yarnNoZip = append(yarnNoZip, common.Purl(x))
+			default:
+				f.mu.Lock()
+				f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(x), "yarn 2+: yarn wrote no zip for this entry"})
+				f.RefusedEntries = append(f.RefusedEntries, RefusedEntry{x, "yarn 2+: yarn wrote no zip for this entry"})
+				f.mu.Unlock()
+				continue
+			}
+			doneSet = append(doneSet, x)
+			continue
+		}
 		if !byGo(e) {
 			doneSet = append(doneSet, launched[i]...)
 			continue
@@ -110,6 +152,10 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 		} else if !f.goRefused[lockfiles.ModVer{Mod: e.Name, Ver: version(e)}] {
 			notByGo = append(notByGo, common.Purl(e))
 		}
+	}
+	if len(yarnNoZip) > 0 && o.Log != nil {
+		sort.Strings(yarnNoZip)
+		o.Log(fmt.Sprintf("yarn 2+: %d conditional entries without zip (not for this platform), in the SBOM without file nor digest: %s", len(yarnNoZip), strings.Join(yarnNoZip, ", ")))
 	}
 	if len(notByGo) > 0 && o.Log != nil {
 		o.Log(fmt.Sprintf("gomod: %d modules of go.sum not downloaded by go (go decides), left out of the closure: %s", len(notByGo), strings.Join(notByGo, ", ")))

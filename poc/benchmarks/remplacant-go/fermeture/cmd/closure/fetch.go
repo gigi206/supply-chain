@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"time"
@@ -90,6 +91,12 @@ func cmdFetch(args []string) int {
 	if o.cache != "" && hasGomod(packages) {
 		opts.Log("gomod: the cache is not read for gomod, the real go downloads (owner's decision of 07/12/2026)")
 	}
+	// yarn 2+: yarn downloads from its default registry; closure's own client fetches the archives of the conditional entries,
+	// without the read-only cache (owner's decisions of 07/12/2026, cadrage-yarn-registre.md)
+	opts.YarnNet = downloader(opts.Settings.Hosts, "")
+	if o.cache != "" && hasBerry(src, packages) {
+		opts.Log("yarn 2+: the cache is not read for yarn 2+, the real yarn downloads (owner's decision of 07/12/2026)")
+	}
 	r, err := closure.Fetch(src, output, packages, opts)
 	if err != nil {
 		return refusals(err)
@@ -117,6 +124,16 @@ func cmdFetch(args []string) int {
 func hasGomod(packages []lockfiles.Package) bool {
 	for _, p := range packages {
 		if p.Type == "gomod" {
+			return true
+		}
+	}
+	return false
+}
+
+// hasBerry says whether a package of the request is a yarn 2+ project.
+func hasBerry(src string, packages []lockfiles.Package) bool {
+	for _, p := range packages {
+		if p.Type == "yarn" && closure.IsBerry(filepath.Join(src, p.Path)) {
 			return true
 		}
 	}

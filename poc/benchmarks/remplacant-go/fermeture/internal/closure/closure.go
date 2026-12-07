@@ -65,6 +65,7 @@ type Closure struct {
 	debRepos       map[string]*debRepo
 	vendorMods     map[lockfiles.ModVer][]byte // go.mod of vendored modules, from their verified archives
 	goZips         map[lockfiles.ModVer][]byte // archives written by go and controlled (gomod.go), for the vendor/ comparison
+	yarnCond       map[nameVersion]bool        // yarn 2+ packages with conditions in yarn.lock (yarn.go)
 	goRefused      map[lockfiles.ModVer]bool   // modules of a gomod package refused (nothing of the package written)
 }
 
@@ -165,6 +166,19 @@ func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
 	}
 	if e.Type == "conan" {
 		return f.conan(e)
+	}
+	if IsYarnRegistry(e) {
+		// yarn 2+: the real yarn downloads (yarn.go); here only the supplement rule of the entries without checksum, unchanged
+		if len(e.Hashes) == 0 {
+			if _, ok := f.Supplement[supplementKey(e)]; !ok {
+				if e.Pattern != nil {
+					return nil, common.Refuse("%s", *e.Pattern)
+				}
+				return nil, common.Refuse("%s", common.NoDigest)
+			}
+			e.Pattern = nil
+		}
+		return []common.Entry{e}, nil
 	}
 	weak := common.Val(e.Form) == common.YarnZip
 	if !weak {

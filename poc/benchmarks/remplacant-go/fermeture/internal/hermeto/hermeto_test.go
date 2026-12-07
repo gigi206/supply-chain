@@ -298,9 +298,9 @@ func TestYarnGates(t *testing.T) {
 		return d
 	}
 	good := `{"name": "p", "packageManager": "yarn@4.18.0+sha512.abc"}`
-	_, v, l, err := yarnGates(mk(good, "nodeLinker: node-modules\nenableScripts: false\n", ""), false)
-	if err != nil || v != "4.18.0" || !l.sums[strings.Repeat("a", 128)] || len(l.conditional) != 1 || l.conditional[0] != "@s-b-linux-npm-2.0.0-" {
-		t.Fatalf("%v %s %+v", err, v, l)
+	_, v, err := yarnGates(mk(good, "nodeLinker: node-modules\nenableScripts: false\n", ""), false)
+	if err != nil || v != "4.18.0" {
+		t.Fatalf("%v %s", err, v)
 	}
 	refused := map[string][3]string{
 		"plugins":        {good, "plugins:\n  - path: x.cjs\n", ""},
@@ -313,12 +313,12 @@ func TestYarnGates(t *testing.T) {
 		"patch over git": {good, "", "\n\"e@patch:e@x\":\n  version: 1.0.0\n  resolution: \"e@patch:e@https%3A//x#./p.patch\"\n"},
 	}
 	for name, c := range refused {
-		if _, _, _, err := yarnGates(mk(c[0], c[1], c[2]), false); code(err) != codeUnsupported {
+		if _, _, err := yarnGates(mk(c[0], c[1], c[2]), false); code(err) != codeUnsupported {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
 	// a project with workspaces is served (chapter yarn 2+ workspaces): no gate on them any more
-	if _, _, _, err := yarnGates(mk(`{"name": "p", "packageManager": "yarn@4.18.0", "workspaces": ["a"]}`, "", ""), false); err != nil {
+	if _, _, err := yarnGates(mk(`{"name": "p", "packageManager": "yarn@4.18.0", "workspaces": ["a"]}`, "", ""), false); err != nil {
 		t.Errorf("workspaces: refused (%v)", err)
 	}
 	// ways to write an entry that a line-based gate would skip; each must be refused before yarn runs
@@ -333,7 +333,7 @@ func TestYarnGates(t *testing.T) {
 		"flow style":    "\n\"j@exec:./j.js\": {version: 0.0.0, resolution: \"j@exec:./j.js#./j.js::hash=0&locator=p\"}\n",
 	}
 	for name, extra := range bypass {
-		_, _, _, err := yarnGates(mk(good, "", extra), false)
+		_, _, err := yarnGates(mk(good, "", extra), false)
 		if code(err) != codeUnsupported && code(err) != codeRejected {
 			t.Errorf("%s: accepted (%v)", name, err)
 		}
@@ -343,7 +343,7 @@ func TestYarnGates(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(crlf, "yarn.lock"), []byte(strings.ReplaceAll(string(b), "\n", "\r\n")), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, _, err := yarnGates(crlf, false); code(err) != codeUnsupported && code(err) != codeRejected {
+	if _, _, err := yarnGates(crlf, false); code(err) != codeUnsupported && code(err) != codeRejected {
 		t.Errorf("CRLF: accepted (%v)", err)
 	}
 }
@@ -570,7 +570,7 @@ func TestYarnBuiltGate(t *testing.T) {
 		"no meta, focus":            {plain, lock(""), true, false},
 		"lock and package, install": {withMeta("true"), lock(lockMeta("true")), false, false},
 	} {
-		_, _, _, err := yarnGates(mk(c.pkg, c.lock), c.focus)
+		_, _, err := yarnGates(mk(c.pkg, c.lock), c.focus)
 		if c.refused && (code(err) != codeUnsupported || !strings.Contains(fmt.Sprint(err), "built: true")) {
 			t.Errorf("%s: %v, refusal expected", name, err)
 		}

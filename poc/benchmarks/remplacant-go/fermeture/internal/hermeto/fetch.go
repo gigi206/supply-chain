@@ -122,7 +122,7 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 	var berry []lockfiles.Package
 	for _, p := range req.Packages {
 		if p.Type == "yarn" && isBerry(filepath.Join(source, p.Path)) {
-			if _, _, _, err := yarnGates(filepath.Join(source, p.Path), len(p.Options.Workspaces) > 0); err != nil {
+			if _, _, err := yarnGates(filepath.Join(source, p.Path), len(p.Options.Workspaces) > 0); err != nil {
 				return err
 			}
 			berry = append(berry, p)
@@ -143,6 +143,12 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 		}
 		opts.Net = &network.Proxied{Downloader: client, Rules: rs, Note: func(f string, a ...any) { log("WARNING", f, a...) }}
 	}
+	// yarn 2+: yarn's registry is the proxy of the yarn type when one is given, and the archives of the conditional entries are
+	// fetched by closure's client without the read-only cache (owner's decisions of 07/12/2026)
+	opts.YarnNet = opts.Net
+	if px, ok := byHost["registry.yarnpkg.com"]; ok && len(berry) > 0 {
+		opts.YarnRegistry = px.Base
+	}
 	if c := os.Getenv("CLOSURE_CACHE"); c != "" {
 		// the tool's read-only cache (closure fetch --cache): every file read from it passes the same checks
 		log("INFO", "read-only cache: %s", c)
@@ -152,6 +158,9 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 				log("INFO", "gomod: the cache is not read for gomod, the real go downloads")
 				break
 			}
+		}
+		if len(berry) > 0 {
+			log("INFO", "yarn 2+: the cache is not read for yarn 2+, the real yarn downloads")
 		}
 	}
 	// gomod: go downloads, through the gomod registry proxy when one is given (one URL, no direct)
@@ -187,11 +196,6 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 	}
 	if err := genericLayout(output, generic); err != nil {
 		return err
-	}
-	for _, p := range berry {
-		if err := runYarn(output, filepath.Join(source, p.Path), p.Options.Workspaces, log); err != nil {
-			return err
-		}
 	}
 	summaries, err := rpmRepodata(output)
 	if err != nil {
@@ -281,7 +285,7 @@ func prepare(output, source string, req *Request, berry bool) (BuildConfig, erro
 	var c BuildConfig
 	c.DNF = req.DNF
 	work := filepath.Join(output, envDir)
-	e, err := environment.PrepareExcept(output, work, "rpm")
+	e, err := environment.PrepareExcept(output, work, "rpm", "yarn")
 	if err != nil {
 		return c, fail(codeRejected, "env: %v", err)
 	}

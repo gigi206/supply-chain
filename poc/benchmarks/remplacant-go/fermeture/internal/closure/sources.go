@@ -91,45 +91,8 @@ func (f *Closure) npm(e common.Entry) (common.Entry, error) {
 // yarn: the yarn 2+ lockfile gives the digest of the zip that yarn builds. The .tgz is verified here against the digest
 // the registry publishes (trust on first use), and at build time by yarn ("deferred" proof).
 func (f *Closure) yarn(e common.Entry) (common.Entry, error) {
-	if e.Source != "registry" || e.URL != nil && *e.URL != "" {
-		return common.Entry{}, common.Refuse("yarn 2+: archive by URL, the lockfile digest is that of yarn's zip")
-	}
-	m, err := f.Net.Get("https://registry.npmjs.org/"+e.Name+"/"+version(e), "")
-	if err != nil {
-		return common.Entry{}, err
-	}
-	v, err := common.ReadJSON(string(m))
-	if err != nil {
-		return common.Entry{}, err
-	}
-	d, _ := v.(*value.Object)
-	dist, _ := d.Get("dist").(*value.Object)
-	integ, ok := dist.Get("integrity").(string)
-	if !ok {
-		return common.Entry{}, common.Refuse("registry: integrity missing for %s %s", e.Name, version(e))
-	}
-	h, err := common.SRI(integ)
-	if err != nil {
-		return common.Entry{}, err
-	}
-	base := e.Name[strings.LastIndex(e.Name, "/")+1:]
-	url := "https://registry.npmjs.org/" + e.Name + "/-/" + base + "-" + version(e) + ".tgz"
-	b, err := f.Net.Get(url, "")
-	if err != nil {
-		return common.Entry{}, err
-	}
-	okv, err := digest.Verify(b, h)
-	if err != nil {
-		return common.Entry{}, err
-	}
-	purl := common.Purl(e)
-	e.Hashes = nil
-	s, err := f.Write("npm/"+e.Name+"/-/"+base+"-"+version(e)+".tgz", b, url, append(okv, "registry", "deferred: yarn.lock checksum"), []string{purl})
-	if err != nil {
-		return common.Entry{}, err
-	}
-	e.SHA256 = &s
-	return e, nil
+	// registry entries are downloaded by the real yarn (yarn.go, IsYarnRegistry); the others never reach yarn (YarnGates)
+	return common.Entry{}, common.Refuse("yarn 2+: archive by URL, the lockfile digest is that of yarn's zip")
 }
 
 func (f *Closure) pypi(e common.Entry) (common.Entry, error) {

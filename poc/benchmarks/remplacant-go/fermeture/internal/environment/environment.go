@@ -135,7 +135,7 @@ func PrepareExcept(output, work string, skip ...string) (*Environment, error) {
 		e.place("npm_config_audit", "false")
 		e.place("npm_config_fund", "false")
 		e.place("npm_config_cache", filepath.Join(work, "npm", "cache"))
-		e.Uncovered = append(e.Uncovered, "npm: the lockfiles must be rewritten by \"closure inject\" (package-lock and yarn 1); yarn 2+ not covered")
+		e.Uncovered = append(e.Uncovered, "npm: the lockfiles must be rewritten by \"closure inject\" (package-lock and yarn 1)")
 	}
 	if famSet["npm"] {
 		// pnpm (measured with pnpm 12.26.0 on 04/12/2026, verdicts-e-types.md): a file: registry on deps/npm, whose layout is
@@ -187,6 +187,14 @@ func PrepareExcept(output, work string, skip ...string) (*Environment, error) {
 		if err := dnfRepos(output, work, fs, e); err != nil {
 			return nil, err
 		}
+	}
+	if famSet["yarn"] {
+		// yarn 2+ (cadrage-yarn-registre.md): Hermeto's build settings (yarn/main.py, l. 505-514); yarn copies the zips of the
+		// closure into the project's cache and checks each against yarn.lock
+		e.place("YARN_ENABLE_GLOBAL_CACHE", "false")
+		e.place("YARN_ENABLE_IMMUTABLE_CACHE", "false")
+		e.place("YARN_ENABLE_MIRROR", "true")
+		e.place("YARN_GLOBAL_FOLDER", filepath.Join(deps, "yarn"))
 	}
 	if famSet["meson"] {
 		mesonCache(output, e)
