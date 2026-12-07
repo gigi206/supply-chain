@@ -36,32 +36,42 @@ Ne sont **pas** comptés, et tous font baisser ce reste :
 
 L'alerte à 0,8 n'est pas le disque plein : il reste 6,30 Go entre 0,8 et 1 (0,2 × 31 491 104 768 octets). Le reste négatif dit que **l'alerte serait franchie avant la fin de la brique**, pas que le disque serait plein.
 
-**Sans aucune cible**, il reste 5,89 − 4,1 = **1,79 Go** avant la base Grype et les itérations (extrapolation). La base Grype ajoute jusqu'à 0,2 Go par jour jusqu'à son palier, dont la date n'est pas établie. **Que l'alerte soit franchie sans la 16 n'est donc pas établi, mais c'est possible** : la 16 n'en est pas la seule cause.
+**Sans aucune cible**, deux bornes, toutes deux des **extrapolations** depuis le relevé de R (06/12) :
+
+- **par composants** (Loki environ 0,17 Go par jour, base Grype au plus 0,2 Go par jour jusqu'à son palier) : au plus 0,37 Go par jour, soit au moins **environ 16 jours** avant l'alerte ;
+- **au rythme total mesuré avant le retrait** (0,51 Go en 18 h, soit environ 0,68 Go par jour, qui porte aussi 0,10 à 0,16 Go par 18 h non attribués) : **environ 8,7 jours**, vers le 15/12.
+
+L'alerte peut donc être franchie **sans la 16**, entre ces deux bornes. **L'échéance de la décision ne dépend pas de Debian 12.**
 
 ## Lecture
 
-**L'addition ne tient pas.** La matrice complète ne tient pas sous l'alerte de `sc-stockage` d'ici le 31/12 sans une décision. Les deux décisions possibles sont **déjà en attente** chez le propriétaire depuis le 06/12 :
+**L'addition ne tient pas.** La matrice complète ne tient pas sous l'alerte de `sc-stockage` d'ici le 31/12 sans une décision. Les deux décisions possibles sont **déjà en attente** chez le propriétaire depuis le 06/12 ; elles ne s'excluent pas :
 
-1. **la rétention de Loki** (720 h, décision D13 de la 19b) ;
-2. **la taille du disque de `sc-stockage`** (passé de 20 à 30 Go à la demande de la 05, le 20/11).
+1. **la rétention de Loki** : 30 jours, décision D13 (a) du propriétaire du 02/11 ; les options écrites alors étaient 15 jours (b) et l'agrandissement du disque (c) ;
+2. **la taille du disque de `sc-stockage`** : passé de 20G à 30G à chaud le 20/11 sur « Agrandir maintenant » (05, AG1 à AG5 ; `vm.sh`, ligne 25).
 
-Aucune mesure préalable n'est proposée : aucun de ces deux choix n'en dépend.
+Aucune mesure préalable n'est proposée : aucun de ces deux choix n'en dépend (vérifié ci-dessous).
 
-- **Une première cible tient dans la marge actuelle** : environ 0,97 Go pour une cible deb, d'après la 06, face à 5,89 Go. Le point 1 ne bloque donc pas la première cible.
-- **Il bloque les quatre ensemble.**
-- Le build réel d'une première cible donnerait la seule mesure de coût par cible que la lecture ne peut pas donner.
+- **Une première cible tient dans la marge actuelle** : environ 0,97 Go pour une cible deb, d'après la 06, face à 5,89 Go.
+- **Le point bloque les quatre cibles ensemble**, et l'échéance court même sans elles.
+
+## Les deux choix sont-ils indépendants, et une mesure en change-t-elle un ?
+
+- **Loki réduit à 15 jours** (environ 2,55 Go au palier, soit 1,7 Go de plus que les 0,865 Go écrits) : 5,89 − 1,7 − 2,7 = **1,5 Go**. Ce chiffre vient avant la base Grype, les images de build rpm et les écritures non attribuées, qui le dépassent vraisemblablement. Il faut donc agrandir le disque même avec Loki réduit, et la recommandation sur le disque ne change pas avec la réponse sur Loki. Les deux questions peuvent partir dans le même envoi.
+- **Pas d'agrandissement** : le précédent du 20/11 est de +10G, sur un qcow2 fin, à chaud. Avec 40G, la marge sous l'alerte gagne environ 8,6 Go (0,8 × 10 Gio). On obtient 5,89 + 8,6 − 4,1 − 2,7 = **environ 7,7 Go** avant la base Grype (palier d'environ 2,2 Go), les images rpm et les itérations (extrapolation). Le coût mesuré d'une cible devrait dépasser l'ordre de grandeur lu de deux à trois fois pour faire changer de pas. **Attendre la première cible ne change donc pas le choix** : cette option n'est pas recommandée (règle du propriétaire sur les mesures préalables).
 
 ## Options, avec leur prix
 
-Chacune est un accord à part. Aucune n'est appliquée ici.
+La réponse ne vaut que le choix. **La taille, l'action sur la VM et tout changement de configuration feront chacun un accord nommé à part.** L'emplacement du pool libvirt n'est pas lu.
 
-| Option | Ce qu'elle rend | Prix | Accord demandé |
-|---|---|---|---|
-| **Agrandir le disque après la première cible** | la taille est fixée sur le coût mesuré d'une cible | Le rythme mesuré avant le retrait (0,51 Go en 18 h, soit environ 0,68 Go par jour, Loki et Grype compris) donne environ **8,7 jours** de marge depuis le relevé de R, soit vers le 15/12. **Extrapolation** : l'option ne tient que si le premier build passe avant. | action sur la VM (arrêt, agrandissement, sudo), comme « Agrandir maintenant » du 20/11 (AG1 à AG5, `vm.sh`, ligne 25) |
-| **Agrandir le disque maintenant** | la marge tout de suite | taille choisie sans coût mesuré par cible | même action sur la VM |
-| **Réduire la rétention de Loki** (par exemple de 720 h à 336 h) | environ 2,6 Go au palier (environ 2,4 Go à 14 jours contre 5 Go à 30 jours, au rythme de 0,17 Go par jour : extrapolation) | **historique d'audit raccourci dans Grafana** : l'exigence « tout consultable dans Grafana » perd 16 jours | changement de configuration du cluster (D13 de la 19b) |
+| Question | Option | Prix |
+|---|---|---|
+| Loki | **Garder 30 jours** (D13 a) | rien de rendu : environ 4,1 Go de plus d'ici le 31/12 (extrapolation) |
+| Loki | **15 jours** (D13 b) | environ 2,5 Go rendus au palier ; **historique d'audit dans Grafana raccourci de 15 jours** ; changement de configuration du cluster |
+| Disque | **Agrandir** | action sur la VM (sudo ; à chaud le 20/11), place prise sur l'hôte |
+| Disque | **Ne pas agrandir** | l'alerte sera franchie entre 8,7 et 16 jours après le 06/12, sans la 16 (extrapolation), et les quatre cibles ne tiennent pas |
 
-**Place sur l'hôte** (`df -B1` local, 2026-12-07T08:21:23Z) : 40 652 341 248 octets libres sur `/` (40,7 Go), 78 230 130 688 sur `/home` (78,2 Go). L'emplacement du pool libvirt `supply-chain-poc` n'est pas écrit dans le dépôt. Le lire demanderait `virsh`, qui n'est employé que sur demande. On ne sait donc pas encore quelle partition l'agrandissement prendrait.
+**Place sur l'hôte** (`df -B1` local, 2026-12-07T08:21:23Z) : 40 652 341 248 octets libres sur `/` (40,7 Go), 78 230 130 688 sur `/home` (78,2 Go). Le 20/11, la 05 notait 61G libres sous `/` ([`m1b-carte.md`](../../05-rpm-mock/resultats/m1b-carte.md), ligne 1131) ; que le pool soit sous `/` n'est pas lu.
 
 ## `sc-build` : ce que le chantier a laissé (lu dans les fichiers, rien relu sur la VM)
 

@@ -67,7 +67,7 @@ Le premier relevé de ce cadrage (`7319cf63`) ne couvrait que la 07d et le chant
 - `poc/benchmarks/obs/projets/Debian-13.meta.xml` : projet du banc OBS ;
 - `poc/packaging/debian/changelog` : suite `trixie` sur 4 entrées. La 07d a son propre `packaging/` ; le lien entre les deux n'est pas lu.
 
-**Passe 2**, sur les noms de la chaîne deb (tâches, pipelines, dépôts), limitée à la porte, à la 09, au rejeu indépendant, à l'observabilité, à `zot.json` et à la tsa : 116 lignes dans 28 fichiers. **C'est elle qui donne le prix de la cible.** Ces noms servent de clé hors de la chaîne deb :
+**Passe 2**, sur les noms de la chaîne deb (tâches, pipelines, dépôts), limitée à la porte, à la 09, au rejeu indépendant, à l'observabilité, à `zot.json` et à la tsa : 116 lignes dans 28 fichiers. **Limite** : la 07a (scans et VEX rangés par dépôt), la 08 hors politique et la 08c ne sont pas dans cette passe. **C'est elle qui donne le prix de la cible.** Ces noms servent de clé hors de la chaîne deb :
 
 - **porte** ([`porte.rego`](../../08-trust-plane/politique/porte/porte.rego)) :
   - `_constructions := {"construire-image", "construire-deb"}` (ligne 55) ;
@@ -80,7 +80,11 @@ Le premier relevé de ce cadrage (`7319cf63`) ne couvrait que la 07d et le chant
 
 **Lecture** :
 
-- Des variantes bookworm qui **gardent les noms** des tâches (`prefetch-deb`, `construire-builder`, `construire-deb`) et publient sous les **mêmes dépôts**, par nouveau digest et nouvelle étiquette comme C2 l'a fait, laissent inchangés les règles de la porte, la 09 et la 20. Elles ne demandent que la liste et la pose.
+- Des variantes bookworm qui **gardent les noms** des tâches (`prefetch-deb`, `construire-builder`, `construire-deb`) et publient sous les **mêmes dépôts**, par nouveau digest et nouvelle étiquette comme C2 l'a fait, ne sont **pas exclues par ces clés**. Leur **cohabitation** avec la chaîne trixie n'est pas lue :
+  - deux suites dans le dépôt apt signé de la 09 ;
+  - la même version `1.0.0-4` sous les mêmes dépôts ;
+  - `verifier_deb.py`, qui fige `sbuild-debian13` ;
+  - les attendus de `releve-zot.sh`.
 - **De nouveaux noms** (par exemple `construire-deb-bookworm`, `sample-app-deb12`) toucheraient :
   - `porte.rego` : or la porte reste hors de cette brique ;
   - les dépôts de la 09 ;
@@ -125,9 +129,12 @@ Les pipelines `sample-app-deb*` et `prefetch-deb-sample-app` ne nomment pas la s
 
 ## Questions
 
-Un seul envoi, avec deux questions indépendantes. L'amorce n'est plus une question : la graine est retenue sans alternative (inconnue 3).
+Un seul envoi, avec trois questions indépendantes (vérifié pour Q1 et Q2 dans le relevé du point 1). L'amorce n'est plus une question : la graine est retenue sans alternative (inconnue 3).
 
-- **Q1, point 1** : comment faire de la place pour les quatre cibles ? Prix de chaque option dans [`p1-marge-0712.md`](p1-marge-0712.md), section « Options ».
-- **Q2, cible** : quelle première cible préparer à sec ? La réponse ne vaut que la préparation.
+- **Q1, Loki** : garder la rétention de 30 jours ou passer à 15 jours ?
+- **Q2, disque de `sc-stockage`** : agrandir ou non ? Le choix seul ; taille et action sur la VM en accord nommé à part.
+- **Q3, cible** : quelle première cible préparer à sec ? La réponse ne vaut que la préparation.
+
+Prix et indépendance de Q1 et Q2 : [`p1-marge-0712.md`](p1-marge-0712.md).
 
 Les recommandations sont écrites au moment de poser l'envoi, après la relecture du conseiller. Elles ne sont pas fixées ici.

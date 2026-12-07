@@ -61,3 +61,4 @@
 16 P1 relu et cadrage Debian 12	2026-12-07T08:13:51Z	p1-marge-0712.md et d12-cadrage.md écrits à sec, direction relue par le conseiller avant l'écriture ; additif au README
 16 inventaire lancé	2026-12-07T08:19:13Z	d12-inventaire.py (9be5bc08, retouché après la relecture du conseiller sur a62b6977), code 1 : 4 fichiers hors de poc/bricks hors classe, lus après coup
 16 retouches du cadrage	2026-12-07T08:21:43Z	après la relecture du conseiller (après 7319cf63) : amorce sans digest, graine retenue à sec ; inventaire complet ; options du point 1 ; docs/03 ligne 41 ; note datée à estimation.md
+16 questions préparées	2026-12-07T08:25:13Z	après la relecture du conseiller (après 698cf3b1) : bornes de l'alerte sans cible, Loki et disque en deux questions indépendantes (vérifié), « après la première cible » écarté (aucun choix n'en dépend), cohabitation non lue, limite de la passe 2
