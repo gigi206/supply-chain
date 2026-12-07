@@ -1,0 +1,24 @@
+Mesures MG (cadrage-mandataires-identifiants.md), banc/mandataires_go.sh sur 4e8ee748 + banc modifié non commité (mandataire_banc.py --exige-auth, --redirige-vers, --hote)
+début : 2026-12-07T21:56:57Z
+awk: fatal : impossible d'ouvrir le fichier « ~/.cache/supply-chain-argo-l3/remplacant-go/mandataires-go-1/MG1.journal » en lecture : Aucun fichier ou dossier de ce nom
+banc/mandataires_go.sh: ligne 66: ~/.cache/supply-chain-argo-l3/remplacant-go/mandataires-go-1/MG1.journal: Aucun fichier ou dossier de ce nom
+head: impossible d'ouvrir '~/.cache/supply-chain-argo-l3/remplacant-go/mandataires-go-1/MG1.journal' en lecture: No such file or directory
+== MG1 : code 127 ; demandes  ; codes/en-tête : ; première : 
+   canaris dans la sortie, le journal ou strace : 0
+grep: ~/.cache/supply-chain-argo-l3/remplacant-go/mandataires-go-1/MG1.strace: Aucun fichier ou dossier de ce nom
+grep: ~/.cache/supply-chain-argo-l3/remplacant-go/mandataires-go-1/MG1.strace: Aucun fichier ou dossier de ce nom
+   execve :  ; NETRC vu dans strace : 
+== MG1b : code 1 ; demandes 66 ; codes/en-tête : 66 401/sans; ; première : 401 sans
+   canaris dans la sortie, le journal ou strace : 0
+== MG1c : code 1 ; demandes 66 ; codes/en-tête : 66 401/fausse; ; première : 401 fausse
+   canaris dans la sortie, le journal ou strace : 0
+== MG1d : code 0 ; demandes 109 ; codes/en-tête : 109 200/juste; ; première : 200 juste
+   canaris dans la sortie, le journal ou strace : 0
+== MG3a : code 0 ; demandes 109 ; codes/en-tête : 108 200/juste; 1 302/juste; ; première : 200 juste
+   second serveur (port) :  1 200/juste /repository/go-proxy/github.com/go-ini/ini/@v/v1.67.0.zip;
+   canaris dans la sortie, le journal ou strace : 0
+== MG3b : code 1 ; demandes 110 ; codes/en-tête : 108 200/juste; 2 302/juste; ; première : 200 juste
+   second serveur (hote) :  2 401/sans /repository/go-proxy/github.com/go-ini/ini/@v/v1.67.0.zip;
+"Error": "github.com/go-ini/ini@v1.67.0: reading https://127.0.0.1:18443/repository/go-proxy/github.com/go-ini/ini/@v/v1.67.0.zip: 401 Unauthorized
+   canaris dans la sortie, le journal ou strace : 0
+fin : 2026-12-07T21:57:16Z

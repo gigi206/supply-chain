@@ -312,3 +312,53 @@ Les mesures se font sur le banc, avec les canaris seuls (`canari-login-7f3a`, `c
     - MY3b : la même vers `127.0.0.2:18481` (autre hôte) : (N). Prédiction faible : « sans » ;
     - MY4 (mot de passe faux, `strace -f -v -e trace=execve`) : code non nul. Le login et le mot de passe n'apparaissent ni
       dans la sortie de yarn ni dans les arguments ou l'environnement des processus. MY1 est relu de la même façon.
+
+## Mesures MG (2026-12-07T21:57:26Z à 21:57:45Z, `banc/mandataires_go.sh` sur `4e8ee748`, banc non commité, journal `resultats/mandataires-go-2.txt`)
+
+Le passage 1 (`resultats/mandataires-go-1-essai.txt`) a buté sur un défaut du banc : `strace` était cherché dans le `PATH`
+réduit de `env -i`, et MG1 a fini en code 127, sans aucune demande. Le chemin complet est corrigé, puis toute la série est
+rejouée dans un dossier neuf. Les cinq autres cas donnent le même résultat aux deux passages.
+
+| Cas | Prédiction | Mesure |
+|---|---|---|
+| MG1 (`GOAUTH=netrc`) | code 0, toutes « juste », aucune 401 | **tenue** : code 0, 109 demandes, toutes 200 « juste » |
+| MG2 | la première demande porte l'en-tête | **tenue** : première ligne 200 « juste » |
+| MG1b (`GOAUTH=off`) | échec, que des « sans » | **tenue** : code 1, 66 demandes, toutes 401 « sans » |
+| MG1c (mot de passe faux) | échec, que des « fausse » | **tenue** : code 1, 66 demandes, toutes 401 « fausse » |
+| MG1d (`canari#"\é-91bd`) | code 0, toutes « juste » | **tenue** : code 0, 109 demandes « juste » |
+| MG3a (redirection vers le même hôte, port 18444) | en-tête recopié, code 0 | **tenue** : le second serveur reçoit le zip avec l'en-tête « juste » |
+| MG3b (redirection vers 127.0.0.2) | « sans », 401, échec | **tenue** : deux demandes « sans » au second serveur (go relance une fois), code 1, `401 Unauthorized` |
+| MG4 (`strace -v`, MG1) | ni login ni mot de passe dans les arguments ou l'environnement | **tenue** : 2 `execve`, `NETRC=` vu deux fois, 0 canari |
+
+Aucun canari n'apparaît dans la sortie de go, son erreur ni le journal des serveurs, dans aucun cas. La conception 2.3 tient :
+`GOAUTH=netrc` et `NETRC` en 0600. Le prix nommé est mesuré : l'identifiant suit une redirection vers le même nom d'hôte à un
+autre port (MG3a), comme npm (NB-ID ID3).
+
+## Mesures MY (2026-12-07T21:58:38Z à 21:59:57Z, `banc/mandataires_yarn.sh` sur `4e8ee748`, banc non commité, journal `resultats/mandataires-yarn-1.txt`)
+
+| Cas | Prédiction | Mesure |
+|---|---|---|
+| MY0 (sans identifiant) | échec, que des 401 « sans » | **tenue** : code 1, 809 demandes 401 « sans », `YN0041 Invalid authentication (as an anonymous user)` |
+| MY1 (en clair, premier niveau) | code 0, toutes « juste », 622 zips | **tenue** : code 0, 619 demandes 200 « juste », 622 zips |
+| MY1b (sous `npmRegistries["//127.0.0.1:18481"]`) | code 0, toutes « juste » | **tenue** : identique à MY1 |
+| MY2a (base64) | code 0, toutes « juste » | **tenue** : identique à MY1 |
+| MY2b (en clair, `canari${HOME}#"\é`) | (N) ; « fausse » si `${HOME}` est développé | code 1, 810 demandes 401 « fausse ». **La cause n'est pas séparée** : développement de `${HOME}` ou lecture des échappements, non mesuré (N) |
+| MY2c (le même mot de passe en base64) | code 0, toutes « juste » | **tenue** : code 0, 619 « juste » |
+| MY3a (redirection vers le même hôte, port 18482) | (N) | yarn **n'envoie pas** l'en-tête au second registre (401 « sans »). Après le 401, il demande `/-/whoami` au registre, avec l'en-tête (404). Code 1, 621 zips |
+| MY3b (redirection vers 127.0.0.2) | (N), faible : « sans » | **tenue** : 401 « sans », même suite que MY3a |
+| MY4 (mot de passe faux) | échec, aucun canari | **tenue** : code 1, 810 demandes 401 « fausse », 0 canari dans la sortie ni dans les `execve` (arguments et environnement) |
+
+Dans tous les cas, aucun canari n'apparaît dans la sortie de yarn, ni dans les arguments ou l'environnement de ses trois
+`execve`.
+
+### Ce que les mesures fixent pour la conception 2.4
+
+- **Forme** : `npmAuthIdent` est écrit en **base64** (MY2a, MY2c). Le même en-tête part, et un mot de passe à caractères
+  spéciaux passe. La forme claire de Hermeto échoue sur un tel mot de passe (MY2b). C'est un écart avec Hermeto, en faveur de
+  closure.
+- **Place** : au premier niveau, comme Hermeto. MY1b donne le même résultat, et les portes de yarn n'admettent aucun autre
+  registre (additif). `npmRegistries` reste une parade connue, non retenue.
+- **Redirections** : yarn ne recopie l'identifiant ni vers un autre port, ni vers un autre hôte. Une archive redirigée hors du
+  registre échoue donc en 401 sous un mandataire authentifié. C'est le même refus que pour toute redirection hors du préfixe
+  côté closure, mais par une autre voie, et c'est nommé. Comparé à go (MG3a), yarn est plus étroit.
+- **Mode** : le fichier de réglages est écrit en 0600 dans le banc (`-rw-------` relu sur MY1). closure fera de même.

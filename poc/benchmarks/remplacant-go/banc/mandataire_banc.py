@@ -12,6 +12,11 @@ Chaque requête est journalisée (« <code> <chemin> »). Témoins :
   --absent SUFFIXE : répond 404 pour ce chemin (pas de repli attendu vers le registre) ;
   --index-hors : les liens de fichiers des index pip (« ../../packages/ ») sortent du préfixe des fichiers (« ../../../hors/… ») ;
   --dl-hors : le dl du config.json de cargo désigne une autre origine (127.0.0.2).
+  --exige-auth FICHIER : répond 401 à toute demande dont l'en-tête Authorization n'est pas le contenu du fichier
+                         (canaris du banc, cadrage-mandataires-identifiants.md) ; le journal note « juste », « fausse » ou
+                         « sans », jamais la valeur ;
+  --redirige-vers BASE SUFFIXE : répond 302 vers BASE + chemin pour le chemin qui finit par SUFFIXE (autre port ou autre hôte) ;
+  --hote IP : adresse d'écoute (127.0.0.1 par défaut).
 Usage : python3 -I mandataire_banc.py <port> <copie> <journal> <cert.pem> <cle.pem> amont|copie|relais [--altere S] [--redirige S]
         [--absent S] [--nexus URL] [--capture] [--sans-proto]
 """
@@ -32,7 +37,8 @@ DEPOTS = {
 }
 
 port, copie, journal, cert, cle, mode = sys.argv[1:7]
-altere = redirige = absent = nexus = None
+altere = redirige = absent = nexus = exige = vers = None
+hote = "127.0.0.1"
 capture, proto, index_hors, dl_hors = False, True, False, False
 args = sys.argv[7:]
 while args:
@@ -52,13 +58,23 @@ while args:
         index_hors, args = True, args[1:]
     elif args[0] == "--dl-hors":
         dl_hors, args = True, args[1:]
+    elif args[0] == "--exige-auth":
+        exige, args = open(args[1]).read().strip(), args[2:]
+    elif args[0] == "--redirige-vers":
+        vers, args = (args[1].rstrip("/"), args[2]), args[3:]
+    elif args[0] == "--hote":
+        hote, args = args[1], args[2:]
     else:
         sys.exit("option inconnue : " + args[0])
 
 
-def note(code, chemin):
+def note(code, chemin, h=None):
+    suffixe = ""
+    if exige is not None and h is not None:
+        v = h.get("Authorization")
+        suffixe = " sans" if v is None else (" juste" if v == exige else " fausse")
     with open(journal, "a") as j:
-        j.write(f"{code} {chemin}\n")
+        j.write(f"{code} {chemin}{suffixe}\n")
 
 
 class Mandataire(http.server.BaseHTTPRequestHandler):
@@ -75,17 +91,24 @@ class Mandataire(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         chemin = self.path
+        if exige is not None:
+            if self.headers.get("Authorization") != exige:
+                note(401, chemin, self.headers)
+                return self.repondre(401, entetes=[("WWW-Authenticate", 'Basic realm="banc"')])
+        if vers and vers[1] and chemin.endswith(vers[1]):
+            note(302, chemin, self.headers)
+            return self.repondre(302, entetes=[("Location", vers[0] + chemin)])
         hors = chemin.startswith("/hors-prefixe/")
         vrai = chemin[len("/hors-prefixe"):] if hors else chemin
         if redirige and not hors and vrai.endswith(redirige):
-            note(302, chemin)
+            note(302, chemin, self.headers)
             return self.repondre(302, entetes=[("Location", "/hors-prefixe" + vrai)])
         if absent and vrai.endswith(absent):
-            note(404, chemin)
+            note(404, chemin, self.headers)
             return self.repondre(404)
         parties = vrai.split("?", 1)[0].split("/", 3)  # "", "repository", "<dépôt>", reste
         if len(parties) != 4 or parties[1] != "repository" or parties[2] not in DEPOTS or ".." in parties[3].split("/"):
-            note(404, chemin)
+            note(404, chemin, self.headers)
             return self.repondre(404)
         reste = vrai.split("/", 3)[3]
         local = os.path.join(copie, parties[2], reste.replace("?", "%3F")) + ".corps"  # un chemin peut être aussi un dossier
@@ -96,7 +119,7 @@ class Mandataire(http.server.BaseHTTPRequestHandler):
             meta = json.load(open(local[:-6] + ".meta"))
         if not os.path.isfile(local):
             if mode != "amont":
-                note(404, chemin)
+                note(404, chemin, self.headers)
                 return self.repondre(404)
             try:
                 req = urllib.request.Request(DEPOTS[parties[2]] + reste, headers={
@@ -104,7 +127,7 @@ class Mandataire(http.server.BaseHTTPRequestHandler):
                 with urllib.request.urlopen(req, timeout=120) as r:
                     corps = r.read()
             except urllib.error.HTTPError as e:
-                note(e.code, chemin)
+                note(e.code, chemin, self.headers)
                 return self.repondre(e.code)
             os.makedirs(os.path.dirname(local), exist_ok=True)
             with open(local + ".partiel", "wb") as f:
@@ -121,7 +144,7 @@ class Mandataire(http.server.BaseHTTPRequestHandler):
             corps = corps.replace(b"127.0.0.1:", b"127.0.0.2:")
         code = meta.get("code", 200)
         entetes = [(k, meta[c]) for k, c in (("Content-Type", "type"), ("Location", "location")) if meta.get(c)]
-        note(code, chemin)
+        note(code, chemin, self.headers)
         self.repondre(code, corps, entetes)
 
     def relayer(self, chemin, vrai, local):
@@ -149,13 +172,13 @@ class Mandataire(http.server.BaseHTTPRequestHandler):
             b = bytearray(corps2)
             b[len(b) // 2] ^= 1
             corps2 = bytes(b)
-        note(code, chemin)
+        note(code, chemin, self.headers)
         self.repondre(code, corps2, [(k, meta[c]) for k, c in (("Content-Type", "type"), ("Location", "location")) if meta.get(c)])
 
 
 ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 ctx.load_cert_chain(cert, cle)
-s = http.server.ThreadingHTTPServer(("127.0.0.1", int(port)), Mandataire)
+s = http.server.ThreadingHTTPServer((hote, int(port)), Mandataire)
 s.socket = ctx.wrap_socket(s.socket, server_side=True)
 print("prêt", flush=True)
 s.serve_forever()

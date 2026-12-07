@@ -1,0 +1,23 @@
+Mesures MY (cadrage-mandataires-identifiants.md), banc/mandataires_yarn.sh sur 4e8ee748 + banc non commité (mandataires_yarn.sh)
+début : 2026-12-07T21:58:38Z
+== MY0 : code 1 ; zips 0 ; demandes 809 :  809 401/sans; ; YN0041: │ @adobe/css-tools@npm:4.4.2: Invalid authentication (as an anonymous user)
+   canaris dans la sortie de yarn ou strace (arguments, environnement) : 0 ; execve : 3
+== MY1 : code 0 ; zips 622 ; demandes 619 :  619 200/juste; ; 
+   canaris dans la sortie de yarn ou strace (arguments, environnement) : 0 ; execve : 3
+== MY1b : code 0 ; zips 622 ; demandes 619 :  619 200/juste; ; 
+   canaris dans la sortie de yarn ou strace (arguments, environnement) : 0 ; execve : 3
+== MY2a : code 0 ; zips 622 ; demandes 619 :  619 200/juste; ; 
+   canaris dans la sortie de yarn ou strace (arguments, environnement) : 0 ; execve : 3
+== MY2b : code 1 ; zips 0 ; demandes 810 :  810 401/fausse; ; YN0041: │ @adobe/css-tools@npm:4.4.2: Invalid authentication (as an unknown user)
+   canaris dans la sortie de yarn ou strace (arguments, environnement) : 0 ; execve : 3
+== MY2c : code 0 ; zips 622 ; demandes 619 :  619 200/juste; ; 
+   canaris dans la sortie de yarn ou strace (arguments, environnement) : 0 ; execve : 3
+== MY3a : code 1 ; zips 621 ; demandes 620 :  618 200/juste; 1 302/juste; 1 404/juste; ; YN0041: │ react-icons@npm:5.7.0: Invalid authentication (as an unknown user)
+   second registre (port) :  1 401/sans; 401 /react-icons/-/react-icons-5.7.0.tgz 
+   canaris dans la sortie de yarn ou strace (arguments, environnement) : 0 ; execve : 3
+== MY3b : code 1 ; zips 621 ; demandes 620 :  618 200/juste; 1 302/juste; 1 404/juste; ; YN0041: │ react-icons@npm:5.7.0: Invalid authentication (as an unknown user)
+   second registre (hote) :  1 401/sans; 401 /react-icons/-/react-icons-5.7.0.tgz 
+   canaris dans la sortie de yarn ou strace (arguments, environnement) : 0 ; execve : 3
+== MY4 : code 1 ; zips 0 ; demandes 810 :  810 401/fausse; ; YN0041: │ @adobe/css-tools@npm:4.4.2: Invalid authentication (as an unknown user)
+   canaris dans la sortie de yarn ou strace (arguments, environnement) : 0 ; execve : 3
+fin : 2026-12-07T21:59:57Z

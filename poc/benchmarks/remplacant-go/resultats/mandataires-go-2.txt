@@ -1,0 +1,19 @@
+Mesures MG, passage 2 (passage 1 : strace introuvable sous env -i, MG1 en code 127 ; journal mandataires-go-1-essai.txt), banc/mandataires_go.sh sur 4e8ee748 + banc modifié non commité
+début : 2026-12-07T21:57:26Z
+== MG1 : code 0 ; demandes 109 ; codes/en-tête : 109 200/juste; ; première : 200 juste
+   canaris dans la sortie, le journal ou strace : 0
+   execve : 2 ; NETRC vu dans strace : 2
+== MG1b : code 1 ; demandes 66 ; codes/en-tête : 66 401/sans; ; première : 401 sans
+   canaris dans la sortie, le journal ou strace : 0
+== MG1c : code 1 ; demandes 66 ; codes/en-tête : 66 401/fausse; ; première : 401 fausse
+   canaris dans la sortie, le journal ou strace : 0
+== MG1d : code 0 ; demandes 109 ; codes/en-tête : 109 200/juste; ; première : 200 juste
+   canaris dans la sortie, le journal ou strace : 0
+== MG3a : code 0 ; demandes 109 ; codes/en-tête : 108 200/juste; 1 302/juste; ; première : 200 juste
+   second serveur (port) :  1 200/juste /repository/go-proxy/github.com/go-ini/ini/@v/v1.67.0.zip;
+   canaris dans la sortie, le journal ou strace : 0
+== MG3b : code 1 ; demandes 110 ; codes/en-tête : 108 200/juste; 2 302/juste; ; première : 200 juste
+   second serveur (hote) :  2 401/sans /repository/go-proxy/github.com/go-ini/ini/@v/v1.67.0.zip;
+"Error": "github.com/go-ini/ini@v1.67.0: reading https://127.0.0.1:18443/repository/go-proxy/github.com/go-ini/ini/@v/v1.67.0.zip: 401 Unauthorized
+   canaris dans la sortie, le journal ou strace : 0
+fin : 2026-12-07T21:57:45Z
