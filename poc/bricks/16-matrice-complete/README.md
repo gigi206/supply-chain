@@ -163,3 +163,12 @@ Accord « Lancer le relevé (Reco.) » (2026-12-07T09:49:21Z). [Prédictions et 
 - **Dossiers** : `16/d12` et `16/j2/d12-gnupg` sont gardés jusqu'à la fin du dessin des tâches.
 - **Suite, à sec** : dessin des variantes de tâches, noms gardés ou non.
 
+## Variantes de tâches bookworm, dessinées à sec le 07/12/2026
+
+Sur le « continue » de 2026-12-07T10:13:21Z : [dessin](resultats/d12-dessin.md), lectures locales seulement, rien de lancé.
+
+- **Noms gardés** : la porte s'accroche aux noms des tâches et reste hors de cette brique. Les variantes s'ajoutent sous les mêmes clés de `taches.yml`. Limite : la porte ne distingue pas la suite.
+- **Copies figées de la suite**, sur le modèle de C2 : 6 lignes pour `prefetch-deb`, 2 pour `construire-deb`.
+- **Constructeur** : racine trixie, chroot bookworm, depuis deux miroirs. Témoin à prédire : la couche racine égale à `999a0ae4`.
+- **Levé** : les trois signataires de bookworm sont dans le trousseau apt de la graine (inconnue 2 du cadrage, pour l'apt extérieur). Go amont est statique.
+- **Deux questions indépendantes** : l'origine des listes (résolution hors ligne ou build en réseau) et le rangement des produits (mêmes dépôts ou nouveaux).
