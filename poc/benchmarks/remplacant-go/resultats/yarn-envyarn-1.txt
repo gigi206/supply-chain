@@ -1,0 +1,2 @@
+YE2 défaut : npmRegistryServer = https://127.0.0.1:18472
+YE2 injectEnvironmentFiles: [] : npmRegistryServer = https://127.0.0.1:1

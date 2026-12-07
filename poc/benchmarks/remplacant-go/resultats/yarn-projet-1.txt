@@ -1,0 +1,8 @@
+== YF0 : façade validée (b5bbbb4a), sortie sous un parent piégé
+YF0 : code 5 ; canaris [yarnpath ] ; bom.json : non ; ERROR yarn: version "", packageManager pins 4.18.0 (<nil>)
+YP3 : code 0 ; zips 622 ; demandes registre 1 : 619, registre 2 : 0 ; canaris [] ; 
+YE0 : code 0 ; zips 622 ; demandes registre 1 : 619, registre 2 : 0 ; canaris [] ; 
+YE1 : code 0 ; zips 622 ; demandes registre 1 : 619, registre 2 : 0 ; canaris [] ; 
+YC0 : code 0 ; zips 622 ; demandes registre 1 : 619, registre 2 : 0 ; canaris [] ; 
+YC1 : code 1 ; zips 0 ; demandes registre 1 : 0, registre 2 : 0 ; canaris [] ; 
+YS : demandes à portée (exemples) : 200 /@adobe%2fcss-tools/-/css-tools-4.4.2.tgz 200 /@asamuzakjp%2fcss-color/-/css-color-5.1.11.tgz 200 /@asamuzakjp%2fdom-selector/-/dom-selector-7.1.1.tgz 

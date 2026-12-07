@@ -589,3 +589,28 @@ avant toute exécution de yarn. Le cœur et la façade n'ont qu'un chemin, toujo
 | YC0 | `.corepack.env` du projet avec `COREPACK_HOME` vers le cache du banc, l'appelant sans `COREPACK_HOME` et avec `COREPACK_ENABLE_NETWORK=0` : corepack suit le fichier, et yarn 4.18.0 se lance |
 | YC1 | Même cas avec `COREPACK_ENV_FILE=0` : le fichier est ignoré, et corepack échoue (réseau coupé, cache vide) |
 | YS | Forme des demandes de yarn pour un nom à portée, relevée au journal du registre de banc (pour B4) |
+
+### Mesures YF0, YP3, YE, YC et YS (2026-12-07T12:05:07Z à 12:08:06Z, `banc/yarn_projet.sh` et `banc/yarn_envyarn.sh`, journaux `resultats/yarn-projet-1.txt`, `resultats/yarn-envyarn-1.txt`)
+
+Le premier passage de `yarn_projet.sh` (`resultats/yarn-projet-0.txt`) avait un compte de demandes faux (journal absent lu par
+`grep -c … || echo 0`, qui donnait deux lignes). YF0 y était déjà tenue. Le script a été corrigé, puis rejoué en entier.
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| YF0 | façade validée sous un parent piégé : canari `yarnpath` écrit, puis refus | **conforme** : binaire `b5bbbb4a` du rejeu 27, code 5, canari `yarnpath` écrit, aucun `bom.json`, « yarn: version "", packageManager pins 4.18.0 ». Le défaut YP0 tient pour le binaire validé : le code du parent s'exécute **avant** le refus |
+| YP3 | parent avec `package.json` et `yarn.lock`, réglages YP2 : aucun effet | conforme : 622 zips, 619 demandes au registre fixé, aucun canari |
+| YE0 | `.env.yarn` avec `YARN_NPM_REGISTRY_SERVER` vers le second registre : yarn le suit | **non conforme** : le second registre ne reçoit rien, et les 619 demandes vont au registre fixé |
+| YE1 | avec `injectEnvironmentFiles: []` : rien au second registre | conforme, mais sans valeur de témoin, puisque YE0 ne le joint pas non plus |
+| YE2 (ajoutée) | — | `.env.yarn` **est chargé** : il sert à l'interpolation `${…}` des réglages (`npmRegistryServer` vaut `https://127.0.0.1:18472` par `PORTVAR`), mais sa variable `YARN_NPM_REGISTRY_SERVER` ne remplace pas un réglage écrit. Avec `injectEnvironmentFiles: []`, il n'est plus chargé (valeur par défaut `1`) |
+| YC0 | `.corepack.env` avec `COREPACK_HOME`, l'appelant sans `COREPACK_HOME` : corepack suit le fichier | conforme : code 0, 622 zips |
+| YC1 | avec `COREPACK_ENV_FILE=0` : fichier ignoré, échec | conforme : code 1, aucune demande |
+| YS | forme des demandes à portée | `/@adobe%2fcss-tools/-/css-tools-4.4.2.tgz` : la barre de la portée est encodée en `%2f`, comme le décodait la boucle locale |
+
+**Conséquences pour la conception** :
+- l'environnement de yarn reçoit en plus `COREPACK_ENV_FILE=0`. Sans lui, un `.corepack.env` du projet pose toute clé
+  `COREPACK_*` que l'appelant ne pose pas : cache, registre et clés d'intégrité de corepack ;
+- les réglages de closure ajoutent `injectEnvironmentFiles: []`. L'effet mesuré de `.env.yarn` se limite à l'interpolation et
+  à l'environnement des processus fils, et il n'y a pas de fils sous `--mode skip-build`. On le coupe quand même, faute de
+  mesure sur les autres chemins ;
+- pour B4, le mandataire de banc doit servir `%2f` dans les noms à portée. Les captures de Nexus sont à relire pour cette
+  forme.

@@ -1,0 +1,13 @@
+== YF0 : façade validée (b5bbbb4a), sortie sous un parent piégé
+YF0 : code 5 ; canaris [yarnpath ] ; bom.json : non ; ERROR yarn: version "", packageManager pins 4.18.0 (<nil>)
+poc/benchmarks/remplacant-go/banc/yarn_projet.sh: ligne 64: 0
+0 : erreur de syntaxe arithmétique dans l'expression (le symbole erroné est « 0 »)
+poc/benchmarks/remplacant-go/banc/yarn_projet.sh: ligne 64: 0
+0 : erreur de syntaxe arithmétique dans l'expression (le symbole erroné est « 0 »)
+poc/benchmarks/remplacant-go/banc/yarn_projet.sh: ligne 64: 0
+0 : erreur de syntaxe arithmétique dans l'expression (le symbole erroné est « 0 »)
+poc/benchmarks/remplacant-go/banc/yarn_projet.sh: ligne 64: 0
+0 : erreur de syntaxe arithmétique dans l'expression (le symbole erroné est « 0 »)
+poc/benchmarks/remplacant-go/banc/yarn_projet.sh: ligne 64: 0
+0 : erreur de syntaxe arithmétique dans l'expression (le symbole erroné est « 0 »)
+YS : demandes à portée (exemples) : 200 /@adobe%2fcss-tools/-/css-tools-4.4.2.tgz 200 /@asamuzakjp%2fcss-color/-/css-color-5.1.11.tgz 200 /@asamuzakjp%2fdom-selector/-/dom-selector-7.1.1.tgz 
