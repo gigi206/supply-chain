@@ -356,7 +356,7 @@ etape_publier() {
   zj_fermer
   echo "## P-10 avant (lectures anonymes)"
   etiquettes "$D_PKG_REPO" "$T/pkg-avant"; etiquettes "$D_PIPE" "$T/pipe-avant"
-  sed "s/^/  $D_PKG_REPO : /" "$T/pkg-avant"; sed "s/^/  $D_PIPE : /" "$T/pipe-avant"
+  sed "s#^#  $D_PKG_REPO : #" "$T/pkg-avant"; sed "s#^#  $D_PIPE : #" "$T/pipe-avant"
   attendu "P-10 $D_PKG_REPO:$ETIQ absente" "$(grep -c "^$ETIQ " "$T/pkg-avant" || true)" 0
   attendu "P-10 $D_PIPE:$ETIQ absente" "$(grep -c "^$ETIQ " "$T/pipe-avant" || true)" 0
   mesure "P-10 $D_PKG_REPO:07d-4" "$(awk '$1 == "07d-4" {print $2}' "$T/pkg-avant")" "$PKGGO"

@@ -1,0 +1,50 @@
+# d12-p.sh publier, 2026-12-07T21:44:30Z, HEAD bedc68cb, script fb15b5fe7d42bb3b, outils 55950ce40dd61f03
+accord du propriétaire, recopié : « Tout lancer (Reco.) »
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+OK   étape signer : journal : suivi et égal à HEAD
+OK   étape signer : ligne de fin : 1
+## valeurs lues dans les fichiers
+OK   prefetch-deb bookworm (d12-t2-bundles-taches.log) : une seule valeur : 1
+OK   prefetch-deb de C2 (c2-taches-bundles.log) : une seule valeur : 1
+OK   pipeline de fermeture de C3 (c3-pipelines-bundles.log) : une seule valeur : 1
+OK   ancienne prefetch-deb (PD de fermeture-go.sh) : une seule valeur : 1
+OK   publier-fermeture (PF de fermeture-go.sh) : une seule valeur : 1
+OK   InRelease trixie (fermeture-go.sh) : une seule valeur : 1
+OK   fermeture trixie (FERMETURE_ATTENDUE de rejeu-bloc.sh) : une seule valeur : 1
+OK   packaging de la 07d (PKGGO de deb-go-4.sh) : une seule valeur : 1
+OK   type du packaging (TYPE de deb-go-4.sh) : une seule valeur : 1
+OK   verrou bookworm (d12-l2.log, ligne « écrit : ») : une seule valeur : 1
+OK   graine (c2-taches-pods.log) : une seule valeur : 1
+  PD_BOOK=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+  PD_TRIX=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+  PIPE_C3=sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f
+  PD_ANCIEN=sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+  PF=sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+  INREL_TRIX=0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675
+  FERM_TRIX=sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+  PKGGO=sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+  TYPE_PKG=application/vnd.supply-chain.packaging-deb.v1
+  VERROU_SHA=ca4c668df9e4b6c759c0c3f7be3cd7ef03ce40d222415043abb11960702c7ef6
+  GRAINE=sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  OUTILS_H=sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  AMORCE=sc-stockage.poc.test:5000/amont/library/debian@sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392
+  PB_instantane=http://snapshot.debian.org/archive/debian/20261105T000000Z
+  PB_inrelease=77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+  PB_instantane_securite=http://snapshot.debian.org/archive/debian-security/20261207T000000Z
+  PB_inrelease_securite=ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+OK   image de publier-fermeture épinglée par digest : 1
+OK   amorce épinglée par digest : 1
+OK   InRelease bookworm du cache = valeur de builder-sbuild : 77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+OK   InRelease bookworm-security du cache = valeur de builder-sbuild : ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+OK   InRelease trixie du cache = INRELEASE de fermeture-go.sh : 0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675
+OK   fichier signé : suivi et égal à HEAD
+OK   PACKAGING PRÉDIT : une seule ligne dans d12-p-sec.log : 1
+OK   BUNDLE PRÉDIT : une seule ligne dans d12-p-signer.log : 1
+OK   signature du fichier signé : acceptée
+OK   packaging recalculé (layout local) = digest prédit : sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312
+Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris, décalage de l'époque 0 : +01:00)
+OK   bundle recalculé dans le Zot jetable = digest prédit : sha256:8a2c1124e3b449c3582fa166db40b57ed80ee6dc26c354fa359ce9f735017bc5
+Zot jetable arrêté et effacé
+## P-10 avant (lectures anonymes)
+sed: -e expression #1, char 15: unknown option to `s'
