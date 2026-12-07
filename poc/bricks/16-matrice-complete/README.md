@@ -172,4 +172,5 @@ Sur le « continue » de 2026-12-07T10:13:21Z : [dessin](resultats/d12-dessin.md
 - **Constructeur** : racine trixie, chroot bookworm, depuis deux miroirs. Témoin à prédire : la couche racine égale à `999a0ae4`.
 - **Levé** : les trois signataires de bookworm sont dans le trousseau apt de la graine (inconnue 2 du cadrage, pour l'apt extérieur). Go amont est statique.
 - **Deux questions indépendantes** : l'origine des listes (résolution hors ligne ou build en réseau) et le rangement des produits (mêmes dépôts ou nouveaux). Recommandations : A1 (hors ligne) et B2 (nouveaux dépôts, un produit par cible). Le rangement vaudra précédent pour les trois autres cibles.
+- **Réponses** (2026-12-07T10:32:58Z) : « Hors ligne (Reco.) » et « Nouveaux dépôts (Reco.) », préparation à sec seulement.
 - **Avant T** : la question du verdict du doc 04 pour bookworm (`oldstable`) et nodejs 18.

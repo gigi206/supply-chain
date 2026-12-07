@@ -144,3 +144,12 @@ Les deux questions sont **indépendantes** : la première porte sur la manière 
 Le conseiller a relu ce dessin après `8989169b`. Le conseiller a relu de nouveau après `37f0fdf9` : A1 validée ; B1 non validée en l'état, B2 à recommander si les trois prix de B1 se confirmaient (ils se sont confirmés). Retouches faites après `8989169b`, relues après `37f0fdf9` : table B refaite après lecture de la 20 (l'option B1 crée un écart de seuil, B2 rend le produit invisible) ; A2 soumis à un changement de politique de la 08c ; jalon L scindé en L1 et L2 ; `/usr` fusionné ; étiquette `16-d12` ; noms des pipelines ; workspace `entrees` gardé ; verrou sous-ensemble ; citations de la 09 et de la 07a corrigées ; question du doc 04 placée avant T ; effet de Q sur le rejeu de zéro.
 
 Retouches faites après `37f0fdf9`, **non relues** : prix de B1 complétés (un sujet par deb, baisse durable des taux, précédent pour la matrice), lecture de la 19b, recommandation passée de B1 à B2 ; A2 aux deux lieux (cluster ou hôte) ; « lu dans le dépôt, état en service non relu » pour la 08c et `kpi.service` ; phrase d'indépendance.
+
+## Réponses du propriétaire
+
+Question posée à 2026-12-07T10:32:15Z, réponses reçues à 10:32:58Z (heures du journal de la session, tronquées à la seconde) :
+
+- **Listes** : « **Hors ligne (Reco.)** », verbatim, soit A1. Préparation à sec seulement : la simulation de L1 aura ses prédictions, son script relu et son propre accord.
+- **Dépôts** : « **Nouveaux dépôts (Reco.)** », verbatim, soit B2. Préparation à sec seulement. Ce rangement vaut précédent pour les trois autres cibles. Nom proposé : `sample-app-deb12` (deb, fermeture, signés, scans), à confirmer dans les prédictions.
+
+Suite à sec : la question du verdict du doc 04 pour bookworm et nodejs 18 (avant T), puis les prédictions de L1.
