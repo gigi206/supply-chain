@@ -62,6 +62,16 @@ func (f *Closure) npm(e common.Entry) (common.Entry, error) {
 	if err != nil {
 		return common.Entry{}, err
 	}
+	return f.npmPlace(e, url, b, ok)
+}
+
+// npmPlace writes a verified npm archive where closure writes it (flat for a package-lock archive of a registry, npm/ for
+// another registry archive, npm-url/ otherwise), whether closure's client or the real npm (npm.go) downloaded it.
+func (f *Closure) npmPlace(e common.Entry, url string, b []byte, ok []string) (common.Entry, error) {
+	flat := NpmFlat(e)
+	if r, found := f.collisions[flat]; flat != "" && found {
+		return common.Entry{}, common.Refuse("%s", r)
+	}
 	nf := urlName(url)
 	var rel string
 	switch {

@@ -1,0 +1,23 @@
+== reel/npm-setup-node : oracle code 0 en 0.2 s (474 fichiers, 48851498 octets, 475 composants, 0 refusés) ; go code 0 en 46.0 s (474 files, 48851498 bytes, 475 components, 1046 edges, 0 refused)
+  deps/ égaux : 474 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 267, 'scope': 474, 'licenses': 474}
+== reel/npm-cache : oracle code 0 en 0.2 s (584 fichiers, 48932092 octets, 585 composants, 0 refusés) ; go code 0 en 50.6 s (584 files, 48932092 bytes, 585 components, 1373 edges, 0 refused)
+  deps/ égaux : 584 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 345, 'scope': 584, 'licenses': 584}
+== git/npm-chalk : oracle code 0 en 0.9 s (11 fichiers, 593034 octets, 13 composants, 0 refusés) ; go code 2 en 0.8 s (2 files, 522240 bytes, 13 components, 12 edges, 10 refused)
+  ÉCART code de sortie
+  ÉCART deps/ : 11 oracle, 2 go ; en moins ['deps/npm-url/7905c57522e87a00/2.1.3.tar.gz', 'deps/npm-url/8d547975867216f0/v1.2.8.tar.gz', 'deps/npm/ansi-regex-6.0.1.tgz'] ; en plus [] ; différents []
+  ÉCART closure.json face à fermeture.json traduit
+  ÉCART bom.json (hors ajouts)
+== git/npm-fecha : oracle code 0 en 1.0 s (3 fichiers, 381614 octets, 4 composants, 0 refusés) ; go code 0 en 1.0 s (3 files, 381614 bytes, 4 components, 4 edges, 0 refused)
+  deps/ égaux : 3 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 2, 'scope': 3, 'licenses': 2}
+== git/npm-positif : oracle code 0 en 0.7 s (3 fichiers, 81920 octets, 5 composants, 0 refusés) ; go code 2 en 0.9 s (3 files, 81920 bytes, 5 components, 4 edges, 1 refused)
+  ÉCART code de sortie
+  deps/ égaux : 3 fichiers
+  ÉCART closure.json face à fermeture.json traduit
+  ÉCART bom.json (hors ajouts)
+bilan : 3 cas égaux sur 5 ; écarts : ['git/npm-chalk', 'git/npm-positif']

@@ -73,37 +73,81 @@ func project(t *testing.T, a, b []byte) string {
 	return src
 }
 
+// fakeNpm stands for the real npm in the unit tests (testNpmRunner): it serves each archive from a map, checks it as npm does
+// (EINTEGRITY: the whole package fails) and returns it with closure's proof.
+func fakeNpm(t *testing.T, archives map[string][]byte) {
+	t.Helper()
+	testNpmRunner = func(mine []common.Entry) ([]npmFile, error) {
+		var r []npmFile
+		for _, e := range mine {
+			b, ok := archives[common.Val(e.URL)]
+			if !ok {
+				return nil, common.Refuse("npm: %d archive(s) of the lockfile not in npm's cache after every triplet: %s", 1, common.Purl(e))
+			}
+			proof, err := digest.Verify(b, e.Hashes)
+			if err != nil {
+				return nil, common.Refuse("npm ci [  ] failed (code 1): npm error code EINTEGRITY")
+			}
+			r = append(r, npmFile{b, proof})
+		}
+		return r, nil
+	}
+	t.Cleanup(func() { testNpmRunner = nil })
+}
+
 func TestFetchNpmCleanAndTampered(t *testing.T) {
 	a, b := tgz(t, "a", "1.0.0", "MIT"), tgz(t, "b", "1.0.0", "Apache-2.0")
 	src := project(t, a, b)
 	tampered := append([]byte(nil), b...)
 	tampered[len(tampered)/2] ^= 1
-	net := falsy{network.New(nil), map[string][]byte{
-		"https://registry.npmjs.org/a/-/a-1.0.0.tgz": a,
-		"https://registry.npmjs.org/b/-/b-1.0.0.tgz": tampered,
-	}}
-	output := filepath.Join(t.TempDir(), "output")
-	r, err := Fetch(src, output, []lockfiles.Package{{Type: "npm", Path: "."}}, Options{Net: net, Date: time.Unix(0, 0)})
+	// sound: both archives written flat, with npm's digest as proof
+	fakeNpm(t, map[string][]byte{"https://registry.npmjs.org/a/-/a-1.0.0.tgz": a, "https://registry.npmjs.org/b/-/b-1.0.0.tgz": b})
+	ok := filepath.Join(t.TempDir(), "output")
+	r, err := Fetch(src, ok, []lockfiles.Package{{Type: "npm", Path: "."}}, Options{Net: falsy{network.New(nil), nil}, Date: time.Unix(0, 0)})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(output, "deps", "npm", "a-1.0.0.tgz")); err != nil {
-		t.Fatalf("sound archive not written: %v", err)
-	}
-	if _, err := os.Stat(filepath.Join(output, "deps", "npm", "b-1.0.0.tgz")); err == nil {
-		t.Fatal("tampered archive written")
-	}
-	if len(r.F.Refusal) != 1 || !strings.Contains(r.F.Refusal[0].Reason, "sha512 digest mismatch") {
-		t.Fatalf("refusal expected on b: %+v", r.F.Refusal)
-	}
-	bom, _ := os.ReadFile(filepath.Join(output, "bom.json"))
-	for _, x := range []string{`"supply-chain:closure-complete",
-    "value": "no"`, `"scope": "required"`, `"expression": "MIT"`, `"supply-chain:not-closed"`} {
-		if !strings.Contains(string(bom), strings.ReplaceAll(x, "\n    ", "\n   ")) && !strings.Contains(string(bom), x) {
-			t.Errorf("bom.json without %s", x)
+	for _, n := range []string{"a-1.0.0.tgz", "b-1.0.0.tgz"} {
+		if _, err := os.Stat(filepath.Join(ok, "deps", "npm", n)); err != nil {
+			t.Fatalf("sound archive not written: %v", err)
 		}
 	}
-	spdx, _ := os.ReadFile(filepath.Join(output, "bom.spdx.json"))
+	if len(r.F.Refusal) != 0 {
+		t.Fatalf("refusals: %+v", r.F.Refusal)
+	}
+	// tampered: npm refuses the package (all or nothing), nothing of it is written
+	fakeNpm(t, map[string][]byte{"https://registry.npmjs.org/a/-/a-1.0.0.tgz": a, "https://registry.npmjs.org/b/-/b-1.0.0.tgz": tampered})
+	output := filepath.Join(t.TempDir(), "output")
+	r, err = Fetch(src, output, []lockfiles.Package{{Type: "npm", Path: "."}}, Options{Net: falsy{network.New(nil), nil}, Date: time.Unix(0, 0)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range []string{"a-1.0.0.tgz", "b-1.0.0.tgz"} {
+		if _, err := os.Stat(filepath.Join(output, "deps", "npm", n)); err == nil {
+			t.Fatalf("archive of a refused package written: %s", n)
+		}
+	}
+	// the package's refusal, and each of its two entries refused with it (kept in the SBOM, not closed)
+	if len(r.F.Refusal) != 3 || len(r.F.RefusedEntries) != 2 {
+		t.Fatalf("refusals expected on the package and its entries: %+v", r.F.Refusal)
+	}
+	for _, x := range r.F.Refusal {
+		if !strings.Contains(x.Reason, "EINTEGRITY") {
+			t.Errorf("refusal without the reason of the package: %+v", x)
+		}
+	}
+	has := func(dir string, xs ...string) {
+		bom, _ := os.ReadFile(filepath.Join(dir, "bom.json"))
+		for _, x := range xs {
+			if !strings.Contains(string(bom), strings.ReplaceAll(x, "\n    ", "\n   ")) && !strings.Contains(string(bom), x) {
+				t.Errorf("%s/bom.json without %s", filepath.Base(filepath.Dir(dir)), x)
+			}
+		}
+	}
+	has(ok, `"scope": "required"`, `"expression": "MIT"`, `"expression": "Apache-2.0"`)
+	has(output, `"supply-chain:closure-complete",
+    "value": "no"`, `"supply-chain:not-closed"`)
+	spdx, _ := os.ReadFile(filepath.Join(ok, "bom.spdx.json"))
 	if !strings.Contains(string(spdx), "RUNTIME_DEPENDENCY_OF") || !strings.Contains(string(spdx), `"created": "1970-01-01T00:00:00Z"`) {
 		t.Errorf("SPDX without a typed edge or without the given date")
 	}

@@ -1255,3 +1255,28 @@ telle quelle dans la copie, et le verrou reste dans sa forme et son nom.
 
 **Suite** : le code, puis les témoins et changements du banc (section 5), les prédictions détaillées du rejeu, et le
 rejeu complet.
+
+## Code (relevé `date -u` : 2026-12-07T19:56:37Z)
+
+- **Fichiers** :
+  - `fermeture/internal/closure/npm.go` (nouveau) : `IsNpmByNpm`, `FindNode`, `NpmEnviron`, `NpmAuthLine`,
+    `NpmTriplets`, `NpmArgs`, `NpmSRI`, la copie (`makeNpmCopy`, `emptySpecs`), `npmGitArchive`, `npmCache`,
+    `npmDownloads` et `runNpm` ;
+  - `closure.go` (`one` : règle du complément seule pour ces entrées) ;
+  - `fetch.go` (options `NpmRegistry` et `NpmAuth`, appel et mélange des résultats) ;
+  - `sources.go` (`npmPlace` séparé de `npm`) ;
+  - `lockfiles/npm.go` (`JSURL` exporté) ;
+  - façade : `hermeto/config.go` (`environCredentials`, `npmCredentials`), `cli.go` et `fetch.go` ;
+  - `cmd/closure/fetch.go` (cache non lu pour npm).
+- **Écart de conception corrigé en codant** : un paquet refusé gardait ses composants hors du SBOM, comme `leaveOut` de
+  yarn 2+. Ses entrées y restent désormais, refusées avec la raison du paquet, comme les refus par entrée d'avant.
+- **Tests** : `npm_test.go` couvre les triplets (multiples, niés, tous niés, illisible), la ligne `_auth`, la SRI, les
+  specs git, la copie (fichiers, scripts, `.npmrc` absent, specs vidées) et `file://` encodé. `hermeto_test.go` couvre
+  les règles des identifiants. `TestFetchNpmCleanAndTampered` est réécrit sur un npm simulé (`testNpmRunner`) : une
+  archive altérée fait refuser tout le paquet. `go test ./...` et `go vet ./...` passent.
+- **Essai réel** (`diff_fermetures.py`, node du banc en tête du `PATH` pour npm ; journaux `resultats/npm-essai-1.txt`
+  et `-2.txt`) :
+  - npm-setup-node, npm-cache et npm-fecha sont égaux à l'oracle au premier passage : `deps/`, `closure.json` octet
+    pour octet, `bom.json` hors ajouts ;
+  - npm-chalk et npm-positif refusaient (`unexpected URL: 'foo'`) : la boucle de réécriture lisait le `resolved` d'un
+    lien d'espace de travail. Corrigé (liens sautés, comme le lecteur), puis égaux à l'oracle au second passage.

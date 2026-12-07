@@ -1,6 +1,7 @@
 package hermeto
 
 import (
+	"encoding/base64"
 	"fmt"
 	"os"
 	"regexp"
@@ -18,7 +19,10 @@ import (
 // that change what is fetched are either honoured or refused, never ignored:
 //   - <manager>.proxy_url and HERMETO_<MANAGER>__PROXY_URL: the registry proxy, honoured (owner's decision "Les honorer",
 //     then "Oui, le mandataire", 04/12/2026; see proxyFor in fetch.go); the variable wins over the file, as in Hermeto;
-//   - <manager>.proxy_login and proxy_password (file or variable): refused, konflux-build-cli never sends them;
+//   - <manager>.proxy_login and proxy_password (file or variable): read, with Hermeto's rules for every type (both or none,
+//     a proxy URL required); honoured for npm (owner's decisions "Oui, il en faut" and "Les deux", 07/12/2026: given to the
+//     real npm in its userconfig, never logged), refused for another requested type until the chapter "mandataires",
+//     ignored for a type not requested, like its proxy;
 //   - gomod.environment_variables: extra variables for the build, not supported.
 // The "closure" section holds the tool's reviewed settings (hosts, maven_repositories, wheels): settings widen what the
 // network may reach, so they come from the platform's configuration, never from the sources (owner's decision of 04/12/2026).
@@ -44,11 +48,13 @@ var legacyKeys = map[string]bool{"goproxy_url": true, "gomod_download_max_tries"
 type Config struct {
 	Settings closure.Settings
 	Proxies  map[string]string // Hermeto type -> proxy URL as given (validated by proxyFor)
+	Logins   map[string]string // Hermeto type -> proxy login
+	Secrets  map[string]string // Hermeto type -> proxy password (never logged)
 }
 
 // readConfig reads --config-file (YAML): the tool's settings from its "closure" section, and the registry proxies.
 func readConfig(f string) (Config, error) {
-	c := Config{Proxies: map[string]string{}}
+	c := Config{Proxies: map[string]string{}, Logins: map[string]string{}, Secrets: map[string]string{}}
 	if f == "" {
 		return c, nil
 	}
@@ -116,7 +122,15 @@ func readConfig(f string) (Config, error) {
 				}
 				c.Proxies[k] = s
 			case "proxy_login", "proxy_password":
-				return c, fail(codeUnsupported, "--config-file: %s.%s: proxy credentials are not supported by closure", k, kk)
+				s, ok := x.(string)
+				if !ok {
+					return c, fail(codeInvalid, "--config-file: %s.%s: string expected", k, kk)
+				}
+				if kk == "proxy_login" {
+					c.Logins[k] = s
+				} else {
+					c.Secrets[k] = s
+				}
 			case "environment_variables":
 				return c, fail(codeUnsupported, "--config-file: %s.%s: not implemented by closure", k, kk)
 			}
@@ -133,13 +147,12 @@ var reProxyVar = regexp.MustCompile(`^HERMETO_([A-Z0-9_]+?)__(PROXY_URL|PROXY_LO
 
 // environProxies reads HERMETO_<MANAGER>__PROXY_URL (konflux-build-cli sets it from the platform's configuration when
 // enable-package-registry-proxy is true and the platform allows it); names are case-insensitive, as in Hermeto. An empty value
-// counts as unset. Credentials are refused. A manager Hermeto does not know is ignored, as Hermeto 0.64.0 does (measured on
+// counts as unset. Credentials are read by environCredentials. A manager Hermeto does not know is ignored, as Hermeto 0.64.0 does (measured on
 // 04/12/2026: HERMETO_NOPE__PROXY_URL accepted without error), and returned to be logged; http and runtime have no proxy
 // (Hermeto refuses them).
 func environProxies() (map[string]string, []string, error) {
 	r := map[string]string{}
 	var ignored []string
-	var creds []string
 	for _, kv := range os.Environ() {
 		k, v, _ := strings.Cut(kv, "=")
 		m := reProxyVar.FindStringSubmatch(strings.ToUpper(k))
@@ -155,7 +168,6 @@ func environProxies() (map[string]string, []string, error) {
 			continue
 		}
 		if m[2] != "PROXY_URL" {
-			creds = append(creds, k)
 			continue
 		}
 		if old, ok := r[sec]; ok && old != v {
@@ -163,12 +175,81 @@ func environProxies() (map[string]string, []string, error) {
 		}
 		r[sec] = v
 	}
-	if len(creds) > 0 {
-		sort.Strings(creds)
-		return nil, nil, fail(codeUnsupported, "%s: proxy credentials are not supported by closure", strings.Join(creds, ", "))
-	}
 	sort.Strings(ignored)
 	return r, ignored, nil
+}
+
+// environCredentials reads HERMETO_<MANAGER>__PROXY_LOGIN and __PROXY_PASSWORD of the managers Hermeto knows (names
+// case-insensitive, an empty value counts as unset); http and runtime are refused by environProxies.
+func environCredentials() (map[string]string, map[string]string, error) {
+	logins, secrets := map[string]string{}, map[string]string{}
+	for _, kv := range os.Environ() {
+		k, v, _ := strings.Cut(kv, "=")
+		m := reProxyVar.FindStringSubmatch(strings.ToUpper(k))
+		if m == nil || v == "" || m[2] == "PROXY_URL" {
+			continue
+		}
+		sec := strings.ToLower(m[1])
+		if _, ok := hermetoSections[sec]; !ok || sec == "http" || sec == "runtime" {
+			continue
+		}
+		into := logins
+		if m[2] == "PROXY_PASSWORD" {
+			into = secrets
+		}
+		if old, ok := into[sec]; ok && old != v {
+			return nil, nil, fail(codeInvalid, "%s: given twice with different values", k)
+		}
+		into[sec] = v
+	}
+	return logins, secrets, nil
+}
+
+// npmCredentials applies Hermeto's rules to the credentials of every type (config.py, ProxyMixin: login and password together,
+// a proxy URL required; aiohttp: no ":" in the login), refuses them for a requested type other than npm, ignores them for a type
+// not requested (as its proxy), and returns npm's as the base64 of "login:password" (UTF-8, aiohttp.encode_basic_auth).
+func npmCredentials(req *Request, cfg Config, log logFunc) (string, error) {
+	requested := map[string]bool{}
+	for _, p := range req.Packages {
+		requested[p.Type] = true
+	}
+	types := map[string]bool{}
+	for k := range cfg.Logins {
+		types[k] = true
+	}
+	for k := range cfg.Secrets {
+		types[k] = true
+	}
+	var names []string
+	for k := range types {
+		names = append(names, k)
+	}
+	sort.Strings(names)
+	basic := ""
+	for _, t := range names {
+		login, hasL := cfg.Logins[t]
+		_, hasP := cfg.Secrets[t]
+		switch {
+		case hasL && !hasP:
+			return "", fail(codeInvalid, "%s: Proxy password must be set when proxy login is set", t)
+		case hasP && !hasL:
+			return "", fail(codeInvalid, "%s: Proxy login must be set when proxy password is set", t)
+		case cfg.Proxies[t] == "":
+			return "", fail(codeInvalid, "%s: Proxy URL must be set when proxy credentials are set", t)
+		case strings.Contains(login, ":"):
+			return "", fail(codeInvalid, "%s: a \":\" is not allowed in the proxy login (RFC 7617)", t)
+		}
+		if !requested[t] {
+			log("INFO", "proxy credentials of %s ignored: type not requested", t)
+			continue
+		}
+		if t != "npm" {
+			return "", fail(codeUnsupported, "%s: proxy credentials are supported for npm only by closure, for now", t)
+		}
+		basic = base64.StdEncoding.EncodeToString([]byte(login + ":" + cfg.Secrets[t]))
+		log("INFO", "proxy credentials of npm: given to npm in its own settings file, never logged")
+	}
+	return basic, nil
 }
 
 // Proxy is one registry proxy, checked: Mark is the URL as Hermeto writes it in bom.json, Base the prefix of the requests,

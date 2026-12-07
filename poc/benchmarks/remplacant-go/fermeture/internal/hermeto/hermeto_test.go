@@ -91,8 +91,8 @@ func TestConfig(t *testing.T) {
 		t.Fatalf("%v %v", s, err)
 	}
 	for in, c := range map[string]int{
-		"npm:\n  proxy_login: u\n":                     codeUnsupported,
-		"pip:\n  proxy_password: p\n":                  codeUnsupported,
+		"npm:\n  proxy_login:\n    a: b\n":             codeInvalid,
+		"pip:\n  proxy_password: [p]\n":                codeInvalid,
 		"gomod:\n  environment_variables:\n    A: b\n": codeUnsupported,
 		"npm:\n  proxy_url:\n    a: b\n":               codeInvalid,
 		"other: 1\n":                                   codeInvalid,
@@ -121,10 +121,15 @@ func TestConfig(t *testing.T) {
 	}
 	t.Setenv("hermeto_npm__proxy_url", "")
 	t.Setenv("HERMETO_NPM__PROXY_LOGIN", "u")
-	if code2(environProxies()) != codeUnsupported {
-		t.Error("proxy login accepted")
+	t.Setenv("hermeto_npm__proxy_password", "p")
+	if env, _, err := environProxies(); err != nil || len(env) != 0 {
+		t.Errorf("credentials taken as a proxy: %v %v", env, err)
+	}
+	if l, s, err := environCredentials(); err != nil || l["npm"] != "u" || s["npm"] != "p" {
+		t.Errorf("credentials: %v %v", l, err)
 	}
 	t.Setenv("HERMETO_NPM__PROXY_LOGIN", "")
+	t.Setenv("hermeto_npm__proxy_password", "")
 	t.Setenv("HERMETO_NOPE__PROXY_URL", "https://x/")
 	if env, ign, err := environProxies(); err != nil || len(env) != 0 || len(ign) != 1 {
 		t.Errorf("unknown manager: %v %v %v", env, ign, err)
@@ -576,6 +581,41 @@ func TestYarnBuiltGate(t *testing.T) {
 		}
 		if !c.refused && err != nil {
 			t.Errorf("%s: refused (%v)", name, err)
+		}
+	}
+}
+
+// TestNpmCredentials: Hermeto's rules for every type, npm honoured, another requested type refused, a type not requested ignored
+// (cadrage-npm-binaire.md, decisions of 07/12/2026).
+func TestNpmCredentials(t *testing.T) {
+	req := func(types ...string) *Request {
+		r := &Request{}
+		for _, x := range types {
+			r.Packages = append(r.Packages, lockfiles.Package{Type: x, Path: "."})
+		}
+		return r
+	}
+	quiet := func(string, string, ...any) {}
+	cfg := func(px, lg, pw map[string]string) Config { return Config{Proxies: px, Logins: lg, Secrets: pw} }
+	npmPx := map[string]string{"npm": "https://n.example.org/npm/"}
+	b, err := npmCredentials(req("npm"), cfg(npmPx, map[string]string{"npm": "u"}, map[string]string{"npm": "pé"}), quiet)
+	if err != nil || b != "dTpww6k=" {
+		t.Errorf("npm: %q %v", b, err)
+	}
+	for name, c := range map[string]struct {
+		r    *Request
+		cfg  Config
+		code int
+	}{
+		"login sans mot de passe":  {req("npm"), cfg(npmPx, map[string]string{"npm": "u"}, nil), codeInvalid},
+		"mot de passe sans login":  {req("npm"), cfg(npmPx, nil, map[string]string{"npm": "p"}), codeInvalid},
+		"sans mandataire":          {req("npm"), cfg(nil, map[string]string{"npm": "u"}, map[string]string{"npm": "p"}), codeInvalid},
+		"login à deux-points":      {req("npm"), cfg(npmPx, map[string]string{"npm": "u:v"}, map[string]string{"npm": "p"}), codeInvalid},
+		"autre type demandé":       {req("gomod"), cfg(map[string]string{"gomod": "https://g/"}, map[string]string{"gomod": "u"}, map[string]string{"gomod": "p"}), codeUnsupported},
+		"type non demandé, ignoré": {req("npm"), cfg(map[string]string{"gomod": "https://g/"}, map[string]string{"gomod": "u"}, map[string]string{"gomod": "p"}), 0},
+	} {
+		if _, err := npmCredentials(c.r, c.cfg, quiet); code(err) != c.code {
+			t.Errorf("%s: code %d (%v)", name, code(err), err)
 		}
 	}
 }

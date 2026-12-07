@@ -31,6 +31,8 @@ type Options struct {
 	Log          func(string)       // notes for the caller's log (go used, cache not read for gomod); nil: none
 	YarnRegistry string             // npmRegistryServer of yarn for yarn 2+ ("": DefaultYarnRegistry)
 	YarnNet      network.Downloader // client of closure for the archives of the conditional yarn 2+ entries, without the read-only cache (nil: Net)
+	NpmRegistry  string             // registry of npm for package-locks ("": DefaultNpmRegistry): the proxy of the npm type
+	NpmAuth      string             // base64 of "login:password" for the npm proxy ("": none); never logged
 }
 
 // Result is the outcome of one run.
@@ -112,10 +114,38 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	if err != nil {
 		return nil, err
 	}
+	// package-locks: the archives of npm's cache, controlled (npm.go); launch only applied the supplement rule to these entries
+	byNpm := map[string]common.Entry{}
+	for i := range es {
+		if len(launched[i]) == 1 && IsNpmByNpm(launched[i][0]) {
+			byNpm[npmKey(launched[i][0])] = launched[i][0]
+		}
+	}
+	npmDone, err := f.npmDownloads(src, packages, byNpm, o)
+	if err != nil {
+		return nil, err
+	}
 	var yarnNoZip []string
 	var doneSet []common.Entry
 	var notByGo []string
 	for i, e := range es {
+		if len(launched[i]) == 1 && IsNpmByNpm(launched[i][0]) {
+			x := launched[i][0]
+			if s, ok := npmDone.written[npmKey(x)]; ok {
+				x.SHA256 = &s
+				doneSet = append(doneSet, x)
+				continue
+			}
+			why, ok := npmDone.failed[npmKey(x)]
+			if !ok {
+				why = "npm: no package-lock of the request gave this entry to npm"
+			}
+			f.mu.Lock()
+			f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(x), why})
+			f.RefusedEntries = append(f.RefusedEntries, RefusedEntry{x, why})
+			f.mu.Unlock()
+			continue
+		}
 		if len(launched[i]) == 1 && IsYarnRegistry(launched[i][0]) {
 			x := launched[i][0]
 			nv := nameVersion{x.Name, version(x)}

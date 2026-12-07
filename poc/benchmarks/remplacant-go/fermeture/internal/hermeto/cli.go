@@ -199,6 +199,11 @@ func cmdFetchDeps(args []string, g globals, log logFunc) error {
 		return err
 	}
 	cfg.Proxies = mergeProxies(cfg.Proxies, env)
+	logins, secrets, err := environCredentials()
+	if err != nil {
+		return err
+	}
+	cfg.Logins, cfg.Secrets = mergeProxies(cfg.Logins, logins), mergeProxies(cfg.Secrets, secrets) // the variable wins
 	req, err := ParseInput(rest[0], source)
 	if err != nil {
 		return err

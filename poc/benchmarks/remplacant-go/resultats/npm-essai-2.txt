@@ -1,0 +1,9 @@
+== git/npm-chalk : oracle code 0 en 0.7 s (11 fichiers, 593034 octets, 13 composants, 0 refusés) ; go code 0 en 1.6 s (11 files, 593034 bytes, 13 components, 12 edges, 0 refused)
+  deps/ égaux : 11 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 4, 'scope': 11, 'licenses': 7}
+== git/npm-positif : oracle code 0 en 0.6 s (3 fichiers, 81920 octets, 5 composants, 0 refusés) ; go code 0 en 1.0 s (3 files, 81920 bytes, 5 components, 4 edges, 0 refused)
+  deps/ égaux : 3 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 3, 'scope': 3}
+bilan : 2 cas égaux sur 2 ; écarts : []

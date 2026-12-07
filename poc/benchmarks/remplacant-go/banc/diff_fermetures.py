@@ -23,6 +23,9 @@ Chapitre yarn 2+ par le vrai registre (cadrage-yarn-registre.md, « Comme gomod 
 l'oracle mais aux zips de la sortie de Hermeto 0.64.0 (<cas>/hermeto/deps/yarn/cache, noms et octets), code 0 et aucun refus ;
 closure fetch reçoit corepack et node du banc (yarn 4.18.0 en cache, COREPACK_ENABLE_NETWORK=0), et le cache donné n'est pas lu.
 
+Chapitre npm par le vrai npm (cadrage-npm-binaire.md, 07/12/2026) : les package-locks sont téléchargés par npm (node du banc en tête du
+PATH), le cache donné n'est pas lu pour eux ; deps/npm, deps/npm-url et deps/git restent comparés à l'oracle.
+
 Usage : python3 -I diff_fermetures.py <binaire closure> <dossier de travail> <journal> [famille ou cas …]
 """
 import hashlib
@@ -191,6 +194,9 @@ def lancer(cote, binaire, src, sortie, paquets, cache, o):
     if cote == "go" and any(x.get("type") == "yarn" for x in paquets):
         # yarn 2+ par le vrai yarn (cadrage-yarn-registre.md) : corepack et node du banc, yarn 4.18.0 déjà dans son cache
         env = dict(os.environ, PATH=f"{CP}/bin:{NODE}:{os.environ.get('PATH', '/usr/bin:/bin')}", COREPACK_HOME=str(CP), COREPACK_ENABLE_NETWORK="0")
+    elif cote == "go" and any(x.get("type") == "npm" for x in paquets):
+        # npm par le vrai npm (cadrage-npm-binaire.md) : le node du banc en tête du PATH (FindNode refuse la cale de mise)
+        env = dict(os.environ, PATH=f"{NODE}:{os.environ.get('PATH', '/usr/bin:/bin')}")
     t = time.time()
     p = subprocess.run(cmd, capture_output=True, text=True, env=env)
     sortie_txt = (p.stdout.strip() or p.stderr.strip()).splitlines()

@@ -97,6 +97,13 @@ func cmdFetch(args []string) int {
 	if o.cache != "" && hasBerry(src, packages) {
 		opts.Log("yarn 2+: the cache is not read for yarn 2+, the real yarn downloads (owner's decision of 07/12/2026)")
 	}
+	// package-locks: npm downloads from https://registry.npmjs.org/ (no proxy in closure fetch yet: chapter « mandataires »)
+	for _, p := range packages {
+		if p.Type == "npm" && o.cache != "" {
+			opts.Log("npm: the cache is not read for package-locks, the real npm downloads (owner's decision of 07/12/2026)")
+			break
+		}
+	}
 	r, err := closure.Fetch(src, output, packages, opts)
 	if err != nil {
 		return refusals(err)

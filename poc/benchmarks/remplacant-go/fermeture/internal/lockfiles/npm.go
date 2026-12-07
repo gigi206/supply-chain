@@ -46,6 +46,11 @@ func jsURL(u any) (string, string, *string, error) {
 	return "url", without, nil, nil
 }
 
+// JSURL is jsURL for the npm download by npm (closure/npm.go): (source, address, commit).
+func JSURL(u any) (string, string, *string, error) {
+	return jsURL(u)
+}
+
 func npmName(n any) (string, error) {
 	s, ok := n.(string)
 	if !ok || !reNpmName.MatchString(s) {

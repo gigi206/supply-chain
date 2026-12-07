@@ -209,6 +209,10 @@ func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
 			return nil, common.Refuse("%s", common.NoDigest)
 		}
 	}
+	if IsNpmByNpm(e) {
+		// package-lock: the real npm downloads (npm.go); here only the supplement rule above, unchanged
+		return []common.Entry{e}, nil
+	}
 	if e.Source == "git" {
 		x, err := f.git(e)
 		return single(x, err)

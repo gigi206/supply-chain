@@ -133,6 +133,10 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 	if err != nil {
 		return err
 	}
+	npmAuth, err := npmCredentials(req, cfg, log)
+	if err != nil {
+		return err
+	}
 	opts := closure.Options{Supplement: sup, Wheels: req.Wheels, Settings: settings, Date: date()}
 	client := network.New(settings.Hosts)
 	opts.Net = client
@@ -150,6 +154,15 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 	if px, ok := byHost["registry.yarnpkg.com"]; ok && len(berry) > 0 {
 		opts.YarnRegistry = px.Base
 	}
+	// package-locks: npm's registry is the proxy of registry.npmjs.org when one is given (owner's decisions of 07/12/2026)
+	hasNpm := false
+	for _, p := range req.Packages {
+		hasNpm = hasNpm || p.Type == "npm"
+	}
+	if px, ok := byHost["registry.npmjs.org"]; ok && hasNpm {
+		opts.NpmRegistry = px.Base
+	}
+	opts.NpmAuth = npmAuth
 	if c := os.Getenv("CLOSURE_CACHE"); c != "" {
 		// the tool's read-only cache (closure fetch --cache): every file read from it passes the same checks
 		log("INFO", "read-only cache: %s", c)
@@ -162,6 +175,9 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 		}
 		if len(berry) > 0 {
 			log("INFO", "yarn 2+: the cache is not read for yarn 2+, the real yarn downloads")
+		}
+		if hasNpm {
+			log("INFO", "npm: the cache is not read for package-locks, the real npm downloads")
 		}
 	}
 	// gomod: go downloads, through the gomod registry proxy when one is given (one URL, no direct)
