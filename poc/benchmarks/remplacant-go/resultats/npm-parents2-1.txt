@@ -1,0 +1,4 @@
+début 2026-12-07T15:49:27Z
+P2b sans : code 1 ; npm error code ENOWORKSPACES ; chargés : /home/gigi/.local/share/mise/installs/node/22.22.0/lib/node_modules/npm/npmrc W/src/.npmrc W/vu W/vg 
+P2b prefixe : code 0 ;  ; chargés : /home/gigi/.local/share/mise/installs/node/22.22.0/lib/node_modules/npm/npmrc W/src/sortie/closure-npm/copie/.npmrc W/vu W/vg 
+fin 2026-12-07T15:49:27Z

@@ -533,3 +533,29 @@ refuse de tourner en mode espaces de travail.
 Même projet (`workspaces: ["**"]`, `.npmrc` canari), copie sous `sortie/closure-npm/copie`, sans dossier caché.
 - Sans `--prefix` : le journal charge `src/.npmrc`.
 - Avec `--prefix` : seul `copie/.npmrc` est cherché.
+
+## Mesure NB-P2b (2026-12-07T15:49:27Z, `banc/npm_parents2.sh` sur `b1d302e2`, journal `resultats/npm-parents2-1.txt`)
+
+**Conforme**.
+- **Sans `--prefix`** : `config list` échoue en `ENOWORKSPACES`, et le journal charge `src/.npmrc`, le canari du projet.
+- **Avec `--prefix`** : seul `copie/.npmrc` est cherché.
+
+Quand la sortie est dans les sources sous un dossier visible, le projet devient la racine. C'est le cas YP6 de yarn. Le
+dossier caché de NB-P2 n'est qu'une protection de fait. **`--prefix` est donc exigé**, et un témoin du code le vérifiera.
+
+## Prédictions NB-S, NB-S2, NB-S3 et NB-S4 (`banc/npm_canaris.sh`, avant lancement)
+
+Paquets de banc fabriqués, servis par le registre de banc. Chaque canari est un `touch` d'un fichier du dossier des canaris.
+- `canari-dep` : `preinstall`, `install` et `postinstall`.
+- `canari-gyp` : un `binding.gyp`, sans script.
+- `canari-git` : dépôt git de banc, avec un `prepare`.
+- Le projet a les quatre scripts à la racine et dans un espace de travail `pkgs/ws`.
+
+| N° | Cas | Prédiction |
+|---|---|---|
+| NB-S | copie de closure (scripts retirés de la racine et de l'espace de travail) et `--ignore-scripts` | code 0, aucun canari |
+| NB-S3 | scripts gardés, `--ignore-scripts` | aucun canari |
+| NB-S (témoin) | scripts gardés, sans `--ignore-scripts` | canaris de `canari-dep` (3), de la racine (4) et de l'espace de travail (4) |
+| NB-S4 | `canari-gyp` seul, `--ignore-scripts` | aucune exécution de `node-gyp` |
+| NB-S4 (témoin) | même chose, sans `--ignore-scripts` | `node-gyp` lancé (`npm ci` peut échouer ensuite, faute de chaîne de compilation) |
+| NB-S2 | `canari-git` seul, `--ignore-scripts` | **canari `prepare` déclenché**, et `git` exécuté. C'est le point dur qui justifie le refus des entrées git |
