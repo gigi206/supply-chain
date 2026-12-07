@@ -96,7 +96,7 @@ temporaires et empreintes neutralisés.
 
 ## Rejeu 31 (après la correction de l'origine du mandataire)
 
-`banc/rejeu_final.sh` sur `c3e531bd`, de 2026-12-07T20:58Z à 21:38:45Z, code 0, journal
+`banc/rejeu_final.sh` sur `c3e531bd`, de 2026-12-07T20:57:23Z à 21:38:45Z, code 0, journal
 [resultats/rejeu-final-31.log](resultats/rejeu-final-31.log). Comparé ligne à ligne au rejeu 30 :
 - **identique**, plus les lignes des témoins ajoutés, toutes conformes :
   - T1c fichier seul, et fichier faux avec variable juste : code 0, en-tête juste ;
