@@ -626,3 +626,17 @@ Le code suit la conception, avec les décisions du 07/12 :
    avec les mêmes caches et une attente exponentielle (`gomod/go.py`:254-283, `download_max_tries` = 5 par défaut,
    `config.py`:171). closure fait de même : 5 passages, attentes de 1, 2, 4 et 8 s, et contrôles une seule fois après le
    passage réussi. La clé `download_max_tries` de la façade reste acceptée sans effet (N).
+6. **`temoins_suite.py`** avec la reprise (2026-12-07T08:25:28Z à 08:29:46Z) : **7 tenus sur 7**. N-Go-1 est tenu par la porte
+   d'avant go. Pour N-Go-2, vendor/chains a 1 refus sans altération et 2 avec ; les refus sont égaux à ceux de l'oracle, et
+   la comparaison est nourrie par go. Le dossier jetable de go monte à environ 2,5 Go pour chains, et il est effacé ensuite.
+7. **Captures du mandataire (B6)** : les anciennes captures sont gardées sous `nexus/captures-avant-gomod-20261207`, avec leur
+   manifeste (`nexus-captures-avant-gomod.sha256`). La recapture a été lancée à 08:29:50Z (journal `nexus-capture-20261207.txt`),
+   avec le binaire construit depuis `5a4471f5`.
+8. **Recapture (B6) terminée** (de 08:29:53Z à 08:33:59Z) : 5 094 fichiers, contre 5 054 avant.
+   - **gomod** par la façade et le vrai Nexus : code 0, 109 requêtes en 200, soit 33 `.info`, 43 `.mod` et 33 zips (avant :
+     41 zips et 48 `.mod`, sans `.info`). Z3 gomod : 33 modules communs avec Hermeto, **0 marque différente**.
+   - **Les autres types** donnent les mêmes Z3 qu'à la capture du 04/12 : 0 différence pour npm, pnpm, bundler et cargo, et
+     10 crates locales des sdists de pip.
+   - **Manifeste** : 616 réponses `npm-proxy` ont changé d'octets. Ce sont des métadonnées de version, où seuls changent les
+     champs `created` et `modified` posés par Nexus (relu sur `@adobe/css-tools` 4.4.2). Aucun `.tgz` n'a changé.
+   - Le conteneur `closure-nexus` et son volume ont été retirés ensuite, comme avant la capture.
