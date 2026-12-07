@@ -683,3 +683,7 @@ Second passage, 19 scénarios :
 **Corrections de texte** : l'additif de l'ADR du 07/12 et le README disaient que go ne joint que le `GOPROXY`. C'est corrigé :
 sous `GOSUMDB=off`, go ne consulte pas sum.golang.org, mais il suit les redirections du `GOPROXY`, vers `storage.googleapis.com`
 pour proxy.golang.org, ou hors du préfixe d'un mandataire (GM36).
+
+| N° | Prédiction du rejeu 26 (code corrigé, `5db41919` ou suivant) |
+|---|---|
+| GM38 | Toutes les lignes du rejeu 25, plus la ligne du corpus gomod : 19 scénarios, 12 « égaux True », codes 0 ×11, 1 ×6, 2 ×2 (relevé du second passage de GM37) |
