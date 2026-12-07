@@ -1,0 +1,74 @@
+npm 10.9.4 ; node v22.22.0 ; début 2026-12-07T15:22:43Z
+== NB-C : npm ci --ignore-scripts
+C1 : code 0 (15:22:43Z à 15:22:49Z) ; node_modules : 590 entrées ; 
+  exécutions :  1 execve("/home/gigi/.local/share/mise/installs/node/22.22.0/bin/../bin/node"; 1 execve("/home/gigi/.local/share/mise/installs/node/22.22.0/bin/npm"; 1 execve("/usr/bin/basename"; 1 execve("/usr/bin/bash"; 2 execve("/usr/bin/dirname";
+  connexions 443 : 15 ; 53 : 15 ; autres ports :  360 htons(0);
+  _logs sous HOME : 0 ; sous le cache : 1
+  couples du registre : 584 (dont 23 à os/cpu/libc) ; fichiers de content-v2 : 563
+  trouvés par integrity : 563 ; égaux à hermeto : 563 ; égaux à nous : 563 ; sans fichier hermeto : 0
+  absents : 21 dont plateforme 21
+    absent @unrs/resolver-binding-android-arm-eabi@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-android-arm64@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-darwin-arm64@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-darwin-x64@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-freebsd-x64@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-arm-gnueabihf@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-arm-musleabihf@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-arm64-gnu@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-arm64-musl@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-loong64-gnu@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-loong64-musl@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-ppc64-gnu@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-riscv64-gnu@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-riscv64-musl@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-s390x-gnu@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-openharmony-arm64@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-wasm32-wasi@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-win32-arm64-msvc@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-win32-ia32-msvc@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-win32-x64-msvc@1.12.2 (plateforme)
+    absent fsevents@2.3.3 (plateforme)
+  fichiers de content-v2 hors verrou : 0
+  _logs dans le cache : non
+C2 : code 0 (15:22:50Z à 15:22:55Z) ; node_modules : 475 entrées ; 
+  exécutions :  1 execve("/home/gigi/.local/share/mise/installs/node/22.22.0/bin/../bin/node"; 1 execve("/home/gigi/.local/share/mise/installs/node/22.22.0/bin/npm"; 1 execve("/usr/bin/basename"; 1 execve("/usr/bin/bash"; 2 execve("/usr/bin/dirname";
+  connexions 443 : 15 ; 53 : 15 ; autres ports :  360 htons(0);
+  _logs sous HOME : 0 ; sous le cache : 1
+  couples du registre : 474 (dont 23 à os/cpu/libc) ; fichiers de content-v2 : 453
+  trouvés par integrity : 453 ; égaux à hermeto : 453 ; égaux à nous : 453 ; sans fichier hermeto : 0
+  absents : 21 dont plateforme 21
+    absent @unrs/resolver-binding-android-arm-eabi@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-android-arm64@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-darwin-arm64@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-darwin-x64@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-freebsd-x64@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-arm-gnueabihf@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-arm-musleabihf@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-arm64-gnu@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-arm64-musl@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-loong64-gnu@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-loong64-musl@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-ppc64-gnu@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-riscv64-gnu@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-riscv64-musl@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-linux-s390x-gnu@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-openharmony-arm64@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-wasm32-wasi@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-win32-arm64-msvc@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-win32-ia32-msvc@1.12.2 (plateforme)
+    absent @unrs/resolver-binding-win32-x64-msvc@1.12.2 (plateforme)
+    absent fsevents@2.3.3 (plateforme)
+  fichiers de content-v2 hors verrou : 0
+  _logs dans le cache : non
+== NB-G : npm cache add par URL du verrou
+  URL distinctes : 584
+G1 : code 0 (15:22:56Z à 15:23:07Z) ; node_modules : absent entrées ; 
+  exécutions :  1 execve("/home/gigi/.local/share/mise/installs/node/22.22.0/bin/../bin/node"; 1 execve("/home/gigi/.local/share/mise/installs/node/22.22.0/bin/npm"; 1 execve("/usr/bin/basename"; 1 execve("/usr/bin/bash"; 2 execve("/usr/bin/dirname";
+  connexions 443 : 15 ; 53 : 15 ; autres ports :  360 htons(0);
+  _logs sous HOME : 0 ; sous le cache : 1
+  couples du registre : 584 (dont 23 à os/cpu/libc) ; fichiers de content-v2 : 584
+  trouvés par integrity : 584 ; égaux à hermeto : 584 ; égaux à nous : 584 ; sans fichier hermeto : 0
+  absents : 0 dont plateforme 0
+  fichiers de content-v2 hors verrou : 0
+  _logs dans le cache : non
+fin 2026-12-07T15:23:07Z
