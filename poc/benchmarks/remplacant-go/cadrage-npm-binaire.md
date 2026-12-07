@@ -894,6 +894,39 @@ Si la première prédiction se vérifie, DN3 (`--legacy-peer-deps` toujours) fai
   copie. npm la contrôle (VW-faux : `EINTEGRITY`) et la garde (VW-sri), et la règle d'union retrouve l'archive par cette
   empreinte. C'est la règle d'aujourd'hui, appliquée plus tôt (choix de session, à confirmer).
 - **DN3 et les entrées `peer`** : `--legacy-peer-deps` fait sauter les entrées `peer` du verrou, même avec
-  `--include=peer`. La règle d'union refuse alors npm-chalk, qui passe aujourd'hui. NB-LP ne l'avait pas montré, parce
-  que les 3 `peer` de npm-setup-node sont aussi demandées par d'autres paquets (453 archives avec et sans l'option).
+  `--include=peer`. La règle d'union refuse alors npm-chalk, qui passe aujourd'hui. NB-LP ne l'avait pas montré (453
+  archives avec et sans l'option). **Correction (relecture du conseiller)** : la phrase écrite ici d'abord (« aussi
+  demandées par d'autres paquets ») n'était pas mesurée. Le fait lu : les 3 `peer` de npm-setup-node (`@emnapi/*`) sont
+  demandées en `peerDependencies` par `@napi-rs/wasm-runtime`, et en `dependencies` par
+  `@unrs/resolver-binding-wasm32-wasi` (entrée de plateforme `wasm32`, sautée). Pourquoi npm les garde sous l'option n'est
+  pas établi (N). Une formule « tout verrou qui a une entrée `peer` » serait donc fausse : la portée se mesure par cas.
   DN3 a été choisi sans connaître cette conséquence. La décision revient au propriétaire.
+
+## Prédictions NB-PR : entrées `peer` et `--legacy-peer-deps` (`banc/npm_pairs.sh`, écrites à 2026-12-07T17:04:41Z, avant lancement)
+
+Vrai registre, commande de (a') avec les `--include`.
+
+**Cas** :
+- C1 : npm-chalk, en copie « Archives locales ». Ses `peerDependencies` sont à la racine ;
+- C2 : `react-dom@18.2.0` seul, verrou normal. `react` y est le `peer` d'un paquet installé ;
+- C3 : le même projet, verrou écrit sous `--legacy-peer-deps` ;
+- C4 : `react@17.0.2` et `react-dom@18.2.0`, pair incompatible, verrou écrit sous `--legacy-peer-deps` (NB-L).
+
+Les verrous de C2 à C4 sont écrits par `npm install --package-lock-only` (dispositif du banc).
+
+**Options** :
+- O1 : jamais `--legacy-peer-deps` ;
+- O2 : toujours (DN3 actuel) ;
+- O3 : sans, puis avec dans le même cache si le premier lancement échoue.
+
+La voie « clé lue dans le `.npmrc` du projet » se déduit de O1 et O2. C3 et C4 sont des projets qui portent cette clé ;
+C1 et C2 n'en ont pas.
+
+| Cas | O1 | O2 | O3 |
+|---|---|---|---|
+| C1 | code 0, 9 sur 9 (déjà mesuré, NB-V-sl) | code 0, 6 sur 9 (NB-V) | comme O1 |
+| C2 | code 0, toutes les entrées | code 0, `react` absent du cache (comme chalk) : N | comme O1 |
+| C3 | `react` n'est pas au verrou. Échec (N : `ERESOLVE` ou verrou désaccordé) | code 0, toutes les entrées | échec, puis code 0 et toutes les entrées |
+| C4 | `ERESOLVE` (NB-L) | code 0, toutes les entrées (NB-L) | `ERESOLVE`, puis code 0 et toutes les entrées |
+
+`--force` n'est pas mesuré : il change trop de contrôles à la fois.
