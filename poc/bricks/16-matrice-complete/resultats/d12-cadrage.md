@@ -137,3 +137,15 @@ L'amorce n'est plus une question : la graine est retenue sans alternative (incon
 **Envoi 2, seulement si le disque est refusé** : la rétention de Loki (30 ou 15 jours), parce que sa recommandation dépend de Q1. Si le disque est accepté, D13 (a) reste en vigueur, sans question. Prix et dépendance : [`p1-marge-0712.md`](p1-marge-0712.md).
 
 Les recommandations sont écrites au moment de poser l'envoi, après la relecture du conseiller. Elles ne sont pas fixées ici.
+
+## Réponses du propriétaire (envoi 1)
+
+Question posée à 2026-12-07T08:28:40Z, réponses reçues à 08:33:07Z (heures du journal de la session, tronquées à la seconde) :
+
+- **Disque** : « **Agrandir (Reco.)** », verbatim. Le choix seul : la taille et l'action sur la VM feront un accord nommé à part. L'envoi 2 (Loki) n'est donc pas posé : D13 (a), soit 30 jours, reste en vigueur.
+- **Cible** : « **Debian 12 (Reco.)** », verbatim. Préparation à sec seulement. La graine `627a3614` est retenue pour amorce (inconnue 3), le propriétaire ne l'ayant pas refusée.
+
+Suite à préparer à sec, chaque geste sous son propre accord :
+
+- l'accord nommé de l'agrandissement (taille, gestes sur la VM, prédictions sur le modèle d'AG1 à AG5 de la 05) ;
+- pour Debian 12, un premier relevé : version de Go dans bookworm et ses rétroportages, et instantané daté de bookworm ; puis le dessin des variantes de tâches, noms gardés ou non.

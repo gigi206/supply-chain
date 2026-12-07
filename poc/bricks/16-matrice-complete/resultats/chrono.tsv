@@ -63,3 +63,6 @@
 16 retouches du cadrage	2026-12-07T08:21:43Z	après la relecture du conseiller (après 7319cf63) : amorce sans digest, graine retenue à sec ; inventaire complet ; options du point 1 ; docs/03 ligne 41 ; note datée à estimation.md
 16 questions préparées	2026-12-07T08:25:13Z	après la relecture du conseiller (après 698cf3b1) : bornes de l'alerte sans cible, Loki et disque en deux questions indépendantes (vérifié), « après la première cible » écarté (aucun choix n'en dépend), cohabitation non lue, limite de la passe 2
 16 envoi 1 préparé	2026-12-07T08:28:13Z	après la relecture du conseiller (après 3c61639f) : Loki en second envoi (sa recommandation dépend du disque), borne par composants = plancher, pool sans effet sur le choix
+16 envoi 1 question	2026-12-07T08:28:40Z	disque et cible, heure de la question dans le journal de la session
+16 envoi 1 réponses du propriétaire	2026-12-07T08:33:07Z	« Agrandir (Reco.) » et « Debian 12 (Reco.) », heure du résultat dans le journal de la session, tronquée à la seconde
+16 réponses consignées	2026-12-07T08:33:32Z	d12-cadrage.md, README, docs/03 ligne 41 ; Loki non posé (D13 a en vigueur)
