@@ -649,3 +649,26 @@ verrou écrit à la main (NB-S).
   `legacy-peer-deps=true`, alors qu'il passe aujourd'hui. Une troisième voie existe : closure lit dans le `.npmrc` du projet
   une courte liste de clés qui n'exécutent rien, et les passe en ligne de commande.
 - **`--include=dev --include=optional --include=peer`** sera fixé, quel que soit `NODE_ENV`.
+
+## Relecture du conseiller : deux mesures avant les questions, et prédictions
+
+- **`npm.jsr.io` sous mandataire** : aujourd'hui, une entrée `npm.jsr.io` d'un verrou npm ne passe pas par le mandataire.
+  `registryUses` de `hermeto/proxy.go`:25 ne connaît pour npm que `registry.npmjs.org` et `registry.yarnpkg.com`, et l'entrée
+  est jointe directement. Sous `always`, elle partirait au mandataire npm. Proposé : refuser les entrées `npm.jsr.io` quand
+  un mandataire npm est donné, et nommer ce changement.
+- **Archives locales pour git et https** (section 2.2 du cadrage, sur le modèle de la réécriture de Hermeto pour la
+  construction, `resolver.py`:163-226) :
+  - closure garde le clonage et l'empaquetage des entrées git, et le téléchargement des entrées https, comme aujourd'hui ;
+  - dans la copie, le `resolved` de ces entrées devient l'archive locale en `file://`, et l'`integrity` d'une entrée git est
+    retirée ;
+  - leur spec devient `""` dans les `package.json` et dans les dépendances du verrou ;
+  - npm ne voit alors que des hôtes de registre et des fichiers locaux.
+
+### Prédictions NB-LOC et NB-LP (`banc/npm_local.sh`, avant lancement)
+
+| N° | Mesure | Prédiction |
+|---|---|---|
+| NB-LOC | `canari-dep` (registre), `canari-git` (empaqueté depuis le dépôt de banc, `prepare` gardé) et `canari-https` (`preinstall` canari) en `file://` ; copie de closure et `--ignore-scripts` | code 0, aucun canari, aucune exécution de `git` |
+| NB-LOC-always | même chose avec `--replace-registry-host=always` | même résultat : `file://` n'a pas d'hôte à remplacer |
+| NB-LOC (témoin) | même chose sans `--ignore-scripts` | canaris de `canari-dep` (3) et `https-preinstall`, **pas** `git-prepare`, car un paquet installé depuis une archive ne lance pas `prepare` |
+| NB-LP | npm-setup-node (3 entrées `peer`), `npm ci --legacy-peer-deps`, vrai registre | code 0, 453 archives au cache, comme sans l'option (NB-C) |
