@@ -163,3 +163,49 @@ gomod est clos depuis le 07/12. La référence est Hermeto 0.64.0 : ses sources 
 
 Rien n'est poussé, installé ou téléchargé hors des registres de paquets sans accord. Le résultat `built: true` de Hermeto
 reste hors git.
+
+## Corrections après relecture du conseiller (relevé `date -u` : 2026-12-07T11:15:16Z), avant les questions
+
+- **Provenance de la sortie de Hermeto** : elle a été faite par `poc/benchmarks/fermetures/reel.py` (l. 103-108), sur
+  Hermeto 0.64.0 et yarn 4.18.0. Ce yarn est le `yarn.js` du cache corepack lancé par node 22.22.0 (l. 47-48). L'environnement
+  n'avait que `PATH`, `HOME`, `TMPDIR`, `PYTHONDONTWRITEBYTECODE` et `LC_ALL`, sans variable de mandataire. Son `bom.json` date du
+  2026-11-26 vers 16:09Z (date du fichier). Le projet n'a pas de clé de registre, donc yarn a pris son registre par défaut :
+  c'est une **déduction de lecture**. L'hôte réellement joint n'a pas été tracé : N. « Celui que yarn fait depuis le vrai
+  registre » est à lire ainsi.
+- **Registre par défaut de yarn** : le `yarn.js` 4.18.0 du banc déclare pour `npmRegistryServer` la valeur par défaut
+  `https://registry.yarnpkg.com` (lu dans le fichier).
+- **Hermeto suit le `.yarnrc.yml` du projet** : `YarnRc` charge tout le fichier (`yarn/project.py`:55-60) et le réécrit avec
+  toutes ses clés (`yarn/project.py`:49-52). `_set_yarnrc_configuration` ne remplace `npmRegistryServer` que s'il y a un
+  mandataire. Les clés de registre du projet restent donc lues par yarn.
+- **Les 42 archives en plus** (661 archives contre 619 servies, 45 entrées du complément contre 3 zips conditionnels) : relevé
+  sur la sortie du rejeu 27, ce sont 42 paquets de plateforme des **autres architectures** (rolldown 14, unrs-resolver 18,
+  lightningcss 10). closure les télécharge et les contrôle par le complément, et yarn ne les met pas dans son cache. Les 3
+  zips de `-patch-` (`resolve` deux fois et `typescript`) existent bien : 622 zips, c'est 619 archives servies plus 3
+  correctifs.
+
+  **Conséquence oubliée dans DY1** : sous « comme gomod » (et pour la façade sous « façade seule »), ces 42 composants
+  restent dans le SBOM, lus dans le verrou, mais sans fichier ni preuve dans la fermeture. Hermeto a aussi 662 `purl`.
+- **Empreintes de `bom.json`** : la phrase « aucune empreinte, comme celui de Hermeto » est fausse pour la façade. Au rejeu 27,
+  le `bom.json` de la façade était en SPDX (`KBC_PD_SBOM_FORMAT=spdx`) et portait 661 `checksums`, le SHA-256 de l'archive
+  (relu sur `react-icons` : `303a6555…`). Celui de Hermeto, en CycloneDX, n'a aucune empreinte. Le banc des vrais projets
+  le disait déjà : `resultats/reel-7.log`, l. 90, « hermeto seul 0 … nous seuls 661 ».
+- **« Façade seule »** : « seule la sortie de la façade change » est trop court. Ce qui change dans la façade :
+  - ses fichiers (plus de `deps/npm`) ;
+  - son `closure.json`, qui n'a plus d'archives yarn ;
+  - les empreintes de ses deux SBOM (661 SHA-256 d'archives, remplacés par le sha512 des zips ou par rien).
+- **Choix de session, à valider** (comme `--cache` pour gomod) :
+  - section 2.3, registre fixé : `registry.yarnpkg.com` au lieu de `registry.npmjs.org`, où closure télécharge aujourd'hui ;
+  - section 2.7, `--cache` non lu pour yarn 2+ ;
+  - section 2.8, liste d'hôtes de closure contournée par yarn.
+- **YR-A et YR-E** n'ont pas encore de prédiction. Elles seront écrites après les décisions, avant toute mesure.
+
+### Prédiction YR0, avant une mesure en lecture seule (fichiers déjà présents)
+
+Pour les 3 paquets conditionnels de l'architecture du banc (`@rolldown/binding-linux-x64-gnu` 1.2.15,
+`@unrs/resolver-binding-linux-x64-gnu` 1.11.1, `lightningcss-linux-x64-gnu` 1.33.0), on compare :
+- l'archive de closure (rejeu 27, `deps/npm`), d'abord recontrôlée contre le sha512 du complément ;
+- et le zip de Hermeto (`fermetures/reel/yarn-traefik/hermeto/deps/yarn/cache`).
+
+**YR0** : les fichiers ordinaires de l'archive sous `package/` et ceux du zip sous `node_modules/<nom>/` forment le même
+ensemble de chemins, avec le même contenu octet pour octet. Dates, droits et entrées de dossiers peuvent différer. Si YR0
+tient, l'option DY2 « contrôler contre le complément » est mesurée faisable sur ce cas, et sur ce cas seulement.
