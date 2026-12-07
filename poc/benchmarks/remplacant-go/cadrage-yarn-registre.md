@@ -704,3 +704,15 @@ B7 et YP4 comme ci-dessus. `closure fetch` rend le code 0 (622 fichiers, 0 refus
 Captures : 3 842 fichiers, 737 Mo, manifeste `banc/nexus-captures.sha256` réécrit. Les anciennes captures sont sous
 `nexus/captures-avant-yarn-20261207`, avec leur manifeste. Le conteneur `closure-nexus`, son volume et le mot de passe gardé
 sont retirés. NX3 sera mesurée au rejeu.
+
+## Relecture du conseiller après le rejeu 28 : le nom fixe des réglages (prédictions avant mesure)
+
+La correction de YP0 repose sur `YARN_RC_FILENAME=.closure-yarnrc.yml`, un nom **fixe**, écrit dans les sources de closure.
+yarn cherche ce nom dans les dossiers parents comme il cherchait `.yarnrc.yml`, et YP1 a montré qu'un greffon du parent se
+charge même sous `YARN_IGNORE_PATH`. Aucun contrôle de `closure fetch` ni de la façade ne refuse une sortie placée dans les
+sources (recherche dans `internal/closure/fetch.go`, `internal/hermeto/fetch.go`, `cli.go` et `cmd/closure/fetch.go`).
+
+| N° | Prédiction |
+|---|---|
+| YP5 | yarn seul, réglages YP2, avec un parent qui porte `.closure-yarnrc.yml` (greffon canari) : le canari est écrit. La correction de YP0 ne tient donc pas contre un parent qui connaît le nom |
+| YP6 | `closure fetch` (binaire du rejeu 28) sur Traefik, avec la sortie **dans** les sources et un `.closure-yarnrc.yml` à greffon canari posé à la racine des sources : la sortie est acceptée et le canari est écrit. Le projet lui-même fournit alors le parent |
