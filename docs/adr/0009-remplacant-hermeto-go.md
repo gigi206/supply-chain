@@ -512,3 +512,14 @@ Statut inchangé : **Proposé**.
   contre `go.sum`.
 
 Statut inchangé : **Proposé**.
+
+*Chapitre gomod clos le 2026-12-07* (« Je valide », relevé à 09:59:56Z) : les choix de session sont validés, avec leurs
+conséquences (`verdicts-gomod-binaire.md`, rejeu 26). Parmi eux :
+- go est pris dans le `PATH` ;
+- refus tout ou rien par paquet ;
+- contrôle souple pour un paquet vendorisé ;
+- 5 reprises ;
+- télémétrie coupée ;
+- redirections du `GOPROXY` suivies.
+
+Statut inchangé : **Proposé**.

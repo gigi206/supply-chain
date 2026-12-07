@@ -141,3 +141,31 @@ ne sont pas touchés (hors de ce dossier). Détail et mesures : [j1-verdicts.md]
   ce tableau. Les chapitres validés restent en place jusque-là.
 
 Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md](cadrage-binaires-origine.md). Il corrige « pour chaque type » : generic n'a pas de binaire d'origine, et rpm et deb restent à trancher.
+
+**Additif du 2026-12-07T09:59:56Z** (heure relevée juste après la réponse) : chapitre gomod par le vrai go, **clos**.
+- **Réponse** : « Je valide », à « Valides-tu les choix de session du chapitre gomod ? ».
+- **Pour gomod, en vigueur** :
+  - closure ne télécharge plus de module Go. Il garde ses portes, puis lance `go mod download -json` seul, le `go` du `PATH`,
+    sur une copie jetable des sources. L'environnement est celui de la section 2 du cadrage, avec `GOSUMDB=off` et
+    `SSL_CERT_FILE` transmis, et la télémétrie est coupée ;
+  - chaque `.zip` et chaque `.mod` est contrôlé contre le `go.sum` lu avant go, et chaque `.info` par sa `Version` (voie
+    médiane). Le contrôle se fait tout ou rien par paquet, souple pour un paquet vendorisé ;
+  - go décide de l'ensemble des modules ;
+  - `--cache` n'est pas lu pour gomod ;
+  - go est relancé jusqu'à 5 fois, comme dans Hermeto.
+- **Validé avec ses conséquences** :
+  - un `go.sum` ou un `go.work.sum` incomplet fait refuser tout le paquet ;
+  - la copie et le modcache sont écrits sous la sortie ;
+  - gomod a besoin du réseau ou d'un mandataire ;
+  - un refus certain attend 15 s ;
+  - go suit les redirections du `GOPROXY`, même hors du préfixe d'un mandataire.
+- **Détail** : [cadrage-gomod-binaire.md](cadrage-gomod-binaire.md) et [verdicts-gomod-binaire.md](verdicts-gomod-binaire.md),
+  rejeu 26 sur `aae3c741`.
+- **Restes nommés** :
+  - GM11 (façade sur le corpus gomod) ;
+  - `SSL_CERT_DIR`, `HTTPS_PROXY` et `NO_PROXY` ;
+  - `Origin` des `.info` pour le SBOM ;
+  - Q7 ;
+  - la chaîne non vérifiée d'`aretes_gestionnaires.py`.
+- **Suite** : le chapitre suivant de [cadrage-binaires-origine.md](cadrage-binaires-origine.md) (D3 par chapitre), et la
+  réouverture de yarn 2+ (vrai registre).

@@ -95,3 +95,9 @@ neutralisés les dates, les dossiers datés, les commits et les durées.
   chains). Il faut le réseau (ou un mandataire) pour gomod, même avec `--cache`.
 - **Reprise** : un refus déterministe (404, somme contredite, ligne `go` trop haute) attend 15 s, soit 4 attentes.
 - **Redirections** : go suit celles du `GOPROXY`, y compris hors du préfixe d'un mandataire (GM36).
+
+## Validation du propriétaire
+
+Réponse « Je valide » à « Valides-tu les choix de session du chapitre gomod ? » (relevé `date -u` juste après la réponse :
+2026-12-07T09:59:56Z). Les choix de session ci-dessus sont validés, avec leurs conséquences, l'écart des redirections (GM36)
+compris. Le chapitre gomod par le vrai go est clos.
