@@ -53,6 +53,10 @@ Chaque variante est une copie de la tâche en service, où seule la suite change
 
 **Retouche du 07/12/2026 après la réponse « Ajouter -security (Reco.) » (11:24:47Z ; [grille](verdict-d12.md), question 2)** : les diffs prédits ci-dessus (6 et 2 lignes) ne tiennent plus. Les copies bookworm de `prefetch-deb`, `construire-deb` et du chroot de `construire-builder` prennent un second miroir `bookworm-security` : instantané, `InRelease`, chemins `pool/updates/main/` et second résultat d'instantané. Ces diffs sont à rechiffrer avant T.
 
+**Correction du 07/12/2026, après L1b (relecture des trois tâches)** : la retouche ci-dessus se trompe sur `construire-deb`. Cette tâche ne lit aucun miroir. Elle prend la fermeture (lignes 42 à 50), admet déjà tout chemin `pool/*.deb` (ligne 43), donc `pool/updates/main/`, et vide `sources.list` (ligne 71). **Son diff reste de 2 lignes (12 et 68).** Le prix de `-security` porte sur `prefetch-deb`, sur `construire-builder` et sur le verrou (L2, P). Les diffs rechiffrés sont dans les [prédictions de T](d12-t-predictions.md).
+
+La ligne 45 de `construire-deb` lit `fermeture/miroir/<chemin>` : les paquets de `-security` doivent donc être dans le **même arbre** `miroir/` que ceux de `main`. La variante de `prefetch-deb` écrit ainsi un seul arbre, avec `dists/bookworm`, `dists/bookworm-security`, `pool/main/` et `pool/updates/main/`. L1b a mesuré le choix d'apt sur deux dossiers distincts ; dans un seul arbre, ce choix est attendu identique, mais il n'est pas mesuré. La mesure est refaite à l'étape `sec` de T.
+
 ### Le constructeur : racine trixie, chroot bookworm
 
 `construire-builder` installe la racine (sbuild, mmdebstrap) et le chroot depuis le même miroir. La variante sépare les deux :

@@ -1,0 +1,143 @@
+# Brique 16, Debian 12, jalon T : variantes bookworm de `prefetch-deb` et `construire-builder`, pipeline du constructeur (prédictions)
+
+Écrit le 07/12/2026, à partir de 12:29:35Z, à sec, après « continue » du propriétaire. Ce mot ne vaut que la préparation. Lectures du dépôt et de l'hôte seulement : aucune requête, ni Zot, ni pod, ni VM, ni signature. Le conseiller a relu l'approche avant l'écriture (quatre points, repris ci-dessous). **Rien n'est lancé.** Les copies et le script s'écrivent après l'accord. Ils sont ensuite commités, relus par le conseiller, puis lancés.
+
+## Ce que fait T
+
+Le [dessin](d12-dessin.md) prévoit trois choses : deux copies de tâches, où seule la suite change ; leurs bundles sous l'étiquette `16-d12` ; la pipeline du constructeur bookworm. Les noms des tâches et de la pipeline sont gardés, la porte restant hors de cette brique. Depuis « Ajouter -security (Reco.) », les copies lisent aussi `bookworm-security`.
+
+| Objet | Source (en service) | Copie |
+|---|---|---|
+| `prefetch-deb` | `auto-amorcage/taches/prefetch-deb.signee.yaml` (bundle `0af5fd86`) | `debian12/taches/prefetch-deb.signee.yaml` |
+| `construire-builder` | `auto-amorcage/taches/construire-builder.signee.yaml` (bundle `4a50d537`) | `debian12/taches/construire-builder.signee.yaml` |
+| pipeline `builder-sbuild` | `auto-amorcage/pipelines/builder-sbuild.signee.yaml` | `debian12/pipelines/builder-sbuild.signee.yaml` |
+
+`construire-deb` n'est pas dans T : elle appartient au jalon D. Son diff reste de **2 lignes** (lignes 12 et 68). Voir la correction du dessin : elle ne lit aucun miroir.
+
+## Disposition du miroir bookworm : un seul arbre
+
+`construire-deb` lit les paquets de la fermeture sous `fermeture/miroir/<chemin>` (ligne 45). Les paquets de `-security` doivent donc vivre dans le même arbre que ceux de `main`. La variante de `prefetch-deb` écrit ainsi **un seul arbre** :
+
+- `dists/bookworm/` et `dists/bookworm-security/`, chacun avec `InRelease`, `Packages.xz`, `Translation-en.xz` et leurs copies by-hash. Ces deux index sont listés dans chaque `InRelease`, lu le 07/12 ;
+- `pool/main/` et `pool/updates/main/`. Ces chemins ne se recouvrent pas, d'où un seul arbre sans collision.
+
+Côté constructeur, ce sont deux sources sur la même base, `main` d'abord, puis `bookworm-security` :
+
+```
+deb [check-valid-until=no] file://<chroot> bookworm main
+deb [check-valid-until=no] file://<chroot> bookworm-security main
+```
+
+**L1b n'a pas mesuré cette disposition** : il avait deux dossiers distincts. Le choix d'apt pour les 8 versions égales est attendu identique (il dépend de l'ordre des sources, pas des dossiers), mais il n'est pas mesuré. La mesure est refaite à l'étape `sec` (T-4). Tant qu'elle n'est pas faite, la liste `66cb6aec…` n'est **pas acquise pour B**.
+
+**Écarté** : deux arbres distincts, comme en L1b. `construire-deb` ne trouverait pas les paquets de `-security` de la fermeture sans un changement de sa ligne 45, hors de ses 2 lignes.
+
+## Diffs rechiffrés (estimation, par lecture)
+
+Ces comptes viennent de l'énumération des passages à changer, lus dans les sources. **C'est une estimation.** Le compte réel se mesurera au rendu, par un diff normalisé comme en C2-2 (T-2).
+
+### `prefetch-deb` : environ 25 lignes, image inchangée (graine `627a3614`)
+
+| Lignes de la source | Changement |
+|---|---|
+| 8 à 14 | deux paramètres de plus, `instantane-securite` et `inrelease-securite` (4 lignes) |
+| 15 à 22 | second résultat `INSTANTANE_SECURITE_ARTIFACT_INPUTS`, même forme que le premier (7 lignes). Chains inscrit les résultats `*ARTIFACT_INPUTS` dans la provenance ; la porte ne lit pas `INSTANTANE_ARTIFACT_INPUTS` (`porte.rego`, lignes 123, 124, 186 et 187) |
+| 37 à 43 | deux variables d'environnement (4 lignes) |
+| 53 à 55 | contrôle de forme du second instantané (`http://snapshot.debian.org/archive/debian-security/<date>`) et du second sha256 (2 ou 3 lignes) |
+| 60 à 66 | `tele` choisit sa base selon le chemin : `dists/bookworm-security/` et `pool/updates/`, sur l'instantané de `-security` ; le reste sur celui de `main` (1 ou 2 lignes) |
+| 69 à 77 | `trixie` devient `bookworm` (lignes 69, 71, 73, 74 et 75, les 6 lignes du premier chiffrage, 88 comprise) ; même boucle pour `bookworm-security` avec le second `InRelease` (environ 5 lignes) |
+| 82 | chemins admis : `pool/main/*.deb` ou `pool/updates/main/*.deb` (1 ligne) |
+| 88 | second résultat écrit (1 ligne) |
+
+### `construire-builder` : environ 45 lignes, image inchangée (graine)
+
+| Lignes de la source | Changement |
+|---|---|
+| 8 à 22 | cinq paramètres de plus : instantanés et `InRelease` de `main` et de `-security` pour le chroot, liste du chroot (10 lignes) |
+| 27 à 41 | cinq variables d'environnement (10 lignes) |
+| 56 à 58 | nouveau workspace `chroot`, en lecture seule, contrôlé comme `entrees` (2 lignes) |
+| 76 à 89 | revérification du second arbre : deux `InRelease`, quatre index et leurs copies by-hash, 141 paquets (environ 12 lignes, copiées des lignes 77 à 89) |
+| 112 à 124 | `mm` lit la suite, les sources, le crochet de `sources.list` et le crochet `rmdir` dans des variables. Pour `racine`, ces variables redonnent **à l'octet** les chaînes actuelles (suite `trixie`, `$src`, `echo '$finale'`, `rmdir -p '${e#/}'`). Elles sont réaffectées avant `mm chroot` : suite `bookworm`, deux sources, `sources.list` final à deux lignes (instantanés de `main` et de `-security`), `rmdir -p` du chemin du workspace `chroot` (environ 8 lignes) |
+| 147 | `opt/sbuild/bookworm-amd64.tar` (1 ligne ; la ligne 148 suit) |
+
+Les lignes 135 à 143 sont gardées : l'ajout de Go amont reste, Go 1.23.5 de bookworm étant trop ancien (relevé de bookworm, R1 à R12).
+
+### Pipeline `builder-sbuild` (copie, étiquette `16-d12`)
+
+- La tâche `prefetch` (trixie, bundle `0af5fd86`) est **inchangée** : elle sert la racine, avec la même liste de 199 paquets et le même `InRelease`.
+- Une tâche `prefetch-chroot` est ajoutée, sur le bundle `prefetch-deb` de T. Elle reçoit les deux instantanés, les deux `InRelease` (`77737fa4…` et `ae07932d…`) et les 141 lignes de [`chroot-bookworm.txt`](../debian12/chroot-bookworm.txt) (colonnes 4 à 6). Son workspace est `sortie`, sous-chemin `bookworm`.
+- `construire` passe sur le bundle `construire-builder` de T, avec les cinq paramètres de plus et le workspace `chroot` (sous-chemin `bookworm/miroir`).
+- `publier` vise `builds/builders/sbuild-debian12`.
+- Volume : miroir trixie (133 Mo), arbre bookworm (107 Mo), archive Go et `image.tar` (985 Mo pour trixie) font environ 1,3 Go. C'est sous les 2 Gi du gabarit employé par les pipelines de la 07d (**extrapolation**, pour la taille de l'image bookworm).
+
+## Étapes prévues (script `d12-t.sh`, écrit après l'accord)
+
+Le modèle est V, et non C2. C2 ne changeait que l'image, et ses pods étaient courts. T change les scripts. V avait joué les scripts entiers dans des pods nus, sans TaskRun : Chains ne signe rien.
+
+| Étape | Lieu | Accord |
+|---|---|---|
+| `sec` | hôte seul : rendu des trois copies, contrôles, nouvelle mesure de `--print-uris` sur un arbre unique, témoin dans un Zot jetable | aucun (préparation) |
+| `banc` | cluster, `builds` : PVC et pods nus, comme V, avec le **script entier** de chaque copie ; tout retiré à la fin | **envoi 1** |
+| `signer` | hôte : `tkn task sign` (×2), puis `tkn pipeline sign` après la poussée des tâches | **envoi 2** |
+| `bundles` | vrai Zot, étiquette `16-d12`, compte `poc-ecriture` ; l'étiquette `16` n'est jamais déplacée | **envoi 2** |
+
+## Prédictions
+
+### `sec` (hôte seul)
+
+| N° | Prédiction |
+|---|---|
+| T-1 | Sources : sha256 des fichiers signés en service égaux à ceux du dépôt au commit courant ; signatures acceptées par la clé publique des tâches et des pipelines |
+| T-2 | Le diff normalisé (JSON, annotation de signature exceptée) entre source et copie ne porte que sur les passages énumérés ci-dessus : `params`, `results`, `env` et `script` de l'unique étape, et `workspaces` pour `construire-builder`. L'image est inchangée. Les comptes de lignes du script sont relevés, comparés à l'estimation (environ 25 et 45), et ne sont pas jugés |
+| T-3 | `construire-builder` : arguments de `mm racine` rendus égaux à l'octet à ceux de la source. Le contrôle passe par une exécution du script de la copie avec un faux `mmdebstrap`, qui imprime ses arguments, dans un dossier jetable de l'hôte. Les mêmes arguments sont imprimés pour la source. Résultat attendu : 0 différence pour `racine` |
+| T-4 | **Nouvelle mesure sur un arbre unique** : les gestes 2 et 5 de L1b sont rejoués sur un seul miroir local, avec `dists/bookworm` et `dists/bookworm-security`, deux sources sur la même base et le même ordre. apt nomme `main` pour les 8 versions égales : la liste reste `66cb6aec…`. **Autre issue, écrite d'avance** : apt nomme `-security` pour certaines. La liste est alors réécrite selon apt (`e5c1ed86…` si c'est le cas des 8), et T s'arrête avant le banc pour la consigner |
+| T-5 | Témoin du Zot jetable, sous `TZ=Europe/Paris` : les fichiers signés en service repoussés donnent leurs digests connus (`0af5fd86…`, `4a50d537…`) |
+| T-6 | Les deux copies ne contiennent ni `trixie` dans les passages du chroot, ni de nom de VM, ni d'adresse IP nouvelle. Les adresses des témoins TCP de la source (ligne 71) sont gardées telles quelles |
+
+### `banc` (cluster, envoi 1)
+
+Les pods nus suivent la forme de V : `essai-d12-prefetch` (trixie, bundle en service), `essai-d12-prefetch-chroot` (copie), `essai-d12-preparer` (archive Go), puis `essai-d12-construire` (copie, Kata, privilégié, 2 vCPU, 6 Gi, tmpfs de 4 Gi). Le PVC `essai-d12-t` fait 2 Gi.
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| T-7 | Pods admis et placés sur la zone `build` : runc pour les deux prefetch et preparer, Kata pour la construction | moyenne (forme admise pour V le 05/12) |
+| T-8 | `prefetch` trixie : 199 paquets, 133 065 812 octets, code 0, comme V | haute |
+| T-9 | `prefetch-chroot` : deux `InRelease` aux sha256 attendus, 4 index, **141 paquets, 107 382 124 octets**, dont 18 sous `pool/updates/main/` ; code 0. Sortie vers `snapshot.debian.org` en HTTP, sur le **chemin neuf `/archive/debian-security/`**, par la politique `prefetch-deb-sortie` en service, sans la modifier | moyenne (la politique de sortie n'a été lue que dans le dépôt ; elle n'a pas de règle de chemin) |
+| T-10 | `construire` : quatre témoins réseau en échec ; trois workspaces refusent l'écriture ; les deux arbres et l'archive Go sont revérifiés | haute |
+| T-11 | **Couche racine : `999a0ae4…`**, 287 874 560 octets. C'est le témoin de non-régression : les arguments de `mm racine` sont inchangés (T-3) | moyenne |
+| T-12 | Chroot bookworm : mmdebstrap code 0. Les paquets `install ok installed` du chroot bâti sont **égaux** aux 141 triplets de la liste (différence symétrique nulle). C'est le premier vrai contrôle de L1 et de L1b, y compris `usrmerge` et les 18 paquets de `-security`. Le contrôle se lit dans l'archive intérieure, par un second `exec` comme le relevé des membres de V | moyenne |
+| T-13 | `etc/apt/sources.list` du chroot : deux lignes, les instantanés de `main` et de `-security` ; aucun point de montage du miroir n'est laissé (le crochet `rmdir` ne produit pas de `W:`) | moyenne |
+| T-14 | Couche du chroot et manifeste : **non prédits** (première construction). Taille de la couche du chroot du même ordre que celle de trixie, 696 924 160 octets (**extrapolation**). Pic du tmpfs sous 4 Gi (395 Mo pour R) | basse pour la taille |
+| T-15 | Sorties des pods consultables dans Grafana (Loki, étiquettes `espace="builds"` et `pod`), relevées par compte | moyenne |
+| T-16 | Aucun TaskRun, aucun PipelineRun, aucune signature, aucune écriture dans Zot ; pods et PVC retirés à la fin, même en cas d'échec | haute |
+| T-17 | Durée, hors tirage des images : moins de 15 min (V : 8 min 23 s, prefetch compris) | moyenne |
+
+Ce banc rejoue le script entier de `construire-builder` : **il fait presque B**, sans Chains ni Zot. Le digest qu'il produit prédit celui de B, au bit près si la construction est reproductible comme pour trixie (V9, R).
+
+### `signer` et `bundles` (envoi 2, prédictions écrites avant la seconde question)
+
+Comme C2-14 à C2-18 et C3 : signatures neuves, refus d'une copie altérée, contenu signé égal au rendu, deux poussées dans le Zot jetable au même digest, puis le vrai Zot sous `16-d12`. Ces digests ne sont pas calculables avant la signature.
+
+## Variantes de l'envoi 1 (pour la question)
+
+| Variante | Effet | Prix |
+|---|---|---|
+| **Banc complet** | scripts entiers, comme V : T-7 à T-17 ; contrôle du chroot (T-12) avant toute signature | environ 15 min de cluster ; une sortie vers `snapshot.debian.org` (`debian` et `debian-security`, 340 paquets, environ 240 Mo) ; un pod Kata privilégié |
+| Pods courts | comme C2 : `id`, outils présents, aucun téléchargement | le script neuf n'est pas joué avant la signature ; un défaut de `construire-builder` ne se verrait qu'à B, après signature et écriture dans Zot, et coûterait une nouvelle signature |
+| Pas maintenant | `sec` seul | T s'arrête après la nouvelle mesure de T-4 |
+
+**Portée demandée pour l'envoi 1** :
+
+- dans `builds` : le PVC `essai-d12-t` (2 Gi) et les quatre pods nus, tous retirés à la fin ;
+- la sortie des deux pods de prefetch vers `snapshot.debian.org` en HTTP, chemins `/archive/debian/` et `/archive/debian-security/`, par la politique en service, sans la modifier, et sa lecture en service (`kubectl get`) avant le banc ;
+- les tirages, par les nœuds, depuis le vrai Zot et par digest : la graine, `outils-horodatage` et l'archive Go ;
+- la lecture de Loki par Grafana (comptes seulement).
+
+**Non couverts** : signature, écriture dans Zot, TaskRun, PipelineRun, changement de politique ou de configuration du cluster, action sur une VM (ssh compris), installation, `taches.yml`.
+
+## Limites
+
+- Le banc joue les scripts hors de Tekton. Les variables de Tekton sont remplacées par les chemins que Tekton donne, comme en V.
+- La porte ne distingue pas la suite (limite du dessin). Une tâche bookworm admise par sa liste l'est au même titre qu'une tâche trixie.
+- L'effet des pipelines de même nom sur les lecteurs de la 20 n'est pas lu (dessin).
+- `-updates` de bookworm reste hors des miroirs.
