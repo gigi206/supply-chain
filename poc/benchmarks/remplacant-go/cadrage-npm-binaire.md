@@ -229,3 +229,41 @@ l'`integrity` contredite. La liste complète, avec `registry.go`, sera relevée 
 
 Au commit `534474eb`, `echo "code $?"` donnait le code de `tail`, pas celui de `tools/secrets-depot.sh`. La ligne « OK aucun
 secret » montre que ce passage était propre. Les commits suivants lisent le code du script lui-même.
+
+## Mesures NB-C, NB-G et NB-R (2026-12-07T15:22:43Z à 15:23:07Z, `banc/npm_binaire.sh` sur `5ade3d05`, journal `resultats/npm-binaire-1.txt`)
+
+npm 10.9.4, node 22.22.0, vrai registre, sans mandataire. Réglages de la section 2.4 et de l'additif : `env -i`, `HOME` neuf,
+`--prefix`, `userconfig` et `globalconfig` vides, cache neuf, `--registry` fixé, `--update-notifier=false`. La copie ne
+garde que `package.json`, sans scripts, et `package-lock.json`.
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| NB-C (a), npm-cache | code 0, 563 archives au cache (21 de plateforme sautées) | **conforme** : code 0 en 6 s ; 563 archives, toutes trouvées par `integrity` ; les 21 absentes sont les 21 entrées d'une autre plateforme (20 `@unrs/resolver-binding-*`, `fsevents`) ; aucun fichier du cache hors verrou |
+| NB-C (a), npm-setup-node | code 0, 453 archives | **conforme** : code 0 en 5 s ; 453 ; mêmes 21 absentes |
+| NB-G (b), npm-cache | 584 archives ; spec à trouver | **conforme** avec la spec « URL du verrou » (`npm cache add <resolved>`, 584 URL en une commande) : code 0 en 11 s, 584 sur 584, aucun `node_modules` |
+| NB-R | octets identiques à `hermeto/deps/npm` et à `nous/deps/npm` | **conforme** : 563 sur 563, 453 sur 453 et 584 sur 584, égaux aux deux |
+| `_logs` | sous `<cache>/_logs` | **conforme** : un journal `debug-0.log` sous `<cache>/_logs`, rien sous `HOME` |
+
+**Relevés hors prédiction** :
+- **Exécutions** (`strace`, `execve` réussis) : dans les trois passages, bash, `basename` et deux `dirname`, puis node. Il n'y a
+  ni `git` ni `sh`.
+- **Le `npm` de mise est un script bash**, pas le lanceur de npm. D'après ses commentaires (l. 4 et 24-29), il enrobe npm pour
+  lancer `mise reshim` après une installation globale. Ici, il n'a pas lancé mise. Pour closure, et pour l'image (Q7), le
+  binaire à lancer est donc `node <npm>/bin/npm-cli.js`, ou le `npm` d'une installation de node sans mise. Ce choix sera
+  écrit dans la conception.
+- **Connexions** : 15 sur le port 443 et 15 sur le port 53 dans chaque passage, plus 360 au port 0 (les sondes de tri de
+  getaddrinfo, déjà vues pour yarn). Les noms joints ne sont pas relevés ici : c'est NB-H.
+- **`npm cache add` ne contrôle rien contre le verrou**, puisqu'il ne reçoit pas l'`integrity`. Le contrôle G3 de closure est
+  alors le seul. Sous (a), npm contrôle aussi, puis closure.
+
+**Conséquence pour DN1** :
+- (a) `npm ci` laisse 21 paquets sans fichier. Ils n'auraient ni empreinte ni licence dans le SBOM, sauf à forcer une autre
+  plateforme (N).
+- (b) `npm cache add` prend tout, sans extraire `node_modules` ni lire les dépendances git, mais npm ne contrôle pas lui-même
+  les archives.
+
+Les deux voies rendent les octets de Hermeto. DN2 « remettre la forme » est donc possible.
+
+**Incident de procédure** : au commit `5fd9529f`, cette section n'a pas été écrite. Un `cd` relatif a échoué, et la
+commande chaînée par `&&` qui l'ajoutait n'a pas tourné. Le commit ne contient que le journal, et son message annonce des
+verdicts absents du cadrage. Ce commit-ci les ajoute.
