@@ -687,3 +687,9 @@ Remise en état :
 
 Correction du banc : `nexus_capture.sh` s'arrête si la configuration de Nexus échoue, et refuse un `admin.secret` présent sans
 le volume. NX1 à NX3 restent à mesurer.
+
+**YR13 mesurée** (2026-12-07T12:22:07Z à 12:23:31Z, `yarn_temoins.sh` rejoué avec le bloc YR13, binaire de l'essai) : B8, B6,
+B7 et YP4 comme ci-dessus. `closure fetch` rend le code 0 (622 fichiers, 0 refus). `closure env` pose
+`YARN_ENABLE_GLOBAL_CACHE='false'`, `YARN_ENABLE_IMMUTABLE_CACHE='false'`, `YARN_ENABLE_MIRROR='true'` et
+`YARN_GLOBAL_FOLDER='<sortie>/deps/yarn'`. La construction sous `unshare -rn`, avec `closure.env` seul, rend le code 0 avec
+426 entrées dans `node_modules`. **Conforme.**
