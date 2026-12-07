@@ -398,3 +398,88 @@ Restes, comme pour gomod : `SSL_CERT_DIR`, `HTTPS_PROXY` et `NO_PROXY` ne sont p
   - les archives retéléchargées sont jetées, et leur preuve va dans `closure.json` ;
   - les 42 paquets des autres architectures restent dans le SBOM, sans empreinte ;
   - `enableHardenedMode` et `supportedArchitectures` restent admis.
+
+## Conception du code (à sec, avant le code)
+
+1. **Déplacement dans le cœur** : un fichier `internal/closure/yarn.go` reçoit, sans changement de règle, ce qui est
+   aujourd'hui dans `internal/hermeto/yarn.go` :
+   - les portes (`yarnGates`, `readYarnLock`, `builtMeta`, liste blanche) ;
+   - la copie jetable (`copyTree`) et le retrait des scripts (`stripScripts`) ;
+   - la commande (`yarnArgs`).
+   
+   La façade garde un appel aux portes avant tout téléchargement. Le registre en boucle locale (`yarnRegistry`) et
+   `runYarn` de la façade disparaissent.
+2. **`Fetch`** :
+   - les portes de chaque paquet yarn 2+ passent avant tout téléchargement, comme dans la façade aujourd'hui ;
+   - les entrées `npm` de forme zip yarn et de source `registry` ne sont plus téléchargées par closure. La règle du
+     complément reste : une entrée conditionnelle sans complément est refusée comme aujourd'hui (`closure.go`:191-195). Avec
+     complément, elle garde sa forme, et le complément prend la place de ses empreintes ;
+   - après ces téléchargements, `yarnDownloads` lance yarn pour chaque paquet yarn 2+, comme `goDownloads` lance go.
+3. **yarn** :
+   - il tourne sur la copie jetable, avec `HOME` neuf et `globalFolder` sous `<sortie>/tmp-yarn/<n>`, effacé après ;
+   - le `.yarnrc.yml` est réécrit avec les réglages d'aujourd'hui. `npmRegistryServer` vaut `Options.YarnRegistry` (le
+     mandataire), sinon `https://registry.yarnpkg.com`, et `unsafeHttpWhitelist` est vide ;
+   - son environnement a `PATH`, `COREPACK_*`, `HOME`, `XDG_CONFIG_HOME` et `CI=1`, comme aujourd'hui, plus
+     `NODE_USE_SYSTEM_CA=1` et le `SSL_CERT_FILE` de l'appelant s'il est posé ;
+   - la commande est `--version` (contre `packageManager`), puis `install --immutable --mode skip-build` ou
+     `workspaces focus`.
+4. **Contrôle de chaque zip** du cache de yarn, avant d'entrer :
+   - **sha512 égal à une somme de `yarn.lock`** : écrit par `f.Write` sous `yarn/cache/<nom du zip>`, avec la preuve
+     `["sha512", "yarn.lock"]`. Son URL est l'archive du registre fixé (adresse canonique, comme pour les autres types sous
+     mandataire), et ses `purl` sont ceux des entrées de cette somme ;
+   - **zip d'une entrée conditionnelle** (préfixe du nom) : closure télécharge l'archive par son client sans cache
+     (`Options.YarnNet`, mandataire compris, liste d'hôtes revue). Il la contrôle contre le sha512 du complément, puis compare
+     son contenu au zip (point 5). Le zip est écrit avec la preuve `["sha512", "supplement", "contents equal to the archive"]`,
+     et l'archive est jetée ;
+   - **autre zip** : refus, rien n'entre.
+5. **Comparaison archive et zip**, stricte. C'est un refus pour :
+   - un membre de l'archive qui n'est ni fichier ordinaire ni dossier, ou hors de `package/` ;
+   - un nom en double dans l'archive ou dans le zip ;
+   - une entrée du zip qui n'est pas un fichier ordinaire ou un dossier (lien symbolique compris), ou hors de
+     `node_modules/<nom>/` ;
+   - un chemin présent d'un seul côté, ou un contenu différent.
+6. **Entrées sans zip** :
+   - une entrée conditionnelle (complément contrôlé, mais yarn ne l'a pas mise en cache) reste dans le SBOM sans fichier ni
+     empreinte. Il y en a 42 sur Traefik, nommées au journal comme gomod le fait ;
+   - une entrée avec somme sans zip est refusée, sauf si elle est conditionnelle (comme `fsevents`) : elle suit alors la même
+     règle que ci-dessus.
+7. **SBOM** : l'empreinte d'un composant yarn est le SHA-256 du zip écrit, plus le SHA-512 de `yarn.lock` (la même somme,
+   recontrôlée).
+8. **`closure env`** : quand la fermeture a des fichiers `yarn/cache`, il pose les quatre variables de Hermeto. Le message
+   « yarn 2+ not covered » disparaît. `closure inject` garde son refus pour yarn 2+.
+9. **CLI `closure fetch`** : le registre est celui par défaut (sans option), et `--cache` n'est pas lu pour yarn 2+, avec une
+   ligne au journal, comme gomod.
+10. **Façade** :
+    - `Options.YarnRegistry` est la base du mandataire du type `yarn` (même règle d'une URL) ;
+    - `Options.YarnNet` est le client mandaté, sans le cache de `CLOSURE_CACHE` ;
+    - les identifiants du mandataire restent refusés par la façade (`config.go`:21, konflux-build-cli ne les envoie jamais).
+      YR-C2 ne sert donc qu'à la rédaction de l'ADR.
+
+## Changements du banc prévus (avant le code)
+
+- **B1** `konflux_yarn.sh` : la ligne attendue devient celle du contrôle de closure (zips égaux à `yarn.lock`, zips
+  conditionnels contrôlés, entrées sans zip). Les zips sont comparés à ceux de Hermeto.
+- **B2** `yarn_canaris.sh` B : le registre de banc lit `fermetures/reel/yarn-traefik/nous/deps/npm` au lieu du `deps/npm` de
+  la sortie A, qui n'existe plus.
+- **B3** `diff_fermetures.py` : `yarn-traefik` est comparé aux zips de `hermeto/deps/yarn/cache` (noms et octets), avec code 0
+  et aucun refus, comme go-oras et go-yq.
+- **B4** `konflux_mandataire.sh` : le cas yarn doit passer par les captures du Nexus (`npm-proxy`), sous `unshare -rn`. Si une
+  demande de yarn manque aux captures, c'est un constat, et la recapture se fait par `nexus_capture.sh`.
+- **B5** `yarn_registre.sh` et `yarn_autorite.sh` entrent au rejeu.
+- **B6** Un témoin par la façade : une archive conditionnelle altérée servie par un registre de banc en mandataire. yarn et
+  closure reçoivent la même archive altérée, et le complément doit faire refuser.
+
+## Prédictions du rejeu (avant le code)
+
+| N° | Prédiction |
+|---|---|
+| YR1 | Façade, Traefik `webui` par konflux-build-cli, vrai registre : code 0 ; 622 zips égaux à ceux de Hermeto (noms et octets) ; journal « 619 equal to yarn.lock, 3 conditional checked against the supplement, 42 conditional entries without zip » ; pas de `deps/npm` |
+| YR2 | Construction hors réseau : `yarn install --immutable`, 426 entrées dans `node_modules` |
+| YR4 | Y2 (somme contredite au prefetch) et Y3 (zip changé à la construction) : refus |
+| YR6 | Canaris A, B et C comme au rejeu 27. A garde 5 exécutions, toutes de yarn, et aucune de paquet ni de canari |
+| YR8 | Mandataire (B4) : le cas yarn passe sous `unshare -rn` par les captures, ou le constat est fait |
+| YR9 | Espaces de travail : W1 à W7 et W11 tenus |
+| YR10 | Pièce R : seule la ligne `yarn-traefik` change de référence (Hermeto) ; lecteurs 0 ÉCART ; les autres bancs sont inchangés |
+| YR11 | Tests unitaires : un témoin par règle de refus du point 5, et chacun refuse |
+| YR12 | Témoin B6 : refus par le complément, aucun `bom.json` |
+| YR13 | `closure env` sur la sortie de `closure fetch` de Traefik pose les quatre variables, et la construction hors réseau passe avec elles |
