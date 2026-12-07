@@ -119,3 +119,9 @@
 16 Debian 12 : réponse L2 passage 2	2026-12-07T21:06:16Z	« Lancer le passage 2 » ; core et fakeroot sans :native
 16 Debian 12 : L2 passage 2	2026-12-07T21:08:34Z	fin 21:09:11Z, 53 OK, 0 écart ; F = fakeroot, libfakeroot ; verrou 167 lignes, ca4c668d
 16 Debian 12 : prédictions de P	2026-12-07T21:21:31Z	« continue » (préparation à sec) ; prédictions 275c6f21, relues par le conseiller ; retouches suivantes non relues
+16 Debian 12 : réponse P	2026-12-07T21:32:06Z	question 21:31:55Z ; « Tout lancer (Reco.) »
+16 Debian 12 : P sec	2026-12-07T21:44:04Z	fin 21:44:05Z, 58 OK, 0 écart ; témoins d4b7f14c et e47f8719 tenus ; fermeture prédite 2ba7f426
+16 Debian 12 : P signer	2026-12-07T21:44:20Z	fin 21:44:21Z, 0 écart ; signée une fois (d794d462), bundle prédit 8a2c1124
+16 Debian 12 : P publier passage 1	2026-12-07T21:44:30Z	arrêt avant toute écriture (sed de P-10) ; correctif d18c84b6
+16 Debian 12 : P publier	2026-12-07T21:44:52Z	fin 21:44:58Z, 0 écart ; packaging 5ab82372 et bundle 8a2c1124 sous 16-d12
+16 Debian 12 : P fermeture	2026-12-07T21:45:14Z	fin 21:52:36Z, 98 OK, 0 écart ; PipelineRun 257 s ; fermeture sample-app-deb12@2ba7f426 = digest prédit

@@ -159,6 +159,54 @@ Lancer P en entier : `sec`, puis `signer`, `publier` et `fermeture`. Cela couvre
 
 Ni ssh, ni VM. Le lancement fixe les trois valeurs ci-dessus. Le script sera écrit après l'accord, commité, relu par le conseiller, recommité, puis lancé ; `sec` passe d'abord, avec arrêt fermé avant toute signature.
 
+## Accord et passages
+
+- Question posée à 21:31:55Z ; réponse « **Tout lancer (Reco.)** » à 2026-12-07T21:32:06Z (heures lues dans le journal de la session). L'accord nommait les trois valeurs définitives ci-dessus.
+- Script [`d12-p.sh`](../d12-p.sh) et outil [`d12-p-outils.py`](../d12-p-outils.py) écrits après l'accord, commités (`4b7d8218`), relus par le conseiller, retouchés et recommités (`cb3e18f0`) avant tout lancement : témoin de C3 joué avant la signature, fichier signé écrit dès sa vérification et jamais re-signé, comparaison stricte en relevé, arrêt avant les poussées si écart, adresse du registre masquée dans les journaux, P-20 à P-23 lus sur le digest publié.
+- `sec` : [`d12-p-sec.log`](d12-p-sec.log), de 21:44:04Z à 21:44:05Z, 58 OK, 0 écart, hôte seul.
+- `signer` : [`d12-p-signer.log`](d12-p-signer.log), de 21:44:20Z à 21:44:21Z, 0 écart.
+- `publier`, passage 1 : [`-passage1`](d12-p-publier-passage1.log), à 21:44:30Z, **arrêté avant toute écriture**. Un `sed` de P-10 prenait `/` pour séparateur sur un nom de dépôt. Seules les lectures anonymes des étiquettes avaient eu lieu. Correctif `d18c84b6` (séparateur `#`), **non relu**.
+- `publier` : [`d12-p-publier.log`](d12-p-publier.log), de 21:44:52Z à 21:44:58Z, 0 écart.
+- `fermeture` : [`d12-p-fermeture.log`](d12-p-fermeture.log), de 21:45:14Z à 21:52:36Z, 98 OK, 0 écart. Lancée en arrière-plan.
+
+## Résultats
+
+| Prédiction | Mesure | Verdict |
+|---|---|---|
+| P-1 | `debian/` égal à la 07d hors changelog (8 lignes en tête), verrou `ca4c668d`, `Version` `1.0.0-4~deb12u1`, `Distribution` `bookworm`, `Timestamp` `1796678785`, amont `1.0.0`, 7 fichiers | conforme |
+| P-2 | packaging de la 07d redonné en deux layouts : **`d4b7f14c`** | conforme |
+| P-3 | packaging bookworm, deux layouts : `5ab82372…`, 7 couches | conforme |
+| P-4 | six différences par nom face à C3, valeurs égales aux fichiers sources, 167 lignes dont 19 sous `pool/updates/main/` | conforme |
+| P-5a | manifeste calculé égal **au bit près** à celui de l'oras de l'hôte (1.3.6) | conforme |
+| **P-5** | fermeture trixie calculée sans aucun paquet : **`e47f8719`**, 163 couches | conforme : le calcul reproduit la fermeture en service |
+| P-6 | 177 couches, 162 214 893 octets, 146 685 685 distincts, ordre en locale C, `bookworm-security` d'abord ; prédite **`2ba7f426…`** | conforme |
+| P-7 | rendu différent de celui de C6 par le nom et le bundle seuls | conforme |
+| P-8, P-9 | pipeline signée une fois (`d794d462`), copie altérée refusée, contenu égal à la copie (aussi en comparaison stricte, relevée) ; témoin `5cdee245` ; bundle prédit `8a2c1124…` | conformes |
+| P-10 | `packaging-deb` : seule `07d-4` (`d4b7f14c`) ; pipeline : `07d` (`83169ee0`) et `16` (`5cdee245`) ; `16-d12` absente des deux | conforme |
+| P-11, P-12 | packaging `5ab82372` et bundle `8a2c1124` poussés deux fois sous `16-d12`, égaux au prédit ; packaging relu par digest égal au dépôt | conformes |
+| P-13 | étiquettes = avant + `16-d12` ; `taches.yml` et `rejeu-bloc.sh` inchangés | conforme |
+| P-14 | PipelineRun et dépôt absents, `.att` à 0, dry-run admis ; témoin de P-21 tenu sur la provenance de C6 | conforme |
+| P-15, P-16 | `True|Succeeded` en 257 s (créé à 21:45:15Z, fin à 21:49:33Z) ; deux TaskRuns sur `sc-build`, sans Kata ; image de `prefetch` = graine `627a3614`, de `publier` = `c7bebae2` | conformes |
+| P-17 | `uid=65532`, `apt 3.0.3`, quatre lignes d'index égales à l'InRelease, `miroir : 167 paquets, 130970632 octets` | conforme |
+| **P-18** | `177 couches` ; `IMAGE_DIGEST` = **`2ba7f426…`**, le digest calculé à sec ; couches publiées égales une à une au calcul | conforme |
+| P-19 | PipelineRun et deux TaskRuns signés par Chains | conforme |
+| P-20 | `.att` 0 → 2, deux enveloppes vérifiées, une seule à l'`invocationId` `f7111f01-6886-440b-9bc9-483d719b83ec` ; `.sig` 0 → 1 (non prédit) | conforme |
+| P-21 | sujet `sample-app-deb12@2ba7f426` ; `prefetch-deb@c97c73d4`, pipeline `8a2c1124`, graine `627a3614`, `7fa92ad3`, `c7bebae2`, **les deux InRelease** cités ; `0af5fd86`, `4dac0609`, `5cdee245`, `0584fba3` absents ; graine citée sous `builds/builders/sbuild-debian13`, comme prévu | conforme |
+| P-22 | clé des tâches refusée | conforme |
+| P-23 | horodatage 0 → 2 à 21:50:26Z | conforme |
+| P-24 | relevé à 21:52:36Z : Loki 8 et 4 lignes pour les deux pods ; audit de Zot citant le dépôt 0 → 370 ; disque 0,4841 → 0,4874 (+0,0033, sous 0,005) | conforme |
+| P-25 | PipelineRun (uid ci-dessus) et PVC `pvc-bdc92fb651` (uid `db9b48fa-292d-434c-b659-84e6d94219da`, propriétaire : le PipelineRun) gardés ; rien retiré | conforme |
+
+**Lecture.** La fermeture bookworm a été **prédite au bit près avant d'exister** : le digest publié par le cluster est celui que le calcul à sec avait écrit au journal de `sec`. Le témoin trixie, qui reproduit `e47f8719` à partir des seuls sha256 et tailles, montre que le calcul décrit bien la commande de `publier-fermeture`. Pour une prochaine cible, une fermeture deb peut donc être prédite sans tirer un seul paquet.
+
+**Ce que P ne dit pas.** La porte ne connaît pas encore `prefetch-deb@c97c73d4` : la nouvelle fermeture ne serait pas admise avant Q (non mesuré). Que sbuild joue l'étape fakeroot, et que le `.buildinfo` déclare les 165 paquets de la clôture, reste à juger à D.
+
+**Effets.** Zot porte trois objets neufs et définitifs : l'étiquette `16-d12` du packaging, celle de la pipeline, et le dépôt `builds/fermetures/sample-app-deb12` avec sa fermeture, deux enveloppes, une signature et deux bundles d'horodatage. Un rejeu de zéro les perdrait.
+
+**Temps.** De la préparation (21:21:31Z) à la fin de `fermeture` (21:52:36Z) : 31 min 5 s d'horloge, dont 11 s de question. La consignation vient en plus. La prévision était d'environ 1 h 30 min.
+
+Suivant : D (variante de `construire-deb`, pipeline `sample-app-deb` bookworm, build du deb sous Kata, verrou comparé au `.buildinfo`), à préparer à sec.
+
 ## Note de relecture
 
-Le conseiller a relu l'approche avant l'écriture, puis ces prédictions après `275c6f21` : chiffres recalculés justes (`Timestamp`, tailles, 177 couches). Retouches faites ensuite, **non relues** : étiquettes d'avant lues et non supposées (P-10, P-13), classement de `releve-zot.sh` lu (lignes 31 à 35 et 51 à 54), renvoi de P-5 corrigé (P-18), forme du manifeste contrôlée sur l'oras de l'hôte (P-5a), contrôles de ce que le témoin trixie n'exerce pas (deux suites, `pool/updates/main/`, ordre en locale C), lecture du manifeste de `e47f8719` en branche d'échec, ajoutée à la liste de l'accord.
+Le conseiller a relu l'approche avant l'écriture, puis ces prédictions après `275c6f21` : chiffres recalculés justes (`Timestamp`, tailles, 177 couches). Retouches faites ensuite, **non relues** : étiquettes d'avant lues et non supposées (P-10, P-13), classement de `releve-zot.sh` lu (lignes 31 à 35 et 51 à 54), renvoi de P-5 corrigé (P-18), forme du manifeste contrôlée sur l'oras de l'hôte (P-5a), contrôles de ce que le témoin trixie n'exerce pas (deux suites, `pool/updates/main/`, ordre en locale C), lecture du manifeste de `e47f8719` en branche d'échec, ajoutée à la liste de l'accord. Script relu par le conseiller après `4b7d8218` ; ses retouches (`cb3e18f0`) et le correctif `d18c84b6` ne l'ont pas été. Consignation non relue.

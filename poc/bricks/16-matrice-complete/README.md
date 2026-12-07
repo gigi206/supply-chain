@@ -242,6 +242,18 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
 - **Reste à juger à D** : que sbuild joue l'étape fakeroot avec cette chaîne, et que le `.buildinfo` déclare les 165 paquets de la clôture.
 - **Suite** : P (artefact de packaging bookworm et fermeture), puis D, Q et S. `16/d12` et `16/j2/d12-gnupg` sont gardés jusqu'à la fin de P.
 
+## P : packaging et fermeture bookworm, fait le 07/12/2026
+
+« Tout lancer (Reco.) » (21:32:06Z). [Prédictions et résultats](resultats/d12-p-predictions.md) ; script [`d12-p.sh`](d12-p.sh) et outil [`d12-p-outils.py`](d12-p-outils.py). Quatre étapes : `sec` (hôte), `signer` (clé des tâches), `publier` (vrai Zot), `fermeture` (un PipelineRun dans `builds`). **0 écart** aux quatre ; un premier passage de `publier` s'est arrêté avant toute écriture, sur une erreur du script.
+
+- **Packaging** : [`debian12/packaging/`](debian12/packaging/), le `debian/` de la 07d avec une entrée de changelog `1.0.0-4~deb12u1` (bookworm, datée du 07/12 21:26:25Z), plus le verrou de L2. Publié sous `entrees/sample-app/packaging-deb:16-d12` (`5ab82372…`).
+- **Pipeline de fermeture** : copie de celle de C3 avec deux miroirs et `prefetch-deb@c97c73d4`, signée ([`debian12/pipelines/prefetch-deb-sample-app.signee.yaml`](debian12/pipelines/prefetch-deb-sample-app.signee.yaml)) et publiée sous `tekton/pipelines/prefetch-deb-sample-app:16-d12` (`8a2c1124…`).
+- **Fermeture** : `builds/fermetures/sample-app-deb12@2ba7f426…`, 177 couches (167 paquets, dont 19 de `-security`), publiée par le PipelineRun `p-16-d12-fermeture-1` en 257 s, signée par Chains et horodatée. Les deux InRelease sont cités dans sa provenance.
+- **Fermeture prédite au bit près** : un calcul à sec du manifeste, sans tirer aucun paquet, avait donné ce digest avant le build ; le même calcul reproduit la fermeture trixie `e47f8719`.
+- **Reste hors de P** : la porte n'admettra la fermeture qu'après Q ; l'étape fakeroot et les 165 paquets déclarés se jugent à D.
+- **Dossiers** : `16/d12` et `16/j2/d12-gnupg` restent gardés ; `d12-l2.sh` et `d12-p.sh` lisent `16/d12`. Leur effacement reste à décider.
+- **Suite** : D, à préparer à sec.
+
 ## Santé de bookworm et de nodejs 18, relevé fait le 07/12/2026
 
 Accord « Relevé S1-S4 (Reco.) » (11:05:37Z). [Plan, prédictions et résultats](resultats/d12-sante-predictions.md) ; script [`d12-sante.sh`](d12-sante.sh), étapes `reseau` (snapshot.debian.org et nodejs.org, 5 requêtes) et `lecture` (hors réseau, rejouable).
