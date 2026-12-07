@@ -67,3 +67,9 @@ Lu dans le dessin : dans bookworm, `init-system-helpers` dépend de `usrmerge | 
 - En simulation, apt peut refuser une sélection que le passage réel accepte (manuel, lignes 5811 à 5818). Un refus se voit (code non nul) ; il ne donne pas de fausse liste.
 - La partie trixie du miroir du constructeur (racine) reste la liste en service, sans changement : elle n'est pas recalculée ici.
 - `-security` et `-updates` de bookworm restent hors de la liste.
+
+## Accord et script
+
+Question posée à 2026-12-07T10:38:35Z, sans recommandation (conseiller surchargé, prédictions non relues) ; réponse « **Sans crochet (usrmerge)** », verbatim, à 10:39:02Z. Elle vaut l'écriture du script, son commit, sa relecture par le conseiller, puis le lancement.
+
+Script : [`d12-l1.sh`](../d12-l1.sh), écrit et commité ; shellcheck sans avertissement (deux notes SC2094 : le chemin du journal brut n'est que comparé). **Non relu, non lancé** : le conseiller n'a pas pu relire ce tour-ci, et le lancement attend sa relecture.
