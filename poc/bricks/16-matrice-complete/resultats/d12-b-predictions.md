@@ -1,0 +1,207 @@
+# Brique 16, Debian 12, jalon B : premier PipelineRun de la pipeline bookworm (prédictions)
+
+Écrit le 07/12/2026, à partir de 19:03:15Z, à sec, après le « Continue » du propriétaire. Ce mot ne vaut que la préparation. Je n'ai lu que le dépôt et l'hôte : aucune requête, ni Zot, ni cluster (aucun `kubectl`, même en lecture), ni VM, ni signature. Le conseiller a relu l'approche avant l'écriture. Il a demandé trois lectures (la 20, les lecteurs du catalogue, le précédent d'un dépôt neuf) et quatre changements de forme par rapport à R ; tout est repris ci-dessous. **Rien n'est lancé.** Le script s'écrira après l'accord. Il sera ensuite commité, relu par le conseiller, recommité, puis lancé.
+
+## Ce que fait B
+
+B lance **une fois**, à la main, la pipeline signée à l'envoi 2 de T : `tekton/pipelines/builder-sbuild@433eeb03…`, étiquette `16-d12`. C'est la première exécution par Tekton de ce qui a été signé.
+
+| Tâche de la pipeline | Bundle | Rôle |
+|---|---|---|
+| `prefetch` | `prefetch-deb@0af5fd86…` (C2, en service) | miroir trixie de la racine, 199 paquets |
+| `prefetch-chroot` | `prefetch-deb@c97c73d4…` (T, `16-d12`) | miroir bookworm et `bookworm-security`, 141 paquets ; après `prefetch` |
+| `preparer` | `preparer-builder@b4635986…` (07d) | archive Go amont |
+| `construire` | `construire-builder@fda4f065…` (T, `16-d12`) | racine trixie et chroot bookworm, sous Kata |
+| `publier` | `publier-image@d21931f3…` (07d) | `builds/builders/sbuild-debian12`, par digest |
+
+Le banc de T a joué les scripts entiers dans des pods nus, et il a obtenu le manifeste `5b257f00…`. B le prédit, mais **le banc ne valait pas B** : Tekton n'avait ni substitué les paramètres neufs, ni monté le workspace `chroot`, ni résolu les bundles. Chains n'avait rien signé.
+
+B ne touche ni `taches.yml`, ni la ConfigMap de la porte, ni `rejeu-bloc.sh`, ni les 06, 07d, 08 et 09. Les PipelineRuns de C6 et de R ne sont pas touchés.
+
+## Lectures faites avant l'écriture
+
+- **Forme du PipelineRun.** Elle reprend `pr_json` de `07d/pipeline-go.sh` (lignes 263 à 272), comme R :
+  - espace `builds`, résolveur `bundles`, PVC de **2 Gi**, compte `build`, nœud `zone=build` ;
+  - Kata pour la seule tâche `construire` (`taskRunSpecs`) ; ce nom est gardé dans la copie.
+
+  R a extrait `pr_json` et `fin_pr` sans `purger_pr`, qui **supprime** (`08-trust-plane/commun.sh`, lignes 114 à 122) ; B fera de même. Le nom `b-16-d12-builder-1` est neuf.
+- **VerificationPolicy** (`08-trust-plane/politique/verification-policy.yaml`) :
+  - motif `sc-stockage\.poc\.test:5000/tekton/(tasks|pipelines)/[a-z0-9-]+`, une seule autorité (la clé des tâches), mode `enforce` ;
+  - les trois bundles de T relèvent de ce motif. Leurs signatures ont été acceptées par la clé publique à l'envoi 2, mais **aucune résolution n'a eu lieu par le cluster**.
+- **Droit d'écrire le dépôt neuf.** `zot.json` (lignes 81 à 118) donne à `poc-images`, sur `builds/**`, `read` et `create` à la condition `req.referenceType != "tag"`. `publier-image` pousse par digest, sans étiquette.
+  - **Précédent lu** : au rejeu de zéro du 01/12, après la recréation de Zot par J3, `publier-image` a publié `builds/builders/sbuild-debian13@627a3614` (`07d/resultats/rejeu-bloc-go-amont-3/builder.log`, lignes 45 et 55).
+  - Il n'a pas été vérifié que le dépôt était absent juste avant ce passage.
+- **Horodatage.** `horodater.sh` (lignes 117 à 127) énumère par `oras repo ls` chaque dépôt sous `$PREFIXES`, `builds` compris, puis chaque étiquette `.att`. Le dépôt neuf sera donc pris **sans réglage**.
+- **La 20, effet renvoyé à B par T2.**
+  - `recalcul.py` : produits fixés (`PRODUITS`, ligne 41 : `sample-app`, `sample-app-deb`, `sample-app-rpm`) et `N_SUJETS = 4` (ligne 56), comparés ligne 331. Le catalogue ne sert qu'à tester la présence d'un dépôt de produit (lignes 196 et 227). **Un dépôt `builds/builders/…` neuf ne change aucun KPI.**
+  - `releve-zot.sh` (script manuel) rangera `builds/builders/sbuild-debian12` en « builder » (ligne 32).
+  - B ne lance ni l'un ni l'autre.
+- **Autres lecteurs du catalogue** (`repo ls`, `_catalog`, `PREFIXES`, toutes briques, `resultats/` exclus) :
+  - `horodater.sh` (ci-dessus), `releve-zot.sh` et `recalcul.py` (la 20) ;
+  - des comptes dans des scripts manuels : `07a/plateforme.sh` (lignes 1468 et 1494), `05/s1.sh` (ligne 1499), et les scripts de la 16.
+
+  Aucun ne suppose une liste fermée de dépôts sous `builds/builders`.
+- **Disque de `sc-build`.** La série `disque_utilise_ratio` vient de `19b-journalisation/systemd/disque-metriques.sh`, et ses règles et tests ne la connaissent que sous `instance="local"`. Par lecture, elle n'existe que pour `sc-stockage`. **Le disque de `sc-build` n'est pas consultable dans Grafana** : c'est une limite, qui n'est pas mesurée ici.
+- **Bornes E8.** Celles de `pipeline-go.sh` (lignes 322 à 324) ont été fixées sur trixie : tmpfs entre 1198 et 1208 Mo, puis entre 1599 et 1609 Mo. Le banc bookworm a donné **1191 et 1581 Mo** (`d12-t-banc.log`, lignes 78 et 79) : **elles ne tiennent pas pour B**. B prendra ses attendus dans le journal du banc.
+- **Volume du PVC**, d'après le banc (lignes 23, 38, 47 et 81) : miroir trixie 165 534 401 octets, arbre bookworm 138 626 385, archive Go 66 999 944, `image.tar` 972 523 520. Le total est de **1 343 684 250 octets**, sous les 2 Gi (2 147 483 648) ; la marge est d'environ 0,80 Go.
+- **Valeurs**, lues dans les fichiers, jamais recopiées :
+  - les bundles neufs, dans les lignes `BUNDLE POUSSÉ` de `d12-t2-bundles-taches.log` et `d12-t2-bundles-pipeline.log` ;
+  - le sha256 du fichier signé, dans `d12-t2-signer-pipeline.log` ;
+  - les épingles en service (`0af5fd86`, `b4635986`, `d21931f3`), dans le fichier signé lui-même, comparées aux sources de R ;
+  - les attendus du banc (couches, manifeste, tmpfs, résultats d'instantané), dans `d12-t-banc.log` ;
+  - les valeurs du témoin, dans `r-reconstruction-reconstruction.log` et `r-predictions.md`.
+
+## Étapes du script (écrit après l'accord)
+
+Script prévu : `d12-b.sh`, journaux `resultats/d12-b-<étape>.log`. Il refusera de tourner si le journal existe, et chaque étape aura sa ligne de fin, écrite seulement sans écart. L'étape `build` exigera le journal de `sec` suivi par git, égal à `HEAD` et terminé. C'est la garde de T2.
+
+| Étape | Lieu | Accord |
+|---|---|---|
+| `sec` | hôte seul : valeurs, fichier signé, témoin dans un Zot jetable, PipelineRun rendu sans appel au cluster ; arrêt fermé si un contrôle échoue | aucun (préparation) |
+| `build` | cluster (`builds`), Zot, Grafana : lectures avant, témoin de provenance, dry-run serveur, un PipelineRun, lectures après | **accord** : liste ci-dessous |
+
+Différences de forme avec `r-reconstruction.sh` :
+
+- **cinq TaskRuns** ;
+- les pods sont choisis par `tekton.dev/pipelineTask`, puisque `prefetch` et `prefetch-chroot` portent la même étiquette `tekton.dev/task=prefetch-deb` ;
+- les bornes viennent du banc ;
+- le témoin est joué sur la provenance de R.
+
+## Prédictions
+
+### `sec` (hôte seul)
+
+- **B-1** Une seule ligne `BUNDLE POUSSÉ` par nom dans les deux journaux de T2. Le sha256 du fichier signé de la pipeline est égal à celui de `d12-t2-signer-pipeline.log`. `tkn pipeline verify` l'accepte avec la clé publique des tâches.
+- **B-2** Épingles du fichier signé, lues par nom de tâche :
+  - `prefetch` → `0af5fd86` ;
+  - `prefetch-chroot` → `c97c73d4` ;
+  - `preparer` → `b4635986` ;
+  - `construire` → `fda4f065` ;
+  - `publier` → `d21931f3`.
+
+  Le fichier ne contient aucune occurrence de `4a50d537` (le `construire-builder` de trixie), `ee7e49ac`, `4dac0609`, `7378260c`, `271dbb2f` ni `4e91e6d9`.
+- **B-3** Témoin : le fichier signé, poussé dans un Zot jetable sous `TZ=Europe/Paris`, redonne `433eeb03…`.
+- **B-4** Le PipelineRun rendu ne diffère de celui de R (`r-16-builder-1`, bundle `4e91e6d9`) que par deux chemins JSON : `metadata.name` et la valeur du paramètre `bundle`. Le `taskRunSpecs` Kata de `construire` est présent.
+
+### `build` (cluster, Zot, Grafana)
+
+**Avant**
+
+- **B-5** Le PipelineRun `b-16-d12-builder-1` n'existe pas. Le catalogue compte **162** dépôts, comme à la fin de T2. `builds/builders/sbuild-debian12` est **absent** (`NAME_UNKNOWN`). Les trois étiquettes `16-d12` renvoient les digests des lignes `BUNDLE POUSSÉ`.
+- **B-6** Sous `builds/builders/sbuild-debian13`, `627a3614` garde **4** couches `.att`, toutes vérifiées par la clé de Chains. Ses referrers d'horodatage sont au nombre de **4**. Ce sont les valeurs de la fin de R, et rien ne les a touchées depuis, par lecture. Confiance haute.
+- **B-7** **Témoin**, avec arrêt fermé avant le `create`. Les contrôles de B-15 sont joués sur la provenance de PipelineRun de R (`invocationId` `0f34ada5…`), avec les valeurs de R. Elle doit citer :
+  - la pipeline `4e91e6d9` ;
+  - les tâches `0af5fd86`, `4a50d537`, `b4635986` et `d21931f3` ;
+  - la graine `627a3614`, par digest.
+
+  Elle ne doit citer aucun des bundles neufs (`433eeb03`, `c97c73d4`, `fda4f065`). Prédit : conforme, confiance haute (relevé de R-14 et R-15).
+- **B-8** Dry-run serveur du PipelineRun : admis. Il ne résout pas les bundles (constat de T2).
+
+**PipelineRun**
+
+- **B-9** `b-16-d12-builder-1` réussit (`True|Succeeded`) en moins de 15 min ; la borne est de 3600 s. R a mis 312 s et le banc 414 s. `prefetch-chroot` attend `prefetch` : il faut compter 175 s plus 19 s au banc.
+- **B-10** **Première résolution réelle** des trois bundles de T par la VerificationPolicy : admise. Confiance moyenne-haute (signatures acceptées à l'envoi 2, même clé et même motif que C2, C3 et R).
+- **B-11** Cinq TaskRuns réussis, avec leurs pods sur `sc-build`. `runtimeClassName` vaut `kata` pour `construire` seule.
+  - Ordre : `prefetch` et `preparer` en parallèle ; `prefetch-chroot` après `prefetch` ; `construire` après les trois ; `publier` à la fin.
+  - L'image d'étape de `prefetch`, de `prefetch-chroot` et de `construire` est `plateforme/graines/sbuild-debian13@627a3614…`. L'`imageID` rapporté est lu et écrit au journal : prédit `builds/builders/sbuild-debian13@627a3614`, comme en R, confiance moyenne-haute.
+  - Le pod de `prefetch-chroot` porte `tekton.dev/task=prefetch-deb`. La politique de sortie `prefetch-deb-sortie` s'y applique donc, comme au banc (T-9), sans être modifiée. Confiance haute.
+- **B-12** Journal de `prefetch` : `uid=65532`, `apt 3.0.3`, `miroir : 199 paquets, 133065812 octets`. Confiance haute (V, R, banc).
+- **B-13** Journal de `prefetch-chroot`, comparé au banc :
+  - deux `InRelease` (`77737fa4…` et `ae07932d…`) et 4 index aux sha256 du banc ;
+  - `miroir : 141 paquets, 107382124 octets` ;
+  - 123 `.deb` sous `pool/main`, 18 sous `pool/updates` ;
+  - deux résultats, `INSTANTANE_ARTIFACT_INPUTS` et `INSTANTANE_SECURITE_ARTIFACT_INPUTS`, égaux à ceux du banc.
+
+  C'est la **première substitution par Tekton** des deux paramètres neufs et de la liste de 141 lignes. Confiance moyenne-haute (paramètres égaux à l'octet aux fichiers du banc, contrôlés à l'envoi 2).
+- **B-14** Journal de `construire`, comparé au banc ligne à ligne :
+  - quatre témoins réseau en échec ; trois workspaces refusent l'écriture, dont `chroot`, **monté par Tekton pour la première fois** (sous-chemin `bookworm/miroir`) ;
+  - les deux miroirs et l'archive Go revérifiés ;
+  - **couche racine `999a0ae4…`**, 287 874 560 octets : témoin de non-régression. Confiance haute ;
+  - chroot sans Go `233a2b4f…`, avec Go `a63a4833…`, **couche du chroot `1690067a…`** (684 636 160 octets), `image.tar` de 972 523 520 octets. Confiance moyenne-haute : une seule construction bookworm (le banc), mais V puis R ont redonné au bit près, sous Tekton, le digest des pods nus ;
+  - `sources.list` du chroot à deux lignes, et **0 ligne émise `^ *W:`** (motif corrigé après T-13) ;
+  - tmpfs à 275, 694, 1191 et 1581 Mo (± 10 Mo), `memory.peak` entre 1 800 613 889 et 6 442 450 944 octets (borne de `pipeline-go.sh` ; banc 2 374 615 040).
+- **B-15** **Critère** : `DIGEST_CONSTRUIT` = `IMAGE_DIGEST` = **`5b257f00…`**, le manifeste du banc. Confiance **moyenne-haute**, pour la même raison qu'en B-14. Le pod de `publier` écrit `publiée : …/builds/builders/sbuild-debian12@sha256:5b257f00… (relue en lecture anonyme)`. Chains signe le PipelineRun et ses cinq TaskRuns.
+
+**Après**
+
+- **B-16** Le catalogue passe de 162 à **163** dépôts : seul `builds/builders/sbuild-debian12` s'ajoute. `5b257f00` y est servi en lecture anonyme, **sans étiquette** de version.
+- **B-17** L'étiquette `.att` de `5b257f00` sous `sbuild-debian12` porte **2** couches, toutes deux vérifiées par la clé de Chains : la provenance du PipelineRun et celle du TaskRun `publier`. Confiance moyenne (rythme de C6 et de R, mais premier sujet dans un dépôt neuf). Une seule a l'`invocationId` du PipelineRun (son uid sera écrit au journal). Ses champs :
+  - `predicateType`, `buildType` et `builder.id` égaux à ceux du témoin ;
+  - sujet `builds/builders/sbuild-debian12@5b257f00…`.
+
+  Le `.sig` est relevé, sans prédiction : 1 couche est attendue, d'après R.
+- **B-18** Dépendances résolues de cette provenance, cherchées aussi dans les contenus décodés :
+  - elle cite la pipeline `433eeb03`, les tâches `0af5fd86`, `c97c73d4`, `b4635986`, `fda4f065` et `d21931f3`, l'archive Go `2dfbca42` et `outils-horodatage` ;
+  - elle cite les **trois `InRelease`** : `0584fba3` (trixie), `77737fa4` (bookworm) et `ae07932d` (`bookworm-security`). Pour ce dernier, la confiance est **moyenne** : il dépend de la prise de `*_ARTIFACT_INPUTS` par Chains, pour un nom de résultat jamais employé. Un manque serait un écart, qui ne bloque pas le critère ; il serait lu comme une limite de la provenance ;
+  - elle cite la graine **par le digest `627a3614`**. Son nom est relevé : je prédis `builds/builders/sbuild-debian13`, ce qui ne sera **plus le nom du sujet**. Confiance moyenne-haute (imageID de R) ;
+  - elle ne cite ni `4a50d537`, ni `4e91e6d9`, ni `271dbb2f`, ni `ee7e49ac`, ni `4dac0609`, ni `7378260c`.
+- **B-19** La clé des tâches est refusée sur ces attestations (témoin négatif).
+- **B-20** `627a3614`, sous `sbuild-debian13`, est inchangé : 4 couches `.att` et 4 referrers d'horodatage, comme en B-6. B n'écrit pas dans ce dépôt.
+- **B-21** Horodatage : dans les 5 min qui suivent la signature, les referrers de `5b257f00` dans `horodatage/bundles` (lecture anonyme) passent de 0 à **2**, soit le nombre d'enveloppes de B-17. Confiance moyenne-haute : C6 et R ont fait de même, et le CronJob énumère les dépôts (lecture de `horodater.sh`).
+- **B-22** Grafana (compte auditeur), relevé quelques minutes après la fin, délai d'ingestion oblige :
+  - Loki : des lignes pour chacun des cinq pods de tâches (`{espace="builds", pod=…}`, compte seulement). Seule la présence est prédite, pas le total ;
+  - audit de Zot citant `builds/builders/sbuild-debian12` : **hausse** depuis 0 sur la fenêtre de B. La hausse est prédite, pas le total ;
+  - Prometheus : `disque_utilise_ratio` de `sc-stockage` en hausse **d'environ 0,016**, entre 0,010 et 0,025. C'est une **extrapolation** : la couche du chroot (684 636 160 octets) rapportée aux 40 110 Mio du système de fichiers, la couche racine étant dédupliquée. Sans déduplication, ce serait environ 0,023.
+- **B-23** Objets laissés :
+  - le PipelineRun, ses cinq TaskRuns et son PVC de 2 Gi sont **gardés**, comme pour C6 et R. Leurs uid sont écrits au journal ;
+  - le PVC occupera environ 1,34 Go sur `sc-build`. C'est le troisième PVC gardé depuis C6 ; le disque de `sc-build` n'est ni lu ni consultable dans Grafana ;
+  - rien n'est retiré dans le cluster ni dans Zot.
+
+### Branches d'échec, écrites d'avance
+
+Chacune est une **décision** avec toi. Aucune ne touche à la politique de Zot, à la VerificationPolicy ni à la liste de la porte.
+
+Le prix d'un défaut des objets signés est déjà écrit dans [`d12-t2-predictions.md`](d12-t2-predictions.md) (« Prix d'un défaut vu à B »). `16-d12` ne se déplace jamais : il faudrait une **étiquette neuve** (par exemple `16-d12-2`), trois signatures et six poussées. Les bundles fautifs resteraient servis, sans référence.
+
+- **Résolution refusée** (VerificationPolicy ou résolveur). La raison se lit dans les conditions du PipelineRun et des TaskRuns ; les Events ne sont pas lus.
+  - Si la pipeline `433eeb03` est refusée, le PipelineRun échoue sans pod.
+  - Si c'est `c97c73d4` ou `fda4f065`, les tâches déjà résolues ont pu tourner. Rien n'est publié.
+- **Validation de la pipeline ou substitution refusée par Tekton** (paramètre, résultat, workspace `chroot`) : défaut des objets signés, au prix ci-dessus. Rien n'est publié.
+- **Échec de `prefetch-chroot`** (sortie vers `/archive/debian-security/`, instantané) : la politique en service est lue, sans être modifiée. Rien n'est publié.
+- **Échec de `construire`** (Kata, montage, mmdebstrap) : rien n'est publié.
+  - Si la couche racine diffère de `999a0ae4`, la copie est en cause (comme au banc).
+  - Si c'est le chroot qui diffère, l'écart vient de ce qui sépare Tekton du banc : chemins, environnement, montage.
+- **Publication refusée** (403 de `poc-images` à la création du dépôt). Le critère se lit dans `DIGEST_CONSTRUIT`, mais il n'y a **pas de provenance signée** de l'image.
+- **Digest différent de `5b257f00`** : écart. `publier` ne compare rien : **l'image différente sera publiée et signée** sous `sbuild-debian12`, sans étiquette, et sans retrait possible (aucun compte n'a `delete`). Les couches sont lues dans le journal de `construire` et comparées au banc, sans téléchargement. La suite (L2, D) attend alors la décision.
+
+## Effets ailleurs, par lecture
+
+- **Porte** : la porte reste hors de cette brique, et elle ne juge pas l'image de build (`porte.rego` de la 08, lignes 87 et 88). Les bundles neufs ne sont dans aucune liste.
+- **Deb en service** : `construire-deb` garde `builds/builders/sbuild-debian13@627a3614`, par digest. Rien ne change pour lui.
+- **La 20** : aucun KPI ne change (produits fixés, `N_SUJETS = 4`). Le prochain `releve-zot.sh` comptera un sujet « builder » de plus.
+- **Rejeu de zéro** : `rejeu-bloc.sh` ignore `16-d12` et `sbuild-debian12`. Un rejeu de zéro **perdrait** ce dépôt. C'est une limite, à traiter avec l'entrée de Debian 12 au rejeu, qui reste une décision à part.
+- **Horodatage** : il prend le dépôt neuf sans réglage (B-21).
+
+## Suite après B
+
+- **L2** : le verrou, résolu par l'apt 2.6.2 du chroot bâti, sur l'index gardé sous `16/d12`. Il faudra le chroot de `5b257f00` : la manière de l'obtenir (couche tirée du vrai Zot, ou reconstruction locale) est à prédire à L2.
+- Ensuite viendront P, D, Q et S.
+
+## Temps
+
+B est prévu à **environ 1 h 30** : préparation, script, relecture, passage et consignation. R avait pris 23 min 21 s, sans la préparation. Le temps de la 16 reste loin de l'estimation de 4 pw.
+
+## Accord demandé (un seul envoi)
+
+Lancer `build`. Cela couvre, et rien d'autre :
+
+- **cluster**, dans l'espace `builds` :
+  - `kubectl create --dry-run=server`, puis `create`, du PipelineRun `b-16-d12-builder-1` ;
+  - ce que Tekton crée pour lui : son PVC de 2 Gi, gardé sur `sc-build` ; ses **cinq pods** de tâches, dont **un pod Kata privilégié** (`construire` : root, tmpfs) ; probablement le pod de l'affinity assistant, que Tekton crée et retire lui-même ;
+  - les lectures `get` du PipelineRun, des TaskRuns, des pods (par l'étiquette `tekton.dev/pipelineRun`, `imageID` compris) et du PVC, et les `logs` des pods de tâches ;
+  - ni `get events`, ni **aucun `delete`** ;
+- **sorties réseau** des deux pods de prefetch vers `snapshot.debian.org`, en HTTP, DNS compris : `/archive/debian/` (trixie et bookworm) et `/archive/debian-security/`. Elles passent par la politique en service, sans la modifier ;
+- **Zot** :
+  - la lecture de l'archive Go par `preparer`, et les tirages de la graine et d'`outils-horodatage` par le nœud ;
+  - l'**écriture** par `publier-image` (compte `poc-images`) du manifeste et des blobs dans le **dépôt neuf `builds/builders/sbuild-debian12`**, par digest ;
+  - les lectures anonymes : catalogue, étiquettes `16-d12`, dépôts `sbuild-debian12` et `sbuild-debian13`, `horodatage/bundles` ;
+- les **signatures de Chains** et leurs écritures `.att` et `.sig` ;
+- l'**horodatage automatique** qui suit : le CronJob `horodatage` en service écrira dans `horodatage/bundles` ;
+- `cosign verify-attestation`, avec la clé de Chains et avec la clé publique des tâches ;
+- **hôte** : le Zot jetable de `sec` (processus local, effacé) ;
+- **Grafana**, compte auditeur : Loki (comptes seulement) et Prometheus ;
+- les commits locaux des journaux, sans poussée git.
+
+Ni ssh, ni VM, ni téléchargement de couche, ni signature par la clé des tâches. Le script sera écrit après l'accord, commité, relu par le conseiller, recommité, puis `sec` sera joué d'abord, avec arrêt fermé avant tout appel au cluster.
+
+**Autre option** : « Pas maintenant ». B attend, et rien ne change dans le cluster ni dans Zot.
