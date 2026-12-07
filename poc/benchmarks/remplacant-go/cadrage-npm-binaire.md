@@ -1061,3 +1061,126 @@ Le mot « yarn » dans le journal du banc vient de son étiquette « User-Agent 
   s'ajoute à « npm suit les redirections », déjà nommé. closure ne peut pas l'empêcher sans se substituer à npm.
 - **Entrées https hors registre** : npm n'y envoie pas les identifiants (ID5), comme Hermeto, qui ne les envoie qu'au
   mandataire pour les entrées du registre.
+
+## Conception du code (à sec, écrite à 2026-12-07T18:31:28Z, avant relecture du conseiller)
+
+Modèle : yarn 2+ (`closure/yarn.go`, `yarnDownloads`) et gomod (`FindGo`, environnement vidé). Portée : le type `npm`
+seul. yarn 1 et pnpm gardent le client de closure.
+
+### 1. Qui télécharge quoi
+
+- **npm télécharge** les entrées du registre (`Source == "registry"`, hôte de `jsRegistries`) et les entrées https
+  hors registre. closure ne les télécharge plus.
+- **closure** garde le reste :
+  - le clonage des entrées git (`deps/git/*.git.tar`, inchangé) ;
+  - les entrées locales et les liens ;
+  - les entrées incluses (`inBundle`).
+- Dans `launch`, ces entrées npm passent par la seule règle du complément, comme `IsYarnRegistry` :
+  - une entrée sans empreinte forte et sans complément est refusée (`NoDigest`) **avant** npm ;
+  - avec un complément, son empreinte est fusionnée et l'entrée revient sans téléchargement.
+
+  Nouvelle fonction `IsNpmByNpm(e)`.
+
+### 2. Déroulé par paquet npm : `npmDownloads(src, packages, o)`, après `launch` et avant le mélange des résultats
+
+1. **Porte** : si une entrée du paquet est déjà refusée (complément manquant, git en échec), npm ne tourne pas. Toutes ses
+   entrées npm sont laissées de côté, comme `leaveOut` de yarn.
+2. **Copie** dans `<sortie>/.tmp-npm/<n>/copie` :
+   - `package.json` de la racine et de chaque espace de travail du verrou, `scripts` retirés (`StripScripts`, NB-S3) ;
+   - le verrou (`package-lock.json`, ou `npm-shrinkwrap.json` s'il est le verrou lu) ;
+   - aucun `.npmrc`, rien d'autre.
+3. **Entrées git** : pour chacune, closure déballe son `deps/git/<…>.git.tar` dans un dossier jetable, puis lance
+   `git archive --format=tar --prefix=package/ <commit>`. Ce lancement passe par le git de `DefaultGit()`, crochets
+   coupés, environnement vidé et `GIT_CONFIG_NOSYSTEM=1`. Le tar est compressé en Go (`gzip`, sans nom ni date).
+   L'archive va dans `.tmp-npm/<n>/locales/`. Le verrou de la copie reçoit `resolved: file://<archive>`, sans
+   `integrity`. La spec est vidée (`""`) dans les `package.json` de la copie et dans les dépendances du verrou (racine et
+   espaces de travail).
+4. **Entrées https** :
+   - avec une `integrity` au verrou, elles restent telles quelles ;
+   - avec un complément, closure écrit son empreinte en `integrity` (forme SRI, par exemple `sha256-<base64>`).
+5. **Registre** :
+   - le mandataire du type npm (`o.NpmRegistry`), sinon `https://registry.npmjs.org/` ;
+   - sous mandataire, l'hôte `registry.yarnpkg.com` des `resolved` de la copie est réécrit en `registry.npmjs.org` (même
+     chemin) ;
+   - `npm.jsr.io` reste joint en direct.
+6. **Réglages de npm** :
+   - un `userconfig` en 0600 dans `.tmp-npm/<n>`. Il est vide sans identifiants. Avec des identifiants, il porte une
+     ligne `//<hôte>[:port]/<chemin du mandataire>:_auth=<base64>` (NB-ID) ;
+   - un `globalconfig` vide, `--cache` neuf dans `.tmp-npm/<n>/cache`, `--prefix` sur la copie ;
+   - `--registry`, `--update-notifier=false`, `--ignore-scripts`, `--no-audit`, `--no-fund` ;
+   - `--include=dev --include=optional --include=peer`.
+7. **Environnement** : `HOME` neuf, `NODE_USE_SYSTEM_CA=1`, et le `SSL_CERT_FILE` de l'appelant s'il est posé. Rien
+   d'autre (`npm_config_*`, `NODE_OPTIONS` et les mandataires HTTP de l'appelant sont coupés, NB-E).
+8. **Binaire** : `FindNode()`, sur le modèle de `FindGo` : `node` trouvé dans le `PATH`, et refusé si son dernier lien ne
+   s'appelle pas `node` (cale de mise). `npm-cli.js` est cherché à
+   `<dossier de node>/../lib/node_modules/npm/bin/npm-cli.js`, ou donné par `CLOSURE_NPM_CLI` (chemin absolu, comme
+   `CLOSURE_GIT`). On n'exécute jamais un script `npm` du `PATH`. `node npm-cli.js --version` tourne sous le même
+   environnement, dans un dossier jetable (leçon de `go version`), et sa sortie va au journal.
+9. **Triplets** (DN1) :
+   - pour chaque entrée à `os`, `cpu` ou `libc`, closure choisit une valeur qui la satisfait : la première valeur
+     positive de la liste ; pour une liste toute niée, la valeur de l'hôte si elle n'est pas niée, sinon refus ;
+   - les triplets distincts sont lancés un par un, dans le même cache, et un seul lancement sans `--os` est fait si le
+     verrou n'a aucune entrée de plateforme ;
+   - un témoin unitaire couvre les listes à plusieurs valeurs et les listes niées ;
+   - la règle d'union reste juge : un mauvais choix se voit en refus, jamais en perte.
+10. **DN3 révisé (O3)** : le premier triplet tourne sans `--legacy-peer-deps`. S'il échoue en `ERESOLVE` ou `EUSAGE` (code
+    lu dans la sortie de npm), il est relancé avec, et tous les triplets suivants le prennent. La voie prise va au
+    journal. Tout autre échec refuse le paquet.
+11. **Union et lecture du cache (DN2)** :
+    - pour chaque entrée npm du registre ou https du verrou d'origine, closure calcule le chemin
+      `_cacache/content-v2/<alg>/<xx>/<yy>/<reste>` de son `integrity` (la plus forte) ;
+    - il lit les octets et les contrôle par `digest.Verify` contre les empreintes de l'entrée, comme aujourd'hui ;
+    - il les écrit à la même place qu'aujourd'hui (`deps/npm/<plat>` ou `npm-url/<sha16>/<nom>`, code de `sources.go`
+      `npm()` séparé en « obtenir » et « placer »). L'URL, la preuve et les purls de `closure.json` sont inchangés ;
+    - si une seule entrée manque ou échoue, tout le paquet est refusé (tout ou rien).
+12. **Nettoyage** : `.tmp-npm` est effacé en fin de paquet, `userconfig` compris, même en échec.
+
+### 3. Façade, identifiants et ligne de commande
+
+- **Façade** (`hermeto/fetch.go`) :
+  - `opts.NpmRegistry` vient du mandataire de `registry.npmjs.org` (déjà calculé par `proxyPlan`) ;
+  - `--cache` (`CLOSURE_CACHE`) n'est pas lu pour npm, ce qui est journalisé comme pour gomod et yarn 2+.
+- **Identifiants** (`hermeto/config.go`) : `HERMETO_NPM__PROXY_LOGIN` et `__PROXY_PASSWORD`, ou `npm.proxy_login` et
+  `npm.proxy_password` du fichier, sont désormais lus, pour **npm seulement** dans ce chapitre. Les règles de Hermeto
+  s'appliquent :
+  - login et mot de passe vont ensemble, et exigent le mandataire du type ;
+  - un login avec `:` est refusé ;
+  - les identifiants ne sont jamais journalisés ni écrits ailleurs que dans le `userconfig` 0600.
+
+  Les autres types restent refusés jusqu'au chapitre « mandataires ».
+- **`closure fetch`** : sans mandataire ni identifiants dans ce chapitre (chapitre « mandataires »). npm joint
+  `registry.npmjs.org`, et `--cache` n'est pas lu pour npm.
+- **Sans changement** : `closure env`, `closure inject`, `deps/npm` à plat, SBOM, oracle.
+
+### 4. Écarts nommés (à l'état en vigueur)
+
+- npm contourne la liste d'hôtes et suit les redirections.
+- Les entrées https hors registre sont jointes en direct, même sous mandataire.
+- Sur une redirection vers le même nom d'hôte, les identifiants sont renvoyés (NB-ID ID3).
+- Un optionnel sauté pour `engines` fait refuser.
+- Les archives git locales n'ont ni `.git` ni sous-modules, et `.gitattributes` est appliqué (`export-ignore` et
+  `export-subst`).
+- O3 relance sur `EUSAGE`, code générique.
+
+### 5. Changements du banc et témoins à ajouter
+
+- **Unitaires** : triplets (listes multiples et niées), forme de la ligne `_auth`, refus du login à `:`, chemin
+  `content-v2` depuis une SRI, copie (scripts retirés, aucun `.npmrc`), réécriture git et yarnpkg dans la copie.
+- **Banc** :
+  - **git** : `diff_fermetures.py` et `hors_reseau_git.py`, famille git (npm-chalk, npm-fecha et npm-positif repassent
+    d'« admis » à « admis par npm », avec les mêmes `deps/git`) ;
+  - **réglages** : témoin `config load:file` (un seul fichier lu : le `userconfig` de closure) ; `.npmrc` canari dans
+    les sources et dans un parent de la sortie, non lu ; NB-S3 (un `prepare` d'espace de travail ne tourne pas) ;
+  - **pairs et sans `integrity`** : témoins NB-PR (C1 passe, C3 et C4 passent au second lancement, un verrou désaccordé
+    hors pairs est refusé aux deux lancements) ; https sans `integrity` refusée sans que npm tourne, et admise avec un
+    complément ;
+  - **identifiants** : sur le registre de banc qui exige l'en-tête, aucune fuite dans la sortie ni dans les journaux.
+- **Mandataire réel** : NB-X au banc `konflux_mandataire.sh`, avec Nexus.
+
+### 6. Prédictions du rejeu (à détailler avant le lancement)
+
+- npm-cache et npm-setup-node : `deps/npm` égal octet pour octet à celui d'avant (584 et 474 fichiers), `closure.json`
+  égal à l'heure près.
+- npm-chalk, npm-fecha et npm-positif : `deps/git` et `deps/npm` égaux à avant ; chalk passe au premier lancement (O1).
+- Mandataire Nexus (NB-X) : les archives de npm arrivent au journal du Nexus sous le chemin du mandataire.
+- Le reste du rejeu est inchangé.
