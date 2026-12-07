@@ -212,3 +212,56 @@ Ni ssh, ni VM, ni téléchargement de couche, ni signature par la clé des tâch
 **À relire avant poussée** : ce fichier porte `sc-stockage.poc.test` et le nom du nœud `sc-build`. Le script sera écrit après l'accord, commité, relu par le conseiller, recommité, puis `sec` sera joué d'abord, avec arrêt fermé avant tout appel au cluster.
 
 **Autre option** : « Pas maintenant ». B attend, et rien ne change dans le cluster ni dans Zot.
+
+## Accord
+
+« Lancer B (Reco.) » : question posée à 19:12:32Z, réponse à 19:46:24Z.
+
+## Résultats (passages du 07/12)
+
+**0 écart dans les prédictions, aucun écart d'accord.** Les heures sont lues dans les journaux.
+
+| Étape | Passage | Début → fin | Commit du journal | Résultat |
+|---|---|---|---|---|
+| `sec` | 1 | — | `95261cb0` | arrêt fermé à la lecture des valeurs : `PIPE_BUILDER` réécrit par C5 dans `rejeu-bloc.sh`. Journal gardé en [`d12-b-sec-passage1.log`](d12-b-sec-passage1.log) ; correctif dans le même commit |
+| `sec` | 2 | 19:59:14Z → 19:59:16Z | `96dd8e6f` | 83 OK : B-1 à B-4 conformes, témoin de la comparaison au banc tenu ([`d12-b-sec.log`](d12-b-sec.log)) |
+| `build` | 1 | 19:59:26Z → 20:10:18Z | `e1f6d38a` | 166 OK, 0 écart ([`d12-b-build.log`](d12-b-build.log)) |
+
+| Prédiction | Mesure |
+|---|---|
+| B-1 à B-4 | conformes (`sec`) ; rendu de B égal à celui de `sec` (`0acc610f…`) |
+| B-5 | `b-16-d12-builder-1` et `sbuild-debian12` absents ; trois étiquettes `16-d12` égales aux bundles ; **162** dépôts (prédit 162) |
+| B-6 | **4** couches `.att` vérifiées et **4** referrers d'horodatage sous `sbuild-debian13` (prédit 4 et 4) |
+| B-7 | témoin conforme sur la provenance de R : `4e91e6d9`, `0af5fd86`, `4a50d537`, `b4635986`, `d21931f3`, graine par digest ; aucun des trois bundles neufs |
+| B-8 | dry-run serveur admis |
+| B-9 | `True\|Succeeded`, **468 s** (borne 900 s ; banc 414 s, R 312 s) ; créé à 19:59:27Z, fin à 20:07:17Z |
+| B-10 | **première résolution réelle** des trois bundles de T : admise, cinq TaskRuns `Succeeded` |
+| B-11 | cinq pods sur `sc-build`, Kata pour `construire` seule ; ordre tenu (`prefetch` et `preparer` en parallèle, `prefetch-chroot` de 20:04:30Z à 20:04:50Z après `prefetch`) ; `imageID` `builds/builders/sbuild-debian13@627a3614` comme prédit ; `tekton.dev/task=prefetch-deb` sur `prefetch-chroot` |
+| B-12 | lignes `uid=`, index et `miroir : 199 paquets, 133065812 octets` égales au banc (miroir en 295 s) |
+| B-13 | quatre index et `miroir : 141 paquets, 107382124 octets` égaux au banc (16 s) ; résultats `*ARTIFACT_INPUTS` égaux au banc : **première substitution par Tekton** des paramètres neufs tenue |
+| B-14 | 13 familles de lignes de `construire` égales au banc, dont couche racine `999a0ae4…`, couche du chroot `1690067a…`, chroots `233a2b4f…` et `a63a4833…`, `image.tar` de 972 523 520 octets ; 0 ligne `W:` ; tmpfs à 275, 694, 1191 et 1581 Mo (égaux au banc) ; `memory.peak` 2 412 978 176 octets (banc 2 374 615 040) |
+| **B-15** | **critère tenu** : `DIGEST_CONSTRUIT` = `IMAGE_DIGEST` = `5b257f00…`, le manifeste du banc ; publiée sous `builds/builders/sbuild-debian12` et relue en lecture anonyme ; PipelineRun et cinq TaskRuns signés par Chains |
+| B-16 | un seul nom neuf, `builds/builders/sbuild-debian12`, aucun retiré ; `5b257f00` servi en lecture anonyme |
+| B-17 | **2** couches `.att`, toutes deux vérifiées par la clé de Chains (prédit 2, confiance moyenne) ; une seule porte l'`invocationId` du PipelineRun ; `predicateType`, `buildType` et `builder.id` égaux au témoin ; sujet `sbuild-debian12@5b257f00…` ; 1 couche `.sig` (relevée, non jugée) |
+| B-18 | provenance citant `433eeb03`, les **deux** `prefetch-deb` (`0af5fd86` et `c97c73d4`), `fda4f065`, `b4635986`, `d21931f3`, `2dfbca42`, `c7bebae2` et les **trois `InRelease`** (`0584fba3`, `77737fa4`, `ae07932d`) ; graine par le digest `627a3614`, sous le nom `builds/builders/sbuild-debian13` comme prédit ; aucune des six empreintes exclues |
+| B-19 | clé des tâches refusée |
+| B-20 | graine inchangée : 4 couches `.att`, 4 referrers d'horodatage |
+| B-21 | referrers d'horodatage de `5b257f00` : 0 → **2** à 20:08:09Z, moins de 1 min après la fin |
+| B-22 | relevé à 20:10:17Z, 180 s après la fin : Loki compte 28, 6, 8, 3 et 3 lignes pour `construire`, `prefetch`, `prefetch-chroot`, `preparer` et `publier` ; audit de Zot pour `sbuild-debian12` de 0 à 28 lignes ; `disque_utilise_ratio` de 0,4677 à 0,4846, soit **+0,0169** (extrapolation : environ 0,016) |
+| B-23 | PipelineRun (uid `4317d130…`), cinq TaskRuns et PVC de 2 Gi (uid `a277deb9…`, `local-path`, propriétaire le PipelineRun) gardés ; rien n'est retiré |
+
+**Lectures**
+
+- **Ce qui est signé a tourné sous Tekton.** Les trois bundles de T sont résolus par la VerificationPolicy, les substitutions passent, le second résultat est émis, le workspace `chroot` est monté, et l'ordre est tenu. L'image est égale au bit près à celle du banc.
+- **Provenance** : deux TaskRuns émettent le même nom de résultat, et `INSTANTANE_SECURITE_ARTIFACT_INPUTS` était employé pour la première fois. Chains reporte tout de même les trois `InRelease`, sans perte. La réserve de confiance moyenne de B-18 est levée par la mesure.
+- **Graine** : la provenance la cite sous `builds/builders/sbuild-debian13`, le nom sous lequel le nœud l'a tirée, et non sous `plateforme/graines/…`, le nom de l'étape. C'est le même constat qu'en R.
+- **Pic échantillonné du tmpfs** : 395 Mo sur 56 relevés, contre 395 Mo sur 67 au banc. L'échantillonneur ne voit pas les pics que donnent les relevés par étape (1581 Mo). La mesure n'est pas jugée, et elle est égale au banc.
+- **Durée** : 468 s, contre 414 s au banc. Le miroir de `prefetch` a pris 295 s, contre 175 s au banc (B-9). Il dépend du réseau et du dépôt distant, et la cause n'est pas mesurée. Seule la borne de 900 s est jugée.
+- **Disque de `sc-build`** : il n'est toujours ni lu ni dans Grafana. C'est le troisième PVC gardé.
+- **Rejeu de zéro** : ce dépôt serait perdu (voir « Effets ailleurs »). La décision reste à part.
+
+**Temps** : deux segments, sans compter la pause entre la question et la réponse. Prédictions, de 19:03:15Z à 19:12:32Z (9 min 17 s). Script, relectures et passages, de 19:46:24Z à 20:10:18Z (23 min 54 s). **B, jusqu'à la fin de `build` : 33 min 11 s**, pour une estimation d'environ 1 h 30. La consignation n'est pas comptée.
+
+**Relectures** : le conseiller a relu les prédictions (après `72bbddb4`) et le script (après `c3e59b44`). Trois séries de retouches n'ont pas été relues avant le lancement : celles de `cdde86ed`, de `d9b0b283` et le correctif `95261cb0`.
+
+**Suite : L2**, le verrou résolu par l'apt 2.6.2 du chroot bâti, sur l'index gardé sous `16/d12`. Le chroot vient de `5b257f00` : il faudra prédire à L2 comment l'obtenir. Ensuite viendront P, D, Q et S.

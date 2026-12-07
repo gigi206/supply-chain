@@ -110,3 +110,6 @@
 16 Debian 12 : réponse T, envoi 2	2026-12-07T17:43:07Z	question 17:07:03Z ; « Tout lancer (Reco.) »
 16 Debian 12 : T, envoi 2	2026-12-07T17:53:02Z	fin 17:54:53Z, 0 écart ; sept étapes ; bundles 16-d12 c97c73d4, fda4f065, 433eeb03
 16 Debian 12 : prédictions de B	2026-12-07T19:03:15Z	à sec après « Continue » ; premier PipelineRun de builder-sbuild:16-d12 prédit
+16 Debian 12 : réponse B	2026-12-07T19:46:24Z	question 19:12:32Z ; « Lancer B (Reco.) »
+16 Debian 12 : B, étape sec	2026-12-07T19:59:14Z	passage 2, fin 19:59:16Z, 83 OK ; passage 1 arrêté à la lecture des valeurs
+16 Debian 12 : B, build	2026-12-07T19:59:26Z	fin 20:10:18Z, 0 écart, 166 OK ; b-16-d12-builder-1 en 468 s, IMAGE_DIGEST 5b257f00 = banc
