@@ -1,0 +1,161 @@
+# npm téléchargé par le vrai npm : cadrage et prédictions, à sec
+
+Écrit le 2026-12-07, à partir du relevé `date -u` de 15:17:36Z, **avant le premier lancement de npm** et avant tout code.
+
+- **Cadre général** : [cadrage-binaires-origine.md](cadrage-binaires-origine.md).
+- **Ordre** : l'état en vigueur validé le 04/12 ([etat-en-vigueur.md](etat-en-vigueur.md), section 4) range les types ainsi :
+  « Service d'abord : `gomod` et `npm` ». gomod est clos. yarn 2+ a été rouvert entre-temps, selon D2.
+- **Différence avec gomod et yarn 2+** : Hermeto 0.64.0 ne lance pas npm. Il télécharge lui-même chaque archive du verrou
+  (`javascript/npm/resolver.py`:70-160). Il n'y a donc **aucun plancher de Hermeto** pour la commande, les réglages ou les
+  blocages. Tout ce qui suit sur ce que npm lit ou exécute est une lecture du code de npm, ou une prédiction (**N**).
+
+## 1. Lectures préalables (non prédites)
+
+### Ce que fait closure aujourd'hui pour npm
+
+- **Qui télécharge** : `f.npm` (`fermeture/internal/closure/sources.go`:51-90). Il télécharge, contrôle contre `integrity`,
+  puis écrit l'archive :
+  - `npm/<nom>/-/<fichier>` pour un registre connu ;
+  - `npm-url/<16 hex>/<fichier>` pour une autre URL ;
+  - dans la façade, la forme à plat de Hermeto `npm/<nom>-<version>.tgz` (`NpmFlat`, `before.go`:218-227). Les noms à plat
+    partagés sont refusés avant tout téléchargement (`npmCollisions`, `before.go`:323-349).
+- **Partage du type** : le type `npm` des entrées vient aussi des verrous de **pnpm** et de **yarn 1**. Ils passent par le même
+  `f.npm` et écrivent sous le même `deps/npm`. Ce chapitre ne vise que les projets `npm` (`package-lock.json`,
+  `npm-shrinkwrap.json`) : pnpm et yarn 1 auront leurs propres chapitres.
+- **Dépendances git** : clonées par le vrai git, avec les crochets coupés (`git.go`:108, `core.hooksPath=/dev/null`), comme le fait
+  Hermeto pour les siennes (`resolver.py`:103-104).
+- **Construction (pièce E, consommateur de la 06)** :
+  - `closure env` pose `npm_config_offline`, `npm_config_audit`, `npm_config_fund` et `npm_config_cache`
+    (`environment.go`:133-138) ;
+  - `closure inject` réécrit chaque `resolved` en `file://` vers l'archive de la fermeture, `integrity` inchangée
+    (`inject.go`:21-60), comme Hermeto (`resolver.py`:175-210) ;
+  - le rejeu construit sample-app (`web`) ainsi, hors réseau (`banc/rejeu_final.sh`:40-42).
+
+### Cas npm du banc (`~/.cache/supply-chain-argo-l3/fermetures/reel`)
+
+Tous les verrous sont en `lockfileVersion` 3, et aucun cas n'a de `.npmrc`.
+
+| Cas | Entrées du verrou | Espaces de travail | Fichiers de `nous/deps/npm` | Fichiers de `hermeto/deps/npm` |
+|---|---|---|---|---|
+| npm-cache | 616 du registre | non | 584 | 584 |
+| npm-setup-node | 504 du registre | non | 474 | 474 |
+| git/npm-chalk | 7 du registre, 2 git, 2 https, 1 lien, 1 sans `resolved` | oui | 7 | 0 |
+| git/npm-fecha | 2 du registre, 1 git | non | 2 | 0 |
+| git/npm-positif | 3 git, 1 lien, 1 sans `resolved` | oui | 0 | 0 |
+
+- **Écart de comptes** : 616 entrées pour 584 fichiers, et 504 pour 474. Un même nom et une même version apparaissent à
+  plusieurs chemins de `node_modules`.
+- **Références de la comparaison** : `diff_fermetures.py` compare npm-cache et npm-setup-node à l'oracle gelé. Les trois cas
+  git sont comparés à l'oracle seul, car Hermeto n'a rien écrit sous `deps/npm` pour eux.
+
+### npm sur l'hôte
+
+- npm 10.9.4 sous node 22.22.0 (mise) ; un shim `pnpm` de mise existe, sa version n'est pas relevée ici. La licence d'`@npmcli/config` et de `pacote` est ISC.
+- **Fichiers de réglages** (`@npmcli/config/lib/index.js`:240-253) : le builtin (`npmrc` du dossier de npm, l. 603-604),
+  puis le projet (`<localPrefix>/.npmrc`, l. 625), puis l'utilisateur et le global. Les variables `npm_config_*` sont
+  lues aussi, quelle que soit leur casse (l. 335-338).
+- **Le projet est cherché dans les parents** (`loadLocalPrefix`, l. 639-705) :
+  - npm remonte depuis le dossier courant ;
+  - le premier dossier qui a un `package.json` ou un `node_modules` devient le préfixe local ;
+  - npm continue à remonter. Si un parent a un `package.json` dont les `workspaces` contiennent ce dossier, **ce parent
+    devient le préfixe local**. Son `.npmrc` est alors celui du projet, et celui du dossier courant est ignoré (l. 685-693) ;
+  - `--prefix` en ligne de commande arrête cette recherche (l. 640-644). `--workspaces=false` l'arrête aussi.
+
+  C'est le même mécanisme que le défaut des parents de yarn 2+ (YF0, YP1, YP6), lu ici avant toute mesure.
+- **Réglages qui nomment un programme** (`@npmcli/config/lib/definitions/definitions.js`) :
+  - `git` (l. 754), `script-shell` (l. 1866), `shell` (l. 1926) ;
+  - `node-options` (l. 1289), `editor` (l. 584), `browser` (l. 260), `viewer` (l. 2185), `call` (l. 373).
+
+  Lesquels servent pendant un `npm ci` n'est pas mesuré.
+- **Dépendances git et scripts** :
+  - pour une dépendance git, pacote lance `npm install` dans le clone dès que le paquet a un script de cycle de vie ou des
+    `workspaces` (`pacote/lib/git.js`:152-190) ;
+  - le `DirFetcher` lance ensuite le script `prepare` (`pacote/lib/dir.js`:30-50). Aucun contrôle de `ignore-scripts`
+    n'apparaît dans ces lignes ;
+  - **prédiction (point dur)** : sous `npm ci --ignore-scripts`, le `prepare` d'une dépendance git s'exécute quand même.
+
+## 2. Conception proposée (à sec, à revoir après les mesures)
+
+1. **Portée**, comme gomod et yarn 2+ : npm télécharge dans `closure fetch` et dans la façade. Les entrées `npm` des verrous
+   pnpm et yarn 1 ne changent pas dans ce chapitre.
+2. **Ce que npm télécharge** : les seules entrées du registre (`registry.npmjs.org`, ou le mandataire du type `npm`).
+   - **git** : reste chez closure, par le vrai git, crochets coupés. Rien n'en est confié à npm, à cause du `prepare` de
+     pacote (section 1).
+   - **https hors registre** (2 entrées de npm-chalk) : selon la mesure NB-U ci-dessous. Sinon, closure garde le
+     téléchargement.
+   - **Liens et paquets groupés** : rien n'est téléchargé, comme aujourd'hui.
+3. **Commande candidate, à choisir par mesure** :
+   - **(a)** `npm ci --ignore-scripts --no-audit --no-fund` sur une copie jetable qui ne garde que `package.json` et
+     `package-lock.json`, scripts retirés. C'est la commande ordinaire du projet. Elle extrait aussi `node_modules`, et elle
+     installe aussi les dépendances git : avec des entrées git, elle ne convient pas telle quelle ;
+   - **(b)** `npm cache add <spec>` par entrée du registre. npm ne remplit que son cache, et seules les entrées choisies
+     par closure sont demandées. Quelle spec garde l'URL et l'`integrity` du verrou n'est pas lu : N.
+4. **Réglages**, sur le modèle de yarn 2+ :
+   - `env -i` et `HOME` neuf ;
+   - `--prefix <copie>`, contre la recherche dans les parents ;
+   - `--userconfig` et `--globalconfig` vers des fichiers vides de la copie ;
+   - aucun `.npmrc` du projet dans la copie ;
+   - `--cache` vers un dossier neuf, `--registry` fixé par closure ;
+   - le `npmrc` builtin est celui de l'installation de npm (Q7). Il sera relevé, pas réécrit.
+5. **Après npm** : closure lit le cache de npm (`_cacache`). Il retrouve chaque archive par son URL et son `integrity`, la
+   contrôle contre le verrou, puis l'écrit dans la forme que choisira DN2. Une archive absente du cache, ou différente, fait
+   refuser l'entrée, tout ou rien comme pour yarn 2+.
+6. **Réseau** : registre par défaut `https://registry.npmjs.org`, ou le mandataire du type `npm`. L'autorité est prise par
+   le magasin système (`NODE_USE_SYSTEM_CA=1` et `SSL_CERT_FILE`), selon la règle choisie pour yarn 2+, si la mesure NB-A la
+   confirme pour npm. La liste d'hôtes de closure ne s'applique pas aux connexions de npm : l'écart est nommé comme pour go
+   et yarn. `--cache` de closure (`CLOSURE_CACHE`) n'est pas lu pour les archives que npm télécharge, comme pour gomod et
+   yarn 2+.
+
+## 3. Décisions qui reviendront au propriétaire, après les mesures
+
+- **DN1, commande** : (a) `npm ci` ou (b) `npm cache add`, selon NB-C et NB-G.
+- **DN2, forme de sortie** (la D3 de ce chapitre) :
+  - **remettre la forme actuelle** après contrôle, à partir des octets du cache de npm. Si NB-R tient, rien ne change pour
+    la 06, la façade, l'oracle ou le SBOM ;
+  - **garder `_cacache`** : la 06, `closure env`, `closure inject`, la façade et la comparaison sont à refaire.
+
+  La question ne sera posée qu'après NB-R, qui dit si la première voie existe.
+- **DN3, `.npmrc` du projet** : l'ignorer, comme le fait Hermeto, qui ne lance pas npm ; ou le refuser quand il a une clé
+  hors d'une liste blanche, comme `.yarnrc.yml`. Un `.npmrc` du projet ignoré à la construction ne l'est pas : c'est npm qui
+  le lira hors réseau.
+- **DN4, entrées https hors registre** : confiées à npm, ou gardées chez closure, selon NB-U.
+
+## 4. Mesures avant le code, avec leurs prédictions
+
+Écrites avant toute mesure. Chaque mesure aura son script de banc, son journal sous `resultats/`, et ses heures `date -u`.
+
+| N° | Mesure | Prédiction |
+|---|---|---|
+| NB-C | (a) `npm ci --ignore-scripts` sur npm-cache, avec les réglages de la section 2.4, sans mandataire | code 0. Le cache contient une archive par couple nom et version (584). npm refuse toute `integrity` contredite (`EINTEGRITY`) |
+| NB-G | (b) `npm cache add` par entrée, pour les mêmes 584 | code 0, mêmes 584 archives. La spec qui garde l'URL du verrou est à trouver. Si aucune ne le fait, (b) est écarté |
+| NB-R | octets du cache de npm (`content-v2/sha512/…`) face à `hermeto/deps/npm` et à `nous/deps/npm` | **identiques** pour 584 sur 584 et 474 sur 474 : le cache garde l'archive telle que servie |
+| NB-P | parent piégé : `package.json` à `workspaces` qui couvre la copie, et `.npmrc` du parent avec `registry=` vers un registre de banc n° 2 | sans `--prefix` : des demandes au registre n° 2 (le parent est lu). Avec `--prefix` : aucune |
+| NB-P2 | NB-P quand la sortie est dans les sources (cas YP6 de yarn) | même résultat que NB-P : `--prefix` suffit |
+| NB-E | `npm_config_registry`, puis `NPM_CONFIG_REGISTRY`, posés autour de closure | aucune demande au registre n° 2 : `env -i` les coupe |
+| NB-S | canaris de paquet, sur un registre de banc : `preinstall`, `install` et `postinstall` d'une dépendance | `--ignore-scripts` : aucun canari. Témoin sans l'option : les trois canaris |
+| NB-S2 | dépendance git à `prepare`, servie par un dépôt de banc, sous `npm ci --ignore-scripts` | **canari déclenché** (pacote, section 1). Elle justifie que git reste chez closure |
+| NB-K | clés de la section 1 posées dans le `.npmrc` d'un projet de banc, avec un canari chacune, puis la copie de closure | dans la copie, aucune clé lue (pas de `.npmrc`). Sans copie, `git` et `script-shell` déclenchent leur canari dans les cas où ils servent ; les autres ne servent pas à `npm ci` |
+| NB-A | autorité : registre de banc en https, par `NODE_USE_SYSTEM_CA=1` et `SSL_CERT_FILE`, par `cafile`, et sans rien (témoin) | les deux voies passent. Sans rien : refus TLS |
+| NB-H | hôtes joints sous `strace -f -e trace=connect,execve`, sans mandataire | le seul `registry.npmjs.org`. Exécutions : node (npm) seul, aucun `git` ni `sh` |
+| NB-D | redirection hors du préfixe du registre (registre de banc) | npm la suit : écart nommé, comme go et yarn |
+| NB-B | archive altérée servie à tous les clients, puis à tous sauf le `User-Agent` `closure` | npm refuse (`EINTEGRITY`), et rien n'entre, dans les deux cas. Le banc reconnaît closure par son propre `User-Agent`, pas npm par le sien (leçon de B7) |
+| NB-U | les 2 entrées https hors registre de npm-chalk, par (a) puis par (b) | npm les télécharge et les contrôle. Elles entrent au cache sous leur URL |
+| NB-X | Nexus de banc (`konflux_mandataire.sh`, cas npm) : npm passe par le mandataire du type `npm` | les demandes d'archives de npm apparaissent au journal du Nexus. Les noms à portée y arrivent sous la forme `%2f` (N) |
+
+## 5. Prédictions générales du chapitre (à tenir au rejeu)
+
+- **G1** : les refus d'aujourd'hui tiennent, dont les 177 refus de l'oracle, et les noms à plat partagés.
+- **G2** : aucun canari de paquet ni du projet au téléchargement. Chaque protection a un témoin qui montre le canari quand
+  elle est coupée.
+- **G3** : chaque archive écrite par npm est contrôlée contre `integrity` avant d'entrer. Un registre de banc qui altère
+  une archive fait refuser.
+- **G4** : sous DN2 « remettre la forme », le SBOM de closure est **inchangé** : mêmes composants, arêtes, portées,
+  empreintes et licences. Toute perte d'empreinte ou de licence sera nommée dans la question DN2 elle-même.
+- **Rejeu** : npm-cache et npm-setup-node restent égaux à l'oracle. Les cas git, sample-app et la construction hors
+  réseau de la 06 sont inchangés.
+
+## 6. Ce que ce chapitre ne fait pas
+
+- pnpm et yarn 1, qui partagent le type `npm`, restent téléchargés par closure jusqu'à leurs chapitres.
+- Q7 : l'image de prefetch devra porter node et npm, en plus de node, corepack et yarn.
+- `SSL_CERT_DIR`, `HTTPS_PROXY` et `NO_PROXY` ne sont pas transmis, comme pour go et yarn.
