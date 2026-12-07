@@ -194,6 +194,20 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
 - **Versions égales** : 8 paquets ont la même version dans les deux sources, avec le même sha256. `apt-get download --print-uris` les prend dans `main`, et la liste suit ce choix. Pour T, l'ordre des sources doit rester le même.
 - **Dossiers** : l'index de `-security` est copié sous `16/d12/bookworm-security/` pour L2. `16/sante/` est effacé.
 
+## T : copies bookworm essayées au banc le 07/12/2026
+
+« Banc complet (Reco.) » (12:35:18Z). Voir les [prédictions et les résultats](resultats/d12-t-predictions.md), les copies non signées sous [`debian12/taches/`](debian12/taches/) et le script [`d12-t.sh`](d12-t.sh).
+
+- **Correction du dessin** : `construire-deb` ne lit aucun miroir, et son diff reste de 2 lignes. `-security` est servi dans un **seul arbre** de miroir.
+- **`sec`, 0 écart** : les arguments de `mm racine` sont égaux à l'octet, et l'arbre unique garde la liste `66cb6aec…`.
+- **Banc, 414 s** :
+  - couche racine `999a0ae4` ;
+  - chroot bookworm bâti **égal à la liste** de L1 et L1b (141 paquets) ;
+  - `sources.list` à deux lignes ;
+  - manifeste `5b257f00…`.
+- **Écart** : un seul, de mesure (T-13). Mon motif comptait aussi le texte cité des crochets ; aucun avertissement n'a été émis.
+- **Suite** : envoi 2, signature des deux copies et de la pipeline, puis bundles sous `16-d12` dans le vrai Zot. Prédictions d'abord.
+
 ## Santé de bookworm et de nodejs 18, relevé fait le 07/12/2026
 
 Accord « Relevé S1-S4 (Reco.) » (11:05:37Z). [Plan, prédictions et résultats](resultats/d12-sante-predictions.md) ; script [`d12-sante.sh`](d12-sante.sh), étapes `reseau` (snapshot.debian.org et nodejs.org, 5 requêtes) et `lecture` (hors réseau, rejouable).

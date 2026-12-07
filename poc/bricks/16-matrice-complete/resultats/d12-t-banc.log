@@ -1,0 +1,115 @@
+# d12-t.sh banc, 2026-12-07T12:49:02Z, HEAD a3fc8c6c, script b8eeaebc49e3499f
+OK   copies jugées par sec (sha256 du marqueur) : 3ec14f2063495b5df05b4418eeaaf7f77a48b1c483c1f911c96b68edc5cb6315 682fb7f12a19b83530d2db60de22da73ed2e2e898b9c0ec530a1c0294e5c9e89
+étape sec tenue à 2026-12-07T12:48:50Z
+chroot : http://snapshot.debian.org/archive/debian/20261105T000000Z (77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa) ; http://snapshot.debian.org/archive/debian-security/20261207T000000Z (ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e) ; liste 141 lignes, sha256 66cb6aec7e3036d6f5c7b94a50c75094d3846c177a2485de2989f16b34c7891f
+OK   liste du chroot (L1b) : 66cb6aec7e3036d6f5c7b94a50c75094d3846c177a2485de2989f16b34c7891f
+rendu : 7 contrôles OK
+## politique de sortie en service (lecture seule)
+{"selecteur":{"matchLabels":{"tekton.dev/task":"prefetch-deb"}},"sorties":[{"vers":[{"matchLabels":{"k8s-app":"kube-dns","k8s:io.kubernetes.pod.namespace":"kube-system"}}],"ports":["53/UDP","53/TCP"]},{"vers":[{"cidr":"0.0.0.0/0","except":["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","169.254.0.0/16","127.0.0.0/8"]}],"ports":["80/TCP"]}]}
+OK   T-7 admission (dry-run serveur) : essai-d12-prefetch
+OK   T-7 admission (dry-run serveur) : essai-d12-prefetch-chroot
+OK   T-7 admission (dry-run serveur) : essai-d12-preparer
+OK   T-7 admission (dry-run serveur) : essai-d12-construire
+PVC essai-d12-t créé à 12:49:04 (2Gi, classe par défaut)
+## pod essai-d12-prefetch créé à 12:49:04
+pod essai-d12-prefetch : Succeeded à 12:52:09, sur sc-build, runtimeClassName «  »
+### essai-d12-prefetch/prefetch (code 0)
+     uid=65532 gid=65532 groups=65532 ; apt 3.0.3 (amd64) ; instantané http://snapshot.debian.org/archive/debian/20261105T000000Z
+     index main/binary-amd64/Packages.xz : sha256 7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498, 9678380 octets (InRelease)
+     index main/i18n/Translation-en.xz : sha256 800dd225bc6fabe4dfc0b039c7b33a8f0cd52309d34dc69a24959daa31af6251, 6485704 octets (InRelease)
+     miroir : 199 paquets, 133065812 octets, en 175 s
+### essai-d12-prefetch/resultat (code 0)
+     résultat INSTANTANE_ARTIFACT_INPUTS : {"uri":"http://snapshot.debian.org/archive/debian/20261105T000000Z/dists/trixie/InRelease","digest":"sha256:0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675"}
+     miroir : 204 fichiers, 165534401 octets ; .deb sous pool/main : 199, sous pool/updates : 0
+OK   T-8 prefetch trixie : phase : Succeeded
+OK   T-8 prefetch trixie : paquets et octets : 199 133065812
+## pod essai-d12-prefetch-chroot créé à 12:52:10
+pod essai-d12-prefetch-chroot : Succeeded à 12:52:33, sur sc-build, runtimeClassName «  »
+### essai-d12-prefetch-chroot/prefetch (code 0)
+     uid=65532 gid=65532 groups=65532 ; apt 3.0.3 (amd64) ; instantané http://snapshot.debian.org/archive/debian/20261105T000000Z
+     index bookworm/main/binary-amd64/Packages.xz : sha256 9e0b5aabb2465b3d2e7a7fe27f9913846277833f7a2826e7767acccff5b588c5, 8790396 octets (InRelease)
+     index bookworm/main/i18n/Translation-en.xz : sha256 a3d4a0bfd8e9242810b0885eda7c1a6e05dac15b333ddbaab03ba56f2dfa4bf0, 6107304 octets (InRelease)
+     index bookworm-security/main/binary-amd64/Packages.xz : sha256 47d7e3829622c50dba55b98905a48510352fb0baf31e283f593085bf8426fae2, 388024 octets (InRelease)
+     index bookworm-security/main/i18n/Translation-en.xz : sha256 a15a3de490927fa48597b4f1850439a47e6981022d444da3718861764ca87035, 243484 octets (InRelease)
+     miroir : 141 paquets, 107382124 octets, en 19 s
+### essai-d12-prefetch-chroot/resultat (code 0)
+     résultat INSTANTANE_ARTIFACT_INPUTS : {"uri":"http://snapshot.debian.org/archive/debian/20261105T000000Z/dists/bookworm/InRelease","digest":"sha256:77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa"}
+     résultat INSTANTANE_SECURITE_ARTIFACT_INPUTS : {"uri":"http://snapshot.debian.org/archive/debian-security/20261207T000000Z/dists/bookworm-security/InRelease","digest":"sha256:ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e"}
+     miroir : 151 fichiers, 138626385 octets ; .deb sous pool/main : 123, sous pool/updates : 18
+OK   T-9 prefetch-chroot : phase : Succeeded
+OK   T-9 prefetch-chroot : paquets et octets : 141 107382124
+OK   T-9 prefetch-chroot : index lus (InRelease) : 4
+OK   T-9 prefetch-chroot : .deb sous pool/main et pool/updates : 123 18
+OK   T-9 résultats d'instantané (deux) : 2
+## pod essai-d12-preparer créé à 12:52:33
+pod essai-d12-preparer : Succeeded à 12:52:39, sur sc-build, runtimeClassName «  »
+### essai-d12-preparer/tirer (code 0)
+     archive Go tirée par digest : go1.26.11.linux-amd64.tar.gz, 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec (fixé par la pipeline) ; manifeste sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+### essai-d12-preparer/resultat (code 0)
+     résultat GO_ARCHIVE_ARTIFACT_INPUTS : {"uri":"oci://sc-stockage.poc.test:5000/entrees/builders/go","digest":"sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399"}
+     go/go1.26.11.linux-amd64.tar.gz : 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   préparation de l'archive Go : phase : Succeeded
+## pod essai-d12-construire créé à 12:52:40
+pod prêt à 12:52:47 sur sc-build, runtimeClassName kata
+OK   script copié (sha256) : c8ac9733c1d73dcd0b26e988770a7cefe6703df1139adbe3ec9f6158f92e3863
+### script de construire-builder (copie) dans le pod, de 12:52:48
+à 12:55:52, code 0
+     invité : 3 vCPU, 6119664 kB ; /w : tmpfs ; entrees : virtiofs ro,relatime, écriture refusée
+     témoin DNS snapshot.debian.org : échec, code 124 (attendu)
+     témoin TCP 192.168.161.13/5000 : échec, code 124 (attendu)
+     témoin TCP 192.168.161.13/3000 : échec, code 124 (attendu)
+     témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+     miroir revérifié : InRelease 0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675, 2 index, 199 paquets
+     miroir du chroot revérifié : InRelease 77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa et ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e, 4 index, 141 paquets
+     archive Go revérifiée : go1.26.11.linux-amd64.tar.gz, 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+     apt-get install hors ligne de 20 paquets : rc 0 en 1 s ; 0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded. ; mmdebstrap 1.5.7
+     mmdebstrap racine : rc 0 en 41 s, 287874560 octets, sha256 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+     bind-mounting /workspace/entrees/ into the chroot
+     unmounting the following mountpoints:
+     I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'workspace/entrees' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /w/mmdebstrap.FLkS63m1qK
+     tmpfs /w : 275 Mo (après racine)
+     mmdebstrap chroot : rc 0 en 40 s, 439498240 octets, sha256 233a2b4fd76418958136c5570f2256cc710c7b4ae1fcf8da7c615eeb750fc109
+     bind-mounting /workspace/chroot/ into the chroot
+     unmounting the following mountpoints:
+     I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'workspace/chroot' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /w/mmdebstrap.83VUQUU8GJ
+     tmpfs /w : 694 Mo (après chroot)
+     chroot sans Go amont : sha256 233a2b4fd76418958136c5570f2256cc710c7b4ae1fcf8da7c615eeb750fc109, 439498240 octets
+     chroot avec Go amont : sha256 a63a4833d5654c2629be00789165ac5cf0be977a6e776d13e3a54b425cbc2761, 684625920 octets ; go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35
+     tmpfs /w : 1191 Mo (Go amont ajouté au chroot)
+     tmpfs /w : 1581 Mo (couche du chroot écrite)
+     couche racine sha256:999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 (287874560 octets) ; couche du chroot sha256:1690067a504e0f095c1c6e3ab8b1f3ae9111331d71c4baeb66d26dafdd7d155c (684636160 octets), chroot intérieur sha256 a63a4833d5654c2629be00789165ac5cf0be977a6e776d13e3a54b425cbc2761 ; configuration sha256:7dda19ea35ddabfab6336113b7cbc12473862a0a9ab58b8055fd1cfc1f543f91 ; manifeste sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+     image.tar : 972523520 octets en 26 s
+     pic du tmpfs /w : 395 Mo sur 67 relevés ; memory.peak du cgroup : 2374615040
+manifeste construit : sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+OK   T-10 témoins réseau en échec : 4
+OK   T-10 miroir trixie revérifié : 1
+OK   T-10 miroir du chroot revérifié : 1
+OK   T-10 archive Go revérifiée : 1
+OK   T-11 couche racine : 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 287874560
+OK   T-12 mmdebstrap chroot : code 0 : 1
+ÉCART T-13 points de montage non retirés (W:) : 2 (attendu : 0)
+### chroot bâti : dpkg/status et sources.list, lus dans l'archive intérieure
+OK   transfert de /w/status-chroot : 130772 4bc891963cd2170f9efe005f55b0cbc150c53d8b1672f60b2b374e8d363d22a8
+OK   transfert de /w/sources-chroot : 218 d56f2cc91edc23067fffbd78fabdf6d07e59b1b061f6ce10b9746f905e4a8160
+OK   transfert de /w/mm-chroot.log : 1600 473149c37f4129dfa8664263998972582922b2501a825ba12a0d22659fd22652
+installés dans le chroot bâti : 141 ; liste : 141
+OK   T-12 chroot bâti égal à la liste (différence symétrique) : 0 141
+OK   T-13 sources.list du chroot : deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261105T000000Z bookworm main|deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261207T000000Z bookworm-security main
+T-14 (relevés, non prédits) : chroot sans Go amont : sha256 233a2b4fd76418958136c5570f2256cc710c7b4ae1fcf8da7c615eeb750fc109, 439498240 octets
+  chroot avec Go amont : sha256 a63a4833d5654c2629be00789165ac5cf0be977a6e776d13e3a54b425cbc2761, 684625920 octets ; go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35
+  couche racine sha256:999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 (287874560 octets) ; couche du chroot sha256:1690067a504e0f095c1c6e3ab8b1f3ae9111331d71c4baeb66d26dafdd7d155c (684636160 octets), chroot intérieur sha256 a63a4833d5654c2629be00789165ac5cf0be977a6e776d13e3a54b425cbc2761 ; configuration sha256:7dda19ea35ddabfab6336113b7cbc12473862a0a9ab58b8055fd1cfc1f543f91 ; manifeste sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+  image.tar : 972523520 octets en 26 s
+  pic du tmpfs /w : 395 Mo sur 67 relevés ; memory.peak du cgroup : 2374615040
+image.tar effacé du PVC
+pod essai-d12-construire retiré à 12:55:57
+## T-15 Loki par Grafana (comptes sur une heure)
+OK   T-15 lignes de essai-d12-construire (au moins une) : au moins une
+OK   T-15 lignes de essai-d12-prefetch (au moins une) : au moins une
+OK   T-15 lignes de essai-d12-prefetch-chroot (au moins une) : au moins une
+OK   T-15 lignes de essai-d12-preparer (au moins une) : au moins une
+OK   T-16 TaskRuns et PipelineRuns apparus pendant le banc : 0
+retrait à 12:55:58 : pods restants du banc ; PVC 0
+OK   T-16 pods et PVC du banc restants : 0 0
+OK   T-17 durée du banc sous 900 s (414 s) : oui
+OK   script de construction : code : 0
+écarts : 1

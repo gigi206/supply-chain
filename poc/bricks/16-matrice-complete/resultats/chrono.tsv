@@ -102,3 +102,7 @@
 16 Debian 12 : prédictions de L1b	2026-12-07T12:04:00Z	à sec après « continue » ; 8dc58b46, relues par le conseiller, retouches b4ae112e
 16 Debian 12 : L1b lancé	2026-12-07T12:16:12Z	script cba3bb3b (relu après d2e6ded3) ; accord permanent du 18/11 ; fin 12:16:28Z, 50 cas, 0 écart
 16 Debian 12 : index -security copié, 16/sante effacé	2026-12-07T12:16:44Z	copie sous 16/d12/bookworm-security à 12:16:39Z (sha256 égaux) ; P7 du relevé de santé : effacement fait
+16 Debian 12 : prédictions de T	2026-12-07T12:29:35Z	à sec après « continue » ; d1e6eef0, retouches 72a6e79b
+16 Debian 12 : réponse T, envoi 1	2026-12-07T12:35:18Z	question 12:33:34Z ; « Banc complet (Reco.) »
+16 Debian 12 : T, étape sec	2026-12-07T12:48:39Z	fin 12:48:50Z, 0 écart (script ab068803)
+16 Debian 12 : T, banc	2026-12-07T12:49:02Z	fin 12:55:58Z, 414 s, 1 écart de mesure (T-13) ; chroot égal à la liste, manifeste 5b257f00

@@ -181,3 +181,41 @@ Deux autres retouches :
 Le précédent du sous-chemin est lu : `prefetch-deb`, non root, tourne déjà sur `subPath: fermeture` (`prefetch-deb-sample-app.signee.yaml`, ligne 193, jouée par C6). Retouches non relues.
 
 `sec` est lancé sous l'accord permanent du 18/11 (hôte seul, Zot jetable), `banc` sous « Banc complet (Reco.) ». **T-17 est la prédiction fragile** (deux prefetch, attentes de Loki) : un dépassement des 900 s sera un écart de durée, et la borne ne sera pas retouchée après coup.
+
+## Étape `sec` (2026-12-07T12:48:39Z à 12:48:50Z) : 0 écart
+
+Journal : [`d12-t-sec.log`](d12-t-sec.log).
+
+- **T-1** : les trois fichiers en service sont signés. Repoussés dans le Zot jetable, ils redonnent les digests de C2 et C3 (`0af5fd86…`, `4a50d537…`, `4e91e6d9…`).
+- **T-2** : seuls les chemins JSON prévus changent, et l'image est égale.
+  - Dans les scripts, aucun bloc n'est hors des plages.
+  - `prefetch-deb` : 11 lignes de la source touchées, 21 lignes de la copie.
+  - `construire-builder` : 5 lignes de la source touchées, 33 lignes de la copie, dont 28 insérées.
+  - Les estimations (environ 25 et 45 lignes) comptaient autrement ; elles ne sont pas jugées.
+- **T-3** : les arguments de `mm racine` sont égaux à l'octet (15 arguments). Pour `mm chroot`, il y a exactement 9 lignes différentes : la suite, une source contre deux, le crochet final et le crochet `rmdir`.
+- **T-4** : sur l'arbre unique, la simulation donne les 141 mêmes triplets. apt nomme `main` pour les 8 versions égales, et la liste reste `66cb6aec…`.
+- **T-5 et T-6** : rien n'est écrit ailleurs. Seule la ligne neuve `suite=trixie; sources=("$src")` contient `trixie`.
+
+## Banc (2026-12-07T12:49:02Z à 12:55:58Z, 414 s) : 1 écart, de mesure
+
+Journal : [`d12-t-banc.log`](d12-t-banc.log). Le banc a tourné sur `a3fc8c6c`. Les copies jouées sont celles qu'a jugées `sec` : les sha256 du marqueur sont égaux.
+
+| N° | Résultat | Mesure |
+|---|---|---|
+| T-7 | **tenue** | quatre formes admises (dry-run serveur) ; pods sur `sc-build`, runc pour les prefetch et preparer, Kata pour la construction |
+| T-8 | **tenue** | prefetch trixie : 199 paquets, 133 065 812 octets, en 185 s environ |
+| T-9 | **tenue** | `prefetch-chroot` : 141 paquets, 107 382 124 octets, 4 index ; 123 `.deb` sous `pool/main`, 18 sous `pool/updates` ; deux résultats d'instantané. Sortie vers `/archive/debian-security/` admise par la politique en service, lue sans modification (sélecteur `tekton.dev/task: prefetch-deb`) |
+| T-10 | **tenue** | 4 témoins réseau en échec ; les deux arbres et l'archive Go sont revérifiés (`miroir du chroot revérifié : …, 4 index, 141 paquets`) |
+| T-11 | **tenue** | couche racine `999a0ae4…`, 287 874 560 octets : non-régression de la racine |
+| T-12 | **tenue** | mmdebstrap chroot, code 0 ; les **141** paquets `install ok installed` du chroot bâti sont **égaux** aux 141 triplets de la liste (différence symétrique nulle). C'est le premier contrôle réel de L1 et de L1b, `usrmerge` et les 18 paquets de `-security` compris |
+| T-13 | **tenue sur le fond, écart de mesure** | `sources.list` du chroot : les deux lignes attendues. Un seul montage (`bind-mounting /workspace/chroot/` une fois pour deux sources), ce qui confirme la lecture de `setup00.sh`. **0 ligne `W:` émise.** Le script a compté 2 lignes : son motif prend aussi les lignes `I: running --customize-hook`, qui citent le texte de l'`echo`. Le même motif compte 2 lignes dans les journaux de V et de R. L'écart reste au journal ; la prédiction n'est pas corrigée |
+| T-14 | relevé | chroot sans Go : `233a2b4f…`, 439 498 240 octets. Avec Go 1.26.11 : `a63a4833…`, 684 625 920 octets. Couche du chroot : `1690067a…`, 684 636 160 octets, du même ordre que celle de trixie (696 924 160), comme l'extrapolation l'attendait. `image.tar` : 972 523 520 octets. Pic du tmpfs : 395 Mo. **Manifeste : `sha256:5b257f00…`** |
+| T-15 | **tenue** | au moins une ligne dans Loki pour chacun des quatre pods |
+| T-16 | **tenue** | aucun TaskRun ni PipelineRun ; pods et PVC retirés |
+| T-17 | **tenue** | 414 s |
+
+**Lecture** (table écrite avant le lancement) : T-9 à T-13 tiennent, donc les copies et la méthode de L1 et L1b tiennent. La signature (envoi 2) peut suivre. Le manifeste `5b257f00…` prédit celui de B si la construction est reproductible, comme pour trixie : c'est une **prédiction pour B, pas une mesure**.
+
+**Relectures** : le script a été relu après `3cb53cdf`. Les retouches d'`ab068803` n'ont pas été relues avant le lancement, et cette consignation n'est pas relue.
+
+**À relire avant poussée** : `d12-t-banc.log` contient les adresses des témoins TCP (déjà dans la tâche en service), le nom du nœud et un résumé de la politique de sortie lue en service.
