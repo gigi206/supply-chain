@@ -592,3 +592,38 @@ Paquets de banc fabriqués, servis par le registre de banc. Chaque canari est un
   npm sous (a') demande `<registre>/<nom>/-/<fichier>` en gardant le chemin du mandataire (NB-PF). Les captures du Nexus
   (`nexus-captures.sha256`) devraient donc servir les demandes de npm, si la forme des noms à portée est la même. Ce sera
   une prédiction du rejeu, au banc `konflux_mandataire.sh`, avec une recapture si elle tombe, comme pour yarn (B4).
+
+## Relecture du conseiller après les canaris, et prédictions avant mesure
+
+### Ce qui n'est pas encore tranché
+
+- **Git** : le refus n'est pas « tranché par DN1 ». La question disait « jusqu'à une mesure ». NB-S2 en fait un refus
+  durable, et c'est au propriétaire de le confirmer. Il y a un coût que DN1 ne nommait pas : Hermeto télécharge les
+  dépendances git de npm (`resolver.py`:103-104), donc la façade refuserait des projets que Hermeto accepte.
+  - Voie non mesurée (N) : dans la copie, pointer les entrées git vers les archives que closure a déjà faites, comme
+    `closure inject` le fait pour la construction.
+- **https hors registre** : NB-U n'a pas tourné. Il est mesuré ci-dessous.
+- **Autres hôtes de registre sous mandataire** : aujourd'hui, closure envoie les entrées `registry.yarnpkg.com` d'un verrou
+  npm au mandataire npm (`hermeto/proxy.go`:25). npm, lui, contourne le mandataire pour ces entrées (NB-M). C'est un recul
+  d'un comportement validé, sauf si `--replace-registry-host=always` le corrige. La condition de `reify.js`:844-845 accepte
+  cette valeur. Ce réglage n'est sûr que tant que les entrées https hors registre sont refusées, car `always` les
+  redirigerait aussi. La règle de l'union, dans le code, couvrira les trois hôtes que le lecteur classe comme registre
+  (`jsRegistries` : `registry.npmjs.org`, `registry.yarnpkg.com`, `npm.jsr.io`).
+- **DN3** : l'option « ignorer » ne vaut que si un verrou fait avec une clé du `.npmrc` du projet passe sans elle. Cas
+  connu : `legacy-peer-deps=true`.
+
+### Prédictions NB-RH, NB-U, NB-L et NB-I (`banc/npm_reglages.sh`, avant lancement)
+
+| N° | Mesure | Prédiction |
+|---|---|---|
+| NB-RH0 | `acorn` résolu sur `registry.yarnpkg.com`, `--registry` du banc avec `prefixe/`, sans `replace-registry-host` | `acorn` est demandé à `registry.yarnpkg.com` (journal de npm) |
+| NB-RH | même chose, `--replace-registry-host=always` | toutes les demandes au banc sous `/prefixe/`, `acorn` compris ; aucune connexion hors de la boucle |
+| NB-U0 | `acorn` résolu sur une URL https hors registre (registre de banc n° 2, `/autre/acorn-8.15.0.tgz`), sans `always` | npm va la chercher au n° 2 : code 0 |
+| NB-U | même chose, avec `always` | la demande part au n° 1 sous `/prefixe/autre/…`, qui répond 404 : code non nul |
+| NB-L | projet `react@17.0.2` et `react-dom@18.2.0` (pair incompatible), verrou écrit par `npm install --package-lock-only --legacy-peer-deps` (vrai registre, aucune archive), puis `npm ci --ignore-scripts` dans une copie sans `.npmrc` | **échec `ERESOLVE`** ; avec `--legacy-peer-deps` en ligne de commande : code 0 |
+| NB-I | npm-cache, `NODE_ENV=production`, sans `--include` | moins de 563 archives (les dépendances de développement sont omises) |
+| NB-I2 | même chose, avec `--include=dev --include=optional --include=peer` | 563 archives, comme NB-C |
+
+Encore N après cette mesure : un verrou `lockfileVersion` 2, et un vrai projet à espaces de travail dont toutes les
+entrées viennent du registre. Le seul cas réel à espaces de travail est refusé (entrées git), et le support repose sur un
+verrou écrit à la main (NB-S).
