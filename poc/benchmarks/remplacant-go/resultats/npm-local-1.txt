@@ -1,0 +1,11 @@
+début 2026-12-07T15:58:43Z
+modèle local écrit
+LOC : code 0 ; canaris [] ; git exécuté : 0 ; installés : canari-dep canari-git canari-https  ; 
+LOC-always : code 1 ; canaris [] ; git exécuté : 0 ; installés :  ; npm error code E404
+LOC-temoin : code 0 ; canaris [dep-install dep-postinstall dep-preinstall https-preinstall ] ; git exécuté : 0 ; installés : canari-dep canari-git canari-https  ; 
+== NB-LP (vrai registre)
+LP : code 0 ; node_modules : 478 entrées
+  couples du registre : 474 (dont 23 à os/cpu/libc) ; fichiers de content-v2 : 453
+  trouvés par integrity : 453 ; égaux à hermeto : 453 ; égaux à nous : 453 ; sans fichier hermeto : 0
+  absents : 21 dont plateforme 21
+fin 2026-12-07T15:58:50Z

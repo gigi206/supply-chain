@@ -672,3 +672,23 @@ verrou écrit à la main (NB-S).
 | NB-LOC-always | même chose avec `--replace-registry-host=always` | même résultat : `file://` n'a pas d'hôte à remplacer |
 | NB-LOC (témoin) | même chose sans `--ignore-scripts` | canaris de `canari-dep` (3) et `https-preinstall`, **pas** `git-prepare`, car un paquet installé depuis une archive ne lance pas `prepare` |
 | NB-LP | npm-setup-node (3 entrées `peer`), `npm ci --legacy-peer-deps`, vrai registre | code 0, 453 archives au cache, comme sans l'option (NB-C) |
+
+## Mesures NB-LOC et NB-LP (2026-12-07T15:58:43Z à 15:58:50Z, `banc/npm_local.sh` sur `03bae7e6`, journal `resultats/npm-local-1.txt`)
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| NB-LOC | code 0, aucun canari, pas de `git` | **conforme** : code 0 ; `canari-dep`, `canari-git` et `canari-https` installés ; aucun canari ; aucun `git` |
+| NB-LOC-always | même résultat | **non conforme** : code 1, `E404`. Sous `always`, npm réécrit **aussi** les `file://` : `https://127.0.0.1:18481/prefixe` + le chemin du fichier local. C'est le `reify.js`:844-847 lu plus haut, puisque `always` ne regarde pas l'hôte |
+| NB-LOC (témoin) | canaris de `canari-dep` (3) et `https-preinstall`, pas `git-prepare` | **conforme** : les 4 canaris prévus, pas de `git-prepare`, pas de `git` |
+| NB-LP | 453 archives, code 0 | **conforme** : code 0 ; 453, égales à Hermeto ; les mêmes 21 absentes. `node_modules` a 478 entrées au lieu de 475 : l'arbre extrait change, pas le cache |
+
+**Ce qui en découle** :
+- **Les archives locales gardent les projets à entrées git et https.** npm n'exécute rien de ces paquets, et ne lance pas
+  git. C'est la voie de la section 2.2. npm-chalk, npm-fecha et npm-positif peuvent rester admis.
+- **Mais `always` et les archives locales sont incompatibles.** Sous un mandataire, il reste deux voies pour les entrées
+  `registry.yarnpkg.com` :
+  - dans la copie, réécrire leur hôte en `registry.npmjs.org`, que le remplacement par défaut envoie au mandataire. Le chemin
+    est le même, et npm contrôle l'`integrity` du verrou. Ce n'est pas mesuré (N) ;
+  - ou les refuser sous mandataire.
+- **`--legacy-peer-deps` toujours passé** : sur npm-setup-node, il ne change pas le cache. Il permettrait d'ignorer le
+  `.npmrc` du projet sans faire refuser un verrou fait sous cette clé (NB-L). Ce n'est mesuré que sur ce cas et sur NB-L.
