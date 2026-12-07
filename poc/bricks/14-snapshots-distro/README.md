@@ -16,7 +16,7 @@ En proposant cette brique, la session a écrit que Pulp est « Sain » au doc 04
 
 - **05** (rpm) : la fermeture compte 235 fichiers, dont 222 rpm, pour 319 086 430 octets. Elle est poussée dans Zot. Deux builds `--hermetic-build` tournent sans réseau depuis la fermeture restaurée (M3). La source de résolution est `vault/rocky/9.7`, en `baseurl` fixes (D2 (a)) : un dépôt figé, mais sans durée de conservation garantie d'après le doc 00. L'outillage vient de Rocky 9.8 par digest (D4 (a)) ([README de la 05](../05-rpm-mock/README.md)).
 - **06** (deb, Debian 13) : la résolution se fait contre l'instantané `snapshot.debian.org` `20261105T000000Z`, puis seule la fermeture compte ([README de la 06](../06-deb-sbuild/README.md)).
-- **07d** : la chaîne deb en service (Go amont) garde le seul instantané `20261105T000000Z`. L'instantané de trixie-backports `20261121T080000Z` est le plan de sortie mesuré, pas la voie en service ([doc 04](../../../docs/04-sante-projets.md), ligne 219 ; [README de la 07d](../07d-deb-go126/README.md)).
+- **07d** : la chaîne deb en service (Go amont) garde le seul instantané `20261105T000000Z`. L'instantané de trixie-backports `20261121T080000Z` est le plan de sortie mesuré, pas la voie en service ([doc 04](../../../docs/04-sante-projets.md), ligne 220 ; [README de la 07d](../07d-deb-go126/README.md)).
 - **Doc 00, §11**
   - Les snapshots publics servent **en secours seulement**.
   - Les vaults Rocky et Alma n'ont **pas de durée de conservation garantie**.
