@@ -1,0 +1,221 @@
+# Identifiants des mandataires pour tous les types, et mandataire dans `closure fetch` : cadrage à sec
+
+Écrit le 2026-12-07 à partir de 21:48:09Z (`date -u`), avant tout code et toute mesure. Décisions du propriétaire du 07/12 :
+« Chapitre mandataires » ; plus tôt, « Oui, il en faut » (identifiants) et « Les deux » (variable et fichier). Le cadrage a
+été relu par le conseiller avant rédaction, et ses remarques sont intégrées.
+
+Le chapitre a deux parts :
+- les identifiants `proxy_login` et `proxy_password` pour gomod, yarn 2+, pip, cargo, bundler et pnpm, comme Hermeto, alors
+  qu'aujourd'hui seul npm les accepte ;
+- le mandataire et ses identifiants dans `closure fetch`, qui n'en a aucun aujourd'hui (forme à trancher, question Q1).
+
+## 1. Lectures préalables (non prédites)
+
+### Hermeto 0.64.0 (sources de `~/.cache/supply-chain-argo-l3/hermeto/src`, `hermeto/core/`)
+
+Les références sont citées en fichier et ligne, sans code recopié.
+
+- **Règles communes** (`config.py`:113-139) :
+  - login et mot de passe vont ensemble ;
+  - un login exige une URL de mandataire.
+- **bundler** (`package_managers/bundler/main.py`:117-124, 138-140) : en-tête `Authorization: Basic` (aiohttp) sur toutes les
+  URL de la liste, réécrites vers le mandataire.
+- **pnpm** (`javascript/pnpm/main.py`:82-89, 98-107) : en-tête Basic sur les seules archives du registre réécrites vers le
+  mandataire. Les autres partent sans en-tête.
+- **pip** (`python/pip/main.py`:432-440, `_download_pypi_packages` l. 286-287) :
+  - Basic seulement si l'index interrogé est le mandataire (`query_url == proxy_url`) ;
+  - l'en-tête va alors à la résolution (requests) **et à toutes les URL de fichiers** rendues par l'index, quelle que soit
+    leur origine.
+- **yarn 2+** (`javascript/yarn/main.py`:354-362) : `npmAlwaysAuth: true` et `npmAuthIdent: "<login>:<mot de passe>"` en clair
+  dans le `.yarnrc.yml` du projet, à côté de `npmRegistryServer` = mandataire.
+- **gomod** (`gomod/main.py`:757-775, 1488-1503) :
+  - si un login est posé, un fichier `NETRC` est écrit (`machine` = hôte et port de l'URL, `login`, `password` en clair) ;
+  - `GOPROXY` doit alors être une URL seule, sinon refus « proxy_url must contain exactly one URL when login is present » ;
+  - `GOAUTH` n'est pas posé : go lit `NETRC` par défaut.
+- **cargo** (`cargo/config.py`:69-70, 169-186) :
+  - le registre `cargo-proxy` reçoit `token = "Basic base64(login:mdp)"` ;
+  - `global-credential-providers = ["cargo:token"]` est ajouté ;
+  - le vrai `cargo vendor` télécharge.
+- **npm** (`javascript/npm/resolver.py`:89-92) : Basic, chapitre clos.
+- **konflux-build-cli 5cc0980d** (lu au chapitre mandataire, `cadrage-mandataire.md`) : ne transmet **aucun identifiant**,
+  seulement les URL. Les identifiants ne servent donc que hors de la tâche Konflux standard (tâche maison, poste, CI).
+
+### closure aujourd'hui
+
+- **Qui télécharge** :
+  - gomod : le vrai go (`gomod.go`, `goEnv` l. 392-396, avec `GOAUTH=off`) ;
+  - yarn 2+ : le vrai yarn (`yarn.go`, `yarnSettings` l. 366-379). Le fichier de réglages est écrit en **0644** et nommé au
+    hasard, sous `<sortie>/tmp-yarn/<n>`, effacé en fin de lancement ;
+  - npm (package-lock) : le vrai npm, identifiants déjà donnés (chapitre clos) ;
+  - pip, pnpm, bundler, cargo, ainsi que les entrées conditionnelles de yarn 2+ et les archives de yarn 1 : le client de
+    closure (`network.Client`), à travers `network.Proxied`. Les règles `Rule{Base, Kind}` sont indexées par hôte de
+    registre.
+- **Client** (`network/network.go`:42-138) :
+  - `AllowProxy` ajoute un préfixe ; `underProxy` rend le **premier** préfixe qui correspond ;
+  - la façade appelle `AllowProxy` en parcourant une map (`hermeto/fetch.go`:145-148), donc l'ordre est aléatoire ;
+  - une redirection depuis un mandataire doit rester sous le même préfixe.
+- **Façade** :
+  - `proxyPlan` (`hermeto/proxy.go`) : `registryUses` donne, par type demandé, les hôtes et le mandataire **par lequel** on
+    passe (`via`). Une demande pip passe ses crates par le mandataire **cargo** ;
+  - `npmCredentials` (`hermeto/config.go`:211-250) applique les règles de Hermeto, refuse les identifiants d'un type demandé
+    autre que npm et ignore ceux d'un type non demandé ;
+  - `proxyFor` (`config.go`:265-300) : une liste `GOPROXY` faite seulement d'entrées canoniques (`https://proxy.golang.org`,
+    `direct`) vaut « pas de mandataire » ; sinon une URL seule est exigée.
+- **`closure fetch`** (`cmd/closure/fetch.go`) : aucun mandataire. npm va à `https://registry.npmjs.org/`, yarn 2+ à son
+  registre par défaut.
+- **Banc** :
+  - go 1.27.3 (`rejeu_final.sh` l. 16), yarn 4.18.0, npm 10, node 22 ;
+  - `registre_tls.py --exige-auth` répond 401 sans le bon en-tête ;
+  - les captures du vrai Nexus sont servies par `mandataire_banc.py` (`konflux_mandataire.sh`).
+
+### go : lecture de la 1.27.3 du banc (`src/cmd/go/internal/auth`, `web/http.go`)
+
+- `GOAUTH=off` coupe toute lecture de `NETRC` (`auth.go`, `AddCredentials`). Il faut donc `GOAUTH=netrc` pour que go envoie
+  les identifiants.
+- **Lecture du fichier** : `parseNetrc` découpe sur les blancs (`strings.Fields`). Un login ou un mot de passe à blanc ne
+  peut pas s'écrire, et il n'y a pas de guillemets.
+- **Portée** : l'identifiant est rangé sous `machine`, puis cherché par préfixes du chemin, en remontant jusqu'à
+  « hôte[:port] ». C'est la différence avec la 1.24.7, qui ne tente que l'URL entière puis l'hôte. Il part donc vers **tout
+  chemin** de cet hôte et port, pas seulement sous le préfixe du mandataire.
+- **Envoi** : avant la première demande (`web/http.go`:130), puis de nouveau sur une réponse 4xx (l. 161).
+- **Redirections** : `net/http` recopie l'en-tête vers le même nom d'hôte, **quel que soit le port**, et vers ses
+  sous-domaines (`shouldCopyHeaderOnRedirect`, client.go:1017-1038). Le chapitre gomod a mesuré que go suit les
+  redirections de `GOPROXY`.
+
+### yarn 4.18.0 (non relu à la ligne, à mesurer)
+
+- Ce que `npmAuthIdent` accepte : « login:mdp » en clair, ou sa forme base64 ? Point à mesurer (MY2).
+- Les valeurs du fichier de réglages passent-elles par le développement `${VAR}` ? À mesurer (MY2).
+- **Autres registres** : `yarnrcAllowed` (`yarn.go`:80-85) n'admet ni `npmScopes`, ni `npmRegistries`, ni
+  `npmRegistryServer` dans le projet. Le seul registre que yarn connaît est donc celui que closure pose.
+
+## 2. Conception proposée (à sec, à revoir après les mesures)
+
+### 2.1 Règles communes (façade, puis `closure fetch` selon Q1)
+
+- `npmCredentials` devient `proxyCredentials`. Il rend, **par type de mandataire** (`via` de `registryUses`), la valeur
+  base64 de « login:mdp » (UTF-8). Les règles de Hermeto sont gardées :
+  - login et mot de passe ensemble ;
+  - URL exigée ;
+  - pas de « : » dans le login.
+- **Type demandé** : un identifiant est gardé quand son type sert de `via` à un type demandé, donc ceux de cargo pour une
+  demande pip. Sinon il est ignoré et journalisé, comme aujourd'hui.
+- **yarn 1** : son mandataire n'est pas utilisé (Hermeto), ses identifiants sont donc ignorés et journalisés.
+- **Même hôte, identifiants différents** : deux types qui partagent un hôte doivent avoir le même mandataire (`proxyPlan`,
+  déjà) et désormais les mêmes identifiants (npm et pnpm sur `registry.npmjs.org`). Sinon la demande est refusée.
+- **Journal** : les identifiants ne sont jamais écrits dans le journal, `closure.json`, les SBOM ni les raisons de refus, et
+  ne passent jamais en argument d'un processus.
+
+### 2.2 Client de closure (pip, pnpm, bundler, cargo, entrées conditionnelles de yarn 2+)
+
+- **Pose de l'en-tête** : `Client.AllowProxyAuth(prefix, basic)`. `Client.Get` pose `Authorization: Basic …` sur une demande
+  sous un préfixe muni d'identifiants, et sur elle seule.
+- **Choix du préfixe** : `underProxy` prend le **plus long** préfixe qui correspond, au lieu du premier d'un ordre aléatoire.
+  Deux préfixes égaux ou emboîtés avec des identifiants différents sont refusés au départ. C'est le cas d'un mandataire pip
+  dont le `FilesPrefix` contient la base d'un autre type.
+- **pip** :
+  - l'en-tête va à l'index du mandataire et aux fichiers admis sous son `FilesPrefix`, **jamais aux fichiers joints en
+    direct** (exigences à URL directe) ;
+  - **écart nommé avec Hermeto**, qui l'envoie à tous les fichiers ;
+  - le `FilesPrefix` (chemin du mandataire sans `simple/`) est plus large que l'URL du mandataire. L'en-tête y part, et c'est
+    dit.
+- **cargo** : l'en-tête va à `config.json` et aux crates sous `dl`. `dl` est déjà contraint à l'origine et au chemin du
+  mandataire. Écart : Hermeto passe par le jeton de cargo, closure envoie un en-tête Basic direct.
+- **Redirections** : elles restent sous le même préfixe, et l'en-tête suit, puisque c'est le même hôte.
+- **Statut provisoire** : pour pip, pnpm, bundler et cargo, ce code vit jusqu'au chapitre « vrai binaire » du type. Ce
+  chapitre-là devra donner les identifiants au vrai binaire, comme pour npm.
+
+### 2.3 gomod (vrai go)
+
+- **Quand un login est posé**, closure écrit `<tmp-go>/netrc` (0600). Son contenu est une ligne `machine <hôte[:port]> login
+  <l> password <p>`, l'hôte et le port étant ceux de la base donnée à `GOPROXY`.
+- **Environnement** : `NETRC=<ce fichier>` et `GOAUTH=netrc` à la place de `GOAUTH=off`. Sans login, rien ne change
+  (`GOAUTH=off`).
+- **Pas pour `go version`** : le fichier n'est pas écrit pour cet appel, qui garde `GOAUTH=off`.
+- **Refus avant go** :
+  - un login ou un mot de passe qui contient un blanc, car netrc ne peut pas l'écrire. C'est plus strict que Hermeto, qui
+    écrirait un fichier faux ;
+  - un login avec un `GOPROXY` fait seulement d'entrées canoniques. Hermeto refuse la liste à virgule, mais, sur
+    `https://proxy.golang.org` seul, enverrait les identifiants à proxy.golang.org.
+- **Prix nommés** :
+  - go envoie l'identifiant à tout chemin de l'hôte et du port du mandataire ;
+  - sur redirection, il le recopie vers le même nom d'hôte, à tout port, et vers ses sous-domaines (à mesurer, MG3) ;
+  - `<tmp-go>` n'est pas effacé si closure est tué, comme `.tmp-npm`.
+
+### 2.4 yarn 2+ (vrai yarn)
+
+- **Réglages** : `npmAlwaysAuth: true` et `npmAuthIdent` sont ajoutés au fichier de réglages tiré au hasard, qui passe en
+  **0600** dès qu'il porte un identifiant. Il est effacé avec `tmp-yarn` en fin de lancement.
+- **Forme de `npmAuthIdent`** :
+  - la **forme base64** si yarn l'accepte (MY2) : même en-tête, et aucun `${`, `"`, `\` ni `#` dans la valeur ;
+  - sinon, la forme claire de Hermeto, et refus d'un mot de passe qui contient `${`.
+- **Sortie de yarn** : sa fin entre dans les raisons de refus. Le canari ne doit pas y paraître (MY4).
+
+### 2.5 `closure fetch` : selon la réponse à Q1
+
+Dans tous les cas :
+- le code du plan, des règles, des marques SBOM et des identifiants sort de `internal/hermeto` vers un paquet commun ;
+- seule la lecture des réglages diffère entre la façade et `closure fetch`.
+
+## 3. Question au propriétaire
+
+**Q1. Forme du mandataire et de ses identifiants dans `closure fetch`**, sachant que le mot de passe ne passe jamais en
+argument :
+
+- **(a) Mêmes noms que la façade** (recommandée) :
+  - `closure fetch` lit `HERMETO_<TYPE>__PROXY_URL`, `__PROXY_LOGIN` et `__PROXY_PASSWORD`, et un fichier de réglages au
+    format de Hermeto (`--config-file`) ;
+  - les règles sont les mêmes, et les marques SBOM aussi ;
+  - une seule convention : un réglage Konflux ou une CI qui marche pour la façade marche pour `closure fetch`.
+  - Noms : ceux de Hermeto, donc `GOMOD` et non `GO_MOD`. Mesuré le 07/12 (`resultats/mandataire-noms-1.txt`) :
+    Hermeto 0.64.0 ignore `HERMETO_GO_MOD__PROXY_URL` sans avertir et reste sur `proxy.golang.org`. closure l'ignore aussi,
+    mais avec un avertissement.
+- **(b) Noms propres à closure** : `CLOSURE_<TYPE>_PROXY_URL`, `_LOGIN`, `_PASSWORD`, et les URL dans `--settings`. Deux
+  conventions à tenir.
+- **(c) Les deux** : (a) et (b), avec une règle de priorité à écrire.
+
+## 4. Mesures avant le code, avec leurs prédictions
+
+Les mesures se font sur le banc, avec les canaris seuls (`canari-login-7f3a`, `canari-mdp-91bd`, faux `canari-faux-2c5e`), sous
+`unshare -rn` quand le banc sert en 443.
+
+| Mesure | Ce qui est fait | Prédiction |
+|---|---|---|
+| MG1 | go 1.27.3, `go mod download` contre `registre_tls.py --exige-auth`, avec `GOAUTH=netrc` et `NETRC` | code 0 ; chaque demande porte le bon en-tête |
+| MG1b | la même, avec `GOAUTH=off` et le même `NETRC` | échec 401 ; aucune demande avec en-tête |
+| MG1c | la même, mot de passe faux | échec 401 ; aucun repli ailleurs (une URL seule) |
+| MG2 | l'en-tête part dès la première demande | oui (`web/http.go`:130) |
+| MG3 | redirection du mandataire vers le même hôte à un autre port, puis vers un autre hôte | en-tête recopié vers l'autre port, pas vers l'autre hôte |
+| MG4 | identifiants dans l'environnement et les arguments de go (`strace -f -v`) | seul le chemin de `NETRC` paraît, jamais le login ni le mot de passe |
+| MY1 | yarn 4.18.0, `npmAlwaysAuth` et `npmAuthIdent` en clair, registre `--exige-auth` | code 0 ; en-tête juste sur métadonnées et archives |
+| MY2 | `npmAuthIdent` en base64, et un mot de passe à `"`, `\`, `#`, `:`, `${HOME}`, non-ASCII | (N) ; prédiction : base64 accepté avec le même en-tête ; en clair, `${HOME}` est développé |
+| MY3 | redirection du registre vers un autre port et un autre hôte | (N) : à relever, sans prédiction ferme |
+| MY4 | mot de passe faux : sortie de yarn et raison du refus | refus ; ni le login ni le mot de passe dans la sortie |
+| MC1 | tests unitaires du client | en-tête sous le préfixe seul ; plus long préfixe ; emboîtement à identifiants différents refusé ; aucun en-tête sur un fichier pip direct ; `config.json` de cargo authentifié ; redirection sous le préfixe authentifiée |
+| MC2 | pip, pnpm, bundler, cargo sur les captures du vrai Nexus, `mandataire_banc.py` exigeant l'en-tête (option à ajouter, comme `--exige-auth`) | code 0 ; sortie identique à celle sans identifiants, hors rien ; 401 sans identifiants ; aucune demande sans en-tête |
+
+## 5. Prédictions générales du chapitre (à tenir au rejeu)
+
+- **Témoins inversés** :
+  - `proxy-identifiant` (`konflux_temoins.sh`) : refusé aujourd'hui par « Proxy password must be set », il le reste (login
+    sans mot de passe) ;
+  - un témoin neuf, avec login et mot de passe sur un autre type que npm, passe ;
+  - le refus « supported for npm only » disparaît ;
+  - `TestNpmCredentials` est réécrit en `TestProxyCredentials`.
+- **Par type** (gomod, yarn 2+, pip, pnpm, bundler, cargo), pour un registre qui exige l'en-tête :
+  - sans identifiants : refus (401) ;
+  - mot de passe faux : refus, sans repli direct ;
+  - identifiants justes : code 0 ;
+  - aucun en-tête hors du préfixe (client de closure) ou hors de l'hôte (go, yarn : portée nommée).
+- **Canaris** : absents de `closure.json`, des SBOM, des journaux, des raisons de refus, des arguments et de l'environnement
+  des processus enfants (`strace -v`), et de la sortie après le lancement.
+- **Fichiers** : `netrc` et le fichier de réglages de yarn en 0600, effacés en fin de lancement.
+- **Sans identifiants**, tout le reste est identique au rejeu 31 (rejeu complet, puisque l'outil change).
+
+## 6. Ce que ce chapitre ne fait pas
+
+- **Vrai Nexus authentifié** : il n'est pas mesuré, comme pour npm. Les identifiants sont mesurés sur des registres de banc
+  qui exigent l'en-tête.
+- **Jeton de cargo** : `cargo:token` est sans objet tant que closure télécharge les crates lui-même.
+- **Autres schémas** : pas de jeton porteur ni d'authentification autre que Basic. Hermeto n'en a pas non plus.
+- **Chapitres « vrai binaire »** : ceux de pip, pnpm, bundler et cargo ne sont pas ouverts ici.
