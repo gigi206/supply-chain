@@ -14,6 +14,8 @@
 # Retouché après la relecture du conseiller (après 71b97e83) : architecture lue sans ancre de fin de ligne ; nombre de lignes
 # Inst et trois premières au journal ; umask 022 et miroirs lisibles par tous ; L1-1 sur les lignes Get/Hit/Ign/Err en
 # http(s) (motif de construire-deb, ligne 73) ; L1-11 borné à 16/ et aux dossiers d'entrée ; le code de sortie fait foi pour L1-3.
+# Passage 1 (2026-12-07T10:47:56Z, resultats/d12-l1-passage1.log) : témoin tenu, L1-10 en écart (141), liste non écrite parce que
+# le script exigeait 0 écart, au-delà des prédictions ; condition d'écriture ramenée au témoin, à L1-7 et à L1-9.
 # Usage (racine du dépôt) : bash poc/bricks/16-matrice-complete/d12-l1.sh
 set -uo pipefail
 export LC_ALL=C
@@ -139,20 +141,23 @@ etape() {
         if ($i ~ /^Filename: /) f = substr($i, 11) }
       print n, v, a, h, z, f}' | sort -u > "$W/index-bookworm.txt"
   awk 'NR == FNR {k[$1 " " $2 " " $3]; next} ($1 " " $2 " " $3) in k' "$W/sim-bookworm.txt" "$W/index-bookworm.txt" | sort -u > "$W/liste.txt"
+  local k9=$KO
   attendu "L1-9 paquets simulés absents de l'index de bookworm (seule source : main au 05/11)" \
     "$(( $(wc -l < "$W/sim-bookworm.txt") - $(awk '{print $1, $2, $3}' "$W/liste.txt" | sort -u | wc -l) ))" 0
   attendu "L1-9 une seule ligne d'index par paquet" "$(wc -l < "$W/liste.txt")" "$(wc -l < "$W/sim-bookworm.txt")"
+  local l9=$((KO - k9))
   local n
   n=$(wc -l < "$W/sim-bookworm.txt")
   echo "paquets simulés pour bookworm : $n"
   if [ "$n" -ge 110 ] && [ "$n" -le 140 ]; then attendu "L1-10 entre 110 et 140" oui oui; else attendu "L1-10 entre 110 et 140" "$n" "110 à 140"; fi
   echo "liste :"; awk '{print "  " $1, $2, $3}' "$W/liste.txt"
-  if [ "$temoin" = 0 ] && [ "$KO" = 0 ]; then
+  # Écriture selon les prédictions (L1-5 et L1-7) et l'en-tête (L1-9) : L1-10, borne extrapolée, ne bloque pas (passage 1)
+  if [ "$temoin" = 0 ] && [ "$rb" = 0 ] && [ "$l9" = 0 ]; then
     mkdir -p "${S%/*}"
     cp "$W/liste.txt" "$S"
     echo "liste écrite : $S, $(wc -l < "$S") lignes, sha256 $(h256 "$S")"
   else
-    echo "liste NON écrite (témoin ou bookworm en écart)"
+    echo "liste NON écrite (témoin, L1-7 ou L1-9 en écart)"
   fi
 }
 debut=$(date -u +%FT%TZ)

@@ -75,3 +75,13 @@ Question posée à 2026-12-07T10:38:35Z, sans recommandation (conseiller surchar
 Script : [`d12-l1.sh`](../d12-l1.sh), écrit et commité ; shellcheck sans avertissement (deux notes SC2094 : le chemin du journal brut n'est que comparé). **Non relu, non lancé** : le conseiller n'a pas pu relire ce tour-ci, et le lancement attend sa relecture.
 
 « **Relire puis lancer** », verbatim, à 2026-12-07T10:42:25Z. Relecture du conseiller après `71b97e83` (prédictions et script) : le dessin tient, cinq retouches avant le lancement, sans changer les prédictions. L'architecture est lue sans ancre de fin de ligne. Le journal garde le nombre de lignes `Inst` et les trois premières. `umask 022` et miroirs lisibles par tous. L1-1 porte sur les lignes `Get`, `Hit`, `Ign` ou `Err` en http(s). Lancement en arrière-plan. Deux retouches utiles en plus : L1-11 borné à `16/` et aux dossiers d'entrée ; le code de sortie fait foi pour L1-3. Retouches non relues.
+
+## Passage 1 (2026-12-07T10:47:56Z à 10:48:05Z, code 1)
+
+Journal : [`d12-l1-passage1.log`](d12-l1-passage1.log), 29 cas, 1 écart.
+
+- **Le témoin tient** : 122 paquets simulés pour trixie, 122 installés dans le chroot de `627a3614`, différence symétrique 0 (L1-5 et L1-6).
+- **La retouche de l'architecture était nécessaire** : la ligne `Inst` de `libc6` se termine par ` []`, après la parenthèse. Avec l'ancre de fin de ligne, l'architecture serait sortie vide.
+- Entrées, absence de réseau, signatures et codes : L1-1 à L1-4, L1-7, L1-8, L1-9 et L1-11 tenues. `usrmerge`, `libfile-find-rule-perl` et `perl` sont dans la liste de bookworm ; `usr-is-merged` n'y est pas.
+- **Écart L1-10** : 141 paquets pour bookworm, un de plus que la borne extrapolée (110 à 140). La prédiction n'est pas corrigée.
+- **Défaut du script** : la liste n'a pas été écrite, parce que le script exigeait 0 écart. Les prédictions (section « Ce qui en sortira ») ne l'écrivent qu'à la condition de L1-5 et L1-7, et l'en-tête du script ajoute L1-9. La condition est ramenée à ces trois points ; L1-10 ne bloque plus. Dossier `16/l1` effacé, aucune trace ailleurs.
