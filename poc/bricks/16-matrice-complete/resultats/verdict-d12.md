@@ -38,7 +38,7 @@ Critères lus dans le doc 04, lignes 9 à 16. Une distribution n'est pas un dép
   - `main` est figé au 11/07/2026, et le chroot bookworm (141 paquets, L1) n'en sort pas.
   - Aucune chaîne deb ne lit `-security` (`prefetch-deb`, ligne 53).
   - Dnf 4 avait été admis sur un paquet corrigé et réellement exécuté ; ici, ce n'est pas le cas.
-- Combien des 141 paquets ont une version plus récente dans `-security` : **non mesuré**. C'est prévu par un second passage de la lecture, hors réseau, avant la question de nodejs et avant l'effacement de `16/sante/`.
+- Combien des 141 paquets ont une version plus récente dans `-security` : **18**, mesuré après la question par le second passage de la lecture ([journal](d12-sante-lecture.log), 11:19:04Z).
 
 ## Plan de sortie et retour à « Risqué » (proposés)
 

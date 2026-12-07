@@ -121,3 +121,10 @@ Script [`d12-sante.sh`](../d12-sante.sh) écrit après l'accord (`f4fad29d`), re
 - « Par qui » n'est pas mesuré : `eol` est dépassé, mais le relevé ne dit pas quelle équipe publie dans `-security`.
 - Le script lit le premier champ des listes comme un motif glob, alors que les deux motifs de la liste restreinte ont une forme d'expression régulière. Le contrôle à la main (aucune entrée ne contient « node ») couvre les deux lectures.
 - La 20.x de trixie est relevée, sans verdict.
+
+## Second passage de la lecture (2026-12-07, 11:19:04Z à 11:19:08Z, code 0)
+
+Hors réseau, sur le dossier gardé ; script retouché en `7b2e36b8` (non relu) ; [journal](d12-sante-lecture.log), le premier gardé sous [`d12-sante-lecture-passage1.log`](d12-sante-lecture-passage1.log). P2 à P6 inchangées.
+
+- **Chroot bookworm (L1)** : sur 141 paquets, 39 ont une version dans `-security`, dont **18 plus récentes que `main`**. Ce sont `apt`, `libapt-pkg6.0`, `liblzma5`, `xz-utils`, les quatre paquets PAM, `libpcre2-8-0`, `perl`, `perl-base`, `perl-modules-5.36`, `libperl5.36`, `libssl3` (3.0.20 → 3.0.22), `libzstd1`, `linux-libc-dev`, `patch` et `zlib1g`. Le build les prendrait dans `main`, sans ces corrections. Les dépendances de build hors chroot ne sont pas couvertes (jalon L2).
+- **Motifs de S2** : la lecture en expression régulière ancrée donne le même résultat que la lecture en motif glob. Seule entrée nodejs : `security-support-ended.deb9`, ligne 19. Les messages « invalid regular expression » viennent du fichier `check-support-status.hook`, du shell lu à tort comme une liste ; ils sont sans effet sur le compte.

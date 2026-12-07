@@ -195,4 +195,5 @@ Accord « Relevé S1-S4 (Reco.) » (11:05:37Z). [Plan, prédictions et résultat
   - L'amont, lui, n'a plus publié de 18.x depuis le 2025-03-27.
 - **Réserve** : aucune chaîne deb ne lit `-security` ; le build de bookworm prendrait `deb12u2`.
 - **Verdict de bookworm** : « À surveiller, chemin critique » (« À surveiller (Reco.) », 11:17:33Z), inscrit au doc 04 avec la réserve, la définition de la release, le plan de sortie et le retour à « Risqué » ([grille](resultats/verdict-d12.md)).
-- **Suite** : second passage de la lecture (hors réseau), puis le verdict de nodejs 18 et le prix de `-security`, avant T. Le dossier `16/sante/` est gardé jusque-là.
+- **Second passage de la lecture** : 18 des 141 paquets du chroot (dont `libssl3`, `zlib1g`, `xz-utils`, `perl`, `apt`) ont une correction dans `-security` que le build ne prendrait pas.
+- **Suite** : le verdict de nodejs 18 et le prix de `-security`, avant T. Le dossier `16/sante/` est gardé jusque-là.

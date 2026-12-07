@@ -1,0 +1,92 @@
+# d12-sante.sh lecture, 2026-12-07T11:19:04Z, 7b2e36b8
+## S1, lecture
+  Suite: oldstable-security;Codename: bookworm-security;Date: Sun, 06 Dec 2026 14:53:04 UTC;Valid-Until: Sun, 13 Dec 2026 14:53:04 UTC
+  nodejs : main 18.20.4+dfsg-1~deb12u2 ; -security 18.20.4+dfsg-1~deb12u3
+  libnode108 : main 18.20.4+dfsg-1~deb12u2 ; -security 18.20.4+dfsg-1~deb12u3
+  debian-security-support : main 1:12+2026.06.30 ; -security 
+  distro-info-data : main 0.58+deb12u7 ; -security 
+  couples (paquet, version) de -security : 3119 ; plus récents que main : 1174 ; absents de main : 271
+  (corrections publiées après le gel de main ; aucune date par paquet n'est lue)
+VERDICT P2 : tenue (-security 18.20.4+dfsg-1~deb12u3, main 18.20.4+dfsg-1~deb12u2)
+VERDICT P3 : tenue (1174 plus récents que main)
+## S1, lecture : paquets du chroot bookworm (L1) corrigés dans -security
+  apt : main 2.6.1, -security 2.6.2
+  libapt-pkg6.0 : main 2.6.1, -security 2.6.2
+  liblzma5 : main 5.4.1-1+deb12u1, -security 5.4.1-1+deb12u2
+  libpam-modules : main 1.5.2-6+deb12u2, -security 1.5.2-6+deb12u3
+  libpam-modules-bin : main 1.5.2-6+deb12u2, -security 1.5.2-6+deb12u3
+  libpam-runtime : main 1.5.2-6+deb12u2, -security 1.5.2-6+deb12u3
+  libpam0g : main 1.5.2-6+deb12u2, -security 1.5.2-6+deb12u3
+  libpcre2-8-0 : main 10.42-1, -security 10.42-1+deb12u2
+  libperl5.36 : main 5.36.0-7+deb12u3, -security 5.36.0-7+deb12u4
+  libssl3 : main 3.0.20-1~deb12u2, -security 3.0.22-1~deb12u2
+  libzstd1 : main 1.5.4+dfsg2-5, -security 1.5.4+dfsg2-5+deb12u1
+  linux-libc-dev : main 6.1.176-1, -security 6.1.192-3
+  patch : main 2.7.6-7, -security 2.7.6-7+deb12u1
+  perl : main 5.36.0-7+deb12u3, -security 5.36.0-7+deb12u4
+  perl-base : main 5.36.0-7+deb12u3, -security 5.36.0-7+deb12u4
+  perl-modules-5.36 : main 5.36.0-7+deb12u3, -security 5.36.0-7+deb12u4
+  xz-utils : main 5.4.1-1+deb12u1, -security 5.4.1-1+deb12u2
+  zlib1g : main 1:1.2.13.dfsg-1, -security 1:1.2.13.dfsg-1+deb12u1
+  paquets du chroot : 141 ; présents dans -security : 39 ; plus récents dans -security : 18
+  (dépendances de build hors chroot non couvertes : jalon L2)
+## S2, lecture : debian-security-support
+  source : main 1:12+2026.06.30 absent
+  contenu (dpkg-deb -c, fichiers ordinaires) :
+    ./etc/dpkg/dpkg.cfg.d/debian-security-support
+    ./usr/bin/check-support-status
+    ./usr/share/debian-security-support/check-support-status.hook
+    ./usr/share/debian-security-support/security-support-ended.deb10
+    ./usr/share/debian-security-support/security-support-ended.deb11
+    ./usr/share/debian-security-support/security-support-ended.deb12
+    ./usr/share/debian-security-support/security-support-ended.deb9
+    ./usr/share/debian-security-support/security-support-limited
+    ./usr/share/doc/debian-security-support/changelog.gz
+    ./usr/share/doc/debian-security-support/copyright
+    ./usr/share/lintian/overrides/debian-security-support
+    ./usr/share/locale/cs/LC_MESSAGES/debian-security-support.mo
+    ./usr/share/locale/da/LC_MESSAGES/debian-security-support.mo
+    ./usr/share/locale/de/LC_MESSAGES/debian-security-support.mo
+    ./usr/share/locale/es/LC_MESSAGES/debian-security-support.mo
+    ./usr/share/locale/fr/LC_MESSAGES/debian-security-support.mo
+    ./usr/share/locale/it/LC_MESSAGES/debian-security-support.mo
+    ./usr/share/locale/ja/LC_MESSAGES/debian-security-support.mo
+    ./usr/share/locale/nl/LC_MESSAGES/debian-security-support.mo
+    ./usr/share/locale/pl/LC_MESSAGES/debian-security-support.mo
+    ./usr/share/locale/pt/LC_MESSAGES/debian-security-support.mo
+    ./usr/share/locale/pt_BR/LC_MESSAGES/debian-security-support.mo
+    ./usr/share/locale/ru/LC_MESSAGES/debian-security-support.mo
+    ./usr/share/locale/sv/LC_MESSAGES/debian-security-support.mo
+    ./usr/share/man/man1/check-support-status.1.gz
+  fichier check-support-status.hook : 66 lignes, 7 de commentaire
+poc/bricks/16-matrice-complete/d12-sante.sh: line 242: [[: invalid regular expression `^($': Unmatched ( or \(
+poc/bricks/16-matrice-complete/d12-sante.sh: line 242: [[: invalid regular expression `^($': Unmatched ( or \(
+poc/bricks/16-matrice-complete/d12-sante.sh: line 242: [[: invalid regular expression `^TEMPDIR="$(mktemp$': Unmatched ( or \(
+poc/bricks/16-matrice-complete/d12-sante.sh: line 242: [[: invalid regular expression `^TEMPDIR="$(mktemp$': Unmatched ( or \(
+  fichier security-support-ended.deb10 : 20 lignes, 9 de commentaire
+  fichier security-support-ended.deb11 : 13 lignes, 10 de commentaire
+  fichier security-support-ended.deb12 : 28 lignes, 9 de commentaire
+  fichier security-support-ended.deb9 : 33 lignes, 9 de commentaire
+    ligne 19 : motif glob oui, expression régulière ancrée oui
+    ligne 19 : champ 1 « nodejs », champ 2 « 0.10.29~dfsg-2 », champ 3 « 2020-02-20 »
+  fichier security-support-limited : 40 lignes, 5 de commentaire
+  fichiers lus : 6 (dont 1 « limited ») ; entrées couvrant nodejs : limited 0, fin de support deb12 0
+VERDICT P5 : non tenue (nodejs absent des 1 liste(s) de support restreint)
+## S3, lecture : distro-info-data
+  source : main 0.58+deb12u7 absent
+  contenu (dpkg-deb -c, fichiers ordinaires) :
+    ./usr/share/distro-info/debian.csv
+    ./usr/share/distro-info/ubuntu.csv
+    ./usr/share/doc/distro-info-data/README.Debian
+    ./usr/share/doc/distro-info-data/changelog.gz
+    ./usr/share/doc/distro-info-data/copyright
+  en-tête : version,codename,series,created,release,eol,eol-lts,eol-elts
+  bookworm : 12,Bookworm,bookworm,2021-08-14,2023-06-10,2026-07-11,2028-06-30,2033-06-30
+  eol : 2026-07-11 ; eol-lts : 2028-06-30 ; aujourd'hui : 2026-12-07
+VERDICT P4 : tenue
+## S4, lecture : index.json de nodejs.org (non signé)
+  dernière v18.x : v18.20.8 du 2025-03-27 (620 jours)
+  dernière v20.x : v20.20.2 du 2026-03-24 (258 jours)
+VERDICT P6 : tenue (620 jours)
+## bilan : 0 cas, 0 écart(s) ; début 2026-12-07T11:19:04Z, fin 2026-12-07T11:19:08Z
+# code 0
