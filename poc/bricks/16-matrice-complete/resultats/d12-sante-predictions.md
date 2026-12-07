@@ -87,3 +87,11 @@ Commandes locales : `gpgv` avec `--homedir` et `--keyring` explicites sous `~/.c
 - **Dates de support** : aucune n'est écrite de mémoire ; toutes viendront de S3 (Debian, chaîne signée) ou resteront « non mesurées ».
 - **S4 non signé** : `index.json` de nodejs.org ne porte aucune signature ; il ne sert qu'aux dates.
 - **Local seul** (sans relevé) : les deux bras restent non mesurés ; aucun verdict ne pourrait s'appuyer sur une mesure archivée.
+
+## Accord
+
+« Relevé S1-S4 (Reco.) », verbatim, réponse reçue à 2026-12-07T11:05:37Z à la question posée à 11:04:32Z (deux hôtes, six GET au plus, commandes locales sous `~/.cache/supply-chain-poc/16/sante/`). Recommandation validée par le conseiller avant la question (relecture après `8543c219` ; retouches de `484241e1` non relues).
+
+Script [`d12-sante.sh`](../d12-sante.sh) écrit après l'accord (`f4fad29d`), relu par le conseiller après `f4fad29d`, retouché : deux étapes (`reseau`, seule à faire des requêtes ; `lecture`, hors réseau et rejouable), listes de S2 lues comme des motifs, cas « non établie », strophe unique pour S2 et S3, statuts `EXPKEYSIG`, `REVKEYSIG` et `EXPSIG` comptés. Retouches non relues.
+
+Écart avec la question : le dossier `16/sante/` est **gardé jusqu'aux questions de verdict**, puis effacé (la question disait « effacé après ») ; P7 sera jugée à l'effacement.
