@@ -96,6 +96,8 @@ Deux listes sont à écrire pour bookworm :
 
 **Deux résolveurs** : l'apt 3.0.3 de la graine résout le chroot (mmdebstrap, apt extérieur) ; l'apt 2.6.1 de bookworm résout les dépendances de build (sbuild, dans le chroot). Une simulation par un seul apt ne prédit pas l'autre à coup sûr.
 
+**Additif du 07/12/2026, après L2** ([résultats](d12-l2-predictions.md)) : sur bookworm, le critère « verrou égal aux `Installed-Build-Depends` » ne tient plus tel quel. Le dpkg-dev du chroot (1.21.23) est antérieur à 1.22.12, donc sbuild joue une étape fakeroot (`Build.pm`, lignes 2544 à 2564), absente sur trixie. Le critère de D devient : verrou = `Installed-Build-Depends` ∪ F, où F est ce que cette étape installe hors de la clôture. Simulé par L2, F vaut {`pseudo`, `libpseudo`, `libsqlite3-0`} : apt satisfait `fakeroot:native` par `pseudo`, pour une raison non expliquée. Le risque des deux résolveurs, lui, tombe pour le choix des paquets : au build, apt ne voit que la fermeture (`construire-deb`, lignes 70 et 71).
+
 ## Jalons proposés (aucun lancé)
 
 L'ordre suit le chantier d'auto-amorçage : tout est signé et bâti avant **une seule pose** de `taches.yml`, comme C6 et R avant C4+C5.

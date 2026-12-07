@@ -144,3 +144,53 @@ P : l'artefact de packaging bookworm (changelog `1.0.0-4~deb12u1`, verrou), puis
 ## Question au propriétaire
 
 Le lancement de L2, en une question : `temoin` et `verrou` relèvent de l'accord du 18/11 ; `tirage` demande un accord nommé, avec sa commande dans la liste montrée.
+
+## Accord et script
+
+« **Lancer L2 (Reco.)** », à 2026-12-07T20:51:47Z (question à 20:46:32Z, heures lues dans le journal de la session). Le script [`d12-l2.sh`](../d12-l2.sh) et son outil [`d12-l2-outils.py`](../d12-l2-outils.py) ont été écrits après l'accord, puis commités (`dab65481`). Le conseiller les a relus : trois points bloquants et des retouches, appliqués dans `dfb9f697` (retouches non relues).
+
+Écarts aux prédictions, déclarés dans l'en-tête du script avant le lancement :
+- L2-5 est jugée sur la forme fermée, celle du build réel ;
+- l'index trixie vient de `06/rejeu-entrees/s1-06/hote` : c'est l'`InRelease` du 05/11 lui-même (`0584fba3`, cité par la provenance de B), avec le même `Packages.xz` (`7778d3e3`) que le cache du 21/11 ;
+- l'empreinte du chroot intérieur est lue dans `d12-t-banc.log` (ligne 80), car la ligne 136 du journal de B est coupée avant elle.
+
+## Résultats (passage unique du 07/12)
+
+Journal : [`d12-l2.log`](d12-l2.log), de 21:01:19Z à 21:01:53Z, sur `dfb9f697`. **51 OK, 0 KO, 1 écart.** Le dossier de travail est effacé.
+
+| N° | Issue | Mesure |
+|---|---|---|
+| L2-1 | **tenue** | `curl` sans réseau : code 6 (nom non résolu) ; interfaces de l'espace : `lo` seule, pour trixie et bookworm |
+| L2-2 | **tenue** | couches de la graine égales à leur nom ; chroot trixie à 122 paquets ; `Packages.xz` `7778d3e3` |
+| L2-3 | **tenue** | (i) ouverte : 44 lignes `Inst`, égales aux 44 paquets du verrou hors chroot ; 0 `Remv` ou mise à niveau ; dpkg-dev 1.22.22, pas d'étape fakeroot |
+| L2-4 | **tenue** | (i) fermée (158 strophes) : mêmes 44 lignes |
+| L2-5 | **tenue** | (ii) : le `dpkg-genbuildinfo` du chroot trixie, par `--admindir`, rend les 158 paquets du `.buildinfo`, 0 différence, sous les deux formes. Aucun portage n'a servi |
+| L2-6 | **tenue** | tirage anonyme en 1 s (21:01:34Z) : `1690067a…`, 684 636 160 octets ; chroot intérieur `a63a4833…` |
+| L2-7 | **tenue** | `InRelease` `77737fa4` et `ae07932d` égaux à la provenance de B ; `Packages.xz` égaux à leur `InRelease` ; 0 ligne `NO_PUBKEY` ; aucune source `backports` |
+| L2-8 | **tenue** | 141 paquets égaux à la liste ; apt 2.6.2 ; dpkg-dev 1.21.23 ; `--admindir` présent ; `sources.list` : `main`, puis `-security` |
+| L2-9 | **tenue** | core : 0 `Inst` ; principale : 41 `Inst`, dont `nodejs` et `libnode108` en `18.20.4+dfsg-1~deb12u3` |
+| L2-10 | **écart** | l'étape fakeroot est jouée, mais apt satisfait `fakeroot:native` par **`pseudo`**, et non par `fakeroot`. F = {`pseudo`, `libpseudo` en `1.9.0+git20220404+2b4b88eb5133-1`, `libsqlite3-0` en `3.40.1-2+deb12u2`}. Aucun des trois n'est dans la clôture |
+| L2-11 | **tenue** | 0 paquet exclu |
+| L2-12 | **tenue** | 124 lignes du verrou déjà dans le chroot, égales à l'octet à la liste |
+| L2-13 | **tenue** | boucle fermée (168 strophes) : mêmes lignes `Inst` aux trois étapes, même clôture, verrou = clôture ∪ F |
+| L2-14 | **tenue** | 168 lignes : clôture de 165, plus F de 3 |
+
+**Verrou candidat** : [`debian12/verrou-deb.txt`](../debian12/verrou-deb.txt), 168 lignes, dont 19 sous `pool/updates/`, sha256 `12ca17e3…`.
+
+## Lecture
+
+- **Le témoin trixie tient entièrement** : la méthode reproduit, hors ligne, ce que le build réel de la 07d a installé et déclaré.
+- **Sur bookworm, le critère de D change.** Le `.buildinfo` de D devrait déclarer les 165 paquets de la clôture. Le verrou contient en plus F, que sbuild installe pour son étape fakeroot.
+- **L'écart de L2-10.** Dans l'index bookworm, `pseudo` déclare `Provides: fakeroot` ; les deux paquets sont `Multi-Arch: foreign`. **Pourquoi apt préfère `pseudo` n'est pas expliqué.** Rien n'a été rejoué pour le savoir, par exemple sans le qualificatif `:native`.
+  - La simulation emploie `apt-get satisfy "fakeroot:native"`, et non le paquet factice de sbuild. La dépendance est la même, mais l'équivalence des deux chemins est **déduite**, pas mesurée.
+  - Si le sbuild réel choisit `fakeroot` au jalon D, le build échouera, fermé : `fakeroot` n'est pas dans la fermeture. Si `pseudo` ne suffit pas à `dpkg-buildpackage`, l'échec sera aussi fermé.
+  - D tranchera. Une correction coûterait une fermeture et une pipeline re-signée.
+- **Ce que L2 ne prouve pas** : que le sbuild réel installe exactement ces paquets. C'est le rôle de D, qui comparera le `.buildinfo` et les journaux d'installation au verrou.
+
+## Temps
+
+Le script a duré 34 s, pour une extrapolation d'environ 15 min. Du commit des premières prédictions (`14e877e2`, 20:39:45Z) à la fin du script (21:01:53Z) : 22 min 8 s, préparation à sec et relectures comprises. Le début de la préparation n'a pas d'heure mesurée.
+
+## Relecture
+
+La consignation n'est pas relue.

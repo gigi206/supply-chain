@@ -224,7 +224,19 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
   - Grafana relevé : Loki pour les cinq pods, audit de Zot de 0 à 28 lignes, disque de `sc-stockage` à +0,0169.
 - **Objets gardés** : le PipelineRun, ses cinq TaskRuns et son PVC de 2 Gi, sur `sc-build`. Le dépôt neuf serait perdu par un rejeu de zéro ; la décision reste à part.
 - **Non mesuré par B** : quelques clauses, déduites ou non relevées (liste dans le complément des résultats).
-- **Suite** : L2, le verrou résolu par l'apt 2.6.2 du chroot bâti, sur l'index gardé sous `16/d12`. Ensuite viendront P, D, Q et S.
+- **Suite** : L2, faite le 07/12 (section suivante).
+
+## L2 : verrou bookworm, fait le 07/12/2026
+
+« Lancer L2 (Reco.) » (20:51:47Z). [Prédictions et résultats](resultats/d12-l2-predictions.md) ; script [`d12-l2.sh`](d12-l2.sh) et outil [`d12-l2-outils.py`](d12-l2-outils.py). Sur l'hôte, réseau coupé, sans pod ; seule la couche du chroot bookworm a été lue dans le vrai Zot, en anonyme.
+
+- **51 contrôles OK, 1 écart** (21:01:19Z à 21:01:53Z).
+- **Méthode** : les étapes de sbuild (core, principale, fakeroot) sont rejouées par `apt-get -s` dans le chroot, puis la clôture est calculée par le `dpkg-genbuildinfo` du chroot lui-même (`--admindir`).
+- **Témoin trixie tenu** : 44 paquets installés et 158 déclarés, égaux au verrou et au `.buildinfo` de la 07d, sous les formes ouverte et fermée.
+- **Constat fakeroot** : le dpkg-dev du chroot bookworm (1.21.23) est antérieur à 1.22.12. sbuild y joue donc une étape fakeroot, absente sur trixie. Le critère de D devient : verrou = `Installed-Build-Depends` ∪ F.
+- **Écart** : apt satisfait `fakeroot:native` par `pseudo` (`Provides: fakeroot`), et non par `fakeroot`. F = {`pseudo`, `libpseudo`, `libsqlite3-0`}. La cause n'est pas expliquée. D jugera si le sbuild réel fait le même choix.
+- **Verrou candidat** : [`debian12/verrou-deb.txt`](debian12/verrou-deb.txt), 168 lignes (clôture de 165, plus F de 3), `nodejs` 18 pris dans `-security`. La boucle fermée tient.
+- **Suite** : P (artefact de packaging bookworm et fermeture), puis D, Q et S. `16/d12` et `16/j2/d12-gnupg` peuvent être effacés.
 
 ## Santé de bookworm et de nodejs 18, relevé fait le 07/12/2026
 
