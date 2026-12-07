@@ -559,3 +559,36 @@ Paquets de banc fabriqués, servis par le registre de banc. Chaque canari est un
 | NB-S4 | `canari-gyp` seul, `--ignore-scripts` | aucune exécution de `node-gyp` |
 | NB-S4 (témoin) | même chose, sans `--ignore-scripts` | `node-gyp` lancé (`npm ci` peut échouer ensuite, faute de chaîne de compilation) |
 | NB-S2 | `canari-git` seul, `--ignore-scripts` | **canari `prepare` déclenché**, et `git` exécuté. C'est le point dur qui justifie le refus des entrées git |
+
+## Mesures NB-S, NB-S2, NB-S3 et NB-S4 (2026-12-07T15:50:28Z à 15:50:32Z, `banc/npm_canaris.sh` sur `5585d8d7`, journal `resultats/npm-canaris-1.txt`)
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| NB-S (copie de closure) | code 0, aucun canari | **conforme** : code 0, aucun canari, une seule exécution (node) |
+| NB-S3 (scripts gardés, `--ignore-scripts`) | aucun canari | **non conforme** : le canari **`ws-prepare`** se déclenche. Le journal de npm porte `run ws@1.0.0 prepare pkgs/ws`. Sous `npm ci --ignore-scripts`, npm 10.9.4 lance donc le `prepare` d'un espace de travail. Ni la racine ni la dépendance ne lancent rien |
+| NB-S (témoin, sans protection) | 11 canaris | **conforme** : les 3 de `canari-dep`, les 4 de la racine et les 4 de l'espace de travail ; 11 `sh` et 11 `touch` |
+| NB-S4 (`binding.gyp`, `--ignore-scripts`) | pas de `node-gyp` | **conforme** : code 0, node seul |
+| NB-S4 (témoin) | `node-gyp` lancé | **conforme** : `sh -c node-gyp rebuild` est lancé, puis l'enrobage `node-gyp` de npm. Il échoue faute de `node` dans le `PATH` (code 127) : la compilation n'a pas eu lieu, mais l'exécution a été tentée |
+| NB-S2 (dépendance git à `prepare`, `--ignore-scripts`) | canari déclenché, git lancé | **conforme** : canari `git-prepare`, 13 `git`, un second node (le `npm install` du clone), `git-submodule`, `sed`, `gettext` |
+
+**Ce qui en découle** :
+- **Le retrait des scripts de chaque `package.json` de la copie (racine et espaces de travail) n'est pas un doublon de
+  `--ignore-scripts`.** C'est la seule protection contre le `prepare` des espaces de travail (NB-S3). Les deux restent.
+  Le témoin du code est NB-S3.
+- **Le refus des entrées git avant npm est justifié par mesure** (NB-S2), et plus seulement par la lecture de pacote. DN4
+  pour git est donc tranchée par DN1 : refus.
+- **Relevé hors prédiction, `sh` des scripts** : pour lancer un script, npm cherche `sh` dans le `node_modules/.bin` de
+  chaque dossier parent, jusqu'à `/`, avant `/usr/bin/sh` (strace de NB-S3). Un `node_modules/.bin/sh` dans un parent serait
+  donc exécuté **si un script tournait**. Sous la copie de closure, aucun script ne tourne (NB-S). C'est une raison de plus
+  de garder les deux protections.
+
+## NB-K et NB-X : où ils se placent
+
+- **NB-K (clés d'un `.npmrc` du projet)** : la copie n'a pas de `.npmrc`, et `--prefix` empêche d'en lire un dans un parent
+  (NB-P et NB-P2b : seul `copie/.npmrc` est cherché, et il est absent). Aucune clé du projet n'est donc lue au
+  téléchargement. Une mesure clé par clé ne montrerait que npm sans les protections, et elle n'est pas faite. DN3 ne porte
+  donc que sur un point : ignorer le `.npmrc` du projet, comme Hermeto, ou le refuser selon une liste blanche.
+- **NB-X (vrai Nexus)** : closure forme déjà, pour npm, l'adresse `<mandataire>/<chemin du registre>` (`hermeto/proxy.go`:25).
+  npm sous (a') demande `<registre>/<nom>/-/<fichier>` en gardant le chemin du mandataire (NB-PF). Les captures du Nexus
+  (`nexus-captures.sha256`) devraient donc servir les demandes de npm, si la forme des noms à portée est la même. Ce sera
+  une prédiction du rejeu, au banc `konflux_mandataire.sh`, avec une recapture si elle tombe, comme pour yarn (B4).

@@ -1,0 +1,9 @@
+début 2026-12-07T15:50:28Z
+paquets et projets à canaris écrits ; commit git d5dbf2bd9469
+S-closure : code 0 ; canaris [] ; exécutions :  1 node; ; node-gyp : 0 ; 
+S3-garde : code 0 ; canaris [ws-prepare ] ; exécutions :  1 node; 1 sh; 1 touch; ; node-gyp : 1 ; 
+S-temoin : code 0 ; canaris [dep-install dep-postinstall dep-preinstall racine-install racine-postinstall racine-preinstall racine-prepare ws-install ws-postinstall ws-preinstall ws-prepare ] ; exécutions :  1 node; 11 sh; 11 touch; ; node-gyp : 11 ; 
+S4 : code 0 ; canaris [] ; exécutions :  1 node; ; node-gyp : 0 ; 
+S4-temoin : code 127 ; canaris [] ; exécutions :  1 node; 1 node-gyp; 2 sh; ; node-gyp : 14 ; npm error code 127
+S2 : code 0 ; canaris [git-prepare ] ; exécutions :  2 basename; 2 envsubst; 1 gettext; 13 git; 1 git-submodule; 2 git-upload-pack; 2 node; 3 sed; 3 sh; 1 touch; 1 uname; ; node-gyp : 1 ; 
+fin 2026-12-07T15:50:32Z
