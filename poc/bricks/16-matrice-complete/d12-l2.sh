@@ -17,6 +17,9 @@
 #   un écart seul sur L2-3 n'arrête pas le tirage, et le verrou s'écrit alors « candidat », avec question au propriétaire.
 #   L'empreinte du chroot intérieur est lue dans d12-t-banc.log (ligne 80) : la ligne 136 du journal de B est coupée avant elle.
 # Rien n'est écrit hors de ~/.cache/supply-chain-poc/16/l2 (effacé à la fin, même en échec), du journal et du verrou.
+# Passage 2 (« Lancer le passage 2 », 2026-12-07T21:06:16Z ; prédictions b1bc6bbf) : core et fakeroot demandent les chaînes que
+#   sbuild passe à apt en build natif, sans le qualificatif :native (ResolverBase.pm, lignes 1384 à 1396). Le passage 1 a demandé
+#   build-essential:native et fakeroot:native ; son journal et son verrou sont gardés en -passage1.
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/16-matrice-complete/d12-l2.sh
 #   (journal : resultats/d12-l2.log ; refuse de tourner s'il existe : le renommer en -passageN.log avant de repasser)
 set -uo pipefail
@@ -140,7 +143,8 @@ lignes_upgr() { grep -cE '^(Remv |Inst [^ ]+ \[)' "$1" || true; }   # Remv, ou I
 etapes() { # racine préfixe statut-réel sources… : core, principale, fakeroot si dpkg-dev < 1.22.12 ; statuts synthétiques
   local r=$1 p=$2 st=$3 ddev; shift 3
   local bd; bd=$(sed -n 's/^Build-Depends: //p' "$PKG/control")
-  simuler "$r" "$p-core" "$st" "satisfy build-essential:native" "$@" || { arret "$p core : code $?"; tail -n 20 "$W/$p-core.out"; return 1; }
+  echo "$p core : chaîne lue build-essential:native (Conf.pm, ligne 1246) ; passée à apt : build-essential (ResolverBase.pm, lignes 1388 à 1396)"
+  simuler "$r" "$p-core" "$st" "satisfy build-essential" "$@" || { arret "$p core : code $?"; tail -n 20 "$W/$p-core.out"; return 1; }
   $OUT inst "$W/$p-core.out" > "$W/$p-core.inst"
   echo "$p core : lignes Inst $(wc -l < "$W/$p-core.inst") ; Remv ou mise à niveau $(lignes_upgr "$W/$p-core.out")"
   simuler "$r" "$p-principale" "$st" "satisfy \"$bd\"" "$@" || { arret "$p principale : code $?"; tail -n 20 "$W/$p-principale.out"; return 1; }
@@ -156,7 +160,8 @@ etapes() { # racine préfixe statut-réel sources… : core, principale, fakeroo
   case $cv in 0 | 1) ;; *) arret "$p : comparaison de la version de dpkg-dev ($ddev) : code $cv"; return 1 ;; esac
   if [ "$cv" = 0 ]; then
     echo "$p : dpkg-dev $ddev antérieur à 1.22.12, étape fakeroot (Build.pm, lignes 2544 à 2564)"
-    simuler "$r" "$p-fakeroot" "/tmp/$p-statut-1" "satisfy fakeroot:native" "$@" || { arret "$p fakeroot : code $?"; tail -n 20 "$W/$p-fakeroot.out"; return 1; }
+    echo "$p fakeroot : chaîne lue fakeroot:native (Build.pm, ligne 2563) ; passée à apt : fakeroot (ResolverBase.pm, lignes 1388 à 1396)"
+    simuler "$r" "$p-fakeroot" "/tmp/$p-statut-1" "satisfy fakeroot" "$@" || { arret "$p fakeroot : code $?"; tail -n 20 "$W/$p-fakeroot.out"; return 1; }
     $OUT inst "$W/$p-fakeroot.out" > "$W/$p-fakeroot.inst"
     echo "$p fakeroot : lignes Inst $(wc -l < "$W/$p-fakeroot.inst") ; Remv ou mise à niveau $(lignes_upgr "$W/$p-fakeroot.out")"
   else
@@ -297,7 +302,7 @@ principal() {
   awk '{print $1, $2}' "$W/b-ouverte-fakeroot.inst" | sort -u > "$W/b-fakeroot.nv"
   comm -23 "$W/b-fakeroot.nv" "$W/ibd-b-ouverte.txt" > "$W/F.txt"
   echo "F (fakeroot hors clôture) : $(paste -sd' ' "$W/F.txt")"
-  mesure "L2-10 F" "$(awk '{print $1 "=" $2}' "$W/F.txt" | paste -sd' ')" "fakeroot=1.31-1.2 libfakeroot=1.31-1.2"
+  mesure "L2-10b F" "$(awk '{print $1 "=" $2}' "$W/F.txt" | paste -sd' ')" "fakeroot=1.31-1.2 libfakeroot=1.31-1.2"
   mesure "L2-10 F hors de la clôture (paquets de l'étape fakeroot dans la clôture)" "$(comm -12 "$W/b-fakeroot.nv" "$W/ibd-b-ouverte.txt" | wc -l)" 0
   sort -u "$W/ibd-b-ouverte.txt" "$W/F.txt" > "$W/verrou.nv"
   uris "$W/bookworm" "$W/verrou.nv" || return

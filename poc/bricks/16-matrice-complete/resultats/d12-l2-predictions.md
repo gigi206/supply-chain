@@ -156,7 +156,7 @@ Le lancement de L2, en une question : `temoin` et `verrou` relèvent de l'accord
 
 ## Résultats (passage unique du 07/12)
 
-Journal : [`d12-l2.log`](d12-l2.log), de 21:01:19Z à 21:01:53Z, sur `dfb9f697`. **51 OK, 0 KO, 1 écart.** Le dossier de travail est effacé.
+Journal : [`d12-l2-passage1.log`](d12-l2-passage1.log) (renommé avant le second passage), de 21:01:19Z à 21:01:53Z, sur `dfb9f697`. **51 OK, 0 KO, 1 écart.** Le dossier de travail est effacé.
 
 | N° | Issue | Mesure |
 |---|---|---|
@@ -175,7 +175,7 @@ Journal : [`d12-l2.log`](d12-l2.log), de 21:01:19Z à 21:01:53Z, sur `dfb9f697`.
 | L2-13 | **tenue** | boucle fermée (168 strophes) : mêmes lignes `Inst` aux trois étapes, même clôture, verrou = clôture ∪ F |
 | L2-14 | **tenue** | 168 lignes : clôture de 165, plus F de 3 |
 
-**Verrou candidat** : [`debian12/verrou-deb.txt`](../debian12/verrou-deb.txt), 168 lignes, dont 19 sous `pool/updates/`, sha256 `12ca17e3…`.
+**Verrou candidat** : [`debian12/verrou-deb-passage1.txt`](../debian12/verrou-deb-passage1.txt) (renommé avant le second passage), 168 lignes, dont 19 sous `pool/updates/`, sha256 `12ca17e3…`.
 
 ## Lecture
 

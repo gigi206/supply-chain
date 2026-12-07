@@ -236,7 +236,7 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
 - **Constat fakeroot** : le dpkg-dev du chroot bookworm (1.21.23) est antérieur à 1.22.12. sbuild y joue donc une étape fakeroot, absente sur trixie. Le critère de D devient : verrou = `Installed-Build-Depends` ∪ F.
 - **Écart** : apt satisfait `fakeroot:native` par `pseudo` (`Provides: fakeroot`), et non par `fakeroot`. F = {`pseudo`, `libpseudo`, `libsqlite3-0`}.
 - **F n'est pas établi** (relecture du conseiller après `76332bcc`) : en build natif, sbuild retire le qualificatif `:native` (`ResolverBase.pm`, lignes 1384 à 1396), ce que la simulation n'a pas fait. D ne peut pas trancher : au build, apt ne voit que la fermeture.
-- **Verrou candidat** : [`debian12/verrou-deb.txt`](debian12/verrou-deb.txt), 168 lignes (clôture de 165, plus F de 3), `nodejs` 18 pris dans `-security`. Ce n'est pas encore l'entrée de P.
+- **Verrou candidat du passage 1** : [`debian12/verrou-deb-passage1.txt`](debian12/verrou-deb-passage1.txt), 168 lignes (clôture de 165, plus F de 3), `nodejs` 18 pris dans `-security`. Ce n'est pas encore l'entrée de P.
 - **Suite** : second passage des étapes core et fakeroot, avec les chaînes exactes de sbuild (nouveau tirage). `16/d12` et `16/j2/d12-gnupg` sont gardés jusque-là.
 
 ## Santé de bookworm et de nodejs 18, relevé fait le 07/12/2026
