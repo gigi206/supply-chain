@@ -661,3 +661,16 @@ l'archive altérée à tout client sauf `closure`, et le passage a été refait 
 | B6 | refus « the archive differs from the supplement », aucun `bom.json` | conforme : code 5, « refused pkg:npm/traefik-proxy-dashboard@0.1.0: yarn: lightningcss-linux-x64-gnu-npm-1.33.0-…zip: the archive differs from the supplement » |
 | B7 | refus par la comparaison seule, aucun `bom.json` | conforme : code 5, « … LICENSE: content differs between the archive and the zip ». Une seule archive remplacée, celle servie à yarn |
 | YP4 | façade nouvelle sous un parent piégé : code 0, aucun canari | conforme : code 0, aucun canari, 622 zips |
+
+### B4 : recapture par le vrai Nexus (prédictions avant lancement)
+
+Comme au chapitre gomod (B6 du 07/12), les captures actuelles sont gardées sous `nexus/captures-avant-yarn-20261207`, avec
+leur manifeste. `nexus_capture.sh` est rejoué avec la façade nouvelle (binaire de l'essai, construit sur `0eacace4`) et Nexus
+3.94.0 lancé par son digest (image déjà présente, aucun conteneur ni volume avant). Le conteneur et son volume sont retirés
+après.
+
+| N° | Prédiction |
+|---|---|
+| NX1 | Cas yarn : code 0. yarn demande ses 619 archives à Nexus sous la forme `%2f` des noms à portée, et Nexus les sert (200). Le client de closure demande les 3 archives conditionnelles |
+| NX2 | Les six autres projets et les marques Z3 face à Hermeto sont inchangés par rapport à la capture du 07/12 08:29Z, aux champs `created` et `modified` de Nexus près |
+| NX3 | `konflux_mandataire.sh` (rejeu) : le cas yarn passe sous `unshare -rn` sur les nouvelles captures, et la mesure est égale à la base hors marques |
