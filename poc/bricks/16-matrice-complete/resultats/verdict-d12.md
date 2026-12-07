@@ -1,0 +1,56 @@
+# Brique 16, Debian 12 : grille du verdict de bookworm au doc 04
+
+Écrite le 07/12/2026, à partir de 11:16:10Z (`date -u`), après le relevé S1-S4 ([résultats](d12-sante-predictions.md), journaux [`reseau`](d12-sante-reseau.log) et [`lecture`](d12-sante-lecture.log)). Lecture locale seulement. La recommandation « À surveiller, chemin critique » a été validée par le conseiller (relecture après `1c12096f`) ; cette grille, écrite ensuite selon ses retouches, n'est pas relue.
+
+nodejs 18 viendra dans un second envoi : sa question dépend de celle-ci, et elle porte aussi le prix de `-security`.
+
+## bookworm : grille du doc 04 (§1), à la lettre
+
+Critères lus dans le doc 04, lignes 9 à 16. Une distribution n'est pas un dépôt de code : plusieurs critères ne s'y appliquent pas tels quels.
+
+| Critère | Mesure | Lecture |
+|---|---|---|
+| Release ≤ 6 mois | 12.15, `InRelease` de `main` daté du 11/07/2026 : 149 jours au 07/12/2026 | tenu, si une version ponctuelle compte comme release |
+| Commits sur 90 jours | sans objet ; à la place, 1 174 paquets binaires de `bookworm-security` plus récents que `main`, sans date par paquet ; `InRelease` de `-security` daté du 06/12/2026 | corrections publiées après le 11/07/2026 : **tenu par analogie** |
+| ≥ 3 contributeurs actifs, d'au moins 2 employeurs | non mesuré ; « par qui » (équipe de sécurité ou équipe LTS) non mesuré | **non établi** |
+| Processus de sécurité | `eol` (support régulier) **dépassé** le 2026-07-11 ; `eol-lts` le 2028-06-30 ; dates lues dans `distro-info-data 0.58+deb12u7` de `main`, figé au 11/07/2026 | **support régulier terminé** ; LTS déclaré, non mesuré au-delà de `-security` |
+| Releases signées avec provenance | `main` et `-security` signés, vérifiés par les clés de la graine ; pas de provenance au sens SLSA | signatures tenues ; provenance sans objet |
+| Scorecard ≥ 6 | hors GitHub | **non établi** (n/a) |
+| Délai de correction des CVE | non mesuré | — |
+| Maturité | version stable, 12 | sans objet |
+
+## bookworm : règle « Risqué »
+
+| Cas « Risqué » (doc 04, §1) | Au 07/12/2026 | Plus tard |
+|---|---|---|
+| Aucune release depuis plus de 12 mois | non : 149 jours depuis la 12.15 | **à la lettre, oui le 11/07/2027** si aucune version ponctuelle ne suit |
+| Projet archivé | non | `eol-lts` atteint le 2028-06-30 |
+| Mainteneur unique sans soutien | non (distribution) | — |
+| Compromission non résolue | non recherchée | — |
+
+**Ce qui compte comme release** (proposé, à valider avec le verdict) : une version ponctuelle **ou** une publication signée de `bookworm-security` qui porte des paquets plus récents que ceux du relevé précédent. Sinon, bookworm basculerait le 11/07/2027 alors que Debian le corrige encore.
+
+## Réserve : le build ne consomme pas les corrections
+
+- Le verdict s'appuierait sur des corrections que le build ne consomme pas.
+  - `main` est figé au 11/07/2026, et le chroot bookworm (141 paquets, L1) n'en sort pas.
+  - Aucune chaîne deb ne lit `-security` (`prefetch-deb`, ligne 53).
+  - Dnf 4 avait été admis sur un paquet corrigé et réellement exécuté ; ici, ce n'est pas le cas.
+- Combien des 141 paquets ont une version plus récente dans `-security` : **non mesuré**. C'est prévu par un second passage de la lecture, hors réseau, avant la question de nodejs et avant l'effacement de `16/sante/`.
+
+## Plan de sortie et retour à « Risqué » (proposés)
+
+- **Plan de sortie** (doc 04, §6) : retirer la cible Debian 12 de la matrice. trixie reste, dans les 06 et 07d. Rien d'autre ne dépend de bookworm.
+- **Retour à « Risqué »**, testable au ré-audit trimestriel :
+  - `eol-lts` est atteint ;
+  - ou `-security` ne porte rien de plus récent qu'au relevé précédent ;
+  - ou une révision de `distro-info-data` avance `eol-lts`.
+
+## Question 1 : verdict de bookworm au doc 04
+
+| Option | Effet |
+|---|---|
+| **À surveiller (Reco.)** | « À surveiller, chemin critique », par précédent de dnf 4 : support régulier terminé, LTS jusqu'au 2028-06-30. Inscription : la réserve (corrections non consommées), la définition de la release, le plan de sortie et le retour à « Risqué » ci-dessus |
+| Sans entrée | Comme trixie aujourd'hui : aucune entrée pour la distribution, §1 ligne 24 (processus de sécurité de la distro). Le support régulier terminé n'est alors écrit nulle part au doc 04 |
+| Sain | Les critères non établis (contributeurs, Scorecard) et le support régulier terminé sont admis |
+| Risqué | Interdit : la cible Debian 12 est à revoir (plan de sortie appliqué) |
