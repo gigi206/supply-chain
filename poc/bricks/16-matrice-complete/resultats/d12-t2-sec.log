@@ -1,0 +1,93 @@
+# d12-t2.sh sec, 2026-12-07T17:53:02Z, HEAD f4844908
+## valeurs lues dans les fichiers
+  yq (https://github.com/mikefarah/yq/) version v4.54.3 ; Client version: 0.46.2 ; crane 0.20.6
+OK   sha256 des copies, ligne 2 de d12-t-banc.log : une valeur lue : 1
+OK   prefetch-deb : bundle 16 (BUNDLE POUSSÉ, C2) : une valeur lue : 1
+OK   prefetch-deb : bundle 07d (C2-21 avant) : une valeur lue : 1
+OK   prefetch-deb : sha256 du fichier signé de C2 : une valeur lue : 1
+  prefetch-deb : 16 0af5fd864126…, 07d 4dac0609a5d1…, copie 3ec14f206349…
+OK   construire-builder : bundle 16 (BUNDLE POUSSÉ, C2) : une valeur lue : 1
+OK   construire-builder : bundle 07d (C2-21 avant) : une valeur lue : 1
+OK   construire-builder : sha256 du fichier signé de C2 : une valeur lue : 1
+  construire-builder : 16 4a50d53749f5…, 07d ee7e49ac8740…, copie 682fb7f12a19…
+OK   pipeline : bundle 16 (C3) : une valeur lue : 1
+OK   pipeline : bundle 07d (C3-15 avant) : une valeur lue : 1
+OK   pipeline : sha256 du fichier signé de C3 : une valeur lue : 1
+  builder-sbuild : 16 4e91e6d97fc5…, 07d 271dbb2fe442…
+OK   liste du chroot (L1b) : 66cb6aec7e3036d6f5c7b94a50c75094d3846c177a2485de2989f16b34c7891f
+  chroot : http://snapshot.debian.org/archive/debian/20261105T000000Z (77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa) ; http://snapshot.debian.org/archive/debian-security/20261207T000000Z (ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e) ; liste 141 lignes
+## T2-1 et T2-2 : sources et ancres
+OK   T2-1 prefetch-deb : sha256 de la copie = ligne 2 du journal du banc : 3ec14f2063495b5df05b4418eeaaf7f77a48b1c483c1f911c96b68edc5cb6315
+OK   T2-1 prefetch-deb : copie : suivi et égal à HEAD
+OK   prefetch-deb : sha256 du fichier signé de C2 (journal) : 37dbfb8fcbbd779955e011f13a702be5b5d19964ca641333165f976207b41459
+OK   prefetch-deb : signature de C2 acceptée : acceptée
+OK   T2-1 construire-builder : sha256 de la copie = ligne 2 du journal du banc : 682fb7f12a19b83530d2db60de22da73ed2e2e898b9c0ec530a1c0294e5c9e89
+OK   T2-1 construire-builder : copie : suivi et égal à HEAD
+OK   construire-builder : sha256 du fichier signé de C2 (journal) : 3a864cbf671d501d21dc0268259f8efafe83657cc18a0e0da51e556d23e183cf
+OK   construire-builder : signature de C2 acceptée : acceptée
+OK   T2-1 pipeline : copie : suivi et égal à HEAD
+     copie de la pipeline : 831 lignes, sha256 275615206697308b78e68968b947e969f7fffed2a5e24e41ce0dd6469c0a236b
+OK   T2-2 pipeline en service : sha256 (c3-pipelines-signer.log) : 1daea0081edc2784e5adcf83b9e8f58510a8af836af40a9e5a2adc625167e4f0
+OK   T2-2 pipeline en service : signature acceptée : acceptée
+## T2-3 à T2-6 : copie de la pipeline (diff fermé par nom, croisement, valeurs, runAfter)
+     env-prefetch-chroot.json : sha256 734c08fa60b7a42aef42b12175511b87dc85b7feed70ffbf89e7684e5bc7238f, écrit le 2026-12-07T12:49:02Z ; env-construire.json : sha256 e2f1e72d848955cf7af5c50b343ae5c1e4b131a848b01a54ae2339820f58ac3d, écrit le 2026-12-07T12:49:02Z (banc : 12:49:02Z à 12:55:58Z)
+OK   T2-3 tâches de la copie, dans l'ordre : prefetch prefetch-chroot preparer construire publier
+OK   T2-3 prefetch : chemins différents de la source : 
+OK   T2-3 preparer : chemins différents de la source : 
+OK   T2-3 construire : chemins différents de la source : /params[inrelease-chroot]/value /params[inrelease-securite]/value /params[instantane-chroot]/value /params[instantane-securite]/value /params[liste-chroot]/value /runAfter /workspaces[chroot]/subPath /workspaces[chroot]/workspace
+OK   T2-3 publier : chemins différents de la source : /params[image]/value
+OK   T2-3 prefetch-chroot : chemins (tâche neuve) : 13
+OK   T2-3 prefetch-chroot : taskRef égal à celui de prefetch (épingle provisoire) : True
+OK   T2-3 hors des tâches : égal, annotation de signature exceptée : True
+OK   T2-3 annotations de la copie : 0
+OK   T2-3 publier : image : ['builds', 'builders', 'sbuild-debian12']
+OK   T2-4 prefetch-chroot : paramètres fournis = déclarés (par nom) : ['inrelease', 'inrelease-securite', 'instantane', 'instantane-securite', 'liste']
+OK   T2-4 prefetch-chroot : paramètres déclarés sans défaut : 0
+OK   T2-4 prefetch-chroot : workspaces fournis = déclarés (par nom) : ['sortie']
+OK   T2-4 construire : paramètres fournis = déclarés (par nom) : ['amorce', 'go-sha256', 'inclure', 'inrelease', 'inrelease-chroot', 'inrelease-securite', 'instantane', 'instantane-chroot', 'instantane-securite', 'liste', 'liste-chroot', 'sde']
+OK   T2-4 construire : paramètres déclarés sans défaut : 0
+OK   T2-4 construire : workspaces fournis = déclarés (par nom) : ['chroot', 'entrees', 'go', 'sortie']
+OK   T2-4 publier lit DIGEST_CONSTRUIT, déclaré par la copie de construire-builder : True
+OK   T2-4 workspace chroot de construire : [('sortie', 'bookworm/miroir')]
+OK   T2-4 workspace sortie de prefetch-chroot : [('sortie', 'bookworm')]
+OK   T2-5 prefetch-chroot instantane = banc (octets) : True
+OK   T2-5 prefetch-chroot instantane = valeur redérivée : True
+OK   T2-5 prefetch-chroot inrelease = banc (octets) : True
+OK   T2-5 prefetch-chroot inrelease = valeur redérivée : True
+OK   T2-5 prefetch-chroot instantane-securite = banc (octets) : True
+OK   T2-5 prefetch-chroot instantane-securite = valeur redérivée : True
+OK   T2-5 prefetch-chroot inrelease-securite = banc (octets) : True
+OK   T2-5 prefetch-chroot inrelease-securite = valeur redérivée : True
+OK   T2-5 prefetch-chroot liste = banc (octets) : True
+OK   T2-5 prefetch-chroot liste = valeur redérivée : True
+OK   T2-5 construire instantane-chroot = banc (octets) : True
+OK   T2-5 construire instantane-chroot = valeur redérivée : True
+OK   T2-5 construire inrelease-chroot = banc (octets) : True
+OK   T2-5 construire inrelease-chroot = valeur redérivée : True
+OK   T2-5 construire instantane-securite = banc (octets) : True
+OK   T2-5 construire instantane-securite = valeur redérivée : True
+OK   T2-5 construire inrelease-securite = banc (octets) : True
+OK   T2-5 construire inrelease-securite = valeur redérivée : True
+OK   T2-5 construire liste-chroot = banc (octets) : True
+OK   T2-5 construire liste-chroot = valeur redérivée : True
+OK   T2-5 listes de bookworm : octets, saut de ligne final : (17837, False)
+OK   T2-5 construire instantane = banc (au saut de ligne final près) : True
+OK   T2-5 construire inrelease = banc (au saut de ligne final près) : True
+OK   T2-5 construire liste = banc (au saut de ligne final près) : True
+OK   T2-5 construire amorce = banc (au saut de ligne final près) : True
+OK   T2-5 construire sde = banc (au saut de ligne final près) : True
+OK   T2-5 construire inclure = banc (au saut de ligne final près) : True
+OK   T2-5 construire go-sha256 = banc (au saut de ligne final près) : True
+     liste trixie : 25136 octets dans la pipeline (saut final : True), 25135 joués par le banc
+OK   T2-6 runAfter de prefetch-chroot : ['prefetch']
+OK   T2-6 runAfter de construire : ['prefetch', 'prefetch-chroot', 'preparer']
+OK   épingle provisoire de prefetch-chroot = bundle 16 de prefetch-deb : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   épingle provisoire de construire = bundle 16 de construire-builder : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+OK   épingle de prefetch (trixie) = bundle 16 de prefetch-deb : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris, décalage de l'époque 0 : +01:00)
+OK   T2-7 prefetch-deb : bundle du fichier signé de C2 : sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   T2-7 construire-builder : bundle du fichier signé de C2 : sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+OK   T2-7 builder-sbuild : bundle du fichier signé de C3 : sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+Zot jetable arrêté et effacé
+sec : conforme ; aucune signature, aucune requête vers Zot ou le cluster
+# fin de l'étape sec : 2026-12-07T17:53:03Z
