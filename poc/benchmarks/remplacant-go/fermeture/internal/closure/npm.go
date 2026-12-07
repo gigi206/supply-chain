@@ -116,6 +116,19 @@ func FindNode() (string, string, error) {
 	return r, cli, nil
 }
 
+// sameOrigin: same scheme, host and port (443 and none are the same for https).
+func sameOrigin(a, b string) bool {
+	x, y := common.URLSplit(a), common.URLSplit(b)
+	px, py := x.Port(), y.Port()
+	if px == 443 {
+		px = -1
+	}
+	if py == 443 {
+		py = -1
+	}
+	return strings.EqualFold(x.Scheme, y.Scheme) && strings.EqualFold(x.Host(), y.Host()) && px == py
+}
+
 // NpmEnviron is the whole environment of npm: a new HOME, the system's trust store (decision « Magasin système », as yarn 2+)
 // and the caller's SSL_CERT_FILE; no npm_config_*, NODE_OPTIONS nor proxy of the caller (NB-E).
 func NpmEnviron(home string) []string {
@@ -705,6 +718,16 @@ func (f *Closure) runNpm(src string, pk lockfiles.Package, tmp, node, cli string
 	}
 	if !strings.HasSuffix(registry, "/") {
 		registry += "/"
+	}
+	// an https entry of the sources on the proxy's origin is refused before npm, as the chapter of the proxy decided (verdicts-
+	// mandataire.md: a proxy URL given by the sources is never recorded); npm would also send it the credentials (auth.js,
+	// same host and port as the registry)
+	if o.NpmRegistry != "" {
+		for _, e := range mine {
+			if e.Source == "url" && sameOrigin(common.Val(e.URL), registry) {
+				return nil, common.Refuse("npm: %s: an address of the sources on the registry proxy's origin is refused", common.Val(e.URL))
+			}
+		}
 	}
 	// settings: empty globalconfig; userconfig empty, or the credentials line; both 0600
 	uc := ""

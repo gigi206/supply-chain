@@ -1367,3 +1367,19 @@ tenus (`resultats/npm-temoins-py-essai.txt`).
 | `c2_backends.sh` | même annotation qu'au rejeu 29, la façade ayant le node du banc |
 | `npm_temoins.sh` | T1 à T8 conformes, comme hors rejeu |
 | reste | identique au rejeu 29 |
+
+## Après le rejeu 30 : recul corrigé et prédictions des témoins ajoutés (écrites à 2026-12-07T20:56:16Z, avant lancement)
+
+Verdicts du rejeu 30 : [verdicts-npm-binaire.md](verdicts-npm-binaire.md).
+
+**Recul trouvé par le conseiller** : le témoin `url-sources` ne passait que grâce au port du banc. Désormais, une entrée
+https des sources sur l'origine du mandataire npm est refusée avant npm (`sameOrigin`), comme au chapitre mandataire.
+
+| Témoin | Prédiction |
+|---|---|
+| T1 (complété) | aucun canari dans les arguments **ni l'environnement** des processus enfants de closure |
+| T1c fichier seul | code 0, en-tête juste, aucun canari |
+| T1c fichier faux, variable juste | code 0, en-tête juste (la variable l'emporte) |
+| T9 origine du mandataire (443) | refus avant npm (« on the registry proxy's origin »), aucune demande à `/autre/` |
+| T10 `bin` absent de la copie | code 0 (N : npm pourrait échouer sur le lien du `bin`) |
+| autres | comme avant |

@@ -17,11 +17,11 @@ temporaires et empreintes neutralisés.
 | `temoins_suite.py` | inchangé | **tenue** : 7 sur 7 (N-npm-1, E tgz-npm `EINTEGRITY` à la construction) |
 | `konflux_e2e.sh` | prefetch et construction en code 0 | **tenue**, dans les deux formats |
 | `konflux_temoins.sh` | tous OK ; `proxy-identifiant` refusé par « Proxy password must be set » | **tenue** |
-| `konflux_mandataire.sh`, npm (NB-X) | code 0 sous `unshare -rn` par les captures du vrai Nexus ; X1 identique hors marque ; recapture possible (N) | **tenue sans recapture** : code 0, 504 demandes servies en 200, 474 fichiers marqués, sortie identique hors marque, aucune URL du mandataire dans ce que lit la construction. npm fait une demande par chemin de `node_modules` (504 entrées du verrou pour 474 fichiers), contre une par fichier pour le client de closure (474) |
-| `url-sources` (X5) | refusé, par « URL not https on port 443 » | **tenue** |
+| `konflux_mandataire.sh`, npm (NB-X) | code 0 sous `unshare -rn` par les captures du vrai Nexus ; X1 identique hors marque ; recapture possible (N) | **tenue sans recapture** : code 0, 504 demandes servies en 200, 474 fichiers marqués, sortie identique hors marque, aucune URL du mandataire dans ce que lit la construction. Les 504 demandes portent sur 474 chemins distincts, dont 14 demandés plusieurs fois (30 demandes de plus que le client de closure ; journal du mandataire relu) |
+| `url-sources` (X5) | refusé, par « URL not https on port 443 » | **tenue, mais pour une raison du banc** (son port 18443). Sur un mandataire en 443, l'entrée aurait passé : recul trouvé par la relecture du conseiller, corrigé après ce rejeu (voir « Après le rejeu 30 ») |
 | `c2_backends.sh` | même annotation | **tenue** |
 | `npm_temoins.sh` | T1 à T8 conformes | **tenue** : identifiants sans fuite, refus sur mot de passe faux, `yarnpkg` réécrit, O3, https sans `integrity`, version, `http://`, `inBundle`, canaris |
-| reste | identique au rejeu 29 | **tenue**. Les seuls autres écarts sont étrangers au chapitre : connexions de yarn au vrai registre (réseau), ordre d'arrivée de l'oracle et de Hermeto sur les cas `generic` (indéterminisme connu), empreintes de commits datés |
+| reste | identique au rejeu 29 | **tenue**. Les seuls autres écarts sont étrangers au chapitre : connexions de yarn au vrai registre (réseau), ordre d'arrivée de l'oracle et de Hermeto sur les cas `generic` (l'oracle variait déjà entre les rejeux 28 et 29, relu ; closure donne une seule sortie à chaque rejeu), empreintes de commits datés |
 
 ## Ce qui change pour l'utilisateur de closure
 
@@ -29,7 +29,7 @@ temporaires et empreintes neutralisés.
   - les archives du registre et https d'un package-lock sont téléchargées par le vrai npm 10 (node 22), sur une copie
     sans scripts ni `.npmrc`, un `npm ci` par triplet de plateforme ;
   - closure relit ensuite le cache de npm, contrôle chaque archive contre le verrou et l'écrit à la même place qu'avant ;
-  - `deps/`, `closure.json` et le SBOM sont inchangés sur les 5 cas réels.
+  - sur les 5 cas réels, `deps/` et `closure.json` sont égaux à l'oracle octet pour octet, et `bom.json` l'est hors ajouts.
 - **Entrées git** : closure les clone toujours (`deps/git`). Il empaquette chaque commit en archive locale pour npm.
 - **`--legacy-peer-deps`** : npm tourne d'abord sans. Il est relancé avec si l'échec est `ERESOLVE` ou `EUSAGE`, et le
   journal le dit.
@@ -63,7 +63,8 @@ temporaires et empreintes neutralisés.
 - **Code, par l'essai** : les liens d'espace de travail étaient lus comme des URL. C'est corrigé avant le rejeu.
 - **Code, par la relecture du conseiller** :
   - les entrées incluses étaient prises pour des archives ;
-  - la règle de Hermeto sur les specs n'était appliquée qu'à la racine ;
+  - la règle de Hermeto sur les specs n'était appliquée qu'à la racine (alignée sur Hermeto ; la dépendance git d'un paquet
+    installé est couverte par un test unitaire, sans témoin réel) ;
   - `npm --version` tournait sans `--prefix` ;
   - une URL en `http://` n'était plus refusée ;
   - la raison d'un refus contenait le journal daté de npm.
@@ -81,6 +82,18 @@ temporaires et empreintes neutralisés.
 - `lockfileVersion` 1.
 - Projet réel à espaces de travail sans entrée git.
 
+## Après le rejeu 30 (relecture du conseiller)
+
+- **Recul corrigé** : une entrée https des sources sur l'origine (hôte et port) du mandataire npm est refusée avant npm,
+  comme le chapitre mandataire l'avait validé. Sinon, son adresse irait dans `closure.json`, et npm lui enverrait les
+  identifiants (`auth.js` : même hôte et port que le registre). Code : `sameOrigin` dans `runNpm`, avec un témoin unitaire.
+- **Témoins ajoutés** :
+  - T1c : identifiants par `--config-file`, et la variable l'emporte ;
+  - T9 : cette entrée, sur 127.0.0.1:443 ;
+  - T10 : `bin` d'un espace de travail absent de la copie ;
+  - T1 cherche aussi dans l'environnement des processus enfants (`strace -v`).
+- Ce changement de l'outil demande un rejeu complet (rejeu 31).
+
 ## Validation
 
-À demander au propriétaire.
+À demander au propriétaire, après le rejeu 31.

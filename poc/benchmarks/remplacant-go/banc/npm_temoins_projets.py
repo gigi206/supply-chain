@@ -5,7 +5,9 @@
   http       : la même, un resolved du registre en http:// ;
   bundle     : canari-bundle 1.0.0 (registre de banc) qui inclut inner 1.0.0 (inBundle) ; archive écrite en <W>/reg ;
   https      : une seule entrée https hors registre, https://127.0.0.1/externe/fecha-4.2.3.tgz, sans integrity ; archive en <W>/ext ;
-  desaccord  : react-dom 18.2.0, verrou fourni (<W>/m-C2), son entrée scheduler retirée (verrou désaccordé hors pairs).
+  desaccord  : react-dom 18.2.0, verrou fourni (<W>/m-C2), son entrée scheduler retirée (verrou désaccordé hors pairs) ;
+  origine    : une entrée https des sources sur l'origine du mandataire (https://127.0.0.1/autre/…), avec integrity ;
+  bin        : fecha 4.2.3 du registre et un espace de travail ws dont le bin cli.js est absent de la copie.
 Usage : python3 -I npm_temoins_projets.py <W> <cas npm-fecha> <archive fecha-4.2.3.tgz>
 """
 import base64, hashlib, io, json, pathlib, shutil, sys, tarfile
@@ -75,4 +77,24 @@ shutil.copyfile(m / "package.json", d / "package.json")
 v = json.loads((m / "package-lock.json").read_text())
 del v["packages"]["node_modules/scheduler"]
 (d / "package-lock.json").write_text(pj(v))
+# origine du mandataire : https://127.0.0.1/autre/fecha-4.2.3.tgz, servie aussi par le registre de banc (pour voir si npm la demande)
+b423 = tgz423.read_bytes()
+(W / "reg" / "autre").mkdir(parents=True, exist_ok=True)
+shutil.copyfile(tgz423, W / "reg" / "autre" / "fecha-4.2.3.tgz")
+u2 = "https://127.0.0.1/autre/fecha-4.2.3.tgz"
+d = W / "src-origine"; d.mkdir()
+(d / "package.json").write_text(pj({"name": "t-origine", "version": "1.0.0", "dependencies": {"fecha": u2}}))
+(d / "package-lock.json").write_text(pj({"name": "t-origine", "version": "1.0.0", "lockfileVersion": 3, "requires": True, "packages": {
+    "": {"name": "t-origine", "version": "1.0.0", "dependencies": {"fecha": u2}},
+    "node_modules/fecha": {"version": "4.2.3", "resolved": u2, "integrity": sri(b423)}}}))
+# espace de travail à bin absent de la copie
+d = W / "src-bin"; (d / "ws").mkdir(parents=True)
+(d / "package.json").write_text(pj({"name": "t-bin", "version": "1.0.0", "workspaces": ["ws"], "dependencies": {"fecha": "4.2.3"}}))
+(d / "ws" / "package.json").write_text(pj({"name": "ws", "version": "1.0.0", "bin": {"wsbin": "cli.js"}}))
+(d / "ws" / "cli.js").write_text("#!/usr/bin/env node\n")
+(d / "package-lock.json").write_text(pj({"name": "t-bin", "version": "1.0.0", "lockfileVersion": 3, "requires": True, "packages": {
+    "": {"name": "t-bin", "version": "1.0.0", "workspaces": ["ws"], "dependencies": {"fecha": "4.2.3"}},
+    "ws": {"name": "ws", "version": "1.0.0", "bin": {"wsbin": "cli.js"}},
+    "node_modules/fecha": {"version": "4.2.3", "resolved": "https://registry.npmjs.org/fecha/-/fecha-4.2.3.tgz", "integrity": sri(b423)},
+    "node_modules/ws": {"resolved": "ws", "link": True}}}))
 print("sources des témoins écrites")

@@ -161,6 +161,33 @@ func TestNpmOutput(t *testing.T) {
 	}
 }
 
+func TestSameOrigin(t *testing.T) {
+	for _, c := range []struct {
+		a, b string
+		want bool
+	}{{"https://n.example.org/autre/x.tgz", "https://n.example.org/repository/npm/", true},
+		{"https://N.example.org:443/x", "https://n.example.org/repository/", true},
+		{"https://n.example.org:8443/x", "https://n.example.org/repository/", false},
+		{"https://m.example.org/x", "https://n.example.org/repository/", false}} {
+		if sameOrigin(c.a, c.b) != c.want {
+			t.Errorf("%s %s: %v", c.a, c.b, !c.want)
+		}
+	}
+}
+
+// TestNpmSpecsInstalled: Hermeto's rule empties the git spec of an installed package's dependency too (node_modules entry).
+func TestNpmSpecsInstalled(t *testing.T) {
+	c := &npmCopy{lock: jsonObj(t, `{"packages": {"": {"dependencies": {"a": "^1.0.0"}},
+		"node_modules/a": {"version": "1.0.0", "dependencies": {"g": "github:o/g#abc", "r": "^2.0.0"}, "optionalDependencies": {"h": "https://h/x.tgz"}}}}`),
+		pjs: map[string]*value.Object{}}
+	c.emptySpecs()
+	p := c.lock.Get("packages").(*value.Object).Get("node_modules/a").(*value.Object)
+	d := p.Get("dependencies").(*value.Object)
+	if d.Get("g") != "" || d.Get("r") != "^2.0.0" || p.Get("optionalDependencies").(*value.Object).Get("h") != "" {
+		t.Errorf("installed package's specs: %v %v", d.Get("g"), d.Get("r"))
+	}
+}
+
 func TestNpmURLCheck(t *testing.T) {
 	for u, ok := range map[string]bool{"https://github.com/a/b.tgz": true, "https://codeload.github.com:443/a": true,
 		"http://registry.npmjs.org/a/-/a-1.tgz": false, "https://u@h/a.tgz": false, "https://h:8443/a.tgz": false} {
