@@ -1,0 +1,165 @@
+# yarn 2+ par le vrai registre : cadrage et prédictions, à sec
+
+Écrit le 2026-12-07 à partir de 11:11:45Z (`date -u`), avant tout code et avant toute mesure nouvelle. Ce chapitre rouvre le
+chapitre yarn 2+ validé le 04/12, comme l'a décidé le propriétaire le 06/12 (D2 « Vrai registre »,
+[cadrage-binaires-origine.md](cadrage-binaires-origine.md)). Cette décision le plaçait après gomod, sauf avis contraire, et
+gomod est clos depuis le 07/12. La référence est Hermeto 0.64.0 : ses sources sont hors git et citées en fichier:ligne.
+
+## 1. Lectures préalables (non prédites)
+
+### Ce que fait Hermeto (le plancher)
+
+- **Registre** : il fixe `npmRegistryServer` seulement si un mandataire est configuré, et y ajoute `npmAlwaysAuth` et
+  `npmAuthIdent` quand le mandataire a un identifiant (`yarn/main.py`:355-362). Sinon, yarn suit le `.yarnrc.yml` du projet
+  (`npmRegistryServer`, `npmScopes`), ou à défaut son registre par défaut.
+- **Réglages fixés** (`yarn/main.py`:342-352) :
+  - `checksumBehavior: throw`, `enableImmutableInstalls`, `pnpMode: strict` et `enableStrictSsl` ;
+  - `enableTelemetry: false`, `ignorePath` et `unsafeHttpWhitelist` vide ;
+  - `enableMirror: false`, `enableScripts: false`, `enableGlobalCache` et `globalFolder` sous `deps/yarn` ;
+  - en v4, `enableConstraintsChecks: false` (`yarn/main.py`:366-367).
+- **Environnement de yarn** : il n'a que `PATH` et `NODE_USE_SYSTEM_CA=1` (`yarn/utils.py`:29-38). `run_cmd` passe cet
+  environnement tel quel à `subprocess.run` (`core/utils.py`:55), sans `HOME` ni variable de mandataire. Pour
+  `yarn --version`, s'y ajoutent `COREPACK_ENABLE_DOWNLOAD_PROMPT=0` et `YARN_IGNORE_PATH=true` (`yarn/utils.py`:97-100).
+- **Commandes yarn lancées** :
+  - `yarn --version` (`yarn/utils.py`:100) ;
+  - `yarn info --all --recursive --cache --json`, ou sa forme par espace de travail (`yarn/resolver.py`:205 et 216) ;
+  - `yarn install --mode skip-build`, ou `yarn workspaces focus` (`yarn/main.py`:490-492) ;
+  - `yarn install --mode update-lockfile`, devDependencies retirées et dans un `globalFolder` temporaire (`yarn/main.py`:390-427),
+    pour séparer les paquets de production.
+- **Contrôle des zips** : Hermeto n'en fait pas lui-même. Il s'en remet à `checksumBehavior: throw`, et le résolveur vérifie
+  seulement qu'un zip existe pour les dépendances `file:` et `https:` (`yarn/resolver.py`:448-456).
+
+### Ce que fait closure aujourd'hui (chapitres du 04/12 et du 06/12)
+
+- **Téléchargement par closure** : chaque archive `npm:` du verrou vient de `registry.npmjs.org` et est contrôlée contre
+  l'`integrity` que **le registre** donne (`internal/closure/sources.go`:93-133). Sa preuve est
+  `["sha512", "registry", "deferred: yarn.lock checksum"]`. Les paquets de plateforme sans somme dans le verrou passent par le
+  complément (`closure.go`:178-190 ; 45 entrées pour Traefik).
+- **yarn** n'est lancé que par la façade (`internal/hermeto/yarn.go`), sur une copie jetable, derrière les portes. Il lit
+  un registre en boucle locale (`127.0.0.1`, port éphémère) qui ne sert que les archives de `deps/npm`, recontrôlées contre
+  `closure.json`. closure recontrôle ensuite chaque zip contre `yarn.lock`.
+- **Environnement de yarn** : `PATH`, `COREPACK_*`, `HOME` neuf, `XDG_CONFIG_HOME` et `CI=1`. Les variables `SSL_CERT_FILE`
+  et `NODE_*`, les variables de mandataire et les `YARN_*` sont retirées (`yarn.go`, `yarnEnviron`).
+- **`closure fetch`** (le cœur, comparé à l'oracle par `diff_fermetures.py`) ne lance pas yarn. Pour `yarn-traefik`, il
+  écrit les archives à plat dans `deps/npm`, et `closure env` ne sert pas yarn 2+.
+
+### Sorties existantes, Traefik `webui`, yarn 4.18.0
+
+- **Façade au rejeu 27** (`konflux/yarn/y1/monte/output`) :
+  - `deps/npm` a 661 archives et `deps/yarn/cache` 622 zips ;
+  - `closure.json` a 661 fichiers, tous des archives `npm/…` ;
+  - le SBOM propre de closure (`closure.bom.cdx.json`) donne pour chaque composant yarn le SHA-256 de l'**archive** ;
+  - `bom.json` (forme de Hermeto) a 662 `purl` et aucune empreinte, comme celui de Hermeto.
+- **Hermeto 0.64.0** (`fermetures/reel/yarn-traefik/hermeto`) : `deps/yarn` seul, avec `cache` (622 zips) et `index`, qui
+  n'a que des dossiers (0 fichier). Il n'y a pas de `deps/npm`.
+- **Comparaison des zips** (sha256, tri `LC_ALL=C`) : 622 noms communs, et 621 zips égaux octet pour octet. Le 622e,
+  `react-icons-npm-5.7.0-…zip`, est celui que le témoin Y3 du banc altère exprès après `generate-env`. Le zip de Hermeto
+  a le sha512 de `yarn.lock` (`cc5ae92e…`). Les 3 zips conditionnels sans somme sont donc parmi les égaux : celui que yarn
+  fait depuis le vrai registre (Hermeto) et celui qu'il fait depuis l'archive contrôlée par le complément (closure) ne
+  diffèrent pas, au moins sur ce cas et à ces dates.
+- **Archives servies** par la boucle locale : 619 pour 622 zips. Une explication possible, non vérifiée : 3 zips viennent de
+  correctifs intégrés à yarn (`resolve` deux fois et `typescript`), faits depuis le zip de base sans téléchargement. N.
+- **Chiffres du verrou** : 47 entrées portent `conditions`. Le `.yarnrc.yml` du projet a 2 clés : `nodeLinker` et
+  `enableScripts: false`.
+
+### Bancs qui dépendent de la boucle locale ou de `deps/npm`
+
+- `konflux_yarn.sh` lit la ligne « archives served » du journal (Y1).
+- `yarn_canaris.sh` B, `yw_built_formes.sh` et `yw_scripts_deps.sh` lancent yarn seul sous `unshare -rn`, avec
+  `registre_banc.py` sur un `deps/npm` de fermeture Traefik. Pour B, c'est celui de la sortie A de la façade.
+- `konflux_mandataire.sh` passe `SSL_CERT_FILE` (autorité du banc) à la façade, et `yarnEnviron` le retire. Aujourd'hui yarn
+  ne parle qu'à la boucle locale, en http, et seul le téléchargement de closure joint le Nexus de banc.
+- `yw_avant.sh` et `yw_apres.sh` (W3) lancent déjà yarn seul sur le registre public de yarn.
+
+## 2. Conception proposée
+
+1. **Portes avant yarn, inchangées** : protocoles de `yarn.lock` (`npm:`, `workspace:`, correctifs intégrés), liste blanche
+   de `.yarnrc.yml`, `packageManager` en `yarn@4.x`, porte `dependenciesMeta` sous `workspaces focus`. Les clés de registre
+   du projet (`npmRegistryServer`, `npmScopes`, `npmAuth*`) **restent refusées**, alors que Hermeto les suit. C'est un écart
+   plus strict, gardé.
+2. **Copie jetable, scripts retirés, `HOME` neuf** : inchangé.
+3. **Registre**, une seule valeur fixée par closure dans le `.yarnrc.yml` de la copie :
+   - le mandataire du type `yarn` quand il y en a un (une URL, même règle que les autres types), avec `npmAlwaysAuth` et
+     `npmAuthIdent` dans la copie seulement, jamais au journal, comme Hermeto ;
+   - sinon, le registre par défaut de yarn, écrit en clair : `https://registry.yarnpkg.com`.
+
+   Les autres réglages ne changent pas, sauf `unsafeHttpWhitelist`, qui devient vide (comme Hermeto) au lieu de `127.0.0.1`.
+4. **Plus de téléchargement d'archives `npm:` par closure pour yarn 2+**, selon DY1. La boucle locale disparaît.
+5. **Recontrôle après yarn** : chaque zip de `deps/yarn/cache` contre `yarn.lock`, inchangé pour les 619. Pour les zips
+   conditionnels, la règle dépend de DY2.
+6. **Autorité de certification** (mandataire de banc, et TLS d'entreprise en général) : comment yarn 4.18 sous node 22.22
+   prend une autorité donnée (`caFilePath` du `.yarnrc.yml`, `NODE_EXTRA_CA_CERTS`, ou `NODE_USE_SYSTEM_CA=1` avec
+   `SSL_CERT_FILE`) n'est pas mesuré. Ce sera mesuré **avant le code** (YR-A ci-dessous), pas laissé en reste comme pour
+   gomod.
+7. **`--cache`** (`CLOSURE_CACHE`) : pas lu pour yarn 2+, puisque yarn télécharge. C'est la même règle que gomod (choix
+   « B » du 07/12), avec une ligne au journal.
+8. **Hôtes revus** : la liste d'hôtes de closure ne s'applique pas aux connexions de yarn, comme pour go (GM36). Les hôtes
+   réellement joints seront mesurés (YR3, YR7), et l'écart sera nommé.
+9. **Commandes yarn** : seulement `--version` et `install --immutable --mode skip-build` (ou `workspaces focus`), comme
+   aujourd'hui. Pas de `yarn info` ni d'`update-lockfile` : le SBOM vient du lecteur de closure.
+
+## 3. Décisions qui reviennent au propriétaire
+
+- **DY1, portée et forme de sortie** (la D3 de ce chapitre) :
+  - **comme gomod** : yarn télécharge aussi dans `closure fetch`, pas seulement dans la façade. Pour yarn 2+, la fermeture
+    devient `deps/yarn/cache` (forme de Hermeto) et `deps/npm` disparaît. Ce qui casse :
+    - l'égalité avec l'oracle gelé pour `yarn-traefik`, qui serait comparé à la sortie de Hermeto (622 zips, noms et octets),
+      comme go-oras et go-yq ;
+    - les empreintes du SBOM propre de closure, qui seraient le sha512 du zip (somme de `yarn.lock` recontrôlée) au lieu du
+      SHA-256 de l'archive, et rien de prouvé pour les zips conditionnels sous DY2 « accepter » ;
+    - `closure.json`, qui listerait des zips et non plus des archives ;
+    - `closure env`, qui devrait alors servir yarn 2+ (les quatre variables de Hermeto) ;
+  - **façade seule** : `closure fetch` garde ses archives et l'égalité avec l'oracle. Seule la sortie de la façade change
+    (`deps/yarn` seul, forme de Hermeto). Mais le cœur ne suivrait pas la règle « le vrai binaire télécharge ».
+- **DY2, zips conditionnels sans somme** (3 sur 622 pour Traefik) : avec le vrai registre, le recontrôle actuel accepte
+  n'importe quels octets sous le bon nom de zip. G3 ne tient donc plus pour eux.
+  - **accepter**, comme Hermeto : c'est le coût consigné le 06/12. Un registre ou un mandataire peut changer ces 3 paquets
+    sans que personne ne le voie ;
+  - **refuser** : Traefik serait refusé, et tout projet à paquets de plateforme aussi ;
+  - **contrôler contre le complément** : closure télécharge seulement les archives de ces entrées, les contrôle contre le
+    complément relu, puis compare leur contenu, fichier par fichier, aux fichiers du zip de yarn. C'est faisable sur le
+    papier, mais N : la correspondance entre archive et zip est à mesurer. C'est un contrôle, pas une substitution, mais
+    closure retélécharge alors 3 fichiers.
+
+  `supportedArchitectures` est dans la liste blanche, et il change le nombre de ces zips. Sous « accepter », une clé du
+  projet ferait entrer plus de paquets non prouvés.
+
+## 4. Mesures avant le code (après les décisions)
+
+- **YR-A, autorité** : yarn 4.18 contre le Nexus de banc (`https://127.0.0.1:18443`), avec chacune des trois voies de la
+  section 2.6, puis sans aucune (témoin : refus TLS attendu).
+- **YR-B, hôtes** : `strace -f -e trace=connect,execve` et journal du registre, sur `yarn install` sans mandataire. On
+  relève les adresses jointes et les noms résolus.
+- **YR-C, redirection** : un registre de banc en https qui redirige une archive hors de son préfixe. yarn suit-il ?
+- **YR-D, archive conditionnelle altérée** servie par un registre de banc : ce que font yarn et closure.
+- **YR-E, liste blanche relue pour le réseau** : `enableHardenedMode` (yarn relit des métadonnées du registre ; avec la
+  boucle locale, ces demandes auraient été refusées), `supportedArchitectures`, `packageExtensions`, `enableNetwork`.
+- **DY2 « complément »**, si elle est retenue : correspondance entre l'archive et le zip pour les 3 paquets.
+
+## 5. Prédictions
+
+| N° | Prédiction |
+|---|---|
+| YR1 | Traefik `webui` par konflux-build-cli, sans mandataire : prefetch code 0. Les 622 zips (619 égaux à `yarn.lock`, 3 conditionnels) sont égaux à ceux de Hermeto 0.64.0, noms et octets |
+| YR2 | Construction hors réseau inchangée : `yarn install --immutable` avec les quatre variables seules, 426 entrées dans `node_modules` (Y1) |
+| YR3 | Hôtes : sans mandataire, yarn ne joint que `registry.yarnpkg.com`, et corepack ne télécharge rien (`COREPACK_ENABLE_NETWORK=0` au banc). C'est une prédiction à falsifier : la même phrase était fausse pour go |
+| YR4 | Somme de `yarn.lock` contredite : refus au prefetch, aucun `bom.json` (Y2). Zip du miroir changé après `generate-env` : refus à la construction (Y3) |
+| YR5 | Archive altérée servie par un registre de banc pour une entrée **avec** somme : yarn refuse (YN0018), et rien n'entre. Pour une entrée **conditionnelle** : sous « accepter », admise par yarn et par closure (le coût nommé). Sous « complément », refusée par closure |
+| YR6 | Canaris : A (prefetch sous `strace`) donne toujours 5 exécutions, toutes de yarn, aucune commande de paquet ni canari. Les témoins B et les portes C sont inchangés |
+| YR7 | Y5 s'inverse : sous `unshare -rn`, le prefetch échoue, car yarn a besoin du réseau. C'est le témoin que yarn télécharge bien lui-même. Redirection (YR-C) : yarn la suit. C'est une prédiction, et un écart nommé si elle tient |
+| YR8 | Mandataire de banc (`konflux_mandataire.sh`, cas yarn) : yarn joint le Nexus, et le journal du Nexus montre les demandes d'archives de yarn. Il faut la voie d'autorité retenue par YR-A |
+| YR9 | Espaces de travail : W1 à W7 et W11 tenus, sans et avec l'option |
+| YR10 | Rejeu entier : seules changent les lignes de yarn (archives servies, comparaison de `yarn-traefik` sous DY1 « comme gomod ») ; lecteurs 0 ÉCART, pièce R sinon inchangée |
+
+## 6. Changements du banc prévus
+
+- **B1** `konflux_yarn.sh` : la ligne « archives served » disparaît. On relève les hôtes joints, et on compare les zips à
+  ceux de Hermeto (YR1).
+- **B2** `yarn_canaris.sh` B, `yw_built_formes.sh` et `yw_scripts_deps.sh` : si `deps/npm` disparaît de la façade, le
+  registre de banc lit le `deps/npm` de la fermeture déjà vérifiée `fermetures/reel/yarn-traefik/nous` (lecture seule).
+- **B3** `diff_fermetures.py` : sous DY1 « comme gomod », `yarn-traefik` est comparé à `hermeto/deps/yarn/cache`.
+- **B4** `konflux_mandataire.sh` : la voie d'autorité retenue par YR-A.
+- **B5** : un nouveau `banc/yarn_registre.sh` pour YR-A à YR-E.
+
+Rien n'est poussé, installé ou téléchargé hors des registres de paquets sans accord. Le résultat `built: true` de Hermeto
+reste hors git.
