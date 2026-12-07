@@ -1,0 +1,69 @@
+# d12-releve.sh lecture, 2026-12-07T10:00:44Z, cee65142
+## Go, main (20261105T000000Z)
+  golang-1.19-go	1.19.8-2	golang-1.19-src (>= 1.19.8-2), libc6 (>= 2.34)
+  golang-go	2:1.19~1	golang-1.19-go, golang-src (>= 2:1.19~1)
+## Go, rétroportages (20261207T000000Z)
+  golang-1.21-go	1.21.13-1~bpo12+1	golang-1.21-src (>= 1.21.13-1~bpo12+1)
+  golang-1.22-go	1.22.12-3~bpo12+1	golang-1.22-src (>= 1.22.12-3~bpo12+1)
+  golang-1.23-go	1.23.5-1~bpo12+1	golang-1.23-src (>= 1.23.5-1~bpo12+1)
+  golang-go	2:1.23~2~bpo12+1	golang-1.23-go, golang-src (>= 2:1.23~2~bpo12+1)
+golang-go de main dépend de : golang-1.19-go ; plus haute version de golang-X.Y-go dans main : 1.19.8
+VERDICT R6 : tenue
+plus haute version de golang-X.Y-go dans les rétroportages : 1.23.5 (lus : oui)
+VERDICT R7 : tenue
+versions amont de golang-X.Y-go lues : 1.19.8 1.21.13 1.22.12 1.23.5
+CRITÈRE : ligne 1 du tableau
+VERDICT R8 : tenue
+## outils de la chaîne, main (20261105T000000Z)
+  nodejs : 18.20.4+dfsg-1~deb12u2
+  debhelper : 13.11.4
+  apt : 2.6.1
+  gpgv : 2.2.40-1.1+deb12u2
+VERDICT R9 : tenue
+VERDICT R10 : tenue
+## verrou de trixie (poc/bricks/07d-deb-go126/packaging/verrou-deb.txt) face à main de bookworm (20261105T000000Z)
+noms du verrou : 158 ; présents dans main : 128 ; absents : 30 ; lignes identiques (chemin et sha256) : 8
+noms absents :
+  cpp-14
+  cpp-14-x86-64-linux-gnu
+  cpp-x86-64-linux-gnu
+  g++-14
+  g++-14-x86-64-linux-gnu
+  g++-x86-64-linux-gnu
+  gcc-14
+  gcc-14-base
+  gcc-14-x86-64-linux-gnu
+  gcc-x86-64-linux-gnu
+  libcares2
+  libdb5.3t64
+  libelf1t64
+  libgcc-14-dev
+  libgdbm-compat4t64
+  libgdbm6t64
+  libhwasan0
+  libicu76
+  liblastlog2-2
+  libmagic1t64
+  libnode115
+  libperl5.40
+  libsframe1
+  libssl3t64
+  libstdc++-14-dev
+  libunistring5
+  libuv1t64
+  node-corepack
+  openssl-provider-legacy
+  perl-modules-5.40
+lignes identiques :
+  pool/main/a/acorn/node-acorn_8.8.1+ds+~cs25.17.7-2_all.deb
+  pool/main/d/dh-autoreconf/dh-autoreconf_20_all.deb
+  pool/main/i/intltool-debian/intltool-debian_0.35.0+20060710.6_all.deb
+  pool/main/liba/libarchive-zip-perl/libarchive-zip-perl_1.68-1_all.deb
+  pool/main/n/node-balanced-match/node-balanced-match_2.0.0-1_all.deb
+  pool/main/n/node-xtend/node-xtend_4.0.2-3_all.deb
+  pool/main/p/po-debconf/po-debconf_1.0.21+nmu1_all.deb
+  pool/main/r/rpcsvc-proto/rpcsvc-proto_1.4.3-1_amd64.deb
+VERDICT R11 : tenue
+VERDICT R12 : tenue
+## bilan : 0 cas, 0 écart(s) ; début 2026-12-07T10:00:44Z, fin 2026-12-07T10:00:46Z
+# code 0

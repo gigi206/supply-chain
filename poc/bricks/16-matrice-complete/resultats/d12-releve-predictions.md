@@ -110,3 +110,51 @@ Deux horodatages, un par usage. `main` ne change qu'aux versions ponctuelles ; l
 ## Question à poser après le commit de ce fichier
 
 Accord nommé pour le relevé : un hôte (`snapshot.debian.org`), quatre fichiers à deux horodatages (`main` au 05/11, rétroportages au 07/12), huit requêtes au plus, aucun `.deb`. Commandes : `curl` (sans `-L`), `gpg --import` et `gpgv` (dossier `16/j2/d12-gnupg`, clés reprises du cache de J2), `sha256sum`, `xz`. Dossier `16/d12` gardé jusqu'à la fin du dessin.
+
+## Résultats (07/12/2026)
+
+Accord : « **Lancer le relevé (Reco.)** », verbatim. Question posée à 2026-12-07T09:49:06Z, réponse à 09:49:21Z (heures du journal de la session, tronquées à la seconde).
+
+Script [`d12-releve.sh`](../d12-releve.sh) :
+
+- écrit en `6e27d509` ;
+- retouché après la relecture du conseiller (trois étapes) en `14e0a0be`, puis `223ff315` et `a97b4fbc` à la suite des essais hors réseau ;
+- relu par le conseiller après `a97b4fbc`, feu vert sans retouche ;
+- lancé à `cee65142`.
+
+**Essais hors réseau, avant le lancement** :
+
+- `cles` : trois `VALIDSIG` sur l'`InRelease` de J1 ; le témoin négatif (copie altérée) donne 0 `VALIDSIG` et un `BADSIG`, car gpgv s'arrête au premier. L'attendu « 3 `BADSIG` » de `223ff315` était faux et a été corrigé en `a97b4fbc`.
+- `lecture`, sur cinq jeux fictifs : le critère donne les lignes 1 à 4, et « non établi » sans rétroportages.
+- **Écart** : le premier essai de `cles` (`14e0a0be`) a écrit un `statuts.txt` dans le cache de J1. Ce fichier est effacé, et le défaut corrigé en `223ff315`.
+
+**Passages** :
+
+- `reseau` : de 10:00:36Z à 10:00:37Z, code 0, 13 cas, 0 écart. Journal : [`d12-releve-reseau.log`](d12-releve-reseau.log).
+- `lecture` : de 10:00:44Z à 10:00:46Z, code 0. Journal : [`d12-releve-lecture.log`](d12-releve-lecture.log).
+
+| N° | Verdict | Mesure |
+|---|---|---|
+| R1 | **Tenue** | 8 requêtes, toutes vers `snapshot.debian.org` ; chaque fichier a répondu par un 302 vers `/file/…` sur le même hôte, suivi une fois, puis 200 ; aucune redirection non suivie, aucune erreur de curl |
+| R2 | **Tenue** | `InRelease` de bookworm : sha256 égal à celui de J1 (`77737fa4…`) |
+| R3 | **Tenue** | Empreintes primaires égales à celles de `j2-reseau.log` ; trois `VALIDSIG` (signatures du 11/07/2026), aucun autre statut |
+| R4 | **Tenue** | `main/binary-amd64/Packages.xz` : sha256 `9e0b5aab…` et 8 790 396 octets, égaux à l'`InRelease` |
+| R5 | **Tenue** | `bookworm-backports` servi : `Suite: oldstable-backports`, `Date` du 06/12/2026 20:22:09 UTC, `Valid-Until` du 13/12/2026 ; deux `VALIDSIG`, par les deux clés « archive » ; `Packages.xz` de 300 424 octets, sha256 égal à l'`InRelease` |
+| R6 | **Tenue** | `main` : `golang-go` 2:1.19~1 dépend de `golang-1.19-go` ; seule branche : 1.19.8-2 |
+| R7 | **Tenue** | Rétroportages au 06/12 : `golang-1.21-go` 1.21.13, `golang-1.22-go` 1.22.12, `golang-1.23-go` 1.23.5 ; `golang-go` y pointe vers 1.23 |
+| R8 | **Tenue** | **Critère : ligne 1.** La plus haute version lue, 1.23.5, est sous la 1.24 qu'exige `go.mod` |
+| R9 | **Tenue** | `nodejs` 18.20.4+dfsg-1~deb12u2 |
+| R10 | **Tenue** | `debhelper` 13.11.4 |
+| R11 | **Tenue** | 30 des 158 noms du verrou sont absents de `main` (chaîne GCC 14, bibliothèques renommées en `t64`, `libicu76`, `libnode115`, Perl 5.40, etc.) ; 128 sont présents |
+| R12 | **Tenue** | 8 lignes identiques en chemin et sha256 (paquets `all` inchangés, et `rpcsvc-proto`) |
+
+Seulement relevés : `apt` 2.6.1 et `gpgv` 2.2.40-1.1+deb12u2.
+
+## Lecture
+
+- **Bookworm n'offre aucun plan de sortie à Go amont**, ni dans `main` (1.19) ni dans ses rétroportages (1.23.5 au plus, le 06/12/2026). Le Go de Debian est exclu par `go.mod` lui-même, avant même la question de `GO-2026-6859`. La variante bookworm compilera donc avec Go amont, comme la 07d.
+- Ce constat date de l'`InRelease` des rétroportages, le 06/12/2026 à 20:22:09 UTC. Il ne vaut pas pour la suite, et la poche `-security` n'est pas lue.
+- **Le verrou de bookworm est à résoudre à nouveau** : 30 noms manquent et seules 8 lignes sont reprises telles quelles. Le verrou de trixie ne se transpose pas.
+- Le paquet garde ses deux `Build-Depends` disponibles : `debhelper-compat (= 13)` est servi par debhelper 13.11.4, et `nodejs` est présent, mais en 18.20.4. **L'effet de cette version de nodejs sur le build n'est pas lu.**
+- Les dossiers `~/.cache/supply-chain-poc/16/d12` (68 Mo) et `16/j2/d12-gnupg` sont gardés jusqu'à la fin du dessin des tâches, puis seront effacés.
+

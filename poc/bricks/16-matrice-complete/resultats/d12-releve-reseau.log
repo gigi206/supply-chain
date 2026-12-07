@@ -1,0 +1,43 @@
+# d12-releve.sh reseau, 2026-12-07T10:00:36Z, cee65142
+## clés (reprises de J2, dossier gpg neuf)
+OK   attendus lus dans j2-reseau.log (lignes 21 à 23) : trois empreintes : 3
+OK   clé « release 12 » lue dans j2-reseau.log (ligne 19), parmi les trois : 1
+OK   empreintes primaires recalculées (R3) : 04B54C3CDCA79751B16BC6B5225629DF75B188BD 4D64FEC119C2029067D6E791F8D2585B8783D481 B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8
+## bookworm, main, 20261105T000000Z
+  https://snapshot.debian.org/archive/debian/20261105T000000Z/dists/bookworm/InRelease : 302 vers le même hôte, suivie une fois : /file/736a99b8b096598d48c438eb356bd074fecfbf23/InRelease
+  code après la redirection : 200
+OK   bookworm : sha256 de l'InRelease égal à celui de J1 (R2) : 77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+  VALIDSIG 4CB50190207B4758A3F73A796ED0E7B82643E131 2026-07-11 clé principale B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8
+  VALIDSIG B8E5F13176D2A7A75220028078DBA3BC47EF2265 2026-07-11 clé principale 04B54C3CDCA79751B16BC6B5225629DF75B188BD
+  VALIDSIG 4D64FEC119C2029067D6E791F8D2585B8783D481 2026-07-11 clé principale 4D64FEC119C2029067D6E791F8D2585B8783D481
+OK   bookworm (R3) : signataires valides, clés principales : 04B54C3CDCA79751B16BC6B5225629DF75B188BD 4D64FEC119C2029067D6E791F8D2585B8783D481 B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8
+OK   bookworm (R3) : statuts autres que VALIDSIG : 0
+  Suite: oldstable;Version: 12.15;Codename: bookworm;Date: Sat, 11 Jul 2026 10:16:37 UTC
+  https://snapshot.debian.org/archive/debian/20261105T000000Z/dists/bookworm/main/binary-amd64/Packages.xz : 302 vers le même hôte, suivie une fois : /file/efe5b90ec48b9c017922c5aa4996807d0f044064/9e0b5aabb2465b3d2e7a7fe27f9913846277833f7a2826e7767acccff5b588c5
+  code après la redirection : 200
+OK   bookworm : sha256 de Packages.xz (InRelease) : 9e0b5aabb2465b3d2e7a7fe27f9913846277833f7a2826e7767acccff5b588c5
+OK   bookworm : taille de Packages.xz (InRelease) : 8790396
+VERDICT R2 : tenue
+VERDICT R3 : tenue
+VERDICT R4 : tenue
+## bookworm-backports, 20261207T000000Z (ses écarts n'arrêtent pas la lecture de main)
+  https://snapshot.debian.org/archive/debian/20261207T000000Z/dists/bookworm-backports/InRelease : 302 vers le même hôte, suivie une fois : /file/6eaf1928706d71a9fc3b4960e92808cea7ce5134/InRelease
+  code après la redirection : 200
+  VALIDSIG 4CB50190207B4758A3F73A796ED0E7B82643E131 2026-12-06 clé principale B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8
+  VALIDSIG B8E5F13176D2A7A75220028078DBA3BC47EF2265 2026-12-06 clé principale 04B54C3CDCA79751B16BC6B5225629DF75B188BD
+OK   bookworm-backports : au moins un signataire valide, aucun hors des trois clés : oui,0
+OK   bookworm-backports : statuts autres que VALIDSIG : 0
+  Suite: oldstable-backports;Codename: bookworm-backports;Date: Sun, 06 Dec 2026 20:22:09 UTC;Valid-Until: Sun, 13 Dec 2026 20:22:09 UTC
+  sha256 de l'InRelease : c3e35844b3e7180cfa304c5c9f9dc44cbbc68e1b5175cf07fb09a1fe413cc6fe
+VERDICT R5 : tenue
+  https://snapshot.debian.org/archive/debian/20261207T000000Z/dists/bookworm-backports/main/binary-amd64/Packages.xz : 302 vers le même hôte, suivie une fois : /file/ad3fe7708e40419964d592162366a829bfdee943/b74b5bbca6f4701df6c5db54793a68449fb267ac10a9314e761b972ac63b3760
+  code après la redirection : 200
+OK   bookworm-backports : sha256 de Packages.xz (InRelease) : b74b5bbca6f4701df6c5db54793a68449fb267ac10a9314e761b972ac63b3760
+OK   bookworm-backports : taille de Packages.xz (InRelease) : 300424
+## hôtes joints (R1)
+        8 snapshot.debian.org
+OK   hôtes joints : snapshot.debian.org seul : snapshot.debian.org
+  requêtes : 8 (accord : huit au plus) ; redirections non suivies : 0 ; lignes d'erreur de curl : 0
+VERDICT R1 : tenue
+## bilan : 13 cas, 0 écart(s) ; début 2026-12-07T10:00:36Z, fin 2026-12-07T10:00:37Z
+# code 0

@@ -152,3 +152,14 @@ Le propriétaire a répondu « **Lancer, 40G (Reco.)** » et « **vm.sh aussi (R
 - **Prix sur l'hôte** : surengagement de 10,1 Go au pire, sur un `/` d'hôte que rien ne surveille.
 - **`vm.sh`** crée désormais `sc-stockage` à 40G. L'ADR 0001 (ligne 120) est mis à jour.
 
+## Relevé de l'index de bookworm, fait le 07/12/2026
+
+Accord « Lancer le relevé (Reco.) » (2026-12-07T09:49:21Z). [Prédictions et résultats](resultats/d12-releve-predictions.md) ; script [`d12-releve.sh`](d12-releve.sh), en trois étapes (`cles`, `reseau`, `lecture`), éprouvé hors réseau avant le passage.
+
+- **R1 à R12 tenues.** Un seul hôte, `snapshot.debian.org`, 8 requêtes. `main` au 05/11, égal à J1, avec trois signatures valides ; rétroportages au 06/12, avec deux signatures valides.
+- **Go** : 1.19 dans `main` et 1.23.5 au plus dans les rétroportages, sous la 1.24 qu'exige `go.mod`. Bookworm n'offre donc aucun plan de sortie à Go amont. La variante compilera avec Go amont, comme la 07d.
+- **Verrou** : à résoudre à nouveau. 30 des 158 noms sont absents, et seules 8 lignes sont identiques.
+- **Paquet** : debhelper 13.11.4 et nodejs 18.20.4 sont présents. L'effet de cette version de nodejs n'est pas lu.
+- **Dossiers** : `16/d12` et `16/j2/d12-gnupg` sont gardés jusqu'à la fin du dessin des tâches.
+- **Suite, à sec** : dessin des variantes de tâches, noms gardés ou non.
+
