@@ -1344,3 +1344,8 @@ Elle n'est donc pas stable d'un lancement à l'autre (relevé du conseiller). La
 travail s'écrit `<tmp>` (`npmOutput`, témoin unitaire). Au passage 2, `closure.json` ne contient plus `.tmp-npm`.
 
 **Branchement** : `npm_temoins.sh` est ajouté à `rejeu_final.sh`, après `konflux_mandataire.sh`. Relevé à 2026-12-07T20:07:59Z.
+
+**Incident** : le commit `1decffba` a laissé `rejeu_final.sh` invalide. L'apostrophe finale de `grep -E '^T[0-9]'` avait été
+avalée par la chaîne Python qui faisait la retouche. La vérification `bash -n` a bien signalé l'erreur, mais le commit
+était enchaîné sans condition sur elle. C'est corrigé au commit suivant, `bash -n` passe. À retenir : enchaîner le commit
+sur le code de `bash -n`.
