@@ -98,7 +98,7 @@ Script [`d12-sante.sh`](../d12-sante.sh) écrit après l'accord (`f4fad29d`), re
 
 ## Résultat (2026-12-07)
 
-Étape `reseau` : 11:12:51Z à 11:12:53Z, code 0, 16 cas, 0 écart ([journal](d12-sante-reseau.log)). Étape `lecture` : 11:12:57Z à 11:13:01Z, code 0 ([journal](d12-sante-lecture.log)).
+Étape `reseau` : 11:12:51Z à 11:12:53Z, code 0, 16 cas, 0 écart ([journal](d12-sante-reseau.log)). Étape `lecture` : 11:12:57Z à 11:13:01Z, code 0 ([journal du passage 1](d12-sante-lecture-passage1.log)).
 
 | # | Résultat | Mesure |
 |---|---|---|

@@ -15,6 +15,9 @@
 #            signatures, marqueurs « integre ». Un seul passage. Arrêt par requête : un écart de S1 n'annule ni S2 ni
 #            S3 (alors pris dans main, notés « peut-être périmés »), ni S4.
 #   lecture  hors réseau, sur le dossier gardé : P2 à P6 ; rejouable (journal surchargeable par J).
+# Second passage de la lecture (après 8300ecae, sur la relecture du conseiller après 1c12096f) : paquets du chroot
+# bookworm (debian12/chroot-bookworm.txt, L1) dont -security porte une version plus récente que main ; motifs des
+# listes de S2 essayés aussi comme expressions régulières ancrées.
 # curl sans -L ; statuts de gpgv : identifiants seulement (jamais GOODSIG ni uid). Rien n'est écrit dans le cluster,
 # Zot, Forgejo ni les VM. Le dossier ~/.cache/supply-chain-poc/16/sante est gardé jusqu'aux questions de verdict, puis
 # effacé (P7 jugée alors).
@@ -201,6 +204,16 @@ lecture_s1() {
   vm=$(champ nodejs Version "$M/Packages" | head -1); vs=$(champ nodejs Version "$SEC_P" | sort -V | tail -1)
   if [ -n "$vs" ] && plus_recent "$vs" "$vm"; then verdict P2 "tenue (-security $vs, main $vm)"; else verdict P2 "non tenue (-security ${vs:-absent}, main $vm)"; fi
   if [ "$n" -ge 1 ]; then verdict P3 "tenue ($n plus récents que main)"; else verdict P3 "non tenue (0 plus récent)"; fi
+  echo "## S1, lecture : paquets du chroot bookworm (L1) corrigés dans -security"
+  local ch=$R/debian12/chroot-bookworm.txt nc=0 ns=0
+  awk '{print $1}' "$ch" | sort -u > "$S/sec/chroot-noms"
+  awk 'NR == FNR {c[$1] = 1; next} ($1 in c)' "$S/sec/chroot-noms" "$S/sec/comparaison" > "$S/sec/chroot-comparaison"
+  while read -r x vs vm; do
+    ns=$((ns + 1))
+    if [ "$vm" != - ] && plus_recent "$vs" "$vm"; then nc=$((nc + 1)); echo "  $x : main $vm, -security $vs"; fi
+  done < "$S/sec/chroot-comparaison"
+  echo "  paquets du chroot : $(wc -l < "$S/sec/chroot-noms") ; présents dans -security : $ns ; plus récents dans -security : $nc"
+  echo "  (dépendances de build hors chroot non couvertes : jalon L2)"
 }
 deb_x() { # $1 = dossier : extrait paquet.deb dans x/ (neuf) si integre ; liste les fichiers ordinaires
   local o=$1
@@ -213,18 +226,22 @@ deb_x() { # $1 = dossier : extrait paquet.deb dans x/ (neuf) si integre ; liste 
 }
 lecture_s2() {
   echo "## S2, lecture : debian-security-support"
-  local o=$S/dss f nf=0 nl=0 lim=0 fin=0 b ln num reste f1 f2 f3
+  local o=$S/dss f nf=0 nl=0 lim=0 fin=0 b ln num reste f1 f2 f3 g r
   if ! deb_x "$o"; then verdict P5 "non établie (S2 non tiré ou non conforme)"; return; fi
   while read -r f; do
     nf=$((nf + 1)); b=${f##*/}
     echo "  fichier $b : $(wc -l < "$f") lignes, $(grep -c '^[[:space:]]*#' "$f") de commentaire"
     case "$b" in *limited*) nl=$((nl + 1)) ;; esac
-    # premier champ lu comme motif (glob) ; numéros de ligne seulement, et pour les listes de fin de support les champs 2 et 3
+    # premier champ lu comme motif glob et comme expression régulière ancrée ; numéros de ligne seulement, et pour les listes de fin de support les champs 2 et 3
     while IFS= read -r ln; do
       num=${ln%%:*}; reste=${ln#*:}
       read -r f1 f2 f3 _ <<<"$reste"
+      g=non; r=non
       # shellcheck disable=SC2053
-      if [[ nodejs == $f1 ]] || [[ libnode108 == $f1 ]]; then
+      if [[ nodejs == $f1 ]] || [[ libnode108 == $f1 ]]; then g=oui; fi
+      if [[ nodejs =~ ^${f1}$ ]] || [[ libnode108 =~ ^${f1}$ ]]; then r=oui; fi
+      if [ "$g" = oui ] || [ "$r" = oui ]; then
+        echo "    ligne $num : motif glob $g, expression régulière ancrée $r"
         case "$b" in
           *ended*) echo "    ligne $num : champ 1 « $f1 », champ 2 « ${f2:-} », champ 3 « ${f3:-} »"
                    case "$b" in *12*) fin=$((fin + 1)) ;; esac ;;
