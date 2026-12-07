@@ -40,37 +40,6 @@ lancer() {  # $1 dossier, $2… variables en plus ; yarn install --immutable --m
 }
 zips() { find "$1.glob/cache" -name '*.zip' 2>/dev/null | wc -l; }
 erreur() { grep -o -E 'YN[0-9]{4}: .*' "$1.log" | grep -v -E 'YN0000|YN0085|YN0013' | head -1 | cut -c1-150; }
-hors_boucle() {  # connexions inet hors boucle locale (adresse:port), comptées ; et chemins des connexions AF_UNIX
-  python3 -I - "$1.strace" <<'EOF'
-import collections, re, sys
-c, u = collections.Counter(), collections.Counter()
-for l in open(sys.argv[1], errors="replace"):
-    if "connect(" not in l:
-        continue
-    m = re.search(r'sin_port=htons\((\d+)\), sin_addr=inet_addr\("([0-9.]+)"\)', l)
-    m6 = re.search(r'sin6_port=htons\((\d+)\).*inet_pton\(AF_INET6, "([^"]+)"', l)
-    mu = re.search(r'sun_path="([^"]+)"', l)
-    if m and not m.group(2).startswith("127."):
-        c[f"{m.group(2)}:{m.group(1)}"] += 1
-    elif m6 and m6.group(2) != "::1":
-        c[f"[{m6.group(2)}]:{m6.group(1)}"] += 1
-    elif mu:
-        u[mu.group(1)] += 1
-print("; ".join(f"{k} ×{n}" for k, n in c.most_common(8)) or "(aucune)", "| unix :", "; ".join(f"{k} ×{n}" for k, n in u.most_common(4)) or "(aucune)")
-EOF
-}
-noms() {  # noms demandés au résolveur (charge des envois vers le port 53)
-  python3 -I - "$1.strace" <<'EOF'
-import re, sys
-noms = set()
-for l in open(sys.argv[1], errors="replace"):
-    if "send" not in l:
-        continue
-    for m in re.finditer(r'((?:\\\d{1,3}[A-Za-z0-9-]+){2,})\\0', l):
-        noms.add(".".join(re.split(r'\\\d{1,3}', m.group(1))[1:]))
-print(" ".join(sorted(noms)) or "(aucun)")
-EOF
-}
 registre() {  # $1 port, $2 journal, $3… options de registre_tls.py
   local p=$1 j=$2; shift 2
   python3 -I "$BANC/registre_tls.py" "$NPM" "$p" "$j" "$W/tls/srv.pem" "$W/tls/srv.key" "$@" &
@@ -109,8 +78,7 @@ kill $RP; wait $RP 2>/dev/null
 echo "== B. vrai registre (https://registry.yarnpkg.com), sans mandataire"
 d=$W/B; copie "$d" "https://registry.yarnpkg.com" ""; lancer "$d"; r=$?
 echo "B : code $r ; zips $(zips "$d") ; $(erreur "$d")"
-echo "   noms demandés au résolveur : $(noms "$d")"
-echo "   connexions hors boucle locale : $(hors_boucle "$d")"
+python3 -I "$BANC/yarn_hotes.py" "$d.strace" registry.yarnpkg.com | sed 's/^/   /'
 echo "   exécutions : $(grep -c 'execve(' "$d.strace") ; programmes : $(grep -o 'execve("[^"]*"' "$d.strace" | sort | uniq -c | tr -s ' ' | tr '\n' ';')"
 (cd "$d.glob/cache" && sha256sum -- *.zip | LC_ALL=C sort -k2) > "$W/B.zips.sha"
 (cd "$HZ" && sha256sum -- *.zip | LC_ALL=C sort -k2) > "$W/hermeto.zips.sha"
@@ -153,6 +121,6 @@ d=$W/E2-banc; copie "$d" "https://127.0.0.1:$P1" "httpsCaFilePath: \"$AC\"\nsupp
 echo "E2 banc : code $r ; zips $(zips "$d") ; conditionnels (rolldown, unrs, lightningcss de plateforme) : $(find "$d.glob/cache" -name '*.zip' | grep -c -E 'binding-|lightningcss-(linux|darwin|win|freebsd|android)')"
 kill $RP; wait $RP 2>/dev/null
 d=$W/E1-reel; copie "$d" "https://registry.yarnpkg.com" "enableHardenedMode: true\n"; lancer "$d"; r=$?
-echo "E1 vrai registre : code $r ; zips $(zips "$d") ; $(erreur "$d") ; noms : $(noms "$d")"
+echo "E1 vrai registre : code $r ; zips $(zips "$d") ; $(erreur "$d") "; python3 -I "$BANC/yarn_hotes.py" "$d.strace" registry.yarnpkg.com | sed 's/^/   /'
 d=$W/E3-reel; copie "$d" "https://registry.yarnpkg.com" "packageExtensions:\n  \"react-icons@*\":\n    dependencies:\n      left-pad: \"1.3.0\"\n"; lancer "$d"; r=$?
-echo "E3 vrai registre : code $r ; zips $(zips "$d") ; $(erreur "$d")"
+echo "E3 vrai registre : code $r ; zips $(zips "$d") ; $(erreur "$d")"; python3 -I "$BANC/yarn_hotes.py" "$d.strace" registry.yarnpkg.com | sed 's/^/   /'

@@ -318,3 +318,30 @@ sur `127.0.0.1`, avec une autorité de banc créée pour l'occasion, et sert le 
   le zip fait par yarn lui-même.
 - `enableHardenedMode` et `supportedArchitectures`, admis par la liste blanche, changent ce que yarn demande ou met en cache.
   `packageExtensions` est arrêté par `--immutable`.
+
+## Relecture du conseiller après YR-A à YR-E, et prédictions complémentaires (écrites à 2026-12-07T11:28:09Z, avant mesure)
+
+- **YR-B devient reproductible** : le relevé des hôtes du journal n'imprimait que les 8 premières connexions, toutes sur le
+  port 0. Le détail du port 443 venait d'une recherche faite à la main. `banc/yarn_hotes.py` groupe maintenant par port et
+  teste chaque adresse contre celles que rend `getaddrinfo` pour l'hôte attendu. `yarn_registre.sh` l'appelle. Rejoué sur les
+  traces B, E1 et E3 (`resultats/yarn-registre-1-hotes.txt`) :
+  - le seul nom est `registry.yarnpkg.com`, et aucune adresse n'est hors de cet hôte ;
+  - port 443 : 38, 53 et 1 connexions ;
+  - envois DNS vers la boucle locale ;
+  - deux tentatives sur `/var/run/nscd/socket`.
+- **Port 0 mesuré** : `strace -e trace=socket,connect getent ahosts registry.yarnpkg.com` ouvre des sockets
+  `SOCK_DGRAM` et fait 12 + 12 `connect` sur le port 0, puis des `AF_UNSPEC`. Ce sont les sondes de tri d'adresses de
+  `getaddrinfo`. YR-B est **conforme**.
+- **corepack** : « corepack ne joint rien » tient parce que le banc pose `COREPACK_ENABLE_NETWORK=0`. closure transmet les
+  `COREPACK_*` de l'appelant, donc les hôtes de corepack sont N dans le choix d'hôtes.
+- **Voies d'autorité** : « les trois marchent » n'a été mesuré que contre le registre de banc. Prédictions
+  (`banc/yarn_autorite.sh`) :
+
+| N° | Prédiction |
+|---|---|
+| YR-A4 | `httpsCaFilePath` (autorité de banc) contre le **vrai** registre : échec de certificat. La clé **remplace** les racines de node, elle ne s'y ajoute pas |
+| YR-A5 | `NODE_EXTRA_CA_CERTS` contre le vrai registre : code 0. La variable **ajoute** aux racines |
+| YR-A6 | `NODE_USE_SYSTEM_CA=1` avec `SSL_CERT_FILE` contre le vrai registre : code 0 |
+| YR-A7 | `SSL_CERT_FILE` seul contre le registre de banc : échec. node l'ignore sans le magasin système |
+| YR-A8 | `NODE_USE_SYSTEM_CA=1` seul contre le registre de banc : échec. L'autorité de banc n'est pas dans le magasin du système |
+| YR-C2 | Avec `npmAlwaysAuth` et `npmAuthIdent` de banc (valeur jamais journalisée), et la redirection de YR-C vers un autre port : le premier registre reçoit `Authorization`, le second ne la reçoit pas. C'est une prédiction peu sûre |

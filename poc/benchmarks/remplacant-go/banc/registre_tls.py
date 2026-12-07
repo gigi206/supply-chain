@@ -1,5 +1,5 @@
 """Dispositif du banc (pas l'outil) : registre npm en lecture seule, en https sur 127.0.0.1, qui ne sert que les .tgz d'un dossier
-deps/npm (forme <nom>/-/<base>-<version>.tgz) ; toute autre demande reçoit 404. Chaque demande est journalisée.
+deps/npm (forme <nom>/-/<base>-<version>.tgz) ; toute autre demande reçoit 404. Chaque demande est journalisée, avec la présence (jamais la valeur) d'un en-tête Authorization.
 Options (mesures YR-C et YR-D de cadrage-yarn-registre.md) :
   --redirige <chemin> <url>   répond 302 vers <url> pour ce chemin (archive servie ailleurs, hors du préfixe) ;
   --remplace <chemin> <fichier>   sert <fichier> à la place de l'archive de ce chemin (archive altérée).
@@ -21,16 +21,21 @@ while i < len(a):
     i += 3
 
 
+def auth(h):
+    """Présence seule de l'en-tête Authorization (jamais sa valeur)."""
+    return " (Authorization)" if h.headers.get("Authorization") is not None else ""
+
+
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         c = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path).lstrip("/")
         if c in redirige:
-            journal.write(f"302 {self.path} -> {redirige[c]}\n")
+            journal.write(f"302{auth(self)} {self.path} -> {redirige[c]}\n")
             self.send_response(302); self.send_header("Location", redirige[c]); self.send_header("Content-Length", "0"); self.end_headers()
             return
         p = remplace.get(c) or (racine / c).resolve()
         ok = c.endswith(".tgz") and (c in remplace or racine in p.parents) and p.is_file()
-        journal.write(f"{200 if ok else 404}{' (remplacé)' if c in remplace else ''} {self.path}\n")
+        journal.write(f"{200 if ok else 404}{' (remplacé)' if c in remplace else ''}{auth(self)} {self.path}\n")
         if not ok:
             self.send_response(404); self.send_header("Content-Length", "0"); self.end_headers()
             return

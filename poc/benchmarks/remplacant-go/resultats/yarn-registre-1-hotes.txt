@@ -1,0 +1,15 @@
+== B
+noms : registry.yarnpkg.com
+connexions par port : {'0': 768, '443': 38, 'boucle:53': 32}
+adresses hors de registry.yarnpkg.com : aucune
+AF_UNIX : {'/var/run/nscd/socket': 2}
+== E1-reel
+noms : registry.yarnpkg.com
+connexions par port : {'0': 1200, '443': 53, 'boucle:53': 50}
+adresses hors de registry.yarnpkg.com : aucune
+AF_UNIX : {'/var/run/nscd/socket': 2}
+== E3-reel
+noms : registry.yarnpkg.com
+connexions par port : {'0': 24, '443': 1, 'boucle:53': 1}
+adresses hors de registry.yarnpkg.com : aucune
+AF_UNIX : {'/var/run/nscd/socket': 2}
