@@ -1,0 +1,126 @@
+# d12-b.sh sec, 2026-12-07T19:59:14Z, HEAD 95261cb0, script 48fc8a52852fe03a
+## valeurs lues dans les fichiers
+OK   pipeline 16-d12 (d12-t2-bundles-pipeline.log) : une seule valeur : 1
+OK   prefetch-deb 16-d12 (d12-t2-bundles-taches.log) : une seule valeur : 1
+OK   construire-builder 16-d12 (d12-t2-bundles-taches.log) : une seule valeur : 1
+OK   pipeline de C3 (c3-pipelines-bundles.log) : une seule valeur : 1
+OK   prefetch-deb de C2 (c2-taches-bundles.log) : une seule valeur : 1
+OK   construire-builder de C2 (c2-taches-bundles.log) : une seule valeur : 1
+OK   pipeline 07d (C3-15 avant, c3-pipelines-bundles.log) : une seule valeur : 1
+OK   ancienne prefetch-deb (PF de pipeline-go.sh) : une seule valeur : 1
+OK   ancienne construire-builder (CB de pipeline-go.sh) : une seule valeur : 1
+OK   preparer-builder (PB de pipeline-go.sh) : une seule valeur : 1
+OK   publier-image (PU de pipeline-go.sh) : une seule valeur : 1
+OK   archive Go (GO_ARCHIVE de pipeline-go.sh) : une seule valeur : 1
+OK   InRelease trixie (pipeline-go.sh) : une seule valeur : 1
+OK   InRelease bookworm (banc) : une seule valeur : 1
+OK   InRelease bookworm-security (banc) : une seule valeur : 1
+OK   graine (E6 de builder.log du rejeu) : une seule valeur : 1
+OK   graine (c2-taches-pods.log) : une seule valeur : 1
+OK   manifeste du banc (d12-t-banc.log) : une seule valeur : 1
+OK   sha256 du fichier signé (T2-19, d12-t2-signer-pipeline.log) : une seule valeur : 1
+OK   uid du PipelineRun de R (r-reconstruction-reconstruction.log) : une seule valeur : 1
+OK   PipelineRun rendu de R (r-reconstruction-sec.log) : une seule valeur : 1
+OK   E8 memory.peak (octets) (bornes, builder.log du rejeu) : une seule valeur : 1
+  PIPE_B=sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:433eeb03c3d2c28e153cb34ef87f4bb99cfb25231b58bf4a06ca6baccf2cb845
+  PD_B=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+  CB_B=sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+  PIPE_C3=sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+  PD_C2=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+  CB_C2=sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+  PIPE07D=sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+  PF_ANCIEN=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+  CB_ANCIEN=sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+  PB=sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+  PU=sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+  GO_ARCHIVE=entrees/builders/go@sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+  INREL=0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675
+  INREL_M=77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+  INREL_S=ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+  GD=sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  GRAINE=sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  MANIF=sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+  SHA_SP=a76de4b4ce1579231f1528a5c80159e51cb59b3dd70f7c7e873b0fdac898b46a
+  UID_R=0f34ada5-bc69-4d80-8550-851398b5237a
+  SHA_PR_R=3a985968759bc848d68868762b9799fdecdfb16e6718f4cbb3c3d29ca3eb89c4
+  OUTILS_H=sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  AMORCE=sc-stockage.poc.test:5000/amont/library/debian@sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392
+  E8C=1800613889 6442450944
+OK   graine (C2) = digest attendu : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   image de publier-image épinglée par digest : 1
+OK   amorce épinglée par digest : 1
+## B-1 et B-2 : fichier signé de l'envoi 2
+OK   B-1 sha256 du fichier signé = T2-19 : a76de4b4ce1579231f1528a5c80159e51cb59b3dd70f7c7e873b0fdac898b46a
+OK   B-1 signature vérifiée par la clé publique des tâches : acceptée
+OK   B-2 épingle de prefetch : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   B-2 épingle de prefetch-chroot : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+OK   B-2 épingle de preparer : sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   B-2 épingle de construire : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+OK   B-2 épingle de publier : sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   B-2 tâches de la pipeline, dans l'ordre : prefetch prefetch-chroot preparer construire publier
+OK   B-2 occurrences des anciennes références (C2, C3, 07d, amorce) : 0
+OK   B-2 poc/bricks/16-matrice-complete/debian12/taches/prefetch-deb.signee.yaml : occurrences des références de la 07d et de l'amorce : 0
+OK   B-2 poc/bricks/16-matrice-complete/debian12/taches/construire-builder.signee.yaml : occurrences des références de la 07d et de l'amorce : 0
+OK   B-2 poc/bricks/16-matrice-complete/auto-amorcage/taches/prefetch-deb.signee.yaml : occurrences des références de la 07d et de l'amorce : 0
+OK   B-2 poc/bricks/07d-deb-go126/builder/preparer-builder.signee.yaml : occurrences des références de la 07d et de l'amorce : 0
+OK   B-2 poc/bricks/16-matrice-complete/../08-trust-plane/politique/taches/publier-image.signee.yaml : occurrences des références de la 07d et de l'amorce : 0
+OK   B-2 poc/bricks/16-matrice-complete/debian12/taches/prefetch-deb.signee.yaml : image de chaque étape = graine : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   B-2 poc/bricks/16-matrice-complete/debian12/taches/construire-builder.signee.yaml : image de chaque étape = graine : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   B-2 poc/bricks/16-matrice-complete/auto-amorcage/taches/prefetch-deb.signee.yaml : image de chaque étape = graine : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+## B-3 : témoins dans un Zot jetable
+Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris)
+OK   B-3 bundle du fichier signé de la pipeline : sha256:433eeb03c3d2c28e153cb34ef87f4bb99cfb25231b58bf4a06ca6baccf2cb845
+OK   B-3 bundle du fichier signé de prefetch-deb (T) : sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+OK   B-3 bundle du fichier signé de construire-builder (T) : sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+Zot jetable arrêté et effacé
+## B-4 : PipelineRun rendu
+OK   pr_json extrait de pipeline-go.sh (lignes) : 10
+OK   pr_json extrait : ni purger_pr ni kubectl : 0
+OK   B-4 rendu de R = celui du journal de R (témoin de l'extraction) : 3a985968759bc848d68868762b9799fdecdfb16e6718f4cbb3c3d29ca3eb89c4
+OK   B-4 chemins qui diffèrent entre le rendu de R et celui de B : metadata.name spec.pipelineRef.params.0.value
+OK   B-4 bundle et nom du rendu : b-16-d12-builder-1 sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:433eeb03c3d2c28e153cb34ef87f4bb99cfb25231b58bf4a06ca6baccf2cb845
+OK   B-4 Kata pour la seule tâche construire : ["construire=kata"]
+PipelineRun rendu : sha256 0acc610f0db72c92b55aaa50692bf20995575582ffc74691aef1308974f1321a
+## attendus du banc (d12-t-banc.log), lus avant tout appel au cluster
+OK   banc, prefetch : lignes « uid= » lues : oui
+OK   banc, prefetch : lignes « index  » lues : oui
+OK   banc, prefetch : lignes « miroir :  » lues : oui
+OK   banc, prefetch-chroot : lignes « uid= » lues : oui
+OK   banc, prefetch-chroot : lignes « index  » lues : oui
+OK   banc, prefetch-chroot : lignes « miroir :  » lues : oui
+OK   banc, preparer : lignes « archive Go tirée par digest » lues : oui
+OK   banc, construire : lignes « témoin  » lues : oui
+OK   banc, construire : lignes « miroir revérifié » lues : oui
+OK   banc, construire : lignes « miroir du chroot revérifié » lues : oui
+OK   banc, construire : lignes « archive Go revérifiée » lues : oui
+OK   banc, construire : lignes « apt-get install hors ligne » lues : oui
+OK   banc, construire : lignes « mmdebstrap racine » lues : oui
+OK   banc, construire : lignes « bind-mounting » lues : oui
+OK   banc, construire : lignes « unmounting » lues : oui
+OK   banc, construire : lignes « mmdebstrap chroot » lues : oui
+OK   banc, construire : lignes « chroot sans Go amont » lues : oui
+OK   banc, construire : lignes « chroot avec Go amont » lues : oui
+OK   banc, construire : lignes « couche racine sha256: » lues : oui
+OK   banc, construire : lignes « image.tar : » lues : oui
+  résultats du banc, prefetch :
+    INSTANTANE_ARTIFACT_INPUTS {"digest":"sha256:0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675","uri":"http://snapshot.debian.org/archive/debian/20261105T000000Z/dists/trixie/InRelease"
+  résultats du banc, prefetch-chroot :
+    INSTANTANE_ARTIFACT_INPUTS {"digest":"sha256:77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa","uri":"http://snapshot.debian.org/archive/debian/20261105T000000Z/dists/bookworm/InReleas
+    INSTANTANE_SECURITE_ARTIFACT_INPUTS {"digest":"sha256:ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e","uri":"http://snapshot.debian.org/archive/debian-security/20261207T000000Z/dists
+  résultats du banc, preparer :
+    GO_ARCHIVE_ARTIFACT_INPUTS {"digest":"sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399","uri":"oci://sc-stockage.poc.test:5000/entrees/builders/go"}
+OK   banc, prefetch-chroot : deux résultats d'instantané : 2
+OK   banc : relevés du tmpfs : 4
+## témoin de la comparaison : bloc prefetch du journal de R (même bundle de prefetch-deb, vrai journal de Tekton) face au banc
+OK   témoin : lignes du bloc prefetch de R : oui
+OK   témoin : lignes « uid= » de R face au banc : égales
+OK   témoin : lignes « index  » de R face au banc : égales
+OK   témoin : lignes « miroir :  » de R face au banc : égales
+OK   témoin : copie altérée (index) face au banc : différentes
+OK   témoin : préfixe absent du banc : attendu vide
+OK   témoin : résultats d'un TaskRun fabriqué (type object) face au banc : égaux
+OK   témoin : résultats d'un TaskRun fabriqué (type string) face au banc : égaux
+OK   témoin : résultats altérés face au banc : différents
+OK   banc : manifeste écrit dans la ligne des couches = manifeste construit : sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+sec : conforme ; aucun appel au cluster ni au vrai Zot
+# fin de l'étape sec : 2026-12-07T19:59:16Z
