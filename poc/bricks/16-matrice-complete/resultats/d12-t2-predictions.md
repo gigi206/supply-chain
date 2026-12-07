@@ -191,3 +191,35 @@ Question posée le 07/12 à 17:07:03Z ; réponse « **Tout lancer (Reco.)** », 
 **Lecture des politiques d'admission du dépôt** (avant `admission`) : aucune ne vise les Task ou les Pipeline. La ValidatingAdmissionPolicy `tekton-controleurs-builds` (08) vise les pods, PVC et StatefulSets créés par les contrôleurs. Celles de la 08c visent les jetons de comptes de service et les webhooks de Triggers. Les ClusterPolicy de Kyverno visent les pods, `taskruns`, `pipelineruns` et `stepactions`. **Autre issue, écrite d'avance** : un refus du dry-run qui viendrait d'une politique ou des droits, et non du webhook de Tekton, ne dirait rien des copies. Il arrêterait le passage et serait lu, sans rien modifier.
 
 Ces retouches ne sont pas relues.
+
+## Résultats (passage du 07/12)
+
+**0 écart, aucun écart d'accord.** Sept étapes, un seul passage chacune, chaque journal commité avant l'étape suivante. Heures lues dans les journaux `d12-t2-<étape>.log`.
+
+| Étape | Fin | Commit du journal | Résultat |
+|---|---|---|---|
+| `sec` | 17:53:03Z | `5652c065` | T2-1 à T2-7 conformes : diff fermé (0, 13, 0, 8 et 1 chemins), paramètres égaux au banc à l'octet et aux valeurs redérivées, `runAfter`, témoins `0af5fd86`, `4a50d537` et `4e91e6d9` redonnés |
+| `repetition` | 17:53:10Z | `34448b10` | chemin de signature rodé sur les fichiers de C2 et C3 |
+| `admission` | 17:53:30Z | `14bc151f` | T2-8 à T2-10 : rien avant, **trois dry-run serveur admis** (`task.tekton.dev/prefetch-deb`, `task.tekton.dev/construire-builder`, `pipeline.tekton.dev/builder-sbuild`, code 0, aucun avertissement), rien après. T2-10b : **3** lignes d'audit de l'API dans Loki (prédit 3, confiance basse) |
+| `signer-taches` | 17:53:38Z | `f53d917e` | deux signatures neuves (17:53:37Z), acceptées, copies altérées refusées ; contenu signé = copie (norme, et stricte égale) ; script au bit près ; bundles prédits `c97c73d4…` et `fda4f065…` |
+| `bundles-taches` | 17:53:50Z | `380e5f3b` | `16-d12` absente avant ; quatre poussées égales aux prédits ; `16` et `07d` inchangées |
+| `signer-pipeline` | 17:53:58Z | `4ad5c160` | rendu : deux chemins exactement, par nom de tâche ; tâches lues sous `16-d12` dans le vrai Zot ; signature neuve (17:53:56Z), acceptée ; la copie qui ré-épingle `4a50d537` est refusée ; contenu signé = rendu (norme des pipelines, et stricte égale) ; bundle prédit `433eeb03…` |
+| `bundles-pipeline` | 17:54:53Z | `facf6b97` | deux poussées égales au prédit ; `16` et `07d` inchangées ; catalogue : 162 dépôts, aucun nouveau ni disparu ; audit de Zot de 0 à 7 lignes pour chacun des trois dépôts ; disque `/` 0,4682 avant, 0,4678 après |
+
+**Ce qui est publié** (digests complets dans les lignes `BUNDLE POUSSÉ` des journaux, jamais recopiés) :
+- `tekton/tasks/prefetch-deb:16-d12` → `c97c73d4…`, fichier [`debian12/taches/prefetch-deb.signee.yaml`](../debian12/taches/prefetch-deb.signee.yaml) ;
+- `tekton/tasks/construire-builder:16-d12` → `fda4f065…`, fichier [`debian12/taches/construire-builder.signee.yaml`](../debian12/taches/construire-builder.signee.yaml) ;
+- `tekton/pipelines/builder-sbuild:16-d12` → `433eeb03…`, fichier [`debian12/pipelines/builder-sbuild.signee.yaml`](../debian12/pipelines/builder-sbuild.signee.yaml).
+
+**Lectures**
+- La comparaison stricte, relevée sans être comptée, est égale pour les trois contenus : `tkn` n'a rien ajouté.
+- Le dry-run juge chaque objet seul. L'accord entre la pipeline et les tâches est jugé sur l'hôte (T2-4), pas par Tekton. **Ce qui est signé n'a toujours pas tourné sous Tekton** : c'est B.
+- Le disque recule légèrement (0,4682 → 0,4678) pendant les poussées : d'autres écritures et effacements ont lieu sur ce disque.
+- La porte reste hors de cette brique. Les tables du rejeu ignorent `16-d12`.
+
+**Temps** : deux segments, la pause entre la question et la réponse étant exclue. Préparation, de 16:47:29Z à 17:07:03Z (19 min 34 s) ; script, relecture et passage, de 17:43:07Z à 17:54:53Z (11 min 46 s). **Envoi 2 : 31 min 20 s**, pour une estimation d'environ 1 h 15.
+
+**Relectures** : le conseiller a relu les prédictions (après `b1ab25d8`) et le script (après `36b2ccd4`). Les retouches de `05361ce9` et de `f4844908` n'ont pas été relues avant le lancement ; cette consignation n'est pas relue.
+
+**Suite : B**, premier PipelineRun de `builder-sbuild:16-d12`, lancé à la main comme R (dessin, ligne 114). Prédictions d'abord. À juger à B : l'exécution par Tekton (substitutions, second résultat, workspace `chroot`, ordre), la provenance de Chains (second résultat), le droit d'écrire `builds/builders/sbuild-debian12`, et le manifeste prédit `5b257f00…`.
+

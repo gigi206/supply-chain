@@ -207,6 +207,8 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
   - manifeste `5b257f00…`.
 - **Écart** : un seul, de mesure (T-13). Mon motif comptait aussi le texte cité des crochets ; aucun avertissement n'a été émis.
 - **Suite** : envoi 2, signature des deux copies et de la pipeline, puis bundles sous `16-d12` dans le vrai Zot. **Prédictions écrites à sec** le 07/12 ([`resultats/d12-t2-predictions.md`](resultats/d12-t2-predictions.md)), avec la copie non signée de la pipeline ([`debian12/pipelines/builder-sbuild.yaml`](debian12/pipelines/builder-sbuild.yaml)) : dry-run serveur, trois signatures, six poussées, à l'accord.
+- **Envoi 2 fait** le 07/12 (« Tout lancer (Reco.) », 17:43:07Z ; [résultats](resultats/d12-t2-predictions.md), 0 écart, fin 17:54:53Z) : trois dry-run admis ; tâches `tekton/tasks/prefetch-deb:16-d12` (`c97c73d4…`) et `construire-builder:16-d12` (`fda4f065…`), pipeline `tekton/pipelines/builder-sbuild:16-d12` (`433eeb03…`), signées et publiées ; `16` et `07d` inchangées. Rien n'a encore tourné sous Tekton.
+- **Suite** : B, premier PipelineRun de la pipeline bookworm, lancé à la main. Prédictions d'abord.
 
 ## Santé de bookworm et de nodejs 18, relevé fait le 07/12/2026
 
