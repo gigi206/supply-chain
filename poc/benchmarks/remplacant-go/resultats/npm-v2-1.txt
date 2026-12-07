@@ -1,0 +1,17 @@
+début 2026-12-07T18:35:39Z
+V2 : package-lock.json, lockfileVersion 2, section dependencies oui
+  npm ci : code 0 ;  ; exécutions :  1 execve("~/.local/share/mise/installs/node/22.22.0/bin/node";
+  installés : fecha@4.2.3 fecha-4.2.0@4.2.0 fecha-4.2.2@4.2.2 
+  trouvées par integrity : 2 ; égales à nous/deps : 2 ; absentes : 0 []
+  verrou de la copie après npm : lockfileVersion 2 ; fecha-4.2.0 : file://~/.cache/suppl
+SW : npm-shrinkwrap.json, lockfileVersion 3, section dependencies non
+  npm ci : code 0 ;  ; exécutions :  1 execve("~/.local/share/mise/installs/node/22.22.0/bin/node";
+  installés : fecha@4.2.3 fecha-4.2.0@4.2.0 fecha-4.2.2@4.2.2 
+  trouvées par integrity : 2 ; égales à nous/deps : 2 ; absentes : 0 []
+  verrou de la copie après npm : lockfileVersion 3 ; fecha-4.2.0 : file://~/.cache/suppl
+SW2 : npm-shrinkwrap.json, lockfileVersion 2, section dependencies oui
+  npm ci : code 0 ;  ; exécutions :  1 execve("~/.local/share/mise/installs/node/22.22.0/bin/node";
+  installés : fecha@4.2.3 fecha-4.2.0@4.2.0 fecha-4.2.2@4.2.2 
+  trouvées par integrity : 2 ; égales à nous/deps : 2 ; absentes : 0 []
+  verrou de la copie après npm : lockfileVersion 2 ; fecha-4.2.0 : file://~/.cache/suppl
+fin 2026-12-07T18:35:42Z

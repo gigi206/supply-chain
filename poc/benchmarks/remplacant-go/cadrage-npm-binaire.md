@@ -1204,3 +1204,40 @@ réécrite, sous trois formes de verrou :
 - code 0, et `git` n'est pas exécuté : npm 10 lit `packages` et non la section héritée ;
 - `fecha-4.2.0` est installé en 4.2.0 ;
 - les 2 entrées du registre sont au cache.
+
+## Mesures NB-V2 et NB-SW (2026-12-07T18:35:39Z à 18:35:42Z, `banc/npm_v2.sh` sur `474a5907`, journal `resultats/npm-v2-1.txt`)
+
+| Cas | Mesure |
+|---|---|
+| V2 | **conforme** : code 0, `node` seul exécuté (aucun `git` malgré l'URL git de la section héritée), versions justes, 2 sur 2 au cache |
+| SW | **conforme**, mêmes résultats |
+| SW2 | **conforme**, mêmes résultats |
+
+npm 10.9.4 lit `packages` et laisse la section héritée. Il suffit donc de réécrire `packages`. La section héritée est gardée
+telle quelle dans la copie, et le verrou reste dans sa forme et son nom.
+
+## Amendements de la conception (relevé `date -u` : 2026-12-07T18:35:59Z)
+
+- **Lecture du cache (§2.11)** : closure hache chaque fichier de `content-v2` (sha512, sha384, sha256, sha1), comme le
+  lecteur du banc, seule méthode mesurée. Il retrouve ensuite chaque entrée par une empreinte de son `integrity`. On ne
+  calcule pas de chemin.
+- **Identifiants (§3)** : ils ne sont refusés que pour un type **demandé** autre que npm. Ceux d'un type non demandé
+  sont ignorés, comme son mandataire (`proxy.go`:15). Encodage repris de Hermeto (`aiohttp.encode_basic_auth`) :
+  `base64(utf-8("login:mot de passe"))`, login à `:` refusé.
+- **Canal en service** : konflux-build-cli ne transmet aucun identifiant (`cadrage-mandataire.md`:9-13). Le canal de
+  notre plateforme est à choisir par le propriétaire.
+- **Verrous** : `lockfileVersion` 2 et `npm-shrinkwrap.json` sont admis (NB-V2, NB-SW). Seule `packages` est réécrite.
+- **Versions** : npm de majeure 10 et node de majeure 22, les seules mesurées. Toute autre version est refusée avant
+  npm, et nommée.
+- **Dossier de travail** : `<sortie>/.tmp-npm` en 0700, et `userconfig` en 0600. L'effacement en fin de paquet n'a pas
+  lieu sur un signal (SIGINT, SIGTERM, SIGKILL) : écart nommé. Témoin de rejeu : `strace -f -e execve -s 4096` de
+  closure, sans canari dans aucun argument.
+- **Relance O3** : les lignes `Missing:` et `Invalid:` du premier échec vont au journal. Témoin de rejeu : une copie
+  désaccordée par closure (simulée), refusée net aux deux lancements.
+- **Triplets** : une liste toute niée prend la première valeur non niée d'un ordre fixe (`linux`, `x64`, `glibc`, puis
+  les autres par ordre alphabétique), et non la valeur de l'hôte. Limite nommée : un optionnel de plateforme dont une
+  dépendance exige un autre champ peut manquer à tous les passages, d'où un refus.
+- **`file://`** : le chemin de l'archive est encodé (`common.Quote`, comme `inject.go`). Témoin unitaire avec une
+  espace, `#` et `%`.
+- **`FindNode`** : `npm-cli.js` est cherché à partir du binaire **résolu** (`EvalSymlinks`), sous
+  `../lib/node_modules/npm/bin/npm-cli.js`.
