@@ -11,7 +11,7 @@ Le modèle est le cadrage de la cascade ([`c-cadrage.md`](../auto-amorcage/c-cad
 
 ## Choix de la cible : le critère qui tranche
 
-Le critère est le suivant : **la cible se prépare-t-elle sans nouvelle image externe à télécharger ni à épingler ?** Lu dans le README de la 16 (ligne 116) :
+Le critère est le suivant : **sous l'amorce retenue, la cible se prépare-t-elle sans nouvelle image externe à télécharger ni à épingler ?** Lu dans le README de la 16 (ligne 116). Le plan de sortie d'Ubuntu emploie lui aussi `sbuild-debian13`, mais ce n'est pas l'amorce retenue pour Ubuntu.
 
 | Cible | Amorce retenue | Image externe à tirer ? |
 |---|---|---|
@@ -20,7 +20,7 @@ Le critère est le suivant : **la cible se prépare-t-elle sans nouvelle image e
 | AlmaLinux 9 | `docker.io/library/almalinux`, « À surveiller », chemin critique | **Oui** : « digest non épinglé » |
 | CentOS Stream 10 | image reliée au compose du 30/11, « À surveiller » | **Oui** : « digest non épinglé » |
 
-**Debian 12 est la seule cible qui remplit le critère.** Elle reprend aussi le plus de la chaîne en service : sbuild, mmdebstrap, `snapshot.debian.org` et la 07d.
+**Sous l'amorce retenue, Debian 12 est la seule cible qui remplit le critère.** Elle reprend aussi le plus de la chaîne en service : sbuild, mmdebstrap, `snapshot.debian.org` et la 07d.
 
 ## Trois inconnues, écrites en face
 
@@ -29,22 +29,67 @@ Le critère est le suivant : **la cible se prépare-t-elle sans nouvelle image e
    - J2 l'a lue par deux canaux, ftp-master et salsa, avec la même empreinte (Q4 tenue, ligne 162).
    - Les deux autres signataires sont ancrés par le banc OBS (Q3).
    - Le trousseau que le build de bookworm acceptera reste à écrire (point 7).
-3. **L'amorce décidée n'existe plus sous le nom décidé.**
-   - La décision du 04/12 nomme « l'image du constructeur de la 06 » (`749d746c`). Ce digest n'est plus servi par Zot (404 relevé en G1).
-   - La graine `627a3614` est le constructeur de la 07d, Go amont compris.
-   - Sa couche racine, qui porte mmdebstrap, est `999a0ae4…` : elle est **égale à celle de la 06** ([`g1-predictions.md`](../auto-amorcage/g1-predictions.md), ligne 22).
-   - C'est une décision à reposer, pas à supposer (question 3).
+3. **L'image décidée n'a pas de digest, et celle de la 06 n'est plus servie.**
+   - La décision du 04/12 nomme « l'image `sbuild-debian13` de la 06 », **sans digest** ([`verdict-j3.md`](verdict-j3.md), ligne 89 ; ligne 53 : « aucun n'est dit en service »). `749d746c` n'y figure pas.
+   - [`estimation.md`](../auto-amorcage/estimation.md), ligne 15, écrit à tort que la décision nomme `749d746c` ; une note datée y est ajoutée. Ce digest, le constructeur de la 06, n'est plus servi par Zot (404 relevé en G1).
+   - La graine `627a3614` est le constructeur de la 07d, Go amont compris dans le chroot. Sa couche racine, qui porte mmdebstrap 1.5.7, est `999a0ae4…` : elle est **égale à celle de la 06** ([`g1-predictions.md`](../auto-amorcage/g1-predictions.md), ligne 22).
+   - **Aucune seconde option réelle** :
+     - `debian:bookworm-slim` vient de debuerreotype, « Risqué » au 09/12, donc exclu pour un nouvel usage (doc 04, ligne 137) ;
+     - rebâtir un constructeur sans Go amont, comme celui de la 06, demanderait une nouvelle tâche et une nouvelle image, sans gain pour mmdebstrap, dont la racine est la même.
+   - `estimation.md` (ligne 15) dit que ce passage « revient au propriétaire ». Faute d'alternative, c'est un oui ou non au sens de l'accord du 18/11 : **la session retient la graine `627a3614`, pour la préparation à sec seulement et pour Debian 12 seulement**. Le plan de sortie d'Ubuntu n'est pas concerné. Le propriétaire peut refuser.
 
 ## Point 4 : quelle chaîne Go
 
 - `poc/sample-app/go.mod` exige `go 1.24`.
 - Dans la 07d, le paquet ne déclare aucune dépendance de construction sur Go (`Build-Depends: debhelper-compat (= 13), nodejs`). Go amont 1.26.11 est posé dans le chroot, sous `/usr/local/go` (`pipeline-go.sh`, ligne 379).
 - **Go de bookworm : aucun index de bookworm n'a été lu par le PoC.** La version de `golang-go` dans bookworm, et dans ses rétroportages, n'est donc pas établie ici. Si elle est inférieure à 1.24, « Go de la distribution » n'est pas une option réelle. **À lire dans l'index avant toute question** : c'est une requête externe, à faire avec les relevés de la première étape.
-- L'archive de Go amont de la 07d est un binaire statique, sans dépendance à la distribution. Son emploi dans un chroot bookworm n'est pas mesuré.
+- L'emploi de l'archive de Go amont de la 07d dans un chroot bookworm n'est pas mesuré.
 
 ## Inventaire de ce qui fige `trixie` dans la chaîne deb en service
 
-Relevé par `git grep -E "trixie|debian13|debian-13|bookworm"` sur `07d-deb-go126` et sur les dossiers `taches/` et `pipelines/` du chantier, hors journaux et hors `resultats/`. La 07d est la chaîne en service ; la 06 n'est pas relevée.
+### Relevé complet à HEAD
+
+Le premier relevé de ce cadrage (`7319cf63`) ne couvrait que la 07d et le chantier, sans le dire. Le conseiller l'a relevé après ce commit. Le relevé complet est fait par [`d12-inventaire.py`](../d12-inventaire.py) : écrit en `a62b6977`, retouché après relecture en `9be5bc08`, lancé à 2026-12-07T08:19:13Z, code 1 ; journal [`d12-inventaire.log`](d12-inventaire.log). Ses classes ont été écrites avant le lancement.
+
+**Passe 1**, sur la suite et l'image (`trixie|bookworm|sbuild-debian13|debian13|debian-13`) : 1 906 lignes dans 422 fichiers, dont 1 434 lignes dans 299 fichiers de texte ou de journal.
+
+| Zone | Fichiers | Ce qui est nommé |
+|---|---|---|
+| Porte de la 08 | `taches.yml` (5 lignes), `porte_test.rego` (1) | 5 lignes de commentaire dans `taches.yml` ; dans `porte_test.rego`, l'URI d'un `InRelease` de trixie, donnée d'un cas de test (ligne 305) ; **aucune règle de `porte.rego`** |
+| Brique 09 | 8 scripts de mesure (`o2*.sh`, `o4.sh`, `releve-*.sh`, `banc-depot-deb.sh`) | étapes closes et relevés ; aucun fichier signé |
+| Rejeu indépendant | `10/replay.sh` (1), `07d/rejeu/` | `replay.sh` (ligne 87) : image de la VM de rejeu, `debian-13-generic`, pas la chaîne ; `07d/rejeu/` : chroot et suite trixie (au tableau ci-dessous) |
+| 20 | `sante-openssl.sh` (3) | relevé de santé, sans lien avec la chaîne |
+| Autres briques (03, 05, 07a, 07c, 08 hors politique, 08c, 14, 15) | 12 fichiers | scripts de relevé et de banc |
+
+**Écart** : 4 fichiers hors de `poc/bricks` tombent HORS CLASSE, le script n'ayant pas prévu ce cas. Lus après coup :
+
+- `poc/benchmarks/konflux/preparer.sh` et `poc/benchmarks/obs/depots.sh` : bancs archivés ;
+- `poc/benchmarks/obs/projets/Debian-13.meta.xml` : projet du banc OBS ;
+- `poc/packaging/debian/changelog` : suite `trixie` sur 4 entrées. La 07d a son propre `packaging/` ; le lien entre les deux n'est pas lu.
+
+**Passe 2**, sur les noms de la chaîne deb (tâches, pipelines, dépôts), limitée à la porte, à la 09, au rejeu indépendant, à l'observabilité, à `zot.json` et à la tsa : 116 lignes dans 28 fichiers. **C'est elle qui donne le prix de la cible.** Ces noms servent de clé hors de la chaîne deb :
+
+- **porte** ([`porte.rego`](../../08-trust-plane/politique/porte/porte.rego)) :
+  - `_constructions := {"construire-image", "construire-deb"}` (ligne 55) ;
+  - `task_ref(q).name == "prefetch-deb"` (ligne 187) ;
+  - `_appariement := {"construire-deb": "preparer-deb"}` (ligne 214) ;
+  - fermeture reconnue sous `builds/fermetures/` (ligne 164) ;
+- **09** (`o5-signes.py`, lignes 46 à 49) : dépôts `signes/sample-app-deb` et `builds/sample-app-deb` ;
+- **20** : `recalcul.py` (ligne 41) compte les produits `sample-app`, `sample-app-deb`, `sample-app-rpm` ; `releve-zot.sh` (lignes 32 à 34) range les dépôts par préfixe ;
+- **Zot** : `zot.json` (ligne 143) donne les droits sur `builds/fermetures/**`.
+
+**Lecture** :
+
+- Des variantes bookworm qui **gardent les noms** des tâches (`prefetch-deb`, `construire-builder`, `construire-deb`) et publient sous les **mêmes dépôts**, par nouveau digest et nouvelle étiquette comme C2 l'a fait, laissent inchangés les règles de la porte, la 09 et la 20. Elles ne demandent que la liste et la pose.
+- **De nouveaux noms** (par exemple `construire-deb-bookworm`, `sample-app-deb12`) toucheraient :
+  - `porte.rego` : or la porte reste hors de cette brique ;
+  - les dépôts de la 09 ;
+  - les produits de la 20.
+- Ce choix se posera avec le dessin des tâches, pas avant.
+
+### Fichiers de la chaîne en service
+
+Fichiers de la chaîne deb en service (classes H et J du relevé, et scripts de mesure de la 07d qui l'éprouvent). La 06 n'est pas détaillée ici : elle est close, et ses scripts tombent en classe I.
 
 | Fichier | Rôle | Ce qui est figé |
 |---|---|---|
@@ -71,23 +116,18 @@ Les pipelines `sample-app-deb*` et `prefetch-deb-sample-app` ne nomment pas la s
 - **Vérificateurs de bookworm** (point 7) : apt et gpgv de bookworm, non relevés.
 - **Rejeu de zéro et rejeu indépendant** : le bloc deb et `rebuild_deb.sh` ne connaissent que trixie. Les étendre, ou laisser la cible hors du rejeu, est une décision à prendre à part.
 - **Grafana** (point 8) : les builds de la cible doivent y être consultables, comme ceux de la 07d.
+- **Doc 04, point 2** : le doc 04 n'a d'entrée pour **aucune distribution en tant que telle**, ni Debian, ni Rocky. Il juge seulement les images de base et les outils. Pour bookworm, aujourd'hui `oldstable` (J1, P8), la durée du support de sécurité n'est pas lue. Que le point 2 demande un verdict pour la distribution elle-même reste à dire avec le propriétaire.
 
 ## Points laissés pour plus tard
 
-- **Point 5** (deux builds ou davantage) : il dépend de la forme du build et se pose après la question 3.
+- **Point 5** (deux builds ou davantage) : il dépend de la forme du build et se pose avec le dessin des tâches.
 - **Point 6** (EL8) et **point 9** (ADR) : sans effet sur Debian 12.
 
 ## Questions
 
-Elles sont posées en deux envois, parce que la recommandation de la question 3 dépend de la réponse à la question 2.
+Un seul envoi, avec deux questions indépendantes. L'amorce n'est plus une question : la graine est retenue sans alternative (inconnue 3).
 
-**Envoi 1** (questions indépendantes) :
-
-- **Q1, point 1** : quand trancher la place de `sc-stockage` (rétention de Loki, taille du disque) ? Les deux décisions sont déjà en attente depuis le 06/12.
+- **Q1, point 1** : comment faire de la place pour les quatre cibles ? Prix de chaque option dans [`p1-marge-0712.md`](p1-marge-0712.md), section « Options ».
 - **Q2, cible** : quelle première cible préparer à sec ? La réponse ne vaut que la préparation.
 
-**Envoi 2** (si Debian 12 est retenue) :
-
-- **Q3, amorce de Debian 12** : la graine `627a3614`, dont la racine est égale à celle de la 06, ou une autre image.
-
-Les recommandations sont écrites au moment de poser chaque envoi, après la relecture du conseiller. Elles ne sont pas fixées ici.
+Les recommandations sont écrites au moment de poser l'envoi, après la relecture du conseiller. Elles ne sont pas fixées ici.

@@ -14,6 +14,8 @@ Le plan de sortie retenu le 05/12 (« Auto-amorçage (Reco.) », 12:03:18Z ; [`q
 
 **Décision ouverte, non requalifiée** : l'amorce de Debian 12 et le plan de sortie d'Ubuntu de la 16 nomment `749d746c` ([`verdict-j3.md`](../resultats/verdict-j3.md)). Le passage à `627a3614` (même couche racine, Go amont en plus dans le chroot) revient au propriétaire.
 
+*Note du 07/12/2026 (brique 16, [`d12-cadrage.md`](../resultats/d12-cadrage.md), inconnue 3)* : la décision du 04/12 nomme l'image `sbuild-debian13` de la 06 **sans digest** ([`verdict-j3.md`](../resultats/verdict-j3.md), lignes 53 et 89) ; « nomment `749d746c` » est inexact. Pour Debian 12, la graine `627a3614` est retenue à sec, faute d'autre option réelle ; le plan de sortie d'Ubuntu n'est pas concerné.
+
 ## Lectures locales (E0)
 
 Scripts [`e0-lectures.sh`](e0-lectures.sh) (journal [`e0-lectures.log`](e0-lectures.log), 2026-12-05T20:13:11Z) et [`e0-paquets.sh`](e0-paquets.sh) (journal [`e0-paquets.log`](e0-paquets.log), 2026-12-05T20:17:29Z) : couches lues en flux par `python3 -I`, sans extraction.

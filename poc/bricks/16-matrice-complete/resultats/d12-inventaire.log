@@ -1,0 +1,193 @@
+# d12-inventaire.py, 2026-12-07T08:19:13Z, 9be5bc08
+## passe 1, suite et image (trixie|bookworm|sbuild-debian13|debian13|debian-13) : 1906 lignes, 422 fichiers
+   1434 lignes,  299 fichiers : A texte ou journal (.md, .log)
+     22 lignes,   12 fichiers : B banc ou lecture archivés (resultats/)
+     88 lignes,   27 fichiers : C scripts de la 16 et du chantier (lecture, banc, outil)
+      6 lignes,    2 fichiers : D porte et politique de la 08 (rego, ConfigMap, CronJob)
+     25 lignes,    8 fichiers : E signature OpenPGP et lien (09)
+     12 lignes,    3 fichiers : F rejeu indépendant (10, rejeu/ de la 07d)
+      3 lignes,    1 fichiers : G observabilité et KPI (19, 19b, 20)
+     28 lignes,    6 fichiers : H chaîne deb : tâches, pipelines et sources de la 07d
+     18 lignes,    3 fichiers : H chaîne deb en service : tâches et pipelines signées du chantier
+     23 lignes,    4 fichiers : HORS CLASSE
+    213 lignes,   44 fichiers : I scripts de mesure ou fichiers signés de la 06 et de la 07d
+      7 lignes,    1 fichiers : J rejeu de zéro (rejeu.sh, rejeu-bloc.sh)
+      4 lignes,    1 fichiers : K autre brique : 03-deps-closure
+      7 lignes,    3 fichiers : K autre brique : 05-rpm-mock
+      1 lignes,    1 fichiers : K autre brique : 07a-sbom-grype
+      1 lignes,    1 fichiers : K autre brique : 07c-reconstruction-go
+      4 lignes,    2 fichiers : K autre brique : 08-trust-plane
+      1 lignes,    1 fichiers : K autre brique : 08c-durcissement
+      5 lignes,    2 fichiers : K autre brique : 14-snapshots-distro
+      4 lignes,    1 fichiers : K autre brique : 15-archive-worm
+### C scripts de la 16 et du chantier (lecture, banc, outil)
+     3  poc/bricks/16-matrice-complete/auto-amorcage/c-lectures-2.sh
+     3  poc/bricks/16-matrice-complete/auto-amorcage/c-lectures.sh
+     5  poc/bricks/16-matrice-complete/auto-amorcage/c1-graine.sh
+     2  poc/bricks/16-matrice-complete/auto-amorcage/c2-taches.sh
+     1  poc/bricks/16-matrice-complete/auto-amorcage/c45-appliquer.sh
+     7  poc/bricks/16-matrice-complete/auto-amorcage/c45-banc.sh
+    13  poc/bricks/16-matrice-complete/auto-amorcage/chrono.tsv
+     3  poc/bricks/16-matrice-complete/auto-amorcage/e0-lectures.sh
+     1  poc/bricks/16-matrice-complete/auto-amorcage/e0-paquets.sh
+     5  poc/bricks/16-matrice-complete/auto-amorcage/g1-graine.sh
+     3  poc/bricks/16-matrice-complete/auto-amorcage/o-lectures-2.sh
+     1  poc/bricks/16-matrice-complete/auto-amorcage/o-lectures-3.sh
+     1  poc/bricks/16-matrice-complete/auto-amorcage/o-lectures-4.sh
+     5  poc/bricks/16-matrice-complete/auto-amorcage/o-lectures.sh
+     3  poc/bricks/16-matrice-complete/auto-amorcage/openpgp-banc.sh
+     4  poc/bricks/16-matrice-complete/auto-amorcage/openpgp-inserer.py
+     2  poc/bricks/16-matrice-complete/auto-amorcage/r-reconstruction.sh
+     4  poc/bricks/16-matrice-complete/auto-amorcage/v-banc.sh
+     1  poc/bricks/16-matrice-complete/auto-amorcage/v-lectures-2.sh
+     1  poc/bricks/16-matrice-complete/auto-amorcage/v-lectures-3.sh
+     1  poc/bricks/16-matrice-complete/auto-amorcage/v-lectures.sh
+     3  poc/bricks/16-matrice-complete/auto-amorcage/v-releve.py
+     4  poc/bricks/16-matrice-complete/auto-amorcage/z-releve.py
+     2  poc/bricks/16-matrice-complete/d12-inventaire.py
+     3  poc/bricks/16-matrice-complete/j1-releve.sh
+     5  poc/bricks/16-matrice-complete/j2-reseau.sh
+     2  poc/bricks/16-matrice-complete/j3-releve.sh
+### D porte et politique de la 08 (rego, ConfigMap, CronJob)
+     1  poc/bricks/08-trust-plane/politique/porte/porte_test.rego
+     5  poc/bricks/08-trust-plane/politique/porte/taches.yml
+### E signature OpenPGP et lien (09)
+     1  poc/bricks/09-openpgp-signing/banc-depot-deb.sh
+     3  poc/bricks/09-openpgp-signing/o2-releve-2.sh
+     2  poc/bricks/09-openpgp-signing/o2-releve-3.sh
+     3  poc/bricks/09-openpgp-signing/o2-releve.sh
+     6  poc/bricks/09-openpgp-signing/o2.sh
+     1  poc/bricks/09-openpgp-signing/o4.sh
+     7  poc/bricks/09-openpgp-signing/releve-amont.sh
+     2  poc/bricks/09-openpgp-signing/releve-complements.sh
+### F rejeu indépendant (10, rejeu/ de la 07d)
+     4  poc/bricks/07d-deb-go126/rejeu/rebuild_deb.sh
+     7  poc/bricks/07d-deb-go126/rejeu/verifier_deb.py
+     1  poc/bricks/10-independent-replay/replay.sh
+### G observabilité et KPI (19, 19b, 20)
+     3  poc/bricks/20-kpi/sante-openssl.sh
+### H chaîne deb : tâches, pipelines et sources de la 07d
+     1  poc/bricks/07d-deb-go126/builder/builder-sbuild.signee.yaml
+     1  poc/bricks/07d-deb-go126/builder/builder-sbuild.yaml
+     9  poc/bricks/07d-deb-go126/builder/construire-builder.signee.yaml
+    11  poc/bricks/07d-deb-go126/builder/construire-builder.yaml
+     2  poc/bricks/07d-deb-go126/deb/construire-deb.signee.yaml
+     4  poc/bricks/07d-deb-go126/packaging/debian/changelog
+### H chaîne deb en service : tâches et pipelines signées du chantier
+     1  poc/bricks/16-matrice-complete/auto-amorcage/pipelines/builder-sbuild.signee.yaml
+    10  poc/bricks/16-matrice-complete/auto-amorcage/taches/construire-builder.signee.yaml
+     7  poc/bricks/16-matrice-complete/auto-amorcage/taches/prefetch-deb.signee.yaml
+### HORS CLASSE
+     5  poc/benchmarks/konflux/preparer.sh
+    12  poc/benchmarks/obs/depots.sh
+     2  poc/benchmarks/obs/projets/Debian-13.meta.xml
+     4  poc/packaging/debian/changelog
+### I scripts de mesure ou fichiers signés de la 06 et de la 07d
+     1  poc/bricks/06-deb-sbuild/builder/builder-sbuild.yaml
+     9  poc/bricks/06-deb-sbuild/builder/construire-builder.signee.yaml
+    11  poc/bricks/06-deb-sbuild/builder/construire-builder.yaml
+     6  poc/bricks/06-deb-sbuild/builder/prefetch-deb.signee.yaml
+     7  poc/bricks/06-deb-sbuild/builder/prefetch-deb.yaml
+     2  poc/bricks/06-deb-sbuild/deb/construire-deb.signee.yaml
+     3  poc/bricks/06-deb-sbuild/deb/construire-deb.yaml
+     2  poc/bricks/06-deb-sbuild/diag-exec-kata.sh
+     3  poc/bricks/06-deb-sbuild/lintian.sh
+     3  poc/bricks/06-deb-sbuild/rejeu/rebuild_deb.sh
+     7  poc/bricks/06-deb-sbuild/rejeu/verifier_deb.py
+     4  poc/bricks/06-deb-sbuild/revision-1.0.0-2-v2.patch
+     4  poc/bricks/06-deb-sbuild/revision-1.0.0-2.patch
+     1  poc/bricks/06-deb-sbuild/revision-epinglage-2.patch
+     1  poc/bricks/06-deb-sbuild/revision-epinglage-3.patch
+     1  poc/bricks/06-deb-sbuild/revision-epinglage-4.patch
+     2  poc/bricks/06-deb-sbuild/revision-epinglage-5.patch
+    12  poc/bricks/06-deb-sbuild/s1.sh
+     3  poc/bricks/06-deb-sbuild/s2.sh
+     4  poc/bricks/06-deb-sbuild/s3.sh
+    11  poc/bricks/06-deb-sbuild/s4a.sh
+     9  poc/bricks/06-deb-sbuild/s4b.sh
+     2  poc/bricks/06-deb-sbuild/s4d.sh
+    10  poc/bricks/06-deb-sbuild/s5.sh
+    25  poc/bricks/06-deb-sbuild/s6b.sh
+     1  poc/bricks/06-deb-sbuild/sante-lintian.sh
+     5  poc/bricks/07d-deb-go126/banc-pod.sh
+     2  poc/bricks/07d-deb-go126/builder-go.sh
+     2  poc/bricks/07d-deb-go126/construction-go-4.sh
+     2  poc/bricks/07d-deb-go126/construction-go.sh
+     3  poc/bricks/07d-deb-go126/correctif-go-amont.patch
+     4  poc/bricks/07d-deb-go126/deb-go-4.sh
+     4  poc/bricks/07d-deb-go126/deb-go.sh
+     1  poc/bricks/07d-deb-go126/historique-golang.sh
+     8  poc/bricks/07d-deb-go126/index-instantane.sh
+     1  poc/bricks/07d-deb-go126/openpgp-go-4.sh
+     1  poc/bricks/07d-deb-go126/openpgp-go.sh
+     7  poc/bricks/07d-deb-go126/pipeline-go.sh
+     5  poc/bricks/07d-deb-go126/racine-go-sec.sh
+     2  poc/bricks/07d-deb-go126/rejeu-go-4-copie.py
+    15  poc/bricks/07d-deb-go126/rejeu-go-4.sh
+     1  poc/bricks/07d-deb-go126/rejeu-go-releve.sh
+     3  poc/bricks/07d-deb-go126/sante-go-amont.sh
+     3  poc/bricks/07d-deb-go126/sante-golang-bpo.sh
+### J rejeu de zéro (rejeu.sh, rejeu-bloc.sh)
+     7  poc/bricks/07d-deb-go126/rejeu-bloc.sh
+### K autre brique : 03-deps-closure
+     4  poc/bricks/03-deps-closure/banc-debian.sh
+### K autre brique : 05-rpm-mock
+     2  poc/bricks/05-rpm-mock/releve-amont.sh
+     1  poc/bricks/05-rpm-mock/s1-sortie-rpm.patch
+     4  poc/bricks/05-rpm-mock/sante.sh
+### K autre brique : 07a-sbom-grype
+     1  poc/bricks/07a-sbom-grype/rpm-deb-hors-ligne.sh
+### K autre brique : 07c-reconstruction-go
+     1  poc/bricks/07c-reconstruction-go/archive-vsa.patch
+### K autre brique : 08-trust-plane
+     3  poc/bricks/08-trust-plane/preparer.sh
+     1  poc/bricks/08-trust-plane/vm.sh
+### K autre brique : 08c-durcissement
+     1  poc/bricks/08c-durcissement/sortie-builds.sh
+### K autre brique : 14-snapshots-distro
+     4  poc/bricks/14-snapshots-distro/j2-lectures.sh
+     1  poc/bricks/14-snapshots-distro/j2-pulp-forme.sh
+### K autre brique : 15-archive-worm
+     4  poc/bricks/15-archive-worm/j3-releve.sh
+KO   passe 1 : fichiers hors classe : 4
+## passe 2, noms de la chaîne deb (prefetch-deb|construire-builder|construire-deb|builder-sbuild|sample-app-deb|builds/builders|builds/fermetures), zones D E F G Z : 116 lignes, 28 fichiers
+     58 lignes,    5 fichiers : D porte et politique de la 08 (rego, ConfigMap, CronJob)
+      8 lignes,    4 fichiers : E signature OpenPGP et lien (09)
+     19 lignes,    5 fichiers : F rejeu indépendant (10, rejeu/ de la 07d)
+     30 lignes,   13 fichiers : G observabilité et KPI (19, 19b, 20)
+      1 lignes,    1 fichiers : Z Zot (zot.json) et horodatage (tsa de la 08)
+### D porte et politique de la 08 (rego, ConfigMap, CronJob)
+    10  poc/bricks/08-trust-plane/politique/porte/porte.rego
+    27  poc/bricks/08-trust-plane/politique/porte/porte_test.rego
+    18  poc/bricks/08-trust-plane/politique/porte/taches.yml
+     1  poc/bricks/08-trust-plane/politique/taches/publier-fermeture.signee.yaml
+     2  poc/bricks/08-trust-plane/politique/taches/publier-fermeture.yaml
+### E signature OpenPGP et lien (09)
+     2  poc/bricks/09-openpgp-signing/o5-signes-banc.sh
+     3  poc/bricks/09-openpgp-signing/o5-signes.py
+     2  poc/bricks/09-openpgp-signing/o5-signes.sh
+     1  poc/bricks/09-openpgp-signing/o6-porte-banc.sh
+### F rejeu indépendant (10, rejeu/ de la 07d)
+     4  poc/bricks/07d-deb-go126/rejeu/rebuild_deb.sh
+    11  poc/bricks/07d-deb-go126/rejeu/verifier_deb.py
+     1  poc/bricks/10-independent-replay/outils/entrees.py
+     1  poc/bricks/10-independent-replay/outils/verifier_entrees.py
+     2  poc/bricks/10-independent-replay/replay.sh
+### G observabilité et KPI (19, 19b, 20)
+     7  poc/bricks/19-observabilite/config/regles/alertes-tests.yml
+     1  poc/bricks/19-observabilite/config/regles/alertes.yml
+     1  poc/bricks/19b-journalisation/config/provisioning/dashboards/tableaux/kpi-supply-chain.json
+     1  poc/bricks/19b-journalisation/j7.sh
+     1  poc/bricks/20-kpi/banc-genre.sh
+     1  poc/bricks/20-kpi/exportateur-zot.sh
+     1  poc/bricks/20-kpi/genre-chains-v0300.patch
+     1  poc/bricks/20-kpi/kpi-pose.sh
+     3  poc/bricks/20-kpi/recalcul.py
+     8  poc/bricks/20-kpi/releve-zot.sh
+     1  poc/bricks/20-kpi/systemd/kpi.service
+     3  poc/bricks/20-kpi/tableau_temoins.py
+     1  poc/bricks/20-kpi/unite-hote.sh
+### Z Zot (zot.json) et horodatage (tsa de la 08)
+     1  poc/bricks/08-trust-plane/stockage/zot.json
+INFO passe 2 : 0 fichier hors classe (attendu 0, la passe est filtrée)
+# fin ; hors classe 4
