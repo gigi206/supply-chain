@@ -209,3 +209,15 @@ Pour les 3 paquets conditionnels de l'architecture du banc (`@rolldown/binding-l
 **YR0** : les fichiers ordinaires de l'archive sous `package/` et ceux du zip sous `node_modules/<nom>/` forment le même
 ensemble de chemins, avec le même contenu octet pour octet. Dates, droits et entrées de dossiers peuvent différer. Si YR0
 tient, l'option DY2 « contrôler contre le complément » est mesurée faisable sur ce cas, et sur ce cas seulement.
+
+### Mesure YR0 (2026-12-07T11:16:15Z, `banc/yarn_conditionnels.py`, lecture seule)
+
+**YR0 tenue.** Pour chacun des 3 paquets :
+- le sha512 de l'archive de closure est égal à celui du complément ;
+- l'archive et le zip ont les mêmes chemins de fichiers (3, 3 et 4), et aucun fichier du zip n'est hors de
+  `node_modules/<nom>/` ;
+- les contenus sont égaux octet pour octet.
+
+L'option DY2 « contrôler contre le complément » est donc faisable **sur ce cas**. Ce n'est pas mesuré pour un paquet à liens
+symboliques, ni pour un paquet dont yarn réécrirait un fichier, ni sur un zip fait par la façade elle-même depuis le registre.
+Ce dernier point viendra avec YR1.
