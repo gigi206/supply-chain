@@ -973,3 +973,32 @@ mandataire (`javascript/npm/resolver.py`:88-92). `proxy_login` apparaît aussi d
 gomod, pnpm et cargo (recherche par nom, non lue en détail).
 closure les refuse, parce que konflux-build-cli ne les envoie jamais. Sur ce point, closure ne fait donc **pas** comme
 Hermeto. Avec le vrai npm, des identifiants passeraient par le `userconfig` de la copie (N).
+
+## Décisions du propriétaire (relevé `date -u` juste après les réponses : 2026-12-07T17:43:03Z)
+
+- **DN3 révisé** : « Sans, puis avec (Recommandé) », c'est-à-dire O3. Il remplace « Ignorer + legacy-peer-deps »
+  (16:05:44Z) :
+  - aucune clé du `.npmrc` du projet n'est lue ;
+  - `npm ci` est lancé sans `--legacy-peer-deps`, puis relancé avec, dans le même cache, si npm échoue en `ERESOLVE` ou
+    `EUSAGE` ;
+  - la règle d'union reste le juge final.
+
+  À prévoir dans la conception :
+  - la voie prise est journalisée ;
+  - le second lancement est décidé une fois pour toutes, et non triplet par triplet ;
+  - un témoin de rejeu : un verrou désaccordé hors pairs, refusé aux deux lancements.
+- **https sans `integrity`** : « Je confirme (Recommandé) ». Refus avant npm, comme Hermeto (`MissingChecksum`). Avec
+  un complément revu, son empreinte est écrite en `integrity` dans le verrou de la copie, et npm la contrôle.
+- **Authentification du Nexus** : « Oui, il en faut ». Le refus de `PROXY_LOGIN` et `PROXY_PASSWORD` ne tient donc plus.
+  closure devra les prendre en charge, comme Hermeto, pour les types où Hermeto les lit. Pour npm, cela touche ce
+  chapitre : le vrai npm doit recevoir les identifiants sans qu'ils paraissent dans la ligne de commande ni dans les
+  journaux. À lire et mesurer avant le code :
+  - la forme exacte chez Hermeto, type par type ;
+  - le passage au vrai npm (`userconfig` de la copie, droits 0600, effacé après) ;
+  - le passage à go (`GOPROXY` avec identifiants, ou `.netrc`) et à yarn 2+ (`npmAuthIdent`).
+- **Mandataire sur `closure fetch`** : « Oui, l'ajouter ». La ligne de commande propre lira aussi les mandataires par
+  type. La forme (mêmes variables `HERMETO_*` ou option à elle) est à cadrer.
+
+**Ordre proposé** : finir le chapitre npm avec les identifiants du mandataire npm, puisque le vrai npm doit les recevoir.
+Ensuite, un petit chapitre « mandataires » : identifiants pour gomod, yarn 2+ et les types du client de closure (pip,
+cargo, bundler, pnpm), et mandataires dans `closure fetch`.
