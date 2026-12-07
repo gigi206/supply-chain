@@ -83,3 +83,6 @@ La réponse ne vaut que le choix. **La taille, l'action sur la VM et tout change
 - **Les PVC ne sont pas retirés** : `purger_pr` supprime, et la session ne l'appelle jamais.
 
 *Note du 07/12/2026* : avec le gain réel du 20/11 (10 080 Mio pour +10 Gio), la marge gagnée à 40G vaut 8,46 Go et le reste pour les quatre cibles 7,55 Go (au lieu de 8,6 et 7,7 ci-dessus). Recalcul dans [`ag-predictions.md`](ag-predictions.md).
+
+*Note du 07/12/2026, après l'agrandissement* ([`ag-predictions.md`](ag-predictions.md)) : la marge **mesurée** sous l'alerte vaut 14,09 Go (0,8 × 42 058 584 064 − 19 554 906 112 octets, `apres` à 09:27:48Z). Comme ce relevé compte déjà ce que Loki a écrit depuis le 06/12, l'addition se refait sur la base de 0,865 Go lue le 06/12. Elle donne 14,09 − 4,1 − 2,7 = **environ 7,3 Go** pour les quatre cibles, avant la base Grype jusqu'à son palier, les images de build rpm et les itérations. C'est une extrapolation ; Loki y est compté de façon prudente, puisque sa croissance depuis le 06/12 est déjà dans l'utilisé.
+

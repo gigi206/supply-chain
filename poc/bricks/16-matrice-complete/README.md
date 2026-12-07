@@ -139,7 +139,7 @@ Sur le « continue » du propriétaire (2026-12-07T08:08:23Z), qui ne vaut que l
 
 ## Agrandissement du disque de `sc-stockage`, fait le 07/12/2026
 
-Le propriétaire a répondu « **Lancer, 40G (Reco.) »** et « **vm.sh aussi (Reco.)** » à 09:22:41Z. L'accord a été préparé à sec, avec ses prédictions et ses tolérances : [`ag-predictions.md`](resultats/ag-predictions.md). Le script [`ag-agrandir.sh`](ag-agrandir.sh) a été relu par le conseiller et retouché avant tout lancement.
+Le propriétaire a répondu « **Lancer, 40G (Reco.)** » et « **vm.sh aussi (Reco.)** » à 09:22:41Z. L'accord a été préparé à sec, avec ses prédictions et ses tolérances : [`ag-predictions.md`](resultats/ag-predictions.md). Le script [`ag-agrandir.sh`](ag-agrandir.sh) a été relu par le conseiller et retouché avant tout lancement.
 
 **Passage à chaud, de 09:27:40Z à 09:27:48Z, code 0 à chaque étape. Rien n'a été arrêté.**
 

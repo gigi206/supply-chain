@@ -195,3 +195,12 @@ Rien n'a été arrêté ni redémarré.
 
 **`vm.sh`** : `TAILLE[sc-stockage]=40G` (ligne 25), avec un commentaire daté, dans le commit qui consigne ce passage. L'ADR 0001 (ligne 120) est mis à jour en place. Aucun autre attendu de 30G dans `poc/` ni dans `docs/`, hors historique.
 
+**Vérification complétée après le passage** (relecture du conseiller après `709f9438`) :
+
+- La recherche d'avant la question excluait `*/resultats/*`. Refaite sur `poc` et `docs`, hors journaux seulement, elle ne trouve `30G` que dans l'historique de la 05 : README, `dossiers-decision.md`, `m1b-carte.md`, `m5b-carte.md`, `vm-30g.patch` et `sc-stockage-agrandir.sh`, tous archivés et non joués par le rejeu.
+- Aucune empreinte de `vm.sh` n'est épinglée : le sha256 de la version d'avant (`469e3e83…`) n'apparaît nulle part.
+- `rejeu.sh` et `m5b-rejeu.sh` ne citent `vm.sh` que pour `detruire`, jamais pour sa taille.
+- Les README de la 08 et de la 19b ne donnent pas la taille de `sc-stockage`.
+- **« Aucun autre attendu de 30G » tient donc**, cette fois sur une recherche complète.
+- **Écart** : le passage à sec de `growpart` a écrit la table de partitions (identifiants GPT) dans `ag-agrandir.log`, ce qui n'était pas annoncé.
+

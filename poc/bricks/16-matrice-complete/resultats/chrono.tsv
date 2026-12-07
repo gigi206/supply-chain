@@ -76,3 +76,4 @@
 16 agrandissement : agrandir	2026-12-07T09:27:44Z	jusqu'à 09:27:45Z, code 0 ; 30G → 40G à chaud
 16 agrandissement : apres	2026-12-07T09:27:48Z	code 0, AG-1 à AG-7 tenues
 16 agrandissement : grafana	2026-12-07T09:32:53Z	code 0, AG-8 et AG-9 tenues (ratio 0,4649 ; growpart 2 lignes, resize2fs 1 ligne, sous session-N.scope)
+16 agrandissement : vérification complétée	2026-12-07T09:35:30Z	après la relecture du conseiller (après 709f9438) : aucun autre attendu de 30G (historique de la 05 seulement) ; note de marge mesurée dans p1-marge-0712.md ; écart : table GPT au journal
