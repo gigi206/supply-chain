@@ -126,7 +126,7 @@ etape_cles() {
   echo "## témoin négatif : copie altérée (ligne Date) de cet InRelease"
   sed '0,/^Date: /s/^Date: /Date: 0/' "$J1_INRELEASE" > "$G/inrelease-altere"
   statuts "$G/inrelease-altere" > "$G/statuts-altere.txt"; sed 's/^/  /' "$G/statuts-altere.txt"
-  attendu "témoin négatif : VALIDSIG, BADSIG" "$(grep -c '^VALIDSIG' "$G/statuts-altere.txt"),$(grep -c '^BADSIG' "$G/statuts-altere.txt")" "0,3"
+  attendu "témoin négatif : VALIDSIG, au moins un BADSIG (gpgv s'arrête au premier)" "$(grep -c '^VALIDSIG' "$G/statuts-altere.txt"),$(grep -q '^BADSIG' "$G/statuts-altere.txt" && echo oui || echo non)" "0,oui"
 }
 etape_reseau() {
   local KO_MAIN
