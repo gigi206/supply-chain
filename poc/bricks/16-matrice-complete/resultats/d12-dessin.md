@@ -1,6 +1,6 @@
 # Brique 16, Debian 12 : dessin à sec des variantes de tâches bookworm
 
-Écrit le 07/12/2026 sur le « continue » du propriétaire (2026-12-07T10:13:21Z), qui ne vaut que la préparation à sec. **Lecture locale seulement** : dépôt, résultats archivés, cache de l'hôte. Aucune requête externe, aucun ssh, aucun `kubectl`, aucune lecture du vrai Zot. Direction relue par le conseiller avant l'écriture.
+Écrit le 07/12/2026 sur le « continue » du propriétaire (2026-12-07T10:13:21Z), qui ne vaut que la préparation à sec. **Lecture locale seulement** : dépôt, résultats archivés, cache de l'hôte. Aucune requête externe, aucun ssh, aucun `kubectl`, aucune lecture du vrai Zot. Direction relue par le conseiller avant l'écriture ; dessin relu après `8989169b`, puis retouché (voir la note en fin de fichier).
 
 Il fait suite au [cadrage](d12-cadrage.md) et au [relevé de bookworm](d12-releve-predictions.md). Il ne lance rien : chaque jalon ci-dessous aura ses prédictions commitées et son propre accord.
 
@@ -12,9 +12,11 @@ Il fait suite au [cadrage](d12-cadrage.md) et au [relevé de bookworm](d12-relev
 | Pipeline `sample-app-deb` | `preparer-deb` (`588617b8`) prend fermeture, sources et packaging par digest, sans nommer la suite ; publication sous `builds/sample-app-deb` (ligne 67) | [`sample-app-deb-4.signee.yaml`](../../07d-deb-go126/deb/sample-app-deb-4.signee.yaml), lignes 21 à 67 |
 | Porte | reconnaît les tâches par leur **nom** et leur bundle épinglé dans `taches.yml` : `construire-deb` (ligne 55), `prefetch-deb` (ligne 187), appariement `construire-deb` / `preparer-deb` (ligne 214) ; fermeture reconnue par le préfixe `builds/fermetures/` (ligne 164) | [`porte.rego`](../../08-trust-plane/politique/porte/porte.rego) |
 | Zot | `builds/**` : `poc-ecriture` et `poc-build` ont `create` et `update` (lignes 81 à 95) ; un nouveau nom sous `builds/builders/` est donc couvert | [`zot.json`](../../08-trust-plane/stockage/zot.json) |
-| Dépôt apt signé de la 09 | un dépôt par deb, suite `poc`, pool `pool/main/s/sample-app` (`openpgp-go-4.sh`, lignes 41 à 47) : deux debs ne partagent jamais un même dépôt signé | [`openpgp-go-4.sh`](../../07d-deb-go126/openpgp-go-4.sh) |
-| 07a | le CronJob `scan-sample-app-deb` vise **un** digest (`g7-etat.sh`, ligne 35) ; scans et VSA rangés en référents par digest sous `builds/scan/sample-app-deb` et `builds/vsa/sample-app-deb` (lignes 74 à 78) | [`g7-etat.sh`](../../07a-sbom-grype/g7-etat.sh) |
+| Dépôt apt signé de la 09 | dans le script en service lu, un dépôt signé par deb : un seul deb (lignes 43, 44 et 48), pool `pool/main/s/sample-app`, suite `poc` (ligne 91) | [`openpgp-go-4.sh`](../../07d-deb-go126/openpgp-go-4.sh) |
+| 07a | le CronJob `scan-sample-app-deb` vise **un** digest (commentaire de `g7-etat.sh`, ligne 35) ; scans et VSA rangés en référents par digest sous `builds/scan/sample-app-deb` et `builds/vsa/sample-app-deb` (lignes 74 à 78) | [`g7-etat.sh`](../../07a-sbom-grype/g7-etat.sh) |
 | Épingle de Go amont | `go-sha256` de la pipeline signée du constructeur = `9849f4e0…` (lignes 239 et 475), égal au sha256 de l'archive en cache | [`builder-sbuild.signee.yaml`](../auto-amorcage/pipelines/builder-sbuild.signee.yaml) |
+| 20 | `recalcul.py` : produits fixés (ligne 41), **4 sujets attendus** (ligne 56), comparés à la ligne 331 ; l'exportateur reçoit la même liste par `kpi.service` (ligne 17) et `exportateur-zot.sh` (ligne 29) et étiquette ses séries par dépôt et digest (`tableau_temoins.py`, ligne 15) ; `releve-zot.sh` classe `builds/sample-app-deb` en produit, tout autre nom sous `builds/` en « autre » (lignes 29 à 35) ; alertes déployées : `KpiPassageEnRetard` et `KpiSignatureRefusee` seulement (`alertes-kpi.patch`, lignes 82 à 92) | [`recalcul.py`](../../20-kpi/recalcul.py), [`releve-zot.sh`](../../20-kpi/releve-zot.sh) |
+| 08c | dans l'espace `builds`, seules les tâches `prefetch-*` sortent vers les adresses publiques (`builds-sans-internet`, `egressDeny` pour toute autre tâche) ; `prefetch-deb-sortie` ouvre le port 80 aux pods étiquetés `tekton.dev/task: prefetch-deb`. Les règles Kyverno du durcissement ne disent rien des pods privilégiés ; l'admission de sécurité des pods (PSA) de l'espace n'est pas lue | [`builds-sans-internet.yaml`](../../08c-durcissement/politiques/cilium-sortie/builds-sans-internet.yaml), [`prefetch-deb-sortie.yaml`](../../08c-durcissement/politiques/cilium-sortie/prefetch-deb-sortie.yaml), [`durcissement.yaml`](../../08c-durcissement/politiques/kyverno/durcissement.yaml) |
 | `build.mjs` | n'emploie que `node:fs`, `node:path`, `createRequire` de `node:module` et `import.meta.url` ; `marked` est copié, jamais exécuté | [`build.mjs`](../../../sample-app/web/build.mjs), lignes 3 à 15 |
 
 **Lectures ad hoc, non archivées en journal** (commandes locales, heures de `date -u` de la même commande) :
@@ -22,6 +24,7 @@ Il fait suite au [cadrage](d12-cadrage.md) et au [relevé de bookworm](d12-relev
 - **Go amont statique** (10:15:28Z) : `go`, `compile` et `link` extraits de l'archive en cache (`9849f4e0…`) n'ont ni interpréteur ELF ni bibliothèque `NEEDED` (`readelf -l` et `-d`). Ils ne dépendent donc pas de la glibc de bookworm. Dossier d'extraction effacé.
 - **Clés apt de la graine** (10:18:50Z) : la couche racine `999a0ae4` de la graine porte, sous `etc/apt/trusted.gpg.d/`, les trois signataires de l'`InRelease` de bookworm : `B8B80B5B…` (bookworm automatic), `04B54C3C…` (trixie automatic) et `4D64FEC1…` (bookworm stable, la clé « release 12 »). Empreintes primaires relevées par `gpg --show-keys` dans un dossier jetable, effacé. **L'inconnue 2 du cadrage est donc levée pour l'apt extérieur de mmdebstrap.** Dans la plateforme, l'ancre reste le sha256 de l'`InRelease` fixé par la pipeline signée.
 - **mmdebstrap 1.5.7 de la graine** (10:18:56Z) : il a `--simulate` (alias `--dry-run`), qui initialise le cache d'apt sans rien télécharger ni installer. Deux limites écrites dans le script (lignes 5811 à 5818 et 7894 à 7902) : en simulation, apt peut refuser une sélection que l'installation réelle accepte, et aucun crochet ne s'exécute.
+- **`/usr` fusionné** (10:25:54Z et 10:26:05Z) : selon le manuel de mmdebstrap 1.5.7 (lignes 9021 à 9059), `--merged-usr` est sans effet ; à partir de bookworm, `/usr` est fusionné par le paquet `usrmerge`, ou par le crochet `merged-usr`, qui installe `usr-is-merged`. Dans l'index de bookworm en cache (intègre au relevé), `init-system-helpers` dépend de `usrmerge | usr-is-merged`, et `usrmerge` (37~deb12u1) tire `perl:any` et `libfile-find-rule-perl`. **La liste du chroot dépend donc du crochet choisi** : à fixer dans les prédictions de L1.
 
 Go amont et nodejs 18.20.4 dans un chroot bookworm : **lus, non mesurés**.
 
@@ -35,13 +38,15 @@ Go amont et nodejs 18.20.4 dans un chroot bookworm : **lus, non mesurés**.
 
 ### Des copies figées de la suite, pas un paramètre
 
-Chaque variante est une copie de la tâche en service, où seule la suite change, sur le modèle de C2. Un paramètre `suite` ferait venir la suite d'une valeur de pipeline ; pour servir les deux suites, la chaîne trixie devrait aussi passer au nouveau bundle. Les copies laissent les bundles trixie intacts.
+Chaque variante est une copie de la tâche en service, où seule la suite change, sur le modèle de C2. Les **noms des pipelines** sont gardés aussi, comme en C3 ; leur effet sur les lecteurs de la 20 n'est pas lu. Un paramètre `suite` ferait venir la suite d'une valeur de pipeline ; pour servir les deux suites, la chaîne trixie devrait aussi passer au nouveau bundle. Les copies laissent les bundles trixie intacts.
 
 | Tâche | Variante | Diff prédit |
 |---|---|---|
 | `prefetch-deb` | `bookworm` au lieu de `trixie` | **6 lignes** (69, 71, 73, 74, 75, 88), image inchangée (graine) |
 | `construire-builder` | deux miroirs : trixie pour la racine, bookworm pour le chroot | **non chiffré avant écriture** : un second workspace et trois paramètres (instantané, InRelease, liste) ; revérification du second miroir (copie des lignes 77 à 89) ; source et suite du chroot (lignes 112, 113, 124) ; chemin `opt/sbuild/bookworm-amd64.tar` (147, 148) |
 | `construire-deb` | image du nouveau constructeur, chroot et suite bookworm | **2 lignes** (12 et 68) |
+
+**Étiquette** : C2 et C3 ont poussé leurs bundles sous l'étiquette `16`, dans les mêmes dépôts. Les bundles bookworm prendront une étiquette distincte, `16-d12`. L'étiquette `16` n'est jamais déplacée.
 
 `preparer-deb` et `publier-image` ne nomment pas la suite : elles servent telles quelles.
 
@@ -51,6 +56,8 @@ Chaque variante est une copie de la tâche en service, où seule la suite change
 
 - **la racine reste trixie**, depuis le miroir trixie en service : même instantané, même liste, même `SOURCE_DATE_EPOCH`. Le `prefetch-deb` trixie en service (`0af5fd86`) la sert sans changement ;
 - **le chroot est bookworm**, depuis un second miroir, tiré par la variante bookworm de `prefetch-deb`.
+
+Le workspace `entrees` garde le miroir trixie, et le miroir bookworm arrive par un **nouveau workspace**. Le chemin de `entrees` entre dans la source de mmdebstrap (ligne 112) et dans ses crochets (ligne 123 : retrait des points de montage) : le changer ferait tomber le témoin ci-dessous.
 
 **Témoin gratuit, à prédire** : la couche racine du nouveau constructeur doit être **égale à `999a0ae4`**. C'est un témoin de non-régression. Zot dédupliquant, le coût du nouveau constructeur se réduit à sa couche de chroot. Celle de `627a3614`, Go amont compris, pèse 696 924 160 octets (lue dans le manifeste en cache) ; celle de bookworm devrait être du même ordre (**extrapolation**, face à 14,09 Go de marge sous l'alerte).
 
@@ -76,6 +83,8 @@ Deux listes sont à écrire pour bookworm :
 - **liste du chroot** égale aux paquets installés du chroot bâti (`var/lib/dpkg/status`, lu dans la couche) ;
 - **verrou** égal aux `Installed-Build-Depends` du `.buildinfo`, que `construire-deb` affiche déjà (ligne 82).
 
+**Le verrou n'est pas « chroot plus dépendances de build »** : c'en est un sous-ensemble. Le verrou trixie ne contient aucun de `apt`, `libapt-pkg7.0`, `gpgv`, `sqv` ou `debian-archive-keyring` (0 sur 5, lu dans `verrou-deb.txt`), alors que ces paquets sont dans le chroot. Un candidat bâti comme une union échouerait au critère d'égalité dès le premier passage.
+
 **Deux résolveurs** : l'apt 3.0.3 de la graine résout le chroot (mmdebstrap, apt extérieur) ; l'apt 2.6.1 de bookworm résout les dépendances de build (sbuild, dans le chroot). Une simulation par un seul apt ne prédit pas l'autre à coup sûr.
 
 ## Jalons proposés (aucun lancé)
@@ -84,9 +93,10 @@ L'ordre suit le chantier d'auto-amorçage : tout est signé et bâti avant **une
 
 | Jalon | Contenu | Écrit dans | Accord |
 |---|---|---|---|
-| L | Listes du chroot et verrou (selon la question A) | dépôt, cache | selon A |
+| L1 | Liste du chroot, avant T, par l'apt de la graine (le résolveur du passage réel), crochet `/usr` fixé | dépôt, cache | selon A |
 | T | Variantes de `prefetch-deb` et `construire-builder`, pod d'essai, puis signature ; pipeline du constructeur | Zot (bundles) | nommé |
 | B | Build du constructeur, comme R : couche racine `999a0ae4`, liste du chroot comparée | cluster, Zot | nommé |
+| L2 | Verrou, après B : à essayer, une simulation hors ligne par l'apt 2.6.1 du chroot bâti, sur l'index en cache ; si elle tient, l'écart des deux résolveurs tombe et D ne fait que confirmer | dépôt, cache | selon A |
 | P | Artefact de packaging bookworm (changelog, verrou), fermeture bâtie comme C6 | Zot | nommé |
 | D | Variante de `construire-deb` (image de B), pipeline signée, build du deb sous Kata, verrou comparé au `.buildinfo` | cluster, Zot | nommé |
 | Q | Pose unique de `taches.yml` (bundles de T et D), puis la porte sur le deb | ConfigMap | accord de politique |
@@ -102,22 +112,30 @@ Les deux questions sont **indépendantes** : la première porte sur la manière 
 
 | Option | Comment | Prix |
 |---|---|---|
-| **A1 : résolution hors ligne, corrigée par les builds** | `mmdebstrap --simulate` de la graine, réseau coupé, sur les index de bookworm déjà en cache (`16/d12`) : liste du chroot, et candidat du verrou en ajoutant les `Build-Depends` ; puis comparaison stricte après B et D | aucune requête externe, aucun pod en réseau. Le candidat du verrou vient de l'apt 3.0.3 ; l'apt 2.6.1 de sbuild peut choisir autrement. Chaque correction après un build coûte une nouvelle fermeture et une pipeline re-signée. Lieu de la simulation à fixer dans les prédictions (`podman --network=none` sur l'hôte, ou pod sans sortie) |
-| **A2 : build en réseau, précédent S1/S2 de la 06** | un pod Kata privilégié, avec une sortie vers `snapshot.debian.org`, bâtit le chroot et le deb en réseau ; listes tirées du `dpkg/status` et du `.buildinfo` réels | listes exactes du premier coup, pour les deux résolveurs. Mais des requêtes externes (sur trixie : 199 paquets pour le constructeur et 158 pour le verrou, ordre de grandeur lu, non transposé), un pod en réseau dans le cluster, et un build de plus (S3 avait duré environ 12 à 13 min) |
+| **A1 : résolution hors ligne, en deux temps** | L1 : `mmdebstrap --simulate` de la graine, réseau coupé, sur l'index de bookworm en cache (`16/d12`), pour la liste du chroot. L2, après B : le verrou, résolu par l'apt 2.6.1 du chroot bâti, si sa simulation hors ligne tient. Comparaison stricte après B et D | aucune requête externe, aucun pod en réseau. Si L2 ne tient pas, le verrou vient de l'apt 3.0.3, qui peut choisir autrement que sbuild. Chaque correction après un build coûte une nouvelle fermeture et une pipeline re-signée. Lieu de la simulation à fixer dans les prédictions (`podman --network=none` sur l'hôte, ou pod sans sortie) |
+| **A2 : build en réseau, précédent S1/S2 de la 06** | un pod Kata privilégié, avec une sortie vers `snapshot.debian.org`, bâtit le chroot et le deb en réseau ; listes tirées du `dpkg/status` et du `.buildinfo` réels | listes exactes du premier coup, pour les deux résolveurs. Mais des requêtes externes (sur trixie : 199 paquets pour le constructeur et 158 pour le verrou, ordre de grandeur lu, non transposé) et un build de plus (S3 avait duré environ 12 à 13 min). Surtout, **la 08c n'admet plus ce pod** : dans `builds`, seules les tâches `prefetch-*` sortent, en runc restreint. Un pod privilégié avec sortie demande un changement de politique de la 08c (ou l'emprunt de l'étiquette `prefetch-deb`, qui revient au même) : un accord de politique de plus |
 
 ### B. Où ranger les produits bookworm ?
 
 | Option | Comment | Prix |
 |---|---|---|
-| **B1 : mêmes dépôts, par digest** | `builds/sample-app-deb`, `builds/fermetures/sample-app-deb`, `signes/…`, scans et VSA en référents, distingués par digest et étiquette | rien à changer dans la 09 ni dans la 20. Mais la 20 (`recalcul.py`, ligne 41) compte un seul produit `sample-app-deb`, où les deux suites se mêlent. Les attendus de `releve-zot.sh` (lignes 32 à 34) bougent. Le scan demande un CronJob de plus ou une cible de plus |
-| **B2 : nouveaux dépôts** (`sample-app-deb12`) | produits séparés de bout en bout | un produit distinct dans les KPI, mais la 20 et la 09 ne le voient pas sans additif (`recalcul.py`, ligne 41 ; `o5-signes.py`, lignes 46 à 49), deux briques closes. La fermeture reste sous le préfixe `builds/fermetures/`, que la porte reconnaît |
+| **B1 : mêmes dépôts, par digest** | `builds/sample-app-deb`, `builds/fermetures/sample-app-deb`, `signes/…`, scans et VSA en référents, distingués par digest et étiquette | le deb bookworm entre **aussitôt** dans les KPI et dans Grafana. Mais le seuil de la 20 passe en **écart** : 5 sujets au lieu de 4 (`recalcul.py`, lignes 56 et 331), jusqu'à un additif d'une ligne dans une brique close. Les taux par sujet changent de dénominateur (un deb sans VSA ni rejeu les fait baisser). Dans Grafana, la suite ne se lit que par digest ou étiquette. Aucune des deux alertes déployées n'est concernée par un sujet bien signé (lu, non mesuré). Le scan demande un CronJob de plus ou une cible de plus |
+| **B2 : nouveaux dépôts** (`sample-app-deb12`) | produits séparés de bout en bout | ni écart ni changement de taux, mais le produit est **invisible** : hors des KPI et des tableaux de Grafana (liste fixée dans `recalcul.py`, `kpi.service` et `exportateur-zot.sh`), classé « autre » par `releve-zot.sh`, absent de `o5-signes.py` (lignes 46 à 49) de la 09. Le rendre visible demande des additifs dans deux briques closes et un changement de configuration sur `sc-stockage` (`kpi.service`). La fermeture reste sous le préfixe `builds/fermetures/`, que la porte reconnaît |
 
-Les recommandations seront écrites au moment de poser l'envoi, après la relecture du conseiller.
+### Recommandations de la session
+
+- **A1**, parce qu'il ne demande ni requête externe, ni pod en réseau, ni changement de politique de la 08c. Les deux critères d'égalité attrapent aussi les paquets en trop. A2 donnerait des listes exactes, mais au prix d'un accord de politique sur la 08c.
+- **B1**, parce que le deb bookworm entre aussitôt dans les KPI et dans Grafana (exigence d'audit), et que l'écart du seuil se voit au lieu de se taire. Son prix est un additif d'une ligne dans la 20 (4 sujets attendus deviennent 5), à prédire avec la baisse des taux. B2 laisserait le produit hors de Grafana tant que deux briques closes et `kpi.service` ne sont pas retouchés.
 
 ## Limites et points ouverts
 
 - **`-security` et `-updates` de bookworm non lus** : la variante ne prend que `main` au 05/11.
-- **Doc 04** : aucun verdict pour bookworm, aujourd'hui `oldstable`, dont la durée du support n'est pas lue, ni pour nodejs 18. Que le point 2 demande un verdict pour la distribution elle-même reste à dire avec le propriétaire, avant le premier build.
+- **Doc 04** : aucun verdict pour bookworm, aujourd'hui `oldstable`, dont la durée du support n'est pas lue, ni pour nodejs 18. Que le point 2 demande un verdict pour la distribution elle-même reste à dire avec le propriétaire, **avant T** : T signe et écrit dans Zot avant tout build.
+- **Pose Q** : `taches.yml` listera des bundles que le rejeu de zéro ne sait pas republier. Effet non lu, à lire avant Q.
 - **Rejeu de zéro et rejeu indépendant (10)** : ils ne connaissent que trixie. La variante en reste d'abord hors ; étendre l'un ou l'autre est une décision à part.
 - **Additif à l'ADR 0002**, qui ne couvre ni Debian ni Ubuntu (cadrage) : à écrire avant la pose.
 - **Dossiers gardés** : `~/.cache/supply-chain-poc/16/d12` (index de bookworm) sert à A1 ; il reste gardé jusqu'au jalon L, puis sera effacé. `16/j2/d12-gnupg` aussi.
+
+## Note de relecture
+
+Le conseiller a relu ce dessin après `8989169b`. Retouches faites ensuite, **non relues** : table B refaite après lecture de la 20 (l'option B1 crée un écart de seuil, B2 rend le produit invisible) ; A2 soumis à un changement de politique de la 08c ; jalon L scindé en L1 et L2 ; `/usr` fusionné ; étiquette `16-d12` ; noms des pipelines ; workspace `entrees` gardé ; verrou sous-ensemble ; citations de la 09 et de la 07a corrigées ; question du doc 04 placée avant T ; effet de Q sur le rejeu de zéro.
