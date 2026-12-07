@@ -627,3 +627,25 @@ Paquets de banc fabriqués, servis par le registre de banc. Chaque canari est un
 Encore N après cette mesure : un verrou `lockfileVersion` 2, et un vrai projet à espaces de travail dont toutes les
 entrées viennent du registre. Le seul cas réel à espaces de travail est refusé (entrées git), et le support repose sur un
 verrou écrit à la main (NB-S).
+
+## Mesures NB-RH, NB-U, NB-L et NB-I (2026-12-07T15:54:40Z à 15:55:21Z, `banc/npm_reglages.sh` sur `f90c1b83`, journal `resultats/npm-reglages-1.txt`)
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| NB-RH0 | `acorn` demandé à `registry.yarnpkg.com` | **conforme** : `GET 200 https://registry.yarnpkg.com/acorn/…`, une connexion hors de la boucle, 594 demandes au banc |
+| NB-RH | tout sous `/prefixe/`, rien hors de la boucle | **conforme** : 595 demandes, toutes sous `/prefixe/`, `acorn` compris ; aucune connexion hors de la boucle |
+| NB-U0 | l'URL hors registre est jointe directement (n° 2) | **conforme** : `acorn` au n° 2, code 0 |
+| NB-U | redirigée vers le n° 1 sous `/prefixe/autre/…`, 404, code non nul | **mécanisme conforme, issue non conforme par défaut du banc** : la demande part bien au n° 1 sous `/prefixe/autre/acorn-8.15.0.tgz`. Mais le banc avait recopié l'archive sous `reg/autre/`, pour que le n° 2 puisse la servir, et le n° 1 la sert donc aussi (200, code 0). Avec `always`, une URL hors registre est bien envoyée au registre |
+| NB-L | sans la clé : `ERESOLVE` ; avec `--legacy-peer-deps` : code 0 | **conforme** : verrou de 6 entrées ; sans la clé, code 1, `ERESOLVE` ; avec, code 0 et 6 archives |
+| NB-I | `NODE_ENV=production` sans `--include` : moins de 563 | **conforme** : 44 archives (51 demandes) |
+| NB-I2 | avec `--include=dev --include=optional --include=peer` : 563 | **conforme** : 563 |
+
+**Ce qui en découle** :
+- **Sous mandataire**, `--replace-registry-host=always` garde le comportement validé : les entrées des autres hôtes de
+  registre passent par le mandataire. Ce réglage n'est sûr que si les entrées https hors registre sont refusées avant npm,
+  ce que DN1 prévoit déjà. Sans mandataire, le réglage par défaut suffit, car chaque hôte de registre est joint
+  directement, comme aujourd'hui.
+- **DN3** : « ignorer le `.npmrc` du projet » ferait refuser, en `ERESOLVE`, un projet dont le verrou dépend de
+  `legacy-peer-deps=true`, alors qu'il passe aujourd'hui. Une troisième voie existe : closure lit dans le `.npmrc` du projet
+  une courte liste de clés qui n'exécutent rien, et les passe en ligne de commande.
+- **`--include=dev --include=optional --include=peer`** sera fixé, quel que soit `NODE_ENV`.

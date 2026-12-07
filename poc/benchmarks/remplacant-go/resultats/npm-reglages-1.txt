@@ -1,0 +1,13 @@
+début 2026-12-07T15:54:40Z
+584 archives au registre de banc
+RH0 : code 0 ; n° 1 : 594 demandes, 594 sous /prefixe/, 0 en 404 ; n° 2 : 0 ; hors boucle : 1 ; acorn : http fetch GET 200 https://registry.yarnpkg.com/acorn/-/acorn-8.15.0.tgz  ; archives au cache : 563 ; 
+RH : code 0 ; n° 1 : 595 demandes, 595 sous /prefixe/, 0 en 404 ; n° 2 : 0 ; hors boucle : 0 ; acorn : http fetch GET 200 https://N1/prefixe/acorn/-/acorn-8.15.0.tgz  ; archives au cache : 563 ; 
+U0 : code 0 ; n° 1 : 594 demandes, 594 sous /prefixe/, 0 en 404 ; n° 2 : 1 ; hors boucle : 0 ; acorn : http fetch GET 200 https://N2/autre/acorn-8.15.0.tgz  ; archives au cache : 563 ; 
+U : code 0 ; n° 1 : 595 demandes, 595 sous /prefixe/, 0 en 404 ; n° 2 : 0 ; hors boucle : 0 ; acorn : http fetch GET 200 https://N1/prefixe/autre/acorn-8.15.0.tgz  ; archives au cache : 563 ; 
+I : code 0 ; n° 1 : 51 demandes, 51 sous /prefixe/, 0 en 404 ; n° 2 : 0 ; hors boucle : 0 ; acorn :  ; archives au cache : 44 ; 
+I2 : code 0 ; n° 1 : 595 demandes, 595 sous /prefixe/, 0 en 404 ; n° 2 : 0 ; hors boucle : 0 ; acorn : http fetch GET 200 https://N1/prefixe/acorn/-/acorn-8.15.0.tgz  ; archives au cache : 563 ; 
+== NB-L (vrai registre)
+verrou écrit : code 0 ; entrées 6
+L sans : code 1 ; npm error code ERESOLVE ; archives au cache : 1
+L avec : code 0 ;  ; archives au cache : 6
+fin 2026-12-07T15:55:21Z
