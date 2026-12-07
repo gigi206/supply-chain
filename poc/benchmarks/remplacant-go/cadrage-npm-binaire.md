@@ -741,3 +741,34 @@ verrou écrit à la main (NB-S).
 1. les vrais cas npm-chalk, npm-fecha et npm-positif, avec les archives git locales et les entrées https par npm ;
 2. une entrée https sans `integrity` ;
 3. puis la conception du code, les changements du banc et les prédictions du rejeu.
+
+## Exigence du propriétaire : mandataires par langage (relevé `date -u` : 2026-12-07T16:44:38Z)
+
+- **Demande** : « il faudra aussi gérer dans notre outil de pouvoir mettre (comme hermeto) des proxy pour les langages.
+  Exemples : HERMETO_NPM__PROXY_URL, HERMETO_GO_MOD__PROXY_URL ».
+- **État lu** : c'est déjà en vigueur depuis le 04/12 (décisions « Les honorer » puis « Oui, le mandataire » ; phases 1 et 2,
+  [verdicts-mandataire.md](verdicts-mandataire.md) et [verdicts-mandataire-2.md](verdicts-mandataire-2.md)), dans la façade
+  Hermeto (`closure hermeto …`, ou le binaire nommé `hermeto`) :
+  - `HERMETO_<TYPE>__PROXY_URL` et `<type>.proxy_url` de `--config-file`, la variable l'emportant sur le fichier, comme chez
+    Hermeto (`fermeture/internal/hermeto/config.go`:26-36 et 132-171) ;
+  - pour les sept types qui ont un mandataire chez Hermeto : gomod, npm, pnpm, yarn 2+, pip, cargo et bundler
+    (`hermeto/proxy.go`:24-32). yarn 1 n'en a pas, comme chez Hermeto ;
+  - https seul, sans identifiants dans l'URL. `PROXY_LOGIN` et `PROXY_PASSWORD` sont refusés, car konflux-build-cli ne les
+    envoie jamais ;
+  - aucun repli sur le registre : une demande vers un hôte de registre part au mandataire, et nulle part ailleurs.
+- **Nom de la variable Go** : chez Hermeto, la section s'appelle `gomod`, donc la variable est `HERMETO_GOMOD__PROXY_URL`.
+  Mesure faite à 16:44:31Z sur closure construit depuis `d0e20f08` (source sans `go.mod`, arrêt avant tout réseau) :
+  - avec `HERMETO_GO_MOD__PROXY_URL` : `WARNING HERMETO_GO_MOD__PROXY_URL: unknown package manager, ignored (as Hermeto)`,
+    et aucun mandataire n'est utilisé ;
+  - avec `HERMETO_GOMOD__PROXY_URL` : `INFO registry proxy for gomod (gomod): https://nexus.example.org/repository/go-proxy/`.
+
+  Hermeto 0.64.0 ignore une variable de gestionnaire inconnu (mesuré le 04/12 sur `HERMETO_NOPE__PROXY_URL`).
+  `GO_MOD` suit la même règle chez closure. Le même comportement chez Hermeto n'est pas mesuré pour ce nom (N).
+- **Pour ce chapitre** : le vrai npm garde le mandataire du type npm (`--registry`, décision « Réseau » de 16:05:44Z). Le
+  témoin de banc `konflux_mandataire.sh` (cas npm) reste à tenir au rejeu (NB-X). Le mandataire n'est donc pas perdu
+  quand npm télécharge à la place de closure, comme pour gomod (`GOPROXY`) et yarn 2+ (`npmRegistryServer`).
+- **Ce qui n'est pas couvert aujourd'hui** (lu, non tranché) :
+  - la ligne de commande propre `closure fetch`, hors façade, n'a aucune option de mandataire. Elle joint les registres par
+    défaut (`cmd/closure/fetch.go`:67-100) ;
+  - les identifiants de mandataire ;
+  - les types sans mandataire chez Hermeto.
