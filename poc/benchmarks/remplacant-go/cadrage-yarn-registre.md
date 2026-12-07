@@ -284,3 +284,37 @@ sur `127.0.0.1`, avec une autorité de banc créée pour l'occasion, et sert le 
 | YR-E1 | `enableHardenedMode: true` dans le projet, vrai registre : yarn demande aussi les métadonnées des paquets (`/<nom>`), et l'install passe. Sur le registre de banc, qui ne sert que des archives, elle échoue |
 | YR-E2 | `supportedArchitectures` élargi à `darwin` : yarn met en cache plus de zips conditionnels que 3 |
 | YR-E3 | `packageExtensions` qui ajoute une dépendance : refus sous `--immutable` (le verrou devrait changer, YN0028) |
+
+## Mesures YR-A à YR-E (2026-12-07T11:22:15Z à 11:25:08Z, `banc/yarn_registre.sh` sur `a8ec7167`, journal `resultats/yarn-registre-1.txt`)
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| YR-A0 | échec de certificat, aucun zip | conforme : code 1, « RequestError: unable to verify the first certificate », 0 zip |
+| YR-A1 | `httpsCaFilePath` : code 0, 622 zips | conforme |
+| YR-A2 | `NODE_EXTRA_CA_CERTS` : code 0 | conforme, 622 zips |
+| YR-A3 | `NODE_USE_SYSTEM_CA=1` avec `SSL_CERT_FILE` : code 0 (peu sûr) | conforme, 622 zips. Le registre de banc a servi 1 857 archives sur A1 à A3, soit 3 × 619, sans aucun refus |
+| YR-B | seul nom résolu `registry.yarnpkg.com`, connexions sur le port 443 de ses adresses, rien de corepack, 622 zips égaux à Hermeto | conforme, voir ci-dessous |
+| YR-C | redirection 302 hors du préfixe : yarn la suit | conforme : code 0, 622 zips, une 302, et le second registre a servi `react-icons` |
+| YR-D1 | archive altérée avec somme : YN0018 | conforme : code 1, YN0018 sur `react-icons@npm:5.7.0`, 621 zips laissés dans le dossier global de la mesure |
+| YR-D2 | archive conditionnelle altérée : yarn l'accepte, et la comparaison verrait l'écart | conforme : code 0, 622 zips ; face au zip de Hermeto, mêmes chemins, et un seul contenu différent, `node_modules/lightningcss-linux-x64-gnu/LICENSE` (le fichier altéré) |
+| YR-E1 | `enableHardenedMode` : demande des métadonnées ; échec sur le banc, succès sur le vrai registre | conforme : sur le banc, code 1 (YN0035 « Package not found ») après 46 demandes hors archives (`/chart.js`…) ; sur le vrai registre, code 0, 622 zips, seul nom `registry.yarnpkg.com`. Les chemins demandés au vrai registre ne sont pas visibles (TLS) |
+| YR-E2 | `supportedArchitectures` élargi : plus de 3 zips conditionnels | conforme : 632 zips, dont 12 de plateforme |
+| YR-E3 | `packageExtensions` : YN0028 | conforme : code 1, YN0028 (`+"left-pad@npm:1.3.0"`), 0 zip |
+
+**Détail de YR-B** (trace `connect,sendto,sendmmsg,execve`) :
+- **Nom** : le seul nom demandé au résolveur est `registry.yarnpkg.com`. Les envois DNS vont à `127.0.0.53:53` (32).
+- **Connexions sur le port 443** : 6 en IPv4 et 32 en IPv6. Toutes vont à des adresses que `getent ahosts registry.yarnpkg.com`
+  rend (relu à 11:25:25Z) : `104.16.0-11.34` et `2606:4700::6810:22` à `b22`.
+- **Connexions sur le port 0** : 384 en IPv4 et 384 en IPv6, vers les mêmes adresses. Ce sont sans doute les sondes de tri
+  d'adresses de `getaddrinfo`, qui n'envoient rien. Le type de socket n'a pas été tracé : c'est une interprétation.
+- **Socket local** : deux connexions à `/var/run/nscd/socket`.
+- **Exécutions** : 3, toutes de corepack, du lanceur yarn et de node. Aucune pour un paquet.
+- **Zips** : les 622 sont égaux à ceux de Hermeto, noms et octets. Cela confirme sur la mesure ce que la section 1 déduisait.
+
+**Conséquences pour la conception** :
+- Les trois voies d'autorité marchent avec yarn 4.18.0 et node 22.22.0.
+- YR-C confirme l'écart à nommer : yarn suit une redirection hors du préfixe du registre ou du mandataire, comme go (GM36).
+- YR-D2 montre que, sans la comparaison de DY2, une liaison native altérée entrerait sans bruit. La comparaison la voit, sur
+  le zip fait par yarn lui-même.
+- `enableHardenedMode` et `supportedArchitectures`, admis par la liste blanche, changent ce que yarn demande ou met en cache.
+  `packageExtensions` est arrêté par `--immutable`.
