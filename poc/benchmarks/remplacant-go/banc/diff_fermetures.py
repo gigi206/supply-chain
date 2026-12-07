@@ -14,6 +14,11 @@ Depuis le passage du code en anglais : les sorties de l'oracle sont traduites pa
 réécrites comme json.dumps ; closure.json de l'outil est comparé octet pour octet à fermeture.json ainsi traduit, la liste des refus
 retriée par la même règle (repr de {'purl', 'reason'}). Chemins de deps/ : fichiers/ devient files/. Réglages : clés traduites.
 
+Chapitre gomod par le vrai go (cadrage-gomod-binaire.md, « go décide », voie médiane, 06-07/12/2026) : go-oras et go-yq ne sont
+plus comparés à l'oracle mais à la sortie de Hermeto 0.64.0 (<cas>/hermeto) : noms et octets des .zip, .mod et .info de
+gomod/pkg/mod/cache/download, code 0 et aucun refus. Les cas vendor/ gardent la comparaison à l'oracle (go ne fait que nourrir la
+comparaison de vendor/). Le cache donné n'est plus lu pour gomod : go télécharge (PATH de l'appelant).
+
 Usage : python3 -I diff_fermetures.py <binaire closure> <dossier de travail> <journal> [famille ou cas …]
 """
 import hashlib
@@ -43,7 +48,10 @@ def cas():
                    ("cargo-ripgrep", [{"type": "cargo"}]), ("cargo-fd", [{"type": "cargo"}]), ("go-oras", [{"type": "gomod"}]),
                    ("go-yq", [{"type": "gomod"}]), ("yarn-traefik", [{"type": "yarn", "path": "webui"}])]:
         c = REEL / nom
-        r.append(("reel", nom, c / "src", [{"path": ".", **x} for x in p], {"cache": c / "nous", "complement": c / "complement.json"}))
+        o = {"cache": c / "nous", "complement": c / "complement.json"}
+        if nom.startswith("go-"):
+            o["reference"] = c / "hermeto/deps/gomod/pkg/mod/cache/download"
+        r.append(("reel", nom, c / "src", [{"path": ".", **x} for x in p], o))
     for nom in ("arturo", "gemspec", "kamal", "propshaft"):
         c = REEL / "ruby" / nom
         r.append(("ruby", nom, c / "src", [{"type": "bundler"}], {"cache": c / "nous"}))
@@ -177,6 +185,22 @@ def lancer(cote, binaire, src, sortie, paquets, cache, o):
     return p.returncode, time.time() - t, sortie_txt[0][:200] if sortie_txt else ""
 
 
+def face_a_hermeto(gc, ref, code):
+    """gomod par le vrai go : la sortie de closure face à celle de Hermeto (noms et octets des .zip, .mod et .info)."""
+    a, b = gc / "deps/gomod/pkg/mod/cache/download", pathlib.Path(ref)
+    refus = len(json.loads((gc / "closure.json").read_text())["refused"]) if (gc / "closure.json").exists() else -1
+    hors = [p for p in deps(gc) if not p.startswith("deps/gomod/pkg/mod/cache/download/")]
+    ok, parts = code == 0 and refus == 0 and not hors, []
+    for ext in ("zip", "mod", "info"):
+        x = {p.relative_to(a).as_posix() for p in a.rglob("*." + ext)} if a.is_dir() else set()
+        y = {p.relative_to(b).as_posix() for p in b.rglob("*." + ext) if not p.relative_to(b).as_posix().startswith("sumdb/")}
+        eg = x == y and all((a / n).read_bytes() == (b / n).read_bytes() for n in x)
+        ok &= eg
+        parts.append(f".{ext} {len(x)} ({'mêmes noms et octets' if eg else f'ÉCART : Hermeto {len(y)}'})")
+    return ok, (f"  référence Hermeto (go décide, voie médiane) : {', '.join(parts)} ; refus {refus} ; fichiers hors de gomod/ {len(hors)}"
+                + ("" if ok else " ; ÉCART"))
+
+
 if __name__ == "__main__":
     binaire, travail, journal = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3])
     choisis = set(sys.argv[4:])
@@ -203,6 +227,13 @@ if __name__ == "__main__":
             cache_de_sortie(oc, c)
         rg = lancer("go", binaire, src, gc, paquets, c, o)
         r = [f"== {famille}/{nom} : oracle code {ro[0]} en {ro[1]:.1f} s ({ro[2]}) ; go code {rg[0]} en {rg[1]:.1f} s ({rg[2]})"]
+        if o.get("reference"):
+            ok, ligne = face_a_hermeto(gc, o["reference"], rg[0])
+            r.append(ligne)
+            bilan.append((f"{famille}/{nom}", ok))
+            lignes += r
+            print("\n".join(r), flush=True)
+            continue
         ok = ro[0] == rg[0]
         if not ok:
             r.append("  ÉCART code de sortie")

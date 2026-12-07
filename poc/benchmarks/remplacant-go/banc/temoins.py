@@ -4,6 +4,11 @@ les sources ; fermer.py (oracle_cache.py) et « closure fetch --cache » doivent
 
 Comparé, pour chaque témoin : code de sortie ; PURL refusées (fermeture.json de l'oracle, closure.json de l'outil) ; présence sous deps/ d'un fichier au sha256 altéré.
 
+Chapitre gomod par le vrai go (cadrage-gomod-binaire.md, B4 ; décision « B » du 07/12/2026 : le cache n'est plus lu pour gomod) :
+les trois témoins gomod servis par le cache ne visent plus closure. Attendu pour eux : l'oracle refuse, closure ne refuse rien (go
+télécharge les vrais fichiers), aucun fichier altéré sous deps/. Témoin « go.sum modifié dans les sources » : les deux refusent, et
+le refus de closure nomme le module (nom@version) refusé par l'oracle. Les témoins propres à closure sont dans gomod_temoins.sh.
+
 Usage : python3 -I temoins.py <binaire closure> <sources de sample-app> <fermeture saine> <dossier de travail> <journal>
 """
 import hashlib
@@ -69,8 +74,9 @@ def lancer(binaire, cache, src, sortie, cote):
         cmd = [str(binaire), "fetch", str(src), str(sortie), json.dumps(PAQUETS), "--cache", str(cache)]
     p = subprocess.run(cmd, capture_output=True, text=True)
     refus = lire_journal(sortie)[1]
+    raisons = [x["reason"] for x in json.loads((sortie / "closure.json").read_text())["refused"]] if (sortie / "closure.json").exists() else []
     shas = {sha(f.read_bytes()) for f in (sortie / "deps").rglob("*") if f.is_file()} if (sortie / "deps").exists() else set()
-    return p.returncode, refus, shas, (p.stderr.strip() or p.stdout.strip()).splitlines()[-1:] if (p.stderr.strip() or p.stdout.strip()) else []
+    return p.returncode, refus, shas, (p.stderr.strip() or p.stdout.strip()).splitlines()[-1:] if (p.stderr.strip() or p.stdout.strip()) else [], raisons
 
 
 if __name__ == "__main__":
@@ -128,16 +134,21 @@ if __name__ == "__main__":
     temoin("go-sum-modifie-dans-les-sources", alterer_src=go_sum)
     temoin("integrite-npm-modifiee-dans-le-verrou", alterer_src=integrite)
 
+    CACHE_GO = {"zip-go-octet-change", "zip-go-valide-mais-modifie", "go-mod-modifie"}
     lignes, ok_tous = [], True
     for nom, cache, src, alteres in temoins:
         ro = lancer(binaire, cache, src, travail / f"oracle-{nom}", "oracle")
         rg = lancer(binaire, cache, src, travail / f"go-{nom}", "go")
-        meme = ro[0] == rg[0] and ro[1] == rg[1]
         propre = not (alteres & ro[2]) and not (alteres & rg[2])
-        refuse = ro[0] != 0 and rg[0] != 0
-        ok = meme and propre and refuse
+        if nom in CACHE_GO:  # gomod ne lit plus le cache : seul l'oracle refuse
+            ok = ro[0] != 0 and rg[0] == 0 and rg[1] == [] and propre
+        elif nom == "go-sum-modifie-dans-les-sources":  # go refuse ; le refus de closure nomme le module de l'oracle
+            noms = [urllib.parse.unquote(x.split("?")[0].removeprefix("pkg:golang/")) for x in ro[1]]
+            ok = ro[0] != 0 and rg[0] != 0 and bool(noms) and all(any(n in r for r in rg[4]) for n in noms) and propre
+        else:
+            ok = ro[0] == rg[0] and ro[1] == rg[1] and propre and ro[0] != 0 and rg[0] != 0
         ok_tous &= ok
-        lignes.append(f"{'OK' if ok else 'KO'} {nom} : oracle code {ro[0]} refus {ro[1]} {ro[3]} ; go code {rg[0]} refus {rg[1]} {rg[3]} ; "
+        lignes.append(f"{'OK' if ok else 'KO'} {nom} : oracle code {ro[0]} refus {ro[1]} {ro[3]} ; go code {rg[0]} refus {rg[1]} {[r[:150] for r in rg[4]]} ; "
                       f"fichier altéré sous deps/ : oracle {bool(alteres & ro[2])}, go {bool(alteres & rg[2])}")
         print(lignes[-1], flush=True)
     lignes.append(f"bilan : {'tous tenus' if ok_tous else 'au moins un témoin non tenu'}")

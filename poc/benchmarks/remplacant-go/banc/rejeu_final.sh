@@ -12,8 +12,12 @@ R=$HOME/.cache/supply-chain-argo-l3/remplacant-go
 D=$R/rejeu-$(date -u +%Y%m%dT%H%M%SZ)
 GO=$HOME/.local/share/mise/installs/go/1.24.7/bin/go
 SPDX_LISTE=$R/spdx-license-list.json
+# gomod par le vrai go (cadrage-gomod-binaire.md, B1) : closure prend le go du PATH ; go 1.27.3 de outils:go-1.27 (chains demande 1.27.3)
+GO_FERMETURE=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/bin
+export PATH="$GO_FERMETURE:$PATH"
 mkdir -p "$D/bin"
 echo "début $(date -u +%FT%TZ) ; commit $(git rev-parse --short HEAD) ; dossier $D"
+echo "go de closure (gomod) : $(command -v go) ; $(go version)"
 (cd "$M" && CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o "$D/bin/closure" ./cmd/closure \
   && for p in yaml toml ini xz; do CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" build -buildvcs=false -o "$D/bin/probe-$p" ./bench/probe-$p; done \
   && CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" test ./... 2>&1 | grep -c '^ok' | sed 's/^/tests go : paquets ok /')
@@ -27,6 +31,8 @@ python3 -I "$BANC/diff_ini.py" "$D/bin/probe-ini" | tail -1
 python3 -I "$BANC/diff_fermetures.py" "$B" "$D/f" "$D/fermetures.txt" | tail -1
 python3 -I "$BANC/temoins.py" "$B" "$W/poc/sample-app" "$R/e2e-1/sortie" "$D/temoins" "$D/temoins.txt" | tail -1
 python3 -I "$BANC/temoins_suite.py" "$B" "$W/poc/sample-app" "$D/temoins-suite" "$D/temoins-suite.txt" | tail -1
+# gomod : témoins des contrôles propres à closure après go (go de banc qui altère), binaire absent ou faux, exécutions
+bash "$BANC/gomod_temoins.sh" "$B" "$D/gomod-temoins" > "$D/gomod-temoins.txt" 2>&1; echo "témoins gomod de closure : $(grep -c '^OK' "$D/gomod-temoins.txt") OK, $(grep -c '^KO' "$D/gomod-temoins.txt") KO ; $(grep 'sources intactes' "$D/gomod-temoins.txt")"
 # sample-app hors réseau
 E=$D/e2e; mkdir -p "$E/maison"
 rsync -a --exclude node_modules --exclude dist --exclude /sample-app "$W/poc/sample-app/" "$E/src/"

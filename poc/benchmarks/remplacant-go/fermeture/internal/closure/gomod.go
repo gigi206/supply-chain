@@ -87,8 +87,10 @@ func unescapePath(s string) (string, bool) {
 
 // controlGoCache controls the cache/download directory written by go against the sums read before go. It returns the files to
 // write (zip, mod, info), or the refusals: (PURL, reason) of the modules at fault. list, .lock and .ziphash files are left out
-// (owner's decision "voie médiane", 06/12/2026); a sumdb/ directory, or any other path, refuses.
-func controlGoCache(dl string, sums goSums, mainPurl string) ([]goFile, []RefusalPurl, error) {
+// (owner's decision "voie médiane", 06/12/2026); a sumdb/ directory, or any other path, refuses. For a vendored package (lenient:
+// nothing of it is written, its archives only feed the vendor/ comparison), a file without a line in the sums is left out
+// instead of refused, as the oracle compares only the modules go.sum verifies, and the .info files are not looked at.
+func controlGoCache(dl string, sums goSums, mainPurl string, lenient bool) ([]goFile, []RefusalPurl, error) {
 	var files []goFile
 	var refusals []RefusalPurl
 	refuse := func(mv lockfiles.ModVer, f string, a ...any) {
@@ -153,7 +155,11 @@ func controlGoCache(dl string, sums goSums, mainPurl string) ([]goFile, []Refusa
 		}
 		switch ext {
 		case "zip":
+			zips[mv] = true // present, whatever its control: an .info is lone only without any archive
 			h, ok := sums.zips[mv]
+			if !ok && lenient {
+				return nil
+			}
 			if !ok {
 				refuse(mv, "archive downloaded by go without a line in the sums")
 				return nil
@@ -162,9 +168,11 @@ func controlGoCache(dl string, sums goSums, mainPurl string) ([]goFile, []Refusa
 				refuse(mv, "archive: h1 digest mismatch after go")
 				return nil
 			}
-			zips[mv] = true
 		case "mod":
 			h, ok := sums.mods[mv]
+			if !ok && lenient {
+				return nil
+			}
 			if !ok {
 				refuse(mv, "go.mod downloaded by go without a line in the sums")
 				return nil
@@ -174,6 +182,9 @@ func controlGoCache(dl string, sums goSums, mainPurl string) ([]goFile, []Refusa
 				return nil
 			}
 		case "info":
+			if lenient {
+				return nil
+			}
 			var x struct{ Version *string }
 			if err := json.Unmarshal(b, &x); err != nil || x.Version == nil || *x.Version != ver {
 				refuse(mv, ".info: Version differs from %s", ver)
@@ -424,10 +435,15 @@ func runGo(goBin, proxy, src, skip, tmp string, r goRun) ([]goFile, []RefusalPur
 		return nil, nil, err
 	}
 	cp := filepath.Join(tmp, "src")
-	for _, d := range []string{cp, filepath.Join(tmp, "home")} {
+	for _, d := range []string{cp, filepath.Join(tmp, "home", ".config", "go", "telemetry")} {
 		if err := os.MkdirAll(d, 0o755); err != nil {
 			return nil, nil, err
 		}
+	}
+	// telemetry off, as `go telemetry off` writes it: otherwise go starts a detached child ("** telemetry **") that writes counters
+	// under HOME, after go has returned (measured 07/12/2026, go 1.24.7 and 1.27.3; the GOTELEMETRY variable is not read)
+	if err := os.WriteFile(filepath.Join(tmp, "home", ".config", "go", "telemetry", "mode"), []byte("off\n"), 0o644); err != nil {
+		return nil, nil, err
 	}
 	if err := copyTree(src, cp, skip); err != nil {
 		return nil, nil, err
@@ -474,7 +490,7 @@ func runGo(goBin, proxy, src, skip, tmp string, r goRun) ([]goFile, []RefusalPur
 		sort.Strings(changed)
 		return nil, []RefusalPurl{{r.mainPurl, "go changed " + strings.Join(changed, ", ")}}, nil
 	}
-	files, rs, err := controlGoCache(filepath.Join(tmp, "modcache", "cache", "download"), r.sums, r.mainPurl)
+	files, rs, err := controlGoCache(filepath.Join(tmp, "modcache", "cache", "download"), r.sums, r.mainPurl, r.vendored)
 	if err != nil || len(rs) > 0 {
 		return nil, rs, err
 	}
@@ -501,9 +517,9 @@ func (f *Closure) goDownloads(src string, packages []lockfiles.Package, o Option
 		if err != nil {
 			return nil, nil, 0, err
 		}
-		gated := false
+		gated := false // a module required by a go.mod without its archive line (the reader's refusal, as the oracle's)
 		for _, e := range l.Entries {
-			gated = gated || e.Pattern != nil
+			gated = gated || e.Source == "registry" && e.Pattern != nil
 		}
 		if gated { // refused by the reader's entries; nothing of the package is downloaded
 			for _, e := range l.Entries {

@@ -112,7 +112,7 @@ func TestControlGoCache(t *testing.T) {
 			os.WriteFile(filepath.Join(dl, esc, n), []byte("x"), 0o644)
 		}
 		c.alter(dl, &s)
-		files, rs, err := controlGoCache(dl, s, "pkg:golang/example.com/p")
+		files, rs, err := controlGoCache(dl, s, "pkg:golang/example.com/p", false)
 		if err != nil {
 			t.Fatal(c.name, err)
 		}
@@ -130,6 +130,24 @@ func TestControlGoCache(t *testing.T) {
 		if len(rs) == 0 || !strings.Contains(rs[0].Reason, c.want) {
 			t.Errorf("%s: refusals %v", c.name, rs)
 		}
+	}
+}
+
+// A vendored package (lenient): a file without a line in the sums is left out, not refused; a contradicted one still refuses.
+func TestControlGoCacheVendored(t *testing.T) {
+	esc := filepath.Join(lockfiles.EscapePath("example.com/Dep"), "@v")
+	dl := t.TempDir()
+	s := goProxyDir(t, dl)
+	files, rs, err := controlGoCache(dl, goSums{zips: map[lockfiles.ModVer]string{}, mods: map[lockfiles.ModVer]string{}}, "p", true)
+	if err != nil || len(rs) != 0 || len(files) != 0 {
+		t.Errorf("outside the sums: %d files, refusals %v, %v", len(files), rs, err)
+	}
+	p := filepath.Join(dl, esc, "v1.0.0.zip")
+	b, _ := os.ReadFile(p)
+	b[len(b)/2] ^= 1
+	os.WriteFile(p, b, 0o644)
+	if _, rs, _ := controlGoCache(dl, s, "p", true); len(rs) == 0 || !strings.Contains(rs[0].Reason, "h1 digest mismatch") {
+		t.Errorf("contradicted archive: %v", rs)
 	}
 }
 
