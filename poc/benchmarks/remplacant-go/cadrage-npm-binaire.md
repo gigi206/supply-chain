@@ -781,3 +781,62 @@ verrou écrit à la main (NB-S).
     défaut (`cmd/closure/fetch.go`:67-100) ;
   - les identifiants de mandataire ;
   - les types sans mandataire chez Hermeto.
+
+## Lectures avant les vrais cas (relevé `date -u` : 2026-12-07T16:50:01Z)
+
+- **Cas** (`~/.cache/supply-chain-argo-l3/fermetures/reel/git/`, verrous v3) :
+  - npm-chalk : chalk et is-interactive en git **sans** `integrity`, minimist et ms en https **avec** `integrity`, 7 du
+    registre, espace de travail `foo` ;
+  - npm-fecha : `fecha-4.2.0` (alias) en git **avec** `integrity`, 2 du registre ;
+  - npm-positif : is-positive deux fois (1.0.0 à la racine, 2.0.0 sous `foo/node_modules`) et npm-without-deps
+    (`integration-tests.git#npm/without-deps`, commit `b7dacdbf`), tous en git, espace de travail `foo`, rien du registre.
+- **Archives git de closure** : `nous/deps/git/<hôte>-<dépôt>-<commit>.git.tar` existent pour les 6 entrées git. Ce sont
+  des dépôts nus en tar. Le banc part d'eux, sans recloner.
+- **Hermeto** :
+  - pour une entrée git, Hermeto clone, puis met tout l'arbre de travail **avec `.git`** dans un `.tgz` sous `app/`
+    (`hermeto/core/scm.py`:305-344, appelé par `javascript/js_utils.py`:158 et `npm/resolver.py`:103). `tarfile` y garde
+    les dates des fichiers, donc ses octets changent d'une fois à l'autre ;
+  - une entrée https **sans** `integrity` est refusée (`MissingChecksum`, `npm/resolver.py`:121).
+- **closure aujourd'hui, entrée https sans `integrity`** : le lecteur l'admet (`lockfiles/npm.go`:214-221). Le cœur la
+  refuse ensuite (« no strong digest verified (none) », `digest.go`:135-140), sauf si un complément revu lui donne une
+  empreinte, par son adresse (`closure.go`:193-205). `closure propose` n'en propose pas pour une entrée npm à URL
+  (« no known registry for this entry », `propose.go`:92-94). Le complément est donc écrit à la main.
+
+### Recette d'empaquetage fixée pour le banc (étape nouvelle)
+
+Pour une entrée git :
+1. le tar du dépôt nu est déballé dans un dossier jetable ;
+2. puis : `git -c core.hooksPath=/dev/null --git-dir=<nu> archive --format=tar --prefix=package/ <commit> | gzip -n -9`,
+   avec `env -i`, un `HOME` neuf, `GIT_CONFIG_NOSYSTEM=1` et `/usr/bin/git`.
+
+Ce que ça implique :
+- ni `.git` ni les sous-modules dans l'archive ;
+- les dates sont celles du commit, et `gzip -n` n'écrit ni nom ni date. Les octets doivent donc être stables d'une fois à
+  l'autre (mesuré : deux empaquetages par entrée) ;
+- `git archive` applique `export-ignore` et `export-subst` du `.gitattributes` **de l'arbre**. Le banc compte les entrées
+  qui en ont un ;
+- le code fera son propre tar en Go : ses octets différeront de ceux du banc. Le banc mesure que npm accepte la forme,
+  pas des octets à reproduire.
+
+## Prédictions NB-V, NB-VM et NB-VW (`banc/npm_vrais.sh`, écrites à 2026-12-07T16:50:01Z, avant lancement)
+
+Réglages de (a'), plus `--legacy-peer-deps` (DN3). La copie suit le modèle « Archives locales » :
+- `package.json` sans `scripts`, racine et espaces de travail ;
+- chaque entrée git en `file://<archive>`, son `integrity` retirée ;
+- sa spec vidée (`""`) dans les `package.json` et dans les dépendances du verrou (racine et espaces de travail) ;
+- les entrées https restent telles quelles.
+
+| Mesure | Ce qui est fait | Prédiction |
+|---|---|---|
+| NB-V0 | empaquetage des 6 entrées git, deux fois | les 2 archives de chaque entrée sont égales octet pour octet. Chaque archive a un `package/package.json` dont le nom et la version sont ceux du verrou |
+| NB-V (chalk, fecha, positif) | `npm ci` sur la copie, vrai registre, sous `strace -f -e trace=connect,execve` | code 0 pour les trois. Aucune exécution de `git` ni de `sh`. `node_modules` a chaque entrée du verrou, et sa version est celle du verrou (les deux is-positive à leur chemin) |
+| NB-V, hôtes | journal de npm et connexions | fecha : `registry.npmjs.org` seul. chalk : `registry.npmjs.org` et `github.com` (puis `codeload.github.com` par redirection). positif : aucune connexion 443 |
+| NB-V, union | entrées du verrou retrouvées au cache par `integrity` (nouveau lecteur `banc/npm_vrais_lire.py`) | chaque entrée du registre et chaque entrée https (minimist, ms) y est. Les octets sont égaux à `nous/deps/npm` et `nous/deps/npm-url`. Les entrées git sont hors de la règle d'union (archives de closure) |
+| NB-VM | chalk avec `--registry` sur le registre de banc (préfixe `/prefixe/`), sous strace | code 0. Les entrées du registre passent par le banc. minimist et ms partent directement vers GitHub (écart nommé « npm les télécharge »). Les `file://` sont lus sans erreur |
+| NB-VW | une copie de npm-fecha dont l'entrée git est remplacée par une entrée https sans `integrity`, l'archive de NB-V0 servie par un second serveur de banc (autre port, hors registre) ; puis la même avec `integrity` en `sha256-…` juste (VW-sri) et fausse (VW-faux) | VW-faux : `EINTEGRITY`. VW-sri : code 0, archive au cache sous cette empreinte. Sans `integrity` : N. Deux issues possibles : npm l'installe et la met au cache sous une `integrity` qu'il calcule lui-même, ou npm la refuse. Le banc relève aussi l'entrée d'`index-v5` à la clé de l'URL |
+
+**Si NB-VW montre que npm installe sans `integrity`** : le refus d'aujourd'hui doit tomber **avant** npm, comme chez
+Hermeto, sauf avec un complément. Avec un complément, closure écrirait son empreinte en `integrity` dans le verrou de la
+copie. npm la contrôlerait alors, et la règle d'union retrouverait l'archive par `integrity`. Cette voie est mesurée
+dans NB-VW, avec une `integrity` en `sha256-…` (la forme du complément) : prédiction, npm l'accepte et met l'archive au
+cache sous cette empreinte.
