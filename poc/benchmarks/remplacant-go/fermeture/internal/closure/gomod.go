@@ -434,6 +434,36 @@ func firstLines(s string, n int) string {
 	return strings.Join(r, " | ")
 }
 
+// goHome creates the disposable HOME of go under tmp, with telemetry off, as `go telemetry off` writes it: otherwise go starts a
+// detached child ("** telemetry **") that writes counters under HOME, after go has returned (measured 07/12/2026, go 1.24.7 and
+// 1.27.3; the GOTELEMETRY variable is not read).
+func goHome(tmp string) error {
+	d := filepath.Join(tmp, "home", ".config", "go", "telemetry")
+	if err := os.MkdirAll(d, 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(d, "mode"), []byte("off\n"), 0o644)
+}
+
+// goVersion runs `go version` for the log, under the environment of the download and from a disposable directory under tmp,
+// removed after: nothing is taken from the caller's directory or environment (defect found on 07/12/2026: a go.mod with a higher
+// go line in the caller's directory made go fetch another toolchain, and go wrote its telemetry under the caller's HOME). A failure
+// is returned as text, in place of the version.
+func goVersion(goBin, proxy, tmp string) string {
+	defer removeAll(tmp)
+	if err := goHome(tmp); err != nil {
+		return "go version not run: " + err.Error()
+	}
+	cmd := exec.Command(goBin, "version")
+	cmd.Dir = filepath.Join(tmp, "home")
+	cmd.Env = goEnv(goBin, proxy, tmp, "off")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return "go version failed: " + firstLines(string(out), 2) + " (" + err.Error() + ")"
+	}
+	return strings.TrimSpace(string(out))
+}
+
 // runGo runs go for one package, on a disposable copy of the sources under tmp, and controls what it wrote. It returns the
 // controlled files, or the refusals of the package (nothing of it is to be written then).
 func runGo(goBin, proxy, src, skip, tmp string, r goRun) ([]goFile, []RefusalPurl, error) {
@@ -442,14 +472,10 @@ func runGo(goBin, proxy, src, skip, tmp string, r goRun) ([]goFile, []RefusalPur
 		return nil, nil, err
 	}
 	cp := filepath.Join(tmp, "src")
-	for _, d := range []string{cp, filepath.Join(tmp, "home", ".config", "go", "telemetry")} {
-		if err := os.MkdirAll(d, 0o755); err != nil {
-			return nil, nil, err
-		}
+	if err := os.MkdirAll(cp, 0o755); err != nil {
+		return nil, nil, err
 	}
-	// telemetry off, as `go telemetry off` writes it: otherwise go starts a detached child ("** telemetry **") that writes counters
-	// under HOME, after go has returned (measured 07/12/2026, go 1.24.7 and 1.27.3; the GOTELEMETRY variable is not read)
-	if err := os.WriteFile(filepath.Join(tmp, "home", ".config", "go", "telemetry", "mode"), []byte("off\n"), 0o644); err != nil {
+	if err := goHome(tmp); err != nil {
 		return nil, nil, err
 	}
 	if err := copyTree(src, cp, skip); err != nil {
@@ -570,8 +596,8 @@ func (f *Closure) goDownloads(src string, packages []lockfiles.Package, o Option
 				continue
 			}
 			if o.Log != nil {
-				v, _ := exec.Command(goBin, "version").Output()
-				o.Log(fmt.Sprintf("gomod: go mod download by %s (%s), GOPROXY=%s", goBin, strings.TrimSpace(string(v)), o.GoProxy))
+				v := goVersion(goBin, o.GoProxy, filepath.Join(f.Output, "tmp-go", "version"))
+				o.Log(fmt.Sprintf("gomod: go mod download by %s (%s), GOPROXY=%s", goBin, v, o.GoProxy))
 			}
 		}
 		tmp := filepath.Join(f.Output, "tmp-go", fmt.Sprint(i))

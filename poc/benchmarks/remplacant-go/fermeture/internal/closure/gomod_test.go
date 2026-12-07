@@ -217,3 +217,34 @@ func TestRunGo(t *testing.T) {
 		}
 	}
 }
+
+// goVersion takes nothing from the caller (defect of 07/12/2026): launched from a directory whose go.mod asks for go 1.99, under
+// GOTOOLCHAIN and GOPROXY=off set by the caller and a fresh HOME, it gives the version of the binary, writes nothing under HOME
+// nor beside the go.mod, and removes its directory.
+func TestGoVersion(t *testing.T) {
+	goBin := filepath.Join(runtime.GOROOT(), "bin", "go") //nolint:staticcheck // the toolchain that runs the test
+	if _, err := os.Stat(goBin); err != nil {
+		t.Skip("no go binary in GOROOT")
+	}
+	dir, home := t.TempDir(), t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module high\n\ngo 1.99\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	t.Setenv("HOME", home)
+	t.Setenv("GOTOOLCHAIN", "go1.99.0")
+	t.Setenv("GOPROXY", "off")
+	tmp := filepath.Join(dir, "out", "tmp-go", "version")
+	if v := goVersion(goBin, "off", tmp); v != "go version "+runtime.Version()+" "+runtime.GOOS+"/"+runtime.GOARCH {
+		t.Errorf("version: %q", v)
+	}
+	if e, _ := os.ReadDir(home); len(e) != 0 {
+		t.Errorf("written under HOME: %v", e)
+	}
+	if e, _ := os.ReadDir(dir); len(e) != 2 {
+		t.Errorf("caller's directory: %v", e)
+	}
+	if _, err := os.Stat(tmp); err == nil {
+		t.Errorf("work directory left")
+	}
+}

@@ -731,3 +731,18 @@ sans `GOTOOLCHAIN` et avec `GOPROXY=off` chez l'appelant. Il passe si :
 | GM39 | `gomod_temoins.sh` modifié, binaire `22fe8f30…` (avant correction) : `go-sum-change` **KO** (un `go.sum` apparaît dans son dossier courant), « appelant » **KO** (version vide, un fils de télémétrie, compteurs sous le `HOME` neuf), les 8 autres lignes OK |
 | GM40 | Même banc, binaire corrigé : 10 OK sur 10. Tests unitaires : `go test ./...` passe, avec un test de `goVersion` lancé depuis un dossier à `go 1.99` |
 | GM41 | Rejeu 27, complet : toutes les lignes du rejeu 26, sauf « témoins gomod de closure : 10 OK, 0 KO ». La ligne « gomod: go mod download by … (go version go1.27.3 linux/amd64) » de l'e2e est inchangée. Aucun `go.sum` hors des dossiers du rejeu |
+
+## Mesures GM39 et GM40 (2026-12-07T10:18:55Z à 10:20:11Z, `banc/gomod_temoins.sh` modifié, journaux `gm39.txt`, `gm40.txt`)
+
+| N° | Mesure | Verdict |
+|---|---|---|
+| GM39 | Binaire `22fe8f30…` : `go-sum-change` **KO** (un `go.sum` d'une ligne dans son dossier courant) ; « appelant » **KO** : journal « (…/go ()) », et 15 entrées sous le `HOME` neuf (compteurs de télémétrie `go@go1.27.3-…count` et verrou `go/pkg/mod/cache/download/golang.org/toolchain/@v/v0.0.1-go1.99.0.linux-amd64.lock`). Pas de fils « ** telemetry ** » dans ce cas, contrairement à la prédiction : `go version` s'arrête sur l'échec du téléchargement de chaîne. Les 8 autres lignes OK | **tenue** (deux KO), avec un détail faux : les compteurs viennent sans fils |
+| GM40 | Binaire corrigé (`b5bbbb4a…`, construit par go 1.24.7 comme au rejeu) : 10 OK sur 10. « appelant » : « (go version go1.27.3 linux/amd64) », 0 fils, 0 entrée sous le `HOME` neuf, `go.mod` inchangé. `go test` passe, `TestGoVersion` compris | **tenue** |
+
+Le `go test` lancé par go 1.27.3 avec le `GOROOT` de mise (1.24.7) hérité de l'environnement échoue (« version go1.24.7 does not
+match go tool version go1.27.3 »). C'est un faux départ de la mesure, sans rapport avec closure : le rejeu construit et teste avec
+go 1.24.7.
+
+| N° | Prédiction du rejeu 27 (code corrigé) |
+|---|---|
+| GM41 | Inchangée (voir plus haut) : toutes les lignes du rejeu 26, sauf « témoins gomod de closure : 10 OK, 0 KO » |

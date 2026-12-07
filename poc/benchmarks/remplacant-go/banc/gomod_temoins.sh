@@ -2,6 +2,8 @@
 # Chapitre gomod par le vrai go : témoins des contrôles propres à closure (cadrage-gomod-binaire.md, B5 et GM32). Un « go » de banc,
 # placé seul dans le PATH donné à closure, lance le vrai go par son chemin absolu, puis altère ce qu'il a écrit ; closure doit
 # refuser, sans rien écrire sous deps/gomod. Plus deux cas de binaire : go absent du PATH, lien « go » vers un autre binaire.
+# Chaque cas est lancé depuis un dossier courant à lui, vide, qui doit le rester (défaut D4 : « go version » y tournait). Témoin
+# « appelant » (GM39) : closure lancé depuis un dossier à go.mod « go 1.99 », HOME neuf, sans GOTOOLCHAIN, GOPROXY=off.
 # Projet : sample-app (gomod seul), réseau réel (proxy.golang.org). Usage : bash gomod_temoins.sh <binaire closure> <dossier neuf>
 set -u
 B=$1; W=$2
@@ -22,14 +24,16 @@ temoin() {
 # $1 nom, $2 texte attendu, $3 PATH de closure
 verifier() {
   local n=$1 attendu=$2 d=$W/$1
-  PATH=$3 "$B" fetch "$W/src" "$d/sortie" '[{"type": "gomod"}]' > "$d.out" 2> "$d.err"; local r=$?
+  mkdir -p "$d/cwd"
+  (cd "$d/cwd" && PATH=$3 "$B" fetch "$W/src" "$d/sortie" '[{"type": "gomod"}]' > "$d.out" 2> "$d.err"); local r=$?
+  local cwd; cwd=$(find "$d/cwd" -mindepth 1 | wc -l)
   local ecrits; ecrits=$(find "$d/sortie/deps/gomod" -type f 2>/dev/null | wc -l)
   local raison; raison=$(python3 -I -c 'import json,sys; print(" | ".join(x["reason"] for x in json.load(open(sys.argv[1]))["refused"]))' "$d/sortie/closure.json" 2>/dev/null)
   local reste; reste=$(find "$d/sortie" -maxdepth 1 -name 'tmp-go' | wc -l)
-  if [ $r = 2 ] && [ "$ecrits" = 0 ] && [ "$reste" = 0 ] && grep -qF -- "$attendu" <<< "$raison"; then echo -n "OK "; else echo -n "KO "; fi
-  echo "$n : code $r ; fichiers sous deps/gomod $ecrits ; tmp-go laissé $reste ; refus : $(cut -c1-180 <<< "$raison")"
+  if [ $r = 2 ] && [ "$ecrits" = 0 ] && [ "$reste" = 0 ] && [ "$cwd" = 0 ] && grep -qF -- "$attendu" <<< "$raison"; then echo -n "OK "; else echo -n "KO "; fi
+  echo "$n : code $r ; fichiers sous deps/gomod $ecrits ; tmp-go laissé $reste ; écrits dans le dossier courant $cwd ; refus : $(cut -c1-180 <<< "$raison")"
 }
-"$GO" version
+V=$(cd "$W" && GOTOOLCHAIN=local "$GO" version); echo "$V"
 temoin zip-altere "archive: h1 digest mismatch after go" \
   "/usr/bin/python3 -I -c 'import sys; p=sys.argv[1]; b=bytearray(open(p,\"rb\").read()); b[len(b)//2]^=1; open(p,\"wb\").write(b)' \"\$D/$C.zip\""
 temoin mod-altere "digest mismatch after go" "printf '// altere\\n' >> \"\$D/$C.mod\""
@@ -46,3 +50,11 @@ PATH=$(dirname "$GO") /usr/bin/strace -f -qq -e trace=execve -o "$d.strace" "$B"
 t=$(grep -c 'telemetry \*\*' "$d.strace"); x=$(grep -oE 'execve\("[^"]*"' "$d.strace" | sed 's|.*/||; s|"$||' | sort | uniq -c | tr -s ' ' | tr '\n' ';')
 if [ $r = 0 ] && [ "$t" = 0 ]; then echo -n "OK "; else echo -n "KO "; fi
 echo "passage sain : code $r ; exécutés :$x fils « ** telemetry ** » $t ; fichiers sous deps/gomod $(find "$d/sortie/deps/gomod" -type f | wc -l)"
+# appelant : go version ne doit rien prendre du dossier courant ni de l'environnement de l'appelant (GM39, D1 à D3)
+d=$W/appelant; mkdir -p "$d/cwd" "$d/maison"; printf 'module haut\n\ngo 1.99\n' > "$d/cwd/go.mod"; cp "$d/cwd/go.mod" "$d.gomod"
+(cd "$d/cwd" && /usr/bin/strace -f -qq -e trace=execve -o "$d.strace" /usr/bin/env -u GOTOOLCHAIN HOME="$d/maison" GOPROXY=off PATH="$(dirname "$GO")" \
+  "$B" fetch "$W/src" "$d/sortie" '[{"type": "gomod"}]' > "$d.out" 2> "$d.err"); r=$?
+t=$(grep -c 'telemetry \*\*' "$d.strace"); m=$(find "$d/maison" -mindepth 1 | wc -l); c=$(find "$d/cwd" -mindepth 1 | wc -l)
+l=$(grep -o 'gomod: go mod download by [^,]*' "$d.err" | sed 's|by [^ ]*/|by …/|')
+if [ $r = 0 ] && [ "$t" = 0 ] && [ "$m" = 0 ] && [ "$c" = 1 ] && cmp -s "$d.gomod" "$d/cwd/go.mod" && grep -qF "($V)" <<< "$l"; then echo -n "OK "; else echo -n "KO "; fi
+echo "appelant : code $r ; journal « $l » ; fils « ** telemetry ** » $t ; écrits sous le HOME neuf $m ; dossier courant $c fichier(s), go.mod $(cmp -s "$d.gomod" "$d/cwd/go.mod" && echo inchangé || echo CHANGÉ)"
