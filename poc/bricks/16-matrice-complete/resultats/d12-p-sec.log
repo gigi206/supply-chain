@@ -1,0 +1,92 @@
+# d12-p.sh sec, 2026-12-07T21:44:04Z, HEAD cb3e18f0, script fb15b5fe7d42bb3b, outils 55950ce40dd61f03
+## valeurs lues dans les fichiers
+OK   prefetch-deb bookworm (d12-t2-bundles-taches.log) : une seule valeur : 1
+OK   prefetch-deb de C2 (c2-taches-bundles.log) : une seule valeur : 1
+OK   pipeline de fermeture de C3 (c3-pipelines-bundles.log) : une seule valeur : 1
+OK   ancienne prefetch-deb (PD de fermeture-go.sh) : une seule valeur : 1
+OK   publier-fermeture (PF de fermeture-go.sh) : une seule valeur : 1
+OK   InRelease trixie (fermeture-go.sh) : une seule valeur : 1
+OK   fermeture trixie (FERMETURE_ATTENDUE de rejeu-bloc.sh) : une seule valeur : 1
+OK   packaging de la 07d (PKGGO de deb-go-4.sh) : une seule valeur : 1
+OK   type du packaging (TYPE de deb-go-4.sh) : une seule valeur : 1
+OK   verrou bookworm (d12-l2.log, ligne « écrit : ») : une seule valeur : 1
+OK   graine (c2-taches-pods.log) : une seule valeur : 1
+  PD_BOOK=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+  PD_TRIX=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+  PIPE_C3=sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f
+  PD_ANCIEN=sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+  PF=sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+  INREL_TRIX=0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675
+  FERM_TRIX=sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+  PKGGO=sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+  TYPE_PKG=application/vnd.supply-chain.packaging-deb.v1
+  VERROU_SHA=ca4c668df9e4b6c759c0c3f7be3cd7ef03ce40d222415043abb11960702c7ef6
+  GRAINE=sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  OUTILS_H=sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  AMORCE=sc-stockage.poc.test:5000/amont/library/debian@sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392
+  PB_instantane=http://snapshot.debian.org/archive/debian/20261105T000000Z
+  PB_inrelease=77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+  PB_instantane_securite=http://snapshot.debian.org/archive/debian-security/20261207T000000Z
+  PB_inrelease_securite=ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+OK   image de publier-fermeture épinglée par digest : 1
+OK   amorce épinglée par digest : 1
+OK   InRelease bookworm du cache = valeur de builder-sbuild : 77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+OK   InRelease bookworm-security du cache = valeur de builder-sbuild : ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+OK   InRelease trixie du cache = INRELEASE de fermeture-go.sh : 0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675
+## P-1 packaging bookworm
+OK   P-1 packaging : fichiers : suivi et égal à HEAD ; 0 modification(s) hors commit
+OK   P-1 debian/ égal à la 07d hors changelog : Files poc/bricks/07d-deb-go126/packaging/debian/changelog and poc/bricks/16-matrice-complete/debian12/packaging/debian/changelog differ
+OK   P-1 changelog : lignes ajoutées en tête : 0a1,8
+OK   P-1 changelog : reste égal à la 07d : égal
+OK   P-1 verrou du packaging = verrou de L2 : ca4c668df9e4b6c759c0c3f7be3cd7ef03ce40d222415043abb11960702c7ef6
+OK   P-1 fichiers du packaging : 7
+OK   P-1 dpkg-parsechangelog Source : sample-app
+OK   P-1 dpkg-parsechangelog Version : 1.0.0-4~deb12u1
+OK   P-1 dpkg-parsechangelog Distribution : bookworm
+OK   P-1 dpkg-parsechangelog Timestamp : 1796678785
+OK   P-1 version amont (${ver%-*} de construire-deb, ligne 55) : 1.0.0
+## P-2 témoin : packaging de la 07d en deux layouts
+OK   P-2 packaging de la 07d, deux layouts : sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3 sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+## P-3 packaging bookworm en deux layouts
+OK   P-3 packaging bookworm, deux layouts, même digest : sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312
+OK   P-3 couches du packaging bookworm : 7
+empreinte des fichiers du packaging : 3a77f8ea4ad4ef92de4ab84c4899c2c57aa077f06caafb56973e11c6da71ef36
+PACKAGING PRÉDIT : sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312
+## P-4 copie de la pipeline
+OK   P-4 copie : suivi et égal à HEAD
+OK   P-4 chemins qui diffèrent de la pipeline de C3 (par nom) : spec.tasks.prefetch.params.inrelease spec.tasks.prefetch.params.inrelease-securite spec.tasks.prefetch.params.instantane-securite spec.tasks.prefetch.params.liste spec.tasks.prefetch.taskRef.params.bundle spec.tasks.publier.params.depot
+OK   P-4 instantane = prefetch-chroot de builder-sbuild : http://snapshot.debian.org/archive/debian/20261105T000000Z
+OK   P-4 inrelease = prefetch-chroot de builder-sbuild : 77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+OK   P-4 instantane-securite = prefetch-chroot de builder-sbuild : http://snapshot.debian.org/archive/debian-security/20261207T000000Z
+OK   P-4 inrelease-securite = prefetch-chroot de builder-sbuild : ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+OK   P-4 épingle de prefetch : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+OK   P-4 épingle de publier (digest) : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   P-4 dépôt de publier : sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb12
+OK   P-4 liste = colonnes 4 à 6 du verrou : égal
+OK   P-4 lignes de la liste : 167
+OK   P-4 lignes sous pool/updates/main/ : 19
+OK   P-4 lignes hors des deux motifs admis par la tâche : 0
+OK   P-4 occurrences de 0af5fd86, 4dac0609, 7378260c et 0584fba3 : 0
+## P-5a forme du manifeste : oras de l'hôte contre le calcul
+oras 1.3.6
+OK   P-5a manifeste calculé = manifeste d'oras (digest) : sha256:fd45d2d86ff86dd5df21ade3feb85a18a3889551f7928a3dba2998f6047ef6fb
+OK   P-5a manifeste calculé = manifeste d'oras (octets) : égal
+## P-5 témoin : fermeture trixie calculée
+couches calculées : 163 ; digest calculé : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   P-5 couches calculées (trixie) : 163
+OK   P-5 témoin : fermeture trixie calculée = fermeture en service : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+## P-6 fermeture bookworm calculée
+OK   P-6 couches : 177
+OK   P-6 ordre du calcul = LC_ALL=C sort des titres : trié
+OK   P-6 octets (toutes couches) : 162214893
+OK   P-6 octets (blobs distincts) : 146685685
+OK   P-6 couches sous miroir/pool/updates/main/ : 19
+OK   P-6 couches sous miroir/dists/ : 10
+OK   P-6 première couche (bookworm-security avant bookworm, en locale C) : miroir/dists/bookworm-security/InRelease
+FERMETURE PRÉDITE : sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb12@sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced
+## P-7 PipelineRun rendu (bundle provisoire, digest nul : le bundle poussé le remplace à l'étape fermeture)
+OK   pr_json extrait de fermeture-go.sh (lignes) : 9
+OK   P-7 chemins qui diffèrent entre le rendu de C6 et celui de P : metadata.name spec.pipelineRef.params.0.value
+OK   P-7 bundle et nom du rendu : p-16-d12-fermeture-1 sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:0000000000000000000000000000000000000000000000000000000000000000
+sec : conforme ; aucun appel au cluster, ni au vrai Zot hors de la branche d'échec de P-5
+# fin de l'étape sec : 2026-12-07T21:44:05Z
