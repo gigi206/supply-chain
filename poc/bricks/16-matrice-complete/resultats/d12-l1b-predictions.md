@@ -102,7 +102,7 @@ Lancé sous l'accord permanent du 18/11, sur `cba3bb3b`. Journal : [`d12-l1b.log
 
 **Limites** :
 
-- Le geste 5 mesure le choix d'`apt-get download`. Que l'installation réelle de mmdebstrap fasse le même choix reste à vérifier au jalon B.
+- Le geste 5 mesure le choix d'`apt-get download`. Le banc de T (07/12, T-12) a installé hors ligne un chroot égal à la liste, avec un arbre qui servait les deux chemins. C'est cohérent avec ce choix, mais cela ne l'établit pas : à version égale, apt peut se replier sur l'autre source.
 - Pour T, l'ordre des sources de l'appel réel doit être le même : `main` d'abord, `-security` ensuite.
 
 **Relectures** :

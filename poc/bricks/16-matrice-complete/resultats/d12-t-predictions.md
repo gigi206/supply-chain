@@ -198,16 +198,16 @@ Journal : [`d12-t-sec.log`](d12-t-sec.log).
 
 ## Banc (2026-12-07T12:49:02Z à 12:55:58Z, 414 s) : 1 écart, de mesure
 
-Journal : [`d12-t-banc.log`](d12-t-banc.log). Le banc a tourné sur `a3fc8c6c`. Les copies jouées sont celles qu'a jugées `sec` : les sha256 du marqueur sont égaux.
+Journal : [`d12-t-banc.log`](d12-t-banc.log). Le banc a tourné sur `a3fc8c6c`. 12:55:58Z est l'heure du retrait. Le journal n'a pas de ligne `# fin` : le test final du script sort avant (code 1, à cause de l'écart de T-13). Les copies jouées sont celles qu'a jugées `sec` : les sha256 du marqueur sont égaux.
 
 | N° | Résultat | Mesure |
 |---|---|---|
 | T-7 | **tenue** | quatre formes admises (dry-run serveur) ; pods sur `sc-build`, runc pour les prefetch et preparer, Kata pour la construction |
-| T-8 | **tenue** | prefetch trixie : 199 paquets, 133 065 812 octets, en 185 s environ |
+| T-8 | **tenue** | prefetch trixie : 199 paquets, 133 065 812 octets, en 175 s (ligne `miroir :` du journal) ; `prefetch-chroot` : 19 s |
 | T-9 | **tenue** | `prefetch-chroot` : 141 paquets, 107 382 124 octets, 4 index ; 123 `.deb` sous `pool/main`, 18 sous `pool/updates` ; deux résultats d'instantané. Sortie vers `/archive/debian-security/` admise par la politique en service, lue sans modification (sélecteur `tekton.dev/task: prefetch-deb`) |
 | T-10 | **tenue** | 4 témoins réseau en échec ; les deux arbres et l'archive Go sont revérifiés (`miroir du chroot revérifié : …, 4 index, 141 paquets`) |
 | T-11 | **tenue** | couche racine `999a0ae4…`, 287 874 560 octets : non-régression de la racine |
-| T-12 | **tenue** | mmdebstrap chroot, code 0 ; les **141** paquets `install ok installed` du chroot bâti sont **égaux** aux 141 triplets de la liste (différence symétrique nulle). C'est le premier contrôle réel de L1 et de L1b, `usrmerge` et les 18 paquets de `-security` compris |
+| T-12 | **tenue** | mmdebstrap chroot, code 0. Les **141** paquets `install ok installed` du chroot bâti sont **égaux** aux 141 triplets de la liste (différence symétrique nulle). C'est le premier contrôle réel de **l'ensemble installé** prédit par L1 et L1b, `usrmerge` et les 18 paquets de `-security` compris. Pour les 8 versions égales, l'installation hors ligne a réussi avec les chemins de la liste. C'est cohérent avec le choix d'apt mesuré par `--print-uris`, mais **cela ne l'établit pas** : à version égale, apt peut se replier sur l'autre source, et ce repli n'est pas exclu. L'arbre unique servait les deux chemins |
 | T-13 | **tenue sur le fond, écart de mesure** | `sources.list` du chroot : les deux lignes attendues. Un seul montage (`bind-mounting /workspace/chroot/` une fois pour deux sources), ce qui confirme la lecture de `setup00.sh`. **0 ligne `W:` émise.** Le script a compté 2 lignes : son motif prend aussi les lignes `I: running --customize-hook`, qui citent le texte de l'`echo`. Le même motif compte 2 lignes dans les journaux de V et de R. L'écart reste au journal ; la prédiction n'est pas corrigée |
 | T-14 | relevé | chroot sans Go : `233a2b4f…`, 439 498 240 octets. Avec Go 1.26.11 : `a63a4833…`, 684 625 920 octets. Couche du chroot : `1690067a…`, 684 636 160 octets, du même ordre que celle de trixie (696 924 160), comme l'extrapolation l'attendait. `image.tar` : 972 523 520 octets. Pic du tmpfs : 395 Mo. **Manifeste : `sha256:5b257f00…`** |
 | T-15 | **tenue** | au moins une ligne dans Loki pour chacun des quatre pods |
@@ -219,3 +219,15 @@ Journal : [`d12-t-banc.log`](d12-t-banc.log). Le banc a tourné sur `a3fc8c6c`. 
 **Relectures** : le script a été relu après `3cb53cdf`. Les retouches d'`ab068803` n'ont pas été relues avant le lancement, et cette consignation n'est pas relue.
 
 **À relire avant poussée** : `d12-t-banc.log` contient les adresses des témoins TCP (déjà dans la tâche en service), le nom du nœud et un résumé de la politique de sortie lue en service.
+
+**Écart de la session** : après le commit `f9f23f2c`, j'ai lancé un `kubectl get pods,pvc -n builds -l essai=d12-t` de contrôle, hors script et absent de toute liste montrée au propriétaire. C'était une lecture seule ; la sortie était vide (rien ne reste). Elle double T-16.
+
+**Relecture** : le conseiller a relu après `f9f23f2c`. La lecture du banc tient, rien n'est à rejouer. Quatre retouches de consignation sont faites ici : cet écart, les durées lues dans le journal, la portée de T-12 et le dessin (apt 2.6.2). Elles ne sont pas relues.
+
+**Pour les prédictions de l'envoi 2** : le banc n'a pas exercé Tekton lui-même. Les paramètres neufs, le second résultat et le workspace `chroot` n'ont été ni validés ni substitués par Tekton, puisque le banc posait les variables à la main. Les prédictions de l'envoi 2 devront donc couvrir :
+
+- un dry-run serveur des deux tâches et de la pipeline, ou, à défaut, la limite « premier jugement à B, après signature » ;
+- des paramètres de la pipeline égaux aux sources du banc ;
+- un contenu signé égal aux copies dont le journal du banc porte les sha256 ;
+- les digests attendus lus dans les fichiers ;
+- dans les scripts suivants, le motif `^ *W:` pour T-13.

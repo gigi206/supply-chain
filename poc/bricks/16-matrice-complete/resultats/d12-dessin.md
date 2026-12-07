@@ -57,6 +57,8 @@ Chaque variante est une copie de la tâche en service, où seule la suite change
 
 La ligne 45 de `construire-deb` lit `fermeture/miroir/<chemin>` : les paquets de `-security` doivent donc être dans le **même arbre** `miroir/` que ceux de `main`. La variante de `prefetch-deb` écrit ainsi un seul arbre, avec `dists/bookworm`, `dists/bookworm-security`, `pool/main/` et `pool/updates/main/`. L1b a mesuré le choix d'apt sur deux dossiers distincts ; dans un seul arbre, ce choix est attendu identique, mais il n'est pas mesuré. La mesure est refaite à l'étape `sec` de T.
 
+**Additif du 07/12/2026, après le banc de T** : l'apt du chroot bâti est **2.6.2**, pris dans `-security` (lu dans son `dpkg/status`), et non 2.6.1. Les mentions de 2.6.1 dans « Deux résolveurs » et à la ligne L2 du tableau des jalons se lisent donc « apt du chroot bâti (2.6.2) ».
+
 ### Le constructeur : racine trixie, chroot bookworm
 
 `construire-builder` installe la racine (sbuild, mmdebstrap) et le chroot depuis le même miroir. La variante sépare les deux :
