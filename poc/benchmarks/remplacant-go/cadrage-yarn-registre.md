@@ -674,3 +674,16 @@ après.
 | NX1 | Cas yarn : code 0. yarn demande ses 619 archives à Nexus sous la forme `%2f` des noms à portée, et Nexus les sert (200). Le client de closure demande les 3 archives conditionnelles |
 | NX2 | Les six autres projets et les marques Z3 face à Hermeto sont inchangés par rapport à la capture du 07/12 08:29Z, aux champs `created` et `modified` de Nexus près |
 | NX3 | `konflux_mandataire.sh` (rejeu) : le cas yarn passe sous `unshare -rn` sur les nouvelles captures, et la mesure est égale à la base hors marques |
+
+**Premier passage de B4 en échec, défaut du banc** (2026-12-07T12:21:29Z à 12:23:14Z, journal `resultats/nexus-capture-yarn-0.txt`).
+`nexus_banc.py` a reçu un 401 de Nexus. Le fichier `nexus/admin.secret`, écrit à la recapture du chapitre gomod, avait survécu
+au retrait du volume de ce Nexus, et le nouveau Nexus avait un autre mot de passe. `nexus_capture.sh` n'a pas arrêté pour
+autant, car `| tail -1 || exit 1` ne voit que le code de `tail`. Les sept projets ont alors été capturés sur un Nexus non
+configuré : toutes les demandes ont rendu 404, et tous les prefetch le code 1. Le manifeste a été réécrit.
+
+Remise en état :
+- manifeste restauré depuis git ;
+- fausses captures, conteneur, volume et mot de passe périmé effacés.
+
+Correction du banc : `nexus_capture.sh` s'arrête si la configuration de Nexus échoue, et refuse un `admin.secret` présent sans
+le volume. NX1 à NX3 restent à mesurer.

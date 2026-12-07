@@ -17,11 +17,16 @@ N=$HOME/.cache/supply-chain-argo-l3/remplacant-go/nexus
 IMAGE=docker.io/sonatype/nexus3@sha256:2f5fe227cc673b2ac3ec8ac2ebe4c4e3dfa4717ac837396be4469917e5254849
 if [ -e "$CAP" ]; then echo "ARRÊT : $CAP existe déjà (captures à refaire dans un dossier neuf)"; exit 1; fi
 if [ "$(podman container inspect -f '{{.State.Running}}' closure-nexus 2>/dev/null)" != true ]; then
+  # volume neuf : le mot de passe gardé d'un Nexus retiré ne vaut plus (constat du 07/12/2026, cadrage-yarn-registre.md, B4)
+  if ! podman volume exists closure-nexus-data 2>/dev/null && [ -e "$N/admin.secret" ]; then
+    echo "ARRÊT : $N/admin.secret existe sans le volume closure-nexus-data (mot de passe d'un Nexus retiré) : l'effacer d'abord"; exit 1
+  fi
   podman run -d --name closure-nexus -p 127.0.0.1:18081:8081 -v closure-nexus-data:/nexus-data "$IMAGE" > /dev/null || exit 1
 fi
 echo "Nexus : $(podman container inspect -f '{{.ImageName}}' closure-nexus | cut -c1-90)"
 mkdir -p "$N" && chmod 700 "$N"
-python3 -I "$BANC/nexus_banc.py" http://127.0.0.1:18081 closure-nexus "$N/admin.secret" | tail -1 || exit 1
+python3 -I "$BANC/nexus_banc.py" http://127.0.0.1:18081 closure-nexus "$N/admin.secret" > "$W/nexus-banc.log" 2>&1
+r=$?; tail -1 "$W/nexus-banc.log"; [ $r = 0 ] || { echo "ARRÊT : configuration de Nexus en échec (code $r, $W/nexus-banc.log)"; exit 1; }
 
 # Z1, Z2, Z4 : closure par konflux-build-cli, capture
 mkdir -p "$CAP"

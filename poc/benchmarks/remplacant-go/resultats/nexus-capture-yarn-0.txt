@@ -1,0 +1,60 @@
+Nexus : docker.io/sonatype/nexus3@sha256:2f5fe227cc673b2ac3ec8ac2ebe4c4e3dfa4717ac837396be4469917e
+Traceback (most recent call last):
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/hermeto-go-replacement-eval-959d59/poc/benchmarks/remplacant-go/banc/nexus_banc.py", line 68, in <module>
+    eula = appel("GET", "/service/rest/v1/system/eula", mdp)
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/hermeto-go-replacement-eval-959d59/poc/benchmarks/remplacant-go/banc/nexus_banc.py", line 31, in appel
+    with urllib.request.urlopen(req, timeout=60) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/gigi/.local/share/mise/installs/python/3.13.12/lib/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/gigi/.local/share/mise/installs/python/3.13.12/lib/python3.13/urllib/request.py", line 495, in open
+    response = meth(req, response)
+  File "/home/gigi/.local/share/mise/installs/python/3.13.12/lib/python3.13/urllib/request.py", line 604, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/home/gigi/.local/share/mise/installs/python/3.13.12/lib/python3.13/urllib/request.py", line 533, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/home/gigi/.local/share/mise/installs/python/3.13.12/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/home/gigi/.local/share/mise/installs/python/3.13.12/lib/python3.13/urllib/request.py", line 613, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 401: Unauthorized
+Nexus prêt
+gomod : code 1 ; registry proxy for gomod (gomod): https://127.0.0.1:18443/repository/go-proxy/ (requests under https://127.0.0.1:18443/r ; requêtes :  330 404 
+npm : code 1 ; registry proxy for npm (npm): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/repo ; requêtes :  474 404 
+pnpm : code 1 ; registry proxy for pnpm (pnpm): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/re ; requêtes :  522 404 
+yarn : code 1 ; registry proxy for yarn (yarn): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/re ; requêtes :  809 404 
+bundler : code 1 ; registry proxy for bundler (bundler): https://127.0.0.1:18443/repository/rubygems-proxy/ (requests under https://127.0.0 ; requêtes :  86 404 
+pip : code 1 ; registry proxy for pip (pip): https://127.0.0.1:18443/repository/pypi-proxy/simple/ (requests under https://127.0.0.1:18 ; requêtes :  1 404 
+cargo : code 1 ; registry proxy for cargo (cargo): https://127.0.0.1:18443/repository/cargo-proxy/ (requests under https://127.0.0.1:1844 ; requêtes :  88 404 
+pnpm SPDX : code 1
+Z3 npm : Hermeto code 15 ; Error: FetchError: Could not download https://127.0.0.1:18443/repository/npm-proxy/@actions/exec/-/exec-3.0.0.tgz
+Z3 pnpm : Hermeto code 15 ; Error: FetchError: Could not download https://127.0.0.1:18443/repository/npm-proxy/@antfu/install-pkg/-/install-pkg-1.1.0.tgz
+Z3 bundler : Hermeto code 15 ; Error: FetchError: Could not download https://127.0.0.1:18443/repository/rubygems-proxy/downloads/actionmailer-8.1.3.gem
+Z3 gomod : Hermeto code 16 ; Error: PackageManagerError: Go execution failed: `/home/gigi/.cache/supply-chain-argo-l3/remplacant-go/essai-yarn/nexus/cales/go env GOTELEMETRY` failed with rc
+Z3 pip : Hermeto code 15 ; Error: FetchError: PyPI query failed: No details about project 'dnspython' available at https://127.0.0.1:18443/repository/pypi-proxy/simple/dnspython/
+Z3 cargo : Hermeto code 0 ; Traceback (most recent call last):
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/hermeto-go-replacement-eval-959d59/poc/benchmarks/remplacant-go/banc/mandataire_compare.py", line 140, in <module>
+    sys.exit({"sorties": sorties, "marques": comparer_marques}[sys.argv[1]](*sys.argv[2:]))
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/hermeto-go-replacement-eval-959d59/poc/benchmarks/remplacant-go/banc/mandataire_compare.py", line 121, in comparer_marques
+    mh, mc = marques(h), marques(c)
+                         ~~~~~~~^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/hermeto-go-replacement-eval-959d59/poc/benchmarks/remplacant-go/banc/mandataire_compare.py", line 91, in marques
+    d = json.load(open(p))
+                  ~~~~^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/gigi/.cache/supply-chain-argo-l3/remplacant-go/essai-yarn/nexus/cargo/cachi2/output/bom.json'
+Z3 pnpm SPDX : Hermeto code 15 ; Traceback (most recent call last):
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/hermeto-go-replacement-eval-959d59/poc/benchmarks/remplacant-go/banc/mandataire_compare.py", line 140, in <module>
+    sys.exit({"sorties": sorties, "marques": comparer_marques}[sys.argv[1]](*sys.argv[2:]))
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/hermeto-go-replacement-eval-959d59/poc/benchmarks/remplacant-go/banc/mandataire_compare.py", line 121, in comparer_marques
+    mh, mc = marques(h), marques(c)
+             ~~~~~~~^^^
+  File "/home/gigi/Documents/git/github/gigi206/supply-chain/.claude/worktrees/hermeto-go-replacement-eval-959d59/poc/benchmarks/remplacant-go/banc/mandataire_compare.py", line 91, in marques
+    d = json.load(open(p))
+                  ~~~~^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/gigi/.cache/supply-chain-argo-l3/remplacant-go/essai-yarn/nexus/pnpm-hermeto-spdx/output/bom.json'
+captures : 3390 fichiers, 25M
