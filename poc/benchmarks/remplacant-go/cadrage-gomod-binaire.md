@@ -642,3 +642,19 @@ Le code suit la conception, avec les décisions du 07/12 :
    - Le conteneur `closure-nexus` et son volume ont été retirés ensuite, comme avant la capture.
 
 Verdicts du rejeu 25 : [verdicts-gomod-binaire.md](verdicts-gomod-binaire.md).
+
+## Relecture du conseiller après le rejeu 25 : second hôte et redirections (prédictions avant mesure)
+
+**Correction** : « go ne joint que le `GOPROXY` » (question GOSUMDB, additif de l'ADR, README) est **faux sur le réseau réel**.
+proxy.golang.org répond 302 vers `storage.googleapis.com` pour les zips les plus gros (relevé par `curl` en GET : chi v5.2.3 en
+200, klauspost/compress v1.20.3 et azure-sdk-for-go v68.0.0 en 302), et go suit la redirection (message d'erreur de chains). GM27
+ne l'avait pas vu : le mandataire de banc ne redirige pas. Ce qui reste vrai : sous `GOSUMDB=off`, go ne consulte pas
+sum.golang.org.
+
+La règle validée du mandataire dit : « une redirection reste sous le préfixe du mandataire ». closure l'applique à son client, et
+X5 « redirige » la juge pour npm. go, lui, a son propre client.
+
+| N° | Prédiction (façade, mandataire de banc en mode copie avec les nouvelles captures, `--redirige` sur le zip de go-ini v1.67.0, `unshare -rn`, go-yq) |
+|---|---|
+| GM36 | go suit la redirection hors du préfixe : le journal du mandataire montre un 302, puis un 200 sur `/hors-prefixe/…`. Le zip servi étant le vrai, les contrôles de closure passent : code 0. La règle « redirection sous le préfixe » n'est donc pas tenue pour gomod |
+| GM37 | Scénarios gomod du corpus de Hermeto par `closure fetch` (go 1.27.3, réseau réel) : `gomod_e2e_1_22_workspace_vendoring` et `gomod_e2e_multiple_modules` passent par go (branche espace de travail, et plusieurs paquets). Codes et refus : N, relevés tels quels, face à la sortie attendue de Hermeto (modules du `bom.json`) |
