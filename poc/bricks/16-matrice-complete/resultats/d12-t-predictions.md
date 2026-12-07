@@ -1,6 +1,6 @@
 # Brique 16, Debian 12, jalon T : variantes bookworm de `prefetch-deb` et `construire-builder`, pipeline du constructeur (prédictions)
 
-Écrit le 07/12/2026, à partir de 12:29:35Z, à sec, après « continue » du propriétaire. Ce mot ne vaut que la préparation. Lectures du dépôt et de l'hôte seulement : aucune requête, ni Zot, ni pod, ni VM, ni signature. Le conseiller a relu l'approche avant l'écriture (quatre points, repris ci-dessous). **Rien n'est lancé.** Les copies et le script s'écrivent après l'accord. Ils sont ensuite commités, relus par le conseiller, puis lancés.
+Écrit le 07/12/2026, à partir de 12:29:35Z, à sec, après « continue » du propriétaire. Ce mot ne vaut que la préparation. Lectures du dépôt et de l'hôte seulement : aucune requête, ni Zot, ni pod, ni VM, ni signature. Le conseiller a relu l'approche avant l'écriture (quatre points, repris ci-dessous), puis ces prédictions après `d1e6eef0` : « Banc complet » validé ; T-3 borné à un segment joué hors réseau (il aurait joué une tâche privilégiée sur l'hôte), T-1 ancré sur les journaux de C2 et C3, T-2 jugé par plages, lecture des crochets de montage, lecture des issues. Retouches non relues. **Rien n'est lancé.** Les copies et le script s'écrivent après l'accord. Ils sont ensuite commités, relus par le conseiller, puis lancés.
 
 ## Ce que fait T
 
@@ -29,6 +29,8 @@ deb [check-valid-until=no] file://<chroot> bookworm-security main
 ```
 
 **L1b n'a pas mesuré cette disposition** : il avait deux dossiers distincts. Le choix d'apt pour les 8 versions égales est attendu identique (il dépend de l'ordre des sources, pas des dossiers), mais il n'est pas mesuré. La mesure est refaite à l'étape `sec` (T-4). Tant qu'elle n'est pas faite, la liste `66cb6aec…` n'est **pas acquise pour B**.
+
+**Lecture locale des crochets** (07/12, couche `999a0ae4`, `usr/share/mmdebstrap/hooks/file-mirror-automount/setup00.sh`, lignes 12 à 15) : les chemins `file:` des sources passent par `sort -u` avant d'être montés. Deux sources sur le même chemin donnent donc **un seul** montage, en lecture seule. `customize00.sh` démonte ensuite la liste qu'il a écrite (lignes 26 à 32). Ce point n'est que lu : la simulation ne joue aucun crochet, et seul le banc l'exerce (T-13).
 
 **Écarté** : deux arbres distincts, comme en L1b. `construire-deb` ne trouverait pas les paquets de `-security` de la fermeture sans un changement de sa ligne 45, hors de ses 2 lignes.
 
@@ -87,11 +89,11 @@ Le modèle est V, et non C2. C2 ne changeait que l'image, et ses pods étaient c
 
 | N° | Prédiction |
 |---|---|
-| T-1 | Sources : sha256 des fichiers signés en service égaux à ceux du dépôt au commit courant ; signatures acceptées par la clé publique des tâches et des pipelines |
-| T-2 | Le diff normalisé (JSON, annotation de signature exceptée) entre source et copie ne porte que sur les passages énumérés ci-dessus : `params`, `results`, `env` et `script` de l'unique étape, et `workspaces` pour `construire-builder`. L'image est inchangée. Les comptes de lignes du script sont relevés, comparés à l'estimation (environ 25 et 45), et ne sont pas jugés |
-| T-3 | `construire-builder` : arguments de `mm racine` rendus égaux à l'octet à ceux de la source. Le contrôle passe par une exécution du script de la copie avec un faux `mmdebstrap`, qui imprime ses arguments, dans un dossier jetable de l'hôte. Les mêmes arguments sont imprimés pour la source. Résultat attendu : 0 différence pour `racine` |
-| T-4 | **Nouvelle mesure sur un arbre unique** : les gestes 2 et 5 de L1b sont rejoués sur un seul miroir local, avec `dists/bookworm` et `dists/bookworm-security`, deux sources sur la même base et le même ordre. apt nomme `main` pour les 8 versions égales : la liste reste `66cb6aec…`. **Autre issue, écrite d'avance** : apt nomme `-security` pour certaines. La liste est alors réécrite selon apt (`e5c1ed86…` si c'est le cas des 8), et T s'arrête avant le banc pour la consigner |
-| T-5 | Témoin du Zot jetable, sous `TZ=Europe/Paris` : les fichiers signés en service repoussés donnent leurs digests connus (`0af5fd86…`, `4a50d537…`) |
+| T-1 | Sources ancrées hors d'elles-mêmes : les deux tâches signées en service, repoussées dans le Zot jetable sous `TZ=Europe/Paris`, donnent les digests du journal de C2 (`c2-taches-bundles.log`, lignes 79 et 82 : `0af5fd86…`, `4a50d537…`), et la pipeline celui de C3 (`c3-pipelines-bundles.log`, ligne 99 : `4e91e6d9…`). Les signatures sont acceptées par la clé publique |
+| T-2 | Diff normalisé (JSON, annotation de signature exceptée) : il ne porte que sur `params`, `results`, `env`, `workspaces` (pour `construire-builder`) et le `script` de l'unique étape ; l'image est inchangée. **Dans le script, toute ligne hors des plages énumérées ci-dessus est identique à la source**, par un diff de lignes : les plages touchées sont relevées et doivent toutes tomber dans la table. Les comptes sont comparés à l'estimation (environ 25 et 45), sans être jugés |
+| T-3 | `construire-builder` : les arguments de `mm racine` sont égaux à l'octet à ceux de la source. Seul le segment des lignes 111 à 134 (lignes correspondantes de la copie) est extrait de chaque script et joué, avec un faux `mmdebstrap` qui imprime ses arguments. Le jeu se fait dans l'espace `unshare -n -m` et la racine de la graine de L1b : pas de réseau, pas de témoins TCP, pas d'`apt-get install`, rien sous `/w` de l'hôte. **Le script entier n'est jamais joué sur l'hôte.** Attendu : 0 différence pour `racine` ; pour `chroot`, seules la suite, les sources et les deux crochets diffèrent |
+| T-4 | **Nouvelle mesure sur un arbre unique** : la simulation (lignes `Inst`) et le geste 5 de L1b sont rejoués sur un seul miroir local, avec `dists/bookworm` et `dists/bookworm-security`, deux sources sur la même base et le même ordre. Simulation : mêmes 141 triplets qu'en L1b. apt nomme `main` pour les 8 versions égales : la liste reste `66cb6aec…`. **Autre issue, écrite d'avance** : apt nomme `-security` pour certaines. La liste est alors réécrite selon apt (`e5c1ed86…` si c'est le cas des 8), et T s'arrête avant le banc pour la consigner |
+| T-5 | Le Zot jetable est effacé à la fin ; rien n'est écrit hors du dossier de travail de T, du journal et des copies |
 | T-6 | Les deux copies ne contiennent ni `trixie` dans les passages du chroot, ni de nom de VM, ni d'adresse IP nouvelle. Les adresses des témoins TCP de la source (ligne 71) sont gardées telles quelles |
 
 ### `banc` (cluster, envoi 1)
@@ -112,6 +114,16 @@ Les pods nus suivent la forme de V : `essai-d12-prefetch` (trixie, bundle en ser
 | T-16 | Aucun TaskRun, aucun PipelineRun, aucune signature, aucune écriture dans Zot ; pods et PVC retirés à la fin, même en cas d'échec | haute |
 | T-17 | Durée, hors tirage des images : moins de 15 min (V : 8 min 23 s, prefetch compris) | moyenne |
 
+### Lecture prévue des issues du banc (écrite avant le lancement, comme V)
+
+| Issue | Lecture |
+|---|---|
+| T-9 à T-13 tenues | les copies et la méthode de L1 et L1b tiennent : la signature (envoi 2) peut suivre |
+| écart sur T-11 (couche racine différente de `999a0ae4`) | **la copie est en cause** (crochets ou arguments de `mm racine`), puisque T-3 a comparé les arguments ; corrigeable avant toute signature, nouveau passage du banc |
+| écart sur T-12 (chroot différent de la liste) | **la méthode de L1 est en cause** (simulation de mmdebstrap contre installation réelle, ou choix d'apt à deux sources) : décision du propriétaire avant toute signature |
+| arrêt du script avant `mm` | la copie est en cause (revérification ou workspaces) ; corrigeable, nouveau passage |
+| échec de `prefetch-chroot` | sortie réseau ou instantané : lecture de la politique en service, sans la modifier ; décision du propriétaire si elle bloque `debian-security` |
+
 Ce banc rejoue le script entier de `construire-builder` : **il fait presque B**, sans Chains ni Zot. Le digest qu'il produit prédit celui de B, au bit près si la construction est reproductible comme pour trixie (V9, R).
 
 ### `signer` et `bundles` (envoi 2, prédictions écrites avant la seconde question)
@@ -119,6 +131,8 @@ Ce banc rejoue le script entier de `construire-builder` : **il fait presque B**,
 Comme C2-14 à C2-18 et C3 : signatures neuves, refus d'une copie altérée, contenu signé égal au rendu, deux poussées dans le Zot jetable au même digest, puis le vrai Zot sous `16-d12`. Ces digests ne sont pas calculables avant la signature.
 
 ## Variantes de l'envoi 1 (pour la question)
+
+Les chiffres de T-9 et T-12 valent **sous réserve de T-4** : si apt nomme `-security` pour une version égale dans l'arbre unique, la liste est réécrite et T s'arrête avant le banc pour la consigner. Le choix ci-dessous n'en dépend pas.
 
 | Variante | Effet | Prix |
 |---|---|---|
