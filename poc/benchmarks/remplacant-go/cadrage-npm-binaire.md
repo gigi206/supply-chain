@@ -481,3 +481,20 @@ Le `User-Agent` de npm est relevé dans le journal du banc.
   - **chemin du mandataire** : il n'est mesuré que pour (a) (NB-PF). (a') fait la même commande avec d'autres réglages de
     plateforme, mais c'est une prédiction.
 - **DN2 « garder `_cacache` »** : la construction hors réseau sur le cache de npm n'est pas mesurée (N).
+
+## Décisions du propriétaire (relevé `date -u` juste après les réponses : 2026-12-07T15:45:23Z)
+
+- **DN1** : « npm ci par plateforme (Recommandé) ». C'est (a'). La question nommait les prix suivants :
+  - un `npm ci --ignore-scripts` par triplet de plateforme du verrou ;
+  - un refus si une entrée du registre manque après l'union ;
+  - les projets npm à entrées git ou https hors registre refusés avant npm (npm-chalk, npm-fecha et npm-positif passent
+    d'admis à refusés), jusqu'à une mesure du `prepare` git ;
+  - un refus si un optionnel est sauté pour `engines`.
+- **DN2** : « Remettre la forme (Recommandé) ». closure relit le cache de npm par `integrity`, contrôle contre le verrou, et
+  écrit `deps/npm` à plat comme aujourd'hui. Rien ne change pour la 06, `closure env`, `closure inject`, la façade,
+  l'oracle ou le SBOM.
+- **Encore ouverts** :
+  - DN3 (`.npmrc` du projet) ;
+  - DN4, devenue la question du refus des entrées git et https hors registre, à revoir après NB-S2 et NB-U ;
+  - NB-P, NB-E, NB-K, NB-H, NB-D, NB-S, NB-S3, NB-S4, la copie des espaces de travail et NB-X, à mesurer pour (a') avant le
+    code.
