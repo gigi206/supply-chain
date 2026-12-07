@@ -12,6 +12,10 @@
 #   ResolverBase.pm 171 et 1022 (Install-Recommends à false), 1431 (factice = Build-Depends), AptResolver.pm 82
 #   (apt-get -yf install), Conf.pm 1246 (build-essential:native), Build.pm 2544 à 2564 (fakeroot si dpkg-dev < 1.22.12).
 #   « apt-get satisfy » tient lieu du paquet factice (même résolution, sans archive factice).
+# Écarts déclarés aux prédictions (relecture du conseiller après dab65481) : L2-5 est jugée sur la forme fermée (le build réel
+#   ne voit que la fermeture) ; l'index trixie vient de 06/rejeu-entrees (InRelease du 05/11 lui-même), pas du cache du 21/11 ;
+#   un écart seul sur L2-3 n'arrête pas le tirage, et le verrou s'écrit alors « candidat », avec question au propriétaire.
+#   L'empreinte du chroot intérieur est lue dans d12-t-banc.log (ligne 80) : la ligne 136 du journal de B est coupée avant elle.
 # Rien n'est écrit hors de ~/.cache/supply-chain-poc/16/l2 (effacé à la fin, même en échec), du journal et du verrou.
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/16-matrice-complete/d12-l2.sh
 #   (journal : resultats/d12-l2.log ; refuse de tourner s'il existe : le renommer en -passageN.log avant de repasser)
@@ -24,6 +28,7 @@ J=$R/resultats/d12-l2.log
 V=$R/debian12/verrou-deb.txt
 LISTE=$R/debian12/chroot-bookworm.txt
 JB=$R/resultats/d12-b-build.log
+JT=$R/resultats/d12-t-banc.log
 OUT="python3 -I $R/d12-l2-outils.py"
 GR=$HOME/.cache/supply-chain-poc/08/telechargements/oci/graines/builds/builders/sbuild-debian13
 TX=$HOME/.cache/supply-chain-poc/06/rejeu-entrees/s1-06/hote
@@ -40,7 +45,7 @@ SRC_SEC="deb [check-valid-until=no] file:///miroir-bookworm-security bookworm-se
 SRC_FERME="deb [trusted=yes] file:///depot-ferme ./"
 EXCLUS='^(apt|libapt-pkg6\.0|gpgv|debian-archive-keyring|golang-.*)$'
 for x in "$J" "$W"; do test ! -e "$x" || { echo "existe déjà : $x"; exit 1; }; done
-for x in "$LISTE" "$JB" "$VT" "$PKG/control" "$PKG/changelog" "$BI" "$CA" "$TX/InRelease" "$TX/Packages.xz" "$BW/InRelease" \
+for x in "$LISTE" "$JB" "$JT" "$VT" "$PKG/control" "$PKG/changelog" "$BI" "$CA" "$TX/InRelease" "$TX/Packages.xz" "$BW/InRelease" \
   "$BW/Packages.xz" "$SEC/InRelease" "$SEC/Packages.xz" "$GR/index.json"; do
   test -s "$x" || { echo "absent ou vide : $x"; exit 1; }
 done
@@ -76,7 +81,6 @@ depot_ferme() { # racine liste index… : dépôt plat (Packages, Release) des s
   { echo "Origin: l2"; echo "Label: l2"; echo "Suite: l2"; echo "Codename: l2"; echo "Date: Sun, 01 Nov 2026 00:00:00 UTC"
     echo "Architectures: amd64 all"; echo "SHA256:"; echo " $(h256 "$W/depot-Packages") $(stat -c %s "$W/depot-Packages") Packages"; } \
     > "$W/depot-Release"
-  ns rm -rf "$r/depot-ferme"
   ns mkdir -p "$r/depot-ferme"
   ns cp "$W/depot-Packages" "$r/depot-ferme/Packages"
   ns cp "$W/depot-Release" "$r/depot-ferme/Release"
@@ -87,7 +91,7 @@ simuler() { # racine nom statut-dans-le-chroot apt-args sources… : apt-get upd
   ns tee "$r/tmp/sources-$nom" > /dev/null < <(printf '%s\n' "$@")
   # shellcheck disable=SC2016
   dans "$r" sh -c 'set -e; a=/tmp/apt-$1; st=$2; args=$3
-    rm -rf $a; mkdir -p $a/sources.list.d $a/preferences.d $a/state/lists/partial $a/cache/archives/partial
+    mkdir -p $a/sources.list.d $a/preferences.d $a/state/lists/partial $a/cache/archives/partial
     : > $a/preferences; cp /tmp/sources-$1 $a/sources.list
     set -- -o Dir::Etc::SourceList=$a/sources.list -o Dir::Etc::SourceParts=$a/sources.list.d \
       -o Dir::Etc::Preferences=$a/preferences -o Dir::Etc::PreferencesParts=$a/preferences.d \
@@ -104,7 +108,7 @@ uris() { # racine noms-versions : apt-get download --print-uris sur les sources 
   printf '%s\n' "$SRC_BW" "$SRC_SEC" | ns tee "$r/tmp/sources-uris" > /dev/null
   # shellcheck disable=SC2016
   dans "$r" sh -c 'set -e; cd /tmp; a=/tmp/apt-uris
-    rm -rf $a; mkdir -p $a/sources.list.d $a/preferences.d $a/state/lists/partial $a/cache/archives/partial
+    mkdir -p $a/sources.list.d $a/preferences.d $a/state/lists/partial $a/cache/archives/partial
     : > $a/status; : > $a/preferences; cp /tmp/sources-uris $a/sources.list
     set -- -o Dir::Etc::SourceList=$a/sources.list -o Dir::Etc::SourceParts=$a/sources.list.d \
       -o Dir::Etc::Preferences=$a/preferences -o Dir::Etc::PreferencesParts=$a/preferences.d \
@@ -136,7 +140,7 @@ lignes_upgr() { grep -cE '^(Remv |Inst [^ ]+ \[)' "$1" || true; }   # Remv, ou I
 etapes() { # racine préfixe statut-réel sources… : core, principale, fakeroot si dpkg-dev < 1.22.12 ; statuts synthétiques
   local r=$1 p=$2 st=$3 ddev; shift 3
   local bd; bd=$(sed -n 's/^Build-Depends: //p' "$PKG/control")
-  simuler "$r" "$p-core" "$st" "install build-essential:native" "$@" || { arret "$p core : code $?"; tail -n 20 "$W/$p-core.out"; return 1; }
+  simuler "$r" "$p-core" "$st" "satisfy build-essential:native" "$@" || { arret "$p core : code $?"; tail -n 20 "$W/$p-core.out"; return 1; }
   $OUT inst "$W/$p-core.out" > "$W/$p-core.inst"
   echo "$p core : lignes Inst $(wc -l < "$W/$p-core.inst") ; Remv ou mise à niveau $(lignes_upgr "$W/$p-core.out")"
   simuler "$r" "$p-principale" "$st" "satisfy \"$bd\"" "$@" || { arret "$p principale : code $?"; tail -n 20 "$W/$p-principale.out"; return 1; }
@@ -147,9 +151,12 @@ etapes() { # racine préfixe statut-réel sources… : core, principale, fakeroo
   ns tee "$r/tmp/$p-statut-1" > /dev/null < "$W/$p-statut-1"
   ddev=$($OUT installes "$W/$p-statut-0" | awk '$1 == "dpkg-dev" {print $2}')
   : > "$W/$p-fakeroot.inst"
-  if dans "$r" dpkg --compare-versions "$ddev" lt 1.22.12 > /dev/null 2>&1; then
+  local cv=0
+  dans "$r" dpkg --compare-versions "$ddev" lt 1.22.12 > /dev/null 2>&1 || cv=$?
+  case $cv in 0 | 1) ;; *) arret "$p : comparaison de la version de dpkg-dev ($ddev) : code $cv"; return 1 ;; esac
+  if [ "$cv" = 0 ]; then
     echo "$p : dpkg-dev $ddev antérieur à 1.22.12, étape fakeroot (Build.pm, lignes 2544 à 2564)"
-    simuler "$r" "$p-fakeroot" "/tmp/$p-statut-1" "install fakeroot:native" "$@" || { arret "$p fakeroot : code $?"; tail -n 20 "$W/$p-fakeroot.out"; return 1; }
+    simuler "$r" "$p-fakeroot" "/tmp/$p-statut-1" "satisfy fakeroot:native" "$@" || { arret "$p fakeroot : code $?"; tail -n 20 "$W/$p-fakeroot.out"; return 1; }
     $OUT inst "$W/$p-fakeroot.out" > "$W/$p-fakeroot.inst"
     echo "$p fakeroot : lignes Inst $(wc -l < "$W/$p-fakeroot.inst") ; Remv ou mise à niveau $(lignes_upgr "$W/$p-fakeroot.out")"
   else
@@ -173,14 +180,18 @@ principal() {
   echo "# Brique 16, Debian 12, L2 : $(date -u +%FT%TZ), $(git rev-parse --short=8 HEAD) ; $(unshare --version | head -1) ; crane $(crane version 2>&1 | head -1)"
   mkdir -p "$W"
   echo "## 0. entrées"
-  attendu "arbre de travail propre hors 01-forgejo-sync" "$(git status --porcelain | grep -v ' poc/bricks/01-forgejo-sync/README.md$' | grep -c . || true)" 0
-  local pv_tx pv_bw pv_sec lr lc lb chi
+  attendu "arbre de travail propre hors 01-forgejo-sync (relevé avant le journal)" "$PROPRE" 0
+  local pv_tx pv_bw pv_sec lr lc lb chi lbz lrz
   pv_tx=$(grep -m1 -oE 'debian/20261105T000000Z/dists/trixie/InRelease sha256:[0-9a-f]{64}' "$JB" | sed 's/.*sha256://')
   pv_bw=$(grep -m1 -oE '/dists/bookworm/InRelease sha256:[0-9a-f]{64}' "$JB" | sed 's/.*sha256://')
   pv_sec=$(grep -m1 -oE '/dists/bookworm-security/InRelease sha256:[0-9a-f]{64}' "$JB" | sed 's/.*sha256://')
   lb=$(sed -n '136p' "$JB" | grep -oE 'couche du chroot sha256:[0-9a-f]{64}' | sed 's/.*sha256://')
-  chi=$(sed -n '136p' "$JB" | grep -oE 'chroot intérieur sha256 [0-9a-f]{64}' | grep -oE '[0-9a-f]{64}')
-  for v in pv_tx pv_bw pv_sec lb chi; do [ -n "${!v}" ] || { arret "valeur vide dans le journal de B : $v"; return; }; done
+  lbz=$(sed -n '136p' "$JB" | grep -oE 'couche du chroot sha256:[0-9a-f]{64} \([0-9]+ octets\)' | grep -oE '\([0-9]+' | tr -d '(')
+  lrz=$(sed -n '136p' "$JB" | grep -oE 'couche racine sha256:[0-9a-f]{64}' | sed 's/.*sha256://')
+  attendu "couche du chroot : même empreinte dans le journal de B (ligne 136) et dans celui du banc (ligne 80)" \
+    "$(sed -n '80p' "$JT" | grep -oE 'couche du chroot sha256:[0-9a-f]{64}' | sed 's/.*sha256://')" "$lb"
+  chi=$(sed -n '80p' "$JT" | grep -oE 'chroot intérieur sha256 [0-9a-f]{64}' | grep -oE '[0-9a-f]{64}')
+  for v in pv_tx pv_bw pv_sec lb lbz lrz chi; do [ -n "${!v}" ] || { arret "valeur vide dans le journal de B : $v"; return; }; done
   echo "lu dans le journal de B : trixie ${pv_tx:0:8}, bookworm ${pv_bw:0:8}, bookworm-security ${pv_sec:0:8}, couche ${lb:0:8}, chroot intérieur ${chi:0:8}"
   attendu "trixie : InRelease égal à celui de la provenance de B" "$(h256 "$TX/InRelease")" "$pv_tx"
   attendu "L2-2 trixie : Packages.xz (InRelease)" "$(h256 "$TX/Packages.xz") $(stat -c %s "$TX/Packages.xz")" "$(xz_attendu "$TX/InRelease")"
@@ -207,8 +218,8 @@ principal() {
   local man; man=$GR/blobs/sha256/${lr#sha256:}
   attendu "graine : manifeste local" "$(h256 "$man")" "${lr#sha256:}"
   lr=$(jq -r '.layers[0].digest' "$man"); lc=$(jq -r '.layers[1].digest' "$man")
-  attendu "L2-2 couche racine (nom, sha256)" "${lr#sha256:} $(h256 "$GR/blobs/sha256/${lr#sha256:}")" \
-    "999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242"
+  attendu "L2-2 couche racine de la graine égale à celle du journal de B (nom, sha256)" "${lr#sha256:} $(h256 "$GR/blobs/sha256/${lr#sha256:}")" \
+    "$lrz $lrz"
   attendu "L2-2 couche du chroot trixie : sha256 égal au nom" "$(h256 "$GR/blobs/sha256/${lc#sha256:}")" "${lc#sha256:}"
   [ "$KO" = 0 ] || return
   ns mkdir "$W/trixie"
@@ -245,10 +256,11 @@ principal() {
   mkdir -p "$W/anonyme"
   echo "commande : DOCKER_CONFIG=$W/anonyme SSL_CERT_FILE=<CA du PoC> crane blob \$REG_HOTE/builds/builders/sbuild-debian12@sha256:${lb:0:12}…" | sed "s#$HOME#~#g"
   local t0; t0=$(date +%s)
-  DOCKER_CONFIG=$W/anonyme SSL_CERT_FILE=$CA crane blob "$REG_HOTE/builds/builders/sbuild-debian12@sha256:$lb" > "$W/couche-bw" 2> "$W/crane.err" < /dev/null \
-    || { sed 's/^/  | /' "$W/crane.err" | head -5; arret "tirage : code $?"; return; }
+  local rcc=0
+  DOCKER_CONFIG=$W/anonyme SSL_CERT_FILE=$CA crane blob "$REG_HOTE/builds/builders/sbuild-debian12@sha256:$lb" > "$W/couche-bw" 2> "$W/crane.err" < /dev/null || rcc=$?
+  [ "$rcc" = 0 ] || { sed -e "s#$REG_HOTE#<registre>#g" -e 's/^/  | /' "$W/crane.err" | head -5; arret "tirage : code $rcc"; return; }
   echo "tiré en $(($(date +%s) - t0)) s, $(date -u +%FT%TZ)"
-  attendu "L2-6 couche du chroot bookworm (sha256, octets)" "$(h256 "$W/couche-bw") $(stat -c %s "$W/couche-bw")" "$lb 684636160"
+  attendu "L2-6 couche du chroot bookworm (sha256, octets)" "$(h256 "$W/couche-bw") $(stat -c %s "$W/couche-bw")" "$lb $lbz"
   tar -xOf "$W/couche-bw" opt/sbuild/bookworm-amd64.tar > "$W/bookworm-amd64.tar" || { arret "lecture du chroot intérieur"; return; }
   attendu "L2-6 chroot intérieur (sha256)" "$(h256 "$W/bookworm-amd64.tar")" "$chi"
   [ "$KO" = 0 ] || return
@@ -278,6 +290,7 @@ principal() {
   attendu "bookworm : lignes NO_PUBKEY ou « not signed »" "$(cat "$W"/b-ouverte-*.out | grep -ciE 'NO_PUBKEY|not signed' || true)" 0
   attendu "bookworm : aucune source backports" "$(cat "$W"/bookworm/tmp/sources-b-ouverte-* | grep -c backports || true)" 0
   attendu "L2-9 core : lignes Inst" "$(wc -l < "$W/b-ouverte-core.inst")" 0
+  attendu "L2-10 bookworm : étape fakeroot jouée" "$([ -s "$W/b-ouverte-fakeroot.out" ] && echo jouée || echo absente)" jouée
   echo "principale : lignes Inst"; sed 's/^/  | /' "$W/b-ouverte-principale.inst"
   mesure "L2-9 nodejs et libnode108 (versions)" "$(awk '$1 == "nodejs" || $1 == "libnode108" {print $1 "=" $2}' "$W/b-ouverte-principale.inst" | paste -sd' ')" \
     "libnode108=18.20.4+dfsg-1~deb12u3 nodejs=18.20.4+dfsg-1~deb12u3"
@@ -318,6 +331,7 @@ principal() {
   fi
 }
 
+PROPRE=$(git status --porcelain | grep -v ' poc/bricks/01-forgejo-sync/README.md$' | grep -c . || true)
 trap 'nettoyer | tee -a "$J"' EXIT
 principal 2>&1 | tee "$J"
 echo "# fin $(date -u +%FT%TZ) : $(grep -c '^OK ' "$J") OK, $(grep -c '^KO ' "$J") KO, $(grep -c '^ÉCART ' "$J") écart(s), $(grep -c '^ARRÊT ' "$J") arrêt(s)" | tee -a "$J"

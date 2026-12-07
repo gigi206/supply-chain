@@ -10,6 +10,7 @@
 #   lignes <noms-versions> <uris> <Packages...>      lignes du verrou : pour chaque « nom version », la strophe de
 #                                                    l'index dont le chemin est l'URI qu'apt nomme
 import lzma
+import re
 import sys
 
 GARDES = ('Package', 'Essential', 'Priority', 'Section', 'Installed-Size', 'Maintainer', 'Architecture', 'Multi-Arch',
@@ -64,8 +65,9 @@ def cmd_inst(sortie):
             if t.startswith('('):
                 v = t[1:]
                 break
-        if '[' in ligne and '])' in ligne:
-            a = ligne[ligne.rindex('[') + 1:ligne.rindex('])')]
+        m2 = re.search(r'\[([a-z0-9]+)\]\)', ligne)   # première occurrence de « [arch]) », comme l'awk de T-4
+        if m2:
+            a = m2.group(1)
         vus.add((nom, v, a))
     for t in sorted(vus):
         print(*t)
