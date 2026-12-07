@@ -498,3 +498,18 @@ Le `User-Agent` de npm est relevé dans le journal du banc.
   - DN4, devenue la question du refus des entrées git et https hors registre, à revoir après NB-S2 et NB-U ;
   - NB-P, NB-E, NB-K, NB-H, NB-D, NB-S, NB-S3, NB-S4, la copie des espaces de travail et NB-X, à mesurer pour (a') avant le
     code.
+
+## Prédictions NB-P, NB-P2, NB-E, NB-D et NB-H (`banc/npm_parents.sh`, écrites à 2026-12-07T15:47:23Z, avant lancement)
+
+Méthode corrigée pour NB-P : le `--registry` de la ligne de commande l'emporte sur celui d'un `.npmrc`. Un `registry=` dans
+le parent ne montrerait donc rien. Le canari est une clé que closure ne pose pas, `@canari:registry`. Ce qui est lu se relève
+par `npm config list`, qui nomme le préfixe local et le fichier de projet chargé.
+
+| N° | Prédiction |
+|---|---|
+| NB-P sans `--prefix` | préfixe local = le parent ; projet lu : `parent/.npmrc`, canari présent. `npm ci` part de la racine du parent, qui n'a pas de verrou : code non nul |
+| NB-P avec `--prefix` | préfixe local = la copie ; aucun fichier de projet lu ; `npm ci` : code 0 |
+| NB-P2 (sortie dans les sources, `workspaces: ["**"]`) | sans `--prefix`, le projet devient la racine, et son `.npmrc` est lu ; avec `--prefix`, rien n'est lu |
+| NB-E | variables passées : `git = "/canari/git"` vient de la couche `env`, alors que `registry` reste celui de la ligne de commande. Sous `env -i` : `git` par défaut, pas de couche `env` |
+| NB-D | npm suit la redirection vers le n° 2 : code 0, une redirection, l'archive demandée au n° 2, 563 trouvées par `integrity` |
+| NB-H | vrai registre : le journal de npm ne nomme que `registry.npmjs.org` ; code 0 |
