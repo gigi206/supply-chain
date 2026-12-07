@@ -1,0 +1,7 @@
+Mesures MY2d et MY2e, banc/mandataires_yarn.sh (CAS="MY2d MY2e") sur c5260cb5
+début : 2026-12-07T22:03:29Z
+== MY2d : code 1 ; zips 0 ; demandes 810 :  810 401/fausse; ; YN0041: │ @adobe/css-tools@npm:4.4.2: Invalid authentication (as an unknown user)
+   canaris dans la sortie de yarn ou strace (arguments, environnement) : 0 ; execve : 3
+== MY2e : code 0 ; zips 622 ; demandes 619 :  619 200/juste; ; 
+   canaris dans la sortie de yarn ou strace (arguments, environnement) : 0 ; execve : 3
+fin : 2026-12-07T22:03:45Z

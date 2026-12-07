@@ -421,3 +421,16 @@ Dans les deux cas, la conception reste la forme base64.
 4. yarn 2+ (base64, 0600).
 5. Options de `closure fetch`.
 6. Témoins, puis rejeu complet.
+
+## Mesures MY2d et MY2e (2026-12-07T22:03:29Z à 22:03:45Z, `banc/mandataires_yarn.sh` sur `c5260cb5`, journal `resultats/mandataires-yarn-2.txt`)
+
+| Cas | Prédiction | Mesure |
+|---|---|---|
+| MY2d (en clair, `canari${HOME}`) | faible : « fausse » | **tenue** : code 1, 810 demandes 401 « fausse » |
+| MY2e (en clair, `canari#"\é`) | faible : « juste » | **tenue** : code 0, 619 demandes 200 « juste », 622 zips |
+
+- **Cause de MY2b** : `${HOME}`. yarn traite `${…}` dans la valeur, et la lecture YAML des échappements est juste.
+- **Hermeto** : il écrit la forme claire, donc on en déduit qu'un mot de passe à `${` y échouerait de même. Ce n'est pas
+  mesuré sur Hermeto (N).
+- **Conception** : la forme base64 de closure n'a jamais de `${`, `"`, `\` ni `#`.
+- Aucun canari dans la sortie de yarn ni dans les `execve`.
