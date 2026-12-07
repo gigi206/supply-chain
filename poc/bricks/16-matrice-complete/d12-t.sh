@@ -102,10 +102,10 @@ t1() {
   kill "$ZJPID" 2> /dev/null || true; wait "$ZJPID" 2> /dev/null || true; ZJPID=""
   find ~/.cache/supply-chain-poc/16/t/zot -delete; echo "Zot jetable arrêté et effacé"
 }
-t2() { # source copie décalage plages… : chemins JSON différents ; lignes du script touchées hors des plages (lignes du fichier)
-  local s=$1 c=$2 nom=${2##*/}; shift 2
+t2() { # source copie chemins-attendus décalage plages… : T-2 jugé (chemins JSON, image, blocs du script hors des plages)
+  local s=$1 c=$2 ch=$3 nom=${2##*/}; shift 3
   echo "## T-2 ${nom%.yaml}"
-  python3 -I - "$s" "$c" "$@" <<'PY'
+  python3 -I - "$s" "$c" "$@" <<'PY' | tee "$T/t2-${nom%.yaml}.out"
 import json, subprocess, sys, difflib
 s, c, dec = sys.argv[1], sys.argv[2], int(sys.argv[3])
 plages = [tuple(map(int, p.split('-'))) for p in sys.argv[4:]]
@@ -138,6 +138,9 @@ for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, sa, sb, autojunk=False).
     print('  %-7s lignes source %s, %d ligne(s) de la copie%s' % (op, ('après %d' % (i1 + dec)) if op == 'insert' else ('%d-%d' % (lo, hi)), j2 - j1, '' if ok else '  HORS DES PLAGES'))
 print('script : %d ligne(s) source touchée(s), %d ligne(s) de copie ; blocs hors des plages : %d' % (touche, ajout, hors))
 PY
+  mesure "T-2 ${nom%.yaml} : chemins JSON différents" "$(sed -n 's/^chemins JSON différents : //p' "$T/t2-${nom%.yaml}.out")" "$ch"
+  mesure "T-2 ${nom%.yaml} : image" "$(sed -n 's/^image : //p' "$T/t2-${nom%.yaml}.out")" égale
+  mesure "T-2 ${nom%.yaml} : blocs du script hors des plages" "$(sed -n 's/.*blocs hors des plages : //p' "$T/t2-${nom%.yaml}.out")" 0
 }
 t3() { # segment de mm (de « export SOURCE_DATE_EPOCH » à « mm chroot buildd ») joué avec un faux mmdebstrap
   echo "## T-3 arguments de mm racine (faux mmdebstrap, racine de la graine, unshare -n -m)"
@@ -264,11 +267,14 @@ PY
 }
 
 etape_sec() {
+  [ ! -e "$T/sec-ok" ] || find ~/.cache/supply-chain-poc/16/t/sec-ok -delete
+  touch "$T/repere-sec"
+  AVANT=$(git -C "$repo" status --porcelain | sort)
   valeurs
   trap nettoyer_sec EXIT
   t1
-  t2 "$SRC_PF" "$COP_PF" 49 53-55 60-66 69-77 82-82 88-88
-  t2 "$SRC_CB" "$COP_CB" 51 56-58 76-89 112-124 133-134 147-148
+  t2 "$SRC_PF" "$COP_PF" ".spec.params .spec.results .spec.steps[0].env .spec.steps[0].script" 49 53-55 60-66 69-77 82-82 88-88
+  t2 "$SRC_CB" "$COP_CB" ".spec.params .spec.steps[0].env .spec.steps[0].script .spec.workspaces" 51 56-58 76-89 112-124 133-134 147-148
   echo "## racine de la graine (couche 999a0ae4, sha256 contrôlé), pour T-3 et T-4"
   local gm lr
   gm=${GRAINE#*@sha256:}
@@ -285,8 +291,11 @@ etape_sec() {
   echo "## T-5 nettoyage"
   nettoyer_sec; trap - EXIT
   mesure "T-5 racine et Zot jetable effacés" "$(test -e "$T/racine" || test -e "$T/zot" && echo présents || echo absents)" absents
-  rm -f "$T/sec-ok"
-  [ "$ECARTS" = 0 ] && [ "$T4" = tenue ] && date -u +%FT%TZ > "$T/sec-ok"
+  mesure "T-5 fichiers écrits sous 16/ hors de 16/t" "$(find "$HOME/.cache/supply-chain-poc/16" -newer "$T/repere-sec" -type f -not -path "$T/*" | wc -l)" 0
+  mesure "T-5 dépôt : chemins nouveaux ou modifiés (hors journal)" "$(comm -13 <(printf '%s\n' "$AVANT") <(git -C "$repo" status --porcelain | sort) | grep -vc 'resultats/d12-t-sec.log' || true)" 0
+  find ~/.cache/supply-chain-poc/16/t/repere-sec -delete
+  # marqueur : date et sha256 des deux copies jugées ; banc refuse de tourner sur un autre contenu
+  [ "$ECARTS" = 0 ] && [ "$T4" = tenue ] && printf '%s %s %s\n' "$(date -u +%FT%TZ)" "$(sha "$COP_PF")" "$(sha "$COP_CB")" > "$T/sec-ok"
   echo "écarts : $ECARTS ; T-4 : $T4 ; marqueur sec-ok : $(test -s "$T/sec-ok" && echo écrit || echo absent)"
   [ "$ECARTS" = 0 ]
 }
@@ -410,7 +419,8 @@ pod_court() { # nom fichier-json conteneurs… : création, fin, journaux dans $
 etape_banc() {
   local p x=$T/construire l rc=0 m l2 dbt
   [ -s "$T/sec-ok" ] || { echo "KO   étape sec non tenue (marqueur sec-ok absent) : rien n'est créé" >&2; exit 1; }
-  echo "étape sec tenue à $(cat "$T/sec-ok")"
+  attendu "copies jugées par sec (sha256 du marqueur)" "$(cut -d' ' -f2,3 "$T/sec-ok")" "$(sha "$COP_PF") $(sha "$COP_CB")"
+  echo "étape sec tenue à $(cut -d' ' -f1 "$T/sec-ok")"
   valeurs
   rendre > "$T/rendre.log"; echo "rendu : $(grep -c '^OK' "$T/rendre.log") contrôles OK"
   echo "## politique de sortie en service (lecture seule)"

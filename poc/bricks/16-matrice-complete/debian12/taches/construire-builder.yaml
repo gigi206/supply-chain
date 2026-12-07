@@ -148,7 +148,7 @@ spec:
       export SOURCE_DATE_EPOCH=$SDE TMPDIR=/w
       src="deb [check-valid-until=no] file://$e trixie main"
       finale="deb [check-valid-until=no] $INSTANTANE trixie main"
-      # Racine : suite, sources et crochets de la tâche trixie, chaînes identiques à l'octet ; réaffectés avant le chroot
+      # Racine : suite, sources et crochets de la tâche en service, chaînes identiques à l'octet ; réaffectés avant le chroot
       suite=trixie; sources=("$src")
       crochet_finale="echo '$finale' > \"\$1/etc/apt/sources.list\""
       monte=${e#/}

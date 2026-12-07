@@ -167,3 +167,17 @@ Les chiffres de T-9 et T-12 valent **sous réserve de T-4** : si apt nomme `-sec
 - le script [`d12-t.sh`](../d12-t.sh), avec les étapes `sec` et `banc`. Les plages de T-2 y sont celles de la table, lignes 133 et 134 comprises.
 
 À l'écriture, la ligne neuve `suite=trixie; sources=("$src")` (affectation de la racine) contient `trixie`. T-6 l'admet nommément, et seule elle.
+
+Relecture du conseiller après `3cb53cdf` : les copies tiennent à la lecture. Deux retouches bloquantes dans `sec` :
+
+- un commentaire neuf de la copie contenait « trixie » et aurait fait tomber T-6 ; il est reformulé (« de la tâche en service ») ;
+- T-2 était affiché sans être jugé : trois `mesure` sont ajoutées (chemins JSON attendus, image égale, 0 bloc hors des plages).
+
+Deux autres retouches :
+
+- T-5 est mesuré (fichiers écrits sous `16/` hors de `16/t`, chemins nouveaux du dépôt) ;
+- le marqueur `sec-ok` porte les sha256 des deux copies, et `banc` les compare. Un `rm` sur variable est remplacé par `find <chemin littéral> -delete`.
+
+Le précédent du sous-chemin est lu : `prefetch-deb`, non root, tourne déjà sur `subPath: fermeture` (`prefetch-deb-sample-app.signee.yaml`, ligne 193, jouée par C6). Retouches non relues.
+
+`sec` est lancé sous l'accord permanent du 18/11 (hôte seul, Zot jetable), `banc` sous « Banc complet (Reco.) ». **T-17 est la prédiction fragile** (deux prefetch, attentes de Loki) : un dépassement des 900 s sera un écart de durée, et la borne ne sera pas retouchée après coup.
