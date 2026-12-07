@@ -560,3 +560,32 @@ portes. Un témoin de banc (YP0 contre YP2) entre au rejeu.
 
 « Refuser (Recommandé) » : `closure fetch` applique les portes de la façade. Un projet yarn 2+ qu'elles refusent est refusé
 avant toute exécution de yarn. Le cœur et la façade n'ont qu'un chemin, toujours par le vrai yarn.
+
+## Seconde relecture avant le code : compléments et prédictions (avant mesure)
+
+- **N-TOFU** (`temoins_suite.py`, l. 111-116) compare le code de sortie (2 pour l'oracle comme pour closure), les listes de
+  refus (`purl` et début de raison, toutes « conditional ») et l'intégrité des sources. Avec la règle « yarn n'est pas lancé si
+  une entrée du paquet est refusée », et **sans refus ajouté** dans ce cas, la ligne est prédite inchangée. closure n'écrit pas
+  les quelque 616 autres archives, mais le témoin ne compare pas les fichiers.
+- **Échec de yarn** (yarn ou corepack absent, version différente de `packageManager`, install en échec) : c'est un refus
+  inscrit sur le `purl` principal du paquet, comme gomod pour `FindGo`. La fin de la sortie de yarn va au journal.
+- **Témoin de bout en bout de la comparaison de DY2** : B6 refuse par le complément, et passerait même si la comparaison ne
+  faisait rien. On ajoute **B7** : le registre de banc, en mandataire, sert l'archive altérée à yarn seul (reconnu à son
+  `User-Agent`) et l'archive d'origine au client de closure. Seule la comparaison peut alors refuser.
+- **Règle ajoutée** : exactement un zip par entrée conditionnelle qui en a un. Deux zips de même préfixe font refuser.
+- **Fichiers du projet hors des portes**, lus dans le code :
+  - yarn 4.18.0 a pour `injectEnvironmentFiles` la valeur par défaut `[".env.yarn?"]` (« List of all the environment files
+    that Yarn should inject inside the process when it starts ») ;
+  - corepack 0.34.0 (celui de node 22.22.0) lit `.corepack.env` à côté du `package.json` qui porte `packageManager`. Il n'en
+    garde que les clés `COREPACK_*`, et l'environnement de l'appelant l'emporte (`corepack.cjs`, l. 22654-22673). Seul
+    `COREPACK_ENV_FILE=0` le coupe.
+
+| N° | Prédiction (`banc/yarn_projet.sh`) |
+|---|---|
+| YF0 | Façade du rejeu 27 (binaire `b5bbbb4a`), sortie sous un parent piégé (`yarnPath` et `plugins` canaris) : le canari `yarnpath` est écrit, puis la façade refuse (version vide contre 4.18.0), code non nul. Le défaut YP0 tient donc pour le binaire validé |
+| YP3 | Réglages YP2, plus un `package.json` et un `yarn.lock` dans le parent : aucun effet, 622 zips |
+| YE0 | Réglages YP2, `.env.yarn` du projet avec `YARN_NPM_REGISTRY_SERVER` vers un second registre de banc : yarn le suit, et le second registre sert les archives |
+| YE1 | Même cas, avec `injectEnvironmentFiles: []` dans les réglages de closure : le second registre ne reçoit rien |
+| YC0 | `.corepack.env` du projet avec `COREPACK_HOME` vers le cache du banc, l'appelant sans `COREPACK_HOME` et avec `COREPACK_ENABLE_NETWORK=0` : corepack suit le fichier, et yarn 4.18.0 se lance |
+| YC1 | Même cas avec `COREPACK_ENV_FILE=0` : le fichier est ignoré, et corepack échoue (réseau coupé, cache vide) |
+| YS | Forme des demandes de yarn pour un nom à portée, relevée au journal du registre de banc (pour B4) |
