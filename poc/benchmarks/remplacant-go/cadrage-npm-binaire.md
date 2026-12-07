@@ -513,3 +513,23 @@ par `npm config list`, qui nomme le préfixe local et le fichier de projet charg
 | NB-E | variables passées : `git = "/canari/git"` vient de la couche `env`, alors que `registry` reste celui de la ligne de commande. Sous `env -i` : `git` par défaut, pas de couche `env` |
 | NB-D | npm suit la redirection vers le n° 2 : code 0, une redirection, l'archive demandée au n° 2, 563 trouvées par `integrity` |
 | NB-H | vrai registre : le journal de npm ne nomme que `registry.npmjs.org` ; code 0 |
+
+## Mesures NB-P, NB-P2, NB-E, NB-D et NB-H (2026-12-07T15:48:22Z à 15:48:44Z, `banc/npm_parents.sh` sur `bab95949`, journal `resultats/npm-parents-1.txt`)
+
+Les fichiers de réglages chargés sont relevés dans le journal de npm (lignes `config load:file:`), car `npm config list`
+refuse de tourner en mode espaces de travail.
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| NB-P sans `--prefix` | parent pris pour racine, son `.npmrc` lu ; `npm ci` en échec | **conforme** : `config list` échoue en `ENOWORKSPACES` ; le journal charge `parent/.npmrc` (le canari), pour `config` comme pour `ci` ; `npm ci` : code 1, `EUSAGE` (pas de verrou à la racine du parent) |
+| NB-P avec `--prefix` | la copie, aucun fichier de projet | **conforme** : préfixe local = la copie ; seul `copie/.npmrc` est cherché, et il est absent ; `npm ci` code 0 |
+| NB-P2 (`workspaces: ["**"]`, copie sous `sortie/.closure-npm/`) | sans `--prefix`, le projet devient la racine | **non conforme** : préfixe local = la copie, même sans `--prefix`. `**` n'a pas couvert un chemin qui passe par un dossier caché. La copie de closure sous un dossier caché protège donc par construction. Le cas d'un dossier visible est mesuré à part (NB-P2b) |
+| NB-E | `git` de la couche `env`, puis rien sous `env -i` | **conforme** : `git = "/canari/git"` et une couche `env` quand les variables passent ; `git = "git"` et aucune couche sous `env -i`. `registry` reste celui de la ligne de commande dans les deux cas |
+| NB-D | redirection suivie | **conforme** : code 0, 2 redirections au n° 1, 2 demandes d'`acorn` au n° 2, 563 archives trouvées par `integrity`. Écart nommé, comme pour go et yarn |
+| NB-H | le seul `registry.npmjs.org` | **conforme** : 483 demandes, toutes à `https://registry.npmjs.org` ; 15 connexions 443 vers 13 adresses IPv4 ; aucun autre port que 443, 53 et 0 |
+
+### Prédiction NB-P2b (`banc/npm_parents2.sh`, avant lancement)
+
+Même projet (`workspaces: ["**"]`, `.npmrc` canari), copie sous `sortie/closure-npm/copie`, sans dossier caché.
+- Sans `--prefix` : le journal charge `src/.npmrc`.
+- Avec `--prefix` : seul `copie/.npmrc` est cherché.

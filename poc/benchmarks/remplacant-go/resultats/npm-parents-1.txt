@@ -1,0 +1,19 @@
+début 2026-12-07T15:48:22Z
+584 archives au registre de banc
+== NB-P
+P sans : préfixe local  ; projet lu : 
+P sans, npm ci : code 1 ; npm error code EUSAGE
+P prefixe : préfixe local W/P/parent/sortie/copie ; projet lu : 
+P prefixe, npm ci : code 0 ; 
+== NB-P2 (sortie dans les sources)
+P2 sans : préfixe local W/P2/src/sortie/.closure-npm/copie ; projet lu : 
+P2 prefixe : préfixe local W/P2/src/sortie/.closure-npm/copie ; projet lu : 
+== NB-E
+E dans : registry = registry = "https://127.0.0.1:18481/" ; git = git = "/canari/git" ; couche env : 1
+E coupe : registry = registry = "https://127.0.0.1:18481/" ; git = git = "git" ; couche env : 0
+== NB-D (redirection du n° 1 vers le n° 2)
+D : code 0 ;  ; n° 1 : 2 redirection(s) ; n° 2 : 2 demande(s) d'acorn
+  trouvés par integrity : 563 ; égaux à hermeto : 563 ; égaux à nous : 563 ; sans fichier hermeto : 0
+== NB-H (vrai registre)
+H : code 0 ; hôtes du journal de npm :  483 https://registry.npmjs.org; ; connexions 443 : 15 vers 13 adresse(s) IPv4 ; ports hors 443, 53 et 0 : 0
+fin 2026-12-07T15:48:44Z
