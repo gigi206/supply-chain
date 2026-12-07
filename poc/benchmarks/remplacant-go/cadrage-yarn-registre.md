@@ -531,3 +531,27 @@ Restes, comme pour gomod : `SSL_CERT_DIR`, `HTTPS_PROXY` et `NO_PROXY` ne sont p
    - B3 : `diff_fermetures.py` doit donner à `closure fetch` corepack, node et `COREPACK_HOME` ;
    - B4 : la forme des demandes de yarn (noms à portée) face à `mandataire_banc.py` est à vérifier avant de supposer que les
      captures les servent.
+
+### Mesure YP0 à YP2 (2026-12-07T11:40:46Z à 11:41:01Z, `banc/yarn_parents.sh`, journal `resultats/yarn-parents-1.txt`)
+
+| N° | Prédit | Mesuré |
+|---|---|---|
+| YP0 | réglages d'aujourd'hui : canari de `yarnPath` écrit | conforme : `yarn --version` ne rend rien (le canari a remplacé yarn), l'install rend le code 0 sans aucun zip, et le canari `yarnpath` est écrit |
+| YP1 | `YARN_IGNORE_PATH=1` : greffon du parent chargé | conforme : version 4.18.0, 622 zips, canari `plugin` écrit |
+| YP2 | `YARN_RC_FILENAME` et `YARN_IGNORE_PATH=1` : aucun canari, install passe | conforme : version 4.18.0, 622 zips, aucun canari |
+
+**Défaut du chapitre yarn 2+ validé le 04/12.** La façade place sa copie sous `<sortie>/.closure-yarn/src`. Un `.yarnrc.yml`
+posé dans un dossier parent de la sortie est lu par yarn : son `yarnPath` est exécuté, et ses greffons sont chargés. Les
+portes ne lisent que le `.yarnrc.yml` du projet. C'est la même classe que le défaut de `go version` : l'outil dépend de ce qui
+entoure l'appel.
+
+Ce qu'on n'a pas mesuré :
+- dans Konflux, les parents de la sortie (`/var/workdir/cachi2/output` d'après le banc konflux-build-cli) ne sont pas les
+  sources, et qui peut y écrire n'est pas mesuré ;
+- Hermeto pose `ignorePath` (`yarn/main.py`:347), mais ce qu'il fait d'un greffon d'un parent n'est pas mesuré.
+
+Le défaut n'est pas présenté comme une faille.
+
+**Correction, intégrée à la conception** : yarn reçoit `YARN_IGNORE_PATH=1` et `YARN_RC_FILENAME=<nom propre à closure>`.
+Ses réglages sont écrits sous ce nom dans la copie, et le `.yarnrc.yml` du projet est retiré de la copie après lecture par les
+portes. Un témoin de banc (YP0 contre YP2) entre au rejeu.
