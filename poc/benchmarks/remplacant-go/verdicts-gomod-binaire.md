@@ -101,3 +101,41 @@ neutralisés les dates, les dossiers datés, les commits et les durées.
 Réponse « Je valide » à « Valides-tu les choix de session du chapitre gomod ? » (relevé `date -u` juste après la réponse :
 2026-12-07T09:59:56Z). Les choix de session ci-dessus sont validés, avec leurs conséquences, l'écart des redirections (GM36)
 compris. Le chapitre gomod par le vrai go est clos.
+
+## Défaut trouvé après la validation : `go version` hors de l'environnement de go (GM39 à GM41, rejeu 27)
+
+Constat, mesures D1 à D4 et prédictions dans [cadrage-gomod-binaire.md](cadrage-gomod-binaire.md), section « Défaut trouvé après
+la validation ». Le défaut ne touchait pas le téléchargement, qui gardait l'environnement de la section 2. Il touchait le seul appel
+à `go version`, qui sert à la ligne de journal :
+- cet appel héritait du dossier courant et de l'environnement de l'appelant ;
+- un `go.mod` à ligne `go` plus haute, ou un `GOTOOLCHAIN` de l'appelant, lui faisait chercher une autre chaîne ;
+- il écrivait la télémétrie de go sous le `HOME` de l'appelant ;
+- son erreur était jetée.
+
+Le témoin du banc a, lui, laissé deux `go.sum` hors de ses dossiers, dont `banc/go.sum`, commité par erreur dans `93368e96` et
+retiré.
+
+**Correction** (`c9a832b2`) : `go version` tourne sous `goEnv`, avec le `HOME` jetable où le fichier `mode` est à `off`, depuis
+`<sortie>/tmp-go/version`, effacé ensuite. Son erreur est écrite au journal. `gomod_temoins.sh` lance chaque cas depuis un dossier
+courant vide qui doit le rester, et ajoute le témoin « appelant ».
+
+| N° | Mesure | Verdict |
+|---|---|---|
+| GM39 | Binaire du rejeu 26 (`22fe8f30…`) : `go-sum-change` KO (un `go.sum` dans son dossier courant) ; « appelant » KO (version vide au journal, 15 entrées sous le `HOME` neuf : compteurs de télémétrie et verrou de go1.99.0) | **tenue**, avec un détail faux : aucun fils de télémétrie dans ce cas, les compteurs sont écrits sans lui |
+| GM40 | Binaire corrigé `b5bbbb4a…` : 10 OK sur 10 ; `go test` passe, `TestGoVersion` compris | **tenue** |
+| GM41 | Rejeu 27 (2026-12-07T10:20:47Z à 10:53:39Z, commit `c9a832b2`, binaire `b5bbbb4a…`, le même que celui de GM40, code 0, journal [rejeu-final-27.log](resultats/rejeu-final-27.log)) | **tenue** |
+
+Détail de GM41 :
+- Face au rejeu 26, la seule ligne changée hors bruit est « témoins gomod de closure : 10 OK, 0 KO » (9 OK avant).
+- La ligne « gomod: go mod download by … (go version go1.27.3 linux/amd64) » de l'e2e est inchangée, de même que les sha256 de l'e2e
+  et le corpus gomod (19 scénarios, 12 égaux).
+- Le reste est le bruit déjà connu : commits des dépôts de banc, nom temporaire de Hermeto, heures, et répartition des sorties de
+  l'oracle de C13.
+- Aucun `go.sum` hors des dossiers du rejeu.
+
+**Correction des textes** : « télémétrie coupée » (additif de clôture de l'ADR, état en vigueur, README) ne valait que pour le
+téléchargement jusqu'à `c9a832b2`. Elle vaut maintenant pour les deux appels de go. GM32 (« sans fils de télémétrie ») n'était
+tenue que parce que la télémétrie de cet hôte est déjà `off`. C'est le témoin « appelant », avec un `HOME` neuf, qui la contrôle
+désormais.
+
+**Validation** : le défaut a été trouvé après « Je valide ». La correction est à valider par le propriétaire.

@@ -523,3 +523,13 @@ conséquences (`verdicts-gomod-binaire.md`, rejeu 26). Parmi eux :
 - redirections du `GOPROXY` suivies.
 
 Statut inchangé : **Proposé**.
+
+*Correction après la clôture (2026-12-07, `c9a832b2`, rejeu 27)* : jusqu'à ce commit, « télémétrie coupée » ne valait que pour
+`go mod download`. L'appel à `go version`, qui sert au journal, héritait du dossier courant et de l'environnement de l'appelant :
+- un `go.mod` à ligne `go` plus haute, ou un `GOTOOLCHAIN` de l'appelant, lui faisait chercher une autre chaîne ;
+- il écrivait la télémétrie sous le `HOME` de l'appelant.
+
+Il tourne désormais sous le même environnement que le téléchargement, dans un dossier jetable (`verdicts-gomod-binaire.md`, GM39
+à GM41). La correction est à valider.
+
+Statut inchangé : **Proposé**.

@@ -140,7 +140,8 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   closure no longer downloads Go modules. After its gates (a module required by a `go.mod` without its archive line is refused,
   go is not run), it runs `go mod download -json` alone, the `go` of `PATH` (a link to another binary is refused), on a
   disposable copy of the sources, under `env -i` with `GOTOOLCHAIN=local`, `GOENV=off`, `GOFLAGS` empty, one `GOPROXY` URL,
-  `GOVCS=*:off`, `GOSUMDB=off`, `GOAUTH=off`, fresh caches and `HOME` (telemetry off), and `SSL_CERT_FILE` passed on when set
+  `GOVCS=*:off`, `GOSUMDB=off`, `GOAUTH=off`, fresh caches and `HOME` (telemetry off), and `SSL_CERT_FILE` passed on when set; `go version`, written to the log, runs
+  under the same environment from a disposable directory, never in the caller's directory or environment
   (go follows the redirects of its `GOPROXY`: proxy.golang.org sends large zips to `storage.googleapis.com`, and a redirect of a
   registry proxy outside its prefix is followed, unlike closure's own client; every file is still checked against `go.sum`);
   up to 5 runs, as Hermeto. Then every `.zip` and `.mod` go wrote is checked (h1) against the sums read before go, every `.info`
