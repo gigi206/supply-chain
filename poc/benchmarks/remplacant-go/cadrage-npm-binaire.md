@@ -692,3 +692,24 @@ verrou écrit à la main (NB-S).
   - ou les refuser sous mandataire.
 - **`--legacy-peer-deps` toujours passé** : sur npm-setup-node, il ne change pas le cache. Il permettrait d'ignorer le
   `.npmrc` du projet sans faire refuser un verrou fait sous cette clé (NB-L). Ce n'est mesuré que sur ce cas et sur NB-L.
+
+## Lectures avant les questions (relecture du conseiller)
+
+- **`always` est écarté** : il réécrit les `file://` (NB-LOC-always).
+- **Ce que closure écrit aujourd'hui pour une entrée git npm** :
+  - un dépôt nu en tar, `deps/git/<nom>-<commit>.git.tar` (`git.go`:73-170 ; npm-chalk : `chalk-chalk-f399cd0….git.tar`) ;
+  - ce n'est **pas** une archive que npm installe depuis `file://`. Les archives locales demandent donc une **étape
+    nouvelle** : closure empaquette le commit en `.tgz` sous `package/`, comme Hermeto le fait de son clone ;
+  - les entrées https sont déjà gardées telles quelles, sous `deps/npm-url/<16 hex>/<fichier>` : l'archive d'origine sert
+    directement en `file://`.
+- **Hôte sans règle sous mandataire, aujourd'hui** (`network/proxy.go`:280-306) :
+  - l'adresse est d'abord contrôlée contre la liste d'hôtes, puis jointe directement si son hôte n'a pas de règle ;
+  - `npm.jsr.io`, qui est dans la liste, est donc joint directement, et un hôte hors liste est refusé ;
+  - si npm téléchargeait lui-même les entrées https, il joindrait n'importe quel hôte, ce qui est un élargissement. Garder
+    le téléchargement de closure et l'archive en `file://` garde la portée d'aujourd'hui.
+- **Réseau sans `always`** :
+  - sous mandataire, closure réécrirait dans la copie l'hôte `registry.yarnpkg.com` en `registry.npmjs.org`, que le
+    remplacement par défaut envoie au mandataire. Le chemin est le même, et npm contrôle l'`integrity` du verrou ;
+  - chaque moitié est mesurée (NB-PF (a), NB-LOC), mais leur combinaison est une prédiction du rejeu ;
+  - `npm.jsr.io` reste joint directement, comme aujourd'hui ;
+  - la règle de l'union couvre les trois hôtes de registre et exclut les entrées servies en local.
