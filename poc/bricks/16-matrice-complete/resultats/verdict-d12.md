@@ -93,3 +93,30 @@ Posée seule, avant le verdict de nodejs 18, dont le texte en dépend. Relecture
 |---|---|
 | **Ajouter `-security` (Reco.)** | Le chroot et le build de bookworm prennent les corrections. Prix ci-dessus ; L1 refaite hors réseau avant T. La réserve du verdict de bookworm est levée pour le chroot ; les dépendances de build sont jugées à L2 |
 | Garder la réserve | État accepté au verdict de bookworm, comme pour trixie : les copies restent des changements de suite, le build prend `main` au 11/07/2026 (18 paquets du chroot sans leurs corrections) |
+
+## Question 3 : verdict de nodejs 18 au doc 04 (préparée à sec, 07/12/2026)
+
+Second envoi, après la réponse à la question 2. nodejs est une dépendance de build du deb (`Build-Depends: debhelper-compat (= 13), nodejs`), pas un paquet du chroot.
+
+| Critère ou cas | Mesure | Lecture |
+|---|---|---|
+| Amont : release ≤ 6 mois, et cas « Risqué » à plus de 12 mois | dernière 18.x : v18.20.8 du 2025-03-27, soit 620 jours au 07/12/2026 (`index.json`, non signé) | **remplit à la lettre le critère « Risqué »**, comme dnf 4 |
+| Distribution : support | nodejs absent de `security-support-limited` et de `security-support-ended.deb12` (`debian-security-support` du 30/06/2026, donc d'avant `eol`) | aucune restriction déclarée à cette date |
+| Distribution : corrections | `18.20.4+dfsg-1~deb12u3` dans `-security`, contre `deb12u2` dans `main`, sans date | une correction mesurée ; le build la prendra une fois `-security` mis en œuvre (question 2) |
+| Contributeurs, Scorecard, délai des CVE | non mesurés pour le paquet Debian | **non établi** |
+
+**Pondération** : précédent de dnf 4 (ligne 140). L'amont est sans release depuis plus de 12 mois, mais la distribution le reconstruit et le corrige encore.
+
+**Retour à « Risqué »**, testable au ré-audit :
+- nodejs ou libnode108 entre dans une liste de support restreint ou de fin de support pour deb12 (ces listes ne peuvent plus changer que par `-security`) ;
+- ou `eol-lts` de bookworm est atteint.
+
+**Plan de sortie** (proposé) :
+- retirer la cible Debian 12 de la matrice (même plan que bookworm) ;
+- ou installer dans le chroot un Node amont d'une ligne maintenue, comme Go amont. C'est un nouveau choix, ni évalué ni proposé ici.
+
+| Option | Effet |
+|---|---|
+| **À surveiller (Reco.)** | « À surveiller, chemin critique », par précédent de dnf 4 ; on inscrit le retour à « Risqué » et le plan de sortie ci-dessus. Réserve tant que `-security` n'est pas mis en œuvre : le build prendrait `deb12u2` |
+| Sans entrée | Comme le nodejs de trixie aujourd'hui : aucune entrée (§1, ligne 24) ; l'amont « Risqué » à la lettre n'est alors écrit nulle part |
+| Risqué | Interdit : bookworm ne se construit plus sans changer la source de nodejs (Node amont, à évaluer) ou sans retirer la cible |
