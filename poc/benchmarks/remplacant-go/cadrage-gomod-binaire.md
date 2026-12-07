@@ -526,3 +526,67 @@ une requête vers sum.golang.org sortirait de l'URL unique, alors que la règle 
   de `go.sum`, que closure refuse de toute façon.
 - **Message de refus** : il se lit dans les champs `Error` du flux `-json` (GM24) **et** sur la sortie d'erreur (GM28).
 - **Nouvelle question pour le propriétaire** : `GOSUMDB=off` au lieu de `sum.golang.org` (la section 2 avait suivi Hermeto).
+
+## Décisions du propriétaire (relevé `date -u` juste après les réponses : 2026-12-07T08:10:11Z)
+
+- **`--cache`** : « B : servir les autres (Recommandé) ». Avec un paquet gomod, le cache (`--cache` ou `CLOSURE_CACHE`) sert les
+  autres types. gomod passe par go, au réseau ou au mandataire, et le journal le dit, sur la sortie d'erreur et non dans
+  `closure.json`, pour ne pas changer ce fichier.
+- **Autorité TLS** : « Transmettre (Recommandé) ». `SSL_CERT_FILE` est transmis à go quand l'appelant l'a (témoin GM24).
+  `SSL_CERT_DIR`, `HTTPS_PROXY` et `NO_PROXY` restent hors du chapitre, nommés N. Le client de closure honore déjà
+  `HTTPS_PROXY` (`http.ProxyFromEnvironment`, `internal/network/network.go` l. 49), et go, sous `env -i`, ne le reçoit pas.
+- **`GOSUMDB`** : « GOSUMDB=off (Recommandé) ». La section 2 change sur ce point : go ne joint que le `GOPROXY` (GM27), et le
+  refus d'un fichier contredit par `go.sum` reste celui de go (GM28).
+
+## Refus, changements du banc et prédictions du rejeu (avant le code)
+
+**Refus, précisés après GM24 et GM28** :
+- un champ `Error` du flux `-json` donne le module (`Path`, `Version`). Le refus est porté par le PURL de ce module, avec le
+  message de go ;
+- si go sort en erreur sans champ `Error` (cas de GM28, message sur la sortie d'erreur), le refus porte sur le module principal
+  du paquet, avec les premières lignes de la sortie d'erreur ;
+- un contrôle de closure qui échoue refuse le PURL du module du fichier en cause ;
+- dans tous les cas, rien n'est écrit pour le paquet.
+
+**Changements du banc** (avant le rejeu, chacun relu) :
+- **B1** `rejeu_final.sh` : le dossier de go 1.27.3 (`outils:go-1.27`) en tête du `PATH`, et `go version` écrit au journal.
+  Il est hérité par `diff_fermetures.py`, `temoins.py`, `temoins_suite.py` et les autres bancs qui lancent le binaire.
+- **B2** `mandataire_commun.sh`, `kbc()` : même dossier de go dans le `PATH`. `konflux_e2e.sh` a déjà go 1.24.7 dans le sien,
+  ce qui suffit pour sample-app (`go 1.24`).
+- **B3** `diff_fermetures.py` : go-oras et go-yq sont comparés à la sortie de Hermeto, par les noms et les octets des `.zip`,
+  `.mod` et `.info`. Pour eux, closure doit rendre le code 0 sans refus. Les cas vendor gardent la comparaison à l'oracle.
+- **B4** `temoins.py` :
+  - les trois témoins gomod servis par le cache (zip à octet changé, zip valide modifié, `.mod` modifié) ne visent plus closure,
+    puisque gomod ne lit plus le cache (décision B). Attendu : l'oracle refuse, closure ne refuse pas pour gomod, et aucun fichier
+    altéré sous `deps/` ;
+  - le témoin « `go.sum` modifié dans les sources » : les deux refusent, et le refus de closure nomme le module refusé par
+    l'oracle.
+- **B5** `gomod_temoins.sh` (nouveau) : les témoins propres à closure, par un « go » de banc placé en tête du `PATH`. Ce script
+  lance le vrai go par son chemin absolu, puis altère le dossier. Les cas sont :
+  - zip altéré ;
+  - `.mod` altéré ;
+  - `Version` d'un `.info` changée ;
+  - zip hors des sommes ajouté ;
+  - `sumdb/` ajouté ;
+  - `go.sum` de la copie changé ;
+  - go absent du `PATH` ;
+  - lien `go` vers un binaire d'un autre nom (cas d'un shim).
+
+  Chacun doit refuser, avec rien d'écrit pour gomod.
+- **B6** Captures du mandataire refaites par `nexus_capture.sh`, avec le nouveau binaire et le vrai Nexus 3.94.0 lancé par son
+  digest (image présente, relevé). Les anciennes captures sont gardées sous un autre nom, et le manifeste
+  `nexus-captures.sha256` est réécrit.
+
+| N° | Prédiction du rejeu complet (après B1 à B6) |
+|---|---|
+| GM9 | e2e sample-app hors réseau : les trois sha256 du rejeu 24 (`99ddc97c…`, `4edbd0c5…`, `aced5612…`) ; de même pour konflux_e2e, en SPDX et en CycloneDX, avec mobster à 0 ligne error/warning |
+| GM10 | Lecteurs : 0 ÉCART, altérations comprises (lecteur intact) |
+| GM30 | Fermetures : go-oras et go-yq égaux à la sortie de Hermeto (27 `.zip`, 32 `.mod`, 27 `.info` ; 33, 43 et 33 ; mêmes octets), code 0 sans refus ; les 41 autres cas égaux à l'oracle comme au rejeu 24, vendor/ggcr et vendor/chains compris (mêmes refus) |
+| GM31 | `temoins.py` : tous tenus sous les attendus de B4 ; `temoins_suite.py` : tous OK (N-Go-1 par la porte d'avant go, N-Go-2 par la comparaison de `vendor/` nourrie par go) |
+| GM32 | `gomod_temoins.sh` : les 8 cas refusent, rien d'écrit pour gomod |
+| GM33 | Mandataire : le cas gomod (go-yq) passe en mesure sous `unshare -rn` (code 0) ; X1 « 109 fichiers sous deps/ » (33 + 43 + 33, au lieu de 89), sortie identique hors marque, 33 composants marqués ; X4/X8 gomod : 109 fichiers, inchangés hors marque ; Z3 de la capture : marques de closure égales à celles de Hermeto pour gomod |
+| GM34 | Arêtes : go-oras et go-yq passent à « outil seul 0 », car les arêtes en trop venaient des modules de test, que go ne télécharge pas. `arêtes égales aux gestionnaires` passe de 13 cas (rejeu 24, sur 19 lignes) à 15 |
+| GM35 | SPDX et CycloneDX : toutes les sorties restent valides |
+
+Les autres lignes du rejeu restent celles du rejeu 24. Hors rejeu, non mesuré : GM11, c'est-à-dire les scénarios gomod du corpus
+de Hermeto par la façade.

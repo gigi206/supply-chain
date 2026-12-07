@@ -500,3 +500,11 @@ relevées à 22:57:41Z et 23:13:02Z :
   échoue hors réseau sans `.info`.
 
 Statut inchangé : **Proposé**.
+
+*Chapitre gomod, décisions du 2026-12-07 (relevées à 08:10:11Z)*, après les mesures GM22 à GM29 du cadrage :
+- **`--cache` avec un paquet gomod** : le cache sert les autres types, gomod passe par go, et le journal le dit ;
+- **`SSL_CERT_FILE`** est transmis à go quand l'appelant l'a. C'est un écart nommé face à Hermeto, qui ne transmet rien ;
+- **`GOSUMDB=off`** : go ne joint que le `GOPROXY`. Il refuse toujours un fichier contredit par `go.sum`, et closure refuse ce que
+  `go.sum` ne couvre pas. Hermeto met `sum.golang.org`, qui est joint en direct, hors du mandataire, dès qu'une somme manque.
+
+Statut inchangé : **Proposé**.
