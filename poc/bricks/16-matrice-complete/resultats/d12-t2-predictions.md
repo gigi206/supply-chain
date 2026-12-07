@@ -42,17 +42,19 @@ Hors des tâches : seule l'annotation de signature diffère ; `spec.results` et 
 - **Ordre d'exécution** (avis du conseiller) : le banc a joué `prefetch` puis `prefetch-chroot` en série. Le script trixie n'écrit que sous `miroir/` et ne nettoie pas la racine du workspace (lignes 7, 12, 25 et 38). Rien ne prouve pourtant que deux téléchargements parallèles tiennent dans le même volume. `prefetch-chroot` porte donc `runAfter: [prefetch]` : l'ordre signé est celui du banc. `construire` attend `prefetch`, `prefetch-chroot` et `preparer`.
 - **Dépôt neuf de l'image** : `08-trust-plane/stockage/zot.json` (suivi par git ; ce n'est pas l'état en service) couvre `builds/**`. `poc-ecriture` et `poc-build` y ont `create` et `update` ; `poc-images` a `create` par digest seulement. `builds/builders/sbuild-debian12` est couvert par ce motif. La tâche `publier-image` lit le Secret `zot-images`, qui n'est pas lu (Secret). Le droit d'écrire ce dépôt neuf est donc jugé à B.
 - **VerificationPolicy** : lue dans le dépôt par C3 (`taches-plateforme`, motif `tekton/(tasks|pipelines)/[a-z0-9-]+`, quel que soit le digest). Elle n'est pas relue dans le cluster.
+- **Nom de la pipeline** : `metadata.name: builder-sbuild` et le dépôt `tekton/pipelines/builder-sbuild` sont gardés, comme le dessin le prévoit ([`d12-dessin.md`](d12-dessin.md), ligne 42 : « les noms des pipelines sont gardés aussi, comme en C3 »). La 20 range les dépendances d'une provenance par genre (`20-kpi/recalcul.py`, lignes 139 et 140 : une dépendance nommée `pipeline`), et non par nom de pipeline, d'après ces seules lignes. L'effet complet sur les lecteurs de la 20 n'est pas lu ; il sera jugé à B.
+- **Digests des étiquettes `16` et `07d`** : lus dans les journaux de C2 et C3, jamais dans `rejeu-bloc.sh`, que C5 a réécrit. Pour `16` : lignes `BUNDLE POUSSÉ` de [`c2-taches-bundles.log`](../auto-amorcage/c2-taches-bundles.log) (79 et 82) et de [`c3-pipelines-bundles.log`](../auto-amorcage/c3-pipelines-bundles.log) (99). Pour `07d` : `c2-taches-bundles.log`, lignes 86 et 89, et `c3-pipelines-bundles.log`, ligne 88.
 - **Modèle** : C2 (tâches) et C3 (pipelines), fusionnés : mêmes outils (`tkn` 0.46.2, `zot` 2.1.22, `crane` 0.20.6, `yq` v4.54.3), clé des tâches lue par tkn seul, `TZ=Europe/Paris` pour toute poussée, Zot jetable sur 127.0.0.1:5078.
 
 ## Étapes du script (écrit après l'accord)
 
-Script prévu : `d12-t2.sh`, journaux `resultats/d12-t2-<étape>.log`, refus de tourner si le journal existe, ligne de fin `date -u` à chaque étape. Arrêt fermé avant toute signature ou écriture si un contrôle échoue ; écarts comptés après une écriture.
+Script prévu : `d12-t2.sh`, journaux `resultats/d12-t2-<étape>.log`, refus de tourner si le journal existe, ligne de fin `date -u` à chaque étape. Arrêt fermé avant toute signature ou écriture si un contrôle échoue. Comme C3 après sa retouche (`cb47260d`), **toute mesure en écart arrête avant la poussée qui suit** ; les écarts mesurés après une écriture sont comptés, pas rattrapés. Tout le local (`sec`, `repetition`) passe avant le premier appel au cluster.
 
 | Ordre | Étape | Lieu | Accord |
 |---|---|---|---|
 | 1 | `sec` | hôte seul : T2-1 à T2-7 | aucun (préparation) |
-| 2 | `admission` | cluster : lectures et trois dry-run serveur, rien créé | **accord** |
-| 3 | `repetition` | hôte, sans la clé : chemin de signature joué sur les fichiers signés en service | aucun (préparation) |
+| 2 | `repetition` | hôte, sans la clé : chemin de signature joué sur les fichiers signés en service | aucun (préparation) |
+| 3 | `admission` | cluster : lectures et trois dry-run serveur, rien créé ; Loki par Grafana | **accord** |
 | 4 | `signer-taches` | hôte : deux `tkn task sign`, Zot jetable | **accord** |
 | — | commit des deux fichiers signés et du journal | session | — |
 | 5 | `bundles-taches` | vrai Zot : quatre poussées | **accord** |
@@ -75,7 +77,7 @@ Script prévu : `d12-t2.sh`, journaux `resultats/d12-t2-<étape>.log`, refus de 
 | T2-4 | Croisement par nom : paramètres 5 sur 5 et 12 sur 12 ; workspaces égaux ; `DIGEST_CONSTRUIT` déclaré |
 | T2-5 | Paramètres neufs égaux à l'octet (JSON) à ceux du banc. Les sha256 de `env-prefetch-chroot.json` et `env-construire.json` sont journalisés, et les valeurs redérivées par `valeurs()` de `d12-t.sh` (journaux de relevé et liste `66cb6aec…`) leur sont égales |
 | T2-6 | `runAfter` : `prefetch-chroot` après `prefetch` ; `construire` après `prefetch`, `prefetch-chroot` et `preparer` |
-| T2-7 | Témoins du Zot jetable : les tâches et la pipeline en service redonnent `0af5fd86…`, `4a50d537…` et `4e91e6d9…`, lus dans les journaux de C2 et C3 |
+| T2-7 | Témoins du Zot jetable : les tâches et la pipeline en service redonnent `0af5fd86…`, `4a50d537…` et `4e91e6d9…`, lus dans les lignes `BUNDLE POUSSÉ` des journaux de C2 et C3 |
 
 ### `admission` (cluster, accord)
 
@@ -86,6 +88,7 @@ Script prévu : `d12-t2.sh`, journaux `resultats/d12-t2-<étape>.log`, refus de 
 | T2-8 | Avant : ni Task `prefetch-deb` ni Task `construire-builder` ni Pipeline `builder-sbuild` dans `builds` (`get --ignore-not-found`, vide). **Autre issue** : un objet présent rend le dry-run `create` injugeable ; arrêt, rien n'est signé | moyenne |
 | T2-9 | Trois `kubectl create --dry-run=server -n builds` : `task.tekton.dev/prefetch-deb`, `task.tekton.dev/construire-builder`, `pipeline.tekton.dev/builder-sbuild`. **Autre issue** : un refus arrête tout, rien n'est signé, la copie est corrigée et un nouveau passage est demandé | haute pour la pipeline (précédent de la 07d, `pipeline-go.sh admission`) ; moyenne pour les tâches (aucun précédent) |
 | T2-10 | Après : toujours rien (`get --ignore-not-found`, vide) | haute |
+| T2-10b | Traçabilité : les trois dry-run sont comptés dans l'audit de l'API de Kubernetes par Loki (Grafana, compte auditeur, compte seulement), relevé quelques minutes après, délai d'ingestion oblige. Un audit qui ignore les requêtes en dry-run serait une lecture, pas un échec | basse |
 
 ### `repetition` (hôte, sans la clé)
 
@@ -97,7 +100,7 @@ Le chemin de signature est joué sur les fichiers signés en service (tâches de
 |---|---|
 | T2-11 | Deux signatures neuves par `tkn task sign`, jamais refaites ; une signature déjà au cache est reprise avec son sha256 et sa date |
 | T2-12 | Chaque signature est acceptée par la clé publique ; une copie altérée (`set -eu` → `set -e`) est refusée |
-| T2-13 | Contenu signé = copie : la norme de C2 est le contrôle bloquant ; la comparaison stricte est une mesure, sans prédiction d'égalité (la source est cette fois une copie non signée) |
+| T2-13 | Contenu signé = copie : la norme de C2 est le contrôle bloquant. La comparaison stricte est **relevée sans être comptée** : ses différences sont écrites au journal, sans prédiction d'égalité (la source est cette fois une copie non signée), et n'arrêtent pas le passage. Seule la norme peut arrêter |
 | T2-14 | Zot jetable : deux poussées de chaque bundle au même digest, qui prédit le vrai. Fichiers écrits sous `debian12/taches/` seulement sans écart, sha256 au journal |
 
 ### `bundles-taches` (accord)
@@ -114,7 +117,7 @@ Le chemin de signature est joué sur les fichiers signés en service (tâches de
 |---|---|
 | T2-18 | Lecture anonyme du vrai Zot avant le rendu : les deux tâches servies sous `16-d12` aux digests des lignes `BUNDLE POUSSÉ` du journal commité. Rendu : la copie, dont seules les valeurs `bundle` de `prefetch-chroot` et de `construire` changent, choisies par nom de tâche. Diff rendu contre copie : ces deux chemins exactement. Dans le rendu, `0af5fd86` apparaît une fois (`prefetch` trixie), `4a50d537` jamais |
 | T2-19 | Une signature neuve par `tkn pipeline sign`, acceptée ; la copie qui ré-épingle `4a50d537…` pour `construire` est refusée |
-| T2-20 | Contenu signé = rendu par la norme des pipelines (contrôle bloquant) ; comparaison stricte mesurée. La source porte déjà les `description: ""` de `spec.results`, mais aucune égalité n'est prédite pour les éléments neufs |
+| T2-20 | Contenu signé = rendu par la norme des pipelines (contrôle bloquant). Comparaison stricte **relevée sans être comptée**, comme en T2-13. La source porte déjà les `description: ""` de `spec.results`, mais aucune égalité n'est prédite pour les éléments neufs |
 | T2-21 | Zot jetable : deux poussées au même digest, qui prédit le vrai ; fichier écrit sous `debian12/pipelines/` seulement sans écart |
 
 ### `bundles-pipeline` (accord)
@@ -124,9 +127,17 @@ Le chemin de signature est joué sur les fichiers signés en service (tâches de
 | T2-22 | Avant : `builder-sbuild:16-d12` absente ; `16` sur `4e91e6d9…` ; `07d` sur `271dbb2f…`. Fichier et journal suivis et égaux à `HEAD` |
 | T2-23 | Deux poussées par `poc-ecriture` : la première égale au digest prédit (arrêt fermé sinon), la seconde au même digest |
 | T2-24 | Après : `16-d12` sur le digest prédit, `16` et `07d` inchangées. Catalogue non vide, comparé par ensemble avant `bundles-taches` et après `bundles-pipeline` : aucun dépôt nouveau, aucun disparu |
-| T2-25 | Lignes d'audit de Zot qui citent les trois dépôts, dans Loki (Grafana, compte auditeur, compte seulement) : en hausse |
+| T2-25 | Lignes d'audit de Zot qui citent les trois dépôts, dans Loki (Grafana, compte auditeur, compte seulement), relevées quelques minutes après la dernière poussée (délai d'ingestion) : en hausse |
 | T2-26 | Disque de sc-stockage (`disque_utilise_ratio`, Prometheus par Grafana) avant `bundles-taches` et après `bundles-pipeline` : écart de 0,001 au plus |
 | T2-27 | `politique/porte/taches.yml` et `07d/rejeu-bloc.sh` inchangés ; aucun objet créé dans le cluster |
+
+### Arrêt entre les deux poussées, et reprise
+
+Si le passage s'arrête après `bundles-taches` et avant `bundles-pipeline`, il laisse deux bundles de tâches sous `16-d12` que rien ne référence : aucune pipeline signée ne les épingle, aucun PipelineRun ne les emploie. Zot n'a pas de `delete` : ils restent. La reprise relance l'étape suivante. Une étiquette `16-d12` doit être absente, ou déjà sur le digest prédit, sinon c'est l'arrêt (règle de C2-29). Une signature déjà au cache est reprise, jamais refaite.
+
+### Prix d'un défaut vu à B
+
+**Ce qui sera signé n'a jamais été exécuté par Tekton** : le banc a joué les scripts dans des pods nus, et le dry-run ne résout pas les bundles. Un défaut que seul B révèlerait (substitution d'un paramètre, résultat, workspace, ordre, publication) ne se corrige pas en place, puisque `16-d12` ne se déplace jamais. Il coûterait une **étiquette neuve** (par exemple `16-d12-2`), trois signatures et six poussées de plus. Les bundles fautifs resteraient servis, sans référence.
 
 ## Effets ailleurs, par lecture
 
@@ -149,8 +160,15 @@ Lancer `admission`, `signer-taches`, `bundles-taches`, `signer-pipeline` et `bun
 - **trois signatures** par la clé des tâches : deux `tkn task sign` et un `tkn pipeline sign` ;
 - **six poussées** par `poc-ecriture`, étiquette `16-d12` seulement, deux par dépôt : `tekton/tasks/prefetch-deb`, `tekton/tasks/construire-builder` et `tekton/pipelines/builder-sbuild` ;
 - **lectures anonymes** du vrai Zot : étiquettes `16-d12`, `16` et `07d` des trois dépôts, et catalogue ;
-- **Grafana**, compte auditeur : Loki (audit de Zot) et Prometheus (disque) ;
+- **Grafana**, compte auditeur : Loki (audit de Zot, audit de l'API de Kubernetes pour T2-10b) et Prometheus (disque) ;
 - trois commits locaux intermédiaires, sans poussée git ;
 - **ni pod, ni ssh, ni VM**.
 
 Le script sera écrit après l'accord, commité, relu par le conseiller, recommité, puis `sec` et `repetition` seront joués d'abord.
+
+**Autre option** : `admission` seule, après `sec` et `repetition`. Les signatures et les poussées feraient alors l'objet d'un second envoi, une fois le dry-run lu.
+
+## Écart et relecture
+
+- **Écart** : la copie de la pipeline a été écrite et commitée avec ces prédictions (`b1ab25d8`), avant tout accord. Les copies de T l'avaient été après l'accord de l'envoi 1. Mon annonce ne parlait que de prédictions. Elle n'a aucun effet hors du dépôt.
+- **Relecture** : le conseiller a relu ces prédictions après `b1ab25d8`. Ses retouches sont faites ici : nom de la pipeline, digests lus dans les journaux de C2 et C3, comparaison stricte relevée sans compter, arrêt avant la poussée qui suit toute mesure en écart, local avant le cluster, traçabilité du dry-run, arrêt entre les poussées, prix d'un défaut vu à B. **Elles ne sont pas relues.**
