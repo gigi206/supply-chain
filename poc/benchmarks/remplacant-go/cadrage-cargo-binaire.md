@@ -434,3 +434,10 @@ Relevé `date -u` : 2026-12-08T13:14:29Z. Points relevés :
 - **Prix à dire** : condition `requireAuthentication` (et son revers) ; blocage du compte un temps après un mot de passe faux ;
   refus d'un parent à `.cargo/config*`, dont `~/.cargo/config.toml` sur un poste de développeur ; l'argument « le mandataire »
   pour choisir cargo était faux.
+
+## Décision du propriétaire après D-C4 (relevé `date -u` juste après la réponse : 2026-12-08T13:16:38Z)
+
+- **« Vrai cargo + porte »** : le vrai cargo télécharge ; sous mandataire à identifiants, closure lit d'abord le `config.json`
+  du mandataire avec les identifiants (401 ou 403 : refus ; sans `auth-required` : refus qui nomme `requireAuthentication`).
+- Question laissée sans réponse : le dépôt cargo du Nexus du propriétaire a-t-il `requireAuthentication` ? (N)
+- **Suite** : conception du code et prédictions des témoins, écrites et commitées avant le code.
