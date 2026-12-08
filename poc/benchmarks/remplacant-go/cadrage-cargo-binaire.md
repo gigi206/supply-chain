@@ -227,3 +227,25 @@ Relevé `date -u` : 2026-12-08T11:49:24Z. Lectures faites :
 
 Prix nommé dès maintenant pour le refus des parents : `~/.cargo/config.toml` est un parent de toute sortie sous `~`. L'hôte
 n'en a pas, le banc ne le verra donc pas ; le refus touchera tout poste qui en a un, et son message nommera le fichier.
+
+## Compléments (2026-12-08T11:50:17Z à 11:55:13Z, `banc/cargo_binaire2.sh` sur `00f3af97`, journal `resultats/cargo-binaire-2.txt`)
+
+Index rempli une fois en mode amont (sans identifiants) : code 0, 1 `config.json`, 86 entrées d'index, 88 crates ; cache
+`127.0.0.1-c844670a51129832`, 88 sha256 égaux.
+
+| Mesure | Prédiction | Mesure |
+|---|---|---|
+| CB-M1 (`config.json` du vrai Nexus, sans `auth-required`) | N | `config.json` d'abord « sans » (401), puis « juste » ; 86 entrées d'index « juste » ; **crates « sans »** (7 demandes 401) : échec, puis **cargo plante** (code 139, erreur de segmentation, après son message d'erreur). **Recul** face aux 89 « juste » du rejeu 33 |
+| CB-M2 (`auth-required: true`) | toutes « juste », code 0, 88 crates | **tenue** : 88 crates et 86 index « juste », code 0, 88 sha256 égaux ; `config.json` d'abord « sans » (401) puis « juste », comme M1 |
+| CB-M3 (sans `--respect-source-config`) | remplacement ignoré, échec réseau | **tenue** : aucune demande au mandataire, code 101 (« unable to update registry `crates-io` ») |
+| CB-G2 (vendor, (b), `PATH` = cargo + git) | code 0, ni rustc ni github | **tenue** : code 0, 84/84 ; processus : cargo, git (7), `git-upload-pack`, `sh` ; aucune connexion hors DNS et Fastly (12 `connect(AF_UNSPEC)` relus : déconnexions de sockets du résolveur) |
+| CB-P3 (ripgrep, son `[workspace]`, sous un parent à `[workspace]`) | code 0 (faible) | **tenue** : cargo s'arrête à la racine de ripgrep |
+
+### Ce que les compléments changent
+
+- **Mandataire à identifiants** : avec le vrai cargo, les crates ne portent l'en-tête que si le `config.json` du mandataire
+  déclare `auth-required`. Le `config.json` capturé du vrai Nexus (lecture anonyme) ne le déclare pas ; ce que rend un
+  Nexus **authentifié** : N. Hermeto, qui lance cargo, a la même limite (déduction, non mesuré sur Hermeto).
+- **`--respect-source-config`** est nécessaire : sans lui, cargo ignore le mandataire.
+- **Refus des parents** : seulement un parent à `.cargo/config*`, ou à `[workspace]` quand le paquet n'a pas le sien
+  (CB-P2 contre CB-P3).
