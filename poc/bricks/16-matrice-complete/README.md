@@ -254,6 +254,15 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
 - **Dossiers** : `16/d12` et `16/j2/d12-gnupg` restent gardés ; `d12-l2.sh` et `d12-p.sh` lisent `16/d12`. Leur effacement reste à décider.
 - **Suite** : D, à préparer à sec.
 
+## Q : liste revue de la porte, préparée à sec le 08/12/2026
+
+Préparé sur « continue » (2026-12-08T10:34:03Z), sans `kubectl` ni réseau ([prédictions et résultats du banc](resultats/d12-q-predictions.md)).
+
+- **Liste** : trois références à ajouter, aucune retirée (21 → 24) : `prefetch-deb@c97c73d4` et `construire-builder@fda4f065` (T), `construire-deb@bde403c3` (D).
+- **Banc sur l'hôte** ([`d12-q-banc.sh`](d12-q-banc.sh), [journal](resultats/d12-q-banc.log)) : 17 OK, 0 KO. `ec opa test` 39/39 sous les deux listes ; une fermeture faite par `prefetch-deb@c97c73d4` est admise sous la variante et refusée sous la liste en service.
+- **Effet sur les rejeux** (lu) : aucun lecteur de la liste ne casse ; un rejeu de zéro poserait trois références vers des bundles absents.
+- **À accorder** : l'application dans le dépôt, l'additif à l'ADR 0002, puis la pose, avec quatre Jobs de la porte (témoins avant et après sur `17cc214b` et `ca044da7`). Le Job sur `ca044da7` restera en échec faute de VSA et de scan.
+
 ## D, envoi 2 : deb bookworm signé, construit et publié sous Tekton, fait le 08/12/2026
 
 « Tout lancer (Reco.) » (09:06:09Z). [Prédictions et résultats](resultats/d12-d2-predictions.md) ; script [`d12-d2.sh`](d12-d2.sh), sept étapes, **0 écart** à chacune.

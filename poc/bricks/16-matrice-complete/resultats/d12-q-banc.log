@@ -1,0 +1,41 @@
+# d12-q-banc.sh, 2026-12-08T10:46:20Z, dépôt 17007274, script f27bf801d928c56a
+GARDER=1
+ec v0.10.42 ; bibliothèque ebd3fbd270297c15f590f4023360465ffb41d4fe ; tkn 0.46.2
+## valeurs lues dans les fichiers
+  PD=sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+  CB=sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+  CD=sha256:bde403c3587de6f42bf935bdac44289dbbb900ca2c6bc96c80567842c1e82312
+## A  entrées
+OK   A-1 fichiers égaux à HEAD : 4
+OK   A-2 une seule valeur pour chaque digest : 1 1 1
+OK   A-2 préfixes : c97c73d4 fda4f065 bde403c3
+OK   A-3 tkn task verify des 3 fichiers signés de debian12/taches (taches.pub) : 3
+OK   A-4 liste de HEAD : références ; empreinte ; présence des trois : 21 ; 8951cb81a52b01aa ; 0
+## V  variante de la liste (ajouts seuls, après les références de chaque clé)
+OK   V-1 lignes ref ajoutées, lignes retirées ; références : 3 0 ; 24
+OK   V-2 nouvelle référence en dernier sous sa clé : 3
+  marques @ACCORD_Q@ dans la variante : 3
+  sha256 de la variante (avant remplacement de la marque) : 6d280808c502a93ad8c2731ee22f1a485ba3952332fe94e1f18fd876e17a2cd3
+## T  ec opa test (bibliothèque du commit de la porte, sans ses tests)
+OK   T-1 ec opa check (règles et tests ; la variante est jugée par T-3) : OK
+OK   T-2 liste et tests de HEAD : 39/39 
+OK   T-3 liste variante, tests de HEAD : 39/39 
+## M  fermeture deb faite par prefetch-deb bookworm (fichier du banc, paquet porte_test, hors du dépôt)
+  liste variante : m1_bookworm_admise PASS
+  liste variante : m2_bookworm_refusee FAIL
+  liste de HEAD  : m1_bookworm_admise FAIL
+  liste de HEAD  : m2_bookworm_refusee PASS
+OK   M-1 variante : fermeture bookworm admise : PASS
+OK   M-2 témoin, HEAD : fermeture bookworm refusée : PASS
+  relevé (non compté) : m1 sous HEAD FAIL ; m2 sous la variante FAIL (FAIL attendus)
+## P  tâches des provenances archivées dans les deux listes
+OK   P-1 deb ca044da7 (variante ; HEAD) : 3/3 ; 2/3
+OK   P-2 fermeture 2ba7f426 (variante ; HEAD) : 2/2 ; 1/2
+OK   P-3 constructeur 5b257f00 (variante ; HEAD) : 5/5 ; 3/5
+OK   P-4 deb en service 17cc214b (variante ; HEAD) : 3/3 ; 3/3
+## R  tables F_* du script frère (tâches) dans les deux listes
+  lignes de tâches lues dans les tables F_* : 5
+OK   R-1 tâches des tables F_* absentes (variante ; HEAD) : 0 ; 0
+  gardé : 6d280808c502a93ad8c2731ee22f1a485ba3952332fe94e1f18fd876e17a2cd3  taches.yml
+dossier du banc effacé : oui
+# fin 2026-12-08T10:46:22Z ; bilan : 17 OK, 0 KO

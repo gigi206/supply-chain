@@ -34,11 +34,21 @@ Le dessin demandait de lire cet effet avant Q (« Limites », ligne 151).
 
 ### Additif à l'ADR 0002 (vrai choix, question à part)
 
-L'ADR 0002 est **accepté** et ne porte que sur le rpm. Son point 5 ne couvre ni Debian ni Ubuntu (ligne 57). Le dessin demande un additif **avant la pose**. Texte proposé, de constat seulement :
+L'ADR 0002 est **accepté** et ne porte que sur le rpm. Le dessin demande un additif **avant la pose**.
 
-> **Additif du 08/12/2026 (brique 16, Debian 12), constat sans changement de la décision.** Le deb suit en pratique le modèle de l'archive de l'utilisé. Sa fermeture ne contient que les paquets du verrou. Elle est tirée d'instantanés datés de `snapshot.debian.org` (bookworm et bookworm-security), revérifiée contre l'`InRelease` épinglé par la pipeline signée, et gardée dans Zot sous `builds/fermetures/` (`sample-app-deb12@2ba7f426`). Trixie suit le même modèle depuis la 06. La décision de cet ADR reste limitée au rpm ; l'étendre à Debian demanderait une décision du propriétaire.
+**Ce que dit déjà l'ADR**, lu après la relecture du conseiller (lignes 14 à 121) :
+- point 5 de la décision : « le deb est hors de cette décision : il reste sur `snapshot.debian.org` » ;
+- contexte : pour la 06 et la 07d, résolution contre `snapshot.debian.org`, puis seule la fermeture compte ;
+- conséquences : le deb sur `snapshot.debian.org` est un **écart au doc 00, §11, hérité de la 06 et de la 07d**.
 
-Options : « Constat » (l'additif ci-dessus) ou « Reporter » (rien n'est écrit, et la pose attend ou part sans additif, selon ta réponse).
+Une première version de ce texte rangeait la fermeture deb dans l'« archive de l'utilisé ». Elle était fausse. Dans l'ADR, cette option garde les **métadonnées signées complètes** de la distribution et permet de **résoudre une dépendance nouvelle sans réseau**. Aucune des deux propriétés n'est mesurée pour la fermeture deb. Texte retenu, de constat seulement :
+
+> **Additif du 08/12/2026 (brique 16, Debian 12), constat sans changement de la décision.** Bookworm suit le point 5 comme trixie. Il est résolu contre des instantanés datés de `snapshot.debian.org` (bookworm et bookworm-security), puis seule la fermeture compte (`builds/fermetures/sample-app-deb12@2ba7f426`). L'écart au doc 00, §11, hérité de la 06 et de la 07d, s'étend donc à bookworm. Que la fermeture deb remplisse les critères de l'archive de l'utilisé (métadonnées signées complètes, résolution d'une dépendance nouvelle sans réseau) n'est pas mesuré.
+
+Trois options :
+- **Constat** : l'additif ci-dessus est écrit avant la pose ;
+- **Poser sans additif** : la pose ne l'attend pas ;
+- **La pose attend** : rien n'est écrit, et la question de pose n'est pas posée.
 
 ## Étape 1 : banc à sec, sur l'hôte seul
 
@@ -69,11 +79,23 @@ Lancé sous l'accord permanent du 18/11 : local, sans réseau, sans cluster, san
 | P-4 | tâches de la provenance du deb en service `17cc214b` (`07d-deb-go126/resultats/construction-go-4-provenance.log`, lignes 22 à 24) : variante ; HEAD | 3/3 ; 3/3 | haute |
 | R-1 | références des tables `F_*` de `rejeu-bloc.sh` (tâches) absentes de la liste : variante ; HEAD | 0 ; 0 | haute |
 
-**Bilan prédit** : 17 mesures, toutes conformes.
+**Bilan prédit** : 17 contrôles pour 16 identifiants (A-2 en compte deux), tous conformes.
 
 **Limites du banc.**
 - M-1 et M-2 jouent une provenance reconstruite depuis le fichier de test, pas l'énoncé réel de P. Le Job de l'étape 3 est la première mesure réelle.
 - `trusted_task` (bibliothèque de ec) n'est pas jouée au banc : `porte_test.rego` ne juge que `porte.deny`. Pour `bde403c3`, le banc ne mesure que la présence dans la liste (P-1).
+
+### Résultats du banc
+
+Lancé sous l'accord du 18/11, avec `GARDER=1`, après deux commits du script : `d3c1cecd`, relu par le conseiller, puis `17007274`, retouches non relues. Journal [`d12-q-banc.log`](d12-q-banc.log), de 2026-12-08T10:46:20Z à 10:46:22Z : **17 OK, 0 KO**.
+
+- **Entrées** : les trois digests sont lus dans les journaux de T2 et D2 ; les trois fichiers signés sont acceptés par `taches.pub` ; la liste de HEAD vaut `8951cb81` (21 références).
+- **Variante** : 3 références ajoutées, aucune ligne retirée, 24 références, chaque nouvelle en dernier sous sa clé. Son sha256 vaut `6d280808…` ; les commentaires portent encore la marque `@ACCORD_Q@` (3 fois), remplacée à l'application.
+- **Tests** : `ec opa test` donne 39/39 sous les deux listes.
+- **Fermeture bookworm** (provenance reconstruite) : admise sous la variante, refusée sous HEAD par `porte.fermeture_plateforme`. Les deux tests croisés échouent comme attendu.
+- **Provenances archivées** : deb 3/3 contre 2/3, fermeture 2/2 contre 1/2, constructeur 5/5 contre 3/5, deb en service 3/3 sous les deux listes.
+- **Rejeu** : les 5 tâches des tables `F_*` sont listées sous les deux listes.
+- **Gardé** : la variante, dans `~/.cache/supply-chain-poc/16/q-variante/taches.yml`, pour l'étape 2. Le dossier du banc est effacé.
 
 ## Étape 2 : appliquer dans le dépôt (premier accord)
 
@@ -129,7 +151,7 @@ Champs de `juger()` (`politique.sh`, lignes 1333 à 1368) : succès de ec, viola
 | T-5 | Job 1 : horodatage | `ok`, 8 enveloppes couvertes | moyenne |
 | T-6 | Job 1 : VSA ; scan | `ok` ; `ok` ou refus | moyenne ; basse (fraîcheur de 24 h, date du dernier scan non relue) |
 | T-7 | Job 2 (`ca044da7`) : succès de ec | `false` | haute |
-| T-8 | Job 2 : violations | `porte.fermeture_plateforme` et `trusted_task.trusted` | moyenne : par lecture, `c97c73d4` rend la provenance de `2ba7f426` non prouvée (`untrusted_task_refs`, ligne 170) et `bde403c3` est hors liste ; d'autres codes de la bibliothèque ne sont pas exclus |
+| T-8 | Job 2 : violations | `porte.fermeture_plateforme` et `trusted_task.trusted` | moyenne : par lecture, `c97c73d4` rend la provenance de `2ba7f426` non prouvée (`untrusted_task_refs`, ligne 170) et `bde403c3` est hors liste ; d'autres codes de la bibliothèque ne sont pas exclus. **Arrêt seulement si ec réussit, ou si aucun des deux codes n'est présent** ; un code de plus est consigné |
 | T-9 | Job 2 : horodatage | `ok`, 2 enveloppes couvertes | moyenne (relevé de D2 : 0 → 2) |
 | T-10 | Job 2 : VSA | `refus`, 0 VSA dans `builds/vsa/sample-app-deb12` | haute (`vsa.sh`, lignes 17 à 23 et 45 à 47) |
 | T-11 | Job 2 : scan | `refus`, avec `scan.scan_present`, 0 énoncé dans `builds/scan/sample-app-deb12` | haute pour le refus, moyenne pour la liste exacte des codes |
@@ -155,7 +177,7 @@ Champs de `juger()` (`politique.sh`, lignes 1333 à 1368) : succès de ec, viola
 
 - **T-2 différent** : arrêt avant le patch, rien n'est posé ; décision avec toi.
 - **T-3 ou T-4 différent, Job 1 sans verdict** : arrêt avant le patch.
-- **T-7 ou T-8 différent** (le deb bookworm admis sous la liste en service, ou d'autres codes) : arrêt avant le patch. Le témoin négatif ne serait plus discriminant.
+- **Job 2 : ec en succès, ou aucun des deux codes de la liste** : arrêt avant le patch. Le témoin négatif ne serait plus discriminant.
 - **T-5, T-6 et T-9 à T-11 en écart** : consignés, sans arrêt.
 - **Après le patch** : retour automatique sur toute non-régression manquée (J-1, Job 3 sans verdict, P-2, P-3, erreur). Écart sur J-2 seul : consigné, sans retour. Écart sur J-3 à J-5 : arrêt sans retour, décision.
 
@@ -193,7 +215,7 @@ Il ne couvrirait ni signature, ni écriture dans Zot, ni S, ni la poussée.
 **Envoi 1**, après le banc (deux questions indépendantes) :
 
 1. Appliquer la variante de la liste dans le dépôt : « Appliquer (Reco.) » ou « Plus tard ».
-2. Additif à l'ADR 0002 : « Constat (Reco.) » ou « Reporter ».
+2. Additif à l'ADR 0002 : « Constat », « Poser sans additif » ou « La pose attend » (recommandation après relecture du conseiller).
 
 **Envoi 2**, après l'étape 2 : la pose, avec la boîte décrite plus haut. Options : « Poser (Reco.) » ou « Plus tard ».
 

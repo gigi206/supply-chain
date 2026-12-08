@@ -133,3 +133,5 @@
 16 Debian 12 : D réponse de l'envoi 2	2026-12-08T09:06:09Z	« Tout lancer (Reco.) » (question 2026-12-08T09:05:53Z)
 16 Debian 12 : D envoi 2, sec à bundle-pipeline	2026-12-08T09:49:59Z	fin 09:50:45Z, six étapes, 0 écart ; bundles 16-d12 bde403c3 (tâche) et 4720676e (pipeline)
 16 Debian 12 : D envoi 2, build	2026-12-08T09:50:51Z	fin 10:00:08Z, 96 OK, 0 écart ; PipelineRun 375 s ; IMAGE_DIGEST ca044da7 = banc ; builds/sample-app-deb12
+16 Debian 12 : Q prédictions	2026-12-08T10:40:40Z	préparation à sec depuis 2026-12-08T10:34:03Z (« continue ») ; 3 références à ajouter (c97c73d4, fda4f065, bde403c3) ; 4 Jobs prévus pour la pose
+16 Debian 12 : Q banc à sec	2026-12-08T10:46:20Z	fin 10:46:22Z, 17 OK, 0 KO ; variante 6d280808 (24 références) gardée
