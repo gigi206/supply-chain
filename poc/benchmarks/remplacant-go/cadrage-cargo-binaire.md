@@ -391,3 +391,19 @@ dans les tests de Hermeto. Sinon, la question D-C4 revient avec la mesure.
 - **Conclusion de D-C4** : avec le vrai cargo, comme avec Hermeto, un mandataire Nexus à identifiants doit avoir
   `cargo.requireAuthentication: true` (c'est la configuration des tests de Hermeto). Sans lui, cargo envoie les crates sans
   en-tête et échoue (code 139, sans fuite). Le recul ne vaut que face au client de closure du rejeu 33, pas face à Hermeto.
+
+## Relecture du conseiller après D-C4, et prédictions CB-A et CB-S (avant `banc/cargo_binaire4.sh`)
+
+Relevé `date -u` : 2026-12-08T13:14:29Z. Points relevés :
+- **Case manquante** : cargo **sans jeton** devant un `config.json` qui déclare `auth-required` (MN3 montre que Nexus le
+  déclare même en lecture anonyme). Si cargo refuse, un dépôt Nexus sert cargo avec identifiants ou sans, pas les deux.
+- **Blocage du compte** : au passage 1, après MN4, le mot de passe **juste** recevait 429 : un lancement avec un mot de passe
+  faux bloque le compte un temps.
+- **Sous-modules** des dépendances git de cargo : non mesurés (la phrase « mesurés dans CB-G » de l'additif est fausse) : N.
+- **Les 810 demandes de yarn et 482 de npm** ont été mesurées sur un banc qui ne limite pas.
+- **Cale rustup** : rustup peut poser ses cales en liens durs ou en copies ; la détection ne doit pas se fier au seul lien.
+
+| Mesure | Prédiction |
+|---|---|
+| CB-A : `cargo vendor --respect-source-config` sur fd, réglages sans jeton, `config.json` avec `auth-required` (copie des captures, index rempli en amont), frontal sans exigence | cargo refuse avant toute crate (« no token found », code 101) ; aucune demande de crate |
+| CB-S : `<bin> --version` lancé dans un dossier vide sous `env -i`, `RUSTUP_HOME` et `CARGO_HOME` vides, pour le vrai cargo et pour une **copie** de `rustup` nommée `cargo` | vrai cargo : `cargo 1.99.1 …`, code 0 ; copie : échec (« rustup could not choose a version… » ou équivalent, N sur le texte), code non nul ; détection possible sans réseau |
