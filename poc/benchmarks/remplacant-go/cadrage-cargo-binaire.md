@@ -549,3 +549,15 @@ Relevé `date -u` : 2026-12-08T13:14:29Z. Points relevés :
 
 La conception corrigée (porte comme cargo, dépôts reconstruits par closure avant cargo, structure puis sonde `RUSTUP_TOOLCHAIN`)
 est portée par les mesures. MN5 reste à mesurer à la recapture.
+
+## Code (2026-12-08, `9ec4371f`) et additif : le `dl` du mandataire (relevé `date -u` : 2026-12-08T13:32:35Z)
+
+- Essai du binaire avant les témoins : `closure fetch` sur fd, ripgrep, cargo-rand (`rev`) et cargo-uuid (`HEAD`) : code 0,
+  0 refus, `deps/` égal octet pour octet à la sortie de l'oracle (`nous/deps`). Tests go : 18 paquets.
+- **Recul trouvé en relisant les témoins** : X5 `cargo-dl-hors` (validé le 04/12 : un `dl` du `config.json` hors de l'origine
+  et du chemin du mandataire est refusé) ne tiendrait plus : c'était le client de closure qui lisait `dl` ; le vrai cargo le
+  suit. **Correction** : sous tout mandataire cargo, la porte lit `config.json` (sans identifiants, puis avec s'il le faut) et
+  applique la règle validée du `dl` (`network.Proxied.cargoDL`, sortie en fonction commune) avant cargo. Sans identifiants
+  devant un `config.json` qui les demande (401 ou `auth-required`) : refus nommé, cargo non lancé (CB-A le refuserait aussi).
+- **Bancs** : le dossier du vrai cargo n'est dans le `PATH` ni de `rejeu_final.sh` (le `cargo` trouvé serait la cale de mise
+  ou de rustup, refusée) ni de `kbc` (`mandataire_commun.sh`) ni de `CHEMIN` (`mandataires_temoins.sh`) : à ajouter.

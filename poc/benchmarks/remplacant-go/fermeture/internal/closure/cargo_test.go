@@ -144,23 +144,36 @@ func TestCargoCacheRead(t *testing.T) {
 
 // cargoGate: as cargo, config.json without the credentials first; then, on a 401 or an auth-required, with them (a 401 or 403
 // refuses, a 200 without auth-required refuses naming the field); 200 without auth-required at first: cargo sends no token.
+// Under every cargo proxy, the dl of config.json must stay on the proxy's origin and path (rule validated on 04/12/2026, X5
+// cargo-dl-hors); without credentials, a config.json that asks for them refuses.
 func TestCargoGate(t *testing.T) {
-	ok := `{"dl": "https://p/crates", "api": "https://p"}`
-	auth := `{"dl": "https://p/crates", "api": "https://p", "auth-required": true}`
+	base := "https://p.example.org/repository/cargo-proxy/"
+	ok := `{"dl": "https://p.example.org/repository/cargo-proxy/crates", "api": "https://p.example.org/repository/cargo-proxy"}`
+	auth := `{"dl": "https://p.example.org/repository/cargo-proxy/crates", "auth-required": true}`
+	cdn := `{"dl": "https://cdn.example.org/crates"}`
+	cdnAuth := `{"dl": "https://cdn.example.org/crates", "auth-required": true}`
 	refusal := func(code int) error { r := common.Refuse("config.json: %d", code); r.Code = code; return r }
+	body := func(s string) func() ([]byte, error) { return func() ([]byte, error) { return []byte(s), nil } }
+	code := func(c int) func() ([]byte, error) { return func() ([]byte, error) { return nil, refusal(c) } }
 	for _, c := range []struct {
 		name            string
+		creds           bool
 		anon, withCreds func() ([]byte, error)
 		use, refused    bool
 		says            string
 	}{
-		{"anonymous read, no auth-required", func() ([]byte, error) { return []byte(ok), nil }, nil, false, false, ""},
-		{"401, then auth-required", func() ([]byte, error) { return nil, refusal(401) }, func() ([]byte, error) { return []byte(auth), nil }, true, false, ""},
-		{"anonymous auth-required, then 200", func() ([]byte, error) { return []byte(auth), nil }, func() ([]byte, error) { return []byte(auth), nil }, true, false, ""},
-		{"401, then 401", func() ([]byte, error) { return nil, refusal(401) }, func() ([]byte, error) { return nil, refusal(401) }, false, true, "401"},
-		{"401, then 403", func() ([]byte, error) { return nil, refusal(401) }, func() ([]byte, error) { return nil, refusal(403) }, false, true, "403"},
-		{"401, then no auth-required", func() ([]byte, error) { return nil, refusal(401) }, func() ([]byte, error) { return []byte(ok), nil }, false, true, "auth-required"},
-		{"anonymous auth-required, then 401", func() ([]byte, error) { return []byte(auth), nil }, func() ([]byte, error) { return nil, refusal(401) }, false, true, "401"},
+		{"anonymous read, no auth-required", true, body(ok), nil, false, false, ""},
+		{"no credentials, anonymous read", false, body(ok), nil, false, false, ""},
+		{"401, then auth-required", true, code(401), body(auth), true, false, ""},
+		{"anonymous auth-required, then 200", true, body(auth), body(auth), true, false, ""},
+		{"401, then 401", true, code(401), code(401), false, true, "401"},
+		{"401, then 403", true, code(401), code(403), false, true, "403"},
+		{"401, then no auth-required", true, code(401), body(ok), false, true, "auth-required"},
+		{"anonymous auth-required, then 401", true, body(auth), code(401), false, true, "401"},
+		{"no credentials, 401", false, code(401), nil, false, true, "credentials"},
+		{"no credentials, auth-required", false, body(auth), nil, false, true, "credentials"},
+		{"dl off the proxy, anonymous", false, body(cdn), nil, false, true, "dl"},
+		{"dl off the proxy, with credentials", true, code(401), body(cdnAuth), false, true, "dl"},
 	} {
 		calls := 0
 		get := func(withCreds bool) ([]byte, error) {
@@ -174,7 +187,7 @@ func TestCargoGate(t *testing.T) {
 			}
 			return c.anon()
 		}
-		use, err := cargoGate(get)
+		use, err := cargoGate(get, base, c.creds)
 		if (err != nil) != c.refused || use != c.use {
 			t.Errorf("%s: use %v, %v", c.name, use, err)
 		}
