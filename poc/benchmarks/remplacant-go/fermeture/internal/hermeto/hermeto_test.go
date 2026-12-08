@@ -585,9 +585,9 @@ func TestYarnBuiltGate(t *testing.T) {
 	}
 }
 
-// TestNpmCredentials: Hermeto's rules for every type, npm honoured, another requested type refused, a type not requested ignored
-// (cadrage-npm-binaire.md, decisions of 07/12/2026).
-func TestNpmCredentials(t *testing.T) {
+// TestProxyCredentials: Hermeto's rules for every type; the credentials of every requested type are kept, since the chapter
+// « mandataires » (cadrage-mandataires-identifiants.md, 2.1: until then, npm only); a type not requested is ignored.
+func TestProxyCredentials(t *testing.T) {
 	req := func(types ...string) *Request {
 		r := &Request{}
 		for _, x := range types {
@@ -598,9 +598,9 @@ func TestNpmCredentials(t *testing.T) {
 	quiet := func(string, string, ...any) {}
 	cfg := func(px, lg, pw map[string]string) Config { return Config{Proxies: px, Logins: lg, Secrets: pw} }
 	npmPx := map[string]string{"npm": "https://n.example.org/npm/"}
-	b, err := npmCredentials(req("npm"), cfg(npmPx, map[string]string{"npm": "u"}, map[string]string{"npm": "pé"}), quiet)
-	if err != nil || b != "dTpww6k=" {
-		t.Errorf("npm: %q %v", b, err)
+	a, err := proxyCredentials(req("npm"), ".", cfg(npmPx, map[string]string{"npm": "u"}, map[string]string{"npm": "pé"}), quiet)
+	if err != nil || a["npm"].Basic != "dTpww6k=" {
+		t.Errorf("npm: %+v %v", a, err)
 	}
 	for name, c := range map[string]struct {
 		r    *Request
@@ -611,10 +611,11 @@ func TestNpmCredentials(t *testing.T) {
 		"mot de passe sans login":  {req("npm"), cfg(npmPx, nil, map[string]string{"npm": "p"}), codeInvalid},
 		"sans mandataire":          {req("npm"), cfg(nil, map[string]string{"npm": "u"}, map[string]string{"npm": "p"}), codeInvalid},
 		"login à deux-points":      {req("npm"), cfg(npmPx, map[string]string{"npm": "u:v"}, map[string]string{"npm": "p"}), codeInvalid},
-		"autre type demandé":       {req("gomod"), cfg(map[string]string{"gomod": "https://g/"}, map[string]string{"gomod": "u"}, map[string]string{"gomod": "p"}), codeUnsupported},
+		"autre type demandé":       {req("gomod"), cfg(map[string]string{"gomod": "https://g/"}, map[string]string{"gomod": "u"}, map[string]string{"gomod": "p"}), 0},
+		"gomod canonique":          {req("gomod"), cfg(map[string]string{"gomod": "https://proxy.golang.org"}, map[string]string{"gomod": "u"}, map[string]string{"gomod": "p"}), codeInvalid},
 		"type non demandé, ignoré": {req("npm"), cfg(map[string]string{"gomod": "https://g/"}, map[string]string{"gomod": "u"}, map[string]string{"gomod": "p"}), 0},
 	} {
-		if _, err := npmCredentials(c.r, c.cfg, quiet); code(err) != c.code {
+		if _, err := proxyCredentials(c.r, ".", c.cfg, quiet); code(err) != c.code {
 			t.Errorf("%s: code %d (%v)", name, code(err), err)
 		}
 	}
