@@ -211,7 +211,7 @@ copies jetables, `env -i`, `CARGO_HOME` neuf, `strace -f -e trace=execve,connect
 
 ## Relecture du conseiller après les mesures CB, et prédictions des compléments (avant `banc/cargo_binaire2.sh`)
 
-Relevé `date -u` : 2026-12-08T11:50Z (minute ; l'heure exacte est celle du commit). Lectures faites :
+Relevé `date -u` : 2026-12-08T11:49:24Z. Lectures faites :
 - le `config.json` capturé du vrai Nexus ne porte **pas** `auth-required` (`{"dl": …/crates, "api": …}`) ;
 - le mode amont de `mandataire_banc.py` sert d'abord sa copie, puis va chercher à `index.crates.io` (l. 121-136) : l'index se
   remplit une fois, dans une **copie à part** des captures (le manifeste reste intact) ;
