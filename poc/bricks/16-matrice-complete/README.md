@@ -256,12 +256,12 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
 
 ## Q : liste revue de la porte, appliquée et posée le 08/12/2026
 
-Préparé sur « continue » (2026-12-08T10:34:03Z), sans `kubectl` ni réseau ([prédictions et résultats du banc](resultats/d12-q-predictions.md)).
+Préparé sur « continue » (2026-12-08T10:34:03Z) ; la préparation et le banc se font sans `kubectl` ni réseau, la pose a son propre accord ([prédictions et résultats du banc](resultats/d12-q-predictions.md)).
 
 - **Liste** : trois références à ajouter, aucune retirée (21 → 24) : `prefetch-deb@c97c73d4` et `construire-builder@fda4f065` (T), `construire-deb@bde403c3` (D).
 - **Banc sur l'hôte** ([`d12-q-banc.sh`](d12-q-banc.sh), [journal](resultats/d12-q-banc.log)) : 17 OK, 0 KO. `ec opa test` 39/39 sous les deux listes ; une fermeture faite par `prefetch-deb@c97c73d4` est admise sous la variante et refusée sous la liste en service.
 - **Effet sur les rejeux** (lu, non mesuré) : aucun lecteur lu de la liste n'en compte les références ni ne les résout dans Zot ; un rejeu de zéro poserait trois références vers des bundles absents. Deux scripts d'essai ne sont relevés que par leur nom.
-- **Appliqué dans le dépôt** (« Appliquer (Reco.) », 2026-12-08T11:27:52Z) : liste revue à 24 références (empreinte `f09d666e`), `ec opa test` 39/39. Additif de constat écrit à la fin de l'[ADR 0002](../../../docs/adr/0002-snapshots-distro.md) (« Constat (Reco.) »). **Rien n'est posé** : la ConfigMap garde la liste en service.
+- **Appliqué dans le dépôt** (« Appliquer (Reco.) », 2026-12-08T11:27:52Z) : liste revue à 24 références (empreinte `f09d666e`), `ec opa test` 39/39. Additif de constat écrit à la fin de l'[ADR 0002](../../../docs/adr/0002-snapshots-distro.md) (« Constat (Reco.) »). La ConfigMap n'a été changée qu'à la pose (puce suivante).
 - **Posé le 08/12** (« Poser (Reco.) », 2026-12-08T11:32:02Z ; [`d12-q-pose.sh`](d12-q-pose.sh), journaux [`temoin`](resultats/d12-q-temoin.log) et [`pose`](resultats/d12-q-pose.log)) : 0 écart, aucun retour. La ConfigMap `porte/porte` porte la liste `f09d666e`. Avant le patch, `ca044da7` est refusé par `porte.fermeture_plateforme` et `trusted_task.trusted` ; après, ec rend un verdict sans violation. Le Job reste en échec faute de VSA et de scan. `17cc214b` est jugé à l'identique avant et après. Les tâches retirées le 06/12 n'ont toujours pas été mesurées refusées dans le cluster ; `fda4f065` est listée sans effet mesuré.
 
 ## D, envoi 2 : deb bookworm signé, construit et publié sous Tekton, fait le 08/12/2026

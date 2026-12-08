@@ -102,6 +102,8 @@ Deux listes sont à écrire pour bookworm :
 
 **Additif du 08/12/2026, après l'envoi 2 de D** ([résultats](d12-d2-predictions.md)) : le PipelineRun `d-16-d12-deb-1` redonne le manifeste du banc (`ca044da7`) et les mêmes 165 `Installed-Build-Depends`. Le critère « verrou = `Installed-Build-Depends` ∪ F » tient sur **deux** builds indépendants.
 
+**Additif du 08/12/2026, après Q** ([résultats](d12-q-predictions.md)) : les deux préalables de Q sont levés. L'effet sur les rejeux est lu (aucun lecteur ne casse ; trois références mortes après un rejeu de zéro), et l'additif de constat est écrit dans l'ADR 0002. Q est fait : la liste `f09d666e` (24 références) est posée, et `ca044da7` passe de deux violations à « ec sans violation ».
+
 ## Jalons proposés (aucun lancé)
 
 L'ordre suit le chantier d'auto-amorçage : tout est signé et bâti avant **une seule pose** de `taches.yml`, comme C6 et R avant C4+C5.

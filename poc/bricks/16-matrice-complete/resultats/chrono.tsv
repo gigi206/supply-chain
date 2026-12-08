@@ -141,3 +141,4 @@
 16 Debian 12 : Q témoin	2026-12-08T11:45:32Z	fin 11:46:28Z, 0 écart ; Job 2 (ca044da7) refusé par porte.fermeture_plateforme et trusted_task.trusted
 16 Debian 12 : Q pose	2026-12-08T11:46:33Z	fin 11:47:28Z, 0 écart, aucun retour ; liste f09d666e en service ; Job 4 ec sans violation
 16 Debian 12 : Q grafana	2026-12-08T11:51:35Z	passage 1 : G-2 en écart (ingestion) ; passage 2 11:57:05Z : G-1 et G-2 conformes
+16 Debian 12 : Q consignation	2026-12-08T11:57:20Z	commit 5694384c ; Q compté 43 min 27 s hors pauses

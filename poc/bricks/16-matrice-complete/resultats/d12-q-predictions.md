@@ -234,9 +234,9 @@ Script relu par le conseiller après `abcb10cd`, sans retouche demandée, puis l
 - **Job 4** (`porte-16-q-apres-bookworm-114719`) : ec en succès, **sans violation** ; les cinq règles `porte.*` parmi les succès, `fermeture_plateforme` comprise ; avertissement `trusted_task.tagged` ; horodatage 2/2. VSA et scan en `refus`, comme prédit.
 
 **`grafana`**, deux passages :
-- Passage 1, à 11:51:35Z, environ cinq minutes après le patch ([`d12-q-grafana-passage1.log`](d12-q-grafana-passage1.log)) : G-1 conforme (72 lignes sous `job=evenements-k8s`, 20 sous le journal) ; **G-2 en écart**, aucune ligne du patch.
+- Passage 1, à 11:51:35Z ([`d12-q-grafana-passage1.log`](d12-q-grafana-passage1.log)) : G-1 conforme (72 lignes sous `job=evenements-k8s`, 20 sous le journal) ; **G-2 en écart**, aucune ligne du patch.
 - Passage 2, à 11:57:05Z ([`d12-q-grafana.log`](d12-q-grafana.log)) : G-1 conforme (72 et 29 lignes) ; **G-2 conforme**, 9 lignes sous `job=loki.source.journal.journal`.
-- Comme le 06/12, l'écart tenait au délai d'ingestion du journal d'audit, ici plus long que cinq minutes. Le patch est consultable dans Grafana.
+- L'heure du patch n'est pas journalisée. Elle se place entre l'en-tête de `pose` (11:46:33Z) et le nom du Job 3 (11:47:11Z). Le passage 1 a donc eu lieu entre 4 min 24 s et 5 min 2 s après le patch. Comme le 06/12, l'écart tenait au délai d'ingestion du journal d'audit : les lignes manquaient à ce moment, et elles étaient là au passage 2. Le patch est consultable dans Grafana.
 
 **Bilan** : témoin et pose conformes (0 écart, aucun retour) ; G-1 et G-2 conformes au passage 2.
 
@@ -250,6 +250,9 @@ Script relu par le conseiller après `abcb10cd`, sans retouche demandée, puis l
 - `juger` lance un `kubectl delete job --ignore-not-found` avant chaque Job. Il figurait dans les prédictions, pas dans la boîte de la question ; il est sans effet sur un nom neuf.
 - La boîte disait « retour automatique sur erreur après le patch ». Le script ne revenait que jusqu'à la comparaison conforme du Job 3, comme l'écrivaient les prédictions. Un Job 4 en erreur aurait laissé la liste posée.
 - La boîte nommait Prometheus ; il n'a pas été lu.
+- Dossier `~/.cache/supply-chain-poc/16/q-appliquer`, créé puis effacé deux fois pour `ec opa test` sur le dépôt (étape 2) sans annonce. La question ne nommait que `q-variante`.
+- Heure de 11:28:00Z écrite dans `chrono.tsv` avant d'être lue, corrigée avant commit (étape 2).
+- Premier `ec opa test` de l'étape 2 sans test joué (`ec` introuvable hors du dépôt), rejoué.
 
 **Gardés** : `~/.cache/supply-chain-poc/16/q-pose/` (`taches-avant.yml` pour un retour à la demande, verdicts bruts des quatre Jobs) ; les quatre Jobs dans l'espace `porte`.
 
@@ -281,3 +284,5 @@ Aucune réponse de l'envoi 1 n'autorise la pose. Recommandations validées par l
 ## Temps
 
 Q se compte depuis 2026-12-08T10:34:03Z. Les pauses entre une question et sa réponse sont exclues.
+
+**Compté** : de 10:34:03Z à 10:50:38Z (16 min 35 s), de 11:27:52Z à 11:29:26Z (1 min 34 s), puis de 11:32:02Z au commit de consignation `5694384c`, à 11:57:20Z (25 min 18 s). Total : **43 min 27 s**. Les retouches qui suivent `5694384c` ne sont pas comptées.
