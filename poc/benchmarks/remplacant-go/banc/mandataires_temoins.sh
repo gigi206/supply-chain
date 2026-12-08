@@ -7,6 +7,8 @@
 #   MT-443 (gomod, mandataire sur 127.0.0.1:443) ; MT-url (URL à identifiants) ; MT-fetch-0 (closure fetch sans option, réseau) ;
 #   MT-fetch-1 (closure fetch --hermeto-proxies contre la façade : gomod, pnpm, yarn) ; MT-fetch-2 (--hermeto-config) ;
 #   MT-fetch-3 (login seul refusé ; identifiants d'un type non demandé ignorés, dans MT-fetch-1 pnpm).
+# Après le rejeu 32 (additif de 09:59:08Z) : npm dans les types et MT-fetch-1 ; MT-url sur cinq mots de passe (« / », « @ »,
+# « , », « | ») pour pnpm et gomod ; MT-403 (une archive refusée 403 par le mandataire, identifiants justes).
 # Usage : bash mandataires_temoins.sh <dossier contenant l'exécutable hermeto (lien vers closure)> <dossier de travail neuf>
 set -u
 H=$1; W=$2
@@ -24,7 +26,7 @@ B64J=$(printf '%s:%s' "$LOGIN" "$MDP" | base64 -w0); B64F=$(printf '%s:%s' "$LOG
 CAN=("$LOGIN" "$MDP" "$FAUX" "$B64J" "$B64F")
 umask 077; printf 'Basic %s' "$B64J" > "$W/exige"; umask 022
 CHEMIN="$CP/bin:$NODE:$GO_FERMETURE:/usr/bin:/bin"
-TYPES="gomod pnpm bundler cargo pip yarn"
+TYPES="gomod pnpm bundler cargo pip yarn npm"  # npm ajouté après le rejeu 32 (closure fetch avec identifiants)
 
 paquets_de() {  # liste de closure fetch
   case $1 in yarn) echo '[{"type": "yarn", "path": "webui"}]' ;; pip) echo '[{"type": "pip", "path": "install"}]' ;; *) echo "[{\"type\": \"$1\", \"path\": \".\"}]" ;; esac
@@ -119,8 +121,18 @@ cas "$W/gomod-443" gomod; facade "$W/gomod-443" gomod 443 "--exige-auth $W/exige
 echo "MT-443 gomod : code $r ; $(journal "$W/gomod-443") ; sortie face à MT-base (hors marque : mandataire sans port) : deps $(egal "$W/gomod-base/output/deps" "$W/gomod-443/output/deps") ; $(canaris "$W/gomod-443")"
 
 echo "== MT-url"
-cas "$W/url" pnpm; facade "$W/url" pnpm "$PORT" "--exige-auth $W/exige" "" "HERMETO_PNPM__PROXY_URL=https://$LOGIN:$MDP@127.0.0.1:$PORT/repository/npm-proxy/"; r=$?
-echo "MT-url : code $r ; $(journal "$W/url") ; $(canaris "$W/url") ; $(raison "$W/url")"
+for t in pnpm gomod; do
+  for x in simple:"$MDP" barre:canari/mdp arobase:canari@mdp virgule:canari,mdp tube:'canari|mdp'; do
+    nom=${x%%:*}; pw=${x#*:}; d=$W/url-$t-$nom; cas "$d" "$t"
+    facade "$d" "$t" "$PORT" "--exige-auth $W/exige" "" "HERMETO_$(majuscule "$t")__PROXY_URL=https://$LOGIN:$pw@127.0.0.1:$PORT/repository/$(depot_de "$t")/"; r=$?
+    echo "MT-url $t $nom : code $r ; $(journal "$d") ; « canari » ou « mdp » au journal : $(grep -c -e canari -e mdp "$d/log") ; $(raison "$d")"
+  done
+done
+
+echo "== MT-403"
+d=$W/interdit; cas "$d" pnpm; A=/typescript/-/typescript-6.0.3.tgz
+facade "$d" pnpm "$PORT" "--exige-auth $W/exige --interdit $A" "" $(variables_de pnpm "$MDP"); r=$?
+echo "MT-403 : code $r ; $(journal "$d") ; demandes après le 403 : $(awk -v a="$A" 'f {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; refus qui nomment l'archive et 403 : $(grep -c "after https://127.0.0.1:$PORT/repository/npm-proxy$A: 403" "$d/log") ; refus qui accusent les identifiants : $(grep -c 'refused the credentials' "$d/log") ; $(canaris "$d")"
 
 echo "== MT-fetch-0 (réseau, pnpm par le vrai registre)"
 cas "$W/fetch0-sans" pnpm; cas "$W/fetch0-avec" pnpm
@@ -129,7 +141,7 @@ RESEAU=1 lance "$W/fetch0-avec" "$PORT" "--exige-auth $W/exige" "" $(variables_d
 echo "MT-fetch-0 : codes $r0 et $r1 ; sorties $(egal "$W/fetch0-sans/output" "$W/fetch0-avec/output") ; demandes au mandataire : $(journal "$W/fetch0-avec") ; $(canaris "$W/fetch0-avec")"
 
 echo "== MT-fetch-1 (closure fetch --hermeto-proxies contre la façade)"
-for t in gomod pnpm yarn; do
+for t in gomod pnpm yarn npm; do
   d=$W/fetch1-$t; cas "$d" "$t"
   extra=(); [ "$t" = pnpm ] && extra=("HERMETO_GOMOD__PROXY_URL=$M/go-proxy/" "HERMETO_GOMOD__PROXY_LOGIN=$LOGIN" "HERMETO_GOMOD__PROXY_PASSWORD=$MDP")
   fetch "$d" "$t" --hermeto-proxies $(variables_de "$t" "$MDP") "${extra[@]}"; r=$?

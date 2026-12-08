@@ -10,6 +10,7 @@ Chaque requête est journalisée (« <code> <chemin> »). Témoins :
   --altere SUFFIXE : sert le fichier dont le chemin finit par SUFFIXE avec un octet changé ;
   --redirige SUFFIXE : répond 302 vers /hors-prefixe/<chemin> (hors du préfixe du dépôt), qui sert la vraie copie ;
   --absent SUFFIXE : répond 404 pour ce chemin (pas de repli attendu vers le registre) ;
+  --interdit SUFFIXE : répond 403 pour ce chemin, après le contrôle de --exige-auth (un artefact refusé par une politique) ;
   --index-hors : les liens de fichiers des index pip (« ../../packages/ ») sortent du préfixe des fichiers (« ../../../hors/… ») ;
   --dl-hors : le dl du config.json de cargo désigne une autre origine (127.0.0.2).
   --exige-auth FICHIER : répond 401 à toute demande dont l'en-tête Authorization n'est pas le contenu du fichier
@@ -37,7 +38,7 @@ DEPOTS = {
 }
 
 port, copie, journal, cert, cle, mode = sys.argv[1:7]
-altere = redirige = absent = nexus = exige = vers = None
+altere = redirige = absent = interdit = nexus = exige = vers = None
 hote = "127.0.0.1"
 capture, proto, index_hors, dl_hors = False, True, False, False
 args = sys.argv[7:]
@@ -48,6 +49,8 @@ while args:
         redirige, args = args[1], args[2:]
     elif args[0] == "--absent":
         absent, args = args[1], args[2:]
+    elif args[0] == "--interdit":
+        interdit, args = args[1], args[2:]
     elif args[0] == "--nexus":
         nexus, args = args[1].rstrip("/"), args[2:]
     elif args[0] == "--capture":
@@ -106,6 +109,9 @@ class Mandataire(http.server.BaseHTTPRequestHandler):
         if absent and vrai.endswith(absent):
             note(404, chemin, self.headers)
             return self.repondre(404)
+        if interdit and vrai.endswith(interdit):
+            note(403, chemin, self.headers)
+            return self.repondre(403)
         parties = vrai.split("?", 1)[0].split("/", 3)  # "", "repository", "<dépôt>", reste
         if len(parties) != 4 or parties[1] != "repository" or parties[2] not in DEPOTS or ".." in parties[3].split("/"):
             note(404, chemin, self.headers)
