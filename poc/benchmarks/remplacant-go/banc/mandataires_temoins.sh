@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+# Témoins MT du chapitre « mandataires » (cadrage-mandataires-identifiants.md, prédictions écrites avant ce script) : identifiants
+# des mandataires par la façade et par closure fetch, sur les CAPTURES du vrai Nexus (mandataire de banc en mode copie, qui exige
+# l'en-tête des canaris : --exige-auth), sous unshare -rn ; pip réseau ouvert avec HTTPS_PROXY mort, comme konflux_mandataire.sh.
+# Identifiants CANARIS du banc, écrits ici, jamais réels.
+#   MT-base / MT-juste / MT-sans / MT-faux par type (gomod, pnpm, bundler, cargo, pip, yarn) ; MT-canaris sur chaque cas ;
+#   MT-443 (gomod, mandataire sur 127.0.0.1:443) ; MT-url (URL à identifiants) ; MT-fetch-0 (closure fetch sans option, réseau) ;
+#   MT-fetch-1 (closure fetch --hermeto-proxies contre la façade : gomod, pnpm, yarn) ; MT-fetch-2 (--hermeto-config) ;
+#   MT-fetch-3 (login seul refusé ; identifiants d'un type non demandé ignorés, dans MT-fetch-1 pnpm).
+# Usage : bash mandataires_temoins.sh <dossier contenant l'exécutable hermeto (lien vers closure)> <dossier de travail neuf>
+set -u
+H=$1; W=$2
+BANC=$(cd "$(dirname "$0")" && pwd)
+if [ -e "$W" ]; then echo "ARRÊT : $W existe déjà"; exit 1; fi
+mkdir -p "$W"
+. "$BANC/mandataire_commun.sh"
+if ! (cd "$CAP" 2>/dev/null && sha256sum -c --quiet "$BANC/nexus-captures.sha256" > /dev/null 2>&1); then
+  echo "ARRÊT : captures du vrai Nexus absentes ou changées ($CAP ; refaire nexus_capture.sh)"; exit 1
+fi
+B=$(readlink -f "$H/hermeto")
+echo "début $(date -u +%Y-%m-%dT%H:%M:%SZ) ; binaire $(sha256sum "$B" | cut -c1-16)"
+LOGIN=canari-login-7f3a; MDP=canari-mdp-91bd; FAUX=canari-faux-2c5e
+B64J=$(printf '%s:%s' "$LOGIN" "$MDP" | base64 -w0); B64F=$(printf '%s:%s' "$LOGIN" "$FAUX" | base64 -w0)
+CAN=("$LOGIN" "$MDP" "$FAUX" "$B64J" "$B64F")
+umask 077; printf 'Basic %s' "$B64J" > "$W/exige"; umask 022
+CHEMIN="$CP/bin:$NODE:$GO_FERMETURE:/usr/bin:/bin"
+TYPES="gomod pnpm bundler cargo pip yarn"
+
+paquets_de() {  # liste de closure fetch
+  case $1 in yarn) echo '[{"type": "yarn", "path": "webui"}]' ;; pip) echo '[{"type": "pip", "path": "install"}]' ;; *) echo "[{\"type\": \"$1\", \"path\": \".\"}]" ;; esac
+}
+majuscule() { echo "$1" | tr a-z A-Z; }
+variables_de() {  # $1 type, $2 mot de passe ("" : aucun identifiant), $3 URL du mandataire (défaut : $M) ; une variable par ligne
+  local t=$1 u=${3:-$M} x
+  for x in $t $([ "$t" = pip ] && echo cargo); do
+    echo "HERMETO_$(majuscule "$x")__PROXY_URL=$u/$(depot_de "$x")/"
+    if [ -n "$2" ]; then echo "HERMETO_$(majuscule "$x")__PROXY_LOGIN=$LOGIN"; echo "HERMETO_$(majuscule "$x")__PROXY_PASSWORD=$2"; fi
+  done
+}
+# lance : $1 dossier du cas (source déjà en place), $2 port du mandataire, $3 options du mandataire, $4 « strace » ou "", puis la
+# commande (après env -i et ses variables). Journal du mandataire : $1/journal ; sortie : $1/log ; code rendu.
+lance() {
+  local d=$1 port=$2 opts=$3 tr=$4; shift 4
+  mkdir -p "$d/maison"
+  local e=(env -i "HOME=$d/maison" "PATH=$CHEMIN" "COREPACK_HOME=$CP" COREPACK_ENABLE_NETWORK=0 "SSL_CERT_FILE=$W/tls/ac.pem"
+    SOURCE_DATE_EPOCH=1764547200)
+  while [ $# -gt 0 ] && [[ $1 =~ ^[A-Z_][A-Z0-9_]*= ]]; do e+=("$1"); shift; done  # variables, puis la commande
+  [ "$tr" = strace ] && e+=(/usr/bin/strace -f -v -s 4096 -e trace=execve -o "$d/strace")
+  { printf 'cd %q\n' "$d"; printf '%q ' "${e[@]}" "$@"; printf '> %q 2>&1\n' "$d/log"; } > "$d/cmd.sh"
+  if [ "${RESEAU:-0}" = 1 ]; then
+    python3 -I "$BANC/mandataire_banc.py" "$port" "$CAP" "$d/journal" "$W/tls/srv.pem" "$W/tls/srv.key" copie $opts > /dev/null 2>&1 &
+    local pid=$!; sleep 1
+    bash "$d/cmd.sh"; local r=$?
+    kill $pid 2>/dev/null; wait $pid 2>/dev/null
+    return $r
+  fi
+  unshare -rn bash -c "ip link set lo up; python3 -I $BANC/mandataire_banc.py $port $CAP $d/journal $W/tls/srv.pem $W/tls/srv.key copie $opts > /dev/null 2>&1 &
+    sleep 1; bash $d/cmd.sh; r=\$?; kill %1; exit \$r"
+}
+facade() {  # $1 dossier, $2 type, $3 port, $4 options du mandataire, $5 strace ou "", puis les variables
+  local d=$1 t=$2 port=$3 opts=$4 tr=$5; shift 5
+  RESEAU=$([ "$t" = pip ] && echo 1 || echo 0) lance "$d" "$port" "$opts" "$tr" "$@" \
+    $([ "$t" = pip ] && echo "HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9") \
+    "$W/bin/hermeto" fetch-deps "$(entree_de "$t")" --source "$d/source" --output "$d/output"
+}
+fetch() {  # $1 dossier, $2 type, $3 options de closure fetch (une chaîne), puis les variables
+  local d=$1 t=$2 o=$3; shift 3
+  local sup=(); [ "$t" = yarn ] && sup=(--supplement "$d/source/webui/closure-supplement.json")
+  lance "$d" "$PORT" "--exige-auth $W/exige" "" "$@" "$B" fetch "$d/source" "$d/output" "$(paquets_de "$t")" $o "${sup[@]}"
+}
+journal() { [ -f "$1/journal" ] && awk '{print $1"/"($3==""?"-":$3)}' "$1/journal" | sort | uniq -c | tr '\n' ' ' | tr -s ' ' || echo "aucune demande"; }
+canaris() {  # canaris dans l'arbre de sortie, les journaux, et les execve des enfants (hors celui de closure)
+  local n=0 c s=-
+  for c in "${CAN[@]}"; do n=$((n + $(grep -rlF -- "$c" "$1/output" "$1/log" "$1/journal" 2>/dev/null | wc -l))); done
+  if [ -f "$1/strace" ]; then
+    s=$(grep -F 'execve(' "$1/strace" | grep -vF -e "execve(\"$W/bin/hermeto\"" -e "execve(\"$B\"" | grep -cF -e "$LOGIN" -e "$MDP" -e "$FAUX" -e "$B64J" -e "$B64F")
+    s="$s (sur $(grep -cF 'execve(' "$1/strace") execve)"
+  fi
+  echo "canaris : fichiers $n ; execve enfants $s"
+}
+empreintes() { (cd "$1" 2>/dev/null && find . \( -type f -o -type l \) -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum); }
+egal() { if diff -q <(empreintes "$1") <(empreintes "$2") > /dev/null; then echo "égal ($(empreintes "$1" | wc -l) fichiers)"; else echo "DIFFÉRENT ($(diff <(empreintes "$1") <(empreintes "$2") | grep -c '^[<>]') lignes)"; fi; }
+memes() { cmp -s "$1" "$2" && echo égal || echo DIFFÉRENT; }
+raison() { grep -m1 -oE '(ERROR|REFUSED:|Error:) .*' "$1/log" | sed -E 's/^[0-9-]+ [0-9:]+ //' | cut -c1-170; }
+cas() {  # $1 dossier : prépare la source du type $2
+  mkdir -p "$1"; source_de "$2" "$1/source"
+}
+
+for t in $TYPES; do
+  echo "== $t"
+  cas "$W/$t-base" "$t"; facade "$W/$t-base" "$t" "$PORT" "" "" $(variables_de "$t" ""); r=$?
+  echo "MT-base $t : code $r ; $(journal "$W/$t-base")"
+  cas "$W/$t-juste" "$t"; facade "$W/$t-juste" "$t" "$PORT" "--exige-auth $W/exige" strace $(variables_de "$t" "$MDP"); r=$?
+  echo "MT-juste $t : code $r ; $(journal "$W/$t-juste") ; sortie face à MT-base : $(egal "$W/$t-base/output" "$W/$t-juste/output") ; $(canaris "$W/$t-juste")"
+  cas "$W/$t-sans" "$t"; facade "$W/$t-sans" "$t" "$PORT" "--exige-auth $W/exige" "" $(variables_de "$t" ""); r=$?
+  echo "MT-sans $t : code $r ; bom.json $([ -e "$W/$t-sans/output/bom.json" ] && echo oui || echo non) ; $(journal "$W/$t-sans") ; $(raison "$W/$t-sans")"
+  cas "$W/$t-faux" "$t"; facade "$W/$t-faux" "$t" "$PORT" "--exige-auth $W/exige" strace $(variables_de "$t" "$FAUX"); r=$?
+  echo "MT-faux $t : code $r ; bom.json $([ -e "$W/$t-faux/output/bom.json" ] && echo oui || echo non) ; $(journal "$W/$t-faux") ; $(canaris "$W/$t-faux") ; $(raison "$W/$t-faux")"
+done
+
+echo "== MT-443"
+cas "$W/gomod-443" gomod; facade "$W/gomod-443" gomod 443 "--exige-auth $W/exige" "" $(variables_de gomod "$MDP" https://127.0.0.1/repository); r=$?
+echo "MT-443 gomod : code $r ; $(journal "$W/gomod-443") ; sortie face à MT-base (hors marque : mandataire sans port) : deps $(egal "$W/gomod-base/output/deps" "$W/gomod-443/output/deps") ; $(canaris "$W/gomod-443")"
+
+echo "== MT-url"
+cas "$W/url" pnpm; facade "$W/url" pnpm "$PORT" "--exige-auth $W/exige" "" "HERMETO_PNPM__PROXY_URL=https://$LOGIN:$MDP@127.0.0.1:$PORT/repository/npm-proxy/"; r=$?
+echo "MT-url : code $r ; $(journal "$W/url") ; $(canaris "$W/url") ; $(raison "$W/url")"
+
+echo "== MT-fetch-0 (réseau, pnpm par le vrai registre)"
+cas "$W/fetch0-sans" pnpm; cas "$W/fetch0-avec" pnpm
+RESEAU=1 lance "$W/fetch0-sans" "$PORT" "--exige-auth $W/exige" "" "$B" fetch "$W/fetch0-sans/source" "$W/fetch0-sans/output" "$(paquets_de pnpm)"; r0=$?
+RESEAU=1 lance "$W/fetch0-avec" "$PORT" "--exige-auth $W/exige" "" $(variables_de pnpm "$MDP") "$B" fetch "$W/fetch0-avec/source" "$W/fetch0-avec/output" "$(paquets_de pnpm)"; r1=$?
+echo "MT-fetch-0 : codes $r0 et $r1 ; sorties $(egal "$W/fetch0-sans/output" "$W/fetch0-avec/output") ; demandes au mandataire : $(journal "$W/fetch0-avec") ; $(canaris "$W/fetch0-avec")"
+
+echo "== MT-fetch-1 (closure fetch --hermeto-proxies contre la façade)"
+for t in gomod pnpm yarn; do
+  d=$W/fetch1-$t; cas "$d" "$t"
+  extra=(); [ "$t" = pnpm ] && extra=("HERMETO_GOMOD__PROXY_URL=$M/go-proxy/" "HERMETO_GOMOD__PROXY_LOGIN=$LOGIN" "HERMETO_GOMOD__PROXY_PASSWORD=$MDP")
+  fetch "$d" "$t" --hermeto-proxies $(variables_de "$t" "$MDP") "${extra[@]}"; r=$?
+  f=$W/$t-juste/output
+  echo "MT-fetch-1 $t : code $r ; $(journal "$d") ; deps $(egal "$f/deps" "$d/output/deps") ; closure.json $(memes "$f/closure.json" "$d/output/closure.json") ; bom.json/closure.bom.cdx.json $(memes "$f/closure.bom.cdx.json" "$d/output/bom.json") ; bom.spdx.json/closure.bom.spdx.json $(memes "$f/closure.bom.spdx.json" "$d/output/bom.spdx.json") ; $(canaris "$d")"
+  [ "$t" = pnpm ] && echo "MT-fetch-3 gomod non demandé : $(grep -c 'proxy credentials of gomod ignored: type not requested' "$d/log") ligne(s) au journal"
+done
+
+echo "== MT-fetch-2 (--hermeto-config)"
+umask 077
+{ echo "closure:"; echo "  hosts:"; echo "  - dl.rockylinux.org"; echo "pnpm:"; echo "  proxy_url: $M/npm-proxy/"; echo "  proxy_login: $LOGIN"
+  echo "  proxy_password: $MDP"; } > "$W/hermeto-config.yaml"
+umask 022
+d=$W/fetch2-pnpm; cas "$d" pnpm; fetch "$d" pnpm "--hermeto-config $W/hermeto-config.yaml"; r=$?
+f=$W/fetch1-pnpm/output
+echo "MT-fetch-2 : code $r ; $(journal "$d") ; face à MT-fetch-1 pnpm : deps $(egal "$f/deps" "$d/output/deps") ; closure.json $(memes "$f/closure.json" "$d/output/closure.json") ; bom.json $(memes "$f/bom.json" "$d/output/bom.json") ; section closure journalisée : $(grep -c 'section closure ignored' "$d/log") ; $(canaris "$d")"
+
+echo "== MT-fetch-3 (login seul)"
+d=$W/fetch3; cas "$d" pnpm; fetch "$d" pnpm --hermeto-proxies "HERMETO_PNPM__PROXY_URL=$M/npm-proxy/" "HERMETO_PNPM__PROXY_LOGIN=$LOGIN"; r=$?
+echo "MT-fetch-3 login seul : code $r ; $(journal "$d") ; $(raison "$d")"
+echo "fin $(date -u +%Y-%m-%dT%H:%M:%SZ)"
