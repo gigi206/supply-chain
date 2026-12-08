@@ -124,3 +124,16 @@ temporaires et empreintes neutralisés. Passage 1 des témoins (essai) :
 - Au prochain changement de l'outil (pour ne pas imposer un rejeu à un commentaire) : l'en-tête de
   `internal/hermeto/config.go` dit encore « honoured for npm… refused for another requested type until the chapter », et
   l'enveloppe `rules` de la façade n'est plus appelée (`grep`).
+
+## Validation
+
+**Validé** : « Je valide », relevé `date -u` juste après la réponse : 2026-12-08T11:27:50Z. Points dits avec la question :
+- identifiants mesurés sur le banc (captures du vrai Nexus, mandataire de banc exigeant l'en-tête), pas sur un vrai Nexus
+  authentifié ;
+- arrêt du client pour tous les mandataires après un seul 401 ou 403, même d'une politique sur un artefact ;
+- go non relancé après un 401 ou un 403 ;
+- avec un mot de passe faux, 810 demandes refusées pour yarn et 482 pour npm ;
+- deux types sur un même hôte : mêmes identifiants exigés ;
+- `--hermeto-config` tolérant, là où la façade refuse ;
+- premier masquage contourné, URL à `@` jamais montrée ;
+- identifiants laissés dans le dossier de sortie si closure est tué.

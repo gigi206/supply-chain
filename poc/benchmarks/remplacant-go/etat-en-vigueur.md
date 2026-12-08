@@ -239,7 +239,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
 - **Suite** : le chapitre « mandataires », ou le chapitre suivant de [cadrage-binaires-origine.md](cadrage-binaires-origine.md),
   au choix du propriétaire.
 
-## Mandataires et identifiants (2026-12-08, en attente de validation)
+## Mandataires et identifiants (2026-12-08, validé : « Je valide », 2026-12-08T11:27:50Z)
 
 - **Décisions** : Q1 « (a') Sur option » (07/12, 21:54:39Z), Q2 « Sans marque (Reco.) » (08/12, 08:52:20Z). Détail :
   [cadrage-mandataires-identifiants.md](cadrage-mandataires-identifiants.md) et [verdicts-mandataires.md](verdicts-mandataires.md),
