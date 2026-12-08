@@ -1,0 +1,7 @@
+Mesures CB-A et CB-S, banc/cargo_binaire4.sh sur a9dfbec5
+début 2026-12-08T13:14:45Z ; cargo 1.99.1 (5f94df478 2026-08-27)
+index rempli (mode amont) : code 0 ;  1 config.json/200/- 88 crates/200/- 86 index/200/-  ; verrou 88 ; cache 88 dans ['127.0.0.1-c844670a51129832'] ; sha256 égaux 88
+CB-A (sans jeton, auth-required) : code 101 ;  1 config.json/200/sans  ; verrou 88 ; cache 0 dans [] ; sha256 égaux 0 ; sick` Caused by: unable to update registry `crates-io` Caused by: failed to query replaced source registry `crates-io` Caused by: authenticated registries require a credential-provider to be configured see https://doc.ru
+CB-S vrai cargo : code 0 ; cargo 1.99.1 (5f94df478 2026-08-27) 
+CB-S copie de rustup nommée cargo : code 1 ; error: rustup could not choose a version of cargo to run, because one wasn't specified explicitly, and no default is configured. help: run 'rustup default stable' to download the latest stable release
+fin 2026-12-08T13:14:55Z

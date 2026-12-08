@@ -407,3 +407,30 @@ Relevé `date -u` : 2026-12-08T13:14:29Z. Points relevés :
 |---|---|
 | CB-A : `cargo vendor --respect-source-config` sur fd, réglages sans jeton, `config.json` avec `auth-required` (copie des captures, index rempli en amont), frontal sans exigence | cargo refuse avant toute crate (« no token found », code 101) ; aucune demande de crate |
 | CB-S : `<bin> --version` lancé dans un dossier vide sous `env -i`, `RUSTUP_HOME` et `CARGO_HOME` vides, pour le vrai cargo et pour une **copie** de `rustup` nommée `cargo` | vrai cargo : `cargo 1.99.1 …`, code 0 ; copie : échec (« rustup could not choose a version… » ou équivalent, N sur le texte), code non nul ; détection possible sans réseau |
+
+## Mesures CB-A et CB-S (2026-12-08T13:14:45Z à 13:14:55Z, `banc/cargo_binaire4.sh` sur `a9dfbec5`, journal `resultats/cargo-binaire-4.txt`)
+
+| Mesure | Prédiction | Mesure |
+|---|---|---|
+| CB-A (sans jeton, `auth-required`) | refus avant toute crate, code 101 | **tenue** : une seule demande (`config.json`, 200, « sans »), code 101, « authenticated registries require a credential-provider to be configured » |
+| CB-S (copie de rustup nommée `cargo`) | vrai cargo : version, code 0 ; copie : échec, code non nul | **tenue** : vrai cargo `cargo 1.99.1 …` code 0 ; copie : code 1, « rustup could not choose a version of cargo to run » |
+
+- **Revers de la condition** : un dépôt Nexus à `requireAuthentication` sert cargo **avec** identifiants seulement ; sans
+  identifiants (konflux-build-cli n'en transmet aucun), cargo refuse. Un dépôt sert l'un ou l'autre, comme pour Hermeto.
+  Au banc, X1 cargo (sans identifiants) et MT cargo (avec) ne partageront pas un même `config.json`.
+- **Détection de la cale** : `<bin> --version` dans un dossier vide, `RUSTUP_HOME` et `CARGO_HOME` vides, sans réseau : un lien
+  comme une copie de rustup échouent, le vrai cargo répond.
+
+## Question au propriétaire après D-C4 (recos relues par le conseiller)
+
+- **(a) Vrai cargo, avec une porte avant cargo (reco)** : closure lit le `config.json` du mandataire avec les identifiants, par
+  son client existant (il lit un fichier que cargo relira, il ne télécharge rien à sa place) :
+  - 401 ou 403 : refus, une seule demande au lieu de 91, et pas de limitation 429 qui bloquerait le compte ;
+  - 200 sans `auth-required` : refus qui nomme `requireAuthentication`, au lieu du plantage de cargo (code 139).
+  Prédiction du témoin : chacun des quatre cas MN tranché par une seule demande à `config.json`.
+- **(a') Vrai cargo sans porte** : cargo seul décide ; prix : 91 demandes refusées puis 429 avec un mot de passe faux, plantage
+  sans `requireAuthentication`.
+- **(c) Client de closure** pour cargo sous mandataire à identifiants (contraire au principe).
+- **Prix à dire** : condition `requireAuthentication` (et son revers) ; blocage du compte un temps après un mot de passe faux ;
+  refus d'un parent à `.cargo/config*`, dont `~/.cargo/config.toml` sur un poste de développeur ; l'argument « le mandataire »
+  pour choisir cargo était faux.
