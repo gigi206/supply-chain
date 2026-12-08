@@ -228,3 +228,63 @@ Le script sera écrit après l'accord, commité, relu par le conseiller, recommi
 - texte de D2-19 aligné sur le script.
 
 Ces corrections ne sont pas relues.
+
+## Passages (08/12/2026)
+
+Script `d12-d2.sh` (`e3e4373b`, corrigé `b8fd4985` après la relecture déléguée). Sept journaux, chacun commité avant l'étape suivante, **0 écart** à chaque étape :
+
+| Étape | Heures (UTC) | Journal | Commit |
+|---|---|---|---|
+| `sec` | fin 09:50:01Z | [`d12-d2-sec.log`](d12-d2-sec.log) | `6a5828dd` |
+| `admission` | 09:50:06Z à 09:50:08Z | [`d12-d2-admission.log`](d12-d2-admission.log) | `fdeabb2e` |
+| `signer-tache` | signée à 09:50:17Z | [`d12-d2-signer-tache.log`](d12-d2-signer-tache.log) | `c9ca8509` |
+| `bundle-tache` | fin 09:50:28Z | [`d12-d2-bundle-tache.log`](d12-d2-bundle-tache.log) | `afda5b5d` |
+| `signer-pipeline` | signée à 09:50:34Z | [`d12-d2-signer-pipeline.log`](d12-d2-signer-pipeline.log) | `3f4df9cb` |
+| `bundle-pipeline` | fin 09:50:45Z | [`d12-d2-bundle-pipeline.log`](d12-d2-bundle-pipeline.log) | `4e2fc910` |
+| `build` | 09:50:51Z à 10:00:08Z | [`d12-d2-build.log`](d12-d2-build.log) | commit de cette consignation |
+
+## Résultats
+
+| N° | Résultat |
+|---|---|
+| D2-1 à D2-5 | Conformes : copies jugées par chemin et par nom ; ancres de la 07d redonnées (`fc29f221`, `8ca3739a`) ; répétition sans clé ; PipelineRun rendu à deux chemins du rendu de la 07d |
+| D2-6 à D2-8 | Conformes : ni Task ni Pipeline dans `builds` avant et après ; deux dry-run admis |
+| D2-35, D2-36 | Conformes : six références épinglées présentes ; PipelineRun et dépôt neuf absents. Catalogue : 164 dépôts (relevé) |
+| D2-19 | **Relevé différent de la prédiction, sans arrêt** : 8 couches `.att` et 8 referrers sur `17cc214b` (4 et 4 prédits). Enveloppes vérifiées = couches |
+| D2-20 | Témoin tenu : **4** enveloppes à entrées `pipelineTask`, toutes citant `8ca3739a` (2 prédites), toutes conformes aux contrôles de la 07d. Le deb en service a donc été construit par quatre PipelineRuns de cette pipeline, et non deux ; la cause n'est pas lue |
+| D2-9 à D2-12 | Conformes : tâche signée une fois (`85f2e20e`), bundle `tekton/tasks/construire-deb:16-d12` = **`bde403c3…`**, égal au prédit ; `07d` inchangée |
+| D2-13 à D2-17 | Conformes : rendu à un chemin de la copie ; pipeline signée une fois (`01649ac5`) ; le contrôle neuf `noms(signé, copie)` tient (tkn garde la forme) ; bundle `tekton/pipelines/sample-app-deb:16-d12` = **`4720676e…`**, égal au prédit ; `07d-4` inchangée |
+| D2-18, D2-21 | Conformes : étiquettes `16-d12` relues, aucun bouche-trou, dry-run du PipelineRun admis |
+| D2-22 | `d-16-d12-deb-1` (uid `aab5cf5e…`) réussi en **375 s** (09:50:51Z à 09:57:07Z) |
+| D2-23, D2-24 | Première résolution réelle des deux bundles neufs : admise. Trois TaskRuns réussis sur `sc-build` ; `kata` pour `construire` seule ; `imageID` = `sbuild-debian12@5b257f00` ; étiquette `tekton.dev/task=construire-deb` portée |
+| D2-25 | Conformes au banc : quatre témoins réseau, fermeture (167 paquets), paquet source (trois sha256), sbuild rc 0 en 296 s sans ligne apt en http(s), deb `a572a077…` ; 165 `Installed-Build-Depends` = verrou hors fakeroot, **égaux à ceux du banc** |
+| D2-26 | **Critère tenu** : `DIGEST_CONSTRUIT` = `IMAGE_DIGEST` = **`ca044da7…`** ; ligne couche, configuration et manifeste égale au banc ; publiée et relue ; Chains a signé le PipelineRun et ses trois TaskRuns |
+| D2-27 | Un seul nom neuf au catalogue, `builds/sample-app-deb12`, aucun retiré ; `ca044da7` servi en lecture anonyme, sans étiquette de version |
+| D2-28 à D2-30 | Conformes : 2 couches `.att`, 2 enveloppes vérifiées par la clé de Chains, une seule du PipelineRun ; champs égaux au témoin ; dépendances attendues citées par digest (l'image de B sous `builds/builders/sbuild-debian12`), aucune ancienne valeur ; `kata` dans la spec signée ; clé des tâches refusée. `.sig` : 1 couche (relevé) |
+| D2-31 | `17cc214b` inchangé (8 et 8) |
+| D2-32 | Horodatage : 0 → **2** referrers à 09:58:14Z |
+| D2-33 | Loki : 203, 11 et 3 lignes pour les trois pods ; audit de Zot en hausse (`builds/sample-app-deb12` 0 → 26 ; chaque dépôt de bundles 0 → 7) ; disque 0,4956 → 0,4961 (hausse de 0,0005, sous 0,001) |
+| D2-34 | PipelineRun, trois TaskRuns et PVC `pvc-01420863ec` (1 Gi, `local-path`, propriétaire = PipelineRun) gardés ; `taches.yml` et `rejeu-bloc.sh` inchangés |
+
+## Lecture
+
+**Le deb bookworm est construit et publié sous Tekton, au bit près du banc.** Deux builds indépendants, un pod nu et un PipelineRun, donnent le même manifeste `ca044da7`. Le critère du verrou (« verrou = `Installed-Build-Depends` ∪ F ») tient donc sur **deux** builds. Le chemin signé est entier : tâche et pipeline signées par la clé des tâches, résolues par la VerificationPolicy, provenance signée par Chains et horodatée.
+
+**Ce que l'envoi 2 ne dit pas** :
+- le critère des 43 installés n'est pas rejugé sous Tekton (le fichier `.build` n'est pas dans le journal de la tâche) ;
+- la porte reste hors de cette brique : le deb serait refusé jusqu'à Q ;
+- le deb bookworm reste hors des KPI de la 20 ; `releve-zot.sh` le rangera en « autre » ;
+- un rejeu de zéro perdrait `16-d12` et `builds/sample-app-deb12`.
+
+**Écarts** :
+- la relecture du script a été faite par un agent délégué, le conseiller ayant expiré quatre fois ; les six corrections n'ont pas été relues ;
+- D2-19 et D2-20 : comptes différents de la prédiction (8 et 4 au lieu de 4 et 2), relevés sans arrêt, cause non lue.
+
+## Temps
+
+Mesuré pour l'envoi 2 : de 08:53:39Z (« continue ») à 10:00:08Z (fin de `build`), soit 1 h 06 min 29 s avant la consignation, contre environ 2 h prévues. Le PipelineRun a pris 375 s, et les six étapes qui le précèdent moins d'une minute.
+
+## Suite
+
+Q : pose unique de `taches.yml` (bundles de T et de D), puis la porte sur le deb. C'est un accord de politique, à préparer à sec. Ensuite viendra S.
+

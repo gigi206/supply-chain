@@ -1,0 +1,202 @@
+# d12-d2.sh build, 2026-12-08T09:50:51Z, HEAD 4e2fc910, script fc88086dbcafb065
+accord du propriétaire, recopié : « Tout lancer (Reco.) »
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+OK   étape admission : journal : suivi et égal à HEAD
+OK   étape admission : ligne de fin : 1
+OK   étape signer-tache : journal : suivi et égal à HEAD
+OK   étape signer-tache : ligne de fin : 1
+OK   étape bundle-tache : journal : suivi et égal à HEAD
+OK   étape bundle-tache : ligne de fin : 1
+OK   étape signer-pipeline : journal : suivi et égal à HEAD
+OK   étape signer-pipeline : ligne de fin : 1
+OK   étape bundle-pipeline : journal : suivi et égal à HEAD
+OK   étape bundle-pipeline : ligne de fin : 1
+## valeurs lues dans les fichiers
+OK   un seul digest listé pour preparer-deb (taches.yml) : 1
+OK   preparer-deb : taches.yml = PREPARER de construction-go-4.sh : sc-stockage.poc.test:5000/tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   commit du rejeu = COMMIT de construction-go-4.sh : 6391fd437f26696847041be3226bbbf633f55a2f
+OK   manifeste du banc = celui de la ligne couche : sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+  image       sc-stockage.poc.test:5000/builds/builders/sbuild-debian12@sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+  fermeture   sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb12@sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced
+  packaging   sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312
+  sources     sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+  commit      6391fd437f26696847041be3226bbbf633f55a2f, dépôt https://sc-stockage.poc.test:3000/workspace/sample-app.git
+  tâches      preparer-deb sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 ; publier-image sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+  07d         construire-deb sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb (sha256 73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0) ; sample-app-deb:07d-4 sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af (sha256 c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033) ; deb en service sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+  07d (lus)   image sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e ; fermeture sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 ; packaging sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+  critère     sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a ; couche sha256:c2c56c6a554a29dd3d076467e822a5c1b65228a1661a3ce7102794299169d20e (2058240 octets) ; configuration sha256:e4a9d5178619794cdb7fb56d4cd15faa7dfd6b13be5f09c72ba8450089f648a8 ; manifeste sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   D2-5 pr_json extrait : ni purger_pr ni kubectl : 0
+     pr_json extrait : 11 lignes, sha256 9d381274d06579a22e80c9d961fa286dc9e4e8cf5d15a140f81c8324ddf69080
+OK   D2-5 chemins qui diffèrent entre le rendu de la 07d et le rendu neuf : metadata.name spec.pipelineRef.params.0.value
+OK   D2-5 nom et bundle du rendu : d-16-d12-deb-1 sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:4720676e1d0d670e878e3bd30735105858461fa6eb172dd74f3a2a412f370bc7
+OK   D2-5 Kata pour la seule tâche construire : ["construire=kata"]
+OK   D2-5 PVC, compte, nœud : 1Gi build build
+OK   D2-5 paramètres commit et depot : commit=6391fd437f26696847041be3226bbbf633f55a2f depot=https://sc-stockage.poc.test:3000/workspace/sample-app.git
+PipelineRun rendu : sha256 b8b1d6dba90ca727fe720ce37c1034be75aa27177ded840477c7bca2988388db (bundle sha256:4720676e1d0d670e878e3bd30735105858461fa6eb172dd74f3a2a412f370bc7)
+OK   D2-18 aucun bouche-trou dans le PipelineRun rendu : 0
+## D2-18 avant (lectures, arrêt fermé)
+OK   D2-18 tekton/pipelines/sample-app-deb:16-d12 : sha256:4720676e1d0d670e878e3bd30735105858461fa6eb172dd74f3a2a412f370bc7
+OK   D2-18 tekton/tasks/construire-deb:16-d12 : sha256:bde403c3587de6f42bf935bdac44289dbbb900ca2c6bc96c80567842c1e82312
+OK   D2-18 d-16-d12-deb-1 absent : 
+OK   D2-18 builds/sample-app-deb12 absent du catalogue : 0
+relevé (non compté) dépôts au catalogue : 164
+avant : referrers de ca044da7 : 0 ; audit de Zot (builds/sample-app-deb12) : 0 ; disque_utilise_ratio : 0.4956
+## D2-21 dry-run serveur
+OK   D2-21 dry-run serveur du PipelineRun : admis
+## PipelineRun
+d-16-d12-deb-1 créé à 09:50:51Z (sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:4720676e1d0d670e878e3bd30735105858461fa6eb172dd74f3a2a412f370bc7)
+uid du PipelineRun : aab5cf5e-24dc-4131-8e31-01961e5b4284
+fin à 09:57:07Z : True|Succeeded
+OK   D2-22 d-16-d12-deb-1 réussi : True|Succeeded
+OK   D2-22 durée sous 900 s (375 s) : oui
+OK   D2-24 TaskRuns du PipelineRun : 3
+OK   D2-23/D2-24 TaskRun construire : raison : Succeeded
+### TaskRun d-16-d12-deb-1-construire (2026-12-08T09:51:04Z → 2026-12-08T09:56:58Z), pod d-16-d12-deb-1-construire-pod sur sc-build, runtimeClassName « kata », tekton.dev/task=construire-deb, tekton.dev/pipelineTask=construire
+     image : sc-stockage.poc.test:5000/builds/builders/sbuild-debian12@sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+     imageID (rapporté par le nœud) : sc-stockage.poc.test:5000/builds/builders/sbuild-debian12@sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+     témoin DNS snapshot.debian.org : échec, code 124 (attendu)
+     témoin TCP [adresse du registre]/5000 : échec, code 124 (attendu)
+     témoin TCP [adresse du registre]/3000 : échec, code 124 (attendu)
+     témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+     fermeture revérifiée contre le verrou : 167 paquets, copiés dans /w/fermeture
+     paquet source sample-app 1.0.0-4~deb12u1 (SOURCE_DATE_EPOCH 1796678785) : sample-app_1.0.0.orig.tar.gz d786142ee39a28a46dc206c25a8a14878923ebd61c3fa1b964f5187d6ec91234 ; sample-app_1.0.0-4~deb12u1.dsc d5bb1da9565928ce0fb74bec2ce1d6850f54085
+     sbuild : rc 0 en 296 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+     deb produit : sample-app_1.0.0-4~deb12u1_amd64.deb a572a077536dd84967b6de8e6f9ed0bcdfbaa510eb8091df95ed23a982293522 (2049112 octets)
+     ----- sample-app_1.0.0-4~deb12u1_amd64.buildinfo -----
+      DEB_BUILD_OPTIONS="parallel=3"
+      LC_ALL="C.UTF-8"
+      LC_COLLATE="C.UTF-8"
+      SOURCE_DATE_EPOCH="1796678785"
+     ----- fin du .buildinfo -----
+     couche sha256:c2c56c6a554a29dd3d076467e822a5c1b65228a1661a3ce7102794299169d20e (2058240 octets) ; configuration sha256:e4a9d5178619794cdb7fb56d4cd15faa7dfd6b13be5f09c72ba8450089f648a8 ; manifeste sha256:ca044da72344d18b174e9318529345424fa12
+     image.tar : 2068480 octets
+OK   D2-24 construire : nœud et runtimeClassName : sc-build|kata
+OK   D2-24 construire : image de l'étape = image de B : sc-stockage.poc.test:5000/builds/builders/sbuild-debian12@sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+OK   D2-24 construire : imageID (prédit) : sc-stockage.poc.test:5000/builds/builders/sbuild-debian12@sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+OK   D2-24 construire : étiquette tekton.dev/task (NetworkPolicy) : construire-deb
+OK   D2-23/D2-24 TaskRun preparer : raison : Succeeded
+### TaskRun d-16-d12-deb-1-preparer (2026-12-08T09:50:52Z → 2026-12-08T09:51:04Z), pod d-16-d12-deb-1-preparer-pod sur sc-build, runtimeClassName «  », tekton.dev/task=preparer-deb, tekton.dev/pipelineTask=preparer
+     image : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 sc-stockage.poc.test:5000/plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+     imageID (rapporté par le nœud) : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 sc-stockage.poc.test:5000/plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+     2026/12/08 09:50:57 Entrypoint initialization
+     2026/12/08 09:50:57 Decoded script /tekton/scripts/script-0-gx7xk
+     2026/12/08 09:50:57 Decoded script /tekton/scripts/script-1-q7n8h
+     2026/12/08 09:50:57 Decoded script /tekton/scripts/script-2-fpfzr
+     git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77
+     fermeture deb : 177 fichiers ; fermeture applicative : 8 fichiers ; packaging : 7 fichiers
+     fermeture deb confrontée au verrou : 167 paquets, sha256, taille et chemin identiques, aucun autre fichier dans le pool
+     all modules verified
+     go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), debian (6 fichiers), fermeture deb, verrou
+OK   D2-24 preparer : nœud et runtimeClassName : sc-build|
+OK   D2-23/D2-24 TaskRun publier : raison : Succeeded
+### TaskRun d-16-d12-deb-1-publier (2026-12-08T09:56:58Z → 2026-12-08T09:57:06Z), pod d-16-d12-deb-1-publier-pod sur sc-build, runtimeClassName «  », tekton.dev/task=publier-image, tekton.dev/pipelineTask=publier
+     image : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+     imageID (rapporté par le nœud) : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+     2026/12/08 09:56:58 Entrypoint initialization
+     2026/12/08 09:57:00 Decoded script /tekton/scripts/script-0-89vgb
+     publiée : sc-stockage.poc.test:5000/builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a (relue en lecture anonyme)
+OK   D2-24 publier : nœud et runtimeClassName : sc-build|
+OK   D2-24 pods de tâches lus : 3
+## D2-25 journal de construire comparé au banc (d12-d-banc.log)
+OK   D2-25 témoins réseau (4 lignes, égales au banc) : db2fafba206b24e1
+OK   D2-25 nombre de témoins réseau : 4
+OK   D2-25 fermeture revérifiée : 1
+OK   D2-25 paquet source (trois sha256) : 1
+OK   D2-25 sbuild rc 0, aucune ligne apt en http(s) : 1
+     sbuild : rc 0 en 296 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+OK   D2-25 deb produit (sha256, octets) : 1
+OK   D2-25 Installed-Build-Depends (nombre, différences avec le verrou hors fakeroot) : 165 0
+OK   D2-25 Installed-Build-Depends = ceux du banc : égaux
+OK   D2-26 ligne couche, configuration, manifeste = banc : 1
+     couche sha256:c2c56c6a554a29dd3d076467e822a5c1b65228a1661a3ce7102794299169d20e (2058240 octets) ; configuration sha256:e4a9d5178619794cdb7fb56d4cd15faa7dfd6b13be5f09c72ba8450089f648a8 ; manifeste sha256:ca044da72344d18b174e9318529345424fa12
+## D2-26 critère
+OK   D2-26 DIGEST_CONSTRUIT du TaskRun construire (même si publier échoue) = manifeste du banc : sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+image publiée : sc-stockage.poc.test:5000/builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   D2-26 CRITÈRE : IMAGE_DIGEST = manifeste du banc : sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   D2-26 publier-image : publiée et relue : 1
+OK   D2-26 d-16-d12-deb-1 signé par Chains : true
+TaskRun d-16-d12-deb-1-construire : uid 0fd9f4b0-98a7-4c82-bf94-3cd8648b109a
+OK   D2-26 TaskRun d-16-d12-deb-1-construire signé par Chains : true
+TaskRun d-16-d12-deb-1-preparer : uid 9c269114-c944-4e7a-9e50-ec539fcb5e24
+OK   D2-26 TaskRun d-16-d12-deb-1-preparer signé par Chains : true
+TaskRun d-16-d12-deb-1-publier : uid 851b3db4-c118-41c3-bf22-eed8c1b85c1f
+OK   D2-26 TaskRun d-16-d12-deb-1-publier signé par Chains : true
+PVC pvc-01420863ec, uid 2af8867b-500d-4207-bf79-086a8832d07b, Bound, classe local-path, 1Gi, propriétaire = PipelineRun : true
+## après (lectures)
+noms neufs au catalogue : builds/sample-app-deb12
+OK   D2-27 builds/sample-app-deb12 parmi les noms neufs : 1
+OK   D2-27 noms retirés du catalogue : 0
+OK   D2-27 sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a servi sous builds/sample-app-deb12 (anonyme) : sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   D2-27 étiquettes de version sous builds/sample-app-deb12 : aucune
+OK   D2-28 couches .att sous builds/sample-app-deb12 : 2
+OK   D2-28 enveloppes vérifiées par la clé de Chains : 2
+couches .sig sous builds/sample-app-deb12 : 1 (relevé, non jugé)
+OK   D2-28 enveloppes du PipelineRun d-16-d12-deb-1 (invocationId) : 1
+OK   D2-28 predicateType, buildType, builder.id = ceux du témoin : https://slsa.dev/provenance/v1|https://tekton.dev/chains/v2/slsa-tekton|https://supply-chain.example/builders/tekton-chains@v1
+OK   D2-29 sujet : sc-stockage.poc.test:5000/builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   D2-29 source : sha1:6391fd437f26696847041be3226bbbf633f55a2f
+     tâche : construire-deb|sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:bde403c3587de6f42bf935bdac44289dbbb900ca2c6bc96c80567842c1e82312|kata|
+     tâche : preparer-deb|sc-stockage.poc.test:5000/tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492||
+     tâche : publier-image|sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b||IMAGE_DIGEST=sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a,IMAGE_URL=sc-stockage
+OK   D2-29 tâches de la provenance : construire-deb preparer-deb publier-image
+OK   D2-29 construire-deb : bundle et runtimeClassName dans la spec signée : sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:bde403c3587de6f42bf935bdac44289dbbb900ca2c6bc96c80567842c1e82312|kata
+OK   D2-29 publier-image : IMAGE_DIGEST et IMAGE_URL : IMAGE_DIGEST=sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a,IMAGE_URL=sc-stockage.poc.test:5000/builds/sample-app-deb12
+  pipeline sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb sha256:4720676e1d0d670e878e3bd30735105858461fa6eb172dd74f3a2a412f370bc7
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/preparer-deb sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+  - oci://sc-stockage.poc.test:5000/plateforme/outils-prefetch sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+  - oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/construire-deb sha256:bde403c3587de6f42bf935bdac44289dbbb900ca2c6bc96c80567842c1e82312
+  - oci://sc-stockage.poc.test:5000/builds/builders/sbuild-debian12 sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/publier-image sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+  inputs/result git+https://sc-stockage.poc.test:3000/workspace/sample-app.git sha1:6391fd437f26696847041be3226bbbf633f55a2f
+  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb12 sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced
+  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+  inputs/result oci://sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312
+OK   D2-29 dépendance résolue 2ba7f426 : true
+OK   D2-29 dépendance résolue 50dc73f7 : true
+OK   D2-29 dépendance résolue 5ab82372 : true
+OK   D2-29 dépendance résolue 5b257f00 : true
+OK   D2-29 dépendance résolue 4720676e : true
+OK   D2-29 dépendance résolue bde403c3 : true
+OK   D2-29 dépendance résolue 588617b8 : true
+OK   D2-29 dépendance résolue d21931f3 : true
+OK   D2-29 occurrences de e47f8719 (énoncé et contenus décodés) : 0
+OK   D2-29 occurrences de d4b7f14c (énoncé et contenus décodés) : 0
+OK   D2-29 occurrences de fc29f221 (énoncé et contenus décodés) : 0
+OK   D2-29 occurrences de 8ca3739a (énoncé et contenus décodés) : 0
+OK   D2-29 occurrences de 627a3614 (énoncé et contenus décodés) : 0
+     nom(s) sous lesquels l'image de B (5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b) est citée : oci://sc-stockage.poc.test:5000/builds/builders/sbuild-debian12
+OK   D2-30 clé des tâches refusée : refusée
+## D2-32 horodatage automatique (relevé toutes les 15 s, 300 s au plus)
+horodatage de sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a : 0 → 2 referrer(s) à 09:58:14Z
+OK   D2-32 referrers de sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a avant le PipelineRun : 0
+OK   D2-32 bundles d'horodatage ajoutés : 2
+## D2-31 deb en service 17cc214b (mesuré, non bloquant)
+OK   D2-31 couches .att de 17cc214b = admission : 8
+OK   D2-31 referrers de 17cc214b = admission : 8
+attente de 113 s : Grafana relevé au moins 180 s après la fin du PipelineRun (délai d'ingestion)
+## D2-33 Grafana (10:00:07Z)
+Loki, pod d-16-d12-deb-1-construire-pod : 203 ligne(s)
+OK   D2-33 lignes du pod d-16-d12-deb-1-construire-pod dans Loki : oui
+Loki, pod d-16-d12-deb-1-preparer-pod : 11 ligne(s)
+OK   D2-33 lignes du pod d-16-d12-deb-1-preparer-pod dans Loki : oui
+Loki, pod d-16-d12-deb-1-publier-pod : 3 ligne(s)
+OK   D2-33 lignes du pod d-16-d12-deb-1-publier-pod dans Loki : oui
+audit de Zot (builds/sample-app-deb12, fenêtre depuis 09:45:51Z) : 0 → 26
+OK   D2-33 audit de Zot (builds/sample-app-deb12) en hausse : oui
+audit de Zot (tekton/tasks/construire-deb, fenêtre depuis 09:40:27Z) : 0 → 7
+OK   D2-33 audit de Zot (tekton/tasks/construire-deb) en hausse : oui
+audit de Zot (tekton/pipelines/sample-app-deb, fenêtre depuis 09:40:27Z) : 0 → 7
+OK   D2-33 audit de Zot (tekton/pipelines/sample-app-deb) en hausse : oui
+disque_utilise_ratio : 0.4956 (avant bundle-tache) → 0.4956 (avant le PipelineRun) → 0.4961
+OK   D2-33 hausse du disque depuis bundle-tache sous 0,001 (extrapolation) : oui
+## D2-34 objets laissés (gardés)
+PipelineRun d-16-d12-deb-1, uid aab5cf5e-24dc-4131-8e31-01961e5b4284 ; PVC pvc-01420863ec, uid 2af8867b-500d-4207-bf79-086a8832d07b, Bound, classe local-path, 1Gi, propriétaire = PipelineRun : true
+OK   D2-34 taches.yml et rejeu-bloc.sh inchangés (git diff) : inchangés
+ConfigMap de la porte : non lue, non touchée
+écarts : 0
+dossier de travail effacé
+# fin de l'étape build : 2026-12-08T10:00:08Z

@@ -254,6 +254,19 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
 - **Dossiers** : `16/d12` et `16/j2/d12-gnupg` restent gardés ; `d12-l2.sh` et `d12-p.sh` lisent `16/d12`. Leur effacement reste à décider.
 - **Suite** : D, à préparer à sec.
 
+## D, envoi 2 : deb bookworm signé, construit et publié sous Tekton, fait le 08/12/2026
+
+« Tout lancer (Reco.) » (09:06:09Z). [Prédictions et résultats](resultats/d12-d2-predictions.md) ; script [`d12-d2.sh`](d12-d2.sh), sept étapes, **0 écart** à chacune.
+
+- **Signés et publiés sous `16-d12`** : tâche [`construire-deb`](debian12/taches/construire-deb.signee.yaml) (bundle `bde403c3…`) et pipeline [`sample-app-deb`](debian12/pipelines/sample-app-deb.signee.yaml) (bundle `4720676e…`), aux digests prédits. Les étiquettes `07d` et `07d-4` sont inchangées.
+- **PipelineRun `d-16-d12-deb-1`** : réussi en 375 s ; `construire` sous Kata, sbuild en 296 s, sans requête apt.
+- **Critère tenu** : `IMAGE_DIGEST` = `ca044da7…`, le manifeste du banc. Deux builds indépendants donnent le même deb ; les 165 `Installed-Build-Depends` égalent le verrou hors fakeroot.
+- **Publié** dans le dépôt neuf `builds/sample-app-deb12`, sans étiquette. La provenance de Chains cite la fermeture bookworm, le packaging, l'image de B et les deux bundles neufs ; elle est horodatée (0 → 2).
+- **Gardés** : PipelineRun, trois TaskRuns et PVC de 1 Gi sur `sc-build`.
+- **Limites** : la porte refuserait ce deb jusqu'à Q ; il est hors des KPI de la 20 ; un rejeu de zéro le perdrait.
+- **Écart** : script relu par un agent délégué, le conseiller ayant expiré quatre fois.
+- **Suite** : Q (pose de `taches.yml`), à préparer à sec.
+
 ## D, envoi 1 : banc du deb bookworm, fait le 08/12/2026
 
 « Lancer le banc (Reco.) » (08:30:06Z). [Prédictions et résultats](resultats/d12-d-predictions.md) ; script [`d12-d.sh`](d12-d.sh). Deux étapes : `sec` (hôte) et `banc` (deux pods nus dans `builds`, sans Tekton). **0 écart** aux deux.

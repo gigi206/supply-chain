@@ -100,6 +100,8 @@ Deux listes sont à écrire pour bookworm :
 
 **Additif du 08/12/2026, après le banc de D** ([résultats](d12-d-predictions.md)) : le critère « verrou = `Installed-Build-Depends` ∪ F » est **tenu** au banc, sur un seul build : 165 `Installed-Build-Depends`, F = {`fakeroot`, `libfakeroot`}, étape fakeroot jouée par sbuild.
 
+**Additif du 08/12/2026, après l'envoi 2 de D** ([résultats](d12-d2-predictions.md)) : le PipelineRun `d-16-d12-deb-1` redonne le manifeste du banc (`ca044da7`) et les mêmes 165 `Installed-Build-Depends`. Le critère « verrou = `Installed-Build-Depends` ∪ F » tient sur **deux** builds indépendants.
+
 ## Jalons proposés (aucun lancé)
 
 L'ordre suit le chantier d'auto-amorçage : tout est signé et bâti avant **une seule pose** de `taches.yml`, comme C6 et R avant C4+C5.

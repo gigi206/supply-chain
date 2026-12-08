@@ -131,3 +131,5 @@
 16 Debian 12 : D banc	2026-12-08T08:41:01Z	fin 08:46:54Z, 0 écart ; sbuild 278 s ; IBD 165 et installés 43 conformes ; binaire ce1a6502 ; manifeste ca044da7
 16 Debian 12 : D prédictions de l'envoi 2	2026-12-08T09:02:08Z	préparation à sec depuis 2026-12-08T08:53:39Z (« continue ») ; D2-1 à D2-34 ; copie de la pipeline sample-app-deb (daa3cfb2)
 16 Debian 12 : D réponse de l'envoi 2	2026-12-08T09:06:09Z	« Tout lancer (Reco.) » (question 2026-12-08T09:05:53Z)
+16 Debian 12 : D envoi 2, sec à bundle-pipeline	2026-12-08T09:49:59Z	fin 09:50:45Z, six étapes, 0 écart ; bundles 16-d12 bde403c3 (tâche) et 4720676e (pipeline)
+16 Debian 12 : D envoi 2, build	2026-12-08T09:50:51Z	fin 10:00:08Z, 96 OK, 0 écart ; PipelineRun 375 s ; IMAGE_DIGEST ca044da7 = banc ; builds/sample-app-deb12
