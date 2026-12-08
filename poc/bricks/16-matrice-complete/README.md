@@ -260,7 +260,7 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
 
 - **Copie de `construire-deb`** : [`debian12/taches/construire-deb.yaml`](debian12/taches/construire-deb.yaml), non signée ; deux lignes changent (image de B, chroot et suite bookworm).
 - **Banc** : le vrai script de `preparer-deb` prépare les entrées, puis la copie tourne sous Kata, en UID 1000, sans aucune sortie réseau. sbuild réussit en 278 s.
-- **Critères du verrou tenus** : 165 `Installed-Build-Depends`, égaux au verrou hors {`fakeroot`, `libfakeroot`} ; 43 paquets installés au build, égaux au verrou hors chroot. L'étape fakeroot est jouée et prend `fakeroot`, non `pseudo`.
+- **Critères du verrou tenus** : 165 `Installed-Build-Depends`, égaux au verrou hors {`fakeroot`, `libfakeroot`} ; 43 paquets installés au build, égaux au verrou hors chroot. sbuild joue l'étape fakeroot, et la fermeture la satisfait (`fakeroot`, aucun `pseudo` : apt ne voit que la fermeture).
 - **Binaire** : `ce1a6502…`, le même que sur trixie. Deb `sample-app_1.0.0-4~deb12u1_amd64.deb` (`a572a077…`). Manifeste attendu pour l'envoi 2 : `ca044da7…`.
 - **Rien n'est signé ni écrit dans Zot** ; pods et PVC retirés. L'image de B reste dans le cache de `sc-build`.
 - **Suite** : envoi 2 (signatures, bundles `16-d12`, PipelineRun, dépôt `builds/sample-app-deb12`), à préparer à sec.

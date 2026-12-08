@@ -167,6 +167,7 @@ Le conseiller a relu le script après `c2c1c08f`. Changements, qui précisent la
 
 - Question posée à 2026-12-07T22:09:16Z ; réponse « **Lancer le banc (Reco.)** » à 2026-12-08T08:30:06Z (heures lues dans le journal de la session). La boîte de la question portait la liste entière de l'accord.
 - Script [`d12-d.sh`](../d12-d.sh) écrit après l'accord, commité (`c2c1c08f`), relu par le conseiller, retouché et recommité (`cc032c8e`) avant tout lancement. Les retouches n'ont pas été relues.
+- **Écart d'accord** : deux effets ne figuraient pas dans la boîte de la question, seulement dans l'additif écrit après l'accord : le tirage de l'image de B sur `sc-build`, qui reste dans le cache du nœud, et la commande du conteneur de construction, passée de `sleep` à `tail -F`.
 - `sec` : [`d12-d-sec.log`](d12-d-sec.log), de 08:40:43Z à 08:40:45Z, 30 OK, 0 écart, hôte seul. Copie [`debian12/taches/construire-deb.yaml`](../debian12/taches/construire-deb.yaml), sha256 `a18580da…`.
 - `banc` : [`d12-d-banc.log`](d12-d-banc.log), de 08:41:01Z à 08:46:54Z (352 s), 0 écart. Lancé en arrière-plan.
 
@@ -185,12 +186,12 @@ Le conseiller a relu le script après `c2c1c08f`. Changements, qui précisent la
 | D-9 | `rapatrie.tar` et `image.tar` transférés, taille et sha256 égaux | conforme |
 | **D-10** | **165** `Installed-Build-Depends`, **0** différence avec le verrou hors {`fakeroot`, `libfakeroot`} | conforme : critère tenu |
 | **D-11** | **43** paquets installés au build, **0** différence avec le verrou hors chroot ; 2 paquets factices : `sbuild-build-depends-main-dummy` et `sbuild-build-depends-fakeroot-dummy` | conforme : critère tenu |
-| D-12 | `fakeroot` et `libfakeroot` en `1.31-1.2` installés, aucun `pseudo` ; le factice `fakeroot-dummy` confirme l'étape à part | conforme |
+| D-12 | sbuild joue l'étape fakeroot (paquet factice `fakeroot-dummy`), et la fermeture la satisfait : `fakeroot` et `libfakeroot` en `1.31-1.2` installés, aucun `pseudo`. Le choix entre `fakeroot` et `pseudo` n'est pas tranché par ce banc : apt ne voit que la fermeture (L2, ligne 202) | conforme |
 | **D-13** | binaire **`ce1a6502…`**, celui de trixie | conforme |
 | D-14 | quatre fichiers, comme sur trixie ; `Version` `1.0.0-4~deb12u1` ; deb `a572a077…` (2 049 112 octets), différent de `b87f58bd` | conforme |
 | D-15 | une couche, le deb seul ; **`D_ATTENDU` = `sha256:ca044da7…`** | relevé |
 | D-16 | 0 TaskRun ou PipelineRun apparu ; deux pods et PVC retirés à 08:46:54Z | conforme |
-| D-17 | Loki : au moins une ligne pour chacun des deux pods (comptes) ; disque 0,4969 → 0,4972 (relevé) | conforme |
+| D-17 | Loki : au moins une ligne pour chacun des deux pods ; disque 0,4969 → 0,4972 (relevé) | conforme |
 
 **Lecture.** Le premier sbuild sur le chroot bookworm a tenu les deux critères du verrou. Le `.buildinfo` déclare exactement la clôture calculée hors ligne à L2. Le build installe exactement les 43 paquets du verrou qui manquent au chroot. sbuild joue bien l'étape fakeroot, avec son propre paquet factice, et prend `fakeroot`, non `pseudo`, puisque apt ne voit que la fermeture. Le binaire est celui de trixie au bit près : Go amont et `web/dist` ne dépendent pas de la suite, et `build.mjs` tourne sous nodejs 18. Aucune requête apt n'est sortie.
 
@@ -202,4 +203,4 @@ Le conseiller a relu le script après `c2c1c08f`. Changements, qui précisent la
 
 ## Note de relecture
 
-Le conseiller a relu l'approche avant l'écriture, puis ces prédictions après `5cba274e`. Retouches faites ensuite, **non relues** : `wait` et lecture des deux politiques réseau ajoutées à la liste de l'accord ; champs de niveau pod tirés de `pr_json` et de l'essai de la 07d ; écriture de l'UID 1000 dans le PVC, jamais jouée hors de Tekton, et sa branche d'échec ; fin de `preparer-deb` lue (aucune requête) ; politique `builds-sans-internet` lue (aucune ouverture liée à une étiquette de Tekton) ; Go du chroot lu au journal de B ; digests de P relus dans leurs journaux ; sortie de l'`exec` recopiée pour Loki ; `exec` coupé à 2 400 s. Script relu après `c2c1c08f` ; ses retouches et cet additif ne sont **pas relus**.
+Le conseiller a relu l'approche avant l'écriture, puis ces prédictions après `5cba274e`. Retouches faites ensuite, **non relues** : `wait` et lecture des deux politiques réseau ajoutées à la liste de l'accord ; champs de niveau pod tirés de `pr_json` et de l'essai de la 07d ; écriture de l'UID 1000 dans le PVC, jamais jouée hors de Tekton, et sa branche d'échec ; fin de `preparer-deb` lue (aucune requête) ; politique `builds-sans-internet` lue (aucune ouverture liée à une étiquette de Tekton) ; Go du chroot lu au journal de B ; digests de P relus dans leurs journaux ; sortie de l'`exec` recopiée pour Loki ; `exec` coupé à 2 400 s. Script relu après `c2c1c08f` ; ses retouches et cet additif ne sont **pas relus**. Consignation relue après `64676c8e` ; ses retouches (écart d'accord, D-12, D-17, additif au dessin) ne le sont pas.
