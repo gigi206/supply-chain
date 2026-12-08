@@ -592,3 +592,23 @@ MT-sans et MT-faux sur la capture authentifiée (sans : refus de la porte, une d
   `config.json` capturé en dernier dans la capture authentifiée est la réponse 200 lue avec les identifiants.
 - Bancs adaptés : `konflux_mandataire.sh` prend la capture anonyme pour cargo (X1 et X5 `cargo-dl-hors`) ;
   `mandataires_temoins.sh` la capture anonyme pour MT-base cargo et l'authentifiée pour MT-juste, MT-sans et MT-faux.
+
+## Prédictions des témoins cargo (`banc/cargo_temoins.sh`, avant le script)
+
+Projet du banc : un paquet à une dépendance de registre (`itoa`), verrou écrit une fois par le vrai cargo (`generate-lockfile`,
+réseau) ; `closure fetch` du commit courant ; réseau ouvert (crates.io) sauf mention.
+
+| Témoin | Prédiction |
+|---|---|
+| CT0 : projet sain | code 0, 1 crate, sha256 égal au verrou |
+| CT1 : `PATH` où `cargo` est un lien vers rustup (`~/.cargo/bin`) ; puis la cale de mise ; puis une copie de rustup nommée `cargo` | refus du paquet, cargo non lancé : « rustup or mise shim » pour les liens, « not the real cargo » pour la copie |
+| CT2 : sortie sous un dossier dont un parent porte `.cargo/config.toml` | refus qui nomme ce fichier |
+| CT3 : sortie sous un dossier dont un parent porte un `Cargo.toml` à `[workspace]` (le paquet n'en a pas) | refus qui nomme ce fichier |
+| CT4 : `rust-toolchain.toml` (1.80.0) dans le paquet | code 0 (le vrai cargo l'ignore) |
+| CT5 : `build.rs` canari dans le paquet | code 0, canari non créé |
+| CT6 : `.cargo/config.toml` du paquet à `credential-provider` canari | code 0, canari non créé (`.cargo/` non copié) |
+| CT7 : dépendance `path` hors du paquet | refus (sortie de cargo) |
+| CT8 : verrou désaccordé (version changée) | refus (`--locked`) |
+| CT9 : cargo de banc (`CLOSURE_CARGO`) qui lance le vrai cargo puis altère la crate de son cache | refus « sha256 differs from the checksum » |
+| CT10 : cargo de banc qui ajoute une archive hors du verrou au cache | refus « not an archive of Cargo.lock » |
+| CT11 : lien symbolique du paquet vers un fichier hors du paquet | refus « leads outside the package » |
