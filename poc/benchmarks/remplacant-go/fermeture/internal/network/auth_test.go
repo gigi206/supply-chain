@@ -250,7 +250,8 @@ func TestAuthStopsAfterDenial(t *testing.T) {
 		}
 		for _, u := range []string{p + "b", "https://n.example.org/repository/pypi/x"} {
 			_, err := c.Get(u, "")
-			if err == nil || !strings.Contains(err.Error(), fmt.Sprint(code)) || strings.Contains(err.Error(), basicA) {
+			if err == nil || !strings.Contains(err.Error(), fmt.Sprint(code)) || !strings.Contains(err.Error(), p+"a") ||
+				strings.Contains(err.Error(), basicA) || strings.Contains(err.Error(), "refused the credentials") {
 				t.Errorf("%d: %s: %v", code, u, err)
 			}
 			rec.mu.Lock()

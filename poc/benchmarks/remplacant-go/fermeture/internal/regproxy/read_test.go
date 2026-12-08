@@ -11,24 +11,28 @@ import (
 // refusal (measured leak, before this test); closure fetch --hermeto-config reads Hermeto's file with tolerance.
 
 func TestForRedactsCredentials(t *testing.T) {
-	for _, c := range []struct{ typ, raw string }{
-		{"npm", "https://canari-login-7f3a:canari-mdp-91bd@n.example.org/x/"},
-		{"cargo", "https://canari-login-7f3a:canari-mdp-91bd@n.example.org/x/"},
-		{"gomod", "https://canari-login-7f3a:canari-mdp-91bd@n.example.org/x/"},
-		{"gomod", "https://canari-login-7f3a:canari-mdp-91bd@n.example.org/x/,direct"},
-		{"pip", "https://canari-login-7f3a@n.example.org/simple/"},
-	} {
-		_, _, err := For(c.typ, c.raw)
-		if err == nil {
-			t.Errorf("%s %s: accepted", c.typ, c.raw)
-			continue
+	// additif of 08/12/2026, 09:59Z: a URL holding "@" is never shown (the masking by pattern was bypassed by "/", "@", ",", "|")
+	for _, pw := range []string{"canari-mdp-91bd", "canari/mdp", "canari@mdp", "canari,mdp", "canari|mdp", "canari%2Fmdp"} {
+		for _, c := range []struct{ typ, raw string }{
+			{"npm", "https://canari-login-7f3a:" + pw + "@n.example.org/x/"},
+			{"cargo", "https://canari-login-7f3a:" + pw + "@n.example.org/x/"},
+			{"gomod", "https://canari-login-7f3a:" + pw + "@n.example.org/x/"},
+			{"gomod", "https://canari-login-7f3a:" + pw + "@n.example.org/x/,direct"},
+			{"pip", "https://canari-login-7f3a@n.example.org/simple/"},
+		} {
+			_, _, err := For(c.typ, c.raw)
+			if err == nil {
+				t.Errorf("%s %s: accepted", c.typ, c.raw)
+				continue
+			}
+			if strings.Contains(err.Error(), "canari") || strings.Contains(err.Error(), "mdp") {
+				t.Errorf("%s: credentials in the refusal: %v", c.typ, err)
+			}
 		}
-		if strings.Contains(err.Error(), "canari") {
-			t.Errorf("%s: credentials in the refusal: %v", c.typ, err)
-		}
-		if !strings.Contains(err.Error(), "n.example.org") {
-			t.Errorf("%s: the host is no longer named: %v", c.typ, err)
-		}
+	}
+	// without "@", the URL is still shown
+	if _, _, err := For("npm", "http://n.example.org/x/"); err == nil || !strings.Contains(err.Error(), "n.example.org") {
+		t.Errorf("URL without credentials no longer shown: %v", err)
 	}
 }
 
