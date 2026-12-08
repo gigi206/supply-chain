@@ -214,3 +214,7 @@ Le script sera écrit après l'accord, commité, relu par le conseiller, recommi
 **À relire avant poussée** : ce fichier et la copie `debian12/pipelines/sample-app-deb.yaml` portent `sc-stockage.poc.test` ; ce fichier nomme le nœud `sc-build`.
 
 **Relecture** : le conseiller a relu ces prédictions après `f608f7fb`. Ses retouches sont faites ici : arrêts fermés indépendants des bundles neufs remontés à `admission` (D2-36, témoin D2-19 et D2-20), présence des références épinglées (D2-35), témoin choisi par la structure des enveloppes, deux affirmations vérifiées (étiquettes du rejeu, contrôles de `releve-zot.sh`), durées exactes, prévision de D révisée, refus des bouche-trous, D2-31 non bloquant. **Elles ne sont pas relues.** Le dossier vide `~/.cache/supply-chain-poc/16/d2`, laissé par la lecture du `.buildinfo`, a été retiré.
+
+## Accord
+
+« Tout lancer (Reco.) » : question posée à 09:05:53Z, réponse à 09:06:09Z (journal de la session). Le script `d12-d2.sh` est écrit après l'accord.
