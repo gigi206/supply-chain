@@ -33,10 +33,10 @@ Rien d'autre ne change : `fermeture-sources` (`50dc73f7…`), `preparer-deb` (`5
 
 - **Valeurs** : celles du banc, lues par `valeurs()` de `d12-d.sh` (image de B `5b257f00…`, fermeture, packaging, sources, commit `6391fd43…`, dépôt Forgejo). Le critère vient de [`d12-d-banc.log`](d12-d-banc.log) : deb `a572a077…`, 2 049 112 octets (ligne 81) ; couche `c2c56c6a…`, configuration `e4a9d517…` (ligne 272) ; manifeste `D_ATTENDU` = `ca044da7…` (ligne 303).
 - **Fichiers signés de la 07d**, ancres et témoins : `construire-deb.signee.yaml` (sha256 `73ca03a5…`) et `sample-app-deb-4.signee.yaml` (`c5680efe…`). Leurs sha256 et leurs bundles (`fc29f221…`, `8ca3739a…`) sont lus dans les journaux du rejeu du 01/12 ([`tache_deb.log`](../../07d-deb-go126/resultats/rejeu-bloc-go-amont-3/tache_deb.log) et [`pipeline_deb.log`](../../07d-deb-go126/resultats/rejeu-bloc-go-amont-3/pipeline_deb.log)), jamais dans les constantes de la 07d.
-- **Étiquettes « avant »** : le rejeu n'a poussé que `construire-deb:07d` et `sample-app-deb:07d-4`. P-10 a déjà trouvé des étiquettes absentes après le rejeu. Les étiquettes sont donc **relevées sans arrêt** ; seule une `16-d12` déjà présente sur un autre digest arrête.
+- **Étiquettes « avant »** : les journaux du rejeu lus montrent `construire-deb:07d` (`tache_deb.log`) et `sample-app-deb:07d-4` (`pipeline_deb.log`) ; `taches.log` et `declencheurs.log` du même dossier ne citent aucune autre poussée vers ces deux dépôts (recherche vide). P-10 a déjà trouvé des étiquettes absentes après le rejeu. Les étiquettes sont donc **relevées sans arrêt** ; seule une `16-d12` déjà présente sur un autre digest arrête.
 - **VerificationPolicy** (lue dans le dépôt par B) : motif `tekton/(tasks|pipelines)/[a-z0-9-]+`, une seule autorité (la clé des tâches), mode `enforce`. Les deux bundles neufs relèvent de ce motif.
 - **Deb en service** : `builds/sample-app-deb@17cc214b…`, construit deux fois au rejeu (`deb.log`, lignes 6-7 et 50-51 : 5 min 31 s et 5 min 29 s). Le journal de provenance de la 07d comptait 4 enveloppes pour deux runs, soit **2 par PipelineRun** (le PipelineRun et le TaskRun `publier`).
-- **Témoin de provenance, sans `kubectl`** : l'uid de `s6-07d-deb4-1` n'est écrit dans aucun journal du rejeu. Plutôt que de lire un PipelineRun de la 07d dans le cluster, le témoin prend les enveloppes de `17cc214b` qui citent la pipeline `8ca3739a`. Le conseiller proposait le `get` de l'uid ; ce choix évite de toucher aux objets de la 07d.
+- **Témoin de provenance, sans `kubectl`** : l'uid de `s6-07d-deb4-1` n'est écrit dans aucun journal du rejeu. Plutôt que de lire un PipelineRun de la 07d dans le cluster, le témoin choisit les enveloppes de `17cc214b` **par leur structure** : celles qui portent des entrées `pipelineTask…` dans `resolvedDependencies` (critère de V4 à la 07d), parmi lesquelles `8ca3739a` doit figurer. Rien de lu ne dit si la provenance du TaskRun `publier` cite la pipeline : un choix par le seul digest pourrait la prendre à tort. Le conseiller proposait le `get` de l'uid ; ce choix évite de toucher aux objets de la 07d. `releve-zot.sh` (ligne 119, commentaire) comptait 4 enveloppes sur `17cc214b`.
 - **PVC** : `pr_json` du deb demande **1 Gi** (le banc avait 2 Gi). Le PVC ne porte que les entrées et `image.tar` : la tâche travaille dans `/w`, un `emptyDir` en mémoire (lignes 113 à 115). Entrées : fermeture de 162 214 893 octets (P), sources et `debian/` ; sortie : 2 068 480 octets. La 07d a tenu dans 1 Gi avec la fermeture trixie et les mêmes sources. **Lu, non mesuré.** `pr_json` est gardé tel quel : le rendu ne diffère de la 07d que par deux chemins.
 - **Reproductibilité banc contre Tekton** : le `.buildinfo` du banc (rapatrié sous `16/d/banc`) a le même `Build-Path` que celui de trixie (`/build/reproducible-path/sample-app-1.0.0`). Son `Environment` se réduit à `DEB_BUILD_OPTIONS="parallel=3"`, `LC_ALL`, `LC_COLLATE` et `SOURCE_DATE_EPOCH`. Les ressources du pas viennent de la tâche, pas du pod. **Précédent** : à la 07d, le pod d'essai et les deux PipelineRuns ont donné le même manifeste `17cc214b`.
 - **Ce que le journal de Tekton montre** : la tâche écrit le paquet source, `sbuild : rc`, le deb et son sha256, le `.buildinfo` entier, puis la couche, la configuration et le manifeste. Le fichier `.build` (lignes `Setting up`) n'y est pas : **le critère des 43 installés n'est pas rejugé sous Tekton**, seul celui des `Installed-Build-Depends` l'est.
@@ -44,7 +44,7 @@ Rien d'autre ne change : `fermeture-sources` (`50dc73f7…`), `preparer-deb` (`5
 - **Images tirées par le nœud** : `outils-prefetch@68e0ae70…` et `outils-horodatage@c7bebae2…` (`preparer-deb`, et `outils-horodatage` pour `publier-image`, ligne 31) ont déjà tourné au banc ; `sbuild-debian12@5b257f00…` est au cache de `sc-build` depuis le banc. **Aucun tirage neuf n'est prévu.** Si le nœud a évincé une image, il la retire de Zot.
 - **Dépôt produit neuf `builds/sample-app-deb12`** (rangement B2 du dessin, « Nouveaux dépôts ») :
   - `zot.json` (lignes 81 à 118) : `poc-images` a `create` par digest sur `builds/**` ; `publier-image` pousse par digest, sans étiquette ;
-  - `20-kpi/releve-zot.sh`, `classe()` (lignes 29 à 35) : le dépôt sera rangé en « **autre** ». Aucun compte attendu de ce script ne porte sur cette classe ;
+  - `20-kpi/releve-zot.sh`, `classe()` (lignes 29 à 35) : le dépôt sera rangé en « **autre** ». Aucun contrôle `attendu` du script (lignes 120 à 135) ne porte sur cette classe. Ses contrôles d'énoncés valent pour tout dépôt : une provenance de Chains nomme son sujet, elle n'y fait pas d'écart (lu, non mesuré) ;
   - `recalcul.py` (lignes 41 et 56), `exportateur-zot.sh` (ligne 29) et `kpi.service` (ligne 17) fixent `PRODUITS` à trois produits : **le deb bookworm reste hors des KPI**, comme B2 le prévoyait. Le catalogue n'y sert qu'à tester `builds/scan|vsa|vex/<produit>` (lignes 196 et 227) ;
   - `07a/plateforme.sh` ne fait que compter le catalogue (lignes 1468 et 1494) ; le CronJob de scan vise un seul digest ;
   - `08-trust-plane/tsa/horodater.sh` énumère chaque dépôt sous `$PREFIXES` (ligne 117) : le dépôt neuf sera **horodaté sans réglage**, par le TSA du PoC.
@@ -57,7 +57,7 @@ Script prévu : `d12-d2.sh`, journaux `resultats/d12-d2-<étape>.log`. Il refuse
 | Ordre | Étape | Lieu | Accord |
 |---|---|---|---|
 | 1 | `sec` | hôte seul : D2-1 à D2-5, Zot jetable sur 127.0.0.1, rien vers le cluster | aucun (préparation) |
-| 2 | `admission` | cluster : lectures et deux dry-run serveur, rien créé | **accord** |
+| 2 | `admission` | Zot en lecture anonyme : références épinglées, dépôt neuf absent, témoin sur `17cc214b` ; cluster : lectures et deux dry-run serveur, rien créé. Tout arrêt fermé qui ne dépend pas des bundles neufs se joue ici, **avant la première signature** | **accord** |
 | 3 | `signer-tache` | hôte : `tkn task sign`, Zot jetable | **accord** |
 | — | commit du fichier signé et du journal | session | — |
 | 4 | `bundle-tache` | vrai Zot : deux poussées | **accord** |
@@ -80,7 +80,7 @@ L'ordre est imposé par les digests : la pipeline épingle le bundle de la tâch
 | D2-2 | Ancres : les deux fichiers signés de la 07d ont les sha256 des journaux du rejeu ; `tkn task verify` et `tkn pipeline verify` les acceptent ; poussés dans le Zot jetable, ils redonnent `fc29f221…` et `8ca3739a…` |
 | D2-3 | Diffs fermés, par chemin et par nom : copie de la tâche contre la tâche signée de la 07d, l'annotation et deux chemins (`steps[construire].image`, script ligne 68), comme au banc ; copie de la pipeline, l'annotation et les trois chemins de la table |
 | D2-4 | Répétition du chemin de signature, sans la clé, sur les fichiers de la 07d : une copie altérée de la tâche (`set -euo pipefail` → `set -eo pipefail`) et une copie de la pipeline qui ré-épingle une autre tâche sont refusées |
-| D2-5 | Le PipelineRun rendu ne diffère de celui de `s6-07d-deb4-1` (`pr_json` de la 07d) que par `metadata.name` et la valeur du paramètre `bundle`. Le `taskRunSpecs` Kata de `construire` est présent ; PVC de 1 Gi, compte `build`, nœud `zone=build` |
+| D2-5 | Le PipelineRun rendu ne diffère de celui de `s6-07d-deb4-1` (`pr_json` de la 07d) que par `metadata.name` et la valeur du paramètre `bundle`. Le `taskRunSpecs` Kata de `construire` est présent ; PVC de 1 Gi, compte `build`, nœud `zone=build`. À `sec`, le bundle de la pipeline est un bouche-trou ; `build` refuse tout bouche-trou restant, comme `pipego_rempli` de la 07d |
 
 ### `admission` (cluster, accord)
 
@@ -91,6 +91,8 @@ Le webhook de Tekton valide chaque objet seul ; il ne résout pas les bundles (c
 | D2-6 | Avant : ni Task `construire-deb` ni Pipeline `sample-app-deb` dans `builds` (`get --ignore-not-found`, vide). **Autre issue** : un objet présent rend le dry-run injugeable ; arrêt, rien n'est signé | moyenne-haute |
 | D2-7 | Deux `kubectl create --dry-run=server -n builds` : `task.tekton.dev/construire-deb` et `pipeline.tekton.dev/sample-app-deb`. Un refus arrête tout | haute (mêmes objets que la 07d à deux et trois valeurs près ; dry-run de T2) |
 | D2-8 | Après : toujours rien | haute |
+| D2-35 | **Références épinglées présentes** (lecture anonyme, arrêt fermé avant toute signature, contrôle de `rejeu-bloc.sh`) : pour la tâche, `builds/builders/sbuild-debian12@5b257f00…` ; pour la pipeline, `2ba7f426…`, `50dc73f7…`, `5ab82372…`, `588617b8…` et `d21931f3…` | haute (lus au banc) |
+| D2-36 | `d-16-d12-deb-1` absent du cluster et `builds/sample-app-deb12` absent de Zot (`NAME_UNKNOWN`), arrêt fermé ; puis le témoin D2-19 et D2-20, joué ici et non plus à `build` | voir D2-20 |
 
 ### `signer-tache` et `bundle-tache` (accord)
 
@@ -115,14 +117,14 @@ Le webhook de Tekton valide chaque objet seul ; il ne résout pas les bundles (c
 
 **Avant**
 
-- **D2-18** Arrêt fermé si l'un de ces points manque : `d-16-d12-deb-1` n'existe pas ; `builds/sample-app-deb12` est **absent** (`NAME_UNKNOWN`) ; les deux étiquettes `16-d12` renvoient les digests des lignes `BUNDLE POUSSÉ`. Le catalogue est relevé (liste triée gardée pour D2-27), son compte mesuré **sans arrêt** : d'autres sessions écrivent dans ce Zot.
-- **D2-19** Sous `builds/sample-app-deb`, `17cc214b` : couches `.att` et referrers d'horodatage relevés **sans arrêt**. Prédit : 4 et 4, confiance basse-moyenne (état depuis le rejeu non relu). D2-31 se juge contre les valeurs lues ici.
-- **D2-20** **Témoin**, avec arrêt fermé avant le `create` : les enveloppes de `17cc214b` vérifiées par la clé de Chains qui citent la pipeline `8ca3739a`. Prédit : **2** (une par run du rejeu), compte mesuré ; il en faut au moins une. Chacune passe les contrôles de D2-28 et D2-29 avec les valeurs de la 07d : sujet `builds/sample-app-deb@17cc214b`, source `6391fd43`, dépendances `e47f8719`, `50dc73f7`, `d4b7f14c`, `627a3614`, `8ca3739a`, `fc29f221`, `588617b8`, `d21931f3`, et `kata` dans la spec signée de `construire-deb`. Confiance moyenne-haute (relevé de la 07d, V1 à V5).
+- **D2-18** Arrêt fermé si l'un de ces points manque : aucun bouche-trou ; les deux étiquettes `16-d12` renvoient les digests des lignes `BUNDLE POUSSÉ` ; `d-16-d12-deb-1` et `builds/sample-app-deb12` sont toujours absents (relus juste avant le `create`, déjà lus en D2-36). Le catalogue est relevé (liste triée gardée pour D2-27), son compte mesuré **sans arrêt** : d'autres sessions écrivent dans ce Zot.
+- **D2-19** (joué à `admission`) Sous `builds/sample-app-deb`, `17cc214b` : couches `.att` et referrers d'horodatage relevés **sans arrêt**. Prédit : 4 et 4, confiance basse-moyenne (état depuis le rejeu non relu). D2-31 se juge contre les valeurs lues ici.
+- **D2-20** (joué à `admission`) **Témoin**, avec arrêt fermé **avant la première signature** : les enveloppes de `17cc214b` vérifiées par la clé de Chains qui portent des entrées `pipelineTask…`, parmi lesquelles `8ca3739a` doit figurer. Prédit : **2** (une par run du rejeu), compte mesuré ; il en faut au moins une. Chacune passe les contrôles de D2-28 et D2-29 avec les valeurs de la 07d : sujet `builds/sample-app-deb@17cc214b`, source `6391fd43`, dépendances `e47f8719`, `50dc73f7`, `d4b7f14c`, `627a3614`, `8ca3739a`, `fc29f221`, `588617b8`, `d21931f3`, et `kata` dans la spec signée de `construire-deb`. Confiance moyenne-haute (relevé de la 07d, V1 à V5).
 - **D2-21** Dry-run serveur du PipelineRun : admis (il ne résout pas les bundles).
 
 **PipelineRun**
 
-- **D2-22** `d-16-d12-deb-1` réussit (`True|Succeeded`) en moins de 15 min ; la borne est de 3600 s. Le rejeu a mis 5 min 30 s par run ; le banc, 13 s de préparation et 278 s de sbuild.
+- **D2-22** `d-16-d12-deb-1` réussit (`True|Succeeded`) en moins de 15 min ; la borne est de 3600 s. Le rejeu a mis 5 min 31 s et 5 min 29 s ; le banc, 13 s de préparation et 278 s de sbuild.
 - **D2-23** **Première résolution réelle** des deux bundles neufs par la VerificationPolicy : admise. Confiance moyenne-haute (signatures acceptées par la clé publique ; même clé et même motif que T2 et B).
 - **D2-24** Trois TaskRuns réussis (`preparer`, `construire`, `publier`), pods sur `sc-build`, choisis par `tekton.dev/pipelineTask`. `runtimeClassName` vaut `kata` pour `construire` seule. L'`imageID` de `construire` est écrit au journal : prédit `builds/builders/sbuild-debian12@5b257f00…`.
 - **D2-25** Journal de `construire`, comparé au banc :
@@ -142,7 +144,7 @@ Le webhook de Tekton valide chaque objet seul ; il ne résout pas les bundles (c
   - elle ne cite ni `e47f8719`, ni `d4b7f14c`, ni `fc29f221`, ni `8ca3739a`, ni `627a3614` ;
   - la spec signée du TaskRun de `construire-deb` porte `runtimeClassName: kata`.
 - **D2-30** La clé des tâches est refusée sur ces attestations (témoin négatif).
-- **D2-31** `17cc214b` est inchangé : couches `.att` et referrers égaux à D2-19. L'envoi 2 n'écrit pas dans `builds/sample-app-deb`.
+- **D2-31** `17cc214b` est inchangé : couches `.att` et referrers égaux à D2-19. L'envoi 2 n'écrit pas dans `builds/sample-app-deb`. Un scan ou un horodatage périodique peut écrire pendant la fenêtre : ce point est **mesuré, non bloquant**.
 - **D2-32** Horodatage : dans les 5 min qui suivent la signature, les referrers de `ca044da7` dans `horodatage/bundles` (lecture anonyme) passent de 0 à **2**, le nombre d'enveloppes de D2-28. Confiance moyenne-haute (B, C6 et R ont fait de même).
 - **D2-33** Grafana (compte auditeur), relevé quelques minutes après la fin, délai d'ingestion oblige :
   - Loki : des lignes pour chacun des trois pods (compte seulement) ;
@@ -180,7 +182,7 @@ Les étiquettes `16-d12` des deux dépôts, les deux fichiers signés, le dépô
 
 ## Temps
 
-Prévision : **environ 2 h** pour l'envoi 2 (script d'environ 600 lignes, relecture, passage d'environ 20 min, consignation). La préparation du banc a pris 11 min 30 s (21:57:46Z à 22:09:16Z) et son passage 6 min (`chrono.tsv`). Le temps de la 16 reste loin de l'estimation de 4 pw.
+Prévision : **environ 2 h** pour l'envoi 2 (script d'environ 600 lignes, relecture, passage d'environ 20 min, consignation). Mesuré pour l'envoi 1 : préparation de 11 min 30 s (21:57:46Z à 22:09:16Z), puis 20 min 25 s de la réponse (08:30:06Z) au commit `803d368a` (08:50:31Z), dont un passage de 5 min 53 s. La prévision de D entier passe donc de 2 h 30 à **environ 2 h 32 min** (mesuré plus prévision). Le temps de la 16 reste loin de l'estimation de 4 pw.
 
 ## Accord demandé (un seul envoi)
 
@@ -196,7 +198,7 @@ Lancer `admission`, `signer-tache`, `bundle-tache`, `signer-pipeline`, `bundle-p
   - les `get` des TaskRuns, des pods (étiquette `tekton.dev/pipelineRun`, `imageID` compris) et du PVC, et les `logs` des pods de tâches ;
   - ni `get events`, ni **aucun `delete`** ;
 - **par les pods** : le clone de Forgejo et trois `oras pull` par digest (`preparer`) ; les tirages d'images par le nœud si elles ont été évincées (aucun prévu) ;
-- **Zot** : l'**écriture** par `publier-image` (compte `poc-images`) du deb dans le **dépôt neuf `builds/sample-app-deb12`**, par digest ; les lectures anonymes (catalogue, étiquettes des deux dépôts de bundles, attestations et referrers de `17cc214b` et du deb neuf, `horodatage/bundles`) ;
+- **Zot** : l'**écriture** par `publier-image` (compte `poc-images`) du deb dans le **dépôt neuf `builds/sample-app-deb12`**, par digest ; les lectures anonymes (présence des références épinglées, catalogue, étiquettes des deux dépôts de bundles, attestations et referrers de `17cc214b` et du deb neuf, `horodatage/bundles`) ;
 - les **signatures de Chains** et leurs écritures `.att` et `.sig` ;
 - l'**horodatage automatique** qui suit : le CronJob `horodatage` en service, par le TSA du PoC, écrira dans `horodatage/bundles` ;
 - `cosign verify-attestation`, avec la clé de Chains et avec la clé publique des tâches ;
@@ -210,3 +212,5 @@ Le script sera écrit après l'accord, commité, relu par le conseiller, recommi
 **Autre option** : « Signatures seules ». `sec`, `admission`, les deux signatures et les quatre poussées ; `build` ferait l'objet d'un second envoi. Rien ne serait créé dans le cluster ni publié sous `builds/`.
 
 **À relire avant poussée** : ce fichier et la copie `debian12/pipelines/sample-app-deb.yaml` portent `sc-stockage.poc.test` ; ce fichier nomme le nœud `sc-build`.
+
+**Relecture** : le conseiller a relu ces prédictions après `f608f7fb`. Ses retouches sont faites ici : arrêts fermés indépendants des bundles neufs remontés à `admission` (D2-36, témoin D2-19 et D2-20), présence des références épinglées (D2-35), témoin choisi par la structure des enveloppes, deux affirmations vérifiées (étiquettes du rejeu, contrôles de `releve-zot.sh`), durées exactes, prévision de D révisée, refus des bouche-trous, D2-31 non bloquant. **Elles ne sont pas relues.** Le dossier vide `~/.cache/supply-chain-poc/16/d2`, laissé par la lecture du `.buildinfo`, a été retiré.
