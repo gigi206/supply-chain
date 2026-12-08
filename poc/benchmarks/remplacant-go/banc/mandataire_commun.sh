@@ -16,7 +16,7 @@ PORT=18443; M=https://127.0.0.1:$PORT/repository
 PROJETS="gomod npm pnpm yarn bundler pip cargo"
 mkdir -p "$W/bin"; ln -s "$H/hermeto" "$W/bin/hermeto"
 bash "$BANC/ac_banc.sh" "$W/tls"
-# Hermeto ne passe à Go et à cargo que PATH et HOME : des cales posent l'autorité du banc
+# Hermeto ne passe à cargo que CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=allow (mesuré, cadrage-cargo-binaire.md CB-E ; go : N) : des cales posent l'autorité du banc
 mkdir -p "$W/cales"
 printf '#!/bin/sh\nSSL_CERT_FILE=%s exec %s "$@"\n' "$W/tls/ac.pem" "$GO/go" > "$W/cales/go"
 printf '#!/bin/sh\nSSL_CERT_FILE=%s CARGO_HTTP_CAINFO=%s exec %s "$@"\n' "$W/tls/ac.pem" "$W/tls/ac.pem" "$CARGO" > "$W/cales/cargo"

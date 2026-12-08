@@ -1,0 +1,31 @@
+Mesures CB, passage 1, banc/cargo_binaire.sh sur 14d8aa5f, cargo 1.99.1
+début 2026-12-08T11:39:45Z ; cargo 1.99.1 (5f94df478 2026-08-27)
+== hôtes : index.crates.io 151.101.130.137 151.101.194.137 151.101.2.137 151.101.66.137  ; static.crates.io 151.101.130.137 151.101.194.137 151.101.2.137 151.101.66.137 
+CB-F ripgrep : code 0 ; verrou 54 ; cache 54 dans ['index.crates.io-1949cf8c6b5b557f'] ; sha256 égaux au checksum 54 ; manquants [] ; en plus []
+CB-X fetch ripgrep :  1 cargo 2 rustc 
+CB-H fetch ripgrep : 127.0.0.53:53×4 151.101.130.137:443×2 151.101.194.137:443×2 151.101.2.137:443×2 151.101.66.137:443×2 2a04:4e42:200::649:443×3 2a04:4e42:400::649:443×3 2a04:4e42:600::649:443×2 2a04:4e42::649:443×2 unix×2
+CB-F2 ripgrep : code 0 ; verrou 54 ; cache 54 dans ['index.crates.io-1949cf8c6b5b557f'] ; sha256 égaux au checksum 54 ; manquants [] ; en plus []
+CB-F2 ripgrep : mêmes octets aux deux passages : oui
+CB-V ripgrep : code 0 ; verrou 54 ; cache 54 dans ['index.crates.io-1949cf8c6b5b557f'] ; sha256 égaux au checksum 54 ; manquants [] ; en plus [] ; vendor : 54 dossiers
+CB-X vendor ripgrep :  1 cargo 
+CB-F fd : code 0 ; verrou 88 ; cache 88 dans ['index.crates.io-1949cf8c6b5b557f'] ; sha256 égaux au checksum 88 ; manquants [] ; en plus []
+CB-X fetch fd :  1 cargo 2 rustc 
+CB-H fetch fd : 127.0.0.53:53×4 151.101.130.137:443×2 151.101.194.137:443×2 151.101.2.137:443×2 151.101.66.137:443×2 2a04:4e42:200::649:443×2 2a04:4e42:400::649:443×2 2a04:4e42:600::649:443×2 2a04:4e42::649:443×4 unix×2
+CB-F2 fd : code 0 ; verrou 88 ; cache 88 dans ['index.crates.io-1949cf8c6b5b557f'] ; sha256 égaux au checksum 88 ; manquants [] ; en plus []
+CB-F2 fd : mêmes octets aux deux passages : oui
+CB-V fd : code 0 ; verrou 88 ; cache 88 dans ['index.crates.io-1949cf8c6b5b557f'] ; sha256 égaux au checksum 88 ; manquants [] ; en plus [] ; vendor : 88 dossiers
+CB-X vendor fd :  1 cargo 
+CB-X2 fetch, PATH sans rustc : code 101 ; verrou 88 ; cache 0 dans [] ; sha256 égaux au checksum 0 ; manquants ['aho-corasick-1.1.5', 'anstream-1.0.0', 'anstyle-1.0.14', 'anstyle-parse-1.0.0', 'anstyle-query-1.1.5'] ; en plus [] ;  Updating crates.io index error: could not execute process `rustc -vV` (never executed) Caused by: No such file or directory (os error 2) 
+CB-X2 vendor, PATH sans rustc : code 0 ; p1/X2-vendor/vendor/windows-sys-0.61.2 To use vendored sources, add this to your .cargo/config.toml for this project: [source.crates-io] replace-with = "vendore
+CB-P parent .cargo/config.toml : code 101 ;  failed to load source for dependency `aho-corasick` Caused by: unable to update registry `crates-io` Caused by: download of config.json failed Caused by: [7] Could not connect to server (Failed to co
+CB-P2 parent Cargo.toml [workspace] : code 101 ; orkspace.members` array of the manifest located at: ~/.cache/supply-chain-argo-l3/remplacant-go/cargo-mesures/p1/P2/ws/Cargo.toml Alternatively, to keep it out of the workspace, add the packa
+CB-K credential-provider canari : code 0 ; canari créé : non ;  1 cargo 2 rustc 
+CB-G cargo-rand (b) : code 0 ; verrou 84 ; cache 84 dans ['index.crates.io-1949cf8c6b5b557f'] ; sha256 égaux au checksum 84 ; manquants [] ; en plus [] ; git : rand-fe0ee6bed158a0f1  ;  1 cargo 7 git 1 git-upload-pack 2 rustc 1 sh  ; 127.0.0.53:53×4 151.101.130.137:443×2 151.101.194.137:443×2 151.101.2.137:443×2 151.101.66.137:443×2 2a04:4e42:200::649:443×2 2a04:4e42:400::649:443×3 2a04:4e42:600::649:443×3 2a04:4e42::649:443×2 unix×2
+version changée : aho-corasick
+CB-D verrou désaccordé : code 101 ;  select a version for the requirement `aho-corasick = "^1.1"` (locked to 1.1.59) candidate versions found which didn't match: 1.1.5, 1.1.4, 1.1.3, ... location searched: crates.io index required by pa
+CB-T SSL_CERT_FILE seul : code 101 ; demandes : 200 /repository/cargo-proxy/config.json;404 /repository/cargo-proxy/ah/o-/aho-corasick;404 /repository/cargo-proxy/fi/le/filetime; ;  Updating `banc` index error: no matching package named `aho-corasick` found location searched: `banc` index (which is replacing registry `crates-io`) required 
+CB-T CARGO_HTTP_CAINFO seul : code 101 ; demandes : 200 /repository/cargo-proxy/config.json;404 /repository/cargo-proxy/ah/o-/aho-corasick;404 /repository/cargo-proxy/fi/le/filetime; ;  Updating `banc` index error: no matching package named `aho-corasick` found location searched: `banc` index (which is replacing registry `crates-io`) required 
+CB-V2 fd : fichiers de crates 7921, différents 40 ['aho-corasick-1.1.5/.gitignore', 'anyhow-1.0.104/.gitignore', 'argmax-0.4.0/.gitignore', 'bitflags-1.3.2/.gitignore'] ; .cargo-checksum.json 88 : égaux octet pour octet 0, égaux en JSON 0
+CB-E Hermeto : code 6 ; environnement de cargo : 
+CB-R cale rustup : code 1 ; ant-go/cargo-mesures/p1/R/rh/tmp/gvr9tbimsb6ewglq_file': error downloading file: error sending request for url (https://static.rust-lang.org/dist/channel-rust-1.80.0.toml.sha256): client error (Connect): dns error: error resolving DNS: fail ; écrit sous ~/.rustup et ~/.cargo depuis le repère : 0
+fin 2026-12-08T11:45:16Z

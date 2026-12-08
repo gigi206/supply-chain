@@ -178,3 +178,33 @@ copies jetables, `env -i`, `CARGO_HOME` neuf, `strace -f -e trace=execve,connect
 - **Environnement de cargo chez Hermeto** : le commentaire de `banc/mandataire_commun.sh`:19 (« PATH et HOME ») contredit la
   lecture de `main.py`:145. **N** : CB-E (ajoutée) relève par `strace -v` l'environnement de cargo lancé par Hermeto 0.64.0
   sur une copie de fd.
+
+## Mesures CB (2026-12-08T11:39:45Z à 11:45:16Z, `banc/cargo_binaire.sh` sur `14d8aa5f`, journal `resultats/cargo-binaire-1.txt`)
+
+| Mesure | Prédiction | Mesure |
+|---|---|---|
+| CB-R | la cale tente 1.80.0 et échoue ; rien d'écrit sous `~/.rustup` ni `~/.cargo` | **tenue** : la cale télécharge `channel-rust-1.80.0.toml.sha256` (échec DNS sous `unshare -rn`) ; 0 fichier écrit depuis le repère |
+| CB-F | un `.crate` par entrée de registre, sha256 = `checksum`, aucun de plus | **tenue** : ripgrep 54/54, fd 88/88, dans `registry/cache/index.crates.io-1949cf8c6b5b557f/` |
+| CB-F2 | mêmes octets | **tenue** |
+| CB-V | mêmes `.crate` dans le cache, plus `vendor/` | **tenue** : 54 et 88, dossiers `vendor/` 54 et 88 |
+| CB-X | cargo seul (faible pour rustc) | **fausse pour `fetch`** : `rustc` lancé 2 fois (ripgrep, fd) ; **tenue pour `vendor`** : cargo seul |
+| CB-X2 | (issues écrites) | `fetch` sans rustc : code 101, « could not execute process `rustc -vV` », rien dans le cache ; `vendor` sans rustc : code 0. **Deuxième issue** : `fetch` lance rustc, `vendor` non |
+| CB-H | `index.crates.io` et `static.crates.io` seulement, et le DNS | **tenue** : DNS local et les adresses Fastly communes aux deux noms (151.101.x.137, 2a04:4e42:…::649) ; les deux hôtes ne se distinguent pas par l'adresse |
+| CB-P | `.cargo/config.toml` d'un parent lu | **tenue** : code 101, `config.json` injoignable par le mandataire mort du parent |
+| CB-P2 | (N sur la forme) | un `Cargo.toml` à `[workspace]` dans un parent fait échouer cargo (code 101, « `workspace.members` ») : refus à prévoir aussi |
+| CB-K | canari non lancé | **tenue** : code 0, canari non créé |
+| CB-G | code 0, aucune connexion à github | **tenue** : code 0, 84/84 crates, dépôt git `rand-…` lu par `file://` ; processus : cargo, git (7), `git-upload-pack`, `sh` (transport local de git), rustc (2) ; connexions : DNS et Fastly seulement |
+| CB-D | `--locked` refuse | **tenue** : code 101 (`aho-corasick` changé en 1.1.59) |
+| CB-T | N | `SSL_CERT_FILE` seul **et** `CARGO_HTTP_CAINFO` seul suffisent ; cargo lit `config.json` (200) puis l'index (`/ah/o-/aho-corasick`, 404 en mode copie) : **l'index est nécessaire**, confirmé |
+| CB-V2 | mêmes fichiers ; checksums égaux (faible) | **fausse en détail** : 7921 fichiers, 40 écarts, tous des `.gitignore` et `.gitattributes` présents chez `closure env`, omis par `cargo vendor` ; les 88 `.cargo-checksum.json` ont le même `package` et diffèrent par ces seules entrées |
+| CB-E | N | Hermeto lance cargo avec **la seule variable** `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=allow` (lecture de `main.py`:145 confirmée ; commentaire de `banc/mandataire_commun.sh`:19 corrigé) ; son échec ensuite (« NotAGitRepo ») vient de la copie de banc sans `.git` |
+
+### Ce que les mesures changent à la conception (à relire avant les questions)
+
+- **D-C1** : `fetch` lance rustc (`rustc -vV`), `vendor` non. Les deux laissent les mêmes `.crate` d'origine dans le cache,
+  sha256 égaux au verrou. `cargo vendor` vers un dossier jetable, puis lecture du cache, ne lance que cargo (et git en voie
+  (b)), et c'est la commande de Hermeto.
+- **D-C3** : le `vendor/` de `closure env` garde `.gitignore` et `.gitattributes`, celui de cargo non ; le reste est égal.
+- **Parents** : `.cargo/config*` et `Cargo.toml` à `[workspace]` sont lus : refus des deux avant cargo.
+- **Mandataire** : l'index est nécessaire ; MT cargo demande une capture de l'index (recapture du vrai Nexus) ou un autre
+  dispositif.
