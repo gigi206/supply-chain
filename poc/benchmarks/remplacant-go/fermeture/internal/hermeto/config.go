@@ -58,7 +58,7 @@ func readConfig(f string) (Config, error) {
 			return true, fail(codeInvalid, "--config-file: closure: %v", err)
 		}
 		return true, nil
-	})
+	}, nil)
 	if err != nil {
 		return c, proxyErr(err)
 	}

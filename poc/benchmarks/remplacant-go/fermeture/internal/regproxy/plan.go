@@ -71,7 +71,13 @@ func (p Proxy) String() string { return fmt.Sprintf("%s (requests under %s)", p.
 // goCanonical: entries of a GOPROXY list that are not a proxy (Hermeto, gomod/main.py _get_proxy_for_module)
 var goCanonical = map[string]bool{"direct": true, "https://proxy.golang.org": true}
 
-// For checks the proxy of one Hermeto type; ok is false when the type has none.
+// reUserinfo is the credentials part of a URL (of each URL of a GOPROXY list).
+var reUserinfo = regexp.MustCompile(`://[^/@,|\s]*@`)
+
+// redact hides the credentials of a proxy URL given with some: a refusal goes to the log (leak measured on 08/12/2026).
+func redact(raw string) string { return reUserinfo.ReplaceAllString(raw, "://***@") }
+
+// For checks the proxy of one Hermeto type; ok is false when the type has none. Refusals never hold the URL's credentials.
 func For(typ, raw string) (Proxy, bool, error) {
 	if raw == "" {
 		return Proxy{}, false, nil
@@ -95,13 +101,13 @@ func For(typ, raw string) (Proxy, bool, error) {
 			return Proxy{}, false, nil
 		}
 		if len(l) != 1 {
-			return Proxy{}, false, fail(Unsupported, "gomod proxy %q: one proxy URL alone is supported (no list, no direct)", raw)
+			return Proxy{}, false, fail(Unsupported, "gomod proxy %q: one proxy URL alone is supported (no list, no direct)", redact(raw))
 		}
 		raw, mark = l[0], l[0] // Hermeto marks the gomod entry as given
 	}
 	n, err := network.NormalizeProxy(raw)
 	if err != nil {
-		return Proxy{}, false, fail(Unsupported, "%s proxy %q: %v", typ, raw, err)
+		return Proxy{}, false, fail(Unsupported, "%s proxy %q: %v", typ, redact(raw), err)
 	}
 	if mark == "" {
 		mark = n

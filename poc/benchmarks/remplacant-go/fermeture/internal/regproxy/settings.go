@@ -11,6 +11,7 @@ import (
 
 	"closure/internal/closure"
 	"closure/internal/common"
+	"closure/internal/format/yamlstrict"
 	"closure/internal/lockfiles"
 	"closure/internal/value"
 )
@@ -55,8 +56,10 @@ func NewCreds() Creds {
 }
 
 // ReadFile reads the sections of a Hermeto settings file (already decoded, a mapping). A key that is neither a section nor
-// a legacy key goes to other, which says whether it handled it; otherwise it is refused. Errors are prefixed by what.
-func ReadFile(d *value.Object, what string, other func(k string, v any) (bool, error)) (Creds, error) {
+// a legacy key goes to other, which says whether it handled it; otherwise it is refused, as is gomod.environment_variables
+// (the façade). With tolerant (closure fetch --hermeto-config), they are logged as ignored instead; the keys read (proxy_url,
+// proxy_login, proxy_password, goproxy_url) keep their checks. Errors are prefixed by what.
+func ReadFile(d *value.Object, what string, other func(k string, v any) (bool, error), tolerant Log) (Creds, error) {
 	c := NewCreds()
 	legacyGo := ""
 	for _, k := range d.Keys() {
@@ -79,6 +82,10 @@ func ReadFile(d *value.Object, what string, other func(k string, v any) (bool, e
 		}
 		keys, ok := Sections[k]
 		if !ok {
+			if tolerant != nil {
+				tolerant("WARNING", "%s: key %s ignored", what, k)
+				continue
+			}
 			return c, fail(Invalid, "%s: unexpected key %s", what, k)
 		}
 		sec, ok := d.Get(k).(*value.Object)
@@ -90,6 +97,10 @@ func ReadFile(d *value.Object, what string, other func(k string, v any) (bool, e
 		}
 		for _, kk := range sec.Keys() {
 			if !common.A(keys, kk) {
+				if tolerant != nil {
+					tolerant("WARNING", "%s: %s.%s ignored", what, k, kk)
+					continue
+				}
 				return c, fail(Invalid, "%s: %s: unexpected key %s", what, k, kk)
 			}
 			x := sec.Get(kk)
@@ -118,6 +129,10 @@ func ReadFile(d *value.Object, what string, other func(k string, v any) (bool, e
 					c.Secrets[k] = s
 				}
 			case "environment_variables":
+				if tolerant != nil {
+					tolerant("WARNING", "%s: %s.%s ignored (not implemented by closure)", what, k, kk)
+					continue
+				}
 				return c, fail(Unsupported, "%s: %s.%s: not implemented by closure", what, k, kk)
 			}
 		}
@@ -127,6 +142,49 @@ func ReadFile(d *value.Object, what string, other func(k string, v any) (bool, e
 		c.Proxies["gomod"] = legacyGo
 	}
 	return c, nil
+}
+
+// ReadSettings reads the proxies and their credentials for closure fetch (--hermeto-config f, --hermeto-proxies): the proxy
+// sections of Hermeto's file f ("": none) with tolerance (ReadFile), then the HERMETO_* variables, which win, as in the façade.
+// The "closure" section of the file is the façade's settings: closure fetch takes its own from --settings, and logs it.
+func ReadSettings(f string, log Log) (Creds, error) {
+	env, ignored, err := EnvironProxies()
+	if err != nil {
+		return Creds{}, err
+	}
+	for _, k := range ignored {
+		log("WARNING", "%s: unknown package manager, ignored (as Hermeto)", k)
+	}
+	logins, secrets, err := EnvironCredentials()
+	if err != nil {
+		return Creds{}, err
+	}
+	c := NewCreds()
+	if f != "" {
+		t, err := common.Text(f)
+		if err != nil {
+			return c, fail(Invalid, "--hermeto-config: %v", err)
+		}
+		v, err := yamlstrict.Read(t)
+		if err != nil {
+			return c, fail(Invalid, "--hermeto-config: %v", err)
+		}
+		if v != nil {
+			d, ok := v.(*value.Object)
+			if !ok {
+				return c, fail(Invalid, "--hermeto-config: mapping expected")
+			}
+			if c, err = ReadFile(d, "--hermeto-config", func(k string, _ any) (bool, error) {
+				if k == "closure" {
+					log("WARNING", "--hermeto-config: section closure ignored (closure fetch takes its settings from --settings)")
+				}
+				return k == "closure", nil
+			}, log); err != nil {
+				return c, err
+			}
+		}
+	}
+	return Creds{Proxies: Merge(c.Proxies, env), Logins: Merge(c.Logins, logins), Secrets: Merge(c.Secrets, secrets)}, nil
 }
 
 var reProxyVar = regexp.MustCompile(`^HERMETO_([A-Z0-9_]+?)__(PROXY_URL|PROXY_LOGIN|PROXY_PASSWORD)$`)
@@ -273,7 +331,7 @@ func Credentials(packages []lockfiles.Package, source string, c Creds, log Log) 
 			if _, ok, err := For(t, c.Proxies[t]); err != nil {
 				return nil, err
 			} else if !ok {
-				return nil, fail(Invalid, "gomod: proxy credentials with a GOPROXY of canonical entries only (%s): they would go to proxy.golang.org", c.Proxies[t])
+				return nil, fail(Invalid, "gomod: proxy credentials with a GOPROXY of canonical entries only (%s): they would go to proxy.golang.org", redact(c.Proxies[t]))
 			}
 			blank := func(s string) bool { return strings.IndexFunc(s, unicode.IsSpace) >= 0 }
 			if blank(login) || blank(password) {

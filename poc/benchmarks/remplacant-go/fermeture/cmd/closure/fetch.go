@@ -12,14 +12,16 @@ import (
 	"closure/internal/format/jsonstrict"
 	"closure/internal/lockfiles"
 	"closure/internal/network"
+	"closure/internal/regproxy"
 	"closure/internal/value"
 )
 
-// options extracts --supplement f, --settings f, --wheels and --cache d from an argument list.
+// options extracts --supplement f, --settings f, --wheels, --cache d, --hermeto-proxies and --hermeto-config f from an
+// argument list.
 type options struct {
-	supplement, settings, cache string
-	wheels                      bool
-	rest                        []string
+	supplement, settings, cache, hermetoConfig string
+	wheels, hermetoProxies                     bool
+	rest                                       []string
 }
 
 func readOptions(args []string) (options, error) {
@@ -28,7 +30,9 @@ func readOptions(args []string) (options, error) {
 		switch args[i] {
 		case "--wheels":
 			o.wheels = true
-		case "--supplement", "--settings", "--cache":
+		case "--hermeto-proxies":
+			o.hermetoProxies = true
+		case "--supplement", "--settings", "--cache", "--hermeto-config":
 			if i+1 >= len(args) {
 				return o, fmt.Errorf("%s without a file", args[i])
 			}
@@ -37,6 +41,8 @@ func readOptions(args []string) (options, error) {
 				o.supplement = args[i+1]
 			case "--settings":
 				o.settings = args[i+1]
+			case "--hermeto-config":
+				o.hermetoConfig = args[i+1]
 			default:
 				o.cache = args[i+1]
 			}
@@ -67,7 +73,7 @@ func refusals(err error) int {
 func cmdFetch(args []string) int {
 	o, err := readOptions(args)
 	if err != nil || len(o.rest) != 3 {
-		fmt.Fprintln(os.Stderr, "usage: closure fetch <sources> <output> '<packages>' [--supplement f.json] [--settings f.json] [--wheels] [--cache dir]")
+		fmt.Fprintln(os.Stderr, "usage: closure fetch <sources> <output> '<packages>' [--supplement f.json] [--settings f.json] [--wheels] [--cache dir] [--hermeto-proxies] [--hermeto-config f.yaml]")
 		return 64
 	}
 	src, output := o.rest[0], o.rest[1]
@@ -86,18 +92,50 @@ func cmdFetch(args []string) int {
 			return refusals(err)
 		}
 	}
-	opts.Net = downloader(opts.Settings.Hosts, o.cache)
 	opts.Log = func(s string) { fmt.Fprintln(os.Stderr, s) }
+	// registry proxies and their credentials (chapter « mandataires », owner's decision « (a') Sur option », 07/12/2026): the
+	// façade's names, HERMETO_<MANAGER>__PROXY_URL, __PROXY_LOGIN, __PROXY_PASSWORD and Hermeto's file, read only on
+	// --hermeto-proxies or --hermeto-config; without them nothing is read. Plan, rules and credentials are the façade's
+	// (internal/regproxy). One client, as in the façade: the read-only cache goes in front of opts.Net only, after Wire set
+	// opts.YarnNet (yarn 2+'s conditional entries, without the cache: owner's decisions of 07/12/2026).
+	logf := func(level, format string, a ...any) {
+		s := fmt.Sprintf(format, a...)
+		if level != "INFO" {
+			s = level + ": " + s
+		}
+		fmt.Fprintln(os.Stderr, s)
+	}
+	var byHost map[string]regproxy.Proxy
+	var auth map[string]regproxy.Auth
+	if o.hermetoProxies || o.hermetoConfig != "" {
+		c, err := regproxy.ReadSettings(o.hermetoConfig, logf)
+		if err != nil {
+			return refusals(err)
+		}
+		if byHost, err = regproxy.Plan(packages, src, c.Proxies, logf); err != nil {
+			return refusals(err)
+		}
+		if auth, err = regproxy.Credentials(packages, src, c, logf); err != nil {
+			return refusals(err)
+		}
+	}
+	client := network.New(opts.Settings.Hosts)
+	opts.Net = client
+	if err := regproxy.Wire(&opts, client, byHost, auth, packages, src, logf); err != nil {
+		return refusals(err)
+	}
+	if o.cache != "" {
+		opts.Net = network.WithCache{Downloader: opts.Net, Dir: o.cache}
+	}
 	if o.cache != "" && hasGomod(packages) {
 		opts.Log("gomod: the cache is not read for gomod, the real go downloads (owner's decision of 07/12/2026)")
 	}
-	// yarn 2+: yarn downloads from its default registry; closure's own client fetches the archives of the conditional entries,
-	// without the read-only cache (owner's decisions of 07/12/2026, cadrage-yarn-registre.md)
-	opts.YarnNet = downloader(opts.Settings.Hosts, "")
+	// yarn 2+: yarn downloads from its registry (the yarn proxy, or its default); closure's own client fetches the archives of
+	// the conditional entries, without the read-only cache (cadrage-yarn-registre.md)
 	if o.cache != "" && hasBerry(src, packages) {
 		opts.Log("yarn 2+: the cache is not read for yarn 2+, the real yarn downloads (owner's decision of 07/12/2026)")
 	}
-	// package-locks: npm downloads from https://registry.npmjs.org/ (no proxy in closure fetch yet: chapter « mandataires »)
+	// package-locks: npm downloads from its registry (the npm proxy, or https://registry.npmjs.org/)
 	for _, p := range packages {
 		if p.Type == "npm" && o.cache != "" {
 			opts.Log("npm: the cache is not read for package-locks, the real npm downloads (owner's decision of 07/12/2026)")
@@ -107,6 +145,10 @@ func cmdFetch(args []string) int {
 	r, err := closure.Fetch(src, output, packages, opts)
 	if err != nil {
 		return refusals(err)
+	}
+	if n, direct := regproxy.Mark(r, byHost); n > 0 || direct > 0 {
+		// the marks are Hermeto's bom.json only (the façade's): closure's own SBOMs, already written, carry none
+		logf("INFO", "%d components fetched through a registry proxy, %d pip files fetched directly", n, direct)
 	}
 	totalBytes := 0
 	for _, x := range r.F.Files {
@@ -166,6 +208,10 @@ func cmdPropose(args []string) int {
 	packages, err := lockfiles.ReadPackages(o.rest[1])
 	if err != nil {
 		return refusals(err)
+	}
+	if o.hermetoProxies || o.hermetoConfig != "" {
+		fmt.Fprintln(os.Stderr, "closure propose: --hermeto-proxies and --hermeto-config are for closure fetch only")
+		return 64
 	}
 	p, err := closure.Propose(o.rest[0], packages, downloader(nil, o.cache))
 	if err != nil {

@@ -71,7 +71,7 @@ npm:
 		t.Error("credentials in the log")
 	}
 	// the keys read keep their checks
-	os.WriteFile(f, []byte("npm:\n  proxy_url: 3\n"), 0o644)
+	os.WriteFile(f, []byte("npm:\n  proxy_url:\n    a: b\n"), 0o644)
 	if _, err := ReadSettings(f, quiet); err == nil {
 		t.Error("proxy_url of a wrong type accepted")
 	}

@@ -24,7 +24,7 @@ revision of the parent repository; without the flag the binary depends on an unr
 | — | `read` | read-only parse of the lockfiles (entries and edges), no network |
 
 ```bash
-closure fetch <sources> <output> '[{"type": "gomod"}, {"type": "npm", "path": "web"}]' [--supplement f.json] [--settings f.json] [--wheels] [--cache dir]
+closure fetch <sources> <output> '[{"type": "gomod"}, {"type": "npm", "path": "web"}]' [--supplement f.json] [--settings f.json] [--wheels] [--cache dir] [--hermeto-proxies] [--hermeto-config f.yaml]
 closure propose <sources> '<packages>' [--cache dir]
 closure env <output> <work-dir> [--format sh|json]       # writes <work-dir>/closure.env
 closure inject <output> <sources> '<packages>'           # npm and yarn 1 lockfiles rewritten in place, originals kept (.before-closure)
@@ -43,7 +43,12 @@ Exit codes of `fetch`: 0 complete closure, 2 refusals (the closure written holds
 `/usr/bin/git` (or `CLOSURE_GIT`, absolute path) is used, without the workstation's configuration, without hooks, over https,
 at a full commit, every object re-read and its name recomputed; nothing is written before it is verified; an entry without a
 strong digest is refused unless a reviewed supplement gives one. The **cache** (`--cache`) is read-only and not trusted: every
-file read from it passes the same checks as a received file.
+file read from it passes the same checks as a received file. **Registry proxies** (`--hermeto-proxies`, `--hermeto-config f`;
+owner's decision « (a') Sur option », 07/12/2026): `closure fetch` reads the façade's `HERMETO_<MANAGER>__PROXY_URL`,
+`__PROXY_LOGIN` and `__PROXY_PASSWORD`, and with `--hermeto-config` the proxy sections of a file in Hermeto's format (the
+variables win; the `closure` section, unknown keys and `gomod.environment_variables` are logged as ignored). Without these
+options nothing is read. Plan, rules and credentials are the façade's (`internal/regproxy`, below); closure's own SBOMs carry no
+proxy mark, in `closure fetch` as in the façade (only Hermeto's `bom.json` does).
 
 ### deb
 

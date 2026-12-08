@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"sort"
+	"sync/atomic"
 	"time"
 
 	"closure/internal/common"
@@ -37,6 +38,7 @@ type Client struct {
 	hosts    map[string]bool
 	prefixes []string          // registry proxies (proxy.go)
 	auth     map[string]string // proxy prefix -> base64 of "login:password" (AllowProxyAuth)
+	denied   atomic.Int32      // the 401 or 403 a proxy gave to credentials in this run (0: none)
 	http     *http.Client
 }
 
@@ -115,6 +117,11 @@ func (c *Client) Get(u, accept string) ([]byte, error) {
 		basic = c.authFor(u)
 	}
 	short := pyrepr.Truncated(u, 160)
+	// after a 401 or a 403 to credentials, nothing more is sent with credentials (chapter « mandataires », additif of
+	// 08/12/2026: a wrong password on a real account); the requests without credentials go on
+	if d := c.denied.Load(); basic != "" && d != 0 {
+		return nil, common.Refuse("%s: not sent, a registry proxy refused the credentials earlier in this run (%d)", short, d)
+	}
 	var last error
 	for attempt := 0; attempt < 3; attempt++ {
 		req, err := http.NewRequest("GET", u, nil)
@@ -141,6 +148,9 @@ func (c *Client) Get(u, accept string) ([]byte, error) {
 			resp.Body.Close()
 			r := common.Refuse("%s: %d", short, resp.StatusCode)
 			r.Code = resp.StatusCode
+			if basic != "" && (resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden) {
+				c.denied.CompareAndSwap(0, int32(resp.StatusCode))
+			}
 			if resp.StatusCode < 500 && resp.StatusCode != 429 {
 				return nil, r
 			}
