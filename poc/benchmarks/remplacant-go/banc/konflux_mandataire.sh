@@ -28,9 +28,16 @@ if ! (cd "$CAP" 2>/dev/null && sha256sum -c --quiet "$BANC/nexus-captures.sha256
   echo "ARRÊT : captures du vrai Nexus absentes ou changées ($CAP ; refaire nexus_capture.sh)"; exit 1
 fi
 echo "captures vérifiées : $(wc -l < "$BANC/nexus-captures.sha256") fichiers"
+# cargo par le vrai cargo (cadrage-cargo-binaire.md) : cargo lit l'index du mandataire, absent des captures validées ; la capture
+# anonyme avec index (nexus_capture_cargo.sh, manifeste à part) sert le projet cargo et ses témoins
+CAPC=$HOME/.cache/supply-chain-argo-l3/remplacant-go/nexus/captures-cargo-anonyme
+if ! (cd "$CAPC" 2>/dev/null && sha256sum -c --quiet "$BANC/nexus-captures-cargo-anonyme.sha256" > /dev/null 2>&1); then
+  echo "ARRÊT : captures cargo anonymes absentes ou changées ($CAPC ; refaire nexus_capture_cargo.sh)"; exit 1
+fi
+echo "captures cargo vérifiées : $(wc -l < "$BANC/nexus-captures-cargo-anonyme.sha256") fichiers"
 # sous unshare -rn : $1 journal, $2 options du mandataire (copie des captures), $3 commande
 isole() {
-  unshare -rn bash -c "ip link set lo up; python3 -I $BANC/mandataire_banc.py $PORT $CAP $1 $W/tls/srv.pem $W/tls/srv.key copie $2 > /dev/null 2>&1 &
+  unshare -rn bash -c "ip link set lo up; python3 -I $BANC/mandataire_banc.py $PORT ${CAPX:-$CAP} $1 $W/tls/srv.pem $W/tls/srv.key copie $2 > /dev/null 2>&1 &
     sleep 1; $3; r=\$?; kill %1; exit \$r"
 }
 
@@ -42,7 +49,7 @@ for n in $PROJETS; do
     mandataire "$CAP" copie "$W/$n-mesure.journal"
     kbc "$W/$n-mesure" "$e" cyclonedx "$W/plateforme.ini" true ac "HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9"; rm_=$?; arreter
   else
-    isole "$W/$n-mesure.journal" "" "kbc $W/$n-mesure '$e' cyclonedx $W/plateforme.ini true ac"; rm_=$?
+    CAPX=$([ "$n" = cargo ] && echo "$CAPC" || echo "$CAP") isole "$W/$n-mesure.journal" "" "kbc $W/$n-mesure '$e' cyclonedx $W/plateforme.ini true ac"; rm_=$?
   fi
   echo "$n : base code $rb ; mesure ($([ "$n" = pip ] && echo "HTTPS_PROXY mort" || echo "unshare -rn")) code $rm_ ; $(proxy_ligne "$W/$n-mesure/kbc.log")"
   echo "  X2 requêtes du mandataire (mesure) : $(awk '{print $1}' "$W/$n-mesure.journal" | sort | uniq -c | tr '\n' ' ' | tr -s ' ')"
@@ -96,7 +103,7 @@ temoin url-identifiants "" "HERMETO_PNPM__PROXY_URL=https://u:p@127.0.0.1:$PORT/
 temoin http "" "HERMETO_PNPM__PROXY_URL=http://127.0.0.1:$PORT/repository/npm-proxy/" '{"type": "pnpm"}' "$PN"
 temoin liste-gomod "" "HERMETO_GOMOD__PROXY_URL=$M/go-proxy/,direct" '{"type": "gomod"}' "$W/gomod-base/source"
 temoin pip-index-hors "--index-hors" "HERMETO_PIP__PROXY_URL=$M/pypi-proxy/simple/ HERMETO_CARGO__PROXY_URL=$M/cargo-proxy/" "$(entree_de pip)" "$W/pip-base/source"
-temoin cargo-dl-hors "--dl-hors" "HERMETO_CARGO__PROXY_URL=$M/cargo-proxy/" '{"type": "cargo"}' "$W/cargo-base/source"
+CAPX=$CAPC temoin cargo-dl-hors "--dl-hors" "HERMETO_CARGO__PROXY_URL=$M/cargo-proxy/" '{"type": "cargo"}' "$W/cargo-base/source"
 # URL du mandataire écrite dans les sources : le premier « resolved » du registre de package-lock.json pointe sous le préfixe
 mkdir -p "$W/npm-source-mandataire"; source_de npm "$W/npm-source-mandataire/s"  # source intacte (inject-files a réécrit celle de la base)
 python3 -I - "$W/npm-source-mandataire/s/package-lock.json" "$M/npm-proxy/" <<'PY'

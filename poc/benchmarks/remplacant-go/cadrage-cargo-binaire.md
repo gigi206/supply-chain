@@ -578,3 +578,17 @@ Témoins prédits ensuite (au rejeu) : `konflux_mandataire.sh` cargo sur `captur
 `cargo-dl-hors` refusé par la porte, une demande) ; `mandataires_temoins.sh` MT cargo : MT-base sur la capture anonyme, MT-juste,
 MT-sans et MT-faux sur la capture authentifiée (sans : refus de la porte, une demande « sans » ; faux : deux demandes, « sans » puis
 « fausse » ; juste : code 0, toutes « juste », sortie égale à MT-base).
+
+## Recapture (2026-12-08T13:34:52Z à 13:35:54Z, `banc/nexus_capture_cargo.sh` sur `edaa653d`, journal `resultats/nexus-capture-cargo-1.txt`)
+
+| Étape | Prédiction | Mesure |
+|---|---|---|
+| RC-A | code 0 ; `config.json`, 86 index, 88 crates | **tenue** : code 0 ; 2 `config.json` (la porte, puis cargo), 86 index, 88 crates |
+| MN5 | code 0 ; tout « sans » ; journal « cargo sends no credentials » | **tenue** : code 0 ; 2 `config.json`, 86 index, 88 crates « sans » ; la ligne au journal |
+| RC-B | code 0 ; `config.json` « sans » 401 puis « juste » ; tout « juste » | **tenue** : code 0 ; 2 `config.json` 401 « sans » et 2 « juste » (porte puis cargo), 86 index et 88 crates « juste » |
+
+- Captures : `nexus/captures-cargo-anonyme` et `nexus/captures-cargo-auth`, 350 fichiers chacune ; manifestes
+  `banc/nexus-captures-cargo-anonyme.sha256` et `banc/nexus-captures-cargo-auth.sha256` ; aucun canari dans les captures ; le
+  `config.json` capturé en dernier dans la capture authentifiée est la réponse 200 lue avec les identifiants.
+- Bancs adaptés : `konflux_mandataire.sh` prend la capture anonyme pour cargo (X1 et X5 `cargo-dl-hors`) ;
+  `mandataires_temoins.sh` la capture anonyme pour MT-base cargo et l'authentifiée pour MT-juste, MT-sans et MT-faux.

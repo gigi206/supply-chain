@@ -1,0 +1,14 @@
+Recapture du vrai Nexus pour cargo, banc/nexus_capture_cargo.sh sur edaa653d
+début 2026-12-08T13:34:52Z ; binaire 0d5ca1e4914cfe79 ; cargo 1.99.1 (5f94df478 2026-08-27)
+Nexus : docker.io/sonatype/nexus3@sha256:2f5fe227cc673b2ac3ec8ac2ebe4c4e3dfa4717ac837396be4469917e
+Nexus : lecture anonyme ouverte, cargo-proxy requireAuthentication False, utilisateur canari présent
+RC-A (anonyme, kbc) : code 0 ;  2 config.json/200/- 88 crates/200/- 86 index/200/-  ; registry proxy for cargo (cargo): https://127.0.0.1:18443/repository/cargo-proxy/ (requests under https://127.0.0.1:1844
+MN5 (anonyme, requireAuthentication faux, identifiants posés) : code 0 ;  2 config.json/200/sans 88 crates/200/sans 86 index/200/sans  ; journal : 1 ligne(s) « cargo sends no credentials »
+Nexus : lecture anonyme coupée, cargo-proxy requireAuthentication True, utilisateur canari présent
+RC-B (authentifié, façade) : code 0 ;  2 config.json/200/juste 2 config.json/401/sans 88 crates/200/juste 86 index/200/juste  ; 
+time="2026-12-08T14:35:53+01:00" level=warning msg="StopSignal SIGTERM failed to stop container closure-nexus in 10 seconds, resorting to SIGKILL"
+Nexus retiré : conteneur absent, volume absent
+captures anonyme : 350 fichiers, 29M
+captures auth : 350 fichiers, 29M
+canaris dans les captures : 0
+fin 2026-12-08T13:35:54Z

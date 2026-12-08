@@ -20,6 +20,14 @@ if ! (cd "$CAP" 2>/dev/null && sha256sum -c --quiet "$BANC/nexus-captures.sha256
   echo "ARRÊT : captures du vrai Nexus absentes ou changées ($CAP ; refaire nexus_capture.sh)"; exit 1
 fi
 B=$(readlink -f "$H/hermeto")
+# cargo par le vrai cargo : captures avec index (nexus_capture_cargo.sh) ; anonyme pour MT-base, authentifiée pour les autres
+CAPCA=$HOME/.cache/supply-chain-argo-l3/remplacant-go/nexus/captures-cargo-anonyme
+CAPCB=$HOME/.cache/supply-chain-argo-l3/remplacant-go/nexus/captures-cargo-auth
+for x in anonyme:"$CAPCA" auth:"$CAPCB"; do
+  if ! (cd "${x#*:}" 2>/dev/null && sha256sum -c --quiet "$BANC/nexus-captures-cargo-${x%%:*}.sha256" > /dev/null 2>&1); then
+    echo "ARRÊT : captures cargo ${x%%:*} absentes ou changées (refaire nexus_capture_cargo.sh)"; exit 1
+  fi
+done
 echo "début $(date -u +%Y-%m-%dT%H:%M:%SZ) ; binaire $(sha256sum "$B" | cut -c1-16)"
 LOGIN=canari-login-7f3a; MDP=canari-mdp-91bd; FAUX=canari-faux-2c5e
 B64J=$(printf '%s:%s' "$LOGIN" "$MDP" | base64 -w0); B64F=$(printf '%s:%s' "$LOGIN" "$FAUX" | base64 -w0)
@@ -50,13 +58,13 @@ lance() {
   [ "$tr" = strace ] && e+=(/usr/bin/strace -f -v -s 4096 -e trace=execve -o "$d/strace")
   { printf 'cd %q\n' "$d"; printf '%q ' "${e[@]}" "$@"; printf '> %q 2>&1\n' "$d/log"; } > "$d/cmd.sh"
   if [ "${RESEAU:-0}" = 1 ]; then
-    python3 -I "$BANC/mandataire_banc.py" "$port" "$CAP" "$d/journal" "$W/tls/srv.pem" "$W/tls/srv.key" copie $opts > /dev/null 2>&1 &
+    python3 -I "$BANC/mandataire_banc.py" "$port" "${CAPX:-$CAP}" "$d/journal" "$W/tls/srv.pem" "$W/tls/srv.key" copie $opts > /dev/null 2>&1 &
     local pid=$!; sleep 1
     bash "$d/cmd.sh"; local r=$?
     kill $pid 2>/dev/null; wait $pid 2>/dev/null
     return $r
   fi
-  unshare -rn bash -c "ip link set lo up; python3 -I $BANC/mandataire_banc.py $port $CAP $d/journal $W/tls/srv.pem $W/tls/srv.key copie $opts > /dev/null 2>&1 &
+  unshare -rn bash -c "ip link set lo up; python3 -I $BANC/mandataire_banc.py $port ${CAPX:-$CAP} $d/journal $W/tls/srv.pem $W/tls/srv.key copie $opts > /dev/null 2>&1 &
     sleep 1; bash $d/cmd.sh; r=\$?; kill %1; exit \$r"
 }
 facade() {  # $1 dossier, $2 type, $3 port, $4 options du mandataire, $5 strace ou "", puis les variables
@@ -106,7 +114,9 @@ cas() {  # $1 dossier : prépare la source du type $2
 
 for t in $TYPES; do
   echo "== $t"
+  if [ "$t" = cargo ]; then CAPX=$CAPCA; else CAPX=$CAP; fi; export CAPX
   cas "$W/$t-base" "$t"; facade "$W/$t-base" "$t" "$PORT" "" "" $(variables_de "$t" ""); r=$?
+  if [ "$t" = cargo ]; then CAPX=$CAPCB; fi
   echo "MT-base $t : code $r ; $(journal "$W/$t-base")"
   cas "$W/$t-juste" "$t"; facade "$W/$t-juste" "$t" "$PORT" "--exige-auth $W/exige" strace $(variables_de "$t" "$MDP"); r=$?
   echo "MT-juste $t : code $r ; $(journal "$W/$t-juste") ; sortie face à MT-base : $(egal "$W/$t-base/output" "$W/$t-juste/output") ; $(canaris "$W/$t-juste")"
@@ -116,6 +126,7 @@ for t in $TYPES; do
   echo "MT-faux $t : code $r ; bom.json $([ -e "$W/$t-faux/output/bom.json" ] && echo oui || echo non) ; $(journal "$W/$t-faux") ; $(canaris "$W/$t-faux") ; $(raison "$W/$t-faux")"
 done
 
+CAPX=$CAP
 echo "== MT-443"
 cas "$W/gomod-443" gomod; facade "$W/gomod-443" gomod 443 "--exige-auth $W/exige" "" $(variables_de gomod "$MDP" https://127.0.0.1/repository); r=$?
 echo "MT-443 gomod : code $r ; $(journal "$W/gomod-443") ; sortie face à MT-base (hors marque : mandataire sans port) : deps $(egal "$W/gomod-base/output/deps" "$W/gomod-443/output/deps") ; $(canaris "$W/gomod-443")"
