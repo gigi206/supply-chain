@@ -310,3 +310,6 @@ Index rempli une fois en mode amont (sans identifiants) : code 0, 1 `config.json
   - Hermeto, D-C3 : la sortie est le `vendor/` de `cargo vendor` dans `deps/cargo` (`cargo/main.py`:115, 125-133).
   - Conseiller : (b) pour D-C2, comme les archives locales de npm ; « Remettre la forme » pour D-C3, comme DN2, chiffres de
     CB-V2 à l'appui.
+- **D-C2 : « Clones de closure (Reco.) »** et **D-C3 : « Remettre la forme (Reco.) »** (relevé `date -u` juste après les
+  réponses : 2026-12-08T12:45:27Z).
+- **Suite** : la mesure du vrai Nexus authentifié (D-C4), cadrée et prédite avant son lancement, puis la conception du code.
