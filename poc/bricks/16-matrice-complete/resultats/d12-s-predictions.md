@@ -159,7 +159,25 @@ Journaux des variantes sous [`d12-s/`](d12-s/), avec la copie de la clé publiqu
 
 Restent sur l'hôte : `~/.cache/supply-chain-poc/16/s/openpgp/signer` (dépôt signé, lu par 2b) et `16/s/openpgp-entree` (deb tiré). Effacés après archivage, annoncés : `16/s/openpgp/signer-vierge`, `16/s/openpgp/signer-racine-apt` et `16/s/signes-banc`.
 
-## Avant l'envoi 2 (bloquant)
+## Boîte de l'envoi 2b (relevé des commandes, écrit avant la question)
+
+Ordre : `lien_acces`, `signes_construire`, `signes_publier`, `signes_attester`, `signes_verifier`, `scan_sec`, puis **attente jusqu'à 15:00 UTC** (fenêtre de `scan_cible`), `scan_cible`, `porte`, et `grafana` au moins 5 min après `porte`. Arrêt au premier échec.
+
+| Étape | Commandes et effets |
+|---|---|
+| `lien_acces` | `kubectl exec -i -n openbao openbao-0` avec le **jeton root** (lu sur l'entrée standard par le script) : `bao status`, liste et lecture des clés Transit, `bao policy list`, `bao policy read lien-signature`, **`bao token create`** (secret `lien-signature`, orphelin, 72 h, non renouvelable, nom `brique16-lien`), deux `bao token lookup -accessor`. Puis `kubectl exec` avec le nouveau secret : onze essais, dont **une signature d'essai** `transit/sign/lien` et des tentatives refusées (`chains`, `tsa`, `scanner`, export, `kv/horodatage/zot`, secret enfant). `openssl dgst -verify` sur l'hôte. Restent : le secret sous `16/secrets-s` (0600, jamais lu par la session), le dossier `16/s/openbao-essai` (effacé après archivage) |
+| `signes_construire` | hôte, sans réseau : layout OCI du dépôt apt signé, construit deux fois (déterminisme) |
+| `signes_publier` | `oras cp` anonyme du deb non signé (`builds/sample-app-deb12@ca044da7`) ; `oras manifest fetch` et `oras repo tags` anonymes ; **`oras cp` par `poc-lien`** vers `signes/sample-app-deb12@ca044da7` et `signes/depot-apt-deb12@<layout>` : écritures **définitives** ; refusé de 23:30 à 08:00 UTC |
+| `signes_attester` | lectures anonymes (manifestes, referrers par `curl`) ; `cosign verify-attestation` anonyme de la provenance de Chains de `ca044da7` ; **`kubectl port-forward -n openbao pod/openbao-0`** (127.0.0.1, port libre, fermé après) ; **deux `cosign attest --key hashivault://lien`** (signatures « lien ») poussées par `poc-lien` en referrers, définitives |
+| `signes_verifier` | lectures anonymes ; `cosign verify-attestation` avec la clé publique ; témoin à clé jetable créée par `openssl` sur l'hôte |
+| `scan_sec` | `curl --head` anonyme ; `kubectl get` du CronJob neuf (absent attendu), du CronJob `scan-sample-app-deb`, de la ConfigMap `scan-config` (lue, non réappliquée) ; `kubectl create --dry-run=client` et `kubectl apply --dry-run=server` ; referrers par `curl` anonyme |
+| `scan_cible` | mêmes lectures ; `kubectl get pods -n scan` et `kubectl get job` ; **`kubectl apply --server-side` du CronJob `scan-sample-app-deb12`** (`15 13 * * *`, `Forbid`) ; **`kubectl create job s-16-d12-manuel --from=cronjob/...`**. Le pod tire ses images par digest depuis Zot (outils de scan, OpenBao, BuildKit), clone `sample-app` depuis Forgejo, tire le deb, lit `kv/scan/zot` et obtient un jeton du rôle `scanner` dans OpenBao, **signe** par `hashivault://scanner`, **publie** le referrer par `poc-scan` (définitif), puis révoque son jeton. Ensuite `kubectl get job`, six `kubectl logs`, `oras blob fetch` anonyme, `cosign verify-blob-attestation` sur l'hôte. Restent : le CronJob (un scan, une signature et un referrer par jour à 13:15 UTC) et le Job manuel, gardés |
+| `porte` | `juger` de `politique.sh` : **`kubectl delete job --ignore-not-found`** du nom neuf `porte-16-s-bookworm-HHMMSS`, **`kubectl create`** du Job (images par digest depuis Zot), `kubectl get job`, cinq `kubectl logs`, `kubectl get pod`. Le Job reste |
+| `grafana` | requêtes de lecture `/api/ds/query` par l'auditeur, comptes seulement, chacune bornée à la fenêtre de son étape |
+
+Rien sur les VM : ni ssh, ni `fraicheur-scan` (réponse 3). Prometheus n'est pas lu. Chains et l'horodatage ne sont pas sollicités par S (la porte lit les bundles d'horodatage existants).
+
+## Avant l'envoi 2 (bloquant, levé par la boîte ci-dessus)
 
 - Lire `openbao-lien-go.sh` (authentification, redirection de port, ce qu'il écrit dans OpenBao), jamais lu dans cette préparation.
 - Relever tous les verbes (`kubectl`, `ssh`, `oras`, `cosign`, `curl`) de `signes-go-4.sh`, `openpgp-go-4.sh`, `cronjob_deb` et `etape_periodique` de `s6a.sh`, et `juger` de `politique.sh` : la boîte se construit sur cette liste (les trois écarts de Q venaient de là).
