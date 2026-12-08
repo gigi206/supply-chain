@@ -17,7 +17,10 @@ Chaque requête est journalisée (« <code> <chemin> »). Témoins :
                          (canaris du banc, cadrage-mandataires-identifiants.md) ; le journal note « juste », « fausse » ou
                          « sans », jamais la valeur ;
   --redirige-vers BASE SUFFIXE : répond 302 vers BASE + chemin pour le chemin qui finit par SUFFIXE (autre port ou autre hôte) ;
-  --hote IP : adresse d'écoute (127.0.0.1 par défaut).
+  --hote IP : adresse d'écoute (127.0.0.1 par défaut) ;
+  --note-auth FICHIER : note « juste », « fausse » ou « sans » comme --exige-auth, sans rien exiger (mode relais vers un Nexus
+                        qui exige lui-même ; chapitre cargo, mesure D-C4). En mode relais, l'en-tête Authorization du client et
+                        le WWW-Authenticate de la réponse sont transmis.
 Usage : python3 -I mandataire_banc.py <port> <copie> <journal> <cert.pem> <cle.pem> amont|copie|relais [--altere S] [--redirige S]
         [--absent S] [--nexus URL] [--capture] [--sans-proto]
 """
@@ -38,7 +41,7 @@ DEPOTS = {
 }
 
 port, copie, journal, cert, cle, mode = sys.argv[1:7]
-altere = redirige = absent = interdit = nexus = exige = vers = None
+altere = redirige = absent = interdit = nexus = exige = vers = noteauth = None
 hote = "127.0.0.1"
 capture, proto, index_hors, dl_hors = False, True, False, False
 args = sys.argv[7:]
@@ -67,15 +70,18 @@ while args:
         vers, args = (args[1].rstrip("/"), args[2]), args[3:]
     elif args[0] == "--hote":
         hote, args = args[1], args[2:]
+    elif args[0] == "--note-auth":
+        noteauth, args = open(args[1]).read().strip(), args[2:]
     else:
         sys.exit("option inconnue : " + args[0])
 
 
 def note(code, chemin, h=None):
     suffixe = ""
-    if exige is not None and h is not None:
+    ref = exige if exige is not None else noteauth
+    if ref is not None and h is not None:
         v = h.get("Authorization")
-        suffixe = " sans" if v is None else (" juste" if v == exige else " fausse")
+        suffixe = " sans" if v is None else (" juste" if v == ref else " fausse")
     with open(journal, "a") as j:
         j.write(f"{code} {chemin}{suffixe}\n")
 
@@ -161,6 +167,8 @@ class Mandataire(http.server.BaseHTTPRequestHandler):
                                                             "Accept": self.headers.get("Accept", "*/*")})
         if proto:
             req.add_header("X-Forwarded-Proto", "https")
+        if self.headers.get("Authorization"):
+            req.add_header("Authorization", self.headers.get("Authorization"))
         try:
             r = urllib.request.build_opener(SansSuivre).open(req, timeout=300)
             code, corps, h = r.status, r.read(), r.headers
@@ -179,7 +187,10 @@ class Mandataire(http.server.BaseHTTPRequestHandler):
             b[len(b) // 2] ^= 1
             corps2 = bytes(b)
         note(code, chemin, self.headers)
-        self.repondre(code, corps2, [(k, meta[c]) for k, c in (("Content-Type", "type"), ("Location", "location")) if meta.get(c)])
+        entetes = [(k, meta[c]) for k, c in (("Content-Type", "type"), ("Location", "location")) if meta.get(c)]
+        if h.get("WWW-Authenticate"):
+            entetes.append(("WWW-Authenticate", h.get("WWW-Authenticate")))
+        self.repondre(code, corps2, entetes)
 
 
 ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
