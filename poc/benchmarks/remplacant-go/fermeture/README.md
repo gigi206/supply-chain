@@ -230,6 +230,7 @@ internal/
   common/                 entry, refusal, digests, PURL, merge, paths (Python's realpath), urlsplit
   lockfiles/              one reader per format: entries, edges, heads; registry.go lists the 24 types
   network/                https client limited to the reviewed hosts, redirects checked; read-only cache
+  regproxy/               registry proxies and their credentials, shared by closure fetch and the hermeto front-end
   digest/                 hashes, Go's h1, NuGet without repository signature
   gitrepo/                git objects re-read, shallow bare repository as a USTAR tar equal byte for byte to the oracle's
   debian/                 deb822, InRelease, dpkg version order, relations, .deb (ar), DEP-5 copyright

@@ -63,7 +63,8 @@ temporaires et empreintes neutralisés. Passage 1 des témoins (essai) :
   - blancs refusés pour gomod ;
   - identifiants avec un `GOPROXY` canonique refusés ;
   - deux types sur un même hôte : mêmes identifiants exigés (npm avec identifiants et pnpm sans, sur
-    `registry.npmjs.org`, est refusé, alors que Hermeto l'accepte) ;
+    `registry.npmjs.org`, est refusé ; Hermeto, qui lit les identifiants par type (`config.py`:113-139), l'accepterait :
+    lu, non mesuré, N) ;
   - préfixes emboîtés à identifiants différents refusés.
 - **Prix mesurés** :
   - go envoie l'identifiant à tout chemin de l'hôte et du port du mandataire, et de nouveau après une redirection vers le
@@ -72,6 +73,8 @@ temporaires et empreintes neutralisés. Passage 1 des témoins (essai) :
     pas, mais ne peut pas les arrêter ;
   - le client de closure coupe toutes les demandes munies d'identifiants, tous mandataires confondus, après un seul 401 ou
     403, même quand le 403 vient d'une politique sur un seul artefact (la raison le nomme).
+- **closure tué** : le `netrc` de go (sous `tmp-go`) et les réglages de yarn (sous `tmp-yarn`), qui portent les
+  identifiants, restent dans le dossier de sortie, comme `.tmp-npm` pour npm.
 - **Statut provisoire** : l'en-tête du client de closure (pip, pnpm, bundler, cargo) vit jusqu'au chapitre « vrai binaire » de
   chaque type.
 - **Banc** : les identifiants sont mesurés sur les captures du vrai Nexus servies par le mandataire de banc qui exige
@@ -107,7 +110,7 @@ temporaires et empreintes neutralisés. Passage 1 des témoins (essai) :
 
 | Partie | Prédiction | Rejeu 33 |
 |---|---|---|
-| MT du rejeu 32 | inchangés | **tenue** : lignes identiques (hors la fin variable des messages de yarn) |
+| MT du rejeu 32 | inchangés, sauf la raison de MT-faux cargo (message de l'arrêt) | **tenue** : lignes identiques, raisons comprises, sauf MT-faux cargo (« not sent with the proxy credentials, after …/config.json: 401 », relue entière) et la fin variable du message de yarn |
 | MT-url, pnpm et gomod, cinq mots de passe | refus avant toute demande ; ni « canari » ni « mdp » au journal | **tenue** : dix cas, code 8, aucune demande, 0, raison « URL not shown: it holds "@" » |
 | MT-403 | refus ; un 403 ; au plus 8 demandes après ; raisons qui nomment l'archive et 403 | **tenue** : 6 demandes après le 403 (7 à l'essai), 25 raisons qui la nomment, aucune qui accuse les identifiants |
 | npm (MT et MT-fetch-1) | juste égal à la base et à la façade ; sans et faux : refus, aucun canari, nombre (N) | **tenue** : 504 « juste », égal ; MT-fetch-1 npm égal à la façade ; sans et faux : 482 demandes refusées, raison qui nomme `E401` |
@@ -118,3 +121,6 @@ temporaires et empreintes neutralisés. Passage 1 des témoins (essai) :
 
 - Chapitres « vrai binaire » de pip, pnpm, bundler et cargo (ils devront donner les identifiants au vrai binaire).
 - Vrai Nexus authentifié, si le propriétaire le veut.
+- Au prochain changement de l'outil (pour ne pas imposer un rejeu à un commentaire) : l'en-tête de
+  `internal/hermeto/config.go` dit encore « honoured for npm… refused for another requested type until the chapter », et
+  l'enveloppe `rules` de la façade n'est plus appelée (`grep`).
