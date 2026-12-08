@@ -120,3 +120,61 @@ copies jetables, `env -i`, `CARGO_HOME` neuf, `strace -f -e trace=execve,connect
 - Les crates des sdists de pip (client de closure, jusqu'au chapitre pip).
 - Les registres alternatifs (refusés par le lecteur, comme aujourd'hui).
 - Le mode permissif de Hermeto (`cargo generate-lockfile`).
+
+## Additif après relecture du conseiller (relevé `date -u` : 2026-12-08T11:37:41Z), avant le script
+
+### Mandataire : les captures du vrai Nexus n'ont pas l'index
+
+- `ls` des captures : `cargo-proxy/` ne contient que `config.json` et `crates/` (516 fichiers). Le client de closure ne lit
+  jamais l'index ; le vrai cargo le lira sous le préfixe du mandataire, et le mode copie répondra 404.
+- **La prédiction « MT cargo inchangé » de la section 5 est retirée** tant que l'index n'est pas capturé. Deux sources
+  possibles : une recapture du vrai Nexus (`banc/nexus_capture.sh`, à demander au propriétaire, conteneur à relancer) ou le
+  mode amont du mandataire de banc (qui joint `index.crates.io`, ce n'est donc plus le vrai Nexus). Choix après les mesures.
+- **CB-M (ajoutée)** : cargo, mandataire de banc en mode amont exigeant l'en-tête (`--exige-auth`), jeton `Basic` dans
+  `CARGO_HOME` et `cargo:token`. Prédiction : l'en-tête part vers l'index et vers les téléchargements. **Faible** : cargo
+  n'envoie peut-être le jeton que si `config.json` déclare `auth-required` (N) ; si les crates partent « sans », le chapitre
+  recule face aux 89 demandes « juste » validées au rejeu 33, et c'est une question de plus.
+
+### Parents : `.cargo/config*` et racine d'espace de travail
+
+- **CB-P2 (ajoutée)** : un `Cargo.toml` à `[workspace]` dans un dossier parent de la copie (sortie dans les sources).
+  Prédiction : cargo remonte pour trouver la racine de l'espace de travail et échoue ou change de racine (N sur la forme).
+- Le refus prévu (section 2, point 4) couvrira ce que CB-P et CB-P2 montrent.
+
+### rustc : la mesure qui départage D-C1
+
+- CB-X est faite sur `fetch` **et** sur `vendor`, puis avec un `PATH` sans rustc (CB-X2).
+- Issues écrites avant le lancement :
+  - aucun des deux ne lance rustc : D-C1 se joue sur la forme et le cache ;
+  - `fetch` lance rustc et `vendor` non : la reco `fetch` a un prix (un binaire de plus lancé), à dire avec D-C1 ;
+  - les deux le lancent : `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=allow` ne suffit pas, à relire dans cargo.
+
+### Points de conception à fixer
+
+- **TLS** : la cale cargo de `banc/mandataire_commun.sh` pose `CARGO_HTTP_CAINFO` en plus de `SSL_CERT_FILE`. CB-T
+  (ajoutée) : cargo, autorité de banc donnée par `SSL_CERT_FILE` seul, puis par `CARGO_HTTP_CAINFO` seul. Prédiction : N.
+- **git pour (b)** : avec le seul dossier de cargo dans le `PATH`, `git` est introuvable. Proposé : `/usr/bin/git` (le git de
+  closure, `CLOSURE_GIT`) mis dans un dossier de `PATH` à part, avec l'environnement git de `closure env`. Les sous-modules
+  d'une dépendance git de cargo : N, mesurés dans CB-G.
+- **Dossier du cache** : le nom `index.crates.io-<empreinte>` n'est pas figé ; il sera relevé (et sous mandataire,
+  `<hôte>-<empreinte>`). closure lira tout `registry/cache/*/` et contrôlera chaque `.crate` contre `Cargo.lock`.
+- **Copie** : tout l'arbre du paquet (ripgrep est un espace de travail à dépendances locales, `Cargo.toml`:37-58), sans
+  `.cargo/` ni `.git/`.
+- **`.cargo/` retiré** : un `[patch]` ou un `[source]` du projet posé dans `.cargo/config*` changerait la résolution ; sans
+  lui, `--locked` refuserait. Nommé ; un `[patch]` dans `Cargo.toml` reste lu (N, CB-D2 si un cas le porte).
+
+### D-C3 : une mesure plutôt qu'un principe
+
+- **CB-V2 (ajoutée)** : le `vendor/` de `closure env` contre celui de `cargo vendor --versioned-dirs` sur fd, fichier par
+  fichier, `.cargo-checksum.json` compris. Prédiction : mêmes fichiers de crates ; `.cargo-checksum.json` égaux (faible : N
+  sur l'ordre et la forme JSON). Avec `fetch`, closure continue d'écrire ce dossier à la construction : la question D-C3 le
+  dira, chiffres à l'appui.
+
+### Sûreté des mesures
+
+- CB-R lance la cale rustup : `~/.rustup` et `~/.cargo` sont relevés avant et après (`find -newer` sur un repère) ; rien ne
+  doit y être écrit. Sous `unshare -rn`, avec `RUSTUP_HOME` et `CARGO_HOME` copiés dans le dossier de banc si la mesure le
+  permet (sinon arrêt avant le lancement).
+- **Environnement de cargo chez Hermeto** : le commentaire de `banc/mandataire_commun.sh`:19 (« PATH et HOME ») contredit la
+  lecture de `main.py`:145. **N** : CB-E (ajoutée) relève par `strace -v` l'environnement de cargo lancé par Hermeto 0.64.0
+  sur une copie de fd.
