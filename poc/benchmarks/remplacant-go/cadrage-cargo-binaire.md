@@ -648,3 +648,15 @@ Comparé ligne à ligne au rejeu 33 (dates, durées, chemins temporaires, emprei
 - **Écarts connus** : commits datés, empreinte du binaire, connexions de yarn, ordre de l'oracle sur `generic`, deux lignes du
   vrai Hermeto (`devlib`/`prodlib`, fichiers laissés sur `fichier-dossier`).
 - Reste : verdicts (`verdicts-cargo-binaire.md`), état en vigueur, additif de l'ADR 0009, validation.
+
+## Témoins de la porte sans témoin au banc, prédictions (relevé `date -u` : 2026-12-08T14:51:45Z), avant `banc/cargo_porte_temoins.sh`
+
+Relecture du conseiller après les verdicts : deux branches de la porte n'ont qu'un test unitaire (`TestCargoGate` : « 401, then
+no auth-required » et « 401, then 403 »), aucun témoin au banc. Le rejeu 34 n'a mesuré que MT-sans, MT-faux et le `dl` (X5).
+L'outil ne change pas : pas de rejeu complet. Dispositif de `banc/mandataires_temoins.sh` (façade, mandataire de banc en mode
+copie sous `unshare -rn`, `--exige-auth`, identifiants canaris justes, `strace -e execve`), projet fd.
+
+| Témoin | Prédiction |
+|---|---|
+| CP-1 : capture **anonyme** (`config.json` sans `auth-required`), `--exige-auth` (le banc exige l'en-tête, comme un Nexus à lecture anonyme coupée et `requireAuthentication` faux, MN2) | refus, code 5, pas de `bom.json` ; raison « has no "auth-required": true … requireAuthentication » ; journal : 1 `config.json` 401 « sans » puis 1 `config.json` 200 « juste », aucune autre demande ; aucun `execve` de `cargo vendor` ; aucun canari |
+| CP-2 : capture authentifiée, `--exige-auth` et `--interdit config.json` (403 après le contrôle de l'en-tête) | refus, code 5 ; raison « config.json refused the credentials (403): cargo not run » ; journal : 1 401 « sans » puis 1 403 « juste » ; aucun `execve` de `cargo vendor` ; aucun canari |
