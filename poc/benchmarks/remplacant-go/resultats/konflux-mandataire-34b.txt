@@ -1,0 +1,52 @@
+konflux_mandataire.sh relancé seul après le rejeu 34, banc corrigé (3bc1cfe5), binaire du rejeu 34 (0d5ca1e4)
+captures vérifiées : 3842 fichiers
+captures cargo vérifiées : 350 fichiers
+gomod : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for gomod (gomod): https://127.0.0.1:18443/repository/go-proxy/ (requests under https://127.0.0.1:18443/r
+  X2 requêtes du mandataire (mesure) :  109 200 
+  X1 109 fichiers sous deps/ ; marqués : 0 sans mandataire, 33 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+npm : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for npm (npm): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/repo
+  X2 requêtes du mandataire (mesure) :  504 200 
+  X1 474 fichiers sous deps/ ; marqués : 0 sans mandataire, 474 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+pnpm : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for pnpm (pnpm): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/re
+  X2 requêtes du mandataire (mesure) :  522 200 
+  X1 522 fichiers sous deps/ ; marqués : 0 sans mandataire, 522 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+yarn : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for yarn (yarn): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/re
+  X2 requêtes du mandataire (mesure) :  622 200 
+  X1 622 fichiers sous deps/ ; marqués : 0 sans mandataire, 619 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+bundler : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for bundler (bundler): https://127.0.0.1:18443/repository/rubygems-proxy/ (requests under https://127.0.0
+  X2 requêtes du mandataire (mesure) :  86 200 
+  X1 86 fichiers sous deps/ ; marqués : 0 sans mandataire, 86 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+pip : base code 0 ; mesure (HTTPS_PROXY mort) code 0 ; registry proxy for pip (pip): https://127.0.0.1:18443/repository/pypi-proxy/simple/ (requests under https://127.0.0.1:18
+  X2 requêtes du mandataire (mesure) :  233 200 
+  X1 207 fichiers sous deps/ ; marqués : 0 sans mandataire, 206 avec ; url de fichiers pip vers le mandataire dans closure.json : 26 ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+cargo : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for cargo (cargo): https://127.0.0.1:18443/repository/cargo-proxy/ (requests under https://127.0.0.1:1844
+  X2 requêtes du mandataire (mesure) :  176 200 
+  X1 88 fichiers sous deps/ ; marqués : 0 sans mandataire, 88 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+témoin pip sans mandataire, HTTPS_PROXY mort : code 1 ; Error: https://pypi.org/simple/annotated-types/: Get \
+pnpm SPDX : code 0 ; paquets avec sourceInfo : 522
+X4/X8 gomod sans-go : code 0 ; variables passées : 0 ; 109 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X4/X8 gomod interdite : code 0 ; variables passées : 0 ; Not using package registry proxy because allow-package-registry-proxy 109 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X4/X8 gomod parametre-false : code 0 ; variables passées : 0 ; Not using package registry proxy because enable-package-registry-proxy 109 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X4 generic base : code 0 ; variables passées : 0
+X4 generic mandataire : code 0 ; variables passées : 0
+X4 generic : 2 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X5 OK altere : code 5 ; ERROR refused pkg:npm/typescript@6.0.3: sha512 digest mismatch: expected cb64efbb14993c3c906a4905…, got 4ca7bc099e9389e9fbe2c14d…
+X5 OK redirige : code 5 ; ERROR refused pkg:npm/typescript@6.0.3: redirect outside the reviewed list from https://127.0.0.1:18443/repository/npm-proxy/typescript/-/typescript-6
+X5 OK identifiant : code 4 ; ERROR pnpm: Proxy password must be set when proxy login is set
+X5 OK url-identifiants : code 8 ; ERROR pnpm proxy (URL not shown: it holds "@"): credentials in the URL are refused
+X5 OK http : code 8 ; ERROR pnpm proxy "http://127.0.0.1:18443/repository/npm-proxy/": https only
+X5 OK liste-gomod : code 8 ; ERROR gomod proxy "https://127.0.0.1:18443/repository/go-proxy/,direct": one proxy URL alone is supported (no list, no direct)
+X5 OK pip-index-hors : code 5 ; ERROR pip registry proxy: file link 'https://127.0.0.1:18443/repository/hors/packages/annotated-types/0.8.0/annotated_types-0.8.0-py3-none-any.whl' ou
+X5 OK cargo-dl-hors : code 5 ; ERROR refused cargo .: cargo registry proxy: dl 'https://127.0.0.2:18443/repository/cargo-proxy/crates' is not on the proxy's origin
+X5 OK url-sources : code 5 ; ERROR refused pkg:npm/%40actions/cache@6.3.0?download_url=https://127.0.0.1:18443/repository/npm-proxy/%40actions/cache/-/cache-6.3.0.tgz: npm: URL no
+X5 OK sans-repli (réseau ouvert) : code 5 ; 404 servis : 1 ; ERROR refused pkg:npm/typescript@6.0.3: https://127.0.0.1:18443/repository/npm-proxy/typescript/-/typescript-6.0.3.tgz: 404
+X5 requêtes servies par les témoins altere et redirige :  1043 200 1 302 
+X7 mobster cdx : code 0 ; 0 lignes error/warning ; marques gardées : 522
+X7 mobster spdx : code 0 ; 0 lignes error/warning ; marques gardées : 528

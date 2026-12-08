@@ -632,3 +632,19 @@ CT11 « leads outside the package ».
 | `mandataires_temoins.sh` | cargo : MT-base et MT-juste code 0, toutes « juste » pour MT-juste, sortie égale ; MT-sans refusé par la porte, 1 demande « sans » ; MT-faux refusé par la porte, 2 demandes (« sans » 401 puis « fausse » 401) ; aucun canari ; le reste identique au rejeu 33 |
 | `cargo_temoins.sh` | CT0 à CT11 comme l'essai |
 | reste | identique au rejeu 33 aux écarts connus près |
+
+## Rejeu 34 (2026-12-08T13:38:20Z à 14:39:22Z, `banc/rejeu_final.sh` sur `b435f388`, code 0, binaire `0d5ca1e4…`, journal `resultats/rejeu-final-34.log`)
+
+Comparé ligne à ligne au rejeu 33 (dates, durées, chemins temporaires, empreintes neutralisés) :
+- **Tenu** : 18 paquets ; 43 sur 43 ; fd construit, témoin de la crate modifiée inchangé ; `konflux_mandataire.sh` cargo : base et
+  mesure code 0, X1 égal, X2 176 demandes (`config.json`, index et crates, contre 89) ; MT cargo : MT-base et MT-juste code 0,
+  sortie égale, 176 « juste » et 2 `config.json` 401 « sans » ; MT-sans : 1 demande « sans », refus de la porte ; MT-faux :
+  1 « sans » et 1 « fausse », refus de la porte ; aucun canari ; CT0 à CT11 comme l'essai ; MT hors cargo identiques (MT-403 :
+  7 et 24 contre 6 et 25, concurrence, déjà vu).
+- **Défaut du banc** : X5 `cargo-dl-hors` refusé pour « cargo: not found in PATH » (`temoin()` lançait la façade avec
+  `PATH=/usr/bin:/bin`). Corrigé (`3bc1cfe5`) ; `konflux_mandataire.sh` relancé seul sur le binaire du rejeu 34
+  (`resultats/konflux-mandataire-34b.txt`) : X5 refusé par la porte, « dl 'https://127.0.0.2:18443/…' is not on the proxy's
+  origin » ; le reste identique.
+- **Écarts connus** : commits datés, empreinte du binaire, connexions de yarn, ordre de l'oracle sur `generic`, deux lignes du
+  vrai Hermeto (`devlib`/`prodlib`, fichiers laissés sur `fichier-dossier`).
+- Reste : verdicts (`verdicts-cargo-binaire.md`), état en vigueur, additif de l'ADR 0009, validation.

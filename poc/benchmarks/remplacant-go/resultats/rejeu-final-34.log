@@ -1,0 +1,1112 @@
+début 2026-12-08T13:38:20Z ; commit b435f388 ; dossier ~/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261208T133820Z
+go de closure (gomod) : ~/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/bin/go ; go version go1.27.3 linux/amd64
+node de closure (npm) : ~/.local/share/mise/installs/node/22.22.0/bin/node ; v22.22.0
+cargo de closure : ~/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/bin/cargo ; cargo 1.99.1 (5f94df478 2026-08-27)
+tests go : paquets ok 18
+binaire : 0d5ca1e4914cfe795bed6e1ab8737270445177c2a32fd57ca79198843e9d602c
+total : 251 cas avec oracle, 0 écarts, 1 écarts voulus (dev d'une entrée local), 0 écarts voulus (artifacts absente), 3 messages de refus différents
+total : 13980 cas avec oracle, 0 écarts, 19 écarts voulus (dev d'une entrée local), 15 écarts voulus (artifacts absente), 1171 messages de refus différents
+BILAN|157 fichiers, 11415 textes : 5651 valeurs égales, 5764 refusés des deux côtés (1 messages différents), 0 écarts
+432 fichiers : 432 valeurs égales, 0 refus communs, 0 écarts
+38 textes (19 cas) : 31 égaux, 7 refus communs, 0 écarts
+bilan : 43 cas égaux sur 43 ; écarts : []
+bilan : tous tenus
+bilan : 7 tenus sur 7
+corpus gomod de Hermeto : 19 scénarios ; 12 égaux à Hermeto ; codes  11 code 0; 6 code 1; 2 code 2;
+témoins gomod de closure : 10 OK, 0 KO ; sources intactes : oui
+gomod: go mod download by ~/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/bin/go (go version go1.27.3 linux/amd64), GOPROXY=https://proxy.golang.org
+npm 10.9.4 (node v22.22.0, ~/.local/share/mise/installs/node/22.22.0/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+npm cache: 1 archives found by their digest and verified
+4 files, 219091 bytes, 4 components, 4 edges, 0 refused
+go: downloading github.com/go-chi/chi/v5 v5.2.3
+99ddc97c9fa3ddb3e9e90e3330597e65ef6256b379bb37cd2f52d44bcf4c862b  sample-app
+4edbd0c5062a0ca56bf30317e0a21df520e156682e104a95d220d453abe097d9  web/dist/index.html
+aced561246e2cf95f6a7007310a73c2edfc86e2ee136ae0c11a59f9ac8fee097  web/dist/marked.umd.js
+167 files, 240140655 bytes, 162 components, 456 edges, 0 refused
+A4 : 162 ensembles égaux sur 162 ; 0 écarts
+A5 témoin : arête bsdextrautils -> libsmartcols1 retirée, 3 ensembles deviennent différents
+D2 : mmdebstrap installe les 162 paquets du verrou
+222 files, 219543349 bytes, 222 components, 895 edges, 0 refused
+bilan : 0 écarts
+PURL rpm face à Hermeto : égales 222 222
+arêtes rpm : 217 ensembles égaux sur 222 ; 5 écarts
+R1 : dnf installe les 222 paquets du verrou
+arêtes égales aux gestionnaires : cas 15
+bilan : 6 tenus sur 6
+pip : pip-git installé (Successfully installed itsdangerous-2.2.0)
+bundler : propshaft installé (Bundle complete! 7 Gemfile dependencies, 84 gems now installed.)
+bundler témoin : refus : Bundler found mismatched checksums
+cargo : fd construit (fd 10.5.2)
+cargo témoin : refus : the listed checksum has changed
+yarn 1 : yarn_classic_e2e installé (51 paquets)
+yarn 1 témoin : refus : Integrity check failed
+maven fermeture : 1008 files, 116202331 bytes, 1009 components, 4074 edges, 0 refused
+maven : construit par env seul (Loaded 1008 trusted checksums, 1 jar)
+maven témoin : 33 jars de la fermeture dans le jar produit, tomcat-embed-core-11.0.14.jar changé
+maven témoin : refus : Checksum validation failed
+meson cli11 fermeture : 2 files, 847695 bytes, 2 components, 0 edges, 0 refused
+meson cli11 : construit par env seul (2 archives lues du cache, [2/2] Linking static target tests/libcatch_main.a)
+meson cli11 témoin : refus : Incorrect hash for source (Catch2-2.13.7.zip)
+meson sqlitecpp fermeture : 4 files, 3821072 bytes, 4 components, 0 edges, 0 refused
+meson sqlitecpp : construit par env seul (4 archives lues du cache, [34/34] Linking target testexe)
+meson sqlitecpp témoin : refus : Incorrect hash for source (sqlite-amalgamation-3530200.zip)
+cmake hexi fermeture : 1 files, 876245 bytes, 1 components, 0 edges, 0 refused
+cmake hexi : construit par env et $CLOSURE_CMAKE_ARGS (24 exécutables)
+cmake hexi témoin : refus : SHA256 hash does not match expected value
+cmake ninja fermeture : 1 files, 876245 bytes, 1 components, 0 edges, 0 refused
+cmake ninja : construit par env et $CLOSURE_CMAKE_ARGS (32 exécutables)
+cmake ninja témoin : refus : SHA256 hash does not match expected value
+pnpm (env) : construit par env seul (Packages: +396, typescript@6.0.3 installé)
+pnpm (env) témoin : refus : ERR_PNPM_TARBALL_INTEGRITY ; fichiers altérés installés : 0
+== sample-app spdx
+source : commit 20ea2f3
+prefetch : code 0 ; hermeto [stdout] closure (hermeto-compatible command line; contract of Hermeto 0.64.0)
+prefetch-env.json : JSON lisible, 13 variables
+sources modifiées par inject-files :  M web/package-lock.json 
+construction : code 0 ; go: downloading github.com/go-chi/chi/v5 v5.2.3
+99ddc97c9fa3ddb3e9e90e3330597e65ef6256b379bb37cd2f52d44bcf4c862b  sample-app
+4edbd0c5062a0ca56bf30317e0a21df520e156682e104a95d220d453abe097d9  web/dist/index.html
+aced561246e2cf95f6a7007310a73c2edfc86e2ee136ae0c11a59f9ac8fee097  web/dist/marked.umd.js
+syft : code 0
+mobster : code 0 ; 0 lignes error/warning
+== sample-app cyclonedx
+source : commit 6700b33
+prefetch : code 0 ; hermeto [stdout] closure (hermeto-compatible command line; contract of Hermeto 0.64.0)
+prefetch-env.json : JSON lisible, 13 variables
+sources modifiées par inject-files :  M web/package-lock.json 
+construction : code 0 ; go: downloading github.com/go-chi/chi/v5 v5.2.3
+99ddc97c9fa3ddb3e9e90e3330597e65ef6256b379bb37cd2f52d44bcf4c862b  sample-app
+4edbd0c5062a0ca56bf30317e0a21df520e156682e104a95d220d453abe097d9  web/dist/index.html
+aced561246e2cf95f6a7007310a73c2edfc86e2ee136ae0c11a59f9ac8fee097  web/dist/marked.umd.js
+syft : code 0
+mobster : code 0 ; 0 lignes error/warning
+== rpm spdx
+prefetch : code 0
+entrée reçue : 
+dnf : code 0
+dnf installe les 222 paquets du verrou
+content-sets (repository_id) : ['appstream', 'baseos'] sur 222 PURL
+mobster : code 0 ; 0 lignes error/warning
+== rpm cyclonedx
+prefetch : code 0
+entrée reçue : 
+dnf : code 0
+dnf installe les 222 paquets du verrou
+content-sets (repository_id) : ['appstream', 'baseos'] sur 222 PURL
+mobster : code 0 ; 0 lignes error/warning
+prefetch : code 0 ; supplement read: source/closure-supplement.json
+chemin d'écriture encore présent dans la sortie déplacée : 1 fichiers
+maven : code 0 ; Loaded 1008 trusted checksums ; BUILD SUCCESS
+maven témoin : tomcat-embed-core-11.0.14.jar changé
+maven témoin : refus (Checksum validation failed)
+prefetch : code 0 ; 2 variables pnpm dans prefetch.env
+chemin d'écriture dans les fichiers lus à la construction : 0
+pnpm : code 0 ; Packages: +396
+pnpm témoin : refus (ERR_PNPM_TARBALL_INTEGRITY), fichiers altérés installés : 0
+Y1 prefetch : code 0 ; yarn cache: 619 zips equal to yarn.lock, 3 conditional checked against the supplement ; yarn 2+: 42 conditional entries without zip
+Y1 zips égaux à Hermeto 0.64.0 (noms et octets) : 622 sur 622 ; écarts 0 ; deps/ : yarn 
+export YARN_ENABLE_GLOBAL_CACHE=false export YARN_ENABLE_IMMUTABLE_CACHE=false export YARN_ENABLE_MIRROR=true export YARN_GLOBAL_FOLDER=~/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261208T133820Z/konflux/yarn/y1/monte/output/deps/yarn 
+Y1 construction : code 0 ; 426 entrées dans node_modules ; ➤ YN0000: · Done with warnings in 3s 154ms
+Y3 : refus à la construction (YN0018: │ react-icons@npm:5.7.0: The remote archive doesn't match the expected checksum)
+chemin d'écriture dans les fichiers lus à la construction : 0
+Y2 : prefetch refusé (code 1), aucun bom.json ; YN0018: │ react-icons@npm:5.7.0: The remote archive doesn't match the expected checksum
+A : code 0 ; exécutions vues : 5 commandes distinctes ; commandes de paquet : 0 ; canaris : []
+    1 ~/.cache/supply-chain-argo-l3/remplacant-go/rejeu-2 hermeto fetch-deps {\"type\": \"yarn\"}
+    1 node ~/.cache/supply-chain-poc/outils/corepack/bin/yarn --version
+    1 node ~/.cache/supply-chain-poc/outils/corepack/bin/yarn install --immutable
+    1 yarn --version
+    1 yarn install --immutable --mode
+B scripts (enableScripts et construction remis) : postinstall de dépendances exécutés : 2 sur 2 ; canaris : [racine ]
+B contraintes (enableConstraintsChecks remis) : canaris : [contraintes ]
+C greffon : code 8 ; yarn lancé : 0 ; Error: yarn: .yarnrc.yml: key plugins is not allowed by closure ; canaris : []
+C yarnPath : code 8 ; yarn lancé : 0 ; Error: yarn: .yarnrc.yml: key yarnPath is not allowed by closure ; canaris : []
+C exec : code 8 ; yarn lancé : 0 ; Error: yarn: canari@exec:./canari.js#./canari.js::hash=0&locator=x: protocol exec: is not served by closure (o ; canaris : []
+C greffon témoin (yarn lancé directement) : canaris : [greffon ]
+C yarnPath témoin (yarn lancé directement) : canaris : [yarnpath ]
+C hermeto-disallowed : code 8 ; yarn lancé : 0 ; Error: yarn 2+: package.json must pin yarn 4 in packageManager (found "yarn@3.6.1")
+== A. autorité (registre de banc https://127.0.0.1:18471)
+A0 : code 1 ; zips 0 ; YN0001: │ RequestError: unable to verify the first certificate
+A1 : code 0 ; zips 622 ; 
+A2 : code 0 ; zips 622 ; 
+A3 : code 0 ; zips 622 ; 
+   registre : 1857 archives servies, 0 refus
+== B. vrai registre (https://registry.yarnpkg.com), sans mandataire
+B : code 0 ; zips 622 ; 
+   noms : registry.yarnpkg.com
+   connexions par port : {'0': 768, '443': 32, 'boucle:53': 32}
+   adresses hors de registry.yarnpkg.com : aucune
+   AF_UNIX : {'/var/run/nscd/socket': 2}
+   exécutions : 3 ; programmes :  1 execve("~/.cache/supply-chain-poc/outils/corepack/bin/node"; 1 execve("~/.cache/supply-chain-poc/outils/corepack/bin/yarn"; 1 execve("~/.local/share/mise/installs/node/22.22.0/bin/node";
+   zips égaux à Hermeto (noms et octets) : 622 sur 622 ; différents ou absents : 0
+== C. redirection 302 de react-icons vers un second registre (port 18472)
+C : code 0 ; zips 622 ;  ; 302 : 1 ; second registre : 200 yarn /react-icons/-/react-icons-5.7.0.tgz [got (https://github.com/sindresorhus/got)] 
+== D. archives altérées
+   D1 react-icons : fichier altéré : package/LICENSE
+   D2 lightningcss-linux-x64-gnu : fichier altéré : package/LICENSE
+D1 : code 1 ; zips 621 ; YN0018: │ react-icons@npm:5.7.0: The remote archive doesn't match the expected checksum ; archive remplacée servie : 1
+D2 : code 0 ; zips 622 ;  ; archive remplacée servie : 1
+   D2 zip de la mesure face à celui de Hermeto : mêmes chemins True ; contenus différents : ['node_modules/lightningcss-linux-x64-gnu/LICENSE']
+== E. clés admises relues pour le réseau
+E1 banc : code 1 ; zips 0 ; YN0035: │ @eslint/js@npm:9.39.5: Package not found ; demandes hors archives : 46 (ex. 404 yarn /chart.js [got (https://github.com/sindresorhus/got)] 404 yarn /eslint-config-prettier [got (https://github.com/sindresorhus/got)] )
+E2 banc : code 0 ; zips 632 ; conditionnels (rolldown, unrs, lightningcss de plateforme) : 12
+E1 vrai registre : code 0 ; zips 622 ;  
+   noms : registry.yarnpkg.com
+   connexions par port : {'0': 1200, '443': 52, 'boucle:53': 50}
+   adresses hors de registry.yarnpkg.com : aucune
+   AF_UNIX : {'/var/run/nscd/socket': 2}
+E3 vrai registre : code 1 ; zips 0 ; YN0028: │ +"left-pad@npm:1.3.0":
+   noms : registry.yarnpkg.com
+   connexions par port : {'0': 24, '443': 1, 'boucle:53': 1}
+   adresses hors de registry.yarnpkg.com : aucune
+   AF_UNIX : {'/var/run/nscd/socket': 2}
+== autorité face au vrai registre
+A4-reel-httpsCaFilePath : code 1 ; zips 0 ; YN0001: │ RequestError: unable to get local issuer certificate
+A5-reel-NODE_EXTRA_CA_CERTS : code 0 ; zips 622 ; 
+A6-reel-SYSTEM_CA-et-SSL_CERT_FILE : code 0 ; zips 622 ; 
+== autorité face au registre de banc, une variable à la fois
+A7-banc-SSL_CERT_FILE-seul : code 1 ; zips 0 ; YN0001: │ RequestError: unable to verify the first certificate
+A8-banc-SYSTEM_CA-seul : code 1 ; zips 0 ; YN0001: │ RequestError: unable to verify the first certificate
+== C2 : identifiant et redirection vers une autre origine (port 18472)
+C2 : code 0 ; zips 622 ; 
+   premier registre : 618 archives avec Authorization, 0 sans ; 302 : 302 (Authorization) /react-icons/-/react
+   second registre : 200 yarn /react-icons/-/react-icons-5.7.0.tgz [got (https://github.com/sindresorhus/got)] 
+YP0 : version «  » ; install code 0 ; zips 0 ; canaris [yarnpath ] ; 
+YP1 : version « 4.18.0 » ; install code 0 ; zips 622 ; canaris [plugin ] ; 
+YP2 : version « 4.18.0 » ; install code 0 ; zips 622 ; canaris [] ; 
+registre : 1238 archives servies
+== YF0 : façade donnée (0d5ca1e4), sortie sous un parent piégé
+YF0 : code 0 ; canaris [] ; bom.json : oui ; 
+YP3 : code 0 ; zips 622 ; demandes registre 1 : 619, registre 2 : 0 ; canaris [] ; 
+YE0 : code 0 ; zips 622 ; demandes registre 1 : 619, registre 2 : 0 ; canaris [] ; 
+YE1 : code 0 ; zips 622 ; demandes registre 1 : 619, registre 2 : 0 ; canaris [] ; 
+YC0 : code 0 ; zips 622 ; demandes registre 1 : 619, registre 2 : 0 ; canaris [] ; 
+YC1 : code 1 ; zips 0 ; demandes registre 1 : 0, registre 2 : 0 ; canaris [] ; 
+YS : demandes à portée (exemples) : 200 yarn /@adobe%2fcss-tools/-/css-tools-4.4.2.tgz [got (https://github.com/sindresorhus/got)] 200 yarn /@asamuzakjp%2fcss-color/-/css-color-5.1.11.tgz [got (https://github.com/sindresorhus/got)] 200 yarn /@asamuzakjp%2fdom-selector/-/dom-selector-7.1.1.tgz [got (https://github.com/sindresorhus/got)] 
+YE2 défaut : npmRegistryServer = https://127.0.0.1:18472
+YE2 injectEnvironmentFiles: [] : npmRegistryServer = https://127.0.0.1:1
+archive altérée : package/LICENSE
+B8 : code 0 ; bom.json : oui ; demandes de yarn 619, de closure 3 ; remplacées 0 ; 
+   B8 zips : 622, empreinte de la liste 7930080e1cfaf9a0, Hermeto 7930080e1cfaf9a0 ; yarn cache: 619 zips equal to yarn.lock, 3 conditional checked against the supplement
+B9 : code 0 ; demandes de yarn 619, de closure 3 ; yarn 2+: the cache is not read for yarn 2+, the real yarn downloads
+YS8 : code 8 ; yarn lancé : 0 ; ERROR yarn: lien.json: symbolic links in the package are not copied
+B6 : code 5 ; bom.json : non ; demandes de yarn 619, de closure 3 ; remplacées 2 ; ERROR refused pkg:npm/traefik-proxy-dashboard@0.1.0: yarn: lightningcss-linux-x64-gnu-npm-1.33.0-222ef84ed1-10c0.zip: the archive differs from the supplement
+B7 : code 5 ; bom.json : non ; demandes de yarn 619, de closure 3 ; remplacées 1 ; ERROR refused pkg:npm/traefik-proxy-dashboard@0.1.0: yarn: lightningcss-linux-x64-gnu-npm-1.33.0-222ef84ed1-10c0.zip: LICENSE: content differs between the archive and the zip
+== YP4 : façade, sortie sous un parent piégé, vrai registre
+YP4 : code 0 ; canaris [] ; zips 622 ; yarn cache: 619 zips equal to yarn.lock, 3 conditional checked against the supplement
+== YR13 : closure fetch, closure env, puis construction hors réseau avec closure.env seul
+YR13 fetch : code 0 ; 622 files, 359736958 bytes, 662 components, 1413 edges, 0 refused
+YR13 env : code 0 ; YARN_ENABLE_GLOBAL_CACHE='false' YARN_ENABLE_IMMUTABLE_CACHE='false' YARN_ENABLE_MIRROR='true' YARN_GLOBAL_FOLDER='<sortie>/deps/yarn' 
+YR13 construction : code 0 ; 426 entrées dans node_modules ; ➤ YN0000: · Done with warnings in 3s 55ms
+YP5 (fichier piégé « .closure-yarnrc.yml ») : code 0 ; zips 622 ; canaris [plugin ]
+YP6 (sortie dans les sources, « .closure-yarnrc.yml » à leur racine) : code 0 ; canaris [] ; 622 files, 359736958 bytes, 662 components, 1413 edges, 0 refused
+== generic_e2e
+prefetch : code 0
+conteneur : code 0 ; 7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e  is-number-7.0.0.tgz 
+deps/generic : sommes du verrou toutes présentes (1 fichiers, 1 dans le verrou)
+== generic_e2e_maven
+prefetch : code 0
+conteneur : code 0 ; f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5  ant-launcher.jar 4cbbd9243de4c1042d61d9a15db4c43c90ff93b16d78b39481da1c956c8e9671  ant.jar 
+deps/generic : sommes du verrou toutes présentes (2 fichiers, 2 dans le verrou)
+deps/generic : noms du Containerfile présents
+OK proxy-identifiant : code 1 ; Error: gomod: Proxy password must be set when proxy login is set
+OK x-uv : code 1 ; Error: x-uv: not served by closure (no uv settings written)
+OK cle : code 1 ; Error: input: gomod: unexpected key allow_binary
+OK rpm-alt : code 1 ; Error: 1 packages refused (see the log and closure.json)
+OK npm-injecte : code 1 ; Error: pkg:npm/%40actions/cache@6.3.0: local path not in a plain relative form: '///cachi2/output/deps/npm/cache-6.3.0.tgz'
+captures vérifiées : 3842 fichiers
+captures cargo vérifiées : 350 fichiers
+gomod : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for gomod (gomod): https://127.0.0.1:18443/repository/go-proxy/ (requests under https://127.0.0.1:18443/r
+  X2 requêtes du mandataire (mesure) :  109 200 
+  X1 109 fichiers sous deps/ ; marqués : 0 sans mandataire, 33 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+npm : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for npm (npm): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/repo
+  X2 requêtes du mandataire (mesure) :  504 200 
+  X1 474 fichiers sous deps/ ; marqués : 0 sans mandataire, 474 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+pnpm : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for pnpm (pnpm): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/re
+  X2 requêtes du mandataire (mesure) :  522 200 
+  X1 522 fichiers sous deps/ ; marqués : 0 sans mandataire, 522 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+yarn : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for yarn (yarn): https://127.0.0.1:18443/repository/npm-proxy/ (requests under https://127.0.0.1:18443/re
+  X2 requêtes du mandataire (mesure) :  622 200 
+  X1 622 fichiers sous deps/ ; marqués : 0 sans mandataire, 619 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+bundler : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for bundler (bundler): https://127.0.0.1:18443/repository/rubygems-proxy/ (requests under https://127.0.0
+  X2 requêtes du mandataire (mesure) :  86 200 
+  X1 86 fichiers sous deps/ ; marqués : 0 sans mandataire, 86 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+pip : base code 0 ; mesure (HTTPS_PROXY mort) code 0 ; registry proxy for pip (pip): https://127.0.0.1:18443/repository/pypi-proxy/simple/ (requests under https://127.0.0.1:18
+  X2 requêtes du mandataire (mesure) :  233 200 
+  X1 207 fichiers sous deps/ ; marqués : 0 sans mandataire, 206 avec ; url de fichiers pip vers le mandataire dans closure.json : 26 ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+cargo : base code 0 ; mesure (unshare -rn) code 0 ; registry proxy for cargo (cargo): https://127.0.0.1:18443/repository/cargo-proxy/ (requests under https://127.0.0.1:1844
+  X2 requêtes du mandataire (mesure) :  176 200 
+  X1 88 fichiers sous deps/ ; marqués : 0 sans mandataire, 88 avec ; sortie identique hors marque
+  X6 URL du mandataire dans ce que lit la construction : 0 fichier(s) ; dans bom.json hors marque : 0
+témoin pip sans mandataire, HTTPS_PROXY mort : code 1 ; Error: https://pypi.org/simple/annotated-types/: Get \
+pnpm SPDX : code 0 ; paquets avec sourceInfo : 522
+X4/X8 gomod sans-go : code 0 ; variables passées : 0 ; 109 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X4/X8 gomod interdite : code 0 ; variables passées : 0 ; Not using package registry proxy because allow-package-registry-proxy 109 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X4/X8 gomod parametre-false : code 0 ; variables passées : 0 ; Not using package registry proxy because enable-package-registry-proxy 109 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X4 generic base : code 0 ; variables passées : 0
+X4 generic mandataire : code 0 ; variables passées : 0
+X4 generic : 2 fichiers sous deps/ ; marqués : 0 sans mandataire, 0 avec ; sortie identique hors marque
+X5 OK altere : code 5 ; ERROR refused pkg:npm/typescript@6.0.3: sha512 digest mismatch: expected cb64efbb14993c3c906a4905…, got 4ca7bc099e9389e9fbe2c14d…
+X5 OK redirige : code 5 ; ERROR refused pkg:npm/typescript@6.0.3: redirect outside the reviewed list from https://127.0.0.1:18443/repository/npm-proxy/typescript/-/typescript-6
+X5 OK identifiant : code 4 ; ERROR pnpm: Proxy password must be set when proxy login is set
+X5 OK url-identifiants : code 8 ; ERROR pnpm proxy (URL not shown: it holds "@"): credentials in the URL are refused
+X5 OK http : code 8 ; ERROR pnpm proxy "http://127.0.0.1:18443/repository/npm-proxy/": https only
+X5 OK liste-gomod : code 8 ; ERROR gomod proxy "https://127.0.0.1:18443/repository/go-proxy/,direct": one proxy URL alone is supported (no list, no direct)
+X5 OK pip-index-hors : code 5 ; ERROR pip registry proxy: file link 'https://127.0.0.1:18443/repository/hors/packages/annotated-types/0.8.0/annotated_types-0.8.0-py3-none-any.whl' ou
+X5 OK cargo-dl-hors : code 5 ; ERROR refused cargo .: cargo: not found in PATH (or CLOSURE_CARGO)
+X5 OK url-sources : code 5 ; ERROR refused pkg:npm/%40actions/cache@6.3.0?download_url=https://127.0.0.1:18443/repository/npm-proxy/%40actions/cache/-/cache-6.3.0.tgz: npm: URL no
+X5 OK sans-repli (réseau ouvert) : code 5 ; 404 servis : 1 ; ERROR refused pkg:npm/typescript@6.0.3: https://127.0.0.1:18443/repository/npm-proxy/typescript/-/typescript-6.0.3.tgz: 404
+X5 requêtes servies par les témoins altere et redirige :  1043 200 1 302 
+X7 mobster cdx : code 0 ; 0 lignes error/warning ; marques gardées : 522
+X7 mobster spdx : code 0 ; 0 lignes error/warning ; marques gardées : 528
+MT-base gomod : code 0 ;  109 200/- 
+MT-juste gomod : code 0 ;  109 200/juste  ; sortie face à MT-base : égal (114 fichiers) ; canaris : fichiers 0 ; execve enfants 0 (sur 3 execve)
+MT-sans gomod : code 5 ; bom.json non ;  66 401/sans  ; ERROR refused pkg:golang/github.com/mikefarah/yq/v4: go mod download: go: github.com/a8m/envsubst@v1.4.3: reading https://127.0.0.1:18443/repository/go-proxy/github.com/a
+MT-faux gomod : code 5 ; bom.json non ;  66 401/fausse  ; canaris : fichiers 0 ; execve enfants 0 (sur 3 execve) ; ERROR refused pkg:golang/github.com/mikefarah/yq/v4: go mod download: go: github.com/a8m/envsubst@v1.4.3: reading https://127.0.0.1:18443/repository/go-proxy/github.com/a
+MT-base pnpm : code 0 ;  522 200/- 
+MT-juste pnpm : code 0 ;  522 200/juste  ; sortie face à MT-base : égal (527 fichiers) ; canaris : fichiers 0 ; execve enfants 0 (sur 1 execve)
+MT-sans pnpm : code 5 ; bom.json non ;  522 401/sans  ; ERROR refused pkg:npm/%40antfu/eslint-config@9.2.0: https://127.0.0.1:18443/repository/npm-proxy/@antfu/eslint-config/-/eslint-config-9.2.0.tgz: 401
+MT-faux pnpm : code 5 ; bom.json non ;  8 401/fausse  ; canaris : fichiers 0 ; execve enfants 0 (sur 1 execve) ; ERROR refused pkg:npm/%40antfu/eslint-config@9.2.0: https://127.0.0.1:18443/repository/npm-proxy/@antfu/eslint-config/-/eslint-config-9.2.0.tgz: 401
+MT-base bundler : code 0 ;  86 200/- 
+MT-juste bundler : code 0 ;  86 200/juste  ; sortie face à MT-base : égal (91 fichiers) ; canaris : fichiers 0 ; execve enfants 0 (sur 1 execve)
+MT-sans bundler : code 5 ; bom.json non ;  86 401/sans  ; ERROR refused pkg:gem/action_text-trix@2.1.19: https://127.0.0.1:18443/repository/rubygems-proxy/downloads/action_text-trix-2.1.19.gem: 401
+MT-faux bundler : code 5 ; bom.json non ;  8 401/fausse  ; canaris : fichiers 0 ; execve enfants 0 (sur 1 execve) ; ERROR refused pkg:gem/action_text-trix@2.1.19: https://127.0.0.1:18443/repository/rubygems-proxy/downloads/action_text-trix-2.1.19.gem: 401
+MT-base cargo : code 0 ;  176 200/- 
+MT-juste cargo : code 0 ;  176 200/juste 2 401/sans  ; sortie face à MT-base : égal (8103 fichiers) ; canaris : fichiers 0 ; execve enfants 0 (sur 3 execve)
+MT-sans cargo : code 5 ; bom.json non ;  1 401/sans  ; ERROR refused cargo .: cargo registry proxy: config.json requires credentials (401 or auth-required), and none are given: cargo not run
+MT-faux cargo : code 5 ; bom.json non ;  1 401/fausse 1 401/sans  ; canaris : fichiers 0 ; execve enfants 0 (sur 2 execve) ; ERROR refused cargo .: cargo registry proxy: config.json refused the credentials (401): cargo not run
+MT-base pip : code 0 ;  233 200/- 
+MT-juste pip : code 0 ;  233 200/juste  ; sortie face à MT-base : égal (15705 fichiers) ; canaris : fichiers 0 ; execve enfants 0 (sur 11 execve)
+MT-sans pip : code 5 ; bom.json non ;  1 401/sans  ; ERROR https://127.0.0.1:18443/repository/pypi-proxy/simple/annotated-types/: 401
+MT-faux pip : code 5 ; bom.json non ;  1 401/fausse  ; canaris : fichiers 0 ; execve enfants 0 (sur 1 execve) ; ERROR https://127.0.0.1:18443/repository/pypi-proxy/simple/annotated-types/: 401
+MT-base yarn : code 0 ;  622 200/- 
+MT-juste yarn : code 0 ;  622 200/juste  ; sortie face à MT-base : égal (627 fichiers) ; canaris : fichiers 0 ; execve enfants 0 (sur 7 execve)
+MT-sans yarn : code 5 ; bom.json non ;  809 401/sans  ; ERROR refused pkg:npm/traefik-proxy-dashboard@0.1.0: yarn install failed (exit status 1): transforms@npm:7.29.7: Invalid authentication (as an anonymous user)
+MT-faux yarn : code 5 ; bom.json non ;  810 401/fausse  ; canaris : fichiers 0 ; execve enfants 0 (sur 7 execve) ; ERROR refused pkg:npm/traefik-proxy-dashboard@0.1.0: yarn install failed (exit status 1): cation (as an unknown user)
+MT-base npm : code 0 ;  504 200/- 
+MT-juste npm : code 0 ;  504 200/juste  ; sortie face à MT-base : égal (479 fichiers) ; canaris : fichiers 0 ; execve enfants 0 (sur 24 execve)
+MT-sans npm : code 5 ; bom.json non ;  482 401/sans  ; ERROR refused pkg:npm/%40actions/cache@6.3.0: npm: package pkg:npm/setup-node@7.1.0 refused: npm ci [ wasm32 ] failed (code 1): npm warn EBADENGINE Unsupported engine {
+MT-faux npm : code 5 ; bom.json non ;  482 401/fausse  ; canaris : fichiers 0 ; execve enfants 0 (sur 4 execve) ; ERROR refused pkg:npm/%40actions/cache@6.3.0: npm: package pkg:npm/setup-node@7.1.0 refused: npm ci [ wasm32 ] failed (code 1): npm warn EBADENGINE Unsupported engine {
+MT-443 gomod : code 0 ;  109 200/juste  ; sortie face à MT-base (hors marque : mandataire sans port) : deps égal (109 fichiers) ; canaris : fichiers 0 ; execve enfants -
+MT-url pnpm simple : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR pnpm proxy (URL not shown: it holds "@"): credentials in the URL are refused
+MT-url pnpm barre : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR pnpm proxy (URL not shown: it holds "@"): unreadable URL
+MT-url pnpm arobase : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR pnpm proxy (URL not shown: it holds "@"): credentials in the URL are refused
+MT-url pnpm virgule : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR pnpm proxy (URL not shown: it holds "@"): credentials in the URL are refused
+MT-url pnpm tube : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR pnpm proxy (URL not shown: it holds "@"): unreadable URL
+MT-url gomod simple : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR gomod proxy (URL not shown: it holds "@"): credentials in the URL are refused
+MT-url gomod barre : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR gomod proxy (URL not shown: it holds "@"): unreadable URL
+MT-url gomod arobase : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR gomod proxy (URL not shown: it holds "@"): credentials in the URL are refused
+MT-url gomod virgule : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR gomod proxy (URL not shown: it holds "@"): one proxy URL alone is supported (no list, no direct)
+MT-url gomod tube : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR gomod proxy (URL not shown: it holds "@"): one proxy URL alone is supported (no list, no direct)
+MT-403 : code 5 ;  497 200/juste 1 403/juste  ; demandes après le 403 : 7 ; refus qui nomment l'archive et 403 : 24 ; refus qui accusent les identifiants : 0 ; canaris : fichiers 0 ; execve enfants -
+MT-fetch-0 : codes 0 et 0 ; sorties égal (525 fichiers) ; demandes au mandataire : aucune demande ; canaris : fichiers 0 ; execve enfants -
+MT-fetch-1 gomod : code 0 ;  109 200/juste  ; deps égal (109 fichiers) ; closure.json égal ; bom.json/closure.bom.cdx.json égal ; bom.spdx.json/closure.bom.spdx.json égal ; canaris : fichiers 0 ; execve enfants -
+MT-fetch-1 pnpm : code 0 ;  522 200/juste  ; deps égal (522 fichiers) ; closure.json égal ; bom.json/closure.bom.cdx.json égal ; bom.spdx.json/closure.bom.spdx.json égal ; canaris : fichiers 0 ; execve enfants -
+MT-fetch-3 gomod non demandé : 1 ligne(s) au journal
+MT-fetch-1 yarn : code 0 ;  622 200/juste  ; deps égal (622 fichiers) ; closure.json égal ; bom.json/closure.bom.cdx.json égal ; bom.spdx.json/closure.bom.spdx.json égal ; canaris : fichiers 0 ; execve enfants -
+MT-fetch-1 npm : code 0 ;  504 200/juste  ; deps égal (474 fichiers) ; closure.json égal ; bom.json/closure.bom.cdx.json égal ; bom.spdx.json/closure.bom.spdx.json égal ; canaris : fichiers 0 ; execve enfants -
+MT-fetch-2 : code 0 ;  522 200/juste  ; face à MT-fetch-1 pnpm : deps égal (522 fichiers) ; closure.json égal ; bom.json égal ; section closure journalisée : 1 ; canaris : fichiers 0 ; execve enfants -
+MT-fetch-3 login seul : code 1 ; aucune demande ; REFUSED: pnpm: Proxy password must be set when proxy login is set
+T1 : code 0 ; mandataire :  2 200 (Authorization juste); ; 2 sur 2 égales à nous/deps/npm ; journal : 1 ligne(s) d'identifiants
+T1b : code 5 ; mandataire :  2 401 (Authorization fausse); ; ERROR refused pkg:npm/fecha@4.2.2: npm: package pkg:npm/npm-with-aliased-deps@1.0.0 refused: npm ci [  ] failed (code 1): npm error code E401
+T1c fichier seul : code 0 ; mandataire :  2 200 (Authorization juste); ; canaris : aucun
+T1c fichier faux, variable juste : code 0 ; mandataire :  2 200 (Authorization juste);
+T10 : code 0 ; mandataire :  1 200 (Authorization juste); ; 
+T2 : code 0 ; mandataire :  2 200 (Authorization juste); ; 2 sur 2 égales à nous/deps/npm ; 2 registry.yarnpkg.com entries sent to the proxy
+T7 : code 0 ; mandataire :  1 200 (Authorization juste); ; deps : ./npm/canari-bundle-1.0.0.tgz  ; 
+T8 : code 0 ; mandataire :  2 200 (Authorization juste); ; canaris créés : [] ; connexions au port 9 : 0
+T3 C3 : code 0 ; relance : 1 ; failed with EUSAGE without --legacy-peer-deps (Missing: react@18.3.1 from lock file) ; 4 files, 1114818 bytes, 5 components, 6 edges, 0 refused
+T3 C4 : code 0 ; relance : 1 ; failed with ERESOLVE without --legacy-peer-deps () ; 6 files, 1192179 bytes, 7 components, 10 edges, 0 refused
+T3 desaccord : code 2 ; relance : 1 ; failed with EUSAGE without --legacy-peer-deps (Missing: scheduler@0.23.2 from lock file) ; npm error Run "npm help ci" for more info
+T4 sans : code 2 ; demandes au serveur : 0 ; npm-url : 0 ; refus : 2 | no digest in the lockfile
+T4 juste : code 0 ; demandes au serveur : 1 ; npm-url : 1 ; refus : 0 | 
+T4 faux : code 2 ; demandes au serveur : 2 ; npm-url : 0 ; refus : 2 | npm: package pkg:npm/t-https@1.0.0 refused: npm ci [  ] failed (code 1): npm warn tarball tarball data for fecha@https://127.0.0.1/externe/fecha-4.2.3.tgz (sha2
+T9 : code 5 ; demandes : 0 (dont /autre : 0) ; ERROR refused pkg:npm/fecha@4.2.3?download_url=https://127.0.0.1/autre/fecha-4.2.3.tgz: npm: package pkg:npm/t-origine@1.0.0 refused: npm: https://127.0.0.1/autre/fecha-4.2.3.tgz: an address of the so
+T5 : code 2 ; 3 refus | ['npm: package pkg:npm/npm-with-aliased-deps@1.0.0 refused: npm: version "9.9.9", only npm 10 is admitted (measured: 10.9.']
+T6 : code 2 ; 3 refus | ['another entry of the package-lock is refused, npm did not run', 'npm: URL not https on port 443: http://registry.npmjs.org/fecha/-/fecha-4.2.3.tgz', 'npm: package pkg:npm/npm-with-aliased-deps@1.0.0 refused: another entry of the package-lock is refused, npm di']
+CT0 sain : code 0 ; 1 files, 10563 bytes, 2 components, 2 edges, 0 refused ; 1 files, 10563 bytes, 2 components, 2 edges, 0 refused
+CT1 lien : code 2 ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; "reason": "cargo: ~/.cargo/bin/cargo leads to ~/.cargo/bin/rustup, which is not a cargo binary (rustup or mise shim?)"
+CT1 mise : code 2 ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; "reason": "cargo: ~/.local/share/mise/shims/cargo leads to /home/linuxbrew/.linuxbrew/Cellar/mise/2026.12.4/bin/mise, which is not a cargo binary (rustup or mise shim?)"
+CT1 copie : code 2 ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; "reason": "cargo: <W>/CT1-copie/bin/cargo is not the real cargo (a rustup shim?): error: override toolchain 'closure-sonde' is not installed: the RUSTUP_TOOLCHAIN environment variable specifies an uninstalled toolchain"
+CT2 parent .cargo/config.toml : code 2 ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; "reason": "cargo: <W>/CT2/parent/.cargo/config.toml, in a parent directory of cargo's copy, would be read by cargo"
+CT3 parent [workspace] : code 2 ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; "reason": "cargo: <W>/CT3/ws/Cargo.toml, in a parent directory of cargo's copy, holds a [workspace] cargo would take as the root"
+CT4 rust-toolchain.toml : code 0 ; 1 files, 10563 bytes, 2 components, 2 edges, 0 refused ; 1 files, 10563 bytes, 2 components, 2 edges, 0 refused
+CT5 build.rs : code 0 ; 1 files, 10563 bytes, 2 components, 2 edges, 0 refused ; 1 files, 10563 bytes, 2 components, 2 edges, 0 refused ; canari créé : non
+CT6 credential-provider : code 0 ; 1 files, 10563 bytes, 2 components, 2 edges, 0 refused ; 1 files, 10563 bytes, 2 components, 2 edges, 0 refused ; canari créé : non
+CT7 path hors du paquet : code 2 ; 0 files, 0 bytes, 3 components, 4 edges, 2 refused ; 0 files, 0 bytes, 3 components, 4 edges, 2 refused ; "reason": "cargo vendor failed (exit status 101): Updating crates.io index\nerror: failed to sync\n\nCaused by:\n  failed to load lockfile for <W>/CT7/out/tmp-cargo/0/src\n\nCaused by:\n  no matching package named `dehors` found\n
+CT8 verrou désaccordé : code 2 ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; "reason": "cargo vendor failed (exit status 101): Updating crates.io index\nerror: failed to sync\n\nCaused by:\n  failed to load lockfile for <W>/CT8/out/tmp-cargo/0/src\n\nCaused by:\n  cannot update the lock file <W>/CT8/out/tm
+CT9 crate altérée : code 2 ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; "reason": "cargo: index.crates.io-1949cf8c6b5b557f/itoa-1.0.11.crate: sha256 differs from the checksum of Cargo.lock"
+CT10 archive en plus : code 2 ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; "reason": "cargo: index.crates.io-1949cf8c6b5b557f/intrus-9.9.9.crate is not an archive of Cargo.lock"
+CT11 lien hors du paquet : code 2 ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; 0 files, 0 bytes, 2 components, 2 edges, 2 refused ; "reason": "cargo: link lien leads outside the package"
+OK yarn1 admis : lecture passée (code 2, la suite échoue faute de réseau)
+OK yarn1 refusé : path outside the sources: '../../../hors/boxen-5.1.2.tgz'
+OK yarn1-point admis : lecture passée (code 2, la suite échoue faute de réseau)
+OK yarn1-point refusé : path outside the sources: './../../../hors/is-buffer-1.1.6.tgz'
+OK pnpm admis : lecture passée (code 2, la suite échoue faute de réseau)
+OK pnpm refusé : path outside the sources: './../../../hors/is-number-7.0.0.tgz'
+OK uv admis : lecture passée (code 2, la suite échoue faute de réseau)
+OK uv refusé : path outside the sources: './../../../hors/localpkg-0.1.0.tar.gz'
+OK closure npm ok : admis (code 0)
+OK façade npm ok : code 0, bom.json écrit
+Hermeto npm ok : code 0 ; bom.json écrit 
+OK closure npm absent : refusé (local file missing: 'vendor/is-number-7.0.0.tgz')
+OK façade npm absent : code 5, sans bom.json
+Hermeto npm absent : code 0 ; bom.json écrit 
+OK closure npm altere : refusé (digest mismatch: expected e350a27e483a7bc4f2952a5db53a5)
+OK façade npm altere : code 5, sans bom.json
+Hermeto npm altere : code 0 ; bom.json écrit 
+OK closure npm dossier : refusé (is a directory, the lockfile's digest cannot be checke)
+OK façade npm dossier : code 5, sans bom.json
+Hermeto npm dossier : code 0 ; bom.json écrit 
+OK closure pnpm ok : admis (code 0)
+OK façade pnpm ok : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm ok : code 0 ; bom.json écrit 
+OK closure pnpm absent : refusé (local file missing: 'vendor/is-number-7.0.0.tgz')
+OK façade pnpm absent : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm absent : code 0 ; bom.json écrit 
+OK closure pnpm altere : refusé (digest mismatch: expected e350a27e483a7bc4f2952a5db53a5)
+OK façade pnpm altere : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm altere : code 0 ; bom.json écrit 
+OK closure pnpm dossier : refusé (is a directory, the lockfile's digest cannot be checke)
+OK façade pnpm dossier : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm dossier : code 0 ; bom.json écrit 
+OK closure yarn1 ok : admis (code 0)
+OK façade yarn1 ok : code 0, bom.json écrit
+OK closure yarn1 absent : refusé (local file missing: './vendor/is-buffer-1.1.6.tgz')
+OK façade yarn1 absent : code 5, sans bom.json
+OK closure yarn1 altere : refusé (digest mismatch: expected efaa2ea9daa0d7ab2ea13a97b2b8a)
+OK façade yarn1 altere : code 5, sans bom.json
+OK closure yarn1 dossier : refusé (is a directory, the lockfile's digest cannot be checke)
+OK façade yarn1 dossier : code 5, sans bom.json
+OK closure uv ok : admis (code 0)
+Hermeto uv ok : code 0 ; bom.json écrit 
+OK closure uv absent : refusé (local file missing: 'vendor/localpkg-0.1.0.tar.gz')
+Hermeto uv absent : code 0 ; bom.json écrit 
+OK closure uv altere : refusé (digest mismatch: expected b8121b2d6560d293fbc229abaa9c2)
+Hermeto uv altere : code 0 ; bom.json écrit 
+OK closure uv dossier : refusé (is a directory, the lockfile's digest cannot be checke)
+Hermeto uv dossier : code 0 ; bom.json écrit 
+OK closure poetry ok : admis (code 0)
+OK closure poetry absent : refusé (local file missing: 'vendor/localpkg-0.1.0.tar.gz')
+OK closure poetry altere : admis (code 0)
+OK closure poetry dossier : admis (code 0)
+OK closure uv-editable dedans : admis (code 0)
+OK façade x-uv dedans : code 8, non servi (inchangé)
+Hermeto uv-editable dedans : code 0 ; bom.json écrit 
+OK closure uv-editable point : admis (code 0)
+Hermeto uv-editable point : code 0 ; bom.json écrit 
+OK closure uv-editable absent : admis (code 0)
+Hermeto uv-editable absent : code 0 ; bom.json écrit 
+OK closure uv-editable hors : refusé (path outside the sources: './../hors')
+OK façade x-uv hors : code 8, non servi (inchangé)
+Hermeto uv-editable hors : code 5 ;  ERROR PackageRejected: lib's editable source '../hors' in uv.lock escapes the repository root
+OK closure uv-editable lien : refusé (path outside the sources: './lib')
+Hermeto uv-editable lien : code 5 ;  ERROR PackageRejected: lib's editable source 'lib' in uv.lock escapes the repository root
+OK closure uv-editable absolu : refusé (plain relative form: '~/.cache/supply-chain-argo-l3/remplacant-go/reje)
+Hermeto uv-editable absolu : code 5 ;  ERROR PackageRejected: lib's editable source '~/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261208T133820Z/local-racine/uv-editable-abs
+OK closure uv-editable vide : refusé (plain relative form: '')
+Hermeto uv-editable vide : code 0 ; bom.json écrit 
+OK closure uv-directory dedans : admis (code 0)
+Hermeto uv-directory dedans : code 0 ; bom.json écrit 
+OK closure uv-directory point : admis (code 0)
+Hermeto uv-directory point : code 0 ; bom.json écrit 
+OK closure uv-directory absent : admis (code 0)
+Hermeto uv-directory absent : code 0 ; bom.json écrit 
+OK closure uv-directory hors : refusé (path outside the sources: './../hors')
+Hermeto uv-directory hors : code 5 ;  ERROR PackageRejected: lib's directory source '../hors' in uv.lock escapes the repository root
+OK closure uv-directory lien : refusé (path outside the sources: './lib')
+Hermeto uv-directory lien : code 5 ;  ERROR PackageRejected: lib's directory source 'lib' in uv.lock escapes the repository root
+OK closure uv-directory absolu : refusé (plain relative form: '~/.cache/supply-chain-argo-l3/remplacant-go/reje)
+Hermeto uv-directory absolu : code 5 ;  ERROR PackageRejected: lib's directory source '~/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261208T133820Z/local-racine/uv-directory-a
+OK closure uv-directory vide : refusé (plain relative form: '')
+Hermeto uv-directory vide : code 0 ; bom.json écrit 
+OK closure uv-virtual dedans : admis (code 0)
+Hermeto uv-virtual dedans : code 0 ; bom.json écrit 
+OK closure uv-virtual point : admis (code 0)
+Hermeto uv-virtual point : code 0 ; bom.json écrit 
+OK closure uv-virtual absent : admis (code 0)
+Hermeto uv-virtual absent : code 0 ; bom.json écrit 
+OK closure uv-virtual hors : refusé (path outside the sources: './../hors')
+Hermeto uv-virtual hors : code 5 ;  ERROR PackageRejected: lib's virtual source '../hors' in uv.lock escapes the repository root
+OK closure uv-virtual lien : refusé (path outside the sources: './lib')
+Hermeto uv-virtual lien : code 5 ;  ERROR PackageRejected: lib's virtual source 'lib' in uv.lock escapes the repository root
+OK closure uv-virtual absolu : refusé (plain relative form: '~/.cache/supply-chain-argo-l3/remplacant-go/reje)
+Hermeto uv-virtual absolu : code 5 ;  ERROR PackageRejected: lib's virtual source '~/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261208T133820Z/local-racine/uv-virtual-absol
+OK closure uv-virtual vide : refusé (plain relative form: '')
+Hermeto uv-virtual vide : code 0 ; bom.json écrit 
+OK closure poetry dedans : admis (code 0)
+OK closure poetry point : admis (code 0)
+OK closure poetry absent : admis (code 0)
+OK closure poetry hors : refusé (path outside the sources: './../hors')
+OK closure poetry lien : refusé (path outside the sources: './lib')
+OK closure poetry absolu : refusé (plain relative form: '~/.cache/supply-chain-argo-l3/remplacant-go/reje)
+OK closure poetry vide : refusé (plain relative form: '')
+OK closure pipfile dedans : admis (code 0)
+OK closure pipfile point : admis (code 0)
+OK closure pipfile absent : admis (code 0)
+OK closure pipfile hors : refusé (path outside the sources: './../hors')
+OK closure pipfile lien : refusé (path outside the sources: './lib')
+OK closure pipfile absolu : refusé (plain relative form: '~/.cache/supply-chain-argo-l3/remplacant-go/reje)
+OK closure pipfile vide : refusé (plain relative form: '')
+OK closure composer dedans : admis (code 0)
+OK closure composer point : admis (code 0)
+OK closure composer absent : admis (code 0)
+OK closure composer hors : refusé (path outside the sources: './../hors')
+OK closure composer lien : refusé (path outside the sources: './lib')
+OK closure composer absolu : refusé (plain relative form: '~/.cache/supply-chain-argo-l3/remplacant-go/reje)
+OK closure composer vide : refusé (plain relative form: '')
+OK closure bundler dedans : admis (code 0)
+OK façade bundler dedans : code 0, bom.json écrit
+Hermeto bundler dedans : code 0 ; bom.json écrit 
+OK closure bundler point : admis (code 0)
+OK façade bundler point : code 0, bom.json écrit
+Hermeto bundler point : code 0 ; bom.json écrit 
+OK closure bundler absent : admis (code 0)
+OK façade bundler absent : code 0, bom.json écrit
+Hermeto bundler absent : code 0 ; bom.json écrit 
+OK closure bundler hors : refusé (path outside the sources: './../hors')
+OK façade bundler hors : code 5, sans bom.json
+Hermeto bundler hors : code 1 ;  ERROR ValidationError: 1 validation error for PathDependency\n  Value error, PATH dependencies should be within the package root [type=value_error, in
+OK closure bundler lien : refusé (path outside the sources: './lib')
+OK façade bundler lien : code 5, sans bom.json
+Hermeto bundler lien : code 1 ;  ERROR ValidationError: 1 validation error for PathDependency\n  Value error, PATH dependencies should be within the package root [type=value_error, in
+OK closure bundler absolu : refusé (plain relative form: '~/.cache/supply-chain-argo-l3/remplacant-go/reje)
+OK façade bundler absolu : code 5, sans bom.json
+Hermeto bundler absolu : code 1 ;  ERROR ValidationError: 1 validation error for PathDependency\n  Value error, PATH dependencies should be within the package root [type=value_error, in
+OK closure bundler vide : refusé (plain relative form: '')
+OK façade bundler vide : code 5, sans bom.json
+Hermeto bundler vide : code 0 ; bom.json écrit 
+OK closure npm dedans : admis (code 0)
+Hermeto npm dedans : code 0 ; bom.json écrit 
+OK closure npm hors : refusé (path outside the sources: '../hors')
+Hermeto npm hors : code 3 ;  ERROR PathOutsideRoot: Path ../hors/~/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261208T133820Z/local-racine/npm-hors/source/tmp44rg37
+OK closure pnpm dedans : admis (code 0)
+OK closure pnpm hors : refusé (path outside the sources: '../hors/package.json')
+OK closure yarn1 dedans : admis (code 0)
+OK closure yarn1 hors : refusé (path outside the sources: '../hors/package.json')
+INFO version : codes 0 1 ; bom.json non
+INFO path : codes 0 0 ; bom.json oui
+OK path-dev : entrée local avec dev, fetch code 0, composant x de portée excluded (supply-chain:dev, supply-chain:internal)
+INFO git : codes 0 2 ; bom.json oui
+INFO git-sans-ref : codes 0 2 ; bom.json oui
+OK hg : refusé par le lecteur (unexpected form), fetch code 1, sans bom.json
+OK vide : refusé par le lecteur (unexpected form), fetch code 1, sans bom.json
+OK markers : refusé par le lecteur (unexpected form), fetch code 1, sans bom.json
+OK index : refusé par le lecteur (unexpected form), fetch code 1, sans bom.json
+OK file-et-path : refusé par le lecteur (unexpected form), fetch code 1, sans bom.json
+OK file-double : refusé par le lecteur (several digests), fetch code 1, sans bom.json
+OK file-https : entrée url, refusée au fetch (URL outside the reviewed list), non interne
+OK file-https-nu : entrée url, refusée au fetch (no digest in the lockfile), non interne
+INFO file-http : read 0 (url http://example.org/paquets/x-1.0.tar.gz) ; fetch 2 ; bom.json oui (non interne) ; REFUSED pkg:pypi/x?download_url=http://example.org/paquets/x-1.0.tar.gz URL outside the reviewed list: http://example.org/paquets/x-1.0.tar.gz
+OK file-relatif : entrée file, admise (code 0), non interne
+OK file-relatif-faux : entrée file, refusée au fetch (digest mismatch), sans bom.json
+OK file-fileurl : entrée file, refusée au fetch (plain relative form), sans bom.json
+OK file-pypi : code 0, pip/cfgv-3.5.0.tar.gz de sha256 d5b10343… téléchargé, non interne
+OK file-pypi-faux : refusé au fetch (digest mismatch), aucun fichier pip/
+pipfile : lib source local url 'lib' props ['dev']
+pipfile : r source registry url None props ['dev']
+composer : t/lib source local url 'lib' props ['dev']
+composer : t/r source git url None props ['dev']
+poetry-directory : lib source local url 'lib' props ['dev']
+poetry-directory : r source registry url None props ['dev']
+poetry-file : lib source file url 'lib-1.0.tar.gz' props ['dev']
+poetry-file : r source registry url None props ['dev']
+npm : p source local url '.' props []
+npm : lib source local url 'lib' props ['dev']
+npm : r source registry url 'https://registry.npmjs.org/r/-/r-1.0.0.tgz' props ['dev']
+pnpm : p source local url '.' props []
+pnpm : lib source local url 'lib' props ['dev']
+pnpm : r source registry url None props ['dev']
+yarn1 : p source local url '.' props []
+yarn1 : lib source local url 'lib' props ['dev']
+yarn1 : r source registry url 'https://registry.yarnpkg.com/r/-/r-1.0.0.tgz' props ['dev']
+seul pipfile : fetch code 0 ; CycloneDX pkg:pypi/lib propriétés ['supply-chain:dev', 'supply-chain:internal'] portée 'excluded'
+seul pipfile : SPDX lib commentaire 'supply-chain:dev=true\nsupply-chain:internal=true\nscope=excluded'
+seul composer : fetch code 0 ; CycloneDX pkg:composer/t/lib@1.0 propriétés ['supply-chain:dev', 'supply-chain:internal'] portée 'excluded'
+seul composer : SPDX t/lib commentaire 'supply-chain:dev=true\nsupply-chain:internal=true\nscope=excluded'
+seul composer-meta : fetch code 0 ; CycloneDX pkg:composer/t/lib@1.0 propriétés ['supply-chain:dev', 'supply-chain:internal'] portée 'excluded'
+seul composer-meta : SPDX t/lib commentaire 'supply-chain:dev=true\nsupply-chain:internal=true\nscope=excluded'
+seul poetry-directory : fetch code 0 ; CycloneDX pkg:pypi/lib@1.0 propriétés ['supply-chain:dev', 'supply-chain:internal'] portée 'excluded'
+seul poetry-directory : SPDX lib commentaire 'supply-chain:dev=true\nsupply-chain:internal=true\nscope=excluded'
+seul poetry-file : fetch code 0 ; CycloneDX pkg:pypi/lib@1.0 propriétés ['supply-chain:dev', 'supply-chain:to-complete'] portée 'excluded'
+seul poetry-file : SPDX lib commentaire 'supply-chain:dev=true\nsupply-chain:to-complete=no digest in the lockfile\nscope=excluded'
+npm : code 0
+  (racine) {}
+  devlib {'dev': True}
+  node_modules/devlib {'link': True, 'resolved': 'devlib'}
+  node_modules/prodlib {'link': True, 'resolved': 'prodlib'}
+  prodlib {}
+  p source local url '.' props []
+  devlib source local url 'devlib' props ['dev']
+  prodlib source local url 'prodlib' props []
+npm espaces de travail (b en devDependencies de a) : code 0
+  (racine) {}
+  node_modules/a {'link': True, 'resolved': 'packages/a'}
+  node_modules/b {'link': True, 'resolved': 'packages/b'}
+  packages/a {}
+  packages/b {}
+  p source local url '.' props []
+  a source local url 'packages/a' props []
+  b source local url 'packages/b' props []
+pnpm : code 0 ; 
+  p source local url '.' props []
+  devlib source local url 'devlib' props ['dev']
+  prodlib source local url 'prodlib' props []
+yarn 4 : code 0 ; 
+  devfile source local url 'devfile' props ['dev']
+  devlib source local url 'devlib' props ['dev']
+  p source local url '.' props []
+  prodlib source local url 'prodlib' props []
+yarn 4 espaces de travail (b en devDependencies de a) : code 0 ; 
+  a source local url 'packages/a' props []
+  b source local url 'packages/b' props []
+  p source local url '.' props []
+facade npm : code 0 
+   devlib portée excluded [('cdx:npm:package:development', 'true'), ('hermeto:found_by', 'hermeto'), ('supply-chain:internal', 'true')]
+   p portée None [('hermeto:found_by', 'hermeto'), ('supply-chain:internal', 'true')]
+   prodlib portée None [('hermeto:found_by', 'hermeto'), ('supply-chain:internal', 'true')]
+hermeto npm : code 0 
+   devlib portée None [('cdx:npm:package:development', 'true'), ('hermeto:found_by', 'hermeto')]
+   p portée None [('hermeto:found_by', 'hermeto')]
+   prodlib portée None [('hermeto:found_by', 'hermeto')]
+facade pnpm : code 8 ERROR pnpm: entries outside the npm registry (tarball, git, directory) are not served by closure
+hermeto pnpm : code 15 ERROR FetchError: Could not download https://registry.npmjs.org/devlib/-/devlib-file:devlib.tgz
+facade yarn4 : code 8 ERROR yarn: devfile@file:devfile#devfile::hash=b5633e&locator=p%40workspace%3A.: protocol file: is not served by closure (only npm:, workspa
+hermeto yarn4 : code 16 ERROR The command "yarn --version" failed
+== e2e
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   deps : deps/files/is-number-7.0.0.tgz 
+facade cyclonedx : code 0 
+facade spdx : code 0 
+   deps : deps/files/is-number-7.0.0.tgz deps/generic/is-number-7.0.0.tgz 
+hermeto cyclonedx : code 0 
+hermeto spdx : code 0 
+   deps : deps/generic/is-number-7.0.0.tgz 
+== maven
+closure : code 0 ; 2 files, 2322038 bytes, 2 components, 0 edges, 0 refused
+   deps : deps/maven/org/apache/ant/ant/1.10.14/ant-1.10.14.jar deps/maven/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar 
+facade cyclonedx : code 0 
+facade spdx : code 0 
+   deps : deps/generic/ant.jar deps/generic/ant-launcher.jar deps/maven/org/apache/ant/ant/1.10.14/ant-1.10.14.jar deps/maven/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar 
+hermeto cyclonedx : code 0 
+hermeto spdx : code 0 
+   deps : deps/generic/ant.jar deps/generic/ant-launcher.jar 
+== v2-nom
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   deps : deps/files/renomme-7.0.0.tgz 
+facade cyclonedx : code 0 
+facade spdx : code 0 
+   deps : deps/files/renomme-7.0.0.tgz deps/generic/renomme-7.0.0.tgz 
+hermeto cyclonedx : code 0 
+hermeto spdx : code 0 
+   deps : deps/generic/renomme-7.0.0.tgz 
+== champ
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   deps : deps/files/is-number-7.0.0.tgz 
+facade cyclonedx : code 0 
+facade spdx : code 0 
+   deps : deps/files/is-number-7.0.0.tgz deps/generic/is-number-7.0.0.tgz 
+hermeto cyclonedx : code 14 /artifacts.lock.yaml' format is not valid: '('2.0', 'artifacts', 0, 'function-after[set_filename(), LockfileArtifactUrlV2]', 'version'): Extra inputs are not permitted'
+hermeto spdx : code 14 /artifacts.lock.yaml' format is not valid: '('2.0', 'artifacts', 0, 'function-after[set_filename(), LockfileArtifactUrlV2]', 'version'): Extra inputs are not permitted'
+== autre-nom
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   deps : deps/files/is-number-7.0.0.tgz 
+facade cyclonedx : code 0 
+facade spdx : code 0 
+   deps : deps/files/is-number-7.0.0.tgz deps/generic/is-number-7.0.0.tgz 
+hermeto cyclonedx : code 0 
+hermeto spdx : code 0 
+   deps : deps/generic/is-number-7.0.0.tgz 
+== classifier
+closure : code 0 ; 2 files, 4312815 bytes, 2 components, 0 edges, 0 refused
+   deps : deps/maven/org/apache/ant/ant/1.10.14/ant-1.10.14.jar deps/maven/org/apache/ant/ant/1.10.14/ant-1.10.14-sources.jar 
+facade cyclonedx : code 0 
+facade spdx : code 0 
+   deps : deps/generic/ant.jar deps/generic/ant-sources.jar deps/maven/org/apache/ant/ant/1.10.14/ant-1.10.14.jar deps/maven/org/apache/ant/ant/1.10.14/ant-1.10.14-sources.jar 
+hermeto cyclonedx : code 0 
+hermeto spdx : code 0 
+   deps : deps/generic/ant.jar deps/generic/ant-sources.jar 
+== faute
+closure : code 1 ; REFUSED: artifacts.lock.yaml: missing or unreadable artifacts list
+facade cyclonedx : code 5 Error: artifacts.lock.yaml: missing or unreadable artifacts list
+facade spdx : code 5 Error: artifacts.lock.yaml: missing or unreadable artifacts list
+hermeto cyclonedx : code 14 /artifacts.lock.yaml' format is not valid: '('1.0', 'artifacts'): Field required'
+hermeto spdx : code 14 /artifacts.lock.yaml' format is not valid: '('1.0', 'artifacts'): Field required'
+== sources
+closure : code 0 ; 1 files, 2009648 bytes, 1 components, 0 edges, 0 refused
+   deps : deps/maven/org/apache/ant/ant/1.10.14/ant-1.10.14-sources.jar 
+facade cyclonedx : code 0 
+facade spdx : code 0 
+   deps : deps/generic/ant-sources.jar deps/maven/org/apache/ant/ant/1.10.14/ant-1.10.14-sources.jar 
+hermeto cyclonedx : code 0 
+hermeto spdx : code 0 
+   deps : deps/generic/ant-sources.jar 
+== sous-dossier
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   deps : deps/files/outils/is-number.tgz 
+facade cyclonedx : code 0 
+facade spdx : code 0 
+   deps : deps/files/outils/is-number.tgz deps/generic/outils/is-number.tgz 
+hermeto cyclonedx : code 0 
+hermeto spdx : code 0 
+   deps : deps/generic/outils/is-number.tgz 
+== doublon
+closure : code 0 ; 2 files, 2306897 bytes, 2 components, 0 edges, 0 refused
+   deps : deps/files/x.bin deps/maven/org/apache/ant/ant/1.10.14/ant-1.10.14.jar 
+facade cyclonedx : code 5 Error: generic: file name given twice or empty: x.bin
+facade spdx : code 5 Error: generic: file name given twice or empty: x.bin
+hermeto cyclonedx : code 14 /artifacts.lock.yaml' format is not valid: '('1.0',): Value error, Duplicate filenames: ['~/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261208T133820Z/generic-sbom/out-doublon-hermeto-c
+hermeto spdx : code 14 /artifacts.lock.yaml' format is not valid: '('1.0',): Value error, Duplicate filenames: ['~/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261208T133820Z/generic-sbom/out-doublon-hermeto-s
+== doublon-url
+closure : code 2 ; 0 files, 0 bytes, 2 components, 0 edges, 2 refused
+facade cyclonedx : code 5 Error: generic: file name given twice or empty: x.bin
+facade spdx : code 5 Error: generic: file name given twice or empty: x.bin
+hermeto cyclonedx : code 14 /artifacts.lock.yaml' format is not valid: '('1.0',): Value error, Duplicate filenames: ['~/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261208T133820Z/generic-sbom/out-doublon-url-herme
+hermeto spdx : code 14 /artifacts.lock.yaml' format is not valid: '('1.0',): Value error, Duplicate filenames: ['~/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261208T133820Z/generic-sbom/out-doublon-url-herme
+== maven-hors
+closure : code 0 ; 2 files, 2322038 bytes, 2 components, 0 edges, 0 refused
+   deps : deps/maven/org/apache/ant/ant/1.10.14/ant-1.10.14.jar deps/maven/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar 
+facade cyclonedx : code 5 Error: generic: file name outside deps/generic: ../ant.jar
+facade spdx : code 5 Error: generic: file name outside deps/generic: ../ant.jar
+hermeto cyclonedx : code 3 Error: PathOutsideRoot: Path ../ant.jar/~/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261208T133820Z/generic-sbom/out-maven-hors-hermeto-cyclonedx/deps/generic outside ~/.cache
+hermeto spdx : code 3 Error: PathOutsideRoot: Path ../ant.jar/~/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261208T133820Z/generic-sbom/out-maven-hors-hermeto-spdx/deps/generic outside ~/.cache/supp
+== version-etendue
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   deps : deps/files/is-number-7.0.0.tgz 
+   oracle : refus : artifacts.lock.yaml de version non prévue
+facade cyclonedx : code 0 
+facade spdx : code 0 
+   deps : deps/files/is-number-7.0.0.tgz deps/generic/is-number-7.0.0.tgz 
+hermeto cyclonedx : code 14 /artifacts.lock.yaml' format is not valid: Input tag 'closure-1.0' found using _get_lockfile_version() does not match any of the expected tags: '1.0', '2.0'
+hermeto spdx : code 14 /artifacts.lock.yaml' format is not valid: Input tag 'closure-1.0' found using _get_lockfile_version() does not match any of the expected tags: '1.0', '2.0'
+lodash : curl code 0
+zlib : curl code 0
+sha256 lodash d2aa8c6afc3c8591765785a37d1c5acae482a8eb3ab9729ed28922692454f2e2 ; zlib 629380c90a77b964d896ed37163f5c3a34f6e6d897311f1df2a7016355c45eff
+== closure fetch natif
+closure : code 0 ; 2 files, 961172 bytes, 2 components, 0 edges, 0 refused
+   CDX {"cpe": "cpe:2.3:a:zlib:zlib:1.2.11:*:*:*:*:*:*:*", "hashes": [{"alg": "SHA-256", "content": "629380c90a77b964d896ed37163f5c3a34f6e6d897311f1df2a7016355c45eff"}], "licenses": [{"expression": "Zlib"}], "name": "zlib", "properties": [{"name": "supply-chain:build", "value": "true"}, {"name": "supply-chain:declared-identity", "value": "true"}], "purl": "pkg:generic/zlib@1.2.11", "scope": "excluded", "type": "library", "version": "1.2.11"}
+   CDX {"hashes": [{"alg": "SHA-256", "content": "d2aa8c6afc3c8591765785a37d1c5acae482a8eb3ab9729ed28922692454f2e2"}], "licenses": [{"expression": "MIT"}], "name": "lodash", "properties": [{"name": "supply-chain:declared-identity", "value": "true"}], "purl": "pkg:npm/lodash@4.17.20", "type": "library", "version": "4.17.20"}
+   SPDX {"comment": "supply-chain:build=true\nsupply-chain:declared-identity=true\nscope=excluded", "externalRefs": [{"referenceCategory": "PACKAGE-MANAGER", "referenceLocator": "pkg:generic/zlib@1.2.11", "referenceType": "purl"}, {"referenceCategory": "SECURITY", "referenceLocator": "cpe:2.3:a:zlib:zlib:1.2.11:*:*:*:*:*:*:*", "referenceType": "cpe23Type"}], "licenseDeclared": "Zlib", "name": "zlib", "versionInfo": "1.2.11"}
+   SPDX {"comment": "supply-chain:declared-identity=true", "externalRefs": [{"referenceCategory": "PACKAGE-MANAGER", "referenceLocator": "pkg:npm/lodash@4.17.20", "referenceType": "purl"}], "licenseDeclared": "MIT", "name": "lodash", "versionInfo": "4.17.20"}
+bilan : 1 documents sans faute sur 1
+CycloneDX 1.6 : code 0 (BOM validated successfully.)
+facade cyclonedx : code 0 
+facade spdx : code 0 
+   deps : deps/files/lodash-4.17.20.tgz deps/files/v1.2.11.tar.gz deps/generic/lodash-4.17.20.tgz deps/generic/v1.2.11.tar.gz 
+   CDX {"cpe": "cpe:2.3:a:zlib:zlib:1.2.11:*:*:*:*:*:*:*", "hashes": [{"alg": "SHA-256", "content": "629380c90a77b964d896ed37163f5c3a34f6e6d897311f1df2a7016355c45eff"}], "licenses": [{"expression": "Zlib"}], "name": "zlib", "properties": [{"name": "hermeto:found_by", "value": "hermeto"}, {"name": "supply-chain:build", "value": "true"}, {"name": "supply-chain:declared-identity", "value": "true"}], "purl": "pkg:generic/zlib@1.2.11", "scope": "excluded", "type": "library", "version": "1.2.11"}
+   CDX {"hashes": [{"alg": "SHA-256", "content": "d2aa8c6afc3c8591765785a37d1c5acae482a8eb3ab9729ed28922692454f2e2"}], "licenses": [{"expression": "MIT"}], "name": "lodash", "properties": [{"name": "hermeto:found_by", "value": "hermeto"}, {"name": "supply-chain:declared-identity", "value": "true"}], "purl": "pkg:npm/lodash@4.17.20", "type": "library", "version": "4.17.20"}
+   SPDX {"externalRefs": [{"referenceCategory": "PACKAGE-MANAGER", "referenceLocator": "pkg:generic/zlib@1.2.11", "referenceType": "purl"}, {"referenceCategory": "SECURITY", "referenceLocator": "cpe:2.3:a:zlib:zlib:1.2.11:*:*:*:*:*:*:*", "referenceType": "cpe23Type"}], "licenseDeclared": "Zlib", "name": "zlib", "versionInfo": "1.2.11"}
+   SPDX {"externalRefs": [{"referenceCategory": "PACKAGE-MANAGER", "referenceLocator": "pkg:npm/lodash@4.17.20", "referenceType": "purl"}], "licenseDeclared": "MIT", "name": "lodash", "versionInfo": "4.17.20"}
+hermeto cyclonedx : code 14 /artifacts.lock.yaml' format is not valid: Input tag 'closure-1.0' found using _get_lockfile_version() does not match any of the expected tags: '1.0', '2.0'
+hermeto spdx : code 14 /artifacts.lock.yaml' format is not valid: Input tag 'closure-1.0' found using _get_lockfile_version() does not match any of the expected tags: '1.0', '2.0'
+== même PURL déclaré par les deux fichiers (pkg:generic/x@1.0)
+closure : code 0 ; 2 files, 961172 bytes, 2 components, 0 edges, 0 refused
+   CDX pkg:generic/x@1.0?file_name=lodash-4.17.20.tgz 1.0 ['d2aa8c6afc3c']
+   CDX pkg:generic/x@1.0?file_name=v1.2.11.tar.gz 1.0 ['629380c90a77']
+facade : code 0 ; deps : deps/generic/lodash-4.17.20.tgz deps/generic/v1.2.11.tar.gz 
+== closure read, verrous fautifs (refus attendu) puis version 1.0 sans le champ (lecture attendue)
+cle-inconnue : closure-1.0 : refus : artifact: unexpected key 'flavour' (closure-1.0) ; 1.0 sans le champ : lu : 1 entrées ; 1.0 avec le champ : lu : 1 entrées
+auth : closure-1.0 : refus : artifact: unexpected key 'auth' (closure-1.0) ; 1.0 sans le champ : lu : 1 entrées ; 1.0 avec le champ : lu : 1 entrées
+purl-illisible : closure-1.0 : refus : lodash-4.17.20.tgz: unreadable purl: 'npm/x@1.0' ; 1.0 sans le champ : lu : 1 entrées ; 1.0 avec le champ : refus : lodash-4.17.20.tgz: purl is read only in a closure-1.0 lockfile (metadata.version)
+purl-sans-version : closure-1.0 : refus : lodash-4.17.20.tgz: purl without a version: 'pkg:npm/x' ; 1.0 sans le champ : lu : 1 entrées ; 1.0 avec le champ : refus : lodash-4.17.20.tgz: purl is read only in a closure-1.0 lockfile (metadata.version)
+purl-sur-maven : closure-1.0 : refus : maven artifact: unexpected key 'purl' (closure-1.0) ; 1.0 sans le champ : lu : 1 entrées ; 1.0 avec le champ : refus : org.example/x: purl is read only in a closure-1.0 lockfile (metadata.version)
+cle-sous-attributes : closure-1.0 : refus : attributes: unexpected key 'flavour' (closure-1.0) ; 1.0 sans le champ : lu : 1 entrées ; 1.0 avec le champ : lu : 1 entrées
+cpe-mal-forme : closure-1.0 : refus : lodash-4.17.20.tgz: not a CPE 2.3 formatted string: 'cpe:/a:x:x:1.0' ; 1.0 sans le champ : lu : 1 entrées ; 1.0 avec le champ : refus : lodash-4.17.20.tgz: cpe is read only in a closure-1.0 lockfile (metadata.version)
+licence-hors-spdx : closure-1.0 : refus : lodash-4.17.20.tgz: license is not an SPDX expression: 'GPLv2+' ; 1.0 sans le champ : lu : 1 entrées ; 1.0 avec le champ : refus : lodash-4.17.20.tgz: license is read only in a closure-1.0 lockfile (metadata.version)
+portee-inconnue : closure-1.0 : refus : lodash-4.17.20.tgz: unexpected scope: 'test' (dev or build) ; 1.0 sans le champ : lu : 1 entrées ; 1.0 avec le champ : refus : lodash-4.17.20.tgz: scope is read only in a closure-1.0 lockfile (metadata.version)
+cle-sous-metadata : [ {  "type": "generic",  "path": ".",  "kind": "refusal",  "refusal": "metadata: unexpected key 'x' (closure-1.0)" }]
+artifacts-absente : [ {  "type": "generic",  "path": ".",  "kind": "refusal",  "refusal": "artifacts.lock.yaml: missing or unreadable artifacts list" }]
+liste-vide : [ {  "type": "generic",  "path": ".",  "entries": [],  "edges": [] }]
+== doublon-url
+closure : 1 sortie(s) distincte(s) sur 4 passages
+   4 {"bom": "5d9e07890478", "code": "2", "deps": [], "fichiers": [], "refus": [{"purl": "pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz", "reason": "path shared by different artifacts of artifacts.lock.yaml: files/x.bin"}, {"purl": "pkg:generic/x.bin?download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar", "reason": "path shared by different artifacts of artifacts.lock.yaml: files/x.bin"}]}
+oracle : 2 sortie(s) distincte(s) sur 4 passages
+   2 {"bom": "034ce12fc2b8", "code": "2", "deps": [["deps/fichiers/x.bin", "f0909725a7a2"]], "fichiers": [["fichiers/x.bin", "https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar", ["pkg:generic/x.bin?download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar"]]], "refus": [{"purl": "pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz", "raison": "deux contenus pour fichiers/x.bin"}]}
+   2 {"bom": "4911f64617b8", "code": "2", "deps": [["deps/fichiers/x.bin", "7b75c1057198"]], "fichiers": [["fichiers/x.bin", "https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz", ["pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz"]]], "refus": [{"purl": "pkg:generic/x.bin?download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar", "raison": "deux contenus pour fichiers/x.bin"}]}
+== meme-contenu
+closure : 1 sortie(s) distincte(s) sur 4 passages
+   4 {"bom": "3d64f49b5c36", "code": "2", "deps": [], "fichiers": [], "refus": [{"purl": "pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz", "reason": "path shared by different artifacts of artifacts.lock.yaml: files/x.bin"}, {"purl": "pkg:generic/x.bin?download_url=https://registry.yarnpkg.com/is-number/-/is-number-7.0.0.tgz", "reason": "path shared by different artifacts of artifacts.lock.yaml: files/x.bin"}]}
+oracle : 1 sortie(s) distincte(s) sur 4 passages
+   4 {"bom": "4ac57a8e9310", "code": "0", "deps": [["deps/fichiers/x.bin", "7b75c1057198"]], "fichiers": [["fichiers/x.bin", "https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz", ["pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz", "pkg:generic/x.bin?download_url=https://registry.yarnpkg.com/is-number/-/is-number-7.0.0.tgz"]]], "refus": []}
+== doublon
+closure : 1 sortie(s) distincte(s) sur 4 passages
+   4 {"bom": "5787e7d9386a", "code": "0", "deps": [["deps/files/x.bin", "7b75c1057198"]], "fichiers": [["files/x.bin", "https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz", ["pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz"]]], "refus": []}
+oracle : 1 sortie(s) distincte(s) sur 4 passages
+   4 {"bom": "34807dd54444", "code": "0", "deps": [["deps/fichiers/x.bin", "7b75c1057198"]], "fichiers": [["fichiers/x.bin", "https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz", ["pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz"]]], "refus": []}
+== seul
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/outils/sous/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/outils/sous/x.bin:3730 deps/generic/outils/sous/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/outils/sous/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== deux-contenus
+closure : code 0 ; 2 files, 22601 bytes, 2 components, 0 edges, 0 refused
+   fichier files/a/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   fichier files/b/x.bin f0909725a7a2 pkg:generic/x.bin?download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+facade : code 0 
+   deps : deps/files/a/x.bin:3730 deps/files/b/x.bin:18871 deps/generic/a/x.bin:3730 deps/generic/b/x.bin:18871 
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   composant x.bin pkg:generic/x.bin?download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+hermeto : code 0 
+   deps : deps/generic/a/x.bin:3730 deps/generic/b/x.bin:18871 
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   composant x.bin pkg:generic/x.bin?checksum=sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5&download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+== meme-contenu
+closure : code 0 ; 2 files, 7460 bytes, 2 components, 0 edges, 0 refused
+   fichier files/a/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   fichier files/b/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.yarnpkg.com/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/a/x.bin:3730 deps/files/b/x.bin:3730 deps/generic/a/x.bin:3730 deps/generic/b/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.yarnpkg.com/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/a/x.bin:3730 deps/generic/b/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.yarnpkg.com/is-number/-/is-number-7.0.0.tgz
+== meme-url
+closure : code 2 ; 0 files, 0 bytes, 1 components, 0 edges, 1 refused
+   refus address shared by different artifacts of artifacts.lock.yaml: https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 5 2026-12-08 14:37:29 ERROR generic: download address given twice: https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 14 /artifacts.lock.yaml' format is not valid: '('1.0',): Value error, Duplicate download_urls: ['https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz']\n'
+== plat-et-sous
+closure : code 0 ; 2 files, 22601 bytes, 2 components, 0 edges, 0 refused
+   fichier files/a/x.bin f0909725a7a2 pkg:generic/x.bin?download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+   fichier files/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/a/x.bin:18871 deps/files/x.bin:3730 deps/generic/a/x.bin:18871 deps/generic/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   composant x.bin pkg:generic/x.bin?download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+hermeto : code 0 
+   deps : deps/generic/a/x.bin:18871 deps/generic/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   composant x.bin pkg:generic/x.bin?checksum=sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5&download_url=https://repo1.maven.org/maven2/org/apache/ant/ant-launcher/1.10.14/ant-launcher-1.10.14.jar
+== fichier-dossier
+closure : code 2 ; 0 files, 0 bytes, 2 components, 0 edges, 2 refused
+   refus path is both a file and a directory in artifacts.lock.yaml: files/a
+   refus path is both a file and a directory in artifacts.lock.yaml: files/a
+facade : code 5 2026-12-08 14:37:30 ERROR generic: file name is also a directory: a
+hermeto : code 15 2026-12-08 15:37:30,905 ERROR FetchError: Could not download https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+   deps : deps/generic/a/x.bin:18871 
+== points
+closure : code 2 ; 0 files, 0 bytes, 2 components, 0 edges, 2 refused
+   refus path shared by different artifacts of artifacts.lock.yaml: files/a/x.bin
+   refus path shared by different artifacts of artifacts.lock.yaml: files/a/x.bin
+facade : code 5 2026-12-08 14:37:31 ERROR generic: file name given twice or empty: a/x.bin
+hermeto : code 14 /artifacts.lock.yaml' format is not valid: '('1.0',): Value error, Duplicate filenames: ['~/.cache/supply-chain-argo-l3/remplacant-go/rejeu-20261208T133820Z/c14-sous-dossiers/out-points-herme
+== double-barre
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/a/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/a/x.bin:3730 deps/generic/a/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/a/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== point
+closure : code 1 ; REFUSED: entry without a name or with an unreadable version: generic '' None
+facade : code 5 2026-12-08 14:37:32 ERROR entry without a name or with an unreadable version: generic '' None
+hermeto : code 0 
+   deps : deps/generic:3730 
+   composant generic pkg:generic/generic?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== espace-dossier
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/a b/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/a b/x.bin:3730 deps/generic/a b/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/a b/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== espace-nom
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/x b.bin 7b75c1057198 pkg:generic/x%20b.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/x b.bin:3730 deps/generic/x b.bin:3730 
+   composant x b.bin pkg:generic/x%20b.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/x b.bin:3730 
+   composant x b.bin pkg:generic/x%20b.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== egal-dossier
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/a=b/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/a=b/x.bin:3730 deps/generic/a=b/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/a=b/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== accent-dossier
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/é/x.bin 7b75c1057198 pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/é/x.bin:3730 deps/generic/é/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/é/x.bin:3730 
+   composant x.bin pkg:generic/x.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== parenthese-nom
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/x(1).bin 7b75c1057198 pkg:generic/x%281%29.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+facade : code 0 
+   deps : deps/files/x(1).bin:3730 deps/generic/x(1).bin:3730 
+   composant x(1).bin pkg:generic/x%281%29.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+hermeto : code 0 
+   deps : deps/generic/x(1).bin:3730 
+   composant x(1).bin pkg:generic/x%281%29.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== tab-nom
+closure : code 2 ; 0 files, 0 bytes, 1 components, 0 edges, 1 refused
+   refus unexpected file name: 'files/x\tb.bin'
+facade : code 5 2026-12-08 14:37:36 ERROR refused pkg:generic/x%09b.bin?download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz: unexpected file name: 'files/x\tb.bin'
+hermeto : code 0 
+   deps : deps/generic/x	b.bin:3730 
+   composant x	b.bin pkg:generic/x%09b.bin?checksum=sha256:7b75c1057198cf97696909a9bee176c9c5e9bcb5b03bf3ecef2f484defadd51e&download_url=https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz
+== defaut : {"type": "generic", "lockfile": "artifacts.lock.yaml"}
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/a.tgz
+facade : code 0 
+   deps : deps/files/a.tgz:3730 deps/generic/a.tgz:3730 
+hermeto : code 0 
+   deps : deps/generic/a.tgz:3730 
+== autre-nom : {"type": "generic", "lockfile": "outils.lock.yaml"}
+closure : code 0 ; 1 files, 18871 bytes, 1 components, 0 edges, 0 refused
+   fichier files/b.jar
+facade : code 0 
+   deps : deps/files/b.jar:18871 deps/generic/b.jar:18871 
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== silencieux : {"type": "generic", "lockfile": "outils.lock.yaml"}
+closure : code 0 ; 1 files, 18871 bytes, 1 components, 0 edges, 0 refused
+   fichier files/b.jar
+facade : code 0 
+   deps : deps/files/b.jar:18871 deps/generic/b.jar:18871 
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== point : {"type": "generic", "lockfile": "./outils.lock.yaml"}
+closure : code 0 ; 1 files, 18871 bytes, 1 components, 0 edges, 0 refused
+   fichier files/b.jar
+facade : code 0 
+   deps : deps/files/b.jar:18871 deps/generic/b.jar:18871 
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== sous-dossier : {"type": "generic", "lockfile": "lock/outils.lock.yaml"}
+closure : code 0 ; 1 files, 18871 bytes, 1 components, 0 edges, 0 refused
+   fichier files/b.jar
+facade : code 0 
+   deps : deps/files/b.jar:18871 deps/generic/b.jar:18871 
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== chemin-paquet : {"type": "generic", "path": "sous", "lockfile": "outils.lock.yaml"}
+closure : code 0 ; 1 files, 18871 bytes, 1 components, 0 edges, 0 refused
+   fichier files/b.jar
+facade : code 0 
+   deps : deps/files/b.jar:18871 deps/generic/b.jar:18871 
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== remonte : {"type": "generic", "path": "sous", "lockfile": "../outils.lock.yaml"}
+closure : code 1 ; REFUSED: lockfile outside its package directory: '../outils.lock.yaml'
+facade : code 4 ERROR input: generic: lockfile outside its package directory: '../outils.lock.yaml'
+hermeto : code 5 ERROR PackageRejected: Supplied generic lockfile path '../outils.lock.yaml' must be inside the package path 'sous'.
+== hors-racine : {"type": "generic", "lockfile": "../dehors.lock.yaml"}
+closure : code 1 ; REFUSED: lockfile outside its package directory: '../dehors.lock.yaml'
+facade : code 4 ERROR input: generic: lockfile outside its package directory: '../dehors.lock.yaml'
+hermeto : code 3 
+== lien-dedans : {"type": "generic", "lockfile": "lien.lock.yaml"}
+closure : code 0 ; 1 files, 18871 bytes, 1 components, 0 edges, 0 refused
+   fichier files/b.jar
+facade : code 0 
+   deps : deps/files/b.jar:18871 deps/generic/b.jar:18871 
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== lien-dehors : {"type": "generic", "lockfile": "lien.lock.yaml"}
+closure : code 1 ; REFUSED: lockfile outside its package directory: 'lien.lock.yaml'
+facade : code 5 ERROR lockfile outside its package directory: 'lien.lock.yaml'
+hermeto : code 3 
+== lien-remonte : {"type": "generic", "path": "sous", "lockfile": "lien.lock.yaml"}
+closure : code 1 ; REFUSED: lockfile outside its package directory: 'lien.lock.yaml'
+facade : code 5 ERROR lockfile outside its package directory: 'lien.lock.yaml'
+hermeto : code 5 ERROR PackageRejected: Supplied generic lockfile path 'lien.lock.yaml' must be inside the package path 'sous'.
+== nul : {"type": "generic", "lockfile": null}
+closure : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+   fichier files/a.tgz
+facade : code 0 
+   deps : deps/files/a.tgz:3730 deps/generic/a.tgz:3730 
+hermeto : code 0 
+   deps : deps/generic/a.tgz:3730 
+== absolu-dedans : {"type": "generic", "lockfile": "<W>/absolu-dedans/outils.lock.yaml"}
+closure : code 1 ; REFUSED: lockfile not in a plain relative form: '<W>/absolu-dedans/outils.lock.yaml'
+facade : code 4 ERROR input: generic: lockfile not in a plain relative form: '<W>/absolu-dedans/outils.lock.yaml'
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== absolu-dehors : {"type": "generic", "lockfile": "<W>/dehors.lock.yaml"}
+closure : code 1 ; REFUSED: lockfile not in a plain relative form: '<W>/dehors.lock.yaml'
+facade : code 4 ERROR input: generic: lockfile not in a plain relative form: '<W>/dehors.lock.yaml'
+hermeto : code 0 
+   deps : deps/generic/b.jar:18871 
+== absent : {"type": "generic", "lockfile": "rien.lock.yaml"}
+closure : code 1 ; REFUSED: missing file: rien.lock.yaml
+facade : code 5 ERROR missing file: rien.lock.yaml
+hermeto : code 13 /rien.lock.yaml
+== dossier : {"type": "generic", "lockfile": "lock"}
+closure : code 1 ; REFUSED: lockfile is not a regular file: 'lock'
+facade : code 5 ERROR lockfile is not a regular file: 'lock'
+hermeto : code 1 /lock'
+== vide : {"type": "generic", "lockfile": ""}
+closure : code 1 ; REFUSED: package: lockfile must be a non-empty relative path
+facade : code 4 ERROR input: generic: lockfile must be a non-empty relative path
+hermeto : code 1 
+== non-chaine : {"type": "generic", "lockfile": 3}
+closure : code 1 ; REFUSED: package: lockfile must be a non-empty relative path
+facade : code 4 ERROR input: generic: lockfile must be a non-empty relative path
+hermeto : code 4 ERROR InvalidInput: 1 validation error for user input\npackages -> 0 -> generic -> lockfile\n  Input is not a valid path for <class 'pathlib._local.Path'>
+== deux-paquets : {"type": "generic", "lockfile": "a.lock.yaml"}, {"type": "generic", "lockfile": "b.lock.yaml"}
+closure : code 0 ; 2 files, 22601 bytes, 2 components, 0 edges, 0 refused
+   fichier files/a.tgz
+   fichier files/b.jar
+facade : code 4 ERROR input: generic at . given twice with different options
+hermeto : code 4 ERROR InvalidInput: 1 validation error for user input\npackages\n  Value error, conflict by ('generic', PosixPath('.')): type='generic' path=PosixPath('.') lockfile=PosixPath('a.lock.yaml') X type
+== facade spdx : code 0 
+   paquet ''  []
+   paquet 'org.apache.ant/ant-launcher' 1.10.14 ['Tool: closure:backend | hermeto:backend:generic']
+   paquet 'a' 1.0.0 ['Tool: closure:backend | hermeto:backend:npm']
+   paquet 'b' 1.0.0 ['Tool: closure:backend | hermeto:backend:pnpm']
+   paquet 'is-number' 7.0.0 ['Tool: closure:backend | hermeto:backend:pnpm']
+   paquet 'is-number' 7.0.0 ['Tool: closure:backend | hermeto:backend:npm']
+== facade cyclonedx : code 0 
+   clés ['bomFormat', 'annotations', 'components', 'metadata', 'specVersion', 'version', 'dependencies']
+   composant pkg:maven/org.apache.ant/ant-launcher@1.10.14
+   composant pkg:npm/a@1.0.0
+   composant pkg:npm/b@1.0.0
+   composant pkg:npm/is-number@7.0.0
+   composant pkg:npm/is-number@7.0.0?file_name=is-number-7.0.0.tgz
+   annotation hermeto:backend:generic {"component": {"type": "application", "name": "closure"}} <date> ['pkg:maven/org.apache.ant/ant-launcher@1.10.14']
+   annotation hermeto:backend:npm {"component": {"type": "application", "name": "closure"}} <date> ['pkg:npm/a@1.0.0', 'pkg:npm/is-number@7.0.0?file_name=is-number-7.0.0.tgz']
+   annotation hermeto:backend:pnpm {"component": {"type": "application", "name": "closure"}} <date> ['pkg:npm/b@1.0.0', 'pkg:npm/is-number@7.0.0']
+== hermeto spdx : code 0 
+   paquet ''  []
+   paquet 'a' 1.0.0 ['Tool: hermeto:backend | hermeto:backend:npm']
+   paquet 'ant-launcher' 1.10.14 ['Tool: hermeto:backend | hermeto:backend:generic']
+   paquet 'b' 1.0.0 ['Tool: hermeto:backend | hermeto:backend:pnpm']
+   paquet 'is-number' 7.0.0 ['Tool: hermeto:backend | hermeto:backend:npm', 'Tool: hermeto:backend | hermeto:backend:pnpm']
+== hermeto cyclonedx : code 0 
+   clés ['bomFormat', 'annotations', 'components', 'metadata', 'specVersion', 'version']
+   composant pkg:maven/org.apache.ant/ant-launcher@1.10.14?checksum=sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5&repository_url=https://repo1.maven.org/maven2&type=jar
+   composant pkg:npm/a@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%403e642541d26b80688118b01a3b699c4dc33c3fcd#a
+   composant pkg:npm/b@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%403e642541d26b80688118b01a3b699c4dc33c3fcd#b
+   composant pkg:npm/is-number@7.0.0
+   annotation hermeto:backend:generic {"organization": {"name": "red hat"}} <date> ['pkg:maven/org.apache.ant/ant-launcher@1.10.14?checksum=sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5&repository_url=https://repo1.maven.org/maven2&type=jar']
+   annotation hermeto:backend:npm {"organization": {"name": "red hat"}} <date> ['pkg:npm/a@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%403e642541d26b80688118b01a3b699c4dc33c3fcd#a', 'pkg:npm/is-number@7.0.0']
+   annotation hermeto:backend:pnpm {"organization": {"name": "red hat"}} <date> ['pkg:npm/b@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%403e642541d26b80688118b01a3b699c4dc33c3fcd#b', 'pkg:npm/is-number@7.0.0']
+== W1, W2 : façade et Hermeto 0.64.0
+-- sans : {"type": "yarn"} : Hermeto code 0, façade code 0 
+   = app 1.0.0  | Hermeto pkg:npm/app@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40<commit>#packages/app | façade pkg:npm/app@1.0.0
+   = is-number 6.0.0  | Hermeto pkg:npm/is-number@6.0.0 | façade pkg:npm/is-number@6.0.0
+   = is-number 7.0.0  | Hermeto pkg:npm/is-number@7.0.0 | façade pkg:npm/is-number@7.0.0
+   = is-odd 3.0.1  | Hermeto pkg:npm/is-odd@3.0.1 | façade pkg:npm/is-odd@3.0.1
+   = left-pad 1.3.0  | Hermeto pkg:npm/left-pad@1.3.0 | façade pkg:npm/left-pad@1.3.0
+   = ms 2.1.3  | Hermeto pkg:npm/ms@2.1.3 | façade pkg:npm/ms@2.1.3
+   = nanoid 5.1.9  | Hermeto pkg:npm/nanoid@5.1.9 | façade pkg:npm/nanoid@5.1.9
+   = root -  | Hermeto pkg:npm/root?vcs_url=git%2Bhttps://example.org/p.git%40<commit> | façade pkg:npm/root
+   = shared 1.0.0  | Hermeto pkg:npm/shared@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40<commit>#packages/shared | façade pkg:npm/shared@1.0.0
+   = tooling 1.0.0  | Hermeto pkg:npm/tooling@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40<commit>#packages/tooling | façade pkg:npm/tooling@1.0.0
+   = unrelated 1.0.0  | Hermeto pkg:npm/unrelated@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40<commit>#packages/unrelated | façade pkg:npm/unrelated@1.0.0
+   zips façade : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 left-pad-npm-1.3.0 ms-npm-2.1.3 nanoid-npm-5.1.9 
+OK sans : code 0, zips égaux à ceux de Hermeto
+OK sans : aucun canari (exécutions 0, fichiers [])
+   yarn cache: 6 zips equal to yarn.lock, 0 conditional checked against the supplement
+-- app : {"type": "yarn", "workspaces": ["app"]} : Hermeto code 0, façade code 0 
+   = app 1.0.0  | Hermeto pkg:npm/app@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40<commit>#packages/app | façade pkg:npm/app@1.0.0
+   = is-number 6.0.0  | Hermeto pkg:npm/is-number@6.0.0 | façade pkg:npm/is-number@6.0.0
+   = is-number 7.0.0  | Hermeto pkg:npm/is-number@7.0.0 | façade pkg:npm/is-number@7.0.0
+   = is-odd 3.0.1  | Hermeto pkg:npm/is-odd@3.0.1 | façade pkg:npm/is-odd@3.0.1
+   = ms 2.1.3 dev | Hermeto pkg:npm/ms@2.1.3 | façade pkg:npm/ms@2.1.3
+   = shared 1.0.0  | Hermeto pkg:npm/shared@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40<commit>#packages/shared | façade pkg:npm/shared@1.0.0
+   = tooling 1.0.0 dev | Hermeto pkg:npm/tooling@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40<commit>#packages/tooling | façade pkg:npm/tooling@1.0.0
+   zips façade : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 ms-npm-2.1.3 
+OK app : code 0, zips égaux à ceux de Hermeto
+OK app : aucun canari (exécutions 0, fichiers [])
+   yarn cache: 4 zips equal to yarn.lock, 0 conditional checked against the supplement
+-- app-shared : {"type": "yarn", "workspaces": ["app", "shared"]} : Hermeto code 0, façade code 0 
+   = app 1.0.0  | Hermeto pkg:npm/app@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40<commit>#packages/app | façade pkg:npm/app@1.0.0
+   = is-number 6.0.0  | Hermeto pkg:npm/is-number@6.0.0 | façade pkg:npm/is-number@6.0.0
+   = is-number 7.0.0  | Hermeto pkg:npm/is-number@7.0.0 | façade pkg:npm/is-number@7.0.0
+   = is-odd 3.0.1  | Hermeto pkg:npm/is-odd@3.0.1 | façade pkg:npm/is-odd@3.0.1
+   = ms 2.1.3 dev | Hermeto pkg:npm/ms@2.1.3 | façade pkg:npm/ms@2.1.3
+   = shared 1.0.0  | Hermeto pkg:npm/shared@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40<commit>#packages/shared | façade pkg:npm/shared@1.0.0
+   = tooling 1.0.0 dev | Hermeto pkg:npm/tooling@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40<commit>#packages/tooling | façade pkg:npm/tooling@1.0.0
+   zips façade : is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 ms-npm-2.1.3 
+OK app-shared : code 0, zips égaux à ceux de Hermeto
+OK app-shared : aucun canari (exécutions 0, fichiers [])
+   yarn cache: 4 zips equal to yarn.lock, 0 conditional checked against the supplement
+== W3 : témoins, yarn 4.18.0 seul (registre public), protections de la façade coupées une à une
+OK témoin focus-sans-retrait : yarn workspaces focus app : 9 canaris (9 attendus)
+OK témoin install-sans-protection : yarn install --immutable : 13 canaris (13 attendus)
+OK témoin focus-retrait : yarn workspaces focus app : 0 canaris (0 attendus)
+== W4 : formes de l'option à la façade
+OK workspaces [] : code 4 (4 attendu), fichiers téléchargés 0 ; package: workspaces must not be an empty list
+OK workspaces "app" : code 4 (4 attendu), fichiers téléchargés 0 ; package: workspaces must be a list
+OK workspaces [3] : code 4 (4 attendu), fichiers téléchargés 0 ; package: unreadable workspaces
+OK workspaces ["-x"] : code 4 (4 attendu), fichiers téléchargés 0 ; input: yarn: workspace name "-x" not in the form of a package name
+OK workspaces ["--all"] : code 4 (4 attendu), fichiers téléchargés 0 ; input: yarn: workspace name "--all" not in the form of a package name
+OK workspaces ["nope"] : code 5 (5 attendu), fichiers téléchargés 0 ; unknown workspace: ['nope']
+OK workspaces null : code 0 (0 attendu), fichiers téléchargés 0 ; 
+== W5 : formes de l'option au natif (closure read)
+   null : code 0  app is-number is-number is-odd left-pad ms nanoid root shared tooling unrelated
+   [] : code 1 REFUSED: package: workspaces must not be an empty list 
+   ["app"] : code 0  app is-number is-number is-odd ms(dev) shared tooling(dev)
+== W6 : construction hors réseau après le prefetch de ["app"]
+   generate-env : code 0 ; 4 lignes
+OK W6 : construction hors réseau code 0 ; isNumber(3): true isOdd(3): true workspace focus works! (node:<pid>) [DEP0151] DeprecationWarning: No "main" or "expor ; canaris de la construction [app-install app-postinstall app-preinstall shared-install shared-postinstall shared-preinstall tooling-install tooling-postinstall tooling-preinstall ]
+== W7 : espace de travail hors de la source, espace de travail en lien symbolique
+   verrou réécrit par yarn : code 0 ; 2 entrée(s) x@workspace:../w7-x
+OK W7 motif : façade code 5 (path outside the sources: '../w7-x') ; natif : path outside the sources: '../w7-x' ; Hermeto code 16 The command "yarn install --mode skip-build" failed
+OK W7 lien : façade code 5 (path outside the sources: 'packages/unrelated') ; natif : path outside the sources: 'packages/unrelated' ; Hermeto code 3 PathOutsideRoot: Path packages/unrelated/package.json/<W>/w7-lien/<tmp>.hermeto-source-copy outside <W>/
+== W11 : konflux-build-cli, workspaces ["app"]
+OK W11 : prefetch code 0 ; zips [is-number-npm-6.0.0 is-number-npm-7.0.0 is-odd-npm-3.0.1 ms-npm-2.1.3 ] ; canaris [] ; workspaces focus app
+bilan : 68 documents sans faute sur 68
+CycloneDX 1.6 (cyclonedx-cli 0.33.1) : 90 valides sur 90
+./file-racine/yarn1-ok/facade/bom.json CDX paquets/composants=2 annotations=yarn-classic
+./konflux/e2e-cyclonedx/cachi2/output/bom.json CDX paquets/composants=4 annotations=gomod,npm
+./konflux/e2e-cyclonedx/copie/output/bom.json CDX paquets/composants=4 annotations=gomod,npm
+./konflux/e2e-spdx/cachi2/output/bom.json SPDX paquets/composants=5 annotations=gomod,npm
+./konflux/e2e-spdx/copie/output/bom.json SPDX paquets/composants=5 annotations=gomod,npm
+./konflux/generic/generic_e2e/cachi2/output/bom.json SPDX paquets/composants=2 annotations=generic
+./konflux/generic/generic_e2e/copie/output/bom.json SPDX paquets/composants=2 annotations=generic
+./konflux/generic/generic_e2e_maven/cachi2/output/bom.json SPDX paquets/composants=3 annotations=generic
+./konflux/generic/generic_e2e_maven/copie/output/bom.json SPDX paquets/composants=3 annotations=generic
+./konflux/mandataire/bundler-base/cachi2/output/bom.json CDX paquets/composants=87 annotations=bundler
+./konflux/mandataire/bundler-mesure/cachi2/output/bom.json CDX paquets/composants=87 annotations=bundler
+./konflux/mandataire/cargo-base/cachi2/output/bom.json CDX paquets/composants=89 annotations=cargo
+./konflux/mandataire/cargo-mesure/cachi2/output/bom.json CDX paquets/composants=89 annotations=cargo
+./konflux/mandataire/generic-base/cachi2/output/bom.json CDX paquets/composants=1 annotations=generic
+./konflux/mandataire/generic-mandataire/cachi2/output/bom.json CDX paquets/composants=1 annotations=generic
+./konflux/mandataire/gomod-base/cachi2/output/bom.json CDX paquets/composants=34 annotations=gomod
+./konflux/mandataire/gomod-interdite/cachi2/output/bom.json CDX paquets/composants=34 annotations=gomod
+./konflux/mandataire/gomod-mesure/cachi2/output/bom.json CDX paquets/composants=34 annotations=gomod
+./konflux/mandataire/gomod-parametre-false/cachi2/output/bom.json CDX paquets/composants=34 annotations=gomod
+./konflux/mandataire/gomod-sans-go/cachi2/output/bom.json CDX paquets/composants=34 annotations=gomod
+./konflux/mandataire/npm-base/cachi2/output/bom.json CDX paquets/composants=475 annotations=npm
+./konflux/mandataire/npm-mesure/cachi2/output/bom.json CDX paquets/composants=475 annotations=npm
+./konflux/mandataire/pip-base/cachi2/output/bom.json CDX paquets/composants=218 annotations=cargo,pip
+./konflux/mandataire/pip-mesure/cachi2/output/bom.json CDX paquets/composants=218 annotations=cargo,pip
+./konflux/mandataire/pnpm-base/cachi2/output/bom.json CDX paquets/composants=523 annotations=pnpm
+./konflux/mandataire/pnpm-mesure/cachi2/output/bom.json CDX paquets/composants=523 annotations=pnpm
+./konflux/mandataire/pnpm-spdx/cachi2/output/bom.json SPDX paquets/composants=524 annotations=pnpm
+./konflux/mandataire/yarn-base/cachi2/output/bom.json CDX paquets/composants=662 annotations=yarn
+./konflux/mandataire/yarn-mesure/cachi2/output/bom.json CDX paquets/composants=662 annotations=yarn
+./konflux/maven/monte/output/bom.json SPDX paquets/composants=1010 annotations=experimental:x-maven
+./konflux/pnpm/monte/output/bom.json SPDX paquets/composants=524 annotations=pnpm
+./konflux/rpm-cyclonedx/cachi2/output/bom.json CDX paquets/composants=222 annotations=rpm
+./konflux/rpm-cyclonedx/copie/output/bom.json CDX paquets/composants=222 annotations=rpm
+./konflux/rpm-spdx/cachi2/output/bom.json SPDX paquets/composants=223 annotations=rpm
+./konflux/rpm-spdx/copie/output/bom.json SPDX paquets/composants=223 annotations=rpm
+./konflux/yarn-canaris/a-out/bom.json CDX paquets/composants=662 annotations=yarn
+./konflux/yarn/y1/monte/output/bom.json SPDX paquets/composants=663 annotations=yarn
+fin 2026-12-08T14:39:22Z
