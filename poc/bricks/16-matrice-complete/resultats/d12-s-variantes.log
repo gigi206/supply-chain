@@ -1,0 +1,24 @@
+# d12-s.sh variantes, 2026-12-08T13:14:17Z, 87a8642b, script c352b744b3b13e2f, journal d12-s-variantes.log
+OK   graine lue dans rejeu-bloc.sh : sha256:627a3614|sha256:999a0ae4
+OK   deb trixie lu dans pose.sh : 1|@sha256:17cc214
+OK   deb bookworm lu dans d12-d2-build.log (image publiée) : 1|@sha256:ca044da
+OK   deb bookworm : image publiée = sujet de la provenance (D2-29) : builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   fichier deb bookworm (deb produit) : sample-app_1.0.0-4~deb12u1_amd64.deb|a572a077
+OK   sha256 du deb trixie lu dans openpgp-go-4.sh : b87f58bd
+OK   SPKI de la clé lien lue dans le journal cle_lien du rejeu : 1|813fa149
+OK   SPKI du fichier de clé publique du rejeu : 813fa149af37d62a4cb4667ad7d2489338b83ec036070a338170f1924e6416a0
+OK   variante d'openpgp-interne-4.sh : syntaxe
+     écart avec l'original 07d-deb-go126/openpgp-interne-4.sh : 2 ligne(s) < et > ; variante openpgp-interne-4.sh sha256 ce7fc76b5dec75eb…
+OK   variante d'openpgp-go-4.sh : syntaxe
+     écart avec l'original 07d-deb-go126/openpgp-go-4.sh : 28 ligne(s) < et > ; variante openpgp-go-4.sh sha256 d27cb9bf6b17fc33…
+OK   variante de lien-go-4.py : syntaxe (ast.parse)
+     écart avec l'original 07d-deb-go126/lien-go-4.py : 15 ligne(s) < et > ; variante lien-go-4.py sha256 48dc41b4fd87eb80…
+OK   variante de signes-go-4.sh : syntaxe
+     écart avec l'original 07d-deb-go126/signes-go-4.sh : 30 ligne(s) < et > ; variante signes-go-4.sh sha256 cf89c7924ef0e020…
+OK   variante de signes-go-4-banc.sh : syntaxe
+     écart avec l'original 07d-deb-go126/signes-go-4-banc.sh : 20 ligne(s) < et > ; variante signes-go-4-banc.sh sha256 d6898972f43cf2f4…
+OK   variante d'openbao-lien-go.sh : syntaxe
+     écart avec l'original 07d-deb-go126/openbao-lien-go.sh : 25 ligne(s) < et > ; variante openbao-lien-go.sh sha256 22ae8e610cf123f3…
+variantes : lien-go-4.py openbao-lien-go.sh openpgp-go-4.sh openpgp-interne-4.sh signes-go-4-banc.sh signes-go-4.sh
+OK   aucune adresse IP littérale dans d12-s.sh
+# fin 2026-12-08T13:14:17Z, code 0

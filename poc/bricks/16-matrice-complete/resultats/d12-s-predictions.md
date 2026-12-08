@@ -140,6 +140,12 @@ Fenêtres : `scan_cible` est refusé de 09:00 à 14:59 UTC (passages planifiés 
 
 Ces réponses valent la préparation à sec : scripts écrits, commités, relus, et bancs sans réseau. Rien n'est lancé contre Zot, OpenBao, le cluster ni les VM.
 
+## Préparation faite (envoi 1)
+
+- Script [`d12-s.sh`](../d12-s.sh) écrit après les réponses (`2c5ce01e`), relu par le conseiller, retouché (`87a8642b`, retouches non relues).
+- Étape `variantes` jouée le 2026-12-08 de 13:14:17Z à 13:14:17Z, sans réseau ni cluster ([journal](d12-s-variantes.log)) : valeurs relues sans écart ; six variantes tirées par remplacements comptés (`openpgp-interne-4.sh` 2 lignes < et >, `openpgp-go-4.sh` 28, `lien-go-4.py` 15, `signes-go-4.sh` 30, `signes-go-4-banc.sh` 20, `openbao-lien-go.sh` 25), syntaxe tenue. Elles restent sous `~/.cache/supply-chain-poc/16/s/variantes`.
+- Constat de la lecture : la variante du script interne d'OpenPGP était nécessaire (il porte le nom du deb, ligne 14).
+
 ## Avant l'envoi 2 (bloquant)
 
 - Lire `openbao-lien-go.sh` (authentification, redirection de port, ce qu'il écrit dans OpenBao), jamais lu dans cette préparation.
