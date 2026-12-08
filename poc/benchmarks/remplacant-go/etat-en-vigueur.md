@@ -243,7 +243,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
 
 - **Décisions** : Q1 « (a') Sur option » (07/12, 21:54:39Z), Q2 « Sans marque (Reco.) » (08/12, 08:52:20Z). Détail :
   [cadrage-mandataires-identifiants.md](cadrage-mandataires-identifiants.md) et [verdicts-mandataires.md](verdicts-mandataires.md),
-  rejeu 32 (`924d1115`).
+  rejeux 32 (`924d1115`) et 33 (`5c155336`).
 - **En vigueur** :
   - les identifiants de tout type demandé sont honorés, avec les règles de Hermeto, par le paquet commun `internal/regproxy`
     (façade et `closure fetch`) : gomod par un `netrc` (0600, `GOAUTH=netrc`), yarn 2+ par `npmAuthIdent` en base64 (0600),
@@ -252,7 +252,8 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - go n'est pas relancé, et le client de closure n'envoie plus d'identifiants, après un 401 ou un 403 ;
   - `closure fetch --hermeto-proxies` et `--hermeto-config <fichier>` lisent les mandataires et leurs identifiants ; sans ces
     options, rien n'est lu ; avec, la sortie est égale à celle de la façade (hors le `bom.json` façon Hermeto) ;
-  - une URL de mandataire à identifiants est refusée sans les afficher (`***@`).
-- **Prix et écarts nommés** : voir [verdicts-mandataires.md](verdicts-mandataires.md) (portée de go sur l'hôte et le port,
-  810 demandes de yarn avec un mot de passe faux, écarts avec Hermeto).
+  - une URL de mandataire qui porte `@` est refusée sans être montrée.
+- **Prix et écarts nommés** : voir [verdicts-mandataires.md](verdicts-mandataires.md) (portée de go sur l'hôte et le port ;
+  avec un mot de passe faux, 810 demandes de yarn et 482 de npm ; arrêt du client pour tous les mandataires après un 401
+  ou un 403 ; écarts avec Hermeto).
 - **Restes nommés** : chapitres « vrai binaire » de pip, pnpm, bundler et cargo ; vrai Nexus authentifié.
