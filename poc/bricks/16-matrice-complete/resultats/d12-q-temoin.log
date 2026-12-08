@@ -1,0 +1,31 @@
+# d12-q-pose.sh temoin, 2026-12-08T11:45:32Z, abcb10cd, script 511c97b192ed79a0, journal d12-q-temoin.log
+accord du propriétaire, recopié : « Poser (Reco.) »
+OK   deb en service lu dans pose.sh : 1|@sha256:17cc214
+OK   deb bookworm lu dans d12-d2-build.log (image publiée) : 1|@sha256:ca044da
+OK   deb bookworm : image publiée = sujet de la provenance (D2-29) : builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   T-1 liste du dépôt : modifications hors commit : 0
+OK   T-1 liste du dépôt : empreinte : f09d666e844b98f6
+OK   T-2 taches.yml du cluster : 8951cb81a52b01aa
+OK   T-2 liste d'avant sauvée depuis le cluster : 8951cb81a52b01aa
+liste d'avant : ~/.cache/supply-chain-poc/16/q-pose/taches-avant.yml, 21 références
+OK   T-2 PipelineRuns en cours dans builds : 0
+passage d'horodatage horodatage-29945506
+## Job 1 : builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, liste en service
+VERDICT|16-q-avant-trixie-114611|true||trusted_task.tagged|1|ok|8/8 enveloppe(s) couverte(s), 8 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb|ok|8 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb
+OK   T-3 Job 1 : succès, violations, avertissements : true||trusted_task.tagged
+OK   T-4 Job 1 : règles porte.* parmi les succès : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+OK   T-5 Job 1 : horodatage, enveloppes toutes couvertes (8/8) : ok|toutes
+OK   T-6 Job 1 : VSA : ok
+OK   T-6 Job 1 : scan (confiance basse) : ok
+## Job 2 : builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a, liste en service (témoin négatif)
+VERDICT|16-q-avant-bookworm-114620|false|porte.fermeture_plateforme,trusted_task.trusted|trusted_task.tagged|1|ok|2/2 enveloppe(s) couverte(s), 2 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb12 ; cosign : no matching attestations: |refus|scan.scan_present ; 0 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb12 ; cosign : no matching attestations: 
+OK   T-7 Job 2 : succès de ec : false
+OK   T-8 Job 2 : violations : porte.fermeture_plateforme,trusted_task.trusted
+     règles porte.* parmi les succès du Job 2 (relevé) : porte.construction_kata,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+OK   T-9 Job 2 : horodatage, enveloppes toutes couvertes (2/2) : ok|toutes
+OK   T-9 Job 2 : enveloppes couvertes : 2/2
+OK   T-10 Job 2 : VSA : refus
+OK   T-11 Job 2 : scan : refus
+OK   T-11 Job 2 : scan.scan_present parmi les codes du scan
+écarts T-5 à T-11 (sans arrêt) : 0
+# fin 2026-12-08T11:46:28Z, code 0

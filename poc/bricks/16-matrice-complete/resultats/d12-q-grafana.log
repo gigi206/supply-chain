@@ -1,0 +1,10 @@
+# d12-q-pose.sh grafana, 2026-12-08T11:57:05Z, abcb10cd, script 511c97b192ed79a0, journal d12-q-grafana.log
+## G-1 Loki : lignes citant porte-16-q- (3 h)
+job=evenements-k8s 72
+job=loki.source.journal.journal 29
+OK   G-1 lignes sous job=evenements-k8s, au moins une : oui
+## G-2 Loki : lignes citant namespaces/porte/configmaps/porte et patch (3 h)
+job=loki.source.journal.journal 9
+OK   G-2 lignes, au moins une : oui
+écarts G : 0
+# fin 2026-12-08T11:57:06Z, code 0

@@ -219,6 +219,40 @@ Commandes du script, toutes dans le cluster ou vers Grafana :
 
 Il ne couvrirait ni signature, ni écriture dans Zot, ni S, ni la poussée.
 
+## Résultats de la pose
+
+Script relu par le conseiller après `abcb10cd`, sans retouche demandée, puis lancé tel quel. Le conseiller a d'abord expiré une fois ; il a répondu au second appel. Étapes lancées une à une, en arrière-plan.
+
+**`temoin`**, de 2026-12-08T11:45:32Z à 11:46:28Z ([`d12-q-temoin.log`](d12-q-temoin.log)) : T-1 à T-11 conformes, 0 écart.
+- La liste en service vaut `8951cb81` (21 références). Elle est sauvée depuis le cluster.
+- **Job 1** (`porte-16-q-avant-trixie-114611`, `17cc214b`) : ec en succès, sans violation, `trusted_task.tagged` ; les cinq règles `porte.*` ; horodatage 8/8, VSA `ok`, scan `ok`.
+- **Job 2** (`porte-16-q-avant-bookworm-114620`, `ca044da7`) : ec en **échec**, violations `porte.fermeture_plateforme` et `trusted_task.trusted`, exactement les deux codes prédits. Horodatage 2/2 ; VSA `refus` (0/0) ; scan `refus`, avec `scan.scan_present`.
+
+**`pose`**, de 11:46:33Z à 11:47:28Z ([`d12-q-pose.log`](d12-q-pose.log)) : P-1 à P-3 et J-1 à J-6 conformes, 0 écart, **aucun retour**.
+- Patch : code 0 ; la liste du cluster vaut `f09d666e` ; 24 références, les trois neuves présentes une fois, aucune référence d'avant absente ; autres clés inchangées (`7a27c02b`, la même valeur qu'au 06/12).
+- **Job 3** (`porte-16-q-apres-trixie-114711`) : égal au Job 1 sur tous les champs.
+- **Job 4** (`porte-16-q-apres-bookworm-114719`) : ec en succès, **sans violation** ; les cinq règles `porte.*` parmi les succès, `fermeture_plateforme` comprise ; avertissement `trusted_task.tagged` ; horodatage 2/2. VSA et scan en `refus`, comme prédit.
+
+**`grafana`**, deux passages :
+- Passage 1, à 11:51:35Z, environ cinq minutes après le patch ([`d12-q-grafana-passage1.log`](d12-q-grafana-passage1.log)) : G-1 conforme (72 lignes sous `job=evenements-k8s`, 20 sous le journal) ; **G-2 en écart**, aucune ligne du patch.
+- Passage 2, à 11:57:05Z ([`d12-q-grafana.log`](d12-q-grafana.log)) : G-1 conforme (72 et 29 lignes) ; **G-2 conforme**, 9 lignes sous `job=loki.source.journal.journal`.
+- Comme le 06/12, l'écart tenait au délai d'ingestion du journal d'audit, ici plus long que cinq minutes. Le patch est consultable dans Grafana.
+
+**Bilan** : témoin et pose conformes (0 écart, aucun retour) ; G-1 et G-2 conformes au passage 2.
+
+**Lecture**
+- Le Job 4 est la seule preuve, dans le cluster, que le Job lit la liste posée : les deux codes du Job 2 disparaissent, et rien d'autre ne change entre les Jobs 2 et 4. Le Job 3 ne distingue pas les deux listes.
+- Le Job 2 mesure que **des tâches hors liste sont refusées** dans le cluster. Il ne mesure pas que les anciennes tâches retirées le 06/12 le sont : la réserve de la pose du 06/12 n'est pas levée à la lettre.
+- Pour `ca044da7`, on écrit **« ec sans violation »**, pas « admis par la porte » : le Job 4 reste en échec faute de VSA et de scan.
+- `fda4f065` est posée sans effet mesuré.
+
+**Écarts**
+- `juger` lance un `kubectl delete job --ignore-not-found` avant chaque Job. Il figurait dans les prédictions, pas dans la boîte de la question ; il est sans effet sur un nom neuf.
+- La boîte disait « retour automatique sur erreur après le patch ». Le script ne revenait que jusqu'à la comparaison conforme du Job 3, comme l'écrivaient les prédictions. Un Job 4 en erreur aurait laissé la liste posée.
+- La boîte nommait Prometheus ; il n'a pas été lu.
+
+**Gardés** : `~/.cache/supply-chain-poc/16/q-pose/` (`taches-avant.yml` pour un retour à la demande, verdicts bruts des quatre Jobs) ; les quatre Jobs dans l'espace `porte`.
+
 ## Limites
 
 - **`fda4f065` sera listée sans effet mesuré** : la provenance de l'image de build de `construire-deb` est hors du jugement (`porte.rego`, lignes 87 et 88, dette de la 06). Aucun artefact jugé ne la discrimine.
@@ -229,6 +263,8 @@ Il ne couvrirait ni signature, ni écriture dans Zot, ni S, ni la poussée.
 ## À relire avant poussée
 
 - Ce fichier, `d12-q-banc.sh` et `d12-q-banc.log` : ils portent `sc-stockage.poc.test`.
+- `d12-q-pose.sh` et ses journaux `d12-q-temoin.log`, `d12-q-pose.log`, `d12-q-grafana(-passage1).log` : `sc-stockage.poc.test`, noms des Jobs.
+- `6640becc` : `taches.yml` et l'additif à l'ADR 0002.
 - Le commit de `taches.yml` (étape 2) : à relire par toi, comme `c1342317`.
 
 ## Questions

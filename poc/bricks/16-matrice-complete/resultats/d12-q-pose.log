@@ -1,0 +1,36 @@
+# d12-q-pose.sh pose, 2026-12-08T11:46:33Z, abcb10cd, script 511c97b192ed79a0, journal d12-q-pose.log
+accord du propriétaire, recopié : « Poser (Reco.) »
+OK   deb en service lu dans pose.sh : 1|@sha256:17cc214
+OK   deb bookworm lu dans d12-d2-build.log (image publiée) : 1|@sha256:ca044da
+OK   deb bookworm : image publiée = sujet de la provenance (D2-29) : builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   J0 Job 1 16-q-avant-trixie-114611 : succès, violations, avertissements : true||trusted_task.tagged
+OK   J0 liste d'avant sauvée : 8951cb81a52b01aa
+OK   J0 taches.yml du cluster, avant le patch : 8951cb81a52b01aa
+OK   J0 liste du dépôt : f09d666e844b98f6
+autres clés de la ConfigMap (empreinte) : 7a27c02ba3e6eeba
+P-1 patch : code 0
+OK   P-1 taches.yml du cluster = dépôt : f09d666e844b98f6
+OK   P-2 référence c97c73d4 : 1
+OK   P-2 référence fda4f065 : 1
+OK   P-2 référence bde403c3 : 1
+OK   P-2 références en tout : 24
+OK   P-2 références d'avant absentes du cluster : 0
+OK   P-3 autres clés inchangées : 7a27c02ba3e6eeba
+OK   J0 PipelineRuns en cours dans builds : 0
+passage d'horodatage horodatage-29945507
+## Job 3 : builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, liste posée
+VERDICT|16-q-apres-trixie-114711|true||trusted_task.tagged|1|ok|8/8 enveloppe(s) couverte(s), 8 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb|ok|8 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb
+OK   J-1 Job 3 = Job 1 : succès, violations, avertissements : true||trusted_task.tagged
+OK   J-1 Job 3 = Job 1 : règles porte.* parmi les succès : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+OK   J-2 Job 3 = Job 1 : horodatage, VSA, scan : ok|toutes|ok|ok
+liste posée : f09d666e844b98f6 ; non-régression conforme ; plus de retour automatique
+## Job 4 : builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a, liste posée
+VERDICT|16-q-apres-bookworm-114719|true||trusted_task.tagged|1|ok|2/2 enveloppe(s) couverte(s), 2 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb12 ; cosign : no matching attestations: |refus|scan.scan_present ; 0 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb12 ; cosign : no matching attestations: 
+OK   J-3 Job 4 : porte.fermeture_plateforme absent des violations : absent
+OK   J-3 Job 4 : trusted_task.trusted absent des violations : absent
+OK   J-4 Job 4 : succès de ec, violations : true|
+OK   J-5 Job 4 : règles porte.* parmi les succès : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+OK   J-6 Job 4 : VSA ; scan : refus ; refus
+     avertissements et horodatage du Job 4 (relevé) : trusted_task.tagged ; ok|2/2
+écarts (J-2 à J-6, sans retour) : 0
+# fin 2026-12-08T11:47:28Z, code 0

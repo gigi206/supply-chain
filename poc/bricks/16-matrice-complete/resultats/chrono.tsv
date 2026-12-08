@@ -138,3 +138,6 @@
 16 Debian 12 : Q réponse de l'envoi 1	2026-12-08T11:27:52Z	« Appliquer (Reco.) » et « Constat (Reco.) » (question 2026-12-08T10:50:38Z)
 16 Debian 12 : Q application	2026-12-08T11:27:52Z	début = la réponse (écriture de taches.yml non horodatée ; une heure de 11:28:00Z, écrite sans lecture, corrigée avant commit) ; fin 11:28:36Z ; taches.yml f09d666e (24 références), ec opa test 39/39, additif ADR 0002
 16 Debian 12 : Q réponse de l'envoi 2	2026-12-08T11:32:02Z	« Poser (Reco.) » (question 2026-12-08T11:29:26Z)
+16 Debian 12 : Q témoin	2026-12-08T11:45:32Z	fin 11:46:28Z, 0 écart ; Job 2 (ca044da7) refusé par porte.fermeture_plateforme et trusted_task.trusted
+16 Debian 12 : Q pose	2026-12-08T11:46:33Z	fin 11:47:28Z, 0 écart, aucun retour ; liste f09d666e en service ; Job 4 ec sans violation
+16 Debian 12 : Q grafana	2026-12-08T11:51:35Z	passage 1 : G-2 en écart (ingestion) ; passage 2 11:57:05Z : G-1 et G-2 conformes
