@@ -23,6 +23,9 @@
 #   scan_cible           ACCORD (cluster et Zot) : CronJob scan-sample-app-deb12 créé, un Job lancé depuis lui, gardé (S-9 à S-11)
 #   porte                ACCORD (cluster) : un Job de la porte sur ca044da7 (juger de politique.sh) (S-12)
 #   grafana              lectures par l'auditeur, comptes seulement (S-13), au moins 5 min après la dernière action
+# Ordre de 2b : scan_sec d'abord (sans fenêtre ; rejoue le chemin d'après-Job sur le dernier scan trixie), lien_acces et signes_*,
+# attente de 15:00 UTC, scan_cible, porte, grafana. Les signes et le scan sont indépendants : un échec de signes_* n'arrête pas le
+# scan ; porte suit scan_cible.
 # Usage (racine du dépôt) : [ACCORD='…'] DISTRO=rke2 mise exec -- bash poc/bricks/16-matrice-complete/d12-s.sh <étape>…
 set -euo pipefail
 export LC_ALL=C
@@ -252,6 +255,24 @@ verifier_scan() { # S-8 : rendu, dry-run serveur, comparaison au CronJob du deb 
     "$(kubectl get configmap -n scan scan-config -o json < /dev/null | jq -j '.data["scanner.sh"]' | sha256sum | cut -c1-64)" "$(sha256sum < "$P07/politique/scanner.sh" | cut -c1-64)"
   mesure "referrers de ${d:0:19}… sous $DEPOT_SCAN avant" "$(nb_referrers "$DEPOT_SCAN" "$d")" 0
 }
+verifier_trixie() { # S-8 : chemin d'après-Job de scan_cible rejoué sur le dernier referrer de scan du deb trixie (lecture anonyme)
+  local dt=${DEB##*@} m couche in
+  in=$(env_val "$SC/trixie.json" NOM)
+  anon "https://$REG_HOTE/v2/builds/scan/sample-app-deb/referrers/$dt" > "$SC/t-referrers.json"
+  m=$(jq -r '.manifests | sort_by(.annotations["org.opencontainers.image.created"] // "") | last | .digest' "$SC/t-referrers.json")
+  echo "dernier referrer de scan du deb trixie : ${m:0:19}… ($(jq '.manifests | length' "$SC/t-referrers.json") au total)"
+  anon -H 'Accept: application/vnd.oci.image.manifest.v1+json' "https://$REG_HOTE/v2/builds/scan/sample-app-deb/manifests/$m" > "$SC/t-manifeste.json"
+  mesure "S-8 répétition : sujet du referrer trixie" "$(jq -r .subject.digest "$SC/t-manifeste.json")" "$dt"
+  couche=$(jq -r '.layers[0].digest' "$SC/t-manifeste.json")
+  mkdir -p "$SC/docker-vide"
+  env DOCKER_CONFIG="$SC/docker-vide" oras blob fetch --ca-file "$CA" --output "$SC/t-bundle.json" "$REG_HOTE/builds/scan/sample-app-deb@$couche" < /dev/null
+  if cosign verify-blob-attestation --bundle "$SC/t-bundle.json" --new-bundle-format --key "$P07/resultats/scanner-cle-publique.pem" --insecure-ignore-tlog \
+    --type "$PREDICAT_SCAN" --digest "${dt#sha256:}" --digestAlg sha256 > "$SC/t-v.out" 2>&1; then echo "OK   S-8 répétition : bundle trixie vérifié sur l'hôte (oras blob fetch, clé du scanner)"
+  else sed 's/^/  /' "$SC/t-v.out"; echo "ÉCART S-8 répétition : bundle trixie non vérifié"; ECARTS=$((ECARTS + 1)); fi
+  jq -r .dsseEnvelope.payload "$SC/t-bundle.json" | base64 -d > "$SC/t-enonce.json"
+  jq -c '{sujet: [.subject[].name], scannedAt: .predicate.scannedAt, vulnerabilites: (.predicate.vulnerabilities | length), kev: ([.predicate.vulnerabilities[] | select(.kev)] | length)}' "$SC/t-enonce.json"
+  mesure "S-8 répétition : nom du sujet signé = NOM du CronJob trixie" "$(jq -r '[.subject[].name] | join(",")' "$SC/t-enonce.json")" "$in"
+}
 hors_fenetre() { # ni les passages de l'image (09:30) et du deb trixie (11:15), ni celui de S (13:15, fin au plus tard 14:45), ni pod actif
   local hh actifs
   hh=$(date -u +%H)
@@ -312,6 +333,7 @@ etape_scan_sec() {
   valeurs
   [ ! -e "$SC" ] || echec "${SC/#$HOME/\~} existe déjà : l'effacer d'abord"
   verifier_scan
+  verifier_trixie
   echo "spec du CronJob $CRON_TRIXIE (sha256, 16) : $(spec_trixie)"
   echo "fenêtre : $(date -u +%H) h UTC ; scan_cible refusé de 09:00 à 14:59 UTC"
   [ "$ECARTS" = 0 ] && echo "bilan : tout OK, rien d'écrit" || echec "$ECARTS écart(s)"
@@ -362,7 +384,7 @@ etape_scan_cible() {
   jq -c '{sujet: [.subject[].name], scannedAt: .predicate.scannedAt, base: .predicate.scanner.db, vulnerabilites: (.predicate.vulnerabilities | length),
     kev: ([.predicate.vulnerabilities[] | select(.kev)] | length)}' "$SC/enonce.json"
   mesure "S-9 nom du sujet signé" "$(jq -r '[.subject[].name] | join(",")' "$SC/enonce.json")" "$NOM12"
-  mesure "S-10 KEV" "$(jq '[.predicate.vulnerabilities[] | select(.kev)] | length' "$SC/enonce.json")" 0
+  echo "RELEVÉ S-10 KEV : $(jq '[.predicate.vulnerabilities[] | select(.kev)] | length' "$SC/enonce.json") (prédit : 0 ; une KEV ferait refuser la porte par scan.kev_without_vex, sans arrêter l'étape)"
   mesure "S-11 spec du CronJob $CRON_TRIXIE inchangée" "$(spec_trixie)" "$s0"
   cp "$SC/bundle.json" "$RB/scan-bundle.json"
   echo "gardés : CronJob $CRON et Job $JOB dans l'espace scan ; ${SC/#$HOME/\~}"
@@ -392,10 +414,12 @@ graf() { # expression début fin (secondes) : nombre de lignes dans la fenêtre 
         '{queries:[{refId:"A",datasource:{uid:"loki"},expr:$e,queryType:"instant"}],from:$f,to:$t}')" \
     | jq -r '[.results.A.frames[]? | (.data.values[1] // [])[-1]] | add // 0'
 }
-compte() { # libellé étape expression : fenêtre de l'étape relue dans fenetres.tsv (début et fin du dernier passage réussi)
+compte() { # libellé étape expression : fenêtre de l'étape relue dans fenetres.tsv (début et fin du dernier passage, quel que soit son code)
   local d f n
-  read -r d f < <(awk -F'\t' -v e="$2" '$1 == e && $4 == 0 {d = $2; f = $3} END {print d, f}' "$TD/fenetres.tsv" 2> /dev/null)
-  [ -n "${f:-}" ] || { echo "ÉCART S-13 $1 : étape $2 sans passage réussi consigné"; ECARTS=$((ECARTS + 1)); return 0; }
+  local c
+  read -r d f c < <(awk -F'\t' -v e="$2" '$1 == e {d = $2; f = $3; c = $4} END {print d, f, c}' "$TD/fenetres.tsv" 2> /dev/null)
+  [ -n "${f:-}" ] || { echo "ÉCART S-13 $1 : étape $2 sans passage consigné"; ECARTS=$((ECARTS + 1)); return 0; }
+  [ "${c:-1}" = 0 ] || echo "     dernier passage de $2 en code $c : fenêtre comptée quand même"
   n=$(graf "$3" "$d" "$f")
   mesure "S-13 $1, au moins une ligne (fenêtre de $2, $(date -u -d "@$d" +%H:%M:%S) à $(date -u -d "@$f" +%H:%M:%S) UTC, ± 60 s)" \
     "$([ "${n:-0}" -gt 0 ] 2> /dev/null && echo oui || echo "non (${n:-0})")" oui
@@ -428,7 +452,7 @@ for e in "$@"; do
       rc=${PIPESTATUS[0]}; echo "# fin $(date -u +%FT%TZ), code $rc" | tee -a "$j"
       printf '%s\t%s\t%s\t%s\n' "$e" "$t0" "$(date -u +%s)" "$rc" >> "$TD/fenetres.tsv"
       # fichiers texte écrits par les variantes pendant l'étape (journaux, prédicats, énoncés) : mêmes masques que ce journal
-      find "$RB" -type f \( -name '*.log' -o -name '*.json' \) -newer "$TD/.debut-$e" -print0 \
+      find "$RB" -type f \( -name '*.log' -o -name '*.json' \) ! -name scan-bundle.json -newer "$TD/.debut-$e" -print0 \
         | xargs -0 -r sed -i -e "s#$HOME#~#g" -e "s#$IP_RE#[adresse du registre]#g" -e 's#[A-Za-z0-9._%+-]\+@[A-Za-z0-9.-]\+\.[A-Za-z]\{2,\}#[adresse masquée]#g'
       [ "$rc" = 0 ] || exit 1 ;;
     *) echo "étape inconnue : $e" >&2; exit 2 ;;

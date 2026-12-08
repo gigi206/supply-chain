@@ -90,7 +90,7 @@ Variantes de `signes-go-4.sh` et `lien-go-4.py`, tirées comme `variante_signes`
 | S-7 | `verifier` admet les deux attestations avec la clé publique « lien » (SPKI `813fa149…`) et refuse le témoin à clé jetable |
 | S-8 | Le gabarit du Job de `scan-sample-app-deb12` est égal à celui de `scan-sample-app-deb`, hors image, nom, dépôt et horaire ; `scanner.sh` en service est égal à l'arbre |
 | S-9 | Le Job de scan réussit ; un referrer de plus sous `builds/scan/sample-app-deb12` (0 → 1), signé par la clé du scanner, sujet `ca044da7` |
-| S-10 | Le scan bookworm rend **0 KEV** ; ses vulnérabilités ne sont pas écartées, faute de VEX (0 énoncé). Prédiction tirée du binaire égal (5 vulnérabilités pour trixie), non mesurée |
+| S-10 | (relevé, non bloquant) Le scan bookworm rend **0 KEV** ; ses vulnérabilités ne sont pas écartées, faute de VEX (0 énoncé). Prédiction tirée du binaire égal (5 vulnérabilités pour trixie), non mesurée |
 | S-11 | La spec du CronJob `scan-sample-app-deb` est identique avant et après |
 | S-12 | Le Job de la porte sur `ca044da7` reste **en échec**, par la seule VSA (absente) : scan admis |
 | S-13 | Dans Grafana, chaque compte borné à la fenêtre de l'étape qui l'a produit (± 60 s) : journaux du Job de scan ; signature du scanner (fenêtre de `scan_cible`, hors des passages planifiés) ; signature d'essai « lien » (`lien_acces`) et signatures « lien » (`signes_attester`) dans l'audit d'OpenBao ; écritures de `poc-lien` et de `poc-scan` dans l'audit de Zot ; Job de la porte par le sélecteur de Q (`{job=~".+"} \|= "porte-16-s-bookworm-"`) |
@@ -161,7 +161,7 @@ Restent sur l'hôte : `~/.cache/supply-chain-poc/16/s/openpgp/signer` (dépôt s
 
 ## Boîte de l'envoi 2b (relevé des commandes, écrit avant la question)
 
-Ordre : `lien_acces`, `signes_construire`, `signes_publier`, `signes_attester`, `signes_verifier`, `scan_sec`, puis **attente jusqu'à 15:00 UTC** (fenêtre de `scan_cible`), `scan_cible`, `porte`, et `grafana` au moins 5 min après `porte`. Arrêt au premier échec.
+Ordre : `scan_sec` (sans fenêtre, en tête pour laisser le temps de corriger), `lien_acces`, `signes_construire`, `signes_publier`, `signes_attester`, `signes_verifier`, puis **attente jusqu'à 15:00 UTC** (fenêtre de `scan_cible`), `scan_cible`, `porte`, et `grafana` au moins 5 min après `porte`. Les signes et le scan sont indépendants : un échec dans `signes_*` arrête les signes, pas le scan. `porte` ne suit qu'un `scan_cible` réussi. S-10 est un **relevé** : une KEV n'arrête pas `scan_cible`, elle se lit au Job de la porte.
 
 | Étape | Commandes et effets |
 |---|---|
@@ -170,12 +170,14 @@ Ordre : `lien_acces`, `signes_construire`, `signes_publier`, `signes_attester`, 
 | `signes_publier` | `oras cp` anonyme du deb non signé (`builds/sample-app-deb12@ca044da7`) ; `oras manifest fetch` et `oras repo tags` anonymes ; **`oras cp` par `poc-lien`** vers `signes/sample-app-deb12@ca044da7` et `signes/depot-apt-deb12@<layout>` : écritures **définitives** ; refusé de 23:30 à 08:00 UTC |
 | `signes_attester` | lectures anonymes (manifestes, referrers par `curl`) ; `cosign verify-attestation` anonyme de la provenance de Chains de `ca044da7` ; **`kubectl port-forward -n openbao pod/openbao-0`** (127.0.0.1, port libre, fermé après) ; **deux `cosign attest --key hashivault://lien`** (signatures « lien ») poussées par `poc-lien` en referrers, définitives |
 | `signes_verifier` | lectures anonymes ; `cosign verify-attestation` avec la clé publique ; témoin à clé jetable créée par `openssl` sur l'hôte |
-| `scan_sec` | `curl --head` anonyme ; `kubectl get` du CronJob neuf (absent attendu), du CronJob `scan-sample-app-deb`, de la ConfigMap `scan-config` (lue, non réappliquée) ; `kubectl create --dry-run=client` et `kubectl apply --dry-run=server` ; referrers par `curl` anonyme |
+| `scan_sec` | `curl --head` anonyme ; **répétition du chemin d'après-Job sur le dernier scan du deb trixie** (referrers, manifeste et `oras blob fetch` anonymes sous `builds/scan/sample-app-deb`, `cosign verify-blob-attestation` sur l'hôte, nom du sujet signé comparé au `NOM` du CronJob trixie) ; `kubectl get` du CronJob neuf (absent attendu), du CronJob `scan-sample-app-deb`, de la ConfigMap `scan-config` (lue, non réappliquée) ; `kubectl create --dry-run=client` et `kubectl apply --dry-run=server` ; referrers par `curl` anonyme |
 | `scan_cible` | mêmes lectures ; `kubectl get pods -n scan` et `kubectl get job` ; **`kubectl apply --server-side` du CronJob `scan-sample-app-deb12`** (`15 13 * * *`, `Forbid`) ; **`kubectl create job s-16-d12-manuel --from=cronjob/...`**. Le pod tire ses images par digest depuis Zot (outils de scan, OpenBao, BuildKit), clone `sample-app` depuis Forgejo, tire le deb, lit `kv/scan/zot` et obtient un jeton du rôle `scanner` dans OpenBao, **signe** par `hashivault://scanner`, **publie** le referrer par `poc-scan` (définitif), puis révoque son jeton. Ensuite `kubectl get job`, six `kubectl logs`, `oras blob fetch` anonyme, `cosign verify-blob-attestation` sur l'hôte. Restent : le CronJob (un scan, une signature et un referrer par jour à 13:15 UTC) et le Job manuel, gardés |
 | `porte` | `juger` de `politique.sh` : **`kubectl delete job --ignore-not-found`** du nom neuf `porte-16-s-bookworm-HHMMSS`, **`kubectl create`** du Job (images par digest depuis Zot), `kubectl get job`, cinq `kubectl logs`, `kubectl get pod`. Le Job reste |
 | `grafana` | requêtes de lecture `/api/ds/query` par l'auditeur, comptes seulement, chacune bornée à la fenêtre de son étape |
 
-Rien sur les VM : ni ssh, ni `fraicheur-scan` (réponse 3). Prometheus n'est pas lu. Chains et l'horodatage ne sont pas sollicités par S (la porte lit les bundles d'horodatage existants).
+Rien sur les VM : ni ssh, ni `fraicheur-scan` (réponse 3). Prometheus n'est pas lu. **Lu, non mesuré** : S ne crée aucun TaskRun (Chains n'a rien à signer), et `cosign attest` est lancé sans serveur d'horodatage (`--use-signing-config=false --tlog-upload=false`, `signes-go-4.sh`, ligne 273) ; la porte lit les bundles d'horodatage existants de `ca044da7`.
+
+Les énoncés et journaux archivés sous `d12-s/` sont masqués (adresse du registre, `$HOME`) : ils ne sont donc plus identiques à l'octet à ce qui est signé. `scan-bundle.json` est exclu du masquage et reste à l'octet.
 
 ## Avant l'envoi 2 (bloquant, levé par la boîte ci-dessus)
 
