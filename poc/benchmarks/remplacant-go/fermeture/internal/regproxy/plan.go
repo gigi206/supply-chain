@@ -61,8 +61,9 @@ var registryUses = map[string][]use{
 
 // Proxy is one registry proxy, checked: Mark is the URL as Hermeto writes it in bom.json, Base the prefix of the requests,
 // Kind the transport rule of a host reached through it (network.Rule).
+// Via is the type whose proxy it is (and whose credentials go with it).
 type Proxy struct {
-	Mark, Base, Kind string
+	Mark, Base, Kind, Via string
 }
 
 func (p Proxy) String() string { return fmt.Sprintf("%s (requests under %s)", p.Mark, p.Base) }
@@ -135,7 +136,7 @@ func Plan(packages []lockfiles.Package, source string, proxies map[string]string
 				}
 				ok = false
 			}
-			px.Kind = u.kind
+			px.Kind, px.Via = u.kind, u.via
 			if ok && !done[key+" "+u.via] {
 				log("INFO", "registry proxy for %s (%s): %s", key, u.via, px)
 			}
@@ -165,16 +166,28 @@ func Rules(byHost map[string]Proxy) map[string]network.Rule {
 	return r
 }
 
-// Wire gives the plan to the options of closure.Fetch: the client admits the proxies' prefixes, the downloads go through the
-// transport's rules, yarn 2+ and npm take the proxy of their registry as their own registry, go the gomod proxy. opts.Net
-// must be client. yarn 2+'s conditional entries are fetched by the same downloader, without the read-only cache (owner's
-// decisions of 07/12/2026), so opts.YarnNet is set here, before any cache is put in front of opts.Net.
-func Wire(opts *closure.Options, client *network.Client, byHost map[string]Proxy, packages []lockfiles.Package, source string, log Log) {
+// Wire gives the plan and the credentials (Credentials) to the options of closure.Fetch: the client admits the proxies'
+// prefixes, with the header of their credentials, the downloads go through the transport's rules, yarn 2+ and npm take the
+// proxy of their registry as their own registry and its credentials in their own settings file, go the gomod proxy and its
+// credentials in its netrc. opts.Net must be client. yarn 2+'s conditional entries are fetched by the same downloader, without
+// the read-only cache (owner's decisions of 07/12/2026), so opts.YarnNet is set here, before any cache is put in front of
+// opts.Net. Two nested prefixes with other credentials are refused (network.Client.AllowProxyAuth).
+func Wire(opts *closure.Options, client *network.Client, byHost map[string]Proxy, auth map[string]Auth, packages []lockfiles.Package,
+	source string, log Log) error {
 	if len(byHost) > 0 {
 		rs := Rules(byHost)
-		for _, r := range rs {
-			client.AllowProxy(r.FilesPrefix()) // the files prefix of a pip proxy contains its base
-			client.AllowProxy(r.Base)
+		hosts := make([]string, 0, len(byHost))
+		for h := range byHost {
+			hosts = append(hosts, h)
+		}
+		sort.Strings(hosts) // the same refusal whatever the order of the map
+		for _, h := range hosts {
+			r, b := rs[h], auth[byHost[h].Via].Basic
+			for _, p := range []string{r.FilesPrefix(), r.Base} { // the files prefix of a pip proxy contains its base
+				if err := client.AllowProxyAuth(p, b); err != nil {
+					return fail(Unsupported, "%v", err)
+				}
+			}
 		}
 		opts.Net = &network.Proxied{Downloader: client, Rules: rs, Note: func(f string, a ...any) { log("WARNING", f, a...) }}
 	}
@@ -187,15 +200,19 @@ func Wire(opts *closure.Options, client *network.Client, byHost map[string]Proxy
 	// yarn 2+: yarn's registry is the proxy of the yarn type when one is given
 	if px, ok := byHost["registry.yarnpkg.com"]; ok && berry {
 		opts.YarnRegistry = px.Base
+		opts.YarnAuth = auth[px.Via].Basic
 	}
 	// package-locks: npm's registry is the proxy of registry.npmjs.org when one is given
 	if px, ok := byHost["registry.npmjs.org"]; ok && npm {
 		opts.NpmRegistry = px.Base
+		opts.NpmAuth = auth[px.Via].Basic
 	}
 	// gomod: go downloads, through the gomod registry proxy when one is given (one URL, no direct)
 	if px, ok := byHost["proxy.golang.org"]; ok {
 		opts.GoProxy = px.Base
+		opts.GoLogin, opts.GoPassword = auth[px.Via].Login, auth[px.Via].Password
 	}
+	return nil
 }
 
 // Mark sets Hermeto's proxy mark on the components fetched through a proxy: the registry host of the component's URL

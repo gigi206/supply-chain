@@ -61,9 +61,10 @@ func environCredentials() (map[string]string, map[string]string, error) {
 // mergeProxies: the variable wins over the file (regproxy.Merge).
 func mergeProxies(file, env map[string]string) map[string]string { return regproxy.Merge(file, env) }
 
-// npmCredentials applies Hermeto's rules to the credentials of every type (regproxy.NpmCredentials).
-func npmCredentials(req *Request, cfg Config, log logFunc) (string, error) {
-	b, err := regproxy.NpmCredentials(req.Packages, regproxy.Creds{Proxies: cfg.Proxies, Logins: cfg.Logins, Secrets: cfg.Secrets},
+// proxyCredentials applies Hermeto's rules to the credentials of every type and returns, by type of proxy, those of the
+// request (regproxy.Credentials).
+func proxyCredentials(req *Request, source string, cfg Config, log logFunc) (map[string]regproxy.Auth, error) {
+	a, err := regproxy.Credentials(req.Packages, source, regproxy.Creds{Proxies: cfg.Proxies, Logins: cfg.Logins, Secrets: cfg.Secrets},
 		regproxy.Log(log))
-	return b, proxyErr(err)
+	return a, proxyErr(err)
 }

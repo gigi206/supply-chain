@@ -134,21 +134,23 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 	if err != nil {
 		return err
 	}
-	npmAuth, err := npmCredentials(req, cfg, log)
+	auth, err := proxyCredentials(req, source, cfg, log)
 	if err != nil {
 		return err
 	}
 	opts := closure.Options{Supplement: sup, Wheels: req.Wheels, Settings: settings, Date: date()}
 	client := network.New(settings.Hosts)
 	opts.Net = client
-	// the plan goes to the options (regproxy.Wire): the proxies' prefixes, the transport's rules, the registries of yarn 2+,
-	// npm and go; yarn 2+'s conditional entries are fetched without the read-only cache (owner's decisions of 07/12/2026)
-	regproxy.Wire(&opts, client, byHost, req.Packages, source, regproxy.Log(log))
+	// the plan and the credentials go to the options (regproxy.Wire): the proxies' prefixes and their header, the transport's
+	// rules, the registries of yarn 2+, npm and go with their credentials; yarn 2+'s conditional entries are fetched without the
+	// read-only cache (owner's decisions of 07/12/2026)
+	if err := regproxy.Wire(&opts, client, byHost, auth, req.Packages, source, regproxy.Log(log)); err != nil {
+		return proxyErr(err)
+	}
 	hasNpm := false
 	for _, p := range req.Packages {
 		hasNpm = hasNpm || p.Type == "npm"
 	}
-	opts.NpmAuth = npmAuth
 	if c := os.Getenv("CLOSURE_CACHE"); c != "" {
 		// the tool's read-only cache (closure fetch --cache): every file read from it passes the same checks
 		log("INFO", "read-only cache: %s", c)

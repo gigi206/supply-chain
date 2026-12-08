@@ -3,10 +3,13 @@ package regproxy
 import (
 	"encoding/base64"
 	"os"
+	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
+	"unicode"
 
+	"closure/internal/closure"
 	"closure/internal/common"
 	"closure/internal/lockfiles"
 	"closure/internal/value"
@@ -17,9 +20,8 @@ import (
 //   - <manager>.proxy_url and HERMETO_<MANAGER>__PROXY_URL: the registry proxy, honoured (owner's decision "Les honorer",
 //     then "Oui, le mandataire", 04/12/2026; see For); the variable wins over the file, as in Hermeto;
 //   - <manager>.proxy_login and proxy_password (file or variable): read, with Hermeto's rules for every type (both or none,
-//     a proxy URL required); honoured for npm (owner's decisions "Oui, il en faut" and "Les deux", 07/12/2026: given to the
-//     real npm in its userconfig, never logged), refused for another requested type until the chapter "mandataires",
-//     ignored for a type not requested, like its proxy;
+//     a proxy URL required); honoured for every requested type (owner's decisions of 07/12/2026, chapter « mandataires »,
+//     see Credentials), never logged; ignored for a type not requested, like its proxy;
 //   - gomod.environment_variables: extra variables for the build, not supported.
 
 // Sections are Hermeto's sections and their keys.
@@ -201,14 +203,20 @@ func Merge(file, env map[string]string) map[string]string {
 	return r
 }
 
-// NpmCredentials applies Hermeto's rules to the credentials of every type (config.py, ProxyMixin: login and password together,
-// a proxy URL required; aiohttp: no ":" in the login), refuses them for a requested type other than npm, ignores them for a type
-// not requested (as its proxy), and returns npm's as the base64 of "login:password" (UTF-8, aiohttp.encode_basic_auth).
-func NpmCredentials(packages []lockfiles.Package, c Creds, log Log) (string, error) {
-	requested := map[string]bool{}
-	for _, p := range packages {
-		requested[p.Type] = true
-	}
+// Auth is the credentials of one type of proxy: the login and the password as given, Basic the base64 of "login:password"
+// (UTF-8, aiohttp.encode_basic_auth). Never logged.
+type Auth struct {
+	Login, Password, Basic string
+}
+
+// Credentials applies Hermeto's rules to the credentials of every type (config.py, ProxyMixin: login and password together, a
+// proxy URL required; no ":" in the login, from aiohttp in Hermeto, here for every type: stricter than Hermeto for gomod, yarn
+// and cargo), and returns, by type of proxy, those a requested type goes through (the "via" of registryUses: cargo's for a pip
+// request). A type not requested is ignored, as its proxy, and so is yarn 1's (its proxy is not used, as in Hermeto). Refused
+// besides: gomod credentials without a proxy (a GOPROXY of canonical entries only: they would go to proxy.golang.org) or with a
+// blank (go's netrc cannot hold it), and two types sharing a registry host with other credentials (npm and pnpm on
+// registry.npmjs.org: one header per host). Refusals never hold the values.
+func Credentials(packages []lockfiles.Package, source string, c Creds, log Log) (map[string]Auth, error) {
 	types := map[string]bool{}
 	for k := range c.Logins {
 		types[k] = true
@@ -221,29 +229,71 @@ func NpmCredentials(packages []lockfiles.Package, c Creds, log Log) (string, err
 		names = append(names, k)
 	}
 	sort.Strings(names)
-	basic := ""
 	for _, t := range names {
 		login, hasL := c.Logins[t]
 		_, hasP := c.Secrets[t]
 		switch {
 		case hasL && !hasP:
-			return "", fail(Invalid, "%s: Proxy password must be set when proxy login is set", t)
+			return nil, fail(Invalid, "%s: Proxy password must be set when proxy login is set", t)
 		case hasP && !hasL:
-			return "", fail(Invalid, "%s: Proxy login must be set when proxy password is set", t)
+			return nil, fail(Invalid, "%s: Proxy login must be set when proxy password is set", t)
 		case c.Proxies[t] == "":
-			return "", fail(Invalid, "%s: Proxy URL must be set when proxy credentials are set", t)
+			return nil, fail(Invalid, "%s: Proxy URL must be set when proxy credentials are set", t)
 		case strings.Contains(login, ":"):
-			return "", fail(Invalid, "%s: a \":\" is not allowed in the proxy login (RFC 7617)", t)
+			return nil, fail(Invalid, "%s: a \":\" is not allowed in the proxy login (RFC 7617)", t)
 		}
-		if !requested[t] {
-			log("INFO", "proxy credentials of %s ignored: type not requested", t)
+	}
+	// the types of proxy the request goes through; yarn 1 goes through none
+	via := map[string]bool{}
+	yarn1 := false
+	type hostUse struct{ host, via string }
+	var uses []hostUse
+	for _, p := range packages {
+		if p.Type == "yarn" && !closure.IsBerry(filepath.Join(source, p.Path)) {
+			yarn1 = true
 			continue
 		}
-		if t != "npm" {
-			return "", fail(Unsupported, "%s: proxy credentials are supported for npm only by closure, for now", t)
+		for _, u := range registryUses[p.Type] {
+			via[u.via] = true
+			uses = append(uses, hostUse{u.host, u.via})
 		}
-		basic = base64.StdEncoding.EncodeToString([]byte(login + ":" + c.Secrets[t]))
-		log("INFO", "proxy credentials of npm: given to npm in its own settings file, never logged")
 	}
-	return basic, nil
+	r := map[string]Auth{}
+	for _, t := range names {
+		if !via[t] {
+			if t == "yarn" && yarn1 {
+				log("INFO", "proxy credentials of yarn ignored: yarn 1 does not use the registry proxy, as in Hermeto")
+			} else {
+				log("INFO", "proxy credentials of %s ignored: type not requested", t)
+			}
+			continue
+		}
+		login, password := c.Logins[t], c.Secrets[t]
+		if t == "gomod" {
+			if _, ok, err := For(t, c.Proxies[t]); err != nil {
+				return nil, err
+			} else if !ok {
+				return nil, fail(Invalid, "gomod: proxy credentials with a GOPROXY of canonical entries only (%s): they would go to proxy.golang.org", c.Proxies[t])
+			}
+			blank := func(s string) bool { return strings.IndexFunc(s, unicode.IsSpace) >= 0 }
+			if blank(login) || blank(password) {
+				return nil, fail(Invalid, "gomod: a blank in the proxy login or password cannot be written for go (netrc)")
+			}
+		}
+		r[t] = Auth{Login: login, Password: password, Basic: base64.StdEncoding.EncodeToString([]byte(login + ":" + password))}
+		log("INFO", "proxy credentials of %s: kept, never logged", t)
+	}
+	// one registry host, one header: the types sharing it must have the same credentials (or none)
+	first := map[string]string{}
+	for _, u := range uses {
+		o, seen := first[u.host]
+		if !seen {
+			first[u.host] = u.via
+			continue
+		}
+		if o != u.via && r[o].Basic != r[u.via].Basic {
+			return nil, fail(Unsupported, "%s: %s and %s share it with different proxy credentials", u.host, o, u.via)
+		}
+	}
+	return r, nil
 }

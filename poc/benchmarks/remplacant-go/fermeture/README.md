@@ -180,10 +180,25 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   the cargo mark ends with `/`, as Hermeto's. The crates of a pip request's sdists go through the cargo proxy, as in
   Hermeto. Bench: `../banc/nexus_capture.sh` (real Nexus 3.94.0, once) and `../banc/konflux_mandataire.sh` (its captures,
   offline).
+- **Proxy credentials** (chapter « mandataires », `../cadrage-mandataires-identifiants.md`; owner's decisions of 07/12/2026):
+  `HERMETO_<MANAGER>__PROXY_LOGIN` and `__PROXY_PASSWORD` (or `<manager>.proxy_login` and `proxy_password`; the variable
+  wins), with Hermeto's rules for every manager (both or none, a proxy URL required) and no `:` in the login for every
+  manager (stricter than Hermeto for gomod, yarn and cargo). Kept for each requested manager and for the proxy it goes
+  through (cargo's for pip); ignored for a manager not requested, and for yarn 1, as its proxy. Two managers sharing a
+  registry host must have the same credentials. They are never logged, never written in `closure.json`, the SBOMs or the
+  refusals, and never passed as an argument. **npm**: in npm's own settings file (0600). **yarn 2+**: `npmAlwaysAuth` and
+  `npmAuthIdent` in base64 in closure's settings file for yarn (0600; Hermeto writes the clear form, which yarn reads wrong
+  when the password holds `${`). **gomod**: a `netrc` file (0600) read by go under `GOAUTH=netrc`, `machine` being the host
+  and port of the proxy; a blank in the login or the password, and credentials with a canonical `GOPROXY`, are refused; go
+  is not run again after a `401 Unauthorized` or `403 Forbidden` (Hermeto runs it up to 5 times). **pip, pnpm, bundler,
+  cargo, yarn 2+'s conditional entries**: closure's client sends `Authorization: Basic …` under the proxy's prefixes only
+  (pip: its index and the files under its files prefix, never a file fetched directly, unlike Hermeto; cargo: `config.json`
+  and the crates under `dl`, a header where Hermeto uses cargo's token), until the chapter giving each manager its real
+  binary; two nested prefixes with other credentials are refused. Prices, measured on go 1.27.3 and yarn 4.18.0: go sends
+  the credentials to every path of the proxy's host and port, and again after a redirect to the same host name on another
+  port; yarn sends them to the registry only.
 - **Refused, by name**: pnpm entries outside the npm registry (tarball, git, directory), x-uv (the tool writes no uv settings), rpm `options.ssl` and architecture filters, bundler binary
-  gems, a generic lockfile other than `artifacts.lock.yaml`, `gomod.environment_variables`, registry proxy credentials
-  of a requested type other than npm (`HERMETO_*__PROXY_LOGIN`, `__PROXY_PASSWORD`, `<manager>.proxy_login`…; npm's are
-  given to the real npm in its own settings file, never logged; those of a type not requested are ignored). Output and mount
+  gems, a generic lockfile other than `artifacts.lock.yaml`, `gomod.environment_variables`. Output and mount
   directories must be made of `[A-Za-z0-9._/-]`. `--mode permissive` is run as strict. `CLOSURE_CACHE` names the tool's
   read-only cache (outside Hermeto's contract).
 - **Not like Hermeto**: Go components are modules only (Hermeto also lists packages and the standard library); npm
