@@ -30,7 +30,9 @@ Le dessin demandait de lire cet effet avant Q (« Limites », ligne 151).
 - **Lecteurs par préfixe** (`ref_revue` : `06/s4b.sh` ligne 211, `06/s4d.sh` ligne 477, `05/m4b.sh` lignes 633 à 637, `05/m1b-bundles.sh` lignes 325 et 326) : ils exigent une seule référence par préfixe de digest. Les préfixes ajoutés sont neufs, et aucun appel sans préfixe n'existe (`git grep`).
 - **Lecteurs de la première référence d'une clé** (`preuves.sh`, ligne 1210 ; `07c/predire-publier-essai.sh`, lignes 46 et 48) : la clé `publier-essai` seule, que Q ne touche pas.
 - **Aucun lecteur ne parcourt la liste** pour résoudre chaque référence dans Zot (`git grep` des lecteurs de `taches.yml`, hors `resultats/` et hors la 16).
-- **Non lus** : `10-independent-replay/essais/referrer-porte.sh` (un essai) et les scripts sous `08-trust-plane/essais/` ne sont relevés que par leur nom.
+- **Lecteurs de la liste entière**, lus sur demande du conseiller : `politique/reserve-c/generer.py` (lignes 8 à 14) range toutes les références par clé dans la politique Kyverno rendue, sans compte ni résolution dans Zot. Il n'est appelé que par `rc_kyverno` et `rc_diag` de `preuves.sh` (lignes 1778 à 1803), donc par `reserve_c`, que le rejeu saute (`rejeu.sh`, lignes 196 à 198). `reglec`, joué par le rejeu (ligne 199), ne compare au dépôt que `porte.rego` et `policy.yaml` (`preuves.sh`, lignes 959, 1128 et 1129).
+- **Non lus** : `10-independent-replay/essais/referrer-porte.sh` (un essai) et les autres scripts sous `08-trust-plane/essais/` ne sont relevés que par leur nom.
+- **Ce préalable porte sur l'application** (étape 2), pas sur la pose : le rejeu lit la liste du dépôt.
 
 ### Additif à l'ADR 0002 (vrai choix, question à part)
 
@@ -43,11 +45,11 @@ L'ADR 0002 est **accepté** et ne porte que sur le rpm. Le dessin demande un add
 
 Une première version de ce texte rangeait la fermeture deb dans l'« archive de l'utilisé ». Elle était fausse. Dans l'ADR, cette option garde les **métadonnées signées complètes** de la distribution et permet de **résoudre une dépendance nouvelle sans réseau**. Aucune des deux propriétés n'est mesurée pour la fermeture deb. Texte retenu, de constat seulement :
 
-> **Additif du 08/12/2026 (brique 16, Debian 12), constat sans changement de la décision.** Bookworm suit le point 5 comme trixie. Il est résolu contre des instantanés datés de `snapshot.debian.org` (bookworm et bookworm-security), puis seule la fermeture compte (`builds/fermetures/sample-app-deb12@2ba7f426`). L'écart au doc 00, §11, hérité de la 06 et de la 07d, s'étend donc à bookworm. Que la fermeture deb remplisse les critères de l'archive de l'utilisé (métadonnées signées complètes, résolution d'une dépendance nouvelle sans réseau) n'est pas mesuré.
+> **Additif du 08/12/2026 (brique 16, Debian 12), constat sans changement de la décision.** Bookworm suit le point 5 comme trixie. Son verrou est résolu hors ligne, sur l'index de bookworm en cache (réponse « Hors ligne », A1, du 07/12). `prefetch-deb` tire ensuite les seuls paquets du verrou depuis deux instantanés datés de `snapshot.debian.org` : `debian/20261105T000000Z` et `debian-security/20261207T000000Z` (pipeline signée `prefetch-deb-sample-app` de la 16, lignes 19 et 23). Seule la fermeture compte ensuite (`builds/fermetures/sample-app-deb12@2ba7f426`). Lecture de la session : l'écart au doc 00, §11, hérité de la 06 et de la 07d, s'étend à bookworm. Que la fermeture deb remplisse les critères de l'archive de l'utilisé (métadonnées signées complètes, résolution d'une dépendance nouvelle sans réseau) n'est pas mesuré.
 
 Trois options :
 - **Constat** : l'additif ci-dessus est écrit avant la pose ;
-- **Poser sans additif** : la pose ne l'attend pas ;
+- **Pas d'additif** : rien n'est écrit, et la question de pose peut partir ;
 - **La pose attend** : rien n'est écrit, et la question de pose n'est pas posée.
 
 ## Étape 1 : banc à sec, sur l'hôte seul
@@ -215,7 +217,9 @@ Il ne couvrirait ni signature, ni écriture dans Zot, ni S, ni la poussée.
 **Envoi 1**, après le banc (deux questions indépendantes) :
 
 1. Appliquer la variante de la liste dans le dépôt : « Appliquer (Reco.) » ou « Plus tard ».
-2. Additif à l'ADR 0002 : « Constat », « Poser sans additif » ou « La pose attend » (recommandation après relecture du conseiller).
+2. Additif à l'ADR 0002 : « Constat (Reco.) », « Pas d'additif » ou « La pose attend ».
+
+Aucune réponse de l'envoi 1 n'autorise la pose. Recommandations validées par le conseiller après `cedab9f0`.
 
 **Envoi 2**, après l'étape 2 : la pose, avec la boîte décrite plus haut. Options : « Poser (Reco.) » ou « Plus tard ».
 

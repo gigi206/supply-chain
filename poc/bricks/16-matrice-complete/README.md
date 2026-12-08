@@ -260,7 +260,7 @@ Préparé sur « continue » (2026-12-08T10:34:03Z), sans `kubectl` ni réseau (
 
 - **Liste** : trois références à ajouter, aucune retirée (21 → 24) : `prefetch-deb@c97c73d4` et `construire-builder@fda4f065` (T), `construire-deb@bde403c3` (D).
 - **Banc sur l'hôte** ([`d12-q-banc.sh`](d12-q-banc.sh), [journal](resultats/d12-q-banc.log)) : 17 OK, 0 KO. `ec opa test` 39/39 sous les deux listes ; une fermeture faite par `prefetch-deb@c97c73d4` est admise sous la variante et refusée sous la liste en service.
-- **Effet sur les rejeux** (lu) : aucun lecteur de la liste ne casse ; un rejeu de zéro poserait trois références vers des bundles absents.
+- **Effet sur les rejeux** (lu, non mesuré) : aucun lecteur lu de la liste n'en compte les références ni ne les résout dans Zot ; un rejeu de zéro poserait trois références vers des bundles absents. Deux scripts d'essai ne sont relevés que par leur nom.
 - **À accorder** : l'application dans le dépôt, l'additif à l'ADR 0002, puis la pose, avec quatre Jobs de la porte (témoins avant et après sur `17cc214b` et `ca044da7`). Le Job sur `ca044da7` restera en échec faute de VSA et de scan.
 
 ## D, envoi 2 : deb bookworm signé, construit et publié sous Tekton, fait le 08/12/2026
