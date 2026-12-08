@@ -1,0 +1,32 @@
+{
+  "chainsProvenance": {
+    "chainsPublicKeySha256": "815d0fbebf2c43491e8ed7668ec36049e8538c6e6b4a4192f790c4004344c6a3",
+    "envelopes": 2,
+    "timestampTokens": "non vérifiés par cette étape",
+    "transparencyLog": "non (PoC hors ligne)",
+    "verifiedAt": "2026-12-08T13:25:01Z",
+    "verifiedWith": "cosign verify-attestation --type slsaprovenance1, clé publique de Chains (brique 08)"
+  },
+  "link": "identity",
+  "openpgp": {
+    "fingerprint": "29BA1C48A39C099B7070DCD8C0658591BCF03A86",
+    "publicKeySha256": "20bcaf436ddf28d4a6c0f69384832bb558f5ce6ddc5948da8a801bcd05b749e7"
+  },
+  "signed": {
+    "file": {
+      "name": "sample-app_1.0.0-4~deb12u1_amd64.deb",
+      "sha256": "a572a077536dd84967b6de8e6f9ed0bcdfbaa510eb8091df95ed23a982293522"
+    },
+    "manifestCopiedFrom": "builds/sample-app-deb12",
+    "repository": "signes/sample-app-deb12"
+  },
+  "tools": "apt-utils 3.0.3;gnupg 2.4.7-21+deb13u1;gpg 2.4.7-21+deb13u1+b5;gpgv 2.4.7-21+deb13u1+b5;gzip 1.13-1+deb13u1",
+  "unsigned": {
+    "file": {
+      "name": "sample-app_1.0.0-4~deb12u1_amd64.deb",
+      "sha256": "a572a077536dd84967b6de8e6f9ed0bcdfbaa510eb8091df95ed23a982293522"
+    },
+    "manifest": "sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a",
+    "repository": "builds/sample-app-deb12"
+  }
+}

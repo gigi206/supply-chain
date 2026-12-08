@@ -150,3 +150,10 @@
 16 Debian 12 : S openpgp_repetition	2026-12-08T13:16:57Z	fin 13:17:02Z ; S-2 tenu, clé jetable et dossiers effacés
 16 Debian 12 : S openpgp_signer	2026-12-08T13:17:15Z	fin 13:17:17Z ; S-3 tenu, clé C0658591BCF03A86
 16 Debian 12 : S signes_banc	2026-12-08T13:17:27Z	fin 13:17:31Z ; S-4 tenu, 24 OK 0 KO
+16 Debian 12 : S réponse de l'envoi 2b	2026-12-08T13:24:31Z	« Lancer 2b (Reco.) » (question 2026-12-08T13:24:15Z)
+16 Debian 12 : S scan_sec	2026-12-08T13:24:37Z	fin 13:24:37Z, code 0 (envoi 2b)
+16 Debian 12 : S lien_acces	2026-12-08T13:24:41Z	fin 13:24:49Z, code 0 (envoi 2b)
+16 Debian 12 : S signes_construire	2026-12-08T13:24:56Z	fin 13:24:56Z, code 0 (envoi 2b)
+16 Debian 12 : S signes_publier	2026-12-08T13:24:56Z	fin 13:25:00Z, code 0 (envoi 2b)
+16 Debian 12 : S signes_attester	2026-12-08T13:25:00Z	fin 13:25:06Z, code 0 (envoi 2b)
+16 Debian 12 : S signes_verifier	2026-12-08T13:25:06Z	fin 13:25:07Z, code 0 (envoi 2b)

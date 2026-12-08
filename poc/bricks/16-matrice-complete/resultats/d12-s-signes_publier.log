@@ -1,0 +1,21 @@
+# d12-s.sh signes_publier, 2026-12-08T13:24:56Z, f5a1439f, script 38f3289aedf4c815, journal d12-s-signes_publier.log
+accord du propriétaire, recopié : « Lancer 2b (Reco.) »
+étape publier commencée : 2026-12-08T13:24:56Z ; f5a1439f ; signes-go-4.sh 18a6c0005eabc82e… ; lien-go-4.py 48dc41b4fd87eb80… ; o5-signes.py 329c60eaeab808a4… ; o5-lien.py 3230ff72eeaf043f… ; accord du propriétaire, recopié : « Lancer 2b (Reco.) »
+OK   valeurs archivées relues (o5-signes.py attendus)
+OK   heure 13:24 UTC : hors de la fenêtre 23:30-08:00 UTC
+OK   digests de construire (journal archivé = dossier) : depot-apt fa9c7f8d7acb… ; deb = manifeste non signé ca044da72344…
+OK   configuration de registre de poc-lien présente (mode 600, non lue par la session)
+OK   tiré en anonyme : builds/sample-app-deb12@sha256:ca044da72344…
+OK   builds/sample-app-deb12 : layout contrôlé (o5-zot-controle.py), un seul fichier de sha256 archivé
+OK   poussé par poc-lien : signes/sample-app-deb12@sha256:ca044da72344…
+OK   relu en anonyme : signes/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   signes/sample-app-deb12 : aucun tag
+OK   poussé par poc-lien : signes/depot-apt-deb12@sha256:fa9c7f8d7acb…
+OK   relu en anonyme : signes/depot-apt-deb12@sha256:fa9c7f8d7acbcaa35102befeed945e4583424c0b73ee025e4271ceb64988da71
+OK   signes/depot-apt-deb12 : aucun tag
+à effacer après archivage (chemin littéral) : ~/.cache/supply-chain-poc/16/s/signes/publier
+étape publier finie : 2026-12-08T13:25:00Z
+OK   K3 : aucune ligne de bloc privé dans le journal
+OK   K5 : valeur du secret lien absente du journal et du dossier de l'étape
+OK   K6 : ni mot de passe, ni hash, ni chaîne d'authentification de poc-lien dans le journal et le dossier de l'étape
+# fin 2026-12-08T13:25:00Z, code 0

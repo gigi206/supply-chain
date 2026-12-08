@@ -1,0 +1,29 @@
+# d12-s.sh scan_sec, 2026-12-08T13:24:37Z, f5a1439f, script 38f3289aedf4c815, journal d12-s-scan_sec.log
+OK   graine lue dans rejeu-bloc.sh : sha256:627a3614|sha256:999a0ae4
+OK   deb trixie lu dans pose.sh : 1|@sha256:17cc214
+OK   deb bookworm lu dans d12-d2-build.log (image publiée) : 1|@sha256:ca044da
+OK   deb bookworm : image publiée = sujet de la provenance (D2-29) : builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   fichier deb bookworm (deb produit) : sample-app_1.0.0-4~deb12u1_amd64.deb|a572a077
+OK   sha256 du deb trixie lu dans openpgp-go-4.sh : b87f58bd
+OK   SPKI de la clé lien lue dans le journal cle_lien du rejeu : 1|813fa149
+OK   SPKI du fichier de clé publique du rejeu : 813fa149af37d62a4cb4667ad7d2489338b83ec036070a338170f1924e6416a0
+OK   builds/sample-app-deb12@sha256:ca044da72… présent dans Zot (anonyme)
+OK   CronJob scan-sample-app-deb12 absent
+limites de revocation (limites.tsv) : requêtes 10m et 32Mi, limites 500m et 256Mi
+CronJob scan-sample-app-deb en service : IMAGE 17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 (sc-stockage.poc.test:5000/builds/sample-app-deb), DEPOT sc-stockage.poc.test:5000/builds/scan/sample-app-deb, NOM sample-app-deb, horaire 15 11 * * *
+OK   IMAGE du CronJob trixie = deb en service : sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   S-8 gabarit du Job de scan-sample-app-deb12 égal à celui de scan-sample-app-deb, hors image, sujet et dépôt
+OK   S-8 NATURE dans analyser : deb
+OK   S-8 horaire, fuseau, concurrence : 15 13 * * * Etc/UTC Forbid
+OK   S-8 autres champs de la spec du CronJob égaux à ceux du deb trixie : 0038ef9cc324e4b6
+OK   S-8 scanner.sh de scan-config égal à l'arbre (lu, non réappliqué) : 7251df1567c1cfdd5585b837411b40b4c816c911436dc554079325ab7ff2965c
+OK   referrers de sha256:ca044da72344… sous builds/scan/sample-app-deb12 avant : 0
+dernier referrer de scan du deb trixie : sha256:952730251ea2… (8 au total)
+OK   S-8 répétition : sujet du referrer trixie : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   S-8 répétition : bundle trixie vérifié sur l'hôte (oras blob fetch, clé du scanner)
+{"sujet":["sample-app-deb"],"scannedAt":"2026-12-08T11:16:53.202796846Z","vulnerabilites":5,"kev":0}
+OK   S-8 répétition : nom du sujet signé = NOM du CronJob trixie : sample-app-deb
+spec du CronJob scan-sample-app-deb (sha256, 16) : 0c9d2f0c1663b38f
+fenêtre : 13 h UTC ; scan_cible refusé de 09:00 à 14:59 UTC
+bilan : tout OK, rien d'écrit
+# fin 2026-12-08T13:24:37Z, code 0
