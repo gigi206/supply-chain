@@ -36,6 +36,11 @@ type Options struct {
 	YarnNet      network.Downloader // client of closure for the archives of the conditional yarn 2+ entries, without the read-only cache (nil: Net)
 	NpmRegistry  string             // registry of npm for package-locks ("": DefaultNpmRegistry): the proxy of the npm type
 	NpmAuth      string             // base64 of "login:password" for the npm proxy ("": none); never logged
+	// cargo by the real cargo (cargo.go): the cargo proxy's request prefix ("": crates.io), its credentials (base64 of
+	// "login:password", never logged) and the reading of its config.json, without or with them, for the gate
+	CargoRegistry   string
+	CargoAuth       string
+	CargoConfigJSON func(withCreds bool) ([]byte, error)
 }
 
 // Result is the outcome of one run.
@@ -128,6 +133,23 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	if err != nil {
 		return nil, err
 	}
+	// Cargo.lock of a cargo package: the archives of cargo's cache, controlled (cargo.go); git dependencies from launch's clones
+	byCargo := map[string]common.Entry{}
+	var gitDone []common.Entry
+	for i := range es {
+		for _, x := range launched[i] {
+			if x.Source == "git" {
+				gitDone = append(gitDone, x)
+			}
+		}
+		if len(launched[i]) == 1 && IsCargoByCargo(launched[i][0]) {
+			byCargo[cargoKey(launched[i][0])] = launched[i][0]
+		}
+	}
+	cargoDone, err := f.cargoDownloads(src, packages, byCargo, gitDone, o)
+	if err != nil {
+		return nil, err
+	}
 	var yarnNoZip []string
 	var doneSet []common.Entry
 	var notByGo []string
@@ -142,6 +164,23 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 			why, ok := npmDone.failed[npmKey(x)]
 			if !ok {
 				why = "npm: no package-lock of the request gave this entry to npm"
+			}
+			f.mu.Lock()
+			f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(x), why})
+			f.RefusedEntries = append(f.RefusedEntries, RefusedEntry{x, why})
+			f.mu.Unlock()
+			continue
+		}
+		if len(launched[i]) == 1 && IsCargoByCargo(launched[i][0]) {
+			x := launched[i][0]
+			if s, ok := cargoDone.written[cargoKey(x)]; ok {
+				x.SHA256 = &s
+				doneSet = append(doneSet, x)
+				continue
+			}
+			why, ok := cargoDone.failed[cargoKey(x)]
+			if !ok {
+				why = "cargo: no Cargo.lock of the request gave this entry to cargo"
 			}
 			f.mu.Lock()
 			f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(x), why})

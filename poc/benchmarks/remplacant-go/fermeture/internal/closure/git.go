@@ -385,21 +385,31 @@ func Unpack(output, dest string) (string, error) {
 	}
 	fj, _ := v.(*value.Object)
 	fs, _ := fj.Get("files").([]any)
+	var all []gitFile
+	for _, x := range fs {
+		o, _ := x.(*value.Object)
+		c, _ := o.Get("path").(string)
+		u, _ := o.Get("url").(string)
+		s, _ := o.Get("sha256").(string)
+		all = append(all, gitFile{c, u, s})
+	}
+	refs, _ := fj.Get("references").(*value.Object)
+	return unpackRepos(output, all, refs, dest)
+}
+
+// gitFile is a file of the closure as closure.json records it (path under deps/, address, sha256).
+type gitFile struct{ pathname, url, sha string }
+
+// unpackRepos builds one bare repository per address from the .git.tar files among all (sha256 and objects re-verified), sets
+// the references, and writes the git settings (insteadOf, file only). Used by Unpack at build time and, during fetch, for the git
+// dependencies cargo reads (chapter cargo, D-C2 « Clones de closure »).
+func unpackRepos(output string, all []gitFile, refs *value.Object, dest string) (string, error) {
 	type repo struct {
 		g       string
 		commits []string
 	}
 	repos := map[string]*repo{}
 	re := regexp.MustCompile(`^git/(.+)-([0-9a-f]{40})\.git\.tar$`)
-	type jsonFile struct{ pathname, url, sha string }
-	var all []jsonFile
-	for _, x := range fs {
-		o, _ := x.(*value.Object)
-		c, _ := o.Get("path").(string)
-		u, _ := o.Get("url").(string)
-		s, _ := o.Get("sha256").(string)
-		all = append(all, jsonFile{c, u, s})
-	}
 	sort.Slice(all, func(i, j int) bool { return all[i].pathname < all[j].pathname })
 	for _, x := range all {
 		m := re.FindStringSubmatch(x.pathname)
@@ -434,7 +444,6 @@ func Unpack(output, dest string) (string, error) {
 			}
 		}
 	}
-	refs, _ := fj.Get("references").(*value.Object)
 	cfg := "[safe]\n\tdirectory = *\n[protocol]\n\tallow = never\n[protocol \"file\"]\n\tallow = always\n"
 	var urls []string
 	for u := range repos {

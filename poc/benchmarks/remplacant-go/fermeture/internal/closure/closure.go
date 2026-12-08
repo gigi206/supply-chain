@@ -217,6 +217,10 @@ func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
 		}
 		return []common.Entry{e}, nil
 	}
+	if IsCargoByCargo(e) {
+		// Cargo.lock of a cargo package: the real cargo downloads (cargo.go); here only the rules above, unchanged
+		return []common.Entry{e}, nil
+	}
 	if e.Source == "git" {
 		x, err := f.git(e)
 		return single(x, err)

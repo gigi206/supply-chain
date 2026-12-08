@@ -20,6 +20,7 @@ import (
 	"closure/internal/common"
 	"closure/internal/digest"
 	"closure/internal/format/tomlstrict"
+	"closure/internal/lockfiles"
 )
 
 var reCargoVersion = regexp.MustCompile(`^cargo [0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)? \(`)
@@ -225,4 +226,243 @@ func cargoConfig(home, base, basic string) error {
 
 func tomlString(s string) string {
 	return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(s) + `"`
+}
+
+// IsCargoByCargo says whether an entry is a registry crate of a cargo package's Cargo.lock: the real cargo downloads it. The
+// crates of the Cargo.lock of a pip source archive carry a Note (after.go, hiddenCrates) and stay with closure's client.
+func IsCargoByCargo(e common.Entry) bool {
+	return e.Type == "cargo" && e.Source == "registry" && e.Note == nil && e.Pattern == nil && common.Val(e.URL) != ""
+}
+
+// cargoKey identifies a crate by name and version, as cargo names its archive.
+func cargoKey(e common.Entry) string { return e.Name + "-" + version(e) }
+
+// cargoRun is the outcome of cargoDownloads.
+type cargoRun struct {
+	written map[string]string // cargoKey -> sha256 of the file written
+	failed  map[string]string // cargoKey of the entries of a refused package -> the package's refusal
+}
+
+// cargoDownloads runs cargo for every cargo package of the request and writes the archives of its cache that pass the controls.
+// byKey holds the launched entries downloaded by cargo, by cargoKey; gitDone the git entries launch cloned (their bare
+// repositories are rebuilt for cargo, D-C2).
+func (f *Closure) cargoDownloads(src string, packages []lockfiles.Package, byKey map[string]common.Entry, gitDone []common.Entry, o Options) (cargoRun, error) {
+	res := cargoRun{written: map[string]string{}, failed: map[string]string{}}
+	refused := map[string]bool{}
+	for _, x := range f.RefusedEntries {
+		refused[common.Purl(x.Entry)] = true
+	}
+	tmpRoot := filepath.Join(f.Output, "tmp-cargo")
+	defer removeAll(tmpRoot)
+	n := 0
+	var bin, ver string
+	for _, pk := range packages {
+		if pk.Type != "cargo" {
+			continue
+		}
+		l, err := lockfiles.Readers["cargo"](src, pk.Path, pk.Options)
+		if err != nil {
+			return res, err
+		}
+		dir, err := common.Within(src, pk.Path)
+		if err != nil {
+			return res, err
+		}
+		mainPurl := "cargo " + common.PosixRelative(src, dir)
+		var mine []common.Entry
+		gated, hasGit := false, false
+		for _, e := range l.Entries {
+			gated = gated || refused[common.Purl(e)]
+			hasGit = hasGit || e.Source == "git"
+			if IsCargoByCargo(e) {
+				x, ok := byKey[cargoKey(e)]
+				if !ok {
+					gated = true
+					continue
+				}
+				mine = append(mine, x)
+			}
+		}
+		why := ""
+		leaveOut := func() { // every entry of a refused package stays in the SBOM, refused with the package's reason
+			for _, e := range mine {
+				res.failed[cargoKey(e)] = fmt.Sprintf("cargo: package %s refused: %s", mainPurl, why)
+			}
+		}
+		if len(mine) == 0 && !gated {
+			continue
+		}
+		if gated {
+			why = "another entry of Cargo.lock is refused, cargo did not run"
+			f.refuse(mainPurl, why)
+			leaveOut()
+			continue
+		}
+		tmp := filepath.Join(tmpRoot, fmt.Sprint(n))
+		n++
+		if bin == "" {
+			if bin, ver, err = FindCargo(filepath.Join(tmpRoot, "sonde")); err != nil {
+				bin, why = "", err.Error()
+				f.refuse(mainPurl, why)
+				leaveOut()
+				continue
+			}
+			if o.Log != nil {
+				o.Log(fmt.Sprintf("cargo: cargo vendor by %s (%s)", bin, ver))
+			}
+		}
+		got, err := f.runCargo(src, dir, tmp, bin, mine, hasGit, gitDone, o)
+		removeAll(tmp)
+		if err != nil {
+			var r *common.Refusal
+			if !errors.As(err, &r) {
+				return res, err
+			}
+			why = r.Reason
+			f.refuse(mainPurl, why)
+			leaveOut()
+			continue
+		}
+		for _, e := range mine {
+			b := got[cargoKey(e)]
+			ok, err := digest.Verify(b, e.Hashes)
+			if err != nil {
+				return res, err
+			}
+			x, err := f.writeEntry(e, "cargo/"+cargoKey(e)+".crate", b, common.Val(e.URL), ok)
+			if err != nil {
+				return res, err
+			}
+			res.written[cargoKey(e)] = *x.SHA256
+		}
+		if o.Log != nil {
+			o.Log(fmt.Sprintf("cargo cache: %d crates of %s checked against Cargo.lock", len(mine), mainPurl))
+		}
+	}
+	return res, nil
+}
+
+// cargoCopy copies the package for cargo: folders, regular files and the links that stay inside the package; no .cargo/ (cargo
+// would read it: settings of the project are not cargo's here) nor .git/, and not the output when it lies inside.
+func cargoCopy(src, dst, skip string) error {
+	if err := filepath.WalkDir(src, func(p string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if (skip != "" && p == skip) || (d.IsDir() && p != src && (d.Name() == ".cargo" || d.Name() == ".git")) {
+			return filepath.SkipDir
+		}
+		if d.Type()&os.ModeSymlink != 0 {
+			l, err := os.Readlink(p)
+			if err != nil {
+				return err
+			}
+			t := l
+			if !filepath.IsAbs(t) {
+				t = filepath.Join(filepath.Dir(p), l)
+			}
+			if rel, err := filepath.Rel(src, filepath.Clean(t)); err != nil || rel == ".." || strings.HasPrefix(rel, "../") || filepath.IsAbs(l) {
+				r, _ := filepath.Rel(src, p)
+				return common.Refuse("cargo: link %s leads outside the package", r)
+			}
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	return copyTreeExcept(src, dst, func(p string, d os.DirEntry) bool {
+		return (skip != "" && p == skip) || d.Name() == ".cargo" || d.Name() == ".git"
+	})
+}
+
+// runCargo runs cargo vendor for one package on a copy under tmp and returns the archives of its cache, checked against
+// Cargo.lock (cargoCacheRead). Refusals: a parent directory cargo would read, the gate of the proxy, cargo's failure (its last
+// output, no new attempt; a death by signal included), the cache.
+func (f *Closure) runCargo(src, dir, tmp, bin string, mine []common.Entry, hasGit bool, gitDone []common.Entry, o Options) (map[string][]byte, error) {
+	cp := filepath.Join(tmp, "src")
+	if err := cargoCopy(dir, cp, common.Resolve(f.Output)); err != nil {
+		return nil, err
+	}
+	own := false
+	if b, err := os.ReadFile(filepath.Join(cp, "Cargo.toml")); err == nil {
+		if own, err = hasWorkspace(string(b)); err != nil {
+			return nil, common.Refuse("cargo: Cargo.toml: %v", err)
+		}
+	}
+	if err := cargoParents(cp, own); err != nil {
+		return nil, err
+	}
+	home, ch, binDir := filepath.Join(tmp, "home"), filepath.Join(tmp, "cargo-home"), filepath.Join(tmp, "bin")
+	for _, d := range []string{home, ch, binDir} {
+		if err := os.MkdirAll(d, 0o700); err != nil {
+			return nil, err
+		}
+	}
+	basic := o.CargoAuth
+	if o.CargoRegistry != "" && basic != "" {
+		use, err := cargoGate(o.CargoConfigJSON)
+		if err != nil {
+			return nil, err
+		}
+		if !use {
+			basic = ""
+			if o.Log != nil {
+				o.Log("cargo: the registry proxy's config.json does not require authentication: cargo sends no credentials")
+			}
+		} else if o.Log != nil {
+			o.Log("cargo: proxy credentials given to cargo in its own settings file (0600), never logged")
+		}
+	}
+	if err := cargoConfig(ch, o.CargoRegistry, basic); err != nil {
+		return nil, err
+	}
+	if err := os.Symlink(bin, filepath.Join(binDir, "cargo")); err != nil {
+		return nil, err
+	}
+	env := []string{"PATH=" + binDir, "HOME=" + home, "CARGO_HOME=" + ch, "CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=allow",
+		"CARGO_TERM_COLOR=never"}
+	if v, ok := os.LookupEnv("SSL_CERT_FILE"); ok {
+		env = append(env, "SSL_CERT_FILE="+v)
+	}
+	if hasGit {
+		// D-C2: cargo reads the git dependencies from the bare repositories rebuilt from closure's clones, file:// only
+		var all []gitFile
+		for _, x := range f.Files {
+			all = append(all, gitFile{x.Path, x.URL, x.SHA256})
+		}
+		refs, err := References(src, gitDone)
+		if err != nil {
+			return nil, err
+		}
+		cfg, err := unpackRepos(f.Output, all, refs, filepath.Join(tmp, "git"))
+		if err != nil {
+			return nil, err
+		}
+		gitBin := filepath.Join(tmp, "git-bin")
+		if err := os.MkdirAll(gitBin, 0o700); err != nil {
+			return nil, err
+		}
+		if err := os.Symlink(DefaultGit(), filepath.Join(gitBin, "git")); err != nil {
+			return nil, err
+		}
+		env[0] += ":" + gitBin
+		env = append(env, "GIT_CONFIG_GLOBAL="+cfg, "GIT_CONFIG_NOSYSTEM=1", "CARGO_NET_GIT_FETCH_WITH_CLI=true")
+	}
+	limitCoreDumps()
+	cmd := exec.Command(bin, "vendor", "--locked", "--versioned-dirs", "--respect-source-config", filepath.Join(tmp, "vendor"))
+	cmd.Dir, cmd.Env = cp, env
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		var exit *exec.ExitError
+		if !errors.As(err, &exit) {
+			return nil, err
+		}
+		return nil, common.Refuse("cargo vendor failed (%v): %s", err, tail(strings.TrimSpace(string(out)), 600))
+	}
+	want := map[string]string{}
+	for _, e := range mine {
+		s, _ := e.Hashes.Get("sha256")
+		want[cargoKey(e)] = s
+	}
+	return cargoCacheRead(filepath.Join(ch, "registry", "cache"), want)
 }

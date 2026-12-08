@@ -336,11 +336,16 @@ func goModFiles(dir string) (map[string]string, error) {
 
 // copyTree copies the sources (folders, regular files, links as links), leaving out skip (the output, when it lies inside).
 func copyTree(src, dst, skip string) error {
+	return copyTreeExcept(src, dst, func(p string, _ fs.DirEntry) bool { return skip != "" && p == skip })
+}
+
+// copyTreeExcept is copyTree, leaving out every folder for which leave is true.
+func copyTreeExcept(src, dst string, leave func(p string, d fs.DirEntry) bool) error {
 	return filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if skip != "" && p == skip {
+		if d.IsDir() && p != src && leave(p, d) {
 			return fs.SkipDir
 		}
 		rel, _ := filepath.Rel(src, p)

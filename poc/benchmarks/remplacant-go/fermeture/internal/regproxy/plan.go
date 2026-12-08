@@ -217,6 +217,26 @@ func Wire(opts *closure.Options, client *network.Client, byHost map[string]Proxy
 		opts.NpmRegistry = px.Base
 		opts.NpmAuth = auth[px.Via].Basic
 	}
+	// cargo (a cargo package, not a pip sdist's crates): cargo's registry is the cargo proxy, with its credentials; the gate
+	// reads config.json without them (a client of its own, which admits the prefix without credentials) and with them
+	cargo := false
+	for _, p := range packages {
+		cargo = cargo || p.Type == "cargo"
+	}
+	if px, ok := byHost["static.crates.io"]; ok && cargo {
+		base := px.Base
+		anon := network.New(nil)
+		if err := anon.AllowProxy(base); err != nil {
+			return fail(Unsupported, "%v", err)
+		}
+		opts.CargoRegistry, opts.CargoAuth = base, auth[px.Via].Basic
+		opts.CargoConfigJSON = func(withCreds bool) ([]byte, error) {
+			if withCreds {
+				return client.Get(base+"config.json", "application/json")
+			}
+			return anon.Get(base+"config.json", "application/json")
+		}
+	}
 	// gomod: go downloads, through the gomod registry proxy when one is given (one URL, no direct)
 	if px, ok := byHost["proxy.golang.org"]; ok {
 		opts.GoProxy = px.Base

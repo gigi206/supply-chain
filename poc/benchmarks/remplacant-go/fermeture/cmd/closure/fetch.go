@@ -135,6 +135,13 @@ func cmdFetch(args []string) int {
 	if o.cache != "" && hasBerry(src, packages) {
 		opts.Log("yarn 2+: the cache is not read for yarn 2+, the real yarn downloads (owner's decision of 07/12/2026)")
 	}
+	// cargo packages: cargo downloads (the cargo proxy, or crates.io), the cache is not read for them (cadrage-cargo-binaire.md)
+	for _, p := range packages {
+		if p.Type == "cargo" && o.cache != "" {
+			opts.Log("cargo: the cache is not read for cargo packages, the real cargo downloads (owner's decisions of 08/12/2026)")
+			break
+		}
+	}
 	// package-locks: npm downloads from its registry (the npm proxy, or https://registry.npmjs.org/)
 	for _, p := range packages {
 		if p.Type == "npm" && o.cache != "" {
