@@ -105,6 +105,19 @@ Lancé sous l'accord du 18/11, avec `GARDER=1`, après deux commits du script : 
 - Un commit, à relire par toi avant toute poussée.
 - Rien n'est posé : la ConfigMap garde la liste en service.
 
+### Accord et application
+
+Question posée à 2026-12-08T10:50:38Z. Réponses à 2026-12-08T11:27:52Z (heures lues dans le journal de la session) : « **Appliquer (Reco.)** » et « **Constat (Reco.)** ».
+
+**Application**, faite par la session :
+- `taches.yml` écrit depuis la variante gardée (sha256 contrôlé `6d280808…`), la marque `@ACCORD_Q@` remplacée trois fois par l'accord et son heure. Diff avec la variante : les trois lignes de la marque seulement. Diff avec HEAD : 18 lignes ajoutées, aucune retirée ; 24 références ; empreinte `f09d666e844b98f6`. Mode 664, inchangé.
+- `ec opa test` sur le dépôt : **39/39** (11:28:25Z). Un premier essai, à 11:28:17Z, n'a joué aucun test : `mise exec` lancé hors du dépôt ne trouvait pas `ec`. Rejoué avec le `ec` du dépôt (`mise which ec`, 0.10.42). Dossier `16/q-appliquer` effacé après chaque essai.
+- Additif écrit à la fin de l'ADR 0002.
+- `~/.cache/supply-chain-poc/16/q-variante` effacé (11:28:36Z), comme annoncé dans la question.
+- **Rien n'est posé** : la ConfigMap de la porte garde la liste en service (prédite `8951cb81`) jusqu'à la pose.
+
+**Prédiction de pose mise à jour** : T-1 et P-1 attendent désormais l'empreinte `f09d666e844b98f6`.
+
 ## Étape 3 : pose et jugements (second accord, envoi à part)
 
 La question de pose ne part qu'après l'étape 2 et la réponse sur l'additif.

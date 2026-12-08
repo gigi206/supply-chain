@@ -58,6 +58,12 @@ trusted_tasks:
     # d'essai avant signature (C2). Remplace 4dac0609 (image d'amorce), retirée le 06/12/2026 (accord « Appliquer (Reco.) », 21:25:45 UTC) après
     # C6 (fermeture e47f8719 reproduite) et R (graine 627a3614 reproduite) ; banc : 16-matrice-complete/auto-amorcage/c45-predictions.md
     - ref: sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+    # Brique 16, Debian 12, T (signée sous l'accord « Tout lancer (Reco.) » du 07/12/2026, 17:43:07 UTC ; journal
+    # 16-matrice-complete/resultats/d12-t2-signer-taches.log) : 16-matrice-complete/debian12/taches/prefetch-deb.signee.yaml,
+    # copie de la version de C2 (0af5fd86) pour bookworm et bookworm-security (un seul arbre miroir/) ; même image (graine),
+    # même nom, donc même sortie prefetch-deb-sortie. A produit la fermeture builds/fermetures/sample-app-deb12@2ba7f426 (P).
+    # Ajoutée par Q (accord « Appliquer (Reco.) » du 08/12/2026, 11:27:52 UTC) ; 0af5fd86 (trixie) reste listée
+    - ref: sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
   # Brique 06, S4a : 06-deb-sbuild/builder/construire-builder.signee.yaml, pod Kata privilégié en root (mmdebstrap --mode=root),
   # même image d'amorce, sans aucune entrée ni sortie réseau (NetworkPolicy builder-sans-sortie), miroir lu en lecture seule et
   # revérifié, image sbuild-debian13 en layout OCI écrit à la main. Tâche privilégiée : acceptée par la porte dans toute
@@ -82,6 +88,12 @@ trusted_tasks:
     # un pod d'essai avant signature (C2), puis par R (graine reconstruite au bit près). Remplace ee7e49ac (image d'amorce),
     # retirée le 06/12/2026 (même accord) ; le commentaire de la 07d ci-dessus la décrit pour mémoire
     - ref: sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+    # Brique 16, Debian 12, T (même accord, même journal) : 16-matrice-complete/debian12/taches/construire-builder.signee.yaml,
+    # copie de la version de C2 (4a50d537) : racine trixie, chroot de sbuild bookworm (second miroir) ; même nom, donc même
+    # NetworkPolicy builder-sans-sortie. A construit builds/builders/sbuild-debian12@5b257f00 (B). La provenance du
+    # constructeur est hors du jugement de la porte (porte.rego, lignes 87 et 88) : listée sans effet mesuré.
+    # Ajoutée par Q (accord « Appliquer (Reco.) » du 08/12/2026, 11:27:52 UTC) ; 4a50d537 (trixie) reste listée
+    - ref: sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
   # Brique 07d, étape 4 (signée le 26/11/2026 à 17:01:20 UTC, builder-go-signer.log, reprise sans re-signature dans
   # builder-go-signer-2.log ; accord du propriétaire « J'autorise ») : 07d-deb-go126/builder/preparer-builder.signee.yaml, pod runc
   # restreint (UID 65532, capacités retirées, sans élévation) sans secret, image d'outils plateforme/outils-horodatage@c7bebae2 ;
@@ -121,6 +133,12 @@ trusted_tasks:
     # Retrait du 01/12/2026 (rejeu de zéro « go-amont », D2 ; accord du propriétaire « Oui, applique D2 », 12:00:08Z) : la version
     # de la 06 (3726ff0b) n'est plus listée ; la 07d est close et le rejeu ne reconstruit plus 60f25f5c ni ed471138
     - ref: sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+    # Brique 16, Debian 12, D (signée sous l'accord « Tout lancer (Reco.) » du 08/12/2026, 09:06:09 UTC ; journal
+    # 16-matrice-complete/resultats/d12-d2-signer-tache.log) : 16-matrice-complete/debian12/taches/construire-deb.signee.yaml,
+    # gabarit de la 07d avec l'image builds/builders/sbuild-debian12@5b257f00, chroot et suite bookworm (lignes 12 et 68) ;
+    # même nom, donc même NetworkPolicy construction-deb-sans-sortie et même règle construction_kata. A construit
+    # builds/sample-app-deb12@ca044da7 (D, deux builds identiques). Ajoutée par Q (accord « Appliquer (Reco.) » du 08/12/2026, 11:27:52 UTC) ; fc29f221 (trixie) reste listée
+    - ref: sha256:bde403c3587de6f42bf935bdac44289dbbb900ca2c6bc96c80567842c1e82312
   # Brique 05, M4b (signée le 18/11/2026 entre 09:57:50 et 09:57:52 UTC, chrono.tsv ; accord permanent du 18/11) :
   # 05-rpm-mock/fermeture/prefetch-rpm.signee.yaml, pod runc restreint (UID 65532, runAsNonRoot, capacités retirées, sans
   # élévation) sans aucun secret, 2 CPU et 2 Gi ; image d'outillage de M3 par digest (essais-05/mock-rocky9@99790c13,

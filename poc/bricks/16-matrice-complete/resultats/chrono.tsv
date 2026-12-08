@@ -135,3 +135,5 @@
 16 Debian 12 : D envoi 2, build	2026-12-08T09:50:51Z	fin 10:00:08Z, 96 OK, 0 écart ; PipelineRun 375 s ; IMAGE_DIGEST ca044da7 = banc ; builds/sample-app-deb12
 16 Debian 12 : Q prédictions	2026-12-08T10:40:40Z	préparation à sec depuis 2026-12-08T10:34:03Z (« continue ») ; 3 références à ajouter (c97c73d4, fda4f065, bde403c3) ; 4 Jobs prévus pour la pose
 16 Debian 12 : Q banc à sec	2026-12-08T10:46:20Z	fin 10:46:22Z, 17 OK, 0 KO ; variante 6d280808 (24 références) gardée
+16 Debian 12 : Q réponse de l'envoi 1	2026-12-08T11:27:52Z	« Appliquer (Reco.) » et « Constat (Reco.) » (question 2026-12-08T10:50:38Z)
+16 Debian 12 : Q application	2026-12-08T11:27:52Z	début = la réponse (écriture de taches.yml non horodatée ; une heure de 11:28:00Z, écrite sans lecture, corrigée avant commit) ; fin 11:28:36Z ; taches.yml f09d666e (24 références), ec opa test 39/39, additif ADR 0002

@@ -133,3 +133,13 @@ Toutes sur l'hôte, sans réseau sauf T1, avec un Zot jetable (Zot 2.1.22 et ora
 - **Doc 02, ligne 40** : le nœud « Pulp snapshots » est renommé après l'acceptation (« Instantanés rpm, archive de l'utilisé dans Zot ») ; additifs datés au tableau des ADR du doc 02 et aux lignes 234 et 235 du doc 00.
 - **Vrai Zot** : pousser l'archive dans le vrai Zot demande un accord nommé et, avant, la sémantique de la rétention.
 - **deb** : l'écart au doc 00 reste ouvert ; aptly et pulp_deb n'ont jamais été mis au banc.
+
+## Additif du 08/12/2026 (décision « Constat (Reco.) » du propriétaire, 2026-12-08T11:27:52Z) : Debian 12, brique 16
+
+**Constat, sans changement de la décision.** Bookworm suit le point 5 comme trixie.
+
+- Son verrou est résolu hors ligne, sur l'index de bookworm en cache (réponse « Hors ligne (Reco.) » du 07/12/2026, option A1 du [dessin](../../poc/bricks/16-matrice-complete/resultats/d12-dessin.md)).
+- `prefetch-deb` tire ensuite les seuls paquets du verrou depuis deux instantanés datés de `snapshot.debian.org` : `debian/20261105T000000Z` et `debian-security/20261207T000000Z` (pipeline signée [`prefetch-deb-sample-app.signee.yaml`](../../poc/bricks/16-matrice-complete/debian12/pipelines/prefetch-deb-sample-app.signee.yaml) de la 16, lignes 19 et 23).
+- Seule la fermeture compte ensuite : `builds/fermetures/sample-app-deb12@2ba7f426`.
+
+Lecture de la session : l'écart au doc 00, §11, hérité de la 06 et de la 07d, s'étend à bookworm. Que la fermeture deb remplisse les critères de l'archive de l'utilisé (métadonnées signées complètes, résolution d'une dépendance nouvelle sans réseau) **n'est pas mesuré**. Question posée à 2026-12-08T10:50:38Z ([prédictions de Q](../../poc/bricks/16-matrice-complete/resultats/d12-q-predictions.md)).
