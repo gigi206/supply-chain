@@ -434,3 +434,61 @@ Dans les deux cas, la conception reste la forme base64.
   mesuré sur Hermeto (N).
 - **Conception** : la forme base64 de closure n'a jamais de `${`, `"`, `\` ni `#`.
 - Aucun canari dans la sortie de yarn ni dans les `execve`.
+
+## Additif avant le code de `closure fetch` (relevé `date -u` : 2026-12-08T08:47:10Z, relecture du conseiller)
+
+Fait depuis l'ordre du code : étapes 1 à 4 et identifiants communs de la façade (`4f87a7e3` à `3f6f2940`), tests écrits et
+commités avant chaque code, deux mutations de gomod vues par les tests.
+
+### Marques SBOM : une phrase du cadrage était fausse
+
+- **État réel, lu dans le code** : le champ `Proxy` du modèle n'est écrit que par le format de Hermeto (`sbom/hermeto.go`,
+  `model.go`:46). Dans la façade, `markProxied` passe après l'écriture des SBOM de `closure.Fetch` : `closure.bom.cdx.json`
+  et `closure.bom.spdx.json` n'ont jamais porté de marque sous mandataire, et c'est l'état validé par les rejeux.
+- **Ce qui était écrit** : « les marques SBOM aussi » (Q1, option (a)) et « mêmes marques SBOM que la façade » (témoin de
+  `closure fetch --hermeto-proxies`). Pour `closure fetch`, qui n'écrit que ses propres SBOM, c'était faux.
+- **Témoin réécrit** : `closure fetch --hermeto-proxies` contre la façade, mêmes variables, sur un même cas :
+  - `deps/` et `closure.json` égaux octet pour octet ;
+  - `bom.json` et `bom.spdx.json` de `closure fetch` égaux à `closure.bom.cdx.json` et `closure.bom.spdx.json` de la
+    façade, dates neutralisées ;
+  - le `bom.json` façon Hermeto (marques) reste propre à la façade.
+- **Question Q2 posée au propriétaire** (ne bloque pas le code de l'étape 5, qui ne diffère que d'un appel ; bloque les
+  prédictions des témoins et le rejeu).
+
+### Lecture du fichier par `--hermeto-config`
+
+- Le cadrage dit « toute autre clé du fichier est ignorée ». `ReadFile` refuse aujourd'hui les clés inconnues,
+  `gomod.environment_variables` et la section `closure` (rôle de la façade). Pour `closure fetch` :
+  - la section `closure` est ignorée et le journal le dit (les réglages de `closure fetch` viennent de `--settings`) ;
+  - une clé inconnue et `gomod.environment_variables` sont ignorées et journalisées ;
+  - une clé de mandataire lue (`proxy_url`, `proxy_login`, `proxy_password`, `goproxy_url`) d'un mauvais type reste refusée.
+- Test à écrire d'abord : le fichier de la façade, avec sa section `closure:`, passe `--hermeto-config`.
+
+### Client de closure : arrêt après un 401 ou un 403 (choix de session, écart nommé)
+
+- **Constat** : `Client.Get` ne relance pas sur un 4xx, mais rien n'arrête la série : avec un mot de passe faux, une
+  demande refusée par entrée de pip, pnpm, bundler ou cargo, sur un vrai compte. C'est le risque nommé pour go.
+- **Choix** : après un 401 ou un 403 reçu sous un préfixe muni d'identifiants, le client refuse toute demande suivante sous
+  un préfixe muni d'identifiants, sans l'envoyer, avec une raison qui nomme le code reçu. Hermeto n'a pas cet arrêt.
+- **Prédiction du témoin** (mot de passe faux, un cas pip ou pnpm) : au plus 8 demandes « fausse » (les téléchargements en
+  vol, `closure.go`:258), code 2 ou refus, raisons qui nomment le 401, aucun canari.
+
+### Fuite préexistante d'une URL à identifiants (mesurée)
+
+- `regproxy.For` écrit l'URL brute dans son refus (`%q`). Mesuré à 08:47Z par un test jetable : avec
+  `https://canari-login-7f3a:canari-mdp-91bd@n.example.org/x/`, les trois types (npm, gomod, cargo) écrivent le login et le
+  mot de passe en clair dans la raison, qui va au journal de la façade, et désormais aussi à celui de `closure fetch`.
+- **Correction** : la partie identifiant de l'URL est masquée dans tout refus de `For`, avec un test canari.
+
+### Lignes de journal changées
+
+- « proxy credentials of npm: given to npm in its own settings file » devient « proxy credentials of npm: kept, never
+  logged », et les outils écrivent leur propre ligne (npm, yarn, go). `grep` dans `banc/` : aucun témoin ne cherche
+  l'ancienne ligne.
+
+### `closure fetch` : ordre des clients
+
+- Comme la façade : un seul client, `regproxy.Wire` (qui pose `YarnNet`), puis le cache devant `opts.Net` seul. Sans option,
+  le plan est vide et le comportement est celui d'aujourd'hui (un client de plus pour yarn n'avait pas d'état propre).
+- Sans option, `EnvironProxies` et `EnvironCredentials` ne sont pas appelés. Avec une option, une variable d'un type inconnu
+  est journalisée comme ignorée, comme dans la façade.
