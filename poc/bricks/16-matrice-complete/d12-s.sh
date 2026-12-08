@@ -37,7 +37,7 @@ P07=$b/07a-sbom-grype
 RB=$h/resultats/d12-s                                  # journaux des variantes
 TD=$HOME/.cache/supply-chain-poc/16/s                  # travail (variantes, dossiers des variantes, scan)
 S16=$HOME/.cache/supply-chain-poc/16/secrets-s         # secret lien de S (écrit et lu par la variante, jamais par la session)
-RJ=$H07D/resultats/rejeu-bloc-go-amont-3               # clé lien du rejeu du 01/12 (clé publique, journal cle_lien)
+RJEU=$H07D/resultats/rejeu-bloc-go-amont-3             # clé lien du rejeu du 01/12 (clé publique, journal cle_lien)
 O8=$HOME/.cache/supply-chain-poc/08
 CA=$O8/pki/ca-poc.crt
 GRAF=https://${REG_HOTE%:*}:3001
@@ -51,7 +51,7 @@ DEB12=$(sed -n "s#^image publiée : $REG/\(builds/sample-app-deb12@sha256:[0-9a-
 DEB12_SUJET=$(sed -n "s#^OK   D2-29 sujet : $REG/\(builds/sample-app-deb12@sha256:[0-9a-f]\{64\}\)\$#\1#p" "$h/resultats/d12-d2-build.log")
 read -r DEB12_NOM DEB12_SHA < <(sed -n -E 's/^ +deb produit : (sample-app_[^ ]+_amd64\.deb) ([0-9a-f]{64}) \(.*/\1 \2/p' "$h/resultats/d12-d2-build.log")
 DEB_SHA_TRIXIE=$(sed -n 's/^DEB_SHA=\([0-9a-f]\{64\}\)$/\1/p' "$H07D/openpgp-go-4.sh")
-SPKI=$(sed -n -E 's/.*clé publique exportée : .* SPKI sha256 ([0-9a-f]{64})\)$/\1/p' "$RJ/openbao-lien-go-cle_lien.log")
+SPKI=$(sed -n -E 's/.*clé publique exportée : .* SPKI sha256 ([0-9a-f]{64})\)$/\1/p' "$RJEU/openbao-lien-go-cle_lien.log")
 NOM12=sample-app-deb12
 CRON=scan-sample-app-deb12
 CRON_TRIXIE=scan-sample-app-deb
@@ -78,22 +78,22 @@ if t.count(a) != int(k):
 open(f, 'w', encoding='utf-8').write(t.replace(a, n))
 PY
 }
-ecart_lignes() { echo "     écart avec l'original ${1#"$b"/} : $(diff "$1" "$2" | grep -c '^[<>]' || true) ligne(s) < et >"; }
+ecart_lignes() { echo "     écart avec l'original ${1#"$b"/} : $(diff "$1" "$2" | grep -c '^[<>]' || true) ligne(s) < et > ; variante ${2##*/} sha256 $(sha256sum < "$2" | cut -c1-16)…"; }
 
 valeurs() {
-  attendu "graine lue dans rejeu-bloc.sh" "${GRAINE:0:15}|${RACINE_GRAINE:0:15}" "sha256:627a361|sha256:999a0ae"
+  attendu "graine lue dans rejeu-bloc.sh" "${GRAINE:0:15}|${RACINE_GRAINE:0:15}" "sha256:627a3614|sha256:999a0ae4"
   attendu "deb trixie lu dans pose.sh" "$(grep -c . <<< "$DEB")|${DEB:21:15}" "1|@sha256:17cc214"
   attendu "deb bookworm lu dans d12-d2-build.log (image publiée)" "$(grep -c . <<< "$DEB12")|${DEB12:23:15}" "1|@sha256:ca044da"
   attendu "deb bookworm : image publiée = sujet de la provenance (D2-29)" "$DEB12_SUJET" "$DEB12"
   attendu "fichier deb bookworm (deb produit)" "$DEB12_NOM|${DEB12_SHA:0:8}" "sample-app_1.0.0-4~deb12u1_amd64.deb|a572a077"
   attendu "sha256 du deb trixie lu dans openpgp-go-4.sh" "${DEB_SHA_TRIXIE:0:8}" b87f58bd
   attendu "SPKI de la clé lien lue dans le journal cle_lien du rejeu" "$(grep -c . <<< "$SPKI")|${SPKI:0:8}" "1|813fa149"
-  attendu "SPKI du fichier de clé publique du rejeu" "$(openssl pkey -pubin -in "$RJ/lien-cle-publique.pem" -outform DER | sha256sum | cut -c1-64)" "$SPKI"
+  attendu "SPKI du fichier de clé publique du rejeu" "$(openssl pkey -pubin -in "$RJEU/lien-cle-publique.pem" -outform DER | sha256sum | cut -c1-64)" "$SPKI"
 }
 cle_publique() { # clé publique lien du rejeu recopiée dans RB (lue par les variantes sous ce nom), SPKI contrôlée
   mkdir -p "$RB"
-  [ -e "$RB/lien-cle-publique.pem" ] || cp "$RJ/lien-cle-publique.pem" "$RB/lien-cle-publique.pem"
-  attendu "clé publique lien de RB égale à celle du rejeu" "$(sha256sum < "$RB/lien-cle-publique.pem" | cut -c1-64)" "$(sha256sum < "$RJ/lien-cle-publique.pem" | cut -c1-64)"
+  [ -e "$RB/lien-cle-publique.pem" ] || cp "$RJEU/lien-cle-publique.pem" "$RB/lien-cle-publique.pem"
+  attendu "clé publique lien de RB égale à celle du rejeu" "$(sha256sum < "$RB/lien-cle-publique.pem" | cut -c1-64)" "$(sha256sum < "$RJEU/lien-cle-publique.pem" | cut -c1-64)"
 }
 
 # --- variantes -----------------------------------------------------------------------------------------------------------------
@@ -184,6 +184,8 @@ $(cat "$POL")
 POL
 EOF' '  grep -qx "$NOM_POL" <<<"$avant" || { ko "politique $NOM_POL absente (posée par le rejeu du 01/12) : aucune écriture"; return 1; }
   echo "### politique $NOM_POL déjà présente (rejeu du 01/12) : relue, non réécrite (brique 16, S)"' 1
+  remplacer_texte "$v" '|| ko "politique $NOM_POL relue ($lu) différente du fichier ($(sans_commentaires < "$POL"))"' \
+    '|| { ko "politique $NOM_POL relue ($lu) différente du fichier ($(sans_commentaires < "$POL")) : aucun secret créé"; return 1; }' 1
   remplacer_texte "$v" '[ "$(printf '"'%s\n%s\n'"' "$avant" "$NOM_POL" | sort)" = "$apres" ] && echo "OK   seule politique ajoutée : $NOM_POL" || ko "politiques : différence autre que l'"'"'ajout de $NOM_POL"' \
     '[ "$avant" = "$apres" ] && echo "OK   politiques inchangées pendant l'"'"'étape (aucune ajoutée)" || ko "politiques changées pendant l'"'"'étape"' 1
   remplacer_texte "$v" '-display-name=brique07d-lien' '-display-name=brique16-lien' 1
@@ -278,7 +280,26 @@ etape_openpgp_prealables() {
   mesure "S-1 membres du deb (ar t, sur l'hôte)" "$m" "debian-binary control.tar.xz data.tar.xz"
   [ "$ECARTS" = 0 ] || echec "S-1 : membres du deb inattendus ; S3 ne se lancera pas"
 }
-etape_openpgp_repetition() { bash "$TD/variantes/openpgp-go-4.sh" repetition; }
+effacer_cle() { # piège de sortie : la clé privée jetable n'est jamais laissée sur le disque (openpgp-repetition.sh de l'auto-amorçage)
+  if [ -e "$HOME/.cache/supply-chain-poc/16/s/openpgp/repetition-secrets" ]; then
+    unshare --map-auto --map-root-user find "$HOME/.cache/supply-chain-poc/16/s/openpgp/repetition-secrets" -delete || echo "KO   effacement de repetition-secrets : code $?"
+    echo "piège : repetition-secrets $([ -e "$HOME/.cache/supply-chain-poc/16/s/openpgp/repetition-secrets" ] && echo PRÉSENT || echo effacé)"
+  fi
+}
+etape_openpgp_repetition() { # S-2 ; clé jetable effacée dans tous les cas ; dossiers de la répétition effacés si 0 KO
+  local rc=0 x
+  [ ! -e "$TD/openpgp/repetition" ] || echec "répétition déjà jouée (dossier présent)"
+  trap effacer_cle EXIT
+  trap 'exit 143' TERM INT
+  bash "$TD/variantes/openpgp-go-4.sh" repetition || rc=$?
+  effacer_cle
+  [ "$rc" = 0 ] || echec "répétition en échec (code $rc) : dossiers gardés pour le diagnostic"
+  for x in "$HOME/.cache/supply-chain-poc/16/s/openpgp/repetition" "$HOME/.cache/supply-chain-poc/16/s/openpgp/repetition-vierge" "$HOME/.cache/supply-chain-poc/16/s/openpgp/repetition-racine-apt"; do
+    [ ! -e "$x" ] || unshare --map-auto --map-root-user find "$x" -delete || echo "KO   effacement de ${x/#$HOME/\~} : code $?"
+    mesure "dossier de répétition ${x##*/} effacé" "$([ -e "$x" ] && echo présent || echo absent)" absent
+  done
+  [ "$ECARTS" = 0 ] || echec "$ECARTS écart(s)"
+}
 etape_openpgp_signer() { accord; ACCORD=$ACCORD bash "$TD/variantes/openpgp-go-4.sh" signer; }
 etape_signes_banc() { [ -s "$TD/openpgp/signer/depot/dists/poc/InRelease" ] || echec "dépôt signé absent : openpgp_signer d'abord"; bash "$TD/variantes/signes-go-4-banc.sh"; }
 etape_lien_acces() { accord; valeurs; cle_publique; ACCORD=$ACCORD bash "$TD/variantes/openbao-lien-go.sh" acces_lien; }
@@ -311,7 +332,7 @@ etape_scan_cible() {
   kubectl create job -n scan "$JOB" --from="cronjob/$CRON" < /dev/null
   debut=$(date +%s)
   for _ in $(seq 380); do
-    etat=$(kubectl get job -n scan "$JOB" -o jsonpath='{.status.succeeded}/{.status.failed}' < /dev/null)
+    etat=$(kubectl get job -n scan "$JOB" -o jsonpath='{.status.succeeded}/{.status.failed}' < /dev/null || true)
     case $etat in 1/*|*/1) break ;; esac
     sleep 5
   done
@@ -339,7 +360,7 @@ etape_scan_cible() {
   else sed 's/^/  /' "$SC/v.out"; echo "ÉCART S-9 bundle non vérifié"; ECARTS=$((ECARTS + 1)); fi
   jq -r .dsseEnvelope.payload "$SC/bundle.json" | base64 -d > "$SC/enonce.json"
   jq -c '{sujet: [.subject[].name], scannedAt: .predicate.scannedAt, base: .predicate.scanner.db, vulnerabilites: (.predicate.vulnerabilities | length),
-    kev: ([.predicate.vulnerabilities[] | select(.kev)] | length), ecartees: ([.predicate.vulnerabilities[] | select(.status)] | length)}' "$SC/enonce.json"
+    kev: ([.predicate.vulnerabilities[] | select(.kev)] | length)}' "$SC/enonce.json"
   mesure "S-9 nom du sujet signé" "$(jq -r '[.subject[].name] | join(",")' "$SC/enonce.json")" "$NOM12"
   mesure "S-10 KEV" "$(jq '[.predicate.vulnerabilities[] | select(.kev)] | length' "$SC/enonce.json")" 0
   mesure "S-11 spec du CronJob $CRON_TRIXIE inchangée" "$(spec_trixie)" "$s0"
@@ -350,10 +371,11 @@ etape_scan_cible() {
 etape_porte() { # S-12 : Job porte-16-s-bookworm-HHMMSS, gardé (juger de politique.sh : delete --ignore-not-found du même nom, puis create)
   local v nom
   accord; valeurs
+  T=$TD/porte; mkdir -p "$T"   # dossier de juger (politique.sh) : journaux des conteneurs du Job
   nom=16-s-bookworm-$(date -u +%H%M%S)
-  juger "$nom" "$REG/$DEB12" policy.yaml porte "$SRC" "$REG/$DEPOT_BUNDLES" > "$TD/porte-$nom.out" 2>&1 || true   # Job en échec prédit (VSA)
-  cat "$TD/porte-$nom.out"
-  v=$(grep '^VERDICT|' "$TD/porte-$nom.out" | tail -1)
+  juger "$nom" "$REG/$DEB12" policy.yaml porte "$SRC" "$REG/$DEPOT_BUNDLES" > "$T/$nom.out" 2>&1 || true   # Job en échec prédit (VSA)
+  cat "$T/$nom.out"
+  v=$(grep '^VERDICT|' "$T/$nom.out" | tail -1)
   [ -n "$v" ] || echec "aucune ligne VERDICT"
   mesure "S-12 ec : succès" "$(cut -d'|' -f3 <<< "$v")" true
   mesure "S-12 ec : violations" "$(cut -d'|' -f4 <<< "$v")" ""
@@ -363,25 +385,32 @@ etape_porte() { # S-12 : Job porte-16-s-bookworm-HHMMSS, gardé (juger de politi
   echo "gardé : Job porte-$nom dans l'espace porte"
   [ "$ECARTS" = 0 ] && echo "bilan : tout OK (Job en échec par la seule VSA, prédit)" || echec "$ECARTS écart(s)"
 }
-graf() { # expression LogQL de comptage : nombre (jamais de corps de réponse)
+graf() { # expression début fin (secondes) : nombre de lignes dans la fenêtre de l'étape (jamais de corps de réponse)
   printf 'user = "auditeur:%s"\n' "$(cat "$O8/secrets/grafana-auditeur.password")" \
     | curl -sS -K - --max-time 30 --cacert "$CA" "$GRAF/api/ds/query" -H 'Content-Type: application/json' \
-      -d "$(jq -nc --arg e "$1" '{queries:[{refId:"A",datasource:{uid:"loki"},expr:$e,queryType:"instant"}],from:"now-6h",to:"now"}')" \
+      -d "$(jq -nc --arg e "sum(count_over_time($1 [$(( $3 - $2 + 60 ))s]))" --arg f "$(( ($2 - 60) * 1000 ))" --arg t "$(( ($3 + 60) * 1000 ))" \
+        '{queries:[{refId:"A",datasource:{uid:"loki"},expr:$e,queryType:"instant"}],from:$f,to:$t}')" \
     | jq -r '[.results.A.frames[]? | (.data.values[1] // [])[-1]] | add // 0'
 }
-compte() { # libellé expression
-  local n; n=$(graf "sum(count_over_time($2 [6h]))")
-  mesure "S-13 $1, au moins une ligne (6 h)" "$([ "${n:-0}" -gt 0 ] 2> /dev/null && echo oui || echo "non (${n:-0})")" oui
+compte() { # libellé étape expression : fenêtre de l'étape relue dans fenetres.tsv (début et fin du dernier passage réussi)
+  local d f n
+  read -r d f < <(awk -F'\t' -v e="$2" '$1 == e && $4 == 0 {d = $2; f = $3} END {print d, f}' "$TD/fenetres.tsv" 2> /dev/null)
+  [ -n "${f:-}" ] || { echo "ÉCART S-13 $1 : étape $2 sans passage réussi consigné"; ECARTS=$((ECARTS + 1)); return 0; }
+  n=$(graf "$3" "$d" "$f")
+  mesure "S-13 $1, au moins une ligne (fenêtre de $2, $(date -u -d "@$d" +%H:%M:%S) à $(date -u -d "@$f" +%H:%M:%S) UTC, ± 60 s)" \
+    "$([ "${n:-0}" -gt 0 ] 2> /dev/null && echo oui || echo "non (${n:-0})")" oui
   echo "     $n ligne(s)"
 }
 etape_grafana() {
-  compte "journaux du Job de scan $JOB" "{espace=\"scan\", pod=~\"$JOB-.*\"}"
-  compte "signature du scanner dans l'audit d'OpenBao" '{espace="openbao"} |= "transit/sign/scanner"'
-  compte "signature lien dans l'audit d'OpenBao" '{espace="openbao"} |= "transit/sign/lien"'
-  compte "écritures de poc-scan sous $DEPOT_SCAN (audit de Zot)" "{noeud=\"sc-stockage\", source=\"audit-zot\"} |= \"$DEPOT_SCAN\" |= \"poc-scan\""
-  compte "écritures de poc-lien sous signes/sample-app-deb12 (audit de Zot)" '{noeud="sc-stockage", source="audit-zot"} |= "signes/sample-app-deb12" |= "poc-lien"'
-  compte "écritures de poc-lien sous signes/depot-apt-deb12 (audit de Zot)" '{noeud="sc-stockage", source="audit-zot"} |= "signes/depot-apt-deb12" |= "poc-lien"'
-  compte "journaux du Job de la porte" '{espace="porte", pod=~"porte-16-s-bookworm-.*"}'
+  compte "journaux du Job de scan $JOB" scan_cible "{espace=\"scan\", pod=~\"$JOB-.*\"}"
+  compte "signature du scanner dans l'audit d'OpenBao" scan_cible '{espace="openbao"} |= "transit/sign/scanner"'
+  compte "signature d'essai lien dans l'audit d'OpenBao" lien_acces '{espace="openbao"} |= "transit/sign/lien"'
+  compte "signatures lien dans l'audit d'OpenBao" signes_attester '{espace="openbao"} |= "transit/sign/lien"'
+  compte "écritures de poc-scan sous $DEPOT_SCAN (audit de Zot)" scan_cible "{noeud=\"sc-stockage\", source=\"audit-zot\"} |= \"$DEPOT_SCAN\" |= \"poc-scan\""
+  compte "écritures de poc-lien sous signes/sample-app-deb12 (audit de Zot)" signes_publier '{noeud="sc-stockage", source="audit-zot"} |= "signes/sample-app-deb12" |= "poc-lien"'
+  compte "écritures de poc-lien sous signes/depot-apt-deb12 (audit de Zot)" signes_publier '{noeud="sc-stockage", source="audit-zot"} |= "signes/depot-apt-deb12" |= "poc-lien"'
+  compte "attestations de lien sous signes/*-deb12 (audit de Zot)" signes_attester '{noeud="sc-stockage", source="audit-zot"} |= "-deb12" |= "poc-lien"'
+  compte "Job de la porte (sélecteur de Q, G-1)" porte '{job=~".+"} |= "porte-16-s-bookworm-"'
   [ "$ECARTS" = 0 ] && echo "bilan : tout OK" || echo "bilan : $ECARTS écart(s)"
 }
 
@@ -390,12 +419,18 @@ for e in "$@"; do
   [ ! -e "$j" ] || { echo "KO   journal existant ${j##*/} : le renommer en -passageN d'abord" >&2; exit 1; }
   case $e in
     variantes|openpgp_prealables|openpgp_repetition|openpgp_signer|signes_banc|lien_acces|signes_construire|signes_publier|signes_attester|signes_verifier|scan_sec|scan_cible|porte|grafana)
-      mkdir -p "$TD"
+      mkdir -p "$TD" "$RB"
+      t0=$(date -u +%s); : > "$TD/.debut-$e"
       set +e   # la ligne « # fin » est écrite même si l'étape échoue
       { set -e; echo "# d12-s.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16), journal ${j##*/}"; "etape_$e"; } 2>&1 \
         | sed -u -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | sed -u "s#$HOME#~#g" \
         | sed -u "s#$IP_RE#[adresse du registre]#g" | sed -u -E 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#[adresse masquée]#g' | tee "$j"
-      rc=${PIPESTATUS[0]}; echo "# fin $(date -u +%FT%TZ), code $rc" | tee -a "$j"; [ "$rc" = 0 ] || exit 1 ;;
+      rc=${PIPESTATUS[0]}; echo "# fin $(date -u +%FT%TZ), code $rc" | tee -a "$j"
+      printf '%s\t%s\t%s\t%s\n' "$e" "$t0" "$(date -u +%s)" "$rc" >> "$TD/fenetres.tsv"
+      # fichiers texte écrits par les variantes pendant l'étape (journaux, prédicats, énoncés) : mêmes masques que ce journal
+      find "$RB" -type f \( -name '*.log' -o -name '*.json' \) -newer "$TD/.debut-$e" -print0 \
+        | xargs -0 -r sed -i -e "s#$HOME#~#g" -e "s#$IP_RE#[adresse du registre]#g" -e 's#[A-Za-z0-9._%+-]\+@[A-Za-z0-9.-]\+\.[A-Za-z]\{2,\}#[adresse masquée]#g'
+      [ "$rc" = 0 ] || exit 1 ;;
     *) echo "étape inconnue : $e" >&2; exit 2 ;;
   esac
 done

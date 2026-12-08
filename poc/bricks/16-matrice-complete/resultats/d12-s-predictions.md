@@ -58,8 +58,8 @@ Rien n'est écrit dans Zot ni dans le cluster.
 
 Variantes de `signes-go-4.sh` et `lien-go-4.py`, tirées comme `variante_signes` et `variante_lien_py` : dépôts de la table ci-dessus, origine `builds/sample-app-deb12`, valeurs attendues relues dans `d12-d2-build.log` et dans le journal de `signer` de S1, clé de Chains de l'arbre de travail, SPKI de la clé « lien » relue dans le journal du rejeu.
 
-- **banc** (`BANC=`, qui simule Zot et OpenBao) d'abord, à sec ;
-- `acces_lien` : **nouveau secret** d'accès à la clé « lien », par OpenBao (accord nommé), rangé sous `~/.cache/supply-chain-poc/16/secrets-s/`, que la session ne lira jamais (`test -s` seulement) ;
+- **banc** (`BANC=`, qui simule Zot et OpenBao), sans réseau. Il lit le dépôt signé produit par `signer` de S1 : il ne peut donc passer qu'**après** S1, et avant toute écriture dans Zot ;
+- `acces_lien` : **nouveau secret** d'accès à la clé « lien », par OpenBao (accord nommé), rangé sous `~/.cache/supply-chain-poc/16/secrets-s/`, que la session ne lira jamais (`test -s` seulement). L'étape passe par le **jeton root** d'OpenBao (`kubectl exec` dans `openbao-0`). Elle **signe une entrée d'essai** avec la clé « lien » (troisième signature « lien », avec les deux attestations), et **tente** de signer avec les clés `chains`, `tsa` et `scanner` (refus attendus). La politique `lien-signature`, posée par le rejeu du 01/12, est relue et comparée au fichier, jamais réécrite : si elle diffère, aucun secret n'est créé ;
 - `construire` (hôte, sans réseau), `publier` (`poc-lien`, définitif), `attester` (`cosign attest --key hashivault://lien`, par une redirection de port fermée après), `verifier` (anonyme).
 
 ### S3 : scan
@@ -85,7 +85,7 @@ Variantes de `signes-go-4.sh` et `lien-go-4.py`, tirées comme `variante_signes`
 | S-3 | `signer` produit `InRelease`, `Release` et `Release.gpg` ; le deb du dépôt signé garde son sha256 ; aucun en-tête de clé privée dans le dossier produit |
 | S-4 | Le banc de S2 passe sans écart, Zot et OpenBao simulés |
 | S-4b | La provenance de Chains de `ca044da7`, revérifiée par S2 avec la clé de l'arbre, compte **2** enveloppes |
-| S-5 | Le nouveau secret « lien » se crée, avec les mêmes contrôles que le rejeu (politiques, type, non renouvelable, 72 h au plus) ; la création d'un secret enfant est refusée |
+| S-5 | La politique `lien-signature` en service est égale au fichier ; le nouveau secret « lien » se crée, avec les mêmes contrôles que le rejeu (politiques, type, non renouvelable, 72 h au plus) ; parmi les onze essais, deux acceptés (lecture de la clé, signature d'essai), neuf refusés |
 | S-6 | `signes/sample-app-deb12` et `signes/depot-apt-deb12` sont neufs avant la publication, et portent chacun **une** attestation de lien après |
 | S-7 | `verifier` admet les deux attestations avec la clé publique « lien » (SPKI `813fa149…`) et refuse le témoin à clé jetable |
 | S-8 | Le gabarit du Job de `scan-sample-app-deb12` est égal à celui de `scan-sample-app-deb`, hors image, nom, dépôt et horaire ; `scanner.sh` en service est égal à l'arbre |
@@ -93,7 +93,7 @@ Variantes de `signes-go-4.sh` et `lien-go-4.py`, tirées comme `variante_signes`
 | S-10 | Le scan bookworm rend **0 KEV** ; ses vulnérabilités ne sont pas écartées, faute de VEX (0 énoncé). Prédiction tirée du binaire égal (5 vulnérabilités pour trixie), non mesurée |
 | S-11 | La spec du CronJob `scan-sample-app-deb` est identique avant et après |
 | S-12 | Le Job de la porte sur `ca044da7` reste **en échec**, par la seule VSA (absente) : scan admis |
-| S-13 | Dans Grafana : journaux des deux Jobs, signatures « lien » et scanner dans l'audit d'OpenBao, écritures sous `signes/*-deb12` et `builds/scan/sample-app-deb12` dans l'audit de Zot |
+| S-13 | Dans Grafana, chaque compte borné à la fenêtre de l'étape qui l'a produit (± 60 s) : journaux du Job de scan ; signature du scanner (fenêtre de `scan_cible`, hors des passages planifiés) ; signature d'essai « lien » (`lien_acces`) et signatures « lien » (`signes_attester`) dans l'audit d'OpenBao ; écritures de `poc-lien` et de `poc-scan` dans l'audit de Zot ; Job de la porte par le sélecteur de Q (`{job=~".+"} \|= "porte-16-s-bookworm-"`) |
 
 ## Branches d'échec écrites d'avance
 
@@ -101,6 +101,8 @@ Variantes de `signes-go-4.sh` et `lien-go-4.py`, tirées comme `variante_signes`
 - **Base de Grype de plus de 3 jours** au moment du scan : `scan.base_recente`. On le lit au Job, sans corriger dans S.
 - **Écart en S3 `sec`** : rien n'est écrit, retour au dessin.
 - **Membres du deb autres que xz ou gzip** (S-1) : S3 ne se lance pas ; retour au dessin.
+- **Échec de `scan_cible` après la création du CronJob** : le CronJob reste et repart chaque jour à 13:15 UTC. Il est gardé tel quel, et la suite se décide avec le propriétaire (garder, suspendre ou retirer).
+- **Politique `lien-signature` différente du fichier** : aucun secret créé, retour au dessin.
 - **Échec de `publier` ou `attester`** après une écriture : rien n'est effacé (pas de droit de suppression). On consigne l'état et on ne rejoue pas sans accord.
 
 ## Limites écrites d'avance
@@ -122,6 +124,13 @@ Variantes de `signes-go-4.sh` et `lien-go-4.py`, tirées comme `variante_signes`
 3. **`fraicheur-scan`** sur `sc-stockage` : ne pas y toucher (limite écrite ci-dessus), ou ajouter le dépôt au fichier complémentaire `SCANS` (ssh, sudo, changement de configuration de la VM). Recommandation : ne pas y toucher, comme en B2.
 
 Les réponses ne valent que la préparation : scripts écrits, commités, relus, et bancs. Le lancement fera l'objet d'un envoi 2, avec la liste complète des commandes, des hôtes et des effets laissés.
+
+**Retouche après la relecture du script** : l'envoi 2 se fait en deux temps, pour que le banc soit connu avant toute écriture définitive.
+
+- **2a** : lecture anonyme de Zot (`openpgp_prealables`), répétition à clé jetable, signature OpenPGP sur l'hôte, banc de S2. Rien n'est écrit dans Zot, OpenBao ni le cluster.
+- **2b** : `lien_acces` (OpenBao), `signes_*` (Zot), `scan_sec` et `scan_cible` (cluster et Zot), `porte`, `grafana`.
+
+Fenêtres : `scan_cible` est refusé de 09:00 à 14:59 UTC (passages planifiés de l'image, du deb trixie et de S) ; `publier` et `attester` le sont de 23:30 à 08:00 UTC ; le secret « lien » dure 72 h au plus.
 
 ## Réponses de l'envoi 1 (question 2026-12-08T12:52:35Z, réponses 13:01:51Z, journal de la session)
 
