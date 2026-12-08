@@ -375,3 +375,19 @@ dans les tests de Hermeto. Sinon, la question D-C4 revient avec la mesure.
 - `nexus_cargo.py` modifie le dépôt **en place** (`PUT`) au lieu de le recréer.
 - Hermeto : un dossier vide est monté sur `/root` dans l'espace de montage à part.
 - Prédictions inchangées (MN1 à MN4, MN1-H, MN2-H).
+
+## Mesure D-C4, passage 3 (2026-12-08T13:05:14Z à 13:10:22Z, `banc/nexus_cargo.sh` sur `bcfdf2c9`, journal `resultats/nexus-cargo-3.txt`)
+
+| Mesure | Prédiction | Passage 3 |
+|---|---|---|
+| MN1 (anonyme coupé, `requireAuthentication: True`) | `auth-required` (faible), code 0, toutes « juste » | **tenue** (troisième fois) : `"auth-required": true` ; 86 index et 88 crates « juste », code 0, 88 sha256 égaux |
+| MN2 (anonyme coupé, `requireAuthentication: False`) | `config.json` sans `auth-required`, crates « sans » 401, échec (plantage) | **tenue** : `config.json` (avec identifiants, 200) sans `auth-required` ; 4 crates « sans » 401 ; code 139 |
+| MN3 (anonyme ouvert, `requireAuthentication: True`) | comme MN1 | **tenue** : `config.json` lu « sans » (200, `auth-required`), puis 86 index et 88 crates « juste », code 0 |
+| MN4 (mot de passe faux, en dernier) | refus, aucun canari | **tenue** : 3 « fausse » 401 puis 88 réponses 429 (limitation du Nexus) ; aucun canari |
+| MN1-H (Hermeto 0.64.0) | code 0 | **tenue** : code 0, 88 crates écrites, 86 index et 88 crates « juste » |
+| MN2-H (Hermeto 0.64.0) | échec au téléchargement des crates | **tenue** : code 16, 4 crates « sans » 401 : **Hermeto a la même limite** (mesurée, plus une déduction) |
+
+- Le 403 du passage 2 venait bien du dépôt recréé : modifié en place, le dépôt vaut pour le rôle du canari (MN2 et MN3 à 200).
+- **Conclusion de D-C4** : avec le vrai cargo, comme avec Hermeto, un mandataire Nexus à identifiants doit avoir
+  `cargo.requireAuthentication: true` (c'est la configuration des tests de Hermeto). Sans lui, cargo envoie les crates sans
+  en-tête et échoue (code 139, sans fuite). Le recul ne vaut que face au client de closure du rejeu 33, pas face à Hermeto.
