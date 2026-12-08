@@ -342,19 +342,24 @@ controle_prov() { # mode libellé fichier sujet bundle-construire « hex présen
   "$m" "$l sujet" "$(jq -r '[.subject[] | .name + "@sha256:" + .digest.sha256] | join(" ")' "$f")" "$4"
   "$m" "$l source" "$(jq -r --arg u "git+$DEPOT_GIT" '[.predicate.buildDefinition.resolvedDependencies[]? | select(.uri == $u) | "sha1:" + .digest.sha1] | unique | join(" ")' "$f")" "sha1:$COMMIT"
   jq -r '.predicate.buildDefinition.resolvedDependencies[]? | select((.name // "") | startswith("pipelineTask")) | (.content // empty) | @base64d | fromjson
-    | "\([.spec.taskRef.params[]? | select(.name == "name") | .value] | join(","))|\([.spec.taskRef.params[]? | select(.name == "bundle") | .value] | join(","))|\(.spec.podTemplate.runtimeClassName // "")|\([.status.results[]? | select(.name == "IMAGE_URL" or .name == "IMAGE_DIGEST") | .name + "=" + .value] | sort | join(","))"' "$f" 2> /dev/null | sort > "$T/taches"
+    | "\([.spec.taskRef.params[]? | select(.name == "name") | .value] | join(","))|\([.spec.taskRef.params[]? | select(.name == "bundle") | .value] | join(","))|\(.spec.podTemplate.runtimeClassName // "")|\([.status.results[]? | select(.name == "IMAGE_URL" or .name == "IMAGE_DIGEST") | .name + "=" + .value] | sort | join(","))"' "$f" 2> /dev/null | sort > "$T/taches" || true
   sed 's/^/     tâche : /' "$T/taches" | cut -c1-260
   "$m" "$l tâches de la provenance" "$(cut -d'|' -f1 "$T/taches" | paste -sd' ')" "construire-deb preparer-deb publier-image"
   "$m" "$l construire-deb : bundle et runtimeClassName dans la spec signée" "$(grep '^construire-deb|' "$T/taches" | cut -d'|' -f2,3)" "$5|kata"
   "$m" "$l publier-image : IMAGE_DIGEST et IMAGE_URL" "$(grep '^publier-image|' "$T/taches" | cut -d'|' -f4)" "IMAGE_DIGEST=${4#*@},IMAGE_URL=${4%@*}"
-  jq -r '.predicate.buildDefinition.resolvedDependencies[]? | "  \(.name // "-") \(.uri // "-") \(.digest // {} | to_entries | map(.key + ":" + .value) | join(","))"' "$f" | cut -c1-200
+  jq -r '.predicate.buildDefinition.resolvedDependencies[]? | "  \(.name // "-") \(.uri // "-") \(.digest // {} | to_entries | map(.key + ":" + .value) | join(","))"' "$f" | cut -c1-200 || true
   for v in $6; do
     "$m" "$l dépendance résolue ${v:0:8}" "$(jq --arg d "$v" '[.predicate.buildDefinition.resolvedDependencies[]? | select((.digest.sha256 // "") == $d)] | length > 0' "$f")" true
   done
-  { cat "$f"; jq -r '.predicate.buildDefinition.resolvedDependencies[]? | (.content // empty) | @base64d' "$f" 2> /dev/null; } > "$T/texte"
+  { cat "$f"; jq -r '.predicate.buildDefinition.resolvedDependencies[]? | (.content // empty) | @base64d' "$f" 2> /dev/null || true; } > "$T/texte"
   for v in $7; do
     "$m" "$l occurrences de ${v:0:8} (énoncé et contenus décodés)" "$(grep -o "$v" "$T/texte" | grep -c . || true)" 0
   done
+}
+pr_lu() { # nom du PipelineRun s'il existe, vide s'il n'existe pas, « illisible (code n) » si le get échoue
+  local o c=0
+  o=$(kc get pipelinerun -n "$NS" "$PR" --ignore-not-found -o name 2> /dev/null) || c=$?
+  [ "$c" = 0 ] && echo "$o" || echo "illisible (code $c)"
 }
 objets() { # Task construire-deb et Pipeline sample-app-deb dans builds, triés (vide si aucun) ; « illisible » si un get échoue
   local a b c1=0 c2=0
@@ -382,7 +387,7 @@ etape_admission() {
   done
   echo "relevé (non compté) ancres de la 07d : construire-deb@${CD07:7:8} $(present "tekton/tasks/construire-deb@$CD07") ; sample-app-deb@${P07:7:8} $(present "tekton/pipelines/sample-app-deb@$P07")"
   echo "## D2-36 absences (arrêt fermé)"
-  attendu "D2-36 PipelineRun $PR absent" "$(kc get pipelinerun -n "$NS" "$PR" --ignore-not-found -o name)" ""
+  attendu "D2-36 PipelineRun $PR absent" "$(pr_lu)" ""
   catalogue "$T/cat-adm"
   attendu "D2-36 $DEPOT_N absent du catalogue" "$(grep -c -x -F "$DEPOT_N" "$T/cat-adm" || true)" 0
   attendu "D2-36 $DEPOT_N@$MANIF (anonyme)" "$(present "$DEPOT_N@$MANIF")" absent
@@ -622,7 +627,8 @@ fin_pr() { # attend la fin (3600 s au plus) ; « statut|raison »
   done
   kc get pipelinerun -n "$NS" "$PR" -o json | jq -r '.status.conditions[] | select(.type == "Succeeded") | "\(.status)|\(.reason)"'
 }
-masque() { sed "s#${REG_HOTE%:*}#[adresse du registre]#g" "$1"; }
+IP_RE=$(sed 's/\./\\./g' <<< "${REG_HOTE%:*}")   # adresse du registre, points échappés pour sed
+masque() { sed "s#$IP_RE#[adresse du registre]#g" "$1"; }
 
 etape_build() {
   local a0 r0 hn0 hn1 au0 au1 ra0 ra1 r uid d dc t p pt img v fin_s c x fen debut ib
@@ -638,7 +644,7 @@ etape_build() {
   echo "## D2-18 avant (lectures, arrêt fermé)"
   attendu "D2-18 tekton/pipelines/sample-app-deb:$ETIQ" "$(present "tekton/pipelines/sample-app-deb:$ETIQ")" "${PIPE_N#*@}"
   attendu "D2-18 tekton/tasks/construire-deb:$ETIQ" "$(present "tekton/tasks/construire-deb:$ETIQ")" "${CD_N#*@}"
-  attendu "D2-18 $PR absent" "$(kc get pipelinerun -n "$NS" "$PR" --ignore-not-found -o name)" ""
+  attendu "D2-18 $PR absent" "$(pr_lu)" ""
   catalogue "$T/cat-avant"
   attendu "D2-18 $DEPOT_N absent du catalogue" "$(grep -c -x -F "$DEPOT_N" "$T/cat-avant" || true)" 0
   echo "relevé (non compté) dépôts au catalogue : $(grep -c . "$T/cat-avant")"
@@ -717,12 +723,12 @@ etape_build() {
   [ -n "$d" ] || d=$MANIF
   mesure "D2-26 publier-image : publiée et relue" "$(grep -c -F "publiée : $REG/$DEPOT_N@$d (relue en lecture anonyme)" "$T/log-publier" 2> /dev/null || true)" 1
   mesure "D2-26 $PR signé par Chains" "$(signe pipelinerun "$PR")" true
-  for t in $(kc get taskrun -n "$NS" -l "tekton.dev/pipelineRun=$PR" -o jsonpath='{.items[*].metadata.name}'); do echo "TaskRun $t signé par Chains : $(signe taskrun "$t") ; uid $(kc get taskrun -n "$NS" "$t" -o jsonpath='{.metadata.uid}')"; done
+  for t in $(kc get taskrun -n "$NS" -l "tekton.dev/pipelineRun=$PR" -o jsonpath='{.items[*].metadata.name}'); do echo "TaskRun $t : uid $(kc get taskrun -n "$NS" "$t" -o jsonpath='{.metadata.uid}')"; mesure "D2-26 TaskRun $t signé par Chains" "$(signe taskrun "$t")" true; done
   c=$(jq -r '[.spec.volumes[]? | select(.persistentVolumeClaim) | .persistentVolumeClaim.claimName] | unique | join(" ")' "$T/pod-construire.json" 2> /dev/null)
   for v in $c; do kc get pvc -n "$NS" "$v" -o json | jq -r --arg u "$uid" '"PVC \(.metadata.name), uid \(.metadata.uid), \(.status.phase), classe \(.spec.storageClassName), \(.spec.resources.requests.storage), propriétaire = PipelineRun : \(any(.metadata.ownerReferences[]?; .uid == $u))"'; done > "$T/pvc"
   cat "$T/pvc"
   echo "## après (lectures)"
-  catalogue "$T/cat-apres"
+  ( catalogue "$T/cat-apres" ) || { echo "ÉCART D2-27 : catalogue illisible après le create"; ECARTS=$((ECARTS + 1)); : > "$T/cat-apres"; }
   echo "noms neufs au catalogue : $(comm -13 "$T/cat-avant" "$T/cat-apres" | paste -sd' ')"
   mesure "D2-27 $DEPOT_N parmi les noms neufs" "$(comm -13 "$T/cat-avant" "$T/cat-apres" | grep -c -x -F "$DEPOT_N" || true)" 1
   mesure "D2-27 noms retirés du catalogue" "$(comm -23 "$T/cat-avant" "$T/cat-apres" | grep -c . || true)" 0
@@ -798,5 +804,5 @@ mkdir -p "$T"
 { set -e; trap nettoyer EXIT
   echo "# d12-d2.sh $1, $(date -u +%FT%TZ), HEAD $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"
   "etape_${1//-/_}"; fin "$1"; } 2>&1 | sed -u -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | sed -u "s#$HOME#~#g" \
-  | sed -u "s#${REG_HOTE%:*}#[adresse du registre]#g" | sed -u -E 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#[adresse masquée]#g' | tee "$j"
+  | sed -u "s#$IP_RE#[adresse du registre]#g" | sed -u -E 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#[adresse masquée]#g' | tee "$j"
 exit "${PIPESTATUS[0]}"

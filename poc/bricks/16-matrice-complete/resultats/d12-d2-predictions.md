@@ -118,7 +118,7 @@ Le webhook de Tekton valide chaque objet seul ; il ne résout pas les bundles (c
 **Avant**
 
 - **D2-18** Arrêt fermé si l'un de ces points manque : aucun bouche-trou ; les deux étiquettes `16-d12` renvoient les digests des lignes `BUNDLE POUSSÉ` ; `d-16-d12-deb-1` et `builds/sample-app-deb12` sont toujours absents (relus juste avant le `create`, déjà lus en D2-36). Le catalogue est relevé (liste triée gardée pour D2-27), son compte mesuré **sans arrêt** : d'autres sessions écrivent dans ce Zot.
-- **D2-19** (joué à `admission`) Sous `builds/sample-app-deb`, `17cc214b` : couches `.att` et referrers d'horodatage relevés **sans arrêt**. Prédit : 4 et 4, confiance basse-moyenne (état depuis le rejeu non relu). D2-31 se juge contre les valeurs lues ici.
+- **D2-19** (joué à `admission`) Sous `builds/sample-app-deb`, `17cc214b` : couches `.att` et referrers d'horodatage relevés **sans arrêt** ; seule l'égalité « enveloppes vérifiées par la clé de Chains = couches `.att` » arrête (repris de B-6). Prédit : 4 et 4, confiance basse-moyenne (état depuis le rejeu non relu). D2-31 se juge contre les valeurs lues ici.
 - **D2-20** (joué à `admission`) **Témoin**, avec arrêt fermé **avant la première signature** : les enveloppes de `17cc214b` vérifiées par la clé de Chains qui portent des entrées `pipelineTask…`, parmi lesquelles `8ca3739a` doit figurer. Prédit : **2** (une par run du rejeu), compte mesuré ; il en faut au moins une. Chacune passe les contrôles de D2-28 et D2-29 avec les valeurs de la 07d : sujet `builds/sample-app-deb@17cc214b`, source `6391fd43`, dépendances `e47f8719`, `50dc73f7`, `d4b7f14c`, `627a3614`, `8ca3739a`, `fc29f221`, `588617b8`, `d21931f3`, et `kata` dans la spec signée de `construire-deb`. Confiance moyenne-haute (relevé de la 07d, V1 à V5).
 - **D2-21** Dry-run serveur du PipelineRun : admis (il ne résout pas les bundles).
 
@@ -218,3 +218,13 @@ Le script sera écrit après l'accord, commité, relu par le conseiller, recommi
 ## Accord
 
 « Tout lancer (Reco.) » : question posée à 09:05:53Z, réponse à 09:06:09Z (journal de la session). Le script `d12-d2.sh` est écrit après l'accord.
+
+**Relecture du script** : le conseiller a expiré quatre fois sur la relecture de `e3e4373b`. **Écart** : la relecture a été faite par un agent délégué, en lecture seule, et non par le conseiller. Elle ne trouve aucun défaut bloquant ; ses six corrections sont faites dans le commit suivant :
+- catalogue illisible après le `create`, désormais compté comme écart au lieu d'arrêter les mesures ;
+- erreurs de `jq` dans `controle_prov`, laissées au jugement des contrôles qui suivent ;
+- lecture du PipelineRun absent, qui distingue un `get` en échec ;
+- signature des TaskRuns par Chains, désormais comptée ;
+- points échappés dans le masque d'adresse du registre ;
+- texte de D2-19 aligné sur le script.
+
+Ces corrections ne sont pas relues.
