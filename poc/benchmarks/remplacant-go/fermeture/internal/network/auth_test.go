@@ -1,6 +1,7 @@
 package network
 
 import (
+	"fmt"
 	"io"
 	"net/http"
 	"strings"
@@ -232,4 +233,45 @@ func TestAuthNoneOutsideProxies(t *testing.T) {
 	}
 	rec.sent(t, "https://registry.npmjs.org/a", "")
 	rec.sent(t, "https://registry.npmjs.org/b", "")
+}
+
+// Additif of 08/12/2026: after a 401 or a 403 under a prefix with credentials, the client sends nothing more under a prefix with
+// credentials (a wrong password on a real account); the other requests go on.
+func TestAuthStopsAfterDenial(t *testing.T) {
+	p := "https://n.example.org/repository/npm/"
+	for _, code := range []int{401, 403} {
+		rec := &recorder{status: map[string]int{p + "a": code}}
+		c := recording(rec)
+		c.AllowProxyAuth(p, basicA)
+		c.AllowProxyAuth("https://n.example.org/repository/pypi/", basicB)
+		c.AllowProxy("https://n.example.org/repository/rubygems/")
+		if _, err := c.Get(p+"a", ""); err == nil {
+			t.Fatalf("%d: accepted", code)
+		}
+		for _, u := range []string{p + "b", "https://n.example.org/repository/pypi/x"} {
+			_, err := c.Get(u, "")
+			if err == nil || !strings.Contains(err.Error(), fmt.Sprint(code)) || strings.Contains(err.Error(), basicA) {
+				t.Errorf("%d: %s: %v", code, u, err)
+			}
+			rec.mu.Lock()
+			_, sent := rec.auth[u]
+			rec.mu.Unlock()
+			if sent {
+				t.Errorf("%d: %s sent after the denial", code, u)
+			}
+		}
+		for _, u := range []string{"https://n.example.org/repository/rubygems/x", "https://registry.npmjs.org/x"} {
+			if _, err := c.Get(u, ""); err != nil {
+				t.Errorf("%d: %s: %v", code, u, err)
+			}
+		}
+	}
+	// a 404 under the prefix stops nothing
+	rec := &recorder{status: map[string]int{p + "a": 404}}
+	c := recording(rec)
+	c.AllowProxyAuth(p, basicA)
+	c.Get(p+"a", "")
+	if _, err := c.Get(p+"b", ""); err != nil {
+		t.Errorf("after a 404: %v", err)
+	}
 }
