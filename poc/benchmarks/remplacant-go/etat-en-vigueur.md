@@ -203,7 +203,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - identifiants du mandataire « Oui, il en faut » et « Les deux » ;
   - choix de session de la conception « Je valide ».
 
-  Détail : [cadrage-npm-binaire.md](cadrage-npm-binaire.md) et [verdicts-npm-binaire.md](verdicts-npm-binaire.md), rejeux
+  Détail : [cadrage-npm-binaire.md](cadrage-npm-binaire.md) et [verdicts-npm-binaire.md](verdicts-npm-binaire.md) ; la suite des identifiants est dans [verdicts-mandataires.md](verdicts-mandataires.md) ; rejeux
   30 et 31 (`c3e531bd`).
 - **En vigueur** :
   - pour un package-lock, le vrai npm 10 (node 22, `node <npm>/bin/npm-cli.js`) télécharge les archives du registre et

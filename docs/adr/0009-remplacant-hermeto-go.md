@@ -551,3 +551,34 @@ par un nom fixe ne tenait pas (YP5, YP6). En vigueur depuis le rejeu 29 (`860dcc
 chaque lancement, `YARN_IGNORE_PATH`, `COREPACK_ENV_FILE=0` et `injectEnvironmentFiles` vide.
 
 Chapitre validé par le propriétaire (« Je valide », relevé 2026-12-07T14:14:25Z). Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-08T11:30:59Z : chapitres npm par le vrai npm et mandataires (oubli de l'ADR réparé)
+
+*Chapitre npm par le vrai npm (2026-12-07, cadrage `poc/benchmarks/remplacant-go/cadrage-npm-binaire.md`, verdicts
+`verdicts-npm-binaire.md`, rejeux 30 et 31)*. Cet additif manquait à la clôture du chapitre ; il reprend les décisions telles
+qu'elles sont relevées dans `etat-en-vigueur.md` :
+- DN1 « npm ci par plateforme », DN2 « Remettre la forme » : le vrai npm 10 télécharge, closure contrôle chaque archive et la
+  remet dans sa forme ;
+- git « Archives locales », https « npm les télécharge » ; DN3 révisé « Sans, puis avec » (`--legacy-peer-deps` seulement
+  après `ERESOLVE` ou `EUSAGE`) ; https sans `integrity` « Je confirme » (refus avant npm, sauf complément revu) ;
+- identifiants du mandataire npm « Oui, il en faut » et « Les deux » (variables et fichier).
+
+Chapitre validé par le propriétaire (« Je valide », relevé 2026-12-07T21:40:11Z). Statut inchangé : **Proposé**.
+
+*Chapitre mandataires et identifiants (2026-12-08, cadrage `poc/benchmarks/remplacant-go/cadrage-mandataires-identifiants.md`,
+verdicts `verdicts-mandataires.md`, rejeux 32 et 33)*. Il lève le refus des identifiants de l'additif du 2026-12-04T21:15:10Z.
+Décisions du propriétaire :
+- **Q1 « (a') Sur option »** (relevé 2026-12-07T21:54:39Z) : `closure fetch` lit les mandataires et leurs identifiants sous les
+  noms de la façade, seulement avec `--hermeto-proxies` ou `--hermeto-config <fichier>` ;
+- **Q2 « Sans marque (Reco.) »** (relevé 2026-12-08T08:52:20Z) : les SBOM propres de closure ne portent pas de marque de
+  mandataire ; seul le `bom.json` façon Hermeto de la façade la porte.
+
+**Effet** : les identifiants de tout type demandé sont honorés par un paquet commun à la façade et à `closure fetch` : gomod par
+un `netrc` (`GOAUTH=netrc`), yarn 2+ par `npmAuthIdent` en base64, npm comme avant, pip, pnpm, bundler et cargo par l'en-tête
+Basic du client de closure sous le préfixe du mandataire, jusqu'au chapitre « vrai binaire » de chacun. Ils ne sont jamais
+journalisés, écrits ni passés en argument. Choix de session validés avec le chapitre : go non relancé et client de closure
+arrêté après un 401 ou un 403 ; mêmes identifiants pour deux types sur un même hôte ; une URL de mandataire qui porte `@`
+n'est jamais montrée (un premier masquage se contournait, mesuré et corrigé). Prix nommés : portée de go sur l'hôte et le port
+du mandataire ; 810 (yarn) et 482 (npm) demandes refusées avec un mot de passe faux.
+
+Chapitre validé par le propriétaire (« Je valide », relevé 2026-12-08T11:27:50Z). Statut inchangé : **Proposé**.
