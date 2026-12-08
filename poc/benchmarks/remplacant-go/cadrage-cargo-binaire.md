@@ -539,3 +539,13 @@ Relevé `date -u` : 2026-12-08T13:14:29Z. Points relevés :
 - « Vidages coupés » devient « limités » : `/var/log/apport.log` montre qu'apport est appelé malgré `core limit 0` (tube
   `core_pattern`) ; il a ignoré cargo, binaire hors paquet.
 - `PATH` des bancs : chercher par `grep` tous les bancs qui lancent un cas cargo sous `env -i`.
+
+## Mesures CB-G4 et CB-S2 (2026-12-08T13:25:10Z à 13:26:19Z, `banc/cargo_binaire5.sh` sur `161022d3`, journal `resultats/cargo-binaire-5.txt`)
+
+| Mesure | Prédiction | Mesure |
+|---|---|---|
+| CB-G4 : dépôts et `gitconfig` de closure (`fetch` puis `unpack`), `cargo vendor` en voie (b) | code 0, toutes les crates, aucune connexion hors DNS et Fastly ; faible pour uuid et cosmic-protocols (`HEAD`) | **tenue** pour les quatre : rand 84/84, randr 72/72, uuid 1/1, yazi 513/513 ; 0 connexion ; uuid et cosmic-protocols passent par le `HEAD` (`closure-head`) |
+| CB-S2 : `RUSTUP_TOOLCHAIN=closure-sonde`, parent à `rust-toolchain.toml`, réseau ouvert | copie : échec sans connexion ; vrai cargo : version | **tenue** : copie, code 1, « override toolchain 'closure-sonde' is not installed », 0 connexion, rien écrit ; vrai cargo, code 0, version |
+
+La conception corrigée (porte comme cargo, dépôts reconstruits par closure avant cargo, structure puis sonde `RUSTUP_TOOLCHAIN`)
+est portée par les mesures. MN5 reste à mesurer à la recapture.
