@@ -1,0 +1,113 @@
+# Brique 16, Debian 12 : S (signature OpenPGP, scan, Grafana), prédictions écrites à sec
+
+Écrit le 08/12/2026 sur le « continue » du propriétaire (2026-12-08T12:43:03Z, journal de la session), qui ne vaut que la préparation à sec. **Lecture locale seulement** : dépôt, résultats archivés, cache de l'hôte (`test -f` et `test -x` pour la clé et les racines). Aucune commande `kubectl`, aucun ssh, aucune lecture de Zot, d'OpenBao ni de Grafana. Approche relue par le conseiller avant l'écriture.
+
+Objet de S, d'après le [dessin](d12-dessin.md) (jalon S) : signature OpenPGP du deb bookworm par la 09, cible du scan de la 07a, relevé dans Grafana. La VSA n'en fait pas partie : le rejeu indépendant (10) ne connaît que trixie, et c'est une décision à part.
+
+## Faits lus
+
+| Fait | Lu dans |
+|---|---|
+| Deb : `sample-app_1.0.0-4~deb12u1_amd64.deb`, sha256 `a572a077…`, 2 049 112 octets ; couche `c2c56c6a…` (2 058 240 octets) ; manifeste `ca044da7…` sous `builds/sample-app-deb12` | [`d12-d2-build.log`](d12-d2-build.log), lignes 65, 72 et 117 |
+| Source du deb : `sha1:6391fd43…`, celle du deb trixie | `d12-d2-build.log`, ligne 140 |
+| Clé OpenPGP du PoC : créée le 2026-11-19, expire le 2027-11-19 | `09-openpgp-signing/resultats/o2-cle.log` |
+| Secret d'accès à la clé Transit « lien » créé par le rejeu : **expiré** le 2026-12-04T21:11:46Z (durée maximale 72 h) | `07d-deb-go126/resultats/rejeu-bloc-go-amont-3/openbao-lien-go-acces_lien.log` |
+| Clé « lien » en service depuis le rejeu du 01/12 : SPKI sha256 `813fa149…` | `rejeu-bloc-go-amont-3/openbao-lien-go-cle_lien.log` |
+| Droits de Zot : `signes/**` (`poc-lien` : lecture, création) et `builds/scan/**` (`poc-scan` : lecture, création), par motifs ; aucun droit de suppression | `08-trust-plane/stockage/zot.json` (fichier suivi ; **état en service non relu**) |
+| Le scanner range le scan sous `builds/scan/<nom>` et lit les VEX sous `builds/vex/<nom>`, dérivés du dépôt de l'image. Sans VEX lisible, il scanne sans `--vex` (plus strict) | `07a-sbom-grype/politique/scanner.sh`, lignes 12 à 16 et 98 ; `06-deb-sbuild/s6a.sh`, ligne 235 |
+| Porte, contrôle du scan : scan de 7 jours au plus, base de 3 jours au plus avant le scan, KEV sans VEX refusée | `07a-sbom-grype/politique/porte/policy-scan.yaml` |
+| Dernier scan archivé du deb trixie `17cc214b` : 5 vulnérabilités, 0 KEV, 0 VEX | `07d-deb-go126/resultats/rejeu-bloc-go-amont-4/scan_periodique.log` |
+| CronJob du deb trixie : `scan-sample-app-deb`, 11:15 UTC ; celui de l'image : 09:30 UTC ; `hors_fenetre` refuse 09:00 à 12:59 UTC | `s6a.sh`, lignes 236, 237 et 267 à 274 |
+| Limites du conteneur `revocation` : une seule ligne, celle de `scan-sample-app` | `08c-durcissement/politiques/limites.tsv`, ligne 16 |
+| Publication sous `signes/**` refusée par le script de 23:30 à 08:00 UTC (mesure de M1b) | `07d-deb-go126/signes-go-4.sh`, en-tête |
+| Présents sur l'hôte : racine Debian de la 09, graine `sbuild-debian13` (`627a3614`), fichier de la clé du PoC ; 50 079 Mo libres sous `~/.cache` | `test -f`, `test -x`, `df` (le 08/12, heure non relevée) |
+
+**Lu, non mesuré** : le binaire du deb bookworm est celui du deb trixie (banc de D). Le scan bookworm devrait donc rendre les mêmes vulnérabilités Go. Mais la base de Grype change chaque jour, et les métadonnées du paquet diffèrent : c'est une prédiction, pas une mesure.
+
+## Rangement proposé (précédent B2 : nouveaux dépôts)
+
+| Objet | Dépôt proposé | Écriture |
+|---|---|---|
+| deb signé (copie du manifeste non signé) | `signes/sample-app-deb12` | `poc-lien`, définitive |
+| dépôt apt signé (suite `poc`) | `signes/depot-apt-deb12` | `poc-lien`, définitive |
+| attestations de lien (deux) | referrers des deux objets ci-dessus | clé Transit « lien » |
+| scan | `builds/scan/sample-app-deb12` (dérivé par le scanner) | `poc-scan`, définitive |
+| VEX | `builds/vex/sample-app-deb12` : absent, rien d'écrit | — |
+
+Tout ce qui est écrit sous `signes/**` et `builds/scan/**` reste jusqu'au prochain rejeu de zéro. Les noms se confirment donc dans la question, avant tout script.
+
+## Jalons proposés (aucun écrit, aucun lancé)
+
+### S1 : signature OpenPGP sur l'hôte
+
+Variante d'`openpgp-go-4.sh` tirée comme `variante_openpgp` de `rejeu-bloc.sh` (vérification dans la couche racine de la graine), par remplacements comptés, hors git, sous `~/.cache/supply-chain-poc/16/s/`. Constantes lues dans `d12-d2-build.log`, jamais recopiées ; adresse du registre lue dans `commun.sh`.
+
+- `prealables` : deb tiré de Zot **en anonyme**, par digest (`ca044da7`). C'est une lecture réseau du vrai Zot : accord nommé.
+- `repetition` : chaîne complète avec une clé **jetable**, à sec. Tout est effacé après archivage.
+- `signer` : chaîne complète avec la clé du PoC. Accord nommé (signature).
+
+Rien n'est écrit dans Zot ni dans le cluster.
+
+### S2 : publication et attestations de lien (O5 de la 09)
+
+Variantes de `signes-go-4.sh` et `lien-go-4.py`, tirées comme `variante_signes` et `variante_lien_py` : dépôts de la table ci-dessus, origine `builds/sample-app-deb12`, valeurs attendues relues dans `d12-d2-build.log` et dans le journal de `signer` de S1, clé de Chains de l'arbre de travail, SPKI de la clé « lien » relue dans le journal du rejeu.
+
+- **banc** (`BANC=`, qui simule Zot et OpenBao) d'abord, à sec ;
+- `acces_lien` : **nouveau secret** d'accès à la clé « lien », par OpenBao (accord nommé), rangé sous `~/.cache/supply-chain-poc/16/secrets-s/`, que la session ne lira jamais (`test -s` seulement) ;
+- `construire` (hôte, sans réseau), `publier` (`poc-lien`, définitif), `attester` (`cosign attest --key hashivault://lien`, par une redirection de port fermée après), `verifier` (anonyme).
+
+### S3 : scan
+
+**Un CronJob neuf, et non le reciblage du CronJob en service** : `scan-go-4.sh` fait un `replace` du CronJob unique. Recibler `scan-sample-app-deb` laisserait `17cc214b` sans scan frais, donc refusé par `scan.scan_recent` au bout de 7 jours.
+
+- `sec` (lecture, `--dry-run=server`) : rendu de `scan-job.yaml` comme `cronjob_deb` de `s6a.sh`, `NATURE=deb`, nom `scan-sample-app-deb12`, horaire proposé `15 13 * * *` (après la fenêtre du deb trixie, qui finit au plus tard à 12:45), limites de `limites.tsv`. Le gabarit est comparé à celui de `scan-sample-app-deb` en service, hors image, nom, dépôt et horaire. `scanner.sh` de la ConfigMap `scan-config` est comparé à l'arbre, **sans la réappliquer** (`etape_periodique` de `s6a.sh` la réapplique ; la variante ne le fera pas).
+- `cible` (accord nommé) : CronJob créé, un Job lancé depuis lui, referrer publié sous `builds/scan/sample-app-deb12`, bundle vérifié sur l'hôte avec la clé publique du scanner. Témoin : spec du CronJob `scan-sample-app-deb` identique avant et après.
+
+`fraicheur-scan` (sur `sc-stockage`) : voir la question 3.
+
+### S4 : porte, puis Grafana
+
+- Un Job de la porte sur `ca044da7` (fonction `juger` de `politique.sh`, accord nommé ; son `kubectl delete job --ignore-not-found` sera dans la boîte).
+- Relevé dans Grafana, par l'auditeur : journaux du Job de scan (espace `scan`) et du Job de la porte, signatures dans l'audit d'OpenBao (scanner, « lien »), écritures dans l'audit de Zot (`signes/*-deb12`, `builds/scan/sample-app-deb12`). Relevé au moins 5 min après la dernière action (délai d'ingestion mesuré à Q : plus de 4 min 24 s).
+
+## Prédictions
+
+| N° | Prédiction |
+|---|---|
+| S-1 | Le deb tiré de Zot par `ca044da7` est le seul fichier de la couche `c2c56c6a` ; son sha256 est `a572a077…` |
+| S-2 | La répétition à clé jetable passe les neuf cas d'`openpgp-go-4.sh`, comme pour trixie (`openpgp-go-4-signer.log` de la 07d) : deux dépôts admis (avec et sans `InRelease`), sept témoins refusés (six à la mise à jour, `deb-modifie` au téléchargement), dans la racine Debian et dans la graine |
+| S-3 | `signer` produit `InRelease`, `Release` et `Release.gpg` ; le deb du dépôt signé garde son sha256 ; aucun en-tête de clé privée dans le dossier produit |
+| S-4 | Le banc de S2 passe sans écart, Zot et OpenBao simulés |
+| S-5 | Le nouveau secret « lien » se crée, avec les mêmes contrôles que le rejeu (politiques, type, non renouvelable, 72 h au plus) ; la création d'un secret enfant est refusée |
+| S-6 | `signes/sample-app-deb12` et `signes/depot-apt-deb12` sont neufs avant la publication, et portent chacun **une** attestation de lien après |
+| S-7 | `verifier` admet les deux attestations avec la clé publique « lien » (SPKI `813fa149…`) et refuse le témoin à clé jetable |
+| S-8 | Le gabarit du Job de `scan-sample-app-deb12` est égal à celui de `scan-sample-app-deb`, hors image, nom, dépôt et horaire ; `scanner.sh` en service est égal à l'arbre |
+| S-9 | Le Job de scan réussit ; un referrer de plus sous `builds/scan/sample-app-deb12` (0 → 1), signé par la clé du scanner, sujet `ca044da7` |
+| S-10 | Le scan bookworm rend **0 KEV** et 0 VEX (prédiction tirée du binaire égal ; non mesurée) |
+| S-11 | La spec du CronJob `scan-sample-app-deb` est identique avant et après |
+| S-12 | Le Job de la porte sur `ca044da7` reste **en échec**, par la seule VSA (absente) : scan admis |
+| S-13 | Dans Grafana : journaux des deux Jobs, signatures « lien » et scanner dans l'audit d'OpenBao, écritures sous `signes/*-deb12` et `builds/scan/sample-app-deb12` dans l'audit de Zot |
+
+## Branches d'échec écrites d'avance
+
+- **S-10 faux** (une KEV) : le Job de la porte sort en `scan.kev_without_vex`. S ne fait alors pas de VEX : un VEX signé (`poc-vex`, 07b) serait un jalon à part, avec son accord.
+- **Base de Grype de plus de 3 jours** au moment du scan : `scan.base_recente`. On le lit au Job, sans corriger dans S.
+- **Écart en S3 `sec`** : rien n'est écrit, retour au dessin.
+- **Échec de `publier` ou `attester`** après une écriture : rien n'est effacé (pas de droit de suppression). On consigne l'état et on ne rejoue pas sans accord.
+
+## Limites écrites d'avance
+
+- La vérification du dépôt apt signé se fait avec l'apt de la racine Debian de la 09 et celui de la graine trixie (3.0.3, d'après le dessin), **pas avec l'apt 2.6.2 de bookworm**.
+- Sans `fraicheur-scan` (question 3), le scan bookworm n'a ni série de fraîcheur dans Prometheus ni alerte : seul le refus de la porte le signale, au bout de 7 jours sans scan.
+- Un `kubectl apply` de CronJob ne laisse aucune trace dans Loki (pas d'audit de l'API) ; le Job, lui, y écrit.
+- Le produit reste hors des KPI de la 20 (précédent B2).
+- La porte restera en échec sur `ca044da7` tant qu'il n'y a pas de VSA.
+- Un rejeu de zéro effacerait tout cela, et ne le referait pas : le rejeu ne connaît que trixie.
+
+## Questions (envoi 1, préparation seulement)
+
+1. **Signature** : chaîne complète (S1 et S2 : OpenPGP sur l'hôte, puis `signes/sample-app-deb12`, `signes/depot-apt-deb12` et deux attestations de lien), ou OpenPGP seul sur l'hôte (S1 : ni Zot, ni OpenBao). Recommandation : chaîne complète, car la ligne S du dessin nomme Zot.
+2. **Scan** : CronJob neuf `scan-sample-app-deb12` à 13:15 UTC, ou un Job unique sans CronJob (scan valable 7 jours, puis refus de la porte). Recommandation : CronJob neuf.
+3. **`fraicheur-scan`** sur `sc-stockage` : ne pas y toucher (limite écrite ci-dessus), ou ajouter le dépôt au fichier complémentaire `SCANS` (ssh, sudo, changement de configuration de la VM). Recommandation : ne pas y toucher, comme en B2.
+
+Les réponses ne valent que la préparation : scripts écrits, commités, relus, et bancs. Le lancement fera l'objet d'un envoi 2, avec la liste complète des commandes, des hôtes et des effets laissés.
