@@ -492,3 +492,9 @@ commités avant chaque code, deux mutations de gomod vues par les tests.
   le plan est vide et le comportement est celui d'aujourd'hui (un client de plus pour yarn n'avait pas d'état propre).
 - Sans option, `EnvironProxies` et `EnvironCredentials` ne sont pas appelés. Avec une option, une variable d'un type inconnu
   est journalisée comme ignorée, comme dans la façade.
+
+## Décision Q2 du propriétaire (relevé `date -u` juste après la réponse : 2026-12-08T08:52:20Z)
+
+- **Q2 : « Sans marque (Reco.) »**. Les SBOM propres de closure (`bom.json` et `bom.spdx.json` de `closure fetch`,
+  `closure.bom.cdx.json` et `closure.bom.spdx.json` de la façade) ne portent pas de marque de mandataire, comme aujourd'hui.
+  Seul le `bom.json` façon Hermeto de la façade porte la marque. Le témoin réécrit de l'additif du 08/12 s'applique.
