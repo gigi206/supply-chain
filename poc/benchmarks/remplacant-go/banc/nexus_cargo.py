@@ -1,5 +1,5 @@
 """Variantes du Nexus de banc pour la mesure D-C4 du chapitre cargo (cadrage-cargo-binaire.md) : lecture anonyme ouverte ou
-coupée, dépôt cargo-proxy recréé avec requireAuthentication vrai ou faux, utilisateur CANARI (canari-login-7f3a, rôle de lecture
+coupée, dépôt cargo-proxy modifié en place avec requireAuthentication vrai ou faux, utilisateur CANARI (canari-login-7f3a, rôle de lecture
 du seul dépôt cargo-proxy). Le mot de passe administrateur est lu dans son fichier 0600 (écrit par nexus_banc.py), jamais
 affiché. Bibliothèque standard seule.
 Usage : python3 -I nexus_cargo.py <url http de Nexus> <fichier du mot de passe administrateur> anonyme|ferme vrai|faux
@@ -32,12 +32,16 @@ def appel(methode, chemin, corps=None, ok404=False):
 
 appel("PUT", "/service/rest/v1/security/anonymous",
       {"enabled": anonyme == "anonyme", "userId": "anonymous", "realmName": "NexusAuthorizingRealm"})
-appel("DELETE", "/service/rest/v1/repositories/cargo-proxy", ok404=True)
-appel("POST", "/service/rest/v1/repositories/cargo/proxy", {
+# le dépôt est modifié en place : supprimé puis recréé, il ne valait plus pour le rôle du canari (403, passage 2 de D-C4)
+corps = {
     "name": "cargo-proxy", "online": True, "storage": {"blobStoreName": "default", "strictContentTypeValidation": True},
     "proxy": {"remoteUrl": "https://index.crates.io", "contentMaxAge": 1440, "metadataMaxAge": 1440},
     "negativeCache": {"enabled": True, "timeToLive": 1440}, "httpClient": {"blocked": False, "autoBlock": True},
-    "cargo": {"requireAuthentication": exige == "vrai"}})
+    "cargo": {"requireAuthentication": exige == "vrai"}}
+if appel("GET", "/service/rest/v1/repositories/cargo/proxy/cargo-proxy", ok404=True) is None:
+    appel("POST", "/service/rest/v1/repositories/cargo/proxy", corps)
+else:
+    appel("PUT", "/service/rest/v1/repositories/cargo/proxy/cargo-proxy", corps)
 if appel("GET", "/service/rest/v1/security/roles/canari-cargo", ok404=True) is None:
     appel("POST", "/service/rest/v1/security/roles", {
         "id": "canari-cargo", "name": "canari-cargo", "description": "lecture du dépôt cargo-proxy (banc)",

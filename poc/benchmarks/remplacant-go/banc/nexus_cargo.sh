@@ -75,10 +75,9 @@ configjson() {
 hermeto() {  # $1 dossier
   local d=$1; mkdir -p "$d/maison"; cp -r "$F/cargo-fd/depot" "$d/source"
   frontal "$d/journal"; mkdir -p "$d/cargo-vide"
-  # Hermeto ne passe à cargo ni HOME ni CARGO_HOME (CB-E) : cargo prend le ~/.cargo de l'hôte (passage 1) ; un ~/.cargo vide est
-  # monté par-dessus, dans un espace de montage à part (unshare -rm)
-  { printf 'mount --bind %q %q || exit 97
-' "$d/cargo-vide" "$HOME/.cargo"
+  # Hermeto ne passe à cargo ni HOME ni CARGO_HOME (CB-E) : cargo prend le dossier de l'utilisateur courant (passage 1 : le
+  # ~/.cargo de l'hôte). Sous unshare -rm, c'est root : un dossier vide est monté sur /root (passage 2 : /root/.cargo)
+  { printf 'mount --bind %q /root || exit 97\n' "$d/cargo-vide"
     printf '%q ' env -i "HOME=$d/maison" "PATH=$W/cales:/usr/bin:/bin" "SSL_CERT_FILE=$W/tls/ac.pem" "REQUESTS_CA_BUNDLE=$W/tls/ac.pem" \
       "HERMETO_CARGO__PROXY_URL=$M" "HERMETO_CARGO__PROXY_LOGIN=$LOGIN" "HERMETO_CARGO__PROXY_PASSWORD=$MDP" \
       timeout 1800 "$HM" fetch-deps '{"type": "cargo"}' --source "$d/source" --output "$d/output"; printf '> %q 2>&1\n' "$d/log"; } > "$d/cmd.sh"

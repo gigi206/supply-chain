@@ -359,3 +359,19 @@ dans les tests de Hermeto. Sinon, la question D-C4 revient avec la mesure.
 - MN4 passe **en dernier** ; MN1, MN2, MN3 dans un Nexus neuf.
 - Hermeto tourne sous `unshare -rm`, un `~/.cargo` **vide** monté par-dessus celui de l'hôte : MN1-H code 0, toutes les
   demandes « juste » ; MN2-H : échec au téléchargement des crates (« sans », 401).
+
+## Mesure D-C4, passage 2 (2026-12-08T12:59:04Z à 13:04:07Z, `banc/nexus_cargo.sh` sur `0c896e78`, journal `resultats/nexus-cargo-2.txt`)
+
+- **MN1 tenue de nouveau** (mêmes comptes qu'au passage 1) ; **MN4** de nouveau limitée (3 « fausse » 401 puis 88 réponses 429).
+- **MN2 et MN3 invalides** : `config.json` avec les identifiants justes → **403** (MN3 sans identifiants → 200). Le seul changement
+  entre MN1 et MN2 est le dépôt `cargo-proxy` **supprimé puis recréé** par `nexus_cargo.py` : le rôle du canari ne vaut plus
+  pour le nouveau dépôt (cause probable, non prouvée : N). Défaut du banc.
+- **MN1-H invalide** : sous `unshare -r`, Hermeto tourne en root de l'espace de noms ; son cargo prend `/root/.cargo`
+  (« Permission denied » à l'écriture du cache), pas le `~/.cargo` masqué. 4 crates passent « juste » avant l'échec. Défaut du
+  banc.
+
+### Passage 3, relevé `date -u` : 2026-12-08T13:04:36Z
+
+- `nexus_cargo.py` modifie le dépôt **en place** (`PUT`) au lieu de le recréer.
+- Hermeto : un dossier vide est monté sur `/root` dans l'espace de montage à part.
+- Prédictions inchangées (MN1 à MN4, MN1-H, MN2-H).
