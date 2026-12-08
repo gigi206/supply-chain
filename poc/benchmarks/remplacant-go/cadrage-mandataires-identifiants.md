@@ -590,3 +590,11 @@ avant tout verdict.
 
 - Comme le rejeu 32, plus les témoins ci-dessus ; `konflux_mandataire.sh` X5 `url-identifiants` (`u:p@`) affiche le message
   « URL not shown » au lieu de `***@`.
+
+## Témoins, passage 2 (essai, 10:00:54Z à 10:08:52Z, `resultats/mandataires-temoins-2-essai.txt`)
+
+- Toutes les prédictions de l'additif de 09:59:08Z tiennent : MT-url, dix cas (pnpm et gomod, cinq mots de passe), refus
+  avant toute demande, ni « canari » ni « mdp » au journal ; MT-403, 7 demandes après le 403, 24 refus qui nomment l'archive
+  et 403, aucun qui accuse les identifiants ; npm égal à MT-base et à `closure fetch`.
+- **Mesuré (N)** : npm avec un mot de passe faux fait 482 demandes refusées (et autant sans identifiants) : prix nommé,
+  comme yarn ; closure ne relance pas npm sur un refus d'authentification (la relance O3 ne vise que `ERESOLVE` et `EUSAGE`).
