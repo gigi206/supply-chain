@@ -146,6 +146,19 @@ Ces réponses valent la préparation à sec : scripts écrits, commités, relus,
 - Étape `variantes` jouée le 2026-12-08 de 13:14:17Z à 13:14:17Z, sans réseau ni cluster ([journal](d12-s-variantes.log)) : valeurs relues sans écart ; six variantes tirées par remplacements comptés (`openpgp-interne-4.sh` 2 lignes < et >, `openpgp-go-4.sh` 28, `lien-go-4.py` 15, `signes-go-4.sh` 30, `signes-go-4-banc.sh` 20, `openbao-lien-go.sh` 25), syntaxe tenue. Elles restent sous `~/.cache/supply-chain-poc/16/s/variantes`.
 - Constat de la lecture : la variante du script interne d'OpenPGP était nécessaire (il porte le nom du deb, ligne 14).
 
+## Envoi 2a, fait le 08/12/2026 (« Lancer 2a (Reco.) », question 13:15:09Z, réponse 13:16:43Z, journal de la session)
+
+| Étape | Journal | Début et fin (UTC) | Résultat |
+|---|---|---|---|
+| `openpgp_prealables` | [`d12-s-openpgp_prealables.log`](d12-s-openpgp_prealables.log) | 13:16:53Z, 13:16:53Z | **S-1 tenu** : manifeste relu au digest `ca044da7`, couche `c2c56c6a` = le deb seul, deb tiré égal à `a572a077` (2 049 112 octets) ; `ar t` : `debian-binary control.tar.xz data.tar.xz` |
+| `openpgp_repetition` | [`d12-s-openpgp_repetition.log`](d12-s-openpgp_repetition.log) | 13:16:57Z, 13:17:02Z | **S-2 tenu** : clé jetable ; dans la racine Debian et dans la couche racine de la graine, deux dépôts admis et sept témoins refusés (V1 à V8) ; deb téléchargé égal à `a572a077` dans les quatre cas ; clé jetable effacée par le piège, trois dossiers effacés dans l'espace de noms |
+| `openpgp_signer` | [`d12-s-openpgp_signer.log`](d12-s-openpgp_signer.log) | 13:17:15Z, 13:17:17Z | **S-3 tenu** : dépôt signé par la clé du PoC (`C0658591BCF03A86`, celle de trixie), `InRelease` `09dd9e76…`, `Release` `0292387a…` ; lien Release → Packages → deb tenu ; deb du dépôt inchangé ; aucun en-tête de clé privée |
+| `signes_banc` | [`d12-s-signes_banc.log`](d12-s-signes_banc.log) | 13:17:27Z, 13:17:31Z | **S-4 tenu** : 24 OK, 0 KO (Zot, OpenBao et kubectl simulés) |
+
+Journaux des variantes sous [`d12-s/`](d12-s/), avec la copie de la clé publique « lien » du rejeu. Rien n'a été écrit dans Zot, OpenBao, le cluster ni les VM ; seule lecture réseau : le deb, tiré en anonyme. Les seules adresses des journaux sont `127.0.0.1` (redirection simulée du banc).
+
+Restent sur l'hôte : `~/.cache/supply-chain-poc/16/s/openpgp/signer` (dépôt signé, lu par 2b) et `16/s/openpgp-entree` (deb tiré). Effacés après archivage, annoncés : `16/s/openpgp/signer-vierge`, `16/s/openpgp/signer-racine-apt` et `16/s/signes-banc`.
+
 ## Avant l'envoi 2 (bloquant)
 
 - Lire `openbao-lien-go.sh` (authentification, redirection de port, ce qu'il écrit dans OpenBao), jamais lu dans cette préparation.

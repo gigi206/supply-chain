@@ -145,3 +145,8 @@
 16 Debian 12 : S préparation	2026-12-08T12:43:03Z	« continue » (journal de la session) ; lectures locales, prédictions d12-s-predictions.md
 16 Debian 12 : S réponses de l'envoi 1	2026-12-08T13:01:51Z	« Chaîne complète (Reco.) », « CronJob neuf (Reco.) », « Ne pas toucher (Reco.) » (question 2026-12-08T12:52:35Z)
 16 Debian 12 : S variantes	2026-12-08T13:14:17Z	fin 13:14:17Z, 0 écart ; six variantes tirées (87a8642b)
+16 Debian 12 : S réponse de l'envoi 2a	2026-12-08T13:16:43Z	« Lancer 2a (Reco.) » (question 2026-12-08T13:15:09Z)
+16 Debian 12 : S openpgp_prealables	2026-12-08T13:16:53Z	fin 13:16:53Z ; S-1 tenu (deb a572a077, membres xz)
+16 Debian 12 : S openpgp_repetition	2026-12-08T13:16:57Z	fin 13:17:02Z ; S-2 tenu, clé jetable et dossiers effacés
+16 Debian 12 : S openpgp_signer	2026-12-08T13:17:15Z	fin 13:17:17Z ; S-3 tenu, clé C0658591BCF03A86
+16 Debian 12 : S signes_banc	2026-12-08T13:17:27Z	fin 13:17:31Z ; S-4 tenu, 24 OK 0 KO
