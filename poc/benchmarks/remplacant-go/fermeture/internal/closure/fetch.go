@@ -32,6 +32,7 @@ type Options struct {
 	GoPassword   string             // password of the gomod proxy, with GoLogin; never logged
 	Log          func(string)       // notes for the caller's log (go used, cache not read for gomod); nil: none
 	YarnRegistry string             // npmRegistryServer of yarn for yarn 2+ ("": DefaultYarnRegistry)
+	YarnAuth     string             // base64 of "login:password" for the yarn 2+ proxy ("": none); never logged
 	YarnNet      network.Downloader // client of closure for the archives of the conditional yarn 2+ entries, without the read-only cache (nil: Net)
 	NpmRegistry  string             // registry of npm for package-locks ("": DefaultNpmRegistry): the proxy of the npm type
 	NpmAuth      string             // base64 of "login:password" for the npm proxy ("": none); never logged

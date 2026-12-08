@@ -362,18 +362,27 @@ func YarnEnviron(home, rcName string) []string {
 }
 
 // yarnSettings writes closure's settings for yarn into the copy (allowed keys of the project, then the tool's settings) and
-// removes the project's .yarnrc.yml from it (already read by the gates; yarn reads only rcName).
-func yarnSettings(src string, rc *value.Object, global, registry, rcName string) error {
+// removes the project's .yarnrc.yml from it (already read by the gates; yarn reads only rcName). auth is the base64 of
+// "login:password" of the yarn proxy ("": none), given as npmAlwaysAuth and npmAuthIdent at the top level (chapter
+// « mandataires », MY1: the header goes to the registry only; MY2: the base64 form, which never holds "${", unlike Hermeto's
+// clear form); the file is then 0600, and removed with the copy.
+func yarnSettings(src string, rc *value.Object, global, registry, rcName, auth string) error {
 	for _, kv := range [][2]any{{"enableGlobalCache", true}, {"globalFolder", global}, {"enableMirror", false},
 		{"enableScripts", false}, {"enableConstraintsChecks", false}, {"checksumBehavior", "throw"},
 		{"enableImmutableInstalls", true}, {"enableTelemetry", false}, {"npmRegistryServer", registry},
 		{"unsafeHttpWhitelist", []any{}}, {"enableStrictSsl", true}, {"enableNetwork", true}, {"injectEnvironmentFiles", []any{}}} {
 		rc.Set(kv[0].(string), kv[1])
 	}
+	mode := os.FileMode(0o644)
+	if auth != "" {
+		rc.Set("npmAlwaysAuth", true)
+		rc.Set("npmAuthIdent", auth)
+		mode = 0o600
+	}
 	if err := os.Remove(filepath.Join(src, ".yarnrc.yml")); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	return os.WriteFile(filepath.Join(src, rcName), jsonstrict.Marshal(rc, jsonstrict.Options{Indent: 2}), 0o644)
+	return os.WriteFile(filepath.Join(src, rcName), jsonstrict.Marshal(rc, jsonstrict.Options{Indent: 2}), mode)
 }
 
 // yarnZip is one zip of yarn's cache, controlled.
@@ -416,7 +425,7 @@ func (f *Closure) runYarn(dir, tmp string, workspaces []string, o Options) ([]ya
 	if err != nil {
 		return nil, err
 	}
-	if err := yarnSettings(src, rc, global, registry, rcName); err != nil {
+	if err := yarnSettings(src, rc, global, registry, rcName, o.YarnAuth); err != nil {
 		return nil, err
 	}
 	home := filepath.Join(tmp, "home")
@@ -436,6 +445,9 @@ func (f *Closure) runYarn(dir, tmp string, workspaces []string, o Options) ([]ya
 	args := YarnArgs(workspaces)
 	if o.Log != nil {
 		o.Log(fmt.Sprintf("yarn %s: %s, registry %s", version, strings.Join(args, " "), registry))
+		if o.YarnAuth != "" {
+			o.Log("yarn: proxy credentials given to yarn in its own settings file (0600), never logged")
+		}
 	}
 	out, err = run(args...)
 	if err != nil {
