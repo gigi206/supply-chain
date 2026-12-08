@@ -266,3 +266,34 @@ Index rempli une fois en mode amont (sans identifiants) : code 0, 1 `config.json
 | CB-M2f : `fetch`, `auth-required` | toutes « juste », code 0, 88 crates |
 | CB-M1b : CB-M1 (`vendor`) relancée | mêmes demandes (crates « sans ») ; le plantage : N (« vu une fois » s'il ne revient pas) |
 | CB-G3 : cargo-randr (cosmic-protocols), cargo-uuid, cargo-yazi (`branch=`), `vendor`, voie (b), `PATH` = cargo + git | code 0 chacun, toutes les crates du verrou dans le cache, aucune connexion hors DNS et Fastly |
+
+## Mesures CB-M1f, CB-M2f, CB-M1b et CB-G3 (2026-12-08T11:58:49Z à 11:59:31Z, `banc/cargo_binaire3.sh` sur `d0cb79b4`, journal `resultats/cargo-binaire-3.txt`)
+
+| Mesure | Prédiction | Mesure |
+|---|---|---|
+| CB-M1f (`fetch`, sans `auth-required`) | N, deux issues écrites | **seconde issue** : crates « sans » (8 demandes 401), index « juste », code 139 (plantage). La limite vaut pour `fetch` comme pour `vendor` : **`vendor` reste la reco** |
+| CB-M2f (`fetch`, `auth-required`) | toutes « juste », code 0 | **tenue** : 88 crates et 86 index « juste », 88 sha256 égaux |
+| CB-M1b (CB-M1 relancée) | mêmes demandes ; plantage N | **tenue** : crates « sans » (6), code 139 ; **le plantage est reproductible** (CB-M1, CB-M1b, CB-M1f) : cargo 1.99.1 meurt par signal après un téléchargement refusé en 401 |
+| CB-G3 (randr, uuid, yazi `branch=`, `vendor`, (b)) | code 0, toutes les crates, aucune connexion hors DNS et Fastly | **tenue** : 72/72, 1/1, 513/513 ; processus : cargo, git, `git-upload-pack`, `sh` ; aucune autre connexion |
+
+## Questions au propriétaire (recos relues par le conseiller)
+
+- **D-C1, commande** : `cargo vendor --locked --versioned-dirs --respect-source-config` vers un dossier jetable, puis lecture
+  des `.crate` d'origine dans le cache de cargo (**reco**) ; ou `cargo fetch --locked`, qui lance `rustc -vV` (CB-X, CB-X2).
+  Avec la reco, le `PATH` de cargo ne contient que cargo (et git pour les dépendances git) : un appel imprévu échoue.
+- **D-C2, dépendances git** : (b) les clones de closure, lus par cargo en `file://` seulement (**reco**, comme les archives
+  locales de npm ; mesuré sur les quatre cas git) ; ou (a) cargo les joint lui-même.
+- **D-C3, forme** : « Remettre la forme » (**reco**, comme DN2) : `deps/cargo/<n>-<v>.crate` comme aujourd'hui, et `closure env`
+  continue d'écrire le `vendor/` de la construction (il garde 40 `.gitignore` et `.gitattributes` que `cargo vendor` omet,
+  CB-V2) ; ou le `vendor/` de cargo, comme Hermeto (sortie, oracle et façade à refaire).
+- **D-C4, mandataire à identifiants** (recul mesuré) : avec le vrai cargo, les crates ne portent l'en-tête que si le
+  `config.json` du mandataire déclare `auth-required` ; le `config.json` du Nexus capturé (lecture anonyme) ne le déclare pas,
+  et ce que rend un Nexus authentifié est N. Hermeto a la même limite (déduction). Options :
+  - (b) mesurer d'abord sur le vrai Nexus de banc, lecture anonyme coupée (**reco** : l'image est présente, rien à installer ;
+    conteneur et volume à recréer) ;
+  - (a) vrai cargo, limite nommée ;
+  - (c) garder le client de closure pour cargo sous mandataire à identifiants (contraire au principe).
+- **Prix nommés avec les questions** : refus d'un parent à `.cargo/config*` (dont `~/.cargo/config.toml` sur un poste de
+  développeur, le message le nommera) ou à `[workspace]` quand le paquet n'a pas le sien ; cargo plante (code 139) après un
+  téléchargement refusé : closure en fera un refus portant la fin de sa sortie, sans relance ; vidages mémoire coupés pour
+  les processus enfants ; l'index du banc de mandataire vient d'`index.crates.io`, pas du Nexus.
