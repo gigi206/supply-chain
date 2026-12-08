@@ -7,7 +7,7 @@
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/16-matrice-complete/d12-q-banc.sh
 #   journal : resultats/d12-q-banc.log, jamais réécrit (passage suivant : PASSAGE=N, journal d12-q-banc-passageN.log)
 #   GARDER=1 : copie la variante dans ~/.cache/supply-chain-poc/16/q-variante (refusé s'il existe), lue à l'application.
-# Les commentaires ajoutés portent le jeton @ACCORD_Q@, remplacé à l'application par l'accord du propriétaire.
+# Les commentaires ajoutés portent la marque @ACCORD_Q@, remplacée à l'application par l'accord du propriétaire.
 # shellcheck disable=SC2034  # LISTE est lue par listee, chargée par eval depuis commun.sh
 set -uo pipefail
 export LC_ALL=C
@@ -121,8 +121,8 @@ derniere() { # clé : dernière référence sous la clé
 r=0; [ "$(derniere prefetch-deb)" = "$PD" ] && r=$((r + 1)); [ "$(derniere construire-builder)" = "$CB" ] && r=$((r + 1))
 [ "$(derniere construire-deb)" = "$CD" ] && r=$((r + 1))
 egal "V-2 nouvelle référence en dernier sous sa clé" "$r" 3
-echo "  jetons @ACCORD_Q@ dans la variante : $(grep -c '@ACCORD_Q@' "$L")"
-echo "  sha256 de la variante (avant remplacement du jeton) : $(sha "$L")"
+echo "  marques @ACCORD_Q@ dans la variante : $(grep -c '@ACCORD_Q@' "$L")"
+echo "  sha256 de la variante (avant remplacement de la marque) : $(sha "$L")"
 
 echo "## T  ec opa test (bibliothèque du commit de la porte, sans ses tests)"
 bib() { # dossier liste tests
@@ -133,7 +133,7 @@ bib() { # dossier liste tests
 }
 bib "$B/head" "$P08/taches.yml" "$P08/porte_test.rego"
 bib "$B/var" "$L" "$P08/porte_test.rego"
-egal "T-1 ec opa check (variante)" "$( (cd "$B/var" && ec opa check policy porte.rego porte_test.rego) > /dev/null 2>&1 && echo OK || echo KO)" OK
+egal "T-1 ec opa check (règles et tests ; la variante est jugée par T-3)" "$( (cd "$B/var" && ec opa check policy porte.rego porte_test.rego) > /dev/null 2>&1 && echo OK || echo KO)" OK
 nt=$(grep -c '^test_' "$P08/porte_test.rego")
 essai() { # dossier : PASS/total et tests en échec
   (cd "$1" && ec opa test -v policy porte.rego porte_test.rego taches.yml) > "$1/test.out" 2>&1
@@ -228,11 +228,11 @@ absentes() { # nombre de tâches des tables F_* absentes de $LISTE
   done < <(sed -n 's/^F_[A-Z_]*="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p; /^[0-9a-z-]*\/[^|]*\.signee\.yaml|/p' "$FRERE" | grep '|tekton/' | sort -u)
   echo "$a"
 }
-echo "  lignes de tâches lues dans les tables F_* : $(sed -n 's/^F_[A-Z_]*="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p; /^[0-9a-z-]*\/[^|]*\.signee\.yaml|/p' "$FRERE" | grep -c '|tekton/tasks/')"
+echo "  lignes de tâches lues dans les tables F_* : $(sed -n 's/^F_[A-Z_]*="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p; /^[0-9a-z-]*\/[^|]*\.signee\.yaml|/p' "$FRERE" | grep '|tekton/tasks/' | sort -u | grep -c .)"
 LISTE=$L; ra=$(absentes); LISTE=$P08/taches.yml; rh=$(absentes)
 egal "R-1 tâches des tables F_* absentes (variante ; HEAD)" "$ra ; $rh" "0 ; 0"
 
-if [ "${GARDER:-0}" = 1 ]; then
+if [ "${GARDER:-0}" = 1 ] && [ "$k" = 0 ]; then
   (umask 077 && mkdir -p "$GV")
   cp "$L" "$GV/taches.yml"
   (cd "$GV" && sha256sum taches.yml) | sed 's/^/  gardé : /'
