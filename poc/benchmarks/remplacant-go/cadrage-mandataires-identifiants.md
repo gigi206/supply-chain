@@ -498,3 +498,29 @@ commités avant chaque code, deux mutations de gomod vues par les tests.
 - **Q2 : « Sans marque (Reco.) »**. Les SBOM propres de closure (`bom.json` et `bom.spdx.json` de `closure fetch`,
   `closure.bom.cdx.json` et `closure.bom.spdx.json` de la façade) ne portent pas de marque de mandataire, comme aujourd'hui.
   Seul le `bom.json` façon Hermeto de la façade porte la marque. Le témoin réécrit de l'additif du 08/12 s'applique.
+
+## Prédictions des témoins MT (écrites avant le script `banc/mandataires_temoins.sh`, relevé `date -u` : voir le commit)
+
+Dispositif : la façade (`hermeto fetch-deps`, lien vers closure) et `closure fetch`, sur les sources de `konflux_mandataire.sh`
+(go-yq, pnpm-ni, propshaft, cargo-fd, pip-sigstore, traefik webui), servies par les **captures du vrai Nexus** en mode copie
+avec `--exige-auth` (en-tête `Basic base64(canari-login-7f3a:canari-mdp-91bd)`), sous `unshare -rn` ; pip réseau ouvert avec
+`HTTPS_PROXY` mort, comme X1. `SOURCE_DATE_EPOCH` fixé. Identifiants posés pour le type demandé (et cargo pour pip).
+
+| Témoin | Prédiction |
+|---|---|
+| MT-base, par type | façade sans identifiants, mandataire sans exigence : code 0 (référence) |
+| MT-juste, par type (gomod, pnpm, bundler, cargo, pip, yarn) | code 0 ; toutes les demandes du journal « juste », aucune « sans » ni « fausse » ; **arbre de sortie identique octet pour octet** à MT-base |
+| MT-sans, par type | façade sans identifiants, mandataire exigeant : code non nul, pas de `bom.json` ; toutes les demandes « sans » ; gomod : un seul passage de go (66 demandes, MG1b) |
+| MT-faux, client (pnpm, bundler, cargo, pip) | refus ; au plus 8 demandes « fausse » (cargo : 1, `config.json`) ; la raison nomme le 401 |
+| MT-faux, gomod | refus ; un seul passage de go : 66 demandes « fausse » (MG1c) ; la raison nomme `401 Unauthorized` |
+| MT-faux, yarn | refus ; un seul lancement de yarn, de l'ordre de 810 demandes « fausse » (MY4) : **prix nommé**, yarn n'a pas d'arrêt et closure ne le relance pas |
+| MT-canaris, par cas juste et faux | aucun des cinq canaris (login, mot de passe, mot de passe faux, `base64(login:mdp)`, `base64(login:faux)`) dans l'arbre de sortie, le journal de la façade ni le journal du mandataire ; aucun dans les `execve` des processus enfants (strace `-f -v -s 4096`), hors l'`execve` de closure qui reçoit les variables |
+| MT-443 | gomod, mandataire sur `127.0.0.1:443`, `GOPROXY` sans port : code 0, toutes « juste » |
+| MT-url | `HERMETO_PNPM__PROXY_URL=https://canari-login-7f3a:canari-mdp-91bd@…` : refus avant toute demande, raison avec `***@`, aucun canari au journal |
+| MT-fetch-0 | `closure fetch` sans option, variables `HERMETO_*` posées (mandataire exigeant, identifiants justes), pnpm par le vrai registre (réseau) : sortie identique octet pour octet à `closure fetch` sans variables ; aucune demande au mandataire |
+| MT-fetch-1, gomod, pnpm, yarn | `closure fetch --hermeto-proxies` contre la façade, mêmes variables, identifiants justes : code 0 ; `deps/` et `closure.json` égaux ; `bom.json` et `bom.spdx.json` égaux à `closure.bom.cdx.json` et `closure.bom.spdx.json` de la façade ; toutes les demandes « juste » |
+| MT-fetch-2 | `closure fetch --hermeto-config f` (identifiants dans le fichier, section `closure` présente) pour pnpm : code 0, toutes « juste », sortie égale à MT-fetch-1 pnpm ; journal : section `closure` ignorée |
+| MT-fetch-3 | `closure fetch --hermeto-proxies`, login seul : refus « Proxy password must be set » ; identifiants de gomod posés sur une demande pnpm : ignorés et journalisés, code 0 |
+
+Faible : l'égalité de `closure.json` entre la façade et `closure fetch` n'a jamais été mesurée (N) ; un écart serait relu
+avant tout verdict.
