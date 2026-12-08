@@ -201,7 +201,7 @@ func TestRunGo(t *testing.T) {
 			r.sums.zips[mv] = s.zips[mv]
 		}
 		tmp := filepath.Join(t.TempDir(), "tmp")
-		files, rs, err := runGo(goBin, "file://"+proxy, src, "", tmp, r)
+		files, rs, err := runGo(goBin, "file://"+proxy, "", src, "", tmp, r)
 		removeAll(tmp)
 		if err != nil {
 			t.Fatal(err)

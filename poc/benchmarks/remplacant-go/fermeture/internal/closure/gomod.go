@@ -2,7 +2,7 @@ package closure
 
 // gomod by the real go (cadrage-gomod-binaire.md, owner's decisions of 06/12 and 07/12/2026): closure keeps its gates before
 // go, runs `go mod download -json` alone on a disposable copy of the sources (environment of section 2: env -i, GOTOOLCHAIN=local,
-// GOENV=off, GOVCS=*:off, GOAUTH=off, GOSUMDB=off...), then controls every file go wrote against the sums read before go: the
+// GOENV=off, GOVCS=*:off, GOAUTH=off or netrc, GOSUMDB=off...), then controls every file go wrote against the sums read before go: the
 // .zip and .mod by their h1, the .info by its Version (Time and Origin unverified). All or nothing for a package: one failed
 // control and nothing is written for it.
 
@@ -13,12 +13,14 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
 	"time"
+	"unicode"
 
 	"closure/internal/common"
 	"closure/internal/digest"
@@ -389,18 +391,47 @@ func removeAll(dir string) {
 
 // goEnv is the environment of go: section 2 of the cadrage, with the owner's decisions of 07/12/2026 (GOSUMDB=off,
 // SSL_CERT_FILE passed on when the caller has it).
-func goEnv(goBin, proxy, tmp, gowork string) []string {
+//
+// netrc is the file of the gomod proxy's credentials ("": none): go reads it under GOAUTH=netrc, otherwise GOAUTH=off.
+func goEnv(goBin, proxy, tmp, gowork, netrc string) []string {
+	auth := []string{"GOAUTH=off"}
+	if netrc != "" {
+		auth = []string{"GOAUTH=netrc", "NETRC=" + netrc}
+	}
 	e := []string{
 		"PATH=" + filepath.Dir(goBin), "HOME=" + filepath.Join(tmp, "home"), "GOENV=off", "GOTOOLCHAIN=local", "GOFLAGS=",
 		"GOPROXY=" + proxy, "GONOPROXY=", "GOPRIVATE=", "GONOSUMDB=", "GOINSECURE=", "GOVCS=*:off", "GOSUMDB=off",
-		"GOAUTH=off", "GOCACHEPROG=", "GO111MODULE=on", "GOWORK=" + gowork, "CGO_ENABLED=0",
+		"GOCACHEPROG=", "GO111MODULE=on", "GOWORK=" + gowork, "CGO_ENABLED=0",
 		"GOMODCACHE=" + filepath.Join(tmp, "modcache"), "GOCACHE=" + filepath.Join(tmp, "cache"),
 		"GOPATH=" + filepath.Join(tmp, "gopath"), "GOTMPDIR=" + filepath.Join(tmp, "home"),
 	}
+	e = append(e, auth...)
 	if v, ok := os.LookupEnv("SSL_CERT_FILE"); ok {
 		e = append(e, "SSL_CERT_FILE="+v)
 	}
 	return e
+}
+
+// goDenied tells whether go's output reports a refusal of the proxy for the credentials (401 or 403): go is not run again.
+func goDenied(out string) bool {
+	return strings.Contains(out, "401 Unauthorized") || strings.Contains(out, "403 Forbidden")
+}
+
+// goNetrc is the netrc file giving go the credentials of the gomod proxy: one line, machine being the host and port of the
+// proxy URL given to GOPROXY (port 443 dropped by NormalizeProxy, as go compares the URL's host). go splits the file on blanks:
+// a login or a password holding one is refused (stricter than Hermeto, which would write a wrong file). Credentials without
+// a proxy are refused: they would go to proxy.golang.org. The values never appear in a refusal.
+func goNetrc(proxy, login, password string) (string, error) {
+	u, err := url.Parse(proxy)
+	if proxy == "" || proxy == DefaultGoProxy || strings.TrimSuffix(proxy, "/") == DefaultGoProxy || err != nil || u.Scheme != "https" ||
+		u.Host == "" {
+		return "", fmt.Errorf("gomod proxy credentials: a proxy URL in https is required (GOPROXY %s)", proxy)
+	}
+	blank := func(s string) bool { return strings.IndexFunc(s, unicode.IsSpace) >= 0 }
+	if login == "" || password == "" || blank(login) || blank(password) {
+		return "", errors.New("gomod proxy credentials: an empty value or a blank in the login or the password cannot be written for go (netrc)")
+	}
+	return "machine " + u.Host + " login " + login + " password " + password + "\n", nil
 }
 
 // goErrors reads the Error fields of the stream of `go mod download -json`: (PURL, message) by module.
@@ -456,7 +487,7 @@ func goVersion(goBin, proxy, tmp string) string {
 	}
 	cmd := exec.Command(goBin, "version")
 	cmd.Dir = filepath.Join(tmp, "home")
-	cmd.Env = goEnv(goBin, proxy, tmp, "off")
+	cmd.Env = goEnv(goBin, proxy, tmp, "off", "") // never the credentials
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		return "go version failed: " + firstLines(string(out), 2) + " (" + err.Error() + ")"
@@ -466,7 +497,10 @@ func goVersion(goBin, proxy, tmp string) string {
 
 // runGo runs go for one package, on a disposable copy of the sources under tmp, and controls what it wrote. It returns the
 // controlled files, or the refusals of the package (nothing of it is to be written then).
-func runGo(goBin, proxy, src, skip, tmp string, r goRun) ([]goFile, []RefusalPurl, error) {
+//
+// netrc is the content of go's netrc file for the gomod proxy's credentials (goNetrc; "": none): it is written in tmp (0600) and
+// removed with it.
+func runGo(goBin, proxy, netrc, src, skip, tmp string, r goRun) ([]goFile, []RefusalPurl, error) {
 	before, err := goModFiles(src)
 	if err != nil {
 		return nil, nil, err
@@ -481,6 +515,13 @@ func runGo(goBin, proxy, src, skip, tmp string, r goRun) ([]goFile, []RefusalPur
 	if err := copyTree(src, cp, skip); err != nil {
 		return nil, nil, err
 	}
+	nrcFile := ""
+	if netrc != "" {
+		nrcFile = filepath.Join(tmp, "netrc")
+		if err := os.WriteFile(nrcFile, []byte(netrc), 0o600); err != nil {
+			return nil, nil, err
+		}
+	}
 	rel, _ := filepath.Rel(src, r.base)
 	gowork := "off"
 	if r.workDir != "" {
@@ -488,21 +529,22 @@ func runGo(goBin, proxy, src, skip, tmp string, r goRun) ([]goFile, []RefusalPur
 		gowork = filepath.Join(cp, w, "go.work")
 	}
 	// as Hermeto (gomod/go.py, _retry): the whole command is run again on failure, up to 5 times, with the same caches and an
-	// exponential wait (1 s, 2 s, 4 s, 8 s): go retries poorly on network errors
+	// exponential wait (1 s, 2 s, 4 s, 8 s): go retries poorly on network errors. Not after a 401 or a 403 (chapter
+	// « mandataires », named gap with Hermeto): with a wrong password, each run is some 66 refused requests on a real account
 	var stdout, stderr bytes.Buffer
 	for try := 0; ; try++ {
 		stdout.Reset()
 		stderr.Reset()
 		cmd := exec.Command(goBin, "mod", "download", "-json")
 		cmd.Dir = filepath.Join(cp, rel)
-		cmd.Env = goEnv(goBin, proxy, tmp, gowork)
+		cmd.Env = goEnv(goBin, proxy, tmp, gowork, nrcFile)
 		cmd.Stdout, cmd.Stderr = &stdout, &stderr
 		err = cmd.Run()
 		var exit *exec.ExitError
 		if err != nil && !errors.As(err, &exit) {
 			return nil, nil, err
 		}
-		if err == nil || try == goTries-1 {
+		if err == nil || try == goTries-1 || goDenied(stdout.String()+stderr.String()) {
 			break
 		}
 		time.Sleep(time.Second << try)
@@ -552,6 +594,14 @@ func (f *Closure) goDownloads(src string, packages []lockfiles.Package, o Option
 	f.goZips = map[lockfiles.ModVer][]byte{}
 	var goBin string
 	done := map[string]bool{}
+	// the gomod proxy's credentials (chapter « mandataires »): checked once, before any run of go
+	netrc := ""
+	if o.GoLogin != "" || o.GoPassword != "" {
+		var err error
+		if netrc, err = goNetrc(o.GoProxy, o.GoLogin, o.GoPassword); err != nil {
+			return nil, nil, 0, err
+		}
+	}
 	for i, pk := range packages {
 		if pk.Type != "gomod" {
 			continue
@@ -598,10 +648,13 @@ func (f *Closure) goDownloads(src string, packages []lockfiles.Package, o Option
 			if o.Log != nil {
 				v := goVersion(goBin, o.GoProxy, filepath.Join(f.Output, "tmp-go", "version"))
 				o.Log(fmt.Sprintf("gomod: go mod download by %s (%s), GOPROXY=%s", goBin, v, o.GoProxy))
+				if netrc != "" {
+					o.Log("gomod: proxy credentials given to go in its own netrc file (0600, GOAUTH=netrc), never logged")
+				}
 			}
 		}
 		tmp := filepath.Join(f.Output, "tmp-go", fmt.Sprint(i))
-		files, rs, err := runGo(goBin, o.GoProxy, src, common.Resolve(f.Output), tmp, r)
+		files, rs, err := runGo(goBin, o.GoProxy, netrc, src, common.Resolve(f.Output), tmp, r)
 		removeAll(tmp)
 		if err != nil {
 			return nil, nil, 0, err

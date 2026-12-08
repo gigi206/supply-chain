@@ -28,6 +28,8 @@ type Options struct {
 	Git          string             // "": DefaultGit()
 	Date         time.Time          // SPDX creation date
 	GoProxy      string             // GOPROXY of go for gomod ("": DefaultGoProxy)
+	GoLogin      string             // login of the gomod proxy, given to go in its netrc file ("": none); never logged
+	GoPassword   string             // password of the gomod proxy, with GoLogin; never logged
 	Log          func(string)       // notes for the caller's log (go used, cache not read for gomod); nil: none
 	YarnRegistry string             // npmRegistryServer of yarn for yarn 2+ ("": DefaultYarnRegistry)
 	YarnNet      network.Downloader // client of closure for the archives of the conditional yarn 2+ entries, without the read-only cache (nil: Net)
