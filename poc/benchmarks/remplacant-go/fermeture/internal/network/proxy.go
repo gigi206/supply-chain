@@ -227,6 +227,24 @@ func (p *Proxied) cargoDL(base string) (string, error) {
 	if !ok || !ok2 {
 		return "", common.Refuse("cargo registry proxy: config.json without dl")
 	}
+	d, err := CheckCargoDL(base, s)
+	if err != nil {
+		return "", err
+	}
+	if strings.HasPrefix(s, "http://") && p.Note != nil {
+		p.Note("cargo registry proxy: config.json gives dl %s in http (a TLS terminator without X-Forwarded-Proto?); requests go in https to %s", s, d)
+	}
+	if p.dl == nil {
+		p.dl = map[string]string{}
+	}
+	p.dl[base] = d
+	return d, nil
+}
+
+// CheckCargoDL is the rule of the dl of a cargo proxy's config.json (validated on 04/12/2026): on the proxy's origin (host and
+// port, https or http, as Nexus gives it behind a TLS terminator), under its path, without credentials, query or fragment. It
+// returns the dl in https on that origin. Used by closure's client (cargoDL) and by the gate before the real cargo.
+func CheckCargoDL(base, s string) (string, error) {
 	x, err := url.Parse(s)
 	bu, _ := url.Parse(base)
 	if err != nil || (x.Scheme != "https" && x.Scheme != "http") || x.User != nil || x.RawQuery != "" || x.Fragment != "" ||
@@ -234,16 +252,9 @@ func (p *Proxied) cargoDL(base string) (string, error) {
 		return "", common.Refuse("cargo registry proxy: dl %s is not on the proxy's origin", pyrepr.Str(s))
 	}
 	d := "https://" + bu.Host + x.Path // markers ({crate}…) kept; the escaped path passed badSegments
-	if x.Scheme == "http" && p.Note != nil {
-		p.Note("cargo registry proxy: config.json gives dl %s in http (a TLS terminator without X-Forwarded-Proto?); requests go in https to %s", s, d)
-	}
 	if !strings.HasPrefix(ProxyBase(d), base) && ProxyBase(d) != base {
 		return "", common.Refuse("cargo registry proxy: dl %s is outside the proxy's path", pyrepr.Str(s))
 	}
-	if p.dl == nil {
-		p.dl = map[string]string{}
-	}
-	p.dl[base] = d
 	return d, nil
 }
 

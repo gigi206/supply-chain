@@ -21,6 +21,7 @@ import (
 	"closure/internal/digest"
 	"closure/internal/format/tomlstrict"
 	"closure/internal/lockfiles"
+	"closure/internal/network"
 )
 
 var reCargoVersion = regexp.MustCompile(`^cargo [0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)? \(`)
@@ -159,31 +160,42 @@ func cargoCacheRead(cacheRoot string, want map[string]string) (map[string][]byte
 	return got, nil
 }
 
-// cargoGate is the gate before cargo under a proxy with credentials (owner's decision « Vrai cargo + porte », 08/12/2026): as
-// cargo, config.json is read without the credentials first; a 200 without auth-required means cargo sends no token (use is
-// false); a 401, or auth-required, makes closure read it again with them: a 401 or 403 refuses (cargo would insist until the
-// proxy limits the account, MN4), a 200 without auth-required refuses naming the field (cargo would send the crates without
-// the header and fail, MN2), a 200 with it lets cargo run with the token (use is true).
-func cargoGate(get func(withCreds bool) ([]byte, error)) (bool, error) {
-	authRequired := func(b []byte) (bool, error) {
+// cargoGate is the gate before cargo under a cargo proxy (owner's decision « Vrai cargo + porte », 08/12/2026, and the rule of the
+// dl validated on 04/12/2026): as cargo, config.json is read without the credentials first. A 200 without auth-required: cargo
+// sends no token (use is false). A 401, or auth-required: without credentials, a refusal (cargo would refuse, CB-A); with them,
+// closure reads it again: a 401 or 403 refuses (cargo would insist until the proxy limits the account, MN4), a 200 without
+// auth-required refuses naming the field (cargo would send the crates without the header and fail, MN2), a 200 with it lets
+// cargo run with the token (use is true). The dl of the config.json read must pass network.CheckCargoDL (X5 cargo-dl-hors).
+func cargoGate(get func(withCreds bool) ([]byte, error), base string, haveCreds bool) (bool, error) {
+	read := func(b []byte) (bool, error) {
 		var c map[string]any
 		if err := json.Unmarshal(b, &c); err != nil {
 			return false, common.Refuse("cargo registry proxy: config.json: %v", err)
+		}
+		dl, _ := c["dl"].(string)
+		if _, err := network.CheckCargoDL(base, dl); err != nil {
+			return false, err
 		}
 		v, _ := c["auth-required"].(bool)
 		return v, nil
 	}
 	b, err := get(false)
 	if err == nil {
-		need, err := authRequired(b)
-		if err != nil || !need {
+		need, err := read(b)
+		if err != nil {
 			return false, err
+		}
+		if !need {
+			return false, nil
 		}
 	} else {
 		var r *common.Refusal
 		if !errors.As(err, &r) || r.Code != 401 {
 			return false, err
 		}
+	}
+	if !haveCreds {
+		return false, common.Refuse("cargo registry proxy: config.json requires credentials (401 or auth-required), and none are given: cargo not run")
 	}
 	b, err = get(true)
 	if err != nil {
@@ -193,7 +205,7 @@ func cargoGate(get func(withCreds bool) ([]byte, error)) (bool, error) {
 		}
 		return false, err
 	}
-	need, err := authRequired(b)
+	need, err := read(b)
 	if err != nil {
 		return false, err
 	}
@@ -399,16 +411,16 @@ func (f *Closure) runCargo(src, dir, tmp, bin string, mine []common.Entry, hasGi
 		}
 	}
 	basic := o.CargoAuth
-	if o.CargoRegistry != "" && basic != "" {
-		use, err := cargoGate(o.CargoConfigJSON)
+	if o.CargoRegistry != "" {
+		use, err := cargoGate(o.CargoConfigJSON, o.CargoRegistry, basic != "")
 		if err != nil {
 			return nil, err
 		}
 		if !use {
-			basic = ""
-			if o.Log != nil {
+			if basic != "" && o.Log != nil {
 				o.Log("cargo: the registry proxy's config.json does not require authentication: cargo sends no credentials")
 			}
+			basic = ""
 		} else if o.Log != nil {
 			o.Log("cargo: proxy credentials given to cargo in its own settings file (0600), never logged")
 		}
