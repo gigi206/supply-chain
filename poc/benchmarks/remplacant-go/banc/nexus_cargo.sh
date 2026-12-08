@@ -74,27 +74,33 @@ configjson() {
 }
 hermeto() {  # $1 dossier
   local d=$1; mkdir -p "$d/maison"; cp -r "$F/cargo-fd/depot" "$d/source"
-  frontal "$d/journal"
-  env -i HOME="$d/maison" PATH="$W/cales:/usr/bin:/bin" SSL_CERT_FILE="$W/tls/ac.pem" REQUESTS_CA_BUNDLE="$W/tls/ac.pem" \
-    HERMETO_CARGO__PROXY_URL="$M" HERMETO_CARGO__PROXY_LOGIN="$LOGIN" HERMETO_CARGO__PROXY_PASSWORD="$MDP" \
-    timeout 1800 "$HM" fetch-deps '{"type": "cargo"}' --source "$d/source" --output "$d/output" > "$d/log" 2>&1; local r=$?
+  frontal "$d/journal"; mkdir -p "$d/cargo-vide"
+  # Hermeto ne passe à cargo ni HOME ni CARGO_HOME (CB-E) : cargo prend le ~/.cargo de l'hôte (passage 1) ; un ~/.cargo vide est
+  # monté par-dessus, dans un espace de montage à part (unshare -rm)
+  { printf 'mount --bind %q %q || exit 97
+' "$d/cargo-vide" "$HOME/.cargo"
+    printf '%q ' env -i "HOME=$d/maison" "PATH=$W/cales:/usr/bin:/bin" "SSL_CERT_FILE=$W/tls/ac.pem" "REQUESTS_CA_BUNDLE=$W/tls/ac.pem" \
+      "HERMETO_CARGO__PROXY_URL=$M" "HERMETO_CARGO__PROXY_LOGIN=$LOGIN" "HERMETO_CARGO__PROXY_PASSWORD=$MDP" \
+      timeout 1800 "$HM" fetch-deps '{"type": "cargo"}' --source "$d/source" --output "$d/output"; printf '> %q 2>&1\n' "$d/log"; } > "$d/cmd.sh"
+  unshare -rm bash "$d/cmd.sh"; local r=$?
   arreter; return $r
 }
 
-for x in MN1:ferme:vrai MN2:ferme:faux MN3:anonyme:vrai; do
+for x in MN1:ferme:vrai MN2:ferme:faux MN3:anonyme:vrai MN4:ferme:vrai; do
   IFS=: read -r nom anon req <<< "$x"
   python3 -I "$BANC/nexus_cargo.py" http://127.0.0.1:18081 "$N/admin.secret" "$anon" "$req" > "$W/$nom-nexus.log" 2>&1 || { echo "ARRÊT : nexus_cargo.py ($W/$nom-nexus.log)"; break; }
   echo "== $nom : $(tail -1 "$W/$nom-nexus.log")"
+  if [ "$nom" = MN4 ]; then  # mot de passe faux, en dernier (passage 1 : le Nexus limite ensuite le compte, 429)
+    vendor "$W/MN4" "$FAUX"; r=$?
+    echo "MN4 (mot de passe faux) : code $r ; $(classes "$W/MN4/journal") ; canaris dans la sortie de cargo : $(canaris "$W/MN4/log") ; $(fin "$W/MN4/log" | cut -c1-200)"
+    continue
+  fi
   echo "$nom $(configjson "$W/$nom-config")"
   vendor "$W/$nom" "$MDP"; r=$?
   echo "$nom cargo vendor : code $r ; $(classes "$W/$nom/journal") ; $(crates "$W/$nom") ; canaris dans la sortie de cargo : $(canaris "$W/$nom/log") ; $(fin "$W/$nom/log" | cut -c1-200)"
-  if [ "$nom" = MN1 ]; then
-    vendor "$W/MN4" "$FAUX"; r=$?
-    echo "MN4 (mot de passe faux) : code $r ; $(classes "$W/MN4/journal") ; canaris dans la sortie de cargo : $(canaris "$W/MN4/log") ; $(fin "$W/MN4/log" | cut -c1-200)"
-  fi
   if [ "$nom" != MN3 ]; then
     hermeto "$W/$nom-H"; r=$?
-    echo "$nom-H Hermeto 0.64.0 : code $r ; $(classes "$W/$nom-H/journal") ; $(grep -m1 -E '^Error|ERROR' "$W/$nom-H/log" | cut -c1-200)"
+    echo "$nom-H Hermeto 0.64.0 : code $r ; $(classes "$W/$nom-H/journal") ; crates écrites : $(ls "$W/$nom-H/output/deps/cargo" 2>/dev/null | wc -l) ; $(grep -m1 -E '^Error|ERROR' "$W/$nom-H/log" | cut -c1-200)"
   fi
 done
 podman rm -f closure-nexus > /dev/null; podman volume rm closure-nexus-data > /dev/null; rm -f "$N/admin.secret"

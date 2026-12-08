@@ -339,3 +339,23 @@ Réseau ouvert (le Nexus joint `index.crates.io`).
 
 Si MN1 tient, la limite se dit ainsi : le mandataire cargo à identifiants doit avoir `requireAuthentication` (Nexus), comme
 dans les tests de Hermeto. Sinon, la question D-C4 revient avec la mesure.
+
+## Mesure D-C4, passage 1 (2026-12-08T12:47:52Z à 12:57:44Z, `banc/nexus_cargo.sh` sur `ac25d7f2`, journal `resultats/nexus-cargo-1.txt`)
+
+| Mesure | Prédiction | Passage 1 |
+|---|---|---|
+| MN1 (anonyme coupé, `requireAuthentication: True`) | `auth-required` (faible), code 0, toutes « juste », 88 crates | **tenue** : `config.json` sans identifiants 401, avec identifiants 200 et `"auth-required": true` ; cargo : `config.json` d'abord « sans » (401) puis « juste », 86 index et 88 crates « juste », code 0, 88 sha256 égaux, aucun canari dans sa sortie |
+| MN4 (mot de passe faux, lancée juste après MN1) | refus, aucun canari | **tenue**, et mesure en plus : 3 `config.json` « fausse » 401, puis **88 `config.json` refusés 429** : cargo insiste et le Nexus le **limite** (protection contre les essais de mots de passe) |
+| MN2, MN3 | (voir les prédictions) | **invalides** : le compte canari est resté limité (429) après MN4. Défaut d'ordre du banc |
+| MN1-H, MN2-H (Hermeto) | MN1-H code 0, MN2-H échec | **invalides** : code 0 sans **aucune** demande au frontal. Hermeto ne passe à cargo ni `HOME` ni `CARGO_HOME` (CB-E) : cargo a pris le `~/.cargo` de l'hôte, qui gardait un cache pour la même adresse de mandataire (`registry/cache/127.0.0.1-c844670a51129832`, d'un banc antérieur) ; seul `~/.cargo/.global-cache` a été réécrit pendant la mesure. Défaut du banc |
+
+- **Constat sur Hermeto** (nommé, pas une faille) : son cargo lit et écrit le `CARGO_HOME` de l'utilisateur qui le lance, et peut
+  servir des crates d'un cache antérieur sans joindre le mandataire.
+- **Prix pour closure, à garder** : avec un mot de passe faux, cargo enchaîne les demandes jusqu'à se faire limiter par le
+  Nexus (88 réponses 429) ; closure ne relance pas cargo, mais ne peut pas l'arrêter.
+
+### Passage 2 (prédictions inchangées pour MN2, MN3 ; corrigées pour Hermeto), relevé `date -u` : 2026-12-08T12:58:31Z
+
+- MN4 passe **en dernier** ; MN1, MN2, MN3 dans un Nexus neuf.
+- Hermeto tourne sous `unshare -rm`, un `~/.cargo` **vide** monté par-dessus celui de l'hôte : MN1-H code 0, toutes les
+  demandes « juste » ; MN2-H : échec au téléchargement des crates (« sans », 401).

@@ -1,0 +1,18 @@
+Mesure D-C4, passage 1, banc/nexus_cargo.sh sur ac25d7f2 (défauts du banc : MN4 avant MN2 et MN3, Hermeto sur le ~/.cargo de l'hôte)
+début 2026-12-08T12:47:52Z ; cargo 1.99.1 (5f94df478 2026-08-27)
+Nexus : docker.io/sonatype/nexus3@sha256:2f5fe227cc673b2ac3ec8ac2ebe4c4e3dfa4717ac837396be4469917e ; dépôt cargo-proxy (cargo) -> https://index.crates.io
+== MN1 : Nexus : lecture anonyme coupée, cargo-proxy requireAuthentication True, utilisateur canari présent
+MN1 config.json sans identifiants : 401  ; avec : 200 {"dl":"https://127.0.0.1:18443/repository/cargo-proxy/crates","api":"https://127.0.0.1:18443/repository/cargo-proxy","auth-required":true}
+MN1 cargo vendor : code 0 ;  1 config.json/200/juste 1 config.json/401/sans 88 crates/200/juste 86 index/200/juste  ; verrou 88 ; cache 88 ; sha256 égaux 88 ; canaris dans la sortie de cargo : 0 ; o/nexus-cargo/p1/MN1/vendor/windows-sys-0.61.2 To use vendored sources, add this to your .cargo/config.toml for this project: [source.crates-io] replace-with = "vendored-sources" [source.vendored-sour
+MN4 (mot de passe faux) : code 101 ;  3 config.json/401/fausse 1 config.json/401/sans 88 config.json/429/fausse  ; canaris dans la sortie de cargo : 0 ; y: token rejected for `cargo-proxy`, please run `cargo login --registry cargo-proxy` or use environment variable CARGO_REGISTRIES_CARGO_PROXY_TOKEN Caused by: failed to get successful HTTP response fr
+MN1-H Hermeto 0.64.0 : code 0 ; aucune demande ; 
+== MN2 : Nexus : lecture anonyme coupée, cargo-proxy requireAuthentication False, utilisateur canari présent
+MN2 config.json sans identifiants : 401  ; avec : 429  <!DOCTYPE html> <html lang="en"> <head>   <title>429 - Sonatype Nexus Repository</title>   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>     <link rel="icon" type="image/png" h
+MN2 cargo vendor : code 101 ;  1 config.json/401/sans 100 config.json/429/juste  ; verrou 88 ; cache 0 ; sha256 égaux 0 ; canaris dans la sortie de cargo : 0 ; ture/resources/safari-favicon-32x32.png?3.94.0-12" sizes="32x32"> <link rel="mask-icon" href="../../static/rapture/resources/favicon-white.svg?3.94.0-12" color="#00bb6c"> <link rel="icon" type="image/
+MN2-H Hermeto 0.64.0 : code 0 ; aucune demande ; 
+== MN3 : Nexus : lecture anonyme ouverte, cargo-proxy requireAuthentication True, utilisateur canari présent
+MN3 config.json sans identifiants : 200 {"dl":"https://127.0.0.1:18443/repository/cargo-proxy/crates","api":"https://127.0.0.1:18443/repository/cargo-proxy","auth-required":true} ; avec : 429  <!DOCTYPE html> <html lang="en"> <head>   <title>429 - Sonatype Nexus Repository</title>   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>     <link rel="icon" type="image/png" h
+MN3 cargo vendor : code 101 ;  1 config.json/200/sans 100 index/429/juste  ; verrou 88 ; cache 0 ; sha256 égaux 0 ; canaris dans la sortie de cargo : 0 ; atic/rapture/resources/safari-favicon-32x32.png?3.94.0-12" sizes="32x32"> <link rel="mask-icon" href="../../../../static/rapture/resources/favicon-white.svg?3.94.0-12" color="#00bb6c"> <link rel="icon
+time="2026-12-08T13:57:44+01:00" level=warning msg="StopSignal SIGTERM failed to stop container closure-nexus in 10 seconds, resorting to SIGKILL"
+Nexus retiré : conteneur absent, volume absent, mot de passe effacé
+fin 2026-12-08T12:57:44Z
