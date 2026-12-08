@@ -90,7 +90,7 @@ echo -n "X4 generic : "; python3 -I "$BANC/mandataire_compare.py" sorties "$W/ge
 # X5 et Z5 : témoins par la façade seule, sous unshare -rn sauf les refus de réglage
 temoin() {  # $1 nom, $2 options du mandataire, $3 variables, $4 entrée, $5 source
   local d=$W/temoin-$1; mkdir -p "$d/maison"; cp -r "$5" "$d/source"
-  isole "$d.journal" "$2" "env -i HOME=$d/maison PATH=/usr/bin:/bin SSL_CERT_FILE=$W/tls/ac.pem $3 $W/bin/hermeto fetch-deps '$4' --source $d/source --output $d/output > $d.log 2>&1"
+  isole "$d.journal" "$2" "env -i HOME=$d/maison PATH=$CARGO_FERMETURE:/usr/bin:/bin SSL_CERT_FILE=$W/tls/ac.pem $3 $W/bin/hermeto fetch-deps '$4' --source $d/source --output $d/output > $d.log 2>&1"
   local r=$?
   local raison; raison=$(grep -m1 -oE '(ERROR|Error:) .*' "$d.log" | cut -c1-150)
   if [ $r != 0 ] && [ ! -e "$d/output/bom.json" ]; then echo "X5 OK $1 : code $r ; $raison"; else echo "X5 KO $1 : code $r ; bom.json : $([ -e "$d/output/bom.json" ] && echo oui || echo non) ; $raison"; fi
