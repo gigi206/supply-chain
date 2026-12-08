@@ -123,6 +123,14 @@ Variantes de `signes-go-4.sh` et `lien-go-4.py`, tirées comme `variante_signes`
 
 Les réponses ne valent que la préparation : scripts écrits, commités, relus, et bancs. Le lancement fera l'objet d'un envoi 2, avec la liste complète des commandes, des hôtes et des effets laissés.
 
+## Réponses de l'envoi 1 (question 2026-12-08T12:52:35Z, réponses 13:01:51Z, journal de la session)
+
+1. Signature : « Chaîne complète (Reco.) » : S1 et S2, dépôts `signes/sample-app-deb12` et `signes/depot-apt-deb12`.
+2. Scan : « CronJob neuf (Reco.) » : `scan-sample-app-deb12`, 13:15 UTC, dépôt `builds/scan/sample-app-deb12`, sujet `sample-app-deb12`.
+3. `fraicheur-scan` : « Ne pas toucher (Reco.) » : la limite écrite plus haut tient.
+
+Ces réponses valent la préparation à sec : scripts écrits, commités, relus, et bancs sans réseau. Rien n'est lancé contre Zot, OpenBao, le cluster ni les VM.
+
 ## Avant l'envoi 2 (bloquant)
 
 - Lire `openbao-lien-go.sh` (authentification, redirection de port, ce qu'il écrit dans OpenBao), jamais lu dans cette préparation.
