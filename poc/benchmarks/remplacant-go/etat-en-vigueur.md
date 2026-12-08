@@ -219,8 +219,8 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - une URL des sources qui n'est pas en https, qui porte un identifiant, qui vise un autre port que 443 ou l'origine du
     mandataire est refusée avant npm ;
   - les identifiants du mandataire npm (variables `HERMETO_NPM__PROXY_LOGIN` et `__PROXY_PASSWORD`, ou fichier) vont à npm
-    dans son propre fichier de réglages (0600), jamais journalisés. Ceux d'un autre type demandé sont refusés, ceux d'un
-    type non demandé ignorés ;
+    dans son propre fichier de réglages (0600), jamais journalisés. Ceux d'un autre type demandé étaient refusés jusqu'au
+    chapitre « mandataires » (section suivante), ceux d'un type non demandé sont ignorés ;
   - `--cache` n'est pas lu pour npm.
 - **Prix et écarts nommés** :
   - npm contourne la liste d'hôtes et suit les redirections ;
@@ -238,3 +238,21 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - `peerDependencies` d'un espace de travail.
 - **Suite** : le chapitre « mandataires », ou le chapitre suivant de [cadrage-binaires-origine.md](cadrage-binaires-origine.md),
   au choix du propriétaire.
+
+## Mandataires et identifiants (2026-12-08, en attente de validation)
+
+- **Décisions** : Q1 « (a') Sur option » (07/12, 21:54:39Z), Q2 « Sans marque (Reco.) » (08/12, 08:52:20Z). Détail :
+  [cadrage-mandataires-identifiants.md](cadrage-mandataires-identifiants.md) et [verdicts-mandataires.md](verdicts-mandataires.md),
+  rejeu 32 (`924d1115`).
+- **En vigueur** :
+  - les identifiants de tout type demandé sont honorés, avec les règles de Hermeto, par le paquet commun `internal/regproxy`
+    (façade et `closure fetch`) : gomod par un `netrc` (0600, `GOAUTH=netrc`), yarn 2+ par `npmAuthIdent` en base64 (0600),
+    npm comme avant, pip, pnpm, bundler et cargo par l'en-tête Basic du client de closure sous le préfixe du mandataire ;
+  - jamais journalisés, ni écrits dans les sorties, ni passés en argument (canaris et leur base64 cherchés : 0) ;
+  - go n'est pas relancé, et le client de closure n'envoie plus d'identifiants, après un 401 ou un 403 ;
+  - `closure fetch --hermeto-proxies` et `--hermeto-config <fichier>` lisent les mandataires et leurs identifiants ; sans ces
+    options, rien n'est lu ; avec, la sortie est égale à celle de la façade (hors le `bom.json` façon Hermeto) ;
+  - une URL de mandataire à identifiants est refusée sans les afficher (`***@`).
+- **Prix et écarts nommés** : voir [verdicts-mandataires.md](verdicts-mandataires.md) (portée de go sur l'hôte et le port,
+  810 demandes de yarn avec un mot de passe faux, écarts avec Hermeto).
+- **Restes nommés** : chapitres « vrai binaire » de pip, pnpm, bundler et cargo ; vrai Nexus authentifié.
