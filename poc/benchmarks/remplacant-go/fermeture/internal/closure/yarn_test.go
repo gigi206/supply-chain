@@ -198,7 +198,7 @@ func TestYarnSettings(t *testing.T) {
 	if other, _ := yarnRcName(); other == name || !regexp.MustCompile(`^\.closure-yarnrc-[0-9a-f]{32}\.yml$`).MatchString(name) {
 		t.Errorf("settings names %s and %s: drawn for each run expected", name, other)
 	}
-	if err := yarnSettings(d, rc, "/g", "https://proxy.example.org/npm", name); err != nil {
+	if err := yarnSettings(d, rc, "/g", "https://proxy.example.org/npm", name, ""); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := os.Stat(filepath.Join(d, ".yarnrc.yml")); !os.IsNotExist(err) {
