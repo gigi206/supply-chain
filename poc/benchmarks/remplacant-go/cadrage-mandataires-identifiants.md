@@ -524,3 +524,28 @@ avec `--exige-auth` (en-tête `Basic base64(canari-login-7f3a:canari-mdp-91bd)`)
 
 Faible : l'égalité de `closure.json` entre la façade et `closure fetch` n'a jamais été mesurée (N) ; un écart serait relu
 avant tout verdict.
+
+## Témoins MT, passage 1 (essai, 08:55:38Z à 08:59:54Z, `resultats/mandataires-temoins-1-essai.txt`)
+
+- Toutes les prédictions tiennent, sauf **MT-juste cargo et pip : « DIFFÉRENT »**. Relu : les seuls écarts sont le chemin
+  absolu du dossier du cas (`cargo-base/output` contre `cargo-juste/output`) dans `.build-config.json`,
+  `closure-env/cargo/home/config.toml` et `closure-env/git/gitconfig`. C'est un **défaut du banc** (prédiction « octet pour
+  octet » sur deux dossiers de noms différents), pas de l'outil. La comparaison neutralise désormais ce chemin ; relancée sur
+  les sorties du passage 1 : cargo, pip et gomod « égal ».
+- Mesuré : arrêt du client à 8 demandes « fausse » (pnpm, bundler), 1 (cargo, `config.json` ; pip, premier index) ; go : un
+  passage, 66 ; yarn : 810 « fausse » (prix nommé) ; `closure fetch` égal à la façade sur gomod, pnpm et yarn (`deps/`,
+  `closure.json`, les deux SBOM) ; aucun canari dans les sorties, journaux ni `execve` des enfants.
+- MT-sans pip : une seule demande (le premier index refusé arrête pip dans closure) ; MT-sans cargo : 88 « sans » (sans
+  identifiants, pas d'arrêt du client, `config.json` redemandé par crate). Conformes à « toutes sans ».
+
+## Prédictions du rejeu complet (rejeu 32, avant lancement)
+
+| Partie | Prédiction |
+|---|---|
+| tests go | 18 paquets ok (`internal/regproxy` en plus) |
+| `diff_fermetures.py`, `temoins.py`, `temoins_suite.py` | identiques au rejeu 31 |
+| `konflux_temoins.sh` | tous OK ; `proxy-identifiant` refusé par « Proxy password must be set » |
+| `konflux_mandataire.sh` | identique au rejeu 31, sauf la raison de X5 `url-identifiants`, qui affiche `https://***@…` au lieu de l'identifiant (correction de la fuite) ; X5 `identifiant` (login seul) refusé comme avant |
+| `npm_temoins.sh` | T1 à T10 conformes |
+| `mandataires_temoins.sh` | comme le passage 1, avec MT-juste « égal » pour les six types |
+| reste | identique au rejeu 31, aux écarts connus près (ordre de l'oracle et de Hermeto sur `generic`, empreintes de commits datés, connexions de yarn au vrai registre) |
