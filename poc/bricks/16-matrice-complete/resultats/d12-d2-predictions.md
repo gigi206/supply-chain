@@ -256,7 +256,7 @@ Script `d12-d2.sh` (`e3e4373b`, corrigé `b8fd4985` après la relecture délégu
 | D2-13 à D2-17 | Conformes : rendu à un chemin de la copie ; pipeline signée une fois (`01649ac5`) ; le contrôle neuf `noms(signé, copie)` tient (tkn garde la forme) ; bundle `tekton/pipelines/sample-app-deb:16-d12` = **`4720676e…`**, égal au prédit ; `07d-4` inchangée |
 | D2-18, D2-21 | Conformes : étiquettes `16-d12` relues, aucun bouche-trou, dry-run du PipelineRun admis |
 | D2-22 | `d-16-d12-deb-1` (uid `aab5cf5e…`) réussi en **375 s** (09:50:51Z à 09:57:07Z) |
-| D2-23, D2-24 | Première résolution réelle des deux bundles neufs : admise. Trois TaskRuns réussis sur `sc-build` ; `kata` pour `construire` seule ; `imageID` = `sbuild-debian12@5b257f00` ; étiquette `tekton.dev/task=construire-deb` portée |
+| D2-23, D2-24 | Première résolution réelle des deux bundles neufs : les TaskRuns ont réussi. **Que la VerificationPolicy les ait vérifiés est une déduction**, comme B-10 : le script ne lit ni la condition de vérification des TaskRuns, ni la politique en service, lue seulement dans le dépôt. Trois TaskRuns réussis sur `sc-build` ; `kata` pour `construire` seule ; `imageID` = `sbuild-debian12@5b257f00` ; étiquette `tekton.dev/task=construire-deb` portée |
 | D2-25 | Conformes au banc : quatre témoins réseau, fermeture (167 paquets), paquet source (trois sha256), sbuild rc 0 en 296 s sans ligne apt en http(s), deb `a572a077…` ; 165 `Installed-Build-Depends` = verrou hors fakeroot, **égaux à ceux du banc** |
 | D2-26 | **Critère tenu** : `DIGEST_CONSTRUIT` = `IMAGE_DIGEST` = **`ca044da7…`** ; ligne couche, configuration et manifeste égale au banc ; publiée et relue ; Chains a signé le PipelineRun et ses trois TaskRuns |
 | D2-27 | Un seul nom neuf au catalogue, `builds/sample-app-deb12`, aucun retiré ; `ca044da7` servi en lecture anonyme, sans étiquette de version |
@@ -268,7 +268,7 @@ Script `d12-d2.sh` (`e3e4373b`, corrigé `b8fd4985` après la relecture délégu
 
 ## Lecture
 
-**Le deb bookworm est construit et publié sous Tekton, au bit près du banc.** Deux builds indépendants, un pod nu et un PipelineRun, donnent le même manifeste `ca044da7`. Le critère du verrou (« verrou = `Installed-Build-Depends` ∪ F ») tient donc sur **deux** builds. Le chemin signé est entier : tâche et pipeline signées par la clé des tâches, résolues par la VerificationPolicy, provenance signée par Chains et horodatée.
+**Le deb bookworm est construit et publié sous Tekton, au bit près du banc.** Deux builds indépendants, un pod nu et un PipelineRun, donnent le même manifeste `ca044da7`. Le critère du verrou (« verrou = `Installed-Build-Depends` ∪ F ») tient donc sur **deux** builds. Le chemin signé est entier : tâche et pipeline signées par la clé des tâches, résolues par le résolveur (vérification déduite, condition non relevée), provenance signée par Chains et horodatée.
 
 **Ce que l'envoi 2 ne dit pas** :
 - le critère des 43 installés n'est pas rejugé sous Tekton (le fichier `.build` n'est pas dans le journal de la tâche) ;
@@ -279,6 +279,19 @@ Script `d12-d2.sh` (`e3e4373b`, corrigé `b8fd4985` après la relecture délégu
 **Écarts** :
 - la relecture du script a été faite par un agent délégué, le conseiller ayant expiré quatre fois ; les six corrections n'ont pas été relues ;
 - D2-19 et D2-20 : comptes différents de la prédiction (8 et 4 au lieu de 4 et 2), relevés sans arrêt, cause non lue.
+- **écart d'accord**, le même qu'à l'envoi 1 : la boîte de la question ne nommait ni les tirages d'images par le nœud, ni le pod de l'affinity assistant. Les deux ne figuraient que dans les prédictions. La survenue d'un tirage n'est pas mesurée ;
+- les sorties du banc (`16/d/banc`) ont été effacées après `da2eb8b1`, sans annonce (additif au fichier du banc).
+
+**Relevés hors de l'envoi** :
+- le disque de `sc-stockage` est passé de 0,4972 (fin du banc) à 0,4956 (avant `bundle-tache`), soit une baisse ; la cause n'est pas lue ;
+- l'heure de début de `sec` dans `chrono.tsv` (09:49:59Z) a été écrite avant d'être lue dans l'en-tête du journal. Elle y est égale.
+
+**À relire avant poussée** :
+- `debian12/taches/construire-deb.signee.yaml` porte l'adresse du registre en clair, comme la copie : **à montrer avant « Pousse »** ;
+- `d12-d2-admission.log` porte quatre `invocationId` de runs de la 07d, et `d12-d2-build.log` les uid du PipelineRun, des TaskRuns et du PVC ;
+- ce fichier et les deux copies portent `sc-stockage.poc.test` et `sc-build`.
+
+**Relecture** : le conseiller a relu cette consignation après `da2eb8b1`. Ces retouches ne sont pas relues.
 
 ## Temps
 
