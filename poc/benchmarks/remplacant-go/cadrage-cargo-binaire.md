@@ -208,3 +208,22 @@ copies jetables, `env -i`, `CARGO_HOME` neuf, `strace -f -e trace=execve,connect
 - **Parents** : `.cargo/config*` et `Cargo.toml` à `[workspace]` sont lus : refus des deux avant cargo.
 - **Mandataire** : l'index est nécessaire ; MT cargo demande une capture de l'index (recapture du vrai Nexus) ou un autre
   dispositif.
+
+## Relecture du conseiller après les mesures CB, et prédictions des compléments (avant `banc/cargo_binaire2.sh`)
+
+Relevé `date -u` : 2026-12-08T11:50Z (minute ; l'heure exacte est celle du commit). Lectures faites :
+- le `config.json` capturé du vrai Nexus ne porte **pas** `auth-required` (`{"dl": …/crates, "api": …}`) ;
+- le mode amont de `mandataire_banc.py` sert d'abord sa copie, puis va chercher à `index.crates.io` (l. 121-136) : l'index se
+  remplit une fois, dans une **copie à part** des captures (le manifeste reste intact) ;
+- le `gitconfig` de closure n'admet que `file` (`closure/git.go`:438), comme celui du banc.
+
+| Mesure | Prédiction |
+|---|---|
+| CB-M1 : `cargo vendor --locked --versioned-dirs --respect-source-config` sur fd, réglages de Hermeto dans `CARGO_HOME/config.toml` (`[registries.cargo-proxy]` `index` et `token = "Basic …"`, `replace-with`, `cargo:token`), copie des captures avec index rempli, mode copie et `--exige-auth`, `unshare -rn`, `config.json` sans `auth-required` | N : cargo n'envoie peut-être l'en-tête ni à l'index ni aux crates. Si les crates partent « sans », recul face aux 89 « juste » du rejeu 33 (question D-C4) |
+| CB-M2 : même chose, `config.json` avec `"auth-required": true` | toutes les demandes « juste » (config.json compris : N) ; code 0 ; 88 `.crate` dans le cache, sha256 égaux |
+| CB-M3 : CB-M1 sans `--respect-source-config` | le remplacement de source est ignoré : cargo va à crates.io, échec réseau sous `unshare -rn` (faible : N) |
+| CB-G2 : cargo-rand par `vendor`, voie (b), `PATH` = dossier de cargo seul + dossier de git | code 0 ; ni rustc ni connexion à github ; programmes : cargo, git, `git-upload-pack`, `sh` |
+| CB-P3 : CB-P2 sur ripgrep, qui a son propre `[workspace]` | cargo s'arrête à la racine de ripgrep : code 0 (faible) |
+
+Prix nommé dès maintenant pour le refus des parents : `~/.cargo/config.toml` est un parent de toute sortie sous `~`. L'hôte
+n'en a pas, le banc ne le verra donc pas ; le refus touchera tout poste qui en a un, et son message nommera le fichier.
