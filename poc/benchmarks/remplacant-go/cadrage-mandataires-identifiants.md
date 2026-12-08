@@ -549,3 +549,44 @@ avant tout verdict.
 | `npm_temoins.sh` | T1 à T10 conformes |
 | `mandataires_temoins.sh` | comme le passage 1, avec MT-juste « égal » pour les six types |
 | reste | identique au rejeu 31, aux écarts connus près (ordre de l'oracle et de Hermeto sur `generic`, empreintes de commits datés, connexions de yarn au vrai registre) |
+
+## Additif après le rejeu 32 (relevé `date -u` : 2026-12-08T09:59:08Z, relecture du conseiller)
+
+### Le masquage de l'URL à identifiants se contourne (mesuré)
+
+- Test jetable sur `regproxy.For` (npm et gomod), mot de passe canari variant :
+  - `canari/mdp` et `canari|mdp` : « unreadable URL », **URL entière en clair** ;
+  - `canari,mdp` : URL entière en clair (npm ; gomod par le message de liste) ;
+  - `canari@mdp` : `https://***@mdp@…`, **la fin du mot de passe reste** ;
+  - `canari%2Fmdp` : masqué.
+- « Fuite corrigée » (verdicts du rejeu 32) était donc trop fort : le témoin MT-url n'essayait qu'un mot de passe simple.
+- **Correction** : une URL de mandataire qui contient `@` n'est plus jamais affichée, ni dans un refus ni au journal ; le
+  refus dit seulement qu'elle n'est pas montrée parce qu'elle porte un `@`.
+
+### Arrêt du client : un 403 n'est pas toujours un refus des identifiants
+
+- Un Nexus ou un Artifactory peut répondre 403 pour un seul artefact (politique). Le client coupe alors toutes les demandes
+  munies d'identifiants, avec une raison qui accuse les identifiants, et `closure fetch` n'affiche que 20 refus triés : la
+  vraie cause peut disparaître.
+- **Correction** : l'arrêt reste (choix de session du 08/12), mais la raison de chaque demande non envoyée nomme l'URL qui a
+  reçu le 401 ou le 403 et le code, sans accuser les identifiants.
+- **Témoin MT-403** : pnpm, identifiants justes, le mandataire de banc répond 403 pour une archive (option `--interdit` à
+  ajouter à `mandataire_banc.py`). Prédiction : refus ; une seule demande 403 au journal, au plus 8 demandes en tout après
+  elle ; les raisons des demandes non envoyées nomment l'URL de l'archive interdite et 403.
+
+### npm par `closure fetch` avec identifiants
+
+- Chemin neuf, couvert seulement par la façade (`npm_temoins.sh`). npm entre dans les six types de MT (base, juste, sans,
+  faux, canaris) et dans MT-fetch-1.
+- Prédictions : MT-juste npm code 0, toutes « juste », sortie égale à MT-base ; MT-sans et MT-faux npm : refus, aucun canari,
+  nombre de demandes non prédit (N : npm, pas closure, décide de ses relances) ; MT-fetch-1 npm égal à la façade.
+
+### MT-url élargi
+
+- Mots de passe `canari/mdp`, `canari@mdp`, `canari,mdp`, `canari|mdp` et le simple, pour pnpm et gomod. Prédiction : refus
+  avant toute demande, aucun canari ni fragment de mot de passe (`mdp`) au journal.
+
+### Prédictions du rejeu 33
+
+- Comme le rejeu 32, plus les témoins ci-dessus ; `konflux_mandataire.sh` X5 `url-identifiants` (`u:p@`) affiche le message
+  « URL not shown » au lieu de `***@`.
