@@ -1,0 +1,64 @@
+# d12-d.sh sec, 2026-12-08T08:40:43Z, HEAD cc032c8e, script f548d7c80c31a059
+OK   un seul digest listé pour construire-deb et preparer-deb (taches.yml) : 1 1
+valeurs lues :
+  image       sc-stockage.poc.test:5000/builds/builders/sbuild-debian12@sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+  fermeture   sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb12@sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced
+  packaging   sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312
+  sources     sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+  commit      6391fd437f26696847041be3226bbbf633f55a2f (arbre 30e808ffa327288c656ddda7b6fafe4005234b77), dépôt https://sc-stockage.poc.test:3000/workspace/sample-app.git
+  bundles     construire-deb sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb ; preparer-deb sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 (taches.yml)
+  verrou      ca4c668df9e4b6c759c0c3f7be3cd7ef03ce40d222415043abb11960702c7ef6
+  version     1.0.0-4~deb12u1, SOURCE_DATE_EPOCH 1796678785
+  témoins     binaire trixie ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24
+## D-1 copie de construire-deb
+copie écrite
+OK   D-1 diff textuel face au fichier signé de la 07d (en-têtes de diff) : 4,5d3 12c10 68c66
+  diff | 4,5d3
+  diff | <   annotations:
+  diff | <     tekton.dev/signature: MEUCIQCX4ApCUlGoNKUNKjIU3F6bcIZ7DrGEjux3N+UtOnA1JgIgMrtTsSYgM3y2iN49pLfK0QBLEfhUyIdx7+eeeNOTmn8=
+  diff | 12c10
+  diff | <   - image: sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  diff | ---
+  diff | >   - image: sc-stockage.poc.test:5000/builds/builders/sbuild-debian12@sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+  diff | 68c66
+  diff | <       sbuild --chroot-mode=unshare --chroot=/opt/sbuild/trixie-amd64.tar --dist=trixie --arch=amd64 --no-apt-update --no-apt-upgrade \
+  diff | ---
+  diff | >       sbuild --chroot-mode=unshare --chroot=/opt/sbuild/bookworm-amd64.tar --dist=bookworm --arch=amd64 --no-apt-update --no-apt-upgrade \
+OK   D-1 chemins JSON différents (annotations retirées) : .spec.steps[0].image .spec.steps[0].script
+OK   D-1 copie : ligne 66, chroot et suite : 1
+OK   D-1 copie : mentions de trixie : 0
+copie : a18580da0cba86c91a288de483556c3697744ff89b10afa9dc613bc72bf63ec9
+## D-2 tâches en service
+OK   D-2 construire-deb (07d) : signature (clé des tâches) : acceptée
+OK   D-2 preparer-deb (06) : signature : acceptée
+Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris, décalage de l'époque 0 : +01:00)
+OK   D-2 construire-deb : bundle dans le Zot jetable = taches.yml : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   D-2 preparer-deb : bundle dans le Zot jetable = taches.yml : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+Zot jetable arrêté et effacé
+## D-3 témoins de lecture sur l'essai trixie de la 07d (cache, lu seulement)
+OK   D-3 Installed-Build-Depends trixie (nombre, différences avec le verrou de la 07d) : 158 0
+OK   D-3 paquets installés au build trixie (nombre, hors du verrou), paquets factices : 44 0 1
+OK   D-3 binaire du deb trixie (deb-go-4-analyse.log, A5) : ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24
+OK   D-3 contenu du deb trixie (A6) : ./usr/bin/sample-app ./usr/share/doc/sample-app/changelog.Debian.gz ./usr/share/doc/sample-app/copyright ./usr/share/lintian/overrides/sample-app
+deb trixie de l'essai : b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+## D-4 verrou bookworm
+OK   D-4 verrou du packaging = verrou de L2 (sha256) : ca4c668df9e4b6c759c0c3f7be3cd7ef03ce40d222415043abb11960702c7ef6 ca4c668df9e4b6c759c0c3f7be3cd7ef03ce40d222415043abb11960702c7ef6
+OK   D-4 lignes, noms de fichier distincts, sous pool/updates/ : 167 167 19
+OK   D-4 verrou : dans le chroot, hors du chroot, chroot hors verrou : 124 43 17
+OK   D-4 fakeroot et libfakeroot hors du chroot : fakeroot=1.31-1.2 libfakeroot=1.31-1.2
+OK   D-4 verrou hors {fakeroot, libfakeroot} : 165
+## D-5 pods rendus
+OK   étapes de preparer-deb (noms) : sources entrees assemblage
+OK   construire.sh : variables de Tekton restantes : 0
+OK   preparer-0.sh : variables de Tekton restantes : 0
+OK   preparer-1.sh : variables de Tekton restantes : 0
+OK   preparer-2.sh : variables de Tekton restantes : 0
+OK   syntaxes (bash, sh, sh, sh) : OK
+OK   interpréteurs des étapes de preparer-deb : #!/bin/sh #!/busybox/sh #!/bin/sh
+OK   env de preparer-deb (noms = valeurs) : sources:DEPOT=$(params.depot),COMMIT=$(params.commit) entrees:FERMETURE_DEB=$(params.fermeture-deb),FERMETURE_SOURCES=$(params.fermeture-sources),PACKAGING=$(params.packaging) assemblage:
+OK   securityContext du conteneur = celui de la tâche : {"allowPrivilegeEscalation":true,"privileged":true,"runAsGroup":1000,"runAsNonRoot":true,"runAsUser":1000}
+OK   limites du conteneur = celles de la tâche : {"limits":{"cpu":"2","memory":"6Gi"},"requests":{"cpu":"2","memory":"6Gi"}}
+OK   /w = volume de la tâche : {"medium":"Memory","sizeLimit":"4Gi"}
+OK   image des pods = image de B : sc-stockage.poc.test:5000/builds/builders/sbuild-debian12@sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+pods rendus : 0f74231b7223c51f (préparation), 943eeb2680207a1e (construction)
+# fin de l'étape sec : 2026-12-08T08:40:45Z
