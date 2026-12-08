@@ -313,3 +313,29 @@ Index rempli une fois en mode amont (sans identifiants) : code 0, 1 `config.json
 - **D-C2 : « Clones de closure (Reco.) »** et **D-C3 : « Remettre la forme (Reco.) »** (relevé `date -u` juste après les
   réponses : 2026-12-08T12:45:27Z).
 - **Suite** : la mesure du vrai Nexus authentifié (D-C4), cadrée et prédite avant son lancement, puis la conception du code.
+
+## D-C4 : mesure sur le vrai Nexus authentifié, cadrage et prédictions (avant les scripts)
+
+Relevé `date -u` : 2026-12-08T12:46:19Z. Lectures faites avant d'écrire :
+- `banc/nexus_banc.py`:81-82 crée le dépôt cargo avec `cargo.requireAuthentication: False` et ouvre la lecture anonyme
+  (l. 73) ; les tests de Hermeto posent `requireAuthentication: True` (`tests/nexusserver/repositories.py`:88), lecture
+  anonyme ouverte (`tests/nexusserver/configure.py`:145-156) ;
+- le frontal TLS du banc (`mandataire_banc.py`, mode relais) **ne transmet pas** l'en-tête `Authorization` au Nexus
+  (`relayer`, l. 160-165) : il faut l'ajouter, et noter « juste » ou « sans » sans rien exiger lui-même (option à ajouter).
+
+Dispositif (`banc/nexus_cargo.sh`, à écrire) : Nexus 3.94.0 de l'image présente, volume et conteneur neufs, configuré par
+`nexus_banc.py` puis par un script qui règle la lecture anonyme et `requireAuthentication`, et crée l'utilisateur canari
+(`canari-login-7f3a`, rôle de lecture du seul dépôt `cargo-proxy`). cargo 1.99.1 en `vendor --locked --versioned-dirs
+--respect-source-config` sur fd, réglages de Hermeto (jeton `Basic`, `cargo:token`), derrière le frontal TLS du banc.
+Réseau ouvert (le Nexus joint `index.crates.io`).
+
+| Mesure | Prédiction |
+|---|---|
+| MN1 : lecture anonyme coupée, `requireAuthentication: True`, identifiants justes | `config.json` lu avec les identifiants porte `"auth-required": true` (faible : N) ; code 0 ; toutes les demandes « juste » ; 88 `.crate`, sha256 égaux au verrou |
+| MN2 : lecture anonyme coupée, `requireAuthentication: False`, identifiants justes | `config.json` sans `auth-required` ; crates « sans », refusées 401 ; cargo échoue (et plante, code 139, comme CB-M1) |
+| MN3 : lecture anonyme ouverte, `requireAuthentication: True` (la configuration des tests de Hermeto) | comme MN1 |
+| MN4 : MN1 avec un mot de passe faux | refus ; aucun canari dans la sortie de cargo |
+| MN1-H et MN2-H : Hermeto 0.64.0 (`HERMETO_CARGO__PROXY_*`) sur MN1 puis MN2 | MN1-H : code 0 ; MN2-H : échec au téléchargement des crates (vérifie la « même limite » donnée jusqu'ici par déduction) |
+
+Si MN1 tient, la limite se dit ainsi : le mandataire cargo à identifiants doit avoir `requireAuthentication` (Nexus), comme
+dans les tests de Hermeto. Sinon, la question D-C4 revient avec la mesure.
