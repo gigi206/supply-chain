@@ -249,3 +249,20 @@ Index rempli une fois en mode amont (sans identifiants) : code 0, 1 `config.json
 - **`--respect-source-config`** est nécessaire : sans lui, cargo ignore le mandataire.
 - **Refus des parents** : seulement un parent à `.cargo/config*`, ou à `[workspace]` quand le paquet n'a pas le sien
   (CB-P2 contre CB-P3).
+
+## Relecture du conseiller après les compléments, et prédictions CB-M (fetch) et CB-G3 (relevé `date -u` : 2026-12-08T11:58:21Z)
+
+- **Vidage mémoire** : le journal de CB-M1 dit « core dumped ». `core_pattern` envoie à apport, `ulimit -c` vaut 0, aucun
+  rapport de cargo dans `/var/crash` : aucun vidage écrit, donc pas de jeton sur disque. Point de conception gardé : closure
+  coupera les vidages (`RLIMIT_CORE` à 0) de ses processus enfants, pour cargo comme pour go, yarn et npm.
+- **Nexus de banc** : l'image de `banc/nexus_capture.sh` est présente ; son volume et son conteneur ne le sont plus. Une
+  mesure sur un vrai Nexus authentifié demanderait de le recréer et de le configurer (lecture anonyme coupée).
+- **Mon argument d'hier pour cargo** (« c'est sous mandataire que closure réimplémente le plus ») est retourné par CB-M1 :
+  avec le vrai cargo, le mandataire à identifiants dépend du `config.json` du mandataire. Ce sera dit avec les questions.
+
+| Mesure | Prédiction |
+|---|---|
+| CB-M1f : `cargo fetch --locked` (rustc dans le `PATH`), même dispositif que CB-M1 (`config.json` sans `auth-required`) | N. Issues écrites avant : si les crates partent « juste », D-C1 devient un arbitrage (`vendor` sans rustc mais en échec ici, `fetch` avec rustc mais qui passe) ; si elles partent « sans », `vendor` reste la reco et la limite vaut pour les deux |
+| CB-M2f : `fetch`, `auth-required` | toutes « juste », code 0, 88 crates |
+| CB-M1b : CB-M1 (`vendor`) relancée | mêmes demandes (crates « sans ») ; le plantage : N (« vu une fois » s'il ne revient pas) |
+| CB-G3 : cargo-randr (cosmic-protocols), cargo-uuid, cargo-yazi (`branch=`), `vendor`, voie (b), `PATH` = cargo + git | code 0 chacun, toutes les crates du verrou dans le cache, aucune connexion hors DNS et Fastly |
