@@ -25,7 +25,7 @@ LOGIN=canari-login-7f3a; MDP=canari-mdp-91bd; FAUX=canari-faux-2c5e
 B64J=$(printf '%s:%s' "$LOGIN" "$MDP" | base64 -w0); B64F=$(printf '%s:%s' "$LOGIN" "$FAUX" | base64 -w0)
 CAN=("$LOGIN" "$MDP" "$FAUX" "$B64J" "$B64F")
 umask 077; printf 'Basic %s' "$B64J" > "$W/exige"; umask 022
-CHEMIN="$CP/bin:$NODE:$GO_FERMETURE:/usr/bin:/bin"
+CHEMIN="$CP/bin:$NODE:$GO_FERMETURE:$CARGO_FERMETURE:/usr/bin:/bin"
 TYPES="gomod pnpm bundler cargo pip yarn npm"  # npm ajouté après le rejeu 32 (closure fetch avec identifiants)
 
 paquets_de() {  # liste de closure fetch

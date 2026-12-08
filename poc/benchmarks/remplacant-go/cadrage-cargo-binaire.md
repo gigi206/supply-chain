@@ -561,3 +561,20 @@ est portée par les mesures. MN5 reste à mesurer à la recapture.
   devant un `config.json` qui les demande (401 ou `auth-required`) : refus nommé, cargo non lancé (CB-A le refuserait aussi).
 - **Bancs** : le dossier du vrai cargo n'est dans le `PATH` ni de `rejeu_final.sh` (le `cargo` trouvé serait la cale de mise
   ou de rustup, refusée) ni de `kbc` (`mandataire_commun.sh`) ni de `CHEMIN` (`mandataires_temoins.sh`) : à ajouter.
+
+## Recapture du vrai Nexus pour cargo, et prédictions (avant `banc/nexus_capture_cargo.sh`)
+
+Relevé `date -u` : 2026-12-08T13:34:19Z. Dispositif : Nexus 3.94.0 neuf (image présente), frontal du banc en
+relais **avec capture**, binaire closure du commit courant, projet fd (celui de `konflux_mandataire.sh`). Captures dans deux
+dossiers neufs, manifestes à part ; les captures validées (`nexus/captures`, `banc/nexus-captures.sha256`) ne bougent pas.
+
+| Étape | Prédiction |
+|---|---|
+| RC-A : lecture anonyme ouverte, `requireAuthentication` faux ; `kbc` (konflux-build-cli, façade, sans identifiants) sur fd avec la plateforme du banc | code 0 ; capturés : `config.json`, 86 entrées d'index, 88 crates ; dossier `captures-cargo-anonyme`, manifeste `banc/nexus-captures-cargo-anonyme.sha256` |
+| RC-B : lecture anonyme coupée, `requireAuthentication` vrai, identifiants canaris ; façade (`HERMETO_CARGO__PROXY_*`) sur fd | code 0 ; `config.json` lu « sans » (401) puis « juste » (200, `auth-required`) ; 86 index et 88 crates « juste » ; dossier `captures-cargo-auth`, manifeste à part |
+| MN5 : lecture anonyme ouverte, `requireAuthentication` faux, identifiants posés ; façade sur fd, sans capture | code 0 ; `config.json` « sans » (200, pas d'`auth-required`) ; index et crates « sans » ; journal : « cargo sends no credentials » |
+
+Témoins prédits ensuite (au rejeu) : `konflux_mandataire.sh` cargo sur `captures-cargo-anonyme` (X1 égal hors marque ; X5
+`cargo-dl-hors` refusé par la porte, une demande) ; `mandataires_temoins.sh` MT cargo : MT-base sur la capture anonyme, MT-juste,
+MT-sans et MT-faux sur la capture authentifiée (sans : refus de la porte, une demande « sans » ; faux : deux demandes, « sans » puis
+« fausse » ; juste : code 0, toutes « juste », sortie égale à MT-base).
