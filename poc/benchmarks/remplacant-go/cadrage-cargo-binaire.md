@@ -490,3 +490,52 @@ Relevé `date -u` : 2026-12-08T13:14:29Z. Points relevés :
 - Témoins cargo (script à écrire) : cale rustup (lien et copie) refusée ; parent `.cargo/config.toml` et parent `[workspace]`
   refusés, fichier nommé ; `rust-toolchain.toml` ignoré ; `build.rs` et `credential-provider` canaris non lancés ; dépendance
   `path` hors du paquet refusée ; verrou désaccordé refusé ; aucun canari dans les sorties ni les `execve` des enfants.
+
+## Additif après relecture de la conception (relevé `date -u` : 2026-12-08T13:24:41Z), avant tout code
+
+### 1. La porte doit faire comme cargo (corrige le point 7 et ses prédictions)
+
+- Case manquante : lecture anonyme **ouverte**, `requireAuthentication` **faux**, identifiants posés (le Nexus capturé). D'après
+  CB-M1, cargo n'y envoie aucun jeton et passe ; la porte du point 7 l'aurait refusé.
+- **Porte corrigée** : comme cargo, closure lit d'abord `config.json` **sans** identifiants :
+  - 200 sans `auth-required` : cargo n'enverra pas de jeton ; on continue (identifiants non utilisés par cargo, journalisé) ;
+  - 401, ou 200 avec `auth-required` : closure relit avec les identifiants : 401 ou 403 → refus, cargo non lancé ; 200 sans
+    `auth-required` → refus qui nomme le champ `auth-required` (réglage Nexus en exemple : `requireAuthentication`) ;
+    200 avec → cargo.
+- « Une seule demande » devient « au plus deux demandes à `config.json` ». La case manquante sera mesurée sur le Nexus de la
+  recapture (MN5 : anonyme ouvert, `requireAuthentication` faux, identifiants : prédiction, code 0, crates « sans »).
+
+### 2. Voie (b) : les dépôts de closure, pas ceux du banc
+
+- CB-G, G2, G3 lisaient `depots-O` (clones d'origine). closure ne garde pas de dépôts nus : `deps/git` porte les objets, et
+  `Unpack` (`closure/git.go`:377) reconstruit à la construction des dépôts nus (`HEAD` sur `refs/heads/closure-head`, références
+  de `Cargo.lock`) et le `gitconfig` (`file` seul, l. 438). Le code devra les reconstruire avant cargo, pendant `fetch`.
+- **CB-G4** (prédiction) : pour cargo-rand, cargo-randr, cargo-uuid et cargo-yazi, `closure fetch` (code actuel), puis
+  `closure unpack`, puis `cargo vendor` avec ce `gitconfig` : code 0, toutes les crates, aucune connexion hors DNS et Fastly.
+  Faible pour uuid et cosmic-protocols, sans `rev`, `branch` ni `tag` : cargo y suit `HEAD` (N).
+
+### 3. Cale : discriminant indépendant du dossier
+
+- CB-R montre que la cale suit un `rust-toolchain.toml` (elle tentait de télécharger 1.80.0) ; avec du réseau elle pourrait
+  installer la chaîne puis répondre `cargo X.Y.Z` : la sonde `--version` seule ne suffit pas.
+- **Contrôle de structure d'abord**, sans rien exécuter : le chemin résolu doit se nommer `cargo` (écarte les liens vers rustup
+  et vers mise : la cale de mise est un lien vers `/home/linuxbrew/.linuxbrew/bin/mise`).
+- **CB-S2** (prédiction) : sonde `--version` avec `RUSTUP_TOOLCHAIN=closure-sonde` (nom de chaîne qui n'existe pas), dans un dossier
+  dont le parent porte un `rust-toolchain.toml` (1.80.0), **réseau ouvert**, `strace -e connect` : copie de rustup → échec
+  (« toolchain … not installed » ou équivalent, N sur le texte), **aucune connexion** ; vrai cargo → version, code 0.
+- Même environnement pour la sonde et pour `vendor` (leçon du défaut `go version`).
+
+### 4. Règles sans témoin, et copie
+
+- Tests unitaires à écrire d'abord pour la lecture du cache : sha256 contredit, archive absente, archive en plus.
+- Une même crate dans deux paquets cargo : écrite une fois (même chemin, mêmes octets, contrôle commun comme aujourd'hui).
+  Une crate d'un sdist de pip : par le client, comme aujourd'hui ; si elle est aussi dans un paquet cargo, même chemin et
+  mêmes octets contrôlés (N : un témoin).
+- Liens symboliques : ripgrep en porte un (`HomebrewFormula -> pkg/brew`, relatif, interne) ; la copie de closure les garde
+  s'ils restent dans l'arbre, et refuse les autres (règle de `copyTree` à vérifier dans le code).
+
+### 5. Corrections de mots
+
+- « Vidages coupés » devient « limités » : `/var/log/apport.log` montre qu'apport est appelé malgré `core limit 0` (tube
+  `core_pattern`) ; il a ignoré cargo, binaire hors paquet.
+- `PATH` des bancs : chercher par `grep` tous les bancs qui lancent un cas cargo sous `env -i`.
