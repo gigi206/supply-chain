@@ -441,3 +441,52 @@ Relevé `date -u` : 2026-12-08T13:14:29Z. Points relevés :
   du mandataire avec les identifiants (401 ou 403 : refus ; sans `auth-required` : refus qui nomme `requireAuthentication`).
 - Question laissée sans réponse : le dépôt cargo du Nexus du propriétaire a-t-il `requireAuthentication` ? (N)
 - **Suite** : conception du code et prédictions des témoins, écrites et commitées avant le code.
+
+## Conception du code (à relire par le conseiller avant tout code)
+
+1. **Binaire** (`FindCargo`, sur le modèle de `FindGo` et `FindNode`) : `CLOSURE_CARGO` ou `cargo` du `PATH`, chemin résolu ; refus
+   d'un chemin qui mène à `rustup` ; puis `<bin> --version` lancé dans un dossier vide, `env -i`, `RUSTUP_HOME` et `CARGO_HOME`
+   vides : une cale (lien ou copie, CB-S) échoue, le vrai cargo répond `cargo X.Y.Z …`, version écrite au journal. Une cale de
+   mise est refusée de la même façon (N : à vérifier au témoin).
+2. **Entrées** : les entrées de registre d'un paquet `cargo` (pas celles des sdists de pip) sont mises de côté par `launch`,
+   comme celles de npm (`IsNpmByNpm`). Toute entrée refusée avant (sans `checksum`, source autre) fait refuser le paquet
+   avant cargo (tout ou rien).
+3. **Copie** : tout l'arbre du paquet, sans aucun `.cargo/` ni `.git/`, sous `<sortie>/tmp-cargo/<n>/src` ; effacée après.
+   Une dépendance `path` hors du paquet fait échouer cargo : refus nommé.
+4. **Parents** : refus avant cargo si un dossier parent de la copie (jusqu'à `/`) porte `.cargo/config` ou `.cargo/config.toml`
+   (dont `~/.cargo/config.toml`), ou un `Cargo.toml` à `[workspace]` quand le paquet n'a pas le sien (CB-P, CB-P2, CB-P3). Le
+   message nomme le fichier. Une sortie placée dans les sources d'un projet qui a un `.cargo/config.toml` est donc refusée.
+5. **Environnement** : `env -i` ; `PATH` = un dossier jetable qui ne contient qu'un lien vers cargo, plus un dossier qui ne
+   contient qu'un lien vers le git de closure s'il y a des dépendances git ; `HOME` et `CARGO_HOME` neufs ;
+   `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=allow` ; `CARGO_TERM_COLOR=never` ; le `SSL_CERT_FILE` de l'appelant ; pour git,
+   `GIT_CONFIG_GLOBAL` (le `gitconfig` de closure, `file` seul, `insteadOf` vers les dépôts nus de `deps/git` déjà clonés par
+   `launch`), `GIT_CONFIG_NOSYSTEM=1`, `CARGO_NET_GIT_FETCH_WITH_CLI=true`. Vidages mémoire coupés (`RLIMIT_CORE` à 0, hérité).
+6. **Commande** : `cargo vendor --locked --versioned-dirs --respect-source-config <tmp>/vendor` (D-C1) ; le `vendor/` est jeté.
+   Pas de relance. Une mort par signal (code 139 sous mandataire) est un refus du paquet qui porte la fin de la sortie.
+7. **Mandataire** : `CARGO_HOME/config.toml` (0600) aux réglages de Hermeto (`[registries.cargo-proxy]` `index =
+   "sparse+<base>"`, `token = "Basic …"` s'il y a des identifiants, `[source.crates-io] replace-with`, `cargo:token`). La
+   **porte** (décision du 13:16:38Z), seulement avec des identifiants : closure lit `<base>config.json` avec l'en-tête par son
+   client ; 401 ou 403 : refus du paquet, cargo non lancé ; 200 sans `"auth-required": true` : refus qui nomme
+   `requireAuthentication` ; sinon, cargo. `regproxy.Wire` donne la base, les identifiants et la lecture de `config.json`.
+8. **Après cargo** : closure lit `CARGO_HOME/registry/cache/*/<n>-<v>.crate` pour chaque entrée de registre du verrou, contrôle
+   le sha256 contre le `checksum` par le chemin existant (`downloadVerify` sur les octets lus), puis `writeEntry` comme
+   aujourd'hui : `deps/cargo/<n>-<v>.crate`, même URL `static.crates.io`, mêmes preuves (D-C3). Une archive absente, ou une
+   archive en plus du verrou dans le cache, fait refuser le paquet.
+9. **Inchangé** : crates des sdists de pip (client de closure) ; `--cache` non lu pour cargo (journal) ; `closure env` ;
+   façade et `closure fetch` par le même cœur.
+10. **Bancs** : le dossier du vrai cargo entre dans le `PATH` de `rejeu_final.sh`, de `kbc` (`mandataire_commun.sh`) et de
+    `CHEMIN` (`mandataires_temoins.sh`) ; MT cargo et X1 cargo demandent une **recapture du vrai Nexus avec l'index**, dans un
+    dossier et un manifeste à part (les captures validées ne bougent pas) : une capture en lecture anonyme (X1, Konflux sans
+    identifiants) et une capture authentifiée (`requireAuthentication`, MT cargo), puisqu'un dépôt ne sert pas les deux (CB-A).
+
+### Prédictions des témoins (au rejeu)
+
+- `diff_fermetures.py` : 43 sur 43 ; les six cas cargo égaux à l'oracle, crates téléchargées par cargo (réseau).
+- `pieces_e.sh` : fd construit hors réseau ; témoin de la crate modifiée inchangé.
+- `konflux_mandataire.sh` cargo : X1 égal hors marque sur la capture anonyme avec index.
+- MT cargo (capture authentifiée) : juste, code 0, toutes « juste », sortie égale à la base ; sans identifiants : refus par
+  cargo (CB-A), aucune crate ; mot de passe faux : refus par la porte, **une seule** demande ; `config.json` sans
+  `auth-required` avec identifiants : refus de la porte qui nomme `requireAuthentication`, une seule demande.
+- Témoins cargo (script à écrire) : cale rustup (lien et copie) refusée ; parent `.cargo/config.toml` et parent `[workspace]`
+  refusés, fichier nommé ; `rust-toolchain.toml` ignoré ; `build.rs` et `credential-provider` canaris non lancés ; dépendance
+  `path` hors du paquet refusée ; verrou désaccordé refusé ; aucun canari dans les sorties ni les `execve` des enfants.
