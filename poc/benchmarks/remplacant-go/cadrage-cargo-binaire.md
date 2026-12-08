@@ -297,3 +297,16 @@ Index rempli une fois en mode amont (sans identifiants) : code 0, 1 `config.json
   développeur, le message le nommera) ou à `[workspace]` quand le paquet n'a pas le sien ; cargo plante (code 139) après un
   téléchargement refusé : closure en fera un refus portant la fin de sa sortie, sans relance ; vidages mémoire coupés pour
   les processus enfants ; l'index du banc de mandataire vient d'`index.crates.io`, pas du Nexus.
+
+## Décisions du propriétaire (relevé `date -u` juste après les réponses : 2026-12-08T12:41:38Z)
+
+- **D-C1 : « cargo vendor (Reco.) »**.
+- **D-C4 : « Mesurer le vrai Nexus (Reco.) »** : le Nexus de banc est recréé (image présente), la lecture anonyme coupée, son
+  `config.json` et le comportement de cargo relevés, avant le code.
+- **D-C2 et D-C3** : le propriétaire demande ce que fait Hermeto et ce que recommande le conseiller ; questions reposées.
+  - Hermeto, D-C2 : aucun clone pour cargo (`cargo/resolver.py`:189 ne lit que l'URL du projet racine pour le SBOM) ;
+    `cargo vendor` joint lui-même les dépôts git, avec l'environnement d'une seule variable (CB-E), donc sans le git de la
+    ligne de commande (N sur le transport exact). C'est l'option (a).
+  - Hermeto, D-C3 : la sortie est le `vendor/` de `cargo vendor` dans `deps/cargo` (`cargo/main.py`:115, 125-133).
+  - Conseiller : (b) pour D-C2, comme les archives locales de npm ; « Remettre la forme » pour D-C3, comme DN2, chiffres de
+    CB-V2 à l'appui.
