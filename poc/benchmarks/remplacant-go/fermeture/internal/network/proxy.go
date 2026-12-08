@@ -92,8 +92,41 @@ func badSegments(p string) bool {
 	return false
 }
 
-// AllowProxy accepts the URLs under one proxy prefix (ProxyBase form) as targets of Get, never through Check.
-func (c *Client) AllowProxy(base string) { c.prefixes = append(c.prefixes, base) }
+// AllowProxy accepts the URLs under one proxy prefix (ProxyBase form) as targets of Get, never through Check; the requests
+// under it carry no credentials.
+func (c *Client) AllowProxy(base string) error { return c.AllowProxyAuth(base, "") }
+
+// AllowProxyAuth accepts the URLs under one proxy prefix, as AllowProxy; the requests under it carry the header
+// "Authorization: Basic <basic>" when basic is not empty (chapter « mandataires »: the base64 of "login:password"). Two prefixes,
+// equal or nested, with different credentials (none counts as different) are refused: the credentials of a request would
+// otherwise depend on which prefix is found. The credentials never appear in a refusal.
+func (c *Client) AllowProxyAuth(base, basic string) error {
+	for _, p := range c.prefixes {
+		if (strings.HasPrefix(base, p) || strings.HasPrefix(p, base)) && c.auth[p] != basic {
+			return common.Refuse("registry proxies %s and %s: nested prefixes with different credentials", p, base)
+		}
+	}
+	c.prefixes = append(c.prefixes, base)
+	if basic != "" {
+		if c.auth == nil {
+			c.auth = map[string]string{}
+		}
+		c.auth[base] = basic
+	}
+	return nil
+}
+
+// authFor returns the credentials of the longest prefix with credentials a URL lies under, or "". It is a search of its own:
+// underProxy, which CheckRedirect uses, keeps the first prefix found.
+func (c *Client) authFor(u string) string {
+	best, basic := "", ""
+	for p, b := range c.auth {
+		if strings.HasPrefix(u, p) && len(p) > len(best) {
+			best, basic = p, b
+		}
+	}
+	return basic
+}
 
 // underProxy returns the proxy prefix a URL lies under, or "".
 func (c *Client) underProxy(u string) string {

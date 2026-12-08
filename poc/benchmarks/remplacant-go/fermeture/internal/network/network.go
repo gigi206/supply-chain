@@ -35,7 +35,8 @@ type Downloader interface {
 // Client is the real downloader.
 type Client struct {
 	hosts    map[string]bool
-	prefixes []string // registry proxies (proxy.go)
+	prefixes []string          // registry proxies (proxy.go)
+	auth     map[string]string // proxy prefix -> base64 of "login:password" (AllowProxyAuth)
 	http     *http.Client
 }
 
@@ -53,10 +54,17 @@ func New(extraHosts []string) *Client {
 		if len(via) >= 10 {
 			return errors.New("too many redirects")
 		}
+		// the header of the proxy's credentials is set again for each request rather than left to net/http's copy (client.go:
+		// copyHeaders before checkRedirect). net/http keeps it on the same host, and the prefixes nested with p have p's
+		// credentials (AllowProxyAuth), so the result is the same today: a defence, not seen by the tests (mutation checked)
+		r.Header.Del("Authorization")
 		// a redirect from a registry proxy stays under that proxy's prefix: no other host, no fallback to the registry
 		if p := c.underProxy(via[0].URL.String()); p != "" {
 			if c.underProxy(r.URL.String()) != p {
 				return errNotListed
+			}
+			if b := c.authFor(r.URL.String()); b != "" {
+				r.Header.Set("Authorization", "Basic "+b)
 			}
 			return nil
 		}
@@ -98,10 +106,13 @@ func (c *Client) Allowed(u string) bool { return c.Check(u) == nil }
 func (c *Client) Get(u, accept string) ([]byte, error) {
 	// a URL under a proxy's prefix is only reached as the target of a registry URL rewritten by Proxied, which checked the
 	// registry URL first; Check itself never accepts it (a URL the sources give under that prefix is refused)
+	basic := ""
 	if c.underProxy(u) == "" {
 		if err := c.Check(u); err != nil {
 			return nil, err
 		}
+	} else {
+		basic = c.authFor(u)
 	}
 	short := pyrepr.Truncated(u, 160)
 	var last error
@@ -111,6 +122,9 @@ func (c *Client) Get(u, accept string) ([]byte, error) {
 			return nil, common.Refuse("%s: %v", short, err)
 		}
 		req.Header.Set("User-Agent", "closure")
+		if basic != "" {
+			req.Header.Set("Authorization", "Basic "+basic)
+		}
 		if accept != "" {
 			req.Header.Set("Accept", accept)
 		}
