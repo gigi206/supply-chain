@@ -163,6 +163,43 @@ Le conseiller a relu le script après `c2c1c08f`. Changements, qui précisent la
 - **Image de B tirée sur `sc-build`** : premier tirage probable, environ **0,97 Go** en deux couches (287 874 560 et 684 636 160 octets, `d12-b-build.log`, ligne 136). L'image **reste dans le cache du nœud** après le retrait : « tout retiré » ne la couvre pas. Son `imageID` est relevé au journal.
 - **Copie** : la ligne 12 de la tâche de la 07d est reconnue par un motif (`sbuild-debian13@sha256:` suivi de 64 caractères hexadécimaux), et non par un digest recopié.
 
+## Accord et passages
+
+- Question posée à 2026-12-07T22:09:16Z ; réponse « **Lancer le banc (Reco.)** » à 2026-12-08T08:30:06Z (heures lues dans le journal de la session). La boîte de la question portait la liste entière de l'accord.
+- Script [`d12-d.sh`](../d12-d.sh) écrit après l'accord, commité (`c2c1c08f`), relu par le conseiller, retouché et recommité (`cc032c8e`) avant tout lancement. Les retouches n'ont pas été relues.
+- `sec` : [`d12-d-sec.log`](d12-d-sec.log), de 08:40:43Z à 08:40:45Z, 30 OK, 0 écart, hôte seul. Copie [`debian12/taches/construire-deb.yaml`](../debian12/taches/construire-deb.yaml), sha256 `a18580da…`.
+- `banc` : [`d12-d-banc.log`](d12-d-banc.log), de 08:41:01Z à 08:46:54Z (352 s), 0 écart. Lancé en arrière-plan.
+
+## Résultats
+
+| Prédiction | Mesure | Verdict |
+|---|---|---|
+| D-1 | diff `4,5d3 12c10 68c66` ; seuls `.spec.steps[0].image` et `.spec.steps[0].script` diffèrent ; aucune mention de trixie | conforme |
+| D-2 | deux signatures acceptées ; bundles redonnés : `fc29f221`, `588617b8` | conforme |
+| D-3 | trixie : 158 `Installed-Build-Depends`, 0 différence ; 44 paquets installés, tous du verrou, 1 factice ; binaire `ce1a6502` ; contenu A6 | conforme |
+| D-4 | verrou `ca4c668d` ; 167 lignes, 167 noms distincts, 19 sous `pool/updates/` ; 124 / 43 / 17 ; 165 hors fakeroot | conforme |
+| D-5 | pods rendus ; `securityContext`, limites et `/w` égaux à ceux de la tâche | conforme |
+| D-6 | quatre entrées servies à leur digest ; pods et PVC absents ; dry-run admis ; politiques en service lues : `construction-deb-sans-sortie` sans aucune règle d'entrée ni de sortie, `builds-sans-internet` comme dans le dépôt | conforme |
+| D-7 | préparation réussie en 13 s, sur `sc-build` ; commit `6391fd43`, arbre `30e808ff` ; 177, 8 et 7 fichiers ; 167 paquets confrontés ; `go1.26.10`, 17 fichiers ; `marked` conforme ; 41 et 6 fichiers ; verrou et `debian/` égaux au dépôt | conforme |
+| D-8 | `sc-build`, `kata` ; écriture de l'UID 1000 permise ; 4 témoins réseau en échec ; 167 paquets revérifiés ; paquet source `1.0.0-4~deb12u1`, `SOURCE_DATE_EPOCH` 1796678785 ; `sbuild : rc 0`, **0** ligne apt en http(s), **278 s** ; un seul deb, `sample-app_1.0.0-4~deb12u1_amd64.deb` | conforme |
+| D-9 | `rapatrie.tar` et `image.tar` transférés, taille et sha256 égaux | conforme |
+| **D-10** | **165** `Installed-Build-Depends`, **0** différence avec le verrou hors {`fakeroot`, `libfakeroot`} | conforme : critère tenu |
+| **D-11** | **43** paquets installés au build, **0** différence avec le verrou hors chroot ; 2 paquets factices : `sbuild-build-depends-main-dummy` et `sbuild-build-depends-fakeroot-dummy` | conforme : critère tenu |
+| D-12 | `fakeroot` et `libfakeroot` en `1.31-1.2` installés, aucun `pseudo` ; le factice `fakeroot-dummy` confirme l'étape à part | conforme |
+| **D-13** | binaire **`ce1a6502…`**, celui de trixie | conforme |
+| D-14 | quatre fichiers, comme sur trixie ; `Version` `1.0.0-4~deb12u1` ; deb `a572a077…` (2 049 112 octets), différent de `b87f58bd` | conforme |
+| D-15 | une couche, le deb seul ; **`D_ATTENDU` = `sha256:ca044da7…`** | relevé |
+| D-16 | 0 TaskRun ou PipelineRun apparu ; deux pods et PVC retirés à 08:46:54Z | conforme |
+| D-17 | Loki : au moins une ligne pour chacun des deux pods (comptes) ; disque 0,4969 → 0,4972 (relevé) | conforme |
+
+**Lecture.** Le premier sbuild sur le chroot bookworm a tenu les deux critères du verrou. Le `.buildinfo` déclare exactement la clôture calculée hors ligne à L2. Le build installe exactement les 43 paquets du verrou qui manquent au chroot. sbuild joue bien l'étape fakeroot, avec son propre paquet factice, et prend `fakeroot`, non `pseudo`, puisque apt ne voit que la fermeture. Le binaire est celui de trixie au bit près : Go amont et `web/dist` ne dépendent pas de la suite, et `build.mjs` tourne sous nodejs 18. Aucune requête apt n'est sortie.
+
+**Ce que le banc ne dit pas.** L'image de B a été tirée sur `sc-build` (pod prêt en 11 s) : que ce soit son premier tirage n'est pas mesuré. Elle reste dans le cache du nœud. Le banc ne passe pas par Tekton : la résolution des bundles, Chains et la porte restent à l'envoi 2 et à Q.
+
+**Temps.** De la préparation (2026-12-07T21:57:46Z) à la question (22:09:16Z), puis de la réponse (08:30:06Z) à la fin du banc (08:46:54Z) : 11 min 30 s et 16 min 48 s d'horloge. La prévision était d'environ 1 h pour le banc.
+
+**Suite** : l'envoi 2 (signatures, bundles sous `16-d12`, PipelineRun `d-16-d12-deb-1`, dépôt neuf `builds/sample-app-deb12`), avec pour critère `IMAGE_DIGEST` = `ca044da7…`. Ses prédictions restent à écrire, à sec. Les sorties du banc sont gardées sous `~/.cache/supply-chain-poc/16/d/banc` pour la comparaison.
+
 ## Note de relecture
 
 Le conseiller a relu l'approche avant l'écriture, puis ces prédictions après `5cba274e`. Retouches faites ensuite, **non relues** : `wait` et lecture des deux politiques réseau ajoutées à la liste de l'accord ; champs de niveau pod tirés de `pr_json` et de l'essai de la 07d ; écriture de l'UID 1000 dans le PVC, jamais jouée hors de Tekton, et sa branche d'échec ; fin de `preparer-deb` lue (aucune requête) ; politique `builds-sans-internet` lue (aucune ouverture liée à une étiquette de Tekton) ; Go du chroot lu au journal de B ; digests de P relus dans leurs journaux ; sortie de l'`exec` recopiée pour Loki ; `exec` coupé à 2 400 s. Script relu après `c2c1c08f` ; ses retouches et cet additif ne sont **pas relus**.

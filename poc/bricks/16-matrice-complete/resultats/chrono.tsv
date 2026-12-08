@@ -128,3 +128,4 @@
 16 Debian 12 : D prédictions du banc	2026-12-07T22:05:55Z	préparation à sec depuis 2026-12-07T21:57:46Z (« continue ») ; D-1 à D-17
 16 Debian 12 : D réponse	2026-12-08T08:30:06Z	« Lancer le banc (Reco.) » (question 2026-12-07T22:09:16Z)
 16 Debian 12 : D sec	2026-12-08T08:40:43Z	fin 08:40:45Z, 30 OK, 0 écart ; copie construire-deb a18580da (diff 4,5d3 12c10 68c66)
+16 Debian 12 : D banc	2026-12-08T08:41:01Z	fin 08:46:54Z, 0 écart ; sbuild 278 s ; IBD 165 et installés 43 conformes ; binaire ce1a6502 ; manifeste ca044da7

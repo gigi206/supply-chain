@@ -254,6 +254,17 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
 - **Dossiers** : `16/d12` et `16/j2/d12-gnupg` restent gardés ; `d12-l2.sh` et `d12-p.sh` lisent `16/d12`. Leur effacement reste à décider.
 - **Suite** : D, à préparer à sec.
 
+## D, envoi 1 : banc du deb bookworm, fait le 08/12/2026
+
+« Lancer le banc (Reco.) » (08:30:06Z). [Prédictions et résultats](resultats/d12-d-predictions.md) ; script [`d12-d.sh`](d12-d.sh). Deux étapes : `sec` (hôte) et `banc` (deux pods nus dans `builds`, sans Tekton). **0 écart** aux deux.
+
+- **Copie de `construire-deb`** : [`debian12/taches/construire-deb.yaml`](debian12/taches/construire-deb.yaml), non signée ; deux lignes changent (image de B, chroot et suite bookworm).
+- **Banc** : le vrai script de `preparer-deb` prépare les entrées, puis la copie tourne sous Kata, en UID 1000, sans aucune sortie réseau. sbuild réussit en 278 s.
+- **Critères du verrou tenus** : 165 `Installed-Build-Depends`, égaux au verrou hors {`fakeroot`, `libfakeroot`} ; 43 paquets installés au build, égaux au verrou hors chroot. L'étape fakeroot est jouée et prend `fakeroot`, non `pseudo`.
+- **Binaire** : `ce1a6502…`, le même que sur trixie. Deb `sample-app_1.0.0-4~deb12u1_amd64.deb` (`a572a077…`). Manifeste attendu pour l'envoi 2 : `ca044da7…`.
+- **Rien n'est signé ni écrit dans Zot** ; pods et PVC retirés. L'image de B reste dans le cache de `sc-build`.
+- **Suite** : envoi 2 (signatures, bundles `16-d12`, PipelineRun, dépôt `builds/sample-app-deb12`), à préparer à sec.
+
 ## Santé de bookworm et de nodejs 18, relevé fait le 07/12/2026
 
 Accord « Relevé S1-S4 (Reco.) » (11:05:37Z). [Plan, prédictions et résultats](resultats/d12-sante-predictions.md) ; script [`d12-sante.sh`](d12-sante.sh), étapes `reseau` (snapshot.debian.org et nodejs.org, 5 requêtes) et `lecture` (hors réseau, rejouable).

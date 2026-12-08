@@ -1,0 +1,315 @@
+# d12-d.sh banc, 2026-12-08T08:41:01Z, HEAD dd7efd94, script f548d7c80c31a059
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+OK   copie de construire-deb : suivi et égal à HEAD
+accord du propriétaire, recopié : « Lancer le banc (Reco.) »
+OK   un seul digest listé pour construire-deb et preparer-deb (taches.yml) : 1 1
+valeurs lues :
+  image       sc-stockage.poc.test:5000/builds/builders/sbuild-debian12@sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+  fermeture   sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb12@sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced
+  packaging   sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312
+  sources     sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+  commit      6391fd437f26696847041be3226bbbf633f55a2f (arbre 30e808ffa327288c656ddda7b6fafe4005234b77), dépôt https://sc-stockage.poc.test:3000/workspace/sample-app.git
+  bundles     construire-deb sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb ; preparer-deb sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 (taches.yml)
+  verrou      ca4c668df9e4b6c759c0c3f7be3cd7ef03ce40d222415043abb11960702c7ef6
+  version     1.0.0-4~deb12u1, SOURCE_DATE_EPOCH 1796678785
+  témoins     binaire trixie ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24
+rendu : 12 contrôles OK
+## D-6 avant
+OK   D-6 servi en lecture anonyme : builds/builders/sbuild-debian12 : sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+OK   D-6 servi en lecture anonyme : builds/fermetures/sample-app-deb12 : sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced
+OK   D-6 servi en lecture anonyme : entrees/sample-app/packaging-deb : sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312
+OK   D-6 servi en lecture anonyme : builds/fermetures/sample-app-sources : sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   D-6 pods et PVC du banc absents
+politiques réseau en service (lecture seule) :
+  construction-deb-sans-sortie : {"selecteur":{"matchLabels":{"tekton.dev/task":"construire-deb"}},"types":["Ingress","Egress"],"entrees":0,"sorties":0}
+  builds-sans-internet : {"selecteur":{"matchExpressions":[{"key":"tekton.dev/task","operator":"NotIn","values":["prefetch-gomod","prefetch-deb","prefetch-rpm","prefetch-racine-rpm"]}]},"refus":[{"cidr":"0.0.0.0/0","sauf":["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","169.254.0.0/16","127.0.0.0/8"]}],"defaut":{"egress":false,"ingress":false}}
+OK   D-6 admission (dry-run serveur) : essai-d12-d-preparer
+OK   D-6 admission (dry-run serveur) : essai-d12-d-construire
+disque_utilise_ratio avant : 0.4969
+PVC essai-d12-d créé à 08:41:02Z (2Gi, classe par défaut)
+## D-7 préparation
+pod essai-d12-d-preparer créé à 08:41:02Z
+pod essai-d12-d-preparer : Succeeded à 08:41:15Z, sur sc-build, runtimeClassName «  »
+### essai-d12-d-preparer/sources (code 0)
+     git version 2.51.2 ; commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77
+### essai-d12-d-preparer/entrees (code 0)
+     fermeture deb : 177 fichiers ; fermeture applicative : 8 fichiers ; packaging : 7 fichiers
+     fermeture deb confrontée au verrou : 167 paquets, sha256, taille et chemin identiques, aucun autre fichier dans le pool
+### essai-d12-d-preparer/assemblage (code 0)
+     all modules verified
+     go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), debian (6 fichiers), fermeture deb, verrou
+### essai-d12-d-preparer/resultat (code 0)
+     résultat CHAINS-GIT_COMMIT : 6391fd437f26696847041be3226bbbf633f55a2f
+     résultat CHAINS-GIT_URL : https://sc-stockage.poc.test:3000/workspace/sample-app.git
+     résultat FERMETURE_DEB_ARTIFACT_INPUTS : {"uri":"oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb12","digest":"sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced"}
+     résultat FERMETURE_SOURCES_ARTIFACT_INPUTS : {"uri":"oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources","digest":"sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21"}
+     résultat PACKAGING_ARTIFACT_INPUTS : {"uri":"oci://sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb","digest":"sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312"}
+     verrou des entrées : ca4c668df9e4b6c759c0c3f7be3cd7ef03ce40d222415043abb11960702c7ef6
+     debian des entrées : b43d22ae12d3544b25688633780b900a2e3483d668a36681063074db97fb26be
+     pool des entrées : 167 fichiers
+OK   D-7 préparation : phase : Succeeded
+OK   D-7 commit et arbre : 1
+OK   D-7 fichiers tirés : 1
+OK   D-7 fermeture confrontée au verrou : 1
+OK   D-7 vendor/ : 1
+OK   D-7 marked : 1
+OK   D-7 entrées prêtes : 1
+OK   D-7 verrou des entrées : ca4c668df9e4b6c759c0c3f7be3cd7ef03ce40d222415043abb11960702c7ef6
+OK   D-7 debian/ des entrées = packaging du dépôt : b43d22ae12d3544b25688633780b900a2e3483d668a36681063074db97fb26be
+OK   D-7 pool des entrées : 167
+OK   D-7 résultat FERMETURE_DEB_ARTIFACT_INPUTS : {"uri":"oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb12","digest":"sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced"}
+## D-8 construction sous Kata
+pod essai-d12-d-construire créé à 08:41:15Z
+images du conteneur (tirage sur le nœud, relevé) : sc-stockage.poc.test:5000/builds/builders/sbuild-debian12@sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+pod prêt à 08:41:26Z sur sc-build, runtimeClassName kata
+OK   D-8 nœud et runtime : sc-build kata
+OK   script copié (sha256) : 574877097f832fa48a609be514c1e14fd0ebab53e1e73fa6f1d8d66d039cc78d
+OK   écriture de l'UID 1000 dans /workspace/sortie (PVC, sous-chemin image) et /resultats : uid 1000 permise
+### copie de construire-deb dans le pod, de 08:41:26Z
+à 08:46:51Z, code 0
+     invité : 6.18.56, 3 vCPU, 6119664 kB ; uid 1000, gid 1000 ; /w : tmpfs ; entrees : virtiofs ro,relatime, écriture refusée
+     témoin DNS snapshot.debian.org : échec, code 124 (attendu)
+     témoin TCP [adresse du registre]/5000 : échec, code 124 (attendu)
+     témoin TCP [adresse du registre]/3000 : échec, code 124 (attendu)
+     témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+     fermeture revérifiée contre le verrou : 167 paquets, copiés dans /w/fermeture
+     paquet source sample-app 1.0.0-4~deb12u1 (SOURCE_DATE_EPOCH 1796678785) : sample-app_1.0.0.orig.tar.gz d786142ee39a28a46dc206c25a8a14878923ebd61c3fa1b964f5187d6ec91234 ; sample-app_1.0.0-4~deb12u1.dsc d5bb1da9565928ce0fb74bec2ce1d6850f54085ba601aa226d306147af9bca92 ; sample-app_1.0.0-4~deb12u1.debian.tar.xz dfa0f9e263b21aeea6de04a9e5ff1ca8ba4687f28c401690c01f15520bbd208a ; 
+     sbuild : rc 0 en 278 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+     deb produit : sample-app_1.0.0-4~deb12u1_amd64.deb a572a077536dd84967b6de8e6f9ed0bcdfbaa510eb8091df95ed23a982293522 (2049112 octets)
+     ----- sample-app_1.0.0-4~deb12u1_amd64.buildinfo -----
+     Format: 1.0
+     Source: sample-app
+     Binary: sample-app
+     Architecture: amd64
+     Version: 1.0.0-4~deb12u1
+     Checksums-Md5:
+      e67e51099cfeb2b4b2080f7afe848403 2049112 sample-app_1.0.0-4~deb12u1_amd64.deb
+     Checksums-Sha1:
+      d3e769dc6321eed01166a1cbce5293aee7b6e120 2049112 sample-app_1.0.0-4~deb12u1_amd64.deb
+     Checksums-Sha256:
+      a572a077536dd84967b6de8e6f9ed0bcdfbaa510eb8091df95ed23a982293522 2049112 sample-app_1.0.0-4~deb12u1_amd64.deb
+     Build-Origin: Debian
+     Build-Architecture: amd64
+     Build-Date: Tue, 08 Dec 2026 08:46:41 +0000
+     Build-Path: /build/reproducible-path/sample-app-1.0.0
+     Build-Tainted-By:
+      merged-usr-via-aliased-dirs
+     Installed-Build-Depends:
+      autoconf (= 2.71-3),
+      automake (= 1:1.16.5-1.3),
+      autopoint (= 0.21-12),
+      autotools-dev (= 20220109.1),
+      base-files (= 12.4+deb12u15),
+      base-passwd (= 3.6.1),
+      bash (= 5.2.15-2+b13),
+      binutils (= 2.40-2),
+      binutils-common (= 2.40-2),
+      binutils-x86-64-linux-gnu (= 2.40-2),
+      bsdextrautils (= 2.38.1-5+deb12u3),
+      bsdutils (= 1:2.38.1-5+deb12u3),
+      build-essential (= 12.9),
+      bzip2 (= 1.0.8-5+b1),
+      coreutils (= 9.1-1),
+      cpp (= 4:12.2.0-3),
+      cpp-12 (= 12.2.0-14+deb12u1),
+      dash (= 0.5.12-2),
+      debconf (= 1.5.82),
+      debhelper (= 13.11.4),
+      debianutils (= 5.7-0.5~deb12u1),
+      dh-autoreconf (= 20),
+      dh-strip-nondeterminism (= 1.13.1-1),
+      diffutils (= 1:3.8-4),
+      dpkg (= 1.21.23),
+      dpkg-dev (= 1.21.23),
+      dwz (= 0.15-1),
+      file (= 1:5.44-3),
+      findutils (= 4.9.0-4),
+      g++ (= 4:12.2.0-3),
+      g++-12 (= 12.2.0-14+deb12u1),
+      gcc (= 4:12.2.0-3),
+      gcc-12 (= 12.2.0-14+deb12u1),
+      gcc-12-base (= 12.2.0-14+deb12u1),
+      gettext (= 0.21-12),
+      gettext-base (= 0.21-12),
+      grep (= 3.8-5),
+      groff-base (= 1.22.4-10),
+      gzip (= 1.12-1),
+      hostname (= 3.23+nmu1),
+      init-system-helpers (= 1.65.2+deb12u1),
+      intltool-debian (= 0.35.0+20060710.6),
+      libacl1 (= 2.3.1-3),
+      libarchive-zip-perl (= 1.68-1),
+      libasan8 (= 12.2.0-14+deb12u1),
+      libatomic1 (= 12.2.0-14+deb12u1),
+      libattr1 (= 1:2.5.1-4),
+      libaudit-common (= 1:3.0.9-1),
+      libaudit1 (= 1:3.0.9-1),
+      libbinutils (= 2.40-2),
+      libblkid1 (= 2.38.1-5+deb12u3),
+      libbrotli1 (= 1.0.9-2+deb12u1),
+      libbz2-1.0 (= 1.0.8-5+b1),
+      libc-ares2 (= 1.18.1-3),
+      libc-bin (= 2.36-9+deb12u14),
+      libc-dev-bin (= 2.36-9+deb12u14),
+      libc6 (= 2.36-9+deb12u14),
+      libc6-dev (= 2.36-9+deb12u14),
+      libcap-ng0 (= 0.8.3-1+b3),
+      libcap2 (= 1:2.66-4+deb12u3+b1),
+      libcc1-0 (= 12.2.0-14+deb12u1),
+      libcom-err2 (= 1.47.0-2+b2),
+      libcrypt-dev (= 1:4.4.33-2),
+      libcrypt1 (= 1:4.4.33-2),
+      libctf-nobfd0 (= 2.40-2),
+      libctf0 (= 2.40-2),
+      libdb5.3 (= 5.3.28+dfsg2-1),
+      libdebconfclient0 (= 0.270),
+      libdebhelper-perl (= 13.11.4),
+      libdpkg-perl (= 1.21.23),
+      libelf1 (= 0.188-2.1),
+      libfile-find-rule-perl (= 0.34-4~deb12u1),
+      libfile-stripnondeterminism-perl (= 1.13.1-1),
+      libgcc-12-dev (= 12.2.0-14+deb12u1),
+      libgcc-s1 (= 12.2.0-14+deb12u1),
+      libgcrypt20 (= 1.10.1-3+deb12u1),
+      libgdbm-compat4 (= 1.23-3),
+      libgdbm6 (= 1.23-3),
+      libgmp10 (= 2:6.2.1+dfsg1-1.1),
+      libgomp1 (= 12.2.0-14+deb12u1),
+      libgpg-error0 (= 1.46-1),
+      libgprofng0 (= 2.40-2),
+      libgssapi-krb5-2 (= 1.20.1-2+deb12u5),
+      libicu72 (= 72.1-3+deb12u1),
+      libisl23 (= 0.25-1.1),
+      libitm1 (= 12.2.0-14+deb12u1),
+      libjansson4 (= 2.14-2),
+      libk5crypto3 (= 1.20.1-2+deb12u5),
+      libkeyutils1 (= 1.6.3-2),
+      libkrb5-3 (= 1.20.1-2+deb12u5),
+      libkrb5support0 (= 1.20.1-2+deb12u5),
+      liblsan0 (= 12.2.0-14+deb12u1),
+      liblz4-1 (= 1.9.4-1),
+      liblzma5 (= 5.4.1-1+deb12u2),
+      libmagic-mgc (= 1:5.44-3),
+      libmagic1 (= 1:5.44-3),
+      libmd0 (= 1.0.4-2),
+      libmount1 (= 2.38.1-5+deb12u3),
+      libmpc3 (= 1.3.1-1),
+      libmpfr6 (= 4.2.0-1),
+      libnghttp2-14 (= 1.52.0-1+deb12u3),
+      libnode108 (= 18.20.4+dfsg-1~deb12u3),
+      libnsl-dev (= 1.3.0-2),
+      libnsl2 (= 1.3.0-2),
+      libnumber-compare-perl (= 0.03-3),
+      libpam-modules (= 1.5.2-6+deb12u3),
+      libpam-modules-bin (= 1.5.2-6+deb12u3),
+      libpam-runtime (= 1.5.2-6+deb12u3),
+      libpam0g (= 1.5.2-6+deb12u3),
+      libpcre2-8-0 (= 10.42-1+deb12u2),
+      libperl5.36 (= 5.36.0-7+deb12u4),
+      libpipeline1 (= 1.5.7-1),
+      libquadmath0 (= 12.2.0-14+deb12u1),
+      libseccomp2 (= 2.5.4-1+deb12u1),
+      libselinux1 (= 3.4-1+b6),
+      libsmartcols1 (= 2.38.1-5+deb12u3),
+      libssl3 (= 3.0.22-1~deb12u2),
+      libstdc++-12-dev (= 12.2.0-14+deb12u1),
+      libstdc++6 (= 12.2.0-14+deb12u1),
+      libsub-override-perl (= 0.09-4),
+      libsystemd0 (= 252.39-1~deb12u2),
+      libtext-glob-perl (= 0.11-3),
+      libtinfo6 (= 6.4-4),
+      libtirpc-common (= 1.3.3+ds-1),
+      libtirpc-dev (= 1.3.3+ds-1),
+      libtirpc3 (= 1.3.3+ds-1),
+      libtool (= 2.4.7-7~deb12u1),
+      libtsan2 (= 12.2.0-14+deb12u1),
+      libubsan1 (= 12.2.0-14+deb12u1),
+      libuchardet0 (= 0.0.7-1),
+      libudev1 (= 252.39-1~deb12u2),
+      libunistring2 (= 1.0-2),
+      libuuid1 (= 2.38.1-5+deb12u3),
+      libuv1 (= 1.44.2-1+deb12u1),
+      libxml2 (= 2.9.14+dfsg-1.3~deb12u6),
+      libzstd1 (= 1.5.4+dfsg2-5+deb12u1),
+      linux-libc-dev (= 6.1.192-3),
+      login (= 1:4.13+dfsg1-1+deb12u2),
+      m4 (= 1.4.19-3),
+      make (= 4.3-4.1),
+      man-db (= 2.11.2-2),
+      mawk (= 1.3.4.20200120-3.1),
+      ncurses-base (= 6.4-4),
+      ncurses-bin (= 6.4-4),
+      node-acorn (= 8.8.1+ds+~cs25.17.7-2),
+      node-busboy (= 1.6.0+~cs2.6.0-2),
+      node-cjs-module-lexer (= 1.2.2+dfsg-5),
+      node-undici (= 5.15.0+dfsg1+~cs20.10.9.3-1+deb12u4),
+      node-xtend (= 4.0.2-3),
+      nodejs (= 18.20.4+dfsg-1~deb12u3),
+      patch (= 2.7.6-7+deb12u1),
+      perl (= 5.36.0-7+deb12u4),
+      perl-base (= 5.36.0-7+deb12u4),
+      perl-modules-5.36 (= 5.36.0-7+deb12u4),
+      po-debconf (= 1.0.21+nmu1),
+      rpcsvc-proto (= 1.4.3-1),
+      sed (= 4.9-1+deb12u1),
+      sensible-utils (= 0.0.17+nmu1),
+      sysvinit-utils (= 3.06-4),
+      tar (= 1.34+dfsg-1.2+deb12u1),
+      usrmerge (= 37~deb12u1),
+      util-linux (= 2.38.1-5+deb12u3),
+      util-linux-extra (= 2.38.1-5+deb12u3),
+      xz-utils (= 5.4.1-1+deb12u2),
+      zlib1g (= 1:1.2.13.dfsg-1+deb12u1)
+     Environment:
+      DEB_BUILD_OPTIONS="parallel=3"
+      LC_ALL="C.UTF-8"
+      LC_COLLATE="C.UTF-8"
+      SOURCE_DATE_EPOCH="1796678785"
+     ----- fin du .buildinfo -----
+     couche sha256:c2c56c6a554a29dd3d076467e822a5c1b65228a1661a3ce7102794299169d20e (2058240 octets) ; configuration sha256:e4a9d5178619794cdb7fb56d4cd15faa7dfd6b13be5f09c72ba8450089f648a8 ; manifeste sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+     image.tar : 2068480 octets
+OK   D-8 témoins réseau en échec : 4
+OK   D-8 fermeture revérifiée : 1
+OK   D-8 paquet source : 1
+OK   D-8 sbuild : code et lignes apt en http(s) : 0 0
+OK   D-8 sbuild sous 1800 s (278 s) : oui
+OK   D-8 deb produit (nom) : sample-app_1.0.0-4~deb12u1_amd64.deb
+DIGEST_CONSTRUIT : sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+## D-9 rapatriement sous ~/.cache/supply-chain-poc/16/d/banc
+OK   transfert de /w/rapatrie.tar (octets, sha256) : 2344960 b19f708ac9161b8301ad46ec50483dcf133a909bb02315d833f1dadbbd05c7ef
+OK   transfert de /workspace/sortie/image.tar (octets, sha256) : 2068480 15a754eb08cd440f6c7dcd7614a52a72b3766d3989d4e5c751e639fa36c89cca
+fichiers rapatriés : ./sbuild.out ./sortie/sample-app_1.0.0-4~deb12u1_amd64-2026-12-08T08:42:13Z.build ./sortie/sample-app_1.0.0-4~deb12u1_amd64.build ./sortie/sample-app_1.0.0-4~deb12u1_amd64.buildinfo ./sortie/sample-app_1.0.0-4~deb12u1_amd64.changes ./sortie/sample-app_1.0.0-4~deb12u1_amd64.deb ./src/sample-app_1.0.0-4~deb12u1.debian.tar.xz ./src/sample-app_1.0.0-4~deb12u1.dsc ./src/sample-app_1.0.0.orig.tar.gz
+## D-10 à D-12 critères du verrou
+OK   D-10 Installed-Build-Depends (nombre, différences avec le verrou hors fakeroot) : 165 0
+OK   D-11 paquets installés au build (nombre, différences avec le verrou hors chroot) : 43 0
+D-11 paquets factices de sbuild (relevé) : 2 ; sbuild-build-depends-main-dummy sbuild-build-depends-fakeroot-dummy
+OK   D-12 fakeroot et libfakeroot installés : fakeroot=1.31-1.2 libfakeroot=1.31-1.2
+OK   D-12 pseudo, libpseudo installés : 0
+sections du .build : Chroot Setup Commands|Fetch source files|Install package build dependencies|Check architectures|Build environment|Build|Changes|Buildinfo|Package contents|Post Build|Cleanup|Summary
+## D-13 et D-14 deb
+OK   D-13 binaire = binaire trixie : ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24
+OK   D-14 contenu (fichiers) = contenu trixie : ./usr/bin/sample-app ./usr/share/doc/sample-app/changelog.Debian.gz ./usr/share/doc/sample-app/copyright ./usr/share/lintian/overrides/sample-app
+OK   D-14 champ Version : 1.0.0-4~deb12u1
+OK   D-14 deb différent du deb trixie : oui
+D-14 deb (relevé) : a572a077536dd84967b6de8e6f9ed0bcdfbaa510eb8091df95ed23a982293522 (2049112 octets)
+## D-15 artefact
+OK   D-15 manifeste de index.json = DIGEST_CONSTRUIT : sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   D-15 blob du manifeste (sha256) : sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   D-15 une couche, le deb seul : 1 sample-app_1.0.0-4~deb12u1_amd64.deb
+OK   D-15 deb de la couche = deb de sortie : a572a077536dd84967b6de8e6f9ed0bcdfbaa510eb8091df95ed23a982293522
+D_ATTENDU : sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+## D-17 Grafana (comptes)
+OK   D-17 lignes de essai-d12-d-preparer dans Loki (au moins une) : au moins une
+OK   D-17 lignes de essai-d12-d-construire dans Loki (au moins une) : au moins une
+## D-16 retrait
+OK   D-16 TaskRuns et PipelineRuns apparus pendant le banc : 0
+retrait à 08:46:54Z : pods restants du banc ; PVC 0
+OK   D-16 pods et PVC du banc restants : 0 0
+D-17 disque_utilise_ratio (relevé, non jugé) : 0.4969 → 0.4972
+durée du banc : 352 s
+OK   script de construction : code : 0
+écarts : 0
+# fin de l'étape banc : 2026-12-08T08:46:54Z
