@@ -612,3 +612,23 @@ réseau) ; `closure fetch` du commit courant ; réseau ouvert (crates.io) sauf m
 | CT9 : cargo de banc (`CLOSURE_CARGO`) qui lance le vrai cargo puis altère la crate de son cache | refus « sha256 differs from the checksum » |
 | CT10 : cargo de banc qui ajoute une archive hors du verrou au cache | refus « not an archive of Cargo.lock » |
 | CT11 : lien symbolique du paquet vers un fichier hors du paquet | refus « leads outside the package » |
+
+## Témoins CT, essai (2026-12-08T13:37:14Z, `banc/cargo_temoins.sh` sur `29be7840`, journal `resultats/cargo-temoins-1-essai.txt`)
+
+Toutes les prédictions CT0 à CT11 tiennent : CT0 code 0 ; CT1 lien vers rustup, cale de mise et copie de rustup refusés
+(messages prédits) ; CT2 et CT3 refusés, fichier nommé ; CT4 code 0 ; CT5 et CT6 code 0, canaris non créés ; CT7 refusé (« no
+matching package named `dehors` ») ; CT8 refusé (`--locked`) ; CT9 « sha256 differs » ; CT10 « not an archive of Cargo.lock » ;
+CT11 « leads outside the package ».
+
+## Prédictions du rejeu complet (rejeu 34, avant lancement)
+
+| Partie | Prédiction |
+|---|---|
+| tests go | 18 paquets ok |
+| `diff_fermetures.py` | 43 sur 43 ; les six cas cargo égaux à l'oracle, crates téléchargées par le vrai cargo |
+| `temoins.py`, `temoins_suite.py` | inchangés |
+| `pieces_e.sh` | fd construit hors réseau, témoin de la crate modifiée inchangé |
+| `konflux_mandataire.sh` | cargo : base code 0 ; mesure sur la capture anonyme, code 0, X1 égal hors marque ; X5 `cargo-dl-hors` refusé, désormais par la porte (même règle, raison « dl … is not on the proxy's origin ») ; le reste identique au rejeu 33 |
+| `mandataires_temoins.sh` | cargo : MT-base et MT-juste code 0, toutes « juste » pour MT-juste, sortie égale ; MT-sans refusé par la porte, 1 demande « sans » ; MT-faux refusé par la porte, 2 demandes (« sans » 401 puis « fausse » 401) ; aucun canari ; le reste identique au rejeu 33 |
+| `cargo_temoins.sh` | CT0 à CT11 comme l'essai |
+| reste | identique au rejeu 33 aux écarts connus près |

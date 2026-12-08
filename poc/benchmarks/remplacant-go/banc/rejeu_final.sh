@@ -102,6 +102,8 @@ bash "$BANC/mandataires_temoins.sh" "$D/bin-hermeto" "$D/mandataires" 2>&1 | tee
 # npm par le vrai npm (cadrage-npm-binaire.md) : témoins NB-T sur le binaire (mandataire et identifiants canaris, yarnpkg, O3, https
 # sans integrity, version, http, inBundle, canaris .npmrc et scripts) ; port 18481 et 127.0.0.1:443 sous unshare -rn
 bash "$BANC/npm_temoins.sh" "$B" "$D/npm-temoins" 2>&1 | tee "$D/npm-temoins.txt" | grep -E '^T[0-9]'
+# cargo par le vrai cargo (cadrage-cargo-binaire.md) : témoins CT0 à CT11 (cales, parents, canaris, cache altéré), réseau (crates.io)
+bash "$BANC/cargo_temoins.sh" "$B" "$D/cargo-temoins" 2>&1 | tee "$D/cargo-temoins.txt" | grep -E '^CT[0-9]'
 bash "$BANC/chemins_file.sh" "$D/bin/closure" "$D/chemins-file" 2>&1 | tee "$D/chemins-file.txt"
 bash "$BANC/file_racine.sh" "$D/bin/closure" "$D/file-racine" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" 2>&1 | tee "$D/file-racine.txt"
 bash "$BANC/local_racine.sh" "$D/bin/closure" "$D/local-racine" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" 2>&1 | tee "$D/local-racine.txt"
