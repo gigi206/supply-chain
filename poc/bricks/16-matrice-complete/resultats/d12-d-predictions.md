@@ -153,6 +153,16 @@ Lancer le banc de D : `sec`, puis `banc`. Cela couvre, et rien d'autre :
 
 **Pas de** sortie vers Internet, ni signature, ni Chains, ni horodatage, ni écriture dans Zot, ni ssh, ni VM. Le script sera écrit après l'accord, commité, relu par le conseiller, recommité, puis lancé ; `sec` passe d'abord, avec arrêt fermé avant toute création dans le cluster.
 
+## Additif du 08/12/2026, après la relecture du script (avant tout lancement)
+
+Le conseiller a relu le script après `c2c1c08f`. Changements, qui précisent la forme du banc sans changer les critères :
+
+- **Conteneur de construction** : au lieu de `sleep 7200`, son PID 1 est `tail -F /w/journal-essai`, et le script de la copie écrit sa sortie dans ce fichier par `tee`. Le banc de T, en root, écrivait dans `/proc/1/fd/1` ; en UID 1000 sous Kata, cette réouverture n'est pas acquise. Loki recueille ainsi la sortie du build (D-17). Seule la commande du conteneur change ; la tâche n'en a pas.
+- **Écriture de l'UID 1000** dans `/workspace/sortie` (PVC, sous-chemin `image`) et `/resultats` : contrôlée par un `exec` avant le build, avec arrêt fermé et retrait.
+- **D-16** : les noms des TaskRuns et PipelineRuns apparus pendant le banc sont écrits au journal. Les CronJobs `rattrapage` et `rattrapage-deb` tournent chaque minute (lus dans le dépôt) : un run apparu leur serait attribuable, et resterait compté en écart.
+- **Image de B tirée sur `sc-build`** : premier tirage probable, environ **0,97 Go** en deux couches (287 874 560 et 684 636 160 octets, `d12-b-build.log`, ligne 136). L'image **reste dans le cache du nœud** après le retrait : « tout retiré » ne la couvre pas. Son `imageID` est relevé au journal.
+- **Copie** : la ligne 12 de la tâche de la 07d est reconnue par un motif (`sbuild-debian13@sha256:` suivi de 64 caractères hexadécimaux), et non par un digest recopié.
+
 ## Note de relecture
 
-Le conseiller a relu l'approche avant l'écriture, puis ces prédictions après `5cba274e`. Retouches faites ensuite, **non relues** : `wait` et lecture des deux politiques réseau ajoutées à la liste de l'accord ; champs de niveau pod tirés de `pr_json` et de l'essai de la 07d ; écriture de l'UID 1000 dans le PVC, jamais jouée hors de Tekton, et sa branche d'échec ; fin de `preparer-deb` lue (aucune requête) ; politique `builds-sans-internet` lue (aucune ouverture liée à une étiquette de Tekton) ; Go du chroot lu au journal de B ; digests de P relus dans leurs journaux ; sortie de l'`exec` recopiée pour Loki ; `exec` coupé à 2 400 s.
+Le conseiller a relu l'approche avant l'écriture, puis ces prédictions après `5cba274e`. Retouches faites ensuite, **non relues** : `wait` et lecture des deux politiques réseau ajoutées à la liste de l'accord ; champs de niveau pod tirés de `pr_json` et de l'essai de la 07d ; écriture de l'UID 1000 dans le PVC, jamais jouée hors de Tekton, et sa branche d'échec ; fin de `preparer-deb` lue (aucune requête) ; politique `builds-sans-internet` lue (aucune ouverture liée à une étiquette de Tekton) ; Go du chroot lu au journal de B ; digests de P relus dans leurs journaux ; sortie de l'`exec` recopiée pour Loki ; `exec` coupé à 2 400 s. Script relu après `c2c1c08f` ; ses retouches et cet additif ne sont **pas relus**.

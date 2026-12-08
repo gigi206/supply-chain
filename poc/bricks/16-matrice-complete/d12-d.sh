@@ -118,12 +118,11 @@ contenu_de() { dpkg-deb --fsys-tarfile "$1" | tar -tf - | grep -v '/$' | sort | 
 # --- copie de construire-deb ---
 copie() { # écrit la copie (ou la compare si elle existe) : signature retirée, lignes 12 et 68 changées
   python3 -I - "$SRC_CD" "$COP" "$IMG" << 'PY'
-import os, sys
+import os, re, sys
 src, cop, img = sys.argv[1:4]
 L = open(src, encoding='utf-8').read().split('\n')
 assert L[3] == '  annotations:' and L[4].startswith('    tekton.dev/signature: '), 'lignes 4 et 5'
-v12 = '  - image: sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e'
-assert L[11] == v12, 'ligne 12'
+assert re.fullmatch(r'  - image: sc-stockage\.poc\.test:5000/builds/builders/sbuild-debian13@sha256:[0-9a-f]{64}', L[11]), 'ligne 12'
 a, b = '--chroot=/opt/sbuild/trixie-amd64.tar --dist=trixie', '--chroot=/opt/sbuild/bookworm-amd64.tar --dist=bookworm'
 assert L[67].count(a) == 1 and sum(x.count(a) for x in L) == 1, 'ligne 68'
 L[11] = '  - image: ' + img
@@ -206,7 +205,7 @@ rendre() {
         securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: "RuntimeDefault"}},
         volumes: [{name: "w", emptyDir: {medium: "Memory", sizeLimit: "4Gi"}}, {name: "pvc", persistentVolumeClaim: {claimName: $c}},
           {name: "resultats", emptyDir: {}}],
-        containers: [{name: "essai", image: $i, command: ["sleep", "7200"],
+        containers: [{name: "essai", image: $i, command: ["sh", "-c", ": > /w/journal-essai; exec tail -F /w/journal-essai"],
           securityContext: {privileged: true, allowPrivilegeEscalation: true, runAsUser: 1000, runAsGroup: 1000, runAsNonRoot: true},
           resources: {requests: $l, limits: $l},
           volumeMounts: [{name: "w", mountPath: "/w"}, {name: "pvc", mountPath: "/workspace/entrees", subPath: "entrees", readOnly: true},
@@ -371,12 +370,16 @@ etape_banc() {
   kubectl create -f "$T/rendu/pod-construire.json" < /dev/null > /dev/null
   echo "pod $POD_C créé à $(date -u +%TZ)"
   kubectl wait -n "$NS" "pod/$POD_C" --for=condition=Ready --timeout=900s < /dev/null > /dev/null || { echo "KO   pod $POD_C non prêt" >&2; exit 1; }
+  echo "images du conteneur (tirage sur le nœud, relevé) : $(kubectl get pod -n "$NS" "$POD_C" -o jsonpath='{.status.containerStatuses[0].imageID}' < /dev/null)"
   echo "pod prêt à $(date -u +%TZ) sur $(kubectl get pod -n "$NS" "$POD_C" -o jsonpath='{.spec.nodeName}, runtimeClassName {.spec.runtimeClassName}' < /dev/null)"
   mesure "D-8 nœud et runtime" "$(kubectl get pod -n "$NS" "$POD_C" -o jsonpath='{.spec.nodeName} {.spec.runtimeClassName}' < /dev/null)" "sc-build kata"
   kubectl exec -i -n "$NS" "$POD_C" -- sh -c 'cat > /w/essai-construire.sh' < "$T/rendu/construire.sh"
   attendu "script copié (sha256)" "$(kubectl exec -n "$NS" "$POD_C" -- sha256sum /w/essai-construire.sh < /dev/null | cut -c1-64)" "$(sha "$T/rendu/construire.sh")"
+  attendu "écriture de l'UID 1000 dans /workspace/sortie (PVC, sous-chemin image) et /resultats" \
+    "$(kubectl exec -n "$NS" "$POD_C" -- sh -c 'echo "uid $(id -u)"; test -w /workspace/sortie && test -w /resultats && echo permise || echo refusée' < /dev/null | paste -sd' ')" "uid 1000 permise"
   echo "### copie de construire-deb dans le pod, de $(date -u +%TZ)"
-  timeout 2400 kubectl exec -n "$NS" "$POD_C" -- bash -c 'bash /w/essai-construire.sh 2>&1 | tee -a /proc/1/fd/1; exit ${PIPESTATUS[0]}' < /dev/null > "$x" 2>&1 || rc=$?
+  # sortie recopiée dans /w/journal-essai, que le PID 1 (tail -F) écrit sur la sortie du conteneur, recueillie par Loki
+  timeout 2400 kubectl exec -n "$NS" "$POD_C" -- bash -c 'bash /w/essai-construire.sh 2>&1 | tee -a /w/journal-essai; exit ${PIPESTATUS[0]}' < /dev/null > "$x" 2>&1 || rc=$?
   echo "à $(date -u +%TZ), code $rc"
   sed 's/^/     /' "$x"
   mesure "D-8 témoins réseau en échec" "$(compte "$x" '^témoin .* : échec, code [0-9]* (attendu)$')" 4
@@ -441,6 +444,7 @@ etape_banc() {
   mesure "D-17 lignes de $POD_C dans Loki (au moins une)" "$([ "$nc" != illisible ] && [ "$nc" -gt 0 ] 2> /dev/null && echo "au moins une" || echo "$nc")" "au moins une"
   echo "## D-16 retrait"
   kubectl get taskruns,pipelineruns -n "$NS" -o name < /dev/null | sort > "$T/runs-apres.txt"
+  comm -13 "$T/runs-avant.txt" "$T/runs-apres.txt" | sed 's/^/  apparu pendant le banc : /'
   mesure "D-16 TaskRuns et PipelineRuns apparus pendant le banc" "$(comm -13 "$T/runs-avant.txt" "$T/runs-apres.txt" | grep -c . || true)" 0
   retirer; trap nettoyer EXIT
   mesure "D-16 pods et PVC du banc restants" "$(for f in $PODS; do pod_existe "$f" && echo "$f"; done | grep -c . || true) $(kubectl get pvc -n "$NS" "$PVC" --ignore-not-found -o name < /dev/null | grep -c . || true)" "0 0"
