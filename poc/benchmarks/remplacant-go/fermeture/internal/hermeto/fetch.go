@@ -22,6 +22,7 @@ import (
 	"closure/internal/format/jsonstrict"
 	"closure/internal/lockfiles"
 	"closure/internal/network"
+	"closure/internal/regproxy"
 	"closure/internal/rpm"
 	"closure/internal/value"
 )
@@ -140,27 +141,12 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 	opts := closure.Options{Supplement: sup, Wheels: req.Wheels, Settings: settings, Date: date()}
 	client := network.New(settings.Hosts)
 	opts.Net = client
-	if len(byHost) > 0 {
-		rs := rules(byHost)
-		for _, r := range rs {
-			client.AllowProxy(r.FilesPrefix()) // the files prefix of a pip proxy contains its base
-			client.AllowProxy(r.Base)
-		}
-		opts.Net = &network.Proxied{Downloader: client, Rules: rs, Note: func(f string, a ...any) { log("WARNING", f, a...) }}
-	}
-	// yarn 2+: yarn's registry is the proxy of the yarn type when one is given, and the archives of the conditional entries are
-	// fetched by closure's client without the read-only cache (owner's decisions of 07/12/2026)
-	opts.YarnNet = opts.Net
-	if px, ok := byHost["registry.yarnpkg.com"]; ok && len(berry) > 0 {
-		opts.YarnRegistry = px.Base
-	}
-	// package-locks: npm's registry is the proxy of registry.npmjs.org when one is given (owner's decisions of 07/12/2026)
+	// the plan goes to the options (regproxy.Wire): the proxies' prefixes, the transport's rules, the registries of yarn 2+,
+	// npm and go; yarn 2+'s conditional entries are fetched without the read-only cache (owner's decisions of 07/12/2026)
+	regproxy.Wire(&opts, client, byHost, req.Packages, source, regproxy.Log(log))
 	hasNpm := false
 	for _, p := range req.Packages {
 		hasNpm = hasNpm || p.Type == "npm"
-	}
-	if px, ok := byHost["registry.npmjs.org"]; ok && hasNpm {
-		opts.NpmRegistry = px.Base
 	}
 	opts.NpmAuth = npmAuth
 	if c := os.Getenv("CLOSURE_CACHE"); c != "" {
@@ -179,10 +165,6 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 		if hasNpm {
 			log("INFO", "npm: the cache is not read for package-locks, the real npm downloads")
 		}
-	}
-	// gomod: go downloads, through the gomod registry proxy when one is given (one URL, no direct)
-	if px, ok := byHost["proxy.golang.org"]; ok {
-		opts.GoProxy = px.Base
 	}
 	opts.Log = func(s string) { log("INFO", "%s", s) }
 	r, err := closure.Fetch(source, output, req.Packages, opts)
