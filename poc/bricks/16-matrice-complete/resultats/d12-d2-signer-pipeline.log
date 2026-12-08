@@ -1,0 +1,68 @@
+# d12-d2.sh signer-pipeline, 2026-12-08T09:50:34Z, HEAD afda5b5d, script fc88086dbcafb065
+accord du propriétaire, recopié : « Tout lancer (Reco.) »
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+OK   étape admission : journal : suivi et égal à HEAD
+OK   étape admission : ligne de fin : 1
+OK   étape signer-tache : journal : suivi et égal à HEAD
+OK   étape signer-tache : ligne de fin : 1
+OK   étape bundle-tache : journal : suivi et égal à HEAD
+OK   étape bundle-tache : ligne de fin : 1
+OK   copie de la pipeline : sha256 = celui du journal d'admission : daa3cfb2e6bcbd344d904f25ae230b2d15ba2588c73bbfbf5c3ecbb1b78df63c
+Client version: 0.46.2 ; clé publique des tâches : sha256 9e118e036265b4de… (DER)
+## valeurs lues dans les fichiers
+OK   un seul digest listé pour preparer-deb (taches.yml) : 1
+OK   preparer-deb : taches.yml = PREPARER de construction-go-4.sh : sc-stockage.poc.test:5000/tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   commit du rejeu = COMMIT de construction-go-4.sh : 6391fd437f26696847041be3226bbbf633f55a2f
+OK   manifeste du banc = celui de la ligne couche : sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+  image       sc-stockage.poc.test:5000/builds/builders/sbuild-debian12@sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+  fermeture   sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb12@sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced
+  packaging   sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312
+  sources     sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+  commit      6391fd437f26696847041be3226bbbf633f55a2f, dépôt https://sc-stockage.poc.test:3000/workspace/sample-app.git
+  tâches      preparer-deb sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 ; publier-image sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+  07d         construire-deb sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb (sha256 73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0) ; sample-app-deb:07d-4 sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af (sha256 c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033) ; deb en service sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+  07d (lus)   image sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e ; fermeture sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 ; packaging sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+  critère     sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a ; couche sha256:c2c56c6a554a29dd3d076467e822a5c1b65228a1661a3ce7102794299169d20e (2058240 octets) ; configuration sha256:e4a9d5178619794cdb7fb56d4cd15faa7dfd6b13be5f09c72ba8450089f648a8 ; manifeste sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   D2-1 copie de la tâche : sha256 = d12-d-sec.log : a18580da0cba86c91a288de483556c3697744ff89b10afa9dc613bc72bf63ec9
+OK   D2-1 copie de la tâche : suivi et égal à HEAD
+OK   D2-1 copie de la pipeline : suivi et égal à HEAD
+     copie de la pipeline : 82 lignes, sha256 daa3cfb2e6bcbd344d904f25ae230b2d15ba2588c73bbfbf5c3ecbb1b78df63c
+OK   D2-2 construire-deb 07d : sha256 du fichier signé : 73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0
+OK   D2-2 sample-app-deb 07d-4 : sha256 du fichier signé : c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033
+OK   D2-13 journal de bundle-tache : suivi et égal à HEAD
+OK   D2-13 construire-deb : poussé = prédit (journal de signer-tache) : sha256:bde403c3587de6f42bf935bdac44289dbbb900ca2c6bc96c80567842c1e82312
+OK   D2-13 épingle de construire : sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:bde403c3587de6f42bf935bdac44289dbbb900ca2c6bc96c80567842c1e82312
+OK   D2-13 chemins qui diffèrent entre copie et rendu, par nom : .spec.tasks[construire].taskRef.params[bundle].value
+OK   D2-13 occurrences de fc29f221 dans le rendu : 0
+OK   D2-13 occurrences de e47f8719 dans le rendu : 0
+OK   D2-13 occurrences de d4b7f14c dans le rendu : 0
+OK   D2-13 occurrences de bde403c3 dans le rendu : 1
+OK   D2-13 occurrences de 2ba7f426 dans le rendu : 1
+OK   D2-13 occurrences de 5ab82372 dans le rendu : 1
+OK   D2-13 occurrences de 50dc73f7 dans le rendu : 1
+OK   D2-13 occurrences de 588617b8 dans le rendu : 1
+OK   D2-13 occurrences de d21931f3 dans le rendu : 1
+OK   D2-13 valeurs exactement « sc-stockage.poc.test:5000/builds/sample-app-deb » : 0
+rendu sample-app-deb : 82 lignes, sha256 b781b5ef114c731695f90a9c46edd8a2c8dd9beddbba14ff6bde0c71ed56d2f5
+OK   D2-13 tekton/tasks/construire-deb:16-d12 servie (anonyme) : sha256:bde403c3587de6f42bf935bdac44289dbbb900ca2c6bc96c80567842c1e82312
+D2-14 sample-app-deb : signée à 2026-12-08T09:50:34Z, sha256 01649ac57feeedda0082ebb07ac95b0c43b1301e1a252babf87b9b1be415a553
+OK   D2-14 sample-app-deb : signature vérifiée par la clé publique : acceptée
+OK   D2-14 sample-app-deb : occurrences de bde403c3 à remplacer : 1
+OK   D2-14 sample-app-deb : la copie altérée diffère : oui
+OK   D2-14 sample-app-deb : copie qui ré-épingle fc29f221 refusée : refusée
+OK   D2-14 sample-app-deb : contenu signé = référence (norme des pipelines) : égal
+OK   D2-14 sample-app-deb : structure du signé = structure de la référence : 8ab2067090b62c06
+relevé (non compté) D2-14 sample-app-deb, comparaison stricte : égal
+OK   D2-14 contenu signé et copie, chemins qui diffèrent par nom : .metadata.annotations.tekton.dev/signature ; .spec.tasks[construire].taskRef.params[bundle].value
+Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris, décalage de l'époque 0 : +01:00)
+OK   D2-2 construire-deb 07d : bundle du fichier signé : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   D2-2 sample-app-deb 07d-4 : bundle du fichier signé : sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   D2-14 bundle de construire-deb redonné dans le Zot jetable : sha256:bde403c3587de6f42bf935bdac44289dbbb900ca2c6bc96c80567842c1e82312
+OK   D2-14 deux poussées dans le Zot jetable, même digest : sha256:4720676e1d0d670e878e3bd30735105858461fa6eb172dd74f3a2a412f370bc7
+BUNDLE PRÉDIT sample-app-deb : sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:4720676e1d0d670e878e3bd30735105858461fa6eb172dd74f3a2a412f370bc7
+Zot jetable arrêté et effacé
+OK   D2-14 fichier signé écrit sous debian12/pipelines/ : oui
+debian12/pipelines/sample-app-deb.signee.yaml : sha256 01649ac57feeedda0082ebb07ac95b0c43b1301e1a252babf87b9b1be415a553
+écarts mesurés : 0
+# fin de l'étape signer-pipeline : 2026-12-08T09:50:35Z
