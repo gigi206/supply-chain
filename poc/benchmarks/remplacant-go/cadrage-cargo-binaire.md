@@ -660,3 +660,10 @@ copie sous `unshare -rn`, `--exige-auth`, identifiants canaris justes, `strace -
 |---|---|
 | CP-1 : capture **anonyme** (`config.json` sans `auth-required`), `--exige-auth` (le banc exige l'en-tête, comme un Nexus à lecture anonyme coupée et `requireAuthentication` faux, MN2) | refus, code 5, pas de `bom.json` ; raison « has no "auth-required": true … requireAuthentication » ; journal : 1 `config.json` 401 « sans » puis 1 `config.json` 200 « juste », aucune autre demande ; aucun `execve` de `cargo vendor` ; aucun canari |
 | CP-2 : capture authentifiée, `--exige-auth` et `--interdit config.json` (403 après le contrôle de l'en-tête) | refus, code 5 ; raison « config.json refused the credentials (403): cargo not run » ; journal : 1 401 « sans » puis 1 403 « juste » ; aucun `execve` de `cargo vendor` ; aucun canari |
+
+## Témoins CP-1 et CP-2 (2026-12-08T14:52:22Z à 14:52:25Z, `banc/cargo_porte_temoins.sh` sur `7b711aed`, binaire `0d5ca1e4…` = celui du rejeu 34, journal `resultats/cargo-porte-temoins-1.txt`)
+
+| Témoin | Prédiction | Mesure |
+|---|---|---|
+| CP-1 (capture anonyme, `--exige-auth`) | refus, code 5 ; raison qui nomme `auth-required` ; 1 « sans » 401 puis 1 « juste » 200 ; pas de `cargo vendor` ; aucun canari | **tenue** : code 5, pas de `bom.json` ; « config.json read with the credentials has no "auth-required": true … (Nexus: requireAuthentication on the cargo repository) » ; `config.json` 401 « sans » puis 200 « juste », rien d'autre ; `execve` : la façade et la sonde `cargo --version` seulement ; canaris 0 |
+| CP-2 (capture authentifiée, `--interdit config.json`) | refus, code 5 ; « refused the credentials (403) » ; 1 401 « sans » puis 1 403 « juste » ; pas de `cargo vendor` ; aucun canari | **tenue** : code 5 ; « config.json refused the credentials (403): cargo not run » ; 401 « sans » puis 403 « juste » ; `execve` : la façade et la sonde ; canaris 0 |

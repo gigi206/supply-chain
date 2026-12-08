@@ -48,6 +48,17 @@ temporaires et empreintes neutralisés. Témoin X5 `cargo-dl-hors` refait seul a
 | CT10 cargo de banc qui ajoute une archive | « not an archive of Cargo.lock » | **tenue** |
 | CT11 lien hors du paquet | « leads outside the package » | **tenue** |
 
+## Témoins CP de la porte, après les verdicts (relecture du conseiller)
+
+Deux branches de la porte n'avaient qu'un test unitaire (`TestCargoGate`). Témoins ajoutés hors rejeu (l'outil ne change pas,
+binaire `0d5ca1e4…` = celui du rejeu 34), prédictions commitées avant le script (`e85c945b`), journal
+[resultats/cargo-porte-temoins-1.txt](resultats/cargo-porte-temoins-1.txt) :
+
+| Témoin | Prédiction | Mesure |
+|---|---|---|
+| CP-1 : `config.json` sans `auth-required`, mandataire qui exige l'en-tête (cas MN2 du vrai Nexus) | refus qui nomme `auth-required`, 2 demandes, cargo non lancé | **tenue** : 401 « sans » puis 200 « juste » ; raison qui nomme `auth-required` et `requireAuthentication` ; `execve` : la façade et la sonde `cargo --version` seulement |
+| CP-2 : `config.json` refusé 403 avec les identifiants | refus au 403, 2 demandes, cargo non lancé | **tenue** : 401 « sans » puis 403 « juste » ; « refused the credentials (403): cargo not run » ; même `execve` |
+
 ## Ce qui change pour l'utilisateur de closure
 
 - **Le vrai cargo télécharge** les crates de registre d'un paquet `cargo`, dans `closure fetch` comme dans la façade :
@@ -73,7 +84,7 @@ temporaires et empreintes neutralisés. Témoin X5 `cargo-dl-hors` refait seul a
   - identifiants refusés (401 ou 403) : refus, cargo non lancé, une demande « fausse » au lieu de 91 ;
   - identifiants demandés et absents : refus nommé, cargo non lancé ;
   - `config.json` lu avec identifiants sans `auth-required` : refus qui nomme `auth-required` (réglage Nexus
-    `requireAuthentication`) ;
+    `requireAuthentication`) (CP-1) ; 403 avec identifiants : refus (CP-2) ;
   - `config.json` anonyme sans `auth-required` : cargo n'enverra pas les identifiants ; le journal le dit (MN5).
 - **`--cache`** n'est pas lu pour cargo (journal).
 - **Inchangé** : les crates des sdists de pip passent par le client de closure (chapitre pip).
@@ -104,7 +115,16 @@ temporaires et empreintes neutralisés. Témoin X5 `cargo-dl-hors` refait seul a
   - **hôtes** : sans mandataire, cargo joint `index.crates.io` en plus de `static.crates.io` ; la liste d'hôtes de closure est
     contournée, comme pour go, yarn et npm (les deux noms partagent les mêmes adresses Fastly, CB-H) ;
   - **vidages mémoire** : « limités », pas « coupés » : apport reste appelé par le tube `core_pattern` ; il a ignoré cargo,
-    binaire hors paquet (relevé).
+    binaire hors paquet (relevé) ;
+  - **cale par défaut** : sur une installation rustup, le `cargo` du `PATH` est une cale (`~/.cargo/bin/cargo`), et mise en
+    pose une autre devant : closure refuse tant que `CLOSURE_CARGO` ou le `PATH` ne mène pas au binaire de la chaîne
+    (`~/.rustup/toolchains/<chaîne>/bin`). Il a fallu ajouter ce dossier au `PATH` de chaque banc ; l'image de service devra
+    le porter.
+- **Banc** : les refus de la porte (sans identifiants, mot de passe faux, `auth-required` absent, 403, `dl` hors origine) sont
+  mesurés sur les captures du vrai Nexus servies par le mandataire de banc. Sur le vrai Nexus, closure n'a été mesuré que dans
+  des cas qui passent (RC-A, RC-B, MN5) ; MN1 à MN4 étaient le vrai cargo seul, sans closure.
+- **Version** : seul cargo 1.99.1 est mesuré. Le comportement face à `auth-required`, la forme du cache
+  (`registry/cache/<registre>/`) et le plantage (139) sur d'autres versions : N.
 - **closure tué** : `<sortie>/tmp-cargo` reste, avec le `config.toml` de `CARGO_HOME` qui porte le jeton (0600), comme `tmp-go`
   et `.tmp-npm`.
 - **N** : sous-modules git des dépendances git de cargo (non mesurés) ; mort de cargo par signal sur un refus autre que celui que

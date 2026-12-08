@@ -1,0 +1,5 @@
+début 2026-12-08T14:52:22Z ; binaire 0d5ca1e4914cfe79 ; cargo 1.99.1 (5f94df478 2026-08-27)
+CP-1 : code 5 ; bom.json non ;  1 config.json/200/juste 1 config.json/401/sans  ; execve de cargo vendor : 0 ; canaris : fichiers 0 ; execve enfants 0 ; ERROR refused cargo .: cargo registry proxy: config.json read with the credentials has no "auth-required": true, so cargo would fetch the crates without them (Nexus: requireAuthentication on the cargo repository)
+CP-2 : code 5 ; bom.json non ;  1 config.json/401/sans 1 config.json/403/juste  ; execve de cargo vendor : 0 ; canaris : fichiers 0 ; execve enfants 0 ; ERROR refused cargo .: cargo registry proxy: config.json refused the credentials (403): cargo not run
+fin 2026-12-08T14:52:25Z
+execve relus (CP-1 et CP-2) : la façade, puis la seule sonde « cargo --version » ; aucun « cargo vendor »
