@@ -582,3 +582,21 @@ n'est jamais montrée (un premier masquage se contournait, mesuré et corrigé).
 du mandataire ; 810 (yarn) et 482 (npm) demandes refusées avec un mot de passe faux.
 
 Chapitre validé par le propriétaire (« Je valide », relevé 2026-12-08T11:27:50Z). Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-08 : chapitre cargo par le vrai cargo (à valider)
+
+*Chapitre cargo (cadrage `poc/benchmarks/remplacant-go/cadrage-cargo-binaire.md`, verdicts `verdicts-cargo-binaire.md`,
+rejeu 34)*. Décisions du propriétaire :
+- **« cargo (Reco.) »** (relevé 2026-12-08T11:32:15Z) : cargo est le chapitre suivant ; ce n'est pas un type du service ;
+- **D-C1 « cargo vendor (Reco.) »** (12:41:38Z) : `cargo vendor --locked --versioned-dirs --respect-source-config`, la commande
+  de Hermeto, plutôt que `cargo fetch`, qui lance `rustc -vV` ;
+- **D-C4 « Mesurer le vrai Nexus (Reco.) »** (12:41:38Z) : mesure sur un Nexus 3.94.0 de banc authentifié ;
+- **D-C2 « Clones de closure (Reco.) »** et **D-C3 « Remettre la forme (Reco.) »** (12:45:27Z) : les dépendances git restent
+  clonées par closure et lues par cargo en `file://` ; la sortie reste `deps/cargo/<n>-<v>.crate` ;
+- **« Vrai cargo + porte »** (13:16:38Z) : sous mandataire, closure lit `config.json` avant cargo et refuse ce que cargo ferait
+  échouer (identifiants refusés ou absents, `auth-required` manquant).
+
+**Effet** : le vrai cargo télécharge, closure contrôle chaque `.crate` de son cache contre `Cargo.lock` ; cale rustup ou mise
+refusée ; parents à `.cargo/config*` ou à `[workspace]` refusés ; rustc non lancé. Prix nommés : un mandataire cargo à
+identifiants doit déclarer `auth-required` (Nexus : `requireAuthentication`), comme pour Hermeto (mesuré), et un dépôt sert
+cargo avec identifiants ou sans ; `~/.cargo/config.toml` fait refuser. Statut inchangé : **Proposé**.
