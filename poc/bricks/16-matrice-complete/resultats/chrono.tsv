@@ -143,4 +143,4 @@
 16 Debian 12 : Q grafana	2026-12-08T11:51:35Z	passage 1 : G-2 en écart (ingestion) ; passage 2 11:57:05Z : G-1 et G-2 conformes
 16 Debian 12 : Q consignation	2026-12-08T11:57:20Z	commit 5694384c ; Q compté 43 min 27 s hors pauses
 16 Debian 12 : S préparation	2026-12-08T12:43:03Z	« continue » (journal de la session) ; lectures locales, prédictions d12-s-predictions.md
-16 Debian 12 : S réponses de l envoi 1	2026-12-08T13:01:51Z	« Chaîne complète (Reco.) », « CronJob neuf (Reco.) », « Ne pas toucher (Reco.) » (question 2026-12-08T12:52:35Z)
+16 Debian 12 : S réponses de l'envoi 1	2026-12-08T13:01:51Z	« Chaîne complète (Reco.) », « CronJob neuf (Reco.) », « Ne pas toucher (Reco.) » (question 2026-12-08T12:52:35Z)
