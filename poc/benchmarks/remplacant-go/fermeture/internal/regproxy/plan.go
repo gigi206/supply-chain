@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 
 	"closure/internal/closure"
@@ -71,11 +72,14 @@ func (p Proxy) String() string { return fmt.Sprintf("%s (requests under %s)", p.
 // goCanonical: entries of a GOPROXY list that are not a proxy (Hermeto, gomod/main.py _get_proxy_for_module)
 var goCanonical = map[string]bool{"direct": true, "https://proxy.golang.org": true}
 
-// reUserinfo is the credentials part of a URL (of each URL of a GOPROXY list).
-var reUserinfo = regexp.MustCompile(`://[^/@,|\s]*@`)
-
-// redact hides the credentials of a proxy URL given with some: a refusal goes to the log (leak measured on 08/12/2026).
-func redact(raw string) string { return reUserinfo.ReplaceAllString(raw, "://***@") }
+// shown is how a proxy URL appears in a refusal, which goes to the log: quoted, and never when it holds "@" (credentials,
+// whatever their characters: a masking by pattern was bypassed by "/", "@", ",", "|", measured on 08/12/2026).
+func shown(raw string) string {
+	if strings.Contains(raw, "@") {
+		return `(URL not shown: it holds "@")`
+	}
+	return strconv.Quote(raw)
+}
 
 // For checks the proxy of one Hermeto type; ok is false when the type has none. Refusals never hold the URL's credentials.
 func For(typ, raw string) (Proxy, bool, error) {
@@ -101,13 +105,13 @@ func For(typ, raw string) (Proxy, bool, error) {
 			return Proxy{}, false, nil
 		}
 		if len(l) != 1 {
-			return Proxy{}, false, fail(Unsupported, "gomod proxy %q: one proxy URL alone is supported (no list, no direct)", redact(raw))
+			return Proxy{}, false, fail(Unsupported, "gomod proxy %s: one proxy URL alone is supported (no list, no direct)", shown(raw))
 		}
 		raw, mark = l[0], l[0] // Hermeto marks the gomod entry as given
 	}
 	n, err := network.NormalizeProxy(raw)
 	if err != nil {
-		return Proxy{}, false, fail(Unsupported, "%s proxy %q: %v", typ, redact(raw), err)
+		return Proxy{}, false, fail(Unsupported, "%s proxy %s: %v", typ, shown(raw), err)
 	}
 	if mark == "" {
 		mark = n

@@ -199,7 +199,10 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   cargo, yarn 2+'s conditional entries**: closure's client sends `Authorization: Basic …` under the proxy's prefixes only
   (pip: its index and the files under its files prefix, never a file fetched directly, unlike Hermeto; cargo: `config.json`
   and the crates under `dl`, a header where Hermeto uses cargo's token), until the chapter giving each manager its real
-  binary; two nested prefixes with other credentials are refused. Prices, measured on go 1.27.3 and yarn 4.18.0: go sends
+  binary; two nested prefixes with other credentials are refused; after a `401` or `403` answered to credentials, the
+  client sends nothing more with them in the run (a wrong password on a real account; a `403` may also be one artifact
+  refused by a policy: each request not sent names the URL and the code that stopped it). A proxy URL holding `@` is never
+  shown in a refusal or the log. Prices, measured on go 1.27.3 and yarn 4.18.0: go sends
   the credentials to every path of the proxy's host and port, and again after a redirect to the same host name on another
   port; yarn sends them to the registry only.
 - **Refused, by name**: pnpm entries outside the npm registry (tarball, git, directory), x-uv (the tool writes no uv settings), rpm `options.ssl` and architecture filters, bundler binary

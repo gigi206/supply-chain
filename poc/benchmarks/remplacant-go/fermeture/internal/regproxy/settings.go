@@ -331,7 +331,7 @@ func Credentials(packages []lockfiles.Package, source string, c Creds, log Log) 
 			if _, ok, err := For(t, c.Proxies[t]); err != nil {
 				return nil, err
 			} else if !ok {
-				return nil, fail(Invalid, "gomod: proxy credentials with a GOPROXY of canonical entries only (%s): they would go to proxy.golang.org", redact(c.Proxies[t]))
+				return nil, fail(Invalid, "gomod: proxy credentials with a GOPROXY of canonical entries only (%s): they would go to proxy.golang.org", shown(c.Proxies[t]))
 			}
 			blank := func(s string) bool { return strings.IndexFunc(s, unicode.IsSpace) >= 0 }
 			if blank(login) || blank(password) {
