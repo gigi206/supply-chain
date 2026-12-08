@@ -78,8 +78,24 @@ canaris() {  # canaris dans l'arbre de sortie, les journaux, et les execve des e
   fi
   echo "canaris : fichiers $n ; execve enfants $s"
 }
-empreintes() { (cd "$1" 2>/dev/null && find . \( -type f -o -type l \) -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum); }
-egal() { if diff -q <(empreintes "$1") <(empreintes "$2") > /dev/null; then echo "égal ($(empreintes "$1" | wc -l) fichiers)"; else echo "DIFFÉRENT ($(diff <(empreintes "$1") <(empreintes "$2") | grep -c '^[<>]') lignes)"; fi; }
+# egal : deux arbres, fichier par fichier ; le chemin absolu du dossier du cas (avant « /output ») est neutralisé dans le contenu,
+# les fichiers d'environnement nommant la sortie (passage 1 : seul écart entre MT-base et MT-juste de cargo et pip)
+egal() {
+  python3 -I - "$1" "$2" <<'PY'
+import os, sys
+def arbre(d):
+    cas = d.split("/output")[0].encode()
+    r = {}
+    for b, _, fs in os.walk(d):
+        for f in fs:
+            p = os.path.join(b, f)
+            r[os.path.relpath(p, d)] = (("lien:" + os.readlink(p)).encode() if os.path.islink(p) else open(p, "rb").read()).replace(cas, b"<cas>")
+    return r
+a, b = arbre(sys.argv[1]), arbre(sys.argv[2])
+dif = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
+print(f"égal ({len(a)} fichiers)" if not dif else f"DIFFÉRENT ({len(dif)} fichiers : {', '.join(dif[:4])})")
+PY
+}
 memes() { cmp -s "$1" "$2" && echo égal || echo DIFFÉRENT; }
 raison() { grep -m1 -oE '(ERROR|REFUSED:|Error:) .*' "$1/log" | sed -E 's/^[0-9-]+ [0-9:]+ //' | cut -c1-170; }
 cas() {  # $1 dossier : prépare la source du type $2

@@ -93,6 +93,9 @@ bash "$BANC/yarn_nom.sh" "$D/bin/closure" "$D/yarn/nom" 2>&1 | tee "$D/yarn-nom.
 bash "$BANC/konflux_generic.sh" "$D/bin-hermeto" "$D/konflux/generic" 2>&1 | tee "$D/konflux-generic.txt"
 bash "$BANC/konflux_temoins.sh" "$D/bin-hermeto" "$D/konflux/temoins" 2>&1 | tee "$D/konflux-temoins.txt"
 bash "$BANC/konflux_mandataire.sh" "$D/bin-hermeto" "$D/konflux/mandataire" 2>&1 | tee "$D/konflux-mandataire.txt"
+# identifiants des mandataires (cadrage-mandataires-identifiants.md) : témoins MT par la façade et par closure fetch, captures du
+# vrai Nexus exigeant l'en-tête des canaris ; ports 18443 et 127.0.0.1:443 sous unshare -rn, pnpm par le vrai registre (MT-fetch-0)
+bash "$BANC/mandataires_temoins.sh" "$D/bin-hermeto" "$D/mandataires" 2>&1 | tee "$D/mandataires-temoins.txt" | grep -E '^MT-'
 # npm par le vrai npm (cadrage-npm-binaire.md) : témoins NB-T sur le binaire (mandataire et identifiants canaris, yarnpkg, O3, https
 # sans integrity, version, http, inBundle, canaris .npmrc et scripts) ; port 18481 et 127.0.0.1:443 sous unshare -rn
 bash "$BANC/npm_temoins.sh" "$B" "$D/npm-temoins" 2>&1 | tee "$D/npm-temoins.txt" | grep -E '^T[0-9]'
