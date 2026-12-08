@@ -1,0 +1,21 @@
+# d12-s.sh grafana, 2026-12-08T15:08:30Z, c94c4b6d, script 38f3289aedf4c815, journal d12-s-grafana.log
+OK   S-13 journaux du Job de scan s-16-d12-manuel, au moins une ligne (fenêtre de scan_cible, 15:00:08 à 15:02:21 UTC, ± 60 s) : oui
+     15 ligne(s)
+OK   S-13 signature du scanner dans l'audit d'OpenBao, au moins une ligne (fenêtre de scan_cible, 15:00:08 à 15:02:21 UTC, ± 60 s) : oui
+     2 ligne(s)
+OK   S-13 signature d'essai lien dans l'audit d'OpenBao, au moins une ligne (fenêtre de lien_acces, 13:24:41 à 13:24:49 UTC, ± 60 s) : oui
+     6 ligne(s)
+OK   S-13 signatures lien dans l'audit d'OpenBao, au moins une ligne (fenêtre de signes_attester, 13:25:00 à 13:25:06 UTC, ± 60 s) : oui
+     4 ligne(s)
+OK   S-13 écritures de poc-scan sous builds/scan/sample-app-deb12 (audit de Zot), au moins une ligne (fenêtre de scan_cible, 15:00:08 à 15:02:21 UTC, ± 60 s) : oui
+     5 ligne(s)
+OK   S-13 écritures de poc-lien sous signes/sample-app-deb12 (audit de Zot), au moins une ligne (fenêtre de signes_publier, 13:24:56 à 13:25:00 UTC, ± 60 s) : oui
+     12 ligne(s)
+OK   S-13 écritures de poc-lien sous signes/depot-apt-deb12 (audit de Zot), au moins une ligne (fenêtre de signes_publier, 13:24:56 à 13:25:00 UTC, ± 60 s) : oui
+     12 ligne(s)
+OK   S-13 attestations de lien sous signes/*-deb12 (audit de Zot), au moins une ligne (fenêtre de signes_attester, 13:25:00 à 13:25:06 UTC, ± 60 s) : oui
+     19 ligne(s)
+OK   S-13 Job de la porte (sélecteur de Q, G-1), au moins une ligne (fenêtre de porte, 15:02:21 à 15:02:30 UTC, ± 60 s) : oui
+     22 ligne(s)
+bilan : tout OK
+# fin 2026-12-08T15:08:30Z, code 0

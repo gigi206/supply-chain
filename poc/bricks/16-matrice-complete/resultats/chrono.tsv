@@ -157,3 +157,6 @@
 16 Debian 12 : S signes_publier	2026-12-08T13:24:56Z	fin 13:25:00Z, code 0 (envoi 2b)
 16 Debian 12 : S signes_attester	2026-12-08T13:25:00Z	fin 13:25:06Z, code 0 (envoi 2b)
 16 Debian 12 : S signes_verifier	2026-12-08T13:25:06Z	fin 13:25:07Z, code 0 (envoi 2b)
+16 Debian 12 : S scan_cible	2026-12-08T15:00:08Z	fin 15:02:21Z, code 0 (envoi 2b) ; S-9 et S-11 tenus, S-10 relevé : 5 vulnérabilités, 0 KEV
+16 Debian 12 : S porte	2026-12-08T15:02:21Z	fin 15:02:30Z, code 0 (envoi 2b) ; S-12 tenu : Job en échec par la seule VSA
+16 Debian 12 : S grafana	2026-12-08T15:08:30Z	fin 15:08:30Z, code 0 (envoi 2b) ; S-13 tenu, neuf comptes non nuls

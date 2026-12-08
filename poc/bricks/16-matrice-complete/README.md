@@ -254,6 +254,14 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
 - **Dossiers** : `16/d12` et `16/j2/d12-gnupg` restent gardés ; `d12-l2.sh` et `d12-p.sh` lisent `16/d12`. Leur effacement reste à décider.
 - **Suite** : D, à préparer à sec.
 
+## S : signature OpenPGP, signes, scan et Grafana, fait le 08/12/2026
+
+Préparé sur « continue » (2026-12-08T12:43:03Z) ; [prédictions et résultats](resultats/d12-s-predictions.md), script [`d12-s.sh`](d12-s.sh). Envoi 1 : « Chaîne complète (Reco.) », « CronJob neuf (Reco.) », « Ne pas toucher (Reco.) » (`fraicheur-scan`), réponses à 13:01:51Z.
+
+- **2a, sur l'hôte** (« Lancer 2a (Reco.) », 13:16:43Z) : S-1 à S-4 tenus. Deb `a572a077` tiré en anonyme ; répétition à clé jetable (deux dépôts admis, sept témoins refusés) ; dépôt apt signé par la clé du PoC (`C0658591BCF03A86`) ; banc de la publication 24 OK, 0 KO.
+- **2b** (« Lancer 2b (Reco.) », 13:24:31Z) : S-4b à S-13 tenus, 0 écart de prédiction. Nouveau secret « lien » (72 h au plus) ; `signes/sample-app-deb12@ca044da7` et `signes/depot-apt-deb12@fa9c7f8d` publiés avec une attestation de lien chacun ; CronJob `scan-sample-app-deb12` (quotidien à 13:15 UTC) et un passage manuel : 5 vulnérabilités, 0 KEV, scan signé sous `builds/scan/sample-app-deb12`. La porte admet scan et horodatage, ec sans violation ; le Job reste en échec par la **seule VSA absente**. Neuf comptes Grafana non nuls.
+- **Limites** : vérification apt par l'apt 3.0.3 de la racine Debian 13, pas par l'apt 2.6.2 de bookworm ; aucun VEX bookworm ; `fraicheur-scan` non touché ; Chains et horodatage lus, non mesurés par S.
+
 ## Q : liste revue de la porte, appliquée et posée le 08/12/2026
 
 Préparé sur « continue » (2026-12-08T10:34:03Z) ; la préparation et le banc se font sans `kubectl` ni réseau, la pose a son propre accord ([prédictions et résultats du banc](resultats/d12-q-predictions.md)).

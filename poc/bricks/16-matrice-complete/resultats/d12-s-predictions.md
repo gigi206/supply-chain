@@ -184,8 +184,36 @@ Les énoncés et journaux archivés sous `d12-s/` sont masqués (adresse du regi
 - Lire `openbao-lien-go.sh` (authentification, redirection de port, ce qu'il écrit dans OpenBao), jamais lu dans cette préparation.
 - Relever tous les verbes (`kubectl`, `ssh`, `oras`, `cosign`, `curl`) de `signes-go-4.sh`, `openpgp-go-4.sh`, `cronjob_deb` et `etape_periodique` de `s6a.sh`, et `juger` de `politique.sh` : la boîte se construit sur cette liste (les trois écarts de Q venaient de là).
 
+## Envoi 2b, fait le 08/12/2026 (« Lancer 2b (Reco.) », question 13:24:15Z, réponse 13:24:31Z, journal de la session)
+
+| Étape | Journal | Début et fin (UTC) | Résultat |
+|---|---|---|---|
+| `scan_sec` | [`d12-s-scan_sec.log`](d12-s-scan_sec.log) | 13:24:37Z, 13:24:37Z | **S-8 tenu** : rendu du CronJob `scan-sample-app-deb12` égal à celui de `scan-sample-app-deb` hors image, sujet et dépôt ; `15 13 * * *`, `Etc/UTC`, `Forbid` ; `scanner.sh` de `scan-config` égal à l'arbre ; chemin d'après-Job rejoué sur le dernier scan trixie (sujet `17cc214b`, bundle vérifié, sujet signé `sample-app-deb`) ; rien d'écrit |
+| `lien_acces` | [`d12-s-lien_acces.log`](d12-s-lien_acces.log) | 13:24:41Z, 13:24:49Z | **S-5 tenu** (33 OK, 0 KO) : politique `lien-signature` relue égale au fichier, non réécrite ; secret neuf de 72 h au plus (fin au plus tard 2026-12-11T13:24:43Z) ; signature d'essai vérifiée par la clé publique archivée, témoin refusé ; tentatives hors de la politique refusées ; politiques et clés Transit inchangées |
+| `signes_construire` | [`d12-s-signes_construire.log`](d12-s-signes_construire.log) | 13:24:56Z, 13:24:56Z | **S-4b tenu** (14 OK) : layout du dépôt apt `fa9c7f8d` (6 membres), deux constructions aux mêmes digests |
+| `signes_publier` | [`d12-s-signes_publier.log`](d12-s-signes_publier.log) | 13:24:56Z, 13:25:00Z | **S-6 tenu** (15 OK) : `signes/sample-app-deb12@ca044da7` et `signes/depot-apt-deb12@fa9c7f8d` poussés par `poc-lien`, relus en anonyme, sans tag |
+| `signes_attester` | [`d12-s-signes_attester.log`](d12-s-signes_attester.log) | 13:25:00Z, 13:25:06Z | **S-7 tenu, première moitié** (26 OK) : deux `cosign attest --key hashivault://lien` (code 0), une attestation de lien sous chaque dépôt ; redirection de port fermée |
+| `signes_verifier` | [`d12-s-signes_verifier.log`](d12-s-signes_verifier.log) | 13:25:06Z, 13:25:07Z | **S-7 tenu** (20 OK) : `cosign verify-attestation` par la clé lien (1 enveloppe chacun), contrôle indépendant du dépôt accepté (23 contrôles), témoin à clé jetable refusé |
+| `scan_cible` | [`d12-s-scan_cible.log`](d12-s-scan_cible.log) | 15:00:08Z, 15:02:21Z | **S-9 tenu** : CronJob `scan-sample-app-deb12` appliqué, Job `s-16-d12-manuel` réussi en 131 s ; deb `a572a077` extrait, 2 PURL versionnées dans l'artefact seul ; referrers sous `builds/scan/sample-app-deb12` 0 → 1 (`5ddf8414`), sujet `ca044da7`, bundle vérifié sur l'hôte par la clé du scanner, sujet signé `sample-app-deb12`. **S-10, relevé** : 5 vulnérabilités, **0 KEV**, 0 énoncé VEX (dépôt `builds/vex/sample-app-deb12` absent). **S-11 tenu** : spec de `scan-sample-app-deb` inchangée (`0c9d2f0c`) |
+| `porte` | [`d12-s-porte.log`](d12-s-porte.log) | 15:02:21Z, 15:02:30Z | **S-12 tenu** : Job `porte-16-s-bookworm-150221` ; ec rend succès `true`, aucune violation ; horodatage `ok` (2/2 enveloppes) ; scan `ok` (1 énoncé vérifié) ; VSA `refus` (0 sous `builds/vsa/sample-app-deb12`) : le Job reste en échec par la seule VSA, comme prédit |
+| `grafana` | [`d12-s-grafana.log`](d12-s-grafana.log) | 15:08:30Z, 15:08:30Z | **S-13 tenu** : neuf comptes non nuls, chacun dans la fenêtre de son étape (± 60 s) : journaux du Job de scan (15), signature du scanner (2), signature d'essai lien (6), signatures lien (4), écritures de `poc-scan` (5), de `poc-lien` sous chacun des deux dépôts (12 et 12), attestations de lien (19), Job de la porte (22) |
+
+Bundle du scan archivé à l'octet : [`d12-s/scan-bundle.json`](d12-s/scan-bundle.json). Grafana relevé 6 min après la porte (15:08:30Z).
+
+**Restent dans le cluster et Zot** (définitifs, annoncés dans la boîte) : le CronJob `scan-sample-app-deb12` (un scan, une signature du scanner et un referrer par jour à 13:15 UTC), le Job `s-16-d12-manuel`, le Job `porte-16-s-bookworm-150221` ; dans Zot, `signes/sample-app-deb12@ca044da7`, `signes/depot-apt-deb12@fa9c7f8d`, leurs deux attestations de lien et le referrer de scan `5ddf8414`. Sur l'hôte : le secret sous `16/secrets-s` (jamais lu par la session, expiré au plus tard le 2026-12-11T13:24:43Z), `16/s/scan`, `16/s/porte`, `16/s/openpgp/signer`, `16/s/openpgp-entree`, `16/s/variantes`. Effacés après cette consignation, annoncés : `16/s/openbao-essai` et `16/s/signes/*`.
+
+**Bilan de S** : S-1 à S-13 et S-4b tenus, 0 écart de prédiction. Le deb bookworm `ca044da7` a maintenant sa provenance de Chains, son horodatage, son scan signé et ses signes (dépôt apt signé par la clé du PoC, attestations de lien) ; il ne lui manque qu'une VSA pour que la porte l'admette.
+
+**Écarts de conduite** (aucun dans les fichiers jugés) :
+
+- dans la conversation seulement, l'heure des préalables a d'abord été dite 13:16:50Z sans avoir été lue ; le journal donne 13:16:53Z ;
+- le libellé de la variante OpenBao annonce le secret sous `07d/secrets` ; il est sous `16/secrets-s` (vérifié par `test -s`). Un ancien fichier existe sous `07d/secrets`, non touché ;
+- dans `chrono.tsv`, la ligne « S réponses de l envoi 1 » a été corrigée en « l'envoi ».
+
 ## Relectures
 
 Approche relue par le conseiller avant l'écriture ; prédictions relues après `c00c65ef`. Retouches faites après `c00c65ef` (dépôt du scan fixé au rendu, nom du sujet signé, scans de trixie relus en entier et VEX, format du deb, 2 enveloppes, réserve « scan planifié », prix dans les questions, B8) : **non relues**.
+
+Script relu après `2c5ce01e` ; retouches de `87a8642b` relues pour la boîte ; boîte de 2b relue après `b40a4ad3` ; retouches de `f5a1439f` **non relues**. Consignation de 2b : voir le message du commit qui la porte.
 
 À relire avant poussée : ce fichier.

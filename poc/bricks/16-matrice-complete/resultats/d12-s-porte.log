@@ -1,0 +1,19 @@
+# d12-s.sh porte, 2026-12-08T15:02:21Z, c94c4b6d, script 38f3289aedf4c815, journal d12-s-porte.log
+accord du propriétaire, recopié : « Lancer 2b (Reco.) »
+OK   graine lue dans rejeu-bloc.sh : sha256:627a3614|sha256:999a0ae4
+OK   deb trixie lu dans pose.sh : 1|@sha256:17cc214
+OK   deb bookworm lu dans d12-d2-build.log (image publiée) : 1|@sha256:ca044da
+OK   deb bookworm : image publiée = sujet de la provenance (D2-29) : builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   fichier deb bookworm (deb produit) : sample-app_1.0.0-4~deb12u1_amd64.deb|a572a077
+OK   sha256 du deb trixie lu dans openpgp-go-4.sh : b87f58bd
+OK   SPKI de la clé lien lue dans le journal cle_lien du rejeu : 1|813fa149
+OK   SPKI du fichier de clé publique du rejeu : 813fa149af37d62a4cb4667ad7d2489338b83ec036070a338170f1924e6416a0
+VERDICT|16-s-bookworm-150221|true||trusted_task.tagged|1|ok|2/2 enveloppe(s) couverte(s), 2 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb12 ; cosign : no matching attestations: |ok|1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb12
+OK   S-12 ec : succès : true
+OK   S-12 ec : violations : 
+OK   S-12 horodatage : ok
+OK   S-12 VSA (absente) : refus
+OK   S-12 scan : ok
+gardé : Job porte-16-s-bookworm-150221 dans l'espace porte
+bilan : tout OK (Job en échec par la seule VSA, prédit)
+# fin 2026-12-08T15:02:30Z, code 0
