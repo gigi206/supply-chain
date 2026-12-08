@@ -257,3 +257,5 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   avec un mot de passe faux, 810 demandes de yarn et 482 de npm ; arrêt du client pour tous les mandataires après un 401
   ou un 403 ; écarts avec Hermeto).
 - **Restes nommés** : chapitres « vrai binaire » de pip, pnpm, bundler et cargo ; vrai Nexus authentifié.
+- **Suite** : le chapitre suivant de [cadrage-binaires-origine.md](cadrage-binaires-origine.md) (pnpm, cargo, pip, bundler…),
+  au choix du propriétaire.
