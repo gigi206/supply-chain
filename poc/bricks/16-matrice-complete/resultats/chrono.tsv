@@ -137,3 +137,4 @@
 16 Debian 12 : Q banc à sec	2026-12-08T10:46:20Z	fin 10:46:22Z, 17 OK, 0 KO ; variante 6d280808 (24 références) gardée
 16 Debian 12 : Q réponse de l'envoi 1	2026-12-08T11:27:52Z	« Appliquer (Reco.) » et « Constat (Reco.) » (question 2026-12-08T10:50:38Z)
 16 Debian 12 : Q application	2026-12-08T11:27:52Z	début = la réponse (écriture de taches.yml non horodatée ; une heure de 11:28:00Z, écrite sans lecture, corrigée avant commit) ; fin 11:28:36Z ; taches.yml f09d666e (24 références), ec opa test 39/39, additif ADR 0002
+16 Debian 12 : Q réponse de l'envoi 2	2026-12-08T11:32:02Z	« Poser (Reco.) » (question 2026-12-08T11:29:26Z)

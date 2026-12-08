@@ -188,6 +188,12 @@ Champs de `juger()` (`politique.sh`, lignes 1333 à 1368) : succès de ec, viola
 
 **Relevé lu, non prédit en D2** : au témoin du 06/12, l'horodatage de `17cc214b` couvrait déjà **8 enveloppes** ([`pose-temoin.log`](../auto-amorcage/pose-temoin.log), ligne 11). Les 8 `.att` relevés hors prédiction en D2 existaient donc avant D2. Leur cause reste non lue.
 
+### Accord de pose
+
+Question posée à 2026-12-08T11:29:26Z ; réponse « **Poser (Reco.)** » à 2026-12-08T11:32:02Z (heures lues dans le journal de la session). La boîte nommait aussi Prometheus ; le script ne le lit pas : Loki seul, comme prévu par G-1 et G-2.
+
+Le script [`d12-q-pose.sh`](../d12-q-pose.sh) est écrit après l'accord, sur le modèle de `pose.sh`, avec trois étapes lancées une à une : `temoin`, `pose`, puis `grafana` quelques minutes plus tard. Il est commité avant toute relecture et tout lancement.
+
 ### Branches d'échec
 
 - **T-2 différent** : arrêt avant le patch, rien n'est posé ; décision avec toi.
