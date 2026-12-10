@@ -198,7 +198,7 @@ Les trois entrées Go sont présentes sur l'hôte (`test -s`, 10/12) : l'archive
 - Puis C1 à C4, sur le modèle de S6b :
   - C1 : chaque `.deb` du cache figure dans [`chroot-bookworm.txt`](../debian12/chroot-bookworm.txt), par sha256 ;
   - C2 : sha256 et taille du chroot, comparés à `233a2b4f` et 439 498 240 octets ;
-  - C3 : paquets installés (`nom=version` lus dans `var/lib/dpkg/status`), comparés aux 141 lignes de la liste ;
+  - C3 : contrôle T-12 de [`d12-t.sh`](../d12-t.sh) (lignes 489 à 495) : triplets `nom version arch` des paquets installés, lus dans `var/lib/dpkg/status` ; différence symétrique avec les trois premières colonnes de la liste, qui portent l'époque (`bsdutils 1:2.38.1-5+deb12u3`, ligne 9) ;
   - C4 : témoin négatif. Un `mmdebstrap --variant=essential` de main seule, avec le trousseau des clés retirées de la VM, doit être refusé sur la signature.
 - La liste des noms et le détail `tar -tv` du chroot sont gardés dans la VM, pour un diagnostic si C2 diffère. Les listes de référence de la plateforme ne sont **pas** tirées de Zot dans cet envoi : ce serait une lecture du vrai Zot (couche `1690067a`), à demander à part.
 - Écritures : `/home/replay/d12rv/` (chroot, journaux de mmdebstrap, listes), avec `chown replay`. `/var/tmp/d12rv-mm` et `/home/replay/d12rv/temoin.tar` sont effacés par chemin littéral, et aussi par `trap`.
@@ -215,18 +215,31 @@ Les trois entrées Go sont présentes sur l'hôte (`test -s`, 10/12) : l'archive
   - couche recalculée par la commande de la plateforme, avec `opt` et `opt/sbuild` en 0755 comme à la 07d.
 - `/home/replay/d12rv/racine` est effacé à la fin.
 
+**Réseau de `chroot`** : contrairement à l'envoi 1, apt suit seul les redirections, et le nombre de requêtes n'est pas borné (index et paquets de deux sources, puis l'`InRelease` du témoin). L'hôte n'est contrôlé qu'après coup, sur ce que journalise mmdebstrap. Or le journal de S6b ne porte qu'une ligne `Get:` ([`s6b-chroot.log`](../../06-deb-sbuild/resultats/s6b-chroot.log), ligne 108) : le compte des requêtes et de leurs hôtes est donc **non mesuré**. Aucune option n'est ajoutée à mmdebstrap pour le mesurer, car elle s'écarterait de la recette de la plateforme.
+
+**Ordre** : `racine` ne part que si `chroot` rend 0. Elle sort avant toute copie si le chroot sans Go diffère de `233a2b4f`.
+
 Pas de requête réseau dans `racine`. Rien n'est touché dans `~/s6b`, ni dans le cluster, ni dans Zot, ni dans Grafana. Aucune signature.
+
+### Relecture
+
+Le conseiller a relu ces prédictions après `2e95308d`. Retouches faites ensuite, **non relues** :
+- RV-10 ramenée au précédent de S6b (63 `.deb` pour 122 paquets) ;
+- RV-11 relevée à moyenne-haute, par le précédent de V et l'absence d'avertissement de montage ;
+- RV-14 marquée « non mesurée », avec la limite du réseau écrite ;
+- C3 repris de T-12 ;
+- ordre `chroot` puis `racine` écrit.
 
 ### Prédictions
 
 | N° | Prédiction | Confiance |
 |---|---|---|
 | RV-9 | mmdebstrap rend 0 | haute |
-| RV-10 | C1 : 141 `.deb` dans le cache, tous dans la liste par sha256, aucun hors liste | haute (la liste est la résolution de L1b, faite par un apt de trixie sur les mêmes index) |
-| RV-11 | C2 : chroot **égal à `233a2b4f`**, 439 498 240 octets | **moyenne**. Deux écarts d'outil : apt 3.0.4 dans la VM contre 3.0.3 dans la graine, et révision Debian de mmdebstrap non relue côté graine (1.5.7 des deux côtés). Les sources passent en http au lieu de `file://`, comme à S6b, où le chroot était sorti identique |
+| RV-10 | C1 : au moins un `.deb` dans le cache, **aucun hors liste** par sha256 ; le nombre est relevé, sans critère | haute. À S6b, le crochet n'a vu que 63 `.deb` pour 122 paquets installés ([`s6b-chroot.log`](../../06-deb-sbuild/resultats/s6b-chroot.log), ligne 93) |
+| RV-11 | C2 : chroot **égal à `233a2b4f`**, 439 498 240 octets | **moyenne-haute**. L'écart d'apt a déjà été sans effet une fois : la graine (apt 3.0.3) a rebâti au bit près `627a3614`, bâtie par l'amorce (apt 3.0.4), mmdebstrap compris ([`v-predictions.md`](../auto-amorcage/v-predictions.md), lignes 27 et 142). Les sources passent en http au lieu de `file://`, comme à S6b, où le chroot était sorti identique. Le crochet `rmdir` de la plateforme n'a laissé aucun dossier : aucune ligne « W: points de montage » dans [`d12-b-build.log`](d12-b-build.log). Reste non relue la révision Debian de mmdebstrap côté graine |
 | RV-12 | C3 : 141 paquets installés, `nom=version` égaux à la liste | haute |
 | RV-13 | C4 : témoin refusé sur la signature | haute (même geste qu'à S6b) |
-| RV-14 | Requêtes de la VM vers `snapshot.debian.org` seulement, comptées sur les lignes `Get:` des journaux de mmdebstrap | haute |
+| RV-14 | Les URL que journalise mmdebstrap sont toutes sur `snapshot.debian.org` (relevé). Le compte complet des requêtes n'est **pas mesuré** | — |
 | RV-15 | `racine` : archive Go acceptée (sha256 `9849f4e0`, signature `.asc` de la clé de Google) | haute (même archive qu'à la 07d) |
 | RV-16 | Chroot avec Go **égal à `a63a4833`**, 684 625 920 octets | conditionnée à RV-11 |
 | RV-17 | Couche recalculée **égale à `1690067a`** | conditionnée à RV-16 |
