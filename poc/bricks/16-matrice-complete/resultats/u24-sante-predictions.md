@@ -14,7 +14,7 @@ Doc 04, ligne 140. Un composant qui remplit en amont le critère « Risqué » e
 
 ## Lectures locales faites (sans réseau)
 
-Toutes ces valeurs viennent des huit index vérifiés du relevé, sauf mention contraire.
+Toutes ces valeurs viennent des huit index vérifiés du relevé, sauf mention contraire. **Elles ont été lues à la main le 10/12, et aucun journal ne les porte.** Elles seront recalculées et archivées par l'étape `lecture` du script (hors réseau, rejouable), avec la ligne du csv de l'hôte, **quel que soit le choix** (« Local seul » compris).
 
 | Lecture | Valeur |
 |---|---|
@@ -23,8 +23,8 @@ Toutes ces valeurs viennent des huit index vérifiés du relevé, sauf mention c
 | Source `nodejs` | binaires `nodejs`, `libnode109`, `libnode-dev` et `nodejs-doc`, tous en `18.19.1+dfsg-6ubuntu5`, dans `noble/universe` **seulement**. **Aucun paquet de cette source** dans `-updates`, `-security` ni `-backports` |
 | nodejs, amont | dernière 18.x : v18.20.8 du 2025-03-27, lue le 07/12 dans `index.json` de nodejs.org, non signé ([`d12-sante-lecture.log`](d12-sante-lecture.log), ligne 88). Au 10/12/2026, cela fait **623 jours** (recalculé) |
 | Usage de nodejs dans le build | `cd web && node build.mjs` ([`debian/rules`](../debian12/packaging/debian/rules), ligne 18) : nodejs exécute le script de build de l'interface web |
-| Verdict de nodejs 18 inscrit le 07/12 | il porte sur le nodejs de **bookworm** : le bras « distribution » s'appuie sur la correction `deb12u3` de `bookworm-security` ([`verdict-d12.md`](verdict-d12.md), lignes 107 à 118). Ce bras **ne se transpose pas** au nodejs de noble |
-| Outils de A, sous « noble + security » | mmdebstrap 1.4.3-6 (`noble/universe`, aucune correction) ; sbuild 0.85.7 (`noble/main`, aucune correction dans `-security` : la version 0.85.10 de `-updates` n'est pas prise) ; apt 2.8.4ubuntu0.1 et dpkg 1.22.6ubuntu6.6 (`noble-security/main`, corrigés) |
+| Verdict de nodejs 18 inscrit le 07/12 | son objet est le « paquet Debian `18.20.4+dfsg-1~deb12u2` de `main`, `deb12u3` dans `-security` ; dépendance de build du deb sur bookworm » (doc 04, ligne 153). Son bras « distribution » s'appuie sur la correction `deb12u3` ([`verdict-d12.md`](verdict-d12.md), lignes 107 à 118) et **ne se transpose pas** au nodejs de noble |
+| Outils de A, sous « noble + security » | mmdebstrap 1.4.3-6 (`noble/universe`, **aucune correction dans aucune poche**) ; sbuild 0.85.7 (`noble/main`). sbuild a **une correction mesurée**, 0.85.10 dans `-updates`, que les poches choisies ne prennent pas : c'est la réserve de bookworm (« corrections non consommées »), pas une absence ; apt 2.8.4ubuntu0.1 et dpkg 1.22.6ubuntu6.6 (`noble-security/main`, corrigés) |
 | Doc 04, amonts des outils | mmdebstrap « À surveiller », avec la mention « Paquet Debian épinglé » (ligne 167) ; sbuild « À surveiller » (ligne 166). Ces deux verdicts portent sur l'amont et sur les paquets de Debian, pas sur les copies d'Ubuntu |
 | Dates de support, lues **sur l'hôte** | `/usr/share/distro-info/ubuntu.csv` du paquet `distro-info-data` 2026.10.12-0ubuntu0.26.04.1 de l'hôte : en-tête `version,codename,series,created,release,eol,eol-server,eol-esm,eol-legacy`, ligne `24.04 LTS` : `eol` **2029-05-31**, `eol-server` 2029-05-31, `eol-esm` 2034-04-25, `eol-legacy` 2039-04-28. **Limite** : seul le système de l'hôte en répond, comme pour la clé d'archive (J2, partie A) |
 
@@ -35,7 +35,12 @@ Les deux bras sont **déjà mesurés**, et aucun relevé réseau ne les changera
 - **Amont** : la ligne 18.x est sans release depuis 623 jours. Elle remplit le critère « Risqué » lu par ligne de version, comme pour bookworm.
 - **Distribution** : **aucune correction** de la source `nodejs` dans l'archive publique de noble depuis la sortie (`release` le 2024-04-25, soit 959 jours), sur les quatre poches.
 
-**Le précédent de dnf 4 n'est donc pas tenu pour le nodejs de noble.** C'est la ligne « P2 fausse » de la table de bookworm : « pas de correction mesurée pour nodejs : le précédent de dnf 4 n'est pas établi, question à part ». Sans pondération, la lecture à la lettre donne « Risqué ». Or la règle du propriétaire est « rien de Risqué ». Le nodejs de noble ne pourrait donc pas servir tel quel, et la question de nodejs portera sur la **source** de nodejs pour la cible, pas seulement sur un verdict. La seule sortie déjà écrite, et qui n'a jamais été évaluée, est « Node amont d'une ligne maintenue dans le chroot, comme Go amont » (doc 04, ligne 227 ; [`verdict-d12.md`](verdict-d12.md), ligne 118). **Aucune option n'est recommandée ici.**
+**Ce qui est établi : l'option « À surveiller, par précédent de dnf 4 » n'a plus son appui pour le nodejs de noble.** C'est la ligne « P2 fausse » de la table de bookworm : « pas de correction mesurée pour nodejs : le précédent de dnf 4 n'est pas établi, question à part ».
+
+Les autres options restent à poser, et aucune n'est recommandée ici :
+- **« Sans entrée »**, comme le nodejs de trixie aujourd'hui ([`verdict-d12.md`](verdict-d12.md), ligne 123). Elle dépend du §1 du doc 04 (ligne 24 : l'absence d'un critère « n'est pas bloquante si le processus sécurité de la distro s'applique ») et donc du régime de sécurité de `universe`, **non lu** ;
+- **« Risqué »**, qui interdirait le nodejs de noble ;
+- **les sorties écrites le 07/12** ([`verdict-d12.md`](verdict-d12.md), lignes 116 à 118) : retirer la cible, ou mettre dans le chroot un Node amont d'une ligne maintenue, comme Go amont. Ce dernier choix est neuf et n'a jamais été évalué.
 
 ## Relevé proposé (à l'accord nommé)
 
@@ -46,6 +51,8 @@ Les deux bras sont **déjà mesurés**, et aucun relevé réseau ne les changera
 - **Commandes locales** : `sha256sum`, `stat`, puis `dpkg-deb -c` (pour lire les noms de fichiers, pas les présumer) et `dpkg-deb -x` dans un dossier neuf. On lit la ligne `noble` de `ubuntu.csv`, avec l'en-tête lu dans le fichier, et on compare le fichier entier à celui de l'hôte (sha256).
 - **Dossier** : `~/.cache/supply-chain-poc/16/u24-sante`, créé avant toute redirection. Il est **gardé jusqu'aux questions de verdict**, puis effacé par `find <chemin littéral> -delete`.
 - **Rien d'autre** : ni nodejs.org, ni page de politique d'Ubuntu, ni `kubectl`, ni VM, ni Zot.
+- **Ce qu'achète le relevé** : aucune ligne de la table « résultat → verdict » ne change, sauf si le csv diffère de celui de l'hôte. Le gain, c'est une source des dates **figée par sha256 à T et rejouable**, au lieu de l'état du système de l'hôte.
+- **Avant la poussée** : la révision du `distro-info-data` de l'hôte (2026.10.12-0ubuntu0.26.04.1) entre dans ce fichier public. Elle est signalée à la liste d'avant-poussée.
 
 ## Prédictions
 
@@ -62,7 +69,7 @@ Un verdict par envoi : **noble d'abord, puis nodejs, puis les outils si un addit
 
 | Résultat | noble (distribution) | nodejs de noble | outils (mmdebstrap 1.4.3, sbuild 0.85.7) |
 |---|---|---|---|
-| SA1 à SA4 tenues | « À surveiller » ou « Sain » à proposer. L'archive mesure des corrections (`-security`, 492 sources en `main`) ; `eol` en 2029. Le choix entre les deux se fera dans la grille de la question | précédent de dnf 4 non tenu (voir plus haut) : question sur la source de nodejs | aucune correction mesurée dans l'archive ; les verdicts d'amont existent (lignes 166 et 167). La question sera de savoir si un additif est nécessaire pour les copies d'Ubuntu, ou si l'on reste « sans entrée » par le §1 (ligne 24, outil de distribution), selon le précédent d'osbuild |
+| SA1 à SA4 tenues | « À surveiller », « Sain » ou « sans entrée » (comme trixie aujourd'hui) à proposer. L'archive mesure des corrections (`-security`, 492 sources en `main`) ; `eol` en 2029. Le choix se fera dans la grille de la question | l'appui du précédent de dnf 4 manque (voir plus haut) : question à poser sur les options listées | mmdebstrap : aucune correction dans l'archive. sbuild : une correction dans `-updates`, non consommée. Les verdicts d'amont existent (lignes 166 et 167). La question sera de savoir si un additif est nécessaire pour les copies d'Ubuntu, ou si l'on reste « sans entrée » par le §1 (ligne 24), selon le précédent d'osbuild |
 | SA3 non tenue (csv différent) | les dates du `.deb` font foi (chaîne de l'archive) ; l'écart est consigné | sans effet | sans effet |
 | SA4 non tenue | « Risqué » proposé : la cible est à revoir | sans objet | sans objet |
 | S1 non servi | dates de l'hôte seules, avec leur limite | sans effet | sans effet |
@@ -76,5 +83,12 @@ Un verdict par envoi : **noble d'abord, puis nodejs, puis les outils si un addit
 
 ## Relectures
 
-- Le conseiller a relu l'orientation avant l'écriture.
-- La relecture du texte se fait après le commit.
+- Le conseiller a relu l'orientation avant l'écriture, puis le texte après `92c2e14a`.
+- Retouches faites ensuite, **non relues** :
+  - mesures locales marquées « à la main, à rejouer », et étape `lecture` prévue sous les deux choix ;
+  - ligne de nodejs ramenée à ce qui est établi, avec les options restantes ;
+  - outils distingués (mmdebstrap, sbuild) ;
+  - objet du verdict de nodejs 18 lu (doc 04, ligne 153) ;
+  - « sans entrée » ajouté pour noble ;
+  - ce qu'achète le relevé ;
+  - révision de l'hôte signalée pour la poussée.
