@@ -713,3 +713,17 @@ Selon PB-H3 : si pnpm laisse un fichier dans un magasin inscriptible, `closure f
 - **Licences** : le manifeste de l'index ne porte une licence que pour 103 paquets sur 522. Les retrouver toutes demanderait de
   décoder la liste des fichiers de chaque ligne (msgpack à enregistrements) pour trouver l'empreinte de `package.json`, puis
   de lire ce fichier dans le magasin.
+
+### Retouches et relevés avant la question (prédictions avant les relevés)
+
+- PB-H2, retouche : le seul fait mesuré est que la chaîne SRI de chaque ligne n'est pas l'`integrity` de la clé ; qu'elle soit
+  la valeur de `tarIntegrity` est N.
+- PB-H1, retouche : « journal_mode lu : delete » est la lecture de Python sous `immutable=1`, pas la vue de pnpm ; l'en-tête
+  (2 et 2) dit WAL.
+- **PB-H5** (relevé sur `pnpm-b5/H1`, le `node_modules` que pnpm a écrit dans la copie, que closure jetterait) : pour chaque
+  entrée du verrou, un `package.json` sous `node_modules/.pnpm/*/node_modules/<nom>/` dont `name` et `version` s'accordent ;
+  prédiction : 522 sur 522 (faible : toutes les plateformes ont été demandées, N pour les paquets de plateforme installés) ;
+  le sha512 de chacun est le nom d'un fichier du magasin (fort). Si 522 sur 522 : les licences se lisent dans la sortie de
+  pnpm, liées au magasin, sans décodeur.
+- **Hermeto** : `reel/pnpm-ni/hermeto/bom.json` (après avoir vérifié que c'est la sortie du vrai Hermeto) : composants pnpm avec
+  SHA-256 : N ; avec licences : 0 (l'oracle n'en a pas, rejeu 34).
