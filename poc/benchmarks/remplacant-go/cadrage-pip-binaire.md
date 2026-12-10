@@ -445,3 +445,12 @@ sans cause établie (PI-27).
 - **Adresse IP** : un mandataire pip adressé par une adresse IP est refusé par truststore ; limite nommée,
   `--use-deprecated=legacy-certs` non retenu.
 - **Choix du pip** (`CLOSURE_PIP`, sinon le `PATH`, comme pnpm) et `--ignore-requires-python` : défauts de la conception.
+
+## Décision du propriétaire sur la variante (relevé `date -u` juste après la réponse : 2026-12-10T22:23:12Z)
+
+- **« b : URL directe (Reco.) »** : closure lit l'index comme aujourd'hui (portes de préfixe comprises), puis donne au vrai pip,
+  pour chaque roue, l'URL exacte du fichier et son empreinte (`nom @ URL --hash=sha256:…`, `--no-index`). pip télécharge et
+  contrôle l'empreinte.
+- Porte obligatoire : closure ne donne à pip que des `.whl` (PI-12), avec un témoin.
+- Défauts nommés : voir « Bilan de la phase 3 ».
+- Suite : conception du code et prédictions des témoins et du rejeu, à sec, avant tout code.
