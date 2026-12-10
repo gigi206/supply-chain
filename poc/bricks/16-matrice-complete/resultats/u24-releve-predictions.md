@@ -186,7 +186,7 @@ Il y a eu 8 requêtes sur les 24 de l'accord, toutes vers `snapshot.ubuntu.com`,
 - **Go de la release** : 1.22.2, sous la 1.24 qu'exige `go.mod`. Ce qu'apportent `noble-updates`, `noble-security` et `noble-backports` reste **non lu**.
 - **Index à épingler** : `168a88cc…`, encore servi le 10/12. Le tirage reste sous un accord à part.
 
-**Corps des réponses 5xx** (108 et 186 octets) : ils ont été vidés par le script, et ce qu'ils auraient pu dire de la cause est perdu. Une reprise les gardera dans le cache, sous un autre nom, et jamais dans git.
+**Corps des réponses 5xx** : ceux des deux `InRelease` (108 et 186 octets) ont été vidés par le script et sont perdus. Ceux des deux index de `noble-security` sont restés dans le cache. Ils ont été lus sans réseau le 10/12 et ne vont pas dans git : ce sont des pages d'erreur génériques, « 502 Bad Gateway » (108 octets) et « 500 Internal Server Error » de nginx (186 octets). Rien n'y lie l'erreur à l'horodatage.
 
 **Gardés** : `~/.cache/supply-chain-poc/16/u24`, qui contient les index de `noble` et l'`InRelease` de `noble-security`, ainsi que `~/.cache/supply-chain-poc/16/j2/u24-gnupg`. Ils servent jusqu'au verrou de noble. Le fichier verbeux de crane a été vidé par `lecture`, après la reconnaissance de ses lignes de requête.
 
@@ -214,9 +214,21 @@ L'accord du relevé ne nommait pas de reprise. Les précédents la demandent ou 
 | UR2 | Si UR1 tient : U4, U6 et U5b se jugent comme prévu, et U8 devient établie (ligne 1 ou 2) | moyenne |
 | UR3 | Seize requêtes au plus, vingt-quatre au plus en cumul, toutes vers `snapshot.ubuntu.com` | haute |
 
+## Reprise : accord, script et bancs
+
+- **Accord** : « Reprendre à T (Reco.) », verbatim. Question à 2026-12-10T21:08:00Z, réponse à 21:08:10Z (journal de la session). L'autre choix proposé était « Dessin d'abord ».
+- **Script** : étape `reprise` de [`u24-releve.sh`](../u24-releve.sh), écrite en `9e5e70cc`, puis retouchée en `de94ba5c` et `fbe2b6c6`.
+- **Retouches après la relecture du conseiller** (après `de94ba5c`) :
+  - arrêt aussi sur un code 000 ;
+  - les corps 5xx des index de `noble-security` sont mis de côté (`.corps-releve`) avant toute requête.
+- **Bancs hors réseau** (scratchpad, `unshare -rn`, doublure de curl, aucun journal archivé, dossier effacé) :
+  1. **502 au premier fichier** : arrêt, 1 requête (9 en cumul), U4 et U5b non établies, corps gardé. Le code 0 de ce banc a fait ajouter la ligne `ARRÊT`.
+  2. **200 sur l'`InRelease` de J2, puis 404** : 6 requêtes (14 en cumul), U4 non tenue sans arrêt, U5b non tenue en résultat (404). Ce banc a fait juger UR3 sur les hôtes et le cumul seuls.
+  3. **Échec de curl (000)** : arrêt après une requête, mise de côté d'un corps du relevé, code 1.
+
 ## Relectures
 
-- Le conseiller a relu l'orientation avant l'écriture, puis le texte après `fac6f916`, puis le script après `b9a2e4e1` (les retouches de `1c42e3c1` n'ont pas été relues), puis les résultats après `f010be0a` (corrections d'U5, U5b, U11, U13 et de la poche de sécurité, non relues).
+- Le conseiller a relu l'orientation avant l'écriture, puis le texte après `fac6f916`, puis le script après `b9a2e4e1` (les retouches de `1c42e3c1` n'ont pas été relues), puis les résultats après `f010be0a` (corrections d'U5, U5b, U11, U13 et de la poche de sécurité, non relues), puis l'étape `reprise` après `de94ba5c` (les retouches de `fbe2b6c6`, arrêt sur 000 et mise de côté des corps, ne sont pas relues).
 - Retouches faites ensuite, **non relues** :
   - crane en mode verbeux, lignes de requête seules ;
   - `noble-backports` ajoutée (douze fichiers, vingt-quatre requêtes) ;
