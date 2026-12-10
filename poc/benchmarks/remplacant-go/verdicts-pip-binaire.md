@@ -218,3 +218,32 @@ Script `banc/pip_binaire3c.py` (sur `1aac9447`) ; journal [resultats/pip-binaire
 `execve(…) <unfinished ...>` de strace, que des processus parallèles coupent en deux, et que l'analyseur ne lisait pas. Les deux
 nombres de la ligne « programmes » viennent du même `strace.txt`, relu en suivant ces lignes ; l'analyseur de `pip_essai.sh` est
 corrigé pour les passages suivants.
+
+## Témoins PW0 à PW15 (`banc/pip_temoins.py`, binaire de l'essai `c669dd19…`)
+
+- **Passage 1** (2026-12-10T22:50Z) : lancé par la cale de mise au lieu de `/usr/bin/python3`, arrêté à la main à 22:50:40Z avant
+  toute ligne de résultat ; aucun processus survivant ; dossier effacé (copie sans lien physique), journal vide retiré.
+- **Passage 2** : 22:50:49Z à 22:52:45Z, sur `153bf788`, journal `resultats/pip-temoins-2.txt`.
+- **Passage 3** : 22:53:24Z à 22:55:27Z, sur `09745cfc` (faux `python3` de PW11 réécrit), journal `resultats/pip-temoins-3.txt`.
+  Identique au passage 2, sauf PW11 et les comptes de PW10.
+
+| Id | Prédiction | Mesure (passage 3, sauf mention) | Verdict |
+|---|---|---|---|
+| PW0 | cale de mise : roues refusées, pip non lancé, sdist écrit | « …/shims/python3 leads to …/mise, which is not a python3 binary (mise shim?) » ; sdist écrit ; aucune demande de roue | **tenue** |
+| PW1 | `CLOSURE_PYTHON` relatif refusé | « CLOSURE_PYTHON is not an absolute path » | **tenue** |
+| PW2 | pip 25.1.1 refusé | « only pip 26 is admitted (measured: 26.0.1): pip 25.1.1 from /usr/lib/python3/dist-packages/pip (python 3.14) » | **tenue** |
+| PW3 | code 0 ; `deps/pip` égal à l'essai (356) ; URL sous le préfixe des fichiers ; 330 roues « juste » | code 0 en 48 s ; `deps/pip` égal (356) ; 330 URL sous le préfixe ; journal : 330 roues, 26 index, 26 sdists, 181 crates, toutes « juste » | **tenue** |
+| PW4a | refus du client à l'index ; 0 lancement de pip | code 1 ; une demande, `401 index fausse` ; 0 lancement de `python3` | **tenue** |
+| PW4b | 1 seule demande de roue (401) ; 329 roues refusées par la garde | 1 demande de roue (401, « juste ») ; 329 roues « not run with the proxy credentials, after the failure of cffi-…s390x….whl » ; les sdists aussi refusés par le client (401 sur le premier, puis plus d'envoi avec identifiants) | **tenue** |
+| PW5 | mot de passe limite : code 0, demandes « juste » | code 0 ; index, sdist et roue « juste » | **tenue** : l'échappement du netrc est lu par Python comme écrit |
+| PW6 | retour à la ligne : refus avant pip ; valeur absente | code 1 ; pip non lancé ; valeur absente des sorties (0 occurrence) ; **mais une demande `401 index fausse`** : le client de closure envoie l'en-tête avant que la porte du netrc soit atteinte | **tenue sur pip, écart nommé** : la valeur part une fois au mandataire, dans l'en-tête du client de closure (règle des identifiants du chapitre « mandataires », inchangée) |
+| PW7 | index menteur : le sdist au client, écrit sans exécution ; canari absent | code 0 ; `pip/canari_backend-1.0.tar.gz` écrit ; 0 roue ; canari absent | **tenue** |
+| PW8 | `%0A` : refus avant pip | « unreadable wheel name 'rfc8785-0.1.4-py3-none-any.whl\n--pre x.whl' » ; sdist écrit | **tenue** |
+| PW9 | mandataire par adresse IP : roues refusées, 0 demande de roue, sdists écrits | « a wheel host given by an IP address is refused » ; index et sdist demandés, aucune roue | **tenue** |
+| PW10 | roue altérée refusée (« DO NOT MATCH THE HASHES ») ; la garde arrête la suite | refus de rfc8785 par pip (« Expected sha256 520d… Got 6709… ») ; garde : 2 roues refusées au passage 3 (1 au passage 2), 327 écrites (328) : la roue altérée a échoué tard, les autres étaient déjà passées | **tenue** ; comptes selon l'ordre (N) |
+| PW11 | faux `python3` qui altère : « sha256 digest mismatch » | passage 2 : **défaut du banc**, « sed: not found » (le `PATH` de pip ne tient que le lien) ; passage 3 : « sha256 digest mismatch » | **tenue** (passage 3) |
+| PW12 | canaris de l'appelant sans effet ; keyring absent ; lien `python3` seul | code 0 ; demandes « juste » (le `~/.netrc` faux n'est pas lu) ; canari keyring 0 ; lancés : closure 1, `python3` 2 (sonde et roue) ; `lsb_release` et `uname` tentés, introuvables | **tenue** |
+| PW13 | redirection vers un autre nom : pip suit, code 0 ; seconde demande « sans » | code 0 ; `302 roue juste` sur 18443, puis `200 roue sans` sur `<nom>:18444` | **tenue** : vers un autre hôte, pip suit sans y porter les identifiants |
+| PW14 | entrée `url` hors de la liste revue : refus avant pip | « URL outside the reviewed list » ; 0 lancement de `python3` | **tenue** |
+| PW15 | sans `--wheels` : 0 lancement de pip ; 26 sdists | code 0 ; 26 sdists, 0 roue ; 0 lancement de `python3` | **tenue** |
+| écritures | 0 sous le dossier de Python de mise | 0 entrée modifiée (passages 2 et 3) | **tenue** |
