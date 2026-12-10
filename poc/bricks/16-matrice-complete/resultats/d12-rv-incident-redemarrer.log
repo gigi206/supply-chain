@@ -1,0 +1,10 @@
+# d12-rv-incident.sh redemarrer, 2026-12-10T18:31:28Z, HEAD 9460835f, script dbd402c39f618ca3
+## avant : VM running (booted) ; baux de sc-stockage : 0 ; nœud Ready=Unknown
+## redémarrage ACPI (virsh reboot --mode acpi), sans repli
+Domain 'sc-stockage' is being rebooted
+
+OK   B-2 bail DHCP de sc-stockage revenu, 24 s après le reboot
+OK   B-1 ssh de sc-stockage revenu, 24 s après le reboot (attendu : < 180 s)
+OK   B-2 nœud sc-stockage Ready=True, 11 s après le retour du ssh
+## après : VM running (booted) ; baux de sc-stockage : 1
+# fin 2026-12-10T18:32:03Z, code 0
