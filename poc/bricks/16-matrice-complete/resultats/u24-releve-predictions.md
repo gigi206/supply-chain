@@ -190,6 +190,30 @@ Il y a eu 8 requêtes sur les 24 de l'accord, toutes vers `snapshot.ubuntu.com`,
 
 **Gardés** : `~/.cache/supply-chain-poc/16/u24`, qui contient les index de `noble` et l'`InRelease` de `noble-security`, ainsi que `~/.cache/supply-chain-poc/16/j2/u24-gnupg`. Ils servent jusqu'au verrou de noble. Le fichier verbeux de crane a été vidé par `lecture`, après la reconnaissance de ses lignes de requête.
 
+## Reprise proposée (à sec, avant la question)
+
+L'accord du relevé ne nommait pas de reprise. Les précédents la demandent ou la nomment (« Relancer, 2 reprises », « reprises comprises »). Elle fait donc l'objet d'une question.
+
+- **Périmètre** : le même hôte, `snapshot.ubuntu.com`, et le même horodatage `T = 20261210T000000Z`, inchangé. Huit fichiers au plus :
+  1. l'`InRelease` de `noble-updates`, en premier : c'est cette requête qui teste l'hypothèse d'un incident passager ;
+  2. les deux index de `noble-updates` (`main`, `universe`) ;
+  3. les deux index de `noble-security`. Ils sont lus d'après l'`InRelease` gardé, qui est revérifié hors réseau avant (signature et sha256 `b5e9600a…`, lu dans le journal) ;
+  4. l'`InRelease` de `noble-backports`, puis ses deux index.
+- **Budget** : seize requêtes au plus, ce qui reste des vingt-quatre. Le compte est **cumulé** avec les huit déjà faites : `hotes.txt` n'est pas remis à zéro, et le total ne dépassera pas vingt-quatre.
+- **Arrêt** : la reprise s'arrête au premier 5xx, et tout ce qui suit reste non lu. Un 404 est un résultat ; un 5xx laisse la prédiction « non établie ».
+- **Corps des réponses autres que 200** : ils sont gardés dans le cache (`<fichier>.corps-<code>`), jamais dans git, et leur taille est notée.
+- **Journaux** : `u24-releve-reprise.log`, neuf. Avant de rejouer `lecture`, son journal actuel sera renommé `u24-releve-lecture-passage1.log`.
+- **Hors de la reprise** : aucune requête vers docker.io ; rien d'autre que ce qui est dit pour le relevé.
+- **Si un 5xx revient** : T devient suspect. Ce sera une autre question, avec un horodatage T' littéral écrit avant la lecture et postérieur au 20/11 (`created` de l'image). T' n'est pas choisi ici.
+
+**Prédictions de la reprise**
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| UR1 | L'`InRelease` de `noble-updates` est servi (200) : les 5xx étaient passagers | basse : aucune mesure locale ne départage |
+| UR2 | Si UR1 tient : U4, U6 et U5b se jugent comme prévu, et U8 devient établie (ligne 1 ou 2) | moyenne |
+| UR3 | Seize requêtes au plus, vingt-quatre au plus en cumul, toutes vers `snapshot.ubuntu.com` | haute |
+
 ## Relectures
 
 - Le conseiller a relu l'orientation avant l'écriture, puis le texte après `fac6f916`, puis le script après `b9a2e4e1` (les retouches de `1c42e3c1` n'ont pas été relues), puis les résultats après `f010be0a` (corrections d'U5, U5b, U11, U13 et de la poche de sécurité, non relues).
