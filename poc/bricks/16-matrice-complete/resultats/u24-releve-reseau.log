@@ -1,0 +1,54 @@
+# u24-releve.sh reseau, 2026-12-10T21:03:26Z, 1c42e3c1, script 6c3d96aae1e57734
+accord du propriétaire, recopié : « Lancer le relevé (Reco.) »
+## trousseau d'Ubuntu (copie de J2, dossier gpg neuf)
+OK   préfixe du sha256 du trousseau lu dans j2-predictions.md (ligne 34) : 16 caractères : 16
+OK   sha256 du trousseau de J2, préfixe (U3) : 80a36b0a6de2f69f
+OK   copie identique au trousseau de J2 : 80a36b0a6de2f69f49d2df75ef473ccde121e9e190b9ea01d20a4f63778d5c31
+OK   clé principale attendue lue dans j2-predictions.md (ligne 117) : 40 caractères : 40
+## noble, 20261210T000000Z
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble/InRelease : 200
+  Suite: noble;Version: 24.04;Codename: noble;Date: Thu, 25 Apr 2024 15:10:33 UTC;Components: main restricted universe multiverse
+  sha256 de l'InRelease : cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+  VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C 2024-04-25 clé principale F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   noble : signataires valides, clés principales (U3) : F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   noble : statuts autres que VALIDSIG : 0
+OK   noble : sha256 de l'InRelease égal à celui de J1 (U2) : cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble/main/binary-amd64/Packages.xz : 200
+OK   noble/main : sha256 de Packages.xz (InRelease, U6) : 2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451
+OK   noble/main : taille de Packages.xz (InRelease, U6) : 1401160
+  noble/main : 7165069 octets décompressés
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble/universe/binary-amd64/Packages.xz : 200
+OK   noble/universe : sha256 de Packages.xz (InRelease, U6) : ba9057fa1b91438cc8a1d26808d00c85389fe101d0c1496254df97236405599a
+OK   noble/universe : taille de Packages.xz (InRelease, U6) : 15037908
+  noble/universe : 73379142 octets décompressés
+## noble-updates, 20261210T000000Z
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-updates/InRelease : 502
+  corps de la réponse : 108 octets, vidé
+KO   noble-updates : InRelease servi : non (attendu oui)
+## noble-security, 20261210T000000Z
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-security/InRelease : 200
+  Suite: noble-security;Version: 24.04;Codename: noble;Date: Wed, 09 Dec 2026 22:03:56 UTC;Components: main restricted universe multiverse
+  sha256 de l'InRelease : b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+  VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C 2026-12-09 clé principale F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   noble-security : signataires valides, clés principales (U3) : F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   noble-security : statuts autres que VALIDSIG : 0
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-security/main/binary-amd64/Packages.xz : 502
+KO   noble-security/main : Packages.xz servi : non (attendu oui)
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-security/universe/binary-amd64/Packages.xz : 500
+KO   noble-security/universe : Packages.xz servi : non (attendu oui)
+VERDICT U5 : non tenue (servi, non conforme)
+## noble-backports, 20261210T000000Z
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-backports/InRelease : 500
+  corps de la réponse : 186 octets, vidé
+VERDICT U5b : non tenue : InRelease non servi (résultat, pas un échec)
+## Valid-Until (U7)
+  noble : 0
+  noble-security : 0
+VERDICT U7 : tenue
+## hôtes joints par curl (U1)
+        8 snapshot.ubuntu.com
+OK   hôtes joints par curl : snapshot.ubuntu.com seul : snapshot.ubuntu.com
+  requêtes : 8 (accord : vingt-quatre au plus) ; redirections non suivies : 0 ; lignes d'erreur de curl : 0
+OK   requêtes de curl : vingt-quatre au plus : oui
+## bilan : 18 cas, 3 écart(s) ; début 2026-12-10T21:03:26Z, fin 2026-12-10T21:03:45Z
+# code 1

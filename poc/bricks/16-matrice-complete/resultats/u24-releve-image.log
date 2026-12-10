@@ -1,0 +1,30 @@
+# u24-releve.sh image, 2026-12-10T21:03:58Z, 1c42e3c1, script 6c3d96aae1e57734
+accord du propriétaire, recopié : « Lancer le relevé (Reco.) »
+OK   digest du verdict lu dans j1-images.log : 71 caractères : 71
+## étiquette 24.04
+  digest servi : sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+  rc manifest : 0
+OK   manifeste de l'étiquette : sha256 égal au digest servi : sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+## index du verdict, par digest
+  rc manifest : 0
+  servi et intègre (sha256 du contenu égal au digest)
+  étiquette = verdict : oui
+VERDICT U14 : non tenue (servi par digest : oui ; étiquette égale au verdict : oui)
+## règle du digest
+  proposé : index du verdict
+  descripteur amd64 de l'index proposé (digest, created, revision) : sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486 2026-11-20T00:00:00Z 0816ddea57d8625393c41dbcb72a88bd8531c752
+OK   un seul descripteur linux/amd64 : 1
+OK   created antérieur ou égal à T (U15, indice) : oui
+## manifeste amd64 de l'index proposé, par digest
+  rc manifest : 0
+OK   manifeste amd64 : sha256 égal au digest du descripteur : sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+  couches nommées (non tirées) : 1
+VERDICT U15 : tenue
+## hôtes joints par crane (lignes de requête du mode verbeux seulement, U1)
+        4 auth.docker.io
+        8 index.docker.io
+OK   lignes de requête reconnues dans le mode verbeux : oui
+OK   hôtes joints par crane : auth.docker.io index.docker.io
+  fichier verbeux gardé jusqu'à la lecture du journal, puis vidé par l'étape lecture : 283 lignes
+## bilan : 7 cas, 0 écart(s) ; début 2026-12-10T21:03:58Z, fin 2026-12-10T21:04:01Z
+# code 0

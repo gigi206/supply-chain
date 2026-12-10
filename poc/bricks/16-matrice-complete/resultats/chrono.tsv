@@ -187,3 +187,6 @@
 16 Ubuntu 24.04 : prédictions du relevé	2026-12-10T20:52:54Z	début de l écriture (date -u) ; lecture locale seulement
 16 Ubuntu 24.04 : accord du relevé	2026-12-10T20:56:17Z	« Lancer le relevé (Reco.) », question à 20:56:13Z ; heures du journal de la session
 16 Ubuntu 24.04 : banc du relevé	2026-12-10T21:02:51Z	banc hors réseau (unshare -rn, doublures de curl et de crane), reseau puis image à 21:02:56Z
+16 Ubuntu 24.04 : relevé reseau	2026-12-10T21:03:26Z	fin 21:03:45Z, code 1 (5xx de snapshot.ubuntu.com sur noble-updates, noble-security, noble-backports ; noble lue)
+16 Ubuntu 24.04 : relevé image	2026-12-10T21:03:58Z	fin 21:04:01Z, code 0 (index 168a88cc proposé)
+16 Ubuntu 24.04 : relevé lecture	2026-12-10T21:04:06Z	fin 21:04:10Z, code 0

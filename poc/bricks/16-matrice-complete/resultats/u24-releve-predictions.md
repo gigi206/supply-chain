@@ -141,6 +141,52 @@ Cela fait **douze fichiers au plus**, avec **deux requêtes au plus par fichier*
   - **Non éprouvé** : le chemin nominal des `Packages.xz` (sha256, décompression, marque `integre`) et l'étape `lecture`. Ce sont les mêmes fonctions que `d12-releve.sh`, sauf le composant. `lecture` est hors réseau et rejouable.
   - **Hypothèse non mesurée** : le format des lignes de requête du mode verbeux de crane (`--> GET https://…`). S'il diffère, `image` rend un KO de forme, et le fichier verbeux est gardé pour le diagnostic.
 
+## Résultats du 10/12/2026 (relevé fait en partie)
+
+Les étapes ont été lancées après le commit `1c42e3c1`, toutes avec le même script `6c3d96aa` :
+
+| Étape | Journal | Heures (UTC) | Code |
+|---|---|---|---|
+| `reseau` | [`u24-releve-reseau.log`](u24-releve-reseau.log) | 21:03:26Z à 21:03:45Z | 1 |
+| `image` | [`u24-releve-image.log`](u24-releve-image.log) | 21:03:58Z à 21:04:01Z | 0 |
+| `lecture` | [`u24-releve-lecture.log`](u24-releve-lecture.log) | 21:04:06Z à 21:04:10Z | 0 |
+
+**Erreurs serveur de `snapshot.ubuntu.com`.** Ce ne sont pas des écarts de contenu : aucun fichier servi n'a été refusé. Trois écarts sont comptés, tous dus à des fichiers non servis :
+
+- `noble-updates` : l'`InRelease` répond 502. La poche n'est pas lue.
+- `noble-security` : l'`InRelease` est servi (200), signé par `…871920D1991BC93C`, avec une `Date` du 09/12/2026 à 22:03:56Z. Mais ses `Packages.xz` répondent 502 (`main`) et 500 (`universe`).
+- `noble-backports` : l'`InRelease` répond 500.
+
+Il y a eu 8 requêtes sur les 24 de l'accord, toutes vers `snapshot.ubuntu.com`, sans aucune redirection. La cause des 5xx n'est pas établie : un incident passager, une charge du service ou un horodatage trop récent sont possibles, mais rien ne permet de trancher. Les 16 requêtes qui restent dans l'accord n'ont pas été dépensées. Le script refuse de relancer `reseau` sur un dossier existant ; une reprise demande une décision.
+
+| N° | Résultat |
+|---|---|
+| U1 | **Tenue**. curl n'a joint que `snapshot.ubuntu.com` (8 requêtes). Les lignes de requête de crane ne nomment que `auth.docker.io` (4) et `index.docker.io` (8). Aucune erreur de curl. |
+| U2 | **Tenue**. L'`InRelease` de `noble` à T a le sha256 de J1, `cdb2f31d…`. |
+| U3 | **Tenue** sur les deux `InRelease` servis (`noble`, `noble-security`) : un `VALIDSIG` par `F6ECB376…871920D1991BC93C` chacun. Le trousseau égale le préfixe de J2. |
+| U4 | **Non établie** : l'`InRelease` de `noble-updates` n'a pas été servi (502). |
+| U5 | **Non tenue** : l'`InRelease` est servi et signé, mais les index ne le sont pas (502 et 500). |
+| U5b | **Non tenue** : l'`InRelease` n'est pas servi (500). |
+| U6 | **Tenue** pour les deux `Packages.xz` de `noble` (`main` : 1 401 160 octets ; `universe` : 15 037 908), sha256 et tailles égaux à l'`InRelease`. Une fois décompressés : 7 165 069 et 73 379 142 octets. |
+| U7 | **Tenue** : aucun `Valid-Until` dans les deux `InRelease` lus. |
+| U8 | **Non établie** : seule la poche `noble` a été lue. Sur `noble` seule, on est en **ligne 1** : `golang-go` dépend de `golang-1.22-go` 1.22.2-2, et `universe` porte `golang-1.21-go` 1.21.9-1. |
+| U9 | **Tenue** : `nodejs` 18.19.1+dfsg-6ubuntu5, dans **`universe`**. |
+| U10 | **Tenue** : `debhelper` 13.14.1ubuntu5. |
+| U11 | **Tenue** : les cinq noms sont présents. **mmdebstrap 1.4.3-6** (`universe`), contre 1.5.7 dans la VM de rejeu ; sbuild et libsbuild-perl 0.85.7 ; uidmap 1:4.13+dfsg1-4ubuntu3 ; iproute2 6.1.0-1ubuntu6. |
+| U12 | Relevé : apt 2.7.14build2, dpkg 1.22.6ubuntu6 (poche `noble`). |
+| U13 | **Tenue** : 13 des 141 noms de `chroot-bookworm.txt` sont absents de noble. Ce sont des bibliothèques versionnées, plus `usrmerge`. |
+| U14 | **Non tenue** : l'index `168a88cc…` est encore servi par digest, et intègre. Mais l'étiquette `24.04` sert **le même** index, et non un autre. |
+| U15 | **Tenue** : l'index proposé est `sha256:168a88cc…`. Son manifeste amd64 est `sha256:b7521181…` (sha256 vérifié, 1 couche nommée, non tirée), avec `created` le 2026-11-20 et la révision `0816ddea…`. |
+
+**Ce qui est établi pour le dessin**, à partir de la poche `noble` seulement :
+
+- **nodejs est dans `universe`.** Le filtre `pool/main|pool/updates/main` de `prefetch-deb` devra s'ouvrir à `universe`, et le miroir du chroot devra porter ce composant. C'est une forme de tâche neuve.
+- **Avec mmdebstrap 1.4.3 dans noble** contre 1.5.7 dans la VM, la plateforme (sous A) et le domaine auraient deux versions amont différentes. Le point ouvert de l'égalité de couche est donc **confirmé** sur les versions. Son effet sur la couche n'est pas mesuré.
+- **Go de la release** : 1.22.2, sous la 1.24 qu'exige `go.mod`. Ce qu'apportent `noble-updates`, `noble-security` et `noble-backports` reste **non lu**.
+- **Index à épingler** : `168a88cc…`, encore servi le 10/12. Le tirage reste sous un accord à part.
+
+**Gardés** : `~/.cache/supply-chain-poc/16/u24`, qui contient les index de `noble` et l'`InRelease` de `noble-security`, ainsi que `~/.cache/supply-chain-poc/16/j2/u24-gnupg`. Ils servent jusqu'au verrou de noble. Le fichier verbeux de crane a été vidé par `lecture`, après la reconnaissance de ses lignes de requête.
+
 ## Relectures
 
 - Le conseiller a relu l'orientation avant l'écriture, puis le texte après `fac6f916`.
