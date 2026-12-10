@@ -1,0 +1,68 @@
+# rejeu-d12.sh vsa_essai, 2026-12-10T18:34:26Z, HEAD dd08b105, script 337b46ff9fb4a623
+4065ef8b69c50ef3506c8351d37a961449ca7d2cf2ff672fab05743a85918bd1  politique-replay-deb.md
+51246e9d2b71421661f34b8618d1ef0adfc1e5405eea5cd37b66300ce80e2e23  vsa_deb.py
+51246e9d2b71421661f34b8618d1ef0adfc1e5405eea5cd37b66300ce80e2e23  vsa_deb.py
+4065ef8b69c50ef3506c8351d37a961449ca7d2cf2ff672fab05743a85918bd1  politique-replay-deb.md
+## vsa_deb.py (dans la VM, unshare -rn), sur le résultat de la répétition
+## vérification des entrées (~/d12rv/r3/verifie.txt)
+OK   verifier_deb.py sans KO : ko=0
+## résultat de la reconstruction (~/d12rv/r4/resultat.txt)
+OK   verdict de rebuild_deb.sh : PASSED
+OK   manifeste reconstruit : sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   sortie de rebuild_deb.sh : code 0
+KO   lien coupé au départ (porteuse à 0) : {'porteuse_enp1s0': '1'}
+KO   lien toujours coupé à la fin : enp1s0=1 
+## provenance : bundle horodaté de l'invocation, revérifié ici
+OK   racine de confiance de la TSA construite ici
+OK   bundles de l'invocation aab5cf5e-24dc-4131-8e31-01961e5b4284 parmi 2 : ['bundle-c9a36701188d3087']
+OK   signature de Chains et jeton de la TSA du bundle (cosign verify-blob-attestation)
+OK   énoncé identique à la provenance vérifiée par verifier_deb.py
+## politique, sections 1 et 3 (niveaux et délai)
+OK   _type et predicateType
+OK   builder.id
+OK   buildType
+OK   sujet de la provenance
+OK   timeVerified 2026-12-10T18:34:15Z au moins 24 h après finishedOn 2026-12-08T09:57:06Z
+{
+ "verifier": {
+  "id": "https://supply-chain.example/verifiers/replay-poc-administrateur-unique@v1",
+  "version": {
+   "sbuild": "0.89.3+deb13u4",
+   "mmdebstrap": "1.5.7-1+deb13u1",
+   "dpkg-dev": "1.22.22",
+   "go": "go1.26.10",
+   "verifier_deb.py": "9f0d2fb4d48a16797534829a7b8dfce86ee7663e595547fab211bba0c9529020",
+   "rebuild_deb.sh": "c7804564384c3e5d90957aed3c072399f857c01256929debd207d631d515d165",
+   "vsa_deb.py": "51246e9d2b71421661f34b8618d1ef0adfc1e5405eea5cd37b66300ce80e2e23"
+  }
+ },
+ "timeVerified": "2026-12-10T18:34:15Z",
+ "resourceUri": "oci://sc-stockage.poc.test:5000/builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a",
+ "policy": {
+  "uri": "essai-non-figee",
+  "digest": {
+   "sha256": "4065ef8b69c50ef3506c8351d37a961449ca7d2cf2ff672fab05743a85918bd1"
+  }
+ },
+ "inputAttestations": [
+  {
+   "uri": "oci://sc-stockage.poc.test:5000/horodatage/bundles@sha256:22763551658d19e71d81f4dd52952a118d704691c7ec3bd8eabd03f53f6cd33a",
+   "digest": {
+    "sha256": "22763551658d19e71d81f4dd52952a118d704691c7ec3bd8eabd03f53f6cd33a"
+   }
+  }
+ ],
+ "verificationResult": "PASSED",
+ "verifiedLevels": [
+  "POC_REPLAY_BIT_IDENTIQUE"
+ ],
+ "slsaVersion": "1.2"
+}
+REFUS : 2 condition(s) manquante(s), aucun énoncé écrit
+code 1
+aucun énoncé
+présent, non lu : /home/replay/vsa/cosign.key
+présent, non lu : /home/replay/vsa/cosign.pub
+présent, non lu : /home/replay/vsa/mot-de-passe
+bilan : refus attendu (2 KO : lien établi au départ et à la fin ; délai tenu ; go1.26.10), énoncé construit mais non écrit, clé présente
+# fin 2026-12-10T18:34:27Z, code 0

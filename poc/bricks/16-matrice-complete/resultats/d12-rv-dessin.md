@@ -550,6 +550,26 @@ Modèle : le précédent du 03/12 (brique 17), [`sc-stockage-diagnostic.log`](..
 
 **Reprise de RV** : `transporter` repart sous l'accord de l'envoi 3, avec un journal neuf.
 
+## Envoi 3, fait le 10/12/2026 (après l'incident)
+
+Fait sous l'accord « Lancer l'envoi 3 (Reco.) » (17:25:11Z), une fois `sc-stockage` rétablie.
+
+| Étape | Journal | Heures | Résultat |
+|---|---|---|---|
+| `transporter` (passage 2) | [`d12-rv-transporter.log`](d12-rv-transporter.log) | 18:32:38Z à 18:32:43Z, code 0 | **RV-19 tenue** : 7 entrées, 2 bundles horodatés, manifeste seul de `sbuild-debian12@5b257f00`, 341 Mo dans `~/d12rv/r3`, dossier de l'hôte effacé |
+| `verifier` | [`d12-rv-verifier.log`](d12-rv-verifier.log) | 18:32Z à 18:32:59Z, code 0 | **RV-20 tenue** : 45 OK, 0 KO ; 2 bundles vérifiés sur 2 (Chains, TSA) ; provenance `aab5cf5e`, `finishedOn` 2026-12-08T09:57:06Z ; entrées égales ; lignes clés tenues ; go1.26.10 ; couche du chroot du domaine égale à `1690067a` |
+| `repetition` | [`d12-rv-repetition.log`](d12-rv-repetition.log) | 18:33:05Z à 18:34:15Z, code 0 | **RV-21 tenue** : entrées et chroot `a63a4833` revérifiés ; verrou de 167 paquets ; sbuild 66 s sans aucune requête apt ; deb `a572a077` (2 049 112 octets) ; **manifeste reconstruit `ca044da7` = sujet** ; `PASSED` (lien établi, non comptée) |
+| `vsa_essai` | [`d12-rv-vsa_essai.log`](d12-rv-vsa_essai.log) | jusqu'à 18:34:27Z, code 0 | **RV-22 tenue** : refus sur exactement 2 KO (lien établi au départ et à la fin) ; délai tenu ; go1.26.10 ; `verificationResult` PASSED dans l'énoncé construit, non écrit ; 3 fichiers de clé présents. **Rien n'est signé** |
+
+**RV-24 tenue** : aucune écriture hors de l'hôte, de `/home/replay/d12rv` et de `/var/tmp/d12rv-r4`. **RV-23** : la place libre de la VM n'a pas été relevée dans cet envoi (non mesurée).
+
+**Lecture** : dans le domaine de rejeu, le deb bookworm se reconstruit au bit près, hors pod, à partir d'entrées vérifiées. Il reste trois envois :
+- l'envoi 4, `rebuild` lien coupé, la seule reconstruction comptée pour la VSA ;
+- l'envoi 5, une poussée git qui fige la politique, à corriger d'abord ;
+- l'envoi 6, signature et poussée de la VSA.
+
+**Laissé dans la VM** : `~/d12rv/r3`, `r4`, `r5` et `/var/tmp/d12rv-r4`. La VM reste démarrée.
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
