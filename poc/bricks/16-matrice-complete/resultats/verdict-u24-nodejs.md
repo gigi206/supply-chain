@@ -49,6 +49,8 @@ L'absence de correction dans l'archive **n'est pas un cas « Risqué »** : c'es
 
 Cette liste diffère de celle annoncée après SA (sans entrée, Risqué, retrait de la cible, Node amont) : le retrait et Node amont passent au second envoi, puisqu'ils ne sont des sorties que si la réponse est « Risqué » ; « À surveiller » s'ajoute, comme exception possible.
 
+**Statut** : répondue, « Risqué (Reco.) », verbatim, réponse reçue à 2026-12-10T22:40:47Z (question posée à 22:40:43Z) ; inscrit au doc 04 en additif à la ligne 155 à 2026-12-10T22:41:10Z. La cible Ubuntu 24.04 est **suspendue** jusqu'au second envoi.
+
 **Second envoi** (seulement si « Risqué ») : la sortie, retirer la cible Ubuntu 24.04 ou évaluer Node amont. Elle n'est pas posée dans le même envoi, puisque sa recommandation dépend de ce verdict. D'ici là, docs/03 (ligne 41) et le README de la 16 disent la cible **suspendue**. Le second envoi rappellera que `universe` reste requis par mmdebstrap, donnera le cumul lu dans le chrono face aux 8 pw (règle des 2×), et sa recommandation sera relue par le conseiller.
 
 **Inscription prévue**, en **additif**, sans ligne insérée (règle consignée le 07/12), avec la date et l'heure de la réponse :
