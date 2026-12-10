@@ -1,0 +1,133 @@
+# d12-rv-envoi2.sh chroot, 2026-12-10T16:32:30Z, HEAD f84a65a1, script ffb3ffb4a52b7613
+attendus : chroot sans Go 233a2b4f (439498240 octets) ; liste 141 lignes, sha256 66cb6aec ; sde 1789199741
+instantanés : http://snapshot.debian.org/archive/debian/20261105T000000Z ; http://snapshot.debian.org/archive/debian-security/20261207T000000Z
+OK   liste copiée dans la VM, sha256 égal
+modes : /home/replay 700 replay;/home/replay/d12rv 755 replay;/var/tmp 1777 root;/var/tmp/d12rv-mm 755 root
+## C0 : mmdebstrap
+mmdebstrap 1.5.7 ; apt 3.0.4 (amd64) ; tar (GNU tar) 1.35 ; SOURCE_DATE_EPOCH=1789199741 ; disque libre : 11204M
+sources : deb [check-valid-until=no signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://snapshot.debian.org/archive/debian/20261105T000000Z bookworm main | deb [check-valid-until=no signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://snapshot.debian.org/archive/debian-security/20261207T000000Z bookworm-security main
+mmdebstrap : code 0 en 60 s ; journal de mmdebstrap (89 lignes) :
+  I: chroot architecture amd64 is equal to the host's architecture
+  I: finding correct signed-by value...
+  I: using /var/tmp/d12rv-mm/mmdebstrap.QEw1_sYOD5 as tempdir
+  I: running apt-get update...
+  I: downloading packages with apt...
+  I: extracting archives...
+  I: installing essential packages...
+  I: installing remaining packages inside the chroot...
+  I: running --customize-hook in shell: sh -c 'for f in "$1"/var/cache/apt/archives/*.deb; do echo "deb-cache ${f##*/} $(sha256sum < "$f" | cut -c1-64)"; done' exec /var/tmp/d12rv-mm/mmdebstrap.QEw1_sYOD5
+  deb-cache adduser_3.134_all.deb c24fe4eb8e60d8632d72ed104cce7c92cff200847c897dc8ba764b6c47b519e0
+  deb-cache apt_2.6.2_amd64.deb 796fc7fe18866f5b1fb27a115d7339e549d71b7ddbc15b8d6fc4226c243e96d1
+  deb-cache binutils-common_2.40-2_amd64.deb ab314134f43a0891a48f69a9bc33d825da748fa5e0ba2bebb7a5c491b026f1a0
+  deb-cache binutils-x86-64-linux-gnu_2.40-2_amd64.deb 2d7ea8a570d768224d7f2424abbe6f373d2154865a1fa7f56c80d43ecf492521
+  deb-cache binutils_2.40-2_amd64.deb 83c3e20b53e1fbd84d764c3ba27d26a0376e361ae5d7fb37120196934dd87424
+  deb-cache build-essential_12.9_amd64.deb bbfd38de41898a06326f2a6ce4cc43e8e399f5566381231065b01d70499d5ba5
+  deb-cache bzip2_1.0.8-5+b1_amd64.deb 438871b3f5c5c7a357a9840951dab9dab8db7eb1ff760a563226fafa111b99e5
+  deb-cache cpp-12_12.2.0-14+deb12u1_amd64.deb fedbb98e877adde83c983c6071537ea25ac52b277ac6e4637d85025949ca1454
+  deb-cache cpp_4%3a12.2.0-3_amd64.deb a63db920f7aa1857a57beab185423deffb6111fa09437a99bbb4ef724fb7ba78
+  deb-cache debian-archive-keyring_2023.3+deb12u2_all.deb f699e2f88dca05212f2a452b58475f2993cb6993dfbafb1d0205a3291eb8b4b8
+  deb-cache dpkg-dev_1.21.23_all.deb 43547075395dbe9290e6a5f34e9ba93aa5dcf7dfc5698c3d30cc3c85e5f7e3de
+  deb-cache g++-12_12.2.0-14+deb12u1_amd64.deb 68b182badae4ace7d472f1393c559d3532a95a2d70817498b10bb481d2627251
+  deb-cache g++_4%3a12.2.0-3_amd64.deb 26c451a660728cf7c15548a281e17eef2f36fab28499371e83fc2d3accb499d7
+  deb-cache gcc-12_12.2.0-14+deb12u1_amd64.deb b46f33cc2ec245e435e043807038cecf4b201ef004800e9dfc1455240360e49d
+  deb-cache gcc_4%3a12.2.0-3_amd64.deb bb63b0fb2797e2a3a294dab8a02614930c557ec1f4ea96637c244b8b5f87e630
+  deb-cache gpgv_2.2.40-1.1+deb12u2_amd64.deb 2966dc0a0b89caa65c3b4a386fa4ed0b6ca2239cd51ec40e6920507aedcdb14a
+  deb-cache libapt-pkg6.0_2.6.2_amd64.deb 023a7017b75295fc7037c7a4352847f9516a36a82cc5e1650d6832d238860913
+  deb-cache libasan8_12.2.0-14+deb12u1_amd64.deb e7ac5d797d7d438a130674a8e463530f06aa02ecf919ca054d75eaa2f7849ec7
+  deb-cache libatomic1_12.2.0-14+deb12u1_amd64.deb fbd4e154a6b444229ea002cc209df099209c0adc09102e5fd21239a3d2b55e2d
+  deb-cache libbinutils_2.40-2_amd64.deb fcf55b99e5f8a78f3c8ce9b6957f1024f394cf20c196b100d308a57e43547710
+  deb-cache libc-dev-bin_2.36-9+deb12u14_amd64.deb f61d923b703401023bec2ac3d9d1c9ad7341930fbe11736f7f5ef64b489d03c4
+  deb-cache libc6-dev_2.36-9+deb12u14_amd64.deb 0218fc2befcd784c1b0c6292c0a137ce89fad054efaa579ad083bee0f2c01aae
+  deb-cache libcc1-0_12.2.0-14+deb12u1_amd64.deb 4ee6009633003f47de98333ea7f7d8835ec563ae2ac4f30251dbfee04d75d46b
+  deb-cache libcom-err2_1.47.0-2+b2_amd64.deb a2bac7015e78fbc0c504df3e441f3a22292f1d2d77f9ccda760057f3690e22f2
+  deb-cache libcrypt-dev_1%3a4.4.33-2_amd64.deb 81ccd29130f75a9e3adabc80e61921abff42f76761e1f792fa2d1bb69af7f52f
+  deb-cache libctf-nobfd0_2.40-2_amd64.deb ef1dfcf22de41ea90ebd3d505447ccccd999e96b85aa777a1d7d981dc3b347aa
+  deb-cache libctf0_2.40-2_amd64.deb 3fb7b6f326be3fae4a87a3d33b9269bd06c1e4346a24bd737f265067e3b7427f
+  deb-cache libdpkg-perl_1.21.23_all.deb 3f817fd9266ce2638c64b5df77da11f98f5df4f3301e1c04140be16790f72112
+  deb-cache libffi8_3.4.4-1_amd64.deb 6d9f6c25c30efccce6d4bceaa48ea86c329a3432abb360a141f76ac223a4c34a
+  deb-cache libgcc-12-dev_12.2.0-14+deb12u1_amd64.deb d720259380a84f2ffc6fe516eff5cbe9c8a005138e8d6a5748747ba4b3404a82
+  deb-cache libgnutls30_3.7.9-2+deb12u7_amd64.deb 30abec8c824feb1d2d7e9000a34083cccd19d139625e1b21547e3ac53b922f8e
+  deb-cache libgomp1_12.2.0-14+deb12u1_amd64.deb 48fec46bda7f5b1638b9e959889bfbc20491247d402d120bb152687eb48143d7
+  deb-cache libgprofng0_2.40-2_amd64.deb a3c4092d84f19d13caf90f3c96eec53db8819f0e3a5247434944d71ed75fa53d
+  deb-cache libgssapi-krb5-2_1.20.1-2+deb12u5_amd64.deb d8b87aea91b956b416c01a28c44ff6228315ae3b73de40acddac3dc5043607d2
+  deb-cache libhogweed6_3.8.1-2_amd64.deb ed8185c28b2cb519744a5a462dcd720d3b332c9b88a1d0002eac06dc8550cb94
+  deb-cache libidn2-0_2.3.3-1+b1_amd64.deb d50716d5824083d667427817d506b45d3f59dc77e1ca52de000f3f62d4918afa
+  deb-cache libisl23_0.25-1.1_amd64.deb ebff0b2f8b220c74224197523019366e97ee4770d464bebc48e4865114e4da0e
+  deb-cache libitm1_12.2.0-14+deb12u1_amd64.deb 0ed5b35dfd1346cccbf065408ec789db6c44c1d0a16ae84533411dea09632979
+  deb-cache libjansson4_2.14-2_amd64.deb 3fc9742f9f1a37bcb9931df6074b4d1483419ef832ad5349f47323e75fc27864
+  deb-cache libk5crypto3_1.20.1-2+deb12u5_amd64.deb 7b6e47d15c5c9cdcd456137533d8308aeba608a54cec73b28bd59bfc4b54cf06
+  deb-cache libkeyutils1_1.6.3-2_amd64.deb cfac89e6a7a54ff3c6a4f843310e25efeddaa771baeae470bd98bd588c373563
+  deb-cache libkrb5-3_1.20.1-2+deb12u5_amd64.deb c90801be09701af221b54dd502a59cb378b7284ff31e480738baca317d2f7653
+  deb-cache libkrb5support0_1.20.1-2+deb12u5_amd64.deb 8b9c05f2d8d461a10d657b118f572af5bf8fd6c8f93dcef81e852c5ab0f428ab
+  deb-cache liblsan0_12.2.0-14+deb12u1_amd64.deb d234ab339c0ba31a4fb44e2334cf5a8d15b87f2c2f9e74fadfaa877f92dcf22a
+  deb-cache libmpc3_1.3.1-1_amd64.deb d7f79544790e44f9b0c8cb9034a18c58d37f8702a15f32539050718679e52f80
+  deb-cache libmpfr6_4.2.0-1_amd64.deb 37b7a2b4e78890b6a074777f27b96c84f58e81558ba08410c2b6c0ca4a4ad77b
+  deb-cache libnettle8_3.8.1-2_amd64.deb 45922e6e289ffd92f0f92d2bb9159e84236ff202d552a461bf10e5335b3f0261
+  deb-cache libnsl-dev_1.3.0-2_amd64.deb bb81a188c119cd7fdebae723cbc95887b6c549b2fe4fb7e268a9c8846444da99
+  deb-cache libnsl2_1.3.0-2_amd64.deb c0d83437fdb016cb289436f49f28a36be44b3e8f1f2498c7e3a095f709c0d6f8
+  deb-cache libp11-kit0_0.24.1-2_amd64.deb 251330faddbf013f060fcdb41f4b0c037c8a6e89ba7c09b04bfcc4e3f0807b22
+  deb-cache libquadmath0_12.2.0-14+deb12u1_amd64.deb 3f0c9a4c730da2fdab001cae596625438598fd2996d29d888feeb4c1cdc9011f
+  deb-cache libseccomp2_2.5.4-1+deb12u1_amd64.deb 108fe67957ca7cf9ba51d801118a1b37d404bea7b6e365025cd00779e9eca38d
+  deb-cache libsemanage-common_3.4-1_all.deb 835f806c21ae25e39053bd3057051640341b0cf08e1db9746fd82e370d82fa30
+  deb-cache libsemanage2_3.4-1+b5_amd64.deb fd36d0972866adde5a52269a309fcecd76a8e45e557dd0ecd33aa221cabc2a8c
+  deb-cache libsepol2_3.4-2.1_amd64.deb b998946bb9818a97b387a962826caae33bc7fdcb6d706b2782c0470510be6b48
+  deb-cache libssl3_3.0.22-1~deb12u2_amd64.deb cb4784740daa9b3b0eaea2b444bbefa686794afbbf3d678d238c1fd9875f2efd
+  deb-cache libstdc++-12-dev_12.2.0-14+deb12u1_amd64.deb d28def6c23630432b57cb38a4c2fd67a79d4e0484027386ca6e8d6005c3d7a73
+  deb-cache libstdc++6_12.2.0-14+deb12u1_amd64.deb 5cd3171216d4ab0fc911cfe9c35509bf2dd8f47761c43b7f6a4296701551a24d
+  deb-cache libtasn1-6_4.19.0-2+deb12u1_amd64.deb 2c27c613b69be248d09432839ea3d3382f6ee27fabaa65987aa2d884cd00afda
+  deb-cache libtirpc-common_1.3.3+ds-1_all.deb 3e3ef129b4bf61513144236e15e1b4ec57fa5ae3dc8a72137abdbefb7a63af85
+  deb-cache libtirpc-dev_1.3.3+ds-1_amd64.deb 03326473eed54ffa27efae19aa5d6aeb402930968f869f318445513093691d55
+  deb-cache libtirpc3_1.3.3+ds-1_amd64.deb 2a46d5a5e9486da11ffeff5740931740d6deae4f92cd6098df060dc5dff1e1c7
+  deb-cache libtsan2_12.2.0-14+deb12u1_amd64.deb 06906663d644a75a1a836382ecd80b61461129c06f02935ce408b25809f6c958
+  deb-cache libubsan1_12.2.0-14+deb12u1_amd64.deb 744f52adf00ffd45d44806b1c7e802a36bd27e479c9bc8457128fde357faa530
+  deb-cache libunistring2_1.0-2_amd64.deb d466bbfe011d764d793c1d9d777cad9c7cf65b938e11598f27408171ad95a951
+  deb-cache libxxhash0_0.8.1-1_amd64.deb 6c19a5d18c8350744581fbd25d5d29e2b7101053e25aafa4e1ffcc2b505b2f1c
+  deb-cache linux-libc-dev_6.1.192-3_amd64.deb 1b699a9cf27fd36f295b8f7615b73cea8d2d11d43c275c2aca1f4a7a7d14c4ea
+  deb-cache make_4.3-4.1_amd64.deb a1a83af8cbd854af887b72ad196b1f4af58387815e21ced1000253a116a46e2a
+  deb-cache passwd_1%3a4.13+dfsg1-1+deb12u2_amd64.deb fb787363372903e03627e53fd483e51dfb6861047a1e02c7d5a5f27d66546d08
+  deb-cache patch_2.7.6-7+deb12u1_amd64.deb 5b2c69742e3c51ca724d8b499e4d9f80362106162d7ea0dffe8f3641a7879fb7
+  deb-cache rpcsvc-proto_1.4.3-1_amd64.deb 32ac0692694f8a34cc90c895f4fc739680fb2ef0e2d4870a68833682bf1c81a3
+  deb-cache xz-utils_5.4.1-1+deb12u2_amd64.deb f99fc3fe4b4e5baecf5fd8b53853a82e1e71cb5ec187b36b0ddcf227a8961c8f
+  I: running --customize-hook in shell: sh -c 'echo sbuild > "$1/etc/hostname"' exec /var/tmp/d12rv-mm/mmdebstrap.QEw1_sYOD5
+  I: running --customize-hook in shell: sh -c ': > "$1/etc/resolv.conf"' exec /var/tmp/d12rv-mm/mmdebstrap.QEw1_sYOD5
+  I: running --customize-hook in shell: sh -c 'printf '%s\n' 'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261105T000000Z bookworm main' 'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261207T000000Z bookworm-security main' > "$1/etc/apt/sources.list"' exec /var/tmp/d12rv-mm/mmdebstrap.QEw1_sYOD5
+  I: cleaning package lists and apt cache...
+  I: creating tarball...
+  I: done
+  I: removing tempdir /var/tmp/d12rv-mm/mmdebstrap.QEw1_sYOD5...
+  I: success in 60.5781 seconds
+hôtes des URL journalisées par mmdebstrap (relevé ; requêtes non comptées) :
+        2 http://snapshot.debian.org
+## C1 : .deb du cache, comparés à la liste par sha256
+OK   72 .deb au cache, tous dans la liste (nombre relevé, sans critère)
+## C2 : archive comparée au chroot de la plateforme
+chroot : 439498240 octets, sha256 233a2b4fd76418958136c5570f2256cc710c7b4ae1fcf8da7c615eeb750fc109
+OK   identique au chroot de la plateforme
+diagnostic : umask 0022 ; etc/apt/sources.list du chroot bâti :
+  deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20261105T000000Z bookworm main
+  deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20261207T000000Z bookworm-security main
+listes gardées pour un diagnostic : noms 11603 entrées (sha256 509d93d003efedf8…), détail sha256 c78d1acf91f1d542…
+## C3 : paquets installés, comparés à la liste (contrôle T-12 de d12-t.sh)
+OK   141 paquets installés, égaux à la liste
+## C4 : témoin négatif (trousseau des clés retirées)
+trousseau du témoin : /usr/share/keyrings/debian-archive-removed-keys.gpg
+mmdebstrap du témoin : code 25 ; fin de son journal :
+  I: finding correct signed-by value...
+  I: using /var/tmp/d12rv-mm/mmdebstrap.8jozgFwpwH as tempdir
+  I: running apt-get update...
+  Get:1 http://snapshot.debian.org/archive/debian/20261105T000000Z bookworm InRelease [151 kB]
+  Err:1 http://snapshot.debian.org/archive/debian/20261105T000000Z bookworm InRelease
+    Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key 4CB50190207B4758A3F73A796ED0E7B82643E131, which is needed to verify signature. Missing key B8E5F13176D2A7A75220028078DBA3BC47EF2265, which is needed to verify signature. Missing key 4D64FEC119C2029067D6E791F8D2585B8783D481, which is needed to verify signature.
+  Reading package lists...
+  W: OpenPGP signature verification failed: http://snapshot.debian.org/archive/debian/20261105T000000Z bookworm InRelease: Sub-process /usr/bin/sqv returned an error code (1), error message is: Missing key 4CB50190207B4758A3F73A796ED0E7B82643E131, which is needed to verify signature. Missing key B8E5F13176D2A7A75220028078DBA3BC47EF2265, which is needed to verify signature. Missing key 4D64FEC119C2029067D6E791F8D2585B8783D481, which is needed to verify signature.
+  E: The repository 'http://snapshot.debian.org/archive/debian/20261105T000000Z bookworm InRelease' is not signed.
+  E: apt-get update --error-on=any -oAPT::Status-Fd=<$fd> -oDpkg::Use-Pty=false failed: process exited with 100 and error in console output
+  W: hooklistener errored out: E: received eof on socket
+  
+  I: main() received signal PIPE: waiting for setup...
+  I: removing tempdir /var/tmp/d12rv-mm/mmdebstrap.8jozgFwpwH...
+  E: mmdebstrap failed to run
+OK   témoin refusé, sur la signature
+gardés dans la VM : bookworm-amd64.tar detail.txt installes.txt liste-triplets.txt liste.txt mm-chroot.log mm-temoin.log noms.txt status ; disque libre : 10784M
+bilan : tout OK
+# fin 2026-12-10T16:33:43Z, code 0
