@@ -185,3 +185,5 @@
 16 Ubuntu 24.04 : réponse du propriétaire (amorce)	2026-12-10T20:45:46Z	« Garder ubuntu:24.04 (A) », question à 20:45:07Z ; heures du journal de la session, tronquées à la seconde
 16 Ubuntu 24.04 : « continue »	2026-12-10T20:49:41Z	heure du message dans le journal de la session, tronquée à la seconde
 16 Ubuntu 24.04 : prédictions du relevé	2026-12-10T20:52:54Z	début de l écriture (date -u) ; lecture locale seulement
+16 Ubuntu 24.04 : accord du relevé	2026-12-10T20:56:17Z	« Lancer le relevé (Reco.) », question à 20:56:13Z ; heures du journal de la session
+16 Ubuntu 24.04 : banc du relevé	2026-12-10T21:02:51Z	banc hors réseau (unshare -rn, doublures de curl et de crane), reseau puis image à 21:02:56Z

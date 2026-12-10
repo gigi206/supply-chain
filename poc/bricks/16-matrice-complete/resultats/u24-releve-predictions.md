@@ -116,6 +116,31 @@ Cela fait **douze fichiers au plus**, avec **deux requêtes au plus par fichier*
 - Le relevé ne dit rien de l'égalité de couche. Il donne seulement les versions d'outils que le dessin comparera.
 - La taille décompressée totale est **extrapolée** à partir des tailles du 05/11, sans `noble-security` ni `noble-backports`. La taille réelle sera notée.
 
+## Accord du propriétaire, script et banc
+
+- **Accord** : « Lancer le relevé (Reco.) », verbatim. Question posée à 2026-12-10T20:56:13Z, réponse à 20:56:17Z (journal de la session). L'autre choix proposé était « Index seuls ».
+- **Script** : [`u24-releve.sh`](../u24-releve.sh), écrit après l'accord (`b9a2e4e1`). Il se découpe en quatre étapes, `cles`, `reseau`, `image` et `lecture`, et une garde `ACCORD` protège les deux étapes qui font des requêtes.
+- **Retouches après la relecture du conseiller** (après `b9a2e4e1`) :
+  - U4 devient un verdict et n'arrête plus la poche ;
+  - `timeout 60` sur crane ;
+  - U8 est dite « non établie » s'il manque une poche ;
+  - le corps d'une réponse non servie est vidé ;
+  - le fichier verbeux de crane n'est vidé que si des lignes de requête y ont été reconnues.
+- **Banc hors réseau**, dans la scratchpad, sous `unshare -rn`. Aucun journal n'est archivé, et le dossier est effacé après le banc.
+  - **`cles`** : 9 cas, 0 écart. Le trousseau égale le préfixe de J2. On obtient un `VALIDSIG` par `…871920D1991BC93C` sur les `InRelease` de J1 et de J2, et un `BADSIG` sur la copie altérée.
+  - **`reseau`**, avec une doublure de curl qui sert l'`InRelease` de J1 pour `noble`, celui de J2 pour `noble-updates`, et un 404 pour le reste :
+    - U2 est OK ;
+    - U4 est non tenue, sans arrêter la poche ;
+    - quatre KO, ceux des `Packages.xz` non servis ;
+    - U5 et U5b sont non tenues, sans KO ;
+    - 8 requêtes, toutes vers `snapshot.ubuntu.com`.
+  - **`image`**, avec une doublure de crane qui sert un index factice ; le digest du verdict n'est pas servi :
+    - la branche « étiquette » est prise, avec le descripteur amd64 et le contrôle de `created` ;
+    - les hôtes sont `auth.docker.io` et `index.docker.io`, et une ligne d'annotation vers `github.com` n'est pas comptée ;
+    - 7 cas, 0 écart.
+  - **Non éprouvé** : le chemin nominal des `Packages.xz` (sha256, décompression, marque `integre`) et l'étape `lecture`. Ce sont les mêmes fonctions que `d12-releve.sh`, sauf le composant. `lecture` est hors réseau et rejouable.
+  - **Hypothèse non mesurée** : le format des lignes de requête du mode verbeux de crane (`--> GET https://…`). S'il diffère, `image` rend un KO de forme, et le fichier verbeux est gardé pour le diagnostic.
+
 ## Relectures
 
 - Le conseiller a relu l'orientation avant l'écriture, puis le texte après `fac6f916`.

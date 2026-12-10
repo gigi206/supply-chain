@@ -144,6 +144,8 @@ suite() { # $1 = suite : InRelease, signature, puis les index ; écrit integre s
   mkdir -p "$D/$s"
   echo "## $s, $T_SNAP"
   if ! lire "$BASE/$s/InRelease" "$D/$s/InRelease" 30; then
+    echo "  corps de la réponse : $(stat -c %s "$D/$s/InRelease" 2>/dev/null || echo 0) octets, vidé"
+    : > "$D/$s/InRelease"
     case $s in
       noble|noble-updates) attendu "$s : InRelease servi" non oui ;;
       noble-security) verdict U5 "non tenue : InRelease non servi par $HOTE/ubuntu (résultat, pas un échec)" ;;
@@ -159,8 +161,12 @@ suite() { # $1 = suite : InRelease, signature, puis les index ; écrit integre s
     noble-updates)
       dj=$(date -u -d "$(grep -m1 '^Date:' "$J2_UPDATES" | cut -d' ' -f2-)" +%s)
       dt=$(date -u -d "$(grep -m1 '^Date:' "$D/$s/InRelease" | cut -d' ' -f2-)" +%s 2>/dev/null || echo 0)
-      attendu "noble-updates : Date postérieure à celle de J2 et antérieure à T (U4)" "$([ "$dt" -gt "$dj" ] && [ "$dt" -le "$T_EPOCH" ] && echo oui || echo non)" oui
-      attendu "noble-updates : sha256 différent de celui de J2 (U4)" "$([ "$(sha256sum < "$D/$s/InRelease" | cut -c1-64)" != "$(sha256sum < "$J2_UPDATES" | cut -c1-64)" ] && echo oui || echo non)" oui ;;
+      # U4 est une prédiction, pas un contrôle d'intégrité : verdict seul, la poche est lue quoi qu'il en soit
+      if [ "$dt" -gt "$dj" ] && [ "$dt" -le "$T_EPOCH" ] && [ "$(sha256sum < "$D/$s/InRelease" | cut -c1-64)" != "$(sha256sum < "$J2_UPDATES" | cut -c1-64)" ]; then
+        verdict U4 tenue
+      else
+        verdict U4 "non tenue (Date entre J2 et T, sha256 différent de J2 : pas les deux)"
+      fi ;;
   esac
   if [ "$KO" != "$k0" ]; then echo "ARRÊT de $s : InRelease non conforme, index non tirés"; return; fi
   for c in $COMPOSANTS; do index_xz "$D/$s/InRelease" "$BASE/$s" "$D/$s" "$c"; done
@@ -186,7 +192,7 @@ etape_reseau() {
   attendu "requêtes de curl : vingt-quatre au plus" "$([ "$(wc -l < "$D/hotes.txt")" -le 24 ] && echo oui || echo non)" oui
   grep -oE 'https?://[A-Za-z0-9.-]+|host [A-Za-z0-9.-]+|resolve host: [A-Za-z0-9.-]+' "$D/curl-err.txt" | sort | uniq -c | sed 's/^/  /'
 }
-cr() { command crane --verbose "$@" 2>>"$D/crane-verbeux.txt"; }
+cr() { timeout 60 crane --verbose "$@" 2>>"$D/crane-verbeux.txt"; }
 etape_image() {
   local I=$D/image dv dt di da cr_v cr_t hv
   mkdir -p "$I"; : > "$D/crane-verbeux.txt"
@@ -249,7 +255,10 @@ etape_lecture() {
   for x in $toutes; do ge "$x" 1.26.11 && ! ge "$x" 1.27 && ligne=3; done
   echo "versions amont de golang-X.Y-go lues : $(paste -sd' ' <<<"$toutes")"
   echo "CRITÈRE : ligne $ligne du tableau (poches lues : $(index_lus | cut -d/ -f1 | sort -u | paste -sd' '))"
-  { [ "$ligne" = 1 ] || [ "$ligne" = 2 ]; } && verdict U8 tenue || verdict U8 "non tenue (ligne $ligne)"
+  if [ "$(index_lus | cut -d/ -f1 | sort -u | wc -l)" != 4 ]; then
+    verdict U8 "non établie (poches lues : $(index_lus | cut -d/ -f1 | sort -u | paste -sd' ') ; ligne $ligne sur celles-ci)"
+  elif [ "$ligne" = 1 ] || [ "$ligne" = 2 ]; then verdict U8 tenue
+  else verdict U8 "non tenue (ligne $ligne)"; fi
   echo "## outils et paquets du chroot (poche/composant : version)"
   for x in nodejs debhelper apt dpkg mmdebstrap sbuild libsbuild-perl uidmap iproute2; do
     v=$(for l in $(index_lus); do champ "$x" Version "$D/$l/Packages" | sed "s#^#$l #"; done | paste -sd';')
@@ -274,7 +283,8 @@ etape_lecture() {
   echo "## image (rappel de l'étape image)"
   if [ -s "$D/image/digest-propose" ]; then
     echo "  index proposé : $(cat "$D/image/digest-propose") ; amd64 (digest, created, revision) : $(cat "$D/image/amd64.txt")"
-    : > "$D/crane-verbeux.txt"; echo "  fichier verbeux de crane vidé"
+    if [ -s "$D/image/hotes-crane.txt" ]; then : > "$D/crane-verbeux.txt"; echo "  fichier verbeux de crane vidé"
+    else echo "  fichier verbeux de crane GARDÉ : aucune ligne de requête reconnue (diagnostic)"; fi
   else echo "  étape image non faite"; fi
 }
 debut=$(date -u +%FT%TZ)
