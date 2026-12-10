@@ -231,3 +231,22 @@ pip, que le `Requires-Python` de cryptography (`!=3.9.0,!=3.9.1,>=3.9`) exclut. 
 | Id | Cas | Prédiction |
 |---|---|---|
 | PI-11f | les 13 roues `cp39-abi3`, variantes a et b, `--python-version 3.9.2` (même dispositif) | 13 sur 13 justes dans chaque variante ; python3.13 seul lancé ; 0 écriture |
+
+## Décisions du propriétaire (relevé `date -u` juste après les réponses : 2026-12-10T21:48:48Z)
+
+- **Issue : « (a) Partage (Reco.) »**. Le vrai pip télécharge les roues ; closure garde le téléchargement des sdists, que
+  `pip download` exécuterait (PI-1, PI-2).
+  - Sans `allow_binary` ni `binary`, la fermeture n'a que des sdists, et pip n'est pas lancé.
+  - **Restent N**, à prédire en phase 3 avant toute mesure :
+    - le surcoût sur un vrai index (PyPI, puis mandataire) ; la variante « exigence et étiquettes » relit l'index à chaque
+      invocation ;
+    - le choix entre étiquettes forcées et référence directe ;
+    - `--ignore-requires-python`, plutôt qu'une version de correctif calculée (cf. PI-11f) ;
+    - ce que pip interroge sur le réseau dès qu'un index est actif (vérification de version de pip) ;
+    - keyring, `.netrc` et écho des identifiants sous mandataire (pendant de CR-1) ;
+    - les verrous `pip-git` et `requirements-build.txt` ;
+    - l'image de prefetch, qui doit porter Python et pip (Q7).
+- **Fichiers `.pyc` de PI-3 : « Effacer (Reco.) »**. Fait à la suite, depuis la liste relevée (`phase1-1/PI-3/mise-ecrits.txt`) :
+  - 318 `.pyc` effacés ;
+  - 47 dossiers `__pycache__` devenus vides retirés ;
+  - les 49 autres entrées de la liste sont des dossiers qui existaient déjà (date changée seulement), laissés.
