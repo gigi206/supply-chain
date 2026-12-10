@@ -3,7 +3,7 @@ ce script). closure fetch sur une demande entière (pip-sigstore) ou petite (rfc
 copie des captures du vrai Nexus et les 330 roues de nous-roues (copiées) ; réseau ouvert, HTTPS_PROXY mort pour closure.
 Identifiants CANARIS du banc, jamais réels. Le nom de 127.0.1.1 est écrit <nom> dans le journal.
 
-Usage : python3 -I -B pip_temoins.py <closure> <dossier de travail neuf> [<sortie de l'essai, pour PW3>]
+Usage : python3 -I -B pip_temoins.py <closure> <dossier de travail neuf> [<sortie de référence, pour PW3 : celle de l'essai, ou nous-roues dans le rejeu (égales, essai 1)>]
 """
 import base64
 import collections
@@ -269,7 +269,7 @@ if ESSAI:
     eg = f"{a == b} ({len(b)} fichiers)"
 urls = collections.Counter(("préfixe des fichiers du mandataire" if f["url"].startswith(f"https://localhost:{PORT}/repository/pypi-proxy/packages/")
                             else f["url"].split("/")[2]) for f in x["c"]["files"] if f["path"].endswith(".whl"))
-print(f"PW3 : {resume(x, j)} ; deps/pip égal à l'essai : {eg} ; URL des roues : {dict(urls)}", flush=True)
+print(f"PW3 : {resume(x, j)} ; deps/pip égal à la référence : {eg} ; URL des roues : {dict(urls)}", flush=True)
 
 # PW4a : identifiants faux partout ; PW4b : fichiers pypi refusés en 401
 m, j = mandataire("PW4a", entiere, PORT, ["--exige-auth", exige])
@@ -376,7 +376,8 @@ os.makedirs(fb)
 open(os.path.join(fb, "python3"), "w").write(
     "#!/bin/sh\nfor a; do case $a in --version) echo 'pip 26.0.1 from /faux/pip (python 3.13)'; exit 0;; esac; done\n"
     "out=; req=; prev=\nfor a; do [ \"$prev\" = -d ] && out=$a; [ \"$prev\" = -r ] && req=$a; prev=$a; done\n"
-    "u=$(sed 's/^[^@]*@ \\([^ ]*\\) .*/\\1/' \"$req\"); n=${u##*/}\nprintf 'roue faussee' > \"$out/$n\"\n")
+    # commandes internes du shell seules : le PATH de pip ne tient que le lien python3 (passage 2 : « sed: not found »)
+    "read -r l < \"$req\"; u=${l#*@ }; u=${u%% *}; n=${u##*/}\nprintf 'roue faussee' > \"$out/$n\"\n")
 os.chmod(os.path.join(fb, "python3"), 0o755)
 m, j = mandataire("PW11", petite, PORT, ["--exige-auth", exige])
 try:
