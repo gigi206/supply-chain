@@ -254,6 +254,10 @@ Suite de « Ajouter -security (Reco.) » (11:24:47Z), lancée sous l'accord perm
 - **Dossiers** : `16/d12` et `16/j2/d12-gnupg` restent gardés ; `d12-l2.sh` et `d12-p.sh` lisent `16/d12`. Leur effacement reste à décider.
 - **Suite** : D, à préparer à sec.
 
+## Point 5 tranché le 10/12/2026 : rejeu indépendant et VSA pour chaque cible
+
+Question préparée à sec sur « continue » ([`d12-suite-question.md`](resultats/d12-suite-question.md)), posée **sans recommandation** : le point 5 était ouvert, et la porte reste hors de cette brique. Réponse : « VSA à sec maintenant » (2026-12-10T15:55:37Z). Chaque cible aura un rejeu dans `sc-replay` et une VSA, comme le contrôle 6 joué par la 06. On commence par Debian 12 (`ca044da7`), à sec : dessin et prédictions. La VM, son réseau, sudo, la signature et la poussée de la VSA, et la poussée git demanderont chacun un accord à part.
+
 ## S : signature OpenPGP, signes, scan et Grafana, fait le 08/12/2026
 
 Préparé sur « continue » (2026-12-08T12:43:03Z) ; [prédictions et résultats](resultats/d12-s-predictions.md), script [`d12-s.sh`](d12-s.sh). Envoi 1 : « Chaîne complète (Reco.) », « CronJob neuf (Reco.) », « Ne pas toucher (Reco.) » (`fraicheur-scan`), réponses à 13:01:51Z.

@@ -41,6 +41,12 @@ La réponse ne vaut que la préparation à sec : rien ne démarre, ni la VM, ni 
 - **Poussée** : rien n'est poussé depuis `423d6731`. Elle reste une question à part, jamais dans le même envoi qu'une clôture.
 - **Secret « lien »** : il expire au plus tard le 2026-12-11T13:24:43Z. Aucune des deux options ne s'en sert.
 
+## Réponse du propriétaire
+
+Question posée le 10/12 à 15:48:39Z, réponse à 15:55:37Z (journal de la session) : « VSA à sec maintenant », sans recommandation de la session.
+
+Le point 5 est tranché pour les quatre cibles : chaque cible aura un rejeu indépendant dans `sc-replay` et une VSA. On commence par Debian 12 (`ca044da7`). Pour l'instant, seuls le dessin et les prédictions se font, à sec. Démarrer la VM, ouvrir son réseau, sudo, signer et pousser la VSA, et pousser git demanderont chacun un accord à part.
+
 ## Relectures
 
 Le conseiller a relu ce fichier après `9ef858d6`. Retouches faites ensuite, **non relues** :
