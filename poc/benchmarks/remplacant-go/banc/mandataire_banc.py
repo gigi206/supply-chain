@@ -11,6 +11,7 @@ Chaque requête est journalisée (« <code> <chemin> »). Témoins :
   --redirige SUFFIXE : répond 302 vers /hors-prefixe/<chemin> (hors du préfixe du dépôt), qui sert la vraie copie ;
   --absent SUFFIXE : répond 404 pour ce chemin (pas de repli attendu vers le registre) ;
   --interdit SUFFIXE : répond 403 pour ce chemin, après le contrôle de --exige-auth (un artefact refusé par une politique) ;
+  --non-autorise S : répond 401 pour tout chemin qui contient S, après le contrôle de --exige-auth (chapitre pip, PW4b) ;
   --index-hors : les liens de fichiers des index pip (« ../../packages/ ») sortent du préfixe des fichiers (« ../../../hors/… ») ;
   --dl-hors : le dl du config.json de cargo désigne une autre origine (127.0.0.2).
   --exige-auth FICHIER : répond 401 à toute demande dont l'en-tête Authorization n'est pas le contenu du fichier
@@ -41,7 +42,7 @@ DEPOTS = {
 }
 
 port, copie, journal, cert, cle, mode = sys.argv[1:7]
-altere = redirige = absent = interdit = nexus = exige = vers = noteauth = None
+altere = redirige = absent = interdit = nexus = exige = vers = noteauth = non_autorise = None
 hote = "127.0.0.1"
 capture, proto, index_hors, dl_hors = False, True, False, False
 args = sys.argv[7:]
@@ -72,6 +73,8 @@ while args:
         hote, args = args[1], args[2:]
     elif args[0] == "--note-auth":
         noteauth, args = open(args[1]).read().strip(), args[2:]
+    elif args[0] == "--non-autorise":
+        non_autorise, args = args[1], args[2:]
     else:
         sys.exit("option inconnue : " + args[0])
 
@@ -104,6 +107,9 @@ class Mandataire(http.server.BaseHTTPRequestHandler):
             if self.headers.get("Authorization") != exige:
                 note(401, chemin, self.headers)
                 return self.repondre(401, entetes=[("WWW-Authenticate", 'Basic realm="banc"')])
+        if non_autorise and non_autorise in chemin:
+            note(401, chemin, self.headers)
+            return self.repondre(401, entetes=[("WWW-Authenticate", 'Basic realm="banc"')])
         if vers and vers[1] and chemin.endswith(vers[1]):
             note(302, chemin, self.headers)
             return self.repondre(302, entetes=[("Location", vers[0] + chemin)])

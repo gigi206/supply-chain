@@ -619,3 +619,43 @@ Restent ensuite :
 - la recapture du vrai Nexus avec des roues (forme des réponses pour les fichiers `.whl`) ;
 - les verdicts, l'état en vigueur et l'additif de l'ADR ;
 - la question Q7 (l'image de prefetch doit porter Python et pip 26).
+
+## Additif avant `banc/pip_temoins.sh` : dispositif des témoins (relevé `date -u` : 2026-12-10T22:47:54Z), après l'essai, avant le script
+
+### Constat en préparant le banc
+
+- **`ignore_dependencies_crates` n'a pas d'effet** dans closure : la clé est seulement acceptée (`regproxy/settings.go`:38, aucun
+  autre usage). Les crates des sdists de `pip-sigstore`, dont une crate git (github.com), restent à télécharger. Le passage
+  sous `unshare -rn` prévu ne peut donc pas donner « code 0 » sur la demande entière.
+
+### Dispositif retenu
+
+Celui des bancs de mandataire pip déjà en place (`mandataires_temoins.sh`, `konflux_mandataire.sh`) :
+- **réseau ouvert**, `HTTPS_PROXY` et `HTTP_PROXY` morts (`http://127.0.0.1:9`) pour le client de closure, qui ne joint donc que
+  le mandataire (Go ne passe jamais `localhost` par un mandataire HTTP) ; git joint github.com en direct ;
+- **mandataire de banc** sur `localhost:18443`, servant une **copie** des captures du vrai Nexus (pypi et cargo, contrôlées par
+  `nexus-captures.sha256`), plus les 330 roues de `nous-roues`, **copiées** aux chemins des index capturés ; `--exige-auth` aux
+  canaris justes ;
+- certificat de la même autorité du banc, au nom de `localhost`, de `127.0.0.1` et du nom de `127.0.1.1` (PW13 ; ce nom est
+  remplacé par `<nom>` dans le journal) ;
+- identifiants donnés par `HERMETO_PIP__PROXY_*` et `HERMETO_CARGO__PROXY_*` (`closure fetch --hermeto-proxies`) ;
+- mandataire pip donné par `https://localhost:18443/…`, mandataire cargo par `https://127.0.0.1:18443/…` (même serveur) : le
+  `dl` du `config.json` cargo capturé vise `https://127.0.0.1:18443/repository/cargo-proxy/crates`, et closure exige qu'il
+  soit sur l'origine du mandataire cargo (`CheckCargoDL`) ;
+- `SSL_CERT_FILE` sur l'autorité du banc ; `PATH` = dossier du Python de mise, puis `/usr/bin:/bin`, sauf mention contraire.
+
+**Deux demandes** :
+- **entière** (`pip-sigstore`, `install/requirements.txt`) : PW3, PW4a, PW4b, PW10, PW15 ;
+- **petite** : une exigence, `rfc8785==0.1.4` avec ses deux empreintes du verrou réel (roue et sdist, sans crate) : les autres
+  cas. « sdists écrits » s'y lit « le sdist de rfc8785 écrit ».
+
+### Précisions des prédictions (avant le script)
+
+- **PW4b** : nouvelle option `--non-autorise SOUS-CHAÎNE` de `mandataire_banc.py` : 401 pour tout chemin qui la contient, après
+  le contrôle de `--exige-auth` ; ici `/pypi-proxy/packages/`. Les crates passent par `/cargo-proxy/`, non touché.
+- **PW11** : la raison attendue est celle de `digest.Verify`, « sha256 digest mismatch » (lue dans le code), et non
+  « sha256 differs ».
+- **PW12** : strace, hors git et ce que git lance (la petite demande n'en a pas) : le lien `python3` seul.
+- **PW13** : le second mandataire écoute sur `127.0.1.1:18444` avec `--note-auth` (il note sans exiger) ; la redirection vise
+  `https://<nom>:18444`.
+- **PW15** : demande entière sans `--wheels`, 0 lancement de `python3` (strace) ; 26 sdists sous `pip/`.
