@@ -1,0 +1,83 @@
+# u24-node-n1.sh lecture, 2026-12-10T23:35:21Z, f795f7db, script f69ff74201168e8f
+## codes des requêtes
+  R1 : 200
+  R2 : 200
+  R3-v26.15.0 : 200
+  R3-v24.24.0 : 200
+  R3-v22.24.0 : 200
+  R4 : 200
+  R5 : 200
+  R6 : 200
+  R7-20B1A390B168D356 : 200
+  R8-v26.15.0 : 200
+  R8-v24.24.0 : 200
+  R8-v22.24.0 : 200
+  R9-p1 : 200
+  R9-p2 : 200
+  R9-p3 : 200
+  R9-p4 : 200
+  R9-p5 : 200
+  R9-p6 : 200
+  R9-p7 : 200
+  R9-p8 : 200
+  R9-p9 : 200
+  R9-p10 : 200
+  R10 : 200
+  R11 : 200
+  R12 : 200
+## candidates (recalculées hors réseau, à la date gelée 2026-12-10)
+  lignes à fin de vie non passée (ou toutes, sans schedule.json) : ligne, dernière version, date, jours, lts, releases security sur 12 mois, début, début LTS, maintenance, fin
+    26 | v26.15.0 | 2026-12-07 | 3 | Lithium | 5 | 2026-05-05 | 2026-10-28 | 2027-10-20 | 2029-04-30
+    24 | v24.24.0 | 2026-12-07 | 3 | Krypton | 7 | 2025-05-06 | 2025-10-28 | 2026-10-20 | 2028-04-30
+    22 | v22.24.0 | 2026-12-07 | 3 | Jod | 7 | 2024-04-24 | 2024-10-29 | 2025-10-21 | 2027-04-30
+  candidates : 3
+    v26 : v26.15.0 du 2026-12-07 (3 jours), fin 2029-04-30
+    v24 : v24.24.0 du 2026-12-07 (3 jours), fin 2028-04-30
+    v22 : v22.24.0 du 2026-12-07 (3 jours), fin 2027-04-30
+OK   candidates de lecture égales à celles de reseau : cf9f76de380df7f8
+## signatures (gpgv, trousseau des clés de R7)
+  v26.15.0 : signataires lus 1 ; statuts : VALIDSIG 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+    ligne linux-x64.tar.xz dans le texte vérifié par gpgv : 1 (dans le fichier brut : 1) ; sha256 annoncé (préfixe, texte vérifié) : 8cca2e7a67e8e7d2…
+    seconde source (README au tag) : lignes citant l'empreinte primaire (ou l'identifiant) : 2
+  v24.24.0 : signataires lus 1 ; statuts : VALIDSIG 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+    ligne linux-x64.tar.xz dans le texte vérifié par gpgv : 1 (dans le fichier brut : 1) ; sha256 annoncé (préfixe, texte vérifié) : e18f625c59096773…
+    seconde source (README au tag) : lignes citant l'empreinte primaire (ou l'identifiant) : 2
+  v22.24.0 : signataires lus 1 ; statuts : VALIDSIG 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+    ligne linux-x64.tar.xz dans le texte vérifié par gpgv : 1 (dans le fichier brut : 1) ; sha256 annoncé (préfixe, texte vérifié) : d97f6cf3dcda8aac…
+    seconde source (README au tag) : lignes citant l'empreinte primaire (ou l'identifiant) : 2
+## ligne retenue par le critère (première candidate, par fin de vie, avec VALIDSIG et la ligne linux-x64.tar.xz)
+  retenue : v26.15.0
+## R4, R5 : archive et dossier de la ligne de tête v26.15.0
+  Content-Length : 34798980
+    /dist/v26.15.0/SHASUMS256.txt.asc
+    /dist/v26.15.0/SHASUMS256.txt.sig
+  fichiers de provenance ou SBOM : 0
+## R9 : commits
+  état : plafond ; commits : 1000 (au moins, plafond) ; auteurs distincts (par adresse) : 166
+  relais de GitHub : 159
+  messagerie publique : 502
+  autres : 339
+  domaines de la classe « autres » : 46 ; liste dans le cache seulement
+## R10, R11 : SECURITY.md, CONTRIBUTING.md
+  SECURITY.md : 200
+  CONTRIBUTING.md : « Certificate of Origin » 2 ligne(s), « CLA » 0 ligne(s)
+## R12 : Scorecard
+  score 6, date 2026-12-10
+  Security-Policy : 10
+  Code-Review : 5
+  Maintained : 10
+  Signed-Releases : -1
+  Vulnerabilities : 0
+## verdicts
+VERDICT P1 : tenue
+VERDICT P2 : tenue (3)
+VERDICT P3 : tenue (v26)
+VERDICT P4 : tenue
+VERDICT P5 : tenue (34798980 octets)
+VERDICT P6 : tenue
+VERDICT P7 : tenue (6 ; Signed-Releases -1)
+VERDICT P8 : tenue (1000 commits, 661 sur des domaines sans employeur)
+VERDICT P9 : tenue
+VERDICT P10 : hôtes : voir P1 ; écritures hors du cache : non contrôlées par le script
+## bilan : 1 cas, 0 écart(s) ; début 2026-12-10T23:35:21Z, fin 2026-12-10T23:35:21Z
+# code 0

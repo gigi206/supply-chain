@@ -124,6 +124,33 @@ Préparation, script, relecture, lancement et consignation : comprise dans les �
 
 Script [`u24-node-n1.sh`](../u24-node-n1.sh) écrit après l'accord (`bcbff9ee`), relu par le conseiller après `bcbff9ee`, retouché : date du relevé gelée par `reseau` et relue par `lecture` (écart signalé au lieu d'écraser) ; `VALIDSIG` exigé sans `BADSIG`, `EXPKEYSIG`, `REVKEYSIG` ni `EXPSIG` ; ligne de somme lue dans le **texte vérifié** par `gpgv` (`--output`), pas dans le fichier brut ; aucun compte de commits écrit si R9 est incomplet ; code de l'import de clé noté ; écarts de code HTTP comptés au bilan et lus en P1. Champ de l'empreinte d'`ERRSIG` (9) **mesuré** sur l'`InRelease` de noble-security avant le banc. Banc hors réseau [`u24-node-n1-banc.sh`](../u24-node-n1-banc.sh) ajouté (curl factice, deux passages : nominal, puis 503 sur R1). Retouches **non relues**.
 
+## Résultat (2026-12-10)
+
+Banc hors réseau d'abord : [passage 1](u24-node-n1-banc-passage1.log) (`fd0c07aa`), [passage 2](u24-node-n1-banc.log) (`756e7569`) ; nominal et 503 tenus ; une ligne de somme ajoutée **hors** de la partie signée est écartée (0 dans le texte vérifié, 1 dans le fichier brut). Dossier du banc effacé avant le passage 2 (annoncé avant), puis gardé.
+
+Étape `reseau` : 23:35:06Z à 23:35:15Z, code 0, dépôt `f795f7db` ([journal](u24-node-n1-reseau.log)) : **25 requêtes** de premier rang (27 au plus), toutes en 200, aucune redirection, aucune erreur de curl, quatre hôtes exactement ; restant de l'API GitHub anonyme : 59 avant la première requête, 48 après la dernière. Étape `lecture` : 23:35:21Z, code 0, date gelée 2026-12-10 ([journal](u24-node-n1-lecture.log)).
+
+| # | Résultat | Mesure |
+|---|---|---|
+| P1 | **tenue** | 25 requêtes en 200, quatre hôtes, aucune redirection non suivie |
+| P2 | **tenue** | trois candidates : 26 (« Lithium », LTS depuis le 2026-10-28, fin 2029-04-30), 24 (« Krypton », maintenance depuis le 2026-10-20, fin 2028-04-30), 22 (« Jod », maintenance depuis le 2025-10-21, fin 2027-04-30) ; dernières releases v26.15.0, v24.24.0 et v22.24.0, toutes du 2026-12-07 (3 jours) ; releases marquées `security` sur 12 mois : 5, 7 et 7 |
+| P3 | **tenue** | ligne retenue par le critère : **v26.15.0** (fin de vie la plus lointaine, sommes signées, ligne `linux-x64.tar.xz` dans le texte vérifié) |
+| P4 | **tenue** | un seul signataire pour les trois fichiers, **le même** : clé primaire `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356` ; `VALIDSIG` sans autre statut ; clé trouvée dans `release-keys` (29 fichiers listés, 1 correspondance), empreinte citée par 2 lignes du README au tag, pour chaque ligne |
+| P5 | **tenue** | `node-v26.15.0-linux-x64.tar.xz` : 34 798 980 octets ; sha256 annoncé (texte vérifié) `8cca2e7a…` |
+| P6 | **tenue** | dossier de v26.15.0 : `SHASUMS256.txt.asc` et `SHASUMS256.txt.sig`, aucun fichier de provenance ni de SBOM |
+| P7 | **tenue, au seuil** | Scorecard **6** (2026-12-10) ; `Signed-Releases` -1, `Code-Review` 5, `Maintained` 10, `Security-Policy` 10, **`Vulnerabilities` 0** |
+| P8 | **tenue** | 1 000 commits au moins (plafond atteint), 166 adresses d'auteurs distinctes ; classes : messagerie publique 502, relais de GitHub 159, autres 339 (46 domaines, liste dans le cache) : employeurs **non mesurés** par ce relevé |
+| P9 | **tenue** | SECURITY.md présent ; CONTRIBUTING au tag : « Certificate of Origin » 2 lignes, « CLA » 0 |
+| P10 | partie hôtes **tenue** (P1) ; écritures hors du cache **non contrôlées** par le script | — |
+
+**Points à porter à la grille de N2** (non jugés ici) :
+- Scorecard exactement **au seuil** de 6, avec `Vulnerabilities` à 0 : ce contrôle compte les vulnérabilités ouvertes connues du dépôt ; leur nombre n'est pas lu.
+- **Un seul publieur** a signé les trois lignes de la semaine. 29 clés figurent dans `release-keys` ; combien sont actives n'est pas lu.
+- Les deux sources de la clé (`release-keys` et README au tag) sont sur GitHub, dans l'organisation `nodejs` : indépendantes de `nodejs.org`, pas de GitHub.
+- Employeurs : la classe « autres » (339 commits, 46 domaines) peut en contenir ; à lire dans le cache pour N2, sans écrire dans git un domaine qui nommerait une personne.
+
+Le cache `16/u24-node/` est **gardé jusqu'à N3**. Il contient des données de tiers, hors git.
+
 ## Relectures
 
 - Relecture du conseiller faite **après** le commit `c414755c`. Retouches faites ensuite : plafond corrigé (31 dans le détail écrit, ramené à 27 : R4 et R5 sur la seule ligne de tête), compte par hôte ; arrêt par requête écrit d'avance (R1, R2, R3, R6, R7, puis les autres) ; « aucune candidate, mesuré » distinct de « candidates non établies » ; ligne « autre combinaison » ; disposition de `release-keys` écrite comme hypothèse, « clé non établie » au lieu d'« absente » ; préfixe de chemin exigé pour le `download_url` ; fichiers téléchargés listés ; effet laissé (cache gardé jusqu'à N3, données de tiers) ; limite de l'API dite non vérifiée, 403 et 429 ; domaines de R9 en classes ; `curl -q` ; sortie de `gpg --import` jetée ; plan de sortie à écrire avant N2.

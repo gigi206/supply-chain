@@ -1,0 +1,91 @@
+# u24-node-n1.sh reseau, 2026-12-10T23:35:06Z, f795f7db, script f69ff74201168e8f
+accord du propriétaire, recopié : « Lancer N1 (Reco.) »
+date du relevé (gelée pour lecture) : 2026-12-10
+## R1, R2 : lignes de Node
+  R1 https://nodejs.org/dist/index.json : 200
+  index.json : JSON valide, sha256 14a06218ecd5f75a…, 341328 octets
+  R2 https://raw.githubusercontent.com/nodejs/Release/main/schedule.json : 200
+  schedule.json : JSON valide, sha256 50fe35a4df02398f…
+  lignes à fin de vie non passée (ou toutes, sans schedule.json) : ligne, dernière version, date, jours, lts, releases security sur 12 mois, début, début LTS, maintenance, fin
+    26 | v26.15.0 | 2026-12-07 | 3 | Lithium | 5 | 2026-05-05 | 2026-10-28 | 2027-10-20 | 2029-04-30
+    24 | v24.24.0 | 2026-12-07 | 3 | Krypton | 7 | 2025-05-06 | 2025-10-28 | 2026-10-20 | 2028-04-30
+    22 | v22.24.0 | 2026-12-07 | 3 | Jod | 7 | 2024-04-24 | 2024-10-29 | 2025-10-21 | 2027-04-30
+  candidates : 3
+    v26 : v26.15.0 du 2026-12-07 (3 jours), fin 2029-04-30
+    v24 : v24.24.0 du 2026-12-07 (3 jours), fin 2028-04-30
+    v22 : v22.24.0 du 2026-12-07 (3 jours), fin 2027-04-30
+## R3 : sommes signées de v26.15.0
+  R3-v26.15.0 https://nodejs.org/dist/v26.15.0/SHASUMS256.txt.asc : 200
+  ligne node-v26.15.0-linux-x64.tar.xz dans le fichier : 1
+  signataire (trousseau vide) : 20B1A390B168D356, empreinte 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+## R3 : sommes signées de v24.24.0
+  R3-v24.24.0 https://nodejs.org/dist/v24.24.0/SHASUMS256.txt.asc : 200
+  ligne node-v24.24.0-linux-x64.tar.xz dans le fichier : 1
+  signataire (trousseau vide) : 20B1A390B168D356, empreinte 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+## R3 : sommes signées de v22.24.0
+  R3-v22.24.0 https://nodejs.org/dist/v22.24.0/SHASUMS256.txt.asc : 200
+  ligne node-v22.24.0-linux-x64.tar.xz dans le fichier : 1
+  signataire (trousseau vide) : 20B1A390B168D356, empreinte 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+## R4, R5 : ligne de tête v26.15.0
+  R4 https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz : 200
+  Content-Length : 34798980
+  R5 https://nodejs.org/dist/v26.15.0/ : 200
+## R6 : liste de nodejs/release-keys/keys (hypothèse de disposition)
+  R6 https://api.github.com/repos/nodejs/release-keys/contents/keys : 200
+    x-ratelimit-remaining : 59
+  fichiers listés : 29
+  20B1A390B168D356 : 1 fichier(s) correspondant(s)
+## R7 : clé 20B1A390B168D356
+  R7-20B1A390B168D356 https://raw.githubusercontent.com/nodejs/release-keys/main/keys/5BE8A3F6C8A5C01D106C0AD820B1A390B168D356.asc : 200
+  import : code 0 (sortie jetée : elle affiche des uid)
+  importée : empreintes primaires du trousseau : 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+## R8 : README au tag (seconde source)
+  R8-v26.15.0 https://raw.githubusercontent.com/nodejs/node/v26.15.0/README.md : 200
+  R8-v24.24.0 https://raw.githubusercontent.com/nodejs/node/v24.24.0/README.md : 200
+  R8-v22.24.0 https://raw.githubusercontent.com/nodejs/node/v22.24.0/README.md : 200
+## R9 : commits de nodejs/node depuis 2026-09-11T00:00:00Z (10 pages au plus)
+  R9-p1 https://api.github.com/repos/nodejs/node/commits?since=2026-09-11T00:00:00Z&per_page=100&page=1 : 200
+    x-ratelimit-remaining : 58
+  page 1 : 100
+  R9-p2 https://api.github.com/repos/nodejs/node/commits?since=2026-09-11T00:00:00Z&per_page=100&page=2 : 200
+    x-ratelimit-remaining : 57
+  page 2 : 100
+  R9-p3 https://api.github.com/repos/nodejs/node/commits?since=2026-09-11T00:00:00Z&per_page=100&page=3 : 200
+    x-ratelimit-remaining : 56
+  page 3 : 100
+  R9-p4 https://api.github.com/repos/nodejs/node/commits?since=2026-09-11T00:00:00Z&per_page=100&page=4 : 200
+    x-ratelimit-remaining : 55
+  page 4 : 100
+  R9-p5 https://api.github.com/repos/nodejs/node/commits?since=2026-09-11T00:00:00Z&per_page=100&page=5 : 200
+    x-ratelimit-remaining : 54
+  page 5 : 100
+  R9-p6 https://api.github.com/repos/nodejs/node/commits?since=2026-09-11T00:00:00Z&per_page=100&page=6 : 200
+    x-ratelimit-remaining : 53
+  page 6 : 100
+  R9-p7 https://api.github.com/repos/nodejs/node/commits?since=2026-09-11T00:00:00Z&per_page=100&page=7 : 200
+    x-ratelimit-remaining : 52
+  page 7 : 100
+  R9-p8 https://api.github.com/repos/nodejs/node/commits?since=2026-09-11T00:00:00Z&per_page=100&page=8 : 200
+    x-ratelimit-remaining : 51
+  page 8 : 100
+  R9-p9 https://api.github.com/repos/nodejs/node/commits?since=2026-09-11T00:00:00Z&per_page=100&page=9 : 200
+    x-ratelimit-remaining : 50
+  page 9 : 100
+  R9-p10 https://api.github.com/repos/nodejs/node/commits?since=2026-09-11T00:00:00Z&per_page=100&page=10 : 200
+    x-ratelimit-remaining : 49
+  page 10 : 100
+## R10 : SECURITY.md
+  R10 https://api.github.com/repos/nodejs/node/contents/SECURITY.md : 200
+    x-ratelimit-remaining : 48
+## R11 : CONTRIBUTING.md au tag v26.15.0
+  R11 https://raw.githubusercontent.com/nodejs/node/v26.15.0/CONTRIBUTING.md : 200
+## R12 : OpenSSF Scorecard
+  R12 https://api.securityscorecards.dev/projects/github.com/nodejs/node : 200
+## requêtes : 25 de premier rang (27 au plus), 25 lignes d'hôtes avec les redirections
+OK   requêtes de premier rang dans le plafond de l'accord (27) : oui
+hôtes joints : api.github.com api.securityscorecards.dev nodejs.org raw.githubusercontent.com
+redirections non suivies : 0
+erreurs de curl : 0 ligne(s)
+requêtes hors 200 ou non tentées : 0 (ces écarts ne comptent pas dans le code de sortie : ils se lisent en P1, à l'étape lecture)
+## bilan : 1 cas, 0 écart(s) ; début 2026-12-10T23:35:06Z, fin 2026-12-10T23:35:15Z
+# code 0
