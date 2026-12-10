@@ -1,0 +1,67 @@
+# rejeu-d12.sh repetition, 2026-12-10T18:33:05Z, HEAD 8621f008, script 337b46ff9fb4a623
+## lignes retirées de rejeu-d12/rebuild_deb.sh
+  sleep 20   # laisse à l'hôte le temps de couper le lien juste après le lancement
+    [ "$(cat "$i/carrier" 2>/dev/null)" = 0 ] || { res verdict "REFUS : lien ${i##*/} non coupé"; exit 1; }
+rebuild_deb.sh transporté : sha256 local c7804564384c3e5d90957aed3c072399f857c01256929debd207d631d515d165 ; dans la VM c7804564384c3e5d90957aed3c072399f857c01256929debd207d631d515d165
+Main processes terminated with: code=exited, status=0/SUCCESS
+Service runtime: 1min 9.540s
+CPU time consumed: 1min 25.408s
+Memory peak: 1.8G (swap: 0B)
+## résultat (écrit dans la VM)
+debut=2026-12-10T18:33:05Z
+compte=replay (1000)
+porteuse_enp1s0=1
+sortie_invite_debut=enp1s0 tx_packets=16011 tx_bytes=1597447 
+entree_construire-deb=OK bde403c3587de6f42bf935bdac44289dbbb900ca2c6bc96c80567842c1e82312
+entree_preparer-deb=OK 588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+entree_fermeture-deb=OK 2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced
+entree_fermeture-sources=OK 50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+entree_packaging=OK 5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312
+chroot=OK a63a4833d5654c2629be00789165ac5cf0be977a6e776d13e3a54b425cbc2761
+arbre=/var/tmp 1777 root;/var/tmp/d12rv-r4 755 replay;/var/tmp/d12rv-r4/e 755 replay
+entrees=commit 6391fd437f26696847041be3226bbbf633f55a2f ; fermeture deb 177 fichiers ; fermeture applicative 8 fichiers ; packaging 7 fichiers
+verrou=167 paquets, sha256, taille et chemin identiques, aucun autre fichier dans le pool
+vendor=go1.26.10 : 17 fichiers
+marked=marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+preparation=src 41 fichiers, debian 6 fichiers
+fermeture=167 paquets copiés à plat
+paquet_source=sample-app 1.0.0-4~deb12u1 (SOURCE_DATE_EPOCH 1796678785) : sample-app_1.0.0.orig.tar.gz d786142ee39a28a46dc206c25a8a14878923ebd61c3fa1b964f5187d6ec91234 ; sample-app_1.0.0-4~deb12u1.dsc d5bb1da9565928ce0fb74bec2ce1d6850f54085ba601aa226d306147af9bca92 ; sample-app_1.0.0-4~deb12u1.debian.tar.xz dfa0f9e263b21aeea6de04a9e5ff1ca8ba4687f28c401690c01f15520bbd208a ; 
+sbuild=code 0 en 66 s ; lignes apt Get, Hit, Ign ou Err en http(s) : 0
+deb=sample-app_1.0.0-4~deb12u1_amd64.deb a572a077536dd84967b6de8e6f9ed0bcdfbaa510eb8091df95ed23a982293522 (2049112 octets)
+couche=sha256:c2c56c6a554a29dd3d076467e822a5c1b65228a1661a3ce7102794299169d20e (2058240 octets)
+manifeste_reconstruit=sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+sujet_provenance=sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+verdict=PASSED
+fin_deb=2026-12-10T18:34:15Z
+sortie_invite_fin=enp1s0 tx_packets=16011 tx_bytes=1597447 
+porteuse_fin=enp1s0=1 
+fin=2026-12-10T18:34:15Z
+sortie=code 0
+## journal (fin)
+ sed (= 4.9-1+deb12u1),
+ sensible-utils (= 0.0.17+nmu1),
+ sysvinit-utils (= 3.06-4),
+ tar (= 1.34+dfsg-1.2+deb12u1),
+ usrmerge (= 37~deb12u1),
+ util-linux (= 2.38.1-5+deb12u3),
+ util-linux-extra (= 2.38.1-5+deb12u3),
+ xz-utils (= 5.4.1-1+deb12u2),
+ zlib1g (= 1:1.2.13.dfsg-1+deb12u1)
+Environment:
+ DEB_BUILD_OPTIONS="parallel=4"
+ LANG="C.UTF-8"
+ LC_ALL="C.UTF-8"
+ LC_COLLATE="C.UTF-8"
+ SOURCE_DATE_EPOCH="1796678785"
+----- fin du .buildinfo -----
+couche=sha256:c2c56c6a554a29dd3d076467e822a5c1b65228a1661a3ce7102794299169d20e (2058240 octets)
+manifeste_reconstruit=sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+sujet_provenance=sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+verdict=PASSED
+fin_deb=2026-12-10T18:34:15Z
+sortie_invite_fin=enp1s0 tx_packets=16011 tx_bytes=1597447 
+porteuse_fin=enp1s0=1 
+fin=2026-12-10T18:34:15Z
+sortie=code 0
+bilan : PASSED (répétition, non comptée)
+# fin 2026-12-10T18:34:15Z, code 0
