@@ -1,0 +1,15 @@
+# d12-rv-arreter.sh, 2026-12-10T20:14:20Z, HEAD 0c8b6669, script 715aa80b99878f92
+accord du propriétaire, recopié : « Lancer l'envoi 7 (Reco.) »
+## avant : réseau supply-chain-replay yes ; VM sc-replay running ; autostart disable
+Once:
+## VM du PoC avant : sc-confiance=6 sc-build=7 sc-stockage=8 sc-replay=9 
+Domain 'sc-replay' is being shutdown
+
+OK   sc-replay arrêtée 4 s après la demande, sans destroy
+Network supply-chain-replay destroyed
+
+## après : réseau supply-chain-replay no ; VM sc-replay shut off ; autostart disable
+Once:
+## VM du PoC après : sc-confiance=6 sc-build=7 sc-stockage=8 
+OK   autres VM inchangées : sc-confiance=6 sc-build=7 sc-stockage=8 
+# fin 2026-12-10T20:14:24Z, code 0

@@ -809,6 +809,28 @@ empreinte du script `715aa80b` :
 
 Lancement en arrière-plan (attente de 120 s au plus, plus les appels virsh : au-delà du délai d'une commande au premier plan).
 
+## Envoi 7, fait le 10/12/2026
+
+Lancé en arrière-plan sur « Lancer l'envoi 7 (Reco.) ». Journal [`d12-rv-arreter.log`](d12-rv-arreter.log) : de 20:14:20Z à
+20:14:24Z, code 0, HEAD `0c8b6669`, script `715aa80b`.
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| RV-43 | avant : réseau `yes`, `sc-replay` `running`, autostart `disable` | tenue |
+| RV-44 | avant : `sc-confiance=6 sc-build=7 sc-stockage=8 sc-replay=9` | tenue (le redémarrage ACPI de `sc-stockage` a gardé son identifiant) |
+| RV-45 | arrêtée 4 s après la demande, `shutdown --mode acpi`, aucun `destroy` | tenue |
+| RV-46 | après : réseau `no`, `sc-replay` `shut off`, autostart `disable` | tenue |
+| RV-47 | après : `sc-confiance=6 sc-build=7 sc-stockage=8`, égal à l'avant | tenue |
+
+**RV-43 à RV-47 tenues, 0 écart.** Les mêmes identifiants qu'au démarrage de l'envoi 1 (16:14:09Z). Le journal ne contient ni
+adresse IPv4, ni chemin personnel, ni adresse électronique (grep avant commit).
+
+**Laissé** : le disque de `sc-replay` (`~/d12rv`, le chroot bookworm, go1.26.10 sous `/opt`) ; la définition du réseau ; sur
+l'hôte, `~/.cache/supply-chain-poc/16/rv` et `16/rv-porte`. Le dossier du banc `16/rv-arret-banc` (doublure et copies du script,
+lus par aucun script) est effacé après ce commit, par `find -delete`. RV-42 reste « en partie ».
+
+**Suite** : la poussée de `9c78d968` et des commits suivants, sur « Pousse » ; puis la cible suivante de la 16.
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
