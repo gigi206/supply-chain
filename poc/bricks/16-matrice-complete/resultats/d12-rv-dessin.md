@@ -630,9 +630,51 @@ Entre le relevé d'avant le lancement et celui de juste après la coupure, `tx` 
 
 **Envoi 5 fait** : « Pousse » (question à 19:40:47Z, réponse à 19:40:50Z). `3bac8bcf` est poussé vers `origin/claude/focused-fermi-ul5y20` (`9db2f025..3bac8bcf`, 349 commits, `verif-push` à 328 = 328), et `ls-remote` est conforme (relu à 19:40:57Z). La politique est figée au commit `090533db`, inchangée jusqu'à `3bac8bcf` : c'est le `POLITIQUE_COMMIT` de l'envoi 6.
 
-**Suite** :
-- envoi 5 : relecture par le propriétaire de la politique corrigée (`fd661408`), puis la poussée git sur « Pousse » ;
-- envoi 6 : signature, poussée et lecture de la VSA.
+**Suite** : l'envoi 6, signature, poussée et lecture de la VSA, puis la porte et Grafana (prédictions dans la section suivante).
+
+## Envoi 6 : VSA, poussée dans Zot, lecture, porte et Grafana (prédictions écrites à sec le 10/12/2026)
+
+Préparé à sec à partir de 19:45:18Z, sans VM, sans ssh, sans Zot, sans cluster ni `kubectl`. Modèles : [`e9-vsa.log`](../../07d-deb-go126/resultats/e9-vsa.log), [`e9-pousser_vsa.log`](../../07d-deb-go126/resultats/e9-pousser_vsa.log), [`e9-lire_vsa.log`](../../07d-deb-go126/resultats/e9-lire_vsa.log) et [`e9-vsa-loki.log`](../../07d-deb-go126/resultats/e9-vsa-loki.log) de la 07d (relus), et l'étape `porte` de [`d12-s.sh`](../d12-s.sh) (lignes 393 à 408, relues).
+
+**Pourquoi une poussée git d'abord** : `etape_vsa` refuse si HEAD n'est sur aucune branche distante ([`rejeu-d12.sh`](../rejeu-d12.sh), ligne 206). HEAD est `32c59bd8`, non poussé, et ce dessin ajoutera au moins un commit. La poussée sera demandée à part (« Pousse »), avec la liste de ce qui deviendra public, une fois le script de la porte écrit et relu.
+
+**Ce que fera l'envoi**, dans l'ordre :
+1. **Après l'accord, à sec** : écriture de `d12-rv-porte.sh` (étapes `porte` et `grafana`, sur le modèle de `d12-s.sh`), commit, relecture par le conseiller, recommit.
+2. **Poussée git**, sur une question séparée.
+3. `rejeu-d12.sh vsa`, avec `POLITIQUE_COMMIT=090533db`.
+   - Sur l'hôte : `git show 090533db:…/politique-replay-deb12.md`.
+   - Dans la VM, par ssh (compte `replay`) : `rm -rf` de `/home/replay/d12rv/r5`, puis copie de la politique et de `vsa_deb.py`.
+   - Puis, sous `unshare -rn` : `vsa_deb.py`, `cosign attest-blob` par la clé du domaine (`~/vsa/cosign.key`, lue par cosign seulement), et `verify-blob-attestation`.
+   - **Signature** sans journal de transparence ni horodatage (`signing-config` vide), comme à la 07d.
+   - L'énoncé et le bundle sont copiés dans `resultats/`.
+4. `rejeu-d12.sh pousser_vsa`, **poussée dans Zot** par le compte `poc-replay`, sur l'hôte. Le bundle est revérifié sous strace, et le sujet lu en anonyme. Deux blobs et un manifeste sont poussés **par digest** dans `builds/vsa/sample-app-deb12` : c'est **définitif**, car `poc-replay` n'a que `read` et `create` sur `builds/**` ([`zot.json`](../../08-trust-plane/stockage/zot.json)). Une relecture anonyme suit.
+5. `rejeu-d12.sh lire_vsa` : quatre lectures anonymes de Zot par cosign, sous strace. Deux sont des témoins, avec la clé de Chains et la clé de VSA croisées.
+6. `d12-rv-porte.sh porte` : **un Job de la porte** `porte-16-rv-bookworm-HHMMSS` dans l'espace `porte`, gardé. Il passe par `juger` de `politique.sh`, qui fait un `kubectl delete job --ignore-not-found` du même nom, puis un `create`. Un `kubectl create --dry-run=server` du même rendu le précède. Les images de la porte et des outils sont tirées de Zot par digest, celles qui sont déjà en service. Le conteneur `horodatage` vérifie les bundles de la TSA en lecture ; il n'y a aucun nouvel horodatage.
+7. `d12-rv-porte.sh grafana`, au moins 5 min après la porte. Ce sont des requêtes de l'auditeur dans Loki, qui ne relèvent que des comptes :
+   - `{noeud="sc-stockage", source="audit-zot"} |= "builds/vsa/sample-app-deb12" |= "poc-replay"`, dans la fenêtre de `pousser_vsa` ;
+   - `{job=~".+"} |= "porte-16-rv-bookworm-"`, dans la fenêtre de `porte` (sélecteur de Q, comme S-13).
+
+Ni Chains, ni l'affinity assistant, ni aucun hôte externe ne sont concernés, et aucun PipelineRun n'est lancé.
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| RV-34 | `vsa`, gardes : `090533db` sur `origin/claude/focused-fermi-ul5y20` (déjà vrai), HEAD poussé (après l'étape 2), `vsa_deb.py` non modifié, lignes OK et bilan de `d12-rv-rebuild.log` présents, manifeste du journal égal au sujet, aucune mention de projet dans la politique figée | haute |
+| RV-35 | `vsa_deb.py` sans KO. L'énoncé porte : `sbuild` 0.89.3+deb13u4, `mmdebstrap` 1.5.7-1+deb13u1, `dpkg-dev` 1.22.22, `go` go1.26.10 ; `verifier_deb.py` `9f0d2fb4`, `rebuild_deb.sh` `a5aae704`, `vsa_deb.py` `51246e9d` ; `timeVerified` 2026-12-10T19:18:09Z ; `resourceUri` `oci://sc-stockage.poc.test:5000/builds/sample-app-deb12@sha256:ca044da7…` ; `policy.uri` `https://github.com/gigi206/supply-chain/blob/090533db/poc/bricks/16-matrice-complete/rejeu-d12/politique-replay-deb12.md`, digest `0cd7d1d6` ; `inputAttestations` `horodatage/bundles@sha256:22763551…` ; `PASSED`, `POC_REPLAY_BIT_IDENTIQUE`, `slsaVersion` 1.2 | haute : les valeurs de l'essai, sauf `rebuild_deb.sh` (celui du rebuild, non celui de la répétition), `timeVerified` et la politique (digest calculé à sec par `git show 090533db:… \| sha256sum`) |
+| RV-36 | Signature : `signing-config` vide en code 0, `attest-blob` en code 0, `verify-blob-attestation` par la clé du domaine « Verified OK » ; bundle v0.3, `tlog` None, horodatage None, énoncé identique ; copies archivées aux mêmes sha256 que dans la VM | haute (07d) |
+| RV-37 | `pousser_vsa` : bundle revérifié sur l'hôte (code 0, aucune connexion hors de Zot) ; sujet lu dans Zot au digest `ca044da7` ; deux blobs et un manifeste poussés ; dans `builds/vsa/sample-app-deb12`, un referrer du deb (le bundle) et aucune étiquette ; referrers et étiquettes de `builds/sample-app-deb12` inchangés ; « bilan : tout OK » | haute (07d) |
+| RV-38 | `lire_vsa` : VSA acceptée par la clé de VSA, refusée par la clé de Chains ; provenance refusée par la clé de VSA, acceptée par la clé de Chains (témoin, au moins 1 vérifiée ; le nombre n'est pas prédit) ; chaque commande ne se connecte qu'à Zot ; « bilan : tout OK » | haute (07d) |
+| RV-39 | Porte : `ec` en succès sans violation, horodatage `ok`, **VSA `ok`, 1/1 retenue** dans `…/builds/vsa/sample-app-deb12`. À S-12, la VSA était le seul refus | haute pour la VSA (`vsa.sh`, lignes 36 à 45 : sujet, `verifier.id`, `PASSED`) |
+| RV-40 | Porte, scan : `ok`, d'où le Job en succès | **moyenne** : le dernier scan n'est pas relu. Le passage du CronJob du 10/12 à 13:15Z tombait pendant l'incident de `sc-stockage`. La règle admet un scan de 7 jours au plus (`scan_age_max_jours`), mais la limite de 3 jours sur la base (`base_age_max_jours`) n'est pas relue dans son détail. Un refus du scan ferait échouer le Job sans toucher au verdict de la VSA, mesuré à part |
+| RV-41 | Grafana : au moins une ligne pour chacune des deux requêtes | haute pour l'audit de Zot (07d) ; moyenne pour le Job (non relu depuis S-13) |
+| RV-42 | Effets laissés. **VM** : `~/d12rv/r5` réécrit (politique, `vsa_deb.py`, `enonce.json`, `vsa.bundle.json`, `vide.json`), rien d'autre. **Zot** : deux blobs et un manifeste dans `builds/vsa/sample-app-deb12`, définitifs. **Cluster** : le Job `porte-16-rv-bookworm-HHMMSS` et son pod, gardés. **Hôte** : `16/rv/anonyme` refait, `16/rv/pousser`, `politique`, `r5` et `lire.*` effacés, le dossier de journaux du Job de la porte sous `~/.cache/supply-chain-poc/16/rv-porte`. **Dépôt** : journaux `d12-rv-{vsa,pousser_vsa,lire_vsa}.log`, `d12-rv-vsa-enonce.json`, `d12-rv-vsa.bundle.json`, `d12-rv-vsa-manifeste.json`, `d12-rv-porte-{porte,grafana}.log` | haute |
+
+**Branches d'échec** :
+- Si une garde de `vsa` refuse, rien n'est signé et la suite revient au propriétaire.
+- Si `pousser_vsa` s'arrête après un blob, les blobs orphelins restent dans Zot, sans manifeste. Le journal est alors renommé en `-passage1` avant toute reprise, et la reprise est demandée.
+- Si la porte refuse la VSA, rien n'est retouché et la question revient au propriétaire.
+- Si le scan seul refuse, c'est consigné tel quel. La VSA reste jugée sur sa propre ligne, et aucun scan n'est relancé sans accord.
+
+Non relus avant l'envoi, par la règle des actions sur les VM et du cluster : l'état de `sc-replay`, celui de `~/d12rv/r4`, l'état du CronJob de scan et celui de Zot.
 
 ## Limites
 
