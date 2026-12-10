@@ -247,3 +247,49 @@ corrigé pour les passages suivants.
 | PW14 | entrée `url` hors de la liste revue : refus avant pip | « URL outside the reviewed list » ; 0 lancement de `python3` | **tenue** |
 | PW15 | sans `--wheels` : 0 lancement de pip ; 26 sdists | code 0 ; 26 sdists, 0 roue ; 0 lancement de `python3` | **tenue** |
 | écritures | 0 sous le dossier de Python de mise | 0 entrée modifiée (passages 2 et 3) | **tenue** |
+
+## Rejeu 36 (`banc/rejeu_final.sh` sur `3ec6a197`, 2026-12-10T22:56:06Z → 23:55:25Z, code 0)
+
+Binaire `c669dd19…`, celui de l'essai et des témoins. `python3` de closure :
+`~/.local/share/mise/installs/python/3.13.12/bin/python3`, pip 26.0.1.
+
+Journal : [resultats/rejeu-final-36.log](resultats/rejeu-final-36.log). Il est comparé ligne à ligne au rejeu 35, dates, durées
+et chemins temporaires neutralisés : 119 lignes diffèrent, toutes classées ci-dessous. Sortie entière des témoins pip :
+[resultats/pip-temoins-36.txt](resultats/pip-temoins-36.txt).
+
+### Verdicts des prédictions (cadrage-pip-binaire.md, « Prédictions du rejeu complet (rejeu 36) »)
+
+| Banc | Prédiction | Rejeu 36 |
+|---|---|---|
+| `PATH` du rejeu | Python de mise en tête ; les bancs en Python inchangés | **tenue** : ligne « python3 de closure (pip) : …/3.13.12/bin/python3 ; pip 26.0.1 » ; aucune sortie de banc en Python changée hors pip |
+| tests go | 19 paquets ok | **tenue** |
+| `diff_fermetures.py` | 43 sur 43 ; `pip-git` : flit_core téléchargé par pip ; `closure.json` et `deps/` égaux (2 fichiers) | **tenue** : 43 sur 43, écarts `[]` ; `pip-git` : 2 fichiers, 291 354 octets des deux côtés (closure 1,6 s, oracle 0,7 s). Le banc ne garde pas le journal de closure ; il a été relevé après coup, même binaire et même commande (2026-12-10T23:56:47Z, [resultats/pip-git-releve-36.txt](resultats/pip-git-releve-36.txt)) : « wheels downloaded by the real pip (pip 26.0.1 …) » ; `closure.json` identique à celui du rejeu (`cmp`), `deps/` identiques (`diff -r`) : `pip/flit_core-3.12.0-py3-none-any.whl` et l'archive git |
+| `pieces_e.sh` pip | `pip-git` installé | **tenue** : « Successfully installed itsdangerous-2.2.0 » |
+| mandataires, Konflux, `local_racine.sh`, `pipfile_formes.sh`, `local_dev.py` | inchangés (sdists seulement) | **tenue** : lignes pip identiques au rejeu 35 (X1 : 206 fichiers marqués, 26 URL vers le mandataire ; MT-base et MT-juste pip : 233 demandes ; pipfile ; file-pypi) |
+| `pip_temoins.py` | PW0 à PW15 comme prédit | **tenue** : lignes PW identiques au passage 3, durées à part ; dossier de Python de mise : 0 entrée modifiée |
+| reste | identique au rejeu 35, aux écarts connus près | **tenue** : écarts classés ci-dessous |
+
+### Écarts face au rejeu 35, hors pip
+
+- **MT-fetch-0** : codes 2 et 2, « DIFFÉRENT », au rejeu 35 ; ici codes 0 et 0, « égal (10 525 fichiers, égal de pnpm) ».
+  C'est attendu : le banc a été corrigé après le rejeu 35 (`60db6e6d`, magasin du système plus l'autorité du banc), et le
+  second passage 35b le montrait déjà.
+- **Comptes liés à l'ordre d'arrivée**, déjà nommés N au rejeu 35 ; leurs verdicts ne changent pas (raisons qui nomment
+  l'archive et 403, aucune n'accuse les identifiants) :
+  - MT-403 bundler : 7 → 12 demandes « 200 », et 78 → 73 refus qui nomment l'archive ;
+  - MT-403 pnpm : 308 → 105 demandes « 200 », et 0 → 4 demandes après le 403 ;
+  - MT-sans pnpm : 2 → 3 demandes « sans », comme MT-faux au passage 35b ;
+  - X5 pnpm-altere : 511 → 501 demandes servies.
+- **yarn, E1 par le vrai registre** : connexions au port 443, 73 → 46, pour 46 résolutions DNS dans les deux rejeux (rejeux 33
+  et 34 : 50 et 52). Mêmes noms, aucune adresse hors de `registry.yarnpkg.com`. Variation du réseau, cause N.
+- **Image `node:24` absente de docker au départ** : le `docker run` des pièces E (yarn 1) l'a tirée de Docker Hub (« Unable to
+  find image 'node:24' locally »).
+  - Image tirée : digest `sha256:2eff7bfe…`, image `39c2dd42…`, créée 2026-12-09T17:25:06Z.
+  - Les bancs (`pieces_e.sh`, `konflux_e2e.sh`, `konflux_generic.sh`) nomment l'image par étiquette, pas par digest. C'est un
+    prix des bancs, pas de l'outil.
+  - Cause de l'absence : non relevée.
+  - Résultats inchangés : 51 paquets installés, témoin refusé.
+- **Comme aux rejeux précédents** :
+  - sources de banc recréées : commits `59a4cce` → `9160f17` et `5ee907f` → `9215143`, `vcs_url` de c2 ;
+  - durées, chemins temporaires, horodatages de Hermeto et de la façade ;
+  - paquet nommé par Hermeto pnpm (`devlib` ou `prodlib`), qui alterne d'un rejeu à l'autre depuis le rejeu 30.

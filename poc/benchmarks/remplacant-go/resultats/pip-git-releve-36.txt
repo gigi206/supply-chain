@@ -1,0 +1,3 @@
+pip: the cache is not read for wheels, the real pip downloads (owner's decision of 10/12/2026)
+pip: wheels downloaded by the real pip (pip 26.0.1 from ~/.local/share/mise/installs/python/3.13.12/lib/python3.13/site-packages/pip (python 3.13))
+2 files, 291354 bytes, 2 components, 0 edges, 0 refused

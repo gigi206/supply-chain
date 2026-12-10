@@ -1,0 +1,21 @@
+début 2026-12-10T23:48:37Z ; binaire c669dd19a5370fb9
+copie entière : 620 fichiers de captures pypi et cargo égaux aux sommes ; 330 roues copiées
+PW0 : code 2 en 0 s ; roues 0 ; sdists 1 ; refus 1 (pip: ~/.local/share/mise/shims/python3 leads to /home/linuxbrew/.linuxbrew/Cellar/mise/2026.12.6/bin/mise, which is not a python3 binary (mis ×1) ; journal {'200 autre juste': 1, '200 index juste': 1}
+PW1 : code 2 en 0 s ; roues 0 ; sdists 1 ; refus 1 (pip: CLOSURE_PYTHON is not an absolute path: python3 ×1) ; journal {'200 autre juste': 1, '200 index juste': 1}
+PW2 : code 2 en 0 s ; roues 0 ; sdists 1 ; refus 1 (pip: /usr/bin/python3.14: only pip 26 is admitted (measured: 26.0.1): pip 25.1.1 from /usr/lib/python3/dist-packages/pip (python 3.14) ×1) ; journal {'200 autre juste': 1, '200 index juste': 1}
+PW3 : code 0 en 47 s ; roues 330 ; sdists 26 ; refus 0 (aucune) ; journal {'200 autre juste': 26, '200 crate juste': 181, '200 index juste': 26, '200 roue juste': 330} ; deps/pip égal à la référence : True (356 fichiers) ; URL des roues : {'préfixe des fichiers du mandataire': 330}
+PW4a : code 1 en 0 s ; roues 0 ; sdists 0 ; refus 0 (aucune) ; journal {'401 index fausse': 1} ; lancements de python3 : 0 ; REFUSED: https://localhost:18443/repository/pypi-proxy/simple/annotated-types/: 401
+PW4b : code 2 en 1 s ; roues 0 ; sdists 0 ; refus 356 (pip: not run with the proxy credentials, after the failure of cffi-2.1.1-cp310-cp310-manylinux2014_s390x.manylinux_2_17_s390x.whl ×329; https://localhost:18443/repository/pypi-proxy/packages/annotated-types/0.8.0/annotated_types-0.8.0.tar.gz: 401 ×1) ; journal {'200 index juste': 26, '401 autre juste': 1, '401 roue juste': 1}
+PW5 : code 0 en 1 s ; roues 1 ; sdists 1 ; refus 0 (aucune) ; journal {'200 autre juste': 1, '200 index juste': 1, '200 roue juste': 1}
+PW6 : code 1 en 0 s ; roues 0 ; sdists 0 ; refus 0 (aucune) ; journal {'401 index fausse': 1} ; occurrences de la valeur (« canari-nl », « suite-9e1d ») : 0
+PW7 : code 0 en 0 s ; roues 0 ; sdists 1 ; refus 0 (aucune) ; journal {'200 autre juste': 1, '200 index juste': 1} ; écrits ['pip/canari_backend-1.0.tar.gz'] ; canaris écrits : aucun
+PW8 : code 2 en 0 s ; roues 0 ; sdists 1 ; refus 1 (pip: unreadable wheel name 'rfc8785-0.1.4-py3-none-any.whl\n--pre x.whl' ×1) ; journal {'200 autre juste': 1, '200 index juste': 1}
+PW9 : code 2 en 0 s ; roues 0 ; sdists 1 ; refus 1 (pip: a wheel host given by an IP address is refused (pip's TLS, truststore, needs a name) ×1) ; journal {'200 autre juste': 1, '200 index juste': 1}
+PW10 : code 2 en 42 s ; roues 327 ; sdists 26 ; refus 3 (pip: not run with the proxy credentials, after the failure of rfc8785-0.1.4-py3-none-any.whl ×2; pip download failed for rfc8785-0.1.4-py3-none-any.whl (exit status 1): Collecting rfc8785 @ https://localhost:18443/repository/pypi-proxy/packages/rf ×1) ; journal {'200 autre juste': 26, '200 crate juste': 181, '200 index juste': 26, '200 roue juste': 328} ; refus de rfc8785-0.1.4-py3-none-any.whl : pip download failed for rfc8785-0.1.4-py3-none-any.whl (exit status 1): Collecting rfc8785 @ https://localhost:18443/repository/pypi-proxy/packages/rfc8785/0.1.
+PW11 : code 2 en 0 s ; roues 0 ; sdists 1 ; refus 1 (sha256 digest mismatch: expected <hex>…, got <hex>… ×1) ; journal {'200 autre juste': 1, '200 index juste': 1}
+PW12 : code 0 en 1 s ; roues 1 ; sdists 1 ; refus 0 (aucune) ; journal {'200 autre juste': 1, '200 index juste': 1, '200 roue juste': 1} ; canaris keyring : 0 ; lancés {'closure': 1, 'python3': 2} ; tentatives échouées {'lsb_release': 1, 'uname': 1}
+PW13 : code 0 en 1 s ; roues 1 ; sdists 1 ; refus 0 (aucune) ; journal {'200 autre juste': 1, '200 index juste': 1, '302 roue juste': 1} ; second mandataire (<nom>:18444) : {'200 roue sans': 1}
+PW14 : code 2 en 0 s ; roues 0 ; sdists 0 ; refus 1 (URL outside the reviewed list: https://localhost:18443/repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl ×1) ; lancements de python3 : 0
+PW15 : code 0 en 6 s ; roues 0 ; sdists 26 ; refus 0 (aucune) ; journal {'200 autre juste': 26, '200 crate juste': 181, '200 index juste': 26} ; lancements de python3 : 0
+dossier de Python de mise : 0 entrée(s) modifiée(s) depuis le début
+fin 2026-12-10T23:50:26Z
