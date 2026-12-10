@@ -13,13 +13,19 @@
 #            l'étiquette 24.04, index du verdict (lu dans j1-images.log) par digest, manifeste amd64 de l'index proposé ;
 #            hôtes tirés des seules lignes de requête (--> GET|HEAD)
 #   lecture  hors réseau, sur le dossier gardé : Go et critère, outils, paquets du chroot, règle du digest ; rejouable
+#   reprise  ajoutée après le relevé du 10/12 (5xx de snapshot.ubuntu.com), accord « Reprendre à T (Reco.) », question
+#            2026-12-10T21:08:00Z, réponse 21:08:10Z : même hôte, même T, huit fichiers au plus (InRelease de noble-updates
+#            d'abord, ses index, index de noble-security sur l'InRelease gardé et revérifié, puis noble-backports), seize
+#            requêtes au plus et vingt-quatre en cumul (hotes.txt non remis à zéro), arrêt au premier 5xx ; corps des
+#            réponses autres que 200 gardés dans le cache (<fichier>.corps-<code>), jamais dans git
 # curl sans -L : une redirection suivie au plus, vers le même hôte seulement (geste de lire() de j1-releve.sh).
 # Statuts de gpgv : VALIDSIG, NO_PUBKEY, ERRSIG, BADSIG, EXPKEYSIG, REVKEYSIG, EXPSIG et identifiants seulement.
 # Usage (racine du dépôt) : ACCORD="Lancer le relevé (Reco.)" mise exec -- bash poc/bricks/16-matrice-complete/u24-releve.sh cles|reseau|image|lecture
+#   reprise : ACCORD="Reprendre à T (Reco.)" bash poc/bricks/16-matrice-complete/u24-releve.sh reprise
 set -uo pipefail
 export LC_ALL=C
 umask 077
-E=${1:?étape : cles, reseau, image ou lecture}
+E=${1:?étape : cles, reseau, image, lecture ou reprise}
 R=poc/bricks/16-matrice-complete
 HOTE=snapshot.ubuntu.com
 T_SNAP=20261210T000000Z
@@ -50,6 +56,9 @@ case $E in
          test ! -e "$D/image" || { echo "existe déjà : $D/image"; exit 1; }
          command -v crane > /dev/null || { echo "crane absent (lancer sous mise exec)"; exit 1; } ;;
   lecture) test -s "$D/noble/integre" || { echo "index de noble absent ou non vérifié : $D/noble"; exit 1; } ;;
+  reprise) [ "${ACCORD:-}" = "Reprendre à T (Reco.)" ] || { echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1; }
+           test -s "$D/noble/integre" && test -s "$D/noble-security/InRelease" && test -s "$D/hotes.txt" && test -s "$G/cles.gpg" \
+             || { echo "état du relevé incomplet (noble, InRelease de noble-security, hotes.txt, trousseau)"; exit 1; } ;;
   *) echo "étape inconnue : $E"; exit 1 ;;
 esac
 N=0; KO=0
@@ -57,8 +66,12 @@ attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else ech
 verdict() { echo "VERDICT $1 : $2"; }
 ge() { [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" = "$2" ]; }   # $1 >= $2 (versions amont)
 amont() { local v=${1#*:}; echo "${v%%-*}"; }                                # sans époque ni révision
+ARRET=0; PLAFOND=24; CODE=
+budget() { [ "$(wc -l < "$D/hotes.txt")" -lt "$PLAFOND" ]; }
 lire() { # $1 = URL HTTPS, $2 = fichier, $3 = délai (s) ; une redirection suivie au plus, vers le même hôte seulement
   local u=$1 o=$2 t=$3 h c l lh
+  if [ "$ARRET" = 1 ]; then echo "  $u : non tenté (arrêt après un 5xx)"; CODE=non-tente; return 1; fi
+  if ! budget; then echo "  $u : non tenté (plafond de $PLAFOND requêtes atteint)"; ARRET=1; CODE=non-tente; return 1; fi
   h=${u#https://}; h=${h%%/*}; echo "$h" >> "$D/hotes.txt"
   read -r c l < <(curl -sS --proto '=https' --max-time "$t" -o "$o" -w '%{http_code} %{redirect_url}\n' "$u" 2>>"$D/curl-err.txt" || echo "000 -")
   case "$c" in
@@ -66,6 +79,7 @@ lire() { # $1 = URL HTTPS, $2 = fichier, $3 = délai (s) ; une redirection suivi
       lh=${l#https://}; lh=${lh%%/*}
       if [ "${l#https://}" != "$l" ] && [ "$lh" = "$h" ]; then
         echo "  $u : $c vers le même hôte, suivie une fois : ${l#https://$h}"
+        if ! budget; then echo "  redirection non suivie : plafond de $PLAFOND requêtes atteint"; ARRET=1; CODE=plafond; return 1; fi
         echo "$lh" >> "$D/hotes.txt"
         read -r c l < <(curl -sS --proto '=https' --max-time "$t" -o "$o" -w '%{http_code} %{redirect_url}\n' "$l" 2>>"$D/curl-err.txt" || echo "000 -")
         lh=${l#https://}; lh=${lh%%/*}
@@ -78,6 +92,9 @@ lire() { # $1 = URL HTTPS, $2 = fichier, $3 = délai (s) ; une redirection suivi
       fi ;;
     *) echo "  $u : $c" ;;
   esac
+  CODE=$c
+  if [ "$c" != 200 ] && [ -e "$o" ]; then mv -f "$o" "$o.corps-$c"; echo "  corps gardé dans le cache : $(stat -c %s "$o.corps-$c") octets"; fi
+  case $c in 5??) ARRET=1 ;; esac
   [ "$c" = 200 ]
 }
 statuts() { # fichier InRelease : statuts de gpgv, identifiants seulement (jamais GOODSIG ni uid)
@@ -286,6 +303,66 @@ etape_lecture() {
     if [ -s "$D/image/hotes-crane.txt" ]; then : > "$D/crane-verbeux.txt"; echo "  fichier verbeux de crane vidé"
     else echo "  fichier verbeux de crane GARDÉ : aucune ligne de requête reconnue (diagnostic)"; fi
   else echo "  étape image non faite"; fi
+}
+non_servi() { # $1 = libellé, $2 = prédiction : 404 = résultat, 5xx ou non tenté = non établie
+  case $CODE in
+    404) verdict "$2" "non tenue : $1 non servi, 404 (résultat, pas un échec)" ;;
+    *) verdict "$2" "non établie : $1 non servi ($CODE)" ;;
+  esac
+}
+poche_r() { # $1 = suite ; $2 = oui si l'InRelease est à tirer ; index main et universe ; integre si tout est conforme
+  local s=$1 k0=$KO dj dt c
+  mkdir -p "$D/$s"
+  echo "## $s, $T_SNAP"
+  if [ "$2" = oui ]; then
+    if ! lire "$BASE/$s/InRelease" "$D/$s/InRelease" 30; then
+      [ "$s" = noble-updates ] && { non_servi "InRelease de $s" UR1; non_servi "InRelease de $s" U4; }
+      [ "$s" = noble-backports ] && non_servi "InRelease de $s" U5b
+      return
+    fi
+    [ "$s" = noble-updates ] && verdict UR1 tenue
+    echo "  $(grep -E '^(Suite|Codename|Version|Date|Valid-Until):' "$D/$s/InRelease" | paste -sd';')"
+    echo "  sha256 de l'InRelease : $(sha256sum < "$D/$s/InRelease" | cut -c1-64)"
+    signes "$D/$s/InRelease" "$s" "$D/$s/statuts.txt"
+    if [ "$s" = noble-updates ]; then
+      dj=$(date -u -d "$(grep -m1 '^Date:' "$J2_UPDATES" | cut -d' ' -f2-)" +%s)
+      dt=$(date -u -d "$(grep -m1 '^Date:' "$D/$s/InRelease" | cut -d' ' -f2-)" +%s 2>/dev/null || echo 0)
+      if [ "$dt" -gt "$dj" ] && [ "$dt" -le "$T_EPOCH" ] && [ "$(sha256sum < "$D/$s/InRelease" | cut -c1-64)" != "$(sha256sum < "$J2_UPDATES" | cut -c1-64)" ]; then
+        verdict U4 tenue
+      else verdict U4 "non tenue (Date entre J2 et T, sha256 différent de J2 : pas les deux)"; fi
+    fi
+    [ "$s" = noble-backports ] && { [ "$KO" = "$k0" ] && verdict U5b tenue || verdict U5b "non tenue (signature non conforme)"; }
+    if [ "$KO" != "$k0" ]; then echo "ARRÊT de $s : InRelease non conforme, index non tirés"; return; fi
+  fi
+  for c in $COMPOSANTS; do
+    if [ "$ARRET" = 1 ]; then echo "  $s/$c : non tenté (arrêt après un 5xx ou plafond)"; continue; fi
+    index_xz "$D/$s/InRelease" "$BASE/$s" "$D/$s" "$c"
+  done
+  if [ "$KO" = "$k0" ] && [ -s "$D/$s/main/Packages" ] && [ -s "$D/$s/universe/Packages" ]; then
+    date -u +%FT%TZ > "$D/$s/integre"; echo "  $s : index vérifiés (U6)"
+  else echo "  $s : index incomplets (U6 non établie pour cette poche)"; fi
+}
+etape_reprise() {
+  local n0 sec
+  n0=$(wc -l < "$D/hotes.txt")
+  echo "## état repris : $n0 requêtes déjà faites (plafond cumulé : $PLAFOND)"
+  A=$(sed -n 117p "$J2_PRED" | grep -oE 'VALIDSIG [0-9A-F]{40}' | awk '{print $2}')
+  attendu "trousseau du relevé égal à celui de J2" "$(sha256sum < "$G/cles.gpg" | cut -c1-64)" "$(sha256sum < "$TROUSSEAU" | cut -c1-64)"
+  echo "## noble-security : InRelease gardé, revérifié hors réseau"
+  sec=$(awk '/^## noble-security/ {f = 1} f && /sha256 de l.InRelease : / {print $NF; exit}' "$R/resultats/u24-releve-reseau.log")
+  attendu "noble-security : sha256 de l'InRelease gardé égal à celui du journal du relevé" "$(sha256sum < "$D/noble-security/InRelease" | cut -c1-64)" "${sec:-?}"
+  signes "$D/noble-security/InRelease" "noble-security (gardé)" "$D/noble-security/statuts-reprise.txt"
+  if [ "$KO" != 0 ]; then echo "ARRÊT avant toute requête : état repris non conforme"; return; fi
+  poche_r noble-updates oui
+  poche_r noble-security non
+  poche_r noble-backports oui
+  echo "## hôtes joints par curl, en cumul (UR3)"
+  sort "$D/hotes.txt" | uniq -c | sed 's/^/  /'
+  echo "  requêtes de la reprise : $(( $(wc -l < "$D/hotes.txt") - n0 )) (accord : seize au plus) ; en cumul : $(wc -l < "$D/hotes.txt") (vingt-quatre au plus)"
+  attendu "hôtes joints par curl : $HOTE seul" "$(sort -u "$D/hotes.txt" | paste -sd' ')" "$HOTE"
+  attendu "requêtes en cumul : vingt-quatre au plus" "$([ "$(wc -l < "$D/hotes.txt")" -le 24 ] && echo oui || echo non)" oui
+  [ "$KO" = 0 ] && [ "$(wc -l < "$D/hotes.txt")" -le 24 ] && verdict UR3 tenue || verdict UR3 "non tenue"
+  echo "  arrêt après un 5xx : $([ "$ARRET" = 1 ] && echo oui || echo non) ; corps gardés : $(find "$D" -name '*.corps-*' | wc -l)"
 }
 debut=$(date -u +%FT%TZ)
 mkdir -p "$HOME/.cache/supply-chain-poc/16"
