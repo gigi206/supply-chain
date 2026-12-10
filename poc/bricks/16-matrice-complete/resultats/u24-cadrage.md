@@ -101,6 +101,15 @@ Hôte prévu : `snapshot.ubuntu.com`. Un second canal pour la clé sera proposé
 
 Sous la graine, le **premier essai capable d'invalider tôt** l'amorçage croisé est une simulation du type L1 : `mmdebstrap --simulate` de la graine, hors ligne, sur l'index de noble mis en cache par le relevé. Le repli se jouerait ainsi avant tout build.
 
+## Réponse du propriétaire
+
+Question posée le 10/12 à 20:45:07Z, réponse à 20:45:46Z (journal de la session, tronqué à la seconde) : « **Garder ubuntu:24.04 (A)** », verbatim. La recommandation de la session (« Graine pour noble ») n'est pas retenue.
+
+- **La décision des 04 et 05/12 s'applique.** L'amorce de noble est l'image native `ubuntu:24.04`, sous la voie A. La graine reste le plan de sortie, non mesuré.
+- **Seule la préparation à sec est lancée.** Le tirage et l'épinglage de l'image demanderont un accord nommé de téléchargement, avec l'hôte et le digest.
+- **Le point que A laisse ouvert** est écrit en face pour le dessin. Il s'agit de l'égalité de couche entre le chroot noble de la plateforme, bâti par le mmdebstrap de noble, et celui de la VM `debian-13-generic`. Deux voies restent à lire : les outils de noble dans le domaine (le chroot de l'image servant d'outil, ou autre chose), ou une politique de replay qui dit autrement ce qui lie la racine. Aucune n'est choisie ici.
+- **Première étape suivante**, à préparer à sec : le relevé décrit plus haut (`InRelease` datés de noble et de sa poche de sécurité, composants, Go, nodejs, clé d'archive), auquel s'ajoute ce qu'exige A : l'index et le digest de `ubuntu:24.04` à épingler, et les versions de mmdebstrap et de sbuild dans noble.
+
 ## Relectures
 
 - Le conseiller a relu la direction avant l'écriture, puis le fichier après `10027767`.
