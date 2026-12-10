@@ -122,9 +122,19 @@ Un verdict par envoi : **noble d'abord, puis nodejs, puis les outils si un addit
 - **Journaux** : `u24-sante-reprise.log`, neuf. Celui de `lecture` est renommé en `-passage1.log` avant de rejouer l'étape.
 - **Ce qu'elle achète** : aucune ligne de la table des verdicts ne change, sauf si le csv diffère de celui de l'hôte. Le gain, c'est une source des dates figée par sha256 à T.
 
+## Reprise de S1 : accord, script, banc
+
+- **Accord** : « Reprendre S1 (Reco.) », verbatim. Question à 2026-12-10T22:25:54Z, réponse à 22:26:20Z (journal de la session). L'autre choix était « Dates de l'hôte ».
+- **Script** : étape `reprise` de [`u24-sante.sh`](../u24-sante.sh), écrite en `c7ce2511`.
+- **Banc hors réseau** (scratchpad, `unshare -rn`, sur `c7ce2511`, dossier effacé ensuite) : une doublure de curl répond 503. Résultat : arrêt, 1 requête comptée à part (2 en tout), corps du relevé mis de côté (`-releve`) et nouveau corps gardé, aucune extraction, code 1.
+- **Issues écrites avant le lancement** :
+  - **5xx ou 000** : on s'arrête. Les dates de l'hôte font foi, avec leur limite, sans troisième essai.
+  - **404, ou redirection vers un autre hôte** : aucune requête de plus, et les dates de l'hôte servent avec leur limite. Le fait (404 à T, ou nom de l'hôte de redirection) est consigné et porté au propriétaire, **sans être classé « incident passager »** : aucun fichier de `pool/` n'a encore été servi par cet hôte.
+  - **`.deb` servi et conforme** : le journal de `lecture` est renommé en `-passage1.log`, et l'étape est rejouée. La branche qui lit le csv du `.deb` est d'abord jouée à blanc. Si l'extraction échoue, une étape hors réseau est écrite et commitée, jamais improvisée à la main.
+
 ## Relectures
 
-- Le conseiller a relu l'orientation avant l'écriture, puis le texte après `92c2e14a`. Il a relu le script après `f576772b` ; les deux retouches qui ont suivi (arrêt sur strophe ambiguë, redirections nommées) ne sont pas relues. Il a relu les résultats après `14c2ad84` ; la section « Reprise de S1 proposée » n'est pas relue.
+- Le conseiller a relu l'orientation avant l'écriture, puis le texte après `92c2e14a`. Il a relu le script après `f576772b` ; les deux retouches qui ont suivi (arrêt sur strophe ambiguë, redirections nommées) ne sont pas relues. Il a relu les résultats après `14c2ad84`, puis l'étape `reprise` après `c7ce2511`. La section « Reprise de S1 proposée » et les issues écrites ensuite (404, redirection) ne sont pas relues.
 - Retouches faites ensuite, **non relues** :
   - mesures locales marquées « à la main, à rejouer », et étape `lecture` prévue sous les deux choix ;
   - ligne de nodejs ramenée à ce qui est établi, avec les options restantes ;
