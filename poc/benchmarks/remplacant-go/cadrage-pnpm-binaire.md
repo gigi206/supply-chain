@@ -774,3 +774,17 @@ Selon PB-H3 : si pnpm laisse un fichier dans un magasin inscriptible, `closure f
 
 - **Suite** : bancs adaptés (`PATH`, témoins du client sur bundler, « égal » de pnpm, comparaison au verrou), `pnpm_temoins.sh`,
   puis rejeu 35.
+
+## Contrôles avant le rejeu 35 (relevé `date -u` : 2026-12-10T19:42:45Z), prédictions avant les lancements
+
+Relecture du conseiller après l'adaptation des bancs (`b7229f2e`) : bancs réécrits jamais exécutés seuls, « égal » de pnpm sans
+témoin, écho possible d'identifiants par la sortie de pnpm (closure en recopie les 1 500 derniers caractères dans ses refus).
+Binaire du rejeu 34 gardé (`~/.cache/supply-chain-argo-l3/remplacant-go/binaires/closure-rejeu34`) pour `c2_natif_identique.sh`,
+que `rejeu_final.sh` n'appelle pas : joué à la main après le rejeu 35.
+
+| Contrôle | Prédiction |
+|---|---|
+| CR-1 : `closure fetch` de pnpm-ni par le mandataire de banc (captures, `--exige-auth`), mot de passe **faux**, `unshare -rn` ; recherche dans le journal, `closure.json`, `bom.json`, `bom.spdx.json` de `authoriz`, `_auth`, `Basic`, des canaris entiers et des 4 premiers caractères de chaque base64 canari | refus (401 par la sortie de pnpm) ; 0 occurrence partout (PB-M : 0 canari entier) |
+| CR-2 : deux `closure fetch` de pnpm-defu (réseau) | `index.db` différents octet pour octet ; `pnpm_egal.py arbres` sur les deux `deps/` et `closure` sur les deux `closure.json` : « égal » ; un octet ajouté à un fichier de `v11/files` : « DIFFÉRENT » |
+| CR-3 : bancs réécrits joués seuls (binaire de `HEAD`) | `konflux_pnpm.sh`, `diff_fermetures.py pnpm-ni pnpm-defu`, `chemins_file.sh`, `c2_backends.sh`, `file_racine.sh`, `local_racine.sh` : comme la table du rejeu 35 ; `chemins_file.sh` pnpm admis : code non nul en moins de 300 s (N) |
+| CR-4 : liens durs après la construction de `konflux_pnpm.sh` | `nlink` des fichiers du magasin : N (PB-H5 : 2 dans la copie de closure) ; s'il vaut 2, une construction qui écrit dans `node_modules` modifie la fermeture : limite à nommer |
