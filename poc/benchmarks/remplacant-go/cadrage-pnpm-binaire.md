@@ -799,4 +799,5 @@ que `rejeu_final.sh` n'appelle pas : joué à la main après le rejeu 35.
 | CR-4 | 9 598 fichiers du magasin à `nlink` 2 (ou plus) après la construction : pnpm lie en dur le magasin dans `node_modules` ; une construction qui écrit dans `node_modules` modifie la fermeture : **limite nommée** |
 
 - Conséquence de D-P5 nommée : un scénario du corpus de Hermeto (`pnpm_e2e_v10`) est refusé par closure fetch.
-- Commentaire périmé de `internal/hermeto/input.go`:171 corrigé (`cf717acb`, sans changement de code compilé).
+- Commentaire périmé de `internal/hermeto/input.go`:171 corrigé (`cf717acb`). Retouche après le rejeu : le binaire du rejeu
+  (`ba16a270`) diffère de celui des contrôles (`76987c14`), cause N ; le rejeu 35 couvre le binaire final.

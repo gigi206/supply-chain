@@ -27,10 +27,10 @@ correction du banc MT-fetch-0 (`60db6e6d`), [resultats/mandataires-temoins-35b.t
 | X5 `cargo-dl-hors` | refus par la porte | **tenue, et pour la bonne raison** : au rejeu 34 il refusait par « cargo: not found in PATH » (corrigé après coup), ici « dl … is not on the proxy's origin » dans le rejeu même |
 | `pnpm SPDX` | 522 paquets avec `sourceInfo` | **tenue** (marque explicite) |
 | MT-base, MT-juste pnpm | code 0 ; 522 « juste » (+1 `/pnpm` 404) ; égal de pnpm | **tenue** : égal (10 527 fichiers) ; canaris 0, 0 dans les `execve` des enfants (4 relus) |
-| MT-sans, MT-faux pnpm | 2 demandes « sans » ; 2 « fausse » | **tenue** pour MT-sans (2) ; MT-faux : 2 au rejeu, **3** au second passage (demandes simultanées de pnpm avant le premier 401) ; canaris 0 |
+| MT-sans, MT-faux pnpm | 2 demandes « sans » ; 2 « fausse » | **tenue** pour MT-sans (2) ; MT-faux : 2 au rejeu, **3** au second passage (cause N) ; canaris 0 |
 | MT-403 bundler (client de closure) | raisons qui nomment l'archive et 403, aucune n'accuse les identifiants | **tenue** : au rejeu, 78 refus « after … : 403 » ; au second passage le 403 arrive en dernier : un seul refus, « …actionpack-8.1.3.gem: 403 », que le motif du banc ne compte pas (ordre d'arrivée) ; 0 accusant les identifiants |
 | MT-403 pnpm | code non nul, raison de pnpm nommant l'archive et 403 | **tenue** : « Tarball server returned HTTP 403 for …typescript-6.0.3.tgz » ; 0 accusant les identifiants |
-| MT-fetch-0 | égal de pnpm | **tenue après correction du banc** : au rejeu, codes 2 et 2, « invalid peer certificate: UnknownIssuer » (le banc imposait `SSL_CERT_FILE` sur la seule autorité du banc, que le client de closure n'employait pas pour ce cas et que pnpm applique) ; banc corrigé (`60db6e6d`, magasin du système plus l'autorité du banc) : codes 0 et 0, égal de pnpm (10 525 fichiers) |
+| MT-fetch-0 | égal de pnpm | **fausse au rejeu, changement de comportement de l'outil** : même commande et même environnement (`SSL_CERT_FILE` sur la seule autorité du banc, sans mandataire pnpm, vrai registre) : code 0 au rejeu 34, codes 2 et 2 au rejeu 35, « invalid peer certificate: UnknownIssuer » : pnpm prend `SSL_CERT_FILE` comme seules racines (cause du code 0 du client de closure au rejeu 34 : N). Avec un fichier qui réunit le magasin du système et l'autorité du banc (banc changé, `60db6e6d`) : codes 0 et 0, égal de pnpm (10 525 fichiers). Voir « Prix et limites » et la question posée |
 | MT-fetch-1 pnpm, MT-fetch-2, MT-fetch-3, MT-url pnpm | égal de pnpm ; inchangés | **tenue** : deps égal de pnpm, `closure.json` égal (hors `index.db`), SBOM égaux ; MT-fetch-3 refus du login seul et gomod non demandé journalisé |
 | `file_racine.sh` pnpm | closure : ok admis, absent, altéré, dossier refusés avant pnpm ; façade code 8 | **tenue** |
 | `local_racine.sh` pnpm | dedans admis, hors refusé | **tenue** |
@@ -67,6 +67,11 @@ correction du banc MT-fetch-0 (`60db6e6d`), [resultats/mandataires-temoins-35b.t
   l'index (= `integrity` du verrou, tout ou rien pour tous les paquets pnpm d'une demande).
 - **SBOM** : plus de SHA-256 d'archive pour les composants pnpm (accepté, « Accepter, nommé ») ; SHA-512 du verrou et licences
   gardés (licences lues dans le `package.json` installé, lié au magasin par son sha512). Hermeto n'écrit ni empreinte ni licence.
+- **Autorité TLS** : pnpm prend le `SSL_CERT_FILE` de l'appelant comme **seules** racines (MT-fetch-0) ; npm et yarn 2+ y
+  ajoutent les racines de node (« Magasin système », YR-A3, YR-A6). Un appelant qui pose `SSL_CERT_FILE` pour une autorité
+  d'entreprise, sans mandataire pnpm, voit `closure fetch` échouer là où il passait au rejeu 34.
+- **Licences** : relues pour pnpm-ni et pnpm-defu avec le binaire du rejeu 34 (`closure-rejeu34`, 2026-12-10T20:53:15Z) :
+  licences identiques composant par composant (522 et 500).
 - **Reproductibilité** : `index.db` change d'un lancement à l'autre ; `closure.json` aussi (taille et sha256 d'`index.db`) ;
   « égal » de pnpm défini et éprouvé (CR-2).
 - **Construction par le chemin Konflux** (sans `closure env`) : un fichier du magasin altéré **à date remise** est installé par
@@ -79,10 +84,12 @@ correction du banc MT-fetch-0 (`60db6e6d`), [resultats/mandataires-temoins-35b.t
   closure fetch ; la façade garde ses refus d'avant (code 8 pour toute entrée hors registre).
 - **Version** : pnpm 12.26.0 seul mesuré ; la version épinglée par le projet est ignorée (bascule coupée, D-P2), au
   téléchargement comme à la construction.
-- **Non mesurés** : espaces de travail à plusieurs projets ; jsr ; `requireAuthentication` du Nexus du propriétaire ;
+- **Non mesurés** : espaces de travail à plusieurs projets ; plusieurs paquets pnpm dans une demande (magasin partagé, tout ou
+  rien) ; jsr ; `requireAuthentication` du Nexus du propriétaire ;
   `nexus_capture.sh` (marques face à Hermeto sur le vrai Nexus, Z3 pnpm) non rejoué.
 - **Écarts de forme** : `closure.json` écrit `"url": ""` pour les fichiers du magasin (la conception disait « sans `url` ») ;
   `closure env` garde `pnpm_config_registry` (registre `file:` sur `deps/npm`) dans le bloc npm, sans effet pour un projet
   pnpm seul.
-- **Défauts de banc vus au rejeu** : MT-fetch-0 (`SSL_CERT_FILE`, corrigé et rejoué) ; le motif de MT-403 ne compte que les refus
-  « after … : 403 ».
+- **Défaut de banc vu au rejeu** : le motif de MT-403 ne compte que les refus « after … : 403 ».
+- **Binaire** : le binaire des contrôles (`76987c14`, `e59180c9`) et celui du rejeu (`ba16a270`, `946caa34`) diffèrent, bien que
+  le seul changement de code entre eux soit un commentaire (`cf717acb`) : cause N ; le rejeu 35 couvre le binaire final.
