@@ -19,14 +19,15 @@ E=${1:?étape : reseau ou lecture}
 R=poc/bricks/16-matrice-complete
 W=${W:-$HOME/.cache/supply-chain-poc/16/u24-node}
 J=${J:-$R/resultats/u24-node-n1-$E.log}
-AUJ=$(date -u +%F)
 UA='User-Agent: releve-sante-poc'
 HOTES_ACCORD="api.github.com api.securityscorecards.dev nodejs.org raw.githubusercontent.com"
 test ! -e "$J" || { echo "existe déjà : $J"; exit 1; }
 case $E in
   reseau) [ "${ACCORD:-}" = "Lancer N1 (Reco.)" ] || { echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1; }
-          test ! -e "$W" || { echo "existe déjà : $W"; exit 1; } ;;
-  lecture) test -s "$W/codes.tsv" || { echo "relevé absent : $W/codes.tsv"; exit 1; } ;;
+          test ! -e "$W" || { echo "existe déjà : $W"; exit 1; }
+          AUJ=$(date -u +%F); CSUF="" ;;
+  lecture) test -s "$W/codes.tsv" && test -s "$W/date.txt" || { echo "relevé absent : $W/codes.tsv ou $W/date.txt"; exit 1; }
+           AUJ=$(cat "$W/date.txt"); CSUF=-lecture ;;   # date gelée par reseau : seule reseau l'écrit
   *) echo "étape inconnue : $E"; exit 1 ;;
 esac
 N=0; KO=0; ARRET=0; REQ=0
@@ -67,10 +68,10 @@ lire() { # $1 = nom de la requête, $2 = URL HTTPS, $3 = fichier, $4 = HEAD (1) 
   case $c in 5??|000) ARRET=1; echo "ARRÊT : $nom a rendu $c ; aucune reprise sans nouvel accord" ;; esac
   [ "$c" = 200 ]
 }
-candidates() { # écrit $W/lignes.tsv et $W/candidates.tsv à partir d'index.json et de schedule.json (hors réseau)
-  python3 -I - "$W/index.json" "$W/schedule.json" "$AUJ" "$W" <<'PY'
+candidates() { # écrit $W/candidates$CSUF.tsv et $W/lts-recente$CSUF.txt à partir d'index.json et de schedule.json, à la date $AUJ
+  python3 -I - "$W/index.json" "$W/schedule.json" "$AUJ" "$W" "$CSUF" <<'PY'
 import datetime, json, os, re, sys
-idx_p, sch_p, auj, w = sys.argv[1], sys.argv[2], datetime.date.fromisoformat(sys.argv[3]), sys.argv[4]
+idx_p, sch_p, auj, w, suf = sys.argv[1], sys.argv[2], datetime.date.fromisoformat(sys.argv[3]), sys.argv[4], sys.argv[5]
 def charge(p):
     try:
         return json.load(open(p, encoding="utf-8"))
@@ -79,7 +80,7 @@ def charge(p):
 idx, sch = charge(idx_p), charge(sch_p)
 if not isinstance(idx, list):
     print("  index.json absent ou illisible : candidates non établies")
-    open(os.path.join(w, "candidates.tsv"), "w").close(); sys.exit(0)
+    open(os.path.join(w, "candidates" + suf + ".tsv"), "w").close(); sys.exit(0)
 if not isinstance(sch, dict):
     print("  schedule.json absent ou illisible : fins de vie non établies (repli sur le champ lts de R1)")
     sch = None
@@ -122,12 +123,12 @@ if sch is not None:
 else:
     cand.sort(key=lambda x: x[0], reverse=True)
 print("  candidates : %d" % len(cand))
-with open(os.path.join(w, "candidates.tsv"), "w") as f:
+with open(os.path.join(w, "candidates" + suf + ".tsv"), "w") as f:
     for x in cand[:3]:
         f.write("\t".join(str(y) for y in x) + "\n")
         print("    v%s : %s du %s (%s jours), fin %s" % x)
 recente = max([x[0] for x in lignes if sch is not None and x[7] not in ("", "non établi") and x[7] <= str(auj)] or [0])
-open(os.path.join(w, "lts-recente.txt"), "w").write(str(recente) + "\n")
+open(os.path.join(w, "lts-recente" + suf + ".txt"), "w").write(str(recente) + "\n")
 PY
 }
 signataires_vides() { # $1 = fichier signé : identifiants des signataires, trousseau vide
@@ -135,9 +136,10 @@ signataires_vides() { # $1 = fichier signé : identifiants des signataires, trou
     | awk '$2 == "ERRSIG" {print $3, ($9 ~ /^[0-9A-F]{40}$/ ? $9 : "-")} $2 == "NO_PUBKEY" {print $3, "-"}' | sort -u
 }
 etape_reseau() {
-  local v tete="" kid fpr url ok p n depuis
+  local v tete="" kid fpr url ok p n r depuis
   mkdir -p "$W/gnupg-vide" "$W/gnupg" "$W/cles" "$W/commits"; : > "$W/gnupg-vide/vide.gpg"
   : > "$W/hotes.txt"; : > "$W/curl-err.txt"; : > "$W/non-suivies.txt"; : > "$W/codes.tsv"
+  echo "$AUJ" > "$W/date.txt"; echo "date du relevé (gelée pour lecture) : $AUJ"
   echo "## R1, R2 : lignes de Node"
   lire R1 https://nodejs.org/dist/index.json "$W/index.json" 0 && { json_ok "$W/index.json" && echo "  index.json : JSON valide, sha256 $(h16 "$W/index.json")…, $(stat -c %s "$W/index.json") octets" || attendu "index.json : JSON valide" non oui; }
   lire R2 https://raw.githubusercontent.com/nodejs/Release/main/schedule.json "$W/schedule.json" 0 && { json_ok "$W/schedule.json" && echo "  schedule.json : JSON valide, sha256 $(h16 "$W/schedule.json")…" || attendu "schedule.json : JSON valide" non oui; }
@@ -176,7 +178,8 @@ etape_reseau() {
       [ "$ok" = 1 ] || { echo "  $kid : download_url refusée (hôte ou préfixe de chemin)"; continue; }
       echo "## R7 : clé $kid"
       if lire "R7-$kid" "$url" "$W/cles/$kid.asc" 0; then
-        gpg --homedir "$W/gnupg" --batch --quiet --no-default-keyring --keyring "$W/gnupg/node.gpg" --import "$W/cles/$kid.asc" > /dev/null 2>&1
+        r=0; gpg --homedir "$W/gnupg" --batch --quiet --no-default-keyring --keyring "$W/gnupg/node.gpg" --import "$W/cles/$kid.asc" > /dev/null 2>&1 || r=$?
+        echo "  import : code $r (sortie jetée : elle affiche des uid)"
         echo "  importée : empreintes primaires du trousseau : $(gpg --homedir "$W/gnupg" --batch --no-default-keyring --keyring "$W/gnupg/node.gpg" --with-colons --list-keys 2>/dev/null | awk -F: '$1 == "pub" {p = 1; next} $1 == "fpr" && p {print $10; p = 0}' | paste -sd' ')"
       fi
     done < <(cut -f2 "$W/signataires.tsv" | sort -u | head -3)
@@ -212,14 +215,16 @@ etape_reseau() {
   echo "hôtes joints : $(sort -u "$W/hotes.txt" | paste -sd' ')"
   echo "redirections non suivies : $(wc -l < "$W/non-suivies.txt")"
   echo "erreurs de curl : $(wc -l < "$W/curl-err.txt") ligne(s)"
+  echo "requêtes hors 200 ou non tentées : $(awk -F'\t' '$3 != "200"' "$W/codes.tsv" | wc -l) (ces écarts ne comptent pas dans le code de sortie : ils se lisent en P1, à l'étape lecture)"
 }
 etape_lecture() {
-  local tete v kid maj f nsig st prim ligne rd x ret cl prov sec dco cla sc sr n200 hj nc rec p4 et nb pubs tot
+  local tete v kid maj f rm_v nsig st prim ligne rd x ret cl prov sec dco cla sc sr n200 hj nc rec p4 et nb pubs tot
   tete=$(cat "$W/tete.txt" 2>/dev/null)
   echo "## codes des requêtes"
   awk -F'\t' '{print "  " $1 " : " $3}' "$W/codes.tsv"
-  echo "## candidates (recalculées hors réseau)"
+  echo "## candidates (recalculées hors réseau, à la date gelée $AUJ)"
   candidates
+  attendu "candidates de lecture égales à celles de reseau" "$(sha256sum < "$W/candidates-lecture.tsv" | cut -c1-16)" "$(sha256sum < "$W/candidates.tsv" | cut -c1-16)"
   echo "## signatures (gpgv, trousseau des clés de R7)"
   : > "$W/retenue.tsv"
   while IFS=$'\t' read -r maj v _ _ _; do
@@ -227,13 +232,18 @@ etape_lecture() {
     f=$W/$v/SHASUMS256.txt.asc
     if [ ! -s "$f" ]; then echo "  $v : sommes non tirées : signature non établie"; continue; fi
     nsig=$(awk -F'\t' -v v="$v" '$1 == v' "$W/signataires.tsv" | cut -f2 | sort -u | wc -l)
+    rm_v=$W/$v/SHASUMS256.verifie; : > "$rm_v"
     if [ -s "$W/gnupg/node.gpg" ]; then
-      st=$(gpgv --homedir "$W/gnupg" --keyring "$W/gnupg/node.gpg" --status-fd 1 "$f" 2>/dev/null | awk '$2 ~ /^(VALIDSIG|NO_PUBKEY|ERRSIG|BADSIG|EXPKEYSIG|REVKEYSIG|EXPSIG)$/ {print $2, $3, ($2 == "VALIDSIG" ? $NF : "")}')
+      gpgv --homedir "$W/gnupg" --keyring "$W/gnupg/node.gpg" --output - --status-fd 3 "$f" 3> "$W/$v/statut.txt" > "$rm_v" 2>/dev/null
+      st=$(awk '$2 ~ /^(VALIDSIG|NO_PUBKEY|ERRSIG|BADSIG|EXPKEYSIG|REVKEYSIG|EXPSIG)$/ {print $2, $3, ($2 == "VALIDSIG" ? $NF : "")}' "$W/$v/statut.txt")
     else st="aucune clé importée"; fi
     echo "  $v : signataires lus $nsig ; statuts : $(echo "$st" | paste -sd';')"
     prim=$(echo "$st" | awk '$1 == "VALIDSIG" {print $3}' | sort -u | paste -sd' ')
-    ligne=$(grep -cE "^[0-9a-f]{64}  node-$v-linux-x64\.tar\.xz$" "$f")
-    echo "    ligne linux-x64.tar.xz : $ligne ; sha256 annoncé (préfixe) : $(grep -E "  node-$v-linux-x64\.tar\.xz$" "$f" | cut -c1-16)…"
+    if [ "$(echo "$st" | awk '$1 ~ /^(BADSIG|EXPKEYSIG|REVKEYSIG|EXPSIG)$/' | wc -l)" != 0 ]; then
+      echo "    VALIDSIG accompagné de BADSIG, EXPKEYSIG, REVKEYSIG ou EXPSIG : à trancher, la ligne n'est pas retenue"; prim=""
+    fi
+    ligne=$(grep -cE "^[0-9a-f]{64}  node-$v-linux-x64\.tar\.xz$" "$rm_v")
+    echo "    ligne linux-x64.tar.xz dans le texte vérifié par gpgv : $ligne (dans le fichier brut : $(grep -cE "^[0-9a-f]{64}  node-$v-linux-x64\.tar\.xz$" "$f")) ; sha256 annoncé (préfixe, texte vérifié) : $(grep -E "  node-$v-linux-x64\.tar\.xz$" "$rm_v" | cut -c1-16)…"
     rd=non; if [ -s "$W/$v/README.md" ]; then
       rd=0; for x in $prim; do rd=$((rd + $(grep -ci "$x" "$W/$v/README.md"))); done
       [ -n "$prim" ] || for kid in $(awk -F'\t' -v v="$v" '$1 == v {print $2}' "$W/signataires.tsv"); do rd=$((rd + $(grep -ci "$kid" "$W/$v/README.md"))); done
@@ -271,9 +281,12 @@ for x in c:
     else: cl["autres"] += 1; autres[dom] = autres.get(dom, 0) + 1
 with open(os.path.join(d, "domaines-autres.tsv"), "w") as f:
     for k, v in sorted(autres.items(), key=lambda kv: -kv[1]): f.write("%d\t%s\n" % (v, k))
-print("  état : %s ; commits : %d%s ; auteurs distincts (par adresse) : %d" % (etat, len(c), " (plafond)" if etat == "plafond" else "", len(auteurs)))
-for k, v in cl.items(): print("  %s : %d" % (k, v))
-print("  autres : %d domaine(s) distinct(s) ; liste dans le cache seulement" % len(autres))
+if etat in ("complet", "plafond"):
+    print("  état : %s ; commits : %d%s ; auteurs distincts (par adresse) : %d" % (etat, len(c), " (au moins, plafond)" if etat == "plafond" else "", len(auteurs)))
+    for k, v in cl.items(): print("  %s : %d" % (k, v))
+    print("  autres : %d domaine(s) distinct(s) ; liste dans le cache seulement" % len(autres))
+else:
+    print("  état : %s ; aucun compte écrit (relevé incomplet)" % etat)
 open(os.path.join(d, "resume.txt"), "w").write("%s %d %d %d\n" % (etat.replace(" ", "_"), len(c), cl["relais de GitHub"] + cl["messagerie publique"], len(c)))
 PY
   echo "## R10, R11 : SECURITY.md, CONTRIBUTING.md"

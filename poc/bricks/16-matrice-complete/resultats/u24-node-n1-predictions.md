@@ -116,6 +116,14 @@ La ligne et le verdict se posent séparément : la recommandation de la ligne d�
 
 Préparation, script, relecture, lancement et consignation : comprise dans les « environ 4 h » de N1 à N4 du cadrage (sans appui mesuré).
 
+## Accord
+
+« Lancer N1 (Reco.) », verbatim, réponse reçue à 2026-12-10T23:22:34Z à la question posée à 23:22:24Z (journal de la session). La question nommait les quatre hôtes, 27 requêtes au plus, le HEAD sur l'archive, l'arrêt sur 5xx ou 000 sans reprise, et l'effet laissé (cache gardé jusqu'à N3, données de tiers).
+
+**Écart avec le texte de la question** : la question résumait les fichiers téléchargés (index, sommes, clés, README). Le script tire aussi la liste du dossier de la ligne de tête (R5), un CONTRIBUTING (R11), la réponse de SECURITY.md (R10), les pages de commits (R9) et la réponse de Scorecard (R12). Ils figurent dans ce fichier (`e7cc152e`), cité par la question, pas dans son texte.
+
+Script [`u24-node-n1.sh`](../u24-node-n1.sh) écrit après l'accord (`bcbff9ee`), relu par le conseiller après `bcbff9ee`, retouché : date du relevé gelée par `reseau` et relue par `lecture` (écart signalé au lieu d'écraser) ; `VALIDSIG` exigé sans `BADSIG`, `EXPKEYSIG`, `REVKEYSIG` ni `EXPSIG` ; ligne de somme lue dans le **texte vérifié** par `gpgv` (`--output`), pas dans le fichier brut ; aucun compte de commits écrit si R9 est incomplet ; code de l'import de clé noté ; écarts de code HTTP comptés au bilan et lus en P1. Champ de l'empreinte d'`ERRSIG` (9) **mesuré** sur l'`InRelease` de noble-security avant le banc. Banc hors réseau [`u24-node-n1-banc.sh`](../u24-node-n1-banc.sh) ajouté (curl factice, deux passages : nominal, puis 503 sur R1). Retouches **non relues**.
+
 ## Relectures
 
 - Relecture du conseiller faite **après** le commit `c414755c`. Retouches faites ensuite : plafond corrigé (31 dans le détail écrit, ramené à 27 : R4 et R5 sur la seule ligne de tête), compte par hôte ; arrêt par requête écrit d'avance (R1, R2, R3, R6, R7, puis les autres) ; « aucune candidate, mesuré » distinct de « candidates non établies » ; ligne « autre combinaison » ; disposition de `release-keys` écrite comme hypothèse, « clé non établie » au lieu d'« absente » ; préfixe de chemin exigé pour le `download_url` ; fichiers téléchargés listés ; effet laissé (cache gardé jusqu'à N3, données de tiers) ; limite de l'API dite non vérifiée, 403 et 429 ; domaines de R9 en classes ; `curl -q` ; sortie de `gpg --import` jetée ; plan de sortie à écrire avant N2.
