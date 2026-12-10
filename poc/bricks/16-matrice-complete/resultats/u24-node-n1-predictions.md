@@ -19,39 +19,54 @@ N2 pose deux choses au propriétaire : le verdict de Node.js amont au doc 04, et
 
 **Quatre hôtes**, en GET anonyme (et HEAD pour R4), en https seulement :
 
-- `nodejs.org` (R1, R3, R4, R5) ;
-- `raw.githubusercontent.com` (R2, R7, R8, R11) ;
-- `api.github.com` (R6, R9, R10), **anonyme**, sans `gh` ni jeton : `gh`, sans `GITHUB_TOKEN`, prendrait les identifiants enregistrés et les requêtes partiraient sous le compte GitHub du propriétaire ; il n'est **pas** employé. Limite anonyme de l'API : 60 requêtes par heure, N1 en fait 12 au plus ;
-- `api.securityscorecards.dev` (R12).
+- `nodejs.org` (R1, R3, R4, R5 : 6 requêtes au plus) ;
+- `raw.githubusercontent.com` (R2, R7, R8, R11 : 8 au plus) ;
+- `api.github.com` (R6, R9, R10 : 12 au plus), **anonyme**, sans `gh` ni jeton : `gh`, sans `GITHUB_TOKEN`, prendrait les identifiants enregistrés et les requêtes partiraient sous le compte GitHub du propriétaire ; il n'est **pas** employé. La limite anonyme de l'API (60 requêtes par heure) est écrite **de mémoire, non vérifiée** : l'en-tête `x-ratelimit-remaining` de chaque réponse est noté ;
+- `api.securityscorecards.dev` (R12 : 1).
 
-Règles de [`u24-sante.sh`](../u24-sante.sh) (fonction `lire`) : curl **sans `-L`**, une redirection suivie au plus et seulement vers le même hôte ; **arrêt** de l'étape réseau sur 5xx ou 000 (pas de reprise sans accord) ; corps des réponses non 200 gardés dans le cache, jamais dans git. `User-Agent` générique, sans nom ni adresse.
+Règles de [`u24-sante.sh`](../u24-sante.sh) (fonction `lire`) : `curl -q` en premier argument (aucun `~/.curlrc` lu, aucun `--netrc`), **sans `-L`**, une redirection suivie au plus et seulement vers le même hôte ; **arrêt** de l'étape réseau sur 5xx ou 000 ; **aucune reprise** sans nouvel accord ; corps des réponses non 200 gardés dans le cache, jamais dans git. `User-Agent` générique, sans nom ni adresse. Un 403 ou un 429 n'arrête pas l'étape : la requête est « non établie » (pour R9, la boucle s'arrête et le compte est « non établi », jamais un compte tronqué).
 
 ## Requêtes
 
-« vX » désigne la dernière version de chaque ligne **candidate**, calculée hors réseau à partir de R1 et R2 : ligne LTS dont la date du jour tombe entre le début LTS et la fin de vie déclarés (R2), avec une release de moins de 183 jours (R1). Au plus 3 candidates sont relevées (les 3 dont la fin de vie est la plus lointaine) ; s'il y en a plus, le nombre est écrit.
+« vX » désigne la dernière version de chaque ligne **candidate**, calculée hors réseau à partir de R1 et R2 : ligne LTS dont la date du jour tombe entre le début LTS et la fin de vie déclarés (R2), avec une release de moins de 183 jours (R1). Au plus 3 candidates sont relevées (les 3 dont la fin de vie est la plus lointaine) ; s'il y en a plus, le nombre est écrit. « Ligne de tête » : la candidate dont la fin de vie est la plus lointaine, déterminée avant toute signature.
 
 | # | Requête | Contrôle | Ce qu'on lit |
 |---|---|---|---|
 | R1 | `nodejs.org/dist/index.json` | JSON valide ; **non signé** (dates seulement) ; sha256 noté | par ligne majeure : dernière version et sa date, nom LTS ou non, nombre de releases marquées `security` sur 12 mois |
 | R2 | `raw.githubusercontent.com/nodejs/Release/main/schedule.json` | JSON valide ; **non signé**, branche mobile (sha256 noté) | par ligne : `start`, `lts`, `maintenance`, `end` |
 | R3 | `nodejs.org/dist/vX/SHASUMS256.txt.asc` (par candidate) | texte signé en clair ; `gpgv` sur un trousseau **vide** d'abord : identifiant du signataire (`ERRSIG`, `NO_PUBKEY`) | présence d'une ligne `node-vX-linux-x64.tar.xz` et son sha256 (préfixe seulement dans le journal) |
-| R4 | `HEAD nodejs.org/dist/vX/node-vX-linux-x64.tar.xz` (par candidate) | code 200, **aucun corps** | `Content-Length` |
-| R5 | `nodejs.org/dist/vX/` (par candidate, liste du dossier) | — | noms des fichiers dont le nom contient `asc`, `sig`, `intoto`, `sigstore`, `provenance` ou `sbom` (forme de la signature, présence d'une provenance) |
-| R6 | `api.github.com/repos/nodejs/release-keys/contents/keys` | JSON valide | noms des fichiers de clés ; celui (ou ceux) dont le nom finit par l'identifiant lu en R3 ; `download_url` sur `raw.githubusercontent.com` exigé |
-| R7 | le `download_url` de R6, par signataire distinct (3 au plus) | clé importée dans un trousseau neuf (`gpg --homedir` explicite), puis `gpgv --keyring` explicite sur R3 | `VALIDSIG` et l'empreinte primaire ; jamais GOODSIG ni uid |
+| R4 | `HEAD nodejs.org/dist/vX/node-vX-linux-x64.tar.xz` (ligne de tête seulement) | code 200, **aucun corps** | `Content-Length` |
+| R5 | `nodejs.org/dist/vX/` (ligne de tête seulement, liste du dossier) | — | noms des fichiers dont le nom contient `asc`, `sig`, `intoto`, `sigstore`, `provenance` ou `sbom` (forme de la signature, présence d'une provenance) |
+| R6 | `api.github.com/repos/nodejs/release-keys/contents/keys` | JSON valide. **Hypothèse, non lue** : le dépôt a un dossier `keys` dont les noms de fichiers finissent par l'empreinte (ou l'identifiant long) de la clé | noms des fichiers de clés ; celui (ou ceux) dont le nom finit par l'identifiant lu en R3 |
+| R7 | le `download_url` de R6, par signataire distinct (3 au plus) | URL **exigée** de la forme `https://raw.githubusercontent.com/nodejs/release-keys/…` (hôte **et** préfixe de chemin), sinon non tirée ; clé importée dans un trousseau neuf (`gpg --homedir` explicite, sortie de l'import jetée : elle affiche des uid), puis `gpgv --homedir --keyring` explicites sur R3 | `VALIDSIG` et l'empreinte primaire (lignes `fpr` de `--with-colons`) ; jamais GOODSIG ni uid |
 | R8 | `raw.githubusercontent.com/nodejs/node/vX/README.md` (par candidate, **au tag**) | — | **seconde source** : l'empreinte de R7 y figure-t-elle (compte de lignes, sans le texte : le README nomme des personnes) |
-| R9 | `api.github.com/repos/nodejs/node/commits?since=<J-90>&per_page=100`, 10 pages au plus | JSON valide | nombre de commits (plafond 1 000), nombre d'auteurs distincts, domaines des adresses de commit (comptes ; domaines à moins de 3 commits non écrits) |
+| R9 | `api.github.com/repos/nodejs/node/commits?since=<J-90>&per_page=100`, 10 pages au plus | JSON valide | nombre de commits (plafond 1 000), nombre d'auteurs distincts ; domaines des adresses **en classes seulement** dans le journal : relais de GitHub (`users.noreply.github.com`), messagerie publique (liste fixée d'avance : `gmail.com`, `outlook.com`, `hotmail.com`, `yahoo.com`, `icloud.com`, `protonmail.com`, `proton.me`), autres (nombre de domaines et de commits). La liste brute des domaines reste dans le cache : un domaine personnel peut nommer un tiers |
 | R10 | `api.github.com/repos/nodejs/node/contents/SECURITY.md` | — | code HTTP seulement |
 | R11 | `raw.githubusercontent.com/nodejs/node/vX/CONTRIBUTING.md` (ligne retenue seulement) | — | mentions de « Certificate of Origin » et de « CLA » (comptes) |
 | R12 | `api.securityscorecards.dev/projects/github.com/nodejs/node` | JSON valide | score, date, et les contrôles `Maintained`, `Signed-Releases`, `Code-Review`, `Vulnerabilities`, `Security-Policy` |
 
-**Au plus 28 requêtes de premier rang** : R1, R2, R6, R10, R11, R12 (1 chacune) ; R3, R4, R5, R7, R8 (3 chacune au plus) ; R9 (10 au plus). Plus une redirection par requête vers le même hôte.
+**Au plus 27 requêtes de premier rang** : R1, R2, R4, R5, R6, R10, R11, R12 (1 chacune) ; R3, R7, R8 (3 chacune au plus) ; R9 (10 au plus). Plus une redirection par requête vers le même hôte.
+
+**Fichiers téléchargés** (aucune archive, aucun binaire) : `index.json`, `schedule.json`, jusqu'à 3 fichiers de sommes signés, la liste de R6, jusqu'à 3 **clés publiques**, jusqu'à 3 README et un CONTRIBUTING au tag, les pages de commits, la réponse de Scorecard.
+
+**Arrêt par requête** (hors 5xx et 000, qui arrêtent l'étape) :
+
+| Requête en écart | Effet |
+|---|---|
+| R1 | candidates **non établies** ; R3, R4, R5, R7, R8 et R11 non tentées ; R6, R9, R10 et R12 tentées quand même |
+| R2 (non 200, JSON invalide, chemin ou branche faux) | candidates calculées sur R1 seul : dernière version marquée LTS, release de moins de 183 jours ; fin de vie **non établie**, donc pas de ligne de tête : R4 et R5 sur la plus haute ligne majeure candidate, le choix entre plusieurs candidates passe à une question |
+| R3, pour une ligne | signature de cette ligne **non établie** ; les autres lignes sont jugées |
+| R6, ou aucun nom ne correspond à l'identifiant de R3 (signature par une sous-clé, autre nommage) | clé **non établie** (et non « absente ») ; R7 non tentée ; R8 tentée quand même, l'identifiant long y est cherché ; toute requête de plus est une reprise, **à demander** |
+| R7 (URL refusée, non 200, import vide) | clé non établie pour ce signataire |
+| R8, R9, R10, R11, R12 | la mesure correspondante est « non établie » ; rien d'autre ne change |
 
 **Ce que N1 ne fait pas** : aucune archive ni binaire tiré (R4 est un HEAD) ; `keys.openpgp.org` et les autres serveurs de clés ne sont pas interrogés ; les avis de sécurité de nodejs.org ne sont pas lus en texte (seulement le drapeau `security` de R1) ; le délai de correction des CVE n'est pas mesuré.
 
 **Deux étapes**, comme les relevés précédents : `reseau` (seule à faire des requêtes, une fois) et `lecture` (hors réseau, rejouable).
 
 **Données de tiers** : les pages de R9, les clés de R7 et les README de R8 contiennent des noms et des adresses. Ils restent dans le cache (`umask 077`), jamais dans git ni dans le journal : le journal ne porte que des comptes, des domaines, des identifiants de clé et des empreintes.
+
+**Effet laissé** : le cache `16/u24-node/` est **gardé jusqu'à N3** ; il contient des données de tiers (noms et adresses des pages de commits, uid des clés, README), hors git.
 
 **Commandes locales** : `gpg --homedir` et `gpgv --homedir --keyring` explicites, `sha256sum`, `jq`, `python3 -I`. Tout sous `~/.cache/supply-chain-poc/16/u24-node/`, **gardé jusqu'à N3** (R3 sert à vérifier l'archive de la ligne choisie). Journaux : `resultats/u24-node-n1-reseau.log` et `resultats/u24-node-n1-lecture.log`. Aucune écriture dans le cluster ni dans Zot.
 
@@ -80,9 +95,11 @@ La ligne et le verdict se posent séparément : la recommandation de la ligne d�
 | même chose, et une provenance publiée (P6 fausse) | « Sain » à discuter (critère par critère, contributeurs et employeurs compris) | idem |
 | P4 : signature valide, mais empreinte absente du README au tag | « signature valide, clé non attribuée » (forme de la 07d) ; verdict « À surveiller » au mieux | la ligne reste candidate ; la limite est écrite dans la question |
 | P4 : aucun `VALIDSIG`, ou aucune ligne `linux-x64.tar.xz` dans les sommes | la ligne ne remplit pas le critère ; elle sort des candidates | autre candidate, ou question à part si aucune |
-| aucune ligne candidate | aucun verdict proposé : question à part (la sortie « Retirer la cible » redevient à l'ordre du jour) | sans objet |
+| **aucune ligne candidate, mesuré** (R1 et R2 conformes) | aucun verdict proposé : question à part (la sortie « Retirer la cible » redevient à l'ordre du jour) | sans objet |
+| **candidates non établies** (R1, R2, R3 ou R6 en écart) | aucun verdict proposé ; reprise ciblée à demander, sans conclure sur la cible | sans objet |
 | un cas « Risqué » réalisé (projet archivé, compromission connue) | « Risqué » : Node amont fermé | sans objet |
 | un contrôle de P1 en écart | la requête en écart n'est pas jugée ; les autres le sont, avec la limite | — |
+| autre combinaison | aucune proposition : question à part | — |
 
 **Inscription au doc 04** : en **additif**, sans ligne insérée (règle consignée le 07/12). L'emplacement sera proposé avec la question du verdict ; candidat lu à sec : la ligne 227 (plan de sortie de bookworm, dont l'additif du 07/12 nomme déjà Node amont comme sortie de nodejs 18).
 
@@ -93,7 +110,13 @@ La ligne et le verdict se posent séparément : la recommandation de la ligne d�
 - **Employeurs** : le domaine d'une adresse de commit ne dit pas l'employeur ; le critère « au moins 2 employeurs » risque de rester non établi (P8).
 - **Délai des CVE et avis** : non mesurés en N1.
 - **Compatibilité avec la glibc de noble** : non mesurée en N1 (N3, sans réseau, par `readelf -d`).
+- **Plan de sortie** : un « À surveiller » du chemin critique en exige un (doc 04, en-tête). N1 ne le prépare pas : il reste **à écrire avant la question du verdict** de N2.
 
 ## Estimation
 
 Préparation, script, relecture, lancement et consignation : comprise dans les « environ 4 h » de N1 à N4 du cadrage (sans appui mesuré).
+
+## Relectures
+
+- Relecture du conseiller faite **après** le commit `c414755c`. Retouches faites ensuite : plafond corrigé (31 dans le détail écrit, ramené à 27 : R4 et R5 sur la seule ligne de tête), compte par hôte ; arrêt par requête écrit d'avance (R1, R2, R3, R6, R7, puis les autres) ; « aucune candidate, mesuré » distinct de « candidates non établies » ; ligne « autre combinaison » ; disposition de `release-keys` écrite comme hypothèse, « clé non établie » au lieu d'« absente » ; préfixe de chemin exigé pour le `download_url` ; fichiers téléchargés listés ; effet laissé (cache gardé jusqu'à N3, données de tiers) ; limite de l'API dite non vérifiée, 403 et 429 ; domaines de R9 en classes ; `curl -q` ; sortie de `gpg --import` jetée ; plan de sortie à écrire avant N2.
+- **Ces retouches ne sont pas relues** par le conseiller.
