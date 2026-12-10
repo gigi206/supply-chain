@@ -1,0 +1,8 @@
+début 2026-12-10T21:44:25Z ; 25 roues ; 26 exigences
+  a : 1 roues, 1 justes, 0 s
+  a : 25 roues, 25 justes, 9 s
+PI-11a : 25 sur 25 justes ; durée totale 9 s ; par invocation min 0.30 s, médiane 0.34 s, max 0.41 s ; programmes lancés (réussis) : /usr/bin/env×25 <mise>/bin/python3.13×25 ; fichiers sous les HOME : 0 ; entrées du dossier de Python de mise modifiées : 0
+  b : 1 roues, 1 justes, 0 s
+  b : 25 roues, 25 justes, 9 s
+PI-11b : 25 sur 25 justes ; durée totale 9 s ; par invocation min 0.30 s, médiane 0.35 s, max 0.43 s ; programmes lancés (réussis) : /usr/bin/env×25 <mise>/bin/python3.13×25 ; fichiers sous les HOME : 0 ; entrées du dossier de Python de mise modifiées : 0
+fin 2026-12-10T21:44:43Z

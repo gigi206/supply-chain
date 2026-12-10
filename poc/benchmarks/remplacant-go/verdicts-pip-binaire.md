@@ -46,3 +46,34 @@ pip 25.1.1 sous Python 3.14.4 (`/usr/bin/python3`).
 - **Effet de bord à nommer** : 318 fichiers `.pyc` (et leurs dossiers `__pycache__`) ont été créés par PI-3 dans
   `~/.local/share/mise/installs/python/3.13.12/lib/python3.13/`. Ce sont des caches que Python recrée de lui-même ; ils ne
   sont pas effacés sans l'accord du propriétaire.
+
+## Phase 2 : les 330 roues réelles de `pip-sigstore`, sans réseau (2026-12-10, 21:40:25Z → 21:43:58Z ; complément 21:44:25Z → 21:44:43Z)
+
+Script `banc/pip_binaire2.py` ; journaux [resultats/pip-binaire-2.txt](resultats/pip-binaire-2.txt) et
+[resultats/pip-binaire-2f.txt](resultats/pip-binaire-2f.txt) ; dossiers `~/.cache/supply-chain-argo-l3/remplacant-go/pip/phase2-1`
+et `phase2-f`. Index local : copie en lecture seule des 356 fichiers de `nous-roues/deps/pip`.
+
+| Id | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| PI-11a | 330 sur 330 ; échecs éventuels sur pp ou graalpy | **317 sur 330**. Les 13 échecs sont les roues `cryptography-50.0.2-cp39-abi3-*` : `Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'`. Les 18 roues pp et les 7 graalpy sont justes | **écart** : la version forcée par le banc (`3.9`, lue 3.9.0 par pip) est exclue par le `Requires-Python` de la roue ; l'échec ne porte pas sur l'étiquette d'interpréteur |
+| PI-11b | 330 sur 330 | **317 sur 330**, mêmes 13 échecs, même message | **écart**, même cause |
+| PI-11c | 0,8 à 2 s par invocation ; au plus 11 min par variante | médiane 0,30 s (a) et 0,31 s (b), max 0,40 et 0,55 s ; 102 s et 107 s par variante | borne de 11 min **tenue** ; fourchette par invocation **fausse**, plus rapide que prévu |
+| PI-11d | python3.13 seul | `env` (celui du dispositif) et python3.13, 330 fois chacun ; ni `lsb_release` ni `uname` | **tenue** |
+| PI-11e | 0 écriture | 0 fichier sous les `HOME` ; 0 entrée modifiée sous le dossier de Python de mise | **tenue** |
+| PI-11f | les 13 roues `cp39-abi3` avec `--python-version 3.9.2` : 13 sur 13 par variante | le filtre `cp39-abi3` a retenu **25** roues (les 13 de cryptography, et 12 autres déjà justes en PI-11a et PI-11b) : **25 sur 25** dans chaque variante ; python3.13 seul ; 0 écriture | **tenue** (sur un ensemble plus large que prévu) |
+
+### Ce que la phase 2 établit
+
+- Sur le corpus, **chaque roue du verrou peut être téléchargée par le vrai pip, une invocation par roue**, avec ses
+  étiquettes forcées (a) ou par référence directe (b) :
+  - 317 roues avec la version mineure seule ;
+  - les 13 autres avec une version de correctif admise par le `Requires-Python` de la roue (PI-11f).
+- Le choix de `--python-version` appartient donc au code qui lance pip. Il doit respecter le `Requires-Python` de chaque fichier
+  (lu dans l'index, champ `requires-python` de l'API JSON, N).
+- **Coût** : environ 0,3 s par roue sans réseau, soit environ 100 s pour les 330 roues de `pip-sigstore`, hors temps de
+  téléchargement.
+- Sans `/usr/bin` dans le `PATH`, pip ne lance que l'interpréteur. Il n'écrit rien hors de sa sortie et de son `TMPDIR`.
+- **Ce que la phase 2 ne couvre pas** :
+  - un vrai index (PyPI ou mandataire), et le réseau : N ;
+  - les sdists, que PI-D1 laisse hors de pip dans tous les cas ;
+  - les verrous `pip-git` (dépendance git) et les fichiers `requirements-build.txt`.
