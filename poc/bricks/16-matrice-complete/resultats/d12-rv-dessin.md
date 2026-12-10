@@ -688,6 +688,25 @@ Ni Chains, ni l'affinity assistant, ni aucun hôte externe ne sont concernés, e
 
 Non relus avant l'envoi, par la règle des actions sur les VM et du cluster : l'état de `sc-replay`, celui de `~/d12rv/r4`, l'état du CronJob de scan et celui de Zot.
 
+### Envoi 6 : accord et script (10/12/2026)
+
+**Accord** : « Lancer l'envoi 6 (Reco.) » (question à 19:48:33Z, réponse à 19:50:51Z). La question nommait le lancement : `vsa`, `pousser_vsa`, `lire_vsa`, la porte et Grafana partent juste après la poussée git, sans nouvelle question. La poussée git reste demandée à part (« Pousse »).
+
+**Script** : [`d12-rv-porte.sh`](../d12-rv-porte.sh), commité en `69cffa94`.
+- L'étape `porte` rend le gabarit du Job comme `juger`, le passe en `kubectl create --dry-run=server`, puis appelle `juger`.
+- Essai hors ligne avec une doublure de `kubectl` : le rendu du dry-run est **identique** à celui de `juger` (255 lignes, `cmp`). La lecture des fenêtres a été essayée sur `d12-rv-rebuild.log` et `d12-s-porte.log`.
+- `juger` lit aussi les journaux des conteneurs et l'état du Job et de son pod (`kubectl logs`, `get`), et le script relit `.status.succeeded`. Ce sont des lectures du Job lui-même, comme à S-12 ; la boîte ne les nommait pas.
+
+**Ordre du lancement**, retenu après la relecture du conseiller :
+1. Relecture de `git branch -r --contains HEAD`.
+2. `vsa` seul.
+3. **Arrêt** : `resultats/d12-rv-vsa-enonce.json` est comparé à RV-35, avec des valeurs recalculées depuis les fichiers (`policy`, `timeVerified`, les trois sha256, `inputAttestations`). Au moindre écart, rien n'est poussé dans Zot et la suite revient au propriétaire : une signature se refait, une poussée par `poc-replay` ne se retire pas.
+4. `pousser_vsa`, puis `lire_vsa`, chacun seul.
+5. `porte`, en arrière-plan.
+6. `grafana`, au moins 5 min après la fin de `porte`. La garde est faite avant l'ouverture du journal.
+
+Aucun commit entre la poussée git et `vsa`. Avant de commiter les journaux et les trois JSON : un grep d'IPv4, puis `secrets-depot.sh`.
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
@@ -710,3 +729,5 @@ Prédictions de l'envoi 4 : le conseiller les a relues après `cca2c465`. Retouc
 Consignation de l'envoi 4 et politique corrigée : le conseiller les a relues après `412dae32`. Retouches faites ensuite, **non relues** : RV-33 séparée entre le lu et le déduit, constat sur le commentaire d'`etape_vsa`, politique figée (en-tête retiré, « Versions »), et section 4 bis réécrite en déduction.
 
 Prédictions de l'envoi 6 : le conseiller les a relues après `d0947838`. Retouches faites ensuite, **non relues** : gardes de RV-34 mesurées à sec, ordre sans commit entre la poussée et `vsa`, fenêtre de Grafana tirée des journaux, grep d'IPv4 avant commit, RV-40 relevée à « haute » après lecture de `scan.rego`.
+
+`d12-rv-porte.sh` : le conseiller l'a relu après `69cffa94`. Retouches faites ensuite, **non relues** : `|| true` sur la lecture de la ligne VERDICT, garde des 5 min de `grafana` avant l'ouverture du journal (et contre un journal de porte absent), ordre du lancement et lectures du Job écrits ci-dessus.

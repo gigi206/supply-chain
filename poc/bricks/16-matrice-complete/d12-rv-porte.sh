@@ -56,7 +56,7 @@ etape_porte() { # RV-39, RV-40 : Job porte-16-rv-bookworm-HHMMSS, gardé
   cat "$T/$nom.out"
   echo "## conteneur vsa (lignes RETENU, ECARTE, VSA)"
   grep -E '^(RETENU|ECARTE|VSA)\|' "$T/$j.vsa" || echo "     aucune ligne"
-  v=$(grep '^VERDICT|' "$T/$nom.out" | tail -1)
+  v=$(grep '^VERDICT|' "$T/$nom.out" | tail -1 || true)   # sans ligne : message ci-dessous, pas un arrêt muet par pipefail
   [ -n "$v" ] || echec "aucune ligne VERDICT"
   mesure "RV-39 ec : succès" "$(cut -d'|' -f3 <<< "$v")" true
   mesure "RV-39 ec : violations" "$(cut -d'|' -f4 <<< "$v")" ""
@@ -92,9 +92,6 @@ compte() { # libellé journal expression
   echo "     $n ligne(s)"
 }
 etape_grafana() { # RV-41
-  local f
-  f=$(fenetre "$R/d12-rv-porte-porte.log" | cut -d' ' -f2)
-  [ $(( $(date -u +%s) - f )) -ge 300 ] || echec "moins de 5 min depuis la fin de porte"
   compte "écritures de poc-replay sous $DEPOT_VSA (audit de Zot)" "$R/d12-rv-pousser_vsa.log" \
     "{noeud=\"sc-stockage\", source=\"audit-zot\"} |= \"$DEPOT_VSA\" |= \"poc-replay\""
   compte "Job de la porte (sélecteur de Q, G-1)" "$R/d12-rv-porte-porte.log" '{job=~".+"} |= "porte-16-rv-bookworm-"'
@@ -105,6 +102,11 @@ e=${1:-}
 case $e in porte|grafana) ;; *) echo "usage : $0 <porte|grafana>" >&2; exit 2 ;; esac
 j=$R/d12-rv-porte-$e.log
 [ ! -e "$j" ] || { echo "KO   journal existant ${j##*/} : le renommer en -passageN d'abord" >&2; exit 1; }
+if [ "$e" = grafana ]; then   # garde des 5 min AVANT l'ouverture du journal (un lancement trop tôt n'en laisse aucun)
+  read -r _ fp < <(fenetre "$R/d12-rv-porte-porte.log")
+  [ -n "${fp:-}" ] && [ $(( $(date -u +%s) - fp )) -ge 300 ] \
+    || { echo "KO   porte sans fin lisible, ou moins de 5 min depuis sa fin : aucun journal écrit" >&2; exit 1; }
+fi
 set +e   # la ligne « # fin » est écrite même si l'étape échoue
 ( set -e; echo "# d12-rv-porte.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"; "etape_$e" ) 2>&1 \
   | sed -u -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | sed -u "s#$HOME#~#g" \
