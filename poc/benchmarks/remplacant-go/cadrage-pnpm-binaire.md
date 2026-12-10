@@ -820,3 +820,7 @@ Hermeto** (cause de son code 0 : N). Dossier effacé.
 - **Témoin ajouté** (`pnpm_temoins.sh`, joué seul sur le binaire du rejeu 35) : **PT16**, pnpm-defu, réseau ouvert, sans
   mandataire, `SSL_CERT_FILE` sur la seule autorité d'un banc : prédiction **refus**, « UnknownIssuer » dans la raison.
   MT-fetch-0 garde le fichier réuni (`60db6e6d`) ; son commentaire est ramené au constat.
+
+## Validation du chapitre (relevé `date -u` juste après la réponse : 2026-12-10T21:08:12Z)
+
+- **« Je valide »** : chapitre pnpm clos (verdicts : [verdicts-pnpm-binaire.md](verdicts-pnpm-binaire.md)).

@@ -620,4 +620,4 @@ seul et non gardée (plus de SHA-256 d'archive au SBOM) ; `index.db` non reprodu
 altéré à date remise est installé ; redirections suivies par pnpm ; entrées git et `tarball` distantes refusées ; un
 `SSL_CERT_FILE` à une seule autorité fait échouer pnpm contre le registre public sans mandataire (Hermeto passe).
 
-En attente de validation par le propriétaire. Statut inchangé : **Proposé**.
+Chapitre validé par le propriétaire (« Je valide », relevé 2026-12-10T21:08:12Z). Statut inchangé : **Proposé**.

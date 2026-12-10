@@ -286,7 +286,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
 - **Restes nommés** : sous-modules git (N) ; `requireAuthentication` du Nexus du propriétaire (N, « Je ne sais pas ») ; chapitres « vrai
   binaire » de pip, pnpm et bundler.
 
-## pnpm par le vrai pnpm (2026-12-10, en attente de validation)
+## pnpm par le vrai pnpm (2026-12-10, validé : « Je valide », 2026-12-10T21:08:12Z)
 
 - **Décisions** : « pnpm » (chapitre ouvert à 15:50:33Z) ; D-P3 « Forme de pnpm (Reco.) » (16:59:19Z), reconfirmée « Garder
   forme pnpm » (18:26:56Z) ; D-P2 « pnpm de l'hôte », D-P4 « Liste + retrait », D-P5 « Refuser », D-P6 « sha256 d'index.db »

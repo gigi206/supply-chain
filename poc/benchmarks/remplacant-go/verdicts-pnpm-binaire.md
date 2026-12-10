@@ -97,3 +97,8 @@ correction du banc MT-fetch-0 (`60db6e6d`), [resultats/mandataires-temoins-35b.t
 - **Défaut de banc vu au rejeu** : le motif de MT-403 ne compte que les refus « after … : 403 ».
 - **Binaire** : le binaire des contrôles (`76987c14`, `e59180c9`) et celui du rejeu (`ba16a270`, `946caa34`) diffèrent, bien que
   le seul changement de code entre eux soit un commentaire (`cf717acb`) : cause N ; le rejeu 35 couvre le binaire final.
+
+## Validation
+
+- **« Je valide »** (relevé `date -u` juste après la réponse : 2026-12-10T21:08:12Z) : chapitre pnpm clos ; état en vigueur et additif de
+  l'ADR 0009 passés à validé (statut de l'ADR inchangé : Proposé).
