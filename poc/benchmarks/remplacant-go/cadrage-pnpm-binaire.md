@@ -369,3 +369,44 @@ journaux finissent sur `ERR_PNPM_IGNORED_BUILDS` (`resultats/pnpm-binaire-3.txt`
 | PB-DE : `devEngines.packageManager` (pnpm 11.20.0) ajouté à pnpm-defu, avec `--pm-on-fail=ignore`, sans réseau | aucune bascule (N) ; sans l'option : bascule tentée |
 | PB-M : mandataire de banc en mode copie sur les captures du vrai Nexus (`npm-proxy`), `--exige-auth`, sans réseau, `--npmrc-auth-file` : juste, sans, faux | juste : code 0, 522 demandes « juste » ; sans et faux : refus au premier 401, quelques demandes (N sur le nombre) ; aucun canari dans le journal |
 | PB-E : construction hors ligne (`unshare -rn`) depuis le magasin de PB-RP, sources d'origine (avec leur `pnpm-workspace.yaml`), variables du point 10, magasin en lecture seule | code 0 ; `index.db` inchangé ; puis un fichier altéré : refus |
+
+## Additif après relecture de la conception (relevé `date -u` : 2026-12-10T17:31:39Z), avant `banc/pnpm_binaire4.sh`
+
+### Corrections de la conception
+
+- **Relances** (point 1, « pas de relance ») : pnpm relance lui-même (21 min pour PB-V2a hors réseau). L'outil gardera les
+  réglages par défaut de pnpm (`fetch-retries`), mesurés en PB-M sous `timeout` ; si un mot de passe faux donne des centaines de
+  401, une porte comme celle de cargo sera proposée au propriétaire, pas décidée ici (le mandataire de banc ne limite pas).
+- **D-P5 est un recul pour `closure fetch`** : le cœur accepte aujourd'hui les entrées locales de pnpm ; seule la façade les
+  refuse. Bancs validés concernés et prédictions :
+  - `file_racine.sh` (`tarball: file:vendor/…tgz` dans le paquet ; closure : ok admis, absent, altéré et dossier refusés) et
+    `local_racine.sh` (dedans admis, hors refusé) : les refus restent avant pnpm (lecteur et contrôle de l'empreinte locale,
+    inchangés) ; les cas admis passent par pnpm, qui lit l'archive ou le dossier **dans la copie** (sans réseau) : mesuré en
+    PB-LF et PB-LD ;
+  - `chemins_file.sh` (lecture seule, sous `unshare -rn`) : refus inchangés, avant pnpm ;
+  - `verrous_local_dev_js.sh` (`closure read`) : inchangé ;
+  - `c2_backends.sh` et `c2_natif_identique.sh` (L8, « les octets natifs ne changent pas » entre deux binaires) : la partie pnpm
+    changera de forme ; L8 ne tiendra plus pour elle (écart prévu, à dire au rejeu).
+  D-P5 se réduit donc à : **entrées git et `tarball` distantes refusées** (aucune dans le corpus, refusées déjà par la façade) ;
+  entrées locales dans le paquet admises par pnpm sur la copie ; entrées locales hors du paquet refusées (la copie ne porte que
+  l'arbre du paquet).
+- **D-P4** : la réduction garde `catalog` (au singulier) comme `catalogs`.
+- **D-P2** : le téléchargement et la construction doivent employer le **même** pnpm (forme du magasin `v11`) : la version épinglée
+  par le projet est ignorée aux deux bouts.
+- **Espaces de travail à plusieurs projets** (`importers` multiples) : N, nommé ; aucun cas dans le corpus.
+
+### Mesures ajoutées à la phase 4
+
+| Mesure | Prédiction |
+|---|---|
+| PB-A3 : commande retenue, `trustLockfile`, mandataire de banc en mode amont, archive d'un paquet de plateforme (`@esbuild/linux-s390x`) altérée ; code relevé juste après | pnpm écarte le paquet comme « optionnel » et **finit en code 0** ; sa clé manque à l'index (faible) : la porte de clés de closure est alors la seule barrière |
+| PB-M (complété) : en plus de juste, sans et faux, sous `timeout 900` : 302 hors du préfixe (`--redirige`) ; redirection vers un autre port avec identifiants (`--redirige-vers`) ; une archive en 403 (`--interdit`) | 302 suivi (N) : **recul** face à la règle validée X5 `redirige` du client de closure, comme le `dl` de cargo ; `Authorization` renvoyé à l'autre port : N ; 403 : échec, demandes après le 403 : N |
+| PB-E (complété) : magasin tel que closure le livrerait (`projects` retiré, autre chemin, lecture seule), (a) dates neuves, (b) dates ramenées à `SOURCE_DATE_EPOCH` ; puis un fichier altéré **avec sa date remise** (`touch -r`) | (a) et (b) code 0 ; altération : N (si pnpm se fie aux dates, il ne la voit pas, et la limite sera nommée) |
+| PB-L : `grep -a` de `index.db` et `projects` : chemin de la copie, du magasin, `HOME`, URL du mandataire, canaris | 0 dans `index.db` (faible) ; `projects` : des chemins de la copie (N) |
+| PB-PK : champ `pnpm` de `package.json` avec un `overrides` absent du verrou ; puis un `.env` du projet (`pnpm_config_registry` vers un port mort) | `overrides` : refus de `--frozen-lockfile` (N) ; `.env` : non lu (N) |
+| PB-LF : paquet à `tarball: file:vendor/<archive>` (forme de `file_racine.sh`), commande retenue, sans réseau | code 0 ; clé de l'archive locale dans l'index (N) |
+| PB-LD : paquet à dépendance locale `directory` (forme de `verrous_local_dev_js.sh`), sans réseau | code 0 ; rien dans l'index pour elle (N) |
+
+Le choix de lister ou non `index.db` dans `closure.json` attend PB-RP : s'il change d'un lancement à l'autre, ou bien
+`closure.json` ne se reproduit pas, ou bien `index.db` n'est pas couvert ; et chaque « égal » des bancs (X1, MT-juste contre
+MT-base, MT-fetch-1) devra être redéfini pour pnpm.
