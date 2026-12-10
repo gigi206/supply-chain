@@ -15,3 +15,9 @@ fin 2026-12-10T19:10:29Z
 --- relevés après coup sur la copie de l'index (lu/index.db, immutable=1), 2026-12-10T19:10:44Z
 SRI par ligne 1 522 ; avec « "license" » au manifeste (clé msgpack a7 license) 103 ; avec « package.json » 522 ; clé de l'index présente dans data 0
 alias : 522
+--- PB-H5 (banc/pnpm_licences.py sur H1 et S), 2026-12-10T19:14:01Z
+PB-H5 : 522 entrées ; 1 contenu(s) 522 ; avec license(s) 522 ; sha512 HORS magasin 3 ; sha512 au magasin 519
+  relevé après coup : les 3 « HORS » (sisteransi@1.0.5, esrecurse@4.3.0, uri-js@4.4.1) ont le même inode qu'un fichier du magasin
+  nommé <sha512>-exec (sha512 égal au nom sans suffixe) ; le script ne cherchait pas le suffixe.
+--- Hermeto : reel/pnpm-ni/hermeto/bom.json (metadata.tools hermeto) : 523 composants, SHA-256 0, hashes 0, licences 0 ;
+    reel/pnpm-defu/hermeto/bom.json : 501, hashes 0, licences 0. Rejeu 34 (go-reel-pnpm-ni, -defu) : SHA-256 522 et 500, licences 522 et 500.

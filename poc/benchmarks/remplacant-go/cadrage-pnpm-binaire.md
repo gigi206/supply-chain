@@ -727,3 +727,21 @@ Selon PB-H3 : si pnpm laisse un fichier dans un magasin inscriptible, `closure f
   pnpm, liées au magasin, sans décodeur.
 - **Hermeto** : `reel/pnpm-ni/hermeto/bom.json` (après avoir vérifié que c'est la sortie du vrai Hermeto) : composants pnpm avec
   SHA-256 : N ; avec licences : 0 (l'oracle n'en a pas, rejeu 34).
+
+### Relevés PB-H5 et Hermeto (2026-12-10T19:14:01Z, `banc/pnpm_licences.py` ; journal `resultats/pnpm-binaire-7.txt`)
+
+- **PB-H5 : tenue**. 522 entrées sur 522 ont dans `node_modules` un `package.json` dont `name` et `version` s'accordent, un seul
+  contenu chacune, toutes avec un champ `license` ou `licenses` ; le sha512 de chacun est le nom d'un fichier du magasin (519
+  directement ; 3, `sisteransi`, `esrecurse`, `uri-js`, sous le suffixe `-exec`, que le script ne cherchait pas : relevé après
+  coup, même inode que le fichier du magasin, sha512 égal au nom sans suffixe).
+- **Hermeto** : `reel/pnpm-ni/hermeto/bom.json` et `reel/pnpm-defu/hermeto/bom.json` sont la sortie du vrai Hermeto
+  (`metadata.tools` : hermeto, annotations `hermeto:backend:pnpm`) : **aucune empreinte ni licence** sur leurs 523 et 501
+  composants. Le rejeu 34 de closure : SHA-256 et licences sur 522 (ni) et 500 (defu).
+
+### Conception complétée : licences
+
+- Après pnpm, closure lit les licences dans le `package.json` que pnpm a installé dans la copie
+  (`node_modules/.pnpm/*/node_modules/<nom>/package.json`, `name` et `version` égaux à l'entrée), **seulement si** son sha512 est
+  le nom d'un fichier du magasin (suffixe `-exec` admis) ; sinon aucune licence pour l'entrée (jamais devinée). Le
+  `node_modules` est jeté ensuite. Les licences des composants pnpm restent donc celles du rejeu 34 (prédiction : 522 et 500).
+- Reste la question du SHA-256 de l'archive, qui n'existe plus nulle part sous D-P3 (PB-H2).
