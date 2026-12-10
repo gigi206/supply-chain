@@ -92,6 +92,18 @@ La réponse ne vaut que la préparation à sec de la cible choisie : son cadrage
 - **Secret « lien »** : il expire au plus tard le 2026-12-11T13:24:43Z. Les signes de la cible suivante en demanderont un neuf, sous un accord nommé.
 - **Poussée** : rien n'est en attente depuis `696af0d2`, à part ce fichier et le chrono. La poussée reste une question à part.
 
+## Réponse du propriétaire
+
+Question posée le 10/12 à 20:26:13Z, réponse à 20:27:23Z (journal de la session, tronqué à la seconde) : « **Ubuntu 24.04 (Reco.)** », verbatim.
+
+Seule la préparation à sec est lancée. Elle comprend :
+
+- le cadrage d'Ubuntu 24.04, sur le modèle de [`d12-cadrage.md`](d12-cadrage.md) ;
+- la question de l'amorce (image Ubuntu ou `sbuild-debian13`), en second envoi ;
+- les relevés externes (version de Go dans noble, instantané daté), chacun sous un accord nommé.
+
+Rien n'a démarré : ni VM, ni tirage d'image, ni requête externe, ni pod.
+
 ## Relectures
 
 - Le conseiller a relu la direction avant l'écriture, puis le fichier après `1c9dddd2`.

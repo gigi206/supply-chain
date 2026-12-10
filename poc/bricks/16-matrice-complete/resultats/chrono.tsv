@@ -179,3 +179,4 @@
 16 Debian 12 : RV porte-porte	2026-12-10T19:57:54Z	fin 19:58:03Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-porte-porte.log (écart : chrono non tenu le 10/12)
 16 Debian 12 : RV porte-grafana	2026-12-10T20:03:31Z	fin 20:03:31Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-porte-grafana.log (écart : chrono non tenu le 10/12)
 16 Debian 12 : RV arreter	2026-12-10T20:14:20Z	fin 20:14:24Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-arreter.log (écart : chrono non tenu le 10/12)
+16 Ubuntu 24.04 : réponse du propriétaire	2026-12-10T20:27:23Z	« Ubuntu 24.04 (Reco.) », question à 20:26:13Z ; heures du journal de la session, tronquées à la seconde
