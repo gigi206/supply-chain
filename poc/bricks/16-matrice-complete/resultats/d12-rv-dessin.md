@@ -616,11 +616,15 @@ Fait sous l'accord « Lancer l'envoi 4 (Reco.) » (question à 19:07:48Z, répon
 | RV-30 | Sur l'hôte, `tx` inchangés pendant la coupure (16 301 paquets, 1 673 146 octets) ; `rx` monte de 698 paquets (trafic de l'hôte vers la VM, comme à la 07d) | tenue |
 | RV-31 | `fin` à 19:18:09Z, rétablissement à 19:36:44Z : 18 min 35 s de marge | tenue |
 | RV-32 | ssh revenu ; bilan « PASSED, lien coupé, fini avant le rétablissement », code 0 | tenue |
-| RV-33 | `~/d12rv/r4` et `/var/tmp/d12rv-r4` réécrits, lien remis `up`, journal dans `resultats/` ; sur l'hôte, `16/rv` et `16/rv/anonyme` refaits | tenue |
+| RV-33 | **Lu** : `~/d12rv/r4` réécrit (nouveau `resultat.txt`), journal dans `resultats/`, `16/rv` sur l'hôte ne contient que `anonyme/` (`config.json` non vide, relu après l'envoi). **Déduit, non relu** : lien remis `up` (retour du ssh), `/var/tmp/d12rv-r4` réécrit (ligne `arbre=`), rien d'autre écrit sur l'hôte | tenue en partie : lu tenu, le reste déduit |
 
 Entre le relevé d'avant le lancement et celui de juste après la coupure, `tx` monte de 20 paquets : c'est le ssh du lancement, lien encore établi. La 07d montrait la même chose.
 
 **Lecture** : le deb bookworm `ca044da7` se reconstruit au bit près dans le domaine de rejeu, **lien coupé**, à partir d'entrées vérifiées. C'est la reconstruction comptée pour la VSA. `timeVerified` vaudra `fin_deb`, soit 2026-12-10T19:18:09Z.
+
+**Constat** : le commentaire d'`etape_vsa` dans `rejeu-d12.sh` nomme encore `rejeu-d12/politique-replay-deb.md` (nom local dans la VM). Le code, lui, lit `rejeu-d12/politique-replay-deb12.md` au commit figé et construit `policy.uri` sur ce chemin. Le script généré n'est pas retouché : son empreinte changerait.
+
+**Préparation de l'envoi 5 (à sec)** : la politique perd sa mention « Brouillon … non figé », que `etape_vsa` refuserait. Sa section « Versions » est réécrite en première version.
 
 **Suite** :
 - envoi 5 : relecture par le propriétaire de la politique corrigée (`fd661408`), puis la poussée git sur « Pousse » ;
@@ -644,3 +648,5 @@ Le conseiller a relu ce dessin après `62ff97d0`. Retouches faites ensuite, **no
 - voie A par précédent, et poussée obligatoire de l'envoi 5, écrites.
 
 Prédictions de l'envoi 4 : le conseiller les a relues après `cca2c465`. Retouches faites ensuite, **non relues** : effets sur l'hôte nommés dans RV-33 (`16/rv/anonyme`), RV-29 reformulée, branche « ssh non revenu », ordre libre avec la correction de la politique.
+
+Consignation de l'envoi 4 et politique corrigée : le conseiller les a relues après `412dae32`. Retouches faites ensuite, **non relues** : RV-33 séparée entre le lu et le déduit, constat sur le commentaire d'`etape_vsa`, politique figée (en-tête retiré, « Versions »), et section 4 bis réécrite en déduction.

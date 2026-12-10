@@ -1,7 +1,5 @@
 # Politique du replay indépendant du deb bookworm (brique 16, Debian 12, RV)
 
-**Brouillon du 10/12/2026, non figé.** Il sert à l'essai `vsa_essai`. Le propriétaire le relit avant l'envoi 5, la poussée qui le fige.
-
 C'est la politique que le domaine de replay applique au paquet Debian de sample-app construit pour bookworm (brique 16, cible Debian 12) : chroot bookworm, Go de go.dev ajouté à ce chroot. La VSA du deb la cite dans `policy.uri`, avec son digest : le sha256 de ce fichier au commit qui la fige, avant la signature. `policy.uri` est l'URL GitHub du fichier à ce commit, qui doit être poussé.
 
 Elle reprend la politique du deb en Go amont de la brique 07d (`07d-deb-go126/rejeu/politique-replay-deb-go.md`, figée au commit `9d98a475`). Ne change que ce qui tient à bookworm : les noms de l'artefact, de la fermeture et de l'image de build (sections 1, 3 et 6), le chroot (section 3), la description du code du domaine (section 4 bis) et deux limites.
@@ -80,7 +78,7 @@ Chaque condition est éliminatoire : un échec arrête le replay avant tout buil
   L'hôte copie dans la VM ce qui y tourne.
 - Ce code n'est pas vérifié par le domaine lui-même.
   - Les sha256 de `verifier_deb.py`, `rebuild_deb.sh` et `vsa_deb.py` sont **inscrits dans la VSA** (`verifier.version`), avec les versions de sbuild, de mmdebstrap, de dpkg-dev et de Go.
-  - Le sha256 du pilote `rejeu-d12.sh` est journalisé en tête de chaque journal d'étape, avec le commit (HEAD), mais **n'est pas inscrit dans la VSA**. Pour le chroot et la racine, l'en-tête des journaux porte le sha256 de leur pilote `d12-rv-envoi2.sh` et le commit ; celui de `d12-rv-chroot-vm.sh` et de `d12-rv-racine-vm.sh` n'est pas journalisé à part : leur version est celle de ce commit. La politique de la 07d le promettait pour `rejeu-go-4.sh` sans que la VSA l'y mette : c'est l'écart 4 bis de la 07d, que cette politique ne reprend pas.
+  - Le sha256 du pilote `rejeu-d12.sh` est journalisé en tête de chaque journal d'étape, avec le commit (HEAD), mais **n'est pas inscrit dans la VSA**. Pour le chroot et la racine, l'en-tête des journaux porte le sha256 de leur pilote `d12-rv-envoi2.sh` et le commit ; celui de `d12-rv-chroot-vm.sh` et de `d12-rv-racine-vm.sh` n'est pas journalisé à part. Leur version est déduite, et non mesurée : la règle du projet veut qu'un script soit commité avant d'être lancé, et ces deux fichiers sont identiques entre les commits des en-têtes et celui qui fige cette politique. La politique de la 07d le promettait pour `rejeu-go-4.sh` sans que la VSA l'y mette : c'est l'écart 4 bis de la 07d, que cette politique ne reprend pas.
 
 ## 5. Niveaux revendiqués (`verifiedLevels`)
 
@@ -106,4 +104,4 @@ Avec un verdict `FAILED`, aucune VSA n'est signée ni poussée.
 
 ## Versions
 
-- 10/12/2026 : brouillon, pour le deb bookworm `ca044da7` (RV de la brique 16). Non figé.
+- 10/12/2026 (brique 16, RV de Debian 12) : première version, pour le deb bookworm `ca044da7`. Elle reprend la politique du deb de la brique 07d (`07d-deb-go126/rejeu/politique-replay-deb-go.md`) ; changent le chroot bookworm reconstruit dans le domaine (section 3), les outils du domaine, le code (section 4 bis) et les limites.
