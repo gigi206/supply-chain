@@ -457,6 +457,29 @@ C'est le même tableau que le **précédent du 03/12** (brique 17) : `sc-stockag
 
 **Arrêt** : la suite de l'envoi 3 attend la décision du propriétaire. La VM `sc-replay` et son réseau restent démarrés.
 
+## Incident : état lu (envoi A, 10/12/2026)
+
+Accord « Lire l'état (Reco.) » : question à 17:36:51Z, réponse à 17:40:56Z. Lectures seules, à 17:41:06Z, sorties recopiées ici (adresses et MAC masquées) :
+
+- **`virsh domstate --reason`** : `sc-confiance`, `sc-build`, `sc-stockage` et `sc-replay` sont tous « en cours d'exécution (démarré) ». La VM `sc-stockage` tourne donc.
+- **`virsh net-dhcp-leases supply-chain-poc`** : 2 baux, `sc-confiance` (expiration 19:29:16, heure locale) et `sc-build` (19:15:12). **Aucun bail pour `sc-stockage`.**
+- **`kubectl get nodes`** (condition `Ready` et sa dernière transition) :
+  - `sc-build` : `True` depuis le 2026-12-01T14:41:55Z ;
+  - `sc-confiance` : `True` depuis le 2026-12-09T19:45:50Z ;
+  - **`sc-stockage` : `Unknown` depuis le 2026-12-09T19:45:36Z.**
+
+**Lecture** :
+- `sc-stockage` a perdu le contact avec le plan de contrôle le **09/12 vers 19:45Z**, environ 20 h 30 avant le démarrage de `sc-replay` (10/12, 16:14:09Z). RV n'en est donc pas la cause.
+- `sc-confiance` a une transition de `Ready` 14 s plus tard, le même soir. Sa cause n'est pas lue.
+- Le tableau reste celui du 03/12 : VM en marche, sans bail DHCP.
+
+**Conséquences, déduites et non mesurées** :
+- depuis le 09/12 au soir, Zot, Forgejo, Grafana et Loki ne répondent sans doute pas ;
+- les CronJobs qui écrivent dans Zot ont sans doute échoué, dont l'horodatage et le scan planifié du 10/12 à 13:15 UTC (réserve « scan planifié » de S) ;
+- l'audit de cette période manque probablement dans Grafana.
+
+Le remède fera l'objet d'un second envoi.
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
