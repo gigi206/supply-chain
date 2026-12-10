@@ -592,3 +592,56 @@ les dossiers de pnpm de l'hôte.
 | `c2_natif_identique.sh` (L8) | **écart prévu** pour la partie pnpm : `closure.json` diffère entre les deux binaires (forme nouvelle, et `index.db` d'un lancement à l'autre) |
 | `pnpm_temoins.sh` (nouveau) | cale de mise refusée ; `patchedDependencies` et `configDependencies` refusés ; entrée git et `tarball` distant refusés ; dépendance locale hors du paquet refusée ; `.pnpmfile.cjs` et `preinstall` canaris non lancés ; `.npmrc` du projet (port mort) non lu ; paquet optionnel altéré (mandataire de banc) : refus par la porte de clés ; pnpm de banc qui altère un fichier du magasin après le vrai pnpm : refus sha512 ; `index.db` altéré après `closure fetch` : refus de `closure env` |
 | reste | identique au rejeu 34 aux écarts connus près |
+
+## Additif après relecture des prédictions (relevé `date -u` : 2026-12-10T18:34:07Z), avant tout code
+
+### Conception complétée
+
+- **Fichiers non listés** : `closure env` refuse tout fichier sous `deps/pnpm/store` absent de `closure.json` (un `index.db-wal`
+  ou `-journal` ajouté après coup serait appliqué par SQLite à l'ouverture, `index.db` gardant son sha256). Le mode de journal
+  de l'`index.db` de l'essai est relu dans son en-tête (octets 18 et 19).
+- **Relances** : closure pose `pnpm_config_fetch_retries=1` (une relance, borne connue ; 0 mesuré, 1 : N sur la durée).
+- **Marque de mandataire** (`bom.json` de la façade, `sourceInfo` SPDX) : elle venait des URL des fichiers ; le magasin n'en a
+  plus. Les entrées pnpm téléchargées par pnpm sous mandataire reçoivent la marque explicitement. Les SBOM propres de closure ne
+  changent pas : l'URL d'un composant vient de l'entrée (`internal/sbom/model.go`:185), pas du fichier ; `?file_name=` ne
+  concerne que les entrées locales.
+- **Copie** : `.npmrc` et `.pnpmfile.cjs` retirés **à toute profondeur** ; motifs de `packages` avec `..` ou absolus : refus.
+- **Sonde** : `pnpm --version` dans un dossier vide, même environnement, `--pm-on-fail=ignore` ; vérifiée sous `unshare -rn`
+  sur un projet épinglé (aucune tentative).
+- **Lecteur SQLite** : les cellules intérieures d'un B-arbre `WITHOUT ROWID` sont aussi des lignes ; test sur une base à plusieurs
+  niveaux, et clés de l'`index.db` réel comparées à celles du `sqlite3` de Python dans un banc.
+- **« Égal » pour pnpm, défini maintenant** : arbres égaux sauf les octets d'`index.db` ; clés de l'index égales ;
+  `closure.json` égal une fois retirés la taille et le sha256 d'`index.db`. Appliqué à X1, MT-juste face à MT-base, MT-fetch-0,
+  MT-fetch-1 et MT-fetch-2.
+
+### Témoins du client de closure gardés
+
+X5 `altere`, `redirige` et `sans-repli`, MT-403 et MT-faux (8 demandes) portaient sur des verrous pnpm mais éprouvent le client
+de closure, qui sert encore pip et bundler. Ils passent sur **bundler** (captures `rubygems-proxy` du vrai Nexus présentes) avec
+les mêmes prédictions qu'au rejeu 34 (refus : empreinte, redirection hors de la liste, 404 sans repli ; MT-403 : raisons qui
+nomment l'archive et 403). Le comportement de pnpm sur ces cas devient des lignes à part : X5-pnpm `altere` refusé
+(`ERR_PNPM_TARBALL_INTEGRITY`), `redirige` **code 0** (recul accepté), `sans-repli` refusé (404) ; MT-403 pnpm refusé, raison
+de pnpm (« Tarball server returned HTTP 403 »).
+
+### `PATH` des bancs et raisons attendues
+
+Le dossier du vrai pnpm (`~/.local/share/mise/installs/aqua-pnpm-pnpm/12.26.0`) entre dans le `PATH` (ou `CLOSURE_PNPM`) de
+`rejeu_final.sh`, `kbc` (`mandataire_commun.sh`), `CHEMIN` (`mandataires_temoins.sh`), `temoin()` (`konflux_mandataire.sh`),
+`konflux_pnpm.sh`, `diff_fermetures.py` (côté go), `file_racine.sh`, `local_racine.sh`, `chemins_file.sh`, `c2_backends.sh`,
+`c2_natif_identique.sh`. Sans lui, un refus « pnpm: not found » ferait passer les témoins de refus pour une mauvaise raison
+(leçon de X5 cargo). Raisons attendues :
+- `file_racine.sh` pnpm (closure) : ok admis ; absent « local file missing: 'vendor/is-number-7.0.0.tgz' » ; altéré « digest
+  mismatch » ; dossier « is a directory, the lockfile's digest cannot be checked » (inchangées, avant pnpm) ;
+- `local_racine.sh` : dedans admis ; hors « path outside the sources » ;
+- `chemins_file.sh` : admis « lecture passée » puis code 2 **en moins de 2 minutes** (pnpm sans réseau, une relance ; N) ; refusé
+  « path outside the sources » (inchangé).
+
+### Autres prédictions
+
+- `prefetch.env` de `konflux_pnpm.sh` : les variables pnpm deviennent `pnpm_config_store_dir`, `pnpm_config_offline`,
+  `PNPM_CONFIG_TRUST_LOCKFILE`, `pnpm_config_frozen_store`, `pnpm_config_manage_package_manager_versions` ; plus de registre
+  `file:` pour un projet pnpm seul.
+- `konflux_mandataire.sh` X1 pnpm : 522 marqués avec mandataire (marque explicite) ; `pnpm SPDX` : 522 avec `sourceInfo`.
+- `pnpm_temoins.sh`, témoins ajoutés : parent à `pnpm-workspace.yaml` (PB-P3, code 0) ; `overrides` gardé et accordé au verrou
+  (code 0) ; projet épinglé (`packageManager`) : aucune demande `/pnpm/-/` ; `index.db-wal` ajouté après `closure fetch` : refus
+  de `closure env` (fichier non listé).
