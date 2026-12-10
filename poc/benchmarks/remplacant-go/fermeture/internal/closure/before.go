@@ -40,6 +40,7 @@ type Parsed struct {
 func Read(src string, packages []lockfiles.Package) (Parsed, error) {
 	var wasRead Parsed
 	flats := map[string]bool{}
+	pnpms := map[string]bool{} // entries of a pnpm-lock.yaml, marked by the type of their package (never by their form)
 	for _, pk := range packages {
 		l, err := lockfiles.Readers[pk.Type](src, pk.Path, pk.Options)
 		if err != nil {
@@ -73,6 +74,11 @@ func Read(src string, packages []lockfiles.Package) (Parsed, error) {
 				flats[common.MergeKey(e)] = true
 			}
 		}
+		if pk.Type == "pnpm" {
+			for _, e := range es {
+				pnpms[common.MergeKey(e)] = true
+			}
+		}
 		wasRead.Entries = append(wasRead.Entries, es...)
 		wasRead.Edges = append(wasRead.Edges, l.Edges...)
 		wasRead.Heads = append(wasRead.Heads, l.Heads...)
@@ -81,6 +87,9 @@ func Read(src string, packages []lockfiles.Package) (Parsed, error) {
 	for i := range wasRead.Entries {
 		if flats[common.MergeKey(wasRead.Entries[i])] {
 			wasRead.Entries[i].Flat = true
+		}
+		if pnpms[common.MergeKey(wasRead.Entries[i])] {
+			wasRead.Entries[i].Pnpm = true
 		}
 	}
 	return wasRead, nil

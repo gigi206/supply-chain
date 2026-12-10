@@ -363,3 +363,105 @@ func catalogues(base string, d *value.Object) error {
 	}
 	return nil
 }
+
+// PnpmLock is what closure reads of a pnpm-lock.yaml to run the real pnpm (closure/pnpm.go, chapter pnpm).
+type PnpmLock struct {
+	Integrity     []string // integrity of every packages entry that gives one (registry and tarball), as written, distinct
+	Local         []string // directory paths and file: tarball paths of packages entries, as written (lockfile's directory)
+	Remote        []string // keys of the git and remote tarball entries
+	OS, CPU, Libc []string // values of the packages' os, cpu and libc fields, "!" removed, sorted, distinct
+}
+
+// PnpmInfo reads a pnpm-lock.yaml (lockfile 9.0) for PnpmLock.
+func PnpmInfo(root, sub string) (PnpmLock, error) {
+	var r PnpmLock
+	base, err := common.Within(root, sub)
+	if err != nil {
+		return r, err
+	}
+	t, err := common.Text(filepath.Join(base, "pnpm-lock.yaml"))
+	if err != nil {
+		return r, err
+	}
+	v, err := readYAML(t)
+	if err != nil {
+		return r, err
+	}
+	d, err := common.IsDict(v, "pnpm-lock.yaml")
+	if err != nil {
+		return r, err
+	}
+	if d.Get("lockfileVersion") != "9.0" {
+		return r, refusals("pnpm-lock.yaml of unexpected version %s", repr(d.Get("lockfileVersion")))
+	}
+	pk, err := common.IsDict(orEmpty(d.Get("packages")), "packages")
+	if err != nil {
+		return r, err
+	}
+	seen := map[string]bool{}
+	plat := map[string]map[string]bool{"os": {}, "cpu": {}, "libc": {}}
+	for _, k := range pk.Keys() {
+		p, err := common.IsDict(pk.Get(k), k)
+		if err != nil {
+			return r, err
+		}
+		res, err := common.IsDict(p.Get("resolution"), "resolution of "+k)
+		if err != nil {
+			return r, err
+		}
+		if res.A("integrity") {
+			s, ok := res.Get("integrity").(string)
+			if !ok || s == "" {
+				return r, refusals("pnpm-lock.yaml: unreadable integrity %s", k)
+			}
+			if !seen[s] {
+				seen[s] = true
+				r.Integrity = append(r.Integrity, s)
+			}
+		}
+		switch tb, _ := res.Get("tarball").(string); {
+		case res.Get("type") == "git":
+			r.Remote = append(r.Remote, k)
+		case res.Get("type") == "directory" || res.A("directory"):
+			dir, ok := res.Get("directory").(string)
+			if !ok {
+				return r, refusals("pnpm-lock.yaml: unreadable directory %s", k)
+			}
+			r.Local = append(r.Local, dir)
+		case res.A("tarball") && strings.HasPrefix(tb, "file:"):
+			r.Local = append(r.Local, strings.TrimPrefix(tb, "file:"))
+		case res.A("tarball"):
+			r.Remote = append(r.Remote, k)
+		}
+		for f, m := range plat {
+			var vs []any
+			switch x := p.Get(f).(type) {
+			case nil:
+			case string:
+				vs = []any{x}
+			case []any:
+				vs = x
+			default:
+				return r, refusals("pnpm-lock.yaml: unreadable %s of %s", f, k)
+			}
+			for _, x := range vs {
+				s, ok := x.(string)
+				s = strings.TrimPrefix(s, "!")
+				if !ok || s == "" || strings.ContainsAny(s, ", ") {
+					return r, refusals("pnpm-lock.yaml: unreadable %s of %s", f, k)
+				}
+				m[s] = true
+			}
+		}
+	}
+	keys := func(m map[string]bool) []string {
+		var l []string
+		for k := range m {
+			l = append(l, k)
+		}
+		sort.Strings(l)
+		return l
+	}
+	r.OS, r.CPU, r.Libc = keys(plat["os"]), keys(plat["cpu"]), keys(plat["libc"])
+	return r, nil
+}

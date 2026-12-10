@@ -112,6 +112,7 @@ type Entry struct {
 
 	SHA256    *string             // sha256 of the written file
 	Flat      bool                // npm archive of a package-lock, under Hermeto's flat name
+	Pnpm      bool                // entry of a pnpm-lock.yaml: the real pnpm fetches it, into its store (closure/pnpm.go)
 	Note      *string             // what the tool additionally observed
 	Values    map[string][]string // Gradle: values allowed per algorithm (also-trust)
 	Licenses  []string            // part S: declared licenses (read, never guessed)

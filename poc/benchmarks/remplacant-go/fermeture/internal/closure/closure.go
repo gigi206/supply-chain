@@ -143,6 +143,27 @@ func (f *Closure) Write(rel string, b []byte, url string, proof []string, purls 
 	return s, nil
 }
 
+// Record lists in closure.json a file a package manager already wrote under deps/ (pnpm's store, pnpm.go), without rewriting
+// it (its mode, the executable bit among them, stays pnpm's). A second content for the path is refused, as in Write.
+func (f *Closure) Record(rel string, size int, sha256 string, proof, purls []string) error {
+	if _, err := SafeRel(rel); err != nil {
+		return err
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if r, ok := f.records[rel]; ok {
+		if r.SHA256 != sha256 {
+			return common.Refuse("two contents for %s", rel)
+		}
+		r.Purls = common.SortedSet(append(r.Purls, purls...))
+		return nil
+	}
+	r := &File{Path: rel, Size: size, SHA256: sha256, Proof: append([]string(nil), proof...), Purls: common.SortedSet(purls)}
+	f.records[rel], f.seen[rel] = r, sha256
+	f.Files = append(f.Files, r)
+	return nil
+}
+
 // before orders two (address, proof) pairs in byte order: the pair kept for a file does not depend on the order of arrival.
 func before(url string, proof []string, url2 string, proof2 []string) bool {
 	if url != url2 {
@@ -166,6 +187,10 @@ func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
 	}
 	if e.Type == "conan" {
 		return f.conan(e)
+	}
+	if e.Pnpm && (e.Source == "git" || e.Source == "url") {
+		// owner's decision D-P5 « Refuser » (10/12/2026): pnpm would fetch them itself, outside the registry
+		return nil, common.Refuse("pnpm: git and remote tarball entries of a pnpm-lock.yaml are refused (D-P5)")
 	}
 	if IsYarnRegistry(e) {
 		// yarn 2+: the real yarn downloads (yarn.go); here only the supplement rule of the entries without checksum, unchanged
@@ -219,6 +244,10 @@ func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
 	}
 	if IsCargoByCargo(e) {
 		// Cargo.lock of a cargo package: the real cargo downloads (cargo.go); here only the rules above, unchanged
+		return []common.Entry{e}, nil
+	}
+	if IsPnpmByPnpm(e) {
+		// pnpm-lock.yaml: the real pnpm downloads into its store (pnpm.go); here only the rules above, unchanged
 		return []common.Entry{e}, nil
 	}
 	if e.Source == "git" {

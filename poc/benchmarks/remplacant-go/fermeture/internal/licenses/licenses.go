@@ -92,6 +92,9 @@ func tarMembers(b []byte, gz bool, f func(name string, read func() []byte) bool)
 	}
 }
 
+// PackageJSON returns the licenses a package.json declares, with the rules of an npm archive (pnpm's store, closure/pnpm.go).
+func PackageJSON(b []byte) []string { return owns(packageJSONLicenses(b)) }
+
 func npm(b []byte) []string {
 	var r []string
 	tarMembers(b, true, func(name string, read func() []byte) bool {

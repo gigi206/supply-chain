@@ -41,6 +41,11 @@ type Options struct {
 	CargoRegistry   string
 	CargoAuth       string
 	CargoConfigJSON func(withCreds bool) ([]byte, error)
+	// pnpm by the real pnpm (pnpm.go): the pnpm proxy's prefix ("": https://registry.npmjs.org/), its credentials (base64 of
+	// "login:password", never logged) and its mark in Hermeto's bom.json (regproxy.Mark: the store holds no address)
+	PnpmRegistry string
+	PnpmAuth     string
+	PnpmMark     string
 }
 
 // Result is the outcome of one run.
@@ -48,6 +53,7 @@ type Result struct {
 	F         *Closure
 	Completed []common.Entry
 	Model     *sbom.Model
+	Proxied   map[string]string // PURL -> proxy mark, for the entries a package manager fetched through a proxy (pnpm)
 }
 
 // scopeTypes: the "dev" scope of these types is read from their lockfile (npm, yarn, pnpm, composer, poetry, Pipfile).
@@ -150,6 +156,18 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	if err != nil {
 		return nil, err
 	}
+	// pnpm-lock.yaml: pnpm's store, controlled (pnpm.go); launch only applied the rules of the entries to these
+	byPnpm := map[string]common.Entry{}
+	for i := range es {
+		if len(launched[i]) == 1 && IsPnpmByPnpm(launched[i][0]) {
+			byPnpm[common.MergeKey(es[i])] = launched[i][0]
+		}
+	}
+	pnpmDone, err := f.pnpmDownloads(src, packages, byPnpm, o)
+	if err != nil {
+		return nil, err
+	}
+	proxied := map[string]string{}
 	var yarnNoZip []string
 	var doneSet []common.Entry
 	var notByGo []string
@@ -182,6 +200,26 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 			if !ok {
 				why = "cargo: no Cargo.lock of the request gave this entry to cargo"
 			}
+			f.mu.Lock()
+			f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(x), why})
+			f.RefusedEntries = append(f.RefusedEntries, RefusedEntry{x, why})
+			f.mu.Unlock()
+			continue
+		}
+		if len(launched[i]) == 1 && IsPnpmByPnpm(launched[i][0]) {
+			k := common.MergeKey(e)
+			if x, ok := pnpmDone.done[k]; ok {
+				doneSet = append(doneSet, x)
+				if o.PnpmMark != "" {
+					proxied[common.Purl(x)] = o.PnpmMark
+				}
+				continue
+			}
+			why, ok := pnpmDone.failed[k]
+			if !ok {
+				why = "pnpm: no pnpm-lock.yaml of the request gave this entry to pnpm"
+			}
+			x := launched[i][0]
 			f.mu.Lock()
 			f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(x), why})
 			f.RefusedEntries = append(f.RefusedEntries, RefusedEntry{x, why})
@@ -378,7 +416,7 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 			return nil, err
 		}
 	}
-	return &Result{F: f, Completed: doneSet, Model: m}, nil
+	return &Result{F: f, Completed: doneSet, Model: m, Proxied: proxied}, nil
 }
 
 // report writes closure.json: files (address, size, sha256, proof), refusals, go.mod, then git references,

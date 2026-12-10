@@ -149,6 +149,13 @@ func cmdFetch(args []string) int {
 			break
 		}
 	}
+	// pnpm-locks: pnpm downloads into its store (the pnpm proxy, or https://registry.npmjs.org/)
+	for _, p := range packages {
+		if p.Type == "pnpm" && o.cache != "" {
+			opts.Log("pnpm: the cache is not read for pnpm-locks, the real pnpm downloads (owner's decisions of 10/12/2026)")
+			break
+		}
+	}
 	r, err := closure.Fetch(src, output, packages, opts)
 	if err != nil {
 		return refusals(err)

@@ -202,10 +202,11 @@ func Wire(opts *closure.Options, client *network.Client, byHost map[string]Proxy
 		opts.Net = &network.Proxied{Downloader: client, Rules: rs, Note: func(f string, a ...any) { log("WARNING", f, a...) }}
 	}
 	opts.YarnNet = opts.Net
-	berry, npm := false, false
+	berry, npm, pnpm := false, false, false
 	for _, p := range packages {
 		berry = berry || (p.Type == "yarn" && closure.IsBerry(filepath.Join(source, p.Path)))
 		npm = npm || p.Type == "npm"
+		pnpm = pnpm || p.Type == "pnpm"
 	}
 	// yarn 2+: yarn's registry is the proxy of the yarn type when one is given
 	if px, ok := byHost["registry.yarnpkg.com"]; ok && berry {
@@ -216,6 +217,11 @@ func Wire(opts *closure.Options, client *network.Client, byHost map[string]Proxy
 	if px, ok := byHost["registry.npmjs.org"]; ok && npm {
 		opts.NpmRegistry = px.Base
 		opts.NpmAuth = auth[px.Via].Basic
+	}
+	// pnpm-locks: pnpm's registry is the proxy of registry.npmjs.org when one is given; its store holds no address, so the mark
+	// of Hermeto's bom.json is given explicitly (cadrage-pnpm-binaire.md, additif of 18:34)
+	if px, ok := byHost["registry.npmjs.org"]; ok && pnpm {
+		opts.PnpmRegistry, opts.PnpmAuth, opts.PnpmMark = px.Base, auth[px.Via].Basic, px.Mark
 	}
 	// cargo (a cargo package, not a pip sdist's crates): cargo's registry is the cargo proxy, with its credentials; the gate
 	// reads config.json without them (a client of its own, which admits the prefix without credentials) and with them
@@ -286,6 +292,12 @@ func Mark(r *closure.Result, byHost map[string]Proxy) (int, int) {
 			}
 			byPurl[purl][p.Mark] = true
 		}
+	}
+	for purl, m := range r.Proxied { // entries fetched by a package manager under a proxy, whose files hold no address (pnpm)
+		if byPurl[purl] == nil {
+			byPurl[purl] = map[string]bool{}
+		}
+		byPurl[purl][m] = true
 	}
 	for _, f := range r.F.Files {
 		for _, purl := range f.Purls {

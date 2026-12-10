@@ -75,6 +75,32 @@ func recheck(output string, f File) ([]byte, error) {
 	return b, nil
 }
 
+// pnpmStore refuses anything under deps/pnpm that closure.json does not list (an index.db-wal added after the fetch would be
+// applied by SQLite when pnpm opens index.db, whose own sha256 stays right), and anything but folders and regular files.
+func pnpmStore(output string, fs []File) error {
+	listed := map[string]bool{}
+	for _, f := range fs {
+		listed[f.Path] = true
+	}
+	deps := filepath.Join(output, "deps")
+	return filepath.WalkDir(filepath.Join(deps, "pnpm"), func(p string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(deps, p)
+		rel = filepath.ToSlash(rel)
+		switch {
+		case d.IsDir():
+			return nil
+		case !d.Type().IsRegular():
+			return common.Refuse("%s: neither a file nor a folder under deps/pnpm", rel)
+		case !listed[rel]:
+			return common.Refuse("%s: not listed in closure.json", rel)
+		}
+		return nil
+	})
+}
+
 func families(fs []File) map[string]bool {
 	r := map[string]bool{}
 	for _, f := range fs {
@@ -138,11 +164,23 @@ func PrepareExcept(output, work string, skip ...string) (*Environment, error) {
 		e.Uncovered = append(e.Uncovered, "npm: the lockfiles must be rewritten by \"closure inject\" (package-lock and yarn 1)")
 	}
 	if famSet["npm"] {
-		// pnpm (measured with pnpm 12.26.0 on 04/12/2026, verdicts-e-types.md): a file: registry on deps/npm, whose layout is
-		// the registry's (<name>/-/<file>.tgz), and trustLockfile, so that pnpm asks no metadata and takes each archive at
-		// the lockfile's integrity, which it checks; npm and yarn 1 ignore pnpm's settings
+		// a file: registry on deps/npm for pnpm (measured with pnpm 12.26.0 on 04/12/2026, verdicts-e-types.md), kept as it was
+		// for the archives of deps/npm; the pnpm packages have their own store since the chapter pnpm (below); npm and yarn 1
+		// ignore pnpm's settings
 		e.place("pnpm_config_registry", "file://"+common.Quote(filepath.Join(deps, "npm"), "/")+"/")
 		e.place("PNPM_CONFIG_TRUST_LOCKFILE", "true")
+	}
+	if famSet["pnpm"] {
+		// pnpm's store (cadrage-pnpm-binaire.md, point 10 of the design): offline, frozen, the lockfile trusted, the switch of
+		// version cut; every file under deps/pnpm was re-checked above, and a file closure.json does not list is refused
+		if err := pnpmStore(output, fs); err != nil {
+			return nil, err
+		}
+		e.place("pnpm_config_store_dir", filepath.Join(deps, filepath.FromSlash(closure.PnpmStore)))
+		e.place("pnpm_config_offline", "true")
+		e.place("PNPM_CONFIG_TRUST_LOCKFILE", "true")
+		e.place("pnpm_config_frozen_store", "true")
+		e.place("pnpm_config_manage_package_manager_versions", "false")
 	}
 	if famSet["pip"] {
 		e.place("PIP_NO_INDEX", "1")

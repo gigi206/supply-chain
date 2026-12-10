@@ -87,3 +87,39 @@ func TestReadClosureFiles(t *testing.T) {
 		}
 	}
 }
+
+// TestPnpmStore: chapter pnpm. The store is re-checked, a file closure.json does not list is refused (an index.db-wal added after
+// the fetch), and the build variables are pnpm's offline ones.
+func TestPnpmStore(t *testing.T) {
+	out := t.TempDir()
+	idx := filepath.Join(out, "deps", "pnpm", "store", "v11", "index.db")
+	if err := os.MkdirAll(filepath.Dir(idx), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(idx, []byte("x"), 0o444); err != nil {
+		t.Fatal(err)
+	}
+	j := `{"files": [{"path": "pnpm/store/v11/index.db", "url": "", "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"}]}`
+	if err := os.WriteFile(filepath.Join(out, "closure.json"), []byte(j), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	e, err := Prepare(out, t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, v := range e.Variables {
+		got[v[0]] = v[1]
+	}
+	if got["pnpm_config_store_dir"] != filepath.Join(out, "deps", "pnpm", "store") || got["pnpm_config_offline"] != "true" ||
+		got["pnpm_config_frozen_store"] != "true" || got["PNPM_CONFIG_TRUST_LOCKFILE"] != "true" ||
+		got["pnpm_config_manage_package_manager_versions"] != "false" || got["pnpm_config_registry"] != "" {
+		t.Fatalf("%v", e.Variables)
+	}
+	if err := os.WriteFile(idx+"-wal", nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Prepare(out, t.TempDir()); err == nil || !bytes.Contains([]byte(err.Error()), []byte("index.db-wal: not listed")) {
+		t.Fatalf("index.db-wal admitted: %v", err)
+	}
+}

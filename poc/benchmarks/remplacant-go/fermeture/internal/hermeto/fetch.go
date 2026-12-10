@@ -168,6 +168,12 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 			log("INFO", "npm: the cache is not read for package-locks, the real npm downloads")
 		}
 		for _, p := range req.Packages {
+			if p.Type == "pnpm" {
+				log("INFO", "pnpm: the cache is not read for pnpm-locks, the real pnpm downloads")
+				break
+			}
+		}
+		for _, p := range req.Packages {
 			if p.Type == "cargo" {
 				log("INFO", "cargo: the cache is not read for cargo packages, the real cargo downloads")
 				break
