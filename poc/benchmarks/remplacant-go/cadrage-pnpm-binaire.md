@@ -453,3 +453,30 @@ les dossiers de pnpm de l'hôte.
 - **Mot de passe faux** : 2 demandes, pas de flot de 401 : aucune porte à proposer.
 - `v11/projects` retiré à la sortie ; `--ignore-workspace` écarté ; `.env` et `pnpm.overrides` non lus.
 - **Entrées locales** dans le paquet : admises par pnpm sur la copie (archive : clé dans l'index ; dossier : rien).
+
+## Relecture du conseiller après la phase 4 (relevé `date -u` : 2026-12-10T17:41:25Z) : corrections et prédictions de la phase 4b (hors ligne)
+
+### Corrections
+
+- **PB-L** : la ligne « URL du mandataire : 0 » ne prouve rien (S1 vient du vrai registre) ; relue en 4b sur le magasin de M-juste.
+- **PB-E c** : elle change deux choses à la fois (magasin en lecture seule sous `frozen_store`, date remise) ; écrire « sous
+  `frozen_store`, date remise, le fichier altéré est installé », pas « pnpm ne relit pas ». La case manquante est mesurée en 4b.
+- **« Archives seulement »** (PB-TL) a été mesuré avec `fetch` ; la commande retenue demande aussi les métadonnées de `pnpm` ;
+  « sans effet » n'est montré que pour un 404 : le cas 200 est relu dans le journal du mandataire de PB-A3 (mode amont).
+- **Compte des `execve`** omis en phase 4 : relu dans les traces de PB-RP1 et PB-A3 (M-juste n'avait pas de trace).
+- **`index.db` après le téléchargement** : la conception ne listait que les fichiers et les clés ; une liste de fichiers d'une
+  entrée changée pour pointer vers d'autres fichiers valides du magasin passerait les deux contrôles. Choix à poser au
+  propriétaire : empreinte d'`index.db` dans `closure.json` (différente à chaque lancement), ou limite nommée.
+- **Chemin Konflux** : `konflux_pnpm.sh` lit `prefetch.env` et lance pnpm, sans closure à la construction : le recontrôle par
+  `closure env` n'y tourne pas, et seul le contrôle de pnpm reste (limite de PB-E c).
+
+### Prédictions de la phase 4b (`banc/pnpm_binaire4b.sh`, avant le script)
+
+| Mesure | Prédiction |
+|---|---|
+| PB-L2 : `grep -a` de `127.0.0.1:18443` dans `index.db` de M-juste | 0 (faible) : X6 tient pour pnpm |
+| PB-E d : magasin L-a (dates neuves, lecture seule), `frozen_store`, un fichier altéré avec une date **neuve** | refus, ou fichier altéré écarté (comme le passage 3) ; N sous `frozen_store` |
+| PB-K4 : `overrides` dans `pnpm-workspace.yaml` (verrou écrit par pnpm hors ligne, dépendance locale) ; copie réduite, commande retenue | le verrou porte `overrides:` ; la copie réduite est **refusée** (« overrides … doesn't match », N sur le texte) |
+| PB-K5 : `autoInstallPeers: false` dans `pnpm-workspace.yaml`, même chose | le verrou porte `settings: autoInstallPeers: false` ; copie réduite refusée (N) |
+| PB-K6 : `pnpm.overrides` dans `package.json`, verrou écrit hors ligne | le verrou ne porte pas d'`overrides` (pnpm 12 ne lit pas ce champ) (N) : témoin positif de PB-PK |
+| PB-X4 : `execve` de PB-RP1 et PB-A3 ; demandes `/pnpm` dans le journal de PB-A3 (amont, vrai registre) | pnpm seul et `node --version` (ENOENT) ; `/pnpm` en 200, puis **aucune** archive de pnpm demandée |
