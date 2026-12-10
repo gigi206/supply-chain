@@ -72,7 +72,7 @@ et `phase2-f`. Index local : copie en lecture seule des 356 fichiers de `nous-ro
   (lu dans l'index, champ `requires-python` de l'API JSON, N).
 - **Coût** : environ 0,3 s par roue sans réseau, soit environ 100 s pour les 330 roues de `pip-sigstore`, hors temps de
   téléchargement.
-- Sans `/usr/bin` dans le `PATH`, pip ne lance que l'interpréteur. Il n'écrit rien hors de sa sortie et de son `TMPDIR`.
+- Sans `/usr/bin` dans le `PATH`, pip ne lance que l'interpréteur. Rien n'est écrit sous les `HOME` ni sous le dossier de Python de mise (seuls endroits relevés hors de la sortie).
 - **Ce que la phase 2 ne couvre pas** :
   - un vrai index (PyPI ou mandataire), et le réseau : N ;
   - les sdists, que PI-D1 laisse hors de pip dans tous les cas ;
