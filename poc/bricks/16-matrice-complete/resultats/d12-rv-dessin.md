@@ -588,13 +588,17 @@ Aucune requête vers Zot, Forgejo ou un hôte externe, aucune commande `kubectl`
 | RV-26 | `rebuild_deb.sh` transporté, empreintes locale et dans la VM égales | haute |
 | RV-27 | Interface trouvée sur `supply-chain-replay`, lien relu `down` juste après la coupure | haute (07d) |
 | RV-28 | Dans la VM : porteuse à 0 sur toutes les interfaces autres que `lo`, aucun refus ; `sortie_invite_debut` égal à `sortie_invite_fin` | haute (07d) |
-| RV-29 | Mêmes valeurs qu'à la répétition : 5 entrées OK (`bde403c3`, `588617b8`, `2ba7f426`, `50dc73f7`, `5ab82372`), chroot `a63a4833`, verrou de 167 paquets, `vendor` go1.26.10 à 17 fichiers, sbuild en code 0 avec 0 ligne apt en http(s), deb `a572a077` (2 049 112 octets), **manifeste reconstruit `ca044da7` = sujet**, `verdict=PASSED` | haute (répétition identique au geste près ; la reproductibilité au bit près est déjà mesurée deux fois, en D2 et en répétition) |
+| RV-29 | Mêmes valeurs qu'à la répétition : 5 entrées OK (`bde403c3`, `588617b8`, `2ba7f426`, `50dc73f7`, `5ab82372`), chroot `a63a4833`, verrou de 167 paquets, `vendor` go1.26.10 à 17 fichiers, sbuild en code 0 avec 0 ligne apt en http(s), deb `a572a077` (2 049 112 octets), **manifeste reconstruit `ca044da7` = sujet**, `verdict=PASSED` | haute (répétition identique au geste près ; même manifeste obtenu en D2, le build d'origine, et à la répétition) |
 | RV-30 | Sur l'hôte : `tx_bytes` et `tx_packets` de l'interface inchangés pendant la coupure (OK). `rx` peut monter, comme à la 07d (trafic de l'hôte vers la VM) | haute |
 | RV-31 | `fin` de `resultat.txt` antérieure au rétablissement. La répétition a duré 70 s ; ajouter 20 s d'attente laisse une marge de plus de 18 min | haute |
 | RV-32 | ssh revenu après le rétablissement, bilan « PASSED, lien coupé, fini avant le rétablissement », code 0 | haute |
-| RV-33 | Effets laissés : `~/d12rv/r4` et `/var/tmp/d12rv-r4` réécrits dans la VM, lien remis `up`, journal dans `resultats/`. Rien d'autre sur l'hôte | haute |
+| RV-33 | Effets laissés : `~/d12rv/r4` et `/var/tmp/d12rv-r4` réécrits dans la VM, lien remis `up`, journal dans `resultats/`. Sur l'hôte, le pied refait `~/.cache/supply-chain-poc/16/rv` et réécrit `16/rv/anonyme/config.json` (configuration de registre vide), comme à chaque étape ; rien d'autre | haute |
 
 **Si RV-28 échoue** (porteuse non nulle), `rebuild_deb.sh` refuse avant toute construction, et le lien est rétabli. **Si RV-29 échoue** sur le manifeste, l'arbre `/var/tmp/d12rv-r4` est gardé pour un diagnostic, et la suite revient au propriétaire. **Si RV-30 ou RV-31 échoue**, le script finit en code 1 ; aucune VSA ne peut s'appuyer sur ce passage.
+
+**Si le ssh ne revient pas** dans les 120 s qui suivent le rétablissement, le script sort en code 1 sans avoir lu `resultat.txt`. Le résultat reste dans `~/d12rv/r4` : la suite est une relecture sur accord séparé, pas un second rebuild, et le journal est renommé en `-passage1`.
+
+**Ordre avec la correction de la politique : libre.** `vsa_deb.py` lit dans `~/d12rv/r4` le verdict, le manifeste, la sortie, les porteuses, `fin_deb` et le sha256 de `rebuild_deb.sh` ; `etape_vsa` lit les lignes OK et le bilan de `d12-rv-rebuild.log`. Rien n'y dépend du texte de la politique, qui entre dans la VSA par son digest au commit poussé de l'envoi 5. Les corrections prévues de la politique (section 3, ligne 52, et section 4 bis, ligne 83) ne touchent pas `rebuild_deb.sh`.
 
 Non relu avant l'envoi, par la règle des actions sur les VM : l'état actuel de `sc-replay` et de son lien. Le script le lit lui-même (`domiflist`, `domifstat`, ssh).
 
@@ -614,3 +618,5 @@ Le conseiller a relu ce dessin après `62ff97d0`. Retouches faites ensuite, **no
 - envoi 1 détaillé à partir de `rejeu-go-releve.sh`, relu ; redirection relue dans `d12-releve-reseau.log` ;
 - `e9-releve.log` relu ; grep de `rejeu.sh` pour RV-1 ;
 - voie A par précédent, et poussée obligatoire de l'envoi 5, écrites.
+
+Prédictions de l'envoi 4 : le conseiller les a relues après `cca2c465`. Retouches faites ensuite, **non relues** : effets sur l'hôte nommés dans RV-33 (`16/rv/anonyme`), RV-29 reformulée, branche « ssh non revenu », ordre libre avec la correction de la politique.
