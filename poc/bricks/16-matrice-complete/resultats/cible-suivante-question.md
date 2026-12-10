@@ -69,7 +69,7 @@ Ces faits sont écrits ici pour mémoire. Aucun n'est mesuré :
 
 - [`chrono.tsv`](chrono.tsv) n'avait **aucune ligne du 10/12**. C'est un **écart**. Les 19 passages du 10/12 (`d12-rv-*.log`, incident compris) y sont ajoutés après coup, depuis l'en-tête et le pied de chaque journal. Les heures des questions et des réponses du 10/12 sont dans [`d12-rv-dessin.md`](d12-rv-dessin.md) et [`d12-suite-question.md`](d12-suite-question.md), pas dans le chrono.
 - **Borne haute calendaire** : du 04/12 à 22:00:45Z (réponse d'ouverture) au 10/12 à 20:14:24Z (fin de l'envoi 7), il s'est écoulé 5 jours 22 h 13 min 39 s, soit 142,2 h. Cette borne compte les nuits, les pauses et le chantier d'auto-amorçage.
-- L'estimation est de 4 pw, et le seuil des 2× de 8 pw. Les documents lus ne disent pas combien d'heures vaut une pw : la règle n'est donc pas jugée ici.
+- L'estimation est de 4 pw, et le seuil des 2× de 8 pw. Les documents lus ne disent pas combien d'heures vaut une pw : la règle n'est donc pas jugée ici. *Note du 10/12/2026 (écrite après 22:53:00Z, `date -u`) : inexact ; [`q-base-options.md`](q-base-options.md), ligne 57, prend une base de 40 h par pw, convention de la session et non règle du propriétaire ([`u24-sortie-question.md`](u24-sortie-question.md)).*
 
 ## Question : quelle cible ensuite ?
 
