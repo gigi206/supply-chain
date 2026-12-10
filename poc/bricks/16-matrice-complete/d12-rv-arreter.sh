@@ -4,8 +4,9 @@
 # Prédictions RV-43 à RV-47 : resultats/d12-rv-dessin.md (3f9e21a3, retouches 3cede5b1).
 # Modèle : etape_arreter de poc/bricks/07d-deb-go126/rejeu-go-releve.sh (lignes 36 à 47) et etat() de d12-rv-domaine.sh,
 # sans grep -q en bout de tube. Ni d12-rv-domaine.sh ni la 07d ne sont touchés.
+# Corrigé après la relecture du conseiller (après d644731c) : --mode acpi explicite (sans lui, libvirt choisit la méthode).
 #   virsh sur l'hôte seulement (-c qemu:///system) : net-info, domstate, dominfo, list --name, domid des VM sc-*, avant et
-#   après ; shutdown (ACPI) de sc-replay si elle tourne, attente de 120 s au plus, AUCUN destroy de repli ; net-destroy du
+#   après ; shutdown --mode acpi de sc-replay si elle tourne, attente de 120 s au plus, AUCUN destroy de repli ; net-destroy du
 #   réseau seulement si la VM est « shut off » et le réseau actif. Aucun ssh, rien dans la VM, le cluster ni Zot.
 # Usage (racine du dépôt) : ACCORD="Lancer l'envoi 7 (Reco.)" bash poc/bricks/16-matrice-complete/d12-rv-arreter.sh
 #   journal : resultats/d12-rv-arreter.log, refusé s'il existe.
@@ -31,7 +32,7 @@ etape_arreter() {
   etat avant
   avant=$(autres)
   if tourne; then
-    v shutdown "$VM"
+    v shutdown "$VM" --mode acpi
     debut=$SECONDS
     while tourne; do
       if [ $((SECONDS - debut)) -ge $ATTENTE ]; then

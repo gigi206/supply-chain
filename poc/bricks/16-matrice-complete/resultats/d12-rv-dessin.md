@@ -795,6 +795,20 @@ chaque appel :
 | sans `ACCORD` | refus, code 1 | aucun |
 | journal existant | refus, code 1 | aucun |
 
+Après la relecture du conseiller (après `d644731c`) : `shutdown` reçoit `--mode acpi` (sans lui, libvirt choisit la méthode ;
+`man virsh` relu), et la doublure refuse un `shutdown` sans ce drapeau. Banc rejoué (passage 2, 20:13:56Z, dossiers `p2-*`),
+empreinte du script `715aa80b` :
+
+| Cas | Résultat | Appels qui changent l'état |
+|---|---|---|
+| arrêt normal | code 0 ; arrêtée 2 s après la demande ; réseau arrêté ; autres VM inchangées | `shutdown sc-replay --mode acpi`, `net-destroy` |
+| VM déjà arrêtée, réseau inactif | code 0 ; deux « ÉCART » | aucun |
+| VM qui ne s'arrête pas (4 s) | code 1 ; « KO … rien forcé » ; réseau actif | `shutdown` seul |
+| panne de virsh après le `shutdown` | code 1 ; `domstate` relu « running » : « KO … rien forcé » ; réseau actif | `shutdown` seul, **aucun `net-destroy`** |
+| identifiant d'une autre VM changé | code 1 ; « ÉCART autres VM … rien tenté » | `shutdown`, `net-destroy` (faits avant la comparaison) |
+
+Lancement en arrière-plan (attente de 120 s au plus, plus les appels virsh : au-delà du délai d'une commande au premier plan).
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
@@ -823,3 +837,5 @@ Prédictions de l'envoi 6 : le conseiller les a relues après `d0947838`. Retouc
 Consignation de l'envoi 6 : le conseiller l'a relue après `9c78d968`. Retouches faites ensuite, **non relues** : « Suite », Limites (Grafana mesuré), mention du refus levé dans le README.
 
 Prédictions de l'envoi 7 : le conseiller les a relues après `3f9e21a3`. Retouches faites ensuite, **non relues** : heure du titre rattachée au commit, preuve de RV-43 tirée de `d12-rv-vsa.log`, branche de RV-47 sans lecture de cause, absence de tâche mesurée par `pgrep`, RV-42 laissée « en partie ».
+
+`d12-rv-arreter.sh` et son banc : le conseiller les a relus après `d644731c`. Retouches faites ensuite, **non relues** : `--mode acpi`, cas « panne » et « identifiant changé » du banc, lancement en arrière-plan.
