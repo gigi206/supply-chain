@@ -319,15 +319,38 @@ Préparé sur « continue » (10/12), après l'envoi 2. Sans ssh, sans cluster, 
 
 Inchangés, et lus : `preparer-deb` est la même tâche (`588617b8`) ; Go du domaine `/opt/go1.26.10` ; `verifier.id` ; clé de Chains et chaîne de la TSA de la 08.
 
+**Contrôle de sortie du générateur** : les comptes de remplacements ne voient pas ce qui manque à la liste. Après génération, le générateur exige donc **zéro occurrence restante**, dans `rejeu-d12.sh`, `verifier_deb.py`, `rebuild_deb.sh` et `vsa_deb.py`, en-têtes réécrits compris, de :
+- `s6b`, `trixie`, `debian13`, `07d/e9`, `e9-`, `17cc214b`, `c8945ca4` ;
+- `sample-app-deb` non suivi de `12`.
+
+Faute de quoi, rien n'est écrit. Les fichiers de la 07d ont été lus en entier pour ce dessin : `rebuild_deb.sh`, `vsa_deb.py`, `verifier_deb.py` (lignes 1 à 229) et l'en-tête de `rejeu-go-4.sh` (lignes 24 à 39).
+
+**Ce qui n'est pas un remplacement mécanique** :
+- **En-tête de `rejeu-d12.sh`** : c'est du code neuf.
+  - Aucune IP littérale : `ZOT` vient de `REG_HOTE` (`08-trust-plane/commun.sh`), `VM_IP` de `replay.sh` de la 10.
+  - Les deux adresses sont masquées dans les journaux.
+- **Clone de Forgejo** : la 07d clonait avec la configuration git de l'hôte. La copie **change** ce point, selon la règle « git sans configuration de l'hôte » : `GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null`, `http.sslCAInfo` sur la CA du PoC, `GIT_TERMINAL_PROMPT=0`.
+- **Politique `politique-replay-deb12.md`** : c'est un texte rédigé, pas une copie mécanique.
+  - Sa ligne 94 de la 07d dit la racine « non reconstruite », ce qui est faux pour bookworm. La racine a été reconstruite dans le domaine le 10/12 (envoi 2) et sera revérifiée par son sha256.
+  - Sa section 4 bis promettait `rejeu-go-4.sh` dans `verifier.version`, alors que `vsa_deb.py` ne l'y met pas : c'est l'écart 4 bis, gardé en réserve à la clôture de la 07d. La politique de RV ne le répète pas. Elle dit ce que `verifier.version` contient vraiment (`verifier_deb.py`, `rebuild_deb.sh`, `vsa_deb.py`, versions de sbuild, mmdebstrap, dpkg-dev et Go). Le sha256 de `rejeu-d12.sh` reste dans les journaux.
+  - Le brouillon sert à `vsa_essai`, non figé. **Il te sera montré avant l'envoi 5**, qui le fige par la poussée.
+
+**Essais locaux du 10/12** (sans réseau) :
+- les 5 lignes clés de `construire-deb`, avec la ligne `sbuild` remplacée, sont toutes trouvées dans le script désindenté de `debian12/taches/construire-deb.signee.yaml` ;
+- la table des noms de la copie retrouve les **7 entrées** dans les URI de [`d12-d2-build.log`](d12-d2-build.log), lignes 146 à 157 : `588617b8`, `68e0ae70`, `bde403c3`, `5b257f00`, `2ba7f426`, `50dc73f7`, `5ab82372`.
+
+**Clés du vérificateur** : `chains-cle-publique.pem` et `tsa-chaine.pem` de la 08 datent du commit `752d2902` (2026-12-01T19:56:31Z), après le rejeu de zéro. D2 a vérifié avec cette même clé les 2 enveloppes de `ca044da7` (`d12-d2.sh`, ligne 31 ; `d12-d2-build.log`, ligne 135). La porte de S a vérifié 2 bundles horodatés sur 2 (`d12-s-porte.log`, ligne 11).
+
 ### Ce que fera l'envoi 3 (boîte de la question)
 
 **`transporter`** : sur l'hôte.
 - Lecture anonyme du **vrai Zot** par oras, avec la CA du PoC :
   - le deb `ca044da7` et son `.att` ;
-  - les étiquettes de `horodatage/bundles` qui commencent par son digest, et ces bundles ;
+  - `oras repo tags` de **tout** le dépôt `horodatage/bundles`, puis les bundles dont l'étiquette commence par le digest du deb ;
   - les sept entrées nommées par la provenance de l'invocation `aab5cf5e`, lue **non vérifiée**, pour le transport seulement ;
   - de l'image de build, le manifeste seul.
-- Clone `--mirror` de `workspace/sample-app.git` sur **Forgejo** (port 3000 de l'adresse du registre), mis en bundle git.
+- Clone `--mirror` de `workspace/sample-app.git` sur **Forgejo** (port 3000 de l'adresse du registre), sans configuration git de l'hôte, mis en bundle git.
+- Ces lectures de Zot et de Forgejo laissent une trace dans Loki ; aucune requête Grafana n'est faite dans cet envoi.
 - Copie dans `~/.cache/supply-chain-poc/16/rv/transport`, puis un tar envoyé par `scp` dans `/home/replay/d12rv/r3`. Le dossier de l'hôte est ensuite effacé (garde à chemin littéral).
 
 **`verifier`** : dans la VM, compte `replay`, sans sudo. La copie de `verifier_deb.py` vérifie :
@@ -341,7 +364,7 @@ Inchangés, et lus : `preparer-deb` est la même tâche (`588617b8`) ; Go du dom
 Elle écrit `r3/verifie.txt`.
 
 **`repetition`** : dans la VM, **lien établi**, non comptée.
-- `sudo rm -rf --one-file-system` de `/home/replay/d12rv/r4` et de `/var/tmp/d12rv-r4` (chemins littéraux).
+- **sudo** : `rm -rf --one-file-system` de `/home/replay/d12rv/r4` et de `/var/tmp/d12rv-r4` (chemins littéraux, absents à ce jour d'après le relevé de l'envoi 1).
 - Copie de `rebuild_deb.sh` sans l'attente de 20 s ni le refus de porteuse (deux lignes, comptées).
 - `sudo systemd-run --uid=replay --wait` : reconstruction du deb hors pod, à partir des entrées vérifiées.
 
@@ -353,12 +376,24 @@ Elle écrit `r3/verifie.txt`.
 
 **Laissé** : dans la VM, `/home/replay/d12rv/r3` (entrées transportées, de l'ordre de 350 Mo à la 07d), `r4` et `/var/tmp/d12rv-r4` (arbre de la répétition), et `r5`. La VM reste démarrée.
 
+### Relecture
+
+Le conseiller a relu ces prédictions après `a999b2fb`. Retouches faites ensuite, **non relues** :
+- contrôle de sortie du générateur ;
+- lecture complète des fichiers de la 07d ;
+- clone de Forgejo sans configuration git de l'hôte ;
+- politique rédigée (ligne 94, écart 4 bis), à te montrer avant l'envoi 5 ;
+- essais locaux des motifs et de la table ;
+- clés du vérificateur ;
+- RV-19 en « au moins 2 » ;
+- boîte complétée (`oras repo tags`, sudo, Loki).
+
 ### Prédictions
 
 | N° | Prédiction | Confiance |
 |---|---|---|
-| RV-19 | `transporter` : 7 entrées lues ; 2 bundles horodatés (horodatage de 0 à 2 en D2) ; manifeste de `sbuild-debian12@5b257f00` seul ; archive transportée de l'ordre de 350 Mo | haute (07d : 7 entrées, 354 Mo) |
-| RV-20 | `verifier` : `ko=0`. Provenance de l'invocation `aab5cf5e` signée par Chains, de sujet `ca044da7`, horodatée ; entrées égales (`bde403c3`, `588617b8`, `5b257f00`, `68e0ae70`, `2ba7f426`, `50dc73f7`, `5ab82372`) ; lignes clés tenues ; Go d'`outils-prefetch` go1.26.10 ; couche du chroot du domaine égale à `1690067a` | haute pour la couche (envoi 2) ; moyenne-haute pour le reste (première provenance bookworm passée au vérificateur) |
+| RV-19 | `transporter` : 7 entrées lues ; **au moins 2** bundles horodatés, nombre relevé (horodatage de 0 à 2 en D2) ; manifeste de `sbuild-debian12@5b257f00` seul ; archive transportée de l'ordre de 350 Mo | haute (07d : 7 entrées, 354 Mo ; table essayée en local) |
+| RV-20 | `verifier` : `ko=0`. Provenance de l'invocation `aab5cf5e` signée par Chains, de sujet `ca044da7`, horodatée ; entrées égales (`bde403c3`, `588617b8`, `5b257f00`, `68e0ae70`, `2ba7f426`, `50dc73f7`, `5ab82372`) ; lignes clés tenues ; Go d'`outils-prefetch` go1.26.10 ; couche du chroot du domaine égale à `1690067a` | haute (couche : envoi 2 ; clés postérieures au rejeu de zéro, déjà employées en D2 ; motifs et table essayés en local) |
 | RV-21 | `repetition` : verdict `PASSED`, deb `sample-app_1.0.0-4~deb12u1_amd64.deb` égal à `a572a077` (2 049 112 octets), layout égal à `ca044da7` | moyenne-haute (07d : PASSED ; chroot du domaine identique ; recette identique à une ligne près) |
 | RV-22 | `vsa_essai` : code 1, exactement 2 KO (lien établi au départ et à la fin), délai de 24 h tenu, `go1.26.10`, aucun énoncé écrit, 3 fichiers de clé présents | haute (même geste qu'à la 07d) |
 | RV-23 | Plus de 8 Go libres dans la VM à la fin | moyenne (taille de l'arbre de répétition non relevée) |
