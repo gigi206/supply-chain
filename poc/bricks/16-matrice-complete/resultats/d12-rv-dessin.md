@@ -178,6 +178,62 @@ Prédictions du relevé :
 
 **Laissé** : `sc-replay` et `supply-chain-replay` restent démarrés, pour l'envoi 2. `/home/replay/d12rv-releve` a été effacé.
 
+## Envoi 2 : chroot bookworm et racine avec Go, prédictions écrites à sec le 10/12/2026
+
+Préparé sur « continue » (10/12), après l'envoi 1. Sans ssh, sans virsh, sans cluster. Modèles relus :
+- étape `etape_chroot` de [`s6b.sh`](../../06-deb-sbuild/s6b.sh), lignes 407 à 497 ;
+- étape `etape_racine` de [`rejeu-go-4.sh`](../../07d-deb-go126/rejeu-go-4.sh), lignes 104 à 157 ;
+- commande de couche de la plateforme ([`construire-builder.signee.yaml`](../debian12/taches/construire-builder.signee.yaml), lignes 196 à 198).
+
+Les trois entrées Go sont présentes sur l'hôte (`test -s`, 10/12) : l'archive go1.26.11 (`~/.cache/supply-chain-poc/10/telechargements`), sa signature `.asc` et la clé de Google en armure (`~/.cache/supply-chain-poc/07d/asc`, `asc-cle`).
+
+### Ce que fera l'envoi 2 (boîte de la question)
+
+**`chroot`** : sudo dans la VM, réseau de la VM vers `snapshot.debian.org`.
+- Un `ssh replay@sc-replay sudo bash -s` exécute `mmdebstrap --mode=root --variant=buildd --format=tar bookworm`, avec :
+  - les deux sources http de l'instantané (main 20261105T000000Z, sécurité 20261207T000000Z), `check-valid-until=no`, `signed-by` sur le trousseau de la VM ;
+  - `SOURCE_DATE_EPOCH=1789199741`, `TMPDIR=/var/tmp/d12rv-mm` ;
+  - les trois crochets de la plateforme et le crochet de lecture du cache.
+- Sortie : `/home/replay/d12rv/bookworm-amd64.tar`.
+- Puis C1 à C4, sur le modèle de S6b :
+  - C1 : chaque `.deb` du cache figure dans [`chroot-bookworm.txt`](../debian12/chroot-bookworm.txt), par sha256 ;
+  - C2 : sha256 et taille du chroot, comparés à `233a2b4f` et 439 498 240 octets ;
+  - C3 : paquets installés (`nom=version` lus dans `var/lib/dpkg/status`), comparés aux 141 lignes de la liste ;
+  - C4 : témoin négatif. Un `mmdebstrap --variant=essential` de main seule, avec le trousseau des clés retirées de la VM, doit être refusé sur la signature.
+- La liste des noms et le détail `tar -tv` du chroot sont gardés dans la VM, pour un diagnostic si C2 diffère. Les listes de référence de la plateforme ne sont **pas** tirées de Zot dans cet envoi : ce serait une lecture du vrai Zot (couche `1690067a`), à demander à part.
+- Écritures : `/home/replay/d12rv/` (chroot, journaux de mmdebstrap, listes), avec `chown replay`. `/var/tmp/d12rv-mm` et `/home/replay/d12rv/temoin.tar` sont effacés par chemin littéral, et aussi par `trap`.
+
+**`racine`** : VM, compte `replay`, **sans sudo**, `unshare -r`.
+- Sur l'hôte : l'archive go1.26.11, son `.asc` et `google.asc` sont copiés dans `~/.cache/supply-chain-poc/16/rv/racine`, mis en un tar, puis le dossier est effacé (garde à chemin littéral).
+- Copie vers la VM par `scp`, dans `/home/replay/d12rv/racine`.
+- Dans la VM :
+  - sha256 de l'archive (`9849f4e0`) ;
+  - signature `.asc` vérifiée par sqv, avec contrôle de l'empreinte de la clé de Google ;
+  - chroot recopié en `bookworm-amd64-go.tar` ;
+  - Go ajouté par les trois commandes de la plateforme, sous `unshare -r`, `umask 022` ;
+  - sha256 du tar avec Go ;
+  - couche recalculée par la commande de la plateforme, avec `opt` et `opt/sbuild` en 0755 comme à la 07d.
+- `/home/replay/d12rv/racine` est effacé à la fin.
+
+Pas de requête réseau dans `racine`. Rien n'est touché dans `~/s6b`, ni dans le cluster, ni dans Zot, ni dans Grafana. Aucune signature.
+
+### Prédictions
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| RV-9 | mmdebstrap rend 0 | haute |
+| RV-10 | C1 : 141 `.deb` dans le cache, tous dans la liste par sha256, aucun hors liste | haute (la liste est la résolution de L1b, faite par un apt de trixie sur les mêmes index) |
+| RV-11 | C2 : chroot **égal à `233a2b4f`**, 439 498 240 octets | **moyenne**. Deux écarts d'outil : apt 3.0.4 dans la VM contre 3.0.3 dans la graine, et révision Debian de mmdebstrap non relue côté graine (1.5.7 des deux côtés). Les sources passent en http au lieu de `file://`, comme à S6b, où le chroot était sorti identique |
+| RV-12 | C3 : 141 paquets installés, `nom=version` égaux à la liste | haute |
+| RV-13 | C4 : témoin refusé sur la signature | haute (même geste qu'à S6b) |
+| RV-14 | Requêtes de la VM vers `snapshot.debian.org` seulement, comptées sur les lignes `Get:` des journaux de mmdebstrap | haute |
+| RV-15 | `racine` : archive Go acceptée (sha256 `9849f4e0`, signature `.asc` de la clé de Google) | haute (même archive qu'à la 07d) |
+| RV-16 | Chroot avec Go **égal à `a63a4833`**, 684 625 920 octets | conditionnée à RV-11 |
+| RV-17 | Couche recalculée **égale à `1690067a`** | conditionnée à RV-16 |
+| RV-18 | Plus de 9 Go libres sur `/` de la VM après l'envoi, `~/s6b` inchangé (mêmes tailles qu'au relevé) | haute |
+
+**Si RV-11 échoue**, l'envoi s'arrête après C4, sans `racine`. Le chroot et ses listes restent dans la VM. La suite (diagnostic par tirage de la couche de la plateforme, ou autre voie) est une décision du propriétaire.
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
