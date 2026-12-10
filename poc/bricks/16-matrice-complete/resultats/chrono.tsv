@@ -201,3 +201,5 @@
 16 Ubuntu 24.04 : prédictions de SA	2026-12-10T22:16:26Z	début de l écriture (date -u) ; lecture locale seulement
 16 Ubuntu 24.04 : accord de SA	2026-12-10T22:20:31Z	« Relevé SA (Reco.) », question à 22:20:18Z
 16 Ubuntu 24.04 : bancs de SA	2026-12-10T22:21:33Z	reseau (faux .deb : 2 KO, pas d extraction) et lecture à blanc à 22:21:38Z
+16 Ubuntu 24.04 : SA reseau	2026-12-10T22:23:30Z	fin 22:23:36Z, code 1 (503 sur le .deb, pas de relance)
+16 Ubuntu 24.04 : SA lecture	2026-12-10T22:23:44Z	fin 22:23:45Z, code 0 (dates de l hôte seules)

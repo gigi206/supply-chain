@@ -93,6 +93,27 @@ Un verdict par envoi : **noble d'abord, puis nodejs, puis les outils si un addit
   - `lecture` à blanc : mesures locales recalculées, égales à celles lues à la main ; SA3 et SA4 « non établies » sans `.deb`.
 - **Issue d'un 5xx ou d'un 000, écrite avant le lancement** : aucune relance, puisque l'accord ne nomme pas de reprise. `lecture` tourne alors sur les dates de l'hôte, avec leur limite. Une reprise ferait l'objet d'une question à part. Une redirection vers un autre hôte n'est pas suivie ; son nom est noté pour cette question.
 
+## Résultats du 10/12/2026
+
+| Étape | Journal | Heures (UTC) | Code |
+|---|---|---|---|
+| `reseau` | [`u24-sante-reseau.log`](u24-sante-reseau.log) | 22:23:30Z à 22:23:36Z | 1 |
+| `lecture` | [`u24-sante-lecture.log`](u24-sante-lecture.log) | 22:23:44Z à 22:23:45Z | 0 |
+
+- **`snapshot.ubuntu.com` a répondu 503** sur le seul fichier demandé. Le corps (108 octets, gardé dans le cache, hors de git, lu sans réseau) est une page générique : « 503 Service Unavailable, No server is available to handle this request ». Rien ne le lie au fichier ou à l'horodatage. Comme écrit avant le lancement, **il n'y a pas eu de relance**.
+- **L'index revérifié hors réseau est conforme** : `VALIDSIG` par la clé de J2, sha256 et taille de `Packages` égaux à l'`InRelease`, une seule strophe de `distro-info-data`.
+
+| N° | Résultat |
+|---|---|
+| SA1 | **Non établie** : le `.deb` n'a pas été servi (503). |
+| SA2 | **Tenue** : une requête, vers `snapshot.ubuntu.com` seulement, sans redirection ni erreur de curl. |
+| SA3 | **Non établie** : il n'y a pas de csv du `.deb` à comparer. |
+| SA4 | **Non établie par l'archive.** Sur l'hôte seul, `eol` est au 2029-05-31 (en-tête lu dans le fichier). |
+
+**Mesures locales archivées** par `lecture` : elles sont égales à celles lues à la main plus haut. On y trouve les corrections de `noble-security` (492 et 796 sources), la source `nodejs` présente dans `noble/universe` seulement, mmdebstrap 1.4.3 seul, sbuild 0.85.7 avec 0.85.10 dans `-updates`, et la ligne `noble` du csv de l'hôte.
+
+**Historique des 5xx de cet hôte le 10/12** : 502 et 500 à 21:03Z (relevé), puis tout en 200 de 21:11Z à 21:13Z (reprise), puis 503 à 22:23Z. Sa disponibilité est intermittente ; la cause n'est pas établie.
+
 ## Relectures
 
 - Le conseiller a relu l'orientation avant l'écriture, puis le texte après `92c2e14a`. Il a relu le script après `f576772b` ; les deux retouches qui ont suivi (arrêt sur strophe ambiguë, redirections nommées) ne sont pas relues.

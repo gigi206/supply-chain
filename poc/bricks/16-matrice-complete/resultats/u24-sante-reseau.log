@@ -1,0 +1,21 @@
+# u24-sante.sh reseau, 2026-12-10T22:23:30Z, f60fd9bb, script f784fdc994cb9c9f
+accord du propriétaire, recopié : « Relevé SA (Reco.) »
+## index de noble-security/main, revérifié hors réseau
+OK   clé principale attendue lue dans j2-predictions.md (ligne 117) : 40 caractères : 40
+OK   InRelease de noble-security : signataires valides (clé de J2) : F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   sha256 de Packages (main) égal à l'InRelease : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+OK   taille de Packages (main) égale à l'InRelease : 7102603
+OK   une seule strophe de distro-info-data dans noble-security/main : 1
+  distro-info-data 2026.10.12-0ubuntu0.24.04.1, 7836 octets, pool/main/d/distro-info-data/distro-info-data_2026.10.12-0ubuntu0.24.04.1_all.deb
+## S1 : pool/main/d/distro-info-data/distro-info-data_2026.10.12-0ubuntu0.24.04.1_all.deb, 20261210T000000Z
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/d/distro-info-data/distro-info-data_2026.10.12-0ubuntu0.24.04.1_all.deb : 503
+  corps gardé dans le cache : 108 octets
+KO   S1 : .deb servi : non (attendu oui)
+## hôtes joints (SA2)
+        1 snapshot.ubuntu.com
+  redirections non suivies : 0 
+OK   hôtes joints : snapshot.ubuntu.com seul : snapshot.ubuntu.com
+OK   requêtes : deux au plus : oui
+OK   lignes d'erreur de curl : 0
+## bilan : 9 cas, 1 écart(s) ; début 2026-12-10T22:23:30Z, fin 2026-12-10T22:23:36Z
+# code 1
