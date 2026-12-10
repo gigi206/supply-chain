@@ -49,7 +49,7 @@ Chaque condition est éliminatoire : un échec arrête le replay avant tout buil
     - sa signature `.asc` doit être acceptée par `sqv` avec la clé publique Linux de Google, et l'empreinte retournée doit être celle de cette clé ou de sa sous-clé signataire, inscrites elles aussi dans le code versionné. Le fichier de clé arrive par le transport : c'est l'empreinte versionnée qui décide ;
   - **ce qui lie la racine à la construction rejouée, c'est l'égalité de sa couche avec celle de l'image de build déclarée** : le chroot avec Go amont, rangé comme dans l'image de build, doit donner la couche du chroot de l'image que nomme la provenance vérifiée. Sinon, le replay est refusé.
 - **Outils du domaine** :
-  - mmdebstrap, sbuild, libsbuild-perl et uidmap de la VM (trixie), installés le 12/11/2026 pour la brique 06 et relevés avant chaque envoi ;
+  - mmdebstrap, sbuild, libsbuild-perl et uidmap de la VM (trixie), installés le 12/11/2026 pour la brique 06 et relevés une fois, à l'envoi 1 de RV (`resultats/d12-rv-releve.log`). Les versions de sbuild, de mmdebstrap et de dpkg-dev sont relues par `vsa_deb.py` et inscrites dans la VSA (section 4 bis) ;
   - Go de go.dev, de la même version que celle d'`outils-prefetch`, installé à part (`/opt`). Ce Go ne sert qu'à `go mod vendor` ; celui qui compile est celui du chroot.
 - **Écarts voulus avec la plateforme**, consignés et non comparés :
   - aucun pod ;
@@ -80,7 +80,7 @@ Chaque condition est éliminatoire : un échec arrête le replay avant tout buil
   L'hôte copie dans la VM ce qui y tourne.
 - Ce code n'est pas vérifié par le domaine lui-même.
   - Les sha256 de `verifier_deb.py`, `rebuild_deb.sh` et `vsa_deb.py` sont **inscrits dans la VSA** (`verifier.version`), avec les versions de sbuild, de mmdebstrap, de dpkg-dev et de Go.
-  - Le sha256 du pilote et des scripts du chroot et de la racine est journalisé à chaque passage, mais **n'est pas inscrit dans la VSA**. La politique de la 07d le promettait pour `rejeu-go-4.sh` sans que la VSA l'y mette : c'est l'écart 4 bis de la 07d, que cette politique ne reprend pas.
+  - Le sha256 du pilote `rejeu-d12.sh` est journalisé en tête de chaque journal d'étape, avec le commit (HEAD), mais **n'est pas inscrit dans la VSA**. Pour le chroot et la racine, l'en-tête des journaux porte le sha256 de leur pilote `d12-rv-envoi2.sh` et le commit ; celui de `d12-rv-chroot-vm.sh` et de `d12-rv-racine-vm.sh` n'est pas journalisé à part : leur version est celle de ce commit. La politique de la 07d le promettait pour `rejeu-go-4.sh` sans que la VSA l'y mette : c'est l'écart 4 bis de la 07d, que cette politique ne reprend pas.
 
 ## 5. Niveaux revendiqués (`verifiedLevels`)
 
