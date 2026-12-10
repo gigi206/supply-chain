@@ -292,6 +292,80 @@ Prédictions :
 
 `/var/tmp/d12rv-mm`, `temoin.tar` et les dossiers `racine` ont été effacés. La VM et son réseau restent démarrés.
 
+## Envoi 3 : transport, vérification, répétition et essai de VSA (prédictions à sec, 10/12/2026)
+
+Préparé sur « continue » (10/12), après l'envoi 2. Sans ssh, sans cluster, sans Zot. Modèles relus :
+- [`rejeu-go-4.sh`](../../07d-deb-go126/rejeu-go-4.sh), lignes 159 à 317 : `transporter`, `verifier`, `transporter_r4`, `repetition`, `transporter_r5`, `vsa_essai` ;
+- `rejeu/verifier_deb.py`, lignes 150 à 217, et `rejeu/rebuild_deb.sh`, lignes 1 à 60 ;
+- le générateur [`rejeu-go-4-copie.py`](../../07d-deb-go126/rejeu-go-4-copie.py) ;
+- les journaux `e9-transporter.log`, `e9-verifier.log` et `e9-repetition.log` de la 07d.
+
+### Les copies, écrites après l'accord par un générateur
+
+`d12-rv-copie.py` produira `rejeu-d12.sh` (fonctions de `v()` à `etape_lire_vsa` de `rejeu-go-4.sh`) et `rejeu-d12/` (`verifier_deb.py`, `rebuild_deb.sh`, `vsa_deb.py`, `politique-replay-deb12.md`). Il n'applique que des remplacements explicites, chacun compté exactement une fois ou un nombre fixé de fois, et journalise le diff avec la 07d. Les fichiers de la 07d ne sont pas touchés.
+
+| Remplacement | Où | Pourquoi |
+|---|---|---|
+| deb `17cc214b` → `ca044da7`, dépôt `builds/sample-app-deb` → `builds/sample-app-deb12` | constantes | sujet jugé (lu dans [`d12-d2-build.log`](d12-d2-build.log), ligne 100) |
+| invocation `c8945ca4…` → `aab5cf5e…` | constantes | uid de `d-16-d12-deb-1` (même journal, ligne 49) |
+| `builds/builders/sbuild-debian13`, nom `sbuild-debian13` → `sbuild-debian12` | transport, `verifier_deb.py` | image de build déclarée (`5b257f00`) |
+| `builds/fermetures/sample-app-deb` → `…/sample-app-deb12` | transport, `verifier_deb.py`, `rebuild_deb.sh` | recherche par **fin d'URI** : sans ce remplacement, l'entrée n'est pas trouvée |
+| `--chroot=/opt/sbuild/trixie-amd64.tar --dist=trixie` → `bookworm` | ligne clé de `verifier_deb.py`, `rebuild_deb.sh` | seule ligne de recette qui change : diff de `construire-deb.signee.yaml` entre la 07d et la 16, lignes 12 (image) et 68 (sbuild), relu |
+| `cc/opt/sbuild/trixie-amd64.tar` → `bookworm-amd64.tar` | `verifier_deb.py` | couche recalculée comme à `racine` |
+| `/home/replay/s6b` → `/home/replay/d12rv`, `/var/tmp/s6b-r4` → `/var/tmp/d12rv-r4`, unité `s6b-repetition` → `d12rv-repetition`, `trixie-amd64-go.tar` → `bookworm-amd64-go.tar` | partout | chemins de RV |
+| `~/.cache/supply-chain-poc/07d/e9` → `…/16/rv`, garde `vider` | hôte | dossier de RV |
+| journaux `e9-*` → `d12-rv-*`, dossier `resultats` de la 16 | hôte | journaux de RV |
+| dépôt de la VSA `builds/vsa/sample-app-deb` → `…/sample-app-deb12` ; politique et `vsa_deb.py` sous `rejeu-d12/` | envois 5 et 6 | lu par la porte (`vsa.sh`) |
+
+Inchangés, et lus : `preparer-deb` est la même tâche (`588617b8`) ; Go du domaine `/opt/go1.26.10` ; `verifier.id` ; clé de Chains et chaîne de la TSA de la 08.
+
+### Ce que fera l'envoi 3 (boîte de la question)
+
+**`transporter`** : sur l'hôte.
+- Lecture anonyme du **vrai Zot** par oras, avec la CA du PoC :
+  - le deb `ca044da7` et son `.att` ;
+  - les étiquettes de `horodatage/bundles` qui commencent par son digest, et ces bundles ;
+  - les sept entrées nommées par la provenance de l'invocation `aab5cf5e`, lue **non vérifiée**, pour le transport seulement ;
+  - de l'image de build, le manifeste seul.
+- Clone `--mirror` de `workspace/sample-app.git` sur **Forgejo** (port 3000 de l'adresse du registre), mis en bundle git.
+- Copie dans `~/.cache/supply-chain-poc/16/rv/transport`, puis un tar envoyé par `scp` dans `/home/replay/d12rv/r3`. Le dossier de l'hôte est ensuite effacé (garde à chemin littéral).
+
+**`verifier`** : dans la VM, compte `replay`, sans sudo. La copie de `verifier_deb.py` vérifie :
+- la signature de Chains et le sujet ;
+- le jeton de la TSA ;
+- les digests des entrées ;
+- les lignes clés des deux recettes ;
+- le Go d'`outils-prefetch` ;
+- la couche du chroot du domaine (`bookworm-amd64-go.tar`) face à la dernière couche du manifeste déclaré.
+
+Elle écrit `r3/verifie.txt`.
+
+**`repetition`** : dans la VM, **lien établi**, non comptée.
+- `sudo rm -rf --one-file-system` de `/home/replay/d12rv/r4` et de `/var/tmp/d12rv-r4` (chemins littéraux).
+- Copie de `rebuild_deb.sh` sans l'attente de 20 s ni le refus de porteuse (deux lignes, comptées).
+- `sudo systemd-run --uid=replay --wait` : reconstruction du deb hors pod, à partir des entrées vérifiées.
+
+**`vsa_essai`** : dans la VM, sous `unshare -rn`. **Rien n'est signé.**
+- `vsa_deb.py` est lancé sur la politique de l'arbre de travail (non figée) et sur le résultat de la répétition.
+- La clé est contrôlée par sa présence seulement (`test -s`).
+
+**Ce que l'envoi ne fait pas** : aucune écriture dans Zot ou dans Forgejo, aucune signature, rien dans le cluster ni dans Grafana, pas de virsh, et `~/s6b` n'est pas touché.
+
+**Laissé** : dans la VM, `/home/replay/d12rv/r3` (entrées transportées, de l'ordre de 350 Mo à la 07d), `r4` et `/var/tmp/d12rv-r4` (arbre de la répétition), et `r5`. La VM reste démarrée.
+
+### Prédictions
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| RV-19 | `transporter` : 7 entrées lues ; 2 bundles horodatés (horodatage de 0 à 2 en D2) ; manifeste de `sbuild-debian12@5b257f00` seul ; archive transportée de l'ordre de 350 Mo | haute (07d : 7 entrées, 354 Mo) |
+| RV-20 | `verifier` : `ko=0`. Provenance de l'invocation `aab5cf5e` signée par Chains, de sujet `ca044da7`, horodatée ; entrées égales (`bde403c3`, `588617b8`, `5b257f00`, `68e0ae70`, `2ba7f426`, `50dc73f7`, `5ab82372`) ; lignes clés tenues ; Go d'`outils-prefetch` go1.26.10 ; couche du chroot du domaine égale à `1690067a` | haute pour la couche (envoi 2) ; moyenne-haute pour le reste (première provenance bookworm passée au vérificateur) |
+| RV-21 | `repetition` : verdict `PASSED`, deb `sample-app_1.0.0-4~deb12u1_amd64.deb` égal à `a572a077` (2 049 112 octets), layout égal à `ca044da7` | moyenne-haute (07d : PASSED ; chroot du domaine identique ; recette identique à une ligne près) |
+| RV-22 | `vsa_essai` : code 1, exactement 2 KO (lien établi au départ et à la fin), délai de 24 h tenu, `go1.26.10`, aucun énoncé écrit, 3 fichiers de clé présents | haute (même geste qu'à la 07d) |
+| RV-23 | Plus de 8 Go libres dans la VM à la fin | moyenne (taille de l'arbre de répétition non relevée) |
+| RV-24 | Aucune écriture hors de l'hôte, de `/home/replay/d12rv` et de `/var/tmp/d12rv-r4` | haute |
+
+**Si RV-20 échoue**, la répétition n'est pas lancée. Si RV-21 échoue, l'arbre de la répétition est gardé pour un diagnostic (diffoscope, comme la 10), et la suite revient au propriétaire.
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
