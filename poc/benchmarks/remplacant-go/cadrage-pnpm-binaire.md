@@ -752,3 +752,25 @@ Selon PB-H3 : si pnpm laisse un fichier dans un magasin inscriptible, `closure f
   dans `node_modules`, liées au magasin), sans SHA-256 d'archive ; écart nommé dans les verdicts. `diff_fermetures.py` : écart
   de `bom.json` prévu, limité aux SHA-256 des composants pnpm (522 et 500).
 - **Suite** : le code, selon la conception et ses additifs.
+
+## Code et essai (code `c101497e` ; essai 2026-12-10T19:26:10Z à 19:26:53Z, `banc/pnpm_essai.sh` sur `277a2461`, journal `resultats/pnpm-essai-1.txt`)
+
+- **Tests go** : 19 paquets, tous ok (prédit : 19) ; nouveaux : `internal/sqlite` (clés de la base de test égales à celles du
+  `sqlite3` de Python, arbre à trois niveaux au moins avec lignes dans les cellules intérieures, débordements lus, refus :
+  versions d'en-tête, encodage, taille, boucle, page hors du fichier, voisins `-wal`, `-journal`, `-shm`), `closure` (réécriture
+  du yaml, contrôle du magasin, cale de mise, copie), `environment` (variables du magasin, `index.db-wal` non listé refusé).
+- **Essai : tenu sur tous les points prédits**.
+
+| Point | Prédit | Mesuré |
+|---|---|---|
+| code, refus | 0, 0 | 0, 0 (ni et defu, 16 s chacun) |
+| clés de l'index | 522 et 500 = verrou | 522 et 500, égales aux `integrity` du verrou (lues par Python sur une copie) et contrôlées par closure |
+| fichiers | 10 522 et 8 737 avec `index.db` ; noms de PB-RP | 10 522 et 8 737 ; `closure.json` = disque, 0 sha256 faux, aucune adresse ; noms **et contenus** de pnpm-ni égaux au magasin de la phase 5 |
+| en-tête | 2 et 2 (phase 5) | 2 et 2 |
+| licences, SHA-256 | 522 et 500 ; SHA-256 perdus (accepté) | licences 522 et 500 ; SHA-256 0 ; SHA-512 522 et 500 |
+| journal | clés retirées, version épinglée | ni : `shellEmulator`, `trustPolicy`, `trustPolicyIgnoreAfter`, `onlyBuiltDependencies`, `allowBuilds`, `update` retirées ; épinglés 11.20.0 (ni) et 10.33.4 (defu), bascule coupée |
+| construction par `closure env` seul, `unshare -rn` | +396, typescript installé | code 0, +396, typescript@6.0.3 installé ; magasin inchangé (`files`, `index.db`) ; second `closure env` : code 0 |
+| restes | — | ni `tmp-pnpm` ni `v11/projects` |
+
+- **Suite** : bancs adaptés (`PATH`, témoins du client sur bundler, « égal » de pnpm, comparaison au verrou), `pnpm_temoins.sh`,
+  puis rejeu 35.

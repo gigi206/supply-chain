@@ -1,0 +1,27 @@
+début 2026-12-10T19:26:10Z ; commit 277a2461
+== pnpm-ni : code 0 en 16 s
+  journal : pnpm: pnpm install by ~/.local/share/mise/installs/aqua-pnpm-pnpm/12.26.0/pnpm (12.26.0), one store for 1 package(s)
+  journal : pnpm pkg:npm/%40antfu/ni@30.5.0: pnpm-workspace.yaml of the copy without shellEmulator, trustPolicy, trustPolicyIgnoreAfter, onlyBuiltDependencies, allowBuilds, update (D-P4)
+  journal : pnpm pkg:npm/%40antfu/ni@30.5.0: the package pins packageManager pnpm@11.20.0; the host's pnpm runs, the switch is cut (D-P2)
+  journal : pnpm store: 10521 files checked against their sha512 name, 522 keys of index.db equal to the lockfiles' integrity, licenses read for 522 of 522 entries
+  closure.json : 10522 fichiers ; refus 0 ; preuves {('sha512',): 10521, ('pnpm-index',): 1} ; url non vides 0
+  deps/ : 10522 fichiers ; hors deps/pnpm/store : 0 ; listés = disque : True
+  sha256 de closure.json faux : 0
+  index.db : octets 18-19 2 2 ; 522 clés (Python) ; = integrity du verrou (522) : True ; purls portés 522
+  bom.json : 523 composants ; avec licences 522 ; avec SHA-256 0 ; avec SHA-512 522
+  restes : tmp-pnpm absent ; v11/projects absent
+== pnpm-defu : code 0 en 16 s
+  journal : pnpm: pnpm install by ~/.local/share/mise/installs/aqua-pnpm-pnpm/12.26.0/pnpm (12.26.0), one store for 1 package(s)
+  journal : pnpm pkg:npm/defu@6.1.7: the package pins packageManager pnpm@10.33.4; the host's pnpm runs, the switch is cut (D-P2)
+  journal : pnpm store: 8736 files checked against their sha512 name, 500 keys of index.db equal to the lockfiles' integrity, licenses read for 500 of 500 entries
+  closure.json : 8737 fichiers ; refus 0 ; preuves {('sha512',): 8736, ('pnpm-index',): 1} ; url non vides 0
+  deps/ : 8737 fichiers ; hors deps/pnpm/store : 0 ; listés = disque : True
+  sha256 de closure.json faux : 0
+  index.db : octets 18-19 2 2 ; 500 clés (Python) ; = integrity du verrou (500) : True ; purls portés 500
+  bom.json : 501 composants ; avec licences 500 ; avec SHA-256 0 ; avec SHA-512 500
+  restes : tmp-pnpm absent ; v11/projects absent
+noms des fichiers de pnpm-ni égaux à ceux du magasin de la phase 5 : oui ; contenus : égaux
+closure env : code 0 ; variables pnpm : pnpm_config_store_dir pnpm_config_offline PNPM_CONFIG_TRUST_LOCKFILE pnpm_config_frozen_store pnpm_config_manage_package_manager_versions 
+construction : code 0 ; Packages: +396 ; typescript@6.0.3 : installé ; magasin après : files index.db 
+second closure env : code 0
+fin 2026-12-10T19:26:53Z
