@@ -81,7 +81,7 @@ et `phase2-f`. Index local : copie en lecture seule des 356 fichiers de `nous-ro
 ## Phase 3a : mandataire de banc, hors ligne (passage 2, 2026-12-10, 22:01:32Z → 22:11:13Z)
 
 Script `banc/pip_binaire3.py` (sur `ec99a903`) ; journal [resultats/pip-binaire-4.txt](resultats/pip-binaire-4.txt) ; dossier
-`~/.cache/supply-chain-argo-l3/remplacant-go/pip/phase3-2`. Copie **construite** du mandataire : 104 fichiers de captures pypi
+`~/.cache/supply-chain-argo-l3/remplacant-go/pip/phase3-2` (effacé après les verdicts, comme `phase3-1`). Copie **construite** du mandataire : 104 fichiers de captures pypi
 égaux à leurs sommes, plus les 330 roues de `nous-roues` aux chemins des index capturés (liens physiques, empreintes égales).
 Mandataire adressé par `localhost` (correction du passage 1, ci-dessous). Roue des témoins : `rfc8785-0.1.4-py3-none-any.whl`.
 
@@ -98,7 +98,7 @@ conception (voir le cadrage, section 5).
 | PI-13c | code 0, roue écrite | code 0, roue écrite, aucun canari | **tenue** |
 | PI-14a | 330 sur 330 ; 330 + 330 demandes « juste » | **330 sur 330** ; 330 index et 330 fichiers, tous 200 « juste » ; 0 autre | **tenue** |
 | PI-14b | 330 sur 330 ; 330 demandes de fichier « juste », 0 d'index | **330 sur 330** ; 330 fichiers, 200 « juste » ; 0 index | **tenue** |
-| PI-14c | médiane ≤ 1,0 s (a) et ≤ 0,6 s (b) ; ≤ 6 min par variante | a : médiane 0,82 s, max 1,62 s, 329 s ; b : médiane 0,67 s, max 0,87 s, 223 s | a **tenue** ; b **écart** (médiane 0,67 s) ; bornes de 6 min **tenues** |
+| PI-14c | médiane ≤ 1,0 s (a) et ≤ 0,6 s (b) ; ≤ 6 min par variante | a : médiane 0,82 s, max 1,62 s, 329 s ; b : médiane 0,67 s, max 0,87 s, 223 s | a **tenue** ; b **écart** (médiane 0,67 s) ; bornes de 6 min **tenues**. Durées au pas de 0,05 s du harnais (`timeout`), cause relue en phase 3c |
 | PI-14d | python3.13 seul ; 0 écriture | `env` du dispositif et python3.13, 330 fois chacun ; 0 fichier sous les `HOME` ; 0 entrée modifiée sous le dossier de Python de mise | **tenue** |
 | PI-15a | une demande de plus, `simple/pip/`, 404 ; code 0 | code 0 ; demandes : index, fichier, et `404 /repository/pypi-proxy/simple/pip/` | **tenue** |
 | PI-15b | aucune demande de plus | une seule demande (le fichier) | **tenue** |
@@ -126,7 +126,8 @@ conception (voir le cadrage, section 5).
   - sans `--disable-pip-version-check`, pip demande `pip` à l'index (PI-15a) ;
   - sans `--no-input` ni `--keyring-provider disabled`, pip lance un exécutable `keyring` trouvé dans le `PATH` après un 401
     (PI-16a). L'une ou l'autre option suffit (PI-16b, PI-16c).
-- **Identifiants** : par netrc, rien n'est écrit dans la sortie de pip, même sous `-v` (PI-17a, PI-17c). Dans l'URL d'index,
+- **Identifiants** : par netrc, rien n'est écrit dans la sortie de pip sous `-v` (PI-17a, PI-17c ; journaux courts, l'échec
+  venant tôt ; `-vv` non mesuré). Dans l'URL d'index,
   le login est écrit, le mot de passe masqué (PI-17b).
 - **TLS** : `SSL_CERT_FILE` ou `--cert` donnent l'autorité du mandataire (PI-14, PI-18b) ; sans elle, refus (PI-18a). truststore
   refuse un mandataire adressé par une adresse IP (passage 1).
@@ -138,7 +139,7 @@ conception (voir le cadrage, section 5).
 ## Phase 3b : vrai PyPI, réseau ouvert, 26 roues (2026-12-10, 22:11:30Z → 22:12:09Z)
 
 Script `banc/pip_binaire3b.py` (sur `ec99a903`) ; journal [resultats/pip-binaire-5.txt](resultats/pip-binaire-5.txt) ; dossier
-`~/.cache/supply-chain-argo-l3/remplacant-go/pip/phase3b-1`. La plus petite roue de chaque exigence (26 roues, 11 597 992 octets
+`~/.cache/supply-chain-argo-l3/remplacant-go/pip/phase3b-1` (effacé après les verdicts). La plus petite roue de chaque exigence (26 roues, 11 597 992 octets
 par variante).
 
 | Id | Prédiction | Mesure | Verdict |
@@ -147,7 +148,7 @@ par variante).
 | PI-20b | 26 sur 26 | **26 sur 26** | **tenue** |
 | PI-20c | a : `pypi.org` et `files.pythonhosted.org` ; b : `files.pythonhosted.org` seul | a : les deux noms, dans les 26 invocations ; b : `files.pythonhosted.org` seul, dans les 26 | **tenue** |
 | PI-20d | code ≠ 0, erreur de certificat (N) | **code 0**, roue écrite | **fausse** (cause ci-dessous) |
-| PI-20e | b plus rapide que a par invocation | médianes égales (0,72 s) ; max 1,22 s (a) et 0,92 s (b) ; totaux 19,5 s (a) et 18,3 s (b) | **fausse** sur la médiane ; écart faible sur les totaux |
+| PI-20e | b plus rapide que a par invocation | médianes égales (0,72 s) ; max 1,22 s (a) et 0,92 s (b) ; totaux 19,5 s (a) et 18,3 s (b) | **non départagée** : durées au pas de 0,05 s du harnais (cadrage, phase 3c) ; écart faible sur les totaux |
 | PI-20f | python3.13 seul ; 0 écriture | `env` et python3.13, 26 fois chacun par variante ; 0 fichier sous les `HOME` ; 0 entrée modifiée sous le dossier de Python de mise | **tenue** |
 
 **Cause de PI-20d (lue, puis relevée)** : truststore (`pip/_vendor/truststore/_openssl.py`:25-46) appelle
@@ -161,6 +162,43 @@ résultat que Hermeto au PB-T1 (code 0).
 - Sur le vrai PyPI, les deux variantes donnent les roues justes ; la variante b ne parle qu'à l'hôte des fichiers.
 - Sur cet échantillon de petites roues, le surcoût de la variante a (lecture de l'index) ne se voit pas dans la médiane. Il se
   voit sous mandataire (0,82 s contre 0,67 s, PI-14c) et dans le nombre de demandes (une d'index par roue).
-- Le surcoût total de pip est d'environ 0,7 s par roue, téléchargement compris, sur ce réseau.
+- La durée d'une invocation de pip est d'environ 0,7 s par roue, téléchargement compris, sur ce réseau. Ce n'est pas un
+  surcoût : le client de closure n'a pas été mesuré sur ces 26 roues.
 - `SSL_CERT_FILE` n'isole pas pip des racines du système : un mandataire signé par une autorité privée est admis en plus des
   racines publiques, pas à leur place.
+
+## Phase 3c : altération, liens, redirections, marqueur, `--cert`, durées (2026-12-10, 22:16:58Z → 22:18:04Z)
+
+Script `banc/pip_binaire3c.py` (sur `1aac9447`) ; journal [resultats/pip-binaire-6.txt](resultats/pip-binaire-6.txt) ; dossier
+`~/.cache/supply-chain-argo-l3/remplacant-go/pip/phase3c-1` (effacé après les verdicts). Copie du mandataire : captures pypi
+égales à leurs sommes, plus une **copie** de `rfc8785-0.1.4-py3-none-any.whl` ; un mandataire relancé par cas.
+
+| Id | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| PI-21a | code ≠ 0, « DO NOT MATCH THE HASHES » ; sortie vide | code 1, message présent, sortie vide | **tenue** |
+| PI-21b | idem | code 1, message présent, sortie vide | **tenue** |
+| PI-22 | pip suit le lien hors du préfixe, avec les identifiants ; 404 ; code ≠ 0 | demandes : index, puis `404 /repository/hors/packages/…` **« juste »** ; code 1 | **tenue** : pip n'a aucune porte de préfixe, et envoie les identifiants hors du préfixe |
+| PI-23a | 302 puis 200 `/hors-prefixe/…`, « juste » ; code 0 | 302 puis 200 `/hors-prefixe/…`, les deux « juste » ; roue juste | **tenue** |
+| PI-23b | idem, variante a | index, 302, 200 `/hors-prefixe/…`, tous « juste » ; roue juste | **tenue** |
+| PI-24 | 302 sur 18443, puis 200 sur 18444 « juste » ; code 0 | 302 sur 18443 ; **200 sur 18444 « juste »** ; roue juste | **tenue** : les identifiants partent vers un autre port du même hôte |
+| PI-25 | code 0, sortie vide, « Ignoring », 0 demande | code 0 ; sortie vide ; `Ignoring rfc8785: markers 'sys_platform == "win32"' don't match your environment` ; 0 demande | **tenue** : un code 0 sans fichier |
+| PI-26a | code 2, même `ValueError` ; 0 demande | code 2, `ValueError: check_hostname requires server_hostname` ; 0 demande | **tenue** : `--cert` ne lève pas la limite des adresses IP |
+| PI-26b | code 0, roue juste (N, faible) | code 1 ; la connexion TLS passe (une demande reçue), mais **« sans »** identifiants, 401 | **fausse** sur le code : le netrc du banc porte `machine localhost`, pas `127.0.0.1` (défaut du banc). La partie TLS est établie : `--use-deprecated=legacy-certs` accepte l'adresse IP |
+| PI-26c | code 0 | code 0, roue écrite (PyPI avec `--cert` sur la seule autorité du banc) | **tenue** : `--cert` s'ajoute aux racines du système |
+| PI-27 | (2) − (1) ≤ 0,05 s ; l'écart de 0,30 s entre (1) et (3), porté par une option ; si (1) dure déjà 0,6 s, cause hors des options | (1) médiane 0,683 s ; (2) 0,715 s, valeurs au pas de 0,05 s (0,665 et 0,715 répétés) ; (3) 0,629 s ; chaque option seule : de 0,611 à 0,644 s ; (3) dans l'espace de noms du harnais : 0,645 s | (2) − (1) **tenue** (0,032 s) ; écart attendu entre (1) et (3) **faux** : (1) dure déjà 0,68 s, aucune option n'en porte. Cause du doublement depuis la phase 2 (0,30 s à 21:40Z) : **N**. Charge relevée à 22:17Z : moyenne 2,2, des VM qemu actives |
+
+### Ce que la phase 3c établit
+
+- **Intégrité** : pip refuse une roue altérée dans les deux variantes (PI-21). Le contenu reste garanti par l'empreinte.
+- **Portes perdues sous pip** (les deux variantes, pour le téléchargement des fichiers) :
+  - pip suit une redirection hors du préfixe du mandataire (PI-23), et vers un autre port du même hôte en y envoyant les
+    identifiants du netrc (PI-24) ;
+  - en variante a, pip suit aussi un lien d'index hors du préfixe, identifiants compris (PI-22). En b, les liens sont lus par
+    closure, dont les portes de préfixe restent en place.
+- **Marqueurs** : en variante a, une exigence dont le marqueur est faux sur l'hôte rend un code 0 sans fichier (PI-25).
+  closure devrait le détecter (sortie vide). En b, closure écrit la ligne sans marqueur.
+- **TLS** : `SSL_CERT_FILE` comme `--cert` s'ajoutent aux racines du système (PI-20d, PI-26c). Sous truststore, un mandataire
+  adressé par une adresse IP est refusé, `--cert` ou non (PI-26a) ; `--use-deprecated=legacy-certs` passe le TLS (PI-26b).
+- **Durées** : les options de la phase 3 ne coûtent rien de mesurable ; le `timeout` du harnais arrondit au pas de 0,05 s. Les
+  durées absolues ont doublé depuis la phase 2 sans cause établie : seules les comparaisons faites dans un même passage valent
+  (a contre b, PI-14c).

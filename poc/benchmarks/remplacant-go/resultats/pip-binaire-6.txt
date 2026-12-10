@@ -1,0 +1,28 @@
+début 2026-12-10T22:16:58Z
+PI-26c : code 0 ; sortie ['rfc8785-0.1.4-py3-none-any.whl']
+PI-27 1-phase2-sans-timeout : médiane 0.683 s ; min 0.635 s ; max 0.757 s ; valeurs 0.708 0.635 0.672 0.677 0.688 0.739 0.757 0.708 0.663 0.655
+PI-27 2-phase2-avec-timeout : médiane 0.715 s ; min 0.615 s ; max 1.169 s ; valeurs 0.715 0.715 0.715 0.715 1.169 0.866 0.665 0.665 0.665 0.615
+PI-27 3-options-phase3 : médiane 0.629 s ; min 0.609 s ; max 0.652 s ; valeurs 0.627 0.638 0.643 0.616 0.631 0.621 0.644 0.609 0.624 0.652
+PI-27 1+--disable-pip-version-check : médiane 0.611 s ; min 0.589 s ; max 0.630 s ; valeurs 0.589 0.607 0.611 0.605 0.628 0.611 0.601 0.613 0.630 0.615
+PI-27 1+--no-input : médiane 0.616 s ; min 0.595 s ; max 0.635 s ; valeurs 0.623 0.618 0.597 0.600 0.595 0.624 0.635 0.634 0.615 0.611
+PI-27 1+--keyring-provider=disabled : médiane 0.621 s ; min 0.608 s ; max 0.640 s ; valeurs 0.628 0.608 0.618 0.610 0.608 0.615 0.629 0.638 0.640 0.625
+PI-27 1+--retries=0 : médiane 0.633 s ; min 0.620 s ; max 0.659 s ; valeurs 0.650 0.630 0.620 0.632 0.659 0.650 0.626 0.630 0.635 0.645
+PI-27 1+--timeout=30 : médiane 0.644 s ; min 0.616 s ; max 0.664 s ; valeurs 0.639 0.616 0.664 0.649 0.664 0.616 0.662 0.632 0.625 0.651
+copie : 104 fichiers de captures égaux aux sommes ; rfc8785-0.1.4-py3-none-any.whl copiée en /repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl
+PI-21a : code 1 ; sortie vide ; 0.67 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 200 /repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl juste 200 /repository/pypi-proxy/simple/rfc8785/ juste
+    ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE. If you have updated the package versions, please update the hashes. Otherwise, examine the package contents carefully; someone may have tampered w ; roue juste : False ; « DO NOT MATCH THE HASHES » : True
+PI-21b : code 1 ; sortie vide ; 0.67 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 200 /repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl juste
+    ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE. If you have updated the package versions, please update the hashes. Otherwise, examine the package contents carefully; someone may have tampered w ; roue juste : False ; « DO NOT MATCH THE HASHES » : True
+PI-22 : code 1 ; sortie vide ; 0.67 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 200 /repository/pypi-proxy/simple/rfc8785/ juste 404 /repository/hors/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl juste
+    ERROR: HTTP error 404 while getting https://localhost:18443/repository/hors/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl (from https://localhost:18443/repository/pypi-proxy/simple/rfc8785/) (requires-python:>=3. ; roue juste : False ; « DO NOT MATCH THE HASHES » : False
+PI-23a : code 0 ; sortie ['rfc8785-0.1.4-py3-none-any.whl'] ; 0.67 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 200 /hors-prefixe/repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl juste 302 /repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl juste ; roue juste : True ; « DO NOT MATCH THE HASHES » : False
+PI-23b : code 0 ; sortie ['rfc8785-0.1.4-py3-none-any.whl'] ; 0.72 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 200 /hors-prefixe/repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl juste 200 /repository/pypi-proxy/simple/rfc8785/ juste 302 /repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl juste ; roue juste : True ; « DO NOT MATCH THE HASHES » : False
+PI-24 : code 0 ; sortie ['rfc8785-0.1.4-py3-none-any.whl'] ; 0.67 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 302 /repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl juste ; roue juste : True ; « DO NOT MATCH THE HASHES » : False ; second mandataire (18444) : 200 /repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl juste
+PI-25 : code 0 ; sortie vide ; 0.61 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : aucune ; roue juste : False ; « DO NOT MATCH THE HASHES » : False ; Ignoring rfc8785: markers 'sys_platform == "win32"' don't match your environment
+PI-26a : code 2 ; sortie vide ; 0.67 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : aucune
+    ERROR: Exception: ; roue juste : False ; « DO NOT MATCH THE HASHES » : False
+PI-26b : code 1 ; sortie vide ; 0.62 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 401 /repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl sans
+    ERROR: HTTP error 401 while getting https://127.0.0.1:18443/repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl ; roue juste : False ; « DO NOT MATCH THE HASHES » : False
+PI-27 3-dedans : médiane 0.645 s ; min 0.602 s ; max 0.685 s ; valeurs 0.612 0.602 0.628 0.629 0.679 0.685 0.659 0.679 0.630 0.675
+dossier de Python de mise : 0 entrée(s) modifiée(s) depuis le début
+fin 2026-12-10T22:18:04Z ; code 0
