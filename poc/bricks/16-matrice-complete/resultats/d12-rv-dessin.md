@@ -626,6 +626,8 @@ Entre le relevé d'avant le lancement et celui de juste après la coupure, `tx` 
 
 **Préparation de l'envoi 5 (à sec)** : la politique perd sa mention « Brouillon … non figé », que `etape_vsa` refuserait. Sa section « Versions » est réécrite en première version.
 
+**Politique validée par le propriétaire** : « Valider telle quelle » (question à 19:40:13Z, réponse à 19:40:18Z), pour le texte de `090533db`. Ce n'est pas l'accord de la poussée, demandée à part.
+
 **Suite** :
 - envoi 5 : relecture par le propriétaire de la politique corrigée (`fd661408`), puis la poussée git sur « Pousse » ;
 - envoi 6 : signature, poussée et lecture de la VSA.
