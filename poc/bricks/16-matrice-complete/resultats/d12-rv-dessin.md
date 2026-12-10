@@ -444,9 +444,16 @@ Le conseiller a relu ces prédictions après `a999b2fb`. Retouches faites ensuit
 **Lecture locale de l'hôte** à 17:33:12Z (`ip route get`, `ip -br addr`, `ip neigh`), sans aucun paquet émis. C'est un **écart d'accord** : ces commandes ne figuraient pas dans la boîte de la question.
 - la route vers le registre passe par `virbr-scpoc`, et ce pont est actif ;
 - `sc-replay` est joint par `virbr-screplay`, un autre pont ;
-- l'entrée ARP du registre est en échec (`FAILED`) : `sc-stockage` ne répond plus sur le réseau du PoC.
+- l'entrée ARP du registre est en échec (`FAILED`). **Mesuré** : personne ne répond à l'ARP pour l'adresse du registre. **Déduit**, et non mesuré : `sc-stockage` n'a plus cette adresse, ce qui ne dit pas que la VM est arrêtée.
 
-Les interfaces des quatre VM existent toujours (`vnet4` à `vnet7`). La cause n'est pas lue. À 16:14:17Z, les trois VM du cluster tournaient : `demarrer` les avait relevées sous les identifiants 6, 7 et 8.
+Les interfaces des quatre VM existent toujours (`vnet4` à `vnet7`) : c'est un **indice** que les quatre qemu tournent, pas une mesure.
+
+**Lectures locales complémentaires**, à 17:36:17Z, sous l'accord du 18/11 (sans réseau, sans sudo, sans cluster) :
+- `/` de l'hôte : 32 547 Mo libres (81 %) ;
+- mémoire : 15 266 Mo disponibles, aucune pagination ;
+- baux DHCP du réseau du PoC (`/var/lib/libvirt/dnsmasq/virbr-scpoc.status`, lisible sans sudo) : **2 baux seulement**, ceux de `sc-build` et de `sc-confiance`. Celui de `sc-stockage` est **absent**.
+
+C'est le même tableau que le **précédent du 03/12** (brique 17) : `sc-stockage` avait perdu son bail DHCP après une mise à jour automatique qui avait redémarré `systemd-networkd` ; les deux autres VM l'avaient retrouvé aussitôt ; la cause n'a pas été établie ; un redémarrage ACPI avait rétabli le service. Ni le disque ni la mémoire de l'hôte ne l'expliquent ici. La cause n'est pas lue : RV n'est ni mis en cause, ni écarté. Une autre session peut aussi avoir touché la VM. À 16:14:17Z, les trois VM du cluster tournaient : `demarrer` les avait relevées sous les identifiants 6, 7 et 8.
 
 **Arrêt** : la suite de l'envoi 3 attend la décision du propriétaire. La VM `sc-replay` et son réseau restent démarrés.
 
