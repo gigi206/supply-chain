@@ -46,6 +46,9 @@ type Options struct {
 	PnpmRegistry string
 	PnpmAuth     string
 	PnpmMark     string
+	// pip's wheels by the real pip (pip.go): the pip proxy's credentials, given to pip in its netrc file; never logged
+	PipLogin    string
+	PipPassword string
 }
 
 // Result is the outcome of one run.
@@ -97,6 +100,7 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	}
 	es = gradleGroups(es)
 	f := NewClosure(output, o.Supplement, o.Wheels, o.Settings, o.Net, o.Git)
+	f.pip = &pipState{login: o.PipLogin, password: o.PipPassword, log: o.Log}
 	f.modules = gradleModules(es)
 	f.collisions = npmCollisions(es)
 	if f.shared, err = artifactsShared(src, packages); err != nil {
@@ -119,6 +123,7 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 		return e.Type == "golang" && e.Source == "registry" && e.Pattern == nil && len(e.Hashes) > 0
 	}
 	launched := f.launch(es, byGo)
+	removeAll(filepath.Join(output, "tmp-pip")) // the link to python3 and pip's runs, all done by launch
 	written, readMods, nMods, err := f.goDownloads(src, packages, o)
 	if err != nil {
 		return nil, err

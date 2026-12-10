@@ -179,6 +179,12 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 				break
 			}
 		}
+		for _, p := range req.Packages {
+			if p.Type == "pip" && req.Wheels {
+				log("INFO", "pip: the cache is not read for wheels, the real pip downloads")
+				break
+			}
+		}
 	}
 	opts.Log = func(s string) { log("INFO", "%s", s) }
 	r, err := closure.Fetch(source, output, req.Packages, opts)

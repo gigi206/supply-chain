@@ -156,6 +156,13 @@ func cmdFetch(args []string) int {
 			break
 		}
 	}
+	// pip's wheels: pip downloads them (cadrage-pip-binaire.md), the cache is not read for them
+	for _, p := range packages {
+		if p.Type == "pip" && o.cache != "" && o.wheels {
+			opts.Log("pip: the cache is not read for wheels, the real pip downloads (owner's decision of 10/12/2026)")
+			break
+		}
+	}
 	r, err := closure.Fetch(src, output, packages, opts)
 	if err != nil {
 		return refusals(err)

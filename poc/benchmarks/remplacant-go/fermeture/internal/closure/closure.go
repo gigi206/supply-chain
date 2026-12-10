@@ -67,6 +67,7 @@ type Closure struct {
 	goZips         map[lockfiles.ModVer][]byte // archives written by go and controlled (gomod.go), for the vendor/ comparison
 	yarnCond       map[nameVersion]bool        // yarn 2+ packages with conditions in yarn.lock (yarn.go)
 	goRefused      map[lockfiles.ModVer]bool   // modules of a gomod package refused (nothing of the package written)
+	pip            *pipState                   // wheels by the real pip (pip.go)
 }
 
 // NewClosure prepares a closure targeting output.
@@ -75,7 +76,8 @@ func NewClosure(output string, supplement map[string]common.Digests, wheels bool
 		supplement = map[string]common.Digests{}
 	}
 	return &Closure{Output: output, Supplement: supplement, Wheels: wheels, Settings: r, Net: net, Git: git,
-		GitNotes: map[string]string{}, seen: map[string]string{}, records: map[string]*File{}, gitDone: map[string]*sync.Mutex{}}
+		GitNotes: map[string]string{}, seen: map[string]string{}, records: map[string]*File{}, gitDone: map[string]*sync.Mutex{},
+		pip: &pipState{}}
 }
 
 var reOn = regexp.MustCompile(`^[A-Za-z0-9@!+._~][A-Za-z0-9@!+._~/\-]*$`)

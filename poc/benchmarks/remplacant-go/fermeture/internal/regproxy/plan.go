@@ -243,6 +243,15 @@ func Wire(opts *closure.Options, client *network.Client, byHost map[string]Proxy
 			return anon.Get(base+"config.json", "application/json")
 		}
 	}
+	// pip's wheels: the real pip downloads them (closure/pip.go), with the pip proxy's credentials in its own netrc file, for the
+	// file links admitted under the proxy's files prefix only
+	pip := false
+	for _, p := range packages {
+		pip = pip || p.Type == "pip"
+	}
+	if px, ok := byHost["pypi.org"]; ok && pip {
+		opts.PipLogin, opts.PipPassword = auth[px.Via].Login, auth[px.Via].Password
+	}
 	// gomod: go downloads, through the gomod registry proxy when one is given (one URL, no direct)
 	if px, ok := byHost["proxy.golang.org"]; ok {
 		opts.GoProxy = px.Base

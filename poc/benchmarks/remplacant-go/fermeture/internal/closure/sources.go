@@ -112,6 +112,10 @@ func (f *Closure) pypi(e common.Entry) (common.Entry, error) {
 		admitted = r.Admitted(u) // a file link given by a proxied pip index
 	}
 	if e.Source == "url" || strings.HasPrefix(u, "https://files.pythonhosted.org/") || admitted {
+		if PipWheelURL(u) {
+			// a wheel: the real pip downloads it (pip.go, owner's decision « b : URL directe », 10/12/2026)
+			return f.pipWheel(e, u)
+		}
 		b, ok, err := f.downloadVerify(e, u)
 		if err != nil {
 			return common.Entry{}, err
