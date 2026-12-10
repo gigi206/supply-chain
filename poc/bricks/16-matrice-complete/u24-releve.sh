@@ -94,7 +94,7 @@ lire() { # $1 = URL HTTPS, $2 = fichier, $3 = délai (s) ; une redirection suivi
   esac
   CODE=$c
   if [ "$c" != 200 ] && [ -e "$o" ]; then mv -f "$o" "$o.corps-$c"; echo "  corps gardé dans le cache : $(stat -c %s "$o.corps-$c") octets"; fi
-  case $c in 5??) ARRET=1 ;; esac
+  case $c in 5??|000) ARRET=1 ;; esac
   [ "$c" = 200 ]
 }
 statuts() { # fichier InRelease : statuts de gpgv, identifiants seulement (jamais GOODSIG ni uid)
@@ -304,7 +304,7 @@ etape_lecture() {
     else echo "  fichier verbeux de crane GARDÉ : aucune ligne de requête reconnue (diagnostic)"; fi
   else echo "  étape image non faite"; fi
 }
-non_servi() { # $1 = libellé, $2 = prédiction : 404 = résultat, 5xx ou non tenté = non établie
+non_servi() { # $1 = libellé, $2 = prédiction : 404 = résultat ; 5xx, 000 ou non tenté = non établie
   case $CODE in
     404) verdict "$2" "non tenue : $1 non servi, 404 (résultat, pas un échec)" ;;
     *) verdict "$2" "non établie : $1 non servi ($CODE)" ;;
@@ -343,7 +343,7 @@ poche_r() { # $1 = suite ; $2 = oui si l'InRelease est à tirer ; index main et 
   else echo "  $s : index incomplets (U6 non établie pour cette poche)"; fi
 }
 etape_reprise() {
-  local n0 sec
+  local n0 sec c f
   n0=$(wc -l < "$D/hotes.txt")
   echo "## état repris : $n0 requêtes déjà faites (plafond cumulé : $PLAFOND)"
   A=$(sed -n 117p "$J2_PRED" | grep -oE 'VALIDSIG [0-9A-F]{40}' | awk '{print $2}')
@@ -353,6 +353,11 @@ etape_reprise() {
   attendu "noble-security : sha256 de l'InRelease gardé égal à celui du journal du relevé" "$(sha256sum < "$D/noble-security/InRelease" | cut -c1-64)" "${sec:-?}"
   signes "$D/noble-security/InRelease" "noble-security (gardé)" "$D/noble-security/statuts-reprise.txt"
   if [ "$KO" != 0 ]; then echo "ARRÊT avant toute requête : état repris non conforme"; return; fi
+  echo "## corps des 5xx laissés par le relevé dans les index de noble-security : mis de côté avant toute requête"
+  for c in $COMPOSANTS; do
+    f=$D/noble-security/$c/Packages.xz
+    if [ -e "$f" ]; then mv -f "$f" "$f.corps-releve"; echo "  $c : $(stat -c %s "$f.corps-releve") octets, gardé sous Packages.xz.corps-releve"; fi
+  done
   poche_r noble-updates oui
   poche_r noble-security non
   poche_r noble-backports oui
