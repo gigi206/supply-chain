@@ -361,8 +361,9 @@ etape_reprise() {
   echo "  requêtes de la reprise : $(( $(wc -l < "$D/hotes.txt") - n0 )) (accord : seize au plus) ; en cumul : $(wc -l < "$D/hotes.txt") (vingt-quatre au plus)"
   attendu "hôtes joints par curl : $HOTE seul" "$(sort -u "$D/hotes.txt" | paste -sd' ')" "$HOTE"
   attendu "requêtes en cumul : vingt-quatre au plus" "$([ "$(wc -l < "$D/hotes.txt")" -le 24 ] && echo oui || echo non)" oui
-  [ "$KO" = 0 ] && [ "$(wc -l < "$D/hotes.txt")" -le 24 ] && verdict UR3 tenue || verdict UR3 "non tenue"
+  [ "$(sort -u "$D/hotes.txt" | paste -sd' ')" = "$HOTE" ] && [ "$(wc -l < "$D/hotes.txt")" -le 24 ] && verdict UR3 tenue || verdict UR3 "non tenue"
   echo "  arrêt après un 5xx : $([ "$ARRET" = 1 ] && echo oui || echo non) ; corps gardés : $(find "$D" -name '*.corps-*' | wc -l)"
+  [ "$ARRET" = 0 ] || echo "ARRÊT : reprise interrompue (5xx ou plafond) ; ce qui suit l'arrêt n'est pas lu"
 }
 debut=$(date -u +%FT%TZ)
 mkdir -p "$HOME/.cache/supply-chain-poc/16"
