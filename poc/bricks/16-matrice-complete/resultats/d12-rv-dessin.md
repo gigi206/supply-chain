@@ -861,3 +861,5 @@ Consignation de l'envoi 6 : le conseiller l'a relue après `9c78d968`. Retouches
 Prédictions de l'envoi 7 : le conseiller les a relues après `3f9e21a3`. Retouches faites ensuite, **non relues** : heure du titre rattachée au commit, preuve de RV-43 tirée de `d12-rv-vsa.log`, branche de RV-47 sans lecture de cause, absence de tâche mesurée par `pgrep`, RV-42 laissée « en partie ».
 
 `d12-rv-arreter.sh` et son banc : le conseiller les a relus après `d644731c`. Retouches faites ensuite, **non relues** : `--mode acpi`, cas « panne » et « identifiant changé » du banc, lancement en arrière-plan.
+
+Consignation de l'envoi 7 (section « Envoi 7, fait », README, docs/03 l.41) : le conseiller l'a relue après `3287e66d`. Aucune retouche ensuite, hors cette ligne.
