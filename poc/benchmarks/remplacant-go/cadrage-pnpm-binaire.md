@@ -187,3 +187,20 @@ passage, après lecture des résultats de celui-ci.
 
 PB-V2b, PB-V3-0 (pnpm-defu sans réglage), PB-V3a et PB-V3b, avec `pnpm_config_fetch_retries=0` en plus (nom du réglage : N ; si
 des relances restent, le journal le montrera). PB-V3-0 doit tenter la bascule vers 10.33.4.
+
+## Phase 1, passage 2 (2026-12-10T16:32:37Z à 16:32:39Z, `banc/pnpm_binaire1.sh … 2` sur `f08b4ee9`, journal `resultats/pnpm-binaire-2.txt`)
+
+| Mesure | Prédiction | Passage 2 |
+|---|---|---|
+| PB-V2b (`--pm-on-fail=ignore`, pnpm-ni) | la bascule coupée | **tenue** : aucune mention de 11.20.0 ; échec sur les métadonnées (« Lockfile failed supply-chain policy check (0/522 entries) ») |
+| PB-V3-0 (pnpm-defu, sans réglage) | bascule tentée vers 10.33.4 | **tenue** : « resolve pnpm@10.33.4 », échec réseau |
+| PB-V3a, PB-V3b (pnpm-defu, les deux coupures) | la bascule coupée | **tenues** : aucune mention de 10.33.4 ; même échec sur les métadonnées (0/500) |
+
+- `pnpm_config_fetch_retries=0` coupe les relances (0 « Will retry » ; 2 s pour les quatre cas, contre 21 min pour PB-V2a).
+- **Fait nouveau** : pnpm-defu n'a ni `pnpm-workspace.yaml` ni `trustPolicy`, et la « supply-chain policy check » demande quand
+  même des métadonnées : elle est active **par défaut** dans pnpm 12.26.0 (N sur le réglage qui la porte). PB-TL dira si
+  `trustLockfile` la coupe au téléchargement comme à la construction.
+- Dans tous les cas, pnpm lance `node --version` par le `PATH` (ENOENT ici) ; aucun autre `execve` ; rien d'écrit sous les
+  dossiers de pnpm de l'hôte.
+- **Coupure retenue pour la phase 2** : `--pm-on-fail=ignore`, l'option que nomme le message du binaire. Les deux coupures
+  sont prouvées : la phase 2, réseau ouvert, peut être lancée.
