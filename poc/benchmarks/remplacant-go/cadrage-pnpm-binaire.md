@@ -173,3 +173,17 @@ passage, après lecture des résultats de celui-ci.
 
 - jsr (`@jsr/…`) : aucun cas, N.
 - Autres versions de pnpm que 12.26.0.
+
+## Phase 1, passage 1 (2026-12-10T15:56:21Z, arrêté à la main à 2026-12-10T16:32:22Z ; `banc/pnpm_binaire1.sh` sur `ab0beaa2`, journal `resultats/pnpm-binaire-1.txt`)
+
+| Mesure | Prédiction | Passage 1 |
+|---|---|---|
+| PB-O | noms d'options lus dans l'aide | **fait** : `fetch` n'a **pas** `--ignore-scripts` (seulement `install`) ; `fetch` et `install` ont `--ignore-pnpmfile`, `--store-dir`, `--ignore-workspace`, `--registry` ; `install` a `--cpu`, `--os`, `--libc`, `--offline`, `--frozen-lockfile`, `--frozen-store`, `--ignore-manifest-check` ; `--pm-on-fail` n'apparaît dans aucune aide lue ; `--env-file` (fichier dotenv) existe |
+| PB-V | bascule tentée vers 11.20.0, échec réseau | **tenue** : « resolve pnpm@11.20.0 … Failed to fetch metadata from https://registry.npmjs.org/pnpm », code 1. **En plus** : pnpm lance `node --version` par le `PATH` (ENOENT ici, `node` absent) |
+| PB-V2a (`pnpm_config_manage_package_manager_versions=false`) | la bascule coupée | **tenue** : aucune mention de 11.20.0 ; pnpm passe aux archives, puis échoue au bout de 21 min : « Lockfile failed supply-chain policy check (0/522 entries) », `ERR_PNPM_META_FETCH_FAIL` sur des **métadonnées** (`@esbuild/openbsd-x64`). La politique (`trustPolicy` du projet) demande des métadonnées dès `fetch`, ce que PB-TL mesurera |
+| PB-V2b, PB-V3 | — | **non faites** : chaque cas sans réseau dure de l'ordre de 30 min (relances à 1 min par archive, 27 200 `connect` pour PB-V2a) ; arrêt à la main pendant PB-V2b |
+
+### Passage 2 (prédictions inchangées)
+
+PB-V2b, PB-V3-0 (pnpm-defu sans réglage), PB-V3a et PB-V3b, avec `pnpm_config_fetch_retries=0` en plus (nom du réglage : N ; si
+des relances restent, le journal le montrera). PB-V3-0 doit tenter la bascule vers 10.33.4.
