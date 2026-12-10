@@ -323,7 +323,7 @@ Inchangés, et lus : `preparer-deb` est la même tâche (`588617b8`) ; Go du dom
 - `s6b`, `trixie`, `debian13`, `07d/e9`, `e9-`, `17cc214b`, `c8945ca4` ;
 - `sample-app-deb` non suivi de `12`.
 
-Faute de quoi, rien n'est écrit. Les fichiers de la 07d ont été lus en entier pour ce dessin : `rebuild_deb.sh`, `vsa_deb.py`, `verifier_deb.py` (lignes 1 à 229) et l'en-tête de `rejeu-go-4.sh` (lignes 24 à 39).
+Faute de quoi, rien n'est écrit. Pour ce dessin, `rebuild_deb.sh`, `vsa_deb.py` et l'en-tête de `rejeu-go-4.sh` (lignes 24 à 39) de la 07d ont été lus en entier. **Correction** (après la relecture de `7c1d3053`) : `verifier_deb.py` ne l'avait été qu'en partie (lignes 31 à 40, 123, 150 à 198, et des grep). Sa **copie générée** a ensuite été lue en entier avant le lancement.
 
 **Ce qui n'est pas un remplacement mécanique** :
 - **En-tête de `rejeu-d12.sh`** : c'est du code neuf.
@@ -340,6 +340,39 @@ Faute de quoi, rien n'est écrit. Les fichiers de la 07d ont été lus en entier
 - la table des noms de la copie retrouve les **7 entrées** dans les URI de [`d12-d2-build.log`](d12-d2-build.log), lignes 146 à 157 : `588617b8`, `68e0ae70`, `bde403c3`, `5b257f00`, `2ba7f426`, `50dc73f7`, `5ab82372`.
 
 **Clés du vérificateur** : `chains-cle-publique.pem` et `tsa-chaine.pem` de la 08 datent du commit `752d2902` (2026-12-01T19:56:31Z), après le rejeu de zéro. D2 a vérifié avec cette même clé les 2 enveloppes de `ca044da7` (`d12-d2.sh`, ligne 31 ; `d12-d2-build.log`, ligne 135). La porte de S a vérifié 2 bundles horodatés sur 2 (`d12-s-porte.log`, ligne 11).
+
+### Après l'accord : générateur, copies et contrôles (10/12/2026)
+
+« Lancer l'envoi 3 (Reco.) » : question à 17:04:56Z, réponse à 17:25:11Z.
+
+**Fichiers écrits**
+- [`d12-rv-copie.py`](../d12-rv-copie.py), qui a produit [`rejeu-d12.sh`](../rejeu-d12.sh) à partir de [`rejeu-d12-entete.sh`](../rejeu-d12-entete.sh), du corps de la 07d et de [`rejeu-d12-pied.sh`](../rejeu-d12-pied.sh), ainsi que [`rejeu-d12/`](../rejeu-d12/). Les remplacements et le diff sont dans [`d12-rv-copie.diff`](d12-rv-copie.diff). Le contrôle de sortie compte 0 occurrence interdite.
+- La politique en brouillon, [`rejeu-d12/politique-replay-deb12.md`](../rejeu-d12/politique-replay-deb12.md).
+
+**Commits et relecture**
+- Premier commit : `7c1d3053`, relu par le conseiller.
+- Retouches faites ensuite, **non relues** :
+  - `DOCKER_CONFIG` vide exporté par le pied, comme `anon()` de `d12-d2.sh`, pour garantir des lectures anonymes. `~/.docker/config.json` est absent sur l'hôte ; `pousser_vsa` passe ses identifiants par `--registry-config`.
+  - Régénération après l'effacement, annoncé, des copies non commitées. Le `git diff` ne montre que les 4 lignes voulues.
+- Une première génération a été refaite pour corriger SC2337 : `grep -q` en bout de tube dans les deux contrôles de poussée de l'étape `vsa`.
+- **SC2336** (`cp -r`) : hérité dans `rebuild_deb.sh`, laissé, car c'est le miroir de la recette signée.
+
+**Contrôles locaux, sans réseau, sur les copies générées elles-mêmes**
+- `rejeu-d12.sh` sans argument : sort sur « usage », code 2, sans rien écrire.
+- Sujet `ca044da7` et invocation `aab5cf5e…` : chacun lu sur une seule ligne du journal de D2.
+- Motifs de `construire-deb` : 5 sur 5 trouvés dans la tâche bookworm signée. `preparer-deb` est la même tâche (`588617b8`) que celle dont la 07d a vérifié les motifs.
+- Table `noms` : 7 entrées.
+- `sed` de la répétition sur la copie de `rebuild_deb.sh` : 2 lignes retirées.
+- CA `~/.cache/supply-chain-poc/10/ca-poc.crt` : égale (`35d99c16…`) à celle de la 08 (`08/pki/ca-poc.crt`) que D2 a employée.
+
+**Écarts d'accord**, gestes absents de la boîte de la question :
+- `rm -rf` sans sudo de `/home/replay/d12rv/r3` et `r5`, hérité de la 07d. C'est sans effet aujourd'hui : les dossiers sont absents.
+- Le dossier `~/.cache/supply-chain-poc/16/rv/anonyme` (configuration vide), qui reste sur l'hôte.
+
+**Politique, à corriger avant l'envoi 5** (sans bloquer l'envoi 3) :
+- « relevés avant chaque envoi » est faux : seul l'envoi 1 a relevé les outils, et `uidmap` a changé depuis le 30/11 ;
+- les journaux portent HEAD et le sha256 du pilote, pas celui des scripts du chroot et de la racine ;
+- l'`invocationId` `aab5cf5e` sera nommé dans la question de l'envoi 5.
 
 ### Ce que fera l'envoi 3 (boîte de la question)
 
