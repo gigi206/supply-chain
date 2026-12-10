@@ -310,3 +310,62 @@ journaux finissent sur `ERR_PNPM_IGNORED_BUILDS` (`resultats/pnpm-binaire-3.txt`
 - **Suite** : avant tout code, cadrage de la conception (forme de sortie, `closure env`, façade, oracle des cas pnpm, D-P2 et
   D-P4) et mesures des points restés N (identifiants sous le vrai pnpm, `devEngines.packageManager`, entrées git, `tarball` et
   `directory`, `configDependencies`, construction par `closure env`), prédits et commités avant leurs scripts.
+
+## Conception sous D-P3 (b), à sec (relevé `date -u` : 2026-12-10T17:27:01Z), avant les mesures de la phase 4 et avant tout code
+
+1. **Commande** (D-P1, retenue) : `pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile --pm-on-fail=ignore`, avec
+   `--os`, `--cpu` et `--libc` à toutes les valeurs du verrou, `--store-dir <sortie>/deps/pnpm/store`,
+   `PNPM_CONFIG_TRUST_LOCKFILE=true`, registre fixé (`--registry` : le mandataire pnpm ou `https://registry.npmjs.org/`), sur une
+   copie sous `<sortie>/tmp-pnpm` ; `node_modules` de la copie jeté. Pas de relance.
+2. **Binaire** : `CLOSURE_PNPM` ou `pnpm` du `PATH`, chemin résolu qui se nomme `pnpm` (la cale de mise est refusée), sonde
+   `--version` dans le même environnement, version au journal. `PATH` réduit à un lien vers pnpm : ni `node` ni `sh` (scripts
+   et `.pnpmfile.cjs` ne peuvent pas tourner, en plus des options).
+3. **Environnement** : `env -i`, `HOME`, `XDG_*` et `PNPM_HOME` neufs sous `tmp-pnpm`, `SSL_CERT_FILE` de l'appelant, vidages
+   limités.
+4. **Copie** : tout l'arbre du paquet, sans `.npmrc` (le `.npmrc` du projet est lu, PB-P2b), `.pnpmfile.cjs`, `.git`,
+   `node_modules` ; liens internes seulement. `pnpm-workspace.yaml` **réécrit** par closure dans la copie, toujours (même absent du
+   projet), réduit aux clés admises (D-P4) : pnpm s'arrête alors à la racine de la copie (PB-P3), et aucun parent ne compte.
+   `configDependencies` : refus avant pnpm.
+5. **Version** (D-P2) : la bascule est coupée ; la version épinglée (`packageManager`, `devEngines.packageManager`) est
+   journalisée.
+6. **Entrées git, `tarball` et `directory` hors du paquet** (D-P5, nouvelle) : refus du paquet avant pnpm, comme la façade
+   aujourd'hui (`internal/hermeto/input.go`:170-175) ; aucune dans le corpus. À rouvrir sur un cas réel.
+7. **Mandataire** : `--registry` vers le mandataire pnpm ; identifiants dans un fichier d'authentification à part
+   (`--npmrc-auth-file`, 0600, `//<hôte>/<chemin>/:_auth=<base64>`), jamais journalisés.
+8. **Après pnpm, contrôles de closure**, tout ou rien par paquet :
+   - chaque fichier de `v11/files` a le sha512 de son nom (suffixe `-exec` admis) ;
+   - les clés de `package_index` dans `v11/index.db` sont **exactement** les `integrity` des entrées de registre du verrou
+     (une absente : pnpm l'a écartée, PB-A ; une en plus : refus) ;
+   - lecture de `index.db` par un lecteur SQLite **écrit dans closure** (lecture seule, clés de la table seulement), comme les
+     autres formats de l'outil ; pas de bibliothèque tierce (N : taille du code, à juger au code).
+9. **Sortie** : `deps/pnpm/store/v11/` (`files`, `index.db`) ; `v11/projects` retiré s'il ne porte que des liens vers la copie
+   jetée (PB-PJ). `closure.json` : les entrées pnpm gardent leurs purls et leur preuve (`integrity` du verrou, contrôlée contre
+   l'index) ; les fichiers du magasin y sont listés avec leur sha512. SBOM inchangés (tirés du verrou).
+10. **Construction** (`closure env`) : pour les paquets pnpm, `pnpm_config_store_dir` vers le magasin, `pnpm_config_offline=true`,
+    `PNPM_CONFIG_TRUST_LOCKFILE=true`, `pnpm_config_frozen_store=true` (magasin en lecture seule, N), bascule coupée ; le registre
+    `file:` sur `deps/npm` reste pour les autres paquets npm.
+11. **Oracle et bancs** : les cas `pnpm-*` de `diff_fermetures.py` sont comparés par leurs SBOM et par la couverture (clés de
+    l'index = archives de l'oracle, par `integrity`), plus octet pour octet ; `konflux_pnpm.sh`, MT pnpm et MT-fetch-1 pnpm sont
+    refaits sur la nouvelle forme.
+
+### Décisions qui reviendront au propriétaire après la phase 4
+
+- **D-P2** : version : pnpm de l'hôte (bascule coupée, version épinglée journalisée), ou refus si elle diffère (les deux cas du
+  corpus seraient refusés : ils épinglent 11.20.0 et 10.33.4, l'hôte a 12.26.0).
+- **D-P4** : `pnpm-workspace.yaml` : clés admises gardées et les autres retirées (journalisé), ou refus de toute clé hors liste
+  (pnpm-ni serait refusé : `shellEmulator`, `trustPolicy`, `onlyBuiltDependencies`, `allowBuilds`, `update`).
+- **D-P5** : entrées git, `tarball`, `directory` : refus, ou chapitre à part.
+
+### Prédictions de la phase 4 (`banc/pnpm_binaire4.sh`, avant le script)
+
+| Mesure | Prédiction |
+|---|---|
+| PB-RP : deux lancements de la commande retenue sur pnpm-ni, magasins neufs | `v11/files` identiques (noms et contenus) ; `index.db` différents octet pour octet (`checkedAt`, N) : **une fermeture pnpm ne se reproduit pas au bit près** (faible) |
+| PB-PJ : contenu de `v11/projects` | des liens vers la copie (N) |
+| PB-SS : `pnpm store status` sur un magasin sain, puis après un octet ajouté à un fichier | code 0, puis non nul (N) |
+| PB-P3 : pnpm-defu sous un parent à `pnpm-workspace.yaml`, copie munie d'un `pnpm-workspace.yaml` réduit (`packages: []`) | code 0 : pnpm s'arrête à la copie (faible) |
+| PB-IW : `--ignore-workspace` sur pnpm-defu sous ce parent, puis sur pnpm-ni (qui a le sien) | defu : code 0 (N) ; ni : N (catalogues perdus, refus possible) |
+| PB-W4 : pnpm-ni, `pnpm-workspace.yaml` réduit à `packages` et `catalogs` | code 0 (comme PB-R1) |
+| PB-DE : `devEngines.packageManager` (pnpm 11.20.0) ajouté à pnpm-defu, avec `--pm-on-fail=ignore`, sans réseau | aucune bascule (N) ; sans l'option : bascule tentée |
+| PB-M : mandataire de banc en mode copie sur les captures du vrai Nexus (`npm-proxy`), `--exige-auth`, sans réseau, `--npmrc-auth-file` : juste, sans, faux | juste : code 0, 522 demandes « juste » ; sans et faux : refus au premier 401, quelques demandes (N sur le nombre) ; aucun canari dans le journal |
+| PB-E : construction hors ligne (`unshare -rn`) depuis le magasin de PB-RP, sources d'origine (avec leur `pnpm-workspace.yaml`), variables du point 10, magasin en lecture seule | code 0 ; `index.db` inchangé ; puis un fichier altéré : refus |
