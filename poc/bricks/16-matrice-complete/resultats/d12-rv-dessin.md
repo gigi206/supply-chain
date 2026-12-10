@@ -602,6 +602,30 @@ Aucune requête vers Zot, Forgejo ou un hôte externe, aucune commande `kubectl`
 
 Non relu avant l'envoi, par la règle des actions sur les VM : l'état actuel de `sc-replay` et de son lien. Le script le lit lui-même (`domiflist`, `domifstat`, ssh).
 
+## Envoi 4, fait le 10/12/2026
+
+Fait sous l'accord « Lancer l'envoi 4 (Reco.) » (question à 19:07:48Z, réponse à 19:16:38Z). Le lancement a eu lieu en arrière-plan, avec un maintien en éveil de l'hôte. Journal : [`d12-rv-rebuild.log`](d12-rv-rebuild.log), de 19:16:43Z à 19:36:46Z, code 0, HEAD `44ebfda8`, script `337b46ff`.
+
+| N° | Mesure | Verdict |
+|---|---|---|
+| RV-25 | 3 439 min depuis `finishedOn` | tenue |
+| RV-26 | `rebuild_deb.sh` : `a5aae704` sur l'hôte et dans la VM | tenue |
+| RV-27 | Interface `vnet7` sur `supply-chain-replay`, lien coupé à 19:16:44Z, relu `down` | tenue |
+| RV-28 | `porteuse_enp1s0=0`, aucun refus ; `sortie_invite_debut` = `sortie_invite_fin` (16 301 paquets, 1 673 146 octets) | tenue |
+| RV-29 | 5 entrées OK (mêmes digests), chroot `a63a4833`, verrou de 167 paquets, `vendor` go1.26.10 à 17 fichiers, sbuild en code 0 en 61 s avec 0 ligne apt en http(s), deb `a572a077` (2 049 112 octets), **manifeste reconstruit `ca044da7` = sujet**, `verdict=PASSED` | tenue |
+| RV-30 | Sur l'hôte, `tx` inchangés pendant la coupure (16 301 paquets, 1 673 146 octets) ; `rx` monte de 698 paquets (trafic de l'hôte vers la VM, comme à la 07d) | tenue |
+| RV-31 | `fin` à 19:18:09Z, rétablissement à 19:36:44Z : 18 min 35 s de marge | tenue |
+| RV-32 | ssh revenu ; bilan « PASSED, lien coupé, fini avant le rétablissement », code 0 | tenue |
+| RV-33 | `~/d12rv/r4` et `/var/tmp/d12rv-r4` réécrits, lien remis `up`, journal dans `resultats/` ; sur l'hôte, `16/rv` et `16/rv/anonyme` refaits | tenue |
+
+Entre le relevé d'avant le lancement et celui de juste après la coupure, `tx` monte de 20 paquets : c'est le ssh du lancement, lien encore établi. La 07d montrait la même chose.
+
+**Lecture** : le deb bookworm `ca044da7` se reconstruit au bit près dans le domaine de rejeu, **lien coupé**, à partir d'entrées vérifiées. C'est la reconstruction comptée pour la VSA. `timeVerified` vaudra `fin_deb`, soit 2026-12-10T19:18:09Z.
+
+**Suite** :
+- envoi 5 : relecture par le propriétaire de la politique corrigée (`fd661408`), puis la poussée git sur « Pousse » ;
+- envoi 6 : signature, poussée et lecture de la VSA.
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
