@@ -1,0 +1,39 @@
+# u24-sante.sh reprise, 2026-12-10T22:28:35Z, 2a0b02d6, script 78126949ae9d06d4
+accord du propriétaire, recopié : « Reprendre S1 (Reco.) »
+## état repris : 1 requête(s) déjà faite(s) par le relevé
+  corps du relevé mis de côté : distro-info-data_2026.10.12-0ubuntu0.24.04.1_all.deb.corps-503-releve, 108 octets
+## index de noble-security/main, revérifié hors réseau
+OK   clé principale attendue lue dans j2-predictions.md (ligne 117) : 40 caractères : 40
+OK   InRelease de noble-security : signataires valides (clé de J2) : F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   sha256 de Packages (main) égal à l'InRelease : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+OK   taille de Packages (main) égale à l'InRelease : 7102603
+OK   une seule strophe de distro-info-data dans noble-security/main : 1
+  distro-info-data 2026.10.12-0ubuntu0.24.04.1, 7836 octets, pool/main/d/distro-info-data/distro-info-data_2026.10.12-0ubuntu0.24.04.1_all.deb
+## S1 : pool/main/d/distro-info-data/distro-info-data_2026.10.12-0ubuntu0.24.04.1_all.deb, 20261210T000000Z
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/d/distro-info-data/distro-info-data_2026.10.12-0ubuntu0.24.04.1_all.deb : 200
+OK   sha256 du .deb (index vérifié, SA1) : 67404a569b4c1faa333f30424fe6bcc01fcf39297014efd720b47ab7a8b03154
+OK   taille du .deb (index vérifié, SA1) : 7836
+  contenu (dpkg-deb -c) :
+    ./
+    ./usr/
+    ./usr/share/
+    ./usr/share/distro-info/
+    ./usr/share/distro-info/debian.csv
+    ./usr/share/distro-info/devuan.csv
+    ./usr/share/distro-info/elxr.csv
+    ./usr/share/distro-info/ubuntu.csv
+    ./usr/share/doc/
+    ./usr/share/doc/distro-info-data/
+    ./usr/share/doc/distro-info-data/README.Debian
+    ./usr/share/doc/distro-info-data/changelog.Debian.gz
+    ./usr/share/doc/distro-info-data/copyright
+  extrait sous u24-sante/x
+## hôtes joints (SA2)
+        2 snapshot.ubuntu.com
+  redirections non suivies : 0 
+OK   hôtes joints : snapshot.ubuntu.com seul : snapshot.ubuntu.com
+  requêtes de cette étape : 1 ; en tout : 2
+OK   requêtes de cette étape : deux au plus : oui
+OK   lignes d'erreur de curl : 0
+## bilan : 10 cas, 0 écart(s) ; début 2026-12-10T22:28:35Z, fin 2026-12-10T22:28:42Z
+# code 0

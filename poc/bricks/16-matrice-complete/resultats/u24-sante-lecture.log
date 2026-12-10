@@ -1,4 +1,4 @@
-# u24-sante.sh lecture, 2026-12-10T22:23:44Z, f60fd9bb, script f784fdc994cb9c9f
+# u24-sante.sh lecture, 2026-12-10T22:28:57Z, 2a0b02d6, script 78126949ae9d06d4
 ## corrections de noble-security face à noble (binaires ; sources)
   main : noble-security 6552 binaires, 492 sources ; absents de noble 4562 ; version différente 1990
   universe : noble-security 6061 binaires, 796 sources ; absents de noble 893 ; version différente 5168
@@ -21,8 +21,10 @@
   en-tête : version,codename,series,created,release,eol,eol-server,eol-esm,eol-legacy
   noble : 24.04 LTS,Noble Numbat,noble,2023-10-12,2024-04-25,2029-05-31,2029-05-31,2034-04-25,2039-04-28
 ## ubuntu.csv du .deb (S1)
-  non tiré : dates de l'hôte seules (limite)
-VERDICT SA3 : non établie
-VERDICT SA4 : non établie (dates de l'hôte seules)
-## bilan : 0 cas, 0 écart(s) ; début 2026-12-10T22:23:44Z, fin 2026-12-10T22:23:45Z
+  en-tête : version,codename,series,created,release,eol,eol-server,eol-esm,eol-legacy
+  noble : 24.04 LTS,Noble Numbat,noble,2023-10-12,2024-04-25,2029-05-31,2029-05-31,2034-04-25,2039-04-28
+VERDICT SA3 : tenue (fichiers identiques)
+  eol 2029-05-31 ; postérieur au 2026-12-10 : oui
+VERDICT SA4 : tenue
+## bilan : 0 cas, 0 écart(s) ; début 2026-12-10T22:28:57Z, fin 2026-12-10T22:28:58Z
 # code 0

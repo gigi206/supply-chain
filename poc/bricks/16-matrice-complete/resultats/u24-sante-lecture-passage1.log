@@ -1,0 +1,28 @@
+# u24-sante.sh lecture, 2026-12-10T22:23:44Z, f60fd9bb, script f784fdc994cb9c9f
+## corrections de noble-security face à noble (binaires ; sources)
+  main : noble-security 6552 binaires, 492 sources ; absents de noble 4562 ; version différente 1990
+  universe : noble-security 6061 binaires, 796 sources ; absents de noble 893 ; version différente 5168
+## source nodejs, huit index
+  noble/main : aucun
+  noble/universe : libnode-dev=18.19.1+dfsg-6ubuntu5 libnode109=18.19.1+dfsg-6ubuntu5 nodejs=18.19.1+dfsg-6ubuntu5 nodejs-doc=18.19.1+dfsg-6ubuntu5
+  noble-updates/main : aucun
+  noble-updates/universe : aucun
+  noble-security/main : aucun
+  noble-security/universe : aucun
+  noble-backports/main : aucun
+  noble-backports/universe : aucun
+## outils de A, quatre index (noble, noble-security ; main, universe) et noble-updates
+  mmdebstrap : noble/universe=1.4.3-6
+  sbuild : noble/main=0.85.7 noble-updates/main=0.85.10ubuntu0.3
+  apt : noble/main=2.7.14build2 noble-updates/main=2.8.4ubuntu0.1 noble-security/main=2.8.4ubuntu0.1
+  dpkg : noble/main=1.22.6ubuntu6 noble-updates/main=1.22.6ubuntu6.6 noble-security/main=1.22.6ubuntu6.6
+## ubuntu.csv de l'hôte
+  paquet : distro-info-data 2026.10.12-0ubuntu0.26.04.1 ; sha256 4d885d8ebe21b268
+  en-tête : version,codename,series,created,release,eol,eol-server,eol-esm,eol-legacy
+  noble : 24.04 LTS,Noble Numbat,noble,2023-10-12,2024-04-25,2029-05-31,2029-05-31,2034-04-25,2039-04-28
+## ubuntu.csv du .deb (S1)
+  non tiré : dates de l'hôte seules (limite)
+VERDICT SA3 : non établie
+VERDICT SA4 : non établie (dates de l'hôte seules)
+## bilan : 0 cas, 0 écart(s) ; début 2026-12-10T22:23:44Z, fin 2026-12-10T22:23:45Z
+# code 0

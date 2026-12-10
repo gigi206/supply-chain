@@ -132,6 +132,30 @@ Un verdict par envoi : **noble d'abord, puis nodejs, puis les outils si un addit
   - **404, ou redirection vers un autre hôte** : aucune requête de plus, et les dates de l'hôte servent avec leur limite. Le fait (404 à T, ou nom de l'hôte de redirection) est consigné et porté au propriétaire, **sans être classé « incident passager »** : aucun fichier de `pool/` n'a encore été servi par cet hôte.
   - **`.deb` servi et conforme** : le journal de `lecture` est renommé en `-passage1.log`, et l'étape est rejouée. La branche qui lit le csv du `.deb` est d'abord jouée à blanc. Si l'extraction échoue, une étape hors réseau est écrite et commitée, jamais improvisée à la main.
 
+## Résultats de la reprise de S1 (10/12/2026)
+
+| Étape | Journal | Heures (UTC) | Code |
+|---|---|---|---|
+| `reprise` | [`u24-sante-reprise.log`](u24-sante-reprise.log) | 22:28:35Z à 22:28:42Z | 0 (10 cas, 0 écart) |
+| `lecture` (passage 2) | [`u24-sante-lecture.log`](u24-sante-lecture.log) | 22:28:57Z à 22:28:58Z | 0 |
+
+Le premier passage de `lecture` est renommé [`u24-sante-lecture-passage1.log`](u24-sante-lecture-passage1.log).
+
+- **Le `.deb` est servi en 200.** Son sha256 (`67404a56…`) et sa taille (7 836 octets) égalent l'index vérifié. Il y a eu 1 requête pour la reprise, et 2 en tout, vers `snapshot.ubuntu.com` seulement, sans redirection.
+- **Contenu** (`dpkg-deb -c`, noms lus) : `debian.csv`, `devuan.csv`, `elxr.csv`, `ubuntu.csv` sous `usr/share/distro-info/`, et trois fichiers de documentation.
+- **Avant de rejouer `lecture`**, sa branche qui lit le csv du `.deb` a été jouée à blanc (scratchpad, `unshare -rn`, dossier effacé ensuite) :
+  - copie identique au csv de l'hôte : SA3 et SA4 tenues ;
+  - copie dont une autre ligne est changée : SA3 non tenue, ligne `noble` identique.
+
+| N° | Résultat |
+|---|---|
+| SA1 | **Tenue** (reprise) : sha256 et taille conformes. |
+| SA2 | **Tenue** : 2 requêtes en tout, un seul hôte. |
+| SA3 | **Tenue** : le `ubuntu.csv` du `.deb` est identique à celui de l'hôte. |
+| SA4 | **Tenue** : la ligne `noble` du csv du `.deb` (en-tête lu dans le fichier) donne `eol` **2029-05-31**, `eol-server` 2029-05-31, `eol-esm` 2034-04-25, `eol-legacy` 2039-04-28 ; `release` le 2024-04-25. La source est l'archive, figée par sha256 à T. |
+
+**Ligne de la table résultat → verdict** : la première (SA1 à SA4 tenues). Pour noble, il faut donc choisir entre « À surveiller », « Sain » et « sans entrée ». La grille du verdict s'écrira à sec, dans un fichier à part, puis sera commitée et relue avant la question. Les questions de nodejs et des outils viendront dans des envois suivants.
+
 ## Relectures
 
 - Le conseiller a relu l'orientation avant l'écriture, puis le texte après `92c2e14a`. Il a relu le script après `f576772b` ; les deux retouches qui ont suivi (arrêt sur strophe ambiguë, redirections nommées) ne sont pas relues. Il a relu les résultats après `14c2ad84`, puis l'étape `reprise` après `c7ce2511`. La section « Reprise de S1 proposée » et les issues écrites ensuite (404, redirection) ne sont pas relues.
