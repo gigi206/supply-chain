@@ -54,7 +54,9 @@ Critères lus dans le doc 04, lignes 9 à 16 (les huit). Une distribution n'est 
 
 **Portée** : le verdict de noble ne couvre **pas** les paquets pris dans `universe`. Leur régime reste non établi ; il se tranche à la question suivante, celle de nodejs de noble.
 
-**Inscription prévue** : en **additif** au doc 04, sans ligne insérée (règle du 18/11), avec la date et l'heure de la réponse.
+**Statut** : répondue, « À surveiller (Reco.) », verbatim, réponse reçue à 2026-12-10T22:35:05Z (question posée à 22:34:36Z) ; inscrit au doc 04 en additif aux lignes 153 et 227 à 2026-12-10T22:36:04Z.
+
+**Inscription prévue** : en **additif** au doc 04, sans ligne insérée (règle consignée le 07/12 ; « règle du 18/11 » était inexact), avec la date et l'heure de la réponse.
 
 ## Relectures
 
