@@ -36,6 +36,8 @@ Réponse sur mmdebstrap reçue : « À surveiller (Reco.) » (2026-12-10T22:51:0
 
 « Retirer la cible » laisse le seuil non tenu sans avoir chiffré la voie qui le tient. « Laisser suspendue » ne décide rien. Le temps n'est pas un argument ici : la base de 40 h par pw est une convention de la session, AlmaLinux 9 et Stream 10 restent à payer, et Node amont n'est pas chiffré.
 
+**Statut** : répondue, « Node amont (Reco.) », verbatim, réponse reçue à 2026-12-10T22:56:47Z (question posée à 22:53:27Z) ; consignée à 2026-12-10T22:57:02Z. La réponse ne vaut que l'écriture du cadrage à sec de Node amont ; la cible reste suspendue.
+
 **Consignation par réponse** :
 
 | Réponse | Consignation |
