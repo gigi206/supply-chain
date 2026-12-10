@@ -125,9 +125,13 @@ Commandes reprises de `rejeu-go-releve.sh` de la 07d (lignes 20 à 35, relues), 
 
 Pour `releve` : un ssh en compte `replay`, **sans sudo**.
 - Il lit : système, place disque, paquets (dont `apt`, `debian-archive-keyring`, `mmdebstrap`), Go, présence de la clé (`test -s`), contenu de `~/s6b`, absence de `~/d12rv` et de `/var/tmp/d12rv-*`.
-- Depuis la VM, il lit les deux `InRelease` de bookworm (main et sécurité) sur la forme V4b de S6b : `curl` en http et https seulement, 5 redirections au plus. La redirection de `snapshot.debian.org` reste sur le même hôte ([`d12-releve-reseau.log`](d12-releve-reseau.log), ligne 7, relu, pour main ; sécurité prédite pareille). Deux requêtes, plus leurs redirections.
+- Depuis la VM, il lit les deux `InRelease` de bookworm (main et sécurité) en https, sans suivi automatique : une redirection suivie au plus, vers le même hôte seulement (geste de `lire()` de [`d12-releve.sh`](../d12-releve.sh), et non la forme V4b de S6b, dont `-L` suivrait n'importe quel hôte). La redirection de `snapshot.debian.org` reste sur le même hôte ([`d12-releve-reseau.log`](d12-releve-reseau.log), ligne 7, relu, pour main ; sécurité prédite pareille). Deux requêtes, plus leurs redirections.
 - Il vérifie chacun par `sqv` avec le trousseau de la VM, puis refuse une copie altérée.
 - Il n'écrit qu'un dossier temporaire `/home/replay/d12rv-releve`, effacé à la fin par chemin littéral. Rien n'est installé, rien n'est écrit ailleurs.
+
+Corrigé après la relecture du script (après `041678d5`) : ni sonde `unshare`, ni sha256 des deux tars de `~/s6b`, ni `cosign version` (hors de la boîte de la question) ; `test -e` des chemins de RV gardé et consigné comme écart d'accord ; sqv jugé sur son code de sortie.
+
+**Grafana** : aucune requête n'est dans la boîte de l'envoi 1. Les commandes virsh de l'hôte n'y sont pas visibles (précédent de l'agrandissement du 07/12).
 
 La VM **reste démarrée** après l'envoi 1, pour l'envoi 2. Son arrêt est l'envoi 7, ou se fait plus tôt sur demande.
 
@@ -137,7 +141,7 @@ La VM **reste démarrée** après l'envoi 1, pour l'envoi 2. Son arrêt est l'en
 |---|---|---|
 | RV-1 | `sc-replay` et `supply-chain-replay` sont arrêtés au départ ; l'autostart est désactivé | haute (arrêt du 30/11 à 22:58:07Z ; le rejeu de zéro ne nomme pas la VM) |
 | RV-2 | ssh répond avec la clé d'hôte attendue en moins de 60 s | haute (12 s le 30/11) |
-| RV-3 | Le relevé retrouve les paquets du 30/11, `/opt/go1.26.10`, `~/s6b/trixie-amd64.tar` (`aec1c7a9`) et `trixie-amd64-go.tar` (`6e91a3c7`), cosign v3.1.4 et la clé de VSA (`test -s`) | haute, sauf mises à jour automatiques de paquets : un écart de version est relevé, pas corrigé |
+| RV-3 | Le relevé retrouve les paquets du 30/11, `/opt/go1.26.10`, `~/s6b/trixie-amd64.tar` (`aec1c7a9`) et `trixie-amd64-go.tar` (tailles seulement), et la clé de VSA (`test -s`) ; cosign non relevé (hors de la boîte) | haute, sauf mises à jour automatiques de paquets : un écart de version est relevé, pas corrigé |
 | RV-4 | Aucun fichier bookworm dans la VM | haute |
 | RV-5 | Les `InRelease` de main et de sécurité, lus depuis la VM, ont pour sha256 `77737fa4` et `ae07932d` | haute (instantanés figés) |
 | RV-6 | sqv les accepte avec le trousseau de la VM ; une copie altérée est refusée | moyenne (trousseau de la VM non relu) |
