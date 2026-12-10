@@ -8,12 +8,16 @@
 #            extraction (dpkg-deb -c puis -x) seulement après un sha256 et une taille conformes
 #   lecture  hors réseau, rejouable : comptes de noble-security (main, universe), source nodejs dans les huit index,
 #            outils de A, ligne noble de ubuntu.csv de l'hôte et du .deb (si tiré), comparaison des deux fichiers
+#   reprise  ajoutée après le 503 de 22:23:30Z ; accord « Reprendre S1 (Reco.) », question 2026-12-10T22:25:54Z, réponse
+#            22:26:20Z : même hôte, même T, même fichier, deux requêtes au plus comptées à part, une seule tentative ;
+#            corps du 503 mis de côté avant toute requête ; index revérifié hors réseau ; journal u24-sante-reprise.log
 # Rien n'est écrit hors de ~/.cache/supply-chain-poc/16/u24-sante et du journal. Aucun autre hôte, ni kubectl, ni VM, ni Zot.
 # Usage (racine du dépôt) : ACCORD="Relevé SA (Reco.)" bash poc/bricks/16-matrice-complete/u24-sante.sh reseau|lecture
+#   reprise : ACCORD="Reprendre S1 (Reco.)" bash poc/bricks/16-matrice-complete/u24-sante.sh reprise
 set -uo pipefail
 export LC_ALL=C
 umask 077
-E=${1:?étape : reseau ou lecture}
+E=${1:?étape : reseau, lecture ou reprise}
 R=poc/bricks/16-matrice-complete
 HOTE=snapshot.ubuntu.com
 T_SNAP=20261210T000000Z
@@ -31,6 +35,8 @@ case $E in
   reseau) [ "${ACCORD:-}" = "Relevé SA (Reco.)" ] || { echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1; }
           test ! -e "$W" || { echo "existe déjà : $W"; exit 1; } ;;
   lecture) ;;
+  reprise) [ "${ACCORD:-}" = "Reprendre S1 (Reco.)" ] || { echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1; }
+           test -s "$W/hotes.txt" && ! test -e "$W/x" || { echo "état du relevé inattendu (hotes.txt absent ou .deb déjà extrait) : $W"; exit 1; } ;;
   *) echo "étape inconnue : $E"; exit 1 ;;
 esac
 N=0; KO=0; ARRET=0
@@ -62,8 +68,23 @@ strophe() { # paquet fichier-Packages : « Version SHA256 Size Filename » de ch
   awk -v p="$1" 'BEGIN {RS = ""; FS = "\n"} {n = ""; v = ""; s = ""; z = ""; f = ""; for (i = 1; i <= NF; i++) { if ($i ~ /^Package: /) n = substr($i, 10); if ($i ~ /^Version: /) v = substr($i, 10); if ($i ~ /^SHA256: /) s = substr($i, 9); if ($i ~ /^Size: /) z = substr($i, 7); if ($i ~ /^Filename: /) f = substr($i, 11) } if (n == p) print v, s, z, f}' "$2"
 }
 etape_reseau() {
-  local A l v s z f deb
   mkdir -p "$W"; : > "$W/hotes.txt"; : > "$W/curl-err.txt"; : > "$W/non-suivies.txt"
+  s1 0
+}
+etape_reprise() {
+  local n0 c
+  n0=$(wc -l < "$W/hotes.txt")
+  echo "## état repris : $n0 requête(s) déjà faite(s) par le relevé"
+  for c in "$W"/*.corps-*; do
+    [ -e "$c" ] || continue
+    case $c in *.corps-*-releve) continue ;; esac
+    mv -f "$c" "$c-releve"; echo "  corps du relevé mis de côté : ${c##*/}-releve, $(stat -c %s "$c-releve") octets"
+  done
+  s1 "$n0"
+  [ "$ARRET" = 0 ] || echo "ARRÊT : reprise en échec (5xx ou 000) ; les dates de l'hôte font foi, sans troisième essai"
+}
+s1() { # $1 = requêtes déjà faites (comptées à part)
+  local A l v s z f deb n0=$1
   echo "## index de noble-security/main, revérifié hors réseau"
   A=$(sed -n 117p "$J2_PRED" | grep -oE 'VALIDSIG [0-9A-F]{40}' | awk '{print $2}')
   attendu "clé principale attendue lue dans j2-predictions.md (ligne 117) : 40 caractères" "${#A}" 40
@@ -94,7 +115,8 @@ etape_reseau() {
   sort "$W/hotes.txt" | uniq -c | sed 's/^/  /'
   echo "  redirections non suivies : $(wc -l < "$W/non-suivies.txt") $(sort -u "$W/non-suivies.txt" | paste -sd' ')"
   attendu "hôtes joints : $HOTE seul" "$(sort -u "$W/hotes.txt" | paste -sd' ')" "$HOTE"
-  attendu "requêtes : deux au plus" "$([ "$(wc -l < "$W/hotes.txt")" -le 2 ] && echo oui || echo non)" oui
+  echo "  requêtes de cette étape : $(( $(wc -l < "$W/hotes.txt") - n0 )) ; en tout : $(wc -l < "$W/hotes.txt")"
+  attendu "requêtes de cette étape : deux au plus" "$([ $(( $(wc -l < "$W/hotes.txt") - n0 )) -le 2 ] && echo oui || echo non)" oui
   attendu "lignes d'erreur de curl" "$(wc -l < "$W/curl-err.txt")" 0
 }
 etape_lecture() {
