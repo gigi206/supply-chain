@@ -514,3 +514,20 @@ les dossiers de pnpm de l'hôte.
   `dedupeInjectedDeps`, `addMissingPeerTypes`, `linkWorkspacePackages`, `integrityTarget` ; sections `catalogs`, `overrides`,
   `packageExtensionsChecksum`, `patchedDependencies`, `pnpmfileChecksum`, `ignoredOptionalDependencies`.
 - **`local_racine.sh`** : le cas pnpm « dedans » met `lib` dans le paquet lui-même : il reste admis.
+
+## Décisions D-P2, D-P4, D-P5 et D-P6 (relevé `date -u` juste après les réponses : 2026-12-10T18:27:52Z)
+
+- **D-P2 : « pnpm de l'hôte (Reco.) »** : bascule coupée (`--pm-on-fail=ignore`) au téléchargement et à la construction, version
+  épinglée journalisée ; même pnpm aux deux bouts.
+- **D-P4 : « Liste + retrait (Reco.) »** : la copie garde `packages`, `catalog`, `catalogs`, `overrides`, `packageExtensions`,
+  `ignoredOptionalDependencies`, `autoInstallPeers`, `excludeLinksFromLockfile`, `injectWorkspacePackages`,
+  `dedupeInjectedDeps`, `dedupePeers`, `peersSuffixMaxLength`, `addMissingPeerTypes`, `linkWorkspacePackages` ; les autres
+  clés sont retirées et journalisées ; `patchedDependencies` et `configDependencies` font refuser. Une clé comparée absente de la
+  liste fait refuser pnpm (échec fermé).
+- **D-P5 : « Refuser (Reco.) »** : entrées git et `tarball` distantes d'un verrou pnpm refusées avant pnpm (recul nommé pour
+  `closure fetch`) ; entrées locales dans le paquet admises ; hors du paquet, refusées.
+- **D-P6 : « sha256 d'index.db (Reco.) »** : `index.db` listé dans `closure.json` comme tout fichier, recontrôlé par `closure env` ;
+  `closure.json` diffère d'un lancement à l'autre pour pnpm.
+- **Suite** : prédictions du code et des témoins (bancs touchés : `diff_fermetures.py`, `konflux_pnpm.sh`, `pieces_e.sh` pour
+  pnpm, `mandataires_temoins.sh` pnpm et MT-fetch-1 pnpm, `konflux_mandataire.sh`, `file_racine.sh`, `local_racine.sh`,
+  `c2_backends.sh`, `c2_natif_identique.sh`), écrites et commitées avant le code.
