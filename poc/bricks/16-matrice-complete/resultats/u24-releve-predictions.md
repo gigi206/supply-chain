@@ -244,6 +244,7 @@ Les deux corps 5xx du relevé sont gardés dans le cache, sous `Packages.xz.corp
 | UR1 | **Tenue** : l'`InRelease` de `noble-updates` est servi (200). |
 | UR2 | **Tenue** : U4, U5b et U6 se jugent comme prévu, et U8 est établie. |
 | UR3 | **Tenue** : 8 requêtes pour la reprise, 16 en cumul, un seul hôte. |
+| U3 | **Tenue sur les quatre poches** : les `InRelease` de `noble-updates` et de `noble-backports` portent eux aussi un `VALIDSIG` par `…871920D1991BC93C`, et aucun autre statut. |
 | U4 | **Tenue** : `Date` du 09/12/2026 à 20:49:23Z, sha256 `8f496e64…`, différent de celui du 05/11. |
 | U5b | **Tenue** : l'`InRelease` de `noble-backports` est servi et signé (`Date` du 09/12/2026 à 19:32:39Z). |
 | U6 | **Tenue** pour les huit index : sha256 et tailles égaux à leurs `InRelease`. |
@@ -258,10 +259,15 @@ Les deux corps 5xx du relevé sont gardés dans le cache, sous `Packages.xz.corp
 - **mmdebstrap** n'existe qu'en 1.4.3 dans noble, sur toutes les poches, contre 1.5.7 dans la VM de rejeu. Sous A, l'égalité de couche reste un point ouvert, avec deux versions amont différentes.
 - **Go** : on garde Go amont, comme pour bookworm.
 - **Index de l'image** : `168a88cc…`, à épingler sous l'accord de tirage.
+- **À porter à la question de santé, sans conclure** : nodejs n'existe que dans la version de la poche de sortie, sans mise à jour dans les trois autres poches. Le doc 04 porte déjà un verdict « À surveiller, chemin critique » pour nodejs 18, celui de bookworm (lignes 153 et 227, d'après `docs/03`) ; son application à celui de noble n'est pas lue.
+
+**Écarts de conduite** :
+- deux bancs ont tourné sur une version **non commitée** du script, tous deux hors réseau sous `unshare -rn` : celui de `reseau` et `image` (HEAD `b9a2e4e1`, script `6c3d96aa`, commité ensuite en `1c42e3c1`), et le second banc de la reprise (avant `de94ba5c`). Les lancements réels ont tous tourné sur une version commitée ;
+- l'étape `image` a été lancée au premier plan, alors que ses délais cumulés dépassaient 2 min. Elle a duré 3 s.
 
 ## Relectures
 
-- Le conseiller a relu l'orientation avant l'écriture, puis le texte après `fac6f916`, puis le script après `b9a2e4e1` (les retouches de `1c42e3c1` n'ont pas été relues), puis les résultats après `f010be0a` (corrections d'U5, U5b, U11, U13 et de la poche de sécurité, non relues), puis l'étape `reprise` après `de94ba5c` (les retouches de `fbe2b6c6`, arrêt sur 000 et mise de côté des corps, ne sont pas relues).
+- Le conseiller a relu l'orientation avant l'écriture, puis le texte après `fac6f916`, puis le script après `b9a2e4e1` (les retouches de `1c42e3c1` n'ont pas été relues), puis les résultats après `f010be0a` (corrections d'U5, U5b, U11, U13 et de la poche de sécurité, non relues), puis l'étape `reprise` après `de94ba5c` (les retouches de `fbe2b6c6`, arrêt sur 000 et mise de côté des corps, ne sont pas relues), puis les résultats de la reprise après `ab4f5f14` (lignes U3 et santé, écarts, phrase de `docs/03` : non relues).
 - Retouches faites ensuite, **non relues** :
   - crane en mode verbeux, lignes de requête seules ;
   - `noble-backports` ajoutée (douze fichiers, vingt-quatre requêtes) ;
