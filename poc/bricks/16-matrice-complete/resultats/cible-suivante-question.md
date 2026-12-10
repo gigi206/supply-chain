@@ -104,7 +104,7 @@ Seule la préparation à sec est lancée. Elle comprend :
 
 Rien n'a démarré : ni VM, ni tirage d'image, ni requête externe, ni pod.
 
-**Note du 10/12, après la réponse** ([`u24-cadrage.md`](u24-cadrage.md)) : écrire que l'amorce d'Ubuntu est « à choisir ensuite » est **inexact**. Elle a été tranchée le 05/12 : voie A, et « À surveiller (Reco.) » pour l'image, avec l'amorce native `ubuntu:24.04` et `sbuild-debian13` comme plan de sortie. Ce que le cadrage pose, c'est la **réouverture** de cette décision.
+**Note du 10/12, après la réponse** ([`u24-cadrage.md`](u24-cadrage.md)) : écrire que l'amorce d'Ubuntu est « à choisir ensuite » est **inexact**. Elle a été tranchée les 04 et 05/12 : voie A le 04/12, puis « À surveiller (Reco.) » pour l'image le 05/12, avec l'amorce native `ubuntu:24.04` et `sbuild-debian13` comme plan de sortie. Ce que le cadrage pose, c'est la **réouverture** de cette décision.
 
 ## Relectures
 
