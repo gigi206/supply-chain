@@ -357,3 +357,19 @@ Les URL de la variante b viennent de `nous-roues/fermeture.json` (330 URL `files
 - **Image de prefetch (Q7)** : elle devra porter un Python et son pip. N, à la conception.
 - **Choix entre a et b** : il revient à décider qui lit l'index, pip (a) ou closure (b, comme aujourd'hui). C'est au
   propriétaire, coûts mesurés à l'appui, sans recommandation avant les mesures.
+
+### Phase 3a, passage 1 (2026-12-10T21:59:58Z, arrêté à la main ; arrêt relevé à 22:00:53Z ; `banc/pip_binaire3.py` sur `75e9fb5f`, journal `resultats/pip-binaire-3.txt`, tronqué par l'arrêt)
+
+- Copie construite conforme : 104 fichiers de captures égaux aux sommes ; 330 roues posées, empreintes égales aux index capturés.
+- PI-12 et PI-13a à PI-13c ont tourné sans mandataire (résultats repris au passage 2).
+- **Tous les cas par le mandataire ont échoué avant toute demande** (code 2, 0 ligne au journal du mandataire), PI-19 compris
+  (pip 25.1.1) : `ValueError: check_hostname requires server_hostname`, levée dans `pip/_vendor/truststore/_api.py`
+  (`wrap_socket`). pip utilise truststore par défaut ; urllib3 ne passe pas de nom de serveur pour une adresse IP, et le
+  contexte de truststore exige la vérification du nom. Le mandataire du banc était adressé par `https://127.0.0.1:18443`.
+- **Défaut du banc, pas une prédiction** : un vrai mandataire est adressé par un nom. Le constat reste à nommer à la conception
+  (closure devra refuser, ou signaler, un mandataire pip donné par une adresse IP ; N sur le comportement de Hermeto).
+- Arrêté à la main avant les 660 invocations de PI-14, vouées au même échec.
+
+**Correction pour le passage 2** (prédictions inchangées) : le mandataire est adressé par `localhost` (`/etc/hosts` :
+`127.0.0.1 localhost`) ; son certificat est refait par la même autorité du banc, avec `DNS:localhost` en plus de
+`IP:127.0.0.1` ; le netrc porte `machine localhost`. `ac_banc.sh` n'est pas modifié (il sert à d'autres bancs).

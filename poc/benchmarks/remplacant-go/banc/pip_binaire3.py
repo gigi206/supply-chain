@@ -24,7 +24,7 @@ from pip_binaire2 import CAS, HOME, MISE, PY, court, etiquettes, exigences, sha 
 PYD = "/usr/bin/python3"
 CAPTURES = os.path.join(HOME, ".cache/supply-chain-argo-l3/remplacant-go/nexus/captures")
 PORT = 18443
-BASE = f"https://127.0.0.1:{PORT}/repository/pypi-proxy"
+BASE = f"https://localhost:{PORT}/repository/pypi-proxy"
 LOGIN, MDP, FAUX = "canari-login-7f3a", "canari-mdp-91bd", "canari-faux-2c5e"
 B64J = base64.b64encode(f"{LOGIN}:{MDP}".encode()).decode()
 B64F = base64.b64encode(f"{LOGIN}:{FAUX}".encode()).decode()
@@ -170,7 +170,7 @@ def copie_mandataire(w):
         local = os.path.join(w, "copie", "pypi-proxy", chemin[len("/repository/pypi-proxy/"):]) + ".corps"
         os.makedirs(os.path.dirname(local), exist_ok=True)
         os.link(os.path.join(roues_dir, r), local)
-        urls[r] = (f"https://127.0.0.1:{PORT}{chemin}", h)
+        urls[r] = (f"https://localhost:{PORT}{chemin}", h)
     print(f"roues posées : {len(urls)} (liens physiques vers nous-roues, empreintes égales aux index capturés)", flush=True)
     return urls
 
@@ -180,10 +180,19 @@ def dedans(w):
     subprocess.run(["ip", "link", "set", "lo", "up"], check=True)
     b = Banc(w)
     subprocess.run(["bash", os.path.join(BANC, "ac_banc.sh"), os.path.join(w, "tls")], check=True)
+    # passage 2 : truststore (pip 26, par défaut) refuse le TLS vers une adresse IP (passage 1, « check_hostname requires
+    # server_hostname ») ; le certificat du mandataire est refait par la même autorité, avec DNS:localhost en plus
+    t = os.path.join(w, "tls")
+    open(os.path.join(t, "ext"), "w").write(
+        "subjectAltName=DNS:localhost,IP:127.0.0.1\nbasicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n"
+        "extendedKeyUsage=serverAuth\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid\n")
+    subprocess.run(["openssl", "x509", "-req", "-in", f"{t}/srv.csr", "-CA", f"{t}/ac.pem", "-CAkey", f"{t}/ac.key",
+                    "-CAcreateserial", "-days", "2", "-extfile", f"{t}/ext", "-out", f"{t}/srv.pem"], check=True,
+                   stderr=subprocess.DEVNULL)
     umask = os.umask(0o077)
     open(os.path.join(w, "exige"), "w").write(f"Basic {B64J}")
-    open(os.path.join(w, "netrc-juste"), "w").write(f"machine 127.0.0.1\nlogin {LOGIN}\npassword {MDP}\n")
-    open(os.path.join(w, "netrc-faux"), "w").write(f"machine 127.0.0.1\nlogin {LOGIN}\npassword {FAUX}\n")
+    open(os.path.join(w, "netrc-juste"), "w").write(f"machine localhost\nlogin {LOGIN}\npassword {MDP}\n")
+    open(os.path.join(w, "netrc-faux"), "w").write(f"machine localhost\nlogin {LOGIN}\npassword {FAUX}\n")
     os.umask(umask)
     idx, ver, can = (os.path.join(w, x) for x in ("idx", "verrous", "canaris"))
     subprocess.run([sys.executable, "-I", "-B", os.path.join(BANC, "pip_canaris.py"), idx, ver, can], check=True,
@@ -257,7 +266,7 @@ def dedans(w):
         nom, args = etiquettes(une)
         for ident, retire in (("PI-16a", ("--no-input", "--keyring-provider")), ("PI-16b", ("--keyring-provider",)),
                               ("PI-16c", ("--no-input",))):
-            x = b.lance(ident, ex[nom], ["--index-url", f"https://{LOGIN}@127.0.0.1:{PORT}/repository/pypi-proxy/simple/",
+            x = b.lance(ident, ex[nom], ["--index-url", f"https://{LOGIN}@localhost:{PORT}/repository/pypi-proxy/simple/",
                                          "--ignore-requires-python", *args],
                         path=f"{os.path.dirname(PY)}:{kr}", netrc=None, retire=retire)
             ecrits = sorted(os.listdir(ckr))
@@ -281,7 +290,7 @@ def dedans(w):
         a = [y for y in a]
         i = a.index("--index-url")
         del a[i:i + 2]
-        x = b.lance("PI-17b", f"--index-url https://{LOGIN}:{FAUX}@127.0.0.1:{PORT}/repository/pypi-proxy/simple/\n{v}",
+        x = b.lance("PI-17b", f"--index-url https://{LOGIN}:{FAUX}@localhost:{PORT}/repository/pypi-proxy/simple/\n{v}",
                     ["-v", *a], netrc=None)
         print(f"PI-17b : {resume(x)} ; occurrences : {echo(x)}", flush=True)
         v, a = vb(une)
