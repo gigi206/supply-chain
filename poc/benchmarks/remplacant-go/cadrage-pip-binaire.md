@@ -454,3 +454,168 @@ sans cause établie (PI-27).
 - Porte obligatoire : closure ne donne à pip que des `.whl` (PI-12), avec un témoin.
 - Défauts nommés : voir « Bilan de la phase 3 ».
 - Suite : conception du code et prédictions des témoins et du rejeu, à sec, avant tout code.
+
+## Conception du code sous « b : URL directe », et prédictions (relevé `date -u` : 2026-12-10T22:38:09Z), avant tout code
+
+Relue par le conseiller avant écriture (porte sur l'URL, garde des identifiants, bancs, interpréteur, version, netrc).
+
+### Lectures faites pour la conception (non prédites)
+
+- **Étiquettes forcées, aussi en variante b** : pip contrôle une roue en référence directe contre les étiquettes de la cible
+  (`resolution/resolvelib/factory.py`:132-140, « is not a supported wheel on this platform »). Le banc de la phase 3 les passait
+  (`vb()` de `banc/pip_binaire3.py`). Le texte de la décision ne les citait pas.
+- **Nom du fichier écrit** : pip copie la roue dans le dossier `-d` sous `link.filename`, tiré de l'URL
+  (`operations/prepare.py`:686-688). L'en-tête `Content-Disposition` ne nomme que le fichier temporaire, réduit à son dernier
+  segment (`network/download.py`:98-138).
+- **netrc** :
+  - requests cherche l'hôte par `urlparse(url).hostname`, sans port, en minuscules (`_vendor/requests/utils.py`:231-235,
+    même ligne dans le pip 25.1.1 de Debian) ;
+  - un fichier illisible ou mal formé est ignoré en silence, et la demande part sans identifiants (l. 240-244) ;
+  - le module `netrc` de Python 3.13.12 (identique à celui de 3.14 de Debian) coupe sur les blancs et lit `"…"` et `\` ; une
+    valeur suivant `login` ou `password` n'est jamais prise pour un commentaire, même si elle commence par `#` ;
+  - le contrôle des droits ne vaut que pour `~/.netrc`, pas pour un fichier donné par `NETRC`.
+- **Cache** : sous `--cache`, closure peut lire l'index sans aucune demande au mandataire (`network/cache.go`). Avoir lu l'index
+  ne prouve donc pas que les identifiants sont justes.
+- **Rejeu** :
+  - `pip-git` est le seul cas du rejeu qui demande des roues (`diff_fermetures.py`:82-84, `--wheels`) ;
+  - il tourne réseau ouvert, puisque la dépendance git est clonée depuis github.com ;
+  - les autres cas pip (`pip-sigstore`, `pip-certbot`, mandataires, Konflux) n'ont que des sdists : pip n'y est pas lancé ;
+  - `python3` du `PATH` du rejeu est la cale de mise (`~/.local/share/mise/shims/python3`).
+
+### Correction du bilan
+
+« `CLOSURE_PIP` » (bilan de la phase 3) est remplacé par **`CLOSURE_PYTHON`**. Seul `<python> -I -B -m pip` a été mesuré,
+jamais le script `pip`.
+
+### Code
+
+1. **`internal/closure/pip.go`** (nouveau), sur le modèle de `cargo.go` et `pnpm.go`.
+   - **`FindPython`** :
+     - prend `CLOSURE_PYTHON` (chemin absolu, sinon refus), à défaut `python3` dans le `PATH` ;
+     - refuse un chemin dont la cible résolue ne se nomme pas `python3` ou `python3.<n>` (la cale de mise mène à `mise`) ;
+     - pose un lien `python3`, vers la cible résolue, dans un dossier neuf (forme de PI-19) ;
+     - sonde `python3 -I -B -m pip --version` dans un dossier vide, dans l'environnement du téléchargement ;
+     - n'admet que **pip 26** (mesuré partout ; 25.1.1 seulement en PI-19, nommé) ; un pip absent ou d'une autre version donne
+       un refus de toutes les roues, avec la raison ;
+     - journalise la ligne de la sonde, qui donne le chemin de pip ;
+     - cherche une fois par lancement, à la première roue.
+   - **Quelles entrées vont à pip** : une entrée `pypi` dont le **dernier segment du chemin de l'URL**, analysé et décodé, finit
+     par `.whl`.
+     - Cela vaut pour les liens de l'index (registre), les URL `files.pythonhosted.org` et les entrées `url`.
+     - La porte juge l'URL donnée à pip, pas le champ `filename` de l'index : un index peut annoncer `x.whl` avec l'URL et le
+       sha256 d'un sdist (PI-12).
+     - Toute autre entrée reste au client de closure, sans changement : sdists, crates des sdists, git.
+     - Sans `allow_binary` ni `binary`, aucune roue n'est retenue (`retain`, inchangé) et pip n'est pas lancé.
+   - **Portes avant pip**, chacune un refus de la roue, sans lancer pip :
+     - l'URL passe le contrôle du client de closure (`f.Net.Check` : liste revue, ou lien admis sous le préfixe du mandataire) ;
+     - ni requête, ni fragment, ni identifiants, ni blanc, ni caractère de contrôle dans l'URL : la ligne du verrou est écrite
+       à partir d'une donnée de l'index ;
+     - **hôte donné par une adresse IP** : refus de la roue (truststore, phase 3a passage 1, PI-26a). La validation du
+       mandataire ne change pas : les sdists sous un mandataire en `127.0.0.1` passent comme avant ;
+     - **nom de roue illisible**, qui ne donne pas les étiquettes : refus ; aucune valeur devinée.
+   - **Étiquettes** : celles de la phase 2, tirées du même segment (`--implementation`, `--python-version`, `--abi`, un
+     `--platform` par étiquette de plateforme), avec `--ignore-requires-python` au lieu d'une version de correctif calculée
+     (PI-13b, PI-11f).
+   - **Lancement**, une invocation par roue :
+     - commande : `python3 -I -B -m pip --isolated download --no-deps --require-hashes --only-binary=:all: --no-index
+       --no-cache-dir --disable-pip-version-check --no-input --keyring-provider disabled --retries 1 --timeout 60
+       --ignore-requires-python <étiquettes> -d <dossier neuf> -r <verrou>` ;
+     - le verrou, écrit par closure (0600), tient une seule ligne : `<nom> @ <URL> --hash=sha256:<hex>` ;
+     - `--retries 1` donne une borne connue, comme pnpm (0 mesuré ; 1 : N sur la durée) ;
+     - environnement entier : `PATH` réduit au dossier du lien `python3`, `HOME` et `TMPDIR` neufs, `PIP_CONFIG_FILE=/dev/null`,
+       `SSL_CERT_FILE` de l'appelant s'il est posé, et `NETRC` sous mandataire à identifiants ; rien d'autre (ni `PIP_*`, ni
+       `HTTPS_PROXY`) ;
+     - stdin sur `/dev/null` ; dossier courant neuf ; borne de 1800 s par invocation ;
+     - jusqu'à 8 roues en même temps, comme le client de closure, sauf sous identifiants (garde ci-dessous).
+   - **Identifiants** (mandataire pip à identifiants) :
+     - fichier netrc 0600 dans le dossier temporaire du lancement, une ligne : `machine <hôte> login "<v>" password "<v>"` ;
+     - `\` et `"` sont échappés par `\` ;
+     - un retour à la ligne ou un caractère de contrôle dans une valeur donne un refus, qui ne montre jamais la valeur ;
+     - le port n'entre pas dans le netrc (requests ne le lit pas) : écart nommé, PI-24 ;
+     - aucun identifiant n'est écrit dans le verrou ni au journal.
+   - **Garde des identifiants**, qui ne dépend pas du texte de pip :
+     - sous identifiants, la **première roue passe seule** ;
+     - **tout échec** d'une invocation de pip sous identifiants arrête les lancements suivants sous identifiants ;
+     - les roues restantes sont refusées : « pip: not run with the proxy credentials, after the failure of <roue> » ;
+     - borne : 1 demande à identifiants faux si la première roue échoue, au plus 8 en vol sinon (comme le client, `denied`).
+   - **Après pip** :
+     - le dossier `-d` doit contenir exactement un fichier, du nom attendu (dernier segment de l'URL), sinon refus ;
+     - closure recalcule son sha256 et le compare au verrou ;
+     - closure l'écrit lui-même sous `deps/pip/<nom>` (`writeEntry`, comme avant) ;
+     - `closure.json` garde la forme d'avant : chemin, `url` (celle donnée à pip), taille, sha256, preuve `["sha256"]` ;
+     - un échec de pip donne un refus de la roue, qui porte la fin de la sortie de pip (1500 caractères), puis le dossier
+       temporaire est effacé.
+   - **Cache** : `--cache` n'est pas lu pour les roues (journal), comme pour cargo et pnpm.
+2. **`closure env`, SBOM, marque de mandataire** : inchangés. Les roues restent à plat sous `deps/pip`, avec la même `url`.
+3. **Façade** : même chemin (`allow_binary`, `binary`).
+
+### Écarts nommés à la conception
+
+- **Redirections** : pip les suit, même hors du préfixe (PI-23, PI-24), alors que le client de closure les refuse.
+  - Vers un autre port du même hôte, les identifiants du netrc suivent (PI-24).
+  - Vers un **autre hôte** : non mesuré, témoin PW13.
+- **`HTTPS_PROXY`** : suivi par le client de closure, mais pas passé à pip, comme pour pnpm.
+- **TLS** : `SSL_CERT_FILE` s'ajoute aux racines du système (PI-20d, PI-26c), comme Hermeto.
+- **Mandataire par adresse IP** : les roues y sont refusées (les sdists non).
+- **pip 25** : refusé (mesuré en PI-19 seulement).
+- **venv** : `CLOSURE_PYTHON` pointant dans un venv mène, une fois résolu, à l'interpréteur de base. N, journalisé.
+- **Coût** : une invocation par roue, de 0,6 à 0,8 s de démarrage chacune (PI-27).
+
+### Prédictions des tests et de l'essai
+
+- **Tests go** : 19 paquets ok. Le nouveau `pip_test.go` couvre :
+  - la porte sur l'URL (nom d'index menteur, URL avec requête, saut de ligne, adresse IP) ;
+  - les étiquettes, et le nom illisible ;
+  - l'échappement du netrc ;
+  - la garde : un faux `python3` qui échoue au téléchargement ; pour 3 roues sous identifiants, une seule invocation de
+    téléchargement (sonde mise à part).
+- **Essai** (`banc/pip_essai.sh`, réseau ouvert, PyPI) : `closure fetch --wheels` sur `pip-sigstore`.
+  - Code 0, 0 refus.
+  - 330 roues par pip et 26 sdists par le client de closure.
+  - `closure.json` égal à `nous-roues/fermeture.json` traduit (dont 356 fichiers sous `deps/pip` ; chemins, URL, tailles,
+    sha256, preuves), crates et dépôts git des sdists compris.
+  - 330 invocations de pip (hors sonde) ; durée N, au plus 10 min.
+  - Programmes lancés (strace), hors git et ce que git lance pour les crates git : `python3.13` seul. Ni `lsb_release`, ni
+    `uname`, ni `rustc`, ni `keyring`.
+
+### Témoins (`banc/pip_temoins.sh`, nouveau)
+
+Mandataire de banc par `localhost` (copie construite de la phase 3c, roues **copiées**), sous `unshare -rn`, `--exige-auth`,
+`ignore_dependencies_crates` pour se passer des crates git.
+
+| Id | Cas | Prédiction |
+|---|---|---|
+| PW0 | `python3` du `PATH` = cale de mise | refus de toutes les roues, « not a python3 binary (mise shim?) » ; pip non lancé ; sdists écrits |
+| PW1 | `CLOSURE_PYTHON` relatif | refus des roues, « not an absolute path » |
+| PW2 | `CLOSURE_PYTHON` = `/usr/bin/python3` (pip 25.1.1) | refus des roues, « only pip 26 » |
+| PW3 | mandataire, identifiants justes, 330 roues | code 0 ; fichiers de `deps/pip` égaux à ceux de l'essai (356, octets et noms) ; URL des roues sous le préfixe des fichiers du mandataire ; journal : 330 demandes de roue, toutes « juste », 0 « sans », 0 « fausse » |
+| PW4a | identifiants faux partout | refus par le client de closure à la lecture de l'index ; pip non lancé (0 invocation) ; code ≠ 0 |
+| PW4b | identifiants justes pour l'index, fichiers `packages/` refusés en 401 (option ajoutée à `mandataire_banc.py`) | 1 seule demande de roue au journal (401) ; les 329 autres roues refusées par la garde ; code ≠ 0 |
+| PW5 | mot de passe limite (blanc, `"`, `\`, `#` en tête), servi par le mandataire | code 0 ; demandes « juste » (échappement du netrc) |
+| PW6 | mot de passe avec un retour à la ligne | refus avant pip ; la valeur n'apparaît ni au journal ni dans les refus |
+| PW7 | index au `filename` menteur : `x.whl` annoncé, URL et sha256 du sdist canari à backend interne | refus avant pip (le segment de l'URL finit par `.tar.gz`) ; le sdist part au client de closure, qui l'écrit sans l'exécuter ; canari **absent** |
+| PW8 | lien d'index dont l'URL porte un `%0A` | refus avant pip |
+| PW9 | mandataire par `https://127.0.0.1:18443` | roues refusées avant pip (« IP address ») ; 0 demande de roue ; sdists écrits |
+| PW10 | `--altere` sur une roue | cette roue est refusée (fin de la sortie de pip : « DO NOT MATCH THE HASHES ») ; la garde arrête la suite (sous identifiants) |
+| PW11 | faux `python3` (nommé `python3`, répond `--version` comme pip 26) qui écrit une roue altérée | refus par closure : « sha256 differs » |
+| PW12 | canaris de l'appelant : `PIP_INDEX_URL` sur un port mort, `PIP_REQUIRE_VIRTUALENV=1`, `~/.config/pip/pip.conf` (`require-virtualenv`), `~/.netrc` faux, `keyring` canari dans le `PATH` | code 0 ; aucun effet ; canari keyring absent ; strace : `python3.13` seul sous closure |
+| PW13 | `--redirige-vers` un **autre nom** de la boucle locale (second mandataire, certificat à ce nom) | pip suit (code 0, recul nommé) ; seconde demande **« sans »** (requests retire l'en-tête au changement d'hôte, et le netrc ne connaît pas ce nom). N, faible |
+| PW14 | roue en entrée `url` sur un hôte hors de la liste revue | refus avant pip |
+| PW15 | demande sans `allow_binary` | pip non lancé (0 invocation) ; 26 sdists |
+
+### Prédictions du rejeu complet (rejeu 36)
+
+| Banc | Prédiction |
+|---|---|
+| `PATH` du rejeu | `PY_FERMETURE=~/.local/share/mise/installs/python/3.13.12/bin` en tête : `python3` est ce Python, celui où mène la cale ; les bancs écrits en Python n'en sont pas changés |
+| tests go | 19 paquets ok |
+| `diff_fermetures.py` | 43 sur 43 ; `pip-git` : flit_core téléchargé par pip ; `closure.json` égal octet pour octet à `fermeture.json` traduit, `deps/` égaux (2 fichiers) ; le reste inchangé |
+| `pieces_e.sh` pip | `pip-git` installé (inchangé : la roue reste sous `deps/pip`) |
+| mandataires, Konflux, `local_racine.sh`, `pipfile_formes.sh`, `local_dev.py` | inchangés : sdists seulement, pip non lancé |
+| `pip_temoins.sh` | PW0 à PW15 comme prédit |
+| reste | identique au rejeu 35, aux écarts connus près |
+
+Restent ensuite :
+- la recapture du vrai Nexus avec des roues (forme des réponses pour les fichiers `.whl`) ;
+- les verdicts, l'état en vigueur et l'additif de l'ADR ;
+- la question Q7 (l'image de prefetch doit porter Python et pip 26).
