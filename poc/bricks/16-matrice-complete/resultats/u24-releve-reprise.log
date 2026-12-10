@@ -1,0 +1,66 @@
+# u24-releve.sh reprise, 2026-12-10T21:11:43Z, b7593bb3, script 66f28e5d03e63cbb
+accord du propriétaire, recopié : « Reprendre à T (Reco.) »
+## état repris : 8 requêtes déjà faites (plafond cumulé : 24)
+OK   trousseau du relevé égal à celui de J2 : 80a36b0a6de2f69f49d2df75ef473ccde121e9e190b9ea01d20a4f63778d5c31
+## noble-security : InRelease gardé, revérifié hors réseau
+OK   noble-security : sha256 de l'InRelease gardé égal à celui du journal du relevé : b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+  VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C 2026-12-09 clé principale F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   noble-security (gardé) : signataires valides, clés principales (U3) : F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   noble-security (gardé) : statuts autres que VALIDSIG : 0
+## corps des 5xx laissés par le relevé dans les index de noble-security : mis de côté avant toute requête
+  main : 108 octets, gardé sous Packages.xz.corps-releve
+  universe : 186 octets, gardé sous Packages.xz.corps-releve
+## noble-updates, 20261210T000000Z
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-updates/InRelease : 200
+VERDICT UR1 : tenue
+  Suite: noble-updates;Version: 24.04;Codename: noble;Date: Wed, 09 Dec 2026 20:49:23 UTC
+  sha256 de l'InRelease : 8f496e64dcd18d8a5967cd2247f4dafb9d54588e99f4c9ebc9a6ff7e329b7f5e
+  VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C 2026-12-09 clé principale F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   noble-updates : signataires valides, clés principales (U3) : F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   noble-updates : statuts autres que VALIDSIG : 0
+VERDICT U4 : tenue
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-updates/main/binary-amd64/Packages.xz : 200
+OK   noble-updates/main : sha256 de Packages.xz (InRelease, U6) : 599a8eca286b51fa950526915a28162545d08a3bff63deb69c04c7883ae40026
+OK   noble-updates/main : taille de Packages.xz (InRelease, U6) : 1549572
+  noble-updates/main : 8360527 octets décompressés
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-updates/universe/binary-amd64/Packages.xz : 200
+OK   noble-updates/universe : sha256 de Packages.xz (InRelease, U6) : 5f7944da50e67da0bb9a2a7f5c7fe8b1349e4258fd977f73a85fc7ebbc6ebbcc
+OK   noble-updates/universe : taille de Packages.xz (InRelease, U6) : 1756384
+  noble-updates/universe : 10851577 octets décompressés
+  noble-updates : index vérifiés (U6)
+## noble-security, 20261210T000000Z
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-security/main/binary-amd64/Packages.xz : 200
+OK   noble-security/main : sha256 de Packages.xz (InRelease, U6) : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+OK   noble-security/main : taille de Packages.xz (InRelease, U6) : 1309464
+  noble-security/main : 7102603 octets décompressés
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-security/universe/binary-amd64/Packages.xz : 200
+OK   noble-security/universe : sha256 de Packages.xz (InRelease, U6) : dbce468985047305c2ea921eff0ded7a1caa2e8d5b50375ab8e26c70e0fb827a
+OK   noble-security/universe : taille de Packages.xz (InRelease, U6) : 1288884
+  noble-security/universe : 7979101 octets décompressés
+  noble-security : index vérifiés (U6)
+## noble-backports, 20261210T000000Z
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-backports/InRelease : 200
+  Suite: noble-backports;Version: 24.04;Codename: noble;Date: Wed, 09 Dec 2026 19:32:39 UTC
+  sha256 de l'InRelease : 7bd8728e22f8a91ec6927b7bcbcb87f3055773e6296efd352a165851d41c63b4
+  VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C 2026-12-09 clé principale F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   noble-backports : signataires valides, clés principales (U3) : F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   noble-backports : statuts autres que VALIDSIG : 0
+VERDICT U5b : tenue
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-backports/main/binary-amd64/Packages.xz : 200
+OK   noble-backports/main : sha256 de Packages.xz (InRelease, U6) : b962c8d83acab25c27b3367cf94b8566d0da28bdf696eb324c263836d9e41a94
+OK   noble-backports/main : taille de Packages.xz (InRelease, U6) : 40624
+  noble-backports/main : 255999 octets décompressés
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-backports/universe/binary-amd64/Packages.xz : 200
+OK   noble-backports/universe : sha256 de Packages.xz (InRelease, U6) : 920ee60cc7fe0ffd9e29ae6421f16a7748cf984d7015b320ecb42556757875c5
+OK   noble-backports/universe : taille de Packages.xz (InRelease, U6) : 31228
+  noble-backports/universe : 144822 octets décompressés
+  noble-backports : index vérifiés (U6)
+## hôtes joints par curl, en cumul (UR3)
+       16 snapshot.ubuntu.com
+  requêtes de la reprise : 8 (accord : seize au plus) ; en cumul : 16 (vingt-quatre au plus)
+OK   hôtes joints par curl : snapshot.ubuntu.com seul : snapshot.ubuntu.com
+OK   requêtes en cumul : vingt-quatre au plus : oui
+VERDICT UR3 : tenue
+  arrêt après un 5xx : non ; corps gardés : 2
+## bilan : 22 cas, 0 écart(s) ; début 2026-12-10T21:11:43Z, fin 2026-12-10T21:13:36Z
+# code 0

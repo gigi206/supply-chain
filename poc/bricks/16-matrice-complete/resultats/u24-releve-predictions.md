@@ -226,6 +226,39 @@ L'accord du relevé ne nommait pas de reprise. Les précédents la demandent ou 
   2. **200 sur l'`InRelease` de J2, puis 404** : 6 requêtes (14 en cumul), U4 non tenue sans arrêt, U5b non tenue en résultat (404). Ce banc a fait juger UR3 sur les hôtes et le cumul seuls.
   3. **Échec de curl (000)** : arrêt après une requête, mise de côté d'un corps du relevé, code 1.
 
+## Résultats de la reprise et lecture complète (10/12/2026)
+
+| Étape | Journal | Heures (UTC) | Code |
+|---|---|---|---|
+| `reprise` | [`u24-releve-reprise.log`](u24-releve-reprise.log) | 21:11:43Z à 21:13:36Z | 0 (22 cas, 0 écart) |
+| `lecture` (passage 2) | [`u24-releve-lecture.log`](u24-releve-lecture.log) | 21:13:41Z à 21:13:47Z | 0 |
+
+Le premier passage de `lecture` est renommé [`u24-releve-lecture-passage1.log`](u24-releve-lecture-passage1.log).
+
+**Les 5xx étaient passagers.** Les huit fichiers de la reprise sont servis en 200, sans arrêt, en 8 requêtes, toutes vers `snapshot.ubuntu.com`, soit **16 en cumul** sur les 24 accordées.
+
+Les deux corps 5xx du relevé sont gardés dans le cache, sous `Packages.xz.corps-releve`. Ils restent hors de git.
+
+| N° | Résultat après la reprise |
+|---|---|
+| UR1 | **Tenue** : l'`InRelease` de `noble-updates` est servi (200). |
+| UR2 | **Tenue** : U4, U5b et U6 se jugent comme prévu, et U8 est établie. |
+| UR3 | **Tenue** : 8 requêtes pour la reprise, 16 en cumul, un seul hôte. |
+| U4 | **Tenue** : `Date` du 09/12/2026 à 20:49:23Z, sha256 `8f496e64…`, différent de celui du 05/11. |
+| U5b | **Tenue** : l'`InRelease` de `noble-backports` est servi et signé (`Date` du 09/12/2026 à 19:32:39Z). |
+| U6 | **Tenue** pour les huit index : sha256 et tailles égaux à leurs `InRelease`. |
+| U7 | **Tenue sur les quatre poches**. Le décompte de `noble-updates` et de `noble-backports` est fait à part, le 10/12 à 21:14:12Z, sans réseau, par `grep -c '^Valid-Until:'` sur les `InRelease` du cache : 0 dans chacun des quatre. L'étape `reprise` ne fait pas ce décompte. |
+| U8 | **Tenue**, **ligne 2** du critère. `universe` de `noble-updates` et de `noble-security` porte `golang-1.23-go` 1.23.1, `golang-1.24-go` 1.24.13, `golang-1.25-go` 1.25.14 et `golang-1.26-go` **1.26.8**. Aucune n'atteint 1.26.11, et aucune n'est établie exempte de `GO-2026-6859` dans le dépôt. `golang-go` dépend toujours de 1.22. noble n'offre donc pas de plan de sortie à Go amont sans nouvelle mesure. |
+| U11 | **Tenue sur les quatre poches** : mmdebstrap **1.4.3-6** seulement (`noble/universe`). sbuild et libsbuild-perl sont en 0.85.7 (`noble`), 0.85.10ubuntu0.3 (`-updates`) et 0.88.3ubuntu2~bpo24.04.1 (`-backports`). uidmap et iproute2 ont aussi leur version de `-updates`. |
+| U12 | Relevé : apt 2.8.4ubuntu0.1 et dpkg 1.22.6ubuntu6.6 dans `-updates` et `-security`. |
+| U13 | **Tenue sur les quatre poches** : les 13 mêmes noms sont absents. |
+
+**Ce qui est établi pour le dessin** :
+- **nodejs** n'existe qu'en 18.19.1, dans `noble/universe`, sans mise à jour dans les trois autres poches. Le filtre `pool/main|pool/updates/main` de `prefetch-deb` devra s'ouvrir à `universe`.
+- **mmdebstrap** n'existe qu'en 1.4.3 dans noble, sur toutes les poches, contre 1.5.7 dans la VM de rejeu. Sous A, l'égalité de couche reste un point ouvert, avec deux versions amont différentes.
+- **Go** : on garde Go amont, comme pour bookworm.
+- **Index de l'image** : `168a88cc…`, à épingler sous l'accord de tirage.
+
 ## Relectures
 
 - Le conseiller a relu l'orientation avant l'écriture, puis le texte après `fac6f916`, puis le script après `b9a2e4e1` (les retouches de `1c42e3c1` n'ont pas été relues), puis les résultats après `f010be0a` (corrections d'U5, U5b, U11, U13 et de la poche de sécurité, non relues), puis l'étape `reprise` après `de94ba5c` (les retouches de `fbe2b6c6`, arrêt sur 000 et mise de côté des corps, ne sont pas relues).

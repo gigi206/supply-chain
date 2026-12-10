@@ -1,23 +1,35 @@
-# u24-releve.sh lecture, 2026-12-10T21:04:06Z, 1c42e3c1, script 6c3d96aae1e57734
-## index lus : noble/main noble/universe
+# u24-releve.sh lecture, 2026-12-10T21:13:41Z, b7593bb3, script 66f28e5d03e63cbb
+## index lus : noble/main noble/universe noble-updates/main noble-updates/universe noble-security/main noble-security/universe noble-backports/main noble-backports/universe
 ## Go (U8)
   noble/main	golang-1.22-go	1.22.2-2	golang-1.22-src (>= 1.22.2-2)
   noble/main	golang-go	2:1.22~2build1	golang-1.22-go, golang-src (>= 2:1.22~2build1)
   noble/universe	golang-1.21-go	1.21.9-1	golang-1.21-src (>= 1.21.9-1)
+  noble-updates/main	golang-1.22-go	1.22.2-2ubuntu0.5	golang-1.22-src (>= 1.22.2-2ubuntu0.5)
+  noble-updates/universe	golang-1.21-go	1.21.9-1ubuntu0.1	golang-1.21-src (>= 1.21.9-1ubuntu0.1)
+  noble-updates/universe	golang-1.23-go	1.23.1-1~24.04.1	golang-1.23-src (>= 1.23.1-1~24.04.1)
+  noble-updates/universe	golang-1.24-go	1.24.13-2~24.04.1	golang-1.24-src (>= 1.24.13-2~24.04.1)
+  noble-updates/universe	golang-1.25-go	1.25.14-1~ubuntu0.24.04.1	golang-1.25-src (>= 1.25.14-1~ubuntu0.24.04.1)
+  noble-updates/universe	golang-1.26-go	1.26.8-1~ubuntu0.24.04.2	golang-1.26-src (>= 1.26.8-1~ubuntu0.24.04.2)
+  noble-security/main	golang-1.22-go	1.22.2-2ubuntu0.5	golang-1.22-src (>= 1.22.2-2ubuntu0.5)
+  noble-security/universe	golang-1.21-go	1.21.9-1ubuntu0.1	golang-1.21-src (>= 1.21.9-1ubuntu0.1)
+  noble-security/universe	golang-1.23-go	1.23.1-1~24.04.1	golang-1.23-src (>= 1.23.1-1~24.04.1)
+  noble-security/universe	golang-1.24-go	1.24.13-2~24.04.1	golang-1.24-src (>= 1.24.13-2~24.04.1)
+  noble-security/universe	golang-1.25-go	1.25.14-1~ubuntu0.24.04.1	golang-1.25-src (>= 1.25.14-1~ubuntu0.24.04.1)
+  noble-security/universe	golang-1.26-go	1.26.8-1~ubuntu0.24.04.2	golang-1.26-src (>= 1.26.8-1~ubuntu0.24.04.2)
 golang-go dépend de : noble/main:golang-1.22-go
-versions amont de golang-X.Y-go lues : 1.21.9 1.22.2
-CRITÈRE : ligne 1 du tableau (poches lues : noble)
-VERDICT U8 : non établie (poches lues : noble ; ligne 1 sur celles-ci)
+versions amont de golang-X.Y-go lues : 1.21.9 1.22.2 1.23.1 1.24.13 1.25.14 1.26.8
+CRITÈRE : ligne 2 du tableau (poches lues : noble noble-backports noble-security noble-updates)
+VERDICT U8 : tenue
 ## outils et paquets du chroot (poche/composant : version)
   nodejs : noble/universe 18.19.1+dfsg-6ubuntu5
   debhelper : noble/main 13.14.1ubuntu5
-  apt : noble/main 2.7.14build2
-  dpkg : noble/main 1.22.6ubuntu6
+  apt : noble/main 2.7.14build2;noble-updates/main 2.8.4ubuntu0.1;noble-security/main 2.8.4ubuntu0.1
+  dpkg : noble/main 1.22.6ubuntu6;noble-updates/main 1.22.6ubuntu6.6;noble-security/main 1.22.6ubuntu6.6
   mmdebstrap : noble/universe 1.4.3-6
-  sbuild : noble/main 0.85.7
-  libsbuild-perl : noble/main 0.85.7
-  uidmap : noble/main 1:4.13+dfsg1-4ubuntu3
-  iproute2 : noble/main 6.1.0-1ubuntu6
+  sbuild : noble/main 0.85.7;noble-updates/main 0.85.10ubuntu0.3;noble-backports/main 0.88.3ubuntu2~bpo24.04.1
+  libsbuild-perl : noble/main 0.85.7;noble-updates/main 0.85.10ubuntu0.3;noble-backports/main 0.88.3ubuntu2~bpo24.04.1
+  uidmap : noble/main 1:4.13+dfsg1-4ubuntu3;noble-updates/main 1:4.13+dfsg1-4ubuntu3.2
+  iproute2 : noble/main 6.1.0-1ubuntu6;noble-updates/main 6.1.0-1ubuntu6.4
 VERDICT U9 : tenue
 VERDICT U10 : tenue
 mmdebstrap amont le plus haut : 1.4.3 (VM de rejeu : 1.5.7, relevé sans critère)
@@ -42,5 +54,5 @@ VERDICT U13 : tenue
 ## image (rappel de l'étape image)
   index proposé : sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 ; amd64 (digest, created, revision) : sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486 2026-11-20T00:00:00Z 0816ddea57d8625393c41dbcb72a88bd8531c752
   fichier verbeux de crane vidé
-## bilan : 0 cas, 0 écart(s) ; début 2026-12-10T21:04:06Z, fin 2026-12-10T21:04:10Z
+## bilan : 0 cas, 0 écart(s) ; début 2026-12-10T21:13:41Z, fin 2026-12-10T21:13:47Z
 # code 0
