@@ -570,6 +570,34 @@ Fait sous l'accord « Lancer l'envoi 3 (Reco.) » (17:25:11Z), une fois `sc-stoc
 
 **Laissé dans la VM** : `~/d12rv/r3`, `r4`, `r5` et `/var/tmp/d12rv-r4`. La VM reste démarrée.
 
+## Envoi 4 : `rebuild` lien coupé (prédictions écrites à sec le 10/12/2026)
+
+C'est la seule reconstruction comptée pour la VSA. Le script est `rejeu-d12.sh rebuild`, commité en `d55c2fc3`. Son empreinte, `337b46ff`, est celle qu'affiche l'en-tête de [`d12-rv-repetition.log`](d12-rv-repetition.log) : il n'a pas changé depuis la répétition. `rejeu-d12/rebuild_deb.sh` (`a5aae704`, commité en `7c1d3053`) est transporté tel quel, avec l'attente de 20 s et le refus de porteuse que la répétition retirait. Modèle : [`e9-rebuild.log`](../../07d-deb-go126/resultats/e9-rebuild.log) de la 07d.
+
+**Ce que fait l'envoi**, dans l'ordre :
+1. Par ssh (compte `replay`), lecture de `finishedOn` dans `~/d12rv/r3/verifie.txt`, puis refus s'il s'est écoulé moins de 24 h.
+2. `sudo rm -rf --one-file-system` de `/home/replay/d12rv/r4` et de `/var/tmp/d12rv-r4`, puis copie de `rebuild_deb.sh` par scp. L'arbre de la répétition est donc remplacé ; ses résultats sont déjà archivés dans `d12-rv-repetition.log`.
+3. Sur l'hôte : `virsh domiflist`, `domifstat`, `domif-getlink` et `domif-setlink … down` puis `up` sur l'interface de `sc-replay` du réseau `supply-chain-replay`. Un `trap` remet le lien en place si le script s'arrête.
+4. Dans la VM : `sudo systemd-run --uid=replay` lance `rebuild_deb.sh` (unité `d12rv-rebuild`), puis l'hôte coupe le lien. Attente de 1 200 s lien coupé, lien rétabli, relecture de `resultat.txt` et de la fin de `rebuild.log`.
+
+Aucune requête vers Zot, Forgejo ou un hôte externe, aucune commande `kubectl`, rien n'est signé. Le journal est `resultats/d12-rv-rebuild.log`. Le tout dure plus de 20 min : lancement en arrière-plan.
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| RV-25 | Délai tenu : plus de 24 h depuis `finishedOn` (2026-12-08T09:57:06Z) | haute |
+| RV-26 | `rebuild_deb.sh` transporté, empreintes locale et dans la VM égales | haute |
+| RV-27 | Interface trouvée sur `supply-chain-replay`, lien relu `down` juste après la coupure | haute (07d) |
+| RV-28 | Dans la VM : porteuse à 0 sur toutes les interfaces autres que `lo`, aucun refus ; `sortie_invite_debut` égal à `sortie_invite_fin` | haute (07d) |
+| RV-29 | Mêmes valeurs qu'à la répétition : 5 entrées OK (`bde403c3`, `588617b8`, `2ba7f426`, `50dc73f7`, `5ab82372`), chroot `a63a4833`, verrou de 167 paquets, `vendor` go1.26.10 à 17 fichiers, sbuild en code 0 avec 0 ligne apt en http(s), deb `a572a077` (2 049 112 octets), **manifeste reconstruit `ca044da7` = sujet**, `verdict=PASSED` | haute (répétition identique au geste près ; la reproductibilité au bit près est déjà mesurée deux fois, en D2 et en répétition) |
+| RV-30 | Sur l'hôte : `tx_bytes` et `tx_packets` de l'interface inchangés pendant la coupure (OK). `rx` peut monter, comme à la 07d (trafic de l'hôte vers la VM) | haute |
+| RV-31 | `fin` de `resultat.txt` antérieure au rétablissement. La répétition a duré 70 s ; ajouter 20 s d'attente laisse une marge de plus de 18 min | haute |
+| RV-32 | ssh revenu après le rétablissement, bilan « PASSED, lien coupé, fini avant le rétablissement », code 0 | haute |
+| RV-33 | Effets laissés : `~/d12rv/r4` et `/var/tmp/d12rv-r4` réécrits dans la VM, lien remis `up`, journal dans `resultats/`. Rien d'autre sur l'hôte | haute |
+
+**Si RV-28 échoue** (porteuse non nulle), `rebuild_deb.sh` refuse avant toute construction, et le lien est rétabli. **Si RV-29 échoue** sur le manifeste, l'arbre `/var/tmp/d12rv-r4` est gardé pour un diagnostic, et la suite revient au propriétaire. **Si RV-30 ou RV-31 échoue**, le script finit en code 1 ; aucune VSA ne peut s'appuyer sur ce passage.
+
+Non relu avant l'envoi, par la règle des actions sur les VM : l'état actuel de `sc-replay` et de son lien. Le script le lit lui-même (`domiflist`, `domifstat`, ssh).
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
