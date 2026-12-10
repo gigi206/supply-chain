@@ -1,0 +1,17 @@
+début 2026-12-10T19:10:09Z ; pnpm 95bf6454f13c4189
+PB-H1 : code 0 ; fin : Run "pnpm approve" to review the packages awaiting approval. Done in 16.4s using pnpm v12.26.0 
+  v11/ : files(d) index.db(f) projects(d) 
+  en-tête : b'SQLite format 3\x00' ; octets 18-19 : 2 2 ; page 4096 ; encodage 1 ; version de schéma 4
+  schéma : table package_index : CREATE TABLE package_index ( key TEXT PRIMARY KEY, data BLOB NOT NULL ) WITHOUT ROWID
+  schéma : table package_index_alias : CREATE TABLE package_index_alias ( key TEXT PRIMARY KEY, target TEXT NOT NULL ) WITHOUT ROWID
+  journal_mode lu : delete
+PB-H2 : lignes 522 ; SRI autre 522 ; avec une suite hexa de 64 0 ; avec « license » 114 ; avec « tarIntegrity » 522 ; exemples : [('sha512-++0HQvasdo20JytyDpFvQtNrEsAgNG2CY1CLMwGXfFTKGBGQT3bOe', [b'sha512-Vdy0Sb7ui/QnoGnLqDnI1fg']), ('sha512-++gUqRDEvcnN6Zhqrr+y/CkVEHhlrR96vZn3nZZPYzMcBUyBtTKzB', [b'sha512-tw1TgudTtgWugZBwpP0PO8B']), ('sha512-+5suHwRiKGmhwyUaNT8a5QbrBvLFh2DbO910TEmGRH1aSxwrCezod', [b'sha512-yufMY/bJGykeGPP9teHQT6I'])]
+  L-w avant : v11/ : files(d) index.db(f)  ; fichiers sous v11/files : 10521
+PB-H3a : code 0 ; Packages: +396 ; index.db inchangé : oui ; v11/ : files(d) index.db(f)  ; fichiers sous v11/files : 10521 ; fin : Run "pnpm approve" to review the packages awaiting approval. Done in 141ms using pnpm v12.26.0 
+PB-H3b : code 0 ; Packages: +396 ; index.db inchangé : oui ; v11/ : files(d) index.db(f)  ; fichiers sous v11/files : 10521 ; fin : Run "pnpm approve" to review the packages awaiting approval. Done in 133ms using pnpm v12.26.0 
+PB-H4 : code 0 ; Packages: +396 ; index.db inchangé : oui ; v11/ : files(d) index.db(f)  ; fichiers sous v11/files : 10521 ; fin : Run "pnpm approve" to review the packages awaiting approval. Done in 185ms using pnpm v12.26.0 
+écrit depuis 2026-12-10T19:10:09Z sous les dossiers de pnpm de l'hôte : 0
+fin 2026-12-10T19:10:29Z
+--- relevés après coup sur la copie de l'index (lu/index.db, immutable=1), 2026-12-10T19:10:44Z
+SRI par ligne 1 522 ; avec « "license" » au manifeste (clé msgpack a7 license) 103 ; avec « package.json » 522 ; clé de l'index présente dans data 0
+alias : 522

@@ -691,3 +691,25 @@ Python ne lit l'`index.db` que sur une copie, ouverte `immutable=1` (aucun `-shm
 
 Selon PB-H3 : si pnpm laisse un fichier dans un magasin inscriptible, `closure fetch` livrera le magasin en lecture seule
 (dossiers et fichiers), ou la règle des fichiers non listés sera revue ; choix écrit avant le code.
+
+## Phase 5 (2026-12-10T19:10:09Z à 19:10:29Z, `banc/pnpm_binaire5.sh` sur `08af2e2b`, journal `resultats/pnpm-binaire-7.txt`)
+
+| Mesure | Prédiction | Mesuré |
+|---|---|---|
+| PB-H1 | `files`, `index.db`, `projects`, ni `-wal` ni `-shm` ; octets 18-19 N ; deux tables `WITHOUT ROWID` | **tenue** : `files`, `index.db`, `projects` seuls ; octets 18-19 = **2 et 2 (WAL)**, page 4096, UTF-8 ; `package_index (key TEXT PRIMARY KEY, data BLOB)` et `package_index_alias (key TEXT PRIMARY KEY, target TEXT)`, toutes deux `WITHOUT ROWID` (522 lignes chacune) |
+| PB-H2 | seule chaîne SRI = `integrity` de la clé ; aucune suite hexadécimale de 64 ; `license` N | **fausse sur le premier point** : chaque ligne porte **une** chaîne SRI sha512, **jamais** l'`integrity` de la clé (0 sur 522) : `tarIntegrity` est une autre empreinte (N sur ce qu'elle couvre) ; **tenue** : aucune suite de 64 (pas de SHA-256 de l'archive) ; `license` dans 114 lignes, dont 103 comme clé de manifeste ; `package.json` nommé dans les 522 |
+| PB-H3 | code 0 deux fois ; `-wal`, `-shm`, `projects` N ; `index.db` inchangé | code 0 deux fois (+396) ; **rien de neuf** dans `v11/` (ni `-wal`, ni `-shm`, ni `projects`) ; `index.db` inchangé ; 10 521 fichiers avant et après |
+| PB-H4 | code 0, rien de neuf | **tenue** |
+
+Écrit sous les dossiers de pnpm de l'hôte : 0.
+
+### Ce que la phase 5 change
+
+- **Mode de journal** : l'`index.db` livré est en WAL (en-tête 2 et 2), mais pnpm ne laisse aucun fichier voisin, ni au
+  téléchargement ni aux constructions, magasin inscriptible ou non. La règle « fichier non listé : refus » de `closure env`
+  tient sans livrer le magasin en lecture seule ; le lecteur admet les versions 1 et 2 et refuse un voisin `-wal`, `-shm` ou
+  `-journal` (un `-wal` non vide changerait le contenu lu par SQLite).
+- **SHA-256** : absent de l'index (aucune suite de 64) ; il n'existe plus nulle part une fois l'archive jetée.
+- **Licences** : le manifeste de l'index ne porte une licence que pour 103 paquets sur 522. Les retrouver toutes demanderait de
+  décoder la liste des fichiers de chaque ligne (msgpack à enregistrements) pour trouver l'empreinte de `package.json`, puis
+  de lire ce fichier dans le magasin.
