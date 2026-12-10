@@ -808,3 +808,7 @@ MT-fetch-0 a montré que pnpm prend `SSL_CERT_FILE` comme seules racines (code 0
 **PB-T1** : Hermeto 0.64.0, `fetch-deps pnpm` sur pnpm-ni (`depot`), réseau ouvert, sans mandataire, `SSL_CERT_FILE` sur la seule
 autorité d'un banc (`ac_banc.sh`). Prédiction : échec TLS (faible ; N). Un échec ferait de la limite une parité avec l'outil
 remplacé ; un code 0, un écart.
+
+**PB-T1 mesuré** (2026-12-10T20:56:20Z à 20:56:32Z) : **fausse**. Hermeto 0.64.0 rend le code 0 et écrit `bom.json` (522 fichiers
+sous `deps/`) avec `SSL_CERT_FILE` sur la seule autorité du banc, contre le vrai registre : la limite de pnpm est un **écart avec
+Hermeto** (cause de son code 0 : N). Dossier effacé.
