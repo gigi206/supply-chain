@@ -583,7 +583,7 @@ du mandataire ; 810 (yarn) et 482 (npm) demandes refusées avec un mot de passe 
 
 Chapitre validé par le propriétaire (« Je valide », relevé 2026-12-08T11:27:50Z). Statut inchangé : **Proposé**.
 
-## Additif du 2026-12-08 : chapitre cargo par le vrai cargo (à valider)
+## Additif du 2026-12-08 : chapitre cargo par le vrai cargo
 
 *Chapitre cargo (cadrage `poc/benchmarks/remplacant-go/cadrage-cargo-binaire.md`, verdicts `verdicts-cargo-binaire.md`,
 rejeu 34)*. Décisions du propriétaire :
@@ -599,4 +599,6 @@ rejeu 34)*. Décisions du propriétaire :
 **Effet** : le vrai cargo télécharge, closure contrôle chaque `.crate` de son cache contre `Cargo.lock` ; cale rustup ou mise
 refusée ; parents à `.cargo/config*` ou à `[workspace]` refusés ; rustc non lancé. Prix nommés : un mandataire cargo à
 identifiants doit déclarer `auth-required` (Nexus : `requireAuthentication`), comme pour Hermeto (mesuré), et un dépôt sert
-cargo avec identifiants ou sans ; `~/.cargo/config.toml` fait refuser. Statut inchangé : **Proposé**.
+cargo avec identifiants ou sans ; `~/.cargo/config.toml` fait refuser.
+
+Chapitre validé par le propriétaire (« Je valide », relevé 2026-12-10T15:49:34Z). Statut inchangé : **Proposé**.

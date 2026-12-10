@@ -157,4 +157,14 @@ binaire `0d5ca1e4…` = celui du rejeu 34), prédictions commitées avant le scr
 
 ## Validation
 
-À poser au propriétaire, avec les prix ci-dessus.
+**Validé** : « Je valide », relevé `date -u` juste après la réponse : 2026-12-10T15:49:34Z. Points dits avec la question :
+- `auth-required` requis pour un mandataire cargo à identifiants (Nexus : `requireAuthentication`), même limite mesurée chez
+  Hermeto ; revers : un dépôt sert cargo avec identifiants ou sans ;
+- refus d'un parent à `.cargo/config*` (dont `~/.cargo/config.toml`) ou à `[workspace]` ; `.cargo/` du projet ignoré ;
+- cale rustup par défaut : `CLOSURE_CARGO` ou `PATH` vers la chaîne ;
+- `index.crates.io` joint en direct sans mandataire ;
+- mot de passe faux : une demande refusée avec la porte (91 sans elle, puis compte limité) ; une seule qui ne limite jamais : N ;
+- refus de la porte mesurés au banc seulement ; seul cargo 1.99.1 mesuré.
+
+Seconde question, « Le dépôt cargo de ton Nexus a-t-il `cargo.requireAuthentication` activé ? » : « Je ne sais pas ». La
+limite reste nommée (N) jusqu'à ce que le propriétaire le relève.

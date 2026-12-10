@@ -260,13 +260,13 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
 - **Suite** : le chapitre suivant de [cadrage-binaires-origine.md](cadrage-binaires-origine.md) (pnpm, cargo, pip, bundler…),
   au choix du propriétaire.
 
-## cargo par le vrai cargo (2026-12-08, à valider)
+## cargo par le vrai cargo (2026-12-08, validé : « Je valide », 2026-12-10T15:49:34Z)
 
 - **Décisions** : « cargo (Reco.) » (11:32:15Z) ; D-C1 « cargo vendor (Reco.) » et D-C4 « Mesurer le vrai Nexus (Reco.) »
   (12:41:38Z) ; D-C2 « Clones de closure (Reco.) » et D-C3 « Remettre la forme (Reco.) » (12:45:27Z) ; « Vrai cargo + porte »
   (13:16:38Z). Détail : [cadrage-cargo-binaire.md](cadrage-cargo-binaire.md) et
   [verdicts-cargo-binaire.md](verdicts-cargo-binaire.md), rejeu 34 (`b435f388`).
-- **Proposé en vigueur** :
+- **En vigueur** :
   - le vrai cargo 1.99.1 télécharge les crates de registre d'un paquet `cargo` (`cargo vendor --locked --versioned-dirs
     --respect-source-config`, dossier jeté), dans `closure fetch` comme dans la façade ; closure relit les `.crate` d'origine du
     cache de cargo, contrôle chacun contre `Cargo.lock` et les écrit à plat comme avant (`deps/cargo`), tout ou rien par paquet ;
@@ -283,5 +283,5 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   pour un mandataire à identifiants, comme pour Hermeto, et un dépôt sert cargo avec identifiants ou sans ; compte limité un
   temps par le Nexus après un mot de passe faux sans porte ; refus de `~/.cargo/config.toml` ; `.cargo/` du projet ignoré ;
   `index.crates.io` joint en direct sans mandataire ; écarts avec Hermeto).
-- **Restes nommés** : sous-modules git (N) ; `requireAuthentication` du Nexus du propriétaire (N) ; chapitres « vrai
+- **Restes nommés** : sous-modules git (N) ; `requireAuthentication` du Nexus du propriétaire (N, « Je ne sais pas ») ; chapitres « vrai
   binaire » de pip, pnpm et bundler.
