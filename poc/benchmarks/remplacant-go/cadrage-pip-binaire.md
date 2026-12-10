@@ -250,3 +250,110 @@ pip, que le `Requires-Python` de cryptography (`!=3.9.0,!=3.9.1,>=3.9`) exclut. 
   - 318 `.pyc` effacés ;
   - 47 dossiers `__pycache__` devenus vides retirés ;
   - les 49 autres entrées de la liste sont des dossiers qui existaient déjà (date changée seulement), laissés.
+
+## 5. Phase 3 : index, mandataire et identifiants (prédictions écrites avant les scripts ; relevé `date -u` : 2026-12-10T21:56:47Z)
+
+Plan relu par le conseiller avant écriture. Aucun code de closure n'est écrit avant la fin de cette phase.
+
+### Lectures préalables (code de pip 26.0.1, non mesurées)
+
+- **`--only-binary` ne filtre que l'index** : `format_control` n'est lu que par le chercheur de l'index
+  (`index/package_finder.py`, `cli/req_command.py`:436, `req/req_file.py`:444) et par `build_env.py`. Une référence directe
+  (`nom @ URL`) n'y passe pas. Un sdist en référence directe serait donc préparé, donc exécuté, même sous
+  `--only-binary=:all:`.
+- **Variables coupées, options requises** : `--isolated` coupe les `PIP_*` (PI-7e). La vérification de version, l'invite et
+  keyring se règlent donc en options :
+  - `--disable-pip-version-check`. La vérification est sautée d'elle-même sous `--no-index` (`cli/index_command.py`:181) et
+    pour un Python « externally managed » (`self_outdated_check.py`, `check_externally_managed`). Le Python de Debian l'est
+    (`/usr/lib/python3.14/EXTERNALLY-MANAGED`), celui de mise non. Sinon, elle demande `pip` à l'index configuré ;
+  - `--no-input`, qui coupe l'invite ;
+  - `--keyring-provider disabled`.
+- **keyring** (`network/auth.py`:166-227, 482-507) :
+  - `auto` essaie d'importer `keyring` (absent du Python de mise), puis cherche un exécutable `keyring` dans le `PATH` ;
+  - **`/usr/bin/keyring` existe sur l'hôte** ;
+  - keyring n'est consulté qu'après un 401, et seulement si l'invite est permise (`use_keyring`, l. 262) et qu'un nom
+    d'utilisateur est connu (`get_auth_info`, l. 120-127) ;
+  - le banc ne lancera jamais le keyring de l'hôte : le témoin utilise un exécutable canari.
+- **Identifiants** (`_get_new_credentials`, l. 339-390) : dans l'ordre, ceux de l'URL, ceux de l'URL d'index, puis le fichier
+  netrc (`get_netrc_auth` de requests, appelé par pip lui-même, donc **non coupé par `--isolated`**). Ce fichier est donné par
+  `NETRC`, ou à défaut `~/.netrc`.
+- **Fichier de configuration** : `PIP_CONFIG_FILE=<fichier>` est lu même sous `--isolated`, mais rouvre alors les fichiers
+  global et site (`configuration.py`:354, 365). Seul `/dev/null` les coupe tous. Ce n'est donc pas une voie pour les
+  identifiants.
+- **Options venues du verrou** : un fichier `-r` peut porter `--index-url`, `--extra-index-url`, `--find-links`, `-c` ou
+  `-r`. closure écrira son propre verrou par invocation et ne passera jamais le fichier de l'utilisateur à pip (comme le banc
+  de la phase 2).
+- **TLS** : requests garde `trust_env` (seul `--proxy` le coupe, `cli/index_command.py`:132). `env -i` ne laisse aucune
+  variable de mandataire. La prise de `SSL_CERT_FILE` comme seules racines est à mesurer (pendant du chapitre pnpm).
+- **Mandataire de banc** : les captures pypi du vrai Nexus ont les 26 index (JSON, liens relatifs `../../packages/…`, roues
+  comprises : 2044 roues sur 2124 fichiers pour `cffi`) et les 26 sdists, **aucune roue**.
+
+### Dispositif commun
+
+- Python 3.13.12 de mise, pip 26.0.1 ; `env -i`, `HOME` et `TMPDIR` neufs par cas, `PIP_CONFIG_FILE=/dev/null` ;
+  `PATH` réduit au dossier de l'interpréteur ; stdin sur `/dev/null` ; `strace -f -e trace=execve`.
+- Commande : `-I -B -m pip --isolated download --no-deps --require-hashes --only-binary=:all: --no-cache-dir
+  --disable-pip-version-check --no-input --keyring-provider disabled --retries 0 --timeout 30 -d <sortie> -r <verrou>`, sauf
+  dans les témoins, qui retirent chacun une seule option.
+- Le verrou est écrit par le banc : une exigence par invocation, jamais le fichier de l'utilisateur.
+- **Variante a** : exigence réelle et étiquettes forcées (`--index-url …`). **Variante b** : référence directe à l'URL du
+  fichier, la seule empreinte de la roue, `--no-index`.
+- `--ignore-requires-python` dans les cas du corpus (l'issue de PI-13 dira si closure le garde).
+
+### Phase 3a, hors ligne (`unshare -rn`) : `banc/pip_binaire3.py`
+
+**Copie du mandataire** :
+- les captures pypi du vrai Nexus, contrôlées par leurs lignes de `banc/nexus-captures.sha256` (104 lignes) ;
+- plus les 330 roues de `nous-roues/deps/pip`, posées aux chemins que donnent les index capturés, chaque empreinte égale à
+  celle de l'index ;
+- servie par `mandataire_banc.py` en mode « copie », TLS de `ac_banc.sh`, `--exige-auth` aux canaris justes
+  (`canari-login-7f3a`, `canari-mdp-91bd`) ;
+- identifiants donnés à pip par un fichier netrc 0600 hors du `HOME` (`NETRC=…`), `SSL_CERT_FILE` sur l'autorité du banc ;
+- c'est une copie **construite**, pas une capture : elle ne dit rien de la forme des réponses du vrai Nexus pour les roues
+  (recapture après le code, comme pour cargo).
+
+| Id | Cas | Prédiction |
+|---|---|---|
+| PI-12 | sdist `canari-backend` en référence directe (`file://`), `--only-binary=:all:` | canari **écrit** ; code 0 ; sdist écrit. closure devra donc ne donner à pip que des `.whl`, avec un témoin |
+| PI-13a | roue canari `py3-none-any`, `Requires-Python: <3.13`, index local, `--python-version 3.13` | code ≠ 0, « requires a different Python » ; sortie vide |
+| PI-13b | idem, `--ignore-requires-python` | code 0, roue écrite |
+| PI-13c | idem, `--python-version 3.12`, sans l'option | code 0, roue écrite |
+| PI-14a | variante a, 330 roues, mandataire | **330 sur 330** justes (cryptography cp39 compris, par `--ignore-requires-python`). Journal : une demande d'index et une de fichier par invocation (330 + 330), toutes « juste » ; 0 « sans », 0 « fausse », 0 autre chemin |
+| PI-14b | variante b, 330 roues, URL du mandataire | **330 sur 330** justes. Journal : 330 demandes de fichier, 0 d'index, toutes « juste » (netrc lu par hôte) |
+| PI-14c | durées | médiane ≤ 1,0 s (a) et ≤ 0,6 s (b) ; au plus 6 min par variante |
+| PI-14d | programmes et écritures | python3.13 seul ; 0 fichier sous les `HOME` ; 0 entrée modifiée sous le dossier de Python de mise |
+| PI-15a | témoin : variante a, une roue, **sans** `--disable-pip-version-check` | code 0, roue écrite ; **une demande de plus**, `/repository/pypi-proxy/simple/pip/`, 404 |
+| PI-15b | variante b, une roue, sans l'option | aucune demande de plus (`--no-index`) |
+| PI-16a | témoin keyring : exécutable `keyring` canari dans un dossier ajouté au `PATH` ; variante a, une roue, URL d'index avec le seul nom (`https://canari-login-7f3a@…`), sans netrc, **sans** `--no-input` ni `--keyring-provider` | canari keyring **écrit** (après le 401) ; code ≠ 0 (401) ; pas d'invite lue |
+| PI-16b | idem, avec `--no-input` | canari absent ; code ≠ 0 |
+| PI-16c | idem, avec `--keyring-provider disabled`, sans `--no-input` | canari absent ; code ≠ 0 |
+| PI-17a | écho (pendant de CR-1) : variante a, une roue, `-v`, netrc au mot de passe **faux** | code ≠ 0 ; journal « fausse » ; 0 occurrence dans la sortie de pip : `Basic `, login, mot de passe juste, mot de passe faux, base64 justes et faux, et leurs 4 premiers caractères |
+| PI-17b | idem, identifiants faux dans l'URL d'index, écrite dans le verrou (0600) | code ≠ 0 ; mot de passe faux : 0 occurrence ; **login : au moins 1** (« Looking in indexes » masque le seul mot de passe) |
+| PI-17c | variante b, `-v`, netrc faux | comme PI-17a |
+| PI-18a | TLS : variante b, une roue, **sans** `SSL_CERT_FILE` | code ≠ 0, erreur de certificat ; 0 demande au journal |
+| PI-18b | idem, `--cert <autorité du banc>` au lieu de `SSL_CERT_FILE` | code 0 (N, faible) |
+| PI-19 | pip 25.1.1 de Debian (Python 3.14.4), variante b, la plus petite roue de chaque exigence (26), `PATH` réduit à un dossier neuf qui ne contient qu'un lien `python3` | 26 sur 26 justes ; python3.14 seul lancé (ni `lsb_release` ni `uname`, ni `keyring`) |
+
+### Phase 3b, réseau ouvert, PyPI, échantillon : `banc/pip_binaire3b.py`
+
+Pour ne pas tirer quatre fois les 626 Mo des roues, PyPI n'est mesuré que sur 26 roues : la plus petite de chaque exigence.
+Les URL de la variante b viennent de `nous-roues/fermeture.json` (330 URL `files.pythonhosted.org`). Pas de `NETRC` ni de
+`SSL_CERT_FILE`, sauf en PI-20d.
+
+| Id | Cas | Prédiction |
+|---|---|---|
+| PI-20a | variante a, `--index-url https://pypi.org/simple/` | 26 sur 26, empreintes égales à `nous-roues` |
+| PI-20b | variante b, URL `files.pythonhosted.org`, `--no-index` | 26 sur 26 |
+| PI-20c | noms demandés au DNS (`pnpm_dns.py` sur une trace `sendto`/`sendmmsg`) | a : `pypi.org` et `files.pythonhosted.org` ; b : `files.pythonhosted.org` seul |
+| PI-20d | variante b, une roue, `SSL_CERT_FILE` sur la seule autorité du banc | code ≠ 0, erreur de certificat (comme pnpm, PT16 ; N) |
+| PI-20e | durées | b plus rapide que a par invocation (N sur l'écart) |
+| PI-20f | programmes et écritures | python3.13 seul ; 0 fichier sous les `HOME` ; 0 sous le dossier de Python de mise |
+
+### Hors mesure de pip (routage dans closure, prédit pour la conception)
+
+- **`pip-git`** : l'exigence git ne va jamais à pip (comme un sdist, PI-D1). Elle reste au client git de closure. La roue
+  `flit_core` de `requirements-build.txt` va à pip sous l'issue (a), si la demande admet les roues (N : à lire dans la demande
+  du cas à la conception).
+- **Image de prefetch (Q7)** : elle devra porter un Python et son pip. N, à la conception.
+- **Choix entre a et b** : il revient à décider qui lit l'index, pip (a) ou closure (b, comme aujourd'hui). C'est au
+  propriétaire, coûts mesurés à l'appui, sans recommandation avant les mesures.
