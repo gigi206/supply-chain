@@ -1,0 +1,65 @@
+# d12-rv-domaine.sh releve, 2026-12-10T16:14:25Z, HEAD fecbfe33, script 0698425b70d3d65c
+attendus (pipeline signée) : main http://snapshot.debian.org/archive/debian/20261105T000000Z 77737fa4 ; sécurité http://snapshot.debian.org/archive/debian-security/20261207T000000Z ae07932d
+## V1 système
+sc-replay ; Debian GNU/Linux 13 (trixie) ; 6.12.118+deb13-amd64 ; 4 vCPU ; 5931 Mi ; compte replay (1000)
+## V2 restes de la 06 et de la 07d (lus, non touchés)
+/home/replay/s6b/trixie-amd64.tar : 451786240 octets, 2026-11-12 10:25:56.104942636 +0000
+/home/replay/s6b/trixie-amd64-go.tar : 696913920 octets, 2026-11-30 21:52:44.244926555 +0000
+contenu de /home/replay/s6b : detail.txt installes.txt mm-chroot.log mm-temoin.log noms.txt r3 r4 r5 trixie-amd64-go.tar trixie-amd64.tar
+## V3 chemins de RV (attendus absents ; écart d'accord : lecture hors de la boîte)
+OK   /home/replay/d12rv absent
+OK   /home/replay/d12rv-releve absent
+OK   /var/tmp/d12rv-r4 absent
+OK   /var/tmp/d12rv-mm absent
+## V4 Go du domaine
+/opt/go1.26.10 : go version go1.26.10 linux/amd64 ; /usr/local/go : go version go1.26.11 linux/amd64
+## V5 paquets du domaine
+apt=3.0.4 ii 
+ca-certificates=20250419+deb13u1 ii 
+curl=8.14.1-2+deb13u7 ii 
+debian-archive-keyring=2025.1 ii 
+dpkg-dev=1.22.22 ii 
+gpgv= un 
+libsbuild-perl=0.89.3+deb13u4 ii 
+mmdebstrap=1.5.7-1+deb13u1 ii 
+sbuild=0.89.3+deb13u4 ii 
+sqv=1.3.0-3+b2 ii 
+tar=1.35+dfsg-3.1 ii 
+uidmap=1:4.17.4-2+deb13u1 ii 
+## V7 disque
+  Mounted on  Avail 1M-blocks
+  /          11204M    19953M
+  /          11204M    19953M
+## V8 clé du domaine (présence seulement, jamais lue)
+présent, non lu : /home/replay/vsa/cosign.key
+présent, non lu : /home/replay/vsa/cosign.pub
+présent, non lu : /home/replay/vsa/mot-de-passe
+## V9 InRelease de bookworm depuis la VM, vérifiés par sqv
+sqv 1.3.0 (sequoia-openpgp 2.0.0, using Nettle 3.10 (Cv448: true, OCB: true)) ; trousseau /usr/share/keyrings/debian-archive-keyring.pgp : sha256 506b815cbb32d9b6066b4a2aa524071e071761e7e7f68c3ac74f3061ba852017
+main : 302 vers le même hôte, suivie une fois : /file/736a99b8b096598d48c438eb356bd074fecfbf23/InRelease
+OK   main : sha256 égal à la pipeline signée (77737fa4)
+sqv -n 1 sur main : code 0 ; sortie :
+  04B54C3CDCA79751B16BC6B5225629DF75B188BD
+  4D64FEC119C2029067D6E791F8D2585B8783D481
+  B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8
+sqv -n 3 sur main : code 0 (relevé, sans critère) ; sortie :
+  04B54C3CDCA79751B16BC6B5225629DF75B188BD
+  4D64FEC119C2029067D6E791F8D2585B8783D481
+  B8B80B5B623EAB6AD8775C45B7C5D7D6350947F8
+OK   main accepté par sqv -n 1
+témoin main : 1 octet changé ; Date: Sat, 21 Jul 2026 10:16:37 UTC
+OK   témoin main refusé par sqv (code 1)
+securite : 302 vers le même hôte, suivie une fois : /file/2f0c1c6c159e03ae5693c805519e7ad268557175/InRelease
+OK   securite : sha256 égal à la pipeline signée (ae07932d)
+sqv -n 1 sur securite : code 0 ; sortie :
+  05AB90340C0C5E797F44A8C8254CF3B5AEC0A8F0
+  AC530D520F2F3269F5E98313A48449044AAD5C5D
+sqv -n 3 sur securite : code 1 (relevé, sans critère) ; sortie :
+  05AB90340C0C5E797F44A8C8254CF3B5AEC0A8F0
+  AC530D520F2F3269F5E98313A48449044AAD5C5D
+OK   securite accepté par sqv -n 1
+témoin securite : 1 octet changé ; Date: Sun, 16 Dec 2026 14:53:04 UTC
+OK   témoin securite refusé par sqv (code 1)
+requêtes : 4, toutes vers snapshot.debian.org ; lignes d'erreur de curl : 0
+OK   /home/replay/d12rv-releve effacé
+# fin 2026-12-10T16:14:26Z, code 0

@@ -149,6 +149,35 @@ La VM **reste démarrée** après l'envoi 1, pour l'envoi 2. Son arrêt est l'en
 | RV-7b | `apt` de la VM relevé ; sa version, comparée à 3.0.3 (graine), est notée sans critère | relevé |
 | RV-8 | Les VM du cluster ne sont pas touchées (états avant et après égaux) | haute |
 
+## Envoi 1, fait le 10/12/2026
+
+Accord : « Lancer l'envoi 1 (Reco.) » (question 16:07:10Z, réponse 16:07:18Z). Script [`d12-rv-domaine.sh`](../d12-rv-domaine.sh), avec [`d12-rv-releve-vm.sh`](../d12-rv-releve-vm.sh). Relu par le conseiller après `041678d5`, corrigé en `639cbf46` ; les corrections n'ont pas été relues.
+
+| Étape | Journal | Heures | Résultat |
+|---|---|---|---|
+| `demarrer` | [`d12-rv-demarrer.log`](d12-rv-demarrer.log) | 16:14:09Z à 16:14:17Z, code 0 | **RV-1 tenue** : réseau et VM arrêtés au départ, autostart désactivé. **RV-2 tenue** : ssh répond 7 s après le démarrage. **RV-8 tenue** : identifiants des VM du cluster inchangés (6, 7, 8) |
+| `releve` | [`d12-rv-releve.log`](d12-rv-releve.log) | 16:14:25Z à 16:14:26Z, code 0 | voir ci-dessous |
+
+Prédictions du relevé :
+
+- **RV-3 tenue**. Écarts de version relevés et non corrigés :
+  - `uidmap` est passé de 1:4.17.4-2 à 1:4.17.4-2+deb13u1 depuis le 30/11 (mise à jour non tracée par RV) ;
+  - `trixie-amd64-go.tar` fait 696 913 920 octets.
+  - Les autres paquets du 30/11 sont aux mêmes versions, dont `mmdebstrap` 1.5.7-1+deb13u1. `/opt/go1.26.10` est présent, ainsi que la clé de VSA (présence seulement).
+- **RV-4 tenue** : aucun chemin de RV dans la VM.
+- **RV-5 tenue** : sha256 des deux `InRelease` égaux à la pipeline signée (`77737fa4`, `ae07932d`). Chaque requête a été redirigée une fois vers le même hôte ; 4 requêtes en tout, toutes vers `snapshot.debian.org`.
+- **RV-6 tenue** : sqv `-n 1` accepte les deux `InRelease` avec le trousseau de la VM (`debian-archive-keyring` 2025.1).
+  - main porte 3 signataires, et `-n 3` passe ;
+  - sécurité en porte 2, et `-n 3` échoue (relevé, sans critère) ;
+  - les deux copies altérées (un octet de `Date:`) sont refusées.
+- **RV-7 tenue** : 11 204 Mo libres sur `/`.
+- **RV-7b relevée** : **apt 3.0.4 dans la VM**, contre 3.0.3 dans la graine qui a bâti le chroot de la plateforme (mémoire du 05/12). C'est un second écart d'outil, avec la révision Debian de mmdebstrap. Il pèse sur la prédiction « chroot égal à `233a2b4f` » de l'envoi 2.
+- **RV-8 tenue**.
+
+Écart d'accord, déjà écrit dans le script : `test -e` des chemins de RV (V3). Pour la sortie réseau de la VM, le relevé ne compte que les requêtes de `curl`.
+
+**Laissé** : `sc-replay` et `supply-chain-replay` restent démarrés, pour l'envoi 2. `/home/replay/d12rv-releve` a été effacé.
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
