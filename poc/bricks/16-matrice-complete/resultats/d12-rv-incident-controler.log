@@ -1,0 +1,18 @@
+# d12-rv-incident.sh controler, 2026-12-10T18:32:11Z, HEAD cd85104b, script dbd402c39f618ca3
+nœud sc-stockage : Ready=True depuis 2026-12-10T18:32:00Z
+OK   B-4 Zot /v2/ : 200 (0 s)
+OK   B-4 Grafana /api/health : 200 (0 s)
+OK   B-5 manifeste builds/sample-app-deb12@sha256:ca044da72… : 200 (0 s)
+## par ssh (sans sudo)
+démarré : 2026-12-10 18:31:46 ; noyau : 6.12.121+deb13-amd64
+rke2-agent : activating
+zot : active
+forgejo : active
+grafana-server : inactive
+loki : active
+alloy : active
+prometheus : active
+unités en échec : 
+/           53%
+bilan : service rétabli
+# fin 2026-12-10T18:32:11Z, code 0

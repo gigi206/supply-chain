@@ -536,6 +536,20 @@ Modèle : le précédent du 03/12 (brique 17), [`sc-stockage-diagnostic.log`](..
 - **Audit** : le trou dans Loki depuis le 09/12 au soir ne se rattrape pas.
 - **Reprise de RV** : `transporter` repartira ensuite avec un journal neuf. Son `vider` initial efface le layout vide gardé sur l'hôte.
 
+## Incident, envoi B : fait le 10/12/2026
+
+| Étape | Journal | Heures | Résultat |
+|---|---|---|---|
+| `redemarrer` | [`d12-rv-incident-redemarrer.log`](d12-rv-incident-redemarrer.log) | 18:31:28Z à 18:32:03Z, code 0 | Garde passée (aucun bail, `Ready=Unknown`). `reboot --mode acpi`, bail et ssh revenus en 24 s, nœud `Ready` 11 s après. **B-1 et B-2 tenues** |
+| `controler` | [`d12-rv-incident-controler.log`](d12-rv-incident-controler.log) | 18:32:11Z, code 0 | Zot `/v2/`, Grafana `/api/health` et manifeste de `ca044da7` en 200 : **B-4 et B-5 tenues**. B-3 en **écart partiel** : `rke2-agent` était encore « activating » à la lecture, 25 s après le démarrage, alors que le nœud était `Ready` ; les autres services sont comme le 03/12 (grafana-server inactif comme unité, Grafana servi). Aucune unité en échec, `/` à 53 %. Noyau **6.12.121** (6.12.118 avant) |
+| `cause` | [`d12-rv-incident-cause.log`](d12-rv-incident-cause.log) | 18:32:16Z à 18:32:17Z, code 0 | **Journal système illisible sans sudo** (4 lignes visibles ; sudo non ajouté). Historique d'apt depuis le 03/12 : mises à jour automatiques le 05/12 (openssl) et le 08/12 à 06:49 (noyau 6.12.121, actif depuis ce redémarrage) ; **aucune le 09/12** |
+
+**B-6 non tenue, cause non établie.** Aucune mise à jour d'apt ne précède la perte du 09/12 vers 19:45Z, à la différence du 02/12. Le journal qui la dirait demande sudo, ce qui est une décision du propriétaire. Un indice reste : `sc-confiance` change d'état 14 s après `sc-stockage`, ce qui pointe vers un événement commun aux VM ou à l'hôte, sans le prouver.
+
+**Correctif durable** : décision à part, non prise. Deux pertes de bail sur `sc-stockage` en 8 jours.
+
+**Reprise de RV** : `transporter` repart sous l'accord de l'envoi 3, avec un journal neuf.
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
