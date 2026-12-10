@@ -788,3 +788,15 @@ que `rejeu_final.sh` n'appelle pas : joué à la main après le rejeu 35.
 | CR-2 : deux `closure fetch` de pnpm-defu (réseau) | `index.db` différents octet pour octet ; `pnpm_egal.py arbres` sur les deux `deps/` et `closure` sur les deux `closure.json` : « égal » ; un octet ajouté à un fichier de `v11/files` : « DIFFÉRENT » |
 | CR-3 : bancs réécrits joués seuls (binaire de `HEAD`) | `konflux_pnpm.sh`, `diff_fermetures.py pnpm-ni pnpm-defu`, `chemins_file.sh`, `c2_backends.sh`, `file_racine.sh`, `local_racine.sh` : comme la table du rejeu 35 ; `chemins_file.sh` pnpm admis : code non nul en moins de 300 s (N) |
 | CR-4 : liens durs après la construction de `konflux_pnpm.sh` | `nlink` des fichiers du magasin : N (PB-H5 : 2 dans la copie de closure) ; s'il vaut 2, une construction qui écrit dans `node_modules` modifie la fermeture : limite à nommer |
+
+### Résultats des contrôles (2026-12-10T19:43:35Z à 19:46:25Z, binaire `76987c14` de `e59180c9`, journal `resultats/pnpm-controles-1.txt`)
+
+| Contrôle | Mesuré |
+|---|---|
+| CR-1 | **tenue** : refus (code 2, 2 réponses 401 au mot de passe faux) ; 0 occurrence d'`authoriz`, `_auth`, `Basic `, des canaris ou de leurs débuts base64 dans le journal, `closure.json` et les deux SBOM |
+| CR-2 | **tenue** : `index.db` différents ; « égal » de pnpm sur les arbres (8 737 fichiers) et sur `closure.json` (différents octet pour octet) ; un octet ajouté à un fichier de `v11/files` : « DIFFÉRENT », le fichier nommé |
+| CR-3 | `konflux_pnpm.sh` : prefetch code 0, cinq variables pnpm, construction +396 ; date neuve : refus de pnpm (code 1, absent) ; date remise : code 0, **altéré installé** (prix accepté) ; `diff_fermetures.py` : 2 sur 2 face au verrou (522 et 500 clés, 0 sha512 faux, `bom.json` égal à l'oracle hors ajouts et hors 522 et 500 SHA-256) ; `c2_backends.sh` : identique au rejeu 34 ; `file_racine.sh` et `local_racine.sh` pnpm : comme prédit ; `chemins_file.sh` pnpm admis : OK, mais **raison différente** : code 2 en moins d'une seconde, par D-P5 (le verrou `pnpm_e2e_v10` de Hermeto porte une archive distante, `semver` depuis github) et non par pnpm sans réseau |
+| CR-4 | 9 598 fichiers du magasin à `nlink` 2 (ou plus) après la construction : pnpm lie en dur le magasin dans `node_modules` ; une construction qui écrit dans `node_modules` modifie la fermeture : **limite nommée** |
+
+- Conséquence de D-P5 nommée : un scénario du corpus de Hermeto (`pnpm_e2e_v10`) est refusé par closure fetch.
+- Commentaire périmé de `internal/hermeto/input.go`:171 corrigé (`cf717acb`, sans changement de code compilé).

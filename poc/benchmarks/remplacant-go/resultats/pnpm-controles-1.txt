@@ -1,0 +1,87 @@
+début 2026-12-10T19:43:35Z ; commit e59180c9 ; binaire 76987c148c5f1309
+début 2026-12-10T19:43:37Z ; binaire 76987c148c5f1309
+CR-1 : code 2 ; demandes :  2 401/fausse  ; refus : pnpm install failed (exit status 1): Progress: resolved 1, reused 0, downloaded 0, added 0 ; occurrences (authoriz, _auth, Basic, canaris, 4 premiers caractères des base64) : 0
+CR-2 fetch 1 : code 0
+CR-2 fetch 2 : code 0
+CR-2 : index.db différents ; arbres deps/ : égal (8737 fichiers, égal de pnpm) ; closure.json : égal ; closure.json octet pour octet : différents
+CR-2 témoin (un octet ajouté à un fichier de v11/files) : arbres deps/ : DIFFÉRENT (1 fichiers : pnpm/store/v11/files/00/0205aca1b6099c59396eb8c496ea85b702526bccd8b66721076178baaf1c0b9757420feb52746a3df0022c7858244870f6a3b2391cf5485872861f19ba1f98)
+fin 2026-12-10T19:44:26Z
+== CR-3 konflux_pnpm.sh
+prefetch : code 0 ; variables pnpm dans prefetch.env : PNPM_CONFIG_TRUST_LOCKFILE pnpm_config_frozen_store pnpm_config_manage_package_manager_versions pnpm_config_offline pnpm_config_store_dir 
+chemin d'écriture dans les fichiers lus à la construction : 0
+pnpm : code 0 ; Packages: +396
+pnpm témoin date neuve : code 1 ; package.json de tinyexec installé : absent ; fin :   help: Drop `--offline` (or `offline=true` in pnpm-workspace.yaml) or run an online install first to populate the store.
+pnpm témoin date remise : code 0 ; package.json de tinyexec installé : ALTÉRÉ ; fin : Done in 168ms using pnpm v12.26.0
+== CR-4 liens durs du magasin après la construction :     424 1       1 10       1 12       2 14       1 16       1 18    9598 2       1 29     440 3       1 35      30 4       8 5       6 6       1 61       1 7       5 8 
+== CR-3 diff_fermetures.py pnpm-ni pnpm-defu
+== reel/pnpm-ni : oracle code 0 en 1.8 s (522 fichiers, 497887671 octets, 523 composants, 0 refusés) ; go code 0 en 16.0 s (10522 files, 1250789604 bytes, 523 components, 966 edges, 0 refused)
+  référence : le verrou (pnpm par le vrai pnpm) : refus 0 ; fichiers 10522 (10521 sous v11/files, sha512 ≠ nom : 0) ; hors du magasin 0 ; clés de l'index 522 = integrity du verrou (522) : True ; closure.json = disque : True
+  bom.json égal à l'oracle hors ajouts et hors SHA-256 des archives (522 retirés, perte acceptée) ; ajouts : {'dependencies': 221, 'scope': 522, 'licenses': 522}
+== reel/pnpm-defu : oracle code 0 en 1.3 s (500 fichiers, 578690377 octets, 501 composants, 0 refusés) ; go code 0 en 20.7 s (8737 files, 1483366245 bytes, 501 components, 920 edges, 0 refused)
+  référence : le verrou (pnpm par le vrai pnpm) : refus 0 ; fichiers 8737 (8736 sous v11/files, sha512 ≠ nom : 0) ; hors du magasin 0 ; clés de l'index 500 = integrity du verrou (500) : True ; closure.json = disque : True
+  bom.json égal à l'oracle hors ajouts et hors SHA-256 des archives (500 retirés, perte acceptée) ; ajouts : {'dependencies': 221, 'scope': 500, 'licenses': 500}
+bilan : 2 cas égaux sur 2 ; écarts : []
+== CR-3 chemins_file.sh
+OK yarn1 admis : lecture passée (code 2, la suite échoue faute de réseau)
+OK yarn1 refusé : path outside the sources: '../../../hors/boxen-5.1.2.tgz'
+OK yarn1-point admis : lecture passée (code 2, la suite échoue faute de réseau)
+OK yarn1-point refusé : path outside the sources: './../../../hors/is-buffer-1.1.6.tgz'
+OK pnpm admis : lecture passée (code 2, la suite échoue faute de réseau)
+OK pnpm refusé : path outside the sources: './../../../hors/is-number-7.0.0.tgz'
+OK uv admis : lecture passée (code 2, la suite échoue faute de réseau)
+OK uv refusé : path outside the sources: './../../../hors/localpkg-0.1.0.tar.gz'
+  durée 0 s
+== CR-3 c2_backends.sh
+== facade spdx : code 0 
+   paquet ''  []
+   paquet 'org.apache.ant/ant-launcher' 1.10.14 ['Tool: closure:backend | hermeto:backend:generic']
+   paquet 'a' 1.0.0 ['Tool: closure:backend | hermeto:backend:npm']
+   paquet 'b' 1.0.0 ['Tool: closure:backend | hermeto:backend:pnpm']
+   paquet 'is-number' 7.0.0 ['Tool: closure:backend | hermeto:backend:pnpm']
+   paquet 'is-number' 7.0.0 ['Tool: closure:backend | hermeto:backend:npm']
+== facade cyclonedx : code 0 
+   clés ['bomFormat', 'annotations', 'components', 'metadata', 'specVersion', 'version', 'dependencies']
+   composant pkg:maven/org.apache.ant/ant-launcher@1.10.14
+   composant pkg:npm/a@1.0.0
+   composant pkg:npm/b@1.0.0
+   composant pkg:npm/is-number@7.0.0
+   composant pkg:npm/is-number@7.0.0?file_name=is-number-7.0.0.tgz
+   annotation hermeto:backend:generic {"component": {"type": "application", "name": "closure"}} 2025-12-01T00:00:00Z ['pkg:maven/org.apache.ant/ant-launcher@1.10.14']
+   annotation hermeto:backend:npm {"component": {"type": "application", "name": "closure"}} 2025-12-01T00:00:00Z ['pkg:npm/a@1.0.0', 'pkg:npm/is-number@7.0.0?file_name=is-number-7.0.0.tgz']
+   annotation hermeto:backend:pnpm {"component": {"type": "application", "name": "closure"}} 2025-12-01T00:00:00Z ['pkg:npm/b@1.0.0', 'pkg:npm/is-number@7.0.0']
+== hermeto spdx : code 0 
+   paquet ''  []
+   paquet 'a' 1.0.0 ['Tool: hermeto:backend | hermeto:backend:npm']
+   paquet 'ant-launcher' 1.10.14 ['Tool: hermeto:backend | hermeto:backend:generic']
+   paquet 'b' 1.0.0 ['Tool: hermeto:backend | hermeto:backend:pnpm']
+   paquet 'is-number' 7.0.0 ['Tool: hermeto:backend | hermeto:backend:npm', 'Tool: hermeto:backend | hermeto:backend:pnpm']
+== hermeto cyclonedx : code 0 
+   clés ['bomFormat', 'annotations', 'components', 'metadata', 'specVersion', 'version']
+   composant pkg:maven/org.apache.ant/ant-launcher@1.10.14?checksum=sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5&repository_url=https://repo1.maven.org/maven2&type=jar
+   composant pkg:npm/a@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40412802edb107c4bac85330e152fbd10a71018d4e#a
+   composant pkg:npm/b@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40412802edb107c4bac85330e152fbd10a71018d4e#b
+   composant pkg:npm/is-number@7.0.0
+   annotation hermeto:backend:generic {"organization": {"name": "red hat"}} 2026-12-10T19:45:37Z ['pkg:maven/org.apache.ant/ant-launcher@1.10.14?checksum=sha256:f0909725a7a24e393888f3fbb558347abf506ce2f7ebc581ff26331b94d951a5&repository_url=https://repo1.maven.org/maven2&type=jar']
+   annotation hermeto:backend:npm {"organization": {"name": "red hat"}} 2026-12-10T19:45:37Z ['pkg:npm/a@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40412802edb107c4bac85330e152fbd10a71018d4e#a', 'pkg:npm/is-number@7.0.0']
+   annotation hermeto:backend:pnpm {"organization": {"name": "red hat"}} 2026-12-10T19:45:37Z ['pkg:npm/b@1.0.0?vcs_url=git%2Bhttps://example.org/p.git%40412802edb107c4bac85330e152fbd10a71018d4e#b', 'pkg:npm/is-number@7.0.0']
+== CR-3 file_racine.sh
+OK closure pnpm ok : admis (code 0)
+OK façade pnpm ok : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm ok : code 0 ; bom.json écrit 
+OK closure pnpm absent : refusé (local file missing: 'vendor/is-number-7.0.0.tgz')
+OK façade pnpm absent : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm absent : code 0 ; bom.json écrit 
+OK closure pnpm altere : refusé (digest mismatch: expected e350a27e483a7bc4f2952a5db53a5)
+OK façade pnpm altere : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm altere : code 0 ; bom.json écrit 
+OK closure pnpm dossier : refusé (is a directory, the lockfile's digest cannot be checke)
+OK façade pnpm dossier : code 8, entrée hors registre non servie (inchangé)
+Hermeto pnpm dossier : code 0 ; bom.json écrit 
+== CR-3 local_racine.sh
+Hermeto uv-editable absolu : code 5 ;  ERROR PackageRejected: lib's editable source '~/.cache/supply-chain-argo-l3/remplacant-go/controles-pnpm/local-racine/uv-editable-absolu/hors
+Hermeto uv-directory absolu : code 5 ;  ERROR PackageRejected: lib's directory source '~/.cache/supply-chain-argo-l3/remplacant-go/controles-pnpm/local-racine/uv-directory-absolu/ho
+Hermeto uv-virtual absolu : code 5 ;  ERROR PackageRejected: lib's virtual source '~/.cache/supply-chain-argo-l3/remplacant-go/controles-pnpm/local-racine/uv-virtual-absolu/hors' 
+Hermeto npm hors : code 3 ;  ERROR PathOutsideRoot: Path ../hors/~/.cache/supply-chain-argo-l3/remplacant-go/controles-pnpm/local-racine/npm-hors/source/tmpv3s2oezc.herme
+OK closure pnpm dedans : admis (code 0)
+OK closure pnpm hors : refusé (path outside the sources: '../hors/package.json')
+fin 2026-12-10T19:46:25Z
