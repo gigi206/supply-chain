@@ -496,3 +496,21 @@ les dossiers de pnpm de l'hôte.
   \`excludeLinksFromLockfile\`, catalogues…) doivent être **gardés** dans la copie, sinon pnpm refuse ; seuls des réglages
   inertes (sans registre, ni crochet, ni script) peuvent l'être. La liste fermée sera fixée au code d'après les champs que le
   verrou porte.
+
+## D-P3 reconfirmée (relevé `date -u` juste après la réponse : 2026-12-10T18:26:56Z)
+
+- **« Garder forme pnpm »**, avec les prix mesurés après la première réponse : fermeture non reproductible au bit près
+  (`index.db`) ; à la construction, un fichier altéré à date remise est installé par pnpm, et le chemin Konflux n'a pas de
+  closure pour le recontrôler ; un paquet optionnel altéré finit en code 0 (porte de clés de closure seule barrière) ;
+  redirections suivies sans identifiants ; lecteur SQLite propre à closure. pnpm n'est pas un type du service.
+
+### Lectures pour les questions suivantes
+
+- **Vérificateur** : `closure env` recontrôle chaque fichier qu'il emploie contre le sha256 de `closure.json`
+  (`internal/environment/environment.go`:66-73) ; rien ne refuse un fichier non listé. `index.db` est inchangé par une
+  construction sous `frozen_store` et en lecture seule (PB-E ; `frozen_store` seul : N).
+- **Clés que pnpm 12 compare au verrou** (chaînes du binaire, `grep -a`, pas une mesure ; mesurées : `overrides` et
+  `autoInstallPeers`, PB-K4 et PB-K5) : `settings.autoInstallPeers`, `excludeLinksFromLockfile`, `injectWorkspacePackages`,
+  `dedupeInjectedDeps`, `addMissingPeerTypes`, `linkWorkspacePackages`, `integrityTarget` ; sections `catalogs`, `overrides`,
+  `packageExtensionsChecksum`, `patchedDependencies`, `pnpmfileChecksum`, `ignoredOptionalDependencies`.
+- **`local_racine.sh`** : le cas pnpm « dedans » met `lib` dans le paquet lui-même : il reste admis.
