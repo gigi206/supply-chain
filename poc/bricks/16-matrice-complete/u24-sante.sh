@@ -74,6 +74,7 @@ etape_reseau() {
   if [ "$KO" != 0 ]; then echo "ARRÊT avant toute requête : index non conforme"; return; fi
   read -r v s z f < <(strophe distro-info-data "$U/noble-security/main/Packages")
   attendu "une seule strophe de distro-info-data dans noble-security/main" "$(strophe distro-info-data "$U/noble-security/main/Packages" | wc -l)" 1
+  if [ "$KO" != 0 ]; then echo "ARRÊT avant toute requête : strophe ambiguë"; return; fi
   echo "  distro-info-data $v, $z octets, $f"
   case $f in pool/main/d/distro-info-data/*_all.deb) ;; *) attendu "chemin du .deb sous pool/main/d/distro-info-data/" non oui; return ;; esac
   case $f in *..*) attendu "chemin sans « .. »" non oui; return ;; esac
@@ -91,6 +92,7 @@ etape_reseau() {
   fi
   echo "## hôtes joints (SA2)"
   sort "$W/hotes.txt" | uniq -c | sed 's/^/  /'
+  echo "  redirections non suivies : $(wc -l < "$W/non-suivies.txt") $(sort -u "$W/non-suivies.txt" | paste -sd' ')"
   attendu "hôtes joints : $HOTE seul" "$(sort -u "$W/hotes.txt" | paste -sd' ')" "$HOTE"
   attendu "requêtes : deux au plus" "$([ "$(wc -l < "$W/hotes.txt")" -le 2 ] && echo oui || echo non)" oui
   attendu "lignes d'erreur de curl" "$(wc -l < "$W/curl-err.txt")" 0

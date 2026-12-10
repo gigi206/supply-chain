@@ -81,9 +81,21 @@ Un verdict par envoi : **noble d'abord, puis nodejs, puis les outils si un addit
 - Une correction de nodejs ou de mmdebstrap publiée **après T** ne serait pas vue. T reste `20261210T000000Z`.
 - `index.json` de nodejs.org n'est pas signé (07/12). Il ne sert qu'aux dates.
 
+## Accord, script et bancs
+
+- **Accord** : « Relevé SA (Reco.) », verbatim. Question à 2026-12-10T22:20:18Z, réponse à 22:20:31Z (journal de la session). L'autre choix était « Local seul ».
+- **Script** : [`u24-sante.sh`](../u24-sante.sh), écrit après l'accord (`f576772b`). Deux étapes : `reseau`, protégée par une garde `ACCORD`, et `lecture`, hors réseau et rejouable.
+- **Retouches après la relecture du conseiller** (après `f576772b`) :
+  - arrêt avant toute requête si la strophe de `distro-info-data` est ambiguë ;
+  - les redirections non suivies sont comptées et nommées dans la section des hôtes.
+- **Bancs hors réseau** (scratchpad, `unshare -rn`, sur la version `f576772b`, dossier effacé ensuite) :
+  - `reseau`, avec une doublure de curl qui sert un faux `.deb` : 2 KO (sha256, taille) et extraction refusée, 1 requête ;
+  - `lecture` à blanc : mesures locales recalculées, égales à celles lues à la main ; SA3 et SA4 « non établies » sans `.deb`.
+- **Issue d'un 5xx ou d'un 000, écrite avant le lancement** : aucune relance, puisque l'accord ne nomme pas de reprise. `lecture` tourne alors sur les dates de l'hôte, avec leur limite. Une reprise ferait l'objet d'une question à part. Une redirection vers un autre hôte n'est pas suivie ; son nom est noté pour cette question.
+
 ## Relectures
 
-- Le conseiller a relu l'orientation avant l'écriture, puis le texte après `92c2e14a`.
+- Le conseiller a relu l'orientation avant l'écriture, puis le texte après `92c2e14a`. Il a relu le script après `f576772b` ; les deux retouches qui ont suivi (arrêt sur strophe ambiguë, redirections nommées) ne sont pas relues.
 - Retouches faites ensuite, **non relues** :
   - mesures locales marquées « à la main, à rejouer », et étape `lecture` prévue sous les deux choix ;
   - ligne de nodejs ramenée à ce qui est établi, avec les options restantes ;
