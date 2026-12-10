@@ -480,6 +480,46 @@ Accord « Lire l'état (Reco.) » : question à 17:36:51Z, réponse à 17:40:56Z
 
 Le remède fera l'objet d'un second envoi.
 
+## Incident, envoi B : redémarrage de `sc-stockage` (prédictions écrites à sec le 10/12/2026)
+
+Modèle : le précédent du 03/12 (brique 17), [`sc-stockage-diagnostic.log`](../../17-hermeticity-trace/resultats/sc-stockage-diagnostic.log), relu dans le dépôt. On avait alors fait un redémarrage ACPI de l'invité, sans repli, puis des contrôles par ssh avec la clé de la 08 (services et disque), et lu le nœud, Zot et Grafana depuis l'hôte. La cause avait ensuite été lue dans le journal du démarrage précédent et dans l'historique d'apt. Le 03/12, ssh était revenu 47 s après le redémarrage.
+
+**Remède et cause sont séparés.** Le redémarrage rétablit le service ; il ne corrige rien de durable. La cause n'a pas été établie le 03/12, ni ici. Un indice : `sc-confiance` a une transition de `Ready` 14 s après `sc-stockage`, ce qui suggère un événement commun aux VM ou à l'hôte, sans le prouver. Le correctif durable (configuration du réseau ou des mises à jour des VM) est une décision à part, après la cause.
+
+**Ce que fera l'envoi B** (script écrit après l'accord, commité, relu, recommité) :
+1. `virsh -c qemu:///system reboot sc-stockage` (ACPI), **sans `destroy` ni `reset` de repli**. Si la VM ne revient pas dans le délai : arrêt et question.
+2. Attente, bornée à 300 s, du bail DHCP (`virsh net-dhcp-leases supply-chain-poc`), puis du ssh de `sc-stockage` (clé et `known_hosts` de la 08, par script).
+3. Contrôles de la 17, par ssh, sans sudo :
+   - heure du démarrage ;
+   - `systemctl is-active` de rke2-agent, zot, forgejo, grafana-server, loki, alloy et prometheus ;
+   - unités en échec ;
+   - `df` de `/` ;
+   - `uname -r`.
+4. Depuis l'hôte :
+   - nœud `Ready` (`kubectl get nodes`), attendu en 300 s au plus ;
+   - Zot `/v2/` et Grafana `/api/health` en HTTP 200 (lecture anonyme) ;
+   - Zot sert encore `builds/sample-app-deb12@ca044da7` (lecture anonyme du manifeste).
+5. Cause, en lecture par ssh, sorties masquées :
+   - journal du démarrage précédent (`journalctl -b -1`), du 09/12 à 19:15Z au 09/12 à 20:15Z, filtré sur le réseau, le DHCP, les mises à jour et le kubelet ;
+   - historique d'apt depuis le 03/12.
+
+`sc-replay` reste démarrée : elle n'est pas en cause, et l'envoi 3 en a besoin. Son arrêt reste possible sur demande. Le cluster est partagé avec d'autres sessions : ce redémarrage les touche aussi.
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| B-1 | `reboot` accepté ; ssh de `sc-stockage` revenu en moins de 180 s | haute (03/12 : 47 s) |
+| B-2 | Bail DHCP de `sc-stockage` revenu ; nœud `Ready=True` en moins de 300 s | haute |
+| B-3 | rke2-agent, zot, forgejo, loki, alloy et prometheus actifs ; grafana-server comme le 03/12 (inactif comme unité, Grafana servi tout de même) ; aucune unité en échec | moyenne |
+| B-4 | Zot `/v2/` et Grafana `/api/health` en 200 | haute |
+| B-5 | Zot sert toujours le manifeste de `ca044da7` : données sur disque intactes | haute |
+| B-6 | Le journal du 09/12 vers 19:45Z montre un événement de réseau (DHCP ou networkd), précédé ou non d'une mise à jour automatique ; le noyau peut avoir changé au redémarrage | basse (cause inconnue) |
+
+**Conséquences pour S et RV** :
+- **Scan planifié** : celui du 09/12 à 13:15 UTC précède la panne et sera lisible ensuite ; celui du 10/12 est tombé dedans.
+- **Porte** : elle ne refuse un deb qu'après 7 jours sans scan (`d12-s-predictions.md`, ligne 111). Le dernier scan connu de `ca044da7` date du 08/12 ; la règle tient donc au moins jusqu'au 15/12.
+- **Audit** : le trou dans Loki depuis le 09/12 au soir ne se rattrape pas.
+- **Reprise de RV** : `transporter` repartira ensuite avec un journal neuf. Son `vider` initial efface le layout vide gardé sur l'hôte.
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
