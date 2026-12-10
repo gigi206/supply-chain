@@ -30,14 +30,14 @@ Seule **Ubuntu 24.04** est une cible deb. Elle reprendrait ce que Debian 12 a mi
 - la politique de replay ;
 - le chemin de la VSA et de la porte.
 
-L'**amorce retenue** d'Ubuntu est l'image Ubuntu (« À surveiller », chemin critique, réponse du 05/12 à 09:28:29Z ; doc 04, lignes 137 et 224). Son plan de sortie est `sbuild-debian13`, l'image qui a servi d'amorce à Debian 12, mais il **n'est pas mesuré**. Sous l'une comme sous l'autre amorce, Ubuntu reste une cible deb : le critère 1 vaut dans les deux cas. Le choix de l'amorce sera une question à part, posée après celle-ci.
+L'**amorce retenue** d'Ubuntu est l'image Ubuntu (« À surveiller », chemin critique, réponse du 05/12 à 09:28:29Z ; doc 04, lignes 137 et 224). Son plan de sortie est `sbuild-debian13`, l'image qui a servi d'amorce à Debian 12, mais il **n'est pas mesuré**. Sous l'une comme sous l'autre amorce, Ubuntu reste une cible deb. Mais l'ampleur de la reprise sous l'image Ubuntu n'est pas lue : il faudrait un constructeur neuf, et l'identité du chroot entre le cluster et la VM de rejeu n'est pas établie. Ce point relève de la question sur l'amorce, posée à part après celle-ci.
 
 L'instantané d'Ubuntu honore l'horodatage pour `noble-updates` (J2, Q8 tenue, [`j2-predictions.md`](j2-predictions.md), ligne 166). Un `InRelease` est valide par `…871920D1991BC93C`.
 
 ### Critère 2 : l'inconnue du rejeu rpm, à payer tôt ou tard
 
-- **Aucun rejeu rpm n'a été trouvé.** Les motifs `sc-replay`, `replay.sh`, `builds/vsa` et `vsa` ont été cherchés dans les scripts, les `.py` et les `.md` de la 05, de la 07c et de la 10. Aucune occurrence ne concerne un rejeu de rpm. La seule occurrence de la 05 est `m4a.sh` (ligne 154), qui recopie le fichier `vsa.sh` de la porte.
-- **Dépôts de VSA nommés dans le dépôt** : `builds/vsa/sample-app` (image Go), `builds/vsa/sample-app-deb` et `builds/vsa/sample-app-deb12`. Aucun n'est un rpm.
+- **Aucun rejeu rpm n'a été trouvé** dans la 05, la 07c et la 10. Les motifs `sc-replay`, `replay.sh`, `builds/vsa` et `vsa` ont été cherchés dans leurs `.sh`, `.py` et `.md`. Sept fichiers en sortent : `05/m4a.sh`, `05/resultats/m4a-predictions.md` et cinq fichiers de la 07c. Aucune de leurs lignes ne nomme à la fois un de ces motifs et `rpm`, `mock` ou `rocky`. Dans la 05, ces occurrences désignent la porte (`vsa.sh`, `vsa.pub`). Aucun fichier de la 10 ne contient « rpm ».
+- **Dépôts de VSA nommés dans tout le dépôt** (`git grep`, hors `.claude/`) : `builds/vsa/sample-app` (image Go), `sample-app-deb`, `sample-app-deb12`, et quatre dépôts d'essai (`essai-images`, `essai-j6-autre-cle`, `essai-porte`, `essai-webhook`). Aucun n'est un rpm.
 - **La 20 l'écrit** ([README de la 20](../../20-kpi/README.md), ligne 131) : « le rpm non plus tant qu'il n'a pas de VSA ».
 - **AlmaLinux 9 et CentOS Stream 10 sont deux cibles rpm.** La première des deux qui sera choisie devra payer un rejeu rpm neuf dans `sc-replay` :
   - mock dans une VM `debian-13-generic` ([`replay.sh`](../../10-independent-replay/replay.sh), ligne 87) ;
@@ -59,8 +59,8 @@ L'instantané d'Ubuntu honore l'horodatage pour `noble-updates` (J2, Q8 tenue, [
 Ces faits sont écrits ici pour mémoire. Aucun n'est mesuré :
 
 - **Version de Go** dans noble (et `noble-updates`), dans AlmaLinux 9 et dans CentOS Stream 10, face au `go 1.24` qu'exige `poc/sample-app/go.mod`.
-  - Seul Rocky 9.7 est lu : `1.25.9-1.el9_7` dans `vault` ([README de la 05](../../05-rpm-mock/README.md), ligne 349).
-  - Pour Debian 12, le Go de la distribution ne convenait pas (Go 1.23.5 au plus) : c'est le Go amont qui a servi.
+  - Seul Rocky 9.7 est lu : `1.25.9-1.el9_7` dans `vault`. C'est un résultat du passage de `releve8` le 16/11 ([README de la 05](../../05-rpm-mock/README.md), ligne 349).
+  - Pour Debian 12, le Go de la distribution ne convenait pas : 1.23.5 au plus dans les rétroportages, sous la 1.24 exigée ([`d12-releve-predictions.md`](d12-releve-predictions.md), lignes 144 et 145). C'est le Go amont qui a servi.
 - **Source figée** d'AlmaLinux et de Stream (point 3 du README) : forme, durée de conservation et signatures.
 - **Outillage rpm** (mock, rpm, createrepo_c) dans la VM de rejeu.
 - **Coût disque d'une cible** : non relevé pour Debian 12. La dernière marge **mesurée** sous l'alerte de `sc-stockage` vaut 14,09 Go, le 07/12 après l'agrandissement ([`p1-marge-0712.md`](p1-marge-0712.md), ligne 87). Elle date d'avant les builds de Debian 12. Aucune mesure n'est proposée ici.
@@ -81,7 +81,7 @@ La réponse ne vaut que la préparation à sec de la cible choisie : son cadrage
 | **« AlmaLinux 9 »** | Première cible rpm, la plus proche de Rocky 9 | Rejeu rpm neuf dans `sc-replay`, jamais fait. Source figée hors de l'ADR 0002 : un additif sera peut-être nécessaire (point 9). Image `docker.io/library/almalinux` non épinglée, ou amorce Rocky 9, non mesurée. |
 | **« CentOS Stream 10 »** | La plus éloignée : EL10, continue | Toutes les inconnues d'AlmaLinux. En plus : figer une distribution continue (point 3), un nouvel EL et un verdict sur appuis partiels. |
 
-**Recommandation : « Ubuntu 24.04 (Reco.) ».** C'est la seule cible qui reprend la chaîne deb tenue de bout en bout aujourd'hui, et ce sous l'une comme sous l'autre amorce. Le rejeu rpm reste une inconnue réelle, à payer avec AlmaLinux ou Stream. Le budget ne presse pas de le payer d'abord : la borne calendaire est de 142,2 h, et elle compte le chantier d'auto-amorçage, qui a son propre budget. Le propriétaire peut préférer « AlmaLinux 9 » pour lever le rejeu rpm plus tôt.
+**Recommandation : « Ubuntu 24.04 (Reco.) ».** C'est la seule cible deb : elle reprend la chaîne tenue de bout en bout aujourd'hui. L'ampleur de cette reprise sous l'image Ubuntu n'est pas lue. Le rejeu rpm reste une inconnue réelle, à payer avec AlmaLinux ou Stream. Le propriétaire peut préférer « AlmaLinux 9 » pour la lever plus tôt.
 
 ## Hors de la question
 
@@ -94,5 +94,10 @@ La réponse ne vaut que la préparation à sec de la cible choisie : son cadrage
 
 ## Relectures
 
-- Le conseiller a relu la direction avant l'écriture.
-- La relecture du fichier se fait après le commit.
+- Le conseiller a relu la direction avant l'écriture, puis le fichier après `1c9dddd2`.
+- Retouches faites ensuite, **non relues** :
+  - portée de la recherche du rejeu rpm (sept fichiers, croisement avec `rpm`, `mock`, `rocky`) ;
+  - dépôts de VSA relevés sur tout le dépôt ;
+  - phrase de budget retirée de la recommandation ;
+  - ampleur de la reprise sous l'image Ubuntu marquée « non lue » ;
+  - sources du Go de bookworm et de Rocky 9.7 citées.
