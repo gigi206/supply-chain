@@ -1,0 +1,218 @@
+# u24-node-n1-banc.sh, 2026-12-10T23:34:51Z, 756e7569, script 6d902729acbf9357, u24-node-n1.sh f69ff74201168e8f
+clé servie : signataire F6ECB3762474EDA9D21B7022871920D1991BC93C, primaire F6ECB3762474EDA9D21B7022871920D1991BC93C
+### passage 1 (R1 rend 200)
+curl en tête de PATH : ~/.cache/supply-chain-poc/16/u24-node-banc/bin/curl
+reseau : code 0
+# u24-node-n1.sh reseau, 2026-12-10T23:34:51Z, 756e7569, script f69ff74201168e8f
+accord du propriétaire, recopié : « Lancer N1 (Reco.) »
+date du relevé (gelée pour lecture) : 2026-12-10
+## R1, R2 : lignes de Node
+  R1 https://nodejs.org/dist/index.json : 200
+  index.json : JSON valide, sha256 90cec09fd9c69d6b…, 490 octets
+  R2 https://raw.githubusercontent.com/nodejs/Release/main/schedule.json : 301 vers le même hôte, suivie une fois : /nodejs/Release/refs/heads/main/schedule.json
+  R2 https://raw.githubusercontent.com/nodejs/Release/refs/heads/main/schedule.json : 200
+  schedule.json : JSON valide, sha256 e8c1084a69e77701…
+  lignes à fin de vie non passée (ou toutes, sans schedule.json) : ligne, dernière version, date, jours, lts, releases security sur 12 mois, début, début LTS, maintenance, fin
+    26 | v26.3.0 | 2026-11-20 | 20 | Banc26 | 1 | 2026-04-24 | 2026-10-26 | 2027-10-26 | 2029-04-28
+    24 | v24.12.0 | 2026-11-10 | 30 | Banc24 | 1 | 2025-04-29 | 2025-10-26 | 2026-10-21 | 2028-04-23
+    22 | v22.21.0 | 2026-10-01 | 70 | Banc22 | 0 | 2024-05-04 | 2024-10-31 | 2025-11-05 | 2027-04-29
+  candidates : 3
+    v26 : v26.3.0 du 2026-11-20 (20 jours), fin 2029-04-28
+    v24 : v24.12.0 du 2026-11-10 (30 jours), fin 2028-04-23
+    v22 : v22.21.0 du 2026-10-01 (70 jours), fin 2027-04-29
+## R3 : sommes signées de v26.3.0
+  R3-v26.3.0 https://nodejs.org/dist/v26.3.0/SHASUMS256.txt.asc : 200
+  ligne node-v26.3.0-linux-x64.tar.xz dans le fichier : 1
+  signataire (trousseau vide) : 871920D1991BC93C, empreinte F6ECB3762474EDA9D21B7022871920D1991BC93C
+## R3 : sommes signées de v24.12.0
+  R3-v24.12.0 https://nodejs.org/dist/v24.12.0/SHASUMS256.txt.asc : 200
+  ligne node-v24.12.0-linux-x64.tar.xz dans le fichier : 1
+  signataire (trousseau vide) : 871920D1991BC93C, empreinte F6ECB3762474EDA9D21B7022871920D1991BC93C
+## R3 : sommes signées de v22.21.0
+  R3-v22.21.0 https://nodejs.org/dist/v22.21.0/SHASUMS256.txt.asc : 200
+  ligne node-v22.21.0-linux-x64.tar.xz dans le fichier : 1
+  signataire (trousseau vide) : 871920D1991BC93C, empreinte F6ECB3762474EDA9D21B7022871920D1991BC93C
+## R4, R5 : ligne de tête v26.3.0
+  R4 https://nodejs.org/dist/v26.3.0/node-v26.3.0-linux-x64.tar.xz : 200
+  Content-Length : 30000000
+  R5 https://nodejs.org/dist/v26.3.0/ : 200
+## R6 : liste de nodejs/release-keys/keys (hypothèse de disposition)
+  R6 https://api.github.com/repos/nodejs/release-keys/contents/keys : 200
+    x-ratelimit-remaining : 42
+  fichiers listés : 2
+  871920D1991BC93C : 1 fichier(s) correspondant(s)
+## R7 : clé 871920D1991BC93C
+  R7-871920D1991BC93C https://raw.githubusercontent.com/nodejs/release-keys/main/keys/F6ECB3762474EDA9D21B7022871920D1991BC93C.asc : 200
+  import : code 0 (sortie jetée : elle affiche des uid)
+  importée : empreintes primaires du trousseau : 790BC7277767219C42C86F933B4FE6ACC0B21F32 843938DF228D22F7B3742BC0D94AA3F0EFE21092 F6ECB3762474EDA9D21B7022871920D1991BC93C
+## R8 : README au tag (seconde source)
+  R8-v26.3.0 https://raw.githubusercontent.com/nodejs/node/v26.3.0/README.md : 200
+  R8-v24.12.0 https://raw.githubusercontent.com/nodejs/node/v24.12.0/README.md : 200
+  R8-v22.21.0 https://raw.githubusercontent.com/nodejs/node/v22.21.0/README.md : 200
+## R9 : commits de nodejs/node depuis 2026-09-11T00:00:00Z (10 pages au plus)
+  R9-p1 https://api.github.com/repos/nodejs/node/commits?since=2026-09-11T00:00:00Z&per_page=100&page=1 : 200
+    x-ratelimit-remaining : 42
+  page 1 : 100
+  R9-p2 https://api.github.com/repos/nodejs/node/commits?since=2026-09-11T00:00:00Z&per_page=100&page=2 : 200
+    x-ratelimit-remaining : 42
+  page 2 : 30
+## R10 : SECURITY.md
+  R10 https://api.github.com/repos/nodejs/node/contents/SECURITY.md : 200
+    x-ratelimit-remaining : 42
+## R11 : CONTRIBUTING.md au tag v26.3.0
+  R11 https://raw.githubusercontent.com/nodejs/node/v26.3.0/CONTRIBUTING.md : 200
+## R12 : OpenSSF Scorecard
+  R12 https://api.securityscorecards.dev/projects/github.com/nodejs/node : 200
+## requêtes : 17 de premier rang (27 au plus), 18 lignes d'hôtes avec les redirections
+OK   requêtes de premier rang dans le plafond de l'accord (27) : oui
+hôtes joints : api.github.com api.securityscorecards.dev nodejs.org raw.githubusercontent.com
+redirections non suivies : 0
+erreurs de curl : 0 ligne(s)
+requêtes hors 200 ou non tentées : 0 (ces écarts ne comptent pas dans le code de sortie : ils se lisent en P1, à l'étape lecture)
+## bilan : 1 cas, 0 écart(s) ; début 2026-12-10T23:34:51Z, fin 2026-12-10T23:34:52Z
+# code 0
+lecture : code 0
+# u24-node-n1.sh lecture, 2026-12-10T23:34:52Z, 756e7569, script f69ff74201168e8f
+## codes des requêtes
+  R1 : 200
+  R2 : 200
+  R3-v26.3.0 : 200
+  R3-v24.12.0 : 200
+  R3-v22.21.0 : 200
+  R4 : 200
+  R5 : 200
+  R6 : 200
+  R7-871920D1991BC93C : 200
+  R8-v26.3.0 : 200
+  R8-v24.12.0 : 200
+  R8-v22.21.0 : 200
+  R9-p1 : 200
+  R9-p2 : 200
+  R10 : 200
+  R11 : 200
+  R12 : 200
+## candidates (recalculées hors réseau, à la date gelée 2026-12-10)
+  lignes à fin de vie non passée (ou toutes, sans schedule.json) : ligne, dernière version, date, jours, lts, releases security sur 12 mois, début, début LTS, maintenance, fin
+    26 | v26.3.0 | 2026-11-20 | 20 | Banc26 | 1 | 2026-04-24 | 2026-10-26 | 2027-10-26 | 2029-04-28
+    24 | v24.12.0 | 2026-11-10 | 30 | Banc24 | 1 | 2025-04-29 | 2025-10-26 | 2026-10-21 | 2028-04-23
+    22 | v22.21.0 | 2026-10-01 | 70 | Banc22 | 0 | 2024-05-04 | 2024-10-31 | 2025-11-05 | 2027-04-29
+  candidates : 3
+    v26 : v26.3.0 du 2026-11-20 (20 jours), fin 2029-04-28
+    v24 : v24.12.0 du 2026-11-10 (30 jours), fin 2028-04-23
+    v22 : v22.21.0 du 2026-10-01 (70 jours), fin 2027-04-29
+OK   candidates de lecture égales à celles de reseau : d9fd874c859e3650
+## signatures (gpgv, trousseau des clés de R7)
+  v26.3.0 : signataires lus 1 ; statuts : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C F6ECB3762474EDA9D21B7022871920D1991BC93C
+    ligne linux-x64.tar.xz dans le texte vérifié par gpgv : 0 (dans le fichier brut : 1) ; sha256 annoncé (préfixe, texte vérifié) : …
+    seconde source (README au tag) : lignes citant l'empreinte primaire (ou l'identifiant) : 1
+  v24.12.0 : signataires lus 1 ; statuts : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C F6ECB3762474EDA9D21B7022871920D1991BC93C
+    ligne linux-x64.tar.xz dans le texte vérifié par gpgv : 0 (dans le fichier brut : 1) ; sha256 annoncé (préfixe, texte vérifié) : …
+    seconde source (README au tag) : lignes citant l'empreinte primaire (ou l'identifiant) : 1
+  v22.21.0 : signataires lus 1 ; statuts : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C F6ECB3762474EDA9D21B7022871920D1991BC93C
+    ligne linux-x64.tar.xz dans le texte vérifié par gpgv : 0 (dans le fichier brut : 1) ; sha256 annoncé (préfixe, texte vérifié) : …
+    seconde source (README au tag) : lignes citant l'empreinte primaire (ou l'identifiant) : 1
+## ligne retenue par le critère (première candidate, par fin de vie, avec VALIDSIG et la ligne linux-x64.tar.xz)
+  retenue : aucune
+## R4, R5 : archive et dossier de la ligne de tête v26.3.0
+  Content-Length : 30000000
+    SHASUMS256.txt.asc
+    SHASUMS256.txt.sig
+  fichiers de provenance ou SBOM : 0
+## R9 : commits
+  état : complet ; commits : 130 ; auteurs distincts (par adresse) : 100
+  relais de GitHub : 44
+  messagerie publique : 43
+  autres : 43
+  domaines de la classe « autres » : 1 ; liste dans le cache seulement
+## R10, R11 : SECURITY.md, CONTRIBUTING.md
+  SECURITY.md : 200
+  CONTRIBUTING.md : « Certificate of Origin » 1 ligne(s), « CLA » 0 ligne(s)
+## R12 : Scorecard
+  score 8.1, date 2026-12-01
+  Maintained : 10
+  Signed-Releases : -1
+  Code-Review : 9
+  Vulnerabilities : 7
+  Security-Policy : 10
+## verdicts
+VERDICT P1 : tenue
+VERDICT P2 : tenue (3)
+VERDICT P3 : non établie (aucune ligne retenue)
+VERDICT P4 : tenue
+VERDICT P5 : non établie (taille de la ligne retenue non lue)
+VERDICT P6 : tenue
+VERDICT P7 : tenue (8.1 ; Signed-Releases -1)
+VERDICT P8 : non tenue (130 commits, 87 sur des domaines sans employeur)
+VERDICT P9 : tenue
+VERDICT P10 : hôtes : voir P1 ; écritures hors du cache : non contrôlées par le script
+## bilan : 1 cas, 0 écart(s) ; début 2026-12-10T23:34:52Z, fin 2026-12-10T23:34:52Z
+# code 0
+requêtes vues par le curl factice : 18 ; inconnues du banc (404) : 0
+### passage 2 (R1 rend 503)
+curl en tête de PATH : ~/.cache/supply-chain-poc/16/u24-node-banc/bin/curl
+reseau : code 1
+# u24-node-n1.sh reseau, 2026-12-10T23:34:52Z, 756e7569, script f69ff74201168e8f
+accord du propriétaire, recopié : « Lancer N1 (Reco.) »
+date du relevé (gelée pour lecture) : 2026-12-10
+## R1, R2 : lignes de Node
+  R1 https://nodejs.org/dist/index.json : 503
+    corps gardé dans le cache : 490 octets
+ARRÊT : R1 a rendu 503 ; aucune reprise sans nouvel accord
+  R2 https://raw.githubusercontent.com/nodejs/Release/main/schedule.json : non tentée (arrêt)
+  index.json absent ou illisible : candidates non établies
+## R3 à R5, R7, R8, R11 : non tentées (aucune candidate)
+## R6 : liste de nodejs/release-keys/keys (hypothèse de disposition)
+  non tentée ou en écart (aucun signataire lu, ou réponse non conforme)
+## R8 : README au tag (seconde source)
+## R9 : commits de nodejs/node depuis 2026-09-11T00:00:00Z (10 pages au plus)
+  R9-p1 https://api.github.com/repos/nodejs/node/commits?since=2026-09-11T00:00:00Z&per_page=100&page=1 : non tentée (arrêt)
+## R10 : SECURITY.md
+  R10 https://api.github.com/repos/nodejs/node/contents/SECURITY.md : non tentée (arrêt)
+## R12 : OpenSSF Scorecard
+  R12 https://api.securityscorecards.dev/projects/github.com/nodejs/node : non tentée (arrêt)
+## requêtes : 1 de premier rang (27 au plus), 1 lignes d'hôtes avec les redirections
+OK   requêtes de premier rang dans le plafond de l'accord (27) : oui
+hôtes joints : nodejs.org
+redirections non suivies : 0
+erreurs de curl : 0 ligne(s)
+requêtes hors 200 ou non tentées : 5 (ces écarts ne comptent pas dans le code de sortie : ils se lisent en P1, à l'étape lecture)
+## bilan : 1 cas, 0 écart(s) ; début 2026-12-10T23:34:52Z, fin 2026-12-10T23:34:52Z
+# code 1
+lecture : code 0
+# u24-node-n1.sh lecture, 2026-12-10T23:34:52Z, 756e7569, script f69ff74201168e8f
+## codes des requêtes
+  R1 : 503
+  R2 : non tentée
+  R9-p1 : non tentée
+  R10 : non tentée
+  R12 : non tentée
+## candidates (recalculées hors réseau, à la date gelée 2026-12-10)
+  index.json absent ou illisible : candidates non établies
+OK   candidates de lecture égales à celles de reseau : e3b0c44298fc1c14
+## signatures (gpgv, trousseau des clés de R7)
+## ligne retenue par le critère (première candidate, par fin de vie, avec VALIDSIG et la ligne linux-x64.tar.xz)
+  retenue : aucune
+## R4, R5 : archive et dossier de la ligne de tête (aucune)
+  Content-Length : non établi
+  fichiers de provenance ou SBOM : non établi
+## R9 : commits
+  état : non établi (page 1) ; aucun compte écrit (relevé incomplet)
+## R10, R11 : SECURITY.md, CONTRIBUTING.md
+  SECURITY.md : non tentée
+  CONTRIBUTING.md : non lu
+## R12 : Scorecard
+## verdicts
+VERDICT P1 : non tenue (5 requête(s) hors 200 ou non tentées ; non suivies : 0 ; hôtes : nodejs.org)
+VERDICT P2 : non établie (R1 en écart)
+VERDICT P3 : non établie (aucune ligne retenue)
+VERDICT P4 : non établie
+VERDICT P5 : non établie (taille de la ligne retenue non lue)
+VERDICT P6 : non établie
+VERDICT P7 : non établie
+VERDICT P8 : non établie (non établi (page 1))
+VERDICT P9 : non établie
+VERDICT P10 : hôtes : voir P1 ; écritures hors du cache : non contrôlées par le script
+## bilan : 1 cas, 0 écart(s) ; début 2026-12-10T23:34:52Z, fin 2026-12-10T23:34:52Z
+# code 0
+requêtes vues par le curl factice : 1 ; inconnues du banc (404) : 0
+# fin 2026-12-10T23:34:52Z
