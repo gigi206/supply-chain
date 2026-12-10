@@ -271,6 +271,27 @@ Si `chroot` échoue avant mmdebstrap (sudo, réseau), la relance demandera d'eff
 
 **Si RV-11 échoue**, l'envoi s'arrête après C4, sans `racine`. Le chroot et ses listes restent dans la VM. La suite (diagnostic par tirage de la couche de la plateforme, ou autre voie) est une décision du propriétaire.
 
+## Envoi 2, fait le 10/12/2026
+
+| Étape | Journal | Heures | Résultat |
+|---|---|---|---|
+| `chroot` | [`d12-rv-chroot.log`](d12-rv-chroot.log) | 16:32:30Z à 16:33:43Z, code 0 | mmdebstrap 1.5.7 et apt 3.0.4 de la VM, 60 s. **Chroot bookworm identique à celui de la plateforme** : `233a2b4f`, 439 498 240 octets. 72 `.deb` au cache, tous dans la liste ; 141 paquets installés, égaux à la liste ; témoin refusé sur la signature |
+| `racine` | [`d12-rv-racine.log`](d12-rv-racine.log) | 16:33:54Z à 16:34:03Z, code 0 | Archive go1.26.11 acceptée (sha256 `9849f4e0`, signature de la clé de Google, `EB4C1BFD…`). **Chroot avec Go égal à `a63a4833`** (684 625 920 octets), **couche égale à `1690067a`**, celle de `sbuild-debian12@5b257f00`. Dossier temporaire de l'hôte effacé |
+
+Prédictions :
+- **RV-9, RV-10, RV-12, RV-13, RV-15, RV-16 et RV-17 tenues.**
+- **RV-11 tenue** : l'écart d'apt (3.0.4 contre 3.0.3) est resté sans effet, comme pour V.
+- **RV-14** : les deux URL que journalise mmdebstrap sont sur `snapshot.debian.org`. Le compte complet des requêtes n'est pas mesuré.
+- **RV-18** : 10 131 Mo libres à la fin. La part « `~/s6b` inchangé » n'est pas mesurée.
+
+**Lecture** : le domaine de rejeu reconstruit, depuis l'instantané et l'archive de go.dev, la couche du chroot de l'image de build bookworm **au bit près**. L'envoi 3 pourra donc vérifier la provenance de `ca044da7` contre une racine bâtie dans le domaine.
+
+**Laissé** :
+- dans la VM, sous `/home/replay/d12rv` : les deux tars de chroot (environ 1,1 Go), les journaux de mmdebstrap, la liste et les listes de diagnostic ;
+- sur l'hôte, le dossier vide `16/rv` (écart d'accord, déjà écrit).
+
+`/var/tmp/d12rv-mm`, `temoin.tar` et les dossiers `racine` ont été effacés. La VM et son réseau restent démarrés.
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
