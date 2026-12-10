@@ -728,6 +728,51 @@ Aucun commit entre la poussée git et `vsa`. Avant de commiter les journaux et l
 
 **Suite** : l'envoi 7 (`arreter` : arrêt de `sc-replay` et de son réseau), prédictions à écrire à sec ; puis la poussée de `9c78d968` et des commits suivants, sur « Pousse ».
 
+## Envoi 7 : arrêt de `sc-replay` et de son réseau (prédictions écrites à sec à 2026-12-10T20:07:36Z)
+
+Préparé sur « continue », après l'envoi 6. Sans virsh, sans ssh, sans cluster. Modèle relu : l'étape `arreter` de
+[`rejeu-go-releve.sh`](../../07d-deb-go126/rejeu-go-releve.sh) de la 07d (lignes 36 à 47), jouée le 30/11
+([`e9-arreter.log`](../../07d-deb-go126/resultats/e9-arreter.log) : arrêtée 2 s après la demande). L'état de départ
+attendu vient de [`d12-rv-demarrer.log`](d12-rv-demarrer.log) (16:14:09Z) ; il n'est pas relu, par la règle des actions sur les VM.
+
+### Ce que fera l'envoi 7 (boîte de la question)
+
+Un script neuf, `d12-rv-arreter.sh`, écrit après l'accord, commité, relu par le conseiller, recommité, puis lancé. Il ne modifie
+pas `d12-rv-domaine.sh` (son empreinte est citée par le journal de l'envoi 1). Journal `d12-rv-arreter.log`, refusé s'il existe.
+
+- virsh sur l'hôte, toutes avec `-c qemu:///system` : `net-info supply-chain-replay`, `domstate sc-replay`, `dominfo sc-replay`
+  (autostart), `list --name` et `domid` de chaque VM `sc-*`, avant et après ;
+- **`shutdown sc-replay`** (ACPI) si elle tourne, attente de 120 s au plus, **aucun `destroy` de repli** ;
+- **`net-destroy supply-chain-replay`** seulement si la VM est arrêtée et le réseau actif (`net-list --name`).
+
+Ce que l'envoi ne fait pas : aucun ssh, rien dans la VM, ni dans Zot, ni dans le cluster, aucune signature, aucune requête Grafana
+(les commandes virsh de l'hôte n'y sont pas visibles : précédent de l'agrandissement du 07/12 et de l'envoi 1). `sc-confiance`,
+`sc-build` et `sc-stockage` ne sont que lues.
+
+**Effets laissés** : le disque de `sc-replay` garde tout ce que RV y a écrit (`~/d12rv`, dont `r5` et la VSA ; le chroot
+bookworm ; go1.26.10 sous `/opt`, depuis la 07d). Le réseau est détruit au sens de libvirt (arrêté), sa définition reste. Sur
+l'hôte, `~/.cache/supply-chain-poc/16/rv` et `16/rv-porte` restent, et seul le journal s'ajoute dans `resultats/`. Un nouveau
+démarrage (une autre cible de la 16) se ferait par `d12-rv-domaine.sh demarrer` ou son frère, sous un nouvel accord.
+
+### Prédictions
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| RV-43 | Avant : réseau `supply-chain-replay` actif, `sc-replay` `running`, autostart `disable` | haute (état laissé par l'envoi 1, aucun arrêt depuis) |
+| RV-44 | Identifiants avant : `sc-confiance=6 sc-build=7 sc-stockage=8 sc-replay=9` | moyenne (`sc-stockage` a été redémarrée par `virsh reboot --mode acpi` pendant l'incident ; je n'ai pas mesuré qu'un redémarrage ACPI garde l'identifiant) |
+| RV-45 | `sc-replay` arrêtée en moins de 120 s, sans `destroy` | haute (2 s le 30/11 ; même VM, même Debian) |
+| RV-46 | Après : réseau inactif, `sc-replay` `shut off`, autostart `disable` | haute |
+| RV-47 | Les trois autres VM gardent leurs identifiants d'avant (la liste d'après = celle d'avant, sans `sc-replay`) | haute |
+
+**Branches d'échec** :
+- si RV-45 tombe : KO, code 1, réseau laissé actif, **rien forcé** ; la suite revient au propriétaire ;
+- si la VM est déjà arrêtée au départ (RV-43 fausse) : pas de `shutdown`, le réseau est arrêté s'il est actif, et l'écart est
+  consigné ;
+- si un identifiant d'une autre VM change entre avant et après (RV-47 fausse) : rien n'est tenté, l'écart est consigné et je lis
+  la cause sans agir.
+
+Aucune tâche de la session ne tourne (rien en arrière-plan depuis `grafana` de l'envoi 6, 20:03:31Z).
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
