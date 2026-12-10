@@ -373,3 +373,41 @@ Les URL de la variante b viennent de `nous-roues/fermeture.json` (330 URL `files
 **Correction pour le passage 2** (prédictions inchangées) : le mandataire est adressé par `localhost` (`/etc/hosts` :
 `127.0.0.1 localhost`) ; son certificat est refait par la même autorité du banc, avec `DNS:localhost` en plus de
 `IP:127.0.0.1` ; le netrc porte `machine localhost`. `ac_banc.sh` n'est pas modifié (il sert à d'autres bancs).
+
+## Phase 3c : ce qui départage a et b, et durées (prédictions écrites avant le script ; relevé `date -u` : 2026-12-10T22:15:34Z)
+
+Après la relecture des phases 3a et 3b par le conseiller : la question a/b n'est pas posée avant cette phase.
+
+### Lectures et relevés faits avant (non prédits)
+
+- **Cause du refus des adresses IP, lue** : urllib3 (`pip/_vendor/urllib3/util/ssl_.py`:436-462, 500-504) n'envoie pas de nom de
+  serveur pour une adresse IP (RFC 3546) et appelle `wrap_socket(sock)` sans `server_hostname` ; le contexte de truststore
+  exige la vérification du nom, d'où `check_hostname requires server_hostname`.
+- **`--cert` ne retire pas truststore** (`cli/index_command.py`:100-115) : le contexte de truststore est passé à la session, et
+  `--cert` devient `session.verify`. L'autorité s'ajoute donc aux racines du système (lu, non mesuré).
+- **Second lien des roues de `nous-roues`** (relevé par `find -samefile`) : `pip-sigstore/altere/deps/pip`, antérieur à ce
+  chapitre (contenu daté du 26/11). Le `chmod -R u+w` de l'effacement des dossiers de la phase 3 est passé par les liens
+  physiques jusqu'à ces inodes : modes inchangés (664 avant, 664 après), contenus inchangés (aucun `mtime` après 21:59Z), mais
+  `ctime` changé (22:12:42Z). Les bancs suivants **copient** au lieu de lier ce qu'ils effacent ainsi.
+- **Durées** : toutes les durées de la phase 3 tombent sur un pas de 0,05 s. `subprocess.run(…, timeout=…)` attend par
+  sondages, d'un pas d'au plus 0,05 s (lu dans `subprocess.py`, `_wait`). PI-13 dure 0,62 s sans réseau, contre 0,30 s en
+  phase 2 : cause N, mesurée ci-dessous.
+
+### Dispositif
+
+Celui de la phase 3a (`banc/pip_binaire3c.py`, copie construite par **copie** des roues, mandataire par `localhost`,
+`--exige-auth`, netrc). Roue des témoins : `rfc8785-0.1.4-py3-none-any.whl`.
+
+| Id | Cas | Prédiction |
+|---|---|---|
+| PI-21a | `--altere` sur la roue, variante a | code ≠ 0, « THESE PACKAGES DO NOT MATCH THE HASHES » ; sortie vide |
+| PI-21b | idem, variante b | idem |
+| PI-22 | `--index-hors` (liens de l'index sortis du préfixe, vers `/repository/hors/packages/…`), variante a | pip suit le lien : une demande `/repository/hors/packages/…`, avec les identifiants (« juste », netrc lu par hôte) ; 404 ; code ≠ 0. Aucune porte de préfixe dans pip |
+| PI-23a | `--redirige` sur la roue (302 vers `/hors-prefixe/…`, qui sert la vraie copie), variante b | pip suit : 302 puis 200 `/hors-prefixe/…`, les deux « juste » ; code 0, roue juste |
+| PI-23b | idem, variante a | idem |
+| PI-24 | `--redirige-vers https://localhost:18444` sur la roue, variante b ; second mandataire sur le port 18444, même copie, même `--exige-auth` | pip suit vers l'autre port : 302 sur 18443, puis 200 sur 18444 **« juste »** (requests retire l'en-tête au changement de port, puis remet celui du netrc, qui ne connaît pas les ports) ; code 0 |
+| PI-25 | variante a, exigence `rfc8785==0.1.4 ; sys_platform == "win32"` (faux sur l'hôte), étiquettes de la roue | code 0 ; sortie vide ; « Ignoring rfc8785 » ; 0 demande (les marqueurs suivent l'interpréteur, pas les étiquettes forcées) |
+| PI-26a | variante b par `https://127.0.0.1:18443`, `--cert <autorité du banc>`, sans `SSL_CERT_FILE` | code 2, même `ValueError` qu'au passage 1 ; 0 demande |
+| PI-26b | idem, avec `--use-deprecated=legacy-certs` | code 0, roue juste (N, faible) |
+| PI-26c | réseau ouvert : PyPI, variante b, une roue, `--cert <autorité du banc>` seul | code 0 (l'autorité s'ajoute aux racines) |
+| PI-27 | durées, roue canari `canari-rp` (index local, `--ignore-requires-python`), 10 lancements par réglage, médiane ; réglages : (1) commande de la phase 2, sans `timeout` du harnais ; (2) = (1) avec `timeout` ; (3) = (1) plus les options ajoutées en phase 3 ; puis (1) avec chacune de ces options seule | (2) − (1) ≤ 0,05 s. L'écart de 0,30 s se retrouve entre (1) et (3) ; une seule option en porte l'essentiel (N sur laquelle). Si (1) dure déjà 0,6 s, la cause est hors des options (harnais, espace de noms), N |
