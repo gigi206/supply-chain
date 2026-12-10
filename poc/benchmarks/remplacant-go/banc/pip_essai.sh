@@ -43,13 +43,27 @@ if ta != (o / "closure.json").read_text():
 do, dg = D.deps(nr), D.deps(o)
 print(f"  deps/ égaux à nous-roues/deps : {do == dg} ({len(dg)} fichiers)")
 progs, echecs = collections.Counter(), collections.Counter()
-for l in open(st):
-    m = re.match(r'\d+ +execve\("([^"]+)", .*\) = (-?\d+)', l)
-    if not m:
-        continue
-    p = m.group(1).replace(w, "<W>").replace(home, "~")
+suspens = {}  # strace -f : « execve(…) <unfinished ...> » puis « <... execve resumed> … = N » (passage 1 : 54 lancements perdus)
+
+
+def compte(p, r):
+    p = p.replace(w, "<W>").replace(home, "~")
     p = re.sub(r"<W>/out/tmp-pip/bin/python3", "<sortie>/tmp-pip/bin/python3", p)
-    (progs if m.group(2) == "0" else echecs)[p] += 1
+    (progs if r == "0" else echecs)[p] += 1
+
+
+for l in open(st):
+    m = re.match(r'(\d+) +execve\("([^"]+)", .*\) = (-?\d+)', l)
+    if m:
+        compte(m.group(2), m.group(3))
+        continue
+    m = re.match(r'(\d+) +execve\("([^"]+)", .*<unfinished \.\.\.>', l)
+    if m:
+        suspens[m.group(1)] = m.group(2)
+        continue
+    m = re.match(r'(\d+) +<\.\.\. execve resumed>.*= (-?\d+)', l)
+    if m:
+        compte(suspens.pop(m.group(1)), m.group(2))
 pip = sum(n for p, n in progs.items() if p.endswith("tmp-pip/bin/python3"))
 print(f"  invocations de python3 (lien de closure) : {pip} (sonde comprise)")
 print(f"  programmes lancés : {dict(sorted(progs.items()))}")

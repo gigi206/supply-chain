@@ -1,0 +1,14 @@
+début 2026-12-10T22:45:44Z ; commit c9697b81
+binaire : c669dd19a5370fb9
+== pip-sigstore --wheels : code 0 en 66 s
+  journal : pip: wheels downloaded by the real pip (pip 26.0.1 from ~/.local/share/mise/installs/python/3.13.12/lib/python3.13/site-packages/pip (python 3.13))
+  journal : 537 files, 811622167 bytes, 548 components, 0 edges, 0 refused
+  closure.json : 537 fichiers ; refus 0 ; sous pip/ : 356 (roues 330)
+  closure.json égal octet pour octet à nous-roues/fermeture.json traduit : True
+  deps/ égaux à nous-roues/deps : True (537 fichiers)
+  invocations de python3 (lien de closure) : 277 (sonde comprise)
+  programmes lancés : {'/usr/bin/git': 5, '/usr/lib/git-core/git': 4, '/usr/lib/git-core/git-remote-https': 1, '<W>/bin/closure': 1, '<sortie>/tmp-pip/bin/python3': 277}
+  tentatives échouées (execve ≠ 0) : {'<W>/out/tmp-pip/bin/lsb_release': 329, '<W>/out/tmp-pip/bin/uname': 329}
+  dossier tmp-pip restant : False
+  dossier de Python de mise : 0 entrée(s) modifiée(s) depuis le début
+fin 2026-12-10T22:46:55Z

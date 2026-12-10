@@ -202,3 +202,19 @@ Script `banc/pip_binaire3c.py` (sur `1aac9447`) ; journal [resultats/pip-binaire
 - **Durées** : les options de la phase 3 ne coûtent rien de mesurable ; le `timeout` du harnais arrondit au pas de 0,05 s. Les
   durées absolues ont doublé depuis la phase 2 sans cause établie : seules les comparaisons faites dans un même passage valent
   (a contre b, PI-14c).
+
+## Code et essai (code `74dc4614` ; essai 2026-12-10T22:45:44Z à 22:46:55Z, `banc/pip_essai.sh` sur `c9697b81`, journal `resultats/pip-essai-1.txt`)
+
+| Id | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| tests go | 19 paquets ok | 19 paquets ok ; le test de la garde échoue sous mutation (garde coupée : 3 lancements au lieu de 1) | **tenue** |
+| essai, code et refus | code 0, 0 refus | code 0 en 66 s, 0 refus | **tenue** |
+| essai, fichiers | 330 roues par pip, 26 sdists par le client ; `closure.json` égal à `nous-roues/fermeture.json` traduit | 537 fichiers, dont 356 sous `pip/` (330 roues) ; `closure.json` égal octet pour octet ; `deps/` égaux (537) | **tenue** |
+| essai, invocations | 330 (hors sonde) ; au plus 10 min | 331 lancements du lien `python3`, sonde comprise ; 66 s en tout | **tenue** |
+| essai, programmes | hors git : `python3.13` seul ; ni `lsb_release`, ni `uname`, ni `rustc`, ni `keyring` | lancés : closure 1, `python3` 331, git 9, `git-remote-https` 1 ; `lsb_release` et `uname` tentés 330 fois chacun, **introuvables** (execve en échec) | **tenue** |
+| essai, écritures | 0 sous le dossier de Python de mise | 0 entrée modifiée ; `tmp-pip` retiré de la sortie | **tenue** |
+
+**Relevé corrigé après le passage** : le banc comptait 277 lancements de `python3`. Les 54 manquants étaient des lignes
+`execve(…) <unfinished ...>` de strace, que des processus parallèles coupent en deux, et que l'analyseur ne lisait pas. Les deux
+nombres de la ligne « programmes » viennent du même `strace.txt`, relu en suivant ces lignes ; l'analyseur de `pip_essai.sh` est
+corrigé pour les passages suivants.
