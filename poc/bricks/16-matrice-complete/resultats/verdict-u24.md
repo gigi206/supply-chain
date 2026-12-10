@@ -52,7 +52,7 @@ Critères lus dans le doc 04, lignes 9 à 16 (les huit). Une distribution n'est 
 
 **Recommandation : À surveiller.** C'est la lecture à la lettre de la règle : « un critère manque » suffit, et cinq critères ne sont pas établis. « Sain » demanderait de justifier ces manques, et l'ancre de la clé par l'hôte seul resterait. « Sans entrée » laisserait la cible sans verdict, contre le point 2 du README de la 16. Aucun cas de « Risqué » n'est réalisé.
 
-**Portée** : le verdict de noble ne couvre **pas** les paquets pris dans `universe`. Leur régime reste non établi ; il se tranche à la question suivante, celle de nodejs de noble.
+**Portée** : le verdict de noble ne couvre **pas** les paquets pris dans `universe`. Leur régime reste non établi ; il se tranche à la question suivante, celle de nodejs de noble. *Note du 10/12/2026 (écrite après 22:40:28Z, `date -u`) : inexact. La question de nodejs ne tranche que la source `nodejs` ; le régime de `universe` reste non établi, et mmdebstrap se traite à la question des outils ([`verdict-u24-nodejs.md`](verdict-u24-nodejs.md)).*
 
 **Statut** : répondue, « À surveiller (Reco.) », verbatim, réponse reçue à 2026-12-10T22:35:05Z (question posée à 22:34:36Z) ; inscrit au doc 04 en additif aux lignes 153 et 227 à 2026-12-10T22:36:04Z.
 
