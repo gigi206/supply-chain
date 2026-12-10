@@ -6,9 +6,10 @@
 #   PB-V2 : même chose, bascule coupée par pnpm_config_manage_package_manager_versions=false, puis par --pm-on-fail=ignore ;
 #   PB-V3 : les deux coupures sur pnpm-defu (épingle pnpm@10.33.4).
 # Aucune phase réseau ici : elle ne sera écrite qu'avec une coupure prouvée.
-# Usage : bash pnpm_binaire1.sh <dossier de travail neuf>
+# Passage 2 (cadrage, additif du passage 1) : PB-V2b et PB-V3 seulement, avec pnpm_config_fetch_retries=0.
+# Usage : bash pnpm_binaire1.sh <dossier de travail neuf> [2]
 set -u
-W=$1
+W=$1; P=${2:-1}
 if [ -e "$W" ]; then echo "ARRÊT : $W existe déjà"; exit 1; fi
 mkdir -p "$W"
 PN=$HOME/.local/share/mise/installs/aqua-pnpm-pnpm/12.26.0/pnpm
@@ -20,7 +21,7 @@ mkdir -p "$W/bin"; ln -s "$PN" "$W/bin/pnpm"
 lance() {
   local n=$1 cwd=$2; shift 2
   local d=$W/$n; mkdir -p "$d"/{home,config,cache,data,state,pnpm-home}
-  local e=(env -i "PATH=$W/bin" "HOME=$d/home" "XDG_CONFIG_HOME=$d/config" "XDG_CACHE_HOME=$d/cache" "XDG_DATA_HOME=$d/data"
+  local e=(env -i ${RET:+"$RET"} "PATH=$W/bin" "HOME=$d/home" "XDG_CONFIG_HOME=$d/config" "XDG_CACHE_HOME=$d/cache" "XDG_DATA_HOME=$d/data"
     "XDG_STATE_HOME=$d/state" "PNPM_HOME=$d/pnpm-home")
   while [ $# -gt 0 ] && [[ $1 =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; do e+=("$1"); shift; done
   (cd "$cwd" && unshare -rn strace -f -o "$d/strace" -e trace=execve,connect "${e[@]}" "$W/bin/pnpm" "$@" > "$d/log" 2>&1)
@@ -32,10 +33,13 @@ bilan() {  # $1 nom, $2 code
   echo "$1 : code $2 ; execve :$ex ; connect AF_INET* : $co ; mentions 11.20.0 / 10.33.4 : $(grep -c -E '11\.20\.0|10\.33\.4' "$d/log") ; fin : $(grep -v '^\s*$' "$d/log" | tail -3 | tr '\n' ' ' | sed "s#$HOME#~#g; s#$W#<W>#g" | cut -c1-300)"
 }
 mkdir -p "$W/vide"
-for c in fetch install store config; do lance "PB-O-$c" "$W/vide" help "$c"; r=$?; echo "== PB-O help $c (code $r)"; sed "s#$HOME#~#g" "$W/PB-O-$c/log"; done
+RET=; [ "$P" = 2 ] && RET=pnpm_config_fetch_retries=0
 copie() { cp -r "$F/$1/depot" "$W/$2"; rm -rf "$W/$2/.git"; }
+if [ "$P" = 1 ]; then
+for c in fetch install store config; do lance "PB-O-$c" "$W/vide" help "$c"; r=$?; echo "== PB-O help $c (code $r)"; sed "s#$HOME#~#g" "$W/PB-O-$c/log"; done
 copie pnpm-ni ni-V; lance PB-V "$W/ni-V" fetch --store-dir "$W/PB-V/store"; bilan PB-V $?
 copie pnpm-ni ni-V2a; lance PB-V2a "$W/ni-V2a" pnpm_config_manage_package_manager_versions=false fetch --store-dir "$W/PB-V2a/store"; bilan PB-V2a $?
+fi
 copie pnpm-ni ni-V2b; lance PB-V2b "$W/ni-V2b" fetch --pm-on-fail=ignore --store-dir "$W/PB-V2b/store"; bilan PB-V2b $?
 copie pnpm-defu defu-V; lance PB-V3-0 "$W/defu-V" fetch --store-dir "$W/PB-V3-0/store"; bilan PB-V3-0 $?
 copie pnpm-defu defu-Va; lance PB-V3a "$W/defu-Va" pnpm_config_manage_package_manager_versions=false fetch --store-dir "$W/PB-V3a/store"; bilan PB-V3a $?
