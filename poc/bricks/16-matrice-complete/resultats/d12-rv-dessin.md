@@ -777,6 +777,24 @@ l'hôte : aucun processus ne nomme `replay@`, `d12-rv-` ni `virsh`, hors la comm
 Une fois la VM arrêtée, RV-42 reste « en partie » : l'état de `~/d12rv/r5` ne sera relu qu'à un prochain démarrage. Aucun ssh de
 relecture n'est ajouté, aucun choix n'en dépend.
 
+### Envoi 7 : accord, script et banc (10/12/2026)
+
+Accord « Lancer l'envoi 7 (Reco.) » : question à 2026-12-10T20:09:53Z, réponse à 20:10:09Z (journal de la session).
+Script [`d12-rv-arreter.sh`](../d12-rv-arreter.sh) commité en `e6bef6fc` (empreinte `0b05e389`). Par rapport au modèle de la 07d :
+`grep -x … > /dev/null` au lieu de `grep -qx` en bout de tube ; `domstate` relu (« shut off » exigé) avant tout `net-destroy`, car
+la boucle d'attente s'arrête aussi si virsh échoue ; identifiants des autres VM comparés avant et après ; garde `ACCORD`.
+
+Banc hors ligne à 20:11:33Z, sous `~/.cache/supply-chain-poc/16/rv-arret-banc`, avec une doublure de `virsh` qui consigne
+chaque appel :
+
+| Cas | Résultat | Appels qui changent l'état |
+|---|---|---|
+| arrêt normal | code 0 ; arrêtée 2 s après la demande ; réseau arrêté ; autres VM inchangées | `shutdown sc-replay`, `net-destroy supply-chain-replay` |
+| VM déjà arrêtée, réseau inactif | code 0 ; deux lignes « ÉCART » ; autres VM inchangées | aucun |
+| VM qui ne s'arrête pas (attente ramenée à 4 s dans la copie) | code 1 ; « KO … rien forcé » ; réseau laissé actif | `shutdown sc-replay` seul, aucun `destroy` |
+| sans `ACCORD` | refus, code 1 | aucun |
+| journal existant | refus, code 1 | aucun |
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
