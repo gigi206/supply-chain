@@ -10,6 +10,7 @@ NODE=$HOME/.local/share/mise/installs/node/22.22.0/bin
 GO=$HOME/.local/share/mise/installs/go/1.24.7/bin
 GO_FERMETURE=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/bin  # go de la façade (gomod)
 CARGO_FERMETURE=$HOME/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/bin  # vrai cargo de la façade (cadrage-cargo-binaire.md)
+PNPM_FERMETURE=$HOME/.local/share/mise/installs/aqua-pnpm-pnpm/12.26.0  # vrai pnpm de la façade (cadrage-pnpm-binaire.md)
 CARGO=$HOME/.cargo/bin/cargo
 F=$HOME/.cache/supply-chain-argo-l3/fermetures/reel
 CAP=$HOME/.cache/supply-chain-argo-l3/remplacant-go/nexus/captures  # captures du vrai Nexus (hors git, manifeste commité)
@@ -22,7 +23,7 @@ mkdir -p "$W/cales"
 printf '#!/bin/sh\nSSL_CERT_FILE=%s exec %s "$@"\n' "$W/tls/ac.pem" "$GO/go" > "$W/cales/go"
 printf '#!/bin/sh\nSSL_CERT_FILE=%s CARGO_HTTP_CAINFO=%s exec %s "$@"\n' "$W/tls/ac.pem" "$W/tls/ac.pem" "$CARGO" > "$W/cales/cargo"
 chmod +x "$W/cales/go" "$W/cales/cargo"
-export W KBC CP NODE BANC PORT GO_FERMETURE CARGO_FERMETURE
+export W KBC CP NODE BANC PORT GO_FERMETURE CARGO_FERMETURE PNPM_FERMETURE
 
 plateforme() {  # $1 fichier, $2 « oui » pour allow-package-registry-proxy=true, $3 « sans-go » pour omettre gomod
   { echo "[artifact-registry]"; [ "$2" = oui ] && echo "allow-package-registry-proxy=true"
@@ -57,7 +58,7 @@ depot_de() {  # dépôt Nexus du mandataire d'un type
 # l'autorité du banc est crue, $7 variables en plus (séparées par des espaces)
 kbc() {
   local d=$1; mkdir -p "$d/maison"
-  env -i HOME="$d/maison" PATH="$W/bin:$CP/bin:$NODE:$GO_FERMETURE:$CARGO_FERMETURE:/usr/bin:/bin" COREPACK_HOME="$CP" COREPACK_ENABLE_NETWORK=0 \
+  env -i HOME="$d/maison" PATH="$W/bin:$CP/bin:$NODE:$GO_FERMETURE:$CARGO_FERMETURE:$PNPM_FERMETURE:/usr/bin:/bin" COREPACK_HOME="$CP" COREPACK_ENABLE_NETWORK=0 \
     ${6:+SSL_CERT_FILE=$W/tls/ac.pem} SOURCE_DATE_EPOCH=1764547200 ${4:+PLATFORM_CONFIG_FILE=$4} KBC_LOG_LEVEL=info \
     KBC_PD_INPUT="$2" KBC_PD_SOURCE_DIR="$d/source" KBC_PD_OUTPUT_DIR="$d/cachi2/output" KBC_PD_SBOM_FORMAT="$3" KBC_PD_MODE=strict \
     KBC_PD_OUTPUT_DIR_MOUNT_POINT=/cachi2/output KBC_PD_ENV_FILES="$d/cachi2/prefetch.env $d/cachi2/prefetch-env.json" \

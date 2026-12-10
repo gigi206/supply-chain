@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Pièce E des types mesurés à la demande « ben vérifie » (04/12/2026), sans réseau, avec le binaire d'un rejeu (<dossier>/bin/closure) :
 #   état 1, env seul : Maven (maven_e2e du corpus de Hermeto), meson (CLI11, SQLiteCpp) ; CMake (Hexi, ninja) avec $CLOSURE_CMAKE_ARGS ;
-#   état 1, env seul : pnpm 12 (antfu/ni ; aide du banc nommée : pnpm_config_manage_package_manager_versions=false, le projet
-#   épinglant pnpm 11.20.0) ;
+#   état 1, env seul : pnpm 12 (antfu/ni) sur le magasin de pnpm (cadrage-pnpm-binaire.md : variables écrites par env, bascule
+#   coupée par env, plus d'aide du banc) ; témoin : un fichier du magasin altéré à date remise, refusé par closure env ;
 #   yarn 2+ : servi par l'exécution de yarn au prefetch (décision du propriétaire du 04/12/2026), mesuré par konflux_yarn.sh et
 #   yarn_canaris.sh ; l'essai d'avant, yarn 4 servi par le registre du banc (registre_banc.py, état 2), est retiré :
 #   que l'outil ne fournit pas ; fermetures prises dans <dossier>/f (diff_fermetures.py).
@@ -82,13 +82,23 @@ for c in hexi:-DENABLE_TESTING=ON ninja:-DBUILD_TESTING=ON:-DCMAKE_DISABLE_FIND_
   done
 done
 
-# --- pnpm 12 : env seul (registre file: sur deps/npm et trustLockfile, écrits par env), puis typescript-6.0.3 changé
+# --- pnpm 12 : env seul (magasin de pnpm, variables écrites par env), puis témoin : le fichier du magasin qui porte le package.json
+# de tinyexec altéré avec sa date remise (pnpm l'installerait, PB-E c) : closure env doit refuser avant pnpm. Copies par cp -a
+# (pas de liens durs : l'altération toucherait la fermeture du rejeu).
 for cas in sain temoin; do
-  W=$E/pnpm-env/$cas; mkdir -p "$W/maison"; cp -al "$D/f/go-reel-pnpm-ni" "$W/out"; cp -r "$F/reel/pnpm-ni/src" "$W/src"
+  W=$E/pnpm-env/$cas; mkdir -p "$W/maison"; cp -a "$D/f/go-reel-pnpm-ni" "$W/out"; cp -r "$F/reel/pnpm-ni/src" "$W/src"
+  if [ $cas = temoin ]; then
+    h=$(sha512sum "$(find "$E/pnpm-env/sain/src/node_modules/.pnpm" -path '*/node_modules/tinyexec/package.json' | head -1)" | cut -d' ' -f1)
+    mf=$(ls "$W/out/deps/pnpm/store/v11/files/${h:0:2}/${h:2}"* | head -1)
+    chmod u+w "$(dirname "$mf")" "$mf"; cp -p "$mf" "$W/date-ref"; printf '\n' >> "$mf"; touch -r "$W/date-ref" "$mf"; chmod a-w "$mf"
+    "$B" env "$W/out" "$W/travail" > "$W/env.log" 2>&1; r=$?
+    if [ $r != 0 ] && grep -q 'sha256 differs from closure.json' "$W/env.log" && [ ! -e "$W/travail/closure.env" ]; then
+      ok "pnpm (env) témoin" "refus de closure env (fichier du magasin altéré, date remise) : $(grep -o 'pnpm/store/v11/files/[0-9a-f]\{2\}/[0-9a-f]\{8\}' "$W/env.log" | head -1)… : sha256 differs from closure.json ; pnpm non lancé"
+    else ok "pnpm (env) témoin" "NON VU (code $r, $W/env.log)"; fi
+    continue
+  fi
   "$B" env "$W/out" "$W/travail" >/dev/null
-  [ $cas = temoin ] && echo "200 /typescript/-/typescript-6.0.3.tgz" > "$W/servi.log" && python3 -I "$BANC/changer_npm.py" "$W/servi.log" "$W/out/deps/npm" >/dev/null
-  timeout 900 unshare -rn bash -c ". $W/travail/closure.env; export HOME=$W/maison XDG_DATA_HOME=$W/x/data XDG_CACHE_HOME=$W/x/cache XDG_STATE_HOME=$W/x/state XDG_CONFIG_HOME=$W/x/config CI=1 PATH=$PN:$NODE:/usr/bin:/bin pnpm_config_manage_package_manager_versions=false pnpm_config_fetch_retries=0; cd $W/src && pnpm install --frozen-lockfile --ignore-scripts > $W/install.log 2>&1"
+  timeout 900 unshare -rn bash -c ". $W/travail/closure.env; export HOME=$W/maison XDG_DATA_HOME=$W/x/data XDG_CACHE_HOME=$W/x/cache XDG_STATE_HOME=$W/x/state XDG_CONFIG_HOME=$W/x/config CI=1 PATH=$PN:$NODE:/usr/bin:/bin pnpm_config_fetch_retries=0; cd $W/src && pnpm install --frozen-lockfile --ignore-scripts > $W/install.log 2>&1"
   r=$?
-  if [ $cas = sain ]; then [ $r = 0 ] && [ -d "$W/src/node_modules/.pnpm/typescript@6.0.3" ] && ok "pnpm (env)" "construit par env seul ($(grep -o 'Packages: +[0-9]*' "$W/install.log"), typescript@6.0.3 installé)" || ok "pnpm (env)" "ÉCHEC ($W/install.log)"
-  else grep -q 'ERR_PNPM_TARBALL_INTEGRITY' "$W/install.log" && [ $r != 0 ] && ok "pnpm (env) témoin" "refus : ERR_PNPM_TARBALL_INTEGRITY ; fichiers altérés installés : $(grep -rl '"x-altered"' "$W/src/node_modules" 2>/dev/null | wc -l)" || ok "pnpm (env) témoin" "NON VU ($W/install.log)"; fi
+  [ $r = 0 ] && [ -d "$W/src/node_modules/.pnpm/typescript@6.0.3" ] && ok "pnpm (env)" "construit par env seul ($(grep -o 'Packages: +[0-9]*' "$W/install.log"), typescript@6.0.3 installé)" || ok "pnpm (env)" "ÉCHEC ($W/install.log)"
 done

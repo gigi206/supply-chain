@@ -18,12 +18,15 @@ GO_FERMETURE=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchai
 NODE_FERMETURE=$HOME/.local/share/mise/installs/node/22.22.0/bin
 # cargo par le vrai cargo (cadrage-cargo-binaire.md) : closure prend le cargo du PATH et refuse les cales de rustup et de mise
 CARGO_FERMETURE=$HOME/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/bin
-export PATH="$GO_FERMETURE:$NODE_FERMETURE:$CARGO_FERMETURE:$PATH"
+# pnpm par le vrai pnpm (cadrage-pnpm-binaire.md) : closure prend le pnpm du PATH et refuse la cale de mise
+PNPM_FERMETURE=$HOME/.local/share/mise/installs/aqua-pnpm-pnpm/12.26.0
+export PATH="$GO_FERMETURE:$NODE_FERMETURE:$CARGO_FERMETURE:$PNPM_FERMETURE:$PATH"
 mkdir -p "$D/bin"
 echo "début $(date -u +%FT%TZ) ; commit $(git rev-parse --short HEAD) ; dossier $D"
 echo "go de closure (gomod) : $(command -v go) ; $(go version)"
 echo "node de closure (npm) : $(command -v node) ; $(node --version)"
 echo "cargo de closure : $(command -v cargo) ; $(cargo --version)"
+echo "pnpm de closure : $(command -v pnpm) ; $(sha256sum "$(command -v pnpm)" | cut -c1-16)"
 (cd "$M" && CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o "$D/bin/closure" ./cmd/closure \
   && for p in yaml toml ini xz; do CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" build -buildvcs=false -o "$D/bin/probe-$p" ./bench/probe-$p; done \
   && CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" test ./... 2>&1 | grep -c '^ok' | sed 's/^/tests go : paquets ok /')
@@ -104,6 +107,9 @@ bash "$BANC/mandataires_temoins.sh" "$D/bin-hermeto" "$D/mandataires" 2>&1 | tee
 bash "$BANC/npm_temoins.sh" "$B" "$D/npm-temoins" 2>&1 | tee "$D/npm-temoins.txt" | grep -E '^T[0-9]'
 # cargo par le vrai cargo (cadrage-cargo-binaire.md) : témoins CT0 à CT11 (cales, parents, canaris, cache altéré), réseau (crates.io)
 bash "$BANC/cargo_temoins.sh" "$B" "$D/cargo-temoins" 2>&1 | tee "$D/cargo-temoins.txt" | grep -E '^CT[0-9]'
+# pnpm par le vrai pnpm (cadrage-pnpm-binaire.md) : témoins PT0 à PT15 (cale, réglages refusés, D-P5, canaris, .npmrc, parent,
+# overrides, magasin et index altérés, paquet optionnel altéré, projet épinglé) ; port 18443 (PT14, PT15, réseau)
+bash "$BANC/pnpm_temoins.sh" "$B" "$D/pnpm-temoins" 2>&1 | tee "$D/pnpm-temoins.txt" | grep -E '^PT[0-9]'
 bash "$BANC/chemins_file.sh" "$D/bin/closure" "$D/chemins-file" 2>&1 | tee "$D/chemins-file.txt"
 bash "$BANC/file_racine.sh" "$D/bin/closure" "$D/file-racine" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" 2>&1 | tee "$D/file-racine.txt"
 bash "$BANC/local_racine.sh" "$D/bin/closure" "$D/local-racine" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" 2>&1 | tee "$D/local-racine.txt"

@@ -2,14 +2,28 @@
 
   sorties <cachi2 sans mandataire> <cachi2 avec mandataire> : X1, même sortie hors marque (arbre deps/ par empreintes,
       closure.json, fichiers d'env, .build-config.json, bom.json sans externalReferences « proxy URL » ni sourceInfo) ;
-      affiche aussi le nombre de composants marqués.
+      affiche aussi le nombre de composants marqués. « Égal » pour le magasin de pnpm (cadrage-pnpm-binaire.md, additif de
+      18:34) : arbres égaux sauf les octets de pnpm/store/v11/index.db, clés de son package_index égales, closure.json égal une
+      fois retirés la taille et le sha256 d'index.db (l'index change d'un lancement à l'autre, PB-RP).
   marques <bom de Hermeto> <bom de closure> : X3, composants marqués et URL de marque (CycloneDX ou SPDX), comparés sur les
       purls communs ; la racine (purl différent selon la source) est comptée à part.
 """
 import hashlib
 import json
 import os
+import sqlite3
 import sys
+
+INDEX = "pnpm/store/v11/index.db"
+
+
+def cles_index(p):
+    """Clés de package_index d'un index.db, lu sans rien écrire à côté (immutable=1)."""
+    c = sqlite3.connect(f"file:{p}?mode=ro&immutable=1", uri=True)
+    try:
+        return sorted(k for (k,) in c.execute("select key from package_index"))
+    finally:
+        c.close()
 
 
 def arbre(d):
@@ -45,6 +59,11 @@ def sans_marque(bom):
 def sorties(a, b):
     ecarts = []
     ta, tb = arbre(os.path.join(a, "output", "deps")), arbre(os.path.join(b, "output", "deps"))
+    pnpm = INDEX in ta and INDEX in tb
+    if pnpm:  # « égal » de pnpm : l'index hors comparaison d'octets, ses clés comparées
+        ta[INDEX] = tb[INDEX] = "index.db"
+        if cles_index(os.path.join(a, "output", "deps", INDEX)) != cles_index(os.path.join(b, "output", "deps", INDEX)):
+            ecarts.append("index.db de pnpm : clés différentes")
     if ta != tb:
         ecarts.append(f"deps/ : {len(set(ta) ^ set(tb))} chemins d'un seul côté, "
                       f"{sum(1 for k in set(ta) & set(tb) if ta[k] != tb[k])} contenus différents")
@@ -65,6 +84,9 @@ def sorties(a, b):
             else:
                 ecarts.append(f"closure.json : url de {k} différente")
         x.pop("url", None); y.pop("url", None)
+        if pnpm and k == INDEX:
+            for z in (x, y):
+                z.pop("size", None); z.pop("sha256", None)
         if x != y:
             ecarts.append(f"closure.json : {k} différent")
     if {k: v for k, v in ca.items() if k != "files"} != {k: v for k, v in cb.items() if k != "files"}:
@@ -83,6 +105,7 @@ def sorties(a, b):
         ecarts.append("bom.json hors marque : différent")
     print(f"{len(ta)} fichiers sous deps/ ; marqués : {na} sans mandataire, {nb} avec ; "
           + (f"url de fichiers pip vers le mandataire dans closure.json : {urls} ; " if urls else "")
+          + ("égal de pnpm (index.db hors octets, clés égales) ; " if pnpm else "")
           + ("sortie identique hors marque" if not ecarts else "ÉCARTS : " + " ; ".join(ecarts)))
     return 1 if ecarts or na else 0
 

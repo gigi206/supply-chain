@@ -90,14 +90,19 @@ echo -n "X4 generic : "; python3 -I "$BANC/mandataire_compare.py" sorties "$W/ge
 # X5 et Z5 : témoins par la façade seule, sous unshare -rn sauf les refus de réglage
 temoin() {  # $1 nom, $2 options du mandataire, $3 variables, $4 entrée, $5 source
   local d=$W/temoin-$1; mkdir -p "$d/maison"; cp -r "$5" "$d/source"
-  isole "$d.journal" "$2" "env -i HOME=$d/maison PATH=$CARGO_FERMETURE:/usr/bin:/bin SSL_CERT_FILE=$W/tls/ac.pem $3 $W/bin/hermeto fetch-deps '$4' --source $d/source --output $d/output > $d.log 2>&1"
+  isole "$d.journal" "$2" "env -i HOME=$d/maison PATH=$CARGO_FERMETURE:$PNPM_FERMETURE:/usr/bin:/bin SSL_CERT_FILE=$W/tls/ac.pem $3 $W/bin/hermeto fetch-deps '$4' --source $d/source --output $d/output > $d.log 2>&1"
   local r=$?
   local raison; raison=$(grep -m1 -oE '(ERROR|Error:) .*' "$d.log" | cut -c1-150)
   if [ $r != 0 ] && [ ! -e "$d/output/bom.json" ]; then echo "X5 OK $1 : code $r ; $raison"; else echo "X5 KO $1 : code $r ; bom.json : $([ -e "$d/output/bom.json" ] && echo oui || echo non) ; $raison"; fi
 }
 PN=$W/pnpm-base/source
-temoin altere "--altere /typescript/-/typescript-6.0.3.tgz" "HERMETO_PNPM__PROXY_URL=$M/npm-proxy/" '{"type": "pnpm"}' "$PN"
-temoin redirige "--redirige /typescript/-/typescript-6.0.3.tgz" "HERMETO_PNPM__PROXY_URL=$M/npm-proxy/" '{"type": "pnpm"}' "$PN"
+# archive altérée et redirection hors du préfixe : le client de closure, éprouvé sur bundler (cadrage-pnpm-binaire.md, additif de
+# 18:34) ; puis pnpm, qui télécharge lui-même : altere refusé par pnpm, redirige suivi par pnpm (code 0 prévu : recul accepté)
+GB=/downloads/actionpack-8.1.3.gem; mkdir -p "$W/x5-bundler"; source_de bundler "$W/x5-bundler/s"  # source intacte
+temoin altere "--altere $GB" "HERMETO_BUNDLER__PROXY_URL=$M/rubygems-proxy/" '{"type": "bundler"}' "$W/x5-bundler/s"
+temoin redirige "--redirige $GB" "HERMETO_BUNDLER__PROXY_URL=$M/rubygems-proxy/" '{"type": "bundler"}' "$W/x5-bundler/s"
+temoin pnpm-altere "--altere /typescript/-/typescript-6.0.3.tgz" "HERMETO_PNPM__PROXY_URL=$M/npm-proxy/" '{"type": "pnpm"}' "$PN"
+temoin pnpm-redirige "--redirige /typescript/-/typescript-6.0.3.tgz" "HERMETO_PNPM__PROXY_URL=$M/npm-proxy/" '{"type": "pnpm"}' "$PN"
 temoin identifiant "" "HERMETO_PNPM__PROXY_URL=$M/npm-proxy/ HERMETO_PNPM__PROXY_LOGIN=u" '{"type": "pnpm"}' "$PN"
 temoin url-identifiants "" "HERMETO_PNPM__PROXY_URL=https://u:p@127.0.0.1:$PORT/repository/npm-proxy/" '{"type": "pnpm"}' "$PN"
 temoin http "" "HERMETO_PNPM__PROXY_URL=http://127.0.0.1:$PORT/repository/npm-proxy/" '{"type": "pnpm"}' "$PN"
@@ -112,14 +117,21 @@ p, m = sys.argv[1], sys.argv[2]; t = open(p).read(); a = '"resolved": "https://r
 assert a in t; open(p, "w").write(t.replace(a, '"resolved": "' + m, 1))
 PY
 temoin url-sources "" "HERMETO_NPM__PROXY_URL=$M/npm-proxy/" '{"type": "npm"}' "$W/npm-source-mandataire/s"
-# pas de repli : le mandataire répond 404 pour une archive, réseau ouvert (hors unshare) ; refus attendu, aucune requête au registre
-d=$W/temoin-sans-repli; mkdir -p "$d/maison"; cp -r "$PN" "$d/source"; mandataire "$CAP" copie "$d.journal" --absent /typescript/-/typescript-6.0.3.tgz
-env -i HOME="$d/maison" PATH=/usr/bin:/bin SSL_CERT_FILE="$W/tls/ac.pem" HERMETO_PNPM__PROXY_URL="$M/npm-proxy/" \
-  "$W/bin/hermeto" fetch-deps '{"type": "pnpm"}' --source "$d/source" --output "$d/output" > "$d.log" 2>&1; r=$?; arreter
-raison=$(grep -m1 -oE '(ERROR|Error:) .*' "$d.log" | cut -c1-150)
-if [ $r != 0 ] && [ ! -e "$d/output/bom.json" ]; then echo "X5 OK sans-repli (réseau ouvert) : code $r ; 404 servis : $(grep -c '^404' "$d.journal") ; $raison"
-else echo "X5 KO sans-repli : code $r ; $raison"; fi
-echo "X5 requêtes servies par les témoins altere et redirige : $(cat "$W/temoin-altere.journal" "$W/temoin-redirige.journal" | awk '{print $1}' | sort | uniq -c | tr '\n' ' ' | tr -s ' ')"
+# pas de repli : le mandataire répond 404 pour une archive, réseau ouvert (hors unshare) ; refus attendu, aucune requête au registre ;
+# bundler (le client de closure), puis pnpm (registre fixé par closure)
+sans_repli() {  # $1 nom, $2 source, $3 chemin absent, $4 variable, $5 entrée
+  local d=$W/temoin-$1; mkdir -p "$d/maison"; cp -r "$2" "$d/source"; mandataire "$CAP" copie "$d.journal" --absent "$3"
+  env -i HOME="$d/maison" PATH=$CARGO_FERMETURE:$PNPM_FERMETURE:/usr/bin:/bin SSL_CERT_FILE="$W/tls/ac.pem" "$4" \
+    "$W/bin/hermeto" fetch-deps "$5" --source "$d/source" --output "$d/output" > "$d.log" 2>&1; local r=$?; arreter
+  local raison; raison=$(grep -m1 -oE '(ERROR|Error:) .*' "$d.log" | cut -c1-150)
+  if [ $r != 0 ] && [ ! -e "$d/output/bom.json" ]; then echo "X5 OK $1 (réseau ouvert) : code $r ; 404 servis : $(grep -c '^404' "$d.journal") ; $raison"
+  else echo "X5 KO $1 : code $r ; $raison"; fi
+}
+sans_repli sans-repli "$W/x5-bundler/s" "$GB" "HERMETO_BUNDLER__PROXY_URL=$M/rubygems-proxy/" '{"type": "bundler"}'
+sans_repli pnpm-sans-repli "$PN" /typescript/-/typescript-6.0.3.tgz "HERMETO_PNPM__PROXY_URL=$M/npm-proxy/" '{"type": "pnpm"}'
+for x in altere redirige pnpm-altere pnpm-redirige; do
+  echo "X5 requêtes servies par le témoin $x : $(awk '{print $1}' "$W/temoin-$x.journal" | sort | uniq -c | tr '\n' ' ' | tr -s ' ')"
+done
 
 # X7 : mobster sur les SBOM marqués (syft sur la source de pnpm)
 "$SYFT" scan "dir:$W/pnpm-mesure/source" -o "cyclonedx-json=$W/syft.cdx.json" -o "spdx-json=$W/syft.spdx.json" -q 2> "$W/syft.log"

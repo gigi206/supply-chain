@@ -33,7 +33,7 @@ LOGIN=canari-login-7f3a; MDP=canari-mdp-91bd; FAUX=canari-faux-2c5e
 B64J=$(printf '%s:%s' "$LOGIN" "$MDP" | base64 -w0); B64F=$(printf '%s:%s' "$LOGIN" "$FAUX" | base64 -w0)
 CAN=("$LOGIN" "$MDP" "$FAUX" "$B64J" "$B64F")
 umask 077; printf 'Basic %s' "$B64J" > "$W/exige"; umask 022
-CHEMIN="$CP/bin:$NODE:$GO_FERMETURE:$CARGO_FERMETURE:/usr/bin:/bin"
+CHEMIN="$CP/bin:$NODE:$GO_FERMETURE:$CARGO_FERMETURE:$PNPM_FERMETURE:/usr/bin:/bin"
 TYPES="gomod pnpm bundler cargo pip yarn npm"  # npm ajouté après le rejeu 32 (closure fetch avec identifiants)
 
 paquets_de() {  # liste de closure fetch
@@ -89,23 +89,11 @@ canaris() {  # canaris dans l'arbre de sortie, les journaux, et les execve des e
   echo "canaris : fichiers $n ; execve enfants $s"
 }
 # egal : deux arbres, fichier par fichier ; le chemin absolu du dossier du cas (avant « /output ») est neutralisé dans le contenu,
-# les fichiers d'environnement nommant la sortie (passage 1 : seul écart entre MT-base et MT-juste de cargo et pip)
-egal() {
-  python3 -I - "$1" "$2" <<'PY'
-import os, sys
-def arbre(d):
-    cas = d.split("/output")[0].encode()
-    r = {}
-    for b, _, fs in os.walk(d):
-        for f in fs:
-            p = os.path.join(b, f)
-            r[os.path.relpath(p, d)] = (("lien:" + os.readlink(p)).encode() if os.path.islink(p) else open(p, "rb").read()).replace(cas, b"<cas>")
-    return r
-a, b = arbre(sys.argv[1]), arbre(sys.argv[2])
-dif = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
-print(f"égal ({len(a)} fichiers)" if not dif else f"DIFFÉRENT ({len(dif)} fichiers : {', '.join(dif[:4])})")
-PY
-}
+# les fichiers d'environnement nommant la sortie (passage 1 : seul écart entre MT-base et MT-juste de cargo et pip).
+# « Égal » de pnpm (cadrage-pnpm-binaire.md, additif de 18:34, pnpm_egal.py) : l'index.db du magasin hors comparaison d'octets,
+# ses clés comparées ; closure.json comparé une fois retirés la taille et le sha256 d'index.db (memes_cj pour un closure.json seul).
+egal() { python3 -I "$BANC/pnpm_egal.py" arbres "$1" "$2"; }
+memes_cj() { python3 -I "$BANC/pnpm_egal.py" closure "$1" "$2"; }
 memes() { cmp -s "$1" "$2" && echo égal || echo DIFFÉRENT; }
 raison() { grep -m1 -oE '(ERROR|REFUSED:|Error:) .*' "$1/log" | sed -E 's/^[0-9-]+ [0-9:]+ //' | cut -c1-170; }
 cas() {  # $1 dossier : prépare la source du type $2
@@ -141,9 +129,13 @@ for t in pnpm gomod; do
 done
 
 echo "== MT-403"
-d=$W/interdit; cas "$d" pnpm; A=/typescript/-/typescript-6.0.3.tgz
+# le client de closure, éprouvé sur bundler (cadrage-pnpm-binaire.md, additif de 18:34 : pnpm passe au vrai pnpm), puis pnpm
+d=$W/interdit; cas "$d" bundler; A=/downloads/actionpack-8.1.3.gem
+facade "$d" bundler "$PORT" "--exige-auth $W/exige --interdit $A" "" $(variables_de bundler "$MDP"); r=$?
+echo "MT-403 bundler : code $r ; $(journal "$d") ; demandes après le 403 : $(awk -v a="$A" 'f {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; refus qui nomment l'archive et 403 : $(grep -c "after https://127.0.0.1:$PORT/repository/rubygems-proxy$A: 403" "$d/log") ; refus qui accusent les identifiants : $(grep -c 'refused the credentials' "$d/log") ; $(canaris "$d")"
+d=$W/interdit-pnpm; cas "$d" pnpm; A=/typescript/-/typescript-6.0.3.tgz
 facade "$d" pnpm "$PORT" "--exige-auth $W/exige --interdit $A" "" $(variables_de pnpm "$MDP"); r=$?
-echo "MT-403 : code $r ; $(journal "$d") ; demandes après le 403 : $(awk -v a="$A" 'f {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; refus qui nomment l'archive et 403 : $(grep -c "after https://127.0.0.1:$PORT/repository/npm-proxy$A: 403" "$d/log") ; refus qui accusent les identifiants : $(grep -c 'refused the credentials' "$d/log") ; $(canaris "$d")"
+echo "MT-403 pnpm : code $r ; $(journal "$d") ; demandes après le 403 : $(awk -v a="$A" 'f {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; lignes qui nomment l'archive et 403 : $(grep -cE 'typescript-6\.0\.3\.tgz.*403|403.*typescript-6\.0\.3\.tgz' "$d/log") ; refus qui accusent les identifiants : $(grep -c 'refused the credentials' "$d/log") ; $(canaris "$d") ; $(raison "$d")"
 
 echo "== MT-fetch-0 (réseau, pnpm par le vrai registre)"
 cas "$W/fetch0-sans" pnpm; cas "$W/fetch0-avec" pnpm
@@ -157,7 +149,7 @@ for t in gomod pnpm yarn npm; do
   extra=(); [ "$t" = pnpm ] && extra=("HERMETO_GOMOD__PROXY_URL=$M/go-proxy/" "HERMETO_GOMOD__PROXY_LOGIN=$LOGIN" "HERMETO_GOMOD__PROXY_PASSWORD=$MDP")
   fetch "$d" "$t" --hermeto-proxies $(variables_de "$t" "$MDP") "${extra[@]}"; r=$?
   f=$W/$t-juste/output
-  echo "MT-fetch-1 $t : code $r ; $(journal "$d") ; deps $(egal "$f/deps" "$d/output/deps") ; closure.json $(memes "$f/closure.json" "$d/output/closure.json") ; bom.json/closure.bom.cdx.json $(memes "$f/closure.bom.cdx.json" "$d/output/bom.json") ; bom.spdx.json/closure.bom.spdx.json $(memes "$f/closure.bom.spdx.json" "$d/output/bom.spdx.json") ; $(canaris "$d")"
+  echo "MT-fetch-1 $t : code $r ; $(journal "$d") ; deps $(egal "$f/deps" "$d/output/deps") ; closure.json $(memes_cj "$f/closure.json" "$d/output/closure.json") ; bom.json/closure.bom.cdx.json $(memes "$f/closure.bom.cdx.json" "$d/output/bom.json") ; bom.spdx.json/closure.bom.spdx.json $(memes "$f/closure.bom.spdx.json" "$d/output/bom.spdx.json") ; $(canaris "$d")"
   [ "$t" = pnpm ] && echo "MT-fetch-3 gomod non demandé : $(grep -c 'proxy credentials of gomod ignored: type not requested' "$d/log") ligne(s) au journal"
 done
 
@@ -168,7 +160,7 @@ umask 077
 umask 022
 d=$W/fetch2-pnpm; cas "$d" pnpm; fetch "$d" pnpm "--hermeto-config $W/hermeto-config.yaml"; r=$?
 f=$W/fetch1-pnpm/output
-echo "MT-fetch-2 : code $r ; $(journal "$d") ; face à MT-fetch-1 pnpm : deps $(egal "$f/deps" "$d/output/deps") ; closure.json $(memes "$f/closure.json" "$d/output/closure.json") ; bom.json $(memes "$f/bom.json" "$d/output/bom.json") ; section closure journalisée : $(grep -c 'section closure ignored' "$d/log") ; $(canaris "$d")"
+echo "MT-fetch-2 : code $r ; $(journal "$d") ; face à MT-fetch-1 pnpm : deps $(egal "$f/deps" "$d/output/deps") ; closure.json $(memes_cj "$f/closure.json" "$d/output/closure.json") ; bom.json $(memes "$f/bom.json" "$d/output/bom.json") ; section closure journalisée : $(grep -c 'section closure ignored' "$d/log") ; $(canaris "$d")"
 
 echo "== MT-fetch-3 (login seul)"
 d=$W/fetch3; cas "$d" pnpm; fetch "$d" pnpm --hermeto-proxies "HERMETO_PNPM__PROXY_URL=$M/npm-proxy/" "HERMETO_PNPM__PROXY_LOGIN=$LOGIN"; r=$?

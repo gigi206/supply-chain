@@ -26,13 +26,21 @@ closure fetch reçoit corepack et node du banc (yarn 4.18.0 en cache, COREPACK_E
 Chapitre npm par le vrai npm (cadrage-npm-binaire.md, 07/12/2026) : les package-locks sont téléchargés par npm (node du banc en tête du
 PATH), le cache donné n'est pas lu pour eux ; deps/npm, deps/npm-url et deps/git restent comparés à l'oracle.
 
+Chapitre pnpm par le vrai pnpm (cadrage-pnpm-binaire.md, 10/12/2026) : pnpm-ni et pnpm-defu ne sont plus comparés à l'oracle mais
+au verrou (la fermeture est le magasin de pnpm, deps/pnpm/store) : code 0, aucun refus, rien hors du magasin, clés de
+v11/index.db (lues par le sqlite3 de Python, immutable=1) égales aux integrity du verrou, sha512 de chaque fichier de v11/files égal
+à son nom (suffixe -exec admis), closure.json égal au disque ; bom.json face à l'oracle hors ajouts, une fois retirés les SHA-256
+des composants npm de l'oracle (perte acceptée, « Accepter, nommé »), le nombre retiré étant affiché. pnpm vient du PATH.
+
 Usage : python3 -I diff_fermetures.py <binaire closure> <dossier de travail> <journal> [famille ou cas …]
 """
 import hashlib
 import json
 import os
 import pathlib
+import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import time
@@ -62,6 +70,8 @@ def cas():
             o["reference"] = c / "hermeto/deps/gomod/pkg/mod/cache/download"
         if nom == "yarn-traefik":
             o["reference_yarn"] = c / "hermeto/deps/yarn/cache"
+        if nom.startswith("pnpm-"):
+            o["reference_pnpm"] = c / "src/pnpm-lock.yaml"
         r.append(("reel", nom, c / "src", [{"path": ".", **x} for x in p], o))
     for nom in ("arturo", "gemspec", "kamal", "propshaft"):
         c = REEL / "ruby" / nom
@@ -232,6 +242,50 @@ def face_a_hermeto_yarn(gc, ref, code):
                 f"refus {refus} ; fichiers hors de yarn/ {len(hors)}" + ("" if ok else " ; ÉCART"))
 
 
+def face_au_verrou_pnpm(gc, oc, verrou, code):
+    """pnpm par le vrai pnpm : le magasin de closure face au verrou ; bom.json face à l'oracle hors ajouts et hors SHA-256 npm."""
+    refus = len(json.loads((gc / "closure.json").read_text())["refused"]) if (gc / "closure.json").exists() else -1
+    d = deps(gc)
+    hors = [p for p in d if not p.startswith("deps/pnpm/store/")]
+    files = [p for p in d if p.startswith("deps/pnpm/store/v11/files/")]
+    mal = 0
+    for p in files:
+        x = p.split("/")
+        if hashlib.sha512((gc / p).read_bytes()).hexdigest() != x[-2] + x[-1].removesuffix("-exec"):
+            mal += 1
+    idx = gc / "deps/pnpm/store/v11/index.db"
+    cles = set()
+    if idx.exists():
+        c = sqlite3.connect(f"file:{idx}?mode=ro&immutable=1", uri=True)
+        cles = {k.split("\t")[0] for (k,) in c.execute("select key from package_index")}
+        c.close()
+    t = pathlib.Path(verrou).read_text().split("\npackages:\n", 1)[1].split("\nsnapshots:\n", 1)[0]
+    integ = set(re.findall(r"integrity: (sha\d+-[A-Za-z0-9+/=]+)", t))
+    listes = sorted("deps/" + x["path"] for x in json.loads((gc / "closure.json").read_text())["files"]) if (gc / "closure.json").exists() else []
+    ok = code == 0 and refus == 0 and not hors and mal == 0 and cles == integ and listes == sorted(d) and idx.exists()
+    r = [f"  référence : le verrou (pnpm par le vrai pnpm) : refus {refus} ; fichiers {len(d)} ({len(files)} sous v11/files, sha512 ≠ nom : {mal}) ; "
+         f"hors du magasin {len(hors)} ; clés de l'index {len(cles)} = integrity du verrou ({len(integ)}) : {cles == integ} ; closure.json = disque : {listes == sorted(d)}"]
+    if (oc / "bom.json").exists() and (gc / "bom.json").exists():
+        sg, aj = sans_ajouts((gc / "bom.json").read_text())
+        try:
+            b = json.loads(bom_traduit((oc / "bom.json").read_text()))
+            n = 0
+            for comp in b.get("components", []):
+                if comp.get("purl", "").startswith("pkg:npm/") and "hashes" in comp:
+                    h = [x for x in comp["hashes"] if x.get("alg") != "SHA-256"]
+                    n += len(comp["hashes"]) - len(h)
+                    comp["hashes"] = h
+            so = json.dumps(b, indent=1, ensure_ascii=False) + "\n"
+        except traduction.Intraduisible as e:
+            so, n = f"intraduisible : {e}", 0
+        if sg != so:
+            ok = False
+            r.append(f"  ÉCART bom.json face à l'oracle (hors ajouts, {n} SHA-256 npm de l'oracle retirés)")
+        else:
+            r.append(f"  bom.json égal à l'oracle hors ajouts et hors SHA-256 des archives ({n} retirés, perte acceptée) ; ajouts : {aj}")
+    return ok, "\n".join(r) + ("" if ok else " ; ÉCART")
+
+
 if __name__ == "__main__":
     binaire, travail, journal = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3])
     choisis = set(sys.argv[4:])
@@ -258,6 +312,13 @@ if __name__ == "__main__":
             cache_de_sortie(oc, c)
         rg = lancer("go", binaire, src, gc, paquets, c, o)
         r = [f"== {famille}/{nom} : oracle code {ro[0]} en {ro[1]:.1f} s ({ro[2]}) ; go code {rg[0]} en {rg[1]:.1f} s ({rg[2]})"]
+        if o.get("reference_pnpm"):
+            ok, ligne = face_au_verrou_pnpm(gc, oc, o["reference_pnpm"], rg[0])
+            r.append(ligne)
+            bilan.append((f"{famille}/{nom}", ok))
+            lignes += r
+            print("\n".join(r), flush=True)
+            continue
         if o.get("reference") or o.get("reference_yarn"):
             ok, ligne = face_a_hermeto(gc, o["reference"], rg[0]) if o.get("reference") else face_a_hermeto_yarn(gc, o["reference_yarn"], rg[0])
             r.append(ligne)
