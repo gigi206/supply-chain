@@ -1,0 +1,23 @@
+# rejeu-d12.sh transporter, 2026-12-10T18:32:38Z, HEAD 6aebd7c9, script 337b46ff9fb4a623
+copié : builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a -> sujet
+copié : builds/sample-app-deb12:sha256-ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a.att -> att
+copié : horodatage/bundles:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a-4230a9b44ab0c555 -> bundle-4230a9b44ab0c555
+copié : horodatage/bundles:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a-c9a36701188d3087 -> bundle-c9a36701188d3087
+bundles horodatés du deb : 2
+entrées lues (non vérifiées) : 7
+copié : tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 -> preparer-deb
+copié : plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc -> outils-prefetch
+copié : tekton/tasks/construire-deb@sha256:bde403c3587de6f42bf935bdac44289dbbb900ca2c6bc96c80567842c1e82312 -> construire-deb
+manifeste seul : builds/builders/sbuild-debian12@sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+copié : builds/fermetures/sample-app-deb12@sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced -> fermeture-deb
+copié : builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 -> fermeture-sources
+copié : entrees/sample-app/packaging-deb@sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312 -> packaging
+bundle git : 8.0K (toutes les références)
+815d0fbebf2c43491e8ed7668ec36049e8538c6e6b4a4192f790c4004344c6a3  chains.pub
+0d27011c17322405b46fbba73bb65c7773c093e14d38f66be4cd511a18f67600  tsa-chaine.pem
+e1e6b71319a210154f3b48d4f5cc89c6fcbc361f689f80c5b3d83c3221433e0d  sample-app.bundle
+5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b  sbuild-debian12.manifeste.json
+9f0d2fb4d48a16797534829a7b8dfce86ee7663e595547fab211bba0c9529020  verifier_deb.py
+archive transportée : 341M
+taille dans la VM : 341M
+# fin 2026-12-10T18:32:43Z, code 0
