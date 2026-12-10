@@ -8,7 +8,7 @@ Ce relevé fait suite au [cadrage](u24-cadrage.md) : réponse « Garder ubuntu:2
 
 ## Ce que le relevé doit dire
 
-1. **Le Go d'Ubuntu offre-t-il un plan de sortie à Go amont ?** On reprend le critère de bookworm tel quel (voir plus bas), lu sur les trois poches (`noble`, `noble-updates`, `noble-security`), dans `main` et dans `universe`.
+1. **Le Go d'Ubuntu offre-t-il un plan de sortie à Go amont ?** On reprend le critère de bookworm (voir plus bas), lu sur les quatre poches (`noble`, `noble-updates`, `noble-security`, `noble-backports`), dans `main` et dans `universe`. La quatrième poche répond aux rétroportages que lisait le critère de bookworm.
 2. **Les composants.** Le filtre de `prefetch-deb` n'admet que `pool/main` et `pool/updates/main` ([`u24-cadrage.md`](u24-cadrage.md)). Pour chaque paquet utile, on note sa poche et son composant.
 3. **Les outils de noble, utiles au point ouvert de l'égalité de couche** : versions de `mmdebstrap`, `sbuild`, `libsbuild-perl`, `uidmap`, `iproute2` (les cinq noms d'`inclure` de la pipeline bookworm, [`builder-sbuild.yaml`](../debian12/pipelines/builder-sbuild.yaml), ligne 631), `apt` et `dpkg`. Ces versions sont lues **sans critère**. La comparaison avec la VM de rejeu (mmdebstrap 1.5.7-1+deb13u1, sbuild 0.89.3+deb13u4) est faite par le script, mais elle ne tranche rien : le dessin le fera.
 4. **Les paquets du chroot** :
@@ -19,9 +19,9 @@ Ce relevé fait suite au [cadrage](u24-cadrage.md) : réponse « Garder ubuntu:2
 
 ## Critère du Go de la distribution, repris de bookworm
 
-Ce critère est lu dans [`d12-releve-predictions.md`](d12-releve-predictions.md) (section « Critère », relue par le conseiller le 07/12). Il est repris sans changement :
+Ce critère est lu dans [`d12-releve-predictions.md`](d12-releve-predictions.md) (section « Critère », relue par le conseiller le 07/12). Il est repris en **texte abrégé** : les deux justifications longues du tableau de bookworm (constat de la 07d, décision du 26/11) restent dans ce fichier-là et valent ici.
 
-| Plus haute version de `golang-X.Y-go` lue (trois poches, `main` et `universe`) | Le Go d'Ubuntu est-il une option ? |
+| Plus haute version de `golang-X.Y-go` lue (quatre poches, `main` et `universe`) | Le Go d'Ubuntu est-il une option ? |
 |---|---|
 | sous 1.24 | **Non** : `go.mod` l'exclut |
 | de 1.24 à 1.26.10 | **Pas sans nouvelle mesure** : le dépôt n'en établit aucune exempte de `GO-2026-6859` |
@@ -32,12 +32,13 @@ Le relevé ne rouvre pas, dans aucun cas, le choix de Go amont.
 
 ## Instantané : la règle, écrite avant la lecture
 
-Sous A, c'est l'image `ubuntu:24.04` qui installe les outils, par apt ou `dpkg -i`, depuis le miroir. Pour la 06, l'amorce `debian:trixie-20261104-slim` a été appariée à l'instantané `20261105T000000Z`, soit le jour suivant ([README de la 06](../../06-deb-sbuild/README.md), lignes 61 et 117). Aucune règle n'est écrite là-bas ; ce précédent est lu par la session : l'instantané est postérieur à l'image.
+Sous A, c'est l'image `ubuntu:24.04` qui installe les outils, par apt ou `dpkg -i`, depuis le miroir. Pour la 06, l'amorce est `debian:trixie-20261104-slim` ([README de la 06](../../06-deb-sbuild/README.md), ligne 117), et l'instantané `20261105T000000Z` ([`s6b.sh`](../../06-deb-sbuild/s6b.sh), ligne 110), soit le jour suivant. Aucune règle d'appariement n'est écrite là-bas. Ce précédent est lu par la session : l'instantané est postérieur à l'image.
 
-- **Règle** : un seul horodatage pour les trois poches, `T = 20261210T000000Z`. C'est le jour de la question à 00:00Z, fixé dans le script avant le lancement. L'image proposée devra avoir une annotation `org.opencontainers.image.created` **antérieure ou égale à T**.
+- **Règle** : un seul horodatage pour les quatre poches, `T = 20261210T000000Z`. C'est une **valeur littérale fixée ici**, même si la réponse arrive un autre jour. L'image proposée devra avoir une annotation `org.opencontainers.image.created` **antérieure ou égale à T**. Ce n'est qu'un indice : le vrai contrôle, des versions installées dans l'image au plus égales à celles de l'index, ne se fera qu'après le tirage (voir les limites).
 - **`noble`** est une poche figée depuis le 25/04/2024 (`Date` lue dans le cache de J1). **Contrôle fort** : à T, son `InRelease` doit avoir le sha256 de celui que J1 a tiré à `20261105T000000Z`. Ce sha256 est lu dans le fichier du cache (`~/.cache/supply-chain-poc/16/j1/index/ubuntu2404-InRelease`), jamais recopié : `cdb2f31d…`.
 - **`noble-updates`** à T : il n'y a pas de contrôle fort, car l'`InRelease` est neuf. J2 avait lu celui du 05/11 (`Date` du 04/11/2026 à 22:21:27Z). Le nouveau doit avoir une `Date` comprise entre celle-là et T.
 - **`noble-security`**, sur `snapshot.ubuntu.com/ubuntu/` : **jamais lu**. Il n'y a pas de contrôle fort, et son absence sur cet hôte est un résultat. `security.ubuntu.com` reste hors de l'accord.
+- **`noble-backports`** : **jamais lu**, pas de contrôle fort ; son absence est un résultat. Elle ne sert qu'au critère de Go : le verrou de noble n'y prendra rien sans décision.
 
 ## Image : la règle du digest, écrite avant la lecture
 
@@ -47,7 +48,8 @@ Sous A, c'est l'image `ubuntu:24.04` qui installe les outils, par apt ou `dpkg -
   - sinon, on propose l'index que sert aujourd'hui l'étiquette `24.04`, avec son `created` ;
   - dans les deux cas, `created` doit être antérieur ou égal à T.
 - **Ce qui est lu** : manifestes seulement, par `crane digest` et `crane manifest`, pour l'index et pour le manifeste amd64. crane vient de mise (`go-containerregistry` 0.20.6).
-- **Ce qui n'est pas fait** : ni couche, ni config (ce sont des blobs), ni mode verbeux. Cela corrige l'écart de J1. Le nombre de requêtes de crane n'est donc **pas compté**.
+- **Ce qui n'est pas fait** : ni couche, ni config (ce sont des blobs).
+- **Hôtes de crane** : crane tourne en **mode verbeux**, vers un fichier du cache seulement, comme dans J1 ([`j1-releve.sh`](../j1-releve.sh), ligne 34). Mais seules les **lignes de requête** (`--> GET`, `--> HEAD`) en sont extraites, pas toutes les URL : J1 avait compté `github.com` et `hub.docker.com`, lus dans les annotations ([`j1-hotes.log`](j1-hotes.log), écarts). Le journal archivé ne garde que les noms d'hôtes et leurs comptes, passés par le masque `jeton|token`. Le fichier verbeux est gardé jusqu'à la lecture du journal, puis vidé. Pour `ubuntu:24.04` et les autres images, J1 avait relevé `auth.docker.io` et `index.docker.io` comme hôtes de docker.io.
 - `cosign tree` n'est pas relancé : il a trouvé 0 entrée le 04/12.
 
 ## Gestes prévus (après accord nommé seulement)
@@ -61,8 +63,9 @@ Sous A, c'est l'image `ubuntu:24.04` qui installe les outils, par apt ou `dpkg -
 | `noble` | `InRelease`, `main/binary-amd64/Packages.xz`, `universe/binary-amd64/Packages.xz` | 1 401 160 et 15 037 908 octets (`InRelease` de J1) |
 | `noble-updates` | les trois mêmes | de l'ordre de 1,4 et 1,7 Mo au 05/11 (`InRelease` de J2) ; à T, lues dans le nouvel `InRelease` |
 | `noble-security` | les trois mêmes, si l'`InRelease` est servi et signé | non lue |
+| `noble-backports` | les trois mêmes, si l'`InRelease` est servi et signé | non lue |
 
-Cela fait **neuf fichiers au plus**, avec **deux requêtes au plus par fichier**, soit dix-huit au total. Les redirections suivent le geste de `lire()` de [`j1-releve.sh`](../j1-releve.sh) (lignes 124 à 141) : pas de `-L`, une redirection au plus, et seulement vers le même hôte. J1 et J2 ont reçu un 200 direct pour les `InRelease` de cet hôte ([`j2-reseau.log`](j2-reseau.log), lignes 40 et 50). Pour les `Packages.xz`, la réponse n'est pas connue.
+Cela fait **douze fichiers au plus**, avec **deux requêtes au plus par fichier**, soit vingt-quatre au total. Les redirections suivent le geste de `lire()` de [`j1-releve.sh`](../j1-releve.sh) (lignes 124 à 141) : pas de `-L`, une redirection au plus, et seulement vers le même hôte. J1 et J2 ont reçu un 200 direct pour les `InRelease` de cet hôte ([`j2-reseau.log`](j2-reseau.log), lignes 40 et 50). Pour les `Packages.xz`, la réponse n'est pas connue.
 
 **Délais** : 30 s pour un `InRelease`, 300 s pour un `Packages.xz`, 60 s pour chaque appel de crane.
 
@@ -85,11 +88,12 @@ Cela fait **neuf fichiers au plus**, avec **deux requêtes au plus par fichier**
 
 | N° | Prédiction | Confiance |
 |---|---|---|
-| U1 | Seuls `snapshot.ubuntu.com`, `auth.docker.io` et `index.docker.io` sont joints. Aucune redirection ne quitte son hôte. Aucune erreur de curl ni de crane | haute pour curl. Pour crane, rien ne la contrôle en dehors des codes de retour, puisqu'il tourne sans mode verbeux |
+| U1 | Seuls `snapshot.ubuntu.com`, `auth.docker.io` et `index.docker.io` sont joints : curl par ses URL, crane par ses lignes de requête. Aucune redirection ne quitte son hôte. Aucune erreur de curl ni de crane | haute pour curl ; moyenne pour crane (un hôte de redirection de docker.io n'est pas exclu) |
 | U2 | L'`InRelease` de `noble` à T a le sha256 de J1 (`cdb2f31d…`) | haute (poche figée) |
 | U3 | Le sha256 de la copie du trousseau égale le préfixe de J2. Chaque `InRelease` servi porte un `VALIDSIG` par `…871920D1991BC93C` | haute |
 | U4 | L'`InRelease` de `noble-updates` est servi à T. Sa `Date` est postérieure au 04/11/2026 à 22:21:27Z et antérieure à T. Son sha256 diffère de celui du 05/11 | moyenne |
 | U5 | L'`InRelease` de `noble-security` est servi par `snapshot.ubuntu.com/ubuntu/` à T et signé par la même clé | moyenne. **S'il est absent, c'est un résultat, pas un échec** |
+| U5b | L'`InRelease` de `noble-backports` est servi à T et signé par la même clé | moyenne. Absence : résultat |
 | U6 | Chaque `Packages.xz` tiré a le sha256 et la taille lus dans son `InRelease` | haute |
 | U7 | Aucun champ `Valid-Until` dans les `InRelease` lus | moyenne (Q9 de J2 ne couvrait que `noble-updates`) |
 | U8 | Selon le critère, noble n'offre pas de plan de sortie à Go amont (ligne 1 ou 2 du tableau) | basse. Versions de Go dans noble : **non lues** |
@@ -101,16 +105,24 @@ Cela fait **neuf fichiers au plus**, avec **deux requêtes au plus par fichier**
 | U14 | L'index `168a88cc…` est encore servi par digest. L'étiquette `24.04` sert aujourd'hui un autre index | moyenne pour chacun des deux |
 | U15 | Selon la règle, le digest proposé est `168a88cc…`, avec un `created` du 2026-11-20, antérieur à T | moyenne (dépend d'U14) |
 
-**Énumération de Go** : le motif retient tous les paquets `golang-go` et `golang-[0-9]*-go` des six index, avec leur version et leur `Depends`. Ce n'est pas une liste fixe.
+**Énumération de Go** : le motif retient tous les paquets `golang-go` et `golang-[0-9]*-go` des huit index au plus, avec leur version et leur `Depends`. Ce n'est pas une liste fixe.
 
 ## Limites
 
-- Le Go venu de `noble-security` est vu seulement si cette poche est servie (U5).
+- Le Go venu de `noble-security` ou de `noble-backports` est vu seulement si ces poches sont servies (U5, U5b).
+- **`created` antérieur à T** n'est qu'un indice. Le vrai contrôle (versions des paquets de l'image au plus égales à celles de l'index à T) demande le contenu de l'image, donc son tirage, hors de cet accord.
+- **La liste d'amorce de noble** (les `.deb` que l'image installera hors ligne, comme `amorce` pour bookworm) dépend du contenu de l'image : elle n'est pas dans ce relevé.
 - L'ancre de la clé reste le paquet `ubuntu-keyring` de l'hôte seul (J2, partie A). Le second canal est hors de l'accord.
 - Le relevé ne dit rien de l'égalité de couche. Il donne seulement les versions d'outils que le dessin comparera.
-- La taille décompressée totale est **extrapolée** à partir des tailles du 05/11. La taille réelle sera notée.
+- La taille décompressée totale est **extrapolée** à partir des tailles du 05/11, sans `noble-security` ni `noble-backports`. La taille réelle sera notée.
 
 ## Relectures
 
-- Le conseiller a relu l'orientation avant l'écriture.
-- La relecture du texte se fait après le commit.
+- Le conseiller a relu l'orientation avant l'écriture, puis le texte après `fac6f916`.
+- Retouches faites ensuite, **non relues** :
+  - crane en mode verbeux, lignes de requête seules ;
+  - `noble-backports` ajoutée (douze fichiers, vingt-quatre requêtes) ;
+  - instantané de la 06 sourcé par `s6b.sh` (ligne 110) ;
+  - critère de Go marqué « abrégé » ;
+  - T écrit comme valeur littérale ;
+  - deux limites ajoutées (`created` comme indice, liste d'amorce hors relevé).
