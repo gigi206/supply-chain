@@ -168,8 +168,9 @@ func ParseInput(pkg, source string) (*Request, error) {
 			// rather than a closure uv could not use (uv not measured: not installed on the bench host)
 			return nil, fail(codeUnsupported, "x-uv: not served by closure (no uv settings written)")
 		case "pnpm":
-			// served by env through a file: registry on deps/npm and trustLockfile (pnpm 12.26.0, measured on 04/12/2026);
-			// entries outside the registry (tarball address, git, directory) would still be fetched by pnpm: refused
+			// fetched by the real pnpm into its store and served by env on that store (cadrage-pnpm-binaire.md, chapter pnpm);
+			// the façade keeps refusing the entries outside the registry (tarball, git, directory), as before the chapter
+			// (code 8), although closure fetch admits the local ones inside the package (owner's decision D-P5)
 			b, err := os.ReadFile(filepath.Join(source, path, "pnpm-lock.yaml"))
 			if err == nil && rePnpmOutside.Match(b) {
 				return nil, fail(codeUnsupported, "pnpm: entries outside the npm registry (tarball, git, directory) are not served by closure")
