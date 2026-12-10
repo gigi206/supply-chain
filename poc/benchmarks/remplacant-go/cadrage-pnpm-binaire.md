@@ -300,3 +300,13 @@ journaux finissent sur `ERR_PNPM_IGNORED_BUILDS` (`resultats/pnpm-binaire-3.txt`
   nommé. L'ancienne voie (a) donne les mêmes octets que (c) ; elle est fondue dans (c).
 - **Sous (c), sans objet** (N, mesurés seulement si (b) est retenue) : identifiants sous le vrai pnpm, `devEngines.packageManager`,
   entrées git, `tarball` et `directory`, `configDependencies`.
+
+## Décision du propriétaire (relevé `date -u` juste après la réponse : 2026-12-10T16:59:19Z)
+
+- **D-P3 : « Forme de pnpm (Reco.) »** : le vrai pnpm télécharge, la fermeture des paquets pnpm devient son magasin, contrôlé par
+  closure (clés de l'index = `integrity` du verrou, sha512 de chaque fichier) ; la construction se fait hors ligne sur ce magasin.
+  Prix acceptés avec la question : contrôle de l'archive par pnpm seul ; cas pnpm hors de l'oracle gelé ; `closure env`,
+  construction et façade à refaire ; magasin lié à pnpm 12 ; `trustLockfile` au téléchargement ; `pnpm-workspace.yaml` réduit.
+- **Suite** : avant tout code, cadrage de la conception (forme de sortie, `closure env`, façade, oracle des cas pnpm, D-P2 et
+  D-P4) et mesures des points restés N (identifiants sous le vrai pnpm, `devEngines.packageManager`, entrées git, `tarball` et
+  `directory`, `configDependencies`, construction par `closure env`), prédits et commités avant leurs scripts.
