@@ -1,0 +1,68 @@
+début 2026-12-10T16:35:17Z ; pnpm 95bf6454f13c4189 ; node pour PB-K : v22.22.0
+PB-F-ni : code 1 ; magasin : 10116 fichiers, .tgz 0 ; .tgz sous home/cache/data : 0 ; execve : 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/node; 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/pnpm; ; fin :   × fetching dependencies   ╰─▶ esbuild@0.25.9 postinstall: `node install.js` exited with exit status: 127 
+  durée 9 s ; .tgz dans la copie : 0 ; node_modules : 398
+  PB-H : registry.npmjs.org (88)
+PB-F-defu : code 1 ; magasin : 8283 fichiers, .tgz 0 ; .tgz sous home/cache/data : 0 ; execve : 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/node; 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/pnpm; ; fin :   ╰─▶ Ignored build scripts: esbuild@0.25.12   help: Run "pnpm approve-builds" to pick which dependencies should be allowed to run scripts. 
+  durée 7 s ; .tgz dans la copie : 0 ; node_modules : 383
+  PB-H : registry.npmjs.org (66)
+PB-S : premiers niveaux du magasin de PB-F-ni :
+.
+./v11
+./v11/files
+./v11/files/eb
+./v11/files/7d
+./v11/files/1d
+./v11/files/bc
+./v11/files/24
+./v11/files/ee
+./v11/files/f8
+./v11/files/04
+./v11/files/f2
+PB-S : 522 integrity sha512 au verrou ; 10116 fichiers ; trouvées par chemin : 0 ; dans le texte des index (0 fichiers lus) : 0
+  répartition : v11/files 10115 ; v11 1
+PB-TL-sans : code 1 ; demandes :  396 200 archive; 981 200 métadonnées; 25 404 métadonnées; ; fin :   × fetching dependencies   ╰─▶ ERR_PNPM_RESOLVING_NPM_RESOLVER_NETWORK_ERROR: Failed to fetch metadata from https://127.0.0.1:18443/repository/npm-proxy/@esbuild%2Flinux-s390x: error sending request: client error (SendRequest): connection error: peer closed c
+PB-TL-avec : code 1 ; demandes :  396 200 archive; ; fin :   × fetching dependencies   ╰─▶ esbuild@0.28.1 postinstall: `node install.js` exited with exit status: 127 
+PB-I : code 0 ; magasin : 10116 fichiers, .tgz 0 ; .tgz sous home/cache/data : 0 ; execve : 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/node; 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/pnpm; ; fin : Run "pnpm approve" to review the packages awaiting approval. Done in 9.3s using pnpm v12.26.0 
+  node_modules/.pnpm : 398 entrées ; .tgz dans la copie : 0
+PB-F2-ni : code 0 ; magasin : 10522 fichiers, .tgz 0 ; .tgz sous home/cache/data : 0 ; execve : 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/node; 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/pnpm; ; fin : Run "pnpm approve" to review the packages awaiting approval. Done in 35.5s using pnpm v12.26.0 
+  options : --os=aix,android,darwin,freebsd,linux,netbsd,openbsd,openharmony,sunos,win32 --cpu=arm,arm64,ia32,loong64,mips64el,ppc64,riscv64,s390x,wasm32,x64 --libc=glibc,musl
+PB-S : 522 integrity sha512 au verrou ; 10522 fichiers ; trouvées par chemin : 0 ; dans le texte des index (0 fichiers lus) : 0
+  répartition : v11/files 10521 ; v11 1
+PB-F2-defu : code 0 ; magasin : 8737 fichiers, .tgz 0 ; .tgz sous home/cache/data : 0 ; execve : 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/node; 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/pnpm; ; fin : · Lockfile is up to date, resolution step is skipped Done in 41.3s using pnpm v12.26.0 
+  options : --os=aix,android,darwin,freebsd,linux,netbsd,openbsd,openharmony,sunos,win32 --cpu=arm,arm64,ia32,loong64,mips64el,ppc64,riscv64,s390x,wasm32,x64 --libc=glibc,musl
+PB-S : 500 integrity sha512 au verrou ; 8737 fichiers ; trouvées par chemin : 0 ; dans le texte des index (0 fichiers lus) : 0
+  répartition : v11/files 8736 ; v11 1
+PB-R0 fetch : code 1 ;   ╰─▶ Ignored build scripts: esbuild@0.25.9, esbuild@0.28.1, simple-git-hooks@2.13.1   help: Run "pnpm approve-builds" to pick which dependencies should be allowed to run scripts. 
+PB-R0 install : code 1 ;   ╰─▶ Cannot proceed with the frozen installation. The current "catalogs" configuration doesn't match the value found in the lockfile   help: Update your lockfile using "pnpm install --no-frozen-lockfile" 
+PB-R1 fetch : code 1 ;   ╰─▶ Ignored build scripts: esbuild@0.25.9, esbuild@0.28.1, simple-git-hooks@2.13.1   help: Run "pnpm approve-builds" to pick which dependencies should be allowed to run scripts. 
+PB-R1 install : code 0 ; Run "pnpm approve" to review the packages awaiting approval. Done in 8s using pnpm v12.26.0 
+PB-B0 : code 1 ; .tgz sous home/cache/data : 0 ; execve : 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/node; 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/pnpm; ; fin :   × installing dependencies   ╰─▶ ERR_PNPM_NO_OFFLINE_META: Failed to resolve @antfu/eslint-config in package mirror ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/PB-B0/cache/pnpm/v12/metadata-full/https%3A+registry.npmjs.org/@antfu/eslint-config.jsonl 
+  fichier altéré : magasin-deplace/v11/files/00/0205aca1b6099c59396eb8c496ea85b702526bccd8b66721076178baaf1c0b9757420feb52746a3df0022c7858244870f6a3b2391cf5485872861f19ba1f98
+PB-B1 : code 1 ; .tgz sous home/cache/data : 0 ; execve : 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/node; 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/pnpm; ; fin :   × installing dependencies   ╰─▶ ERR_PNPM_NO_OFFLINE_META: Failed to resolve @esbuild/linux-riscv64 in package mirror ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/PB-B1/cache/pnpm/v12/metadata-full/https%3A+registry.npmjs.org/@esbuild/linux-riscv64.jso
+  altération installée dans node_modules : 0 fichier(s)
+PB-K-a (fetch, node) : code 1 ; canaris module OUI, readPackage OUI ; execve : 3 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/node; 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/pnpm; 3 ~/.local/share/mise/installs/node/22.22.0/bin/node;
+PB-K-b (fetch --ignore-pnpmfile, node) : code 1 ; canaris module non, readPackage non ; execve : 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/node; 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/pnpm; 1 ~/.local/share/mise/installs/node/22.22.0/bin/node;
+PB-K-c (fetch, sans node) : code 1 ; canaris module non, readPackage non ; fin : Error: ERR_PNPM_PNPMFILE_FAIL   × running updateConfig hook from ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/K-c/.pnpmfile.cjs: Error during pnpmfile execution. pnpmfile: "~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/K-c/.pnpmfile.cjs". Error: "
+PB-K-d (install, node) : code 1 ; canaris module OUI, readPackage OUI ; execve : 3 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/node; 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/pnpm; 3 ~/.local/share/mise/installs/node/22.22.0/bin/node;
+PB-K-e (install --ignore-pnpmfile, node) : code 0 ; canaris module non, readPackage non
+PB-G2-a (install) : code 1 ; canari OUI ; execve : 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/node; 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/pnpm; 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b2/bin/sh; 2 ~/.local/share/mise/installs/node/22.22.0/bin/node; 1 ~/.local/share/mise/installs/node/22.22.0/bin/sh; 1 /
+PB-G2-b (install --ignore-scripts) : code 0 ; canari non
+PB-G2-c (fetch) : code 1 ; canari non
+PB-P1-ni (parent pnpm-workspace.yaml) : code 1 ;   × fetching dependencies   ╰─▶ simple-git-hooks@2.13.1 postinstall: `node ./postinstall.js` exited with exit status: 127 
+PB-P2-ni (parent .npmrc) : code 1 ; connect au port 9 : 0 ;   × fetching dependencies   ╰─▶ esbuild@0.25.9 postinstall: `node install.js` exited with exit status: 127 
+PB-P1-defu (parent pnpm-workspace.yaml) : code 1 ;   × fetching dependencies   ╰─▶ Headless installation requires a pnpm-lock.yaml file, but none was found. Run `pnpm install` without --frozen-lockfile to create one. 
+PB-P2-defu (parent .npmrc) : code 1 ; connect au port 9 : 0 ;   ╰─▶ Ignored build scripts: esbuild@0.25.12   help: Run "pnpm approve-builds" to pick which dependencies should be allowed to run scripts. 
+PB-D fetch (@types/node) : code 0 ;   ╰─▶ Ignored build scripts: esbuild@0.25.12   help: Run "pnpm approve-builds" to pick which dependencies should be allowed to run scripts. 
+PB-D install : code 1 ;         - @types/node (lockfile: ^25.8.0, manifest: 0.0.1-desaccord)   help: Regenerate the lockfile with `pnpm install --lockfile-only` so that pnpm-lock.yaml reflects the current package.json, then re-run `pnpm install --frozen-lockfile`. 
+PB-A ('@babel/code-frame@7.29.0':) : code 0 ;   ╰─▶ Ignored build scripts: esbuild@0.25.12   help: Run "pnpm approve-builds" to pick which dependencies should be allowed to run scripts. 
+écrit depuis 2026-12-10T16:35:17Z sous les dossiers de pnpm de l'hôte : 0 ; ~/.config/pnpm : absent
+fin 2026-12-10T16:39:51Z
+--- relevés après coup (lecture des journaux et de v11/index.db, 2026-12-10T16:40:57Z)
+PB-A, journal :
+[WARN] @babel/code-frame@7.29.0 is an optional dependency that could not be fetched. Excluding it from installation.
+ERR_PNPM_TARBALL_INTEGRITY: Failed to verify the integrity of https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.0.tgz: Integrity check failed.
+	Wanted: sha512-ANhCeYjq9+3uxgdtp20LSiJXJvN0FeCtNGpJxuMFZ1Kv3cWUNb6DOhJwUvcVCzKGR66cw4njwM6hrJLqgOwbcw==
+	Actual: sha512-9NhCeYjq9+3uxgdtp20LSiJXJvN0FeCtNGpJxuMFZ1Kv3cWUNb6DOhJwUvcVCzKGR66cw4njwM6hrJLqgOwbcw==
+Error: ERR_PNPM_IGNORED_BUILDS
+PB-D-fetch, fin du journal : Error: ERR_PNPM_IGNORED_BUILDS
+index.db de PB-F2-ni : tables package_index (522) et package_index_alias (522) ; clés de package_index = les 522 integrity du verrou ; clés d'alias : aucune au verrou ; cibles d'alias = clés de l'index ; chaque entrée porte tarIntegrity, manifest, files (digest sha512 hex, mode, size, checkedAt)

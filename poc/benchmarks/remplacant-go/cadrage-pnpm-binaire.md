@@ -204,3 +204,44 @@ des relances restent, le journal le montrera). PB-V3-0 doit tenter la bascule ve
   dossiers de pnpm de l'hôte.
 - **Coupure retenue pour la phase 2** : `--pm-on-fail=ignore`, l'option que nomme le message du binaire. Les deux coupures
   sont prouvées : la phase 2, réseau ouvert, peut être lancée.
+
+## Phase 2 (2026-12-10T16:35:17Z à 16:39:51Z, `banc/pnpm_binaire2.sh` sur `37804b3b`, journal `resultats/pnpm-binaire-3.txt`)
+
+Réseau ouvert, bascule coupée (`--pm-on-fail=ignore`), relances coupées. Rien d'écrit sous les dossiers de pnpm de l'hôte.
+
+| Mesure | Prédiction | Phase 2 |
+|---|---|---|
+| PB-F (`fetch`) | code 0 ; magasin de la plateforme courante ; aucun `.tgz` | **fausse sur le code** : code 1 pour les deux. pnpm-ni : `fetch` **lance le `postinstall` d'esbuild** (« `node install.js` exited with exit status: 127 » : seul `node` absent l'a empêché), esbuild étant autorisé par `allowBuilds` du projet ; pnpm-defu : `ERR_PNPM_IGNORED_BUILDS` (scripts de construction ignorés = échec par défaut). **Tenue** : 0 `.tgz` (magasin, `HOME`, copie) ; magasin de la plateforme courante (378 paquets pour defu) |
+| PB-F2 (`install` à toutes les plateformes du verrou : `--os`, `--cpu`, `--libc`) | les 522 et 500 entrées | **tenue** : code 0 ; index du magasin à 522 entrées pour pnpm-ni (ses clés = les 522 `integrity` du verrou) |
+| PB-TL | sans `trustLockfile` : métadonnées ; avec : archives seulement | **tenue** : sans, 981 demandes de métadonnées (25 en 404) et 396 archives, puis échec sur des métadonnées ; avec, **396 archives, aucune métadonnée** (puis l'échec du `postinstall` d'esbuild, comme PB-F). `SSL_CERT_FILE` suffit à pnpm pour l'autorité du banc |
+| PB-I (`install --frozen-lockfile --ignore-scripts --ignore-pnpmfile`) | code 0, aucun `.tgz` | **tenue** : code 0, 398 paquets, 0 `.tgz` |
+| PB-S | fichiers par contenu, un index par paquet ; lien avec le verrou : N | `v11/files/` (fichiers nommés par sha512) et **`v11/index.db`** (SQLite) : table `package_index` dont les clés sont **exactement les `integrity` du verrou** (522/522), chaque entrée portant `tarIntegrity`, le manifeste et la liste des fichiers avec leur `digest` sha512. Pas d'archive : l'empreinte de l'archive ne se recalcule pas ; le contenu de chaque fichier, oui |
+| PB-B (install `--offline` depuis le magasin déplacé) | code 0 ; altération refusée | **fausse** : `ERR_PNPM_NO_OFFLINE_META` : hors ligne, pnpm exige aussi son **cache de métadonnées** (`XDG_CACHE_HOME/pnpm/v12/metadata-full`), absent du magasin. Le témoin d'altération n'a pas de sens (échec avant). Avec `trustLockfile` : N |
+| PB-X | pnpm seul | **tenue hors scripts** : pnpm et `node --version` (ENOENT) ; avec `node` dans le `PATH`, `node` est lancé (PB-K, PB-G2) |
+| PB-H | `registry.npmjs.org` seulement | **tenue** : seul nom demandé au DNS (88 et 66 requêtes) |
+| PB-K (`.pnpmfile.cjs` canari) | chargé sans l'option, pas avec | **tenue** : avec `node`, `fetch` et `install` chargent le module et appellent `readPackage` (canaris écrits) ; `--ignore-pnpmfile` : rien ; sans `node` : `ERR_PNPM_PNPMFILE_FAIL`, rien d'écrit |
+| PB-G2 (`preinstall` canari à la racine) | écrit sans `--ignore-scripts`, pas avec ; `fetch` ne le lance pas | **tenue** : canari écrit par `install` (sh et node lancés), pas avec `--ignore-scripts`, pas par `fetch` |
+| PB-R | `fetch` passe ; `install` compare `catalogs:` | `fetch` : `ERR_PNPM_IGNORED_BUILDS` (code 1) dans les deux cas ; `install` : `pnpm-workspace.yaml` **retiré → refus** (« The current "catalogs" configuration doesn't match the value found in the lockfile ») ; **réduit à `packages` et `catalogs` → code 0** |
+| PB-P1 (parent `pnpm-workspace.yaml`) | ni : s'arrête à sa racine ; defu : prend le parent | **tenue** : ni échoue plus loin (`postinstall` de simple-git-hooks, sa propre racine) ; defu prend le parent pour racine (« Headless installation requires a pnpm-lock.yaml file ») |
+| PB-P2 (parent `.npmrc`, port mort) | N | **non lu** : 0 connexion au port 9, pour les deux |
+| PB-D (`package.json` désaccordé) | `fetch` passe ; `install` refuse | **tenue** : `fetch` télécharge tout (puis `ERR_PNPM_IGNORED_BUILDS`) ; `install --frozen-lockfile` refuse (« @types/node (lockfile: ^25.8.0, manifest: 0.0.1-desaccord) ») |
+| PB-A (un `integrity` changé) | pnpm refuse | **en partie** : `ERR_PNPM_TARBALL_INTEGRITY` détecté (« Wanted … Actual »), mais pnpm écrit « is an optional dependency that could not be fetched. Excluding it from installation » et **continue sans le paquet** (377 sur 378) ; le lancement finit sur `ERR_PNPM_IGNORED_BUILDS` |
+
+**Défaut du banc** : pour PB-D `fetch` et PB-A, la ligne lisait `$?` après un `$(cat …)` : le « code 0 » imprimé est faux ; les
+journaux finissent sur `ERR_PNPM_IGNORED_BUILDS` (`resultats/pnpm-binaire-3.txt`, relevés après coup).
+
+### Ce que la phase 2 change
+
+- **D-P1** : `pnpm fetch` exécute les scripts de construction que le projet autorise (`allowBuilds`) et n'a pas
+  d'`--ignore-scripts` ; il échoue aussi quand il en ignore. La commande ne peut être que `pnpm install --frozen-lockfile
+  --ignore-scripts --ignore-pnpmfile`, plateformes du verrou passées en `--os`, `--cpu`, `--libc`, `node` absent du `PATH`.
+- **`trustLockfile`** est nécessaire sous mandataire (sinon environ 1000 demandes de métadonnées, absentes des captures du
+  Nexus), et suffit (archives seulement).
+- **D-P3** : la prédiction faible tient : **pnpm ne garde aucune archive**. Son magasin se contrôle par fichier contre son index,
+  et l'index se rattache au verrou par l'`integrity` ; l'empreinte de l'archive, que le verrou porte, n'est vérifiée que par
+  pnpm. La construction hors ligne depuis ce magasin demande en plus le cache de métadonnées (ou `trustLockfile` : N).
+- **Archive refusée** : pnpm continue sans le paquet ; closure devra refuser le paquet entier si une entrée du verrou manque à
+  l'index.
+- **Copie** : `pnpm-workspace.yaml` réduit à `packages` et `catalogs` passe ; retiré, il fait refuser.
+- **Parents** : `pnpm-workspace.yaml` dans un parent, pour un projet qui n'a pas le sien : refus à prévoir ; `.npmrc` d'un
+  parent : non lu.
