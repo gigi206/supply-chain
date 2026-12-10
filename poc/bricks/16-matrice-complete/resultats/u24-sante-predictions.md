@@ -114,9 +114,17 @@ Un verdict par envoi : **noble d'abord, puis nodejs, puis les outils si un addit
 
 **Historique des 5xx de cet hôte le 10/12** : 502 et 500 à 21:03Z (relevé), puis tout en 200 de 21:11Z à 21:13Z (reprise), puis 503 à 22:23Z. Sa disponibilité est intermittente ; la cause n'est pas établie.
 
+## Reprise de S1 proposée (à sec, avant la question)
+
+- **Périmètre** : le même hôte, le même horodatage T, le même fichier. Deux requêtes au plus, comptées à part de celle qui a déjà été faite.
+- **Une seule tentative** : si elle rend un 5xx ou un 000, les dates de l'hôte font foi, avec leur limite, sans troisième essai.
+- **Avant toute requête** : le corps du 503 est mis de côté sous un autre nom, pour ne pas être écrasé, et l'index est revérifié hors réseau.
+- **Journaux** : `u24-sante-reprise.log`, neuf. Celui de `lecture` est renommé en `-passage1.log` avant de rejouer l'étape.
+- **Ce qu'elle achète** : aucune ligne de la table des verdicts ne change, sauf si le csv diffère de celui de l'hôte. Le gain, c'est une source des dates figée par sha256 à T.
+
 ## Relectures
 
-- Le conseiller a relu l'orientation avant l'écriture, puis le texte après `92c2e14a`. Il a relu le script après `f576772b` ; les deux retouches qui ont suivi (arrêt sur strophe ambiguë, redirections nommées) ne sont pas relues.
+- Le conseiller a relu l'orientation avant l'écriture, puis le texte après `92c2e14a`. Il a relu le script après `f576772b` ; les deux retouches qui ont suivi (arrêt sur strophe ambiguë, redirections nommées) ne sont pas relues. Il a relu les résultats après `14c2ad84` ; la section « Reprise de S1 proposée » n'est pas relue.
 - Retouches faites ensuite, **non relues** :
   - mesures locales marquées « à la main, à rejouer », et étape `lecture` prévue sous les deux choix ;
   - ligne de nodejs ramenée à ce qui est établi, avec les options restantes ;
