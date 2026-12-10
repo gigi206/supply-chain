@@ -245,3 +245,27 @@ journaux finissent sur `ERR_PNPM_IGNORED_BUILDS` (`resultats/pnpm-binaire-3.txt`
 - **Copie** : `pnpm-workspace.yaml` réduit à `packages` et `catalogs` passe ; retiré, il fait refuser.
 - **Parents** : `pnpm-workspace.yaml` dans un parent, pour un projet qui n'a pas le sien : refus à prévoir ; `.npmrc` d'un
   parent : non lu.
+
+## Relecture du conseiller après la phase 2 (relevé `date -u` : 2026-12-10T16:44:43Z), corrections et prédictions de la phase 3
+
+### Corrections de la section « Phase 2 »
+
+- **esbuild** : `fetch` a **tenté** le `postinstall` d'esbuild (code 127, `node` absent) ; aucune mesure ne le montre s'exécuter
+  avec `node` présent, et il n'en sera pas lancé.
+- **D-P1** : « ne peut être que `install` » est trop fort : aucune variante de `fetch` avec scripts coupés par un réglage n'a été
+  essayée. `install --frozen-lockfile --ignore-scripts --ignore-pnpmfile` est la commande **retenue**.
+- **PB-F2** : seul l'index de pnpm-ni a été lu (522) ; celui de pnpm-defu : lu en phase 3.
+- **PB-P2** (« non lu ») n'a pas de témoin positif : le même `.npmrc` à la racine du projet est mesuré en phase 3.
+- **PB-R** : la partie « sans `.npmrc` » n'a pas été faite (aucun des deux projets n'en a).
+- « Le contenu de chaque fichier se recalcule » : non vérifié ; mesuré en phase 3.
+
+### Prédictions de la phase 3 (`banc/pnpm_binaire3.sh`, avant le script)
+
+| Mesure | Prédiction |
+|---|---|
+| PB-B2 : copie du magasin intact de PB-F2-ni (toutes plateformes), `install` retenu `--offline` aux plateformes du verrou, `PNPM_CONFIG_TRUST_LOCKFILE=true`, `unshare -rn` | code 0 (faible : N) ; aucun `.tgz` |
+| PB-B3 : PB-B2 après un octet ajouté à un fichier du magasin copié | N : pnpm refuse (contrôle du magasin) ou installe le fichier altéré ; le journal et `node_modules` le diront |
+| PB-A2 : `install` retenu, `trustLockfile`, registre du mandataire de banc en mode amont, archive de `tinyexec` (dépendance de production) altérée (`--altere`) | `ERR_PNPM_TARBALL_INTEGRITY`, code non nul (code relevé juste après) ; l'`integrity` de `tinyexec` absente des clés de `index.db` (N si pnpm l'écarte comme « optionnelle ») |
+| PB-C : sha512 de chaque fichier de `v11/files` (magasin de PB-F2-ni) contre son nom | égal pour tous (faible : suffixe éventuel des fichiers exécutables) |
+| PB-P2b : `.npmrc` (`registry=http://127.0.0.1:9/`) à la racine du projet (pnpm-defu), `install` retenu | connexions au port 9 et échec : témoin positif de PB-P2 |
+| PB-F2d : lecture de `index.db` de PB-F2-defu | 500 clés, toutes au verrou |
