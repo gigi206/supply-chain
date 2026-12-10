@@ -602,3 +602,20 @@ identifiants doit déclarer `auth-required` (Nexus : `requireAuthentication`), c
 cargo avec identifiants ou sans ; `~/.cargo/config.toml` fait refuser.
 
 Chapitre validé par le propriétaire (« Je valide », relevé 2026-12-10T15:49:34Z). Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-10 : chapitre pnpm par le vrai pnpm
+
+*Chapitre pnpm (cadrage `poc/benchmarks/remplacant-go/cadrage-pnpm-binaire.md`, verdicts `verdicts-pnpm-binaire.md`,
+rejeu 35)*. Hermeto ne lance pas pnpm : il télécharge lui-même. Décisions du propriétaire :
+- **« pnpm »** (chapitre ouvert, 2026-12-10T15:50:33Z) ; pnpm n'est pas un type du service ;
+- **D-P3 « Forme de pnpm (Reco.) »** (16:59:19Z), reconfirmée **« Garder forme pnpm »** (18:26:56Z) avec ses prix mesurés : le
+  vrai pnpm télécharge et la fermeture devient son magasin, contrôlé par closure ;
+- **D-P2 « pnpm de l'hôte »**, **D-P4 « Liste + retrait »**, **D-P5 « Refuser »**, **D-P6 « sha256 d'index.db »** (18:27:52Z) ;
+- **SHA-256 d'archive « Accepter, nommé »** (19:16:47Z).
+
+**Effet** : le magasin de pnpm 12 remplace les `.tgz` des paquets pnpm ; closure contrôle les fichiers (sha512 = nom) et les clés
+de l'index (= `integrity` du verrou) ; `closure env` sert le magasin et le recontrôle. Prix nommés : archive contrôlée par pnpm
+seul et non gardée (plus de SHA-256 d'archive au SBOM) ; `index.db` non reproductible ; par le chemin Konflux, un fichier
+altéré à date remise est installé ; redirections suivies par pnpm ; entrées git et `tarball` distantes refusées.
+
+En attente de validation par le propriétaire. Statut inchangé : **Proposé**.

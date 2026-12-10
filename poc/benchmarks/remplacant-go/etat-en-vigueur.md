@@ -285,3 +285,29 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   `index.crates.io` joint en direct sans mandataire ; écarts avec Hermeto).
 - **Restes nommés** : sous-modules git (N) ; `requireAuthentication` du Nexus du propriétaire (N, « Je ne sais pas ») ; chapitres « vrai
   binaire » de pip, pnpm et bundler.
+
+## pnpm par le vrai pnpm (2026-12-10, en attente de validation)
+
+- **Décisions** : « pnpm » (chapitre ouvert à 15:50:33Z) ; D-P3 « Forme de pnpm (Reco.) » (16:59:19Z), reconfirmée « Garder
+  forme pnpm » (18:26:56Z) ; D-P2 « pnpm de l'hôte », D-P4 « Liste + retrait », D-P5 « Refuser », D-P6 « sha256 d'index.db »
+  (18:27:52Z) ; SHA-256 d'archive « Accepter, nommé » (19:16:47Z). Détail : [cadrage-pnpm-binaire.md](cadrage-pnpm-binaire.md)
+  et [verdicts-pnpm-binaire.md](verdicts-pnpm-binaire.md), rejeu 35 (`946caa34`).
+- **En vigueur** :
+  - le vrai pnpm 12.26.0 de l'hôte télécharge les paquets d'un `pnpm-lock.yaml` dans son magasin, `deps/pnpm/store/v11`
+    (`pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile --pm-on-fail=ignore`, toutes les plateformes du verrou,
+    `trustLockfile`, registre fixé), dans `closure fetch` comme dans la façade ; plus de `.tgz` pour pnpm ;
+  - closure contrôle le magasin, tout ou rien pour tous les paquets pnpm d'une demande : sha512 de chaque fichier égal à son
+    nom ; clés de `index.db` (lues par un lecteur SQLite écrit dans closure, voisins `-wal`, `-journal`, `-shm` refusés)
+    exactement égales aux `integrity` du verrou ; `closure.json` liste chaque fichier et `index.db` ;
+  - cale de mise refusée ; copie sans `.npmrc`, `.pnpmfile.cjs`, `.git`, `node_modules` ; `pnpm-workspace.yaml` réduit à la
+    liste D-P4 (`patchedDependencies`, `configDependencies` refusés) ; `PATH` réduit au lien vers pnpm ; version épinglée par le
+    projet ignorée et journalisée ;
+  - entrées git et `tarball` distantes refusées (D-P5) ; entrées locales admises dans le paquet, refusées hors ;
+  - `closure env` sert le magasin (hors ligne, gelé, `trustLockfile`, bascule coupée), recontrôle chaque fichier et refuse un
+    fichier non listé ; sous mandataire, identifiants dans un fichier à part (0600), marque du SBOM posée explicitement ;
+    `--cache` non lu pour pnpm.
+- **Prix et écarts nommés** : voir [verdicts-pnpm-binaire.md](verdicts-pnpm-binaire.md) (archive contrôlée par pnpm seul ;
+  SHA-256 d'archive absent du SBOM ; `index.db` non reproductible ; fichier altéré à date remise installé par le chemin
+  Konflux ; liens durs magasin ↔ `node_modules` ; redirections suivies ; `pnpm_e2e_v10` refusé par D-P5).
+- **Restes nommés** : espaces de travail à plusieurs projets (N) ; jsr ; versions de pnpm autres que 12.26.0 ; Z3 pnpm
+  (`nexus_capture.sh`) non rejoué ; chapitres « vrai binaire » de pip et bundler.
