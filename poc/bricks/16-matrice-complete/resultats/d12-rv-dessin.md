@@ -628,6 +628,8 @@ Entre le relevé d'avant le lancement et celui de juste après la coupure, `tx` 
 
 **Politique validée par le propriétaire** : « Valider telle quelle » (question à 19:40:13Z, réponse à 19:40:18Z), pour le texte de `090533db`. Ce n'est pas l'accord de la poussée, demandée à part.
 
+**Envoi 5 fait** : « Pousse » (question à 19:40:47Z, réponse à 19:40:50Z). `3bac8bcf` est poussé vers `origin/claude/focused-fermi-ul5y20` (`9db2f025..3bac8bcf`, 349 commits, `verif-push` à 328 = 328), et `ls-remote` est conforme (relu à 19:40:57Z). La politique est figée au commit `090533db`, inchangée jusqu'à `3bac8bcf` : c'est le `POLITIQUE_COMMIT` de l'envoi 6.
+
 **Suite** :
 - envoi 5 : relecture par le propriétaire de la politique corrigée (`fd661408`), puis la poussée git sur « Pousse » ;
 - envoi 6 : signature, poussée et lecture de la VSA.
