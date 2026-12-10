@@ -133,7 +133,7 @@ PY
 }
 signataires_vides() { # $1 = fichier signé : identifiants des signataires, trousseau vide
   gpgv --homedir "$W/gnupg-vide" --keyring "$W/gnupg-vide/vide.gpg" --status-fd 1 "$1" 2>/dev/null \
-    | awk '$2 == "ERRSIG" {print $3, ($9 ~ /^[0-9A-F]{40}$/ ? $9 : "-")} $2 == "NO_PUBKEY" {print $3, "-"}' | sort -u
+    | awk '$2 == "ERRSIG" || $2 == "NO_PUBKEY" {if (!($3 in f)) f[$3] = "-"} $2 == "ERRSIG" && $9 ~ /^[0-9A-F]{40}$/ {f[$3] = $9} END {for (k in f) print k, f[k]}' | sort
 }
 etape_reseau() {
   local v tete="" kid fpr url ok p n r depuis
@@ -284,7 +284,7 @@ with open(os.path.join(d, "domaines-autres.tsv"), "w") as f:
 if etat in ("complet", "plafond"):
     print("  état : %s ; commits : %d%s ; auteurs distincts (par adresse) : %d" % (etat, len(c), " (au moins, plafond)" if etat == "plafond" else "", len(auteurs)))
     for k, v in cl.items(): print("  %s : %d" % (k, v))
-    print("  autres : %d domaine(s) distinct(s) ; liste dans le cache seulement" % len(autres))
+    print("  domaines de la classe « autres » : %d ; liste dans le cache seulement" % len(autres))
 else:
     print("  état : %s ; aucun compte écrit (relevé incomplet)" % etat)
 open(os.path.join(d, "resume.txt"), "w").write("%s %d %d %d\n" % (etat.replace(" ", "_"), len(c), cl["relais de GitHub"] + cl["messagerie publique"], len(c)))
@@ -295,7 +295,7 @@ PY
   if [ -n "$tete" ] && [ -s "$W/$tete/CONTRIBUTING.md" ]; then
     dco=$(grep -c 'Certificate of Origin' "$W/$tete/CONTRIBUTING.md"); cla=$(grep -cw 'CLA' "$W/$tete/CONTRIBUTING.md")
   fi
-  echo "  CONTRIBUTING.md : « Certificate of Origin » $dco ligne(s), « CLA » $cla ligne(s)"
+  if [ "$dco" = non ]; then echo "  CONTRIBUTING.md : non lu"; else echo "  CONTRIBUTING.md : « Certificate of Origin » $dco ligne(s), « CLA » $cla ligne(s)"; fi
   echo "## R12 : Scorecard"
   sc=""; sr=""
   if json_ok "$W/scorecard.json"; then
@@ -308,7 +308,9 @@ PY
   hj=$(sort -u "$W/hotes.txt" | paste -sd' ')
   if [ "$n200" = 0 ] && [ ! -s "$W/non-suivies.txt" ] && [ "$hj" = "$HOTES_ACCORD" ]; then verdict P1 tenue
   else verdict P1 "non tenue ($n200 requête(s) hors 200 ou non tentées ; non suivies : $(wc -l < "$W/non-suivies.txt") ; hôtes : $hj)"; fi
-  nc=$(wc -l < "$W/candidates.tsv"); [ "$nc" -ge 2 ] && verdict P2 "tenue ($nc)" || verdict P2 "non tenue ($nc)"
+  nc=$(wc -l < "$W/candidates.tsv")
+  if [ "$(awk -F'\t' '$1 == "R1" {print $3}' "$W/codes.tsv")" != 200 ] || ! json_ok "$W/index.json"; then verdict P2 "non établie (R1 en écart)"
+  elif [ "$nc" -ge 2 ]; then verdict P2 "tenue ($nc)"; else verdict P2 "non tenue ($nc)"; fi
   rec=$(cat "$W/lts-recente.txt" 2>/dev/null)
   if [ -z "${ret:-}" ]; then verdict P3 "non établie (aucune ligne retenue)"
   elif [ "${rec:-0}" = 0 ]; then verdict P3 "non établie (débuts LTS non lus)"
@@ -322,7 +324,7 @@ PY
   elif python3 -I -c 'import sys; s, r = float(sys.argv[1]), float(sys.argv[2]); sys.exit(0 if s >= 6 and r < 5 else 1)' "$sc" "${sr:--1}"; then verdict P7 "tenue ($sc ; Signed-Releases ${sr:-absent})"
   else verdict P7 "non tenue ($sc ; Signed-Releases ${sr:-absent})"; fi
   read -r et nb pubs tot < "$W/commits/resume.txt"
-  if [ "$et" != complet ] && [ "$et" != plafond ]; then verdict P8 "non établie ($et)"
+  if [ "$et" != complet ] && [ "$et" != plafond ]; then verdict P8 "non établie (${et//_/ })"
   elif [ "$nb" -ge 300 ] && [ $((pubs * 2)) -gt "$tot" ]; then verdict P8 "tenue ($nb commits, $pubs sur des domaines sans employeur)"
   else verdict P8 "non tenue ($nb commits, $pubs sur des domaines sans employeur)"; fi
   if [ "$sec" = 200 ] && [ "$dco" != non ] && [ "$dco" -ge 1 ] && [ "$cla" = 0 ]; then verdict P9 tenue
