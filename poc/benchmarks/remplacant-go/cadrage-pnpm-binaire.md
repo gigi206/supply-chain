@@ -801,3 +801,10 @@ que `rejeu_final.sh` n'appelle pas : joué à la main après le rejeu 35.
 - Conséquence de D-P5 nommée : un scénario du corpus de Hermeto (`pnpm_e2e_v10`) est refusé par closure fetch.
 - Commentaire périmé de `internal/hermeto/input.go`:171 corrigé (`cf717acb`). Retouche après le rejeu : le binaire du rejeu
   (`ba16a270`) diffère de celui des contrôles (`76987c14`), cause N ; le rejeu 35 couvre le binaire final.
+
+## Autorité TLS : mesure de Hermeto avant la question (relevé `date -u` : 2026-12-10T20:56:19Z), prédiction avant le lancement
+
+MT-fetch-0 a montré que pnpm prend `SSL_CERT_FILE` comme seules racines (code 0 au rejeu 34, 2 au rejeu 35, même commande).
+**PB-T1** : Hermeto 0.64.0, `fetch-deps pnpm` sur pnpm-ni (`depot`), réseau ouvert, sans mandataire, `SSL_CERT_FILE` sur la seule
+autorité d'un banc (`ac_banc.sh`). Prédiction : échec TLS (faible ; N). Un échec ferait de la limite une parité avec l'outil
+remplacé ; un code 0, un écart.
