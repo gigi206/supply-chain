@@ -812,3 +812,11 @@ remplacé ; un code 0, un écart.
 **PB-T1 mesuré** (2026-12-10T20:56:20Z à 20:56:32Z) : **fausse**. Hermeto 0.64.0 rend le code 0 et écrit `bom.json` (522 fichiers
 sous `deps/`) avec `SSL_CERT_FILE` sur la seule autorité du banc, contre le vrai registre : la limite de pnpm est un **écart avec
 Hermeto** (cause de son code 0 : N). Dossier effacé.
+
+## Décision du propriétaire sur l'autorité TLS (relevé `date -u` juste après la réponse : 2026-12-10T21:01:30Z)
+
+- **« Accepter, nommé (Reco.) »** : closure garde le comportement du vrai pnpm (`SSL_CERT_FILE` = seules racines) ; limite et
+  écart avec Hermeto nommés ; l'appelant donne un fichier complet (magasin du système et son autorité). Pas de rejeu 36.
+- **Témoin ajouté** (`pnpm_temoins.sh`, joué seul sur le binaire du rejeu 35) : **PT16**, pnpm-defu, réseau ouvert, sans
+  mandataire, `SSL_CERT_FILE` sur la seule autorité d'un banc : prédiction **refus**, « UnknownIssuer » dans la raison.
+  MT-fetch-0 garde le fichier réuni (`60db6e6d`) ; son commentaire est ramené au constat.

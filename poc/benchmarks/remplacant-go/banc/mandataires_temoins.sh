@@ -138,8 +138,8 @@ facade "$d" pnpm "$PORT" "--exige-auth $W/exige --interdit $A" "" $(variables_de
 echo "MT-403 pnpm : code $r ; $(journal "$d") ; demandes après le 403 : $(awk -v a="$A" 'f {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; lignes qui nomment l'archive et 403 : $(grep -cE 'typescript-6\.0\.3\.tgz.*403|403.*typescript-6\.0\.3\.tgz' "$d/log") ; refus qui accusent les identifiants : $(grep -c 'refused the credentials' "$d/log") ; $(canaris "$d") ; $(raison "$d")"
 
 echo "== MT-fetch-0 (réseau, pnpm par le vrai registre)"
-# le vrai pnpm applique SSL_CERT_FILE (le client de closure ne le lisait pas pour ce cas) : magasin du système plus l'autorité du
-# banc (défaut du banc vu au rejeu 35, « UnknownIssuer » face à registry.npmjs.org)
+# le vrai pnpm prend SSL_CERT_FILE comme seules racines (rejeu 35 : « UnknownIssuer » face à registry.npmjs.org avec l'autorité du
+# banc seule ; limite acceptée, « Accepter, nommé », témoin PT16 de pnpm_temoins.sh) : magasin du système plus l'autorité du banc
 cat /etc/ssl/certs/ca-certificates.crt "$W/tls/ac.pem" > "$W/tls/systeme-et-banc.pem"
 cas "$W/fetch0-sans" pnpm; cas "$W/fetch0-avec" pnpm
 RESEAU=1 lance "$W/fetch0-sans" "$PORT" "--exige-auth $W/exige" "" "SSL_CERT_FILE=$W/tls/systeme-et-banc.pem" "$B" fetch "$W/fetch0-sans/source" "$W/fetch0-sans/output" "$(paquets_de pnpm)"; r0=$?

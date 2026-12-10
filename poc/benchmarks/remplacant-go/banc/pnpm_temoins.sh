@@ -7,7 +7,7 @@
 #   PT9 parent à pnpm-workspace.yaml ; PT10 overrides gardé, accordé au verrou ; PT11 pnpm de banc qui altère un fichier du magasin
 #   après le vrai pnpm ; PT12 index.db altéré après closure fetch (closure env) ; PT13 index.db-wal ajouté (closure env) ;
 #   PT14 paquet optionnel altéré (pnpm-ni, archive de @esbuild/linux-s390x altérée) ; PT15 projet épinglé (pnpm-defu) : aucune
-#   demande /pnpm/-/.
+#   demande /pnpm/-/ ; PT16 SSL_CERT_FILE sur la seule autorité du banc, sans mandataire (pnpm-defu, réseau) : refus.
 # Usage : bash pnpm_temoins.sh <binaire closure> <dossier de travail neuf>
 set -u
 B=$1; W=$2
@@ -160,4 +160,6 @@ cp -r "$F/pnpm-defu/src" "$W/PT15-src"
 amont PT15 "$W/PT15-src"; r=$?
 [ $r = 0 ] && [ "$(grep -c ' /repository/npm-proxy/pnpm/-/' "$W/PT15.journal")" = 0 ] && echo "PT15 OK épinglé (pnpm 10.33.4) : code 0 ; demandes /pnpm/-/ : 0 ; demandes /pnpm : $(grep -cE ' /repository/npm-proxy/pnpm( |$)' "$W/PT15.journal") ; journal : $(grep -m1 'the package pins' "$W/PT15.log" | cut -c1-120)" \
   || echo "PT15 KO épinglé : code $r ; /pnpm/-/ : $(grep -c ' /repository/npm-proxy/pnpm/-/' "$W/PT15.journal")"
+# PT16 : pnpm prend SSL_CERT_FILE comme seules racines (limite acceptée, « Accepter, nommé »)
+cp -r "$F/pnpm-defu/src" "$W/PT16-src"; fetch PT16 "$W/PT16-src" "$PQ" "SSL_CERT_FILE=$W/tls/ac.pem"; refus PT16 PT16 $? "UnknownIssuer"
 echo "fin $(date -u +%Y-%m-%dT%H:%M:%SZ)"
