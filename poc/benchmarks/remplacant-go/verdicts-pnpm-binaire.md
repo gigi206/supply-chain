@@ -30,14 +30,14 @@ correction du banc MT-fetch-0 (`60db6e6d`), [resultats/mandataires-temoins-35b.t
 | MT-sans, MT-faux pnpm | 2 demandes « sans » ; 2 « fausse » | **tenue** pour MT-sans (2) ; MT-faux : 2 au rejeu, **3** au second passage (cause N) ; canaris 0 |
 | MT-403 bundler (client de closure) | raisons qui nomment l'archive et 403, aucune n'accuse les identifiants | **tenue** : au rejeu, 78 refus « after … : 403 » ; au second passage le 403 arrive en dernier : un seul refus, « …actionpack-8.1.3.gem: 403 », que le motif du banc ne compte pas (ordre d'arrivée) ; 0 accusant les identifiants |
 | MT-403 pnpm | code non nul, raison de pnpm nommant l'archive et 403 | **tenue** : « Tarball server returned HTTP 403 for …typescript-6.0.3.tgz » ; 0 accusant les identifiants |
-| MT-fetch-0 | égal de pnpm | **fausse au rejeu, changement de comportement de l'outil** : même commande et même environnement (`SSL_CERT_FILE` sur la seule autorité du banc, sans mandataire pnpm, vrai registre) : code 0 au rejeu 34, codes 2 et 2 au rejeu 35, « invalid peer certificate: UnknownIssuer » : pnpm prend `SSL_CERT_FILE` comme seules racines (cause du code 0 du client de closure au rejeu 34 : N). Avec un fichier qui réunit le magasin du système et l'autorité du banc (banc changé, `60db6e6d`) : codes 0 et 0, égal de pnpm (10 525 fichiers). Voir « Prix et limites » et la question posée |
+| MT-fetch-0 | égal de pnpm | **fausse au rejeu, changement de comportement de l'outil** : même commande et même environnement (`SSL_CERT_FILE` sur la seule autorité du banc, sans mandataire pnpm, vrai registre) : code 0 au rejeu 34, codes 2 et 2 au rejeu 35, « invalid peer certificate: UnknownIssuer » : pnpm prend `SSL_CERT_FILE` comme seules racines (cause du code 0 du client de closure au rejeu 34 : N). Avec un fichier qui réunit le magasin du système et l'autorité du banc (banc changé, `60db6e6d`) : codes 0 et 0, égal de pnpm (10 525 fichiers). Limite acceptée (« Accepter, nommé », cadrage) ; témoin PT16 |
 | MT-fetch-1 pnpm, MT-fetch-2, MT-fetch-3, MT-url pnpm | égal de pnpm ; inchangés | **tenue** : deps égal de pnpm, `closure.json` égal (hors `index.db`), SBOM égaux ; MT-fetch-3 refus du login seul et gomod non demandé journalisé |
 | `file_racine.sh` pnpm | closure : ok admis, absent, altéré, dossier refusés avant pnpm ; façade code 8 | **tenue** |
 | `local_racine.sh` pnpm | dedans admis, hors refusé | **tenue** |
 | `chemins_file.sh` pnpm | admis : « lecture passée » puis code 2 (pnpm sans réseau) ; refusé « path outside the sources » | **tenue, raison différente** (vue aux contrôles) : code 2 immédiat par D-P5, le verrou `pnpm_e2e_v10` de Hermeto portant une archive distante (`semver` depuis github) |
 | `c2_backends.sh` | annotations inchangées | **tenue** (identique au rejeu 34 hors commit de la source) |
 | `c2_natif_identique.sh` L8 | **écart prévu** pour la partie pnpm | **tenue** : `closure.json`, `bom.json`, `bom.spdx.json` de c2 diffèrent ; l'écart se limite à pnpm (l'archive `npm/is-number/-/…` de pnpm remplacée par 5 fichiers du magasin ; composant `pkg:npm/is-number@7.0.0` sans SHA-256) ; e2e identique |
-| `pnpm_temoins.sh` | PT0 à PT15 | **tenue**, 16 sur 16 (table suivante) |
+| `pnpm_temoins.sh` | PT0 à PT15 | **tenue**, 16 sur 16 (table suivante) ; rejoué seul après la décision sur l'autorité TLS, avec PT16 : 17 sur 17 ([resultats/pnpm-temoins-35b.txt](resultats/pnpm-temoins-35b.txt)) |
 | SPDX, CycloneDX | inchangés | **tenue** : 68 documents sans faute ; CycloneDX 90 valides sur 90 |
 | reste | identique au rejeu 34 aux écarts connus près | **tenue** : hors pnpm, seuls diffèrent les outils de référence (sorties de l'oracle d'un passage à l'autre dans C13, `deps/` de Hermeto dans C14), des dates, des commits de sources de banc et des durées |
 
@@ -59,6 +59,7 @@ correction du banc MT-fetch-0 (`60db6e6d`), [resultats/mandataires-temoins-35b.t
 | PT13 `index.db-wal` ajouté | refus de `closure env` | **tenue** : « not listed in closure.json » |
 | PT14 paquet optionnel altéré | refus par la porte de clés | **tenue** : « 1 missing (left out by pnpm …) » |
 | PT15 projet épinglé (10.33.4) | aucune demande `/pnpm/-/` | **tenue** : 0 (une demande de métadonnées `/pnpm`) ; épinglage journalisé |
+| PT16 `SSL_CERT_FILE` sur la seule autorité du banc, sans mandataire (ajouté après la décision) | refus, « UnknownIssuer » | **tenue** (second passage) |
 
 ## Prix et limites, nommés
 
@@ -67,9 +68,12 @@ correction du banc MT-fetch-0 (`60db6e6d`), [resultats/mandataires-temoins-35b.t
   l'index (= `integrity` du verrou, tout ou rien pour tous les paquets pnpm d'une demande).
 - **SBOM** : plus de SHA-256 d'archive pour les composants pnpm (accepté, « Accepter, nommé ») ; SHA-512 du verrou et licences
   gardés (licences lues dans le `package.json` installé, lié au magasin par son sha512). Hermeto n'écrit ni empreinte ni licence.
-- **Autorité TLS** : pnpm prend le `SSL_CERT_FILE` de l'appelant comme **seules** racines (MT-fetch-0) ; npm et yarn 2+ y
-  ajoutent les racines de node (« Magasin système », YR-A3, YR-A6). Un appelant qui pose `SSL_CERT_FILE` pour une autorité
-  d'entreprise, sans mandataire pnpm, voit `closure fetch` échouer là où il passait au rejeu 34.
+- **Autorité TLS** (« Accepter, nommé », décision du propriétaire) : pnpm prend le `SSL_CERT_FILE` de l'appelant comme
+  **seules** racines (MT-fetch-0, PT16) ; npm et yarn 2+ y ajoutent les racines de node (« Magasin système », YR-A3, YR-A6) ;
+  Hermeto 0.64.0 passe dans ce cas (PB-T1) : **écart avec Hermeto**. Un appelant qui pose `SSL_CERT_FILE` pour une autorité
+  d'entreprise, sans mandataire pnpm, voit `closure fetch` échouer là où il passait au rejeu 34 ; il doit donner un fichier qui
+  réunit le magasin du système et son autorité. cargo et go reçoivent aussi le `SSL_CERT_FILE` de l'appelant : leur
+  comportement dans cette configuration est N.
 - **Licences** : relues pour pnpm-ni et pnpm-defu avec le binaire du rejeu 34 (`closure-rejeu34`, 2026-12-10T20:53:15Z) :
   licences identiques composant par composant (522 et 500).
 - **Reproductibilité** : `index.db` change d'un lancement à l'autre ; `closure.json` aussi (taille et sha256 d'`index.db`) ;

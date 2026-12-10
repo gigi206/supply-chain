@@ -290,7 +290,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
 
 - **Décisions** : « pnpm » (chapitre ouvert à 15:50:33Z) ; D-P3 « Forme de pnpm (Reco.) » (16:59:19Z), reconfirmée « Garder
   forme pnpm » (18:26:56Z) ; D-P2 « pnpm de l'hôte », D-P4 « Liste + retrait », D-P5 « Refuser », D-P6 « sha256 d'index.db »
-  (18:27:52Z) ; SHA-256 d'archive « Accepter, nommé » (19:16:47Z). Détail : [cadrage-pnpm-binaire.md](cadrage-pnpm-binaire.md)
+  (18:27:52Z) ; SHA-256 d'archive « Accepter, nommé » (19:16:47Z) ; autorité TLS « Accepter, nommé » (21:01:30Z). Détail : [cadrage-pnpm-binaire.md](cadrage-pnpm-binaire.md)
   et [verdicts-pnpm-binaire.md](verdicts-pnpm-binaire.md), rejeu 35 (`946caa34`).
 - **En vigueur** :
   - le vrai pnpm 12.26.0 de l'hôte télécharge les paquets d'un `pnpm-lock.yaml` dans son magasin, `deps/pnpm/store/v11`
@@ -308,6 +308,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
     `--cache` non lu pour pnpm.
 - **Prix et écarts nommés** : voir [verdicts-pnpm-binaire.md](verdicts-pnpm-binaire.md) (archive contrôlée par pnpm seul ;
   SHA-256 d'archive absent du SBOM ; `index.db` non reproductible ; fichier altéré à date remise installé par le chemin
-  Konflux ; liens durs magasin ↔ `node_modules` ; redirections suivies ; `pnpm_e2e_v10` refusé par D-P5).
+  Konflux ; liens durs magasin ↔ `node_modules` ; redirections suivies ; `pnpm_e2e_v10` refusé par D-P5 ; `SSL_CERT_FILE`
+  pris par pnpm comme seules racines, écart avec Hermeto, « Accepter, nommé », relevé 2026-12-10T21:01:30Z).
 - **Restes nommés** : espaces de travail à plusieurs projets (N) ; jsr ; versions de pnpm autres que 12.26.0 ; Z3 pnpm
   (`nexus_capture.sh`) non rejoué ; chapitres « vrai binaire » de pip et bundler.

@@ -1,0 +1,19 @@
+début 2026-12-10T21:01:36Z ; binaire ba16a27073bf80d3 ; pnpm 95bf6454f13c4189
+PT0 OK base : code 0 ; clés de l'index 1 ; fichiers du magasin 5
+PT1 OK : refus (code 2) : which is not a pnpm binary (mise shim?)
+PT2 OK : refus (code 2) : patchedDependencies is refused (closure cannot check what pnpm would apply)
+PT3 OK : refus (code 2) : configDependencies is refused (closure cannot check what pnpm would apply)
+PT4 OK : refus (code 2) : git and remote tarball entries of a pnpm-lock.yaml are refused (D-P5)
+PT5 OK : refus (code 2) : git and remote tarball entries of a pnpm-lock.yaml are refused (D-P5)
+PT6 OK : refus (code 2) : outside the package (pnpm runs on a copy of the package): ../vendor/is-number-7
+PT7 OK canaris : code 0 ; canaris écrits : 0
+PT8 OK .npmrc : code 0 ; connexions au port 9 : 0 ; .npmrc de la copie ouvert : 0 (cherché : 1, ENOENT) ; store-dir canari : absent
+PT9 OK parent à pnpm-workspace.yaml : code 0
+PT10 OK overrides gardé : code 0 ; overrides au verrou :  canari-absent: 1.0.0
+PT11 OK : refus (code 2) : sha512 differs from its name
+PT12 OK closure env : refus (code 1) : pnpm/store/v11/index.db: sha256 differs from closure.json
+PT13 OK closure env : refus (code 1) : pnpm/store/v11/index.db-wal: not listed in closure.json
+PT14 OK : refus (code 2) : 1 missing (left out by pnpm: sha512-Mfiphvp3MjC/lctb+7D287Xw1DGzqJPb/
+PT15 OK épinglé (pnpm 10.33.4) : code 0 ; demandes /pnpm/-/ : 0 ; demandes /pnpm : 1 ; journal : pnpm pkg:npm/defu@6.1.7: the package pins packageManager pnpm@10.33.4; the host's pnpm runs, the switch is cut (D-P2)
+PT16 OK : refus (code 2) : UnknownIssuer
+fin 2026-12-10T21:03:20Z

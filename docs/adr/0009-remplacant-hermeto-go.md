@@ -611,11 +611,13 @@ rejeu 35)*. Hermeto ne lance pas pnpm : il télécharge lui-même. Décisions du
 - **D-P3 « Forme de pnpm (Reco.) »** (16:59:19Z), reconfirmée **« Garder forme pnpm »** (18:26:56Z) avec ses prix mesurés : le
   vrai pnpm télécharge et la fermeture devient son magasin, contrôlé par closure ;
 - **D-P2 « pnpm de l'hôte »**, **D-P4 « Liste + retrait »**, **D-P5 « Refuser »**, **D-P6 « sha256 d'index.db »** (18:27:52Z) ;
-- **SHA-256 d'archive « Accepter, nommé »** (19:16:47Z).
+- **SHA-256 d'archive « Accepter, nommé »** (19:16:47Z) ;
+- **autorité TLS « Accepter, nommé »** (21:01:30Z) : pnpm prend `SSL_CERT_FILE` comme seules racines, écart avec Hermeto.
 
 **Effet** : le magasin de pnpm 12 remplace les `.tgz` des paquets pnpm ; closure contrôle les fichiers (sha512 = nom) et les clés
 de l'index (= `integrity` du verrou) ; `closure env` sert le magasin et le recontrôle. Prix nommés : archive contrôlée par pnpm
 seul et non gardée (plus de SHA-256 d'archive au SBOM) ; `index.db` non reproductible ; par le chemin Konflux, un fichier
-altéré à date remise est installé ; redirections suivies par pnpm ; entrées git et `tarball` distantes refusées.
+altéré à date remise est installé ; redirections suivies par pnpm ; entrées git et `tarball` distantes refusées ; un
+`SSL_CERT_FILE` à une seule autorité fait échouer pnpm contre le registre public sans mandataire (Hermeto passe).
 
 En attente de validation par le propriétaire. Statut inchangé : **Proposé**.
