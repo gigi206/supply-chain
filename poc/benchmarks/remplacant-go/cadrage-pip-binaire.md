@@ -411,3 +411,37 @@ Celui de la phase 3a (`banc/pip_binaire3c.py`, copie construite par **copie** de
 | PI-26b | idem, avec `--use-deprecated=legacy-certs` | code 0, roue juste (N, faible) |
 | PI-26c | réseau ouvert : PyPI, variante b, une roue, `--cert <autorité du banc>` seul | code 0 (l'autorité s'ajoute aux racines) |
 | PI-27 | durées, roue canari `canari-rp` (index local, `--ignore-requires-python`), 10 lancements par réglage, médiane ; réglages : (1) commande de la phase 2, sans `timeout` du harnais ; (2) = (1) avec `timeout` ; (3) = (1) plus les options ajoutées en phase 3 ; puis (1) avec chacune de ces options seule | (2) − (1) ≤ 0,05 s. L'écart de 0,30 s se retrouve entre (1) et (3) ; une seule option en porte l'essentiel (N sur laquelle). Si (1) dure déjà 0,6 s, la cause est hors des options (harnais, espace de noms), N |
+
+## Bilan de la phase 3, avant la question a/b (relu par le conseiller ; relevé `date -u` : 2026-12-10T22:20:48Z)
+
+### Correction de « Choix entre a et b » (section 5)
+
+closure lit l'index **dans les deux variantes** : le verrou ne porte que des empreintes, et c'est l'index qui dit quel fichier
+porte chacune (`pypiFiles`, `internal/closure/before.go`:461-462, relu). Pour lancer pip par roue, avec ses étiquettes, closure
+doit déjà connaître ce fichier. La variante a ajoute donc une **seconde** lecture de l'index, par pip, à chaque roue ; la
+variante b ne fait faire à pip que le téléchargement et le contrôle de l'empreinte.
+
+### Faits mesurés qui départagent
+
+| | a (exigence et étiquettes) | b (référence directe) |
+|---|---|---|
+| Demandes sous mandataire (330 roues) | 660 (index et fichier) | 330 (fichier) |
+| Durée sous mandataire, même passage | médiane 0,82 s, 329 s | médiane 0,67 s, 223 s |
+| Liens de l'index hors du préfixe | suivis, identifiants compris (PI-22) | lus par closure, portes en place |
+| Marqueur faux sur l'hôte | code 0 sans fichier (PI-25) : closure doit détecter la sortie vide | ligne écrite par closure, sans marqueur |
+| Raison d'un 401 | illisible (« from versions: none », PI-17a) | « HTTP error 401 » (PI-17c) |
+| Porte propre | — | « `.whl` seulement » obligatoire (PI-12) |
+
+**Coût, changé depuis la décision « (a) Partage »** : elle a été prise sur « environ 100 s pour 330 roues » (phase 2). Sous
+mandataire, la mesure donne 223 s (b) et 329 s (a), et la même commande que la phase 2 dure désormais 0,68 s au lieu de 0,30 s,
+sans cause établie (PI-27).
+
+### Défauts nommés, sans question (précédents relus)
+
+- **Redirections suivies par pip** (PI-23, PI-24), dans les deux variantes : comme go (« go suit les redirections du `GOPROXY`,
+  même hors du préfixe d'un mandataire », validé, `etat-en-vigueur.md`), pnpm (X5 `redirige` : recul accepté) et npm (ID3 :
+  identifiants vers un autre port du même hôte, écart nommé). Vers un **autre hôte** : non mesuré.
+- **TLS** : `SSL_CERT_FILE` et `--cert` s'ajoutent aux racines du système, comme Hermeto (PB-T1) ; à l'inverse de pnpm.
+- **Adresse IP** : un mandataire pip adressé par une adresse IP est refusé par truststore ; limite nommée,
+  `--use-deprecated=legacy-certs` non retenu.
+- **Choix du pip** (`CLOSURE_PIP`, sinon le `PATH`, comme pnpm) et `--ignore-requires-python` : défauts de la conception.
