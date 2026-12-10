@@ -645,3 +645,49 @@ Le dossier du vrai pnpm (`~/.local/share/mise/installs/aqua-pnpm-pnpm/12.26.0`) 
 - `pnpm_temoins.sh`, témoins ajoutés : parent à `pnpm-workspace.yaml` (PB-P3, code 0) ; `overrides` gardé et accordé au verrou
   (code 0) ; projet épinglé (`packageManager`) : aucune demande `/pnpm/-/` ; `index.db-wal` ajouté après `closure fetch` : refus
   de `closure env` (fichier non listé).
+
+## Additif avant le code : SBOM et mode de journal (relevé `date -u` : 2026-12-10T19:09:16Z)
+
+### Constats en relisant le code (avant toute ligne écrite)
+
+- **SBOM de closure** : l'additif de 18:34 disait « les SBOM propres de closure ne changent pas » en ne regardant que l'URL ;
+  c'est **faux**. Aujourd'hui chaque composant pnpm porte le SHA-256 de son `.tgz` (`e.SHA256`, `internal/sbom/model.go`:196-197)
+  et ses licences, lues dans le `package.json` de l'archive (`licenses.Declared`, `internal/closure/fetch.go`:333 ; rejeu 34 :
+  522 composants à licence sur 523 pour pnpm-ni, l'oracle n'en a aucun). Sans archive gardée (D-P3), le SHA-256 de l'archive
+  n'existe plus nulle part (à vérifier en PB-H2) et les licences ne sont plus lues : **522 et 500 composants perdent le
+  SHA-256 et leurs licences** ; le SHA-512 du verrou reste. Les retrouver demanderait de décoder la colonne `data` de
+  l'index (msgpack à extension d'enregistrements, octets de tête `d4 72`, lus sur une copie du magasin de l'hôte, effacée) :
+  un second décodeur d'un format interne de pnpm, hors de la conception (« clés seulement »). **Prix nouveau, absent de la
+  liste reconfirmée pour D-P3 : question au propriétaire après la phase 5.**
+- **Bancs touchés** : `diff_fermetures.py` compare `bom.json` octet pour octet hors licences et portée (l. 11-12, 288-298) :
+  pnpm-ni et pnpm-defu donneront « ÉCART bom.json (hors ajouts) » par le SHA-256. La prédiction « `bom.json` égal à l'oracle
+  hors ajouts (faible) » est **remplacée** : écart prévu, limité aux SHA-256 des composants pnpm (522 et 500), à montrer par le
+  banc ; licences perdues comptées à part. `spdx_controle.py` contrôle la forme seulement : inchangé (524 et 502 paquets).
+- **Mode de journal** : le magasin de l'hôte (pnpm d'une autre version, sans `package_index_alias`, daté de novembre ; **pas
+  une référence**) a les octets 18 et 19 de l'en-tête à 2 (WAL). Les journaux des phases 2 à 4 ne montrent ni `-wal` ni `-shm`
+  après un téléchargement (« répartition : v11/files … ; v11 1 »), mais PB-E n'a mesuré qu'un magasin **en lecture seule** :
+  sur un magasin inscriptible, SQLite en WAL peut créer `-wal` et `-shm` à la lecture ; la règle « fichier non listé : refus »
+  ferait alors échouer tout second `closure env` sur la même fermeture.
+
+### Corrections de la conception (code)
+
+- **Repérage** : les entrées pnpm sont marquées par le type du paquet dans `Read` (comme `Flat` pour npm), jamais par leur forme
+  (une entrée npm de registre sans URL n'est pas forcément de pnpm).
+- **Enregistrement** : les fichiers du magasin sont inscrits **sur place** dans `closure.json`, sans passer par `Write` (qui
+  réécrit en 0644 : bit exécutable et lecture seule perdus).
+- **Lecteur SQLite** : versions 1 et 2 de l'en-tête (octets 18-19) admises ; refus des fichiers voisins (`-wal`, `-journal`,
+  `-shm`) gardé.
+
+### Phase 5 (`banc/pnpm_binaire5.sh`, prédictions avant le script)
+
+Python ne lit l'`index.db` que sur une copie, ouverte `immutable=1` (aucun `-shm` créé dans le magasin mesuré).
+
+| Mesure | Prédiction |
+|---|---|
+| PB-H1 : commande retenue sur pnpm-ni (réseau), magasin neuf ; contenu exact de `v11/` (fichiers cachés compris), octets 18-19 de `index.db`, schéma | `v11/` = `files`, `index.db`, `projects` ; ni `-wal` ni `-shm` (comme les phases 2 à 4) ; octets 18-19 : N (2 et 2 sur l'hôte, faible) ; tables `package_index` et `package_index_alias` `WITHOUT ROWID` (N pour la seconde) |
+| PB-H2 : contenu de la colonne `data`, par motifs sur les octets | dans chaque ligne, la seule chaîne SRI est l'`integrity` de la clé (`tarIntegrity` = verrou, faible) ; aucune suite de 64 chiffres hexadécimaux (pas de SHA-256 de l'archive, faible) ; lignes contenant `license` : N |
+| PB-H3 : construction (variables du point 10, `unshare -rn`, sources d'origine) sur une copie **inscriptible** du magasin, `projects` retiré ; puis une seconde construction sur le même magasin | code 0 deux fois ; après chacune, `-wal`, `-shm`, `projects` : N ; `index.db` inchangé (faible) |
+| PB-H4 : même construction sur une copie **en lecture seule** | code 0 ; rien de neuf dans `v11/` (comme PB-E a) |
+
+Selon PB-H3 : si pnpm laisse un fichier dans un magasin inscriptible, `closure fetch` livrera le magasin en lecture seule
+(dossiers et fichiers), ou la règle des fichiers non listés sera revue ; choix écrit avant le code.
