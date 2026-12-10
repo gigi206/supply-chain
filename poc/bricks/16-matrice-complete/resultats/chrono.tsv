@@ -160,3 +160,22 @@
 16 Debian 12 : S scan_cible	2026-12-08T15:00:08Z	fin 15:02:21Z, code 0 (envoi 2b) ; S-9 et S-11 tenus, S-10 relevé : 5 vulnérabilités, 0 KEV
 16 Debian 12 : S porte	2026-12-08T15:02:21Z	fin 15:02:30Z, code 0 (envoi 2b) ; S-12 tenu : Job en échec par la seule VSA
 16 Debian 12 : S grafana	2026-12-08T15:08:30Z	fin 15:08:30Z, code 0 (envoi 2b) ; S-13 tenu, neuf comptes non nuls
+16 Debian 12 : RV demarrer	2026-12-10T16:14:09Z	fin 16:14:17Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-demarrer.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV releve	2026-12-10T16:14:25Z	fin 16:14:26Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-releve.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV chroot	2026-12-10T16:32:30Z	fin 16:33:43Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-chroot.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV racine	2026-12-10T16:33:54Z	fin 16:34:03Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-racine.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV transporter-passage1	2026-12-10T17:32:51Z	fin 17:32:54Z, code 1 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-transporter-passage1.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV incident-redemarrer	2026-12-10T18:31:28Z	fin 18:32:03Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-incident-redemarrer.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV incident-controler	2026-12-10T18:32:11Z	fin 18:32:11Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-incident-controler.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV incident-cause	2026-12-10T18:32:16Z	fin 18:32:17Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-incident-cause.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV transporter	2026-12-10T18:32:38Z	fin 18:32:43Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-transporter.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV verifier	2026-12-10T18:32:51Z	fin 18:32:59Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-verifier.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV repetition	2026-12-10T18:33:05Z	fin 18:34:15Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-repetition.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV vsa_essai	2026-12-10T18:34:26Z	fin 18:34:27Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-vsa_essai.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV rebuild	2026-12-10T19:16:43Z	fin 19:36:46Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-rebuild.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV vsa	2026-12-10T19:57:30Z	fin 19:57:32Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-vsa.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV pousser_vsa	2026-12-10T19:57:44Z	fin 19:57:49Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-pousser_vsa.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV lire_vsa	2026-12-10T19:57:51Z	fin 19:57:51Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-lire_vsa.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV porte-porte	2026-12-10T19:57:54Z	fin 19:58:03Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-porte-porte.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV porte-grafana	2026-12-10T20:03:31Z	fin 20:03:31Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-porte-grafana.log (écart : chrono non tenu le 10/12)
+16 Debian 12 : RV arreter	2026-12-10T20:14:20Z	fin 20:14:24Z, code 0 ; ajouté le 10/12 après coup, depuis l'en-tête et le pied de d12-rv-arreter.log (écart : chrono non tenu le 10/12)
