@@ -410,3 +410,46 @@ journaux finissent sur `ERR_PNPM_IGNORED_BUILDS` (`resultats/pnpm-binaire-3.txt`
 Le choix de lister ou non `index.db` dans `closure.json` attend PB-RP : s'il change d'un lancement à l'autre, ou bien
 `closure.json` ne se reproduit pas, ou bien `index.db` n'est pas couvert ; et chaque « égal » des bancs (X1, MT-juste contre
 MT-base, MT-fetch-1) devra être redéfini pour pnpm.
+
+## Phase 4 (2026-12-10T17:33:45Z à 17:37:35Z, `banc/pnpm_binaire4.sh` sur `0b6d5753`, journal `resultats/pnpm-binaire-5.txt`)
+
+Copies « comme closure » (sans `.npmrc`, `.pnpmfile.cjs`, `.git`, `node_modules` ; `pnpm-workspace.yaml` réduit). Rien d'écrit sous
+les dossiers de pnpm de l'hôte.
+
+| Mesure | Prédiction | Phase 4 |
+|---|---|---|
+| PB-RP | `files` identiques ; `index.db` différents (faible) | **tenue** : `v11/files` identiques ; `index.db` différents octet pour octet ; clés identiques (522, toutes au verrou) |
+| PB-W4 (pnpm-ni, yaml réduit) | code 0 | **tenue** (PB-RP1 et 2, code 0 ; retirées : `shellEmulator`, `trustPolicy`, `trustPolicyIgnoreAfter`, `onlyBuiltDependencies`, `allowBuilds`, `update`) |
+| PB-PJ | des liens vers la copie | **tenue** : un lien vers la copie jetée |
+| PB-L | 0 dans `index.db` | **tenue** : chemin de la copie, du magasin, `HOME`, URL du mandataire : 0 dans `index.db` ; `projects` : le lien seul |
+| PB-SS (`pnpm store status`) | code 0, puis non nul | **fausse** : code 0 et « Packages in the store are untouched » **même après un octet ajouté** : sans valeur comme contrôle |
+| PB-P3 (defu, yaml réduit écrit, parent à yaml) | code 0 | **tenue** : pnpm s'arrête à la copie |
+| PB-IW (`--ignore-workspace`) | defu : N ; ni : N | defu : code 0 ; **ni : refus** (catalogues ignorés : « catalogs configuration doesn't match ») : l'option n'est pas retenue ; le yaml écrit suffit |
+| PB-DE (`devEngines.packageManager`) | coupé par `--pm-on-fail=ignore` | **tenue** : avec l'option, aucune mention de 11.20.0 ; sans, « resolve pnpm@11.20.0 » |
+| PB-PK `pnpm.overrides` dans `package.json` | refus (N) | **non lu** : code 0 (pnpm 12 ne lit pas le champ `pnpm` ici, ou le tient pour accordé : N sur la cause) |
+| PB-PK `.env` du projet | non lu (N) | **non lu** : 0 connexion au port 9 |
+| PB-A3 (paquet de plateforme altéré) | code 0, clé absente (faible) | **tenue** : `ERR_PNPM_TARBALL_INTEGRITY`, « optional dependency … Excluding it », **code 0** ; index à 521 clés, celle du paquet absente. **La porte de clés de closure est la seule barrière** |
+| PB-M juste | code 0, 522 « juste » | **tenue** : 522 « juste », index à 522 clés au verrou ; plus 1 demande `/repository/npm-proxy/pnpm` (métadonnées de pnpm lui-même, malgré `--pm-on-fail=ignore`) en 404 « juste », sans effet |
+| PB-M sans, faux | refus au premier 401 (N sur le nombre) | **tenue** : 2 demandes (« sans », « fausse »), code 1 en 1 s : pas de relance sur 401 |
+| PB-M 302 hors du préfixe | suivi (N) | **suivi** : la demande redirigée part **sans** `Authorization` (401 « sans » sur `/hors-prefixe/…`), code 1. Sur un mandataire qui servirait la cible sans identifiants, pnpm l'accepterait : **recul** face à X5 `redirige` |
+| PB-M autre port | `Authorization` renvoyé : N | **suivi, sans identifiants** : 200 « sans » sur le port 18444, **code 0** : recul face à X5 ; l'archive reste contrôlée par pnpm contre le verrou |
+| PB-M 403 | échec | **tenue** : code 1 au 403 (136 archives avant, en parallèle) |
+| PB-M canaris | 0 | **tenue** : 0 dans le journal de pnpm, celui du mandataire et `index.db` |
+| PB-E a (dates neuves) et b (dates à `SOURCE_DATE_EPOCH`) | code 0 | **tenues** : code 0, +396, `index.db` inchangé (magasin en lecture seule, `frozen_store`) |
+| PB-E c (octet ajouté, **date remise**) | N | **le fichier altéré est installé**, code 0 : à la construction, pnpm ne relit pas un fichier dont la date n'a pas bougé (au passage 3, l'altération à date neuve était vue) |
+| PB-LF (`tarball: file:vendor/…`) | code 0, clé dans l'index (N) | **tenue** : code 0 ; clé `integrity` + `file:vendor/…` dans l'index |
+| PB-LD (`directory`) | code 0, rien dans l'index (N) | **tenue** : code 0 ; index vide |
+
+### Ce que la phase 4 change
+
+- **Reproductibilité** : `index.db` change à chaque lancement (même clés). Proposé : `closure.json` liste les fichiers de
+  `v11/files` (reproductibles) et les **clés** de l'index, pas les octets d'`index.db` ; un « égal » des bancs se définit pour pnpm
+  par les fichiers et les clés.
+- **Contrôle à la construction** : pnpm ne recalcule pas un fichier du magasin dont la date n'a pas changé, et `pnpm store status`
+  ne voit rien. Proposé : `closure env` recontrôle le sha512 de chaque fichier de `v11/files` contre son nom, et les clés de
+  l'index contre le verrou, **avant** de rendre l'environnement (refus sinon).
+- **Redirections** : pnpm suit un 302 hors du préfixe et vers un autre port (sans renvoyer les identifiants) : recul face à la
+  règle X5 du client de closure ; l'archive reste contrôlée contre le verrou par pnpm, puis par closure (clés et fichiers).
+- **Mot de passe faux** : 2 demandes, pas de flot de 401 : aucune porte à proposer.
+- `v11/projects` retiré à la sortie ; `--ignore-workspace` écarté ; `.env` et `pnpm.overrides` non lus.
+- **Entrées locales** dans le paquet : admises par pnpm sur la copie (archive : clé dans l'index ; dossier : rien).
