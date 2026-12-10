@@ -13,12 +13,16 @@ Nom du jalon : **RV** (rejeu et VSA). « V » désignait déjà la viabilité da
 
 ## Ce que la 07d a laissé et que RV réutilise (lu, non relu dans la VM)
 
-Le dernier relevé du contenu de la VM date du 30/11 à 21:38:39Z (`e9-releve.log`, d'après l'inventaire). D'après ce relevé et les étapes qui ont suivi :
+Le dernier relevé du contenu de la VM date du 30/11 à 21:38:39Z ([`e9-releve.log`](../../07d-deb-go126/resultats/e9-releve.log), relu). D'après ce relevé et les étapes qui ont suivi :
 
+- Debian 13, 4 vCPU, 5 931 Mi, compte `replay` (1000) ; 12 002 Mo libres sur `/` ;
 - `mmdebstrap` 1.5.7-1+deb13u1, `sbuild` et `libsbuild-perl` 0.89.3+deb13u4, `dpkg-dev` 1.22.22, `uidmap` ;
 - cosign v3.1.4 ; `gpgv` absent, d'où sqv ;
-- `/opt/go1.26.10`, le Go du domaine, installé à 21:52:51Z ;
-- la clé de VSA sous `~/vsa/`.
+- unshare -r et unshare -rn fonctionnent ; une ligne de subuid et de subgid ;
+- `/opt/go1.26.10`, le Go du domaine, installé ensuite à 21:52:51Z (`e9-go_domaine.log`, d'après l'inventaire), et `trixie-amd64-go.tar` créé par l'étape `racine` ;
+- la clé de VSA sous `/home/replay/vsa/` (présence seulement).
+
+Le rejeu de zéro ([`08-trust-plane/rejeu.sh`](../../08-trust-plane/rejeu.sh)) ne nomme pas `sc-replay` (grep, 10/12) : il ne l'a donc pas touchée. Les seuls scripts qui la nomment sont `rejeu-go-4.sh` et `rejeu-go-releve.sh` de la 07d.
 
 Rien de tout cela n'a été relu depuis l'arrêt du 30/11 à 22:58:07Z. Le relevé de RV le relira avant toute écriture.
 
@@ -46,13 +50,13 @@ Point de vigilance : `verifier_deb.py` cherche les entrées par **fin d'URI** (l
 
 ## Le chroot bookworm dans le domaine
 
-Il suit le modèle de S6b, appliqué à la recette bookworm de la plateforme ([`construire-builder.signee.yaml`](../debian12/taches/construire-builder.signee.yaml), lignes 150 à 196, relues).
+C'est la voie A de la décision 2 du 12/11 (S6b), appliquée **par précédent, sans question** ; le propriétaire peut la refuser. Elle suit le modèle de S6b, appliqué à la recette bookworm de la plateforme ([`construire-builder.signee.yaml`](../debian12/taches/construire-builder.signee.yaml), lignes 150 à 196, relues).
 
-- **Commande** : `mmdebstrap --mode=root --variant=buildd --format=tar`, suite `bookworm`, `SOURCE_DATE_EPOCH=1789199741`. Les quatre crochets sont repris à l'identique :
+- **Commande** : `mmdebstrap --mode=root --variant=buildd --format=tar`, suite `bookworm`, `SOURCE_DATE_EPOCH=1789199741`. Trois crochets de la plateforme sont repris à l'identique, comme à S6b :
   - hostname `sbuild` ;
   - `resolv.conf` vide ;
-  - `sources.list` final à deux lignes, la chaîne exacte de la plateforme ;
-  - `rmdir` du point de montage.
+  - `sources.list` final à deux lignes, la chaîne exacte de la plateforme.
+- S'y ajoute, comme à S6b, un crochet qui ne fait que lire le cache d'apt (relevé des `.deb`, pour C1).
 - **Sources** : deux sources http dans l'ordre de L1b, main d'abord.
   - main : `http://snapshot.debian.org/archive/debian/20261105T000000Z`, `InRelease` `77737fa4` ;
   - sécurité : `…/debian-security/20261207T000000Z`, `InRelease` `ae07932d`.
@@ -67,7 +71,11 @@ Il suit le modèle de S6b, appliqué à la recette bookworm de la plateforme ([`
   - un témoin négatif.
 - **Ajout de Go amont** : les trois commandes de la plateforme, sous `unshare -r`. Attendus : `a63a4833`, puis la couche `1690067a`.
 
-**Risque principal**, lu et non mesuré : le chroot de la plateforme a été bâti par le mmdebstrap de la graine `627a3614`, celui de la VM est le 1.5.7-1+deb13u1 relevé le 30/11. À la 06, deux mmdebstrap de trixie ont donné le même chroot, mais la version de la graine n'est pas relue ici. Un écart sur `233a2b4f` arrêterait RV avant tout rebuild. La décision reviendrait alors au propriétaire.
+**Risque principal**, lu et non mesuré : le chroot doit sortir égal à `233a2b4f`.
+- La plateforme a affiché « mmdebstrap 1.5.7 » ([`d12-t-banc.log`](d12-t-banc.log), ligne 65), et B a la même ligne que le banc ([`d12-b-build.log`](d12-b-build.log), ligne 207).
+- La VM avait 1.5.7-1+deb13u1 le 30/11. Même version amont ; la révision Debian de la graine n'est pas relue.
+- La résolution des deux sources dépend aussi de l'apt de chaque côté : 3.0.3 dans la graine (mémoire du 05/12), non relevé dans la VM. Le relevé de l'envoi 1 le lira.
+- Un écart sur `233a2b4f` arrêterait RV avant tout rebuild, et la décision reviendrait au propriétaire.
 
 **Trousseau** : celui de la VM (debian-archive-keyring de trixie) doit vérifier les deux `InRelease` de bookworm. C'est une prédiction : la graine, du même trousseau, porte trois signataires de bookworm et les clés de `bookworm-security` (mémoire du 07/12, non relue dans la VM).
 
@@ -77,15 +85,28 @@ Chaque envoi aura ses prédictions commitées et son propre accord. Le script s'
 
 | Envoi | Étapes | Où, et ce qui est touché | Accord |
 |---|---|---|---|
-| 1 | `demarrer`, `releve` | virsh sur l'hôte (`net-start`, `start`) ; ssh en lecture : système, place disque, paquets, Go, présence de la clé (`test -s`), trousseau ; depuis la VM, `InRelease` de main et de sécurité lus et vérifiés par sqv, sans rien installer | nommé : virsh, VM, réseau de la VM vers `snapshot.debian.org` |
+| 1 | `demarrer`, `releve` | voir « Envoi 1 en détail » | nommé : virsh, VM, réseau de la VM vers `snapshot.debian.org` |
 | 2 | `chroot`, `racine` | sudo dans la VM, réseau de la VM vers `snapshot.debian.org` ; écritures sous `/home/replay/…` | nommé : sudo dans la VM, réseau |
 | 3 | `transporter`, `verifier`, `repetition`, `vsa_essai` | hôte : lecture anonyme de Zot et clone de Forgejo ; VM : vérification de la provenance, répétition lien ouvert (sudo, `systemd-run`) | nommé |
 | 4 | `rebuild` | virsh `domif-setlink` down puis up (lien coupé, 1 200 s au plus), sudo dans la VM | nommé : virsh |
-| 5 | poussée git | l'étape `vsa` refuse tant que la politique et HEAD ne sont pas sur une branche distante (`rejeu-go-4.sh`, lignes 322 à 325) | « Pousse », avec la relecture de la liste de poussée |
+| 5 | poussée git | l'étape `vsa` refuse tant que la politique et HEAD ne sont pas sur une branche distante (`rejeu-go-4.sh`, lignes 322 à 325). **RV ne peut pas finir sans ce « Pousse »**, qui embarque `c1342317`, `6640becc`, `construire-deb(.signee).yaml` (adresse du registre en clair) et les fichiers de S, à montrer avant | « Pousse », avec la relecture de la liste de poussée |
 | 6 | `vsa`, `pousser_vsa`, `lire_vsa`, `porte`, Grafana | signature de la VSA dans la VM par la clé du domaine ; poussée dans Zot par `poc-replay` ; lecture anonyme ; Job de la porte sur `ca044da7` ; trace dans Loki | nommé : signature, poussée de la VSA, Job dans le cluster |
 | 7 | `arreter` | virsh `shutdown`, `net-destroy` | nommé |
 
 Le délai de 24 h après `finishedOn` est largement dépassé : le PipelineRun a fini le 08/12 à 09:57:07Z (`d12-d2-predictions.md`, ligne 258, relu). La garde du script le contrôlera de toute façon.
+
+## Chemins de RV : rien de la 07d n'est écrasé
+
+La copie de `rejeu-go-4.sh` recrée `~/s6b/r3` et `~/s6b/r5`, et fait `sudo rm -rf` de `~/s6b/r4` et de `/var/tmp/s6b-r4` (d'après l'inventaire : lignes 207 à 209, 220, 291 à 293). Ce sont les restes du rejeu trixie. RV ne les touche pas et écrit ailleurs :
+
+| 07d | RV |
+|---|---|
+| VM : `/home/replay/s6b/{racine,r3,r4,r5}` | VM : `/home/replay/d12rv/{racine,r3,r4,r5}` |
+| VM : `/var/tmp/s6b-r4`, `/var/tmp/s6b-mm` | VM : `/var/tmp/d12rv-r4`, `/var/tmp/d12rv-mm` |
+| VM : `~/s6b/trixie-amd64.tar`, `trixie-amd64-go.tar` | VM : `~/d12rv/bookworm-amd64.tar`, `bookworm-amd64-go.tar` |
+| hôte : `~/.cache/supply-chain-poc/07d/e9` et sa garde `vider` | hôte : `~/.cache/supply-chain-poc/16/rv`, garde `vider` à chemin littéral |
+
+Tout effacement dans la VM se fera par chemin littéral sous ces dossiers, et sera nommé dans la boîte de son envoi.
 
 ## Fichiers à écrire après l'accord de l'envoi 1
 
@@ -96,17 +117,32 @@ Les fichiers de la 07d ne seront pas touchés. Les copies iront dans le dossier 
 
 Journaux : `resultats/d12-rv-<étape>.log`, jamais écrasés.
 
+## Envoi 1 en détail
+
+Commandes reprises de `rejeu-go-releve.sh` de la 07d (lignes 20 à 35, relues), pour `demarrer` :
+- virsh, toutes avec `-c qemu:///system` : `net-info supply-chain-replay`, `domstate sc-replay`, `list --name` et `domid` de chaque VM `sc-*` (lecture de l'état des autres VM, avant et après), `net-list --name`, **`net-start supply-chain-replay`** s'il est inactif, **`start sc-replay`** si elle est arrêtée, `dominfo sc-replay` (autostart) ;
+- ssh `replay@<IP de la VM>` avec la clé et le `known_hosts` du domaine (`~/.cache/supply-chain-poc/10/ssh`), `StrictHostKeyChecking=yes`, en boucle `true` jusqu'à 180 s.
+
+Pour `releve` : un ssh en compte `replay`, **sans sudo**.
+- Il lit : système, place disque, paquets (dont `apt`, `debian-archive-keyring`, `mmdebstrap`), Go, présence de la clé (`test -s`), contenu de `~/s6b`, absence de `~/d12rv` et de `/var/tmp/d12rv-*`.
+- Depuis la VM, il lit les deux `InRelease` de bookworm (main et sécurité) sur la forme V4b de S6b : `curl` en http et https seulement, 5 redirections au plus. La redirection de `snapshot.debian.org` reste sur le même hôte ([`d12-releve-reseau.log`](d12-releve-reseau.log), ligne 7, relu, pour main ; sécurité prédite pareille). Deux requêtes, plus leurs redirections.
+- Il vérifie chacun par `sqv` avec le trousseau de la VM, puis refuse une copie altérée.
+- Il n'écrit qu'un dossier temporaire `/home/replay/d12rv-releve`, effacé à la fin par chemin littéral. Rien n'est installé, rien n'est écrit ailleurs.
+
+La VM **reste démarrée** après l'envoi 1, pour l'envoi 2. Son arrêt est l'envoi 7, ou se fait plus tôt sur demande.
+
 ## Prédictions de l'envoi 1 (avant toute question)
 
 | N° | Prédiction | Confiance |
 |---|---|---|
-| RV-1 | `sc-replay` et `supply-chain-replay` sont arrêtés au départ ; l'autostart est désactivé | moyenne (aucun relevé depuis le 30/11 ; le rejeu de zéro du 01/12 ne touche pas la VM, non vérifié) |
+| RV-1 | `sc-replay` et `supply-chain-replay` sont arrêtés au départ ; l'autostart est désactivé | haute (arrêt du 30/11 à 22:58:07Z ; le rejeu de zéro ne nomme pas la VM) |
 | RV-2 | ssh répond avec la clé d'hôte attendue en moins de 60 s | haute (12 s le 30/11) |
-| RV-3 | Le relevé retrouve les paquets du 30/11, `/opt/go1.26.10`, `~/s6b/trixie-amd64.tar` (`aec1c7a9`), cosign v3.1.4 et la clé de VSA (`test -s`) | moyenne |
+| RV-3 | Le relevé retrouve les paquets du 30/11, `/opt/go1.26.10`, `~/s6b/trixie-amd64.tar` (`aec1c7a9`) et `trixie-amd64-go.tar` (`6e91a3c7`), cosign v3.1.4 et la clé de VSA (`test -s`) | haute, sauf mises à jour automatiques de paquets : un écart de version est relevé, pas corrigé |
 | RV-4 | Aucun fichier bookworm dans la VM | haute |
 | RV-5 | Les `InRelease` de main et de sécurité, lus depuis la VM, ont pour sha256 `77737fa4` et `ae07932d` | haute (instantanés figés) |
 | RV-6 | sqv les accepte avec le trousseau de la VM ; une copie altérée est refusée | moyenne (trousseau de la VM non relu) |
-| RV-7 | La place libre du disque de la VM est relevée ; il faut au moins 2 Go pour deux tars de chroot et le cache de mmdebstrap | ordre de grandeur, extrapolé des tailles de B (0,44 + 0,68 Go), non mesuré |
+| RV-7 | Plus de 10 Go libres sur `/` de la VM (12 002 Mo le 30/11, moins Go 1.26.10 et `trixie-amd64-go.tar`) ; RV demande de l'ordre de 2 Go (deux tars de chroot, cache de mmdebstrap) | moyenne ; le besoin de RV est extrapolé des tailles de B (0,44 + 0,68 Go), non mesuré |
+| RV-7b | `apt` de la VM relevé ; sa version, comparée à 3.0.3 (graine), est notée sans critère | relevé |
 | RV-8 | Les VM du cluster ne sont pas touchées (états avant et après égaux) | haute |
 
 ## Limites
@@ -118,4 +154,10 @@ Journaux : `resultats/d12-rv-<étape>.log`, jamais écrasés.
 
 ## Relectures
 
-Le conseiller relit ce dessin après son commit, avant la question de l'envoi 1.
+Le conseiller a relu ce dessin après `62ff97d0`. Retouches faites ensuite, **non relues** :
+- chemins propres à RV dans la VM et sur l'hôte, rien de la 07d écrasé ;
+- crochets corrigés (trois de la plateforme, plus la lecture du cache) ;
+- risque de mmdebstrap appuyé sur `d12-t-banc.log` ; apt de la VM ajouté au relevé ;
+- envoi 1 détaillé à partir de `rejeu-go-releve.sh`, relu ; redirection relue dans `d12-releve-reseau.log` ;
+- `e9-releve.log` relu ; grep de `rejeu.sh` pour RV-1 ;
+- voie A par précédent, et poussée obligatoire de l'envoi 5, écrites.
