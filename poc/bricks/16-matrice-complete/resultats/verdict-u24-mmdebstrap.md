@@ -36,6 +36,8 @@ mmdebstrap `1.4.3-6`, dans **`noble/universe` seulement**, sans version dans `-u
 
 **Portée** : la source `mmdebstrap` seulement. sbuild se traitera plus tard, si la cible continue.
 
+**Statut** : répondue, « À surveiller (Reco.) », verbatim, réponse reçue à 2026-12-10T22:51:06Z (question posée à 22:51:01Z) ; inscrit au doc 04 en additif aux lignes 167 et 211 à 2026-12-10T22:51:33Z. Node amont reste une sortie possible.
+
 **Effet sur la sortie** : « À surveiller » ou « Sans entrée » laissent Node amont comme sortie possible ; « Risqué » la ferme, et la sortie se réduit à retirer la cible ou à la laisser suspendue (une racine sans cette copie, qui recoupe la graine refusée, n'est pas évaluée).
 
 ## Relectures
