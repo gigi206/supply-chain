@@ -72,7 +72,7 @@ etape_racine() {
   sur 'test ! -e /home/replay/d12rv/racine && mkdir -m 0700 /home/replay/d12rv/racine' || { echo "REFUS : /home/replay/d12rv/racine existe"; exit 1; }
   scp -q "${SSH_OPTS[@]}" "$x/racine.tar" "replay@$VM_IP:/home/replay/d12rv/racine/" < /dev/null
   vider ~/.cache/supply-chain-poc/16/rv/racine
-  test ! -e "$x" && echo "OK   dossier de l'hôte effacé"
+  if [ ! -e "$x" ]; then echo "OK   dossier de l'hôte effacé"; else echo "KO   dossier de l'hôte non effacé : ${x/#$HOME/~}"; exit 1; fi
   sur bash -s "$GO_AMONT" "$GO_AMONT_SHA" "${EMPREINTES// /,}" "$SANS_GO" "$AVEC_GO" "sha256:$COUCHE" < "$h/d12-rv-racine-vm.sh"
 }
 

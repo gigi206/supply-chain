@@ -230,6 +230,30 @@ Le conseiller a relu ces prédictions après `2e95308d`. Retouches faites ensuit
 - C3 repris de T-12 ;
 - ordre `chroot` puis `racine` écrit.
 
+### Scripts (écrits après l'accord)
+
+« Lancer l'envoi 2 (Reco.) » : question à 16:23:03Z, réponse à 16:23:46Z.
+
+Scripts :
+- [`d12-rv-envoi2.sh`](../d12-rv-envoi2.sh), le pilote sur l'hôte ;
+- [`d12-rv-chroot-vm.sh`](../d12-rv-chroot-vm.sh), exécuté en root dans la VM ;
+- [`d12-rv-racine-vm.sh`](../d12-rv-racine-vm.sh), exécuté par le compte `replay`, sans sudo.
+
+Le conseiller les a relus après `b08cc69d`. Retouches faites ensuite, **non relues** :
+- après C2, le `sources.list` du chroot bâti et le `umask` sont affichés, pour le diagnostic ;
+- le pilote rend un KO si le dossier de l'hôte n'est pas effacé.
+
+Essais locaux :
+- C1 à C4 avec une doublure de mmdebstrap : cas nominal, `.deb` hors liste, paquet manquant ;
+- le crochet `sources.list`, joué avec les vraies valeurs : fichier identique à celui du crochet de la tâche (ligne 180) ;
+- `racine` avec une doublure de sqv : cas nominal, chroot sans Go différent (aucune copie, dossier effacé), tar avec Go déjà présent (refus). Le premier essai a échoué sur `tar` sous `unshare -r` : l'archive factice appartenait à l'uid 1000. Avec le propriétaire 0, comme l'archive de go.dev passée à la 07d, le cas nominal tient.
+
+**Écarts d'accord**, gestes absents de la boîte de la question :
+- la copie de la liste dans `/home/replay/d12rv/liste.txt` (scp) et la relecture de son sha256 ;
+- le dossier vide `~/.cache/supply-chain-poc/16/rv`, qui reste sur l'hôte.
+
+Si `chroot` échoue avant mmdebstrap (sudo, réseau), la relance demandera d'effacer `/home/replay/d12rv`. Ce sera annoncé et demandé, jamais contourné.
+
 ### Prédictions
 
 | N° | Prédiction | Confiance |
@@ -243,7 +267,7 @@ Le conseiller a relu ces prédictions après `2e95308d`. Retouches faites ensuit
 | RV-15 | `racine` : archive Go acceptée (sha256 `9849f4e0`, signature `.asc` de la clé de Google) | haute (même archive qu'à la 07d) |
 | RV-16 | Chroot avec Go **égal à `a63a4833`**, 684 625 920 octets | conditionnée à RV-11 |
 | RV-17 | Couche recalculée **égale à `1690067a`** | conditionnée à RV-16 |
-| RV-18 | Plus de 9 Go libres sur `/` de la VM après l'envoi, `~/s6b` inchangé (mêmes tailles qu'au relevé) | haute |
+| RV-18 | Plus de 9 Go libres sur `/` de la VM après l'envoi. `~/s6b` inchangé : **non mesuré** (aucun chemin de `~/s6b` dans les trois scripts ; pas de relecture hors de la boîte) | haute |
 
 **Si RV-11 échoue**, l'envoi s'arrête après C4, sans `racine`. Le chroot et ses listes restent dans la VM. La suite (diagnostic par tirage de la couche de la plateforme, ou autre voie) est une décision du propriétaire.
 

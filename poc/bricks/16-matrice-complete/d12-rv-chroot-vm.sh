@@ -50,6 +50,8 @@ echo "## C2 : archive comparée au chroot de la plateforme"
 z=$(stat -c %s "$D/bookworm-amd64.tar"); c=$(sha256sum < "$D/bookworm-amd64.tar" | cut -c1-64)
 echo "chroot : $z octets, sha256 $c"
 if [ "$c" = "$4" ] && [ "$z" = "$5" ]; then echo "OK   identique au chroot de la plateforme"; else echo "KO   DIFFÉRENT du chroot de la plateforme ($5 octets, $4)"; ko=1; fi
+echo "diagnostic : umask $(umask) ; etc/apt/sources.list du chroot bâti :"
+tar -xOf "$D/bookworm-amd64.tar" ./etc/apt/sources.list | sed 's/^/  /'
 tar -tf "$D/bookworm-amd64.tar" > "$D/noms.txt"
 TZ=UTC tar --numeric-owner --full-time -tvf "$D/bookworm-amd64.tar" > "$D/detail.txt"
 echo "listes gardées pour un diagnostic : noms $(wc -l < "$D/noms.txt") entrées (sha256 $(sha256sum < "$D/noms.txt" | cut -c1-16)…), détail sha256 $(sha256sum < "$D/detail.txt" | cut -c1-16)…"
