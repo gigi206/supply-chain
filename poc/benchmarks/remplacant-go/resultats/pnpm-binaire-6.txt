@@ -1,0 +1,14 @@
+début 2026-12-10T17:41:55Z
+PB-L2 : « 127.0.0.1:18443 » dans index.db de M-juste : 0 ; « npm-proxy » : 0
+PB-E d : code 1 ; package.json de tinyexec installé : absent ; fin :   ╰─▶ Failed to fetch tarball for tinyexec@1.3.0 from https://registry.npmjs.org/tinyexec/-/tinyexec-1.3.0.tgz in offline mode: snapshot not present in local store   help: Drop `--offline` (or `offline=true` in pnpm-workspace.yaml) or run an online install fir
+PB-K4 verrou : code 0 ; settings: autoInstallPeers: true excludeLinksFromLockfile: false overrides: lib2: file:lib2 importers:  ; fin : Progress: resolved 2, reused 0, downloaded 0, added 0, done Done in 98ms using pnpm v12.26.0 
+  réduction : retirées : overrides
+PB-K4 (copie réduite) : code 1 ; fin :   ╰─▶ Cannot proceed with the frozen installation. The current "overrides" configuration doesn't match the value found in the lockfile   help: Update your lockfile using "pnpm install --no-frozen-lockfile" 
+PB-K5 verrou : code 0 ; settings: autoInstallPeers: false excludeLinksFromLockfile: false  ; fin : Progress: resolved 1, reused 0, downloaded 0, added 0, done Done in 76ms using pnpm v12.26.0 
+  réduction : retirées : autoInstallPeers
+PB-K5 (copie réduite) : code 1 ; fin :   ╰─▶ Cannot proceed with the frozen installation. The current "settings.autoInstallPeers" configuration doesn't match the value found in the lockfile   help: Update your lockfile using "pnpm install --no-frozen-lockfile" 
+PB-K6 verrou : code 1 ;  ; fin :   ├─▶ error resolving DNS   ╰─▶ failed to lookup address information: Name or service not known 
+PB-X4 PB-RP1 :  1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b4/bin/node; 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b4/bin/pnpm; 1 /usr/bin/env; ; ENOENT : 1
+PB-X4 PB-A3 :  1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b4/bin/node; 1 ~/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b4/bin/pnpm; 1 /usr/bin/env; ; ENOENT : 0
+PB-X4 demandes /pnpm (PB-A3, amont) :  1 200 /repository/npm-proxy/pnpm;
+fin 2026-12-10T17:41:56Z

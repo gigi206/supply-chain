@@ -480,3 +480,19 @@ les dossiers de pnpm de l'hôte.
 | PB-K5 : `autoInstallPeers: false` dans `pnpm-workspace.yaml`, même chose | le verrou porte `settings: autoInstallPeers: false` ; copie réduite refusée (N) |
 | PB-K6 : `pnpm.overrides` dans `package.json`, verrou écrit hors ligne | le verrou ne porte pas d'`overrides` (pnpm 12 ne lit pas ce champ) (N) : témoin positif de PB-PK |
 | PB-X4 : `execve` de PB-RP1 et PB-A3 ; demandes `/pnpm` dans le journal de PB-A3 (amont, vrai registre) | pnpm seul et `node --version` (ENOENT) ; `/pnpm` en 200, puis **aucune** archive de pnpm demandée |
+
+## Phase 4b (2026-12-10T17:41:55Z à 17:41:56Z, `banc/pnpm_binaire4b.sh` sur `019e13c5`, journal `resultats/pnpm-binaire-6.txt`)
+
+| Mesure | Prédiction | Phase 4b |
+|---|---|---|
+| PB-L2 | 0 | **tenue** : ni `127.0.0.1:18443` ni `npm-proxy` dans l'index de M-juste : X6 tient pour pnpm |
+| PB-E d (`frozen_store`, altération à date neuve) | refus ou fichier écarté (N) | **refus** : « snapshot not present in local store », code 1. Avec PB-E c : sous `frozen_store`, pnpm ne relit que les fichiers dont la date a changé ; une altération à **date remise** passe |
+| PB-K4 (`overrides` du yaml) | le verrou le porte ; copie réduite refusée | **tenue** : `overrides:` au verrou ; « The current "overrides" configuration doesn't match » |
+| PB-K5 (`autoInstallPeers: false`) | `settings` au verrou ; copie réduite refusée | **tenue** : « settings.autoInstallPeers … doesn't match » |
+| PB-K6 (`pnpm.overrides` de `package.json`) | non lu | **tenue** : aucun verrou écrit (pnpm cherche \`lib2\` au registre, sans réseau) : le champ n'est pas lu, ce qui explique PB-PK |
+| PB-X4 | pnpm et `node --version` ; `/pnpm` en 200 sans archive de pnpm | **tenue** : PB-RP1 et PB-A3 : pnpm et une tentative `node` (ENOENT) ; PB-A3 : 1 demande `/pnpm` en 200 au vrai registre, aucune archive de pnpm |
+
+- **D-P4 précisé** : les réglages que pnpm compare au verrou (\`overrides\`, \`settings\` comme \`autoInstallPeers\` et
+  \`excludeLinksFromLockfile\`, catalogues…) doivent être **gardés** dans la copie, sinon pnpm refuse ; seuls des réglages
+  inertes (sans registre, ni crochet, ni script) peuvent l'être. La liste fermée sera fixée au code d'après les champs que le
+  verrou porte.
