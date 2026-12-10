@@ -103,6 +103,14 @@ La question porte sur la racine et le chroot **seulement** ; les poches de l'amo
 
 La réponse ne vaut que la préparation à sec : elle fixe les poches que liront L1 et T.
 
+## Réponse du propriétaire
+
+Question posée le 10/12 à 21:38:17Z, réponse à 21:38:22Z (journal de la session, tronqué à la seconde) : « **noble + security (Reco.)** », verbatim.
+
+- La racine et le chroot prendront `noble` et `noble-security`, `main` et `universe`, dans un seul arbre. `-updates` et `-backports` sont écartées.
+- Les poches de l'amorce restent à régler au jalon I, au vu du contenu de l'image.
+- La réponse ne vaut que la préparation à sec. La suite, à sec, commence par les prédictions de SA (santé de noble, de nodejs et de mmdebstrap dans `universe`), puis celles de I (tirage de l'image), chacune sous son accord nommé.
+
 ## Limites
 
 - Aucune mesure : toutes les conséquences ci-dessus sont lues.
