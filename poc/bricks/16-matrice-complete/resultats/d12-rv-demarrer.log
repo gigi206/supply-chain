@@ -1,0 +1,13 @@
+# d12-rv-domaine.sh demarrer, 2026-12-10T16:14:09Z, HEAD 639cbf46, script 0698425b70d3d65c
+## avant : réseau supply-chain-replay no ; VM sc-replay shut off ; autostart disable
+Once:
+## VM du PoC avant : sc-confiance=6 sc-build=7 sc-stockage=8 
+Network supply-chain-replay started
+
+Domain 'sc-replay' started
+
+OK   ssh de sc-replay joignable avec la clé d'hôte attendue, 7 s après le démarrage
+## après : réseau supply-chain-replay yes ; VM sc-replay running ; autostart disable
+Once:
+## VM du PoC après : sc-confiance=6 sc-build=7 sc-stockage=8 sc-replay=9 
+# fin 2026-12-10T16:14:17Z, code 0
