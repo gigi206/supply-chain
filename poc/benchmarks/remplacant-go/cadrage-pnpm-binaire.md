@@ -269,3 +269,34 @@ journaux finissent sur `ERR_PNPM_IGNORED_BUILDS` (`resultats/pnpm-binaire-3.txt`
 | PB-C : sha512 de chaque fichier de `v11/files` (magasin de PB-F2-ni) contre son nom | égal pour tous (faible : suffixe éventuel des fichiers exécutables) |
 | PB-P2b : `.npmrc` (`registry=http://127.0.0.1:9/`) à la racine du projet (pnpm-defu), `install` retenu | connexions au port 9 et échec : témoin positif de PB-P2 |
 | PB-F2d : lecture de `index.db` de PB-F2-defu | 500 clés, toutes au verrou |
+
+## Phase 3 (2026-12-10T16:45:27Z à 16:45:35Z, `banc/pnpm_binaire3.sh` sur `2c7dc646`, journal `resultats/pnpm-binaire-4.txt`)
+
+| Mesure | Prédiction | Phase 3 |
+|---|---|---|
+| PB-F2d | 500 clés, toutes au verrou | **tenue** : 500 sur 500 |
+| PB-C | sha512 = nom pour tous | **tenue** : 10 316 égaux, et 205 égaux une fois retiré le suffixe `-exec` ; aucun différent |
+| PB-B2 (magasin copié, `install --offline`, `trustLockfile`, sans réseau) | code 0 (faible) | **tenue** : code 0, 524 entrées sous `node_modules/.pnpm`, aucun `.tgz`. Avec `trustLockfile`, le cache de métadonnées n'est pas nécessaire |
+| PB-B3 (un octet ajouté au `package.json` de tinyexec dans le magasin) | N | pnpm **refuse** : il tient le paquet pour absent du magasin (« snapshot not present in local store »), code 1 ; le fichier altéré n'est pas installé |
+| PB-A2 (archive de tinyexec altérée, commande retenue, `trustLockfile`) | `ERR_PNPM_TARBALL_INTEGRITY`, code non nul ; `integrity` absente de l'index | **tenue** : code 1, « Wanted … Actual … » ; 120 demandes puis arrêt ; index à 110 clés, tinyexec absent |
+| PB-P2b (`.npmrc` à port mort à la racine du projet) | connexions au port 9 | **tenue** : 2 343 connexions, échec : le `.npmrc` du projet est lu, celui d'un parent ne l'est pas (PB-P2 valable) |
+
+### Bilan pour D-P3
+
+- **(b), la forme de pnpm, est faisable** : le vrai pnpm télécharge (commande retenue, toutes plateformes du verrou,
+  `trustLockfile`) ; la fermeture est son magasin (`v11/files`, `v11/index.db`) ; closure peut contrôler que les clés de l'index
+  sont **exactement** les `integrity` du verrou (tout ou rien) et que chaque fichier a le sha512 de son nom ; la construction se
+  fait hors ligne par `pnpm install --offline --frozen-lockfile` sur ce magasin ; pnpm refuse un fichier altéré du magasin.
+- **Prix de (b)** :
+  - le contrôle de l'archive contre l'`integrity` du verrou est fait **par pnpm seul** (PB-A2) ; closure ne peut plus le refaire
+    (aucune archive) ; il contrôle l'index et les fichiers ;
+  - les cas pnpm ne peuvent plus être égaux à l'oracle gelé (`deps/npm/*.tgz`) ; `closure env`, la pièce E de pnpm et la façade
+    (sortie façon Hermeto, `deps/pnpm/…`) changent ; le magasin (`v11`) lie la construction à pnpm 12 ;
+  - `trustLockfile` au téléchargement coupe la vérification de politique par défaut de pnpm (Hermeto ne le pose qu'à la
+    construction) ;
+  - `pnpm-workspace.yaml` réduit à `packages` et `catalogs` : un projet dont le verrou porte d'autres réglages comparés
+    (`overrides`, `patchedDependencies`) sera refusé (N).
+- **(c), closure garde le téléchargement** (comme Hermeto, et comme generic, rpm et deb) : rien ne change, l'écart au principe est
+  nommé. L'ancienne voie (a) donne les mêmes octets que (c) ; elle est fondue dans (c).
+- **Sous (c), sans objet** (N, mesurés seulement si (b) est retenue) : identifiants sous le vrai pnpm, `devEngines.packageManager`,
+  entrées git, `tarball` et `directory`, `configDependencies`.

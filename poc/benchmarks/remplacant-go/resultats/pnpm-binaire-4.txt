@@ -1,0 +1,12 @@
+début 2026-12-10T16:45:27Z ; pnpm 95bf6454f13c4189
+PB-F2d (PB-F2-defu) : index : 500 clés ; au verrou : 500 sur 500 ; manquantes : []
+PB-F2 (PB-F2-ni, rappel) : index : 522 clés ; au verrou : 522 sur 522 ; manquantes : []
+PB-C : égal 10316 ; égal (suffixe -exec) 205
+PB-B2 : code 0 ; .tgz 0 ; node_modules/.pnpm : 524 ; fin :   fast-npm-meta  skills Run "pnpm approve" to review the packages awaiting approval. Done in 437ms using pnpm v12.26.0 
+  fichier altéré : B2/node_modules/.pnpm/tinyexec@1.3.0/node_modules/tinyexec/package.json (magasin : trouvé)
+PB-B3 : code 1 ; package.json de tinyexec installé : absent ; fin :   × installing dependencies   ╰─▶ Failed to fetch tarball for tinyexec@1.3.0 from https://registry.npmjs.org/tinyexec/-/tinyexec-1.3.0.tgz in offline mode: snapshot not present in local store   help: Drop `--offline` (or `offline=true` in pnpm-workspace.yaml) or run an online install first to popula
+PB-A2 (tinyexec@1.3.0 altérée) : code 1 ; demandes :  120 200; ; lignes : Error: ERR_PNPM_TARBALL_INTEGRITY  ; fin :       	Wanted: sha512-QKAl9m8gWWGHV8jZcPeym6j+XULi6tOf1mT83WYJ4Lk2ytW/uwAWkrP0uFsdoYMdueVJ0qs26wZ+23xeB4ibNQ==       	Actual: sha512-BcJ2YlB/sZxg6pfI0s6kjqhHSIKGaDOJdcRLZtfwihbV3/GmAwR5frlRkPa+l2yii+uawFZS0x3rHfVZ8/rAjg==   help: The downloaded tarball does not match the integrity recorded in the lo
+  index : 110 clés ; au verrou : 110 sur 522 ; manquantes : ['@antfu/eslint-config@9.2.0', '@antfu/install-pkg@1.1.0', '@antfu/ni@30.3.0', '@babel/helper-string-parser@7.27.1', '@babel/helper-validator-identifier@7.29.7'] ; tinyexec@1.3.0 dans les clés : non
+PB-P2b : code 1 ; connexions au port 9 : 2343 ; fin : Error: ERR_PNPM_META_FETCH_FAIL   × installing dependencies   ╰─▶ ERR_PNPM_RESOLVING_NPM_RESOLVER_NETWORK_ERROR: Failed to fetch metadata from http://127.0.0.1:9/@bcoe%2Fv8-coverage: error sending request: client error (Connect): tcp connect error: Connection refused (os error 111) 
+écrit depuis 2026-12-10T16:45:27Z sous les dossiers de pnpm de l'hôte : 0
+fin 2026-12-10T16:45:35Z
