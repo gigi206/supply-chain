@@ -726,10 +726,12 @@ Aucun commit entre la poussée git et `vsa`. Avant de commiter les journaux et l
 
 **Lecture** : le deb bookworm `ca044da7` a désormais une VSA signée par le domaine de rejeu, poussée dans Zot, et **la porte l'admet** : c'était, à S-12, le seul refus. Comme pour le deb trixie, la VSA ne revendique que `POC_REPLAY_BIT_IDENTIQUE`, et aucun niveau SLSA ([docs/01 §3](../../../../docs/01-exigences.md)).
 
+**Suite** : l'envoi 7 (`arreter` : arrêt de `sc-replay` et de son réseau), prédictions à écrire à sec ; puis la poussée de `9c78d968` et des commits suivants, sur « Pousse ».
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
-- Que les journaux de la VM elle-même remontent dans Grafana n'est pas relu. La poussée de la VSA, elle, y est visible (précédent de la 07d).
+- Que les journaux de la VM elle-même remontent dans Grafana n'est pas relu. La poussée de la VSA, elle, y est visible : mesuré à l'envoi 6 (RV-41, 5 lignes de l'audit de Zot).
 - Temps de RV : non estimé.
 - La réserve « scan planifié » reste hors de RV.
 
@@ -750,3 +752,5 @@ Consignation de l'envoi 4 et politique corrigée : le conseiller les a relues ap
 Prédictions de l'envoi 6 : le conseiller les a relues après `d0947838`. Retouches faites ensuite, **non relues** : gardes de RV-34 mesurées à sec, ordre sans commit entre la poussée et `vsa`, fenêtre de Grafana tirée des journaux, grep d'IPv4 avant commit, RV-40 relevée à « haute » après lecture de `scan.rego`.
 
 `d12-rv-porte.sh` : le conseiller l'a relu après `69cffa94`. Retouches faites ensuite, **non relues** : `|| true` sur la lecture de la ligne VERDICT, garde des 5 min de `grafana` avant l'ouverture du journal (et contre un journal de porte absent), ordre du lancement et lectures du Job écrits ci-dessus.
+
+Consignation de l'envoi 6 : le conseiller l'a relue après `9c78d968`. Retouches faites ensuite, **non relues** : « Suite », Limites (Grafana mesuré), mention du refus levé dans le README.
