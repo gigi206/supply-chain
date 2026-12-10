@@ -531,3 +531,64 @@ les dossiers de pnpm de l'hôte.
 - **Suite** : prédictions du code et des témoins (bancs touchés : `diff_fermetures.py`, `konflux_pnpm.sh`, `pieces_e.sh` pour
   pnpm, `mandataires_temoins.sh` pnpm et MT-fetch-1 pnpm, `konflux_mandataire.sh`, `file_racine.sh`, `local_racine.sh`,
   `c2_backends.sh`, `c2_natif_identique.sh`), écrites et commitées avant le code.
+
+## Conception du code et prédictions des témoins (relevé `date -u` : 2026-12-10T18:30:18Z), avant tout code
+
+### Code
+
+1. **`internal/sqlite`** (nouveau, écrit dans closure) : lecteur en lecture seule du format de fichier SQLite 3 (en-tête, pages de
+   B-arbre de table et d'index, enregistrements, pages de débordement), qui rend les lignes de `sqlite_master` et la première
+   colonne d'une table `WITHOUT ROWID`. Refus d'un fichier `-wal` ou `-journal` à côté, d'un en-tête inconnu, d'une page hors du
+   fichier, d'une boucle. Tests : une base écrite par le `sqlite3` de Python dans les tests (donnée de test commitée, petite),
+   et l'`index.db` réel relu dans un banc.
+2. **`internal/closure/pnpm.go`** (nouveau), sur le modèle de `cargo.go` :
+   - `FindPnpm` : `CLOSURE_PNPM` ou `pnpm` du `PATH`, chemin résolu qui se nomme `pnpm` (la cale de mise mène à `mise` :
+     refus), sonde `--version` dans le même environnement que le téléchargement, version au journal ;
+   - entrées : registre (avec `integrity`) et `tarball: file:` dans le paquet → pnpm ; `directory` dans le paquet → rien à
+     télécharger ; git, `tarball` distant, chemin hors du paquet → refus du paquet avant pnpm (D-P5) ;
+   - copie sous `<sortie>/tmp-pnpm/<n>/src` (sans `.npmrc`, `.pnpmfile.cjs`, `.git`, `node_modules` ; liens internes) ;
+     `pnpm-workspace.yaml` lu par `yamlstrict` (illisible : refus), `patchedDependencies` ou `configDependencies` : refus,
+     puis réécrit en ne gardant que les blocs de premier niveau de la liste D-P4 (« packages: [] » s'il manque), clés retirées
+     au journal ;
+   - lancement : `pnpm install --frozen-lockfile --ignore-scripts --ignore-pnpmfile --pm-on-fail=ignore`, `--os`, `--cpu`,
+     `--libc` aux valeurs du verrou, `--registry`, `--store-dir <sortie>/deps/pnpm/store`, `PNPM_CONFIG_TRUST_LOCKFILE=true` ;
+     `PATH` = un lien vers pnpm seul ; `HOME`, `XDG_*`, `PNPM_HOME` neufs ; `SSL_CERT_FILE` de l'appelant ; identifiants du
+     mandataire pnpm dans un fichier `--npmrc-auth-file` (0600) ; vidages limités ; relances de pnpm par défaut ; pas de relance
+     par closure ; échec = refus portant la fin de la sortie ;
+   - après pnpm : `v11/projects` retiré ; le magasin ne doit contenir que `v11/files/**` et `v11/index.db` ; chaque fichier de
+     `files` a le sha512 de son nom (suffixe `-exec` admis) ; les clés de `package_index` sont **exactement** les `integrity`
+     attendues (registre et archives locales de tous les paquets pnpm de la demande) ;
+   - **tous les paquets pnpm d'une demande partagent le magasin** : un refus de l'un fait refuser tous les paquets pnpm de la
+     demande (tout ou rien pour la famille ; écart nommé, aucun cas à plusieurs paquets pnpm dans les bancs) ;
+   - `closure.json` : chaque fichier du magasin et `index.db` avec `path`, `size`, `sha256`, sans `url` ; `proof` `["sha512"]`
+     pour `files` (nom contrôlé), `["pnpm-index"]` pour `index.db`, qui porte les purls des entrées pnpm couvertes ;
+   - `--cache` non lu pour pnpm (journal).
+3. **`regproxy`** : le type pnpm passe du client de closure à pnpm (registre et fichier d'authentification) ; règles de
+   mandataire inchangées avant pnpm (https, URL sans `@`, une seule URL).
+4. **`closure env`** : magasin pnpm présent → `pnpm_config_store_dir`, `pnpm_config_offline=true`,
+   `PNPM_CONFIG_TRUST_LOCKFILE=true`, `pnpm_config_frozen_store=true`, `pnpm_config_manage_package_manager_versions=false` ;
+   **recontrôle du sha256 de chaque fichier du magasin et d'`index.db`** contre `closure.json` avant de rendre l'environnement.
+5. **Façade** : inchangée dans ses refus (entrées pnpm hors registre : code 8) ; sa sortie pnpm devient le magasin.
+
+### Prédictions des tests et de l'essai
+
+- Tests go : 19 paquets (nouveau `internal/sqlite`), tous ok.
+- Essai : `closure fetch` sur pnpm-ni et pnpm-defu : code 0, 0 refus, clés 522 et 500 = verrou, fichiers du magasin égaux à ceux
+  de PB-RP (mêmes noms, nombre de PB-F2 : 10 522 et 8 737 fichiers en comptant `index.db`, N au fichier près).
+
+### Prédictions du rejeu complet (rejeu 35)
+
+| Banc | Prédiction |
+|---|---|
+| `diff_fermetures.py` | 43 sur 43 ; pnpm-ni et pnpm-defu comparés **au verrou** (nouvelle règle, comme gomod et yarn face à Hermeto) : code 0, 0 refus, rien hors de `deps/pnpm/store`, clés de l'index = `integrity` du verrou (522, 500), sha512 de chaque fichier = son nom, `bom.json` égal à l'oracle hors ajouts (faible) ; les autres cas inchangés |
+| `pieces_e_types.sh` pnpm (env) | sain : construit par env seul (+396), typescript installé ; témoin réécrit : un fichier du magasin altéré **à date remise** : refus de `closure env` (« sha256 differs from closure.json »), pnpm non lancé |
+| `konflux_pnpm.sh` | prefetch code 0 ; construction par `prefetch.env` : +396 ; témoins réécrits : fichier du magasin altéré à **date neuve** : refus de pnpm ; à **date remise** : **installé** (prix accepté du chemin Konflux, nommé) |
+| `konflux_mandataire.sh` pnpm | X1 : code 0, « égal » redéfini pour pnpm (fichiers et clés ; `index.db` hors comparaison d'octets) ; X2 : 522 archives et 1 `/pnpm` (404 en mode copie) ; X5 `altere` : refus (`ERR_PNPM_TARBALL_INTEGRITY`, typescript n'est pas optionnel) ; X5 `redirige` : **KO** (pnpm suit le 302 hors du préfixe, code 0 : recul accepté) ; X5 `sans-repli` : refus (404, registre fixé) ; `identifiant`, `url-identifiants`, `http` : inchangés ; `pnpm SPDX` : 522 paquets avec `sourceInfo` |
+| `mandataires_temoins.sh` pnpm | MT-base et MT-juste : code 0, 522 « juste » (+1 `/pnpm` 404), « égal » redéfini ; MT-sans : 2 demandes « sans » (au lieu de 522) ; MT-faux : 2 « fausse » (au lieu de 8) ; MT-403 : code non nul, la raison nomme l'archive et 403 par la sortie de pnpm (le motif du banc, propre au client de closure, est à réécrire), 0 qui accusent les identifiants ; MT-fetch-0, MT-fetch-1 pnpm, MT-fetch-2 : égal redéfini ; MT-url pnpm, MT-fetch-3 : inchangés ; canaris : 0 |
+| `file_racine.sh` pnpm | closure : ok admis (pnpm lit l'archive locale de la copie), absent, altéré et dossier refusés avant pnpm ; façade : code 8 (inchangé) |
+| `local_racine.sh` pnpm | dedans admis (dans le paquet), hors refusé (inchangé) |
+| `chemins_file.sh` pnpm | refus avant pnpm (inchangé) |
+| `c2_backends.sh` | annotations `hermeto:backend:pnpm` inchangées |
+| `c2_natif_identique.sh` (L8) | **écart prévu** pour la partie pnpm : `closure.json` diffère entre les deux binaires (forme nouvelle, et `index.db` d'un lancement à l'autre) |
+| `pnpm_temoins.sh` (nouveau) | cale de mise refusée ; `patchedDependencies` et `configDependencies` refusés ; entrée git et `tarball` distant refusés ; dépendance locale hors du paquet refusée ; `.pnpmfile.cjs` et `preinstall` canaris non lancés ; `.npmrc` du projet (port mort) non lu ; paquet optionnel altéré (mandataire de banc) : refus par la porte de clés ; pnpm de banc qui altère un fichier du magasin après le vrai pnpm : refus sha512 ; `index.db` altéré après `closure fetch` : refus de `closure env` |
+| reste | identique au rejeu 34 aux écarts connus près |
