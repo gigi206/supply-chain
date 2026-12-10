@@ -1,0 +1,21 @@
+# rejeu-d12.sh pousser_vsa, 2026-12-10T19:57:44Z, HEAD 1140c5b9, script 337b46ff9fb4a623
+## bundle archivé, revérifié sur l'hôte
+verify-blob-attestation, clé de VSA (hôte) : code 0 ; Verified OK
+OK   verify-blob-attestation (hôte) : aucune connexion hors de Zot (0 connect())
+OK   énoncé du bundle identique à d12-rv-vsa-enonce.json ; sujet sc-stockage.poc.test:5000/builds/sample-app-deb12@sha256:ca044da72344… ; PASSED ; ['POC_REPLAY_BIT_IDENTIQUE'] ; timeVerified 2026-12-10T19:18:09Z
+## sujet dans Zot (lecture anonyme)
+sujet : {"mediaType": "application/vnd.oci.image.manifest.v1+json", "digest": "sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a", "size": 400}
+referrers du deb dans builds/sample-app-deb12, avant : 0
+étiquettes de builds/sample-app-deb12, avant : {"name":"builds/sample-app-deb12","tags":["sha256-ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a.att","sha256-ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a.sig"]}
+## push (poc-replay, par digest, dans builds/vsa/sample-app-deb12)
+blob du bundle poussé
+config vide poussée
+Digest: sha256:8444ec73ddc39b11f336ba4c073a0d973972bece00f39b3e3c28ab5a617b9565
+## relecture anonyme
+referrers du deb dans builds/vsa/sample-app-deb12 : [('application/vnd.dev.sigstore.bundle.v0.3+json', 'sha256:8444ec73ddc39b11f336ba4c073a0d973972bece00f39b3e3c28ab5a617b9565')]
+étiquettes de builds/vsa/sample-app-deb12 : {"name":"builds/vsa/sample-app-deb12","tags":[]}
+OK   referrers du deb dans builds/sample-app-deb12 inchangés (0)
+OK   étiquettes de builds/sample-app-deb12 inchangées
+manifeste poussé : sha256:8444ec73ddc39b11f336ba4c073a0d973972bece00f39b3e3c28ab5a617b9565 (copie : resultats/d12-rv-vsa-manifeste.json)
+bilan : tout OK
+# fin 2026-12-10T19:57:49Z, code 0

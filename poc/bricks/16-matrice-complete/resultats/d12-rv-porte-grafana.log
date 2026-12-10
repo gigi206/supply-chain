@@ -1,0 +1,7 @@
+# d12-rv-porte.sh grafana, 2026-12-10T20:03:31Z, 1140c5b9, script 519c4565d529e183
+OK   RV-41 écritures de poc-replay sous builds/vsa/sample-app-deb12 (audit de Zot), au moins une ligne (fenêtre de d12-rv-pousser_vsa.log, 19:57:44 à 19:57:49 UTC, ± 60 s) : oui
+     5 ligne(s)
+OK   RV-41 Job de la porte (sélecteur de Q, G-1), au moins une ligne (fenêtre de d12-rv-porte-porte.log, 19:57:54 à 19:58:03 UTC, ± 60 s) : oui
+     22 ligne(s)
+bilan : tout OK
+# fin 2026-12-10T20:03:31Z, code 0

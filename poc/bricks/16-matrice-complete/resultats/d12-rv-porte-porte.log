@@ -1,0 +1,20 @@
+# d12-rv-porte.sh porte, 2026-12-10T19:57:54Z, 1140c5b9, script 519c4565d529e183
+accord du propriétaire, recopié : « Lancer l'envoi 6 (Reco.) »
+OK   deb bookworm lu dans d12-d2-build.log (image publiée) : 1|@sha256:ca044da
+## dry-run côté serveur du Job porte-16-rv-bookworm-195754
+     job.batch/porte-16-rv-bookworm-195754 created (server dry run)
+## Job porte-16-rv-bookworm-195754 (juger de politique.sh)
+VERDICT|16-rv-bookworm-195754|true||trusted_task.tagged|1|ok|2/2 enveloppe(s) couverte(s), 2 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb12|ok|1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb12
+## conteneur vsa (lignes RETENU, ECARTE, VSA)
+RETENU|énoncé cd2174f3f8df85a0
+VSA|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb12
+OK   RV-39 ec : succès : true
+OK   RV-39 ec : violations : 
+OK   RV-39 horodatage : ok
+OK   RV-39 VSA : ok
+OK   RV-39 VSA, détail : 1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb12
+OK   RV-40 scan : ok
+OK   RV-40 Job en succès : 1
+gardé : Job porte-16-rv-bookworm-195754 dans l'espace porte
+bilan : tout OK
+# fin 2026-12-10T19:58:03Z, code 0

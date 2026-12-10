@@ -1,0 +1,47 @@
+{
+ "_type": "https://in-toto.io/Statement/v1",
+ "subject": [
+  {
+   "name": "sc-stockage.poc.test:5000/builds/sample-app-deb12",
+   "digest": {
+    "sha256": "ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a"
+   }
+  }
+ ],
+ "predicateType": "https://slsa.dev/verification_summary/v1",
+ "predicate": {
+  "verifier": {
+   "id": "https://supply-chain.example/verifiers/replay-poc-administrateur-unique@v1",
+   "version": {
+    "sbuild": "0.89.3+deb13u4",
+    "mmdebstrap": "1.5.7-1+deb13u1",
+    "dpkg-dev": "1.22.22",
+    "go": "go1.26.10",
+    "verifier_deb.py": "9f0d2fb4d48a16797534829a7b8dfce86ee7663e595547fab211bba0c9529020",
+    "rebuild_deb.sh": "a5aae704af69c222d93cd944536ddcbea0bc0a51833a2c7b363a6711a7669e49",
+    "vsa_deb.py": "51246e9d2b71421661f34b8618d1ef0adfc1e5405eea5cd37b66300ce80e2e23"
+   }
+  },
+  "timeVerified": "2026-12-10T19:18:09Z",
+  "resourceUri": "oci://sc-stockage.poc.test:5000/builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a",
+  "policy": {
+   "uri": "https://github.com/gigi206/supply-chain/blob/090533db/poc/bricks/16-matrice-complete/rejeu-d12/politique-replay-deb12.md",
+   "digest": {
+    "sha256": "0cd7d1d6c274ba324cc153bd299ee6342e3038d0c823b27ceaa8a14226b2fb59"
+   }
+  },
+  "inputAttestations": [
+   {
+    "uri": "oci://sc-stockage.poc.test:5000/horodatage/bundles@sha256:22763551658d19e71d81f4dd52952a118d704691c7ec3bd8eabd03f53f6cd33a",
+    "digest": {
+     "sha256": "22763551658d19e71d81f4dd52952a118d704691c7ec3bd8eabd03f53f6cd33a"
+    }
+   }
+  ],
+  "verificationResult": "PASSED",
+  "verifiedLevels": [
+   "POC_REPLAY_BIT_IDENTIQUE"
+  ],
+  "slsaVersion": "1.2"
+ }
+}

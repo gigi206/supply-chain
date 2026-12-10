@@ -1,0 +1,74 @@
+# rejeu-d12.sh vsa, 2026-12-10T19:57:30Z, HEAD 1140c5b9, script 337b46ff9fb4a623
+politique : https://github.com/gigi206/supply-chain/blob/090533db/poc/bricks/16-matrice-complete/rejeu-d12/politique-replay-deb12.md
+vsa_deb.py de HEAD (1140c5b9) : 51246e9d2b71421661f34b8618d1ef0adfc1e5405eea5cd37b66300ce80e2e23
+0cd7d1d6c274ba324cc153bd299ee6342e3038d0c823b27ceaa8a14226b2fb59  politique-replay-deb.md
+51246e9d2b71421661f34b8618d1ef0adfc1e5405eea5cd37b66300ce80e2e23  vsa_deb.py
+51246e9d2b71421661f34b8618d1ef0adfc1e5405eea5cd37b66300ce80e2e23  vsa_deb.py
+0cd7d1d6c274ba324cc153bd299ee6342e3038d0c823b27ceaa8a14226b2fb59  politique-replay-deb.md
+## vsa_deb.py (dans la VM, unshare -rn)
+## vérification des entrées (~/d12rv/r3/verifie.txt)
+OK   verifier_deb.py sans KO : ko=0
+## résultat de la reconstruction (~/d12rv/r4/resultat.txt)
+OK   verdict de rebuild_deb.sh : PASSED
+OK   manifeste reconstruit : sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a
+OK   sortie de rebuild_deb.sh : code 0
+OK   lien coupé au départ (porteuse à 0) : {'porteuse_enp1s0': '0'}
+OK   lien toujours coupé à la fin : enp1s0=0 
+## provenance : bundle horodaté de l'invocation, revérifié ici
+OK   racine de confiance de la TSA construite ici
+OK   bundles de l'invocation aab5cf5e-24dc-4131-8e31-01961e5b4284 parmi 2 : ['bundle-c9a36701188d3087']
+OK   signature de Chains et jeton de la TSA du bundle (cosign verify-blob-attestation)
+OK   énoncé identique à la provenance vérifiée par verifier_deb.py
+## politique, sections 1 et 3 (niveaux et délai)
+OK   _type et predicateType
+OK   builder.id
+OK   buildType
+OK   sujet de la provenance
+OK   timeVerified 2026-12-10T19:18:09Z au moins 24 h après finishedOn 2026-12-08T09:57:06Z
+{
+ "verifier": {
+  "id": "https://supply-chain.example/verifiers/replay-poc-administrateur-unique@v1",
+  "version": {
+   "sbuild": "0.89.3+deb13u4",
+   "mmdebstrap": "1.5.7-1+deb13u1",
+   "dpkg-dev": "1.22.22",
+   "go": "go1.26.10",
+   "verifier_deb.py": "9f0d2fb4d48a16797534829a7b8dfce86ee7663e595547fab211bba0c9529020",
+   "rebuild_deb.sh": "a5aae704af69c222d93cd944536ddcbea0bc0a51833a2c7b363a6711a7669e49",
+   "vsa_deb.py": "51246e9d2b71421661f34b8618d1ef0adfc1e5405eea5cd37b66300ce80e2e23"
+  }
+ },
+ "timeVerified": "2026-12-10T19:18:09Z",
+ "resourceUri": "oci://sc-stockage.poc.test:5000/builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a",
+ "policy": {
+  "uri": "https://github.com/gigi206/supply-chain/blob/090533db/poc/bricks/16-matrice-complete/rejeu-d12/politique-replay-deb12.md",
+  "digest": {
+   "sha256": "0cd7d1d6c274ba324cc153bd299ee6342e3038d0c823b27ceaa8a14226b2fb59"
+  }
+ },
+ "inputAttestations": [
+  {
+   "uri": "oci://sc-stockage.poc.test:5000/horodatage/bundles@sha256:22763551658d19e71d81f4dd52952a118d704691c7ec3bd8eabd03f53f6cd33a",
+   "digest": {
+    "sha256": "22763551658d19e71d81f4dd52952a118d704691c7ec3bd8eabd03f53f6cd33a"
+   }
+  }
+ ],
+ "verificationResult": "PASSED",
+ "verifiedLevels": [
+  "POC_REPLAY_BIT_IDENTIQUE"
+ ],
+ "slsaVersion": "1.2"
+}
+énoncé écrit : enonce.json
+## signature (dans la VM, unshare -rn ; clé du domaine de la 10)
+signing-config sans service : code 0 ; {'mediaType': 'application/vnd.dev.sigstore.signingconfig.v0.2+json', 'rekorTlogConfig': {}, 'tsaConfig': {}}
+attest-blob : code 0
+verify-blob-attestation, clé du domaine : code 0 ; Verified OK
+bundle : application/vnd.dev.sigstore.bundle.v0.3+json ; tlog : None ; horodatage : None ; énoncé identique à enonce.json : True
+cd2174f3f8df85a0e2d680c300ad62742af1e2a96ce6b4a2b9039aa37a7ec18f  enonce.json
+411cb2d8cd44479ae1aaa418f23ab1e6f9036c22f123255530e65533877ebab7  vsa.bundle.json
+## copies archivées
+cd2174f3f8df85a0e2d680c300ad62742af1e2a96ce6b4a2b9039aa37a7ec18f  d12-rv-vsa-enonce.json
+411cb2d8cd44479ae1aaa418f23ab1e6f9036c22f123255530e65533877ebab7  d12-rv-vsa.bundle.json
+# fin 2026-12-10T19:57:32Z, code 0

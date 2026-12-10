@@ -707,6 +707,25 @@ Non relus avant l'envoi, par la règle des actions sur les VM et du cluster : l'
 
 Aucun commit entre la poussée git et `vsa`. Avant de commiter les journaux et les trois JSON : un grep d'IPv4, puis `secrets-depot.sh`.
 
+## Envoi 6, fait le 10/12/2026
+
+« Pousse » (question à 19:57:09Z, réponse à 19:57:20Z) : `1140c5b9` poussé (`3bac8bcf..1140c5b9`, `verif-push` à 2 = 2), `ls-remote` conforme et HEAD sur la branche distante, relus à 19:57:27Z. Puis, sous l'accord « Lancer l'envoi 6 (Reco.) », sans commit entre la poussée et `vsa` :
+
+| Étape | Journal | Heures | Résultat |
+|---|---|---|---|
+| `vsa` | [`d12-rv-vsa.log`](d12-rv-vsa.log) | 19:57:30Z à 19:57:32Z, code 0 | **RV-34 à RV-36 tenues** : gardes passées ; `vsa_deb.py` sans KO ; énoncé signé par la clé du domaine, « Verified OK » dans la VM ; bundle v0.3 sans `tlog` ni horodatage ; énoncé `cd2174f3`, bundle `411cb2d8` |
+| arrêt de contrôle | (hors journal, sur l'hôte) | après 19:57:32Z | énoncé archivé comparé à RV-35, valeurs recalculées depuis les fichiers : `policy` (`090533db`, `0cd7d1d6`), `timeVerified` 2026-12-10T19:18:09Z, `rebuild_deb.sh` `a5aae704`, `vsa_deb.py` `51246e9d`, `verifier_deb.py` `9f0d2fb4`, sujet `ca044da7`, `inputAttestations` `22763551`, `PASSED` et `POC_REPLAY_BIT_IDENTIQUE` : **aucun écart** |
+| `pousser_vsa` | [`d12-rv-pousser_vsa.log`](d12-rv-pousser_vsa.log) | 19:57:44Z à 19:57:49Z, code 0 | **RV-37 tenue** : bundle revérifié sur l'hôte (0 `connect()`) ; manifeste `8444ec73` poussé par digest dans `builds/vsa/sample-app-deb12`, seul referrer du deb, aucune étiquette ; `builds/sample-app-deb12` inchangé (0 referrer, étiquettes égales) |
+| `lire_vsa` | [`d12-rv-lire_vsa.log`](d12-rv-lire_vsa.log) | 19:57:51Z, code 0 | **RV-38 tenue** : VSA acceptée par la clé de VSA, refusée par celle de Chains ; provenance refusée par la clé de VSA, acceptée par celle de Chains (2 vérifiées) ; une seule connexion par commande, vers Zot |
+| `porte` | [`d12-rv-porte-porte.log`](d12-rv-porte-porte.log) | 19:57:54Z à 19:58:03Z, code 0 | **RV-39 et RV-40 tenues** : dry-run accepté ; Job `porte-16-rv-bookworm-195754` : `ec` en succès sans violation (avertissement `trusted_task.tagged`, comme à S-12), horodatage `ok` (2/2), **VSA `ok`, 1/1 retenue (énoncé `cd2174f3`, celui de l'envoi)**, scan `ok` (1 énoncé vérifié dans `builds/scan/sample-app-deb12`), Job en succès |
+| `grafana` | [`d12-rv-porte-grafana.log`](d12-rv-porte-grafana.log) | 20:03:31Z, code 0 | **RV-41 tenue** : par l'auditeur, comptes seulement ; audit de Zot, écritures de `poc-replay` sous `builds/vsa/sample-app-deb12` : 5 lignes (fenêtre de `pousser_vsa`, ± 60 s) ; Job de la porte : 22 lignes (fenêtre de `porte`, ± 60 s) |
+
+**RV-42** tenue en partie. **Lu** : dans Zot, le manifeste `8444ec73` (relecture anonyme de `pousser_vsa`) ; dans le cluster, le Job gardé, en succès (fin de `porte`) ; sur l'hôte, `16/rv` ne contient que `anonyme/`, et `16/rv-porte` les sept fichiers de `juger` pour ce Job. **Déduit, non relu** (pas de ssh hors de l'envoi) : dans la VM, `~/d12rv/r5` réécrit (sha256 de `enonce.json` et de `vsa.bundle.json` affichés par `vsa`), rien d'autre.
+
+**Écart de la boîte** : `juger` lit aussi les journaux des conteneurs et l'état du Job et du pod, et le script relit `.status.succeeded`. Ces lectures du Job lui-même n'étaient pas nommées dans la question (déjà écrit avant le lancement).
+
+**Lecture** : le deb bookworm `ca044da7` a désormais une VSA signée par le domaine de rejeu, poussée dans Zot, et **la porte l'admet** : c'était, à S-12, le seul refus. Comme pour le deb trixie, la VSA ne revendique que `POC_REPLAY_BIT_IDENTIQUE`, et aucun niveau SLSA ([docs/01 §3](../../../../docs/01-exigences.md)).
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.
