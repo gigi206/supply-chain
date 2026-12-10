@@ -745,3 +745,10 @@ Selon PB-H3 : si pnpm laisse un fichier dans un magasin inscriptible, `closure f
   le nom d'un fichier du magasin (suffixe `-exec` admis) ; sinon aucune licence pour l'entrée (jamais devinée). Le
   `node_modules` est jeté ensuite. Les licences des composants pnpm restent donc celles du rejeu 34 (prédiction : 522 et 500).
 - Reste la question du SHA-256 de l'archive, qui n'existe plus nulle part sous D-P3 (PB-H2).
+
+## Décision du propriétaire sur le SHA-256 (relevé `date -u` juste après la réponse : 2026-12-10T19:16:47Z)
+
+- **« Accepter, nommé (Reco.) »** : les composants pnpm du SBOM de closure gardent le SHA-512 du verrou et leurs licences (lues
+  dans `node_modules`, liées au magasin), sans SHA-256 d'archive ; écart nommé dans les verdicts. `diff_fermetures.py` : écart
+  de `bom.json` prévu, limité aux SHA-256 des composants pnpm (522 et 500).
+- **Suite** : le code, selon la conception et ses additifs.
