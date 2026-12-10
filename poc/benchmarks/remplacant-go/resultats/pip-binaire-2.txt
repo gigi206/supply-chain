@@ -1,0 +1,48 @@
+~/Documents/git/github/gigi206/supply-chain/.claude/worktrees/hermeto-go-replacement-eval-959d59/poc/benchmarks/remplacant-go/banc/pip_binaire2.py:30: DeprecationWarning: 'maxsplit' is passed as positional argument
+  nom = re.split(r"[=;\s]", ligne, 1)[0].lower().replace("_", "-")
+début 2026-12-10T21:40:25Z ; 330 roues ; 26 exigences
+  a : 1 roues, 1 justes, 0 s
+  a : 51 roues, 51 justes, 15 s
+  a : 101 roues, 101 justes, 30 s
+  a : 151 roues, 139 justes, 46 s
+  a : 201 roues, 188 justes, 62 s
+  a : 251 roues, 238 justes, 77 s
+  a : 301 roues, 288 justes, 93 s
+  a : 330 roues, 317 justes, 103 s
+PI-11a : 317 sur 330 justes ; durée totale 102 s ; par invocation min 0.29 s, médiane 0.30 s, max 0.40 s ; programmes lancés (réussis) : /usr/bin/env×330 <mise>/bin/python3.13×330 ; fichiers sous les HOME : 0 ; entrées du dossier de Python de mise modifiées : 0
+    ÉCHEC cryptography-50.0.2-cp39-abi3-macosx_11_0_arm64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux_2_28_aarch64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux_2_28_ppc64le.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux_2_28_x86_64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux_2_31_armv7l.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux_2_34_aarch64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux_2_34_ppc64le.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux_2_34_x86_64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-musllinux_1_2_aarch64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-musllinux_1_2_x86_64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-win_amd64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+  b : 1 roues, 1 justes, 0 s
+  b : 51 roues, 51 justes, 16 s
+  b : 101 roues, 101 justes, 32 s
+  b : 151 roues, 139 justes, 50 s
+  b : 201 roues, 188 justes, 66 s
+  b : 251 roues, 238 justes, 83 s
+  b : 301 roues, 288 justes, 100 s
+  b : 330 roues, 317 justes, 110 s
+PI-11b : 317 sur 330 justes ; durée totale 107 s ; par invocation min 0.28 s, médiane 0.31 s, max 0.55 s ; programmes lancés (réussis) : /usr/bin/env×330 <mise>/bin/python3.13×330 ; fichiers sous les HOME : 0 ; entrées du dossier de Python de mise modifiées : 0
+    ÉCHEC cryptography-50.0.2-cp39-abi3-macosx_11_0_arm64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux_2_28_aarch64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux_2_28_ppc64le.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux_2_28_x86_64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux_2_31_armv7l.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux_2_34_aarch64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux_2_34_ppc64le.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-manylinux_2_34_x86_64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-musllinux_1_2_aarch64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-musllinux_1_2_x86_64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+    ÉCHEC cryptography-50.0.2-cp39-abi3-win_amd64.whl : code 1, sortie [], ERROR: Package 'cryptography' requires a different Python: 3.9.0 not in '!=3.9.0,!=3.9.1,>=3.9'
+fin 2026-12-10T21:43:58Z

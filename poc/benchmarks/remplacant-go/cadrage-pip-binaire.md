@@ -222,3 +222,12 @@ Lecture préalable : `distro` rend un résultat vide quand `lsb_release` ou `una
 **Lecture des issues, écrite avant** :
 - si PI-11a ou PI-11b tiennent, l'issue (a) devient faisable sur le corpus, à son coût mesuré (PI-11c) ;
 - les sdists restent hors de pip dans tous les cas (PI-D1).
+
+### Complément PI-11f (écrit après PI-11a et PI-11b, avant sa mesure)
+
+Les 13 échecs de PI-11a et PI-11b sont les roues `cryptography-50.0.2-cp39-abi3-*` : `--python-version 3.9` vaut 3.9.0 pour
+pip, que le `Requires-Python` de cryptography (`!=3.9.0,!=3.9.1,>=3.9`) exclut. La version forcée vient du banc, pas de pip.
+
+| Id | Cas | Prédiction |
+|---|---|---|
+| PI-11f | les 13 roues `cp39-abi3`, variantes a et b, `--python-version 3.9.2` (même dispositif) | 13 sur 13 justes dans chaque variante ; python3.13 seul lancé ; 0 écriture |
