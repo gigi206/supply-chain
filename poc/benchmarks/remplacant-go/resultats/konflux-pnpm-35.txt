@@ -1,0 +1,5 @@
+prefetch : code 0 ; variables pnpm dans prefetch.env : PNPM_CONFIG_TRUST_LOCKFILE pnpm_config_frozen_store pnpm_config_manage_package_manager_versions pnpm_config_offline pnpm_config_store_dir 
+chemin d'écriture dans les fichiers lus à la construction : 0
+pnpm : code 0 ; Packages: +396
+pnpm témoin date neuve : code 1 ; package.json de tinyexec installé : absent ; fin :   help: Drop `--offline` (or `offline=true` in pnpm-workspace.yaml) or run an online install first to populate the store.
+pnpm témoin date remise : code 0 ; package.json de tinyexec installé : ALTÉRÉ ; fin : Done in 160ms using pnpm v12.26.0

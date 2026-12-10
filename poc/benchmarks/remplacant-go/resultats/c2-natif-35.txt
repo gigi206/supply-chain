@@ -1,0 +1,10 @@
+c2 avant : code 0 ; npm 10.9.4 (node v22.22.0, ~/.local/share/mise/installs/node/22.22.0/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+c2 apres : code 0 ; npm 10.9.4 (node v22.22.0, ~/.local/share/mise/installs/node/22.22.0/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+KO c2 : closure.json diffère
+KO c2 : bom.json diffère
+KO c2 : bom.spdx.json diffère
+e2e avant : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+e2e apres : code 0 ; 1 files, 3730 bytes, 1 components, 0 edges, 0 refused
+OK e2e : closure.json identique
+OK e2e : bom.json identique
+OK e2e : bom.spdx.json identique

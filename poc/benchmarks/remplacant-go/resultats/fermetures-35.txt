@@ -1,0 +1,165 @@
+== reel/npm-setup-node : oracle code 0 en 0.2 s (474 fichiers, 48851498 octets, 475 composants, 0 refusés) ; go code 0 en 44.4 s (474 files, 48851498 bytes, 475 components, 1046 edges, 0 refused)
+  deps/ égaux : 474 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 267, 'scope': 474, 'licenses': 474}
+== reel/npm-cache : oracle code 0 en 0.2 s (584 fichiers, 48932092 octets, 585 composants, 0 refusés) ; go code 0 en 46.7 s (584 files, 48932092 bytes, 585 components, 1373 edges, 0 refused)
+  deps/ égaux : 584 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 345, 'scope': 584, 'licenses': 584}
+== reel/pnpm-ni : oracle code 0 en 0.7 s (522 fichiers, 497887671 octets, 523 composants, 0 refusés) ; go code 0 en 19.4 s (10522 files, 1250810084 bytes, 523 components, 966 edges, 0 refused)
+  référence : le verrou (pnpm par le vrai pnpm) : refus 0 ; fichiers 10522 (10521 sous v11/files, sha512 ≠ nom : 0) ; hors du magasin 0 ; clés de l'index 522 = integrity du verrou (522) : True ; closure.json = disque : True
+  bom.json égal à l'oracle hors ajouts et hors SHA-256 des archives (522 retirés, perte acceptée) ; ajouts : {'dependencies': 221, 'scope': 522, 'licenses': 522}
+== reel/pnpm-defu : oracle code 0 en 1.5 s (500 fichiers, 578690377 octets, 501 composants, 0 refusés) ; go code 0 en 18.9 s (8737 files, 1483325285 bytes, 501 components, 920 edges, 0 refused)
+  référence : le verrou (pnpm par le vrai pnpm) : refus 0 ; fichiers 8737 (8736 sous v11/files, sha512 ≠ nom : 0) ; hors du magasin 0 ; clés de l'index 500 = integrity du verrou (500) : True ; closure.json = disque : True
+  bom.json égal à l'oracle hors ajouts et hors SHA-256 des archives (500 retirés, perte acceptée) ; ajouts : {'dependencies': 221, 'scope': 500, 'licenses': 500}
+== reel/pip-sigstore : oracle code 0 en 6.7 s (207 fichiers, 168539550 octets, 218 composants, 0 refusés) ; go code 0 en 5.7 s (207 files, 168539550 bytes, 218 components, 0 edges, 0 refused)
+  deps/ égaux : 207 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 0, 'licenses': 205}
+== reel/pip-certbot : oracle code 2 en 0.1 s (0 fichiers, 0 octets, 214 composants, 214 refusés) ; go code 2 en 0.0 s (0 files, 0 bytes, 214 components, 0 edges, 214 refused)
+  deps/ égaux : 0 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 0}
+== reel/uv-sigstore : oracle code 0 en 11.1 s (1157 fichiers, 397348560 octets, 1320 composants, 0 refusés) ; go code 0 en 8.5 s (1157 files, 397348560 bytes, 1320 components, 141 edges, 0 refused)
+  deps/ égaux : 1157 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 42, 'licenses': 1155}
+== reel/uv-docker : oracle code 0 en 2.9 s (615 fichiers, 91503295 octets, 663 composants, 0 refusés) ; go code 0 en 2.5 s (615 files, 91503295 bytes, 663 components, 78 edges, 0 refused)
+  deps/ égaux : 615 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 24, 'licenses': 613}
+== reel/cargo-ripgrep : oracle code 0 en 0.1 s (54 fichiers, 9524868 octets, 64 composants, 0 refusés) ; go code 0 en 2.0 s (54 files, 9524868 bytes, 64 components, 150 edges, 0 refused)
+  deps/ égaux : 54 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 42, 'licenses': 54}
+== reel/cargo-fd : oracle code 0 en 0.1 s (88 fichiers, 21261116 octets, 89 composants, 0 refusés) ; go code 0 en 2.3 s (88 files, 21261116 bytes, 89 components, 171 edges, 0 refused)
+  deps/ égaux : 88 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 58, 'licenses': 88}
+== reel/go-oras : oracle code 0 en 0.3 s (74 fichiers, 58271868 octets, 36 composants, 0 refusés) ; go code 0 en 2.9 s (86 files, 57497109 bytes, 28 components, 60 edges, 0 refused)
+  référence Hermeto (go décide, voie médiane) : .zip 27 (mêmes noms et octets), .mod 32 (mêmes noms et octets), .info 27 (mêmes noms et octets) ; refus 0 ; fichiers hors de gomod/ 0
+== reel/go-yq : oracle code 0 en 0.3 s (89 fichiers, 21176085 octets, 42 composants, 0 refusés) ; go code 0 en 1.6 s (109 files, 20833479 bytes, 34 components, 71 edges, 0 refused)
+  référence Hermeto (go décide, voie médiane) : .zip 33 (mêmes noms et octets), .mod 43 (mêmes noms et octets), .info 33 (mêmes noms et octets) ; refus 0 ; fichiers hors de gomod/ 0
+== reel/yarn-traefik : oracle code 0 en 17.6 s (661 fichiers, 242950269 octets, 662 composants, 0 refusés) ; go code 0 en 8.4 s (622 files, 359736958 bytes, 662 components, 1413 edges, 0 refused)
+  référence Hermeto (yarn 2+ par le vrai yarn) : .zip 622 (mêmes noms et octets) ; refus 0 ; fichiers hors de yarn/ 0
+== ruby/arturo : oracle code 0 en 0.1 s (77 fichiers, 14267392 octets, 78 composants, 0 refusés) ; go code 0 en 0.0 s (77 files, 14267392 bytes, 78 components, 149 edges, 0 refused)
+  deps/ égaux : 77 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 44, 'licenses': 77}
+== ruby/gemspec : oracle code 2 en 0.9 s (1 fichiers, 501760 octets, 55 composants, 54 refusés) ; go code 2 en 0.7 s (1 files, 501760 bytes, 55 components, 129 edges, 54 refused)
+  deps/ égaux : 1 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 37}
+== ruby/kamal : oracle code 2 en 0.1 s (0 fichiers, 0 octets, 73 composants, 72 refusés) ; go code 2 en 0.0 s (0 files, 0 bytes, 73 components, 134 edges, 72 refused)
+  deps/ égaux : 0 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 36}
+== ruby/propshaft : oracle code 0 en 0.1 s (86 fichiers, 31547392 octets, 87 composants, 0 refusés) ; go code 0 en 0.0 s (86 files, 31547392 bytes, 87 components, 184 edges, 0 refused)
+  deps/ égaux : 86 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 49, 'licenses': 86}
+== git/cargo-rand : oracle code 0 en 0.9 s (85 fichiers, 23542061 octets, 92 composants, 0 refusés) ; go code 0 en 2.4 s (85 files, 23542061 bytes, 92 components, 133 edges, 0 refused)
+  deps/ égaux : 85 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 45, 'licenses': 84}
+== git/cargo-randr : oracle code 0 en 0.9 s (73 fichiers, 12757019 octets, 76 composants, 0 refusés) ; go code 0 en 2.7 s (73 files, 12757019 bytes, 76 components, 141 edges, 0 refused)
+  deps/ égaux : 73 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 47, 'licenses': 72}
+== git/cargo-uuid : oracle code 0 en 0.7 s (2 fichiers, 461406 octets, 3 composants, 0 refusés) ; go code 0 en 0.9 s (2 files, 461406 bytes, 3 components, 3 edges, 0 refused)
+  deps/ égaux : 2 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 2, 'licenses': 1}
+== git/cargo-yazi : oracle code 0 en 1.2 s (514 fichiers, 70460631 octets, 546 composants, 0 refusés) ; go code 0 en 8.8 s (514 files, 70460631 bytes, 546 components, 1965 edges, 0 refused)
+  deps/ égaux : 514 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 404, 'licenses': 513}
+== git/npm-chalk : oracle code 0 en 0.8 s (11 fichiers, 593034 octets, 13 composants, 0 refusés) ; go code 0 en 1.9 s (11 files, 593034 bytes, 13 components, 12 edges, 0 refused)
+  deps/ égaux : 11 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 4, 'scope': 11, 'licenses': 7}
+== git/npm-fecha : oracle code 0 en 0.8 s (3 fichiers, 381614 octets, 4 composants, 0 refusés) ; go code 0 en 1.0 s (3 files, 381614 bytes, 4 components, 4 edges, 0 refused)
+  deps/ égaux : 3 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 2, 'scope': 3, 'licenses': 2}
+== git/npm-positif : oracle code 0 en 0.7 s (3 fichiers, 81920 octets, 5 composants, 0 refusés) ; go code 0 en 0.6 s (3 files, 81920 bytes, 5 components, 4 edges, 0 refused)
+  deps/ égaux : 3 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 3, 'scope': 3}
+== pip-git/pip-git : oracle code 0 en 0.8 s (2 fichiers, 291354 octets, 2 composants, 0 refusés) ; go code 0 en 0.7 s (2 files, 291354 bytes, 2 components, 0 edges, 0 refused)
+  deps/ égaux : 2 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 0, 'scope': 1, 'licenses': 1}
+== vendor/ggcr : oracle code 2 en 0.8 s (0 fichiers, 0 octets, 38 composants, 2 refusés) ; go code 2 en 3.7 s (0 files, 0 bytes, 38 components, 116 edges, 2 refused)
+  deps/ égaux : 0 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 24}
+== vendor/chains : oracle code 2 en 15.2 s (0 fichiers, 0 octets, 488 composants, 1 refusés) ; go code 2 en 36.1 s (0 files, 0 bytes, 488 components, 5688 edges, 1 refused)
+  deps/ égaux : 0 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 369}
+== partie-b/c-glib : oracle code 2 en 0.8 s (8 fichiers, 8009365 octets, 11 composants, 3 refusés) ; go code 2 en 0.6 s (8 files, 8009365 bytes, 11 components, 0 edges, 3 refused)
+  deps/ égaux : 8 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 0}
+== partie-b/cpp-sfml : oracle code 2 en 0.7 s (2 fichiers, 5956776 octets, 9 composants, 7 refusés) ; go code 2 en 0.0 s (2 files, 5956776 bytes, 9 components, 0 edges, 7 refused)
+  deps/ égaux : 2 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 0}
+== partie-b/php-composer : oracle code 2 en 3.4 s (35 fichiers, 4382720 octets, 36 composants, 1 refusés) ; go code 2 en 3.1 s (35 files, 4382720 bytes, 36 components, 28 edges, 1 refused)
+  deps/ égaux : 35 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 13, 'scope': 36, 'licenses': 36}
+== partie-b/php-symfony-demo : oracle code 2 en 18.2 s (154 fichiers, 83916800 octets, 155 composants, 1 refusés) ; go code 2 en 22.4 s (154 files, 83916800 bytes, 155 components, 338 edges, 1 refused)
+  deps/ égaux : 154 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 92, 'scope': 155, 'licenses': 155}
+== partie-b/py-pipenv : oracle code 0 en 12.6 s (184 fichiers, 57473503 octets, 193 composants, 0 refusés) ; go code 0 en 3.4 s (184 files, 57473503 bytes, 193 components, 0 edges, 0 refused)
+  deps/ égaux : 184 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 0, 'licenses': 184, 'scope': 85}
+== partie-b/py-poetry : oracle code 0 en 12.0 s (286 fichiers, 112649744 octets, 306 composants, 0 refusés) ; go code 0 en 4.8 s (286 files, 112649744 bytes, 306 components, 80 edges, 0 refused)
+  deps/ égaux : 286 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 33, 'licenses': 285, 'scope': 77}
+== partie-b/dotnet-bitwarden : oracle code 0 en 9.0 s (159 fichiers, 174257863 octets, 182 composants, 0 refusés) ; go code 0 en 0.3 s (159 files, 174257863 bytes, 182 components, 315 edges, 0 refused)
+  deps/ égaux : 159 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 122, 'licenses': 156}
+== partie-b/java-gradle : oracle code 2 en 16.5 s (88 fichiers, 150566367 octets, 116 composants, 28 refusés) ; go code 2 en 2.2 s (88 files, 150566367 bytes, 116 components, 0 edges, 28 refused)
+  deps/ égaux : 88 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 0}
+== partie-b/cpp-openvino : oracle code 2 en 38.7 s (116 fichiers, 395905265 octets, 117 composants, 1 refusés) ; go code 2 en 0.7 s (116 files, 395905265 bytes, 117 components, 0 edges, 1 refused)
+  deps/ égaux : 116 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 0, 'scope': 57}
+== corpus/generic_e2e : oracle code 0 en 0.1 s (1 fichiers, 3730 octets, 1 composants, 0 refusés) ; go code 0 en 0.0 s (1 files, 3730 bytes, 1 components, 0 edges, 0 refused)
+  deps/ égaux : 1 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 0}
+== corpus/generic_e2e_maven : oracle code 0 en 0.2 s (2 fichiers, 2322038 octets, 2 composants, 0 refusés) ; go code 0 en 0.0 s (2 files, 2322038 bytes, 2 components, 0 edges, 0 refused)
+  deps/ égaux : 2 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 0}
+== corpus/generic_file_not_reachable : oracle code 2 en 0.1 s (0 fichiers, 0 octets, 1 composants, 1 refusés) ; go code 2 en 0.0 s (0 files, 0 bytes, 1 components, 0 edges, 1 refused)
+  deps/ égaux : 0 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 0}
+== corpus/maven_e2e : oracle code 2 en 16.3 s (636 fichiers, 114169985 octets, 1009 composants, 372 refusés) ; go code 2 en 0.4 s (636 files, 114169985 bytes, 1009 components, 4074 edges, 372 refused)
+  deps/ égaux : 636 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 511, 'licenses': 156}
+== corpus/yarn_classic_e2e : oracle code 2 en 0.8 s (53 fichiers, 972606 octets, 59 composants, 1 refusés) ; go code 2 en 0.7 s (53 files, 972606 bytes, 59 components, 70 edges, 1 refused)
+  deps/ égaux : 53 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 25, 'scope': 56, 'licenses': 52}
+== corpus/yarn_classic_corepack_ignored : oracle code 0 en 0.1 s (0 fichiers, 0 octets, 1 composants, 0 refusés) ; go code 0 en 0.0 s (0 files, 0 bytes, 1 components, 1 edges, 0 refused)
+  deps/ égaux : 0 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 1}
+== corpus/yarn_classic_lifecycle_scripts : oracle code 0 en 0.1 s (0 fichiers, 0 octets, 1 composants, 0 refusés) ; go code 0 en 0.0 s (0 files, 0 bytes, 1 components, 1 edges, 0 refused)
+  deps/ égaux : 0 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 1}
+bilan : 43 cas égaux sur 43 ; écarts : []
