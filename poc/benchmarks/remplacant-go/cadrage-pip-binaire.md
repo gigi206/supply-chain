@@ -189,3 +189,36 @@ Issues possibles, à trancher par le propriétaire **après** la phase 1 (aucune
   avant toute recommandation de (a).
 
 Rien n'est codé dans closure avant la décision du propriétaire sur ces issues.
+
+## 4. Phase 2 : coût et exactitude sur les 330 roues réelles, sans réseau (prédictions écrites avant le script)
+
+Écrites après la phase 1 ([verdicts-pip-binaire.md](verdicts-pip-binaire.md)), avant le script de la phase 2.
+
+**Dispositif** : celui de la phase 1, avec deux différences :
+- l'index local est une copie, en lecture seule, des 356 fichiers de `pip-sigstore/nous-roues/deps/pip` ;
+- `PATH` est réduit au seul dossier de l'interpréteur (sans `/usr/bin:/bin`).
+
+Une invocation de `pip download --only-binary=:all:` est lancée par roue. Les étiquettes forcées sont lues dans le nom du
+fichier :
+- `--implementation` et `--python-version`, depuis l'étiquette d'interpréteur (`cp313` donne `cp` et `3.13`, `pp311` donne
+  `pp` et `3.11`, `graalpy311` donne `graalpy` et `3.11`) ; `py3` et `py2.py3` donnent `cp` et `3.13` ;
+- `--abi`, depuis l'étiquette d'ABI ;
+- un `--platform` par étiquette de plateforme.
+
+Le verrou est l'exigence réelle de `install/requirements.txt` : nom, version, marqueur, et **toutes** ses empreintes. Les
+seuls marqueurs du verrou (`cffi`, `pycparser`) portent sur PyPy, et sont vrais sur l'hôte.
+
+Lecture préalable : `distro` rend un résultat vide quand `lsb_release` ou `uname` sont introuvables (`except OSError`,
+`_vendor/distro/distro.py`:1167, 1203).
+
+| Id | Cas | Prédiction |
+|---|---|---|
+| PI-11a | une invocation par roue, exigence réelle, étiquettes forcées | **330 sur 330** : chaque invocation écrit un seul fichier, la roue visée (même nom, sha256 égal à la copie). Si un échec survient, il porte sur une étiquette d'interpréteur autre que `cp` et `py` (pp : 18 roues, graalpy : 7) |
+| PI-11b | idem, par référence directe (`nom @ file://<copie>/<roue>`, la seule empreinte de la roue) | **330 sur 330**, même critère |
+| PI-11c | durée | de 0,8 à 2 s par invocation ; au plus 11 min par variante |
+| PI-11d | programmes lancés | python3.13 seul : `lsb_release` et `uname` introuvables dans le `PATH` réduit, sans effet sur le code de sortie |
+| PI-11e | écritures | 0 fichier sous chaque `HOME` ; 0 sous le dossier de Python de mise |
+
+**Lecture des issues, écrite avant** :
+- si PI-11a ou PI-11b tiennent, l'issue (a) devient faisable sur le corpus, à son coût mesuré (PI-11c) ;
+- les sdists restent hors de pip dans tous les cas (PI-D1).

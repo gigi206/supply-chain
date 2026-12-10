@@ -1,0 +1,32 @@
+début 2026-12-10T21:37:26Z ; pip 26.0.1 sous Python 3.13.12 ; pip 25.1.1 sous Python 3.14.4
+3a5d9a9fa32c0c63  canari_abi3-1.0-cp311-abi3-manylinux2014_x86_64.whl
+27147fe5aedcb119  canari_abi3-1.0-cp39-abi3-manylinux2014_x86_64.whl
+f909b8e37bc0d2c5  canari_backend-1.0.tar.gz
+b97ef8c61e477e98  canari_plat-1.0-cp313-cp313-manylinux_2_17_aarch64.whl
+20e24ed9ee84b04e  canari_plat-1.0-cp313-cp313-manylinux_2_17_x86_64.whl
+546620ef0fcaa35b  canari_plat-1.0-py3-none-any.whl
+85b0080cf74a93d7  canari_roue-1.0-py3-none-any.whl
+691c5ee96d687e1d  canari_setup-1.0.tar.gz
+PI-1 : code 0 ; sortie : canari_backend-1.0.tar.gz ; canaris : sdist-backend×2  ; execve réussis : <mise>/bin/python3.13×3 /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+PI-2 : code 0 ; sortie : canari_backend-1.0.tar.gz ; canaris : sdist-backend×1  ; execve réussis : <mise>/bin/python3.13×2 /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+PI-3 : code 1 ; sortie : ; canaris : aucun ; execve réussis : <mise>/bin/python3.13×2 /usr/bin/cut×4 /usr/bin/env×1 /usr/bin/getopt×2 /usr/bin/lsb_release×2 /usr/bin/tr×6 /usr/bin/uname×2 ; HOME écrits : 0 ; dossier de Python de mise écrits : 414
+      error: subprocess-exited-with-error
+PI-4 : code 0 ; sortie : canari_roue-1.0-py3-none-any.whl ; canaris : aucun ; execve réussis : <mise>/bin/python3.13×1 /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+PI-4b : code 1 ; sortie : ; canaris : aucun ; execve réussis : <mise>/bin/python3.13×1 /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+    ERROR: Could not find a version that satisfies the requirement canari-backend==1.0 (from versions: none)
+PI-5 : code 0 ; sortie : canari_plat-1.0-cp313-cp313-manylinux_2_17_x86_64.whl ; canaris : aucun ; execve réussis : <mise>/bin/python3.13×1 /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+PI-6 : code 0 ; sortie : canari_plat-1.0-cp313-cp313-manylinux_2_17_aarch64.whl ; canaris : aucun ; execve réussis : <mise>/bin/python3.13×1 /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+PI-7a : code 3 ; sortie : ; canaris : aucun ; execve réussis : <mise>/bin/python3.13×1 /usr/bin/env×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+    ERROR: Could not find an activated virtualenv (required).
+PI-7b : code 0 ; sortie : canari_roue-1.0-py3-none-any.whl ; canaris : aucun ; execve réussis : <mise>/bin/python3.13×1 /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+PI-7c : code 0 ; sortie : canari_roue-1.0-py3-none-any.whl ; canaris : aucun ; execve réussis : <mise>/bin/python3.13×1 /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+PI-7d : code 3 ; sortie : ; canaris : aucun ; execve réussis : <mise>/bin/python3.13×1 /usr/bin/env×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+    ERROR: Could not find an activated virtualenv (required).
+PI-7e : code 0 ; sortie : canari_roue-1.0-py3-none-any.whl ; canaris : aucun ; execve réussis : <mise>/bin/python3.13×1 /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+PI-7f : code 0 ; sortie : canari_roue-1.0-py3-none-any.whl ; canaris : aucun ; execve réussis : <mise>/bin/python3.13×1 /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+PI-9-4 : code 0 ; sortie : canari_roue-1.0-py3-none-any.whl ; canaris : aucun ; execve réussis : /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/python3×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+PI-9-5 : code 0 ; sortie : canari_plat-1.0-py3-none-any.whl ; canaris : aucun ; execve réussis : /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/python3×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+PI-10a : code 0 ; sortie : canari_abi3-1.0-cp39-abi3-manylinux2014_x86_64.whl ; canaris : aucun ; execve réussis : <mise>/bin/python3.13×1 /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+PI-10b : code 0 ; sortie : canari_abi3-1.0-cp311-abi3-manylinux2014_x86_64.whl ; canaris : aucun ; execve réussis : <mise>/bin/python3.13×1 /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+PI-10c : code 0 ; sortie : canari_abi3-1.0-cp39-abi3-manylinux2014_x86_64.whl ; canaris : aucun ; execve réussis : <mise>/bin/python3.13×1 /usr/bin/cut×2 /usr/bin/env×1 /usr/bin/getopt×1 /usr/bin/lsb_release×1 /usr/bin/tr×3 /usr/bin/uname×1 ; HOME écrits : 0 ; dossier de Python de mise écrits : 0
+fin 2026-12-10T21:37:54Z
