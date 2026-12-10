@@ -30,7 +30,11 @@ La recommandation de cette question **dépend** du verdict de mmdebstrap 1.4.3 d
 
 ## Recommandation
 
-Écrite après la réponse sur mmdebstrap. Ce qui départagera : seul Node amont garde ubuntu-24.04 dans le seuil.
+Réponse sur mmdebstrap reçue : « À surveiller (Reco.) » (2026-12-10T22:51:06Z, [`verdict-u24-mmdebstrap.md`](verdict-u24-mmdebstrap.md)). Node amont reste donc une sortie possible.
+
+**Recommandation : Node amont, en cadrage à sec.** Seule cette option garde ubuntu-24.04 dans le seuil de la 16 (README racine, ligne 136). La réponse ne lance rien : elle vaut l'écriture d'un cadrage (jalons, hôtes à nommer, estimation propre), puis une question par jalon. Le temps passé reste sous l'estimation (144,7 h de borne calendaire contre 160 h pour 4 pw, base de 40 h). Si le cadrage montre un prix trop haut, « Retirer la cible » reste ouvert ensuite.
+
+« Retirer la cible » laisse le seuil non tenu sans avoir chiffré la voie qui le tient. « Laisser suspendue » ne décide rien, et garde le cache `16/u24` sur un `/home` à 28,2 Go libres (non remesuré).
 
 ## Relectures
 
