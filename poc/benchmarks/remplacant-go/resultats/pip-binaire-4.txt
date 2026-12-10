@@ -1,0 +1,47 @@
+début 2026-12-10T22:01:32Z
+captures pypi : 104 fichiers, égaux aux 104 lignes de nexus-captures.sha256
+roues posées : 330 (liens physiques vers nous-roues, empreintes égales aux index capturés)
+exigences : 26 ; roues : 330 ; plus petites par exigence : 26 ; roue des témoins : rfc8785-0.1.4-py3-none-any.whl
+PI-12 : code 0 ; sortie ['canari_backend-1.0.tar.gz'] ; 0.72 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×3 ; HOME : 0 fichier(s) ; demandes : aucune ; canaris : ['sdist-backend-305191', 'sdist-backend-305192']
+PI-13a : code 1 ; sortie vide ; 0.62 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : aucune
+    ERROR: Package 'canari-rp' requires a different Python: 3.13.0 not in '<3.13' ; canaris : aucun
+PI-13b : code 0 ; sortie ['canari_rp-1.0-py3-none-any.whl'] ; 0.67 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : aucune ; canaris : aucun
+PI-13c : code 0 ; sortie ['canari_rp-1.0-py3-none-any.whl'] ; 0.62 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : aucune ; canaris : aucun
+PI-15a : code 0 ; sortie ['rfc8785-0.1.4-py3-none-any.whl'] ; 0.67 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 200 /repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl juste 200 /repository/pypi-proxy/simple/rfc8785/ juste 404 /repository/pypi-proxy/simple/pip/ juste
+PI-15b : code 0 ; sortie ['rfc8785-0.1.4-py3-none-any.whl'] ; 0.62 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 200 /repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl juste
+PI-16a : code 1 ; sortie vide ; 0.67 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ~/.cache/supply-chain-argo-l3/remplacant-go/pip/phase3-2/keyring-bin/keyring×2 ; HOME : 0 fichier(s) ; demandes : 401 /repository/pypi-proxy/simple/rfc8785/ fausse 401 /repository/pypi-proxy/simple/rfc8785/ fausse
+    WARNING: 401 Error, Credentials not correct for https://localhost:18443/repository/pypi-proxy/simple/rfc8785/ ; canaris keyring : 2 ['get https://localhost:18443/repository/pypi-proxy/simple/ canari-login-7f3a', 'get localhost:18443 canari-login-7f3a']
+PI-16b : code 1 ; sortie vide ; 0.67 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 401 /repository/pypi-proxy/simple/rfc8785/ fausse
+    ERROR: Could not find a version that satisfies the requirement rfc8785==0.1.4 (from versions: none) ; canaris keyring : 0 []
+PI-16c : code 1 ; sortie vide ; 0.67 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 401 /repository/pypi-proxy/simple/rfc8785/ fausse 401 /repository/pypi-proxy/simple/rfc8785/ fausse
+    WARNING: 401 Error, Credentials not correct for https://localhost:18443/repository/pypi-proxy/simple/rfc8785/ ; canaris keyring : 0 []
+PI-17a : code 1 ; sortie vide ; 0.61 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 401 /repository/pypi-proxy/simple/rfc8785/ fausse
+    ERROR: Could not find a version that satisfies the requirement rfc8785==0.1.4 (from versions: none) ; occurrences : Basic :0 canari-login-7f3a:0 canari-mdp-91bd:0 canari-faux-2c5e:0 Y2FuYXJpLWxvZ2luLTdmM2E6Y2FuYXJpLW1kcC05MWJk:0 Y2FuYXJpLWxvZ2luLTdmM2E6Y2FuYXJpLWZhdXgtMmM1ZQ==:0 Y2Fu:0 authoriz (casse ignorée):0
+PI-17b : code 1 ; sortie vide ; 0.67 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 401 /repository/pypi-proxy/simple/rfc8785/ fausse
+    ERROR: Could not find a version that satisfies the requirement rfc8785==0.1.4 (from versions: none) ; occurrences : Basic :0 canari-login-7f3a:1 canari-mdp-91bd:0 canari-faux-2c5e:0 Y2FuYXJpLWxvZ2luLTdmM2E6Y2FuYXJpLW1kcC05MWJk:0 Y2FuYXJpLWxvZ2luLTdmM2E6Y2FuYXJpLWZhdXgtMmM1ZQ==:0 Y2Fu:0 authoriz (casse ignorée):0
+PI-17c : code 1 ; sortie vide ; 0.67 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 401 /repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl fausse
+    ERROR: HTTP error 401 while getting https://localhost:18443/repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl ; occurrences : Basic :0 canari-login-7f3a:0 canari-mdp-91bd:0 canari-faux-2c5e:0 Y2FuYXJpLWxvZ2luLTdmM2E6Y2FuYXJpLW1kcC05MWJk:0 Y2FuYXJpLWxvZ2luLTdmM2E6Y2FuYXJpLWZhdXgtMmM1ZQ==:0 Y2Fu:0 authoriz (casse ignorée):1
+PI-18a : code 2 ; sortie vide ; 0.67 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : aucune
+    ERROR: Exception:
+PI-18b : code 0 ; sortie ['rfc8785-0.1.4-py3-none-any.whl'] ; 0.62 s ; programmes : /usr/bin/env×1 <mise>/bin/python3.13×1 ; HOME : 0 fichier(s) ; demandes : 200 /repository/pypi-proxy/packages/rfc8785/0.1.4/rfc8785-0.1.4-py3-none-any.whl juste
+PI-19 (pip 25.1.1) : 26 sur 26 justes ; programmes : /usr/bin/env×26 ~/.cache/supply-chain-argo-l3/remplacant-go/pip/phase3-2/debian-bin/python3×26 ; HOME : 0 ; demandes : {'200 juste': 26}
+  a : 1 roues, 1 justes
+  a : 51 roues, 51 justes
+  a : 101 roues, 101 justes
+  a : 151 roues, 151 justes
+  a : 201 roues, 201 justes
+  a : 251 roues, 251 justes
+  a : 301 roues, 301 justes
+  a : 330 roues, 330 justes
+PI-14a : 330 sur 330 justes ; durée totale 329 s ; par invocation min 0.66 s, médiane 0.82 s, max 1.62 s ; programmes : /usr/bin/env×330 <mise>/bin/python3.13×330 ; HOME : 0 ; demandes (code, genre, identifiants) : {'200 index juste': 330, '200 fichier juste': 330}
+  b : 1 roues, 1 justes
+  b : 51 roues, 51 justes
+  b : 101 roues, 101 justes
+  b : 151 roues, 151 justes
+  b : 201 roues, 201 justes
+  b : 251 roues, 251 justes
+  b : 301 roues, 301 justes
+  b : 330 roues, 330 justes
+PI-14b : 330 sur 330 justes ; durée totale 223 s ; par invocation min 0.61 s, médiane 0.67 s, max 0.87 s ; programmes : /usr/bin/env×330 <mise>/bin/python3.13×330 ; HOME : 0 ; demandes (code, genre, identifiants) : {'200 fichier juste': 330}
+dossier de Python de mise : 0 entrée(s) modifiée(s) depuis le début
+fin 2026-12-10T22:11:13Z ; code 0

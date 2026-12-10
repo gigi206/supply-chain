@@ -1,0 +1,8 @@
+début 2026-12-10T22:11:30Z
+roues : 26 (la plus petite de chaque exigence), 11597992 octets
+PI-20a : 26 sur 26 justes ; durée totale 19.5 s ; par invocation min 0.67 s, médiane 0.72 s, max 1.22 s ; programmes : /usr/bin/env×26 <mise>/bin/python3.13×26 ; HOME : 0 ; noms demandés au DNS (nombre d'invocations qui les demandent) : {'files.pythonhosted.org': 26, 'pypi.org': 26}
+PI-20b : 26 sur 26 justes ; durée totale 18.3 s ; par invocation min 0.67 s, médiane 0.72 s, max 0.92 s ; programmes : /usr/bin/env×26 <mise>/bin/python3.13×26 ; HOME : 0 ; noms demandés au DNS (nombre d'invocations qui les demandent) : {'files.pythonhosted.org': 26}
+PI-20d (annotated_types-0.8.0-py3-none-any.whl) : code 0 ; sortie ['annotated_types-0.8.0-py3-none-any.whl'] ; 0.67 s ; DNS : files.pythonhosted.org (2)
+    
+dossier de Python de mise : 0 entrée(s) modifiée(s) depuis le début
+fin 2026-12-10T22:12:09Z
