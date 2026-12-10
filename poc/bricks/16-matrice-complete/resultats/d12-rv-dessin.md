@@ -728,7 +728,7 @@ Aucun commit entre la poussée git et `vsa`. Avant de commiter les journaux et l
 
 **Suite** : l'envoi 7 (`arreter` : arrêt de `sc-replay` et de son réseau), prédictions à écrire à sec ; puis la poussée de `9c78d968` et des commits suivants, sur « Pousse ».
 
-## Envoi 7 : arrêt de `sc-replay` et de son réseau (prédictions écrites à sec à 2026-12-10T20:07:36Z)
+## Envoi 7 : arrêt de `sc-replay` et de son réseau (prédictions écrites à sec, commitées en `3f9e21a3` à 2026-12-10T20:08:02Z)
 
 Préparé sur « continue », après l'envoi 6. Sans virsh, sans ssh, sans cluster. Modèle relu : l'étape `arreter` de
 [`rejeu-go-releve.sh`](../../07d-deb-go126/rejeu-go-releve.sh) de la 07d (lignes 36 à 47), jouée le 30/11
@@ -758,7 +758,7 @@ démarrage (une autre cible de la 16) se ferait par `d12-rv-domaine.sh demarrer`
 
 | N° | Prédiction | Confiance |
 |---|---|---|
-| RV-43 | Avant : réseau `supply-chain-replay` actif, `sc-replay` `running`, autostart `disable` | haute (état laissé par l'envoi 1, aucun arrêt depuis) |
+| RV-43 | Avant : réseau `supply-chain-replay` actif, `sc-replay` `running`, autostart `disable` | haute (dernière preuve que la VM tourne : le ssh de `vsa`, 19:57:30Z à 19:57:32Z, [`d12-rv-vsa.log`](d12-rv-vsa.log) ; aucun arrêt depuis) |
 | RV-44 | Identifiants avant : `sc-confiance=6 sc-build=7 sc-stockage=8 sc-replay=9` | moyenne (`sc-stockage` a été redémarrée par `virsh reboot --mode acpi` pendant l'incident ; je n'ai pas mesuré qu'un redémarrage ACPI garde l'identifiant) |
 | RV-45 | `sc-replay` arrêtée en moins de 120 s, sans `destroy` | haute (2 s le 30/11 ; même VM, même Debian) |
 | RV-46 | Après : réseau inactif, `sc-replay` `shut off`, autostart `disable` | haute |
@@ -768,10 +768,14 @@ démarrage (une autre cible de la 16) se ferait par `d12-rv-domaine.sh demarrer`
 - si RV-45 tombe : KO, code 1, réseau laissé actif, **rien forcé** ; la suite revient au propriétaire ;
 - si la VM est déjà arrêtée au départ (RV-43 fausse) : pas de `shutdown`, le réseau est arrêté s'il est actif, et l'écart est
   consigné ;
-- si un identifiant d'une autre VM change entre avant et après (RV-47 fausse) : rien n'est tenté, l'écart est consigné et je lis
-  la cause sans agir.
+- si un identifiant d'une autre VM change entre avant et après (RV-47 fausse) : rien n'est tenté, l'écart est consigné, la
+  suite revient au propriétaire.
 
-Aucune tâche de la session ne tourne (rien en arrière-plan depuis `grafana` de l'envoi 6, 20:03:31Z).
+Dernier lancement de la session : `grafana` de l'envoi 6, fini à 20:03:31Z, code 0. Mesuré à 20:09:33Z par `pgrep -af` sur
+l'hôte : aucun processus ne nomme `replay@`, `d12-rv-` ni `virsh`, hors la commande de mesure elle-même.
+
+Une fois la VM arrêtée, RV-42 reste « en partie » : l'état de `~/d12rv/r5` ne sera relu qu'à un prochain démarrage. Aucun ssh de
+relecture n'est ajouté, aucun choix n'en dépend.
 
 ## Limites
 
@@ -799,3 +803,5 @@ Prédictions de l'envoi 6 : le conseiller les a relues après `d0947838`. Retouc
 `d12-rv-porte.sh` : le conseiller l'a relu après `69cffa94`. Retouches faites ensuite, **non relues** : `|| true` sur la lecture de la ligne VERDICT, garde des 5 min de `grafana` avant l'ouverture du journal (et contre un journal de porte absent), ordre du lancement et lectures du Job écrits ci-dessus.
 
 Consignation de l'envoi 6 : le conseiller l'a relue après `9c78d968`. Retouches faites ensuite, **non relues** : « Suite », Limites (Grafana mesuré), mention du refus levé dans le README.
+
+Prédictions de l'envoi 7 : le conseiller les a relues après `3f9e21a3`. Retouches faites ensuite, **non relues** : heure du titre rattachée au commit, preuve de RV-43 tirée de `d12-rv-vsa.log`, branche de RV-47 sans lecture de cause, absence de tâche mesurée par `pgrep`, RV-42 laissée « en partie ».
