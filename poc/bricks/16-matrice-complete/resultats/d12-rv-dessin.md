@@ -434,6 +434,22 @@ Le conseiller a relu ces prédictions après `a999b2fb`. Retouches faites ensuit
 
 **Si RV-20 échoue**, la répétition n'est pas lancée. Si RV-21 échoue, l'arbre de la répétition est gardé pour un diagnostic (diffoscope, comme la 10), et la suite revient au propriétaire.
 
+## Envoi 3, passage 1 de `transporter` : arrêté, Zot injoignable (10/12/2026)
+
+[`d12-rv-transporter-passage1.log`](d12-rv-transporter-passage1.log), de 17:32:51Z à 17:32:54Z, code 1.
+- **Erreur** : la première lecture, celle du manifeste de `ca044da7`, échoue sur `dial tcp [adresse du registre]:5000: connect: no route to host`.
+- **Ce qui n'a pas été fait** : rien n'a été lu dans Zot, rien n'a été copié vers la VM, ni `verifier`, ni `repetition`, ni `vsa_essai` n'ont tourné.
+- **Ce qui reste sur l'hôte** : `~/.cache/supply-chain-poc/16/rv/transport`, avec un layout vide créé par oras. Il n'est pas effacé.
+
+**Lecture locale de l'hôte** à 17:33:12Z (`ip route get`, `ip -br addr`, `ip neigh`), sans aucun paquet émis. C'est un **écart d'accord** : ces commandes ne figuraient pas dans la boîte de la question.
+- la route vers le registre passe par `virbr-scpoc`, et ce pont est actif ;
+- `sc-replay` est joint par `virbr-screplay`, un autre pont ;
+- l'entrée ARP du registre est en échec (`FAILED`) : `sc-stockage` ne répond plus sur le réseau du PoC.
+
+Les interfaces des quatre VM existent toujours (`vnet4` à `vnet7`). La cause n'est pas lue. À 16:14:17Z, les trois VM du cluster tournaient : `demarrer` les avait relevées sous les identifiants 6, 7 et 8.
+
+**Arrêt** : la suite de l'envoi 3 attend la décision du propriétaire. La VM `sc-replay` et son réseau restent démarrés.
+
 ## Limites
 
 - L'indépendance reste celle de la 10 : un domaine **technique**, administré par le propriétaire (écart D1 b documenté). Le chroot vient du même instantané, et Go amont de la même archive vérifiée.

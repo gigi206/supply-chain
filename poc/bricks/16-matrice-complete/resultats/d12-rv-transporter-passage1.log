@@ -1,0 +1,3 @@
+# rejeu-d12.sh transporter, 2026-12-10T17:32:51Z, HEAD d55c2fc3, script 337b46ff9fb4a623
+Error from source registry for "[adresse du registre]:5000/builds/sample-app-deb12@sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a": Get "https://[adresse du registre]:5000/v2/builds/sample-app-deb12/manifests/sha256:ca044da72344d18b174e9318529345424fa1272eaf33e354a4ceb8d7d728e87a": dial tcp [adresse du registre]:5000: connect: no route to host
+# fin 2026-12-10T17:32:54Z, code 1
