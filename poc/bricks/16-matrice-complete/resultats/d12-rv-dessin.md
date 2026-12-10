@@ -514,6 +514,22 @@ Modèle : le précédent du 03/12 (brique 17), [`sc-stockage-diagnostic.log`](..
 | B-5 | Zot sert toujours le manifeste de `ca044da7` : données sur disque intactes | haute |
 | B-6 | Le journal du 09/12 vers 19:45Z montre un événement de réseau (DHCP ou networkd), précédé ou non d'une mise à jour automatique ; le noyau peut avoir changé au redémarrage | basse (cause inconnue) |
 
+**Script** : [`d12-rv-incident.sh`](../d12-rv-incident.sh), écrit après « Redémarrer (Reco.) » (question à 17:44:50Z, réponse à 18:26:32Z).
+- Premier commit `1f3d937d`, relu par le conseiller.
+- Retouches faites ensuite, **non relues** :
+  - trois étapes à journal séparé : `redemarrer`, `controler`, `cause` ;
+  - **garde** : aucun reboot si le bail est revenu ou si le nœud est `Ready` ;
+  - `--mode acpi` ;
+  - contrôles placés après `Ready`, avec une reprise HTTP de 120 s ;
+  - masquage des lignes `jeton|token`, de l'IPv6 et des MAC ;
+  - journal système illisible sans sudo : écrit tel quel, sudo jamais ajouté.
+- Essais locaux à doublures de `virsh`, `ssh`, `kubectl` et `curl` :
+  - VM déjà rétablie : refus, aucun reboot ;
+  - bail absent : code 1, rien forcé ;
+  - cas nominal : code 0, un seul reboot.
+- Essai du masquage sur un échantillon : adresse, ligne à « token », `fe80::…` et MAC masqués, heure intacte.
+- **Limite** : aucune requête Loki n'est dans la boîte, et aucune n'est ajoutée.
+
 **Conséquences pour S et RV** :
 - **Scan planifié** : celui du 09/12 à 13:15 UTC précède la panne et sera lisible ensuite ; celui du 10/12 est tombé dedans.
 - **Porte** : elle ne refuse un deb qu'après 7 jours sans scan (`d12-s-predictions.md`, ligne 111). Le dernier scan connu de `ca044da7` date du 08/12 ; la règle tient donc au moins jusqu'au 15/12.
