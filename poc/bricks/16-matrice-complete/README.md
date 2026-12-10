@@ -260,6 +260,8 @@ Question préparée à sec sur « continue » ([`d12-suite-question.md`](resulta
 
 RV de Debian 12, le 10/12 : le chroot bookworm est reconstruit dans la VM, identique à celui de la plateforme. La répétition puis la reconstruction lien coupé (envoi 4) donnent toutes deux le manifeste `ca044da7`, égal au sujet : `PASSED`. Un incident a coupé l'accès à Zot pendant l'envoi 3 (`sc-stockage` sans bail DHCP depuis le 09/12) ; il est réparé par un redémarrage, sans cause établie. À l'envoi 6, la VSA est signée par le domaine de rejeu et poussée dans Zot (`builds/vsa/sample-app-deb12`), et la porte admet le deb : VSA, scan, horodatage et `ec` sont `ok`. La trace est relue dans Grafana. À l'envoi 7, `sc-replay` et son réseau sont arrêtés (20:14:20Z à 20:14:24Z, `shutdown --mode acpi`, sans `destroy`). Détail : [`d12-rv-dessin.md`](resultats/d12-rv-dessin.md).
 
+Cible suivante, le 10/12 : « Ubuntu 24.04 (Reco.) » (question à 20:26:13Z, réponse à 20:27:23Z ; [question](resultats/cible-suivante-question.md)). Le critère du 07/12 ne départage plus les trois cibles restantes. Ubuntu est la seule cible deb et reprend la chaîne de Debian 12. AlmaLinux 9 et CentOS Stream 10 demanderont un rejeu rpm, qu'aucune brique n'a encore fait. Seule la préparation à sec est lancée ; l'amorce fera l'objet d'une question à part.
+
 ## S : signature OpenPGP, signes, scan et Grafana, fait le 08/12/2026
 
 Préparé sur « continue » (2026-12-08T12:43:03Z) ; [prédictions et résultats](resultats/d12-s-predictions.md), script [`d12-s.sh`](d12-s.sh). Envoi 1 : « Chaîne complète (Reco.) », « CronJob neuf (Reco.) », « Ne pas toucher (Reco.) » (`fraicheur-scan`), réponses à 13:01:51Z.
