@@ -106,3 +106,12 @@ avec l'ordre d'arrivée, comme PW10 pour pip.
 - Deux prédictions n'ont pas tenu, la durée et le témoin MT-403 du client ; ce témoin a été corrigé par le banc seul, et la
   seconde prédiction fausse (compte des refus) tient à l'ordre d'arrivée.
 - Rien de l'outil n'a changé depuis `caa73a08`.
+
+## Validation
+
+Réponses du propriétaire (relevé `date -u` juste après : 2026-12-11T15:59:35Z) :
+- **« Je valide (Reco.) »** : chapitre validé, avec ses prix (recul sur les redirections absolues, 156 demandes après un 403
+  sur une spec, environ 10 s par invocation, adresse `downloads/` gardée, ruby et rubygems 3.6 dans l'image de prefetch,
+  gardes de `gem` et du client indépendantes), ses choix de session (rubygems 3.6 seul, `/etc/gemrc` refusé, `CLOSURE_GEM`
+  et `CLOSURE_RUBY`, porteurs pip des témoins) et ses deux prédictions non tenues (durée, témoin MT-403 du client) ;
+- **« Laisser nommé (Reco.) »** : le libellé de `gem.go`:438 reste un écart nommé, corrigé au prochain changement de l'outil.

@@ -417,7 +417,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - réalisation validée par le propriétaire (« Je valide », relevé 2026-12-11T11:53:43Z), choix de session (demande mêlée
     refusée ; bundler lu de même, avec ses deux changements neufs) et prix (`binary: {}` refusé) compris.
 
-## bundler par le vrai gem (2026-12-11, en attente de validation)
+## bundler par le vrai gem (2026-12-11, validé : « Je valide », 2026-12-11T15:59:35Z)
 
 - **Décisions** : « bundler à sec (Reco.) » (chapitre ouvert) ; « Nexus recréé (Reco.) » (phase 3, 2026-12-11T13:08:57Z) ;
   D-B1 « (a) gem fetch (Reco.) » (13:58:25Z) ; « 1re seule puis groupes (Reco.) » et « Corriger dans ce rejeu (Reco.) »
@@ -465,11 +465,12 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - `closure.json` garde l'adresse du verrou (`downloads/<fichier>`) alors que `gem` demande `gems/<fichier>` (même fichier
     chez rubygems.org et le Nexus, sha256 égaux à l'oracle) ;
   - le login paraît dans les messages de `gem` sur un 401 ; closure le remplace dans ses refus ;
-  - le refus d'une invocation nomme sa première gem (`gem.go`:438), pas la gem fautive ;
+  - le refus d'une invocation nomme sa première gem (`gem.go`:438), pas la gem fautive : « Laisser nommé (Reco.) », corrigé
+    au prochain changement de l'outil ;
   - plus loin que Hermeto, qui télécharge lui-même (aiohttp) et ne lance Ruby que pour lire le verrou.
 - **Restes nommés** : Q7, l'image de prefetch doit porter ruby et rubygems 3.6 ; identifiants mesurés sur le banc seul (le
   Nexus 3.94.0 de la phase 3 était anonyme) ; versions préliminaires (`prerelease_specs`, absent des captures) ;
   `SSL_CERT_FILE` (seules racines ou ajout, non mesuré) ; versions de rubygems autres que 3.6.
-- **Choix de session, à valider avec le chapitre** : rubygems 3.6 seul ; `/etc/gemrc` refusé ; `CLOSURE_GEM` et
+- **Choix de session, validés avec le chapitre** : rubygems 3.6 seul ; `/etc/gemrc` refusé ; `CLOSURE_GEM` et
   `CLOSURE_RUBY`, sinon le `PATH` ; invocations en série ; adresse `downloads/` gardée dans `closure.json` ; porteurs pip des
   témoins du client (`pip-porteur` pour X5, `pip-porteur-15` pour MT-403).

@@ -683,4 +683,6 @@ avec identifiants après un 403 de politique sur une spec en cours de groupe ; e
 `downloads/` du verrou gardée dans `closure.json` alors que `gem` demande `gems/` ; l'image de prefetch doit porter ruby et
 rubygems 3.6 (Q7, ouverte) ; identifiants mesurés sur le banc seul. Deux prédictions du rejeu 38 n'ont pas tenu : la durée
 (10 min 23 s de plus, 4 prédites) et le témoin MT-403 du client, vide par construction ; porté sur un porteur pip de 15
-sdists, il montre la garde du client après un 403 (4 refus, 7 demandes déjà en vol). En attente de validation. Statut inchangé : **Proposé**.
+sdists, il montre la garde du client après un 403 (4 refus, 7 demandes déjà en vol). Chapitre validé par le propriétaire (« Je valide »,
+relevé 2026-12-11T15:59:35Z), prix et choix de session compris ; libellé des refus d'une invocation (`gem.go`:438) laissé
+nommé. Statut inchangé : **Proposé**.
