@@ -305,3 +305,47 @@ et chemins temporaires neutralisés : 119 lignes diffèrent, toutes classées ci
   - sources de banc recréées : commits `59a4cce` → `9160f17` et `5ee907f` → `9215143`, `vcs_url` de c2 ;
   - durées, chemins temporaires, horodatages de Hermeto et de la façade ;
   - paquet nommé par Hermeto pnpm (`devlib` ou `prodlib`), qui alterne d'un rejeu à l'autre depuis le rejeu 30.
+
+## Recapture du vrai Nexus avec les roues (2026-12-11T00:04:52Z → 00:09:04Z, `banc/nexus_capture_pip.sh` sur `b6c295ae`, code 0)
+
+Dispositif et prédictions : cadrage-pip-binaire.md, « Recapture du vrai Nexus avec les roues » (`fd12f500`).
+
+- Nexus 3.94.0 neuf (`docker.io/sonatype/nexus3@sha256:2f5fe227…`). Binaire `c669dd19…`, pip 26.0.1.
+- Journal : [resultats/nexus-capture-pip-1.txt](resultats/nexus-capture-pip-1.txt).
+- Captures, 1 126 fichiers et 666 Mo chacune :
+  - `nexus/captures-pip-roues-anonyme`, manifeste [banc/nexus-captures-pip-roues-anonyme.sha256](banc/nexus-captures-pip-roues-anonyme.sha256) ;
+  - `nexus/captures-pip-roues-auth`, manifeste [banc/nexus-captures-pip-roues-auth.sha256](banc/nexus-captures-pip-roues-auth.sha256).
+
+| Étape | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| RP-A (anonyme, sans identifiants) | code 0, 0 refus ; `deps/pip` égal (356) ; 26 index, 26 sdists, 330 roues en 200 « sans », aucun 302 ; `cargo-proxy` en 200 « sans » ; 331 lancements de `python3` ; URL sous le préfixe des fichiers ; `tmp-pip` absent | code 0 en 71 s (Nexus froid), 0 refus ; `deps/pip` égal (356) ; 26 index, 26 sdists, 330 roues, 1 `config.json` et 180 crates, tous en 200 « sans », aucun 302 ; 331 lancements de `python3` ; 330 URL sous le préfixe ; `tmp-pip` absent | **tenue** |
+| RP-B (anonyme coupé, `requireAuthentication` vrai, canaris) | code 0, `deps/pip` égal ; index, sdists et roues en 200 « juste », aucun « sans » ; cargo comme RC-B : `config.json` 401 « sans » puis 200 « juste » | code 0 en 60 s, 0 refus ; `deps/pip` égal (356) ; index, sdists et 330 roues en 200 « juste », aucun « sans » ; **`config.json` lu une seule fois, en 200 « juste », sans 401** ; 180 crates « juste » ; 331 lancements de `python3` ; `tmp-pip` absent | **tenue pour pip ; fausse pour cargo, par erreur de prédiction** (voir plus bas) |
+| RP-C (copie de la capture RP-B, `--exige-auth`, Nexus retiré) | code 0 ; `deps/pip` égal ; 330 roues « 200 juste » servies depuis les captures | code 0 en 56 s ; `deps/pip` égal (356) ; journal identique à RP-B | **tenue** : les captures se rejouent |
+| forme des roues | `.meta` : 200, `location` nul, une seule valeur de `Content-Type` (N) | 330 sur 330 dans chaque capture : `(200, application/zip, nul)` | **tenue** ; valeur relevée : `application/zip` |
+| canaris | 0 fichier de capture ; mot de passe absent des journaux | 0 fichier ; 0 ligne (journaux de closure et sorties de strace) | **tenue** |
+| durée | N ; bornes 1800 s et `--timeout 60` | 71 s, 60 s et 56 s ; aucune borne atteinte | relevée |
+
+### Ce que la recapture établit
+
+- **La forme des réponses du vrai Nexus pour les roues est celle que closure et pip attendent** : 200, `application/zip`,
+  sans redirection. Avec ou sans identifiants, la sortie est égale à `nous-roues`. Le Nexus sert une roue dont il n'avait que
+  l'index en cache : RP-A part d'un Nexus neuf, et ses 330 roues sont en 200. **Aucun changement de l'outil.**
+- **pip porte bien les identifiants par le netrc face au vrai Nexus**, lecture anonyme coupée : 330 roues « juste », aucune
+  demande « sans ».
+- **Erreur de prédiction pour cargo dans RP-B** :
+  - j'avais prédit le comportement du vrai cargo (RC-B). Or les crates des sdists de pip sont téléchargées par le **client de
+    closure**, pas par cargo. C'était écrit dans cadrage-pip-binaire.md (« Crates des sdists », ligne 51) et dans
+    cadrage-cargo-binaire.md (ligne 46) ;
+  - la mesure le confirme : 0 lancement de cargo sous strace ; une seule lecture de `config.json`, avec l'en-tête d'emblée ;
+    les crates sont lues directement, sans les entrées d'index ;
+  - l'outil n'est pas en cause.
+- **Incident sans effet** : podman a dû tuer le Nexus (« StopSignal SIGTERM failed … resorting to SIGKILL »). Conteneur,
+  volume et mot de passe sont relevés absents juste après.
+
+### Suite
+
+- `pip_temoins.py` sert encore la copie construite. Le passer sur la capture authentifiée est un changement de banc, à
+  prédire avant d'être fait, puis à rejouer seul. La forme mesurée étant celle de la copie construite (même chemin, 200, pas
+  de redirection), seul le `Content-Type` diffère : la copie construite n'a pas de `.meta` pour les roues.
+- Restent l'état en vigueur, l'additif de l'ADR 0009, Q7 (l'image de prefetch doit porter Python et pip 26) et la question de
+  validation au propriétaire.

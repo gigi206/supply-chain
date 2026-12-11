@@ -1,0 +1,44 @@
+début 2026-12-11T00:04:52Z ; commit b6c295ae
+binaire : c669dd19a5370fb9 ; pip 26.0.1
+Nexus : docker.io/sonatype/nexus3@sha256:2f5fe227cc673b2ac3ec8ac2ebe4c4e3dfa4717ac837396be4469917e
+Nexus : lecture anonyme ouverte, cargo-proxy requireAuthentication False, rôle canari-pip (pypi-proxy, cargo-proxy), utilisateur canari présent
+RP-A : code 0 en 71 s ; roues 330 ; sdists 26 ; refus 0 (aucun)
+  deps/pip égal à nous-roues : True (356 fichiers) ; URL des roues : {'préfixe des fichiers du mandataire': 330}
+  journal du frontal : {'200 cargo-config sans': 1, '200 cargo-crate sans': 180, '200 index sans': 26, '200 roue sans': 330, '200 sdist sans': 26}
+  lancements : {'closure': 1, 'git': 9, 'git-remote-https': 1, 'python3 (lien de closure)': 331} ; tmp-pip restant : False
+  journal de closure : registry proxy for pip (pip): https://localhost:18443/repository/pypi-proxy/simple/ (requests under https://localhost:18443/repository/pypi-proxy/simple/)
+  journal de closure : registry proxy for pip (cargo): https://127.0.0.1:18443/repository/cargo-proxy/ (requests under https://127.0.0.1:18443/repository/cargo-proxy/)
+  journal de closure : pip: wheels downloaded by the real pip (pip 26.0.1 from ~/.local/share/mise/installs/python/3.13.12/lib/python3.13/site-packages/pip (python 3.13))
+  journal de closure : 536 components fetched through a registry proxy, 0 pip files fetched directly
+  journal de closure : 537 files, 811622167 bytes, 548 components, 0 edges, 0 refused
+Nexus : lecture anonyme coupée, cargo-proxy requireAuthentication True, rôle canari-pip (pypi-proxy, cargo-proxy), utilisateur canari présent
+RP-B : code 0 en 60 s ; roues 330 ; sdists 26 ; refus 0 (aucun)
+  deps/pip égal à nous-roues : True (356 fichiers) ; URL des roues : {'préfixe des fichiers du mandataire': 330}
+  journal du frontal : {'200 cargo-config juste': 1, '200 cargo-crate juste': 180, '200 index juste': 26, '200 roue juste': 330, '200 sdist juste': 26}
+  lancements : {'closure': 1, 'git': 9, 'git-remote-https': 1, 'python3 (lien de closure)': 331} ; tmp-pip restant : False
+  journal de closure : registry proxy for pip (pip): https://localhost:18443/repository/pypi-proxy/simple/ (requests under https://localhost:18443/repository/pypi-proxy/simple/)
+  journal de closure : registry proxy for pip (cargo): https://127.0.0.1:18443/repository/cargo-proxy/ (requests under https://127.0.0.1:18443/repository/cargo-proxy/)
+  journal de closure : proxy credentials of pip: kept, never logged
+  journal de closure : pip: wheels downloaded by the real pip (pip 26.0.1 from ~/.local/share/mise/installs/python/3.13.12/lib/python3.13/site-packages/pip (python 3.13))
+  journal de closure : 536 components fetched through a registry proxy, 0 pip files fetched directly
+  journal de closure : 537 files, 811622167 bytes, 548 components, 0 edges, 0 refused
+time="2026-12-11T01:08:01+01:00" level=warning msg="StopSignal SIGTERM failed to stop container closure-nexus in 10 seconds, resorting to SIGKILL"
+Nexus retiré : conteneur absent, volume absent, mot de passe absent
+RP-C : code 0 en 56 s ; roues 330 ; sdists 26 ; refus 0 (aucun)
+  deps/pip égal à nous-roues : True (356 fichiers) ; URL des roues : {'préfixe des fichiers du mandataire': 330}
+  journal du frontal : {'200 cargo-config juste': 1, '200 cargo-crate juste': 180, '200 index juste': 26, '200 roue juste': 330, '200 sdist juste': 26}
+  lancements : {'closure': 1, 'git': 9, 'git-remote-https': 1, 'python3 (lien de closure)': 331} ; tmp-pip restant : False
+  journal de closure : registry proxy for pip (pip): https://localhost:18443/repository/pypi-proxy/simple/ (requests under https://localhost:18443/repository/pypi-proxy/simple/)
+  journal de closure : registry proxy for pip (cargo): https://127.0.0.1:18443/repository/cargo-proxy/ (requests under https://127.0.0.1:18443/repository/cargo-proxy/)
+  journal de closure : proxy credentials of pip: kept, never logged
+  journal de closure : pip: wheels downloaded by the real pip (pip 26.0.1 from ~/.local/share/mise/installs/python/3.13.12/lib/python3.13/site-packages/pip (python 3.13))
+  journal de closure : 536 components fetched through a registry proxy, 0 pip files fetched directly
+  journal de closure : 537 files, 811622167 bytes, 548 components, 0 edges, 0 refused
+captures anonyme : 1126 fichiers, 666M
+  .meta des roues : {(200, 'application/zip', None): 330}
+captures auth : 1126 fichiers, 666M
+  .meta des roues : {(200, 'application/zip', None): 330}
+canaris dans les captures : 0 fichier(s)
+mot de passe canari dans les journaux de closure et strace : 0 ligne(s)
+fin 2026-12-11T00:09:04Z
+code 0
