@@ -134,7 +134,7 @@ done
 
 echo "== MT-403"
 # bundler par le vrai gem (cadrage-bundler-binaire.md) : 403 sur une gem (gem s'arrête), puis sur une spec quick/ (gem continue :
-# prix validé « 1re seule puis groupes ») ; puis le client de closure sur le porteur pip (deux sdists purs, PP-1) ; puis pnpm
+# prix validé « 1re seule puis groupes ») ; puis le client de closure sur le porteur pip de 15 sdists (après le rejeu 38) ; puis pnpm
 CAPX=$CAPG
 d=$W/interdit; cas "$d" bundler; A=/gems/actionpack-8.1.3.gem
 facade "$d" bundler "$PORT" "--exige-auth $W/exige --interdit $A" "" $(variables_de bundler "$MDP"); r=$?
@@ -143,10 +143,10 @@ d=$W/interdit-spec; cas "$d" bundler; A=/quick/Marshal.4.8/actionpack-8.1.3.gems
 facade "$d" bundler "$PORT" "--exige-auth $W/exige --interdit $A" "" $(variables_de bundler "$MDP"); r=$?
 echo "MT-403q bundler : code $r ; $(journal "$d") ; demandes « juste » après le 403 : $(awk -v a="$A" 'f && / juste$/ {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; gems écrites : $(find "$d/output/deps" -name '*.gem' 2>/dev/null | wc -l) ; $(canaris "$d")"
 CAPX=$CAP
-d=$W/interdit-client; mkdir -p "$d"; source_de pip-porteur "$d/source"; A=/packages/mdurl/0.1.2/mdurl-0.1.2.tar.gz
+d=$W/interdit-client; mkdir -p "$d"; source_de pip-porteur-15 "$d/source"; A=/packages/annotated-types/0.8.0/annotated_types-0.8.0.tar.gz
 lance "$d" "$PORT" "--exige-auth $W/exige --interdit $A" "" "HERMETO_PIP__PROXY_URL=$M/pypi-proxy/simple/" "HERMETO_PIP__PROXY_LOGIN=$LOGIN" \
   "HERMETO_PIP__PROXY_PASSWORD=$MDP" "$W/bin/hermeto" fetch-deps '{"type": "pip", "path": "install"}' --source "$d/source" --output "$d/output"; r=$?
-echo "MT-403 client (porteur pip) : code $r ; $(journal "$d") ; demandes « juste » après le 403 : $(awk -v a="$A" 'f && / juste$/ {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; refus « after … 403 » : $(grep -c "after https://127.0.0.1:$PORT/repository/pypi-proxy$A: 403" "$d/log") ; $(canaris "$d")"
+echo "MT-403 client (porteur pip) : code $r ; $(journal "$d") ; demandes « juste » après le 403 : $(awk -v a="$A" 'f && / juste$/ {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; refus « after … 403 » : $(grep -c "after https://127.0.0.1:$PORT/repository/pypi-proxy$A: 403" "$d/log") ; index servis avant le premier sdist : $(awk '/\/packages\//{exit} /\/simple\//{n++} END {print n+0}' "$d/journal") ; sdists écrits : $(find "$d/output/deps" -name '*.tar.gz' 2>/dev/null | wc -l) ; $(canaris "$d")"
 d=$W/interdit-pnpm; cas "$d" pnpm; A=/typescript/-/typescript-6.0.3.tgz
 facade "$d" pnpm "$PORT" "--exige-auth $W/exige --interdit $A" "" $(variables_de pnpm "$MDP"); r=$?
 echo "MT-403 pnpm : code $r ; $(journal "$d") ; demandes après le 403 : $(awk -v a="$A" 'f {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; lignes qui nomment l'archive et 403 : $(grep -cE 'typescript-6\.0\.3\.tgz.*403|403.*typescript-6\.0\.3\.tgz' "$d/log") ; refus qui accusent les identifiants : $(grep -c 'refused the credentials' "$d/log") ; $(canaris "$d") ; $(raison "$d")"

@@ -53,6 +53,13 @@ source_de() {  # $1 nom, $2 destination (un dépôt git avec « origin » : les 
         > "$2/install/requirements.txt"
       (cd "$2" && git init -q && git add -A && GIT_AUTHOR_DATE=2026-12-01T00:00:00Z GIT_COMMITTER_DATE=2026-12-01T00:00:00Z \
         git -c user.name=banc -c user.email=banc@example.org commit -q -m porteur && git remote add origin https://example.org/porteur.git) ;;
+    pip-porteur-15)  # porteur du témoin MT-403 du client (cadrage-bundler-binaire.md, rejeu 38) : les 15 sdists purs des captures,
+      # plus que les 8 téléchargements lancés à la fois, pour que la garde « denied » ait des demandes à retenir
+      mkdir -p "$2/install"
+      awk '/^(annotated-types==0\.8\.0|email-validator==2\.4\.0|id==1\.6\.1|idna==3\.20|markdown-it-py==4\.3\.0|mdurl==0\.1\.2|platformdirs==4\.14\.8|pygments==2\.21\.0|pyjwt==2\.15\.1|rich==15\.0\.0|securesystemslib==1\.6\.0|sigstore-models==0\.0\.6|typing-extensions==4\.16\.0|typing-inspection==0\.4\.5|urllib3==2\.8\.0) /{f=1} f && /^    # via/{f=0; next} f' \
+        "$F/pip-sigstore/depot/install/requirements.txt" > "$2/install/requirements.txt"
+      (cd "$2" && git init -q && git add -A && GIT_AUTHOR_DATE=2026-12-01T00:00:00Z GIT_COMMITTER_DATE=2026-12-01T00:00:00Z \
+        git -c user.name=banc -c user.email=banc@example.org commit -q -m porteur && git remote add origin https://example.org/porteur.git) ;;
     cargo) cp -r "$F/cargo-fd/depot" "$2" ;;
   esac
 }
