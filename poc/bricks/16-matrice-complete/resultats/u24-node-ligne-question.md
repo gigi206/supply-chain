@@ -43,6 +43,11 @@ La réponse fixe la ligne de N3, et **ne télécharge rien**. N3 prend **v26.15.
 
 « Ligne 26 (Reco.) », verbatim, réponse reçue à 2026-12-11T08:36:04Z (question posée à 2026-12-11T08:29:30Z). N3 portera sur **v26.15.0** ; ses prédictions s'écrivent ensuite, à sec, avec le téléchargement nommé, et le budget « dans la 16 » (proposé au cadrage, non confirmé) est à poser avant son lancement.
 
+## Erratum (11/12, préparation de N3)
+
+- « puis leur présence **dans la liste du chroot** de noble » : aucune liste n'existe, L1 de noble n'est pas fait. Cette présence devient un critère de **L1**.
+- « N3 le lit sans réseau [...] comparées aux paquets des index de noble » : un index ne donne pas les versions de symboles. N3 télécharge donc trois paquets de noble depuis `snapshot.ubuntu.com` ([prédictions de N3](u24-node-n3-predictions.md)). La réponse « Ligne 26 » n'a rien téléchargé.
+
 ## Relectures
 
 - Relecture du conseiller faite **après** le commit `11b15787`, avant la question. Retouches faites ensuite : « non mesuré pour aucune des trois » ; « hors statut et fin de vie » ; toutes les `NEEDED` et leur présence dans le chroot ; exécution dans noble vue en T ou B, repli possible après N3 ; épinglage de v26.15.0 ; note sur le compte `security` de la ligne 26 ; heure de début ; la réponse ne télécharge rien.

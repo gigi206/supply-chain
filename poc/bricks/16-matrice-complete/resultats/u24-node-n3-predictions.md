@@ -1,0 +1,89 @@
+# Brique 16, Ubuntu 24.04 : N3, archive de Node v26.15.0 et bibliothèques de noble (prédictions, à sec)
+
+Écrit le 11/12/2026, à partir de 09:35:04Z (`date -u`), après « Ligne 26 (Reco.) » (réponse à 2026-12-11T08:36:04Z, [question](u24-node-ligne-question.md)). **À sec** : aucune requête, aucun lancement. Le script s'écrit **après** l'accord, puis il est commité, relu par le conseiller, recommité et lancé.
+
+## Objet
+
+Télécharger et vérifier l'archive `node-v26.15.0-linux-x64.tar.xz`, lire son contenu, puis mesurer si le binaire `node` trouve dans noble les bibliothèques et les versions de symboles qu'il exige. Enfin, lancer `build.mjs` et comparer `web/dist` à un témoin.
+
+## Changement annoncé par rapport à la question de la ligne
+
+La question de la ligne disait que N3 lirait les bibliothèques **sans réseau**, contre les index de noble du cache `16/u24`. **C'est insuffisant** : un index donne des versions de paquets (`libc6` 2.39-0ubuntu8.13), pas les versions de symboles fournies (`GLIBC_*`, `GLIBCXX_*`). Écrire une correspondance de mémoire serait une supposition. Aucune copie locale de ces bibliothèques de noble n'existe (recherche dans `~/.cache/supply-chain-poc`, le 11/12). N3 télécharge donc **trois paquets de noble** depuis un **second hôte**, `snapshot.ubuntu.com`, déjà employé par le relevé d'Ubuntu.
+
+La même question citait la présence des bibliothèques « dans la liste du chroot de noble ». **Aucune liste n'existe** : L1 de noble n'est pas fait. Cette présence devient un critère de **L1** (erratum consigné dans [`u24-node-ligne-question.md`](u24-node-ligne-question.md)).
+
+## Requêtes (étape `reseau`)
+
+| # | URL | Taille attendue | Contrôle |
+|---|---|---|---|
+| R1 | `https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz` | 34 798 980 octets | sha256 = la ligne de `SHASUMS256.verifie` (texte vérifié par `gpgv` en N1, cache `16/u24-node/v26.15.0/`) |
+| R2 | `https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb` | 3 265 412 | sha256 et taille de `noble-security/main/Packages` (index vérifié, cache `16/u24`) |
+| R3 | `…/pool/main/g/gcc-14/libstdc++6_14.2.0-4ubuntu2~24.04.1_amd64.deb` | 792 064 | idem |
+| R4 | `…/pool/main/g/gcc-14/libgcc-s1_14.2.0-4ubuntu2~24.04.1_amd64.deb` | 78 392 | idem |
+
+- **Plafond** : 4 requêtes de premier rang, plus au plus une redirection vers **le même hôte** par requête (8 au plus). Hôtes : `nodejs.org` et `snapshot.ubuntu.com`, aucun autre.
+- **Versions** : celles de `noble-security`, puisque le dessin retient les poches « noble + security » (réponse du 10/12, 21:38:22Z). Les sha256 et les tailles se **lisent dans l'index** au lancement, jamais recopiés à la main.
+- **Pourquoi ces trois paquets** : ils sont nommés d'avance, sans dépendre des `NEEDED`, inconnus avant la lecture. **Règle** : si un `NEEDED` de `node` n'est fourni par aucun fichier de ces trois paquets, N3 s'arrête et pose une nouvelle question. Aucun quatrième téléchargement n'est fait dans ce jalon.
+- **Arrêt** : 5xx, 000 ou taille fausse sur une requête : arrêt immédiat, rien n'est extrait. Pas de reprise sans nouvelle question.
+- curl sans `-L`, `curl -q` en premier argument, sans identifiant.
+
+## Étape `lecture` (locale, sans réseau)
+
+1. **Vérification avant toute extraction** :
+   - `gpgv` rejoué en local sur `SHASUMS256.txt.asc` du cache, trousseau de N1, `--homedir` et `--keyring` explicites ;
+   - sha256 de l'archive comparé à la ligne lue dans le texte vérifié ;
+   - **témoin négatif** : une copie de l'archive, un octet changé, dans un sous-dossier du jalon ; sa somme doit différer.
+2. **Contenu** : `tar -tJf` (liste seulement), puis extraction dans un dossier neuf.
+3. **Liaison** : `readelf -h -l -d` de `bin/node` (type, interpréteur, `NEEDED`), puis `readelf -V` (versions requises).
+4. **Bibliothèques de noble** : `dpkg-deb -x` des trois paquets (aucun script de mainteneur ne joue), puis `readelf -V` de chaque bibliothèque fournie (versions définies). Comparaison par ensembles : chaque couple (bibliothèque, version) requis par `node` doit être défini par la bibliothèque de noble du même nom.
+5. **Exécutions**, toutes par **chemin absolu**, hors `PATH` et hors mise, sous `unshare -rn` (espace de noms réseau vide : seule l'interface `lo`, mesuré le 11/12) :
+   - `node --version`, avec les bibliothèques de l'hôte ;
+   - `ld-linux-x86-64.so.2` de noble `--library-path <bibliothèques de noble> --list bin/node` : chemins résolus ;
+   - `node --version` sous le chargeur et les bibliothèques de noble ;
+   - `build.mjs`, trois fois, sur trois extractions neuves de la même source (voir plus bas).
+6. **Témoin de `build.mjs`** : aucun `dist` de trixie n'est archivé. Le témoin est le `dist` produit par le `node` 22.22.0 de l'hôte (mise, `mise.toml` du dépôt), sur la même source. Source : `sample-app_1.0.0.orig.tar.gz` du cache `07d/deb-go-4/lintian/src/`, sha256 `d8f7d793…` (lu le 11/12 ; deux copies identiques). C'est la source du deb 1.0.0-4 de trixie. `web/build.mjs`, `web/src/index.html` et `web/src/README.md` y sont égaux à ceux du dépôt (sha256 comparés le 11/12).
+
+## Prédictions
+
+| # | Prédiction | Confiance |
+|---|---|---|
+| P1 | 4 requêtes en 200, deux hôtes exactement, aucune redirection non suivie | haute |
+| P2 | `gpgv` rejoué : `VALIDSIG` de `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356`, sans autre statut ; archive : 34 798 980 octets, sha256 égal à la ligne vérifiée ; témoin négatif : sommes différentes | haute |
+| P3 | Les trois paquets ont la taille et le sha256 de l'index vérifié de `noble-security` | haute |
+| P4 | L'archive contient `bin/node` et `lib/node_modules/npm`. Pour `corepack`, aucune prédiction | moyenne pour npm |
+| P5 | `bin/node` : ELF 64 bits x86-64, lié dynamiquement, interpréteur `/lib64/ld-linux-x86-64.so.2`. Chaque `NEEDED` est fourni par un des trois paquets | moyenne |
+| P6 | Chaque version requise (`GLIBC_*`, `GLIBCXX_*`, `CXXABI_*`, `GCC_*`) est définie par la bibliothèque de noble correspondante | moyenne |
+| P7 | `--list` sous le chargeur de noble : chaque bibliothèque résolue est dans le dossier des paquets de noble, aucune de l'hôte. `node --version` y répond `v26.15.0` | moyenne |
+| P8 | `node --version` avec les bibliothèques de l'hôte : `v26.15.0` | haute |
+| P9 | Les trois `web/dist` (v26 avec l'hôte, v26 sous noble, 22.22.0 de l'hôte) sont identiques : mêmes fichiers (`index.html`, `marked.umd.js`) et mêmes sha256. Seul `bin/node` sert, ni npm ni corepack | haute |
+| P10 | Aucune écriture hors du dossier du jalon ; journaux sans adresse ni chemin personnel | haute |
+
+## Limites
+
+- Le chargeur et les bibliothèques de noble tournent sur le **noyau de l'hôte**. P7 ne vaut pas exécution **dans le chroot** de noble, qui ne se voit qu'en T ou B.
+- P6 compare des versions de symboles, pas un comportement.
+- Exécuter `node` sous le chargeur de noble lit les bibliothèques par `--library-path`. Si une bibliothèque manquait, le chargeur pourrait la chercher sur l'hôte (`/etc/ld.so.cache`) : c'est ce que `--list` contrôle (P7).
+
+## Effets laissés
+
+- Dossier du jalon `~/.cache/supply-chain-poc/16/u24-node-n3/` : archive (35 Mo), trois paquets (4,1 Mo), extractions et trois copies de la source, **gardé jusqu'à N4**. Des données de tiers (changelogs, notices) y sont : hors git.
+- **Exécutés sur l'hôte**, sans réseau, avec mes droits : le `node` téléchargé (vérifié par signature) et le chargeur `ld-linux-x86-64.so.2` de noble (vérifié par l'index signé).
+- Aucun accès au cluster, aux VM ni à Zot.
+- Journaux dans `resultats/` : `u24-node-n3-reseau.log` et `u24-node-n3-lecture.log`.
+
+## Si une prédiction tombe
+
+| Cas | Suite |
+|---|---|
+| P2 ou P3 en écart | arrêt avant extraction ; rien n'est exécuté ; nouvelle question |
+| P5 : `NEEDED` non fourni | arrêt après la lecture ; nouvelle question (quatrième paquet, autre ligne ou retrait de la cible) |
+| P6 ou P7 en écart | consigné ; nouvelle question avant N4 (ligne 24 ou 22, avec un nouveau téléchargement nommé, ou retrait de la cible) |
+| P9 en écart | consigné ; diff des fichiers lu avant toute suite |
+
+## Temps et règle des 2×
+
+Borne calendaire de la 16, lue dans le chrono : du 2026-12-04T22:00:45Z (première ligne) au 2026-12-11T09:35:04Z, soit **155,6 h**, nuits et pauses comprises. Sur la base de 40 h par pw (convention de la session, [`q-base-options.md`](q-base-options.md), ligne 57) : **3,89 pw**, sous l'estimation de 4 pw et sous le seuil des 2× (8 pw). Le budget « dans la 16 » de Node amont reste proposé, non confirmé.
+
+## Relectures
+
+- Approche relue par le conseiller **avant** l'écriture.
