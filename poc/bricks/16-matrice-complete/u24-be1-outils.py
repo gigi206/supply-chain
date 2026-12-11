@@ -98,8 +98,8 @@ def entrees(chemin):
                 f = t.extractfile(m)
                 assert f is not None
                 c = hashlib.sha256(f.read()).hexdigest()
-            pax = sorted((k, v) for k, v in m.pax_headers.items() if k not in ('path', 'linkpath', 'size', 'mtime'))
-            out[m.name] = (m.type, m.mode, m.uid, m.gid, int(m.mtime), m.size, m.linkname, c, tuple(pax))
+            pax = sorted((k, v) for k, v in m.pax_headers.items() if k not in ('path', 'linkpath', 'size'))
+            out[m.name] = (m.type, m.mode, m.uid, m.gid, m.mtime, m.size, m.linkname, c, tuple(pax))
     return out
 
 

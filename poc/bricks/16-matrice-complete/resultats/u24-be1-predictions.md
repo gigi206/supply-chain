@@ -45,7 +45,7 @@ Le chroot compte 132 paquets (104 517 806 octets, tous sous `pool/main`). Une co
 
 Trois étapes, une par appel, sous `~/.cache/supply-chain-poc/16/u24-be1/` :
 
-- **`simulation`**, sans réseau, avant tout téléchargement : dans une copie neuve de `06/lintian/chroot`, `mmdebstrap --simulate` 1.5.7, même forme que `local`, `--keyring` compris, sur les index de L1 (miroir de `16/u24-l1`, sans `.deb`). Elle éprouve le trousseau et `sqv`, et donne la liste que résout apt 3.0.3. Avec un miroir réduit aux 132 `.deb`, une résolution différente ferait échouer mmdebstrap au lieu de donner une liste différente : la simulation est donc le seul endroit où cet écart se lit. **Si cette liste diffère de `chroot-noble.txt`, on s'arrête là** : c'est déjà une réponse (voir la lecture des issues), et rien n'est téléchargé.
+- **`simulation`**, sans réseau, avant tout téléchargement : dans une copie neuve de `06/lintian/chroot`, `mmdebstrap --simulate` 1.5.7 (`--variant=buildd`, `--keyring`, sans les crochets, comme les simulations de L1), sur les index de L1 (miroir de `16/u24-l1`, sans `.deb`). Elle éprouve le trousseau et `sqv`, et donne la liste que résout apt 3.0.3. Avec un miroir réduit aux 132 `.deb`, une résolution différente ferait échouer mmdebstrap au lieu de donner une liste différente : la simulation est donc le seul endroit où cet écart se lit. **Si cette liste diffère de `chroot-noble.txt`, on s'arrête là** : c'est déjà une réponse (voir la lecture des issues), et rien n'est téléchargé.
 - **`reseau`** : téléchargement des `.deb` manquants de `chroot-noble.txt` depuis `https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/`, seul hôte admis, `curl -q` sans `-L` (une redirection vers le même hôte suivie une fois, comme en L1). Plafond vérifié avant toute requête : 130 fichiers et 100 000 000 octets.
 - **`local`**, sans réseau (`unshare -n`, interfaces : `lo`) :
   1. **Entrées** : les 132 `.deb` revérifiés (sha256 et taille de la liste), puis un miroir `file://` d'un seul arbre (`InRelease`, `Packages.xz` et `by-hash` de L1 pour `noble` et `noble-security`, `main` et `universe`, avec les 132 `.deb` sous `pool/main`).
@@ -62,9 +62,10 @@ Lancement par `unshare --map-auto --map-root-user -n -m -p --fork`, puis `chroot
 |---|---|---|
 | S1 | simulation | Code 0 ; trousseau accepté par `sqv` (aucune ligne `NO_PUBKEY` ni refus de signature) ; aucune requête http(s) ; interfaces : `lo` |
 | S2 | simulation | Liste simulée par 1.5.7 et apt 3.0.3 (lignes `Inst`, noms uniques) égale à `chroot-noble.txt`, 132 paquets. Confiance moyenne |
+| S3 | simulation | Compte hors ligne des `.deb` absents des caches : 122 fichiers, 91 857 784 octets (ce que nomme l'accord). Un autre compte bloque le téléchargement |
 | R1 | reseau | 122 requêtes en 200 depuis `snapshot.ubuntu.com` seul, 91 857 784 octets, `.deb` conformes à la liste (taille et sha256) |
 | E1 | local | 132 `.deb` revérifiés ; trousseau copié : empreintes parmi celles de I6, `F6ECB376…` présent |
-| F1 | local | mmdebstrap 1.4.3 réel en `--mode=root` dans l'espace de noms : code 0, deux fois. **Jamais mesuré sous cette forme dans la 16** (seulement `--simulate`) ; confiance moyenne. Un échec arrête l'étape, sans reprise implicite |
+| F1 | local | mmdebstrap 1.4.3 réel en `--mode=root` dans l'espace de noms : code 0, deux fois. **Jamais mesuré sous cette forme dans la 16** (seulement `--simulate`) ; confiance moyenne. Un échec d'un côté n'arrête pas les autres, mais les mesures L1 à X4 ne se font que si les trois tars existent |
 | F2 | local | mmdebstrap 1.5.7, même forme, vérificateur `sqv` : code 0 ; même réserve |
 | A1 | local | Aucune ligne `Get`, `Hit`, `Ign` ou `Err` en http(s) ; interfaces : `lo` |
 | L1 | local | `dpkg/status` de chaque chroot (paquets `install ok installed`, nom, version, architecture) égal à `chroot-noble.txt`, 132 lignes, les trois fois. C'est le témoin réel qui manquait à L1. Côté 1.5.7, S2 l'aura déjà montré pour la résolution |
@@ -100,7 +101,8 @@ Le dessin dit : « La question des voies ne sera posée qu'après ce banc, et se
 ## Effets et commandes (forme A)
 
 - **Réseau** : `snapshot.ubuntu.com` seul, 122 requêtes au plus (plafond 130), étape `reseau` seulement, une seule fois : **aucune reprise réseau** sans nouvel accord.
-- **Reprises** : si une étape locale (`simulation` ou `local`) échoue par un défaut du script, on corrige, on commite, on fait relire, puis on la relance. Le journal du premier passage est gardé (`-passage1.log`).
+- **Reprises** : si une étape locale (`simulation` ou `local`) échoue par un défaut du script, on corrige, on commite, on fait relire, puis on la relance. Le journal du premier passage est gardé (`-passage1.log`). Pour `local`, la reprise exige d'effacer `16/u24-be1/tars` et `16/u24-be1/miroir`, annoncé avant (`find` sur chemin littéral).
+- **`reseau`** : un seul code autre que 200 arrête les requêtes suivantes. Une reprise demanderait un nouvel accord et une retouche du script (la garde refuse un second passage) : elle ne se fait pas sous cet accord.
 - **Écritures** : `~/.cache/supply-chain-poc/16/u24-be1/` (paquets, miroir, trousseau copié, trois tars, sorties). Taille d'un tar : environ 440 Mo, **extrapolée** du chroot bookworm (439 498 240 octets, `d12-rv-chroot.log` ligne 104), non mesurée) ; journaux `resultats/u24-be1-reseau.log` et `resultats/u24-be1-local.log`.
 - **Rien** dans le cluster, dans Zot ni dans une VM ; aucun sudo, aucune installation sur l'hôte. `06/lintian/chroot` n'est que lu (copié).
 - **Commandes** : `curl -q`, `sha256sum`, `tar`, `dpkg-deb`, `unshare`, `chroot`, `apt-get` et `mmdebstrap` dans les racines, `python3 -I` pour lire les tars et les classer, `find … -delete` sur des chemins littéraux.
@@ -130,4 +132,5 @@ Elle ne couvre ni la question des voies, ni le levier `--skip=output/dev`, ni ri
 ## Relectures
 
 - Le conseiller a relu l'orientation deux fois avant l'écriture (forme du banc, puis pivot sur les en-têtes `./dev`), puis le texte après `a43f0ba0`.
-- Retouches faites ensuite, **non relues** : étape `simulation` et S1, S2 ; `sqv` ; blocs `@taropts` entiers (point 3) ; trousseau (E1) ; présence de la graine le 07/12 ; heure du « Continue » ; taille extrapolée ; reprises et libellé de A.
+- Script relu sur `d61c6304` (avant tout lancement). Retouches faites ensuite, **non relues** : mode 755 des deux racines (la couche n'a pas d'entrée `./`, `mktemp` donne 0700), `arret` sur la copie du trousseau, compte S3 hors ligne, versions de `tar`, d'apt et uid de `_apt` journalisés, compte des avertissements « unsandboxed », premier octet différent des restes, `mtime` exact et en-tête pax `mtime` dans le diff, ligne « bilan : banc complet », textes de S3, F1 et des reprises.
+- Retouches des prédictions faites avant l'accord, **non relues** : étape `simulation` et S1, S2 ; `sqv` ; blocs `@taropts` entiers (point 3) ; trousseau (E1) ; présence de la graine le 07/12 ; heure du « Continue » ; taille extrapolée ; reprises et libellé de A.

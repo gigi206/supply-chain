@@ -85,15 +85,18 @@ nouvelle_racine() { # nom : dossier neuf dans RAC, noté pour l'effacement
 racine_image() { # racine neuve de la couche de l'image
   nouvelle_racine image
   ns tar -xf "$COUCHE" -C "$RAC" --exclude='./dev/*' --exclude='dev/*' || { arret "extraction de la racine de l'image"; return 1; }
-  echo "racine de l'image extraite : ${RAC##*/}, $(ns find "$RAC" -xdev | wc -l) entrées"
+  # La couche n'a pas d'entrée ./ : sans ce chmod, la racine garderait le 0700 de mktemp (apt hors bac à sable, lu en L1)
+  chmod 755 "$RAC"
+  echo "racine de l'image extraite : ${RAC##*/}, $(ns find "$RAC" -xdev | wc -l) entrées, mode $(stat -c %a "$RAC")"
 }
 racine_157() { # copie neuve du chroot lintian, contrôles de version, trousseau copié dedans
   nouvelle_racine 157
   ns cp -a "$LINTIAN/." "$RAC/" || { arret "copie de 06/lintian/chroot"; return 1; }
-  echo "copie de 06/lintian/chroot : ${RAC##*/}, $(ns find "$RAC" -xdev | wc -l) entrées"
+  chmod 755 "$RAC"
+  echo "copie de 06/lintian/chroot : ${RAC##*/}, $(ns find "$RAC" -xdev | wc -l) entrées, mode $(stat -c %a "$RAC")"
   attendu "E0 mmdebstrap de la copie : md5 égal à mmdebstrap.md5sums" "$(md5sum < "$RAC/usr/bin/mmdebstrap" | cut -c1-32)" "$MD5_MM157"
-  ns mkdir -p "$RAC/trousseau-be1"
-  ns cp "$W/trousseau/"*.gpg "$RAC/trousseau-be1/"
+  ns mkdir -p "$RAC/trousseau-be1" && ns cp "$W/trousseau/"*.gpg "$RAC/trousseau-be1/" || { arret "copie du trousseau dans la racine 1.5.7"; return 1; }
+  echo "  trousseau dans la racine 1.5.7 : $(ns find "$RAC/trousseau-be1" -type f | wc -l) fichier(s)"
 }
 trousseau() { # copie de etc/apt/trusted.gpg.d de la couche de l'image dans $W/trousseau, empreintes (E1)
   local d f fp
@@ -152,7 +155,7 @@ etape_simulation() {
   [ "$KO" = 0 ] || { arret "trousseau différent de I6 : rien n'est simulé"; return; }
   echo "## E0 copie du 1.5.7"
   racine_157 || return
-  dans_racine "$W/outils-157.out" 60 "$L1W/miroir" - bash -c 'mmdebstrap --version; apt-get --version | head -n 1; dpkg-query -W -f "\${Package} \${Version}\n" sqv tar dpkg apt'
+  dans_racine "$W/outils-157.out" 60 "$L1W/miroir" - bash -c 'mmdebstrap --version; apt-get --version | head -n 1; dpkg-query -W -f "\${Package} \${Version}\n" sqv tar dpkg apt; echo "_apt : $(getent passwd _apt | cut -d: -f3)"'
   sed 's/^/  | /' "$W/outils-157.out"
   attendu "E0 mmdebstrap" "$(grep -m1 '^mmdebstrap ' "$W/outils-157.out")" "mmdebstrap 1.5.7"
   attendu "E0 sqv" "$(awk '$1 == "sqv" {print $2}' "$W/outils-157.out")" 1.3.0-3+b2
@@ -170,6 +173,10 @@ etape_simulation() {
   comm -3 <(triples_liste) "$W/sim-157-triples.txt" | sed 's/^/  écart : /' | head -n 40
   attendu "S2 liste simulée par 1.5.7 = chroot-noble.txt (différence symétrique)" "$(comm -3 <(triples_liste) "$W/sim-157-triples.txt" | wc -l)" 0
   attendu "S2 paquets simulés" "$(wc -l < "$W/sim-157-triples.txt")" "$(wc -l < "$LISTE")"
+  echo "## compte des .deb à télécharger (hors ligne)"
+  manquants > "$W/manquants-simulation.txt"
+  attendu "S3 .deb absents des caches (fichiers)" "$(wc -l < "$W/manquants-simulation.txt")" 122
+  attendu "S3 .deb absents des caches (octets)" "$(awk '{s += $5} END {print s + 0}' "$W/manquants-simulation.txt")" 91857784
   if [ "$KO" = 0 ]; then echo "bilan : téléchargement admis"; else echo "bilan : téléchargement NON admis"; fi
 }
 
@@ -228,6 +235,7 @@ construire() { # côté nom : mmdebstrap réel dans RAC, tar dans $W/tars/<nom>.
   dans_racine "$W/mm-$nom.out" 1800 "$W/miroir" - env SOURCE_DATE_EPOCH=$SDE mmdebstrap --mode=root --variant=buildd --format=tar \
     "$@" "${CROCHETS[@]}" noble "/tmp/$nom.tar" "${SOURCES[@]}"; CODE=$?
   reseau_vu "$W/mm-$nom.out" "$nom" A1
+  echo "  avertissements « unsandboxed » : $(grep -c 'unsandboxed' "$W/mm-$nom.out")"
   grep -E '^(W:|E:)|bind-mounting|unmounting|points de montage|havemknod|mknod' "$W/mm-$nom.out" | sort | uniq -c | head -n 20 | sed 's/^/  | /'
   if [ "$CODE" = 0 ] && ns test -s "$RAC/tmp/$nom.tar"; then
     ns mv "$RAC/tmp/$nom.tar" "$W/tars/$nom.tar"
@@ -275,13 +283,18 @@ etape_local() {
     racine_image || return
     dans_racine "$W/amorce-$cote.out" 180 "$W/miroir" "$L1W/paquets" apt-get install -y --no-install-recommends "${fichiers[@]}"
     attendu "F1 $cote : code de l'installation de l'amorce" "$(grep -m1 '^code de la commande' "$W/amorce-$cote.out" | sed 's/.*: //')" 0
-    dans_racine "$W/version-$cote.out" 60 "$W/miroir" - mmdebstrap --version
+    # shellcheck disable=SC2016
+    dans_racine "$W/version-$cote.out" 60 "$W/miroir" - bash -c 'mmdebstrap --version; tar --version | head -n 1; dpkg-query -W -f "\${Package} \${Version}\n" tar apt dpkg; echo "_apt : $(getent passwd _apt | cut -d: -f3)"'
+    sed 's/^/  | /' "$W/version-$cote.out"
     attendu "F1 $cote : mmdebstrap" "$(grep -m1 '^mmdebstrap ' "$W/version-$cote.out")" "mmdebstrap 1.4.3"
     construire "$cote"
     attendu "F1 $cote : code de mmdebstrap" "$CODE" 0
   done
-  echo "## côté 1.5.7 : b"
+  echo "## côté 1.5.7 : b (--keyring en plus, seul écart de commande)"
   racine_157 || return
+  # shellcheck disable=SC2016
+  dans_racine "$W/version-b.out" 60 "$W/miroir" - bash -c 'mmdebstrap --version; tar --version | head -n 1; dpkg-query -W -f "\${Package} \${Version}\n" tar apt dpkg sqv; echo "_apt : $(getent passwd _apt | cut -d: -f3)"'
+  sed 's/^/  | /' "$W/version-b.out"
   construire b --keyring=/trousseau-be1
   attendu "F2 b : code de mmdebstrap" "$CODE" 0
   for cote in a1 a2 b; do test -s "$W/tars/$cote.tar" || { arret "tar absent : $cote"; return; }; done
@@ -309,6 +322,7 @@ etape_local() {
   ra=$(outil reste "$W/tars/a1.tar"); rb=$(outil reste "$W/tars/b.tar")
   echo "  reste a1 : $ra ; reste b : $rb"
   attendu "X3 reste sans le préfixe : a1 = b" "$([ "$ra" = "$rb" ] && echo égaux || echo différents)" égaux
+  echo "  premier octet différent des restes : $(cmp <(tail -c +7681 "$W/tars/a1.tar") <(tail -c +7681 "$W/tars/b.tar") 2>&1 | head -n 1 | sed 's/^[^ ]* [^ ]* //')"
   echo "## X4 diff par entrée (a1, b)"
   outil diff "$W/tars/a1.tar" "$W/tars/b.tar" > "$W/diff-a1-b.txt"; sed 's/^/  /' "$W/diff-a1-b.txt"
   attendu "X4 entrées sous usr/ différentes" "$(awk '$1 == "famille" && $2 == "usr" {print $4}' "$W/diff-a1-b.txt")" ""
@@ -316,6 +330,7 @@ etape_local() {
     echo "## témoin en écart : diff par entrée (a1, a2)"
     outil diff "$W/tars/a1.tar" "$W/tars/a2.tar" | sed 's/^/  /'
   fi
+  echo "bilan : banc complet (X1 à X4 atteints)"
 }
 
 effacer() { # racines de l'étape, à toute sortie
