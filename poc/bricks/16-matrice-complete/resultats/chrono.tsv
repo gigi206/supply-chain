@@ -239,3 +239,4 @@
 16 Ubuntu 24.04 : jalon I	2026-12-11T12:05:50Z	fait : reseau 11:59:23Z, lecture 11:59:34Z, publier 12:00:04Z-12:00:06Z, grafana 12:05:21Z (5 lignes) ; I1-I9 tenues ; amont/library/ubuntu@b7521181 (définitif) ; xz absent, 26 versions de noble-updates
 16 Ubuntu 24.04 : question des poches de l amorce et de xz	2026-12-11T12:06:40Z	à sec, après I
 16 Ubuntu 24.04 : poches de l amorce et xz	2026-12-11T12:48:56Z	« noble + security (Reco.) » et « xz-utils amorce (Reco.) » (question 12:09:04Z, réponses 12:48:33Z) ; suite : prédictions de L1
+16 Ubuntu 24.04 : prédictions de L1	2026-12-11T16:22:29Z	à sec après « continue » (16:15:48Z) ; écart : mmdebstrap absent de l image, formes A (téléchargement de l amorce) et B (graine) ; question à poser

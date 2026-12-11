@@ -1,0 +1,108 @@
+# Brique 16, Ubuntu 24.04, jalon L1 : listes de l'amorce, de la racine et du chroot (prédictions, à sec)
+
+Écrit le 11/12/2026 à partir de 16:20:44Z (`date -u`), après le « continue » de 16:15:48Z (journal de la session). Ce « continue » ne vaut que la préparation à sec : **rien n'est lancé ni téléchargé**. Le script sera écrit après l'accord, commité, relu par le conseiller, recommité s'il est retouché, puis lancé.
+
+Réponses appliquées : poches « noble + security » pour la racine et le chroot ([dessin](u24-dessin.md)) et pour l'amorce ; « xz-utils amorce » ([question de l'amorce](u24-amorce-question.md)). Modèle : [L1 de bookworm](d12-l1-predictions.md).
+
+## Écart au dessin : mmdebstrap n'est pas dans l'image
+
+Le dessin (ligne 78) prévoyait L1 « par simulation hors ligne dans la racine de l'image, sur les index du cache ». La question de l'amorce disait aussi « aucun nouveau téléchargement maintenant ». **Les deux supposaient un mmdebstrap que l'image n'a pas.**
+
+Lu en local (cache de I et index du cache `16/u24`, à T = `20261210T000000Z`) :
+
+- **Image** : apt et libapt-pkg6.0t64 2.8.4ubuntu0.1 (le maximum de `noble-security`), dpkg 1.22.6ubuntu6.6, perl-base 5.38.2-3.2ubuntu0.7, gpgv 2.4.4-2ubuntu17.6. **Ni mmdebstrap, ni perl (seul perl-base), ni python3.**
+- **mmdebstrap 1.4.3-6** (`noble/universe`, 121 740 octets) : `Depends: apt (>= 2.3.14), python3 (>= 3.10), perl:any`. Ses `Recommends` ne sont pas pris : la tâche installe l'amorce avec `--no-install-recommends`.
+- **Cache** : aucun `.deb` de mmdebstrap. Les seuls `.deb` de noble sont les quatre bibliothèques de N3 et `distro-info-data` (SA).
+
+La simulation de la racine et du chroot exige mmdebstrap 1.4.3, donc l'amorce installée. D'où deux formes, et une question.
+
+## Les deux formes
+
+| Forme | Contenu | Prix |
+|---|---|---|
+| **A (recommandée)** | L'amorce est simulée hors ligne par l'apt de l'image. **Cette liste seule** est ensuite téléchargée depuis `snapshot.ubuntu.com` à T, puis installée pour de bon, hors ligne, dans la racine extraite de l'image, par la commande même de la tâche. Enfin, mmdebstrap 1.4.3 simule la racine et le chroot | Un téléchargement nommé, plafonné (40 fichiers et 40 000 000 octets au plus). C'est le même apt (2.8.4) et le même mmdebstrap que le passage réel. La satisfiabilité de l'amorce et la présence de `xz` sont **mesurées**, pas seulement simulées. Les `.deb` restent en cache pour BE1 et T |
+| B | Sans réseau. L'amorce est simulée de même. La racine et le chroot sont simulés par le mmdebstrap 1.5.7 et l'apt 3.0.3 de la graine (couche `999a0ae4`, comme en L1 de bookworm) | Ce n'est pas le résolveur du passage réel : les listes de la racine et du chroot restent **provisoires** jusqu'à BE1 et B. L'installation de l'amorce et `xz` ne sont pas mesurés avant le pod d'essai de T |
+
+## Autres lectures faites pour ces prédictions
+
+- **Configuration d'apt de l'image** (couche `245c91b0`) : `ubuntu.sources` pointe vers `archive.ubuntu.com` et `security.ubuntu.com`, en HTTP. Les fichiers `docker-gzip-indexes`, `docker-clean`, `70debconf` et `docker-no-languages` sont présents. `dpkg.cfg.d/excludes` retire les pages de manuel et la documentation : le manuel de mmdebstrap ne sera pas lisible dans l'image.
+- **`/usr` fusionné** : `usrmerge` et `usr-is-merged` sont absents des quatre index (`main` et `universe` de `noble` et `noble-security`). `init-system-helpers` 1.66ubuntu1 n'a pas de `Depends`. Il n'y a donc pas de choix de crochet, contrairement à bookworm. Ce que mmdebstrap 1.4.3 fait de `/usr` pour noble n'est pas lu ; aucun paquet n'en dépend, donc aucune liste.
+- **`--include` de la racine**, versions lues dans l'index et non recopiées de bookworm : `sbuild=0.85.7`, `libsbuild-perl=0.85.7`, `mmdebstrap=1.4.3-6`, `uidmap=1:4.13+dfsg1-4ubuntu3`, `iproute2=6.1.0-1ubuntu6`. Aucune n'a de version dans `noble-security`. Les dépendances directes de `libsbuild-perl` (`libfilesys-df-perl`, `libmime-lite-perl`, `libexception-class-perl`, `libdpkg-perl`, `dpkg-dev`, `gnupg`, `apt-utils`) sont dans `main`. sbuild recommande `autopkgtest`, `debootstrap`, `schroot` et `uidmap` : ce que mmdebstrap 1.4.3 fait des `Recommends` n'est pas lu, la liste le montrera.
+- **Index du miroir** : chaque `InRelease` liste `Packages` et `Packages.xz` pour `main` et `universe`. Le cache a les deux formes.
+
+## Étapes de la forme A
+
+Trois étapes, chacune avec son journal. Aucune ne touche au cluster, à Zot, aux VM, ni à aucune signature. Pas de sudo.
+
+### 1. `amorce` (locale, sans réseau)
+
+1. **Entrées revérifiées par sha256** : couche `245c91b0…` (cache de I) ; `InRelease` de `noble` (`cdb2f31d…`) et de `noble-security` (`b5e9600a…`), égaux aux journaux du relevé ; `Packages` et `Packages.xz` de `main` et `universe`, contre l'`InRelease`.
+2. **Racine extraite** de la couche dans `~/.cache/supply-chain-poc/16/u24-l1/racine`, sous `unshare --map-auto --map-root-user` (propriétaires gardés). Le miroir local est monté en lecture seule sous `/miroir` : `dists/noble` et `dists/noble-security`, avec `main` et `universe`.
+3. **Simulation**, dans `unshare -n -m -p --fork` puis `chroot` :
+   - les sources de l'image sont écartées (`Dir::Etc::SourceList` vers un fichier qui ne nomme que le miroir, `Dir::Etc::SourceParts` vers un dossier vide) ;
+   - les listes vont dans un dossier à part (`Dir::State::Lists`), si bien que la racine garde des listes vides, comme dans la tâche ;
+   - signatures vérifiées par l'apt de l'image avec son trousseau (I6), **sans `trusted=yes`** ;
+   - `apt-get update`, puis `apt-get install -s --no-install-recommends mmdebstrap xz-utils`.
+4. **Lecture** : toutes les lignes `Inst`, **mises à jour comprises**. Une mise à jour s'écrit `Inst nom [ancienne] (nouvelle …)`, forme que l'analyse de `d12-l1.sh` n'a jamais vue. Les lignes `Remv` sont comptées. Toute mise à jour est nommée et rapprochée des 12 plus anciens de I4 ; tout refus lié aux 26 plus récents est consigné.
+5. **Arrêt** si apt refuse : la cause (lignes `E:` et lignes de dépendances d'apt) va au journal, puis une question de repli suit, comme promis dans la question de l'amorce.
+6. **Écriture** : la liste de l'amorce, au format de [`paquets.txt`](../../06-deb-sbuild/builder/paquets.txt) (nom, version, architecture, sha256, taille, chemin), dans le cache et au journal.
+
+### 2. `reseau` (forme A seulement : `snapshot.ubuntu.com`)
+
+- **Plafond vérifié avant la première requête** : 40 fichiers et 40 000 000 octets au plus, d'après les tailles de l'index. Au-delà, arrêt sans aucune requête.
+- Mêmes règles que N3 : `curl -q`, HTTPS seul, sans `-L` ; au plus une redirection par requête, vers le même hôte ; arrêt sur 5xx, `000` ou taille fausse ; aucune reprise sans nouvel accord.
+- sha256 et taille de chaque `.deb` contre l'index vérifié. Hôtes vus relevés, comme en N3 (noms vus, pas connexions prouvées).
+- Les `.deb` sont gardés sous `16/u24-l1/paquets` jusqu'à T. Comme pour N3, aucune trace n'en va à Grafana : c'est un téléchargement depuis l'hôte, hors du cluster et de Zot.
+
+### 3. `local` (sans réseau)
+
+1. **Installation réelle de l'amorce** dans la racine extraite, dans `unshare -n` puis `chroot` : `apt-get install -y --no-install-recommends <fichiers>`, la commande de `construire-builder`, avec les `.deb` montés en lecture seule.
+2. **Témoin** : le `status` de dpkg après l'installation égale celui d'avant, plus la liste simulée (noms et versions, mises à jour comprises). Le `status` n'est pas écrit au journal : il porte des lignes `Maintainer`.
+3. **Contrôles** : `xz --version`, `mmdebstrap --version`, et la présence de `/usr/share/mmdebstrap/hooks/file-mirror-automount`, que la tâche emploie.
+4. **Simulations**, avec les deux sources `deb [check-valid-until=no] file:///miroir noble main universe` et `… noble-security main universe`, dans cet ordre :
+   - **racine** : `mmdebstrap --simulate --mode=root --variant=minbase --include=<les cinq ci-dessus> --debug noble <cible vide>` ;
+   - **chroot** : la même commande, en `--variant=buildd` et sans `--include`.
+5. **Écriture** des trois listes sous `ubuntu2404/` (`amorce-noble.txt`, `racine-noble.txt`, `chroot-noble.txt`), si A4, L1, L3, L4 et L6 tiennent.
+6. **Nettoyage** : la racine extraite est effacée par `unshare --map-auto --map-root-user find <chemin littéral> -delete`. Les `.deb` restent.
+
+## Prédictions
+
+| N° | Prédiction | Mesure |
+|---|---|---|
+| A1 | Les entrées ont les sha256 attendus : 1 couche, 2 `InRelease`, 8 index | sha256 recalculés |
+| A2 | L'apt de l'image accepte les deux `InRelease` avec son trousseau | code 0 ; aucune ligne `NO_PUBKEY` ni `not signed` |
+| A3 | Aucun accès réseau dans `amorce` et `local` : l'espace de noms n'a que `lo` | interfaces vues ; lignes `Get`, `Hit`, `Ign` ou `Err` en http(s) : 0 |
+| A4 | **L'amorce est satisfiable** avec `noble` et `noble-security` | simulation : code 0, 0 ligne `Remv` |
+| A5 | Aucune mise à jour parmi les 12 plus anciens, aucun des 26 plus récents touché (confiance moyenne) | lignes `Inst` avec `[ancienne]` : 0 |
+| A6 | L'amorce contient `mmdebstrap` 1.4.3-6, `xz-utils` 5.6.1+really5.4.5-1ubuntu0.4, `perl` et `python3` ; **seul mmdebstrap vient de `universe`** | présence ; chemins sous `pool/universe` |
+| A7 | L'amorce compte entre 15 et 35 paquets (**extrapolation** depuis les 20 de bookworm, plus `xz-utils`) ; non bloquant | compte |
+| R1 | Le plafond tient ; chaque requête rend 200 ; sha256 et tailles égaux à l'index ; seul `snapshot.ubuntu.com` est vu | journal de `reseau` |
+| L1 | L'installation réelle de l'amorce se termine avec le code 0, sous espace de noms utilisateur | code |
+| L2 | Le témoin tient : `status` d'après = `status` d'avant + liste simulée ; `xz` et mmdebstrap 1.4.3 présents, et le crochet `file-mirror-automount` aussi | différence : 0 ; versions ; présence |
+| L3 | La simulation de la racine se termine avec le code 0 ; elle contient les cinq paquets de `--include` aux versions lues ; **seul mmdebstrap vient de `universe`** | code ; présence ; chemins |
+| L4 | La simulation du chroot se termine avec le code 0 ; elle contient `build-essential` et `dpkg-dev` 1.22.6ubuntu6.6 ; **aucun paquet de `universe`** | code ; présence ; chemins |
+| L5 | **Critère de N3** : le chroot retient `libc6` 2.39-0ubuntu8.13, ainsi que `libstdc++6`, `libgcc-s1` et `libatomic1` 14.2.0-4ubuntu2~24.04.1 ; leurs sha256 d'index égalent ceux des `.deb` de N3 (`e6fe66bf…`, `a51f8de7…`, `aa7fadbe…`, `fe49cbbc…`) | versions ; sha256 |
+| L6 | Chaque paquet des trois listes est dans l'index de `noble` ou de `noble-security`, à la version simulée | rapprochement : 0 manquant |
+| L7 | Le chroot compte entre 110 et 160 paquets (**extrapolation** depuis 122 pour trixie et 141 pour bookworm) ; la racine est comptée sans borne, faute de précédent comparable lu ; non bloquant | compte |
+| L8 | Rien n'est écrit hors de `16/u24-l1`, des journaux et des trois listes ; la racine extraite est effacée à la fin | `find` avant et après |
+
+**Si L5 échoue**, P6 et P7 de N3 ne valent plus : arrêt avant T, et question. **Si `universe` apporte d'autres paquets que mmdebstrap** (A6, L3, L4), ils exigent un verdict au doc 04 avant T, puisque le verdict de noble exclut `universe` : arrêt avant T, et question.
+
+Sous la forme B, A1 à A7 restent identiques. R1, L1 et L2 disparaissent. L3 à L7 sont mesurées avec la graine et restent provisoires.
+
+## Commandes et effets
+
+- **Commandes** : `python3 -I`, `sha256sum`, `tar`, `unshare`, `chroot`, l'`apt-get` de l'image, le mmdebstrap de l'amorce installée, `curl -q` (étape `reseau` seulement), `find -delete`. Aucun `kubectl`, aucun ssh, aucune écriture ni lecture dans Zot, aucune signature, pas de sudo.
+- **Hôte externe** (forme A) : `snapshot.ubuntu.com`, et lui seul.
+- **Effets laissés** : `16/u24-l1/paquets` (les `.deb` de l'amorce, données de tiers, hors git), les journaux `resultats/u24-l1-amorce.log`, `-reseau.log` et `-local.log` (chemins personnels remplacés par `~`), et les trois listes sous `ubuntu2404/`.
+
+## Limites
+
+- **Aucun chroot noble réel ne sert de témoin**, contrairement à trixie en L1 de bookworm. Les contrôles qui font foi restent BE1, puis B (liste égale au `dpkg/status` du chroot bâti).
+- L'installation de l'amorce se fait sous espace de noms utilisateur, et non en root dans une VM Kata. Un écart de `postinst` y reste possible ; le pod d'essai de T le verra.
+- La simulation n'exécute aucun crochet. Les crochets de la tâche (`useradd`, `subuid`, `hostname`) n'installent aucun paquet.
+- `xz` dans la VM de rejeu reste à voir en RV.
+
+## Budget
+
+L'estimation de la 16 (4 pw, 160 h) est dépassée par le calendrier depuis 14:00:45Z le 11/12 : la borne calendaire valait 162,3 h à 16:20:44Z, depuis 2026-12-04T22:00:45Z. Le seuil des 2× (320 h) n'est pas atteint.
