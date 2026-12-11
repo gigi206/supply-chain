@@ -363,3 +363,26 @@ la suite, les prédictions viennent d'abord, puis le banc.
 
 - **Bilan 3 sur 3 égaux.** `yarn_classic_e2e` : 54 fichiers, `closure.json` égal, `bom.json` égal hors ajouts (dépendances,
   portée, licences).
+
+### `yarn1_closure.sh` seul (2026-12-11T18:33:12Z à 18:33:25Z, binaire `471f7835`, journal `resultats/yarn1-closure-1.txt`)
+
+| Cas | Prédiction (`07945095`) | Mesure | Verdict |
+|---|---|---|---|
+| YC1 | code 0, 54 fichiers, 0 refus, 1 `git`, 52 `npm`, 1 `npm-url`, ligne « by corepack » | identique (69 arêtes : nom de l'archive camelcase, correction `7615dbf1`) | conforme |
+| YC2 | façade code 0, mêmes `deps` ; `generate-env`, `inject-files` code 0 ; construction code 0, 51 paquets | identique | conforme |
+| YC3 | refus de l'ancêtre | code 2, « …/piege/package.json declares workspaces … Refuser l'ancêtre … » | conforme |
+| YC4 | refus de la sonde | code 2, « corepack gave version "Network access disabled …", 1.22.22 expected » | conforme |
+| YC5 | refus « ansi-align-3.0.1.tgz … sha512 digest mismatch » | code 2, refus « ansi-align-3.0.1.tgz (…): **sha1** digest mismatch » | refus conforme, libellé non tenu : `digest.Verify` contrôle le sha1 du verrou avant le sha512 |
+| YC6 | « unexpected file 'intrus-1.0.0.tgz' » | identique | conforme |
+| YC7 | « fecha.git-… differs from closure's archive of the commit » | identique | conforme |
+| YC8 | « yarn changed the yarn.lock of its copy » | identique | conforme |
+| fin | 0 `/tmp/.yarn*`, 0 `.tmp-yarn1` | identique | conforme |
+
+Dans les cas refusés, la sortie garde l'archive git de `launch` (1 fichier) : c'est le fichier orphelin déjà nommé.
+
+### Prédictions : `pieces_e.sh` et `local_dev.py` seuls (relevé `date -u` : 2026-12-11T18:33:45Z), binaire `471f7835`
+
+- `pieces_e.sh` (partie yarn 1, avec `COREPACK_HOME` des outils) : « yarn_classic_e2e installé (51 paquets) » et « yarn 1
+  témoin : refus : Integrity check failed », comme au rejeu 38. Les autres lignes (pip, Bundler, cargo) sont inchangées.
+- `local_dev.py` : les lignes yarn1 (`p`, `lib`, `r`) sont inchangées (l. 589-591 du rejeu 38). Ce banc lit les entrées par
+  `closure read`.

@@ -1,0 +1,13 @@
+début 2026-12-11T18:33:12Z ; closure 471f783583d4a145
+yc1 : code 0 ; 54 files, 979019 bytes, 59 components, 69 edges, 0 refused ; deps :  1 git; 52 npm; 1 npm-url; ; refus : 
+   ligne de yarn : yarn 1: ., yarn 1.22.22 by corepack, 53 archives for yarn
+YC2 fetch-deps : code 0 ; deps :  1 git; 52 npm; 1 npm-url;
+YC2 generate-env code 0, inject-files code 0, construction code 0 ; node_modules 51 ; 
+yc3 : code 2 ; 1 files, 440320 bytes, 59 components, 70 edges, 54 refused ; deps :  1 git; ; refus : yarn 1: <W>/piege/package.json declares workspaces: yarn would take <W>/piege as the root of the project (decision « Refuser l'ancêtre »); place the output outside it
+yc4 : code 2 ; 1 files, 440320 bytes, 59 components, 70 edges, 54 refused ; deps :  1 git; ; refus : yarn 1: corepack gave version "Network access disabled by the environment; can't reach https://registry.yarnpkg.com/yarn/-/yarn-1.22.22.tgz", 1.22.22 expected (is yarn 1.22.22 in COREPACK_HOME, by the task outils:yarn1?): Network 
+yc5 : code 2 ; 1 files, 440320 bytes, 59 components, 70 edges, 54 refused ; deps :  1 git; ; refus : yarn 1: ansi-align-3.0.1.tgz (https://registry.yarnpkg.com/ansi-align/-/ansi-align-3.0.1.tgz): sha1 digest mismatch: expected 0cdf12e111ace773a86e9a1f…, got ea5fed8b519554ef6dcd51c1…
+yc6 : code 2 ; 1 files, 440320 bytes, 59 components, 70 edges, 54 refused ; deps :  1 git; ; refus : yarn 1: unexpected file 'intrus-1.0.0.tgz' in yarn's mirror
+yc7 : code 2 ; 1 files, 440320 bytes, 59 components, 70 edges, 54 refused ; deps :  1 git; ; refus : yarn 1: fecha.git-2aa169dea2746dca03187abbfcceecf9002f9dd4 in yarn's mirror differs from closure's archive of the commit
+yc8 : code 2 ; 1 files, 440320 bytes, 59 components, 70 edges, 54 refused ; deps :  1 git; ; refus : yarn 1: yarn changed the yarn.lock of its copy
+/tmp/.yarn* plus récents que le début : 0 ; .tmp-yarn1 restants : 0
+fin 2026-12-11T18:33:25Z
