@@ -457,7 +457,7 @@ refuser ce que la façade n'applique pas ». Binaire `954d30c1…`, celui de l'e
 `~/.local/share/mise/installs/python/3.13.12/bin/python3`, pip 26.0.1.
 
 - Journal : [resultats/rejeu-final-37.log](resultats/rejeu-final-37.log). Le code 0 vient de la notification de fin de la
-  tâche ; la commande de lancement ne l'a pas écrit au journal, comme au rejeu 36.
+  tâche ; la commande de lancement ne l'a pas écrit au journal, contrairement au rejeu 36.
 - Sortie entière des témoins pip : [resultats/pip-temoins-37.txt](resultats/pip-temoins-37.txt).
 - Comparaison ligne à ligne au rejeu 36, dates, heures, durées et chemins temporaires neutralisés : 65 lignes du rejeu 36 et
   35 du rejeu 37 diffèrent, en 21 blocs, toutes classées ci-dessous.
@@ -488,15 +488,16 @@ La sortie pip du rejeu 37 est aussi égale, heures et durées neutralisées, à 
   identifiants, canaris 0) :
   - MT-403 bundler : 12 → 85 demandes « 200 », 7 → 0 demandes après le 403, 73 → 0 refus « after … 403 ». L'archive
     interdite (`actionpack-8.1.3.gem`) est arrivée la dernière au mandataire, en 86e demande : aucune autre archive ne
-    restait à refuser. Le refus de l'archive elle-même nomme l'adresse et 403 (`log`, ligne 3) ; le compteur du banc ne
-    compte que les refus qui suivent. C'est le bout de la plage déjà vue (7 au rejeu 35, 12 au rejeu 36). L'outil ne
-    change rien à l'ordre de bundler : seule la lecture de l'entrée a changé, avant tout téléchargement ;
+    restait à refuser, et **le témoin a joué à vide** au rejeu 37 (la garde n'a rien eu à arrêter). Le refus de l'archive
+    elle-même nomme l'adresse et 403 (`log`, ligne 3). Ce n'est pas la plage vue aux rejeux 35 et 36 (8e et 13e) : la
+    position est mesurée par le contrôle ci-dessous, qui la rattache à l'ordre d'arrivée, avec les deux binaires ;
   - MT-403 pnpm : 105 → 222 demandes « 200 », 4 → 3 demandes après le 403 ; 523 lignes qui nomment l'archive et 403,
     comme avant ;
   - MT-sans pnpm 3 → 2 demandes « sans », MT-faux pnpm 2 → 3 demandes « fausse » ;
   - X5 pnpm-altere : 501 → 517 demandes servies.
-- **yarn, E1 par le vrai registre** : connexions au port 443, 46 → 56, pour 50 résolutions DNS (46 au rejeu 36 ; 50 et 52
-  aux rejeux 33 et 34). Mêmes noms, aucune adresse hors de `registry.yarnpkg.com`. Variation du réseau, cause N.
+- **yarn, E1 par le vrai registre** : connexions au port 443, 46 → 56 (50, 52 et 73 aux rejeux 33, 34 et 35), pour 50
+  résolutions DNS (46 aux rejeux 35 et 36, 50 aux rejeux 33 et 34). Mêmes noms, aucune adresse hors de
+  `registry.yarnpkg.com`. Variation du réseau, cause N.
 - **Image `node:24`** : présente au départ, tirée au rejeu 36 ; les 39 lignes du tirage manquent donc.
 - **Oracle Hermeto sur `generic`**, écarts connus (cadrage-cargo-binaire.md, l. 648-649) :
   - `meme-contenu` : 2 → 1 sortie distincte sur 4 passages, l'adresse gardée par Hermeto change (cadrage-c13.md, l. 17) ;
@@ -508,6 +509,35 @@ La sortie pip du rejeu 37 est aussi égale, heures et durées neutralisées, à 
   processus de node change de longueur). Codes, comptes et verdicts inchangés.
 - **Comme aux rejeux précédents** : sources de banc recréées (commits `9160f17` → `6d828aa` et `9215143` → `53272c9`,
   `vcs_url` de c2) ; nom temporaire de Hermeto npm hors ; horodatages de la façade.
+
+### Contrôle de MT-403 bundler et PH7 (2026-12-11T11:18:49Z → 11:20:12Z, `banc/mt403_bundler.sh` sur `1e49206c`)
+
+Prédictions : cadrage-pip-binaire.md, « Contrôle de MT-403 bundler et PH7 » (`ee831138`). Journal :
+[resultats/mt403-bundler-1.txt](resultats/mt403-bundler-1.txt). 20 passages par binaire.
+
+| Binaire | Position du 403 (position × passages) | Passages où la garde joue |
+|---|---|---|
+| `c669dd19…` (rejeu 36) | 1×1, 2×2, 3×3, 4×4, 5×2, 6×5, 7×1, 8×1, **86×1** | 19 sur 20 (6 ou 7 demandes après le 403, 71 à 78 refus « after … 403 ») |
+| `954d30c1…` (rejeu 37) | 3×3, 4×2, 5×3, 6×5, 7×3, 8×1, **86×3** | 17 sur 20 (6 ou 7 demandes après le 403, 71 à 77 refus « after … 403 ») |
+
+| N° | Verdict |
+|---|---|
+| MB1 | **tenue** : 40 passages en code 5, un seul 403, 0 refus qui accuse les identifiants, 0 fichier de canari |
+| MB2 | **tenue** : la position varie pour chaque binaire |
+| MB3 | **tenue** : la garde joue à 19 passages sur 20 avec l'ancien binaire et 17 sur 20 avec le neuf |
+| MB4 | **tenue** : la position 86 (403 en dernier) apparaît avec les deux binaires, 1 et 3 fois ; les autres positions vont de 1 à 8 pour l'un, de 3 à 8 pour l'autre |
+
+- La répartition a deux modes : le 403 arrive parmi les 8 premières demandes (les 8 tâches lancées à la fois), ou le
+  dernier. Le second mode existe avec le binaire d'avant la décision : le rejeu 37 est tombé dessus, ce n'est pas un effet
+  du changement. Cause du second mode : non relevée (N) ; elle tient à l'arrivée des demandes, pas à la lecture de l'entrée.
+- 1 sur 20 contre 3 sur 20 : pas de conclusion sur une différence de fréquence, sur 20 passages.
+- Le témoin MT-403 bundler de `mandataires_temoins.sh` peut donc jouer à vide, quel que soit le binaire. C'est un prix du
+  banc, nommé ici ; le banc n'est pas changé.
+
+PH7 (`banc/pip_filtre_hermeto.py` lancé seul, 2026-12-11T11:18:56Z, [resultats/pip-filtre-ph7.txt](resultats/pip-filtre-ph7.txt)) :
+`PipBinaryFilters(arch=":all:", os=":all:", py_impl=":all:")` retient les 330 roues, politique `PREFER_BINARY` pour les 26
+projets, comme PH1. **Tenue** : chez Hermeto, le filtre que la façade admet équivaut à `allow_binary: true`. PH1 à PH6 du
+même passage sont égales à celles du rejeu 37.
 
 ### Ce que le rejeu 37 établit
 

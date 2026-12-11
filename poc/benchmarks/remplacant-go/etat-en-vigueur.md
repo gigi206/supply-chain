@@ -400,10 +400,14 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
     comme chez Hermeto ;
   - demande où certains paquets pip veulent des roues et d'autres non : code 8 (closure prend les roues pour toute la
     demande) ;
-  - bundler lit `allow_binary` de la même façon et refuse toute demande binaire (code 8), comme avant, `allow_binary: "true"`
-    compris ; une forme invalide d'`allow_binary` y donne désormais le code 4 ;
+  - bundler lit `allow_binary` de la même façon et refuse toute demande binaire (code 8), comme avant. Deux changements
+    neufs : `allow_binary: "true"` (chaîne), lu faux avant (`wheels()`, `55c64d32~3`) et donc accepté sans gemme binaire,
+    est désormais refusé (code 8) ; une forme invalide d'`allow_binary` donne le code 4 ;
   - les refus arrivent avant tout téléchargement (journal du mandataire vide) ;
   - écarts 1 et 2 levés par refus, pas par le filtre de Hermeto. Prix : `binary: {}`, accepté par Hermeto (74 roues), est
     refusé ; écrire les trois `:all:` ou `allow_binary: true`. L'écart SBOM reste nommé ;
   - rejeu 37 : prédictions tenues, écarts au rejeu 36 classés (ordre d'arrivée, réseau de yarn, aléas connus de l'oracle) ;
+    MT-403 bundler y a joué à vide (403 en dernier) ; contrôle de 20 passages par binaire : ce mode existe aussi avec le
+    binaire d'avant la décision (1 et 3 fois sur 20), la garde joue aux autres passages ; PH7 : chez Hermeto, le filtre des
+    trois `:all:` retient les 330 roues, comme `allow_binary: true` ;
   - choix de session, en attente de validation : demande mêlée refusée, bundler lu de même.

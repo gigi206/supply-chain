@@ -1,0 +1,8 @@
+330 roues, 26 projets
+PH1 : roues retenues par le filtre 330 ; politique par projet {'PREFER_BINARY': 26}
+PH2 : roues retenues par le filtre 74 ; politique par projet {'PREFER_BINARY': 26}
+PH3 : roues retenues par le filtre 1 (rfc8785-0.1.4-py3-none-any.whl) ; politique par projet {'NO_BINARY': 25, 'ONLY_BINARY': 1}
+PH4 : acceptée ; allow_binary False ; binary arch :all:, os :all:, py_impl :all:, abi :all:, packages :all: ; avis ["WARNING The 'allow_binary' field is deprecated and will be removed in the next major ver"]
+PH5 : refusée : binary.x extra_forbidden ; avis aucun
+PH6 : vrai True, 1, 1.0, 'true', 'True', 'TRUE', '1', 'yes', 'on', 't', 'y', 'Yes', 'ON', 'T' ; faux False, 0, 0.0, 'false', '0', 'no', 'off', 'f', 'n', 'No', 'OFF', 'F' ; refusé 2, None, '', 'x', ' true'
+PH7 : roues retenues par le filtre 330 ; politique par projet {'PREFER_BINARY': 26}
