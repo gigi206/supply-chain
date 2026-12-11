@@ -432,7 +432,9 @@ touche ni l'outil ni les bancs.
   l. 141) : elle compte donc toutes les gems de l'invocation, et **ne distingue plus** la gem du 403.
 - Le fond est inchangé : 11 réponses 200 et 1 403, 0 demande après le 403, 4 gems écrites, code 5.
 - La prédiction aurait dû le voir : le libellé change pour toute invocation de plus d'une gem qui échoue. **Reste nommé** :
-  mesure du banc à revoir (par exemple compter « refused pkg:gem/actionpack@ »), ce qui demande le rejeu de ce banc seul.
+  mesure du banc à revoir, puis rejeu de ce banc seul (voir « Témoin MT-403 bundler » plus bas). La mesure du rejeu 38 ne
+  distinguait pas mieux le 403 : chaque refus cite sa propre gem, donc la ligne d'actionpack comptait 1 quelle que soit la gem
+  du 403.
 
 ### Écarts face au rejeu 38, hors yarn 1 et libellé de gem
 
@@ -446,7 +448,9 @@ Chaque ligne différente du journal (dates, durées, heures et dossiers temporai
   texte tronqué des refus de pnpm et de yarn ;
 - **aléas connus de l'oracle** : « 2 sorties distinctes sur 4 passages » sur le seul cas `meme-contenu`, contre `doublon-url`
   et `meme-contenu` au rejeu 38 (déjà vu aux rejeux 30 à 38) ;
-- **valeurs propres à chaque rejeu** : commits des sources générées, nom de dossier temporaire de Hermeto ;
+- **valeurs propres à chaque rejeu** : commits des sources générées (aussi dans les `vcs_url` des composants et annotations,
+  l. 1079-1084), nom de dossier temporaire de Hermeto ; ordre des quatre passages de l'oracle sur `doublon-url` (3 et 1
+  contre 1 et 3) ;
 - `connexions par port` : 52 connexions 443 (46 à 73 aux rejeux 30 à 38).
 
 ### Ce que le rejeu 39 établit
@@ -455,3 +459,35 @@ Chaque ligne différente du journal (dates, durées, heures et dossiers temporai
   blocages et les contrôles après yarn montrés par leurs témoins (YC3 à YC8).
 - Aucune autre partie de l'outil ne change de résultat ; seul le libellé de gem change, comme voulu, avec une mesure du banc
   MT-403 bundler devenue aveugle (reste nommé ci-dessus).
+
+Lecture : le journal du rejeu porte deux familles de noms proches. « YC0 » et « YC1 » en majuscules, avec « zips », sont les
+canaris de yarn 2+ (`yarn_registre.sh`, YC1 en code 1 comme au rejeu 38). « yc1 » à « yc8 » en minuscules, et « YC2 », sont ceux
+de `yarn1_closure.sh`.
+
+Diff 38/39 relu **en entier** (127 lignes, relevé `date -u` : 2026-12-11T19:52:02Z) : au-delà de la ligne 880 du journal, seuls
+changent les commits des sources générées. « 68 documents sans faute sur 68 » et « 90 valides sur 90 » sont inchangés.
+
+## Témoin MT-403 bundler : mesure corrigée (relevé `date -u` : 2026-12-11T19:52:02Z)
+
+### Lecture du témoin du rejeu 39 (dossier `mandataires/interdit` du rejeu, gardé)
+
+- Journal du mandataire : 12 lignes ; la 12e est `403 /repository/rubygems-proxy/gems/actionpack-8.1.3.gem juste`, juste
+  après la spec d'actionpack.
+- Journal de la façade : 79 refus `refused pkg:gem/…`, tous du même libellé d'invocation, suivis chacun du message de `gem`
+  « bad response Forbidden 403 (Gem::RemoteFetcher::FetchError) » et de sa pile. `gem` **ne cite pas** l'adresse ni le
+  fichier du 403 : seul le journal du mandataire nomme la gem refusée.
+
+### Prédiction, avant le changement du banc
+
+Changement prévu de `mandataires_temoins.sh` (l. 141), seule ligne touchée : « refus qui nomment actionpack » est remplacé par
+trois comptes, dont un qui change si le 403 tombe ailleurs :
+- « 403 servi sur » : chemins des réponses 403 au journal du mandataire ;
+- « refus » : lignes `refused pkg:gem/` du journal de la façade ;
+- « lignes Forbidden 403 » : lignes qui portent `Forbidden 403`.
+
+Rejeu de `mandataires_temoins.sh` seul, sur le binaire du rejeu 39 (`471f7835`, `bin-hermeto` de son dossier) :
+- MT-403 bundler : code 5 ; 11 réponses `200/juste` et 1 `403/juste` ; 0 demande après le 403 ; 403 servi sur
+  `/repository/rubygems-proxy/gems/actionpack-8.1.3.gem` ; 79 refus ; 79 lignes `Forbidden 403` ; 4 gems écrites
+  (4 + 79 = 83, les gems `ruby` du verrou) ; 0 canari ;
+- autres lignes : égales au rejeu 39, à leurs aléas connus près (comptes du vrai pnpm, MT-403 du client par l'ordre
+  d'arrivée, texte tronqué des refus de pnpm et de yarn) ; 0 canari.
