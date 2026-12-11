@@ -641,6 +641,7 @@ identifiants, aucun autre lancement ne les porte. Face au vrai Nexus 3.94.0 de b
 `200 application/zip`, avec ou sans identifiants, et la sortie est égale à la référence. Prix nommés : redirections suivies
 par pip (identifiants portés vers un autre port du même hôte, pas vers un autre hôte) ; mandataire pip donné par une adresse
 IP refusé pour les roues ; une invocation de pip par roue ; `SSL_CERT_FILE` ajouté aux racines du système, comme Hermeto ;
-l'image de prefetch doit porter Python et pip 26 (Q7, ouverte).
+l'image de prefetch doit porter Python et pip 26 (Q7, ouverte). La façade passe par le même code, mais aucun banc ne l'a
+lancée avec des roues.
 
 Chapitre à valider par le propriétaire. Statut inchangé : **Proposé**.
