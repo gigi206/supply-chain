@@ -389,3 +389,21 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - comptes de la garde : PW10 a refusé 3 roues après l'échec (la variation nommée était « 2 ou 1 ») ; en PW4b, la roue
     nommée change selon la tâche qui prend la garde la première ;
   - filtres et formes d'entrée : à décider par le propriétaire ; toute correction change l'outil et demande un rejeu complet.
+- **Additif du 2026-12-11 : la façade refuse ce qu'elle n'applique pas** (décision « Refuser (Reco.) », relevé
+  2026-12-11T09:59:55Z ; outil `7c01e4ee` ; rejeu 37 sur `55c64d32`, code 0 ; [verdicts-pip-binaire.md](verdicts-pip-binaire.md),
+  « Rejeu 37 ») :
+  - `allow_binary` lu comme le modèle d'entrée de Hermeto (booléen pydantic souple : `"true"`, `"yes"`, `1`… vrais ;
+    `"false"`, `"no"`, `0`… faux ; autre chose, code 4) ;
+  - `binary` admis seulement avec `arch`, `os` et `py_impl` à `:all:` (et `abi`, `packages` absents ou à `:all:`,
+    `py_version` et `platform` nuls), équivalent alors à `allow_binary: true` ; tout autre filtre, code 8 ; une forme
+    invalide (clé inconnue, chaîne vide, type faux), code 4, contrôlée avant le filtre ; `binary` prime sur `allow_binary`,
+    comme chez Hermeto ;
+  - demande où certains paquets pip veulent des roues et d'autres non : code 8 (closure prend les roues pour toute la
+    demande) ;
+  - bundler lit `allow_binary` de la même façon et refuse toute demande binaire (code 8), comme avant, `allow_binary: "true"`
+    compris ; une forme invalide d'`allow_binary` y donne désormais le code 4 ;
+  - les refus arrivent avant tout téléchargement (journal du mandataire vide) ;
+  - écarts 1 et 2 levés par refus, pas par le filtre de Hermeto. Prix : `binary: {}`, accepté par Hermeto (74 roues), est
+    refusé ; écrire les trois `:all:` ou `allow_binary: true`. L'écart SBOM reste nommé ;
+  - rejeu 37 : prédictions tenues, écarts au rejeu 36 classés (ordre d'arrivée, réseau de yarn, aléas connus de l'oracle) ;
+  - choix de session, en attente de validation : demande mêlée refusée, bundler lu de même.

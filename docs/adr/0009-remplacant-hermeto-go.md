@@ -646,3 +646,12 @@ lancée avec des roues.
 
 Chapitre validé par le propriétaire (« Je valide », relevé 2026-12-11T09:31:31Z), choix de session compris. Statut
 inchangé : **Proposé**.
+
+Après la validation, la façade a été mesurée avec des roues (« Façade (Reco.) ») : `allow_binary: true` donne la même
+fermeture que `closure fetch --wheels`, mais le filtre `binary` était ignoré pour pip et deux formes d'entrée étaient lues
+autrement que par Hermeto (écarts antérieurs au chapitre). Décision **« Refuser (Reco.) »** (relevé 2026-12-11T09:59:55Z) : la
+façade lit `allow_binary` comme Hermeto, admet `binary` seulement avec les trois `:all:`, refuse tout autre filtre (code 8),
+toute forme invalide (code 4) et une demande où seuls certains paquets pip veulent des roues (code 8), avant tout
+téléchargement. Prix nommé : `binary: {}`, accepté par Hermeto, est refusé. Rejeu 37 (`55c64d32`, code 0) : prédictions
+tenues ([verdicts-pip-binaire.md](../../poc/benchmarks/remplacant-go/verdicts-pip-binaire.md), « Rejeu 37 »). En attente de
+validation. Statut inchangé : **Proposé**.
