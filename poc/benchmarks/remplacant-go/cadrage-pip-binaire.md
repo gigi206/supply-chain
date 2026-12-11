@@ -995,3 +995,31 @@ Rejeu 37 (`rejeu_final.sh` complet, binaire neuf), par rapport aux références 
 - le reste du rejeu : égal au rejeu 36 par la même comparaison neutralisée qu'entre les rejeux 35 et 36 ; les comptes déjà
   nommés comme liés à l'ordre d'arrivée (MT-403, MT-sans, X5 pnpm-altere) ne sont pas prédits ;
 - les témoins de la façade sans roues (`konflux_*`, `mandataires_temoins.sh`) ne changent pas.
+
+## Contrôle de MT-403 bundler et PH7, après le rejeu 37 (relevé `date -u` : 2026-12-11T11:17:43Z), avant le script
+
+Au rejeu 37, l'archive interdite (`actionpack-8.1.3.gem`) est arrivée la dernière au mandataire (86e demande sur 86) : la garde
+des identifiants n'a pas joué (0 demande après le 403). Aux rejeux 35 et 36, elle arrivait parmi les premières (8e et 13e). La
+lecture du code donne une cause hors de l'outil (la décision ne change que la lecture de l'entrée, avant tout téléchargement),
+mais rien ne l'a mesurée.
+
+Dispositif : `banc/mt403_bundler.sh`, sur les dossiers des rejeux 36 (binaire `c669dd19…`) et 37 (`954d30c1…`). Pour chaque
+binaire, 20 passages du cas MT-403 bundler seul, comme `mandataires_temoins.sh` (source copiée du cas, mandataire de banc en mode
+copie sur les captures, `--exige-auth` et `--interdit /downloads/actionpack-8.1.3.gem`, `unshare -rn`, identifiants canaris). Par
+passage : code, nombre de demandes, position du 403, demandes après le 403, refus « after … 403 », refus qui accusent les
+identifiants.
+
+Prédictions :
+
+| N° | Prédiction |
+|---|---|
+| MB1 | chaque passage, les deux binaires : code 5, un seul 403, 0 refus qui accuse les identifiants |
+| MB2 | la position du 403 varie d'un passage à l'autre, pour chaque binaire |
+| MB3 | pour chaque binaire, au moins un passage où la garde joue (au moins une demande après le 403 et au moins un refus « after … 403 ») |
+| MB4 | aucun des deux binaires n'a le 403 en dernier à tous ses passages ; les plages de positions se recouvrent (pas de test statistique : 20 passages) |
+
+Si MB3 ou MB4 tombe pour le seul binaire neuf, l'ordre vient de l'outil, et il faut le comprendre avant toute validation.
+
+PH7 (ajouté à `banc/pip_filtre_hermeto.py`, banc lancé seul sur les 330 roues) : le filtre de Hermeto
+`PipBinaryFilters(arch=":all:", os=":all:", py_impl=":all:")`, celui que la façade admet, retient les 330 roues, avec la
+politique `PREFER_BINARY` pour les 26 projets, comme PH1 (`with_allow_binary_behavior()`).
