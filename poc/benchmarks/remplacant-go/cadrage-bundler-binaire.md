@@ -333,3 +333,9 @@ version avant ; `gem fetch` exige l'index complet, les specs `quick/` et les gem
   relu en entier à chaque invocation.
 - **Charge sur rubygems.org** : le Nexus garde ce qu'il a reçu ; rubygems.org ne voit qu'une demande par fichier et par
   index, plus les revalidations du Nexus (N).
+
+**Additif avant le script** : le frontal en relais ne transmet au Nexus que `Host`, `User-Agent`, `Accept` et
+`Authorization` (`banc/mandataire_banc.py`:160-166). Une demande conditionnelle de `gem` (`If-Modified-Since`) y devient
+donc une demande entière, et le journal ne note que le code et le chemin. NX-3 se mesure ainsi : **nombre de demandes
+d'index par invocation**. Partagé : 3 demandes pour la première invocation, puis 0 ou 3 par invocation (N, c'est ce qui est
+mesuré). Neuf : 3 par invocation. Chaque invocation est bornée à 900 s (`timeout`, hors de strace).
