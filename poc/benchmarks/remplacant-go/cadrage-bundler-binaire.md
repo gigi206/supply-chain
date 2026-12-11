@@ -683,3 +683,27 @@ rejeu 38, rejeu 38 complet.
   l'oracle.
 - **Restent** : les bancs (captures avec index pour les cas bundler, témoins réécrits pour `gem`, témoins du client à
   déplacer, témoin de redirection absolue prédit en code 0), les prédictions du rejeu 38, puis le rejeu 38 complet.
+
+## Corrections après relecture du code (`744364a3`), et prédictions de l'essai de la façade (relevé `date -u` : 2026-12-11T14:20:47Z)
+
+**Corrections** :
+- **Source sous mandataire** : elle ne dépend plus du `Target` du téléchargeur. Derrière `--cache`, `network.WithCache` le
+  cachait, et `gem` aurait joint `rubygems.org` en direct malgré le mandataire. Sous `GemProxy`, une entrée
+  `rubygems.org` a pour source le préfixe du mandataire, jamais `rubygems.org` (`gemSource`, test `TestGemSource`).
+- **Échappement** : rubygems déséchappe les identifiants par `CGI.unescape` (`rubygems/uri_formatter.rb`), qui lit « + »
+  comme une espace, alors que Go laisse « + » tel quel dans l'URL. closure échappe donc tout octet non réservé.
+- **Refus** : chaque entrée refusée nomme sa gem, puisque l'URL masquée ne le fait plus.
+- **Client** : `f.gem` est retiré (plus atteint) ; `--cache` non lu pour bundler, noté au journal ; README.
+
+**Essai de la façade** (`banc/gem_facade_essai.sh`, propshaft, `unshare -rn`, mandataire de banc en copie sur
+`captures-gem`, variables `HERMETO_BUNDLER__PROXY_*`) :
+- **FE-base** (sans identifiants, le mandataire n'exige rien) : code 0 ; **83** gems (la façade saute les 3 de plateforme) ;
+  une invocation : 1 index, 83 specs, 83 gems. Haute confiance.
+- **FE-juste** (identifiants justes, exigés) : code 0 ; deux invocations (première gem seule, puis 82) : 2 index, 83 specs,
+  83 gems, toutes « juste » ; `deps/` égal à FE-base ; aucun canari écrit. Confiance moyenne.
+- **FE-faux** : 1 seule demande, 401 « fausse » ; code non nul ; 82 refus « not run with the proxy credentials » ; aucun
+  canari dans la sortie ni le journal de la façade. Confiance moyenne.
+- **FE-plus** (mot de passe `canari+mdp&91bd`, exigé tel quel) : comme FE-juste. Confiance moyenne : c'est la mesure de
+  l'échappement de « + ».
+- **FE-sans** (mandataire exigeant, aucun identifiant) : une invocation de 83 gems ; 83 demandes d'index « sans », toutes
+  401 (une par gem, `--no-suggestions`) ; code non nul. Confiance moyenne.
