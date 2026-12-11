@@ -306,3 +306,29 @@ Y18 reproduit la conception et son additif ([cadrage-yarn1-binaire.md](cadrage-y
 | Y18 | code 0, 54 fichiers, archive git et verrou inchangés, node seul | identique ; une seule exécution, node | conforme : la conception tient de bout en bout |
 | Y18t | échec, git manque | code 1, « Couldn't find the binary git » ; une tentative d'exécution de git en échec ; 54 fichiers (53 téléchargés plus l'archive mal nommée) | conforme : échec fermé, et le contrôle du miroir refuserait aussi l'entrée git absente sous son nom |
 | `/tmp/.yarn*` | 0 | 0 | conforme |
+
+## Contrôles avant le rejeu 39 (relevé `date -u` : 2026-12-11T18:30:31Z)
+
+### Écart de procédure, nommé
+
+Les commits `db0b17c4`, `3e3c82eb`, `3bd556c4`, `13641a36` et `07945095` portent ensemble les prédictions et le banc qu'elles
+visent. Les prédictions précèdent bien chaque lancement, mais la règle les veut commitées **avant** le changement du banc. Pour
+la suite, les prédictions viennent d'abord, puis le banc.
+
+### Entrée à sha1 seul sans complément (`yarn_classic_e2e`, binaire `1255aa66`)
+
+- `closure fetch` sans `--supplement` : code 2 ; yarn **a tourné** (« 53 archives for yarn »), puis le contrôle du miroir a
+  refusé l'archive camelcase (sha1 seul), et avec elle tout le paquet (54 refus, 1 fichier écrit, l'archive git).
+- Avant ce chapitre, seule cette entrée était refusée par le client de closure, et les 53 autres étaient écrites.
+- La conception veut « tout refus avant tout lancement de yarn ». Test `6dd3549d`, puis correction dans `one()` : une entrée
+  pour yarn sans empreinte forte après le complément est refusée dans `launch` (« no strong digest verified (['sha1']) »).
+  Binaire `5e1c29c6cc7a0c3a`, `go test` vert. Essai : code 2 ; yarn **n'a pas tourné** ; toutes les entrées du paquet sont
+  refusées (« another entry of the yarn.lock is refused, yarn did not run »).
+- **Prix nouveau, à valider** : un `yarn install` ne se fait pas à moitié. Une entrée refusée fait donc refuser tout le paquet
+  yarn 1, alors qu'avant seule l'entrée l'était. C'est la même règle que pour npm, pnpm et yarn 2+.
+
+### Prédiction : `diff_fermetures` sur les trois scénarios yarn 1 du corpus, sans complément (binaire `5e1c29c6`)
+
+- `yarn_classic_e2e` : **différent** de l'oracle. L'oracle écrit 53 fichiers et refuse camelcase. closure refuse tout le
+  paquet, avec le seul fichier git écrit par `launch`.
+- `yarn_classic_corepack_ignored` et `yarn_classic_lifecycle_scripts` (verrous vides) : égaux.
