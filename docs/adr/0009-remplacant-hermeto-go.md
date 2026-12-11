@@ -652,6 +652,10 @@ fermeture que `closure fetch --wheels`, mais le filtre `binary` était ignoré p
 autrement que par Hermeto (écarts antérieurs au chapitre). Décision **« Refuser (Reco.) »** (relevé 2026-12-11T09:59:55Z) : la
 façade lit `allow_binary` comme Hermeto, admet `binary` seulement avec les trois `:all:`, refuse tout autre filtre (code 8),
 toute forme invalide (code 4) et une demande où seuls certains paquets pip veulent des roues (code 8), avant tout
-téléchargement. Prix nommé : `binary: {}`, accepté par Hermeto, est refusé. Rejeu 37 (`55c64d32`, code 0) : prédictions
-tenues ([verdicts-pip-binaire.md](../../poc/benchmarks/remplacant-go/verdicts-pip-binaire.md), « Rejeu 37 »). En attente de
+téléchargement. bundler lit `allow_binary` de même : `allow_binary: "true"`, accepté avant sans gemme binaire, est refusé
+(code 8), et une forme invalide donne le code 4. Prix nommé : `binary: {}`, forme courante de Hermeto (74 roues), est
+refusé ; la façade admet les trois `:all:` (même filtre que `allow_binary: true` chez Hermeto, PH7) ou `allow_binary`, que
+Hermeto 0.64.0 déclare déprécié. Rejeu 37 (`55c64d32`, code 0) : prédictions tenues ; le témoin MT-403 bundler y a joué à
+vide, et un contrôle de 20 passages par binaire montre ce mode avec le binaire d'avant la décision aussi
+([verdicts-pip-binaire.md](../../poc/benchmarks/remplacant-go/verdicts-pip-binaire.md), « Rejeu 37 »). En attente de
 validation. Statut inchangé : **Proposé**.

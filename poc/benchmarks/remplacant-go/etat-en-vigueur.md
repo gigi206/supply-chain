@@ -402,10 +402,13 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
     demande) ;
   - bundler lit `allow_binary` de la même façon et refuse toute demande binaire (code 8), comme avant. Deux changements
     neufs : `allow_binary: "true"` (chaîne), lu faux avant (`wheels()`, `55c64d32~3`) et donc accepté sans gemme binaire,
-    est désormais refusé (code 8) ; une forme invalide d'`allow_binary` donne le code 4 ;
+    est désormais refusé (code 8) ; une forme invalide d'`allow_binary` donne le code 4 (tests `TestParseInputWheels`,
+    `hermeto_test.go`:694-698, verts au rejeu 37 ; pas de passage de la façade) ;
   - les refus arrivent avant tout téléchargement (journal du mandataire vide) ;
   - écarts 1 et 2 levés par refus, pas par le filtre de Hermeto. Prix : `binary: {}`, accepté par Hermeto (74 roues), est
-    refusé ; écrire les trois `:all:` ou `allow_binary: true`. L'écart SBOM reste nommé ;
+    refusé ; écrire les trois `:all:` ou `allow_binary: true`. Or Hermeto 0.64.0 déclare `allow_binary` déprécié (PH4 :
+    « The 'allow_binary' field is deprecated and will be removed in the next major ver… ») : la façade refuse la forme
+    courante par défaut de Hermeto et admet son champ déprécié, ou les trois `:all:`. L'écart SBOM reste nommé ;
   - rejeu 37 : prédictions tenues, écarts au rejeu 36 classés (ordre d'arrivée, réseau de yarn, aléas connus de l'oracle) ;
     MT-403 bundler y a joué à vide (403 en dernier) ; contrôle de 20 passages par binaire : ce mode existe aussi avec le
     binaire d'avant la décision (1 et 3 fois sur 20), la garde joue aux autres passages ; PH7 : chez Hermeto, le filtre des

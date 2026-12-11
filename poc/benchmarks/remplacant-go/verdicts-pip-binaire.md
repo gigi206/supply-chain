@@ -529,10 +529,11 @@ Prédictions : cadrage-pip-binaire.md, « Contrôle de MT-403 bundler et PH7 » 
 
 - La répartition a deux modes : le 403 arrive parmi les 8 premières demandes (les 8 tâches lancées à la fois), ou le
   dernier. Le second mode existe avec le binaire d'avant la décision : le rejeu 37 est tombé dessus, ce n'est pas un effet
-  du changement. Cause du second mode : non relevée (N) ; elle tient à l'arrivée des demandes, pas à la lecture de l'entrée.
+  du changement. Cause du second mode : N ; son lieu (mandataire de banc ou client de l'outil) n'est pas établi. La mesure
+  établit seulement qu'il ne dépend pas de la décision.
 - 1 sur 20 contre 3 sur 20 : pas de conclusion sur une différence de fréquence, sur 20 passages.
-- Le témoin MT-403 bundler de `mandataires_temoins.sh` peut donc jouer à vide, quel que soit le binaire. C'est un prix du
-  banc, nommé ici ; le banc n'est pas changé.
+- Le témoin MT-403 bundler de `mandataires_temoins.sh` peut donc jouer à vide, quel que soit le binaire. C'est nommé ici ;
+  le banc n'est pas changé.
 
 PH7 (`banc/pip_filtre_hermeto.py` lancé seul, 2026-12-11T11:18:56Z, [resultats/pip-filtre-ph7.txt](resultats/pip-filtre-ph7.txt)) :
 `PipBinaryFilters(arch=":all:", os=":all:", py_impl=":all:")` retient les 330 roues, politique `PREFER_BINARY` pour les 26
