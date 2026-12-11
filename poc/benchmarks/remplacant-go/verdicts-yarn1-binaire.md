@@ -386,3 +386,18 @@ Dans les cas refusés, la sortie garde l'archive git de `launch` (1 fichier) : c
   témoin : refus : Integrity check failed », comme au rejeu 38. Les autres lignes (pip, Bundler, cargo) sont inchangées.
 - `local_dev.py` : les lignes yarn1 (`p`, `lib`, `r`) sont inchangées (l. 589-591 du rejeu 38). Ce banc lit les entrées par
   `closure read`.
+
+### `pieces_e.sh` et `local_dev.py` seuls (2026-12-11T18:34:06Z à 18:35:04Z, binaire `471f7835`, journal `resultats/yarn1-pieces-e-1.txt`)
+
+- `pieces_e.sh`, partie yarn 1 : « yarn 1 : yarn_classic_e2e installé (51 paquets) » et « yarn 1 témoin : refus : Integrity
+  check failed ». **Conforme.**
+  - Ligne en plus : « yarn 1: ., yarn 1.22.22 by corepack, 53 archives for yarn », que closure écrit dans son journal.
+  - Les parties pip, Bundler et cargo **échouent seules** : elles lisent le dossier `f/` des fermetures, que le rejeu produit
+    plus tôt. Elles ne se mesurent que dans le rejeu complet.
+- `local_dev.py` : les trois lignes yarn1 sont identiques au rejeu 38. **Conforme.**
+
+### Prédiction ajoutée au rejeu 39 (avant son lancement)
+
+- La section `pieces-e` porte en plus la ligne « yarn 1: ., yarn 1.22.22 by corepack, 53 archives for yarn ».
+- `yarn1-closure` : comme le banc seul, YC5 compris (« sha1 digest mismatch »).
+- Binaire : celui que le rejeu construit de HEAD.
