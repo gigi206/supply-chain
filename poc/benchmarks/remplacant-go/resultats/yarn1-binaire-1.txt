@@ -1,0 +1,38 @@
+début 2026-12-11T17:13:39Z ; closure ced9cf466f1bbdc7
+Y0 : code 0 ; version 1.22.22 ; fichiers hors du HOME neuf : 0
+Y1 : code 0 ; canari yarn-path absent ; yarn install v1.22.22
+T1 : code 0 ; canari yarn-path écrit
+Y2 : code 0 ; exécutions 2 :  1 ~/.local/share/mise/installs/node/22.22.0/bin/corepack; 1 ~/.local/share/mise/installs/node/22.22.0/bin/node;
+T2 : code 1 ; error Command failed with exit code 1. ; exécutions 3 :  1 /bin/sh; 1 ~/.local/share/mise/installs/node/22.22.0/bin/corepack; 1 ~/.local/share/mise/installs/node/22.22.0/bin/node;
+Y3 : code 0 ; registry yarn : https://registry.yarnpkg.com
+Y3 : canaris dans « config list » : 
+T3 : code 0 ; registry yarn : https://canari-yarnrc-projet.invalid/
+T3 : canaris dans « config list » : canari-npmrc-projet canari-yarnrc-projet 
+Y4 : canaris dans « config list » : canari-npm-config canari-yarn-registry 
+Y5 corepack yarn@1.22.22 : code 0 ; 1.22.22
+Y5 cale yarn : code 1 ; Network access disabled by the environment; can't reach npm repository https://registry.npmjs.org
+Y5 témoin hors corepack : code 0 ; 
+Y6 : codes 0 et 0 ; fichiers du miroir 54 ; yarn.lock inchangé
+   git https://github.com/taylorhakes/fecha.git#2aa169dea274 : archive fecha.git-2aa169dea2746dca03187abbfcceecf9002f9dd4 égale au clone (27 fichiers)
+   registre : 52 sur 52 contrôlés
+   url : 1 sur 1 contrôlés
+   git : 1 sur 1 contrôlés
+   fichiers du miroir sans entrée : 0 []
+Y12 : premier lancement
+   noms : . .. ... ..... .....n. ...0...F ...5 ...C.A.3. ...Z0m... ..QjG.. ..V.W ..y.. .3.j..m......... 3.k.i 87.o....b...Td. codeload.github.com github.com registry.yarnpkg.com
+   connexions par port : {'0': 168, '443': 12, 'boucle:53': 11}
+   adresses hors de registry.yarnpkg.com github.com codeload.github.com : aucune
+   AF_UNIX : {'/var/run/nscd/socket': 10}
+   exécutions 18 :  1 ~/.local/share/mise/installs/node/22.22.0/bin/corepack; 5 ~/.local/share/mise/installs/node/22.22.0/bin/git; 1 ~/.local/share/mise/installs/node/22.22.0/bin/node; 5 /usr/bin/git; 4 /usr/lib/git-core/git; 2 /usr/lib/git-core/git-remote-https;
+Y12 : second lancement
+   noms : (aucun)
+   connexions par port : {}
+   adresses hors de registry.yarnpkg.com : aucune
+   AF_UNIX : aucune
+Y9 : code 1 ; fichiers du miroir 0 ; miroir de Y6 DIFFÉRENT
+Y7 : code 1 ; 
+Y8 : code 1 ; yarn.lock does not match package.json: react@npm:react@18.3.1
+Y10 : code 1 ; error Error: getaddrinfo ENOTFOUND registry.yarnpkg.com ; archives du cache 0
+Y11 : code 0 ; canari yarn-path absent ; 
+T11 : code 0 ; canari yarn-path écrit
+fin 2026-12-11T17:14:03Z

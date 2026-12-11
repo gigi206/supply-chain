@@ -1,0 +1,51 @@
+# yarn 1 par le vrai yarn : verdicts des mesures
+
+Prédictions : [cadrage-yarn1-binaire.md](cadrage-yarn1-binaire.md), sections 4 et suivantes, commitées avant chaque lancement.
+
+## Passage 1 (2026-12-11T17:13:39Z à 17:14:03Z, `banc/yarn1_binaire.sh` sur `db0b17c4`, closure `ced9cf466f1bbdc7`, journal `resultats/yarn1-binaire-1.txt`)
+
+| Mesure | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| Y0 | `1.22.22`, rien hors du `HOME` neuf | code 0, `1.22.22`, 0 fichier hors du `HOME` dans le dossier du banc | conforme (`/tmp` non regardé : voir Y11) |
+| Y1 | code 0, canari `yarn-path` absent | code 0, absent | conforme |
+| T1 | canari écrit | écrit | conforme : le blocage est réel |
+| Y2 | code 0, aucun `sh` | code 0 ; exécutions : corepack et node seulement | conforme |
+| T2 | code non nul, `sh` lancé | code 1, « Command failed with exit code 1 », un `/bin/sh` | conforme |
+| Y3 | `https://registry.yarnpkg.com`, aucun canari | identique | conforme |
+| T3 | un canari `.yarnrc` du projet ; canaris `.yarnrc` et `.npmrc` | `canari-yarnrc-projet` ; `config list` montre `canari-yarnrc-projet` et `canari-npmrc-projet` | conforme pour le projet. Ceux du parent et du `HOME` n'y paraissent pas : la priorité du projet les masque, et ce banc ne dit pas s'ils sont lus |
+| Y4 | les deux canaris d'environnement lus | `canari-npm-config` et `canari-yarn-registry` | conforme : l'environnement vidé est nécessaire |
+| Y5 explicite | `1.22.22` | code 0, `1.22.22` malgré `packageManager: yarn@3.6.2` | conforme |
+| Y5 cale | `1.22.22` du cache (N) | code 1 : « Network access disabled by the environment; can't reach npm repository » | **non tenue** : la cale cherche une version sur le registre. closure lancera donc `corepack yarn@1.22.22` |
+| Y5 témoin | erreur de `packageManager`, code 1 | code 0, `1.22.22` | **non tenue, faute du banc** : `--version` sort avant le contrôle (l. 88892). À refaire avec `install` |
+| Y6 | codes 0 et 0 ; 54 fichiers ; 52/52, 1/1, 1/1 ; rien en trop ; verrou inchangé | identique ; l'archive git `fecha.git-2aa169de…` est égale au clone, soit 27 fichiers | conforme. La preuve git (égalité au clone) tient sur ce cas |
+| Y12 | noms `registry.yarnpkg.com`, `github.com`, `codeload.github.com` ; node et git seulement ; second lancement sans nom | ces trois noms et aucune adresse hors d'eux, 12 connexions sur le port 443 ; node, corepack et git (`git-remote-https` compris) ; second lancement : aucun nom, aucune connexion | conforme. La liste des noms porte aussi des restes binaires de l'analyseur (`yarn_hotes.py`), qui ne sont pas des hôtes |
+| Y9 | miroir égal à Y6 (N) | code 1 : `ENOENT … y9.miroir/ansi-align-3.0.1.tgz`, miroir vide | **non tenue** : un seul lancement avec le miroir échoue. Les deux lancements de Hermeto sont nécessaires |
+| Y7 | code non nul, « Integrity check failed for "@colors/colors" » | code 1, mais « Tarball is not in network and can not be located in cache » pour `boxen-5.1.2.tgz` | **non tenue, faute du banc** : les archives locales du scénario sont des liens relatifs vers `yarn_classic_e2e`, et `cp -r` les a copiées sans les suivre |
+| Y8 | refus de la lecture | code 1, « yarn.lock does not match package.json: react@npm:react@18.3.1 » | conforme, sans réseau |
+| Y10 | code non nul, 0 archive | code 1, `getaddrinfo ENOTFOUND registry.yarnpkg.com`, 0 archive | conforme |
+| Y11 | aucun canari ; hypothèse : le parent devient racine d'espaces de travail | code 0, canari absent ; « No lockfile found » ; `node_modules` écrit **dans le parent**, avec `.yarn-integrity` et un lien vers la copie ; cache écrit dans `/tmp/.yarn-cache-0` | canari : conforme. **Hypothèse confirmée** : un `package.json` parent qui déclare `workspaces` détourne l'installation hors de la copie |
+| T11 | canari écrit | écrit | conforme |
+
+### Ce que le passage 1 établit
+
+- **Blocages de yarn tenus, avec témoins** : `yarn-path` (projet et parent), scripts du cycle de vie et `.yarnrc` ou `.npmrc`
+  du projet sous `--no-default-rc`. L'environnement de l'appelant est lu (Y4), donc closure doit le vider.
+- **corepack** : la version doit être donnée explicitement (`corepack yarn@1.22.22`). La cale demande le réseau.
+- **Deux lancements**, comme Hermeto (Y9). Le second lancement ne joint aucun hôte (Y12).
+- **Contrôle après yarn** (Y6) :
+  - les 52 sha512 et le sha1 de l'URL sont égaux au verrou ;
+  - l'archive git est égale au clone fait par le vrai git ;
+  - aucun fichier n'est en trop.
+- **Parent à espaces de travail (Y11)** : yarn 1 cherche la racine des espaces de travail en remontant les dossiers. Un parent
+  piégé lui fait écrire hors de la copie, sans canari exécuté. C'est un point à porter dans la conception (porte ou
+  emplacement de la copie), à mesurer.
+- **Cache par défaut hors du `HOME`** : sans `--cache-folder`, yarn 1 a écrit `/tmp/.yarn-cache-0`. Ce dossier était vide
+  (0 fichier), créé par ce banc à 17:13:40Z, et il a été effacé. closure donnera toujours `--cache-folder`.
+
+### Corrections du banc pour le passage 2, et prédictions (avant le lancement)
+
+- `copie` suit les liens (`cp -rL`). Prédiction Y7 : code non nul, « Integrity check failed for "@colors/colors" ».
+- Témoin Y5 hors corepack : `install` au lieu de `--version`. Prédiction : erreur de `packageManager` (l. 88896), code 1.
+- Chaque `install` reçoit `--cache-folder` dans son propre dossier. Un contrôle final compte les `/tmp/.yarn*` plus récents
+  que le début du banc. Prédiction : 0.
+- Les autres mesures sont inchangées. Prédiction : mêmes verdicts qu'au passage 1, Y9 et la cale Y5 compris.
