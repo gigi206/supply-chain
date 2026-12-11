@@ -435,3 +435,25 @@ Elle remplace la section 2 du cadrage, d'après les mesures et les trois décisi
 9. **Contrôle après yarn sans témoin de bout en bout** : yarn refuse lui-même une archive altérée avant ce contrôle (Y7). Un
    témoin de banc passera par `CLOSURE_COREPACK`, vers une enveloppe qui lance le vrai corepack puis altère le miroir. Il est
    prévu au banc du chapitre.
+
+## Code et essai (2026-12-11, binaire `1255aa6604729c5b`, `go test ./...` vert)
+
+Code : `fermeture/internal/closure/yarn1.go`, branché dans `one()` (`closure.go`) et `Fetch` (`fetch.go`). Le champ `Yarn1` de
+`common.Entry` est posé par le lecteur. `gemFailLabel` remplace le libellé de `gem.go`:438. Il n'y a pas de test de `Fetch` de
+bout en bout pour yarn 1 (`testYarn1Runner` est prévu, non employé) : les bancs le couvrent.
+
+Essai à la main (relevés `date -u` : 18:23:10Z à 18:23:11Z et suivants), `closure fetch` sur `yarn_classic_e2e`, node 22.22.0 et
+`COREPACK_HOME` des outils, complément de l'URL camelcase :
+
+| Cas | Mesure |
+|---|---|
+| vrai réseau | code 0 ; « yarn 1: ., yarn 1.22.22 by corepack, 53 archives for yarn » ; 54 fichiers (52 `npm`, 1 `npm-url`, 1 `git`), 59 composants, 70 arêtes, 0 refus ; `.tmp-yarn1` effacé ; aucun `/tmp/.yarn*` |
+| sortie sous un `package.json` à `workspaces` (`["autre/*"]`) | code 2 ; paquet refusé : « … declares workspaces: yarn would take … as the root of the project (decision « Refuser l'ancêtre »); place the output outside it » |
+| `COREPACK_HOME` vide | code 2 ; paquet refusé : « yarn 1: corepack gave version "Network access disabled by the environment; can't reach https://registry.yarnpkg.com/yarn/-/yarn-1.22.22.tgz", 1.22.22 expected … » |
+
+**Reste nommé** : en échec, corepack laisse un dossier temporaire vide dans le `COREPACK_HOME` donné
+(`v1/corepack-<pid>-<hasard>`).
+
+**Reste nommé** : un même paquet présent dans un `package-lock` (entrée `Flat`) et dans un `yarn.lock` v1 de la même requête,
+à la même adresse, fusionné en une entrée, ferait refuser le paquet yarn 1 (l'entrée lancée n'est pas `IsYarn1ByYarn`). Les
+adresses diffèrent dans le cas courant (`registry.npmjs.org` contre `registry.yarnpkg.com`). N.

@@ -244,6 +244,14 @@ func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
 		}
 		return []common.Entry{e}, nil
 	}
+	if IsYarn1ByYarn(e) {
+		// yarn.lock v1: the real yarn downloads (yarn1.go); here the rules above, unchanged, and the reviewed list of closure's
+		// client, which no longer downloads them
+		if err := f.Net.Check(common.Val(e.URL)); err != nil {
+			return nil, err
+		}
+		return []common.Entry{e}, nil
+	}
 	if IsCargoByCargo(e) {
 		// Cargo.lock of a cargo package: the real cargo downloads (cargo.go); here only the rules above, unchanged
 		return []common.Entry{e}, nil

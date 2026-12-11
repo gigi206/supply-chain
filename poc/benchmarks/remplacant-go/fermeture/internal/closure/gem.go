@@ -435,7 +435,7 @@ func (f *Closure) gemRun(link, d string, its []gemItem, login, password string) 
 			return nil, runErr
 		}
 		s := hideGemOutput(strings.NewReplacer(d, "<tmp>").Replace(strings.TrimSpace(string(o))), login, password)
-		runErr = common.Refuse("gem fetch failed for %s (%v): %s", its[0].File, runErr, tail(s, 1500))
+		runErr = common.Refuse("gem fetch failed for %s (%v): %s", gemFailLabel(its), runErr, tail(s, 1500))
 	}
 	es, err := os.ReadDir(cwd)
 	if err != nil {
@@ -482,4 +482,22 @@ func hasProp(e common.Entry, p string) bool {
 		}
 	}
 	return false
+}
+
+// gemFailLabel names the gems of a failed invocation (the first five, then their count): gem does not say which one failed, so
+// the refusal names them all, not the first one only (« Laisser nommé », bundler, corrected at the change of the tool of the
+// chapter yarn 1).
+func gemFailLabel(its []gemItem) string {
+	if len(its) == 1 {
+		return its[0].File
+	}
+	var fs []string
+	for i := 0; i < len(its) && i < 5; i++ {
+		fs = append(fs, its[i].File)
+	}
+	s := "the invocation of " + strings.Join(fs, ", ")
+	if len(its) > 5 {
+		s += fmt.Sprintf(" and %d more", len(its)-5)
+	}
+	return s
 }

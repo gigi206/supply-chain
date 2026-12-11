@@ -192,6 +192,17 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	if err != nil {
 		return nil, err
 	}
+	// yarn.lock v1: the real yarn downloads into its mirror (yarn1.go); launch only applied the rules of the entries to these
+	byYarn1 := map[string]common.Entry{}
+	for i := range es {
+		if len(launched[i]) == 1 && IsYarn1ByYarn(launched[i][0]) {
+			byYarn1[npmKey(launched[i][0])] = launched[i][0]
+		}
+	}
+	yarn1Done, err := f.yarn1Downloads(src, packages, byYarn1, o)
+	if err != nil {
+		return nil, err
+	}
 	proxied := map[string]string{}
 	var yarnNoZip []string
 	var doneSet []common.Entry
@@ -224,6 +235,23 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 			why, ok := cargoDone.failed[cargoKey(x)]
 			if !ok {
 				why = "cargo: no Cargo.lock of the request gave this entry to cargo"
+			}
+			f.mu.Lock()
+			f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(x), why})
+			f.RefusedEntries = append(f.RefusedEntries, RefusedEntry{x, why})
+			f.mu.Unlock()
+			continue
+		}
+		if len(launched[i]) == 1 && IsYarn1ByYarn(launched[i][0]) {
+			x := launched[i][0]
+			if s, ok := yarn1Done.written[npmKey(x)]; ok {
+				x.SHA256 = &s
+				doneSet = append(doneSet, x)
+				continue
+			}
+			why, ok := yarn1Done.failed[npmKey(x)]
+			if !ok {
+				why = "yarn 1: no yarn.lock of the request gave this entry to yarn"
 			}
 			f.mu.Lock()
 			f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(x), why})

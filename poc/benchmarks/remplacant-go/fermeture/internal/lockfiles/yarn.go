@@ -430,6 +430,7 @@ func yarn1(root, sub string, _ Options) (LockData, error) {
 		if err != nil {
 			return LockData{}, err
 		}
+		e.Yarn1 = true // chapter yarn 1 by the real yarn (closure/yarn1.go)
 		r = append(r, e)
 		blockNode[i] = NodeOf(e)
 	}
