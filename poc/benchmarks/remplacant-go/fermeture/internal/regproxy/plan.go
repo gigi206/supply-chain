@@ -252,6 +252,11 @@ func Wire(opts *closure.Options, client *network.Client, byHost map[string]Proxy
 	if px, ok := byHost["pypi.org"]; ok && pip {
 		opts.PipLogin, opts.PipPassword = auth[px.Via].Login, auth[px.Via].Password
 	}
+	// bundler: the real gem downloads (closure/gem.go), from the bundler proxy, with its credentials in gem's own gemrc
+	if px, ok := byHost["rubygems.org"]; ok {
+		opts.GemProxy = px.Base
+		opts.GemLogin, opts.GemPassword = auth[px.Via].Login, auth[px.Via].Password
+	}
 	// gomod: go downloads, through the gomod registry proxy when one is given (one URL, no direct)
 	if px, ok := byHost["proxy.golang.org"]; ok {
 		opts.GoProxy = px.Base

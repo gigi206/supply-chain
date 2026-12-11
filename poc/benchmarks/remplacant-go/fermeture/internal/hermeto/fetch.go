@@ -138,7 +138,9 @@ func FetchDeps(req *Request, source, output, sbomType string, cfg Config, log lo
 	if err != nil {
 		return err
 	}
-	opts := closure.Options{Supplement: sup, Wheels: req.Wheels, Settings: settings, Date: date()}
+	// bundler without binary (a binary request is refused, input.go): the platform gems of Gemfile.lock are left out, as
+	// Hermeto does (bundler/parser.py:96-118; owner's decision « Corriger dans ce rejeu (Reco.) », 11/12/2026)
+	opts := closure.Options{Supplement: sup, Wheels: req.Wheels, Settings: settings, Date: date(), GemRubyOnly: true}
 	client := network.New(settings.Hosts)
 	opts.Net = client
 	// the plan and the credentials go to the options (regproxy.Wire): the proxies' prefixes and their header, the transport's

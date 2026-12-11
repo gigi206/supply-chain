@@ -49,6 +49,12 @@ type Options struct {
 	// pip's wheels by the real pip (pip.go): the pip proxy's credentials, given to pip in its netrc file; never logged
 	PipLogin    string
 	PipPassword string
+	// gems by the real gem (gem.go): the bundler proxy's request prefix ("": none) and its credentials, given to gem in its
+	// gemrc; never logged. GemRubyOnly: only the "ruby" gems of the registry (the façade without binary, as Hermeto)
+	GemProxy    string
+	GemLogin    string
+	GemPassword string
+	GemRubyOnly bool
 }
 
 // Result is the outcome of one run.
@@ -97,6 +103,9 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	es, err := pypiFiles(wasRead.Entries, o.Wheels, o.Settings.Wheels, o.Net)
 	if err != nil {
 		return nil, err
+	}
+	if o.GemRubyOnly {
+		es = gemRubyOnly(es)
 	}
 	es = gradleGroups(es)
 	f := NewClosure(output, o.Supplement, o.Wheels, o.Settings, o.Net, o.Git)
@@ -172,6 +181,17 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	if err != nil {
 		return nil, err
 	}
+	// Gemfile.lock: the real gem downloads (gem.go); launch only applied the rules of the entries and the gates to these
+	byGem := map[string]common.Entry{}
+	for i := range es {
+		if len(launched[i]) == 1 && IsGemByGem(launched[i][0]) {
+			byGem[gemKey(launched[i][0])] = launched[i][0]
+		}
+	}
+	gemDone, err := f.gemDownloads(byGem, o)
+	if err != nil {
+		return nil, err
+	}
 	proxied := map[string]string{}
 	var yarnNoZip []string
 	var doneSet []common.Entry
@@ -204,6 +224,23 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 			why, ok := cargoDone.failed[cargoKey(x)]
 			if !ok {
 				why = "cargo: no Cargo.lock of the request gave this entry to cargo"
+			}
+			f.mu.Lock()
+			f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(x), why})
+			f.RefusedEntries = append(f.RefusedEntries, RefusedEntry{x, why})
+			f.mu.Unlock()
+			continue
+		}
+		if len(launched[i]) == 1 && IsGemByGem(launched[i][0]) {
+			x := launched[i][0]
+			if s, ok := gemDone.written[gemKey(x)]; ok {
+				x.SHA256 = &s
+				doneSet = append(doneSet, x)
+				continue
+			}
+			why, ok := gemDone.failed[gemKey(x)]
+			if !ok {
+				why = "gem: this entry was not given to gem"
 			}
 			f.mu.Lock()
 			f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(x), why})

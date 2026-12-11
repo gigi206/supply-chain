@@ -252,6 +252,17 @@ func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
 		// pnpm-lock.yaml: the real pnpm downloads into its store (pnpm.go); here only the rules above, unchanged
 		return []common.Entry{e}, nil
 	}
+	if IsGemByGem(e) {
+		// Gemfile.lock: the real gem downloads (gem.go); here the rules above, the gates of the entry and the reviewed list
+		it, err := gemItemOf(e)
+		if err != nil {
+			return nil, err
+		}
+		if err := f.Net.Check(it.URL); err != nil {
+			return nil, err
+		}
+		return []common.Entry{e}, nil
+	}
 	if e.Source == "git" {
 		x, err := f.git(e)
 		return single(x, err)
