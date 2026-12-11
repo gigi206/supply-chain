@@ -349,3 +349,33 @@ Dispositif et prédictions : cadrage-pip-binaire.md, « Recapture du vrai Nexus 
   de redirection), seul le `Content-Type` diffère : la copie construite n'a pas de `.meta` pour les roues.
 - Restent l'état en vigueur, l'additif de l'ADR 0009, Q7 (l'image de prefetch doit porter Python et pip 26) et la question de
   validation au propriétaire.
+
+**Rectification (11/12)** : la phrase « seul le `Content-Type` diffère » est fausse. Les index d'`idna` et de `platformdirs`
+portent deux fichiers de plus, `config.json` porte `"auth-required":true`, et `cargo-proxy` ne tient que les crates des sdists
+de pip. Le détail et la lecture du code sont dans cadrage-pip-binaire.md, « Témoins pip sur la capture authentifiée ».
+
+## Témoins pip sur la capture authentifiée (passage 36b)
+
+Banc `21f4cf4d`, prédictions `b64764f7` (cadrage-pip-binaire.md). Lancé de 2026-12-11T08:30:17Z à 08:32:03Z, code 0, journal
+`resultats/pip-temoins-36b.txt`. Comparaison faite au `diff` avec `resultats/pip-temoins-36.txt`, heures et durées neutralisées.
+
+| N° | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| T36b-1 | binaire `c669dd19a5370fb9` | `c669dd19a5370fb9` | **tenue** |
+| T36b-2 | une seule ligne change, celle de la copie entière | une seule ligne au `diff` : « 1126 fichiers de la capture authentifiée égaux aux sommes ; 330 roues de nous-roues égales aux roues capturées et aux empreintes des index » | **tenue** |
+| T36b-3 | PW0 à PW15 identiques (comptes du journal, message de PW4b, PW10, PW12, PW13) | seize lignes identiques | **tenue** |
+| T36b-4 | PW3 : `deps/pip` égal à `nous-roues` (356 fichiers), roues servies depuis la capture du vrai Nexus | `True (356 fichiers)` | **tenue** |
+| T36b-5 | dossier de Python de mise : 0 entrée modifiée | 0 | **tenue** |
+
+Contrôles après coup :
+
+- La petite copie de `PW*` tient bien `rfc8785-0.1.4-py3-none-any.whl.meta` (`200, application/zip`, `location` nul).
+- Le journal commité ne contient ni `canari-mdp` ni le chemin de `$HOME`.
+
+Le dossier de travail (2,4 Go) est effacé après ces verdicts. Désormais, `nexus/captures-pip-roues-auth` est lue par
+`pip_temoins.py`, donc par `rejeu_final.sh` : elle ne doit plus être effacée. `nexus/captures-pip-roues-anonyme` n'est lue par
+aucun script.
+
+**Conséquence** : les témoins PW servent la forme du vrai Nexus pour les roues. L'égalité de PW3 n'est plus en partie
+circulaire, puisque les roues servies ne sont plus des copies de la référence. L'outil n'a pas changé : pas de rejeu 37.
+Restent l'état en vigueur, l'additif de l'ADR 0009, Q7 et la question de validation au propriétaire.
