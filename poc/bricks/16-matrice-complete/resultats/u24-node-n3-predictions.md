@@ -32,13 +32,15 @@ La même question citait la présence des bibliothèques « dans la liste du chr
 1. **Vérification avant toute extraction** :
    - `gpgv` rejoué en local sur `SHASUMS256.txt.asc` du cache, trousseau de N1, `--homedir` et `--keyring` explicites ;
    - sha256 de l'archive comparé à la ligne lue dans le texte vérifié ;
-   - **témoin négatif** : une copie de l'archive, un octet changé, dans un sous-dossier du jalon ; sa somme doit différer.
-2. **Contenu** : `tar -tJf` (liste seulement), puis extraction dans un dossier neuf.
+   - **témoin négatif** : une copie de l'archive, un octet changé, dans un sous-dossier du jalon, passe par **la même fonction de comparaison** que l'archive ; le journal doit montrer son refus ;
+   - **chaîne de l'index de noble** rejouée en local : `gpgv` de l'`InRelease` de `noble-security` du cache (trousseau d'Ubuntu de J2, `16/j2/u24-gnupg/cles.gpg`), sha256 de `Packages.xz` face à l'`InRelease`, puis `Packages` décompressé égal à celui du cache ; les sha256 et tailles des trois paquets se lisent dans ce `Packages`.
+2. **Contenu** : `tar -tJf` (liste seulement ; le journal n'en garde que des comptes par dossier de premier et second niveau), puis extraction dans un dossier neuf.
 3. **Liaison** : `readelf -h -l -d` de `bin/node` (type, interpréteur, `NEEDED`), puis `readelf -V` (versions requises).
-4. **Bibliothèques de noble** : `dpkg-deb -x` des trois paquets (aucun script de mainteneur ne joue), puis `readelf -V` de chaque bibliothèque fournie (versions définies). Comparaison par ensembles : chaque couple (bibliothèque, version) requis par `node` doit être défini par la bibliothèque de noble du même nom.
-5. **Exécutions**, toutes par **chemin absolu**, hors `PATH` et hors mise, sous `unshare -rn` (espace de noms réseau vide : seule l'interface `lo`, mesuré le 11/12) :
+4. **Bibliothèques de noble** : `dpkg-deb -x` des trois paquets (aucun script de mainteneur ne joue ; rien des changelogs ni des copyrights n'entre au journal), puis `readelf -V` de chaque bibliothèque fournie (versions définies). Comparaison par ensembles : chaque couple (bibliothèque, version) requis par `node` doit être défini par la bibliothèque de noble du même nom. Le chargeur de noble se **cherche dans l'arbre extrait** (nom `ld-linux-x86-64.so.2`), son chemin n'est pas écrit d'avance.
+5. **Exécutions**, toutes par **chemin absolu**, hors `PATH` et hors mise, **sous `bwrap`** : système en lecture seule (`--ro-bind / /`), dossier personnel masqué en entier (`--tmpfs` sur `$HOME`, donc dépôt, clés ssh et dossiers de secrets invisibles), `/tmp` vide, seul le dossier du jalon en écriture (et, pour le témoin, le dossier de `node` 22.22.0 de mise en lecture seule), `--unshare-all` (aucun réseau, seule l'interface `lo`), `--die-with-parent`, environnement vidé. Essai à sec de ce confinement le 11/12 : écriture refusée hors du dossier d'essai, dossier de secrets vu vide, `/proc/net/dev` à la seule interface `lo` ; dossier d'essai effacé ensuite.
+   - `bin/node` est **copié seul** dans un dossier neuf (sans `lib/`, `npm` ni `corepack`) ; c'est cette copie qui sert à toutes les exécutions de la v26 ;
    - `node --version`, avec les bibliothèques de l'hôte ;
-   - `ld-linux-x86-64.so.2` de noble `--library-path <bibliothèques de noble> --list bin/node` : chemins résolus ;
+   - chargeur de noble `--library-path <bibliothèques de noble> --list <node>` : chemins résolus ;
    - `node --version` sous le chargeur et les bibliothèques de noble ;
    - `build.mjs`, trois fois, sur trois extractions neuves de la même source (voir plus bas).
 6. **Témoin de `build.mjs`** : aucun `dist` de trixie n'est archivé. Le témoin est le `dist` produit par le `node` 22.22.0 de l'hôte (mise, `mise.toml` du dépôt), sur la même source. Source : `sample-app_1.0.0.orig.tar.gz` du cache `07d/deb-go-4/lintian/src/`, sha256 `d8f7d793…` (lu le 11/12 ; deux copies identiques). C'est la source du deb 1.0.0-4 de trixie. `web/build.mjs`, `web/src/index.html` et `web/src/README.md` y sont égaux à ceux du dépôt (sha256 comparés le 11/12).
@@ -47,29 +49,35 @@ La même question citait la présence des bibliothèques « dans la liste du chr
 
 | # | Prédiction | Confiance |
 |---|---|---|
-| P1 | 4 requêtes en 200, deux hôtes exactement, aucune redirection non suivie | haute |
+| P1 | 4 requêtes en 200, deux hôtes exactement, aucune redirection non suivie | haute pour R1 ; **moyenne** pour R2 à R4 (aucun fichier de `pool/` encore lu sur cet hôte, qui a rendu des 5xx le 10/12) |
 | P2 | `gpgv` rejoué : `VALIDSIG` de `5BE8A3F6C8A5C01D106C0AD820B1A390B168D356`, sans autre statut ; archive : 34 798 980 octets, sha256 égal à la ligne vérifiée ; témoin négatif : sommes différentes | haute |
-| P3 | Les trois paquets ont la taille et le sha256 de l'index vérifié de `noble-security` | haute |
+| P3 | Chaîne de l'index rejouée : `VALIDSIG` de la clé d'Ubuntu, `Packages.xz` conforme à l'`InRelease`, `Packages` égal au cache. Les trois paquets ont la taille et le sha256 de cet index | haute |
 | P4 | L'archive contient `bin/node` et `lib/node_modules/npm`. Pour `corepack`, aucune prédiction | moyenne pour npm |
 | P5 | `bin/node` : ELF 64 bits x86-64, lié dynamiquement, interpréteur `/lib64/ld-linux-x86-64.so.2`. Chaque `NEEDED` est fourni par un des trois paquets | moyenne |
 | P6 | Chaque version requise (`GLIBC_*`, `GLIBCXX_*`, `CXXABI_*`, `GCC_*`) est définie par la bibliothèque de noble correspondante | moyenne |
 | P7 | `--list` sous le chargeur de noble : chaque bibliothèque résolue est dans le dossier des paquets de noble, aucune de l'hôte. `node --version` y répond `v26.15.0` | moyenne |
 | P8 | `node --version` avec les bibliothèques de l'hôte : `v26.15.0` | haute |
-| P9 | Les trois `web/dist` (v26 avec l'hôte, v26 sous noble, 22.22.0 de l'hôte) sont identiques : mêmes fichiers (`index.html`, `marked.umd.js`) et mêmes sha256. Seul `bin/node` sert, ni npm ni corepack | haute |
-| P10 | Aucune écriture hors du dossier du jalon ; journaux sans adresse ni chemin personnel | haute |
+| P9 | Les trois `web/dist` (v26 seule avec l'hôte, v26 seule sous noble, 22.22.0 de l'hôte) sont identiques : mêmes fichiers (`index.html`, `marked.umd.js`) et mêmes sha256. `bin/node` copié seul suffit : ni npm ni corepack. **Portée** : P9 n'établit pas l'égalité avec le `dist` de trixie ; ce témoin reste le binaire Go au banc de D | haute |
+| P10 | Les exécutions n'écrivent que dans le dossier du jalon (par construction de `bwrap`, contrôlé par un fichier témoin hors du dossier, qui doit rester absent) ; journaux sans adresse ni chemin personnel | haute |
 
 ## Limites
 
-- Le chargeur et les bibliothèques de noble tournent sur le **noyau de l'hôte**. P7 ne vaut pas exécution **dans le chroot** de noble, qui ne se voit qu'en T ou B.
+- Le chargeur et les bibliothèques de noble tournent sur le **noyau de l'hôte**. P7 ne vaut pas exécution **dans le chroot** de noble, qui ne se voit qu'en T ou B. Un lancement par chargeur explicite n'est pas non plus un `exec` ordinaire : l'interpréteur inscrit dans le binaire n'est pas celui qui sert.
+- **Critère de L1** : P6 et P7 ne valent que si le chroot de noble retient ces mêmes versions (`libc6` 2.39-0ubuntu8.13, `libstdc++6` et `libgcc-s1` 14.2.0-4ubuntu2~24.04.1). L1 le vérifiera.
 - P6 compare des versions de symboles, pas un comportement.
 - Exécuter `node` sous le chargeur de noble lit les bibliothèques par `--library-path`. Si une bibliothèque manquait, le chargeur pourrait la chercher sur l'hôte (`/etc/ld.so.cache`) : c'est ce que `--list` contrôle (P7).
 
 ## Effets laissés
 
 - Dossier du jalon `~/.cache/supply-chain-poc/16/u24-node-n3/` : archive (35 Mo), trois paquets (4,1 Mo), extractions et trois copies de la source, **gardé jusqu'à N4**. Des données de tiers (changelogs, notices) y sont : hors git.
-- **Exécutés sur l'hôte**, sans réseau, avec mes droits : le `node` téléchargé (vérifié par signature) et le chargeur `ld-linux-x86-64.so.2` de noble (vérifié par l'index signé).
+- **Exécutés sur l'hôte**, sous `bwrap` (sans réseau, dossier personnel masqué, écriture dans le seul dossier du jalon) : le `node` téléchargé (vérifié par signature), le chargeur `ld-linux-x86-64.so.2` de noble (vérifié par l'index signé) et le `node` 22.22.0 de mise.
 - Aucun accès au cluster, aux VM ni à Zot.
 - Journaux dans `resultats/` : `u24-node-n3-reseau.log` et `u24-node-n3-lecture.log`.
+
+## Script (écrit après l'accord)
+
+- Deux étapes : `reseau` (garde `ACCORD`, le dossier du jalon ne doit pas exister) et `lecture` (locale, **rejouable sans réseau** après correction).
+- La fonction `lire()` de N1 est reprise telle quelle (redirection vers le même hôte, `codes.tsv`, `hotes.txt`, arrêt sur 5xx ou 000).
 
 ## Si une prédiction tombe
 
@@ -82,8 +90,10 @@ La même question citait la présence des bibliothèques « dans la liste du chr
 
 ## Temps et règle des 2×
 
-Borne calendaire de la 16, lue dans le chrono : du 2026-12-04T22:00:45Z (première ligne) au 2026-12-11T09:35:04Z, soit **155,6 h**, nuits et pauses comprises. Sur la base de 40 h par pw (convention de la session, [`q-base-options.md`](q-base-options.md), ligne 57) : **3,89 pw**, sous l'estimation de 4 pw et sous le seuil des 2× (8 pw). Le budget « dans la 16 » de Node amont reste proposé, non confirmé.
+Borne calendaire de la 16, lue dans le chrono : du 2026-12-04T22:00:45Z (première ligne) au 2026-12-11T09:35:04Z, soit **155,6 h**, nuits et pauses comprises : c'est un **majorant** du temps actif. Sur la base de 40 h par pw (convention de la session, [`q-base-options.md`](q-base-options.md), ligne 57), le seuil des 2× vaut **320 h** (8 pw). La borne dépassera l'estimation de 4 pw (160 h) vers 14:00:45Z le 11/12, par le seul calendrier : ce n'est pas un appui pour le budget. Le budget « dans la 16 » de Node amont reste proposé, non confirmé.
 
 ## Relectures
 
 - Approche relue par le conseiller **avant** l'écriture.
+- Prédictions relues **après** le commit `7e1e9f29`. Retouches faites ensuite : exécutions sous `bwrap` (essai à sec fait, dossier d'essai effacé après annonce), `bin/node` copié seul, P1 moyenne pour R2 à R4, chaîne de l'index de noble rejouée, chargeur cherché dans l'arbre, limite du chargeur explicite, critère de L1, témoin négatif par la fonction de comparaison, journaux en comptes, `lire()` de N1, portée de P9, borne de temps comme majorant.
+- **Ces retouches ne sont pas relues** par le conseiller.
