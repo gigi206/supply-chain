@@ -283,3 +283,37 @@ installer yarn 1.22.22 par corepack, par une tâche `outils:yarn1` de `mise.toml
 
 yarn 1.22.22 est dans `$POC_OUTILS/corepack/v1/yarn/1.22.22`. L'archive contient un `preinstall.js`. Que corepack l'ait
 extrait sans le lancer est N : l'installation n'a pas été tracée.
+
+## Banc des mesures Y (`banc/yarn1_binaire.sh`, `banc/yarn1_miroir.py`) : précisions et témoins, prédits avant le lancement (relevé `date -u` : 2026-12-11T17:13:15Z)
+
+**Lancement de yarn** : `corepack yarn@1.22.22`, version fixée par closure, dans une copie. L'environnement est vidé :
+- `PATH` = node 22.22.0 de mise, `/usr/bin` et `/bin` ;
+- `HOME` neuf, `COREPACK_HOME` des outils ;
+- `COREPACK_ENABLE_NETWORK=0`, `COREPACK_ENABLE_PROJECT_SPEC=0`, `YARN_NETWORK_TIMEOUT`, `NODE_USE_SYSTEM_CA=1` ;
+- blocages `YARN_IGNORE_PATH=true` et `YARN_IGNORE_SCRIPTS=true` ;
+- commande de la section 2 : `install --disable-pnp --ignore-engines --no-default-rc --non-interactive --frozen-lockfile
+  --ignore-scripts` ;
+- `strace` relève `connect`, les envois et `execve`.
+
+Ce banc ne retire pas les `scripts` de la copie : il mesure les blocages de yarn seuls. Chaque blocage a un témoin T, lancé sans
+lui.
+
+| Mesure | Précision ou prédiction en plus de la section 4 et de l'additif |
+|---|---|
+| Y0 | 0 fichier écrit hors du `HOME` neuf |
+| Y1 | code 0, canari `yarn-path` absent |
+| T1 | sans `--no-default-rc` ni `YARN_IGNORE_PATH` : canari `yarn-path` écrit |
+| Y2 | code 0 ; aucune exécution de `sh` |
+| T2 | sans `--ignore-scripts` ni `YARN_IGNORE_SCRIPTS` : code non nul, au moins une exécution de `sh` |
+| Y3 | `config get registry` rend `https://registry.yarnpkg.com` ; `config list` ne montre aucun canari |
+| T3 | sans `--no-default-rc` : `config get registry` rend un canari (`.yarnrc` du projet) ; `config list` montre des canaris `.yarnrc` et `.npmrc` |
+| Y4 | sans retrait de closure, yarn lit `YARN_REGISTRY` et `npm_config_registry` : les deux canaris paraissent dans `config list`. C'est la raison de l'environnement vidé |
+| Y5 | `corepack yarn@1.22.22` : `1.22.22` ; cale `yarn` de corepack sous `COREPACK_ENABLE_PROJECT_SPEC=0` : `1.22.22` tiré du cache (N) ; hors corepack (`bin/yarn` de 1.22.22) : erreur de `packageManager`, code 1 |
+| Y6 | codes 0 et 0 ; 54 fichiers dans le miroir (52 + 1 + 1) ; registre 52 sur 52 au sha512, URL 1 sur 1 au sha1, git 1 sur 1 égal au clone (N) ; 0 fichier sans entrée ; `yarn.lock` inchangé |
+| Y12 | premier lancement : noms `registry.yarnpkg.com`, `github.com` et `codeload.github.com`, sans autre adresse ; exécutions de node et de git seulement. Second lancement : aucun nom |
+| Y9 | miroir égal à celui de Y6 (N) |
+| Y7 | code non nul, « Integrity check failed for "@colors/colors" » |
+| Y8 | `closure fetch` actuel : code non nul, « yarn.lock does not match package.json » |
+| Y10 | code non nul, 0 archive dans le cache |
+| Y11 | aucun canari ; issue de yarn N. Hypothèse à falsifier : yarn 1 prend le parent pour racine d'espaces de travail, et la commande échoue ou vise le verrou du parent |
+| T11 | sans `--no-default-rc` ni `YARN_IGNORE_PATH` : canari `yarn-path` du parent écrit |
