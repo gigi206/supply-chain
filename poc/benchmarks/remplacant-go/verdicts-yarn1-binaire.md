@@ -248,3 +248,36 @@ défaut d'affichage du banc. La valeur est 0.
 | Y17 `generate-env` | code 0 ; pas de `YARN_YARN_OFFLINE_MIRROR` |
 | Y17 `inject-files` | code 0 ; `yarn.lock` réécrit |
 | Y17 construction (`yarn install` sans réseau, comme le Containerfile) | code 0 ; 51 paquets dans `node_modules` ; git lancé pour la dépendance git servie (N) |
+
+## Mesures Y16, Y9b et Y17 (2026-12-11T17:40:14Z à 17:40:31Z, `banc/yarn1_formes.sh` sur `3bd556c4`, journal `resultats/yarn1-formes-1.txt`)
+
+| Mesure | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| Y16 | code 0, aucun git, aucun canari, pas de `ENOTFOUND`, `index.js` et `package.json` installés | identique | conforme : une archive placée par closure au nom `<dépôt>-<commit>` est prise telle quelle, sans clone ni installation imbriquée |
+| Y16t | comme Y14a | code 1, git lancé, `ENOTFOUND registry.yarnpkg.com` | conforme |
+| Y9b | code 0, 54 fichiers, égal à Y6 (N) | code 0, 54 fichiers, égal au miroir de Y6 | conforme : **un seul lancement suffit** quand le dossier du miroir existe. Le N de Y9 est levé : l'échec venait du dossier absent |
+| Y17 `fetch-deps` | code 0, `deps/npm`, pas de `deps/yarn-classic` | code 0 ; `deps/` : `git`, `npm`, `npm-url` ; 54 fichiers | conforme |
+| Y17 `generate-env` | code 0, pas de `YARN_YARN_OFFLINE_MIRROR` | code 0 ; `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_NOSYSTEM`, `npm_config_*`, `PNPM_CONFIG_TRUST_LOCKFILE`, `pnpm_config_registry` | conforme |
+| Y17 `inject-files` | code 0, `yarn.lock` réécrit | identique | conforme |
+| Y17 construction | code 0, 51 paquets, git lancé (N) | code 0, 51 paquets ; git lancé (13 `git`, 2 `git-upload-pack`), sans réseau | conforme. À la construction, yarn clone le dépôt servi par closure. Pour un dépôt à `prepare`, il y lancerait l'installation imbriquée (Y14) : N, non mesuré à la construction |
+
+Aucun `/tmp/.yarn*` n'a été créé (`YARN_CACHE_FOLDER` partout).
+
+### Ce qui départage les décisions
+
+- **Dépendances git** : closure peut garder le clone (vrai git, crochets coupés, commit prouvé), puis placer `git archive` du
+  commit dans le miroir sous le nom que lit yarn. yarn ne lance alors ni git, ni installation imbriquée, ni script (Y16).
+  - Prix : pour un dépôt à `prepare`, l'archive n'est pas celle que yarn fabriquerait par `yarn pack` après `prepare` (N). Le
+    paquet installé est le dépôt brut au commit.
+  - Si yarn clone lui-même (comme Hermeto, qui laisse yarn cloner sous `YARN_IGNORE_SCRIPTS`, lecture non mesurée), un dépôt
+    à `prepare` déclenche une installation imbriquée hors du verrou (Y14a).
+- **Forme de sortie (D3)** : la forme actuelle construit comme le Containerfile de Hermeto (Y17), et elle garde l'oracle, la
+  pièce E et leurs témoins.
+  - Le miroir de Hermeto construit aussi (Y13), mais il accepte une archive git changée (Y13g).
+  - L'égalité au fichier avec `deps/yarn-classic` de Hermeto n'est pas mesurée. Lancer Hermeto sur yarn 1 ferait télécharger
+    yarn par sa cale corepack (`run_yarn_cmd` ne transmet pas `COREPACK_HOME`), ce qui serait une installation à demander.
+  - Point commun aux deux formes : à la construction, une dépendance git à `prepare` servie par la forme actuelle serait clonée
+    par yarn, avec son installation imbriquée (N).
+- **Porte Y11** : un ancêtre de la copie dont `package.json` ou `yarn.json` porte une clé `workspaces` peut détourner yarn
+  (Y11). Un motif qui ne correspond pas ne le fait pas (Y15a). Une copie qui déclare ses `workspaces` sous forme de tableau,
+  ou d'objet avec `packages`, s'en protège (Y15b). Sous forme d'objet sans `packages` ni `nohoist`, la recherche remonte.

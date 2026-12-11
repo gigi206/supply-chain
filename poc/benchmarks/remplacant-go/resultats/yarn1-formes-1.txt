@@ -1,0 +1,10 @@
+début 2026-12-11T17:40:14Z ; closure ced9cf466f1bbdc7
+Y16 : code 0 ; canaris [] ; miroir depot-prep-90471cbc8f28dc8acb8baeef12947d2c56a2e637  ; node_modules/dep-git index.js package.json  ; exécutions :  ; 
+Y16T : code 1 ; canaris [] ; miroir  ; node_modules/dep-git  ; exécutions :  8 git; 1 git-upload-pack; 1 sh; ; error Error: getaddrinfo ENOTFOUND registry.yarnpkg.com
+Y9b : code 0 ; fichiers du miroir 54 ; face au miroir de Y6 : égal ; 
+Y17 fetch-deps : code 0 ; deps/ : git npm npm-url  ; archives 54 ; 
+Y17 generate-env : code 0 ; variables : GIT_CONFIG_GLOBAL GIT_CONFIG_NOSYSTEM PNPM_CONFIG_TRUST_LOCKFILE npm_config_audit npm_config_cache npm_config_fund npm_config_offline pnpm_config_registry 
+Y17 inject-files : code 0 ; yarn.lock réécrit : oui
+Y17 construction (yarn install, sans réseau) : code 0 ; node_modules 51 ; exécutions :  13 git; 2 git-upload-pack; 2 sh; ; 
+/tmp/.yarn* plus récents que le début : 0
+fin 2026-12-11T17:40:31Z
