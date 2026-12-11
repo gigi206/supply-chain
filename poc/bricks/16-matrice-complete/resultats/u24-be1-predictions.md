@@ -118,6 +118,15 @@ Borne calendaire de la 16 : 164,3 h à 18:21:06Z (depuis 2026-12-04T22:00:45Z), 
 
 La VM (apt 3.0.4) serait le témoin le plus fidèle, mais exige de la démarrer et d'y copier le miroir : elle n'est pas proposée pour BE1. Le RV la mesurera.
 
+## Accord
+
+Question posée le 11/12 à 18:26:24Z, réponse à 18:58:07Z (journal de la session) : « **Autoriser A (Reco.)** », verbatim. Elle couvre :
+- le script écrit après l'accord, commité, relu, puis lancé : `simulation`, `reseau` si S2 tient, puis `local` ;
+- les reprises locales après correction du script (commit et relecture avant chaque reprise, journal du passage gardé) ;
+- **aucune reprise réseau** sans nouvel accord.
+
+Elle ne couvre ni la question des voies, ni le levier `--skip=output/dev`, ni rien dans le cluster, Zot ou une VM.
+
 ## Relectures
 
 - Le conseiller a relu l'orientation deux fois avant l'écriture (forme du banc, puis pivot sur les en-têtes `./dev`), puis le texte après `a43f0ba0`.
