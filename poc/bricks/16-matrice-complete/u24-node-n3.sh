@@ -157,7 +157,7 @@ dist_somme() { # $1 = dossier dist : « nom sha256 » de chaque fichier, triés
   (cd "$1" && find . -type f -printf '%P\n' | sort | while read -r f; do echo "$f $(sha256sum < "$f" | cut -c1-64)"; done)
 }
 etape_lecture() {
-  local L st ligne attendu_sha cl p f t x nok ld lp so trouve n4 n6 n7 ok9 ver r e d a b c pre p2 p3 cible o
+  local L st ligne attendu_sha cl p f t x nok ld lp so trouve n4 n6 n7 ok9 ver r e d a b c pre p2 p3 cible o pos
   mkdir -p "$W"
   L=$(mktemp -d -p "$W" lecture.XXXXXX); mkdir -m 700 "$L/home"
   echo "passage : ${L#"$W"/}"
@@ -180,9 +180,11 @@ etape_lecture() {
   if [ ! -s "$W/$ARCH" ]; then echo "  archive absente"; verdict P2 "non établie"; return; fi
   if conforme "$W/$ARCH" "${attendu_sha:-absent}" "${cl:-?}" "archive $ARCH"; then nok=0; else nok=1; fi
   mkdir "$L/temoin"; cp "$W/$ARCH" "$L/temoin/$ARCH"
-  o=$(dd if="$L/temoin/$ARCH" bs=1 skip=1000000 count=1 status=none | od -An -tu1 | tr -d ' ')   # octet lu, puis inversé
-  printf "\\$(printf '%03o' $((255 - o)))" | dd of="$L/temoin/$ARCH" bs=1 seek=1000000 conv=notrunc status=none
-  attendu "témoin négatif : octet changé" "$(dd if="$L/temoin/$ARCH" bs=1 skip=1000000 count=1 status=none | od -An -tu1 | tr -d ' ')" "$((255 - o))"
+  pos=$(( $(stat -c %s "$L/temoin/$ARCH") / 2 ))   # milieu du fichier : jamais au-delà de la fin
+  o=$(dd if="$L/temoin/$ARCH" bs=1 skip="$pos" count=1 status=none | od -An -tu1 | tr -d ' ')   # octet lu, puis inversé
+  printf "\\$(printf '%03o' $((255 - o)))" | dd of="$L/temoin/$ARCH" bs=1 seek="$pos" conv=notrunc status=none
+  attendu "témoin négatif : octet changé (position $pos)" "$(dd if="$L/temoin/$ARCH" bs=1 skip="$pos" count=1 status=none | od -An -tu1 | tr -d ' ')" "$((255 - o))"
+  attendu "témoin négatif : taille inchangée" "$(stat -c %s "$L/temoin/$ARCH")" "$(stat -c %s "$W/$ARCH")"
   if conforme "$L/temoin/$ARCH" "${attendu_sha:-absent}" "${cl:-?}" "témoin négatif (un octet changé)"; then t=accepte; else t=refuse; fi
   attendu "témoin négatif refusé par la même fonction" "$t" refuse
   if [ "$st" = "VALIDSIG $NODE_FPR" ] && [ "$ligne" = 1 ] && [ "$nok" = 0 ] && [ "$t" = refuse ]; then verdict P2 tenue; p2=1; else verdict P2 "non tenue"; p2=0; fi
