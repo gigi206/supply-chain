@@ -449,3 +449,27 @@ Hors réseau, sur `captures-gem` (manifeste contrôlé). Le dossier de banc a é
   - mot de passe à caractères échappés : N.
 - **Redirection relative** : `gem` 3.6.7 plante sur un `Location` sans schéma (G4-R1). L'échec est fermé, mais c'est un défaut
   de rubygems. Le Nexus de banc ne redirige pas les gems (phase 3 : 0 redirection).
+
+## Décision D-B1 du propriétaire (relevé `date -u` juste après la réponse : 2026-12-11T13:58:25Z)
+
+Réponse : « (a) gem fetch (Reco.) ». La question disait que `gem` n'est pas `bundle` et ne lit pas le verrou (closure le
+lit et lui passe `nom:version`), et elle donnait le prix de (a) :
+- le mandataire doit servir `specs.4.8.gz`, `quick/` et `gems/` (mesuré sur un Nexus 3.94.0 anonyme seulement) ;
+- les identifiants ne sont mesurés que sur le banc ;
+- environ 10 s de lecture d'index par invocation ;
+- les témoins du client sont à déplacer, et un rejeu complet suit ;
+- ruby et rubygems doivent être dans l'image (Q7).
+D-B2 (index) et D-B3 (canal des identifiants : gemrc 0600) sont répondus par les mesures. `bundle` reste écarté.
+
+## Mesures avant la conception : prédictions G5 (avant le passage)
+
+Mêmes conditions que la phase 4 (hors réseau, `captures-gem`), `banc/gem_temoins.sh` en mode `g5`.
+- **G5-P, mot de passe à caractères spéciaux** : mot de passe dérivé du canari, `canari/mdp@91bd:x%y`, échappé dans l'URL du
+  `:sources:` du gemrc (`canari%2Fmdp%4091bd%3Ax%25y`).
+  - Juste : `request.rb`:144-146 déséchappe, donc l'en-tête est juste et toutes les demandes sont « juste ». Confiance moyenne.
+  - Faux (même forme, autre suffixe) : 401, et le mot de passe n'apparaît dans la sortie ni brut ni échappé. Confiance
+    moyenne : le masquage remplace la forme de l'URL (`uri.rb`:66-69).
+- **G5-X, groupe sur une plateforme autre que `ruby`** : `--platform x86_64-linux-gnu nokogiri:1.19.4 rake:13.4.2`. nokogiri
+  rend `nokogiri-1.19.4-x86_64-linux-gnu.gem` ; rake, qui n'a pas de spec de cette plateforme, rend `rake-13.4.2.gem` par le
+  repli de `fetch_gems` (la plus grande spec de toutes les plateformes). Code 0. Confiance moyenne. C'est ce repli qui oblige
+  closure à ne garder que le fichier au nom attendu.

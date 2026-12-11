@@ -3,9 +3,10 @@
 # hors réseau (unshare -rn), mandataire de banc en mode copie sur les captures du vrai Nexus (nexus/captures-gem, manifeste
 # contrôlé), mêmes isolements qu'aux phases 1 à 3 (env -i, GEM_HOME neuf, gemrc vide sauf G4-C, dossier courant vide).
 # Identifiants CANARIS du banc, jamais réels.
-# Usage : bash gem_temoins.sh <dossier de travail neuf>
+# Usage : bash gem_temoins.sh <dossier de travail neuf> [g5]
+#   g5 : les seules mesures G5 (mot de passe à caractères spéciaux, groupe sur une plateforme autre que ruby).
 set -u
-W=$1
+W=$1; MODE=${2:-}
 BANC=$(cd "$(dirname "$0")" && pwd)
 if [ -e "$W" ]; then echo "ARRÊT : $W existe déjà"; exit 1; fi
 CAPG=$HOME/.cache/supply-chain-argo-l3/remplacant-go/nexus/captures-gem
@@ -84,6 +85,7 @@ cas() {
   echo "   sortie (3 dernières lignes) : $(tail -n 3 "$d/log" | tr '\n' ' ' | sed "s|$W|<W>|g" | cut -c1-400)"
 }
 
+if [ "$MODE" != g5 ]; then
 echo "-- G4-T : une gem, hors réseau"
 cas g4-t "" "" rake:13.4.2 --platform ruby --clear-sources --source "$SRC"
 echo "-- G4-G : les $(wc -l < "$W/propshaft-ruby") entrées ruby de propshaft en une invocation"
@@ -105,4 +107,23 @@ echo "-- G4-403 : invocation groupée, 403 de politique sur actionpack-8.1.3"
 cas g4-403 "--exige-auth $W/exige --interdit gems/actionpack-8.1.3.gem" "" $GROUPE --platform ruby --clear-sources --source "$SRCJ"
 d=$W/g4-403
 echo "   403 en position $(awk '$1 == 403 {print NR; exit}' "$d/journal") sur $(wc -l < "$d/journal") demandes ; demandes après le 403 : $(awk 'f {n++} $1 == 403 {f = 1} END {print n + 0}' "$d/journal") ; position d'actionpack parmi les arguments : $(awk '$1 == "actionpack" {print NR}' "$W/propshaft-ruby")"
+fi
+if [ "$MODE" = g5 ]; then
+  SPE='canari/mdp@91bd:x%y'; SPEF='canari/mdp@91bd:x%z'
+  esc() { python3 -I -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$1"; }
+  umask 077; printf 'Basic %s' "$(printf '%s:%s' "$LOGIN" "$SPE" | base64 -w0)" > "$W/exige-spe"; umask 022
+  for x in "g5-p-juste $SPE" "g5-p-faux $SPEF"; do
+    set -- $x
+    mkdir -p "$W/$1"; umask 077
+    printf -- ':sources:\n- https://%s:%s@127.0.0.1:%s/repository/rubygems-proxy/\n' "$LOGIN" "$(esc "$2")" "$PORT" > "$W/$1/gemrc"; umask 022
+    cas "$1" "--exige-auth $W/exige-spe" "" rake:13.4.2 --platform ruby
+    echo "   mot de passe dans la sortie : brut $(grep -cF -e "$2" "$W/$1/log"), échappé $(grep -cF -e "$(esc "$2")" "$W/$1/log"), morceau « mdp@91bd » $(grep -cF -e 'mdp@91bd' "$W/$1/log"), morceau « mdp%4091bd » $(grep -cF -e 'mdp%4091bd' "$W/$1/log")"
+    echo "   fichiers écrits (hors cmd.sh, gemrc, log) qui portent un morceau : $(grep -rlF -e 'mdp@91bd' -e 'mdp%4091bd' "$W/$1" | grep -v -e '/cmd\.sh$' -e '/gemrc$' -e '/log$' | wc -l)"
+  done
+  cas g5-x "" "" nokogiri:1.19.4 rake:13.4.2 --platform x86_64-linux-gnu --clear-sources --source "$SRC"
+  for f in "$W"/g5-x/vide/*.gem; do
+    [ -e "$f" ] || continue; b=$(basename "$f"); o=$F/propshaft/nous/deps/gem/$b
+    echo "   $b : sha256 $([ -f "$o" ] && { [ "$(sha256sum "$f" | cut -c1-64)" = "$(sha256sum "$o" | cut -c1-64)" ] && echo "égal à l'oracle" || echo "différent de l'oracle"; } || echo "absent de l'oracle")"
+  done
+fi
 echo "fin $(date -u +%Y-%m-%dT%H:%M:%SZ)"
