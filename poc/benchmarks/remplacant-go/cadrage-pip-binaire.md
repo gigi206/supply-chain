@@ -884,3 +884,35 @@ est exécuté par son interpréteur sur deux entrées, sans lancer l'outil. Pré
 |---|---|---|
 | PH4 | `{"type": "pip", "allow_binary": "true"}` | acceptée ; `binary` devient le filtre de l'ancien `allow_binary` (`arch`, `os` et `py_impl` à `:all:`) ; avertissement de dépréciation |
 | PH5 | `{"type": "pip", "binary": {"x": 1}}` | refusée par la validation (clé `x` interdite) |
+
+Verdicts : PH4 et PH5 tenues ([verdicts-pip-binaire.md](verdicts-pip-binaire.md)).
+
+## Décision : refuser ce que la façade n'applique pas (relevé `date -u` juste après la réponse : 2026-12-11T09:59:55Z)
+
+- **Réponse** : « Refuser (Reco.) », à « Que fait-on des filtres `binary` et des formes d'entrée de pip dans la façade ? ».
+- **Sens** : la façade n'accepte une demande de roues pip que si elle prend exactement ce que Hermeto prendrait, c'est-à-dire
+  toutes les roues du verrou. Tout autre filtre est refusé (code 8), comme rpm et bundler dans le même fichier. Une entrée que
+  Hermeto refuse à la validation est refusée (code 4). Prix accepté : `binary: {}`, la forme que Hermeto conseille, est refusé,
+  car ses défauts (`x86_64`, `linux`, `cp`) filtrent.
+- C'est un changement de l'outil : conception et prédictions commitées avant le code, tests, témoins, puis rejeu 37 complet.
+
+### Règles de Hermeto à reproduire (lues, `models/input.py` et `binary_filters.py`)
+
+- `allow_binary` et `binary` ensemble : `binary` l'emporte, `allow_binary` est ignoré après validation (avertissement,
+  `models/input.py`:41-59).
+- Une valeur de filtre est une chaîne ; ses éléments séparés par des virgules sont rognés, et une chaîne vide après rognage est
+  refusée (`models/input.py`:172-189). Un élément `:all:` parmi d'autres vaut « tout » (`binary_filters.py`:13-27).
+- `packages` : un élément commençant par `!` exclut ce paquet même avec `:all:` (`package_distributions.py`:314-325) ;
+  inclus et exclus à la fois : refusé (`models/input.py`:211-236).
+- `py_version` (entier) et `platform` (expression rationnelle) restreignent dès qu'ils ne sont pas nuls.
+- `allow_binary` est un booléen pydantic : les formes souples admises ne sont pas lues, d'où la mesure PH6.
+
+### PH6 : formes d'`allow_binary` admises par Hermeto (prédiction, avant la mesure)
+
+Le modèle d'entrée de Hermeto est exécuté par son interpréteur sur `allow_binary` valant : `true`, `false`, `1`, `0`, `2`,
+`1.0`, `0.0`, `null`, et les chaînes `"true"`, `"True"`, `"TRUE"`, `"false"`, `"1"`, `"0"`, `"yes"`, `"no"`, `"on"`,
+`"off"`, `"t"`, `"f"`, `"y"`, `"n"`, `""`, `"x"`, `" true"`.
+
+Prédiction (mode souple de pydantic 2) : vrai pour `true`, `1`, `1.0`, `"true"`, `"True"`, `"TRUE"`, `"1"`, `"yes"`, `"on"`,
+`"t"`, `"y"` ; faux pour `false`, `0`, `0.0`, `"false"`, `"0"`, `"no"`, `"off"`, `"f"`, `"n"` ; refusé pour `2`, `null`, `""`,
+`"x"`. `" true"` (espace en tête) : N, sans prédiction.
