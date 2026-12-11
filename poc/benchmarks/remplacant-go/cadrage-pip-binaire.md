@@ -719,3 +719,74 @@ Nexus pour les fichiers `.whl`. Cette recapture la mesure, sur le modèle de la 
 - **Si la forme des réponses `.whl` du vrai Nexus fait échouer closure ou pip**, c'est un constat à nommer :
   - si l'outil doit changer, il faudra une conception, un essai, des témoins et un rejeu 37 complet ;
   - le frontal ne répond qu'à `GET` : si pip y envoie une autre méthode, c'est un constat, pas un défaut à contourner.
+
+## Témoins pip sur la capture authentifiée : dispositif et prédictions (relevé `date -u` : 2026-12-11T08:29:06Z), avant le code
+
+La recapture a tenu (verdicts-pip-binaire.md, « Recapture du vrai Nexus avec les roues »). `pip_temoins.py` sert encore la
+copie construite. Ce passage le fait servir `nexus/captures-pip-roues-auth`. C'est un **changement de banc**, pas de l'outil :
+le banc est rejoué seul (passage 36b), sans rejeu 37.
+
+### Rectification de la « Suite » des verdicts de la recapture
+
+Les verdicts disent que seul le `Content-Type` diffère entre la copie construite et la capture authentifiée. C'est faux. Les
+écarts relevés le 11/12 entre `nexus/captures` (pypi et cargo) et `nexus/captures-pip-roues-auth` sont :
+
+- **Index** : 26 projets des deux côtés, 24 index identiques. Ceux d'`idna` et de `platformdirs` portent chacun deux fichiers de
+  plus (`idna-3.22`, `platformdirs-4.14.10`, roue et sdist), absents de l'index capturé le 07/12 (fichier daté
+  2026-12-07T13:26:20). Les `.meta` des index sont identiques.
+- **`cargo-proxy/config.json`** : la capture authentifiée porte `"auth-required":true` (`requireAuthentication` vrai en RP-B).
+- **`cargo-proxy`** : 362 fichiers contre 516. La capture authentifiée ne tient que les 180 crates des sdists de pip et
+  `config.json` (corps et `.meta`). `nexus/captures` tient aussi des crates du chapitre cargo.
+- **Roues** : 330 `.whl.corps` et 330 `.whl.meta` (`200, application/zip`, `location` nul). La copie construite copiait les
+  roues de `nous-roues`, sans `.meta`, donc sans `Content-Type`.
+
+Le champ `auth-required` n'est lu que par la porte du type cargo (`internal/regproxy/plan.go`, « cargo (a cargo package, not a
+pip sdist's crates) », et `internal/closure/cargo.go`). Les crates des sdists de pip n'y passent pas : aucun effet n'est attendu,
+et RP-B comme RP-C l'ont confirmé (un seul `config.json`, en 200 « juste »).
+
+### Dispositif
+
+Ce qui change dans `banc/pip_temoins.py` :
+
+- **Capture servie** : la capture `nexus/captures-pip-roues-auth` remplace `nexus/captures`. Elle est contrôlée contre
+  `banc/nexus-captures-pip-roues-auth.sha256` (1 126 fichiers) avant tout lancement, et le banc s'arrête sur tout écart.
+- **`copie_entiere()`** : elle ne copie plus de roue. Elle contrôle les 330 roues de `nous-roues/deps/pip`. Chacune doit être
+  présente dans la copie, au chemin de l'index capturé, avec un sha256 égal à celui de l'index et à celui du `.corps` capturé.
+  Le banc s'arrête sinon, ou si le compte n'est pas 330.
+- **`copie_petite()`** : elle copie aussi `rfc8785-0.1.4-py3-none-any.whl.meta`. Sans lui, les témoins sur la petite copie
+  (PW0 à PW2, PW5 à PW9 et PW11 à PW13) serviraient encore la roue sans `Content-Type`, sans que rien ne le signale.
+- **Docstring** : `nous-roues` ne sert plus que de contrôle des roues capturées et de référence de PW3.
+
+Ce qui ne change pas :
+
+- Le mandataire, les options et l'ordre des témoins. Dans `mandataire_banc.py`, `--exige-auth`, `--non-autorise` et
+  `--redirige-vers` répondent **avant** la lecture du `.meta`. `--altere` ne modifie que le corps, et le `.meta` reste servi.
+  PW4b, PW10 et PW13 ne voient donc pas l'écart de forme. Seule la réponse 200 d'une roue porte désormais
+  `Content-Type: application/zip`.
+- `rejeu_final.sh`, ligne 118 : les arguments sont les mêmes. `nexus/captures-pip-roues-auth` devient une entrée lue par un
+  script : elle ne doit plus être effacée. `nexus/captures-pip-roues-anonyme` n'est lue par aucun script.
+
+Lancement :
+
+- `closure` est construit du commit courant, avec la commande de `rejeu_final.sh`, dans
+  `~/.cache/supply-chain-argo-l3/remplacant-go/bin-36b/`.
+- Le banc est lancé par `/usr/bin/python3 -I -B banc/pip_temoins.py <closure> ~/.cache/supply-chain-argo-l3/remplacant-go/pip-temoins-36b <pip-sigstore>/nous-roues`,
+  avec le même `PATH` que le rejeu.
+- Le journal est écrit dans `resultats/pip-temoins-36b.txt`, avec `$HOME` remplacé par `~`.
+- Le dossier de travail (environ 3 Go) est effacé après les verdicts.
+
+### Prédictions
+
+La prédiction porte sur le `diff` entre `resultats/pip-temoins-36b.txt` et `resultats/pip-temoins-36.txt`, une fois les heures
+de début et de fin et les durées (« en N s ») neutralisées.
+
+| N° | Prédiction |
+|---|---|
+| T36b-1 | le binaire reste `c669dd19a5370fb9` (outil inchangé depuis le rejeu 36) |
+| T36b-2 | une seule ligne change : « copie entière : 1126 fichiers de la capture authentifiée égaux aux sommes ; 330 roues de `nous-roues` égales aux roues capturées et aux empreintes des index » (libellé exact fixé par le code) |
+| T36b-3 | les seize lignes PW0 à PW15 sont identiques à celles du rejeu 36, y compris : les comptes du journal (PW3, PW10 et PW15 : 26 index, 26 sdists, 181 demandes `cargo-proxy` et 330 ou 328 roues, toutes « juste ») ; le message de PW4b, qui nomme `cffi-2.1.1-cp310-cp310-manylinux2014_s390x…` ; les 327 roues et 3 refus de PW10 ; `python3: 2` en PW12 ; le 302 de PW13 et sa roue « 200 sans » sur le second mandataire |
+| T36b-4 | PW3 : `deps/pip` égal à `nous-roues` (356 fichiers). Ce n'est plus une égalité en partie circulaire : les roues servies sont celles du vrai Nexus, pas des copies de la référence |
+| T36b-5 | dossier de Python de mise : 0 entrée modifiée |
+
+Tout autre écart est un constat à expliquer, pas à absorber. Si une prédiction tombe à cause de l'outil (et non du banc ou de
+la prédiction), il faudra une conception, un essai, des témoins et un rejeu 37 complet.
