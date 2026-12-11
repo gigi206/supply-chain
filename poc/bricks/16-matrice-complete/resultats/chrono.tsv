@@ -237,3 +237,4 @@
 16 Ubuntu 24.04 : prédictions du jalon I	2026-12-11T10:59:55Z	à sec (tirage de ubuntu:24.04, manifeste amd64 b7521181, Zot amont/library/ubuntu) ; erratum xz pour noble ; accord nommé à demander
 16 Ubuntu 24.04 : jalon I, accord	2026-12-11T11:55:32Z	« Autoriser I (Reco.) » (question 11:02:49Z, réponse 11:53:32Z) ; script écrit, à relire
 16 Ubuntu 24.04 : jalon I	2026-12-11T12:05:50Z	fait : reseau 11:59:23Z, lecture 11:59:34Z, publier 12:00:04Z-12:00:06Z, grafana 12:05:21Z (5 lignes) ; I1-I9 tenues ; amont/library/ubuntu@b7521181 (définitif) ; xz absent, 26 versions de noble-updates
+16 Ubuntu 24.04 : question des poches de l amorce et de xz	2026-12-11T12:06:40Z	à sec, après I
