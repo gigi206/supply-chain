@@ -28,7 +28,8 @@ La simulation de la racine et du chroot exige mmdebstrap 1.4.3, donc l'amorce in
 - **Configuration d'apt de l'image** (couche `245c91b0`) : `ubuntu.sources` pointe vers `archive.ubuntu.com` et `security.ubuntu.com`, en HTTP. Les fichiers `docker-gzip-indexes`, `docker-clean`, `70debconf` et `docker-no-languages` sont présents. `dpkg.cfg.d/excludes` retire les pages de manuel et la documentation : le manuel de mmdebstrap ne sera pas lisible dans l'image.
 - **`/usr` fusionné** : `usrmerge` et `usr-is-merged` sont absents des quatre index (`main` et `universe` de `noble` et `noble-security`). `init-system-helpers` 1.66ubuntu1 n'a pas de `Depends`. Il n'y a donc pas de choix de crochet, contrairement à bookworm. Ce que mmdebstrap 1.4.3 fait de `/usr` pour noble n'est pas lu ; aucun paquet n'en dépend, donc aucune liste.
 - **`--include` de la racine**, versions lues dans l'index et non recopiées de bookworm : `sbuild=0.85.7`, `libsbuild-perl=0.85.7`, `mmdebstrap=1.4.3-6`, `uidmap=1:4.13+dfsg1-4ubuntu3`, `iproute2=6.1.0-1ubuntu6`. Aucune n'a de version dans `noble-security`. Les dépendances directes de `libsbuild-perl` (`libfilesys-df-perl`, `libmime-lite-perl`, `libexception-class-perl`, `libdpkg-perl`, `dpkg-dev`, `gnupg`, `apt-utils`) sont dans `main`. sbuild recommande `autopkgtest`, `debootstrap`, `schroot` et `uidmap` : ce que mmdebstrap 1.4.3 fait des `Recommends` n'est pas lu, la liste le montrera.
-- **Index du miroir** : chaque `InRelease` liste `Packages` et `Packages.xz` pour `main` et `universe`. Le cache a les deux formes.
+- **Index du miroir** : chaque `InRelease` liste `Packages`, `Packages.gz` et `Packages.xz` pour `main` et `universe`, et porte `Acquire-By-Hash: yes`. Le cache a `Packages` et `Packages.xz`, pas `Packages.gz`. Les tailles des quatre `Packages` du cache égalent celles de l'`InRelease` (par exemple 73 379 142 octets pour `noble/universe`) : les recherches sans résultat ci-dessus portent sur des index complets.
+- **`tzdata`** : `libpython3.12-stdlib` (3.12.3-1ubuntu0.18 dans `noble-security`, que tirera `python3`) dépend de `tzdata`, et `tzdata` **n'est pas installé dans l'image**. Il entrera donc dans l'amorce, et son `postinst` passe par debconf. C'est nouveau : l'amorce de bookworm n'avait pas `tzdata`. La commande de la tâche ne règle ni `DEBIAN_FRONTEND` ni l'entrée standard.
 
 ## Étapes de la forme A
 
@@ -37,14 +38,15 @@ Trois étapes, chacune avec son journal. Aucune ne touche au cluster, à Zot, au
 ### 1. `amorce` (locale, sans réseau)
 
 1. **Entrées revérifiées par sha256** : couche `245c91b0…` (cache de I) ; `InRelease` de `noble` (`cdb2f31d…`) et de `noble-security` (`b5e9600a…`), égaux aux journaux du relevé ; `Packages` et `Packages.xz` de `main` et `universe`, contre l'`InRelease`.
-2. **Racine extraite** de la couche dans `~/.cache/supply-chain-poc/16/u24-l1/racine`, sous `unshare --map-auto --map-root-user` (propriétaires gardés). Le miroir local est monté en lecture seule sous `/miroir` : `dists/noble` et `dists/noble-security`, avec `main` et `universe`.
+2. **Racine extraite** de la couche dans `~/.cache/supply-chain-poc/16/u24-l1/racine`, sous `unshare --map-auto --map-root-user` (propriétaires gardés). Le miroir local est **copié** sous `umask 022`, en 0644 (le cache est en 0600, et apt lit en `_apt` : leçon de `d12-l1.sh`), puis monté en lecture seule sous `/miroir` : `dists/noble` et `dists/noble-security`, avec `main` et `universe`, `Packages`, `Packages.xz` et leurs copies `by-hash/SHA256/<sha256>`.
 3. **Simulation**, dans `unshare -n -m -p --fork` puis `chroot` :
    - les sources de l'image sont écartées (`Dir::Etc::SourceList` vers un fichier qui ne nomme que le miroir, `Dir::Etc::SourceParts` vers un dossier vide) ;
    - les listes vont dans un dossier à part (`Dir::State::Lists`), si bien que la racine garde des listes vides, comme dans la tâche ;
    - signatures vérifiées par l'apt de l'image avec son trousseau (I6), **sans `trusted=yes`** ;
-   - `apt-get update`, puis `apt-get install -s --no-install-recommends mmdebstrap xz-utils`.
+   - `apt-get update`, avec la configuration de l'image (`docker-gzip-indexes` compris) : un échec ici est un **échec du miroir**, pas de l'amorce. Il s'arrête avec sa cause, se corrige dans le script et se reprend en local, sous le même accord ;
+   - puis `apt-get install -s --no-install-recommends mmdebstrap xz-utils`.
 4. **Lecture** : toutes les lignes `Inst`, **mises à jour comprises**. Une mise à jour s'écrit `Inst nom [ancienne] (nouvelle …)`, forme que l'analyse de `d12-l1.sh` n'a jamais vue. Les lignes `Remv` sont comptées. Toute mise à jour est nommée et rapprochée des 12 plus anciens de I4 ; tout refus lié aux 26 plus récents est consigné.
-5. **Arrêt** si apt refuse : la cause (lignes `E:` et lignes de dépendances d'apt) va au journal, puis une question de repli suit, comme promis dans la question de l'amorce.
+5. **Arrêt** si `install -s` refuse (et lui seul) : la cause (lignes `E:` et lignes de dépendances d'apt) va au journal, puis une question de repli suit, comme promis dans la question de l'amorce.
 6. **Écriture** : la liste de l'amorce, au format de [`paquets.txt`](../../06-deb-sbuild/builder/paquets.txt) (nom, version, architecture, sha256, taille, chemin), dans le cache et au journal.
 
 ### 2. `reseau` (forme A seulement : `snapshot.ubuntu.com`)
@@ -56,9 +58,9 @@ Trois étapes, chacune avec son journal. Aucune ne touche au cluster, à Zot, au
 
 ### 3. `local` (sans réseau)
 
-1. **Installation réelle de l'amorce** dans la racine extraite, dans `unshare -n` puis `chroot` : `apt-get install -y --no-install-recommends <fichiers>`, la commande de `construire-builder`, avec les `.deb` montés en lecture seule.
+1. **Installation réelle de l'amorce** dans la racine extraite, dans `unshare -n` puis `chroot` : `apt-get install -y --no-install-recommends <fichiers>`, la commande de `construire-builder`, avec les `.deb` copiés en 0644 et montés en lecture seule. **Sans `DEBIAN_FRONTEND`**, comme la tâche ; l'entrée standard est `/dev/null`, comme dans un pod ; `timeout 600`. Le code 124 se lit « attente de debconf » (`tzdata`), pas comme un échec de l'amorce : la variante de T devra alors porter `DEBIAN_FRONTEND=noninteractive`, et une reprise locale avec ce réglage suit sous le même accord.
 2. **Témoin** : le `status` de dpkg après l'installation égale celui d'avant, plus la liste simulée (noms et versions, mises à jour comprises). Le `status` n'est pas écrit au journal : il porte des lignes `Maintainer`.
-3. **Contrôles** : `xz --version`, `mmdebstrap --version`, et la présence de `/usr/share/mmdebstrap/hooks/file-mirror-automount`, que la tâche emploie.
+3. **Contrôles** : `xz --version`, `mmdebstrap --version`, et la présence de `/usr/share/mmdebstrap/hooks/file-mirror-automount`, que la tâche emploie. La liste du dossier `hooks/` et ce que la documentation intégrée au script (POD de `/usr/bin/mmdebstrap`) dit de `merged-usr` vont au journal : BE1 et T en auront besoin.
 4. **Simulations**, avec les deux sources `deb [check-valid-until=no] file:///miroir noble main universe` et `… noble-security main universe`, dans cet ordre :
    - **racine** : `mmdebstrap --simulate --mode=root --variant=minbase --include=<les cinq ci-dessus> --debug noble <cible vide>` ;
    - **chroot** : la même commande, en `--variant=buildd` et sans `--include`.
@@ -71,13 +73,14 @@ Trois étapes, chacune avec son journal. Aucune ne touche au cluster, à Zot, au
 |---|---|---|
 | A1 | Les entrées ont les sha256 attendus : 1 couche, 2 `InRelease`, 8 index | sha256 recalculés |
 | A2 | L'apt de l'image accepte les deux `InRelease` avec son trousseau | code 0 ; aucune ligne `NO_PUBKEY` ni `not signed` |
+| A2b | `apt-get update` sur le miroir local se termine avec le code 0, malgré `docker-gzip-indexes` et sans `Packages.gz` | code ; lignes `Err` : 0 |
 | A3 | Aucun accès réseau dans `amorce` et `local` : l'espace de noms n'a que `lo` | interfaces vues ; lignes `Get`, `Hit`, `Ign` ou `Err` en http(s) : 0 |
 | A4 | **L'amorce est satisfiable** avec `noble` et `noble-security` | simulation : code 0, 0 ligne `Remv` |
 | A5 | Aucune mise à jour parmi les 12 plus anciens, aucun des 26 plus récents touché (confiance moyenne) | lignes `Inst` avec `[ancienne]` : 0 |
-| A6 | L'amorce contient `mmdebstrap` 1.4.3-6, `xz-utils` 5.6.1+really5.4.5-1ubuntu0.4, `perl` et `python3` ; **seul mmdebstrap vient de `universe`** | présence ; chemins sous `pool/universe` |
+| A6 | L'amorce contient `mmdebstrap` 1.4.3-6, `xz-utils` 5.6.1+really5.4.5-1ubuntu0.4, `perl`, `python3` et `tzdata` ; **seul mmdebstrap vient de `universe`** | présence ; chemins sous `pool/universe` |
 | A7 | L'amorce compte entre 15 et 35 paquets (**extrapolation** depuis les 20 de bookworm, plus `xz-utils`) ; non bloquant | compte |
 | R1 | Le plafond tient ; chaque requête rend 200 ; sha256 et tailles égaux à l'index ; seul `snapshot.ubuntu.com` est vu | journal de `reseau` |
-| L1 | L'installation réelle de l'amorce se termine avec le code 0, sous espace de noms utilisateur | code |
+| L1 | L'installation réelle de l'amorce se termine avec le code 0, sous espace de noms utilisateur, sans `DEBIAN_FRONTEND` et l'entrée sur `/dev/null` (confiance moyenne : debconf de `tzdata`) | code ; 124 lu à part |
 | L2 | Le témoin tient : `status` d'après = `status` d'avant + liste simulée ; `xz` et mmdebstrap 1.4.3 présents, et le crochet `file-mirror-automount` aussi | différence : 0 ; versions ; présence |
 | L3 | La simulation de la racine se termine avec le code 0 ; elle contient les cinq paquets de `--include` aux versions lues ; **seul mmdebstrap vient de `universe`** | code ; présence ; chemins |
 | L4 | La simulation du chroot se termine avec le code 0 ; elle contient `build-essential` et `dpkg-dev` 1.22.6ubuntu6.6 ; **aucun paquet de `universe`** | code ; présence ; chemins |
@@ -102,6 +105,10 @@ Sous la forme B, A1 à A7 restent identiques. R1, L1 et L2 disparaissent. L3 à 
 - L'installation de l'amorce se fait sous espace de noms utilisateur, et non en root dans une VM Kata. Un écart de `postinst` y reste possible ; le pod d'essai de T le verra.
 - La simulation n'exécute aucun crochet. Les crochets de la tâche (`useradd`, `subuid`, `hostname`) n'installent aucun paquet.
 - `xz` dans la VM de rejeu reste à voir en RV.
+
+## Relectures
+
+- Le conseiller a relu l'orientation avant l'écriture, puis le texte après `4c253980`. Retouches faites ensuite, **non relues** : `tzdata` et debconf (L1, entrée `/dev/null`, code 124), échec du miroir séparé (A2b, copies en 0644, `by-hash`), tailles des index, documentation intégrée de mmdebstrap.
 
 ## Budget
 
