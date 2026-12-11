@@ -39,6 +39,10 @@ Le repli n'est **pas automatique** : N3 ne télécharge que l'archive de la lign
 
 La réponse fixe la ligne de N3, et **ne télécharge rien**. N3 prend **v26.15.0** si la ligne 26 est choisie (la version relevée en N1, avec le sha256 lu dans le texte vérifié de N1), et non la dernière release du jour : une release plus récente demanderait un nouveau relevé. N3 est un jalon à accord nommé (téléchargement) : ses prédictions s'écrivent après cette réponse, et rien n'est téléchargé avant l'accord.
 
+## Réponse
+
+« Ligne 26 (Reco.) », verbatim, réponse reçue à 2026-12-11T08:36:04Z (question posée à 2026-12-11T08:29:30Z). N3 portera sur **v26.15.0** ; ses prédictions s'écrivent ensuite, à sec, avec le téléchargement nommé, et le budget « dans la 16 » (proposé au cadrage, non confirmé) est à poser avant son lancement.
+
 ## Relectures
 
 - Relecture du conseiller faite **après** le commit `11b15787`, avant la question. Retouches faites ensuite : « non mesuré pour aucune des trois » ; « hors statut et fin de vie » ; toutes les `NEEDED` et leur présence dans le chroot ; exécution dans noble vue en T ou B, repli possible après N3 ; épinglage de v26.15.0 ; note sur le compte `security` de la ligne 26 ; heure de début ; la réponse ne télécharge rien.
