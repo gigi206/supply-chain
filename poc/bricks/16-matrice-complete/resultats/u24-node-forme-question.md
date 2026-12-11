@@ -7,7 +7,8 @@
 - L'archive `node-v26.15.0-linux-x64.tar.xz` (34 798 980 octets) contient `bin/node`, `bin/npm`, `bin/npx`, `lib/node_modules/npm` (2 382 entrées), `include/node` (3 428 entrées), sans `corepack` (P4).
 - `bin/node` **copié seul** suffit à `build.mjs`, sous les bibliothèques de l'hôte comme sous celles de noble (P9).
 - Le verdict « À surveiller » ne couvre que `nodejs/node` et son binaire. npm est un autre projet, **non évalué** ([grille](verdict-u24-node-amont.md), portée).
-- Seule l'**archive** porte une somme publiée et signée par l'amont (ligne du `SHASUMS256.txt.asc` vérifiée par `gpgv`, P2). Un binaire extrait n'a pas de somme amont propre.
+- Seules les **archives** portent une somme publiée et signée par l'amont : le texte vérifié de `SHASUMS256.txt.asc` compte 4 lignes `linux-x64`, toutes des archives (`.tar.xz` et `.tar.gz`, glibc et musl), et **aucune** pour un binaire `node` seul (lu le 11/12 dans le passage `lecture.1QlyYy`).
+- Le binaire extrait `bin/node` : 152 966 624 octets, sha256 `8d6c23efd53826dd23137d83c44b504c0909357067947bfc3245513ad42027c6` (lu le 11/12 dans le même passage). Sous A, c'est le **témoin** du chroot en N5 et en RV : la somme signée couvre l'archive jusqu'à son extraction, ce témoin couvre la suite.
 
 ## Ce que fait Go amont (modèle du cadrage)
 
@@ -18,15 +19,17 @@
 
 | Option | Zot (N4) | Chroot (N5) | Effet |
 |---|---|---|---|
-| **A. Archive dans Zot, binaire seul au chroot** | archive vérifiée, telle quelle | `bin/node` seul (sous `./usr/local/node/bin/node`, par exemple), extrait de l'archive revérifiée | la somme signée par l'amont reste vérifiable jusqu'au chroot ; npm n'entre pas dans le build ; `construire-builder` extrait un seul membre au lieu de tout l'arbre |
+| **A. Archive dans Zot, binaire seul au chroot** | archive vérifiée, telle quelle | `bin/node` seul (sous `./usr/local/node/bin/node`, par exemple), extrait de l'archive revérifiée | la somme signée par l'amont couvre l'archive jusqu'à l'extraction, puis le sha256 de `bin/node` sert de témoin ; npm n'entre pas dans le build ; `construire-builder` extrait un seul membre au lieu de tout l'arbre |
 | B. Archive dans Zot, archive entière au chroot | idem | tout l'arbre, comme Go | calque exact de Go ; mais npm entre dans le chroot de build sans évaluation (à faire, ou à accepter comme écart à la portée du verdict) |
-| C. Binaire seul dans Zot | `bin/node` extrait | `bin/node` | plus petit ; mais le lien avec la somme signée de l'amont se perd au premier maillon : il faudrait consigner l'extraction comme une étape de plus |
+| C. Binaire seul dans Zot | `bin/node` extrait | `bin/node` | l'amont ne publie aucune somme pour le binaire seul : le lien avec la somme signée se perd dès Zot, et l'extraction devient une étape à consigner à part |
 
-**Recommandation : A.** C'est la seule option qui garde à la fois la somme signée de l'amont vérifiable jusqu'au chroot et npm hors du build, et P9 a mesuré que `bin/node` seul suffit.
+**Recommandation : A.** C'est la seule option qui garde à la fois la somme signée de l'amont vérifiable jusqu'à l'extraction (puis un témoin mesuré) et npm hors du build, et P9 a mesuré que `bin/node` seul suffit.
 
 ## Ce qui n'est pas mesuré
 
-- **`xz` dans l'image de `construire-builder`** : l'archive de Node est en `.tar.xz`, celle de Go en `.tar.gz`. Que l'image de la tâche sache extraire du `xz` n'est pas lu ; ce sera vu en N5 (lecture de l'image, puis pod d'essai), pour A comme pour B.
+- **`xz` dans l'image de `construire-builder`** : l'archive de Node est en `.tar.xz`, celle de Go en `.tar.gz`. La tâche ne fait que hacher des `Packages.xz` (copie de la 16, lignes 100 et 116), sans les décompresser : extraire du `xz` n'y est **pas mesuré**. Ce sera vu en N5 (lecture de l'image, puis pod d'essai), pour A comme pour B. Repli connu sans mesure : l'amont publie aussi `node-v26.15.0-linux-x64.tar.gz`, avec une somme dans le même fichier signé (non téléchargée).
+- **`libatomic1` dans le chroot de noble** : attendu par la chaîne de dépendances, mesuré en L1 ; vaut pour les trois options, ne les départage pas.
+- **RV** : la VM de rejeu devra faire la même extraction (A) ou la même copie (B) que `construire-builder`.
 - L'emplacement exact dans le chroot et le chemin dans `debian/rules` : fixés en N5.
 
 ## Effet de la réponse
@@ -35,4 +38,5 @@ La réponse fixe ce que publie N4 (Zot, accord nommé à part, après prédictio
 
 ## Relectures
 
-- Recommandation à relire par le conseiller avant la question.
+- Relecture du conseiller faite **après** le commit `4e7b19ec`, avant la question. Retouches faites ensuite : aucune somme amont pour un binaire seul (lu) ; sha256 de `bin/node` comme témoin ; « jusqu'à l'extraction » ; `xz` non mesuré dans la tâche, repli `.tar.gz` ; `libatomic1` en L1 ; RV.
+- **Ces retouches ne sont pas relues** par le conseiller.

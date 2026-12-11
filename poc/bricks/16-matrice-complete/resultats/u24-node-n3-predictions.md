@@ -122,7 +122,7 @@ Script `u24-node-n3.sh`, empreinte `35ffe392962156a6`, commit `67b8a16c`, relu p
 - Le banc hors réseau et l'essai du confinement de `bwrap` (avec les options exactes du script, lancé sur `node` 22.22.0 et un shell) n'étaient **pas nommés dans la question** de lancement.
 - Sous `bwrap`, le dossier personnel masqué montre deux entrées, `.cache` et `.local` : ce sont les parents des deux montages (dossier du passage, `node` de mise), qui ne contiennent que le chemin vers eux (lu le 11/12 dans le dossier du banc, avant son effacement).
 
-**Effets laissés.** Cache `~/.cache/supply-chain-poc/16/u24-node-n3/` (archive, trois paquets, passage `lecture.6u8Het`), gardé jusqu'à N4. Journaux bruts `16/u24-node-n3-brut-reseau-*.txt` et `-lecture-*.txt`, hors git. Le dossier du banc est effacé (annoncé avant).
+**Effets laissés.** Cache `~/.cache/supply-chain-poc/16/u24-node-n3/` (archive, quatre paquets après le complément, passages `lecture.6u8Het` et `lecture.1QlyYy`), gardé jusqu'à N4. Quatre journaux bruts sous `16/` (`u24-node-n3-brut-reseau-*`, `-complement-*` et deux `-lecture-*`), hors git. Le dossier du banc est effacé (annoncé avant).
 
 ## Complément proposé : `libatomic1` (à sec, avant la question)
 
@@ -150,10 +150,10 @@ Script `c7c6b7c572bc093c`, commit `80c1b3dd`, relu par le conseiller sur ce comm
 | P3 | **tenue** | chaîne de l'index rejouée ; quatre paquets conformes |
 | P4 | **tenue** | `bin/node` et npm présents, aucun `corepack` |
 | P5 | **tenue** | les 8 `NEEDED` sont fournis par les quatre paquets ; `libatomic.so.1` et `libstdc++.so.6` sont des liens relatifs |
-| P6 | **tenue** | 51 couples requis, **aucun manquant**. Plus hautes versions requises : `GLIBC_2.28` (libc), `GLIBCXX_3.4.21` (libstdc++), `GCC_4.2.0` (libgcc_s), `LIBATOMIC_1.0` ; noble définit jusqu'à `GLIBC_2.39`, `GLIBCXX_3.4.33`, `GCC_14.0.0`. (La colonne « plus haute définie » de `libatomic.so.1` est vide dans le journal : son préfixe `LIBATOMIC_` n'est pas dans le filtre d'affichage ; le compte des manquantes, lui, porte sur toutes les versions.) |
+| P6 | **tenue** | 51 couples requis, **aucun manquant**. Plus hautes versions requises : `GLIBC_2.28` (libc), `GLIBCXX_3.4.21` (libstdc++), `GCC_4.2.0` (libgcc_s), `LIBATOMIC_1.0` ; noble définit jusqu'à `GLIBC_2.39`, `GLIBCXX_3.4.33`, `GCC_14.0.0`. (La colonne « plus haute définie » de `libatomic.so.1` est vide dans le journal : son préfixe `LIBATOMIC_` n'est pas dans le filtre d'affichage ; `def-libatomic.so.1.txt` du passage porte `LIBATOMIC_1.0`, `1.1` et `1.2`. Le compte des manquantes porte sur toutes les versions.) |
 | P7 | **tenue** | sous le chargeur de noble (`usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2` du paquet `libc6`), les 8 bibliothèques sont résolues dans les paquets de noble, aucune de l'hôte, aucun « not found » ; `node --version` y répond `v26.15.0` |
 | P8 | **tenue** | `v26.15.0` avec les bibliothèques de l'hôte |
-| P9 | **tenue** | trois `dist` identiques (v26 seule avec l'hôte, v26 seule sous noble, 22.22.0 de l'hôte) : `index.html` `4edbd0c5…`, `marked.umd.js` `aced5612…` ; `bin/node` copié seul suffit |
+| P9 | **tenue** | `bin/node` : 152 966 624 octets, sha256 `8d6c23efd53826dd23137d83c44b504c0909357067947bfc3245513ad42027c6` (lu dans le passage, hors journal) ; trois `dist` identiques (v26 seule avec l'hôte, v26 seule sous noble, 22.22.0 de l'hôte) : `index.html` `4edbd0c5…`, `marked.umd.js` `aced5612…` ; `bin/node` copié seul suffit |
 | P10 | **tenue** | écriture témoin absente sur l'hôte (faite dans le tmpfs de `bwrap`, « vu » à l'intérieur) ; journal filtré |
 
 **Ce que cela établit, et ce que cela n'établit pas.** Le binaire `node` v26.15.0 d'amont tourne avec le chargeur et les quatre bibliothèques de noble (`noble-security` à `20261210T000000Z`), et `build.mjs` y produit le même `dist` qu'avec Node 22. Ce n'est **pas** une exécution dans le chroot de noble (noyau de l'hôte, chargeur explicite) : elle se verra en T ou B. Le `dist` n'est pas comparé à celui de trixie (le témoin reste le binaire Go au banc de D).
@@ -171,5 +171,6 @@ Le chroot de noble doit retenir les quatre versions mesurées ici : `libc6` 2.39
 ## Relectures
 
 - Approche relue par le conseiller **avant** l'écriture.
+- Script relu après `06b41e1d`, `67b8a16c` (lancé : passage 1) et `80c1b3dd` (lancé : complément et passage 2). Résultats relus après `f131122e` et `49f4523a` ; retouches faites ensuite (sha256 de `bin/node`, définitions de `libatomic`, effets laissés, relectures) **non relues**.
 - Prédictions relues **après** le commit `7e1e9f29`. Retouches faites ensuite : exécutions sous `bwrap` (essai à sec fait, dossier d'essai effacé après annonce), `bin/node` copié seul, P1 moyenne pour R2 à R4, chaîne de l'index de noble rejouée, chargeur cherché dans l'arbre, limite du chargeur explicite, critère de L1, témoin négatif par la fonction de comparaison, journaux en comptes, `lire()` de N1, portée de P9, borne de temps comme majorant.
 - **Ces retouches ne sont pas relues** par le conseiller.
