@@ -219,3 +219,32 @@ défaut d'affichage du banc. La valeur est 0.
    jamais.
 3. **Racine d'espaces de travail** : seul un ancêtre dont le motif `workspaces` correspond à la copie la détourne (Y11). Un
    motif qui ne correspond pas (Y15a), ou une copie qui déclare ses propres `workspaces` (Y15b), laisse la copie racine.
+
+## Lectures et prédictions Y16, Y9b et Y17 (relevé `date -u` : 2026-12-11T17:39:23Z), avant `banc/yarn1_formes.sh`
+
+### Lectures (yarn 1.22.22)
+
+- `GitFetcher._fetch` (`cli.js`:90000-90005) essaie d'abord `fetchFromLocal`. Celui-ci lit la première archive présente parmi
+  (`getLocalPaths`, l. 89758-89764) :
+  - le miroir, sous `<basename du chemin de l'URL>-<commit>` (`getTarballMirrorPath`, l. 89731-89752) ;
+  - le miroir, sous le même nom sans commit ;
+  - le cache.
+  Il ne clone (`fetchFromExternal`) qu'en cas d'échec.
+- `findManifest` (l. 41488-41512) lit `package.json`, puis `yarn.json` (registres `npm` puis `yarn`, l. 25940-25946 ;
+  `filename`, l. 32105 et 92943).
+- `extractWorkspaces` (l. 41846-41860) ne retient qu'un tableau, ou un objet avec `packages` ou `nohoist` en tableau. Sinon la
+  recherche de racine **continue vers le parent**.
+- **Témoin git de yarn 1 à la construction dans la forme actuelle** : `pieces_e` n'altère qu'une archive du registre
+  (`ansi-align`). La phrase « la forme actuelle garde la preuve git » venait de la relecture et n'est **pas mesurée** : N.
+
+### Prédictions
+
+| Mesure | Prédiction |
+|---|---|
+| Y16 (miroir pré-rempli par `git archive`, dépôt à `prepare` et dépendance de registre, `unshare -rn`) | code 0 ; aucune exécution de git ; aucun canari ; pas de `ENOTFOUND` ; `node_modules/dep-git` porte `index.js` et `package.json` |
+| Y16t (même projet, miroir vide) | comme Y14a : git lancé, `ENOTFOUND registry.yarnpkg.com`, code 1 |
+| Y9b (`yarn_classic_e2e`, un seul lancement, dossier du miroir créé d'avance, vrai réseau) | code 0 ; 54 fichiers ; miroir égal à celui de Y6 (N) |
+| Y17 `fetch-deps` (façade actuelle, complément de l'URL dans `closure-supplement.json`) | code 0 ; `deps/npm` (forme actuelle), pas de `deps/yarn-classic` |
+| Y17 `generate-env` | code 0 ; pas de `YARN_YARN_OFFLINE_MIRROR` |
+| Y17 `inject-files` | code 0 ; `yarn.lock` réécrit |
+| Y17 construction (`yarn install` sans réseau, comme le Containerfile) | code 0 ; 51 paquets dans `node_modules` ; git lancé pour la dépendance git servie (N) |
