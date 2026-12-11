@@ -63,6 +63,10 @@ Parmi les lignes de Node que l'amont déclare maintenues à la date du relevé :
 
 Une fois ce cadrage relu : les prédictions de N1, à sec, avec les hôtes nommés ; puis la question de lancement de N1.
 
+## Reprise de la cible (11/12)
+
+Après N4 ([résultat](u24-node-n4-predictions.md)), question « Reprendre la cible Ubuntu 24.04 (N5 puis I, L1, T…) ? » posée à 2026-12-11T10:54:14Z ; réponse « **Reprendre (Reco.)** », verbatim, à 10:54:28Z. La cible Ubuntu 24.04 n'est plus suspendue. La réponse ne vaut que la préparation à sec : chaque jalon garde son accord nommé. La suite reprend au jalon I du [dessin](u24-dessin.md) ; N5 entre dans T et D.
+
 ## Relectures
 
 - Relecture du conseiller faite **après** le commit `aeff7919`. Retouches faites ensuite : nodejs sort de L2 et P (pas de L1) ; `universe` côté deb et côté racine ; points câblés de Go listés par grep, avec ce qui n'est pas lu ; pod d'essai et `--dry-run=server` ; RV dans la VM ; critère de choix de la ligne, choix au propriétaire ; estimation dite sans appui mesuré ; témoin du binaire au banc de D ; `NEEDED` contre le cache `16/u24` ; budget dit proposé ; remarque sans Node ramenée à « non évaluée ».
