@@ -40,6 +40,10 @@ La réponse fixe ce que publie N4 (Zot, accord nommé à part, après prédictio
 
 « A (Reco.) », verbatim, réponse reçue à 2026-12-11T10:09:05Z (question posée à 10:08:30Z) : N4 publiera l'archive vérifiée telle quelle dans Zot ; N5 n'ajoutera au chroot que `bin/node`, avec son sha256 comme témoin. Suite : prédictions de N4, à sec, puis accord nommé pour l'écriture dans Zot.
 
+## Erratum (11/12, prédictions de N4)
+
+- « extraire du `xz` n'y est **pas mesuré** » : la présence est **lue**. `xz-utils` 5.8.1-1+deb13u1 figure dans la couche racine de la graine `sbuild-debian13@627a3614`, image de la tâche ([`e0-paquets.log`](../auto-amorcage/e0-paquets.log), ligne 14). Seule l'extraction dans le pod reste à mesurer, en N5. La réponse « A (Reco.) » n'en dépendait pas.
+
 ## Relectures
 
 - Relecture du conseiller faite **après** le commit `4e7b19ec`, avant la question. Retouches faites ensuite : aucune somme amont pour un binaire seul (lu) ; sha256 de `bin/node` comme témoin ; « jusqu'à l'extraction » ; `xz` non mesuré dans la tâche, repli `.tar.gz` ; `libatomic1` en L1 ; RV.

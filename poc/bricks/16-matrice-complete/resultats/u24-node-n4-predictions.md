@@ -13,13 +13,13 @@
 
 | Étape | Accord | Ce qu'elle fait |
 |---|---|---|
-| `local` | aucun (hôte seul, sans réseau, rejouable) | `gpgv` rejoué sur `SHASUMS256.txt.asc` ; sha256 de l'archive égal à la ligne vérifiée ; témoin négatif (copie à un octet inversé, refusée) ; deux poussées dans deux layouts OCI locaux neufs ; lecture du manifeste |
-| `publier` | **nommé** | lecture anonyme du tag avant écriture ; deux poussées dans le vrai Zot ; tirage par digest dans un dossier vide ; copie d'authentification effacée à la sortie, même en cas d'échec |
+| `local` | aucun (hôte seul, sans réseau, rejouable) | `gpgv` rejoué sur `SHASUMS256.txt.asc` ; sha256 de l'archive égal à la ligne vérifiée ; témoin négatif (copie à un octet inversé, refusée) ; deux poussées dans deux layouts OCI locaux ; lecture du manifeste. Chaque passage écrit dans un sous-dossier neuf `local.XXXXXX` : rien n'est effacé d'un passage à l'autre |
+| `publier` | **nommé** | lecture anonyme du tag avant écriture ; deux poussées dans le vrai Zot ; tirage par digest dans un dossier vide ; copie d'authentification effacée à la sortie, même en cas d'échec. Le digest attendu est lu dans le journal de `local`, jamais recopié. Le journal porte une ligne de début et une ligne `# fin` datées, écrite même en cas d'échec (elle borne la fenêtre de `grafana`) |
 | `grafana` | **nommé** (même accord) | au moins 5 min après la fin de `publier` : compte, par l'auditeur, des lignes d'audit de Zot qui citent `entrees/builders/node` et `poc-ecriture` dans la fenêtre du journal de `publier` (± 60 s). Comptes seulement, jamais le corps |
 
 Pas de banc séparé : `local` exerce l'archive, `oras` et le manifeste sans réseau, mais **pas** le chemin de `publier` (authentification, CA, registre distant). Un échec de `publier` s'arrête sans reprise ; toute reprise se demande.
 
-Dossier de travail : `~/.cache/supply-chain-poc/16/u24-node-n4/` (layouts `l1`, `l2`, dossier de tirage, copie d'authentification en 0600). Journaux : `resultats/u24-node-n4-<étape>.log`, chemins personnels filtrés, lignes à motif jeton masquées.
+Dossier de travail : `~/.cache/supply-chain-poc/16/u24-node-n4/` (passages `local.XXXXXX` avec leurs layouts `l1` et `l2`, dossier de tirage `tire.XXXXXX`, copie d'authentification en 0600 effacée à la sortie). Journaux : `resultats/u24-node-n4-<étape>.log`, chemins personnels filtrés, lignes à motif jeton masquées.
 
 ## Prédictions
 
@@ -30,18 +30,32 @@ Dossier de travail : `~/.cache/supply-chain-poc/16/u24-node-n4/` (layouts `l1`, 
 | Q3 | local | témoin négatif | refusé (sha256 différent, même taille) |
 | Q4 | local | deux layouts locaux | même digest de manifeste ; ce digest **n'est pas prédit** : il devient la prédiction de Q6 |
 | Q5 | local | manifeste | une seule couche ; digest de la couche = `sha256:` + somme de Q2 (fichier poussé tel quel) ; type `…node-archive.v1.tar+xz` ; titre `node-v26.15.0-linux-x64.tar.xz` ; type d'artefact `…node-archive.v1` |
-| Q6 | publier | lecture anonyme de `entrees/builders/node:v26.15.0` avant écriture | absent (jamais publié) ; s'il existe, arrêt sans écrire |
+| Q6 | publier | code HTTP de `GET /v2/entrees/builders/node/manifests/v26.15.0`, sans identifiants | **404** (jamais publié). **200** : le tag existe, arrêt sans écrire. **Tout autre code** (000 injoignable, 401, erreur TLS, 5xx) : arrêt sans écrire, jamais lu comme « absent ». Le code 404 pour un dépôt inconnu sous `anonymousPolicy: read` n'est pas mesuré : un autre code arrête à tort, sans danger |
 | Q7 | publier | deux poussées | même digest, égal au digest de Q4 |
 | Q8 | publier | tirage par digest dans un dossier vide | archive égale (sha256 de Q2) ; copie d'authentification absente après la sortie |
 | Q9 | grafana | lignes d'audit de Zot (`{noeud="sc-stockage", source="audit-zot"}`, filtrées sur `entrees/builders/node` et `poc-ecriture`) | au moins une ligne dans la fenêtre |
 
 Le sélecteur de Q9 est repris de RV-41 de bookworm ([`d12-rv-porte.sh`](../d12-rv-porte.sh)), tenu le 10/12 pour `poc-replay`.
 
+**Reprise** : après un échec en Q7 ou Q8, le tag peut exister, et Q6 arrêtera le passage suivant. Une reprise se demande. Elle n'admettrait le tag présent que si son digest (en-tête `Docker-Content-Digest`) est égal à celui de Q4.
+
+## Commandes
+
+Liste fermée : rien d'autre ne part vers le réseau.
+
+- **`local`** (hôte, sans réseau) : `gpgv --homedir <passage>/gnupg-node --keyring <passage>/gnupg-node/node.gpg --output - --status-fd 3` sur `SHASUMS256.txt.asc` ; `sha256sum` ; copie à un octet inversé ; `oras push --oci-layout` deux fois (`mise exec`, oras 1.3.6) ; `jq` sur le manifeste.
+- **`publier`** (vrai Zot, par l'hôte, adresse de `commun.sh`, CA `08/pki/ca-poc.crt`) :
+  1. `curl -q -sS --proto '=https' --cacert <CA> -o /dev/null -D <entêtes> -w '%{http_code}'` sur `/v2/entrees/builders/node/manifests/v26.15.0`, avec l'en-tête `Accept` du manifeste OCI, sans identifiants, sans `-L` (Q6) ;
+  2. `oras push` deux fois vers `entrees/builders/node:v26.15.0`, `--ca-file` et `--registry-config` sur la copie d'authentification de `poc-ecriture` en 0600 (Q7) ;
+  3. `oras pull` par digest dans `tire.XXXXXX`, même configuration (Q8).
+- **`grafana`** (lancé au moins 5 min après la ligne `# fin` de `publier` ; la garde refuse plus tôt sans écrire de journal) : un `curl -q -K -` vers le proxy Loki de Grafana, identifiants de l'auditeur passés par l'entrée standard, `query_range` avec `sum(count_over_time({noeud="sc-stockage", source="audit-zot"} |= "entrees/builders/node" |= "poc-ecriture" [<fenêtre>]))`. La fenêtre va du début à la fin du journal de `publier`, ± 60 s. Seul le compte est lu.
+- **Effet définitif** : l'étape 2 de `publier`.
+
 ## Ce qui n'est pas mesuré avant l'accord
 
 - **État de sc-stockage et de Zot** : non lus (lire la VM ou Zot demande un accord). L'incident du 09/12 (bail DHCP) a été réparé par un redémarrage ; rien n'a été relu depuis la clôture de bookworm le 10/12. Si Zot ne répond pas, `publier` s'arrête en Q6 sans rien écrire.
 - **Configuration de Zot en service** : seule la copie versionnée est lue.
-- **`xz` dans l'image de `construire-builder`** : N5, comme le dit la question de la forme.
+- **`xz` dans l'image de `construire-builder`** : **lu**, pas exécuté. `xz-utils` 5.8.1-1+deb13u1 figure dans la couche racine de la graine `sbuild-debian13@627a3614`, qui est l'image de la tâche ([`e0-paquets.log`](../auto-amorcage/e0-paquets.log), ligne 14, lu dans `var/lib/dpkg/status` le 05/12). L'amorce ne l'installe pas, mais elle met `liblzma5` en 5.8.1-1+deb13u2. Un `tar -xJf` dans le pod n'est pas mesuré : ce sera le pod d'essai de N5. La question de la forme disait « non mesuré » : c'était une lecture incomplète de ma part.
 - **Rejeu de zéro** : `rejeu-bloc.sh` republie l'archive de Go ; celle de Node n'y entre pas dans N4. Elle y entrera avec la cible noble, si la 16 entre au rejeu.
 
 ## Effets laissés
@@ -53,8 +67,9 @@ Le sélecteur de Q9 est repris de RV-41 de bookworm ([`d12-rv-porte.sh`](../d12-
 ## Accord et budget
 
 - **Accord nommé** : écriture définitive dans Zot (`entrees/builders/node:v26.15.0`, compte `poc-ecriture`), lectures de Zot (Q6, Q8), compte Grafana par l'auditeur (Q9), lancement des trois étapes après commit et relecture du script. Ni VM, ni `kubectl`, ni sudo, ni requête externe, ni signature.
-- **Budget** : dans la 16 (réponse « Dans la 16 (Reco.) » du 11/12, 09:41:20Z, pour N3). Le cadrage estimait N1 à N4 à environ 4 h de session, **sans appui mesuré**. La borne calendaire de la 16 vaut **156,6 h** au 11/12 10:37:05Z (depuis le 2026-12-04T22:00:45Z, première ligne du chrono), nuits et pauses comprises : c'est un majorant, face au seuil des 2× de 320 h. Comme l'a écrit N3, cette borne dépassera les 4 pw (160 h) de l'estimation vers 14:00:45Z le 11/12, par le seul calendrier.
+- **Budget** : dans la 16. La question de 09:38:53Z portait sur le chantier Node amont entier (« N1 à N5 ») ; réponse « Dans la 16 (Reco.) » à 09:41:20Z. Le cadrage estimait N1 à N4 à environ 4 h de session, **sans appui mesuré**. La borne calendaire de la 16 vaut **156,6 h** au 11/12 10:37:05Z (depuis le 2026-12-04T22:00:45Z, première ligne du chrono), nuits et pauses comprises : c'est un majorant, face au seuil des 2× de 320 h. Comme l'a écrit N3, cette borne dépassera les 4 pw (160 h) de l'estimation vers 14:00:45Z le 11/12, par le seul calendrier.
 
 ## Relectures
 
-- Aucune à ce stade.
+- Relecture du conseiller faite **après** le commit `0bbc6737`, avant la question. Retouches faites ensuite : `xz-utils` lu dans la graine ; observable de Q6 à trois issues, lecture anonyme sans configuration de l'hôte ; reprise ; section « Commandes » ; ligne `# fin` du journal de `publier` ; sous-dossiers neufs pour `local` ; budget « N1 à N5 ».
+- **Ces retouches ne sont pas relues** par le conseiller.
