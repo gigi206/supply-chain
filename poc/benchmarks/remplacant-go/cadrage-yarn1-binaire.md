@@ -402,3 +402,36 @@ Elle remplace la section 2 du cadrage, d'après les mesures et les trois décisi
 - l'égalité au fichier avec Hermeto n'est pas mesurée ;
 - yarn 2+ face à un `package.json` parent (N) ;
 - le défaut de boucle de `yarn_hotes.py`.
+
+### Additif à la conception après relecture (relevé `date -u` : 2026-12-11T18:16:44Z), avant les tests
+
+1. **Collisions et alias** :
+   - les entrées attendues sont dédupliquées par adresse et empreintes. Un alias npm (`rightpad@npm:leftpad`), qui donne deux
+     blocs avec le même `resolved`, attend un seul fichier ;
+   - deux adresses différentes qui donnent le même nom de miroir sont refusées **avant** yarn. Le nom vient de
+     `getTarballMirrorPath` (`cli.js`:63411 pour le registre et les URL, 89731 pour git), dérivé du source BSD de yarn ;
+   - Hermeto refuse de même après yarn, sauf alias (`yarn_classic/main.py`:250 et suivantes).
+2. **Registre à sha1 seul** (verrou sans `integrity`) : aucune preuve plus faible qu'aujourd'hui. `launch` fusionne le
+   complément relu, puis le contrôle du miroir passe par `digest.Verify`, qui exige une empreinte forte (`digest.go`:113-140).
+   Sans complément, l'entrée est refusée, comme une URL à sha1 seul.
+3. **Liste revue** : chaque `resolved` du registre et d'URL passe `f.Net.Check` avant yarn, comme pour gem. C'est la porte du
+   client de closure, qui ne télécharge plus.
+4. **Périmètre de la copie**, modèle de `makeNpmCopy` du chapitre npm : sous `<sortie>/.tmp-yarn1/src`, à leur place relative à
+   la racine des sources, on copie :
+   - le `package.json` (sans `scripts`) et le `yarn.lock` du paquet ;
+   - le `package.json` (sans `scripts`) de chaque espace de travail et de chaque dossier local (`file:` ou `link:` vers un
+     dossier) ;
+   - les archives des entrées `file:`.
+   Ces chemins sont déjà contrôlés dans les sources (`before.go`:135-143). Un `../` depuis la copie retombe donc dans
+   `.tmp-yarn1/src`. Rien d'autre des sources n'est copié.
+5. **Paquet sans entrée pour yarn** (verrou vide, ou seulement `file:`, `link:` et espaces de travail) : yarn n'est pas lancé,
+   et node et corepack ne sont pas exigés. Le contrôle reste celui d'aujourd'hui. Cela concerne `yarn_classic_corepack_ignored`,
+   `yarn_classic_lifecycle_scripts` et `yarn_classic_yarn_path_ignored`.
+6. **Sonde `--version`** : même environnement entier, dans un dossier neuf et vide, après la porte de l'ancêtre.
+7. **Ancêtres** : ils sont calculés sur le chemin résolu de la copie, liens suivis, car yarn part de son dossier courant réel.
+   Le refus nomme le fichier ancêtre et dit le remède : placer la sortie hors de ce dossier. Prix en plus : une sortie de la
+   façade placée dans le dépôt d'un monorepo à `workspaces` est refusée.
+8. **Prix en plus** : `yarn install` extrait aussi `node_modules` dans la copie, alors que seul le miroir sert.
+9. **Contrôle après yarn sans témoin de bout en bout** : yarn refuse lui-même une archive altérée avant ce contrôle (Y7). Un
+   témoin de banc passera par `CLOSURE_COREPACK`, vers une enveloppe qui lance le vrai corepack puis altère le miroir. Il est
+   prévu au banc du chapitre.

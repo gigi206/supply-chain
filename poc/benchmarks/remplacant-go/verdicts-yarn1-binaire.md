@@ -281,3 +281,19 @@ Aucun `/tmp/.yarn*` n'a été créé (`YARN_CACHE_FOLDER` partout).
 - **Porte Y11** : un ancêtre de la copie dont `package.json` ou `yarn.json` porte une clé `workspaces` peut détourner yarn
   (Y11). Un motif qui ne correspond pas ne le fait pas (Y15a). Une copie qui déclare ses `workspaces` sous forme de tableau,
   ou d'objet avec `packages`, s'en protège (Y15b). Sous forme d'objet sans `packages` ni `nohoist`, la recherche remonte.
+
+## Prédictions Y18, répétition générale (relevé `date -u` : 2026-12-11T18:16:44Z), avant `banc/yarn1_repetition.sh`
+
+Y18 reproduit la conception et son additif ([cadrage-yarn1-binaire.md](cadrage-yarn1-binaire.md)) à la main, sans closure, sur
+`yarn_classic_e2e` :
+- copie à la place relative des sources ;
+- miroir créé d'avance, avec l'archive git de fecha posée par `git archive` ;
+- un seul lancement de `node corepack.js yarn@1.22.22` ;
+- environnement entier, `PATH` réduit au dossier de node.
+
+| Mesure | Prédiction |
+|---|---|
+| Y18 sonde | code 0, `1.22.22` |
+| Y18 | code 0 ; 54 fichiers dans le miroir ; archive git inchangée à l'octet ; `yarn.lock` inchangé ; une seule exécution, node |
+| Y18t (archive git sous un mauvais nom) | sonde comme Y18 ; `install` en échec, car yarn veut cloner et git manque au `PATH` ; tentative d'exécution de git en échec, sans réseau vers git |
+| `/tmp/.yarn*` | 0 |
