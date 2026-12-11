@@ -644,3 +644,14 @@ Le dossier de banc a été effacé après lecture.
   - **G7-F**, une gem, mot de passe faux, `--no-suggestions` : **1** demande 401, code 2. Confiance moyenne ;
   - **G7-Q**, groupe de 83, 403 sur la spec d'actionpack, `--no-suggestions` : 156 demandes « juste » après le 403 (2 par gem
     restante), 82 fichiers, code 2. Confiance moyenne.
+
+## Mesures G7 (2026-12-11T14:07:11Z à 14:07:24Z, `banc/gem_temoins.sh g7` sur `4aff582c`, journal `resultats/gem-temoins-4.txt`)
+
+| Mesure | Prédiction | Mesuré | Verdict |
+|---|---|---|---|
+| G7-F, une gem, mot de passe faux, `--no-suggestions` | 1 demande 401, code 2 | **1** demande 401 « fausse », code 2, 0,13 s | **tenue** |
+| G7-Q, 83 gems, 403 sur une spec, `--no-suggestions` | 156 demandes « juste » après le 403, 82 fichiers, code 2 | 156 « juste » après le 403, 82 fichiers justes, code 2 | **tenue** |
+
+`--no-suggestions` entre dans la commande : un mot de passe faux s'arrête à **une** demande, comme le client. Le résidu des
+groupes reste celui de G6-Q : 2 demandes avec identifiants par gem restante après un 401 ou un 403 venu après un premier
+succès. Le dossier de banc a été effacé après lecture.

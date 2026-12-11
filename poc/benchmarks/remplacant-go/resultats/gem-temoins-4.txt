@@ -1,0 +1,12 @@
+début 2026-12-11T14:07:11Z
+== g7-f : code 2 ; durée 0.13 s ; .gem écrits 0, dont sha256 = CHECKSUMS 0 ; canaris : contenus 1, noms 0
+   journal :  1 index/401/fausse;
+   401 /repository/rubygems-proxy/specs.4.8.gz fausse
+   sortie (3 dernières lignes) : ERROR:  Could not find a valid gem 'rake' (13.4.2), here is why:           Unable to download data from https://canari-login-7f3a:REDACTED@127.0.0.1:18443/repository/rubygems-proxy/ - bad response Unauthorized 401 (https://canari-login-7f3a:REDACTED@127.0.0.1:18443/repository/rubygems-proxy/specs.4.8.gz) 
+   demandes « fausse » : 1
+== g7-q : code 2 ; durée 10.31 s ; .gem écrits 82, dont sha256 = CHECKSUMS 82 ; canaris : contenus 1, noms 0
+   journal :  82 gems/200/juste; 1 index/200/juste; 82 quick/200/juste; 1 quick/403/juste;
+   403 /repository/rubygems-proxy/quick/Marshal.4.8/actionpack-8.1.3.gemspec.rz juste
+   sortie (3 dernières lignes) : Downloaded websocket-driver-0.8.2 Downloaded websocket-extensions-0.1.5 Downloaded zeitwerk-2.8.2 
+   403 en position 10 sur 166 demandes ; demandes après le 403 : 156 ; « juste » après le 403 : 156
+fin 2026-12-11T14:07:24Z
