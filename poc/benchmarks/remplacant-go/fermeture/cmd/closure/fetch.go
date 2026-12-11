@@ -156,6 +156,13 @@ func cmdFetch(args []string) int {
 			break
 		}
 	}
+	// Gemfile.locks: gem downloads (the bundler proxy, or the lockfile's remote), the cache is not read for them
+	for _, p := range packages {
+		if p.Type == "bundler" && o.cache != "" {
+			opts.Log("bundler: the cache is not read for Gemfile.locks, the real gem downloads (owner's decisions of 11/12/2026)")
+			break
+		}
+	}
 	// pip's wheels: pip downloads them (cadrage-pip-binaire.md), the cache is not read for them
 	for _, p := range packages {
 		if p.Type == "pip" && o.cache != "" && o.wheels {

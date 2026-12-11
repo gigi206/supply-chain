@@ -272,7 +272,7 @@ func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
 		return single(x, err)
 	}
 	m, ok := map[string]func(common.Entry) (common.Entry, error){
-		"npm": f.npm, "pypi": f.pypi, "cargo": f.cargo, "golang": f.golang, "gem": f.gem, "maven": f.maven,
+		"npm": f.npm, "pypi": f.pypi, "cargo": f.cargo, "golang": f.golang, "maven": f.maven,
 		"nuget": f.nuget, "composer": f.composer, "generic": f.generic, "rpm": f.rpm, "deb": f.deb,
 	}[e.Type]
 	if !ok {

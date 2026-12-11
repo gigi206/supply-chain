@@ -124,12 +124,11 @@ func gemRC(source, login, password string) (string, error) {
 		if bad(login) || bad(password) {
 			return "", common.Refuse("gem proxy credentials: an empty value or a control character cannot be written for gem (gemrc)")
 		}
-		pu, err := url.Parse(source)
-		if err != nil {
+		scheme, rest, ok := strings.Cut(source, "://")
+		if !ok {
 			return "", common.Refuse("gem: source not readable for the gemrc")
 		}
-		pu.User = url.UserPassword(login, password)
-		s = pu.String()
+		s = scheme + "://" + gemEscape(login) + ":" + gemEscape(password) + "@" + rest
 	}
 	if strings.ContainsAny(source, " \t#\"'{}[],&*!|>%`") || strings.IndexFunc(source, unicode.IsControl) >= 0 {
 		return "", common.Refuse("gem: source %s cannot be written in the gemrc", common.ReprStr(source))
@@ -137,13 +136,27 @@ func gemRC(source, login, password string) (string, error) {
 	return ":sources:\n- " + s + "\n", nil
 }
 
+// gemEscape escapes every byte that is not unreserved (RFC 3986): rubygems unescapes the credentials with CGI.unescape
+// (rubygems/request.rb:144-146, uri_formatter.rb), which reads "+" as a space; Go's userinfo escaping leaves "+" as is.
+func gemEscape(s string) string {
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-' || c == '.' || c == '_' || c == '~' {
+			b.WriteByte(c)
+		} else {
+			fmt.Fprintf(&b, "%%%02X", c)
+		}
+	}
+	return b.String()
+}
+
 // hideGemOutput removes from gem's output every URL holding "@", then the login and the password, raw or escaped.
 func hideGemOutput(s, login, password string) string {
 	s = reAtURL.ReplaceAllString(s, "<URL with credentials, not shown>")
 	var vals []string
 	if login != "" && password != "" {
-		ui := url.UserPassword(login, password).String()
-		vals = append(vals, ui, ui[strings.Index(ui, ":")+1:], url.QueryEscape(password), url.PathEscape(password))
+		vals = append(vals, gemEscape(login)+":"+gemEscape(password), gemEscape(password), url.QueryEscape(password), url.PathEscape(password))
 	}
 	vals = append(vals, password, login)
 	sort.Slice(vals, func(i, j int) bool { return len(vals[i]) > len(vals[j]) })
@@ -273,6 +286,17 @@ func FindGem(tmp string) (string, string, error) {
 	return link, s, nil
 }
 
+// gemSource is the source gem reads for an item: under the bundler registry proxy, the proxy's prefix for rubygems.org (the
+// rule "path": proxy + the registry path, so downloads/<file> under the prefix), never rubygems.org itself; another remote of
+// the lockfile is read as is (closure's reviewed list, launch), as closure's client did. It does not depend on the downloader
+// given (a read-only cache in front of the proxy hides its Target).
+func gemSource(it gemItem, proxy string) string {
+	if proxy != "" && it.Source == "https://rubygems.org/" {
+		return proxy
+	}
+	return it.Source
+}
+
 // gemDone: the entries given to gem, by gemKey: the sha256 of the file written, or the reason of the refusal.
 type gemDone struct {
 	written map[string]string
@@ -289,19 +313,7 @@ func (f *Closure) gemDownloads(by map[string]common.Entry, o Options) (gemDone, 
 	for k, e := range by {
 		it, err := gemItemOf(e)
 		if err == nil {
-			if t, ok := f.Net.(interface {
-				Target(string) (string, bool, error)
-			}); ok {
-				var tu string
-				var proxied bool
-				if tu, proxied, err = t.Target(it.URL); err == nil && proxied {
-					if !strings.HasSuffix(tu, "/downloads/"+it.File) {
-						err = common.Refuse("gem: the registry proxy does not serve %s under downloads/", it.File)
-					} else {
-						it.Source = strings.TrimSuffix(tu, "downloads/"+it.File)
-					}
-				}
-			}
+			it.Source = gemSource(it, o.GemProxy)
 		}
 		if err != nil {
 			d.failed[k] = err.Error()
@@ -365,7 +377,7 @@ func (f *Closure) gemDownloads(by map[string]common.Entry, o Options) (gemDone, 
 				failed = true
 				why := "gem: " + it.File + " not written by gem"
 				if runErr != nil {
-					why = runErr.Error()
+					why = "gem: " + it.File + ": " + runErr.Error()
 				}
 				d.failed[k] = why
 				continue

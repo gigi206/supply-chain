@@ -139,14 +139,7 @@ func (f *Closure) golang(e common.Entry) (common.Entry, error) {
 	return common.Entry{}, common.Refuse("golang: archives are downloaded by go")
 }
 
-func (f *Closure) gem(e common.Entry) (common.Entry, error) {
-	u := strings.ReplaceAll(common.Val(e.URL), "http://rubygems.org/", "https://rubygems.org/")
-	b, ok, err := f.downloadVerify(e, u)
-	if err != nil {
-		return common.Entry{}, err
-	}
-	return f.writeEntry(e, "gem/"+common.FinalName(u), b, u, ok)
-}
+// gem: the registry gems are downloaded by the real gem (gem.go), never here; git gems by the real git.
 
 func (f *Closure) maven(e common.Entry) (common.Entry, error) {
 	u := common.Val(e.URL)

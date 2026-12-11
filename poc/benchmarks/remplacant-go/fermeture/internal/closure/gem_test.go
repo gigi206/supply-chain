@@ -86,6 +86,11 @@ func TestGemRC(t *testing.T) {
 	if err != nil || s != ":sources:\n- https://canari-login-7f3a:canari%2Fmdp%4091bd%3Ax%25y@127.0.0.1:18443/repository/rubygems-proxy/\n" {
 		t.Fatalf("%q %v", s, err)
 	}
+	// "+" and the other sub-delims are escaped too: rubygems unescapes with CGI.unescape ("+" would become a space)
+	s, err = gemRC("https://h/", "l+1", "a+b c$&=;,")
+	if err != nil || s != ":sources:\n- https://l%2B1:a%2Bb%20c%24%26%3D%3B%2C@h/\n" {
+		t.Fatalf("%q %v", s, err)
+	}
 	_, err = gemRC("https://h/", "l", "a\nb")
 	refusal(t, err, "control character")
 	if _, err = gemRC("https://h/", "l", "a\nb"); err != nil && strings.Contains(err.Error(), "a\nb") {
@@ -104,6 +109,23 @@ func TestHideGemOutput(t *testing.T) {
 	}
 	if !strings.Contains(s, "Unable to download data from") || !strings.Contains(s, "401") {
 		t.Fatalf("the rest of the output is kept: %q", s)
+	}
+}
+
+func TestGemSource(t *testing.T) {
+	it, _ := gemItemOf(gemE("rake", "13.4.2", ""))
+	// under the bundler proxy, rubygems.org is never read directly, whatever the downloader (a cache hides Target)
+	if s := gemSource(it, "https://127.0.0.1:18443/repository/rubygems-proxy/"); s != "https://127.0.0.1:18443/repository/rubygems-proxy/" {
+		t.Fatal(s)
+	}
+	if s := gemSource(it, ""); s != "https://rubygems.org/" {
+		t.Fatal(s)
+	}
+	o := gemE("x", "1.0", "")
+	o.URL = common.S("https://gems.example/downloads/x-1.0.gem")
+	ito, _ := gemItemOf(o)
+	if s := gemSource(ito, "https://p/"); s != "https://gems.example/" {
+		t.Fatal(s)
 	}
 }
 

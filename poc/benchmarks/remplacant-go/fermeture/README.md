@@ -160,6 +160,18 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   not download are left out, named in the log); `deps/gomod/pkg/mod/cache/download` holds the `.zip`, `.mod` and `.info`
   files, equal to Hermeto 0.64.0's on go-oras and go-yq. A vendored package: go's archives only feed the `vendor/` comparison,
   nothing is written. `--cache` is not read for gomod.
+- **bundler by the real gem** (owner's decisions of 11/12/2026, `../cadrage-bundler-binaire.md`): `bundle` is not run (it
+  evaluates the Gemfile and switches its own version first). closure reads `Gemfile.lock`, applies the entries' rules, then
+  runs `gem fetch <name>:<version>... --platform <p> --no-suggestions --config-file <gemrc>` once per source and platform, in
+  series. `gem` of the PATH (or `CLOSURE_GEM`, absolute) and its `ruby` (or `CLOSURE_RUBY`, absolute) are linked alone as
+  the whole PATH; only rubygems 3.6 is admitted; a system `/etc/gemrc` refuses the run. The gemrc (0600) holds the only
+  source, the bundler proxy's prefix with its credentials escaped byte by byte, never on the command line; new HOME,
+  GEM_HOME, GEM_PATH, GEM_SPEC_CACHE and XDG_* per run. Under credentials, the first run carries one gem, and no run goes
+  with them after a failure. Only the expected files are taken (another file refuses the run), each checked against its
+  digests and written under `deps/gem` with the lockfile's address. An URL holding `@` is never shown. `--cache` is not
+  read for bundler. Named gaps: an absolute redirection to any https host is followed (without credentials); a 401 or 403
+  on an index or a spec in the middle of a run lets up to 2 requests per remaining gem go with the credentials; about 10 s
+  per run (the index). The façade leaves the platform gems out, as Hermeto does.
 - **Registry proxy** (owner's decisions "Les honorer", "Oui, le mandataire", then "Oui, phase 2", 04/12/2026; ADR 0009 additifs):
   `HERMETO_<MANAGER>__PROXY_URL` (case-insensitive, wins over `<manager>.proxy_url` of `--config-file`; `goproxy_url` moves to
   gomod), set by konflux-build-cli for all seven managers whatever the request; the proxy of a manager not requested, and the
@@ -195,7 +207,8 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   `npmAuthIdent` in base64 in closure's settings file for yarn (0600; Hermeto writes the clear form, which yarn reads wrong
   when the password holds `${`). **gomod**: a `netrc` file (0600) read by go under `GOAUTH=netrc`, `machine` being the host
   and port of the proxy; a blank in the login or the password, and credentials with a canonical `GOPROXY`, are refused; go
-  is not run again after a `401 Unauthorized` or `403 Forbidden` (Hermeto runs it up to 5 times). **pip, pnpm, bundler,
+  is not run again after a `401 Unauthorized` or `403 Forbidden` (Hermeto runs it up to 5 times). **bundler**: gem's own gemrc
+  (above). **pip, pnpm,
   cargo, yarn 2+'s conditional entries**: closure's client sends `Authorization: Basic …` under the proxy's prefixes only
   (pip: its index and the files under its files prefix, never a file fetched directly, unlike Hermeto; cargo: `config.json`
   and the crates under `dl`, a header where Hermeto uses cargo's token), until the chapter giving each manager its real
