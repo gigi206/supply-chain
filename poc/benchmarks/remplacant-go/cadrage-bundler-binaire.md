@@ -473,3 +473,13 @@ Mêmes conditions que la phase 4 (hors réseau, `captures-gem`), `banc/gem_temoi
   rend `nokogiri-1.19.4-x86_64-linux-gnu.gem` ; rake, qui n'a pas de spec de cette plateforme, rend `rake-13.4.2.gem` par le
   repli de `fetch_gems` (la plus grande spec de toutes les plateformes). Code 0. Confiance moyenne. C'est ce repli qui oblige
   closure à ne garder que le fichier au nom attendu.
+
+## Mesures G5 (2026-12-11T13:59:05Z à 13:59:29Z, `banc/gem_temoins.sh g5` sur `e759cab0`, journal `resultats/gem-temoins-2.txt`)
+
+| Mesure | Prédiction | Mesuré | Verdict |
+|---|---|---|---|
+| G5-P juste (`canari/mdp@91bd:x%y`, échappé dans le gemrc) | tout « juste » | 3 demandes « juste », code 0, sha256 juste ; aucun morceau du mot de passe écrit | **tenue** |
+| G5-P faux | 401, mot de passe absent brut et échappé | code 2, 3 demandes 401 ; sortie `https://canari-login-7f3a:REDACTED@…` ; 0 occurrence du mot de passe, brut, échappé ou en morceau | **tenue** (le login paraît, comme en G4-F) |
+| G5-X, `--platform x86_64-linux-gnu nokogiri:1.19.4 rake:13.4.2` | nokogiri de la plateforme, rake par repli, code 0 | `nokogiri-1.19.4-x86_64-linux-gnu.gem` et `rake-13.4.2.gem`, sha256 égaux à l'oracle, code 0 | **tenue** : le repli existe, closure ne gardera que le nom attendu |
+
+Le dossier de banc a été effacé après lecture. Les mesures demandées avant la conception sont faites.

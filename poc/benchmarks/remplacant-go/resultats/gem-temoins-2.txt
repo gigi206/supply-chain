@@ -1,0 +1,20 @@
+début 2026-12-11T13:59:05Z
+== g5-p-juste : code 0 ; durée 10.27 s ; .gem écrits 1, dont sha256 = CHECKSUMS 1 ; canaris : contenus 0, noms 0
+   journal :  1 gems/200/juste; 1 index/200/juste; 1 quick/200/juste;
+   sortie (3 dernières lignes) : Downloaded rake-13.4.2 
+   mot de passe dans la sortie : brut 0, échappé 0, morceau « mdp@91bd » 0, morceau « mdp%4091bd » 0
+   fichiers écrits (hors cmd.sh, gemrc, log) qui portent un morceau : 0
+== g5-p-faux : code 2 ; durée 0.13 s ; .gem écrits 0, dont sha256 = CHECKSUMS 0 ; canaris : contenus 1, noms 0
+   journal :  3 index/401/fausse;
+   401 /repository/rubygems-proxy/specs.4.8.gz fausse
+   401 /repository/rubygems-proxy/latest_specs.4.8.gz fausse
+   401 /repository/rubygems-proxy/prerelease_specs.4.8.gz fausse
+   sortie (3 dernières lignes) : ERROR:  Could not find a valid gem 'rake' (13.4.2), here is why:           Unable to download data from https://canari-login-7f3a:REDACTED@127.0.0.1:18443/repository/rubygems-proxy/ - bad response Unauthorized 401 (https://canari-login-7f3a:REDACTED@127.0.0.1:18443/repository/rubygems-proxy/specs.4.8.gz) 
+   mot de passe dans la sortie : brut 0, échappé 0, morceau « mdp@91bd » 0, morceau « mdp%4091bd » 0
+   fichiers écrits (hors cmd.sh, gemrc, log) qui portent un morceau : 0
+== g5-x : code 0 ; durée 10.33 s ; .gem écrits 2, dont sha256 = CHECKSUMS 1 ; canaris : contenus 0, noms 0
+   journal :  2 gems/200; 1 index/200; 3 quick/200;
+   sortie (3 dernières lignes) : Downloaded nokogiri-1.19.4-x86_64-linux-gnu Downloaded rake-13.4.2 
+   nokogiri-1.19.4-x86_64-linux-gnu.gem : sha256 égal à l'oracle
+   rake-13.4.2.gem : sha256 égal à l'oracle
+fin 2026-12-11T13:59:29Z
