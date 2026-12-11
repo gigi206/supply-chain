@@ -92,6 +92,12 @@ La même question citait la présence des bibliothèques « dans la liste du chr
 
 Borne calendaire de la 16, lue dans le chrono : du 2026-12-04T22:00:45Z (première ligne) au 2026-12-11T09:35:04Z, soit **155,6 h**, nuits et pauses comprises : c'est un **majorant** du temps actif. Sur la base de 40 h par pw (convention de la session, [`q-base-options.md`](q-base-options.md), ligne 57), le seuil des 2× vaut **320 h** (8 pw). La borne dépassera l'estimation de 4 pw (160 h) vers 14:00:45Z le 11/12, par le seul calendrier : ce n'est pas un appui pour le budget. Le budget « dans la 16 » de Node amont reste proposé, non confirmé.
 
+## Accord et budget
+
+- « Lancer N3 (Reco.) », verbatim, réponse reçue à 2026-12-11T09:41:20Z (question posée à 09:38:53Z) : téléchargements, vérifications, `readelf`, exécutions sous `bwrap` et `build.mjs`. Un rejeu de `lecture` après correction est couvert ; un rejeu de `reseau` ne l'est pas.
+- « Dans la 16 (Reco.) », verbatim, même réponse : le chantier Node amont (N1 à N5) entre dans le budget de la 16 ; la règle des 2× de la 16 s'applique.
+- Script : [`u24-node-n3.sh`](../u24-node-n3.sh), écrit après l'accord.
+
 ## Relectures
 
 - Approche relue par le conseiller **avant** l'écriture.
