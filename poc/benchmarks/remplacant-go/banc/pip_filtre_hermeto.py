@@ -54,3 +54,15 @@ for ident, entree in (("PH4", {"type": "pip", "allow_binary": "true"}), ("PH5", 
     except pydantic.ValidationError as e:
         r = "refusée : " + "; ".join(f"{'.'.join(map(str, x['loc']))} {x['type']}" for x in e.errors())
     print(f"{ident} : {r} ; avis {avis or 'aucun'}")
+
+# PH6 et PH6b (décision « Refuser », cadrage) : formes d'allow_binary admises par le modèle d'entrée de Hermeto
+formes = [True, False, 1, 0, 2, 1.0, 0.0, None, "true", "True", "TRUE", "false", "1", "0", "yes", "no", "on", "off", "t", "f",
+          "y", "n", "", "x", " true", "Yes", "ON", "T", "No", "OFF", "F"]
+res = collections.defaultdict(list)
+for v in formes:
+    try:
+        m = PipPackageInput.model_validate({"type": "pip", "allow_binary": v})
+        res["vrai" if m.binary is not None else "faux"].append(repr(v))
+    except pydantic.ValidationError:
+        res["refusé"].append(repr(v))
+print("PH6 : " + " ; ".join(f"{k} {', '.join(res[k])}" for k in ("vrai", "faux", "refusé")))
