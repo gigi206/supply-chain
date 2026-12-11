@@ -114,6 +114,33 @@ COREPACK_HOME="$POC_OUTILS/corepack" COREPACK_ENABLE_NETWORK=0 "$POC_OUTILS/core
 cd / && rm -rf -- "${d:?}"
 '''
 
+[tasks."outils:yarn1"]
+description = "yarn 1.22.22 par corepack 0.34.0 (Node de mise), signature du registre npm et sha512 de l'integrity vérifiés par corepack, sha1 publié égal au défaut de corepack, dans $POC_OUTILS/corepack (remplaçant de Hermeto, chapitre yarn 1 ; forme choisie par le propriétaire le 11/12/2026, « corepack (Reco.) »)"
+run = '''
+set -eu
+t=$(mktemp -d -p "$POC_OUTILS")
+printf '{"packageManager":"yarn@1.22.22"}' > "$t/package.json"
+cd "$t"
+# sans empreinte dans la spec, corepack vérifie la signature du registre (clés intégrées) puis le sha512 de l'integrity
+env -u COREPACK_INTEGRITY_KEYS -u COREPACK_NPM_REGISTRY COREPACK_HOME="$POC_OUTILS/corepack" COREPACK_ENABLE_DOWNLOAD_PROMPT=0 COREPACK_DEFAULT_TO_LATEST=0 corepack install
+# sha1 et integrity publiés par le registre, face au défaut de corepack et à l'empreinte écrite par corepack
+curl -sSf https://registry.npmjs.org/yarn/1.22.22 > "$t/meta.json"
+python -I -c "
+import base64, json, sys
+d = json.load(open(sys.argv[1]))['dist']
+c = json.load(open(sys.argv[2]))
+s = d['shasum']; i = base64.b64decode(d['integrity'].split('-', 1)[1]).hex()
+print('sha1 publié', s, 'égal au défaut de corepack' if s == 'ac34549e6aa8e7ead463a7407e1c7390f61a6610' else 'ÉCART')
+print('sha512 publié', 'égal à celui de corepack' if c['hash'] == 'sha512.' + i else 'ÉCART : ' + c['hash'])
+sys.exit(0 if s == 'ac34549e6aa8e7ead463a7407e1c7390f61a6610' and c['hash'] == 'sha512.' + i else 1)
+" "$t/meta.json" "$POC_OUTILS/corepack/v1/yarn/1.22.22/.corepack"
+cd / && rm -rf -- "${t:?}"
+t=$(mktemp -d -p "$POC_OUTILS")
+cd "$t"
+COREPACK_HOME="$POC_OUTILS/corepack" COREPACK_ENABLE_NETWORK=0 corepack yarn@1.22.22 --version
+cd / && rm -rf -- "${t:?}"
+'''
+
 [tasks."outils:remplacant"]
 description = "Remplaçant de Hermeto, pièce E : sommes de mise.lock (Maven, Gradle, CMake, conan) face aux sommes publiées en amont, signature GPG de Maven (KEYS d'Apache, trousseau temporaire), meson 1.12.1 (roue seule, sans dépendance) en venv par hash"
 run = '''

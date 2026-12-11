@@ -249,3 +249,25 @@ fera avant les prédictions de ces témoins (N).
 Quelle que soit la forme, rien ne télécharge yarn pendant un prefetch : le binaire est posé avant, épinglé et vérifié, et
 closure refuse s'il manque. Pour yarn 1, closure **forcerait** `COREPACK_ENABLE_NETWORK=0`, au lieu de transmettre celui de
 l'appelant comme pour yarn 2+.
+
+## Forme d'installation : « corepack (Reco.) » (relevé `date -u` juste après la réponse : 2026-12-11T17:09:48Z)
+
+La question donnait trois options : corepack, yarn autonome (`.asc`) et « Mesurer d'abord ». La réponse vaut accord pour
+installer yarn 1.22.22 par corepack, par une tâche `outils:yarn1` de `mise.toml`, sur le modèle d'`outils:yarn`.
+
+### Tâche `outils:yarn1` et prédictions (avant le lancement)
+
+- La tâche lance `corepack install`, sur un `packageManager` `yarn@1.22.22` **sans empreinte**, sous
+  `COREPACK_HOME=$POC_OUTILS/corepack` et `COREPACK_DEFAULT_TO_LATEST=0`, sans `COREPACK_INTEGRITY_KEYS` ni
+  `COREPACK_NPM_REGISTRY`.
+- Elle relit ensuite les métadonnées publiées par le registre (`registry.npmjs.org/yarn/1.22.22`) et compare :
+  - `dist.shasum` au défaut de corepack ;
+  - `dist.integrity` à l'empreinte écrite par corepack.
+- Puis elle lance `corepack yarn@1.22.22 --version` sous `COREPACK_ENABLE_NETWORK=0`, dans un dossier vide.
+
+| Prédiction | Contenu |
+|---|---|
+| I-1 | `corepack install` rend le code 0. corepack vérifie la signature du registre (l. 22323-22330) : pas d'erreur de signature |
+| I-2 | `dist.shasum` = `ac34549e6aa8e7ead463a7407e1c7390f61a6610`, le défaut de corepack ; `.corepack` porte `sha512.<integrity publiée>` |
+| I-3 | `corepack yarn@1.22.22 --version` rend `1.22.22` sous `COREPACK_ENABLE_NETWORK=0` |
+| I-4 | yarn 4.18.0 est inchangé dans le même `COREPACK_HOME` (`.corepack` : sha256 `89199138f25c591e…` avant) ; aucun `lastKnownGood.json` n'est créé ; `bin/` est inchangé (`yarn`, `yarnpkg`) |
