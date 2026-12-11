@@ -1,0 +1,114 @@
+début 2026-12-11T13:04:03Z
+-- Phase 1 : gem seul, sans mandataire
+/etc/gemrc : Aucun fichier ou répertoire de ce type
+== bg1-version : code 0 ; durée 0.06 s
+   commande : env -i HOME=<W>/bg1-version/maison GEM_HOME=<W>/bg1-version/gemhome GEM_PATH=<W>/bg1-version/gemhome GEM_SPEC_CACHE=<W>/bg1-version/speccache XDG_CONFIG_HOME=<W>/bg1-version/xdg/config XDG_CACHE_HOME=<W>/bg1-version/xdg/cache XDG_DATA_HOME=<W>/bg1-version/xdg/data PATH=/usr/bin:/bin LANG=C.UTF-8 gem --version > <W>/bg1-version/log 2>&1
+   sortie (8 dernières lignes) :
+     3.6.7
+   fichiers .gem écrits : 
+   canaris écrits : 
+== bg1-env : code 0 ; durée 0.08 s
+   commande : env -i HOME=<W>/bg1-env/maison GEM_HOME=<W>/bg1-env/gemhome GEM_PATH=<W>/bg1-env/gemhome GEM_SPEC_CACHE=<W>/bg1-env/speccache XDG_CONFIG_HOME=<W>/bg1-env/xdg/config XDG_CACHE_HOME=<W>/bg1-env/xdg/cache XDG_DATA_HOME=<W>/bg1-env/xdg/data PATH=/usr/bin:/bin LANG=C.UTF-8 gem env --config-file <W>/bg1-env/gemrc > <W>/bg1-env/log 2>&1
+   sortie (8 dernières lignes) :
+          - :backtrace => true
+          - :bulk_threshold => 1000
+          - "config_file_name" => "<W>/bg1-env/gemrc"
+       - REMOTE SOURCES:
+          - https://rubygems.org/
+       - SHELL PATH:
+          - /usr/bin
+          - /bin
+   fichiers .gem écrits : 
+   canaris écrits : 
+   plugins/ de ~/.cache/supply-chain-argo-l3/remplacant-go/bundler-mesures-1/bg1-env/gemhome : Aucun fichier ou répertoire de ce type 
+== bg2-base : code 2 ; durée 0.21 s
+   commande : strace -f -qq -e trace=execve\,openat -o <W>/bg2-base/strace env -i HOME=<W>/bg2-base/maison GEM_HOME=<W>/bg2-base/gemhome GEM_PATH=<W>/bg2-base/gemhome GEM_SPEC_CACHE=<W>/bg2-base/speccache XDG_CONFIG_HOME=<W>/bg2-base/xdg/config XDG_CACHE_HOME=<W>/bg2-base/xdg/cache XDG_DATA_HOME=<W>/bg2-base/xdg/data PATH=/usr/bin:/bin LANG=C.UTF-8 gem fetch rake -v 13.4.2 --platform ruby --clear-sources --sour
+   sortie (8 dernières lignes) :
+     ERROR:  Could not find a valid gem 'rake' (= 13.4.2), here is why:
+               Unable to download data from https://rubygems.org/ - Socket::ResolutionError: Failed to open TCP connection to rubygems.org:443 (getaddrinfo: Name or service not known) (https://rubygems.org/specs.4.8.gz)
+   fichiers .gem écrits : 
+   execve : 3 ; programmes :  1 execve("/usr/bin/env"; 1 execve("/usr/bin/gem"; 1 execve("/usr/bin/ruby";
+   .rb ouverts hors /usr/lib/ruby, /usr/share/rubygems-integration, /usr/lib/x86_64-linux-gnu/ruby : 
+   fichiers ouverts sous <W>/bg2-base (hors strace et log) : <W>/bg2-base/gemrc 
+   canaris écrits : 
+== bg2-plugin : code 2 ; durée 0.20 s
+   commande : strace -f -qq -e trace=execve\,openat -o <W>/bg2-plugin/strace env -i HOME=<W>/bg2-plugin/maison GEM_HOME=<W>/bg2-plugin/gemhome GEM_PATH=<W>/bg2-plugin/gemhome GEM_SPEC_CACHE=<W>/bg2-plugin/speccache XDG_CONFIG_HOME=<W>/bg2-plugin/xdg/config XDG_CACHE_HOME=<W>/bg2-plugin/xdg/cache XDG_DATA_HOME=<W>/bg2-plugin/xdg/data PATH=/usr/bin:/bin LANG=C.UTF-8 gem fetch rake -v 13.4.2 --platform ruby --clea
+   sortie (8 dernières lignes) :
+     ERROR:  Could not find a valid gem 'rake' (= 13.4.2), here is why:
+               Unable to download data from https://rubygems.org/ - Socket::ResolutionError: Failed to open TCP connection to rubygems.org:443 (getaddrinfo: Name or service not known) (https://rubygems.org/specs.4.8.gz)
+   fichiers .gem écrits : 
+   execve : 3 ; programmes :  1 execve("/usr/bin/env"; 1 execve("/usr/bin/gem"; 1 execve("/usr/bin/ruby";
+   .rb ouverts hors /usr/lib/ruby, /usr/share/rubygems-integration, /usr/lib/x86_64-linux-gnu/ruby : <W>/bg2-plugin/gemhome/plugins/canari_plugin.rb 
+   fichiers ouverts sous <W>/bg2-plugin (hors strace et log) : <W>/bg2-plugin/gemhome/plugins <W>/bg2-plugin/gemhome/plugins/canari_plugin.rb <W>/bg2-plugin/gemrc 
+   canaris écrits : gemhome-plugins 
+== bg2-rubyopt : code 2 ; durée 0.13 s
+   commande : env -i HOME=<W>/bg2-rubyopt/maison GEM_HOME=<W>/bg2-rubyopt/gemhome GEM_PATH=<W>/bg2-rubyopt/gemhome GEM_SPEC_CACHE=<W>/bg2-rubyopt/speccache XDG_CONFIG_HOME=<W>/bg2-rubyopt/xdg/config XDG_CACHE_HOME=<W>/bg2-rubyopt/xdg/cache XDG_DATA_HOME=<W>/bg2-rubyopt/xdg/data PATH=/usr/bin:/bin LANG=C.UTF-8 RUBYOPT=-r<W>/canari-rubyopt.rb gem fetch rake -v 13.4.2 --platform ruby --clear-sources --source https
+   sortie (8 dernières lignes) :
+     ERROR:  Could not find a valid gem 'rake' (= 13.4.2), here is why:
+               Unable to download data from https://rubygems.org/ - Socket::ResolutionError: Failed to open TCP connection to rubygems.org:443 (getaddrinfo: Name or service not known) (https://rubygems.org/specs.4.8.gz)
+   fichiers .gem écrits : 
+   canaris écrits : gemhome-plugins rubyopt 
+== bg2-gemdeps : code 2 ; durée 0.15 s
+   commande : env -i HOME=<W>/bg2-gemdeps/maison GEM_HOME=<W>/bg2-gemdeps/gemhome GEM_PATH=<W>/bg2-gemdeps/gemhome GEM_SPEC_CACHE=<W>/bg2-gemdeps/speccache XDG_CONFIG_HOME=<W>/bg2-gemdeps/xdg/config XDG_CACHE_HOME=<W>/bg2-gemdeps/xdg/cache XDG_DATA_HOME=<W>/bg2-gemdeps/xdg/data PATH=/usr/bin:/bin LANG=C.UTF-8 RUBYGEMS_GEMDEPS=<W>/Gemfile-gemdeps gem fetch rake -v 13.4.2 --platform ruby --clear-sources --source 
+   sortie (8 dernières lignes) :
+     ERROR:  Could not find a valid gem 'rake' (= 13.4.2), here is why:
+               Unable to download data from https://rubygems.org/ - Socket::ResolutionError: Failed to open TCP connection to rubygems.org:443 (getaddrinfo: Name or service not known) (https://rubygems.org/specs.4.8.gz)
+   fichiers .gem écrits : 
+   canaris écrits : gemhome-plugins rubyopt 
+-- Phase 2 : chemins demandés à un mandataire de banc vide (404 partout)
+== bg4-rake : code 2 ; durée 1.20 s
+   commande : strace -f -qq -e trace=execve\,openat -o <W>/bg4-rake/strace env -i HOME=<W>/bg4-rake/maison GEM_HOME=<W>/bg4-rake/gemhome GEM_PATH=<W>/bg4-rake/gemhome GEM_SPEC_CACHE=<W>/bg4-rake/speccache XDG_CONFIG_HOME=<W>/bg4-rake/xdg/config XDG_CACHE_HOME=<W>/bg4-rake/xdg/cache XDG_DATA_HOME=<W>/bg4-rake/xdg/data PATH=/usr/bin:/bin LANG=C.UTF-8 SSL_CERT_FILE=<W>/tls/ac.pem gem fetch rake -v 13.4.2 --platfor
+   sortie (8 dernières lignes) :
+     ERROR:  Could not find a valid gem 'rake' (= 13.4.2), here is why:
+               Unable to download data from https://127.0.0.1:18443/repository/rubygems-proxy/ - bad response Not Found 404 (https://127.0.0.1:18443/repository/rubygems-proxy/specs.4.8.gz)
+   fichiers .gem écrits : 
+   execve : 3 ; programmes :  1 execve("/usr/bin/env"; 1 execve("/usr/bin/gem"; 1 execve("/usr/bin/ruby";
+   .rb ouverts hors /usr/lib/ruby, /usr/share/rubygems-integration, /usr/lib/x86_64-linux-gnu/ruby : 
+   fichiers ouverts sous <W>/bg4-rake (hors strace et log) : <W>/bg4-rake/gemrc 
+   canaris écrits : gemhome-plugins rubyopt 
+   journal du mandataire (3 demandes) :
+     404 /repository/rubygems-proxy/specs.4.8.gz
+     404 /repository/rubygems-proxy/latest_specs.4.8.gz
+     404 /repository/rubygems-proxy/prerelease_specs.4.8.gz
+== bg4-nokogiri : code 2 ; durée 1.19 s
+   commande : strace -f -qq -e trace=execve\,openat -o <W>/bg4-nokogiri/strace env -i HOME=<W>/bg4-nokogiri/maison GEM_HOME=<W>/bg4-nokogiri/gemhome GEM_PATH=<W>/bg4-nokogiri/gemhome GEM_SPEC_CACHE=<W>/bg4-nokogiri/speccache XDG_CONFIG_HOME=<W>/bg4-nokogiri/xdg/config XDG_CACHE_HOME=<W>/bg4-nokogiri/xdg/cache XDG_DATA_HOME=<W>/bg4-nokogiri/xdg/data PATH=/usr/bin:/bin LANG=C.UTF-8 SSL_CERT_FILE=<W>/tls/ac.pem ge
+   sortie (8 dernières lignes) :
+     ERROR:  Could not find a valid gem 'nokogiri' (= 1.19.4), here is why:
+               Unable to download data from https://127.0.0.1:18443/repository/rubygems-proxy/ - bad response Not Found 404 (https://127.0.0.1:18443/repository/rubygems-proxy/specs.4.8.gz)
+   fichiers .gem écrits : 
+   execve : 3 ; programmes :  1 execve("/usr/bin/env"; 1 execve("/usr/bin/gem"; 1 execve("/usr/bin/ruby";
+   .rb ouverts hors /usr/lib/ruby, /usr/share/rubygems-integration, /usr/lib/x86_64-linux-gnu/ruby : 
+   fichiers ouverts sous <W>/bg4-nokogiri (hors strace et log) : <W>/bg4-nokogiri/gemrc 
+   canaris écrits : gemhome-plugins rubyopt 
+   journal du mandataire (3 demandes) :
+     404 /repository/rubygems-proxy/specs.4.8.gz
+     404 /repository/rubygems-proxy/latest_specs.4.8.gz
+     404 /repository/rubygems-proxy/prerelease_specs.4.8.gz
+-- Phase 5 : bundle3.3 sur un banc minimal (Gemfile à canari)
+== bb-2.5.22 : code 17 ; durée 0.37 s
+   commande : strace -f -qq -e trace=execve\,openat -o <W>/bb-2.5.22/strace env -i HOME=<W>/bb-2.5.22/maison GEM_HOME=<W>/bb-2.5.22/gemhome GEM_PATH=<W>/bb-2.5.22/gemhome GEM_SPEC_CACHE=<W>/bb-2.5.22/speccache XDG_CONFIG_HOME=<W>/bb-2.5.22/xdg/config XDG_CACHE_HOME=<W>/bb-2.5.22/xdg/cache XDG_DATA_HOME=<W>/bb-2.5.22/xdg/data PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/bundle3.3 cache --no-install --all-platforms >
+   sortie (8 dernières lignes) :
+     Don't run Bundler as root. Installing your bundle as root will break this
+     application for all non-root users on this machine.
+     Could not reach host index.rubygems.org. Check your network connection and try
+     again.
+   fichiers .gem écrits : 
+   execve : 6 ; programmes :  2 execve("/bin/sh"; 1 execve("/usr/bin/bundle3.3"; 1 execve("/usr/bin/env"; 1 execve("/usr/bin/stty"; 1 execve("/usr/bin/tput";
+   .rb ouverts hors /usr/lib/ruby, /usr/share/rubygems-integration, /usr/lib/x86_64-linux-gnu/ruby : 
+   fichiers ouverts sous <W>/bb-2.5.22 (hors strace et log) : <W>/bb-2.5.22/gemhome/bundler.lock <W>/bb-2.5.22/src/.bundle/config <W>/bb-2.5.22/src/Gemfile <W>/bb-2.5.22/src/Gemfile.lock 
+   canaris écrits : bundle-2.5.22 gemhome-plugins rubyopt 
+== bb-4.0.16 : code 17 ; durée 0.36 s
+   commande : strace -f -qq -e trace=execve\,openat -o <W>/bb-4.0.16/strace env -i HOME=<W>/bb-4.0.16/maison GEM_HOME=<W>/bb-4.0.16/gemhome GEM_PATH=<W>/bb-4.0.16/gemhome GEM_SPEC_CACHE=<W>/bb-4.0.16/speccache XDG_CONFIG_HOME=<W>/bb-4.0.16/xdg/config XDG_CACHE_HOME=<W>/bb-4.0.16/xdg/cache XDG_DATA_HOME=<W>/bb-4.0.16/xdg/data PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/bundle3.3 cache --no-install --all-platforms >
+   sortie (8 dernières lignes) :
+     Don't run Bundler as root. Installing your bundle as root will break this
+     application for all non-root users on this machine.
+     Bundler 2.5.22 is running, but your lockfile was generated with 4.0.16. Installing Bundler 4.0.16 and restarting using that version.
+     There was an error installing the locked bundler version (4.0.16), rerun with the `--verbose` flag for more details. Going on using bundler 2.5.22.
+     Could not reach host index.rubygems.org. Check your network connection and try
+     again.
+   fichiers .gem écrits : 
+   execve : 6 ; programmes :  2 execve("/bin/sh"; 1 execve("/usr/bin/bundle3.3"; 1 execve("/usr/bin/env"; 1 execve("/usr/bin/stty"; 1 execve("/usr/bin/tput";
+   .rb ouverts hors /usr/lib/ruby, /usr/share/rubygems-integration, /usr/lib/x86_64-linux-gnu/ruby : 
+   fichiers ouverts sous <W>/bb-4.0.16 (hors strace et log) : <W>/bb-4.0.16/gemhome/bundler.lock <W>/bb-4.0.16/src/.bundle/config <W>/bb-4.0.16/src/Gemfile <W>/bb-4.0.16/src/Gemfile.lock 
+   canaris écrits : bundle-2.5.22 bundle-4.0.16 gemhome-plugins rubyopt 
+fin 2026-12-11T13:04:08Z

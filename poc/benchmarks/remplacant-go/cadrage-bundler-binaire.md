@@ -212,3 +212,35 @@ Prédictions, sur les 4 cas (une invocation par entrée `GEM`) :
 - Les dépendances git restent clonées par le vrai git, comme pour cargo (« Clones de closure »).
 - Rien n'est installé : ruby, `gem` et `bundle3.3` sont déjà sur l'hôte. Aucun lien `bundle` n'est créé.
 - La construction (pièce E) n'est pas touchée.
+
+## Mesures des phases 1, 2 et 5 (2026-12-11T13:04:03Z à 13:04:08Z, `banc/bundler_binaire.sh` sur `93a7df23`, journal `resultats/bundler-binaire-1.txt`)
+
+Toutes sous `unshare -rn`. Dossier de banc : `~/.cache/supply-chain-argo-l3/remplacant-go/bundler-mesures-1`.
+
+| Mesure | Prédiction | Mesuré | Verdict |
+|---|---|---|---|
+| BG-1, version | 3.6.7 | `gem --version` : 3.6.7. `/etc/gemrc` absent sur l'hôte. Avec `GEM_PATH` posé, `gem env` ne donne qu'un chemin, le `GEM_HOME` neuf (pas de `/var/lib/gems`) | **tenue** |
+| BG-2, programmes | aucun `execve` après ruby | 3 `execve` : `env -i`, `/usr/bin/gem` (son interpréteur est `#!/usr/bin/env ruby`), `/usr/bin/ruby`. Rien après ruby | **tenue** |
+| BG-2, `.rb` hors des dossiers de Ruby | aucun | aucun, sauf le canari de `$GEM_HOME/plugins` quand il est posé | **tenue** |
+| BG-2, canaris du dossier courant (racine, `lib/`) | non chargés | non chargés | **tenue** |
+| BG-2, canari de `$GEM_HOME/plugins` | chargé | chargé | **tenue** : un `GEM_HOME` neuf est nécessaire |
+| BG-2, `RUBYOPT=-r<canari>` | chargé | chargé | **tenue** : `env -i` est nécessaire |
+| BG-2, `RUBYGEMS_GEMDEPS` | N | non chargé par `gem fetch` | mesuré |
+| BG-3, échec sans réseau | code non nul, source nommée, pas de `.gem` | code 2 ; « Unable to download data from https://rubygems.org/ … (https://rubygems.org/specs.4.8.gz) » ; aucun `.gem` ; 0,13 à 0,21 s, sans relance visible | **tenue** ; durée mesurée |
+| BG-4, index | N | 3 demandes, toutes en 404 : `specs.4.8.gz`, `latest_specs.4.8.gz`, `prerelease_specs.4.8.gz`. Les mêmes pour `rake` (ruby) et pour `nokogiri` (`x86_64-linux-gnu`). Aucune demande `/info/`, `/api/` ni `quick/`. Échec en 1,2 s | mesuré |
+| BB-G, évaluation du `Gemfile` (verrou 2.5.22) | canari écrit | **canari écrit** ; code 17, « Could not reach host index.rubygems.org » ; `.bundle/config` des sources ouvert ; `/bin/sh`, `stty` et `tput` lancés | **tenue** |
+| BB-V, verrou `BUNDLED WITH 4.0.16` | bascule tentée ou avertissement, N | « Bundler 2.5.22 is running, but your lockfile was generated with 4.0.16. Installing Bundler 4.0.16 and restarting using that version. » puis, faute de réseau, « Going on using bundler 2.5.22 ». Le canari est aussi écrit | mesuré : **bascule tentée** |
+
+### Lecture
+
+- **L'index de `gem fetch` est l'index complet**, au format Marshal. rubygems 3.6.7 le lit par
+  `Gem::SafeMarshal.safe_load` (`/usr/lib/ruby/vendor_ruby/rubygems/source.rb`:192-194), pas par `Marshal.load`. C'est une
+  lecture de rubygems, pas une mesure de sa sûreté.
+- **Conséquence pour (a)** : un mandataire doit servir `specs.4.8.gz`, `latest_specs.4.8.gz` et `prerelease_specs.4.8.gz`.
+  Le client de closure et Hermeto n'ont besoin que de `/downloads/`. Que le Nexus serve ces index, leur taille, et si `gem`
+  les télécharge à chaque invocation ou une fois par `GEM_SPEC_CACHE` partagé : N, en phase 3.
+- **`bundle` est confirmé comme refus** : il évalue le `Gemfile` (BB-G), lance des programmes, lit `.bundle/config` des
+  sources, et tente d'installer une autre version de Bundler quand le verrou le demande (BB-V). Avec le réseau, ce serait du
+  code téléchargé puis exécuté. Trois verrous sur quatre du banc le déclencheraient.
+- **Rien ne départage encore (a) et (b)** : la phase 3 (téléchargement servi, BG-2b, BG-5 à BG-12) demande le réseau ou un
+  Nexus de banc recréé.
