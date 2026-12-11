@@ -212,8 +212,8 @@ func Yarn1Match(files map[string][]byte, want []Yarn1Want) (map[string]npmFile, 
 
 // yarn1Run is the outcome of yarn1Downloads.
 type yarn1Run struct {
-	written map[string]string // npmKey -> sha256 of the file written
-	failed  map[string]string // npmKey of the entries of a refused package -> the package's refusal
+	done   map[string]common.Entry // npmKey -> the entry as written (name and version of an https archive read from it, as closure's client did)
+	failed map[string]string       // npmKey of the entries of a refused package -> the package's refusal
 }
 
 // testYarn1Runner stands for node, corepack and yarn in the unit tests of Fetch; nil otherwise. It gets the copy's mirror (git
@@ -239,7 +239,7 @@ func FindCorepack(node string) (string, error) {
 // yarn1Downloads runs yarn for every yarn 1 package of the request and writes the archives of its mirror that pass the controls.
 // byKey holds the launched entries downloaded by yarn (rules of the entries applied), by npmKey.
 func (f *Closure) yarn1Downloads(src string, packages []lockfiles.Package, byKey map[string]common.Entry, o Options) (yarn1Run, error) {
-	res := yarn1Run{written: map[string]string{}, failed: map[string]string{}}
+	res := yarn1Run{done: map[string]common.Entry{}, failed: map[string]string{}}
 	refused := map[string]bool{}
 	for _, x := range f.RefusedEntries {
 		refused[common.Purl(x.Entry)] = true
@@ -339,11 +339,11 @@ func (f *Closure) yarn1Downloads(src string, packages []lockfiles.Package, byKey
 				break
 			}
 			placed = append(placed, e)
-			res.written[npmKey(e)] = *s.SHA256
+			res.done[npmKey(e)] = s
 		}
 		if why != "" {
 			for _, e := range placed {
-				delete(res.written, npmKey(e))
+				delete(res.done, npmKey(e))
 			}
 			f.refuse(mainPurl, why)
 			leaveOut()

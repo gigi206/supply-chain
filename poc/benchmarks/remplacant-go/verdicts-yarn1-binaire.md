@@ -348,3 +348,18 @@ la suite, les prédictions viennent d'abord, puis le banc.
 - `diff_fermetures.py` le donne au cas `yarn_classic_e2e`, à l'oracle comme à closure.
 - Prédiction : `yarn_classic_e2e` **égal** à l'oracle (`deps/` égaux, 54 fichiers de chaque côté, `closure.json` égal à
   `fermeture.json` traduit, `bom.json` égal hors ajouts) ; les deux autres restent égaux ; bilan 3 sur 3.
+
+### Mesure avec le complément (18:31:24Z à 18:31:28Z, binaire `5e1c29c6`, journal `resultats/yarn1-diff-2.txt`)
+
+- `yarn_classic_e2e` : `deps/` égaux (54 fichiers), `closure.json` égal octet pour octet, mais **`bom.json` différent**. Le
+  composant de l'URL camelcase s'appelle `mkdirp@8.0.0` (nom d'alias du verrou) chez closure, et `camelcase@8.0.0` (nom lu dans
+  l'archive) chez l'oracle. Prédiction **non tenue**.
+- Cause : un **défaut du code**. `npmPlace` relit le nom dans l'archive, mais `yarn1Downloads` ne gardait que le sha256, et
+  `Fetch` reprenait l'entrée lancée.
+- Correction : test de `Fetch` d'abord (`d571b8dd`, qui échoue sur ce nom), puis `yarn1Run.done` garde l'entrée placée, comme
+  pnpm. Binaire `471f783583d4a145`, `go test` vert.
+
+### Mesure après correction (18:32:40Z à 18:32:42Z, binaire `471f7835`, journal `resultats/yarn1-diff-3.txt`)
+
+- **Bilan 3 sur 3 égaux.** `yarn_classic_e2e` : 54 fichiers, `closure.json` égal, `bom.json` égal hors ajouts (dépendances,
+  portée, licences).

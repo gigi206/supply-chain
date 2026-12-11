@@ -244,9 +244,8 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 		}
 		if len(launched[i]) == 1 && IsYarn1ByYarn(launched[i][0]) {
 			x := launched[i][0]
-			if s, ok := yarn1Done.written[npmKey(x)]; ok {
-				x.SHA256 = &s
-				doneSet = append(doneSet, x)
+			if d, ok := yarn1Done.done[npmKey(x)]; ok {
+				doneSet = append(doneSet, d)
 				continue
 			}
 			why, ok := yarn1Done.failed[npmKey(x)]
