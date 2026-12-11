@@ -138,7 +138,7 @@ echo "== MT-403"
 CAPX=$CAPG
 d=$W/interdit; cas "$d" bundler; A=/gems/actionpack-8.1.3.gem
 facade "$d" bundler "$PORT" "--exige-auth $W/exige --interdit $A" "" $(variables_de bundler "$MDP"); r=$?
-echo "MT-403 bundler : code $r ; $(journal "$d") ; demandes après le 403 : $(awk -v a="$A" 'f {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; refus qui nomment actionpack : $(grep -c 'actionpack-8\.1\.3\.gem' "$d/log") ; gems écrites : $(find "$d/output/deps" -name '*.gem' 2>/dev/null | wc -l) ; $(canaris "$d")"
+echo "MT-403 bundler : code $r ; $(journal "$d") ; demandes après le 403 : $(awk -v a="$A" 'f {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; 403 servi sur : $(awk '$1 == 403 {print $2}' "$d/journal" | tr '\n' ' '); refus : $(grep -c 'refused pkg:gem/' "$d/log") ; lignes Forbidden 403 : $(grep -c 'Forbidden 403' "$d/log") ; gems écrites : $(find "$d/output/deps" -name '*.gem' 2>/dev/null | wc -l) ; $(canaris "$d")"
 d=$W/interdit-spec; cas "$d" bundler; A=/quick/Marshal.4.8/actionpack-8.1.3.gemspec.rz
 facade "$d" bundler "$PORT" "--exige-auth $W/exige --interdit $A" "" $(variables_de bundler "$MDP"); r=$?
 echo "MT-403q bundler : code $r ; $(journal "$d") ; demandes « juste » après le 403 : $(awk -v a="$A" 'f && / juste$/ {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; gems écrites : $(find "$d/output/deps" -name '*.gem' 2>/dev/null | wc -l) ; $(canaris "$d")"
