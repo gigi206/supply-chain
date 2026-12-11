@@ -735,3 +735,45 @@ lecture.
   son index). Façade `{"type": "pip", "path": "install"}` sans roues, sous `unshare -rn`, mandataire en copie sur `captures`.
   Prédiction **PP-1** : code 0, un seul fichier `mdurl-0.1.2.tar.gz` téléchargé par le client de closure (2 demandes : index et
   sdist). Confiance moyenne : une absence de `requirements-build.txt` peut faire refuser, ou avertir.
+
+## PP-1 tenue, changements des bancs et prédictions du rejeu 38 (relevé `date -u` : 2026-12-11T14:24:22Z, avant les changements)
+
+**PP-1** (2026-12-11T14:23:42Z à 14:23:45Z, `resultats/pip-porteur-1.txt`) : code 0 ; un seul fichier,
+`deps/pip/mdurl-0.1.2.tar.gz` ; 2 demandes (index `simple/mdurl/`, sdist). **Tenue.** Le porteur des témoins du client
+sera cette source, avec un second sdist pur, `pyjwt==2.15.1` (dans `captures`, sans dépendance requise), pour que la
+garde après un 403 ait au moins une autre archive à retenir.
+
+### Changements des bancs (choix de session « porteur pip minimal », à valider avec le chapitre)
+
+- `mandataire_commun.sh` : `CAPG` (captures avec index rubygems, manifeste `nexus-captures-gem.sha256`) et
+  `source_de pip-porteur` (mdurl et pyjwt, lignes tirées de `pip-sigstore`, dépôt git à « origin »).
+- `konflux_mandataire.sh` : bundler servi par `CAPG` (mesure, témoins) ; X5 bundler sur `/gems/actionpack-8.1.3.gem` ;
+  témoin neuf `redirige-absolue` ; X5 du client (`client-altere`, `client-redirige`, `client-sans-repli`) sur
+  `/packages/mdurl/0.1.2/mdurl-0.1.2.tar.gz` du porteur pip.
+- `mandataires_temoins.sh` : bundler servi par `CAPG` ; MT-403 bundler sur `/gems/actionpack-8.1.3.gem` ; MT-403q bundler
+  (spec `quick/`) ; MT-403 du client sur le porteur pip.
+
+### Prédictions (rejeu 38, lignes touchées ; le reste égal au rejeu 37, à ses aléas connus près)
+
+- **Fermetures** (`diff_fermetures`, réseau ouvert) : 4 cas Ruby égaux, comme l'essai ; bilan 43 sur 43 inchangé.
+- **Pièce E** : « propshaft installé (… 84 gems now installed.) » et le témoin « mismatched checksums » inchangés (sortie de
+  `closure fetch`, toutes plateformes).
+- **konflux bundler** : base code 0 ; mesure code 0 ; X2 `167 200` (1 index, 83 specs, 83 gems) ; X1 **83** fichiers, 83
+  marqués avec mandataire, sortie identique hors marque ; X6 0.
+- **X5 bundler** :
+  - `altere` : code 5, « sha256 digest mismatch » sur actionpack (contrôle de closure après `gem`) ;
+  - `redirige` (relatif) : code 5, refus par le plantage de `gem` (« gem fetch failed »), **pas** par une porte ;
+  - `redirige-absolue` : **code 0, bom.json écrit** (recul nommé : `gem` suit, closure garde le fichier au bon digest) ;
+  - `sans-repli` (réseau ouvert) : code 5, 1 réponse 404, aucune demande à rubygems.org.
+- **X5 du client** (porteur pip) : `client-altere` code 5 « digest mismatch » ; `client-redirige` code 5 « redirect outside
+  the reviewed list » ; `client-sans-repli` code 5, un 404.
+- **MT bundler** : base code 0, `167 200/-` ; juste code 0, `168 200/juste` (première gem seule), sortie égale à la base,
+  0 canari ; sans code 5, **83** `401/sans` ; faux code 5, **1** `401/fausse`, 0 canari.
+- **MT-403 bundler** (`/gems/`) : code 5 ; 403 au 5e fichier de la seconde invocation ; **0** demande après le 403 ; les
+  gems d'avant écrites.
+- **MT-403q bundler** (spec `quick/` d'actionpack) : code 5 ; `gem` continue : **156** demandes « juste » après le 403
+  (prix validé) ; actionpack seul refusé.
+- **MT-403 du client** (porteur pip, `mdurl` interdit) : code 5 ; aucune demande avec identifiants après le 403 (garde du
+  client) ; refus de pyjwt « not sent with the proxy credentials, after … 403 » si sa demande vient après.
+- **Rejeu** : code de fin comme au rejeu 37 ; durée plus longue d'environ 4 min (MT, konflux, témoins : une dizaine de lots
+  `gem` d'environ 10 s ; `diff_fermetures` : environ 1 min de plus).
