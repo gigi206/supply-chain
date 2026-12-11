@@ -370,3 +370,47 @@ dans `nexus/captures-gem`, manifeste commité (`banc/nexus-captures-gem.sha256`,
   `quick/` par gem, et la gem sous `gems/`. Le Nexus 3.94.0 sert les trois.
 - **Restent N** : identifiants et redirections (phase 4, hors réseau sur `captures-gem`), et la revalidation de l'index par
   un Nexus en direct.
+
+## Phase 4 : lectures, cadrage et prédictions (relevé `date -u` : 2026-12-11T13:45:45Z, avant `banc/gem_temoins.sh`)
+
+### Lectures (rubygems 3.6.7, sans rien lancer)
+
+- **Plusieurs gems par invocation** : `gem fetch` accepte plusieurs arguments `nom:version`
+  (`rubygems/command.rb`:201-212). `--platform` vaut pour toute l'invocation (`commands/fetch_command.rb`, `fetch_gems`).
+- **Choix de la plateforme** : `fetch_gems` garde les specs de la plateforme demandée, **sauf s'il n'y en a aucune** : il
+  prend alors la plus grande de toutes les plateformes. Sous (a), closure ne garderait donc que le fichier au nom attendu.
+- **Arrêt** : une gem introuvable donne le code 2 et l'invocation passe à la suivante (`next`). Une erreur de téléchargement
+  (`FetchError`) n'est pas rattrapée par cette boucle.
+- **Identifiants** : le Basic ne vient que de l'URL de la demande (`rubygems/request.rb`:144-146). Une redirection suit le
+  `Location` (jusqu'à 10, refus de https vers http, `remote_fetcher.rb`:221-234) : l'URL d'arrivée n'a pas d'identifiants.
+- **Masquage** : `FetchError` retire le mot de passe du message quand l'URL y figure sous sa forme exacte
+  (`remote_fetcher.rb`:28-34, `uri.rb`:66-69). Un mot de passe à caractères échappés : N.
+- **Sources de la config** : `Gem.sources` revient à `configuration.sources` quand il est vidé (`rubygems.rb`:927-928). Un
+  `:sources:` du `--config-file` sert donc de canal **sans** `--source` ni `--clear-sources` dans la ligne de commande.
+- **Cache** : le dossier de `GEM_SPEC_CACHE` est nommé d'après l'hôte, le port et le chemin, sans identifiants
+  (`source.rb`:101-106).
+
+### Montage
+
+Hors réseau (`unshare -rn`), mandataire de banc en mode `copie` sur `nexus/captures-gem` (manifeste contrôlé avant), mêmes
+isolements qu'en phases 1 à 3. Canaris du banc seulement. Les canaris sont cherchés dans la sortie, dans le contenu des
+fichiers écrits **et dans leurs noms**. Peu d'invocations : chacune coûte environ 10 s.
+
+### Prédictions
+
+- **G4-T, temps hors réseau** : une invocation (`rake`) dure encore 9 s ou plus. La cause du temps est alors la lecture de
+  l'index, pas le réseau. Confiance moyenne.
+- **G4-G, invocation groupée** : les 83 entrées `ruby` de propshaft en une invocation (`--platform ruby`) : code 0, 83
+  fichiers au sha256 de `CHECKSUMS`, **un seul** index demandé, durée totale sous 60 s. Confiance moyenne.
+- **G4-U, identifiants dans l'URL de `--source`** (`--exige-auth`, identifiants justes) : toutes les demandes « juste », code
+  0. Canaris absents des noms et des contenus écrits ; ils sont dans la ligne de commande par construction. Haute confiance.
+- **G4-C, identifiants dans `:sources:` d'un `--config-file` 0600**, sans `--source` : toutes les demandes « juste », code 0,
+  canaris hors de la ligne de commande. Confiance moyenne.
+- **G4-F, mot de passe faux** : 401 à la première demande (l'index), code non nul, aucune autre demande. Canaris absents de
+  la sortie (masquage). Confiance moyenne.
+- **G4-R, redirection** (mandataire en `--note-auth`, qui note sans exiger ; `--redirige` vers `/hors-prefixe/` du même port,
+  puis `--redirige-vers` un second mandataire sur 18444) : `gem` suit ; la demande d'arrivée est notée « **sans** » dans les
+  deux cas ; code 0, sha256 juste. Confiance moyenne. Ce serait un écart avec go, pnpm, npm et pip, qui renvoyaient les
+  identifiants.
+- **G4-403, invocation groupée** (`--exige-auth` et `--interdit gems/actionpack-8.1.3.gem`) : `gem` s'arrête à ce 403, code
+  non nul, **aucune** demande après lui. Confiance moyenne (la `FetchError` n'est pas rattrapée).
