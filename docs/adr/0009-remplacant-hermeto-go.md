@@ -621,3 +621,26 @@ altéré à date remise est installé ; redirections suivies par pnpm ; entrées
 `SSL_CERT_FILE` à une seule autorité fait échouer pnpm contre le registre public sans mandataire (Hermeto passe).
 
 Chapitre validé par le propriétaire (« Je valide », relevé 2026-12-10T21:08:12Z). Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-11 : chapitre pip par le vrai pip
+
+*Chapitre pip (cadrage `poc/benchmarks/remplacant-go/cadrage-pip-binaire.md`, verdicts `verdicts-pip-binaire.md`, rejeu 36,
+recapture du vrai Nexus avec les roues et passage 36b des témoins)*. Hermeto ne lance pas pip : il télécharge lui-même.
+Décisions du propriétaire :
+- **« pip (Reco.) »** (chapitre ouvert, 2026-12-10T21:28:25Z) ; pip n'est pas un type du service ;
+- **« (a) Partage (Reco.) »** (21:48:48Z) : le vrai pip télécharge les roues ; closure garde les sdists, que `pip download`
+  ferait exécuter (backend de construction, mesuré), ainsi que leurs crates et les dépôts git ;
+- **« Effacer (Reco.) »** (21:48:48Z) : les `.pyc` écrits par une mesure sous le Python de mise ont été effacés ;
+- **« b : URL directe (Reco.) »** (22:23:12Z) : closure lit l'index comme avant, avec ses portes, puis donne à pip l'URL exacte
+  et l'empreinte de chaque roue (`--no-index`, une roue par invocation) ; porte « `.whl` seulement » jugée sur l'URL.
+
+**Effet** : pip 26, pris dans `CLOSURE_PYTHON` ou le `PATH` (cale de mise refusée), télécharge chaque roue dans un
+environnement entier (configuration, `PIP_*` et `HTTPS_PROXY` de l'appelant écartés) ; closure recontrôle l'empreinte et écrit
+le fichier sous `deps/pip` comme avant. Sous mandataire, les identifiants passent par un netrc 0600 ; après un échec de pip sous
+identifiants, aucun autre lancement ne les porte. Face au vrai Nexus 3.94.0 de banc, les roues sont servies en
+`200 application/zip`, avec ou sans identifiants, et la sortie est égale à la référence. Prix nommés : redirections suivies
+par pip (identifiants portés vers un autre port du même hôte, pas vers un autre hôte) ; mandataire pip donné par une adresse
+IP refusé pour les roues ; une invocation de pip par roue ; `SSL_CERT_FILE` ajouté aux racines du système, comme Hermeto ;
+l'image de prefetch doit porter Python et pip 26 (Q7, ouverte).
+
+Chapitre à valider par le propriétaire. Statut inchangé : **Proposé**.

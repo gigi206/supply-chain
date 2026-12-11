@@ -312,3 +312,55 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   pris par pnpm comme seules racines, écart avec Hermeto, « Accepter, nommé », relevé 2026-12-10T21:01:30Z).
 - **Restes nommés** : espaces de travail à plusieurs projets (N) ; jsr ; versions de pnpm autres que 12.26.0 ; Z3 pnpm
   (`nexus_capture.sh`) non rejoué ; chapitres « vrai binaire » de pip et bundler.
+
+## pip par le vrai pip (2026-12-10, à valider)
+
+- **Décisions** : « pip (Reco.) » (chapitre ouvert, 2026-12-10T21:28:25Z) ; « (a) Partage (Reco.) » et « Effacer (Reco.) »
+  (21:48:48Z) ; « b : URL directe (Reco.) » (22:23:12Z). Détail : [cadrage-pip-binaire.md](cadrage-pip-binaire.md) et
+  [verdicts-pip-binaire.md](verdicts-pip-binaire.md), code `74dc4614`, rejeu 36 (`3ec6a197`), recapture du vrai Nexus
+  (`d4c8c1f3`) et passage 36b des témoins sur cette capture (`e67d6ce7`).
+- **En vigueur** :
+  - partage : le vrai pip 26 télécharge les **roues** ; closure garde le téléchargement des **sdists** (`pip download` d'un
+    sdist exécute son backend, PI-1 et PI-2), de leurs crates et des dépôts git, dans `closure fetch` comme dans la façade ;
+    sans `allow_binary` ni `binary`, pip n'est pas lancé ;
+  - closure lit l'index comme avant (portes de préfixe comprises), puis donne à pip, pour chaque roue, une ligne
+    `<nom> @ <URL> --hash=sha256:<hex>` (verrou 0600), avec `--no-index`, `--no-deps`, `--require-hashes`,
+    `--only-binary=:all:`, `--isolated`, `--keyring-provider disabled`, `--retries 1`, `--timeout 60`, les étiquettes tirées du
+    nom de la roue et `--ignore-requires-python` ; une invocation par roue, 8 au plus en même temps, 1800 s au plus chacune ;
+  - porte avant pip, refus de la roue : dernier segment de l'URL qui ne finit pas par `.whl` (l'URL est jugée, pas le
+    `filename` de l'index), URL hors de la liste revue ou du préfixe du mandataire, requête, fragment, identifiants, blanc ou
+    caractère de contrôle dans l'URL, hôte donné par une adresse IP, nom de roue illisible ;
+  - interpréteur : `CLOSURE_PYTHON` (chemin absolu) ou `python3` du `PATH` ; cale de mise refusée (cible résolue qui ne se
+    nomme pas `python3` ou `python3.<n>`) ; pip 26 seul admis, sinon refus de toutes les roues avec la raison ; lien `python3`
+    dans un dossier neuf ;
+  - environnement de pip entier : `PATH` réduit à ce lien, `HOME` et `TMPDIR` neufs, `PIP_CONFIG_FILE=/dev/null`,
+    `SSL_CERT_FILE` de l'appelant s'il est posé, `NETRC` sous mandataire à identifiants ; ni `PIP_*`, ni `HTTPS_PROXY` ; stdin
+    fermé, dossier courant neuf ;
+  - identifiants : fichier netrc 0600 (une ligne, `\` et `"` échappés ; retour à la ligne ou caractère de contrôle refusé sans
+    montrer la valeur) ; jamais dans le verrou ni au journal ; **garde** : sous identifiants, la première roue passe seule,
+    et tout échec de pip arrête les lancements suivants sous identifiants (« not run with the proxy credentials, after the
+    failure of <roue> ») ;
+  - après pip : un seul fichier, du nom attendu ; closure recalcule son sha256, le compare au verrou et l'écrit lui-même sous
+    `deps/pip/<nom>` ; `closure.json`, `closure env`, SBOM et marque de mandataire inchangés ; `--cache` non lu pour les
+    roues.
+- **Prix et écarts nommés** : voir [verdicts-pip-binaire.md](verdicts-pip-binaire.md) et la conception
+  ([cadrage-pip-binaire.md](cadrage-pip-binaire.md), « Écarts nommés à la conception ») :
+  - plus loin que Hermeto, qui ne lance pas pip ; le binaire au téléchargement ne vaut que pour les roues, un sdist restant
+    au client de closure ;
+  - redirections suivies par pip, même hors du préfixe (PI-23, PI-24) ; vers un autre port du même hôte, les identifiants du
+    netrc suivent ; vers un autre hôte, pip suit sans les porter (PW13) ;
+  - mandataire pip donné par une adresse IP : roues refusées (truststore), sdists admis ;
+  - `SSL_CERT_FILE` s'ajoute aux racines du système, comme Hermeto (à l'inverse de pnpm) ; `HTTPS_PROXY` non passé à pip ;
+  - pip 25 refusé ; un `CLOSURE_PYTHON` dans un venv mène à l'interpréteur de base (journalisé) ;
+  - coût : une invocation par roue, de 0,6 à 0,8 s de démarrage chacune. La demande entière de `pip-sigstore` (330 roues et
+    26 sdists) prend 66 s face à PyPI (essai) et 47 s sous le mandataire de banc (PW3). En phase 3, les seules roues ont pris
+    223 s sous mandataire. Le démarrage de pip est passé de 0,30 à 0,68 s entre deux phases, sans cause établie (PI-27) ;
+  - `lsb_release` et `uname` tentés par pip à chaque roue, introuvables dans le `PATH` réduit ;
+  - PW6 : avec un mot de passe à retour à la ligne, pip n'est pas lancé, mais le client de closure a déjà envoyé l'en-tête
+    une fois à l'index (règle du chapitre mandataires, inchangée) ;
+  - comptes de la garde selon l'ordre d'arrivée (PW10 : 2 ou 1 roue refusée après l'échec).
+- **Mesuré face au vrai Nexus** (Nexus 3.94.0 de banc) : roues servies en `200 application/zip` sans redirection, avec ou sans
+  identifiants ; pip porte les identifiants par le netrc ; captures rejouées, et les témoins PW servent désormais la capture
+  authentifiée (passage 36b, une seule ligne au `diff`).
+- **Restes nommés** : Q7, l'image de prefetch doit porter Python et pip 26 ; versions de pip autres que 26 ; redirection
+  vers un autre hôte sous le vrai Nexus (non mesurée) ; chapitre « vrai binaire » de bundler.
