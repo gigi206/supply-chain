@@ -196,3 +196,56 @@ fera avant les prédictions de ces témoins (N).
 - Ni Maven, ni uv, ni les sdists de pip.
 - Pas de changement de yarn 2+.
 - Pas de comparaison au fichier près avec le miroir de Hermeto, sauf si D3 retient sa forme.
+
+## Additif après relecture du conseiller (relevé `date -u` : 2026-12-11T16:15:05Z), avant la question d'installation
+
+### Lectures en plus (sans lancer yarn)
+
+- **Précédent yarn 2+** :
+  - yarn 4.18.0 est entré par la tâche `outils:yarn` de `mise.toml`. `corepack install` y lit un `packageManager` qui porte
+    le sha512, sous `COREPACK_HOME=$POC_OUTILS/corepack`, puis le lancement se fait sous `COREPACK_ENABLE_NETWORK=0` ;
+  - au téléchargement, closure transmet les `COREPACK_*` de l'appelant (`YarnEnviron`, `closure/yarn.go`:348-361), sauf
+    `COREPACK_ENV_FILE`, forcé à 0. Le réseau de corepack n'est coupé qu'au banc (`cadrage-yarn-registre.md`, l. 335-336).
+- **corepack 0.34.0** (node 22.22.0 de mise, `lib/node_modules/corepack/dist/lib/corepack.cjs`) :
+  - yarn par défaut : `1.22.22+sha1.ac34549e6aa8e7ead463a7407e1c7390f61a6610` (l. 21795) ;
+  - à l'installation, si la spec porte une empreinte, seule cette empreinte est comparée à l'archive (l. 22336-22337) ;
+  - sans empreinte, corepack vérifie la signature du registre npm avec ses clés intégrées, puis le sha512 de l'`integrity`
+    (l. 22324-22330). `COREPACK_INTEGRITY_KEYS` vide ou à 0 saute cette vérification (l. 22432-22434) ;
+  - `COREPACK_ENABLE_NETWORK=0` interdit tout téléchargement (l. 21950, 22022) ;
+  - `COREPACK_ROOT` est posé avant de lancer le gestionnaire (l. 22419). **N levé** : lancé par corepack 0.34.0, yarn 1 ne fait
+    pas le contrôle de `packageManager` de sa l. 88892 ;
+  - `COREPACK_DEFAULT_TO_LATEST` différent de 0 peut changer la version par défaut après une installation (l. 22352-22362).
+- **Fichiers de réglages lus par yarn 1.22.22** :
+  - sans `--no-default-rc`, `getPossibleConfigLocations` lit `./.npmrc` et `./.yarnrc`, ceux du `HOME`, ceux de
+    `${prefix}/etc` et ceux de **chaque dossier parent** (`cli.js`, l. 31871-31889) ;
+  - avec `--no-default-rc`, `enableDefaultRc` est faux (l. 89160, 41120), et ces emplacements sont sautés, `.npmrc` compris.
+    Seuls restent les fichiers `--use-yarnrc` (l. 31860-31868). Le N de `.npmrc` devient « lu, à confirmer par Y3 ».
+- **`package.json` parents** : `findPackageManager` (l. 89467) cherche le `packageManager` ; les espaces de travail peuvent
+  remonter vers un parent. N, à couvrir par un canari (Y11).
+- **Mandataire dans Hermeto** : `grep -i proxy` dans `javascript/yarn_classic/` ne donne rien. Les réglages de mandataire de
+  `config.py`:199-234 portent sur npm, pnpm et yarn 2+, pas sur yarn 1.
+- **Image `node:24` locale** : `node@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624`, créée le
+  2026-12-09. C'est une étiquette flottante, donc un véhicule de mesure, pas une forme d'installation.
+
+### Corrections
+
+- **Y6 était faux tel qu'écrit.** Le sha512 du verrou ne vaut que pour les 52 entrées du registre. L'URL n'a qu'un sha1, et
+  l'entrée git n'a aucune empreinte d'archive : son `#<40 hex>` est un commit. La section 2.6 appliquait de même « sha1 du
+  fragment » à un commit, ce qui est faux pour git.
+  - **Y6 corrigé** : 52 sha512 égaux au verrou ; l'archive d'URL égale au sha1 du verrou ; l'archive git fabriquée par yarn
+    est comparée au clone de closure au même commit (mêmes fichiers, comme les entrées conditionnelles de yarn 2+).
+  - Si cette comparaison ne tient pas, l'entrée git reste N, avec son prix nommé.
+- **Hôtes joints (Y12, nouveau)** : sur `yarn_classic_e2e`, yarn ne joint que `registry.yarnpkg.com`, l'hôte de l'entrée URL
+  (`github.com`, puis sa redirection vers `codeload.github.com`) et l'hôte git. Aucune demande de mise à jour ni de
+  télémétrie. C'est une prédiction à falsifier : comme pour gem, une redirection suivie hors de la liste revue serait un recul.
+- **Parents (Y11, nouveau)** : une copie placée sous un parent piégé (`.yarnrc` avec `yarn-path` canari, `.npmrc` avec un
+  registre canari, `package.json` avec `packageManager` et `workspaces`), comme YP0 à YP7. Prédiction : aucun canari lu ni
+  exécuté sous `--no-default-rc` et `YARN_IGNORE_PATH`. Pour `package.json`, N.
+- **Mesures sans installation** : Y0 à Y4, Y10 et Y11 peuvent se faire avec le yarn de l'image `node:24`, sous
+  `--network none`. Elles seraient à rejouer sur la forme retenue.
+
+### Règle pour la forme d'installation
+
+Quelle que soit la forme, rien ne télécharge yarn pendant un prefetch : le binaire est posé avant, épinglé et vérifié, et
+closure refuse s'il manque. Pour yarn 1, closure **forcerait** `COREPACK_ENABLE_NETWORK=0`, au lieu de transmettre celui de
+l'appelant comme pour yarn 2+.
