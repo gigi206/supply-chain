@@ -1,0 +1,15 @@
+# u24-l1.sh reseau, 2026-12-11T17:21:56Z, 57c7dda1, script b95eeb259a31349f
+## plafond : 21 fichiers, 15935328 octets (au plus 40 et 40000000)
+## requêtes
+## R1
+OK   R1 requêtes en 200 : 21
+OK   R1 .deb conformes à l'index (taille et sha256) : 21
+OK   R1 hôtes vus (noms, pas connexions prouvées) : snapshot.ubuntu.com
+  erreurs de curl : 0 ligne(s)
+  octets reçus : 15935328
+bilan : paquets complets
+## traces (L8)
+OK   L8 fichiers écrits sous 16/, hors de 16/u24-l1 et du journal brut : 0
+dépôt, nouveaux chemins : aucun
+## bilan : 4 cas, 0 écart(s) ; début 2026-12-11T17:21:56Z, fin 2026-12-11T17:22:09Z
+# fin 2026-12-11T17:22:09Z, code 0
