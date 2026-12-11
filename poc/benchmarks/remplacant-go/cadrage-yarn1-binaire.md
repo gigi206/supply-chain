@@ -281,5 +281,5 @@ installer yarn 1.22.22 par corepack, par une tâche `outils:yarn1` de `mise.toml
 | I-3 | `1.22.22` sous `COREPACK_ENABLE_NETWORK=0` | conforme |
 | I-4 | `.corepack` de 4.18.0 : sha256 `89199138f25c591e…`, inchangé ; pas de `lastKnownGood.json` ; `bin/` inchangé (liens du 03/11) | conforme |
 
-yarn 1.22.22 est dans `$POC_OUTILS/corepack/v1/yarn/1.22.22`. Son `package.json` déclare un `preinstall.js`, qui n'a pas été
-lancé : corepack extrait l'archive sans lancer de script (N, non tracé).
+yarn 1.22.22 est dans `$POC_OUTILS/corepack/v1/yarn/1.22.22`. L'archive contient un `preinstall.js`. Que corepack l'ait
+extrait sans le lancer est N : l'installation n'a pas été tracée.
