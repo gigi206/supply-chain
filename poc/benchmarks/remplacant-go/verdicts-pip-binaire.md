@@ -384,3 +384,54 @@ Restent l'état en vigueur, l'additif de l'ADR 0009, Q7 et la question de valida
 
 - **« Je valide »** (relevé `date -u` juste après la réponse : 2026-12-11T09:31:31Z) : chapitre pip clos ; état en vigueur,
   choix de session et additif de l'ADR 0009 passés à validé (statut de l'ADR inchangé : Proposé).
+
+## Façade avec des roues (après la validation, 2026-12-11)
+
+Dispositif et prédictions : [cadrage-pip-binaire.md](cadrage-pip-binaire.md), « Façade avec des roues » (`638f0a61`), banc
+`e7bc5222`. Lancé de 09:47:40Z à 09:52:39Z, avec le binaire du rejeu 36 `c669dd19a5370fb9` (outil inchangé) et le `PATH` du
+rejeu. Journal : [resultats/pip-temoins-facade.txt](resultats/pip-temoins-facade.txt) (32 lignes ; ni canari ni `$HOME`).
+
+| N° | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| PW16 | `allow_binary: true` : code 0 ; `deps/pip` et journal égaux à PW3 (356 fichiers) ; 331 `python3` ; `bom.json` présent, 0 marque `hermeto:pip:package:binary` | code 0 ; 330 roues, 26 sdists ; égaux à PW3 : `True`, `True` ; 331 ; présent, 0 | **tenue** |
+| PW17 | `binary: {}` : comme PW16 | code 0 ; 330 roues ; égaux à PW3 : `True`, `True` | **tenue** |
+| PW18 | `binary: {"packages": "rfc8785"}` : comme PW16 | code 0 ; 330 roues ; égaux à PW3 : `True`, `True` | **tenue** |
+| PW19 | sans option : 26 sdists, 0 roue, 0 `python3` | code 0 ; 0 roue, 26 sdists ; 0 | **tenue** |
+| PW20 | `binary: {"x": 1}` (petite) : code 0, 1 roue, 1 sdist | code 0 ; 1 roue, 1 sdist | **tenue** |
+| PW21 | `allow_binary: "true"` (petite) : code 0, 0 roue, 1 sdist | code 0 ; 0 roue, 1 sdist | **tenue** |
+| PW22 | roue altérée par le faux `python3` : code 5, `bom.json` absent, raison sur l'empreinte | code 5 ; absent ; « refused pkg:pypi/rfc8785@0.1.4: sha256 digest mismatch » | **tenue** |
+| canaris | PW16 à PW22 : login, mot de passe et base64 absents de la sortie et du journal ; aucun `netrc` sous la sortie | 0 partout ; aucun | **tenue** |
+| PH1 | filtre de Hermeto, comportement d'`allow_binary` : 330 | 330 (politique « roues de préférence » pour les 26 projets) | **tenue** |
+| PH2 | `binary: {}` : 0 < n < 330 | **74** roues | **tenue** |
+| PH3 | `packages: "rfc8785"` : sa seule roue ; 25 sdists et 1 roue | `rfc8785-0.1.4-py3-none-any.whl` ; politique : 25 projets sans roue, 1 en roues seules | **tenue** |
+| non-régression | PW0 à PW15 égaux à 36b, aux heures et durées près ; binaire inchangé ; mise : 0 | binaire et mise conformes ; **deux lignes changent** (ci-dessous) | **tombée en partie** |
+
+**Les deux lignes qui changent** viennent de l'ordre d'arrivée des 8 roues lancées à la fois, pas de l'outil :
+
+- PW4b : la roue nommée dans les 329 refus de la garde est `cffi-…-manylinux1_i686…` au lieu de `cffi-…-manylinux2014_s390x…`.
+  C'est la roue dont l'échec a été vu le premier. Le compte (329 refus, une seule demande de roue en 401) ne change pas.
+- PW10 : 326 roues et 4 refus, au lieu de 327 et 3. La garde a refusé 3 roues après l'échec, au lieu de 2. L'état en
+  vigueur nomme déjà cette variation (« PW10 : 2 ou 1 roue refusée après l'échec ») : elle va ici jusqu'à 3.
+- La prédiction T36b-3 du passage 36b avait tenu par chance sur ces deux lignes. Elle n'aurait pas dû compter comme ligne
+  stable. Les verdicts de PW4b et PW10 ne changent pas : la garde arrête la suite et aucun lancement ne porte les identifiants
+  après l'échec.
+
+**Ce que la mesure établit** :
+
+- La façade avec `allow_binary: true` donne la même fermeture que `closure fetch --wheels` (356 fichiers, mêmes demandes au
+  mandataire). Le reste nommé « façade avec des roues non mesurée » est levé pour ce cas.
+- **Écart 1, filtre `binary` ignoré pour pip** : `binary: {}` et `binary: {"packages": "rfc8785"}` donnent les 330 roues.
+  Hermeto en retiendrait 74 pour `{}`, et pour `packages: "rfc8785"` une seule roue et aucun sdist de rfc8785 (filtre
+  exécuté, politique lue ; Hermeto entier N). La fermeture de closure est alors plus large que celle de Hermeto. Chaque
+  fichier reste contrôlé contre le verrou.
+- **Écart 2, formes d'entrée** : une clé inconnue dans `binary` est acceptée (Hermeto la refuse, lu). `allow_binary: "true"`
+  ne donne aucune roue, alors que Hermeto l'accepterait comme vrai (N, non lu dans pydantic).
+- **Écart 3, SBOM** : `bom.json` ne porte pas `hermeto:pip:package:binary`. Hermeto marque chaque composant dont une roue est
+  téléchargée (lu). Ce que fait mobster de cette marque : N.
+- Le drapeau des roues vaut pour toute la demande, pas par paquet (lu, non mesuré : aucun cas à deux paquets pip).
+
+Ces trois écarts existaient avant le chapitre pip (`5fafd8b1`, 04/12). Le chapitre a été validé sans qu'ils soient nommés. Les
+corriger change l'outil : il faudra une décision du propriétaire, puis une conception, des témoins et un rejeu complet.
+
+Le dossier de travail est effacé après ces verdicts. `rejeu_final.sh` n'a pas changé : PW16 à PW22 et PH1 à PH3 entrent au
+prochain rejeu par la ligne 118.

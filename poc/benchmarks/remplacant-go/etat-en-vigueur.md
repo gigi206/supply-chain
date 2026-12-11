@@ -373,3 +373,17 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   `--ignore-requires-python` plutôt qu'une version calculée ; `--retries 1`, 8 roues à la fois, 1800 s par roue ; garde des
   identifiants ; refus des roues sous un mandataire donné par une adresse IP ; redirections de pip suivies ; `SSL_CERT_FILE`
   ajouté aux racines et `HTTPS_PROXY` non passé ; venv résolu vers l'interpréteur de base.
+- **Additif du 2026-12-11, après la validation : façade avec des roues mesurée** (choix « Façade (Reco.) » ; banc seul,
+  outil inchangé ; [verdicts-pip-binaire.md](verdicts-pip-binaire.md), « Façade avec des roues »). Ce reste nommé est levé
+  pour `allow_binary: true`. La mesure fait apparaître trois écarts avec Hermeto, antérieurs au chapitre (`5fafd8b1`) et
+  absents de la validation :
+  - `allow_binary: true` : même fermeture que `closure fetch --wheels` (356 fichiers, mêmes demandes au mandataire, 331
+    lancements de `python3`, aucun canari) ;
+  - **filtre `binary` ignoré pour pip** : `binary: {}` et `binary: {"packages": …}` donnent toutes les roues du verrou (330).
+    Le filtre de Hermeto en retient 74 pour `{}`. Avec `packages`, Hermeto ne garde que les roues des paquets nommés, sans
+    leur sdist. rpm refuse un filtre autre que `:all:`, et bundler toute demande binaire ;
+  - **formes d'entrée** : une clé inconnue dans `binary` est acceptée (Hermeto la refuse) ; `allow_binary: "true"` ne donne
+    aucune roue ;
+  - **SBOM** : `bom.json` ne porte pas `hermeto:pip:package:binary` (Hermeto la pose sur chaque composant dont une roue est
+    téléchargée ; ce qu'en fait mobster : N) ;
+  - à décider par le propriétaire ; toute correction change l'outil et demande un rejeu complet.
