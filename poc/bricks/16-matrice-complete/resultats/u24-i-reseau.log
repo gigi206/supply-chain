@@ -1,0 +1,10 @@
+# u24-i.sh reseau, 2026-12-11T11:59:23Z, e21fdd93, script 49f125c530f0848e
+référence : docker.io/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486 ; Version:        1.3.6
+hôtes joints (noms seulement, mode débogage d'oras, méthode de K1) :
+    https://auth.docker.io
+    https://production.cloudfront.docker.com
+    https://registry-1.docker.io
+I1 hôtes hors des trois noms prédits : 0
+OK   I1 code de oras cp : 0
+bilan : tirage fait
+# fin 2026-12-11T11:59:27Z, code 0
