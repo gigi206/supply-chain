@@ -22,7 +22,8 @@
 # Passage 1 d'amorce (2026-12-11T17:18:34Z, resultats/u24-l1-amorce-passage1.log) : échec du miroir, pas de l'amorce. Le
 # fichier docker-gzip-indexes de l'image (Acquire::GzipIndexes, CompressionTypes::Order gz) ne fait demander que Packages.gz,
 # absent du cache. Correction : ce fichier est retiré de la racine extraite d'amorce seulement, avant apt-get update ; il ne
-# règle que le format des index, pas la résolution. La racine de local le garde (local ne lance pas apt-get update).
+# règle que le format des index, pas la résolution. La racine de local le garde : mmdebstrap y lance son propre apt-get
+# update, comme le fera la tâche dans cette image ; s'il lit la configuration de l'hôte, L3 le montrera (constat pour T).
 # Usage (racine du dépôt) : ACCORD="Autoriser A (Reco.)" bash poc/bricks/16-matrice-complete/u24-l1.sh amorce|reseau|local
 set -uo pipefail
 export LC_ALL=C
@@ -294,7 +295,7 @@ etape_local() {
   extraire || return
   ns cp "$RAC/var/lib/dpkg/status" "$W/status-avant"
   echo "## L1 installation réelle (commande de construire-builder, sans DEBIAN_FRONTEND, entrée /dev/null)"
-  dans_racine "$W/local-install.out" 600 apt-get install -y --no-install-recommends "${fichiers[@]}"; rl=$?
+  dans_racine "$W/local-install.out" 180 apt-get install -y --no-install-recommends "${fichiers[@]}"; rl=$?
   reseau_vu "$W/local-install.out" installation
   grep -E '^(W:|E:)|debconf|^[0-9]+ (upgraded|newly)' "$W/local-install.out" | head -n 30 | sed 's/^/  | /'
   [ "$rl" != 124 ] || echo "code 124 : attente de debconf (tzdata) ; la variante de T portera DEBIAN_FRONTEND=noninteractive ; reprise locale"

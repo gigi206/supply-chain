@@ -130,6 +130,10 @@ Journal : [`u24-l1-amorce-passage1.log`](u24-l1-amorce-passage1.log), 19 cas, 3 
 - **Correction** (reprise locale, couverte par l'accord) : `docker-gzip-indexes` est retiré de la racine extraite d'`amorce` seulement. Il ne règle que le format des index, pas la résolution. La racine de `local` le garde, puisque `local` ne lance pas `apt-get update`. La prédiction A2b n'est pas corrigée : elle reste en écart.
 - Racine de l'étape effacée (L8), rien d'autre écrit.
 
+**Correction de la correction** (après le conseiller, sur `4e496817`) : « `local` ne lance pas `apt-get update` » est faux. `mmdebstrap --simulate` lance son propre `apt-get update` sur le miroir, dans une racine qui garde `docker-gzip-indexes`. Le geste ne change pas : la tâche réelle lancera mmdebstrap dans cette image, avec ce fichier. **Prédiction écrite avant `local`** : l'apt de mmdebstrap ne lit pas la configuration de l'hôte (il redirige `Dir` vers la cible), donc L3 et L4 passent sans `Packages.gz` (confiance moyenne). Si L3 échoue sur `Packages.gz`, c'est un constat pour T et non un échec de liste : `local` sera repris en local, sans ce fichier, et la contrainte consignée. **Pour T, dans tous les cas** : la variante noble de `prefetch-deb` tourne aussi dans cette image, avec ce réglage ; à lire avant ses prédictions. Le délai de l'installation passe de 600 à 180 s.
+
+**Attendu du passage 2** (écrit avant son lancement) : A2b tenue cette fois (code 0, 0 ligne `Err`) ; l'avertissement sur `_apt` revient, sans effet ; le reste comme prédit. L'écart d'A2b au passage 1 reste un écart.
+
 ## Relectures
 
 - Le conseiller a relu l'orientation avant l'écriture, puis le texte après `4c253980`. Retouches faites ensuite, **non relues** : `tzdata` et debconf (L1, entrée `/dev/null`, code 124), échec du miroir séparé (A2b, copies en 0644, `by-hash`), tailles des index, documentation intégrée de mmdebstrap.
