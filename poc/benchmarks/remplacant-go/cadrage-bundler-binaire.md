@@ -707,3 +707,16 @@ rejeu 38, rejeu 38 complet.
   l'échappement de « + ».
 - **FE-sans** (mandataire exigeant, aucun identifiant) : une invocation de 83 gems ; 83 demandes d'index « sans », toutes
   401 (une par gem, `--no-suggestions`) ; code non nul. Confiance moyenne.
+
+## Essai de la façade sous mandataire (2026-12-11T14:21:26Z à 14:22:25Z, `banc/gem_facade_essai.sh` sur `a0c5bd2b`, binaire `ced9cf466f1bbdc7`, journal `resultats/gem-facade-1.txt`)
+
+| Cas | Prédiction | Mesuré | Verdict |
+|---|---|---|---|
+| FE-base | code 0, 83 gems, 1 index, 83 specs, 83 gems | code 0, 11,6 s, 83 gems, 84 composants ; 1 index, 83 specs, 83 gems | **tenue** |
+| FE-juste | code 0, 2 index, 83 + 83, tout « juste », `deps/` égal | code 0, 21,4 s ; 2 index, 83 specs, 83 gems, tout « juste » ; `deps/` égal à FE-base ; 0 canari | **tenue** |
+| FE-faux | 1 demande 401, code non nul, 82 refus de la garde, 0 canari | code 5, 1,2 s ; **1** demande 401 « fausse » ; 82 refus « not run with the proxy credentials » ; 0 canari ; le refus nomme `action_text-trix-2.1.19.gem` | **tenue** |
+| FE-plus (`canari+mdp&91bd`) | comme FE-juste | code 0, 21,3 s, tout « juste », 83 gems | **tenue** : « + » et « & » passent |
+| FE-sans | 83 demandes d'index « sans », 401, code non nul | code 5, 1,3 s ; 83 demandes d'index 401 « sans » | **tenue** |
+
+Le chemin sous mandataire tourne donc comme prévu, façade comprise (83 gems, comme Hermeto). Dossier de banc effacé après
+lecture.
