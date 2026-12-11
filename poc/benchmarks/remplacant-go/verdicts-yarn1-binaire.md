@@ -189,3 +189,33 @@ une dépendance `left-pad@1.3.0` (registre). Un projet y pointe par `git+file://
 - **Y14f** : Y14a avec `YARN_CACHE_FOLDER` (dossier du cas). Prédiction : mêmes issues que Y14a, et 0 `/tmp/.yarn*`.
 - Les autres cas sont rejoués à l'identique, avec les mêmes prédictions qu'au passage 3. Exception : le compte `/tmp/.yarn*`
   vaut 1, dû à Y14a à Y14e, qui n'ont pas `YARN_CACHE_FOLDER`.
+
+## Passage 3b (2026-12-11T17:33:47Z à 17:34:42Z, `banc/yarn1_suite.sh` sur `9beefc61`, journal `resultats/yarn1-suite-2.txt`)
+
+| Mesure | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| Y14f (Y14a avec `YARN_CACHE_FOLDER`, lancé en premier) | mêmes issues que Y14a, 0 `/tmp/.yarn*` | code 1, `ENOTFOUND registry.yarnpkg.com`, aucun canari ; 0 `/tmp/.yarn*` | conforme : la variable atteint l'installation imbriquée |
+| Y14a à Y14e | comme au passage 3 | identiques | conforme |
+| Y13, Y13r, Y13u | comme au passage 3 | identiques (archives du registre et d'URL : gzip gardé) | conforme |
+| Y13g (archive git altérée, tar non compressé gardé) | acceptée, code 0, `package.json` altéré dans `node_modules/fecha` | code 0, 51 paquets, `x-altered` présent dans `node_modules/fecha/package.json` | **conforme : à la construction, yarn 1 prend une archive git changée sans rien dire** |
+| Y15a, Y15b | comme au passage 3 | identiques | conforme |
+| `/tmp/.yarn*` à la fin | 1 (Y14a à Y14e) | 1 : `/tmp/.yarn-cache-0`, vide, créé à 17:34:00.78Z, pendant Y14a | conforme. Le dossier a été effacé |
+
+Le journal affiche « 0 » puis « - » sur la ligne Y13 : `grep -c` rend 0 avec le code 1, et `|| echo -` s'ajoute. C'est un
+défaut d'affichage du banc. La valeur est 0.
+
+### Ce que Y13 à Y15 établissent
+
+1. **Dépendance git avec `prepare`** : yarn 1 lance une installation imbriquée, que ni `--ignore-scripts` ni le verrou du
+   projet ne gouvernent :
+   - elle tire les dépendances du dépôt depuis le registre, hors du verrou (Y14a) ;
+   - elle lance `prepare` si seul le drapeau est donné (Y14d) ;
+   - elle écrit son cache hors de `--cache-folder` (passage 3) ;
+   - `YARN_IGNORE_SCRIPTS` et `YARN_CACHE_FOLDER` la tiennent (Y14e, Y14f), mais ses dépendances restent hors du verrou ;
+   - ses `.yarnrc` et `.npmrc` sont N.
+2. **Construction depuis le miroir** (forme de Hermeto) : elle marche sans réseau et sans git (Y13). Les archives altérées du
+   registre et d'URL sont refusées (Y13r, Y13u). L'archive git altérée est **acceptée** (Y13g), car yarn 1 désactive ce
+   contrôle (`cli.js`:89791). Dans cette forme, la preuve git ne tient que si closure la refait à chaque construction, ou
+   jamais.
+3. **Racine d'espaces de travail** : seul un ancêtre dont le motif `workspaces` correspond à la copie la détourne (Y11). Un
+   motif qui ne correspond pas (Y15a), ou une copie qui déclare ses propres `workspaces` (Y15b), laisse la copie racine.
