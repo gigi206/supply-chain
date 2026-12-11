@@ -113,7 +113,9 @@ Script `u24-node-n3.sh`, empreinte `35ffe392962156a6`, commit `67b8a16c`, relu p
 | P5 | **non tenue** | ELF64, PIE, interpréteur `/lib64/ld-linux-x86-64.so.2` (contrôlés) ; 8 `NEEDED` : `libatomic.so.1`, `libdl.so.2`, `libm.so.6`, `libstdc++.so.6`, `libgcc_s.so.1`, `libpthread.so.0`, `libc.so.6`, `ld-linux-x86-64.so.2`. **`libatomic.so.1` n'est fourni par aucun des trois paquets** ; les 7 autres le sont |
 | P6 à P10 | **non établies** | arrêt après P5, comme prévu : rien n'a été exécuté, ni `node`, ni le chargeur de noble, ni `build.mjs` |
 
-**Lecture.** `libatomic.so.1` vient du paquet `libatomic1` (source gcc-14), priorité `optional`, absent de mes prédictions (P5 donnait un ensemble de 6 bibliothèques, sans elle ; confiance moyenne). Dans l'index vérifié du cache : `libatomic1` 14.2.0-4ubuntu2~24.04.1 dans `noble-security` (10 466 octets), 14-20240412-0ubuntu1 dans `noble`. `libgcc-13-dev` et `libgcc-14-dev` en dépendent ; qu'il entre dans le chroot de build de noble n'est **pas mesuré** (L1).
+**Lecture.** P5 prédisait que chaque `NEEDED` serait fourni par les trois paquets choisis d'avance ; il ne nommait aucune bibliothèque. L'échec vient donc de **ma liste de paquets**, pas d'une incompatibilité mesurée. `libatomic.so.1` serait fourni par le paquet `libatomic1` (source gcc-14) : c'est **déduit du nom**, l'index ne liste pas les fichiers ; ce sera vu à l'extraction. Dans l'index vérifié du cache : `libatomic1` 14.2.0-4ubuntu2~24.04.1 dans `noble-security` (10 466 octets), 14-20240412-0ubuntu1 dans `noble`, priorité `optional`.
+
+**Dans le chroot de build** (lu en local, non mesuré pour noble) : l'index de noble porte une chaîne de dépendances `build-essential` → `gcc` → `gcc-13` → `gcc-13-x86-64-linux-gnu` → `libgcc-13-dev` → `libatomic1` (premier choix de chaque alternative) ; et `libatomic1` (12.2.0-14+deb12u1) figure dans le chroot **mesuré** de bookworm ([`chroot-bookworm.txt`](../debian12/chroot-bookworm.txt)). Que `libatomic1` entre dans le chroot de noble se mesurera en L1 ; aucun ajout au dessin n'est donc prévu à ce stade.
 
 **Écarts au plan.**
 - Le script n'extrait que `bin/node` de l'archive, alors que la section « lecture » annonçait l'extraction de l'archive ; le contenu est lu par la liste (`tar -tJf`).
@@ -121,6 +123,17 @@ Script `u24-node-n3.sh`, empreinte `35ffe392962156a6`, commit `67b8a16c`, relu p
 - Sous `bwrap`, le dossier personnel masqué montre deux entrées, `.cache` et `.local` : ce sont les parents des deux montages (dossier du passage, `node` de mise), qui ne contiennent que le chemin vers eux (lu le 11/12 dans le dossier du banc, avant son effacement).
 
 **Effets laissés.** Cache `~/.cache/supply-chain-poc/16/u24-node-n3/` (archive, trois paquets, passage `lecture.6u8Het`), gardé jusqu'à N4. Journaux bruts `16/u24-node-n3-brut-reseau-*.txt` et `-lecture-*.txt`, hors git. Le dossier du banc est effacé (annoncé avant).
+
+## Complément proposé : `libatomic1` (à sec, avant la question)
+
+Écrit le 11/12/2026 après l'arrêt en P5. Le plan écartait un quatrième téléchargement dans ce jalon (section « Requêtes ») : il faut donc un **nouvel accord nommé**.
+
+- **Requête R5** : un seul fichier de plus, `libatomic1` de `noble-security`, depuis `snapshot.ubuntu.com` à `20261210T000000Z`. Version, taille (10 466 octets) et sha256 se **lisent dans l'index vérifié** au lancement. Plafond : 1 requête, plus au plus une redirection vers le même hôte.
+- **Script** : une étape **`complement`**, avec sa propre garde `ACCORD` (l'étape `reseau` ne se rejoue pas) ; `lecture` est ajustée à cinq requêtes et quatre paquets, et rejouée dans un passage neuf. Le journal `lecture` du passage 1 est renommé en `-passage1`. En même temps, deux faux « tenue » sont fermés : P6 sans aucun couple requis et P7 sans ligne résolue deviennent « non établie ».
+- **Règle d'arrêt** inchangée : si un `NEEDED` reste non fourni par les quatre paquets, arrêt et nouvelle question.
+- **Critère de L1** étendu : P6 et P7 ne vaudront que si le chroot de noble retient ces quatre versions (`libatomic1` 14.2.0-4ubuntu2~24.04.1 comprise).
+- **Prédictions** pour le passage 2 : P5 tenue (8 `NEEDED` fournis par les quatre paquets) ; P6 à P10 comme écrites plus haut. Confiance moyenne pour P5 à P7.
+- **Ordre** : script écrit après l'accord, banc hors réseau de `complement`, relecture du conseiller, puis lancement du commit relu.
 
 ## Relectures
 
