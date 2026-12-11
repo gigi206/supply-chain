@@ -84,7 +84,7 @@ P8 du [résultat de N1](u24-node-n1-predictions.md) donne la fenêtre des 1 000 
 
 ## Statut
 
-**Proposé, non inscrit** : rien n'est écrit au doc 04 ni dans `projects.tsv` avant la réponse du propriétaire.
+**Répondue** : « À surveiller (Reco.) », verbatim, réponse reçue à 2026-12-11T08:26:26Z (question posée à 2026-12-10T23:46:20Z). Inscrit au doc 04 en additif aux lignes 149 (verdict) et 226 (plan de sortie) à 2026-12-11T08:26:48Z, et ligne « Node.js (amont) » ajoutée à `tools/health/projects.tsv`. Suite : second envoi, le choix de la ligne.
 
 ## Relectures
 

@@ -90,3 +90,4 @@ images Rocky	rocky-linux/sig-cloud-instance-images	image de base	oui
 images Debian	debuerreotype/docker-debian-artifacts	image de base	oui
 debuerreotype	debuerreotype/debuerreotype	image de base	oui
 Go (toolchain)	golang/go	compilateur	oui
+Node.js (amont)	nodejs/node	construction	oui
