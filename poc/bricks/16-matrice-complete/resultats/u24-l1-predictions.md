@@ -141,7 +141,7 @@ Journal : [`u24-l1-amorce-passage1.log`](u24-l1-amorce-passage1.log), 19 cas, 3 
 **`reseau`** (17:21:56Z à 17:22:09Z, [journal](u24-l1-reseau.log), 0 écart) : 21 requêtes en 200, tailles et sha256 égaux à l'index, seul `snapshot.ubuntu.com` vu ; R1 tenue. Les `.deb` restent dans `16/u24-l1/paquets` jusqu'à T.
 
 **`local`** (17:22:19Z à 17:22:34Z, [journal](u24-l1-local.log), 41 cas, 0 écart) :
-- **L1** : l'installation réelle rend 0 en moins de 180 s, sans `DEBIAN_FRONTEND`. debconf retombe de Dialog sur Readline, puis sur Teletype, sans attente. Le même avertissement sur `_apt` revient, sans effet.
+- **L1** : l'installation réelle rend 0 en moins de 180 s, sans `DEBIAN_FRONTEND`. debconf retombe de Dialog sur Readline, puis sur Teletype, sans attente ; le journal ne nomme pas le paquet en cause. Le comportement sous Kata reste à voir au pod d'essai de T. Le même avertissement sur `_apt` revient, sans effet.
 - **L2** : témoin tenu (92 paquets avant, 113 après, différence 0) ; `xz` 5.4.5 ; mmdebstrap 1.4.3 ; crochet `file-mirror-automount` présent. Crochets livrés : `busybox`, `copy-host-apt-sources-and-preferences`, `eatmydata`, `file-mirror-automount`, `jessie-or-older`, `maybe-jessie-or-older`, `maybe-merged-usr`, `merged-usr`, `no-merged-usr`.
 - **`docker-gzip-indexes` gardé dans la racine de `local`** : mmdebstrap a simulé la racine et le chroot sans `Packages.gz`. La prédiction tient : son apt ne bute pas sur ce réglage. C'est un constat pour T, où `prefetch-deb` tournera aussi dans cette image : à relire avant ses prédictions.
 - **L3** : racine, 212 lignes `Inst`, **171 paquets**, 56 059 892 octets ; les cinq paquets de `--include` aux versions lues ; les 23 paquets `Essential: yes` présents ; `universe` : mmdebstrap seul.
@@ -155,6 +155,8 @@ Journal : [`u24-l1-amorce-passage1.log`](u24-l1-amorce-passage1.log), 19 cas, 3 
 - `chroot-noble.txt` : 132 lignes, `81868f6e…`.
 
 Les 21 paquets de l'amorce sont aussi dans la racine.
+
+**Contrôle ad hoc** (commandes locales à 17:25:16Z, non archivées en journal, sur le précédent de `d12-l1`) : aucun nom en double dans les trois listes. Les lignes `Inst` en trop (212 pour 171 dans la racine, 157 pour 132 dans le chroot) sont des **doublons exacts** : 171 et 132 lignes distinctes, autant de noms distincts. L6, qui compare des triplets, ne masque donc pas un même nom à deux versions.
 
 **`/usr` fusionné, lu dans la documentation intégrée de 1.4.3** : mmdebstrap fait un chroot fusionné ou non **selon que les paquets qui le mettent en place sont installés**. Or `usrmerge` et `usr-is-merged` sont absents des index de noble. L'état réel de `/usr` dans le chroot noble n'est donc **pas déterminé ici** : BE1 et B le montreront.
 
