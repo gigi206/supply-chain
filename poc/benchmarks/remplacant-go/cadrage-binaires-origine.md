@@ -147,3 +147,7 @@ plus étroite (par exemple `gem fetch` par entrée, à mesurer). Le choix se fer
 `cache/download` reste la même, mais le contenu change. Sur go-oras et go-yq, la sortie de Hermeto a 27 et 33 zips, contre 35
 et 41 pour closure, et elle a en plus des `.info`, des `.ziphash` et des fichiers `sumdb/`. Cette phrase figurait aussi dans
 l'option « gomod d'abord » de la question d'ordre. Détail : [cadrage-gomod-binaire.md](cadrage-gomod-binaire.md).
+
+**Correction du 2026-12-11 (cadrage yarn 1)** : dans la section 2, la ligne yarn 1 dit que le second lancement de Hermeto est
+« la même chose `--offline` ». C'est inexact : il ajoute `--skip-integrity-check` et n'a pas `--frozen-lockfile`
+(`yarn_classic/main.py`:137-142 et 168). Détail : [cadrage-yarn1-binaire.md](cadrage-yarn1-binaire.md).
