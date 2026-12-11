@@ -1,0 +1,102 @@
+# u24-l1.sh local, 2026-12-11T17:22:19Z, 7c9457d8, script b95eeb259a31349f
+## revérification des .deb
+OK   .deb de l'amorce revérifiés : 21
+racine extraite : racine-local.hS6PtF, 3443 entrées ; listes d'apt de l'image : 0 fichier(s)
+## L1 installation réelle (commande de construire-builder, sans DEBIAN_FRONTEND, entrée /dev/null)
+OK   A3 installation : interfaces de l'espace : lo
+OK   A3 installation : lignes Get, Hit, Ign ou Err en http(s) : 0
+  | 0 upgraded, 21 newly installed, 0 to remove and 0 not upgraded.
+  | debconf: delaying package configuration, since apt-utils is not installed
+  | debconf: unable to initialize frontend: Dialog
+  | debconf: (TERM is not set, so the dialog frontend is not usable.)
+  | debconf: falling back to frontend: Readline
+  | debconf: unable to initialize frontend: Readline
+  | debconf: (This frontend requires a controlling tty.)
+  | debconf: falling back to frontend: Teletype
+  | W: Download is performed unsandboxed as root as file '/var/cache/apt/archives/partial/perl-modules-5.38_5.38.2-3.2ubuntu0.7_all.deb' couldn't be accessed by user '_apt'. - pkgAcquire::Run (13: Permission denied)
+OK   L1 code de l'installation : 0
+## L2 témoin et contrôles
+  installés : 92 avant, 113 après
+OK   L2 témoin : différence symétrique (status après, status avant + liste) : 0
+  | interfaces de l espace : lo
+  | xz (XZ Utils) 5.4.5
+  | mmdebstrap 1.4.3
+  | busybox copy-host-apt-sources-and-preferences eatmydata file-mirror-automount jessie-or-older maybe-jessie-or-older maybe-merged-usr merged-usr no-merged-usr
+  | code de la commande : 0
+OK   L2 xz : xz (XZ Utils) 5.4.5
+OK   L2 mmdebstrap : mmdebstrap 1.4.3
+OK   L2 crochet file-mirror-automount : présent
+  documentation intégrée (POD), lignes « merged » :
+  | 1366:I<--merged-usr> and I<--no-merged-usr>
+  | 1370:=head1 MERGED-/USR
+  | 1372:B<mmdebstrap> will create a merged-/usr chroot or not depending on whether
+  | 1373:packages setting up merged-/usr (i.e. the B<usrmerge> package) are installed or
+  | 1378:merged-/usr using symlinks, either explicitly install the B<usrmerge> package:
+  | 1382:or setup merged-/usr using the debootstrap-method which takes care of the
+  | 1383:architecture specific symlinks and installs the B<usr-is-merged> package.
+  | 1385:    --hook-dir=/usr/share/mmdebstrap/hooks/merged-usr
+  | 1387:To force B<mmdebstrap> to create a chroot without merged-/usr even after the
+  | 1390:    --hook-dir=/usr/share/mmdebstrap/hooks/no-merged-usr
+  | 1394:B<usr-is-merged> package to avoid the installation of the B<usrmerge> package
+  | 1398:the chroot you are creating should be merged-/usr or not and you want to avoid
+  | 1401:    --hook-dir=/usr/share/mmdebstrap/hooks/maybe-merged-usr
+  | 1403:That hook will use the availability of the B<usr-is-merged> package to decide
+  | 1404:whether to call the B<merged-usr> hook or not.
+## L3 racine
+OK   L3 --include lu dans l'index (version maximale de noble et noble-security) : sbuild=0.85.7,libsbuild-perl=0.85.7,mmdebstrap=1.4.3-6,uidmap=1:4.13+dfsg1-4ubuntu3,iproute2=6.1.0-1ubuntu6
+OK   A3 racine : interfaces de l'espace : lo
+OK   A3 racine : lignes Get, Hit, Ign ou Err en http(s) : 0
+OK   L3 code de la simulation de la racine : 0
+  lignes Inst : 212 ; les trois premières :
+  | Inst gcc-14-base (14.2.0-4ubuntu2~24.04.1 Ubuntu:24.04/noble-security [amd64])
+  | Inst libc6 (2.39-0ubuntu8.13 Ubuntu:24.04/noble-security [amd64]) []
+  | Inst libgcc-s1 (14.2.0-4ubuntu2~24.04.1 Ubuntu:24.04/noble-security [amd64])
+OK   L6 racine : paquets simulés absents de l'index de noble et noble-security : 0
+OK   L6 racine : une seule ligne d'index par paquet : 171
+  Essential: yes dans l'index : 23 ; absents de la liste racine : aucun
+OK   L3 racine : paquets Essential: yes de l'index absents de la liste : 0
+OK   L3 racine : sbuild : 0.85.7
+OK   L3 racine : libsbuild-perl : 0.85.7
+OK   L3 racine : mmdebstrap : 1.4.3-6
+OK   L3 racine : uidmap : 1:4.13+dfsg1-4ubuntu3
+OK   L3 racine : iproute2 : 6.1.0-1ubuntu6
+OK   L3 racine : paquets de universe : mmdebstrap
+## L4 chroot
+OK   A3 chroot : interfaces de l'espace : lo
+OK   A3 chroot : lignes Get, Hit, Ign ou Err en http(s) : 0
+OK   L4 code de la simulation du chroot : 0
+  lignes Inst : 157 ; les trois premières :
+  | Inst gcc-14-base (14.2.0-4ubuntu2~24.04.1 Ubuntu:24.04/noble-security [amd64])
+  | Inst libc6 (2.39-0ubuntu8.13 Ubuntu:24.04/noble-security [amd64]) []
+  | Inst libgcc-s1 (14.2.0-4ubuntu2~24.04.1 Ubuntu:24.04/noble-security [amd64])
+OK   L6 chroot : paquets simulés absents de l'index de noble et noble-security : 0
+OK   L6 chroot : une seule ligne d'index par paquet : 132
+  Essential: yes dans l'index : 23 ; absents de la liste chroot : aucun
+OK   L4 chroot : paquets Essential: yes de l'index absents de la liste : 0
+OK   L4 chroot : build-essential présent : 1
+OK   L4 chroot : dpkg-dev : 1.22.6ubuntu6.6
+OK   L4 chroot : paquets de universe : 
+## L5 critère de N3
+OK   L5 chroot : libc6 : 2.39-0ubuntu8.13
+OK   L5 sha256 d'index de libc6 égal au .deb de N3 : e6fe66bfd5bbb40043020611458689937464965f928832128bb952deb6c4e37f
+OK   L5 chroot : libstdc++6 : 14.2.0-4ubuntu2~24.04.1
+OK   L5 sha256 d'index de libstdc++6 égal au .deb de N3 : a51f8de7829211db961a31f02158058ad1a95f92ac6d0a5dff6350e2821c54c0
+OK   L5 chroot : libgcc-s1 : 14.2.0-4ubuntu2~24.04.1
+OK   L5 sha256 d'index de libgcc-s1 égal au .deb de N3 : aa7fadbe33b78bcf99885318040601c550c208929565b179891d9a3cc2aa68cd
+OK   L5 chroot : libatomic1 : 14.2.0-4ubuntu2~24.04.1
+OK   L5 sha256 d'index de libatomic1 égal au .deb de N3 : fe49cbbc7be753528380c724a8eef5f1e31dffa9221f692c5069048d81c7449d
+## L7 comptes
+OK   L7 chroot entre 110 et 160 (extrapolation, non bloquant) : oui
+  racine : 171 paquets, 56059892 octets ; chroot : 132 paquets, 104517806 octets
+  amorce et racine en commun : 21
+## listes
+liste écrite : poc/bricks/16-matrice-complete/ubuntu2404/amorce-noble.txt, 21 lignes, sha256 6d464f5b0214287ea6f98f586c8b86c4a967d9775c3560f485d722adc3e6ce05
+liste écrite : poc/bricks/16-matrice-complete/ubuntu2404/racine-noble.txt, 171 lignes, sha256 bec5b2ad3dcf37a6adc69acc5f4ddcfff9264234ebafd7efeb702af619ee7cab
+liste écrite : poc/bricks/16-matrice-complete/ubuntu2404/chroot-noble.txt, 132 lignes, sha256 81868f6e0d25718f5cff76d0346cb4c006644dbf6d21a68601c5a721ba6a74f0
+## L8 racine de l'étape : effacement
+OK   L8 racine de l'étape effacée : absente
+## traces (L8)
+OK   L8 fichiers écrits sous 16/, hors de 16/u24-l1 et du journal brut : 0
+dépôt, nouveaux chemins : poc/bricks/16-matrice-complete/ubuntu2404/
+## bilan : 41 cas, 0 écart(s) ; début 2026-12-11T17:22:19Z, fin 2026-12-11T17:22:34Z
+# fin 2026-12-11T17:22:34Z, code 0

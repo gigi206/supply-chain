@@ -134,6 +134,37 @@ Journal : [`u24-l1-amorce-passage1.log`](u24-l1-amorce-passage1.log), 19 cas, 3 
 
 **Attendu du passage 2** (écrit avant son lancement) : A2b tenue cette fois (code 0, 0 ligne `Err`) ; l'avertissement sur `_apt` revient, sans effet ; le reste comme prédit. L'écart d'A2b au passage 1 reste un écart.
 
+## Résultat
+
+**Passage 2 d'`amorce`** (2026-12-11T17:21:40Z à 17:21:45Z, [journal](u24-l1-amorce.log), 37 cas, 0 écart), conforme à l'attendu : A2b tenue cette fois ; A2 à A7 tenues. 21 paquets, 15 935 328 octets ; **aucune mise à jour** (ni des 12 plus anciens, ni des 26 plus récents) ; `tzdata` 2026f-0ubuntu0.24.04.1 entre bien dans l'amorce.
+
+**`reseau`** (17:21:56Z à 17:22:09Z, [journal](u24-l1-reseau.log), 0 écart) : 21 requêtes en 200, tailles et sha256 égaux à l'index, seul `snapshot.ubuntu.com` vu ; R1 tenue. Les `.deb` restent dans `16/u24-l1/paquets` jusqu'à T.
+
+**`local`** (17:22:19Z à 17:22:34Z, [journal](u24-l1-local.log), 41 cas, 0 écart) :
+- **L1** : l'installation réelle rend 0 en moins de 180 s, sans `DEBIAN_FRONTEND`. debconf retombe de Dialog sur Readline, puis sur Teletype, sans attente. Le même avertissement sur `_apt` revient, sans effet.
+- **L2** : témoin tenu (92 paquets avant, 113 après, différence 0) ; `xz` 5.4.5 ; mmdebstrap 1.4.3 ; crochet `file-mirror-automount` présent. Crochets livrés : `busybox`, `copy-host-apt-sources-and-preferences`, `eatmydata`, `file-mirror-automount`, `jessie-or-older`, `maybe-jessie-or-older`, `maybe-merged-usr`, `merged-usr`, `no-merged-usr`.
+- **`docker-gzip-indexes` gardé dans la racine de `local`** : mmdebstrap a simulé la racine et le chroot sans `Packages.gz`. La prédiction tient : son apt ne bute pas sur ce réglage. C'est un constat pour T, où `prefetch-deb` tournera aussi dans cette image : à relire avant ses prédictions.
+- **L3** : racine, 212 lignes `Inst`, **171 paquets**, 56 059 892 octets ; les cinq paquets de `--include` aux versions lues ; les 23 paquets `Essential: yes` présents ; `universe` : mmdebstrap seul.
+- **L4** : chroot, **132 paquets**, 104 517 806 octets ; `build-essential` ; `dpkg-dev` 1.22.6ubuntu6.6 ; les 23 `Essential: yes` ; aucun paquet de `universe`.
+- **L5, critère de N3, tenu** : `libc6` 2.39-0ubuntu8.13, `libstdc++6`, `libgcc-s1` et `libatomic1` 14.2.0-4ubuntu2~24.04.1, sha256 d'index égaux à ceux des `.deb` de N3. P6 et P7 de N3 restent valides.
+- **L6, L7 et L8** tenues : 0 paquet hors index ; chroot entre 110 et 160 ; racine de chaque étape effacée, rien d'autre écrit.
+
+**Listes écrites** sous [`ubuntu2404/`](../ubuntu2404/) :
+- `amorce-noble.txt` : 21 lignes, `6d464f5b…` ;
+- `racine-noble.txt` : 171 lignes, `bec5b2ad…` ;
+- `chroot-noble.txt` : 132 lignes, `81868f6e…`.
+
+Les 21 paquets de l'amorce sont aussi dans la racine.
+
+**`/usr` fusionné, lu dans la documentation intégrée de 1.4.3** : mmdebstrap fait un chroot fusionné ou non **selon que les paquets qui le mettent en place sont installés**. Or `usrmerge` et `usr-is-merged` sont absents des index de noble. L'état réel de `/usr` dans le chroot noble n'est donc **pas déterminé ici** : BE1 et B le montreront.
+
+**Écarts du jalon** :
+- A2b au passage 1, journal gardé en `-passage1.log` ;
+- la forme : téléchargement de l'amorce, contraire à « aucun nouveau téléchargement maintenant » (question de l'amorce), posé comme question ;
+- la phrase « `local` ne lance pas `apt-get update` », fausse et corrigée avant `local`.
+
+**Limite inchangée** : aucun chroot noble réel n'a servi de témoin. BE1, puis B, font foi.
+
 ## Relectures
 
 - Le conseiller a relu l'orientation avant l'écriture, puis le texte après `4c253980`. Retouches faites ensuite, **non relues** : `tzdata` et debconf (L1, entrée `/dev/null`, code 124), échec du miroir séparé (A2b, copies en 0644, `by-hash`), tailles des index, documentation intégrée de mmdebstrap.
