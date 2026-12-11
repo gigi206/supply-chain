@@ -794,3 +794,83 @@ la prédiction), il faudra une conception, un essai, des témoins et un rejeu 37
 ## Validation du chapitre (relevé `date -u` juste après la réponse : 2026-12-11T09:31:31Z)
 
 - **« Je valide »** : chapitre pip clos (verdicts : [verdicts-pip-binaire.md](verdicts-pip-binaire.md)).
+
+## Façade avec des roues : dispositif et prédictions (relevé `date -u` : 2026-12-11T09:45:33Z)
+
+Reste nommé du chapitre : aucun banc ne lance la façade (`closure` appelé `hermeto`) avec `allow_binary` ou `binary` pour pip.
+Choix du propriétaire : « Façade (Reco.) ». C'est un changement de banc : on rejoue ce banc seul. L'outil ne change pas
+(dernier commit sous `fermeture/` : `74dc4614`, binaire du rejeu 36 `c669dd19a5370fb9`).
+
+### Ce que dit la lecture du code, avant la mesure
+
+- **Façade** (`internal/hermeto/input.go`:178-186 et 265-271) : pour pip, `allow_binary: true` (booléen seulement) ou une
+  clé `binary` non nulle, quel qu'en soit le contenu, posent `Wheels`. Ce drapeau vaut pour toute la demande (`Request.Wheels`,
+  l. 46), pas par paquet. Les champs du filtre ne sont lus nulle part. closure prend alors chaque roue dont le sha256 est dans
+  le verrou, filtrée seulement par la cible `closure.wheels` du fichier de configuration quand elle est donnée.
+  Ce comportement date de `5fafd8b1` (04/12), avant le chapitre. Il n'était nommé dans aucun document : le chapitre a été
+  validé sans ce prix.
+- **Pour comparaison, dans le même fichier** : rpm refuse un filtre autre que `:all:` (l. 225-230, code 8), et bundler refuse
+  toute demande binaire (l. 187-190, code 8). pip est le seul type qui accepte un filtre sans l'appliquer.
+- **Hermeto 0.64.0** (lu, non mesuré) :
+  - `allow_binary: true` devient un filtre `arch`, `os` et `py_impl` à `:all:` (`models/input.py`:28-59 et 264-271) ;
+  - `binary: {}` garde les défauts `arch=x86_64`, `os=linux`, `py_impl=cp` et `abi=:all:` (`models/input.py`:195-209) ;
+  - les clés inconnues de `binary` sont refusées (`extra="forbid"`, l. 195) ;
+  - `packages` met les paquets nommés en roues seules, sans sdist, et les autres en sdists seuls
+    (`python/pip/package_distributions.py`:193-206, 235-240 et 406-414) ;
+  - sans `packages`, la politique est « roues de préférence » : roues filtrées, plus le meilleur sdist (l. 260-279) ;
+  - chaque composant pip dont une roue est téléchargée porte la propriété `hermeto:pip:package:binary` = `true`
+    (`python/pip/packages.py`:35, `models/property_semantics.py`:21 et 109-110) ;
+  - `allow_binary` donné en chaîne (`"true"`) : la validation booléenne de pydantic en mode souple l'accepterait comme vrai
+    (N, non lu dans pydantic).
+- **closure** n'écrit pas `hermeto:pip:package:binary` : aucune occurrence sous `fermeture/internal` ; les propriétés d'un
+  composant viennent du modèle SBOM (`internal/sbom/model.go`:150-273), toutes en `supply-chain:`.
+
+### Dispositif
+
+- Les cas sont **ajoutés à `banc/pip_temoins.py`**, après PW15 : même copie de la capture authentifiée, même mandataire, même
+  `PATH` (interpréteur de mise en tête). Les 21 lignes déjà produites servent de témoin de non-régression.
+- La façade est lancée par un lien `hermeto` vers le binaire, dans le dossier de travail :
+  `hermeto fetch-deps '<entrée>' --source <src> --output <out>`. Elle lit elle-même `HERMETO_PIP__PROXY_URL`,
+  `HERMETO_CARGO__PROXY_URL` et les identifiants : pas de `--hermeto-proxies`.
+- **Côté Hermeto**, un petit script de banc exécute le seul `WheelsFilter` de Hermeto 0.64.0 (son interpréteur, son
+  paquet installé) sur les noms des 330 roues de `nous-roues`. Aucun code de Hermeto n'est copié dans git. Ce n'est pas une
+  mesure de l'outil entier : les sdists retenus se déduisent de la politique lue ci-dessus.
+- `rejeu_final.sh` ne change pas : la ligne 118 lance déjà `pip_temoins.py`.
+
+### Prédictions
+
+Façade, demande entière (pip-sigstore), mandataire de banc, identifiants justes :
+
+| N° | Entrée | Prédiction |
+|---|---|---|
+| PW16 | `allow_binary: true` | code 0 ; `deps/pip` égal à celui de PW3 et à `nous-roues` (356 fichiers : 330 roues, 26 sdists) ; journal du mandataire égal à celui de PW3 ; 331 lancements de `python3` sous strace (une sonde de version, puis un par roue) ; `bom.json` présent, 0 composant avec `hermeto:pip:package:binary` |
+| PW17 | `binary: {}` | comme PW16 (356 fichiers) : le filtre n'est pas appliqué |
+| PW18 | `binary: {"packages": "rfc8785"}` | comme PW16 (356 fichiers) |
+| PW19 | sans option | code 0 ; 26 sdists, 0 roue ; 0 lancement de `python3` (comme PW15) |
+
+Façade, demande petite (rfc8785 seul) :
+
+| N° | Entrée | Prédiction |
+|---|---|---|
+| PW20 | `binary: {"x": 1}` | code 0 ; 1 roue et 1 sdist (clé inconnue acceptée) |
+| PW21 | `allow_binary: "true"` | code 0 ; 0 roue, 1 sdist (la chaîne n'est pas lue comme vrai) |
+| PW22 | `allow_binary: true`, faux `python3` de PW11 qui écrit une roue altérée | code 5 ; `bom.json` absent ; la raison nomme l'empreinte |
+
+Pour PW16 à PW22 : aucune occurrence du login, du mot de passe ni de leur forme base64 `login:mdp` dans l'arbre de sortie ni
+dans le journal ; aucun fichier `netrc` laissé sous la sortie.
+
+Filtre de Hermeto exécuté sur les 330 noms (`WheelsFilter`, PH) :
+
+| N° | Filtre | Prédiction |
+|---|---|---|
+| PH1 | comportement de `allow_binary: true` | 330 roues retenues |
+| PH2 | `binary: {}` | sous-ensemble strict, ni vide ni égal : 0 < n < 330 |
+| PH3 | `packages: "rfc8785"` | la seule roue de rfc8785 est retenue par le filtre ; avec la politique lue, Hermeto écrirait 25 sdists et 1 roue (26 fichiers) |
+
+Non-régression : les lignes PW0 à PW15 sont celles de `resultats/pip-temoins-36b.txt`, aux heures et durées près ; le binaire
+reste `c669dd19a5370fb9` ; le dossier de Python de mise n'a aucune entrée modifiée.
+
+Si PW17, PW18, PW20 ou PW21 tiennent, ce sont des **écarts avec Hermeto** sur la forme de l'entrée : l'ensemble écrit est plus
+large (PW17, PW18, PW20) ou plus étroit (PW21) que celui de Hermeto. Chaque fichier reste contrôlé contre le verrou.
+Le choix d'une correction (appliquer les filtres, refuser les filtres comme pour rpm, ou garder en nommant) revient au
+propriétaire. Toute correction change l'outil et demande un rejeu complet.
