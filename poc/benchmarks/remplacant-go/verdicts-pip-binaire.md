@@ -449,3 +449,74 @@ propriétaire, puis une conception, des témoins et un rejeu complet.
 
 Le dossier de travail est effacé après ces verdicts. `rejeu_final.sh` n'a pas changé : PW16 à PW22 et PH1 à PH3 entrent au
 prochain rejeu par la ligne 118.
+
+## Rejeu 37 (`banc/rejeu_final.sh` sur `55c64d32`, 2026-12-11T10:09:49Z → 11:11:23Z, code 0)
+
+Décision « Refuser (Reco.) » appliquée (`7c01e4ee`), conception et prédictions dans cadrage-pip-binaire.md, « Décision :
+refuser ce que la façade n'applique pas ». Binaire `954d30c1…`, celui de l'essai du banc. `python3` de closure :
+`~/.local/share/mise/installs/python/3.13.12/bin/python3`, pip 26.0.1.
+
+- Journal : [resultats/rejeu-final-37.log](resultats/rejeu-final-37.log). Le code 0 vient de la notification de fin de la
+  tâche ; la commande de lancement ne l'a pas écrit au journal, comme au rejeu 36.
+- Sortie entière des témoins pip : [resultats/pip-temoins-37.txt](resultats/pip-temoins-37.txt).
+- Comparaison ligne à ligne au rejeu 36, dates, heures, durées et chemins temporaires neutralisés : 65 lignes du rejeu 36 et
+  35 du rejeu 37 diffèrent, en 21 blocs, toutes classées ci-dessous.
+
+### Verdicts des prédictions
+
+| Banc | Prédiction | Rejeu 37 |
+|---|---|---|
+| PW0 à PW15 | égaux à `pip-temoins-36b.txt`, sauf PW4b et PW10 (invariants) | **tenue** : les 17 lignes sont égales à celles du 36b, PW4b et PW10 compris |
+| PW4b | 329 refus de la garde qui nomment une seule roue ; une seule demande de roue en 401 | **tenue** : 329 refus « after the failure of cffi-2.1.1-…s390x.whl » ; `'401 roue juste': 1` |
+| PW10 | roues et refus font 330, au moins un refus, 26 sdists | **tenue** : 327 roues et 3 refus, 26 sdists |
+| PW16, PW19, PW22 | égaux à `pip-temoins-facade.txt` | **tenue** |
+| PW17, PW18, PW24, PW25 | code 8, journal vide | **tenue** : code 8, journal `{}`, `bom.json` absent |
+| PW20, PW26 | code 4, journal vide | **tenue** : « binary: unexpected key x » ; « allow_binary must be a boolean » |
+| PW21, PW23 | code 0, 1 roue et 1 sdist | **tenue** |
+| PW16 à PW26 | aucun canari, aucun `netrc` sous la sortie | **tenue** : 0 et « aucun » sur les 11 lignes |
+| PH1 à PH3 | égaux à `pip-temoins-facade.txt` | **tenue** |
+| PH4, PH5 | égaux à `pip-temoins-facade.txt` | **mal formulée** : ce fichier ne porte que PH1 à PH3 (PH4 et PH5 sont venus après, `842abf50`). Comparées aux mesures de la table de l'écart 2 ci-dessus : égales |
+| PH6 et PH6b | comme mesurés | **tenue** |
+| reste du rejeu | égal au rejeu 36, aux comptes liés à l'ordre d'arrivée près | **tenue** : écarts classés ci-dessous |
+| témoins sans roues | inchangés | **tenue** hors comptes liés à l'ordre d'arrivée (MT-403 bundler, voir plus bas) |
+
+La sortie pip du rejeu 37 est aussi égale, heures et durées neutralisées, à celle de l'essai du banc sur le même binaire.
+
+### Écarts face au rejeu 36, hors pip
+
+- **Comptes liés à l'ordre d'arrivée**, déjà nommés ; aucun verdict ne change (codes 5, aucun refus n'accuse les
+  identifiants, canaris 0) :
+  - MT-403 bundler : 12 → 85 demandes « 200 », 7 → 0 demandes après le 403, 73 → 0 refus « after … 403 ». L'archive
+    interdite (`actionpack-8.1.3.gem`) est arrivée la dernière au mandataire, en 86e demande : aucune autre archive ne
+    restait à refuser. Le refus de l'archive elle-même nomme l'adresse et 403 (`log`, ligne 3) ; le compteur du banc ne
+    compte que les refus qui suivent. C'est le bout de la plage déjà vue (7 au rejeu 35, 12 au rejeu 36). L'outil ne
+    change rien à l'ordre de bundler : seule la lecture de l'entrée a changé, avant tout téléchargement ;
+  - MT-403 pnpm : 105 → 222 demandes « 200 », 4 → 3 demandes après le 403 ; 523 lignes qui nomment l'archive et 403,
+    comme avant ;
+  - MT-sans pnpm 3 → 2 demandes « sans », MT-faux pnpm 2 → 3 demandes « fausse » ;
+  - X5 pnpm-altere : 501 → 517 demandes servies.
+- **yarn, E1 par le vrai registre** : connexions au port 443, 46 → 56, pour 50 résolutions DNS (46 au rejeu 36 ; 50 et 52
+  aux rejeux 33 et 34). Mêmes noms, aucune adresse hors de `registry.yarnpkg.com`. Variation du réseau, cause N.
+- **Image `node:24`** : présente au départ, tirée au rejeu 36 ; les 39 lignes du tirage manquent donc.
+- **Oracle Hermeto sur `generic`**, écarts connus (cadrage-cargo-binaire.md, l. 648-649) :
+  - `meme-contenu` : 2 → 1 sortie distincte sur 4 passages, l'adresse gardée par Hermeto change (cadrage-c13.md, l. 17) ;
+  - `fichier-dossier` : Hermeto, code 15, laisse `deps/generic/a/x.bin` (18 871 octets) ; rien au rejeu 36, la même
+    chose au rejeu 34.
+- **Lignes neuves ou propres au binaire** : en-tête (commit, binaire `954d30c1…`, et YF0, qui le nomme) ; PW16 à PW26 ;
+  `code 0` final absent (voir plus haut).
+- **Fins de messages tronqués** : X5 pnpm-altere, X5 pnpm-sans-repli, MT-sans yarn, MT-faux yarn, W6 (le numéro de
+  processus de node change de longueur). Codes, comptes et verdicts inchangés.
+- **Comme aux rejeux précédents** : sources de banc recréées (commits `9160f17` → `6d828aa` et `9215143` → `53272c9`,
+  `vcs_url` de c2) ; nom temporaire de Hermeto npm hors ; horodatages de la façade.
+
+### Ce que le rejeu 37 établit
+
+- La façade applique la décision « Refuser » : ce qu'elle ne sait pas appliquer est refusé avant tout téléchargement
+  (code 8 pour un filtre `binary` autre que les trois `:all:`, et pour une demande mêlée ; code 4 pour une forme
+  invalide). Ce qu'elle accepte, elle le fait comme Hermeto : `allow_binary` lu comme pydantic (PH6), `binary` à `:all:`
+  équivalent à `allow_binary: true`.
+- Les écarts 1 et 2 sont levés par refus, pas par une implémentation du filtre de Hermeto. Prix : `binary: {}`, que
+  Hermeto accepte (74 roues), est refusé par la façade ; un utilisateur de Hermeto qui l'écrit doit passer aux trois
+  `:all:` ou à `allow_binary: true`.
+- L'écart 3 (marque `hermeto:pip:package:binary`) reste nommé, sans décision nouvelle (décision d'identité de la 06).
+- Rien d'autre n'a bougé dans le rejeu.
