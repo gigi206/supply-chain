@@ -77,6 +77,24 @@ Liste fermée : rien d'autre ne part vers le réseau.
 
 « Autoriser N4 (Reco.) », verbatim, réponse reçue à 2026-12-11T10:41:07Z (question posée à 10:40:48Z) : les trois étapes `local`, `publier` et `grafana`, arrêt sans reprise au premier écart. Script [`u24-node-n4.sh`](../u24-node-n4.sh) écrit ensuite, commité et relu avant tout lancement.
 
+## Résultat (note du 11/12)
+
+Script `u24-node-n4.sh` `b571487911d0f832`, lancé tel quel pour les trois étapes. **Q1 à Q9 tenues, 0 écart de mesure.**
+
+- **`local`** ([journal](u24-node-n4-local.log), 10:47:05Z, dépôt `9baa0f21`, passage `local.Bb5fwm`) :
+  - Q1 et Q2 : statut unique `VALIDSIG 5BE8A3F6…B168D356` ; sha256 `8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6`, égal au préfixe de N3 ; 34 798 980 octets ;
+  - Q3 : le témoin négatif est refusé ;
+  - Q4 et Q5 : deux layouts au même digest **`sha256:dcfc491f4db505a37f5a5e3df27f71f1e185782c38306e21d3cc8f39829002e4`** ; une couche, de digest égal au sha256 de l'archive, en `…node-archive.v1.tar+xz`.
+- **`publier`** ([journal](u24-node-n4-publier.log), 10:47:11Z à 10:47:14Z, dépôt `c1f89fa9`, passage `publier.cUNUIW`) :
+  - nouvelle vérification tenue ;
+  - Q6 : **404** avant écriture ;
+  - Q7 : deux poussées au digest prédit ;
+  - Q8 : archive tirée identique, copie d'authentification effacée ;
+  - **`NODE_ARCHIVE=sc-stockage.poc.test:5000/entrees/builders/node@sha256:dcfc491f4db505a37f5a5e3df27f71f1e185782c38306e21d3cc8f39829002e4`**, **définitif**. N5 lira cette valeur dans le journal.
+- **`grafana`** ([journal](u24-node-n4-grafana.log), 10:52:32Z, dépôt `f81685e0`) : Q9, **6 lignes** d'audit de Zot (`poc-ecriture` sous `entrees/builders/node`) dans la fenêtre de `publier`, ± 60 s. Le détail des 6 lignes n'est pas lu (comptes seulement).
+- **Écarts** : la requête Grafana passe par `/api/ds/query` et non `query_range` (erratum ci-dessus). L'état de sc-stockage n'a pas été lu avant ; Zot a répondu.
+- **Effets laissés** : l'artefact dans Zot ; `16/u24-node-n4/` (`local.Bb5fwm`, `publier.cUNUIW`, `tire.*`), hors git. Le cache de N3 est gardé jusqu'à N5.
+
 ## Relectures
 
 - Relecture du conseiller faite **après** le commit `0bbc6737`, avant la question. Retouches faites ensuite : `xz-utils` lu dans la graine ; observable de Q6 à trois issues, lecture anonyme sans configuration de l'hôte ; reprise ; section « Commandes » ; ligne `# fin` du journal de `publier` ; sous-dossiers neufs pour `local` ; budget « N1 à N5 ».
