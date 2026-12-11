@@ -42,6 +42,15 @@ Le [dessin](u24-dessin.md) laissait les poches de l'**amorce** au jalon I, « au
 
 Elles ne valent que la préparation à sec : elles fixent les poches et la liste que lira L1. Rien n'est téléchargé, ni écrit dans Zot, ni lancé.
 
+## Réponses
+
+Question posée à 2026-12-11T12:09:04Z, réponses reçues à 12:48:33Z, verbatim :
+
+- poches de l'amorce : « **noble + security (Reco.)** » : l'amorce, la racine et le chroot lisent `noble` et `noble-security` (`main` et `universe`), un seul arbre. Si L1 trouve la liste de l'amorce insatisfiable, il s'arrête, consigne la cause, et une question de repli suit ;
+- `xz` : « **xz-utils amorce (Reco.)** » : `xz-utils` de `noble-security` entre dans la liste de l'amorce de L1 ; l'archive `.tar.xz` de N4 sert telle quelle.
+
+Les réponses ne valent que la préparation à sec. Suite : prédictions de L1, à sec, sous accord nommé.
+
 ## Relectures
 
 - Relue par le conseiller **après** le commit `a66db301`. Retouches faites ensuite : heure ; les 12 plus anciens et les deux causes d'échec ; même arbre ; verdict de noble pour `main` ; portée de l'amorce ; RV ; précédent de la graine. **Non relues.**
