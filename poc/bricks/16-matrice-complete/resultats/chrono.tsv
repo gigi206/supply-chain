@@ -245,3 +245,4 @@
 16 Ubuntu 24.04 : prédictions de BE1	2026-12-11T18:22:44Z	à sec après « Continue » ; graine absente du cache (substitut : chroot lintian de la 06) ; en-têtes ./dev différents entre 1.4.3 et 1.5.7 (lu) ; question de forme à poser
 16 Ubuntu 24.04 : BE1, accord	2026-12-11T18:59:33Z	« Autoriser A (Reco.) » (question 18:26:24Z, réponse 18:58:07Z) ; script u24-be1.sh à écrire, relire avant lancement
 16 Ubuntu 24.04 : jalon BE1	2026-12-11T19:12:12Z	fait : simulation 19:08:54Z (16 cas), reseau 19:09:11Z (122 .deb), local 19:10:18Z (51 cas), 0 écart ; /usr fusionné ; tars 1.4.3 et 1.5.7 différents par les seuls 15 en-têtes ./dev, reste égal ; suite : question des voies à sec
+16 Ubuntu 24.04 : question des voies, à sec	2026-12-11T20:03:59Z	levier --skip=output/dev lu (1.4.3 et 1.5.7, run_cleanup, attente des processus en fond asymétrique, chemin avec mknod non joué) ; sbuild 0.89.3 lu, 0.85.7 non lu ; quatre voies, reco « Levier ./dev » avec BE1b ; question à poser
