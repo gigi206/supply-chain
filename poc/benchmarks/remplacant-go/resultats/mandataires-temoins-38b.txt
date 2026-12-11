@@ -1,0 +1,69 @@
+début 2026-12-11T15:44:08Z ; commit d5bf24b0 ; binaire ced9cf466f1bbdc7 (rejeu 38) ; banc/mandataires_temoins.sh seul
+début 2026-12-11T15:44:10Z ; binaire ced9cf466f1bbdc7
+== gomod
+MT-base gomod : code 0 ;  109 200/- 
+MT-juste gomod : code 0 ;  109 200/juste  ; sortie face à MT-base : égal (114 fichiers) ; canaris : fichiers 0 ; execve enfants 0 (sur 3 execve)
+MT-sans gomod : code 5 ; bom.json non ;  66 401/sans  ; ERROR refused pkg:golang/github.com/mikefarah/yq/v4: go mod download: go: github.com/a8m/envsubst@v1.4.3: reading https://127.0.0.1:18443/repository/go-proxy/github.com/a
+MT-faux gomod : code 5 ; bom.json non ;  66 401/fausse  ; canaris : fichiers 0 ; execve enfants 0 (sur 3 execve) ; ERROR refused pkg:golang/github.com/mikefarah/yq/v4: go mod download: go: github.com/a8m/envsubst@v1.4.3: reading https://127.0.0.1:18443/repository/go-proxy/github.com/a
+== pnpm
+MT-base pnpm : code 0 ;  522 200/- 1 404/- 
+MT-juste pnpm : code 0 ;  522 200/juste 1 404/juste  ; sortie face à MT-base : égal (10527 fichiers, égal de pnpm) ; canaris : fichiers 0 ; execve enfants 0 (sur 4 execve)
+MT-sans pnpm : code 5 ; bom.json non ;  2 401/sans  ; ERROR refused pkg:npm/%40antfu/eslint-config@9.2.0: pnpm: package pkg:npm/%40antfu/ni@30.5.0 refused: pnpm install failed (exit status 1): Progress: resolved 1, reused 0,
+MT-faux pnpm : code 5 ; bom.json non ;  2 401/fausse  ; canaris : fichiers 0 ; execve enfants 0 (sur 4 execve) ; ERROR refused pkg:npm/%40antfu/eslint-config@9.2.0: pnpm: package pkg:npm/%40antfu/ni@30.5.0 refused: pnpm install failed (exit status 1): Progress: resolved 1, reused 0,
+== bundler
+MT-base bundler : code 0 ;  167 200/- 
+MT-juste bundler : code 0 ;  168 200/juste  ; sortie face à MT-base : égal (88 fichiers) ; canaris : fichiers 0 ; execve enfants 0 (sur 7 execve)
+MT-sans bundler : code 5 ; bom.json non ;  83 401/sans  ; ERROR refused pkg:gem/action_text-trix@2.1.19: gem: action_text-trix-2.1.19.gem: gem fetch failed for action_text-trix-2.1.19.gem (exit status 2): 4.2.0), here is why:
+MT-faux bundler : code 5 ; bom.json non ;  1 401/fausse  ; canaris : fichiers 0 ; execve enfants 0 (sur 5 execve) ; ERROR refused pkg:gem/action_text-trix@2.1.19: gem: action_text-trix-2.1.19.gem: gem fetch failed for action_text-trix-2.1.19.gem (exit status 2): ERROR:  Could not find 
+== cargo
+MT-base cargo : code 0 ;  176 200/- 
+MT-juste cargo : code 0 ;  176 200/juste 2 401/sans  ; sortie face à MT-base : égal (8103 fichiers) ; canaris : fichiers 0 ; execve enfants 0 (sur 3 execve)
+MT-sans cargo : code 5 ; bom.json non ;  1 401/sans  ; ERROR refused cargo .: cargo registry proxy: config.json requires credentials (401 or auth-required), and none are given: cargo not run
+MT-faux cargo : code 5 ; bom.json non ;  1 401/fausse 1 401/sans  ; canaris : fichiers 0 ; execve enfants 0 (sur 2 execve) ; ERROR refused cargo .: cargo registry proxy: config.json refused the credentials (401): cargo not run
+== pip
+MT-base pip : code 0 ;  233 200/- 
+MT-juste pip : code 0 ;  233 200/juste  ; sortie face à MT-base : égal (15705 fichiers) ; canaris : fichiers 0 ; execve enfants 0 (sur 11 execve)
+MT-sans pip : code 5 ; bom.json non ;  1 401/sans  ; ERROR https://127.0.0.1:18443/repository/pypi-proxy/simple/annotated-types/: 401
+MT-faux pip : code 5 ; bom.json non ;  1 401/fausse  ; canaris : fichiers 0 ; execve enfants 0 (sur 1 execve) ; ERROR https://127.0.0.1:18443/repository/pypi-proxy/simple/annotated-types/: 401
+== yarn
+MT-base yarn : code 0 ;  622 200/- 
+MT-juste yarn : code 0 ;  622 200/juste  ; sortie face à MT-base : égal (627 fichiers) ; canaris : fichiers 0 ; execve enfants 0 (sur 7 execve)
+MT-sans yarn : code 5 ; bom.json non ;  809 401/sans  ; ERROR refused pkg:npm/traefik-proxy-dashboard@0.1.0: yarn install failed (exit status 1): transforms@npm:7.29.7: Invalid authentication (as an anonymous user)
+MT-faux yarn : code 5 ; bom.json non ;  810 401/fausse  ; canaris : fichiers 0 ; execve enfants 0 (sur 7 execve) ; ERROR refused pkg:npm/traefik-proxy-dashboard@0.1.0: yarn install failed (exit status 1): 0041: │ @babel/types@npm:7.29.8: Invalid authentication (as an unknown user)
+== npm
+MT-base npm : code 0 ;  504 200/- 
+MT-juste npm : code 0 ;  504 200/juste  ; sortie face à MT-base : égal (479 fichiers) ; canaris : fichiers 0 ; execve enfants 0 (sur 24 execve)
+MT-sans npm : code 5 ; bom.json non ;  482 401/sans  ; ERROR refused pkg:npm/%40actions/cache@6.3.0: npm: package pkg:npm/setup-node@7.1.0 refused: npm ci [ wasm32 ] failed (code 1): npm warn EBADENGINE Unsupported engine {
+MT-faux npm : code 5 ; bom.json non ;  482 401/fausse  ; canaris : fichiers 0 ; execve enfants 0 (sur 4 execve) ; ERROR refused pkg:npm/%40actions/cache@6.3.0: npm: package pkg:npm/setup-node@7.1.0 refused: npm ci [ wasm32 ] failed (code 1): npm warn EBADENGINE Unsupported engine {
+== MT-443
+MT-443 gomod : code 0 ;  109 200/juste  ; sortie face à MT-base (hors marque : mandataire sans port) : deps égal (109 fichiers) ; canaris : fichiers 0 ; execve enfants -
+== MT-url
+MT-url pnpm simple : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR pnpm proxy (URL not shown: it holds "@"): credentials in the URL are refused
+MT-url pnpm barre : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR pnpm proxy (URL not shown: it holds "@"): unreadable URL
+MT-url pnpm arobase : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR pnpm proxy (URL not shown: it holds "@"): credentials in the URL are refused
+MT-url pnpm virgule : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR pnpm proxy (URL not shown: it holds "@"): credentials in the URL are refused
+MT-url pnpm tube : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR pnpm proxy (URL not shown: it holds "@"): unreadable URL
+MT-url gomod simple : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR gomod proxy (URL not shown: it holds "@"): credentials in the URL are refused
+MT-url gomod barre : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR gomod proxy (URL not shown: it holds "@"): unreadable URL
+MT-url gomod arobase : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR gomod proxy (URL not shown: it holds "@"): credentials in the URL are refused
+MT-url gomod virgule : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR gomod proxy (URL not shown: it holds "@"): one proxy URL alone is supported (no list, no direct)
+MT-url gomod tube : code 8 ; aucune demande ; « canari » ou « mdp » au journal : 0 ; ERROR gomod proxy (URL not shown: it holds "@"): one proxy URL alone is supported (no list, no direct)
+== MT-403
+MT-403 bundler : code 5 ;  11 200/juste 1 403/juste  ; demandes après le 403 : 0 ; refus qui nomment actionpack : 1 ; gems écrites : 4 ; canaris : fichiers 0 ; execve enfants -
+MT-403q bundler : code 5 ;  166 200/juste 1 403/juste  ; demandes « juste » après le 403 : 156 ; gems écrites : 82 ; canaris : fichiers 0 ; execve enfants -
+MT-403 client (porteur pip) : code 5 ;  25 200/juste 1 403/juste  ; demandes « juste » après le 403 : 7 ; refus « after … 403 » : 4 ; index servis avant le premier sdist : 15 ; sdists écrits : 10 ; canaris : fichiers 0 ; execve enfants -
+MT-403 pnpm : code 5 ;  80 200/juste 1 403/juste 1 404/juste  ; demandes après le 403 : 0 ; lignes qui nomment l'archive et 403 : 523 ; refus qui accusent les identifiants : 0 ; canaris : fichiers 0 ; execve enfants - ; ERROR refused pkg:npm/%40antfu/eslint-config@9.2.0: pnpm: package pkg:npm/%40antfu/ni@30.5.0 refused: pnpm install failed (exit status 1): Progress: resolved 1, reused 0,
+== MT-fetch-0 (réseau, pnpm par le vrai registre)
+MT-fetch-0 : codes 0 et 0 ; sorties égal (10525 fichiers, égal de pnpm) ; demandes au mandataire : aucune demande ; canaris : fichiers 0 ; execve enfants -
+== MT-fetch-1 (closure fetch --hermeto-proxies contre la façade)
+MT-fetch-1 gomod : code 0 ;  109 200/juste  ; deps égal (109 fichiers) ; closure.json égal ; bom.json/closure.bom.cdx.json égal ; bom.spdx.json/closure.bom.spdx.json égal ; canaris : fichiers 0 ; execve enfants -
+MT-fetch-1 pnpm : code 0 ;  522 200/juste 1 404/juste  ; deps égal (10522 fichiers, égal de pnpm) ; closure.json égal ; bom.json/closure.bom.cdx.json égal ; bom.spdx.json/closure.bom.spdx.json égal ; canaris : fichiers 0 ; execve enfants -
+MT-fetch-3 gomod non demandé : 1 ligne(s) au journal
+MT-fetch-1 yarn : code 0 ;  622 200/juste  ; deps égal (622 fichiers) ; closure.json égal ; bom.json/closure.bom.cdx.json égal ; bom.spdx.json/closure.bom.spdx.json égal ; canaris : fichiers 0 ; execve enfants -
+MT-fetch-1 npm : code 0 ;  504 200/juste  ; deps égal (474 fichiers) ; closure.json égal ; bom.json/closure.bom.cdx.json égal ; bom.spdx.json/closure.bom.spdx.json égal ; canaris : fichiers 0 ; execve enfants -
+== MT-fetch-2 (--hermeto-config)
+MT-fetch-2 : code 0 ;  522 200/juste 1 404/juste  ; face à MT-fetch-1 pnpm : deps égal (10522 fichiers, égal de pnpm) ; closure.json égal ; bom.json égal ; section closure journalisée : 1 ; canaris : fichiers 0 ; execve enfants -
+== MT-fetch-3 (login seul)
+MT-fetch-3 login seul : code 1 ; aucune demande ; REFUSED: pnpm: Proxy password must be set when proxy login is set
+fin 2026-12-11T15:56:17Z
+code 0 ; fin 2026-12-11T15:56:17Z

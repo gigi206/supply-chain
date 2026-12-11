@@ -248,6 +248,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - les identifiants de tout type demandé sont honorés, avec les règles de Hermeto, par le paquet commun `internal/regproxy`
     (façade et `closure fetch`) : gomod par un `netrc` (0600, `GOAUTH=netrc`), yarn 2+ par `npmAuthIdent` en base64 (0600),
     npm comme avant, pip, pnpm, bundler et cargo par l'en-tête Basic du client de closure sous le préfixe du mandataire ;
+    (état du 08/12 ; depuis, pip, pnpm, cargo et bundler passent par leur vrai binaire et ses fichiers : voir leurs sections) ;
   - jamais journalisés, ni écrits dans les sorties, ni passés en argument (canaris et leur base64 cherchés : 0) ;
   - go n'est pas relancé, et le client de closure n'envoie plus d'identifiants, après un 401 ou un 403 ;
   - `closure fetch --hermeto-proxies` et `--hermeto-config <fichier>` lisent les mandataires et leurs identifiants ; sans ces
@@ -368,7 +369,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   authentifiée (passage 36b, une seule ligne au `diff`).
 - **Restes nommés** : Q7, l'image de prefetch doit porter Python et pip 26 ; façade avec des roues (même code, aucun banc ne
   la lance avec `allow_binary` ou `binary` pour pip) ; versions de pip autres que 26 ; redirection vers un autre hôte sous le
-  vrai Nexus (non mesurée) ; chapitre « vrai binaire » de bundler.
+  vrai Nexus (non mesurée) ; chapitre « vrai binaire » de bundler (ouvert le 2026-12-11, section « bundler par le vrai gem »).
 - **Choix de session, validés avec le chapitre** : pip 26 seul ; `CLOSURE_PYTHON`, sinon le `PATH` ;
   `--ignore-requires-python` plutôt qu'une version calculée ; `--retries 1`, 8 roues à la fois, 1800 s par roue ; garde des
   identifiants ; refus des roues sous un mandataire donné par une adresse IP ; redirections de pip suivies ; `SSL_CERT_FILE`
@@ -415,3 +416,55 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
     trois `:all:` retient les 330 roues, comme `allow_binary: true` ;
   - réalisation validée par le propriétaire (« Je valide », relevé 2026-12-11T11:53:43Z), choix de session (demande mêlée
     refusée ; bundler lu de même, avec ses deux changements neufs) et prix (`binary: {}` refusé) compris.
+
+## bundler par le vrai gem (2026-12-11, en attente de validation)
+
+- **Décisions** : « bundler à sec (Reco.) » (chapitre ouvert) ; « Nexus recréé (Reco.) » (phase 3, 2026-12-11T13:08:57Z) ;
+  D-B1 « (a) gem fetch (Reco.) » (13:58:25Z) ; « 1re seule puis groupes (Reco.) » et « Corriger dans ce rejeu (Reco.) »
+  (14:08:07Z). Détail : [cadrage-bundler-binaire.md](cadrage-bundler-binaire.md) et
+  [verdicts-bundler-binaire.md](verdicts-bundler-binaire.md), tests `8e36eb10`, code `fb5ea33b` et `744364a3`, rejeu 38
+  (`caa73a08`).
+- **En vigueur** :
+  - closure lit `Gemfile.lock` comme avant (lecteur, portes de la liste relue, règle Q8 des digests) ; le vrai `gem`
+    (rubygems 3.6) télécharge les gems de registre ; `bundle` n'est jamais lancé (il évalue le `Gemfile`, écrit
+    `.bundle/config` dans les sources et change de version avant de lire le verrou) ; entrées git au vrai git, `local`
+    inchangées ;
+  - portes avant `gem` : nom, version et plateforme par expressions fermées (aucun argument ne commence par `-`), adresse
+    `https` en `downloads/<nom>-<version>[-<plateforme>].gem`, sans requête, fragment, identifiants, blanc ni caractère de
+    contrôle ;
+  - `gem fetch <nom>:<version>… --platform <p> --no-suggestions --config-file <gemrc>`, une invocation par couple (source,
+    plateforme), en série ; le gemrc (0600) porte la seule source, et sous mandataire les identifiants échappés octet par
+    octet (« + » compris) ; les sources ne sont jamais en argument ; sous mandataire, une entrée `rubygems.org` a pour source
+    le préfixe du mandataire, jamais `rubygems.org`, même derrière `--cache` ;
+  - `gem` : `CLOSURE_GEM` ou `PATH`, `ruby` : `CLOSURE_RUBY` ou `PATH`, résolus (cale de mise refusée) et liés seuls dans un
+    dossier neuf, tout le `PATH` ; rubygems 3.6 seul admis ; `/etc/gemrc` présent : refus ; environnement entier (`HOME`,
+    `GEM_HOME`, `GEM_PATH`, `GEM_SPEC_CACHE`, `XDG_*` neufs, `LANG=C.UTF-8`, `SSL_CERT_FILE` de l'appelant ; ni `RUBYOPT`,
+    ni `GEMRC`, ni `HTTPS_PROXY`), dossier courant vide, 1800 s au plus ;
+  - **garde** : sous identifiants, la première invocation porte une seule gem ; ensuite un groupe par plateforme ; après
+    tout échec, plus aucune invocation avec les identifiants (« not run with the proxy credentials, after the failure
+    of … ») ;
+  - après `gem` : seuls les fichiers attendus sont pris (un fichier en trop, comme le repli de plateforme, refuse
+    l'invocation) ; closure recontrôle les digests et écrit sous `deps/gem/<fichier>` comme avant ; `closure.json`, SBOM et
+    marque inchangés ; refus masqués (URL à « @ » jamais montrée, login et mot de passe remplacés sous toutes leurs formes) ;
+  - façade sans `binary` : seules les gems `ruby` du verrou, comme Hermeto (propshaft : 83 au lieu de 86) ; `closure fetch`
+    garde toutes les plateformes ; `--cache` non lu pour bundler (noté au journal).
+- **Prix et écarts nommés** : voir [verdicts-bundler-binaire.md](verdicts-bundler-binaire.md) et le cadrage (« Écarts nommés
+  d'avance », corrections) :
+  - **recul** : `gem` suit une redirection absolue vers tout hôte https, sans les identifiants (G4-R2) ; closure garde le
+    fichier s'il a le bon digest (X5 `redirige-absolue`, code 0 mesuré). Le client refusait toute redirection hors de la liste
+    relue. Une redirection relative fait planter `gem` (échec fermé, sans porte) ;
+  - 403 de politique sur une spec `quick/` en cours de groupe : `gem` continue, 156 demandes avec identifiants justes après le
+    403 (MT-403q ; prix validé avec la garde) ; un 403 sur `gems/` arrête `gem` (0 demande après) ;
+  - environ 10 s de lecture d'index par invocation (propshaft : 47 à 48 s contre quelques secondes) ; rejeu complet 10 min
+    23 s plus long ;
+  - `closure.json` garde l'adresse du verrou (`downloads/<fichier>`) alors que `gem` demande `gems/<fichier>` (même fichier
+    chez rubygems.org et le Nexus, sha256 égaux à l'oracle) ;
+  - le login paraît dans les messages de `gem` sur un 401 ; closure le remplace dans ses refus ;
+  - le refus d'une invocation nomme sa première gem (`gem.go`:438), pas la gem fautive ;
+  - plus loin que Hermeto, qui télécharge lui-même (aiohttp) et ne lance Ruby que pour lire le verrou.
+- **Restes nommés** : Q7, l'image de prefetch doit porter ruby et rubygems 3.6 ; identifiants mesurés sur le banc seul (le
+  Nexus 3.94.0 de la phase 3 était anonyme) ; versions préliminaires (`prerelease_specs`, absent des captures) ;
+  `SSL_CERT_FILE` (seules racines ou ajout, non mesuré) ; versions de rubygems autres que 3.6.
+- **Choix de session, à valider avec le chapitre** : rubygems 3.6 seul ; `/etc/gemrc` refusé ; `CLOSURE_GEM` et
+  `CLOSURE_RUBY`, sinon le `PATH` ; invocations en série ; adresse `downloads/` gardée dans `closure.json` ; porteurs pip des
+  témoins du client (`pip-porteur` pour X5, `pip-porteur-15` pour MT-403).

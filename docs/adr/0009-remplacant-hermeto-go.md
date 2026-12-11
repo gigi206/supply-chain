@@ -660,3 +660,27 @@ vide, et un contrôle de 20 passages par binaire montre ce mode avec le binaire 
 ([verdicts-pip-binaire.md](../../poc/benchmarks/remplacant-go/verdicts-pip-binaire.md), « Rejeu 37 »). Réalisation
 validée par le propriétaire (« Je valide », relevé 2026-12-11T11:53:43Z), choix de session et prix compris. Statut
 inchangé : **Proposé**.
+
+## Additif du 2026-12-11 : chapitre bundler par le vrai gem
+
+*Chapitre bundler (cadrage `poc/benchmarks/remplacant-go/cadrage-bundler-binaire.md`, verdicts `verdicts-bundler-binaire.md`,
+rejeu 38 sur `caa73a08`, captures d'un Nexus 3.94.0 de banc avec l'index rubygems)*. Hermeto ne lance ni `gem` ni `bundle` :
+il télécharge lui-même et ne lance Ruby que pour lire `Gemfile.lock`. Décisions du propriétaire :
+- **« bundler à sec (Reco.) »** (chapitre ouvert) et **« Nexus recréé (Reco.) »** (2026-12-11T13:08:57Z) ;
+- **D-B1 « (a) gem fetch (Reco.) »** (13:58:25Z) : closure lit le verrou et passe `nom:version` au vrai `gem` ; `bundle` est
+  écarté (il évalue le `Gemfile`, écrit dans les sources et change de version avant de lire le verrou) ;
+- **« 1re seule puis groupes (Reco.) »** et **« Corriger dans ce rejeu (Reco.) »** (14:08:07Z) : garde des identifiants, et
+  façade limitée aux gems `ruby` du verrou, comme Hermeto.
+
+**Effet** : rubygems 3.6, pris dans `CLOSURE_GEM` et `CLOSURE_RUBY` ou le `PATH` (cale de mise refusée, `/etc/gemrc` refusé),
+télécharge les gems par `gem fetch … --no-suggestions --config-file <gemrc>`, une invocation par plateforme, en série, dans
+un environnement entier ; closure recontrôle les digests et écrit les fichiers sous `deps/gem` comme avant. Sous mandataire,
+le gemrc (0600) porte la seule source et les identifiants échappés ; la première invocation porte une seule gem, et après un
+échec aucune autre ne porte les identifiants (mot de passe faux : une demande). Rejeu 38 : 4 cas Ruby égaux à l'oracle,
+façade et témoins sous mandataire comme prédit. Prix nommés : **recul** sur les redirections absolues (`gem` les suit vers
+tout hôte https, sans identifiants ; closure garde le fichier au bon digest, alors que le client les refusait) ; 156 demandes
+avec identifiants après un 403 de politique sur une spec en cours de groupe ; environ 10 s par invocation ; adresse
+`downloads/` du verrou gardée dans `closure.json` alors que `gem` demande `gems/` ; l'image de prefetch doit porter ruby et
+rubygems 3.6 (Q7, ouverte) ; identifiants mesurés sur le banc seul. Deux prédictions du rejeu 38 n'ont pas tenu : la durée
+(10 min 23 s de plus, 4 prédites) et le témoin MT-403 du client, vide par construction ; porté sur un porteur pip de 15
+sdists, il montre la garde du client après un 403 (4 refus, 7 demandes déjà en vol). En attente de validation. Statut inchangé : **Proposé**.
