@@ -483,3 +483,86 @@ Mêmes conditions que la phase 4 (hors réseau, `captures-gem`), `banc/gem_temoi
 | G5-X, `--platform x86_64-linux-gnu nokogiri:1.19.4 rake:13.4.2` | nokogiri de la plateforme, rake par repli, code 0 | `nokogiri-1.19.4-x86_64-linux-gnu.gem` et `rake-13.4.2.gem`, sha256 égaux à l'oracle, code 0 | **tenue** : le repli existe, closure ne gardera que le nom attendu |
 
 Le dossier de banc a été effacé après lecture. Les mesures demandées avant la conception sont faites.
+
+## Conception du code (relevé `date -u` : 2026-12-11T14:01:18Z ; à relire par le conseiller avant tout code)
+
+Modèle : `closure/pip.go` (vrai binaire, porte avant, garde des identifiants, fichier attendu seul, contrôle après) et le
+déroulé « par le vrai binaire » de `closure/fetch.go` (npm, cargo, pnpm : `launch` n'applique que les règles des entrées,
+puis une étape lance le binaire et écrit).
+
+### Entrées concernées
+
+- `IsGemByGem(e)` : `Type == "gem"`, `Source == "registry"`, digest fort présent (verrou ou complément, règle Q8 inchangée,
+  appliquée par `launch`). Les entrées `git` restent au vrai git, les `local` inchangées.
+- **Source de `gem`** : la racine de l'adresse de l'entrée, sans `downloads/<fichier>` (`http://rubygems.org/` réécrit en
+  `https`, comme aujourd'hui). Elle passe la porte d'adresses du client (`f.Net.Check`, liste relue). Sous mandataire, la
+  règle `bundler` donne la base du mandataire (`Proxied.Target` sur l'adresse de l'entrée, puis retrait de
+  `downloads/<fichier>`) ; une adresse que la règle ne sait pas réécrire est refusée, comme aujourd'hui.
+
+### Portes avant `gem` (chacune refuse l'entrée)
+
+- nom `^[A-Za-z0-9][A-Za-z0-9._-]*$`, version `^[0-9][A-Za-z0-9.]*$`, plateforme `ruby` ou
+  `^[a-z0-9_]+(-[a-z0-9_.]+)*$` : aucun argument ne commence par `-` ; le nom attendu `<nom>-<version>[-<plateforme>].gem`
+  est un nom de fichier simple ;
+- adresse sans requête, fragment ni identifiants (porte actuelle du client).
+
+### Trouver `gem` et `ruby`
+
+- `CLOSURE_GEM` (absolu) ou `gem` du `PATH` ; résolu, il doit mener à un fichier nommé `gem` ou `gem<version>` (une cale
+  de mise est refusée). Son interprète est `#!/usr/bin/env ruby` : `CLOSURE_RUBY` (absolu) ou `ruby` du `PATH`, résolu vers
+  `ruby` ou `ruby<version>`. Les deux sont liés seuls dans un dossier neuf, qui sera tout le `PATH`.
+- Sonde `gem --version` dans l'environnement de `gem` : seul **rubygems 3.6** est admis (mesuré : 3.6.7). **Choix de
+  session**, comme « pip 26 seul ».
+- `/etc/gemrc` présent : **refus** (`gem` le lit toujours, avant le `--config-file` ; une clé comme `:ssl_verify_mode:` y
+  changerait le contrôle TLS). Absent sur l'hôte (mesuré). **Choix de session.**
+
+### Lancement
+
+- **Une invocation par couple (source, plateforme)**, arguments `nom:version` dans l'ordre du verrou,
+  `gem fetch <args> --platform <p> --config-file <gemrc>`. Les sources ne sont **jamais** dans la ligne de commande : le
+  gemrc (0600, écrit par closure) porte `:sources:` à une seule URL, avec les identifiants du mandataire échappés
+  (`url.UserPassword`) quand il y en a (mesuré : G4-C, G5-P).
+- Environnement entier : `PATH` = le dossier des liens, `HOME`, `GEM_HOME`, `GEM_PATH` (= `GEM_HOME`), `GEM_SPEC_CACHE`,
+  `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`, `XDG_DATA_HOME` neufs par invocation sous `<output>/tmp-gem/<n>` (effacé après),
+  `LANG=C.UTF-8`, le `SSL_CERT_FILE` de l'appelant. Rien d'autre (BG-2 : `RUBYOPT` et les greffons de `GEM_HOME` seraient
+  chargés). Dossier courant vide, entrée standard vide, 1800 s au plus, pas de fichier core.
+- **Invocations en série.** Chacune coûte environ 10 s (lecture de l'index). Sous identifiants, la **garde** est celle de pip :
+  la première invocation seule, et après un échec plus aucune invocation avec les identifiants (refus « not run with the
+  proxy credentials, after the failure of … »). En série, cela revient à s'arrêter au premier échec sous identifiants.
+
+### Après `gem`
+
+- Dans le dossier courant, **seuls les fichiers attendus** sont pris, au plus un par argument, fichiers réguliers, taille
+  bornée (`network.Size`). Un fichier en trop (repli de plateforme de `fetch_gems`, G5-X) refuse l'invocation entière.
+- Chaque fichier attendu présent est contrôlé contre ses digests (`digest.Verify`), puis écrit sous `deps/gem/<fichier>` par
+  `writeEntry`, au même chemin, avec la même adresse et la même preuve qu'aujourd'hui. Les entrées sans fichier sont refusées
+  avec la fin de la sortie de `gem` (identifiants jamais montrés : masquage de rubygems, et closure remplace aussi le login
+  et le mot de passe s'ils paraissent).
+- `gem` s'arrête à la première erreur de téléchargement (G4-403) : les fichiers déjà écrits et justes sont gardés, comme une
+  entrée juste d'une fermeture partielle aujourd'hui.
+
+### Ce qui ne change pas
+
+Lecteur du verrou, SBOM et marques (« Sans marque », Q2), façade (codes, refus binaires), construction (pièce E), dépendances
+git, chemins sous `deps/gem`.
+
+### Écarts nommés d'avance
+
+- `gem` suit les redirections absolues (sans identifiants, G4-R2) et plante sur une redirection relative (G4-R1, échec fermé).
+- Le login paraît dans les messages de `gem` sur 401 (G4-F) ; closure le remplace dans ses refus.
+- Mot de passe faux : 3 demandes d'index (G4-F) avant l'arrêt.
+- Environ 10 s par plateforme du verrou (propshaft : 4 invocations, environ 40 s, contre quelques secondes aujourd'hui).
+- Les identifiants du mandataire ne sont mesurés que sur le banc.
+
+### Banc et témoins
+
+- **Captures** : les cas bundler du rejeu (`mandataire_commun.sh`, `konflux_mandataire.sh`, `mandataires_temoins.sh`,
+  `mt403_bundler.sh`) servent aujourd'hui `nexus/captures`, sans index. Proposé : chaque banc construit sa copie servie
+  (union de `captures` et de `captures-gem/rubygems-proxy`, chacune contrôlée par son manifeste), dans son dossier de travail.
+- **Témoins bundler gardés, réécrits pour `gem`** : `--interdit`, `--altere`, `--redirige` et `--absent` passent de
+  `/downloads/actionpack-8.1.3.gem` à `/gems/actionpack-8.1.3.gem` ; ils éprouvent alors `gem` plus le contrôle de closure.
+- **Témoins du client de closure** (redirection hors de la liste, 404 sans repli, archive altérée, garde après 403) : ils
+  perdent bundler. Proposé : les porter sur les **sdists de pip-sigstore** (26 sdists, encore au client sous `pypi-proxy`).
+  **Choix de session**, à prédire avant le changement de banc.
+- Tests unitaires d'abord (portes, gemrc et échappement, groupes, noms attendus, fichier en trop, garde), puis le code, puis
+  un essai sur les 4 cas Ruby (`diff_fermetures.py`), puis les bancs, puis les prédictions du rejeu, puis le rejeu 38 complet.
