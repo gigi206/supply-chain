@@ -317,3 +317,18 @@ lui.
 | Y10 | code non nul, 0 archive dans le cache |
 | Y11 | aucun canari ; issue de yarn N. Hypothèse à falsifier : yarn 1 prend le parent pour racine d'espaces de travail, et la commande échoue ou vise le verrou du parent |
 | T11 | sans `--no-default-rc` ni `YARN_IGNORE_PATH` : canari `yarn-path` du parent écrit |
+
+## Décisions du propriétaire (relevé `date -u` juste après les réponses : 2026-12-11T18:12:01Z)
+
+Mesures qui les fondent : [verdicts-yarn1-binaire.md](verdicts-yarn1-binaire.md) (Y14, Y16, Y11, Y15, Y13, Y17).
+
+- **Dépendances git : « closure clone (Reco.) »**. Le vrai git, lancé par closure, clone le dépôt, crochets coupés et commit
+  prouvé. closure place `git archive` du commit dans le miroir, sous le nom que lit yarn (`<basename>-<commit>`). yarn ne lance
+  jamais git au téléchargement. Prix accepté : pour un dépôt à `prepare`, le paquet est le dépôt brut au commit, pas le
+  résultat de `prepare` puis `yarn pack` (N).
+- **Porte des parents : « Refuser l'ancêtre (Reco.) »**. Refus avant yarn dès qu'un dossier ancêtre de la copie porte un
+  `package.json` ou un `yarn.json` avec une clé `workspaces`, quel que soit le motif. Prix accepté : une sortie placée sous un
+  monorepo à `workspaces` est refusée, même quand le motif ne couvre pas la copie. Le remède est de placer la sortie ailleurs.
+- **Forme de sortie (D3) : « Forme actuelle (Reco.) »**. yarn télécharge, puis closure contrôle chaque archive du miroir de yarn
+  contre le verrou et la remet dans sa forme actuelle (`deps/npm`, `deps/npm-url`, `deps/git` ; verrou réécrit par `inject`),
+  dans `closure fetch` comme dans la façade. Prix accepté : pas d'égalité au fichier avec `deps/yarn-classic` de Hermeto (N).
