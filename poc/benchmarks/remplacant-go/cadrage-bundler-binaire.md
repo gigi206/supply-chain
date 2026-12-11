@@ -655,3 +655,17 @@ Le dossier de banc a été effacé après lecture.
 `--no-suggestions` entre dans la commande : un mot de passe faux s'arrête à **une** demande, comme le client. Le résidu des
 groupes reste celui de G6-Q : 2 demandes avec identifiants par gem restante après un 401 ou un 403 venu après un premier
 succès. Le dossier de banc a été effacé après lecture.
+
+## Décisions du propriétaire après G7 (relevé `date -u` juste après les réponses : 2026-12-11T14:08:07Z)
+
+- **Garde** : « 1re seule puis groupes (Reco.) ». Sous identifiants, la première invocation porte une seule gem ; ensuite une
+  invocation par plateforme, en série, arrêt après tout échec ; `--no-suggestions` toujours. Prix nommé et validé : jusqu'à
+  2 demandes avec identifiants par gem restante après un 401 ou un 403 survenu en cours de groupe (G6-Q, G7-Q).
+- **Façade** : « Corriger dans ce rejeu (Reco.) ». Sans champ `binary`, la façade ne passe plus que les entrées `ruby` du
+  verrou, comme Hermeto (`parser.py`:96-118 ; mesuré au banc Z3 : 83 contre 86, `resultats/nexus-capture-yarn-1.txt`:17,
+  écart X3 de `verdicts-mandataire.md`:27). `closure fetch` hors façade garde toutes les plateformes. La question disait que
+  la décision « Refuser » du matin avait été validée sans connaître cet écart.
+
+Suite, sans autre question : tests unitaires (portes, gemrc et échappement, masquage des URL à « @ », groupes et première
+gem seule, noms attendus, fichier en trop, garde, filtre de plateforme de la façade), puis code, essai, bancs, prédictions du
+rejeu 38, rejeu 38 complet.
