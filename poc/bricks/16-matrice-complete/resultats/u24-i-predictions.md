@@ -53,7 +53,7 @@ Liste fermée ; rien d'autre ne part vers le réseau.
 
 - **`reseau`** : `oras cp --debug --from-registry-config <fichier {}> docker.io/library/ubuntu@<digest> --to-oci-layout <cache>/oci@<digest> 2>&1 | grep -oE 'https://[A-Za-z0-9.-]+' | sort -u` (`mise exec`, oras 1.3.6 ; options `--debug`, `--from-registry-config` et `--to-oci-layout` lues dans `oras cp --help`).
 - **`lecture`** (hôte, sans réseau) : `sha256sum` ; `jq` ; `python3 -I` (lecture en flux de la couche, `tarfile`, sans extraction ; seuls les membres du trousseau sont écrits dans le sous-dossier du passage) ; `dpkg --compare-versions` ; `gpg --homedir <vide> --no-default-keyring --with-colons --show-keys`.
-- **`publier`** (vrai Zot, par l'hôte, adresse de `commun.sh`, CA `08/pki/ca-poc.crt`) : le GET d'I7 par `curl -q -sS --proto '=https' --cacert <CA>`, sans identifiants, sans `-L`, avec l'en-tête `Accept` du manifeste OCI (fonction de Q6 de N4) ; `oras cp --from-oci-layout <cache>/oci@<digest> <Zot>/amont/library/ubuntu@<digest> --to-ca-file <CA> --to-registry-config <copie d'authentification>` ; `oras cp` de Zot vers un layout neuf `tire.XXXXXX`.
+- **`publier`** (vrai Zot, par l'hôte, adresse de `commun.sh`, CA `08/pki/ca-poc.crt`) : le GET d'I7 par `curl -q -sS --proto '=https' --cacert <CA>`, sans identifiants, sans `-L`, avec l'en-tête `Accept` du manifeste OCI (fonction de Q6 de N4) ; `oras cp --from-oci-layout <cache>/oci@<digest> <Zot>/amont/library/ubuntu@<digest> --to-ca-file <CA> --to-registry-config <copie d'authentification>` ; `oras cp` de Zot vers un layout neuf `tire.XXXXXX`, avec les identifiants de `poc-ecriture` (la recopie n'est pas anonyme).
 - **`grafana`** : POST sur `/api/ds/query` de Grafana, auditeur, requête instantanée `sum(count_over_time({noeud="sc-stockage", source="audit-zot"} |= "amont/library/ubuntu" |= "poc-ecriture" [<fenêtre>]))` (fonction `graf` de N4). Seul le compte est lu.
 - **Effet définitif** : la copie de `publier`.
 
@@ -74,6 +74,11 @@ Liste fermée ; rien d'autre ne part vers le réseau.
 
 - **Accord nommé** : téléchargement d'environ 30 Mo depuis `docker.io` (trois hôtes ci-dessus) ; écriture définitive dans Zot (`amont/library/ubuntu@b7521181…`, `poc-ecriture`) ; lectures de Zot (I7, I8) ; compte Grafana par l'auditeur (I9) ; lancement des quatre étapes après commit et relecture du script. Ni VM, ni `kubectl`, ni sudo, ni signature.
 - **Budget** : dans la 16 (convention de la session). La borne calendaire de la 16 vaut 156,6 h au 11/12 10:37:05Z, face au seuil des 2× de 320 h.
+
+## Erratum (11/12, relecture du script)
+
+- `reseau` : si `oras cp` échoue, la cause n'est pas gardée (seuls les noms d'hôte sortent du tube). Le code et les blobs présents dans le layout partiel seront relevés par `ls`, puis une question sera posée, sans seconde tentative.
+- Les noms d'hôte d'I1 sont des noms **vus** dans la sortie de débogage, pas des connexions prouvées.
 
 ## Réponse
 
