@@ -208,9 +208,9 @@ fera avant les prédictions de ces témoins (N).
     `COREPACK_ENV_FILE`, forcé à 0. Le réseau de corepack n'est coupé qu'au banc (`cadrage-yarn-registre.md`, l. 335-336).
 - **corepack 0.34.0** (node 22.22.0 de mise, `lib/node_modules/corepack/dist/lib/corepack.cjs`) :
   - yarn par défaut : `1.22.22+sha1.ac34549e6aa8e7ead463a7407e1c7390f61a6610` (l. 21795) ;
-  - à l'installation, si la spec porte une empreinte, seule cette empreinte est comparée à l'archive (l. 22336-22337) ;
+  - à l'installation, si la spec porte une empreinte, seule cette empreinte est comparée à l'archive (l. 22332-22333) ;
   - sans empreinte, corepack vérifie la signature du registre npm avec ses clés intégrées, puis le sha512 de l'`integrity`
-    (l. 22324-22330). `COREPACK_INTEGRITY_KEYS` vide ou à 0 saute cette vérification (l. 22432-22434) ;
+    (l. 22323-22330). `COREPACK_INTEGRITY_KEYS` vide ou à 0 saute cette vérification (l. 22432-22434) ;
   - `COREPACK_ENABLE_NETWORK=0` interdit tout téléchargement (l. 21950, 22022) ;
   - `COREPACK_ROOT` est posé avant de lancer le gestionnaire (l. 22419). **N levé** : lancé par corepack 0.34.0, yarn 1 ne fait
     pas le contrôle de `packageManager` de sa l. 88892 ;
