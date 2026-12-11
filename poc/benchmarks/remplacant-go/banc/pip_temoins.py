@@ -2,7 +2,7 @@
 ce script). closure fetch sur une demande entière (pip-sigstore) ou petite (rfc8785 seul), par un mandataire de banc qui sert une
 copie de la capture authentifiée du vrai Nexus avec les roues (nexus/captures-pip-roues-auth, passage 36b : cadrage-pip-binaire.md,
 « Témoins pip sur la capture authentifiée ») ; nous-roues ne sert plus que de contrôle des roues capturées et de référence de PW3 ;
-réseau ouvert, HTTPS_PROXY mort pour closure. PW16 à PW22 : la même chose par la façade (closure copié sous le nom hermeto,
+réseau ouvert, HTTPS_PROXY mort pour closure. PW16 à PW26 : la même chose par la façade (closure copié sous le nom hermeto,
 fetch-deps avec allow_binary ou binary) ; PH1 à PH3 : le filtre de roues de Hermeto, exécuté par son interpréteur
 (pip_filtre_hermeto.py) ; cadrage-pip-binaire.md, « Façade avec des roues ».
 Identifiants CANARIS du banc, jamais réels. Le nom de 127.0.1.1 est écrit <nom> dans le journal.
@@ -196,7 +196,8 @@ def lance(ident, src, roues=True, mdp=MDP, pip_url=PIPB, proxies=True, path=None
     cmd = [closure, "fetch", src, out, '[{"type": "pip", "path": "install"}]'] + (["--wheels"] if roues else []) + \
         (["--hermeto-proxies"] if proxies else [])
     if entree is not None:
-        cmd = [HERMETO, "fetch-deps", json.dumps({"packages": [entree]}), "--source", src, "--output", out]
+        cmd = [HERMETO, "fetch-deps", json.dumps({"packages": entree if isinstance(entree, list) else [entree]}), "--source", src,
+               "--output", out]
     if strace:
         cmd = ["strace", "-f", "-qq", "-e", "trace=execve", "-o", os.path.join(d, "strace")] + cmd
     t = time.monotonic()
@@ -451,7 +452,7 @@ ok, _ = strace_compte(os.path.join(x["d"], "strace"))
 print(f"PW15 : {resume(x, j)} ; lancements de python3 : {ok.get('python3', 0)}", flush=True)
 
 
-# PW16 à PW22 : la façade (closure appelé hermeto) avec des roues (cadrage-pip-binaire.md, « Façade avec des roues »)
+# PW16 à PW26 : la façade (closure appelé hermeto) avec des roues (cadrage-pip-binaire.md, « Façade avec des roues »)
 def fichiers_pip(out):
     d = os.path.join(out, "deps/pip")
     return {f: sha(os.path.join(d, f)) for f in os.listdir(d)} if os.path.isdir(d) else {}
@@ -469,6 +470,10 @@ def facade(x):
 
 
 ref = fichiers_pip(pw3["out"])
+src_deux = os.path.join(W, "src-deux")
+for d in ("a", "b"):
+    os.makedirs(os.path.join(src_deux, d))
+    open(os.path.join(src_deux, d, "requirements.txt"), "w").write(lignes_rfc)
 for ident, e, st in (("PW16", {"type": "pip", "path": "install", "allow_binary": True}, True),
                      ("PW17", {"type": "pip", "path": "install", "binary": {}}, False),
                      ("PW18", {"type": "pip", "path": "install", "binary": {"packages": "rfc8785"}}, False),
@@ -486,10 +491,15 @@ for ident, e, st in (("PW16", {"type": "pip", "path": "install", "allow_binary":
 
 for ident, e, k in (("PW20", {"type": "pip", "path": "install", "binary": {"x": 1}}, {}),
                     ("PW21", {"type": "pip", "path": "install", "allow_binary": "true"}, {}),
-                    ("PW22", {"type": "pip", "path": "install", "allow_binary": True}, {"extra": {"CLOSURE_PYTHON": os.path.join(fb, "python3")}})):
+                    ("PW22", {"type": "pip", "path": "install", "allow_binary": True}, {"extra": {"CLOSURE_PYTHON": os.path.join(fb, "python3")}}),
+                    # décision « Refuser » (cadrage-pip-binaire.md, « Conception ») : PW23 à PW26
+                    ("PW23", {"type": "pip", "path": "install", "binary": {"arch": ":all:", "os": ":all:", "py_impl": ":all:"}}, {}),
+                    ("PW24", {"type": "pip", "path": "install", "allow_binary": True, "binary": {}}, {}),
+                    ("PW25", [{"type": "pip", "path": "a", "allow_binary": True}, {"type": "pip", "path": "b"}], {"src": src_deux}),
+                    ("PW26", {"type": "pip", "path": "install", "allow_binary": "x"}, {})):
     m, j = mandataire(ident, petite, PORT, ["--exige-auth", exige])
     try:
-        x = lance(ident, src_petite, entree=e, **k)
+        x = lance(ident, k.pop("src", src_petite), entree=e, **k)
     finally:
         arret([m])
     erreur = [l for l in x["log"].splitlines() if "ERROR" in l or "Error" in l][:1]
