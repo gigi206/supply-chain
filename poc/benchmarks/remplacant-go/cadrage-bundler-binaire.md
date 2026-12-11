@@ -777,3 +777,34 @@ garde après un 403 ait au moins une autre archive à retenir.
   client) ; refus de pyjwt « not sent with the proxy credentials, after … 403 » si sa demande vient après.
 - **Rejeu** : code de fin comme au rejeu 37 ; durée plus longue d'environ 4 min (MT, konflux, témoins : une dizaine de lots
   `gem` d'environ 10 s ; `diff_fermetures` : environ 1 min de plus).
+
+## Rejeu 38 : une prédiction non tenue, et prédiction corrigée du témoin MT-403 du client (relevé `date -u` : 2026-12-11T15:43:19Z, avant tout changement du banc)
+
+Rejeu 38 sur `caa73a08`, fin 2026-12-11T15:38:24Z, code 0. Les verdicts complets viendront dans
+`verdicts-bundler-binaire.md` ; ici, seulement ce qui commande un changement de banc avant eux.
+
+**MT-403 du client, mesuré** : code 5 ; journal `200 simple/mdurl/`, `200 simple/pyjwt/`, `403 …/mdurl-0.1.2.tar.gz`,
+`200 …/pyjwt-2.15.1.tar.gz` ; 1 demande « juste » après le 403, 0 refus « after … 403 ». **Prédiction non tenue.** La
+prédiction ignorait une borne déjà écrite (`cadrage-pip-binaire.md`, garde : « au plus 8 en vol sinon (comme le client,
+`denied`) ») : le client lance 8 téléchargements à la fois (`closure.go`, `launch`), et `network.go` ne lit `denied` qu'avant
+d'envoyer. Avec deux sdists, pyjwt part en même temps que mdurl : le témoin ne peut pas montrer la garde, il joue à vide
+par construction. Depuis que MT-403 bundler vise `gem`, plus aucun passage du rejeu ne montre la garde `denied` après un
+403 (le test Go `auth_test.go`:238-242 la juge, pour 401 et 403).
+
+**Changement du banc (choix de session, à valider avec le chapitre)** : un second porteur, `pip-porteur-15`, dans
+`mandataire_commun.sh` : les 15 sdists purs des captures pip (annotated-types, email-validator, id, idna, markdown-it-py,
+mdurl, platformdirs, pygments, pyjwt, rich, securesystemslib, sigstore-models, typing-extensions, typing-inspection, urllib3 ;
+pycparser écarté pour son marqueur d'environnement, les sdists à crates écartés). MT-403 du client passe sur ce porteur,
+**annotated-types interdit** (première ligne du verrou, première lancée). `pip-porteur` (deux sdists) reste celui des
+témoins X5 du client (`konflux_mandataire.sh`), inchangés. Rejeu de `mandataires_temoins.sh` seul, sur le binaire du
+rejeu 38.
+
+**Prédictions (MT-403 du client sur `pip-porteur-15`)** :
+- code 5 ; 15 index servis `200 juste` avant les sdists (lecture des index avant les téléchargements) ;
+- un `403 juste` sur `annotated_types-0.8.0.tar.gz` ;
+- **au moins un** refus « not sent with the proxy credentials, after …annotated_types-0.8.0.tar.gz: 403 » (14 autres sdists,
+  8 lancés à la fois : au moins 6 partent après la fin de la première vague) ; nombre attendu entre 6 et 14 ;
+- demandes « juste » après le 403 au journal : **au plus 7** attendu (les 7 autres de la première vague, en vol). Fenêtre
+  nommée : une demande lancée entre l'écriture du 403 au journal du mandataire et la pose de `denied` par le client
+  compterait aussi ; un compte au-dessus de 7 serait jugé sur cette fenêtre, pas comme un échec de la garde ;
+- 0 canari ; les autres lignes de `mandataires_temoins.sh` égales au rejeu 38 à leurs aléas connus près.
