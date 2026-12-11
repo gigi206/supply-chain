@@ -686,3 +686,24 @@ rubygems 3.6 (Q7, ouverte) ; identifiants mesurés sur le banc seul. Deux prédi
 sdists, il montre la garde du client après un 403 (4 refus, 7 demandes déjà en vol). Chapitre validé par le propriétaire (« Je valide »,
 relevé 2026-12-11T15:59:35Z), prix et choix de session compris ; libellé des refus d'une invocation (`gem.go`:438) laissé
 nommé. Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-11 : chapitre yarn 1 par le vrai yarn
+
+*Chapitre yarn 1 (cadrage `poc/benchmarks/remplacant-go/cadrage-yarn1-binaire.md`, verdicts `verdicts-yarn1-binaire.md`,
+rejeu 39 sur `1f3ef374`)*. Hermeto lance deux fois `yarn install` dans les sources mêmes, le second sans `--frozen-lockfile`,
+et range le miroir sous `deps/yarn-classic` ; il ne recalcule aucun digest après yarn. Décisions du propriétaire :
+- **« yarn 1 (Reco.) »** (chapitre ouvert, 2026-12-11T16:04:15Z) et **« corepack (Reco.) »** (17:09:48Z) : yarn 1.22.22 est
+  pris dans le cache de corepack (`outils:yarn1`), signature et sha512 vérifiés par corepack ;
+- **« closure clone (Reco.) »**, **« Refuser l'ancêtre (Reco.) »** et **« Forme actuelle (Reco.) »** (18:12:01Z).
+
+**Effet** : le vrai yarn 1.22.22, lancé une fois par `node corepack.js yarn@1.22.22 install --frozen-lockfile --ignore-scripts
+…` dans une copie jetable sans scripts, avec un environnement entier (`PATH` réduit à node, corepack sans réseau), télécharge
+les entrées de registre et d'URL dans un miroir créé d'avance. closure clone les dépendances git et pose `git archive` du commit
+dans ce miroir : yarn ne lance pas git. Avant yarn, tout refus arrête le paquet, dont un dossier ancêtre à `workspaces`. Après
+yarn, chaque fichier du miroir est recontrôlé contre le verrou (tout ou rien), puis écrit dans la forme actuelle. Rejeu 39 :
+trois scénarios yarn 1 égaux à l'oracle, témoins du contrôle après yarn conformes. Prix nommés : **recul** sur les
+redirections (yarn les suit hors de la liste relue ; closure garde le fichier au bon digest) ; tout ou rien par paquet ; node,
+corepack et réseau exigés, `--cache` non lu ; sortie sous un monorepo à `workspaces` refusée ; dépendance git à `prepare`
+réduite au dépôt brut ; l'image de prefetch doit porter un node qui fournit corepack (Node 24 au plus, sinon corepack
+désigné par `CLOSURE_COREPACK`) et yarn 1.22.22 (Q7, ouverte). Correction jointe : le refus d'une invocation de `gem` nomme
+ses gems. Chapitre à valider par le propriétaire. Statut inchangé : **Proposé**.

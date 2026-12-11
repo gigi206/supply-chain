@@ -474,3 +474,60 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
 - **Choix de session, validés avec le chapitre** : rubygems 3.6 seul ; `/etc/gemrc` refusé ; `CLOSURE_GEM` et
   `CLOSURE_RUBY`, sinon le `PATH` ; invocations en série ; adresse `downloads/` gardée dans `closure.json` ; porteurs pip des
   témoins du client (`pip-porteur` pour X5, `pip-porteur-15` pour MT-403).
+
+## yarn 1 par le vrai yarn (2026-12-11, à valider)
+
+- **Décisions** : « yarn 1 (Reco.) » (chapitre ouvert, 2026-12-11T16:04:15Z) ; « corepack (Reco.) » (forme d'installation,
+  17:09:48Z) ; « closure clone (Reco.) », « Refuser l'ancêtre (Reco.) » et « Forme actuelle (Reco.) » (18:12:01Z). Détail :
+  [cadrage-yarn1-binaire.md](cadrage-yarn1-binaire.md) et [verdicts-yarn1-binaire.md](verdicts-yarn1-binaire.md) ; tests
+  `a4b7b9bd`, `6dd3549d` et `d571b8dd` ; code `4b78daf9`, `cdeaaf3a` et `7615dbf1` ; rejeu 39 (`1f3ef374`, code 0).
+- **En vigueur** (verrou `yarn.lock` v1, dans `closure fetch` comme dans la façade) :
+  - partage : les entrées de registre et d'URL `https` sont téléchargées par le vrai yarn 1.22.22 ; les entrées git sont
+    clonées par closure comme avant (crochets coupés, commit prouvé), puis `git archive` du commit est placé dans le miroir de
+    yarn sous le nom qu'il lit (`<basename>-<commit>`) : yarn ne lance jamais git ; `file:`, `link:` et espaces de travail
+    contrôlés dans les sources comme avant ; un paquet sans entrée pour yarn ne lance pas yarn ;
+  - portes avant yarn, tout refus arrête le paquet entier : lecture (descripteur en double, verrou en retard), `resolved` du
+    registre (`https`, `registry.yarnpkg.com` ou `registry.npmjs.org`) et des URL (règle de npm, complément relu pour le sha1
+    seul), liste relue (`f.Net.Check`), noms de miroir en collision, entrée sans empreinte forte après le complément
+    (« no strong digest verified »), et **ancêtre** : un dossier ancêtre résolu de la copie qui porte un `package.json` ou un
+    `yarn.json` à clé `workspaces` ;
+  - copie jetable `<sortie>/.tmp-yarn1` (0700) : `package.json` sans `scripts` et `yarn.lock` du paquet, `package.json` sans
+    `scripts` des espaces de travail et dossiers locaux, archives `file:`, à leur place relative ; effacée après ;
+  - lancement unique : `<node> <corepack.js> yarn@1.22.22 install --disable-pnp --ignore-engines --no-default-rc
+    --non-interactive --frozen-lockfile --ignore-scripts --cache-folder …`, précédé d'une sonde `--version` dans un dossier
+    vide (sinon refus de tous les paquets yarn 1) ; node de `FindNode`, corepack de `CLOSURE_COREPACK` (absolu) ou sous le préfixe de node
+    (`lib/node_modules/corepack/dist/corepack.js`) ;
+    1800 s au plus ;
+  - environnement entier : `PATH` réduit au dossier de node, `HOME` neuf, `COREPACK_HOME` de l'appelant (ou son défaut),
+    `COREPACK_ENABLE_NETWORK=0` et trois autres `COREPACK_*` forcés, `YARN_IGNORE_PATH`, `YARN_IGNORE_SCRIPTS`,
+    `YARN_CACHE_FOLDER`, miroir hors élagage, `NODE_USE_SYSTEM_CA=1`, `SSL_CERT_FILE` de l'appelant s'il est posé ;
+  - après yarn, tout ou rien par paquet : `yarn.lock` de la copie inchangé ; chaque fichier du miroir répond à une seule entrée
+    attendue (registre par `digest.Verify`, URL par sha1 et complément, git octet pour octet face à l'archive de closure) ;
+    fichier en trop ou absent : refus ; puis écriture dans la forme actuelle (`deps/npm`, `deps/npm-url`, `deps/git`), même
+    `closure.json`, mêmes SBOM et même pièce E qu'avant ;
+  - correction jointe : le refus d'une invocation de `gem` nomme ses gems (les cinq premières, puis leur nombre), et non plus
+    la seule première (« Laisser nommé », bundler).
+- **Recul** : yarn suit les redirections (Y12 : `github.com` vers `codeload.github.com` pour l'URL camelcase) sans passer par
+  la liste relue ; le client de closure refusait toute redirection hors de cette liste. closure garde le fichier s'il a le bon
+  digest. Même nature que G4-R2 pour bundler.
+- **Prix** :
+  - tout ou rien par paquet : une entrée refusée fait refuser tout le paquet yarn 1 (avant, seule l'entrée l'était), comme
+    npm, pnpm et yarn 2+ ;
+  - yarn 1 exige maintenant node, corepack et le réseau ; `--cache` n'est pas lu pour ses entrées, et le journal ne le dit pas (bundler le note) ;
+  - une sortie placée sous un monorepo à `workspaces` est refusée, même hors de son motif (remède : placer la sortie ailleurs) ;
+  - dépendance git à `prepare` : le paquet est le dépôt brut au commit, pas le résultat de `prepare` puis `yarn pack` (N) ;
+  - pas d'égalité au fichier avec `deps/yarn-classic` de Hermeto (forme actuelle gardée) ; `node_modules` extrait dans la
+    copie sans servir ;
+  - le libellé de gem change les refus de MT-sans bundler (83 gems en une invocation, sans identifiants) et rendait aveugle la
+    mesure de MT-403 bundler, corrigée (`4016b231`) et rejouée seule : 403 sur actionpack au journal du
+    mandataire, 79 refus tous « Forbidden 403 », 4 gems écrites (`resultats/mandataires-temoins-39b.txt`).
+- **Restes nommés** : Q7, l'image de prefetch doit porter un node qui fournit corepack (Node 24 au plus ; corepack n'est plus
+  livré avec Node 25 et suivants, à installer et désigner par `CLOSURE_COREPACK`) et yarn 1.22.22 dans `COREPACK_HOME` ;
+  fichier git orphelin laissé par `launch` quand le paquet est refusé ; dossier vide laissé par corepack dans `COREPACK_HOME`
+  en échec ; même paquet `Flat` et `Yarn1` à la même adresse (N) ; dépendance git à `prepare` reclonée par yarn à la
+  construction (N) ; yarn 2+ face à un `package.json` parent (N) ; boucle de `yarn_hotes.py` ; aucun mandataire pour yarn 1,
+  comme Hermeto.
+- **Choix de session, à valider avec le chapitre** : yarn 1.22.22 exactement, par `corepack yarn@1.22.22` explicite ; les
+  quatre `COREPACK_*` forcés ; `YARN_CACHE_FOLDER` en plus de `--cache-folder` ; `YARN_IGNORE_SCRIPTS` en plus du drapeau ; un
+  seul lancement ; `COREPACK_HOME` de l'appelant ou son défaut ; `PATH` sans git ; complément relu de l'URL camelcase donné
+  aux deux côtés de `diff_fermetures` (`banc/yarn1-complement.json`) ; mesure de MT-403 bundler corrigée (`4016b231`).

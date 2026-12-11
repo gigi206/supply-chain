@@ -491,3 +491,16 @@ Rejeu de `mandataires_temoins.sh` seul, sur le binaire du rejeu 39 (`471f7835`, 
   (4 + 79 = 83, les gems `ruby` du verrou) ; 0 canari ;
 - autres lignes : égales au rejeu 39, à leurs aléas connus près (comptes du vrai pnpm, MT-403 du client par l'ordre
   d'arrivée, texte tronqué des refus de pnpm et de yarn) ; 0 canari.
+
+### Passage du banc seul (2026-12-11T19:52:43Z → 20:05:19Z, `banc/mandataires_temoins.sh` sur `4016b231`, code 0)
+
+Journal : [resultats/mandataires-temoins-39b.txt](resultats/mandataires-temoins-39b.txt). Binaire du rejeu 39 (`471f7835`).
+
+| Prédiction (`e083f634`) | Mesuré | Verdict |
+|---|---|---|
+| MT-403 bundler : code 5 ; 11 `200/juste`, 1 `403/juste` ; 0 demande après ; 403 sur `/repository/rubygems-proxy/gems/actionpack-8.1.3.gem` ; 79 refus ; 79 lignes `Forbidden 403` ; 4 gems écrites ; 0 canari | identique | **tenue** |
+| autres lignes égales au rejeu 39, à leurs aléas connus près ; 0 canari | 0 canari ; seules diffèrent MT-faux pnpm (2 réponses 401 contre 3), MT-403 du client (26 réponses 200, 7 demandes après le 403, 3 refus, 11 sdists écrits : 3 + 11 = 14), MT-403 pnpm (74 réponses 200, 1 demande après le 403) et le texte tronqué des refus de yarn | **tenue** (aléas déjà nommés) |
+
+**Ce que le passage établit** : le témoin MT-403 bundler montre de nouveau où tombe le 403 (journal du mandataire) et que
+tous les refus de l'invocation viennent de lui (79 refus, 79 « Forbidden 403 », 4 + 79 = 83 gems). Le rejeu 39 reste la preuve
+du reste ; ce banc ne change que la mesure, pas l'outil.
