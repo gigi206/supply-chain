@@ -35,6 +35,11 @@ if ! (cd "$CAPC" 2>/dev/null && sha256sum -c --quiet "$BANC/nexus-captures-cargo
   echo "ARRÊT : captures cargo anonymes absentes ou changées ($CAPC ; refaire nexus_capture_cargo.sh)"; exit 1
 fi
 echo "captures cargo vérifiées : $(wc -l < "$BANC/nexus-captures-cargo-anonyme.sha256") fichiers"
+# bundler par le vrai gem (cadrage-bundler-binaire.md) : captures avec index rubygems (nexus_gem.sh, manifeste à part)
+if ! (cd "$CAPG" 2>/dev/null && sha256sum -c --quiet "$BANC/nexus-captures-gem.sha256" > /dev/null 2>&1); then
+  echo "ARRÊT : captures gem absentes ou changées ($CAPG ; refaire nexus_gem.sh)"; exit 1
+fi
+echo "captures gem vérifiées : $(wc -l < "$BANC/nexus-captures-gem.sha256") fichiers"
 # sous unshare -rn : $1 journal, $2 options du mandataire (copie des captures), $3 commande
 isole() {
   unshare -rn bash -c "ip link set lo up; python3 -I $BANC/mandataire_banc.py $PORT ${CAPX:-$CAP} $1 $W/tls/srv.pem $W/tls/srv.key copie $2 > /dev/null 2>&1 &
@@ -49,7 +54,7 @@ for n in $PROJETS; do
     mandataire "$CAP" copie "$W/$n-mesure.journal"
     kbc "$W/$n-mesure" "$e" cyclonedx "$W/plateforme.ini" true ac "HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9"; rm_=$?; arreter
   else
-    CAPX=$([ "$n" = cargo ] && echo "$CAPC" || echo "$CAP") isole "$W/$n-mesure.journal" "" "kbc $W/$n-mesure '$e' cyclonedx $W/plateforme.ini true ac"; rm_=$?
+    CAPX=$(case $n in cargo) echo "$CAPC" ;; bundler) echo "$CAPG" ;; *) echo "$CAP" ;; esac) isole "$W/$n-mesure.journal" "" "kbc $W/$n-mesure '$e' cyclonedx $W/plateforme.ini true ac"; rm_=$?
   fi
   echo "$n : base code $rb ; mesure ($([ "$n" = pip ] && echo "HTTPS_PROXY mort" || echo "unshare -rn")) code $rm_ ; $(proxy_ligne "$W/$n-mesure/kbc.log")"
   echo "  X2 requêtes du mandataire (mesure) : $(awk '{print $1}' "$W/$n-mesure.journal" | sort | uniq -c | tr '\n' ' ' | tr -s ' ')"
@@ -96,11 +101,20 @@ temoin() {  # $1 nom, $2 options du mandataire, $3 variables, $4 entrée, $5 sou
   if [ $r != 0 ] && [ ! -e "$d/output/bom.json" ]; then echo "X5 OK $1 : code $r ; $raison"; else echo "X5 KO $1 : code $r ; bom.json : $([ -e "$d/output/bom.json" ] && echo oui || echo non) ; $raison"; fi
 }
 PN=$W/pnpm-base/source
-# archive altérée et redirection hors du préfixe : le client de closure, éprouvé sur bundler (cadrage-pnpm-binaire.md, additif de
-# 18:34) ; puis pnpm, qui télécharge lui-même : altere refusé par pnpm, redirige suivi par pnpm (code 0 prévu : recul accepté)
-GB=/downloads/actionpack-8.1.3.gem; mkdir -p "$W/x5-bundler"; source_de bundler "$W/x5-bundler/s"  # source intacte
-temoin altere "--altere $GB" "HERMETO_BUNDLER__PROXY_URL=$M/rubygems-proxy/" '{"type": "bundler"}' "$W/x5-bundler/s"
-temoin redirige "--redirige $GB" "HERMETO_BUNDLER__PROXY_URL=$M/rubygems-proxy/" '{"type": "bundler"}' "$W/x5-bundler/s"
+# bundler par le vrai gem (cadrage-bundler-binaire.md) : archive altérée refusée par le contrôle de closure après gem ; redirection
+# relative : gem plante (G4-R1), refus qui n'est pas une porte ; redirection absolue : gem suit, code 0 attendu (recul nommé)
+GB=/gems/actionpack-8.1.3.gem; mkdir -p "$W/x5-bundler"; source_de bundler "$W/x5-bundler/s"  # source intacte
+CAPX=$CAPG temoin altere "--altere $GB" "HERMETO_BUNDLER__PROXY_URL=$M/rubygems-proxy/" '{"type": "bundler"}' "$W/x5-bundler/s"
+CAPX=$CAPG temoin redirige "--redirige $GB" "HERMETO_BUNDLER__PROXY_URL=$M/rubygems-proxy/" '{"type": "bundler"}' "$W/x5-bundler/s"
+d=$W/temoin-redirige-absolue; mkdir -p "$d/maison"; cp -r "$W/x5-bundler/s" "$d/source"
+CAPX=$CAPG isole "$d.journal" "--redirige-vers https://127.0.0.1:18444 $GB" "python3 -I $BANC/mandataire_banc.py 18444 $CAPG $d.journal2 $W/tls/srv.pem $W/tls/srv.key copie > /dev/null 2>&1 & sleep 1; env -i HOME=$d/maison PATH=/usr/bin:/bin SSL_CERT_FILE=$W/tls/ac.pem HERMETO_BUNDLER__PROXY_URL=$M/rubygems-proxy/ $W/bin/hermeto fetch-deps '{\"type\": \"bundler\"}' --source $d/source --output $d/output > $d.log 2>&1"
+r=$?
+echo "X5 redirige-absolue (recul nommé, code 0 attendu) : code $r ; bom.json $([ -e "$d/output/bom.json" ] && echo oui || echo non) ; 302 servis : $(grep -c '^302' "$d.journal") ; servi par le port 18444 : $(tr '\n' ' ' < "$d.journal2" 2>/dev/null)"
+# le client de closure, éprouvé sur le porteur pip (deux sdists purs, cadrage-bundler-binaire.md, PP-1) : refus par ses portes
+GP=/packages/mdurl/0.1.2/mdurl-0.1.2.tar.gz; mkdir -p "$W/x5-client"; source_de pip-porteur "$W/x5-client/s"
+temoin client-altere "--altere $GP" "HERMETO_PIP__PROXY_URL=$M/pypi-proxy/simple/" '{"type": "pip", "path": "install"}' "$W/x5-client/s"
+temoin client-redirige "--redirige $GP" "HERMETO_PIP__PROXY_URL=$M/pypi-proxy/simple/" '{"type": "pip", "path": "install"}' "$W/x5-client/s"
+# pnpm, qui télécharge lui-même : altere refusé par pnpm, redirige suivi par pnpm (code 0 prévu : recul accepté)
 temoin pnpm-altere "--altere /typescript/-/typescript-6.0.3.tgz" "HERMETO_PNPM__PROXY_URL=$M/npm-proxy/" '{"type": "pnpm"}' "$PN"
 temoin pnpm-redirige "--redirige /typescript/-/typescript-6.0.3.tgz" "HERMETO_PNPM__PROXY_URL=$M/npm-proxy/" '{"type": "pnpm"}' "$PN"
 temoin identifiant "" "HERMETO_PNPM__PROXY_URL=$M/npm-proxy/ HERMETO_PNPM__PROXY_LOGIN=u" '{"type": "pnpm"}' "$PN"
@@ -120,16 +134,17 @@ temoin url-sources "" "HERMETO_NPM__PROXY_URL=$M/npm-proxy/" '{"type": "npm"}' "
 # pas de repli : le mandataire répond 404 pour une archive, réseau ouvert (hors unshare) ; refus attendu, aucune requête au registre ;
 # bundler (le client de closure), puis pnpm (registre fixé par closure)
 sans_repli() {  # $1 nom, $2 source, $3 chemin absent, $4 variable, $5 entrée
-  local d=$W/temoin-$1; mkdir -p "$d/maison"; cp -r "$2" "$d/source"; mandataire "$CAP" copie "$d.journal" --absent "$3"
+  local d=$W/temoin-$1; mkdir -p "$d/maison"; cp -r "$2" "$d/source"; mandataire "${CAPX:-$CAP}" copie "$d.journal" --absent "$3"
   env -i HOME="$d/maison" PATH=$CARGO_FERMETURE:$PNPM_FERMETURE:/usr/bin:/bin SSL_CERT_FILE="$W/tls/ac.pem" "$4" \
     "$W/bin/hermeto" fetch-deps "$5" --source "$d/source" --output "$d/output" > "$d.log" 2>&1; local r=$?; arreter
   local raison; raison=$(grep -m1 -oE '(ERROR|Error:) .*' "$d.log" | cut -c1-150)
   if [ $r != 0 ] && [ ! -e "$d/output/bom.json" ]; then echo "X5 OK $1 (réseau ouvert) : code $r ; 404 servis : $(grep -c '^404' "$d.journal") ; $raison"
   else echo "X5 KO $1 : code $r ; $raison"; fi
 }
-sans_repli sans-repli "$W/x5-bundler/s" "$GB" "HERMETO_BUNDLER__PROXY_URL=$M/rubygems-proxy/" '{"type": "bundler"}'
+CAPX=$CAPG sans_repli sans-repli "$W/x5-bundler/s" "$GB" "HERMETO_BUNDLER__PROXY_URL=$M/rubygems-proxy/" '{"type": "bundler"}'
+sans_repli client-sans-repli "$W/x5-client/s" "$GP" "HERMETO_PIP__PROXY_URL=$M/pypi-proxy/simple/" '{"type": "pip", "path": "install"}'
 sans_repli pnpm-sans-repli "$PN" /typescript/-/typescript-6.0.3.tgz "HERMETO_PNPM__PROXY_URL=$M/npm-proxy/" '{"type": "pnpm"}'
-for x in altere redirige pnpm-altere pnpm-redirige; do
+for x in altere redirige client-altere client-redirige pnpm-altere pnpm-redirige; do
   echo "X5 requêtes servies par le témoin $x : $(awk '{print $1}' "$W/temoin-$x.journal" | sort | uniq -c | tr '\n' ' ' | tr -s ' ')"
 done
 

@@ -28,6 +28,10 @@ for x in anonyme:"$CAPCA" auth:"$CAPCB"; do
     echo "ARRÊT : captures cargo ${x%%:*} absentes ou changées (refaire nexus_capture_cargo.sh)"; exit 1
   fi
 done
+# bundler par le vrai gem : captures avec index rubygems (nexus_gem.sh)
+if ! (cd "$CAPG" 2>/dev/null && sha256sum -c --quiet "$BANC/nexus-captures-gem.sha256" > /dev/null 2>&1); then
+  echo "ARRÊT : captures gem absentes ou changées (refaire nexus_gem.sh)"; exit 1
+fi
 echo "début $(date -u +%Y-%m-%dT%H:%M:%SZ) ; binaire $(sha256sum "$B" | cut -c1-16)"
 LOGIN=canari-login-7f3a; MDP=canari-mdp-91bd; FAUX=canari-faux-2c5e
 B64J=$(printf '%s:%s' "$LOGIN" "$MDP" | base64 -w0); B64F=$(printf '%s:%s' "$LOGIN" "$FAUX" | base64 -w0)
@@ -102,7 +106,7 @@ cas() {  # $1 dossier : prépare la source du type $2
 
 for t in $TYPES; do
   echo "== $t"
-  if [ "$t" = cargo ]; then CAPX=$CAPCA; else CAPX=$CAP; fi; export CAPX
+  case $t in cargo) CAPX=$CAPCA ;; bundler) CAPX=$CAPG ;; *) CAPX=$CAP ;; esac; export CAPX
   cas "$W/$t-base" "$t"; facade "$W/$t-base" "$t" "$PORT" "" "" $(variables_de "$t" ""); r=$?
   if [ "$t" = cargo ]; then CAPX=$CAPCB; fi
   echo "MT-base $t : code $r ; $(journal "$W/$t-base")"
@@ -129,10 +133,20 @@ for t in pnpm gomod; do
 done
 
 echo "== MT-403"
-# le client de closure, éprouvé sur bundler (cadrage-pnpm-binaire.md, additif de 18:34 : pnpm passe au vrai pnpm), puis pnpm
-d=$W/interdit; cas "$d" bundler; A=/downloads/actionpack-8.1.3.gem
+# bundler par le vrai gem (cadrage-bundler-binaire.md) : 403 sur une gem (gem s'arrête), puis sur une spec quick/ (gem continue :
+# prix validé « 1re seule puis groupes ») ; puis le client de closure sur le porteur pip (deux sdists purs, PP-1) ; puis pnpm
+CAPX=$CAPG
+d=$W/interdit; cas "$d" bundler; A=/gems/actionpack-8.1.3.gem
 facade "$d" bundler "$PORT" "--exige-auth $W/exige --interdit $A" "" $(variables_de bundler "$MDP"); r=$?
-echo "MT-403 bundler : code $r ; $(journal "$d") ; demandes après le 403 : $(awk -v a="$A" 'f {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; refus qui nomment l'archive et 403 : $(grep -c "after https://127.0.0.1:$PORT/repository/rubygems-proxy$A: 403" "$d/log") ; refus qui accusent les identifiants : $(grep -c 'refused the credentials' "$d/log") ; $(canaris "$d")"
+echo "MT-403 bundler : code $r ; $(journal "$d") ; demandes après le 403 : $(awk -v a="$A" 'f {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; refus qui nomment actionpack : $(grep -c 'actionpack-8\.1\.3\.gem' "$d/log") ; gems écrites : $(find "$d/output/deps" -name '*.gem' 2>/dev/null | wc -l) ; $(canaris "$d")"
+d=$W/interdit-spec; cas "$d" bundler; A=/quick/Marshal.4.8/actionpack-8.1.3.gemspec.rz
+facade "$d" bundler "$PORT" "--exige-auth $W/exige --interdit $A" "" $(variables_de bundler "$MDP"); r=$?
+echo "MT-403q bundler : code $r ; $(journal "$d") ; demandes « juste » après le 403 : $(awk -v a="$A" 'f && / juste$/ {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; gems écrites : $(find "$d/output/deps" -name '*.gem' 2>/dev/null | wc -l) ; $(canaris "$d")"
+CAPX=$CAP
+d=$W/interdit-client; mkdir -p "$d"; source_de pip-porteur "$d/source"; A=/packages/mdurl/0.1.2/mdurl-0.1.2.tar.gz
+lance "$d" "$PORT" "--exige-auth $W/exige --interdit $A" "" "HERMETO_PIP__PROXY_URL=$M/pypi-proxy/simple/" "HERMETO_PIP__PROXY_LOGIN=$LOGIN" \
+  "HERMETO_PIP__PROXY_PASSWORD=$MDP" "$W/bin/hermeto" fetch-deps '{"type": "pip", "path": "install"}' --source "$d/source" --output "$d/output"; r=$?
+echo "MT-403 client (porteur pip) : code $r ; $(journal "$d") ; demandes « juste » après le 403 : $(awk -v a="$A" 'f && / juste$/ {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; refus « after … 403 » : $(grep -c "after https://127.0.0.1:$PORT/repository/pypi-proxy$A: 403" "$d/log") ; $(canaris "$d")"
 d=$W/interdit-pnpm; cas "$d" pnpm; A=/typescript/-/typescript-6.0.3.tgz
 facade "$d" pnpm "$PORT" "--exige-auth $W/exige --interdit $A" "" $(variables_de pnpm "$MDP"); r=$?
 echo "MT-403 pnpm : code $r ; $(journal "$d") ; demandes après le 403 : $(awk -v a="$A" 'f {n++} index($2, a) {f=1} END {print n+0}' "$d/journal") ; lignes qui nomment l'archive et 403 : $(grep -cE 'typescript-6\.0\.3\.tgz.*403|403.*typescript-6\.0\.3\.tgz' "$d/log") ; refus qui accusent les identifiants : $(grep -c 'refused the credentials' "$d/log") ; $(canaris "$d") ; $(raison "$d")"

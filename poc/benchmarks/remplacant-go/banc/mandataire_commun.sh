@@ -14,6 +14,9 @@ PNPM_FERMETURE=$HOME/.local/share/mise/installs/aqua-pnpm-pnpm/12.26.0  # vrai p
 CARGO=$HOME/.cargo/bin/cargo
 F=$HOME/.cache/supply-chain-argo-l3/fermetures/reel
 CAP=$HOME/.cache/supply-chain-argo-l3/remplacant-go/nexus/captures  # captures du vrai Nexus (hors git, manifeste commité)
+# bundler par le vrai gem (cadrage-bundler-binaire.md) : gem lit l'index complet, les specs quick/ et gems/, absents de CAP ;
+# captures du vrai Nexus avec index (nexus_gem.sh, manifeste nexus-captures-gem.sha256)
+CAPG=$HOME/.cache/supply-chain-argo-l3/remplacant-go/nexus/captures-gem
 PORT=18443; M=https://127.0.0.1:$PORT/repository
 PROJETS="gomod npm pnpm yarn bundler pip cargo"
 mkdir -p "$W/bin"; ln -s "$H/hermeto" "$W/bin/hermeto"
@@ -44,6 +47,12 @@ source_de() {  # $1 nom, $2 destination (un dépôt git avec « origin » : les 
       GIT_COMMITTER_DATE=2026-12-01T00:00:00Z git -c user.name=banc -c user.email=banc@example.org commit -q -m propshaft \
       && git clone -q --bare . "$2.origin.git" && git remote add origin "file://$2.origin.git") ;;
     pip) cp -r "$F/pip-sigstore/depot" "$2" ;;
+    pip-porteur)  # porteur des témoins du client de closure (cadrage-bundler-binaire.md, PP-1) : deux sdists purs, mdurl et pyjwt
+      mkdir -p "$2/install"
+      awk '/^(mdurl==0\.1\.2|pyjwt==2\.15\.1) /{f=1} f && /^    # via/{f=0; next} f' "$F/pip-sigstore/depot/install/requirements.txt" \
+        > "$2/install/requirements.txt"
+      (cd "$2" && git init -q && git add -A && GIT_AUTHOR_DATE=2026-12-01T00:00:00Z GIT_COMMITTER_DATE=2026-12-01T00:00:00Z \
+        git -c user.name=banc -c user.email=banc@example.org commit -q -m porteur && git remote add origin https://example.org/porteur.git) ;;
     cargo) cp -r "$F/cargo-fd/depot" "$2" ;;
   esac
 }
