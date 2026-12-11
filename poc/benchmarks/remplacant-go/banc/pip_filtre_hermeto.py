@@ -66,3 +66,9 @@ for v in formes:
     except pydantic.ValidationError:
         res["refusé"].append(repr(v))
 print("PH6 : " + " ; ".join(f"{k} {', '.join(res[k])}" for k in ("vrai", "faux", "refusé")))
+
+# PH7 (contrôle après le rejeu 37, cadrage) : le filtre des trois :all:, seule forme de binary que la façade admet
+w = WheelsFilter(PipBinaryFilters(arch=":all:", os=":all:", py_impl=":all:"))
+politiques = collections.Counter(w.package_policy(p).name for p in projets)
+print(f"PH7 : roues retenues par le filtre {len([r for r in roues if Roue(r) in w])} ; politique par projet "
+      f"{dict(sorted(politiques.items()))}")
