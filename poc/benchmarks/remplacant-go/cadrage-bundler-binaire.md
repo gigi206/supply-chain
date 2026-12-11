@@ -608,3 +608,24 @@ git, chemins sous `deps/gem`.
 - **G6-Q, groupe de 83, identifiants justes, 403 sur la spec `quick/Marshal.4.8/actionpack-8.1.3.gemspec.rz`** : `gem`
   continue après le 403 ; 2 demandes par gem restante (spec et gem), soit 156 après le 403 (actionpack est 5e) ; 82 fichiers
   justes ; code 2. Confiance moyenne.
+
+## Mesures G6 (2026-12-11T14:04:30Z à 14:04:43Z, `banc/gem_temoins.sh g6` sur `37853f21`, journal `resultats/gem-temoins-3.txt`)
+
+| Mesure | Prédiction | Mesuré | Verdict |
+|---|---|---|---|
+| G6-F, 83 gems, mot de passe faux | 249 demandes « fausse », code 2, aucun fichier | **235** demandes 401 « fausse » en 0,46 s (83 échecs « Could not find a valid gem ») ; code 2 ; aucun fichier ; login affiché, mot de passe masqué | **tenue** sur le fond (`gem` continue après le 401) ; compte faux (235, pas 249) |
+| G6-Q, 83 gems, 403 sur la spec d'actionpack | `gem` continue, 156 demandes après le 403, 82 fichiers, code 2 | 403 en 10e position ; **158 demandes « juste » après le 403** (les 2 en plus : `latest_specs` et `prerelease_specs` des suggestions, 404) ; 82 fichiers justes ; code 2 | **tenue** (à 2 demandes près) |
+
+Le dossier de banc a été effacé après lecture.
+
+### Ce que G6 change
+
+- **Dans une invocation groupée, la garde des identifiants ne tient pas** : après un 401 (mot de passe faux) ou un 403 de
+  politique sur une spec, `gem` continue d'envoyer les identifiants pour chaque gem restante (235 et 158 demandes). Le client
+  de closure, lui, n'envoie plus rien avec les identifiants après un 401 ou un 403 (`network.go`:120-160), et la garde de pip
+  arrête tout lancement après un échec.
+- **Deux voies sous identifiants** :
+  - une gem par invocation : la garde tient (comme pip), au prix d'environ 10 s par gem (propshaft : environ 14 min) ;
+  - groupes par plateforme : environ 10 s par plateforme, mais un 401 ou un 403 d'index ou de spec laisse partir jusqu'à
+    3 demandes par gem restante avec les identifiants.
+  Sans identifiants, la question ne se pose pas : les groupes restent.
