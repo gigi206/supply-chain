@@ -1,0 +1,20 @@
+# u24-node-n3.sh complement, 2026-12-11T10:04:45Z, 80c1b3dd, script c7c6b7c572bc093c
+accord du propriétaire, recopié : « Ajouter libatomic1 (Reco.) »
+## index de noble-security (local, avant toute requête)
+  InRelease de noble-security : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   InRelease de noble-security : statut unique VALIDSIG de la clé d'Ubuntu : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   Packages.xz de main : sha256 face à l'InRelease : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+OK   Packages.xz de main : taille face à l'InRelease : 1309464
+OK   Packages décompressé égal à celui du cache : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+OK   libatomic1 : une seule entrée amd64 dans l'index : 1
+  libatomic1 : 14.2.0-4ubuntu2~24.04.1, 10466 octets, sha256 fe49cbbc7be75352…
+## R5 : libatomic1
+  R5 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libatomic1_14.2.0-4ubuntu2~24.04.1_amd64.deb : 200
+OK   R5 : taille : 10466
+OK   une seule entrée à télécharger : 1
+## requêtes de cette étape : 1 (1 au plus)
+OK   requêtes dans le plafond de l'accord (1) : oui
+hôtes joints (toutes étapes) : nodejs.org snapshot.ubuntu.com
+OK   hôtes joints dans les accords : 0
+## bilan : 9 cas, 0 écart(s) ; début 2026-12-11T10:04:45Z, fin 2026-12-11T10:04:45Z
+# code 0

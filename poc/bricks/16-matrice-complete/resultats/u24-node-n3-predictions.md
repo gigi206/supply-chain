@@ -37,7 +37,7 @@ La même question citait la présence des bibliothèques « dans la liste du chr
 2. **Contenu** : `tar -tJf` (liste seulement ; le journal n'en garde que des comptes par dossier de premier et second niveau), puis extraction dans un dossier neuf.
 3. **Liaison** : `readelf -h -l -d` de `bin/node` (type, interpréteur, `NEEDED`), puis `readelf -V` (versions requises).
 4. **Bibliothèques de noble** : `dpkg-deb -x` des trois paquets (aucun script de mainteneur ne joue ; rien des changelogs ni des copyrights n'entre au journal), puis `readelf -V` de chaque bibliothèque fournie (versions définies). Comparaison par ensembles : chaque couple (bibliothèque, version) requis par `node` doit être défini par la bibliothèque de noble du même nom. Le chargeur de noble se **cherche dans l'arbre extrait** (nom `ld-linux-x86-64.so.2`), son chemin n'est pas écrit d'avance.
-5. **Exécutions**, toutes par **chemin absolu**, hors `PATH` et hors mise, **sous `bwrap`** : système en lecture seule (`--ro-bind / /`), dossier personnel masqué en entier (`--tmpfs` sur `$HOME`, donc dépôt, clés ssh et dossiers de secrets invisibles), `/tmp` vide, seul le dossier du jalon en écriture (et, pour le témoin, le dossier de `node` 22.22.0 de mise en lecture seule), `--unshare-all` (aucun réseau, seule l'interface `lo`), `--die-with-parent`, environnement vidé. Essai à sec de ce confinement le 11/12 : écriture refusée hors du dossier d'essai, dossier de secrets vu vide, `/proc/net/dev` à la seule interface `lo` ; dossier d'essai effacé ensuite.
+5. **Exécutions**, toutes par **chemin absolu**, hors `PATH` et hors mise, **sous `bwrap`** : système en lecture seule (`--ro-bind / /`), dossier personnel masqué en entier (`--tmpfs` sur `$HOME`, donc dépôt, clés ssh et dossiers de secrets invisibles), `/tmp` vide, seul le dossier du jalon en écriture (et, pour le témoin, le dossier de `node` 22.22.0 de mise en lecture seule), `--unshare-all` (aucun réseau, seule l'interface `lo`), `--die-with-parent`, environnement vidé. Essai à sec de ce confinement le 11/12 : écriture refusée hors du dossier d'essai, dossier de secrets vu vide, `/proc/net/dev` à la seule interface `lo` ; dossier d'essai effacé ensuite. *Note du 11/12 : cet essai à sec employait d'autres options que le script (`/` en lecture seule et un seul dossier de secrets masqué) ; le confinement **exact** du script (fonction `bw` extraite telle quelle) a été essayé au banc ([`u24-node-n3-banc.log`](u24-node-n3-banc.log), section « confinement »).*
    - `bin/node` est **copié seul** dans un dossier neuf (sans `lib/`, `npm` ni `corepack`) ; c'est cette copie qui sert à toutes les exécutions de la v26 ;
    - `node --version`, avec les bibliothèques de l'hôte ;
    - chargeur de noble `--library-path <bibliothèques de noble> --list <node>` : chemins résolus ;
@@ -138,6 +138,35 @@ Script `u24-node-n3.sh`, empreinte `35ffe392962156a6`, commit `67b8a16c`, relu p
 ## Accord du complément
 
 « Ajouter libatomic1 (Reco.) », verbatim, réponse reçue à 2026-12-11T09:59:39Z (question posée à 09:58:46Z). Script retouché après l'accord (étape `complement`, `lecture` à cinq requêtes et quatre paquets, P6, P7 et P9 sans faux « tenue ») ; banc étendu (passage 3 : R5 de mauvaise taille).
+
+## Résultat (passage 2, après le complément)
+
+Script `c7c6b7c572bc093c`, commit `80c1b3dd`, relu par le conseiller sur ce commit et lancé tel quel. Étape `complement` : 10:04:45Z, code 0 ([journal](u24-node-n3-complement.log)) : R5 en 200, `libatomic1` 14.2.0-4ubuntu2~24.04.1, 10 466 octets. Étape `lecture` : 10:04:57Z à 10:05:01Z, code 0, 24 cas, 0 écart ([journal](u24-node-n3-lecture.log)). Les dix lignes `VERDICT` ont été lues.
+
+| # | Résultat | Mesure |
+|---|---|---|
+| P1 | **tenue** | 5 requêtes en 200 (R1 à R4, puis R5), deux hôtes |
+| P2 | **tenue** | comme au passage 1 (signature, somme, témoin négatif) |
+| P3 | **tenue** | chaîne de l'index rejouée ; quatre paquets conformes |
+| P4 | **tenue** | `bin/node` et npm présents, aucun `corepack` |
+| P5 | **tenue** | les 8 `NEEDED` sont fournis par les quatre paquets ; `libatomic.so.1` et `libstdc++.so.6` sont des liens relatifs |
+| P6 | **tenue** | 51 couples requis, **aucun manquant**. Plus hautes versions requises : `GLIBC_2.28` (libc), `GLIBCXX_3.4.21` (libstdc++), `GCC_4.2.0` (libgcc_s), `LIBATOMIC_1.0` ; noble définit jusqu'à `GLIBC_2.39`, `GLIBCXX_3.4.33`, `GCC_14.0.0`. (La colonne « plus haute définie » de `libatomic.so.1` est vide dans le journal : son préfixe `LIBATOMIC_` n'est pas dans le filtre d'affichage ; le compte des manquantes, lui, porte sur toutes les versions.) |
+| P7 | **tenue** | sous le chargeur de noble (`usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2` du paquet `libc6`), les 8 bibliothèques sont résolues dans les paquets de noble, aucune de l'hôte, aucun « not found » ; `node --version` y répond `v26.15.0` |
+| P8 | **tenue** | `v26.15.0` avec les bibliothèques de l'hôte |
+| P9 | **tenue** | trois `dist` identiques (v26 seule avec l'hôte, v26 seule sous noble, 22.22.0 de l'hôte) : `index.html` `4edbd0c5…`, `marked.umd.js` `aced5612…` ; `bin/node` copié seul suffit |
+| P10 | **tenue** | écriture témoin absente sur l'hôte (faite dans le tmpfs de `bwrap`, « vu » à l'intérieur) ; journal filtré |
+
+**Ce que cela établit, et ce que cela n'établit pas.** Le binaire `node` v26.15.0 d'amont tourne avec le chargeur et les quatre bibliothèques de noble (`noble-security` à `20261210T000000Z`), et `build.mjs` y produit le même `dist` qu'avec Node 22. Ce n'est **pas** une exécution dans le chroot de noble (noyau de l'hôte, chargeur explicite) : elle se verra en T ou B. Le `dist` n'est pas comparé à celui de trixie (le témoin reste le binaire Go au banc de D).
+
+## Faiblesses connues du banc (passage 3)
+
+- `complement` tourne même après un arrêt de `reseau` (passage 2 du banc) : sa garde ne demande que `codes.tsv`. Sans effet ici : l'étape `reseau` réelle a fini sans écart.
+- P1 ne compte que les codes HTTP : un fichier de mauvaise taille servi en 200 laisse P1 « tenue » (passage 3) ; la taille est contrôlée par l'étape réseau elle-même, puis la somme par P3.
+- La règle de P7 (au moins autant de lignes résolues que de `NEEDED`) suppose que la ligne du chargeur sort avec « => » : vu sur le `node` 22.22.0 de l'hôte avec le chargeur de l'hôte, pas encore avec celui de noble.
+
+## Critère de L1 (complété)
+
+Le chroot de noble doit retenir les quatre versions mesurées ici : `libc6` 2.39-0ubuntu8.13, `libstdc++6`, `libgcc-s1` et `libatomic1` 14.2.0-4ubuntu2~24.04.1 ; la présence de `libatomic1` y est attendue par la chaîne `build-essential` → … → `libgcc-13-dev`, à mesurer.
 
 ## Relectures
 
