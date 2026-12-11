@@ -1,0 +1,17 @@
+== ruby/arturo : oracle code 0 en 0.1 s (77 fichiers, 14267392 octets, 78 composants, 0 refusés) ; go code 0 en 13.5 s (77 files, 14267392 bytes, 78 components, 149 edges, 0 refused)
+  deps/ égaux : 77 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 44, 'licenses': 77}
+== ruby/gemspec : oracle code 2 en 1.0 s (1 fichiers, 501760 octets, 55 composants, 54 refusés) ; go code 2 en 1.0 s (1 files, 501760 bytes, 55 components, 129 edges, 54 refused)
+  deps/ égaux : 1 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 37}
+== ruby/kamal : oracle code 2 en 0.1 s (0 fichiers, 0 octets, 73 composants, 72 refusés) ; go code 2 en 0.0 s (0 files, 0 bytes, 73 components, 134 edges, 72 refused)
+  deps/ égaux : 0 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 36}
+== ruby/propshaft : oracle code 0 en 0.1 s (86 fichiers, 31547392 octets, 87 composants, 0 refusés) ; go code 0 en 47.0 s (86 files, 31547392 bytes, 87 components, 184 edges, 0 refused)
+  deps/ égaux : 86 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 49, 'licenses': 86}
+bilan : 4 cas égaux sur 4 ; écarts : []

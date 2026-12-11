@@ -669,3 +669,17 @@ succès. Le dossier de banc a été effacé après lecture.
 Suite, sans autre question : tests unitaires (portes, gemrc et échappement, masquage des URL à « @ », groupes et première
 gem seule, noms attendus, fichier en trop, garde, filtre de plateforme de la façade), puis code, essai, bancs, prédictions du
 rejeu 38, rejeu 38 complet.
+
+## Code et essai (2026-12-11)
+
+- **Tests unitaires** commités avant le code (`8e36eb10`), puis le code (`fb5ea33b`) : `closure/gem.go`, branché dans
+  `closure.one` (portes et liste relue), dans `fetch.go` (étape après pnpm, comme npm, cargo et pnpm), dans `regproxy`
+  (`GemProxy`, `GemLogin`, `GemPassword` depuis le mandataire bundler) et dans la façade (`GemRubyOnly`). Les 9 tests gem et
+  toute la suite (`go test ./...`) passent.
+- **Essai** (2026-12-11T14:14:08Z à 14:15:11Z, binaire `84700fd81d49d258`, `banc/diff_fermetures.py … ruby`, réseau
+  ouvert : `gem` joint `https://rubygems.org/`, journal `resultats/essai-gem-1.txt`) : **4 cas égaux sur 4** à l'oracle gelé
+  (`deps/`, `closure.json` octet pour octet, `bom.json` hors ajouts connus). propshaft : 86 fichiers en 47,0 s (une invocation
+  `ruby` et trois de plateforme) ; arturo : 77 fichiers en 13,5 s ; kamal et gemspec refusés avant `gem` (règle Q8), comme
+  l'oracle.
+- **Restent** : les bancs (captures avec index pour les cas bundler, témoins réécrits pour `gem`, témoins du client à
+  déplacer, témoin de redirection absolue prédit en code 0), les prédictions du rejeu 38, puis le rejeu 38 complet.
