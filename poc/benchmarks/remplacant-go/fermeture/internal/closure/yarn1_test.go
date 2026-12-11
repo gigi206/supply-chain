@@ -9,8 +9,11 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"closure/internal/common"
+	"closure/internal/lockfiles"
+	"closure/internal/network"
 )
 
 // yarn 1 by the real yarn (cadrage-yarn1-binaire.md, owner's decisions of 11/12/2026: « corepack (Reco.) », « closure clone
@@ -270,5 +273,60 @@ func TestYarn1WeakRefusedBeforeYarn(t *testing.T) {
 	x, err := f.one(e)
 	if err != nil || len(x) != 1 || len(x[0].Hashes) != 2 {
 		t.Errorf("with supplement: %v, %v", x, err)
+	}
+}
+
+// TestFetchYarn1 runs Fetch on a yarn.lock v1 with testYarn1Runner standing for yarn: an https entry under an alias (mkdirp for
+// an archive named camelcase) is written with the name of its archive, as closure's client wrote it (the oracle's component);
+// a changed archive in yarn's mirror refuses the package, nothing of it written.
+func TestFetchYarn1(t *testing.T) {
+	a := tgz(t, "camelcase", "8.0.0", "MIT")
+	u := "https://github.com/a/camelcase/archive/c.tar.gz"
+	s1 := sha1.Sum(a)
+	s256 := sha256.Sum256(a)
+	src := t.TempDir()
+	os.WriteFile(filepath.Join(src, "package.json"), []byte(`{"name": "p", "version": "1.0.0", "dependencies": {"mkdirp": "`+u+`"}}`), 0o644)
+	os.WriteFile(filepath.Join(src, "yarn.lock"), []byte("# yarn lockfile v1\n\n\n\"mkdirp@"+u+"\":\n  version \"8.0.0\"\n  resolved \""+
+		u+"#"+hex.EncodeToString(s1[:])+"\"\n"), 0o644)
+	sup := map[string]common.Digests{u: {{Alg: "sha256", Hex: hex.EncodeToString(s256[:])}}}
+	run := func(b []byte) (*Result, string) {
+		testYarn1Runner = func(mirror string, mine []common.Entry) error {
+			for _, e := range mine {
+				n, err := Yarn1MirrorName(common.Val(e.URL), false)
+				if err != nil {
+					return err
+				}
+				if err := os.WriteFile(filepath.Join(mirror, n), b, 0o644); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		t.Cleanup(func() { testYarn1Runner = nil })
+		out := filepath.Join(t.TempDir(), "output")
+		r, err := Fetch(src, out, []lockfiles.Package{{Type: "yarn", Path: "."}}, Options{Supplement: sup, Net: falsy{network.New(nil), nil}, Date: time.Unix(0, 0)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		bom, _ := os.ReadFile(filepath.Join(out, "bom.json"))
+		return r, string(bom)
+	}
+	r, bom := run(a)
+	if len(r.F.Refusal) != 0 {
+		t.Fatalf("refusals: %+v", r.F.Refusal)
+	}
+	if !strings.Contains(bom, "pkg:npm/camelcase@8.0.0") || strings.Contains(bom, "pkg:npm/mkdirp@") {
+		t.Errorf("component not named after its archive (camelcase)")
+	}
+	changed := append([]byte(nil), a...)
+	changed[len(changed)/2] ^= 1
+	r, _ = run(changed)
+	if len(r.F.Refusal) == 0 || len(r.F.RefusedEntries) != 1 {
+		t.Fatalf("changed archive: refusals %+v", r.F.Refusal)
+	}
+	for _, x := range r.F.Refusal {
+		if !strings.Contains(x.Reason, "sha256 digest mismatch") && !strings.Contains(x.Reason, "sha1 digest mismatch") {
+			t.Errorf("refusal without the control's reason: %+v", x)
+		}
 	}
 }
