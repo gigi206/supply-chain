@@ -1,0 +1,90 @@
+# u24-l1.sh amorce, 2026-12-11T17:21:40Z, be15622a, script b95eeb259a31349f
+## A1 entrées
+OK   A1 couche : sha256 égal à son nom : 245c91b0e5fdf53496508e0512203aedfb2d8e88a84e17c78745832cfec9fa71
+OK   A1 couche égale à celle de I3 (u24-i-lecture.log) : 245c91b0e5fdf53496508e0512203aedfb2d8e88a84e17c78745832cfec9fa71
+OK   A1 noble : InRelease égal au relevé : cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+OK   A1 noble-security : InRelease égal à la reprise du relevé : b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+OK   A1 noble/main/Packages (InRelease) : 8f6f71ae839c8cba390a7643fcbbdacddb0bc7d12c1583a2dd80a1f8443a30e5 7165069
+OK   A1 noble/main/Packages.xz (InRelease) : 2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451 1401160
+OK   A1 noble/universe/Packages (InRelease) : 687ffc969e7700137677b9cfe2f614ee2d638052a91a7c9bf31f3f6a3040a99a 73379142
+OK   A1 noble/universe/Packages.xz (InRelease) : ba9057fa1b91438cc8a1d26808d00c85389fe101d0c1496254df97236405599a 15037908
+OK   A1 noble-security/main/Packages (InRelease) : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa 7102603
+OK   A1 noble-security/main/Packages.xz (InRelease) : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df 1309464
+OK   A1 noble-security/universe/Packages (InRelease) : e9187094f347813b1304ddd3bbd630c65e6964cfefff79e59d0fc7b18e88e0f4 7979101
+OK   A1 noble-security/universe/Packages.xz (InRelease) : dbce468985047305c2ea921eff0ded7a1caa2e8d5b50375ab8e26c70e0fb827a 1288884
+## racine et miroir
+racine extraite : racine-amorce.3eAiB8, 3443 entrées ; listes d'apt de l'image : 0 fichier(s)
+docker-gzip-indexes retiré de la racine d'amorce : oui
+miroir : 19 fichiers ; droits : 644
+## A2 et A2b : apt-get update (configuration de l'image, sources écartées)
+OK   A3 update : interfaces de l'espace : lo
+OK   A3 update : lignes Get, Hit, Ign ou Err en http(s) : 0
+  | Get:1 file:/miroir noble InRelease [256 kB]
+  | Get:1 file:/miroir noble InRelease [256 kB]
+  | Get:2 file:/miroir noble-security InRelease [126 kB]
+  | Get:2 file:/miroir noble-security InRelease [126 kB]
+  | Get:3 file:/miroir noble/universe amd64 Packages [15.0 MB]
+  | Get:4 file:/miroir noble/main amd64 Packages [1401 kB]
+  | Get:5 file:/miroir noble-security/universe amd64 Packages [1289 kB]
+  | Get:6 file:/miroir noble-security/main amd64 Packages [1309 kB]
+  | W: Download is performed unsandboxed as root as file '/tmp/l1-listes/partial/_miroir_dists_noble_InRelease' couldn't be accessed by user '_apt'. - pkgAcquire::Run (13: Permission denied)
+OK   A2 lignes NO_PUBKEY ou « not signed » : 0
+OK   A2b code d'apt-get update : 0
+OK   A2b lignes Err : 0
+## A4 à A7 : apt-get install -s --no-install-recommends mmdebstrap xz-utils
+OK   A3 install -s : interfaces de l'espace : lo
+OK   A3 install -s : lignes Get, Hit, Ign ou Err en http(s) : 0
+OK   A4 code de la simulation : 0
+OK   A4 lignes Remv : 0
+lignes Inst : 21 ; les trois premières :
+  | Inst libpython3.12-minimal (3.12.3-1ubuntu0.18 Ubuntu:24.04/noble-security [amd64])
+  | Inst libexpat1 (2.6.1-2ubuntu0.9 Ubuntu:24.04/noble-security [amd64])
+  | Inst python3.12-minimal (3.12.3-1ubuntu0.18 Ubuntu:24.04/noble-security [amd64])
+## A5 mises à jour
+OK   A5 classes de I4 relues : plus anciens : 12
+OK   A5 classes de I4 relues : plus récents : 26
+OK   A5 mises à jour parmi les 12 plus anciens : 0
+OK   A5 paquets des 26 plus récents touchés : 0
+OK   A5 mises à jour hors des 12 plus anciens : 0
+## A6, A7 et rapprochement
+  index : 83685 lignes
+OK   L6 amorce : paquets simulés absents de l'index de noble et noble-security : 0
+OK   L6 amorce : une seule ligne d'index par paquet : 21
+OK   A6 mmdebstrap à la version : 1.4.3-6
+OK   A6 xz-utils à la version : 5.6.1+really5.4.5-1ubuntu0.4
+OK   A6 présent : perl : 1
+OK   A6 présent : python3 : 1
+OK   A6 présent : tzdata : 1
+OK   A6 paquets de universe : mmdebstrap
+OK   A7 entre 15 et 35 (extrapolation, non bloquant) : oui
+  octets : 15935328
+liste de l'amorce (nom, version, architecture, taille, chemin) :
+  libexpat1 2.6.1-2ubuntu0.9 amd64 103734 pool/main/e/expat/libexpat1_2.6.1-2ubuntu0.9_amd64.deb
+  libgdbm-compat4t64 1.23-5.1build1 amd64 6710 pool/main/g/gdbm/libgdbm-compat4t64_1.23-5.1build1_amd64.deb
+  libgdbm6t64 1.23-5.1build1 amd64 34440 pool/main/g/gdbm/libgdbm6t64_1.23-5.1build1_amd64.deb
+  libperl5.38t64 5.38.2-3.2ubuntu0.7 amd64 4863750 pool/main/p/perl/libperl5.38t64_5.38.2-3.2ubuntu0.7_amd64.deb
+  libpython3-stdlib 3.12.3-0ubuntu2.1 amd64 10080 pool/main/p/python3-defaults/libpython3-stdlib_3.12.3-0ubuntu2.1_amd64.deb
+  libpython3.12-minimal 3.12.3-1ubuntu0.18 amd64 840094 pool/main/p/python3.12/libpython3.12-minimal_3.12.3-1ubuntu0.18_amd64.deb
+  libpython3.12-stdlib 3.12.3-1ubuntu0.18 amd64 2070686 pool/main/p/python3.12/libpython3.12-stdlib_3.12.3-1ubuntu0.18_amd64.deb
+  libreadline8t64 8.2-4build1 amd64 152856 pool/main/r/readline/libreadline8t64_8.2-4build1_amd64.deb
+  libsqlite3-0 3.45.1-1ubuntu2.12 amd64 703124 pool/main/s/sqlite3/libsqlite3-0_3.45.1-1ubuntu2.12_amd64.deb
+  media-types 10.1.0 all 27474 pool/main/m/media-types/media-types_10.1.0_all.deb
+  mmdebstrap 1.4.3-6 all 121740 pool/universe/m/mmdebstrap/mmdebstrap_1.4.3-6_all.deb
+  netbase 6.4 all 13112 pool/main/n/netbase/netbase_6.4_all.deb
+  perl 5.38.2-3.2ubuntu0.7 amd64 231404 pool/main/p/perl/perl_5.38.2-3.2ubuntu0.7_amd64.deb
+  perl-modules-5.38 5.38.2-3.2ubuntu0.7 all 3109958 pool/main/p/perl/perl-modules-5.38_5.38.2-3.2ubuntu0.7_all.deb
+  python3 3.12.3-0ubuntu2.1 amd64 23004 pool/main/p/python3-defaults/python3_3.12.3-0ubuntu2.1_amd64.deb
+  python3-minimal 3.12.3-0ubuntu2.1 amd64 27442 pool/main/p/python3-defaults/python3-minimal_3.12.3-0ubuntu2.1_amd64.deb
+  python3.12 3.12.3-1ubuntu0.18 amd64 650734 pool/main/p/python3.12/python3.12_3.12.3-1ubuntu0.18_amd64.deb
+  python3.12-minimal 3.12.3-1ubuntu0.18 amd64 2337872 pool/main/p/python3.12/python3.12-minimal_3.12.3-1ubuntu0.18_amd64.deb
+  readline-common 8.2-4build1 all 56484 pool/main/r/readline/readline-common_8.2-4build1_all.deb
+  tzdata 2026f-0ubuntu0.24.04.1 all 283204 pool/main/t/tzdata/tzdata_2026f-0ubuntu0.24.04.1_all.deb
+  xz-utils 5.6.1+really5.4.5-1ubuntu0.4 amd64 267426 pool/main/x/xz-utils/xz-utils_5.6.1+really5.4.5-1ubuntu0.4_amd64.deb
+bilan : téléchargement admis
+## L8 racine de l'étape : effacement
+OK   L8 racine de l'étape effacée : absente
+## traces (L8)
+OK   L8 fichiers écrits sous 16/, hors de 16/u24-l1 et du journal brut : 0
+dépôt, nouveaux chemins : aucun
+## bilan : 37 cas, 0 écart(s) ; début 2026-12-11T17:21:40Z, fin 2026-12-11T17:21:45Z
+# fin 2026-12-11T17:21:45Z, code 0
