@@ -85,11 +85,12 @@ champ() { # $1 = fichier Packages, $2 = paquet, $3 = champ : valeur pour l'entr�
 index_noble() { # rejoue la chaîne de l'index de noble-security dans $1 (dossier neuf) ; écrit $1/paquets.tsv (nom, fichier, taille, sha256)
   local d=$1 st h s l nb p f t x
   mkdir -m 700 "$d/gnupg-ubuntu"; cp "$UBU_KR" "$d/gnupg-ubuntu/cles.gpg"
-  st=$(gpgv --homedir "$d/gnupg-ubuntu" --keyring "$d/gnupg-ubuntu/cles.gpg" --status-fd 1 "$U24/noble-security/InRelease" 2>/dev/null \
-       | awk '$2 == "VALIDSIG" {print "VALIDSIG", $NF} $2 ~ /^(NO_PUBKEY|ERRSIG|BADSIG|EXPKEYSIG|REVKEYSIG|EXPSIG)$/ {print $2, $3}')
+  gpgv --homedir "$d/gnupg-ubuntu" --keyring "$d/gnupg-ubuntu/cles.gpg" --output - --status-fd 3 "$U24/noble-security/InRelease" \
+    3> "$d/statut-inrelease.txt" > "$d/InRelease.verifie" 2>/dev/null
+  st=$(awk '$2 == "VALIDSIG" {print "VALIDSIG", $NF} $2 ~ /^(NO_PUBKEY|ERRSIG|BADSIG|EXPKEYSIG|REVKEYSIG|EXPSIG)$/ {print $2, $3}' "$d/statut-inrelease.txt")
   echo "  InRelease de noble-security : $(echo "$st" | paste -sd';')"
   attendu "InRelease de noble-security : statut unique VALIDSIG de la clé d'Ubuntu" "$st" "VALIDSIG $UBU_FPR"
-  l=$(awk -v f="main/binary-amd64/Packages.xz" '/^SHA256:/ {g = 1; next} /^[A-Z]/ {g = 0} g && $3 == f {print $1, $2}' "$U24/noble-security/InRelease")
+  l=$(awk -v f="main/binary-amd64/Packages.xz" '/^SHA256:/ {g = 1; next} /^[A-Z]/ {g = 0} g && $3 == f {print $1, $2}' "$d/InRelease.verifie")   # texte vérifié, pas le fichier brut
   h=${l% *}; s=${l#* }
   attendu "Packages.xz de main : sha256 face à l'InRelease" "$(s64 "$U24/noble-security/main/Packages.xz")" "${h:-absent}"
   attendu "Packages.xz de main : taille face à l'InRelease" "$(stat -c %s "$U24/noble-security/main/Packages.xz")" "${s:-absent}"
@@ -140,9 +141,9 @@ etape_reseau() {
   echo "redirections non suivies : $(grep -c . "$W/non-suivies.txt")"
   echo "erreurs de curl : $(grep -c . "$W/curl-err.txt") ligne(s)"
 }
-bw() { # $1 = dossier courant ; le reste : commande. Lecture seule, $HOME masqué, seul $L en écriture, aucun réseau
+bw() { # $1 = dossier courant ; le reste : commande. Lecture seule, $HOME et /run masqués, seul $L en écriture, aucun réseau
   local d=$1; shift
-  bwrap --ro-bind / / --tmpfs /tmp --tmpfs "$HOME" --bind "$L" "$L" --ro-bind "$NODE22" "$NODE22" --dev /dev --proc /proc \
+  bwrap --ro-bind / / --tmpfs /tmp --tmpfs /run --tmpfs "$HOME" --bind "$L" "$L" --ro-bind "$NODE22" "$NODE22" --dev /dev --proc /proc \
     --unshare-all --die-with-parent --new-session --clearenv --setenv PATH /usr/bin:/bin --setenv HOME "$L/home" \
     --setenv LC_ALL C --chdir "$d" "$@"
 }
@@ -156,7 +157,7 @@ dist_somme() { # $1 = dossier dist : « nom sha256 » de chaque fichier, triés
   (cd "$1" && find . -type f -printf '%P\n' | sort | while read -r f; do echo "$f $(sha256sum < "$f" | cut -c1-64)"; done)
 }
 etape_lecture() {
-  local L st ligne attendu_sha cl p f t x nok ld lp so trouve n4 n6 n7 ok9 ver r e d a b c pre p2 p3 cible
+  local L st ligne attendu_sha cl p f t x nok ld lp so trouve n4 n6 n7 ok9 ver r e d a b c pre p2 p3 cible o
   mkdir -p "$W"
   L=$(mktemp -d -p "$W" lecture.XXXXXX); mkdir -m 700 "$L/home"
   echo "passage : ${L#"$W"/}"
@@ -179,7 +180,9 @@ etape_lecture() {
   if [ ! -s "$W/$ARCH" ]; then echo "  archive absente"; verdict P2 "non établie"; return; fi
   if conforme "$W/$ARCH" "${attendu_sha:-absent}" "${cl:-?}" "archive $ARCH"; then nok=0; else nok=1; fi
   mkdir "$L/temoin"; cp "$W/$ARCH" "$L/temoin/$ARCH"
-  printf '\x00' | dd of="$L/temoin/$ARCH" bs=1 seek=1000000 conv=notrunc status=none
+  o=$(dd if="$L/temoin/$ARCH" bs=1 skip=1000000 count=1 status=none | od -An -tu1 | tr -d ' ')   # octet lu, puis inversé
+  printf "\\$(printf '%03o' $((255 - o)))" | dd of="$L/temoin/$ARCH" bs=1 seek=1000000 conv=notrunc status=none
+  attendu "témoin négatif : octet changé" "$(dd if="$L/temoin/$ARCH" bs=1 skip=1000000 count=1 status=none | od -An -tu1 | tr -d ' ')" "$((255 - o))"
   if conforme "$L/temoin/$ARCH" "${attendu_sha:-absent}" "${cl:-?}" "témoin négatif (un octet changé)"; then t=accepte; else t=refuse; fi
   attendu "témoin négatif refusé par la même fonction" "$t" refuse
   if [ "$st" = "VALIDSIG $NODE_FPR" ] && [ "$ligne" = 1 ] && [ "$nok" = 0 ] && [ "$t" = refuse ]; then verdict P2 tenue; p2=1; else verdict P2 "non tenue"; p2=0; fi
@@ -205,7 +208,8 @@ etape_lecture() {
   cp "$L/x/node-$V-linux-x64/bin/node" "$L/node-seul/node"; chmod 0700 "$L/node-seul/node"
   echo "## P5 : liaison de bin/node"
   readelf -h -W "$L/node-seul/node" | awk -F: '$1 ~ /Class|Machine|Type/ {gsub(/^ +/, "", $2); print "  " $1 ":" $2}' | sed 's/^  */  /'
-  echo "  interpréteur : $(readelf -l -W "$L/node-seul/node" | grep -oE 'interpreter: [^]]+' | cut -d' ' -f2)"
+  attendu "classe ELF" "$(readelf -h -W "$L/node-seul/node" | awk -F: '$1 ~ /Class/ {gsub(/ /, "", $2); print $2}')" ELF64
+  attendu "interpréteur" "$(readelf -l -W "$L/node-seul/node" | grep -oE 'interpreter: [^]]+' | cut -d' ' -f2)" /lib64/ld-linux-x86-64.so.2
   readelf -d -W "$L/node-seul/node" | grep -oE 'Shared library: \[[^]]+\]' | grep -oE '\[[^]]+\]' | tr -d '[]' > "$L/needed.txt"
   echo "  NEEDED : $(paste -sd' ' "$L/needed.txt")"
   mkdir "$L/noble"
@@ -230,7 +234,7 @@ etape_lecture() {
     r=$(awk -v s="$so" '$1 == s {print $2}' "$L/requises.txt" | sort -V | tail -1)
     e=$(awk -v s="$so" '$1 == s {print $2}' "$L/requises.txt" | grep -c .)
     d=$(awk -v s="$so" '$1 == s {print $2}' "$L/requises.txt" | grep -cvxFf "$L/def-$so.txt")
-    echo "  $so : $e version(s) requise(s), la plus haute ${r:-aucune} ; plus haute définie : $(grep -E '^(GLIBC|GLIBCXX|CXXABI|GCC)_' "$L/def-$so.txt" | sort -V | tail -1) ; manquantes : $d"
+    echo "  $so : $e version(s) requise(s), la plus haute ${r:-aucune} ; plus haute définie : $(grep -E '^(GLIBC|GLIBCXX|CXXABI|GCC)_[0-9]' "$L/def-$so.txt" | sort -V | tail -1) ; manquantes : $d"
     [ "$d" = 0 ] || awk -v s="$so" '$1 == s {print $2}' "$L/requises.txt" | grep -vxFf "$L/def-$so.txt" | sed 's/^/    manquante : /'
     nok=$((nok + d))
   done < "$L/trouves.tsv"
@@ -282,7 +286,7 @@ etape_lecture() {
 }
 debut=$(date -u +%FT%TZ)
 mkdir -p "$C16"
-B=$C16/u24-node-n3-brut-$E-$$.txt   # journal brut, gardé hors git (chemins personnels non filtrés)
+B=${BRUT:-$C16/u24-node-n3-brut-$E-$$.txt}   # journal brut, gardé hors git (chemins personnels non filtrés) ; BRUT : banc
 {
   echo "# u24-node-n3.sh $E, $debut, $(git rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"
   [ -z "${ACCORD:-}" ] || echo "accord du propriétaire, recopié : « $ACCORD »"

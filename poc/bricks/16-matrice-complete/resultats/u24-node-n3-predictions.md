@@ -73,6 +73,8 @@ La même question citait la présence des bibliothèques « dans la liste du chr
 - **Exécutés sur l'hôte**, sous `bwrap` (sans réseau, dossier personnel masqué, écriture dans le seul dossier du jalon) : le `node` téléchargé (vérifié par signature), le chargeur `ld-linux-x86-64.so.2` de noble (vérifié par l'index signé) et le `node` 22.22.0 de mise.
 - Aucun accès au cluster, aux VM ni à Zot.
 - Journaux dans `resultats/` : `u24-node-n3-reseau.log` et `u24-node-n3-lecture.log`.
+- Journal brut de chaque étape, `~/.cache/supply-chain-poc/16/u24-node-n3-brut-<étape>-<pid>.txt` (chemins personnels non filtrés), gardé hors git.
+- Banc hors réseau (demandé par le conseiller après la question, **non nommé dans la question**) : dossier `~/.cache/supply-chain-poc/16/u24-node-n3-banc`, journal `resultats/u24-node-n3-banc.log`. Le dossier sera effacé après annonce, par chemin littéral.
 
 ## Script (écrit après l'accord)
 
