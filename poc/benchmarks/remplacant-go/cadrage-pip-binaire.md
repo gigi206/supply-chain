@@ -874,3 +874,13 @@ Si PW17, PW18, PW20 ou PW21 tiennent, ce sont des **écarts avec Hermeto** sur l
 large (PW17, PW18, PW20) ou plus étroit (PW21) que celui de Hermeto. Chaque fichier reste contrôlé contre le verrou.
 Le choix d'une correction (appliquer les filtres, refuser les filtres comme pour rpm, ou garder en nommant) revient au
 propriétaire. Toute correction change l'outil et demande un rejeu complet.
+
+### Additif après les verdicts : formes d'entrée chez Hermeto (relevé `date -u` : 2026-12-11T09:56:55Z)
+
+Pour lever le N de PW20 et PW21 côté Hermeto, le modèle d'entrée de Hermeto 0.64.0 (`PipPackageInput`, `models/input.py`:335)
+est exécuté par son interpréteur sur deux entrées, sans lancer l'outil. Prédictions, écrites avant :
+
+| N° | Entrée | Prédiction |
+|---|---|---|
+| PH4 | `{"type": "pip", "allow_binary": "true"}` | acceptée ; `binary` devient le filtre de l'ancien `allow_binary` (`arch`, `os` et `py_impl` à `:all:`) ; avertissement de dépréciation |
+| PH5 | `{"type": "pip", "binary": {"x": 1}}` | refusée par la validation (clé `x` interdite) |
