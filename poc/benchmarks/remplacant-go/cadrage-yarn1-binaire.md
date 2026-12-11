@@ -332,3 +332,73 @@ Mesures qui les fondent : [verdicts-yarn1-binaire.md](verdicts-yarn1-binaire.md)
 - **Forme de sortie (D3) : « Forme actuelle (Reco.) »**. yarn télécharge, puis closure contrôle chaque archive du miroir de yarn
   contre le verrou et la remet dans sa forme actuelle (`deps/npm`, `deps/npm-url`, `deps/git` ; verrou réécrit par `inject`),
   dans `closure fetch` comme dans la façade. Prix accepté : pas d'égalité au fichier avec `deps/yarn-classic` de Hermeto (N).
+
+## Conception à sec (relevé `date -u` : 2026-12-11T18:12:46Z), avant les tests et le code
+
+Elle remplace la section 2 du cadrage, d'après les mesures et les trois décisions. Elle vaut pour un paquet `yarn` dont le
+`yarn.lock` est un verrou v1, dans `closure fetch` comme dans la façade, qui passe par le même cœur (`closure.Fetch`).
+
+1. **Partage des entrées** (marquées `Yarn1` par le lecteur, comme `Pnpm`) :
+   - registre et URL `https` : téléchargés par yarn ;
+   - git : clonées par closure comme aujourd'hui (`deps/git`). closure place ensuite, dans le miroir de yarn, `git archive
+     --format=tar` du commit (sans préfixe, non compressé, crochets coupés, environnement vidé), sous
+     `<basename du chemin de l'URL>-<commit>`, le nom que lit yarn (Y16) ;
+   - `file:`, `link:` et espaces de travail : contrôlés dans les sources comme aujourd'hui.
+2. **Portes avant yarn**. Tout refus arrête le paquet entier, avant tout lancement de yarn :
+   - refus actuels de la lecture : descripteur en double, verrou en retard sur `package.json` ;
+   - `resolved` du registre : `https` sur `registry.yarnpkg.com` ou `registry.npmjs.org`, chemin du registre ;
+   - URL : contrôle de l'URL de npm (`https`, port 443, sans identifiants), puis règle du complément relu pour une entrée à sha1
+     seul, comme aujourd'hui ;
+   - toute autre forme est refusée ;
+   - **ancêtre** : refus dès qu'un dossier ancêtre de la copie (de son parent jusqu'à `/`) porte un `package.json` ou un
+     `yarn.json` avec une clé `workspaces` (décision « Refuser l'ancêtre »).
+3. **Copie jetable** sous `<sortie>/.tmp-yarn1` (0700) :
+   - le dossier du paquet, sans `node_modules`, `.yarnrc`, `.yarnrc.yml`, `.npmrc` ni `.yarn/` ;
+   - les `scripts` retirés de chaque `package.json` (`StripScripts`) ;
+   - le miroir est créé d'avance (Y9b), et l'archive git y est placée avant yarn.
+4. **Lancement** : un seul (Y9b). `<node> <corepack.js> yarn@1.22.22 install --disable-pnp --ignore-engines --no-default-rc
+   --non-interactive --frozen-lockfile --ignore-scripts --cache-folder <tmp>/cache`, dans la copie, stdin sur `/dev/null`,
+   1800 s au plus.
+   - node est celui de `FindNode`. corepack vient de `CLOSURE_COREPACK` (chemin absolu de `corepack.js`), ou de
+     `<préfixe de node>/lib/node_modules/corepack/dist/corepack.js`.
+   - Avant, `yarn@1.22.22 --version` doit rendre `1.22.22`, sinon tous les paquets yarn 1 sont refusés avec la raison. Un
+     `COREPACK_HOME` sans yarn 1.22.22 donne ce refus (corepack sans réseau).
+5. **Environnement entier** (rien d'autre de l'appelant) :
+   - `PATH` = dossier de node seul : yarn ne lance plus git ;
+   - `HOME` neuf ;
+   - `COREPACK_HOME` : celui de l'appelant, sinon `<HOME de l'appelant>/.cache/node/corepack`, le défaut de corepack ;
+   - `COREPACK_ENABLE_NETWORK=0`, `COREPACK_ENABLE_PROJECT_SPEC=0`, `COREPACK_ENABLE_DOWNLOAD_PROMPT=0`, `COREPACK_ENV_FILE=0` ;
+   - `YARN_IGNORE_PATH=true`, `YARN_IGNORE_SCRIPTS=true`, `YARN_CACHE_FOLDER` (le même que `--cache-folder`),
+     `YARN_YARN_OFFLINE_MIRROR`, `YARN_YARN_OFFLINE_MIRROR_PRUNING=false`, `YARN_NETWORK_TIMEOUT=600000` ;
+   - `NODE_USE_SYSTEM_CA=1` et `SSL_CERT_FILE` de l'appelant s'il est posé.
+6. **Contrôle après yarn**, tout ou rien pour le paquet :
+   - le `yarn.lock` de la copie est inchangé (octet pour octet) ;
+   - chaque fichier du miroir répond à une seule entrée attendue, sinon refus :
+     - registre : par `digest.Verify` contre les empreintes du verrou (sha512 de l'`integrity`, ou sha1) ;
+     - URL : sha1 du fragment, plus le sha256 du complément ;
+     - git : octet pour octet égal à l'archive placée par closure ;
+   - toute entrée attendue absente du miroir fait refuser le paquet ;
+   - puis chaque archive est écrite là où closure l'écrit aujourd'hui (`npmPlace` : `deps/npm/<nom>/-/<fichier>`,
+     `deps/npm-url/…`), avec la même adresse, la même preuve et les mêmes PURL. La forme de sortie, `inject` et la pièce E ne
+     changent pas (décision « Forme actuelle »).
+7. **Sans changement** : aucun mandataire pour yarn 1, comme Hermeto ; `--cache` n'est pas lu pour les entrées de yarn 1 ;
+   `.tmp-yarn1` est effacé après le lancement.
+8. **Correction jointe** : le refus d'une invocation de `gem` (`gem.go`:438) nommera toutes les gems de l'invocation, pas la
+   seule première (« Laisser nommé », bundler).
+
+**Choix de session, à valider avec le chapitre** :
+- yarn 1.22.22 exactement, par `corepack yarn@1.22.22` explicite ;
+- les quatre `COREPACK_*` forcés ;
+- `YARN_CACHE_FOLDER` en plus de `--cache-folder` ;
+- `YARN_IGNORE_SCRIPTS` en plus du drapeau ;
+- un seul lancement ;
+- `COREPACK_HOME` de l'appelant, ou son défaut ;
+- `PATH` sans git.
+
+**Restes nommés prévus** :
+- yarn suit les redirections (Y12 : `github.com` vers `codeload.github.com`) hors de la liste revue ;
+- à la construction, une dépendance git à `prepare` servie par la forme actuelle serait clonée par yarn, avec son installation
+  imbriquée (N) ;
+- l'égalité au fichier avec Hermeto n'est pas mesurée ;
+- yarn 2+ face à un `package.json` parent (N) ;
+- le défaut de boucle de `yarn_hotes.py`.
