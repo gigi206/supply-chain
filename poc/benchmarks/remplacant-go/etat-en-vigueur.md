@@ -313,7 +313,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
 - **Restes nommés** : espaces de travail à plusieurs projets (N) ; jsr ; versions de pnpm autres que 12.26.0 ; Z3 pnpm
   (`nexus_capture.sh`) non rejoué ; chapitres « vrai binaire » de pip et bundler.
 
-## pip par le vrai pip (2026-12-10, à valider)
+## pip par le vrai pip (2026-12-10, validé : « Je valide », 2026-12-11T09:31:31Z)
 
 - **Décisions** : « pip (Reco.) » (chapitre ouvert, 2026-12-10T21:28:25Z) ; « (a) Partage (Reco.) » et « Effacer (Reco.) »
   (21:48:48Z) ; « b : URL directe (Reco.) » (22:23:12Z). Détail : [cadrage-pip-binaire.md](cadrage-pip-binaire.md) et
@@ -369,7 +369,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
 - **Restes nommés** : Q7, l'image de prefetch doit porter Python et pip 26 ; façade avec des roues (même code, aucun banc ne
   la lance avec `allow_binary` ou `binary` pour pip) ; versions de pip autres que 26 ; redirection vers un autre hôte sous le
   vrai Nexus (non mesurée) ; chapitre « vrai binaire » de bundler.
-- **Choix de session, à valider avec le chapitre** : pip 26 seul ; `CLOSURE_PYTHON`, sinon le `PATH` ;
+- **Choix de session, validés avec le chapitre** : pip 26 seul ; `CLOSURE_PYTHON`, sinon le `PATH` ;
   `--ignore-requires-python` plutôt qu'une version calculée ; `--retries 1`, 8 roues à la fois, 1800 s par roue ; garde des
   identifiants ; refus des roues sous un mandataire donné par une adresse IP ; redirections de pip suivies ; `SSL_CERT_FILE`
   ajouté aux racines et `HTTPS_PROXY` non passé ; venv résolu vers l'interpréteur de base.

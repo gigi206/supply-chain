@@ -644,4 +644,5 @@ IP refusé pour les roues ; une invocation de pip par roue ; `SSL_CERT_FILE` ajo
 l'image de prefetch doit porter Python et pip 26 (Q7, ouverte). La façade passe par le même code, mais aucun banc ne l'a
 lancée avec des roues.
 
-Chapitre à valider par le propriétaire. Statut inchangé : **Proposé**.
+Chapitre validé par le propriétaire (« Je valide », relevé 2026-12-11T09:31:31Z), choix de session compris. Statut
+inchangé : **Proposé**.

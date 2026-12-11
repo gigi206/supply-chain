@@ -790,3 +790,7 @@ de début et de fin et les durées (« en N s ») neutralisées.
 
 Tout autre écart est un constat à expliquer, pas à absorber. Si une prédiction tombe à cause de l'outil (et non du banc ou de
 la prédiction), il faudra une conception, un essai, des témoins et un rejeu 37 complet.
+
+## Validation du chapitre (relevé `date -u` juste après la réponse : 2026-12-11T09:31:31Z)
+
+- **« Je valide »** : chapitre pip clos (verdicts : [verdicts-pip-binaire.md](verdicts-pip-binaire.md)).

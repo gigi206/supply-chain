@@ -379,3 +379,8 @@ aucun script.
 **Conséquence** : les témoins PW servent la forme du vrai Nexus pour les roues. L'égalité de PW3 n'est plus en partie
 circulaire, puisque les roues servies ne sont plus des copies de la référence. L'outil n'a pas changé : pas de rejeu 37.
 Restent l'état en vigueur, l'additif de l'ADR 0009, Q7 et la question de validation au propriétaire.
+
+## Validation
+
+- **« Je valide »** (relevé `date -u` juste après la réponse : 2026-12-11T09:31:31Z) : chapitre pip clos ; état en vigueur,
+  choix de session et additif de l'ADR 0009 passés à validé (statut de l'ADR inchangé : Proposé).
