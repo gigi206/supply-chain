@@ -53,7 +53,8 @@ grep -q 'listed checksum' "$W/build2.log" && ok "cargo témoin" "refus : the lis
 W=$E/yarn1; mkdir -p "$W/dl"; U=https://github.com/sindresorhus/camelcase/archive/2f1e273fc50281098d99627fef0853aa431139b5.tar.gz
 curl -sSfL -o "$W/dl/a.tgz" "$U" && echo "{\"$U\": {\"sha256\": \"$(sha256sum < "$W/dl/a.tgz" | cut -c1-64)\"}}" > "$W/complement.json"
 cp -r "$HOME/.cache/supply-chain-argo-l3/hermeto/src/tests/integration/yarn_classic/scenarios/yarn_classic_e2e/in" "$W/src0"
-"$B" fetch "$W/src0" "$W/sortie" '[{"type": "yarn"}]' --supplement "$W/complement.json" > /dev/null
+# yarn 1 par le vrai yarn (cadrage-yarn1-binaire.md) : yarn 1.22.22 dans le cache corepack des outils (outils:yarn1)
+COREPACK_HOME=$HOME/.cache/supply-chain-poc/outils/corepack "$B" fetch "$W/src0" "$W/sortie" '[{"type": "yarn"}]' --supplement "$W/complement.json" > /dev/null
 for cas in sain temoin; do
   w=$W/$cas; mkdir -p "$w"; cp -al "$W/sortie" "$w/sortie"; cp -r "$W/src0" "$w/src"
   "$B" env "$w/sortie" "$w/travail" >/dev/null && "$B" inject "$w/sortie" "$w/src" '[{"type": "yarn"}]' >/dev/null

@@ -457,3 +457,43 @@ Essai à la main (relevés `date -u` : 18:23:10Z à 18:23:11Z et suivants), `clo
 **Reste nommé** : un même paquet présent dans un `package-lock` (entrée `Flat`) et dans un `yarn.lock` v1 de la même requête,
 à la même adresse, fusionné en une entrée, ferait refuser le paquet yarn 1 (l'entrée lancée n'est pas `IsYarn1ByYarn`). Les
 adresses diffèrent dans le cas courant (`registry.npmjs.org` contre `registry.yarnpkg.com`). N.
+
+## Bancs adaptés et prédictions du rejeu 39 (relevé `date -u` : 2026-12-11T18:25:27Z), avant le rejeu
+
+### Bancs (relevé des usages de yarn 1)
+
+- `diff_fermetures.py` : inchangé. Il donne déjà node et `COREPACK_HOME` des outils à tout paquet `yarn` (l. 204-206), et ce
+  cache porte maintenant yarn 1.22.22.
+- `file_racine.sh` et `local_racine.sh` : inchangés. Leurs cas yarn 1 n'ont que des entrées locales : yarn n'est pas lancé
+  (additif, point 5).
+- `chemins_file.sh` : inchangé. Sous `unshare -rn`, le clone git échoue avant yarn, et le paquet est refusé sans refus de chemin.
+- `pieces_e.sh` : `COREPACK_HOME` des outils donné au `closure fetch` de yarn 1 (`rejeu_final.sh` met déjà le node de mise en
+  tête du `PATH`).
+- `yarn1_closure.sh` (nouveau, branché après `yarn_nom.sh`) : YC1 à YC8 sur le binaire.
+
+### Prédictions (lignes touchées ; le reste égal au rejeu 38, à ses aléas connus près)
+
+- **Tests** : `go test ./...` vert.
+- **Fermetures** (`diff_fermetures`) : les trois scénarios yarn 1 restent égaux à l'oracle (`yarn_classic_e2e` téléchargé par
+  yarn au lieu du cache, mêmes octets) ; bilan inchangé.
+- **Pièce E, yarn 1** : « yarn_classic_e2e installé (51 paquets) » et « refus : Integrity check failed », inchangés.
+- **chemins_file, file_racine, local_racine** : lignes yarn 1 inchangées (4, 8 et 2 OK).
+- **Libellé de gem** : X5 `redirige` et `sans-repli` disent « gem fetch failed for the invocation of action_text-trix-2.1.19.gem,
+  … and N more » au lieu du seul premier fichier. MT-sans et MT-faux (première invocation à une gem) restent « gem fetch failed for
+  action_text-trix-2.1.19.gem ».
+- **yarn1_closure** :
+
+| Cas | Prédiction |
+|---|---|
+| YC1 | code 0 ; « 54 files, … 0 refused » ; `deps` : 1 `git`, 52 `npm`, 1 `npm-url` ; ligne « yarn 1: ., yarn 1.22.22 by corepack, 53 archives for yarn » |
+| YC2 | `fetch-deps` code 0, mêmes `deps` ; `generate-env` et `inject-files` code 0 ; construction code 0, 51 paquets dans `node_modules` |
+| YC3 | code non nul ; refus « declares workspaces … Refuser l'ancêtre » |
+| YC4 | code non nul ; refus « corepack gave version … 1.22.22 expected » |
+| YC5 | code non nul ; refus « ansi-align-3.0.1.tgz … sha512 digest mismatch » |
+| YC6 | code non nul ; refus « unexpected file 'intrus-1.0.0.tgz' in yarn's mirror » |
+| YC7 | code non nul ; refus « fecha.git-… differs from closure's archive of the commit » |
+| YC8 | code non nul ; refus « yarn changed the yarn.lock of its copy » |
+| fin | 0 `/tmp/.yarn*` ; 0 `.tmp-yarn1` restant |
+
+- **Rejeu** : code de fin comme au rejeu 38 ; durée entre 60 et 85 min (71 min 57 s au rejeu 38, écart non attribué ; ce
+  chapitre ajoute moins d'une minute).
