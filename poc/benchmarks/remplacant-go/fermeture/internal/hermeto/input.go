@@ -115,6 +115,7 @@ func ParseInput(pkg, source string) (*Request, error) {
 		return nil, fail(codeInvalid, "input: at least one package is required")
 	}
 	r := &Request{Types: map[string]bool{}}
+	pipAsks := map[bool]bool{} // what the pip packages of the request ask: wheels (true), none (false)
 	seen := map[string]string{}
 	var out []any
 	for _, x := range l {
@@ -181,11 +182,24 @@ func ParseInput(pkg, source string) (*Request, error) {
 					p.Add(k, v)
 				}
 			}
-			if wheels(o) {
-				r.Wheels = true
+			// closure fetches every wheel of the lockfile or none, for the whole request (Request.Wheels): a filter it would not
+			// apply is refused, and so is a request where only some pip packages ask for wheels (decision « Refuser »,
+			// cadrage-pip-binaire.md)
+			w, err := pipWheels(o)
+			if err != nil {
+				return nil, err
 			}
+			pipAsks[w] = true
+			if pipAsks[true] && pipAsks[false] {
+				return nil, fail(codeUnsupported, "pip: wheels requested for some pip packages only; closure fetches the wheels for the whole request")
+			}
+			r.Wheels = w
 		case "bundler":
-			if wheels(o) {
+			allow, err := allowBinary(o, typ)
+			if err != nil {
+				return nil, err
+			}
+			if allow || (o.A("binary") && o.Get("binary") != nil) {
 				return nil, fail(codeUnsupported, "bundler: binary gems are not served by closure")
 			}
 		case "yarn":
@@ -262,12 +276,107 @@ func ParseInput(pkg, source string) (*Request, error) {
 	return r, nil
 }
 
-// wheels says whether binary artifacts are requested (allow_binary, or a binary filter).
-func wheels(o *value.Object) bool {
-	if b, ok := o.Get("allow_binary").(bool); ok && b {
+// laxBool reads a boolean as pydantic 2 does in lax mode, as measured on Hermeto 0.64.0's input model (PH6 and PH6b,
+// cadrage-pip-binaire.md): a JSON boolean, the integer 1 or 0 (1.0 included), or a string whose lower case is one of
+// true/1/yes/on/t/y or false/0/no/off/f/n, without trimming.
+func laxBool(v any) (bool, bool) {
+	switch x := v.(type) {
+	case bool:
+		return x, true
+	case value.Number:
+		if i, ok := x.Integer(); ok && (i == 0 || i == 1) {
+			return i == 1, true
+		}
+	case string:
+		switch strings.ToLower(x) {
+		case "true", "1", "yes", "on", "t", "y":
+			return true, true
+		case "false", "0", "no", "off", "f", "n":
+			return false, true
+		}
+	}
+	return false, false
+}
+
+// allowBinary reads allow_binary (false when absent); a value Hermeto's validation refuses is refused (code 4).
+func allowBinary(o *value.Object, typ string) (bool, error) {
+	v, ok := o.Lookup("allow_binary")
+	if !ok {
+		return false, nil
+	}
+	b, ok := laxBool(v)
+	if !ok {
+		return false, fail(codeInvalid, "input: %s: allow_binary must be a boolean", typ)
+	}
+	return b, nil
+}
+
+// pipFilterKeys are the fields of Hermeto's PipBinaryFilters (models/input.py:195-209); any other key is refused there.
+var pipFilterKeys = map[string]bool{"packages": true, "arch": true, "os": true, "py_version": true, "py_impl": true, "abi": true,
+	"platform": true}
+
+// pipWheels says whether a pip package asks for wheels. binary, when present and not null, wins over allow_binary (still
+// checked), as in Hermeto. Its whole form is checked first, as Hermeto's validation does (code 4); then the filter must take
+// every wheel: arch, os and py_impl given at :all:, abi and packages absent or at :all:, py_version and platform absent or
+// null; any other filter is refused (code 8), since closure fetches every wheel of the lockfile or none. "At :all:": every
+// non-empty item, after splitting at commas and trimming, is exactly :all: (a list mixing :all: with other values is not
+// measured on Hermeto, and refused).
+func pipWheels(o *value.Object) (bool, error) {
+	allow, err := allowBinary(o, "pip")
+	if err != nil {
+		return false, err
+	}
+	bv, ok := o.Lookup("binary")
+	if !ok || bv == nil {
+		return allow, nil
+	}
+	b, ok := bv.(*value.Object)
+	if !ok {
+		return false, fail(codeInvalid, "input: pip: binary must be an object")
+	}
+	for _, k := range b.Keys() {
+		if !pipFilterKeys[k] {
+			return false, fail(codeInvalid, "input: pip: binary: unexpected key %s", k)
+		}
+	}
+	items := map[string][]string{}
+	for _, k := range []string{"packages", "arch", "os", "py_impl", "abi"} {
+		v, ok := b.Lookup(k)
+		if !ok {
+			continue
+		}
+		var l []string
+		if s, ok := v.(string); ok {
+			for _, x := range strings.Split(s, ",") {
+				if x = strings.TrimSpace(x); x != "" {
+					l = append(l, x)
+				}
+			}
+		}
+		if len(l) == 0 {
+			return false, fail(codeInvalid, "input: pip: binary: %s must be a string with a non-empty value", k)
+		}
+		items[k] = l
+	}
+	all := func(k string, required bool) bool {
+		l, ok := items[k]
+		if !ok {
+			return !required
+		}
+		for _, x := range l {
+			if x != ":all:" {
+				return false
+			}
+		}
 		return true
 	}
-	return o.A("binary") && o.Get("binary") != nil
+	if !all("arch", true) || !all("os", true) || !all("py_impl", true) || !all("abi", false) || !all("packages", false) ||
+		b.Get("py_version") != nil || b.Get("platform") != nil {
+		return false, fail(codeUnsupported, "pip: binary filters other than :all: are not supported by closure: write "+
+			"allow_binary: true, or binary with arch, os and py_impl at :all: (every wheel of the lockfile, within the "+
+			"closure.wheels target when one is set)")
+	}
+	return true, nil
 }
 
 // supplements reads the supplement file of each package (closure-supplement.json next to its lockfile, decision of the
