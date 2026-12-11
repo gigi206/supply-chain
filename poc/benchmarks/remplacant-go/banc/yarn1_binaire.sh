@@ -99,9 +99,9 @@ y "$W/y6" réseau "$W/y6b" "${bloque[@]}" YARN_YARN_OFFLINE_MIRROR="$W/y6.miroir
   -- $INSTALL --cache-folder "$W/y6.cache" --skip-integrity-check --offline; r2=$?
 echo "Y6 : codes $r1 et $r2 ; fichiers du miroir $(find "$W/y6.miroir" -type f 2>/dev/null | wc -l) ; yarn.lock $( [ "$a" = "$(lock "$W/y6")" ] && echo inchangé || echo CHANGÉ)"
 python3 -I "$BANC/yarn1_miroir.py" "$W/y6/yarn.lock" "$W/y6.miroir" "$W/y6.git" | sed 's/^/   /'
-echo "Y12 : premier lancement" ; python3 -I "$BANC/yarn_hotes.py" "$W/y6a.strace" registry.yarnpkg.com github.com codeload.github.com | sed 's/^/   /'
+echo "Y12 : premier lancement" ; python3 -I "$BANC/hotes_strace.py" "$W/y6a.strace" registry.yarnpkg.com github.com codeload.github.com | sed 's/^/   /'
 echo "   $(execs "$W/y6a")"
-echo "Y12 : second lancement" ; python3 -I "$BANC/yarn_hotes.py" "$W/y6b.strace" registry.yarnpkg.com | sed 's/^/   /'
+echo "Y12 : second lancement" ; python3 -I "$BANC/hotes_strace.py" "$W/y6b.strace" registry.yarnpkg.com | sed 's/^/   /'
 
 # Y9 : un seul lancement avec le miroir dès le premier
 copie yarn_classic_e2e y9
