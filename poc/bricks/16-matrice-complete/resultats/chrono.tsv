@@ -227,3 +227,4 @@
 16 Ubuntu 24.04 : N3 (passage 1)	2026-12-11T09:56:10Z	fin de la lecture ; reseau 09:55:53Z-09:55:59Z (accord 09:41:20Z) ; P1-P4 tenues, P5 non tenue (libatomic.so.1 non fourni), arrêt
 16 Ubuntu 24.04 : N3, complément libatomic1	2026-12-11T09:59:39Z	« Ajouter libatomic1 (Reco.) » (question 09:58:46Z) ; script et banc à retoucher
 16 Ubuntu 24.04 : N3 (passage 2)	2026-12-11T10:05:01Z	fin de la lecture ; complement 10:04:45Z (accord 09:59:39Z) ; P1-P10 tenues
+16 Ubuntu 24.04 : question de la forme de Node	2026-12-11T10:05:39Z	début de l écriture (date -u), à sec
