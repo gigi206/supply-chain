@@ -1,0 +1,59 @@
+# u24-be1.sh simulation, 2026-12-11T19:08:54Z, 31975fe0, script 4d47bfb3e7e275a1, outils c67bc11dbe376443
+## E1 trousseau de l'image
+trousseau copié : ubuntu-keyring-2012-cdimage.gpg ubuntu-keyring-2018-archive.gpg 
+  empreinte : 843938DF228D22F7B3742BC0D94AA3F0EFE21092
+  empreinte : F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   E1 empreintes hors de I6 : 0
+OK   E1 signataire des InRelease présent : 1
+## E0 copie du 1.5.7
+copie de 06/lintian/chroot : racine-simulation-157.PlYqRu, 22128 entrées, mode 755
+OK   E0 mmdebstrap de la copie : md5 égal à mmdebstrap.md5sums : b702f80beb6005a3f2b88a43e4080dce
+  trousseau dans la racine 1.5.7 : 2 fichier(s)
+  | interfaces de l espace : lo
+  | mmdebstrap 1.5.7
+  | apt 3.0.3 (amd64)
+  | apt 3.0.3
+  | dpkg 1.22.22
+  | sqv 1.3.0-3+b2
+  | tar 1.35+dfsg-3.1
+  | _apt : 42
+  | code de la commande : 0
+OK   E0 mmdebstrap : mmdebstrap 1.5.7
+OK   E0 sqv : 1.3.0-3+b2
+## S1 et S2 : mmdebstrap --simulate 1.5.7, --variant=buildd, --keyring, index de L1
+OK   S1 simulation : interfaces de l'espace : lo
+OK   S1 simulation : lignes Get, Hit, Ign ou Err en http(s) : 0
+  | W: mount --make-rprivate / failed: 8192
+  | W: skipping creation of ./dev/console because the /dev directory is missing in the target
+  | W: skipping creation of ./dev/fd because the /dev directory is missing in the target
+  | W: skipping creation of ./dev/full because the /dev directory is missing in the target
+  | W: skipping creation of ./dev/null because the /dev directory is missing in the target
+  | W: skipping creation of ./dev/ptmx because the /dev directory is missing in the target
+  | W: skipping creation of ./dev/pts/ because the /dev directory is missing in the target
+  | W: skipping creation of ./dev/random because the /dev directory is missing in the target
+  | W: skipping creation of ./dev/shm/ because the /dev directory is missing in the target
+  | W: skipping creation of ./dev/stderr because the /dev directory is missing in the target
+  | W: skipping creation of ./dev/stdin because the /dev directory is missing in the target
+  | W: skipping creation of ./dev/stdout because the /dev directory is missing in the target
+  | W: skipping creation of ./dev/tty because the /dev directory is missing in the target
+  | W: skipping creation of ./dev/urandom because the /dev directory is missing in the target
+  | W: skipping creation of ./dev/zero because the /dev directory is missing in the target
+  | W: skipping mounting of sysfs because the /sys directory is missing in the target
+  | W: skipping mounting of proc because the /proc directory is missing in the target
+OK   S1 lignes NO_PUBKEY ou refus de signature : 0
+OK   S1 code de la simulation : 0
+  lignes Inst : 157
+OK   S2 noms uniques dans la liste simulée : 0
+OK   S2 liste simulée par 1.5.7 = chroot-noble.txt (différence symétrique) : 0
+OK   S2 paquets simulés : 132
+## compte des .deb à télécharger (hors ligne)
+OK   S3 .deb absents des caches (fichiers) : 122
+OK   S3 .deb absents des caches (octets) : 91857784
+bilan : téléchargement admis
+## N1 racines de l'étape : effacement
+OK   N1 racines de l'étape effacées : 0
+## traces (N1)
+OK   N1 fichiers écrits sous 16/, hors de 16/u24-be1 et du journal brut : 0
+dépôt, nouveaux chemins : aucun
+## bilan : 16 cas, 0 écart(s) ; début 2026-12-11T19:08:54Z, fin 2026-12-11T19:09:00Z
+# fin 2026-12-11T19:09:00Z, code 0
