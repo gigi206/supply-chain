@@ -49,3 +49,42 @@ Prédictions : [cadrage-yarn1-binaire.md](cadrage-yarn1-binaire.md), sections 4 
 - Chaque `install` reçoit `--cache-folder` dans son propre dossier. Un contrôle final compte les `/tmp/.yarn*` plus récents
   que le début du banc. Prédiction : 0.
 - Les autres mesures sont inchangées. Prédiction : mêmes verdicts qu'au passage 1, Y9 et la cale Y5 compris.
+
+## Passage 2 (2026-12-11T17:15:30Z à 17:25:57Z, `banc/yarn1_binaire.sh` corrigé sur `29f35228`, journal `resultats/yarn1-binaire-2.txt`)
+
+- **Durée** : environ 10 min au lieu de 24 s. L'analyseur d'hôtes `yarn_hotes.py`, repris du banc yarn 2+, a tourné à 100 % du
+  processeur sur la trace du premier lancement de Y6 (62 767 octets). C'est un retour arrière catastrophique de son expression
+  régulière sur ces octets. Il a été arrêté à la main à 17:25:37Z. Le banc a continué, mais la ligne Y12 du premier lancement
+  manque au journal.
+- **Correction** : `yarn_hotes.py` reste tel quel, car il sert au banc yarn 2+ et le changer obligerait à le rejouer. Ce défaut
+  devient un reste nommé de ce banc. Un analyseur à part, `banc/hotes_strace.py` (`ef317662`), décode les échappements de strace
+  puis lit les noms DNS en une passe. Il a relu la trace gardée.
+
+| Mesure | Prédiction du passage 2 | Mesure | Verdict |
+|---|---|---|---|
+| Y0 à T4, Y5 explicite et cale, Y6, Y8, Y9, Y10, Y11, T11 | mêmes verdicts qu'au passage 1 | identiques (journal) | conforme |
+| Y5 témoin | erreur de `packageManager`, code 1 | code 1, « This project's package.json defines "packageManager": "yarn@3.6.2". However the current global version of Yarn is 1.22.2… » | conforme : hors corepack, yarn 1 refuse ; sous corepack (Y5 explicite), non |
+| Y7 | code non nul, « Integrity check failed for "@colors/colors" » | identique | conforme |
+| `/tmp/.yarn*` | 0 | 1 : `/tmp/.yarn-cache-0`, vide, créé à 17:15:31.651Z | **non tenue**. Il est créé par Y3, `yarn config get` lancé sans `--cache-folder` (heure entre `y2.log` et `y3.log`). C'est une commande propre au banc : closure ne lance que `--version` (Y0, rien d'écrit) et `install` avec `--cache-folder`. Le dossier a été effacé |
+| Y12 (relecture par `hotes_strace.py`, 17:26:31Z) | noms `registry.yarnpkg.com`, `github.com`, `codeload.github.com`, sans autre adresse ; second lancement sans nom | noms : ces trois seuls ; 12 connexions sur le port 443 ; 3 vers `140.82.121.3:443`, adresse que le résolveur ne rendait plus à la relecture ; second lancement : aucun nom, aucune connexion | conforme pour les noms. `140.82.121.3` est dans `140.82.112.0/20`, que GitHub publie pour `web`, `git` et `api` (`api.github.com/meta`, lu à la relecture). L'écart d'adresse vient de la rotation DNS de `github.com` (`getent` rend `140.82.121.4` à la relecture) |
+
+### Ce que les deux passages établissent (avant la conception et les questions)
+
+1. Les blocages de yarn 1 sous corepack tiennent, avec témoins :
+   - `yarn-path` du projet et du parent ;
+   - scripts du cycle de vie ;
+   - `.yarnrc` et `.npmrc` du projet sous `--no-default-rc` ;
+   - `packageManager` étranger ignoré.
+2. L'environnement de l'appelant est lu par yarn (`YARN_REGISTRY`, `npm_config_registry`) : closure doit le vider.
+3. `corepack yarn@1.22.22` explicite marche sans réseau ; la cale non.
+4. Deux lancements sont nécessaires (Y9). Le second ne joint aucun hôte.
+5. Contrôle après yarn sur `yarn_classic_e2e` :
+   - 52 sha512 et 1 sha1 égaux au verrou ;
+   - l'archive git est égale au clone du vrai git ;
+   - aucun fichier en trop ;
+   - verrou inchangé.
+6. yarn lance git lui-même pour la dépendance git : `git`, puis `git-remote-https`. Ses crochets et la configuration système de
+   git (`/etc/gitconfig`) sont N.
+7. **Point dur, Y11** : un `package.json` parent qui déclare `workspaces` fait de ce parent la racine du projet. yarn écrit alors
+   `node_modules` hors de la copie, sans lire le verrou de la copie, et rend le code 0. Les canaris ne sont pas exécutés.
+8. Sans `--cache-folder`, yarn 1 écrit son cache sous `/tmp/.yarn-cache-<uid>` : closure doit toujours le donner.
