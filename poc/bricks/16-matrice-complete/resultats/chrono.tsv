@@ -224,3 +224,4 @@
 16 Ubuntu 24.04 : N2, ligne de Node	2026-12-11T08:36:11Z	consignation (réponse 08:36:04Z « Ligne 26 (Reco.) », question 08:29:30Z) ; N3 sur v26.15.0, prédictions à écrire
 16 Ubuntu 24.04 : N3, prédictions	2026-12-11T09:35:04Z	début de l écriture (date -u), à sec
 16 Ubuntu 24.04 : N3, accord et budget	2026-12-11T09:41:20Z	« Lancer N3 (Reco.) » et « Dans la 16 (Reco.) » (question 09:38:53Z) ; script à écrire
+16 Ubuntu 24.04 : N3 (passage 1)	2026-12-11T09:56:10Z	fin de la lecture ; reseau 09:55:53Z-09:55:59Z (accord 09:41:20Z) ; P1-P4 tenues, P5 non tenue (libatomic.so.1 non fourni), arrêt

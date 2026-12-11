@@ -1,0 +1,71 @@
+# u24-node-n3.sh lecture, 2026-12-11T09:56:07Z, 67b8a16c, script 35ffe392962156a6
+passage : lecture.6u8Het
+## P1 : requêtes
+  R1 : 200
+  R2 : 200
+  R3 : 200
+  R4 : 200
+VERDICT P1 : tenue (4 en 200, hôtes : nodejs.org snapshot.ubuntu.com)
+## P2 : signature des sommes, archive, témoin négatif
+OK   gpgv rejoué : statut unique : VALIDSIG 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+OK   ligne de l'archive dans le texte vérifié : 1
+  archive node-v26.15.0-linux-x64.tar.xz : conforme (sha256 8cca2e7a67e8e7d2…, 34798980 octets)
+OK   témoin négatif : octet changé (position 17399490) : 4
+OK   témoin négatif : taille inchangée : 34798980
+  témoin négatif (un octet changé) : REFUSÉ (sha256 a1875a6b318b5fec… contre 8cca2e7a67e8e7d2… ; 34798980 octets contre 34798980)
+OK   témoin négatif refusé par la même fonction : refuse
+VERDICT P2 : tenue
+## P3 : chaîne de l'index de noble-security et paquets
+  InRelease de noble-security : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   InRelease de noble-security : statut unique VALIDSIG de la clé d'Ubuntu : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   Packages.xz de main : sha256 face à l'InRelease : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+OK   Packages.xz de main : taille face à l'InRelease : 1309464
+OK   Packages décompressé égal à celui du cache : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+OK   libc6 : une seule entrée amd64 dans l'index : 1
+  libc6 : 2.39-0ubuntu8.13, 3265412 octets, sha256 e6fe66bfd5bbb400…
+OK   libstdc++6 : une seule entrée amd64 dans l'index : 1
+  libstdc++6 : 14.2.0-4ubuntu2~24.04.1, 792064 octets, sha256 a51f8de7829211db…
+OK   libgcc-s1 : une seule entrée amd64 dans l'index : 1
+  libgcc-s1 : 14.2.0-4ubuntu2~24.04.1, 78392 octets, sha256 aa7fadbe33b78bcf…
+  libc6 : conforme (sha256 e6fe66bfd5bbb400…, 3265412 octets)
+  libstdc++6 : conforme (sha256 a51f8de7829211db…, 792064 octets)
+  libgcc-s1 : conforme (sha256 aa7fadbe33b78bcf…, 78392 octets)
+VERDICT P3 : tenue
+## P4 : contenu de l'archive (comptes)
+  entrées : 5829
+     : 1
+    CHANGELOG.md : 1
+    LICENSE : 1
+    README.md : 1
+    bin : 1
+    bin/node : 1
+    bin/npm : 1
+    bin/npx : 1
+    include : 1
+    include/node : 3428
+    lib : 1
+    lib/node_modules : 2383
+    share : 1
+    share/doc : 4
+    share/man : 3
+  bin/node : 1 ; entrées sous lib/node_modules/npm : 2382 ; sous lib/node_modules/corepack : 0
+VERDICT P4 : tenue (corepack : 0 entrée(s))
+## P5 : liaison de bin/node
+  Class:ELF64
+  Type:DYN (Position-Independent Executable file)
+  Machine:Advanced Micro Devices X86-64
+OK   classe ELF : ELF64
+OK   interpréteur : /lib64/ld-linux-x86-64.so.2
+  NEEDED : libatomic.so.1 libdl.so.2 libm.so.6 libstdc++.so.6 libgcc_s.so.1 libpthread.so.0 libc.so.6 ld-linux-x86-64.so.2
+  libatomic.so.1 : NON FOURNI par les trois paquets
+  libdl.so.2 : usr/lib/x86_64-linux-gnu/libdl.so.2
+  libm.so.6 : usr/lib/x86_64-linux-gnu/libm.so.6
+  libstdc++.so.6 : usr/lib/x86_64-linux-gnu/libstdc++.so.6 (lien relatif)
+  libgcc_s.so.1 : usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+  libpthread.so.0 : usr/lib/x86_64-linux-gnu/libpthread.so.0
+  libc.so.6 : usr/lib/x86_64-linux-gnu/libc.so.6
+  ld-linux-x86-64.so.2 : usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+VERDICT P5 : non tenue (1 NEEDED non fourni(s))
+ARRÊT : NEEDED non fourni ; nouvelle question
+## bilan : 14 cas, 0 écart(s) ; début 2026-12-11T09:56:07Z, fin 2026-12-11T09:56:10Z
+# code 1

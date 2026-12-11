@@ -100,6 +100,28 @@ Borne calendaire de la 16, lue dans le chrono : du 2026-12-04T22:00:45Z (premiè
 - « Dans la 16 (Reco.) », verbatim, même réponse : le chantier Node amont (N1 à N5) entre dans le budget de la 16 ; la règle des 2× de la 16 s'applique.
 - Script : [`u24-node-n3.sh`](../u24-node-n3.sh), écrit après l'accord.
 
+## Résultat (passage 1)
+
+Script `u24-node-n3.sh`, empreinte `35ffe392962156a6`, commit `67b8a16c`, relu par le conseiller sur ce commit et lancé tel quel. Étape `reseau` : 09:55:53Z à 09:55:59Z, code 0 ([journal](u24-node-n3-reseau.log)). Étape `lecture` : 09:56:07Z à 09:56:10Z, code 1, **arrêtée en P5** ([journal](u24-node-n3-lecture.log)).
+
+| # | Résultat | Mesure |
+|---|---|---|
+| P1 | **tenue** | 4 requêtes en 200, hôtes `nodejs.org` et `snapshot.ubuntu.com`, aucune redirection |
+| P2 | **tenue** | `gpgv` rejoué : `VALIDSIG` de `5BE8A3F6…B168D356` seul ; archive conforme (sha256 `8cca2e7a…`, 34 798 980 octets) ; témoin négatif (un octet inversé au milieu, taille inchangée) refusé par la même fonction |
+| P3 | **tenue** | `InRelease` de `noble-security` : `VALIDSIG` de la clé d'Ubuntu seul ; `Packages.xz` conforme au texte vérifié ; trois paquets conformes à l'index |
+| P4 | **tenue** | 5 829 entrées ; `bin/node`, `bin/npm`, `bin/npx`, `lib/node_modules/npm` (2 382 entrées), **aucun `corepack`**, `include/node` (3 428 entrées) |
+| P5 | **non tenue** | ELF64, PIE, interpréteur `/lib64/ld-linux-x86-64.so.2` (contrôlés) ; 8 `NEEDED` : `libatomic.so.1`, `libdl.so.2`, `libm.so.6`, `libstdc++.so.6`, `libgcc_s.so.1`, `libpthread.so.0`, `libc.so.6`, `ld-linux-x86-64.so.2`. **`libatomic.so.1` n'est fourni par aucun des trois paquets** ; les 7 autres le sont |
+| P6 à P10 | **non établies** | arrêt après P5, comme prévu : rien n'a été exécuté, ni `node`, ni le chargeur de noble, ni `build.mjs` |
+
+**Lecture.** `libatomic.so.1` vient du paquet `libatomic1` (source gcc-14), priorité `optional`, absent de mes prédictions (P5 donnait un ensemble de 6 bibliothèques, sans elle ; confiance moyenne). Dans l'index vérifié du cache : `libatomic1` 14.2.0-4ubuntu2~24.04.1 dans `noble-security` (10 466 octets), 14-20240412-0ubuntu1 dans `noble`. `libgcc-13-dev` et `libgcc-14-dev` en dépendent ; qu'il entre dans le chroot de build de noble n'est **pas mesuré** (L1).
+
+**Écarts au plan.**
+- Le script n'extrait que `bin/node` de l'archive, alors que la section « lecture » annonçait l'extraction de l'archive ; le contenu est lu par la liste (`tar -tJf`).
+- Le banc hors réseau et l'essai du confinement de `bwrap` (avec les options exactes du script, lancé sur `node` 22.22.0 et un shell) n'étaient **pas nommés dans la question** de lancement.
+- Sous `bwrap`, le dossier personnel masqué montre deux entrées, `.cache` et `.local` : ce sont les parents des deux montages (dossier du passage, `node` de mise), qui ne contiennent que le chemin vers eux (lu le 11/12 dans le dossier du banc, avant son effacement).
+
+**Effets laissés.** Cache `~/.cache/supply-chain-poc/16/u24-node-n3/` (archive, trois paquets, passage `lecture.6u8Het`), gardé jusqu'à N4. Journaux bruts `16/u24-node-n3-brut-reseau-*.txt` et `-lecture-*.txt`, hors git. Le dossier du banc est effacé (annoncé avant).
+
 ## Relectures
 
 - Approche relue par le conseiller **avant** l'écriture.

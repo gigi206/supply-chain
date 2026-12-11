@@ -1,0 +1,35 @@
+# u24-node-n3.sh reseau, 2026-12-11T09:55:53Z, 67b8a16c, script 35ffe392962156a6
+accord du propriétaire, recopié : « Lancer N3 (Reco.) »
+## index de noble-security (local, avant toute requête)
+  InRelease de noble-security : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   InRelease de noble-security : statut unique VALIDSIG de la clé d'Ubuntu : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   Packages.xz de main : sha256 face à l'InRelease : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+OK   Packages.xz de main : taille face à l'InRelease : 1309464
+OK   Packages décompressé égal à celui du cache : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+OK   libc6 : une seule entrée amd64 dans l'index : 1
+  libc6 : 2.39-0ubuntu8.13, 3265412 octets, sha256 e6fe66bfd5bbb400…
+OK   libstdc++6 : une seule entrée amd64 dans l'index : 1
+  libstdc++6 : 14.2.0-4ubuntu2~24.04.1, 792064 octets, sha256 a51f8de7829211db…
+OK   libgcc-s1 : une seule entrée amd64 dans l'index : 1
+  libgcc-s1 : 14.2.0-4ubuntu2~24.04.1, 78392 octets, sha256 aa7fadbe33b78bcf…
+OK   taille de l'archive lue dans le journal de N1 (R4) : 34798980
+## R1 : archive node-v26.15.0-linux-x64.tar.xz
+  R1 https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz : 200
+OK   R1 : taille : 34798980
+## R2 : libc6
+  R2 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb : 200
+OK   R2 : taille : 3265412
+## R3 : libstdc++6
+  R3 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libstdc++6_14.2.0-4ubuntu2~24.04.1_amd64.deb : 200
+OK   R3 : taille : 792064
+## R4 : libgcc-s1
+  R4 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libgcc-s1_14.2.0-4ubuntu2~24.04.1_amd64.deb : 200
+OK   R4 : taille : 78392
+## requêtes : 4 de premier rang (4 au plus), 4 lignes d'hôtes avec les redirections
+OK   requêtes de premier rang dans le plafond de l'accord (4) : oui
+hôtes joints : nodejs.org snapshot.ubuntu.com
+OK   hôtes joints dans l'accord : 0
+redirections non suivies : 0
+erreurs de curl : 0 ligne(s)
+## bilan : 14 cas, 0 écart(s) ; début 2026-12-11T09:55:53Z, fin 2026-12-11T09:55:59Z
+# code 0
