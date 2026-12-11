@@ -659,3 +659,63 @@ Celui des bancs de mandataire pip déjà en place (`mandataires_temoins.sh`, `ko
 - **PW13** : le second mandataire écoute sur `127.0.1.1:18444` avec `--note-auth` (il note sans exiger) ; la redirection vise
   `https://<nom>:18444`.
 - **PW15** : demande entière sans `--wheels`, 0 lancement de `python3` (strace) ; 26 sdists sous `pip/`.
+
+## Recapture du vrai Nexus avec les roues : dispositif et prédictions (relevé `date -u` : 2026-12-11T00:02:32Z), avant le script
+
+Le rejeu 36 a tenu (verdicts-pip-binaire.md). Les témoins PW servent une copie **construite** : captures pypi du 07/12 (index
+et sdists), plus les 330 roues de `nous-roues` copiées aux chemins des index. Elle ne dit rien de la forme des réponses du vrai
+Nexus pour les fichiers `.whl`. Cette recapture la mesure, sur le modèle de la recapture cargo du 08/12
+(`banc/nexus_capture_cargo.sh`, cadrage-cargo-binaire.md).
+
+### État relevé avant d'écrire
+
+- Image podman `docker.io/sonatype/nexus3@sha256:2f5fe227…` présente (Nexus 3.94.0, celle des captures précédentes) ; aucun
+  conteneur `closure-nexus`, aucun volume `closure-nexus-data` (relevé 2026-12-10T23:59:54Z et suivants).
+- Le certificat de `ac_banc.sh` ne porte que `IP:127.0.0.1`. pip refuse un hôte de roue donné par adresse IP (PW9). Le
+  frontal de cette recapture a donc son propre certificat (`DNS:localhost`, `IP:127.0.0.1`), comme celui des témoins PW.
+  `ac_banc.sh` n'est pas modifié.
+- Volume attendu : environ 626 Mo de roues par capture (taille de `nous-roues/deps/pip`), deux captures, plus le volume du
+  Nexus. 106 Go libres sous `/home`. Tout sous `~/.cache/supply-chain-argo-l3/remplacant-go/nexus/`, rien dans `/tmp`.
+
+### Dispositif (`banc/nexus_capture_pip.sh`, avec `banc/nexus_pip.py`)
+
+- **Nexus neuf** : `podman run` par le digest, configuré par `nexus_banc.py` (cinq dépôts, lecture anonyme). Le script
+  s'arrête si un conteneur, un volume ou `nexus/admin.secret` existe déjà. À la fin, conteneur, volume et mot de passe sont
+  effacés.
+- **Frontal** : `mandataire_banc.py` en mode relais vers `http://127.0.0.1:18081`, sur le port 18443, avec `--capture` et
+  `--note-auth` (canaris justes).
+- **closure** : binaire du commit courant, outil inchangé depuis `c669dd19…`. Commande : `closure fetch <pip-sigstore>/depot
+  <sortie> '[{"type": "pip", "path": "install"}]' --wheels --hermeto-proxies`.
+- **Environnement de closure** : `HERMETO_PIP__PROXY_URL=https://localhost:18443/repository/pypi-proxy/simple/` et
+  `HERMETO_CARGO__PROXY_URL=https://127.0.0.1:18443/repository/cargo-proxy/` (l'origine du `dl` de cargo, `CheckCargoDL`).
+  `HTTPS_PROXY` et `HTTP_PROXY` sont morts (`http://127.0.0.1:9`), `SSL_CERT_FILE` vise l'autorité du banc, et le `PATH` est le
+  Python de mise, puis `/usr/bin:/bin`. Le réseau est ouvert : le Nexus joint PyPI et crates.io, et git joint github.com en
+  direct. Lancé sous `strace -f -e trace=execve`, sans `-v`.
+- **`nexus_pip.py`** (nouveau, modèle `nexus_cargo.py`) :
+  - lecture anonyme ouverte ou coupée ;
+  - `cargo-proxy` recréé, `requireAuthentication` vrai ou faux ;
+  - rôle `canari-pip`, lecture et parcours de `pypi-proxy` et de `cargo-proxy` ;
+  - utilisateur `canari-login-7f3a` (mot de passe canari).
+
+  Le mot de passe administrateur est lu dans son fichier 0600 et n'est jamais affiché.
+
+### Étapes et prédictions
+
+| Étape | Dispositif | Prédiction |
+|---|---|---|
+| RP-A | lecture anonyme ouverte, `requireAuthentication` faux, **sans** identifiants ; capture dans `nexus/captures-pip-roues-anonyme` | code 0, 0 refus. `deps/pip` égal à `nous-roues/deps/pip` : 356 fichiers, 330 roues et 26 sdists. Journal du frontal : 26 index, 26 sdists et 330 roues, toutes en 200 et « sans », aucun 302 ; demandes `cargo-proxy` en 200 et « sans ». Lancements de `python3` : 331 (330 roues et la sonde). Les 330 URL de roues sont sous le préfixe des fichiers du mandataire (`/repository/pypi-proxy/packages/`). `tmp-pip` absent à la fin |
+| RP-B | lecture anonyme coupée, `requireAuthentication` vrai, identifiants canaris ; capture dans `nexus/captures-pip-roues-auth` | code 0, 0 refus, `deps/pip` égal. Index, sdists et roues en 200 et « juste », sans aucun « sans » : le client de closure envoie l'en-tête d'emblée, et pip le porte par le netrc d'emblée (requests). Pour cargo, comme RC-B : `config.json` d'abord 401 « sans », puis 200 « juste » ; index et crates « juste ». 331 lancements de `python3`, `tmp-pip` absent |
+| RP-C | frontal en mode **copie** sur `captures-pip-roues-auth`, `--exige-auth` (canaris justes), Nexus déjà retiré ; même commande que RP-B | code 0 ; `deps/pip` égal ; 330 roues « 200 juste » servies depuis les captures. Ce sont la preuve que les captures se rejouent |
+| forme des roues | fichiers `.meta` des 330 roues, dans les deux captures | code 200, `location` nul, une seule valeur de `Content-Type` pour les 330 (valeur N ; les sdists capturés portent `application/x-gzip`) |
+| canaris | captures, journaux de closure, sortie de strace | 0 fichier de capture contenant le login, le mot de passe ou leur base64 ; mot de passe absent des journaux de closure |
+| durée | RP-A, Nexus froid | N ; chaque pip est borné à 1800 s, et `--timeout 60` par lecture |
+
+### Suite et conséquences
+
+- **Manifestes** : `banc/nexus-captures-pip-roues-anonyme.sha256` et `banc/nexus-captures-pip-roues-auth.sha256`. Les captures
+  validées (`nexus/captures`, `banc/nexus-captures.sha256`) ne bougent pas.
+- **Si les prédictions tiennent**, passer `pip_temoins.py` sur la capture authentifiée au lieu de la copie construite est un
+  **changement de banc**. Il aura ses propres prédictions, puis le banc sera rejoué seul, comme au passage 35b.
+- **Si la forme des réponses `.whl` du vrai Nexus fait échouer closure ou pip**, c'est un constat à nommer :
+  - si l'outil doit changer, il faudra une conception, un essai, des témoins et un rejeu 37 complet ;
+  - le frontal ne répond qu'à `GET` : si pip y envoie une autre méthode, c'est un constat, pas un défaut à contourner.
