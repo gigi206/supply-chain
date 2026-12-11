@@ -106,6 +106,20 @@ func TestYarn1(t *testing.T) {
 	}
 }
 
+// TestYarn1Marked: the entries of a yarn.lock v1 are marked Yarn1 (chapter yarn 1 by the real yarn, cadrage-yarn1-binaire.md):
+// the real yarn downloads the registry and https ones; closure keeps the git ones and checks the local ones.
+func TestYarn1Marked(t *testing.T) {
+	l := read(t, "yarn", map[string]string{
+		"package.json": `{"name": "p", "dependencies": {"x": "^1.0.0"}}`,
+		"yarn.lock": "# yarn lockfile v1\n\nx@^1.0.0:\n  version \"1.0.0\"\n  resolved \"https://registry.yarnpkg.com/x/-/x-1.0.0.tgz#" +
+			strings.Repeat("b", 40) + "\"\n  integrity " + sri + "\n",
+	})
+	x, ok := entry(l, "x")
+	if !ok || !x.Yarn1 || x.Flat || x.Pnpm {
+		t.Fatalf("x: Yarn1 %v, Flat %v, Pnpm %v", x.Yarn1, x.Flat, x.Pnpm)
+	}
+}
+
 func TestCargo(t *testing.T) {
 	l := read(t, "cargo", map[string]string{"Cargo.lock": `version = 3
 
