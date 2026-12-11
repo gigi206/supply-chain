@@ -69,6 +69,10 @@ Liste fermée : rien d'autre ne part vers le réseau.
 - **Accord nommé** : écriture définitive dans Zot (`entrees/builders/node:v26.15.0`, compte `poc-ecriture`), lectures de Zot (Q6, Q8), compte Grafana par l'auditeur (Q9), lancement des trois étapes après commit et relecture du script. Ni VM, ni `kubectl`, ni sudo, ni requête externe, ni signature.
 - **Budget** : dans la 16. La question de 09:38:53Z portait sur le chantier Node amont entier (« N1 à N5 ») ; réponse « Dans la 16 (Reco.) » à 09:41:20Z. Le cadrage estimait N1 à N4 à environ 4 h de session, **sans appui mesuré**. La borne calendaire de la 16 vaut **156,6 h** au 11/12 10:37:05Z (depuis le 2026-12-04T22:00:45Z, première ligne du chrono), nuits et pauses comprises : c'est un majorant, face au seuil des 2× de 320 h. Comme l'a écrit N3, cette borne dépassera les 4 pw (160 h) de l'estimation vers 14:00:45Z le 11/12, par le seul calendrier.
 
+## Réponse
+
+« Autoriser N4 (Reco.) », verbatim, réponse reçue à 2026-12-11T10:41:07Z (question posée à 10:40:48Z) : les trois étapes `local`, `publier` et `grafana`, arrêt sans reprise au premier écart. Script [`u24-node-n4.sh`](../u24-node-n4.sh) écrit ensuite, commité et relu avant tout lancement.
+
 ## Relectures
 
 - Relecture du conseiller faite **après** le commit `0bbc6737`, avant la question. Retouches faites ensuite : `xz-utils` lu dans la graine ; observable de Q6 à trois issues, lecture anonyme sans configuration de l'hôte ; reprise ; section « Commandes » ; ligne `# fin` du journal de `publier` ; sous-dossiers neufs pour `local` ; budget « N1 à N5 ».
