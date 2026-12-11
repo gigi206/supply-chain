@@ -75,6 +75,10 @@ Liste fermée ; rien d'autre ne part vers le réseau.
 - **Accord nommé** : téléchargement d'environ 30 Mo depuis `docker.io` (trois hôtes ci-dessus) ; écriture définitive dans Zot (`amont/library/ubuntu@b7521181…`, `poc-ecriture`) ; lectures de Zot (I7, I8) ; compte Grafana par l'auditeur (I9) ; lancement des quatre étapes après commit et relecture du script. Ni VM, ni `kubectl`, ni sudo, ni signature.
 - **Budget** : dans la 16 (convention de la session). La borne calendaire de la 16 vaut 156,6 h au 11/12 10:37:05Z, face au seuil des 2× de 320 h.
 
+## Réponse
+
+« Autoriser I (Reco.) », verbatim, réponse reçue à 2026-12-11T11:53:32Z (question posée à 11:02:49Z) : les quatre étapes, arrêt sans reprise au premier écart. Script [`u24-i.sh`](../u24-i.sh) écrit ensuite, commité et relu avant tout lancement.
+
 ## Relectures
 
 - Orientation relue par le conseiller avant l'écriture.
