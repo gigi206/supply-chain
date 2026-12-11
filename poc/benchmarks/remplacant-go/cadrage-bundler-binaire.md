@@ -58,7 +58,10 @@ donc **plus loin que Hermeto** pour bundler, comme pour npm, pnpm et pip.
   Sous mandataire, il passe par la règle `bundler` (`regproxy/plan.go`:57), avec identifiants si posés.
 - **Gems de plateforme** : `closure fetch` les télécharge toutes. La façade refuse toute demande binaire de bundler (code 8,
   `hermeto/input.go`:197-204, décision « Refuser » du 11/12). Une demande sans champ binaire laisse-t-elle de côté les gems
-  de plateforme du verrou, comme Hermeto ? Non relu : N.
+  de plateforme du verrou, comme Hermeto ? Non relu : N. *(Additif après la phase 4 : le rejeu 37 donne « MT-base bundler :
+  86 200 » sur propshaft, qui a 83 entrées `ruby` et 3 de plateforme (`resultats/rejeu-final-37.log`:284). La façade
+  télécharge donc les 3 gems de plateforme, que Hermeto saute sans champ `binary` (`parser.py`:112-118). C'est un écart
+  antérieur au chapitre, à nommer à part comme celui de pip, hors de la décision D-B1.)*
 - **Dépendances git** : clonées par le vrai git (`closure/git.go`).
 - **Témoins portés par bundler** : le client de closure est éprouvé sur bundler, sur propshaft. C'est le cas de MT-403 et
   de MT-sans et MT-faux (`banc/mandataires_temoins.sh`:37 et 132-135, `banc/mt403_bundler.sh`), et des X5 « altéré »,
@@ -435,7 +438,10 @@ Hors réseau, sur `captures-gem` (manifeste contrôlé). Le dossier de banc a é
 - **Le temps se règle en groupant** : une invocation lit l'index une fois (9 à 10 s), puis chaque gem ne coûte que deux petites
   demandes. 83 gems en 10,27 s, contre 864 s pour 86 gems à une invocation par gem.
 - **La garde après 401 ou 403 tient en groupe** : `gem` s'arrête à la première erreur de téléchargement. Pour un mot de passe
-  faux, il envoie 3 demandes d'index avant de s'arrêter, contre une pour le client de closure.
+  faux, il envoie 3 demandes d'index avant de s'arrêter. Le client de closure en envoie 8 sur le même cas (MT-faux bundler,
+  `resultats/rejeu-final-37.log`:287, jusqu'à 8 tâches à la fois) : sur ce point, `gem` ne fait pas pire.
+  *(Corrigé après relecture du conseiller : la première version disait « contre une pour le client de closure », ce que le
+  journal du rejeu 37 dément.)*
 - **Identifiants** :
   - ils peuvent passer par un `--config-file` 0600, hors de la ligne de commande (G4-C) ;
   - ils ne suivent pas une redirection (G4-R2), à l'inverse de go, pnpm, npm et pip ;
