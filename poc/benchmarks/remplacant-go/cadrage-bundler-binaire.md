@@ -244,3 +244,24 @@ Toutes sous `unshare -rn`. Dossier de banc : `~/.cache/supply-chain-argo-l3/remp
   code téléchargé puis exécuté. Trois verrous sur quatre du banc le déclencheraient.
 - **Rien ne départage encore (a) et (b)** : la phase 3 (téléchargement servi, BG-2b, BG-5 à BG-12) demande le réseau ou un
   Nexus de banc recréé.
+
+## Relecture du conseiller après les phases 1, 2 et 5, et prédictions BB-V2 (relevé `date -u` : 2026-12-11T13:07:54Z, avant le passage)
+
+Lectures faites sans rien lancer :
+- **Chemins de `gem fetch` au-delà de l'index** : la spec de chaque gem est demandée sous
+  `quick/Marshal.4.8/<nom>-<version>[-<plateforme>].gemspec.rz`, lue par `Gem::SafeMarshal` (`rubygems/source.rb`:125-162,
+  `rubygems.rb`:1350). Le `.gem` est demandé sous **`gems/<fichier>`**, et non sous `downloads/` (`rubygems/remote_fetcher.rb`:148).
+  En cas d'échec sur une gem de plateforme, un second nom est essayé, celui de `original_name` (`remote_fetcher.rb`:151-160).
+  Conséquences pour (a) : les captures actuelles (`downloads/` seul) ne servent pas `gem`, et les témoins
+  `--interdit /downloads/actionpack-8.1.3.gem` seraient à réécrire. BG-4 ne donnait qu'un minimum : il s'arrêtait au premier
+  404.
+- **Ordre dans BB-V** (strace de `bb-4.0.16`) : lecture du verrou, **écriture de `.bundle/config` dans les sources**, puis
+  tentative de bascule (résolution DNS), puis seulement évaluation du `Gemfile` (deux fois). Avec le réseau, la bascule
+  précéderait donc l'évaluation : c'est le nouveau Bundler téléchargé qui évaluerait le `Gemfile`.
+- **Image Nexus** : `docker.io/sonatype/nexus3` est présente sur l'hôte au digest de `banc/nexus_capture.sh`
+  (`sha256:2f5fe227…`). Le conteneur et le volume sont à recréer ; aucun tirage d'image n'est nécessaire.
+
+Prédiction avant le passage (`bundler_binaire.sh` en mode « phase 5 seule », mêmes conditions) :
+- **BB-V2** : sur les verrous `BUNDLED WITH 2.5.16` (gemspec) et `2.6.5` (kamal), Bundler 2.5.22 tente aussi la bascule
+  (« Installing Bundler … and restarting »), plus ancienne comme plus récente. Confiance moyenne : la règle de bascule de
+  Bundler 2.5 n'a pas été lue.

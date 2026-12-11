@@ -3,9 +3,11 @@
 # réseau), env -i, HOME, GEM_HOME, GEM_PATH, GEM_SPEC_CACHE et XDG_* neufs par lancement, gemrc vide par --config-file.
 # Phase 1 : gem seul (BG-1 à BG-3, canaris). Phase 2 : chemins demandés par gem fetch à un mandataire de banc vide (BG-4).
 # Phase 5 : bundle3.3 sur un banc minimal (BB-G, verrou BUNDLED WITH 2.5.22 ; BB-V, 4.0.16). Rien n'est installé.
-# Usage : bash bundler_binaire.sh <dossier de travail neuf>
+# Usage : bash bundler_binaire.sh <dossier de travail neuf> [<version de BUNDLED WITH>...]
+#   avec des versions : phase 5 seule, sur un banc minimal par version (BB-V2).
 set -u
-W=$1
+W=$1; shift
+VERSIONS=${*:-2.5.22 4.0.16}
 BANC=$(cd "$(dirname "$0")" && pwd)
 if [ -e "$W" ]; then echo "ARRÊT : $W existe déjà"; exit 1; fi
 mkdir -p "$W/canaris"; C=$W/canaris
@@ -54,6 +56,7 @@ lancer() {
   echo "   canaris écrits : $(ls "$C" | tr '\n' ' ')"
 }
 
+if [ $# -eq 0 ]; then
 echo "-- Phase 1 : gem seul, sans mandataire"
 echo "/etc/gemrc : $(ls /etc/gemrc 2>&1 | sed 's/.*: //')"
 lancer bg1-version - vide -- gem --version
@@ -87,8 +90,9 @@ for x in "rake 13.4.2 ruby" "nokogiri 1.19.4 x86_64-linux-gnu"; do
   echo "   journal du mandataire ($(wc -l < "$W/$n/journal") demandes) :"; sed 's/^/     /' "$W/$n/journal" | cut -c1-200
 done
 
+fi
 echo "-- Phase 5 : bundle3.3 sur un banc minimal (Gemfile à canari)"
-for v in 2.5.22 4.0.16; do
+for v in $VERSIONS; do
   n=bb-$v; mkdir -p "$W/$n/src"
   canari "bundle-$v" "$W/$n/src/Gemfile"
   printf 'source "https://rubygems.org"\ngem "rake", "13.4.2"\n' >> "$W/$n/src/Gemfile"
