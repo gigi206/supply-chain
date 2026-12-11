@@ -495,7 +495,7 @@ for ident, e, k in (("PW20", {"type": "pip", "path": "install", "binary": {"x": 
     erreur = [l for l in x["log"].splitlines() if "ERROR" in l or "Error" in l][:1]
     print(f"{ident} : {resume(x, j)} ; {facade(x)} ; première erreur : {net(erreur[0][:200]) if erreur else 'aucune'}", flush=True)
 
-# PH1 à PH3 : le seul filtre de roues de Hermeto 0.64.0, exécuté par son interpréteur sur les roues de nous-roues
+# PH1 à PH5 : le filtre de roues et le modèle d entrée de Hermeto 0.64.0, exécutés par son interpréteur (pip_filtre_hermeto.py)
 hpy = os.path.join(HOME, ".cache/supply-chain-poc/outils/hermeto/bin/python")
 if os.path.exists(hpy):
     p = subprocess.run([hpy, "-I", "-B", os.path.join(BANC, "pip_filtre_hermeto.py"), os.path.join(CAS, "nous-roues/deps/pip")],

@@ -382,8 +382,10 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - **filtre `binary` ignoré pour pip** : `binary: {}` et `binary: {"packages": …}` donnent toutes les roues du verrou (330).
     Le filtre de Hermeto en retient 74 pour `{}`. Avec `packages`, Hermeto ne garde que les roues des paquets nommés, sans
     leur sdist. rpm refuse un filtre autre que `:all:`, et bundler toute demande binaire ;
-  - **formes d'entrée** : une clé inconnue dans `binary` est acceptée (Hermeto la refuse) ; `allow_binary: "true"` ne donne
-    aucune roue ;
-  - **SBOM** : `bom.json` ne porte pas `hermeto:pip:package:binary` (Hermeto la pose sur chaque composant dont une roue est
-    téléchargée ; ce qu'en fait mobster : N) ;
-  - à décider par le propriétaire ; toute correction change l'outil et demande un rejeu complet.
+  - **formes d'entrée** (mesuré par le modèle d'entrée de Hermeto) : une clé inconnue dans `binary` est acceptée, alors que
+    Hermeto la refuse ; `allow_binary: "true"` ne donne aucune roue, alors que Hermeto les prend toutes ;
+  - **SBOM** : `bom.json` ne porte pas `hermeto:pip:package:binary`. mobster `4e1b13c` ne la lit pas : c'est une conséquence
+    de la décision d'identité de la 06 (seule `hermeto:found_by` imite Hermeto), nommée sans décision nouvelle ;
+  - comptes de la garde : PW10 a refusé 3 roues après l'échec (la variation nommée était « 2 ou 1 ») ; en PW4b, la roue
+    nommée change selon la tâche qui prend la garde la première ;
+  - filtres et formes d'entrée : à décider par le propriétaire ; toute correction change l'outil et demande un rejeu complet.

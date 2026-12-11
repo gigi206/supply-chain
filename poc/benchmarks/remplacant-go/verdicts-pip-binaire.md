@@ -406,10 +406,14 @@ rejeu. Journal : [resultats/pip-temoins-facade.txt](resultats/pip-temoins-facade
 | PH3 | `packages: "rfc8785"` : sa seule roue ; 25 sdists et 1 roue | `rfc8785-0.1.4-py3-none-any.whl` ; politique : 25 projets sans roue, 1 en roues seules | **tenue** |
 | non-régression | PW0 à PW15 égaux à 36b, aux heures et durées près ; binaire inchangé ; mise : 0 | binaire et mise conformes ; **deux lignes changent** (ci-dessous) | **tombée en partie** |
 
-**Les deux lignes qui changent** viennent de l'ordre d'arrivée des 8 roues lancées à la fois, pas de l'outil :
+**Les deux lignes qui changent** viennent de l'ordonnancement, pas d'un changement de l'outil (cause lue dans le code) :
+closure démarre 8 tâches à la fois (`internal/closure/closure.go`:293-299). Sous identifiants, la première tâche qui prend la
+garde (`internal/closure/pip.go`:275-289) lance pip seule, et les autres attendent. Quelle tâche y arrive la première dépend
+de l'ordonnanceur de Go, pas de l'ordre de la liste.
 
 - PW4b : la roue nommée dans les 329 refus de la garde est `cffi-…-manylinux1_i686…` au lieu de `cffi-…-manylinux2014_s390x…`.
-  C'est la roue dont l'échec a été vu le premier. Le compte (329 refus, une seule demande de roue en 401) ne change pas.
+  C'est la roue de la tâche qui a pris la garde la première ; elle seule a été demandée (un 401). Le compte (329 refus, une
+  seule demande de roue) ne change pas.
 - PW10 : 326 roues et 4 refus, au lieu de 327 et 3. La garde a refusé 3 roues après l'échec, au lieu de 2. L'état en
   vigueur nomme déjà cette variation (« PW10 : 2 ou 1 roue refusée après l'échec ») : elle va ici jusqu'à 3.
 - La prédiction T36b-3 du passage 36b avait tenu par chance sur ces deux lignes. Elle n'aurait pas dû compter comme ligne
@@ -424,14 +428,24 @@ rejeu. Journal : [resultats/pip-temoins-facade.txt](resultats/pip-temoins-facade
   Hermeto en retiendrait 74 pour `{}`, et pour `packages: "rfc8785"` une seule roue et aucun sdist de rfc8785 (filtre
   exécuté, politique lue ; Hermeto entier N). La fermeture de closure est alors plus large que celle de Hermeto. Chaque
   fichier reste contrôlé contre le verrou.
-- **Écart 2, formes d'entrée** : une clé inconnue dans `binary` est acceptée (Hermeto la refuse, lu). `allow_binary: "true"`
-  ne donne aucune roue, alors que Hermeto l'accepterait comme vrai (N, non lu dans pydantic).
-- **Écart 3, SBOM** : `bom.json` ne porte pas `hermeto:pip:package:binary`. Hermeto marque chaque composant dont une roue est
-  téléchargée (lu). Ce que fait mobster de cette marque : N.
+- **Écart 2, formes d'entrée** (mesuré par le modèle d'entrée de Hermeto, additif PH4 et PH5 du cadrage, `842abf50`) :
+
+  | N° | Prédiction | Mesure | Verdict |
+  |---|---|---|---|
+  | PH4 | `allow_binary: "true"` acceptée, filtre de l'ancien `allow_binary`, avertissement | acceptée ; `arch`, `os`, `py_impl`, `abi` et `packages` à `:all:` ; « The 'allow_binary' field is deprecated » | **tenue** |
+  | PH5 | `binary: {"x": 1}` refusée | refusée : `binary.x extra_forbidden` | **tenue** |
+
+  Pour `allow_binary: "true"`, Hermeto prend toutes les roues, et la façade aucune (PW21) : c'est le seul cas où la façade
+  écrit **moins** que demandé, sans le dire. Pour une clé inconnue, Hermeto refuse, et la façade accepte (PW20).
+- **Écart 3, SBOM** : `bom.json` ne porte pas `hermeto:pip:package:binary`, que Hermeto pose sur chaque composant dont une roue
+  est téléchargée (lu). mobster `4e1b13c` ne lit pas cette marque (aucune occurrence de `package:binary` sous `src/mobster`).
+  C'est une conséquence de la décision d'identité de la 06 : « seule la marque `hermeto:found_by` imite Hermeto »
+  ([cadrage-konflux.md](cadrage-konflux.md), l. 104). Pas de décision nouvelle : l'écart est nommé.
 - Le drapeau des roues vaut pour toute la demande, pas par paquet (lu, non mesuré : aucun cas à deux paquets pip).
 
-Ces trois écarts existaient avant le chapitre pip (`5fafd8b1`, 04/12). Le chapitre a été validé sans qu'ils soient nommés. Les
-corriger change l'outil : il faudra une décision du propriétaire, puis une conception, des témoins et un rejeu complet.
+Les écarts 1 et 2 existaient avant le chapitre pip (`5fafd8b1`, 04/12). Seuls les documents pip parlent d'`allow_binary`, et
+aucun ne nomme ces écarts : le chapitre a été validé sans eux. Les corriger change l'outil : il faudra une décision du
+propriétaire, puis une conception, des témoins et un rejeu complet.
 
 Le dossier de travail est effacé après ces verdicts. `rejeu_final.sh` n'a pas changé : PW16 à PW22 et PH1 à PH3 entrent au
 prochain rejeu par la ligne 118.
