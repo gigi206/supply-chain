@@ -212,7 +212,8 @@ etape_lecture() {
   while IFS=$'\t' read -r p f _ _; do dpkg-deb -x "$W/paquets/${f##*/}" "$L/noble"; done < "$L/index/paquets.tsv"
   nok=0; : > "$L/trouves.tsv"
   while read -r so; do
-    trouve=$(find "$L/noble" \( -type f -o -type l \) -name "$so" -printf '%P\n' | sort | head -1)
+    trouve=$(find "$L/noble" -type f -name "$so" -printf '%P\n' | sort | head -1)   # fichier ordinaire d'abord, puis lien
+    [ -n "$trouve" ] || trouve=$(find "$L/noble" -type l -name "$so" -printf '%P\n' | sort | head -1)
     cible=""; [ -z "$trouve" ] || [ ! -L "$L/noble/$trouve" ] || cible=$(readlink "$L/noble/$trouve")
     if [ -n "$trouve" ] && [ "${cible#/}" != "$cible" ]; then echo "  $so : $trouve, lien ABSOLU (vers l'hôte), refusé"; nok=$((nok + 1))
     elif [ -n "$trouve" ]; then echo "  $so : $trouve${cible:+ (lien relatif)}"; printf '%s\t%s\n' "$so" "$trouve" >> "$L/trouves.tsv"
