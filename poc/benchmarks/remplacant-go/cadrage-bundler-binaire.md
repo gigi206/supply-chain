@@ -290,3 +290,46 @@ l'est pas. Le dossier de banc `bundler-mesures-2` a été effacé après lecture
   Rien de cela n'est dans les captures actuelles.
 - **Non mesuré, faute de téléchargement servi** : BG-2b, BG-5 à BG-12, D-B2 (le Nexus sert-il ces index, et de quelle
   taille), et la reprise de l'index entre invocations (`GEM_SPEC_CACHE` neuf ou partagé).
+
+## Décision du propriétaire pour la phase 3 (relevé `date -u` juste après la réponse : 2026-12-11T13:08:57Z)
+
+Réponse : « Nexus recréé (Reco.) ». La question rappelait les faits mesurés (`bundle` évalue le `Gemfile` et bascule de
+version avant ; `gem fetch` exige l'index complet, les specs `quick/` et les gems sous `gems/`), que la session écarte
+`bundle` en lisant la règle du propriétaire, et que le chapitre est de complétude.
+
+## Phase 3 : cadrage et prédictions (avant `banc/nexus_gem.sh`)
+
+**Montage**, sur le modèle de `banc/nexus_cargo.sh` (mesure D-C4) :
+- Nexus 3.94.0 lancé par son digest (image présente), conteneur `closure-nexus` et volume `closure-nexus-data` neufs,
+  configuré par `banc/nexus_banc.py` (lecture anonyme, `rubygems-proxy` vers `https://rubygems.org`). Le script s'arrête si
+  un conteneur, un volume ou un mot de passe de banc existe déjà. À la fin, conteneur, volume et mot de passe sont effacés.
+- Frontal TLS du banc (`mandataire_banc.py` en `relais --capture`) sur 127.0.0.1:18443. Les captures vont dans un dossier
+  **neuf**, `nexus/captures-gem`, dont le manifeste (chemin, sha256) sera commité dans `banc/nexus-captures-gem.sha256`.
+  Elles serviront la phase 4 (identifiants, redirections) hors réseau, en mode `copie`.
+- `gem fetch` comme en phases 1 et 2 (`env -i`, `GEM_HOME` neuf, gemrc vide, dossier courant vide), sans `unshare` : seul
+  le Nexus joint le réseau, et `gem` n'a pour source que le frontal. `SSL_CERT_FILE` vers l'autorité du banc.
+- Cas : **propshaft**, une invocation par entrée `GEM` (86, dont 3 de plateforme) ; **arturo** (77, toutes avec
+  `CHECKSUMS`) ; les **11 entrées de plateforme** de kamal (5) et gemspec (6).
+
+**Prédictions** :
+- **NX-1, ce que sert le Nexus** : 200 pour les trois index, pour les specs `quick/Marshal.4.8/…gemspec.rz` et pour
+  `gems/<fichier>`. Confiance moyenne : le format rubygems du Nexus n'a pas été lu.
+- **NX-2, taille** : celle de `specs.4.8.gz`, `latest_specs.4.8.gz` et `prerelease_specs.4.8.gz` est relevée (N).
+- **NX-3, reprise de l'index** :
+  - `GEM_SPEC_CACHE` partagé sur tout un passage : les trois index sont reçus en entier une fois ; ensuite, une demande
+    conditionnelle (304) ou aucune. Confiance moyenne ;
+  - `GEM_SPEC_CACHE` neuf à chaque invocation (5 gems de propshaft seulement) : les trois index sont reçus en entier à
+    chaque invocation. Haute confiance.
+- **BG-5, octets** : arturo et propshaft, sha256 de chaque `.gem` égal à celui de `CHECKSUMS` (163 sur 163). Haute confiance.
+- **BG-6, nom** : le fichier écrit porte le nom de la fermeture de l'oracle (`nous/deps/gem`), pour chaque entrée. Haute
+  confiance.
+- **BG-7, plateformes** : les 14 entrées de plateforme (3 de propshaft, 11 de kamal et gemspec) rendent le fichier de leur
+  plateforme, au sha256 de l'oracle. Confiance moyenne pour les plateformes `-musl`, `arm-linux` et `x86-linux`, et pour les
+  noms à suffixe `-gnu` (Hermeto signale un suffixe qui tombe, `gem_models.py`:131-135).
+- **BG-2b, code chargé sur un téléchargement réussi** (strace `execve,openat,connect`, sur bigdecimal, json, prism et racc
+  de propshaft) : aucun `execve` après ruby ; aucune connexion hors 127.0.0.1:18443 ; aucun `.rb` ouvert hors des dossiers
+  de Ruby ; aucun fichier écrit hors du dossier courant, de `GEM_SPEC_CACHE` et de `HOME`. Confiance moyenne.
+- **BG-9, durée** : N, relevée par invocation. La prédiction « 0,3 à 1 s » (confiance faible) tient si l'index n'est pas
+  relu en entier à chaque invocation.
+- **Charge sur rubygems.org** : le Nexus garde ce qu'il a reçu ; rubygems.org ne voit qu'une demande par fichier et par
+  index, plus les revalidations du Nexus (N).
