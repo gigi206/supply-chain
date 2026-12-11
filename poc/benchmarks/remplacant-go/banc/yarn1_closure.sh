@@ -20,12 +20,12 @@ CU=https://github.com/sindresorhus/camelcase/archive/2f1e273fc50281098d99627fef0
 mkdir -p "$W/dl"; curl -sSfL -o "$W/dl/a.tgz" "$CU"
 echo "{\"$CU\": {\"sha256\": \"$(sha256sum < "$W/dl/a.tgz" | cut -c1-64)\"}}" > "$W/complement.json"
 cf() {  # $1 nom, $2 sortie, $3… variables en plus : closure fetch de yarn_classic_e2e
-  local n=$1 o=$2; shift 2; local s=$W/$n-src; cp -rL "$S" "$s"
+  local n=$1 o=$2; shift 2; local s=$W/$n-src; cp -rL "$S" "$s"; mkdir -p "$W/$n-maison"
   env -i "HOME=$W/$n-maison" "PATH=$NODE:/usr/bin:/bin" "COREPACK_HOME=$CP" "$@" timeout 900 "$B" fetch "$s" "$o" '[{"type": "yarn"}]' \
     --supplement "$W/complement.json" > "$W/$n.log" 2>&1
 }
 resume() {  # $1 nom, $2 sortie, $3 code
-  echo "$1 : code $3 ; $(grep -m1 -oE '^[0-9]+ files, .*' "$W/$1.log") ; deps : $(find "$2/deps" -type f 2>/dev/null | sed "s#$2/deps/##" | cut -d/ -f1 | sort | uniq -c | tr -s ' ' | tr '\n' ';') ; refus : $(grep -m1 -oE 'yarn 1: [^"]*' "$W/$1.log" | grep -v 'by corepack' | sed "s#$HOME#~#g" | cut -c1-170)"
+  echo "$1 : code $3 ; $(grep -m1 -oE '^[0-9]+ files, .*' "$W/$1.log") ; deps : $(find "$2/deps" -type f 2>/dev/null | sed "s#$2/deps/##" | cut -d/ -f1 | sort | uniq -c | tr -s ' ' | tr '\n' ';') ; refus : $(grep -m1 -oE 'refused: yarn 1: .*' "$W/$1.log" | sed "s#^refused: ##; s#$W#<W>#g; s#$HOME#~#g" | cut -c1-230)"
 }
 
 cf yc1 "$W/yc1.out"; resume yc1 "$W/yc1.out" $?
