@@ -102,7 +102,7 @@ Borne calendaire de la 16, lue dans le chrono : du 2026-12-04T22:00:45Z (premiè
 
 ## Résultat (passage 1)
 
-Script `u24-node-n3.sh`, empreinte `35ffe392962156a6`, commit `67b8a16c`, relu par le conseiller sur ce commit et lancé tel quel. Étape `reseau` : 09:55:53Z à 09:55:59Z, code 0 ([journal](u24-node-n3-reseau.log)). Étape `lecture` : 09:56:07Z à 09:56:10Z, code 1, **arrêtée en P5** ([journal](u24-node-n3-lecture.log)).
+Script `u24-node-n3.sh`, empreinte `35ffe392962156a6`, commit `67b8a16c`, relu par le conseiller sur ce commit et lancé tel quel. Étape `reseau` : 09:55:53Z à 09:55:59Z, code 0 ([journal](u24-node-n3-reseau.log)). Étape `lecture` : 09:56:07Z à 09:56:10Z, code 1, **arrêtée en P5** ([journal](u24-node-n3-lecture-passage1.log)).
 
 | # | Résultat | Mesure |
 |---|---|---|
@@ -134,6 +134,10 @@ Script `u24-node-n3.sh`, empreinte `35ffe392962156a6`, commit `67b8a16c`, relu p
 - **Critère de L1** étendu : P6 et P7 ne vaudront que si le chroot de noble retient ces quatre versions (`libatomic1` 14.2.0-4ubuntu2~24.04.1 comprise).
 - **Prédictions** pour le passage 2 : P5 tenue (8 `NEEDED` fournis par les quatre paquets) ; P6 à P10 comme écrites plus haut. Confiance moyenne pour P5 à P7.
 - **Ordre** : script écrit après l'accord, banc hors réseau de `complement`, relecture du conseiller, puis lancement du commit relu.
+
+## Accord du complément
+
+« Ajouter libatomic1 (Reco.) », verbatim, réponse reçue à 2026-12-11T09:59:39Z (question posée à 09:58:46Z). Script retouché après l'accord (étape `complement`, `lecture` à cinq requêtes et quatre paquets, P6, P7 et P9 sans faux « tenue ») ; banc étendu (passage 3 : R5 de mauvaise taille).
 
 ## Relectures
 

@@ -225,3 +225,4 @@
 16 Ubuntu 24.04 : N3, prédictions	2026-12-11T09:35:04Z	début de l écriture (date -u), à sec
 16 Ubuntu 24.04 : N3, accord et budget	2026-12-11T09:41:20Z	« Lancer N3 (Reco.) » et « Dans la 16 (Reco.) » (question 09:38:53Z) ; script à écrire
 16 Ubuntu 24.04 : N3 (passage 1)	2026-12-11T09:56:10Z	fin de la lecture ; reseau 09:55:53Z-09:55:59Z (accord 09:41:20Z) ; P1-P4 tenues, P5 non tenue (libatomic.so.1 non fourni), arrêt
+16 Ubuntu 24.04 : N3, complément libatomic1	2026-12-11T09:59:39Z	« Ajouter libatomic1 (Reco.) » (question 09:58:46Z) ; script et banc à retoucher

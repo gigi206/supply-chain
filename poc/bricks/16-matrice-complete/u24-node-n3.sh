@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Brique 16, Ubuntu 24.04, jalon N3 : archive de Node v26.15.0, bibliothèques de noble et build.mjs. Plan et prédictions
 # P1 à P10 : resultats/u24-node-n3-predictions.md (7e1e9f29, retouché en 118d0802). Accord nommé : « Lancer N3 (Reco.) »,
-# question 2026-12-11T09:38:53Z, réponse 09:41:20Z (journal de la session).
+# question 2026-12-11T09:38:53Z, réponse 09:41:20Z (journal de la session). Complément : « Ajouter libatomic1 (Reco.) »,
+# question 2026-12-11T09:58:46Z, réponse 09:59:39Z, après l'arrêt du passage 1 en P5 (libatomic.so.1 non fourni).
 #   reseau   ACCORD exigé ; une seule fois ; deux hôtes (nodejs.org, snapshot.ubuntu.com), 4 requêtes de premier rang, une
 #            redirection par requête vers le même hôte ; curl -q, sans -L ; arrêt sur 5xx, 000 ou taille fausse
+#   complement  ACCORD propre ; une seule fois ; une requête (libatomic1 de noble-security, snapshot.ubuntu.com), mêmes
+#            règles que reseau
 #   lecture  hors réseau, rejouable (chaque passage dans un sous-dossier neuf lecture.XXXXXX) : vérifications, contenu,
 #            readelf, paquets de noble extraits par dpkg-deb -x, exécutions sous bwrap, build.mjs, verdicts P1 à P10
 # Rien n'est écrit hors de ~/.cache/supply-chain-poc/16/u24-node-n3, du journal brut 16/u24-node-n3-brut-<étape>-<pid>.txt
@@ -12,11 +15,12 @@
 # seule, $HOME masqué par un tmpfs, seul le dossier du passage en écriture, --unshare-all (aucun réseau).
 # Le journal ne porte que des comptes, des noms de bibliothèques, des versions de symboles, des sommes et des empreintes.
 # Usage (racine du dépôt) : ACCORD="Lancer N3 (Reco.)" bash poc/bricks/16-matrice-complete/u24-node-n3.sh reseau
+#                           ACCORD="Ajouter libatomic1 (Reco.)" bash poc/bricks/16-matrice-complete/u24-node-n3.sh complement
 #                           bash poc/bricks/16-matrice-complete/u24-node-n3.sh lecture
 set -uo pipefail
 export LC_ALL=C
 umask 077
-E=${1:?étape : reseau ou lecture}
+E=${1:?étape : reseau, complement ou lecture}
 R=poc/bricks/16-matrice-complete
 C16=$HOME/.cache/supply-chain-poc/16
 W=${W:-$C16/u24-node-n3}
@@ -34,12 +38,16 @@ ARCH=node-$V-linux-x64.tar.xz
 NODE_FPR=5BE8A3F6C8A5C01D106C0AD820B1A390B168D356   # empreinte publique, P4 de N1 (relue dans signataires.tsv ci-dessous)
 UBU_FPR=F6ECB3762474EDA9D21B7022871920D1991BC93C    # empreinte publique, relevé d'Ubuntu (relue dans statuts.txt ci-dessous)
 SNAP=https://snapshot.ubuntu.com/ubuntu/20261210T000000Z
-PAQUETS="libc6 libstdc++6 libgcc-s1"
+PAQUETS_RESEAU="libc6 libstdc++6 libgcc-s1"       # passage 1 (reseau)
+PAQUETS="libc6 libstdc++6 libgcc-s1 libatomic1"   # lecture (passage 2 et suivants) ; libatomic1 vient de complement
 UA='User-Agent: releve-sante-poc'
 test ! -e "$J" || { echo "existe déjà : $J"; exit 1; }
 case $E in
   reseau) [ "${ACCORD:-}" = "Lancer N3 (Reco.)" ] || { echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1; }
           test ! -e "$W" || { echo "existe déjà : $W"; exit 1; } ;;
+  complement) [ "${ACCORD:-}" = "Ajouter libatomic1 (Reco.)" ] || { echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1; }
+          test -s "$W/codes.tsv" || { echo "reseau non fait : $W/codes.tsv"; exit 1; }
+          test ! -e "$W/complement-index" || { echo "complement déjà fait : $W/complement-index"; exit 1; } ;;
   lecture) test -s "$W/codes.tsv" || { echo "téléchargements absents : $W/codes.tsv"; exit 1; } ;;
   *) echo "étape inconnue : $E"; exit 1 ;;
 esac
@@ -82,8 +90,9 @@ lire() { # repris de N1 (u24-node-n1.sh) : sans mode HEAD, sans en-tête Accept 
 champ() { # $1 = fichier Packages, $2 = paquet, $3 = champ : valeur pour l'entrée amd64 du paquet (une seule attendue)
   awk -v p="$2" -v f="$3" 'BEGIN {RS = ""; FS = "\n"} {n = ""; a = ""; v = ""; for (i = 1; i <= NF; i++) { if ($i ~ /^Package: /) n = substr($i, 10); if ($i ~ /^Architecture: /) a = substr($i, 15); if (index($i, f ": ") == 1) v = substr($i, length(f) + 3) } if (n == p && a == "amd64") print v}' "$1"
 }
-index_noble() { # rejoue la chaîne de l'index de noble-security dans $1 (dossier neuf) ; écrit $1/paquets.tsv (nom, fichier, taille, sha256)
-  local d=$1 st h s l nb p f t x
+index_noble() { # rejoue la chaîne de l'index de noble-security dans $1 (dossier neuf), pour les paquets $2 ;
+  # écrit $1/paquets.tsv (nom, fichier, taille, sha256)
+  local d=$1 liste=$2 st h s l nb p f t x
   mkdir -m 700 "$d/gnupg-ubuntu"; cp "$UBU_KR" "$d/gnupg-ubuntu/cles.gpg"
   gpgv --homedir "$d/gnupg-ubuntu" --keyring "$d/gnupg-ubuntu/cles.gpg" --output - --status-fd 3 "$U24/noble-security/InRelease" \
     3> "$d/statut-inrelease.txt" > "$d/InRelease.verifie" 2>/dev/null
@@ -96,7 +105,7 @@ index_noble() { # rejoue la chaîne de l'index de noble-security dans $1 (dossie
   attendu "Packages.xz de main : taille face à l'InRelease" "$(stat -c %s "$U24/noble-security/main/Packages.xz")" "${s:-absent}"
   attendu "Packages décompressé égal à celui du cache" "$(xz -dc "$U24/noble-security/main/Packages.xz" | sha256sum | cut -c1-64)" "$(s64 "$U24/noble-security/main/Packages")"
   : > "$d/paquets.tsv"
-  for p in $PAQUETS; do
+  for p in $liste; do
     nb=$(champ "$U24/noble-security/main/Packages" "$p" Filename | grep -c .)
     attendu "$p : une seule entrée amd64 dans l'index" "$nb" 1
     f=$(champ "$U24/noble-security/main/Packages" "$p" Filename | head -1)
@@ -117,7 +126,7 @@ etape_reseau() {
   mkdir -m 700 "$W"; : > "$W/hotes.txt"; : > "$W/curl-err.txt"; : > "$W/non-suivies.txt"; : > "$W/codes.tsv"
   mkdir -m 700 "$W/reseau-index" "$W/paquets"
   echo "## index de noble-security (local, avant toute requête)"
-  index_noble "$W/reseau-index"
+  index_noble "$W/reseau-index" "$PAQUETS_RESEAU"
   [ "$KO" = 0 ] || { echo "ARRÊT : chaîne de l'index non conforme ; aucune requête"; return; }
   cl=$(awk '$1 == "Content-Length" {print $3}' "$N1_LOG" | head -1)
   attendu "taille de l'archive lue dans le journal de N1 (R4)" "${cl:-absente}" 34798980
@@ -141,6 +150,26 @@ etape_reseau() {
   echo "redirections non suivies : $(grep -c . "$W/non-suivies.txt")"
   echo "erreurs de curl : $(grep -c . "$W/curl-err.txt") ligne(s)"
 }
+etape_complement() {
+  local p f t x n=0
+  mkdir -m 700 "$W/complement-index"
+  echo "## index de noble-security (local, avant toute requête)"
+  index_noble "$W/complement-index" libatomic1
+  [ "$KO" = 0 ] || { echo "ARRÊT : chaîne de l'index non conforme ; aucune requête"; return; }
+  while IFS=$'\t' read -r p f t x; do
+    n=$((n + 1))
+    echo "## R5 : $p"
+    if lire R5 "$SNAP/$f" "$W/paquets/${f##*/}"; then
+      attendu "R5 : taille" "$(stat -c %s "$W/paquets/${f##*/}")" "$t"
+      [ "$(stat -c %s "$W/paquets/${f##*/}")" = "$t" ] || { echo "ARRÊT : $p de taille fausse"; ARRET=1; }
+    fi
+  done < "$W/complement-index/paquets.tsv"
+  attendu "une seule entrée à télécharger" "$n" 1
+  echo "## requêtes de cette étape : $REQ (1 au plus)"
+  attendu "requêtes dans le plafond de l'accord (1)" "$([ "$REQ" -le 1 ] && echo oui || echo non)" oui
+  echo "hôtes joints (toutes étapes) : $(sort -u "$W/hotes.txt" | paste -sd' ')"
+  attendu "hôtes joints dans les accords" "$(sort -u "$W/hotes.txt" | grep -vcxE 'nodejs\.org|snapshot\.ubuntu\.com')" 0
+}
 bw() { # $1 = dossier courant ; le reste : commande. Lecture seule, $HOME et /run masqués, seul $L en écriture, aucun réseau
   local d=$1; shift
   bwrap --ro-bind / / --tmpfs /tmp --tmpfs /run --tmpfs "$HOME" --bind "$L" "$L" --ro-bind "$NODE22" "$NODE22" --dev /dev --proc /proc \
@@ -157,15 +186,15 @@ dist_somme() { # $1 = dossier dist : « nom sha256 » de chaque fichier, triés
   (cd "$1" && find . -type f -printf '%P\n' | sort | while read -r f; do echo "$f $(sha256sum < "$f" | cut -c1-64)"; done)
 }
 etape_lecture() {
-  local L st ligne attendu_sha cl p f t x nok ld lp so trouve n4 n6 n7 ok9 ver r e d a b c pre p2 p3 cible o pos
+  local L st ligne attendu_sha cl p f t x nok ld lp so trouve n4 n6 n7 ok9 ver r e d a b c pre p2 p3 cible o pos rc rc_a rc_b rc_c
   mkdir -p "$W"
   L=$(mktemp -d -p "$W" lecture.XXXXXX); mkdir -m 700 "$L/home"
   echo "passage : ${L#"$W"/}"
   echo "## P1 : requêtes"
   awk -F'\t' '{print "  " $1 " : " $3}' "$W/codes.tsv"
   n4=$(awk -F'\t' '$3 == 200' "$W/codes.tsv" | grep -c .)
-  if [ "$n4" = 4 ] && [ "$(sort -u "$W/hotes.txt" | grep -vcxE 'nodejs\.org|snapshot\.ubuntu\.com')" = 0 ] && [ ! -s "$W/non-suivies.txt" ]; then
-    verdict P1 "tenue (4 en 200, hôtes : $(sort -u "$W/hotes.txt" | paste -sd' '))"
+  if [ "$n4" = 5 ] && [ "$(sort -u "$W/hotes.txt" | grep -vcxE 'nodejs\.org|snapshot\.ubuntu\.com')" = 0 ] && [ ! -s "$W/non-suivies.txt" ]; then
+    verdict P1 "tenue (5 en 200 : R1 à R4 de reseau, R5 de complement ; hôtes : $(sort -u "$W/hotes.txt" | paste -sd' '))"
   else verdict P1 "non tenue ($n4 en 200 ; voir codes)"; fi
   echo "## P2 : signature des sommes, archive, témoin négatif"
   mkdir -m 700 "$L/gnupg-node"; cp "$N1/gnupg/node.gpg" "$L/gnupg-node/node.gpg"
@@ -190,7 +219,7 @@ etape_lecture() {
   if [ "$st" = "VALIDSIG $NODE_FPR" ] && [ "$ligne" = 1 ] && [ "$nok" = 0 ] && [ "$t" = refuse ]; then verdict P2 tenue; p2=1; else verdict P2 "non tenue"; p2=0; fi
   echo "## P3 : chaîne de l'index de noble-security et paquets"
   mkdir -m 700 "$L/index"
-  p=$KO; index_noble "$L/index"; nok=$((KO - p))
+  p=$KO; index_noble "$L/index" "$PAQUETS"; nok=$((KO - p))
   while IFS=$'\t' read -r p f t x; do
     if [ -s "$W/paquets/${f##*/}" ]; then conforme "$W/paquets/${f##*/}" "$x" "$t" "$p" || nok=$((nok + 1))
     else echo "  $p : absent"; nok=$((nok + 1)); fi
@@ -242,7 +271,8 @@ etape_lecture() {
   done < "$L/trouves.tsv"
   n6=$(awk '{print $1}' "$L/requises.txt" | sort -u | grep -cvxFf <(cut -f1 "$L/trouves.tsv"))
   echo "  bibliothèques de versions requises hors des NEEDED trouvés : $n6"
-  if [ "$nok" = 0 ] && [ "$n6" = 0 ]; then verdict P6 tenue; else verdict P6 "non tenue ($nok version(s) manquante(s), $n6 bibliothèque(s) hors liste)"; fi
+  if [ ! -s "$L/requises.txt" ]; then verdict P6 "non établie (aucun couple requis lu)"
+  elif [ "$nok" = 0 ] && [ "$n6" = 0 ]; then verdict P6 tenue; else verdict P6 "non tenue ($nok version(s) manquante(s), $n6 bibliothèque(s) hors liste)"; fi
   echo "## P7, P8 : exécutions sous bwrap"
   ld=$(find "$L/noble" -type f -name ld-linux-x86-64.so.2 | head -1)
   lp=$(cut -f2 "$L/trouves.tsv" | while read -r f; do dirname "$L/noble/$f"; done | sort -u | paste -sd:)
@@ -258,7 +288,10 @@ etape_lecture() {
   echo "  bibliothèques résolues hors des paquets de noble : $n7 ; lignes « not found » : $(grep -c 'not found' "$L/list.txt")"
   ver=$(bw "$L" "$ld" --library-path "$lp" "$L/node-seul/node" --version 2>&1 | head -1)
   attendu "node --version sous le chargeur de noble" "$ver" "$V"
-  if [ "$n7" = 0 ] && [ "$(grep -c 'not found' "$L/list.txt")" = 0 ] && [ "$ver" = "$V" ]; then verdict P7 tenue; else verdict P7 "non tenue ($n7 hors noble, version $ver)"; fi
+  r=$(awk '{for (i = 1; i <= NF; i++) if ($i == "=>") print $(i + 1)}' "$L/list.txt" | grep -c .)
+  echo "  lignes résolues : $r ; NEEDED : $(grep -c . "$L/needed.txt")"
+  if [ "$r" -lt "$(grep -c . "$L/needed.txt")" ]; then verdict P7 "non établie ($r ligne(s) résolue(s) pour $(grep -c . "$L/needed.txt") NEEDED)"
+  elif [ "$n7" = 0 ] && [ "$(grep -c 'not found' "$L/list.txt")" = 0 ] && [ "$ver" = "$V" ]; then verdict P7 tenue; else verdict P7 "non tenue ($n7 hors noble, version $ver)"; fi
   echo "## P9 : build.mjs, trois passages sur trois extractions neuves de la même source"
   attendu "source : deux copies identiques" "$(s64 "$SRC")" "$(s64 "$SRC2")"
   pre=$(grep -oE 'sha256 `[0-9a-f]{8}' "$PRED" | head -1 | grep -oE '[0-9a-f]{8}$')
@@ -273,7 +306,8 @@ etape_lecture() {
       c) bw "$d" "$ld" --library-path "$lp" "$L/node-seul/node" build.mjs > "$L/build-$x.txt" 2>&1 ;;
       b) bw "$d" "$NODE22/bin/node" build.mjs > "$L/build-$x.txt" 2>&1 ;;
     esac
-    echo "  passage $x : code $? ; sortie $(grep -c . "$L/build-$x.txt") ligne(s)"
+    rc=$?; eval "rc_$x=$rc"
+    echo "  passage $x : code $rc ; sortie $(grep -c . "$L/build-$x.txt") ligne(s)"
     dist_somme "$d/dist" > "$L/dist-$x.txt"
     sed "s/^/    $x : /" "$L/dist-$x.txt" | awk '{print $1, $2, $3, substr($4, 1, 16) "…"}'
   done
@@ -281,7 +315,11 @@ etape_lecture() {
   attendu "dist : v26 seule (hôte) = v26 seule (noble)" "$(s64 "$L/dist-a.txt")" "$(s64 "$L/dist-c.txt")"
   attendu "dist : v26 seule (hôte) = node 22.22.0 de l'hôte" "$(s64 "$L/dist-a.txt")" "$(s64 "$L/dist-b.txt")"
   attendu "dist : deux fichiers" "$(grep -c . "$L/dist-a.txt")" 2
-  if [ "$ok9" = 1 ] && [ "$(s64 "$L/dist-a.txt")" = "$(s64 "$L/dist-c.txt")" ] && [ "$(s64 "$L/dist-a.txt")" = "$(s64 "$L/dist-b.txt")" ] && [ "$(grep -c . "$L/dist-a.txt")" = 2 ]; then
+  if [ "$rc_a" != 0 ] || [ "$rc_b" != 0 ]; then
+    verdict P9 "non tenue (build.mjs en échec : v26 avec l'hôte, code $rc_a ; témoin 22.22.0, code $rc_b)"
+  elif [ "$rc_c" != 0 ] && [ "$ver" = "$V" ]; then
+    verdict P9 "non établie (build.mjs échoue sous le chargeur explicite de noble alors que --version y passe : la méthode peut être en cause)"
+  elif [ "$ok9" = 1 ] && [ "$(s64 "$L/dist-a.txt")" = "$(s64 "$L/dist-c.txt")" ] && [ "$(s64 "$L/dist-a.txt")" = "$(s64 "$L/dist-b.txt")" ] && [ "$(grep -c . "$L/dist-a.txt")" = 2 ]; then
     verdict P9 tenue; else verdict P9 "non tenue"; fi
   echo "## P10"
   if [ "$(test -e "$W/temoin-hors" && echo 1 || echo 0)" = 0 ]; then verdict P10 "tenue pour les exécutions (bwrap, témoin absent) ; journal filtré"; else verdict P10 "non tenue"; fi
