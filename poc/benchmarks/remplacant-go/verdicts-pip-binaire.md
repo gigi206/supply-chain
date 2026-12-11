@@ -551,3 +551,9 @@ même passage sont égales à celles du rejeu 37.
   `:all:` ou à `allow_binary: true`.
 - L'écart 3 (marque `hermeto:pip:package:binary`) reste nommé, sans décision nouvelle (décision d'identité de la 06).
 - Rien d'autre n'a bougé dans le rejeu.
+
+### Validation
+
+« Je valide » (relevé `date -u` juste après la réponse : 2026-12-11T11:53:43Z) : réalisation de la décision « Refuser »
+validée, avec les choix de session (demande mêlée refusée ; bundler lu de même, `allow_binary: "true"` refusé et forme
+invalide en code 4) et le prix (`binary: {}` refusé, alors qu'`allow_binary` est déprécié chez Hermeto 0.64.0).

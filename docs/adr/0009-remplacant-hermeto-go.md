@@ -657,5 +657,6 @@ téléchargement. bundler lit `allow_binary` de même : `allow_binary: "true"`, 
 refusé ; la façade admet les trois `:all:` (même filtre que `allow_binary: true` chez Hermeto, PH7) ou `allow_binary`, que
 Hermeto 0.64.0 déclare déprécié. Rejeu 37 (`55c64d32`, code 0) : prédictions tenues ; le témoin MT-403 bundler y a joué à
 vide, et un contrôle de 20 passages par binaire montre ce mode avec le binaire d'avant la décision aussi
-([verdicts-pip-binaire.md](../../poc/benchmarks/remplacant-go/verdicts-pip-binaire.md), « Rejeu 37 »). En attente de
-validation. Statut inchangé : **Proposé**.
+([verdicts-pip-binaire.md](../../poc/benchmarks/remplacant-go/verdicts-pip-binaire.md), « Rejeu 37 »). Réalisation
+validée par le propriétaire (« Je valide », relevé 2026-12-11T11:53:43Z), choix de session et prix compris. Statut
+inchangé : **Proposé**.

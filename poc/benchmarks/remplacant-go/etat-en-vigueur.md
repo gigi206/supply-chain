@@ -413,4 +413,5 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
     MT-403 bundler y a joué à vide (403 en dernier) ; contrôle de 20 passages par binaire : ce mode existe aussi avec le
     binaire d'avant la décision (1 et 3 fois sur 20), la garde joue aux autres passages ; PH7 : chez Hermeto, le filtre des
     trois `:all:` retient les 330 roues, comme `allow_binary: true` ;
-  - choix de session, en attente de validation : demande mêlée refusée, bundler lu de même.
+  - réalisation validée par le propriétaire (« Je valide », relevé 2026-12-11T11:53:43Z), choix de session (demande mêlée
+    refusée ; bundler lu de même, avec ses deux changements neufs) et prix (`binary: {}` refusé) compris.

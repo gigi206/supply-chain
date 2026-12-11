@@ -1023,3 +1023,8 @@ Si MB3 ou MB4 tombe pour le seul binaire neuf, l'ordre vient de l'outil, et il f
 PH7 (ajouté à `banc/pip_filtre_hermeto.py`, banc lancé seul sur les 330 roues) : le filtre de Hermeto
 `PipBinaryFilters(arch=":all:", os=":all:", py_impl=":all:")`, celui que la façade admet, retient les 330 roues, avec la
 politique `PREFER_BINARY` pour les 26 projets, comme PH1 (`with_allow_binary_behavior()`).
+
+## Validation de la décision « Refuser » (relevé `date -u` juste après la réponse : 2026-12-11T11:53:43Z)
+
+- **« Je valide »** : réalisation validée, choix de session et prix compris (verdicts : [verdicts-pip-binaire.md](verdicts-pip-binaire.md),
+  « Rejeu 37 »).
