@@ -401,3 +401,57 @@ Dans les cas refusés, la sortie garde l'archive git de `launch` (1 fichier) : c
 - La section `pieces-e` porte en plus la ligne « yarn 1: ., yarn 1.22.22 by corepack, 53 archives for yarn ».
 - `yarn1-closure` : comme le banc seul, YC5 compris (« sha1 digest mismatch »).
 - Binaire : celui que le rejeu construit de HEAD.
+
+## Rejeu 39 (`banc/rejeu_final.sh` sur `1f3ef374`, 2026-12-11T18:35:30Z → 19:47:09Z, code 0)
+
+Journal : [resultats/rejeu-final-39.log](resultats/rejeu-final-39.log) (`$HOME` remplacé par `~`). Binaire
+`471f783583d4a145…`, celui des contrôles seuls. Le commit `7d8cf0cf` (paragraphe du README) est venu après le lancement : il ne
+touche ni l'outil ni les bancs.
+
+### Verdicts des prédictions (`07945095`, complétées par `1f3ef374`)
+
+| Ligne | Prédiction | Mesuré | Verdict |
+|---|---|---|---|
+| Tests | `go test ./...` vert | « paquets ok 19 » | **tenue** |
+| Fermetures | trois scénarios yarn 1 égaux à l'oracle ; bilan inchangé | `yarn_classic_e2e` 54 fichiers des deux côtés (69 arêtes, 0 refus) ; les deux autres à 0 fichier ; bilan 43 sur 43, 0 écart ; totaux 251 et 13980 cas à 0 écart | **tenue** |
+| Pièce E, yarn 1 | « 51 paquets » et « Integrity check failed » ; ligne « by corepack » en plus | les trois lignes, comme le banc seul | **tenue** |
+| chemins_file, file_racine, local_racine | 4, 8 et 2 OK | 4, 8 et 2 OK | **tenue** |
+| Libellé de gem, X5 `redirige` et `sans-repli` | « for the invocation of action_text-trix-2.1.19.gem, … and N more » | identique (refus d'actionpack) | **tenue** |
+| Libellé de gem, MT-faux bundler | « for action_text-trix-2.1.19.gem » (première invocation à une gem) | identique (1 refus de ce libellé, les 82 autres « not run with the proxy credentials, after the failure of … ») | **tenue** |
+| Libellé de gem, MT-sans bundler | « for action_text-trix-2.1.19.gem » (première invocation à une gem) | « for the invocation of action_text-trix-2.1.19.gem, actioncable-8.1.3.gem, … and 78 more », sur les 83 refus | **non tenue**, erreur de la prédiction : MT-sans ne donne **pas** d'identifiants, et la première invocation à une gem seule ne vaut que sous identifiants (`gem.go`:21 et 171-188, `gemGroups(items, creds)`). Les 83 gems partent en une invocation, comme au rejeu 38 |
+| yarn1_closure | YC1 à YC8 comme le banc seul, YC5 en sha1 ; 0 `/tmp/.yarn*`, 0 `.tmp-yarn1` | identique au banc seul, ligne pour ligne (19:15:45Z → 19:15:59Z) | **tenue** |
+| Durée | entre 60 et 85 min | 71 min 39 s (rejeu 38 : 71 min 57 s) | **tenue** |
+| Code de fin | comme au rejeu 38 | 0 | **tenue** |
+
+### Ligne changée sans prédiction : MT-403 bundler
+
+- Rejeu 38 : « refus qui nomment actionpack : 1 ». Rejeu 39 : **79**.
+- Cause, lue au journal du témoin : chaque refus de l'invocation porte maintenant le libellé « for the invocation of
+  actioncable-8.1.3.gem, actionmailbox-8.1.3.gem, actionmailer-8.1.3.gem, actionpack-8.1.3.gem, actiontext-8.1.3.gem and 77
+  more ». La mesure du banc compte les lignes du journal qui citent `actionpack-8.1.3.gem` (`grep -c`, `mandataires_temoins.sh`
+  l. 141) : elle compte donc toutes les gems de l'invocation, et **ne distingue plus** la gem du 403.
+- Le fond est inchangé : 11 réponses 200 et 1 403, 0 demande après le 403, 4 gems écrites, code 5.
+- La prédiction aurait dû le voir : le libellé change pour toute invocation de plus d'une gem qui échoue. **Reste nommé** :
+  mesure du banc à revoir (par exemple compter « refused pkg:gem/actionpack@ »), ce qui demande le rejeu de ce banc seul.
+
+### Écarts face au rejeu 38, hors yarn 1 et libellé de gem
+
+Chaque ligne différente du journal (dates, durées, heures et dossiers temporaires retirés) a été relue :
+
+- **ordre d'arrivée, déjà nommé** : PW4b nomme une autre roue ; MT-403 du client (porteur pip de 15 sdists) : 22 réponses
+  200, 6 demandes « juste » après le 403, 7 refus « after … 403 », 7 sdists écrits, contre 25, 7, 4 et 10 au banc seul `38b`
+  (7 + 7 = 14, les 14 autres sdists, comme 4 + 10) ;
+- **comptes du vrai pnpm sous mandataire** : MT-faux pnpm 3 réponses 401 (2 ou 3 déjà vus) ; MT-403 pnpm 368 réponses 200
+  et 2 demandes après le 403 (482/1, 80/0, 308/0, 105/4 et 222/3 avant) ; `pnpm-altere` 510 réponses 200 (501 à 517) ;
+  texte tronqué des refus de pnpm et de yarn ;
+- **aléas connus de l'oracle** : « 2 sorties distinctes sur 4 passages » sur le seul cas `meme-contenu`, contre `doublon-url`
+  et `meme-contenu` au rejeu 38 (déjà vu aux rejeux 30 à 38) ;
+- **valeurs propres à chaque rejeu** : commits des sources générées, nom de dossier temporaire de Hermeto ;
+- `connexions par port` : 52 connexions 443 (46 à 73 aux rejeux 30 à 38).
+
+### Ce que le rejeu 39 établit
+
+- yarn 1 passe par le vrai yarn 1.22.22 de corepack dans tout le rejeu, sans écart face à l'oracle sur le corpus, avec les
+  blocages et les contrôles après yarn montrés par leurs témoins (YC3 à YC8).
+- Aucune autre partie de l'outil ne change de résultat ; seul le libellé de gem change, comme voulu, avec une mesure du banc
+  MT-403 bundler devenue aveugle (reste nommé ci-dessus).
