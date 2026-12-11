@@ -387,8 +387,8 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
     Hermeto la refuse ; `allow_binary: "true"` ne donne aucune roue, alors que Hermeto les prend toutes ;
   - **SBOM** : `bom.json` ne porte pas `hermeto:pip:package:binary`. mobster `4e1b13c` ne la lit pas : c'est une conséquence
     de la décision d'identité de la 06 (seule `hermeto:found_by` imite Hermeto), nommée sans décision nouvelle ;
-  - comptes de la garde : PW10 a refusé 3 roues après l'échec (la variation nommée était « 2 ou 1 ») ; en PW4b, la roue
-    nommée change selon la tâche qui prend la garde la première ;
+  - comptes de la garde : PW10 a refusé 3 roues après l'échec (la variation nommée était « 2 ou 1 »), puis 4 au rejeu 38
+    (ordre d'arrivée, `pip.go` inchangé) ; en PW4b, la roue nommée change selon la tâche qui prend la garde la première ;
   - filtres et formes d'entrée : à décider par le propriétaire ; toute correction change l'outil et demande un rejeu complet.
 - **Additif du 2026-12-11 : la façade refuse ce qu'elle n'applique pas** (décision « Refuser (Reco.) », relevé
   2026-12-11T09:59:55Z ; outil `7c01e4ee` ; rejeu 37 sur `55c64d32`, code 0 ; [verdicts-pip-binaire.md](verdicts-pip-binaire.md),
@@ -455,8 +455,13 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
     relue. Une redirection relative fait planter `gem` (échec fermé, sans porte) ;
   - 403 de politique sur une spec `quick/` en cours de groupe : `gem` continue, 156 demandes avec identifiants justes après le
     403 (MT-403q ; prix validé avec la garde) ; un 403 sur `gems/` arrête `gem` (0 demande après) ;
-  - environ 10 s de lecture d'index par invocation (propshaft : 47 à 48 s contre quelques secondes) ; rejeu complet 10 min
-    23 s plus long ;
+  - environ 10 s de lecture d'index par invocation : propshaft en 47 à 48 s par `diff_fermetures`, contre 0,0 s avant, servi
+    par le cache (`resultats/fermetures-35.txt`:57), que `gem` ne lit pas ; sans cache, non mesuré avant ;
+  - rejeu complet de 71 min 57 s, 10 min 23 s de plus que le rejeu 37 : mesuré, cause non attribuée (les rejeux 30 à 37 ont
+    duré de 40 min 49 s à 61 min 34 s, avec des hausses allant jusqu'à 11 min 19 s d'un rejeu à l'autre) ;
+  - **deux gardes indépendantes** : celle de `gem` (`credFailed`, `gem.go`) et celle du client (`denied`, `network.go`) ne se
+    voient pas ; un 403 du client sur un autre type de la même demande ne retient pas les invocations de `gem`, et un échec de
+    `gem` ne pose pas `denied`. Même chose pour la garde de pip. Non mesuré dans une demande mêlée ;
   - `closure.json` garde l'adresse du verrou (`downloads/<fichier>`) alors que `gem` demande `gems/<fichier>` (même fichier
     chez rubygems.org et le Nexus, sha256 égaux à l'oracle) ;
   - le login paraît dans les messages de `gem` sur un 401 ; closure le remplace dans ses refus ;

@@ -47,7 +47,8 @@ Chaque ligne différente du journal (dates, durées et heures retirées) a été
   temporaire de Hermeto, temps de yarn et de pnpm ;
 - `connexions par port` : 50 connexions 443 (46 à 73 aux rejeux 30 à 37).
 
-Aucun de ces écarts ne touche une ligne de bundler, et aucun ne vient d'un fichier modifié par le chapitre.
+Aucun de ces écarts ne touche une ligne de bundler. `pip.go` est inchangé ; `fetch.go` et `closure.go` ne changent que des
+branches gem (diff `55c64d32..caa73a08` relu).
 
 ### Libellés nommés, non corrigés
 
@@ -55,7 +56,10 @@ Aucun de ces écarts ne touche une ligne de bundler, et aucun ne vient d'un fich
   <première gem de l'invocation> … » (`gem.go`:438, `its[0].File`). En X5 `redirige` et `sans-repli`, le refus d'actionpack
   cite donc `action_text-trix-2.1.19.gem`. La gem refusée est bien nommée en tête ; le second nom désigne l'invocation, pas
   la gem fautive. Corriger le texte changerait l'outil, donc un rejeu complet : laissé au propriétaire.
-- **Durée** : 10 min 23 s de plus pour 4 min prédites (voir le tableau).
+- **Durée** : 10 min 23 s de plus pour 4 min prédites (voir le tableau). Durées des rejeux archivés (`début` et `fin` des
+  journaux) : 30 : 40 min 49 s ; 31 : 41 min 22 s ; 32 : 52 min 41 s ; 33 : 51 min 46 s ; 34 : 61 min 2 s ; 35 : 51 min 3 s ;
+  36 : 59 min 19 s ; 37 : 61 min 34 s ; 38 : 71 min 57 s. La hausse du rejeu 38 est du même ordre que celles des chapitres
+  précédents (+11 min 19 s au rejeu 32, +9 min 16 s au rejeu 34, +8 min 16 s au rejeu 36) ; sa part due à `gem` n'est pas mesurée.
 
 ## Témoin MT-403 du client
 
