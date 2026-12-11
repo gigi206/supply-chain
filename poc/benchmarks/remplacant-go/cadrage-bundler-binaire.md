@@ -414,3 +414,32 @@ fichiers écrits **et dans leurs noms**. Peu d'invocations : chacune coûte envi
   identifiants.
 - **G4-403, invocation groupée** (`--exige-auth` et `--interdit gems/actionpack-8.1.3.gem`) : `gem` s'arrête à ce 403, code
   non nul, **aucune** demande après lui. Confiance moyenne (la `FetchError` n'est pas rattrapée).
+
+## Mesures de la phase 4 (2026-12-11T13:46:40Z à 13:47:57Z, `banc/gem_temoins.sh` sur `4b95469a`, journal `resultats/gem-temoins-1.txt`)
+
+Hors réseau, sur `captures-gem` (manifeste contrôlé). Le dossier de banc a été effacé après lecture.
+
+| Mesure | Prédiction | Mesuré | Verdict |
+|---|---|---|---|
+| G4-T, une gem hors réseau | 9 s ou plus | 9,24 s, code 0, sha256 juste. 3 demandes (index, spec, gem) | **tenue** : le temps vient de la lecture de l'index, pas du réseau |
+| G4-G, 83 gems en une invocation | code 0, 83 sha256 justes, 1 index, moins de 60 s | code 0, **83 sur 83**, 1 index, 83 specs, 83 gems, **10,27 s** | **tenue** |
+| G4-U, identifiants dans l'URL | tout « juste », code 0, canaris absents | 3 demandes « juste », code 0, aucun canari dans les noms ni les contenus écrits | **tenue** |
+| G4-C, identifiants dans `:sources:` (gemrc 0600) | tout « juste », code 0 | 3 demandes « juste », code 0, aucun canari écrit ; rien dans la ligne de commande | **tenue** |
+| G4-F, mot de passe faux | 401 à l'index, aucune autre demande, canaris absents de la sortie | code 2 en 0,12 s ; **3** demandes 401 « fausse » (`specs`, `latest_specs`, `prerelease_specs` : les replis de BG-4). La sortie montre `https://canari-login-7f3a:REDACTED@…` : **le login paraît**, le mot de passe est masqué | prédiction **fausse** sur deux points : 3 demandes au lieu d'une ; login affiché |
+| G4-R1, redirection relative (`Location: /hors-prefixe/…`, même port) | suivie, « sans », code 0 | **non suivie** : `NoMethodError` dans `https?` (`remote_fetcher.rb`:323, appelé à 230), le `Location` relatif n'ayant pas de schéma. Code 1, aucun fichier, aucune demande après le 302 | prédiction **fausse** ; l'échec est fermé |
+| G4-R2, redirection absolue vers le port 18444 | suivie, « sans » | suivie ; la demande d'arrivée est notée **« sans »** ; code 0, sha256 juste | **tenue** : `gem` ne renvoie pas les identifiants après une redirection |
+| G4-403, groupe avec un 403 de politique | arrêt au 403, aucune demande après | 403 en 11e et dernière demande ; **0 demande après** ; code 1 ; les 4 gems placées avant actionpack (5e argument) sont écrites, sha256 justes | **tenue** |
+
+### Lecture
+
+- **Le temps se règle en groupant** : une invocation lit l'index une fois (9 à 10 s), puis chaque gem ne coûte que deux petites
+  demandes. 83 gems en 10,27 s, contre 864 s pour 86 gems à une invocation par gem.
+- **La garde après 401 ou 403 tient en groupe** : `gem` s'arrête à la première erreur de téléchargement. Pour un mot de passe
+  faux, il envoie 3 demandes d'index avant de s'arrêter, contre une pour le client de closure.
+- **Identifiants** :
+  - ils peuvent passer par un `--config-file` 0600, hors de la ligne de commande (G4-C) ;
+  - ils ne suivent pas une redirection (G4-R2), à l'inverse de go, pnpm, npm et pip ;
+  - le login paraît dans les messages d'erreur, le mot de passe non (G4-F) ;
+  - mot de passe à caractères échappés : N.
+- **Redirection relative** : `gem` 3.6.7 plante sur un `Location` sans schéma (G4-R1). L'échec est fermé, mais c'est un défaut
+  de rubygems. Le Nexus de banc ne redirige pas les gems (phase 3 : 0 redirection).
