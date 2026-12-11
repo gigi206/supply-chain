@@ -1,0 +1,16 @@
+# u24-be1.sh reseau, 2026-12-11T19:09:11Z, 6a5e969d, script 4d47bfb3e7e275a1, outils c67bc11dbe376443
+  en cache : 10 paquets de la liste
+## plafond : 122 fichiers, 91857784 octets (au plus 130 et 100000000)
+## requêtes
+## R1
+OK   R1 requêtes en 200 : 122
+OK   R1 .deb conformes à la liste (taille et sha256) : 122
+OK   R1 hôtes vus (noms, pas connexions prouvées) : snapshot.ubuntu.com
+  erreurs de curl : 0 ligne(s)
+  octets reçus : 91857784
+bilan : paquets complets
+## traces (N1)
+OK   N1 fichiers écrits sous 16/, hors de 16/u24-be1 et du journal brut : 0
+dépôt, nouveaux chemins : aucun
+## bilan : 4 cas, 0 écart(s) ; début 2026-12-11T19:09:11Z, fin 2026-12-11T19:10:10Z
+# fin 2026-12-11T19:10:10Z, code 0
