@@ -1,0 +1,8 @@
+début 2026-12-11T18:17:36Z ; corepack.js présent
+archive git de fecha : 409600 octets, sha256 972f0bd69f1d9b25
+Y18 : sonde code 0 (1.22.22) ; install code 0 ; fichiers du miroir 54 ; archive git inchangée ; yarn.lock inchangé
+   exécutions :  1 node; ; 
+Y18T : sonde code 0 (1.22.22) ; install code 1 ; fichiers du miroir 54 ; archive git inchangée ; yarn.lock inchangé
+   exécutions :  1 git; 1 node; ; error Couldn't find the binary git
+/tmp/.yarn* plus récents que le début : 0
+fin 2026-12-11T18:17:40Z

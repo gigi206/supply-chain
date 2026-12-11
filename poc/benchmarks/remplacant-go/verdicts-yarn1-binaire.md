@@ -297,3 +297,12 @@ Y18 reproduit la conception et son additif ([cadrage-yarn1-binaire.md](cadrage-y
 | Y18 | code 0 ; 54 fichiers dans le miroir ; archive git inchangée à l'octet ; `yarn.lock` inchangé ; une seule exécution, node |
 | Y18t (archive git sous un mauvais nom) | sonde comme Y18 ; `install` en échec, car yarn veut cloner et git manque au `PATH` ; tentative d'exécution de git en échec, sans réseau vers git |
 | `/tmp/.yarn*` | 0 |
+
+## Y18 (2026-12-11T18:17:36Z à 18:17:40Z, `banc/yarn1_repetition.sh` sur `13641a36`, journal `resultats/yarn1-repetition-1.txt`)
+
+| Mesure | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| Y18 sonde | code 0, `1.22.22` | identique | conforme |
+| Y18 | code 0, 54 fichiers, archive git et verrou inchangés, node seul | identique ; une seule exécution, node | conforme : la conception tient de bout en bout |
+| Y18t | échec, git manque | code 1, « Couldn't find the binary git » ; une tentative d'exécution de git en échec ; 54 fichiers (53 téléchargés plus l'archive mal nommée) | conforme : échec fermé, et le contrôle du miroir refuserait aussi l'entrée git absente sous son nom |
+| `/tmp/.yarn*` | 0 | 0 | conforme |
