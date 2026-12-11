@@ -916,3 +916,82 @@ Le modèle d'entrée de Hermeto est exécuté par son interpréteur sur `allow_b
 Prédiction (mode souple de pydantic 2) : vrai pour `true`, `1`, `1.0`, `"true"`, `"True"`, `"TRUE"`, `"1"`, `"yes"`, `"on"`,
 `"t"`, `"y"` ; faux pour `false`, `0`, `0.0`, `"false"`, `"0"`, `"no"`, `"off"`, `"f"`, `"n"` ; refusé pour `2`, `null`, `""`,
 `"x"`. `" true"` (espace en tête) : N, sans prédiction.
+
+**Mesure PH6** (relevé 2026-12-11T10:00Z, `banc/pip_filtre_hermeto.py`) : vrai `True, 1, 1.0, 'true', 'True', 'TRUE', '1',
+'yes', 'on', 't', 'y'` ; faux `False, 0, 0.0, 'false', '0', 'no', 'off', 'f', 'n'` ; refusé `2, None, '', 'x', ' true'`.
+**Tenue** ; `" true"` est refusé (pas de rognage).
+
+### Conception (relevé `date -u` : 2026-12-11T10:01:05Z)
+
+Seul `internal/hermeto/input.go` change (la façade). `closure fetch`, son option `--wheels` et le cœur ne changent pas.
+
+1. **`allow_binary`** (pip) : lu comme pydantic, d'après PH6. Booléen JSON ; nombre entier 1 ou 0 (`1.0` compris, par
+   `Number.Integer`) ; chaîne dont la forme en minuscules est `true`, `1`, `yes`, `on`, `t`, `y` (vrai) ou `false`, `0`, `no`,
+   `off`, `f`, `n` (faux), sans rognage. Toute autre valeur, `null` compris : **code 4**. Les casses autres que celles
+   mesurées (`"Yes"`, `"OFF"`) suivent la mise en minuscules : PH6b ci-dessous les mesure.
+2. **`binary`** (pip), absent ou `null` : sans effet, la demande de roues vient d'`allow_binary`. Présent et non nul :
+   - ce doit être un objet, sinon code 4 ;
+   - clés admises : `packages`, `arch`, `os`, `py_version`, `py_impl`, `abi` et `platform` ; toute autre clé : code 4 ;
+   - `packages`, `arch`, `os`, `py_impl` et `abi`, quand ils sont présents : une chaîne qui garde au moins un élément non vide
+     après découpe aux virgules et rognage, sinon code 4 ;
+   - **ordre** : toute la forme de l'objet est contrôlée d'abord (code 4), puis seulement le contenu du filtre (code 8) ;
+     `{"x": 1, "arch": "x86_64"}` donne donc code 4 ;
+   - **appliqué** (toutes les roues du verrou) seulement si : `arch`, `os` et `py_impl` sont présents et valent `:all:` ;
+     `abi` et `packages` sont absents ou valent `:all:` ; `py_version` et `platform` sont absents ou nuls. « Vaut `:all:` » :
+     chaque élément non vide après découpe aux virgules et rognage est exactement `:all:` (`" :all: "` et `":all:,:all:"`
+     admis). Une liste qui mêle `:all:` et autre chose (`"x86_64,:all:"`, `":all:,!cffi"`) n'est pas mesurée chez
+     Hermeto : code 8 ;
+   - sinon : **code 8**, « pip: binary filters other than :all: are not supported by closure: write allow_binary: true, or
+     binary with arch, os and py_impl at :all: (every wheel of the lockfile, within the closure.wheels target when one is
+     set) ». Le message dit quoi écrire, puisque l'avertissement de Hermeto oriente vers `binary: {}` ;
+   - `binary` présent et non nul l'emporte sur `allow_binary` (comme Hermeto) : `allow_binary: true` avec `binary: {}` donne
+     code 8. `allow_binary` reste validé (point 1) même quand `binary` l'emporte.
+   - Écart de code assumé : un `py_version` ou un `platform` de type invalide, un nom invalide après `!`, ou un paquet à la
+     fois inclus et exclu donnent code 8 chez closure, code 4 chez Hermeto. Les deux refusent.
+3. **Demande mêlée** : le drapeau des roues vaut pour toute la demande (`Request.Wheels`). Si des paquets pip d'une même
+   demande ne demandent pas tous la même chose après lecture (roues pour l'un, pas pour l'autre ; `allow_binary: true` et un
+   `binary` aux trois `:all:` demandent la même chose), **code 8**, « pip: wheels requested for
+   some pip packages only; closure fetches the wheels for the whole request ». Sinon la façade écrirait, pour le paquet sans
+   roues, des roues que Hermeto ne prendrait pas.
+4. **bundler** : toute demande binaire reste refusée (code 8), mais `allow_binary` y est lu comme pour pip (point 1). Sans
+   cela, `allow_binary: "true"` ou `1` serait ignoré sans rien dire, comme PW21 avant, alors que Hermeto prendrait les gemmes
+   binaires. Une valeur hors de PH6 : code 4.
+   **Choix de session**, au-delà de la question posée : la demande mêlée (point 3) et bundler (point 4), à confirmer à la
+   validation.
+5. **Tests unitaires** (`internal/hermeto/hermeto_test.go`), écrits et commités avant le code : chaque ligne de PH6, les
+   formes de `binary` (admises, code 8, code 4, ordre des contrôles), la préséance de `binary`, la demande mêlée (refusée, et
+   admise pour `allow_binary: true` avec les trois `:all:`), bundler (`"true"` : code 8 ; `"x"` : code 4), et le témoin rpm
+   inchangé.
+
+### Prédictions
+
+PH6b (mesure du modèle de Hermeto, comme PH6) : `"Yes"`, `"ON"`, `"T"` vrais ; `"No"`, `"OFF"`, `"F"` faux.
+
+Témoins de la façade dans `pip_temoins.py` (rejeu 37) :
+
+| N° | Entrée | Avant (rejeu 36, passage façade) | Prédiction |
+|---|---|---|---|
+| PW16 | `allow_binary: true` | 356 fichiers | inchangé : 356 fichiers, égal à PW3 |
+| PW17 | `binary: {}` | 330 roues | **code 8**, rien téléchargé : journal du mandataire vide, pas de `closure.json` |
+| PW18 | `binary: {"packages": "rfc8785"}` | 330 roues | **code 8**, journal vide |
+| PW19 | sans option | 26 sdists | inchangé |
+| PW20 | `binary: {"x": 1}` | 1 roue, 1 sdist | **code 4**, journal vide |
+| PW21 | `allow_binary: "true"` | 0 roue | **code 0, 1 roue et 1 sdist** |
+| PW22 | roue altérée | code 5 | inchangé |
+| PW23 | `binary: {"arch": ":all:", "os": ":all:", "py_impl": ":all:"}` (petite) | — | code 0, 1 roue et 1 sdist |
+| PW24 | `allow_binary: true` et `binary: {}` (petite) | — | code 8, journal vide |
+| PW25 | deux paquets pip (`a` avec `allow_binary: true`, `b` sans), rfc8785 chacun | — | code 8, journal vide |
+| PW26 | `allow_binary: "x"` (petite) | — | code 4, journal vide |
+
+Pour PW16 à PW26 : aucun canari, aucun `netrc` sous la sortie (comme avant).
+
+Rejeu 37 (`rejeu_final.sh` complet, binaire neuf), par rapport aux références :
+
+- PW0 à PW15 : égaux à `resultats/pip-temoins-36b.txt`, heures et durées neutralisées, sauf PW4b et PW10, qui dépendent de
+  la tâche qui prend la garde la première. Pour ces deux lignes, invariants : PW4b, 329 refus de la garde qui nomment une
+  seule roue, et une seule demande de roue (401) ; PW10, roues écrites et refus font 330, avec au moins un refus, et les 26
+  sdists écrits ;
+- PW16, PW19 et PW22 : égaux à `resultats/pip-temoins-facade.txt` ; PH1 à PH5 aussi ; PH6 comme mesuré ci-dessus ;
+- le reste du rejeu : égal au rejeu 36 par la même comparaison neutralisée qu'entre les rejeux 35 et 36 ; les comptes déjà
+  nommés comme liés à l'ordre d'arrivée (MT-403, MT-sans, X5 pnpm-altere) ne sont pas prédits ;
+- les témoins de la façade sans roues (`konflux_*`, `mandataires_temoins.sh`) ne changent pas.
