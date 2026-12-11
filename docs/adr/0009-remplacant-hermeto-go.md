@@ -701,8 +701,9 @@ et range le miroir sous `deps/yarn-classic` ; il ne recalcule aucun digest aprè
 les entrées de registre et d'URL dans un miroir créé d'avance. closure clone les dépendances git et pose `git archive` du commit
 dans ce miroir : yarn ne lance pas git. Avant yarn, tout refus arrête le paquet, dont un dossier ancêtre à `workspaces`. Après
 yarn, chaque fichier du miroir est recontrôlé contre le verrou (tout ou rien), puis écrit dans la forme actuelle. Rejeu 39 :
-trois scénarios yarn 1 égaux à l'oracle, témoins du contrôle après yarn conformes. Prix nommés : **recul** sur les
-redirections (yarn les suit hors de la liste relue ; closure garde le fichier au bon digest) ; tout ou rien par paquet ; node,
+trois scénarios yarn 1 égaux à l'oracle, témoins du contrôle après yarn conformes. Prix nommés : **recul possible**
+sur les redirections (yarn les suit sans la porte de closure ; seule une redirection vers un hôte de la liste relue est
+mesurée) ; tout ou rien par paquet ; node,
 corepack et réseau exigés, `--cache` non lu ; sortie sous un monorepo à `workspaces` refusée ; dépendance git à `prepare`
 réduite au dépôt brut ; l'image de prefetch doit porter un node qui fournit corepack (Node 24 au plus, sinon corepack
 désigné par `CLOSURE_COREPACK`) et yarn 1.22.22 (Q7, ouverte). Correction jointe : le refus d'une invocation de `gem` nomme

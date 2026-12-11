@@ -507,9 +507,11 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
     `closure.json`, mêmes SBOM et même pièce E qu'avant ;
   - correction jointe : le refus d'une invocation de `gem` nomme ses gems (les cinq premières, puis leur nombre), et non plus
     la seule première (« Laisser nommé », bundler).
-- **Recul** : yarn suit les redirections (Y12 : `github.com` vers `codeload.github.com` pour l'URL camelcase) sans passer par
-  la liste relue ; le client de closure refusait toute redirection hors de cette liste. closure garde le fichier s'il a le bon
-  digest. Même nature que G4-R2 pour bundler.
+- **Recul possible, non mesuré** : yarn suit les redirections sans la porte de closure. Y12 le montre pour l'URL camelcase
+  (`github.com` vers `codeload.github.com`), mais `codeload.github.com` est **dans** la liste relue (`network.go`:23) : aucune
+  redirection hors de la liste n'a été mesurée pour yarn 1. Le client de closure les refusait (`network.go`:148) ; seule
+  l'adresse du verrou passe maintenant `f.Net.Check`, avant yarn. Si yarn en suivait une, closure garderait le fichier au bon
+  digest. Même nature que G4-R2 pour bundler, qui lui est mesuré (X5 `redirige-absolue`).
 - **Prix** :
   - tout ou rien par paquet : une entrée refusée fait refuser tout le paquet yarn 1 (avant, seule l'entrée l'était), comme
     npm, pnpm et yarn 2+ ;
@@ -526,7 +528,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   fichier git orphelin laissé par `launch` quand le paquet est refusé ; dossier vide laissé par corepack dans `COREPACK_HOME`
   en échec ; même paquet `Flat` et `Yarn1` à la même adresse (N) ; dépendance git à `prepare` reclonée par yarn à la
   construction (N) ; yarn 2+ face à un `package.json` parent (N) ; boucle de `yarn_hotes.py` ; aucun mandataire pour yarn 1,
-  comme Hermeto.
+  comme Hermeto ; `SSL_CERT_FILE` (racines seules ou ajout, non mesuré pour yarn 1).
 - **Choix de session, à valider avec le chapitre** : yarn 1.22.22 exactement, par `corepack yarn@1.22.22` explicite ; les
   quatre `COREPACK_*` forcés ; `YARN_CACHE_FOLDER` en plus de `--cache-folder` ; `YARN_IGNORE_SCRIPTS` en plus du drapeau ; un
   seul lancement ; `COREPACK_HOME` de l'appelant ou son défaut ; `PATH` sans git ; complément relu de l'URL camelcase donné
