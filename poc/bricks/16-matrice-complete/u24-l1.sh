@@ -19,6 +19,10 @@
 # étape (16/u24-l1/racine-<étape>.XXXXXX), effacée à toute sortie, pour que les reprises locales partent d'un état propre ;
 # montage lié en lecture seule essayé seul avant (code 0, écriture refusée) ; A5 exige 12 et 26 classes relues ; contrôle des
 # paquets Essential: yes dans la racine et le chroot (L3 et L4) ; listes écrites même si universe est en écart (question).
+# Passage 1 d'amorce (2026-12-11T17:18:34Z, resultats/u24-l1-amorce-passage1.log) : échec du miroir, pas de l'amorce. Le
+# fichier docker-gzip-indexes de l'image (Acquire::GzipIndexes, CompressionTypes::Order gz) ne fait demander que Packages.gz,
+# absent du cache. Correction : ce fichier est retiré de la racine extraite d'amorce seulement, avant apt-get update ; il ne
+# règle que le format des index, pas la résolution. La racine de local le garde (local ne lance pas apt-get update).
 # Usage (racine du dépôt) : ACCORD="Autoriser A (Reco.)" bash poc/bricks/16-matrice-complete/u24-l1.sh amorce|reseau|local
 set -uo pipefail
 export LC_ALL=C
@@ -157,6 +161,8 @@ etape_amorce() {
   echo "## racine et miroir"
   mkdir -p "$W"
   extraire || return
+  ns find "$RAC/etc/apt/apt.conf.d" -maxdepth 1 -name docker-gzip-indexes -delete
+  echo "docker-gzip-indexes retiré de la racine d'amorce : $(test -e "$RAC/etc/apt/apt.conf.d/docker-gzip-indexes" && echo NON || echo oui)"
   [ ! -e "$W/miroir" ] || find "$W/miroir" -delete
   mkdir -p "$W/miroir/vide"
   printf '%s\n' "${SOURCES[@]}" > "$W/miroir/l1.list"

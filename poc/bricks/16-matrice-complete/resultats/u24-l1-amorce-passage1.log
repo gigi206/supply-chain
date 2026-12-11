@@ -1,0 +1,87 @@
+# u24-l1.sh amorce, 2026-12-11T17:18:34Z, e119f62e, script 3a194c417a25ac87
+## A1 entrées
+OK   A1 couche : sha256 égal à son nom : 245c91b0e5fdf53496508e0512203aedfb2d8e88a84e17c78745832cfec9fa71
+OK   A1 couche égale à celle de I3 (u24-i-lecture.log) : 245c91b0e5fdf53496508e0512203aedfb2d8e88a84e17c78745832cfec9fa71
+OK   A1 noble : InRelease égal au relevé : cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+OK   A1 noble-security : InRelease égal à la reprise du relevé : b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+OK   A1 noble/main/Packages (InRelease) : 8f6f71ae839c8cba390a7643fcbbdacddb0bc7d12c1583a2dd80a1f8443a30e5 7165069
+OK   A1 noble/main/Packages.xz (InRelease) : 2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451 1401160
+OK   A1 noble/universe/Packages (InRelease) : 687ffc969e7700137677b9cfe2f614ee2d638052a91a7c9bf31f3f6a3040a99a 73379142
+OK   A1 noble/universe/Packages.xz (InRelease) : ba9057fa1b91438cc8a1d26808d00c85389fe101d0c1496254df97236405599a 15037908
+OK   A1 noble-security/main/Packages (InRelease) : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa 7102603
+OK   A1 noble-security/main/Packages.xz (InRelease) : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df 1309464
+OK   A1 noble-security/universe/Packages (InRelease) : e9187094f347813b1304ddd3bbd630c65e6964cfefff79e59d0fc7b18e88e0f4 7979101
+OK   A1 noble-security/universe/Packages.xz (InRelease) : dbce468985047305c2ea921eff0ded7a1caa2e8d5b50375ab8e26c70e0fb827a 1288884
+## racine et miroir
+racine extraite : racine-amorce.UCcdGT, 3443 entrées ; listes d'apt de l'image : 0 fichier(s)
+miroir : 19 fichiers ; droits : 644
+## A2 et A2b : apt-get update (configuration de l'image, sources écartées)
+OK   A3 update : interfaces de l'espace : lo
+OK   A3 update : lignes Get, Hit, Ign ou Err en http(s) : 0
+  | Get:1 file:/miroir noble InRelease [256 kB]
+  | Get:1 file:/miroir noble InRelease [256 kB]
+  | Get:2 file:/miroir noble-security InRelease [126 kB]
+  | Get:2 file:/miroir noble-security InRelease [126 kB]
+  | Get:3 file:/miroir noble/main amd64 Packages [1808 kB]
+  | Ign:3 file:/miroir noble/main amd64 Packages
+  | Get:4 file:/miroir noble/universe amd64 Packages [19.3 MB]
+  | Ign:4 file:/miroir noble/universe amd64 Packages
+  | Get:3 file:/miroir noble/main amd64 Packages [1808 kB]
+  | Err:3 file:/miroir noble/main amd64 Packages
+  | Get:4 file:/miroir noble/universe amd64 Packages [19.3 MB]
+  | Err:4 file:/miroir noble/universe amd64 Packages
+  | Get:5 file:/miroir noble-security/main amd64 Packages [1612 kB]
+  | Ign:5 file:/miroir noble-security/main amd64 Packages
+  | Get:6 file:/miroir noble-security/universe amd64 Packages [1634 kB]
+  | Ign:6 file:/miroir noble-security/universe amd64 Packages
+  | Get:5 file:/miroir noble-security/main amd64 Packages [1612 kB]
+  | Err:5 file:/miroir noble-security/main amd64 Packages
+  | Get:6 file:/miroir noble-security/universe amd64 Packages [1634 kB]
+  | Err:6 file:/miroir noble-security/universe amd64 Packages
+  | W: Download is performed unsandboxed as root as file '/tmp/l1-listes/partial/_miroir_dists_noble_InRelease' couldn't be accessed by user '_apt'. - pkgAcquire::Run (13: Permission denied)
+  | E: Failed to fetch file:/miroir/dists/noble/main/binary-amd64/Packages.gz  Hash Sum mismatch
+  | E: Failed to fetch file:/miroir/dists/noble/universe/binary-amd64/Packages.gz  
+  | E: Failed to fetch file:/miroir/dists/noble-security/main/binary-amd64/Packages.gz  Hash Sum mismatch
+  | E: Failed to fetch file:/miroir/dists/noble-security/universe/binary-amd64/Packages.gz  
+  | E: Some index files failed to download. They have been ignored, or old ones used instead.
+OK   A2 lignes NO_PUBKEY ou « not signed » : 0
+KO   A2b code d'apt-get update : 100 (attendu 0)
+KO   A2b lignes Err : 4 (attendu 0)
+   - SHA256:01448b4a280afa7eb8b7b13cc1e5b99dfc0cdfaaef4be865834da38177733916
+   - SHA1:31ae7bae707136f6a6f7987d114a89eea4a92861 [weak]
+   - MD5Sum:681289ee6b1e4f255ffa492ddc051141 [weak]
+  Hashes of received file:
+  Release file created at: Wed, 09 Dec 2026 22:03:56 +0000
+Get:6 file:/miroir noble-security/universe amd64 Packages [1634 kB]
+Err:6 file:/miroir noble-security/universe amd64 Packages
+  
+Reading package lists...
+W: Download is performed unsandboxed as root as file '/tmp/l1-listes/partial/_miroir_dists_noble_InRelease' couldn't be accessed by user '_apt'. - pkgAcquire::Run (13: Permission denied)
+E: Failed to fetch file:/miroir/dists/noble/main/binary-amd64/Packages.gz  Hash Sum mismatch
+   Hashes of expected file:
+    - Filesize:1808488 [weak]
+    - SHA256:e0d7e4cbb09d2aa7f9e104a1488817417bc9d85f3e5d9a21156a52ec641ae531
+    - SHA1:41679a6fa11a0072c8d23ea9d4d63749ce83f632 [weak]
+    - MD5Sum:61fdc2e5778117b129beb558acaf18f6 [weak]
+   Hashes of received file:
+   Release file created at: Thu, 25 Apr 2024 15:10:33 +0000
+E: Failed to fetch file:/miroir/dists/noble/universe/binary-amd64/Packages.gz  
+E: Failed to fetch file:/miroir/dists/noble-security/main/binary-amd64/Packages.gz  Hash Sum mismatch
+   Hashes of expected file:
+    - Filesize:1612431 [weak]
+    - SHA256:01448b4a280afa7eb8b7b13cc1e5b99dfc0cdfaaef4be865834da38177733916
+    - SHA1:31ae7bae707136f6a6f7987d114a89eea4a92861 [weak]
+    - MD5Sum:681289ee6b1e4f255ffa492ddc051141 [weak]
+   Hashes of received file:
+   Release file created at: Wed, 09 Dec 2026 22:03:56 +0000
+E: Failed to fetch file:/miroir/dists/noble-security/universe/binary-amd64/Packages.gz  
+E: Some index files failed to download. They have been ignored, or old ones used instead.
+code de la commande : 100
+ARRÊT échec du miroir (pas de l'amorce) : correction et reprise locale
+## L8 racine de l'étape : effacement
+OK   L8 racine de l'étape effacée : absente
+## traces (L8)
+OK   L8 fichiers écrits sous 16/, hors de 16/u24-l1 et du journal brut : 0
+dépôt, nouveaux chemins : aucun
+## bilan : 19 cas, 3 écart(s) ; début 2026-12-11T17:18:34Z, fin 2026-12-11T17:18:35Z
+# fin 2026-12-11T17:18:35Z, code 1

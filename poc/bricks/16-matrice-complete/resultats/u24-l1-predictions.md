@@ -120,6 +120,16 @@ Relu par le conseiller sur `dc60ea51`. Retouches faites ensuite, **non relues** 
 - **contrôle ajouté à L3 et L4** : chaque paquet `Essential: yes` de l'index figure dans la liste, pour qu'une liste tronquée ne passe pas L6 (le témoin de `--simulate` valait pour mmdebstrap 1.5.7, pas pour 1.4.3) ;
 - les listes sont écrites même si `universe` est en écart : l'écart bloque T et va à la question.
 
+## Passage 1 d'`amorce` (2026-12-11T17:18:34Z à 17:18:35Z, code 1) : échec du miroir
+
+Journal : [`u24-l1-amorce-passage1.log`](u24-l1-amorce-passage1.log), 19 cas, 3 écarts.
+
+- A1 tenue (couche, deux `InRelease`, huit index). A2 tenue : aucune ligne `NO_PUBKEY` ni « not signed ». A3 tenue : `lo` seule, aucune ligne en http(s).
+- **Écart A2b** : `apt-get update` rend 100, avec quatre lignes `Err`. Le fichier `docker-gzip-indexes` de l'image (`Acquire::GzipIndexes`, ordre `gz`) ne fait demander que `Packages.gz`. Ce fichier est listé dans l'`InRelease` mais absent du cache. Comme prévu, c'est un **échec du miroir, pas de l'amorce** : l'arrêt est intervenu avant `install -s`.
+- Avertissement d'apt, sans effet sur le résultat : `_apt` ne peut pas écrire dans le dossier des listes, et le téléchargement local se fait donc en root dans l'espace de noms.
+- **Correction** (reprise locale, couverte par l'accord) : `docker-gzip-indexes` est retiré de la racine extraite d'`amorce` seulement. Il ne règle que le format des index, pas la résolution. La racine de `local` le garde, puisque `local` ne lance pas `apt-get update`. La prédiction A2b n'est pas corrigée : elle reste en écart.
+- Racine de l'étape effacée (L8), rien d'autre écrit.
+
 ## Relectures
 
 - Le conseiller a relu l'orientation avant l'écriture, puis le texte après `4c253980`. Retouches faites ensuite, **non relues** : `tzdata` et debconf (L1, entrée `/dev/null`, code 124), échec du miroir séparé (A2b, copies en 0644, `by-hash`), tailles des index, documentation intégrée de mmdebstrap.
