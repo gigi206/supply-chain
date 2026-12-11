@@ -1,6 +1,6 @@
 # Brique 16, Ubuntu 24.04 : BE1, moitié chroot du banc d'égalité (prédictions)
 
-Écrit à sec le 11/12 après « Continue » (18:13Z) ; rien n'est lancé. Aucune commande réseau, aucun `kubectl`, aucune action sur une VM n'a servi à l'écrire. Les lectures sont locales : les deux scripts mmdebstrap, leurs crochets, les journaux et les listes déjà commités.
+Écrit à sec le 11/12 après « Continue » (18:13:26Z, journal de la session) ; rien n'est lancé. Aucune commande réseau, aucun `kubectl`, aucune action sur une VM n'a servi à l'écrire. Les lectures sont locales : les deux scripts mmdebstrap, leurs crochets, les journaux et les listes déjà commités.
 
 ## Objet (dessin, `u24-dessin.md`)
 
@@ -10,10 +10,11 @@ Bâtir le chroot noble avec les mêmes `.deb`, une fois par le mmdebstrap 1.4.3 
 
 ### Origine du mmdebstrap 1.5.7 : écart au dessin
 
-- **La graine n'est plus en cache.** Le chemin que lit `d12-l1.sh` (`08/telechargements/oci/graines/…/sbuild-debian13`) est absent, et aucune couche `999a0ae4` n'est trouvée sous `~/.cache/supply-chain-poc`. La racine de S1 (`08/travail/s1-06/racine.tar`) est absente aussi.
+- **La graine n'est plus en cache.** Le chemin que lit `d12-l1.sh` (`08/telechargements/oci/graines/…/sbuild-debian13`) est absent, et aucune couche `999a0ae4` n'est trouvée sous `~/.cache/supply-chain-poc`. Elle y était le 07/12 : `d12-l1b.log` (12:16:12Z) relit la couche `999a0ae4` à ce chemin. La racine de S1 (`08/travail/s1-06/racine.tar`) est absente aussi. **Cause non établie** ; `d12-l1.sh` et `d12-l1b.sh` ne sont plus rejouables tels quels.
 - **Seul 1.5.7 local** : le chroot lintian de la 06 (`06/lintian/chroot`, 468 Mo). Il est fait de la racine de S1 et de lintian (`lintian.sh`), et des scripts de la 07d écrivent dans son `/tmp`. Il porte :
   - mmdebstrap `1.5.7-1+deb13u1`, script `/usr/bin/mmdebstrap` dont le md5 égale celui de `mmdebstrap.md5sums` (`b702f80b…`) ;
-  - apt `3.0.3`, dpkg `1.22.22`, tar `1.35+dfsg-3.1`, perl-base `5.40.1-6+deb13u1`.
+  - apt `3.0.3`, dpkg `1.22.22`, tar `1.35+dfsg-3.1`, perl-base `5.40.1-6+deb13u1` ;
+  - vérificateur d'apt : `sqv` `1.3.0-3+b2` est installé (avec gnupg `2.4.7-21+deb13u1`) ; apt 3.0 l'emploie de préférence à `gpgv`.
 - **Même paquet, lu dans git seulement** : le `.deb` `mmdebstrap_1.5.7-1+deb13u1_all.deb` de sha256 `df731ee9…` est cité par S1 (`s1-racine.log`), par les pipelines de la graine et de bookworm (`builder-sbuild.signee.yaml`) et par l'installation dans la VM à la 06 (`s6b-installer.log`). Rien ne prouve que la VM actuelle porte encore ce paquet : `d12-rv-chroot.log` (ligne 7) ne donne que « mmdebstrap 1.5.7 ; apt 3.0.4 ».
 - **Écarts du substitut** : apt 3.0.3 au lieu de 3.0.4 dans la VM ; lintian et ses dépendances en plus.
 
@@ -27,14 +28,14 @@ Le diff des deux scripts compte 2 024 lignes (`<` et `>`) ; seule la fonction `c
 
    Sous Linux, 1.5.7 n'ajoute aucun bloc de contenu (les blocs `x` ne servent qu'à Hurd). Le préfixe fait donc 15 × 512 = 7 680 octets des deux côtés, et **les deux tars diffèrent au moins par ce préfixe**. La voie 1 du dessin (outils de la VM tels quels, égalité au bit près de la couche du chroot) ne peut pas tenir pour noble. Le précédent bookworm n'en disait rien, car les deux côtés y étaient en 1.5.7.
 2. **debconf** : 1.5.7 pose `/etc/apt/apt.conf.d/99debconf` (`#clear DPkg::Pre-Install-Pkgs`), qui coupe `dpkg-preconfigure` pendant l'installation, puis l'efface au nettoyage ; 1.4.3 ne le fait pas. Un écart sous `var/cache/debconf/` est possible.
-3. **Options de `tar`** : les mêmes (`--sort=name`, `--mtime`, `--clamp-mtime`, `--numeric-owner`, `--format=pax`, atime et ctime retirés, `--xattrs`). En mode root, c'est le `tar` de l'environnement de mmdebstrap qui écrit : `1.35+dfsg-3ubuntu0.4` côté image, `1.35+dfsg-3.1` côté 1.5.7.
+3. **Options de `tar`** (les deux blocs `@taropts` lus en entier) : mêmes options (`--sort=name`, `--mtime`, `--clamp-mtime`, `--numeric-owner`, `--one-file-system`, `--format=pax`, atime et ctime retirés, `--exclude=./lost+found`, `--exclude=./dev`, `--xattrs` pour le format tar). 1.5.7 ajoute `--exclude=./servers` et `--exclude=./servers/*` (Hurd), sans effet attendu : un chroot noble n'a pas de `/servers`. En mode root, c'est le `tar` de l'environnement de mmdebstrap qui écrit : `1.35+dfsg-3ubuntu0.4` côté image, `1.35+dfsg-3.1` côté 1.5.7 (même version amont, correctifs de paquet non comparés).
 4. **Nettoyage** : `machine-id` vidé dans les deux (1.5.7 permet seulement de l'éviter) ; `/dev` retiré pareil.
 5. **Crochets** : `file-mirror-automount` ne diffère que par le texte d'un avertissement. `setup_mounts` ajoute `mount --make-rprivate /` en 1.5.7.
 6. **`/usr` fusionné** : même règle dans la documentation intégrée des deux versions (selon les paquets installés). Le résultat réel n'est pas connu.
 
 ### Trousseau côté 1.5.7
 
-Une racine trixie ne connaît pas la clé d'archive d'Ubuntu, donc son apt refuserait l'`InRelease` de noble. On ne met pas `trusted=yes`. L'option `--keyring=<dossier>` de mmdebstrap (documentation intégrée de 1.5.7) ne sert qu'à l'apt que mmdebstrap lance, sans rien écrire dans le chroot. On lui passe une copie de `etc/apt/trusted.gpg.d/` de l'image, dont les empreintes sont comparées à celles de I6 (`790BC727…`, `843938DF…`, `F6ECB376…`). Côté 1.4.3, la commande reste celle de T (trousseau de l'image par défaut).
+Une racine trixie ne connaît pas la clé d'archive d'Ubuntu, donc son apt refuserait l'`InRelease` de noble. On ne met pas `trusted=yes`. L'option `--keyring=<dossier>` de mmdebstrap (documentation intégrée de 1.5.7) ne sert qu'à l'apt que mmdebstrap lance, sans rien écrire dans le chroot. On lui passe une copie de `etc/apt/trusted.gpg.d/` de l'image (deux membres en I6 : `ubuntu-keyring-2012-cdimage.gpg` et `ubuntu-keyring-2018-archive.gpg`). Leurs empreintes sont relues : elles doivent être parmi celles de I6 (`790BC727…`, `843938DF…`, `F6ECB376…`) et contenir `F6ECB376…`, le signataire des deux `InRelease` (U3 du relevé). I6 ne donne pas le compte de ce seul dossier : il est mesuré, non prédit. Côté 1.4.3, la commande reste celle de T (trousseau de l'image par défaut).
 
 ### `.deb` manquants
 
@@ -42,8 +43,9 @@ Le chroot compte 132 paquets (104 517 806 octets, tous sous `pool/main`). Une co
 
 ## Forme proposée (A)
 
-Deux étapes, une par appel, sous `~/.cache/supply-chain-poc/16/u24-be1/` :
+Trois étapes, une par appel, sous `~/.cache/supply-chain-poc/16/u24-be1/` :
 
+- **`simulation`**, sans réseau, avant tout téléchargement : dans une copie neuve de `06/lintian/chroot`, `mmdebstrap --simulate` 1.5.7, même forme que `local`, `--keyring` compris, sur les index de L1 (miroir de `16/u24-l1`, sans `.deb`). Elle éprouve le trousseau et `sqv`, et donne la liste que résout apt 3.0.3. Avec un miroir réduit aux 132 `.deb`, une résolution différente ferait échouer mmdebstrap au lieu de donner une liste différente : la simulation est donc le seul endroit où cet écart se lit. **Si cette liste diffère de `chroot-noble.txt`, on s'arrête là** : c'est déjà une réponse (voir la lecture des issues), et rien n'est téléchargé.
 - **`reseau`** : téléchargement des `.deb` manquants de `chroot-noble.txt` depuis `https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/`, seul hôte admis, `curl -q` sans `-L` (une redirection vers le même hôte suivie une fois, comme en L1). Plafond vérifié avant toute requête : 130 fichiers et 100 000 000 octets.
 - **`local`**, sans réseau (`unshare -n`, interfaces : `lo`) :
   1. **Entrées** : les 132 `.deb` revérifiés (sha256 et taille de la liste), puis un miroir `file://` d'un seul arbre (`InRelease`, `Packages.xz` et `by-hash` de L1 pour `noble` et `noble-security`, `main` et `universe`, avec les 132 `.deb` sous `pool/main`).
@@ -58,17 +60,19 @@ Lancement par `unshare --map-auto --map-root-user -n -m -p --fork`, puis `chroot
 
 | N° | Étape | Prédiction |
 |---|---|---|
+| S1 | simulation | Code 0 ; trousseau accepté par `sqv` (aucune ligne `NO_PUBKEY` ni refus de signature) ; aucune requête http(s) ; interfaces : `lo` |
+| S2 | simulation | Liste simulée par 1.5.7 et apt 3.0.3 (lignes `Inst`, noms uniques) égale à `chroot-noble.txt`, 132 paquets. Confiance moyenne |
 | R1 | reseau | 122 requêtes en 200 depuis `snapshot.ubuntu.com` seul, 91 857 784 octets, `.deb` conformes à la liste (taille et sha256) |
-| E1 | local | 132 `.deb` revérifiés ; trousseau copié : trois clés principales, celles de I6 |
+| E1 | local | 132 `.deb` revérifiés ; trousseau copié : empreintes parmi celles de I6, `F6ECB376…` présent |
 | F1 | local | mmdebstrap 1.4.3 réel en `--mode=root` dans l'espace de noms : code 0, deux fois. **Jamais mesuré sous cette forme dans la 16** (seulement `--simulate`) ; confiance moyenne. Un échec arrête l'étape, sans reprise implicite |
-| F2 | local | mmdebstrap 1.5.7, même forme : code 0 ; même réserve |
+| F2 | local | mmdebstrap 1.5.7, même forme, vérificateur `sqv` : code 0 ; même réserve |
 | A1 | local | Aucune ligne `Get`, `Hit`, `Ign` ou `Err` en http(s) ; interfaces : `lo` |
-| L1 | local | `dpkg/status` de chaque chroot (paquets `install ok installed`, nom, version, architecture) égal à `chroot-noble.txt`, 132 lignes, les trois fois. C'est le témoin réel qui manquait à L1. Confiance moyenne côté 1.5.7 : apt 3.0.x peut résoudre autrement que 2.8.4 |
+| L1 | local | `dpkg/status` de chaque chroot (paquets `install ok installed`, nom, version, architecture) égal à `chroot-noble.txt`, 132 lignes, les trois fois. C'est le témoin réel qui manquait à L1. Côté 1.5.7, S2 l'aura déjà montré pour la résolution |
 | U1 | local | `/usr` : même état des trois côtés. Fusionné ou non : pas de prédiction, seulement une mesure (`bin`, `sbin`, `lib`, `lib64` en lien ou non) |
 | W1 | local | **Témoin** : les deux tars 1.4.3 ont le même sha256. Sans cette égalité, aucun écart entre versions ne s'attribue à la version |
 | X1 | local | **Bits** : sha256 du tar 1.4.3 ≠ sha256 du tar 1.5.7 (lu, voir plus haut) |
 | X2 | local | Le préfixe fait 7 680 octets des deux côtés et ne diffère que dans le champ magique, la version et la somme de contrôle des 15 en-têtes |
-| X3 | local | **Sans ce préfixe**, les deux restes sont égaux. Confiance faible : un écart sous `var/cache/debconf/` est le premier candidat (point 2) |
+| X3 | local | **Sans ce préfixe**, les deux restes sont égaux. Confiance faible : un écart sous `var/cache/debconf/` est le premier candidat (point 2), les correctifs de paquet de `tar` le second (point 3) |
 | X4 | local | Si X3 échoue : diff par entrée, classé (debconf, journaux, autres). Aucun écart dans les fichiers des paquets eux-mêmes (`usr/`) |
 | N1 | les deux | Aucun fichier écrit sous `16/` hors de `16/u24-be1` et du journal brut ; aucun chemin neuf dans le dépôt hors du journal |
 
@@ -76,7 +80,7 @@ Lancement par `unshare --map-auto --map-root-user -n -m -p --fork`, puis `chroot
 
 - **Listes égales, reste égal sans le préfixe** : l'écart est confiné aux en-têtes `./dev`. Une comparaison qui les écarte (ou un levier de recette, ci-dessous) rendrait la voie 1 possible pour le chroot, sur ce substitut de la VM.
 - **Listes égales, autre écart** : la voie 3 (politique qui lie par la liste) reste ouverte, la voie 1 non.
-- **Listes différentes** : même la voie 3 tombe avec les outils de la VM ; reste la voie 2 (1.4.3 dans la VM).
+- **Listes différentes** (lues en S2, ou en L1 du banc) : même la voie 3 tombe avec les outils de la VM ; reste la voie 2 (1.4.3 dans la VM).
 - Dans tous les cas, BE1 ne dit rien du deb (BE2).
 
 ## Levier à lire avant T, hors de BE1
@@ -95,8 +99,9 @@ Le dessin dit : « La question des voies ne sera posée qu'après ce banc, et se
 
 ## Effets et commandes (forme A)
 
-- **Réseau** : `snapshot.ubuntu.com` seul, 122 requêtes au plus (plafond 130), étape `reseau` seulement.
-- **Écritures** : `~/.cache/supply-chain-poc/16/u24-be1/` (paquets, miroir, trousseau copié, trois tars d'environ 450 Mo chacun, sorties) ; journaux `resultats/u24-be1-reseau.log` et `resultats/u24-be1-local.log`.
+- **Réseau** : `snapshot.ubuntu.com` seul, 122 requêtes au plus (plafond 130), étape `reseau` seulement, une seule fois : **aucune reprise réseau** sans nouvel accord.
+- **Reprises** : si une étape locale (`simulation` ou `local`) échoue par un défaut du script, on corrige, on commite, on fait relire, puis on la relance. Le journal du premier passage est gardé (`-passage1.log`).
+- **Écritures** : `~/.cache/supply-chain-poc/16/u24-be1/` (paquets, miroir, trousseau copié, trois tars, sorties). Taille d'un tar : environ 440 Mo, **extrapolée** du chroot bookworm (439 498 240 octets, `d12-rv-chroot.log` ligne 104), non mesurée) ; journaux `resultats/u24-be1-reseau.log` et `resultats/u24-be1-local.log`.
 - **Rien** dans le cluster, dans Zot ni dans une VM ; aucun sudo, aucune installation sur l'hôte. `06/lintian/chroot` n'est que lu (copié).
 - **Commandes** : `curl -q`, `sha256sum`, `tar`, `dpkg-deb`, `unshare`, `chroot`, `apt-get` et `mmdebstrap` dans les racines, `python3 -I` pour lire les tars et les classer, `find … -delete` sur des chemins littéraux.
 
@@ -108,7 +113,12 @@ Borne calendaire de la 16 : 164,3 h à 18:21:06Z (depuis 2026-12-04T22:00:45Z), 
 
 | Option | Contenu | Prix |
 |---|---|---|
-| **A (Reco.)** | 1.5.7 = copie locale du chroot lintian de la 06 ; `.deb` téléchargés par l'hôte depuis `snapshot.ubuntu.com` seul ; script écrit après l'accord, commité, relu, puis `reseau` et `local` lancés | Substitut : apt 3.0.3, lintian en plus ; 91,9 Mo téléchargés |
+| **A (Reco.)** | 1.5.7 = copie locale du chroot lintian de la 06 ; `.deb` téléchargés par l'hôte depuis `snapshot.ubuntu.com` seul ; script écrit après l'accord, commité, relu, puis `simulation`, `reseau` (si S2 tient) et `local` lancés, reprises locales comprises | Substitut : apt 3.0.3, lintian en plus ; 91,9 Mo téléchargés |
 | B | 1.5.7 = la graine relue dans le vrai Zot (`plateforme/graines/sbuild-debian13`, lecture réseau nommée), `.deb` comme A | Graine exacte (apt 3.0.3 aussi), mais une lecture du vrai Zot et l'extraction de sa couche racine en plus |
 
 La VM (apt 3.0.4) serait le témoin le plus fidèle, mais exige de la démarrer et d'y copier le miroir : elle n'est pas proposée pour BE1. Le RV la mesurera.
+
+## Relectures
+
+- Le conseiller a relu l'orientation deux fois avant l'écriture (forme du banc, puis pivot sur les en-têtes `./dev`), puis le texte après `a43f0ba0`.
+- Retouches faites ensuite, **non relues** : étape `simulation` et S1, S2 ; `sqv` ; blocs `@taropts` entiers (point 3) ; trousseau (E1) ; présence de la graine le 07/12 ; heure du « Continue » ; taille extrapolée ; reprises et libellé de A.
