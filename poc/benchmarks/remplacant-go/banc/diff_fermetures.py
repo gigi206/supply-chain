@@ -94,7 +94,12 @@ def cas():
                                      ("generic", "generic", "generic_file_not_reachable"), ("maven", "maven", "maven_e2e"),
                                      ("yarn", "yarn_classic", "yarn_classic_e2e"), ("yarn", "yarn_classic", "yarn_classic_corepack_ignored"),
                                      ("yarn", "yarn_classic", "yarn_classic_lifecycle_scripts")]:
-        r.append(("corpus", scenario, hi / dossier / "scenarios" / scenario / "in", [{"type": genre}], {"cache": "oracle"}))
+        o = {"cache": "oracle"}
+        if scenario == "yarn_classic_e2e":
+            # yarn 1 par le vrai yarn (cadrage-yarn1-binaire.md) : une entrée à sha1 seul sans complément fait refuser tout le
+            # paquet avant yarn ; le complément relu de l'URL camelcase, donné aux deux côtés, garde la comparaison
+            o["complement"] = ICI / "yarn1-complement.json"
+        r.append(("corpus", scenario, hi / dossier / "scenarios" / scenario / "in", [{"type": genre}], o))
     return r
 
 
