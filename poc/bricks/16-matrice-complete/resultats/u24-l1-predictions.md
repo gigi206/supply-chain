@@ -106,6 +106,12 @@ Sous la forme B, A1 à A7 restent identiques. R1, L1 et L2 disparaissent. L3 à 
 - La simulation n'exécute aucun crochet. Les crochets de la tâche (`useradd`, `subuid`, `hostname`) n'installent aucun paquet.
 - `xz` dans la VM de rejeu reste à voir en RV.
 
+## Accord et script
+
+Question posée à 2026-12-11T16:25:25Z ; réponse « **Autoriser A (Reco.)** », verbatim, à 17:09:41Z (journal de la session). Elle vaut le lancement des trois étapes de la forme A (`amorce`, `reseau`, `local`), `snapshot.ubuntu.com` seul, sous le plafond, reprises locales incluses et aucune reprise réseau.
+
+Script : [`u24-l1.sh`](../u24-l1.sh), écrit après la réponse, commité, puis relu par le conseiller avant tout lancement. Une étape n'est admise que si la précédente a écrit sa ligne de bilan (`bilan : téléchargement admis`, puis `bilan : paquets complets`).
+
 ## Relectures
 
 - Le conseiller a relu l'orientation avant l'écriture, puis le texte après `4c253980`. Retouches faites ensuite, **non relues** : `tzdata` et debconf (L1, entrée `/dev/null`, code 124), échec du miroir séparé (A2b, copies en 0644, `by-hash`), tailles des index, documentation intégrée de mmdebstrap.
