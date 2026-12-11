@@ -629,3 +629,18 @@ Le dossier de banc a été effacé après lecture.
   - groupes par plateforme : environ 10 s par plateforme, mais un 401 ou un 403 d'index ou de spec laisse partir jusqu'à
     3 demandes par gem restante avec les identifiants.
   Sans identifiants, la question ne se pose pas : les groupes restent.
+
+## Relecture après G6, et prédictions G7 (`--no-suggestions`), avant le passage
+
+- **Correction de « Ce que G6 change »** : la conception (additif ci-dessus) fait déjà porter une seule gem à la première
+  invocation sous identifiants. Un mot de passe faux s'y arrête : 3 demandes (G4-F), pas 235. Les 235 de G6-F ne sont donc pas
+  le prix des groupes. Le résidu réel est un 401 ou un 403 qui n'apparaît **qu'après** un premier succès, sur un index ou une
+  spec : c'est G6-Q, 158 demandes avec des identifiants justes après un 403 de politique. Un 403 sur `gems/` arrête `gem`
+  (G4-403). Le compte de 235 au lieu de 249 reste N.
+- **Précédent** : au chapitre mandataires, le propriétaire a validé comme prix nommés 810 demandes refusées pour yarn et 482
+  pour npm avec un mot de passe faux, en un lancement (`verdicts-mandataires.md`:72 et 135). Pour pip, une garde a été retenue.
+- **`--no-suggestions`** (`commands/fetch_command.rb`, option `--[no-]suggestions`) : les deux index en trop viennent des
+  suggestions. Prédictions (`banc/gem_temoins.sh g7`) :
+  - **G7-F**, une gem, mot de passe faux, `--no-suggestions` : **1** demande 401, code 2. Confiance moyenne ;
+  - **G7-Q**, groupe de 83, 403 sur la spec d'actionpack, `--no-suggestions` : 156 demandes « juste » après le 403 (2 par gem
+    restante), 82 fichiers, code 2. Confiance moyenne.
