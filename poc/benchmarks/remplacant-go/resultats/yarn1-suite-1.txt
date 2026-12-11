@@ -1,0 +1,14 @@
+début 2026-12-11T17:31:46Z ; miroir de Y6 : 54 fichiers
+Y14a : code 1 ; canaris [] ; miroir 0 ; noms : (aucun) ; exécutions :  8 git; 1 git-upload-pack; 1 sh; ; error Error: getaddrinfo ENOTFOUND registry.yarnpkg.com
+Y14b : code 1 ; canaris [] ; miroir 0 ; noms : (aucun) ; exécutions :  8 git; 1 git-upload-pack; 1 sh; ; error Error: getaddrinfo ENOTFOUND registry.yarnpkg.com
+Y14c : code 1 ; canaris [] ; miroir 0 ; noms : (aucun) ; exécutions :  8 git; 1 git-upload-pack; 1 sh; ; error Error: getaddrinfo ENOTFOUND registry.yarnpkg.com
+Y14d : code 0 ; canaris [prepare ] ; miroir 1 ; noms : (aucun) ; exécutions :  8 git; 1 git-upload-pack; 2 sh; ; 
+Y14e : code 0 ; canaris [] ; miroir 1 ; noms : (aucun) ; exécutions :  8 git; 1 git-upload-pack; 1 sh; ; 
+Y13 : code 0 ; altéré : aucun ; node_modules 51 ; exécutions :  ; 
+Y13r : code 1 ; altéré : ansi-align-3.0.1.tgz : package.json changé ; node_modules 0 ; exécutions :  ; error Can't make a request in offline mode ("https://registry.yarnpkg.com/ansi-align/-/ansi-align-3.0.1.tgz")
+Y13u : code 1 ; altéré : 2f1e273fc50281098d99627fef0853aa431139b5.tar.gz : package.json changé ; node_modules 0 ; exécutions :  ; error Can't make a request in offline mode ("https://github.com/sindresorhus/camelcase/archive/2f1e273fc50281098d99627fef0853aa431139b5.tar.
+Y13g : code 1 ; altéré : fecha.git-2aa169dea2746dca03187abbfcceecf9002f9dd4 : package.json changé ; node_modules 0 ; exécutions :  ; 
+Y15A : code 0 ; parent : p package.json  ; copie : README.md node_modules package.json yarn.lock  ; 
+Y15B : code 0 ; parent : p package.json  ; copie : README.md node_modules package.json yarn.lock  ; 
+/tmp/.yarn* plus récents que le début : 1
+fin 2026-12-11T17:32:28Z

@@ -154,3 +154,38 @@ une dépendance `left-pad@1.3.0` (registre). Un projet y pointe par `git+file://
 |---|---|
 | Y15a | parent dont le motif `workspaces` ne correspond pas à la copie : code 0, `node_modules` dans la copie seulement, rien d'écrit dans le parent |
 | Y15b | la copie déclare ses propres `workspaces` (`[]`), sous le parent piégé de Y11 : la copie est sa propre racine, rien d'écrit dans le parent |
+
+## Passage 3 (2026-12-11T17:31:46Z à 17:32:28Z, `banc/yarn1_suite.sh` sur `3e3c82eb`, journal `resultats/yarn1-suite-1.txt`)
+
+| Mesure | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| Y14a (`--ignore-scripts` et `YARN_IGNORE_SCRIPTS`) | installation imbriquée tentée, échec réseau, aucun canari | code 1, `getaddrinfo ENOTFOUND registry.yarnpkg.com`, aucun canari ; git lancé (`git`, `git-upload-pack` par `/bin/sh -c`) | conforme. L'installation imbriquée a lieu malgré les deux blocages. Sous `unshare -rn`, aucune demande DNS ne part, d'où « noms : (aucun) » ; l'erreur prouve la tentative |
+| Y14b (`--ignore-scripts` seul) | N | comme Y14a : l'échec réseau vient avant tout script | N levé pour ce cas |
+| Y14c (`YARN_IGNORE_SCRIPTS` seul) | comme Y14a | identique | conforme |
+| Y14d (dépôt sans dépendance, `--ignore-scripts` seul) | canaris `prepare` et `prepack` écrits, code 0 | code 0, canari **`prepare` écrit** (un `/bin/sh -c node -e …` tracé), `prepack` non écrit, 1 archive dans le miroir | `prepare` conforme : **le drapeau ne descend pas dans l'installation imbriquée**. `prepack` non tenu (non lancé, cause N) |
+| Y14e (même dépôt, `--ignore-scripts` et `YARN_IGNORE_SCRIPTS`) | aucun canari, code 0, archive dans le miroir (N) | code 0, aucun canari, 1 archive dans le miroir | conforme : seule la variable bloque `prepare` dans l'installation imbriquée |
+| Y13 (construction depuis le miroir) | code 0, aucune exécution de git | code 0, 51 paquets dans `node_modules`, aucune exécution hors de node et corepack | conforme |
+| Y13r (archive du registre altérée) | refus « Integrity check failed » | code 1, « Can't make a request in offline mode (…ansi-align-3.0.1.tgz) », `node_modules` vide | refus conforme, autre message : yarn écarte l'archive du miroir et cherche le réseau |
+| Y13u (archive d'URL altérée, sha1 seul) | refus (N) | code 1, même message pour l'URL camelcase | refus conforme : le sha1 du fragment est contrôlé |
+| Y13g (archive git altérée) | acceptée (N) | code 1 : yarn plante (`TypeError … reading 'lang'`, `cli.js`:89801) en lisant l'en-tête | **faute du banc** : l'archive git du miroir est un tar **non compressé**, et le banc l'a recompressée en gzip. À refaire en gardant le format |
+| Y15a (motif du parent ne correspond pas) | code 0, rien dans le parent | code 0, parent : `p` et `package.json` seulement | conforme |
+| Y15b (la copie déclare `workspaces: []`, sous le parent piégé) | la copie est sa racine, rien dans le parent | code 0, parent inchangé | conforme |
+| `/tmp/.yarn*` | (non prédit) | 1 : `/tmp/.yarn-cache-0`, vide, créé à 17:31:47.08Z, au début de Y14a | **constat** : l'installation imbriquée ne reçoit pas `--cache-folder`. Le dossier a été effacé |
+
+### Lectures en plus (relevé `date -u` : 2026-12-11T17:33:03Z)
+
+- `fetchFromLocal` des dépendances git (`cli.js`:89766-89802) : le contrôle d'empreinte est **désactivé** (`if (true)`,
+  l. 89791-89797), avec le commentaire « This condition is disabled because "expectHash" actually is the commit hash ». yarn 1
+  ne prouve donc rien sur l'archive git du miroir, ni à la construction ni au téléchargement. La seule preuve est celle que
+  closure ajoute (comparaison au clone, Y6).
+- `cache-folder` se lit dans les options (`cli.js`:40993), que les variables `yarn_*` nourrissent. `YARN_CACHE_FOLDER` devrait
+  donc atteindre aussi l'installation imbriquée (à mesurer, Y14f).
+
+### Passage 3b : corrections et prédictions (avant le lancement)
+
+- `alterer` garde le format d'origine : il ne recompresse en gzip que si l'archive l'était.
+  - **Y13g** : l'archive git altérée est **acceptée**, code 0, avec le `package.json` altéré dans `node_modules/fecha`.
+  - **Y13r et Y13u** : inchangés, refus.
+- **Y14f** : Y14a avec `YARN_CACHE_FOLDER` (dossier du cas). Prédiction : mêmes issues que Y14a, et 0 `/tmp/.yarn*`.
+- Les autres cas sont rejoués à l'identique, avec les mêmes prédictions qu'au passage 3. Exception : le compte `/tmp/.yarn*`
+  vaut 1, dû à Y14a à Y14e, qui n'ont pas `YARN_CACHE_FOLDER`.

@@ -53,6 +53,7 @@ cas14() {  # $1 nom, $2 URL, $3 drapeau (--ignore-scripts ou -), $4 variable (YA
   local n=$1 d=$W/$1; projet "$d" "$2"; mkdir -p "$d.canaris"
   local v=("CANARI_DIR=$d.canaris" "YARN_YARN_OFFLINE_MIRROR=$d.miroir" YARN_YARN_OFFLINE_MIRROR_PRUNING=false); mkdir -p "$d.miroir"
   [ "$4" != - ] && v+=("$4")
+  [ "$n" = Y14f ] && v+=("YARN_CACHE_FOLDER=$d.cache-env")
   local f=(); [ "$3" != - ] && f=("$3")
   y "$d" "$d" "${v[@]}" -- $BASE "${f[@]}" --cache-folder "$d.cache"; local r=$?
   echo "$n : code $r ; canaris [$(ls "$d.canaris" | tr '\n' ' ')] ; miroir $(find "$d.miroir" -type f | wc -l) ; $(noms "$d") ; exécutions : $(execs "$d") ; $(erreur "$d")"
@@ -62,6 +63,8 @@ cas14 Y14b "$U1" --ignore-scripts -
 cas14 Y14c "$U1" - YARN_IGNORE_SCRIPTS=true
 cas14 Y14d "$U2" --ignore-scripts -
 cas14 Y14e "$U2" --ignore-scripts YARN_IGNORE_SCRIPTS=true
+touch "$W/avant-y14f"
+cas14 Y14f "$U1" --ignore-scripts YARN_IGNORE_SCRIPTS=true
 
 # --- Y13 : construction depuis le miroir ---
 alterer() {  # $1 archive : même archive, package.json changé (champ en plus), recompressée
@@ -73,7 +76,9 @@ for m in src.getmembers():
     if m.name.endswith("package.json") and n == 0:
         c = c.replace(b'"name"', b'"x-altered": true, "name"', 1); m.size = len(c); n = 1
     dst.addfile(m, io.BytesIO(c) if c is not None else None)
-dst.close(); open(p, "wb").write(gzip.compress(out.getvalue())); print("package.json changé" if n else "AUCUN package.json")
+dst.close(); gz = open(p, "rb").read(2) == b"\x1f\x8b"
+open(p, "wb").write(gzip.compress(out.getvalue()) if gz else out.getvalue())
+print(("package.json changé, " + ("gzip" if gz else "tar non compressé")) if n else "AUCUN package.json")
 EOF
 }
 url_sha1=$(grep -oE 'camelcase/archive/[0-9a-f]+\.tar\.gz#[0-9a-f]{40}' "$S/yarn_classic_e2e/in/yarn.lock" | sed 's/.*#//')
@@ -85,8 +90,9 @@ cas13() {  # $1 nom, $2 motif du fichier à altérer (- : aucun)
   local alt=""; [ -n "$a" ] && alt="$(basename "$a") : $(alterer "$a")"
   y "$d" "$d" YARN_IGNORE_SCRIPTS=true "YARN_YARN_OFFLINE_MIRROR=$d.miroir" YARN_YARN_OFFLINE_MIRROR_PRUNING=false \
     -- $BASE --ignore-scripts --offline --cache-folder "$d.cache"; local r=$?
-  echo "$n : code $r ; altéré : ${alt:-aucun} ; node_modules $(ls "$d/node_modules" 2>/dev/null | wc -l) ; exécutions : $(execs "$d") ; $(grep -m1 -oE '^error .*|Integrity check failed[^)]*' "$d.log" | cut -c1-140)"
+  echo "$n : code $r ; altéré : ${alt:-aucun} ; node_modules $(ls "$d/node_modules" 2>/dev/null | wc -l) ; fecha altéré dans node_modules : $(grep -c x-altered "$d/node_modules/fecha/package.json" 2>/dev/null || echo -) ; exécutions : $(execs "$d") ; $(grep -m1 -oE '^error .*|Integrity check failed[^)]*' "$d.log" | cut -c1-140)"
 }
+echo "Y14f : /tmp/.yarn* plus récents que son début : $(find /tmp -maxdepth 1 -name '.yarn*' -newer "$W/avant-y14f" | wc -l)"
 cas13 Y13 -
 cas13 Y13r 'ansi-align-3.0.1.tgz'
 cas13 Y13u url
