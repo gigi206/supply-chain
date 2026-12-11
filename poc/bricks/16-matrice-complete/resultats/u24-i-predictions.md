@@ -84,6 +84,22 @@ Liste fermée ; rien d'autre ne part vers le réseau.
 
 « Autoriser I (Reco.) », verbatim, réponse reçue à 2026-12-11T11:53:32Z (question posée à 11:02:49Z) : les quatre étapes, arrêt sans reprise au premier écart. Script [`u24-i.sh`](../u24-i.sh) écrit ensuite, commité et relu avant tout lancement.
 
+## Résultat (note du 11/12)
+
+Script `u24-i.sh` `49f125c530f0848e`, relu après le commit `2261c424`, lancé tel quel pour les quatre étapes. **I1 à I9 tenues, 0 écart de mesure.**
+
+- **`reseau`** ([journal](u24-i-reseau.log), 11:59:23Z à 11:59:27Z) : I1, `oras cp` code 0 ; hôtes vus : `auth.docker.io`, `production.cloudfront.docker.com`, `registry-1.docker.io`, rien d'autre.
+- **`lecture`** ([journal](u24-i-lecture.log), 11:59:34Z à 11:59:41Z, passage `lecture.jBjFGc`) :
+  - I2 et I3 : manifeste `b7521181…` égal à celui du relevé, configuration `c847a562…`, couche `245c91b0…` de 29 793 821 octets ;
+  - **I4** (92 paquets installés) : 54 égaux au maximum de `noble` et `noble-security` ; **12 plus anciens** (dont `libc6` 2.39-0ubuntu8.12 contre 8.13, `libssl3t64`, `tar`, util-linux) ; **26 plus récents**, tous égaux à la version de **`noble-updates`** à T ; aucun absent des index ;
+  - **I5** : les 28 outils listés sont présents ; **`xz` est absent** de l'image ;
+  - I6 : trois membres de trousseau, trois clés principales, **les mêmes que celles de J2** (`790BC727…`, `843938DF…`, `F6ECB376…`).
+- **`publier`** ([journal](u24-i-publier.log), 12:00:04Z à 12:00:06Z) : I7, **404** avant écriture ; I8, copie faite, recopie identique (manifeste, configuration, couche), copie d'authentification effacée. **`UBUNTU_AMORCE=sc-stockage.poc.test:5000/amont/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486`**, **définitif**.
+- **`grafana`** ([journal](u24-i-grafana.log), 12:05:21Z) : I9, **5 lignes d'audit** de Zot (`poc-ecriture` sous `amont/library/ubuntu`) dans la fenêtre de `publier`, ± 60 s ; le détail n'est pas lu.
+- **Défaut du script, sans effet sur les mesures** : avec `set -e` rétabli avant `exit`, la trappe de sortie (`find …/auth -delete`) échoue quand le dossier `auth` n'existe pas, et le processus rend **1** alors que l'étape a rendu 0 (ligne `# fin`). Vu sur `lecture` (code 1, journal `code 0`) ; mesuré par un essai : `bash -c "set -e; trap '<find en échec>' EXIT; exit 0"` rend 1. Le même défaut touche `u24-node-n4.sh` (étape `local`, lancée avant toute création de `auth`). Aucune garde ne lit ce code : `publier` lit la ligne `bilan` du journal.
+- **Ce que la lecture ouvre** : l'amorce noble porte des versions de `noble-updates` (26 paquets), et `xz` manque pour l'archive de Node (forme A). Ces deux points demandent un choix, posé à part.
+- **Effets laissés** : l'image dans Zot ; `~/.cache/supply-chain-poc/16/u24-i/` (`oci`, `tire.*`, `lecture.jBjFGc` avec `status` et le trousseau : données de tiers), hors git.
+
 ## Relectures
 
 - Orientation relue par le conseiller avant l'écriture.
