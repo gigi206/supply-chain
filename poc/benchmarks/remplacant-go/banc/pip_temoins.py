@@ -1,6 +1,8 @@
 """Témoins PW0 à PW15 du code pip (cadrage-pip-binaire.md : « Témoins » et « Additif avant banc/pip_temoins.sh », écrits avant
 ce script). closure fetch sur une demande entière (pip-sigstore) ou petite (rfc8785 seul), par un mandataire de banc qui sert une
-copie des captures du vrai Nexus et les 330 roues de nous-roues (copiées) ; réseau ouvert, HTTPS_PROXY mort pour closure.
+copie de la capture authentifiée du vrai Nexus avec les roues (nexus/captures-pip-roues-auth, passage 36b : cadrage-pip-binaire.md,
+« Témoins pip sur la capture authentifiée ») ; nous-roues ne sert plus que de contrôle des roues capturées et de référence de PW3 ;
+réseau ouvert, HTTPS_PROXY mort pour closure.
 Identifiants CANARIS du banc, jamais réels. Le nom de 127.0.1.1 est écrit <nom> dans le journal.
 
 Usage : python3 -I -B pip_temoins.py <closure> <dossier de travail neuf> [<sortie de référence, pour PW3 : celle de l'essai, ou nous-roues dans le rejeu (égales, essai 1)>]
@@ -22,7 +24,7 @@ HOME = os.path.expanduser("~")
 BANC = os.path.dirname(os.path.abspath(__file__))
 MI = os.path.join(HOME, ".local/share/mise/installs")
 PYDIR = os.path.join(MI, "python/3.13.12/bin")
-CAP = os.path.join(HOME, ".cache/supply-chain-argo-l3/remplacant-go/nexus/captures")
+CAP = os.path.join(HOME, ".cache/supply-chain-argo-l3/remplacant-go/nexus/captures-pip-roues-auth")
 CAS = os.path.join(HOME, ".cache/supply-chain-argo-l3/fermetures/reel/pip-sigstore")
 LOGIN, MDP, FAUX = "canari-login-7f3a", "canari-mdp-91bd", "canari-faux-2c5e"
 LIMITE = '#a b"c\\d'  # PW5 : blanc, guillemet, barre oblique inverse, « # » en tête
@@ -78,10 +80,11 @@ def chemin_fichier(projet, url):
 
 
 def copie_entiere():
-    """Captures pypi et cargo copiées et contrôlées, puis les 330 roues copiées aux chemins des index capturés."""
+    """Capture authentifiée (pypi et cargo, roues comprises) copiée et contrôlée ; les 330 roues de nous-roues contrôlées contre
+    les roues capturées et les empreintes des index."""
     d = os.path.join(W, "copie")
     attendu = {}
-    for l in open(os.path.join(BANC, "nexus-captures.sha256")):
+    for l in open(os.path.join(BANC, "nexus-captures-pip-roues-auth.sha256")):
         h, p = l.split(None, 1)
         p = p.strip()
         if p.startswith(("./pypi-proxy/", "./cargo-proxy/")):
@@ -90,18 +93,19 @@ def copie_entiere():
         shutil.copytree(os.path.join(CAP, x), os.path.join(d, x))
     vus = {os.path.relpath(os.path.join(r, x), d): sha(os.path.join(r, x)) for r, _, fs in os.walk(d) for x in fs}
     if vus != attendu:
-        sys.exit("ARRÊT : captures pypi et cargo différentes des sommes")
+        sys.exit("ARRÊT : capture authentifiée différente des sommes")
     roues = sorted(x for x in os.listdir(os.path.join(CAS, "nous-roues/deps/pip")) if x.endswith(".whl"))
     for r in roues:
         projet = r.split("-")[0]
         f = {x["filename"]: x for x in index_de(d, projet)["files"]}[r]
         src = os.path.join(CAS, "nous-roues/deps/pip", r)
-        if f["hashes"]["sha256"] != sha(src):
-            sys.exit(f"ARRÊT : {r} : empreinte différente de l'index capturé")
         local = os.path.join(d, "pypi-proxy", chemin_fichier(projet, f["url"])[len("/repository/pypi-proxy/"):]) + ".corps"
-        os.makedirs(os.path.dirname(local), exist_ok=True)
-        shutil.copyfile(src, local)
-    print(f"copie entière : {len(vus)} fichiers de captures pypi et cargo égaux aux sommes ; {len(roues)} roues copiées", flush=True)
+        if not (f["hashes"]["sha256"] == sha(src) == (sha(local) if os.path.isfile(local) else None)):
+            sys.exit(f"ARRÊT : {r} : roue capturée absente, ou empreinte différente de l'index capturé ou de nous-roues")
+    if len(roues) != 330:
+        sys.exit(f"ARRÊT : {len(roues)} roues dans nous-roues, 330 attendues")
+    print(f"copie entière : {len(vus)} fichiers de la capture authentifiée égaux aux sommes ; {len(roues)} roues de nous-roues égales "
+          "aux roues capturées et aux empreintes des index", flush=True)
     return d
 
 
@@ -110,7 +114,8 @@ def copie_petite(nom, modif=None):
     d = os.path.join(W, nom)
     e = os.path.join(W, "copie", "pypi-proxy")
     for p in ("simple/rfc8785/.corps", "simple/rfc8785/.meta", "packages/rfc8785/0.1.4/rfc8785-0.1.4.tar.gz.corps",
-              "packages/rfc8785/0.1.4/rfc8785-0.1.4.tar.gz.meta", f"packages/rfc8785/0.1.4/{RFC}.corps"):
+              "packages/rfc8785/0.1.4/rfc8785-0.1.4.tar.gz.meta", f"packages/rfc8785/0.1.4/{RFC}.corps",
+              f"packages/rfc8785/0.1.4/{RFC}.meta"):
         os.makedirs(os.path.dirname(os.path.join(d, "pypi-proxy", p)), exist_ok=True)
         shutil.copyfile(os.path.join(e, p), os.path.join(d, "pypi-proxy", p))
     if modif:
