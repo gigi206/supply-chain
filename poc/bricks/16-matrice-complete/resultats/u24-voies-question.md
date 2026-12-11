@@ -28,9 +28,9 @@ Préparée à sec le 2026-12-11, après « Continue » (note commencée à 20:03
 
 **Le chemin dépend de `mknod`** :
 
-- **Sans `mknod`** (ce banc) : les entrées sont créées par liaison (fichiers vides montés, liens) et retirées par les tâches de nettoyage de la construction (1.4.3, l. 1155-1235), avant `run_cleanup`.
+- **Sans `mknod`** (ce banc) : les entrées sont créées par liaison (fichiers vides montés, liens, répertoires) pendant la construction. Les tâches de nettoyage les démontent puis les retirent (1.4.3, l. 1149-1300 ; 1.5.7, l. 2205-2330, même logique). Un échec à ce stade n'est qu'un **avertissement** (`cannot unlink`, `umount … failed`). Sous le levier, ce qui reste est ensuite retiré par `run_cleanup`, où un échec est une **erreur**. BE1b joue donc aussi une partie de `run_cleanup`, et l'attente des processus en fond, absente de 1.4.3, concerne aussi le chemin du banc.
 - **Avec `mknod`** (le pod de T, la VM) : les entrées sont créées pendant la mise en place, puis retirées par `run_cleanup`. Or le test `-e` de `run_cleanup` suit les liens : `fd`, `stdin`, `stdout` et `stderr` pointent vers `/proc/self/fd/…`, résolu **hors du chroot**, pour le processus de mmdebstrap. Si l'un de ses descripteurs 0, 1 ou 2 est fermé, le lien n'est pas retiré et entre dans le tar. Le résultat dépend donc de l'environnement (pod Tekton, VM), et non du seul code. Non mesuré.
-- **Conséquence** : le banc local ne joue que le chemin sans `mknod`. Les deux vrais côtés ont `mknod`.
+- **Conséquence** : le banc local ne joue que le chemin sans `mknod`. Les deux vrais côtés ont `mknod`. Le contrôle « `./dev` vide dans le tar » devient donc un **critère nommé** du pod d'essai de T et de RV, et pas seulement de BE1b.
 
 **`--skip=output/mknod` n'est pas un levier** : il ne saute que les entrées de type 3 (1.4.3, l. 5896). Les 7 autres entrées restent écrites à la main, avec le champ magique qui diffère.
 
@@ -43,6 +43,7 @@ Préparée à sec le 2026-12-11, après « Continue » (note commencée à 20:03
 - **sbuild 0.85.7** (celui de T et de D, dans la racine noble) : **absent des caches, non lu**. Ce qu'il faudrait y lire : s'il écarte `./dev` à l'extraction et s'il recrée les entrées. Deux façons :
   - télécharger `libsbuild-perl_0.85.7` depuis `snapshot.ubuntu.com` (accord nommé, un `.deb` de la liste de la racine relevée en L1) et lire son code ;
   - attendre la première construction de deb dans la racine noble (banc de D, BE2), où un échec serait visible.
+- **Prix si 0.85.7 refuse un chroot sans entrées `./dev`** : l'échec n'apparaît qu'au banc de D, après la signature de T, B, L2 et P. Il faudrait alors retoucher la recette de T et resigner la chaîne. La lecture par téléchargement sera demandée **dans un second envoi**, après la réponse à cette question, si le levier est retenu.
 
 ## Prix d'un échec tardif
 
@@ -52,7 +53,7 @@ Sans mesure de plus, **la première mesure de 1.5.7 avec `mknod` sous le levier 
 
 | Option (libellé) | Contenu | Ce que la réponse lance | Prix lu |
 |---|---|---|---|
-| **« Levier ./dev (Reco.) »** | Voie 1 avec `--skip=output/dev` dans la recette du chroot de T (non signée) et dans le script du rejeu. La politique garde l'égalité de couche, comme pour Debian 12. Repli nommé : la comparaison sans `./dev` (option suivante) | **BE1b**, banc local sans réseau ni sudo, sur le cache `16/u24-be1` (miroir et `.deb` de BE1) : trois bâtis (1.4.3 deux fois, 1.5.7 une fois) avec le levier. Script à écrire après l'accord, commité et relu avant lancement | Lu, non mesuré. Chemin avec `mknod` non joué avant le pod de T (1.4.3) et RV (1.5.7). sbuild 0.85.7 non lu |
+| **« Levier ./dev (Reco.) »** | Voie 1 avec `--skip=output/dev` dans la recette du chroot de T (non signée) et dans le script du rejeu. La politique garde l'égalité de couche, comme pour Debian 12. Repli nommé : avant la signature de T, l'option suivante ; après, une comparaison qui écarte les entrées sous `./dev` (`prefixe` et `reste` ne s'appliquent plus : il n'y a plus de préfixe fixe), ou une nouvelle signature | **BE1b**, banc local sans réseau ni sudo, sur le cache `16/u24-be1` (miroir et `.deb` de BE1) : trois bâtis (1.4.3 deux fois, 1.5.7 une fois) avec le levier. Script à écrire après l'accord, commité et relu avant lancement ; effets dans la section BE1b ci-dessous | Lu, non mesuré. Chemin avec `mknod` non joué avant le pod de T (1.4.3) et RV (1.5.7). sbuild 0.85.7 non lu : échec possible au banc de D |
 | **« Comparer sans ./dev »** | Voie 1 sans levier. La politique de noble écarte les 15 en-têtes `./dev` et compare le reste au bit près (outil `u24-be1-outils.py`, sous-commandes `prefixe` et `reste`) | rien | **Changement de politique** par rapport à Debian 12. Mesuré par BE1 sur le substitut, sans `mknod` |
 | **« Liste des paquets »** | Voie 3 : la politique lie le chroot par sa liste (noms, versions, sha256 des `.deb`), et non par ses bits | rien | Changement de politique plus large : deux chroots de même liste mais d'octets différents seraient admis |
 | **« Racine noble en VM »** | Voie 2 : rebâtir dans la VM une racine noble, puis lancer mmdebstrap 1.4.3 et sbuild 0.85.7 depuis cette racine | rien | Le plus cher : outillage neuf dans la VM, avec le trousseau d'Ubuntu et sudo |
@@ -67,15 +68,22 @@ Sans mesure de plus, **la première mesure de 1.5.7 avec `mknod` sous le levier 
 
 Mêmes entrées et même méthode que l'étape `local` de BE1 (`unshare --map-auto --map-root-user -n -m -p --fork`, puis `chroot`, `--mode=root`, sans `mknod`). Seul ajout aux deux commandes : `--skip=output/dev`. Sortie sous `16/u24-be1b/`, le cache de BE1 lu sans écriture.
 
+**Ce que lance la réponse « Levier ./dev (Reco.) »**, et rien d'autre :
+- écrire `u24-be1b.sh` (copie de l'étape `local` de `u24-be1.sh`, plus le levier), le commiter, le faire relire, recommiter, puis le lancer **en arrière-plan** ;
+- aucun réseau (espace de noms réduit à `lo`), ni sudo, ni cluster, ni Zot, ni VM, ni signature, ni téléchargement ;
+- **racines transitoires**, sous `16/u24-be1b/`, effacées en fin d'étape par `find … -delete` : la racine de l'image extraite deux fois (3 443 entrées chacune) et **une copie neuve** de `06/lintian/chroot` (434 423 559 octets, `du -sb`), jamais ce dossier lui-même ;
+- **place laissée** : trois tars d'environ 386 Mo (1 158 167 040 octets pour ceux de BE1, `du -sb`), plus les journaux ; au plus 1,6 Go pendant l'étape ;
+- **reprises après erreur : non comprises**. Un arrêt du script se rapporte, et la reprise se demande.
+
 | Repère | Prédiction | Confiance |
 |---|---|---|
 | V1 | Les trois bâtis réussissent (code 0) | haute |
-| V2 | Aucun en-tête écrit à la main : la première entrée du tar est `./`, écrite par GNU tar | haute (lu) |
+| V2 | Aucun des 15 en-têtes écrits à la main : pas d'entrée `./dev/<nom>`, pas de champ magique `ustar␠␠` de forme GNU avant l'entrée `./` | haute (lu) |
 | V3 | `./dev` est présent, en répertoire, et **vide** dans les trois tars | moyenne-haute : chemin sans `mknod`, retrait par les tâches de nettoyage |
 | V4 | sha256 de a1 = sha256 de a2 | haute (BE1) |
 | V5 | **sha256 de a1 = sha256 de b** | moyenne : même `tar` amont (1.35) mais révisions différentes (Ubuntu et Debian) ; le reste était déjà égal en BE1 |
 | V6 | `status` égal à la liste (132), `/usr` fusionné, dans les trois | haute (BE1) |
-| V7 | Taille de chaque tar : multiple de 10 240 octets, différente de 386 055 680 | moyenne |
+| V7 | Diff par entrée (`u24-be1-outils.py diff`) entre a1 de BE1b et a1 de BE1 : seule différence, l'entrée `./dev` (répertoire), présente dans BE1b seulement. Le levier ne change rien d'autre | moyenne-haute |
 | V8 | Aucun fichier écrit hors de `16/u24-be1b/` et du journal ; `06/lintian/chroot` inchangé | haute |
 
 **Lecture écrite d'avance** :
@@ -87,5 +95,9 @@ Mêmes entrées et même méthode que l'étape `local` de BE1 (`unshare --map-au
 
 ## Constats annexes
 
-- **Place libre de `/home`** : 154 Go à 20:03Z (`df -h`), contre 188 Go à 19:14Z. Aucune tâche de la session ne tournait entre-temps ; la baisse n'est pas attribuée.
+- **Place libre de `/home` en baisse de 34 Go** : 154 Go à 20:03Z (`df -h`), contre 188 Go à 19:14Z, et 223 Go avant l'étape `local` de BE1. Aucune tâche de la session ne tournait entre-temps ; la baisse n'est pas attribuée. BE1b prendrait au plus 1,6 Go.
 - **Budget** : 166,0 h de calendrier à 20:03Z depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) n'est pas atteint.
+
+## Relectures
+
+- Note relue par le conseiller sur `4155b699`, après le commit. Retouches qui ont suivi : effets de BE1b listés, prix de sbuild 0.85.7, chemin sans `mknod` lu en entier dans les deux versions, repli après signature, V2 et V7 reformulées, contrôle « `./dev` vide » nommé pour T et RV. **Ces retouches ne sont pas relues.**
