@@ -2,7 +2,9 @@
 ce script). closure fetch sur une demande entière (pip-sigstore) ou petite (rfc8785 seul), par un mandataire de banc qui sert une
 copie de la capture authentifiée du vrai Nexus avec les roues (nexus/captures-pip-roues-auth, passage 36b : cadrage-pip-binaire.md,
 « Témoins pip sur la capture authentifiée ») ; nous-roues ne sert plus que de contrôle des roues capturées et de référence de PW3 ;
-réseau ouvert, HTTPS_PROXY mort pour closure.
+réseau ouvert, HTTPS_PROXY mort pour closure. PW16 à PW22 : la même chose par la façade (closure copié sous le nom hermeto,
+fetch-deps avec allow_binary ou binary) ; PH1 à PH3 : le filtre de roues de Hermeto, exécuté par son interpréteur
+(pip_filtre_hermeto.py) ; cadrage-pip-binaire.md, « Façade avec des roues ».
 Identifiants CANARIS du banc, jamais réels. Le nom de 127.0.1.1 est écrit <nom> dans le journal.
 
 Usage : python3 -I -B pip_temoins.py <closure> <dossier de travail neuf> [<sortie de référence, pour PW3 : celle de l'essai, ou nous-roues dans le rejeu (égales, essai 1)>]
@@ -54,6 +56,10 @@ if os.path.exists(W):
     sys.exit(f"ARRÊT : {W} existe déjà")
 os.makedirs(W)
 NOM = socket.gethostbyaddr("127.0.1.1")[0]
+# façade : copie du binaire sous le nom hermeto (les bancs copient au lieu de lier)
+HERMETO = os.path.join(W, "bin-hermeto", "hermeto")
+os.makedirs(os.path.dirname(HERMETO))
+shutil.copy2(closure, HERMETO)
 
 
 def net(s):
@@ -171,7 +177,9 @@ def strace_compte(p):
     return ok, ko
 
 
-def lance(ident, src, roues=True, mdp=MDP, pip_url=PIPB, proxies=True, path=None, extra=None, strace=False, maison=None):
+def lance(ident, src, roues=True, mdp=MDP, pip_url=PIPB, proxies=True, path=None, extra=None, strace=False, maison=None, entree=None):
+    """entree : objet pip d'une demande de la façade (closure appelé hermeto, fetch-deps), qui lit elle-même HERMETO_* ;
+    roues est alors sans effet."""
     d = os.path.join(W, ident)
     os.makedirs(d, exist_ok=True)
     h = maison or os.path.join(d, "maison")
@@ -187,6 +195,8 @@ def lance(ident, src, roues=True, mdp=MDP, pip_url=PIPB, proxies=True, path=None
     out = os.path.join(d, "out")
     cmd = [closure, "fetch", src, out, '[{"type": "pip", "path": "install"}]'] + (["--wheels"] if roues else []) + \
         (["--hermeto-proxies"] if proxies else [])
+    if entree is not None:
+        cmd = [HERMETO, "fetch-deps", json.dumps({"packages": [entree]}), "--source", src, "--output", out]
     if strace:
         cmd = ["strace", "-f", "-qq", "-e", "trace=execve", "-o", os.path.join(d, "strace")] + cmd
     t = time.monotonic()
@@ -275,6 +285,7 @@ if ESSAI:
 urls = collections.Counter(("préfixe des fichiers du mandataire" if f["url"].startswith(f"https://localhost:{PORT}/repository/pypi-proxy/packages/")
                             else f["url"].split("/")[2]) for f in x["c"]["files"] if f["path"].endswith(".whl"))
 print(f"PW3 : {resume(x, j)} ; deps/pip égal à la référence : {eg} ; URL des roues : {dict(urls)}", flush=True)
+pw3, pw3_j = x, journal(j)
 
 # PW4a : identifiants faux partout ; PW4b : fichiers pypi refusés en 401
 m, j = mandataire("PW4a", entiere, PORT, ["--exige-auth", exige])
@@ -438,6 +449,60 @@ finally:
     arret([m])
 ok, _ = strace_compte(os.path.join(x["d"], "strace"))
 print(f"PW15 : {resume(x, j)} ; lancements de python3 : {ok.get('python3', 0)}", flush=True)
+
+
+# PW16 à PW22 : la façade (closure appelé hermeto) avec des roues (cadrage-pip-binaire.md, « Façade avec des roues »)
+def fichiers_pip(out):
+    d = os.path.join(out, "deps/pip")
+    return {f: sha(os.path.join(d, f)) for f in os.listdir(d)} if os.path.isdir(d) else {}
+
+
+def facade(x):
+    b = os.path.join(x["out"], "bom.json")
+    marques = "-"
+    if os.path.exists(b):
+        marques = sum(1 for c in json.load(open(b)).get("components", [])
+                      if any(p.get("name") == "hermeto:pip:package:binary" for p in c.get("properties", [])))
+    netrc = [os.path.relpath(os.path.join(r, f), x["out"]) for r, _, fs in os.walk(x["out"]) for f in fs if "netrc" in f]
+    return (f"bom.json {'présent' if os.path.exists(b) else 'absent'} ; composants marqués hermeto:pip:package:binary : {marques} ; "
+            f"canaris (login, mot de passe, base64) : {canaris(x, [LOGIN, MDP, b64(LOGIN, MDP)])} ; netrc sous la sortie : {netrc or 'aucun'}")
+
+
+ref = fichiers_pip(pw3["out"])
+for ident, e, st in (("PW16", {"type": "pip", "path": "install", "allow_binary": True}, True),
+                     ("PW17", {"type": "pip", "path": "install", "binary": {}}, False),
+                     ("PW18", {"type": "pip", "path": "install", "binary": {"packages": "rfc8785"}}, False),
+                     ("PW19", {"type": "pip", "path": "install"}, True)):
+    m, j = mandataire(ident, entiere, PORT, ["--exige-auth", exige])
+    try:
+        x = lance(ident, src_entiere, entree=e, strace=st)
+    finally:
+        arret([m])
+    s = f"{ident} : {resume(x, j)} ; deps/pip égal à PW3 : {fichiers_pip(x['out']) == ref} ; journal égal à PW3 : {journal(j) == pw3_j}"
+    if st:
+        ok, _ = strace_compte(os.path.join(x["d"], "strace"))
+        s += f" ; lancements de python3 : {ok.get('python3', 0)}"
+    print(f"{s} ; {facade(x)}", flush=True)
+
+for ident, e, k in (("PW20", {"type": "pip", "path": "install", "binary": {"x": 1}}, {}),
+                    ("PW21", {"type": "pip", "path": "install", "allow_binary": "true"}, {}),
+                    ("PW22", {"type": "pip", "path": "install", "allow_binary": True}, {"extra": {"CLOSURE_PYTHON": os.path.join(fb, "python3")}})):
+    m, j = mandataire(ident, petite, PORT, ["--exige-auth", exige])
+    try:
+        x = lance(ident, src_petite, entree=e, **k)
+    finally:
+        arret([m])
+    erreur = [l for l in x["log"].splitlines() if "ERROR" in l or "Error" in l][:1]
+    print(f"{ident} : {resume(x, j)} ; {facade(x)} ; première erreur : {net(erreur[0][:200]) if erreur else 'aucune'}", flush=True)
+
+# PH1 à PH3 : le seul filtre de roues de Hermeto 0.64.0, exécuté par son interpréteur sur les roues de nous-roues
+hpy = os.path.join(HOME, ".cache/supply-chain-poc/outils/hermeto/bin/python")
+if os.path.exists(hpy):
+    p = subprocess.run([hpy, "-I", "-B", os.path.join(BANC, "pip_filtre_hermeto.py"), os.path.join(CAS, "nous-roues/deps/pip")],
+                       capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    print(net((p.stdout + p.stderr).strip()), flush=True)
+else:
+    print("PH : interpréteur de Hermeto absent (N)", flush=True)
 
 n = subprocess.run(["find", os.path.join(MI, "python/3.13.12"), "-newer", mise_avant], capture_output=True, text=True).stdout.split()
 print(f"dossier de Python de mise : {len(n)} entrée(s) modifiée(s) depuis le début", flush=True)
