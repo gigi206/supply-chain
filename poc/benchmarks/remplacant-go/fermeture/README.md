@@ -172,6 +172,25 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   read for bundler. Named gaps: an absolute redirection to any https host is followed (without credentials); a 401 or 403
   on an index or a spec in the middle of a run lets up to 2 requests per remaining gem go with the credentials; about 10 s
   per run (the index). The façade leaves the platform gems out, as Hermeto does.
+- **yarn 1 by the real yarn** (owner's decisions of 11/12/2026, `../cadrage-yarn1-binaire.md`, `../verdicts-yarn1-binaire.md`):
+  for a `yarn.lock` v1, yarn 1.22.22 downloads the registry and https archives, once, into its offline mirror; closure no
+  longer downloads them. Gates before yarn: the entries' rules (supplement, reviewed list, addresses; an entry left without a
+  strong digest refuses the package before yarn), two addresses under one mirror name refused (an npm alias admitted), and no
+  ancestor directory of yarn's copy whose `package.json` or `yarn.json` has a `workspaces` key (yarn would take it as the root of
+  the project and write outside the copy: decision « Refuser l'ancêtre »; place the output elsewhere). Git entries are cloned by
+  closure as before; `git archive` of the commit is put into the mirror under the name yarn reads, so that yarn runs neither git
+  nor the nested install of a repository with a `prepare` script. yarn runs on a disposable copy under `<output>/.tmp-yarn1`
+  (manifests without `scripts`, `yarn.lock`, file: archives; no `.yarnrc`, `.npmrc` nor `.yarn/`) as `node <corepack.js>
+  yarn@1.22.22 install --disable-pnp --ignore-engines --no-default-rc --non-interactive --frozen-lockfile --ignore-scripts
+  --cache-folder`, node from `FindNode`, corepack.js beside it or `CLOSURE_COREPACK` (absolute), version probed first; whole
+  environment: PATH = node's directory, new HOME, the caller's `COREPACK_HOME` (or corepack's default) with network, project spec
+  and `.corepack.env` off, `YARN_IGNORE_PATH`, `YARN_IGNORE_SCRIPTS`, `YARN_CACHE_FOLDER`, the mirror, `NODE_USE_SYSTEM_CA=1` and
+  the caller's `SSL_CERT_FILE`. After yarn: `yarn.lock` unchanged, every mirror file expected and verified (registry and https by
+  their digests, git equal to closure's archive), none missing; then written where closure wrote them before (`deps/npm`,
+  `deps/npm-url`, unchanged form, `inject` and part E). All or nothing per package. No proxy for yarn 1, as Hermeto; `--cache` not
+  read. Named gaps: yarn follows redirections outside the reviewed list; it extracts `node_modules` in the copy, unused; at build
+  time a git dependency with `prepare` served by closure would be cloned by yarn with its nested install (N); the git archive of
+  a refused package stays in `deps/git`; a failed corepack leaves an empty temporary directory in `COREPACK_HOME`.
 - **Registry proxy** (owner's decisions "Les honorer", "Oui, le mandataire", then "Oui, phase 2", 04/12/2026; ADR 0009 additifs):
   `HERMETO_<MANAGER>__PROXY_URL` (case-insensitive, wins over `<manager>.proxy_url` of `--config-file`; `goproxy_url` moves to
   gomod), set by konflux-build-cli for all seven managers whatever the request; the proxy of a manager not requested, and the
