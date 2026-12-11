@@ -1,0 +1,49 @@
+début 2026-12-11T13:11:26Z ; gem 3.6.7
+Nexus : docker.io/sonatype/nexus3@sha256:2f5fe227cc673b2ac3ec8ac2ebe4c4e3dfa4717ac837396be4469917e ; dépôt cargo-proxy (cargo) -> https://index.crates.io
+-- NX-1, BG-5, BG-6, BG-9, NX-3 (partagé) : propshaft puis arturo, GEM_SPEC_CACHE partagé
+== propshaft (propshaft, tout, GEM_SPEC_CACHE partage) : 86 invocations ; codes  86 0;
+    86 nom-oracle;  86 ck-égal;  86 oracle-égal;
+   durées : min 9.25 s, médiane 10.00 s, max 12.47 s, total 864.3 s
+   demandes au frontal :  86 gems/200; 86 index/200; 86 quick/200;
+   index par invocation : 86 demandes d'index pour 86 invocations
+== arturo (arturo, tout, GEM_SPEC_CACHE partage) : 77 invocations ; codes  77 0;
+    77 nom-oracle;  77 ck-égal;  77 oracle-égal;
+   durées : min 9.20 s, médiane 9.89 s, max 11.29 s, total 765.9 s
+   demandes au frontal :  77 gems/200; 77 index/200; 77 quick/200;
+   index par invocation : 77 demandes d'index pour 77 invocations
+-- BG-7 : entrées de plateforme de kamal et de gemspec
+== kamal-plateformes (kamal, plateforme, GEM_SPEC_CACHE partage) : 5 invocations ; codes  5 0;
+    5 nom-oracle;  5 ck-absent;  5 oracle-égal;
+   durées : min 10.00 s, médiane 10.17 s, max 11.15 s, total 52.5 s
+   demandes au frontal :  5 gems/200; 5 index/200; 6 quick/200;
+   index par invocation : 5 demandes d'index pour 5 invocations
+== gemspec-plateformes (gemspec, plateforme, GEM_SPEC_CACHE partage) : 6 invocations ; codes  6 0;
+    6 nom-oracle;  6 ck-absent;  6 oracle-égal;
+   durées : min 10.37 s, médiane 10.66 s, max 11.61 s, total 65.4 s
+   demandes au frontal :  6 gems/200; 6 index/200; 7 quick/200;
+   index par invocation : 6 demandes d'index pour 6 invocations
+-- NX-3 (neuf) : 5 gems de propshaft, GEM_SPEC_CACHE neuf à chaque invocation
+== propshaft-neuf (propshaft, tout, GEM_SPEC_CACHE neuf) : 5 invocations ; codes  5 0;
+    5 nom-oracle;  5 ck-égal;  5 oracle-égal;
+   durées : min 9.42 s, médiane 9.86 s, max 10.32 s, total 49.6 s
+   demandes au frontal :  5 gems/200; 5 index/200; 5 quick/200;
+   index par invocation : 5 demandes d'index pour 5 invocations
+-- BG-2b : bigdecimal, json, prism, racc de propshaft, sous strace (execve, openat, connect)
+== bg2b (propshaft, noms:bigdecimal,json,prism,racc, GEM_SPEC_CACHE neuf) : 4 invocations ; codes  4 0;
+    4 nom-oracle;  4 ck-égal;  4 oracle-égal;
+   durées : min 10.67 s, médiane 10.98 s, max 11.06 s, total 43.7 s
+   demandes au frontal :  4 gems/200; 4 index/200; 4 quick/200;
+   index par invocation : 4 demandes d'index pour 4 invocations
+   e1 : execve 3 ( 1 execve("/usr/bin/env"; 1 execve("/usr/bin/gem"; 1 execve("/usr/bin/ruby";) ; connect : sin_port=htons(18443) inet_addr("127.0.0.1") sin_port=htons(18443) inet_addr("127.0.0.1") sin_port=htons(18443) inet_addr("127.0.0.1") ; .rb hors des dossiers de Ruby :  ; écrits : <e>/speccache/127.0.0.1%18443/repository/rubygems-proxy/quick/Marshal.4.8/bigdecimal-4.1.2.gemspec <e>/speccache/127.0.0.1%18443/repository/rubygems-proxy/specs.4.8 <e>/vide/bigdecimal-4.1.2.gem /proc/self/task/1286561/comm 
+   e2 : execve 3 ( 1 execve("/usr/bin/env"; 1 execve("/usr/bin/gem"; 1 execve("/usr/bin/ruby";) ; connect : sin_port=htons(18443) inet_addr("127.0.0.1") sin_port=htons(18443) inet_addr("127.0.0.1") sin_port=htons(18443) inet_addr("127.0.0.1") ; .rb hors des dossiers de Ruby :  ; écrits : <e>/speccache/127.0.0.1%18443/repository/rubygems-proxy/quick/Marshal.4.8/json-2.20.0.gemspec <e>/speccache/127.0.0.1%18443/repository/rubygems-proxy/specs.4.8 <e>/vide/json-2.20.0.gem /proc/self/task/1286666/comm 
+   e3 : execve 3 ( 1 execve("/usr/bin/env"; 1 execve("/usr/bin/gem"; 1 execve("/usr/bin/ruby";) ; connect : sin_port=htons(18443) inet_addr("127.0.0.1") sin_port=htons(18443) inet_addr("127.0.0.1") sin_port=htons(18443) inet_addr("127.0.0.1") ; .rb hors des dossiers de Ruby :  ; écrits : <e>/speccache/127.0.0.1%18443/repository/rubygems-proxy/quick/Marshal.4.8/prism-1.9.0.gemspec <e>/speccache/127.0.0.1%18443/repository/rubygems-proxy/specs.4.8 <e>/vide/prism-1.9.0.gem /proc/self/task/1286784/comm 
+   e4 : execve 3 ( 1 execve("/usr/bin/env"; 1 execve("/usr/bin/gem"; 1 execve("/usr/bin/ruby";) ; connect : sin_port=htons(18443) inet_addr("127.0.0.1") sin_port=htons(18443) inet_addr("127.0.0.1") sin_port=htons(18443) inet_addr("127.0.0.1") ; .rb hors des dossiers de Ruby :  ; écrits : <e>/speccache/127.0.0.1%18443/repository/rubygems-proxy/quick/Marshal.4.8/racc-1.8.1.gemspec <e>/speccache/127.0.0.1%18443/repository/rubygems-proxy/specs.4.8 <e>/vide/racc-1.8.1.gem /proc/self/task/1286859/comm 
+-- NX-2 : tailles des index capturés
+   specs.4.8.gz : 6479491 octets ; {"code": 200, "type": "application/gzip", "location": null}
+   latest_specs.4.8.gz : absent octets ; 
+   prerelease_specs.4.8.gz : absent octets ; 
+   captures : 282 fichiers, 86M
+   manifeste : 564 lignes dans banc/nexus-captures-gem.sha256
+time="2026-12-11T14:42:59+01:00" level=warning msg="StopSignal SIGTERM failed to stop container closure-nexus in 10 seconds, resorting to SIGKILL"
+Nexus retiré : conteneur absent, volume absent, mot de passe absent
+fin 2026-12-11T13:43:01Z

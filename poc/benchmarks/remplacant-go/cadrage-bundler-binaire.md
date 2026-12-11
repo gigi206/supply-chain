@@ -339,3 +339,34 @@ version avant ; `gem fetch` exige l'index complet, les specs `quick/` et les gem
 donc une demande entière, et le journal ne note que le code et le chemin. NX-3 se mesure ainsi : **nombre de demandes
 d'index par invocation**. Partagé : 3 demandes pour la première invocation, puis 0 ou 3 par invocation (N, c'est ce qui est
 mesuré). Neuf : 3 par invocation. Chaque invocation est bornée à 900 s (`timeout`, hors de strace).
+
+## Mesures de la phase 3 (2026-12-11T13:11:26Z à 13:43:01Z, `banc/nexus_gem.sh` sur `c2d8f465`, journal `resultats/nexus-gem-1.txt`)
+
+Nexus 3.94.0 au digest attendu, retiré à la fin (conteneur, volume et mot de passe absents). Captures : 282 fichiers, 86 Mo,
+dans `nexus/captures-gem`, manifeste commité (`banc/nexus-captures-gem.sha256`, 564 lignes). 183 invocations de
+`gem fetch`, toutes en code 0.
+
+| Mesure | Prédiction | Mesuré | Verdict |
+|---|---|---|---|
+| NX-1, ce que sert le Nexus | 200 pour les trois index, les specs `quick/` et `gems/` | 200 partout. Mais sur un téléchargement réussi, `gem` ne demande qu'**un** index, `specs.4.8.gz` : `latest_specs` et `prerelease_specs` ne sont jamais demandés. Les trois demandes de BG-4 étaient des replis après un 404 | **tenue** pour les codes ; prédiction des trois index **fausse** |
+| NX-2, taille | N | `specs.4.8.gz` : 6 479 491 octets (`application/gzip`) ; 26 599 652 octets une fois décompressé dans `GEM_SPEC_CACHE` | mesuré |
+| NX-3, `GEM_SPEC_CACHE` partagé | 0 ou 3 demandes d'index par invocation | **1 par invocation** (86 pour 86 sur propshaft, 77 pour 77 sur arturo). Le frontal ôte `If-Modified-Since` : une revalidation n'y est pas distinguable d'une demande entière, et l'index entier est reçu à chaque fois | mesuré, avec cette limite |
+| NX-3, neuf | 3 par invocation | 1 par invocation (5 pour 5) | prédiction **fausse** (même cause que NX-1) |
+| BG-5, octets | sha256 = `CHECKSUMS`, 163 sur 163 | **163 sur 163** (propshaft 86, arturo 77) ; et 183 sur 183 égaux à la fermeture de l'oracle | **tenue** |
+| BG-6, nom | nom de l'oracle | 183 sur 183 | **tenue** |
+| BG-7, plateformes | fichier de la plateforme, sha256 de l'oracle | 14 sur 14 (3 de propshaft, 5 de kamal dont deux `-musl` et un `-gnu`, 6 de gemspec dont `arm-linux` et `x86-linux`), noms et sha256 égaux à l'oracle. Une spec de plus par passage : celle de la gem pure (`nokogiri-<v>.gemspec.rz`), à la première invocation | **tenue** |
+| BG-2b, code chargé sur un vrai téléchargement (bigdecimal, json, prism, racc) | aucun `execve` après ruby, aucune connexion hors du frontal, aucun `.rb` hors de Ruby, rien d'écrit hors du dossier courant, de `GEM_SPEC_CACHE` et de `HOME` | 3 `execve` (`env`, `gem`, `ruby`) ; 3 connexions, toutes à 127.0.0.1:18443 ; aucun `.rb` hors de Ruby ; écrits : la spec et l'index dans `GEM_SPEC_CACHE`, la gem dans le dossier courant, et `/proc/self/task/<tid>/comm` (nom d'un fil) | **tenue** |
+| BG-9, durée | 0,3 à 1 s (confiance faible) | médiane 9,9 à 10,7 s par invocation (min 9,20 s, max 12,47 s), même avec l'index en cache. propshaft : 864 s pour 86 gems ; arturo : 766 s pour 77 | prédiction **fausse** |
+
+### Lecture
+
+- **Le prix de `gem fetch` est le temps** : environ 10 s par gem, que l'index soit en cache ou non. La cause n'est pas
+  mesurée ; l'index décompressé fait 26,6 Mo et rubygems le lit par `Gem::SafeMarshal`, en Ruby. Pour propshaft, c'est
+  14 min en série, contre quelques secondes pour le client de closure. Des invocations en parallèle diviseraient ce temps,
+  sans le mesurer ici.
+- **Sûreté** : sur un vrai téléchargement, `gem fetch` ne lance rien, ne joint que sa source et n'écrit que dans le dossier
+  courant et son cache. Il ne lit ni n'exécute rien de la gem reçue qui soit visible dans ces traces.
+- **Exigence sur le mandataire** : un seul index (`specs.4.8.gz`, 6,5 Mo par invocation à travers ce frontal), une spec
+  `quick/` par gem, et la gem sous `gems/`. Le Nexus 3.94.0 sert les trois.
+- **Restent N** : identifiants et redirections (phase 4, hors réseau sur `captures-gem`), et la revalidation de l'index par
+  un Nexus en direct.
