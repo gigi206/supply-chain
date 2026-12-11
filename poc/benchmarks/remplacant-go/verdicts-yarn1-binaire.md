@@ -88,3 +88,69 @@ Prédictions : [cadrage-yarn1-binaire.md](cadrage-yarn1-binaire.md), sections 4 
 7. **Point dur, Y11** : un `package.json` parent qui déclare `workspaces` fait de ce parent la racine du projet. yarn écrit alors
    `node_modules` hors de la copie, sans lire le verrou de la copie, et rend le code 0. Les canaris ne sont pas exécutés.
 8. Sans `--cache-folder`, yarn 1 écrit son cache sous `/tmp/.yarn-cache-<uid>` : closure doit toujours le donner.
+
+## Additif après relecture du conseiller (relevé `date -u` : 2026-12-11T17:30:28Z), avant les mesures Y13 à Y15
+
+### Corrections
+
+- **Y9** : « un seul lancement échoue, les deux lancements sont nécessaires » dépasse la mesure. Le banc ne créait pas le
+  dossier du miroir d'avance, alors que Hermeto le crée (`yarn_classic/main.py`:63-64). Il faut écrire : un seul lancement
+  échoue **dans ce banc**, cause N.
+- **Y3** : mesuré par `yarn config`, pas par `install`.
+- **`--frozen-lockfile`** ne protège pas quand yarn ne trouve aucun verrou (Y11 : « No lockfile found », code 0).
+- **Conception** : `COREPACK_ENV_FILE=0`, porte validée de yarn 2+, manquait au banc et à la section 2 du cadrage. Il s'y
+  ajoute. Le `PATH` réduit à node et yarn suppose que yarn ne clone pas lui-même. Il dépend donc de la décision git.
+- **yarn 2+ et un `package.json` parent** : N, reste nommé, non mesuré ici.
+
+### Lectures (yarn 1.22.22, `$POC_OUTILS/corepack/v1/yarn/1.22.22/lib/cli.js`)
+
+- **Dépendance git avec `prepare`** :
+  - `fetchFromExternal` choisit selon la seule présence d'un script `prepare` dans le `package.json` du dépôt (l. 89813-89846) ;
+  - avec `prepare`, `fetchFromInstallAndPack` (l. 89860-89890) clone le dépôt dans un dossier temporaire, crée une
+    **configuration neuve** (`binLinks`, `cwd`, `disablePrepublish`, `production` seuls), y lance une **installation
+    imbriquée** sur le verrou du dépôt, puis le compresse (`_packToTarball`) dans le miroir et le cache ;
+  - sans `prepare` (cas de fecha : ses scripts sont `test-only`, `test`, `build` et `format`), c'est `fetchFromGitArchive`.
+    Y6 n'a donc couvert que ce cas.
+  - Dans la configuration neuve, `ignoreScripts` vient de `opts.ignoreScripts`, que l'appel ne passe pas, ou de l'option
+    `ignore-scripts` de la configuration (l. 41067). Celle-ci est nourrie par les variables `yarn_*` de l'environnement
+    (`mergeEnv('yarn_')`, l. 92608). Le drapeau `--ignore-scripts` de la commande ne descend donc pas : seul
+    `YARN_IGNORE_SCRIPTS` le ferait (lecture, à mesurer).
+  - `enableDefaultRc` vaut vrai par défaut dans la configuration neuve (l. 41120) : les `.yarnrc` et `.npmrc` du dépôt cloné
+    seraient lus (N).
+- **`findWorkspaceRoot`** (l. 41521-41545) : remonte de la copie vers la racine et s'arrête au **premier** dossier, la copie
+  comprise, dont le manifeste déclare `workspaces` :
+  - si le chemin relatif de la copie est vide ou correspond à un motif, ce dossier est la racine ;
+  - sinon la recherche rend `null`, et la copie reste la racine.
+  Une copie qui déclare ses propres `workspaces` est donc sa propre racine.
+- **Consommateur de Hermeto** (`yarn_classic_e2e/in/Containerfile`) : `. /tmp/hermeto.env && yarn install`, sur les sources
+  d'origine (verrou non réécrit) et sans réseau. Le miroir est trouvé par `YARN_YARN_OFFLINE_MIRROR`.
+
+### Prédictions Y13 à Y15 (`banc/yarn1_suite.sh`, avant le lancement)
+
+**Y14, dépendance git avec `prepare`, sous `unshare -rn`.** Un dépôt git local porte un `prepare` et un `prepack` canaris, et
+une dépendance `left-pad@1.3.0` (registre). Un projet y pointe par `git+file://…#<commit>`, avec son `yarn.lock`.
+
+| Cas | Blocages | Prédiction |
+|---|---|---|
+| Y14a | `--ignore-scripts` et `YARN_IGNORE_SCRIPTS` (ceux de closure) | installation imbriquée tentée : nom `registry.yarnpkg.com` demandé, échec réseau, code non nul ; aucun canari |
+| Y14b | `--ignore-scripts` seul | installation imbriquée ; canari `prepare` **écrit** si elle va jusqu'au pack. Avec l'échec réseau d'abord : N |
+| Y14c | `YARN_IGNORE_SCRIPTS` seul | comme Y14a |
+| Y14d | sans dépendance de registre dans le dépôt, `--ignore-scripts` seul | installation imbriquée sans réseau, puis pack : canaris `prepare` et `prepack` **écrits**, code 0 |
+| Y14e | même dépôt que Y14d, `--ignore-scripts` et `YARN_IGNORE_SCRIPTS` | aucun canari, code 0, archive dans le miroir (N) |
+
+**Y13, construction depuis le miroir de Y6** (copie du passage 2). Sources d'origine, cache vide,
+`YARN_YARN_OFFLINE_MIRROR`, `install --offline --frozen-lockfile --ignore-scripts`, sous `unshare -rn`, `execve` tracés.
+
+| Cas | Prédiction |
+|---|---|
+| Y13 | code 0 ; aucune exécution de git : l'archive git est prise dans le miroir |
+| Y13r | une archive du registre altérée (contenu changé, archive valide) : refus « Integrity check failed » |
+| Y13u | l'archive d'URL (sha1 seul) altérée : refus (sha1 du fragment, N) |
+| Y13g | l'archive git altérée : **acceptée** (aucune empreinte dans le verrou), code 0 (N). Si cela tient, le miroir perd pour git la preuve par commit que garde la forme actuelle de closure |
+
+**Y15, racine d'espaces de travail, sous `unshare -rn`** (projet sans dépendance de `yarn_classic_corepack_ignored`) :
+
+| Cas | Prédiction |
+|---|---|
+| Y15a | parent dont le motif `workspaces` ne correspond pas à la copie : code 0, `node_modules` dans la copie seulement, rien d'écrit dans le parent |
+| Y15b | la copie déclare ses propres `workspaces` (`[]`), sous le parent piégé de Y11 : la copie est sa propre racine, rien d'écrit dans le parent |
