@@ -1,0 +1,31 @@
+début 2026-12-11T13:07:59Z
+-- Phase 5 : bundle3.3 sur un banc minimal (Gemfile à canari)
+== bb-2.5.16 : code 17 ; durée 0.38 s
+   commande : strace -f -qq -e trace=execve\,openat -o <W>/bb-2.5.16/strace env -i HOME=<W>/bb-2.5.16/maison GEM_HOME=<W>/bb-2.5.16/gemhome GEM_PATH=<W>/bb-2.5.16/gemhome GEM_SPEC_CACHE=<W>/bb-2.5.16/speccache XDG_CONFIG_HOME=<W>/bb-2.5.16/xdg/config XDG_CACHE_HOME=<W>/bb-2.5.16/xdg/cache XDG_DATA_HOME=<W>/bb-2.5.16/xdg/data PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/bundle3.3 cache --no-install --all-platforms >
+   sortie (8 dernières lignes) :
+     Don't run Bundler as root. Installing your bundle as root will break this
+     application for all non-root users on this machine.
+     Bundler 2.5.22 is running, but your lockfile was generated with 2.5.16. Installing Bundler 2.5.16 and restarting using that version.
+     There was an error installing the locked bundler version (2.5.16), rerun with the `--verbose` flag for more details. Going on using bundler 2.5.22.
+     Could not reach host index.rubygems.org. Check your network connection and try
+     again.
+   fichiers .gem écrits : 
+   execve : 6 ; programmes :  2 execve("/bin/sh"; 1 execve("/usr/bin/bundle3.3"; 1 execve("/usr/bin/env"; 1 execve("/usr/bin/stty"; 1 execve("/usr/bin/tput";
+   .rb ouverts hors /usr/lib/ruby, /usr/share/rubygems-integration, /usr/lib/x86_64-linux-gnu/ruby : 
+   fichiers ouverts sous <W>/bb-2.5.16 (hors strace et log) : <W>/bb-2.5.16/gemhome/bundler.lock <W>/bb-2.5.16/src/.bundle/config <W>/bb-2.5.16/src/Gemfile <W>/bb-2.5.16/src/Gemfile.lock 
+   canaris écrits : bundle-2.5.16 
+== bb-2.6.5 : code 17 ; durée 0.38 s
+   commande : strace -f -qq -e trace=execve\,openat -o <W>/bb-2.6.5/strace env -i HOME=<W>/bb-2.6.5/maison GEM_HOME=<W>/bb-2.6.5/gemhome GEM_PATH=<W>/bb-2.6.5/gemhome GEM_SPEC_CACHE=<W>/bb-2.6.5/speccache XDG_CONFIG_HOME=<W>/bb-2.6.5/xdg/config XDG_CACHE_HOME=<W>/bb-2.6.5/xdg/cache XDG_DATA_HOME=<W>/bb-2.6.5/xdg/data PATH=/usr/bin:/bin LANG=C.UTF-8 /usr/bin/bundle3.3 cache --no-install --all-platforms > <W>/bb-
+   sortie (8 dernières lignes) :
+     Don't run Bundler as root. Installing your bundle as root will break this
+     application for all non-root users on this machine.
+     Bundler 2.5.22 is running, but your lockfile was generated with 2.6.5. Installing Bundler 2.6.5 and restarting using that version.
+     There was an error installing the locked bundler version (2.6.5), rerun with the `--verbose` flag for more details. Going on using bundler 2.5.22.
+     Could not reach host index.rubygems.org. Check your network connection and try
+     again.
+   fichiers .gem écrits : 
+   execve : 6 ; programmes :  2 execve("/bin/sh"; 1 execve("/usr/bin/bundle3.3"; 1 execve("/usr/bin/env"; 1 execve("/usr/bin/stty"; 1 execve("/usr/bin/tput";
+   .rb ouverts hors /usr/lib/ruby, /usr/share/rubygems-integration, /usr/lib/x86_64-linux-gnu/ruby : 
+   fichiers ouverts sous <W>/bb-2.6.5 (hors strace et log) : <W>/bb-2.6.5/gemhome/bundler.lock <W>/bb-2.6.5/src/.bundle/config <W>/bb-2.6.5/src/Gemfile <W>/bb-2.6.5/src/Gemfile.lock 
+   canaris écrits : bundle-2.5.16 bundle-2.6.5 
+fin 2026-12-11T13:08:00Z

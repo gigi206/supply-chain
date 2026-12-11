@@ -215,7 +215,8 @@ Prédictions, sur les 4 cas (une invocation par entrée `GEM`) :
 
 ## Mesures des phases 1, 2 et 5 (2026-12-11T13:04:03Z à 13:04:08Z, `banc/bundler_binaire.sh` sur `93a7df23`, journal `resultats/bundler-binaire-1.txt`)
 
-Toutes sous `unshare -rn`. Dossier de banc : `~/.cache/supply-chain-argo-l3/remplacant-go/bundler-mesures-1`.
+Toutes sous `unshare -rn`. Le dossier de banc (`~/.cache/supply-chain-argo-l3/remplacant-go/bundler-mesures-1`) a été
+effacé après la lecture de ses strace ; le journal reste dans `resultats/`.
 
 | Mesure | Prédiction | Mesuré | Verdict |
 |---|---|---|---|
@@ -241,7 +242,7 @@ Toutes sous `unshare -rn`. Dossier de banc : `~/.cache/supply-chain-argo-l3/remp
   les télécharge à chaque invocation ou une fois par `GEM_SPEC_CACHE` partagé : N, en phase 3.
 - **`bundle` est confirmé comme refus** : il évalue le `Gemfile` (BB-G), lance des programmes, lit `.bundle/config` des
   sources, et tente d'installer une autre version de Bundler quand le verrou le demande (BB-V). Avec le réseau, ce serait du
-  code téléchargé puis exécuté. Trois verrous sur quatre du banc le déclencheraient.
+  code téléchargé puis exécuté. Combien de verrous du banc le déclencheraient : voir BB-V2 ci-dessous.
 - **Rien ne départage encore (a) et (b)** : la phase 3 (téléchargement servi, BG-2b, BG-5 à BG-12) demande le réseau ou un
   Nexus de banc recréé.
 
@@ -265,3 +266,27 @@ Prédiction avant le passage (`bundler_binaire.sh` en mode « phase 5 seule », 
 - **BB-V2** : sur les verrous `BUNDLED WITH 2.5.16` (gemspec) et `2.6.5` (kamal), Bundler 2.5.22 tente aussi la bascule
   (« Installing Bundler … and restarting »), plus ancienne comme plus récente. Confiance moyenne : la règle de bascule de
   Bundler 2.5 n'a pas été lue.
+
+## Mesure BB-V2 (2026-12-11T13:07:59Z à 13:08:00Z, `banc/bundler_binaire.sh` en mode « phase 5 seule » sur `2c3982fe`, journal `resultats/bundler-binaire-2.txt`)
+
+| Mesure | Prédiction | Mesuré | Verdict |
+|---|---|---|---|
+| BB-V2, verrou 2.5.16 | bascule tentée | « Installing Bundler 2.5.16 and restarting using that version », échec hors réseau, reprise en 2.5.22, canari écrit | **tenue** |
+| BB-V2, verrou 2.6.5 | bascule tentée | « Installing Bundler 2.6.5 and restarting using that version », même suite | **tenue** |
+
+Dans les deux strace, la résolution DNS de la bascule (lignes 727 et 723) précède la lecture du `Gemfile` (948 et 944),
+comme pour 4.0.16. Bundler 2.5.22 bascule donc vers une version plus ancienne comme plus récente. Les quatre verrous du
+banc portent une autre version que 2.5.22 ; trois de ces versions sont mesurées (2.5.16, 2.6.5, 4.0.16), 4.0.8 (arturo) ne
+l'est pas. Le dossier de banc `bundler-mesures-2` a été effacé après lecture.
+
+### Où en est le chapitre
+
+- **`bundle` est écarté par la session**, en lecture de la règle du propriétaire : il évalue le `Gemfile` du projet (BB-G),
+  écrit `.bundle/config` dans les sources, lance `sh`, `stty` et `tput`, et, avec le réseau, installerait puis lancerait
+  un autre Bundler avant même cette évaluation (BB-V, BB-V2). Le propriétaire peut contredire cette lecture.
+- **`gem fetch` reste le seul candidat « binaire d'origine »**. Mesuré sans réseau : aucun programme enfant, aucun code du
+  dossier courant, à condition d'un `GEM_HOME` neuf et d'`env -i`. Il exige du mandataire trois index complets
+  (`specs.4.8.gz`, `latest_specs`, `prerelease_specs`), une spec par gem (`quick/Marshal.4.8/`) et les gems sous `gems/`.
+  Rien de cela n'est dans les captures actuelles.
+- **Non mesuré, faute de téléchargement servi** : BG-2b, BG-5 à BG-12, D-B2 (le Nexus sert-il ces index, et de quelle
+  taille), et la reprise de l'index entre invocations (`GEM_SPEC_CACHE` neuf ou partagé).
