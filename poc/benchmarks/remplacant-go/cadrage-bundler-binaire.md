@@ -1,0 +1,214 @@
+# bundler : téléchargement par un binaire d'origine, cadrage et prédictions, à sec
+
+Écrit le 2026-12-11, après la décision du propriétaire « bundler à sec (Reco.) » (relevé `date -u` juste après la réponse :
+2026-12-11T12:55:35Z). Il précède les mesures et tout code.
+
+**Lancements déjà faits, hors isolement** : entre 12:52:38Z et 12:55:35Z, pour relever l'hôte avant la question, trois
+commandes ont été lancées sous le vrai `HOME` : `gem list bundler`, `ruby -e 'require "bundler"'` et `bundle3.3 --version`.
+Relevé à 13:00:51Z : `~/.gem` n'existe pas, et `~/.bundle` (2026-09-22), `~/.cache/gem` (2026-04-23) et `~/.local/share/gem`
+(2024-05-28) n'ont aucun fichier plus récent que 12:50:00Z. Aucune trace n'est donc relevée.
+
+- **Cadre général** : [cadrage-binaires-origine.md](cadrage-binaires-origine.md). Chapitres clos : gomod, yarn 2+, npm,
+  mandataires, cargo, pnpm, pip ([etat-en-vigueur.md](etat-en-vigueur.md)). Après bundler restent uv (absent de l'hôte,
+  `cadrage-binaires-origine.md`:66), yarn 1 (absent) et Maven.
+- **Ce n'est pas un type du service** : sample-app n'utilise que gomod et npm (`banc/rejeu_final.sh`:54, `npm ci` puis
+  `go build`). Ce chapitre est de la complétude, comme cargo, pnpm et pip.
+- **Point dur nommé d'avance** (`cadrage-binaires-origine.md`:80-83) : « bundler par `bundle` » n'est pas tenu par la règle
+  tant qu'une mesure ne montre pas une commande sûre. Trois issues y sont prévues : refus, maintien du téléchargement par
+  closure, commande plus étroite (« `gem fetch` par entrée, à mesurer »). Ce cadrage peut donc conclure que closure garde
+  son client.
+- **Code de Hermeto** (GPL) : lu, jamais copié. Seules des références fichier:ligne figurent ici (Hermeto 0.64.0,
+  `hermeto/core/package_managers/bundler/`).
+
+## 1. Lectures préalables (non prédites)
+
+### Ce que fait Hermeto
+
+- **Aucun binaire Ruby ne télécharge.** Hermeto télécharge lui-même chaque `.gem` par aiohttp (`main.py`:108-148), puis
+  contrôle les sommes du verrou (`main.py`:153-165). Une entrée sans somme est acceptée avec un avertissement
+  (`main.py`:158-160).
+- **Ruby ne sert qu'à lire le verrou.** Le script `scripts/lockfile_parser.rb` charge la bibliothèque Bundler
+  (`require 'bundler'`) et lit le seul `Gemfile.lock` par `Bundler::LockfileParser` (lignes 3-7). Il est lancé avec
+  `PATH` pour seul environnement (`parser.py`:68-72), et `.bundle/` est renommé le temps du lancement « pour empêcher Bundler
+  de charger des greffons » (`parser.py`:42-58). Le `Gemfile` doit exister (`parser.py`:33-39), mais il n'est jamais évalué.
+- **Gems de plateforme** : elles ne sont gardées que si le champ `binary` est posé ; sinon elles sont sautées avec un
+  avertissement (`parser.py`:96-118).
+- **Mandataire** : chaque URL est réécrite vers `proxy_url`, avec un en-tête Basic si login et mot de passe sont posés
+  (`main.py`:113-140).
+- **Dépendances git** : clonées par GitPython (`main.py`:168-177, `gem_models.py`:174-193).
+- **Adresse d'une gem de plateforme** : `downloads/<nom>-<version>-<plateforme>.gem`, et le même nom de fichier
+  (`gem_models.py`:130-142).
+- **Construction** : `BUNDLE_APP_CONFIG` pointe vers une config écrite par Hermeto (`BUNDLE_CACHE_PATH`, `BUNDLE_DEPLOYMENT`,
+  `BUNDLE_ALLOW_OFFLINE_INSTALL`, `BUNDLE_VERSION: "system"`…), et les dépôts git sont redirigés par `GIT_CONFIG_*`
+  (`main.py`:272-354).
+
+Sous « Aussi au téléchargement » (additif du 2026-12-06T22:23:02Z d'[etat-en-vigueur.md](etat-en-vigueur.md)), closure irait
+donc **plus loin que Hermeto** pour bundler, comme pour npm, pnpm et pip.
+
+### Ce que fait closure aujourd'hui
+
+- **Lecteur** : `Gemfile.lock` lu en Go (`lockfiles/others.go`:16-200). Le `Gemfile` doit exister et n'est jamais lu, car il
+  est du Ruby (`others.go`:38-40). Les sections `GEM`, `GIT` et `PATH` sont lues ; toute autre section que `CHECKSUMS`,
+  `PLATFORMS`, `RUBY VERSION`, `BUNDLED WITH` et `DEPENDENCIES` est refusée.
+- **Téléchargement** : le client de closure joint `<remote>/downloads/<nom>-<version>[-<plateforme>].gem`
+  (`http://rubygems.org/` est réécrit en `https://`), contrôle les sommes, et écrit `deps/gem/<fichier>` (`closure/sources.go`:142-149). Les sommes
+  viennent de `CHECKSUMS` ou d'un complément relu (Q8). Sans l'un ni l'autre, l'entrée est refusée (« no strong digest
+  verified », `digest/digest.go`:135-141). C'est le cas de kamal et de gemspec, refusés avec ou sans mandataire
+  (`verdicts-mandataire.md`:39).
+  Sous mandataire, il passe par la règle `bundler` (`regproxy/plan.go`:57), avec identifiants si posés.
+- **Gems de plateforme** : `closure fetch` les télécharge toutes. La façade refuse toute demande binaire de bundler (code 8,
+  `hermeto/input.go`:197-204, décision « Refuser » du 11/12). Une demande sans champ binaire laisse-t-elle de côté les gems
+  de plateforme du verrou, comme Hermeto ? Non relu : N.
+- **Dépendances git** : clonées par le vrai git (`closure/git.go`).
+- **Témoins portés par bundler** : le client de closure est éprouvé sur bundler, sur propshaft. C'est le cas de MT-403 et
+  de MT-sans et MT-faux (`banc/mandataires_temoins.sh`:37 et 132-135, `banc/mt403_bundler.sh`), et des X5 « altéré »,
+  « redirige » et « sans-repli » (`banc/konflux_mandataire.sh`:99-103 et 121-130). Ces témoins y ont été déplacés au
+  chapitre pnpm, quand pnpm est passé au vrai pnpm.
+- **Construction** (pièce E) : `closure env` pose `BUNDLE_CACHE_PATH`, `BUNDLE_FROZEN` et `BUNDLE_DISABLE_SHARED_GEMS`
+  (`environment/environment.go`:195-199). C'est le vrai `bundle` qui installe, hors réseau.
+
+### Cas bundler du banc (`~/.cache/supply-chain-argo-l3/fermetures/reel/ruby`)
+
+| Cas | gems `GEM` | dont plateforme | `CHECKSUMS` | `BUNDLED WITH` | particularités |
+|---|---|---|---|---|---|
+| arturo | 77 | 0 | oui | 4.0.8 | `PATH remote: .` ; le `Gemfile` est un seul `eval_gemfile` |
+| kamal | 72 | 5 | **non** | 2.6.5 | `PATH remote: .` (`gemspec`) |
+| propshaft | 86 | 3 | oui | 4.0.16 | `PATH remote: .` (`gemspec`) ; cas des témoins MT (`banc/mandataire_commun.sh`:43) |
+| gemspec | 54 | 6 | **non** | 2.5.16 | une source `GIT`, une source `http://rubygems.org/` |
+
+Les fermetures de l'oracle (`nous/deps/gem`) gardent toutes les gems de plateforme : 0, 5, 3 et 6. Pour kamal et gemspec,
+leurs sommes ne viennent pas du verrou ; closure, lui, refuse ces deux cas sans complément.
+
+### Ruby sur l'hôte (relevé du 2026-12-11, sans lancer `gem` ni `bundle`)
+
+- `ruby 3.3.8` (paquet `ruby3.3` 3.3.8-2ubuntu3.2). `/usr/bin/gem` est présent. Le paquet `ruby-rubygems` 3.6.7 pose
+  `/usr/lib/ruby/vendor_ruby/rubygems.rb` (3.6.7), et `/usr/lib/ruby/3.3.0/rubygems.rb` est en 3.5.22. Laquelle `gem` charge :
+  N.
+- **`bundle` n'est pas au `PATH`**. Il existe sous `/usr/bin/bundle3.3` (paquet `ruby3.3`), en Bundler 2.5.22 ; `gem list` et
+  `require 'bundler'` donnent aussi 2.5.22. Le tableau du 06/12 (« absent ») était donc inexact : l'exécutable existe, sous un
+  autre nom.
+- Trois verrous sur quatre demandent un Bundler plus récent (2.6.5, 4.0.8, 4.0.16) que celui de l'hôte.
+
+### Captures du vrai Nexus
+
+`nexus/captures/rubygems-proxy/` ne garde que des `downloads/*.gem` (corps et `.meta`), **aucun index** : ni
+`specs.4.8.gz`, ni `/info/`, ni `/api/v1/dependencies`. C'est le même manque que pour cargo (chapitre cargo, « Mandataire :
+les captures du vrai Nexus n'ont pas l'index »).
+
+## 2. Les commandes candidates
+
+| Candidat | Ce qu'il exécute | Prédiction | Issue |
+|---|---|---|---|
+| `bundle cache --no-install` (ou `bundle lock`, `bundle install`) | **évalue le `Gemfile`**, du Ruby du projet, et avec `gemspec` le `.gemspec` du projet (Ruby aussi) | canari du `Gemfile` écrit (BB-G) | contraire à « il ne faut pas faire exécuter de script de fetch » : **refus prévu**, à confirmer par la mesure |
+| `gem fetch <nom> -v <version> --platform <p>`, une fois par entrée, dans un dossier vide | le code de rubygems ; ne lit ni `Gemfile` ni `.gemspec` du projet. Ce qu'il fait de la gem reçue (métadonnée lue ou non, code chargé ou non) : N | aucun code du projet ni des gems (BG-2 sans réseau, BG-2b sur un téléchargement réussi) ; un index distant est lu (BG-4) | **candidat à mesurer** |
+| client de closure (état actuel) | aucun binaire | — | repli, comme Hermeto |
+
+Un script Ruby à nous qui appellerait la bibliothèque Bundler pour télécharger **n'est pas un candidat** : ce serait un
+outil de closure écrit en Ruby, pas le binaire d'origine.
+
+## 3. Mesures avant toute décision, avec leurs prédictions
+
+Toutes sous `unshare -rn` (sans réseau), `env -i`, `HOME`, `GEM_HOME`, `GEM_PATH`, `GEM_SPEC_CACHE` et `XDG_*` sous un
+dossier neuf, `--config-file` vers un fichier vide. `gem fetch` n'a besoin d'aucune source du projet : il est lancé dans un
+**dossier vide**. Seul `bundle` (phase 5) travaille sur une copie des sources. Nom, version et plateforme viennent du verrou
+et deviennent des arguments : une porte sur leur forme (pas de `-` en tête, caractères d'un nom de gem) est prévue, comme
+pour les noms d'espaces de travail de yarn. Script `banc/bundler_binaire.sh`,
+écrit après ce cadrage. Journaux dans `resultats/bundler-binaire-N.txt`.
+
+### Phase 1 : `gem` seul, sans mandataire
+
+- **BG-1, version et entrées de l'hôte** : `gem --version` donne 3.6.7 (rubygems de `vendor_ruby`). Confiance moyenne.
+  `gem env` relève `Gem.path`, et donc les dossiers `plugins/` de chaque chemin (dont `/var/lib/gems`). `/etc/gemrc` : est-il
+  lu malgré `--config-file`, ou faut-il `--norc` ? N.
+- **BG-2, code chargé** (strace `-f -e trace=execve,openat`, sur `gem fetch rake -v 13.4.2` sans réseau) :
+  - aucun `execve` après celui de ruby. Confiance moyenne ; pip lançait `lsb_release` et `uname`, rubygems lit `RbConfig` ;
+  - aucun `.rb` ouvert hors de `/usr/lib/ruby`, `/usr/share/rubygems-integration` et `/usr/lib/x86_64-linux-gnu/ruby` ;
+  - canaris `rubygems_plugin.rb` posés dans la copie des sources (racine et `lib/`) : non chargés. Haute confiance ;
+  - canari `rubygems_plugin.rb` dans `$GEM_HOME/plugins` : **chargé**. C'est la prédiction qui justifie un `GEM_HOME` neuf.
+    Confiance moyenne ;
+  - `RUBYOPT=-r<canari>` laissé dans l'environnement : chargé. Il justifie `env -i`. Haute confiance ;
+  - `RUBYGEMS_GEMDEPS` pointé vers un `Gemfile` canari : N.
+- **Limite de BG-2** : sans réseau, `gem fetch` échoue à l'index, avant d'avoir reçu une gem. BG-2 ne dit donc rien de ce que
+  `gem` fait d'une gem reçue. Cela, c'est BG-2b, en phase 3.
+- **BG-3, échec sans réseau** : code non nul, message qui nomme la source, pas de fichier `.gem`. Durée et relances : N.
+
+### Phase 2 : les chemins que `gem fetch` demande
+
+Mandataire de banc en mode `copie` sur un dossier **vide** (`banc/mandataire_banc.py`, chaque demande journalisée « 404
+<chemin> »), `--clear-sources --source https://127.0.0.1:<port>/repository/rubygems-proxy/`.
+
+- **BG-4, index** : `gem fetch` demande un index avant le `.gem`. Lequel (`specs.4.8.gz` complet, `latest_specs`, `/info/<nom>`
+  de l'index compact, `/api/v1/dependencies`, `quick/Marshal.4.8/<nom>-<v>.gemspec.rz`) : N. Si c'est un index `Marshal`, la
+  désérialisation d'une donnée distante est à nommer (`Gem::SafeMarshal` dans rubygems 3.6 : N).
+
+### Phase 3 : téléchargement servi
+
+L'index manque aux captures. Deux sources possibles, à choisir après BG-4 :
+- recapture par le **vrai Nexus** (mode `relais --capture`, comme pour cargo et les roues pip), qui exige de recréer le
+  conteneur Nexus de banc ;
+- mode `amont` du mandataire de banc vers rubygems.org, pour une mesure seulement.
+
+Prédictions, sur les 4 cas (une invocation par entrée `GEM`) :
+- **BG-2b, code chargé sur un téléchargement réussi** : la même mesure que BG-2 (strace, canaris), sur des gems à extension
+  native de propshaft : bigdecimal, json, prism, racc. Aucun `execve` après ruby, aucun fichier ouvert dans la gem reçue hors
+  de sa lecture comme archive. Confiance moyenne.
+- **BG-5, octets** : chaque `.gem` reçu a le sha256 de `CHECKSUMS` (arturo, propshaft) et celui de la fermeture de l'oracle
+  (les 4 cas). Haute confiance. Pour kamal et gemspec, sans `CHECKSUMS`, rien ne contrôlerait le fichier rendu par `gem`
+  hors d'un complément relu : la règle Q8 reste la même que pour le client de closure (refus sans complément).
+- **BG-6, nom et forme** : le fichier écrit porte le nom `<nom>-<version>[-<plateforme>].gem`, celui de `deps/gem` ; il est
+  écrit dans le dossier courant. Haute confiance.
+- **BG-7, plateformes** : `--platform x86_64-linux-gnu` donne `nokogiri-1.19.4-x86_64-linux-gnu.gem`, `--platform ruby` la gem
+  pure. Une plateforme absente du dépôt (`arm-linux` de gemspec) : N.
+- **BG-8, `http://rubygems.org/`** (gemspec) : la source est fixée par closure (`--source` du mandataire ou de rubygems.org
+  en `https`), donc l'entrée suit le sort des autres. Haute confiance.
+- **BG-9, durée** : de 0,3 à 1 s par invocation, donc 20 à 90 s pour propshaft. Confiance faible.
+
+### Phase 4 : identifiants et redirections (mandataire `--exige-auth`, canaris du banc)
+
+- **BG-10, canal** : login et mot de passe dans l'URL de `--source` sont envoyés en Basic. Haute confiance. Ils seraient alors
+  visibles dans la ligne de commande (`/proc/<pid>/cmdline`) : à éviter. Le même effet par `:sources:` d'un `--config-file`
+  0600 : N.
+- **BG-11, messages** : un 401 ou un 403 n'imprime pas le mot de passe (rubygems masque l'URL : N). Les canaris sont cherchés
+  dans la sortie et dans les fichiers écrits.
+- **BG-12, redirection** : `gem` suit une redirection vers un autre port ou un autre hôte. Qu'il y renvoie les identifiants :
+  N. go, pnpm, npm et pip les renvoyaient.
+
+### Phase 5 : `bundle`, pour confirmer le refus
+
+- **BB-G, évaluation** : sur un banc minimal dont le verrou porte `BUNDLED WITH 2.5.22` (pas de bascule de version
+  possible), un `Gemfile` dont la première ligne écrit un fichier canari. `bundle3.3 cache --no-install --all-platforms`
+  sans réseau écrit le canari avant tout échec réseau. Haute confiance.
+- **BB-V, version, mesurée à part** : sur un verrou `BUNDLED WITH 4.0.16`, Bundler 2.5.22 tente de basculer vers 4.0.16
+  (installation, donc réseau) ou avertit. N. Une bascule peut précéder l'évaluation du `Gemfile` : c'est pourquoi BB-G ne
+  se mesure pas sur ce verrou.
+
+## 4. Décisions qui reviendront au propriétaire, après les mesures
+
+- **D-B1, commande** : (a) `gem fetch` par entrée, closure gardant portes, contrôle des sommes et SBOM ; (b) closure garde son
+  client, comme Hermeto (le binaire d'origine reste celui de la construction, le vrai `bundle` hors réseau) ; (c) refus du
+  type.
+  - **Prix de (a) pour le banc** : les témoins du client de closure portés par bundler (MT-403, MT-sans, MT-faux, X5
+    « altéré », « redirige », « sans-repli ») perdent leur porteur. Il faudra les déplacer sur un autre type servi par le
+    client (generic, ou les crates des sdists de pip), ou les réécrire pour `gem`. Les deux sont un changement de banc.
+- **D-B2, index** : sous (a), le mandataire doit servir l'index que `gem` demande (BG-4). Un Nexus qui ne le sert pas fait
+  échouer bundler.
+- **D-B3, canal des identifiants** (sous (a), d'après BG-10 à BG-12).
+- **Q7** : l'image de prefetch devrait porter ruby et rubygems.
+
+## 5. Prédictions générales du chapitre (selon l'issue de D-B1)
+
+- **Sous (b)** : l'outil ne change pas, aucun rejeu. Seuls les documents changent.
+- **Sous (a)** :
+  - `diff_fermetures.py` égal à l'oracle gelé sur les 4 cas Ruby, à ses aléas connus près ;
+  - les témoins du client déplacés rendent, sur leur nouveau porteur, les mêmes refus qu'au rejeu 37 ;
+  - les témoins bundler réécrits pour `gem` sont prédits à part, avant le code ;
+  - construction hors réseau (pièce E) inchangée.
+- **Sous (c)** : le type bundler est refusé (code 8 dans la façade) ; les témoins sont déplacés comme sous (a).
+
+## 6. Ce que ce chapitre ne fait pas
+
+- **Le lecteur du verrou reste en Go.** Hermeto lit le verrou par Ruby, mais la règle « aussi au téléchargement » porte sur
+  le téléchargement ; aucun autre chapitre n'a remplacé le lecteur de closure.
+- Les dépendances git restent clonées par le vrai git, comme pour cargo (« Clones de closure »).
+- Rien n'est installé : ruby, `gem` et `bundle3.3` sont déjà sur l'hôte. Aucun lien `bundle` n'est créé.
+- La construction (pièce E) n'est pas touchée.
