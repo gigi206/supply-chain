@@ -14,7 +14,7 @@
 | Étape | Accord | Ce qu'elle fait |
 |---|---|---|
 | `local` | aucun (hôte seul, sans réseau, rejouable) | `gpgv` rejoué sur `SHASUMS256.txt.asc` ; sha256 de l'archive égal à la ligne vérifiée ; témoin négatif (copie à un octet inversé, refusée) ; deux poussées dans deux layouts OCI locaux ; lecture du manifeste. Chaque passage écrit dans un sous-dossier neuf `local.XXXXXX` : rien n'est effacé d'un passage à l'autre |
-| `publier` | **nommé** | lecture anonyme du tag avant écriture ; deux poussées dans le vrai Zot ; tirage par digest dans un dossier vide ; copie d'authentification effacée à la sortie, même en cas d'échec. Le digest attendu est lu dans le journal de `local`, jamais recopié. Le journal porte une ligne de début et une ligne `# fin` datées, écrite même en cas d'échec (elle borne la fenêtre de `grafana`) |
+| `publier` | **nommé** | nouvelle vérification de l'archive (`gpgv` rejoué, copie vérifiée dans un sous-dossier neuf `publier.XXXXXX`) ; lecture anonyme du tag avant écriture ; deux poussées dans le vrai Zot ; tirage par digest dans un dossier vide ; copie d'authentification effacée à la sortie, même en cas d'échec. Le digest attendu est lu dans le journal de `local`, jamais recopié. Le journal porte une ligne de début et une ligne `# fin` datées, écrite même en cas d'échec (elle borne la fenêtre de `grafana`) |
 | `grafana` | **nommé** (même accord) | au moins 5 min après la fin de `publier` : compte, par l'auditeur, des lignes d'audit de Zot qui citent `entrees/builders/node` et `poc-ecriture` dans la fenêtre du journal de `publier` (± 60 s). Comptes seulement, jamais le corps |
 
 Pas de banc séparé : `local` exerce l'archive, `oras` et le manifeste sans réseau, mais **pas** le chemin de `publier` (authentification, CA, registre distant). Un échec de `publier` s'arrête sans reprise ; toute reprise se demande.
@@ -61,13 +61,17 @@ Liste fermée : rien d'autre ne part vers le réseau.
 ## Effets laissés
 
 - **Définitif** : l'artefact et le tag `v26.15.0` sous `entrees/builders/node` dans le vrai Zot. `poc-ecriture` n'a pas le droit de supprimer.
-- `~/.cache/supply-chain-poc/16/u24-node-n4/` (layouts locaux), hors git.
+- `~/.cache/supply-chain-poc/16/u24-node-n4/`, hors git : passages `local.XXXXXX` (copie de l'archive, copie témoin et deux layouts, chacun d'environ 35 Mo), `publier.XXXXXX` (copie vérifiée, environ 35 Mo) et `tire.XXXXXX` (archive tirée).
 - Le cache de N3 (`16/u24-node-n3/`, archive comprise) reste en place. Son effacement sera proposé après N4, et annoncé avant d'être fait.
 
 ## Accord et budget
 
 - **Accord nommé** : écriture définitive dans Zot (`entrees/builders/node:v26.15.0`, compte `poc-ecriture`), lectures de Zot (Q6, Q8), compte Grafana par l'auditeur (Q9), lancement des trois étapes après commit et relecture du script. Ni VM, ni `kubectl`, ni sudo, ni requête externe, ni signature.
 - **Budget** : dans la 16. La question de 09:38:53Z portait sur le chantier Node amont entier (« N1 à N5 ») ; réponse « Dans la 16 (Reco.) » à 09:41:20Z. Le cadrage estimait N1 à N4 à environ 4 h de session, **sans appui mesuré**. La borne calendaire de la 16 vaut **156,6 h** au 11/12 10:37:05Z (depuis le 2026-12-04T22:00:45Z, première ligne du chrono), nuits et pauses comprises : c'est un majorant, face au seuil des 2× de 320 h. Comme l'a écrit N3, cette borne dépassera les 4 pw (160 h) de l'estimation vers 14:00:45Z le 11/12, par le seul calendrier.
+
+## Erratum (11/12, relecture du script)
+
+- Section « Commandes », étape `grafana` : le script ne fait pas de `query_range`. Il envoie un POST sur `/api/ds/query` de Grafana, en requête instantanée sur la fenêtre, comme `d12-rv-porte.sh`. L'hôte, le compte de l'auditeur, l'expression et le seul compte lu sont inchangés. C'est un écart au texte de la liste montrée avec la question.
 
 ## Réponse
 
@@ -77,3 +81,4 @@ Liste fermée : rien d'autre ne part vers le réseau.
 
 - Relecture du conseiller faite **après** le commit `0bbc6737`, avant la question. Retouches faites ensuite : `xz-utils` lu dans la graine ; observable de Q6 à trois issues, lecture anonyme sans configuration de l'hôte ; reprise ; section « Commandes » ; ligne `# fin` du journal de `publier` ; sous-dossiers neufs pour `local` ; budget « N1 à N5 ».
 - **Ces retouches ne sont pas relues** par le conseiller.
+- Script `u24-node-n4.sh` (`b571487911d0f832`) relu **après** le commit `69bb0a47`, lancé tel quel. Retouches des prédictions faites ensuite : erratum de la requête Grafana ; revérification dans `publier` ; effets laissés détaillés. Non relues.
