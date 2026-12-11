@@ -129,8 +129,44 @@ Question posée le 11/12 à 18:26:24Z, réponse à 18:58:07Z (journal de la sess
 
 Elle ne couvre ni la question des voies, ni le levier `--skip=output/dev`, ni rien dans le cluster, Zot ou une VM.
 
+## Résultat
+
+Script `4d47bfb3…` (commit `31975fe0`, relu sur `d61c6304`, retouches non relues), outils `c67bc11d…`. Trois étapes en arrière-plan, toutes à 0 écart :
+
+| Étape | Journal | Heures (UTC) | Cas |
+|---|---|---|---|
+| `simulation` | [u24-be1-simulation.log](u24-be1-simulation.log) | 19:08:54Z – 19:09:00Z | 16, 0 écart |
+| `reseau` | [u24-be1-reseau.log](u24-be1-reseau.log) | 19:09:11Z – 19:10:10Z | 4, 0 écart |
+| `local` | [u24-be1-local.log](u24-be1-local.log) | 19:10:18Z – 19:11:32Z | 51, 0 écart |
+
+**Toutes les prédictions tiennent**, X3 compris (confiance faible) :
+- **S1 à S3** : trousseau accepté par `sqv` ; la liste résolue par mmdebstrap 1.5.7 et apt 3.0.3 égale les 132 paquets ; 122 `.deb` à télécharger, 91 857 784 octets.
+- **E1** : `etc/apt/trusted.gpg.d/` porte deux clés, `843938DF…` et `F6ECB376…` (la troisième de I6, `790BC727…`, est dans `usr/share/keyrings/`).
+- **R1** : 122 requêtes en 200 vers `snapshot.ubuntu.com` seul, `.deb` conformes.
+- **F1, F2** : mmdebstrap réel en `--mode=root` dans l'espace de noms : code 0 trois fois, aucune ligne http(s), aucun avertissement « unsandboxed ». 1.5.7 avertit `mount --make-rprivate / failed` (espace de noms), sans effet mesuré.
+- **L1** : `dpkg/status` égal à `chroot-noble.txt` dans les trois tars. C'est le témoin réel qui manquait à L1.
+- **U1** : **`/usr` fusionné** dans les trois (`bin`, `sbin`, `lib`, `lib64` en liens vers `usr/`). Le « non déterminé » de L1 est levé pour ce banc.
+- **W1** : a1 = a2, sha256 `bf53d4f0…` ; le bâti 1.4.3 est reproductible.
+- **X1, X2** : a1 (`bf53d4f0…`) et b (`c2d2262d…`) diffèrent ; les deux tars font 386 055 680 octets. Le préfixe compte 15 entrées `./dev` aux mêmes noms ; seuls 68 octets diffèrent, tous dans la somme, le champ magique et la version (`ustar  \0` contre `ustar\0` + `00`).
+- **X3** : **sans les 7 680 octets du préfixe, les deux restes sont égaux** (`d14dc312…`).
+- **X4** : 10 318 entrées de chaque côté, aucune différente (mtime exacts et en-têtes pax compris). L'écart debconf prédit possible n'existe pas.
+
+**Lecture, écrite d'avance** : listes égales, reste égal sans le préfixe. L'écart entre 1.4.3 et 1.5.7 est **confiné aux en-têtes `./dev`** que mmdebstrap écrit lui-même. Une comparaison qui les écarte, ou un levier de recette, rendrait la voie 1 possible pour le chroot, sur ce substitut de la VM. BE1 ne dit rien du deb (BE2).
+
+**Ce qui n'est pas mesuré** :
+- la VM elle-même (apt 3.0.4, `mknod` présent) et le pod de T (privilégié, `mknod` présent) ;
+- le levier `--skip=output/dev` ;
+- la couche du chroot (tar de ce tar) et Go amont, absents du banc.
+
+**Écart à la prédiction de taille** : environ 440 Mo extrapolés, 386 055 680 octets mesurés.
+
+**Effets laissés** : `~/.cache/supply-chain-poc/16/u24-be1/` (132 `.deb`, miroir, trousseau copié, trois tars, sorties), données de tiers hors de git, gardé jusqu'à BE2. Racines de travail effacées (N1). `06/lintian/chroot` n'a été que copié.
+
+**Suite** : la question des voies, à préparer à sec, avec la lecture du levier `--skip=output/dev` avant T.
+
 ## Relectures
 
 - Le conseiller a relu l'orientation deux fois avant l'écriture (forme du banc, puis pivot sur les en-têtes `./dev`), puis le texte après `a43f0ba0`.
 - Script relu sur `d61c6304` (avant tout lancement). Retouches faites ensuite, **non relues** : mode 755 des deux racines (la couche n'a pas d'entrée `./`, `mktemp` donne 0700), `arret` sur la copie du trousseau, compte S3 hors ligne, versions de `tar`, d'apt et uid de `_apt` journalisés, compte des avertissements « unsandboxed », premier octet différent des restes, `mtime` exact et en-tête pax `mtime` dans le diff, ligne « bilan : banc complet », textes de S3, F1 et des reprises.
 - Retouches des prédictions faites avant l'accord, **non relues** : étape `simulation` et S1, S2 ; `sqv` ; blocs `@taropts` entiers (point 3) ; trousseau (E1) ; présence de la graine le 07/12 ; heure du « Continue » ; taille extrapolée ; reprises et libellé de A.
+- Consignation du résultat (cette section, docs/03 ligne 41, README) : **non relue**.

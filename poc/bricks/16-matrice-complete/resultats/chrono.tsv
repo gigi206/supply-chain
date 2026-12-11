@@ -244,3 +244,4 @@
 16 Ubuntu 24.04 : jalon L1	2026-12-11T17:23:22Z	fait : amorce 17:21:40Z (passage 2 ; passage 1 en échec de miroir), reseau 17:21:56Z (21 .deb), local 17:22:19Z (41 cas, 0 écart) ; listes amorce 21, racine 171, chroot 132 ; critère de N3 tenu ; suite BE1
 16 Ubuntu 24.04 : prédictions de BE1	2026-12-11T18:22:44Z	à sec après « Continue » ; graine absente du cache (substitut : chroot lintian de la 06) ; en-têtes ./dev différents entre 1.4.3 et 1.5.7 (lu) ; question de forme à poser
 16 Ubuntu 24.04 : BE1, accord	2026-12-11T18:59:33Z	« Autoriser A (Reco.) » (question 18:26:24Z, réponse 18:58:07Z) ; script u24-be1.sh à écrire, relire avant lancement
+16 Ubuntu 24.04 : jalon BE1	2026-12-11T19:12:12Z	fait : simulation 19:08:54Z (16 cas), reseau 19:09:11Z (122 .deb), local 19:10:18Z (51 cas), 0 écart ; /usr fusionné ; tars 1.4.3 et 1.5.7 différents par les seuls 15 en-têtes ./dev, reste égal ; suite : question des voies à sec

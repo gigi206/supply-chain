@@ -1,0 +1,128 @@
+# u24-be1.sh local, 2026-12-11T19:10:18Z, 907e1553, script 4d47bfb3e7e275a1, outils c67bc11dbe376443
+## E1 entrées
+OK   E1 .deb téléchargés : manquants des caches égaux à ceux de reseau : oui
+OK   E1 noble : InRelease du miroir égal au relevé : cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+OK   E1 noble/main/Packages (InRelease) : 8f6f71ae839c8cba390a7643fcbbdacddb0bc7d12c1583a2dd80a1f8443a30e5 7165069
+OK   E1 noble/main/Packages by-hash : 8f6f71ae839c8cba390a7643fcbbdacddb0bc7d12c1583a2dd80a1f8443a30e5
+OK   E1 noble/main/Packages.xz (InRelease) : 2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451 1401160
+OK   E1 noble/main/Packages.xz by-hash : 2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451
+OK   E1 noble/universe/Packages (InRelease) : 687ffc969e7700137677b9cfe2f614ee2d638052a91a7c9bf31f3f6a3040a99a 73379142
+OK   E1 noble/universe/Packages by-hash : 687ffc969e7700137677b9cfe2f614ee2d638052a91a7c9bf31f3f6a3040a99a
+OK   E1 noble/universe/Packages.xz (InRelease) : ba9057fa1b91438cc8a1d26808d00c85389fe101d0c1496254df97236405599a 15037908
+OK   E1 noble/universe/Packages.xz by-hash : ba9057fa1b91438cc8a1d26808d00c85389fe101d0c1496254df97236405599a
+OK   E1 noble-security : InRelease du miroir égal au relevé : b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+OK   E1 noble-security/main/Packages (InRelease) : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa 7102603
+OK   E1 noble-security/main/Packages by-hash : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+OK   E1 noble-security/main/Packages.xz (InRelease) : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df 1309464
+OK   E1 noble-security/main/Packages.xz by-hash : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+OK   E1 noble-security/universe/Packages (InRelease) : e9187094f347813b1304ddd3bbd630c65e6964cfefff79e59d0fc7b18e88e0f4 7979101
+OK   E1 noble-security/universe/Packages by-hash : e9187094f347813b1304ddd3bbd630c65e6964cfefff79e59d0fc7b18e88e0f4
+OK   E1 noble-security/universe/Packages.xz (InRelease) : dbce468985047305c2ea921eff0ded7a1caa2e8d5b50375ab8e26c70e0fb827a 1288884
+OK   E1 noble-security/universe/Packages.xz by-hash : dbce468985047305c2ea921eff0ded7a1caa2e8d5b50375ab8e26c70e0fb827a
+OK   E1 .deb du miroir revérifiés (sha256 de la liste) : 132
+trousseau copié : ubuntu-keyring-2012-cdimage.gpg ubuntu-keyring-2018-archive.gpg 
+  empreinte : 843938DF228D22F7B3742BC0D94AA3F0EFE21092
+  empreinte : F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   E1 empreintes hors de I6 : 0
+OK   E1 signataire des InRelease présent : 1
+OK   E1 .deb de l'amorce revérifiés : 21
+## côté 1.4.3 : a1
+racine de l'image extraite : racine-local-image.IeQpOD, 3443 entrées, mode 755
+OK   F1 a1 : code de l'installation de l'amorce : 0
+  | interfaces de l espace : lo
+  | mmdebstrap 1.4.3
+  | tar (GNU tar) 1.35
+  | apt 2.8.4ubuntu0.1
+  | dpkg 1.22.6ubuntu6.6
+  | tar 1.35+dfsg-3ubuntu0.4
+  | _apt : 42
+  | code de la commande : 0
+OK   F1 a1 : mmdebstrap : mmdebstrap 1.4.3
+OK   A1 a1 : interfaces de l'espace : lo
+OK   A1 a1 : lignes Get, Hit, Ign ou Err en http(s) : 0
+  avertissements « unsandboxed » : 0
+  |       1 I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'miroir' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /tmp/mmdebstrap.Zfj5wy4ck7
+  |       1 bind-mounting /miroir/ into the chroot
+  |       1 unmounting the following mountpoints:
+  a1.tar : 386055680 octets, sha256 bf53d4f0777bf449be3e9d5e85c9bc5b0f88ee4ec3140d9bdcad26407325c4de
+OK   F1 a1 : code de mmdebstrap : 0
+## côté 1.4.3 : a2
+racine de l'image extraite : racine-local-image.ElwpvO, 3443 entrées, mode 755
+OK   F1 a2 : code de l'installation de l'amorce : 0
+  | interfaces de l espace : lo
+  | mmdebstrap 1.4.3
+  | tar (GNU tar) 1.35
+  | apt 2.8.4ubuntu0.1
+  | dpkg 1.22.6ubuntu6.6
+  | tar 1.35+dfsg-3ubuntu0.4
+  | _apt : 42
+  | code de la commande : 0
+OK   F1 a2 : mmdebstrap : mmdebstrap 1.4.3
+OK   A1 a2 : interfaces de l'espace : lo
+OK   A1 a2 : lignes Get, Hit, Ign ou Err en http(s) : 0
+  avertissements « unsandboxed » : 0
+  |       1 I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'miroir' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /tmp/mmdebstrap.aHriJYFwnc
+  |       1 bind-mounting /miroir/ into the chroot
+  |       1 unmounting the following mountpoints:
+  a2.tar : 386055680 octets, sha256 bf53d4f0777bf449be3e9d5e85c9bc5b0f88ee4ec3140d9bdcad26407325c4de
+OK   F1 a2 : code de mmdebstrap : 0
+## côté 1.5.7 : b (--keyring en plus, seul écart de commande)
+copie de 06/lintian/chroot : racine-local-157.H8wmM9, 22128 entrées, mode 755
+OK   E0 mmdebstrap de la copie : md5 égal à mmdebstrap.md5sums : b702f80beb6005a3f2b88a43e4080dce
+  trousseau dans la racine 1.5.7 : 2 fichier(s)
+  | interfaces de l espace : lo
+  | mmdebstrap 1.5.7
+  | tar (GNU tar) 1.35
+  | apt 3.0.3
+  | dpkg 1.22.22
+  | sqv 1.3.0-3+b2
+  | tar 1.35+dfsg-3.1
+  | _apt : 42
+  | code de la commande : 0
+OK   A1 b : interfaces de l'espace : lo
+OK   A1 b : lignes Get, Hit, Ign ou Err en http(s) : 0
+  avertissements « unsandboxed » : 0
+  |       1 I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'miroir' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /tmp/mmdebstrap.oe2AYhixs6
+  |       1 W: mount --make-rprivate / failed: 8192
+  |       1 bind-mounting /miroir/ into the chroot
+  |       1 unmounting the following mountpoints:
+  b.tar : 386055680 octets, sha256 c2d2262d1a8d5517f38a0cbad1a03ec39512199ed76758231b303b8d004efa1a
+OK   F2 b : code de mmdebstrap : 0
+## L1 status de dpkg de chaque tar
+OK   L1 a1 : status = chroot-noble.txt (différence symétrique) : 0
+OK   L1 a2 : status = chroot-noble.txt (différence symétrique) : 0
+OK   L1 b : status = chroot-noble.txt (différence symétrique) : 0
+## U1 /usr
+  a1 : bin=lien:usr/bin sbin=lien:usr/sbin lib=lien:usr/lib lib64=lien:usr/lib64
+  a2 : bin=lien:usr/bin sbin=lien:usr/sbin lib=lien:usr/lib lib64=lien:usr/lib64
+  b : bin=lien:usr/bin sbin=lien:usr/sbin lib=lien:usr/lib lib64=lien:usr/lib64
+OK   U1 même état de /usr (a1, a2, b) : 0
+## W1 témoin
+OK   W1 sha256 a1 = sha256 a2 : bf53d4f0777bf449be3e9d5e85c9bc5b0f88ee4ec3140d9bdcad26407325c4de
+## X1 à X4
+OK   X1 sha256 de a1 et de b différents (lu) : différents
+  | entrées ./dev (a) : 15 ; (b) : 15
+  | noms égaux : oui
+  | octets différents dans la somme, le champ magique et la version : 68
+  | octets différents ailleurs : 0
+  | magique (a) : b'ustar  \x00' ; (b) : b'ustar\x0000'
+  | bloc 16 hors de ./dev : oui oui
+OK   X2 entrées ./dev dans le préfixe : entrées ./dev (a) : 15 ; (b) : 15
+OK   X2 noms égaux : oui
+OK   X2 octets différents hors somme, magique et version : 0
+OK   X2 bloc 16 hors de ./dev : oui oui
+  reste a1 : d14dc3128a6765fcc5d8c0bc6eb14256509f5eb087c1fea658c22281dbc83d70 ; reste b : d14dc3128a6765fcc5d8c0bc6eb14256509f5eb087c1fea658c22281dbc83d70
+OK   X3 reste sans le préfixe : a1 = b : égaux
+  premier octet différent des restes : 
+## X4 diff par entrée (a1, b)
+  entrées (a) : 10318 ; (b) : 10318
+  seulement dans a : 0 ; seulement dans b : 0 ; différentes : 0
+OK   X4 entrées sous usr/ différentes : 
+bilan : banc complet (X1 à X4 atteints)
+## N1 racines de l'étape : effacement
+OK   N1 racines de l'étape effacées : 0
+## traces (N1)
+OK   N1 fichiers écrits sous 16/, hors de 16/u24-be1 et du journal brut : 0
+dépôt, nouveaux chemins : aucun
+## bilan : 51 cas, 0 écart(s) ; début 2026-12-11T19:10:18Z, fin 2026-12-11T19:11:32Z
+# fin 2026-12-11T19:11:32Z, code 0
