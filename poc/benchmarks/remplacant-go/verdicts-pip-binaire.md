@@ -287,8 +287,20 @@ et chemins temporaires neutralisés : 119 lignes diffèrent, toutes classées ci
   - Image tirée : digest `sha256:2eff7bfe…`, image `39c2dd42…`, créée 2026-12-09T17:25:06Z.
   - Les bancs (`pieces_e.sh`, `konflux_e2e.sh`, `konflux_generic.sh`) nomment l'image par étiquette, pas par digest. C'est un
     prix des bancs, pas de l'outil.
-  - Cause de l'absence : non relevée.
+  - Cause de l'absence : non relevée. Les événements de docker en mémoire ne remontent qu'à la fin du rejeu 36. Le journal de
+    `dockerd` (niveau info), entre la fin du rejeu 35 et le début du 36, ne nomme aucun retrait. Aucune commande `docker rmi`
+    ou `prune` dans les sessions de `~/.claude/projects` (seulement des `podman … image prune` du 06/12, sur d'autres
+    stockages). Relevé 2026-12-10T23:59:54Z : 4 images docker. L'image Nexus de podman, épinglée par digest, est présente.
   - Résultats inchangés : 51 paquets installés, témoin refusé.
+- **Lignes neuves ou propres au binaire** :
+  - en-tête : commit, binaire `c669dd19…` (et YF0, qui le nomme), ligne `python3 de closure (pip)` ;
+  - `code 0` final : ajouté par la commande de lancement du rejeu 36 ;
+  - `PT16` : premier rejeu complet qui le porte (ajouté après le rejeu 35, joué seul au passage 35b) ; « refus, UnknownIssuer »,
+    comme au passage 35b ;
+  - PW0 à PW15 : table ci-dessus.
+- **Fins de messages tronqués de pnpm et de yarn** : X5 pnpm-altere, X5 pnpm-sans-repli, MT-sans yarn, MT-faux yarn. Le
+  banc coupe la raison à une longueur fixe, et la sortie de pnpm ou de yarn qui précède varie d'un passage à l'autre. Codes,
+  comptes de demandes et verdicts inchangés.
 - **Comme aux rejeux précédents** :
   - sources de banc recréées : commits `59a4cce` → `9160f17` et `5ee907f` → `9215143`, `vcs_url` de c2 ;
   - durées, chemins temporaires, horodatages de Hermeto et de la façade ;
