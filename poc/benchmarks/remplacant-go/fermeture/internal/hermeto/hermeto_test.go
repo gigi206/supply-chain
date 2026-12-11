@@ -620,3 +620,94 @@ func TestProxyCredentials(t *testing.T) {
 		}
 	}
 }
+
+// TestParseInputWheels: pip's allow_binary and binary as Hermeto 0.64.0 reads them (cadrage-pip-binaire.md, decision
+// « Refuser » and its conception): wheels only when every wheel of the lockfile is asked for, code 8 for a filter closure
+// does not apply, code 4 for a form Hermeto refuses (PH6, PH6b), the whole form checked before the filter.
+func TestParseInputWheels(t *testing.T) {
+	src := t.TempDir()
+	for _, d := range []string{"a", "b"} {
+		if err := os.Mkdir(filepath.Join(src, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pip := func(opts string) string { return `{"type": "pip"` + opts + `}` }
+	all3 := `"arch": ":all:", "os": ":all:", "py_impl": ":all:"`
+	wheels := map[string]bool{
+		pip(``):                           false,
+		pip(`, "binary": null`):           false,
+		pip(`, "binary": {` + all3 + `}`): true,
+		pip(`, "binary": {"arch": " :all: ", "os": ":all:,:all:", "py_impl": ":all:", "abi": ":all:", "packages": ":all:", "py_version": null, "platform": null}`): true,
+		pip(`, "allow_binary": true, "binary": {` + all3 + `}`):                                                    true,
+		pip(`, "allow_binary": false, "binary": {` + all3 + `}`):                                                   true,
+		pip(`, "allow_binary": true, "binary": null`):                                                              true,
+		`[` + pip(`, "path": "a", "allow_binary": true`) + `, ` + pip(`, "path": "b", "binary": {`+all3+`}`) + `]`: true,
+		`[` + pip(`, "path": "a"`) + `, ` + pip(`, "path": "b", "allow_binary": "no"`) + `]`:                       false,
+	}
+	// PH6 and PH6b: the forms of allow_binary Hermeto reads as true or false
+	for _, v := range []string{`true`, `1`, `1.0`, `"true"`, `"True"`, `"TRUE"`, `"1"`, `"yes"`, `"on"`, `"t"`, `"y"`, `"Yes"`, `"ON"`, `"T"`} {
+		wheels[pip(`, "allow_binary": `+v)] = true
+	}
+	for _, v := range []string{`false`, `0`, `0.0`, `"false"`, `"0"`, `"no"`, `"off"`, `"f"`, `"n"`, `"No"`, `"OFF"`, `"F"`} {
+		wheels[pip(`, "allow_binary": `+v)] = false
+	}
+	for in, w := range wheels {
+		r, err := ParseInput(in, src)
+		if err != nil {
+			t.Errorf("%s: %v", in, err)
+			continue
+		}
+		if r.Wheels != w {
+			t.Errorf("%s: wheels %v, %v expected", in, r.Wheels, w)
+		}
+	}
+	refused := map[string]int{
+		// PH6: refused by Hermeto's validation
+		pip(`, "allow_binary": 2`):       codeInvalid,
+		pip(`, "allow_binary": null`):    codeInvalid,
+		pip(`, "allow_binary": ""`):      codeInvalid,
+		pip(`, "allow_binary": "x"`):     codeInvalid,
+		pip(`, "allow_binary": " true"`): codeInvalid,
+		pip(`, "allow_binary": [true]`):  codeInvalid,
+		pip(`, "allow_binary": 1.5`):     codeInvalid,
+		// the form of binary first (code 4), then the filter (code 8)
+		pip(`, "binary": true`):                                                        codeInvalid,
+		pip(`, "binary": []`):                                                          codeInvalid,
+		pip(`, "binary": {"x": 1}`):                                                    codeInvalid,
+		pip(`, "binary": {"x": 1, "arch": "x86_64"}`):                                  codeInvalid,
+		pip(`, "binary": {"arch": 1}`):                                                 codeInvalid,
+		pip(`, "binary": {"arch": " , "}`):                                             codeInvalid,
+		pip(`, "binary": {"packages": null}`):                                          codeInvalid,
+		pip(`, "binary": {}`):                                                          codeUnsupported,
+		pip(`, "binary": {"packages": "rfc8785"}`):                                     codeUnsupported,
+		pip(`, "binary": {"arch": ":all:", "os": ":all:"}`):                            codeUnsupported,
+		pip(`, "binary": {"arch": "x86_64,:all:", "os": ":all:", "py_impl": ":all:"}`): codeUnsupported,
+		pip(`, "binary": {` + all3 + `, "packages": ":all:,!cffi"}`):                   codeUnsupported,
+		pip(`, "binary": {` + all3 + `, "abi": "abi3"}`):                               codeUnsupported,
+		pip(`, "binary": {` + all3 + `, "py_version": 313}`):                           codeUnsupported,
+		pip(`, "binary": {` + all3 + `, "platform": ".*"}`):                            codeUnsupported,
+		// binary wins over allow_binary, which is still checked
+		pip(`, "allow_binary": true, "binary": {}`):            codeUnsupported,
+		pip(`, "allow_binary": "x", "binary": {` + all3 + `}`): codeInvalid,
+		// a request where some pip packages only ask for wheels
+		`[` + pip(`, "path": "a", "allow_binary": true`) + `, ` + pip(`, "path": "b"`) + `]`: codeUnsupported,
+		// bundler: allow_binary read as for pip; any binary request still refused
+		`{"type": "bundler", "allow_binary": "true"}`: codeUnsupported,
+		`{"type": "bundler", "allow_binary": 1}`:      codeUnsupported,
+		`{"type": "bundler", "allow_binary": "x"}`:    codeInvalid,
+		`{"type": "bundler", "binary": {}}`:           codeUnsupported,
+		// rpm unchanged
+		`{"type": "rpm", "binary": {"arch": "x86_64"}}`: codeUnsupported,
+	}
+	for in, c := range refused {
+		if _, err := ParseInput(in, src); code(err) != c {
+			t.Errorf("%s: code %d (%v), %d expected", in, code(err), err, c)
+		}
+	}
+	for _, in := range []string{`{"type": "bundler", "allow_binary": "no"}`, `{"type": "bundler", "allow_binary": 0}`,
+		`{"type": "bundler", "binary": null}`, `{"type": "rpm", "binary": {"arch": ":all:"}}`} {
+		if _, err := ParseInput(in, src); err != nil {
+			t.Errorf("%s: %v", in, err)
+		}
+	}
+}
