@@ -720,3 +720,18 @@ rejeu 38, rejeu 38 complet.
 
 Le chemin sous mandataire tourne donc comme prévu, façade comprise (83 gems, comme Hermeto). Dossier de banc effacé après
 lecture.
+
+## Bancs : inventaire et porteur des témoins du client (relevé `date -u` : 2026-12-11T14:23:37Z)
+
+- **Bancs du rejeu qui lancent bundler** (lus) :
+  - `konflux_mandataire.sh` : projet bundler (base réseau ouvert, mesure sous `unshare -rn` sur `captures`), X5 `altere`,
+    `redirige`, `sans-repli` sur `/downloads/actionpack-8.1.3.gem` ;
+  - `mandataires_temoins.sh` : MT-base, juste, sans, faux bundler sur `captures`, MT-403 bundler ;
+  - `diff_fermetures.py` puis `pieces_e.sh` : réseau ouvert, `PATH` du rejeu (`/usr/bin` compris) : rien à changer ;
+  - `local_racine.sh` : verrous à la seule gem `PATH`, aucune gem de registre, donc `gem` n'est pas lancé : rien à changer ;
+  - `aretes_gestionnaires.py` : lecteur Ruby du verrou seul : rien à changer.
+- **Porteur pip minimal, à vérifier** (`banc/pip_porteur_essai.sh`) : une source à un seul `install/requirements.txt` qui
+  ne porte que `mdurl==0.1.2` et ses deux sommes (sdist `mdurl-0.1.2.tar.gz`, pur, sans dépendance, dans `captures` avec
+  son index). Façade `{"type": "pip", "path": "install"}` sans roues, sous `unshare -rn`, mandataire en copie sur `captures`.
+  Prédiction **PP-1** : code 0, un seul fichier `mdurl-0.1.2.tar.gz` téléchargé par le client de closure (2 demandes : index et
+  sdist). Confiance moyenne : une absence de `requirements-build.txt` peut faire refuser, ou avertir.
