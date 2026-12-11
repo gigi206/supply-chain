@@ -271,3 +271,15 @@ installer yarn 1.22.22 par corepack, par une tâche `outils:yarn1` de `mise.toml
 | I-2 | `dist.shasum` = `ac34549e6aa8e7ead463a7407e1c7390f61a6610`, le défaut de corepack ; `.corepack` porte `sha512.<integrity publiée>` |
 | I-3 | `corepack yarn@1.22.22 --version` rend `1.22.22` sous `COREPACK_ENABLE_NETWORK=0` |
 | I-4 | yarn 4.18.0 est inchangé dans le même `COREPACK_HOME` (`.corepack` : sha256 `89199138f25c591e…` avant) ; aucun `lastKnownGood.json` n'est créé ; `bin/` est inchangé (`yarn`, `yarnpkg`) |
+
+### Installation (2026-12-11T17:10:33Z à 17:10:34Z, `mise run outils:yarn1` sur `f87f88af`, code 0)
+
+| Prédiction | Mesure | Verdict |
+|---|---|---|
+| I-1 | code 0, « Adding yarn@1.22.22 to the cache... », sans erreur de signature | conforme |
+| I-2 | `dist.shasum` = `ac34549e…`, défaut de corepack ; `.corepack` : `sha512.a6b2f7906b721bba…2bb3137e`, égal à l'`integrity` publiée | conforme |
+| I-3 | `1.22.22` sous `COREPACK_ENABLE_NETWORK=0` | conforme |
+| I-4 | `.corepack` de 4.18.0 : sha256 `89199138f25c591e…`, inchangé ; pas de `lastKnownGood.json` ; `bin/` inchangé (liens du 03/11) | conforme |
+
+yarn 1.22.22 est dans `$POC_OUTILS/corepack/v1/yarn/1.22.22`. Son `package.json` déclare un `preinstall.js`, qui n'a pas été
+lancé : corepack extrait l'archive sans lancer de script (N, non tracé).
