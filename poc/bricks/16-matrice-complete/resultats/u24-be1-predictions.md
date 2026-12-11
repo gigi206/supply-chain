@@ -145,13 +145,13 @@ Script `4d47bfb3…` (commit `31975fe0`, relu sur `d61c6304`, retouches non relu
 - **R1** : 122 requêtes en 200 vers `snapshot.ubuntu.com` seul, `.deb` conformes.
 - **F1, F2** : mmdebstrap réel en `--mode=root` dans l'espace de noms : code 0 trois fois, aucune ligne http(s), aucun avertissement « unsandboxed ». 1.5.7 avertit `mount --make-rprivate / failed` (espace de noms), sans effet mesuré.
 - **L1** : `dpkg/status` égal à `chroot-noble.txt` dans les trois tars. C'est le témoin réel qui manquait à L1.
-- **U1** : **`/usr` fusionné** dans les trois (`bin`, `sbin`, `lib`, `lib64` en liens vers `usr/`). Le « non déterminé » de L1 est levé pour ce banc.
-- **W1** : a1 = a2, sha256 `bf53d4f0…` ; le bâti 1.4.3 est reproductible.
+- **U1** : **`/usr` fusionné** dans les trois (`bin`, `sbin`, `lib`, `lib64` en liens vers `usr/`). Le « non déterminé » de L1 est levé pour ce banc. La cause n'est pas lue : `usrmerge` et `usr-is-merged` sont absents des index (L1), et la fusion n'est attribuée ni à mmdebstrap ni à un paquet.
+- **W1** : a1 = a2, sha256 `bf53d4f0…` : deux bâtis 1.4.3 consécutifs égaux, sur le même hôte.
 - **X1, X2** : a1 (`bf53d4f0…`) et b (`c2d2262d…`) diffèrent ; les deux tars font 386 055 680 octets. Le préfixe compte 15 entrées `./dev` aux mêmes noms ; seuls 68 octets diffèrent, tous dans la somme, le champ magique et la version (`ustar  \0` contre `ustar\0` + `00`).
 - **X3** : **sans les 7 680 octets du préfixe, les deux restes sont égaux** (`d14dc312…`).
 - **X4** : 10 318 entrées de chaque côté, aucune différente (mtime exacts et en-têtes pax compris). L'écart debconf prédit possible n'existe pas.
 
-**Lecture, écrite d'avance** : listes égales, reste égal sans le préfixe. L'écart entre 1.4.3 et 1.5.7 est **confiné aux en-têtes `./dev`** que mmdebstrap écrit lui-même. Une comparaison qui les écarte, ou un levier de recette, rendrait la voie 1 possible pour le chroot, sur ce substitut de la VM. BE1 ne dit rien du deb (BE2).
+**Lecture, écrite d'avance** : listes égales, reste égal sans le préfixe. L'écart entre 1.4.3 et 1.5.7 est **confiné aux en-têtes `./dev`** que mmdebstrap écrit lui-même. Une comparaison qui les écarte, ou un levier de recette, rendrait la voie 1 possible pour le chroot, sur ce substitut de la VM. **Écarter le préfixe est un changement de politique** : celle de Debian 12 exige l'égalité de la couche du chroot. Le levier de recette, lui, toucherait T avant sa signature et le script du rejeu. BE1 ne dit rien du deb (BE2).
 
 **Ce qui n'est pas mesuré** :
 - la VM elle-même (apt 3.0.4, `mknod` présent) et le pod de T (privilégié, `mknod` présent) ;
@@ -160,7 +160,7 @@ Script `4d47bfb3…` (commit `31975fe0`, relu sur `d61c6304`, retouches non relu
 
 **Écart à la prédiction de taille** : environ 440 Mo extrapolés, 386 055 680 octets mesurés.
 
-**Effets laissés** : `~/.cache/supply-chain-poc/16/u24-be1/` (132 `.deb`, miroir, trousseau copié, trois tars, sorties), données de tiers hors de git, gardé jusqu'à BE2. Racines de travail effacées (N1). `06/lintian/chroot` n'a été que copié.
+**Effets laissés** : `~/.cache/supply-chain-poc/16/u24-be1/` (132 `.deb`, miroir, trousseau copié, trois tars, sorties ; 1 584 441 820 octets à 19:14Z), données de tiers hors de git, gardé jusqu'à BE2. Racines de travail effacées (N1). `06/lintian/chroot` inchangé, relu après coup : aucun fichier plus récent que 19:08:54Z, son `tmp/` ne porte que `s1` et `s2`. Place libre de `/home` : 223 Go vers 18:2xZ, 196 Go à 19:10Z (avant `local`), 188 Go à 19:14Z ; la baisse avant `local` dépasse ce que le banc avait écrit (environ 92 Mo) et **n'est pas attribuée**.
 
 **Suite** : la question des voies, à préparer à sec, avec la lecture du levier `--skip=output/dev` avant T.
 
@@ -169,4 +169,4 @@ Script `4d47bfb3…` (commit `31975fe0`, relu sur `d61c6304`, retouches non relu
 - Le conseiller a relu l'orientation deux fois avant l'écriture (forme du banc, puis pivot sur les en-têtes `./dev`), puis le texte après `a43f0ba0`.
 - Script relu sur `d61c6304` (avant tout lancement). Retouches faites ensuite, **non relues** : mode 755 des deux racines (la couche n'a pas d'entrée `./`, `mktemp` donne 0700), `arret` sur la copie du trousseau, compte S3 hors ligne, versions de `tar`, d'apt et uid de `_apt` journalisés, compte des avertissements « unsandboxed », premier octet différent des restes, `mtime` exact et en-tête pax `mtime` dans le diff, ligne « bilan : banc complet », textes de S3, F1 et des reprises.
 - Retouches des prédictions faites avant l'accord, **non relues** : étape `simulation` et S1, S2 ; `sqv` ; blocs `@taropts` entiers (point 3) ; trousseau (E1) ; présence de la graine le 07/12 ; heure du « Continue » ; taille extrapolée ; reprises et libellé de A.
-- Consignation du résultat (cette section, docs/03 ligne 41, README) : **non relue**.
+- Consignation du résultat (cette section, docs/03 ligne 41, README) relue par le conseiller après `205279bf` ; retouches suivantes (cause de `/usr`, « deux bâtis consécutifs », changement de politique, effets laissés mesurés) **non relues**.
