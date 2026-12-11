@@ -44,6 +44,8 @@ La réponse fixe ce que publie N4 (Zot, accord nommé à part, après prédictio
 
 - « extraire du `xz` n'y est **pas mesuré** » : la présence est **lue**. `xz-utils` 5.8.1-1+deb13u1 figure dans la couche racine de la graine `sbuild-debian13@627a3614`, image de la tâche ([`e0-paquets.log`](../auto-amorcage/e0-paquets.log), ligne 14). Seule l'extraction dans le pod reste à mesurer, en N5. La réponse « A (Reco.) » n'en dépendait pas.
 
+- **Erratum de l'erratum (11/12, jalon I)** : la lecture de `xz-utils` dans la graine `627a3614` vaut pour la tâche **bookworm**. Sous la forme A de l'amorce (« Garder ubuntu:24.04 (A) »), la variante **noble** de `construire-builder` tourne dans l'image `ubuntu:24.04`, pas dans la graine ([dessin](u24-dessin.md)). Pour noble, la présence de `xz` n'est **pas mesurée** : c'est I5 du [jalon I](u24-i-predictions.md).
+
 ## Relectures
 
 - Relecture du conseiller faite **après** le commit `4e7b19ec`, avant la question. Retouches faites ensuite : aucune somme amont pour un binaire seul (lu) ; sha256 de `bin/node` comme témoin ; « jusqu'à l'extraction » ; `xz` non mesuré dans la tâche, repli `.tar.gz` ; `libatomic1` en L1 ; RV.

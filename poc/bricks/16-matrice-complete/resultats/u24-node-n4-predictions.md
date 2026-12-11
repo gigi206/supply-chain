@@ -76,6 +76,8 @@ Liste fermée : rien d'autre ne part vers le réseau.
 - Section « Effets laissés » : le cache de N3 n'est pas effacé après N4. Il est gardé jusqu'à N5, car deux scripts le lisent et le retélécharger demanderait un accord nommé.
 - Section « Commandes » : la revérification de l'archive dans `publier` (`gpgv` et copie) n'y figurait pas au moment de la question.
 
+- **Erratum de l'erratum (11/12, jalon I)** : la lecture de `xz-utils` dans la graine `627a3614` vaut pour la tâche **bookworm**. Sous la forme A de l'amorce (« Garder ubuntu:24.04 (A) »), la variante **noble** de `construire-builder` tourne dans l'image `ubuntu:24.04`, pas dans la graine ([dessin](u24-dessin.md)). Pour noble, la présence de `xz` n'est **pas mesurée** : c'est I5 du [jalon I](u24-i-predictions.md).
+
 ## Réponse
 
 « Autoriser N4 (Reco.) », verbatim, réponse reçue à 2026-12-11T10:41:07Z (question posée à 10:40:48Z) : les trois étapes `local`, `publier` et `grafana`, arrêt sans reprise au premier écart. Script [`u24-node-n4.sh`](../u24-node-n4.sh) écrit ensuite, commité et relu avant tout lancement.

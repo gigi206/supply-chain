@@ -234,3 +234,4 @@
 16 Ubuntu 24.04 : N4, accord	2026-12-11T10:43:07Z	« Autoriser N4 (Reco.) » (question 10:40:48Z, réponse 10:41:07Z) ; script écrit, à relire
 16 Ubuntu 24.04 : N4	2026-12-11T10:52:48Z	fait : local 10:47:05Z, publier 10:47:11Z-10:47:14Z, grafana 10:52:32Z (6 lignes) ; Q1-Q9 tenues ; entrees/builders/node@sha256:dcfc491f (définitif) ; suite N5
 16 Ubuntu 24.04 : reprise de la cible	2026-12-11T10:55:01Z	« Reprendre (Reco.) » (question 10:54:14Z, réponse 10:54:28Z) ; suite : prédictions du jalon I, à sec
+16 Ubuntu 24.04 : prédictions du jalon I	2026-12-11T10:59:55Z	à sec (tirage de ubuntu:24.04, manifeste amd64 b7521181, Zot amont/library/ubuntu) ; erratum xz pour noble ; accord nommé à demander
