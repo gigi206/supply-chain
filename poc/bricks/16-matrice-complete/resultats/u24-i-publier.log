@@ -1,0 +1,10 @@
+# u24-i.sh publier, 2026-12-11T12:00:04Z, 689ab431, script 49f125c530f0848e
+OK   I7 GET anonyme de amont/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486 avant écriture (tout autre code arrête sans écrire) : 404
+copie dans Zot faite : amont/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+OK   I8 manifeste recopié depuis Zot : sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+OK   I8 blob recopié c847a562cd51 : sha256:c847a562cd51fccc7a4a756c7afe6fba01e5249a7c8d611e7501137f4bcbb7bd
+OK   I8 blob recopié 245c91b0e5fd : sha256:245c91b0e5fdf53496508e0512203aedfb2d8e88a84e17c78745832cfec9fa71
+OK   I8 copie d'authentification effacée : 0
+UBUNTU_AMORCE=sc-stockage.poc.test:5000/amont/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+bilan : tout OK
+# fin 2026-12-11T12:00:06Z, code 0
