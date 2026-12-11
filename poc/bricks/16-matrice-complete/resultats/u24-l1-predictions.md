@@ -82,8 +82,8 @@ Trois étapes, chacune avec son journal. Aucune ne touche au cluster, à Zot, au
 | R1 | Le plafond tient ; chaque requête rend 200 ; sha256 et tailles égaux à l'index ; seul `snapshot.ubuntu.com` est vu | journal de `reseau` |
 | L1 | L'installation réelle de l'amorce se termine avec le code 0, sous espace de noms utilisateur, sans `DEBIAN_FRONTEND` et l'entrée sur `/dev/null` (confiance moyenne : debconf de `tzdata`) | code ; 124 lu à part |
 | L2 | Le témoin tient : `status` d'après = `status` d'avant + liste simulée ; `xz` et mmdebstrap 1.4.3 présents, et le crochet `file-mirror-automount` aussi | différence : 0 ; versions ; présence |
-| L3 | La simulation de la racine se termine avec le code 0 ; elle contient les cinq paquets de `--include` aux versions lues ; **seul mmdebstrap vient de `universe`** | code ; présence ; chemins |
-| L4 | La simulation du chroot se termine avec le code 0 ; elle contient `build-essential` et `dpkg-dev` 1.22.6ubuntu6.6 ; **aucun paquet de `universe`** | code ; présence ; chemins |
+| L3 | La simulation de la racine se termine avec le code 0 ; elle contient les cinq paquets de `--include` aux versions lues, et chaque paquet `Essential: yes` de l'index ; **seul mmdebstrap vient de `universe`** | code ; présence ; chemins |
+| L4 | La simulation du chroot se termine avec le code 0 ; elle contient `build-essential`, `dpkg-dev` 1.22.6ubuntu6.6 et chaque paquet `Essential: yes` de l'index ; **aucun paquet de `universe`** | code ; présence ; chemins |
 | L5 | **Critère de N3** : le chroot retient `libc6` 2.39-0ubuntu8.13, ainsi que `libstdc++6`, `libgcc-s1` et `libatomic1` 14.2.0-4ubuntu2~24.04.1 ; leurs sha256 d'index égalent ceux des `.deb` de N3 (`e6fe66bf…`, `a51f8de7…`, `aa7fadbe…`, `fe49cbbc…`) | versions ; sha256 |
 | L6 | Chaque paquet des trois listes est dans l'index de `noble` ou de `noble-security`, à la version simulée | rapprochement : 0 manquant |
 | L7 | Le chroot compte entre 110 et 160 paquets (**extrapolation** depuis 122 pour trixie et 141 pour bookworm) ; la racine est comptée sans borne, faute de précédent comparable lu ; non bloquant | compte |
@@ -111,6 +111,14 @@ Sous la forme B, A1 à A7 restent identiques. R1, L1 et L2 disparaissent. L3 à 
 Question posée à 2026-12-11T16:25:25Z ; réponse « **Autoriser A (Reco.)** », verbatim, à 17:09:41Z (journal de la session). Elle vaut le lancement des trois étapes de la forme A (`amorce`, `reseau`, `local`), `snapshot.ubuntu.com` seul, sous le plafond, reprises locales incluses et aucune reprise réseau.
 
 Script : [`u24-l1.sh`](../u24-l1.sh), écrit après la réponse, commité, puis relu par le conseiller avant tout lancement. Une étape n'est admise que si la précédente a écrit sa ligne de bilan (`bilan : téléchargement admis`, puis `bilan : paquets complets`).
+
+Relu par le conseiller sur `dc60ea51`. Retouches faites ensuite, **non relues** :
+- le dossier des listes d'apt est créé avant le `chroot` ;
+- **une racine neuve par étape**, extraite de la couche et effacée à toute sortie : une reprise locale part d'un état propre, journal renommé en `-passageN.log`. Le `status` d'avant est pris dans `local` ;
+- le montage lié en lecture seule dans l'espace de noms, sans précédent dans `d12-l1.sh` (qui copiait le miroir), a été **essayé seul** sur un dossier vide du même système de fichiers (`/home`, ext4) : code 0, écriture refusée ; dossier d'essai effacé ;
+- A5 exige 12 et 26 classes relues dans le journal de I, pour ne pas passer à vide ;
+- **contrôle ajouté à L3 et L4** : chaque paquet `Essential: yes` de l'index figure dans la liste, pour qu'une liste tronquée ne passe pas L6 (le témoin de `--simulate` valait pour mmdebstrap 1.5.7, pas pour 1.4.3) ;
+- les listes sont écrites même si `universe` est en écart : l'écart bloque T et va à la question.
 
 ## Relectures
 

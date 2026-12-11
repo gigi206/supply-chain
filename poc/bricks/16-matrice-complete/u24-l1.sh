@@ -15,6 +15,10 @@
 #           ubuntu2404/ si A4, L1, L3, L4 et L6 tiennent ; racine extraite effacée (L8)
 # Rien n'est écrit hors de ~/.cache/supply-chain-poc/16/u24-l1, du journal brut (effacé après filtrage), du journal et des
 # listes. Le status de dpkg n'est jamais écrit au journal (lignes Maintainer). Ni kubectl, ni ssh, ni VM, ni Zot, ni sudo.
+# Retouché après la relecture du conseiller (sur dc60ea51) : dossier des listes créé avant le chroot ; une racine neuve par
+# étape (16/u24-l1/racine-<étape>.XXXXXX), effacée à toute sortie, pour que les reprises locales partent d'un état propre ;
+# montage lié en lecture seule essayé seul avant (code 0, écriture refusée) ; A5 exige 12 et 26 classes relues ; contrôle des
+# paquets Essential: yes dans la racine et le chroot (L3 et L4) ; listes écrites même si universe est en écart (question).
 # Usage (racine du dépôt) : ACCORD="Autoriser A (Reco.)" bash poc/bricks/16-matrice-complete/u24-l1.sh amorce|reseau|local
 set -uo pipefail
 export LC_ALL=C
@@ -40,18 +44,19 @@ MAX_OCTETS=40000000
 [ "${ACCORD:-}" = "Autoriser A (Reco.)" ] || { echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1; }
 test ! -e "$J" || { echo "existe déjà : $J"; exit 1; }
 case $E in
-  amorce) test ! -e "$W" || { echo "existe déjà : $W"; exit 1; } ;;
+  amorce) test ! -e "$W/paquets" || { echo "téléchargement déjà fait : $W/paquets"; exit 1; } ;;
   reseau) grep -qx 'bilan : téléchargement admis' "$R/resultats/u24-l1-amorce.log" 2>/dev/null || { echo "amorce non admise"; exit 1; }
           test ! -e "$W/paquets" || { echo "existe déjà : $W/paquets"; exit 1; } ;;
   local) grep -qx 'bilan : paquets complets' "$R/resultats/u24-l1-reseau.log" 2>/dev/null || { echo "paquets incomplets"; exit 1; }
-         test -d "$W/racine" || { echo "racine absente : $W/racine"; exit 1; }
+         for f in amorce.txt amorce-triples.txt index.txt essentiels.txt; do test -s "$W/$f" || { echo "sortie d'amorce absente : $f"; exit 1; }; done
+         test -d "$W/miroir" || { echo "miroir absent : $W/miroir"; exit 1; }
          for f in amorce-noble.txt racine-noble.txt chroot-noble.txt; do test ! -e "$LI/$f" || { echo "existe déjà : $LI/$f"; exit 1; }; done ;;
   *) echo "étape inconnue : $E"; exit 1 ;;
 esac
 for x in "$COUCHE" "$R/resultats/u24-i-lecture.log" "$R/resultats/u24-releve-reseau.log" "$R/resultats/u24-releve-reprise.log"; do
   test -s "$x" || { echo "entrée absente : $x"; exit 1; }
 done
-N=0; KO=0; ARRET=0
+N=0; KO=0; ARRET=0; L6KO=0; RAC=
 attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
 arret() { echo "ARRÊT $*"; KO=$((KO + 1)); ARRET=1; }
 h256() { sha256sum < "$1" | cut -c1-64; }
@@ -90,9 +95,26 @@ liste() { # $1 = triples simulés, $2 = index : lignes d'index des triples
 }
 l6() { # nom triples liste : rapprochement à l'index
   local nom=$1 t=$2 l=$3
+  local k=$KO
   attendu "L6 $nom : paquets simulés absents de l'index de noble et noble-security" \
     "$(( $(wc -l < "$t") - $(awk '{print $1, $2, $3}' "$l" | sort -u | wc -l) ))" 0
   attendu "L6 $nom : une seule ligne d'index par paquet" "$(wc -l < "$l")" "$(wc -l < "$t")"
+  L6KO=$((L6KO + KO - k))
+}
+essentiels() { # nom liste : chaque paquet Essential: yes de l'index (amd64 ou all) figure dans la liste, par son nom
+  local manque
+  manque=$(comm -23 "$W/essentiels.txt" <(awk '{print $1}' "$2" | sort -u) | paste -sd' ')
+  echo "  Essential: yes dans l'index : $(wc -l < "$W/essentiels.txt") ; absents de la liste $1 : ${manque:-aucun}"
+  attendu "$3 $1 : paquets Essential: yes de l'index absents de la liste" "$(comm -23 "$W/essentiels.txt" <(awk '{print $1}' "$2" | sort -u) | wc -l)" 0
+}
+extraire() { # racine neuve de la couche, dans RAC
+  RAC=$(mktemp -d -p "$W" "racine-$E.XXXXXX")
+  ns tar -xf "$COUCHE" -C "$RAC" --exclude='./dev/*' --exclude='dev/*' || { arret "extraction de la racine"; return 1; }
+  echo "racine extraite : ${RAC##*/}, $(ns find "$RAC" -xdev | wc -l) entrées ; listes d'apt de l'image : $(ns find "$RAC/var/lib/apt/lists" -mindepth 1 -maxdepth 1 -type f -not -name lock | wc -l) fichier(s)"
+}
+effacer() { # racine de l'étape, à toute sortie
+  [ -n "$RAC" ] && [ -e "$RAC" ] || return 0
+  case $RAC in "$HOME"/.cache/supply-chain-poc/16/u24-l1/racine-*) unshare --map-auto --map-root-user find "$RAC" -delete || echo "  find : code $?" ;; esac
 }
 univers() { awk '$6 ~ /^pool\/universe\// {print $1}' "$1" | sort | paste -sd' '; }
 reseau_vu() { # fichier de sortie : interfaces et lignes http(s) (A3)
@@ -105,7 +127,7 @@ dans_racine() {
   local out=$1 delai=$2; shift 2
   # shellcheck disable=SC2016
   unshare --map-auto --map-root-user -n -m -p --fork bash -c 'set -e; r=$1; w=$2; d=$3; shift 3
-    mkdir -p "$r/dev" "$r/proc" "$r/miroir" "$r/paquets"
+    mkdir -p "$r/dev" "$r/proc" "$r/miroir" "$r/paquets" "$r/tmp/l1-listes"
     mount --rbind /dev "$r/dev"; mount -t proc proc "$r/proc"
     mount --bind "$w/miroir" "$r/miroir"; mount -o remount,bind,ro "$r/miroir"
     if [ -d "$w/paquets" ]; then mount --bind "$w/paquets" "$r/paquets"; mount -o remount,bind,ro "$r/paquets"; fi
@@ -114,7 +136,7 @@ dans_racine() {
     timeout "$d" chroot "$r" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C HOME=/root TMPDIR=/tmp "$@" < /dev/null
     rc=$?
     echo "code de la commande : $rc"
-    exit $rc' _ "$W/racine" "$W" "$delai" "$@" > "$out" 2>&1
+    exit $rc' _ "$RAC" "$W" "$delai" "$@" > "$out" 2>&1
 }
 APT_SIM=(-o Dir::Etc::SourceList=/miroir/l1.list -o Dir::Etc::SourceParts=/miroir/vide -o Dir::State::Lists=/tmp/l1-listes)
 SOURCES=("deb [check-valid-until=no] file:///miroir noble main universe" "deb [check-valid-until=no] file:///miroir noble-security main universe")
@@ -134,10 +156,8 @@ etape_amorce() {
   [ "$KO" = 0 ] || { arret "entrées différentes : rien n'est extrait"; return; }
   echo "## racine et miroir"
   mkdir -p "$W"
-  ns mkdir "$W/racine"
-  ns tar -xf "$COUCHE" -C "$W/racine" --exclude='./dev/*' --exclude='dev/*' || { arret "extraction de la racine"; return; }
-  echo "racine extraite : $(ns find "$W/racine" -xdev | wc -l) entrées ; listes d'apt de l'image : $(ns find "$W/racine/var/lib/apt/lists" -mindepth 1 -maxdepth 1 -type f -not -name lock | wc -l) fichier(s)"
-  ns cp "$W/racine/var/lib/dpkg/status" "$W/status-avant"
+  extraire || return
+  [ ! -e "$W/miroir" ] || find "$W/miroir" -delete
   mkdir -p "$W/miroir/vide"
   printf '%s\n' "${SOURCES[@]}" > "$W/miroir/l1.list"
   for s in $SUITES; do
@@ -177,13 +197,18 @@ etape_amorce() {
   maj "$W/amorce-sim.out" > "$W/amorce-maj.txt"
   echo "## A5 mises à jour"
   awk '/plus ancienne : /{p = 1; next} /plus récente : /{p = 2; next} /absente des index/{p = 0} p && /^    /{print p, $1}' "$R/resultats/u24-i-lecture.log" > "$W/classes-i4.txt"
-  echo "  classes de I4 relues : $(awk '$1 == 1' "$W/classes-i4.txt" | wc -l) plus anciens, $(awk '$1 == 2' "$W/classes-i4.txt" | wc -l) plus récents"
+  attendu "A5 classes de I4 relues : plus anciens" "$(awk '$1 == 1' "$W/classes-i4.txt" | wc -l)" 12
+  attendu "A5 classes de I4 relues : plus récents" "$(awk '$1 == 2' "$W/classes-i4.txt" | wc -l)" 26
   sed 's/^/  mise à jour : /' "$W/amorce-maj.txt"
   attendu "A5 mises à jour parmi les 12 plus anciens" "$(awk 'NR == FNR {if ($1 == 1) k[$2]; next} $1 in k' "$W/classes-i4.txt" "$W/amorce-maj.txt" | wc -l)" 0
   attendu "A5 paquets des 26 plus récents touchés" "$(awk 'NR == FNR {if ($1 == 2) k[$2]; next} $1 in k' "$W/classes-i4.txt" "$W/amorce-triples.txt" | wc -l)" 0
   attendu "A5 mises à jour hors des 12 plus anciens" "$(awk 'NR == FNR {if ($1 == 1) k[$2]; next} !($1 in k)' "$W/classes-i4.txt" "$W/amorce-maj.txt" | wc -l)" 0
   echo "## A6, A7 et rapprochement"
   index_noble > "$W/index.txt"
+  local s2 c2
+  for s2 in $SUITES; do for c2 in $COMPOSANTS; do
+    awk 'BEGIN {RS = ""; FS = "\n"} /\nEssential: yes(\n|$)/ && /\nArchitecture: (amd64|all)(\n|$)/ {for (i = 1; i <= NF; i++) if ($i ~ /^Package: /) print substr($i, 10)}' "$U24/$s2/$c2/Packages"
+  done; done | sort -u > "$W/essentiels.txt"
   echo "  index : $(wc -l < "$W/index.txt") lignes"
   liste "$W/amorce-triples.txt" "$W/index.txt" > "$W/amorce.txt"
   local k0=$KO l6a
@@ -245,7 +270,7 @@ etape_reseau() {
   attendu "R1 requêtes en 200" "$(awk -F'\t' '$2 == 200' "$W/codes.tsv" | wc -l)" "$n"
   attendu "R1 .deb conformes à l'index (taille et sha256)" "$(while read -r _ _ _ h z f; do [ -s "$W/paquets/${f##*/}" ] && [ "$(stat -c %s "$W/paquets/${f##*/}")" = "$z" ] && [ "$(h256 "$W/paquets/${f##*/}")" = "$h" ] && echo x; done < "$W/amorce.txt" | wc -l)" "$n"
   attendu "R1 hôtes vus (noms, pas connexions prouvées)" "$(sort -u "$W/hotes.txt" | paste -sd' ')" snapshot.ubuntu.com
-  echo "  erreurs de curl : $(grep -c . "$W/curl-err.txt" 2>/dev/null || echo 0) ligne(s)"
+  echo "  erreurs de curl : $(grep -c . "$W/curl-err.txt") ligne(s)"
   echo "  octets reçus : $(find "$W/paquets" -name '*.deb' -printf '%s\n' | awk '{s += $1} END {print s + 0}')"
   if [ "$KO" = 0 ]; then echo "bilan : paquets complets"; else echo "bilan : paquets INCOMPLETS"; fi
 }
@@ -260,6 +285,8 @@ etape_local() {
   attendu ".deb de l'amorce revérifiés" "$ok" "$n"
   chmod -R a+rX "$W/paquets"
   [ "$KO" = 0 ] || { arret ".deb altérés : rien n'est installé"; return; }
+  extraire || return
+  ns cp "$RAC/var/lib/dpkg/status" "$W/status-avant"
   echo "## L1 installation réelle (commande de construire-builder, sans DEBIAN_FRONTEND, entrée /dev/null)"
   dans_racine "$W/local-install.out" 600 apt-get install -y --no-install-recommends "${fichiers[@]}"; rl=$?
   reseau_vu "$W/local-install.out" installation
@@ -268,7 +295,7 @@ etape_local() {
   attendu "L1 code de l'installation" "$rl" 0
   [ "$rl" = 0 ] || { tail -n 30 "$W/local-install.out"; arret "installation de l'amorce"; return; }
   echo "## L2 témoin et contrôles"
-  ns cp "$W/racine/var/lib/dpkg/status" "$W/status-apres"
+  ns cp "$RAC/var/lib/dpkg/status" "$W/status-apres"
   installes "$W/status-avant" > "$W/avant.txt"; installes "$W/status-apres" > "$W/apres.txt"
   awk 'NR == FNR {k[$1]; print $1, $2, $3; next} !($1 in k)' "$W/amorce-triples.txt" "$W/avant.txt" | sort -u > "$W/attendu.txt"
   echo "  installés : $(wc -l < "$W/avant.txt") avant, $(wc -l < "$W/apres.txt") après"
@@ -278,9 +305,9 @@ etape_local() {
   sed 's/^/  | /' "$W/local-outils.out"
   attendu "L2 xz" "$(grep -m1 '^xz ' "$W/local-outils.out" | cut -d' ' -f1-4)" "xz (XZ Utils) 5.4.5"
   attendu "L2 mmdebstrap" "$(grep -m1 '^mmdebstrap ' "$W/local-outils.out")" "mmdebstrap 1.4.3"
-  attendu "L2 crochet file-mirror-automount" "$(test -d "$W/racine/usr/share/mmdebstrap/hooks/file-mirror-automount" && echo présent || echo absent)" présent
+  attendu "L2 crochet file-mirror-automount" "$(test -d "$RAC/usr/share/mmdebstrap/hooks/file-mirror-automount" && echo présent || echo absent)" présent
   echo "  documentation intégrée (POD), lignes « merged » :"
-  awk '/^=head1/ {p = 1} p' "$W/racine/usr/bin/mmdebstrap" | grep -niE 'merged' | head -n 20 | sed 's/^/  | /'
+  awk '/^=head1/ {p = 1} p' "$RAC/usr/bin/mmdebstrap" | grep -niE 'merged' | head -n 20 | sed 's/^/  | /'
   echo "## L3 racine"
   local inc="" p v
   for p in $INCLURE_NOMS; do
@@ -296,8 +323,8 @@ etape_local() {
   echo "  lignes Inst : $(grep -c '^Inst ' "$W/sim-racine.out") ; les trois premières :"; grep -m3 '^Inst ' "$W/sim-racine.out" | sed 's/^/  | /'
   inst "$W/sim-racine.out" > "$W/racine-triples.txt"
   liste "$W/racine-triples.txt" "$W/index.txt" > "$W/racine.txt"
-  local k6=$KO
   l6 racine "$W/racine-triples.txt" "$W/racine.txt"
+  essentiels racine "$W/racine.txt" L3
   for p in ${INCLURE_ATTENDU//,/ }; do
     attendu "L3 racine : ${p%%=*}" "$(awk -v n="${p%%=*}" '$1 == n {print $2}' "$W/racine.txt")" "${p#*=}"
   done
@@ -311,7 +338,7 @@ etape_local() {
   inst "$W/sim-chroot.out" > "$W/chroot-triples.txt"
   liste "$W/chroot-triples.txt" "$W/index.txt" > "$W/chroot.txt"
   l6 chroot "$W/chroot-triples.txt" "$W/chroot.txt"
-  local l6ko=$((KO - k6))
+  essentiels chroot "$W/chroot.txt" L4
   attendu "L4 chroot : build-essential présent" "$(awk '$1 == "build-essential"' "$W/chroot.txt" | wc -l)" 1
   attendu "L4 chroot : dpkg-dev" "$(awk '$1 == "dpkg-dev" {print $2}' "$W/chroot.txt")" 1.22.6ubuntu6.6
   attendu "L4 chroot : paquets de universe" "$(univers "$W/chroot.txt")" ""
@@ -328,16 +355,15 @@ etape_local() {
   echo "  racine : $(wc -l < "$W/racine.txt") paquets, $(awk '{s += $5} END {print s}' "$W/racine.txt") octets ; chroot : $n paquets, $(awk '{s += $5} END {print s}' "$W/chroot.txt") octets"
   echo "  amorce et racine en commun : $(comm -12 <(awk '{print $1, $2, $3}' "$W/amorce.txt" | sort) <(awk '{print $1, $2, $3}' "$W/racine.txt" | sort) | wc -l)"
   echo "## listes"
-  if [ "$rl" = 0 ] && [ "$rr" = 0 ] && [ "$rc" = 0 ] && [ "$l6ko" = 0 ]; then
+  # Écriture si A4 (amorce admise), L1, L3, L4 (codes) et L6 tiennent ; un écart de universe n'empêche pas l'écriture : il
+  # bloque T et va à la question
+  if [ "$rl" = 0 ] && [ "$rr" = 0 ] && [ "$rc" = 0 ] && [ "$L6KO" = 0 ]; then
     mkdir -p "$LI"
     cp "$W/amorce.txt" "$LI/amorce-noble.txt"; cp "$W/racine.txt" "$LI/racine-noble.txt"; cp "$W/chroot.txt" "$LI/chroot-noble.txt"
     for f in amorce-noble.txt racine-noble.txt chroot-noble.txt; do echo "liste écrite : $LI/$f, $(wc -l < "$LI/$f") lignes, sha256 $(h256 "$LI/$f")"; done
   else
-    echo "listes NON écrites (L1, L3, L4 ou L6 en écart)"
+    echo "listes NON écrites (code de L1, L3 ou L4, ou L6 en écart)"
   fi
-  echo "## L8 racine extraite : effacement"
-  unshare --map-auto --map-root-user find "$HOME/.cache/supply-chain-poc/16/u24-l1/racine" -delete || echo "  find : code $?"
-  attendu "L8 racine extraite effacée" "$(test -e "$W/racine" && echo présente || echo absente)" absente
 }
 
 debut=$(date -u +%FT%TZ)
@@ -348,6 +374,11 @@ T=$(mktemp -p "$C16" u24-l1-brut.XXXXXX)   # journal brut, effacé après le fil
 {
   echo "# u24-l1.sh $E, $debut, $(git rev-parse --short=8 HEAD), script $(sha256sum "$0" | cut -c1-16)"
   case $E in amorce) etape_amorce ;; reseau) etape_reseau ;; local) etape_local ;; esac
+  if [ -n "$RAC" ]; then
+    echo "## L8 racine de l'étape : effacement"
+    effacer
+    attendu "L8 racine de l'étape effacée" "$(test -e "$RAC" && echo présente || echo absente)" absente
+  fi
   echo "## traces (L8)"
   autres=$(find "$C16" -type f -newer "$REP" -not -path "$W/*" -not -path "$T" 2> /dev/null | wc -l)
   attendu "L8 fichiers écrits sous 16/, hors de 16/u24-l1 et du journal brut" "$autres" 0
