@@ -73,6 +73,9 @@ Liste fermée : rien d'autre ne part vers le réseau.
 
 - Section « Commandes », étape `grafana` : le script ne fait pas de `query_range`. Il envoie un POST sur `/api/ds/query` de Grafana, en requête instantanée sur la fenêtre, comme `d12-rv-porte.sh`. L'hôte, le compte de l'auditeur, l'expression et le seul compte lu sont inchangés. C'est un écart au texte de la liste montrée avec la question.
 
+- Section « Effets laissés » : le cache de N3 n'est pas effacé après N4. Il est gardé jusqu'à N5, car deux scripts le lisent et le retélécharger demanderait un accord nommé.
+- Section « Commandes » : la revérification de l'archive dans `publier` (`gpgv` et copie) n'y figurait pas au moment de la question.
+
 ## Réponse
 
 « Autoriser N4 (Reco.) », verbatim, réponse reçue à 2026-12-11T10:41:07Z (question posée à 10:40:48Z) : les trois étapes `local`, `publier` et `grafana`, arrêt sans reprise au premier écart. Script [`u24-node-n4.sh`](../u24-node-n4.sh) écrit ensuite, commité et relu avant tout lancement.
@@ -93,10 +96,11 @@ Script `u24-node-n4.sh` `b571487911d0f832`, lancé tel quel pour les trois étap
   - **`NODE_ARCHIVE=sc-stockage.poc.test:5000/entrees/builders/node@sha256:dcfc491f4db505a37f5a5e3df27f71f1e185782c38306e21d3cc8f39829002e4`**, **définitif**. N5 lira cette valeur dans le journal.
 - **`grafana`** ([journal](u24-node-n4-grafana.log), 10:52:32Z, dépôt `f81685e0`) : Q9, **6 lignes** d'audit de Zot (`poc-ecriture` sous `entrees/builders/node`) dans la fenêtre de `publier`, ± 60 s. Le détail des 6 lignes n'est pas lu (comptes seulement).
 - **Écarts** : la requête Grafana passe par `/api/ds/query` et non `query_range` (erratum ci-dessus). L'état de sc-stockage n'a pas été lu avant ; Zot a répondu.
-- **Effets laissés** : l'artefact dans Zot ; `16/u24-node-n4/` (`local.Bb5fwm`, `publier.cUNUIW`, `tire.*`), hors git. Le cache de N3 est gardé jusqu'à N5.
+- **Effets laissés** : l'artefact dans Zot ; `16/u24-node-n4/` (`local.Bb5fwm`, `publier.cUNUIW`, `tire.PHClz2`), hors git. Le cache de N3 est gardé jusqu'à N5.
 
 ## Relectures
 
 - Relecture du conseiller faite **après** le commit `0bbc6737`, avant la question. Retouches faites ensuite : `xz-utils` lu dans la graine ; observable de Q6 à trois issues, lecture anonyme sans configuration de l'hôte ; reprise ; section « Commandes » ; ligne `# fin` du journal de `publier` ; sous-dossiers neufs pour `local` ; budget « N1 à N5 ».
 - **Ces retouches ne sont pas relues** par le conseiller.
 - Script `u24-node-n4.sh` (`b571487911d0f832`) relu **après** le commit `69bb0a47`, lancé tel quel. Retouches des prédictions faites ensuite : erratum de la requête Grafana ; revérification dans `publier` ; effets laissés détaillés. Non relues.
+- Résultat relu **après** le commit `96216c38`. Retouches faites ensuite : nom du dossier de tirage ; erratum sur le cache de N3 et sur la revérification ; Q9 dans le README et docs/03. Non relues.
