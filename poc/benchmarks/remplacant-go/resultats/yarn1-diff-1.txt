@@ -1,0 +1,13 @@
+== corpus/yarn_classic_e2e : oracle code 2 en 1.0 s (53 fichiers, 972606 octets, 59 composants, 1 refusés) ; go code 2 en 0.7 s (1 files, 440320 bytes, 59 components, 70 edges, 54 refused)
+  ÉCART deps/ : 53 oracle, 1 go ; en moins ['deps/npm/@colors/colors/-/colors-1.6.0.tgz', 'deps/npm/ansi-align/-/ansi-align-3.0.1.tgz', 'deps/npm/ansi-regex/-/ansi-regex-3.0.1.tgz'] ; en plus [] ; différents []
+  ÉCART closure.json face à fermeture.json traduit
+  ÉCART bom.json (hors ajouts)
+== corpus/yarn_classic_corepack_ignored : oracle code 0 en 0.1 s (0 fichiers, 0 octets, 1 composants, 0 refusés) ; go code 0 en 0.0 s (0 files, 0 bytes, 1 components, 1 edges, 0 refused)
+  deps/ égaux : 0 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 1}
+== corpus/yarn_classic_lifecycle_scripts : oracle code 0 en 0.1 s (0 fichiers, 0 octets, 1 composants, 0 refusés) ; go code 0 en 0.0 s (0 files, 0 bytes, 1 components, 1 edges, 0 refused)
+  deps/ égaux : 0 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 1}
+bilan : 2 cas égaux sur 3 ; écarts : ['corpus/yarn_classic_e2e']

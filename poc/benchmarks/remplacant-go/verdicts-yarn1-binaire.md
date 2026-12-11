@@ -332,3 +332,19 @@ la suite, les prédictions viennent d'abord, puis le banc.
 - `yarn_classic_e2e` : **différent** de l'oracle. L'oracle écrit 53 fichiers et refuse camelcase. closure refuse tout le
   paquet, avec le seul fichier git écrit par `launch`.
 - `yarn_classic_corepack_ignored` et `yarn_classic_lifecycle_scripts` (verrous vides) : égaux.
+
+### Mesure (2026-12-11T18:30:46Z à 18:30:48Z, `diff_fermetures.py` sur les trois scénarios, binaire `5e1c29c6`, journal `resultats/yarn1-diff-1.txt`)
+
+- `yarn_classic_e2e` : **différent**, comme prédit. L'oracle a 53 fichiers et 1 refus. closure a 1 fichier et 54 refus. Le
+  fichier écrit est l'archive git, posée par `launch` avant le refus du paquet : c'est un **fichier orphelin**, reste nommé
+  (il en va de même pour npm, dont `launch` clone aussi avant npm).
+- `yarn_classic_corepack_ignored` et `yarn_classic_lifecycle_scripts` : égaux, comme prédit.
+
+### Prédiction : même contrôle avec le complément de l'URL camelcase des deux côtés (relevé `date -u` : 2026-12-11T18:31:04Z), avant le changement du banc
+
+- Le complément tient dans un fichier commité, `banc/yarn1-complement.json`. Il porte le sha256 relevé à 18:31:04Z,
+  `ff5930046a725dc9854c8a2e0d164bdc888cd7bda5e90d14626ed425e590097d`. Le sha1 de la même archive est égal à celui du verrou
+  (`2843ebd7…`).
+- `diff_fermetures.py` le donne au cas `yarn_classic_e2e`, à l'oracle comme à closure.
+- Prédiction : `yarn_classic_e2e` **égal** à l'oracle (`deps/` égaux, 54 fichiers de chaque côté, `closure.json` égal à
+  `fermeture.json` traduit, `bom.json` égal hors ajouts) ; les deux autres restent égaux ; bilan 3 sur 3.
