@@ -1,0 +1,322 @@
+# u24-node-n3-banc.sh, 2026-12-11T10:00:51Z, 6a677d7f, script testé c7c6b7c572bc093c
+## passage 1 : curl = ~/.cache/supply-chain-poc/16/u24-node-n3-banc/bin/curl
+  reseau : code 0
+    # u24-node-n3.sh reseau, 2026-12-11T10:00:51Z, 6a677d7f, script c7c6b7c572bc093c
+    accord du propriétaire, recopié : « Lancer N3 (Reco.) »
+    ## index de noble-security (local, avant toute requête)
+      InRelease de noble-security : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   InRelease de noble-security : statut unique VALIDSIG de la clé d'Ubuntu : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   Packages.xz de main : sha256 face à l'InRelease : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+    OK   Packages.xz de main : taille face à l'InRelease : 1309464
+    OK   Packages décompressé égal à celui du cache : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+    OK   libc6 : une seule entrée amd64 dans l'index : 1
+      libc6 : 2.39-0ubuntu8.13, 3265412 octets, sha256 e6fe66bfd5bbb400…
+    OK   libstdc++6 : une seule entrée amd64 dans l'index : 1
+      libstdc++6 : 14.2.0-4ubuntu2~24.04.1, 792064 octets, sha256 a51f8de7829211db…
+    OK   libgcc-s1 : une seule entrée amd64 dans l'index : 1
+      libgcc-s1 : 14.2.0-4ubuntu2~24.04.1, 78392 octets, sha256 aa7fadbe33b78bcf…
+    OK   taille de l'archive lue dans le journal de N1 (R4) : 34798980
+    ## R1 : archive node-v26.15.0-linux-x64.tar.xz
+      R1 https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz : 200
+    OK   R1 : taille : 34798980
+    ## R2 : libc6
+      R2 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb : 301 vers le même hôte, suivie une fois : /ubuntu/20261210T000000Z/redirige/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb
+      R2 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/redirige/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb : 200
+    OK   R2 : taille : 3265412
+    ## R3 : libstdc++6
+      R3 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libstdc++6_14.2.0-4ubuntu2~24.04.1_amd64.deb : 200
+    OK   R3 : taille : 792064
+    ## R4 : libgcc-s1
+      R4 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libgcc-s1_14.2.0-4ubuntu2~24.04.1_amd64.deb : 200
+    OK   R4 : taille : 78392
+    ## requêtes : 4 de premier rang (4 au plus), 5 lignes d'hôtes avec les redirections
+    OK   requêtes de premier rang dans le plafond de l'accord (4) : oui
+    hôtes joints : nodejs.org snapshot.ubuntu.com
+    OK   hôtes joints dans l'accord : 0
+    redirections non suivies : 0
+    erreurs de curl : 0 ligne(s)
+    ## bilan : 14 cas, 0 écart(s) ; début 2026-12-11T10:00:51Z, fin 2026-12-11T10:00:52Z
+    # code 0
+  complement : code 0
+    # u24-node-n3.sh complement, 2026-12-11T10:00:52Z, 6a677d7f, script c7c6b7c572bc093c
+    accord du propriétaire, recopié : « Ajouter libatomic1 (Reco.) »
+    ## index de noble-security (local, avant toute requête)
+      InRelease de noble-security : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   InRelease de noble-security : statut unique VALIDSIG de la clé d'Ubuntu : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   Packages.xz de main : sha256 face à l'InRelease : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+    OK   Packages.xz de main : taille face à l'InRelease : 1309464
+    OK   Packages décompressé égal à celui du cache : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+    OK   libatomic1 : une seule entrée amd64 dans l'index : 1
+      libatomic1 : 14.2.0-4ubuntu2~24.04.1, 10466 octets, sha256 fe49cbbc7be75352…
+    ## R5 : libatomic1
+      R5 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libatomic1_14.2.0-4ubuntu2~24.04.1_amd64.deb : 200
+    OK   R5 : taille : 10466
+    OK   une seule entrée à télécharger : 1
+    ## requêtes de cette étape : 1 (1 au plus)
+    OK   requêtes dans le plafond de l'accord (1) : oui
+    hôtes joints (toutes étapes) : nodejs.org snapshot.ubuntu.com
+    OK   hôtes joints dans les accords : 0
+    ## bilan : 9 cas, 0 écart(s) ; début 2026-12-11T10:00:52Z, fin 2026-12-11T10:00:52Z
+    # code 0
+  lecture : code 1
+    # u24-node-n3.sh lecture, 2026-12-11T10:00:52Z, 6a677d7f, script c7c6b7c572bc093c
+    passage : lecture.CDwuiy
+    ## P1 : requêtes
+      R1 : 200
+      R2 : 200
+      R3 : 200
+      R4 : 200
+      R5 : 200
+    VERDICT P1 : tenue (5 en 200 : R1 à R4 de reseau, R5 de complement ; hôtes : nodejs.org snapshot.ubuntu.com)
+    ## P2 : signature des sommes, archive, témoin négatif
+    OK   gpgv rejoué : statut unique : VALIDSIG 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+    OK   ligne de l'archive dans le texte vérifié : 1
+      archive node-v26.15.0-linux-x64.tar.xz : REFUSÉ (sha256 9ed46d53d1f0726b… contre 8cca2e7a67e8e7d2… ; 34798980 octets contre 34798980)
+    OK   témoin négatif : octet changé (position 17399490) : 255
+    OK   témoin négatif : taille inchangée : 34798980
+      témoin négatif (un octet changé) : REFUSÉ (sha256 a7a67c3487a55f6e… contre 8cca2e7a67e8e7d2… ; 34798980 octets contre 34798980)
+    OK   témoin négatif refusé par la même fonction : refuse
+    VERDICT P2 : non tenue
+    ## P3 : chaîne de l'index de noble-security et paquets
+      InRelease de noble-security : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   InRelease de noble-security : statut unique VALIDSIG de la clé d'Ubuntu : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   Packages.xz de main : sha256 face à l'InRelease : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+    OK   Packages.xz de main : taille face à l'InRelease : 1309464
+    OK   Packages décompressé égal à celui du cache : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+    OK   libc6 : une seule entrée amd64 dans l'index : 1
+      libc6 : 2.39-0ubuntu8.13, 3265412 octets, sha256 e6fe66bfd5bbb400…
+    OK   libstdc++6 : une seule entrée amd64 dans l'index : 1
+      libstdc++6 : 14.2.0-4ubuntu2~24.04.1, 792064 octets, sha256 a51f8de7829211db…
+    OK   libgcc-s1 : une seule entrée amd64 dans l'index : 1
+      libgcc-s1 : 14.2.0-4ubuntu2~24.04.1, 78392 octets, sha256 aa7fadbe33b78bcf…
+    OK   libatomic1 : une seule entrée amd64 dans l'index : 1
+      libatomic1 : 14.2.0-4ubuntu2~24.04.1, 10466 octets, sha256 fe49cbbc7be75352…
+      libc6 : REFUSÉ (sha256 5aa171dce72050ff… contre e6fe66bfd5bbb400… ; 3265412 octets contre 3265412)
+      libstdc++6 : REFUSÉ (sha256 3f4b1bec9ead8d96… contre a51f8de7829211db… ; 792064 octets contre 792064)
+      libgcc-s1 : REFUSÉ (sha256 7a25d3179ee5b037… contre aa7fadbe33b78bcf… ; 78392 octets contre 78392)
+      libatomic1 : REFUSÉ (sha256 23cba1425af0a87b… contre fe49cbbc7be75352… ; 10466 octets contre 10466)
+    VERDICT P3 : non tenue (4 écart(s))
+    ARRÊT : P2 ou P3 en écart, rien n'est extrait ni exécuté
+    ## bilan : 13 cas, 0 écart(s) ; début 2026-12-11T10:00:52Z, fin 2026-12-11T10:00:53Z
+    # code 1
+  trace du curl factice :
+    GET https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz -> 200
+    GET https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb -> 301
+    GET https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/redirige/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb -> 200
+    GET https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libstdc++6_14.2.0-4ubuntu2~24.04.1_amd64.deb -> 200
+    GET https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libgcc-s1_14.2.0-4ubuntu2~24.04.1_amd64.deb -> 200
+    GET https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libatomic1_14.2.0-4ubuntu2~24.04.1_amd64.deb -> 200
+## passage 2 : curl = ~/.cache/supply-chain-poc/16/u24-node-n3-banc/bin/curl
+  reseau : code 1
+    # u24-node-n3.sh reseau, 2026-12-11T10:00:53Z, 6a677d7f, script c7c6b7c572bc093c
+    accord du propriétaire, recopié : « Lancer N3 (Reco.) »
+    ## index de noble-security (local, avant toute requête)
+      InRelease de noble-security : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   InRelease de noble-security : statut unique VALIDSIG de la clé d'Ubuntu : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   Packages.xz de main : sha256 face à l'InRelease : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+    OK   Packages.xz de main : taille face à l'InRelease : 1309464
+    OK   Packages décompressé égal à celui du cache : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+    OK   libc6 : une seule entrée amd64 dans l'index : 1
+      libc6 : 2.39-0ubuntu8.13, 3265412 octets, sha256 e6fe66bfd5bbb400…
+    OK   libstdc++6 : une seule entrée amd64 dans l'index : 1
+      libstdc++6 : 14.2.0-4ubuntu2~24.04.1, 792064 octets, sha256 a51f8de7829211db…
+    OK   libgcc-s1 : une seule entrée amd64 dans l'index : 1
+      libgcc-s1 : 14.2.0-4ubuntu2~24.04.1, 78392 octets, sha256 aa7fadbe33b78bcf…
+    OK   taille de l'archive lue dans le journal de N1 (R4) : 34798980
+    ## R1 : archive node-v26.15.0-linux-x64.tar.xz
+      R1 https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz : 200
+    KO   R1 : taille : 1000 (attendu 34798980)
+    ARRÊT : archive absente ou de taille fausse
+    ## R2 : libc6
+      R2 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb : non tentée (arrêt)
+    ## R3 : libstdc++6
+      R3 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libstdc++6_14.2.0-4ubuntu2~24.04.1_amd64.deb : non tentée (arrêt)
+    ## R4 : libgcc-s1
+      R4 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libgcc-s1_14.2.0-4ubuntu2~24.04.1_amd64.deb : non tentée (arrêt)
+    ## requêtes : 1 de premier rang (4 au plus), 1 lignes d'hôtes avec les redirections
+    OK   requêtes de premier rang dans le plafond de l'accord (4) : oui
+    hôtes joints : nodejs.org
+    OK   hôtes joints dans l'accord : 0
+    redirections non suivies : 0
+    erreurs de curl : 0 ligne(s)
+    ## bilan : 11 cas, 1 écart(s) ; début 2026-12-11T10:00:53Z, fin 2026-12-11T10:00:54Z
+    # code 1
+  complement : code 0
+    # u24-node-n3.sh complement, 2026-12-11T10:00:54Z, 6a677d7f, script c7c6b7c572bc093c
+    accord du propriétaire, recopié : « Ajouter libatomic1 (Reco.) »
+    ## index de noble-security (local, avant toute requête)
+      InRelease de noble-security : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   InRelease de noble-security : statut unique VALIDSIG de la clé d'Ubuntu : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   Packages.xz de main : sha256 face à l'InRelease : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+    OK   Packages.xz de main : taille face à l'InRelease : 1309464
+    OK   Packages décompressé égal à celui du cache : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+    OK   libatomic1 : une seule entrée amd64 dans l'index : 1
+      libatomic1 : 14.2.0-4ubuntu2~24.04.1, 10466 octets, sha256 fe49cbbc7be75352…
+    ## R5 : libatomic1
+      R5 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libatomic1_14.2.0-4ubuntu2~24.04.1_amd64.deb : 200
+    OK   R5 : taille : 10466
+    OK   une seule entrée à télécharger : 1
+    ## requêtes de cette étape : 1 (1 au plus)
+    OK   requêtes dans le plafond de l'accord (1) : oui
+    hôtes joints (toutes étapes) : nodejs.org snapshot.ubuntu.com
+    OK   hôtes joints dans les accords : 0
+    ## bilan : 9 cas, 0 écart(s) ; début 2026-12-11T10:00:54Z, fin 2026-12-11T10:00:54Z
+    # code 0
+  lecture : code 1
+    # u24-node-n3.sh lecture, 2026-12-11T10:00:54Z, 6a677d7f, script c7c6b7c572bc093c
+    passage : lecture.J2z4dj
+    ## P1 : requêtes
+      R1 : 200
+      R2 : non tentée
+      R3 : non tentée
+      R4 : non tentée
+      R5 : 200
+    VERDICT P1 : non tenue (2 en 200 ; voir codes)
+    ## P2 : signature des sommes, archive, témoin négatif
+    OK   gpgv rejoué : statut unique : VALIDSIG 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+    OK   ligne de l'archive dans le texte vérifié : 1
+      archive node-v26.15.0-linux-x64.tar.xz : REFUSÉ (sha256 541b3e9daa09b20b… contre 8cca2e7a67e8e7d2… ; 1000 octets contre 34798980)
+    OK   témoin négatif : octet changé (position 500) : 255
+    OK   témoin négatif : taille inchangée : 1000
+      témoin négatif (un octet changé) : REFUSÉ (sha256 3670191ae5325888… contre 8cca2e7a67e8e7d2… ; 1000 octets contre 34798980)
+    OK   témoin négatif refusé par la même fonction : refuse
+    VERDICT P2 : non tenue
+    ## P3 : chaîne de l'index de noble-security et paquets
+      InRelease de noble-security : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   InRelease de noble-security : statut unique VALIDSIG de la clé d'Ubuntu : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   Packages.xz de main : sha256 face à l'InRelease : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+    OK   Packages.xz de main : taille face à l'InRelease : 1309464
+    OK   Packages décompressé égal à celui du cache : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+    OK   libc6 : une seule entrée amd64 dans l'index : 1
+      libc6 : 2.39-0ubuntu8.13, 3265412 octets, sha256 e6fe66bfd5bbb400…
+    OK   libstdc++6 : une seule entrée amd64 dans l'index : 1
+      libstdc++6 : 14.2.0-4ubuntu2~24.04.1, 792064 octets, sha256 a51f8de7829211db…
+    OK   libgcc-s1 : une seule entrée amd64 dans l'index : 1
+      libgcc-s1 : 14.2.0-4ubuntu2~24.04.1, 78392 octets, sha256 aa7fadbe33b78bcf…
+    OK   libatomic1 : une seule entrée amd64 dans l'index : 1
+      libatomic1 : 14.2.0-4ubuntu2~24.04.1, 10466 octets, sha256 fe49cbbc7be75352…
+      libc6 : absent
+      libstdc++6 : absent
+      libgcc-s1 : absent
+      libatomic1 : REFUSÉ (sha256 23cba1425af0a87b… contre fe49cbbc7be75352… ; 10466 octets contre 10466)
+    VERDICT P3 : non tenue (4 écart(s))
+    ARRÊT : P2 ou P3 en écart, rien n'est extrait ni exécuté
+    ## bilan : 13 cas, 0 écart(s) ; début 2026-12-11T10:00:54Z, fin 2026-12-11T10:00:55Z
+    # code 1
+  trace du curl factice :
+    GET https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz -> 200
+    GET https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libatomic1_14.2.0-4ubuntu2~24.04.1_amd64.deb -> 200
+## passage 3 : curl = ~/.cache/supply-chain-poc/16/u24-node-n3-banc/bin/curl
+  reseau : code 0
+    # u24-node-n3.sh reseau, 2026-12-11T10:00:55Z, 6a677d7f, script c7c6b7c572bc093c
+    accord du propriétaire, recopié : « Lancer N3 (Reco.) »
+    ## index de noble-security (local, avant toute requête)
+      InRelease de noble-security : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   InRelease de noble-security : statut unique VALIDSIG de la clé d'Ubuntu : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   Packages.xz de main : sha256 face à l'InRelease : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+    OK   Packages.xz de main : taille face à l'InRelease : 1309464
+    OK   Packages décompressé égal à celui du cache : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+    OK   libc6 : une seule entrée amd64 dans l'index : 1
+      libc6 : 2.39-0ubuntu8.13, 3265412 octets, sha256 e6fe66bfd5bbb400…
+    OK   libstdc++6 : une seule entrée amd64 dans l'index : 1
+      libstdc++6 : 14.2.0-4ubuntu2~24.04.1, 792064 octets, sha256 a51f8de7829211db…
+    OK   libgcc-s1 : une seule entrée amd64 dans l'index : 1
+      libgcc-s1 : 14.2.0-4ubuntu2~24.04.1, 78392 octets, sha256 aa7fadbe33b78bcf…
+    OK   taille de l'archive lue dans le journal de N1 (R4) : 34798980
+    ## R1 : archive node-v26.15.0-linux-x64.tar.xz
+      R1 https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz : 200
+    OK   R1 : taille : 34798980
+    ## R2 : libc6
+      R2 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb : 301 vers le même hôte, suivie une fois : /ubuntu/20261210T000000Z/redirige/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb
+      R2 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/redirige/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb : 200
+    OK   R2 : taille : 3265412
+    ## R3 : libstdc++6
+      R3 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libstdc++6_14.2.0-4ubuntu2~24.04.1_amd64.deb : 200
+    OK   R3 : taille : 792064
+    ## R4 : libgcc-s1
+      R4 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libgcc-s1_14.2.0-4ubuntu2~24.04.1_amd64.deb : 200
+    OK   R4 : taille : 78392
+    ## requêtes : 4 de premier rang (4 au plus), 5 lignes d'hôtes avec les redirections
+    OK   requêtes de premier rang dans le plafond de l'accord (4) : oui
+    hôtes joints : nodejs.org snapshot.ubuntu.com
+    OK   hôtes joints dans l'accord : 0
+    redirections non suivies : 0
+    erreurs de curl : 0 ligne(s)
+    ## bilan : 14 cas, 0 écart(s) ; début 2026-12-11T10:00:55Z, fin 2026-12-11T10:00:56Z
+    # code 0
+  complement : code 1
+    # u24-node-n3.sh complement, 2026-12-11T10:00:56Z, 6a677d7f, script c7c6b7c572bc093c
+    accord du propriétaire, recopié : « Ajouter libatomic1 (Reco.) »
+    ## index de noble-security (local, avant toute requête)
+      InRelease de noble-security : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   InRelease de noble-security : statut unique VALIDSIG de la clé d'Ubuntu : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   Packages.xz de main : sha256 face à l'InRelease : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+    OK   Packages.xz de main : taille face à l'InRelease : 1309464
+    OK   Packages décompressé égal à celui du cache : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+    OK   libatomic1 : une seule entrée amd64 dans l'index : 1
+      libatomic1 : 14.2.0-4ubuntu2~24.04.1, 10466 octets, sha256 fe49cbbc7be75352…
+    ## R5 : libatomic1
+      R5 https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libatomic1_14.2.0-4ubuntu2~24.04.1_amd64.deb : 200
+    KO   R5 : taille : 1000 (attendu 10466)
+    ARRÊT : libatomic1 de taille fausse
+    OK   une seule entrée à télécharger : 1
+    ## requêtes de cette étape : 1 (1 au plus)
+    OK   requêtes dans le plafond de l'accord (1) : oui
+    hôtes joints (toutes étapes) : nodejs.org snapshot.ubuntu.com
+    OK   hôtes joints dans les accords : 0
+    ## bilan : 9 cas, 1 écart(s) ; début 2026-12-11T10:00:56Z, fin 2026-12-11T10:00:57Z
+    # code 1
+  lecture : code 1
+    # u24-node-n3.sh lecture, 2026-12-11T10:00:57Z, 6a677d7f, script c7c6b7c572bc093c
+    passage : lecture.NEHHiJ
+    ## P1 : requêtes
+      R1 : 200
+      R2 : 200
+      R3 : 200
+      R4 : 200
+      R5 : 200
+    VERDICT P1 : tenue (5 en 200 : R1 à R4 de reseau, R5 de complement ; hôtes : nodejs.org snapshot.ubuntu.com)
+    ## P2 : signature des sommes, archive, témoin négatif
+    OK   gpgv rejoué : statut unique : VALIDSIG 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+    OK   ligne de l'archive dans le texte vérifié : 1
+      archive node-v26.15.0-linux-x64.tar.xz : REFUSÉ (sha256 9ed46d53d1f0726b… contre 8cca2e7a67e8e7d2… ; 34798980 octets contre 34798980)
+    OK   témoin négatif : octet changé (position 17399490) : 255
+    OK   témoin négatif : taille inchangée : 34798980
+      témoin négatif (un octet changé) : REFUSÉ (sha256 a7a67c3487a55f6e… contre 8cca2e7a67e8e7d2… ; 34798980 octets contre 34798980)
+    OK   témoin négatif refusé par la même fonction : refuse
+    VERDICT P2 : non tenue
+    ## P3 : chaîne de l'index de noble-security et paquets
+      InRelease de noble-security : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   InRelease de noble-security : statut unique VALIDSIG de la clé d'Ubuntu : VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C
+    OK   Packages.xz de main : sha256 face à l'InRelease : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+    OK   Packages.xz de main : taille face à l'InRelease : 1309464
+    OK   Packages décompressé égal à celui du cache : 20db9097efc2d604839c71010dc58ffd71757c99bb72dc8c1db4e05215e35cfa
+    OK   libc6 : une seule entrée amd64 dans l'index : 1
+      libc6 : 2.39-0ubuntu8.13, 3265412 octets, sha256 e6fe66bfd5bbb400…
+    OK   libstdc++6 : une seule entrée amd64 dans l'index : 1
+      libstdc++6 : 14.2.0-4ubuntu2~24.04.1, 792064 octets, sha256 a51f8de7829211db…
+    OK   libgcc-s1 : une seule entrée amd64 dans l'index : 1
+      libgcc-s1 : 14.2.0-4ubuntu2~24.04.1, 78392 octets, sha256 aa7fadbe33b78bcf…
+    OK   libatomic1 : une seule entrée amd64 dans l'index : 1
+      libatomic1 : 14.2.0-4ubuntu2~24.04.1, 10466 octets, sha256 fe49cbbc7be75352…
+      libc6 : REFUSÉ (sha256 5aa171dce72050ff… contre e6fe66bfd5bbb400… ; 3265412 octets contre 3265412)
+      libstdc++6 : REFUSÉ (sha256 3f4b1bec9ead8d96… contre a51f8de7829211db… ; 792064 octets contre 792064)
+      libgcc-s1 : REFUSÉ (sha256 7a25d3179ee5b037… contre aa7fadbe33b78bcf… ; 78392 octets contre 78392)
+      libatomic1 : REFUSÉ (sha256 541b3e9daa09b20b… contre fe49cbbc7be75352… ; 1000 octets contre 10466)
+    VERDICT P3 : non tenue (4 écart(s))
+    ARRÊT : P2 ou P3 en écart, rien n'est extrait ni exécuté
+    ## bilan : 13 cas, 0 écart(s) ; début 2026-12-11T10:00:57Z, fin 2026-12-11T10:00:58Z
+    # code 1
+  trace du curl factice :
+    GET https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.xz -> 200
+    GET https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb -> 301
+    GET https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/redirige/pool/main/g/glibc/libc6_2.39-0ubuntu8.13_amd64.deb -> 200
+    GET https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libstdc++6_14.2.0-4ubuntu2~24.04.1_amd64.deb -> 200
+    GET https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libgcc-s1_14.2.0-4ubuntu2~24.04.1_amd64.deb -> 200
+    GET https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/g/gcc-14/libatomic1_14.2.0-4ubuntu2~24.04.1_amd64.deb -> 200
+## confinement : fonction bw extraite du script (1fa6fb4805dc3923)
+  node 22.22.0 --version : v22.22.0
+  vu depuis bwrap : run=0 home=2 secrets=invisibles net=lo ecrit-dans-bwrap
+  témoin hors du passage sur l'hôte : absent
+  écriture dans le passage depuis l'hôte : possible (contrôle)
+## fin 2026-12-11T10:00:58Z
