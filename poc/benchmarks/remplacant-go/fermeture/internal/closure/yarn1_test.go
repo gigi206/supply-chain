@@ -255,3 +255,20 @@ func TestGemFailLabel(t *testing.T) {
 		t.Errorf("8: %q", g)
 	}
 }
+
+// TestYarn1WeakRefusedBeforeYarn: an entry for yarn whose only digest is weak (sha1 of resolved) and that the supplement does not
+// complete is refused in launch, before yarn runs (design: every refusal before yarn); with the supplement it goes to yarn.
+func TestYarn1WeakRefusedBeforeYarn(t *testing.T) {
+	u := "https://github.com/a/b/archive/c.tar.gz"
+	e := common.Entry{Type: "npm", Name: "b", Version: common.S("1.0.0"), Source: "url", Yarn1: true, URL: common.S(u),
+		Hashes: common.Digests{{Alg: "sha1", Hex: strings.Repeat("a", 40)}}}
+	f := NewClosure(t.TempDir(), nil, false, Settings{}, pipNet{}, "")
+	if _, err := f.one(e); err == nil || !strings.Contains(err.Error(), "no strong digest") {
+		t.Errorf("without supplement: %v", err)
+	}
+	f = NewClosure(t.TempDir(), map[string]common.Digests{u: {{Alg: "sha256", Hex: strings.Repeat("b", 64)}}}, false, Settings{}, pipNet{}, "")
+	x, err := f.one(e)
+	if err != nil || len(x) != 1 || len(x[0].Hashes) != 2 {
+		t.Errorf("with supplement: %v, %v", x, err)
+	}
+}
