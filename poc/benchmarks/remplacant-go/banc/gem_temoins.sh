@@ -3,7 +3,8 @@
 # hors réseau (unshare -rn), mandataire de banc en mode copie sur les captures du vrai Nexus (nexus/captures-gem, manifeste
 # contrôlé), mêmes isolements qu'aux phases 1 à 3 (env -i, GEM_HOME neuf, gemrc vide sauf G4-C, dossier courant vide).
 # Identifiants CANARIS du banc, jamais réels.
-# Usage : bash gem_temoins.sh <dossier de travail neuf> [g5]
+# Usage : bash gem_temoins.sh <dossier de travail neuf> [g5|g6]
+#   g6 : groupe de 83 avec mot de passe faux, et groupe avec un 403 sur une spec quick/ (garde).
 #   g5 : les seules mesures G5 (mot de passe à caractères spéciaux, groupe sur une plateforme autre que ruby).
 set -u
 W=$1; MODE=${2:-}
@@ -85,7 +86,7 @@ cas() {
   echo "   sortie (3 dernières lignes) : $(tail -n 3 "$d/log" | tr '\n' ' ' | sed "s|$W|<W>|g" | cut -c1-400)"
 }
 
-if [ "$MODE" != g5 ]; then
+if [ -z "$MODE" ]; then
 echo "-- G4-T : une gem, hors réseau"
 cas g4-t "" "" rake:13.4.2 --platform ruby --clear-sources --source "$SRC"
 echo "-- G4-G : les $(wc -l < "$W/propshaft-ruby") entrées ruby de propshaft en une invocation"
@@ -107,6 +108,17 @@ echo "-- G4-403 : invocation groupée, 403 de politique sur actionpack-8.1.3"
 cas g4-403 "--exige-auth $W/exige --interdit gems/actionpack-8.1.3.gem" "" $GROUPE --platform ruby --clear-sources --source "$SRCJ"
 d=$W/g4-403
 echo "   403 en position $(awk '$1 == 403 {print NR; exit}' "$d/journal") sur $(wc -l < "$d/journal") demandes ; demandes après le 403 : $(awk 'f {n++} $1 == 403 {f = 1} END {print n + 0}' "$d/journal") ; position d'actionpack parmi les arguments : $(awk '$1 == "actionpack" {print NR}' "$W/propshaft-ruby")"
+fi
+if [ "$MODE" = g6 ]; then
+  mkdir -p "$W/g6-f"; umask 077; printf -- ':sources:\n- %s\n' "$SRCF" > "$W/g6-f/gemrc"; umask 022
+  # shellcheck disable=SC2086
+  cas g6-f "--exige-auth $W/exige" "" $GROUPE --platform ruby
+  echo "   demandes « fausse » : $(grep -c ' fausse$' "$W/g6-f/journal")"
+  mkdir -p "$W/g6-q"; umask 077; printf -- ':sources:\n- %s\n' "$SRCJ" > "$W/g6-q/gemrc"; umask 022
+  # shellcheck disable=SC2086
+  cas g6-q "--exige-auth $W/exige --interdit quick/Marshal.4.8/actionpack-8.1.3.gemspec.rz" "" $GROUPE --platform ruby
+  d=$W/g6-q
+  echo "   403 en position $(awk '$1 == 403 {print NR; exit}' "$d/journal") sur $(wc -l < "$d/journal") demandes ; demandes après le 403 : $(awk 'f {n++} $1 == 403 {f = 1} END {print n + 0}' "$d/journal") ; « juste » après le 403 : $(awk 'f && / juste$/ {n++} $1 == 403 {f = 1} END {print n + 0}' "$d/journal")"
 fi
 if [ "$MODE" = g5 ]; then
   SPE='canari/mdp@91bd:x%y'; SPEF='canari/mdp@91bd:x%z'

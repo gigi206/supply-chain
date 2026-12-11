@@ -566,3 +566,45 @@ git, chemins sous `deps/gem`.
   **Choix de session**, à prédire avant le changement de banc.
 - Tests unitaires d'abord (portes, gemrc et échappement, groupes, noms attendus, fichier en trop, garde), puis le code, puis
   un essai sur les 4 cas Ruby (`diff_fermetures.py`), puis les bancs, puis les prédictions du rejeu, puis le rejeu 38 complet.
+
+## Additif après relecture de la conception (relevé `date -u` : 2026-12-11T14:04:25Z), avant tout code
+
+### Lectures
+
+- **Erreurs d'index et de spec** : `available_specs` rattrape une `FetchError` d'index, et `spec_for_dependency` celle d'une
+  spec `quick/` (`rubygems/spec_fetcher.rb`). La gem est alors « introuvable », et `fetch_gems` passe à la suivante
+  (`next`). Seule une erreur sur `gems/` arrête l'invocation (G4-403). Les 3 demandes de G4-F (une seule gem) sont l'index
+  puis les deux index des suggestions.
+- **Fichiers de config** : `gem` lit `Etc.sysconfdir/gemrc` (`/etc/gemrc`), puis le `--config-file`, puis ceux de `GEMRC` ;
+  `--norc` les écarte tous, le nôtre compris (`rubygems/config_file.rb`:66-77, 197-209). Le refus d'un `/etc/gemrc` présent
+  est donc nécessaire. `GEMRC` est vidé par l'environnement entier.
+
+### Corrections de la conception
+
+- **Garde** : une invocation groupée **ne s'arrête pas** sur un 401 ou un 403 d'index ou de spec. Sous identifiants, la
+  première invocation porte **une seule gem**, comme la première roue de pip ; ensuite, groupes par plateforme, en série,
+  arrêt après tout échec. Le prix exact se mesure en G6.
+- **Masquage** : la règle du chapitre mandataires (`3e298823`) s'applique : une URL portant « @ » n'est **jamais** montrée
+  dans un refus. Un test unitaire porte le canari de G5-P, brut et échappé.
+- **Fichier en trop** : il refuse toute l'invocation, fichiers justes compris (pas de garde partielle sur un repli de
+  plateforme). Une erreur de `gem` sans fichier en trop garde, elle, les fichiers attendus et justes.
+- **Adresse écrite** : `closure.json` garde l'adresse du verrou (`downloads/<fichier>`), alors que `gem` a demandé
+  `gems/<fichier>`. **Choix de session** : les deux chemins servent le même fichier chez rubygems.org et chez le Nexus
+  (sha256 égaux à l'oracle, phase 3), et le SBOM reste celui d'aujourd'hui.
+- **Cas Ruby de `diff_fermetures.py`** : `gem` ne lit pas `--cache`. Comme go, npm, cargo et pnpm dans ce banc, `gem`
+  joindra `https://rubygems.org/` (réseau ouvert, `PATH` de l'appelant). kamal et gemspec restent refusés par la règle Q8,
+  avant `gem`.
+- **Recul nommé** : le client refuse une redirection hors de la liste relue (`resultats/rejeu-final-37.log`:258, code 5).
+  `gem` suit une redirection absolue vers tout hôte https (G4-R2), et closure garderait le fichier s'il a le bon digest.
+  Un témoin `--redirige-vers` (autre port) sera prédit **en code 0** au rejeu. Le témoin `--redirige` relatif finit en
+  refus, mais par un plantage de `gem` (G4-R1) : il ne prouve pas une porte.
+- **N nommés** : version préliminaire (`prerelease_specs`, absent des captures) ; `SSL_CERT_FILE` (seules racines ou
+  ajout) ; `HTTPS_PROXY` non transmis.
+
+### Prédictions G6 (`banc/gem_temoins.sh g6`, hors réseau, `captures-gem`)
+
+- **G6-F, groupe de 83 avec mot de passe faux** : 3 demandes 401 par gem, donc 249 « fausse », code 2, aucun fichier.
+  Confiance moyenne.
+- **G6-Q, groupe de 83, identifiants justes, 403 sur la spec `quick/Marshal.4.8/actionpack-8.1.3.gemspec.rz`** : `gem`
+  continue après le 403 ; 2 demandes par gem restante (spec et gem), soit 156 après le 403 (actionpack est 5e) ; 82 fichiers
+  justes ; code 2. Confiance moyenne.
