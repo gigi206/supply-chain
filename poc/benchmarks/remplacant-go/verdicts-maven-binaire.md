@@ -128,3 +128,43 @@ Prédictions : [cadrage-maven-binaire.md](cadrage-maven-binaire.md) (`6223c9e7`,
   - les 23 `statx` du `.mvn` parent (N) ;
   - le fichier refusé laissé dans le dépôt local ;
   - la forme `_remote.repositories` d'un dépôt local servi ensuite par `env` (N : ce que `env` en ferait).
+
+### Correction de la phase 2 (relecture du conseiller)
+
+« mvn tire exactement les 636 fichiers » n'était pas établi. 84 chemins de la liste du greffon sont aussi dans la fermeture,
+tous à sha256 égal : 65 du verrou (dont 12 `.jar`) et 19 du complément. Ils étaient déjà dans le dépôt local avant mvn. MV-6c
+dit ce que le dépôt **contient**. La passe 3 mesure ce que mvn **tire**.
+
+## Passe 3 (`banc/maven_binaire3.sh`, `f92a4456`)
+
+- **Passage** : 2026-12-14T16:17:10Z → 16:18:06Z. Prédictions : additif du 2026-12-14T16:16:08Z (`5ec818e1`).
+- **Journal** : [resultats/maven-binaire-3.txt](resultats/maven-binaire-3.txt). Le dossier du banc est effacé après lecture.
+- **Montage** : greffon dans un dépôt **tail** (`maven.repo.local.tail`), dépôt local vide au départ.
+
+| Code | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| MV-6r | code 0 ; 924 fichiers tirés ; les 84 communs servis par le tail ; couverture 636 et 372 | code 0 en 6,9 s. Tirés du miroir : 361 `.jar` et 210 `.pom` du verrou, 353 `.pom` du complément (924), tous à l'empreinte de leur liste. Servis par le tail : 65 du verrou et 19 du complément. 0 entrée ni tirée ni servie, 0 fichier hors listes, 0 connexion inet | **tenue** |
+| MV-10 | une somme retirée : code 1, refus qui nomme `aopalliance` | code 1 : « Missing from summaryFile trusted checksum(s) [SHA-256] for artifact aopalliance:aopalliance:jar:1.0 » | **tenue** : témoin de `failIfMissing` |
+| MV-7b | `.pom` du complément changé : code 1, « Checksum validation failed » | code 1 : « Failed to read artifact descriptor for …tomcat-embed-core:jar:11.0.14 », causé par « Checksum validation failed, expected '15187481…' (PROVIDED) but is actually '5e2c880b…' » sur le `.pom` | **tenue** |
+| MV-11 | second verrou : code 0, verrou couvert, `.pom` en plus dans le complément | `java-maven-lockfile` : 668 entrées, 355 clés, 23 modules. Code 0 en 7,1 s. Tirés : 356 `.jar` et 179 `.pom` du verrou, 340 `.pom` du complément. Servis par le tail : 133 du verrou et 60 du complément. 0 manquant, 0 hors listes, 0 connexion | **tenue** |
+| MV-12 | réseau réel : code 0 ; seul l'hôte de `resolved` ; tout « Downloaded from » dans le verrou ou le complément ; redirections, `.sha1`/`.md5` et durée relevées | code 0 en 33,1 s. 924 téléchargements, **tous** depuis `maven-central.storage-download.googleapis.com`, 0 hors verrou et complément, même bilan que MV-6r. `connect` vers les six adresses que rend `getent` pour cet hôte, plus le résolveur local 127.0.0.53. Aucune redirection au journal. Demandes `.sha1`/`.md5` : **non visibles** au journal (N) | **tenue** |
+
+**Non prédit** : 84 avertissements « Checksums file … contains duplicate checksums ». Ils viennent des 84 chemins communs, présents
+deux fois avec la même valeur dans le fichier de sommes, qui est la simple concaténation des deux listes. C'est sans effet. Il
+faudra dédoublonner le fichier.
+
+`nous` de `java-e2e` : 1008 OK sur 1008 après le banc.
+
+### Ce que les phases 2 et 3 établissent
+
+- **Sous M-B', le vrai mvn télécharge lui-même** l'ensemble du verrou et des `.pom` du complément, sur deux verrous, hors réseau
+  (miroir `file://`) comme sur le vrai hôte de `resolved`. Le greffon épinglé est le seul code chargé (MV-8).
+- **Maven refuse lui-même** un fichier changé (MV-7, MV-7b) ou sans somme (MV-10), grâce aux sommes de confiance données par
+  closure.
+- **mvn ne décide pas de l'ensemble.** closure écrit le `pom.xml` synthétique depuis le verrou, avec l'exclusion `*:*`, et mvn
+  transporte et contrôle, contrairement à go qui décide de son ensemble.
+- **Encore N** :
+  - redirections et demandes `.sha1`/`.md5` réelles ;
+  - mandataire et identifiants ;
+  - les 23 `statx` du `.mvn` parent ;
+  - le fichier refusé laissé dans le dépôt local.

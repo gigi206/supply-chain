@@ -1,0 +1,18 @@
+début 2026-12-14T16:17:10Z ; closure 471f783583d4a145 ; greffon 3.11.0
+greffon : 219 fichiers conformes
+636 entrées, 373 clés, 21 modules ; dépendances par module : 373 77 52 38 22 14 8 6 5 5 5 5 5 5 5 3 3 2 1 1 1
+MV-6r greffon en tail : code 0 en 6.8793 s ; Loaded 1143 trusted checksums
+   bilan : {'complément ni tiré ni tail': 0, 'complément servi par le tail': 19, 'tiré complément égal': 353, 'tiré verrou jar égal': 361, 'tiré verrou pom égal': 210, 'verrou ni tiré ni tail': 0, 'verrou servi par le tail': 65} ; hors listes : 0 []
+MV-10 somme d'aopalliance-1.0.jar retirée (1 ligne) : code 1 ; [ERROR] Failed to execute goal on project m01: Could not resolve dependencies for project closure.synthetique:m01:pom:0 [ERROR] 	Missing from summaryFile trusted checksum(s) [SHA-256] for artifact aopalliance:aopalliance:jar:1.0 
+MV-7b pom du complément changé : code 1 ; [ERROR] Failed to execute goal on project m01: Could not collect dependencies for project closure.synthetique:m01:pom:0 [ERROR] Failed to read artifact descriptor for org.apache.tomcat.embed:tomcat-embed-core:jar:11.0.14 
+668 entrées, 355 clés, 23 modules ; dépendances par module : 355 114 47 31 22 17 14 9 6 5 5 5 5 5 4 3 3 3 3 3 3 3 3
+MV-11 java-maven-lockfile : code 0 en 7.0723 s ; Loaded 1094 trusted checksums ; 
+   bilan : {'complément ni tiré ni tail': 0, 'complément servi par le tail': 60, 'tiré complément égal': 340, 'tiré verrou jar égal': 356, 'tiré verrou pom égal': 179, 'verrou ni tiré ni tail': 0, 'verrou servi par le tail': 133} ; hors listes : 0 []
+MV-12 réseau ouvert : code 0 en 33.120 s ; 
+   bilan : {'complément ni tiré ni tail': 0, 'complément servi par le tail': 19, 'tiré complément égal': 353, 'tiré verrou jar égal': 361, 'tiré verrou pom égal': 210, 'verrou ni tiré ni tail': 0, 'verrou servi par le tail': 65} ; hors listes : 0 []
+   MV-12 téléchargements : 924 ; hôtes : {'maven-central.storage-download.googleapis.com': 924} ; hors verrou et complément : 0 []
+   MV-12 connect :  1 127.0.0.53; 1 142.251.26.207; 1 142.251.97.207; 1 2a00:1450:4007:80a::201b; 1 2a00:1450:4007:80f::201b; 1 2a00:1450:4007:817::201b; 1 2a00:1450:4007:81a::201b; 5 ::ffff:142.251.97.207; ; getent : 142.251.26.207 142.251.97.207 2a00:1450:4007:80a::201b 2a00:1450:4007:80f::201b 2a00:1450:4007:817::201b 2a00:1450:4007:81a::201b 
+   mv6r connexions inet : 0
+   mv11 connexions inet : 0
+nous java-e2e après le banc : 1008 OK sur 1008
+fin 2026-12-14T16:18:06Z
