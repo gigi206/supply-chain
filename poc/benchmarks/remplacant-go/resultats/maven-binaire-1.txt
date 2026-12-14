@@ -1,0 +1,20 @@
+début 2026-12-14T15:48:49Z ; mvn 82f4a36e1b3736e8 (maven-core) ; java openjdk version "27.0.1.1" 2026-11-17
+canaris : agent.jar construit ; canari-ext construit
+MV-1t sans MAVEN_SKIP_RC : code 0 ; .mavenrc DÉCLENCHÉ ; exécutions :  1 dirname; 1 java; 1 mvn; 1 uname;
+MV-1  avec MAVEN_SKIP_RC=1 : code 0 ; .mavenrc non déclenché ; exécutions :  1 dirname; 1 java; 1 mvn; 1 uname;
+MV-2  jvm.config de la copie : code 1 ; agent DÉCLENCHÉ ; [ERROR] [ERROR] Some problems were encountered while processing the POMs:
+MV-2t .mvn parent, sans MAVEN_BASEDIR : code 1 ; agent DÉCLENCHÉ
+MV-2t .mvn parent, avec MAVEN_BASEDIR : code 1 ; agent non déclenché
+MV-3  extensions.xml de la copie : code 1 ; extension DÉCLENCHÉ ; [ERROR] [ERROR] Some problems were encountered while processing the POMs:
+MV-3t .mvn parent, sans MAVEN_BASEDIR : code 1 ; extension DÉCLENCHÉ ; maven.config DÉCLENCHÉ
+MV-3t .mvn parent, avec MAVEN_BASEDIR : code 1 ; extension non déclenché ; maven.config non déclenché
+MV-4  préfixe dependency: : code 1 ; [ERROR] BUILD FAILURE
+MV-4c coordonnées complètes : code 1 ; [ERROR] BUILD FAILURE
+   mv4 : fichiers de la copie témoin ouverts : 0 ; autres chemins ouverts hors distribution, Java, dépôt, maison, projet : 3 . 1256789 /run/systemd/machines/repo.maven.apache.org
+   mv4c : fichiers de la copie témoin ouverts : 0 ; autres chemins ouverts hors distribution, Java, dépôt, maison, projet : 3 . 1256852 /run/systemd/machines/repo.maven.apache.org
+   MV-5 : « maven-dependency-plugin » cité dans maven-slf4j-provider-3.10.2.jar
+   MV-5 : « maven-dependency-plugin » cité dans org.eclipse.sisu.inject-1.1.2.jar
+   MV-5 : « maven-dependency-plugin » cité dans org.eclipse.sisu.plexus-1.1.2.jar
+MV-5  jars de lib/ qui contiennent un fichier nommé *dependency-plugin* : 0
+/tmp/hsperfdata ou fichiers de mvn hors de <W> plus récents que le début : N (non relevé)
+fin 2026-12-14T15:49:09Z
