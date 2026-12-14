@@ -242,3 +242,25 @@ Python et par `closure read` (binaire de `6223c9e7`, scratchpad), sans lancer mv
 ### Suite (inchangée)
 
 La phase 1 (sans réseau) se lance après le commit de cet additif. D-M0 est posée après ses verdicts.
+
+## Décisions du propriétaire après la phase 1 (relevé `date -u` juste après les réponses : 2026-12-14T16:00:44Z)
+
+- **Correction dite au propriétaire avant les questions** : la phrase « seul type de la façade encore téléchargé par closure »
+  était fausse (generic, rpm et les sdists pip le sont aussi). Maven est le seul dont le maintien n'est pas décidé. Le choix
+  d'ouverture ne change pas.
+- **Lecture du principe** : « Outil d'origine ». `maven-dependency-plugin`, épinglé par version et par sha256 et posé d'avance
+  comme un outil (sur le modèle de yarn 1.22.22 dans `COREPACK_HOME`), compte comme une partie de Maven. Ce n'est pas un
+  script de fetch.
+- **Suite** : « Mesurer (Reco.) ». Les étapes :
+  - tirer une fois sur le réseau le greffon et ses dépendances, dans un dossier de banc (taille N) ;
+  - leurs sha256, relevés à ce premier tirage, sont de la **confiance au premier usage** ;
+  - les `.asc` d'Apache couvriraient au mieux le jar du greffon (N) ;
+  - puis MV-6 à MV-9, et MV-4 refait, sous `unshare -rn`, sur un miroir `file://` des fichiers de la fermeture `java-e2e/nous`
+    (373 `.jar` et 635 `.pom`, déjà contrôlés).
+- **Prix rappelés, si le vrai mvn est retenu ensuite** :
+  - JDK, Maven et greffon dans l'image de prefetch (Q7) ;
+  - au moins 7 `pom.xml` synthétiques, ou 636 JVM ;
+  - 372 `.pom` hors verrou toujours sans empreinte du verrou (D-M2).
+
+**Avant le tirage** : un additif de prédictions pour la phase 2 (version du greffon, nombre de fichiers tirés, MV-4 refait,
+MV-6 à MV-9 sur le miroir local), relu par le conseiller et commité.
