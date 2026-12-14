@@ -39,8 +39,11 @@ Modèle : [T de bookworm](d12-t-predictions.md). Sources : [dessin noble](u24-de
   - **absents** : `etc/ssl/certs/ca-certificates.crt` et `usr/share/ca-certificates`, et le paquet `ca-certificates` n'est pas dans `var/lib/dpkg/status` ; `xz` et `unxz` ;
   - `etc/apt/apt.conf.d/docker-gzip-indexes` est présent (constat de L1).
 - **Politique de sortie en service**, lue le 07/12 ([`d12-t-banc.log`](d12-t-banc.log), ligne 8) : sélecteur `tekton.dev/task: prefetch-deb`, DNS, puis `0.0.0.0/0` hors adresses privées, **en 80/TCP seul**. Elle n'a pas été relue depuis.
-- **Forme du miroir mesurée par BE1** (cache `16/u24-be1/miroir`) : pour chacune des deux poches et chacun des deux composants, `Packages`, `Packages.xz` et leurs deux copies by-hash. Il n'y a **pas de `Translation-en`**. Le journal de mmdebstrap n'a aucune ligne `Get` : on ne sait pas lequel des deux index apt a lu. La variante reprend donc **cette forme exacte**, et non celle de bookworm (`Packages.xz` et `Translation-en.xz`, `main` seul).
-- **Taille des index** (InRelease du relevé, journal de BE1, lignes 5 à 20) : les 8 fichiers font 114 663 331 octets, 229 326 662 avec les copies by-hash. `universe/binary-amd64/Packages` de `noble` en fait à lui seul 73 379 142. Les `InRelease` font 255 850 et 126 127 octets.
+- **Forme du miroir mesurée par BE1** (cache `16/u24-be1/miroir`) : pour chacune des deux poches et chacun des deux composants, `Packages`, `Packages.xz` et leurs deux copies by-hash. Il n'y a **pas de `Translation-en`**. Le journal de mmdebstrap n'a aucune ligne `Get` : on ne sait pas lequel des deux index apt a lu.
+- **Origine du `Packages` non compressé** (lue après la première relecture) : il n'a **jamais été téléchargé**. Le relevé l'a produit sur l'hôte par `xz -dc` ([`u24-releve.sh`](../u24-releve.sh), ligne 132). La tâche ne peut pas le refaire : l'image n'a pas `xz`. La variante prend donc **`Packages.xz` seul**, avec ses copies by-hash, comme `prefetch-deb` de bookworm, mais sans `Translation-en`. Comme cette forme n'a jamais servi à bâtir le chroot noble, elle est **éprouvée hors ligne dans `sec`** (T-0) avant tout banc.
+- **Fragilité du service** : au relevé, `snapshot.ubuntu.com` a répondu 502 et 500 aux `Packages.xz` de `noble-security` ([`u24-releve-reseau.log`](u24-releve-reseau.log), lignes 35 à 38), et il a fallu une reprise. Le banc n'a pas de reprise : un 5xx arrêterait `prefetch`.
+- **Taille des index** (InRelease du relevé, journal de BE1, lignes 5 à 20) : les 4 `Packages.xz` font 19 037 416 octets, 38 074 832 avec les copies by-hash. Les `InRelease` font 255 850 et 126 127 octets.
+- **`passwd` absent du chroot noble** (il est dans celui de bookworm) : sans effet à la lecture. En mode `unshare`, sbuild 0.85.7 crée le groupe et les utilisateurs de build **depuis l'extérieur du chroot**, par `/usr/sbin/useradd --root` et `groupadd --root` de la racine (`ChrootUnshare.pm`, lignes 390 à 406 : « create users from outside the chroot »). Dans le chroot, il n'appelle que `getent` (`ChrootSetup.pm`, lignes 52 et 69), qui vient de `libc-bin`, présent dans la liste. `passwd` est dans la racine. La mesure reste au banc de D.
 - **Listes**, recomptées en python (le `comm` du premier essai était faussé par la locale) :
   - l'amorce (21) est incluse dans la racine (171) ; le chroot (132) a 34 chemins hors de la racine ; **l'union fait 205 chemins, 121 106 378 octets** ;
   - `universe` : `mmdebstrap` seul, dans l'amorce et la racine ; aucun dans le chroot ;
@@ -57,11 +60,11 @@ Modèle : [T de bookworm](d12-t-predictions.md). Sources : [dessin noble](u24-de
 La racine et le chroot sont tous deux en `noble` + `noble-security`, `main` et `universe`. Contrairement à bookworm (racine trixie, chroot bookworm), **un seul arbre suffit** :
 
 - une seule tâche `prefetch` dans la pipeline, sur l'**union de 205 chemins**, écrite sous `miroir/` ;
-- `dists/noble/` et `dists/noble-security/`, chacun avec `InRelease`, puis `Packages` et `Packages.xz` de `main` et `universe`, et leurs copies by-hash (forme de BE1) ;
+- `dists/noble/` et `dists/noble-security/`, chacun avec `InRelease`, puis `Packages.xz` de `main` et `universe` et leurs copies by-hash. Pas de `Packages` non compressé (voir les lectures), pas de `Translation-en` ;
 - chemins admis : `pool/main/*.deb` et `pool/universe/*.deb`, rien d'autre ;
 - `construire-builder` perd son workspace `chroot` et sa seconde revérification : la racine et le chroot lisent le même `entrees`.
 
-**Écarté** : deux prefetch, comme pour bookworm. Ils téléchargeraient deux fois les index (115 Mo, 229 Mo sur disque avec les copies by-hash) et les 98 paquets communs, pour deux arbres identiques par construction.
+**Écarté** : deux prefetch, comme pour bookworm. Ils téléchargeraient deux fois les index (19 Mo) et les 98 paquets communs, pour deux arbres identiques par construction.
 
 ### HTTP pour le téléchargement, HTTPS dans `sources.list`
 
@@ -121,18 +124,18 @@ Même nom. Elle reçoit les paramètres `go-archive`, `go-sha256`, `node-archive
 | Contenu | Octets | Nature |
 |---|---|---|
 | `.deb` de l'union | 121 106 378 | calcul sur les listes |
-| index avec by-hash | 229 326 662 | calcul sur l'InRelease |
+| `Packages.xz` avec by-hash | 38 074 832 | calcul sur l'InRelease |
 | archives Go et Node | 101 798 924 | lu |
 | `image.tar` | de l'ordre de 1,1 à 1,3 Go | **extrapolation** : racine noble inconnue, chroot de 386 Mo plus Go et Node |
 
-Le total est de l'ordre de 1,6 à 1,8 Go : **au-dessus de ce que les 2 Gi du gabarit des pipelines laissent de marge** (extrapolation). Le PVC du banc est donc porté à **3 Gi**. La taille du workspace de la PipelineRun se règlera aux prédictions de B. La place de `sc-build` n'est pas relue depuis le 04/12 (environ 13,8 Go libres alors).
+Le total est de l'ordre de 1,4 à 1,6 Go : **la marge sous les 2 Gi du gabarit des pipelines est mince** (extrapolation). Le PVC du banc est donc porté à **3 Gi**. La taille du workspace de la PipelineRun se règlera aux prédictions de B. La place de `sc-build` n'est pas relue depuis le 04/12 (environ 13,8 Go libres alors).
 
 ## Étapes prévues (script `u24-t.sh`, écrit après l'accord)
 
 | Étape | Lieu | Accord |
 |---|---|---|
 | `sonde` | hôte : deux GET en HTTP vers `snapshot.ubuntu.com` | **envoi 0, accord nommé** |
-| `sec` | hôte seul : rendu des trois copies, contrôles, segment joué hors réseau, Zot jetable | aucun (préparation) |
+| `sec` | hôte seul : bâti hors ligne de la forme de l'arbre (T-0), rendu des trois copies, contrôles, segment joué hors réseau, Zot jetable | aucun (préparation) |
 | `banc` | cluster, `builds` : PVC et pods nus, script entier de chaque copie ; tout retiré à la fin | **envoi 1** |
 | `signer`, `bundles`, pipeline | hôte et vrai Zot, étiquette `16-u24` | **envoi 2** (prédictions écrites avant la question) |
 
@@ -140,9 +143,9 @@ Le total est de l'ordre de 1,6 à 1,8 Go : **au-dessus de ce que les 2 Gi du gab
 
 ### `sonde` (envoi 0, hôte)
 
-Deux requêtes, `curl -q -sS --proto '=http'`, **sans `-L`**, entrée `/dev/null`, `-w '%{http_code} %{redirect_url}'`, délai de 120 s, corps dans un sous-dossier neuf de `16/u24-t/` :
+Deux requêtes, `curl -q -sS --proto '=http'`, **sans `-L`**, entrée `/dev/null`, `-w '%{http_code} %{redirect_url}'`, délai de 120 s, corps dans un sous-dossier neuf de `16/u24-t/`. Elles partent d'un **script commité et relu avant le lancement** (pas de bloc tapé, contrairement au téléchargement de sbuild), qui s'arrête au premier code autre que 200. **Reprises non comprises.**
 - `http://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble/InRelease` (255 850 octets attendus) ;
-- le plus petit `.deb` de l'union, `pool/main/g/gcc-defaults/g++-x86-64-linux-gnu_13.2.0-7ubuntu1_amd64.deb` (964 octets), pour éprouver aussi le chemin `pool/`.
+- le plus petit `.deb` de l'union dont le chemin n'a ni `+`, ni `~`, ni `%`, pour éprouver le chemin `pool/` sans question d'encodage : `pool/main/g/gcc-defaults/gcc-x86-64-linux-gnu_13.2.0-7ubuntu1_amd64.deb` (1 212 octets). 49 chemins de l'union contiennent l'un de ces caractères ; les chemins avec `+` sont passés par `apt-helper` pour bookworm (`base-files_13.8+deb13u7`), mais pas encore vers `snapshot.ubuntu.com`.
 
 | N° | Prédiction | Confiance |
 |---|---|---|
@@ -152,12 +155,13 @@ Deux requêtes, `curl -q -sS --proto '=http'`, **sans `-L`**, entrée `/dev/null
 **Lecture écrite d'avance** :
 - **H1 et H2 tenues** : HTTP est servi depuis l'hôte. Cela ne prouve pas le chemin du pod, qui reste T-9.
 - **Redirection vers `https://`** (301, 302, 307 ou 308) : HTTP n'est pas servi. `prefetch-deb` sous A est **à redessiner avant toute copie**. Il faut soit ouvrir le port 443 et des certificats dans l'image (politique du cluster), soit une autre image pour cette tâche. C'est une décision du propriétaire, posée en question.
-- **Code 200 avec une somme différente**, ou tout autre code : arrêt et question, sans nouvelle requête.
+- **Code 200 avec une somme différente**, 5xx, 000 ou délai dépassé, ou tout autre code : arrêt et question, sans nouvelle requête. Un 5xx ou un 000 ne dit rien du service HTTP : il appelle une reprise, qui se demande.
 
 ### `sec` (hôte seul)
 
 | N° | Prédiction |
 |---|---|
+| T-0 | **Forme `Packages.xz` seul, éprouvée hors ligne** : un arbre neuf sous `16/u24-t/`, avec la forme exacte qu'écrira la tâche (deux `InRelease`, quatre `Packages.xz` et leurs copies by-hash, les 132 `.deb` du chroot pris dans le cache de BE1), sert à un bâti 1.4.3 de la forme de BE1b (même méthode : `unshare` sans réseau ni sudo, `--mode=root`, sans `mknod`, `--skip=output/dev`). Attendu : rc 0 et **`835c2f4a…`**. La ligne `docker-gzip-indexes` de l'image est gardée. **Autre issue, écrite d'avance** : un échec d'apt sur les index, ou une autre somme, arrête T avant le banc. La forme de l'arbre est alors à revoir, avec une question si elle exige un téléchargement de plus |
 | T-1 | **Sources ancrées hors d'elles-mêmes** : les trois fichiers signés, repoussés dans un Zot jetable sous `TZ=Europe/Paris`, donnent `c97c73d4…` et `fda4f065…` ([`d12-t2-bundles-pipeline.log`](d12-t2-bundles-pipeline.log), lignes 49 et 51) et `b4635986…` ([`builder-go-bundles.log`](../../07d-deb-go126/resultats/builder-go-bundles.log), ligne 6). Les signatures sont acceptées par la clé publique. |
 | T-2 | **Diff normalisé** (JSON, annotation de signature exceptée). `prefetch-deb` : seuls l'image et le script changent, puisque les noms des paramètres et des résultats sont les mêmes. `preparer-builder` : `params`, `results`, `env` et le script ; l'image est égale. `construire-builder` : `params`, `env`, `workspaces` (`chroot` en moins, `node` en plus), l'image et le script. Dans les scripts, toute ligne hors des blocs énumérés au dessin est identique à la source : la fonction `mm`, l'installation de l'amorce, le contrôle de Go, l'ajout de Go et le layout OCI. Les comptes de lignes sont relevés, sans être jugés. |
 | T-3 | **Segment joué hors réseau** : de la définition de `mm` jusqu'à `mm chroot` compris, avec un faux `mmdebstrap` qui imprime ses arguments. Le jeu se fait dans `unshare -n -m`, dans une racine extraite de la couche `245c91b0` du cache ; le script entier n'est jamais joué sur l'hôte. Attendu pour `chroot` : **les arguments de BE1b**, au chemin du miroir près et à la place de `--skip=output/dev` près. Pour `racine` : `--variant=minbase`, l'`--include` de L1 et les sept crochets. |
@@ -177,9 +181,9 @@ PVC `essai-u24-t` de 3 Gi.
 | N° | Prédiction | Confiance |
 |---|---|---|
 | T-7 | Les trois formes passent le `--dry-run=server`. Les pods sont placés sur la zone `build`. L'image `amont/library/ubuntu` est tirée par les nœuds, ce qui est **neuf** ; le précédent est `amont/library/debian` dans la 06 | moyenne |
-| T-8 | `prefetch` : deux `InRelease` aux sha256 fixés, 8 index et leurs 8 copies by-hash, **205 paquets, 121 106 378 octets**, code 0. Sortie en HTTP vers `snapshot.ubuntu.com` par la politique en service, relue sans modification | moyenne (H ne vaut que depuis l'hôte) |
+| T-8 | `prefetch` : deux `InRelease` aux sha256 fixés, 4 `Packages.xz` et leurs 4 copies by-hash, **205 paquets, 121 106 378 octets**, code 0. Sortie en HTTP vers `snapshot.ubuntu.com` par la politique en service, relue sans modification | moyenne (H ne vaut que depuis l'hôte ; 5xx vus au relevé, pas de reprise) |
 | T-9 | `preparer` : archives Go (`9849f4e0…`) et Node (`8cca2e7a…`) tirées par digest, deux résultats écrits, code 0 | moyenne-haute |
-| T-10 | `construire` : quatre témoins réseau en échec ; trois workspaces refusent l'écriture (`entrees`, `go`, `node`) ; l'arbre (2 `InRelease`, 8 index et leurs copies by-hash, 205 paquets) et les deux archives sont revérifiés | haute |
+| T-10 | `construire` : quatre témoins réseau en échec ; trois workspaces refusent l'écriture (`entrees`, `go`, `node`) ; l'arbre (2 `InRelease`, 4 `Packages.xz` et leurs copies by-hash, 205 paquets) et les deux archives sont revérifiés | haute |
 | T-11 | Amorce installée hors ligne : 21 paquets, rc 0, puis `mmdebstrap 1.4.3`. Mesuré en L1 et BE1, hors cluster | moyenne-haute |
 | T-12 | **Racine** : mmdebstrap rc 0 ; les paquets `install ok installed` sont **égaux aux 171 triplets** de `racine-noble.txt` (différence symétrique nulle, lue par un second `exec`) ; l'utilisateur `constructeur` existe. Couche racine non prédite | moyenne (première construction) |
 | T-13 | **Chroot** : rc 0 ; une ligne « skipping output/dev as requested » ; **`./dev` vide** (critère nommé : dossier présent, 0 entrée dessous) | moyenne (chemin avec `mknod` lu, non joué) |
@@ -189,7 +193,7 @@ PVC `essai-u24-t` de 3 Gi.
 | T-17 | Pic du tmpfs sous 4 Gi, `memory.peak` relevé | moyenne |
 | T-18 | Sorties des trois pods consultables dans Grafana (Loki, `espace="builds"`, `pod`), comptes seulement | moyenne |
 | T-19 | Aucun TaskRun, aucune PipelineRun, aucune signature, aucune écriture dans Zot. Pods et PVC retirés à la fin, même en cas d'échec | haute |
-| T-20 | Durée hors tirage des images : moins de 20 min. C'est la prédiction fragile : le débit de `snapshot.ubuntu.com` en HTTP n'est pas mesuré, et `prefetch` télécharge environ 236 Mo (paquets et index ; les copies by-hash sont faites sur place). Un dépassement sera un écart de durée, sans retouche après coup | basse |
+| T-20 | Durée hors tirage des images : moins de 20 min. C'est la prédiction fragile : le débit de `snapshot.ubuntu.com` en HTTP n'est pas mesuré, et `prefetch` télécharge environ 140 Mo (paquets et index ; les copies by-hash sont faites sur place). Un dépassement sera un écart de durée, sans retouche après coup | basse |
 
 ### Lecture prévue des issues du banc (écrite avant le lancement)
 
@@ -207,7 +211,7 @@ Ce banc rejoue le script entier de `construire-builder` : **il fait presque B**,
 ## Questions, dans l'ordre
 
 1. **Maintenant, la sonde H** (envoi 0) :
-   - « **Sonder HTTP (Reco.)** » : deux GET vers `snapshot.ubuntu.com` en HTTP, environ 257 Ko, depuis l'hôte. Le script est écrit après l'accord, commité et relu avant le lancement ;
+   - « **Sonder HTTP (Reco.)** » : deux GET vers `snapshot.ubuntu.com` en HTTP, environ 257 Ko, depuis l'hôte, sans reprise. Le script est écrit après l'accord, commité et relu avant le lancement ;
    - « **Banc sans sonde** » : on écrit tout de suite les copies sur l'hypothèse HTTP. Si HTTP n'est pas servi, l'échec arrive au pod `prefetch`, et les copies et le script sont à refaire ;
    - « **Pas maintenant** ».
 2. **Après H**, l'envoi 1 : « Banc complet » (T-7 à T-20), « Pods courts » (`id` et outils, sans téléchargement : un défaut de `construire-builder` ne se verrait qu'à B, après signature) ou « Pas maintenant ».
@@ -240,4 +244,6 @@ Pas de Chains (aucun TaskRun), pas d'horodatage, pas d'affinity assistant (pods 
 ## Relectures
 
 - Orientation relue par le conseiller avant l'écriture.
-- Ce texte n'est pas relu au moment de son premier commit.
+- Texte relu par le conseiller **après** le commit `40379f33`. Il a bloqué la question sur deux lectures (origine du `Packages` non compressé, `passwd` dans le chroot) et deux retouches de la sonde (chemin sans `+`, arrêts et reprises).
+- Retouches faites ensuite, **non relues** : forme `Packages.xz` seul et T-0, fragilité du service, `passwd` lu dans sbuild 0.85.7, chemin de H2, arrêts de la sonde, volumes recalculés.
+- **Choix de session, à confirmer par le propriétaire avant l'écriture des copies** : `/usr/local/bin/node`, la variante de `preparer-builder` pour Go et Node, le prefetch unique, `Packages.xz` seul et le PVC du banc à 3 Gi.
