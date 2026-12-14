@@ -347,7 +347,7 @@ func TestReadMarksMaven(t *testing.T) {
 func TestFetchMaven(t *testing.T) {
 	jar, pom := []byte("jar bytes"), []byte("<project/>")
 	src := t.TempDir()
-	ju, pu := "https://repo.example/maven2/g/a/1/a-1.jar", "https://repo.example/maven2/g/a/1/a-1.pom"
+	ju, pu := "https://repo.maven.apache.org/maven2/g/a/1/a-1.jar", "https://repo.maven.apache.org/maven2/g/a/1/a-1.pom" // a reviewed host
 	os.WriteFile(filepath.Join(src, "lockfile.json"), []byte(`{"groupId": "p", "artifactId": "p", "version": "1", "lockFileVersion": 1,
  "pom": {"groupId": "p", "artifactId": "p", "version": "1"},
  "dependencies": [{"groupId": "g", "artifactId": "a", "version": "1", "checksumAlgorithm": "SHA-256", "checksum": "`+sum256(jar)+`",

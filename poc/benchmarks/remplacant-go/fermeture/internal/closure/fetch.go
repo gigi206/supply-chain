@@ -203,6 +203,17 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	if err != nil {
 		return nil, err
 	}
+	// lockfile.json: the real mvn downloads (maven.go); launch only applied the rules of the entries to these
+	byMaven := map[string]common.Entry{}
+	for i := range es {
+		if len(launched[i]) == 1 && IsMavenByMvn(launched[i][0]) {
+			byMaven[common.Val(launched[i][0].URL)] = launched[i][0]
+		}
+	}
+	mavenDone, err := f.mavenDownloads(src, packages, byMaven, o)
+	if err != nil {
+		return nil, err
+	}
 	proxied := map[string]string{}
 	var yarnNoZip []string
 	var doneSet []common.Entry
@@ -251,6 +262,22 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 			why, ok := yarn1Done.failed[npmKey(x)]
 			if !ok {
 				why = "yarn 1: no yarn.lock of the request gave this entry to yarn"
+			}
+			f.mu.Lock()
+			f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(x), why})
+			f.RefusedEntries = append(f.RefusedEntries, RefusedEntry{x, why})
+			f.mu.Unlock()
+			continue
+		}
+		if len(launched[i]) == 1 && IsMavenByMvn(launched[i][0]) {
+			x := launched[i][0]
+			if d, ok := mavenDone.done[common.Val(x.URL)]; ok {
+				doneSet = append(doneSet, d)
+				continue
+			}
+			why, ok := mavenDone.failed[common.Val(x.URL)]
+			if !ok {
+				why = "maven: no lockfile.json of the request gave this entry to mvn"
 			}
 			f.mu.Lock()
 			f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(x), why})

@@ -189,3 +189,25 @@ faudra dédoublonner le fichier.
 **Section 5 de la conception, fixée sur MR-3** : la liste fermée des fichiers ignorés du dépôt local est `_remote.repositories`,
 plus `<fichier attendu>.sha1` et `<fichier attendu>.md5`. Tout autre fichier (`*.lastUpdated`, métadonnées, somme d'un fichier
 non attendu, `.jar` ou `.pom` en trop) fait refuser le paquet.
+
+## Code (`maven.go`) et essai
+
+- **Tests** : commités avant le code (`1a5e929f`). Un seul changement après coup : dans `TestFetchMaven`, l'hôte
+  `repo.example` est remplacé par `repo.maven.apache.org`, qui est dans la liste relue. Sinon, `launch` refuse l'entrée avant
+  mvn.
+- **Code** :
+  - `internal/closure/maven.go` et la liste embarquée `maven-plugin.sha256` (égale à `banc/maven-greffon.sha256`, vérifiée par
+    test) ;
+  - la marque `MavenLock` (`common.Entry`, posée par `Read`) ;
+  - les branchements dans `launch` (`closure.go`) et `Fetch` ;
+  - la note `--cache` de la CLI.
+
+  `go vet` passe, et les 19 paquets de tests sont verts sans cache.
+- **Essai** (2026-12-14, réseau ouvert, binaire `73e39f50` contre l'ancien `471f7835`) : `closure fetch` de `maven_e2e` avec le
+  complément de `java-e2e` :
+  - **même résultat** : code 0 des deux côtés, 1008 fichiers sous `deps/` aux mêmes sha256 (0 ligne de diff), `closure.json` et
+    `bom.json` égaux, `bom.spdx.json` égal à la date de création près ;
+  - **programmes lancés** par le nouveau binaire : deux fois `mvn`, `uname`, `dirname` et `java` (la sonde, puis le
+    téléchargement) ;
+  - **durée** : 51 s contre 18 s ;
+  - **nettoyage** : `.tmp-maven` effacé, et le dossier de l'essai aussi après lecture.

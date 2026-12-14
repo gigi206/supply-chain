@@ -262,6 +262,18 @@ func (f *Closure) one(e common.Entry) ([]common.Entry, error) {
 		}
 		return []common.Entry{e}, nil
 	}
+	if IsMavenByMvn(e) {
+		// lockfile.json of a maven package: the real mvn downloads (maven.go); here the rules above, unchanged (the supplement gives
+		// the derived .pom its digest), the reviewed list of closure's client, which no longer downloads them, and the coordinates
+		// gate; the SHA-256 that the trusted checksums require is checked before mvn (runMaven)
+		if err := f.Net.Check(common.Val(e.URL)); err != nil {
+			return nil, err
+		}
+		if _, err := MavenFileOf(e); err != nil {
+			return nil, err
+		}
+		return []common.Entry{e}, nil
+	}
 	if IsCargoByCargo(e) {
 		// Cargo.lock of a cargo package: the real cargo downloads (cargo.go); here only the rules above, unchanged
 		return []common.Entry{e}, nil

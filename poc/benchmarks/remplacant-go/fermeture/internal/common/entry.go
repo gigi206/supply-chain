@@ -114,6 +114,7 @@ type Entry struct {
 	Flat      bool                // npm archive of a package-lock, under Hermeto's flat name
 	Pnpm      bool                // entry of a pnpm-lock.yaml: the real pnpm fetches it, into its store (closure/pnpm.go)
 	Yarn1     bool                // entry of a yarn.lock v1: the real yarn fetches the registry and https ones (closure/yarn1.go)
+	MavenLock bool                // entry of a maven-lockfile lockfile.json (and its derived .pom): the real mvn fetches the https ones (closure/maven.go)
 	Note      *string             // what the tool additionally observed
 	Values    map[string][]string // Gradle: values allowed per algorithm (also-trust)
 	Licenses  []string            // part S: declared licenses (read, never guessed)

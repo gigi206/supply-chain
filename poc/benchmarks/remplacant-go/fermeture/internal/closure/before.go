@@ -40,7 +40,8 @@ type Parsed struct {
 func Read(src string, packages []lockfiles.Package) (Parsed, error) {
 	var wasRead Parsed
 	flats := map[string]bool{}
-	pnpms := map[string]bool{} // entries of a pnpm-lock.yaml, marked by the type of their package (never by their form)
+	pnpms := map[string]bool{}  // entries of a pnpm-lock.yaml, marked by the type of their package (never by their form)
+	mavens := map[string]bool{} // entries of a lockfile.json (maven, x-maven) and their derived .pom: the real mvn fetches them
 	for _, pk := range packages {
 		l, err := lockfiles.Readers[pk.Type](src, pk.Path, pk.Options)
 		if err != nil {
@@ -79,6 +80,11 @@ func Read(src string, packages []lockfiles.Package) (Parsed, error) {
 				pnpms[common.MergeKey(e)] = true
 			}
 		}
+		if pk.Type == "maven" || pk.Type == "x-maven" {
+			for _, e := range es {
+				mavens[common.MergeKey(e)] = true
+			}
+		}
 		wasRead.Entries = append(wasRead.Entries, es...)
 		wasRead.Edges = append(wasRead.Edges, l.Edges...)
 		wasRead.Heads = append(wasRead.Heads, l.Heads...)
@@ -90,6 +96,9 @@ func Read(src string, packages []lockfiles.Package) (Parsed, error) {
 		}
 		if pnpms[common.MergeKey(wasRead.Entries[i])] {
 			wasRead.Entries[i].Pnpm = true
+		}
+		if mavens[common.MergeKey(wasRead.Entries[i])] {
+			wasRead.Entries[i].MavenLock = true // a same file of a generic package, merged, goes to mvn too (N)
 		}
 	}
 	return wasRead, nil

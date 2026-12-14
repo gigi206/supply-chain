@@ -142,6 +142,13 @@ func cmdFetch(args []string) int {
 			break
 		}
 	}
+	// maven-lockfile lockfile.json: the real mvn downloads (cadrage-maven-binaire.md), the cache is not read for these entries
+	for _, p := range packages {
+		if (p.Type == "maven" || p.Type == "x-maven") && o.cache != "" {
+			opts.Log("maven: the cache is not read for lockfile.json packages, the real mvn downloads (owner's decision of 14/12/2026)")
+			break
+		}
+	}
 	// package-locks: npm downloads from its registry (the npm proxy, or https://registry.npmjs.org/)
 	for _, p := range packages {
 		if p.Type == "npm" && o.cache != "" {
