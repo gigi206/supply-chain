@@ -254,3 +254,4 @@
 16 Ubuntu 24.04 : sonde H, accord	2026-12-14T16:20:03Z	« Sonder HTTP (Reco.) » et « Garder ces choix (Reco.) » (question 16:16:04Z, réponse 16:18:58Z) ; étape sonde de u24-t.sh écrite, à relire avant lancement
 16 Ubuntu 24.04 : sonde H	2026-12-14T16:23:15Z	faite 16:22:11Z sur 8ac88057 : 301 vers https, HTTP non servi par snapshot.ubuntu.com ; H2 non lancée ; prefetch-deb à redessiner, question à préparer
 16 Ubuntu 24.04 : question de la voie d entrée, à sec	2026-12-14T16:26:52Z	HTTP non servi : « Hôte puis Zot » (reco), « 443 sans vérif TLS », « 443 avec certificats » ; 147 .deb déjà vérifiés dans les caches, 58 à télécharger ; question à relire puis poser
+16 Ubuntu 24.04 : question de la voie, recadrée	2026-12-14T16:29:48Z	porte.rego lu : la fermeture deb exige prefetch-deb et publier-fermeture dans le cluster, donc 443 pour P ; reco changée en « 443 avec certificats » ; à poser
