@@ -40,6 +40,21 @@ Le levier `--skip=output/dev` retenu (« Levier ./dev (Reco.) ») donne un chroo
 
 **Recommandation : « Télécharger (Reco.) »**. Le calendrier est la ressource rare : 233,6 h au 2026-12-14T15:35Z pour 160 h estimées, seuil des 2× (320 h) vers le 2026-12-18 à 06:00Z, alors que T, B, L2, P, D, Q, S et RV restent à faire. Lire maintenant évite de refaire la recette de T.
 
+## Accord
+
+Question posée le 2026-12-14 à 15:37:21Z, réponse à 15:40:09Z (journal de la session) : « **Télécharger (Reco.)** », verbatim.
+
+## Résultat
+
+Requêtes du 2026-12-14, 15:40:26Z à 15:40:33Z ([journal](u24-sb085.log)) :
+
+- **S1 tenue** : deux requêtes en 200, depuis `snapshot.ubuntu.com` seul, sans redirection ; tailles et sha256 égaux à `racine-noble.txt`. Défaut du journal, sans effet : la ligne « erreurs de curl » affiche « 0 » deux fois (`grep -c` sans correspondance rend 1, et le repli écrit un second 0).
+- Extraction par `dpkg-deb -x` dans `16/u24-sb085/ext/`, rien d'exécuté. **0.85.7 n'a pas de `sbuild-usernsexec`** : le mode `unshare` est tout entier dans `Sbuild/ChrootUnshare.pm` (409 lignes).
+- **S4 tenue** : l'extraction du tar (l. 167-180) écarte 8 nœuds par nom (`urandom`, `random`, `full`, `null`, `console`, `zero`, `tty`, `ptmx`) et n'exige aucune entrée sous `./dev/`.
+- **S2 et S3 tenues** : à chaque commande, le script de session (l. 298-329) fait `mkdir -p` de `dev`, crée par `touch` et monte par liaison les 7 périphériques, pose par `ln -sfT` les liens `fd`, `stdin`, `stdout`, `stderr` et `ptmx`, puis `mkdir -p` et monte `pts` et `shm`. Il ne suppose rien de présent dans le tar.
+
+**Lecture** : le levier `--skip=output/dev` est compatible avec sbuild 0.85.7 comme avec 0.89.3, **à la lecture**. La mesure reste au banc de D (BE2). Le cache `16/u24-sb085/` (données de tiers, hors de git) est gardé jusqu'à T.
+
 ## Relectures
 
 - Forme de la question vue par le conseiller avant écriture (après le commit `fb611dfd`) ; cette note elle-même n'est pas relue.

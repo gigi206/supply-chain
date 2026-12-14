@@ -249,3 +249,4 @@
 16 Ubuntu 24.04 : voies, accord	2026-12-14T15:30:28Z	« Levier ./dev (Reco.) » (question 2026-12-11T20:07:47Z, réponse 2026-12-14T15:27:52Z) ; script u24-be1b.sh écrit, à relire avant lancement ; V2 et V7 reformulées avant le script
 16 Ubuntu 24.04 : jalon BE1b	2026-12-14T15:35:11Z	fait : 15:33:54Z-15:34:39Z, 49 cas, 0 écart ; levier --skip=output/dev : trois tars identiques (835c2f4a), ./dev vide, seules les 14 entrées sous ./dev/ en moins face à BE1 ; suite : lecture de sbuild 0.85.7 (téléchargement à demander), puis T
 16 Ubuntu 24.04 : question sbuild 0.85.7, à sec	2026-12-14T15:37:14Z	deux .deb (libsbuild-perl, sbuild) depuis snapshot.ubuntu.com, lecture de ./dev avant T ; prédictions S1-S4 ; question à poser
+16 Ubuntu 24.04 : sbuild 0.85.7 lu	2026-12-14T15:41:03Z	« Télécharger (Reco.) » (question 15:37:21Z, réponse 15:40:09Z) ; 2 .deb conformes (snapshot.ubuntu.com seul) ; /dev recréé par sbuild à chaque commande, levier compatible à la lecture ; suite : T
