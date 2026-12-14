@@ -1,0 +1,16 @@
+début 2026-12-14T16:11:04Z ; closure 471f783583d4a145 ; greffon 3.11.0
+greffon : 219 fichiers conformes à la liste
+636 entrées, 373 clés, 21 modules ; dépendances par module : 373 77 52 38 22 14 8 6 5 5 5 5 5 5 5 3 3 2 1 1 1
+MV-6  M-B' : code 0 en 7.6836 s ; Loaded 1143 trusted checksums ; 22 projets construits ; 
+   programmes lancés :  1 dirname; 1 java; 1 mvn; 1 uname;
+MV-6b connexions réseau tentées (connect inet) : 0
+MV-4r agent du .mvn parent : non déclenché ; ouvertures ou stat de <W>/parent/.mvn : 23
+MV-6c dépôt local : {'complément pom égal': 372, 'greffon égal': 135, 'verrou jar égal': 373, 'verrou pom égal': 263} ; entrées du verrou absentes : 0 [] ; .jar/.pom hors verrou, complément et greffon : 0 [] ; autres fichiers : {'_remote.repositories': 570}
+   complément : 372 .pom tirés sur 372
+demandes en échec sous le miroir (ENOENT) : 531 {'sha1': 257, 'md5': 274} ['aopalliance/aopalliance/1.0/aopalliance-1.0.jar.md5', 'aopalliance/aopalliance/1.0/aopalliance-1.0.jar.sha1', 'aopalliance/aopalliance/1.0/aopalliance-1.0.pom.md5', 'aopalliance/aopalliance/1.0/aopalliance-1.0.pom.sha1', 'ch/qos/logback/logback-classic/1.5.21/logback-classic-1.5.21.jar.sha1', 'ch/qos/logback/logback-classic/1.5.21/logback-classic-1.5.21.pom.sha1']
+MV-8 classes chargées : {'jdk ou autre': 2722, 'distribution maven': 2415, 'greffon': 534} ; dont du jar maven-dependency-plugin : 57 ; venues de jars hors distribution, JDK et greffon : 0 []
+MV-7  jar changé : code 1 en 4.6648 s ; [ERROR] m01 ................................................ FAILURE [  2.879 s] [ERROR] Failed to execute goal on project m01: Could not resolve dependencies for project closure.synthetique:m01:pom:0 
+   jar à son nom final dans le dépôt local : présent (sha256 22ece58fd4421d02) ; sha256 du jar changé 22ece58fd4421d02
+MV-9  M-C : 20 codes 0 sur 20 ; total 55.1206 s ; par lancement 2.75 s ; extrapolé à 636 : 1752 s
+nous après le banc : 1008 OK sur 1008
+fin 2026-12-14T16:12:13Z

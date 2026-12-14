@@ -66,3 +66,65 @@ Prédictions : [cadrage-maven-binaire.md](cadrage-maven-binaire.md) (`6223c9e7`,
   `java-maven-lockfile`, ni dans leurs compléments, ni sous `~/.cache/supply-chain-argo-l3` et `~/.cache/supply-chain-poc`.
   `~/.m2` n'existe pas. Le greffon et ses dépendances sont donc **absents** : une phase 2 demande de les télécharger (taille
   N).
+
+## Tirage unique du greffon (`banc/maven_greffon.sh`, `cfa21486`)
+
+- **Passage** : 2026-12-14T16:10:30Z → 16:10:40Z, réseau ouvert, `-C`. Journal :
+  [resultats/maven-tirage-1.txt](resultats/maven-tirage-1.txt). Comptes refaits sur le journal du banc (effacé après lecture),
+  parce que deux motifs du script étaient faux :
+  - « 0 fichiers téléchargés » : les lignes commencent par `[INFO] Downloaded from` ;
+  - la liste des « autres fichiers » est illisible (un compte par nom de `.md5`).
+- **Version** : `<release>` = 3.11.0 (`lastUpdated` 20260528072318), choix de session (dernière publiée).
+- **Liste épinglée** : [banc/maven-greffon.sha256](banc/maven-greffon.sha256) (219 lignes) et
+  [banc/maven-greffon.version](banc/maven-greffon.version) (`63d66a72`). Fichiers dans
+  `~/.cache/supply-chain-argo-l3/remplacant-go/maven-greffon/depot` (20 Mo), **à garder** : lus par `maven_binaire2.sh`.
+
+| Code | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| MT-1 | code 0 ; greffon `.jar` et `.pom` présents ; nombre N | code 0 ; 219 fichiers (51 `.jar`, 168 `.pom`), dont `maven-dependency-plugin-3.11.0.jar` et `.pom` ; 219 lignes « Downloaded from central » | **tenue** |
+| MT-2 | aucun autre greffon tiré | aucun artefact `*-plugin` hors du greffon | **tenue** |
+| MT-3 | `repo.maven.apache.org` seul | 438 lignes « Downloading/Downloaded from central: https://repo.maven.apache.org » et aucun autre hôte. `connect` vers 104.18.18.12, 104.18.19.12, 2606:4700::6812:120c et 2606:4700::6812:130c (les adresses que rend `getent ahosts repo.maven.apache.org`), port 443, plus le résolveur local 127.0.0.53:53 | **tenue** |
+| MT-4 | rejouée sous `unshare -rn` sur la seule liste : code 0 | code 0 | **tenue** |
+
+**Non prédit** :
+- Maven a aussi tiré `.meta/prefixes-central.txt` (« Loaded 24888 auto-discovered prefixes for remote repository central »).
+  C'est le filtre de préfixes de Maven Resolver, pas la résolution des greffons par préfixe.
+- `-C` a laissé 220 `.sha1` et des `.md5`, qui ne sont pas retenus dans la liste.
+- La confiance porte sur les sha256 relevés au tirage, sous la somme `.sha1` du dépôt (`-C`). Les `.asc` ne sont pas vérifiés.
+
+## Phase 2, sous `unshare -rn` (`banc/maven_binaire2.sh`, `cfa21486`)
+
+- **Passage** : 2026-12-14T16:11:04Z → 16:12:13Z, binaire closure `471f7835` (outil inchangé depuis le rejeu 39).
+- **Journal** : [resultats/maven-binaire-2.txt](resultats/maven-binaire-2.txt). Le dossier du banc est effacé après lecture.
+- **Projet synthétique** : 636 entrées, 373 clés, 21 modules (373, 77, 52… dépendances par module).
+
+| Code | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| MV-6 | code 0, un lancement | code 0 en 7,7 s, un lancement, 22 projets (racine et 21 modules), « Loaded 1143 trusted checksums » (1008 et 219, moins les chemins communs). Programmes lancés : `mvn`, `uname`, `dirname`, `java` | **tenue** |
+| MV-6b | aucune connexion | 0 `connect` inet | **tenue** |
+| MV-6c | 373 `.jar` et 263 `.pom` à l'empreinte du verrou ; `.pom` en plus tous dans le complément ; rien d'autre | `verrou jar égal` 373, `verrou pom égal` 263, `complément pom égal` **372 sur 372**, 0 entrée du verrou absente, 0 `.jar`/`.pom` hors des trois listes (135 fichiers du greffon, posés d'avance) ; 570 `_remote.repositories` | **tenue** |
+| MV-4r | `MAVEN_BASEDIR` : agent non déclenché ; 0 ouverture ni `stat` du `.mvn` parent | agent non déclenché ; 0 fichier **dans** `.mvn` ouvert ; mais **23 `statx` du dossier** `<W>/parent/.mvn` lui-même | **démentie en partie** : Java teste l'existence du `.mvn` parent. Ce qu'il en fait (racine du projet ?) est N ; ni `jvm.config` ni `extensions.xml` ni `maven.config` ne sont lus (MV-3t) |
+| MV-7 | refus par Maven Resolver ; présence du jar au nom final N | code 1 : « Checksum validation failed, expected '5e7b501c…' (PROVIDED) but is actually '22ece58f…' (Trusted Checksums Source: summaryFile) » ; le jar changé **reste** dans le dépôt local à son nom final (sha256 `22ece58f…`) | **tenue** ; le fichier refusé n'est pas retiré : closure devra effacer le dépôt d'un paquet refusé, ou recontrôler |
+| MV-8 | aucune classe de jars hors distribution, JDK et greffon | 2415 classes de la distribution, 534 du greffon (dont 57 de `maven-dependency-plugin-3.11.0.jar`, témoin positif), 2722 du JDK ou d'ailleurs, **0** d'un autre jar : les 9 greffons du verrou et leurs 1041 dépendances ne sont pas chargés | **tenue** |
+| MV-9 | M-C : 20 sur 20, durée relevée | 20 codes 0 sur 20, 55,1 s, 2,75 s par lancement, soit ~1752 s (29 min) extrapolées à 636 | **tenue** |
+
+**Mesures en plus** :
+- **Demandes en échec sous le miroir** : 531 chemins absents (ENOENT), tous des sommes du dépôt (257 `.sha1` et 274 `.md5`).
+  Aucun `maven-metadata.xml` ni aucune relocation n'est demandé. Un vrai dépôt recevrait donc, au-delà des 1008 fichiers, des
+  demandes de `.sha1` et de `.md5` (sous la politique par défaut, sans `-C`).
+- **Intégrité de `nous`** : `sha256sum -c` rend 1008 OK sur 1008 après le banc.
+
+### Ce que la phase 2 établit
+
+- **M-B' marche hors réseau en un lancement.** Le vrai mvn, avec le greffon épinglé, tire **exactement** les 636 fichiers du
+  verrou et les 372 `.pom` du complément, et rien d'autre. Les sommes de confiance lui font refuser lui-même un fichier
+  changé, et aucun code des greffons du verrou ne se charge.
+- **Les 372 `.pom` hors verrou sont bien ceux que Maven demande.** Ils restent sans empreinte du verrou, et leur somme vient du
+  complément relu (D-M2).
+- **M-C coûte environ 29 min** pour ce verrou, contre 7,7 s pour M-B'.
+- **Limite, écrite d'avance** : `file://` ne mesure rien du HTTP (hôtes, redirections, identifiants, autorité TLS, demandes
+  `.sha1` et `.md5` réelles). Tout cela reste N.
+- **Restes** :
+  - les 23 `statx` du `.mvn` parent (N) ;
+  - le fichier refusé laissé dans le dépôt local ;
+  - la forme `_remote.repositories` d'un dépôt local servi ensuite par `env` (N : ce que `env` en ferait).
