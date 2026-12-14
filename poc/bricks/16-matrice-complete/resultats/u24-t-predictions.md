@@ -1,0 +1,243 @@
+# Brique 16, Ubuntu 24.04, jalon T : variantes noble de `prefetch-deb`, `preparer-builder` et `construire-builder` (prédictions)
+
+Écrit le 14/12/2026, à partir de 16:08:19Z (`date -u`), après le « continue » du propriétaire de 16:01:52Z (journal de la session). Ce mot ne vaut que la préparation à sec.
+
+**Lectures locales seulement** : le dépôt, les journaux archivés et les caches `16/u24-i` (couche `245c91b0…` lue en flux par `tarfile`) et `16/u24-be1`. Aucune requête externe, aucun `kubectl`, ni Zot, ni VM, ni signature.
+
+Le conseiller a relu l'orientation avant l'écriture. Ses points sont repris ci-dessous :
+- sonde HTTP d'abord ;
+- témoin `835c2f4a…` à recette égale ;
+- racine jamais bâtie ;
+- trois tâches et non deux ;
+- outils de l'image à lire ;
+- recomptage des listes en python.
+
+**Rien n'est lancé.** Les copies et le script s'écrivent après l'accord. Ils sont ensuite commités, relus, puis lancés.
+
+Modèle : [T de bookworm](d12-t-predictions.md). Sources : [dessin noble](u24-dessin.md), [L1](u24-l1-predictions.md), [BE1](u24-be1-predictions.md), [voies et BE1b](u24-voies-question.md), [sbuild 0.85.7](u24-sbuild085-question.md), [forme de Node](u24-node-forme-question.md), [N4](u24-node-n4-predictions.md).
+
+## Ce que fait T
+
+**Ce T est plus gros que celui de bookworm** : trois tâches au lieu de deux, une image neuve pour deux d'entre elles, une racine jamais bâtie, et Node en plus de Go.
+
+| Objet | Source (signée, la plus proche) | Copie (non signée, écrite après l'accord) |
+|---|---|---|
+| `prefetch-deb` | `debian12/taches/prefetch-deb.signee.yaml`, bundle `16-d12` `c97c73d4…` | `ubuntu2404/taches/prefetch-deb.yaml` |
+| `preparer-builder` | `07d-deb-go126/builder/preparer-builder.signee.yaml`, bundle `b4635986…` | `ubuntu2404/taches/preparer-builder.yaml` |
+| `construire-builder` | `debian12/taches/construire-builder.signee.yaml`, bundle `16-d12` `fda4f065…` | `ubuntu2404/taches/construire-builder.yaml` |
+| pipeline `builder-sbuild` | `debian12/pipelines/builder-sbuild.signee.yaml`, bundle `16-d12` `433eeb03…` | `ubuntu2404/pipelines/builder-sbuild.yaml` (envoi 2) |
+
+- Les noms des tâches et de la pipeline sont gardés, comme pour bookworm : la porte reste hors de cette brique. Les bundles prennent l'étiquette **`16-u24`** ; `16` et `16-d12` ne sont jamais déplacées.
+- **Image** de `prefetch-deb` et de `construire-builder` : l'amorce `sc-stockage.poc.test:5000/amont/library/ubuntu@sha256:b7521181…`, digest relu dans le journal de I au moment d'écrire les copies. La graine ne revient par aucune tâche (« Garder ubuntu:24.04 (A) »).
+- **Image** de `preparer-builder` : inchangée, `plateforme/outils-horodatage@sha256:c7bebae2…`.
+- **Constructeur publié** (envoi 2) : `builds/builders/sbuild-ubuntu2404`, nom proposé au dessin et confirmé ici. Chroot sous `opt/sbuild/noble-amd64.tar`.
+
+## Lectures faites pour ces prédictions (14/12)
+
+- **Couche de l'image** (`245c91b0…`, lue en flux) :
+  - présents : `usr/lib/apt/apt-helper` (fichier), `usr/lib/apt/methods/http` (fichier), `methods/https` (lien vers `http`), `methods/file`, `sha256sum`, `stat`, `find`, `cp`, `mkdir`, `id`, `cut`, `tail`, `wc`, `date`, `apt-get` ; `sh` est un lien vers `dash` ; `awk` passe par `/etc/alternatives/awk`, lien vers `/usr/bin/mawk`, présent ;
+  - **absents** : `etc/ssl/certs/ca-certificates.crt` et `usr/share/ca-certificates`, et le paquet `ca-certificates` n'est pas dans `var/lib/dpkg/status` ; `xz` et `unxz` ;
+  - `etc/apt/apt.conf.d/docker-gzip-indexes` est présent (constat de L1).
+- **Politique de sortie en service**, lue le 07/12 ([`d12-t-banc.log`](d12-t-banc.log), ligne 8) : sélecteur `tekton.dev/task: prefetch-deb`, DNS, puis `0.0.0.0/0` hors adresses privées, **en 80/TCP seul**. Elle n'a pas été relue depuis.
+- **Forme du miroir mesurée par BE1** (cache `16/u24-be1/miroir`) : pour chacune des deux poches et chacun des deux composants, `Packages`, `Packages.xz` et leurs deux copies by-hash. Il n'y a **pas de `Translation-en`**. Le journal de mmdebstrap n'a aucune ligne `Get` : on ne sait pas lequel des deux index apt a lu. La variante reprend donc **cette forme exacte**, et non celle de bookworm (`Packages.xz` et `Translation-en.xz`, `main` seul).
+- **Taille des index** (InRelease du relevé, journal de BE1, lignes 5 à 20) : les 8 fichiers font 114 663 331 octets, 229 326 662 avec les copies by-hash. `universe/binary-amd64/Packages` de `noble` en fait à lui seul 73 379 142. Les `InRelease` font 255 850 et 126 127 octets.
+- **Listes**, recomptées en python (le `comm` du premier essai était faussé par la locale) :
+  - l'amorce (21) est incluse dans la racine (171) ; le chroot (132) a 34 chemins hors de la racine ; **l'union fait 205 chemins, 121 106 378 octets** ;
+  - `universe` : `mmdebstrap` seul, dans l'amorce et la racine ; aucun dans le chroot ;
+  - `xz-utils` est dans l'amorce, la racine et le chroot ; `libatomic1` est dans le chroot ; `passwd` (pour le crochet `useradd`) est dans la racine, pas dans le chroot ; `ca-certificates` n'est dans aucune des trois.
+- **`preparer-builder`** est figée sur Go : nom `go*.linux-amd64.tar.gz` (ligne 71 de la source non signée) et dossier `go/` (ligne 67). Node demande donc une variante.
+- **Node** : artefact `entrees/builders/node@sha256:dcfc491f…` (N4, définitif). Fichier `node-v26.15.0-linux-x64.tar.xz`, 34 798 980 octets, sha256 `8cca2e7a…`. Témoin `bin/node` : 152 966 624 octets, sha256 `8d6c23ef…`.
+- **Go** : `entrees/builders/go@sha256:2dfbca42…`, `go1.26.11.linux-amd64.tar.gz`, 66 999 944 octets, sha256 `9849f4e0…` (banc de bookworm).
+- **Recette de BE1b** ([`u24-be1b.sh`](../u24-be1b.sh), lignes 107 à 118) : `--mode=root --variant=buildd --format=tar --skip=output/dev` ; crochet `file-mirror-automount` ; quatre crochets (`hostname`, `resolv.conf`, `sources.list` final en **`https://snapshot.ubuntu.com/ubuntu/20261210T000000Z`**, `rmdir -p` du point de montage) ; deux sources `noble` et `noble-security`, `main universe` ; `SOURCE_DATE_EPOCH=1796860800`.
+
+## Dessin
+
+### Un seul arbre, un seul prefetch
+
+La racine et le chroot sont tous deux en `noble` + `noble-security`, `main` et `universe`. Contrairement à bookworm (racine trixie, chroot bookworm), **un seul arbre suffit** :
+
+- une seule tâche `prefetch` dans la pipeline, sur l'**union de 205 chemins**, écrite sous `miroir/` ;
+- `dists/noble/` et `dists/noble-security/`, chacun avec `InRelease`, puis `Packages` et `Packages.xz` de `main` et `universe`, et leurs copies by-hash (forme de BE1) ;
+- chemins admis : `pool/main/*.deb` et `pool/universe/*.deb`, rien d'autre ;
+- `construire-builder` perd son workspace `chroot` et sa seconde revérification : la racine et le chroot lisent le même `entrees`.
+
+**Écarté** : deux prefetch, comme pour bookworm. Ils téléchargeraient deux fois les index (115 Mo, 229 Mo sur disque avec les copies by-hash) et les 98 paquets communs, pour deux arbres identiques par construction.
+
+### HTTP pour le téléchargement, HTTPS dans `sources.list`
+
+- `prefetch-deb` télécharge depuis **`http://snapshot.ubuntu.com/ubuntu/20261210T000000Z`**. HTTPS est impossible sans autre décision : l'image n'a pas de certificats, et la politique en service n'ouvre que le port 80.
+- **L'intégrité ne dépend pas du transport**, comme pour bookworm :
+  - le sha256 de chaque `InRelease` est fixé par la pipeline (`cdb2f31d…` pour `noble`, `b5e9600a…` pour `noble-security`, journal de BE1, lignes 4 et 13) ;
+  - le sha256 de chaque index est lu dans l'`InRelease` ;
+  - le sha256 de chaque `.deb` vient de la liste ;
+  - `apt-helper download-file` vérifie le hash, et la tâche le revérifie.
+- **Le service de `snapshot.ubuntu.com` en HTTP n'est pas mesuré.** Toutes les mesures de la 16 sont passées en HTTPS. D'où la sonde H, en premier envoi.
+- Le `sources.list` final de la racine et du chroot garde **l'URL HTTPS de BE1b**. C'est la condition du témoin `835c2f4a…`. sbuild tourne avec `--no-apt-update`, donc ce fichier n'est pas lu pendant les builds.
+- `construire-builder` prend donc ce paramètre `instantane` en `https://`. Il ne sert qu'à écrire `sources.list`. Le script du rejeu devra écrire la même chaîne.
+
+### Le levier sur le chroot seul
+
+- **`mm chroot buildd --skip=output/dev`** : l'option passe par `"$@"` de la fonction `mm`, qui est inchangée.
+- **`mm racine` n'a pas le levier.** La racine est la couche de l'image, et sa forme ne fait l'objet d'aucune comparaison de rejeu.
+- **Critère nommé « `./dev` vide »**, ajouté à la tâche : après `mm chroot`, aucune entrée sous `./dev/` dans `chroot.tar`, sinon arrêt fermé. Pour la première fois, le chemin **avec `mknod`** est joué : le pod est privilégié et `--mode=root` y est le vrai root. Le nettoyage dépend alors de `run_cleanup` et de son test `-e`, lu et non mesuré.
+
+### Témoin gratuit : le chroot sans Go ni Node
+
+La tâche imprime déjà « chroot sans Go amont : sha256 … ». **Prédiction : `835c2f4a…`, 386 048 000 octets**, soit le tar de BE1b.
+
+Ce qui est égal à BE1b :
+- mmdebstrap 1.4.3, venu des mêmes `.deb` de l'amorce ;
+- les `.deb` du chroot ;
+- la SDE ;
+- les crochets à l'octet, `sources.list` en `https` compris ;
+- `--variant=buildd`.
+
+Ce qui diffère :
+- le chemin du miroir (`/workspace/entrees` contre `/miroir`) ;
+- le vrai root contre un root d'espace de noms ;
+- `mknod` disponible ;
+- le noyau de l'invité Kata ;
+- l'ordre de `--skip=output/dev` par rapport à `--hook-dir`.
+
+Le relevé par entrée de l'archive intérieure est fait **à chaque fois** dans le pod, par un second `exec`. Il comprend nom, type, mode, propriétaire, taille, date, cible de lien et sha256 du contenu. Il est comparé au même relevé du `a1` de BE1b (`16/u24-be1b/`, cache gardé jusqu'à BE2). Ainsi, une somme différente s'explique sans repasser.
+
+### Node au chroot
+
+- **Emplacement proposé : `/usr/local/bin/node`**, mode 0755. La question de la forme donnait `./usr/local/node/bin/node` « par exemple » ; `/usr/local/bin` est déjà dans le chemin par défaut. Le chemin que fixe sbuild 0.85.7 n'est **pas lu** : D le fixera dans `debian/rules` s'il le faut. Le propriétaire peut refuser cet emplacement.
+- Après Go, la tâche extrait `node-v26.15.0-linux-x64/bin/node` de l'archive revérifiée (`tar -xJf`, avec le `xz` de l'amorce). Elle exige le sha256 `8d6c23ef…`, puis ajoute `./usr/local/bin/node` à `chroot.tar` avec les options de l'ajout de Go (`--owner=0 --group=0 --numeric-owner --mtime=@0`).
+- Le binaire n'est **pas exécuté** dans le pod : la racine de l'image n'a pas `libatomic1`, que N3 a exigée.
+- Le script du rejeu fera le même ajout, dans le même ordre (Go, puis Node).
+
+### `preparer-builder` : une variante Go et Node
+
+Même nom. Elle reçoit les paramètres `go-archive`, `go-sha256`, `node-archive` et `node-sha256`. Elle produit deux résultats, `GO_ARCHIVE_ARTIFACT_INPUTS` et `NODE_ARCHIVE_ARTIFACT_INPUTS`, que Chains inscrit dans la provenance. Elle écrit `go/` et `node/`, avec la même garde `entrees/*@sha256:*` et le motif `node-v*-linux-x64.tar.xz`. L'image est inchangée. `construire-builder` gagne un workspace `node`, en lecture seule.
+
+### Racine noble : première construction réelle
+
+`mm racine minbase --include=sbuild=0.85.7,libsbuild-perl=0.85.7,mmdebstrap=1.4.3-6,uidmap=1:4.13+dfsg1-4ubuntu3,iproute2=6.1.0-1ubuntu6` ([L1](u24-l1-predictions.md), ligne 30), avec les trois crochets `useradd`, `subuid` et `subgid` de la tâche. L1 l'a **simulée** (171 paquets). Ni BE1 ni BE1b ne l'ont bâtie.
+
+### Volume
+
+| Contenu | Octets | Nature |
+|---|---|---|
+| `.deb` de l'union | 121 106 378 | calcul sur les listes |
+| index avec by-hash | 229 326 662 | calcul sur l'InRelease |
+| archives Go et Node | 101 798 924 | lu |
+| `image.tar` | de l'ordre de 1,1 à 1,3 Go | **extrapolation** : racine noble inconnue, chroot de 386 Mo plus Go et Node |
+
+Le total est de l'ordre de 1,6 à 1,8 Go : **au-dessus de ce que les 2 Gi du gabarit des pipelines laissent de marge** (extrapolation). Le PVC du banc est donc porté à **3 Gi**. La taille du workspace de la PipelineRun se règlera aux prédictions de B. La place de `sc-build` n'est pas relue depuis le 04/12 (environ 13,8 Go libres alors).
+
+## Étapes prévues (script `u24-t.sh`, écrit après l'accord)
+
+| Étape | Lieu | Accord |
+|---|---|---|
+| `sonde` | hôte : deux GET en HTTP vers `snapshot.ubuntu.com` | **envoi 0, accord nommé** |
+| `sec` | hôte seul : rendu des trois copies, contrôles, segment joué hors réseau, Zot jetable | aucun (préparation) |
+| `banc` | cluster, `builds` : PVC et pods nus, script entier de chaque copie ; tout retiré à la fin | **envoi 1** |
+| `signer`, `bundles`, pipeline | hôte et vrai Zot, étiquette `16-u24` | **envoi 2** (prédictions écrites avant la question) |
+
+## Prédictions
+
+### `sonde` (envoi 0, hôte)
+
+Deux requêtes, `curl -q -sS --proto '=http'`, **sans `-L`**, entrée `/dev/null`, `-w '%{http_code} %{redirect_url}'`, délai de 120 s, corps dans un sous-dossier neuf de `16/u24-t/` :
+- `http://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble/InRelease` (255 850 octets attendus) ;
+- le plus petit `.deb` de l'union, `pool/main/g/gcc-defaults/g++-x86-64-linux-gnu_13.2.0-7ubuntu1_amd64.deb` (964 octets), pour éprouver aussi le chemin `pool/`.
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| H1 | `InRelease` : code 200, sans redirection, sha256 `cdb2f31d…` | basse à moyenne (rien de lu) |
+| H2 | `.deb` : code 200, sans redirection, sha256 et taille de la liste | basse à moyenne |
+
+**Lecture écrite d'avance** :
+- **H1 et H2 tenues** : HTTP est servi depuis l'hôte. Cela ne prouve pas le chemin du pod, qui reste T-9.
+- **Redirection vers `https://`** (301, 302, 307 ou 308) : HTTP n'est pas servi. `prefetch-deb` sous A est **à redessiner avant toute copie**. Il faut soit ouvrir le port 443 et des certificats dans l'image (politique du cluster), soit une autre image pour cette tâche. C'est une décision du propriétaire, posée en question.
+- **Code 200 avec une somme différente**, ou tout autre code : arrêt et question, sans nouvelle requête.
+
+### `sec` (hôte seul)
+
+| N° | Prédiction |
+|---|---|
+| T-1 | **Sources ancrées hors d'elles-mêmes** : les trois fichiers signés, repoussés dans un Zot jetable sous `TZ=Europe/Paris`, donnent `c97c73d4…` et `fda4f065…` ([`d12-t2-bundles-pipeline.log`](d12-t2-bundles-pipeline.log), lignes 49 et 51) et `b4635986…` ([`builder-go-bundles.log`](../../07d-deb-go126/resultats/builder-go-bundles.log), ligne 6). Les signatures sont acceptées par la clé publique. |
+| T-2 | **Diff normalisé** (JSON, annotation de signature exceptée). `prefetch-deb` : seuls l'image et le script changent, puisque les noms des paramètres et des résultats sont les mêmes. `preparer-builder` : `params`, `results`, `env` et le script ; l'image est égale. `construire-builder` : `params`, `env`, `workspaces` (`chroot` en moins, `node` en plus), l'image et le script. Dans les scripts, toute ligne hors des blocs énumérés au dessin est identique à la source : la fonction `mm`, l'installation de l'amorce, le contrôle de Go, l'ajout de Go et le layout OCI. Les comptes de lignes sont relevés, sans être jugés. |
+| T-3 | **Segment joué hors réseau** : de la définition de `mm` jusqu'à `mm chroot` compris, avec un faux `mmdebstrap` qui imprime ses arguments. Le jeu se fait dans `unshare -n -m`, dans une racine extraite de la couche `245c91b0` du cache ; le script entier n'est jamais joué sur l'hôte. Attendu pour `chroot` : **les arguments de BE1b**, au chemin du miroir près et à la place de `--skip=output/dev` près. Pour `racine` : `--variant=minbase`, l'`--include` de L1 et les sept crochets. |
+| T-4 | **Paramètres** lus dans les fichiers, jamais recopiés à la main : union de 205 chemins, 121 106 378 octets, tous sous `pool/main/` ou `pool/universe/` ; les 21 chemins de l'amorce y sont tous ; sha256 des `InRelease`, de Go, de Node et de `bin/node` égaux à leurs journaux. |
+| T-5 | Le Zot jetable est effacé. Rien n'est écrit hors de `16/u24-t/`, du journal et des copies. |
+| T-6 | Les copies ne contiennent ni `trixie`, ni `bookworm`, ni `snapshot.debian.org`, ni nom de VM, ni adresse IP nouvelle. Les adresses des témoins TCP de la source sont gardées telles quelles, comme pour bookworm. Le témoin DNS vise `snapshot.ubuntu.com`. |
+
+### `banc` (cluster, envoi 1)
+
+Pods nus, de la forme de T bookworm :
+- `essai-u24-prefetch` : runc, image Ubuntu, UID 65532 ;
+- `essai-u24-preparer` : runc, `outils-horodatage` ;
+- `essai-u24-construire` : Kata, privilégié, 2 vCPU, 6 Gi, tmpfs de 4 Gi.
+
+PVC `essai-u24-t` de 3 Gi.
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| T-7 | Les trois formes passent le `--dry-run=server`. Les pods sont placés sur la zone `build`. L'image `amont/library/ubuntu` est tirée par les nœuds, ce qui est **neuf** ; le précédent est `amont/library/debian` dans la 06 | moyenne |
+| T-8 | `prefetch` : deux `InRelease` aux sha256 fixés, 8 index et leurs 8 copies by-hash, **205 paquets, 121 106 378 octets**, code 0. Sortie en HTTP vers `snapshot.ubuntu.com` par la politique en service, relue sans modification | moyenne (H ne vaut que depuis l'hôte) |
+| T-9 | `preparer` : archives Go (`9849f4e0…`) et Node (`8cca2e7a…`) tirées par digest, deux résultats écrits, code 0 | moyenne-haute |
+| T-10 | `construire` : quatre témoins réseau en échec ; trois workspaces refusent l'écriture (`entrees`, `go`, `node`) ; l'arbre (2 `InRelease`, 8 index et leurs copies by-hash, 205 paquets) et les deux archives sont revérifiés | haute |
+| T-11 | Amorce installée hors ligne : 21 paquets, rc 0, puis `mmdebstrap 1.4.3`. Mesuré en L1 et BE1, hors cluster | moyenne-haute |
+| T-12 | **Racine** : mmdebstrap rc 0 ; les paquets `install ok installed` sont **égaux aux 171 triplets** de `racine-noble.txt` (différence symétrique nulle, lue par un second `exec`) ; l'utilisateur `constructeur` existe. Couche racine non prédite | moyenne (première construction) |
+| T-13 | **Chroot** : rc 0 ; une ligne « skipping output/dev as requested » ; **`./dev` vide** (critère nommé : dossier présent, 0 entrée dessous) | moyenne (chemin avec `mknod` lu, non joué) |
+| T-14 | **Chroot sans Go ni Node : `835c2f4a…`, 386 048 000 octets** | moyenne |
+| T-15 | Paquets du chroot égaux aux **132 triplets** ; `/usr` fusionné ; `sources.list` à deux lignes, en `https` ; **0 ligne `^ *W:`** (motif corrigé après T-13 de bookworm) | moyenne-haute |
+| T-16 | Go ajouté (`go version go1.26.11`), puis `bin/node` ajouté à `./usr/local/bin/node`, sha256 `8d6c23ef…`. Couche du chroot, configuration et manifeste non prédits (première construction) | moyenne |
+| T-17 | Pic du tmpfs sous 4 Gi, `memory.peak` relevé | moyenne |
+| T-18 | Sorties des trois pods consultables dans Grafana (Loki, `espace="builds"`, `pod`), comptes seulement | moyenne |
+| T-19 | Aucun TaskRun, aucune PipelineRun, aucune signature, aucune écriture dans Zot. Pods et PVC retirés à la fin, même en cas d'échec | haute |
+| T-20 | Durée hors tirage des images : moins de 20 min. C'est la prédiction fragile : le débit de `snapshot.ubuntu.com` en HTTP n'est pas mesuré, et `prefetch` télécharge environ 236 Mo (paquets et index ; les copies by-hash sont faites sur place). Un dépassement sera un écart de durée, sans retouche après coup | basse |
+
+### Lecture prévue des issues du banc (écrite avant le lancement)
+
+| Issue | Lecture |
+|---|---|
+| T-8 à T-16 tenues | Recette, levier sur le chemin avec `mknod` côté 1.4.3, racine et ajouts tiennent : la signature (envoi 2) peut suivre |
+| `./dev` non vide (T-13) | **Le levier est en cause** sur le chemin avec `mknod`. Repli nommé avant signature : « Comparer sans ./dev » (question des voies). Décision du propriétaire |
+| `./dev` vide, somme ≠ `835c2f4a` (T-14) | Le relevé par entrée contre le `a1` de BE1b nomme les entrées. Une fuite du chemin du miroir met la copie en cause ; elle se corrige avant signature, par un nouveau passage. Une autre cause (noyau, root réel) se lit, puis se décide avec le propriétaire avant signature |
+| écart sur T-12 (racine ≠ 171) | **La simulation de L1 est en cause** pour la racine : décision du propriétaire avant toute signature |
+| échec de `prefetch` | Sortie réseau ou service : lecture de la politique en service, sans la modifier ; décision du propriétaire |
+| arrêt avant `mm` | La copie est en cause (revérification, workspaces, amorce) : corrigeable, nouveau passage |
+
+Ce banc rejoue le script entier de `construire-builder` : **il fait presque B**, sans Chains ni Zot. Son manifeste prédira celui de B si la construction est reproductible.
+
+## Questions, dans l'ordre
+
+1. **Maintenant, la sonde H** (envoi 0) :
+   - « **Sonder HTTP (Reco.)** » : deux GET vers `snapshot.ubuntu.com` en HTTP, environ 257 Ko, depuis l'hôte. Le script est écrit après l'accord, commité et relu avant le lancement ;
+   - « **Banc sans sonde** » : on écrit tout de suite les copies sur l'hypothèse HTTP. Si HTTP n'est pas servi, l'échec arrive au pod `prefetch`, et les copies et le script sont à refaire ;
+   - « **Pas maintenant** ».
+2. **Après H**, l'envoi 1 : « Banc complet » (T-7 à T-20), « Pods courts » (`id` et outils, sans téléchargement : un défaut de `construire-builder` ne se verrait qu'à B, après signature) ou « Pas maintenant ».
+
+**Portée prévue pour l'envoi 1** :
+- dans `builds` : le PVC `essai-u24-t` (3 Gi) et les trois pods nus, tous retirés à la fin, y compris par `delete --ignore-not-found` ;
+- `--dry-run=server` des trois formes ;
+- lecture en service (`kubectl get`) de la politique `prefetch-deb-sortie` avant le banc ;
+- sortie du pod `prefetch` vers `snapshot.ubuntu.com` en HTTP (port 80), par la politique en service, sans la modifier ;
+- tirages par les nœuds, depuis le vrai Zot et par digest : `amont/library/ubuntu@b7521181…` (neuf pour les nœuds), `outils-horodatage@c7bebae2…`, `entrees/builders/go@2dfbca42…` et `entrees/builders/node@dcfc491f…` (neuf) ;
+- second `exec` dans le pod de construction pour les relevés (paquets, entrées) ;
+- lecture de Loki par Grafana (comptes seulement).
+
+Pas de Chains (aucun TaskRun), pas d'horodatage, pas d'affinity assistant (pods nus).
+
+**Non couverts** : signature, écriture dans Zot, TaskRun, PipelineRun, changement de politique ou de configuration du cluster, action sur une VM (ssh compris), installation, `taches.yml`.
+
+## Budget
+
+À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
+
+## Limites
+
+- Le banc joue les scripts hors de Tekton : les paramètres neufs, le second résultat de `preparer-builder` et le workspace `node` ne sont substitués par Tekton qu'à B. Cette limite est à couvrir par les prédictions de l'envoi 2, comme pour bookworm.
+- La porte ne distingue pas la suite (limite du dessin).
+- Le chemin de 1.5.7 avec `mknod`, celui de la VM, reste à RV.
+- Le PATH de sbuild 0.85.7 n'est pas lu (emplacement de Node).
+- `-updates` reste hors des miroirs (« noble + security (Reco.) »).
+
+## Relectures
+
+- Orientation relue par le conseiller avant l'écriture.
+- Ce texte n'est pas relu au moment de son premier commit.
