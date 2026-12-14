@@ -548,3 +548,48 @@ Lu dans le code de `cadf84f8` :
   le retire et le contrôle contre la liste (installation à accorder).
 - Les autres points sont des **choix de session**, à valider avec le chapitre : SHA-256 seul, Maven 3.10 seul, un seul dépôt par
   paquet, tout ou rien par paquet, `.mvn` vide dans le projet, `--cache` non lu.
+
+## Additif à la conception : relecture du conseiller, puis répétition générale (prédictions avant le banc)
+
+### Corrections et ajouts à la conception
+
+- **Porte des coordonnées (ajoutée à la section 2).** Le groupe, l'artefact, la version, le classifieur et la base entrent dans
+  des fichiers que Maven interpole : `${…}` dans le `pom.xml` et dans `settings.xml`, et une plage (`[1,2)`) fait décider mvn.
+  - Chaque segment doit être de la forme `[A-Za-z0-9._-]+`, sans `..`, sur le modèle de `checkFile`.
+  - La base est refusée si elle contient `$`, un blanc, `<`, `>` ou `&`.
+  - Tests unitaires, et témoin MC10 au banc.
+- **Fichiers servis par le tail (choix de session, avec son prix).** Les chemins communs au greffon et au verrou (84 sur 1008
+  pour `maven_e2e`, 193 sur 1068 pour `java-maven-lockfile`) ne sont pas tirés du dépôt du verrou : ils viennent du tirage sur
+  Central, à la même empreinte. Pour ces fichiers, `closure.json` garde l'adresse du verrou, qui n'est pas celle d'où vient
+  l'octet. Ce sera dit à la validation.
+  - **Limite** : un verrou qui porterait d'autres octets à un chemin du greffon serait refusé, sans remède.
+- **Fusion** : le même fichier dans un paquet generic et dans un paquet `maven` donne une seule entrée (`MergeKey` : coordonnées,
+  source, adresse, empreintes). Ce que devient alors la marque est **N** (comme Flat et Yarn1).
+- **`SSL_CERT_FILE`** : c'est un **recul**, pas un N. Le client de closure l'honore aujourd'hui pour Maven, et Java l'ignore.
+  Échec fermé (TLS refusé), mis dans les prix.
+- **Redirections** : recul possible, non mesuré (comme yarn 1). Le client de closure les jugeait, Java les suit sans la porte.
+- **Délai** : `bin/mvn` se termine par `exec "$JAVACMD"` (l. 340). Tuer le processus tue donc la JVM.
+- **Tests ajoutés** :
+  - égalité de la liste embarquée et de `banc/maven-greffon.sha256` ;
+  - porte des coordonnées ;
+  - nom horodaté d'une `-SNAPSHOT`, refusé comme « nom illisible » (nommé).
+- **`lockFileVersion` 2** : admis par le lecteur, jamais mesuré avec mvn (N).
+- **Livraison du greffon** : elle n'est pas posée maintenant. closure ne lit que `CLOSURE_MAVEN_PLUGINS`. Le banc lit le dépôt
+  déjà tiré, hors git, avec la liste dans git, comme les captures Nexus. La forme `outils:` (tâche de `mise.toml`, mémoire
+  « outils via mise.toml ») relève de Q7 et se pose à la validation.
+
+### Répétition générale, sans closure (`banc/maven_repetition.sh`)
+
+Elle joue les sections 3 et 4 telles qu'écrites, à la main.
+
+| Code | Mesure | Prédiction |
+|---|---|---|
+| MR-1 (MV-13) | réacteur avec un `.mvn` **vide** à sa racine, posé sous un parent dont `.mvn/jvm.config` porte l'agent canari ; `MAVEN_BASEDIR`, `unshare -rn` | code 0 ; agent non déclenché ; **0** `statx` ou ouverture du `.mvn` parent |
+| MR-2 | sommes écrites comme closure : verrou (`closure read`), `.pom` dérivés (un par `.jar` sans `.pom` au verrou) à l'empreinte du complément, greffon, dédoublonnés | 372 `.pom` dérivés ; 0 avertissement « duplicate » ; code 0 ; aucune somme contradictoire |
+| MR-3 | même lancement, **réseau ouvert** vers l'hôte de `resolved`, inventaire **complet** du dépôt local (tous les noms) | code 0 ; `.jar` et `.pom` : 924 ; autres noms (`_remote.repositories`, `resolver-status.properties`, `.sha1`, `.md5`, `*.lastUpdated`…) : N, relevés. La liste fermée des noms ignorés de la section 5 est fixée sur cet inventaire |
+| MR-4 | sonde `mvn -v` sous l'environnement de la section 4, dossier vide | code 0 ; ligne « Apache Maven 3.10.2 » et ligne « Java version: 27.0.1.1 », relevées mot pour mot |
+| MR-5a | `settings.xml` dont l'adresse du miroir est `file://${env.CANARI_MIROIR}`, la variable pointant vers le miroir | code 0 : Maven interpole (témoin de la porte de la base) |
+| MR-5b | un module dont une version de dépendance est `${env.CANARI_VERSION}` (= la version du verrou) | code 0 : Maven interpole (témoin de la porte des coordonnées) |
+
+La section 5 de la conception est corrigée d'après MR-3 avant les tests. Si MR-1 est démentie, une porte de l'ancêtre sur `.mvn`
+remplace le `.mvn` vide, et la conception change.
