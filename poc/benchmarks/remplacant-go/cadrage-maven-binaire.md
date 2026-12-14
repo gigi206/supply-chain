@@ -171,3 +171,74 @@ commande retenue, et chaque protection a son témoin.
 1. Relecture de ce cadrage par le conseiller, puis commit (avant tout lancement de mvn).
 2. `banc/maven_binaire.sh`, phase 1 (sans réseau, sans demander : étape prévue).
 3. Verdicts de la phase 1, puis question D-M0 au propriétaire.
+
+## Additif du 2026-12-14T15:46:32Z, après relecture du conseiller (avant tout lancement de mvn)
+
+Cet additif **remplace**, là où il les contredit, les sections 1 à 5 ci-dessus. Les chiffres ont été relevés sur le verrou par
+Python et par `closure read` (binaire de `6223c9e7`, scratchpad), sans lancer mvn.
+
+### Corrections de texte
+
+- **« Seul type de la façade que closure télécharge encore lui-même »** (en-tête) est **faux**. closure télécharge encore
+  lui-même generic et rpm (décision D1), ainsi que les sdists pip (« (a) Partage »). La phrase juste : Maven est le seul type
+  de la façade **dont le maintien du téléchargement par closure n'a pas été décidé**. La même phrase figurait dans la question
+  d'ouverture posée au propriétaire. Cela ne rouvre pas son choix.
+- **Version de Hermeto** : l'archive lue est celle que contrôle `poc/benchmarks/fermetures/corpus.py`:18 (sha256
+  `b54a4c4f…5f4abc`, tarball du tag 0.64.0). Le sha256 de `~/.cache/supply-chain-argo-l3/hermeto/src.tgz`, relevé le 14/12, est
+  égal. `git describe` ne rend rien, car le dossier n'est pas un dépôt git.
+- **`lib/ext/`** : `hazelcast` et `redisson` sont deux dossiers qui ne portent chacun qu'un `README.txt` (relevé par `ls`).
+  Aucun jar n'y est posé. « Verrous nommés » est retiré.
+- **« Au sens du propriétaire, un script de fetch »** (section 2, point 1) est une **lecture de la session**. Elle sera soumise
+  au propriétaire avec D-M0.
+- **Adresses** : sur les 2354 nœuds du verrou, 2353 ont un `resolved`, et tous sur
+  `maven-central.storage-download.googleapis.com`. Le seul nœud sans `resolved` est le `pom` du projet (`relativePath:
+  pom.xml`). Il y a 636 adresses distinctes : 373 `.jar` et 263 `.pom`. Que l'adresse demandée par mvn soit égale à
+  `resolved` : **N**.
+
+### Hermeto : `models.py` lu (172 lignes)
+
+- `MavenLockfile` (`models.py`:12-24) lit `pom`, `dependencies` et `mavenPlugins`. **Aucun champ `mavenExtensions`** : les
+  extensions du verrou ne sont pas lues par Hermeto. Son lecteur est pydantic, et ce qu'il fait d'une clé de plus est N.
+- Parcours (`models.py`:105-171) :
+  - chaîne des parents et des BOM (`parent`, `parentPom`, `boms`), récursive ;
+  - `children` des dépendances ;
+  - greffons ;
+  - parent et BOM du `pom` racine ;
+  - adresses dédoublonnées (l. 169).
+- **Section 2, point 4, corrigé** : Hermeto contrôle les 263 `.pom` du verrou, puis ajoute un `.pom` fabriqué par `.jar` (373),
+  sans contrôle. closure prend les 263 `.pom` du verrou, plus 372 `.pom` d'un complément relu (total 635). Que les `.pom`
+  fabriqués par Hermeto soient ceux du complément de closure : **N**.
+
+### Chiffres pour M-B et M-C
+
+- `closure read` sur `maven_e2e` : **636 entrées de registre** (373 `.jar` et 263 `.pom`) et 1 entrée `local` (`pom.xml`). Le
+  « ~1200 » de la section 3 comptait des nœuds : il est **retiré**. M-C, c'est environ **636** lancements, plus les `.pom` hors
+  verrou que mvn demanderait.
+- **Plusieurs versions d'un même groupe:artefact:suffixe** : 77 clés en tout. Parmi elles, 43 clés `.jar` (jusqu'à 7 versions,
+  par exemple `maven-core` en 3.1.1, 3.2.5, 3.6.3, 3.9.9 et 3.9.11) et 34 clés `.pom` (jusqu'à 21 versions, `junit-bom`).
+  Suffixes vus : `.jar`, `.pom`, `-classes.jar`, `-no_aop.jar` et `-noaop.jar`.
+- **Conséquence pour M-B** : un seul `pom.xml` ne garde qu'une version par groupe:artefact:type:classifieur (règle de Maven,
+  N au banc). M-B devient **M-B'** : au moins 7 `pom.xml` synthétiques par couches de versions, lancés à la suite, ou un
+  `pom.xml` à plusieurs modules (N). MV-6 « chaque `.jar` présent » ne vaut que pour M-B'.
+
+### Prédictions changées ou ajoutées
+
+| Code | Changement |
+|---|---|
+| MV-2 et MV-3 | **sans `-o`** : `unshare -rn` coupe déjà le réseau, et mvn hors ligne pourrait refuser le dépôt de l'extension. L'extension canari de MV-3 est posée **dans le dépôt local** (`-Dmaven.repo.local`). Aucun « non déclenché » n'est retenu sans que ce canari ait d'abord été vu déclenché. |
+| MV-3t (nouvelle) | `.mvn/extensions.xml` et `.mvn/maven.config` canaris placés dans un **parent** de la copie, mvn lancé dans la copie sans `.mvn` : lus (extension chargée, option de `maven.config` appliquée). Avec `MAVEN_BASEDIR` sur la copie : non lus. |
+| Section 2, point 3 | ajout, N : un `<parent>` sans `<relativePath/>` fait lire `../pom.xml` par défaut. `maven_e2e` porte `<relativePath />` vide. Il n'y a pas de mesure dans ce chapitre tant que M-A n'est pas proposé. |
+| MV-6 | **conditionnelle** : avec `failIfMissing=true`, le greffon, ses dépendances et les `.pom` hors verrou n'ont aucune somme de confiance. Le code 0 dépend donc de D-M0 (greffon posé et sommé, ou tiré) et de D-M2 (`.pom` du complément ajoutés aux sommes). Sans cela, la prédiction est un refus par Maven Resolver, qui nomme le premier fichier sans somme. |
+| MV-6c (nouvelle) | M-B', compte des fichiers écrits face aux 636 adresses du verrou : `.jar` 373 sur 373 ; `.pom` du verrou 263 sur 263 ; `.pom` en plus : N, comparés aux 372 du complément. |
+| MV-9 | extrapolation à **636** lancements, et non ~1200. |
+
+### Restes ajoutés à l'état en vigueur
+
+- **Roues d'un `uv.lock` ou d'un `poetry.lock` par pip** : `pypiFiles` (`before.go`:396-421) puis `pypi`
+  (`sources.go`:109-117) aiguillent sur le type `pypi` et l'adresse, pas sur le verrou. Sous `--wheels`, ces roues sont
+  téléchargées par pip. C'est **lu, non mesuré** : seul `pip-git` (exigences) passe `--roues` dans `banc/diff_fermetures.py`:84.
+  Choisir entre binaire d'origine et substitution revient au propriétaire.
+
+### Suite (inchangée)
+
+La phase 1 (sans réseau) se lance après le commit de cet additif. D-M0 est posée après ses verdicts.

@@ -369,7 +369,11 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   authentifiée (passage 36b, une seule ligne au `diff`).
 - **Restes nommés** : Q7, l'image de prefetch doit porter Python et pip 26 ; façade avec des roues (même code, aucun banc ne
   la lance avec `allow_binary` ou `binary` pour pip) ; versions de pip autres que 26 ; redirection vers un autre hôte sous le
-  vrai Nexus (non mesurée) ; chapitre « vrai binaire » de bundler (ouvert le 2026-12-11, section « bundler par le vrai gem »).
+  vrai Nexus (non mesurée) ; chapitre « vrai binaire » de bundler (ouvert le 2026-12-11, section « bundler par le vrai gem ») ;
+  ajouté le 2026-12-14 (lu, non mesuré) : sous `--wheels`, les roues d'un `uv.lock` ou d'un `poetry.lock` partent aussi à pip,
+  car l'aiguillage se fait sur le type `pypi` et l'adresse, et non sur le verrou (`before.go`:396-421, `sources.go`:109-117).
+  Seul `pip-git` passe `--roues` au banc (`banc/diff_fermetures.py`:84). Choisir entre binaire d'origine et substitution
+  revient au propriétaire ([cadrage-maven-binaire.md](cadrage-maven-binaire.md), additif).
 - **Choix de session, validés avec le chapitre** : pip 26 seul ; `CLOSURE_PYTHON`, sinon le `PATH` ;
   `--ignore-requires-python` plutôt qu'une version calculée ; `--retries 1`, 8 roues à la fois, 1800 s par roue ; garde des
   identifiants ; refus des roues sous un mandataire donné par une adresse IP ; redirections de pip suivies ; `SSL_CERT_FILE`
