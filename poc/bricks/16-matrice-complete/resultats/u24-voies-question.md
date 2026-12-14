@@ -78,12 +78,12 @@ Mêmes entrées et même méthode que l'étape `local` de BE1 (`unshare --map-au
 | Repère | Prédiction | Confiance |
 |---|---|---|
 | V1 | Les trois bâtis réussissent (code 0) | haute |
-| V2 | Aucun des 15 en-têtes écrits à la main : pas d'entrée `./dev/<nom>`, pas de champ magique `ustar␠␠` de forme GNU avant l'entrée `./` | haute (lu) |
+| V2 | Aucun des 15 en-têtes écrits à la main : la première entrée du tar est `./` (que `tarfile` lit « . »), et non `./dev` comme dans les deux tars de BE1 ; la ligne « skipping output/dev as requested » est au journal de chaque bâti | haute (lu) |
 | V3 | `./dev` est présent, en répertoire, et **vide** dans les trois tars | moyenne-haute : chemin sans `mknod`, retrait par les tâches de nettoyage |
 | V4 | sha256 de a1 = sha256 de a2 | haute (BE1) |
 | V5 | **sha256 de a1 = sha256 de b** | moyenne : même `tar` amont (1.35) mais révisions différentes (Ubuntu et Debian) ; le reste était déjà égal en BE1 |
 | V6 | `status` égal à la liste (132), `/usr` fusionné, dans les trois | haute (BE1) |
-| V7 | Diff par entrée (`u24-be1-outils.py diff`) entre a1 de BE1b et a1 de BE1 : seule différence, l'entrée `./dev` (répertoire), présente dans BE1b seulement. Le levier ne change rien d'autre | moyenne-haute |
+| V7 | Diff par entrée (`u24-be1-outils.py diff`) entre a1 de BE1 et a1 de BE1b : les 14 entrées sous `./dev/` ne sont que dans BE1, et l'entrée `./dev` peut différer (en-tête écrit à la main contre en-tête de GNU tar). **Aucune différence hors de `./dev`** : le levier ne change rien d'autre | moyenne-haute |
 | V8 | Aucun fichier écrit hors de `16/u24-be1b/` et du journal ; `06/lintian/chroot` inchangé | haute |
 
 **Lecture écrite d'avance** :
@@ -93,6 +93,10 @@ Mêmes entrées et même méthode que l'étape `local` de BE1 (`unshare --map-au
 
 **Effets laissés** : `16/u24-be1b/` (trois tars d'environ 386 Mo, données de tiers, hors de git), gardé jusqu'à BE2 comme `16/u24-be1/`.
 
+## Accord
+
+Question posée le 2026-12-11 à 20:07:47Z, réponse le 2026-12-14 à 15:27:52Z (journal de la session, tronqué à la seconde) : « **Levier ./dev (Reco.)** », verbatim. La voie 1 avec `--skip=output/dev` est retenue ; la politique garde l'égalité de couche. La réponse lance BE1b tel que décrit plus haut, reprises non comprises. Script : [`u24-be1b.sh`](../u24-be1b.sh), écrit après l'accord. La lecture de sbuild 0.85.7 (téléchargement) sera demandée dans un second envoi, après BE1b.
+
 ## Constats annexes
 
 - **Place libre de `/home` en baisse de 34 Go** : 154 Go à 20:03Z (`df -h`), contre 188 Go à 19:14Z, et 223 Go avant l'étape `local` de BE1. Aucune tâche de la session ne tournait entre-temps ; la baisse n'est pas attribuée. BE1b prendrait au plus 1,6 Go.
@@ -100,4 +104,5 @@ Mêmes entrées et même méthode que l'étape `local` de BE1 (`unshare --map-au
 
 ## Relectures
 
+- Avant l'écriture du script, deux prédictions ont été reformulées (V2 et V7) : un essai de la fonction de lecture sur les tars de BE1 a montré que le premier bloc de b (1.5.7) est déjà de forme POSIX, et que `tarfile` voit l'entrée `./dev` des deux côtés. Le contrôle du champ magique ne départageait rien pour b.
 - Note relue par le conseiller sur `4155b699`, après le commit. Retouches qui ont suivi : effets de BE1b listés, prix de sbuild 0.85.7, chemin sans `mknod` lu en entier dans les deux versions, repli après signature, V2 et V7 reformulées, contrôle « `./dev` vide » nommé pour T et RV. **Ces retouches ne sont pas relues.**
