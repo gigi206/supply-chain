@@ -45,3 +45,24 @@ Prédictions : [cadrage-maven-binaire.md](cadrage-maven-binaire.md) (`6223c9e7`,
 - **Reste le greffon.** La distribution n'en porte aucun et n'en fixe aucune version. D-M0 décide donc d'où il vient : tiré par
   mvn depuis le dépôt (du code téléchargé, puis exécuté pour télécharger), posé d'avance et vérifié comme outil, ou pas de
   phase 2 (M-D, closure garde le téléchargement comme Hermeto).
+
+### Erratum (relecture du conseiller, après `811d827e`)
+
+- **MV-4, « 0 fichier de la copie témoin ouvert »** : ce témoin est **vide par construction**.
+  - La copie est un dossier frère que rien ne désigne.
+  - `stat` n'est pas tracé.
+  - Le filtre exclut `/etc`, `/usr` et la maison.
+
+  De MV-4, seul « échec faute du greffon » est tenu. Ce point sera refait en phase 2, avec le projet synthétique posé **sous**
+  une copie qui porte un `.mvn` canari.
+- **MV-3, « avant la lecture du POM »** : l'ordre n'est pas mesuré. Seul le déclenchement l'est.
+- **« M-A est écarté par la mesure »** : il est écarté par la **règle du cadrage** (section 5 : M-A seulement si MV-2, MV-2t et
+  MV-3 sont démenties). Avec `.mvn` retiré et `MAVEN_BASEDIR`, les extensions déclarées dans le `pom.xml` et ses parents
+  restent N.
+- **Version 3.8.1 du greffon (MV-4c)** : c'est un choix de la session, tiré d'aucune source. Elle ne sert qu'à faire échouer la
+  résolution.
+- **Greffon sur l'hôte** (recherche du 14/12, sans réseau) : `maven-dependency-plugin` n'est dans aucun des deux verrous
+  (`maven_e2e`, `java-maven-lockfile`). Il n'est pas non plus dans les fermetures `nous` de `java-e2e` et de
+  `java-maven-lockfile`, ni dans leurs compléments, ni sous `~/.cache/supply-chain-argo-l3` et `~/.cache/supply-chain-poc`.
+  `~/.m2` n'existe pas. Le greffon et ses dépendances sont donc **absents** : une phase 2 demande de les télécharger (taille
+  N).
