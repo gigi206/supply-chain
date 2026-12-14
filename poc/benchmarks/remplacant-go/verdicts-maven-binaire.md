@@ -168,3 +168,24 @@ faudra dédoublonner le fichier.
   - mandataire et identifiants ;
   - les 23 `statx` du `.mvn` parent ;
   - le fichier refusé laissé dans le dépôt local.
+
+## Répétition générale de la conception (`banc/maven_repetition.sh`, `2e97c62f`)
+
+- **Passage** : 2026-12-14T16:29:34Z → 16:30:27Z, à la main, sans closure (sauf `closure read`).
+- **Journal** : [resultats/maven-repetition-1.txt](resultats/maven-repetition-1.txt). Le dossier du banc est effacé après
+  lecture.
+
+| Code | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| MR-1 (MV-13) | `.mvn` vide dans le projet : agent non déclenché, 0 accès au `.mvn` parent | code 0 en 6,2 s ; agent non déclenché ; **0** `statx` ou ouverture du `.mvn` parent (26 du `.mvn` vide du projet) | **tenue** : le `.mvn` vide suffit, pas besoin de porte de l'ancêtre |
+| MR-2 | 372 `.pom` dérivés ; 0 « duplicate » ; aucune contradiction | 636 entrées du verrou, 372 `.pom` dérivés (0 sans complément), 1143 sommes dédoublonnées, 0 contradiction ; « Loaded 1143 trusted checksums », **0** avertissement | **tenue** |
+| MR-3 | code 0 ; 924 `.jar`/`.pom` ; autres noms relevés | code 0 en 38,0 s ; 361 `.jar`, 563 `.pom` (924) ; en plus : 570 `_remote.repositories`, 361 `.jar.sha1`, 283 `.jar.md5`, 563 `.pom.sha1`, 423 `.pom.md5` ; ni `*.lastUpdated` ni métadonnées | **tenue**. `connect` vers 16 adresses de Google, plus le résolveur local : l'hôte n'est pas recoupé adresse par adresse dans cette passe (MV-12 l'a établi au journal) |
+| MR-4 | « Apache Maven 3.10.2 » et « Java version: 27.0.1.1 » | `Apache Maven 3.10.2 (61b8bc355f4c4325463c22aa9afe4e7811a290f8)` et `Java version: 27.0.1.1, vendor: Homebrew, runtime: …` | **tenue** |
+| MR-5a | `${env.X}` dans l'adresse du miroir interpolé | code 0 | **tenue** : la porte de la base est nécessaire |
+| MR-5b | `${env.X}` dans une version de dépendance interpolé | code 0, `aopalliance-1.0.jar` tiré | **tenue** : la porte des coordonnées est nécessaire |
+
+`nous` : 1008 OK sur 1008 après le banc.
+
+**Section 5 de la conception, fixée sur MR-3** : la liste fermée des fichiers ignorés du dépôt local est `_remote.repositories`,
+plus `<fichier attendu>.sha1` et `<fichier attendu>.md5`. Tout autre fichier (`*.lastUpdated`, métadonnées, somme d'un fichier
+non attendu, `.jar` ou `.pom` en trop) fait refuser le paquet.

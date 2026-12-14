@@ -1,0 +1,14 @@
+début 2026-12-14T16:29:34Z ; greffon 3.11.0
+636 entrées, 373 clés, 21 modules ; dépendances par module : 373 77 52 38 22 14 8 6 5 5 5 5 5 5 5 3 3 2 1 1 1
+MR-2 sommes : verrou 636, .pom dérivés 372 (sans complément : 0), greffon, total dédoublonné 1143 ; contradictions : 0
+MR-1/2 hors réseau : code 0 en 6.2187 s ; Loaded 1143 trusted checksums ; avertissements duplicate : 0 ; 
+MR-1 agent du .mvn parent : non déclenché ; statx ou ouvertures du .mvn parent : 0 ; du .mvn vide du projet : 26
+   inventaire du dépôt local :  361 .jar; 563 .pom; 570 _remote.repositories;
+MR-3 réseau ouvert : code 0 en 38.011 s ; 
+   inventaire du dépôt local :  361 .jar; 283 .jar.md5; 361 .jar.sha1; 563 .pom; 423 .pom.md5; 563 .pom.sha1; 570 _remote.repositories;
+   connect : 127.0.0.53 142.251.142.27 142.251.209.155 142.251.39.123 142.251.39.219 172.217.16.251 172.217.20.59 172.217.22.123 172.217.22.155 172.217.22.187 172.217.22.59 172.217.22.91 2a00:1450:4007:80f::201b 2a00:1450:4007:816::201b 2a00:1450:4007:817::201b 2a00:1450:4007:81c::201b ::ffff:172.217.22.91 
+MR-4 sonde : code 0 ; Apache Maven 3.10.2 (61b8bc355f4c4325463c22aa9afe4e7811a290f8)|Java version: 27.0.1.1, vendor: Homebrew, runtime: /home/linuxbrew/.linuxbrew/Cellar/openjdk/27.0.1.1/libexec|
+MR-5a ${env.X} dans le miroir : code 0 ; 
+MR-5b ${env.X} dans une version : code 0 ; aopalliance-1.0.jar tiré : oui ; 
+nous après le banc : 1008 OK sur 1008
+fin 2026-12-14T16:30:27Z
