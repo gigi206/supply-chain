@@ -593,3 +593,38 @@ Elle joue les sections 3 et 4 telles qu'écrites, à la main.
 
 La section 5 de la conception est corrigée d'après MR-3 avant les tests. Si MR-1 est démentie, une porte de l'ancêtre sur `.mvn`
 remplace le `.mvn` vide, et la conception change.
+
+## Prédictions des bancs du chapitre (avant leur écriture et leur lancement)
+
+Binaire : celui de `990a72e9`. Outils :
+- Maven 3.10.2 de mise, par son dossier `bin` en tête du `PATH` ;
+- `JAVA_HOME=/home/linuxbrew/.linuxbrew/Cellar/openjdk/27.0.1.1/libexec` (relevé par MR-4) ;
+- `CLOSURE_MAVEN_PLUGINS` sur le dépôt tiré le 14/12.
+
+### Nouveau `banc/maven_closure.sh`
+
+Il tourne réseau ouvert, sous `strace -f -e trace=%file,execve`, avec le complément de `java-e2e`.
+
+| Code | Cas | Prédiction |
+|---|---|---|
+| MC1 | `closure fetch` de `maven_e2e`, sortie posée **sous** un dossier dont `.mvn/jvm.config` porte l'agent canari (MV-13) | code 0, 1008 fichiers, 0 refus, empreinte globale de `deps/` = `981321da…` ; agent non déclenché, 0 accès au `.mvn` parent ; `.m2` sondés seulement sous `.tmp-maven/…/home` ; deux lancements de `mvn` (sonde, puis téléchargement) |
+| MC2 | façade : le binaire appelé `hermeto`, `fetch-deps '{"type": "x-maven"}'`, complément `closure-supplement.json` dans les sources | code 0, 1008 fichiers sous `deps/maven` |
+| MC3 | greffon dont un `.jar` est changé (copie) | refus « differs from the pinned list » ; un seul lancement de `mvn` (la sonde) |
+| MC4 | sans complément | refus (les `.pom` dérivés n'ont pas d'empreinte) ; `mvn` jamais lancé |
+| MC5 | une adresse du verrou passée sur `repo1.maven.org` (même chemin) | refus « several repositories » ; un seul lancement de `mvn` (la sonde) |
+| MC6 | `CLOSURE_MAVEN` vers une enveloppe (`<W>/apache-maven-env/bin/mvn`) qui lance le vrai mvn, puis change `aopalliance-1.0.jar` dans le dépôt local | refus « digest mismatch » sur ce fichier ; aucun fichier sous `deps/maven` |
+| MC7 | même enveloppe, qui ajoute un `.jar` inconnu au dépôt local | refus « unexpected file » |
+| MC8 | `CLOSURE_MAVEN` vers la cale de mise | refus « mise shim? » ; `mvn` jamais lancé |
+| MC9 | après chaque cas | aucun `.tmp-maven` restant |
+| MC10 | verrou dont une version devient `${env.HOME}` (adresse changée de même) | refus de l'entrée (« coordinates not in a plain form ») puis du paquet ; `mvn` jamais lancé |
+
+### Bancs adaptés
+
+| Banc | Changement | Prédiction |
+|---|---|---|
+| `rejeu_final.sh` | `PATH` avec Maven, `JAVA_HOME` et `CLOSURE_MAVEN_PLUGINS` exportés ; `maven_closure.sh` branché | — |
+| `diff_fermetures.py` | `maven_e2e` reçoit le complément de `java-e2e` des deux côtés (comme `yarn1-complement.json`) ; côté closure, Maven et Java en tête du `PATH`, et `CLOSURE_MAVEN_PLUGINS` | `maven_e2e` égal à l'oracle (deps, `closure.json`, `bom.json`), 1008 fichiers ; avant, sans complément, les deux côtés refusaient les 372 `.pom` dérivés. Le prix « tout ou rien » rendrait sinon le paquet entier refusé côté closure |
+| `pieces_e_types.sh` | Maven et Java explicites au fetch de Maven | « maven fermeture » 1008 fichiers ; construction et témoin inchangés |
+| `konflux_maven.sh` | `PATH` de `env -i` avec Maven et Java, plus `JAVA_HOME` et `CLOSURE_MAVEN_PLUGINS` | prefetch code 0, construction BUILD SUCCESS, témoin refusé, comme au rejeu 39 |
+
+Les prédictions du rejeu 40 seront écrites après ces bancs.
