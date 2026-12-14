@@ -264,3 +264,68 @@ La phase 1 (sans réseau) se lance après le commit de cet additif. D-M0 est pos
 
 **Avant le tirage** : un additif de prédictions pour la phase 2 (version du greffon, nombre de fichiers tirés, MV-4 refait,
 MV-6 à MV-9 sur le miroir local), relu par le conseiller et commité.
+
+## Additif du 2026-12-14T16:05:51Z : prédictions de la phase 2 (avant le tirage et avant le banc)
+
+### Entrées relevées
+
+- **Miroir** : `~/.cache/supply-chain-argo-l3/fermetures/reel/img/java-e2e/nous/deps/maven` (fermeture du premier banc,
+  1008 fichiers : 373 `.jar`, 635 `.pom`), servi en `file://` et lu sans écriture. Pour MV-7, une copie est faite dans le
+  dossier du banc.
+- **Sommes** : `nous/maven-sommes/checksums.sha256` (1008 lignes, `<sha256>  <chemin relatif>`, forme `summaryFile` de Maven
+  Resolver), complétées par la liste du greffon.
+
+### Tirage unique du greffon (`banc/maven_greffon.sh`, réseau ouvert)
+
+- **Version** : le `<release>` de `org/apache/maven/plugins/maven-dependency-plugin/maven-metadata.xml` sur
+  `repo.maven.apache.org`, lu au tirage et relevé. C'est un choix de session : la dernière version publiée.
+- **Commande** :
+  - `mvn -B -ntp -C <coordonnées complètes>:resolve` sur un projet `pom` sans dépendance ;
+  - `env -i`, `HOME` neuf, `MAVEN_SKIP_RC=1`, `MAVEN_BASEDIR` sur ce projet, dépôt local neuf ;
+  - aucun `settings.xml`, donc le dépôt `central` par défaut ;
+  - `-C` (somme du dépôt stricte).
+- **Le greffon est exécuté ici une fois**, depuis le réseau. C'est le véhicule du banc, pas une forme de service : son code n'a
+  pas encore de somme épinglée.
+- **Sortie** :
+  - la liste `banc/maven-greffon.sha256` (sha256 et chemin de chaque `.jar` et `.pom` du dépôt local, sans
+    `_remote.repositories`, `*.lastUpdated` ni métadonnées) et `banc/maven-greffon.version`, commitées ;
+  - les fichiers sous `~/.cache/supply-chain-argo-l3/remplacant-go/maven-greffon/depot`, gardés.
+
+  C'est de la confiance au premier usage. Les `.asc` ne sont pas vérifiés (N).
+
+| Code | Prédiction |
+|---|---|
+| MT-1 | code 0 ; le dépôt contient `maven-dependency-plugin-<v>.jar` et son `.pom` ; nombre de fichiers : N, relevé |
+| MT-2 | aucun autre greffon tiré (ni clean, ni install, ni site), puisque les coordonnées sont complètes |
+| MT-3 | hôtes joints (strace `connect` et journal) : `repo.maven.apache.org` seul |
+
+### Phase 2 (`banc/maven_binaire2.sh`, sous `unshare -rn`)
+
+Environnement commun :
+- `env -i`, `HOME` neuf, `PATH` réduit à Maven, Java, `/usr/bin` et `/bin` ;
+- `MAVEN_SKIP_RC=1`, `MAVEN_BASEDIR` sur le projet synthétique ;
+- dépôt local neuf, où les fichiers du greffon sont copiés après contrôle de leur sha256 contre la liste ;
+- `settings.xml` du banc avec un seul miroir `mirrorOf *` vers le miroir `file://` ;
+- `-C`, sommes de confiance avec `failIfMissing=true` (1008 lignes, plus la liste du greffon) ;
+- greffon appelé par ses coordonnées complètes.
+
+Projet synthétique (M-B') :
+- un réacteur, c'est-à-dire un `pom.xml` racine et N modules (`pom`), écrit par `banc/maven_synthetique.py` depuis `closure read` ;
+- chaque entrée de registre du verrou devient une dépendance de type `jar` ou `pom` (classifieur tiré du nom), avec l'exclusion
+  `*:*` ;
+- la k-ième version d'une clé groupe:artefact:type:classifieur va dans le module k ;
+- N vaut le plus grand nombre de versions d'une clé : 21 (`junit-bom`) ;
+- un seul lancement de mvn.
+
+| Code | Prédiction |
+|---|---|
+| MV-6 | code 0, un seul lancement, durée N relevée |
+| MV-6b | aucune connexion réseau tentée (strace `connect` vers `AF_INET` ou `AF_INET6` : 0) |
+| MV-6c | dépôt local face aux 636 adresses du verrou : 373 `.jar` sur 373 et 263 `.pom` sur 263, présents à sha256 égal à `nous`. `.pom` en plus : N, relevés et comparés aux 372 du complément. Aucun fichier tiré hors du miroir et du greffon |
+| MV-4r | le projet synthétique est posé **sous** un dossier dont le `.mvn/jvm.config` porte l'agent canari. Avec `MAVEN_BASEDIR` : agent non déclenché, 0 ouverture de ce `.mvn` (strace `openat` et `stat`). Le témoin positif est MV-2t de la phase 1 |
+| MV-7 | copie du miroir où `tomcat-embed-core-11.0.14.jar` est changé : code non 0. Refus par Maven Resolver (somme de confiance ou `-C`, le libellé exact est N). Le jar changé ne reste pas dans le dépôt local à son nom final |
+| MV-8 | journal de chargement des classes (`MAVEN_OPTS=-Xlog:class+load`) : tout jar du dépôt local dont une classe est chargée est dans la liste du greffon. Aucune classe n'est chargée des greffons du verrou pris comme dépendances (`maven-clean-plugin`… hors liste du greffon). Témoin positif : des classes sont chargées de `maven-dependency-plugin-<v>.jar` |
+| MV-9 | M-C : 20 `dependency:get -Dtransitive=false` (premiers `.jar` du verrou), un lancement chacun, même environnement. Code 0 pour les 20 ; durée par lancement relevée et extrapolée à 636 |
+
+Chaque lancement de mvn est fait sous `strace -f` (`execve`, `connect`, `openat`, `stat`). Les programmes lancés attendus sont
+ceux de MV-1 (`mvn`, `uname`, `dirname`, `java`), et rien d'autre.
