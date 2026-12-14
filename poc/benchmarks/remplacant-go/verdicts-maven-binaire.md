@@ -211,3 +211,44 @@ non attendu, `.jar` ou `.pom` en trop) fait refuser le paquet.
     téléchargement) ;
   - **durée** : 51 s contre 18 s ;
   - **nettoyage** : `.tmp-maven` effacé, et le dossier de l'essai aussi après lecture.
+
+## Relecture du code par le conseiller : mesures et correction
+
+Trois points bloquants, mesurés le 2026-12-14 :
+
+1. **`HOME` neuf n'isole pas Java. Mesuré, défaut réel.**
+   - `java -XshowSettings:properties` sous `env -i HOME=<neuf>` donne `user.home = /home/gigi` : Java le tire de la base des
+     comptes.
+   - Pendant un vrai lancement, Maven 3.10.2 sonde `<user.home>/.m2/extensions.xml` et `<user.home>/.m2/toolchains.xml`
+     (strace : `/root/.m2/…` sous `unshare -r`). Sans correction, des extensions de l'utilisateur seraient chargées.
+   - Avec `MAVEN_OPTS=-Duser.home=<HOME neuf>`, seuls `<HOME neuf>/.m2/…` sont sondés.
+   - **Corrigé** : `MavenEnviron` pose ce `MAVEN_OPTS`, la seule option de la JVM. Les tests sont commités avant (`68c81e41`).
+   - **Témoin** : strace d'avant (`/root/.m2` sous `unshare -r`) et d'après (`.tmp-maven/0/home/.m2`). Le `~/.m2` réel du
+     propriétaire n'est pas touché.
+2. **`.tmp-maven` déjà présent : déjà tenu.** `Fetch` refuse une sortie non vide (« output not empty », `fetch.go`:76-78), avant
+   tout lancement. Un `.tmp-maven` fourni par la sortie est donc impossible.
+3. **Filtre de préfixes : non reproduit.** `closure fetch` de `java-maven-lockfile`, réseau ouvert vers `repo.maven.apache.org`
+   par le miroir `closure` : code 0, 1068 fichiers, aucun `.meta/` dans le dépôt local. Au tirage, sans miroir, il était
+   demandé. Le filtre est quand même coupé (`-Daether.remoteRepositoryFilter.prefixes=false`, choix de session), pour éviter
+   une demande hors verrou.
+
+**Même passe** :
+- `LATEST`, `RELEASE` et les versions `-SNAPSHOT` sont refusées avant mvn (Maven les résout par métadonnées).
+- `f.shared` (chemins partagés, C13) est jugé avant mvn, et non plus après.
+- Tests ajoutés : deux bases et SHA-1 seul refusés sans lancer mvn. Les tests generic et Gradle existants passent inchangés à
+  travers `Fetch`.
+
+**Essai après correction** (binaire `5c2a409f`, réseau ouvert) :
+
+| Verrou | Code | Durée | Fichiers | Refus | `.m2` sondés |
+|---|---|---|---|---|---|
+| `maven_e2e` | 0 | 33 s | 1008 | 0 | `.tmp-maven/0/home/.m2/…` |
+| `java-maven-lockfile` | 0 | 45 s | 1068 | 0 | `.tmp-maven/0/home/.m2/…` |
+
+Pour `maven_e2e`, l'empreinte globale des sha256 de `deps/` (`981321da…`) est égale à celle de la fermeture `nous` du premier
+banc.
+
+**Prix à nommer à la validation** :
+- `FindMaven` refuse un Maven hors d'un dossier `apache-maven-*` (un Maven de paquet système, Q7) ;
+- seul Java 27 est mesuré, et rien ne le contrôle ;
+- deux paquets Maven qui partagent une adresse : `done` l'emporte sur `failed` (N).

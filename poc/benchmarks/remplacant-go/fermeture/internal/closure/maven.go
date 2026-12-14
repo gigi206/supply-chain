@@ -81,6 +81,9 @@ func MavenFileOf(e common.Entry) (MavenFile, error) {
 	bad := func() (MavenFile, error) {
 		return MavenFile{}, common.Refuse("maven: %s: coordinates not in a plain form, or other than the address %s", common.Purl(e), common.ReprStr(u))
 	}
+	if v == "LATEST" || v == "RELEASE" || strings.HasSuffix(v, "-SNAPSHOT") {
+		return MavenFile{}, common.Refuse("maven: %s: version %s resolved by Maven from metadata, not admitted", common.Purl(e), common.ReprStr(v))
+	}
 	gp := strings.Split(g, ".")
 	for _, s := range append(gp, a, v) {
 		if !mavenSegment(s) {
@@ -254,9 +257,12 @@ func MavenSettings(base string) ([]byte, error) {
 		base + "</url></mirror></mirrors></settings>\n"), nil
 }
 
-// MavenEnviron is the whole environment of mvn (design, section 4): nothing of the caller's but JAVA_HOME when it is set.
+// MavenEnviron is the whole environment of mvn (design, section 4): nothing of the caller's but JAVA_HOME when it is set. Java
+// takes user.home from the accounts base, not from HOME, and Maven reads <user.home>/.m2/extensions.xml and toolchains.xml
+// (measured on 14/12/2026): user.home is set to the new HOME by MAVEN_OPTS, the only JVM option.
 func MavenEnviron(mvnDir, javaDir, javaHome, home, basedir string) []string {
-	r := []string{"PATH=" + mvnDir + ":" + javaDir + ":/usr/bin:/bin", "HOME=" + home, "MAVEN_SKIP_RC=1", "MAVEN_BASEDIR=" + basedir}
+	r := []string{"PATH=" + mvnDir + ":" + javaDir + ":/usr/bin:/bin", "HOME=" + home, "MAVEN_SKIP_RC=1", "MAVEN_BASEDIR=" + basedir,
+		"MAVEN_OPTS=-Duser.home=" + home}
 	if javaHome != "" {
 		r = append(r, "JAVA_HOME="+javaHome)
 	}
@@ -271,6 +277,7 @@ func MavenArgs(settings, depot, tail, sums string) []string {
 		"-Daether.artifactResolver.postProcessor.trustedChecksums.failIfMissing=true",
 		"-Daether.trustedChecksumsSource.summaryFile=true", "-Daether.trustedChecksumsSource.summaryFile.basedir=" + sums,
 		"-Daether.trustedChecksumsSource.summaryFile.originAware=false",
+		"-Daether.remoteRepositoryFilter.prefixes=false", // no .meta/prefixes request, a file outside the lockfile (pull of 14/12/2026)
 		"org.apache.maven.plugins:maven-dependency-plugin:" + MavenPluginVersion + ":resolve"}
 }
 
@@ -535,12 +542,7 @@ func (f *Closure) mavenDownloads(src string, packages []lockfiles.Package, byURL
 		var placed []common.Entry
 		for _, e := range mine {
 			mf, _ := MavenFileOf(e)
-			rel := mavenRel(e)
-			if r, shared := f.shared[rel]; shared {
-				why = r
-				break
-			}
-			s, err := f.writeEntry(e, rel, files[mf.Rel].b, common.Val(e.URL), files[mf.Rel].proof)
+			s, err := f.writeEntry(e, mavenRel(e), files[mf.Rel].b, common.Val(e.URL), files[mf.Rel].proof)
 			if err != nil {
 				why = err.Error()
 				break
@@ -577,6 +579,9 @@ func (f *Closure) runMaven(src string, pk lockfiles.Package, tmp, mvn, javaDir, 
 		mf, err := MavenFileOf(e)
 		if err != nil {
 			return nil, err
+		}
+		if r, shared := f.shared[mavenRel(e)]; shared {
+			return nil, common.Refuse("%s", r) // path shared with another entry of the request (chapter C13), refused before mvn
 		}
 		if base == "" {
 			base = mf.Base
