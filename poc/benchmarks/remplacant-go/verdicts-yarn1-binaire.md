@@ -504,3 +504,10 @@ Journal : [resultats/mandataires-temoins-39b.txt](resultats/mandataires-temoins-
 **Ce que le passage établit** : le témoin MT-403 bundler montre de nouveau où tombe le 403 (journal du mandataire) et que
 tous les refus de l'invocation viennent de lui (79 refus, 79 « Forbidden 403 », 4 + 79 = 83 gems). Le rejeu 39 reste la preuve
 du reste ; ce banc ne change que la mesure, pas l'outil.
+
+## Validation du chapitre
+
+« Je valide (Reco.) » (relevé `date -u` juste après la réponse : 2026-12-14T12:43:12Z), sur la question qui nommait le recul
+possible des redirections (non mesuré hors de la liste relue), les prix, Q7, les choix de session (dont le complément de
+`diff_fermetures` et la mesure corrigée de MT-403 bundler) et les écarts de prédiction et de procédure. Chapitre yarn 1 **clos**.
+Rien n'est poussé.

@@ -475,7 +475,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   `CLOSURE_RUBY`, sinon le `PATH` ; invocations en série ; adresse `downloads/` gardée dans `closure.json` ; porteurs pip des
   témoins du client (`pip-porteur` pour X5, `pip-porteur-15` pour MT-403).
 
-## yarn 1 par le vrai yarn (2026-12-11, à valider)
+## yarn 1 par le vrai yarn (2026-12-11, validé : « Je valide », relevé juste après la réponse : 2026-12-14T12:43:12Z)
 
 - **Décisions** : « yarn 1 (Reco.) » (chapitre ouvert, 2026-12-11T16:04:15Z) ; « corepack (Reco.) » (forme d'installation,
   17:09:48Z) ; « closure clone (Reco.) », « Refuser l'ancêtre (Reco.) » et « Forme actuelle (Reco.) » (18:12:01Z). Détail :
@@ -529,7 +529,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   en échec ; même paquet `Flat` et `Yarn1` à la même adresse (N) ; dépendance git à `prepare` reclonée par yarn à la
   construction (N) ; yarn 2+ face à un `package.json` parent (N) ; boucle de `yarn_hotes.py` ; aucun mandataire pour yarn 1,
   comme Hermeto ; `SSL_CERT_FILE` (racines seules ou ajout, non mesuré pour yarn 1).
-- **Choix de session, à valider avec le chapitre** : yarn 1.22.22 exactement, par `corepack yarn@1.22.22` explicite ; les
+- **Choix de session, validés avec le chapitre** : yarn 1.22.22 exactement, par `corepack yarn@1.22.22` explicite ; les
   quatre `COREPACK_*` forcés ; `YARN_CACHE_FOLDER` en plus de `--cache-folder` ; `YARN_IGNORE_SCRIPTS` en plus du drapeau ; un
   seul lancement ; `COREPACK_HOME` de l'appelant ou son défaut ; `PATH` sans git ; complément relu de l'URL camelcase donné
   aux deux côtés de `diff_fermetures` (`banc/yarn1-complement.json`) ; mesure de MT-403 bundler corrigée (`4016b231`).

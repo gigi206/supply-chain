@@ -707,4 +707,5 @@ mesurée) ; tout ou rien par paquet ; node,
 corepack et réseau exigés, `--cache` non lu ; sortie sous un monorepo à `workspaces` refusée ; dépendance git à `prepare`
 réduite au dépôt brut ; l'image de prefetch doit porter un node qui fournit corepack (Node 24 au plus, sinon corepack
 désigné par `CLOSURE_COREPACK`) et yarn 1.22.22 (Q7, ouverte). Correction jointe : le refus d'une invocation de `gem` nomme
-ses gems. Chapitre à valider par le propriétaire. Statut inchangé : **Proposé**.
+ses gems. Chapitre validé par le propriétaire (« Je valide (Reco.) », relevé juste après la réponse :
+2026-12-14T12:43:12Z), prix, recul possible et choix de session compris. Statut inchangé : **Proposé**.
