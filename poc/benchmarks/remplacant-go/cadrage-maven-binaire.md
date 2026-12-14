@@ -403,3 +403,24 @@ Mêmes environnement et sommes que la phase 2, sauf ce qui est dit.
 
 **Accord** : MV-12 reste dans « Mesurer » (décision du 2026-12-14T16:00:44Z). Il joint le même hôte et tire les mêmes fichiers
 que `pieces_e_types.sh` à chaque rejeu. Il n'installe rien.
+
+## Décision D-M1 (relevé `date -u` juste après la réponse : 2026-12-14T16:18:53Z)
+
+- **Réponse** : « M-B' vrai mvn (Reco.) ». Les fichiers Maven seront téléchargés par le vrai mvn 3.10.2 avec
+  `maven-dependency-plugin` 3.11.0 épinglé. Le projet synthétique est écrit par closure depuis le verrou (exclusion `*:*`), avec
+  l'environnement mesuré : `MAVEN_SKIP_RC`, `MAVEN_BASEDIR`, `HOME` neuf, greffon en tail, sommes de confiance
+  `failIfMissing`. closure recontrôle ensuite.
+- **Écarté** : M-C (mêmes propriétés, ~29 min contre 7,7 s) et M-A (règle du cadrage, MV-2 et MV-3).
+- **Prix acceptés avec la décision** :
+  - JDK, Maven et les 219 fichiers du greffon dans l'image (Q7), en confiance au premier usage, `.asc` non vérifiés ;
+  - changement d'outil, bancs Maven adaptés et rejeu complet ;
+  - fichier refusé laissé dans le dépôt local (closure doit l'effacer) ;
+  - 23 `statx` du `.mvn` parent (remède N) ;
+  - ni mandataire ni identifiants mesurés.
+- **Choix de session (à valider avec le chapitre)** :
+  - D-M2 : complément relu gardé pour les `.pom` hors verrou ;
+  - D-M3 : forme actuelle `deps/maven` gardée, probable, à confirmer à la conception.
+- **Suite** :
+  - conception à sec : greffon livré à closure, forme de sortie, `env`, façade, effacement après refus, sommes dédoublonnées ;
+  - question d'installation du greffon (forme `outils:`) si la conception en demande une ;
+  - puis tests commités avant le code, code, bancs, prédictions du rejeu et rejeu complet.
