@@ -229,6 +229,11 @@ Pas de Chains (aucun TaskRun), pas d'horodatage, pas d'affinity assistant (pods 
 
 **Non couverts** : signature, écriture dans Zot, TaskRun, PipelineRun, changement de politique ou de configuration du cluster, action sur une VM (ssh compris), installation, `taches.yml`.
 
+## Accords
+
+- **Sonde H** : question posée le 2026-12-14 à 16:16:04Z, réponse à 16:18:58Z (journal de la session) : « **Sonder HTTP (Reco.)** », verbatim. Reprises non comprises. Script [`u24-t.sh`](../u24-t.sh), étape `sonde`, écrit après l'accord, commité, puis relu avant le lancement.
+- **Choix de session** (même question, même heure) : « **Garder ces choix (Reco.)** », verbatim : `/usr/local/bin/node`, variante de `preparer-builder` pour Go et Node, prefetch unique de 205 chemins, `Packages.xz` seul éprouvé en T-0, PVC du banc à 3 Gi. Ce choix ne vaut que la préparation à sec : les copies s'écrivent après l'accord de l'envoi 1.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**

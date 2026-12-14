@@ -251,3 +251,4 @@
 16 Ubuntu 24.04 : question sbuild 0.85.7, à sec	2026-12-14T15:37:14Z	deux .deb (libsbuild-perl, sbuild) depuis snapshot.ubuntu.com, lecture de ./dev avant T ; prédictions S1-S4 ; question à poser
 16 Ubuntu 24.04 : sbuild 0.85.7 lu	2026-12-14T15:41:03Z	« Télécharger (Reco.) » (question 15:37:21Z, réponse 15:40:09Z) ; 2 .deb conformes (snapshot.ubuntu.com seul) ; /dev recréé par sbuild à chaque commande, levier compatible à la lecture ; suite : T
 16 Ubuntu 24.04 : prédictions de T	2026-12-14T16:11:32Z	à sec après « continue » (16:01:52Z) ; trois tâches (prefetch-deb, preparer-builder Go et Node, construire-builder), un seul arbre (205 chemins), HTTP (image sans certificats), témoin 835c2f4a ; question : sonde HTTP
+16 Ubuntu 24.04 : sonde H, accord	2026-12-14T16:20:03Z	« Sonder HTTP (Reco.) » et « Garder ces choix (Reco.) » (question 16:16:04Z, réponse 16:18:58Z) ; étape sonde de u24-t.sh écrite, à relire avant lancement
