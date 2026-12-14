@@ -360,3 +360,46 @@ Cet additif remplace, là où il les contredit, les deux additifs précédents.
   JDK et hors de la liste du greffon : compte prédit à **0**.
 - **Limite, écrite d'avance** : `file://` ne mesure rien du HTTP (hôtes joints, redirections, identifiants, autorité TLS). Tout
   cela reste N avant D-M1.
+
+## Additif du 2026-12-14T16:16:08Z : relecture du conseiller après la phase 2, prédictions de la passe 3 (avant le banc)
+
+### Correction des verdicts de la phase 2 (relevé sans mvn)
+
+« mvn tire exactement les 636 fichiers » n'est pas établi. La liste du greffon (219) et la fermeture `nous` (1008) ont
+**84 chemins communs**, tous à sha256 égal :
+- 65 sont dans le verrou, dont 12 `.jar` ;
+- 19 sont dans le complément.
+
+Ils étaient déjà posés avec le greffon dans le dépôt local : mvn ne les a pas tirés du miroir (1008 + 219 − 84 = 1143 sommes
+chargées). MV-6c dit donc ce que **contient** le dépôt local, pas ce que mvn a téléchargé.
+
+### Relevés pour la passe 3 (sans mvn)
+
+- **`maven.repo.local.tail`** et `maven.repo.local.tail.ignoreAvailability` existent dans `maven-core-3.10.2.jar` (grep des
+  chaînes). Leur sens exact est lu dans la documentation de Maven 3.9 : un second dépôt local, en lecture, consulté après le
+  premier (N au banc).
+- **Second verrou `java-maven-lockfile`** (`reel/img/java-maven-lockfile`) :
+  - maven-lockfile `lockFileVersion` 1 ;
+  - 22 dépendances, 17 greffons, 0 extension, 0 BOM ;
+  - 3215 nœuds, tous sur `repo.maven.apache.org`, `.pom` et `.jar` seulement ;
+  - `nous` : 1068 sommes ; complément présent.
+
+  Son `.mvn/extensions.xml` charge `io.github.chains-project:maven-lockfile:5.19.0` comme extension de cœur, et cette
+  extension n'est **pas** dans le verrou (`mavenExtensions` vide). Sous M-B', le projet n'est jamais lancé et l'extension
+  n'est pas demandée.
+- Le `.pom` de `tomcat-embed-core-11.0.14` est dans le complément de `java-e2e`.
+
+### Prédictions de la passe 3 (`banc/maven_binaire3.sh`)
+
+Mêmes environnement et sommes que la phase 2, sauf ce qui est dit.
+
+| Code | Mesure | Prédiction |
+|---|---|---|
+| MV-6r | `maven_e2e` sous `unshare -rn`. Le greffon est posé dans un dépôt **tail** (`-Dmaven.repo.local.tail`), le dépôt local part vide | code 0. Le dépôt local reçoit les fichiers tirés du miroir. Les 84 chemins communs sont servis par le tail sans être tirés : 924 `.jar`/`.pom` dans le dépôt local (1008 − 84), nombre exact N. Le dépôt local et le tail ensemble couvrent 636 sur 636 du verrou et 372 sur 372 du complément, à l'empreinte de leur liste |
+| MV-10 | MV-6r, avec une ligne retirée des sommes (`aopalliance-1.0.jar`) : témoin de `failIfMissing` | code 1, refus qui nomme `aopalliance` (libellé N) |
+| MV-7b | MV-6r, sur une copie du miroir où le `.pom` de `tomcat-embed-core-11.0.14` (complément) est remplacé | code 1, « Checksum validation failed » sur ce `.pom` |
+| MV-11 | `java-maven-lockfile` en M-B' sous `unshare -rn`, miroir `file://` de son `nous`, sommes de son `nous` et du greffon, greffon en tail | code 0 ; toutes les entrées de registre de son verrou présentes à l'empreinte du verrou ; `.pom` en plus tous dans son complément ; nombres N |
+| MV-12 | `maven_e2e` en M-B', **réseau ouvert**, miroir `https://maven-central.storage-download.googleapis.com/maven2` (l'hôte de `resolved`), greffon en tail, dépôt local vide, sommes de confiance, sans `-ntp` | code 0 ; seul cet hôte est joint (`connect` vers les adresses de `getent`, plus le résolveur local) ; toutes les adresses « Downloaded from » sont des adresses `resolved` du verrou ou du complément, et chaque adresse du verrou est tirée ou servie par le tail ; redirections, demandes `.sha1` et `.md5` réelles et durée : N, relevées |
+
+**Accord** : MV-12 reste dans « Mesurer » (décision du 2026-12-14T16:00:44Z). Il joint le même hôte et tire les mêmes fichiers
+que `pieces_e_types.sh` à chaque rejeu. Il n'installe rien.
