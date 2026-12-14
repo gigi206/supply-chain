@@ -329,3 +329,34 @@ Projet synthétique (M-B') :
 
 Chaque lancement de mvn est fait sous `strace -f` (`execve`, `connect`, `openat`, `stat`). Les programmes lancés attendus sont
 ceux de MV-1 (`mvn`, `uname`, `dirname`, `java`), et rien d'autre.
+
+## Additif : relecture du conseiller des prédictions de la phase 2 (avant les scripts)
+
+Cet additif remplace, là où il les contredit, les deux additifs précédents.
+
+- **Traces** : chaque lancement de mvn est fait sous `strace -f -e trace=%file,execve,connect`. Java et la glibc passent par
+  `statx` et `newfstatat`, que `stat` seul ne trace pas : c'est le défaut du témoin de MV-4.
+- **`-C` réservé au tirage sur Central.** Le miroir `nous/deps/maven` n'a que des `.jar` et des `.pom`, et aucun `.sha1`. La
+  sortie saine du premier banc (`java-e2e/sortie-sommes-de-confiance-saine.txt`, Maven 3.9.16, politique par défaut) montre
+  « Loaded 1008 trusted checksums » et aucun « Could not validate integrity ». Ce que ferait `-C` sur ce miroir reste N : la
+  phase 2 tourne donc **sans `-C`**, et le contrôle porte sur les sommes de confiance en SHA-256.
+- **Greffon dans le dépôt local** : seuls ses `.jar` et ses `.pom` sont copiés, sans `_remote.repositories` (une marque
+  `central` pourrait le rendre indisponible sous un miroir d'un autre identifiant).
+- **MT-4 (nouvelle)** : la commande du tirage, rejouée sous `unshare -rn` sur un dépôt local fait de la seule liste du greffon,
+  rend le code 0. Sans MT-4, un échec de MV-6 ne dirait pas s'il vient du greffon ou du projet synthétique.
+- **MV-6c corrigée (non circulaire)** : chaque fichier du dépôt local est comparé aux **empreintes du verrou** (`closure read`)
+  et du **complément** (`java-e2e/complement.json`), et non à `nous`. Prédiction : 373 `.jar` et 263 `.pom` à l'empreinte du
+  verrou ; les `.pom` en plus sont tous dans le complément, à son empreinte (nombre N) ; aucun fichier hors de ces deux listes
+  et de celle du greffon.
+- **Demandes en échec sur le miroir (nouvelle mesure, N)** : chemins ouverts sous le miroir et absents (ENOENT dans strace),
+  comme les `.sha1`, `maven-metadata.xml` ou les relocations. C'est la seule mesure hors réseau de ce qu'un vrai dépôt recevrait
+  au-delà du verrou.
+- **MV-7** :
+  - copie du miroir par `cp -r` (sans liens durs), où le jar est **remplacé** (effacé, puis réécrit) ;
+  - le refus est prédit ; « jar changé absent du dépôt local à son nom final » devient **N** (un contrôle par post-traitement
+    passe après l'écriture) ;
+  - après le banc, `sha256sum -c` de `maven-sommes/checksums.sha256` sur `nous` doit rendre 1008 OK.
+- **MV-8** : journal dans un fichier (`-Xlog:class+load:file=…`). Les classes venues de jars hors de `lib/` de Maven, hors du
+  JDK et hors de la liste du greffon : compte prédit à **0**.
+- **Limite, écrite d'avance** : `file://` ne mesure rien du HTTP (hôtes joints, redirections, identifiants, autorité TLS). Tout
+  cela reste N avant D-M1.
