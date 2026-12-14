@@ -78,6 +78,9 @@ func TestMavenFileOf(t *testing.T) {
 	bad["dollar in the base"] = mavenEntry("https://repo.example/$x/maven2/org/x/a/1.0/a-1.0.jar", h)
 	bad["other extension"] = mavenEntry("https://repo.example/maven2/org/x/a/1.0/a-1.0.zip", h)
 	bad["dot-dot"] = mavenEntry("https://repo.example/maven2/org/../a/1.0/a-1.0.jar", h)
+	bad["LATEST"] = mavenEntry("https://repo.example/maven2/org/x/a/LATEST/a-LATEST.jar", h)
+	bad["RELEASE"] = mavenEntry("https://repo.example/maven2/org/x/a/RELEASE/a-RELEASE.jar", h)
+	bad["SNAPSHOT"] = mavenEntry("https://repo.example/maven2/org/x/a/1.0-SNAPSHOT/a-1.0-SNAPSHOT.jar", h)
 	for n, e := range bad {
 		if _, err := MavenFileOf(e); err == nil {
 			t.Errorf("%s: admitted", n)
@@ -205,7 +208,8 @@ func TestMavenEnviron(t *testing.T) {
 	t.Setenv("MAVEN_ARGS", "-s x")
 	t.Setenv("HTTPS_PROXY", "http://127.0.0.1:9")
 	got := strings.Join(MavenEnviron("/m/bin", "/j/bin", "", "/h", "/p"), " ")
-	if got != "PATH=/m/bin:/j/bin:/usr/bin:/bin HOME=/h MAVEN_SKIP_RC=1 MAVEN_BASEDIR=/p" {
+	// user.home from the JVM option: Java takes it from the accounts base, not from HOME, and Maven reads <user.home>/.m2/extensions.xml
+	if got != "PATH=/m/bin:/j/bin:/usr/bin:/bin HOME=/h MAVEN_SKIP_RC=1 MAVEN_BASEDIR=/p MAVEN_OPTS=-Duser.home=/h" {
 		t.Errorf("environ %s", got)
 	}
 	got = strings.Join(MavenEnviron("/m/bin", "/j/bin", "/j", "/h", "/p"), " ")
@@ -222,6 +226,7 @@ func TestMavenArgs(t *testing.T) {
 		" -Daether.artifactResolver.postProcessor.trustedChecksums.failIfMissing=true" +
 		" -Daether.trustedChecksumsSource.summaryFile=true -Daether.trustedChecksumsSource.summaryFile.basedir=/sums" +
 		" -Daether.trustedChecksumsSource.summaryFile.originAware=false" +
+		" -Daether.remoteRepositoryFilter.prefixes=false" +
 		" org.apache.maven.plugins:maven-dependency-plugin:" + MavenPluginVersion + ":resolve"
 	if got != want {
 		t.Errorf("args\n%s\nwant\n%s", got, want)
@@ -399,4 +404,20 @@ func TestFetchMaven(t *testing.T) {
 	if called || len(r.F.Refusal) == 0 {
 		t.Errorf("derived .pom without supplement: mvn called %v, refusals %+v", called, r.F.Refusal)
 	}
+	// a second repository base in the same lockfile.json, then a SHA-1 alone: refused before mvn
+	lock, _ := os.ReadFile(filepath.Join(src, "lockfile.json"))
+	ou := "https://repo1.maven.org/maven2/g/b/2/b-2.jar"
+	two := strings.Replace(string(lock), `"children": []}]`, `"children": []}, {"groupId": "g", "artifactId": "b", "version": "2",
+   "checksumAlgorithm": "SHA-256", "checksum": "`+sum256([]byte("b"))+`", "resolved": "`+ou+`", "scope": "compile", "children": []}]`, 1)
+	os.WriteFile(filepath.Join(src, "lockfile.json"), []byte(two), 0o644)
+	sup2 := map[string]common.Digests{pu: sup[pu], "https://repo1.maven.org/maven2/g/b/2/b-2.pom": {{Alg: "sha256", Hex: sum256([]byte("bp"))}}}
+	if r, _, called = run(sup2, good); called || len(r.F.Refusal) == 0 || !strings.Contains(r.F.Refusal[0].Reason+r.F.Refusal[len(r.F.Refusal)-1].Reason, "several repositories") {
+		t.Errorf("two bases: mvn called %v, refusals %+v", called, r.F.Refusal)
+	}
+	sha1 := strings.Replace(string(lock), `"checksumAlgorithm": "SHA-256", "checksum": "`+sum256(jar)+`"`, `"checksumAlgorithm": "SHA-1", "checksum": "`+strings.Repeat("a", 40)+`"`, 1)
+	os.WriteFile(filepath.Join(src, "lockfile.json"), []byte(sha1), 0o644)
+	if r, _, called = run(sup, good); called || len(r.F.Refusal) == 0 {
+		t.Errorf("SHA-1 alone: mvn called %v, refusals %+v", called, r.F.Refusal)
+	}
+	os.WriteFile(filepath.Join(src, "lockfile.json"), lock, 0o644)
 }
