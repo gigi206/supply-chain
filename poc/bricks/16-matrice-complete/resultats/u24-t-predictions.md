@@ -243,6 +243,8 @@ Journal : [`u24-t-sonde.log`](u24-t-sonde.log). Script relu sur `cd2f4976`, lanc
 - **Lecture écrite d'avance appliquée** : HTTP n'est pas servi. `prefetch-deb` sous A est **à redessiner avant toute copie** ; c'est une décision du propriétaire, posée en question. Rien d'autre n'est lancé : ni T-0, ni copie.
 - Le corps (vide) est gardé dans `16/u24-t/sonde.iR6kqJ/`, hors de git.
 
+**Additif après la sonde** (les prédictions ci-dessus ne sont pas réécrites) : sont **caduques en l'état** la section « HTTP pour le téléchargement, HTTPS dans `sources.list` » (sa partie téléchargement), T-8 (sortie en HTTP), et dans la portée de l'envoi 1 la sortie du pod `prefetch` en port 80. Elles seront reprises en additif selon la voie choisie ([question](u24-t-voie-question.md)). Restent valables : le `sources.list` final en `https`, T-0 et toutes les prédictions de la construction (T-10 à T-20). Selon la voie, T-6 (témoin DNS) et le nombre de tâches peuvent changer.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
