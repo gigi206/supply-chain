@@ -1,0 +1,153 @@
+# u24-be1b.sh, 2026-12-14T15:33:54Z, 88841f58, script 3e09d37efa5ae09e, outils c67bc11dbe376443
+  place libre de /home au début : 225102639104 octets
+## E1 entrées (cache de BE1 relu, non écrit)
+OK   E1 noble : InRelease du miroir de BE1 égal au relevé : cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+OK   E1 noble-security : InRelease du miroir de BE1 égal au relevé : b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+OK   E1 .deb du miroir de BE1 revérifiés (sha256 de la liste) : 132
+OK   E1 sha256 de a1 de BE1 (référence de V7) : bf53d4f0777bf449be3e9d5e85c9bc5b0f88ee4ec3140d9bdcad26407325c4de
+OK   E1 sha256 de la couche de l'image : 245c91b0e5fdf53496508e0512203aedfb2d8e88a84e17c78745832cfec9fa71
+trousseau copié : ubuntu-keyring-2012-cdimage.gpg ubuntu-keyring-2018-archive.gpg 
+OK   E1 empreintes hors de I6 : 0
+OK   E1 signataire des InRelease présent : 1
+OK   E1 .deb de l'amorce revérifiés : 21
+## côté 1.4.3 : a1
+racine de l'image extraite : racine-image.Z2Faqy, 3443 entrées, mode 755
+OK   V1 a1 : code de l'installation de l'amorce : 0
+  | interfaces de l espace : lo
+  | mmdebstrap 1.4.3
+  | tar (GNU tar) 1.35
+  | apt 2.8.4ubuntu0.1
+  | dpkg 1.22.6ubuntu6.6
+  | tar 1.35+dfsg-3ubuntu0.4
+  | _apt : 42
+  | code de la commande : 0
+OK   E2 a1 : outils égaux à ceux de BE1 (version-a1.out) : oui
+OK   V1 a1 : mmdebstrap : mmdebstrap 1.4.3
+OK   A1 a1 : interfaces de l'espace : lo
+OK   A1 a1 : lignes Get, Hit, Ign ou Err en http(s) : 0
+OK   V2 a1 : ligne « skipping output/dev as requested » : 1
+  avertissements « unsandboxed » : 0
+  |       1 I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'miroir' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /tmp/mmdebstrap.U31DvEbEpA
+  |       1 I: skipping output/dev as requested
+  |       1 bind-mounting /miroir/ into the chroot
+  |       1 unmounting the following mountpoints:
+  a1.tar : 386048000 octets, sha256 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+OK   V1 a1 : code de mmdebstrap : 0
+## côté 1.4.3 : a2
+racine de l'image extraite : racine-image.Cp92w6, 3443 entrées, mode 755
+OK   V1 a2 : code de l'installation de l'amorce : 0
+  | interfaces de l espace : lo
+  | mmdebstrap 1.4.3
+  | tar (GNU tar) 1.35
+  | apt 2.8.4ubuntu0.1
+  | dpkg 1.22.6ubuntu6.6
+  | tar 1.35+dfsg-3ubuntu0.4
+  | _apt : 42
+  | code de la commande : 0
+OK   E2 a2 : outils égaux à ceux de BE1 (version-a1.out) : oui
+OK   V1 a2 : mmdebstrap : mmdebstrap 1.4.3
+OK   A1 a2 : interfaces de l'espace : lo
+OK   A1 a2 : lignes Get, Hit, Ign ou Err en http(s) : 0
+OK   V2 a2 : ligne « skipping output/dev as requested » : 1
+  avertissements « unsandboxed » : 0
+  |       1 I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'miroir' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /tmp/mmdebstrap.L6BsfuuNP6
+  |       1 I: skipping output/dev as requested
+  |       1 bind-mounting /miroir/ into the chroot
+  |       1 unmounting the following mountpoints:
+  a2.tar : 386048000 octets, sha256 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+OK   V1 a2 : code de mmdebstrap : 0
+## côté 1.5.7 : b (--keyring en plus, comme en BE1)
+copie de 06/lintian/chroot : racine-157.AmCbFT, 22128 entrées, mode 755
+OK   E0 mmdebstrap de la copie : md5 égal à mmdebstrap.md5sums : b702f80beb6005a3f2b88a43e4080dce
+  trousseau dans la racine 1.5.7 : 2 fichier(s)
+  | interfaces de l espace : lo
+  | mmdebstrap 1.5.7
+  | tar (GNU tar) 1.35
+  | apt 3.0.3
+  | dpkg 1.22.22
+  | sqv 1.3.0-3+b2
+  | tar 1.35+dfsg-3.1
+  | _apt : 42
+  | code de la commande : 0
+OK   E2 b : outils égaux à ceux de BE1 (version-b.out) : oui
+OK   V1 b : mmdebstrap : mmdebstrap 1.5.7
+OK   A1 b : interfaces de l'espace : lo
+OK   A1 b : lignes Get, Hit, Ign ou Err en http(s) : 0
+OK   V2 b : ligne « skipping output/dev as requested » : 1
+  avertissements « unsandboxed » : 0
+  |       1 I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'miroir' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /tmp/mmdebstrap.AqZuyCXy4L
+  |       1 I: skipping output/dev as requested
+  |       1 W: mount --make-rprivate / failed: 8192
+  |       1 bind-mounting /miroir/ into the chroot
+  |       1 unmounting the following mountpoints:
+  b.tar : 386048000 octets, sha256 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+OK   V1 b : code de mmdebstrap : 0
+## V2 et V3 : en-têtes écrits à la main, ./dev
+  a1 | magique du premier bloc : b'ustar\x0000'
+  a1 | première entrée : .
+  a1 | entrées ./dev : 1
+  a1 | ./dev : type dossier ; mode 0o755 ; uid 0 ; gid 0 ; mtime 1796860800
+  a1 | entrées sous ./dev/ : 0
+OK   V2 a1 : première entrée (« . » pour ./ ; « ./dev » en BE1) : .
+OK   V3 a1 : entrée ./dev en dossier : 1
+OK   V3 a1 : entrées sous ./dev/ : 0
+  a2 | magique du premier bloc : b'ustar\x0000'
+  a2 | première entrée : .
+  a2 | entrées ./dev : 1
+  a2 | ./dev : type dossier ; mode 0o755 ; uid 0 ; gid 0 ; mtime 1796860800
+  a2 | entrées sous ./dev/ : 0
+OK   V2 a2 : première entrée (« . » pour ./ ; « ./dev » en BE1) : .
+OK   V3 a2 : entrée ./dev en dossier : 1
+OK   V3 a2 : entrées sous ./dev/ : 0
+  b | magique du premier bloc : b'ustar\x0000'
+  b | première entrée : .
+  b | entrées ./dev : 1
+  b | ./dev : type dossier ; mode 0o755 ; uid 0 ; gid 0 ; mtime 1796860800
+  b | entrées sous ./dev/ : 0
+OK   V2 b : première entrée (« . » pour ./ ; « ./dev » en BE1) : .
+OK   V3 b : entrée ./dev en dossier : 1
+OK   V3 b : entrées sous ./dev/ : 0
+## V6 status de dpkg et /usr
+OK   V6 a1 : status = chroot-noble.txt (différence symétrique) : 0
+  a1 : bin=lien:usr/bin sbin=lien:usr/sbin lib=lien:usr/lib lib64=lien:usr/lib64
+OK   V6 a2 : status = chroot-noble.txt (différence symétrique) : 0
+  a2 : bin=lien:usr/bin sbin=lien:usr/sbin lib=lien:usr/lib lib64=lien:usr/lib64
+OK   V6 b : status = chroot-noble.txt (différence symétrique) : 0
+  b : bin=lien:usr/bin sbin=lien:usr/sbin lib=lien:usr/lib lib64=lien:usr/lib64
+OK   V6 même état de /usr (a1, a2, b) : 0
+## V4 témoin et V5 levier
+  a1.tar : 386048000 octets, sha256 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+  a2.tar : 386048000 octets, sha256 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+  b.tar : 386048000 octets, sha256 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+OK   V4 sha256 a1 = sha256 a2 : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+OK   V5 sha256 a1 = sha256 b (levier) : égaux
+## V7 diff par entrée : a1 de BE1 (a) contre a1 de BE1b (b)
+  entrées (a) : 10318 ; (b) : 10304
+  seulement dans a : 14 ; seulement dans b : 0 ; différentes : 0
+    famille dev : 14
+    seulement a : ./dev/console
+    seulement a : ./dev/fd
+    seulement a : ./dev/full
+    seulement a : ./dev/null
+    seulement a : ./dev/ptmx
+    seulement a : ./dev/pts
+    seulement a : ./dev/random
+    seulement a : ./dev/shm
+    seulement a : ./dev/stderr
+    seulement a : ./dev/stdin
+    seulement a : ./dev/stdout
+    seulement a : ./dev/tty
+    seulement a : ./dev/urandom
+    seulement a : ./dev/zero
+OK   V7 entrées seulement dans a, seulement dans b ou différentes, hors de ./dev : 0
+OK   V7 liste non tronquée : 0
+bilan : banc complet (V1 à V7 atteints)
+## V8 racines de l'étape : effacement
+OK   V8 racines de l'étape effacées : 0
+## traces (V8)
+OK   V8 fichiers écrits sous 16/, hors de 16/u24-be1b et du journal brut : 0
+OK   V8 chemins de 06/lintian/chroot plus récents que le repère : 0
+dépôt, nouveaux chemins : aucun
+  place occupée par 16/u24-be1b : 1158194723 octets ; place libre de /home à la fin : 223942565888 octets
+## bilan : 49 cas, 0 écart(s) ; début 2026-12-14T15:33:54Z, fin 2026-12-14T15:34:39Z
+# fin 2026-12-14T15:34:39Z, code 0

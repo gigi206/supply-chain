@@ -108,7 +108,25 @@ Question posée le 2026-12-11 à 20:07:47Z, réponse le 2026-12-14 à 15:27:52Z 
 - **Place libre de `/home` en baisse de 34 Go** : 154 Go à 20:03Z (`df -h`), contre 188 Go à 19:14Z, et 223 Go avant l'étape `local` de BE1. Aucune tâche de la session ne tournait entre-temps ; la baisse n'est pas attribuée. BE1b prendrait au plus 1,6 Go.
 - **Budget** : 166,0 h de calendrier à 20:03Z depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) n'est pas atteint.
 
+## Résultat de BE1b
+
+Lancé sur `88841f58` le 2026-12-14 de 15:33:54Z à 15:34:39Z ([journal](u24-be1b.log)) : **49 cas, 0 écart**.
+
+- **Entrées et outils** : miroir de BE1 relu (InRelease et 132 `.deb`), couche `245c91b0…` revérifiée, trousseau égal à I6 ; sorties de version égales octet pour octet à celles de BE1 pour a1, a2 et b (E2).
+- **V1** : les trois bâtis réussissent ; la ligne « skipping output/dev as requested » est au journal de chacun.
+- **V2 et V3** : la première entrée des trois tars est `./` ; `./dev` est un dossier (mode 755, 0:0, `mtime` = SDE) **vide**.
+- **V4 et V5** : les trois tars font 386 048 000 octets et ont **le même sha256 `835c2f4a…`**. 1.4.3 et 1.5.7 donnent le même chroot au bit près sous le levier.
+- **V6** : `status` égal à la liste (132) et `/usr` fusionné dans les trois.
+- **V7** : face au a1 de BE1, 10 304 entrées contre 10 318 : seules les 14 entrées sous `./dev/` manquent ; l'entrée `./dev` elle-même est égale pour `tarfile` ; aucune autre différence.
+- **V8** : racines effacées ; aucun fichier écrit sous `16/` hors de `16/u24-be1b/` ; `06/lintian/chroot` sans chemin plus récent que le repère. Place occupée : 1 158 194 723 octets ; place libre de `/home` : 225 102 639 104 octets au début, 223 942 565 888 à la fin (le pic n'est pas mesuré).
+- Seul avertissement, côté 1.5.7 comme en BE1 : `mount --make-rprivate / failed`.
+
+**Lecture** : sur ce banc, le levier supprime le seul écart de BE1. La voie 1 avec égalité de couche est possible pour le chroot, **sans changement de politique**. Restent non joués : le chemin avec `mknod` (critère « `./dev` vide » au pod d'essai de T et à RV), le vrai 1.5.7 de la VM (apt 3.0.4), sbuild 0.85.7 (lecture à demander), BE2 et la couche OCI.
+
+**Suite** : question de téléchargement de `libsbuild-perl_0.85.7_all.deb` (85 926 octets) et `sbuild_0.85.7_all.deb` (86 884 octets) depuis `snapshot.ubuntu.com` (sommes dans [`racine-noble.txt`](../ubuntu2404/racine-noble.txt)), pour lire leur traitement de `./dev`, puis T.
+
 ## Relectures
 
 - Avant l'écriture du script, deux prédictions ont été reformulées (V2 et V7) : un essai de la fonction de lecture sur les tars de BE1 a montré que le premier bloc de b (1.5.7) est déjà de forme POSIX, et que `tarfile` voit l'entrée `./dev` des deux côtés. Le contrôle du champ magique ne départageait rien pour b.
+- Script relu par le conseiller sur `a819c8c9` ; lancé sur `88841f58`, dont les retouches (sha256 de la couche, sorties de version comparées, en-tête, écarts écrits) ne sont pas relues.
 - Note relue par le conseiller sur `4155b699`, après le commit. Retouches qui ont suivi : effets de BE1b listés, prix de sbuild 0.85.7, chemin sans `mknod` lu en entier dans les deux versions, repli après signature, V2 et V7 reformulées, contrôle « `./dev` vide » nommé pour T et RV. **Ces retouches ne sont pas relues.**
