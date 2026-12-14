@@ -234,6 +234,15 @@ Pas de Chains (aucun TaskRun), pas d'horodatage, pas d'affinity assistant (pods 
 - **Sonde H** : question posée le 2026-12-14 à 16:16:04Z, réponse à 16:18:58Z (journal de la session) : « **Sonder HTTP (Reco.)** », verbatim. Reprises non comprises. Script [`u24-t.sh`](../u24-t.sh), étape `sonde`, écrit après l'accord, commité, puis relu avant le lancement.
 - **Choix de session** (même question, même heure) : « **Garder ces choix (Reco.)** », verbatim : `/usr/local/bin/node`, variante de `preparer-builder` pour Go et Node, prefetch unique de 205 chemins, `Packages.xz` seul éprouvé en T-0, PVC du banc à 3 Gi. Ce choix ne vaut que la préparation à sec : les copies s'écrivent après l'accord de l'envoi 1.
 
+## Résultat de la sonde H (2026-12-14T16:22:11Z) : HTTP non servi
+
+Journal : [`u24-t-sonde.log`](u24-t-sonde.log). Script relu sur `cd2f4976`, lancé sur `8ac88057`, dont les retouches (arrêt au premier écart, `-4`, `--noproxy '*'`, code de sortie de curl) ne sont pas relues.
+
+- **H1 tombe** : `http://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble/InRelease` répond **301**, redirection vers la même URL en `https://`, 0 octet reçu, code de sortie de curl 0. La redirection n'est pas suivie (pas de `-L`).
+- **H2 n'est pas lancée** : arrêt au premier écart, comme prévu. Une seule requête est donc partie.
+- **Lecture écrite d'avance appliquée** : HTTP n'est pas servi. `prefetch-deb` sous A est **à redessiner avant toute copie** ; c'est une décision du propriétaire, posée en question. Rien d'autre n'est lancé : ni T-0, ni copie.
+- Le corps (vide) est gardé dans `16/u24-t/sonde.iR6kqJ/`, hors de git.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**

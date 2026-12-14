@@ -1,0 +1,12 @@
+# u24-t.sh sonde, 2026-12-14T16:22:11Z, 8ac88057, script 4203887384942830
+dossier : sonde.iR6kqJ ; base http://snapshot.ubuntu.com/ubuntu/20261210T000000Z ; InRelease attendu cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0 ; .deb attendu 72e79089a10e381360bfc6f03c5e5d8c2ff177d6dbac2cd7ffb3cc1383f57591, 1212 octets
+## H1 InRelease de noble
+  http://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble/InRelease : code 301, redirection https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble/InRelease, 0 octets reçus, code de sortie de curl 0
+KO   H1 code : 301 (attendu 200)
+OK   H1 code de sortie de curl : 0
+  corps gardé dans le cache (sonde.iR6kqJ/InRelease), non lu ici
+ARRÊT : H2 non lancée (écart sur H1)
+  erreurs de curl : 0 ligne(s)
+  hôte visé : snapshot.ubuntu.com seul, par construction (sans -L : aucune redirection n'est suivie)
+## bilan : 2 cas, 1 écart(s) ; fin 2026-12-14T16:22:11Z
+# fin 2026-12-14T16:22:11Z, code 1
