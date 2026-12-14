@@ -424,3 +424,127 @@ que `pieces_e_types.sh` à chaque rejeu. Il n'installe rien.
   - conception à sec : greffon livré à closure, forme de sortie, `env`, façade, effacement après refus, sommes dédoublonnées ;
   - question d'installation du greffon (forme `outils:`) si la conception en demande une ;
   - puis tests commités avant le code, code, bancs, prédictions du rejeu et rejeu complet.
+
+## Conception du code, à sec (2026-12-14T16:25:27Z, avant tout test et tout code)
+
+Lu dans le code de `cadf84f8` :
+- `before.go`:59-64 et 193-223 : `Read` ajoute à un paquet `maven`/`x-maven` une entrée **`.pom` dérivé**, sans empreinte, pour
+  chaque `.jar` dont le `.pom` manque au verrou (`DerivedPom`). Le complément relu lui donne son empreinte (`closure.go`:220).
+  Ce sont les 372 `.pom` que Maven demande (MV-6c, MV-6r).
+- `sources.go`:144-158 : aujourd'hui, `f.maven` télécharge chaque entrée par le client de closure.
+- `others.go`:1116 : les entrées Maven de `artifacts.lock.yaml` (generic) ont aussi le type `maven`.
+- `pip.go`:181-215 : modèle de `FindPython` (chemin absolu par variable, sinon `PATH`, cible résolue, cale de mise refusée).
+  `~/.local/share/mise/shims/mvn` est un lien vers le binaire `mise`.
+
+### 1. Partage
+
+- **Par le vrai mvn** : les entrées `registry` en `https` d'un paquet `maven` ou `x-maven` (verrou `lockfile.json`), ainsi que
+  leurs `.pom` dérivés.
+- **Par closure, comme avant** : les entrées Maven de generic (`artifacts.lock.yaml`, D1) et de Gradle (sans adresse). Une
+  marque posée à la lecture du paquet les distingue (le type `maven` ne suffit pas).
+- **Un lancement de mvn par paquet**, tout ou rien : un refus fait refuser toutes les entrées Maven du paquet, comme pour npm,
+  pnpm, yarn 1 et yarn 2+.
+
+### 2. Portes avant mvn (refus du paquet entier)
+
+- règles des entrées déjà en place dans `launch` (liste relue `f.Net.Check`, `https`, complément) ;
+- **SHA-256 exigé** pour chaque fichier attendu : celui du verrou, ou celui du complément pour un `.pom` dérivé. Un `.pom` dérivé
+  sans complément est refusé avant mvn (« no strong digest »). Choix de session : SHA-256 seul, faute de mesure d'autres
+  algorithmes dans les sommes de confiance ;
+- **un seul dépôt** : toutes les adresses du paquet ont la même base (l'adresse moins `/<groupe>/<artefact>/<version>/<fichier>`),
+  sinon refus (« several repositories »). Le miroir `mirrorOf *` n'en sert qu'un, et les deux verrous mesurés n'en ont qu'un ;
+- **nom de fichier lisible** : `<artefact>-<version>[-<classifieur>].(jar|pom)`, sinon refus ;
+- **outils** :
+  - `mvn` de `CLOSURE_MAVEN` (chemin absolu de `bin/mvn`), sinon du `PATH`, cible résolue nommée `mvn` sous un dossier
+    `apache-maven-*`. La cale de mise est refusée ;
+  - Java de `JAVA_HOME` s'il est posé (absolu), sinon `java` du `PATH`, résolu ;
+  - sonde `mvn -v` sous le même environnement, dans un dossier vide : Maven 3.10.x seul admis (choix de session, seul 3.10.2 est
+    mesuré). Sinon, tous les paquets Maven sont refusés, avec la raison ;
+- **greffon** : `CLOSURE_MAVEN_PLUGINS`, chemin absolu d'un dépôt qui porte les 219 fichiers de la liste. La liste est copiée
+  dans le code (`internal/closure/maven-plugin.sha256`, embarquée par `go:embed`, même contenu que
+  `banc/maven-greffon.sha256`) et la version est fixe (3.11.0). Les fichiers sont **copiés** dans le dossier jetable, puis
+  contrôlés contre la liste embarquée. Un fichier absent ou différent fait refuser tous les paquets Maven. Sans la variable,
+  même refus.
+
+### 3. Dossier jetable `<sortie>/.tmp-maven` (0700, effacé après, refus compris)
+
+- `projet/` : le réacteur synthétique (port en Go de `banc/maven_synthetique.py`), plus un **`.mvn` vide** à sa racine. Ce
+  dossier vide doit arrêter la recherche de Java vers le `.mvn` parent (les 23 `statx` de MV-4r) : c'est la prédiction **MV-13**,
+  à tenir au banc ;
+- `greffon/` : la copie contrôlée (dépôt tail) ;
+- `depot/` : le dépôt local, vide au départ ;
+- `sommes/checksums.sha256` : une ligne par chemin attendu (verrou, `.pom` dérivés) et par fichier du greffon, **dédoublonnée**.
+  Deux sommes différentes pour un même chemin font refuser le paquet ;
+- `settings.xml` : un seul miroir `mirrorOf *` vers la base du paquet ; aucun mandataire, aucun identifiant (Hermeto n'en a pas
+  pour Maven) ;
+- `maison/` : le `HOME`.
+
+### 4. Lancement
+
+- **Commande** : `mvn -B -ntp -s <settings> -Dmaven.repo.local=<depot> -Dmaven.repo.local.tail=<greffon>`, avec les cinq
+  propriétés des sommes de confiance (`failIfMissing=true`, `originAware=false`), puis
+  `org.apache.maven.plugins:maven-dependency-plugin:3.11.0:resolve`.
+- **Contexte** : dossier courant `projet/`, entrée standard sur `/dev/null`, 1800 s au plus.
+- **Environnement entier** :
+  - `HOME` neuf ;
+  - `PATH` = dossier de `mvn`, dossier de `java`, `/usr/bin` et `/bin` (`uname` et `dirname`, MV-1) ;
+  - `JAVA_HOME` seulement s'il est posé ;
+  - `MAVEN_SKIP_RC=1`, `MAVEN_BASEDIR=<projet>` ;
+  - ni `MAVEN_OPTS` ni `MAVEN_ARGS`, ni variable de mandataire.
+- **Autorité TLS** : le magasin du JDK. `SSL_CERT_FILE` n'est pas lu par Java (N).
+- **`--cache`** : il n'est pas lu pour ces entrées, et le journal le dit (comme bundler).
+
+### 5. Après mvn (tout ou rien)
+
+- code de mvn différent de 0 : refus du paquet, avec la première ligne `[ERROR]` utile (« Checksum validation failed », « Missing
+  from summaryFile… ») ;
+- chaque `.jar` ou `.pom` du dépôt local doit être attendu, et son empreinte est recontrôlée (`digest.Verify` contre l'entrée).
+  Un fichier en trop fait refuser le paquet. Les autres fichiers (`_remote.repositories`, `*.lastUpdated`,
+  `resolver-status.properties`) sont ignorés ;
+- chaque fichier attendu doit être dans le dépôt local, ou dans la copie du greffon (les chemins communs, MV-6r), contrôlé de
+  même ;
+- puis chaque fichier est écrit dans la **forme actuelle** (`deps/maven/…`, `mavenRel`), avec la même adresse, la même preuve et
+  les mêmes PURL : même `closure.json`, mêmes SBOM et même pièce E (`maven-checksums`) qu'avant.
+
+### 6. Façade et pièce E
+
+- La façade (`x-maven`) passe par le même `closure.Fetch`. Son complément reste `closure-supplement.json` dans les sources.
+- `env` est inchangé.
+
+### 7. Tests (commités avant le code)
+
+- réacteur : couches de versions, classifieur, type `pom`, ordre stable ;
+- base du dépôt : une base, deux bases, nom illisible ;
+- sommes : dédoublonnage, contradiction ;
+- portes : `.pom` dérivé sans complément, SHA-1 seul ;
+- `FindMaven` : cale de mise, chemin relatif, version 3.9 refusée (sonde simulée) ;
+- greffon : fichier absent, fichier changé ;
+- contrôle après mvn : fichier en trop, fichier manquant, fichier servi par le tail ;
+- environnement de lancement : liste exacte des variables ;
+- generic et Gradle inchangés.
+
+### 8. Bancs (après le code)
+
+- **Nouveau `banc/maven_closure.sh`**, sur le modèle de `yarn1_closure.sh` :
+  - **MC1** : `closure fetch` de `maven_e2e`, réseau ouvert, complément. Même `closure.json`, à l'ordre près, et mêmes
+    fichiers que le binaire du rejeu 39 ;
+  - **MC2** : façade, `generate-env`, `inject-files`, puis construction hors réseau ;
+  - **MC3** : greffon changé, refus avant mvn ;
+  - **MC4** : `.pom` dérivé sans complément, refus avant mvn ;
+  - **MC5** : deux bases, refus ;
+  - **MC6** et **MC7** : `CLOSURE_MAVEN` vers une enveloppe qui lance le vrai mvn, puis change un fichier du dépôt local ou en
+    ajoute un : refus après le contrôle ;
+  - **MV-13** : sortie sous un `.mvn` canari, agent non déclenché et 0 `statx` du `.mvn` parent ;
+  - **MC8** : cale de mise refusée ;
+  - **MC9** : `.tmp-maven` effacé dans chaque cas.
+- **Bancs adaptés** (`PATH` avec mvn et Java, `CLOSURE_MAVEN_PLUGINS`) : `diff_fermetures.py` (`maven_e2e` joint alors le vrai
+  hôte, `--cache` non lu), `pieces_e_types.sh`, `konflux_maven.sh` et `rejeu_final.sh`.
+- **Puis** : prédictions du rejeu 40 et rejeu complet.
+
+### 9. Questions au propriétaire
+
+- **Livraison du greffon** : `CLOSURE_MAVEN_PLUGINS` vers le dépôt déjà tiré
+  (`~/.cache/supply-chain-argo-l3/remplacant-go/maven-greffon/depot`, aucune nouvelle installation), ou une tâche `outils:` qui
+  le retire et le contrôle contre la liste (installation à accorder).
+- Les autres points sont des **choix de session**, à valider avec le chapitre : SHA-256 seul, Maven 3.10 seul, un seul dépôt par
+  paquet, tout ou rien par paquet, `.mvn` vide dans le projet, `--cache` non lu.
