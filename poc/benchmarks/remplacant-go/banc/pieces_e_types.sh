@@ -27,7 +27,8 @@ ok() { echo "$1 : $2"; }
 
 # --- Maven : maven_e2e, complément du premier banc (372 .pom), puis jar embarqué changé
 S=$HI/maven/scenarios/maven_e2e/in
-"$B" fetch "$S" "$E/maven/out" '[{"type": "maven"}]' --supplement "$F/reel/img/java-e2e/complement.json" | tail -1 | sed 's/^/maven fermeture : /'
+PATH="$MVN:$PATH" JAVA_HOME=/home/linuxbrew/.linuxbrew/Cellar/openjdk/27.0.1.1/libexec CLOSURE_MAVEN_PLUGINS=$HOME/.cache/supply-chain-argo-l3/remplacant-go/maven-greffon/depot \
+  "$B" fetch "$S" "$E/maven/out" '[{"type": "maven"}]' --supplement "$F/reel/img/java-e2e/complement.json" | tail -1 | sed 's/^/maven fermeture : /'
 for cas in sain temoin; do
   W=$E/maven/$cas; mkdir -p "$W/maison"; cp -al "$E/maven/out" "$W/out"; cp -r "$S" "$W/src"
   "$B" env "$W/out" "$W/travail" >/dev/null

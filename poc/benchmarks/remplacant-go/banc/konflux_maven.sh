@@ -18,7 +18,9 @@ cp "$HOME/.cache/supply-chain-argo-l3/fermetures/reel/img/java-e2e/complement.js
 (cd "$W/source" && git init -q && git add -A && GIT_AUTHOR_DATE=2026-12-01T00:00:00Z GIT_COMMITTER_DATE=2026-12-01T00:00:00Z \
   git -c user.name=bench -c user.email=bench@example.org commit -q -m maven)
 M=$W/monte/output
-env -i HOME="$W/maison" PATH="$W/bin:/usr/bin:/bin" KBC_LOG_LEVEL=info KBC_PD_INPUT='{"type": "x-maven"}' KBC_PD_SOURCE_DIR="$W/source" \
+# Maven par le vrai mvn (cadrage-maven-binaire.md) : mvn et Java pour le binaire appelé hermeto, greffon épinglé
+env -i HOME="$W/maison" PATH="$W/bin:$MVN:/usr/bin:/bin" JAVA_HOME=/home/linuxbrew/.linuxbrew/Cellar/openjdk/27.0.1.1/libexec \
+  CLOSURE_MAVEN_PLUGINS="$HOME/.cache/supply-chain-argo-l3/remplacant-go/maven-greffon/depot" KBC_LOG_LEVEL=info KBC_PD_INPUT='{"type": "x-maven"}' KBC_PD_SOURCE_DIR="$W/source" \
   KBC_PD_OUTPUT_DIR="$W/cachi2/output" KBC_PD_SBOM_FORMAT=spdx KBC_PD_MODE=strict KBC_PD_OUTPUT_DIR_MOUNT_POINT="$M" \
   KBC_PD_ENV_FILES="$W/cachi2/prefetch.env $W/cachi2/prefetch-env.json" KBC_PD_ENABLE_PACKAGE_REGISTRY_PROXY=false \
   "$KBC" prefetch-dependencies > "$W/kbc.log" 2>&1

@@ -22,7 +22,12 @@ CARGO_FERMETURE=$HOME/.rustup/toolchains/1.99.1-x86_64-unknown-linux-gnu/bin
 PNPM_FERMETURE=$HOME/.local/share/mise/installs/aqua-pnpm-pnpm/12.26.0
 # pip par le vrai pip (cadrage-pip-binaire.md) : closure prend le python3 du PATH (refuse la cale de mise) et exige pip 26
 PY_FERMETURE=$HOME/.local/share/mise/installs/python/3.13.12/bin
-export PATH="$PY_FERMETURE:$GO_FERMETURE:$NODE_FERMETURE:$CARGO_FERMETURE:$PNPM_FERMETURE:$PATH"
+# Maven par le vrai mvn (cadrage-maven-binaire.md) : closure prend le mvn du PATH (refuse la cale de mise), Java de JAVA_HOME,
+# et maven-dependency-plugin 3.11.0 du dépôt tiré le 14/12/2026 (liste épinglée banc/maven-greffon.sha256)
+MVN_FERMETURE=$HOME/.local/share/mise/installs/aqua-apache-maven/3.10.2/apache-maven-3.10.2/bin
+export JAVA_HOME=/home/linuxbrew/.linuxbrew/Cellar/openjdk/27.0.1.1/libexec
+export CLOSURE_MAVEN_PLUGINS=$R/maven-greffon/depot
+export PATH="$PY_FERMETURE:$GO_FERMETURE:$NODE_FERMETURE:$CARGO_FERMETURE:$PNPM_FERMETURE:$MVN_FERMETURE:$PATH"
 mkdir -p "$D/bin"
 echo "début $(date -u +%FT%TZ) ; commit $(git rev-parse --short HEAD) ; dossier $D"
 echo "go de closure (gomod) : $(command -v go) ; $(go version)"
@@ -101,6 +106,8 @@ bash "$BANC/yarn_temoins.sh" "$D/bin-hermeto/hermeto" "$D/yarn/temoins" 2>&1 | t
 bash "$BANC/yarn_nom.sh" "$D/bin/closure" "$D/yarn/nom" 2>&1 | tee "$D/yarn-nom.txt"
 # yarn 1 par le vrai yarn (cadrage-yarn1-binaire.md) : fetch, façade et construction, porte de l'ancêtre, sonde, témoins du contrôle
 bash "$BANC/yarn1_closure.sh" "$D/bin/closure" "$D/bin-hermeto/hermeto" "$D/yarn1/closure" 2>&1 | tee "$D/yarn1-closure.txt"
+# Maven par le vrai mvn (cadrage-maven-binaire.md) : fetch, façade, MV-13, greffon changé, sans complément, deux bases, enveloppes, cale, ${env}
+bash "$BANC/maven_closure.sh" "$D/bin/closure" "$D/bin-hermeto/hermeto" "$D/maven/closure" 2>&1 | tee "$D/maven-closure.txt"
 bash "$BANC/konflux_generic.sh" "$D/bin-hermeto" "$D/konflux/generic" 2>&1 | tee "$D/konflux-generic.txt"
 bash "$BANC/konflux_temoins.sh" "$D/bin-hermeto" "$D/konflux/temoins" 2>&1 | tee "$D/konflux-temoins.txt"
 bash "$BANC/konflux_mandataire.sh" "$D/bin-hermeto" "$D/konflux/mandataire" 2>&1 | tee "$D/konflux-mandataire.txt"

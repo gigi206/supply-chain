@@ -49,6 +49,9 @@ import urllib.parse
 ICI = pathlib.Path(__file__).resolve().parent
 CP = pathlib.Path.home() / ".cache/supply-chain-poc/outils/corepack"  # corepack du banc (yarn 4.18.0 en cache)
 NODE = pathlib.Path.home() / ".local/share/mise/installs/node/22.22.0/bin"
+MVN = pathlib.Path.home() / ".local/share/mise/installs/aqua-apache-maven/3.10.2/apache-maven-3.10.2/bin"  # Maven par le vrai mvn
+JAVA_HOME = pathlib.Path("/home/linuxbrew/.linuxbrew/Cellar/openjdk/27.0.1.1/libexec")
+GREFFON = pathlib.Path.home() / ".cache/supply-chain-argo-l3/remplacant-go/maven-greffon/depot"
 sys.path.insert(0, str(ICI))
 import traduction  # noqa: E402
 
@@ -99,6 +102,10 @@ def cas():
             # yarn 1 par le vrai yarn (cadrage-yarn1-binaire.md) : une entrée à sha1 seul sans complément fait refuser tout le
             # paquet avant yarn ; le complément relu de l'URL camelcase, donné aux deux côtés, garde la comparaison
             o["complement"] = ICI / "yarn1-complement.json"
+        if scenario == "maven_e2e":
+            # Maven par le vrai mvn (cadrage-maven-binaire.md) : tout ou rien par paquet ; sans complément, les .pom dérivés font
+            # refuser tout le paquet avant mvn. Le complément relu de java-e2e (372 .pom), donné aux deux côtés, garde la comparaison
+            o["complement"] = REEL / "img/java-e2e/complement.json"
         r.append(("corpus", scenario, hi / dossier / "scenarios" / scenario / "in", [{"type": genre}], o))
     return r
 
@@ -209,6 +216,10 @@ def lancer(cote, binaire, src, sortie, paquets, cache, o):
     if cote == "go" and any(x.get("type") == "yarn" for x in paquets):
         # yarn 2+ par le vrai yarn (cadrage-yarn-registre.md) : corepack et node du banc, yarn 4.18.0 déjà dans son cache
         env = dict(os.environ, PATH=f"{CP}/bin:{NODE}:{os.environ.get('PATH', '/usr/bin:/bin')}", COREPACK_HOME=str(CP), COREPACK_ENABLE_NETWORK="0")
+    elif cote == "go" and any(x.get("type") == "maven" for x in paquets):
+        # Maven par le vrai mvn (cadrage-maven-binaire.md) : mvn 3.10.2 en tête du PATH, Java de JAVA_HOME, greffon épinglé
+        env = dict(os.environ, PATH=f"{MVN}:{os.environ.get('PATH', '/usr/bin:/bin')}", JAVA_HOME=str(JAVA_HOME),
+                   CLOSURE_MAVEN_PLUGINS=str(GREFFON))
     elif cote == "go" and any(x.get("type") == "npm" for x in paquets):
         # npm par le vrai npm (cadrage-npm-binaire.md) : le node du banc en tête du PATH (FindNode refuse la cale de mise)
         env = dict(os.environ, PATH=f"{NODE}:{os.environ.get('PATH', '/usr/bin:/bin')}")
