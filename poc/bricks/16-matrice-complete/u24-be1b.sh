@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Brique 16, Ubuntu 24.04, jalon BE1b : levier --skip=output/dev des deux côtés, sur le banc de BE1. Prédictions V1 à V8 :
-# resultats/u24-voies-question.md (4155b699, retouché en d7693894). Accord : « Levier ./dev (Reco.) », question
+# resultats/u24-voies-question.md (4155b699, retouché en d7693894 ; V2 et V7 de a819c8c9). Accord : « Levier ./dev (Reco.) », question
 # 2026-12-11T20:07:47Z, réponse 2026-12-14T15:27:52Z (journal de la session) ; reprises après erreur NON comprises.
 # Une seule étape, hors réseau : mêmes entrées et même méthode que l'étape local de u24-be1.sh (miroir de BE1 monté en
 # lecture seule, amorce de L1, racine neuve de la couche 245c91b0 pour 1.4.3, copie neuve de 06/lintian/chroot pour 1.5.7) ;
@@ -159,6 +159,7 @@ etape() {
   done < "$LISTE"
   attendu "E1 .deb du miroir de BE1 revérifiés (sha256 de la liste)" "$ok" "$(wc -l < "$LISTE")"
   attendu "E1 sha256 de a1 de BE1 (référence de V7)" "$(h256 "$B1/tars/a1.tar")" "$SHA_BE1_A1"
+  attendu "E1 sha256 de la couche de l'image" "$(h256 "$COUCHE")" "$COUCHE_ID"
   trousseau
   [ "$KO" = 0 ] || { arret "entrées différentes : rien n'est bâti"; return; }
   mkdir -p "$W/tars"
@@ -173,8 +174,9 @@ etape() {
     dans_racine "$W/amorce-$cote.out" 180 "$B1/miroir" "$L1W/paquets" apt-get install -y --no-install-recommends "${fichiers[@]}"
     attendu "V1 $cote : code de l'installation de l'amorce" "$(grep -m1 '^code de la commande' "$W/amorce-$cote.out" | sed 's/.*: //')" 0
     # shellcheck disable=SC2016
-    dans_racine "$W/version-$cote.out" 60 "$B1/miroir" - bash -c 'mmdebstrap --version; tar --version | head -n 1; dpkg-query -W -f "\${Package} \${Version}\n" tar apt dpkg'
+    dans_racine "$W/version-$cote.out" 60 "$B1/miroir" - bash -c 'mmdebstrap --version; tar --version | head -n 1; dpkg-query -W -f "\${Package} \${Version}\n" tar apt dpkg; echo "_apt : $(getent passwd _apt | cut -d: -f3)"'
     sed 's/^/  | /' "$W/version-$cote.out"
+    attendu "E2 $cote : outils égaux à ceux de BE1 (version-a1.out)" "$(cmp -s "$W/version-$cote.out" "$B1/version-a1.out" && echo oui || echo non)" oui
     attendu "V1 $cote : mmdebstrap" "$(grep -m1 '^mmdebstrap ' "$W/version-$cote.out")" "mmdebstrap 1.4.3"
     construire "$cote"
     attendu "V1 $cote : code de mmdebstrap" "$CODE" 0
@@ -182,8 +184,9 @@ etape() {
   echo "## côté 1.5.7 : b (--keyring en plus, comme en BE1)"
   racine_157 || return
   # shellcheck disable=SC2016
-  dans_racine "$W/version-b.out" 60 "$B1/miroir" - bash -c 'mmdebstrap --version; tar --version | head -n 1; dpkg-query -W -f "\${Package} \${Version}\n" tar apt dpkg sqv'
+  dans_racine "$W/version-b.out" 60 "$B1/miroir" - bash -c 'mmdebstrap --version; tar --version | head -n 1; dpkg-query -W -f "\${Package} \${Version}\n" tar apt dpkg sqv; echo "_apt : $(getent passwd _apt | cut -d: -f3)"'
   sed 's/^/  | /' "$W/version-b.out"
+  attendu "E2 b : outils égaux à ceux de BE1 (version-b.out)" "$(cmp -s "$W/version-b.out" "$B1/version-b.out" && echo oui || echo non)" oui
   attendu "V1 b : mmdebstrap" "$(grep -m1 '^mmdebstrap ' "$W/version-b.out")" "mmdebstrap 1.5.7"
   construire b --keyring=/trousseau-be1
   attendu "V1 b : code de mmdebstrap" "$CODE" 0

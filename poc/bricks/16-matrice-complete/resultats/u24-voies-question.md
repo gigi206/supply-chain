@@ -72,7 +72,7 @@ Mêmes entrées et même méthode que l'étape `local` de BE1 (`unshare --map-au
 - écrire `u24-be1b.sh` (copie de l'étape `local` de `u24-be1.sh`, plus le levier), le commiter, le faire relire, recommiter, puis le lancer **en arrière-plan** ;
 - aucun réseau (espace de noms réduit à `lo`), ni sudo, ni cluster, ni Zot, ni VM, ni signature, ni téléchargement ;
 - **racines transitoires**, sous `16/u24-be1b/`, effacées en fin d'étape par `find … -delete` : la racine de l'image extraite deux fois (3 443 entrées chacune) et **une copie neuve** de `06/lintian/chroot` (434 423 559 octets, `du -sb`), jamais ce dossier lui-même ;
-- **place laissée** : trois tars d'environ 386 Mo (1 158 167 040 octets pour ceux de BE1, `du -sb`), plus les journaux ; au plus 1,6 Go pendant l'étape ;
+- **place laissée** : trois tars d'environ 386 Mo (1 158 167 040 octets pour ceux de BE1, `du -sb`), plus les journaux ; au plus 1,6 Go pendant l'étape (**chiffre faux, voir l'écart ci-dessous**) ;
 - **reprises après erreur : non comprises**. Un arrêt du script se rapporte, et la reprise se demande.
 
 | Repère | Prédiction | Confiance |
@@ -96,6 +96,12 @@ Mêmes entrées et même méthode que l'étape `local` de BE1 (`unshare --map-au
 ## Accord
 
 Question posée le 2026-12-11 à 20:07:47Z, réponse le 2026-12-14 à 15:27:52Z (journal de la session, tronqué à la seconde) : « **Levier ./dev (Reco.)** », verbatim. La voie 1 avec `--skip=output/dev` est retenue ; la politique garde l'égalité de couche. La réponse lance BE1b tel que décrit plus haut, reprises non comprises. Script : [`u24-be1b.sh`](../u24-be1b.sh), écrit après l'accord. La lecture de sbuild 0.85.7 (téléchargement) sera demandée dans un second envoi, après BE1b.
+
+## Écarts après la réponse
+
+- **Place au pic, chiffre extrapolé faux** : la question disait « ~1,6 Go au plus ». Les racines ne sont effacées qu'en fin d'étape, comme en BE1. Pendant le bâti de b coexistent : a1 et a2 (environ 772 Mo), la copie lintian (434 Mo), les deux racines de l'image, l'arbre du chroot en cours (environ 380 Mo) et `b.tar` en écriture (386 Mo). Le pic recalculé dépasse 2 Go, de l'ordre de 2,3 Go : c'est un **calcul**, pas une mesure, et la même empreinte que BE1. La place laissée reste d'environ 1,2 Go. Le script relève la place libre au début et à la fin.
+- **V2 et V7 reformulées après la réponse**, dans le commit du script (`a819c8c9`), après un essai de la fonction de lecture sur les tars de BE1. La réponse portait sur les formulations de `d7693894`.
+- **Contrôles ajoutés après relecture** : sha256 de la couche de l'image, et sorties de version égales à celles de BE1 (E2), car V7 compare deux lancements à trois jours d'écart.
 
 ## Constats annexes
 
