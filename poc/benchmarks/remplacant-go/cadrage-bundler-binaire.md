@@ -898,3 +898,28 @@ Les mesures du chapitre bundler valent pour rubygems 4.0.18, sur tout ce que les
 écrits, sha256, canaris, demandes, garde après 403, redirections, repli de plateforme). Restent au propriétaire : la porte
 (rubygems 4.0 seul, ou 3.6 et 4.0) et le traitement du magasin TLS élargi. Ensuite : tests, code, contrôle des cas bundler
 du rejeu avec le binaire Maven, rejeu complet.
+
+## Relecture du conseiller après RG4 : le magasin TLS, à mesurer (relevé `date -u` : avant le passage, voir le commit)
+
+Le « fait nouveau » de 696c984d ne sépare pas les trois sources du magasin : `set_default_paths` lit aussi le dossier par
+défaut d'OpenSSL (`/usr/lib/ssl/certs`, lien vers `/etc/ssl/certs`) quand seul `SSL_CERT_FILE` est posé ; les racines livrées
+par rubygems (`get_cert_files`, déjà ajoutées en 3.6.7) ; le `ssl_ca_cert` de `rubygems-integration`. closure ne passe que
+`SSL_CERT_FILE` (`gem.go`:200-201), jamais `SSL_CERT_DIR`. L'état en vigueur disait déjà « `SSL_CERT_FILE` (seules racines ou
+ajout, non mesuré) ».
+
+**Banc** `banc/gem_magasin.sh` : sous `env -i` comme closure (PATH réduit, HOME et GEM_HOME neufs, `--config-file`), `ruby`
+charge rubygems, puis appelle `Gem::Request.configure_connection_for_https` (le code de gem qui construit le magasin) sur une
+connexion non ouverte, et demande au magasin s'il valide deux certificats : **P**, la racine publique `ISRG_Root_X1` du système
+(hors GlobalSign), et **B**, une autorité de banc créée pour l'occasion (clé jetable, dans le dossier du banc). Aucune connexion.
+
+**Prédictions** :
+- **TM-1**, `SSL_CERT_FILE` = B seule, gemrc vide : P validée (par le dossier par défaut d'OpenSSL), B validée. Confiance moyenne.
+- **TM-2**, idem avec `SSL_CERT_DIR` sur un dossier vide : P **validée** (par le `ssl_ca_cert` de Debian), B validée. Confiance
+  moyenne.
+- **TM-3**, comme TM-2, gemrc avec `:ssl_ca_cert:` = B : P **refusée**, B validée. Confiance moyenne.
+- **TM-4**, comme TM-1, gemrc avec `:ssl_ca_cert:` = B : P validée (le dossier par défaut reste), B validée. Confiance moyenne.
+- **TM-0**, sans `SSL_CERT_FILE`, gemrc vide : P validée, B refusée. Haute confiance.
+
+Lecture attendue si tout tient : sous closure (TM-1), `SSL_CERT_FILE` n'a jamais restreint gem aux seules racines données, ni
+en 3.6.7 (même `set_default_paths`) ni en 4.0.18 : l'ajout de Debian ne change rien à ce cas, et le « fait nouveau » de
+696c984d ne crée pas de prix nouveau. La réserve de l'état (« ajout ») serait alors mesurée, et « seules racines » écarté.
