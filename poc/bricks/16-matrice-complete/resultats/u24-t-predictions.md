@@ -299,6 +299,40 @@ Journal : [`u24-t-ca.log`](u24-t-ca.log). Le script a été relu sur `a2b9d40e` 
 - **Lecture écrite d'avance appliquée** : CA-8 tient, donc le lot est fabriqué à l'installation. Son dessin, à sec, part de la lecture de `update-ca-certificates` (ordre, sélection par `/etc/ca-certificates.conf`, fins de ligne) **sans l'exécuter**. Il dira comment bâtir le même lot hors chroot, avec un sha256 épinglé.
 - Cache de tiers : `16/u24-ca/`, hors de git, gardé jusqu'au banc de T.
 
+### Dessin du lot de certificats (18/12, à sec, après `ca`)
+
+**Lectures locales** de `16/u24-ca/`, sans rien exécuter : `update-ca-certificates`, `postinst` et `config` du `.deb`.
+- **`update-ca-certificates`** construit le lot dans l'ordre des lignes de `/etc/ca-certificates.conf`. Il ignore les lignes vides, celles qui commencent par `#` ou `!`, et les fichiers absents. Il ajoute chaque fichier en garantissant une fin de ligne (`sed -e '$a\'`). Les certificats de `/usr/local/share/ca-certificates` viennent ensuite, s'il y en a : le `.deb` n'en livre aucun.
+- **À la première installation**, le `postinst` écrit ce fichier : un en-tête de commentaires, puis la liste de debconf passée par `sort | uniq -c`. Sans réponse contraire de debconf, `config` met tous les certificats en confiance. Cette liste est l'union de `find … -name '*.crt'` et de `CERTS_LIST` : **112 noms, le même ensemble que les fichiers livrés**.
+- **Témoin sur le chroot trixie de la 06** (lecture seule) : 150 entrées dans `/etc/ca-certificates.conf`, aucune exclue, dans l'ordre des octets, égales aux fichiers présents. Le lot reconstruit par cet algorithme est **identique au bit près** au lot installé : 224 449 octets, sha256 `714d457d…`. Ce témoin contient lui aussi un nom non ASCII, ce qui confirme le tri par octets.
+
+**Algorithme retenu** : tous les `.crt` de `usr/share/ca-certificates/*/`, triés par octets de leur chemin relatif, concaténés, avec une fin de ligne ajoutée à ceux qui n'en ont pas.
+
+**Calcul à sec pour noble**, en mémoire, sans fichier écrit :
+- 112 fichiers, aucun sans fin de ligne, aucun avec CR, un nom non ASCII.
+- Lot de **167 431 octets**, sha256 `b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355`.
+- Ce lot est **celui que fabriquerait une première installation** de ce `.deb` dans un chroot noble, sous l'hypothèse d'un debconf par défaut. Cette égalité n'est établie que par le témoin trixie, pas sur noble.
+
+**Dessin pour T et P** :
+- **Le lot** est bâti sur l'hôte par l'étape `lot` de `u24-t.sh`, hors réseau.
+  - Avant toute chose, le `.deb` est revérifié : son sha256 est relu dans l'entrée de CA-4.
+  - Il est extrait dans un dossier neuf.
+  - Le lot est écrit dans `16/u24-ca/lot/ca-certificates.crt`. Son sha256 doit égaler celui de ce paragraphe, lu par le script dans ce fichier.
+- **Dans le cluster**, ce qui suit sera nommé à la question du ConfigMap et de la politique :
+  - un ConfigMap neuf de `builds`, clé `ca-certificates.crt`, environ 167 Ko, sous la limite de 1 Mio ;
+  - un montage en lecture seule dans la copie de `prefetch-deb`, sur le modèle de `ca-poc` dans `preparer-builder` ;
+  - avant `apt-helper`, la tâche vérifie le sha256 du fichier monté, puis passe `-o Acquire::https::CaInfo=<chemin monté>`.
+- **Mise à jour** : le lot suit l'instantané de `noble-security`. Il change seulement si l'instantané change. Les scripts de pose et de rejeu de zéro le reconstruisent depuis le même `.deb`.
+
+**Prédictions de l'étape `lot`** (hôte seul, hors réseau ; accord du 18/11 pour les lancements locaux) :
+- **LOT-1** : le sha256 du `.deb` du cache égale celui de l'entrée de CA-4, relu dans `Packages.xz`, par le même chemin de vérification que `ca`.
+- **LOT-2** : l'extraction neuve donne 112 `.crt`, le même ensemble que `CERTS_LIST` de `config`.
+- **LOT-3** : le lot fait 167 431 octets, avec le sha256 de ce paragraphe.
+- **LOT-4** : 112 blocs `BEGIN CERTIFICATE` dans le lot.
+- **LOT-5** : `openssl` de l'hôte lit chaque bloc comme un certificat X.509, sans erreur (comptes seuls). Le même calcul sur le chroot trixie redonne `714d457d…` (témoin rejoué par le script).
+
+**Effets laissés** : `16/u24-ca/lot/` et le journal `resultats/u24-t-lot.log`, qui porte comptes, tailles et sommes, sans nom ni contenu. Ensuite, une question nommée pour la **sonde de l'`apt-helper`** de l'image avec ce lot, depuis l'hôte.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
