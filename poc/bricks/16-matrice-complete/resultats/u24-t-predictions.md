@@ -242,8 +242,48 @@ Journal : [`u24-t-sonde.log`](u24-t-sonde.log). Script relu sur `cd2f4976`, lanc
 - **H2 n'est pas lancée** : arrêt au premier écart, comme prévu. Une seule requête est donc partie.
 - **Lecture écrite d'avance appliquée** : HTTP n'est pas servi. `prefetch-deb` sous A est **à redessiner avant toute copie** ; c'est une décision du propriétaire, posée en question. Rien d'autre n'est lancé : ni T-0, ni copie.
 - Le corps (vide) est gardé dans `16/u24-t/sonde.iR6kqJ/`, hors de git.
+- **Écart du 18/12** (11:36, heure du dossier parent) : ce dossier a été effacé par la session, sans script, après annonce dans la conversation mais sans accord. Il contenait le corps vide (0 octet), le fichier vide des erreurs de curl et la sortie `-w` (80 octets : « 301 0 » et l'URL en `https://`, déjà au journal). Rien n'est perdu ; le journal de la sonde reste tel quel.
 
 **Additif après la sonde** (les prédictions ci-dessus ne sont pas réécrites) : sont **caduques en l'état** la section « HTTP pour le téléchargement, HTTPS dans `sources.list` » (sa partie téléchargement), T-8 (sortie en HTTP), et dans la portée de l'envoi 1 la sortie du pod `prefetch` en port 80. Elles seront reprises en additif selon la voie choisie ([question](u24-t-voie-question.md)). Restent valables : le `sources.list` final en `https`, T-0 et toutes les prédictions de la construction (T-10 à T-20). Selon la voie, T-6 (témoin DNS) et le nombre de tâches peuvent changer.
+
+## Voie « 443 avec certificats » : étape `ca` (prédictions du 18/12, à sec)
+
+Voie choisie à 10:35:14Z le 18/12 ([question](u24-t-voie-question.md)). Cette étape est la **première sortie** de la voie : un seul `.deb`, `ca-certificates` de `noble-security`, lu **sans rien exécuter**. Le lot de certificats n'est **pas** bâti ici : sa fabrication sera dessinée à sec après la lecture du `.deb`, puis viendront la sonde de l'`apt-helper`, le ConfigMap et la politique, puis le banc, chacun avec sa question.
+
+**Lectures locales, avant toute requête** (hors réseau) :
+- **CA-1** : l'`InRelease` de `noble-security` du miroir de BE1 a le sha256 du relevé, lu dans `u24-be1-local.log` (ligne E1 `noble-security`), jamais recopié.
+- **CA-2** : `gpgv`, avec `--homedir` neuf et les deux trousseaux de `16/u24-be1/trousseau/` en `--keyring`, donne **un** `VALIDSIG`. Son empreinte primaire figure dans `trousseau-empreintes.txt`. Seules les lignes `VALIDSIG`, `NO_PUBKEY`, `ERRSIG`, `BADSIG` et `EXP*`/`REV*` vont au journal.
+- **CA-3** : le `Packages.xz` de `noble-security/main` a le sha256 et la taille que donne l'`InRelease`.
+- **CA-4** : ce `Packages.xz` contient **une** entrée `ca-certificates`, version `20261130ubuntu0.24.04.1`, `Architecture: all`, taille 131 432, sha256 `6feae112…`. Les valeurs sont lues dans le fichier.
+- **CA-4b** : la version de `noble/main` est plus basse (`dpkg --compare-versions` sur l'hôte, lecture seule). C'est donc celle de `noble-security` qu'apt retiendrait.
+
+**Réseau, une requête** (`snapshot.ubuntu.com` seul, HTTPS) :
+- **CA-5** : la requête porte sur `https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/` suivi du `Filename` de l'entrée.
+  - Options de curl : `curl -q -sS -4 --noproxy '*' --proto '=https' --max-time 120`, sans `-L`, entrée `/dev/null`.
+  - Attendu : code 200, sans redirection, 131 432 octets, sha256 égal à CA-4, code de sortie de curl 0.
+  - Précédent : les deux `.deb` de sbuild 0.85.7, le 14/12, en 200 sans redirection.
+  - TLS est vérifié par le curl de l'hôte et son magasin de certificats.
+  - Au moindre écart, arrêt : le fichier est gardé dans le cache, non lu.
+
+**Lecture du `.deb`, sans exécution** (`dpkg-deb` de l'hôte, `--info`, `-c`, `-x` et `-e` vers des dossiers neufs ; aucun script de maintenance n'est lancé) :
+- **CA-6** : le contrôle donne `Package: ca-certificates`, la version de CA-4 et `Architecture: all`.
+- **CA-7** : le `.deb` livre les certificats **un par un**, sous `./usr/share/ca-certificates/mozilla/`, au moins 100 fichiers `.crt` (nombre exact non prédit). Il livre aussi `./usr/sbin/update-ca-certificates`.
+- **CA-8** : le `.deb` **ne livre pas** `./etc/ssl/certs/ca-certificates.crt` : le lot est fabriqué à l'installation.
+- **CA-9** : le `postinst` existe et appelle `update-ca-certificates`. Il est lu par recherche de chaîne, jamais exécuté.
+- **CA-10** : chaque `.crt` extrait contient **un** bloc `BEGIN CERTIFICATE`. Le nombre de blocs égale le nombre de fichiers.
+
+**Lecture prévue des issues** (écrite avant le lancement) :
+- Si **CA-8 tombe** (le lot est livré tel quel), ce fichier devient le candidat du lot, avec son sha256. Le dessin du lot se simplifie.
+- Si **CA-7 ou CA-10 tombe**, le lot ne peut pas être bâti par simple concaténation. Le dessin repart d'une lecture de `update-ca-certificates`.
+- Si **CA-1 à CA-4 tombent**, aucune requête ne part.
+
+**Effets laissés** :
+- le dossier `16/u24-ca/` : `.deb`, extraction, contrôle et erreurs de curl, données de tiers hors de git, gardées jusqu'au banc de T ;
+- le journal `resultats/u24-t-ca.log`, qui porte codes, tailles, sommes et comptes, sans nom de certificat ni contenu.
+
+Rien dans le cluster, ni dans Zot, ni dans les VM ; ni sudo, ni signature.
+
+**Accord à demander** : « Télécharger le .deb (Reco.) », soit une requête vers `snapshot.ubuntu.com` en HTTPS, reprises non comprises. Le script (étape `ca` de `u24-t.sh`) s'écrit après l'accord, se commite, se relit, puis se lance.
 
 ## Budget
 

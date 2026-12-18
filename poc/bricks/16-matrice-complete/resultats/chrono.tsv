@@ -259,3 +259,4 @@
 16 note des 2× corrigée après relecture	2026-12-18T09:45:40Z	relue par le conseiller après de3829d2 (reco « Finir Ubuntu » validée sous corrections) : redémarrage lu (uptime), refus de la voie lu (15/12 14:33:22Z), 79,7 h décomposées (26,6 + 49,1 + 4,0), fourchette 31 à 80 h, unité pw contre horloge ; retouches non relues
 16 réponse des 2×	2026-12-18T10:10:11Z	« Finir Ubuntu (Reco.) » (question 2026-12-18T09:45:50Z, réponse 2026-12-18T10:09:50Z) ; question de la voie de T ensuite, seule
 16 Ubuntu 24.04 : T, réponse de la voie	2026-12-18T10:35:37Z	« 443 avec certificats (Reco.) » (question 2026-12-18T10:10:22Z, réponse 2026-12-18T10:35:14Z) ; préparation à sec seulement
+16 Ubuntu 24.04 : T, prédictions de l étape ca	2026-12-18T10:37:02Z	à sec : CA-1 à CA-10 (chaîne InRelease, une requête HTTPS, lecture du .deb sans exécution) ; écart consigné : dossier sonde.iR6kqJ effacé sans accord (corps vide) ; à relire puis poser
