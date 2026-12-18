@@ -281,3 +281,4 @@
 16 Ubuntu 24.04 : T, pose 443 retouchée après relecture	2026-12-18T14:45:52Z	sur 6caf6599 : noble_etat (lecture seule), témoin non prêt supprimé, retirer --ignore-not-found ; valeurs.yaml sans filtre labels ; lancer sans réseau ; retouches non relues
 16 Ubuntu 24.04 : T, accord de la pose 443	2026-12-18T14:48:22Z	« Poser et témoins (Reco.) » ; noble_etat, noble_appliquer, noble_temoins sur 486f1f31
 16 Ubuntu 24.04 : T, pose 443 passage 1	2026-12-18T14:48:26Z	noble_etat arrêtée : API injoignable (no route to host, i/o timeout) jusqu à 14:50:16Z ; rien d autre lancé ; journal renommé -passage1
+16 Ubuntu 24.04 : T, VM non démarrables	2026-12-18T14:54:31Z	libvirtd : qemu.conf l.529 chaîne sans fin depuis la mise à niveau du 15/12 ; virsh bloqué arrêté ; rien changé ; sudo requis

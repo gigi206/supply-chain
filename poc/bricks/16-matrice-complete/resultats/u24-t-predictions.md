@@ -492,6 +492,21 @@ Accord « Poser et témoins (Reco.) » : question à 2026-12-18T14:46:02Z, répo
 - **Lecture prévue appliquée** : rien d'autre n'est parti. Ni `noble_appliquer`, ni témoins, ni action sur les VM. Le cluster n'avait pas été relu depuis le redémarrage de l'hôte (15/12, `uptime -s`). Que les VM soient arrêtées est **probable, pas établi** : aucune lecture des VM n'a été faite.
 - La relance de `noble_etat` est une reprise : elle demande une question, après la remise en route des VM.
 
+### Remise en route des VM : libvirtd en panne depuis le 15/12 (lu le 18/12, 14:51Z à 14:54Z)
+
+Le propriétaire a répondu « Démarre-les toi » à 2026-12-18 (heure du message non relevée ici), ce qui vaut un accord pour agir sur les VM.
+
+- `virsh -c qemu:///system list --all` (14:51:08Z) **reste bloqué**. Je l'ai arrêté, ainsi qu'un second `virsh version` lancé ensuite.
+- `journalctl -u libvirtd` : à chaque démarrage, depuis le 15/12 à 16:02:36 (heure locale), libvirtd s'arrête sur « erreur de syntaxe dans le fichier de configuration : /etc/libvirt/qemu.conf : 529 : chaîne sans fin ». Le pilote QEMU n'est pas chargé. C'est le cas aussi au démarrage qui a suivi le redémarrage de l'hôte (15/12, 16:05:30 heure locale).
+- **Origine lue**, sans en savoir plus :
+  - le 15/12, l'hôte est mis à niveau vers une nouvelle version de la distribution (`/var/log/dist-upgrade/main.log`, 15:40 à 16:04 heure locale) ;
+  - libvirt passe de 12.0.0-1ubuntu5.7 à 12.6.0-1ubuntu4 (`dpkg.log`) ;
+  - à 15:58:55, `conffile /etc/libvirt/qemu.conf install` ;
+  - le fichier porte la date 15:59:06, avec 45 899 octets ;
+  - l'ancien fichier est gardé en `qemu.conf.dpkg-old` (2025-10-14, 45 401 octets).
+- `qemu.conf` est en `root 0600` : la ligne 529 n'est **pas lisible sans sudo**. Le `.deb` n'est pas dans le cache d'apt. Somme attendue par dpkg : md5 `24896848…`, non comparée.
+- **Rien n'est changé** sur l'hôte ni sur les VM. La correction demande sudo et une modification de la configuration de l'hôte : c'est une question au propriétaire.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
