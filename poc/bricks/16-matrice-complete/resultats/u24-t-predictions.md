@@ -516,13 +516,26 @@ Le propriétaire a répondu « Démarre-les toi » à 2026-12-18T14:51:02Z (jour
 Le propriétaire a demandé de regarder pourquoi et comment rétablir. J'ai lancé une lecture seule dans son terminal, avec son mot de passe sudo. Le script masquait les lignes `password`, `passwd` et `secret` ; aucune ne s'est trouvée parmi les lignes actives.
 
 - **Ligne 529 du fichier actuel** : `security_driver = "none` ; il manque le guillemet fermant. Dans l'ancien fichier (`.dpkg-old`), la même ligne vaut `security_driver = "none"`.
-- **md5** : fichier actuel `80f3113c…`, ancien `40a9f93b…` ; dpkg attend `24896848…` pour le fichier du paquet. Le fichier actuel est donc celui du paquet 12.6.0, avec le réglage local remis en ligne 529, mal recopié.
+- **md5** : fichier actuel `80f3113c…`, ancien `40a9f93b…` ; dpkg attend `24896848…` pour le fichier du paquet. C'est compatible avec le fichier du paquet 12.6.0 où le réglage local aurait été remis en ligne 529 et mal recopié. Ce n'est pas prouvé : je n'ai comparé qu'à l'ancien fichier, pas au fichier du paquet.
 - **Diff ancien → actuel** :
   - cette ligne 529 ;
   - des commentaires du paquet (fautes corrigées, `backup_port_*` et `qemu_vnc` ajoutés, deux exemples retirés).
   - Les seuls réglages actifs sont `security_driver` et `swtpm_user`/`swtpm_group`, identiques dans les deux fichiers.
 - **Qui a écrit le guillemet manquant** : non établi. C'est arrivé 11 s après le `conffile install`.
+- **Écart** : le script lu sous sudo (`lire-qemu-conf.sh`, dans le scratchpad de la session) n'était ni commité ni relu avant d'être lancé. Il a lu plus que les trois lectures prévues : les lignes 515 à 540 et les réglages actifs des deux fichiers. Le script et sa sortie restent dans le scratchpad, hors de git, et seront effacés après la réparation.
+- **Démarrage automatique** (lu sans sudo) :
+  - `/etc/libvirt/qemu/autostart/` n'existe pas : aucune VM ne démarrera seule quand libvirtd sera réparé.
+  - Réseaux en démarrage automatique : `default` et un réseau hors PoC. `supply-chain-poc` n'en fait **pas** partie : il faudra le démarrer avant les VM.
+  - Domaines définis : `sc-build`, `sc-confiance`, `sc-stockage`, `sc-replay` et une VM hors PoC.
 - **Correction proposée** : remettre le guillemet en ligne 529, en gardant une copie du fichier, puis redémarrer libvirtd. `security_driver = "none"` (aucun confinement AppArmor des VM) était le réglage d'avant ; il n'est pas changé.
+
+**Prédictions de la correction** :
+- C-1 : après le `sed` ancré, la ligne 529 vaut `security_driver = "none"`, et la copie datée existe.
+- C-2 : après le redémarrage, `systemctl is-active libvirtd` rend `active` et la boucle s'arrête : plus d'erreur de syntaxe dans le journal.
+- C-3 : `timeout 20 virsh -c qemu:///system list --all` répond, sans VM en marche.
+- Si libvirt 12.6 échoue autrement, c'est l'arrêt et une question.
+- L'arrêt des VM le 15/12 a pu être brutal (libvirtd était déjà en panne à 16:02:36, heure locale) : ce point n'est pas lu.
+- Le démarrage du réseau `supply-chain-poc` et des trois VM, puis la reprise de `noble_etat`, ne font pas partie de cette correction. Précédent connu : l'observateur des Events d'Alloy peut rester muet si Alloy démarre avant l'API (08c).
 
 ## Budget
 
