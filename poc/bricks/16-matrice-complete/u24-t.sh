@@ -8,6 +8,12 @@
 # neuf de ~/.cache/supply-chain-poc/16/u24-t (données de tiers, hors de git) ; seuls codes, tailles et sommes vont au journal.
 # Ni kubectl, ni ssh, ni VM, ni Zot, ni sudo, ni signature. Les étapes sec et banc s'ajouteront après l'accord de l'envoi 1.
 # Usage (racine du dépôt) : ACCORD="Sonder HTTP (Reco.)" bash poc/bricks/16-matrice-complete/u24-t.sh sonde
+# Étape ca (voie « 443 avec certificats ») : prédictions CA-1 à CA-10 (u24-t-predictions.md, 6928702c retouché en d1e27feb).
+# Accord : « Télécharger le .deb (Reco.) », question 2026-12-18T10:39:36Z, réponse 2026-12-18T13:07:52Z ; reprises NON comprises.
+# Chaîne de l'InRelease de noble-security revérifiée hors réseau (gpgv, sommes), puis UNE requête HTTPS vers snapshot.ubuntu.com
+# pour le .deb de ca-certificates, puis lecture par dpkg-deb (-f, -c, -e, -x) sans rien exécuter. Journal : comptes, tailles et
+# sommes seulement ; ni nom de certificat, ni contenu, ni champ du contrôle hors Package, Version, Architecture.
+# Usage : ACCORD="Télécharger le .deb (Reco.)" bash poc/bricks/16-matrice-complete/u24-t.sh ca
 set -uo pipefail
 export LC_ALL=C
 umask 022
@@ -15,6 +21,7 @@ R=poc/bricks/16-matrice-complete
 C16=$HOME/.cache/supply-chain-poc/16
 W=$C16/u24-t
 BASE=http://snapshot.ubuntu.com/ubuntu/20261210T000000Z
+BASES=https://snapshot.ubuntu.com/ubuntu/20261210T000000Z
 HOTE=snapshot.ubuntu.com
 DEB=pool/main/g/gcc-defaults/gcc-x86-64-linux-gnu_13.2.0-7ubuntu1_amd64.deb
 ETAPE=${1:-}
@@ -68,7 +75,120 @@ sonde() {
   [ "$KO" = 0 ]
 }
 
+ca() {
+  local J=$R/resultats/u24-t-ca.log WCA=$C16/u24-ca MIR=$C16/u24-be1/miroir TR=$C16/u24-be1/trousseau
+  local ir ir_h xz_l xz_h xz_z ent n v_sec a_sec f_sec z_sec h_sec v_main pm_h c z r rc=0 deb ncrt nupd nlot npost nfic nblocs nmono
+  [ "${ACCORD:-}" = "Télécharger le .deb (Reco.)" ] || { echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1; }
+  test ! -e "$J" || { echo "existe déjà : $J"; exit 1; }
+  test ! -e "$WCA" || { echo "existe déjà : $WCA"; exit 1; }
+  mkdir -p "$WCA/gnupg" "$WCA/deb"; chmod 700 "$WCA/gnupg"
+  exec > >(tee "$J") 2>&1
+  echo "# u24-t.sh ca, $(date -u +%FT%TZ), $(git rev-parse --short=8 HEAD), script $(h256 "$0" | cut -c1-16)"
+  ir=$MIR/dists/noble-security/InRelease
+  echo "## CA-1 InRelease de noble-security (miroir de BE1)"
+  ir_h=$(sed -nE 's/^OK   E1 noble-security : InRelease du miroir égal au relevé : ([0-9a-f]{64})$/\1/p' "$R/resultats/u24-be1-local.log")
+  attendu "CA-1 sha256 attendu lu" "${#ir_h}" 64
+  attendu "CA-1 sha256" "$(h256 "$ir")" "$ir_h"
+  echo "## CA-2 gpgv (lignes d'état filtrées)"
+  gpgv --homedir "$WCA/gnupg" --status-fd 1 --keyring "$TR/ubuntu-keyring-2012-cdimage.gpg" --keyring "$TR/ubuntu-keyring-2018-archive.gpg" \
+    "$ir" 2>/dev/null | grep -E '^\[GNUPG:\] (VALIDSIG|NO_PUBKEY|ERRSIG|BADSIG|EXPKEYSIG|REVKEYSIG|EXPSIG) ' > "$WCA/gpgv.txt"
+  sed 's/^/  /' "$WCA/gpgv.txt"
+  attendu "CA-2 VALIDSIG" "$(grep -c '^\[GNUPG:\] VALIDSIG ' "$WCA/gpgv.txt")" 1
+  attendu "CA-2 autres états" "$(grep -vc '^\[GNUPG:\] VALIDSIG ' "$WCA/gpgv.txt")" 0
+  n=$(awk '$2 == "VALIDSIG" {print $NF}' "$WCA/gpgv.txt" | head -1)
+  attendu "CA-2 empreinte primaire dans trousseau-empreintes.txt" "$(grep -cFx "${n:-absente}" "$C16/u24-be1/trousseau-empreintes.txt")" 1
+  echo "## CA-3 Packages.xz de noble-security/main"
+  xz_l=$(awk '/^SHA256:/ {s = 1; next} /^[^ ]/ {s = 0} s && $3 == "main/binary-amd64/Packages.xz" {print $1, $2}' "$ir")
+  xz_h=${xz_l% *}; xz_z=${xz_l#* }
+  attendu "CA-3 ligne de l'InRelease" "${#xz_h}" 64
+  attendu "CA-3 sha256" "$(h256 "$MIR/dists/noble-security/main/binary-amd64/Packages.xz")" "$xz_h"
+  attendu "CA-3 taille" "$(stat -c %s "$MIR/dists/noble-security/main/binary-amd64/Packages.xz")" "$xz_z"
+  echo "## CA-4 entrée ca-certificates"
+  ent=$(xz -dc "$MIR/dists/noble-security/main/binary-amd64/Packages.xz" | awk 'BEGIN {RS = ""; FS = "\n"}
+    $1 == "Package: ca-certificates" {v = a = f = z = h = ""
+      for (i = 1; i <= NF; i++) {
+        if ($i ~ /^Version: /) v = substr($i, 10); if ($i ~ /^Architecture: /) a = substr($i, 15)
+        if ($i ~ /^Filename: /) f = substr($i, 11); if ($i ~ /^Size: /) z = substr($i, 7); if ($i ~ /^SHA256: /) h = substr($i, 9)
+      }
+      print v, a, f, z, h}')
+  attendu "CA-4 entrées" "$(printf '%s\n' "$ent" | grep -c .)" 1
+  read -r v_sec a_sec f_sec z_sec h_sec <<< "$ent"
+  attendu "CA-4 version" "${v_sec:-}" 20261130ubuntu0.24.04.1
+  attendu "CA-4 architecture" "${a_sec:-}" all
+  attendu "CA-4 taille" "${z_sec:-}" 131432
+  attendu "CA-4 sha256 (8 premiers)" "$(printf '%s' "${h_sec:-}" | cut -c1-8)" 6feae112
+  attendu "CA-4 sha256 complet lu" "${#h_sec}" 64
+  echo "  Filename : ${f_sec:-}"
+  echo "## CA-4b version de noble/main"
+  pm_h=$(sed -nE 's#^OK   E1 noble/main/Packages\.xz \(InRelease\) : ([0-9a-f]{64}) [0-9]+$#\1#p' "$R/resultats/u24-be1-local.log")
+  attendu "CA-4b Packages.xz de noble/main" "$(h256 "$MIR/dists/noble/main/binary-amd64/Packages.xz")" "${pm_h:-absent}"
+  v_main=$(xz -dc "$MIR/dists/noble/main/binary-amd64/Packages.xz" | awk 'BEGIN {RS = ""; FS = "\n"}
+    $1 == "Package: ca-certificates" {for (i = 1; i <= NF; i++) if ($i ~ /^Version: /) print substr($i, 10)}')
+  echo "  version de noble/main : ${v_main:-absente}"
+  attendu "CA-4b noble/main plus basse" "$(dpkg --compare-versions "${v_main:-0}" lt "${v_sec:-0}" && echo oui || echo non)" oui
+  if [ "$KO" != 0 ]; then
+    echo "ARRÊT : $KO écart(s) avant la requête, rien n'est téléchargé"
+    echo "## bilan : $N cas, $KO écart(s) ; fin $(date -u +%FT%TZ)"; echo "# fin $(date -u +%FT%TZ), code 1"; return 1
+  fi
+  echo "## CA-5 une requête HTTPS vers $HOTE"
+  deb=$WCA/deb/${f_sec##*/}
+  curl -q -sS -4 --noproxy '*' --proto '=https' --max-time 120 -H 'User-Agent: releve-sante-poc' -o "$deb" \
+    -w '%{http_code} %{size_download} %{redirect_url}\n' "$BASES/$f_sec" < /dev/null > "$WCA/deb.w" 2>> "$WCA/curl-err.txt" || rc=$?
+  read -r c z r < "$WCA/deb.w" || true
+  [ -n "${c:-}" ] || c=000; [ -n "${z:-}" ] || z=0; [ -n "${r:-}" ] || r=-
+  echo "  $BASES/$f_sec : code $c, redirection $r, $z octets reçus, code de sortie de curl $rc"
+  attendu "CA-5 code" "$c" 200
+  attendu "CA-5 code de sortie de curl" "$rc" 0
+  attendu "CA-5 sans redirection" "$r" -
+  if [ "$c" = 200 ]; then
+    attendu "CA-5 taille" "$(stat -c %s "$deb")" "$z_sec"
+    attendu "CA-5 sha256" "$(h256 "$deb")" "$h_sec"
+  fi
+  echo "  erreurs de curl : $(if [ -s "$WCA/curl-err.txt" ]; then grep -c . "$WCA/curl-err.txt"; else echo 0; fi) ligne(s)"
+  if [ "$KO" != 0 ]; then
+    echo "ARRÊT : écart sur la requête, fichier gardé dans le cache (u24-ca/deb), non lu"
+    echo "## bilan : $N cas, $KO écart(s) ; fin $(date -u +%FT%TZ)"; echo "# fin $(date -u +%FT%TZ), code 1"; return 1
+  fi
+  echo "## CA-6 contrôle (trois champs)"
+  attendu "CA-6 Package" "$(dpkg-deb -f "$deb" Package)" ca-certificates
+  attendu "CA-6 Version" "$(dpkg-deb -f "$deb" Version)" "$v_sec"
+  attendu "CA-6 Architecture" "$(dpkg-deb -f "$deb" Architecture)" all
+  echo "## CA-7 et CA-8 liste (dans le cache, comptes seuls)"
+  dpkg-deb -c "$deb" > "$WCA/liste.txt"
+  ncrt=$(awk '$NF ~ /^\.\/usr\/share\/ca-certificates\/mozilla\/[^\/]+\.crt$/' "$WCA/liste.txt" | grep -c .)
+  nupd=$(awk '$NF == "./usr/sbin/update-ca-certificates"' "$WCA/liste.txt" | grep -c .)
+  nlot=$(awk '$NF == "./etc/ssl/certs/ca-certificates.crt"' "$WCA/liste.txt" | grep -c .)
+  echo "  entrées de la liste : $(grep -c . "$WCA/liste.txt") ; .crt sous mozilla/ : $ncrt"
+  attendu "CA-7 au moins 100 .crt sous mozilla/" "$([ "$ncrt" -ge 100 ] && echo oui || echo non)" oui
+  attendu "CA-7 update-ca-certificates livré" "$nupd" 1
+  attendu "CA-8 lot ./etc/ssl/certs/ca-certificates.crt livré" "$nlot" 0
+  echo "## CA-9 postinst (recherche de chaîne, jamais exécuté)"
+  dpkg-deb -e "$deb" "$WCA/controle"
+  attendu "CA-9 postinst présent" "$(test -f "$WCA/controle/postinst" && echo oui || echo non)" oui
+  npost=$(grep -c 'update-ca-certificates' "$WCA/controle/postinst" 2> /dev/null || true)
+  attendu "CA-9 postinst appelle update-ca-certificates" "$([ "${npost:-0}" -ge 1 ] && echo oui || echo non)" oui
+  echo "## CA-10 extraction et blocs (comptes seuls)"
+  dpkg-deb -x "$deb" "$WCA/ext"
+  read -r nfic nblocs nmono < <(python3 -I - "$WCA/ext/usr/share/ca-certificates/mozilla" << 'EOF'
+import os, sys
+d = sys.argv[1]
+f = sorted(x for x in os.listdir(d) if x.endswith('.crt') and os.path.isfile(os.path.join(d, x)))
+b = [open(os.path.join(d, x), 'rb').read().count(b'-----BEGIN CERTIFICATE-----') for x in f]
+print(len(f), sum(b), sum(1 for k in b if k == 1))
+EOF
+)
+  echo "  fichiers .crt : ${nfic:-?} ; blocs : ${nblocs:-?} ; fichiers à un bloc : ${nmono:-?}"
+  attendu "CA-10 fichiers extraits = liste" "${nfic:-?}" "$ncrt"
+  attendu "CA-10 un bloc par fichier" "${nmono:-?}" "${nfic:-x}"
+  attendu "CA-10 blocs = fichiers" "${nblocs:-?}" "${nfic:-x}"
+  echo "  hôte visé : $HOTE seul, une requête, sans -L ; rien exécuté du .deb"
+  echo "## bilan : $N cas, $KO écart(s) ; fin $(date -u +%FT%TZ)"
+  echo "# fin $(date -u +%FT%TZ), code $([ "$KO" = 0 ] && echo 0 || echo 1)"
+  [ "$KO" = 0 ]
+}
+
 case $ETAPE in
   sonde) sonde ;;
-  *) echo "usage : ACCORD=… bash $R/u24-t.sh sonde"; exit 2 ;;
+  ca) ca ;;
+  *) echo "usage : ACCORD=… bash $R/u24-t.sh sonde|ca"; exit 2 ;;
 esac

@@ -285,6 +285,8 @@ Rien dans le cluster, ni dans Zot, ni dans les VM ; ni sudo, ni signature.
 
 **Accord à demander** : « Télécharger le .deb (Reco.) », soit une requête vers `snapshot.ubuntu.com` en HTTPS (131 432 octets), reprises non comprises. « Pas maintenant » est l'autre choix. Le script (étape `ca` de `u24-t.sh`) s'écrit après l'accord, se commite, se relit, puis se lance.
 
+**Accord** : « Télécharger le .deb (Reco.) », question à 2026-12-18T10:39:36Z, réponse à 2026-12-18T13:07:52Z (journal de la session) ; reprises non comprises. Étape `ca` écrite ensuite dans `u24-t.sh`.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
