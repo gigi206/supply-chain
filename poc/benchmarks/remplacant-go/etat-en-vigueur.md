@@ -477,7 +477,8 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - plus loin que Hermeto, qui télécharge lui-même (aiohttp) et ne lance Ruby que pour lire le verrou.
 - **Restes nommés** : Q7, l'image de prefetch doit porter ruby et rubygems 4.0 (3.6 avant le 18/12) ; identifiants mesurés
   sur le banc seul (le Nexus 3.94.0 de la phase 3 était anonyme) ; versions préliminaires (`prerelease_specs`, absent des
-  captures) ; versions de rubygems autres que 4.0 (3.6 n'est plus mesurable sur cet hôte).
+  captures) ; versions de rubygems autres que 4.0.18 (3.6 n'est plus mesurable sur cet hôte) ; phase 3 (vrai Nexus,
+  BG-5 à BG-9) mesurée sous rubygems 3.6.7 seulement, pas rejouée sous 4.0.
 - **Choix de session, validés avec le chapitre** : rubygems 3.6 seul (remplacé par 4.0 seul, à valider) ; `/etc/gemrc` refusé ; `CLOSURE_GEM` et
   `CLOSURE_RUBY`, sinon le `PATH` ; invocations en série ; adresse `downloads/` gardée dans `closure.json` ; porteurs pip des
   témoins du client (`pip-porteur` pour X5, `pip-porteur-15` pour MT-403).

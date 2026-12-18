@@ -750,4 +750,5 @@ restreint pas (comme pour pip). **Effet** : la porte admet rubygems 4.0 seul («
 est inchangé. Rejeu 41 : « 43 cas égaux sur 43 », toutes les lignes bundler du rejeu 39 (dont l'installation de propshaft
 par Bundler 2.5.22 sous rubygems 4.0.18), Maven égal au rejeu 40 ; durée 84 min 43 s, au-dessus de la fourchette prédite
 (60 à 80 min), cause non mesurée. **Prix** : un hôte ou une image en rubygems 3.6 est désormais refusé ; l'image de
-prefetch (Q7) doit porter rubygems 4.0. Statut inchangé : **Proposé**.
+prefetch (Q7) doit porter rubygems 4.0 ; la porte n'est mesurée que sur 4.0.18 ; la phase 3 (vrai Nexus) n'est pas rejouée
+sous rubygems 4.0. Statut inchangé : **Proposé**.

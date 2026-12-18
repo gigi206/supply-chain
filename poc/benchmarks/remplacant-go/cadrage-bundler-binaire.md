@@ -1017,7 +1017,7 @@ rejeu 40 (Maven et le reste).
 | `diff_fermetures` | « bilan : 43 cas égaux sur 43 ; écarts : [] » | **tenue** |
 | Maven | toutes les lignes qui nomment Maven égales au 40, durées et dossier mis à part (`maven_e2e`, MC1-MC10, `generic_e2e_maven`, Konflux maven 1010 composants) | **tenue** |
 | PW2 | « code 0 en 1 s ; roues 1 ; sdists 1 » : sans cible, comme prédit | **tenue** (le témoin ne prouve rien tant qu'un pip autre que 26 manque) |
-| le reste face au 40 | aléas déjà vus : nombres de demandes des témoins pnpm et du porteur pip, connexions 443 de yarn (32 contre 34, 52 contre 51), et l'oracle `fermer.py` sur les doublons generic (2 sorties sur 4 passages, déjà au 38). Un aléa nouveau, **côté Hermeto** : sur `fichier-dossier`, Hermeto laisse `deps/generic/a/x.bin` vide après son `FetchError` (rien au 39 ni au 40) ; la ligne closure est égale | **tenue**, un aléa Hermeto nouveau, non expliqué |
+| le reste face au 40 | relu après normalisation des durées, heures et dossiers des deux côtés : aléas déjà vus seulement, nombres de demandes des témoins pnpm et du porteur pip, PW4b (la roue nommée par la garde change avec l'ordre d'arrivée) et PW10 (329 roues et 1 refus, contre 327 et 3 : la garde arrête plus ou moins tôt selon l'ordre), connexions 443 de yarn (32 contre 34, 52 contre 51), version de mise dans les refus de cale (2026.12.10), et l'oracle `fermer.py` sur les doublons generic (2 sorties sur 4 passages, déjà au 38). Un aléa nouveau, **côté Hermeto** : sur `fichier-dossier`, Hermeto laisse `deps/generic/a/x.bin` vide après son `FetchError` (rien au 39 ni au 40) ; la ligne closure est égale | **tenue**, un aléa Hermeto nouveau, non expliqué |
 
 **Durée** : 84 min 43 s, hors de la fourchette écrite avant le rejeu (60 à 80 min) : **démentie**. Le 39 avait pris
 71 min 39 s ; la cause des 13 minutes de plus n'est pas mesurée.
@@ -1027,4 +1027,6 @@ dossier du rejeu (60 Go) effacé, 124 Go libres sur `/home`.
 
 **Ce que le rejeu 41 établit** : sur l'hôte en Ubuntu 26.10 (rubygems 4.0.18), la porte « rubygems 4.0 seul » rend au
 chapitre bundler toutes ses lignes du 39, et le chapitre Maven garde ses lignes du 40. Ce qu'il n'établit pas : PW2 reste
-sans cible, et la porte refuse désormais rubygems 3.6 (aucun hôte en 3.6 n'est mesuré, aucun n'existe ici).
+sans cible ; la porte refuse désormais rubygems 3.6 (aucun hôte en 3.6 n'est mesuré, aucun n'existe ici) ; la porte 4.0
+n'est mesurée que sur 4.0.18, sur un seul hôte ; **la phase 3 (vrai Nexus, BG-5 à BG-9) n'est pas rejouée sous
+rubygems 4.0** (troisième point de « Ce que RG4 et TM ne couvrent pas », resté ouvert : le rejeu couvre les deux premiers).
