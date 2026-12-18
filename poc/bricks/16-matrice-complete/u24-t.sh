@@ -21,6 +21,12 @@
 # lit chaque bloc par openssl x509 -noout, et rejoue l'algorithme sur le chroot trixie de la 06 en lecture seule (octets
 # comparés au lot installé). Journal : comptes, tailles et sommes seulement.
 # Usage : bash poc/bricks/16-matrice-complete/u24-t.sh lot
+# Étape sonde443 : prédictions SO-0 à SO-3 (u24-t-predictions.md, 52f60de7 retouché en e9ac592c). Accord : « Lancer la sonde
+# (Reco.) », question 2026-12-18T13:45:25Z, réponse 2026-12-18T13:46:51Z ; reprises NON comprises. Racine neuve de la couche
+# 245c91b0 sous unshare --map-root-user (sans sudo), espace SANS -n, chroot --userspec=65532:65532, lot et témoin étranger
+# (ca-poc.crt) et resolv.conf de l'hôte montés en lecture seule ; apt-helper de l'image : trois connexions HTTPS vers
+# snapshot.ubuntu.com, arrêt au premier écart. Messages d'apt gardés dans le cache ; au journal, codes, sommes et comptes.
+# Usage : ACCORD="Lancer la sonde (Reco.)" bash poc/bricks/16-matrice-complete/u24-t.sh sonde443
 set -uo pipefail
 export LC_ALL=C
 umask 022
@@ -277,9 +283,97 @@ EOF
   [ "$KO" = 0 ]
 }
 
+sonde443() {
+  local J=$R/resultats/u24-t-sonde443.log S=$W/sonde443 COUCHE_ID=245c91b0e5fdf53496508e0512203aedfb2d8e88a84e17c78745832cfec9fa71
+  local COUCHE LOT ETR ir_h deb_l deb_h deb_z lot_h rh
+  COUCHE=$C16/u24-i/oci/blobs/sha256/$COUCHE_ID; LOT=$C16/u24-ca/lot/ca-certificates.crt; ETR=$C16/../08/pki/ca-poc.crt
+  [ "${ACCORD:-}" = "Lancer la sonde (Reco.)" ] || { echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1; }
+  test ! -e "$J" || { echo "existe déjà : $J"; exit 1; }
+  test ! -e "$S" || { echo "existe déjà : $S"; exit 1; }
+  ir_h=$(sed -nE 's/^OK   E1 noble : InRelease du miroir égal au relevé : ([0-9a-f]{64})$/\1/p' "$R/resultats/u24-be1-local.log")
+  deb_l=$(awk -v p="$DEB" '$6 == p {print $4, $5}' "$R/ubuntu2404/racine-noble.txt" "$R/ubuntu2404/chroot-noble.txt" "$R/ubuntu2404/amorce-noble.txt" | sort -u)
+  [ "$(printf '%s\n' "$deb_l" | grep -c .)" = 1 ] || { echo "ligne du .deb introuvable ou ambiguë dans les listes"; exit 1; }
+  deb_h=${deb_l% *}; deb_z=${deb_l#* }
+  lot_h=$(sed -nE 's/^OK   LOT-3 sha256 du fichier écrit : ([0-9a-f]{64})$/\1/p' "$R/resultats/u24-t-lot.log")
+  rh=$(h256 /etc/resolv.conf)
+  mkdir -p "$S/racine"
+  exec > >(tee "$J") 2>&1
+  echo "# u24-t.sh sonde443, $(date -u +%FT%TZ), $(git rev-parse --short=8 HEAD), script $(h256 "$0" | cut -c1-16)"
+  echo "## SO-0 préparation (hors réseau)"
+  attendu "SO-0 sommes lues (InRelease, .deb, lot)" "${#ir_h} ${#deb_h} ${#lot_h}" "64 64 64"
+  attendu "SO-0 couche" "$(h256 "$COUCHE")" "$COUCHE_ID"
+  attendu "SO-0 lot" "$(h256 "$LOT")" "$lot_h"
+  attendu "SO-0 témoin étranger : blocs, clés" "$(grep -c 'BEGIN CERTIFICATE' "$ETR") $(grep -c 'PRIVATE KEY' "$ETR")" "1 0"
+  if ! unshare --map-auto --map-root-user tar -xf "$COUCHE" -C "$S/racine" --exclude='./dev/*' --exclude='dev/*'; then
+    echo "ARRÊT : extraction de la racine refusée"; echo "# fin $(date -u +%FT%TZ), code 1"; return 1
+  fi
+  chmod 755 "$S/racine"
+  [ "$KO" = 0 ] || { echo "ARRÊT : $KO écart(s) avant toute connexion"; echo "# fin $(date -u +%FT%TZ), code 1"; return 1; }
+  # cas : n° (SO-1…), URL, fichier, sha256, lot (/ca/lot.crt ou /ca/etranger.crt) ; sortie dans $S/<n>.out, message d'apt dans
+  # la racine (tmp/sonde/<n>.msg), jamais au journal
+  cas() {
+    # shellcheck disable=SC2016
+    unshare --map-auto --map-root-user -m -p --fork bash -c 'set -e; r=$1; lot=$2; etr=$3; n=$4; url=$5; f=$6; h=$7; ca=$8
+      mkdir -p "$r/ca" "$r/dev" "$r/proc"; : > "$r/ca/lot.crt"; : > "$r/ca/etranger.crt"
+      mount --rbind /dev "$r/dev"; mount -t proc proc "$r/proc"
+      for x in "$lot:$r/ca/lot.crt" "$etr:$r/ca/etranger.crt" "/etc/resolv.conf:$r/etc/resolv.conf"; do
+        s=${x%%:*}; c=${x#*:}; mount --bind "$s" "$c"; mount -o remount,bind,ro "$c"
+      done
+      echo "interfaces : $(awk -F: "NR > 2 {gsub(/ /, \"\", \$1); print \$1}" /proc/net/dev | paste -sd" ")"
+      set +e
+      E() { chroot --userspec=65532:65532 "$r" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C HOME=/tmp "$@" < /dev/null; }
+      echo "id : $(E id -u) $(E id -g)"
+      echo "resolv : $(E sha256sum /etc/resolv.conf | cut -c1-64)"
+      E mkdir -p "/tmp/sonde/$n"
+      E /usr/lib/apt/apt-helper -o Debug::NoLocking=1 -o "Acquire::https::CaInfo=$ca" -o Acquire::https::AllowRedirect=false \
+        download-file "$url" "/tmp/sonde/$n/$f" "SHA256:$h" > "$r/tmp/sonde/$n.msg" 2>&1
+      echo "code : $?"' _ "$S/racine" "$LOT" "$ETR" "$@" > "$S/$1.out" 2>&1
+  }
+  lire() { sed -nE "s/^$2 : (.*)$/\1/p" "$S/$1.out" | head -1; }
+  fichiers() { unshare --map-auto --map-root-user find "$S/racine/tmp/sonde/$1" -type f | grep -c .; }
+  hotes() { grep -oE '^(Get|Hit|Ign|Err):[0-9]+ https?://[^/ ]+' "$S/racine/tmp/sonde/$1.msg" | sed -E 's#.*://##' | sort -u | paste -sd' '; }
+  commun() { # n° : contrôles de l'espace
+    local ni
+    ni=$(lire "$1" interfaces | tr ' ' '\n' | grep -vcx lo)
+    echo "  interfaces de l'espace autres que lo : $ni"
+    attendu "$1 réseau de l'hôte (au moins une interface autre que lo)" "$([ "${ni:-0}" -ge 1 ] && echo oui || echo non)" oui
+    attendu "$1 id sous --userspec" "$(lire "$1" id)" "65532 65532"
+    attendu "$1 resolv.conf de l'hôte" "$(lire "$1" resolv)" "$rh"
+    echo "  hôtes vus dans le message d'apt : $(hotes "$1")"
+    attendu "$1 hôte unique" "$(hotes "$1")" "$HOTE"
+  }
+  echo "## SO-1 InRelease de noble, avec le lot"
+  cas SO-1 "$BASES/dists/noble/InRelease" InRelease "$ir_h" /ca/lot.crt
+  commun SO-1
+  attendu "SO-1 code d'apt-helper" "$(lire SO-1 code)" 0
+  attendu "SO-1 sha256" "$(unshare --map-auto --map-root-user sha256sum "$S/racine/tmp/sonde/SO-1/InRelease" 2> /dev/null | cut -c1-64)" "$ir_h"
+  if [ "$KO" = 0 ]; then
+    echo "## SO-2 même URL, avec le lot étranger"
+    cas SO-2 "$BASES/dists/noble/InRelease" InRelease "$ir_h" /ca/etranger.crt
+    commun SO-2
+    attendu "SO-2 code d'apt-helper non nul" "$([ "$(lire SO-2 code)" != 0 ] && echo oui || echo non)" oui
+    attendu "SO-2 fichiers écrits" "$(fichiers SO-2)" 0
+    attendu "SO-2 « Certificate verification failed » présent" \
+      "$([ "$(grep -c 'Certificate verification failed' "$S/racine/tmp/sonde/SO-2.msg")" -ge 1 ] && echo oui || echo non)" oui
+  fi
+  if [ "$KO" = 0 ]; then
+    echo "## SO-3 .deb de H, avec le lot"
+    cas SO-3 "$BASES/$DEB" "${DEB##*/}" "$deb_h" /ca/lot.crt
+    commun SO-3
+    attendu "SO-3 code d'apt-helper" "$(lire SO-3 code)" 0
+    attendu "SO-3 sha256" "$(unshare --map-auto --map-root-user sha256sum "$S/racine/tmp/sonde/SO-3/${DEB##*/}" 2> /dev/null | cut -c1-64)" "$deb_h"
+    attendu "SO-3 taille" "$(unshare --map-auto --map-root-user stat -c %s "$S/racine/tmp/sonde/SO-3/${DEB##*/}" 2> /dev/null)" "$deb_z"
+  fi
+  [ "$KO" = 0 ] || echo "ARRÊT au premier écart ; messages d'apt gardés dans le cache (sonde443/racine/tmp/sonde), non lus ici"
+  echo "## bilan : $N cas, $KO écart(s) ; fin $(date -u +%FT%TZ)"
+  echo "# fin $(date -u +%FT%TZ), code $([ "$KO" = 0 ] && echo 0 || echo 1)"
+  [ "$KO" = 0 ]
+}
+
 case $ETAPE in
   sonde) sonde ;;
   ca) ca ;;
   lot) lot ;;
-  *) echo "usage : ACCORD=… bash $R/u24-t.sh sonde|ca|lot"; exit 2 ;;
+  sonde443) sonde443 ;;
+  *) echo "usage : ACCORD=… bash $R/u24-t.sh sonde|ca|lot|sonde443"; exit 2 ;;
 esac

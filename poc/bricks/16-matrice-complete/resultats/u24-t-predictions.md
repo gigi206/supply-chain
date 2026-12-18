@@ -393,6 +393,8 @@ Rien dans le cluster, ni dans Zot, ni dans les VM ; ni sudo, ni installation, ni
 
 **Accord à demander** : « Lancer la sonde (Reco.) », soit trois connexions HTTPS vers `snapshot.ubuntu.com` depuis l'hôte, reprises non comprises ; « Pas maintenant » est l'autre choix. Le script (étape `sonde443` de `u24-t.sh`) s'écrit après l'accord, se commite, se relit, puis se lance.
 
+**Accord** : « Lancer la sonde (Reco.) », question à 2026-12-18T13:45:25Z, réponse à 2026-12-18T13:46:51Z (journal de la session) ; reprises non comprises. Étape `sonde443` écrite ensuite.
+
 **Relecture** : prédictions relues par le conseiller après `52f60de7` ; retouches ensuite (dossiers par cas, `AllowRedirect` lu et non éprouvé, `User-Agent`, essai hors réseau), non relues.
 
 ## Budget
