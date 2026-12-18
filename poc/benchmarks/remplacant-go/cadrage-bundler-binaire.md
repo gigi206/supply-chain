@@ -988,3 +988,16 @@ Question : porte de version de gem après RG4 et TM. **Réponse : « rubygems 4.
   X5, MT bundler, `ruby/*`) ; « bilan : 43 cas égaux sur 43 » ; les lignes Maven égales au rejeu 40 ; **PW2 reste sans cible**
   (code 0, 1 roue : aucun python de l'hôte ne porte un pip autre que 26, relevé ce jour ; les pythons de Nix n'ont pas de
   pip) ; le reste égal au rejeu 40 à ses aléas connus près.
+
+## Tests, code, RP-1 à RP-4 (2026-12-18)
+
+| Code | Mesure | Verdict |
+|---|---|---|
+| RP-1 | tests `7c1af0b5` avant le code : `TestFindGem` (3.6.7 admise par l'ancienne porte, l. 212), `TestGemDownloads` et `TestGemGuard` (4.0.18 refusée) échouent | **tenue** |
+| RP-2 | code `3def1281` : `go vet` passe, 19 paquets verts ; binaire `e282a404…` | **tenue** |
+| RP-3 | `diff_fermetures` famille ruby, binaire `e282a404`, de 13:19:09Z à 13:20:10Z : « bilan : 4 cas égaux sur 4 » ; arturo (77 fichiers) et propshaft (86) égaux à l'oracle, `closure.json` octet pour octet ; gemspec et kamal refus communs ([resultats/ruby-rp3.txt](resultats/ruby-rp3.txt)) | **tenue** |
+| RP-4 | `gem_facade_essai.sh`, de 13:20:15Z à 13:21:07Z : mêmes lignes que `gem-facade-1.txt` (83 gems, 84 composants, 82 refus sous mot de passe faux, 0 canari), sauf « rubygems 4.0.18 » dans la ligne gem, les durées, et la première erreur de `fe-sans`, qui nomme maintenant les gems de l'invocation (correction jointe du chapitre yarn 1, validée le 14/12) ([resultats/gem-facade-rp4.txt](resultats/gem-facade-rp4.txt)) | **tenue** |
+
+**Avant le rejeu 41** : binaire attendu `e282a404c3f7077868c7c7fd3244b784afb8929e3ca1a0a67f01222985abb9a2` (même code, même
+chaîne) ; durée attendue autour de celle du rejeu 39 (71 min 39 s), les cas bundler ayant de nouveau à télécharger :
+60 à 80 min. RP-5 inchangée.
