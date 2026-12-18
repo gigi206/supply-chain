@@ -186,6 +186,17 @@ func TestMavenPluginCopy(t *testing.T) {
 	}
 }
 
+func TestMavenPathCheck(t *testing.T) {
+	if err := MavenPathCheck("/home/u/.cache/x/out-1_2.3@~+"); err != nil {
+		t.Errorf("plain path refused: %v", err)
+	}
+	for _, p := range []string{"/a b", "/a,b", "/a$b", "/a'b", "/a\"b", "/a\\b", "/a`b", "/a\tb", "/a\nb"} {
+		if err := MavenPathCheck(p); err == nil {
+			t.Errorf("%q admitted", p)
+		}
+	}
+}
+
 func TestMavenSettings(t *testing.T) {
 	s, err := MavenSettings("https://repo.example/maven2")
 	if err != nil {
@@ -361,6 +372,7 @@ func TestFetchMaven(t *testing.T) {
    "resolved": "`+ju+`", "scope": "compile", "children": []}],
  "mavenPlugins": [], "mavenExtensions": [], "boms": []}`), 0o644)
 	sup := map[string]common.Digests{pu: {{Alg: "sha256", Hex: sum256(pom)}}}
+	outName := "output"
 	run := func(sup map[string]common.Digests, files map[string][]byte) (*Result, string, bool) {
 		called := false
 		testMavenRunner = func(depot string, want map[string]common.Entry) error {
@@ -374,7 +386,7 @@ func TestFetchMaven(t *testing.T) {
 			return nil
 		}
 		t.Cleanup(func() { testMavenRunner = nil })
-		out := filepath.Join(t.TempDir(), "output")
+		out := filepath.Join(t.TempDir(), outName)
 		r, err := Fetch(src, out, []lockfiles.Package{{Type: "maven", Path: "."}}, Options{Supplement: sup, Net: falsy{network.New(nil), nil}, Date: time.Unix(0, 0)})
 		if err != nil {
 			t.Fatal(err)
@@ -422,4 +434,10 @@ func TestFetchMaven(t *testing.T) {
 		t.Errorf("SHA-1 alone: mvn called %v, refusals %+v", called, r.F.Refusal)
 	}
 	os.WriteFile(filepath.Join(src, "lockfile.json"), lock, 0o644)
+	// an output under "a b,c": bin/mvn splits MAVEN_OPTS on blanks, the tail is a list split on commas (measured on 18/12/2026:
+	// « Could not find or load main class b,c… » in the probe): refused before the probe, with a clear reason
+	outName = "a b,c"
+	if r, _, called = run(sup, good); called || len(r.F.Refusal) == 0 || !strings.Contains(r.F.Refusal[0].Reason, "output path") {
+		t.Errorf("output under a b,c: mvn called %v, refusals %+v", called, r.F.Refusal)
+	}
 }
