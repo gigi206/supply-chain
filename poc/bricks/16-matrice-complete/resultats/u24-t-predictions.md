@@ -626,6 +626,27 @@ Accord « Relance témoins (Reco.) » : lectures du cluster en comptes, `noble_t
 
 **À décider** : la suite de T (le banc signe par Chains) dépend de cette reprise. La préparation à sec des tâches et pipelines `prefetch-noble` n'en dépend pas.
 
+### État du cluster et audit de la pose (2026-12-18T15:39:34Z à 15:39:49Z)
+
+Accord « Lire l'état (Reco.) », en lecture seule.
+
+**Charges** (15:39:34Z) : 19 Deployments, 1 StatefulSet, 1 DaemonSet. Seules trois ne sont pas prêtes :
+- `tekton-chains/tekton-chains-controller` 0/1 ;
+- `tsa/timestamp-authority` 0/1 ;
+- `openbao/openbao` 0/1.
+
+Les pods `Error` et `Init:Error` des autres espaces n'appartiennent à aucune charge non prête : ce sont des pods finis (passages planifiés, TaskRuns), sans effet sur les services.
+
+**OpenBao** (`bao status`, sans jeton, 15:39:40Z) : `initialized` true, **`sealed` true**, seuil 1 sur 1, progression 0, version 2.7.2, raft. Les pods de Chains et de la TSA datent du 01/12 et attendent le descellement. C'est ce que décrivent `openbao.sh` (`deverrouiller`) et `redemarrer.sh`, l.147 à 160.
+
+**Audit de la pose dans Grafana** (sélecteur `{noeud="sc-confiance", source="audit-k8s"}`, 1 h, 15:39:49Z) :
+- 17 627 lignes d'audit ;
+- **9** nomment `prefetch-deb-noble-sortie`, **15** `ca-snapshot-ubuntu`, **48** `sortie-noble-deb` ;
+- 209 767 lignes toutes sources (`{source=~".+"}`).
+- **La pose est consultable dans Grafana.** Le constat « non lu » de la note précédente est levé.
+
+**Réparation possible** (non faite) : `mise run confiance:openbao -- deverrouiller controle`, puis recréer les pods de la TSA et de Chains comme `redemarrer.sh` l.151 et 158, puis lancer le témoin de la TSA. Avant, renommer les journaux `openbao-deverrouiller.log` et `openbao-controle.log` en `-avant-16-noble.log`. L'autre voie est `redemarrer.sh` en entier, qui arrête aussi les VM proprement et vérifie Kata, les CronJobs et Alloy.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
