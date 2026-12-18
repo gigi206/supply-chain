@@ -294,3 +294,4 @@
 16 Ubuntu 24.04 : T, reprise OpenBao faite	2026-12-18T15:50:07Z	RP-1 à RP-6 tenues (15:49:29Z-15:49:45Z) ; 2 lancements sans bash refusés (664)
 16 Ubuntu 24.04 : T, copies et sec	2026-12-18T16:34:03Z	copies noble des 3 tâches (3427fc1d, d5e0e0e2) ; sec 73 cas 0 écart (16:32:30Z-16:33:28Z) ; T-0a et T-0b = 835c2f4a
 16 Ubuntu 24.04 : T, banc passage 1	2026-12-18T17:13:27Z	u24-t-banc.sh (a29eefcd, f80052b8) ; prefetch 443 et preparer tenus ; construction coupée (code 124) à l installation de l amorce ; 12 écarts ; tout retiré
+16 Ubuntu 24.04 : T, cause et sec passage 2	2026-12-18T17:19:52Z	u24-t-debconf.sh (A 124, B 0) ; copie corrigée (DEBIAN_FRONTEND) ; sec 73 cas 0 écart (17:18:21Z-17:18:54Z) ; banc retouché (entrée, diagnostic)

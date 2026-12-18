@@ -825,7 +825,7 @@ Dossier d'essai effacé après annonce.
 
 ### Résultat du banc, passage 1 (18/12, 16:44:17Z à 17:11:57Z) : construction coupée, 12 écarts
 
-[Journal](u24-t-banc.log), sur `f80052b8`. Le script rend le code 1.
+[Journal](u24-t-banc-passage1.log), sur `f80052b8`. Le script rend le code 1.
 
 **Tenu**
 - Lectures de départ : copies égales au marqueur `sec-ok` ; politique noble relue (sélecteur à deux étiquettes, 443/TCP hors plages privées) ; clé du ConfigMap égale au lot `b918b8b1…`.
@@ -868,6 +868,34 @@ Lecture faite d'avance : **mécanisme et remède mesurés**. Reste non mesuré :
 - `sec` est à rejouer : le sha256 de la copie change. Le passage 1 est renommé [`u24-t-sec-passage1.log`](u24-t-sec-passage1.log), le marqueur `sec-ok-passage1` ; le dossier `16/u24-t/sec` a été effacé après annonce.
 
 **Prédiction du passage 2 de `sec`** : 73 cas, 0 écart, comme au passage 1. Le bloc de l'amorce de T-2 se lit « égal (… lignes) hors DEBIAN_FRONTEND (1 ligne) ». T-0a et T-0b redonnent `835c2f4a…`.
+
+**Résultat du passage 2 de `sec`** (18/12, 17:18:21Z à 17:18:54Z, [journal](u24-t-sec.log)) : 73 cas, 0 écart, marqueur `sec-ok` écrit. Le bloc de l'amorce se lit « égal (6 lignes) hors DEBIAN_FRONTEND (1 ligne) », les cinq autres blocs sont égaux, et T-0a et T-0b redonnent `835c2f4a…`.
+
+### Passage 2 du banc : retouches et prédictions (à sec, avant la question)
+
+**Retouches de `u24-t-banc.sh`** :
+- le journal du passage 1 est renommé [`u24-t-banc-passage1.log`](u24-t-banc-passage1.log), et le cache `16/u24-t/banc` est renommé `banc-passage1` (rien d'effacé) ;
+- **entrée relevée** : avant le script, `readlink /proc/self/fd/0` par un `exec` de même forme (sans `-i`) ;
+- **diagnostic si la construction échoue**, par un `exec` fait avant tout retrait :
+  - les processus, avec leur état et leur entrée ;
+  - la fin de `/w/apt-amorce.log` et de `/w/mm-*.log` ;
+  - le contenu de `/w` ;
+- l'accord attendu admet la réponse à la question de reprise.
+
+Le script de construction tourne toujours par `exec` sans `-i`. C'est voulu : la correction de la copie est éprouvée dans la condition qui l'a figée.
+
+**Prédictions** : T-7 à T-20 inchangées. On ajoute :
+- **entrée d'un `exec` sans `-i`** : pas `/dev/null`. Confiance moyenne : la coupure du passage 1 et la mesure A l'expliquent, mais l'entrée n'est pas lue ;
+- **T-11** : installation de l'amorce en moins de 60 s (2 s en local) ;
+- **T-20** : la durée se lit cette fois ; le seuil de 20 min est gardé. Au passage 1, prefetch et preparer prenaient environ 2 min 30 s.
+
+**Portée de la reprise** : le banc complet. Le PVC est retiré, donc la construction seule n'a plus de miroir.
+- Environ 211 connexions HTTPS vers `snapshot.ubuntu.com`, environ 140 Mo, une seconde fois.
+- Le PVC de 3 Gi, trois pods nus.
+- Les `exec` : copie du script, entrée, script, relevés, et diagnostic en cas d'échec.
+- Les comptes Grafana : au plus 21 requêtes.
+- Tout est retiré à la fin, même en cas d'échec.
+- Les reprises (5xx, DNS) ne sont comprises que si la réponse les nomme.
 
 ## Budget
 

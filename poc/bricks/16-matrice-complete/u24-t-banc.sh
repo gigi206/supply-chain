@@ -10,7 +10,7 @@
 #   (Kata, privilégié, script entier par exec, puis relevés par un second exec) ; tout retiré à la fin, même en échec
 # Valeurs lues dans les fichiers (journaux, listes, scripts de BE1b et L1, pipeline bookworm signée), jamais recopiées.
 # Usage (racine du dépôt) : ACCORD="Banc complet (Reco.)" DISTRO=rke2 mise exec -- bash poc/bricks/16-matrice-complete/u24-t-banc.sh
-#   (journal : resultats/u24-t-banc.log ; refuse de tourner s'il existe : le renommer en -passageN.log avant de repasser)
+#   (journal : resultats/u24-t-banc.log ; passage 1 renommé u24-t-banc-passage1.log ; refuse de tourner s'il existe : le renommer en -passageN.log avant de repasser)
 set -euo pipefail
 export LC_ALL=C
 h=$(cd "$(dirname "$0")" && pwd)
@@ -271,10 +271,22 @@ etape_banc() {
   kubectl wait -n "$NS" pod/essai-u24-construire --for=condition=Ready --timeout=900s < /dev/null > /dev/null || { echo "KO   pod essai-u24-construire non prêt" >&2; exit 1; }
   echo "pod prêt à $(date -u +%H:%M:%S) sur $(kubectl get pod -n "$NS" essai-u24-construire -o jsonpath='{.spec.nodeName}, runtimeClassName {.spec.runtimeClassName}' < /dev/null)"
   kubectl exec -i -n "$NS" essai-u24-construire -- sh -c 'cat > /tmp/construire.sh' < "$T/construire.sh"
+  # passage 2 : entrée d'un exec sans -i sous Kata, par la même forme que celle du script (mesure qui manquait au passage 1)
+  echo "entrée d'un exec sans -i : $(kubectl exec -n "$NS" essai-u24-construire -- sh -c 'echo "$(readlink /proc/self/fd/0) ; $(ls -l /proc/self/fd/0 | cut -c1-10)"' < /dev/null 2>&1 | head -n 1)"
   attendu "script copié (sha256)" "$(kubectl exec -n "$NS" essai-u24-construire -- sha256sum /tmp/construire.sh < /dev/null | cut -c1-64)" "$(sha "$T/construire.sh")"
   echo "### script de construire-builder (copie) dans le pod, de $(date -u +%H:%M:%S)"
   timeout 1500 kubectl exec -n "$NS" essai-u24-construire -- bash -c 'bash /tmp/construire.sh 2>&1 | tee -a /proc/1/fd/1; exit ${PIPESTATUS[0]}' < /dev/null > "$x/construire.log" 2>&1 || rc=$?
   echo "à $(date -u +%H:%M:%S), code $rc"
+  if [ "$rc" != 0 ]; then # passage 2 : diagnostic avant tout retrait (au passage 1, apt-amorce.log est parti avec le pod)
+    kubectl exec -n "$NS" essai-u24-construire -- bash -c 'export LC_ALL=C
+      echo "=== processus (pid, état, entrée, commande)"
+      for d in /proc/[0-9]*; do c=$(tr "\0" " " < "$d/cmdline" 2> /dev/null | cut -c1-160); [ -n "$c" ] || continue
+        echo "${d#/proc/} $(awk "{print \$3}" "$d/stat" 2> /dev/null) $(readlink "$d/fd/0" 2> /dev/null) $c"; done
+      echo "=== fin de /w/apt-amorce.log"; tail -n 60 /w/apt-amorce.log 2> /dev/null || echo absent
+      for f in /w/mm-*.log; do [ -e "$f" ] || continue; echo "=== fin de $f"; tail -n 40 "$f"; done
+      echo "=== /w"; ls -la /w' < /dev/null 2>&1 | sed '/jeton\|token/I c\[ligne masquée : motif jeton|token]' > "$x/diagnostic.txt" || true
+    echo "### diagnostic (code $rc), avant retrait"; head -n 250 "$x/diagnostic.txt" | sed 's/^/     /'
+  fi
   sed '/jeton\|token/I c\[ligne masquée : motif jeton|token]' "$x/construire.log" | sed 's/^/     /'
   l=$x/construire.log
   m=$(kubectl exec -n "$NS" essai-u24-construire -- cat /resultats/DIGEST_CONSTRUIT < /dev/null 2> /dev/null || true)
@@ -328,11 +340,12 @@ etape_banc() {
   [ "$ECARTS" = 0 ]
 }
 
-[ "${ACCORD:-}" = "Banc complet (Reco.)" ] || { echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1; }
+# passage 1 : « Banc complet (Reco.) » ; passage 2 (reprise après la coupure) : réponse à la question de reprise
+case ${ACCORD:-} in "Banc complet (Reco.)"|"Relance (Reco.)"|"Relance, reprises incl.") ;; *) echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1 ;; esac
 [ ! -e "$J" ] || { echo "journal de premier passage présent : $J ; le renommer en -passageN.log avant de repasser" >&2; exit 1; }
 [ ! -e "$T" ] || { echo "existe déjà : $T" >&2; exit 1; }
 mkdir -p "$T"
-{ echo "# u24-t-banc.sh, $(date -u +%Y-%m-%dT%H:%M:%SZ), HEAD $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha "$0" | cut -c1-16)"
+{ echo "# u24-t-banc.sh, accord « $ACCORD », $(date -u +%Y-%m-%dT%H:%M:%SZ), HEAD $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha "$0" | cut -c1-16)"
   etape_banc
   echo "# fin, $(date -u +%Y-%m-%dT%H:%M:%SZ)"; } 2>&1 | sed -e "s#$HOME#~#g" -E -e 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#[adresse masquée]#g' | tee "$J"
 exit "${PIPESTATUS[0]}"

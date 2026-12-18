@@ -1,0 +1,130 @@
+# u24-t.sh sec, 2026-12-18T17:18:21Z, 59acbcd7, script 0cd3e043e46d5a16
+  place libre de /home au début : 135930126336 octets
+## E entrées
+OK   E sha256 de la couche de l'image : 245c91b0e5fdf53496508e0512203aedfb2d8e88a84e17c78745832cfec9fa71
+OK   E témoin a1 de BE1b lu (une valeur) : 1
+OK   E recette de BE1b lue (SNAP, SDE, 2 sources, 5 crochets) : 20261210T000000Z 1796860800 2 5
+OK   E noble : InRelease du miroir de BE1 égal au relevé : cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+OK   E noble-security : InRelease du miroir de BE1 égal au relevé : b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+OK   E .deb du chroot dans le miroir de BE1 (sha256 de la liste) : 132
+OK   E .deb de l'amorce (cache de L1) : 21
+## T-0 bâti t0a
+OK   T-0 t0a : code de l'installation de l'amorce : 0
+OK   T-0 t0a : mmdebstrap de l'amorce : mmdebstrap 1.4.3
+OK   T-0 t0a : interfaces de l'espace : lo
+OK   T-0 t0a : lignes Get, Hit, Ign ou Err en http(s) : 0
+OK   T-0 t0a : code de mmdebstrap : 0
+OK   T-0 t0a : ligne « skipping output/dev as requested » : 1
+  t0a.tar : 386048000 octets
+OK   T-0 t0a : sha256 du chroot égal à a1 de BE1b : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+## T-0b arbre neuf (2 InRelease, 4 Packages.xz et leurs copies by-hash, .deb du chroot)
+OK   T-0b noble/main : Packages.xz (sha256 et taille de l'InRelease) : 2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451 1401160
+OK   T-0b noble/universe : Packages.xz (sha256 et taille de l'InRelease) : ba9057fa1b91438cc8a1d26808d00c85389fe101d0c1496254df97236405599a 15037908
+OK   T-0b noble-security/main : Packages.xz (sha256 et taille de l'InRelease) : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df 1309464
+OK   T-0b noble-security/universe : Packages.xz (sha256 et taille de l'InRelease) : dbce468985047305c2ea921eff0ded7a1caa2e8d5b50375ab8e26c70e0fb827a 1288884
+OK   T-0b .deb du chroot copiés et revérifiés : 132
+OK   T-0b fichiers de l'arbre (2 InRelease, 8 index, .deb) : 142
+OK   T-0b index non compressés ou Translation : 0
+## T-0 bâti t0b
+OK   T-0 t0b : code de l'installation de l'amorce : 0
+OK   T-0 t0b : mmdebstrap de l'amorce : mmdebstrap 1.4.3
+OK   T-0 t0b : interfaces de l'espace : lo
+OK   T-0 t0b : lignes Get, Hit, Ign ou Err en http(s) : 0
+OK   T-0 t0b : code de mmdebstrap : 0
+OK   T-0 t0b : ligne « skipping output/dev as requested » : 1
+  t0b.tar : 386048000 octets
+OK   T-0 t0b : sha256 du chroot égal à a1 de BE1b : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+lecture : T-0a et T-0b tenues, la forme Packages.xz seule est établie
+## T-1 sources ancrées hors d'elles-mêmes
+OK   T-1 prefetch-deb.signee.yaml : signature (clé des tâches) : acceptée
+OK   T-1 construire-builder.signee.yaml : signature (clé des tâches) : acceptée
+OK   T-1 preparer-builder (07d) : signature : acceptée
+OK   T-1 digests de référence lus (une valeur chacun) : 71 71 71
+Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris, décalage de l'époque 0 : +01:00)
+OK   T-1 prefetch-deb : digest dans le Zot jetable (16-d12) : sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+OK   T-1 construire-builder : digest (16-d12) : sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+OK   T-1 preparer-builder : digest (07d) : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+Zot jetable arrêté et effacé
+## T-2 prefetch-deb
+  chemins JSON différents : .spec.params .spec.stepTemplate.volumeMounts .spec.steps[0].env .spec.steps[0].image .spec.steps[0].script .spec.volumes
+  script : 49 lignes source, 53 lignes copie ; 13 ligne(s) source touchée(s), 17 ligne(s) de copie
+OK   T-2 prefetch-deb : chemins JSON différents : .spec.params .spec.stepTemplate.volumeMounts .spec.steps[0].env .spec.steps[0].image .spec.steps[0].script .spec.volumes
+## T-2 preparer-builder
+  chemins JSON différents : .spec.params .spec.results .spec.steps[0].env .spec.steps[0].script
+  script : 15 lignes source, 28 lignes copie ; 0 ligne(s) source touchée(s), 13 ligne(s) de copie
+OK   T-2 preparer-builder : chemins JSON différents : .spec.params .spec.results .spec.steps[0].env .spec.steps[0].script
+## T-2 construire-builder
+  chemins JSON différents : .spec.params .spec.steps[0].env .spec.steps[0].image .spec.steps[0].script .spec.workspaces
+  script : 153 lignes source, 168 lignes copie ; 43 ligne(s) source touchée(s), 58 ligne(s) de copie
+  bloc fonction mm : égal (17 lignes)
+  bloc installation de l amorce : égal (6 lignes) hors DEBIAN_FRONTEND (1 ligne)
+  bloc contrôle de Go : égal (11 lignes)
+  bloc ajout de Go : égal (9 lignes)
+  bloc témoins TCP : égal (4 lignes)
+  bloc layout OCI : égal (24 lignes)
+OK   T-2 construire-builder : chemins JSON différents : .spec.params .spec.steps[0].env .spec.steps[0].image .spec.steps[0].script .spec.workspaces
+OK   T-2 construire-builder : blocs nommés égaux à la source (mm, amorce, Go, témoins TCP, layout) : 6
+## T-3 segment de mm joué hors réseau (faux mmdebstrap, racine de la couche, unshare -n -m)
+OK   T-3 --include de L1 lu (une ligne) : 1
+segment : 29 lignes, dernière : mm chroot buildd --skip=output/dev
+  chroot : --skip=output/dev, une fois de chaque côté : oui
+  chroot : arguments de BE1b et de la copie (miroir et cible ramenés, --skip retiré) : égaux
+  chroot : position de --skip (BE1b, copie) : 4 5
+  racine : --variant=minbase : 1
+  racine : --include de L1 : 1
+  racine : crochets --customize-hook : 7
+  racine : SDE : SDE=1796860800
+OK   T-3 chroot : --skip=output/dev une fois de chaque côté : oui
+OK   T-3 chroot : arguments égaux à ceux de BE1b (miroir, cible et place de --skip près) : égaux
+OK   T-3 racine : --variant=minbase, --include de L1, 7 crochets : 1 1 7
+OK   T-3 racine : SOURCE_DATE_EPOCH : SDE=1796860800
+## T-4 paramètres lus dans les fichiers
+  union : 205 chemins, 121106378 octets
+  hors de pool/main et pool/universe : 0
+  amorce hors de l union : 0
+OK   T-4 union des trois listes : 205 chemins, 121106378 octets
+OK   T-4 chemins hors de pool/main et pool/universe : 0
+OK   T-4 amorce incluse dans l'union : 0
+OK   T-4 InRelease noble : une somme lue : 1
+  InRelease noble : cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+OK   T-4 InRelease noble-security : une somme lue : 1
+  InRelease noble-security : b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+OK   T-4 archive Go : une somme lue : 1
+  archive Go : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   T-4 manifeste Go : une somme lue : 1
+  manifeste Go : 2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+OK   T-4 archive Node : une somme lue : 1
+  archive Node : 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
+OK   T-4 manifeste Node : une somme lue : 1
+  manifeste Node : dcfc491f4db505a37f5a5e3df27f71f1e185782c38306e21d3cc8f39829002e4
+OK   T-4 bin/node : une somme lue : 1
+  bin/node : 8d6c23efd53826dd23137d83c44b504c0909357067947bfc3245513ad42027c6
+OK   T-4 lot de certificats : une somme lue : 1
+  lot de certificats : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+OK   T-4 lot du cache égal au journal de lot : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+OK   T-4 archive Node du cache (N3) égale à N4 : 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
+OK   T-4 extraction de la copie : un seul fichier : 1
+OK   T-4 bin/node extrait égal au témoin : 8d6c23efd53826dd23137d83c44b504c0909357067947bfc3245513ad42027c6
+## T-6 chaînes des copies
+OK   T-6 prefetch-deb.yaml : trixie, bookworm, snapshot.debian.org : 0
+OK   T-6 preparer-builder.yaml : trixie, bookworm, snapshot.debian.org : 0
+OK   T-6 construire-builder.yaml : trixie, bookworm, snapshot.debian.org : 0
+OK   T-6 prefetch-deb : URL en http:// : 0
+OK   T-6 construire-builder : témoin DNS vers snapshot.ubuntu.com : 1
+  prefetch-deb.yaml : 27 lignes neuves
+OK   T-6 prefetch-deb.yaml : lignes neuves avec une adresse IPv4 : 0
+OK   T-6 prefetch-deb.yaml : lignes neuves avec sc-, hors du nom du registre Zot (sc-stockage.poc.test:5000/, déjà dans la source) : 0
+  preparer-builder.yaml : 20 lignes neuves
+OK   T-6 preparer-builder.yaml : lignes neuves avec une adresse IPv4 : 0
+OK   T-6 preparer-builder.yaml : lignes neuves avec sc-, hors du nom du registre Zot (sc-stockage.poc.test:5000/, déjà dans la source) : 0
+  construire-builder.yaml : 63 lignes neuves
+OK   T-6 construire-builder.yaml : lignes neuves avec une adresse IPv4 : 0
+OK   T-6 construire-builder.yaml : lignes neuves avec sc-, hors du nom du registre Zot (sc-stockage.poc.test:5000/, déjà dans la source) : 0
+## T-5 nettoyage
+OK   T-5 racines, tars, arbre et Zot jetable effacés : 0
+OK   T-5 fichiers écrits sous 16/, hors de 16/u24-t/sec et du journal brut : 0
+OK   T-5 dépôt : chemins nouveaux ou modifiés : 0
+  place occupée par 16/u24-t/sec : 73815 octets ; place libre de /home à la fin : 135919792128 octets
+marqueur sec-ok écrit : sha256 des trois copies
+## bilan : 73 cas, 0 écart(s) ; fin 2026-12-18T17:18:54Z
+# fin 2026-12-18T17:18:54Z, code 0
