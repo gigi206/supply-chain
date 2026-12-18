@@ -56,7 +56,7 @@
 #   rejeu           pose aussi les deux politiques de M1b, prefetch-racine-rpm-sortie avant builds-sans-internet, et attend quatre labels
 # rpm_appliquer est désormais historique : il attend un NotIn à trois labels, alors que builds-sans-internet du dépôt en porte quatre.
 # Sortie 443 du prefetch-deb de noble (brique 16, Ubuntu 24.04, jalon T ; « Sélecteur noble (Reco.) », réponse du propriétaire le
-# 2026-12-18 à 14:39:01Z ; ajoutée à sec le 18/12/2026, NON POSÉE ; prédictions : ../16-matrice-complete/resultats/u24-t-predictions.md,
+# 2026-12-18 à 14:39:01Z ; ajoutée à sec le 18/12/2026, POSÉE le 18/12/2026 à 15:06:12Z ; prédictions : ../16-matrice-complete/resultats/u24-t-predictions.md,
 # section « Pose de la sortie 443 ») ; politique ../16-matrice-complete/ubuntu2404/politiques/prefetch-deb-noble-sortie.yaml et
 # ConfigMap ca-snapshot-ubuntu (lot de certificats de noble, bâti par u24-t.sh lot) :
 #   noble_sec       hôte seul : politiques du dépôt (les neuf), invariants rpm, M1b et noble ; lot du cache conforme ; contre-épreuves :
@@ -68,7 +68,7 @@
 #                   ConfigMap posé et relu (sha256 de la clé égal au lot), politique posée et valide ; invariants dans le cluster
 #   noble_temoins   (accord) trois pods runc (outils-prefetch) aux labels prefetch-deb + pipelineTask prefetch-noble, prefetch-deb seul,
 #                   aucun ; lot monté depuis le ConfigMap ; snapshot.ubuntu.com en 443 (TLS vérifié par le lot) et en 80, sans suivre
-#                   de redirection
+#                   de redirection ; DNS attendu 6 fois au plus ; un échec DNS s'écrit « non résolu », jamais « refusé »
 #   noble_retirer   (accord) politique noble puis ConfigMap supprimés ; invariants rpm et M1b
 #   rejeu           pose aussi la politique noble (pas le ConfigMap : le lot vient d'un cache perdu par un rejeu, écart au prix annoncé)
 #
@@ -431,18 +431,24 @@ etape_noble_appliquer() {
   invariants_m1b_c
   invariants_noble
 }
-DESTINATIONS_NOBLE='import hashlib, http.client, socket, ssl
+DESTINATIONS_NOBLE='import hashlib, http.client, socket, ssl, time
 print("lot monté : " + hashlib.sha256(open("/etc/ca-ubuntu/ca-certificates.crt", "rb").read()).hexdigest())
 n = "snapshot.ubuntu.com"
-try: print(f"DNS {n} : résolu ({socket.getaddrinfo(n, None)[0][4][0]})")
-except Exception as e: print(f"DNS {n} : échec ({type(e).__name__})")
+for essai in range(1, 7):  # attente bornée du DNS (kube-dns seul) : 6 essais à 5 s d écart au plus
+    try:
+        a = socket.getaddrinfo(n, None)[0][4][0]; print(f"DNS {n} : résolu ({a}, essai {essai})"); break
+    except socket.gaierror as e:
+        if essai == 6: print(f"DNS {n} : échec ({type(e).__name__}, essai {essai})")
+        else: time.sleep(5)
 c = ssl.create_default_context(cafile="/etc/ca-ubuntu/ca-certificates.crt")
 chemin = "/ubuntu/20261210T000000Z/dists/noble/InRelease"
-for port, k in [(443, lambda: http.client.HTTPSConnection("snapshot.ubuntu.com", 443, timeout=8, context=c)),
-                (80, lambda: http.client.HTTPConnection("snapshot.ubuntu.com", 80, timeout=8))]:
+for port, k in [(443, lambda: http.client.HTTPSConnection(n, 443, timeout=8, context=c)),
+                (80, lambda: http.client.HTTPConnection(n, 80, timeout=8))]:
     try:
         h = k(); h.request("HEAD", chemin, headers={"User-Agent": "releve-sante-poc"}); r = h.getresponse()
         print(f"{port} : joint (HTTP {r.status})")
+    except socket.gaierror as e:
+        print(f"{port} : non résolu ({type(e).__name__})")
     except Exception as e:
         print(f"{port} : refusé ({type(e).__name__})")'
 temoins_noble() { # trois pods : n° label-task label-pipelineTask (- : absent) ; lot monté depuis le ConfigMap ; aucune redirection suivie
@@ -473,11 +479,11 @@ etape_noble_temoins() {
   h=$(sed -nE 's/^OK   LOT-3 sha256 du fichier écrit : ([0-9a-f]{64})$/\1/p' "$LOT_NOBLE_LOG")
   temoins_noble
   r() { sed -nE "s/^     $2 : (joint|refusé).*/\1/p" "$T/noble-sortie-noble-$1.txt" | head -1; }
+  attendu "noble : DNS résolu" "$(sed -nE 's/^     DNS snapshot.ubuntu.com : (résolu|échec).*/\1/p' "$T/noble-sortie-noble-noble.txt")" résolu
   attendu "noble : lot monté" "$(sed -nE 's/^     lot monté : ([0-9a-f]{64})$/\1/p' "$T/noble-sortie-noble-noble.txt")" "$h"
   attendu "noble : 443 (HTTP 200 attendu)" "$(sed -nE 's/^     443 : (.*)$/\1/p' "$T/noble-sortie-noble-noble.txt")" "joint (HTTP 200)"
   attendu "noble : 80 (HTTP 301 attendu)" "$(sed -nE 's/^     80 : (.*)$/\1/p' "$T/noble-sortie-noble-noble.txt")" "joint (HTTP 301)"
   attendu "prefetch-deb seul : DNS résolu (sinon le refus en 443 ne prouve rien)" "$(sed -nE 's/^     DNS snapshot.ubuntu.com : (résolu|échec).*/\1/p' "$T/noble-sortie-noble-deb.txt")" résolu
-  attendu "prefetch-deb seul : 443 refusé par la connexion, non par le DNS" "$(sed -nE 's/^     443 : (.*)$/\1/p' "$T/noble-sortie-noble-deb.txt" | grep -vc gaierror || true)" 1
   attendu "prefetch-deb seul : 443" "$(r deb 443)" refusé
   attendu "prefetch-deb seul : 80 (HTTP 301 attendu)" "$(sed -nE 's/^     80 : (.*)$/\1/p' "$T/noble-sortie-noble-deb.txt")" "joint (HTTP 301)"
   attendu "sans label : DNS résolu (sinon les refus ne prouvent rien)" "$(sed -nE 's/^     DNS snapshot.ubuntu.com : (résolu|échec).*/\1/p' "$T/noble-sortie-noble-sans-label.txt")" résolu
