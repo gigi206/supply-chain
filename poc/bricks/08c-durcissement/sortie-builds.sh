@@ -55,6 +55,20 @@
 #   m1b_retirer     (accord) NotIn à trois labels d'abord, puis les deux politiques de M1b supprimées ; invariants rpm
 #   rejeu           pose aussi les deux politiques de M1b, prefetch-racine-rpm-sortie avant builds-sans-internet, et attend quatre labels
 # rpm_appliquer est désormais historique : il attend un NotIn à trois labels, alors que builds-sans-internet du dépôt en porte quatre.
+# Sortie 443 du prefetch-deb de noble (brique 16, Ubuntu 24.04, jalon T ; « Sélecteur noble (Reco.) », réponse du propriétaire le
+# 2026-12-18 à 14:39:01Z ; ajoutée à sec le 18/12/2026, NON POSÉE ; prédictions : ../16-matrice-complete/resultats/u24-t-predictions.md,
+# section « Pose de la sortie 443 ») ; politique ../16-matrice-complete/ubuntu2404/politiques/prefetch-deb-noble-sortie.yaml et
+# ConfigMap ca-snapshot-ubuntu (lot de certificats de noble, bâti par u24-t.sh lot) :
+#   noble_sec       hôte seul : politiques du dépôt (les neuf), invariants rpm, M1b et noble ; lot du cache conforme ; contre-épreuves :
+#                   politique noble sans le label tekton.dev/task (un pod au seul pipelineTask serait retenu et sous le refus) ;
+#                   politique noble absente (le pod de noble n'aurait que prefetch-deb-sortie)
+#   noble_appliquer (accord) état de départ contrôlé (NotIn à quatre labels, politique noble et ConfigMap absents) ; dry-run serveur ;
+#                   ConfigMap posé et relu (sha256 de la clé égal au lot), politique posée et valide ; invariants dans le cluster
+#   noble_temoins   (accord) trois pods runc (outils-prefetch) aux labels prefetch-deb + pipelineTask prefetch-noble, prefetch-deb seul,
+#                   aucun ; lot monté depuis le ConfigMap ; snapshot.ubuntu.com en 443 (TLS vérifié par le lot) et en 80, sans suivre
+#                   de redirection
+#   noble_retirer   (accord) politique noble puis ConfigMap supprimés ; invariants rpm et M1b
+#   rejeu           pose aussi la politique noble (pas le ConfigMap : le lot vient d'un cache perdu par un rejeu, écart au prix annoncé)
 #
 # Usage (racine du dépôt) : DISTRO=rke2 mise exec -- poc/bricks/08c-durcissement/sortie-builds.sh <étape>…   (journal : resultats/sortie-<étape>.log)
 set -euo pipefail
@@ -69,6 +83,10 @@ REGLE_RPM=$here/../05-rpm-mock/politiques/prefetch-rpm-sortie.yaml
 POL_M3=$here/../05-rpm-mock/politiques/construction-rpm-sans-sortie.yaml   # posée par s1.sh m3_reseau (17/11/2026)
 REGLE_M1B_P=$here/../05-rpm-mock/politiques/prefetch-racine-rpm-sortie.yaml
 POL_M1B_C=$here/../05-rpm-mock/politiques/construction-racine-rpm-sans-sortie.yaml
+REGLE_NOBLE=$here/../16-matrice-complete/ubuntu2404/politiques/prefetch-deb-noble-sortie.yaml   # ajoutée le 18/12/2026 (16, noble)
+LOT_NOBLE=$HOME/.cache/supply-chain-poc/16/u24-ca/lot/ca-certificates.crt   # bâti par 16/u24-t.sh lot (cache, hors de git)
+LOT_NOBLE_LOG=$here/../16-matrice-complete/resultats/u24-t-lot.log
+CM_NOBLE=ca-snapshot-ubuntu
 IMAGE=$REG/plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc   # prefetch.sh (03)
 LIMITES='{"cpu": "500m", "memory": "256Mi"}'
 T=$W/sortie-builds
@@ -79,7 +97,7 @@ politiques() { { kubectl get networkpolicy -n builds -o json </dev/null; kubectl
   | jq -s '{items: ([.[].items[]])}' > "$T/politiques.json"; }
 sel() { jq -r -L "$b08" "include \"selecteurs\"; $1" "$T/politiques.json"; }   # filtre jq sur les politiques de builds
 DEPOT_POL=("$b08/politique/construction-sans-sortie.yaml" "$b08/politique/prefetch-sortie.yaml" "$REGLE" "$REGLE_DEB" "$REGLE_RPM"
-  "$POL_M3" "$REGLE_M1B_P" "$POL_M1B_C")   # les trois dernières ajoutées le 19/11/2026 (M1b de la 05)
+  "$POL_M3" "$REGLE_M1B_P" "$POL_M1B_C" "$REGLE_NOBLE")   # trois ajoutées le 19/11/2026 (M1b de la 05), la dernière le 18/12/2026 (16)
 politiques_depot() { # mêmes politiques, lues dans le dépôt : YAML vers JSON par le moteur de gabarits de Helm (helm template, hors ligne,
   # comme audit_json de durcissement.sh), sans lecture du cluster. Inventaire du cluster relevé à 13:55 UTC (sortie-appliquer.log) :
   # construction-sans-sortie, prefetch-sortie, builds-sans-internet
@@ -138,6 +156,18 @@ invariants_m1b_c() { # sur les politiques déjà relues : la construction de M1b
     "$(sel '[.items[] | select(selectionne({"tekton.dev/task": "construire-racine-rpm"}) and autorise) | nom] | join(", ")')" ""
   attendu "types des NetworkPolicy qui sélectionnent un pod de construire-racine-rpm" \
     "$(sel '[.items[] | select(.kind == "NetworkPolicy" and selectionne({"tekton.dev/task": "construire-racine-rpm"})) | (.spec.policyTypes | sort | join("+"))] | join(", ")')" "Egress+Ingress"
+}
+NOBLE='{"tekton.dev/task": "prefetch-deb", "tekton.dev/pipelineTask": "prefetch-noble"}'
+invariants_noble() { # sur les politiques déjà relues : le prefetch de noble a la sortie du deb plus la sienne ; nul autre n'a la sienne
+  attendu "politiques qui sélectionnent un pod de prefetch-deb de noble" \
+    "$(sel "[.items[] | select(selectionne($NOBLE)) | nom] | sort | join(\", \")")" \
+    "CiliumNetworkPolicy prefetch-deb-noble-sortie, CiliumNetworkPolicy prefetch-deb-sortie"
+  attendu "politiques qui sélectionnent un pod de prefetch-deb de bookworm (pipelineTask prefetch)" \
+    "$(sel '[.items[] | select(selectionne({"tekton.dev/task": "prefetch-deb", "tekton.dev/pipelineTask": "prefetch"})) | nom] | sort | join(", ")')" \
+    "CiliumNetworkPolicy prefetch-deb-sortie"
+  attendu "politiques qui sélectionnent un pod au seul pipelineTask prefetch-noble" \
+    "$(sel '[.items[] | select(selectionne({"tekton.dev/pipelineTask": "prefetch-noble"})) | nom] | sort | join(", ")')" \
+    "CiliumNetworkPolicy builds-sans-internet"
 }
 valide() { # nom de CiliumNetworkPolicy de builds : condition Valid à True, attendue jusqu'à 60 s
   for _ in $(seq 30); do [ "$(kubectl get cnp -n builds "$1" -o jsonpath='{.status.conditions[?(@.type=="Valid")].status}' </dev/null 2>/dev/null)" = True ] && break; sleep 2; done
@@ -347,6 +377,106 @@ etape_m1b_retirer() {
   invariants_rpm politiques
 }
 
+etape_noble_sec() {
+  echo "## lot du cache (bâti par 16/u24-t.sh lot)"
+  attendu "sha256 du lot égal au journal de lot" "$(sha256sum < "$LOT_NOBLE" | cut -c1-64)" \
+    "$(sed -nE 's/^OK   LOT-3 sha256 du fichier écrit : ([0-9a-f]{64})$/\1/p' "$LOT_NOBLE_LOG")"
+  attendu "taille du lot sous la limite d'un ConfigMap (1 Mio)" "$([ "$(stat -c %s "$LOT_NOBLE")" -lt 1048576 ] && echo oui || echo non)" oui
+  echo "## invariants sur les politiques du dépôt (aucune lecture du cluster)"
+  invariants_rpm politiques_depot
+  invariants_m1b_p
+  invariants_m1b_c
+  invariants_noble
+  echo "## contre-épreuve : politique noble sans tekton.dev/task, un pod au seul pipelineTask serait retenu, et sous le refus"
+  politiques_depot
+  jq '(.items[] | select(.metadata.name == "prefetch-deb-noble-sortie") | .spec.endpointSelector.matchLabels) |= del(.["tekton.dev/task"])' \
+    "$T/politiques.json" > "$T/politiques.tmp" && mv "$T/politiques.tmp" "$T/politiques.json"
+  attendu "politiques à sortie CIDR sous un refus, politique noble sans tekton.dev/task" "$(sel "$SOUS_REFUS")" "CiliumNetworkPolicy prefetch-deb-noble-sortie"
+  echo "## contre-épreuve : politique noble absente, le pod de noble n'a que la sortie du deb"
+  politiques_depot
+  jq '.items |= map(select(.metadata.name != "prefetch-deb-noble-sortie"))' "$T/politiques.json" > "$T/politiques.tmp" && mv "$T/politiques.tmp" "$T/politiques.json"
+  attendu "politiques qui sélectionnent un pod de prefetch-deb de noble, sans sa politique" \
+    "$(sel "[.items[] | select(selectionne($NOBLE)) | nom] | sort | join(\", \")")" "CiliumNetworkPolicy prefetch-deb-sortie"
+}
+etape_noble_appliquer() {
+  local h
+  h=$(sed -nE 's/^OK   LOT-3 sha256 du fichier écrit : ([0-9a-f]{64})$/\1/p' "$LOT_NOBLE_LOG")
+  attendu "sha256 du lot égal au journal de lot" "$(sha256sum < "$LOT_NOBLE" | cut -c1-64)" "$h"
+  attendu "NotIn de builds-sans-internet avant" "$(notin)" '["prefetch-gomod","prefetch-deb","prefetch-rpm","prefetch-racine-rpm"]'
+  kubectl get cnp -n builds prefetch-deb-noble-sortie </dev/null >/dev/null 2>&1 && { echo "KO   prefetch-deb-noble-sortie déjà posée" >&2; exit 1; } || echo "OK   prefetch-deb-noble-sortie absente"
+  kubectl get configmap -n builds "$CM_NOBLE" </dev/null >/dev/null 2>&1 && { echo "KO   $CM_NOBLE déjà posé" >&2; exit 1; } || echo "OK   $CM_NOBLE absent"
+  kubectl create configmap "$CM_NOBLE" -n builds --from-file=ca-certificates.crt="$LOT_NOBLE" --dry-run=client -o yaml > "$T/cm-noble.yaml"
+  kubectl apply --server-side --dry-run=server -f "$T/cm-noble.yaml" </dev/null >/dev/null || { echo "KO   $CM_NOBLE refusé en dry-run serveur" >&2; exit 1; }
+  kubectl apply --dry-run=server -f "$REGLE_NOBLE" </dev/null >/dev/null || { echo "KO   prefetch-deb-noble-sortie refusée en dry-run serveur" >&2; exit 1; }
+  echo "OK   ConfigMap et politique admis en dry-run serveur"
+  kubectl apply --server-side -f "$T/cm-noble.yaml" </dev/null | sed 's/^/kubectl : /'
+  attendu "sha256 de la clé ca-certificates.crt relue" \
+    "$(kubectl get configmap -n builds "$CM_NOBLE" -o json </dev/null | jq -j '.data["ca-certificates.crt"]' | sha256sum | cut -c1-64)" "$h"
+  kubectl apply -f "$REGLE_NOBLE" </dev/null | sed 's/^/kubectl : /'
+  valide prefetch-deb-noble-sortie
+  attendu "NotIn de builds-sans-internet après" "$(notin)" '["prefetch-gomod","prefetch-deb","prefetch-rpm","prefetch-racine-rpm"]'
+  invariants_rpm politiques
+  invariants_m1b_p
+  invariants_m1b_c
+  invariants_noble
+}
+DESTINATIONS_NOBLE='import hashlib, http.client, socket, ssl
+print("lot monté : " + hashlib.sha256(open("/etc/ca-ubuntu/ca-certificates.crt", "rb").read()).hexdigest())
+n = "snapshot.ubuntu.com"
+try: print(f"DNS {n} : résolu ({socket.getaddrinfo(n, None)[0][4][0]})")
+except Exception as e: print(f"DNS {n} : échec ({type(e).__name__})")
+c = ssl.create_default_context(cafile="/etc/ca-ubuntu/ca-certificates.crt")
+chemin = "/ubuntu/20261210T000000Z/dists/noble/InRelease"
+for port, k in [(443, lambda: http.client.HTTPSConnection("snapshot.ubuntu.com", 443, timeout=8, context=c)),
+                (80, lambda: http.client.HTTPConnection("snapshot.ubuntu.com", 80, timeout=8))]:
+    try:
+        h = k(); h.request("HEAD", chemin, headers={"User-Agent": "releve-sante-poc"}); r = h.getresponse()
+        print(f"{port} : joint (HTTP {r.status})")
+    except Exception as e:
+        print(f"{port} : refusé ({type(e).__name__})")'
+temoins_noble() { # trois pods : n° label-task label-pipelineTask (- : absent) ; lot monté depuis le ConfigMap ; aucune redirection suivie
+  local p n lt lp f
+  for p in "noble prefetch-deb prefetch-noble" "deb prefetch-deb -" "sans-label - -"; do
+    read -r n lt lp <<< "$p"; n=sortie-noble-$n; f=$T/noble-$n.txt
+    jq -n --arg n "$n" --arg lt "$lt" --arg lp "$lp" --arg i "$IMAGE" --arg cm "$CM_NOBLE" --argjson r "$LIMITES" '{apiVersion: "v1", kind: "Pod",
+      metadata: {name: $n, namespace: "builds", labels: ((if $lt == "-" then {} else {"tekton.dev/task": $lt} end)
+        + (if $lp == "-" then {} else {"tekton.dev/pipelineTask": $lp} end))},
+      spec: {restartPolicy: "Never", serviceAccountName: "build", automountServiceAccountToken: false, nodeSelector: {zone: "build"},
+        tolerations: [{key: "zone", operator: "Equal", value: "build", effect: "NoSchedule"}],
+        securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, seccompProfile: {type: "RuntimeDefault"}},
+        volumes: [{name: "ca", configMap: {name: $cm}}],
+        containers: [{name: "sonde", image: $i, command: ["sleep", "600"], resources: {requests: $r, limits: $r},
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}},
+          volumeMounts: [{name: "ca", mountPath: "/etc/ca-ubuntu", readOnly: true}]}]}}' > "$T/$n.json"
+    kubectl delete pod -n builds "$n" --ignore-not-found --wait=true </dev/null >/dev/null
+    kubectl create -f "$T/$n.json" </dev/null >/dev/null
+    kubectl wait -n builds "pod/$n" --for=condition=Ready --timeout=180s </dev/null >/dev/null
+    echo "### $n (tekton.dev/task : $lt ; tekton.dev/pipelineTask : $lp)"
+    kubectl exec -i -n builds "$n" -- python3 - <<<"$DESTINATIONS_NOBLE" 2>&1 | sed 's/^/     /' | tee "$f"
+    kubectl delete pod -n builds "$n" --wait=false </dev/null >/dev/null
+  done
+}
+etape_noble_temoins() {
+  local h
+  h=$(sed -nE 's/^OK   LOT-3 sha256 du fichier écrit : ([0-9a-f]{64})$/\1/p' "$LOT_NOBLE_LOG")
+  temoins_noble
+  r() { sed -nE "s/^     $2 : (joint|refusé).*/\1/p" "$T/noble-sortie-noble-$1.txt" | head -1; }
+  attendu "noble : lot monté" "$(sed -nE 's/^     lot monté : ([0-9a-f]{64})$/\1/p' "$T/noble-sortie-noble-noble.txt")" "$h"
+  attendu "noble : 443 (HTTP 200 attendu)" "$(sed -nE 's/^     443 : (.*)$/\1/p' "$T/noble-sortie-noble-noble.txt")" "joint (HTTP 200)"
+  attendu "noble : 80 (HTTP 301 attendu)" "$(sed -nE 's/^     80 : (.*)$/\1/p' "$T/noble-sortie-noble-noble.txt")" "joint (HTTP 301)"
+  attendu "prefetch-deb seul : 443" "$(r deb 443)" refusé
+  attendu "prefetch-deb seul : 80 (HTTP 301 attendu)" "$(sed -nE 's/^     80 : (.*)$/\1/p' "$T/noble-sortie-noble-deb.txt")" "joint (HTTP 301)"
+  attendu "sans label : 443" "$(r sans-label 443)" refusé
+  attendu "sans label : 80" "$(r sans-label 80)" refusé
+}
+etape_noble_retirer() {
+  kubectl delete -f "$REGLE_NOBLE" </dev/null | sed 's/^/kubectl : /'
+  kubectl delete configmap -n builds "$CM_NOBLE" </dev/null | sed 's/^/kubectl : /'
+  invariants_rpm politiques
+  invariants_m1b_p
+  invariants_m1b_c
+}
+
 etape_rejeu() {
   kubectl apply -f "$REGLE_DEB" </dev/null | sed 's/^/kubectl : /'
   valide prefetch-deb-sortie
@@ -357,9 +487,12 @@ etape_rejeu() {
   kubectl apply -f "$REGLE" </dev/null | sed 's/^/kubectl : /'
   valide builds-sans-internet
   kubectl apply -f "$POL_M1B_C" </dev/null | sed 's/^/kubectl : /'   # ajouté le 19/11/2026 (M1b de la 05)
+  kubectl apply -f "$REGLE_NOBLE" </dev/null | sed 's/^/kubectl : /'   # ajouté le 18/12/2026 (16, noble ; le ConfigMap n'y est pas)
+  valide prefetch-deb-noble-sortie
   attendu "NotIn de builds-sans-internet" "$(notin)" '["prefetch-gomod","prefetch-deb","prefetch-rpm","prefetch-racine-rpm"]'
   invariants_rpm politiques
   invariants_m1b_p
   invariants_m1b_c
+  invariants_noble
 }
 lancer sortie "08c sortie de builds" "$@"

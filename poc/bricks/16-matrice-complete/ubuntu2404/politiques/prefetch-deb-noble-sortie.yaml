@@ -1,0 +1,37 @@
+# Brique 16, Ubuntu 24.04, jalon T : sortie 443 du seul prefetch-deb de noble (« Sélecteur noble (Reco.) », réponse du
+# propriétaire le 2026-12-18 à 14:39:01Z ; question : ../resultats/u24-t-politique-question.md). Préparée à sec, NON POSÉE.
+# snapshot.ubuntu.com ne sert pas en HTTP (sonde H, 301 vers https) ; la porte impose le nom de tâche prefetch-deb ; toFQDNs est
+# écarté (l7Proxy: false, décision du propriétaire, brique 03 F2). Le second label, tekton.dev/pipelineTask, est le nom de la tâche
+# dans la pipeline (pipelines signées, specs en ligne refusées) : les pipelines de noble le nomment prefetch-noble. Les pods de
+# trixie et de bookworm (pipelineTask prefetch ou prefetch-chroot) ne sont pas retenus et gardent le seul port 80 de
+# prefetch-deb-sortie, inchangée. Les politiques s'additionnent : DNS et 80 viennent de prefetch-deb-sortie, 443 d'ici.
+# TLS vérifié par le lot du ConfigMap ca-snapshot-ubuntu (sha256 b918b8b1…), intégrité par les sommes de l'InRelease signé.
+# Limite : un pod compromis de cette tâche pourrait envoyer des données vers une adresse publique en 443.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: prefetch-deb-noble-sortie
+  namespace: builds
+spec:
+  description: "builds : prefetch-deb de noble (pipelineTask prefetch-noble), adresses publiques en 443"
+  endpointSelector:
+    matchLabels:
+      tekton.dev/task: prefetch-deb
+      tekton.dev/pipelineTask: prefetch-noble
+  enableDefaultDeny:
+    ingress: true
+    egress: true
+  ingress: []
+  egress:
+  - toCIDRSet:
+    - cidr: 0.0.0.0/0
+      except:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+      - 169.254.0.0/16
+      - 127.0.0.0/8
+    toPorts:
+    - ports:
+      - port: "443"
+        protocol: TCP
