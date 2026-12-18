@@ -101,6 +101,6 @@ x["version"] = x["selectedVersion"] = "${env.HOME}"
 json.dump(d, open(sys.argv[1], "w"), indent=2)
 EOF
 cf mc10 "$W/mc10.out" "$W/mc10-src" -- --supplement "$C"; resume mc10 "$W/mc10.out" $?
-echo "   MC10 refus de l'entrée : $(grep -o 'coordinates not in a plain form' "$W/mc10.log" | head -1)"
+echo "   MC10 refus de l'entrée (closure.json) : $(grep -o 'coordinates not in a plain form' "$W/mc10.out/closure.json" | head -1)"
 echo "MC9 .tmp-maven restants (tous les cas) : $(find "$W" -name .tmp-maven | wc -l)"
 echo "fin $(date -u +%Y-%m-%dT%H:%M:%SZ)"

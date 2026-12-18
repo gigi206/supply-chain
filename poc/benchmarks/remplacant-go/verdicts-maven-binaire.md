@@ -252,3 +252,27 @@ banc.
 - `FindMaven` refuse un Maven hors d'un dossier `apache-maven-*` (un Maven de paquet système, Q7) ;
 - seul Java 27 est mesuré, et rien ne le contrôle ;
 - deux paquets Maven qui partagent une adresse : `done` l'emporte sur `failed` (N).
+
+## Banc du chapitre, passage 1 (`banc/maven_closure.sh`, `a8bf71c9`)
+
+- **Passage** : 2026-12-14T16:47:30Z → 16:50:25Z, binaire `5c2a409f`. Prédictions : `10c22fd5`.
+- **Journal** : [resultats/maven-closure-1.txt](resultats/maven-closure-1.txt). Le dossier est relu le 2026-12-18, puis effacé.
+
+| Code | Prédiction | Mesure | Verdict |
+|---|---|---|---|
+| MC1 | code 0, 1008, empreinte `981321da…`, agent non déclenché, 0 accès au `.mvn` parent, `.m2` sous `.tmp-maven`, 2 `mvn` | code 0, 1008 fichiers, 0 refus, empreinte égale, agent non déclenché, `.m2` sondés seulement sous `.tmp-maven/0/home`, 2 `mvn`. Mais **1 `statx`** du `.mvn` parent | **démentie en partie** : ce `statx` vient de la **sonde** `mvn -v`. Son dossier `probe` n'a pas de `.mvn`, donc Java remonte (`.tmp-maven/0/.mvn`, `.tmp-maven/.mvn`, `mc1.out/.mvn`, puis `parent/.mvn`, trouvé). Aucun fichier du `.mvn` parent n'est ouvert |
+| MC2 | façade : code 0, 1008 | code 0, 1008 fichiers, `.tmp-maven` effacé | **tenue** |
+| MC3 | refus « differs from the pinned list », 1 `mvn` | refus sur `plexus-utils-4.0.3.jar`, 1 `mvn` (la sonde) | **tenue** |
+| MC4 | refus, 0 `mvn` | refus « another entry of the lockfile.json is refused, mvn did not run », 0 `mvn` | **tenue** |
+| MC5 | refus « several repositories », 1 `mvn` | refus « several repositories in one lockfile.json (…googleapis… and …repo1…) », 1 `mvn` | **tenue** |
+| MC6 | refus « digest mismatch » | refus « aopalliance-1.0.jar …: sha256 digest mismatch », 0 fichier sous `deps/maven` | **tenue** (4 `mvn` comptés : l'enveloppe et le vrai, pour la sonde et le téléchargement) |
+| MC7 | refus « unexpected file » | refus « unexpected file 'g/z/1/z-1.jar' » | **tenue** |
+| MC8 | refus « mise shim? », 0 `mvn` | refus (la cale mène à `…/mise`), 0 `mvn` | **tenue** |
+| MC9 | 0 `.tmp-maven` | 0 dans tous les cas | **tenue** |
+| MC10 | refus de l'entrée (« coordinates not in a plain form »), 0 `mvn` | refus du paquet, 0 `mvn`. Le motif est cherché à tort dans le journal (vide). Dans `closure.json`, l'entrée `spring-boot-starter-webmvc@${env.HOME}` est refusée par « coordinates not in a plain form, or other than the address … » | **tenue** (défaut du banc : le motif est maintenant cherché dans `closure.json`) |
+
+**Correction de MC1** :
+- test d'abord (`6b1450c8`) ;
+- puis code : la sonde tourne dans un dossier qui porte un `.mvn` vide, comme le projet (MR-1).
+
+Le passage 2 du banc doit montrer **0** accès au `.mvn` parent.

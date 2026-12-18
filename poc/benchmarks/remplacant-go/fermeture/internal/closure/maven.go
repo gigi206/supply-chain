@@ -375,8 +375,10 @@ func FindMaven(tmp string) (string, string, string, error) {
 		}
 		javaDir = filepath.Dir(j)
 	}
+	// an empty .mvn in the probe directory, as in the project (MR-1): Java stops there instead of searching the output's parents
+	// for one (MC1 of maven-closure-1: one statx of a parent's .mvn, by the probe)
 	probe, home := filepath.Join(tmp, "probe"), filepath.Join(tmp, "probe-home")
-	for _, d := range []string{probe, home} {
+	for _, d := range []string{filepath.Join(probe, ".mvn"), home} {
 		if err := os.MkdirAll(d, 0o700); err != nil {
 			return "", "", "", err
 		}
