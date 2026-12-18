@@ -75,6 +75,8 @@ Raisons : le périmètre est borné à une cible, et une nouvelle décision a li
 
 **Borne de la cible Ubuntu** (lecture de session, à confirmer par le propriétaire) : origine à la réponse, 2026-12-18T10:09:50Z ; **31 h** mènent au 2026-12-19T17:09:50Z et **80 h** au 2026-12-21T18:09:50Z (calcul python). Au-delà de 80 h sans fin de RV, nouvelle décision.
 
+**Borne confirmée** par le propriétaire : « Confirmer la borne », le 2026-12-18 à 13:17:52Z (journal de la session).
+
 ## Relectures
 
 - Cadrage relu par le conseiller avant l'écriture.

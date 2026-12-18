@@ -264,3 +264,4 @@
 16 Ubuntu 24.04 : T, accord de ca et script	2026-12-18T13:09:10Z	« Télécharger le .deb (Reco.) » (question 2026-12-18T10:39:36Z, réponse 2026-12-18T13:07:52Z) ; étape ca de u24-t.sh écrite (shellcheck OK), à relire avant lancement
 16 Ubuntu 24.04 : T, essai hors réseau de CA-2 et retouches	2026-12-18T13:13:24Z	gpgv InRelease noble-security à 13:13:09Z : 1 VALIDSIG, 0 autre, empreinte au trousseau ; retouches après relecture sur a2b9d40e (gpgv sans uid, curl et Filename contrôlés), non relues
 16 Ubuntu 24.04 : T, étape ca	2026-12-18T13:13:28Z	fin 13:13:29Z, code 0, 34 cas, 0 écart (script 42b6aba0) ; une requête HTTPS snapshot.ubuntu.com, 200 ; 112 .crt, lot non livré (fabriqué par update-ca-certificates)
+16 borne d Ubuntu confirmée	2026-12-18T13:18:07Z	« Confirmer la borne » (13:17:52Z) : 31 h (19/12 17:09:50Z) à 80 h (21/12 18:09:50Z) depuis 10:09:50Z
