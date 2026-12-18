@@ -1,0 +1,26 @@
+# u24-t-entree.sh, 2026-12-18T17:23:42Z, HEAD 89011b29, script 52c34ecbe63172cc, copie 84be09cd4365f792
+OK   couche : sha256 égal à son nom : 245c91b0e5fdf53496508e0512203aedfb2d8e88a84e17c78745832cfec9fa71
+OK   .deb de l'amorce revérifiés : 21
+OK   commande préfixée de la copie (une ligne) : 1
+segment : 29 lignes ; appels mm : 1 (mm chroot buildd)
+  | interfaces de l espace : lo
+  | entrée dans le chroot : /tmp/entree-1
+  | amorce : rc 0 en 2 s, 0 upgraded, 21 newly installed, 0 to remove and 0 not upgraded. ; mmdebstrap 1.4.3
+  | mmdebstrap chroot : rc 0 en 9 s, 386048000 octets, sha256 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+  | lignes « skipping output/dev as requested » : 1
+  | ./dev du chroot : dossier présent, 0 entrée dessous
+  | chroot : 386048000 octets, sha256 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+  | code de l essai : 0 en 12 s ; entrée : tube tenu ouvert
+OK   C interfaces de l'espace : lo
+OK   C lignes Get, Hit, Ign ou Err en http(s) : 0
+KO   C entrée ouverte (tube) :  (attendu : pipe)
+OK   C amorce : code 0 : 1
+OK   C mmdebstrap chroot : code 0 : 1
+OK   C lignes « skipping output/dev as requested » : 1
+OK   C ./dev du chroot vide : 1
+OK   C chroot égal à a1 de BE1b : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+OK   C code de l'essai : 0
+## effacement de la racine de l'essai (~/.cache/supply-chain-poc/16/u24-t/entree/racine)
+OK   racine effacée : absente
+écarts : 1
+# fin, 2026-12-18T17:23:55Z

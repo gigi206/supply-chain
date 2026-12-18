@@ -272,7 +272,7 @@ etape_banc() {
   echo "pod prêt à $(date -u +%H:%M:%S) sur $(kubectl get pod -n "$NS" essai-u24-construire -o jsonpath='{.spec.nodeName}, runtimeClassName {.spec.runtimeClassName}' < /dev/null)"
   kubectl exec -i -n "$NS" essai-u24-construire -- sh -c 'cat > /tmp/construire.sh' < "$T/construire.sh"
   # passage 2 : entrée d'un exec sans -i sous Kata, par la même forme que celle du script (mesure qui manquait au passage 1)
-  echo "entrée d'un exec sans -i : $(kubectl exec -n "$NS" essai-u24-construire -- sh -c 'echo "$(readlink /proc/self/fd/0) ; $(ls -l /proc/self/fd/0 | cut -c1-10)"' < /dev/null 2>&1 | head -n 1)"
+  echo "entrée d'un exec sans -i : $(kubectl exec -n "$NS" essai-u24-construire -- sh -c 'echo "$(readlink /proc/self/fd/0) ; $(ls -l /proc/self/fd/0 | cut -c1-10) ; processus 1 : $(readlink /proc/1/fd/0)"' < /dev/null 2>&1 | head -n 1)"
   attendu "script copié (sha256)" "$(kubectl exec -n "$NS" essai-u24-construire -- sha256sum /tmp/construire.sh < /dev/null | cut -c1-64)" "$(sha "$T/construire.sh")"
   echo "### script de construire-builder (copie) dans le pod, de $(date -u +%H:%M:%S)"
   timeout 1500 kubectl exec -n "$NS" essai-u24-construire -- bash -c 'bash /tmp/construire.sh 2>&1 | tee -a /proc/1/fd/1; exit ${PIPESTATUS[0]}' < /dev/null > "$x/construire.log" 2>&1 || rc=$?
@@ -340,8 +340,8 @@ etape_banc() {
   [ "$ECARTS" = 0 ]
 }
 
-# passage 1 : « Banc complet (Reco.) » ; passage 2 (reprise après la coupure) : réponse à la question de reprise
-case ${ACCORD:-} in "Banc complet (Reco.)"|"Relance (Reco.)"|"Relance, reprises incl.") ;; *) echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1 ;; esac
+# passage 1 : « Banc complet (Reco.) », reprises non comprises, donc plus admis ; passage 2 : réponse à la question de reprise
+case ${ACCORD:-} in "Relance (Reco.)"|"Relance, reprises incl.") ;; *) echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1 ;; esac
 [ ! -e "$J" ] || { echo "journal de premier passage présent : $J ; le renommer en -passageN.log avant de repasser" >&2; exit 1; }
 [ ! -e "$T" ] || { echo "existe déjà : $T" >&2; exit 1; }
 mkdir -p "$T"

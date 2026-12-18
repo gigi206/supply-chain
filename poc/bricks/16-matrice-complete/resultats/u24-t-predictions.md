@@ -880,14 +880,23 @@ Lecture faite d'avance : **mécanisme et remède mesurés**. Reste non mesuré :
   - les processus, avec leur état et leur entrée ;
   - la fin de `/w/apt-amorce.log` et de `/w/mm-*.log` ;
   - le contenu de `/w` ;
-- l'accord attendu admet la réponse à la question de reprise.
+- l'accord attendu n'admet plus que la réponse à la question de reprise : « Banc complet (Reco.) » ne comprenait pas les reprises ;
+- le relevé d'entrée lit aussi `/proc/1/fd/0`, l'entrée du processus principal du conteneur : c'est le plus proche d'une étape de TaskRun, utile à l'envoi 2.
 
 Le script de construction tourne toujours par `exec` sans `-i`. C'est voulu : la correction de la copie est éprouvée dans la condition qui l'a figée.
 
 **Prédictions** : T-7 à T-20 inchangées. On ajoute :
 - **entrée d'un `exec` sans `-i`** : pas `/dev/null`. Confiance moyenne : la coupure du passage 1 et la mesure A l'expliquent, mais l'entrée n'est pas lue ;
 - **T-11** : installation de l'amorce en moins de 60 s (2 s en local) ;
+- **lecture de l'autre branche** : si l'entrée est `/dev/null` et que T-11 tient, la coupure du passage 1 reste inexpliquée. Le remède aurait alors agi par une autre voie, à dire avant l'envoi 2 ;
 - **T-20** : la durée se lit cette fois ; le seuil de 20 min est gardé. Au passage 1, prefetch et preparer prenaient environ 2 min 30 s.
+
+**Essai C** (18/12, 17:23:42Z à 17:23:55Z ; [`u24-t-entree.sh`](../u24-t-entree.sh), commité avant le lancement en `89011b29` ; [journal](u24-t-entree.log)) : le segment réel de la copie, joué hors réseau, entrée sur un tube tenu ouvert.
+- Amorce par la commande préfixée : code 0 en 2 s.
+- `mm chroot buildd` avec le vrai `mmdebstrap` 1.4.3 : code 0 en 9 s ; une ligne « skipping » ; `./dev` vide ; chroot égal à `835c2f4a…` (386 048 000 octets).
+- **Un KO, qui vient du motif** : `readlink` rend le chemin du fifo (`/tmp/entree-1`), non `pipe:[…]`. C'est bien le tube nommé tenu ouvert de l'essai A.
+- **Non joué** : `mm racine`, faute des 73 `.deb` propres à la racine dans le cache local (il faudrait un téléchargement). La racine `minbase` n'a donc jamais été bâtie pour de vrai : au passage 1, la coupure est venue avant elle. En revanche, `mmdebstrap` 1.4.3 pose lui-même `DEBIAN_FRONTEND=noninteractive` et `DEBCONF_NONINTERACTIVE_SEEN=true` (l.4478 du script du paquet, lu dans le `.deb` du cache).
+- Restent non mesurées : les deux entrées sous Kata, celle d'un `exec` sans `-i` et celle d'une étape de TaskRun.
 
 **Portée de la reprise** : le banc complet. Le PVC est retiré, donc la construction seule n'a plus de miroir.
 - Environ 211 connexions HTTPS vers `snapshot.ubuntu.com`, environ 140 Mo, une seconde fois.
@@ -895,7 +904,7 @@ Le script de construction tourne toujours par `exec` sans `-i`. C'est voulu : la
 - Les `exec` : copie du script, entrée, script, relevés, et diagnostic en cas d'échec.
 - Les comptes Grafana : au plus 21 requêtes.
 - Tout est retiré à la fin, même en cas d'échec.
-- Les reprises (5xx, DNS) ne sont comprises que si la réponse les nomme.
+- Les reprises ne sont comprises que si la réponse les nomme. **Borne** de « Relance, reprises incl. » : au plus deux passages de plus, avec le même script au même commit, et pour une cause externe seulement (5xx, DNS). Toute correction de la copie ou du banc se redemande.
 
 ## Budget
 
