@@ -164,7 +164,7 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   evaluates the Gemfile and switches its own version first). closure reads `Gemfile.lock`, applies the entries' rules, then
   runs `gem fetch <name>:<version>... --platform <p> --no-suggestions --config-file <gemrc>` once per source and platform, in
   series. `gem` of the PATH (or `CLOSURE_GEM`, absolute) and its `ruby` (or `CLOSURE_RUBY`, absolute) are linked alone as
-  the whole PATH; only rubygems 3.6 is admitted; a system `/etc/gemrc` refuses the run. The gemrc (0600) holds the only
+  the whole PATH; only rubygems 4.0 is admitted; a system `/etc/gemrc` refuses the run. The gemrc (0600) holds the only
   source, the bundler proxy's prefix with its credentials escaped byte by byte, never on the command line; new HOME,
   GEM_HOME, GEM_PATH, GEM_SPEC_CACHE and XDG_* per run. Under credentials, the first run carries one gem, and no run goes
   with them after a failure. Only the expected files are taken (another file refuses the run), each checked against its

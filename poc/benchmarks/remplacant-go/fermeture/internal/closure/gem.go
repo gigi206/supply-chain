@@ -11,8 +11,9 @@ package closure
 //     reviewed list (launch), or rewritten by the bundler registry proxy;
 //   - gem of the host (CLOSURE_GEM, absolute, or the PATH; it must lead to a file named gem or gem<version>) and its ruby
 //     (CLOSURE_RUBY, absolute, or the PATH; ruby or ruby<version>), linked alone in a new directory, the whole PATH;
-//     `gem --version` must give rubygems 3.6 (measured: 3.6.7); a system gemrc (/etc/gemrc) refuses everything: gem reads it
-//     before closure's own, and --norc would drop closure's too (rubygems/config_file.rb:66-77, 197-209);
+//     `gem --version` must give rubygems 4.0 (measured: 4.0.18; 3.6.7 before the host's upgrade, owner's decision of 18/12);
+//     a system gemrc (/etc/gemrc) refuses everything: gem reads it before closure's own, and --norc would drop closure's too
+//     (rubygems 4.0.18 config_file.rb:77, 196-210);
 //   - one `gem fetch <name>:<version>... --platform <p> --no-suggestions --config-file <gemrc>` per source and platform, in
 //     series; the gemrc (0600, written by closure) holds the only source, with the proxy's credentials escaped in the URL
 //     (never on the command line: G4-C, G5-P); environment: the links' directory as PATH, new HOME, GEM_HOME, GEM_PATH,
@@ -25,7 +26,8 @@ package closure
 // Named gaps: gem follows an absolute redirection to any https host (without the credentials, G4-R2) and fails on a relative
 // one (G4-R1); after a 401 or a 403 on an index or a spec in the middle of a group, gem goes on with the credentials, up to 2
 // requests per remaining gem (G6-Q, G7-Q, decision « 1re seule puis groupes »); about 10 s per invocation (reading of the
-// index, G4-T); HTTPS_PROXY is not passed; a prerelease version and SSL_CERT_FILE's effect are not measured.
+// index, G4-T); HTTPS_PROXY is not passed; a prerelease version is not measured; SSL_CERT_FILE adds roots to the system's (OpenSSL's
+// default directory stays), it does not restrict them (measured, TM-1 and TM-4).
 
 import (
 	"context"
@@ -47,8 +49,8 @@ import (
 	"closure/internal/network"
 )
 
-// RubygemsMinor is the only rubygems minor version admitted (measured: 3.6.7).
-const RubygemsMinor = "3.6"
+// RubygemsMinor is the only rubygems minor version admitted (measured: 4.0.18).
+const RubygemsMinor = "4.0"
 
 // gemSystemRC is the system gemrc that gem reads before --config-file (Etc.sysconfdir/gemrc).
 var gemSystemRC = "/etc/gemrc"
@@ -281,7 +283,7 @@ func FindGem(tmp string) (string, string, error) {
 		return "", "", common.Refuse("gem: %s is not a working gem: %s", g, firstLines(s, 2))
 	}
 	if m[1] != RubygemsMinor {
-		return "", "", common.Refuse("gem: %s: only rubygems %s is admitted (measured: 3.6.7): %s", g, RubygemsMinor, s)
+		return "", "", common.Refuse("gem: %s: only rubygems %s is admitted (measured: 4.0.18): %s", g, RubygemsMinor, s)
 	}
 	return link, s, nil
 }
