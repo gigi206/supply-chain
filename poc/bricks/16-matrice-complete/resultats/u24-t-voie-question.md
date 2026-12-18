@@ -67,7 +67,7 @@ Rien n'est téléchargé, rien n'est écrit dans Zot ni dans le cluster, aucune 
 
 À 16:22:11Z (heure de la sonde), la borne calendaire de la 16 vaut 234,4 h pour 160 h estimées. Le seuil des 2× (320 h) tombe vers le **2026-12-18 à 06:00Z**. Ce redessin l'entame. Restent T, B, L2, P, D, Q, S et RV : **la décision des 2× arrivera avant la fin de la cible Ubuntu.**
 
-**Additif du 18/12** (09:41:09Z, `date -u`) : le seuil des 2× est **franchi** depuis le 2026-12-18 à 06:00:45Z ; borne calendaire de 323,7 h, dont 89,1 h sans commit après le 14/12 à 16:32:39Z. La [décision des 2×](deux-fois-question.md) passe avant toute suite de T.
+**Additif du 18/12** (09:41:09Z, `date -u`) : le seuil des 2× est **franchi** depuis le 2026-12-18 à 06:00:45Z ; borne calendaire de 323,7 h, dont 89,1 h sans commit après le 14/12 à 16:32:39Z. La [décision des 2×](deux-fois-question.md) passe avant toute suite de T. (Additif rattaché à la section Budget.)
 
 ## Relectures
 
