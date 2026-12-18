@@ -555,7 +555,8 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   Détail : [cadrage-maven-binaire.md](cadrage-maven-binaire.md) et [verdicts-maven-binaire.md](verdicts-maven-binaire.md) ;
   - tests `1a5e929f`, `68c81e41`, `6b1450c8`, `ea389f75` ;
   - code `708b98dc`, `990a72e9`, `3fec290e`, `24ae02db` ;
-  - rejeu 40 (`24ae02db`, code 0 ; verdicts `f11c1f0e`).
+  - rejeu 40 (`24ae02db`, code 0 ; verdicts `f11c1f0e`) : Maven tenu, mais `diff_fermetures` à 41 sur 43 (bundler arrêté
+    à la porte par le rubygems 4.0.18 de l'hôte) ; non-régression de bundler avec ce binaire **non mesurée**.
 - **En vigueur** (verrou `lockfile.json` de maven-lockfile, `closure fetch` comme façade `x-maven`) :
   - **partage** : les fichiers `https` du verrou et leurs `.pom` dérivés sont téléchargés par le vrai Maven 3.10, avec
     `maven-dependency-plugin` 3.11.0 épinglé (219 fichiers, liste embarquée, copiés depuis `CLOSURE_MAVEN_PLUGINS` et
@@ -587,7 +588,8 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - tout ou rien par paquet ;
   - JDK, Maven 3.10 et les 219 fichiers du greffon dans l'image de prefetch (Q7), en confiance au premier usage, `.asc` non
     vérifiés, version 3.11.0 choisie par la session ;
-  - 51 s contre 18 s pour `maven_e2e` à la phase 2 ; 33 à 45 s ensuite ; au rejeu 40, 23,4 s contre 21,9 s pour l'oracle ;
+  - durée de `maven_e2e` : 51 s par mvn contre 18 s par l'ancien client de closure (essai du 14/12) ; au rejeu 40, closure
+    23,4 s et Hermeto 21,9 s (autre comparaison) ;
   - `SSL_CERT_FILE` n'est plus lu (recul) ;
   - les fichiers servis par le dépôt du greffon (84 sur 1008, 193 sur 1068) gardent l'adresse du verrou dans `closure.json` ;
   - mvn ne décide pas de l'ensemble : closure écrit le projet ;

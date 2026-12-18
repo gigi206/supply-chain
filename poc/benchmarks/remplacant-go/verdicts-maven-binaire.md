@@ -382,3 +382,20 @@ Diff entier avec le 39 lu (304 lignes de `diff`).
   échec fermé). Rendre bundler à nouveau utilisable demande une décision du propriétaire (admettre rubygems 4.0 après mesure,
   ou fournir un rubygems 3.6 épinglé). Rien n'est fait sans lui.
 - Le témoin PW2 doit retrouver une cible (un pip qui ne soit pas 26) : à décider avec le point précédent.
+
+### Relecture du conseiller après le rejeu 40 (2026-12-18)
+
+- **Non-régression de bundler non mesurée** : le chapitre Maven touche `fetch.go` (branche de résultat Maven insérée avant celle
+  de gem), `closure.go` et `before.go`. Au rejeu 40, tous les cas bundler s'arrêtent à la porte : leurs sorties avec
+  `c64ec116` ne sont donc pas comparées à celles du 39. Seuls les tests Go de gem (verts) couvrent ce chemin.
+- **Aucun rubygems 3.6 sur l'hôte** (relevé sans rien installer) : `/usr/bin/gem` et `/usr/bin/gem3.3` rendent 4.0.18 ;
+  `/opt/vagrant/embedded/bin/gem` 3.3.26 ; le ruby 3.4.13 de Nix (`cdx-temoin-bundler-outils`) porte rubygems 3.7.2 ; ni mise
+  ni Homebrew n'ont de ruby. Les bancs bundler ne peuvent pas être rejoués avec `c64ec116` sans décision du propriétaire.
+- **Écart au protocole, PW2** : le protocole voulait rejouer seul, avec le binaire de `cadf84f8`, tout banc dont une ligne hors
+  Maven bouge. PW2 ne l'a pas été : `pip.go` n'a pas changé et la cause est mesurée (pip 26.1.2 du système), mais l'écart est
+  dit ici.
+- **Succès creux des témoins** quand la porte refuse : « X5 OK altere » et « X5 OK redirige » ne lisent que le code 5, et
+  « MT-juste bundler : égal (3 fichiers) » compare deux refus. Ces lignes ne prouvent rien au rejeu 40 (reste nommé : les
+  témoins devraient exiger leur motif).
+- **Durées** : « 51 s contre 18 s » compare mvn à l'ancien client de closure (essai du 14/12) ; « 23,4 s contre 21,9 s » compare
+  closure à Hermeto (rejeu 40). Corrigé dans l'état et l'ADR, qui les alignaient.
