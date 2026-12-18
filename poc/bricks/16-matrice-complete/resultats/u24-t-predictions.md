@@ -494,10 +494,10 @@ Accord « Poser et témoins (Reco.) » : question à 2026-12-18T14:46:02Z, répo
 
 ### Remise en route des VM : libvirtd en panne depuis le 15/12 (lu le 18/12, 14:51Z à 14:54Z)
 
-Le propriétaire a répondu « Démarre-les toi » à 2026-12-18 (heure du message non relevée ici), ce qui vaut un accord pour agir sur les VM.
+Le propriétaire a répondu « Démarre-les toi » à 2026-12-18T14:51:02Z (journal de la session). Cet accord couvre les VM du cluster, lues dans le tableau `IP` de `08-trust-plane/commun.sh` : `sc-confiance`, `sc-build` et `sc-stockage`. Il ne couvre ni `sc-replay` (arrêtée exprès le 10/12), ni `sc-worm`, ni aucune VM hors du PoC.
 
 - `virsh -c qemu:///system list --all` (14:51:08Z) **reste bloqué**. Je l'ai arrêté, ainsi qu'un second `virsh version` lancé ensuite.
-- `journalctl -u libvirtd` : à chaque démarrage, depuis le 15/12 à 16:02:36 (heure locale), libvirtd s'arrête sur « erreur de syntaxe dans le fichier de configuration : /etc/libvirt/qemu.conf : 529 : chaîne sans fin ». Le pilote QEMU n'est pas chargé. C'est le cas aussi au démarrage qui a suivi le redémarrage de l'hôte (15/12, 16:05:30 heure locale).
+- `journalctl -u libvirtd` : aux trois démarrages lus, depuis le 15/12 à 16:02:36 (heure locale), libvirtd s'arrête sur « erreur de syntaxe dans le fichier de configuration : /etc/libvirt/qemu.conf : 529 : chaîne sans fin ». Le pilote QEMU n'est pas chargé. C'est le cas aussi au démarrage qui a suivi le redémarrage de l'hôte (15/12, 16:05:30 heure locale).
 - **Origine lue**, sans en savoir plus :
   - le 15/12, l'hôte est mis à niveau vers une nouvelle version de la distribution (`/var/log/dist-upgrade/main.log`, 15:40 à 16:04 heure locale) ;
   - libvirt passe de 12.0.0-1ubuntu5.7 à 12.6.0-1ubuntu4 (`dpkg.log`) ;
@@ -505,7 +505,11 @@ Le propriétaire a répondu « Démarre-les toi » à 2026-12-18 (heure du messa
   - le fichier porte la date 15:59:06, avec 45 899 octets ;
   - l'ancien fichier est gardé en `qemu.conf.dpkg-old` (2025-10-14, 45 401 octets).
 - `qemu.conf` est en `root 0600` : la ligne 529 n'est **pas lisible sans sudo**. Le `.deb` n'est pas dans le cache d'apt. Somme attendue par dpkg : md5 `24896848…`, non comparée.
-- **Rien n'est changé** sur l'hôte ni sur les VM. La correction demande sudo et une modification de la configuration de l'hôte : c'est une question au propriétaire.
+- **libvirtd redémarre en boucle**, par activation de ses sockets. On compte 1 534 démarrages entre 10:00 et 15:50 (heure locale) le 18/12, et 29 entre 15:50 et 15:51:07, juste avant mon premier `virsh`. La boucle existait donc avant mes commandes. Mes deux `virsh` n'ont été que deux connexions de plus.
+- **Aucun processus `qemu-system`** (`pgrep -c`, 0 à 14:55:49Z) : aucune VM ne tourne sur l'hôte.
+- Le réseau `okd-net` montre que libvirt sert aussi d'autres VM que celles du PoC : la panne touche l'hôte, hors du projet.
+- **Cause non établie** : le fichier est daté 11 s après le `conffile install`, et rien ne dit si c'est celui du paquet ou un fichier retouché ensuite. Le `.dpkg-old` portait des réglages locaux. Aucune correction n'est proposée sans lecture.
+- **Rien n'est changé** sur l'hôte ni sur les VM, à part deux connexions de `virsh` arrêtées. La correction demande sudo et une modification de la configuration de l'hôte : c'est une question au propriétaire.
 
 ## Budget
 
