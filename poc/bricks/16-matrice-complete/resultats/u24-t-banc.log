@@ -1,0 +1,95 @@
+# u24-t-banc.sh, 2026-12-18T16:44:17Z, HEAD f80052b8, script 5000f77dcde9d834
+OK   copies jugées par sec (sha256 du marqueur) : 2196f8f27c34720951aa13bac30993c3948d4abb7950718ce1bea57a742432b4 6e840d80d28d7b80f3754235f109ca1195e2f6293a645d754fadde62fe3577ca 4df54c990a867a9855d1cd7e18c987fdd2323f913e5c867b36d6cfd37e4c0664
+étape sec tenue à 2026-12-18T16:33:28Z
+OK   image de prefetch-deb = amorce de I : sc-stockage.poc.test:5000/amont/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+OK   image de construire-builder = amorce de I : sc-stockage.poc.test:5000/amont/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+valeurs : instantané https://snapshot.ubuntu.com/ubuntu/20261210T000000Z ; InRelease cdb2f31d809f… et b5e9600a78e6… ; union 205 chemins, 121106378 octets ; amorce 21 paquets ; SDE 1796860800
+  Go sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399 (9849f4e04ee3…) ; Node sha256:dcfc491f4db505a37f5a5e3df27f71f1e185782c38306e21d3cc8f39829002e4 (8cca2e7a67e8…, bin/node 8d6c23efd538…) ; lot b918b8b1a591… ; témoin a1 835c2f4a6412… (386048000 octets)
+rendu : 6 contrôles OK
+## lecture seule : politique noble et ConfigMap du lot
+{"selecteur":{"matchLabels":{"tekton.dev/pipelineTask":"prefetch-noble","tekton.dev/task":"prefetch-deb"}},"sorties":[{"vers":[{"cidr":"0.0.0.0/0","except":["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","169.254.0.0/16","127.0.0.0/8"]}],"ports":["443/TCP"]}]}
+OK   ConfigMap ca-snapshot-ubuntu : sha256 de la clé ca-certificates.crt : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+OK   T-7 admission (dry-run serveur) : essai-u24-t
+OK   T-7 admission (dry-run serveur) : essai-u24-prefetch
+OK   T-7 admission (dry-run serveur) : essai-u24-preparer
+OK   T-7 admission (dry-run serveur) : essai-u24-construire
+PVC essai-u24-t créé à 16:44:18 (3Gi, classe par défaut)
+## pod essai-u24-prefetch créé à 16:44:19
+pod essai-u24-prefetch : Succeeded à 16:46:34, sur sc-build, runtimeClassName «  »
+### essai-u24-prefetch/dns (code 0)
+     DNS de snapshot.ubuntu.com résolu à l essai 1
+### essai-u24-prefetch/prefetch (code 0)
+     uid=65532 gid=65532 groups=65532 ; apt 2.8.4 (amd64) ; instantané https://snapshot.ubuntu.com/ubuntu/20261210T000000Z ; lot de certificats sha256 b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+     index noble/main/binary-amd64/Packages.xz : sha256 2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451, 1401160 octets (InRelease)
+     index noble/universe/binary-amd64/Packages.xz : sha256 ba9057fa1b91438cc8a1d26808d00c85389fe101d0c1496254df97236405599a, 15037908 octets (InRelease)
+     index noble-security/main/binary-amd64/Packages.xz : sha256 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df, 1309464 octets (InRelease)
+     index noble-security/universe/binary-amd64/Packages.xz : sha256 dbce468985047305c2ea921eff0ded7a1caa2e8d5b50375ab8e26c70e0fb827a, 1288884 octets (InRelease)
+     miroir : 205 paquets, 121106378 octets, en 124 s
+### essai-u24-prefetch/resultat (code 0)
+     résultat INSTANTANE_ARTIFACT_INPUTS : {"uri":"https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble/InRelease","digest":"sha256:cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0"}
+     résultat INSTANTANE_SECURITE_ARTIFACT_INPUTS : {"uri":"https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-security/InRelease","digest":"sha256:b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19"}
+     arbre : 215 fichiers ; .deb sous pool/main : 204, sous pool/universe : 1 ; Packages non compressés ou Translation : 0
+OK   T-8 DNS de snapshot.ubuntu.com résolu au premier essai (attente du banc) : 1
+OK   T-8 prefetch : phase : Succeeded
+OK   T-8 prefetch : lot monté vérifié (sha256 affiché) : 1
+OK   T-8 prefetch : paquets et octets : 205 121106378
+OK   T-8 prefetch : index lus (InRelease) : 4
+OK   T-8 prefetch : arbre (fichiers ; .deb sous main, sous universe ; non compressés) : 215 204+1 0
+OK   T-8 résultats d'instantané (deux, en https) : 2
+## pod essai-u24-preparer créé à 16:46:35
+pod essai-u24-preparer : Succeeded à 16:46:45, sur sc-build, runtimeClassName «  »
+### essai-u24-preparer/tirer (code 0)
+     archive Go tirée par digest : go1.26.11.linux-amd64.tar.gz, 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec (fixé par la pipeline) ; manifeste sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+     archive Node tirée par digest : node-v26.15.0-linux-x64.tar.xz, 34798980 octets, sha256 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6 (fixé par la pipeline) ; manifeste sha256:dcfc491f4db505a37f5a5e3df27f71f1e185782c38306e21d3cc8f39829002e4
+### essai-u24-preparer/resultat (code 0)
+     résultat GO_ARCHIVE_ARTIFACT_INPUTS : {"uri":"oci://sc-stockage.poc.test:5000/entrees/builders/go","digest":"sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399"}
+     résultat NODE_ARCHIVE_ARTIFACT_INPUTS : {"uri":"oci://sc-stockage.poc.test:5000/entrees/builders/node","digest":"sha256:dcfc491f4db505a37f5a5e3df27f71f1e185782c38306e21d3cc8f39829002e4"}
+     go/go1.26.11.linux-amd64.tar.gz : 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+     node/node-v26.15.0-linux-x64.tar.xz : 34798980 octets, sha256 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
+OK   T-9 preparer : phase : Succeeded
+OK   T-9 archive Go (sha256 fixé) : 1
+OK   T-9 archive Node (sha256 fixé) : 1
+OK   T-9 résultats GO et NODE (uri oci, digest du manifeste) : 2
+## pod essai-u24-construire créé à 16:46:46
+pod prêt à 16:46:54 sur sc-build, runtimeClassName kata
+OK   script copié (sha256) : d1c7f89de8c60d5a009f50b42e33a05604e0d374987c80d9dd3e03c61e11a73d
+### script de construire-builder (copie) dans le pod, de 16:46:55
+à 17:11:55, code 124
+     invité : 3 vCPU, 6119664 kB ; /w : tmpfs ; entrees : virtiofs ro,relatime, écriture refusée
+     témoin DNS snapshot.ubuntu.com : échec, code 124 (attendu)
+     témoin TCP 192.168.161.13/5000 : échec, code 124 (attendu)
+     témoin TCP 192.168.161.13/3000 : échec, code 124 (attendu)
+     témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+     miroir revérifié : InRelease cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0 et b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19, 4 index, 205 paquets
+     archive Go revérifiée : go1.26.11.linux-amd64.tar.gz, 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+     archive Node revérifiée : node-v26.15.0-linux-x64.tar.xz, 34798980 octets, sha256 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
+manifeste construit : aucun
+OK   T-10 témoins réseau en échec : 4
+OK   T-10 workspace entrees en écriture refusée : 1
+OK   T-10 miroir revérifié : 1
+OK   T-10 archives Go et Node revérifiées : 2
+ÉCART T-11 amorce installée hors ligne : 0 (attendu : 1)
+ÉCART T-12 mmdebstrap racine : code 0 : 0 (attendu : 1)
+ÉCART T-13 mmdebstrap chroot : code 0 : 0 (attendu : 1)
+ÉCART T-13 lignes « skipping output/dev as requested » :  (attendu : 1)
+ÉCART T-13 ./dev du chroot vide : 0 (attendu : 1)
+OK   T-13 points de montage non retirés (W:) : 0
+ÉCART T-14 chroot sans Go ni Node = a1 de BE1b :  (attendu : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67 386048000)
+ÉCART T-16 Go ajouté : 0 (attendu : 1)
+ÉCART T-16 bin/node ajouté (sha256 fixé) : 0 (attendu : 1)
+ÉCART T-17 pic du tmpfs sous 4 Gi : non () (attendu : oui)
+### relevés par un second exec : racine, chroot intérieur (status, sources.list, /usr, entrées)
+ÉCART couches absentes du journal : relevés non faits
+T-16 (relevés, non prédits) : 
+image.tar effacé du PVC
+pod essai-u24-construire retiré à 17:11:56
+## T-18 Loki par Grafana (comptes sur une heure)
+OK   T-18 lignes de essai-u24-construire (au moins une) : au moins une
+OK   T-18 lignes de essai-u24-prefetch (au moins une) : au moins une
+OK   T-18 lignes de essai-u24-preparer (au moins une) : au moins une
+OK   T-19 TaskRuns et PipelineRuns apparus pendant le banc : 0
+retrait à 17:11:57 : pods restants du banc ; PVC 0
+OK   T-19 pods et PVC du banc restants : 0 0
+ÉCART T-20 durée du banc sous 20 min, tirages compris (1659 s) : non (attendu : oui)
+ÉCART script de construction : code : 124 (attendu : 0)
+écarts : 12

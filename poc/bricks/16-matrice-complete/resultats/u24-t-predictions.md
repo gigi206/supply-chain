@@ -823,6 +823,34 @@ Dossier d'essai effacé après annonce.
 - T-10 ne montre le refus d'écriture que pour `entrees` ; pour `go` et `node`, il n'est tenu que par l'absence d'arrêt ;
 - la collecte des journaux de pods dans Loki n'a pas été relue depuis le redémarrage des VM : un écart sur T-18 ne met pas la construction en cause.
 
+### Résultat du banc, passage 1 (18/12, 16:44:17Z à 17:11:57Z) : construction coupée, 12 écarts
+
+[Journal](u24-t-banc.log), sur `f80052b8`. Le script rend le code 1.
+
+**Tenu**
+- Lectures de départ : copies égales au marqueur `sec-ok` ; politique noble relue (sélecteur à deux étiquettes, 443/TCP hors plages privées) ; clé du ConfigMap égale au lot `b918b8b1…`.
+- **T-7** : admission à blanc des quatre objets.
+- **T-8** (prefetch, 16:44:19Z à 16:46:34Z) :
+  - DNS résolu au premier essai, donc l'attente propre au banc n'a pas servi ;
+  - lot monté vérifié ; 205 paquets pour 121 106 378 octets ; 4 index ;
+  - arbre de 215 fichiers (204 `.deb` sous `main`, 1 sous `universe`, aucun index non compressé) ;
+  - les deux résultats d'instantané en `https`, avec les `InRelease` `cdb2f31d…` et `b5e9600a…`.
+- **T-9** (preparer, 10 s) : archives Go et Node aux sommes fixées ; résultats `oci://` aux digests `2dfbca42…` et `dcfc491f…`.
+- **T-10** : pod Kata prêt en 8 s ; 4 témoins réseau en échec ; écriture refusée sur `entrees` ; miroir, Go et Node revérifiés.
+- **T-18** : des lignes dans Loki pour les trois pods. **T-19** : aucun TaskRun ; pods et PVC retirés à 17:11:57Z.
+
+**Coupé** : la copie de `construire-builder` ne rend plus rien après la revérification de l'archive Node (16:46:55Z). Le délai de 1 500 s du banc l'arrête à 17:11:55Z (code 124).
+- La commande en cours était **l'installation de l'amorce** (`apt-get install` hors ligne de 21 paquets). Sa sortie allait dans `/w/apt-amorce.log`, perdu avec le pod.
+- T-11 à T-17 n'ont donc pas de résultat : ce sont 10 des 12 écarts. Les deux autres sont T-20 (1 659 s) et le code du script.
+
+**Cause probable, non mesurée** : debconf attend une réponse pour `tzdata`.
+- À L1 ([journal](u24-l1-local.log), 11/12), la même commande, sans `DEBIAN_FRONTEND`, retombait sur le frontal Teletype. L'entrée était `/dev/null`, et l'installation rendait 0 sans attente.
+- Au banc, le script tournait par `kubectl exec` **sans `-i`**, dans un invité Kata. Son entrée n'était pas `/dev/null` en local : ce qu'elle était dans le pod n'est pas lu.
+- `u24-l1.sh` l.301 prévoyait ce cas : « la variante de T portera DEBIAN_FRONTEND=noninteractive ». Ce n'était écrit que pour un code 124 à L1, qui n'est pas venu. **La copie ne porte pas cette variable : c'est l'oubli que ce passage révèle.**
+- Ce que la Task ferait sous un vrai TaskRun (entrée de l'étape) n'est pas lu non plus.
+
+Les reprises n'étaient pas comprises dans l'accord : la suite se demande.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
