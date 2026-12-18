@@ -802,6 +802,27 @@ Journal : [`u24-t-sec.log`](u24-t-sec.log). Copies et script commités en `3427f
 
 Hors cluster, avant le commit, les valeurs lues et les trois pods rendus sont éprouvés sans `kubectl` : 6 contrôles OK, deux étiquettes sur le pod de prefetch, montages en lecture seule. Le dossier de l'essai, dans le scratchpad, est effacé ensuite.
 
+**Relecture** : faite par le conseiller sur `a29eefcd`. Retouches ensuite, non relues :
+- `--utc` aux deux `tar -tv` (UTC dans le pod, heure de Paris sur l'hôte : un faux écart d'une heure par entrée) et `LC_ALL=C` dans le second `exec` (« link to » au lieu d'une traduction) ;
+- dépouillement des relevés en fonction, gardé contre un relevé vide ;
+- **attente du DNS propre au banc** : premier `initContainer` du pod de prefetch, `getent hosts snapshot.ubuntu.com`, 6 essais à 5 s, hors de la copie (`sec-ok` reste valable).
+  - Mesure ajoutée : DNS résolu au premier essai.
+  - **Lecture écrite d'avance** : s'il faut plus d'un essai, la Task n'a pas cette attente, et c'est à décider avant la signature.
+
+**Dépouillement éprouvé hors cluster** sur `a1.tar` de BE1b, servi comme chroot et comme racine :
+- T-15 tenue : 132 triplets, `sources.list` à deux lignes en `https`, 3 liens de `/usr` fusionné, 0 ligne `W:` ;
+- T-14 tenue : 0 différence sur 10 304 entrées ;
+- les deux écarts de T-12 sont attendus, puisque `a1` n'est pas la racine.
+
+Dossier d'essai effacé après annonce.
+
+**Chemins de l'union** : 0 avec `%`, 26 avec `+`, 28 avec `~`. Un échec de T-8 sur l'un d'eux se lira d'abord comme un encodage de l'URL, pas comme le service.
+
+**Portée, à dire** :
+- le second `exec` et les comptes Grafana (au plus 21 requêtes : 3 pods, 7 essais) sont dans la portée commitée (ligne 225), mais n'ont pas été rappelés dans le message de la question ;
+- T-10 ne montre le refus d'écriture que pour `entrees` ; pour `go` et `node`, il n'est tenu que par l'absence d'arrêt ;
+- la collecte des journaux de pods dans Loki n'a pas été relue depuis le redémarrage des VM : un écart sur T-18 ne met pas la construction en cause.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**

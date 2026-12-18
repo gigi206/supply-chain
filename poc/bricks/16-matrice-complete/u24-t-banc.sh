@@ -141,7 +141,9 @@ json_prefetch() {
     | .spec += {securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: "RuntimeDefault"}},
       volumes: [{name: "tmp", emptyDir: {}}, {name: "ca-ubuntu", configMap: {name: "ca-snapshot-ubuntu"}},
         {name: "sortie", persistentVolumeClaim: {claimName: $c}}, {name: "resultats", emptyDir: {}}],
-      initContainers: [{name: "prefetch", image: $i, command: ["/bin/sh", "-c", $s], env: $e[0], securityContext: $sc, volumeMounts: $vm, resources: $r}],
+      initContainers: [{name: "dns", image: $i, securityContext: $sc, resources: $r,
+          command: ["/bin/sh", "-c", "for i in 1 2 3 4 5 6; do if getent hosts snapshot.ubuntu.com > /dev/null; then echo \"DNS de snapshot.ubuntu.com résolu à l essai $i\"; exit 0; fi; sleep 5; done; echo \"DNS de snapshot.ubuntu.com non résolu après 6 essais\"; exit 1"]},
+        {name: "prefetch", image: $i, command: ["/bin/sh", "-c", $s], env: $e[0], securityContext: $sc, volumeMounts: $vm, resources: $r}],
       containers: [{name: "resultat", image: $i, securityContext: $sc, volumeMounts: $vm, resources: $r,
         command: ["/bin/sh", "-c", "set -eu; for f in /resultats/*; do echo \"résultat ${f##*/} : $(cat \"$f\")\"; done; cd /workspace/sortie/miroir; echo \"arbre : $(find . -type f | wc -l) fichiers ; .deb sous pool/main : $(find pool/main -name \"*.deb\" | wc -l), sous pool/universe : $(find pool/universe -name \"*.deb\" | wc -l) ; Packages non compressés ou Translation : $(find dists \\( -name Packages -o -name \"Translation*\" \\) | wc -l)\""]}]}'
 }
@@ -188,6 +190,33 @@ liste_tar() { # relevé par entrée d'une liste tar -tv --full-time : type+mode,
   awk '{p = $1; o = $2; z = $3; d = $4 " " $5; n = ""; for (i = 6; i <= NF; i++) n = n (i > 6 ? " " : "") $i; print p, o, z, d, n}' "$1" | sort -k5
 }
 
+depouiller() { # dossier : relevés du second exec (releves.txt) confrontés aux listes, au sources.list attendu et à a1 de BE1b
+  local x=$1
+  sed -n '1,/^=== passwd$/p' "$x/releves.txt" | sed '$d' > "$x/status-racine"
+  sed -n '/^=== status du chroot$/,/^=== sources.list$/p' "$x/releves.txt" | sed '1d;$d' > "$x/status-chroot"
+  triplets "$x/status-racine" > "$x/racine.txt"; triplets "$x/status-chroot" > "$x/chroot.txt"
+  comm -3 "$x/racine.txt" <(awk '{print $1, $2, $3}' "$LRA" | sort -u) | head -n 20 | sed 's/^/  diff racine | /'
+  mesure "T-12 racine bâtie égale à racine-noble.txt (différence symétrique, installés)" "$(comm -3 "$x/racine.txt" <(awk '{print $1, $2, $3}' "$LRA" | sort -u) | wc -l) $(wc -l < "$x/racine.txt")" "0 $(wc -l < "$LRA")"
+  mesure "T-12 utilisateur constructeur (UID 1000)" "$(sed -n '/^=== passwd$/,/^=== status du chroot$/p' "$x/releves.txt" | grep -cx 'constructeur:1000' || true)" 1
+  comm -3 "$x/chroot.txt" <(awk '{print $1, $2, $3}' "$LCH" | sort -u) | head -n 20 | sed 's/^/  diff chroot | /'
+  mesure "T-15 chroot égal à chroot-noble.txt (différence symétrique, installés)" "$(comm -3 "$x/chroot.txt" <(awk '{print $1, $2, $3}' "$LCH" | sort -u) | wc -l) $(wc -l < "$x/chroot.txt")" "0 $(wc -l < "$LCH")"
+  mesure "T-15 sources.list du chroot (deux lignes, https)" "$(sed -n '/^=== sources.list$/,/^=== entrées$/p' "$x/releves.txt" | sed '1d;$d' | paste -sd'|')" \
+    "deb [check-valid-until=no] $INSTANTANE noble main universe|deb [check-valid-until=no] $INSTANTANE noble-security main universe"
+  sed -n '/^=== entrées$/,/^=== mm-chroot.log, lignes W:$/p' "$x/releves.txt" | sed '1d;$d' > "$x/entrees-pod.txt"
+  mesure "T-15 /usr fusionné (./bin, ./lib, ./sbin en liens vers usr/)" "$(grep -cE '^l[rwx-]{9} 0/0 +0 [0-9-]+ [0-9:]+ \./(bin|lib|sbin) -> usr/(bin|lib|sbin)$' "$x/entrees-pod.txt" || true)" 3
+  mesure "T-15 lignes W: dans le journal de mmdebstrap (chroot)" "$(tail -n 1 "$x/releves.txt")" 0
+  # relevé par entrée contre a1 de BE1b (cache 16/u24-be1b), hors Go et Node ajoutés
+  tar --numeric-owner --full-time --utc -tvf "$C16/u24-be1b/tars/a1.tar" > "$x/entrees-a1.txt"
+  liste_tar "$x/entrees-a1.txt" > "$x/a1.rel"
+  if [ -s "$x/entrees-pod.txt" ]; then
+    { grep -vE ' \./usr/local/(go(/|$)|bin/node$)' "$x/entrees-pod.txt" || true; } | liste_tar /dev/stdin > "$x/pod.rel"
+    diff "$x/a1.rel" "$x/pod.rel" | grep '^[<>]' | head -n 20 | sed 's/^/  entrée | /' || true
+    mesure "T-14 relevé par entrée égal à a1 de BE1b (hors Go et Node)" "$(diff "$x/a1.rel" "$x/pod.rel" | grep -c '^[<>]' || true)" 0
+  else
+    echo "ÉCART T-14 relevé par entrée du pod vide"; ECARTS=$((ECARTS + 1))
+  fi
+}
+
 etape_banc() {
   local p x=$T/construire l rc=0 m l1 l2 dbt t0 f n
   [ -s "$W/sec-ok" ] || { echo "KO   étape sec non tenue (marqueur sec-ok absent) : rien n'est créé" >&2; exit 1; }
@@ -216,8 +245,11 @@ etape_banc() {
   trap retirer EXIT
   kubectl create -f "$T/pvc.json" < /dev/null > /dev/null
   echo "PVC $PVC créé à $(date -u +%H:%M:%S) (3Gi, classe par défaut)"
-  pod_court essai-u24-prefetch pod-prefetch.json prefetch resultat
+  pod_court essai-u24-prefetch pod-prefetch.json dns prefetch resultat
   l=$T/essai-u24-prefetch.log
+  # attente du DNS propre au banc (premier initContainer, hors de la copie) : plus d'un essai = la Task n'a pas cette attente,
+  # à décider avant la signature (aléa gaierror du passage 2 des témoins de la 08c)
+  mesure "T-8 DNS de snapshot.ubuntu.com résolu au premier essai (attente du banc)" "$(grep -c 'DNS de snapshot.ubuntu.com résolu à l essai 1$' "$l" || true)" 1
   attendu "T-8 prefetch : phase" "$PHASE" Succeeded
   mesure "T-8 prefetch : lot monté vérifié (sha256 affiché)" "$(grep -c "lot de certificats sha256 $CA_SHA\$" "$l" || true)" 1
   mesure "T-8 prefetch : paquets et octets" "$(sed -n 's/^ *miroir : \([0-9]*\) paquets, \([0-9]*\) octets, en .*/\1 \2/p' "$l" | head -n 1)" "$N_UNION $O_UNION"
@@ -266,32 +298,14 @@ etape_banc() {
   l1=$(sed -n 's/^couche racine sha256:\([0-9a-f]*\) ([0-9]* octets) ; couche du chroot sha256:[0-9a-f]* .*/\1/p' "$l")
   l2=$(sed -n 's/^couche racine sha256:[0-9a-f]* ([0-9]* octets) ; couche du chroot sha256:\([0-9a-f]*\) .*/\1/p' "$l")
   if [ -n "$l1" ] && [ -n "$l2" ]; then
-    kubectl exec -n "$NS" essai-u24-construire -- bash -c "b=/w/layout/blobs/sha256
+    kubectl exec -n "$NS" essai-u24-construire -- bash -c "export LC_ALL=C; b=/w/layout/blobs/sha256
       tar -xOf \$b/$l1 ./var/lib/dpkg/status; echo '=== passwd'; tar -xOf \$b/$l1 ./etc/passwd | cut -d: -f1,3
       echo '=== status du chroot'; tar -xOf \$b/$l2 opt/sbuild/noble-amd64.tar | tar -xOf - ./var/lib/dpkg/status
       echo '=== sources.list'; tar -xOf \$b/$l2 opt/sbuild/noble-amd64.tar | tar -xOf - ./etc/apt/sources.list
-      echo '=== entrées'; tar -xOf \$b/$l2 opt/sbuild/noble-amd64.tar | tar --numeric-owner --full-time -tvf -
+      echo '=== entrées'; tar -xOf \$b/$l2 opt/sbuild/noble-amd64.tar | tar --numeric-owner --full-time --utc -tvf -
       echo '=== mm-chroot.log, lignes W:'; grep -c '^ *W:' /w/mm-chroot.log || true" < /dev/null > "$x/releves.txt" 2> "$x/releves.err" \
       || echo "W: relevés en échec : $(head -c 300 "$x/releves.err")"
-    sed -n '1,/^=== passwd$/p' "$x/releves.txt" | sed '$d' > "$x/status-racine"
-    sed -n '/^=== status du chroot$/,/^=== sources.list$/p' "$x/releves.txt" | sed '1d;$d' > "$x/status-chroot"
-    triplets "$x/status-racine" > "$x/racine.txt"; triplets "$x/status-chroot" > "$x/chroot.txt"
-    comm -3 "$x/racine.txt" <(awk '{print $1, $2, $3}' "$LRA" | sort -u) | head -n 20 | sed 's/^/  diff racine | /'
-    mesure "T-12 racine bâtie égale à racine-noble.txt (différence symétrique, installés)" "$(comm -3 "$x/racine.txt" <(awk '{print $1, $2, $3}' "$LRA" | sort -u) | wc -l) $(wc -l < "$x/racine.txt")" "0 $(wc -l < "$LRA")"
-    mesure "T-12 utilisateur constructeur (UID 1000)" "$(sed -n '/^=== passwd$/,/^=== status du chroot$/p' "$x/releves.txt" | grep -cx 'constructeur:1000' || true)" 1
-    comm -3 "$x/chroot.txt" <(awk '{print $1, $2, $3}' "$LCH" | sort -u) | head -n 20 | sed 's/^/  diff chroot | /'
-    mesure "T-15 chroot égal à chroot-noble.txt (différence symétrique, installés)" "$(comm -3 "$x/chroot.txt" <(awk '{print $1, $2, $3}' "$LCH" | sort -u) | wc -l) $(wc -l < "$x/chroot.txt")" "0 $(wc -l < "$LCH")"
-    mesure "T-15 sources.list du chroot (deux lignes, https)" "$(sed -n '/^=== sources.list$/,/^=== entrées$/p' "$x/releves.txt" | sed '1d;$d' | paste -sd'|')" \
-      "deb [check-valid-until=no] $INSTANTANE noble main universe|deb [check-valid-until=no] $INSTANTANE noble-security main universe"
-    sed -n '/^=== entrées$/,/^=== mm-chroot.log, lignes W:$/p' "$x/releves.txt" | sed '1d;$d' > "$x/entrees-pod.txt"
-    mesure "T-15 /usr fusionné (./bin, ./lib, ./sbin en liens vers usr/)" "$(grep -cE '^l[rwx-]{9} 0/0 +0 [0-9-]+ [0-9:]+ \./(bin|lib|sbin) -> usr/(bin|lib|sbin)$' "$x/entrees-pod.txt" || true)" 3
-    mesure "T-15 lignes W: dans le journal de mmdebstrap (chroot)" "$(tail -n 1 "$x/releves.txt")" 0
-    # relevé par entrée contre a1 de BE1b (cache 16/u24-be1b), hors Go et Node ajoutés
-    tar --numeric-owner --full-time -tvf "$C16/u24-be1b/tars/a1.tar" > "$x/entrees-a1.txt"
-    liste_tar "$x/entrees-a1.txt" > "$x/a1.rel"
-    grep -vE ' \./usr/local/(go(/|$)|bin/node$)' "$x/entrees-pod.txt" | liste_tar /dev/stdin > "$x/pod.rel"
-    diff "$x/a1.rel" "$x/pod.rel" | grep '^[<>]' | head -n 20 | sed 's/^/  entrée | /' || true
-    mesure "T-14 relevé par entrée égal à a1 de BE1b (hors Go et Node)" "$(diff "$x/a1.rel" "$x/pod.rel" | grep -c '^[<>]' || true)" 0
+    depouiller "$x"
   else
     echo "ÉCART couches absentes du journal : relevés non faits"; ECARTS=$((ECARTS + 1))
   fi
