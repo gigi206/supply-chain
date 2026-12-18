@@ -1,0 +1,7 @@
+début 2026-12-18T13:14:18Z ; ruby-rubygems 4.0.18-1rubygems-integration 1.20.1
+== tm0 (gemrc vide, SSL_CERT_FILE -, SSL_CERT_DIR -) : 	from ~/.cache/supply-chain-argo-l3/remplacant-go/gem-magasin-1/sonde.rb:5:in `<main>'
+== tm1 (gemrc vide, SSL_CERT_FILE b, SSL_CERT_DIR -) : 	from ~/.cache/supply-chain-argo-l3/remplacant-go/gem-magasin-1/sonde.rb:5:in `<main>'
+== tm2 (gemrc vide, SSL_CERT_FILE b, SSL_CERT_DIR vide) : 	from ~/.cache/supply-chain-argo-l3/remplacant-go/gem-magasin-1/sonde.rb:5:in `<main>'
+== tm3 (gemrc b, SSL_CERT_FILE b, SSL_CERT_DIR vide) : 	from ~/.cache/supply-chain-argo-l3/remplacant-go/gem-magasin-1/sonde.rb:5:in `<main>'
+== tm4 (gemrc b, SSL_CERT_FILE b, SSL_CERT_DIR -) : 	from ~/.cache/supply-chain-argo-l3/remplacant-go/gem-magasin-1/sonde.rb:5:in `<main>'
+fin 2026-12-18T13:14:19Z

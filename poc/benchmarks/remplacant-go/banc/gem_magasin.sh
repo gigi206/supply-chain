@@ -12,6 +12,7 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -subj "/CN=
   -keyout "$W/b.key" -out "$W/b.pem" > /dev/null 2>&1 || { echo "ARRÊT : autorité de banc non créée"; exit 1; }
 cat > "$W/sonde.rb" <<'RUBY'
 require "rubygems"
+require "rubygems/openssl"
 require "rubygems/request"
 require "net/http"
 c = Net::HTTP.new("exemple.invalid", 443)
