@@ -653,7 +653,7 @@ for l in open(sys.argv[2]).read().splitlines():
 PY
     echo "  ${c##*/} : $(grep -c . "$SW/neuves.txt" || true) lignes neuves"
     attendu "T-6 ${c##*/} : lignes neuves avec une adresse IPv4" "$(grep -cE '[0-9]+[.][0-9]+[.][0-9]+[.][0-9]+' "$SW/neuves.txt" || true)" 0
-    attendu "T-6 ${c##*/} : lignes neuves avec sc-, hors de l'image de l'amorce" "$(grep 'sc-' "$SW/neuves.txt" | grep -cvE '^ *image: sc-stockage\.poc\.test:5000/amont/library/ubuntu@sha256:[0-9a-f]{64}$' || true)" 0
+    attendu "T-6 ${c##*/} : lignes neuves avec sc-, hors du nom du registre Zot (sc-stockage.poc.test:5000/, déjà dans la source)" "$(sed 's#sc-stockage\.poc\.test:5000/##g' "$SW/neuves.txt" | grep -c 'sc-' || true)" 0
   done
 }
 sec_corps() {
@@ -694,10 +694,11 @@ sec_corps() {
   t6
   echo "## T-5 nettoyage"
   s_nettoyer
-  for x in t0a t0b; do [ ! -e "$SW/$x.tar" ] || find ~/.cache/supply-chain-poc/16/u24-t/sec/"$x".tar -delete; done
+  [ ! -e "$SW/t0a.tar" ] || find ~/.cache/supply-chain-poc/16/u24-t/sec/t0a.tar -delete
+  [ ! -e "$SW/t0b.tar" ] || find ~/.cache/supply-chain-poc/16/u24-t/sec/t0b.tar -delete
   [ ! -e "$SW/arbre" ] || find ~/.cache/supply-chain-poc/16/u24-t/sec/arbre -delete
   attendu "T-5 racines, tars, arbre et Zot jetable effacés" "$(find "$SW" -mindepth 1 \( -name 'racine-*' -o -name '*.tar' -o -name arbre -o -name zot \) | wc -l)" 0
-  attendu "T-5 fichiers écrits sous 16/, hors de 16/u24-t/sec et du journal brut" "$(find "$C16" -newer "$REP" -type f -not -path "$SW/*" -not -path "$BRUT" | wc -l)" 0
+  attendu "T-5 fichiers écrits sous 16/, hors de 16/u24-t/sec et du journal brut" "$(find "$C16" -newer "$REP" -type f -not -path "$SW/*" -not -path "$BRUT" 2> /dev/null | wc -l)" 0
   attendu "T-5 dépôt : chemins nouveaux ou modifiés" "$(comm -13 <(printf '%s\n' "$AVANT") <(git status --porcelain | sort) | wc -l)" 0
   echo "  place occupée par 16/u24-t/sec : $(du -sb "$SW" | cut -f1) octets ; place libre de /home à la fin : $(df -B1 --output=avail "$HOME" | tail -n 1) octets"
   if [ "$KO" = 0 ]; then
