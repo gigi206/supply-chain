@@ -628,3 +628,10 @@ Il tourne réseau ouvert, sous `strace -f -e trace=%file,execve`, avec le compl�
 | `konflux_maven.sh` | `PATH` de `env -i` avec Maven et Java, plus `JAVA_HOME` et `CLOSURE_MAVEN_PLUGINS` | prefetch code 0, construction BUILD SUCCESS, témoin refusé, comme au rejeu 39 |
 
 Les prédictions du rejeu 40 seront écrites après ces bancs.
+
+## Erratum du 2026-12-18 (relecture du conseiller)
+
+La section « Décisions du propriétaire après la phase 1 » (`d1b17cf6`) dit : « Correction dite au propriétaire avant les
+questions ». **C'est faux.** La correction de la phrase « seul type de la façade encore téléchargé par closure » (fausse :
+generic, rpm et les sdists pip le sont aussi) a été écrite dans l'additif `5248b56b`. Elle ne figure ni dans la question D-M0 ni
+dans les messages de clôture. Elle sera dite au propriétaire dans le message qui accompagne le lancement du rejeu 40.

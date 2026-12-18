@@ -311,3 +311,25 @@ Référence : [resultats/rejeu-final-39.log](resultats/rejeu-final-39.log) (`1f3
 
 Avant le lancement : `df` relevé (134 Go libres sur `/home`) ; vérifier qu'aucune mise à jour de mise ou de Homebrew ne tourne
 (leçon du rejeu 19).
+
+## Vérifications avant le rejeu 40 (relecture du conseiller, 2026-12-18)
+
+1. **Sortie dont le chemin porte un blanc ou une virgule : défaut réel, corrigé.**
+   - **Mesure** : `closure fetch` avec une sortie sous `…/a b,c/` donne le code 2. Le refus est trompeur : « Maven ? found …:
+     Could not find or load main class b,c.out..tmp-maven.0.probe-home ». `bin/mvn` développe `MAVEN_OPTS` sans guillemets
+     (`-Duser.home=…`), et la valeur de `maven.repo.local.tail` est une liste séparée par des virgules.
+   - **Correction** : tests d'abord (`ea389f75`), puis code : `MavenPathCheck` refuse, avant la sonde, un chemin de sortie qui
+     porte un blanc, une virgule, `$`, un guillemet, une barre inverse, un accent grave ou un caractère de contrôle.
+   - **Après correction** (binaire `c64ec116`) : refus « the output path … holds a blank, a comma or a character Maven's
+     launcher would interpret », 0 lancement de `mvn`.
+   - **Prix** : une sortie placée sous un tel chemin est refusée pour Maven. C'est un choix de session, à valider.
+2. **R40-2 jouée seule** : `diff_fermetures.py` sur `maven_e2e`, avec le binaire `c64ec116`, réseau ouvert
+   ([resultats/diff-maven-40a.txt](resultats/diff-maven-40a.txt)) :
+   - oracle : code 0 en 25,2 s, 1008 fichiers, 0 refus ; closure : code 0 en 35,2 s, 1008 fichiers, 0 refus ;
+   - `deps/` égaux (1008 fichiers) ; `closure.json` égal octet pour octet à `fermeture.json` traduit ; `bom.json` égal hors
+     ajouts ;
+   - « bilan : 1 cas égaux sur 1 ».
+3. **Erratum** du cadrage : la correction « seul type de la façade » n'avait pas été dite au propriétaire (voir le cadrage).
+
+**R40-1 corrigée** : le binaire attendu du rejeu est `c64ec116…` (code de ce commit). `maven_closure.sh` n'est pas rejoué seul
+pour la porte du chemin : son cas ne tombe dans aucun MC, et le rejeu le jouera entier avec ce binaire.

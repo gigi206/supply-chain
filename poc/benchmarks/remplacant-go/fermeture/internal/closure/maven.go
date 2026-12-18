@@ -332,6 +332,16 @@ func MavenMatch(depot, tail string, want map[string]common.Entry) (map[string]np
 	return r, nil
 }
 
+// MavenPathCheck refuses an output path that mvn cannot be given: bin/mvn expands MAVEN_OPTS (user.home) without quotes and
+// splits it on blanks, maven.repo.local.tail is a list split on commas (an output under "a b,c" made the probe fail with
+// « Could not find or load main class b,c… », 18/12/2026); $, quotes, backslash, backquote and control characters refused too.
+func MavenPathCheck(p string) error {
+	if strings.ContainsAny(p, " ,$\"'\\`") || strings.IndexFunc(p, func(r rune) bool { return r < ' ' || r == 0x7f }) >= 0 {
+		return common.Refuse("maven: the output path %s holds a blank, a comma or a character Maven's launcher would interpret: place the output elsewhere", common.ReprStr(p))
+	}
+	return nil
+}
+
 var reMavenVersion = regexp.MustCompile(`(?m)^Apache Maven (\S+)`)
 
 // FindMaven returns mvn (CLOSURE_MAVEN, absolute, or the PATH's, resolved; it must be bin/mvn of an apache-maven-* directory:
@@ -494,6 +504,16 @@ func (f *Closure) mavenDownloads(src string, packages []lockfiles.Package, byURL
 		}
 		if gated {
 			why = "another entry of the lockfile.json is refused, mvn did not run"
+			f.refuse(mainPurl, why)
+			leaveOut()
+			continue
+		}
+		abs, err := filepath.Abs(tmpRoot)
+		if err != nil {
+			return res, err
+		}
+		if err := MavenPathCheck(abs); err != nil {
+			why = err.Error()
 			f.refuse(mainPurl, why)
 			leaveOut()
 			continue

@@ -1,0 +1,5 @@
+== corpus/maven_e2e : oracle code 0 en 25.2 s (1008 fichiers, 116202331 octets, 1009 composants, 0 refusés) ; go code 0 en 35.2 s (1008 files, 116202331 bytes, 1009 components, 4074 edges, 0 refused)
+  deps/ égaux : 1008 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 511, 'licenses': 253}
+bilan : 1 cas égaux sur 1 ; écarts : []
