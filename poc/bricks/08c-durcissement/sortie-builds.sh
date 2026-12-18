@@ -62,6 +62,8 @@
 #   noble_sec       hôte seul : politiques du dépôt (les neuf), invariants rpm, M1b et noble ; lot du cache conforme ; contre-épreuves :
 #                   politique noble sans le label tekton.dev/task (un pod au seul pipelineTask serait retenu et sous le refus) ;
 #                   politique noble absente (le pod de noble n'aurait que prefetch-deb-sortie)
+#   noble_etat      (accord, lecture seule, lancée seule d'abord) agents Cilium, filtre d'identité (clé labels de cilium-config),
+#                   NotIn de builds-sans-internet, politique noble et ConfigMap absents
 #   noble_appliquer (accord) état de départ contrôlé (NotIn à quatre labels, politique noble et ConfigMap absents) ; dry-run serveur ;
 #                   ConfigMap posé et relu (sha256 de la clé égal au lot), politique posée et valide ; invariants dans le cluster
 #   noble_temoins   (accord) trois pods runc (outils-prefetch) aux labels prefetch-deb + pipelineTask prefetch-noble, prefetch-deb seul,
@@ -398,6 +400,15 @@ etape_noble_sec() {
   attendu "politiques qui sélectionnent un pod de prefetch-deb de noble, sans sa politique" \
     "$(sel "[.items[] | select(selectionne($NOBLE)) | nom] | sort | join(\", \")")" "CiliumNetworkPolicy prefetch-deb-sortie"
 }
+etape_noble_etat() { # lecture seule : rien n'est posé
+  kubectl -n kube-system get ds cilium -o jsonpath='{.spec.template.spec.containers[0].image}' </dev/null | sed 's/^/agents Cilium : /'; echo
+  attendu "filtre d'identité de Cilium (clé labels de cilium-config)" \
+    "$(kubectl -n kube-system get cm cilium-config -o json </dev/null | jq -r '.data.labels // "absent"')" absent
+  attendu "NotIn de builds-sans-internet" "$(notin)" '["prefetch-gomod","prefetch-deb","prefetch-rpm","prefetch-racine-rpm"]'
+  attendu "prefetch-deb-noble-sortie" "$(kubectl get cnp -n builds prefetch-deb-noble-sortie -o name </dev/null 2>/dev/null || echo absente)" absente
+  attendu "$CM_NOBLE" "$(kubectl get configmap -n builds "$CM_NOBLE" -o name </dev/null 2>/dev/null || echo absent)" absent
+  attendu "pods sortie-noble-* en place" "$(kubectl get pod -n builds -o name </dev/null | grep -c '^pod/sortie-noble-' || true)" 0
+}
 etape_noble_appliquer() {
   local h
   h=$(sed -nE 's/^OK   LOT-3 sha256 du fichier écrit : ([0-9a-f]{64})$/\1/p' "$LOT_NOBLE_LOG")
@@ -450,7 +461,8 @@ temoins_noble() { # trois pods : n° label-task label-pipelineTask (- : absent) 
           volumeMounts: [{name: "ca", mountPath: "/etc/ca-ubuntu", readOnly: true}]}]}}' > "$T/$n.json"
     kubectl delete pod -n builds "$n" --ignore-not-found --wait=true </dev/null >/dev/null
     kubectl create -f "$T/$n.json" </dev/null >/dev/null
-    kubectl wait -n builds "pod/$n" --for=condition=Ready --timeout=180s </dev/null >/dev/null
+    kubectl wait -n builds "pod/$n" --for=condition=Ready --timeout=180s </dev/null >/dev/null \
+      || { kubectl delete pod -n builds "$n" --ignore-not-found --wait=false </dev/null >/dev/null; echo "KO   $n pas prêt sous 180 s, supprimé" >&2; exit 1; }
     echo "### $n (tekton.dev/task : $lt ; tekton.dev/pipelineTask : $lp)"
     kubectl exec -i -n builds "$n" -- python3 - <<<"$DESTINATIONS_NOBLE" 2>&1 | sed 's/^/     /' | tee "$f"
     kubectl delete pod -n builds "$n" --wait=false </dev/null >/dev/null
@@ -470,8 +482,8 @@ etape_noble_temoins() {
   attendu "sans label : 80" "$(r sans-label 80)" refusé
 }
 etape_noble_retirer() {
-  kubectl delete -f "$REGLE_NOBLE" </dev/null | sed 's/^/kubectl : /'
-  kubectl delete configmap -n builds "$CM_NOBLE" </dev/null | sed 's/^/kubectl : /'
+  kubectl delete --ignore-not-found -f "$REGLE_NOBLE" </dev/null | sed 's/^/kubectl : /'
+  kubectl delete configmap -n builds "$CM_NOBLE" --ignore-not-found </dev/null | sed 's/^/kubectl : /'
   invariants_rpm politiques
   invariants_m1b_p
   invariants_m1b_c

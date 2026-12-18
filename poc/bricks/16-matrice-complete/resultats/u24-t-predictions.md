@@ -427,6 +427,19 @@ Forme choisie : « Sélecteur noble (Reco.) », le 18/12 à 14:39:01Z ([question
   - sans `tekton.dev/task`, la politique noble est signalée sous le refus ;
   - sans la politique noble, le pod de noble n'a que la sortie du deb.
 
+**Lectures après relecture** :
+- `08-trust-plane/cilium/valeurs.yaml` ne porte **aucun filtre `labels:`**. Cilium garde son filtre d'identité par défaut, et `tekton.dev/task`, du même préfixe que `tekton.dev/pipelineTask`, sélectionne déjà les pods en service. Que `pipelineTask` entre dans l'identité reste une prédiction, tenue par PS-0 (lecture de `cilium-config`) puis par PS-6.
+- `lancer` et `chrono` (`08-trust-plane/commun.sh`) n'écrivent que des fichiers locaux : `noble_sec` n'a rien joint. Il a tourné sur `8da315e3`, non relu à ce moment.
+- `etape_prealables` exige `builds-sans-internet` absente : elle tomberait aujourd'hui. Une étape de lecture seule, `noble_etat`, la remplace.
+
+**PS-0, `noble_etat`** (cluster, lecture seule, lancée **seule** d'abord). Le cluster n'a pas été relu depuis le redémarrage de l'hôte (15/12). Attendu :
+- image des agents Cilium affichée ;
+- clé `labels` absente de `cilium-config` ;
+- `NotIn` à quatre labels ;
+- politique noble, ConfigMap et pods `sortie-noble-*` absents.
+
+Si le cluster ne répond pas, rien d'autre ne part, et aucune action n'est faite sur les VM.
+
 **Prédictions de `noble_appliquer`** (cluster, accord) :
 
 | N° | Attendu |
@@ -449,7 +462,7 @@ Forme choisie : « Sélecteur noble (Reco.) », le 18/12 à 14:39:01Z ([question
 - PS-6 est aussi la **première preuve dans le cluster** que l'étiquette `tekton.dev/pipelineTask` suffit au sélecteur. Ici, c'est un pod posé à la main ; le passage de l'étiquette du TaskRun au pod reste à tenir par B.
 
 **Sorties nommées** :
-- au plus **trois requêtes `HEAD` vers `snapshot.ubuntu.com`** depuis le cluster : 443 et 80 du pod de noble, 80 du pod `prefetch-deb` seul. Les autres tentatives sont coupées par Cilium ;
+- au plus **trois requêtes `HEAD` vers `snapshot.ubuntu.com`** depuis le cluster, avec le `User-Agent` `releve-sante-poc` : 443 et 80 du pod de noble, 80 du pod `prefetch-deb` seul. Les autres tentatives sont coupées par Cilium. Si une politique ne tient pas, il peut y en avoir jusqu'à six ;
 - les requêtes DNS par `kube-dns` ;
 - le tirage de `outils-prefetch` depuis Zot par les nœuds (précédent : témoins de la 08c).
 
@@ -467,7 +480,9 @@ Reprises non comprises.
 
 **Écart rappelé** : le ConfigMap n'entre pas au rejeu de zéro.
 
-**Accord à demander** : « Poser et témoins (Reco.) », soit `noble_appliquer` puis `noble_temoins`, reprises non comprises. « Pas maintenant » est l'autre choix.
+**Relecture** : prédictions et script relus par le conseiller sur `6caf6599` ; retouches ensuite (`noble_etat`, suppression d'un témoin non prêt, `--ignore-not-found` dans `noble_retirer`, lectures de Cilium et de `lancer`), non relues.
+
+**Accord à demander** : « Poser et témoins (Reco.) », soit `noble_etat` seule, puis `noble_appliquer`, puis `noble_temoins`, chacune seulement si la précédente tient. Reprises et `noble_retirer` non compris. Un pod témoin qui n'est pas prêt sous 180 s est supprimé (`--ignore-not-found`). « Pas maintenant » est l'autre choix.
 
 ## Budget
 
