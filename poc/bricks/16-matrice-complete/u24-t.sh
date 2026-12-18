@@ -25,7 +25,8 @@
 # (Reco.) », question 2026-12-18T13:45:25Z, réponse 2026-12-18T13:46:51Z ; reprises NON comprises. Racine neuve de la couche
 # 245c91b0 sous unshare --map-root-user (sans sudo), espace SANS -n, chroot --userspec=65532:65532, lot et témoin étranger
 # (ca-poc.crt) et resolv.conf de l'hôte montés en lecture seule ; apt-helper de l'image : trois connexions HTTPS vers
-# snapshot.ubuntu.com, arrêt au premier écart. Messages d'apt gardés dans le cache ; au journal, codes, sommes et comptes.
+# snapshot.ubuntu.com, arrêt au premier écart. Relu sur f70da7d7 ; retouché ensuite (Acquire::Retries=0 ajouté après l'accord,
+# contrôle des hôtes renommé « URL demandée », une seule ligne Get/Ign/Err par cas), retouches non relues. Messages d'apt gardés dans le cache ; au journal, codes, sommes et comptes.
 # Usage : ACCORD="Lancer la sonde (Reco.)" bash poc/bricks/16-matrice-complete/u24-t.sh sonde443
 set -uo pipefail
 export LC_ALL=C
@@ -325,7 +326,7 @@ sonde443() {
       echo "id : $(E id -u) $(E id -g)"
       echo "resolv : $(E sha256sum /etc/resolv.conf | cut -c1-64)"
       E mkdir -p "/tmp/sonde/$n"
-      E /usr/lib/apt/apt-helper -o Debug::NoLocking=1 -o "Acquire::https::CaInfo=$ca" -o Acquire::https::AllowRedirect=false \
+      E /usr/lib/apt/apt-helper -o Debug::NoLocking=1 -o "Acquire::https::CaInfo=$ca" -o Acquire::https::AllowRedirect=false -o Acquire::Retries=0 \
         download-file "$url" "/tmp/sonde/$n/$f" "SHA256:$h" > "$r/tmp/sonde/$n.msg" 2>&1
       echo "code : $?"' _ "$S/racine" "$LOT" "$ETR" "$@" > "$S/$1.out" 2>&1
   }
@@ -339,8 +340,9 @@ sonde443() {
     attendu "$1 réseau de l'hôte (au moins une interface autre que lo)" "$([ "${ni:-0}" -ge 1 ] && echo oui || echo non)" oui
     attendu "$1 id sous --userspec" "$(lire "$1" id)" "65532 65532"
     attendu "$1 resolv.conf de l'hôte" "$(lire "$1" resolv)" "$rh"
-    echo "  hôtes vus dans le message d'apt : $(hotes "$1")"
-    attendu "$1 hôte unique" "$(hotes "$1")" "$HOTE"
+    # lignes Get/Ign/Err : URL DEMANDÉE ; une redirection suivie n'y paraîtrait pas (AllowRedirect non éprouvée)
+    attendu "$1 URL demandée sur" "$(hotes "$1")" "$HOTE"
+    attendu "$1 lignes Get, Ign ou Err" "$(grep -cE '^(Get|Hit|Ign|Err):[0-9]+ ' "$S/racine/tmp/sonde/$1.msg" 2> /dev/null)" 1
   }
   echo "## SO-1 InRelease de noble, avec le lot"
   cas SO-1 "$BASES/dists/noble/InRelease" InRelease "$ir_h" /ca/lot.crt
