@@ -15,6 +15,12 @@
 # pour le .deb de ca-certificates, puis lecture par dpkg-deb (-f, -c, -e, -x) sans rien exécuter. Journal : comptes, tailles et
 # sommes seulement ; ni nom de certificat, ni contenu, ni champ du contrôle hors Package, Version, Architecture.
 # Usage : ACCORD="Télécharger le .deb (Reco.)" bash poc/bricks/16-matrice-complete/u24-t.sh ca
+# Étape lot (hôte seul, hors réseau ; accord du 18/11 pour les lancements locaux) : prédictions LOT-1 à LOT-6 (dessin du lot,
+# u24-t-predictions.md, 4c89bdb1 corrigé ensuite). Revérifie le .deb du cache, l'extrait dans un dossier neuf, bâtit le lot
+# (.crt triés par octets, concaténés, fin de ligne garantie), le compare au sha256 calculé à sec (lu dans les prédictions),
+# lit chaque bloc par openssl x509 -noout, et rejoue l'algorithme sur le chroot trixie de la 06 en lecture seule (octets
+# comparés au lot installé). Journal : comptes, tailles et sommes seulement.
+# Usage : bash poc/bricks/16-matrice-complete/u24-t.sh lot
 set -uo pipefail
 export LC_ALL=C
 umask 022
@@ -193,8 +199,87 @@ EOF
   [ "$KO" = 0 ]
 }
 
+lot() {
+  local J=$R/resultats/u24-t-lot.log WCA=$C16/u24-ca MIR=$C16/u24-be1/miroir L ent f_sec h_sec deb lot_h res ok ko
+  L=$WCA/lot
+  test ! -e "$J" || { echo "existe déjà : $J"; exit 1; }
+  test ! -e "$L" || { echo "existe déjà : $L"; exit 1; }
+  test -d "$C16/../06/lintian/chroot/etc" || { echo "chroot trixie de la 06 absent"; exit 1; }
+  mkdir -p "$L/blocs"
+  exec > >(tee "$J") 2>&1
+  echo "# u24-t.sh lot, $(date -u +%FT%TZ), $(git rev-parse --short=8 HEAD), script $(h256 "$0" | cut -c1-16)"
+  echo "## LOT-1 .deb du cache revérifié"
+  attendu "LOT-1 InRelease de noble-security" "$(h256 "$MIR/dists/noble-security/InRelease")" \
+    "$(sed -nE 's/^OK   E1 noble-security : InRelease du miroir égal au relevé : ([0-9a-f]{64})$/\1/p' "$R/resultats/u24-be1-local.log")"
+  attendu "LOT-1 Packages.xz" "$(h256 "$MIR/dists/noble-security/main/binary-amd64/Packages.xz")" \
+    "$(awk '/^SHA256:/ {s = 1; next} /^[^ ]/ {s = 0} s && $3 == "main/binary-amd64/Packages.xz" {print $1}' "$MIR/dists/noble-security/InRelease")"
+  ent=$(xz -dc "$MIR/dists/noble-security/main/binary-amd64/Packages.xz" | awk 'BEGIN {RS = ""; FS = "\n"}
+    $1 == "Package: ca-certificates" {f = h = ""; for (i = 1; i <= NF; i++) {
+      if ($i ~ /^Filename: /) f = substr($i, 11); if ($i ~ /^SHA256: /) h = substr($i, 9)}; print f, h}')
+  read -r f_sec h_sec <<< "$ent"
+  deb=$WCA/deb/${f_sec##*/}
+  attendu "LOT-1 sha256 du .deb" "$(h256 "$deb")" "${h_sec:-absent}"
+  [ "$KO" = 0 ] || { echo "ARRÊT : .deb non conforme"; echo "# fin $(date -u +%FT%TZ), code 1"; return 1; }
+  dpkg-deb -x "$deb" "$L/ext"
+  dpkg-deb -e "$deb" "$L/controle"
+  lot_h=$(sed -nE 's/^- Lot de \*\*167 431 octets\*\*, sha256 `([0-9a-f]{64})`\.$/\1/p' "$R/resultats/u24-t-predictions.md")
+  attendu "sha256 calculé à sec lu dans les prédictions" "${#lot_h}" 64
+  echo "## LOT-2 à LOT-4 et LOT-6 (python, comptes seuls)"
+  res=$(python3 -I - "$L/ext/usr/share/ca-certificates" "$L/controle/config" "$L/ca-certificates.crt" "$C16/../06/lintian/chroot" "$L/blocs" << 'EOF'
+import glob, hashlib, os, re, sys
+d, cfg, out, tx, blocs = sys.argv[1:6]
+def lot(base, noms):
+    b = b''
+    for e in noms:
+        x = open(os.path.join(base, e.decode()), 'rb').read()
+        if x and not x.endswith(b'\n'):
+            x += b'\n'
+        b += x
+    return b
+f = sorted(os.path.relpath(p, d).encode() for p in glob.glob(d + '/*/*.crt'))
+m = re.search(rb'CERTS_LIST="([^"]*)"', open(cfg, 'rb').read())
+lst = set(x.strip() for x in m.group(1).split(b',') if x.strip()) if m else set()
+b = lot(d, f)
+open(out, 'wb').write(b)
+pem = re.findall(rb'-----BEGIN CERTIFICATE-----\n.*?-----END CERTIFICATE-----\n', b, re.S)
+for i, p in enumerate(pem):
+    open(os.path.join(blocs, '%03d.pem' % i), 'wb').write(p)
+conf = open(tx + '/etc/ca-certificates.conf', 'rb').read().split(b'\n')
+ent = [l for l in conf if l and not l.startswith((b'#', b'!'))]
+tb = lot(tx + '/usr/share/ca-certificates', ent)
+ti = open(tx + '/etc/ssl/certs/ca-certificates.crt', 'rb').read()
+tf = sorted(os.path.relpath(p, tx + '/usr/share/ca-certificates').encode() for p in glob.glob(tx + '/usr/share/ca-certificates/*/*.crt'))
+print(len(f), 'oui' if set(f) == lst else 'non', len(b), hashlib.sha256(b).hexdigest(), b.count(b'-----BEGIN CERTIFICATE-----'), len(pem),
+      'oui' if tb == ti else 'non', 'oui' if ent == tf else 'non', len(ent))
+EOF
+)
+  read -r n_f n_lst n_z n_h n_b n_pem t_eq t_ord t_n <<< "$res"
+  attendu "LOT-2 .crt extraits" "${n_f:-?}" 112
+  attendu "LOT-2 même ensemble que CERTS_LIST" "${n_lst:-?}" oui
+  attendu "LOT-3 taille du lot" "${n_z:-?}" 167431
+  attendu "LOT-3 sha256 du lot" "${n_h:-?}" "$lot_h"
+  attendu "LOT-3 sha256 du fichier écrit" "$(h256 "$L/ca-certificates.crt")" "$lot_h"
+  attendu "LOT-4 blocs BEGIN CERTIFICATE" "${n_b:-?}" 112
+  attendu "LOT-4 blocs complets découpés" "${n_pem:-?}" 112
+  echo "  témoin trixie : ${t_n:-?} entrées de la configuration"
+  attendu "LOT-6 configuration trixie = fichiers triés par octets" "${t_ord:-?}" oui
+  attendu "LOT-6 lot trixie reconstruit = lot installé (octets)" "${t_eq:-?}" oui
+  echo "## LOT-5 openssl x509 -noout, un bloc à la fois"
+  echo "  $(command -v openssl | sed "s#$HOME#~#") ; $(openssl version | cut -d' ' -f1-2)"
+  ok=0; ko=0
+  for b in "$L"/blocs/*.pem; do
+    if openssl x509 -noout -in "$b" 2>> "$L/openssl-err.txt"; then ok=$((ok + 1)); else ko=$((ko + 1)); fi
+  done
+  attendu "LOT-5 blocs lus" "$ok" 112
+  attendu "LOT-5 blocs en erreur" "$ko" 0
+  echo "## bilan : $N cas, $KO écart(s) ; fin $(date -u +%FT%TZ)"
+  echo "# fin $(date -u +%FT%TZ), code $([ "$KO" = 0 ] && echo 0 || echo 1)"
+  [ "$KO" = 0 ]
+}
+
 case $ETAPE in
   sonde) sonde ;;
   ca) ca ;;
-  *) echo "usage : ACCORD=… bash $R/u24-t.sh sonde|ca"; exit 2 ;;
+  lot) lot ;;
+  *) echo "usage : ACCORD=… bash $R/u24-t.sh sonde|ca|lot"; exit 2 ;;
 esac

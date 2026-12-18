@@ -303,15 +303,16 @@ Journal : [`u24-t-ca.log`](u24-t-ca.log). Le script a été relu sur `a2b9d40e` 
 
 **Lectures locales** de `16/u24-ca/`, sans rien exécuter : `update-ca-certificates`, `postinst` et `config` du `.deb`.
 - **`update-ca-certificates`** construit le lot dans l'ordre des lignes de `/etc/ca-certificates.conf`. Il ignore les lignes vides, celles qui commencent par `#` ou `!`, et les fichiers absents. Il ajoute chaque fichier en garantissant une fin de ligne (`sed -e '$a\'`). Les certificats de `/usr/local/share/ca-certificates` viennent ensuite, s'il y en a : le `.deb` n'en livre aucun.
-- **À la première installation**, le `postinst` écrit ce fichier : un en-tête de commentaires, puis la liste de debconf passée par `sort | uniq -c`. Sans réponse contraire de debconf, `config` met tous les certificats en confiance. Cette liste est l'union de `find … -name '*.crt'` et de `CERTS_LIST` : **112 noms, le même ensemble que les fichiers livrés**.
-- **Témoin sur le chroot trixie de la 06** (lecture seule) : 150 entrées dans `/etc/ca-certificates.conf`, aucune exclue, dans l'ordre des octets, égales aux fichiers présents. Le lot reconstruit par cet algorithme est **identique au bit près** au lot installé : 224 449 octets, sha256 `714d457d…`. Ce témoin contient lui aussi un nom non ASCII, ce qui confirme le tri par octets.
+- **À la première installation**, le `postinst` écrit ce fichier : un en-tête de commentaires, puis la liste de debconf passée par `sort | uniq -c`. `config` met en confiance chaque certificat ni exclu ni déjà connu quand `trust_new_crts` vaut `yes`, son défaut d'après `templates` (`Default: yes`). Cette liste est l'union de `find … -name '*.crt'` et de `CERTS_LIST` : **112 noms, le même ensemble que les fichiers livrés**.
+- **Témoin sur le chroot trixie de la 06** (lecture seule) : 150 entrées dans `/etc/ca-certificates.conf`, aucune exclue, dans l'ordre des octets, égales aux fichiers présents. Le lot reconstruit par cet algorithme est **identique au bit près** au lot installé : 224 449 octets, sha256 `714d457d…`. Le tri est bien celui des octets : sur les 150 noms, 10 commencent par une minuscule, et l'ordre du fichier diffère d'un tri sans casse.
 
 **Algorithme retenu** : tous les `.crt` de `usr/share/ca-certificates/*/`, triés par octets de leur chemin relatif, concaténés, avec une fin de ligne ajoutée à ceux qui n'en ont pas.
 
 **Calcul à sec pour noble**, en mémoire, sans fichier écrit :
 - 112 fichiers, aucun sans fin de ligne, aucun avec CR, un nom non ASCII.
 - Lot de **167 431 octets**, sha256 `b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355`.
-- Ce lot est **celui que fabriquerait une première installation** de ce `.deb` dans un chroot noble, sous l'hypothèse d'un debconf par défaut. Cette égalité n'est établie que par le témoin trixie, pas sur noble.
+- Ce lot est **celui que fabriquerait une première installation** de ce `.deb` dans un chroot noble, sous deux hypothèses : un debconf par défaut, et une locale d'installation qui trie par octets (`C` ou `C.UTF-8` ; l'ordre vient du `sort` du `postinst`). Cette égalité n'est établie que par le témoin trixie, pas sur noble.
+- **Portée** : `CaInfo` ne dépend ni de l'ordre ni de l'égalité avec une installation réelle. L'épingle est le sha256 calculé ici. LOT-3 rejoue le même algorithme : c'est un contrôle de non-régression, pas une preuve indépendante.
 
 **Dessin pour T et P** :
 - **Le lot** est bâti sur l'hôte par l'étape `lot` de `u24-t.sh`, hors réseau.
@@ -329,9 +330,12 @@ Journal : [`u24-t-ca.log`](u24-t-ca.log). Le script a été relu sur `a2b9d40e` 
 - **LOT-2** : l'extraction neuve donne 112 `.crt`, le même ensemble que `CERTS_LIST` de `config`.
 - **LOT-3** : le lot fait 167 431 octets, avec le sha256 de ce paragraphe.
 - **LOT-4** : 112 blocs `BEGIN CERTIFICATE` dans le lot.
-- **LOT-5** : `openssl` de l'hôte lit chaque bloc comme un certificat X.509, sans erreur (comptes seuls). Le même calcul sur le chroot trixie redonne `714d457d…` (témoin rejoué par le script).
+- **LOT-5** : `openssl x509 -noout` de l'hôte lit chaque bloc, un à la fois, comme un certificat X.509, sans erreur. Les erreurs vont dans le cache ; seuls les comptes vont au journal.
+- **LOT-6** : le même calcul sur le chroot trixie de la 06, en lecture seule, redonne **les octets** du lot installé (comparaison au fichier, pas à une somme recopiée).
 
-**Effets laissés** : `16/u24-ca/lot/` et le journal `resultats/u24-t-lot.log`, qui porte comptes, tailles et sommes, sans nom ni contenu. Ensuite, une question nommée pour la **sonde de l'`apt-helper`** de l'image avec ce lot, depuis l'hôte.
+**Effets laissés** : `16/u24-ca/lot/` et le journal `resultats/u24-t-lot.log`, qui porte comptes, tailles et sommes, sans nom ni contenu. Ensuite, une question nommée pour la **sonde de l'`apt-helper`** de l'image avec ce lot, depuis l'hôte. Ses prédictions porteront un témoin négatif : un lot d'un seul certificat étranger à la chaîne du serveur doit faire échouer l'`apt-helper`.
+
+**Relecture** : dessin relu par le conseiller après `4c89bdb1` ; corrigé ensuite (tri par octets mesuré, défaut de debconf lu, locale, portée, LOT-5 et LOT-6), corrections non relues.
 
 ## Budget
 
