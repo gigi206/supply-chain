@@ -1,0 +1,27 @@
+# sortie-builds.sh noble_sec, 2026-12-18T14:42:23Z
+## lot du cache (bâti par 16/u24-t.sh lot)
+OK   sha256 du lot égal au journal de lot : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+OK   taille du lot sous la limite d'un ConfigMap (1 Mio) : oui
+## invariants sur les politiques du dépôt (aucune lecture du cluster)
+OK   politiques lues dans le dépôt (kind et namespace builds) : 9
+politiques de builds : NetworkPolicy construction-sans-sortie, CiliumNetworkPolicy prefetch-sortie, CiliumNetworkPolicy builds-sans-internet, CiliumNetworkPolicy prefetch-deb-sortie, CiliumNetworkPolicy prefetch-rpm-sortie, NetworkPolicy construction-rpm-sans-sortie, CiliumNetworkPolicy prefetch-racine-rpm-sortie, NetworkPolicy construction-racine-rpm-sans-sortie, CiliumNetworkPolicy prefetch-deb-noble-sortie
+OK   politiques qui sélectionnent un pod de prefetch-gomod : CiliumNetworkPolicy prefetch-sortie
+OK   politiques qui autorisent du trafic à un pod de construire-image : 
+OK   politiques à sortie CIDR dont les pods seraient aussi sous un refus : 
+OK   labels exclus d'un refus sans politique de sortie dédiée : 
+OK   politiques qui sélectionnent un pod de prefetch-deb : CiliumNetworkPolicy prefetch-deb-sortie
+OK   politiques qui sélectionnent un pod de builds sans label : CiliumNetworkPolicy builds-sans-internet
+OK   politiques qui sélectionnent un pod de prefetch-rpm : CiliumNetworkPolicy prefetch-rpm-sortie
+OK   politiques qui sélectionnent un pod de prefetch-racine-rpm : CiliumNetworkPolicy prefetch-racine-rpm-sortie
+OK   politiques qui sélectionnent un pod de construire-racine-rpm : CiliumNetworkPolicy builds-sans-internet, NetworkPolicy construction-racine-rpm-sans-sortie
+OK   politiques qui autorisent du trafic à un pod de construire-racine-rpm : 
+OK   types des NetworkPolicy qui sélectionnent un pod de construire-racine-rpm : Egress+Ingress
+OK   politiques qui sélectionnent un pod de prefetch-deb de noble : CiliumNetworkPolicy prefetch-deb-noble-sortie, CiliumNetworkPolicy prefetch-deb-sortie
+OK   politiques qui sélectionnent un pod de prefetch-deb de bookworm (pipelineTask prefetch) : CiliumNetworkPolicy prefetch-deb-sortie
+OK   politiques qui sélectionnent un pod au seul pipelineTask prefetch-noble : CiliumNetworkPolicy builds-sans-internet
+## contre-épreuve : politique noble sans tekton.dev/task, un pod au seul pipelineTask serait retenu, et sous le refus
+OK   politiques lues dans le dépôt (kind et namespace builds) : 9
+OK   politiques à sortie CIDR sous un refus, politique noble sans tekton.dev/task : CiliumNetworkPolicy prefetch-deb-noble-sortie
+## contre-épreuve : politique noble absente, le pod de noble n'a que la sortie du deb
+OK   politiques lues dans le dépôt (kind et namespace builds) : 9
+OK   politiques qui sélectionnent un pod de prefetch-deb de noble, sans sa politique : CiliumNetworkPolicy prefetch-deb-sortie

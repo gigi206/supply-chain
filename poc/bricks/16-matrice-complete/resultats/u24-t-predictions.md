@@ -411,6 +411,64 @@ Journal : [`u24-t-sonde443.log`](u24-t-sonde443.log). Le script a été relu sur
 - Trois connexions HTTPS sont parties, vers `snapshot.ubuntu.com` seul pour les URL demandées. Messages d'apt et racine gardés dans `16/u24-t/sonde443/`, hors de git.
 - **Suite** : la question du ConfigMap du lot et de la politique `prefetch-deb-sortie` en 443. Le 443 ne peut se restreindre que par sélecteur de pod (`toFQDNs` est exclu). Elle sera préparée à sec avec ses prédictions, puis posée seule.
 
+### Pose de la sortie 443 (prédictions du 18/12, à sec)
+
+Forme choisie : « Sélecteur noble (Reco.) », le 18/12 à 14:39:01Z ([question](u24-t-politique-question.md)).
+
+**Ce qui est écrit** (`8da315e3`) :
+- la politique [`ubuntu2404/politiques/prefetch-deb-noble-sortie.yaml`](../ubuntu2404/politiques/prefetch-deb-noble-sortie.yaml) : `matchLabels` `tekton.dev/task: prefetch-deb` et `tekton.dev/pipelineTask: prefetch-noble`, adresses publiques en 443 ;
+- dans `08c-durcissement/sortie-builds.sh`, les étapes `noble_sec`, `noble_appliquer`, `noble_temoins` et `noble_retirer`, plus deux lignes dans `rejeu`, sans le ConfigMap.
+
+**`noble_sec`, joué sur l'hôte** (2026-12-18T14:42:23Z, journal [`08c/resultats/sortie-noble_sec.log`](../../08c-durcissement/resultats/sortie-noble_sec.log)), sans aucun `KO` :
+- le lot du cache est conforme et fait moins de 1 Mio ;
+- les neuf politiques du dépôt sont lues, et tous les invariants existants tiennent tels quels ;
+- le pod de noble est retenu par `prefetch-deb-noble-sortie` et `prefetch-deb-sortie`, celui de bookworm par `prefetch-deb-sortie` seule, et un pod au seul `pipelineTask` par `builds-sans-internet` seule ;
+- deux contre-épreuves :
+  - sans `tekton.dev/task`, la politique noble est signalée sous le refus ;
+  - sans la politique noble, le pod de noble n'a que la sortie du deb.
+
+**Prédictions de `noble_appliquer`** (cluster, accord) :
+
+| N° | Attendu |
+|---|---|
+| PS-1 | Le lot est égal au journal de `lot`. Le `NotIn` de `builds-sans-internet` porte les quatre labels en service. La politique noble et le ConfigMap `ca-snapshot-ubuntu` sont absents |
+| PS-2 | Le ConfigMap (`--server-side`) et la politique sont admis en `--dry-run=server` |
+| PS-3 | Le ConfigMap est posé. Le sha256 de la clé `ca-certificates.crt` relue égale `b918b8b1…` (le lot est ASCII, 0 octet hors ASCII, mesuré) |
+| PS-4 | La politique est posée, `Valid` à `True` sous 60 s. Le `NotIn` est inchangé |
+| PS-5 | Invariants rpm, M1b et noble tenus **dans le cluster**, comme au dépôt |
+
+**Prédictions de `noble_temoins`** (cluster, accord) : trois pods runc `outils-prefetch` (UID 65532, zone `build`, lot monté depuis le ConfigMap sous `/etc/ca-ubuntu`). Le python fait un `HEAD` vers `snapshot.ubuntu.com`, avec `http.client` : aucune redirection suivie.
+
+| N° | Pod (étiquettes) | 443 (TLS vérifié par le lot) | 80 |
+|---|---|---|---|
+| PS-6 | `prefetch-deb` + `prefetch-noble` | joint, HTTP 200 | joint, HTTP 301 |
+| PS-7 | `prefetch-deb` seule | refusé | joint, HTTP 301 |
+| PS-8 | aucune | refusé | refusé |
+
+- **PS-9** : dans le pod de noble, le lot monté a le sha256 `b918b8b1…`.
+- PS-6 est aussi la **première preuve dans le cluster** que l'étiquette `tekton.dev/pipelineTask` suffit au sélecteur. Ici, c'est un pod posé à la main ; le passage de l'étiquette du TaskRun au pod reste à tenir par B.
+
+**Sorties nommées** :
+- au plus **trois requêtes `HEAD` vers `snapshot.ubuntu.com`** depuis le cluster : 443 et 80 du pod de noble, 80 du pod `prefetch-deb` seul. Les autres tentatives sont coupées par Cilium ;
+- les requêtes DNS par `kube-dns` ;
+- le tirage de `outils-prefetch` depuis Zot par les nœuds (précédent : témoins de la 08c).
+
+Reprises non comprises.
+
+**Lecture prévue des issues** :
+- PS-6 refusé en 443 : sélecteur ou addition des politiques à revoir. On ne retire rien sans question.
+- PS-7 joint en 443 : la politique s'applique trop large. On retire par `noble_retirer`, sur une question.
+- 5xx de `snapshot.ubuntu.com` : pas de reprise, question.
+
+**Effets laissés** :
+- dans `builds` : le ConfigMap `ca-snapshot-ubuntu` et la politique `prefetch-deb-noble-sortie`, gardés pour le banc de T ;
+- les pods témoins sont supprimés ;
+- les journaux `08c/resultats/sortie-noble_appliquer.log` et `sortie-noble_temoins.log`.
+
+**Écart rappelé** : le ConfigMap n'entre pas au rejeu de zéro.
+
+**Accord à demander** : « Poser et témoins (Reco.) », soit `noble_appliquer` puis `noble_temoins`, reprises non comprises. « Pas maintenant » est l'autre choix.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**

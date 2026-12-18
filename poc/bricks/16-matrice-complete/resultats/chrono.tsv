@@ -277,3 +277,4 @@
 16 Ubuntu 24.04 : T, question de la politique corrigée	2026-12-18T14:01:27Z	après relecture sur a915e713 : porte.rego 185-188, selecteurs.jq lu, pipelineTask lu sur le TaskRun (pod = prédiction), pipelines en ligne refusées, écart : ConfigMap hors rejeu ; non relue
 16 Ubuntu 24.04 : T, réponse de la politique 443	2026-12-18T14:39:26Z	« Sélecteur noble (Reco.) » (question 2026-12-18T14:01:36Z, réponse 2026-12-18T14:39:01Z) ; préparation à sec seulement
 16 Ubuntu 24.04 : T, pose 443 écrite à sec	2026-12-18T14:42:15Z	politique ubuntu2404/politiques/prefetch-deb-noble-sortie.yaml ; étapes noble_sec, noble_appliquer, noble_temoins, noble_retirer et ligne de rejeu dans 08c/sortie-builds.sh (shellcheck OK, python des témoins analysé) ; non relu
+16 Ubuntu 24.04 : T, noble_sec et prédictions de la pose	2026-12-18T14:42:54Z	noble_sec 14:42:23Z hôte seul, 0 KO (9 politiques, invariants et 2 contre-épreuves) ; prédictions PS-1 à PS-9 ; non relues
