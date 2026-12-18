@@ -727,10 +727,10 @@ dépôt local neuf, les sommes de confiance du verrou et du complément (`failIf
 et égales à l'adresse, SHA-256, un seul dépôt, chemin de sortie sans blanc ni virgule). Après mvn, chaque fichier est
 recontrôlé (tout ou rien), puis écrit dans la forme actuelle. Rejeu 40 : `maven_e2e` égal à l'oracle (1008 fichiers,
 complément donné aux deux côtés), Konflux Maven inchangé, banc du chapitre tenu ; mais `diff_fermetures` rend 41 cas égaux
-sur 43 : l'hôte porte rubygems 4.0.18 depuis une mise à jour apt du 15/12, et tous les cas bundler s'arrêtent à la porte
+sur 43 : l'hôte porte rubygems 4.0.18 depuis la mise à niveau de la distribution du 15/12 (Ubuntu 26.10), et tous les cas bundler s'arrêtent à la porte
 « rubygems 3.6 seul » (même refus avec le binaire du rejeu 39). La non-régression de bundler avec le nouveau binaire n'est
 donc **pas mesurée** (verdicts du rejeu 40). Prix nommés : JDK, Maven et greffon dans
 l'image de prefetch (Q7), greffon en confiance au premier usage ; fichiers servis par le greffon sous l'adresse du verrou ;
 `SSL_CERT_FILE` non lu ; **recul possible, non mesuré**, sur les redirections suivies par Java ; durée : 51 s par mvn contre
-18 s par l'ancien client de closure à l'essai du 14/12 (au rejeu 40, closure prend 23,4 s et Hermeto 21,9 s). Deux défauts trouvés et corrigés avant le rejeu : `user.home`
+18 s par l'ancien client de closure à l'essai du 14/12 (au rejeu 40, closure prend 23,4 s et l'oracle `fermer.py` 21,9 s, tous deux par le réseau). Deux défauts trouvés et corrigés avant le rejeu : `user.home`
 (Java lisait `~/.m2/extensions.xml` de l'utilisateur) et chemin de sortie à blanc ou à virgule. Statut inchangé : **Proposé**.

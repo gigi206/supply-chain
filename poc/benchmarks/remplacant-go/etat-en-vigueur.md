@@ -420,7 +420,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
     trois `:all:` retient les 330 roues, comme `allow_binary: true` ;
   - réalisation validée par le propriétaire (« Je valide », relevé 2026-12-11T11:53:43Z), choix de session (demande mêlée
     refusée ; bundler lu de même, avec ses deux changements neufs) et prix (`binary: {}` refusé) compris.
-- **Constat du 2026-12-18 (rejeu 40)** : le pip du système est 26.1.2 depuis une mise à jour apt du 15/12 (15:50:25, heure
+- **Constat du 2026-12-18 (rejeu 40)** : le pip du système est 26.1.2 depuis la mise à niveau de la distribution du 15/12 (15:50:25, heure
   du journal dpkg). Il est donc admis, et le témoin PW2 (`CLOSURE_PYTHON=/usr/bin/python3`, refus attendu d'un pip qui n'est
   pas 26) passe : il a perdu sa cible. La porte elle-même n'a pas changé.
 
@@ -481,7 +481,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
 - **Choix de session, validés avec le chapitre** : rubygems 3.6 seul ; `/etc/gemrc` refusé ; `CLOSURE_GEM` et
   `CLOSURE_RUBY`, sinon le `PATH` ; invocations en série ; adresse `downloads/` gardée dans `closure.json` ; porteurs pip des
   témoins du client (`pip-porteur` pour X5, `pip-porteur-15` pour MT-403).
-- **Constat du 2026-12-18 (rejeu 40)** : l'hôte porte `ruby-rubygems` 4.0.18 depuis une mise à jour apt du 15/12 (15:50:28,
+- **Constat du 2026-12-18 (rejeu 40)** : l'hôte porte `ruby-rubygems` 4.0.18 depuis la mise à niveau de la distribution du 15/12 (15:50:28,
   heure du journal dpkg). La porte « rubygems 3.6 seul » le refuse : tous les cas bundler des bancs échouent fermés (même
   refus avec le binaire du rejeu 39). Bundler est inutilisable sur cet hôte tant que le propriétaire n'a pas décidé
   (admettre rubygems 4.0 après mesure, ou fournir un rubygems 3.6 épinglé). Détail : `verdicts-maven-binaire.md`, rejeu 40.
@@ -589,7 +589,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - JDK, Maven 3.10 et les 219 fichiers du greffon dans l'image de prefetch (Q7), en confiance au premier usage, `.asc` non
     vérifiés, version 3.11.0 choisie par la session ;
   - durée de `maven_e2e` : 51 s par mvn contre 18 s par l'ancien client de closure (essai du 14/12) ; au rejeu 40, closure
-    23,4 s et Hermeto 21,9 s (autre comparaison) ;
+    23,4 s et l'oracle `fermer.py` 21,9 s, tous deux par le réseau (autre comparaison) ;
   - `SSL_CERT_FILE` n'est plus lu (recul) ;
   - les fichiers servis par le dépôt du greffon (84 sur 1008, 193 sur 1068) gardent l'adresse du verrou dans `closure.json` ;
   - mvn ne décide pas de l'ensemble : closure écrit le projet ;

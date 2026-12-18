@@ -349,7 +349,13 @@ Diff entier avec le 39 lu (304 lignes de `diff`).
 | R40-6 | voir plus bas : tous les cas bundler et PW2 changent, par l'hôte ; le reste dans les aléas connus | **démentie en partie** |
 | R40-7 | 61 min 42 s, sous la borne basse (68 min) | **démentie** ; la part des cas bundler arrêtés à la porte n'est pas chiffrée (N) |
 
-### Cause des écarts hors Maven : mise à jour apt de l'hôte
+### Cause des écarts hors Maven : mise à niveau de la distribution de l'hôte
+
+- **Origine** (relevée après la relecture du conseiller) : ce n'est pas une transaction `apt upgrade` (`history.log` ne porte
+  ni rubygems ni pip le 15/12), mais une mise à niveau de la distribution : le journal système montre, le 15/12 à 15:40:30
+  (heure locale), `sudo` lancé par le propriétaire sur `/tmp/ubuntu-release-upgrader-…/stonking --frontend=DistUpgradeViewText`.
+  `dpkg.log` compte 1551 lignes `upgrade` de 15:45 à 15:59. L'hôte est maintenant « Ubuntu 26.10 » (`lsb_release`), et ni
+  rubygems 3.6.7 ni pip 25.1.1 ne sont plus dans ses dépôts (`apt-cache policy` : seul candidat 4.0.18 et 26.1.2).
 
 - `/var/log/dpkg.log` (heure locale) : le 2026-12-15 à 15:47:42 `python3-pip-whl` et à 15:50:25 `python3-pip` passent de
   25.1.1+dfsg-1ubuntu2 à 26.1.2+dfsg-1, et à 15:50:28 `ruby-rubygems` passe de 3.6.7-2ubuntu2 à 4.0.18-1. Mesuré :
@@ -398,4 +404,4 @@ Diff entier avec le 39 lu (304 lignes de `diff`).
   « MT-juste bundler : égal (3 fichiers) » compare deux refus. Ces lignes ne prouvent rien au rejeu 40 (reste nommé : les
   témoins devraient exiger leur motif).
 - **Durées** : « 51 s contre 18 s » compare mvn à l'ancien client de closure (essai du 14/12) ; « 23,4 s contre 21,9 s » compare
-  closure à Hermeto (rejeu 40). Corrigé dans l'état et l'ADR, qui les alignaient.
+  closure à l'oracle `fermer.py`, tous deux par le réseau (rejeu 40 ; l'oracle télécharge avec un cache vide, `diff_fermetures.py` l. 8). Corrigé dans l'état et l'ADR, qui les alignaient.
