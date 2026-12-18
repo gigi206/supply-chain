@@ -949,3 +949,13 @@ Les cinq cas voient `racines livrées ["GlobalSign.pem"]` et, sauf gemrc, `ssl_c
   nouveau ; son « remède possible » ne sert pas sous closure.
 - **Réserve de l'état mesurée** : pour gem, `SSL_CERT_FILE` est un **ajout** aux racines du système, pas une restriction (« seules
   racines » écarté). Mesuré sur 4.0.18 ; pour 3.6.7, même chemin `set_default_paths` (lu, non mesuré).
+
+### Ce que RG4 et TM ne couvrent pas (à mesurer après la décision sur la porte)
+
+- **Le chemin de closure** : RG4 mesure `gem` seul. La sonde de `FindGem`, le gemrc écrit par closure, `gem_facade_essai.sh`
+  et les cas bundler du rejeu ne passeront qu'avec la porte changée.
+- **La construction** : `pieces_e` lance `bundle install` avec le Bundler 2.5.22 de `ruby3.3`, sous rubygems 4.0 ; RG4-3
+  montre déjà des avertissements de constantes redéfinies. « propshaft installé » et le refus du témoin demanderont une
+  prédiction à part, à confiance basse.
+- **La phase 3** (vrai Nexus, BG-5 à BG-9) n'est pas rejouée : RG4-2 montre les mêmes chemins d'index, et les captures servent
+  les témoins, mais le comportement face au vrai Nexus n'est pas remesuré.
