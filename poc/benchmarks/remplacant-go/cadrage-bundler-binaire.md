@@ -808,3 +808,59 @@ rejeu 38.
   nommée : une demande lancée entre l'écriture du 403 au journal du mandataire et la pose de `denied` par le client
   compterait aussi ; un compte au-dessus de 7 serait jugé sur cette fenêtre, pas comme un échec de la garde ;
 - 0 canari ; les autres lignes de `mandataires_temoins.sh` égales au rejeu 38 à leurs aléas connus près.
+
+## Réouverture : rubygems 4.0 (décision du propriétaire, relevé `date -u` juste après la réponse : 2026-12-18T13:07:53Z)
+
+**Contexte** : le 15/12, la mise à niveau de l'hôte vers Ubuntu 26.10 a remplacé `ruby-rubygems` 3.6.7 par 4.0.18 (3.6.7 n'est
+plus dans les dépôts). La porte « rubygems 3.6 seul » refuse donc tous les cas bundler du rejeu 40, et la non-régression de
+bundler avec le binaire Maven (`c64ec116`) n'est pas mesurée (`verdicts-maven-binaire.md`, rejeu 40). Question posée avec
+trois réponses (rubygems 3.6 épinglé pour le banc, Reco. ; mesurer rubygems 4.0 ; valider Maven avec la réserve).
+**Réponse : « Mesurer rubygems 4.0 »**. Rien n'est installé. Le chapitre Maven attend la fin de cette réouverture.
+
+### Ce qui change sur l'hôte (relevé `dpkg.log`, 15/12)
+
+`ruby-rubygems` 3.6.7-2ubuntu2 → 4.0.18-1 ; `ruby3.3` et `libruby3.3` 3.3.8-2ubuntu3.2 → 3.3.8-2.2ubuntu4.1 ;
+`rubygems-integration` 1.19build1 → 1.20.1 ; aucun paquet `ruby-bundler` (le `bundle3.3` vient de `ruby3.3`).
+
+### Lectures de rubygems 4.0.18 (`/usr/lib/ruby/vendor_ruby`, sans rien lancer)
+
+Les points lus sur 3.6.7 (phase 4) se retrouvent à l'identique, aux numéros de ligne près :
+- `fetch_command.rb` `fetch_gems` : plusieurs `nom:version` par invocation, plateforme de `Gem.platforms.last`, repli sur
+  toutes les plateformes si aucune spec de la plateforme demandée, `next` sur une gem introuvable (code 2), `source.download`
+  hors de tout `rescue` ;
+- `remote_fetcher.rb`:224-232 : 10 redirections au plus, refus de https vers http ;
+- `request.rb`:145-147 : Basic tiré de l'URL de la demande seule ;
+- `rubygems.rb`:978-981 : `Gem.sources` revient à `configuration.sources` (canal `:sources:` du `--config-file`) ;
+- `source.rb`:84-89 : cache des specs nommé d'après l'hôte, le port et le chemin.
+
+Non lu : le chemin de l'index que `SpecFetcher` demande (la phase 2 le mesure), le chargement des greffons de `GEM_HOME`
+(la phase 1 le mesure), le masquage du mot de passe (G4-F le mesure).
+
+### Plan de mesure (bancs du chapitre, inchangés, hors réseau)
+
+1. `banc/bundler_binaire.sh` (phases 1, 2 et 5) dans un dossier neuf ; référence `resultats/bundler-binaire-1.txt`.
+2. `banc/gem_temoins.sh` en modes g4 (sans argument), g5, g6 et g7, sur `nexus/captures-gem` (manifeste contrôlé par le
+   script) ; références `resultats/gem-temoins-1.txt` à `-4.txt`.
+
+Les commentaires d'en-tête des scripts nomment 3.6.7 ; ils ne contrôlent pas la version et ne sont pas changés. `nexus_gem.sh`
+(vrai Nexus, réseau) n'est rejoué que si la phase 2 montre un chemin d'index nouveau, absent des captures.
+
+### Prédictions (avant les passages)
+
+- **RG4-1, phase 1** : `bg1-version` rend 4.0.18 ; `bg1-env` montre `https://rubygems.org/` comme seule source ;
+  `bg2-base`, `bg2-plugin`, `bg2-rubyopt` et `bg2-gemdeps` : code 2, même message (`specs.4.8.gz` introuvable) ; le greffon
+  de `GEM_HOME/plugins` est encore chargé (canari `gemhome-plugins`) et `RUBYOPT` aussi. Confiance moyenne.
+- **RG4-2, phase 2** : `bg4-rake` et `bg4-nokogiri` demandent les trois mêmes chemins, tous 404 : `specs.4.8.gz`,
+  `latest_specs.4.8.gz`, `prerelease_specs.4.8.gz`. Confiance moyenne (un passage à l'index compact changerait ce point, et
+  rendrait les captures insuffisantes).
+- **RG4-3, phase 5** : `bundle3.3` reste Bundler 2.5.22 (code 17, « Could not reach host index.rubygems.org ») ; `bb-4.0.16`
+  tente encore d'installer 4.0.16. Confiance moyenne.
+- **RG4-4, g4** : mêmes codes, mêmes nombres de `.gem` écrits, tous au sha256 de `CHECKSUMS`, mêmes canaris ; G4-403 : 403
+  en position 11 sur 11, 0 demande après ; durées de 9 à 11 s par invocation à ± 3 s près. Confiance moyenne.
+- **RG4-5, g5** : mêmes lignes que `gem-temoins-2.txt` (G5-X : 2 fichiers, dont le repli de plateforme). Confiance moyenne.
+- **RG4-6, g6** et **RG4-7, g7** : mêmes codes, mêmes fichiers écrits (0 et 82), mêmes canaris ; comptes de demandes égaux
+  (235 et 1 « fausse » ; 403 en position 10, 158 et 156 demandes après). Confiance basse pour les comptes.
+
+Si tout tient, les mesures du chapitre valent pour 4.0.18. La suite serait alors une question au propriétaire sur la porte
+(rubygems 4.0 seul, ou 3.6 et 4.0), puis tests, code, contrôle des cas bundler du rejeu et rejeu complet. Un écart arrête ici
+pour lecture.
