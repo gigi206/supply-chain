@@ -1,0 +1,26 @@
+# u24-t-debconf.sh, 2026-12-18T17:15:38Z, HEAD 2461a924, script 0d3ed87629833653
+OK   couche : sha256 égal à son nom : 245c91b0e5fdf53496508e0512203aedfb2d8e88a84e17c78745832cfec9fa71
+OK   .deb de l'amorce revérifiés : 21
+## essai a (apt-get install -y --no-install-recommends) :
+  | interfaces de l espace : lo
+  | 0 upgraded, 21 newly installed, 0 to remove and 0 not upgraded.
+  | debconf: unable to initialize frontend: Dialog
+  | debconf: (TERM is not set, so the dialog frontend is not usable.)
+  | debconf: falling back to frontend: Readline
+  | debconf: unable to initialize frontend: Readline
+  | debconf: (This frontend requires a controlling tty.)
+  | debconf: falling back to frontend: Teletype
+  | Configuring tzdata
+  | Please select the geographic area in which you live. Subsequent configuration
+  | Geographic area: code de la commande : 124 en 90 s ; entrée : tube tenu ouvert
+  tzdata dans status : install ok unpacked
+  /etc/timezone : absent ; /etc/localtime -> absent
+## essai b (env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends) :
+  | interfaces de l espace : lo
+  | 0 upgraded, 21 newly installed, 0 to remove and 0 not upgraded.
+  | code de la commande : 0 en 2 s ; entrée : tube tenu ouvert
+  tzdata dans status : install ok installed
+  /etc/timezone : Etc/UTC ; /etc/localtime -> /usr/share/zoneinfo/Etc/UTC
+## lecture
+autre issue : A = , B = 0
+# fin, 2026-12-18T17:17:11Z

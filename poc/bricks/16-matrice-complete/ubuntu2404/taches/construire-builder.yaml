@@ -129,10 +129,13 @@ spec:
       # satisfait pas les pré-dépendances de python3-minimal et de python3 ; apt les ordonne, comme en S1). Sans --no-download
       # (second passage du 10/11/2026 : avec lui, le chemin d'un .deb local reste relatif, apt 3.0.3, pkgAcqArchive::Done) : les
       # fichiers locaux passent par la méthode file, sans réseau ; aucune liste, donc aucune autre source.
+      # 16, noble (18/12, après le passage 1 du banc de T) : DEBIAN_FRONTEND=noninteractive en préfixe de cette seule commande.
+      # tzdata (tiré par libpython3.12-stdlib) pose une question ; debconf retombe sur Teletype et, si l'entrée reste ouverte,
+      # attend sans fin (u24-t-debconf.sh : 124 en 90 s sans, 0 en 2 s avec, fuseau Etc/UTC). mmdebstrap garde son environnement.
       a=()
       for p in $AMORCE_PAQUETS; do a+=("$e/$p"); done
       t=$(date +%s)
-      apt-get install -y --no-install-recommends "${a[@]}" > /w/apt-amorce.log 2>&1 \
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${a[@]}" > /w/apt-amorce.log 2>&1 \
         || { tail -n 200 /w/apt-amorce.log >&2; echo "apt-get install des paquets de l'amorce : échec" >&2; exit 1; }
       echo "apt-get install hors ligne de ${#a[@]} paquets : rc 0 en $(($(date +%s) - t)) s ; $(grep -E '^[0-9]+ (upgraded|mis à jour)' /w/apt-amorce.log) ; $(mmdebstrap --version 2>&1)"
       export SOURCE_DATE_EPOCH=$SDE TMPDIR=/w

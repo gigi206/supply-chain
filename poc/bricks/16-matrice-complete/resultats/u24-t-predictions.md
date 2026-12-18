@@ -760,7 +760,7 @@ Chaque bâti écrit au plus 386 Mo de tar et une racine extraite, effacée à la
 
 ### Résultat de l'étape `sec` (2026-12-18T16:32:30Z à 16:33:28Z) : 73 cas, 0 écart
 
-Journal : [`u24-t-sec.log`](u24-t-sec.log). Copies et script commités en `3427fc1d`, relus par le conseiller sur ce commit, retouchés en `d5e0e0e2` (filtre `sc-` de T-6, `find` sans message au journal, effacements littéraux), lancés sur `d5e0e0e2`. Les retouches ne sont pas relues.
+Journal : [`u24-t-sec-passage1.log`](u24-t-sec-passage1.log). Copies et script commités en `3427fc1d`, relus par le conseiller sur ce commit, retouchés en `d5e0e0e2` (filtre `sc-` de T-6, `find` sans message au journal, effacements littéraux), lancés sur `d5e0e0e2`. Les retouches ne sont pas relues.
 
 - **T-0a tenue** : la recette de BE1b, rejouée sur le miroir de BE1 après la mise à niveau de l'hôte, redonne **`835c2f4a…`**, soit 386 048 000 octets. L'hôte n'est pas en cause.
 - **T-0b tenue** : la même recette sur l'arbre de la forme de la copie (`Packages.xz` seul, sans `Packages` ni `Translation`, 142 fichiers) redonne **`835c2f4a…`**. **La forme `Packages.xz` seule est établie pour le chroot.** La racine bâtie sur cet arbre reste à T-12, au banc.
@@ -850,6 +850,24 @@ Dossier d'essai effacé après annonce.
 - Ce que la Task ferait sous un vrai TaskRun (entrée de l'étape) n'est pas lu non plus.
 
 Les reprises n'étaient pas comprises dans l'accord : la suite se demande.
+
+### Cause mesurée en local (18/12, 17:15:38Z à 17:17:11Z)
+
+[`u24-t-debconf.sh`](../u24-t-debconf.sh), commité avant le lancement (`2461a924`) ; [journal](u24-t-debconf.log). Hors réseau (`unshare -n`), deux racines neuves de la couche `245c91b0`, les 21 `.deb` de L1 revérifiés. L'entrée est un tube tenu ouvert.
+
+- **A**, commande de la copie sans `DEBIAN_FRONTEND` : debconf retombe sur Teletype, affiche « Configuring tzdata » et la question de la zone géographique, puis attend. Code 124 au délai de 90 s ; `tzdata` reste « unpacked ».
+- **B**, même entrée, `DEBIAN_FRONTEND=noninteractive` en préfixe : code 0 en 2 s, 21 paquets ; `/etc/timezone` vaut `Etc/UTC`.
+- **Défaut du script, dit ici** : sa ligne « lecture » affiche « autre issue : A = , B = 0 ». Sous A, la ligne du code suit l'invite sans retour à la ligne, et l'analyse la manque. Les codes se lisent sur les lignes de l'essai : A = 124, B = 0.
+
+Lecture faite d'avance : **mécanisme et remède mesurés**. Reste non mesuré : que l'entrée d'un `exec` sans `-i` sous Kata soit ouverte, et ce qu'est l'entrée d'une étape de TaskRun.
+
+**Correction de la copie** : `DEBIAN_FRONTEND=noninteractive` en préfixe de la seule commande `apt-get install` de l'amorce, avec trois lignes de commentaire au-dessus du bloc.
+- `mmdebstrap` et ses crochets gardent leur environnement, donc la condition du témoin `835c2f4a` ne bouge pas.
+- L'amorce n'entre pas dans les sorties. Son fuseau (`Etc/UTC`) ne touche que la racine du constructeur, pas le chroot.
+- T-2 de `sec` admet cette différence d'une ligne dans le bloc « installation de l'amorce », et elle seule.
+- `sec` est à rejouer : le sha256 de la copie change. Le passage 1 est renommé [`u24-t-sec-passage1.log`](u24-t-sec-passage1.log), le marqueur `sec-ok-passage1` ; le dossier `16/u24-t/sec` a été effacé après annonce.
+
+**Prédiction du passage 2 de `sec`** : 73 cas, 0 écart, comme au passage 1. Le bloc de l'amorce de T-2 se lit « égal (… lignes) hors DEBIAN_FRONTEND (1 ligne) ». T-0a et T-0b redonnent `835c2f4a…`.
 
 ## Budget
 

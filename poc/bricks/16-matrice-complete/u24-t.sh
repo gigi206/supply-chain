@@ -537,7 +537,11 @@ blocs = [('fonction mm', 'mm() {', 'mm racine minbase'), ('installation de l amo
 if 'construire' in a['metadata']['name']:
     for nom, d, f in blocs:
         x, y = bloc(sa, d, f), bloc(sb, d, f)
-        print('bloc %s : %s' % (nom, 'absent' if x is None or y is None else ('égal (%d lignes)' % len(x) if x == y else 'DIFFÉRENT')))
+        ecart = ''
+        if nom == 'installation de l amorce' and y is not None:  # seule différence admise (18/12, passage 1 du banc) : le préfixe
+            z = [l.replace('DEBIAN_FRONTEND=noninteractive apt-get install', 'apt-get install', 1) for l in y]
+            ecart = ' hors DEBIAN_FRONTEND (%d ligne)' % sum(u != v for u, v in zip(y, z)); y = z
+        print('bloc %s : %s' % (nom, 'absent' if x is None or y is None else ('égal (%d lignes)%s' % (len(x), ecart) if x == y else 'DIFFÉRENT')))
 PY
   sed 's/^/  /' "$SW/t2-$n.out"
   attendu "T-2 $n : chemins JSON différents" "$(sed -n 's/^chemins JSON différents : //p' "$SW/t2-$n.out")" "$3"
