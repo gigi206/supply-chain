@@ -287,6 +287,8 @@ Rien dans le cluster, ni dans Zot, ni dans les VM ; ni sudo, ni signature.
 
 **Accord** : « Télécharger le .deb (Reco.) », question à 2026-12-18T10:39:36Z, réponse à 2026-12-18T13:07:52Z (journal de la session) ; reprises non comprises. Étape `ca` écrite ensuite dans `u24-t.sh`.
 
+**Avant le lancement** : script relu par le conseiller sur `a2b9d40e`. Essai hors réseau de CA-2 à 13:13:09Z (même commande `gpgv`, `--homedir` neuf dans le dossier temporaire de session, même filtre) : un `VALIDSIG`, aucun autre état, empreinte primaire présente au trousseau ; **CA-2 tenue d'avance**. Retouches ensuite, non relues : `gpgv` affiché sans uid, curl de linuxbrew et `Filename` contrôlés avant la requête. Les retouches de `d1e27feb` ont été relues après coup, sans correction ; la question de `ca` avait été posée avant cette relecture.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**

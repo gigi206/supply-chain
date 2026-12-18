@@ -10,6 +10,7 @@
 # Usage (racine du dépôt) : ACCORD="Sonder HTTP (Reco.)" bash poc/bricks/16-matrice-complete/u24-t.sh sonde
 # Étape ca (voie « 443 avec certificats ») : prédictions CA-1 à CA-10 (u24-t-predictions.md, 6928702c retouché en d1e27feb).
 # Accord : « Télécharger le .deb (Reco.) », question 2026-12-18T10:39:36Z, réponse 2026-12-18T13:07:52Z ; reprises NON comprises.
+# Relu sur a2b9d40e ; retouché ensuite (affichage gpgv sans uid, curl et Filename contrôlés avant la requête), retouches non relues.
 # Chaîne de l'InRelease de noble-security revérifiée hors réseau (gpgv, sommes), puis UNE requête HTTPS vers snapshot.ubuntu.com
 # pour le .deb de ca-certificates, puis lecture par dpkg-deb (-f, -c, -e, -x) sans rien exécuter. Journal : comptes, tailles et
 # sommes seulement ; ni nom de certificat, ni contenu, ni champ du contrôle hors Package, Version, Architecture.
@@ -92,7 +93,8 @@ ca() {
   echo "## CA-2 gpgv (lignes d'état filtrées)"
   gpgv --homedir "$WCA/gnupg" --status-fd 1 --keyring "$TR/ubuntu-keyring-2012-cdimage.gpg" --keyring "$TR/ubuntu-keyring-2018-archive.gpg" \
     "$ir" 2>/dev/null | grep -E '^\[GNUPG:\] (VALIDSIG|NO_PUBKEY|ERRSIG|BADSIG|EXPKEYSIG|REVKEYSIG|EXPSIG) ' > "$WCA/gpgv.txt"
-  sed 's/^/  /' "$WCA/gpgv.txt"
+  # ligne entière pour VALIDSIG seulement ; trois premiers champs pour les autres (l'uid et son adresse n'en sortent pas)
+  awk '$2 == "VALIDSIG" {print "  " $0; next} {print "  " $1, $2, $3}' "$WCA/gpgv.txt"
   attendu "CA-2 VALIDSIG" "$(grep -c '^\[GNUPG:\] VALIDSIG ' "$WCA/gpgv.txt")" 1
   attendu "CA-2 autres états" "$(grep -vc '^\[GNUPG:\] VALIDSIG ' "$WCA/gpgv.txt")" 0
   n=$(awk '$2 == "VALIDSIG" {print $NF}' "$WCA/gpgv.txt" | head -1)
@@ -126,6 +128,10 @@ ca() {
     $1 == "Package: ca-certificates" {for (i = 1; i <= NF; i++) if ($i ~ /^Version: /) print substr($i, 10)}')
   echo "  version de noble/main : ${v_main:-absente}"
   attendu "CA-4b noble/main plus basse" "$(dpkg --compare-versions "${v_main:-0}" lt "${v_sec:-0}" && echo oui || echo non)" oui
+  echo "## avant la requête : fichier et curl nommés par l'accord"
+  attendu "Filename" "${f_sec:-}" "pool/main/c/ca-certificates/ca-certificates_${v_sec:-}_all.deb"
+  attendu "curl de linuxbrew" "$(command -v curl)" /home/linuxbrew/.linuxbrew/bin/curl
+  echo "  $(curl -V | head -1 | cut -d' ' -f1-3)"
   if [ "$KO" != 0 ]; then
     echo "ARRÊT : $KO écart(s) avant la requête, rien n'est téléchargé"
     echo "## bilan : $N cas, $KO écart(s) ; fin $(date -u +%FT%TZ)"; echo "# fin $(date -u +%FT%TZ), code 1"; return 1
