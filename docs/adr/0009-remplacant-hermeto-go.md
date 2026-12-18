@@ -752,3 +752,10 @@ par Bundler 2.5.22 sous rubygems 4.0.18), Maven égal au rejeu 40 ; durée 84 mi
 (60 à 80 min), cause non mesurée. **Prix** : un hôte ou une image en rubygems 3.6 est désormais refusé ; l'image de
 prefetch (Q7) doit porter rubygems 4.0 ; la porte n'est mesurée que sur 4.0.18 ; la phase 3 (vrai Nexus) n'est pas rejouée
 sous rubygems 4.0. Réouverture validée par le propriétaire (« Je valide (Reco.) », relevé juste après la réponse : 2026-12-18T14:54:12Z). Statut inchangé : **Proposé**.
+
+**Additif du 2026-12-18 (phase 3 de bundler sous rubygems 4.0)** : sur « Phase 3 bundler 4.0 (Reco.) », la phase 3 a été
+rejouée face au vrai Nexus 3.94.0 sous rubygems 4.0.18 (`banc/nexus_gem.sh`, prédictions commitées avant). Le passage 1 a
+été troublé par un échec DNS du conteneur Nexus : 4 invocations sur 183 en code 2, sans fichier. Le passage 2 tient les huit
+prédictions : 183 gems au sha256 de `CHECKSUMS` et de l'oracle, mêmes demandes et mêmes traces (rien lancé, rien joint hors
+du frontal) qu'en 3.6.7. Le prix « phase 3 non rejouée sous rubygems 4.0 » est levé. Rien ne change dans l'outil. Statut
+inchangé : **Proposé**.

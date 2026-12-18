@@ -477,8 +477,9 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - plus loin que Hermeto, qui télécharge lui-même (aiohttp) et ne lance Ruby que pour lire le verrou.
 - **Restes nommés** : Q7, l'image de prefetch doit porter ruby et rubygems 4.0 (3.6 avant le 18/12) ; identifiants mesurés
   sur le banc seul (le Nexus 3.94.0 de la phase 3 était anonyme) ; versions préliminaires (`prerelease_specs`, absent des
-  captures) ; versions de rubygems autres que 4.0.18 (3.6 n'est plus mesurable sur cet hôte) ; phase 3 (vrai Nexus,
-  BG-5 à BG-9) mesurée sous rubygems 3.6.7 seulement, pas rejouée sous 4.0.
+  captures) ; versions de rubygems autres que 4.0.18 (3.6 n'est plus mesurable sur cet hôte) ; réponse sous un blocage du Nexus
+  (404, code 2 de `gem`, un seul point de mesure ; refus de closure N) ; défaut de banc : le témoin X5 « redirige-absolue »
+  (`banc/konflux_mandataire.sh`:111) laisse en vie son second mandataire, à corriger avec le prochain changement de banc.
 - **Choix de session, validés avec le chapitre** : rubygems 3.6 seul (remplacé par 4.0 seul, validé le 18/12) ; `/etc/gemrc` refusé ; `CLOSURE_GEM` et
   `CLOSURE_RUBY`, sinon le `PATH` ; invocations en série ; adresse `downloads/` gardée dans `closure.json` ; porteurs pip des
   témoins du client (`pip-porteur` pour X5, `pip-porteur-15` pour MT-403).
@@ -499,6 +500,16 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
     mesurée) ;
   - prix : un hôte en rubygems 3.6 est désormais refusé (aucun n'est mesuré) ; Bundler 2.5.22 affiche sous rubygems 4.0 des
     avertissements « already initialized constant Gem::Platform::X64_LINUX » (sans effet mesuré).
+- **Phase 3 rejouée sous rubygems 4.0 (2026-12-18)** : « Phase 3 bundler 4.0 (Reco.) » (relevé 15:33:38Z). Prédictions
+  `222b7141`, avant le passage. Détail : [cadrage-bundler-binaire.md](cadrage-bundler-binaire.md), sections « Phase 3 sous
+  rubygems 4.0 ».
+  - **Passage 1** (`8ade52dd`) : 179 invocations sur 183. Les 4 échecs (code 2, aucun fichier) tombent pendant un blocage de
+    40 s du Nexus, après un échec DNS de `pasta` dans le conteneur (16:25:45Z à 16:25:48Z, cause non établie).
+  - **Passage 2** (`resultats/nexus-gem-40-2.txt`) : N4-1 à N4-8 tenues. 183 sur 183 ; sha256 de `CHECKSUMS` et de
+    l'oracle ; 14 plateformes ; mêmes 564 chemins capturés qu'en 3.6.7, seul l'index diffère ; BG-2b identique ; environ
+    9 s par invocation.
+  - **Ce que cela établit** : face au vrai Nexus 3.94.0, `gem fetch` 4.0.18 se comporte comme 3.6.7 sur tout ce que la
+    phase 3 mesure. Aucun changement de l'outil, donc pas de rejeu complet.
 
 ## yarn 1 par le vrai yarn (2026-12-11, validé : « Je valide », relevé juste après la réponse : 2026-12-14T12:43:12Z)
 

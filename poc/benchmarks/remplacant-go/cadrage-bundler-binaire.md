@@ -1132,3 +1132,40 @@ pas levé par le passage 1.
 l'arrête jamais. Deux restaient en vie depuis les rejeux 40 et 41, sans écouter de port de l'hôte. Le rejeu 41 a été servi
 par celui de son propre dossier (journal du 41). Ils ont été arrêtés le 18/12. La correction est à faire avec le prochain
 changement de banc.
+
+## Phase 3 sous rubygems 4.0, passage 2 (2026-12-18T16:54:06Z à 17:23:32Z, `banc/nexus_gem.sh` sur `8ade52dd`, journal `resultats/nexus-gem-40-2.txt`)
+
+Lancé détaché, dans un dossier neuf, avec les captures sous `nexus/captures-gem-40b` (manifeste
+`banc/nexus-captures-gem-40b.sha256`, commité). Prédictions inchangées (N4-1 à N4-8, 15:34:53Z). Aucune ligne de `pasta`
+dans le journal de l'hôte pendant le passage.
+
+| Code | Mesuré | Verdict |
+|---|---|---|
+| N4-1 | 183 invocations, toutes en code 0 | **tenue** |
+| N4-2 | 163 sur 163 au sha256 de `CHECKSUMS` (propshaft 86, arturo 77) ; 183 sur 183 au nom et au sha256 de l'oracle ; plateformes 14 sur 14 (3 de propshaft, 5 de kamal, 6 de gemspec) | **tenue** |
+| N4-3 | 200 partout ; une demande d'index par invocation (86, 77, 5, 6, 5 et 4) ; `latest_specs` et `prerelease_specs` jamais demandés ; une spec `quick/` de plus pour kamal et gemspec (celle de la gem pure), comme au 11/12. Les lignes de comptes du journal sont identiques à celles de `nexus-gem-1.txt` | **tenue** |
+| N4-4 | mêmes 564 chemins que `banc/nexus-captures-gem.sha256` ; 563 sha256 égaux ; seul le corps de `specs.4.8.gz` diffère | **tenue** |
+| N4-5 | `specs.4.8.gz` : 6 502 926 octets (6 479 491 au 11/12, 6 492 578 au passage 1) | **tenue** |
+| N4-6 | e1 à e4 identiques aux lignes du 11/12, aux numéros de fil près (`diff` vide après normalisation) | **tenue** |
+| N4-7 | médianes de 9,06 à 9,67 s selon les cas (max 18,26 s, première gem de propshaft) ; passage entier 29 min 26 s | **tenue** |
+| N4-8 | conteneur, volume et mot de passe absents | **tenue** |
+
+Après le passage, `captures-gem` rend 564 OK sur 564 contre son manifeste, et `banc/nexus-captures-gem.sha256` n'a pas changé
+(`git diff` vide). Les captures `captures-gem-40b` sont effacées : aucun banc ne les lit. Seul leur manifeste reste.
+
+### Ce que la phase 3 sous 4.0 établit
+
+Face au vrai Nexus 3.94.0 et à rubygems.org, `gem fetch` 4.0.18 se comporte comme 3.6.7 sur tout ce que la phase 3 mesure :
+- mêmes demandes : un index, une spec `quick/` et la gem sous `gems/` ;
+- mêmes fichiers, au sha256 de `CHECKSUMS` et de l'oracle ;
+- mêmes plateformes ;
+- mêmes traces BG-2b : rien lancé, rien joint hors du frontal, rien écrit hors du dossier courant et du cache.
+
+La durée par invocation reste d'environ 9 à 10 s. Le reste nommé « phase 3 mesurée en rubygems 3.6.7 seulement » est levé
+pour 4.0.18. Ce passage ne lance que `gem` : le chemin de closure sous 4.0 reste couvert par RP-3, RP-4 et le rejeu 41.
+
+**Reste ouvert** :
+- le fait nouveau du passage 1 : sous un blocage du Nexus, des 404 et un code 2 de `gem`, un seul point de mesure ; le
+  refus de closure dans ce cas est N ;
+- la cause de l'échec de `pasta` ;
+- les identifiants face au vrai Nexus (le Nexus de banc est anonyme, comme au 11/12).
