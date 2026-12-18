@@ -284,3 +284,4 @@
 16 Ubuntu 24.04 : T, VM non démarrables	2026-12-18T14:54:31Z	libvirtd : qemu.conf l.529 chaîne sans fin depuis la mise à niveau du 15/12 ; virsh bloqué arrêté ; rien changé ; sudo requis
 16 Ubuntu 24.04 : T, cause de la panne de libvirtd	2026-12-18T15:00:50Z	qemu.conf l.529 security_driver = "none sans guillemet fermant (ancien : "none") ; reste = commentaires du paquet 12.6 ; correction proposée, non appliquée
 16 Ubuntu 24.04 : T, prédictions de la correction de libvirtd	2026-12-18T15:02:34Z	C-1 à C-3 ; aucun autostart de VM ; réseau supply-chain-poc sans autostart ; écart du script sudo non commité
+16 Ubuntu 24.04 : T, VM redémarrées	2026-12-18T15:04:55Z	qemu.conf corrigé par le propriétaire ; libvirtd actif ; supply-chain-poc, sc-stockage, sc-confiance, sc-build démarrés 15:03:59Z-15:04:01Z ; API TCP 15:04:38Z

@@ -537,6 +537,18 @@ Le propriétaire a demandé de regarder pourquoi et comment rétablir. J'ai lanc
 - L'arrêt des VM le 15/12 a pu être brutal (libvirtd était déjà en panne à 16:02:36, heure locale) : ce point n'est pas lu.
 - Le démarrage du réseau `supply-chain-poc` et des trois VM, puis la reprise de `noble_etat`, ne font pas partie de cette correction. Précédent connu : l'observateur des Events d'Alloy peut rester muet si Alloy démarre avant l'API (08c).
 
+### Réparation de libvirtd et redémarrage des VM (18/12)
+
+- **Correction faite par le propriétaire** (réponse « c'est corrigé »). `qemu.conf` fait maintenant 45 900 octets (+1) et porte la date du 18/12 à 16:03:31, heure locale. Sa copie de sauvegarde n'a pas été lue.
+- **C-2 tenue** : libvirtd est `active` depuis 16:03:32 (heure locale), sans erreur de syntaxe ensuite. Trois erreurs internes à 16:03:33 (« impossible de trouver l'heure de début pour le pid ») visent des clients déjà partis, dont mes deux `virsh` arrêtés.
+- **C-3 tenue** : `virsh list --all` répond, avec cinq domaines fermés.
+- **Démarrage** (accord « Démarre-les toi ») : réseau `supply-chain-poc`, puis `sc-stockage`, `sc-confiance` et `sc-build`, de 15:03:59Z à 15:04:01Z. Rien d'autre : `sc-replay` et la VM hors PoC restent fermées.
+  - Une première tentative à 15:03:52Z n'a rien lancé (variable non découpée par zsh).
+- **Ce qui répond** (TCP depuis l'hôte) : Zot à 15:04:18Z, l'API à 15:04:38Z. Les trois VM ont leur bail DHCP.
+- **Non lus** : l'état des nœuds, des pods et d'Alloy. Précédent de la 08c : l'observateur des Events d'Alloy peut rester muet après un démarrage.
+- Les deux fichiers du scratchpad (script et sortie de la lecture sous sudo) sont effacés, comme annoncé.
+- **Suite** : relancer `noble_etat` est une reprise, à demander.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
