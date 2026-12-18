@@ -399,6 +399,18 @@ Rien dans le cluster, ni dans Zot, ni dans les VM ; ni sudo, ni installation, ni
 
 **Relecture** : prédictions relues par le conseiller après `52f60de7` ; retouches ensuite (dossiers par cas, `AllowRedirect` lu et non éprouvé, `User-Agent`, essai hors réseau), non relues.
 
+### Résultat de la sonde 443 (2026-12-18T13:50:44Z à 13:50:49Z) : 27 cas, 0 écart
+
+Journal : [`u24-t-sonde443.log`](u24-t-sonde443.log). Le script a été relu sur `f70da7d7` et lancé sur `e19645da`, dont les retouches (`Acquire::Retries=0`, contrôle « URL demandée ») ne sont pas relues.
+
+- **SO-0 tenue** : couche, lot et témoin étranger conformes.
+- **SO-1 tenue** : `InRelease` de `noble` téléchargé en HTTPS avec le lot, code 0, sha256 `cdb2f31d…` égal à E1.
+- **SO-2 tenue (témoin négatif)** : avec `ca-poc.crt`, code non nul, aucun fichier écrit, « Certificate verification failed » dans le message. **Le lot passé par `CaInfo` est donc bien celui qu'apt utilise.**
+- **SO-3 tenue** : `.deb` de H en HTTPS avec le lot, code 0, sha256 et taille égaux aux listes.
+- Dans chaque cas : réseau de l'hôte, UID 65532, `resolv.conf` de l'hôte, une seule ligne d'apt, URL demandée sur `snapshot.ubuntu.com`. Une redirection suivie n'y paraîtrait pas, et `AllowRedirect` comme `Retries` restent non éprouvées.
+- Trois connexions HTTPS sont parties, vers `snapshot.ubuntu.com` seul pour les URL demandées. Messages d'apt et racine gardés dans `16/u24-t/sonde443/`, hors de git.
+- **Suite** : la question du ConfigMap du lot et de la politique `prefetch-deb-sortie` en 443. Le 443 ne peut se restreindre que par sélecteur de pod (`toFQDNs` est exclu). Elle sera préparée à sec avec ses prédictions, puis posée seule.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**

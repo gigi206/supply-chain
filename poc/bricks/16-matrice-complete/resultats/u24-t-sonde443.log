@@ -1,0 +1,37 @@
+# u24-t.sh sonde443, 2026-12-18T13:50:44Z, e19645da, script cc4b7d7cd7612a9f
+## SO-0 préparation (hors réseau)
+OK   SO-0 sommes lues (InRelease, .deb, lot) : 64 64 64
+OK   SO-0 couche : 245c91b0e5fdf53496508e0512203aedfb2d8e88a84e17c78745832cfec9fa71
+OK   SO-0 lot : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+OK   SO-0 témoin étranger : blocs, clés : 1 0
+## SO-1 InRelease de noble, avec le lot
+  interfaces de l'espace autres que lo : 13
+OK   SO-1 réseau de l'hôte (au moins une interface autre que lo) : oui
+OK   SO-1 id sous --userspec : 65532 65532
+OK   SO-1 resolv.conf de l'hôte : 5fe122d5b1e1b0de5bc630d813ad06897d0bc9930ee10828162c3fb7788ea9ab
+OK   SO-1 URL demandée sur : snapshot.ubuntu.com
+OK   SO-1 lignes Get, Ign ou Err : 1
+OK   SO-1 code d'apt-helper : 0
+OK   SO-1 sha256 : cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+## SO-2 même URL, avec le lot étranger
+  interfaces de l'espace autres que lo : 13
+OK   SO-2 réseau de l'hôte (au moins une interface autre que lo) : oui
+OK   SO-2 id sous --userspec : 65532 65532
+OK   SO-2 resolv.conf de l'hôte : 5fe122d5b1e1b0de5bc630d813ad06897d0bc9930ee10828162c3fb7788ea9ab
+OK   SO-2 URL demandée sur : snapshot.ubuntu.com
+OK   SO-2 lignes Get, Ign ou Err : 1
+OK   SO-2 code d'apt-helper non nul : oui
+OK   SO-2 fichiers écrits : 0
+OK   SO-2 « Certificate verification failed » présent : oui
+## SO-3 .deb de H, avec le lot
+  interfaces de l'espace autres que lo : 13
+OK   SO-3 réseau de l'hôte (au moins une interface autre que lo) : oui
+OK   SO-3 id sous --userspec : 65532 65532
+OK   SO-3 resolv.conf de l'hôte : 5fe122d5b1e1b0de5bc630d813ad06897d0bc9930ee10828162c3fb7788ea9ab
+OK   SO-3 URL demandée sur : snapshot.ubuntu.com
+OK   SO-3 lignes Get, Ign ou Err : 1
+OK   SO-3 code d'apt-helper : 0
+OK   SO-3 sha256 : 72e79089a10e381360bfc6f03c5e5d8c2ff177d6dbac2cd7ffb3cc1383f57591
+OK   SO-3 taille : 1212
+## bilan : 27 cas, 0 écart(s) ; fin 2026-12-18T13:50:49Z
+# fin 2026-12-18T13:50:49Z, code 0
