@@ -758,6 +758,32 @@ Chaque bâti écrit au plus 386 Mo de tar et une racine extraite, effacée à la
 
 **Écrit dans ce tour** : les trois copies de tâches sous `ubuntu2404/taches/` et l'étape `sec` de `u24-t.sh`, puis la relecture, le commit et le lancement de `sec`. Viendra ensuite la question de l'envoi 1 : « Banc complet », « Pods courts » ou « Pas maintenant ».
 
+### Résultat de l'étape `sec` (2026-12-18T16:32:30Z à 16:33:28Z) : 73 cas, 0 écart
+
+Journal : [`u24-t-sec.log`](u24-t-sec.log). Copies et script commités en `3427fc1d`, relus par le conseiller sur ce commit, retouchés en `d5e0e0e2` (filtre `sc-` de T-6, `find` sans message au journal, effacements littéraux), lancés sur `d5e0e0e2`. Les retouches ne sont pas relues.
+
+- **T-0a tenue** : la recette de BE1b, rejouée sur le miroir de BE1 après la mise à niveau de l'hôte, redonne **`835c2f4a…`**, soit 386 048 000 octets. L'hôte n'est pas en cause.
+- **T-0b tenue** : la même recette sur l'arbre de la forme de la copie (`Packages.xz` seul, sans `Packages` ni `Translation`, 142 fichiers) redonne **`835c2f4a…`**. **La forme `Packages.xz` seule est établie pour le chroot.** La racine bâtie sur cet arbre reste à T-12, au banc.
+- **T-1 tenue** : les trois sources signées sont acceptées par la clé des tâches. Repoussées dans un Zot jetable local (`TZ=Europe/Paris`), elles redonnent `c97c73d4…`, `fda4f065…` et `b4635986…`.
+- **T-2 tenue** : les chemins JSON différents sont exactement ceux de l'additif pour les trois copies. Dans `construire-builder`, les six blocs nommés sont égaux à la source : `mm`, amorce, contrôle de Go, ajout de Go, témoins TCP et layout OCI.
+- **T-3 tenue** : joués hors réseau avec un faux `mmdebstrap`, les arguments de `mm chroot` égalent ceux de BE1b, au chemin du miroir, à la cible et à la place de `--skip` près (position 4 contre 5). `mm racine` reçoit `--variant=minbase`, l'`--include` de L1 et 7 crochets. Les deux reçoivent `SOURCE_DATE_EPOCH=1796860800`.
+- **T-4 tenue** :
+  - l'union fait **205 chemins et 121 106 378 octets**, tous sous `pool/main` ou `pool/universe` ; l'amorce y est incluse ;
+  - huit sommes ont été lues, une par source ;
+  - le lot du cache égale le journal de `lot` ;
+  - `bin/node`, extrait par la commande même de la copie, égale le témoin `8d6c23ef…`. Cette somme vient d'une note (`u24-node-forme-question.md`, ligne 11), pas d'un journal : c'est l'extraction qui la tient ici.
+- **T-5 et T-6 tenues** : racines, tars, arbre et Zot jetable sont effacés, et rien n'est écrit hors de `16/u24-t/sec`. Les copies ne portent aucune trace de Debian, aucune URL en `http://`, aucune adresse ni aucun nom de VM neufs.
+- Marqueur `16/u24-t/sec-ok` écrit (sha256 des trois copies).
+
+**Choix de session non nommés dans l'additif**, tous dans `construire-builder` :
+- le paramètre `node-bin-sha256` (témoin de `bin/node`, fixé par la pipeline) ;
+- la garde `https://snapshot.ubuntu.com/ubuntu/…` sur `instantane` ;
+- le retrait des paramètres `instantane-chroot`, `inrelease-chroot`, `instantane-securite` et `liste-chroot` (arbre unique).
+
+**Constat hors de T** : la place libre de `/home` est de 136 Go, contre 225 Go au début de BE1b le 14/12. La baisse ne vient pas de `sec`, qui occupe 73 Ko. Sa cause n'est pas lue.
+
+**Suite** : la question de l'envoi 1 (banc). L'étape `banc` s'écrit après l'accord.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
