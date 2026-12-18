@@ -728,9 +728,26 @@ et égales à l'adresse, SHA-256, un seul dépôt, chemin de sortie sans blanc n
 recontrôlé (tout ou rien), puis écrit dans la forme actuelle. Rejeu 40 : `maven_e2e` égal à l'oracle (1008 fichiers,
 complément donné aux deux côtés), Konflux Maven inchangé, banc du chapitre tenu ; mais `diff_fermetures` rend 41 cas égaux
 sur 43 : l'hôte porte rubygems 4.0.18 depuis la mise à niveau de la distribution du 15/12 (Ubuntu 26.10), et tous les cas bundler s'arrêtent à la porte
-« rubygems 3.6 seul » (même refus avec le binaire du rejeu 39). La non-régression de bundler avec le nouveau binaire n'est
-donc **pas mesurée** (verdicts du rejeu 40). Prix nommés : JDK, Maven et greffon dans
+« rubygems 3.6 seul » (même refus avec le binaire du rejeu 39). Rejeu 41 (sur `52e6134a`, avec la porte « rubygems 4.0
+seul », additif suivant) : « 43 cas égaux sur 43 », lignes Maven égales au rejeu 40. Prix nommés : JDK, Maven et greffon dans
 l'image de prefetch (Q7), greffon en confiance au premier usage ; fichiers servis par le greffon sous l'adresse du verrou ;
 `SSL_CERT_FILE` non lu ; **recul possible, non mesuré**, sur les redirections suivies par Java ; durée : 51 s par mvn contre
 18 s par l'ancien client de closure à l'essai du 14/12 (au rejeu 40, closure prend 23,4 s et l'oracle `fermer.py` 21,9 s, tous deux par le réseau). Deux défauts trouvés et corrigés avant le rejeu : `user.home`
 (Java lisait `~/.m2/extensions.xml` de l'utilisateur) et chemin de sortie à blanc ou à virgule. Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-18 : bundler rouvert, rubygems 4.0 (à valider)
+
+*Réouverture du chapitre bundler (cadrage `poc/benchmarks/remplacant-go/cadrage-bundler-binaire.md`, sections du 18/12,
+rejeu 41 sur `52e6134a`)*. Le 15/12, la mise à niveau de l'hôte en Ubuntu 26.10 a remplacé `ruby-rubygems` 3.6.7 par
+4.0.18 ; la porte « rubygems 3.6 seul » validée le 11/12 refusait donc tous les cas bundler. Décisions du propriétaire :
+- **« Mesurer rubygems 4.0 »** (relevé 2026-12-18T13:07:53Z) ;
+- **« rubygems 4.0 seul (Reco.) »** (relevé 13:17:38Z).
+
+**Mesures** : les bancs gem du chapitre rendent sur 4.0.18 les lignes de 3.6.7 (codes, fichiers, sha256, canaris,
+demandes, aucune demande après un 403), durées mises à part. Le magasin TLS de gem, mesuré : sous closure, gem admet déjà
+les racines du système par le dossier par défaut d'OpenSSL ; le `SSL_CERT_FILE` transmis s'y **ajoute**, il ne les
+restreint pas (comme pour pip). **Effet** : la porte admet rubygems 4.0 seul (« measured: 4.0.18 ») ; le reste du chapitre
+est inchangé. Rejeu 41 : « 43 cas égaux sur 43 », toutes les lignes bundler du rejeu 39 (dont l'installation de propshaft
+par Bundler 2.5.22 sous rubygems 4.0.18), Maven égal au rejeu 40 ; durée 84 min 43 s, au-dessus de la fourchette prédite
+(60 à 80 min), cause non mesurée. **Prix** : un hôte ou une image en rubygems 3.6 est désormais refusé ; l'image de
+prefetch (Q7) doit porter rubygems 4.0. Statut inchangé : **Proposé**.

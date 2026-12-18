@@ -1001,3 +1001,30 @@ Question : porte de version de gem après RG4 et TM. **Réponse : « rubygems 4.
 **Avant le rejeu 41** : binaire attendu `e282a404c3f7077868c7c7fd3244b784afb8929e3ca1a0a67f01222985abb9a2` (même code, même
 chaîne) ; durée attendue autour de celle du rejeu 39 (71 min 39 s), les cas bundler ayant de nouveau à télécharger :
 60 à 80 min. RP-5 inchangée.
+
+## Rejeu 41, RP-5 (2026-12-18)
+
+Rejeu complet sur `52e6134a`, de 13:21:24Z à 14:46:07Z (84 min 43 s), code 0, binaire `e282a404…` comme attendu
+([resultats/rejeu-final-41.log](resultats/rejeu-final-41.log)). Lu par `diff` entier face au rejeu 39 (bundler) et au
+rejeu 40 (Maven et le reste).
+
+| Point de RP-5 | Mesure | Verdict |
+|---|---|---|
+| `pieces_e` bundler | « propshaft installé (Bundle complete! 7 Gemfile dependencies, 84 gems now installed.) » et « bundler témoin : refus : Bundler found mismatched checksums », lignes du 39 : Bundler 2.5.22 installe sous rubygems 4.0.18 | **tenue** (prédite à confiance basse) |
+| Konflux mandataire bundler, X1/X2/X6 | base et mesure code 0, 167 demandes 200, 83 fichiers marqués, sortie identique hors marque, 0 URL du mandataire : lignes du 39 | **tenue** |
+| X5 bundler | altere (sha256), redirige (gem fetch), redirige-absolue (code 0, un 302, servi par le port 18444), sans-repli (un 404) : lignes du 39 | **tenue** |
+| MT bundler | base, juste (égal, 88 fichiers), sans (83 × 401), faux (1 × 401), 403q (156 demandes après le 403, 82 gems) : lignes du 39. MT-403 : mêmes nombres que le 39 (11 × 200, un 403, 0 demande après, 79 refus, 4 gems) ; le libellé ajoute « 403 servi sur : …/actionpack-8.1.3.gem » et « lignes Forbidden 403 : 79 », mesure du banc posée par `4016b231` (11/12, après le 39) et jamais servie au 40 | **tenue** ; libellé du MT-403 mesuré pour la première fois dans un rejeu complet |
+| `diff_fermetures` | « bilan : 43 cas égaux sur 43 ; écarts : [] » | **tenue** |
+| Maven | toutes les lignes qui nomment Maven égales au 40, durées et dossier mis à part (`maven_e2e`, MC1-MC10, `generic_e2e_maven`, Konflux maven 1010 composants) | **tenue** |
+| PW2 | « code 0 en 1 s ; roues 1 ; sdists 1 » : sans cible, comme prédit | **tenue** (le témoin ne prouve rien tant qu'un pip autre que 26 manque) |
+| le reste face au 40 | aléas déjà vus : nombres de demandes des témoins pnpm et du porteur pip, connexions 443 de yarn (32 contre 34, 52 contre 51), et l'oracle `fermer.py` sur les doublons generic (2 sorties sur 4 passages, déjà au 38). Un aléa nouveau, **côté Hermeto** : sur `fichier-dossier`, Hermeto laisse `deps/generic/a/x.bin` vide après son `FetchError` (rien au 39 ni au 40) ; la ligne closure est égale | **tenue**, un aléa Hermeto nouveau, non expliqué |
+
+**Durée** : 84 min 43 s, hors de la fourchette écrite avant le rejeu (60 à 80 min) : **démentie**. Le 39 avait pris
+71 min 39 s ; la cause des 13 minutes de plus n'est pas mesurée.
+
+**Après le rejeu** : `nous` de `java-e2e` rend 1008 OK sur 1008 ; greffon conforme à `banc/maven-greffon.sha256` ;
+dossier du rejeu (60 Go) effacé, 124 Go libres sur `/home`.
+
+**Ce que le rejeu 41 établit** : sur l'hôte en Ubuntu 26.10 (rubygems 4.0.18), la porte « rubygems 4.0 seul » rend au
+chapitre bundler toutes ses lignes du 39, et le chapitre Maven garde ses lignes du 40. Ce qu'il n'établit pas : PW2 reste
+sans cible, et la porte refuse désormais rubygems 3.6 (aucun hôte en 3.6 n'est mesuré, aucun n'existe ici).

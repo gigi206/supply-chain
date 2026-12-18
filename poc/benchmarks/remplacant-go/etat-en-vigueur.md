@@ -433,7 +433,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   (`caa73a08`).
 - **En vigueur** :
   - closure lit `Gemfile.lock` comme avant (lecteur, portes de la liste relue, règle Q8 des digests) ; le vrai `gem`
-    (rubygems 3.6) télécharge les gems de registre ; `bundle` n'est jamais lancé (il évalue le `Gemfile`, écrit
+    (rubygems 4.0 depuis la réouverture du 18/12, 3.6 avant) télécharge les gems de registre ; `bundle` n'est jamais lancé (il évalue le `Gemfile`, écrit
     `.bundle/config` dans les sources et change de version avant de lire le verrou) ; entrées git au vrai git, `local`
     inchangées ;
   - portes avant `gem` : nom, version et plateforme par expressions fermées (aucun argument ne commence par `-`), adresse
@@ -444,7 +444,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
     octet (« + » compris) ; les sources ne sont jamais en argument ; sous mandataire, une entrée `rubygems.org` a pour source
     le préfixe du mandataire, jamais `rubygems.org`, même derrière `--cache` ;
   - `gem` : `CLOSURE_GEM` ou `PATH`, `ruby` : `CLOSURE_RUBY` ou `PATH`, résolus (cale de mise refusée) et liés seuls dans un
-    dossier neuf, tout le `PATH` ; rubygems 3.6 seul admis ; `/etc/gemrc` présent : refus ; environnement entier (`HOME`,
+    dossier neuf, tout le `PATH` ; rubygems 4.0 seul admis (3.6 seul avant le 18/12) ; `/etc/gemrc` présent : refus ; environnement entier (`HOME`,
     `GEM_HOME`, `GEM_PATH`, `GEM_SPEC_CACHE`, `XDG_*` neufs, `LANG=C.UTF-8`, `SSL_CERT_FILE` de l'appelant ; ni `RUBYOPT`,
     ni `GEMRC`, ni `HTTPS_PROXY`), dossier courant vide, 1800 s au plus ;
   - **garde** : sous identifiants, la première invocation porte une seule gem ; ensuite un groupe par plateforme ; après
@@ -475,16 +475,29 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - le refus d'une invocation nomme sa première gem (`gem.go`:438), pas la gem fautive : « Laisser nommé (Reco.) », corrigé
     au prochain changement de l'outil ;
   - plus loin que Hermeto, qui télécharge lui-même (aiohttp) et ne lance Ruby que pour lire le verrou.
-- **Restes nommés** : Q7, l'image de prefetch doit porter ruby et rubygems 3.6 ; identifiants mesurés sur le banc seul (le
-  Nexus 3.94.0 de la phase 3 était anonyme) ; versions préliminaires (`prerelease_specs`, absent des captures) ;
-  `SSL_CERT_FILE` (seules racines ou ajout, non mesuré) ; versions de rubygems autres que 3.6.
-- **Choix de session, validés avec le chapitre** : rubygems 3.6 seul ; `/etc/gemrc` refusé ; `CLOSURE_GEM` et
+- **Restes nommés** : Q7, l'image de prefetch doit porter ruby et rubygems 4.0 (3.6 avant le 18/12) ; identifiants mesurés
+  sur le banc seul (le Nexus 3.94.0 de la phase 3 était anonyme) ; versions préliminaires (`prerelease_specs`, absent des
+  captures) ; versions de rubygems autres que 4.0 (3.6 n'est plus mesurable sur cet hôte).
+- **Choix de session, validés avec le chapitre** : rubygems 3.6 seul (remplacé par 4.0 seul, à valider) ; `/etc/gemrc` refusé ; `CLOSURE_GEM` et
   `CLOSURE_RUBY`, sinon le `PATH` ; invocations en série ; adresse `downloads/` gardée dans `closure.json` ; porteurs pip des
   témoins du client (`pip-porteur` pour X5, `pip-porteur-15` pour MT-403).
 - **Constat du 2026-12-18 (rejeu 40)** : l'hôte porte `ruby-rubygems` 4.0.18 depuis la mise à niveau de la distribution du 15/12 (15:50:28,
   heure du journal dpkg). La porte « rubygems 3.6 seul » le refuse : tous les cas bundler des bancs échouent fermés (même
-  refus avec le binaire du rejeu 39). Bundler est inutilisable sur cet hôte tant que le propriétaire n'a pas décidé
-  (admettre rubygems 4.0 après mesure, ou fournir un rubygems 3.6 épinglé). Détail : `verdicts-maven-binaire.md`, rejeu 40.
+  refus avec le binaire du rejeu 39). Détail : `verdicts-maven-binaire.md`, rejeu 40.
+- **Réouverture du 2026-12-18 (à valider)** : « Mesurer rubygems 4.0 » (relevé 13:07:53Z), puis « rubygems 4.0 seul
+  (Reco.) » (13:17:38Z). Détail : [cadrage-bundler-binaire.md](cadrage-bundler-binaire.md), sections du 18/12 ; tests
+  `7c1af0b5`, code `3def1281`, rejeu 41 (`52e6134a`, code 0) :
+  - RG4 : bancs gem (`bundler_binaire`, `gem_temoins` g4 à g7) égaux sur 4.0.18 à leurs lignes de 3.6.7, durées mises à
+    part ;
+  - TM (magasin TLS de gem, mesuré) : sous closure, gem admet les racines du système par le dossier par défaut d'OpenSSL ;
+    le `SSL_CERT_FILE` transmis **s'ajoute** à ces racines, il ne les restreint pas ; le `ssl_ca_cert` posé par
+    `rubygems-integration` de Debian ne change rien ;
+  - porte : rubygems 4.0 seul (« measured: 4.0.18 ») ; 3.6.7, 3.7.2 et 4.1.0 refusées par les tests ;
+  - rejeu 41 : « 43 cas égaux sur 43 », toutes les lignes bundler du rejeu 39 (dont « propshaft installé » par Bundler
+    2.5.22 sous rubygems 4.0.18), Maven égal au rejeu 40 ; durée 84 min 43 s (prédite de 60 à 80 min : démentie, cause non
+    mesurée) ;
+  - prix : un hôte en rubygems 3.6 est désormais refusé (aucun n'est mesuré) ; Bundler 2.5.22 affiche sous rubygems 4.0 des
+    avertissements « already initialized constant Gem::Platform::X64_LINUX » (sans effet mesuré).
 
 ## yarn 1 par le vrai yarn (2026-12-11, validé : « Je valide », relevé juste après la réponse : 2026-12-14T12:43:12Z)
 
@@ -556,7 +569,9 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - tests `1a5e929f`, `68c81e41`, `6b1450c8`, `ea389f75` ;
   - code `708b98dc`, `990a72e9`, `3fec290e`, `24ae02db` ;
   - rejeu 40 (`24ae02db`, code 0 ; verdicts `f11c1f0e`) : Maven tenu, mais `diff_fermetures` à 41 sur 43 (bundler arrêté
-    à la porte par le rubygems 4.0.18 de l'hôte) ; non-régression de bundler avec ce binaire **non mesurée**.
+    à la porte par le rubygems 4.0.18 de l'hôte) ;
+  - rejeu 41 (`52e6134a`, avec la porte « rubygems 4.0 seul », code 0) : « 43 cas égaux sur 43 », lignes Maven égales au
+    rejeu 40, bundler revenu aux lignes du rejeu 39 (section bundler, réouverture du 18/12).
 - **En vigueur** (verrou `lockfile.json` de maven-lockfile, `closure fetch` comme façade `x-maven`) :
   - **partage** : les fichiers `https` du verrou et leurs `.pom` dérivés sont téléchargés par le vrai Maven 3.10, avec
     `maven-dependency-plugin` 3.11.0 épinglé (219 fichiers, liste embarquée, copiés depuis `CLOSURE_MAVEN_PLUGINS` et
