@@ -357,7 +357,8 @@ Journal : [`u24-t-lot.log`](u24-t-lot.log). Le script a été relu sur `ce26690d
   - `/dev` est lié par `mount --rbind` ; `/proc` est monté ;
   - trois montages en lecture seule : le lot (`/ca/lot.crt`), le témoin étranger (`/ca/etranger.crt`) et le `resolv.conf` de l'hôte (résolveur local de systemd-resolved, `127.0.0.53`). Celui de la couche est vide.
 - **Utilisateur de la commande** : `chroot --userspec=65532:65532`, avec `env -i PATH=… LC_ALL=C HOME=/tmp`. Ce sont l'UID et le `HOME` de la tâche `prefetch-deb` (`securityContext` et `env`).
-- **Commande.** C'est celle de la tâche, sur une seule cible : `/usr/lib/apt/apt-helper -o Debug::NoLocking=1 -o Acquire::https::CaInfo=<lot> download-file <URL> /tmp/sonde/<fichier> SHA256:<somme>`.
+- **Commande.** C'est celle de la tâche, sur une seule cible, avec un dossier de destination neuf par cas (`/tmp/sonde/SO-n/`) : `/usr/lib/apt/apt-helper -o Debug::NoLocking=1 -o Acquire::https::CaInfo=<lot> -o Acquire::https::AllowRedirect=false download-file <URL> /tmp/sonde/SO-n/<fichier> SHA256:<somme>`.
+- **Redirections.** La chaîne `AllowRedirect` figure dans `methods/http` de la couche (`strings`, 18/12), avec le message « Redirection from %s to '%s' is forbidden ». Le nom complet de l'option, `Acquire::https::AllowRedirect`, n'est **pas éprouvé**. Mal nommée, elle serait ignorée sans message, et une redirection vers un autre hôte resterait possible. Précédents : les requêtes du 14/12 et de `ca` ont répondu en 200, sans redirection.
 - **Lot étranger** : `08/pki/ca-poc.crt`, le certificat public de la CA du PoC. Il contient un bloc et aucune clé (`BEGIN CERTIFICATE` 1, `PRIVATE KEY` 0). Il est hors de toute chaîne d'Ubuntu.
 
 **Prédictions**, avec arrêt au premier écart :
@@ -366,10 +367,10 @@ Journal : [`u24-t-lot.log`](u24-t-lot.log). Le script a été relu sur `ce26690d
 |---|---|---|
 | SO-0 | Préparation, hors réseau | Sha256 de la couche égal à son nom ; lot égal au sha256 du journal de `lot` ; `etranger.crt` à un bloc. Dans l'espace, interfaces autres que `lo` présentes, `resolv.conf` vu avec `nameserver 127.0.0.53` |
 | SO-1 | `InRelease` de `noble`, avec le lot | Code 0. Fichier au sha256 de E1 `noble` de `u24-be1-local.log` (`cdb2f31d…`), lu dans le journal, jamais recopié |
-| SO-2 | Même URL, avec le lot étranger | **Code non nul**, aucun fichier écrit. Message gardé dans le cache ; au journal, seul le compte des lignes contenant `Certificate verification failed` (au moins 1 ; la chaîne figure une fois dans `usr/lib/apt/methods/http` de la couche, lue le 18/12 par `strings`. La couche porte `libgnutls.so.30` et `libnss_dns.so.2`) |
+| SO-2 | Même URL, avec le lot étranger, vers `/tmp/sonde/SO-2/` | **Code non nul**, aucun fichier dans `SO-2/`. Message gardé dans le cache ; au journal, seul le compte des lignes contenant `Certificate verification failed` (au moins 1 ; la chaîne figure une fois dans `usr/lib/apt/methods/http` de la couche, lue le 18/12 par `strings`. La couche porte `libgnutls.so.30` et `libnss_dns.so.2`) |
 | SO-3 | `.deb` de H (`gcc-x86-64-linux-gnu`), avec le lot | Code 0. Fichier au sha256 et à la taille des listes de L1, lus dans les fichiers |
 
-**Sorties nommées** : **trois connexions HTTPS vers `snapshot.ubuntu.com`** (SO-1 à SO-3 ; SO-2 s'arrête à la négociation TLS). S'y ajoutent les requêtes DNS de ce nom par le résolveur de l'hôte. Reprises non comprises. Aucun autre hôte : pas de redirection suivie sans qu'elle soit vue, puisque `apt-helper` suit les redirections. Le nombre de connexions reste donc une prédiction.
+**Sorties nommées** : **trois connexions HTTPS vers `snapshot.ubuntu.com`** (SO-1 à SO-3 ; SO-2 s'arrête à la négociation TLS). S'y ajoutent les requêtes DNS de ce nom par le résolveur de l'hôte. Reprises non comprises. Le `User-Agent` est celui d'apt, pas `releve-sante-poc`. Une redirection ne serait coupée que si `AllowRedirect` est bien nommée (point ci-dessus) : le nombre de connexions et l'hôte unique restent des prédictions.
 
 **Lecture prévue des issues** :
 - **SO-1 tombe** sur une erreur de certificat : le lot ne suffit pas à la pile TLS de l'image. Arrêt, dessin à revoir.
@@ -383,7 +384,16 @@ Journal : [`u24-t-lot.log`](u24-t-lot.log). Le script a été relu sur `ce26690d
 
 Rien dans le cluster, ni dans Zot, ni dans les VM ; ni sudo, ni installation, ni signature.
 
+**Essai hors réseau du mécanisme** (2026-12-18T13:44:29Z à 13:44:30Z), avec `-n` : aucune requête possible, accord du 18/11. Script de session, hors du dépôt.
+- Racine extraite sous `16/u24-t/essai443/` (84 Mo), couche `245c91b0` conforme.
+- Les trois montages en lecture seule passent : le lot, le témoin étranger, et le `resolv.conf` de l'hôte, venu de `/run`.
+- Interfaces : `lo` seule. `id` sous `--userspec` : 65532 65532. Les deux lots et le `resolv.conf`, lus sous cet UID, sont égaux en octets aux fichiers de l'hôte.
+- `apt-helper` (même options, `AllowRedirect` compris) sur `file:///ca/lot.crt` : code 0. La méthode `file` pose un **lien symbolique** vers la source au lieu de copier ; c'est propre à `file://`, sans portée pour HTTPS.
+- Le dossier d'essai a été effacé après annonce, à 13:44:44Z, par `find … -delete` sous `unshare`.
+
 **Accord à demander** : « Lancer la sonde (Reco.) », soit trois connexions HTTPS vers `snapshot.ubuntu.com` depuis l'hôte, reprises non comprises ; « Pas maintenant » est l'autre choix. Le script (étape `sonde443` de `u24-t.sh`) s'écrit après l'accord, se commite, se relit, puis se lance.
+
+**Relecture** : prédictions relues par le conseiller après `52f60de7` ; retouches ensuite (dossiers par cas, `AllowRedirect` lu et non éprouvé, `User-Agent`, essai hors réseau), non relues.
 
 ## Budget
 
