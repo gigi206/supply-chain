@@ -1,0 +1,7 @@
+début 2026-12-18T13:14:30Z ; ruby-rubygems 4.0.18-1rubygems-integration 1.20.1
+== tm0 (gemrc vide, SSL_CERT_FILE -, SSL_CERT_DIR -) : rubygems 4.0.18 ; ssl_ca_cert "/etc/ssl/certs/ca-certificates.crt" ; racines livrées ["GlobalSign.pem"] ; P validée ; B refusée
+== tm1 (gemrc vide, SSL_CERT_FILE b, SSL_CERT_DIR -) : rubygems 4.0.18 ; ssl_ca_cert "/etc/ssl/certs/ca-certificates.crt" ; racines livrées ["GlobalSign.pem"] ; P validée ; B validée
+== tm2 (gemrc vide, SSL_CERT_FILE b, SSL_CERT_DIR vide) : rubygems 4.0.18 ; ssl_ca_cert "/etc/ssl/certs/ca-certificates.crt" ; racines livrées ["GlobalSign.pem"] ; P validée ; B validée
+== tm3 (gemrc b, SSL_CERT_FILE b, SSL_CERT_DIR vide) : rubygems 4.0.18 ; ssl_ca_cert "~/.cache/supply-chain-argo-l3/remplacant-go/gem-magasin-2/b.pem" ; racines livrées ["GlobalSign.pem"] ; P refusée ; B validée
+== tm4 (gemrc b, SSL_CERT_FILE b, SSL_CERT_DIR -) : rubygems 4.0.18 ; ssl_ca_cert "~/.cache/supply-chain-argo-l3/remplacant-go/gem-magasin-2/b.pem" ; racines livrées ["GlobalSign.pem"] ; P validée ; B validée
+fin 2026-12-18T13:14:30Z

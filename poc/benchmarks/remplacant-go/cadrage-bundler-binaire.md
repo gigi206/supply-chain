@@ -923,3 +923,29 @@ connexion non ouverte, et demande au magasin s'il valide deux certificats : **P*
 Lecture attendue si tout tient : sous closure (TM-1), `SSL_CERT_FILE` n'a jamais restreint gem aux seules racines données, ni
 en 3.6.7 (même `set_default_paths`) ni en 4.0.18 : l'ajout de Debian ne change rien à ce cas, et le « fait nouveau » de
 696c984d ne crée pas de prix nouveau. La réserve de l'état (« ajout ») serait alors mesurée, et « seules racines » écarté.
+
+## Mesures TM (2026-12-18T13:14:30Z, `banc/gem_magasin.sh` passage 2 sur `304a6287`, journal `resultats/gem-magasin-2.txt`)
+
+Passage 1 (`resultats/gem-magasin-1.txt`) : échec du banc, la sonde ne chargeait pas `rubygems/openssl` (`Gem::HAVE_OPENSSL`
+non défini). Corrigé avant le passage 2. Le gemrc est donné par `GEMRC` (fusionné après la configuration de l'utilisateur,
+`config_file.rb`:200-210), et non par `--config-file` : même rang face aux défauts du système.
+
+| Code | Mesure | Verdict |
+|---|---|---|
+| TM-0 | P validée, B refusée | **tenue** |
+| TM-1 | P validée, B validée | **tenue** |
+| TM-2 | P validée, B validée | **tenue** |
+| TM-3 | P **refusée**, B validée | **tenue** |
+| TM-4 | P validée, B validée | **tenue** |
+
+Les cinq cas voient `racines livrées ["GlobalSign.pem"]` et, sauf gemrc, `ssl_ca_cert "/etc/ssl/certs/ca-certificates.crt"`.
+
+### Lecture, et correction de 696c984d
+
+- **Sous closure** (TM-1 : `SSL_CERT_FILE` seul, sans `SSL_CERT_DIR`), gem fait confiance aux racines du système **par le
+  dossier par défaut d'OpenSSL**. TM-4 le sépare : `ssl_ca_cert` de Debian retiré par le gemrc, P reste validée.
+- **L'ajout de `rubygems-integration` 1.20.1 ne change donc rien au cas de closure.** Il ne pèse que si l'appelant pose aussi
+  `SSL_CERT_DIR` (TM-2 contre TM-3), ce que closure ne transmet pas. Le « fait nouveau » de 696c984d n'est pas un prix
+  nouveau ; son « remède possible » ne sert pas sous closure.
+- **Réserve de l'état mesurée** : pour gem, `SSL_CERT_FILE` est un **ajout** aux racines du système, pas une restriction (« seules
+  racines » écarté). Mesuré sur 4.0.18 ; pour 3.6.7, même chemin `set_default_paths` (lu, non mesuré).
