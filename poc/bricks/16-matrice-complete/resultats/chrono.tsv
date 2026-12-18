@@ -255,3 +255,4 @@
 16 Ubuntu 24.04 : sonde H	2026-12-14T16:23:15Z	faite 16:22:11Z sur 8ac88057 : 301 vers https, HTTP non servi par snapshot.ubuntu.com ; H2 non lancée ; prefetch-deb à redessiner, question à préparer
 16 Ubuntu 24.04 : question de la voie d entrée, à sec	2026-12-14T16:26:52Z	HTTP non servi : « Hôte puis Zot » (reco), « 443 sans vérif TLS », « 443 avec certificats » ; 147 .deb déjà vérifiés dans les caches, 58 à télécharger ; question à relire puis poser
 16 Ubuntu 24.04 : question de la voie, recadrée	2026-12-14T16:29:48Z	porte.rego lu : la fermeture deb exige prefetch-deb et publier-fermeture dans le cluster, donc 443 pour P ; reco changée en « 443 avec certificats » ; à poser
+16 seuil des 2× franchi	2026-12-18T09:43:23Z	borne calendaire 323,7 h à 09:41:09Z (seuil 320 h le 18/12 06:00:45Z), dont 89,1 h sans commit après le 14/12 16:32:39Z ; note deux-fois-question.md, reco « Finir Ubuntu » (extrapolation 80 h) ; à relire puis poser

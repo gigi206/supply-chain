@@ -257,6 +257,8 @@ Journal : [`u24-t-sonde.log`](u24-t-sonde.log). Script relu sur `cd2f4976`, lanc
 - Le PATH de sbuild 0.85.7 n'est pas lu (emplacement de Node).
 - `-updates` reste hors des miroirs (« noble + security (Reco.) »).
 
+**Additif du 18/12** (09:41:09Z, `date -u`) : le seuil des 2× est **franchi** depuis le 2026-12-18 à 06:00:45Z ; borne calendaire de 323,7 h, dont 89,1 h sans commit après le 14/12 à 16:32:39Z. La [décision des 2×](deux-fois-question.md) passe avant toute suite de T.
+
 ## Relectures
 
 - Orientation relue par le conseiller avant l'écriture.
