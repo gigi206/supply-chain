@@ -784,6 +784,24 @@ Journal : [`u24-t-sec.log`](u24-t-sec.log). Copies et script commités en `3427f
 
 **Suite** : la question de l'envoi 1 (banc). L'étape `banc` s'écrit après l'accord.
 
+### Envoi 1 : accord et script du banc
+
+**Accord** : « Banc complet (Reco.) », question à 2026-12-18T16:34:21Z, réponse à 2026-12-18T16:36:20Z (journal de la session) ; reprises non comprises.
+
+**Script** : [`u24-t-banc.sh`](../u24-t-banc.sh), un fichier à part sur le modèle de l'étape `banc` de `d12-t.sh`, au lieu d'une étape de `u24-t.sh`. Cet écart de forme est dit ici. Il n'écrit qu'après lecture du marqueur `sec-ok` : les sha256 des trois copies doivent être ceux qu'a jugés `sec`.
+
+**Précisions ajoutées aux prédictions T-7 à T-20** :
+- **avant le banc** :
+  - la politique noble est relue ;
+  - le sha256 de la clé du ConfigMap doit égaler celui du lot, sinon arrêt sans rien créer ;
+- **T-8** : le pod affiche le sha256 du lot monté. L'arbre compte 215 fichiers : 205 `.deb`, 2 `InRelease`, 4 index et 4 copies by-hash, aucun index non compressé ;
+- **T-12** : l'utilisateur `constructeur` a l'UID 1000 ;
+- **T-14** : outre la somme, un relevé par entrée (`tar -tv --full-time`) est comparé à celui de `a1` de BE1b, hors Go et Node. Sans contenu, c'est une explication, pas une preuve ;
+- **T-15** : `/usr` fusionné se lit par trois liens, `./bin`, `./lib` et `./sbin` vers `usr/` ;
+- **T-20** : la durée est mesurée tirages compris, faute de les séparer ; le seuil de 20 min est gardé.
+
+Hors cluster, avant le commit, les valeurs lues et les trois pods rendus sont éprouvés sans `kubectl` : 6 contrôles OK, deux étiquettes sur le pod de prefetch, montages en lecture seule. Le dossier de l'essai, dans le scratchpad, est effacé ensuite.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
