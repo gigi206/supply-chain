@@ -709,3 +709,25 @@ réduite au dépôt brut ; l'image de prefetch doit porter un node qui fournit c
 désigné par `CLOSURE_COREPACK`) et yarn 1.22.22 (Q7, ouverte). Correction jointe : le refus d'une invocation de `gem` nomme
 ses gems. Chapitre validé par le propriétaire (« Je valide (Reco.) », relevé juste après la réponse :
 2026-12-14T12:43:12Z), prix, recul possible et choix de session compris. Statut inchangé : **Proposé**.
+
+## Additif du 2026-12-18 : chapitre Maven par le vrai mvn (à valider)
+
+*Chapitre Maven (cadrage `poc/benchmarks/remplacant-go/cadrage-maven-binaire.md`, verdicts `verdicts-maven-binaire.md`,
+rejeu 40 sur `24ae02db`)*. Hermeto ne lance pas mvn pour `x-maven` : il télécharge lui-même les fichiers du verrou
+`lockfile.json` et fabrique les `.pom` manquants sans les contrôler. Décisions du propriétaire :
+- **« Maven à sec (Reco.) »** (chapitre ouvert, 2026-12-14T15:40:06Z) ;
+- **« Outil d'origine »** et **« Mesurer (Reco.) »** (16:00:44Z) ;
+- **« M-B' vrai mvn (Reco.) »** (16:18:53Z).
+
+**Effet** : le vrai Maven 3.10, lancé une fois par paquet avec `maven-dependency-plugin` 3.11.0 épinglé (219 fichiers, liste
+embarquée, copiés depuis `CLOSURE_MAVEN_PLUGINS` et contrôlés), télécharge les fichiers `https` du verrou et leurs `.pom`
+dérivés. Il tourne sur un réacteur synthétique écrit par closure (exclusion `*:*`, `.mvn` vide), avec un miroir unique, un
+dépôt local neuf, les sommes de confiance du verrou et du complément (`failIfMissing`), et un environnement entier
+(`MAVEN_SKIP_RC`, `MAVEN_BASEDIR`, `HOME` neuf, `-Duser.home`). Avant mvn, tout refus arrête le paquet (coordonnées simples
+et égales à l'adresse, SHA-256, un seul dépôt, chemin de sortie sans blanc ni virgule). Après mvn, chaque fichier est
+recontrôlé (tout ou rien), puis écrit dans la forme actuelle. Rejeu 40 : `maven_e2e` égal à l'oracle (1008 fichiers,
+complément donné aux deux côtés), Konflux Maven inchangé, banc du chapitre tenu. Prix nommés : JDK, Maven et greffon dans
+l'image de prefetch (Q7), greffon en confiance au premier usage ; fichiers servis par le greffon sous l'adresse du verrou ;
+`SSL_CERT_FILE` non lu ; **recul possible, non mesuré**, sur les redirections suivies par Java ; durée plus longue (51 s
+contre 18 s à la phase 2, 23,4 s contre 21,9 s au rejeu 40). Deux défauts trouvés et corrigés avant le rejeu : `user.home`
+(Java lisait `~/.m2/extensions.xml` de l'utilisateur) et chemin de sortie à blanc ou à virgule. Statut inchangé : **Proposé**.

@@ -420,6 +420,9 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
     trois `:all:` retient les 330 roues, comme `allow_binary: true` ;
   - réalisation validée par le propriétaire (« Je valide », relevé 2026-12-11T11:53:43Z), choix de session (demande mêlée
     refusée ; bundler lu de même, avec ses deux changements neufs) et prix (`binary: {}` refusé) compris.
+- **Constat du 2026-12-18 (rejeu 40)** : le pip du système est 26.1.2 depuis une mise à jour apt du 15/12 (15:50:25, heure
+  du journal dpkg). Il est donc admis, et le témoin PW2 (`CLOSURE_PYTHON=/usr/bin/python3`, refus attendu d'un pip qui n'est
+  pas 26) passe : il a perdu sa cible. La porte elle-même n'a pas changé.
 
 ## bundler par le vrai gem (2026-12-11, validé : « Je valide », 2026-12-11T15:59:35Z)
 
@@ -478,6 +481,10 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
 - **Choix de session, validés avec le chapitre** : rubygems 3.6 seul ; `/etc/gemrc` refusé ; `CLOSURE_GEM` et
   `CLOSURE_RUBY`, sinon le `PATH` ; invocations en série ; adresse `downloads/` gardée dans `closure.json` ; porteurs pip des
   témoins du client (`pip-porteur` pour X5, `pip-porteur-15` pour MT-403).
+- **Constat du 2026-12-18 (rejeu 40)** : l'hôte porte `ruby-rubygems` 4.0.18 depuis une mise à jour apt du 15/12 (15:50:28,
+  heure du journal dpkg). La porte « rubygems 3.6 seul » le refuse : tous les cas bundler des bancs échouent fermés (même
+  refus avec le binaire du rejeu 39). Bundler est inutilisable sur cet hôte tant que le propriétaire n'a pas décidé
+  (admettre rubygems 4.0 après mesure, ou fournir un rubygems 3.6 épinglé). Détail : `verdicts-maven-binaire.md`, rejeu 40.
 
 ## yarn 1 par le vrai yarn (2026-12-11, validé : « Je valide », relevé juste après la réponse : 2026-12-14T12:43:12Z)
 
@@ -537,3 +544,71 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   quatre `COREPACK_*` forcés ; `YARN_CACHE_FOLDER` en plus de `--cache-folder` ; `YARN_IGNORE_SCRIPTS` en plus du drapeau ; un
   seul lancement ; `COREPACK_HOME` de l'appelant ou son défaut ; `PATH` sans git ; complément relu de l'URL camelcase donné
   aux deux côtés de `diff_fermetures` (`banc/yarn1-complement.json`) ; mesure de MT-403 bundler corrigée (`4016b231`).
+
+## Maven par le vrai mvn (2026-12-14, à valider)
+
+- **Décisions** :
+  - « Maven à sec (Reco.) » (chapitre ouvert, 2026-12-14T15:40:06Z) ;
+  - « Outil d'origine » et « Mesurer (Reco.) » (16:00:44Z) ;
+  - « M-B' vrai mvn (Reco.) » (16:18:53Z).
+
+  Détail : [cadrage-maven-binaire.md](cadrage-maven-binaire.md) et [verdicts-maven-binaire.md](verdicts-maven-binaire.md) ;
+  - tests `1a5e929f`, `68c81e41`, `6b1450c8`, `ea389f75` ;
+  - code `708b98dc`, `990a72e9`, `3fec290e`, `24ae02db` ;
+  - rejeu 40 (`24ae02db`, code 0 ; verdicts `f11c1f0e`).
+- **En vigueur** (verrou `lockfile.json` de maven-lockfile, `closure fetch` comme façade `x-maven`) :
+  - **partage** : les fichiers `https` du verrou et leurs `.pom` dérivés sont téléchargés par le vrai Maven 3.10, avec
+    `maven-dependency-plugin` 3.11.0 épinglé (219 fichiers, liste embarquée, copiés depuis `CLOSURE_MAVEN_PLUGINS` et
+    contrôlés). Les entrées Maven de generic et de Gradle restent au client de closure (D1) ;
+  - **portes avant mvn** (tout refus arrête le paquet) :
+    - règles des entrées (complément relu des `.pom` dérivés, liste relue) ;
+    - SHA-256 exigé ;
+    - coordonnées simples, égales à l'adresse (ni `${…}`, ni plage, ni `LATEST`, `RELEASE` ou `-SNAPSHOT`) ;
+    - un seul dépôt par paquet, base sans `$`, blanc, `<`, `>` ni `&` ;
+    - chemins partagés (C13) ;
+    - chemin de sortie sans blanc, virgule, `$`, guillemet, barre inverse, accent grave ni caractère de contrôle ;
+  - **lancement** : un seul, dans `<sortie>/.tmp-maven` (0700, effacé après), sur un réacteur synthétique écrit par closure
+    (exclusion `*:*`, couches de versions, `.mvn` vide), avec :
+    - un miroir unique vers la base du verrou, un dépôt local neuf et le greffon en dépôt tail ;
+    - les sommes de confiance du verrou, du complément et du greffon (`failIfMissing`), et le filtre de préfixes coupé ;
+    - 1800 s au plus ;
+  - **environnement entier** :
+    - `PATH` = dossiers de `mvn` et de `java`, `/usr/bin` et `/bin` ;
+    - `HOME` neuf, `MAVEN_SKIP_RC=1`, `MAVEN_BASEDIR` ;
+    - `MAVEN_OPTS=-Duser.home=<HOME neuf>` (défaut trouvé : Java lisait `~/.m2/extensions.xml` de l'utilisateur) ;
+    - `JAVA_HOME` s'il est posé ;
+    - `mvn` de `CLOSURE_MAVEN` ou du `PATH` (sous un dossier `apache-maven-*`, cale de mise refusée) ;
+    - sonde `mvn -v` : Maven 3.10 seul ;
+  - **après mvn, tout ou rien** :
+    - le dépôt local ne porte que les `.jar` et `.pom` attendus, leurs `.sha1`/`.md5` et `_remote.repositories` ;
+    - chaque fichier attendu y est, ou dans la copie du greffon, vérifié par `digest.Verify` ;
+    - puis il est écrit dans la forme actuelle (`deps/maven`, mêmes `closure.json`, SBOM et pièce E).
+- **Prix** :
+  - tout ou rien par paquet ;
+  - JDK, Maven 3.10 et les 219 fichiers du greffon dans l'image de prefetch (Q7), en confiance au premier usage, `.asc` non
+    vérifiés, version 3.11.0 choisie par la session ;
+  - 51 s contre 18 s pour `maven_e2e` à la phase 2 ; 33 à 45 s ensuite ; au rejeu 40, 23,4 s contre 21,9 s pour l'oracle ;
+  - `SSL_CERT_FILE` n'est plus lu (recul) ;
+  - les fichiers servis par le dépôt du greffon (84 sur 1008, 193 sur 1068) gardent l'adresse du verrou dans `closure.json` ;
+  - mvn ne décide pas de l'ensemble : closure écrit le projet ;
+  - une sortie sous un chemin à blanc ou à virgule est refusée ;
+  - un Maven hors d'un dossier `apache-maven-*` est refusé ;
+  - le banc `diff_fermetures` donne maintenant le complément aux deux côtés pour `maven_e2e`.
+- **Recul possible, non mesuré** : Java suit les redirections sans la porte de closure.
+- **Restes nommés** :
+  - Q7 et la forme `outils:` du greffon ;
+  - `lockFileVersion` 2 jamais mesuré avec mvn ;
+  - fusion d'une entrée generic et Maven (N) ;
+  - deux paquets Maven à la même adresse (N) ;
+  - témoin de MV-4 ;
+  - Java 27 seul mesuré, sans porte ;
+  - ni mandataire ni identifiants, comme Hermeto ;
+  - roues `uv.lock` et `poetry.lock` par pip (lu, non mesuré, section pip).
+- **Choix de session, à valider avec le chapitre** :
+  - SHA-256 seul, Maven 3.10 seul, un seul dépôt par paquet ;
+  - `.mvn` vide dans le projet et dans la sonde ;
+  - `--cache` non lu, filtre de préfixes coupé ;
+  - complément relu gardé pour les `.pom` dérivés ;
+  - forme actuelle `deps/maven` ;
+  - porte du chemin de sortie ;
+  - livraison du greffon par `CLOSURE_MAVEN_PLUGINS`.

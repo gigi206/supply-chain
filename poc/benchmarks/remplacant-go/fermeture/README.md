@@ -191,6 +191,31 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   read. Named gaps: yarn follows redirections outside the reviewed list; it extracts `node_modules` in the copy, unused; at build
   time a git dependency with `prepare` served by closure would be cloned by yarn with its nested install (N); the git archive of
   a refused package stays in `deps/git`; a failed corepack leaves an empty temporary directory in `COREPACK_HOME`.
+- **Maven by the real mvn** (owner's decisions of 14/12/2026, `../cadrage-maven-binaire.md`, `../verdicts-maven-binaire.md`):
+  for a maven-lockfile `lockfile.json` (types `maven` and `x-maven`), Maven 3.10 downloads the https files of the lockfile and
+  their derived `.pom` (one per `.jar` missing its `.pom`, digest from the reviewed supplement), once per package, with
+  `maven-dependency-plugin` 3.11.0 pinned: its 219 files are listed in `internal/closure/maven-plugin.sha256` (embedded, equal to
+  `banc/maven-greffon.sha256`), copied from `CLOSURE_MAVEN_PLUGINS` (absolute path of a repository holding them) and controlled
+  before use. Generic (`artifacts.lock.yaml`) and Gradle entries stay with closure's client. Gates before mvn: the entries'
+  rules (supplement, reviewed list), a SHA-256 for every expected file, coordinates of `[A-Za-z0-9._-]` equal to the address
+  (no `${…}`, range, `LATEST`, `RELEASE` nor `-SNAPSHOT`: Maven would resolve or interpolate them), one repository base per
+  package, a base without `$`, blank, `<`, `>` nor `&`, paths shared with another entry (chapter C13), and an output path without
+  blank, comma, `$`, quote, backslash, backquote nor control character (bin/mvn does not quote `MAVEN_OPTS`; the tail is a comma
+  list). mvn runs in `<output>/.tmp-maven` (0700, removed after) on a synthetic reactor written by closure (pom modules, one
+  dependency per file with the exclusion `*:*`, the k-th version of a coordinate in module k, an empty `.mvn` at its root) with a
+  `settings.xml` of one mirror (`mirrorOf *`) to the base, a fresh local repository, the plugin as `maven.repo.local.tail`, the
+  trusted checksums of every expected file and of the plugin (`failIfMissing`), the prefix filter off, and
+  `org.apache.maven.plugins:maven-dependency-plugin:3.11.0:resolve`. mvn: `CLOSURE_MAVEN` (absolute) or the PATH's, resolved, it
+  must be `bin/mvn` of an `apache-maven-*` directory (mise's shim refused); Java: `JAVA_HOME/bin/java` or the PATH's `java`;
+  probe `mvn -v` first (in a directory holding an empty `.mvn`), Maven 3.10 only. Whole environment: PATH = mvn's and java's
+  directories, `/usr/bin`, `/bin`; new HOME; `MAVEN_SKIP_RC=1`; `MAVEN_BASEDIR` on the project; `MAVEN_OPTS=-Duser.home=<HOME>`
+  (Java takes `user.home` from the accounts base, and Maven reads `<user.home>/.m2/extensions.xml`); `JAVA_HOME` when set;
+  nothing else. After mvn: the local repository holds only the expected `.jar` and `.pom`, their `.sha1`/`.md5` and
+  `_remote.repositories`; every expected file is there or in the plugin's copy, verified by `digest.Verify`; then written where
+  closure wrote it before (`deps/maven`, same address, proof and PURLs; part E unchanged). All or nothing per package. No proxy
+  nor credentials for Maven, as Hermeto; `--cache` not read. Named gaps: Java follows redirections without closure's check (N);
+  `SSL_CERT_FILE` is not read (the JDK's store); files shared with the plugin come from its pull, not from the lockfile's
+  repository; `lockFileVersion` 2 not measured with mvn.
 - **Registry proxy** (owner's decisions "Les honorer", "Oui, le mandataire", then "Oui, phase 2", 04/12/2026; ADR 0009 additifs):
   `HERMETO_<MANAGER>__PROXY_URL` (case-insensitive, wins over `<manager>.proxy_url` of `--config-file`; `goproxy_url` moves to
   gomod), set by konflux-build-cli for all seven managers whatever the request; the proxy of a manager not requested, and the
