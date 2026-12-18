@@ -864,3 +864,37 @@ Les commentaires d'en-tête des scripts nomment 3.6.7 ; ils ne contrôlent pas l
 Si tout tient, les mesures du chapitre valent pour 4.0.18. La suite serait alors une question au propriétaire sur la porte
 (rubygems 4.0 seul, ou 3.6 et 4.0), puis tests, code, contrôle des cas bundler du rejeu et rejeu complet. Un écart arrête ici
 pour lecture.
+
+## Mesures RG4 (2026-12-18, `bundler_binaire.sh` de 13:09:18Z à 13:09:23Z ; `gem_temoins.sh` g4, g5, g6, g7 de 13:09:41Z à 13:11:41Z ; sur `e4fe084a`)
+
+Journaux : `resultats/bundler-binaire-rg4.txt`, `resultats/gem-temoins-rg4-g4.txt` à `-g7.txt` (`$HOME` remplacé par `~`).
+Diff entier lu contre les journaux de 3.6.7.
+
+| Code | Mesure | Verdict |
+|---|---|---|
+| RG4-1 | `bg1-version` : 4.0.18 ; source seule `https://rubygems.org/` ; `bg2-*` : code 2, même message ; canaris `gemhome-plugins` et `rubyopt` présents comme avant. **En plus** dans `bg1-env` : `:ssl_ca_cert => "/etc/ssl/certs/ca-certificates.crt"` ; `:backtrace => true` n'y paraît plus | **tenue**, avec un fait nouveau (voir plus bas) |
+| RG4-2 | `bg4-rake` et `bg4-nokogiri` : les trois mêmes demandes, toutes 404 (`specs`, `latest_specs`, `prerelease_specs` en `.4.8.gz`) | **tenue** : les captures restent suffisantes, `nexus_gem.sh` n'est pas rejoué |
+| RG4-3 | `bundle3.3` : code 17 dans les deux cas, mêmes messages ; en plus, des avertissements « already initialized constant Gem::Platform::X64_LINUX » (Bundler 2.5.22 de `ruby3.3` face à rubygems 4.0) | **tenue** |
+| RG4-4 | g4 : mêmes codes, mêmes `.gem` écrits (1, 83, 1, 1, 0, 0, 1, 4), tous au sha256 de `CHECKSUMS`, mêmes canaris ; G4-403 : 403 en position 11 sur 11, 0 demande après ; durées de 8,4 à 9,3 s | **tenue** |
+| RG4-5 | g5 : mêmes lignes (G5-X : 2 fichiers, dont le repli de plateforme, sha256 égaux à l'oracle) | **tenue** |
+| RG4-6, RG4-7 | g6 et g7 : mêmes codes, fichiers (0 et 82), canaris ; comptes égaux (235 et 1 « fausse » ; 403 en position 10, 158 et 156 demandes après) | **tenues** |
+
+### Fait nouveau : le magasin TLS de gem s'élargit sous Debian
+
+- **Lu** : `rubygems/defaults/operating_system.rb`, du paquet `rubygems-integration` 1.20.1, pose par défaut
+  `ssl_ca_cert: '/etc/ssl/certs/ca-certificates.crt'`. Son commentaire dit que rubygems 4.0 ne livre plus qu'une racine
+  (`ssl_certs/…/GlobalSign.pem`). `request.rb`:66-79 construit le magasin par ajouts : `set_default_paths` (qui suit
+  `SSL_CERT_FILE`), puis les racines livrées, puis `ssl_ca_cert`.
+- **Effet** : quand l'appelant pose `SSL_CERT_FILE` pour restreindre la confiance (racines privées seules), gem 4.0 sous
+  Debian ou Ubuntu fait **aussi** confiance à toutes les racines du système. Sans `SSL_CERT_FILE`, rien ne change (le défaut
+  d'OpenSSL est déjà ce magasin). Lu, et vu dans `gem env` ; **non mesuré** par une connexion.
+- **Remède possible, non mesuré** : `config_file.rb`:196-210 fusionne la configuration de l'utilisateur (`--config-file`)
+  **après** les défauts du système. Le gemrc de closure pourrait donc poser `:ssl_ca_cert:` lui-même (par exemple au
+  `SSL_CERT_FILE` de l'appelant quand il est posé), ce qui retirerait l'ajout de Debian.
+
+### Ce que RG4 établit
+
+Les mesures du chapitre bundler valent pour rubygems 4.0.18, sur tout ce que les bancs du chapitre mesurent (codes, fichiers
+écrits, sha256, canaris, demandes, garde après 403, redirections, repli de plateforme). Restent au propriétaire : la porte
+(rubygems 4.0 seul, ou 3.6 et 4.0) et le traitement du magasin TLS élargi. Ensuite : tests, code, contrôle des cas bundler
+du rejeu avec le binaire Maven, rejeu complet.
