@@ -74,6 +74,15 @@ Viendra ensuite **une question nommée** pour la pose (`--dry-run=server`, Confi
 
 **Écart au prix annoncé** : la voie choisie à 10:35:14Z disait le lot « à porter par les scripts de pose et de rejeu de zéro ». Ici, la politique entre au rejeu, mais **pas le ConfigMap**. Cause : rebâtir le lot demande de télécharger le `.deb` depuis `snapshot.ubuntu.com`, et le cache `16/u24-ca/` est perdu par un rejeu. Après un rejeu, la tâche `prefetch-deb` de noble échouerait donc faute de ConfigMap, tant que cette entrée n'est pas décidée (avec Q).
 
+## Réponse
+
+**« Sélecteur noble (Reco.) »** : question à 2026-12-18T14:01:36Z, réponse à 2026-12-18T14:39:01Z (journal de la session). Elle ne vaut que la préparation à sec. Viendront :
+- le fichier `prefetch-deb-noble-sortie.yaml` ;
+- les étapes `noble_*` de `sortie-builds.sh` et la ligne de `rejeu` ;
+- l'étape du ConfigMap ;
+- les prédictions ;
+- puis une question nommée pour la pose et les témoins.
+
 ## Budget
 
 Borne de la cible Ubuntu confirmée : 31 h (19/12 à 17:09:50Z) à 80 h (21/12 à 18:09:50Z) depuis le 18/12 à 10:09:50Z.
