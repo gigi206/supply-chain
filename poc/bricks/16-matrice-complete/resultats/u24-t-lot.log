@@ -1,0 +1,23 @@
+# u24-t.sh lot, 2026-12-18T13:24:01Z, ce26690d, script f811cc757a1ec140
+## LOT-1 .deb du cache revérifié
+OK   LOT-1 InRelease de noble-security : b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+OK   LOT-1 Packages.xz : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+OK   LOT-1 sha256 du .deb : 6feae1120bdccd6ed2c8895b965f83868e6d9bbe02ea95a37c1546ac86608364
+OK   sha256 calculé à sec lu dans les prédictions : 64
+## LOT-2 à LOT-4 et LOT-6 (python, comptes seuls)
+OK   LOT-2 .crt extraits : 112
+OK   LOT-2 même ensemble que CERTS_LIST : oui
+OK   LOT-3 taille du lot : 167431
+OK   LOT-3 sha256 du lot : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+OK   LOT-3 sha256 du fichier écrit : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+OK   LOT-4 blocs BEGIN CERTIFICATE : 112
+OK   LOT-4 blocs complets découpés : 112
+  témoin trixie : 150 entrées de la configuration
+OK   LOT-6 configuration trixie = fichiers triés par octets : oui
+OK   LOT-6 lot trixie reconstruit = lot installé (octets) : oui
+## LOT-5 openssl x509 -noout, un bloc à la fois
+  /home/linuxbrew/.linuxbrew/bin/openssl ; OpenSSL 4.1.1
+OK   LOT-5 blocs lus : 112
+OK   LOT-5 blocs en erreur : 0
+## bilan : 15 cas, 0 écart(s) ; fin 2026-12-18T13:24:02Z
+# fin 2026-12-18T13:24:02Z, code 0

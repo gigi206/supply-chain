@@ -337,6 +337,16 @@ Journal : [`u24-t-ca.log`](u24-t-ca.log). Le script a été relu sur `a2b9d40e` 
 
 **Relecture** : dessin relu par le conseiller après `4c89bdb1` ; corrigé ensuite (tri par octets mesuré, défaut de debconf lu, locale, portée, LOT-5 et LOT-6), corrections non relues.
 
+### Résultat de l'étape `lot` (2026-12-18T13:24:01Z à 13:24:02Z) : 15 cas, 0 écart
+
+Journal : [`u24-t-lot.log`](u24-t-lot.log). Le script a été relu sur `ce26690d` et lancé sur ce même commit. Python passe en UTF-8 sous `LC_ALL=C` (`1 utf-8`, lu avant le lancement).
+
+- **LOT-1 tenue** : sha256 de l'`InRelease`, du `Packages.xz` et du `.deb` égaux. La signature n'est pas rejouée : la somme de l'`InRelease` est celle vérifiée par `gpgv` à l'étape `ca`.
+- **LOT-2 à LOT-4 tenues** : 112 `.crt`, le même ensemble que `CERTS_LIST`. Le lot fait **167 431 octets**, sha256 `b918b8b1…`, égal au calcul à sec. Il contient 112 blocs complets.
+- **LOT-5 tenue** : 112 blocs lus par `openssl x509 -noout` (OpenSSL 4.1.1 de linuxbrew), aucune erreur.
+- **LOT-6 tenue** : sur le chroot trixie de la 06, la configuration (150 entrées) égale les fichiers triés par octets. Le lot reconstruit égale le lot installé, octet pour octet.
+- Lot gardé dans `16/u24-ca/lot/ca-certificates.crt`, hors de git. Suite : prédictions de la sonde de l'`apt-helper` avec ce lot, puis leur question.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
