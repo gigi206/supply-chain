@@ -1083,3 +1083,52 @@ le chemin de closure sous 4.0 est déjà couvert par RP-3, RP-4 et le rejeu 41, 
 en 3.6.7 seulement » est levé, sans changement de l'outil ni rejeu complet. Un écart sur N4-1 à N4-4 ou N4-6 arrête ici
 pour lecture. Les captures `captures-gem-40` sont gardées jusqu'à la lecture, puis effacées : aucun banc ne les lit. Seul
 leur manifeste est commité.
+
+## Phase 3 sous rubygems 4.0, passage 1 (2026-12-18T16:13:32Z à 16:51:19Z, `banc/nexus_gem.sh` sur `222b7141`, journal `resultats/nexus-gem-40-1.txt`)
+
+**Premier lancement, tué** : lancé à 15:35:21Z en tâche de fond de la session, il a été tué à 15:38:42Z, à la fermeture de
+la session (13 invocations sur 86 de propshaft, toutes justes). Conteneur, volume, mot de passe et captures partielles ont été
+effacés à la main. Le passage 1 a ensuite été lancé détaché (`setsid nohup`).
+
+**Incident pendant le passage 1** : la résolution DNS du conteneur Nexus a échoué une fois. Journal de l'hôte, le 18/12 :
+36 lignes de `pasta` (le réseau de podman sans root, processus du conteneur), toutes entre 16:25:45Z et 16:25:48Z, aucune
+ailleurs dans le passage : « Flow 1 (UDP flow): Couldn't open flow specific socket: Address already in use », puis « Dropping
+datagram with no flow TAP 192.168.1.100:59695 -> 169.254.1.1:53 » (et vers 192.168.121.201:53 et 192.168.1.254:53). Journal
+du Nexus, recopié avant le retrait du conteneur :
+- `2026-12-18 16:25:50,622+0000 INFO … Repository status for rubygems-proxy changed from AVAILABLE to AUTO_BLOCKED_UNAVAILABLE until 2026-12-18T16:26:30.620Z`
+- `2026-12-18 16:25:50,622+0000 WARN … Exception java.net.UnknownHostException: rubygems.org: Try again checking remote for update, proxy repo rubygem…`
+- `2026-12-18 16:26:31,301+0000 INFO … Repository status for rubygems-proxy changed from AUTO_BLOCKED_UNAVAILABLE to AVAILABLE`
+
+La cause de l'échec de `pasta` n'est pas établie. Les quatre invocations en échec de propshaft finissent dans la fenêtre du
+blocage, d'après l'heure de leur fichier `r` : `parallel` 2.1.0 à 16:25:50.765Z (un 502 sur sa spec `quick/`), `parser`
+3.3.11.1 à 16:26:00Z, `pp` 0.6.4 à 16:26:12Z et `prettyprint` 0.2.0 à 16:26:22Z (un 404 sur leur spec `quick/`). Les trois
+dernières ont aussi demandé les replis `latest_specs` et `prerelease_specs`, en 404.
+
+| Code | Mesuré | Verdict |
+|---|---|---|
+| N4-1 | 179 codes 0 sur 183 ; 4 codes 2 (« Could not find a valid gem … bad response »), les quatre dans la fenêtre du blocage | **démentie** (cause : blocage du Nexus après l'échec DNS, hors de gem) |
+| N4-2 | 159 sur 163 au sha256 de `CHECKSUMS` (propshaft 82 sur 86, arturo 77 sur 77) ; 179 sur 183 au nom et au sha256 de l'oracle ; plateformes 14 sur 14 (les 3 de propshaft, e46 à e48, sont réussies). Les 4 échecs n'écrivent aucun fichier | **démentie** pour les comptes, tenue pour chaque fichier écrit |
+| N4-3 | une demande d'index par invocation partout (86, 77, 5, 6, 5 et 4) ; 200 partout sauf 1 × 502 et 9 × 404 dans la fenêtre ; `latest_specs` et `prerelease_specs` demandés seulement en repli après un 404, comme au 11/12 | **démentie** à la lettre, tenue sur les invocations réussies |
+| N4-4 | 551 chemins égaux en sha256 ; `specs.4.8.gz` différent, comme prédit. Les autres écarts sont tous dans la fenêtre : specs `quick/` de `parser` et `pp` capturées en pages 404, `parallel` et les gems de ces trois-là absents, replis 404 en plus. `prettyprint` a été resservi en 200 pendant le passage arturo, et sa capture a été remplacée (même sha256 qu'en 3.6.7) | **non jugeable** (captures polluées par la fenêtre) |
+| N4-5 | `specs.4.8.gz` : 6 492 578 octets (6 479 491 au 11/12) | **tenue** |
+| N4-6 | e1 à e4 : 3 `execve` (`env`, `gem`, `ruby`) ; connexions vers 127.0.0.1:18443 seulement ; aucun `.rb` hors de Ruby ; écrits : la spec et l'index dans `GEM_SPEC_CACHE`, la gem dans le dossier courant, `/proc/self/task/<tid>/comm`. Mêmes lignes qu'au 11/12, aux numéros de fil près | **tenue** |
+| N4-7 | médianes : propshaft 10,73 s, arturo 9,99 s, bg2b 10,90 s (dans la fourchette) ; kamal 16,58 s, gemspec 14,18 s, cache neuf 13,82 s (hors fourchette) ; maximum 34,86 s (premières gems de propshaft, Nexus froid) contre 12,47 s au 11/12 ; passage entier 37 min 47 s (dans la fourchette de 25 à 40 min) | **partagée** |
+| N4-8 | conteneur, volume et mot de passe absents | **tenue** |
+
+**Fait nouveau, un seul point de mesure** : quand l'amont tombe, ce Nexus se bloque de lui-même pendant 40 s. Pendant ce
+blocage, il répond 404 sur ce qu'il n'a pas en cache et sert encore l'index qu'il a. `gem` rend alors « Could not find a
+valid gem », en code 2, sans fichier. Le refus que closure en tirerait n'est pas mesuré (son libellé est N).
+
+**Écart au cadrage** : le manifeste du passage 1 (`nexus-captures-gem-40.sha256`) **n'est pas commité**, car ses captures
+contiennent des pages 404 de la fenêtre. Les captures de 3.6.7 sont intactes : `captures-gem` rend 564 OK sur 564 contre
+`banc/nexus-captures-gem.sha256`, qui n'a pas changé (`git diff` vide).
+
+**Suite, sans changer les prédictions** : passage 2 entier, détaché, dans un dossier et sous un nom de captures neufs
+(`captures-gem-40b`). N4-1 à N4-8 restent celles du 15:34:53Z. Le reste nommé « phase 3 mesurée en 3.6.7 seulement » n'est
+pas levé par le passage 1.
+
+**Défaut du banc trouvé en passant** (pas une mesure de la phase 3) : le témoin X5 « redirige-absolue »
+(`banc/konflux_mandataire.sh`:111) lance un second `mandataire_banc.py` en tâche de fond, dans l'espace de noms isolé, et ne
+l'arrête jamais. Deux restaient en vie depuis les rejeux 40 et 41, sans écouter de port de l'hôte. Le rejeu 41 a été servi
+par celui de son propre dossier (journal du 41). Ils ont été arrêtés le 18/12. La correction est à faire avec le prochain
+changement de banc.
