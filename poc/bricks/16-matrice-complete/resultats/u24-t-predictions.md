@@ -635,7 +635,7 @@ Accord « Lire l'état (Reco.) », en lecture seule.
 - `tsa/timestamp-authority` 0/1 ;
 - `openbao/openbao` 0/1.
 
-Les pods `Error` et `Init:Error` des autres espaces n'appartiennent à aucune charge non prête : ce sont des pods finis (passages planifiés, TaskRuns), sans effet sur les services.
+Les pods `Error` et `Init:Error` des autres espaces ne sont pas classés : ni leurs propriétaires ni leurs dates n'ont été lus. Ce sont probablement des passages planifiés (`horodatage`, `scan`) qui échouent sur leur conteneur `identifiants` tant qu'OpenBao est scellé (précédent : README de la 08c, l.879), et non des restes de l'arrêt.
 
 **OpenBao** (`bao status`, sans jeton, 15:39:40Z) : `initialized` true, **`sealed` true**, seuil 1 sur 1, progression 0, version 2.7.2, raft. Les pods de Chains et de la TSA datent du 01/12 et attendent le descellement. C'est ce que décrivent `openbao.sh` (`deverrouiller`) et `redemarrer.sh`, l.147 à 160.
 
@@ -646,6 +646,34 @@ Les pods `Error` et `Init:Error` des autres espaces n'appartiennent à aucune ch
 - **La pose est consultable dans Grafana.** Le constat « non lu » de la note précédente est levé.
 
 **Réparation possible** (non faite) : `mise run confiance:openbao -- deverrouiller controle`, puis recréer les pods de la TSA et de Chains comme `redemarrer.sh` l.151 et 158, puis lancer le témoin de la TSA. Avant, renommer les journaux `openbao-deverrouiller.log` et `openbao-controle.log` en `-avant-16-noble.log`. L'autre voie est `redemarrer.sh` en entier, qui arrête aussi les VM proprement et vérifie Kata, les CronJobs et Alloy.
+
+### Reprise d'OpenBao, de la TSA et de Chains : préparée à sec (18/12)
+
+**Écarts de la lecture d'état** :
+- au-delà des compteurs nommés, j'ai lu les pods de Chains et de la TSA (nom, nœud, création) et fait un `exec` de `bao status` dans `openbao-0` ;
+- l'accord « Lire l'état (Reco.) » a été reçu après la question de 15:26Z ; heure non relevée dans le journal de la session.
+
+**Lectures locales** :
+- `openbao.sh` :
+  - `deverrouiller` appelle `desceller` : la clé, lue dans un fichier 0600, passe par l'entrée standard de `bao write sys/unseal key=-`, puis le script attend que le pod soit prêt ;
+  - `controle` compare la clé publique `chains` au témoin du 01/12 (fichiers datés du 01/12 à 16:17, heure locale) et vérifie la signature témoin avec `openssl` sur l'hôte. Il ne signe rien.
+- `tsa.sh temoin` applique `tsa/horodatage.yaml`, lance un pod d'outils dans l'espace `horodatage`, demande **un jeton d'horodatage** (une signature de la TSA) et le vérifie sur l'hôte.
+- `commun.sh` : `RESULTATS=<dossier>` reçoit les journaux de `lancer` et `chrono.tsv`, si bien qu'aucun journal de la 08 n'est écrasé.
+- **Ce que la voie courte saute**, par rapport à `redemarrer.sh` : l'arrêt propre des VM, la relance d'Alloy sur `sc-stockage` par ssh (remède b1 des Events), Cilium, Zot et Forgejo, Kyverno avant le reste, Tekton et l'EventListener, un passage réussi des CronJobs, Kata et la mesure réseau. `redemarrer.sh` n'est pas proposé : il arrête les VM, et son `APP_DIGEST` (`3a7ca1b1`, « hors rejeu ») n'est probablement plus celui en service.
+
+**Script** : [`u24-reprise-openbao.sh`](../u24-reprise-openbao.sh) (shellcheck OK). Journal `resultats/u24-reprise-openbao.log` ; journaux de la 08 dans `resultats/u24-reprise/`.
+
+**Prédictions** :
+- RP-1 : `sealed` passe à `false`, et `openbao-0` est prêt.
+- RP-2 : `controle` donne trois OK : même clé publique, version 1 non exportable, signature témoin vérifiée.
+- RP-3 : la TSA est 1/1 sous 180 s.
+- RP-4 : Chains est 1/1 sous 180 s.
+- RP-5 : le témoin de la TSA tient : jeton signé, vérifié sur l'hôte.
+- RP-6 : plus aucune charge non prête.
+- Les passages planifiés suivants devraient réussir. Les pods en erreur restent en place, rien n'est supprimé.
+- Arrêt et question si la clé diffère, si un pod n'est pas prêt sous 180 s ou si le descellement échoue.
+
+**Hors de l'accord à demander** : Alloy (ssh sur une VM), Kata, Kyverno, les CronJobs (en lecture) et toute reprise.
 
 ## Budget
 
