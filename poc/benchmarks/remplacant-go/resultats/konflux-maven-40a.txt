@@ -1,0 +1,5 @@
+prefetch : code 0 ; supplement read: source/closure-supplement.json
+chemin d'écriture encore présent dans la sortie déplacée : 1 fichiers
+maven : code 0 ; Loaded 1008 trusted checksums ; BUILD SUCCESS
+maven témoin : tomcat-embed-core-11.0.14.jar changé
+maven témoin : refus (Checksum validation failed)

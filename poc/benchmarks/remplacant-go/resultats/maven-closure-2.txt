@@ -1,0 +1,16 @@
+début 2026-12-18T09:42:44Z ; closure f986e09c20984c3d
+mc1 : code 0 ; 1008 files, 116202331 bytes, 1009 components, 4074 edges, 0 refused ; deps/maven : 1008 ; lancements de mvn : 2 ; .tmp-maven restants : 0 ; refus : 
+   empreinte globale de deps/ : 981321dae8f7ca33 (attendue 981321dae8f7ca33)
+   MV-13 agent : non déclenché ; accès au .mvn parent : 0 ; .m2 sondés : "<W>/parent/mc1.out/.tmp-maven/0/home/.m2/extensions.xml" "<W>/parent/mc1.out/.tmp-maven/0/home/.m2/toolchains.xml" 
+   programmes lancés :  1 closure; 2 dirname; 2 java; 2 mvn; 1 timeout; 2 uname;
+MC2 façade : code 0 ; deps/maven : 1008 ; .tmp-maven restants : 0 ; 
+mc3 : code 2 ; 0 files, 0 bytes, 1009 components, 4074 edges, 1009 refused ; deps/maven : 0 ; lancements de mvn : 1 ; .tmp-maven restants : 0 ; refus : refused: maven: org/codehaus/plexus/plexus-utils/4.0.3/plexus-utils-4.0.3.jar of CLOSURE_MAVEN_PLUGINS differs from the pinned list
+mc4 : code 2 ; 0 files, 0 bytes, 1009 components, 4074 edges, 1009 refused ; deps/maven : 0 ; lancements de mvn : 0 ; .tmp-maven restants : 0 ; refus : refused: another entry of the lockfile.json is refused, mvn did not run
+mc5 : code 2 ; 0 files, 0 bytes, 1009 components, 4074 edges, 1009 refused ; deps/maven : 0 ; lancements de mvn : 1 ; .tmp-maven restants : 0 ; refus : refused: maven: several repositories in one lockfile.json (https://maven-central.storage-download.googleapis.com/maven2 and https://repo1.maven.org/maven2): one mirror serves one
+mc6 : code 2 ; 0 files, 0 bytes, 1009 components, 4074 edges, 1009 refused ; deps/maven : 0 ; lancements de mvn : 4 ; .tmp-maven restants : 0 ; refus : refused: maven: aopalliance/aopalliance/1.0/aopalliance-1.0.jar (https://maven-central.storage-download.googleapis.com/maven2/aopalliance/aopalliance/1.0/aopalliance-1.0.jar): sha256 digest mismatch: expected 0addec670fedcd3f113c5
+mc7 : code 2 ; 0 files, 0 bytes, 1009 components, 4074 edges, 1009 refused ; deps/maven : 0 ; lancements de mvn : 4 ; .tmp-maven restants : 0 ; refus : refused: maven: unexpected file 'g/z/1/z-1.jar' in Maven's repository
+mc8 : code 2 ; 0 files, 0 bytes, 1009 components, 4074 edges, 1009 refused ; deps/maven : 0 ; lancements de mvn : 0 ; .tmp-maven restants : 0 ; refus : refused: maven: ~/.local/share/mise/shims/mvn leads to /home/linuxbrew/.linuxbrew/Cellar/mise/2026.12.10/bin/mise, which is not bin/mvn of an apache-maven-* directory (mise shim?)
+mc10 : code 2 ; 0 files, 0 bytes, 1011 components, 4074 edges, 1011 refused ; deps/maven : 0 ; lancements de mvn : 0 ; .tmp-maven restants : 0 ; refus : refused: another entry of the lockfile.json is refused, mvn did not run
+   MC10 refus de l'entrée (closure.json) : coordinates not in a plain form
+MC9 .tmp-maven restants (tous les cas) : 0
+fin 2026-12-18T09:48:04Z

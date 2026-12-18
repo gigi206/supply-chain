@@ -276,3 +276,38 @@ banc.
 - puis code : la sonde tourne dans un dossier qui porte un `.mvn` vide, comme le projet (MR-1).
 
 Le passage 2 du banc doit montrer **0** accès au `.mvn` parent.
+
+## Banc du chapitre, passage 2, et Konflux Maven seul (binaire `f986e09c`, code de `3fec290e`)
+
+- **`maven_closure.sh`** : 2026-12-18T09:42:44Z → 09:48:04Z ([resultats/maven-closure-2.txt](resultats/maven-closure-2.txt)).
+  **Toutes tenues**.
+  - MC1 : code 0, 1008 fichiers, empreinte `981321da…`, agent non déclenché, **0 accès au `.mvn` parent** (correction de la
+    sonde tenue), `.m2` sous `.tmp-maven/0/home` seulement.
+  - MC2 à MC10 : mêmes résultats qu'au passage 1. MC10 trouve maintenant le refus « coordinates not in a plain form » dans
+    `closure.json`.
+  - MC8 : la cale mène maintenant à `mise/2026.12.10` (mise mis à jour par Homebrew depuis le 14/12, c'était `2026.12.7`) :
+    même refus.
+- **`konflux_maven.sh` seul** (fin 2026-12-18T09:49:31Z, [resultats/konflux-maven-40a.txt](resultats/konflux-maven-40a.txt)) :
+  mêmes lignes qu'au rejeu 39 (l. 100-104 du journal) :
+  - prefetch code 0, complément lu ;
+  - 1 fichier garde le chemin d'écriture, comme avant ;
+  - « Loaded 1008 trusted checksums », BUILD SUCCESS ;
+  - témoin refusé (« Checksum validation failed »).
+- **Sortie de `closure read`** : la marque `MavenLock` n'y paraît pas (clés inchangées), donc `diff_lecteurs` n'est pas touché.
+
+## Prédictions du rejeu 40 (écrites avant son lancement)
+
+Référence : [resultats/rejeu-final-39.log](resultats/rejeu-final-39.log) (`1f3ef374`, 71 min 39 s).
+
+| Code | Prédiction |
+|---|---|
+| R40-1 | code 0 ; « tests go : paquets ok 19 » ; binaire du rejeu égal à `f986e09c…` (même code, même chaîne) |
+| R40-2 | `diff_fermetures` : « bilan : 43 cas égaux sur 43 » inchangé. `maven_e2e` reçoit maintenant le complément des deux côtés et reste égal, avec 1008 fichiers au lieu de 636 et 372 refus de chaque côté |
+| R40-3 | `pieces_e_types` : lignes Maven (l. 46-49 au 39) identiques, « maven fermeture : 1008 files, 116202331 bytes, 1009 components, 4074 edges, 0 refused » |
+| R40-4 | `konflux_maven` : lignes 100-104 du 39 identiques |
+| R40-5 | nouvelle section `maven-closure` : mêmes lignes que le passage 2, aux chemins et aux numéros de processus près |
+| R40-6 | toutes les autres lignes égales au 39, aux aléas connus près (verdicts du rejeu 39 : port 443 à 52, « 2 sorties » de l'oracle sur `meme-contenu`, ordre de `doublon-url`, MT-403 client, MT-403 pnpm, MT-faux pnpm, `pnpm-altere`, PW4b, `vcs_url` des sources générées) et aux heures, dossiers et sommes près |
+| R40-7 | durée : 71 min 39 s, plus ~5 min 20 s de `maven_closure`, plus ~1 min 30 s de mvn réseau ailleurs, soit environ 78 min (± 10 min) |
+
+Avant le lancement : `df` relevé (134 Go libres sur `/home`) ; vérifier qu'aucune mise à jour de mise ou de Homebrew ne tourne
+(leçon du rejeu 19).
