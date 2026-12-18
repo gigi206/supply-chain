@@ -1037,3 +1037,49 @@ Réouverture validée par le propriétaire : « Je valide (Reco.) », relevé ju
 question qui citait le rejeu 41 (43 sur 43, bundler revenu au 39), la mesure sur 4.0.18 seule, le refus désormais de
 rubygems 3.6 et la phase 3 non rejouée sous 4.0 (l'option « Rejouer la phase 3 » était offerte). La phase 3 sous
 rubygems 4.0 reste un reste nommé de l'état en vigueur.
+
+## Phase 3 sous rubygems 4.0 : décision, montage et prédictions (relevé `date -u` : 2026-12-18T15:34:53Z, avant le passage)
+
+**Décision** : « Phase 3 bundler 4.0 (Reco.) », relevé `date -u` juste après la réponse : 2026-12-18T15:33:38Z. Les autres
+options étaient « uv à sec » et « Bilan et Q7 ». La question rappelait que la porte n'admet plus que rubygems 4.0, alors que
+le vrai Nexus n'a été mesuré que sous 3.6.7.
+
+**Contrôles avant le passage** :
+- l'image Nexus est sur l'hôte au digest de `banc/nexus_capture.sh` (`sha256:2f5fe227…`, relevé par `podman image
+  inspect`) : rien à tirer ;
+- aucun conteneur `closure-nexus`, aucun volume `closure-nexus-data`, aucun `admin.secret` ;
+- `gem` 4.0.18 et ruby 3.3.8 sur l'hôte ; sous 4.0.18, `gem fetch` demande encore la spec sous
+  `quick/Marshal.4.8/` (`rubygems.rb`:1396, `source.rb`:110-160) et la gem sous `gems/<fichier>`
+  (`remote_fetcher.rb`:149 et 159). C'est lu, pas mesuré.
+
+**Montage** : `banc/nexus_gem.sh`, inchangé sauf un second argument facultatif qui nomme un dossier de captures **neuf**,
+`nexus/captures-gem-40`, et son manifeste `banc/nexus-captures-gem-40.sha256`. Les captures de 3.6.7 (`captures-gem`, lues
+par les témoins et le rejeu) et leur manifeste ne sont pas touchés. Mêmes cas qu'au 11/12 : propshaft et arturo, en une
+invocation par entrée, avec `GEM_SPEC_CACHE` partagé ; les plateformes de kamal et gemspec ; 5 gems de propshaft avec un
+cache neuf ; BG-2b sous strace. La référence est `resultats/nexus-gem-1.txt`. Le passage ne lance que `gem`, pas closure :
+le chemin de closure sous 4.0 est déjà couvert par RP-3, RP-4 et le rejeu 41, sur captures ou par le réseau.
+
+**Prédictions** :
+- **N4-1, codes** : 183 invocations, toutes en code 0. Haute confiance.
+- **N4-2, BG-5 à BG-7** : 163 sur 163 au sha256 de `CHECKSUMS`, 183 sur 183 au nom et au sha256 de l'oracle, 14 sur 14
+  entrées de plateforme justes. Haute confiance : les gems publiées ne changent pas.
+- **N4-3, NX-1 et NX-3** : 200 partout ; une demande d'index (`specs.4.8.gz`) par invocation, avec cache partagé (86 pour
+  86, 77 pour 77) comme avec cache neuf (5 pour 5) ; `latest_specs` et `prerelease_specs` ne sont jamais demandés.
+  Confiance moyenne : RG4-2 ne montrait que les replis après un 404.
+- **N4-4, captures** : mêmes 282 chemins que `captures-gem` (1 index, 141 specs `quick/`, 140 gems). Les 281 corps hors index
+  et les 282 `.meta` ont le même sha256 que dans `banc/nexus-captures-gem.sha256`. Seul le corps de `specs.4.8.gz` diffère,
+  car l'index de rubygems.org a changé depuis le 11/12. Confiance moyenne : la spec `quick/` est servie telle que
+  rubygems.org la donne (lu dans le comportement mesuré le 11/12, pas dans le Nexus).
+- **N4-5, NX-2** : `specs.4.8.gz` dépasse 6 479 491 octets, puisque l'index ne fait que croître. Confiance moyenne. La taille
+  exacte est N.
+- **N4-6, BG-2b** : mêmes lignes qu'au 11/12. 3 `execve` (`env`, `gem`, `ruby`) ; connexions vers 127.0.0.1:18443
+  seulement ; aucun `.rb` ouvert hors des dossiers de Ruby ; rien d'écrit hors de `GEM_SPEC_CACHE`, du dossier courant et de
+  `/proc/self/task/<tid>/comm`. Confiance moyenne : le Ruby de l'hôte a changé avec la distribution.
+- **N4-7, BG-9, durée** : médiane de 8 à 11 s par invocation (RG4-4 : 8,4 à 9,3 s hors réseau sous 4.0.18). Le passage
+  entier prendrait de 25 à 40 min (31 min 35 s au 11/12). Confiance basse.
+- **N4-8, retrait** : conteneur, volume et mot de passe absents à la fin.
+
+**Si tout tient** : le comportement de `gem fetch` face au vrai Nexus vaut pour 4.0.18. Le reste nommé « phase 3 mesurée
+en 3.6.7 seulement » est levé, sans changement de l'outil ni rejeu complet. Un écart sur N4-1 à N4-4 ou N4-6 arrête ici
+pour lecture. Les captures `captures-gem-40` sont gardées jusqu'à la lecture, puis effacées : aucun banc ne les lit. Seul
+leur manifeste est commité.

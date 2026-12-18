@@ -4,13 +4,18 @@
 # configuré par nexus_banc.py (lecture anonyme, rubygems-proxy), derrière le frontal TLS du banc (mandataire_banc.py en relais
 # AVEC capture, dans un dossier neuf nexus/captures-gem). gem fetch 3.6.7, une invocation par entrée, env -i, GEM_HOME neuf,
 # gemrc vide, dossier courant vide. Réseau ouvert pour le Nexus seul. À la fin : conteneur, volume et mot de passe effacés.
-# Usage : bash nexus_gem.sh <dossier de travail neuf>
+# Usage : bash nexus_gem.sh <dossier de travail neuf> [<nom des captures>]
+# Le second argument (ajouté le 18/12 pour rejouer la phase 3 sous rubygems 4.0) nomme un dossier de captures neuf sous nexus/
+# et son manifeste banc/nexus-<nom>.sha256 ; sans lui, captures-gem et nexus-captures-gem.sha256 (ceux de 3.6.7, lus par les
+# témoins) comme avant. La version de gem est celle du PATH (relevée en tête du journal).
 set -u
 W=$1
+NOMCAP=${2:-captures-gem}
+case $NOMCAP in captures-gem*) ;; *) echo "ARRÊT : nom de captures hors de captures-gem*"; exit 1 ;; esac
 BANC=$(cd "$(dirname "$0")" && pwd)
 if [ -e "$W" ]; then echo "ARRÊT : $W existe déjà"; exit 1; fi
 N=$HOME/.cache/supply-chain-argo-l3/remplacant-go/nexus
-CAPG=$N/captures-gem
+CAPG=$N/$NOMCAP; MANI=$BANC/nexus-$NOMCAP.sha256
 IMAGE=docker.io/sonatype/nexus3@sha256:2f5fe227cc673b2ac3ec8ac2ebe4c4e3dfa4717ac837396be4469917e5254849
 F=$HOME/.cache/supply-chain-argo-l3/fermetures/reel/ruby
 PORT=18443; SRC=https://127.0.0.1:$PORT/repository/rubygems-proxy/
@@ -127,8 +132,8 @@ for x in specs.4.8.gz latest_specs.4.8.gz prerelease_specs.4.8.gz; do
   echo "   $x : $(stat -c %s "$CAPG/rubygems-proxy/$x.corps" 2>/dev/null || echo absent) octets ; $(cat "$CAPG/rubygems-proxy/$x.meta" 2>/dev/null)"
 done
 echo "   captures : $(find "$CAPG" -name '*.corps' | wc -l) fichiers, $(du -sh "$CAPG" | cut -f1)"
-(cd "$CAPG" && find . -name '*.corps' -o -name '*.meta' | LC_ALL=C sort | xargs sha256sum) > "$BANC/nexus-captures-gem.sha256"
-echo "   manifeste : $(wc -l < "$BANC/nexus-captures-gem.sha256") lignes dans banc/nexus-captures-gem.sha256"
+(cd "$CAPG" && find . -name '*.corps' -o -name '*.meta' | LC_ALL=C sort | xargs sha256sum) > "$MANI"
+echo "   manifeste : $(wc -l < "$MANI") lignes dans banc/$(basename "$MANI")"
 podman rm -f closure-nexus > /dev/null; podman volume rm closure-nexus-data > /dev/null; rm -f "$N/admin.secret"
 echo "Nexus retiré : conteneur $(podman container exists closure-nexus && echo présent || echo absent), volume $(podman volume exists closure-nexus-data && echo présent || echo absent), mot de passe $([ -e "$N/admin.secret" ] && echo présent || echo absent)"
 echo "fin $(date -u +%Y-%m-%dT%H:%M:%SZ)"
