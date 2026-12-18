@@ -287,3 +287,4 @@
 16 Ubuntu 24.04 : T, VM redémarrées	2026-12-18T15:04:55Z	qemu.conf corrigé par le propriétaire ; libvirtd actif ; supply-chain-poc, sc-stockage, sc-confiance, sc-build démarrés 15:03:59Z-15:04:01Z ; API TCP 15:04:38Z
 16 Ubuntu 24.04 : T, pose 443 passage 2	2026-12-18T15:09:07Z	PS-0 à PS-6, PS-8, PS-9 tenues ; PS-7 443 non prouvé (gaierror) ; contrôle durci ; ConfigMap et politique en service
 16 Ubuntu 24.04 : T, témoin DNS rendu robuste	2026-12-18T15:11:48Z	attente bornée du DNS, « non résolu » distinct de « refusé », 3 pods à DNS résolu ; contre-épreuve hors cluster tenue ; journal témoins renommé -passage1 ; textes « non posée » corrigés
+16 Ubuntu 24.04 : T, témoins passage 3	2026-12-18T15:27:09Z	PS-0 à PS-9 tenues ; 23 pods non prêts (OpenBao, Chains, TSA, scans) ; Loki : seul job journal, pose absente de Grafana

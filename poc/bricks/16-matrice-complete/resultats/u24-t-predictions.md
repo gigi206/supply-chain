@@ -578,6 +578,43 @@ Relance accordée (« Relance (Reco.) », réponse à 2026-12-18T15:06:03Z), sur
 - **Effets laissés** : le ConfigMap et la politique noble restent en service, comme prévu.
 - **Reste à tenir** : le refus en 443 du pod `prefetch-deb` seul. Relancer `noble_temoins` est une reprise, à demander.
 
+### Témoins de la sortie 443 : passage 3, et état du cluster (2026-12-18T15:24:20Z à 15:26:45Z)
+
+Accord « Relance témoins (Reco.) » : lectures du cluster en comptes, `noble_temoins` sur `f95a7199`, puis un compte dans Grafana.
+
+**Lectures du cluster** (15:24:20Z, comptes) :
+- les 3 nœuds sont `Ready`, les 3 agents Cilium et les 2 CoreDNS sont prêts ;
+- **pods non prêts, 23** :
+
+| Espace | Nombre | État |
+|---|---|---|
+| `scan` | 9 | `Init:Error` |
+| `declencheurs` | 6 | `Error` |
+| `horodatage` | 3 | `Init:Error` |
+| `horodatage` | 1 | `Init:0/1` |
+| `builds` | 1 | `Error` |
+| `tekton-chains` | 1 | `Unknown` (seul pod de l'espace) |
+| `tsa` | 1 | `Unknown` (seul pod de l'espace) |
+| `openbao` | 1 | `Running` mais pas prêt (scellé ? non lu) |
+
+- aucun pod dont l'image nomme Alloy.
+
+**`noble_temoins`** (15:24:41Z à 15:26:01Z, **10 OK sur 10**, journal [`08c/resultats/sortie-noble_temoins.log`](../../08c-durcissement/resultats/sortie-noble_temoins.log)) :
+- les trois pods résolvent `snapshot.ubuntu.com` au premier essai ;
+- **PS-6** : le pod de noble joint le 443 (HTTP 200) et le 80 (HTTP 301) ;
+- **PS-7 tenue** : le pod `prefetch-deb` seul est refusé en 443 à la connexion (`OSError`) et joint le 80 (HTTP 301) ;
+- **PS-8** : sans étiquette, le 443 et le 80 sont refusés (`OSError`) ;
+- **PS-9** : le lot est monté à `b918b8b1…`.
+- **Les prédictions PS-0 à PS-9 sont toutes tenues.** La sortie 443 de noble est en service.
+
+**Grafana** (compte auditeur, comptes seuls, 15:26:35Z et 15:26:45Z) :
+- 30 min : 35 300 lignes, toutes sous un seul `job`, `loki.source.journal.journal` (10 min : 11 436) ;
+- **0 ligne** ne nomme `prefetch-deb-noble-sortie` ni `ca-snapshot-ubuntu` ;
+- 80 h : 65 549 lignes, toutes sous ce même `job`. Les flux nommés par les scripts (`fichiers`, `evenements-k8s`, `chains`, `alloy`) n'y figurent pas.
+- **Écart avec l'exigence d'audit** : **la pose n'est pas consultable dans Grafana**. La cause n'est pas lue ; elle peut tenir à la collecte (Alloy introuvable parmi les pods) ou aux noms des flux.
+
+**À décider** : l'état de la plateforme (OpenBao, Chains, TSA, scans, collecte des journaux) bloque la suite de T (le banc signe par Chains) et l'audit. Le diagnostic, même en lecture, demande un accord.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
