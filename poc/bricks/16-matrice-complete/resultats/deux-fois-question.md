@@ -69,6 +69,10 @@ Raisons : le périmètre est borné à une cible, et une nouvelle décision a li
 - « Toute la matrice » : une estimation neuve est écrite à sec, puis soumise.
 - « Clore avec réserves » : la clôture est rédigée à sec, puis soumise avant commit de la clôture.
 
+## Réponse
+
+**« Finir Ubuntu (Reco.) »** : question à 2026-12-18T09:45:50Z, réponse à 2026-12-18T10:09:50Z (journal de la session). Nouvelle borne pour la cible Ubuntu seule, extrapolée à 31 à 80 h de calendrier ; nouvelle décision des 2× avant toute cible rpm. La question de la voie de T suit, seule.
+
 ## Relectures
 
 - Cadrage relu par le conseiller avant l'écriture.
