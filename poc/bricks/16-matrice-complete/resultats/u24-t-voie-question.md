@@ -63,6 +63,10 @@ La réponse ne vaut que la **préparation à sec** de la voie choisie :
 
 Rien n'est téléchargé, rien n'est écrit dans Zot ni dans le cluster, aucune politique n'est changée sur cette seule réponse. **T-0** (forme de l'arbre, hors ligne) reste valable quelle que soit la voie ; il se joue après la réponse.
 
+## Réponse
+
+**« 443 avec certificats (Reco.) »** : question à 2026-12-18T10:10:22Z, réponse à 2026-12-18T10:35:14Z (journal de la session), après la décision des 2× (« Finir Ubuntu »). Elle ne vaut que la préparation à sec. Accords à venir, dans l'ordre : téléchargement du `.deb` de `ca-certificates`, sonde de l'`apt-helper` avec le lot, ConfigMap et politique (443), banc.
+
 ## Budget
 
 À 16:22:11Z (heure de la sonde), la borne calendaire de la 16 vaut 234,4 h pour 160 h estimées. Le seuil des 2× (320 h) tombe vers le **2026-12-18 à 06:00Z**. Ce redessin l'entame. Restent T, B, L2, P, D, Q, S et RV : **la décision des 2× arrivera avant la fin de la cible Ubuntu.**
