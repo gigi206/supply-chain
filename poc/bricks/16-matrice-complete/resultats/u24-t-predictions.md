@@ -511,6 +511,19 @@ Le propriétaire a répondu « Démarre-les toi » à 2026-12-18T14:51:02Z (jour
 - **Cause non établie** : le fichier est daté 11 s après le `conffile install`, et rien ne dit si c'est celui du paquet ou un fichier retouché ensuite. Le `.dpkg-old` portait des réglages locaux. Aucune correction n'est proposée sans lecture.
 - **Rien n'est changé** sur l'hôte ni sur les VM, à part deux connexions de `virsh` arrêtées. La correction demande sudo et une modification de la configuration de l'hôte : c'est une question au propriétaire.
 
+### Cause de la panne de libvirtd (lecture avec sudo, 18/12)
+
+Le propriétaire a demandé de regarder pourquoi et comment rétablir. J'ai lancé une lecture seule dans son terminal, avec son mot de passe sudo. Le script masquait les lignes `password`, `passwd` et `secret` ; aucune ne s'est trouvée parmi les lignes actives.
+
+- **Ligne 529 du fichier actuel** : `security_driver = "none` ; il manque le guillemet fermant. Dans l'ancien fichier (`.dpkg-old`), la même ligne vaut `security_driver = "none"`.
+- **md5** : fichier actuel `80f3113c…`, ancien `40a9f93b…` ; dpkg attend `24896848…` pour le fichier du paquet. Le fichier actuel est donc celui du paquet 12.6.0, avec le réglage local remis en ligne 529, mal recopié.
+- **Diff ancien → actuel** :
+  - cette ligne 529 ;
+  - des commentaires du paquet (fautes corrigées, `backup_port_*` et `qemu_vnc` ajoutés, deux exemples retirés).
+  - Les seuls réglages actifs sont `security_driver` et `swtpm_user`/`swtpm_group`, identiques dans les deux fichiers.
+- **Qui a écrit le guillemet manquant** : non établi. C'est arrivé 11 s après le `conffile install`.
+- **Correction proposée** : remettre le guillemet en ligne 529, en gardant une copie du fichier, puis redémarrer libvirtd. `security_driver = "none"` (aucun confinement AppArmor des VM) était le réglage d'avant ; il n'est pas changé.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
