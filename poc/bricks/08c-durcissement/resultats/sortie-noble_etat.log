@@ -1,0 +1,7 @@
+# sortie-builds.sh noble_etat, 2026-12-18T15:06:06Z
+agents Cilium : quay.io/cilium/cilium:v1.20.4@sha256:fa56fecd779584642c7ec2da6872c03c45c1f1043da66665a73ed8c425584d54
+OK   filtre d'identité de Cilium (clé labels de cilium-config) : absent
+OK   NotIn de builds-sans-internet : ["prefetch-gomod","prefetch-deb","prefetch-rpm","prefetch-racine-rpm"]
+OK   prefetch-deb-noble-sortie : absente
+OK   ca-snapshot-ubuntu : absent
+OK   pods sortie-noble-* en place : 0

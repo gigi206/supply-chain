@@ -549,6 +549,29 @@ Le propriétaire a demandé de regarder pourquoi et comment rétablir. J'ai lanc
 - Les deux fichiers du scratchpad (script et sortie de la lecture sous sudo) sont effacés, comme annoncé.
 - **Suite** : relancer `noble_etat` est une reprise, à demander.
 
+### Pose de la sortie 443 : passage 2 (2026-12-18T15:06:06Z à 15:08:07Z)
+
+Relance accordée (« Relance (Reco.) »), sur `159aba80`.
+
+- **PS-0 tenue** (`noble_etat`, 15:06:06Z) : Cilium v1.20.4, sans clé `labels` (filtre d'identité) ; `NotIn` à quatre labels ; politique noble, ConfigMap et pods témoins absents.
+- **PS-1 à PS-5 tenues** (`noble_appliquer`, 15:06:12Z, 0 KO) :
+  - ConfigMap `ca-snapshot-ubuntu` posé, avec un sha256 relu de `b918b8b1…` ;
+  - `prefetch-deb-noble-sortie` posée, `Valid` à `True`, `NotIn` inchangé ;
+  - invariants rpm, M1b et noble tenus dans le cluster.
+  - Le cluster porte 11 politiques dans `builds`, deux de plus que le dépôt de la 08c : `builder-sans-sortie` et `construction-deb-sans-sortie`. Elles ne changent aucun invariant.
+- **`noble_temoins`** (15:06:18Z à 15:08:07Z, 7 OK sur 7, journal [`08c/resultats/sortie-noble_temoins.log`](../../08c-durcissement/resultats/sortie-noble_temoins.log)) :
+  - **PS-6 tenue** : le pod de noble a le 443 joint (HTTP 200, TLS vérifié par le lot) et le 80 joint (HTTP 301). C'est la première preuve dans le cluster que le sélecteur `pipelineTask` retient le pod.
+  - **PS-9 tenue** : lot monté à `b918b8b1…` dans les trois pods.
+  - **PS-8 tenue** : sans étiquette, le DNS résout, puis le 443 et le 80 sont refusés à la connexion (`OSError`).
+  - **PS-7 à moitié** :
+    - le 80 est joint (HTTP 301) ;
+    - **le refus en 443 ne prouve rien** : la résolution DNS de ce pod a échoué (`gaierror`) au premier essai, et le 443 est tombé sur le même `gaierror`. Le 80, essayé ensuite, a résolu ;
+    - le contrôle acceptait tout « refusé », quelle qu'en soit la cause. C'est un défaut du script, que les 7 OK masquaient.
+  - Les trois pods sont supprimés ; le dernier était encore en suppression à la fin et a disparu à 15:08:49Z.
+- **Correction du script** (non relue) : `etape_noble_temoins` exige maintenant un DNS résolu pour le pod `prefetch-deb` seul et pour le pod sans étiquette, et un refus en 443 qui ne vienne pas de `gaierror`.
+- **Effets laissés** : le ConfigMap et la politique noble restent en service, comme prévu.
+- **Reste à tenir** : le refus en 443 du pod `prefetch-deb` seul. Relancer `noble_temoins` est une reprise, à demander.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**

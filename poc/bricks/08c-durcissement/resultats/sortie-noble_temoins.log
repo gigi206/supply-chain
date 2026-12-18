@@ -1,0 +1,23 @@
+# sortie-builds.sh noble_temoins, 2026-12-18T15:06:18Z
+### sortie-noble-noble (tekton.dev/task : prefetch-deb ; tekton.dev/pipelineTask : prefetch-noble)
+     lot monté : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+     DNS snapshot.ubuntu.com : résolu (185.125.189.69)
+     443 : joint (HTTP 200)
+     80 : joint (HTTP 301)
+### sortie-noble-deb (tekton.dev/task : prefetch-deb ; tekton.dev/pipelineTask : -)
+     lot monté : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+     DNS snapshot.ubuntu.com : échec (gaierror)
+     443 : refusé (gaierror)
+     80 : joint (HTTP 301)
+### sortie-noble-sans-label (tekton.dev/task : - ; tekton.dev/pipelineTask : -)
+     lot monté : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+     DNS snapshot.ubuntu.com : résolu (185.125.189.36)
+     443 : refusé (OSError)
+     80 : refusé (OSError)
+OK   noble : lot monté : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+OK   noble : 443 (HTTP 200 attendu) : joint (HTTP 200)
+OK   noble : 80 (HTTP 301 attendu) : joint (HTTP 301)
+OK   prefetch-deb seul : 443 : refusé
+OK   prefetch-deb seul : 80 (HTTP 301 attendu) : joint (HTTP 301)
+OK   sans label : 443 : refusé
+OK   sans label : 80 : refusé

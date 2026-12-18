@@ -476,8 +476,11 @@ etape_noble_temoins() {
   attendu "noble : lot monté" "$(sed -nE 's/^     lot monté : ([0-9a-f]{64})$/\1/p' "$T/noble-sortie-noble-noble.txt")" "$h"
   attendu "noble : 443 (HTTP 200 attendu)" "$(sed -nE 's/^     443 : (.*)$/\1/p' "$T/noble-sortie-noble-noble.txt")" "joint (HTTP 200)"
   attendu "noble : 80 (HTTP 301 attendu)" "$(sed -nE 's/^     80 : (.*)$/\1/p' "$T/noble-sortie-noble-noble.txt")" "joint (HTTP 301)"
+  attendu "prefetch-deb seul : DNS résolu (sinon le refus en 443 ne prouve rien)" "$(sed -nE 's/^     DNS snapshot.ubuntu.com : (résolu|échec).*/\1/p' "$T/noble-sortie-noble-deb.txt")" résolu
+  attendu "prefetch-deb seul : 443 refusé par la connexion, non par le DNS" "$(sed -nE 's/^     443 : (.*)$/\1/p' "$T/noble-sortie-noble-deb.txt" | grep -vc gaierror || true)" 1
   attendu "prefetch-deb seul : 443" "$(r deb 443)" refusé
   attendu "prefetch-deb seul : 80 (HTTP 301 attendu)" "$(sed -nE 's/^     80 : (.*)$/\1/p' "$T/noble-sortie-noble-deb.txt")" "joint (HTTP 301)"
+  attendu "sans label : DNS résolu (sinon les refus ne prouvent rien)" "$(sed -nE 's/^     DNS snapshot.ubuntu.com : (résolu|échec).*/\1/p' "$T/noble-sortie-noble-sans-label.txt")" résolu
   attendu "sans label : 443" "$(r sans-label 443)" refusé
   attendu "sans label : 80" "$(r sans-label 80)" refusé
 }
