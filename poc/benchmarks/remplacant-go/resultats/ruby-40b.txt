@@ -1,0 +1,23 @@
+# Rejeu de diff_fermetures, famille ruby seule, binaire du rejeu 39 (471f7835, construit depuis cadf84f8), le 2026-12-18 de 10:59:26Z à 10:59:29Z
+== ruby/arturo : oracle code 0 en 0.1 s (77 fichiers, 14267392 octets, 78 composants, 0 refusés) ; go code 2 en 0.1 s (0 files, 0 bytes, 78 components, 149 edges, 77 refused)
+  ÉCART code de sortie
+  ÉCART deps/ : 77 oracle, 0 go ; en moins ['deps/gem/actioncable-7.2.3.1.gem', 'deps/gem/actionmailbox-7.2.3.1.gem', 'deps/gem/actionmailer-7.2.3.1.gem'] ; en plus [] ; différents []
+  ÉCART closure.json face à fermeture.json traduit
+  ÉCART bom.json (hors ajouts)
+== ruby/gemspec : oracle code 2 en 1.0 s (1 fichiers, 501760 octets, 55 composants, 54 refusés) ; go code 2 en 0.9 s (1 files, 501760 bytes, 55 components, 129 edges, 54 refused)
+  deps/ égaux : 1 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 37}
+== ruby/kamal : oracle code 2 en 0.1 s (0 fichiers, 0 octets, 73 composants, 72 refusés) ; go code 2 en 0.0 s (0 files, 0 bytes, 73 components, 134 edges, 72 refused)
+  deps/ égaux : 0 fichiers
+  closure.json égal octet pour octet à fermeture.json traduit
+  bom.json égal hors ajouts ; ajouts : {'dependencies': 36}
+== ruby/propshaft : oracle code 0 en 0.1 s (86 fichiers, 31547392 octets, 87 composants, 0 refusés) ; go code 2 en 0.1 s (0 files, 0 bytes, 87 components, 184 edges, 86 refused)
+  ÉCART code de sortie
+  ÉCART deps/ : 86 oracle, 0 go ; en moins ['deps/gem/action_text-trix-2.1.19.gem', 'deps/gem/actioncable-8.1.3.gem', 'deps/gem/actionmailbox-8.1.3.gem'] ; en plus [] ; différents []
+  ÉCART closure.json face à fermeture.json traduit
+  ÉCART bom.json (hors ajouts)
+bilan : 2 cas égaux sur 4 ; écarts : ['ruby/arturo', 'ruby/propshaft']
+# motifs de refus (closure.json des 4 cas)
+    163 "reason": "gem: /usr/bin/gem: only rubygems 3.6 is admitted (measured: 3.6.7): 4.0.18"
+    126 "reason": "no digest in the lockfile"

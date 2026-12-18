@@ -333,3 +333,52 @@ Avant le lancement : `df` relevé (134 Go libres sur `/home`) ; vérifier qu'auc
 
 **R40-1 corrigée** : le binaire attendu du rejeu est `c64ec116…` (code de ce commit). `maven_closure.sh` n'est pas rejoué seul
 pour la porte du chemin : son cas ne tombe dans aucun MC, et le rejeu le jouera entier avec ce binaire.
+
+## Rejeu 40 (2026-12-18, de 09:56:09Z à 10:57:51Z)
+
+Journal : [resultats/rejeu-final-40.log](resultats/rejeu-final-40.log) (`$HOME` remplacé par `~`), commit `24ae02db`, code 0.
+Diff entier avec le 39 lu (304 lignes de `diff`).
+
+| Code | Mesure | Verdict |
+|---|---|---|
+| R40-1 | code 0 ; « tests go : paquets ok 19 » ; binaire `c64ec116…` | **tenue** (prédiction corrigée) |
+| R40-2 | « bilan : 41 cas égaux sur 43 ; écarts : ['ruby/arturo', 'ruby/propshaft'] » ; `maven_e2e` égal (1008 fichiers des deux côtés, 0 refus, `closure.json` égal octet pour octet, `bom.json` égal hors ajouts) | **démentie** par l'hôte (voir plus bas), tenue pour Maven |
+| R40-3 | lignes Maven identiques au 39, plus une ligne nouvelle avant elles : « maven: ., mvn with maven-dependency-plugin 3.11.0, 1008 files for mvn » (journal de closure, `maven.go:664`, comme la ligne « yarn 1: … » au-dessus) | **tenue**, avec une ligne en plus non prédite |
+| R40-4 | lignes de `konflux_maven` absentes du diff : identiques | **tenue** |
+| R40-5 | section `maven-closure` égale ligne pour ligne à [resultats/maven-closure-2.txt](resultats/maven-closure-2.txt) (sans même normaliser les chemins) | **tenue** |
+| R40-6 | voir plus bas : tous les cas bundler et PW2 changent, par l'hôte ; le reste dans les aléas connus | **démentie en partie** |
+| R40-7 | 61 min 42 s, sous la borne basse (68 min) | **démentie** ; la part des cas bundler arrêtés à la porte n'est pas chiffrée (N) |
+
+### Cause des écarts hors Maven : mise à jour apt de l'hôte
+
+- `/var/log/dpkg.log` (heure locale) : le 2026-12-15 à 15:47:42 `python3-pip-whl` et à 15:50:25 `python3-pip` passent de
+  25.1.1+dfsg-1ubuntu2 à 26.1.2+dfsg-1, et à 15:50:28 `ruby-rubygems` passe de 3.6.7-2ubuntu2 à 4.0.18-1. Mesuré :
+  `/usr/bin/gem --version` rend 4.0.18 ; `/usr/bin/python3.14 -m pip --version` rend 26.1.2.
+- **Bundler** : la porte de closure n'admet que rubygems 3.6 (mesurée 3.6.7 au chapitre bundler). Tous les cas bundler refusent
+  donc à la porte, avec « gem: /usr/bin/gem: only rubygems 3.6 is admitted (measured: 3.6.7): 4.0.18 » :
+  `diff_fermetures` (`ruby/arturo`, `ruby/propshaft`), `pieces_e` (bundler et son témoin), Konflux mandataire (bundler-base,
+  bundler-mesure, 332 refus de ce motif), X5 (altere, redirige, redirige-absolue, sans-repli) et MT (base, juste, sans, faux,
+  403, 403q). `ruby/gemspec` et `ruby/kamal` restent égaux (refus communs sans téléchargement).
+- **Contre-épreuve** : la famille ruby de `diff_fermetures`, rejouée seule avec le binaire du rejeu 39 (`471f7835`, reconstruit
+  depuis `cadf84f8` : même somme), donne le même bilan, 2 sur 4, et le même motif (163 refus)
+  ([resultats/ruby-40b.txt](resultats/ruby-40b.txt)). L'écart ne vient pas du code Maven.
+- **PW2** : ce témoin donnait à closure le `python3` du système, dont le pip 25.1.1 était refusé (« only pip 26 is admitted »).
+  Ce pip est maintenant 26.1.2 : il est admis, et PW2 passe (code 0, 1 roue). Le témoin a perdu sa cible ; `pip.go` n'a pas
+  changé depuis `cadf84f8` (`git diff --stat`), il n'est donc pas rejoué seul.
+- **Aléas connus** (dans R40-6) : port 443 (34 contre 32, 51 contre 52), ordre de `doublon-url`, MT-403 client, MT-403 pnpm,
+  MT-faux et MT-sans pnpm, `pnpm-altere`, PW4b, PW10 (327 roues et 3 refus, déjà vus aux rejeux précédents), `vcs_url` des
+  sources générées, commit des sources de `sample-app` (change à chaque rejeu), durées de yarn et pnpm.
+- **Nouveau, sans effet** : mise 2026.12.10 au lieu de 2026.12.6 dans les messages des cales (CT1, PW0, MC8).
+
+### Contrôles après le rejeu
+
+- `nous` de `java-e2e` : 1008 OK sur 1008 ; greffon : conforme à `banc/maven-greffon.sha256`.
+- Dossier du rejeu (60 Go) et banc de contre-épreuve effacés ; 132 Go libres sur `/home`.
+
+### Ce que le rejeu 40 établit
+
+- Le code Maven tient dans le rejeu entier : R40-1, R40-3, R40-4 et R40-5 tenues ; `maven_e2e` égal à l'oracle.
+- **Le chapitre bundler est cassé par l'hôte, pas par l'outil** : rubygems 4.0.18 est refusé par la porte (comportement voulu,
+  échec fermé). Rendre bundler à nouveau utilisable demande une décision du propriétaire (admettre rubygems 4.0 après mesure,
+  ou fournir un rubygems 3.6 épinglé). Rien n'est fait sans lui.
+- Le témoin PW2 doit retrouver une cible (un pip qui ne soit pas 26) : à décider avec le point précédent.
