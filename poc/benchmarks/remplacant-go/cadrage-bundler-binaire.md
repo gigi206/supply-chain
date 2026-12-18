@@ -959,3 +959,32 @@ Les cinq cas voient `racines livrées ["GlobalSign.pem"]` et, sauf gemrc, `ssl_c
   prédiction à part, à confiance basse.
 - **La phase 3** (vrai Nexus, BG-5 à BG-9) n'est pas rejouée : RG4-2 montre les mêmes chemins d'index, et les captures servent
   les témoins, mais le comportement face au vrai Nexus n'est pas remesuré.
+
+## Décision du propriétaire sur la porte (relevé `date -u` juste après la réponse : 2026-12-18T13:17:38Z)
+
+Question : porte de version de gem après RG4 et TM. **Réponse : « rubygems 4.0 seul (Reco.) »**. 3.6 devient refusée, comme
+« pip 26 seul » ; l'image de prefetch devra porter rubygems 4.0 (Q7).
+
+### Changements prévus (tests d'abord, puis code)
+
+- `gem.go` : `RubygemsMinor` passe à `"4.0"` ; refus « only rubygems 4.0 is admitted (measured: 4.0.18) » ; commentaire
+  d'en-tête aligné. Rien d'autre ne change dans l'outil.
+- `gem_test.go` : la fausse commande rend 4.0.18 ; `TestFindGem` refuse 3.6.7 (l'ancienne admise), 3.7.2 et 4.1.0 avec le
+  nouveau libellé, et admet 4.0.18.
+- `fermeture/README.md` : « only rubygems 4.0 is admitted ».
+
+### Prédictions
+
+- **RP-1, tests avant le code** : `go test ./internal/closure/` échoue sur `TestFindGem` seul (4.0.18 refusée par la porte
+  3.6 ; 3.6.7 admise là où le test attend un refus). Les autres tests de gem (`gemRun`) **échouent aussi**, puisque leur
+  fausse commande rend 4.0.18 et que `gemDownloads` passe par `FindGem`. Haute confiance.
+- **RP-2, après le code** : `go vet` passe, les 19 paquets de tests sont verts.
+- **RP-3, `diff_fermetures` famille ruby seule**, nouveau binaire, réseau ouvert : « bilan : 4 cas égaux sur 4 », comme au
+  rejeu 39 (lignes ruby du 39 : arturo et propshaft égaux, gemspec et kamal refus communs). Confiance moyenne.
+- **RP-4, `gem_facade_essai.sh`** (façade sous mandataire, hors réseau), nouveau binaire : mêmes lignes que
+  `resultats/gem-facade-1.txt` (FE-base à FE-sans), aux durées près. Confiance moyenne.
+- **RP-5, rejeu 41** (complet, nouveau binaire) : toutes les lignes bundler reviennent à celles du rejeu 39 (`pieces_e` :
+  « propshaft installé » et témoin refusé, à confiance **basse** : Bundler 2.5.22 sous rubygems 4.0 ; Konflux mandataire,
+  X5, MT bundler, `ruby/*`) ; « bilan : 43 cas égaux sur 43 » ; les lignes Maven égales au rejeu 40 ; **PW2 reste sans cible**
+  (code 0, 1 roue : aucun python de l'hôte ne porte un pip autre que 26, relevé ce jour ; les pythons de Nix n'ont pas de
+  pip) ; le reste égal au rejeu 40 à ses aléas connus près.
