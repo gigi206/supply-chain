@@ -1030,3 +1030,10 @@ chapitre bundler toutes ses lignes du 39, et le chapitre Maven garde ses lignes 
 sans cible ; la porte refuse désormais rubygems 3.6 (aucun hôte en 3.6 n'est mesuré, aucun n'existe ici) ; la porte 4.0
 n'est mesurée que sur 4.0.18, sur un seul hôte ; **la phase 3 (vrai Nexus, BG-5 à BG-9) n'est pas rejouée sous
 rubygems 4.0** (troisième point de « Ce que RG4 et TM ne couvrent pas », resté ouvert : le rejeu couvre les deux premiers).
+
+## Validation (2026-12-18)
+
+Réouverture validée par le propriétaire : « Je valide (Reco.) », relevé juste après la réponse : 2026-12-18T14:54:12Z, à la
+question qui citait le rejeu 41 (43 sur 43, bundler revenu au 39), la mesure sur 4.0.18 seule, le refus désormais de
+rubygems 3.6 et la phase 3 non rejouée sous 4.0 (l'option « Rejouer la phase 3 » était offerte). La phase 3 sous
+rubygems 4.0 reste un reste nommé de l'état en vigueur.

@@ -405,3 +405,10 @@ Diff entier avec le 39 lu (304 lignes de `diff`).
   témoins devraient exiger leur motif).
 - **Durées** : « 51 s contre 18 s » compare mvn à l'ancien client de closure (essai du 14/12) ; « 23,4 s contre 21,9 s » compare
   closure à l'oracle `fermer.py`, tous deux par le réseau (rejeu 40 ; l'oracle télécharge avec un cache vide, `diff_fermetures.py` l. 8). Corrigé dans l'état et l'ADR, qui les alignaient.
+
+## Validation (2026-12-18)
+
+Chapitre Maven validé par le propriétaire : « Je valide (Reco.) », relevé juste après la réponse : 2026-12-18T14:54:12Z, à la
+question qui citait les rejeux 40 et 41 (`maven_e2e` égal à l'oracle, 1008 fichiers) et les prix (greffon de 219 fichiers en
+confiance au premier usage, `SSL_CERT_FILE` non lu, redirections de Java non contrôlées, 51 s contre 18 s). Prix et choix de
+session : section Maven de [etat-en-vigueur.md](etat-en-vigueur.md).

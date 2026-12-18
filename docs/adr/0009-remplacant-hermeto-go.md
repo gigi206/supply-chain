@@ -710,7 +710,7 @@ désigné par `CLOSURE_COREPACK`) et yarn 1.22.22 (Q7, ouverte). Correction join
 ses gems. Chapitre validé par le propriétaire (« Je valide (Reco.) », relevé juste après la réponse :
 2026-12-14T12:43:12Z), prix, recul possible et choix de session compris. Statut inchangé : **Proposé**.
 
-## Additif du 2026-12-18 : chapitre Maven par le vrai mvn (à valider)
+## Additif du 2026-12-18 : chapitre Maven par le vrai mvn (validé)
 
 *Chapitre Maven (cadrage `poc/benchmarks/remplacant-go/cadrage-maven-binaire.md`, verdicts `verdicts-maven-binaire.md`,
 rejeu 40 sur `24ae02db`)*. Hermeto ne lance pas mvn pour `x-maven` : il télécharge lui-même les fichiers du verrou
@@ -733,9 +733,9 @@ seul », additif suivant) : « 43 cas égaux sur 43 », lignes Maven égales au 
 l'image de prefetch (Q7), greffon en confiance au premier usage ; fichiers servis par le greffon sous l'adresse du verrou ;
 `SSL_CERT_FILE` non lu ; **recul possible, non mesuré**, sur les redirections suivies par Java ; durée : 51 s par mvn contre
 18 s par l'ancien client de closure à l'essai du 14/12 (au rejeu 40, closure prend 23,4 s et l'oracle `fermer.py` 21,9 s, tous deux par le réseau). Deux défauts trouvés et corrigés avant le rejeu : `user.home`
-(Java lisait `~/.m2/extensions.xml` de l'utilisateur) et chemin de sortie à blanc ou à virgule. Statut inchangé : **Proposé**.
+(Java lisait `~/.m2/extensions.xml` de l'utilisateur) et chemin de sortie à blanc ou à virgule. Chapitre validé par le propriétaire (« Je valide (Reco.) », relevé juste après la réponse : 2026-12-18T14:54:12Z), prix et choix de session compris. Statut inchangé : **Proposé**.
 
-## Additif du 2026-12-18 : bundler rouvert, rubygems 4.0 (à valider)
+## Additif du 2026-12-18 : bundler rouvert, rubygems 4.0 (validé)
 
 *Réouverture du chapitre bundler (cadrage `poc/benchmarks/remplacant-go/cadrage-bundler-binaire.md`, sections du 18/12,
 rejeu 41 sur `52e6134a`)*. Le 15/12, la mise à niveau de l'hôte en Ubuntu 26.10 a remplacé `ruby-rubygems` 3.6.7 par
@@ -751,4 +751,4 @@ est inchangé. Rejeu 41 : « 43 cas égaux sur 43 », toutes les lignes bundler 
 par Bundler 2.5.22 sous rubygems 4.0.18), Maven égal au rejeu 40 ; durée 84 min 43 s, au-dessus de la fourchette prédite
 (60 à 80 min), cause non mesurée. **Prix** : un hôte ou une image en rubygems 3.6 est désormais refusé ; l'image de
 prefetch (Q7) doit porter rubygems 4.0 ; la porte n'est mesurée que sur 4.0.18 ; la phase 3 (vrai Nexus) n'est pas rejouée
-sous rubygems 4.0. Statut inchangé : **Proposé**.
+sous rubygems 4.0. Réouverture validée par le propriétaire (« Je valide (Reco.) », relevé juste après la réponse : 2026-12-18T14:54:12Z). Statut inchangé : **Proposé**.

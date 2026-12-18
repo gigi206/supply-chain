@@ -479,13 +479,13 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   sur le banc seul (le Nexus 3.94.0 de la phase 3 était anonyme) ; versions préliminaires (`prerelease_specs`, absent des
   captures) ; versions de rubygems autres que 4.0.18 (3.6 n'est plus mesurable sur cet hôte) ; phase 3 (vrai Nexus,
   BG-5 à BG-9) mesurée sous rubygems 3.6.7 seulement, pas rejouée sous 4.0.
-- **Choix de session, validés avec le chapitre** : rubygems 3.6 seul (remplacé par 4.0 seul, à valider) ; `/etc/gemrc` refusé ; `CLOSURE_GEM` et
+- **Choix de session, validés avec le chapitre** : rubygems 3.6 seul (remplacé par 4.0 seul, validé le 18/12) ; `/etc/gemrc` refusé ; `CLOSURE_GEM` et
   `CLOSURE_RUBY`, sinon le `PATH` ; invocations en série ; adresse `downloads/` gardée dans `closure.json` ; porteurs pip des
   témoins du client (`pip-porteur` pour X5, `pip-porteur-15` pour MT-403).
 - **Constat du 2026-12-18 (rejeu 40)** : l'hôte porte `ruby-rubygems` 4.0.18 depuis la mise à niveau de la distribution du 15/12 (15:50:28,
   heure du journal dpkg). La porte « rubygems 3.6 seul » le refuse : tous les cas bundler des bancs échouent fermés (même
   refus avec le binaire du rejeu 39). Détail : `verdicts-maven-binaire.md`, rejeu 40.
-- **Réouverture du 2026-12-18 (à valider)** : « Mesurer rubygems 4.0 » (relevé 13:07:53Z), puis « rubygems 4.0 seul
+- **Réouverture du 2026-12-18 (validée : « Je valide (Reco.) », relevé juste après la réponse : 2026-12-18T14:54:12Z)** : « Mesurer rubygems 4.0 » (relevé 13:07:53Z), puis « rubygems 4.0 seul
   (Reco.) » (13:17:38Z). Détail : [cadrage-bundler-binaire.md](cadrage-bundler-binaire.md), sections du 18/12 ; tests
   `7c1af0b5`, code `3def1281`, rejeu 41 (`52e6134a`, code 0) :
   - RG4 : bancs gem (`bundler_binaire`, `gem_temoins` g4 à g7) égaux sur 4.0.18 à leurs lignes de 3.6.7, durées mises à
@@ -559,7 +559,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   seul lancement ; `COREPACK_HOME` de l'appelant ou son défaut ; `PATH` sans git ; complément relu de l'URL camelcase donné
   aux deux côtés de `diff_fermetures` (`banc/yarn1-complement.json`) ; mesure de MT-403 bundler corrigée (`4016b231`).
 
-## Maven par le vrai mvn (2026-12-14, à valider)
+## Maven par le vrai mvn (2026-12-14, validé : « Je valide (Reco.) », relevé juste après la réponse : 2026-12-18T14:54:12Z)
 
 - **Décisions** :
   - « Maven à sec (Reco.) » (chapitre ouvert, 2026-12-14T15:40:06Z) ;
@@ -622,7 +622,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - Java 27 seul mesuré, sans porte ;
   - ni mandataire ni identifiants, comme Hermeto ;
   - roues `uv.lock` et `poetry.lock` par pip (lu, non mesuré, section pip).
-- **Choix de session, à valider avec le chapitre** :
+- **Choix de session, validés avec le chapitre** :
   - SHA-256 seul, Maven 3.10 seul, un seul dépôt par paquet ;
   - `.mvn` vide dans le projet et dans la sonde ;
   - `--cache` non lu, filtre de préfixes coupé ;
