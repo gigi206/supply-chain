@@ -6,7 +6,7 @@
 # taille, redirection ou code de sortie de curl) : aucune requête de plus. Retouché après relecture sur cd2f4976.
 # Sommes attendues lues dans les fichiers (journal local de BE1, listes de L1), jamais recopiées. Corps gardés dans un sous-dossier
 # neuf de ~/.cache/supply-chain-poc/16/u24-t (données de tiers, hors de git) ; seuls codes, tailles et sommes vont au journal.
-# Ni kubectl, ni ssh, ni VM, ni Zot, ni sudo, ni signature. Les étapes sec et banc s'ajouteront après l'accord de l'envoi 1.
+# Ni kubectl, ni ssh, ni VM, ni Zot, ni sudo, ni signature. L'étape banc s'ajoutera après l'accord de l'envoi 1.
 # Usage (racine du dépôt) : ACCORD="Sonder HTTP (Reco.)" bash poc/bricks/16-matrice-complete/u24-t.sh sonde
 # Étape ca (voie « 443 avec certificats ») : prédictions CA-1 à CA-10 (u24-t-predictions.md, 6928702c retouché en d1e27feb).
 # Accord : « Télécharger le .deb (Reco.) », question 2026-12-18T10:39:36Z, réponse 2026-12-18T13:07:52Z ; reprises NON comprises.
@@ -28,6 +28,11 @@
 # snapshot.ubuntu.com, arrêt au premier écart. Relu sur f70da7d7 ; retouché ensuite (Acquire::Retries=0 ajouté après l'accord,
 # contrôle des hôtes renommé « URL demandée », une seule ligne Get/Ign/Err par cas), retouches non relues. Messages d'apt gardés dans le cache ; au journal, codes, sommes et comptes.
 # Usage : ACCORD="Lancer la sonde (Reco.)" bash poc/bricks/16-matrice-complete/u24-t.sh sonde443
+# Étape sec (hôte seul, hors réseau ; accord du 18/11 pour les lancements locaux ; additif 40789d8d) : T-0a (recette de BE1b sur
+# le miroir de BE1, contrôle de l'hôte), T-0b (même recette sur un arbre de la forme de la copie : Packages.xz seul), T-1 (signatures
+# des sources, Zot jetable local sous TZ=Europe/Paris), T-2 (diff normalisé, blocs nommés), T-3 (segment de mm, faux mmdebstrap),
+# T-4 (paramètres lus), T-5 (nettoyage), T-6 (chaînes). Ni kubectl, ni vrai Zot, ni VM, ni sudo, ni réseau, ni signature.
+# Usage : mise exec -- bash poc/bricks/16-matrice-complete/u24-t.sh sec
 set -uo pipefail
 export LC_ALL=C
 umask 022
@@ -372,10 +377,373 @@ sonde443() {
   [ "$KO" = 0 ]
 }
 
+# ---------------------------------------------------------------- sec (hôte seul, hors réseau ; T-0 à T-6)
+# Prédictions : u24-t-predictions.md, T-0 à T-6, et l'additif du 18/12 (40789d8d : T-0a contrôle, T-0b forme neuve, T-2 repris).
+# Recette de T-0 et arrays SNAP, SDE, SOURCES, CROCHETS lus dans u24-be1b.sh (jamais recopiés). Écrit sous 16/u24-t/sec ; racines,
+# tars et Zot jetable effacés à la fin ; marqueur 16/u24-t/sec-ok (sha256 des trois copies) si aucun écart.
+SW=$W/sec
+RACINES=()
+RAC=
+ZJPID=
+arret() { echo "ARRÊT $*"; KO=$((KO + 1)); }
+ns() { unshare --map-auto --map-root-user "$@"; }
+s_racine() { # nom : racine neuve extraite de la couche de l'image (RAC)
+  RAC=$(mktemp -d -p "$SW" "racine-$1.XXXXXX"); RACINES+=("$RAC")
+  ns tar -xf "$COUCHE" -C "$RAC" --exclude='./dev/*' --exclude='dev/*' || { arret "extraction de la racine ($1)"; return 1; }
+  chmod 755 "$RAC"
+}
+s_dans() { # sortie délai miroir paquets(ou -) commande… : comme dans_racine de u24-be1b.sh (sans réseau, miroir en lecture seule)
+  local out=$1 delai=$2 m=$3 p=$4; shift 4
+  # shellcheck disable=SC2016
+  unshare --map-auto --map-root-user -n -m -p --fork bash -c 'set -e; r=$1; m=$2; p=$3; d=$4; shift 4
+    mkdir -p "$r/dev" "$r/proc" "$r/miroir" "$r/tmp"
+    mount --rbind /dev "$r/dev"; mount -t proc proc "$r/proc"
+    mount --bind "$m" "$r/miroir"; mount -o remount,bind,ro "$r/miroir"
+    if [ "$p" != - ]; then mkdir -p "$r/paquets"; mount --bind "$p" "$r/paquets"; mount -o remount,bind,ro "$r/paquets"; fi
+    echo "interfaces de l espace : $(awk -F: "NR > 2 {gsub(/ /, \"\", \$1); print \$1}" /proc/net/dev | paste -sd" ")"
+    set +e
+    timeout "$d" chroot "$r" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C HOME=/root TMPDIR=/tmp "$@" < /dev/null
+    rc=$?
+    echo "code de la commande : $rc"
+    exit $rc' _ "$RAC" "$m" "$p" "$delai" "$@" > "$out" 2>&1
+}
+s_effacer() { # racines de l'étape
+  local r
+  for r in "${RACINES[@]}"; do
+    [ -e "$r" ] || continue
+    case $r in "$HOME"/.cache/supply-chain-poc/16/u24-t/sec/racine-*) ns find "$r" -delete || echo "  find : code $?" ;; esac
+  done
+}
+zj_arreter() {
+  [ -z "$ZJPID" ] || { kill "$ZJPID" 2> /dev/null || true; wait "$ZJPID" 2> /dev/null || true; ZJPID=; }
+  [ ! -e "$SW/zot" ] || find ~/.cache/supply-chain-poc/16/u24-t/sec/zot -delete
+}
+s_nettoyer() { zj_arreter; s_effacer; }
+code_de() { grep -m1 '^code de la commande' "$1" | sed 's/.*: //'; }
+
+t0_bati() { # nom miroir : amorce de L1 installée hors ligne, puis la recette de a1 de BE1b (lignes 104-105 de u24-be1b.sh)
+  local nom=$1 m=$2 f fichiers=()
+  echo "## T-0 bâti $nom"
+  s_racine "$nom" || return 1
+  while read -r _ _ _ _ _ f; do fichiers+=("/paquets/${f##*/}"); done < "$LAM"
+  s_dans "$SW/amorce-$nom.out" 180 "$m" "$L1W/paquets" apt-get install -y --no-install-recommends "${fichiers[@]}"
+  attendu "T-0 $nom : code de l'installation de l'amorce" "$(code_de "$SW/amorce-$nom.out")" 0
+  s_dans "$SW/version-$nom.out" 60 "$m" - mmdebstrap --version
+  attendu "T-0 $nom : mmdebstrap de l'amorce" "$(grep -m1 '^mmdebstrap ' "$SW/version-$nom.out")" "mmdebstrap 1.4.3"
+  s_dans "$SW/mm-$nom.out" 1800 "$m" - env SOURCE_DATE_EPOCH="$SDE" mmdebstrap --mode=root --variant=buildd --format=tar \
+    --skip=output/dev "${CROCHETS[@]}" noble "/tmp/$nom.tar" "${SOURCES[@]}"
+  attendu "T-0 $nom : interfaces de l'espace" "$(grep -m1 '^interfaces de l espace' "$SW/mm-$nom.out" | sed 's/.*: //')" lo
+  attendu "T-0 $nom : lignes Get, Hit, Ign ou Err en http(s)" "$(grep -cE '^(Get|Hit|Ign|Err):[0-9]+ https?://' "$SW/mm-$nom.out" || true)" 0
+  attendu "T-0 $nom : code de mmdebstrap" "$(code_de "$SW/mm-$nom.out")" 0
+  attendu "T-0 $nom : ligne « skipping output/dev as requested »" "$(grep -c 'skipping output/dev as requested' "$SW/mm-$nom.out" || true)" 1
+  grep -E '^(W:|E:)' "$SW/mm-$nom.out" | sort | uniq -c | head -n 20 | sed 's/^/  | /'
+  if ns test -s "$RAC/tmp/$nom.tar"; then
+    ns mv "$RAC/tmp/$nom.tar" "$SW/$nom.tar"
+    echo "  $nom.tar : $(stat -c %s "$SW/$nom.tar") octets"
+    attendu "T-0 $nom : sha256 du chroot égal à a1 de BE1b" "$(h256 "$SW/$nom.tar")" "$A1"
+  else
+    arret "tar absent : $nom"; tail -n 30 "$SW/mm-$nom.out" | sed 's/^/  | /'
+  fi
+  s_effacer
+}
+t0_arbre() { # arbre neuf de la forme qu'écrit la copie de prefetch-deb (Packages.xz seul), depuis le miroir de BE1
+  local a=$SW/arbre s c l h f ok=0
+  echo "## T-0b arbre neuf (2 InRelease, 4 Packages.xz et leurs copies by-hash, .deb du chroot)"
+  for s in noble noble-security; do
+    mkdir -p "$a/dists/$s"
+    cp "$B1/miroir/dists/$s/InRelease" "$a/dists/$s/InRelease"
+    for c in main universe; do
+      l=$(awk -v f="$c/binary-amd64/Packages.xz" '/^SHA256:/ {s = 1; next} /^[^ ]/ {s = 0} s && $3 == f {print $1, $2}' "$a/dists/$s/InRelease")
+      mkdir -p "$a/dists/$s/$c/binary-amd64/by-hash/SHA256"
+      cp "$B1/miroir/dists/$s/$c/binary-amd64/Packages.xz" "$a/dists/$s/$c/binary-amd64/Packages.xz"
+      cp "$a/dists/$s/$c/binary-amd64/Packages.xz" "$a/dists/$s/$c/binary-amd64/by-hash/SHA256/${l% *}"
+      attendu "T-0b $s/$c : Packages.xz (sha256 et taille de l'InRelease)" "$(h256 "$a/dists/$s/$c/binary-amd64/Packages.xz") $(stat -c %s "$a/dists/$s/$c/binary-amd64/Packages.xz")" "$l"
+    done
+  done
+  while read -r _ _ _ h _ f; do
+    mkdir -p "$a/${f%/*}"; cp "$B1/miroir/$f" "$a/$f"
+    [ "$(h256 "$a/$f")" = "$h" ] && ok=$((ok + 1))
+  done < "$LCH"
+  attendu "T-0b .deb du chroot copiés et revérifiés" "$ok" "$(wc -l < "$LCH")"
+  attendu "T-0b fichiers de l'arbre (2 InRelease, 8 index, .deb)" "$(find "$a" -type f | wc -l)" "$((10 + $(wc -l < "$LCH")))"
+  attendu "T-0b index non compressés ou Translation" "$(find "$a" -type f \( -name Packages -o -name 'Packages.gz' -o -name 'Translation*' \) | wc -l)" 0
+}
+
+zj_digest() { # fichier dépôt : poussée dans le Zot jetable, digest relu
+  DOCKER_CONFIG=$SW/vide tkn bundle push "$ZJ/$2:temoin" -f "$1" > "$SW/tkn.out" 2>&1 || { sed 's/^/  | /' "$SW/tkn.out"; echo "échec"; return; }
+  DOCKER_CONFIG=$SW/vide crane digest --insecure "$ZJ/$2:temoin"
+}
+t1() {
+  echo "## T-1 sources ancrées hors d'elles-mêmes"
+  local a b c f
+  for f in "$SRC_PF" "$SRC_CB"; do
+    attendu "T-1 ${f##*/} : signature (clé des tâches)" "$(tkn task verify "$f" -K "$PUB" > "$SW/verif.out" 2>&1 && echo acceptée || echo refusée)" acceptée
+  done
+  attendu "T-1 preparer-builder (07d) : signature" "$(tkn task verify "$SRC_PR" -K "$PUB" > "$SW/verif.out" 2>&1 && echo acceptée || echo refusée)" acceptée
+  a=$(sed -nE 's/^OK   T2-18 prefetch-deb : égal au digest prédit \(journal de signer-taches\) : (sha256:[0-9a-f]{64})$/\1/p' "$R/resultats/d12-t2-bundles-pipeline.log")
+  b=$(sed -nE 's/^OK   T2-18 construire-builder : égal au digest prédit \(journal de signer-taches\) : (sha256:[0-9a-f]{64})$/\1/p' "$R/resultats/d12-t2-bundles-pipeline.log")
+  c=$(sed -nE 's/^OK   preparer-builder : deux poussées dans Zot, même digest : (sha256:[0-9a-f]{64})$/\1/p' poc/bricks/07d-deb-go126/resultats/builder-go-bundles.log)
+  attendu "T-1 digests de référence lus (une valeur chacun)" "${#a} ${#b} ${#c}" "71 71 71"
+  ! curl -q -s --max-time 2 "http://$ZJ/v2/" > /dev/null 2>&1 || { arret "port de $ZJ déjà pris"; return; }
+  mkdir -p "$SW/zot/data" "$SW/vide"
+  jq --arg d "$SW/zot/data" '.storage.rootDirectory = $d | .http.port = "5078" | .http.compat = ["docker2s2"]' poc/bricks/03-deps-closure/zot-config.json > "$SW/zot/config.json"
+  zot serve "$SW/zot/config.json" > "$SW/zot/zot.log" 2>&1 &
+  ZJPID=$!
+  for _ in $(seq 1 30); do curl -q -fsS "http://$ZJ/v2/" > /dev/null 2>&1 && break; sleep 1; done
+  echo "Zot jetable : $ZJ (TZ=$TZ, décalage de l'époque 0 : $(date -d @0 +%:z))"
+  attendu "T-1 prefetch-deb : digest dans le Zot jetable (16-d12)" "$(zj_digest "$SRC_PF" tekton/tasks/prefetch-deb)" "$a"
+  attendu "T-1 construire-builder : digest (16-d12)" "$(zj_digest "$SRC_CB" tekton/tasks/construire-builder)" "$b"
+  attendu "T-1 preparer-builder : digest (07d)" "$(zj_digest "$SRC_PR" tekton/tasks/preparer-builder)" "$c"
+  zj_arreter
+  echo "Zot jetable arrêté et effacé"
+}
+t2() { # source copie chemins-attendus : chemins JSON différents (annotation de signature retirée), blocs nommés du script
+  local n=${2##*/}; n=${n%.yaml}
+  echo "## T-2 $n"
+  python3 -I - "$1" "$2" > "$SW/t2-$n.out" <<'PY'
+import json, subprocess, sys, difflib
+def charge(f):
+    d = json.loads(subprocess.run(['yq', '-o=json', '.', f], capture_output=True, check=True, text=True).stdout)
+    d.get('metadata', {}).pop('annotations', None)
+    return d
+a, b = charge(sys.argv[1]), charge(sys.argv[2])
+def chemins(x, y, p=''):
+    if isinstance(x, dict) and isinstance(y, dict):
+        r = []
+        for k in sorted(set(x) | set(y)):
+            r += chemins(x.get(k), y.get(k), p + '.' + k) if k in x and k in y else [p + '.' + k]
+        return r
+    if isinstance(x, list) and isinstance(y, list) and len(x) == len(y) and p.endswith('.steps'):
+        r = []
+        for i in range(len(x)): r += chemins(x[i], y[i], p + '[%d]' % i)
+        return r
+    return [] if x == y else [p]
+print('chemins JSON différents :', ' '.join(chemins(a, b)) or 'aucun')
+sa = a['spec']['steps'][0]['script'].splitlines(); sb = b['spec']['steps'][0]['script'].splitlines()
+t = j = 0
+for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, sa, sb, autojunk=False).get_opcodes():
+    if op != 'equal': t += i2 - i1; j += j2 - j1
+print('script : %d lignes source, %d lignes copie ; %d ligne(s) source touchée(s), %d ligne(s) de copie' % (len(sa), len(sb), t, j))
+def bloc(l, debut, fin):
+    try: i = next(k for k, x in enumerate(l) if x.startswith(debut))
+    except StopIteration: return None
+    if fin is None: return l[i:]
+    k = next((k for k in range(i, len(l)) if l[k].startswith(fin)), None)
+    return None if k is None else l[i:k + 1]
+blocs = [('fonction mm', 'mm() {', 'mm racine minbase'), ('installation de l amorce', 'a=()', 'echo "apt-get install hors ligne'),
+         ('contrôle de Go', '# --- 07d, contrôle de l\'archive Go amont : début', '# --- 07d, contrôle de l\'archive Go amont : fin'),
+         ('ajout de Go', '# --- 07d, ajout de Go amont au chroot : début', '# --- 07d, ajout de Go amont au chroot : fin'),
+         ('témoins TCP', 'for c in 192.168.', '  echo "témoin TCP'), ('layout OCI', '# Layout OCI à la main', None)]
+if 'construire' in a['metadata']['name']:
+    for nom, d, f in blocs:
+        x, y = bloc(sa, d, f), bloc(sb, d, f)
+        print('bloc %s : %s' % (nom, 'absent' if x is None or y is None else ('égal (%d lignes)' % len(x) if x == y else 'DIFFÉRENT')))
+PY
+  sed 's/^/  /' "$SW/t2-$n.out"
+  attendu "T-2 $n : chemins JSON différents" "$(sed -n 's/^chemins JSON différents : //p' "$SW/t2-$n.out")" "$3"
+  if [ "$n" = construire-builder ]; then
+    attendu "T-2 $n : blocs nommés égaux à la source (mm, amorce, Go, témoins TCP, layout)" "$(grep -c '^bloc .* : égal' "$SW/t2-$n.out" || true)" 6
+  fi
+}
+t3() { # segment de la copie (de « export SOURCE_DATE_EPOCH » à « mm chroot buildd ») joué avec un faux mmdebstrap
+  echo "## T-3 segment de mm joué hors réseau (faux mmdebstrap, racine de la couche, unshare -n -m)"
+  local inclure x
+  inclure=$(sed -n 's/^INCLURE_ATTENDU="\(.*\)"$/\1/p' "$R/u24-l1.sh")
+  attendu "T-3 --include de L1 lu (une ligne)" "$(printf '%s\n' "$inclure" | grep -c '^sbuild=')" 1
+  yq '.spec.steps[0].script' "$COP_CB" | sed -n '/^export SOURCE_DATE_EPOCH=/,/^mm chroot buildd/p' > "$SW/segment.sh"
+  echo "segment : $(wc -l < "$SW/segment.sh") lignes, dernière : $(tail -n 1 "$SW/segment.sh")"
+  s_racine t3 || return
+  printf '%s\n' '#!/bin/sh' 'n=x; for a in "$@"; do case $a in /w/*.tar) n=${a#/w/}; n=${n%.tar} ;; esac; done' \
+    'printf "%s\0" "SDE=$SOURCE_DATE_EPOCH" "$@" > "/tmp/args-$n"' 'echo "W: faux mmdebstrap"; exit 0' > "$SW/faux-mmdebstrap"
+  ns mkdir -p "$RAC/usr/local/bin"
+  ns cp "$SW/faux-mmdebstrap" "$RAC/usr/local/bin/mmdebstrap"; ns chmod 0755 "$RAC/usr/local/bin/mmdebstrap"
+  ns cp "$SW/segment.sh" "$RAC/tmp/segment.sh"
+  # shellcheck disable=SC2016
+  unshare --map-auto --map-root-user -n -m -p --fork bash -c 'set -e; r=$1; shift
+    mkdir -p "$r/dev" "$r/proc"; mount --rbind /dev "$r/dev"; mount -t proc proc "$r/proc"
+    chroot "$r" /usr/bin/env -i PATH=/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C HOME=/root "$@" \
+      bash -c "set -euo pipefail; mkdir -p /w; e=/workspace/entrees; pic() { :; }; . /tmp/segment.sh"' _ "$RAC" \
+      SDE="$SDE" INCLURE="$inclure" INSTANTANE="$SNAP" > "$SW/segment.out" 2>&1 || { sed 's/^/  | /' "$SW/segment.out"; arret "segment en échec"; return; }
+  for x in racine chroot; do ns cat "$RAC/tmp/args-$x" > "$SW/args-copie-$x" || { arret "arguments absents : $x"; return; }; done
+  # arguments de BE1b (recette des lignes 104-105 de u24-be1b.sh, arrays lus dans le script)
+  printf '%s\0' "SDE=$SDE" --mode=root --variant=buildd --format=tar --skip=output/dev "${CROCHETS[@]}" noble /tmp/a1.tar "${SOURCES[@]}" > "$SW/args-be1b"
+  python3 -I - "$SW/args-be1b" "$SW/args-copie-chroot" "$SW/args-copie-racine" "$inclure" > "$SW/t3.out" <<'PY'
+import sys
+lis = lambda f: open(f, 'rb').read().decode().split('\0')[:-1]
+be, ch, ra, inc = lis(sys.argv[1]), lis(sys.argv[2]), lis(sys.argv[3]), sys.argv[4]
+def norme(l):
+    return [x.replace('file:///workspace/entrees', 'file:///miroir').replace("rmdir -p 'workspace/entrees'", "rmdir -p 'miroir'").replace('/w/chroot.tar', '/tmp/a1.tar') for x in l]
+sk = '--skip=output/dev'
+print('chroot : --skip=output/dev, une fois de chaque côté :', 'oui' if be.count(sk) == 1 and ch.count(sk) == 1 else 'non')
+a, b = [x for x in be if x != sk], [x for x in norme(ch) if x != sk]
+print('chroot : arguments de BE1b et de la copie (miroir et cible ramenés, --skip retiré) :', 'égaux' if a == b else 'différents')
+if a != b:
+    import difflib
+    for l in difflib.unified_diff(a, b, lineterm='', n=0): print('  |', l)
+print('chroot : position de --skip (BE1b, copie) :', be.index(sk) if sk in be else '-', ch.index(sk) if sk in ch else '-')
+print('racine : --variant=minbase :', ra.count('--variant=minbase'))
+print('racine : --include de L1 :', ra.count('--include=' + inc))
+print('racine : crochets --customize-hook :', sum(x.startswith('--customize-hook=') for x in ra))
+print('racine : SDE :', ra[0])
+PY
+  sed 's/^/  /' "$SW/t3.out"
+  attendu "T-3 chroot : --skip=output/dev une fois de chaque côté" "$(sed -n 's/^chroot : --skip=output\/dev, une fois de chaque côté : //p' "$SW/t3.out")" oui
+  attendu "T-3 chroot : arguments égaux à ceux de BE1b (miroir, cible et place de --skip près)" "$(sed -n 's/^chroot : arguments.* : //p' "$SW/t3.out")" égaux
+  attendu "T-3 racine : --variant=minbase, --include de L1, 7 crochets" "$(sed -n 's/^racine : \(--variant=minbase\|--include de L1\|crochets --customize-hook\) : //p' "$SW/t3.out" | paste -sd' ')" "1 1 7"
+  attendu "T-3 racine : SOURCE_DATE_EPOCH" "$(sed -n 's/^racine : SDE : //p' "$SW/t3.out")" "SDE=$SDE"
+  s_effacer
+}
+t4() { # paramètres lus dans les fichiers
+  echo "## T-4 paramètres lus dans les fichiers"
+  local go gom nar nam nb lot ir irs x
+  python3 -I - "$LRA" "$LCH" "$LAM" > "$SW/union.out" <<'PY'
+import sys
+u = {}
+for f in sys.argv[1:4]:
+    for l in open(f):
+        c = l.split()
+        if len(c) == 6: u.setdefault(c[5], (c[3], int(c[4])))
+am = {l.split()[5] for l in open(sys.argv[3]) if l.strip()}
+print('union : %d chemins, %d octets' % (len(u), sum(z for _, z in u.values())))
+print('hors de pool/main et pool/universe :', sum(not (p.startswith('pool/main/') or p.startswith('pool/universe/')) or not p.endswith('.deb') for p in u))
+print('amorce hors de l union :', len(am - set(u)))
+PY
+  sed 's/^/  /' "$SW/union.out"
+  attendu "T-4 union des trois listes" "$(sed -n 's/^union : //p' "$SW/union.out")" "205 chemins, 121106378 octets"
+  attendu "T-4 chemins hors de pool/main et pool/universe" "$(sed -n 's/^hors de pool.* : //p' "$SW/union.out")" 0
+  attendu "T-4 amorce incluse dans l'union" "$(sed -n 's/^amorce hors de l union : //p' "$SW/union.out")" 0
+  ir=$(sed -nE 's/^OK   E1 noble : InRelease du miroir égal au relevé : ([0-9a-f]{64})$/\1/p' "$R/resultats/u24-be1-local.log")
+  irs=$(sed -nE 's/^OK   E1 noble-security : InRelease du miroir égal au relevé : ([0-9a-f]{64})$/\1/p' "$R/resultats/u24-be1-local.log")
+  go=$(sed -nE 's/^ +archive Go revérifiée : go1\.26\.11\.linux-amd64\.tar\.gz, [0-9]+ octets, sha256 ([0-9a-f]{64})$/\1/p' "$R/resultats/d12-t-banc.log")
+  gom=$(sed -nE 's/^ +archive Go tirée par digest : .* manifeste (sha256:[0-9a-f]{64})$/\1/p' "$R/resultats/d12-t-banc.log")
+  nar=$(sed -nE 's/^OK   Q2 sha256 de la copie = ligne vérifiée : ([0-9a-f]{64})$/\1/p' "$R/resultats/u24-node-n4-publier.log")
+  nam=$(sed -nE 's/^OK   Q7 deux poussées dans Zot, même digest : (sha256:[0-9a-f]{64})$/\1/p' "$R/resultats/u24-node-n4-publier.log")
+  nb=$(sed -nE 's/^- Le binaire extrait `bin\/node` : [0-9 ]+ octets, sha256 `([0-9a-f]{64})`.*/\1/p' "$R/resultats/u24-node-forme-question.md")
+  lot=$(sed -nE 's/^OK   LOT-3 sha256 du lot : ([0-9a-f]{64})$/\1/p' "$R/resultats/u24-t-lot.log")
+  for x in "InRelease noble:$ir" "InRelease noble-security:$irs" "archive Go:$go" "manifeste Go:${gom#sha256:}" "archive Node:$nar" \
+    "manifeste Node:${nam#sha256:}" "bin/node:$nb" "lot de certificats:$lot"; do
+    attendu "T-4 ${x%%:*} : une somme lue" "$(printf '%s\n' "${x#*:}" | grep -cxE '[0-9a-f]{64}')" 1
+    echo "  ${x%%:*} : ${x#*:}"
+  done
+  attendu "T-4 lot du cache égal au journal de lot" "$(h256 "$C16/u24-ca/lot/ca-certificates.crt")" "$lot"
+  attendu "T-4 archive Node du cache (N3) égale à N4" "$(h256 "$C16/u24-node-n3/node-v26.15.0-linux-x64.tar.xz")" "$nar"
+  # extraction de bin/node par la commande de la copie (tar de l'hôte), dans un dossier neuf
+  mkdir "$SW/node-x"
+  tar -xJf "$C16/u24-node-n3/node-v26.15.0-linux-x64.tar.xz" -C "$SW/node-x" --wildcards 'node-v*-linux-x64/bin/node'
+  attendu "T-4 extraction de la copie : un seul fichier" "$(find "$SW/node-x" -type f | wc -l)" 1
+  attendu "T-4 bin/node extrait égal au témoin" "$(h256 "$(find "$SW/node-x" -type f -path '*/bin/node')")" "$nb"
+  find ~/.cache/supply-chain-poc/16/u24-t/sec/node-x -delete
+}
+t6() { # chaînes des copies, lignes neuves (yq des deux côtés, annotation retirée)
+  echo "## T-6 chaînes des copies"
+  local f s c
+  for f in "$COP_PF" "$COP_PR" "$COP_CB"; do
+    attendu "T-6 ${f##*/} : trixie, bookworm, snapshot.debian.org" "$(grep -cE 'trixie|bookworm|snapshot\.debian\.org' "$f" || true)" 0
+  done
+  attendu "T-6 prefetch-deb : URL en http://" "$(grep -c 'http://' "$COP_PF" || true)" 0
+  attendu "T-6 construire-builder : témoin DNS vers snapshot.ubuntu.com" "$(grep -c 'getent hosts snapshot\.ubuntu\.com' "$COP_CB" || true)" 1
+  for s in "$SRC_PF:$COP_PF" "$SRC_PR:$COP_PR" "$SRC_CB:$COP_CB"; do
+    c=${s#*:}
+    yq 'del(.metadata.annotations)' "${s%%:*}" > "$SW/src.yaml"; yq '.' "$c" > "$SW/cop.yaml"
+    python3 -I - "$SW/src.yaml" "$SW/cop.yaml" > "$SW/neuves.txt" <<'PY'
+import sys
+s = set(open(sys.argv[1]).read().splitlines())
+for l in open(sys.argv[2]).read().splitlines():
+    if l not in s: print(l)
+PY
+    echo "  ${c##*/} : $(grep -c . "$SW/neuves.txt" || true) lignes neuves"
+    attendu "T-6 ${c##*/} : lignes neuves avec une adresse IPv4" "$(grep -cE '[0-9]+[.][0-9]+[.][0-9]+[.][0-9]+' "$SW/neuves.txt" || true)" 0
+    attendu "T-6 ${c##*/} : lignes neuves avec sc-, hors de l'image de l'amorce" "$(grep 'sc-' "$SW/neuves.txt" | grep -cvE '^ *image: sc-stockage\.poc\.test:5000/amont/library/ubuntu@sha256:[0-9a-f]{64}$' || true)" 0
+  done
+}
+sec_corps() {
+  local x
+  echo "# u24-t.sh sec, $(date -u +%FT%TZ), $(git rev-parse --short=8 HEAD), script $(h256 "$0" | cut -c1-16)"
+  echo "  place libre de /home au début : $(df -B1 --output=avail "$HOME" | tail -n 1) octets"
+  echo "## E entrées"
+  for x in "$COUCHE" "$LCH" "$LRA" "$LAM" "$PUB" "$SRC_PF" "$SRC_PR" "$SRC_CB" "$COP_PF" "$COP_PR" "$COP_CB" "$U24/noble/InRelease" "$U24/noble-security/InRelease"; do
+    test -s "$x" || arret "entrée absente : ${x#"$HOME"/}"
+  done
+  attendu "E sha256 de la couche de l'image" "$(h256 "$COUCHE")" "$COUCHE_ID"
+  attendu "E témoin a1 de BE1b lu (une valeur)" "$(printf '%s\n' "$A1" | grep -cxE '[0-9a-f]{64}')" 1
+  attendu "E recette de BE1b lue (SNAP, SDE, 2 sources, 5 crochets)" "${SNAP##*/} $SDE ${#SOURCES[@]} ${#CROCHETS[@]}" "20261210T000000Z 1796860800 2 5"
+  for x in noble noble-security; do
+    attendu "E $x : InRelease du miroir de BE1 égal au relevé" "$(h256 "$B1/miroir/dists/$x/InRelease")" "$(h256 "$U24/$x/InRelease")"
+  done
+  local ok=0 n=0 h f
+  while read -r _ _ _ h _ f; do [ "$(h256 "$B1/miroir/$f")" = "$h" ] && ok=$((ok + 1)); done < "$LCH"
+  attendu "E .deb du chroot dans le miroir de BE1 (sha256 de la liste)" "$ok" "$(wc -l < "$LCH")"
+  while read -r _ _ _ h _ f; do [ "$(h256 "$L1W/paquets/${f##*/}")" = "$h" ] && n=$((n + 1)); done < "$LAM"
+  attendu "E .deb de l'amorce (cache de L1)" "$n" "$(wc -l < "$LAM")"
+  [ "$KO" = 0 ] || { arret "entrées différentes : rien n'est bâti"; return; }
+  t0_bati t0a "$B1/miroir"
+  if [ "$KO" = 0 ]; then
+    t0_arbre
+    [ "$KO" = 0 ] && t0_bati t0b "$SW/arbre"
+    if [ "$KO" = 0 ]; then echo "lecture : T-0a et T-0b tenues, la forme Packages.xz seule est établie"
+    else echo "lecture : T-0a tenue, T-0b non : la forme est en cause, arrêt avant le banc"; fi
+  else
+    echo "lecture : T-0a tombe : l'hôte est en cause (mise à niveau du 15/12) ; T-0b n'est pas bâti ; arrêt et question"
+  fi
+  t1
+  t2 "$SRC_PF" "$COP_PF" ".spec.params .spec.stepTemplate.volumeMounts .spec.steps[0].env .spec.steps[0].image .spec.steps[0].script .spec.volumes"
+  t2 "$SRC_PR" "$COP_PR" ".spec.params .spec.results .spec.steps[0].env .spec.steps[0].script"
+  t2 "$SRC_CB" "$COP_CB" ".spec.params .spec.steps[0].env .spec.steps[0].image .spec.steps[0].script .spec.workspaces"
+  t3
+  t4
+  t6
+  echo "## T-5 nettoyage"
+  s_nettoyer
+  for x in t0a t0b; do [ ! -e "$SW/$x.tar" ] || find ~/.cache/supply-chain-poc/16/u24-t/sec/"$x".tar -delete; done
+  [ ! -e "$SW/arbre" ] || find ~/.cache/supply-chain-poc/16/u24-t/sec/arbre -delete
+  attendu "T-5 racines, tars, arbre et Zot jetable effacés" "$(find "$SW" -mindepth 1 \( -name 'racine-*' -o -name '*.tar' -o -name arbre -o -name zot \) | wc -l)" 0
+  attendu "T-5 fichiers écrits sous 16/, hors de 16/u24-t/sec et du journal brut" "$(find "$C16" -newer "$REP" -type f -not -path "$SW/*" -not -path "$BRUT" | wc -l)" 0
+  attendu "T-5 dépôt : chemins nouveaux ou modifiés" "$(comm -13 <(printf '%s\n' "$AVANT") <(git status --porcelain | sort) | wc -l)" 0
+  echo "  place occupée par 16/u24-t/sec : $(du -sb "$SW" | cut -f1) octets ; place libre de /home à la fin : $(df -B1 --output=avail "$HOME" | tail -n 1) octets"
+  if [ "$KO" = 0 ]; then
+    printf '%s %s %s %s\n' "$(date -u +%FT%TZ)" "$(h256 "$COP_PF")" "$(h256 "$COP_PR")" "$(h256 "$COP_CB")" > "$W/sec-ok"
+    echo "marqueur sec-ok écrit : sha256 des trois copies"
+  fi
+  echo "## bilan : $N cas, $KO écart(s) ; fin $(date -u +%FT%TZ)"
+}
+sec() {
+  local J=$R/resultats/u24-t-sec.log BE1B=$R/u24-be1b.sh
+  B1=$C16/u24-be1; L1W=$C16/u24-l1; U24=$C16/u24
+  PUB=$HOME/.cache/supply-chain-poc/08/pki/taches.pub; ZJ=127.0.0.1:5078
+  SRC_PF=$R/debian12/taches/prefetch-deb.signee.yaml; SRC_CB=$R/debian12/taches/construire-builder.signee.yaml
+  SRC_PR=poc/bricks/07d-deb-go126/builder/preparer-builder.signee.yaml
+  COP_PF=$R/ubuntu2404/taches/prefetch-deb.yaml; COP_PR=$R/ubuntu2404/taches/preparer-builder.yaml; COP_CB=$R/ubuntu2404/taches/construire-builder.yaml
+  LCH=$R/ubuntu2404/chroot-noble.txt; LRA=$R/ubuntu2404/racine-noble.txt; LAM=$R/ubuntu2404/amorce-noble.txt
+  test ! -e "$J" || { echo "existe déjà : $J"; exit 1; }
+  test ! -e "$SW" || { echo "existe déjà : $SW"; exit 1; }
+  test ! -e "$W/sec-ok" || { echo "existe déjà : $W/sec-ok"; exit 1; }
+  export TZ=Europe/Paris   # tkn bundle push : digest dépendant du fuseau (07d/rejeu-bloc.sh, ligne 61)
+  COUCHE_ID=$(sed -n 's/^COUCHE_ID=\([0-9a-f]\{64\}\)$/\1/p' "$BE1B")
+  COUCHE=$C16/u24-i/oci/blobs/sha256/$COUCHE_ID
+  eval "$(grep -E '^(SNAP|SDE)=' "$BE1B")"
+  eval "$(grep -E '^SOURCES=\(' "$BE1B")"
+  eval "$(sed -n '/^CROCHETS=(/,/)$/p' "$BE1B")"
+  A1=$(sed -nE 's/^  a1\.tar : [0-9]+ octets, sha256 ([0-9a-f]{64})$/\1/p' "$R/resultats/u24-be1b.log" | sort -u)
+  AVANT=$(git status --porcelain | sort)
+  mkdir -p "$SW"
+  REP=$SW/repere; touch "$REP"
+  BRUT=$(mktemp -p "$C16" u24-t-sec-brut.XXXXXX)
+  trap 's_nettoyer' EXIT
+  sec_corps > "$BRUT" 2>&1
+  s_nettoyer; trap - EXIT
+  find "$REP" -delete
+  sed -e "s#$HOME#~#g" -E -e 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#[adresse masquée]#g' "$BRUT" > "$J"
+  find "$BRUT" -delete
+  echo "# fin $(date -u +%FT%TZ), code $([ "$KO" = 0 ] && echo 0 || echo 1)" >> "$J"
+  cat "$J"
+  [ "$KO" = 0 ]
+}
+
 case $ETAPE in
   sonde) sonde ;;
   ca) ca ;;
   lot) lot ;;
   sonde443) sonde443 ;;
-  *) echo "usage : ACCORD=… bash $R/u24-t.sh sonde|ca|lot|sonde443"; exit 2 ;;
+  sec) sec ;;
+  *) echo "usage : ACCORD=… bash $R/u24-t.sh sonde|ca|lot|sonde443 ; mise exec -- bash $R/u24-t.sh sec"; exit 2 ;;
 esac
