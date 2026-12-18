@@ -292,7 +292,9 @@ func TestFindMaven(t *testing.T) {
 	os.WriteFile(filepath.Join(jh, "bin", "java"), []byte("#!/bin/sh\n"), 0o755)
 	t.Setenv("JAVA_HOME", jh)
 	write := func(v string) {
-		os.WriteFile(mvn, []byte("#!/bin/sh\necho 'Apache Maven "+v+" (x)'\necho 'Java version: 27'\n"), 0o755)
+		// the probe runs in a directory holding an empty .mvn (as the project): Java stops there, and does not search the
+		// parents of the output for one (MC1, maven-closure-1: a statx of a parent's .mvn by the probe)
+		os.WriteFile(mvn, []byte("#!/bin/sh\n[ -d .mvn ] || { echo 'no .mvn in the probe directory'; exit 1; }\necho 'Apache Maven "+v+" (x)'\necho 'Java version: 27'\n"), 0o755)
 	}
 	write("3.10.2")
 	t.Setenv("CLOSURE_MAVEN", mvn)
