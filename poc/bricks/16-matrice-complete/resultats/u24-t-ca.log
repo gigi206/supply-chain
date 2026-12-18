@@ -1,0 +1,57 @@
+# u24-t.sh ca, 2026-12-18T13:13:28Z, 42b6aba0, script 5449b78b8a7a600b
+## CA-1 InRelease de noble-security (miroir de BE1)
+OK   CA-1 sha256 attendu lu : 64
+OK   CA-1 sha256 : b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+## CA-2 gpgv (lignes d'état filtrées)
+  [GNUPG:] VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C 2026-12-09 1796853887 0 4 0 1 10 01 F6ECB3762474EDA9D21B7022871920D1991BC93C
+OK   CA-2 VALIDSIG : 1
+OK   CA-2 autres états : 0
+OK   CA-2 empreinte primaire dans trousseau-empreintes.txt : 1
+## CA-3 Packages.xz de noble-security/main
+OK   CA-3 ligne de l'InRelease : 64
+OK   CA-3 sha256 : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df
+OK   CA-3 taille : 1309464
+## CA-4 entrée ca-certificates
+OK   CA-4 entrées : 1
+OK   CA-4 version : 20261130ubuntu0.24.04.1
+OK   CA-4 architecture : all
+OK   CA-4 taille : 131432
+OK   CA-4 sha256 (8 premiers) : 6feae112
+OK   CA-4 sha256 complet lu : 64
+  Filename : pool/main/c/ca-certificates/ca-certificates_20261130ubuntu0.24.04.1_all.deb
+## CA-4b version de noble/main
+OK   CA-4b Packages.xz de noble/main : 2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451
+  version de noble/main : 20240203
+OK   CA-4b noble/main plus basse : oui
+## avant la requête : fichier et curl nommés par l'accord
+OK   Filename : pool/main/c/ca-certificates/ca-certificates_20261130ubuntu0.24.04.1_all.deb
+OK   curl de linuxbrew : /home/linuxbrew/.linuxbrew/bin/curl
+  curl 8.24.0 (x86_64-pc-linux-gnu)
+## CA-5 une requête HTTPS vers snapshot.ubuntu.com
+  https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/pool/main/c/ca-certificates/ca-certificates_20261130ubuntu0.24.04.1_all.deb : code 200, redirection -, 131432 octets reçus, code de sortie de curl 0
+OK   CA-5 code : 200
+OK   CA-5 code de sortie de curl : 0
+OK   CA-5 sans redirection : -
+OK   CA-5 taille : 131432
+OK   CA-5 sha256 : 6feae1120bdccd6ed2c8895b965f83868e6d9bbe02ea95a37c1546ac86608364
+  erreurs de curl : 0 ligne(s)
+## CA-6 contrôle (trois champs)
+OK   CA-6 Package : ca-certificates
+OK   CA-6 Version : 20261130ubuntu0.24.04.1
+OK   CA-6 Architecture : all
+## CA-7 et CA-8 liste (dans le cache, comptes seuls)
+  entrées de la liste : 149 ; .crt sous mozilla/ : 112
+OK   CA-7 au moins 100 .crt sous mozilla/ : oui
+OK   CA-7 update-ca-certificates livré : 1
+OK   CA-8 lot ./etc/ssl/certs/ca-certificates.crt livré : 0
+## CA-9 postinst (recherche de chaîne, jamais exécuté)
+OK   CA-9 postinst présent : oui
+OK   CA-9 postinst appelle update-ca-certificates : oui
+## CA-10 extraction et blocs (comptes seuls)
+  fichiers .crt : 112 ; blocs : 112 ; fichiers à un bloc : 112
+OK   CA-10 fichiers extraits = liste : 112
+OK   CA-10 un bloc par fichier : 112
+OK   CA-10 blocs = fichiers : 112
+  hôte visé : snapshot.ubuntu.com seul, une requête, sans -L ; rien exécuté du .deb
+## bilan : 34 cas, 0 écart(s) ; fin 2026-12-18T13:13:29Z
+# fin 2026-12-18T13:13:29Z, code 0

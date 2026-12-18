@@ -289,6 +289,16 @@ Rien dans le cluster, ni dans Zot, ni dans les VM ; ni sudo, ni signature.
 
 **Avant le lancement** : script relu par le conseiller sur `a2b9d40e`. Essai hors réseau de CA-2 à 13:13:09Z (même commande `gpgv`, `--homedir` neuf dans le dossier temporaire de session, même filtre) : un `VALIDSIG`, aucun autre état, empreinte primaire présente au trousseau ; **CA-2 tenue d'avance**. Retouches ensuite, non relues : `gpgv` affiché sans uid, curl de linuxbrew et `Filename` contrôlés avant la requête. Les retouches de `d1e27feb` ont été relues après coup, sans correction ; la question de `ca` avait été posée avant cette relecture.
 
+### Résultat de l'étape `ca` (2026-12-18T13:13:28Z à 13:13:29Z) : 34 cas, 0 écart
+
+Journal : [`u24-t-ca.log`](u24-t-ca.log). Le script a été relu sur `a2b9d40e` et lancé sur `42b6aba0`, dont les retouches ne sont pas relues.
+
+- **CA-1 à CA-4b tenues** : chaîne de l'`InRelease` de `noble-security` revérifiée (un `VALIDSIG`, clé primaire `F6ECB376…`). L'entrée `ca-certificates` est unique. La version de `noble/main` (`20240203`) est plus basse.
+- **CA-5 tenue** : une requête, 200, sans redirection, 131 432 octets, sha256 `6feae112…` égal, code de sortie de curl 0. La seule requête est partie vers `snapshot.ubuntu.com`, par le curl de linuxbrew.
+- **CA-6 à CA-10 tenues** : 149 entrées dans le `.deb`, dont **112 certificats** un par un sous `mozilla/`, chacun d'un seul bloc. Le `.deb` livre `update-ca-certificates`, **pas** le lot `/etc/ssl/certs/ca-certificates.crt`. Le `postinst` appelle `update-ca-certificates`.
+- **Lecture écrite d'avance appliquée** : CA-8 tient, donc le lot est fabriqué à l'installation. Son dessin, à sec, part de la lecture de `update-ca-certificates` (ordre, sélection par `/etc/ca-certificates.conf`, fins de ligne) **sans l'exécuter**. Il dira comment bâtir le même lot hors chroot, avec un sha256 épinglé.
+- Cache de tiers : `16/u24-ca/`, hors de git, gardé jusqu'au banc de T.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
