@@ -484,6 +484,14 @@ Reprises non comprises.
 
 **Accord à demander** : « Poser et témoins (Reco.) », soit `noble_etat` seule, puis `noble_appliquer`, puis `noble_temoins`, chacune seulement si la précédente tient. Reprises et `noble_retirer` non compris. Un pod témoin qui n'est pas prêt sous 180 s est supprimé (`--ignore-not-found`). « Pas maintenant » est l'autre choix.
 
+### Pose de la sortie 443 : passage 1 arrêté à PS-0 (2026-12-18T14:48:26Z à 14:50:16Z)
+
+Accord « Poser et témoins (Reco.) » : question à 2026-12-18T14:46:02Z, réponse à 2026-12-18T14:48:14Z (journal de la session). Le script a été lancé sur `486f1f31`, dont les retouches ne sont pas relues.
+
+- **`noble_etat` tombe dès sa première commande.** L'API du nœud de contrôle ne répond pas : `no route to host`, puis `i/o timeout`, pendant environ 110 s. Journal renommé [`08c/resultats/sortie-noble_etat-passage1.log`](../../08c-durcissement/resultats/sortie-noble_etat-passage1.log).
+- **Lecture prévue appliquée** : rien d'autre n'est parti. Ni `noble_appliquer`, ni témoins, ni action sur les VM. Le cluster n'avait pas été relu depuis le redémarrage de l'hôte (15/12, `uptime -s`). Que les VM soient arrêtées est **probable, pas établi** : aucune lecture des VM n'a été faite.
+- La relance de `noble_etat` est une reprise : elle demande une question, après la remise en route des VM.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
