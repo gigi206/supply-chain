@@ -347,6 +347,44 @@ Journal : [`u24-t-lot.log`](u24-t-lot.log). Le script a été relu sur `ce26690d
 - **LOT-6 tenue** : sur le chroot trixie de la 06, la configuration (150 entrées) égale les fichiers triés par octets. Le lot reconstruit égale le lot installé, octet pour octet.
 - Lot gardé dans `16/u24-ca/lot/ca-certificates.crt`, hors de git. Suite : prédictions de la sonde de l'`apt-helper` avec ce lot, puis leur question.
 
+### Sonde de l'`apt-helper` avec le lot (étape `sonde443`, prédictions du 18/12, à sec)
+
+**But** : avant tout objet dans le cluster, établir sur l'hôte que l'`apt-helper` de l'image (`b7521181`, couche `245c91b0`) télécharge en HTTPS avec le lot `b918b8b1` passé par `Acquire::https::CaInfo`, et qu'il **refuse** avec un lot étranger. Sans ce témoin négatif, un succès ne prouverait pas que le lot est lu.
+
+**Mécanisme** (celui de BE1, sans sudo ni installation) :
+- **Racine neuve.** Elle est extraite de la couche `245c91b0` par `unshare --map-auto --map-root-user tar -xf` sous `16/u24-t/sonde443/`, puis passée en mode 755. Le sha256 du blob est d'abord comparé à son nom.
+- **Exécution.** `unshare --map-auto --map-root-user -m -p --fork`, **sans `-n`** : la sonde a besoin du réseau de l'hôte. Dans l'espace :
+  - `/dev` est lié par `mount --rbind` ; `/proc` est monté ;
+  - trois montages en lecture seule : le lot (`/ca/lot.crt`), le témoin étranger (`/ca/etranger.crt`) et le `resolv.conf` de l'hôte (résolveur local de systemd-resolved, `127.0.0.53`). Celui de la couche est vide.
+- **Utilisateur de la commande** : `chroot --userspec=65532:65532`, avec `env -i PATH=… LC_ALL=C HOME=/tmp`. Ce sont l'UID et le `HOME` de la tâche `prefetch-deb` (`securityContext` et `env`).
+- **Commande.** C'est celle de la tâche, sur une seule cible : `/usr/lib/apt/apt-helper -o Debug::NoLocking=1 -o Acquire::https::CaInfo=<lot> download-file <URL> /tmp/sonde/<fichier> SHA256:<somme>`.
+- **Lot étranger** : `08/pki/ca-poc.crt`, le certificat public de la CA du PoC. Il contient un bloc et aucune clé (`BEGIN CERTIFICATE` 1, `PRIVATE KEY` 0). Il est hors de toute chaîne d'Ubuntu.
+
+**Prédictions**, avec arrêt au premier écart :
+
+| N° | Cas | Attendu |
+|---|---|---|
+| SO-0 | Préparation, hors réseau | Sha256 de la couche égal à son nom ; lot égal au sha256 du journal de `lot` ; `etranger.crt` à un bloc. Dans l'espace, interfaces autres que `lo` présentes, `resolv.conf` vu avec `nameserver 127.0.0.53` |
+| SO-1 | `InRelease` de `noble`, avec le lot | Code 0. Fichier au sha256 de E1 `noble` de `u24-be1-local.log` (`cdb2f31d…`), lu dans le journal, jamais recopié |
+| SO-2 | Même URL, avec le lot étranger | **Code non nul**, aucun fichier écrit. Message gardé dans le cache ; au journal, seul le compte des lignes contenant `Certificate verification failed` (au moins 1 ; la chaîne figure une fois dans `usr/lib/apt/methods/http` de la couche, lue le 18/12 par `strings`. La couche porte `libgnutls.so.30` et `libnss_dns.so.2`) |
+| SO-3 | `.deb` de H (`gcc-x86-64-linux-gnu`), avec le lot | Code 0. Fichier au sha256 et à la taille des listes de L1, lus dans les fichiers |
+
+**Sorties nommées** : **trois connexions HTTPS vers `snapshot.ubuntu.com`** (SO-1 à SO-3 ; SO-2 s'arrête à la négociation TLS). S'y ajoutent les requêtes DNS de ce nom par le résolveur de l'hôte. Reprises non comprises. Aucun autre hôte : pas de redirection suivie sans qu'elle soit vue, puisque `apt-helper` suit les redirections. Le nombre de connexions reste donc une prédiction.
+
+**Lecture prévue des issues** :
+- **SO-1 tombe** sur une erreur de certificat : le lot ne suffit pas à la pile TLS de l'image. Arrêt, dessin à revoir.
+- **SO-2 réussit** : `CaInfo` n'est pas lu, ou un autre magasin est utilisé. Arrêt : la voie « 443 avec certificats » n'est pas établie.
+- **5xx ou délai** : pas de reprise, question.
+- **Tout tient** : la question du ConfigMap et de la politique vient ensuite. Elle nommera le sélecteur. `toFQDNs` est exclu (`l7Proxy: false`, décision du propriétaire, brique 03 F2 et `08-trust-plane/cilium/valeurs.yaml` ligne 31). Le 443 ne se restreint donc que par sélecteur de pod (`tekton.dev/task: prefetch-deb` en service, ou une étiquette propre à la copie noble), pas par nom.
+
+**Effets laissés** :
+- `16/u24-t/sonde443/` (racine, fichiers téléchargés, messages), données de tiers hors de git, gardées jusqu'au banc ;
+- le journal `resultats/u24-t-sonde443.log` : codes, sommes, tailles et comptes, sans message brut ni nom de certificat.
+
+Rien dans le cluster, ni dans Zot, ni dans les VM ; ni sudo, ni installation, ni signature.
+
+**Accord à demander** : « Lancer la sonde (Reco.) », soit trois connexions HTTPS vers `snapshot.ubuntu.com` depuis l'hôte, reprises non comprises ; « Pas maintenant » est l'autre choix. Le script (étape `sonde443` de `u24-t.sh`) s'écrit après l'accord, se commite, se relit, puis se lance.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
