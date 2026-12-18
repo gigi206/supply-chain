@@ -675,6 +675,18 @@ Les pods `Error` et `Init:Error` des autres espaces ne sont pas classés : ni le
 
 **Hors de l'accord à demander** : Alloy (ssh sur une VM), Kata, Kyverno, les CronJobs (en lecture) et toute reprise.
 
+### Reprise d'OpenBao, de la TSA et de Chains : faite (2026-12-18T15:49:29Z à 15:49:45Z)
+
+Accord « Desceller (Reco.) ». Lancé sur `cd0b5f46`, dont les retouches ne sont pas relues. Journaux : [`u24-reprise-openbao.log`](u24-reprise-openbao.log) et le dossier [`u24-reprise/`](u24-reprise/) (journaux de la 08, dont aucun n'est écrasé).
+
+- **Écart** : deux premières tentatives ont échoué tout de suite (« Permission denied » : script en mode 664 lancé sans `bash`), sans rien exécuter ni écrire. La ligne d'usage du script est corrigée.
+- **RP-1 tenue** : descellé (`sealed` false, seuil 1 sur 1), pod prêt à 15:49:32Z.
+- **RP-2 tenue** : même clé publique `chains` (empreinte `815d0fbe…`), version 1, non exportable ; la signature témoin du 01/12 est vérifiée avec la clé relue.
+- **RP-3 et RP-4 tenues** : la TSA est revenue en 3 s, Chains en 4 s.
+- **RP-5 tenue** : un jeton d'horodatage signé à 15:49:41Z, vérifié sur l'hôte par `openssl ts -verify`. Il est refusé contre un autre contenu et contre la CA TLS du PoC, et la chaîne servie est égale à la chaîne émise.
+- **RP-6 tenue** : plus aucune charge non prête (Deployments, StatefulSets, DaemonSets).
+- **Non vérifiés** : les passages planifiés suivants, Alloy (Events), Kata et Kyverno, tous hors de l'accord.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**

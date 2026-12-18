@@ -9,7 +9,7 @@
 #   5. pod du contrôleur de Chains recréé (identifiants relus dans OpenBao), attente du Deployment (180 s)
 #   6. tsa.sh temoin : un jeton d'horodatage demandé depuis l'espace horodatage et vérifié sur l'hôte (signature de la TSA)
 # Arrêt au premier échec. Journal : resultats/u24-reprise-openbao.log. Usage (racine du dépôt) :
-#   DISTRO=rke2 mise exec -- poc/bricks/16-matrice-complete/u24-reprise-openbao.sh
+#   DISTRO=rke2 mise exec -- bash poc/bricks/16-matrice-complete/u24-reprise-openbao.sh   (mode 664 : par bash)
 set -euo pipefail
 export LC_ALL=C
 here=$(cd "$(dirname "$0")" && pwd)

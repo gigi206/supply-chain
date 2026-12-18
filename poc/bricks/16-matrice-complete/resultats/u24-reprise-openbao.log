@@ -1,0 +1,36 @@
+# u24-reprise-openbao.sh, 2026-12-18T15:49:29Z ; cd0b5f46
+## 1. journaux des étapes de la 08 dans resultats/u24-reprise
+## 2. et 3. descellement puis contrôle de la clé chains (15:49:29Z)
+[confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh deverrouiller controle
+# openbao.sh deverrouiller, 2026-12-18T15:49:29Z
+{"sealed":false,"t":1,"n":1,"progress":0}
+{"initialized":true,"sealed":false,"version":"2.7.2","storage_type":"raft","ha_enabled":true}
+# openbao.sh controle, 2026-12-18T15:49:32Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
+OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
+OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
+## 4. TSA (15:49:33Z)
+Waiting for deployment "timestamp-authority" rollout to finish: 0 of 1 updated replicas are available...
+Waiting for deployment "timestamp-authority" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "timestamp-authority" rollout to finish: 0 of 1 updated replicas are available...
+Waiting for deployment "timestamp-authority" rollout to finish: 0 of 1 updated replicas are available...
+deployment "timestamp-authority" successfully rolled out
+## 5. Chains (15:49:36Z)
+Waiting for deployment "tekton-chains-controller" rollout to finish: 0 of 1 updated replicas are available...
+deployment "tekton-chains-controller" successfully rolled out
+## 6. témoin de la TSA (15:49:40Z)
+[confiance:tsa] $ poc/bricks/08-trust-plane/tsa.sh temoin
+# tsa.sh temoin, 2026-12-18T15:49:40Z
+## jeton témoin, depuis l'espace horodatage
+JOINT|essai 1
+Generating a new signed timestamp
+Artifact timestamped at 2026-12-18 15:49:41 +0000 UTC
+Wrote timestamp response to temoin.tsr
+VERIFICATION_TIMESTAMP_CLI|Successfully verified timestamp temoin.tsr
+OK   chaîne servie par le TSA = chaîne émise (feuille de la clé Transit, racine TSA)
+Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Dec 18 15:49:41 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x2122577DD0EA9B75454A7F03B49B795519D4306F TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
+OK   jeton vérifié sur l'hôte par openssl ts -verify (racine TSA, feuille de la clé Transit)
+OK   jeton confronté à un autre contenu (openssl) : refusé (message imprint mismatch)
+OK   jeton confronté à la CA TLS du PoC (openssl) : refusé (certificate verify error)
+## charges non prêtes après la reprise
+# fin, 2026-12-18T15:49:45Z

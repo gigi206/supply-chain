@@ -291,3 +291,4 @@
 16 Ubuntu 24.04 : T, constats corrigés après relecture	2026-12-18T15:29:20Z	Grafana : sélecteur aveugle, audit non lu ; pods classés services / non classés ; redemarrer.sh repéré ; écarts dits
 16 Ubuntu 24.04 : T, état du cluster lu	2026-12-18T15:40:19Z	Chains, TSA, OpenBao non prêts ; OpenBao scellé ; audit de la pose présent (9/15/48 lignes) ; réparation à accorder
 16 Ubuntu 24.04 : T, reprise OpenBao préparée	2026-12-18T15:42:20Z	u24-reprise-openbao.sh (deverrouiller, controle, TSA, Chains, témoin TSA) ; RP-1 à RP-6 ; non relu
+16 Ubuntu 24.04 : T, reprise OpenBao faite	2026-12-18T15:50:07Z	RP-1 à RP-6 tenues (15:49:29Z-15:49:45Z) ; 2 lancements sans bash refusés (664)
