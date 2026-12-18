@@ -687,6 +687,77 @@ Accord « Desceller (Reco.) ». Lancé sur `cd0b5f46`, dont les retouches ne son
 - **RP-6 tenue** : plus aucune charge non prête (Deployments, StatefulSets, DaemonSets).
 - **Non vérifiés** : les passages planifiés suivants, Alloy (Events), Kata et Kyverno, tous hors de l'accord.
 
+### Additif du 18/12 : les copies sous la voie 443 (à sec)
+
+Écrit le 18/12 à partir de 16:17:27Z (`date -u`), après le « continue » du propriétaire de 16:13:38Z (journal de la session). Ce mot ne vaut que la préparation à sec. Les prédictions ci-dessus ne sont pas réécrites : cet additif reprend celles que la sonde H a rendues caduques, et précise T-0.
+
+**Ordre suivi, changé** : les lignes 15 et 235 plaçaient les copies après l'accord de l'envoi 1. Elles sont écrites **avant** la question de l'envoi 1, avec l'étape `sec`. Raison : `sec` ne touche que l'hôte, hors réseau. Elle relève de l'accord du 18/11 pour les lancements locaux. La question du banc portera ainsi sur des copies déjà contrôlées. Ni `kubectl`, ni Zot, ni signature avant cette question. L'étape `banc` n'est pas écrite.
+
+**Lectures faites pour cet additif** (locales) :
+- **La porte lit le nom de la Task, pas celui de l'entrée de la pipeline** : `_forme` exige `tekton.task_ref(q).name == "prefetch-deb"` (`08-trust-plane/politique/porte/porte.rego`, lignes 185 à 188).
+- **Les bundles entrent dans la pipeline par digest** (`d12-t2.sh`, lignes 211 à 213). La copie de `builder-sbuild` ne peut donc s'écrire qu'après la poussée des bundles des tâches : elle reste à l'envoi 2, comme prévu au tableau.
+- **Caches** (lus à 16:13:44Z) : `16/u24-be1` (1,5 Go), `16/u24-be1b` (1,1 Go), `16/u24-i`, `16/u24-l1`, `16/u24-ca` et `16/u24-t` (sous-dossier `sonde443` seul) sont présents.
+- **BE1b date du 14/12** (15:33:54Z à 15:34:39Z, 45 s), donc d'avant la mise à niveau de l'hôte du 15/12. La recette de BE1b n'a pas été rejouée depuis.
+- **Témoins de la 08c** : le lot y est monté sous `/etc/ca-ubuntu` (`sortie-builds.sh`, `temoins_noble`). La copie reprend ce chemin.
+
+**Noms** :
+- le `metadata.name` de la Task reste **`prefetch-deb`**. La porte (`_forme`) et les deux politiques de sortie l'exigent ;
+- l'entrée de la pipeline s'appelle **`prefetch-noble`**. La politique `prefetch-deb-noble-sortie` retient `tekton.dev/pipelineTask: prefetch-noble` ;
+- la pipeline de P devra nommer son entrée `prefetch-noble` elle aussi. Sinon, son pod n'aura que le 80 et le prefetch tombera ;
+- le pod nu `essai-u24-prefetch` du banc portera **les deux étiquettes**. `d12-t.sh` (ligne 320) n'en pose qu'une, `tekton.dev/task`.
+
+**Copie de `prefetch-deb`** : T-2 s'écrit maintenant ainsi, en remplacement de « seuls l'image et le script changent ».
+- **Image** : l'amorce `amont/library/ubuntu@sha256:b7521181…`, digest relu dans le journal de I.
+- **Paramètres** : les mêmes noms, plus **`ca-sha256`**, le sha256 du lot fixé par la pipeline. C'est un choix de session : le lot suit l'instantané, comme les sha256 des `InRelease`, déjà fixés par la pipeline. La Task, une fois signée, n'en dépend pas.
+- **`instantane-securite`** est gardé, pour que la pipeline de P garde la forme de bookworm. Il doit égaler `instantane` : Ubuntu sert les deux poches sous une seule base. Sinon, arrêt.
+- **Résultats** : mêmes noms ; URI en `…/dists/noble/InRelease` et `…/dists/noble-security/InRelease`.
+- **Volume** : le ConfigMap `ca-snapshot-ubuntu`, monté en lecture seule sous `/etc/ca-ubuntu`.
+- **Script** :
+  - garde `https://snapshot.ubuntu.com/ubuntu/[0-9]*T[0-9]*Z` ;
+  - avant tout `apt-helper`, sha256 du lot monté égal à `ca-sha256`, sinon arrêt ;
+  - une seule base dans `tele` ;
+  - index `main` et `universe` (`binary-amd64/Packages.xz`) des deux poches, avec leurs copies by-hash, sans `Translation-en` ;
+  - garde `pool/main/*.deb|pool/universe/*.deb`.
+- **Options d'`apt-helper`** : celles de SO-1 à SO-3, à l'identique : `Debug::NoLocking=1`, `Acquire::https::CaInfo=/etc/ca-ubuntu/ca-certificates.crt`, `Acquire::https::AllowRedirect=false` et `Acquire::Retries=0`.
+  - `AllowRedirect` et `Retries` restent **non éprouvées** : une option mal nommée serait ignorée sans message.
+  - Avec `Retries=0`, un 5xx arrête la tâche. Le choix d'une reprise interne d'apt reste ouvert avant la signature.
+
+**T-0 précisé** : deux bâtis au lieu d'un. Le second n'a de portée que si le premier tient, puisque l'hôte a changé depuis BE1b.
+
+| N° | Bâti | Attendu |
+|---|---|---|
+| T-0a | **Contrôle** : la recette de `a1` de BE1b, à l'identique, sur le miroir de BE1 tel quel (lu, jamais écrit) | rc 0 et **`835c2f4a…`** |
+| T-0b | **Forme neuve** : même recette sur un arbre neuf sous `16/u24-t/`, de la forme exacte qu'écrira la copie. On y trouve les deux `InRelease`, les quatre `Packages.xz` et leurs copies by-hash, et les 132 `.deb` du chroot, pris dans le miroir de BE1 et revérifiés contre `chroot-noble.txt`. Aucun `Packages` non compressé | rc 0 et **`835c2f4a…`** |
+
+**Lecture écrite d'avance** :
+- les deux tiennent : la forme `Packages.xz` seule est établie ;
+- T-0a tient, T-0b non : **la forme est en cause**, arrêt avant le banc ;
+- T-0a tombe : **l'hôte est en cause** (mise à niveau du 15/12). T-0b n'a alors pas de portée ; arrêt et question.
+
+Chaque bâti écrit au plus 386 Mo de tar et une racine extraite, effacée à la fin (environ 1,2 Go au pic).
+
+**T-4 complété** : le sha256 du lot (`b918b8b1…`) est lu dans le journal de `lot`, jamais recopié.
+
+**T-6 repris** : il n'y a **aucune URL en `http://`** dans la copie de `prefetch-deb`. Le reste de T-6 est inchangé.
+
+**T-8 repris** :
+- `prefetch` télécharge en HTTPS, TLS vérifié par le lot monté, dont le sha256 est relu dans le pod avant toute requête ;
+- il produit deux `InRelease` aux sha256 fixés, 4 `Packages.xz` et leurs 4 copies by-hash, et **205 paquets, 121 106 378 octets**, avec le code 0 ;
+- il sort par `prefetch-deb-noble-sortie` (443), en service et non modifiée.
+
+**Confiance : basse à moyenne**, pour trois raisons :
+- les 49 chemins à `+`, `~` ou `%` ne sont pas éprouvés en HTTPS vers ce service ;
+- des 5xx ont été vus au relevé, et `Retries=0` ;
+- le passage de l'étiquette d'un TaskRun au pod n'est tenu qu'à B (ici, pod posé à la main).
+
+**Portée de l'envoi 1, reprise** :
+- au lieu de « sortie du pod `prefetch` en HTTP (port 80) » : environ 211 connexions HTTPS vers `snapshot.ubuntu.com` (6 index et 205 paquets, environ 140 Mo), par la politique noble en service, sans la modifier ;
+- le pod monte le ConfigMap en service ;
+- avant le banc, lecture (`kubectl get`) de `prefetch-deb-noble-sortie` et du ConfigMap, avec relecture du sha256 de sa clé ;
+- reprises non comprises.
+
+**Écrit dans ce tour** : les trois copies de tâches sous `ubuntu2404/taches/` et l'étape `sec` de `u24-t.sh`, puis la relecture, le commit et le lancement de `sec`. Viendra ensuite la question de l'envoi 1 : « Banc complet », « Pods courts » ou « Pas maintenant ».
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
