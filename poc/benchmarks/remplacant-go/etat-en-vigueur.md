@@ -505,8 +505,8 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   rubygems 4.0 ».
   - **Passage 1** (`8ade52dd`) : 179 invocations sur 183. Les 4 échecs (code 2, aucun fichier) tombent pendant un blocage de
     40 s du Nexus, après un échec DNS de `pasta` dans le conteneur (16:25:45Z à 16:25:48Z, cause non établie).
-  - **Passage 2** (`resultats/nexus-gem-40-2.txt`) : N4-1 à N4-8 tenues. 183 sur 183 ; sha256 de `CHECKSUMS` et de
-    l'oracle ; 14 plateformes ; mêmes 564 chemins capturés qu'en 3.6.7, seul l'index diffère ; BG-2b identique ; environ
+  - **Passage 2** (`resultats/nexus-gem-40-2.txt`) : N4-1 à N4-8 tenues. 183 invocations sur 183 en code 0 ; 163 sur 163 au
+    sha256 de `CHECKSUMS`, 183 sur 183 au sha256 de l'oracle ; 14 plateformes ; mêmes 564 chemins capturés qu'en 3.6.7, seul l'index diffère ; BG-2b identique ; environ
     9 s par invocation.
   - **Ce que cela établit** : face au vrai Nexus 3.94.0, `gem fetch` 4.0.18 se comporte comme 3.6.7 sur tout ce que la
     phase 3 mesure. Aucun changement de l'outil, donc pas de rejeu complet.

@@ -1086,8 +1086,8 @@ leur manifeste est commité.
 
 ## Phase 3 sous rubygems 4.0, passage 1 (2026-12-18T16:13:32Z à 16:51:19Z, `banc/nexus_gem.sh` sur `222b7141`, journal `resultats/nexus-gem-40-1.txt`)
 
-**Premier lancement, tué** : lancé à 15:35:21Z en tâche de fond de la session, il a été tué à 15:38:42Z, à la fermeture de
-la session (13 invocations sur 86 de propshaft, toutes justes). Conteneur, volume, mot de passe et captures partielles ont été
+**Premier lancement, tué** : lancé à 15:35:21Z en tâche de fond de la session, il a été tué à la fermeture de la session ;
+son dernier fichier est écrit à 15:38:42Z (heure du fichier, pas d'un relevé ; 13 invocations sur 86 de propshaft, toutes justes). Conteneur, volume, mot de passe et captures partielles ont été
 effacés à la main. Le passage 1 a ensuite été lancé détaché (`setsid nohup`).
 
 **Incident pendant le passage 1** : la résolution DNS du conteneur Nexus a échoué une fois. Journal de l'hôte, le 18/12 :
@@ -1150,7 +1150,7 @@ dans le journal de l'hôte pendant le passage.
 | N4-7 | médianes de 9,06 à 9,67 s selon les cas (max 18,26 s, première gem de propshaft) ; passage entier 29 min 26 s | **tenue** |
 | N4-8 | conteneur, volume et mot de passe absents | **tenue** |
 
-Après le passage, `captures-gem` rend 564 OK sur 564 contre son manifeste, et `banc/nexus-captures-gem.sha256` n'a pas changé
+Après le passage (contrôle relancé après l'effacement de `captures-gem-40b`), `captures-gem` rend 564 OK sur 564 contre son manifeste, et `banc/nexus-captures-gem.sha256` n'a pas changé
 (`git diff` vide). Les captures `captures-gem-40b` sont effacées : aucun banc ne les lit. Seul leur manifeste reste.
 
 ### Ce que la phase 3 sous 4.0 établit
