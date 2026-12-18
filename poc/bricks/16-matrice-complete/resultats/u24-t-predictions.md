@@ -597,7 +597,7 @@ Accord « Relance témoins (Reco.) » : lectures du cluster en comptes, `noble_t
 | `tsa` | 1 | `Unknown` (seul pod de l'espace) |
 | `openbao` | 1 | `Running` mais pas prêt (scellé ? non lu) |
 
-- aucun pod dont l'image nomme Alloy.
+- aucun pod dont l'image nomme Alloy. Alloy tourne sans doute sur les VM, hors des pods : `loki.source.journal.journal` est un nom de composant d'Alloy, et la procédure de redémarrage relance « Alloy de sc-stockage ».
 
 **`noble_temoins`** (15:24:41Z à 15:26:01Z, **10 OK sur 10**, journal [`08c/resultats/sortie-noble_temoins.log`](../../08c-durcissement/resultats/sortie-noble_temoins.log)) :
 - les trois pods résolvent `snapshot.ubuntu.com` au premier essai ;
@@ -611,9 +611,20 @@ Accord « Relance témoins (Reco.) » : lectures du cluster en comptes, `noble_t
 - 30 min : 35 300 lignes, toutes sous un seul `job`, `loki.source.journal.journal` (10 min : 11 436) ;
 - **0 ligne** ne nomme `prefetch-deb-noble-sortie` ni `ca-snapshot-ubuntu` ;
 - 80 h : 65 549 lignes, toutes sous ce même `job`. Les flux nommés par les scripts (`fichiers`, `evenements-k8s`, `chains`, `alloy`) n'y figurent pas.
-- **Écart avec l'exigence d'audit** : **la pose n'est pas consultable dans Grafana**. La cause n'est pas lue ; elle peut tenir à la collecte (Alloy introuvable parmi les pods) ou aux noms des flux.
+- **Correction après relecture (sur `f5ddf705`)** : ces comptes **ne mesurent pas l'audit**. Le sélecteur `{job=~".+"}` est aveugle aux flux étiquetés `source` (précédent de la 17). L'audit de l'API se lit sous `{noeud="sc-confiance", source="audit-k8s"}` (précédent dans les scripts). `fichiers`, `evenements-k8s` et `chains` sont des jobs de Prometheus, pas des flux de Loki. « Pose absente de Grafana » est donc **non lu**, et le message du commit `f5ddf705` est faux sur ce point. Le recompte avec le bon sélecteur est une reprise, à demander.
+- **Écarts** :
+  - l'accord nommait la lecture des nœuds, de Cilium et de CoreDNS ; j'ai aussi lu l'état de tous les pods, leurs images et trois espaces ;
+  - il nommait un compte dans Grafana ; j'en ai fait six, dont un sur 80 h ;
+  - la copie de la sortie des témoins dans le scratchpad a été effacée sans annonce ;
+  - l'accord « Relance témoins (Reco.) » : question à 2026-12-18T15:11:57Z, réponse à 2026-12-18T15:24:14Z (journal de la session) ;
+  - le journal des témoins compte 0 `@`.
 
-**À décider** : l'état de la plateforme (OpenBao, Chains, TSA, scans, collecte des journaux) bloque la suite de T (le banc signe par Chains) et l'audit. Le diagnostic, même en lecture, demande un accord.
+**Classement des pods non prêts** :
+- **Services** : OpenBao (prêt seulement une fois descellé, selon `08c/durcissement.sh` l.487 ; scellé, non lu), Chains, TSA, et le `Init:0/1` de `horodatage`.
+- **Non classés** : les autres pods en erreur. Ce peuvent être des pods finis (TaskRuns, passages planifiés) tués par l'arrêt.
+- Le projet a une procédure de reprise après redémarrage : `08-trust-plane/redemarrer.sh`. Elle arrête proprement puis redémarre les VM, descelle OpenBao, recrée les pods du TSA et de Chains, relance Alloy de `sc-stockage` (remède b1 des Events) et vérifie les CronJobs.
+
+**À décider** : la suite de T (le banc signe par Chains) dépend de cette reprise. La préparation à sec des tâches et pipelines `prefetch-noble` n'en dépend pas.
 
 ## Budget
 
