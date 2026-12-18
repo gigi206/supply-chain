@@ -23,7 +23,7 @@
 | Cible | État |
 |---|---|
 | debian-12 | **Faite**, de bout en bout : L1 à S, puis RV et VSA (`cd2174f3`), porte admise, poussée jusqu'à `696af0d2` |
-| ubuntu-24.04 | Cadrage, relevé, santé (nodejs de noble « Risqué », sortie par Node amont), I, L1, BE1, BE1b, lecture de sbuild 0.85.7, prédictions de T, sonde H. **Arrêtée à T** : `snapshot.ubuntu.com` ne sert pas en HTTP. La question de la voie (port 443) a été présentée puis refusée sans réponse le 15/12 à 14:33:22Z (journal de la session) ; elle reste ouverte. Restent T, B, L2, P, D (avec BE2), Q, S et RV |
+| ubuntu-24.04 | Cadrage, relevé, santé (nodejs de noble « Risqué », sortie par Node amont), I, L1, BE1, BE1b, lecture de sbuild 0.85.7, prédictions de T, sonde H. **Arrêtée à T** : `snapshot.ubuntu.com` ne sert pas en HTTP. La question de la voie (port 443), présentée le 14/12 à 16:32:46Z, a été refusée sans réponse le 15/12 à 14:33:22Z (journal de la session, identifiant d'appel relié). Restent T, B, L2, P, D (avec BE2), Q, S et RV |
 | alma-9, centos-stream-10 | Relevés de J1 et J2, grilles de verdict des amorces (J3) ; aucun jalon de construction |
 | EL8 documenté | Non fait |
 
@@ -73,7 +73,9 @@ Raisons : le périmètre est borné à une cible, et une nouvelle décision a li
 
 **« Finir Ubuntu (Reco.) »** : question à 2026-12-18T09:45:50Z, réponse à 2026-12-18T10:09:50Z (journal de la session). Nouvelle borne pour la cible Ubuntu seule, extrapolée à 31 à 80 h de calendrier ; nouvelle décision des 2× avant toute cible rpm. La question de la voie de T suit, seule.
 
+**Borne de la cible Ubuntu** (lecture de session, à confirmer par le propriétaire) : origine à la réponse, 2026-12-18T10:09:50Z ; **31 h** mènent au 2026-12-19T17:09:50Z et **80 h** au 2026-12-21T18:09:50Z (calcul python). Au-delà de 80 h sans fin de RV, nouvelle décision.
+
 ## Relectures
 
 - Cadrage relu par le conseiller avant l'écriture.
-- Note et recommandation relues par le conseiller après `de3829d2` : « Finir Ubuntu » validée sous corrections (faits non lus retirés ou lus, décomposition des 79,7 h, unité pw contre horloge). Retouches de ce commit non relues.
+- Note et recommandation relues par le conseiller après `de3829d2` : « Finir Ubuntu » validée sous corrections (faits non lus retirés ou lus, décomposition des 79,7 h, unité pw contre horloge). Retouches de `16d8105e` relues ensuite par le conseiller, sans correction ; la question a été posée sur `16d8105e` avant cette relecture.

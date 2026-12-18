@@ -242,7 +242,7 @@ Journal : [`u24-t-sonde.log`](u24-t-sonde.log). Script relu sur `cd2f4976`, lanc
 - **H2 n'est pas lancée** : arrêt au premier écart, comme prévu. Une seule requête est donc partie.
 - **Lecture écrite d'avance appliquée** : HTTP n'est pas servi. `prefetch-deb` sous A est **à redessiner avant toute copie** ; c'est une décision du propriétaire, posée en question. Rien d'autre n'est lancé : ni T-0, ni copie.
 - Le corps (vide) est gardé dans `16/u24-t/sonde.iR6kqJ/`, hors de git.
-- **Écart du 18/12** (11:36, heure du dossier parent) : ce dossier a été effacé par la session, sans script, après annonce dans la conversation mais sans accord. Il contenait le corps vide (0 octet), le fichier vide des erreurs de curl et la sortie `-w` (80 octets : « 301 0 » et l'URL en `https://`, déjà au journal). Rien n'est perdu ; le journal de la sonde reste tel quel.
+- **Écart du 18/12** (2026-12-18T10:36:09Z, date du dossier parent lue par `date -u -r`) : ce dossier a été effacé par la session, sans script, **sans annonce préalable** ni accord. Il contenait le corps vide (0 octet), le fichier vide des erreurs de curl et la sortie `-w` (80 octets : « 301 0 » et l'URL en `https://`, déjà au journal). Rien n'est perdu ; le journal de la sonde reste tel quel.
 
 **Additif après la sonde** (les prédictions ci-dessus ne sont pas réécrites) : sont **caduques en l'état** la section « HTTP pour le téléchargement, HTTPS dans `sources.list` » (sa partie téléchargement), T-8 (sortie en HTTP), et dans la portée de l'envoi 1 la sortie du pod `prefetch` en port 80. Elles seront reprises en additif selon la voie choisie ([question](u24-t-voie-question.md)). Restent valables : le `sources.list` final en `https`, T-0 et toutes les prédictions de la construction (T-10 à T-20). Selon la voie, T-6 (témoin DNS) et le nombre de tâches peuvent changer.
 
@@ -259,18 +259,18 @@ Voie choisie à 10:35:14Z le 18/12 ([question](u24-t-voie-question.md)). Cette �
 
 **Réseau, une requête** (`snapshot.ubuntu.com` seul, HTTPS) :
 - **CA-5** : la requête porte sur `https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/` suivi du `Filename` de l'entrée.
-  - Options de curl : `curl -q -sS -4 --noproxy '*' --proto '=https' --max-time 120`, sans `-L`, entrée `/dev/null`.
+  - Options de curl : `curl -q -sS -4 --noproxy '*' --proto '=https' --max-time 120 -H 'User-Agent: releve-sante-poc'`, sans `-L`, entrée `/dev/null`. Le curl est celui de linuxbrew (8.24.0, OpenSSL 4.1.1).
   - Attendu : code 200, sans redirection, 131 432 octets, sha256 égal à CA-4, code de sortie de curl 0.
   - Précédent : les deux `.deb` de sbuild 0.85.7, le 14/12, en 200 sans redirection.
-  - TLS est vérifié par le curl de l'hôte et son magasin de certificats.
+  - TLS est vérifié par ce curl. Il est compilé sans `ca-bundle` ni `ca-path`, donc il utilise le magasin par défaut de l'OpenSSL de linuxbrew, non lu plus loin.
   - Au moindre écart, arrêt : le fichier est gardé dans le cache, non lu.
 
-**Lecture du `.deb`, sans exécution** (`dpkg-deb` de l'hôte, `--info`, `-c`, `-x` et `-e` vers des dossiers neufs ; aucun script de maintenance n'est lancé) :
-- **CA-6** : le contrôle donne `Package: ca-certificates`, la version de CA-4 et `Architecture: all`.
+**Lecture du `.deb`, sans exécution** (`dpkg-deb` de l'hôte : `-f`, `-c`, `-x` et `-e` vers des dossiers neufs ; aucun script de maintenance n'est lancé). **Rien du contrôle hors des trois champs** (ni `Maintainer:` ni adresse), **aucun nom de certificat ni contenu** n'est affiché ni journalisé : la liste de `-c` va dans un fichier du cache, et seuls les comptes vont au journal.
+- **CA-6** : `dpkg-deb -f` sur `Package`, `Version` et `Architecture` donne `ca-certificates`, la version de CA-4 et `all`.
 - **CA-7** : le `.deb` livre les certificats **un par un**, sous `./usr/share/ca-certificates/mozilla/`, au moins 100 fichiers `.crt` (nombre exact non prédit). Il livre aussi `./usr/sbin/update-ca-certificates`.
 - **CA-8** : le `.deb` **ne livre pas** `./etc/ssl/certs/ca-certificates.crt` : le lot est fabriqué à l'installation.
 - **CA-9** : le `postinst` existe et appelle `update-ca-certificates`. Il est lu par recherche de chaîne, jamais exécuté.
-- **CA-10** : chaque `.crt` extrait contient **un** bloc `BEGIN CERTIFICATE`. Le nombre de blocs égale le nombre de fichiers.
+- **CA-10** : chaque `.crt` extrait contient **un** bloc `BEGIN CERTIFICATE`. Le nombre de blocs, compté sans afficher les fichiers, égale le nombre de fichiers.
 
 **Lecture prévue des issues** (écrite avant le lancement) :
 - Si **CA-8 tombe** (le lot est livré tel quel), ce fichier devient le candidat du lot, avec son sha256. Le dessin du lot se simplifie.
@@ -278,12 +278,12 @@ Voie choisie à 10:35:14Z le 18/12 ([question](u24-t-voie-question.md)). Cette �
 - Si **CA-1 à CA-4 tombent**, aucune requête ne part.
 
 **Effets laissés** :
-- le dossier `16/u24-ca/` : `.deb`, extraction, contrôle et erreurs de curl, données de tiers hors de git, gardées jusqu'au banc de T ;
+- le dossier `16/u24-ca/` : `.deb`, liste, extraction, contrôle et erreurs de curl. Ce sont des données de tiers, hors de git, gardées jusqu'au banc de T ;
 - le journal `resultats/u24-t-ca.log`, qui porte codes, tailles, sommes et comptes, sans nom de certificat ni contenu.
 
 Rien dans le cluster, ni dans Zot, ni dans les VM ; ni sudo, ni signature.
 
-**Accord à demander** : « Télécharger le .deb (Reco.) », soit une requête vers `snapshot.ubuntu.com` en HTTPS, reprises non comprises. Le script (étape `ca` de `u24-t.sh`) s'écrit après l'accord, se commite, se relit, puis se lance.
+**Accord à demander** : « Télécharger le .deb (Reco.) », soit une requête vers `snapshot.ubuntu.com` en HTTPS (131 432 octets), reprises non comprises. « Pas maintenant » est l'autre choix. Le script (étape `ca` de `u24-t.sh`) s'écrit après l'accord, se commite, se relit, puis se lance.
 
 ## Budget
 
