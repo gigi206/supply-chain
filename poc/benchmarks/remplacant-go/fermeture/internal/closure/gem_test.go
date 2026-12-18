@@ -184,7 +184,7 @@ func TestFindGem(t *testing.T) {
 	old := gemSystemRC
 	gemSystemRC = rc
 	defer func() { gemSystemRC = old }()
-	g, r := fakeGem(t, "3.6.7", "exit 1")
+	g, r := fakeGem(t, "4.0.18", "exit 1")
 	t.Setenv("CLOSURE_RUBY", r)
 	t.Setenv("CLOSURE_GEM", "gem")
 	_, _, err := FindGem(t.TempDir())
@@ -205,10 +205,12 @@ func TestFindGem(t *testing.T) {
 	_, _, err = FindGem(t.TempDir())
 	refusal(t, err, "not a ruby binary")
 	t.Setenv("CLOSURE_RUBY", r)
-	g5, _ := fakeGem(t, "3.5.22", "exit 1")
-	t.Setenv("CLOSURE_GEM", g5)
-	_, _, err = FindGem(t.TempDir())
-	refusal(t, err, "only rubygems 3.6 is admitted")
+	for _, v := range []string{"3.6.7", "3.7.2", "4.1.0"} { // 3.6.7: admitted before the host moved to 4.0.18 (owner, 18/12)
+		other, _ := fakeGem(t, v, "exit 1")
+		t.Setenv("CLOSURE_GEM", other)
+		_, _, err = FindGem(t.TempDir())
+		refusal(t, err, "only rubygems 4.0 is admitted (measured: 4.0.18)")
+	}
 	t.Setenv("CLOSURE_GEM", g)
 	if err := os.WriteFile(rc, []byte(":ssl_verify_mode: 0\n"), 0o644); err != nil {
 		t.Fatal(err)
@@ -218,14 +220,14 @@ func TestFindGem(t *testing.T) {
 	if err := os.Remove(rc); err != nil {
 		t.Fatal(err)
 	}
-	if l, v, err := FindGem(t.TempDir()); err != nil || filepath.Base(l) != "gem" || v != "3.6.7" {
+	if l, v, err := FindGem(t.TempDir()); err != nil || filepath.Base(l) != "gem" || v != "4.0.18" {
 		t.Fatalf("%q %q %v", l, v, err)
 	}
 }
 
 func gemRun(t *testing.T, body string, login, password string, es ...common.Entry) (*Closure, gemDone, error) {
 	t.Helper()
-	g, r := fakeGem(t, "3.6.7", body)
+	g, r := fakeGem(t, "4.0.18", body)
 	t.Setenv("CLOSURE_GEM", g)
 	t.Setenv("CLOSURE_RUBY", r)
 	old := gemSystemRC
