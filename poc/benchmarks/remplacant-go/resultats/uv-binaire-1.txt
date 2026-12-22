@@ -1,0 +1,101 @@
+début 2026-12-22T23:22:37Z
+uv : uv 0.13.9 (x86_64-unknown-linux-gnu) ; .uv-wrapped b310d0d99a50b0fd
+python : Python 3.13.12 ; uv.lock 7d9ce283eb132b3e
+-- UV-1 et UV-4 : uv sync --frozen --no-build --no-install-project
+== uv1 : code 0 ; réseau ouvert ; options : --no-build --no-install-project ; durée 0.65 s
+   verrou inchangé : oui
+   sortie (6 premières et 6 dernières lignes, 54 en tout) :
+     Using CPython 3.13.12 interpreter at: ~/.local/share/mise/installs/python/3.13.12/bin/python3.13
+     Creating virtual environment at: <W>/uv1/venv
+     Downloading pygments (1.2MiB)
+     Downloading ruff (12.8MiB)
+     Downloading uvloop (4.5MiB)
+     Downloading pydantic-core (1.9MiB)
+     ...
+      + typing-inspection==0.4.2
+      + urllib3==2.8.0
+      + uvicorn==0.37.0
+      + uvloop==0.21.0
+      + watchfiles==1.1.0
+      + websockets==15.0.1
+   programmes réussis :  1 execve("~/.local/share/mise/installs/python/3.13.12/bin/python3.13"; 1 execve("/nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin/uv"; 1 execve("/nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin/.uv-wrapped"; 1 execve("/usr/bin/env";
+   empreintes au verrou : 474
+   cache : 1879 fichiers ; au sha256 du verrou : 0 [] ; zips : 0 [] ; tars : 0 [] ; .whl, .tar.gz ou .zip par le nom : 0 []
+   maison : 0 fichiers ; au sha256 du verrou : 0 [] ; zips : 0 [] ; tars : 0 [] ; .whl, .tar.gz ou .zip par le nom : 0 []
+   tmp : 1 fichiers ; au sha256 du verrou : 0 [] ; zips : 0 [] ; tars : 0 [] ; .whl, .tar.gz ou .zip par le nom : 0 []
+   venv : 1898 fichiers ; au sha256 du verrou : 0 [] ; zips : 0 [] ; tars : 0 [] ; .whl, .tar.gz ou .zip par le nom : 0 []
+   compartiments : archive-v0 interpreter-v5 sdists-v11 wheels-v8
+   roues tirées (dist-info du cache) : 42, 42 paquets, sur 431 roues et 43 paquets du registre ; versions du verrou : 42 ; non tirés : ['colorama']
+-- UV-1, témoin : une roue du verrou posée dans une copie du cache doit être trouvée
+   roue posée : click-8.3.0-py3-none-any.whl
+   empreintes au verrou : 474
+   temoin-cache : 1880 fichiers ; au sha256 du verrou : 1 ['objet-sans-nom = click-8.3.0-py3-none-any.whl'] ; zips : 1 ['objet-sans-nom'] ; tars : 0 [] ; .whl, .tar.gz ou .zip par le nom : 0 []
+   compartiments : archive-v0 interpreter-v5 sdists-v11 wheels-v8
+   roues tirées (dist-info du cache) : 42, 42 paquets, sur 431 roues et 43 paquets du registre ; versions du verrou : 42 ; non tirés : ['colorama']
+-- UV-2 : canari dans le backend de construction du projet, sous --no-build
+== uv2-sans : code 1 ; réseau ouvert ; options : --no-build ; durée 0.14 s
+   verrou inchangé : oui
+   sortie (6 premières et 6 dernières lignes, 11 en tout) :
+     Using CPython 3.13.12 interpreter at: ~/.local/share/mise/installs/python/3.13.12/bin/python3.13
+     Creating virtual environment at: <W>/uv2-sans/venv
+        Building uv-docker-example @ file://<W>/uv2-sans/projet
+     error: Failed to build `uv-docker-example @ file://<W>/uv2-sans/projet`
+       cause: The build backend returned an error
+       cause: Call to `backend_banc.get_requires_for_build_editable` failed (exit status: 1)
+     ...
+       cause: Call to `backend_banc.get_requires_for_build_editable` failed (exit status: 1)
+     
+              [stderr]
+              canari du banc
+     
+     hint: Build failures usually indicate a problem with the package or the build environment
+   programmes réussis :  1 execve("<W>/uv2-sans/cache/builds-v0/.tmpbxUGNR/bin/python"; 1 execve("~/.local/share/mise/installs/python/3.13.12/bin/python3.13"; 1 execve("/nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin/uv"; 1 execve("/nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin/.uv-wrapped"; 1 execve("/usr/bin/env";
+   canari : déclenché
+== uv2-avec : code 0 ; réseau ouvert ; options : --no-build --no-install-project ; durée 0.94 s
+   verrou inchangé : oui
+   sortie (6 premières et 6 dernières lignes, 54 en tout) :
+     Using CPython 3.13.12 interpreter at: ~/.local/share/mise/installs/python/3.13.12/bin/python3.13
+     Creating virtual environment at: <W>/uv2-avec/venv
+     Downloading pydantic-core (1.9MiB)
+     Downloading pygments (1.2MiB)
+     Downloading ruff (12.8MiB)
+     Downloading uvloop (4.5MiB)
+     ...
+      + typing-inspection==0.4.2
+      + urllib3==2.8.0
+      + uvicorn==0.37.0
+      + uvloop==0.21.0
+      + watchfiles==1.1.0
+      + websockets==15.0.1
+   programmes réussis :  1 execve("~/.local/share/mise/installs/python/3.13.12/bin/python3.13"; 1 execve("/nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin/uv"; 1 execve("/nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin/.uv-wrapped"; 1 execve("/usr/bin/env";
+   canari : non
+-- UV-3 : click sans roue au verrou, --no-build, cache vide, sans réseau ; témoin : verrou intact, sans réseau
+== uv3 : code 2 ; réseau coupe ; options : --no-build --no-install-project ; durée 0.07 s
+   verrou inchangé : oui
+   sortie (6 premières et 6 dernières lignes, 3 en tout) :
+     Using CPython 3.13.12 interpreter at: ~/.local/share/mise/installs/python/3.13.12/bin/python3.13
+     Creating virtual environment at: <W>/uv3/venv
+     error: Distribution `click==8.3.0 @ registry+https://pypi.org/simple` can't be installed because it is marked as `--no-build` but has no binary distribution
+     ...
+     Using CPython 3.13.12 interpreter at: ~/.local/share/mise/installs/python/3.13.12/bin/python3.13
+     Creating virtual environment at: <W>/uv3/venv
+     error: Distribution `click==8.3.0 @ registry+https://pypi.org/simple` can't be installed because it is marked as `--no-build` but has no binary distribution
+   programmes réussis :  1 execve("~/.local/share/mise/installs/python/3.13.12/bin/python3.13"; 1 execve("/nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin/uv"; 1 execve("/nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin/.uv-wrapped"; 1 execve("/usr/bin/env";
+== uv3-temoin : code 2 ; réseau coupe ; options : --no-build --no-install-project ; durée 4.69 s
+   verrou inchangé : oui
+   sortie (6 premières et 6 dernières lignes, 12 en tout) :
+     Using CPython 3.13.12 interpreter at: ~/.local/share/mise/installs/python/3.13.12/bin/python3.13
+     Creating virtual environment at: <W>/uv3-temoin/venv
+     error: Failed to download `starlette==1.3.1`
+       cause: Request failed after 3 retries in 4.6s
+       cause: Failed to fetch: https://files.pythonhosted.org/packages/ec/bb/2799cc2ede3ed41131f8975621e7213dfc7ef4acbbaadfa440f32500c370/starlette-1.3.1-py3-none-any.whl
+       cause: error sending request for url (https://files.pythonhosted.org/packages/ec/bb/2799cc2ede3ed41131f8975621e7213dfc7ef4acbbaadfa440f32500c370/starlette-1.3.1-py3-none-any.whl)
+     ...
+       cause: client error (Connect)
+       cause: dns error
+       cause: error resolving DNS
+       cause: Device or resource busy (os error 16)
+     
+     hint: `starlette` (v1.3.1) was included because `uv-docker-example` (v0.1.0) depends on `fastapi` (v0.133.0) which depends on `starlette`
+   programmes réussis :  1 execve("~/.local/share/mise/installs/python/3.13.12/bin/python3.13"; 1 execve("/nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin/uv"; 1 execve("/nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin/.uv-wrapped"; 1 execve("/usr/bin/env";
+fin 2026-12-22T23:22:45Z

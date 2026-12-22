@@ -143,3 +143,42 @@ Mesurer UV-1 à UV-4 avec l'uv du magasin Nix avant de choisir entre A, B et C, 
   échoue, lui, sur une erreur de réseau.
 - **Programmes lancés** : relevés par `strace` (`execve`), sans prédiction, sauf une : sous `--no-build
   --no-install-project`, uv ne lance que l'interpréteur (et ce que celui-ci lance).
+
+## Mesures UV-1 à UV-4 (2026-12-22T23:22:37Z à 23:22:45Z, `banc/uv_binaire.sh` sur `b29fa14c`, journal `resultats/uv-binaire-1.txt`)
+
+Les quatre prédictions et les deux ajouts sont tenus. Portée : uv 0.13.9, Python 3.13.12, Linux x86_64, projet `uv-docker`.
+
+| N° | Mesuré |
+|---|---|
+| **UV-1** | code 0. **0 fichier** au sha256 du verrou (474 empreintes), sur 1 879 fichiers du cache et 1 898 de l'environnement virtuel ; `HOME` vide ; `TMPDIR` : un fichier de verrou vide. Aucun zip ni tar, même précédé d'autres octets. Témoin : la roue `click` posée sous un autre nom est trouvée |
+| **UV-2** | sous `--no-build` seul, **le canari se déclenche** (`get_requires_for_build_editable`, lancé par le Python d'un environnement de construction) ; avec `--no-install-project`, il ne se déclenche pas et le code est 0 |
+| **UV-3** | code 2, message qui nomme `click==8.3.0` et `--no-build`, en 0,07 s. Témoin (verrou intact, sans réseau) : erreur DNS après trois reprises |
+| **UV-4** | 42 roues, une par paquet, sur 431 ; `colorama` n'est pas tiré (marqueur `win32`) |
+| **Programmes** | sous `--no-build --no-install-project`, uv ne lance que l'interpréteur, une fois |
+
+- **G3 est donc fausse pour uv** : closure ne peut recontrôler aucune roue contre le verrou. Le point 2 de la section 1 n'est
+  plus seulement lu.
+- **Prix de B, en plus** : l'ensemble dépend aussi de l'interpréteur présent au prefetch (cp313 sert les 43 paquets, cp314 en
+  laisserait trois sans roue).
+- **Rien n'est écrit hors du banc** (`find -newermt` depuis 23:22:30Z) : 0 fichier dans le Python de mise, `~/.local/share/uv`,
+  `~/.config/uv` et `~/.local/bin` ; `~/.cache/uv` n'existe pas.
+- **Reste N** : le téléchargement par uv de dépendances de construction hors du verrou (le canari n'en déclare aucune).
+
+## Compléments, prédictions (avant `banc/uv_binaire2.sh`)
+
+La voie A est l'état actuel, mais closure n'a **jamais été lancé** sur un `uv.lock` avec `--wheels`. La recommander demande de la
+mesurer.
+
+- **UV-5, empreinte contrôlée par uv** (section 1, point 3, lu) : un chiffre de l'empreinte de la roue `click` est changé dans
+  une copie du verrou. **Prédiction** : code non nul, message d'empreinte qui nomme `click`, et `click` absent de
+  l'environnement virtuel et des arbres du cache. Réfutée si le code est 0.
+- **UV-6, voie A** : `closure fetch` avec `--wheels` sur `uv-docker`, binaire recompilé depuis le dépôt, pip 26 de mise par
+  `CLOSURE_PYTHON`, sans `--cache`. D'après `retain` et `pypiFiles` (`before.go`), sans cible, toutes les roues du verrou sont
+  prises. **Prédictions** :
+  - le binaire a le sha256 du rejeu 41 (`e282a404…`) ;
+  - code 0, aucun refus ; 431 roues et 43 sdists dans `deps/pip`, 570 crates ;
+  - les 474 empreintes du verrou sont toutes présentes, et `deps/pip` n'a aucun autre fichier ;
+  - 432 lancements de `python3` par closure (431 roues et une sonde) ;
+  - sdists et crates identiques à la fermeture de l'oracle (`uv-docker/nous`) ;
+  - sans `--wheels` : aucun lancement de `python3`, 0 roue, 43 sdists.
+- **UV-7, commandes d'uv 0.13.9** : ni `uv --help` ni `uv pip --help` ne liste `download` (l'absence n'est lue qu'en 0.13.8).
