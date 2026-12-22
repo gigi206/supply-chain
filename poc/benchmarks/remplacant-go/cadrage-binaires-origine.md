@@ -151,3 +151,7 @@ l'option « gomod d'abord » de la question d'ordre. Détail : [cadrage-gomod-bi
 **Correction du 2026-12-11 (cadrage yarn 1)** : dans la section 2, la ligne yarn 1 dit que le second lancement de Hermeto est
 « la même chose `--offline` ». C'est inexact : il ajoute `--skip-integrity-check` et n'a pas `--frozen-lockfile`
 (`yarn_classic/main.py`:137-142 et 168). Détail : [cadrage-yarn1-binaire.md](cadrage-yarn1-binaire.md).
+
+**Correction du 2026-12-22 (cadrage uv)** : le tableau de la section 3 donne uv « absent ». Il l'est du `PATH`, mais uv 0.13.9
+est dans le magasin Nix de l'hôte. Et la forme écrite, laissée à N, est lue : uv ne garde que des arbres décompressés, ni la
+roue ni le sdist. Détail : [cadrage-uv-binaire.md](cadrage-uv-binaire.md).

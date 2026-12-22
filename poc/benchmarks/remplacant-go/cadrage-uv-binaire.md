@@ -1,0 +1,128 @@
+# uv par le vrai uv : cadrage et prédictions, à sec
+
+Écrit à partir de 2026-12-22T23:18:56Z (`date -u`), avant toute mesure et tout code.
+
+**Mandat** : le propriétaire a répondu « continue » à une liste de trois restes (uv, « Bilan et Q7 », petits restes du banc).
+Il n'a **pas nommé uv** : c'est un choix de session, pris comme premier reste cité. Ce texte est donc à sec. Aucun uv n'a été
+lancé, aucun binaire n'a été extrait, et la suite est posée en question (section 6).
+
+- **Cadre général** : [cadrage-binaires-origine.md](cadrage-binaires-origine.md) ; état : [etat-en-vigueur.md](etat-en-vigueur.md).
+- **Code de Hermeto** (GPL), cité et jamais copié : 0.64.0, `hermeto/core/package_managers/python/uv/`. La copie lue est
+  identique au module du paquet 0.64.0 installé (`diff -rq`, `__pycache__` à part).
+- **Code d'uv** (Apache-2.0 ou MIT) : sdist `uv-0.13.8.tar.gz`, déjà en cache, sha256 `55c0b405…` égal à celui du
+  `uv.lock` d'`uv-sigstore`. Les références sont relatives à son dossier `crates/`.
+- **« Lu »** ne veut pas dire « mesuré » : sauf mention contraire, tout ce qui suit sur uv est lu, donc N.
+
+## 1. Lectures préalables (non prédites)
+
+### uv sur l'hôte : la mention « absent » était inexacte
+
+- uv est absent du `PATH` et de mise, mais **uv 0.13.9 est dans le magasin Nix**
+  (`/nix/store/4hiil2hm…-uv-0.13.9`). Le banc `cdx-temoins` des fermetures l'a déjà lancé le 30/11.
+- `bin/uv` est une enveloppe qui pose `UV_SYSTEM_CERTS=1` ; le binaire est `.uv-wrapped` (sha256 `b310d0d9…`).
+- `nix-store --query --roots` ne rend aucune racine : un ramasse-miettes de Nix peut l'effacer.
+- Mesurer avec lui ne demande **ni installation ni téléchargement d'uv**.
+- Les sources lues sont en 0.13.8 et le binaire en 0.13.9 : l'écart entre les deux n'est pas lu.
+- La roue `uv-0.13.8` (manylinux x86_64) est aussi en cache, au sha256 du verrou. En extraire le binaire se demanderait.
+
+### Ce que fait Hermeto
+
+- **Il ne lance pas uv** : aucun `run_cmd` ni `subprocess` dans le module.
+- **Sdists seulement** (`models.py`:445) ; un paquet du registre sans sdist est refusé (`models.py`:401-410). Une source `url`
+  prend son seul fichier, qui peut être une roue.
+- Empreintes contrôlées (`main.py`:160), git cloné en archive (`main.py`:237), dépendances de construction prises d'un
+  `requirements-build.txt` par le code de pip (`build_deps.py`:16-19).
+- `uv.lock` réécrit vers `deps/uv` (`main.py`:261), et quatre variables : `UV_OFFLINE`, `UV_FIND_LINKS`, `UV_FROZEN`,
+  `UV_NO_BINARY` (`main.py`:374-377).
+
+### Ce que fait closure aujourd'hui
+
+- Le lecteur (`internal/lockfiles/python.go`, fonction `uv`) rend une entrée `pypi` par sdist et par roue du verrou.
+- **Sans `--wheels`** : sdists seuls, par le client de closure, dans `deps/pip`.
+- **Avec `--wheels`** : les roues partent au **vrai pip** (`before.go`, `pypiFiles` ; `sources.go`, `pypi`). C'est lu et non
+  mesuré sur un `uv.lock` ; ce reste est nommé dans l'état, section pip.
+- **Façade** : `x-uv` est refusé par son nom, car `env` n'écrit aucun réglage uv (`internal/hermeto/input.go`:167-170).
+
+### Cas uv du banc (`~/.cache/supply-chain-argo-l3/fermetures/reel`)
+
+| Cas | Paquets | Du registre | Sdists | Roues au verrou | Sans empreinte | `deps/pip` de closure | `deps/uv` de Hermeto |
+|---|---|---|---|---|---|---|---|
+| `uv-docker` | 44 | 43 | 43 | 431 | 0 | 43 sdists | 43 sdists |
+| `uv-sigstore` | 86 | 85 | 85 | 1004 | 0 | 85 sdists | 85 sdists |
+
+Chaque paquet du registre a un sdist et au moins une roue. La racine est `editable = "."` dans les deux cas. Les scénarios de
+Hermeto (`uv_e2e`, `uv_sdist_only_sources`) ajoutent les sources `git`, `url` et `path`. Ces deux vrais verrous portent des
+groupes de développement et des extras, alors que le corpus de J1 n'en avait pas (P21, non tranchée).
+
+### Ce que fait uv (lu en 0.13.8)
+
+1. **Aucune commande ne se borne à télécharger** : ni `uv pip` ni les commandes de projet n'ont de `download`
+   (`uv-cli/src/lib.rs`:788-855 et 859-1052). La plus proche est `uv sync --frozen`, qui installe.
+2. **uv ne garde pas les fichiers du verrou** :
+   - une roue est décompressée au fil du flux (`uv-distribution/src/distribution_database.rs`:837-905), ou passe par un fichier
+     temporaire sans nom (:1204) ; seul l'arbre décompressé reste, et son `RECORD` peut être réparé (:924) ;
+   - un sdist est extrait, et seul son arbre reste (`uv-distribution/src/source/mod.rs`:2833-2871).
+   - **Observé pour un sdist**, dans le cache laissé par le banc du 30/11 (uv 0.13.9, `uv export` en ligne) :
+     `packaging-25.0.tar.gz` y est dépaqueté sous `sdists-v11/url/…/src`. Le cache compte 87 fichiers, aucune archive, et
+     aucun fichier n'a l'empreinte du verrou.
+3. **uv contrôle lui-même l'empreinte** pendant le flux (`distribution_database.rs`:199-213).
+4. **Pas de sdist téléchargé sans construction** : sous `--no-build`, le sdist n'est pas retenu et le paquet sans roue
+   compatible est une erreur (`uv-lock/src/lock/mod.rs`:6845 et suivantes). Sans cette option, le sdist est construit, donc
+   du code du paquet s'exécute.
+5. **La racine est construite même sous `--no-build`** : un paquet éditable ou du projet échappe à la porte
+   (`source/mod.rs`:2936-2946, `uv-installer/src/preparer.rs`:124-133). `--no-install-project`, `--no-install-workspace` et
+   `--no-install-local` l'écartent de la liste (`uv-configuration/src/install_options.rs`).
+6. **Une seule roue par paquet**, la meilleure pour la plateforme (`uv-lock/src/lock/mod.rs`:6722).
+
+## 2. Ce que cela change
+
+- **G3 ne tient pas** (« chaque fichier écrit par le binaire est contrôlé contre le verrou ») : closure n'a plus de fichier
+  dont recalculer l'empreinte. Il ne resterait que la parole d'uv.
+- **La forme `deps/pip` ne peut pas être refaite** depuis le cache d'uv, puisque les octets d'origine n'y sont plus.
+- **Les sdists ne passent pas** par uv sans exécuter du code, ce que le propriétaire refuse.
+- Les chapitres clos s'appuient sur un binaire qui laisse les octets du verrou, ou une forme que closure sait recontrôler
+  (zips de yarn, `.crate`, cache de npm). uv ne laisse ni l'un ni l'autre.
+
+## 3. Issues
+
+| Issue | Qui télécharge | Contrôle par closure | Prix |
+|---|---|---|---|
+| **A. Maintenir** | roues par le vrai pip, sdists par closure | complet, fichier par fichier | pour un `uv.lock`, le binaire d'origine n'est pas uv : écart au principe, à accepter nommément |
+| **B. Forme d'uv** | uv, dont le cache décompressé est livré tel quel | aucun sur les octets | une plateforme à la fois, aucun sdist, SBOM et consommateurs à refaire |
+| **C. Refuser** `uv.lock` | personne | — | un type de Hermeto en moins ; contraire à « ne pas être bloqué » |
+
+**Écartée** : un frontal local qui capterait ce qu'uv demande. closure ferait alors le vrai téléchargement et uv ne serait
+qu'un figurant, soit la substitution que le propriétaire refuse. **Écarté aussi** : lancer uv, puis tout retélécharger.
+
+**Penchant de session** : A, si la mesure UV-1 confirme la lecture. C'est déjà la règle validée du chapitre pip : le binaire
+pour les roues, closure pour les sdists.
+
+## 4. Mesures proposées, avec leurs prédictions
+
+Binaire : uv 0.13.9 du magasin Nix. Banc seul, outil inchangé, donc aucun rejeu complet.
+
+**Garde-fous de chaque lancement** : `env -i`, copie neuve du projet, `HOME`, `UV_CACHE_DIR` et environnement virtuel neufs,
+`UV_PYTHON_DOWNLOADS=never` (sinon uv peut installer un Python), `UV_NO_CONFIG=1`, `--frozen`. Réseau ouvert vers PyPI pour
+UV-1, UV-2 et UV-4 ; UV-3 sous `unshare -rn`.
+
+| N° | Mesure | Prédiction | Réfutée si |
+|---|---|---|---|
+| **UV-1** | `uv-docker`, `uv sync --frozen --no-build --no-install-project` : sha256 de chaque fichier du cache, face aux 474 empreintes du verrou (43 sdists et 431 roues) | code 0 ; **aucune** empreinte commune ; aucun `.whl` ni `.tar.gz`. Témoin : une roue du verrou posée dans le cache est bien trouvée | une seule empreinte commune |
+| **UV-2** | canari dans un backend de construction posé dans la copie du projet, sous `--no-build` | se déclenche sans `--no-install-project`, jamais avec | se déclenche avec l'option, ou ne se déclenche dans aucun cas |
+| **UV-3** | verrou où un paquet n'a plus de roue, `--no-build`, cache vide, sans réseau | échec qui nomme ce paquet et `--no-build`, sans erreur de réseau | erreur de réseau, ou code 0 |
+| **UV-4** | roues tirées en UV-1, comptées dans le cache | au plus une par paquet, donc au plus 43 sur 431 | plus de 43 |
+
+**UV-1 départage le chapitre** : réfutée, elle rouvre une voie où uv télécharge et closure recontrôle. Tenue, elle ne laisse
+que A, B et C. Les trois autres documentent le prix de B et le risque d'exécution.
+
+## 5. Ce que ce chapitre ne fait pas
+
+- **La façade `x-uv`** : son refus vient de la construction (réglages `UV_*`, verrou réécrit), pas de qui télécharge. C'est une
+  décision distincte.
+- **Les fichiers de réglage lus par uv** (`uv.toml`, `[tool.uv]` de `pyproject.toml`, présent dans `uv-sigstore`) : N.
+- **poetry** : `poetry.lock` suit aujourd'hui le même chemin que `uv.lock` (roues par pip). Le binaire poetry n'est pas étudié.
+- **Q7** : sous A, l'image de prefetch n'a pas besoin d'uv ; sous B, si.
+
+## 6. Question au propriétaire
+
+Mesurer UV-1 à UV-4 avec l'uv du magasin Nix avant de choisir entre A, B et C, ou passer à « Bilan et Q7 ».

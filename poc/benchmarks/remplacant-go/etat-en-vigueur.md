@@ -641,3 +641,12 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - forme actuelle `deps/maven` ;
   - porte du chemin de sortie ;
   - livraison du greffon par `CLOSURE_MAVEN_PLUGINS`.
+
+## uv (cadrage à sec du 2026-12-22, aucune décision)
+
+- **Rien ne change dans l'outil** : sdists d'un `uv.lock` par closure, roues par le vrai pip sous `--wheels`, `x-uv` refusé par
+  la façade.
+- **Lu dans uv 0.13.8, non mesuré** : aucune commande ne se borne à télécharger, et uv ne garde pas les fichiers du verrou. Le
+  modèle des autres chapitres (le binaire télécharge, closure recontrôle chaque fichier) ne s'y applique donc pas.
+- **uv 0.13.9 est sur l'hôte**, dans le magasin Nix : le mesurer ne demande aucune installation.
+- Issues, prédictions UV-1 à UV-4 et question ouverte : [cadrage-uv-binaire.md](cadrage-uv-binaire.md).
