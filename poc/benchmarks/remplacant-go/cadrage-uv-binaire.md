@@ -126,3 +126,20 @@ que A, B et C. Les trois autres documentent le prix de B et le risque d'exécuti
 ## 6. Question au propriétaire
 
 Mesurer UV-1 à UV-4 avec l'uv du magasin Nix avant de choisir entre A, B et C, ou passer à « Bilan et Q7 ».
+
+## Décision, et précisions avant la mesure (relevé `date -u` juste après la réponse : 2026-12-22T23:21:36Z)
+
+- **Décision du propriétaire** : « Mesurer uv (Reco.) ». Le chapitre uv est donc ouvert par lui, pour les mesures UV-1 à UV-4.
+  Le choix entre A, B et C reste à poser après elles.
+- **Script** : [banc/uv_binaire.sh](banc/uv_binaire.sh), et [banc/uv_cache.py](banc/uv_cache.py) pour comparer les fichiers aux
+  empreintes. Prédictions de la section 4 inchangées.
+- **Interpréteur** : Python 3.13.12 de mise, et non le Python 3.14 du système. Au verrou d'`uv-docker`, `httptools` 0.6.4,
+  `pydantic-core` 2.33.2 et `uvloop` 0.21.0 n'ont pas de roue pour cp314 : sous `--no-build`, UV-1 échouerait pour une raison
+  étrangère à la question. Lu dans les noms de roues, avant tout lancement.
+- **UV-1** : la recherche porte aussi sur `HOME`, `TMPDIR` et l'environnement virtuel, et sur tout zip ou tar, même précédé
+  d'autres octets (un `.http` qui embarquerait le corps).
+- **UV-2** : le canari est écrit par un backend local (`backend-path`), sans dépendance de construction, donc sans hatchling.
+- **UV-3** : le paquet est `click`. Témoin ajouté : le même lancement sans réseau, avec le verrou intact. **Prédiction** : il
+  échoue, lui, sur une erreur de réseau.
+- **Programmes lancés** : relevés par `strace` (`execve`), sans prédiction, sauf une : sous `--no-build
+  --no-install-project`, uv ne lance que l'interpréteur (et ce que celui-ci lance).
