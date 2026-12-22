@@ -657,3 +657,8 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
 - **Restes nommés** : roues d'un `poetry.lock` par pip (N) ; façade `x-uv` (décision distincte, non posée) ; commentaire périmé
   de `internal/hermeto/input.go`:169, à corriger avec le prochain changement de l'outil.
 - Détail et tableau des issues : [cadrage-uv-binaire.md](cadrage-uv-binaire.md).
+
+## Image de prefetch (Q7) : bilan à sec
+
+Le contenu attendu de l'image, type par type, et les options de Q7 sont dans [bilan-image-prefetch.md](bilan-image-prefetch.md).
+Rien n'est décidé : Q7 reste ouverte jusqu'à la revue de l'ADR 0009, toujours **Proposé**.
