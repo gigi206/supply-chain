@@ -632,7 +632,7 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - témoin de MV-4 ;
   - Java 27 seul mesuré, sans porte ;
   - ni mandataire ni identifiants, comme Hermeto ;
-  - roues `uv.lock` et `poetry.lock` par pip (lu, non mesuré, section pip).
+  - roues `poetry.lock` par pip (lu, non mesuré ; `uv.lock` mesuré le 2026-12-22, section uv).
 - **Choix de session, validés avec le chapitre** :
   - SHA-256 seul, Maven 3.10 seul, un seul dépôt par paquet ;
   - `.mvn` vide dans le projet et dans la sonde ;
@@ -642,11 +642,15 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - porte du chemin de sortie ;
   - livraison du greffon par `CLOSURE_MAVEN_PLUGINS`.
 
-## uv (cadrage à sec du 2026-12-22, aucune décision)
+## uv (mesuré le 2026-12-22, choix A, B ou C à poser au propriétaire)
 
-- **Rien ne change dans l'outil** : sdists d'un `uv.lock` par closure, roues par le vrai pip sous `--wheels`, `x-uv` refusé par
-  la façade.
-- **Lu dans uv 0.13.8, non mesuré** : aucune commande ne se borne à télécharger, et uv ne garde pas les fichiers du verrou. Le
-  modèle des autres chapitres (le binaire télécharge, closure recontrôle chaque fichier) ne s'y applique donc pas.
-- **uv 0.13.9 est sur l'hôte**, dans le magasin Nix : le mesurer ne demande aucune installation.
-- Issues, prédictions UV-1 à UV-4 et question ouverte : [cadrage-uv-binaire.md](cadrage-uv-binaire.md).
+- **Décision** : « Mesurer uv (Reco.) » (relevé 2026-12-22T23:21:36Z). L'outil n'a pas changé : sdists d'un `uv.lock` par
+  closure, roues par le vrai pip sous `--wheels`, `x-uv` refusé par la façade.
+- **Mesuré** (uv 0.13.9 du magasin Nix, Python 3.13.12, `uv-docker`) :
+  - uv ne laisse aucun fichier du verrou (0 sur 474 empreintes) : closure ne pourrait rien recontrôler ;
+  - il contrôle lui-même l'empreinte, et tire une roue par paquet pour une plateforme (42 sur 431) ;
+  - sous `--no-build` seul, il exécute le backend de construction du projet ; `--no-install-project` l'évite ;
+  - aucune commande ne se borne à télécharger.
+- **État actuel mesuré** : `closure fetch --wheels` y prend 431 roues par pip et 43 sdists, 474 empreintes sur 474.
+- **Reste N** : roues d'un `poetry.lock` par pip ; dépendances de construction qu'uv tirerait hors du verrou.
+- Détail et tableau des issues : [cadrage-uv-binaire.md](cadrage-uv-binaire.md).

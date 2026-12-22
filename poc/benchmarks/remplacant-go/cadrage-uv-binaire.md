@@ -182,3 +182,30 @@ mesurer.
   - sdists et crates identiques à la fermeture de l'oracle (`uv-docker/nous`) ;
   - sans `--wheels` : aucun lancement de `python3`, 0 roue, 43 sdists.
 - **UV-7, commandes d'uv 0.13.9** : ni `uv --help` ni `uv pip --help` ne liste `download` (l'absence n'est lue qu'en 0.13.8).
+
+## Compléments UV-5 à UV-7 (2026-12-22T23:25:57Z à 23:27:24Z, `banc/uv_binaire2.sh` sur `3bf74e02`, journal `resultats/uv-binaire-2.txt`)
+
+Toutes les prédictions sont tenues.
+
+- **UV-5** : code 1, « Hash mismatch for `click==8.3.0` » ; `click` n'est ni dans l'environnement ni dans les arbres du cache.
+  uv contrôle donc bien l'empreinte d'une roue. Il reste que closure ne peut pas le vérifier après lui.
+- **UV-6, voie A** (binaire `e282a404…`, celui du rejeu 41 ; pip 26.0.1) :
+  - avec `--wheels` : code 0, 0 refus, **431 roues par le vrai pip et 43 sdists par closure** ; les 474 empreintes du verrou
+    sont présentes, sans fichier de trop ; 432 lancements de `python3` ; 638 Mo en 77,6 s sous `strace` ;
+  - sans `--wheels` : 43 sdists, aucun `python3`, 6,1 s ;
+  - dans les deux cas, 43 sdists et 570 crates identiques à l'oracle ;
+  - le reste « roues d'un `uv.lock` par pip (lu, non mesuré) » est donc levé pour `uv.lock`. Il demeure pour `poetry.lock`.
+- **UV-7** : ni `uv` ni `uv pip` n'ont de commande `download` en 0.13.9.
+
+## Ce que les mesures laissent au choix du propriétaire
+
+| | A. Maintenir | B. Forme d'uv | C. Refuser |
+|---|---|---|---|
+| Roues d'`uv-docker` | 431, toutes plateformes | 42, pour une plateforme et un Python | 0 |
+| Sdists | 43 | 0 | 0 |
+| Fichiers recontrôlés par closure | 474 sur 474 | 0 | — |
+| Code à écrire | aucun | forme de sortie, SBOM, pièce E | un refus |
+| Écart au principe | le binaire des roues est pip, pas uv ; celui des sdists est closure | aucun pour les roues | aucun |
+
+**Recommandation de session : A.** Son prix est l'écart nommé : pour un `uv.lock`, le binaire d'origine ne serait pas uv. Rien
+n'est décidé.

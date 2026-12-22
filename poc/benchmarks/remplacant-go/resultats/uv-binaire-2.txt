@@ -1,0 +1,44 @@
+début 2026-12-22T23:25:57Z
+-- UV-7 : commandes d'uv (uv 0.13.9 (x86_64-unknown-linux-gnu))
+   uv  --help : code 0 ; auth run init add remove version sync lock export tree format check audit tool python pip venv build publish workspace cache self help 
+   lignes qui portent « download » : 2
+           --no-python-downloads  Disable automatic downloads of Python. [env:
+                                  "UV_PYTHON_DOWNLOADS=never"]
+   uv pip --help : code 0 ; compile sync install uninstall freeze list show tree check 
+   lignes qui portent « download » : 2
+           --no-python-downloads  Disable automatic downloads of Python. [env:
+                                  "UV_PYTHON_DOWNLOADS=never"]
+-- UV-5 : empreinte de la roue click changée d'un chiffre
+   code 1
+     Using CPython 3.13.12 interpreter at: ~/.local/share/mise/installs/python/3.13.12/bin/python3.13
+     Creating virtual environment at: <W>/venv
+     error: Failed to download `click==8.3.0`
+       cause: Hash mismatch for `click==8.3.0`
+     
+              Expected:
+                sha256:8b9f285302c6e3064f4330c05f05b81945b2a39544279343e6e7c5f27a9baddc
+     
+              Computed:
+                sha256:9b9f285302c6e3064f4330c05f05b81945b2a39544279343e6e7c5f27a9baddc
+     
+     hint: `click` (v8.3.0) was included because `uv-docker-example:dev` (v0.1.0) depends on `fastapi-cli[standard]` (v0.0.13) which depends on `uvicorn` (v0.37.0) which depends on `click`
+   click dans l'environnement : 0 ; arbres click du cache : 0
+-- UV-6 : closure fetch --wheels sur uv-docker, roues par le vrai pip
+   binaire : e282a404c3f7077868c7c7fd3244b784afb8929e3ca1a0a67f01222985abb9a2 ; pip : pip 26.0.1
+== avec --wheels : code 0 ; durée 77.6 s
+     pip: wheels downloaded by the real pip (pip 26.0.1 from ~/.local/share/mise/installs/python/3.13.12/lib/python3.13/site-packages/pip (python 3.13))
+     1046 files, 637985124 bytes, 1094 components, 1312 edges, 0 refused
+   closure.json : files 1046, refused 0
+   deps/pip : 431 roues, 43 autres ; deps/cargo : 570
+   empreintes du verrou présentes : 474 sur 474 ; fichiers hors verrou : 0
+   identiques à l'oracle : sdists 43 sur 43, crates 570 sur 570
+   programmes lancés : {'env': 1, 'closure': 1, 'python3 (lien de closure)': 432, 'git': 18, 'git-remote-https': 2} ; tentatives échouées : 862
+== sans --wheels : code 0 ; durée 6.1 s
+     615 files, 91503295 bytes, 663 components, 78 edges, 0 refused
+   closure.json : files 615, refused 0
+   deps/pip : 0 roues, 43 autres ; deps/cargo : 570
+   empreintes du verrou présentes : 43 sur 474 ; fichiers hors verrou : 0
+   identiques à l'oracle : sdists 43 sur 43, crates 570 sur 570
+   programmes lancés : {'env': 1, 'closure': 1, 'git': 18, 'git-remote-https': 2} ; tentatives échouées : 0
+   Python de mise : 0 entrée(s) modifiée(s)
+fin 2026-12-22T23:27:24Z
