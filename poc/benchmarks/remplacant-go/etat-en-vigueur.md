@@ -642,15 +642,18 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - porte du chemin de sortie ;
   - livraison du greffon par `CLOSURE_MAVEN_PLUGINS`.
 
-## uv (mesuré le 2026-12-22, choix A, B ou C à poser au propriétaire)
+## uv : garder l'existant (décidé le 2026-12-22)
 
-- **Décision** : « Mesurer uv (Reco.) » (relevé 2026-12-22T23:21:36Z). L'outil n'a pas changé : sdists d'un `uv.lock` par
-  closure, roues par le vrai pip sous `--wheels`, `x-uv` refusé par la façade.
+- **Décisions** : « Mesurer uv (Reco.) » (relevé 2026-12-22T23:21:36Z), puis **« Garder l'existant »** (23:28:32Z).
+- **En vigueur, outil inchangé** : sdists d'un `uv.lock` par closure, roues par le vrai pip sous `--wheels`, `x-uv` refusé par
+  la façade.
+- **Écart accepté au principe du 06/12** : pour un `uv.lock`, le binaire d'origine n'est pas uv.
 - **Mesuré** (uv 0.13.9 du magasin Nix, Python 3.13.12, `uv-docker`) :
   - uv ne laisse aucun fichier du verrou (0 sur 474 empreintes) : closure ne pourrait rien recontrôler ;
   - il contrôle lui-même l'empreinte, et tire une roue par paquet pour une plateforme (42 sur 431) ;
   - sous `--no-build` seul, il exécute le backend de construction du projet ; `--no-install-project` l'évite ;
   - aucune commande ne se borne à télécharger.
 - **État actuel mesuré** : `closure fetch --wheels` y prend 431 roues par pip et 43 sdists, 474 empreintes sur 474.
-- **Reste N** : roues d'un `poetry.lock` par pip ; dépendances de construction qu'uv tirerait hors du verrou.
+- **Restes nommés** : roues d'un `poetry.lock` par pip (N) ; façade `x-uv` (décision distincte, non posée) ; commentaire périmé
+  de `internal/hermeto/input.go`:169, à corriger avec le prochain changement de l'outil.
 - Détail et tableau des issues : [cadrage-uv-binaire.md](cadrage-uv-binaire.md).

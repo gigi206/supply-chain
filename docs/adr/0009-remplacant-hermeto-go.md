@@ -760,3 +760,18 @@ prédictions : 183 gems au sha256 de l'oracle, dont 163 sur 163 au sha256 de `CH
 kamal et gemspec n'en ont pas), mêmes demandes et mêmes traces (rien lancé, rien joint hors
 du frontal) qu'en 3.6.7. Le prix « phase 3 non rejouée sous rubygems 4.0 » est levé. Rien ne change dans l'outil. Statut
 inchangé : **Proposé**.
+
+## Additif du 2026-12-22 : uv, garder l'existant
+
+*Chapitre uv (cadrage et mesures `poc/benchmarks/remplacant-go/cadrage-uv-binaire.md`)*. Décisions du propriétaire :
+- **« Mesurer uv (Reco.) »** (relevé 2026-12-22T23:21:36Z) ;
+- **« Garder l'existant »** (relevé 2026-12-22T23:28:32Z).
+
+**Mesures** (uv 0.13.9, Python 3.13.12, projet `uv-docker`, prédictions commitées avant) : uv contrôle lui-même les
+empreintes, mais ne laisse aucun fichier du verrou sur le disque (0 sur 474 empreintes), si bien que closure ne pourrait rien
+recontrôler. Il ne tire qu'une roue par paquet, pour une plateforme et un Python (42 sur 431), n'a aucune commande de
+téléchargement seul, et exécute le backend de construction du projet sous `--no-build` sans `--no-install-project`.
+**Effet** : aucun changement de l'outil. Pour un `uv.lock`, closure télécharge les sdists et le vrai pip les roues ; mesuré ici
+pour la première fois : 431 roues et 43 sdists, 474 empreintes sur 474. **Prix accepté** : un écart au principe « utiliser les
+vrais binaires d'origine », car pour un `uv.lock` ce n'est pas uv qui télécharge. L'image de prefetch (Q7) n'a pas besoin d'uv.
+La façade refuse toujours `x-uv`. Statut inchangé : **Proposé**.

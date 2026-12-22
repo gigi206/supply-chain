@@ -209,3 +209,13 @@ Toutes les prédictions sont tenues.
 
 **Recommandation de session : A.** Son prix est l'écart nommé : pour un `uv.lock`, le binaire d'origine ne serait pas uv. Rien
 n'est décidé.
+
+## Décision du propriétaire (relevé `date -u` juste après la réponse : 2026-12-22T23:28:32Z)
+
+**« Garder l'existant »** : issue A. Pour un `uv.lock`, closure télécharge les sdists et le vrai pip les roues (`--wheels`) ;
+uv n'est pas lancé. La question nommait l'écart au principe (le binaire d'origine n'est pas uv). Aucun code ne change, donc
+aucun rejeu. Le chapitre uv est clos, avec trois restes nommés :
+- la façade refuse toujours `x-uv` (réglages `UV_*` et verrou réécrit non écrits) : décision distincte, non posée ;
+- les roues d'un `poetry.lock` par pip restent non mesurées ;
+- le commentaire de `internal/hermeto/input.go`:169 (« uv not measured: not installed on the bench host ») est périmé, à corriger avec le prochain
+  changement de l'outil.
