@@ -1,0 +1,25 @@
+222 files, 219543349 bytes, 222 components, 895 edges, 0 refused
+1 files, 316680 bytes, 1 components, 0 edges, 0 refused
+1 files, 316680 bytes, 1 components, 0 edges, 0 refused
+167 files, 240140655 bytes, 162 components, 456 edges, 0 refused
+référence deb : syft code 0, 162 paquets ; forme : ['pkg:deb/debian/binutils@2.44-3?arch=amd64&distro=debian-13', 'pkg:deb/debian/libbinutils@2.44-3?arch=amd64&distro=debian-13&upstream=binutils', 'pkg:deb/debian/libc6@2.41-12%2Bdeb13u4?arch=amd64&distro=debian-13&upstream=glibc', 'pkg:deb/debian/libstdc%2B%2B-14-dev@14.2.0-19?arch=amd64&distro=debian-13&upstream=gcc-14']
+référence rpm : syft code 0, 223 paquets ; forme : ['pkg:rpm/rocky/binutils@2.35.2-67.el9_7.1?arch=x86_64&distro=rocky-9.7&upstream=binutils-2.35.2-67.el9_7.1.src.rpm', 'pkg:rpm/rocky/glibc@2.34-231.el9_7.10?arch=x86_64&distro=rocky-9.7&upstream=glibc-2.34-231.el9_7.10.src.rpm', 'pkg:rpm/rocky/libstdc%2B%2B@11.5.0-11.el9?arch=x86_64&distro=rocky-9.7&upstream=gcc-11.5.0-11.el9.src.rpm']
+façade rpm face à Hermeto : noms et PURL égaux (222, 222) ; PURL seules égales
+ref-deb.json                     -             code 0 ; 1347 triplets, 410 identifiants,  85 paquets
+deb/bom.json                     -             code 0 ; 1347 triplets, 410 identifiants,  85 paquets ; face à la référence : manquent 0 (0 identifiants) , en plus 0 
+deb/bom.spdx.json                -             code 0 ; 1347 triplets, 410 identifiants,  85 paquets ; face à la référence : manquent 0 (0 identifiants) , en plus 0 
+deb/bom.json                     debian:13     code 0 ; 1347 triplets, 410 identifiants,  85 paquets ; face à la référence : manquent 0 (0 identifiants) , en plus 0 
+ref-rpm.json                     -             code 0 ; 1765 triplets, 634 identifiants, 120 paquets
+rpm/bom.json                     -             code 0 ;    0 triplets,   0 identifiants,   0 paquets ; face à la référence : manquent 1765 (634 identifiants) [('CVE-2005-2541', 'tar', '2:1.34-9.el9_7'), ('CVE-2013-4235', 'shadow-utils', '2:4.9-15.el9')], en plus 0  ; distribution inconnue signalée
+rpm/bom.json                     rockylinux:9.7 code 0 ; 1765 triplets, 634 identifiants, 120 paquets ; face à la référence : manquent 0 (0 identifiants) , en plus 0 
+rpm/bom.spdx.json                rockylinux:9.7 code 0 ; 1765 triplets, 634 identifiants, 120 paquets ; face à la référence : manquent 0 (0 identifiants) , en plus 0 
+facade-rpm-cyclonedx/bom.json    -             code 0 ;    0 triplets,   0 identifiants,   0 paquets ; face à la référence : manquent 1765 (634 identifiants) [('CVE-2005-2541', 'tar', '2:1.34-9.el9_7'), ('CVE-2013-4235', 'shadow-utils', '2:4.9-15.el9')], en plus 0  ; distribution inconnue signalée
+facade-rpm-cyclonedx/bom.json    rockylinux:9.7 code 0 ;  587 triplets, 582 identifiants,  40 paquets ; face à la référence : manquent 1178 (52 identifiants) [('CVE-2021-20197', 'binutils-gold', '2.35.2-67.el9_7.1'), ('CVE-2021-27290', 'nodejs-libs', '1:16.20.2-8.el9_4')], en plus 0 
+facade-rpm-spdx/bom.json         rockylinux:9.7 code 0 ;  587 triplets, 582 identifiants,  40 paquets ; face à la référence : manquent 1178 (52 identifiants) [('CVE-2021-20197', 'binutils-gold', '2.35.2-67.el9_7.1'), ('CVE-2021-27290', 'nodejs-libs', '1:16.20.2-8.el9_4')], en plus 0 
+hermeto-rpm.json                 rockylinux:9.7 code 0 ;  715 triplets, 710 identifiants,  45 paquets ; face à la référence : manquent 1765 (51 identifiants) [('CVE-2005-2541', 'tar', '2:1.34-9.el9_7'), ('CVE-2013-4235', 'shadow-utils', '2:4.9-15.el9')], en plus 715 [('CVE-2005-2541', 'tar', '2:1.34'), ('CVE-2013-4235', 'shadow-utils', '2:4.9')]
+s-lodash/bom.json                -             code 0 ;    4 triplets,   4 identifiants,   1 paquets ; [('GHSA-29mw-wpgm-hmr9', 'lodash', '4.17.20'), ('GHSA-35jh-r3h4-6jhm', 'lodash', '4.17.20'), ('GHSA-r5fr-rjxr-66jc', 'lodash', '4.17.20'), ('GHSA-xxjr-mmjv-4gpg', 'lodash', '4.17.20')]
+s-lodash/bom.spdx.json           -             code 0 ;    4 triplets,   4 identifiants,   1 paquets ; [('GHSA-29mw-wpgm-hmr9', 'lodash', '4.17.20'), ('GHSA-35jh-r3h4-6jhm', 'lodash', '4.17.20'), ('GHSA-r5fr-rjxr-66jc', 'lodash', '4.17.20'), ('GHSA-xxjr-mmjv-4gpg', 'lodash', '4.17.20')]
+facade-lodash-cyclonedx/bom.json -             code 0 ;    4 triplets,   4 identifiants,   1 paquets ; [('GHSA-29mw-wpgm-hmr9', 'lodash', '4.17.20'), ('GHSA-35jh-r3h4-6jhm', 'lodash', '4.17.20'), ('GHSA-r5fr-rjxr-66jc', 'lodash', '4.17.20'), ('GHSA-xxjr-mmjv-4gpg', 'lodash', '4.17.20')]
+facade-lodash-spdx/bom.json      -             code 0 ;    4 triplets,   4 identifiants,   1 paquets ; [('GHSA-29mw-wpgm-hmr9', 'lodash', '4.17.20'), ('GHSA-35jh-r3h4-6jhm', 'lodash', '4.17.20'), ('GHSA-r5fr-rjxr-66jc', 'lodash', '4.17.20'), ('GHSA-xxjr-mmjv-4gpg', 'lodash', '4.17.20')]
+s-openssl/bom.json               -             code 0 ;    0 triplets,   0 identifiants,   0 paquets ; []
+s-openssl/bom.spdx.json          -             code 0 ;    0 triplets,   0 identifiants,   0 paquets ; []
