@@ -58,7 +58,8 @@ Aucune ligne de code de l'outil ne change, commentaire mis à part.
 - **YF0 et generic étendu**, faussés au rejeu 42 par le disque plein : égaux au rejeu 41 ;
 - **aléas** : PW10 comme aux rejeux 36, 37, 40 et 42 ; PW4b nomme une autre roue, mêmes comptes ; MT-403 dans la distribution
   mesurée ; nombre de demandes de pnpm ; ordre des messages de yarn ;
-- **Hermeto, pas closure** : `fichier-dossier`, `devlib` ou `prodlib` nommé en premier (alternait déjà), doublons generic de l'oracle ;
+- **Hermeto, pas closure** : `fichier-dossier`, `devlib` ou `prodlib` nommé en premier (alternait déjà) ;
+- **prototype figé `fermer.py`, pas closure** : sorties C13 de l'oracle (voir « Valeurs hors plage ») ;
 - **yarn seul, sans closure** : 1104 connexions au lieu de 1200, déjà vu ;
 - **hôte et banc** : version de mise, commits et chemins temporaires.
 
@@ -80,6 +81,21 @@ Relevé des rejeux 36 à 42, fait **après** le premier commit de ce verdict : t
 passages) : l'écart est un aléa si le code et l'absence de `bom.json` sont les mêmes à chaque passage, si les plages des deux binaires se
 recouvrent, et si closure rend une seule sortie par cas C13. Une plage du nouveau binaire disjointe de l'ancienne ferait retirer « tenue » à MO-3.
 L'oracle de C13 est `fermer.py`, le prototype Python figé : closure n'y intervient pas.
+
+**Mesuré** (`resultats/modernisation-hors-plage.txt`, 10:37:07Z à 10:43:23Z) : **critère tenu, MO-3 reste tenue.**
+
+| Cas, 12 passages par binaire | `e282a404` | `8b5cb91b` | Code, `bom.json` |
+|---|---|---|---|
+| MT-403 pnpm | 45 à 456 | 117 à 495 | 5, absent, partout |
+| X5 pnpm-altere | 506 à 523 | 504 à 523 | 5, absent, partout |
+
+- L'ancien binaire atteint 523 et descend sous 67 : la plage connue était trop étroite, le compilateur n'y est pour rien.
+- C13 : closure rend une seule sortie par cas sur 12 passages.
+- **Non reproduit** : la troisième sortie de l'oracle, où il ne garde que le purl de yarnpkg, vue deux fois au rejeu 43 et jamais ailleurs
+  (rejeux 36 à 42, puis 12 passages). C'est un défaut du prototype figé, de cause non établie ; il ne touche pas closure.
+
+**Scripts retouchés que le rejeu ne lance pas** (`nexus_capture_pip.sh`, `pip_essai.sh`, `pnpm_essai.sh`, `uv_binaire2.sh`) : leur étape de
+compilation, jouée seule, rend `8b5cb91b…` dans les quatre. Le reste de ces scripts n'est pas rejoué.
 
 ## Effet
 

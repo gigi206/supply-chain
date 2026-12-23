@@ -781,8 +781,8 @@ La façade refuse toujours `x-uv`. Statut inchangé : **Proposé**.
 *Essai d'image (cadrage `poc/benchmarks/remplacant-go/cadrage-image-prefetch.md`), puis modernisation
 (`cadrage-modernisation.md`)*. Décisions du propriétaire : lancer l'essai d'image sur l'hôte, puis **« Moderniser closure »**.
 
-**Mesures** (prédictions commitées avant) : une image sans base, construite sans réseau, avec closure, Go 1.27.3, node 22.22.2 et
-git du nixpkgs épinglé, a le même digest sur deux constructions. closure y donne, sans compte root, les mêmes fermetures que sur
+**Mesures** (prédictions commitées avant) : une image sans base, construite sans réseau, avec closure, Go 1.27.3, node 22.22.2,
+git et Python 3.13.12 du nixpkgs épinglé, a le même digest sur deux constructions. closure y donne, sans compte root, les mêmes fermetures que sur
 l'hôte pour gomod et npm. Le binaire d'alors acceptait un serveur TLS qui ne signe qu'en SHA-1, à cause de la ligne `go 1.24` et quel que
 soit le compilateur. **Effet** : `go.mod` passe à `go 1.27`, le binaire en vigueur est `8b5cb91b` (Go 1.27.3), et ce serveur est refusé. Rejeu 43
 égal au rejeu 41, aux aléas connus près. **Prix** : un serveur interne limité à SHA-1 est désormais refusé ; Go 1.27 est exigé pour

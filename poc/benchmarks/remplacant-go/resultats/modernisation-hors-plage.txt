@@ -1,0 +1,22 @@
+ancien : e282a404c3f70778
+neuf : 8b5cb91bbc208eff
+mt403 ancien : codes et bom  12 5 sans-bom; 200 servis : 45 79 126 223 232 250 284 340 359 417 452 456 
+mt403 neuf : codes et bom  12 5 sans-bom; 200 servis : 117 161 169 199 216 283 351 378 467 468 478 495 
+altere ancien : codes et bom  12 5 sans-bom; 200 servis : 506 506 507 508 509 509 510 510 515 516 523 523 
+altere neuf : codes et bom  12 5 sans-bom; 200 servis : 504 504 506 507 507 509 509 509 510 511 514 523 
+
+== doublon-url
+closure : 1 sortie(s) distincte(s) sur 12 passages
+oracle : 2 sortie(s) distincte(s) sur 12 passages
+== meme-contenu
+closure : 1 sortie(s) distincte(s) sur 12 passages
+oracle : 2 sortie(s) distincte(s) sur 12 passages
+== doublon
+closure : 1 sortie(s) distincte(s) sur 12 passages
+oracle : 1 sortie(s) distincte(s) sur 12 passages
+
+compilation des quatre scripts retouchés (étape seule) :
+nexus_capture_pip 8b5cb91bbc208eff
+pip_essai 8b5cb91bbc208eff
+pnpm_essai 8b5cb91bbc208eff
+uv_binaire2 8b5cb91bbc208eff
