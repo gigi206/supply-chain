@@ -658,7 +658,13 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   de `internal/hermeto/input.go`:169, à corriger avec le prochain changement de l'outil.
 - Détail et tableau des issues : [cadrage-uv-binaire.md](cadrage-uv-binaire.md).
 
-## Image de prefetch (Q7) : bilan à sec
+## Image de prefetch (Q7) : bilan et essai sur l'hôte
 
 Le contenu attendu de l'image, type par type, et les options de Q7 sont dans [bilan-image-prefetch.md](bilan-image-prefetch.md).
 Rien n'est décidé : Q7 reste ouverte jusqu'à la revue de l'ADR 0009, toujours **Proposé**.
+
+Essai du 2026-12-23 ([cadrage-image-prefetch.md](cadrage-image-prefetch.md)), pour gomod et npm, sur l'hôte seulement :
+- image identique sur deux constructions (`e407e585…`, 221 Mo) ; mêmes fermetures dans l'image et sur l'hôte ;
+- closure compilé par Go 1.27.3 (`b338360d…`) passe le rejeu 42, deux bancs rejoués après un disque plein. **Non adopté** : le binaire
+  en vigueur reste `e282a404…` ;
+- à régler avant un service : ligne `go` de `go.mod` (réglages TLS d'avant Go 1.25), nom du dossier des sources (racine du SBOM).

@@ -29,6 +29,9 @@ MVN_FERMETURE=$HOME/.local/share/mise/installs/aqua-apache-maven/3.10.2/apache-m
 export JAVA_HOME=/home/linuxbrew/.linuxbrew/Cellar/openjdk/27.0.1.1/libexec
 export CLOSURE_MAVEN_PLUGINS=$R/maven-greffon/depot
 export PATH="$PY_FERMETURE:$GO_FERMETURE:$NODE_FERMETURE:$CARGO_FERMETURE:$PNPM_FERMETURE:$MVN_FERMETURE:$PATH"
+# un rejeu écrit environ 60 Go (mesuré le 23/12/2026 ; disque plein au rejeu 42, deux bancs à rejouer)
+libre=$(df -BG --output=avail "$R" | tail -1 | tr -dc 0-9)
+[ "$libre" -ge "${LIBRE_MIN:-80}" ] || { echo "REFUS : $libre Go libres sous $R, ${LIBRE_MIN:-80} attendus"; exit 1; }
 mkdir -p "$D/bin"
 echo "début $(date -u +%FT%TZ) ; commit $(git rev-parse --short HEAD) ; dossier $D"
 echo "go qui compile closure : $(env -u GOROOT "$GO" version)"

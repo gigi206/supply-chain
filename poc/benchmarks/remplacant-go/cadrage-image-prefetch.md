@@ -55,7 +55,7 @@ Journaux : `resultats/image-prefetch-*.txt`. Heures relevées par le script.
 | N° | Issue | Mesure |
 |---|---|---|
 | IP-1 | **tenue** | npm 10.9.7 avec node 22.22.2, admis par closure. |
-| IP-2 | en cours | Deux compilations identiques : `b338360d4fd83ee0…`. Rejeu 42 lancé le 2026-12-23T08:10:28Z avec ce binaire. |
+| IP-2 | **tenue, deux bancs rejoués** | Deux compilations identiques : `b338360d4fd83ee0…`. Rejeu 42 complet avec ce binaire (08:10:28Z à 09:13:21Z) : mêmes bilans que le rejeu 41, aléas dans leurs plages passées. Deux bancs faussés par un disque plein, rejoués seuls et égaux (voir plus bas). |
 | IP-3 | **tenue** | `sha256:e407e5859fc5d4a821245372e708dfd08d815d636786091399f0aa9970143d37` deux fois ; archive de 221 Mo (198 pour l'image en service). |
 | IP-4 | **tenue au passage 2** | 7 fichiers identiques, SBOM et `closure.json` compris, entre l'image, l'hôte, et l'hôte avec node et git de Nix. |
 | IP-5 | **tenue au passage 2** | 14 fichiers identiques pour `npm-chalk`. git trouve les autorités sans variable, et git 2.51.2 donne les mêmes archives que celui de l'hôte. |
@@ -68,13 +68,25 @@ Journaux : `resultats/image-prefetch-*.txt`. Heures relevées par le script.
 `closure.json` étaient identiques. closure donne au composant racine le nom du dossier des sources, et le banc nommait ces dossiers
 différemment. Au passage 2, ils s'appellent tous `depot`, comme dans la tâche.
 
+**Rejeu 42, lecture de IP-2** (`banc/rejeux_compare.sh`, dates, dossiers et empreinte neutralisés) :
+- **Disque plein pendant le rejeu.** Il a écrit 60 Go, l'image 10, pour 75 Go libres au départ, non contrôlés avant le lancement. Deux
+  bancs portent l'erreur « no space left » : `yarn_projet` (YF0 refusé) et `generic_etendu` (deux cas illisibles).
+- **Reprise de ces deux bancs seuls** (09:14:45Z à 09:15:23Z, même binaire) : toutes leurs lignes sont dans le rejeu 41, sauf celle qui
+  affiche l'empreinte du binaire.
+- **Aléas** : PW4b et PW10 au même résultat que les rejeux 36, 37 et 40. MT-403 (porteur pip) : 14 sdists écrits et 1 refusé par le 403, soit
+  les 15 attendus, comme aux rejeux 39 à 41. Le 403 est tombé sur le dernier : aucun refus « après le 403 » cette fois, valeur nouvelle.
+- **Autres différences** : commits et chemins propres au banc, comptes de connexions, version de mise de l'hôte (2026.12.10 puis 2026.12.14).
+- `X5 KO pnpm-redirige` figure à l'identique au rejeu 41.
+- `rejeu_final.sh` refuse maintenant de partir sous 80 Go libres.
+
 ### Constats
 
 1. **Nom du composant racine.** Dans la tâche en service, les sources sont toujours clonées dans `/tmp/depot`. Avec `closure fetch`, le SBOM de
    chaque projet aurait donc `depot` pour racine. À régler dans la tâche (nom du dossier) si closure y entre.
 2. **Réglages TLS anciens malgré Go 1.27.3.** `go.mod` reste à `go 1.24` ; le binaire porte `tlssha1=1` et `tlssecpmlkem=0` (relevé
    `go version -m`). `tlssha1=1` est la valeur d'avant Go 1.25 (`internal/godebugs/table.go`) et admet encore SHA-1 dans la
-   négociation. Changer de compilateur ne suffit pas : il faut aussi relever la ligne `go`, ce qui demande un nouveau rejeu.
+   négociation. Ce n'est pas un recul face au binaire en vigueur (Go 1.24.7, d'avant ce changement). Mais changer de compilateur ne suffit
+   pas : il faut aussi relever la ligne `go`, ce qui demande un nouveau rejeu.
 3. **`prefetch.sh image` (brique 03) devrait échouer sur l'hôte actuel** (déduit, non lancé). Sa ligne 87 emploie `cp -a --parents` avec
    un chemin absolu. Le `cp` d'uutils 0.12.0, posé par la mise à jour du 15 décembre, prend alors la source pour destination et
    s'arrête (reproduit à part). Le banc passe par un chemin relatif. La brique 03 n'est pas modifiée.
@@ -85,3 +97,9 @@ différemment. Au passage 2, ils s'appellent tous `depot`, comme dans la tâche.
 - Le cluster : pas de pod, pas de Kata, pas de politique réseau, pas d'autorité privée montée.
 - Les autres types : ni leurs binaires ni leurs portes ne sont dans l'image.
 - La santé des versions : le dernier correctif de Go, node et git reste à choisir au moment de signer.
+
+## Bilan
+
+L'essai A1, B1 et C1 est concluant **sur l'hôte**. L'image se construit à l'identique, et closure y donne les mêmes fermetures que hors de
+l'image, pour gomod et npm. Q7 reste ouverte et l'ADR 0009 reste Proposé. Le binaire en vigueur ne change pas (`e282a404…`) :
+`b338360d…` est prêt et rejoué, à adopter sur décision, de préférence avec la ligne `go` relevée.

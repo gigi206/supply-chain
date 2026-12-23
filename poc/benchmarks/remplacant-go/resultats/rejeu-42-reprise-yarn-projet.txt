@@ -1,0 +1,8 @@
+== YF0 : façade donnée (b338360d), sortie sous un parent piégé
+YF0 : code 0 ; canaris [] ; bom.json : oui ; 
+YP3 : code 0 ; zips 622 ; demandes registre 1 : 619, registre 2 : 0 ; canaris [] ; 
+YE0 : code 0 ; zips 622 ; demandes registre 1 : 619, registre 2 : 0 ; canaris [] ; 
+YE1 : code 0 ; zips 622 ; demandes registre 1 : 619, registre 2 : 0 ; canaris [] ; 
+YC0 : code 0 ; zips 622 ; demandes registre 1 : 619, registre 2 : 0 ; canaris [] ; 
+YC1 : code 1 ; zips 0 ; demandes registre 1 : 0, registre 2 : 0 ; canaris [] ; 
+YS : demandes à portée (exemples) : 200 yarn /@adobe%2fcss-tools/-/css-tools-4.4.2.tgz [got (https://github.com/sindresorhus/got)] 200 yarn /@asamuzakjp%2fcss-color/-/css-color-5.1.11.tgz [got (https://github.com/sindresorhus/got)] 200 yarn /@asamuzakjp%2fdom-selector/-/dom-selector-7.1.1.tgz [got (https://github.com/sindresorhus/got)] 
