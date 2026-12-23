@@ -1,3 +1,113 @@
+# ADR 0009 : closure, remplaçant de Hermeto écrit en Go
+
+- **Statut** : **Proposé**, version définitive rédigée le 2026-12-23T19:38:22Z, à accepter ou non par le propriétaire. « Accepté » voudrait dire : closure est l'outil retenu pour remplacer Hermeto. Ce ne serait **pas** une mise en service.
+- **Date** : 2026-12-03, réécrit le 2026-12-23
+- **Décideurs** : propriétaire du projet
+- **Références** : [état en vigueur](../../poc/benchmarks/remplacant-go/etat-en-vigueur.md), [revue](../../poc/benchmarks/remplacant-go/revue-adr-0009.md), [cadrage](../../poc/benchmarks/remplacant-go/README.md), [mode d'emploi de l'outil](../../poc/benchmarks/remplacant-go/fermeture/README.md)
+
+Le texte d'origine et tous ses additifs, avec les mots exacts du propriétaire, suivent sans changement sous « Historique ». En cas de contradiction, ce corps-ci l'emporte.
+
+## Contexte
+
+**La demande** : un outil à nous qui fasse mieux que Hermeto. Il récupère les dépendances d'après les verrous pour une construction hors réseau, contrôle chaque fichier, et écrit des SBOM avec arêtes, portée et licences, en SPDX et en CycloneDX.
+
+**Ce qui manquait à Hermeto** 0.64.0 : aucune licence ni arête dans ses SBOM (lu dans son modèle pour tous les types, mesuré pour une partie) ; une entrée sans empreinte admise avec un simple avertissement pour plusieurs types ; des langages non couverts.
+
+**Le critère du 27 novembre** freinait toute réécriture de Hermeto. Le propriétaire l'a levé par écrit pour ce remplaçant le 4 décembre (« je valide »).
+
+**Le principe du 6 décembre**, qui gouverne le téléchargement : « je veux utiliser les vrais binaires d'origine pour être fiable, je ne veux en aucun cas me substitué au binaire d'origine. Et il ne faut pas faire exécuter de script de fetch […] ».
+
+## Options
+
+| Option | Issue |
+|---|---|
+| O1 : garder Hermeto et ajouter des contrôles | écartée : ni arêtes, ni licences |
+| O2 : garder un récupérateur existant, écrire seulement les SBOM | écartée par le propriétaire : pas de lecteur ni de générateur tiers |
+| **O3 : port complet en Go** | **retenue** le 2026-12-04 |
+| O4 : étendre `fermer.py`, en Python | écartée : pas un binaire unique. `fermer.py` reste gelé et sert d'oracle |
+
+## Décision
+
+**closure est l'outil retenu pour remplacer Hermeto**, avec ces règles, toutes validées par le propriétaire.
+
+**Récupérer et contrôler**
+- Le **vrai binaire** de chaque gestionnaire télécharge. Aucun code d'un paquet ni du projet ne s'exécute pendant le téléchargement. closure contrôle ensuite chaque fichier contre le verrou.
+- Une entrée **sans empreinte forte est refusée**, sauf si un complément relu en donne une.
+- Les mandataires de registres et leurs identifiants sont honorés sur option, et jamais journalisés.
+
+| Type | Qui télécharge | Version admise |
+|---|---|---|
+| gomod | go, avec `GOTOOLCHAIN=local` | celle du `PATH` ; un projet plus récent est refusé |
+| npm | npm | npm 10 avec node 22 |
+| yarn 1 | yarn, par corepack | 1.22.22 |
+| yarn 2+ | yarn, par corepack, face au vrai registre | yarn 4, à la version exacte du projet |
+| pnpm | pnpm | pas de porte ; mesuré en 12.26.0 |
+| cargo | cargo | pas de porte ; mesuré en 1.99.1 |
+| pip | pip pour les roues, closure pour les sdists | pip 26 |
+| bundler | gem | rubygems 4.0 |
+| Maven | mvn et un greffon épinglé | Maven 3.10 |
+| dépendances git | git | pas de porte |
+
+**Écarts au principe, nommés et acceptés** : closure télécharge lui-même
+- generic, rpm et deb ;
+- les sdists de pip et d'uv. Pour uv, les roues passent par le vrai pip, et uv n'est pas lancé ;
+- composer, NuGet, conan, meson, CMake, Gradle, poetry et Pipfile. Ces huit types restent **hors service** : chacun passe par son propre chapitre avant d'y entrer.
+
+**Écrire les SBOM**
+- closure écrit lui-même CycloneDX 1.6 et SPDX 2.3. Un outil tiers peut servir à les vérifier, pas à les produire.
+- La commande compatible (`closure hermeto`) garde les PURL de Hermeto. Les SBOM propres de closure portent en plus le paquet source, pour deb et rpm.
+- La distribution est écrite pour deb. Elle ne l'est **pas pour rpm** : celui qui scanne doit la donner.
+
+**Construire l'image** : sur l'hôte, pour gomod et npm seulement, avec node et git d'un nixpkgs à jour et épinglé à part, et Go amont vérifié ([bilan](../../poc/benchmarks/remplacant-go/bilan-image-prefetch.md), sections 9 et 10).
+
+**Noms et formats** : l'outil s'appelle `closure` ; le verrou deb est `debs.lock.yaml`.
+
+## Mesures
+
+Binaire en vigueur : `c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5a97d92`, compilé par Go 1.27.3, sans dépendance tierce. [Rejeu 45](../../poc/benchmarks/remplacant-go/resultats/rejeu-final-45.log) du 2026-12-23, sur l'hôte :
+
+- **Fermetures** : 43 cas sur 43 égaux à leur référence (l'oracle Python, la sortie de Hermeto ou le verrou, selon le type). « Égal » ne veut pas dire « complet ».
+- **rpm** : 222 PURL sur 222 égales à celles de Hermeto. dnf installe les 222 paquets hors réseau.
+- **deb** : mmdebstrap installe hors réseau les 162 paquets du verrou.
+- **Constructions hors réseau** depuis la seule fermeture, entre autres sample-app, cargo, bundler, yarn 1, Maven, meson, CMake et pnpm.
+- **SBOM** : 68 SPDX et 90 CycloneDX valides. À part, 21 SPDX sur 21 valides au [schéma officiel](../../poc/benchmarks/remplacant-go/resultats/spdx-schema-officiel.txt).
+- **Failles vues par Grype** face aux paquets installés ([détail](../../poc/benchmarks/remplacant-go/cadrage-noms-sbom.md)) : deb 410 sur 410 ; rpm 634 sur 634 avec `--distro`, et 582 par la commande compatible.
+- **Image** : identique sur deux constructions, et mêmes fermetures dans l'image et sur l'hôte, pour gomod et npm.
+
+## Ce qui n'est pas tenu ou pas mesuré (réserves)
+
+- **Le cluster** : ni pod d'essai, ni tâche Tekton, ni consommation par les briques 05 et 06 (témoin P-consommateurs, non joué).
+- **Les refus du code Go** n'ont pas été neutralisés un à un (témoin N-mutations, non joué).
+- **Le corpus de Hermeto** n'est joué qu'en partie : pour gomod, 12 scénarios sur 19 égaux, les autres refusés ou écarts nommés.
+- **Témoins sous une autre forme** que celle du cadrage : Traefik, hors réseau, une partie des témoins Go et yarn 4 (revue, section 3).
+- **Un vrai Nexus avec ce binaire** : mesuré seulement avec des binaires antérieurs.
+- **Les huit types hors service** : construction hors réseau mesurée pour meson et CMake seulement.
+- **Les sous-modules git** : lus par le code, jamais joués, et jamais soumis au propriétaire.
+- **« Plus rapide que Hermeto »** : non mesuré.
+- **Licences de Go** : closure n'en déclare aucune ; leur détection relève de la brique 13b, en attente.
+- **Portée** : absente quand le verrou ne la donne pas. Pour Maven, elle n'est que dans le SPDX.
+- **Redirections** : suivies par plusieurs vrais binaires, même hors du mandataire ; non mesuré pour Maven. Le fichier reste contrôlé contre le verrou.
+
+## Décidé, pas encore fait
+
+1. Trois retouches, groupées au prochain changement de l'outil et suivies d'un seul rejeu : liste des licences SPDX 3.29.0, relation `PROVIDED_DEPENDENCY_OF` pour Maven `provided`, Go 1.27.5.
+2. L'image avec son propre verrou Nix, à jour.
+3. Avant tout service deb : écrire `debs.lock.yaml` dans la chaîne. Seul un script de banc le tire aujourd'hui de `verrou-deb.txt`.
+
+## Conséquences
+
+- **En service, rien ne change** : `prefetch-gomod` garde Hermeto 0.64.0. Y mettre closure demande un pod d'essai réussi, une image et une tâche signées, une entrée dans la liste revue de la porte, et un accord du propriétaire à chaque étape.
+- **Coût d'entretien, compté** : 27 985 lignes de Go hors tests et 7 190 de tests ; aucune relecture indépendante du code retrouvée ; un rejeu complet d'environ une heure et 60 Go à chaque changement. Juger ce coût acceptable revient au propriétaire.
+- **Versions étroites** : une montée de npm, pip, rubygems ou Maven demande une mesure et un rejeu. Node 22 n'est plus maintenu après le 2027-04-30.
+- **Un scan rpm sans `--distro` n'affiche aucune faille**, sans erreur. Le refuser relève de la décision D14 de la brique 07a, reportée au premier scan de rpm.
+- **Hermeto reste à suivre** tant qu'il sert : au 2026-12-23, la 0.64.0 est dans les plages de trois avis publics corrigés en 0.65.1. Ils touchent bundler, pnpm et yarn, pas gomod ni npm.
+- **Plan de sortie** : garder Hermeto, toujours en service. closure n'étant branché nulle part, y renoncer ne touche pas la plateforme.
+- **À la fusion** : inscrire cet ADR dans l'index, sur la branche principale.
+
+---
+
+# Historique : texte d'origine et additifs, inchangés
+
 # ADR 0009 : remplaçant de Hermeto écrit en Go, et gel de `fermer.py`
 
 - **Statut** : **Proposé** *(additif du 2026-12-04T00:07:24Z : option O3 en Go retenue par le propriétaire, « je valide », avec l'état en vigueur ; le passage à « Accepté » n'est pas demandé, voir l'additif en fin de texte)*. Aucune décision n'était prise à la rédaction. Rien n'est modifié ailleurs : ni les autres ADR, ni l'index (`README.md` de ce dossier, comme pour l'ADR 0008), ni la plateforme en service. Faisable n'est pas adopté.

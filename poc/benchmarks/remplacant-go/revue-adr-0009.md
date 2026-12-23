@@ -165,7 +165,8 @@ pour un verrou deb au seul dépôt principal. Les autres dépôts étaient refus
    optionnelles, liste SPDX tirée de l'image cdxgen, « `provided` vaut `build` ». **Confirmés le 2026-12-23**, trois retouches
    groupées au prochain rejeu (verdicts-suite.md, section 11).
 4. **Types jamais décidés** de la section 4.
-5. **Statut de l'ADR**, en dernier, sur un texte réécrit qui porte les réponses précédentes et nomme les témoins non tenus.
+5. **Statut de l'ADR**, en dernier, sur un texte réécrit qui porte les réponses précédentes et nomme les témoins non tenus. **Texte réécrit le 2026-12-23**,
+   l'ancien gardé sans changement sous « Historique ».
 
 **À la fusion** : l'ADR 0009 n'est pas sur la branche principale, et l'index des ADR ne liste ni 0008 ni 0009.
 
