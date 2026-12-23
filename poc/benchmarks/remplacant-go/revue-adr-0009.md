@@ -147,7 +147,8 @@ près. La seconde est un jugement du propriétaire.
 Décision : « Corriger d'abord les deux défauts ». Cadrage, mesures et verdicts : [cadrage-noms-sbom.md](cadrage-noms-sbom.md).
 
 **Les chiffres 229 et 735 de la section 1 étaient un plancher, pas la correction.** Face aux vrais paquets installés, lus par syft, il manquait encore
-181 failles Debian sur 410 et 52 rpm sur 634, faute du paquet source. Les SBOM propres de closure égalent maintenant cette référence : 410 et 634.
+181 failles Debian sur 410 et 52 rpm sur 634, faute du paquet source. Les SBOM propres de closure égalent maintenant cette référence : 410 et 634,
+pour un verrou deb au seul dépôt principal. Les autres dépôts étaient refusés ; ils sont pris depuis `c32c4143` (même cadrage, « tous les dépôts »).
 
 ## 7. Non mesuré
 

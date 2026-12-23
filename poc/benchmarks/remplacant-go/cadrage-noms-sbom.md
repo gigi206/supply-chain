@@ -85,7 +85,7 @@ Commit `0479ba52`, de 2026-12-23T14:48:23Z à 2026-12-23T15:59:59Z :
 
 - **NS-6 tenue** : 43 fermetures égales sur 43 ; PURL rpm 222 sur 222 ; 251 cas de verrous sans écart ; 68 SPDX et 90 CycloneDX valides ; la mesure Grype redonne les
   mêmes chiffres. `X5 KO pnpm-redirige` est déjà au rejeu 43.
-- **Aléas, dans leurs règles écrites** : PW10, 325 roues et 5 refus (la somme fait 330 ; le nombre de refus n'avait pas dépassé 4) ; yarn seul, 39 connexions au
+- **Aléas, dans leurs règles écrites** : PW10, 325 roues et 5 refus (la somme fait 330 ; le nombre de refus n'avait pas dépassé 4 ; 5 aussi au rejeu 45) ; yarn seul, 39 connexions au
   port 443 (38 à 53 déjà vues) ; MT-403 comme au rejeu 42 ; textes de progression de pnpm ; ordre des téléchargements de l'oracle et de Hermeto.
 - **Rejoués seuls** (2026-12-23T16:01:52Z à 2026-12-23T16:06:03Z) : 32 connexions ; PW10, 327 roues et 3 refus.
 
@@ -193,3 +193,13 @@ Commit `226bde6c`, binaire `c32c4143…`, de 2026-12-23T16:52:14Z à 2026-12-23T
 
 **Binaire en vigueur depuis le 2026-12-23T18:03:44Z, sous réserve des cinq choix à valider : `c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5a97d92`**, à la place de `4d7f35bb…` (même
 compilation). Copie : `~/.cache/supply-chain-argo-l3/remplacant-go/en-vigueur/closure-c32c4143`.
+
+### Relecture du 2026-12-23T18:07:38Z
+
+- **Arêtes deb** : le banc réécrit compare bien 162 ensembles, tous égaux à ceux d'apt, et son témoin négatif réagit.
+- **SBOM des six cas de dépôts**, dont celui à lacune nommée : 6 SPDX et 6 CycloneDX valides.
+- **Grype ne signale pas toujours la distribution manquante d'un rpm** : avec `-q`, comme le lance le scan de la plateforme (`07a-sbom-grype/politique/scanner.sh`), rien ne s'affiche, code 0,
+  0 avis. Le résultat JSON porte alors une distribution vide. Refuser un tel scan est la décision **D14**, déjà ouverte. closure ne nomme pas cette lacune dans son SBOM rpm, alors qu'il le
+  fait pour deb.
+- **Limites** : `trixie-backports` avec `trixie-security` mais sans `trixie` reste de distribution inconnue ; `closure env` refuse un dépôt dont les fichiers seraient vraiment sous
+  `updates/main/` ; `apt` n'est pas mesuré sur Debian 12.

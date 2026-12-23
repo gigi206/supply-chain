@@ -672,7 +672,7 @@ Essai du 2026-12-23 ([cadrage-image-prefetch.md](cadrage-image-prefetch.md)), po
 ## Binaire en vigueur : Go 1.27.3, ligne `go 1.27` (décidé le 2026-12-23)
 
 - **Décision** : « Moderniser closure ». Détail : [cadrage-modernisation.md](cadrage-modernisation.md).
-- **En vigueur** : `8b5cb91bbc208eff92b49aeff19fad83e61d5f45b2b2c4652c8e1a8b7af44759`, à la place de `e282a404…`. Aucune ligne de code ne change,
+- **En vigueur jusqu'au 2026-12-23, remplacé par `c32c4143…` (section suivante)** : `8b5cb91bbc208eff92b49aeff19fad83e61d5f45b2b2c4652c8e1a8b7af44759`, à la place de `e282a404…`. Aucune ligne de code ne change,
   commentaire mis à part.
 - **Compilation** : `env -u GOROOT GOTOOLCHAIN=local CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod <go 1.27.3> build -trimpath -buildvcs=false
   -ldflags='-s -w -buildid=' ./cmd/closure` ; la chaîne des bancs est dans `banc/go_closure.sh`.
