@@ -729,3 +729,5 @@ sur l'hôte. Ni publiée, ni signée, ni essayée dans un pod. L'essai « à ref
 
 - **Additif du 2026-12-23 : pod d'essai réussi dans le cluster** (« Lancer en natif (Reco.) », 2026-12-23T22:44:06Z), sur la vraie forge et avec l'image de Zot : mêmes octets que sur l'hôte. E-4 démentie : 8 paquets DNS refusés
   pendant les dix premières secondes, le temps que Cilium identifie le pod. Pod et volume supprimés, VM éteintes. Hermeto reste en service. Voir [cadrage-pod-closure.md](cadrage-pod-closure.md).
+
+- **Additif du 2026-12-23 : étape du pod d'essai close** (« Clore avec réserve (Reco.) », relevé 2026-12-23T22:49:36Z). Réserve : refus DNS au démarrage, cause déduite, à revérifier au prochain pod.

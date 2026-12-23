@@ -236,3 +236,8 @@ Journal : [resultats/pod-closure-reel.txt](resultats/pod-closure-reel.txt). VM a
 - **E-6, précision** : l'audit a été lu dans Loki directement, pas à travers Grafana.
 - **OpenBao** : jamais descellé pendant les trois allumages, alors que la procédure de redémarrage prévoit `deverrouiller`. Au moins cinq jobs d'horodatage relevés en échec, d'autres possibles. Alertes non lues.
 - **Traces laissées** : l'image de closure dans Zot et dans le cache de `sc-build` ; les jobs d'horodatage en échec.
+
+## Clôture (2026-12-23T22:49:36Z)
+
+**« Clore avec réserve (Reco.) »**, réponse du propriétaire à « On clôt l'étape du pod d'essai avec la réserve sur le DNS ? ». L'étape du pod d'essai est **close**. Réserve : la cause du refus DNS au démarrage (E-4) est
+déduite, non rejouée ; à revérifier au prochain pod. Ce n'est pas une mise en service : Hermeto 0.64.0 y reste.
