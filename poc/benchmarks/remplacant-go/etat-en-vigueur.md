@@ -731,3 +731,5 @@ sur l'hôte. Ni publiée, ni signée, ni essayée dans un pod. L'essai « à ref
   pendant les dix premières secondes, le temps que Cilium identifie le pod. Pod et volume supprimés, VM éteintes. Hermeto reste en service. Voir [cadrage-pod-closure.md](cadrage-pod-closure.md).
 
 - **Additif du 2026-12-23 : étape du pod d'essai close** (« Clore avec réserve (Reco.) », relevé 2026-12-23T22:49:36Z). Réserve : refus DNS au démarrage, cause déduite, à revérifier au prochain pod.
+- **Additif du 2026-12-23T23:22:44Z : avis de l'image triés** (« Trier les avis (Reco.) »). Base Grype du 23/12, 166 avis dont 43 que Grype taisait à cause des noms Nix, aucun KEV. 23 atteints ou non écartés, plus CVE-2026-120664 : la demande échoue, sans
+  fermeture fausse. Rien n'est signé ; le tri attend la validation du propriétaire. Détail : [cadrage-tri-avis.md](cadrage-tri-avis.md).

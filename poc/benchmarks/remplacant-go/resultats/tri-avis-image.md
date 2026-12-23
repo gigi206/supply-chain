@@ -1,6 +1,8 @@
 # Avis de l'image de prefetch de closure, un par ligne
 
-Produit par `banc/tri_avis.sh classes` (base Grype du 2026-12-23T06:20:21Z, image `92150d07…`). Classes et preuves : [cadrage-tri-avis.md](../cadrage-tri-avis.md).
+Base Grype du 2026-12-23T06:20:21Z, image `92150d07…`. Classes et preuves : [cadrage-tri-avis.md](../cadrage-tri-avis.md).
+
+## Avis donnés par Grype (`banc/tri_avis.sh classes`)
 
 123 avis, une classe chacun : {'A': 23, 'B': 19, 'C': 34, 'D': 23, 'E': 24}
 gravité par classe : {'A': {'Low': 1, 'Medium': 2, 'High': 18, 'Critical': 2}, 'B': {'Medium': 2, 'Unknown': 1, 'High': 16}, 'E': {'Critical': 1, 'High': 18, 'Medium': 5}, 'C': {'Medium': 19, 'Low': 4, 'High': 10, 'Negligible': 1}, 'D': {'High': 18, 'Medium': 5}}
@@ -33,7 +35,7 @@ gravité par classe : {'A': {'Low': 1, 'Medium': 2, 'High': 18, 'Critical': 2}, 
 | C | @sigstore/core | 2.0.0 | GHSA-jfc7-64v2-mr8c | CVE-2026-48758 | Medium | non | 3.2.1 | chargé ; la vérification de signatures n'est activée que par npm audit signatures |
 | C | busybox | 1.37.0 | CVE-2024-58251 |  | Low | non | - | netstat, non appelé par la tâche ; non corrigé |
 | C | glob | 10.5.0 | GHSA-3g3m-2fjr-6pw4 | CVE-2026-118773 | Medium | non | 13.0.7 | interruption par AbortSignal, non employée |
-| C | golang.org/x/text | v0.37.0 | GO-2026-5970 | CVE-2026-56852 | High | non | 0.39.0 | NON corrigé dans Go 1.27.5 et lié dans closure par net/http ; blocage non atteint par les fonctions employées (1 872 000 chaînes, témoin 7 858 blocages et 7 092 paniques) |
+| C | golang.org/x/text | v0.37.0 | GO-2026-5970 | CVE-2026-56852 | High | non | 0.39.0 | NON corrigé dans Go 1.27.5 et lié dans closure par net/http ; blocage non atteint par les fonctions employées (essai avec témoin, resultats/tri-avis-image.txt) |
 | C | http-cache-semantics | 4.2.0 | GHSA-f27v-pv5m-c5g6 | CVE-2026-93750 | High | non | 4.3.0 | cache partagé entre utilisateurs ; ici un cache neuf par demande |
 | C | ip-address | 10.1.0 | GHSA-h3mg-xc3c-68pw | CVE-2026-101911 | Medium | non | 10.7.1 | ne sert qu'aux mandataires SOCKS ; closure n'en transmet pas |
 | C | ip-address | 10.1.0 | GHSA-j6r3-76f7-8jcv | CVE-2026-101912 | Medium | non | 10.7.1 | ne sert qu'aux mandataires SOCKS ; closure n'en transmet pas |
@@ -130,3 +132,53 @@ gravité par classe : {'A': {'Low': 1, 'Medium': 2, 'High': 18, 'Critical': 2}, 
 | A | libssh2 | 1.11.1 | CVE-2026-66034 |  | High | non | - | correctif de nixpkgs, contenu lu ; le paquet évalué est le chemin de l'image |
 | A | libssh2 | 1.11.1 | CVE-2026-66035 |  | High | non | - | correctif de nixpkgs, contenu lu ; le paquet évalué est le chemin de l'image |
 | A | libssh2 | 1.11.1 | CVE-2026-7598 |  | Critical | non | - | correctif de nixpkgs, contenu lu ; le paquet évalué est le chemin de l'image |
+
+## Avis masqués par les noms Nix (`banc/tri_avis.sh noms`)
+
+46 avis déjà triés ; 43 avis masqués, une classe chacun : {'A': 13, 'B': 9, 'C': 9, 'E': 12} ; KEV : 0
+
+| classe | produit | avis | gravité (Grype) | raison |
+|---|---|---|---|---|
+| C | coreutils | CVE-2016-2781 | Medium | chroot --userspec, non appelé par la tâche |
+| C | glibc | CVE-2010-4756 | Medium | motif glob choisi par l'attaquant ; seule la bibliothèque GSSAPI de krb5 appelle glob |
+| C | glibc | CVE-2019-1010022 | Critical | contournement d'une protection, exige déjà une autre faille ; contesté par glibc |
+| C | glibc | CVE-2019-1010024 | Medium | contournement d'une protection, exige déjà une autre faille ; contesté par glibc |
+| C | glibc | CVE-2019-1010025 | Medium | contournement d'une protection, exige déjà une autre faille ; contesté par glibc |
+| C | glibc | CVE-2026-121758 | Medium | conversion iconv vers un jeu de caractères choisi par l'attaquant ; closure ne transmet ni LANG ni jeu à npm |
+| C | glibc | CVE-2026-124024 | Medium | conversion iconv vers un jeu de caractères choisi par l'attaquant ; closure ne transmet ni LANG ni jeu à npm |
+| C | glibc | CVE-2026-126765 | Low | motif glob choisi par l'attaquant ; seule la bibliothèque GSSAPI de krb5 appelle glob |
+| C | glibc | CVE-2026-145112 | Low | manque de mémoire pendant une expression régulière ; celles de la tâche sont écrites par nous. NON corrigé |
+| E | gcc | CVE-2023-4039 | Medium | AArch64 seulement ; image x86_64 |
+| E | glibc | CVE-2026-136270 | High | demande un programme setuid ou setgid : aucun dans l'image |
+| E | glibc | CVE-2026-146837 | High | catopen : aucun binaire hors glibc ne l'appelle |
+| E | glibc | CVE-2026-146838 | High | locale yi_US : l'image n'a que C.utf8 |
+| E | glibc | CVE-2026-95818 | Low | demande un programme setuid ou setgid : aucun dans l'image |
+| E | international_components_for_unicode | CVE-2026-137326 | High | ni node ni libicui18n ne nomment ucnv_setSubstString, ucnv_clone ou ucnv_safeClone. NON corrigé |
+| E | libexpat | CVE-2026-137951 | Medium | XML choisi par l'attaquant : git-remote-http ne nomme aucune fonction XML, git-http-push (envoi) et pyexpat ne sont pas appelés. NON corrigé |
+| E | libexpat | CVE-2026-137992 | High | XML choisi par l'attaquant : git-remote-http ne nomme aucune fonction XML, git-http-push (envoi) et pyexpat ne sont pas appelés. NON corrigé |
+| E | libexpat | CVE-2026-139881 | Medium | XML choisi par l'attaquant : git-remote-http ne nomme aucune fonction XML, git-http-push (envoi) et pyexpat ne sont pas appelés. NON corrigé |
+| E | libexpat | CVE-2026-141595 | High | XML choisi par l'attaquant : git-remote-http ne nomme aucune fonction XML, git-http-push (envoi) et pyexpat ne sont pas appelés. NON corrigé |
+| E | libexpat | CVE-2026-141596 | High | XML choisi par l'attaquant : git-remote-http ne nomme aucune fonction XML, git-http-push (envoi) et pyexpat ne sont pas appelés. NON corrigé |
+| E | libexpat | CVE-2026-154165 | High | XML choisi par l'attaquant : git-remote-http ne nomme aucune fonction XML, git-http-push (envoi) et pyexpat ne sont pas appelés. NON corrigé |
+| B | glibc | CVE-2019-1010023 | High | vise ldd, absent de l'image |
+| B | kerberos_5 | CVE-2007-3149 | High | vise sudo, absent |
+| B | libidn2 | GHSA-j6m4-68hc-mqq9 | Critical | homonyme : paquet npm malveillant du même nom |
+| B | sqlite | BIT-sqlite-2024-0232 | Medium | corrigé en 3.43.2, 3.49.1 et 3.50.2 selon les avis CVE ; ici 3.54.1 |
+| B | sqlite | BIT-sqlite-2025-29088 | Medium | corrigé en 3.43.2, 3.49.1 et 3.50.2 selon les avis CVE ; ici 3.54.1 |
+| B | sqlite | BIT-sqlite-2025-6965 | High | corrigé en 3.43.2, 3.49.1 et 3.50.2 selon les avis CVE ; ici 3.54.1 |
+| B | util-linux | CVE-2026-3184 | Medium | vise les programmes login et mount d'util-linux, absents (bibliothèques seules) |
+| B | util-linux | CVE-2026-53613 | High | vise les programmes login et mount d'util-linux, absents (bibliothèques seules) |
+| B | zlib | GHSA-g857-hhfv-j68w | Medium | homonyme : zlib de Ruby |
+| A | glibc | CVE-2026-0861 | High | versions 2.30 à 2.41 selon l'avis de glibc ; ici 2.44 |
+| A | glibc | CVE-2026-100290 | Low | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
+| A | glibc | CVE-2026-115819 | Medium | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
+| A | glibc | CVE-2026-18374 | Medium | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
+| A | glibc | CVE-2026-19499 | High | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
+| A | glibc | CVE-2026-19542 | Medium | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
+| A | glibc | CVE-2026-77117 | Medium | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
+| A | glibc | CVE-2026-80489 | Medium | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
+| A | glibc | CVE-2026-84243 | High | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
+| A | glibc | CVE-2026-8674 | Medium | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
+| A | glibc | CVE-2026-86805 | Medium | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
+| A | glibc | CVE-2026-89092 | Medium | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
+| A | glibc | CVE-2026-97399 | Low | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |

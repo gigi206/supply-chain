@@ -1,4 +1,7 @@
-# Tri des avis de l'image de prefetch de closure : journaux (2026-12-23T23:09:55Z)
+# Tri des avis de l'image de prefetch de closure : journaux (assemblés le 2026-12-23T23:22:33Z)
+
+Chaque partie est la sortie de `banc/tri_avis.sh <étape>`, avec les heures de la commande elle-même.
+
 ## base, début 2026-12-23T23:00:32Z
 {"status":"active","schemaVersion":"v6.1.11","built":"2026-12-23T06:20:21Z","path":"vulnerability-db_v6.1.11_2026-12-23T00:18:35Z_1798006821.tar.zst","checksum":"sha256:f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7c7a4b77"}
 OK   sha256 de la base égal à latest.json
@@ -30,24 +33,125 @@ disparus : []
 neufs : 38
 | paquet | version | type | avis | alias | gravité | KEV | corrigé en | neuf | vue | emplacements |
 
-## Sondes (scripts : banc/tri-avis/)
--- filtre.cjs, 23:05:20Z : même archive par tar seul, puis par pacote (npm)
+## noms, début 2026-12-23T23:20:53Z
+tous les catalogueurs de Syft : 0 avis hors de la réunion des deux vues
+OK   53 composants Nix, tous dans la table ; 55 demandes
+témoin git 2.50.0 : 13 avis (plus de 0 attendu)
+sans avis même en version 0.0.1 (zéro non probant) : acl ada attr gdbm gettext gnused keyutils libpsl libunistring mpdecimal nghttp3 ngtcp2 simdjson simdutf uvwasi zlib-ng 
+46 avis déjà triés ; 43 avis masqués, une classe chacun : {'A': 13, 'B': 9, 'C': 9, 'E': 12} ; KEV : 0
+
+
+## sondes, début 2026-12-23T23:20:53Z
+== filtre, début 2026-12-23T23:20:53Z
 tar seul : [ 'a.txt', 'dur', 'interne -> a.txt', 'package.json' ]
 pacote   : [ 'a.txt', 'package.json' ]
--- pax.cjs, 23:06:48Z et 23:07:04Z : fichier qui porte un linkpath PAX, extrait par pacote
-temoin : fini, 20 ms, tas au plus haut 76 Mo, fin.txt true
-blocage : fini, 19 ms, tas au plus haut 77 Mo, fin.txt true
-profond : fini, 1975 ms, tas au plus haut 525 Mo, fin.txt true
-ancetre : processus sorti sans finir l'extraction, 15 ms, tas au plus haut 75 Mo, fin.txt false
-descendant : processus sorti sans finir l'extraction, 17 ms, tas au plus haut 76 Mo, fin.txt false
--- npm ci sur ces archives, 23:07:23Z (témoin : code 0)
-npm ci, ancetre : code 1 ; npm error Exit handler never called!
--- npmci.sh, 23:04:41Z : fichiers chargés par npm ci sur sample-app (534 en tout)
-@sigstore/core 22, brace-expansion 1, cross-spawn 0, glob 7, http-cache-semantics 1, ip-address 9, minimatch 6, pacote 15, picomatch 0, postcss-selector-parser 30, promzard 0, semver 45, sigstore 3, tar 1
--- symb.sh, 23:06:48Z : 560 ELF hors openssl
-aucun : OSSL_QUIC_client_method, OSSL_QUIC_client_thread_method, OSSL_QUIC_server_method, DTLS_method, DTLS_client_method, DTLS_server_method, DTLSv1_2_method, SSL_CTX_dane_enable, SSL_dane_enable, CMS_encrypt, CMS_encrypt_ex, PKCS7_verify, PEM_X509_INFO_read_bio_ex
-CMS_verify : pkinit.so de krb5 ; PEM_X509_INFO_read_bio : libcurl et pkinit.so ; SSL_set_verify : _ssl de Python et node
--- normessai.sh, 23:07:32Z à 23:08:06Z (Go 1.27.5, copie de son src/vendor)
-   Deux passages antérieurs écartés : témoin muet (entrées sans le motif du test amont), puis témoin en panique non rattrapée.
-témoin Iter : 7858 blocage(s) et 7092 panique(s) sur 300000
-idna et net/http : 1872000 chaînes, sans blocage : true
+== filtre, code 0, fin 2026-12-23T23:20:53Z
+== pax, début 2026-12-23T23:20:53Z
+temoin : fini, 51 ms, tas au plus haut 74 Mo, fin.txt true
+blocage : fini, 54 ms, tas au plus haut 74 Mo, fin.txt true
+profond : fini, 3555 ms, tas au plus haut 525 Mo, fin.txt true
+ancetre : processus sorti sans finir l'extraction, 146 ms, tas au plus haut 75 Mo, fin.txt false
+descendant : processus sorti sans finir l'extraction, 149 ms, tas au plus haut 74 Mo, fin.txt false
+== pax, code 0, fin 2026-12-23T23:21:00Z
+== closure, début 2026-12-23T23:21:00Z
+2026-12-23T23:21:00Z
+a1f65bbb128ff760
+temoin : code 0 ; closure.json présent ; demandes servies 2
+    ): 1 triplet(s), registry https://127.0.0.1:18491/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none npm cache: 2 archives found by their digest and verified 2 components fetched through a registry proxy, 0 pip files fetched directly 2 files, 378 bytes, 3 components, 3 edges, 0 refused 
+    essai : archive égale à celle du registre
+    sain : archive égale à celle du registre
+ancetre : code 2 ; closure.json présent ; demandes servies 2
+     Please report this error at: npm error   <https://github.com/npm/cli/issues> REFUSED pkg:npm/sain@1.0.0 npm: package pkg:npm/p@1.0.0 refused: npm ci [  ] failed (code 1): npm error Exit handler never called! npm error This is an error with npm itself. Please report this error at: npm error   <https://github.com/npm/cli/issues> 
+profond : code 0 ; closure.json présent ; demandes servies 2
+    ): 1 triplet(s), registry https://127.0.0.1:18491/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none npm cache: 2 archives found by their digest and verified 2 components fetched through a registry proxy, 0 pip files fetched directly 2 files, 460 bytes, 3 components, 3 edges, 0 refused 
+    essai : archive égale à celle du registre
+    sain : archive égale à celle du registre
+temoin-512M : code 0 ; closure.json présent ; demandes servies 2
+    ): 1 triplet(s), registry https://127.0.0.1:18491/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none npm cache: 2 archives found by their digest and verified 2 components fetched through a registry proxy, 0 pip files fetched directly 2 files, 378 bytes, 3 components, 3 edges, 0 refused 
+    essai : archive égale à celle du registre
+    sain : archive égale à celle du registre
+profond-512M : code 2 ; closure.json présent ; demandes servies 2
+    ) [npm ci]  8: 0x636da0cfa4ac v8::internal::Factory::NewFillerObject(int, v8::internal::AllocationAlignment, v8::internal::AllocationType, v8::internal::AllocationOrigin) [npm ci]  9: 0x636da11cb962 v8::internal::Runtime_AllocateInYoungGeneration(int, unsigned long*, v8::internal::Isolate*) [npm ci] 10: 0x636da17bce49  [npm ci] 
+2026-12-23T23:21:35Z
+== closure, code 0, fin 2026-12-23T23:21:35Z
+== modules, début 2026-12-23T23:20:53Z
+code 0
+chalk : fichiers de node_modules de npm chargés : 534
+  @sigstore/core             22
+  brace-expansion            1
+  cross-spawn                0
+  glob                       7
+  http-cache-semantics       1
+  ip-address                 9
+  minimatch                  6
+  pacote                     15
+  picomatch                  0
+  postcss-selector-parser    30
+  promzard                   0
+  semver                     45
+  sigstore                   3
+  tar                        1
+code 0
+setup-node : fichiers de node_modules de npm chargés : 534
+  @sigstore/core             22
+  brace-expansion            1
+  cross-spawn                0
+  glob                       7
+  http-cache-semantics       1
+  ip-address                 9
+  minimatch                  6
+  pacote                     15
+  picomatch                  0
+  postcss-selector-parser    30
+  promzard                   0
+  semver                     45
+  sigstore                   3
+  tar                        1
+== modules, code 0, fin 2026-12-23T23:21:05Z
+== symboles, début 2026-12-23T23:20:53Z
+ELF examinés : 560
+  OSSL_QUIC_client_method          
+  OSSL_QUIC_client_thread_method   
+  OSSL_QUIC_server_method          
+  DTLS_method                      
+  DTLS_client_method               
+  DTLS_server_method               
+  DTLSv1_2_method                  
+  SSL_CTX_dane_enable              
+  SSL_dane_enable                  
+  CMS_encrypt                      
+  CMS_encrypt_ex                   
+  CMS_verify                       krb5-1.22.3-lib/lib/krb5/plugins/preauth/pkinit.so 
+  PKCS7_verify                     
+  PEM_X509_INFO_read_bio_ex        
+  PEM_X509_INFO_read_bio           curl-8.23.0/lib/libcurl.so.4.8.0 krb5-1.22.3-lib/lib/krb5/plugins/preauth/pkinit.so 
+  SSL_set_verify                   python3-3.13.18/lib/python3.13/lib-dynload/_ssl.cpython-313-x86_64-linux-gnu.so nodejs-slim-22.24.0/bin/node 
+catopen, hors glibc : 
+glob, hors glibc : libgssapi_krb5.so.2.2 
+git-http-push, fonctions d'expat : XML_ErrorString XML_GetErrorCode XML_Parse XML_ParserCreate XML_ParserFree XML_SetCharacterDataHandler XML_SetElementHandler XML_SetUserData 
+git-remote-http, fonctions d'expat : 
+node, ucnv_* : ucnv_close ucnv_convertEx ucnv_fromUChars ucnv_getMaxCharSize ucnv_getMinCharSize ucnv_getType ucnv_open ucnv_reset ucnv_setSubstChars ucnv_setToUCallBack ucnv_toUCountPending ucnv_toUnicode 
+libicui18n.so.78.3, ucnv_* : ucnv_close ucnv_open ucnv_toUChars 
+setuid ou setgid dans les couches : 0
+locales : C.utf8  ; ldd, login, mount hors busybox : 0
+== symboles, code 0, fin 2026-12-23T23:21:24Z
+== norm, début 2026-12-23T23:20:53Z
+essai: go1.27.5
+témoin Iter : 7858 blocage(s) et 7092 panique(s) sur 300000 ; exemples "\xf3\xf3̀̀\xc3가\u200d\xe2\x82\xf3̀" et "\xe2́ß\xc3\xf3\xcc.e\xe2\x82́a\x80가̀ß\xff.̀\xe2\x82ßß\xf3\x
+idna et net/http : 478000 chaînes, sans blocage : true
+== norm, code 0, fin 2026-12-23T23:22:12Z
+== correctifs, début 2026-12-23T23:20:53Z
+CVE-2026-100290 : 10022:    posix: Fix double free after allocation failure in regcomp and regexec (BZ 34991, CVE-2026-100290) 
+CVE-2026-115819 : 10481:    stdio-common: Fix double null terminator in wide scanf %s and %[ (BZ 34989, CVE-2026-115819) 
+CVE-2026-18374 : 5053:    libio: Fix CVE-2026-18374 heap buffer overflow in ccs= handling 5064:    CVE-2026-18374 - CVSS 4.9 (AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L) 
+CVE-2026-19499 : 4320:    stdlib: Fix right-justification in strfmon (bug 34510, CVE-2026-19499) 4373:+/* Test handling of right-padding in strfmon (bug 34510, CVE-2026-19499). 
+CVE-2026-77117 : 4411:    iconvdata: SHIFT_JISX0213 decoding lacks pending character reset (CVE-2026-77117) 
+CVE-2026-80489 : 4437:    iconvdata: EUC_JISX0213 decoding lacks pending character reset (CVE-2026-80489) 
+CVE-2026-84243 : 9825:    intl: Restrict path traversal when using LANGUAGE env var [BZ #17142, CVE-2026-84243] 9850:    This fixes bug 17142 and CVE-2026-84243. 
+CVE-2026-8674 : 5762:    resolv: Fix assertion failure on search list truncation [BZ 31026, CVE-2026-8674] 
+CVE-2026-89092 : 7061:    CVE-2026-89092: nscd: replace alloca with malloc in aicache, hstcache 
+CVE-2026-97399 : 7330:    powerpc: Fix one byte overread in strncasecmp (bug 34683, CVE-2026-97399) 
+CVE-2026-19542 : tdelete, pile fixe 1
+CVE-2026-86805 : 1
+== correctifs, code 0, fin 2026-12-23T23:20:53Z
+## sondes, fin 2026-12-23T23:22:12Z

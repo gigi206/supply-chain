@@ -213,4 +213,6 @@ Fait sur « Préparer l'image (Reco.) » ([cadrage-image-prefetch.md](cadrage-im
 npm 10.9.9, git 2.56.1, python 3.13.18, Go 1.27.5, closure `a1f65bbb…`. Image `sha256:92150d07…`, identique sur deux constructions ; mêmes fermetures que sur l'hôte et qu'à l'essai précédent.
 - **Neuf** : l'image pose `CLOSURE_NPM_CLI`, car ce nixpkgs sépare npm de node.
 - **Monter le verrou** : changer l'adresse dans `flake.nix`, refaire `flake.lock`, rejouer `banc/image_prefetch.sh closure entrees construire essais facade` (environ 6 minutes, sans rejeu complet : closure ne change pas).
+- **Condition de signature, tranchée par le propriétaire** (« Trier les avis (Reco.) ») : chaque avis examiné avec une base du jour, openssl monté dès que le canal le permet. **Tri fait** le 2026-12-23T23:22:44Z : 166 avis, aucun KEV, 23 atteints ou non écartés plus un
+  inconnu de Grype ; à valider par le propriétaire : [cadrage-tri-avis.md](cadrage-tri-avis.md). Ce qui suit est l'état d'avant.
 - **Avant une signature** : attendre openssl 3.5.10 dans `nixos-26.11` (absente de la tête du canal ce jour ; condition à trancher de nouveau, deux failles demandent 3.5.11 : [relevé](cadrage-image-prefetch.md)), monter le verrou, puis avis de Grype à trier avec une base du jour.

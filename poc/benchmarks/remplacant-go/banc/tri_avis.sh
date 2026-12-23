@@ -4,7 +4,9 @@
 #   scan    scanne l'archive OCI publiée (digest contrôlé) avec l'ancienne base puis avec celle du jour
 #   tableau une ligne par avis, sans coupe
 #   dossier même double scan sur le contenu déplié de l'archive
-# Usage : banc/tri_avis.sh base | scan | dossier | tableau | classes
+#   noms    redemande chaque paquet Nix sous son vrai nom (Grype se tait sur un nom inconnu), classe les avis en plus
+#   sondes  rejoue les essais de banc/tri-avis/, archive piégée passée par closure comprise
+# Usage : banc/tri_avis.sh base | scan | dossier | tableau | classes | noms | sondes
 set -euo pipefail
 export LC_ALL=C
 R=$HOME/.cache/supply-chain-argo-l3/remplacant-go
@@ -41,6 +43,14 @@ dossier) # ajoutée après TA-2 démentie : la vue « dossier » voit les go.mod
   wait -n; wait -n ;;
 tableau) python3 -I "$ici/tri_avis.py" "$T" ;;
 classes) python3 -I "$ici/tri_avis_classes.py" "$T" ;;
-*) echo "usage : $0 base | scan | dossier | tableau | classes" >&2; exit 64 ;;
+noms)
+  for j in image directory all; do SYFT_CHECK_FOR_APP_UPDATE=false syft -q "dir:$T/racine" --override-default-catalogers $j -o "syft-json=$T/sbom-$j.json" & done; wait
+  GRYPE_DB_CACHE_DIR=$T/db grype -q "sbom:$T/sbom-all.json" -o json > "$T/jour-sbom-all.json"
+  # Grype peut écrire une ligne d'avertissement avant son JSON
+  a() { for j in "$@"; do sed -n '/^{/,$p' "$j" | jq -r '.matches[]|"\(.artifact.name) \(.artifact.version) \(.vulnerability.id)"'; done | sort -u; }
+  echo "tous les catalogueurs de Syft : $(comm -13 <(a "$T/jour.json" "$T/jour-dossier.json") <(a "$T/jour-sbom-all.json") | wc -l) avis hors de la réunion des deux vues"
+  bash "$ici/tri-avis/noms.sh" "$T" ;;
+sondes) bash "$ici/tri-avis/sondes.sh" "$T" "$R/en-vigueur/closure-a1f65bbb" ;;
+*) echo "usage : $0 base | scan | dossier | tableau | classes | noms | sondes" >&2; exit 64 ;;
 esac
 date -u +"## $1, fin %FT%TZ"

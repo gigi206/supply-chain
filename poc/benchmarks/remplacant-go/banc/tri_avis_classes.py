@@ -41,7 +41,7 @@ r("C", "busybox", "CVE-2024-58251", "netstat, non appelé par la tâche ; non co
 r("C", "sqlite", "CVE-2026-152923", "SQL choisi par l'attaquant sur FTS5 ; ni npm ci ni le script Python n'ouvrent de base")
 r("C", "python", "CVE-2025-15367 CVE-2026-103995 CVE-2026-115559 CVE-2026-115791 CVE-2026-116566 CVE-2026-124249 CVE-2026-147483 CVE-2026-16052 CVE-2026-19552",
   "Python ne sert qu'à lire du JSON (json, os, sys) ; aucun module visé")
-r("C", "golang.org/x/text", "GO-2026-5970", "NON corrigé dans Go 1.27.5 et lié dans closure par net/http ; blocage non atteint par les fonctions employées (1 872 000 chaînes, témoin 7 858 blocages et 7 092 paniques)")
+r("C", "golang.org/x/text", "GO-2026-5970", "NON corrigé dans Go 1.27.5 et lié dans closure par net/http ; blocage non atteint par les fonctions employées (essai avec témoin, resultats/tri-avis-image.txt)")
 r("C", "@sigstore/core", "*", "chargé ; la vérification de signatures n'est activée que par npm audit signatures")
 r("C", "sigstore", "*", "idem")
 r("C", "glob", "*", "interruption par AbortSignal, non employée")

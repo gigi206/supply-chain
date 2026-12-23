@@ -56,7 +56,7 @@ jugement (C). À confondre avec C si vous préférez la grille d'origine.
 | **A** corrigé | 23 | libssh2 (10), busybox (2), modules de Go (11) |
 | **B** code absent | 19 | modules de Go non livrés (17), ada (homonyme), sqlite (programme absent) |
 | **E** condition absente, relevée | 24 | tar (9), openssl (8), cross-spawn (3), picomatch (2), promzard, python |
-| **C** jugé hors du chemin | 34 | npm (17), python (9), openssl (6), busybox, sqlite, `x/text` de Go : comptés une fois chacun |
+| **C** jugé hors du chemin | 34 | npm (16), python (9), openssl (6), busybox, sqlite, `x/text` de Go |
 | **D** atteint, ou non écarté | 23 | tar (14), brace-expansion (7), minimatch, semver |
 
 À ces 123 s'ajoute **CVE-2026-120664** (openssl), que Grype ne connaît pas encore : **classe D**.
@@ -69,23 +69,23 @@ jugement (C). À confondre avec C si vous préférez la grille d'origine.
 - **CVE-2026-120664** : node accepte toutes les erreurs pendant la vérification du certificat et tranche après (`crypto_tls.cc`:86). C'est la configuration visée. Un serveur TLS, ou quelqu'un sur le réseau, peut lui prendre jusqu'à une minute
   de calcul environ, selon OpenSSL ; la connexion est refusée ensuite. Lu, non mesuré.
 
-**Effet retenu : la demande échoue, elle ne produit pas une fermeture fausse.** Ce qui le fonde :
+**Effet : la demande échoue, elle ne produit pas une fermeture fausse.** Mesuré ensuite pour deux archives piégées (additif ci-dessous) ; lu dans le code pour les autres :
 - l'attaquant doit être l'auteur du projet, celui d'une archive déjà épinglée par le verrou, ou le serveur ;
-- closure jette `node_modules` et ne garde que les archives du cache de npm, retrouvées par empreinte puis revérifiées face au verrou (`internal/closure/npm.go`, `digest.Verify`) ;
+- six avis de tar faussent des noms de fichiers ou le découpage de l'archive, sans bloquer npm. Ils ne touchent que `node_modules`, que closure jette : elle ne garde que les archives du cache de npm, retrouvées par empreinte puis revérifiées
+  face au verrou (`internal/closure/npm.go`, `digest.Verify`) ;
 - un échec de npm, ou un délai de 1 800 s, fait refuser la demande.
-
-Ce raisonnement est lu dans le code. Seul le code 1 de `npm ci` est mesuré ; l'archive piégée n'a pas été passée dans closure même.
 
 ### À savoir aussi
 
 - **GO-2026-5970, classe C mais non corrigé** : Go 1.27.5, dernière version, embarque `x/text` 0.37.0, avec le défaut, et `closure` le lie par `net/http`. L'avis officiel n'a pas de plage « stdlib », donc aucun scan ne le signale.
-  Les fonctions employées par `net/http` n'ont ni bloqué ni paniqué sur 1 872 000 chaînes, alors que le témoin a bloqué 7 858 fois. C'est un essai, pas une preuve. La branche 1.27 de Go n'a pas la correction ; sa branche principale l'a.
-- **Attendre npm n'aide pas** : npm 10.9.11, la dernière 10, garde tar 7.5.22 ; tar 8 n'est dans aucune version de npm 10. closure n'admet que npm 10.
+  Le défaut est dans `norm.Iter`, et ni `net/http` ni les paquets `golang.org/x` livrés avec Go ne l'emploient (recherche dans les sources). Essai à l'appui : ces fonctions n'ont ni bloqué ni paniqué, alors que le témoin a bloqué 7 858 fois.
+  La branche 1.27 de Go n'a pas la correction ; sa branche principale l'a.
+- **Attendre npm n'aide pas** : npm 10.9.11, la dernière 10, garde tar 7.5.22, et les dernières npm 11 (11.21.3) et 12 (12.2.3) aussi. Aucune date de fin pour ces 14 avis ; closure n'admet que npm 10.
 - **openssl 3.5.10 ne changerait rien aux avis de classe D** : CVE-2026-120664 demande la 3.5.11.
 
 ### Limites
 
-- Les modules chargés sont relevés sur sample-app, qui n'a qu'une dépendance ; un autre projet peut en charger d'autres.
+- Les modules chargés sont relevés sur trois projets (sample-app, npm-chalk, npm-setup-node), 534 fichiers à chaque fois ; un autre projet pourrait en charger d'autres.
 - La recherche de fonctions lit les noms dans les binaires ; un nom construit à l'exécution échapperait.
 - Pour les 11 avis de Go en classe A, je me fie à la plage de l'avis officiel ; les correctifs n'ont pas été lus.
 - Aucun VEX n'est écrit ni signé : l'ADR 0004 le réserve au propriétaire.
@@ -100,3 +100,29 @@ La relecture a relevé que l'effet des avis de classe D était seulement lu dans
 | **TA-8** | Témoin : code 0, les deux archives de la sortie égales à celles du registre |
 | **TA-9** | `linkpath` ancêtre : closure sort en code non nul, sans `closure.json` |
 | **TA-10** | 4 000 segments, sans limite de mémoire : code 0, archives égales. À 512 Mio, sans échange : code non nul, sans `closure.json` |
+
+### Verdicts de l'additif (2026-12-23T23:22:33Z)
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| **TA-8** | code 0, archives égales, avec et sans limite de mémoire | **tenue** |
+| **TA-9** | code 2, trois refus, aucun fichier gardé ; mais `closure.json` **est** écrit, avec les refus | **démentie sur `closure.json`** |
+| **TA-10** | sans limite : code 0, archives égales. À 512 Mio : npm meurt faute de mémoire, code 2, aucun fichier gardé ; `closure.json` écrit | **démentie sur `closure.json`** |
+
+`closure.json` seul ne prouve donc pas une réussite : il faut lire le code de sortie ou la liste `refused`. La tâche s'arrête sur un code non nul (`set -eu`, lu).
+
+### Avis masqués par les noms Nix
+
+Nix nomme certains paquets autrement que la base des failles : `git-minimal`, `icu4c`, glibc en version `2.44-79`… Grype cherche alors un produit inconnu et **ne dit rien**, sans erreur. Les 53 paquets Nix de l'image ont été redemandés sous leur nom
+officiel (table `banc/tri-avis/noms-nix.txt`, contrôlée complète par le script ; témoin git 2.50.0 : 13 avis).
+
+**43 avis de plus, aucun KEV, aucun en classe D** : A 13, B 9, C 9, E 12.
+- **git, node, curl** : aucun avis, et la base connaît ces produits.
+- **glibc (22)** : 13 corrigés, dont 12 par les correctifs que nixpkgs reprend de la branche 2.44 ; les autres demandent un programme setuid, une locale ou un appel absents, ou sont jugés hors du chemin.
+- **expat (6), non corrigés** : aucun XML n'est lu ici. git ne s'en sert que pour envoyer (`git-http-push`), jamais appelé.
+- **ICU (1), non corrigé** : node n'appelle pas la fonction visée.
+
+**Total : 166 avis (A 36, B 28, C 43, D 23, E 36), plus CVE-2026-120664 en classe D.** Table : [resultats/tri-avis-image.md](resultats/tri-avis-image.md).
+
+**Limite** : pour 16 paquets, la base n'a aucun avis à aucune version, sous le nom essayé : acl, ada, attr, gdbm, gettext, gnused, keyutils, libpsl, libunistring, mpdecimal, nghttp3, ngtcp2, simdjson, simdutf, uvwasi, zlib-ng. Leur « aucun avis » ne
+prouve rien. Cette surdité touche **tout scan Grype d'une image faite avec Nix**, pas seulement celle-ci.
