@@ -1,7 +1,8 @@
 # Bilan : ce que l'image de prefetch doit contenir, et options de Q7
 
 **Additif du 2026-12-23** : l'essai de la section 7 a été joué sur l'hôte et il est concluant ([cadrage-image-prefetch.md](cadrage-image-prefetch.md)).
-Le npm livré avec node 22.22.2, noté N ci-dessous, est 10.9.7 : admis. Q7 reste ouverte. Le texte ci-dessous n'est pas retouché.
+Le npm livré avec node 22.22.2, noté N ci-dessous, est 10.9.7 : admis. Q7 reste ouverte. closure est
+depuis compilé par Go 1.27.3 (section 5, [cadrage-modernisation.md](cadrage-modernisation.md)). Le texte ci-dessous n'est pas retouché.
 
 Écrit le 2026-12-22T23:45:10Z, à sec, sur la demande du propriétaire (« Bilan et Q7 »). Rien n'a été construit, installé ni signé.
 Ce document prépare la revue de l'ADR 0009, qui reste **Proposé**. Il pose les options de Q7 et ne les tranche pas.

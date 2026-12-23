@@ -43,3 +43,36 @@ Aucune ligne de code de l'outil ne change, commentaire mis à part.
 **Disque** : le rejeu demande 80 Go libres (72 au départ). Quatre dossiers de bancs du 4 décembre sont effacés avant (`final`, `reel`,
 `final-temoins-suite`, `final-temoins-suite-2`) : sorties de `diff_fermetures` et de `temoins_suite`, lues par aucun script, journaux dans
 `resultats/`. Deux autres (`temoins-suite-1`, `anglais-temoins-suite`) sont gardés, faute de journal à leur nom.
+
+## Résultats
+
+| N° | Issue | Mesure |
+|---|---|---|
+| MO-1 | **tenue** | `8b5cb91bbc208eff92b49aeff19fad83e61d5f45b2b2c4652c8e1a8b7af44759` sur deux compilations, aucun `DefaultGODEBUG`, 20 paquets de tests. |
+| MO-2 | **tenue** | Serveur en SHA-1 : code 5, `tls: handshake failure`, aucune demande servie. Le même en SHA-256 : code 0, 2 sdists (`resultats/tls-sha1-apres.txt`). |
+| MO-3 | **tenue** | Rejeu 43 (09:34:01Z à 10:33:41Z, 59 min 40 s) : mêmes bilans que le rejeu 41, écarts restants expliqués ci-dessous. |
+| MO-4 | **tenue** | Image `sha256:d660ee00…` deux fois, 221 Mo ; arbres `328fd55e` et `5d6a7ca0` (`resultats/modernisation-image.txt`). |
+
+**Lecture du rejeu 43**, face au rejeu 41 (`banc/rejeux_compare.sh`) :
+- **attendu** : empreinte du binaire, ligne du compilateur, 20 paquets de tests au lieu de 19 ;
+- **YF0 et generic étendu**, faussés au rejeu 42 par le disque plein : égaux au rejeu 41 ;
+- **aléas** : PW10 comme aux rejeux 36, 37, 40 et 42 ; PW4b nomme une autre roue, mêmes comptes ; MT-403 dans la distribution
+  mesurée ; nombre de demandes de pnpm ; ordre des messages de yarn ;
+- **Hermeto, pas closure** : `fichier-dossier`, `devlib` ou `prodlib` nommé en premier (alternait déjà), doublons generic de l'oracle ;
+- **yarn seul, sans closure** : 1104 connexions au lieu de 1200, déjà vu ;
+- **hôte et banc** : version de mise, commits et chemins temporaires.
+
+**Bancs retouchés** : la ligne `X5 redirige-absolue` est inchangée, et aucun mandataire n'est resté en vie après le rejeu.
+
+**Disque** : 82 890 Mo libres au départ, 23 514 au plus bas. Un rejeu prend donc environ 60 Go ; la garde à 80 Go convient.
+
+## Effet
+
+**Binaire en vigueur : `8b5cb91b…`, compilé par Go 1.27.3, `go.mod` en `go 1.27`.** Il remplace `e282a404…` (Go 1.24.7).
+
+**Prix et limites** :
+- closure refuse maintenant un registre ou un mandataire dont le TLS 1.2 ne signe qu'en SHA-1. Aucun de ceux du rejeu n'est dans ce cas ; un
+  serveur interne ancien le serait ;
+- il faut Go 1.27 pour le compiler ;
+- Go 1.27.3 n'est pas le dernier correctif : go.dev proposait 1.27.5 au relevé du 22 décembre. À choisir au moment de signer ;
+- ni le vrai Nexus ni le cluster n'ont été rejoués avec ce binaire.

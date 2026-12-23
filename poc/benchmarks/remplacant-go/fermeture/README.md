@@ -7,7 +7,7 @@ and [verdicts](../verdicts-suite.md)). The frozen Python prototype `fermer.py` (
 One binary, **no third-party dependency**: the Go 1.27 standard library only (`go.mod` has no `require`). It builds offline:
 
 ```bash
-CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod go build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o closure ./cmd/closure
+GOTOOLCHAIN=local CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod go build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o closure ./cmd/closure
 ```
 
 `-buildvcs=false`: from a git worktree, Go looks for a `.git` directory, skips the worktree's `.git` file and stamps the

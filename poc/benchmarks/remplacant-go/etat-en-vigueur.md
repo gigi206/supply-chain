@@ -654,8 +654,8 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
   - sous `--no-build` seul, il exécute le backend de construction du projet ; `--no-install-project` l'évite ;
   - aucune commande ne se borne à télécharger.
 - **État actuel mesuré** : `closure fetch --wheels` y prend 431 roues par pip et 43 sdists, 474 empreintes sur 474.
-- **Restes nommés** : roues d'un `poetry.lock` par pip (N) ; façade `x-uv` (décision distincte, non posée) ; commentaire périmé
-  de `internal/hermeto/input.go`:169, à corriger avec le prochain changement de l'outil.
+- **Restes nommés** : roues d'un `poetry.lock` par pip (N) ; façade `x-uv` (décision distincte, non posée) . Le commentaire
+  périmé de `internal/hermeto/input.go` est corrigé (2026-12-23).
 - Détail et tableau des issues : [cadrage-uv-binaire.md](cadrage-uv-binaire.md).
 
 ## Image de prefetch (Q7) : bilan et essai sur l'hôte
@@ -665,6 +665,17 @@ Rien n'est décidé : Q7 reste ouverte jusqu'à la revue de l'ADR 0009, toujours
 
 Essai du 2026-12-23 ([cadrage-image-prefetch.md](cadrage-image-prefetch.md)), pour gomod et npm, sur l'hôte seulement :
 - image identique sur deux constructions (`e407e585…`, 221 Mo) ; mêmes fermetures dans l'image et sur l'hôte ;
-- closure compilé par Go 1.27.3 (`b338360d…`) passe le rejeu 42, deux bancs rejoués après un disque plein. **Non adopté** : le binaire
-  en vigueur reste `e282a404…` ;
-- à régler avant un service : ligne `go` de `go.mod` (réglages TLS d'avant Go 1.25), nom du dossier des sources (racine du SBOM).
+- closure compilé par Go 1.27.3 (`b338360d…`) passe le rejeu 42, deux bancs rejoués après un disque plein. Remplacé le
+  même jour par le binaire de la section suivante, avec lequel l'image refaite donne les mêmes fermetures (`d660ee00…`) ;
+- à régler avant un service : nom du dossier des sources (racine du SBOM).
+
+## Binaire en vigueur : Go 1.27.3, ligne `go 1.27` (décidé le 2026-12-23)
+
+- **Décision** : « Moderniser closure ». Détail : [cadrage-modernisation.md](cadrage-modernisation.md).
+- **En vigueur** : `8b5cb91bbc208eff92b49aeff19fad83e61d5f45b2b2c4652c8e1a8b7af44759`, à la place de `e282a404…`. Aucune ligne de code ne change,
+  commentaire mis à part.
+- **Compilation** : `env -u GOROOT GOTOOLCHAIN=local CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod <go 1.27.3> build -trimpath -buildvcs=false
+  -ldflags='-s -w -buildid=' ./cmd/closure` ; la chaîne des bancs est dans `banc/go_closure.sh`.
+- **Effet mesuré** : aucun ancien réglage embarqué ; un serveur qui ne signe qu'en SHA-1 est refusé (il était accepté).
+- **Rejeu 43** égal au rejeu 41, aux aléas connus près.
+- **Restes** : dernier correctif de Go à choisir avant toute signature ; vrai Nexus et cluster non rejoués avec ce binaire.
