@@ -98,7 +98,7 @@ Scanners look up Debian and Red Hat advisories by package name, distribution and
 named without its namespace, in every SBOM.
 
 - **deb**: `distro` is `<vendor>-<version>`, from the `Version` of the verified `InRelease` when its `Origin` is the vendor (`debian-13`,
-  `ubuntu-24.04`); `upstream` is the source package of the index, when it differs. Without a version (sid), `distro` stays the suite,
+  `ubuntu-24.04`); `upstream` is the source package of the index, when it differs. Without a plain version (sid, `trixie-updates`, `trixie-backports`), `distro` stays the suite,
   the SBOM carries `supply-chain:distribution-unknown` and the log says so: a scanner then finds nothing, often silently.
 - **rpm**: `upstream` is the source rpm of the verified header, in the tool's own SBOMs only; the hermeto facade keeps Hermeto's purls. The
   distribution is not written: give it to the scanner (`grype sbom:… --distro rockylinux:9.7`).

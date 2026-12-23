@@ -71,11 +71,12 @@ Code `04224648`, 20 paquets de tests verts, binaire **`4d7f35bb…`** (deux comp
 
 **Pourquoi NS-3 échoue.** Hermeto écrit la version d'un rpm sans sa « release » (`2.34`), la façade l'écrit en entier (`2.34-231.el9_7.10`). Cet écart existait
 avant ce changement ; une recherche dans nos textes n'en trouve aucune mention. **Effet mesuré**
-([grype-ecart-hermeto.txt](resultats/grype-ecart-hermeto.txt)) : 127 failles de Hermeto ne sont pas dans la référence, et Grype donne à toutes une version corrigée.
+([grype-ecart-hermeto.txt](resultats/grype-ecart-hermeto.txt)) : 127 failles de Hermeto (SBOM du 04/12, version 0.65.1) ne sont pas dans la référence. Les 127 versions installées ont été comparées à la version corrigée donnée par Grype : toutes l'atteignent ou la dépassent.
 Exemple : CVE-2023-4911, corrigée en `2.34-60.el9_2.7`, alors que la fermeture porte `2.34-231.el9_7.10`. Ce sont donc de fausses alertes de Hermeto.
-La façade n'en a aucune, et toutes ses failles sont aussi chez Hermeto. L'écart est gardé.
+La façade n'en a aucune, et toutes ses failles sont aussi chez Hermeto.
 
-**Ce que la façade ne montre pas** : 52 failles rpm sur 634, faute du paquet source dans le PURL. Hermeto en manque 51. C'est le prix des PURL égales.
+**Ce que la façade ne montre pas** : 52 failles rpm sur 634, faute du paquet source dans le PURL. Hermeto en manque 51 : CVE-2025-11083
+est ouverte dans `gdb-minimal`, et Hermeto ne la montre que par une fausse alerte sur `binutils`. C'est le prix des PURL égales.
 
 ### Rejeu 44
 
@@ -88,13 +89,24 @@ Commit `0479ba52`, de 2026-12-23T14:48:23Z à 2026-12-23T15:59:59Z :
   port 443 (38 à 53 déjà vues) ; MT-403 comme au rejeu 42 ; textes de progression de pnpm ; ordre des téléchargements de l'oracle et de Hermeto.
 - **Rejoués seuls** (2026-12-23T16:01:52Z à 2026-12-23T16:06:03Z) : 32 connexions ; PW10, 327 roues et 3 refus.
 
+## Relecture du 2026-12-23T16:10:27Z
+
+- **Écart à la règle « tests avant le code »** : ils ont été écrits avant, mais commités avec lui (`04224648`), et leur échec constaté était une erreur de compilation.
+- **223 paquets rpm chez syft contre 222** : le paquet de plus est `gpg-pubkey`, une clé et non un rpm de la fermeture.
+- **Choix de session, à valider par le propriétaire** (faits avant de lui être posés) : PURL de Hermeto gardées dans la façade, qui ne montre donc pas 52 failles ; distribution rpm non
+  écrite ; racine `<dossier> (sources)` ; champ `version` des rpm complet dans la façade, à la différence de Hermeto. En changer un coûte un rejeu.
+
 ## Effet
 
-**Binaire en vigueur : `4d7f35bbfeb567336c39bb3c4bfce03ed0188dfe36b1df1b786ad63b76618a2c`**, à la place de `8b5cb91b…`. Même Go (1.27.3).
+**Binaire en vigueur, sous réserve de la validation des choix : `4d7f35bbfeb567336c39bb3c4bfce03ed0188dfe36b1df1b786ad63b76618a2c`**, à la place de
+`8b5cb91b…`. Même Go (1.27.3). Copie : `~/.cache/supply-chain-argo-l3/remplacant-go/en-vigueur/closure-4d7f35bb`.
 
 **Limites** :
 - **sans `--distro`, un SBOM rpm ne remonte toujours rien** ; Grype le signale ;
-- un dépôt Debian sans numéro de version (sid), ou d'un autre éditeur que le vendeur du verrou, ne remonte rien non plus ; le SBOM le nomme ;
+- **`trixie-updates` et `trixie-backports` ne remontent rien**, comme sid et tout dépôt d'un autre éditeur ; le SBOM et le journal le nomment. Lu dans les vrais
+  `InRelease` (instantané du 05/11) : `trixie-updates` écrit `Version: 13-updates`, que le code refuse ; `trixie-backports` écrit `Origin: Debian Backports`
+  sans version. `trixie`, `trixie-security` et `bookworm-security` passent, ainsi que `noble-updates` et `noble-security`. « 410 sur 410 » vaut pour la seule poche
+  `trixie`. **Trouvé à la relecture, après le rejeu ; non corrigé** ;
 - Ubuntu n'est tenu que par un test : aucun SBOM Ubuntu n'est passé sous Grype ;
 - mesuré avec Grype 0.104.1 seul, sur une fermeture deb et une rpm ;
 - l'image d'essai du 23/12 embarque l'ancien binaire.

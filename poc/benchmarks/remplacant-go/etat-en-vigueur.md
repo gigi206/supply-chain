@@ -684,7 +684,7 @@ Essai du 2026-12-23 ([cadrage-image-prefetch.md](cadrage-image-prefetch.md)), po
 remonter d'avis (défaut, non corrigé). « Base de Grype absente du poste » ([verdicts-prototype.md](verdicts-prototype.md), section 4) est périmé : une base
 valide est dans le banc des fermetures. N-yarn4 est tenu. P-consommateurs et N-mutations restent non joués.
 
-## SBOM deb et rpm lisibles par les scanners (décidé le 2026-12-23, écrit le 2026-12-23T16:02:14Z)
+## SBOM deb et rpm lisibles par les scanners (correction décidée le 2026-12-23, variante à valider, écrit le 2026-12-23T16:02:14Z)
 
 **Décision** : « Corriger d'abord les deux défauts ». Cadrage et verdicts : [cadrage-noms-sbom.md](cadrage-noms-sbom.md).
 
@@ -693,4 +693,5 @@ valide est dans le banc des fermetures. N-yarn4 est tenu. P-consommateurs et N-m
   PURL de Hermeto dans la façade ; **racine SPDX** : `<dossier> (sources)`.
 - **Effet mesuré** face aux paquets installés lus par syft : deb 410 failles sur 410 ; rpm 634 sur 634 avec `--distro`, 582 par la façade.
 - **Rejeu 44** égal au rejeu 43, aux aléas connus près.
-- **Restes** : rpm sans `--distro` et sid ne remontent rien ; Ubuntu non mesuré sous Grype.
+- **À valider** : quatre choix de session (cadrage, « Relecture »).
+- **Restes** : `trixie-updates`, `trixie-backports`, sid, et rpm sans `--distro` ne remontent rien, et le disent ; Ubuntu non mesuré sous Grype.
