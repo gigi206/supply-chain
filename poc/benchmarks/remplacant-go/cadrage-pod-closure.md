@@ -226,3 +226,13 @@ Journal : [resultats/pod-closure-reel.txt](resultats/pod-closure-reel.txt). VM a
 - **Audit de Zot** : les 15 lignes sont des écritures. Aucune lecture n'y figure, ni le tirage par le nœud, ni mes relectures sans compte.
 - **Horodatage** : au moins trois jobs de plus, dont deux relevés en échec, pendant cet allumage. OpenBao est resté scellé.
 - **Ce que le pod ne montre pas** : une exécution par Tekton (tâche et bundle signés, porte, provenance de Chains), la publication de la fermeture (`publier-fermeture`), deb, et tout autre type que gomod et npm.
+
+### Compléments après relecture (2026-12-23T22:48:29Z)
+
+- **E-4, ce que dit l'archive** : quatre pods portant la même étiquette `tekton.dev/task=prefetch-gomod` n'ont eu aucun refus DNS : `f2-sonde-avec` et les deux `f2-prefetch` de la brique 03, et le pod de `fermer.py` du
+  26/11, dont l'étape est partie 6 s après sa création. Le refus n'est donc pas habituel avec cette règle. La différence visible est l'allumage, moins de quatre minutes avant ; **c'est une déduction, non
+  rejouée**. Le pod avait environ 30 s quand Cilium l'a identifié. **Réserve ouverte.**
+- **E-5, précision** : le journal du nettoyage compte encore un volume à 22:44:21Z, une seconde après la suppression du PVC. Relu ensuite, avant l'extinction : aucun. Cette relecture n'est pas dans le journal.
+- **E-6, précision** : l'audit a été lu dans Loki directement, pas à travers Grafana.
+- **OpenBao** : jamais descellé pendant les trois allumages, alors que la procédure de redémarrage prévoit `deverrouiller`. Au moins cinq jobs d'horodatage relevés en échec, d'autres possibles. Alertes non lues.
+- **Traces laissées** : l'image de closure dans Zot et dans le cache de `sc-build` ; les jobs d'horodatage en échec.
