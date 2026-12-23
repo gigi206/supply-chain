@@ -66,7 +66,7 @@ font foi. Il ne remplace que quatre passages périmés de l'historique : « Déc
 
 ## Mesures
 
-Binaire en vigueur : `c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5a97d92`, compilé par Go 1.27.3, sans dépendance tierce. [Rejeu 45](../../poc/benchmarks/remplacant-go/resultats/rejeu-final-45.log) du 2026-12-23, sur l'hôte :
+Binaire en vigueur : `a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62edc5be8`, compilé par Go 1.27.5, sans dépendance tierce. [Rejeu 46](../../poc/benchmarks/remplacant-go/resultats/rejeu-final-46.log) du 2026-12-23, sur l'hôte :
 
 - **Fermetures** : 43 cas sur 43 égaux à leur référence (l'oracle Python, la sortie de Hermeto ou le verrou, selon le type). « Égal » ne veut pas dire « complet ».
 - **rpm** : 222 PURL sur 222 égales à celles de Hermeto. dnf installe les 222 paquets hors réseau.
@@ -74,7 +74,7 @@ Binaire en vigueur : `c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5
 - **Constructions hors réseau** depuis la seule fermeture, entre autres sample-app, cargo, bundler, yarn 1, Maven, meson, CMake et pnpm.
 - **SBOM** : 68 SPDX et 90 CycloneDX valides. À part, 21 SPDX sur 21 valides au [schéma officiel](../../poc/benchmarks/remplacant-go/resultats/spdx-schema-officiel.txt).
 - **Failles vues par Grype**, à un seul dépôt, face aux paquets installés ([détail](../../poc/benchmarks/remplacant-go/cadrage-noms-sbom.md)) : deb 410 sur 410 ; rpm 634 sur 634 avec `--distro`, et 582 par la commande compatible.
-- **Image**, essai à part ([journal](../../poc/benchmarks/remplacant-go/resultats/image-prefetch-c32c4143.txt)), avec l'ancien verrou Nix : identique sur deux constructions, et mêmes fermetures dans l'image et sur l'hôte, pour gomod et npm.
+- **Image**, essai à part ([journal](../../poc/benchmarks/remplacant-go/resultats/image-prefetch-c32c4143.txt)), avec le binaire précédent (`c32c4143…`) et l'ancien verrou Nix : identique sur deux constructions, et mêmes fermetures dans l'image et sur l'hôte, pour gomod et npm.
 
 ## Ce qui n'est pas tenu ou pas mesuré (réserves)
 
@@ -83,7 +83,7 @@ Binaire en vigueur : `c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5
 - **Le corpus de Hermeto** n'est joué qu'en partie : pour gomod, 12 scénarios sur 19 égaux, les autres refusés ou écarts nommés.
 - **Témoins Go non joués** : GD3, GD4C, GDP et trois réglages (revue, section 3).
 - **Témoins sous une autre forme** que celle du cadrage : Traefik, hors réseau, une altération de yarn 4 (revue, section 3).
-- **Une ligne « KO » au rejeu 45**, `X5 KO pnpm-redirige`, est un résultat prévu : pnpm suit une redirection, recul accepté dans son chapitre. Le banc attend un refus et l'étiquette mal.
+- **Une ligne « KO » aux rejeux 45 et 46**, `X5 KO pnpm-redirige`, est un résultat prévu : pnpm suit une redirection, recul accepté dans son chapitre. Le banc attend un refus et l'étiquette mal.
 - **Greffon Maven** : pris en confiance au premier téléchargement, puis figé par empreintes. Ses signatures `.asc` ne sont pas vérifiées.
 - **deb** : un verrou qui contient `trixie-backports` sans `trixie` ne remonte aucune faille pour ces paquets. Le SBOM et le journal nomment cette lacune.
 - **Un vrai Nexus avec ce binaire** : mesuré seulement avec des binaires antérieurs.
@@ -96,7 +96,7 @@ Binaire en vigueur : `c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5
 
 ## Décidé, pas encore fait
 
-1. Trois retouches, groupées au prochain changement de l'outil et suivies d'un seul rejeu : liste des licences SPDX 3.29.0, relation `PROVIDED_DEPENDENCY_OF` pour Maven `provided`, Go 1.27.5. *(Additif du 2026-12-23T20:01:39Z : les trois sont codées et pas encore en vigueur ; reste le rejeu, voir [cadrage-trois-retouches.md](../../poc/benchmarks/remplacant-go/cadrage-trois-retouches.md).)*
+1. Trois retouches, groupées au prochain changement de l'outil et suivies d'un seul rejeu : liste des licences SPDX 3.29.0, relation `PROVIDED_DEPENDENCY_OF` pour Maven `provided`, Go 1.27.5. *(**Fait** le 2026-12-23T21:43:30Z : rejeu 46 égal au 45 aux aléas connus près, binaire `a1f65bbb…` en vigueur ; voir [cadrage-trois-retouches.md](../../poc/benchmarks/remplacant-go/cadrage-trois-retouches.md).)*
 2. L'image avec son propre verrou Nix, à jour.
 3. Avant tout service : donner au dossier des sources le nom du projet, car il devient la racine du SBOM (`depot` dans la tâche actuelle).
 4. Avant tout service deb : écrire `debs.lock.yaml` dans la chaîne. Seul un script de banc le tire aujourd'hui de `verrou-deb.txt`.
@@ -104,7 +104,7 @@ Binaire en vigueur : `c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5
 ## Conséquences
 
 - **En service, rien ne change** : `prefetch-gomod` garde Hermeto 0.64.0. Y mettre closure demande un pod d'essai réussi, une image et une tâche signées, une entrée dans la liste revue de la porte, et un accord du propriétaire à chaque étape.
-- **Coût d'entretien, compté** : 27 985 lignes de Go hors tests et 7 190 de tests ; aucune relecture indépendante du code retrouvée ; un rejeu complet d'environ une heure et 60 Go à chaque changement. Juger ce coût acceptable revient au propriétaire.
+- **Coût d'entretien, compté** : 27 990 lignes de Go hors tests et 7 247 de tests ; aucune relecture indépendante du code retrouvée ; un rejeu complet d'environ une heure et 60 Go à chaque changement. Juger ce coût acceptable revient au propriétaire.
 - **Versions étroites** : une montée de npm, pip, rubygems ou Maven demande une mesure et un rejeu. Node 22 n'est plus maintenu après le 2027-04-30.
 - **Un scan rpm sans `--distro` n'affiche aucune faille**, sans erreur. Le refuser relève de la décision D14 de la brique 07a, reportée au premier scan de rpm.
 - **Hermeto reste à suivre** tant qu'il sert : au 2026-12-23, la 0.64.0 est dans les plages de trois avis publics corrigés en 0.65.1. Ils touchent bundler, pnpm et yarn, pas gomod ni npm.

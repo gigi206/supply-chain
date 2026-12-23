@@ -670,7 +670,7 @@ Essai du 2026-12-23 ([cadrage-image-prefetch.md](cadrage-image-prefetch.md)), po
   même jour par le binaire de la section suivante, avec lequel l'image refaite donne les mêmes fermetures (`d660ee00…`) ;
 - à régler avant un service : nom du dossier des sources (racine du SBOM).
 
-## Binaire en vigueur : Go 1.27.3, ligne `go 1.27` (décidé le 2026-12-23)
+## Binaire en Go 1.27.3, ligne `go 1.27` (décidé le 2026-12-23 ; binaire en vigueur actuel : dernier additif)
 
 - **Décision** : « Moderniser closure ». Détail : [cadrage-modernisation.md](cadrage-modernisation.md).
 - **En vigueur jusqu'au 2026-12-23, remplacé par `c32c4143…` (section suivante)** : `8b5cb91bbc208eff92b49aeff19fad83e61d5f45b2b2c4652c8e1a8b7af44759`, à la place de `e282a404…`. Aucune ligne de code ne change,
@@ -699,7 +699,7 @@ valide est dans le banc des fermetures. N-yarn4 est tenu. P-consommateurs et N-m
 
 **Additif du 2026-12-23T16:43:51Z, « Oui corrige tout » : tous les dépôts deb** (cadrage, « tous les dépôts »). Jusqu'à `4d7f35bb`, closure **refusait** tout paquet de `-security`, `-updates` et
 `-backports` (index `.xz` seul) : les verdicts deb antérieurs ne valent que pour un verrou au seul dépôt principal. Corrigé dans
-`c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5a97d92`, **binaire en vigueur depuis le 2026-12-23T18:03:44Z** : rejeu 45 égal au 44, aux aléas connus près. Mesuré face à la référence : Debian 13 à cinq dépôts 269 sur 269, Debian 12 à quatre 187 sur 187, Ubuntu 24.04 à trois 231 sur 231, sid 31 sur 31 et testing 8 sur 8.
+`c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5a97d92`, **binaire en vigueur du 2026-12-23T18:03:44Z au 2026-12-23T21:43:30Z** (remplacé par `a1f65bbb…`, dernier additif) : rejeu 45 égal au 44, aux aléas connus près. Mesuré face à la référence : Debian 13 à cinq dépôts 269 sur 269, Debian 12 à quatre 187 sur 187, Ubuntu 24.04 à trois 231 sur 231, sid 31 sur 31 et testing 8 sur 8.
 **Reste** : backports sans le dépôt principal dans le même verrou, distribution inconnue et nommée.
 
 **Additif du 2026-12-23T19:41:41Z : ADR 0009 accepté** (« Accepter avec ses réserves (Reco.) »). closure est l'outil retenu pour remplacer Hermeto. La section 2, « à trancher », est donc tranchée. Hermeto 0.64.0 reste en service jusqu'à un
@@ -709,3 +709,7 @@ pod d'essai réussi. Réserves et travail restant : [ADR 0009](../../../docs/adr
 Le code du dépôt est donc en avance sur le binaire : `c32c4143…` reste en vigueur jusqu'au rejeu complet, après le passage à Go 1.27.5.
 
 **Additif du 2026-12-23T20:11:07Z : les trois retouches sont codées, le rejeu manque.** Candidat `a1f65bbb…`, compilé par Go 1.27.5 (`banc/go_closure.sh`). En vigueur : toujours `c32c4143…`.
+
+**Additif du 2026-12-23T21:43:30Z : `a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62edc5be8` est le binaire en vigueur**, à la place de `c32c4143…`. Rejeu 46 égal au 45, aux aléas connus près
+([cadrage-trois-retouches.md](cadrage-trois-retouches.md), dernière section). Il porte les trois retouches : liste SPDX 3.29.0, `PROVIDED_DEPENDENCY_OF` pour Maven, Go 1.27.5. Code du dépôt et binaire sont de nouveau
+alignés. Le `go` que closure exécute pour gomod reste 1.27.3 dans les bancs. **À refaire** : l'essai d'image, qui vaut pour `c32c4143…`.

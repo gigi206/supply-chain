@@ -1,0 +1,10 @@
+# T6 : maven_e2e non modifié, c32c4143 (ancien), a1f65bbb (nouveau, SOURCE_DATE_EPOCH=0), puis la sortie du rejeu 46
+bom.json ancien = nouveau, à l'octet : True
+ancien/nouveau : relations égales False ; paires différentes 1464
+   {'DESCRIBES': 1, 'BUILD_DEPENDENCY_OF': 1482, 'RUNTIME_DEPENDENCY_OF': 2202, 'DEPENDS_ON': 100, 'TEST_DEPENDENCY_OF': 290} -> {'DESCRIBES': 1, 'PROVIDED_DEPENDENCY_OF': 1464, 'RUNTIME_DEPENDENCY_OF': 2202, 'DEPENDS_ON': 100, 'TEST_DEPENDENCY_OF': 290, 'BUILD_DEPENDENCY_OF': 18}
+   égales une fois PROVIDED remis en BUILD : True
+   autres clés différentes : [] {}
+nouveau/rejeu 46 : relations égales True ; paires différentes 0
+   {'DESCRIBES': 1, 'PROVIDED_DEPENDENCY_OF': 1464, 'RUNTIME_DEPENDENCY_OF': 2202, 'DEPENDS_ON': 100, 'TEST_DEPENDENCY_OF': 290, 'BUILD_DEPENDENCY_OF': 18} -> {'DESCRIBES': 1, 'PROVIDED_DEPENDENCY_OF': 1464, 'RUNTIME_DEPENDENCY_OF': 2202, 'DEPENDS_ON': 100, 'TEST_DEPENDENCY_OF': 290, 'BUILD_DEPENDENCY_OF': 18}
+   égales une fois PROVIDED remis en BUILD : True
+   autres clés différentes : ['creationInfo'] {'creationInfo': ({'created': '1970-01-01T00:00:00Z', 'creators': ['Tool: closure'], 'comment': 'supply-chain:closure-complete=yes\nsupply-chain:refusal=0'}, {'created': '2026-12-23T20:36:59Z', 'creators': ['Tool: closure'], 'comment': 'supply-chain:closure-complete=yes\nsupply-chain:refusal=0'})}

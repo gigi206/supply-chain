@@ -80,3 +80,23 @@ commité le fait déjà : rien à changer. Le choix ouvert ci-dessus est clos ; 
 - **G4 tenue** : le banc de témoins rend le même texte, natif et façade.
 
 Les trois retouches sont donc codées. `a1f65bbb…` est le binaire **candidat** ; `c32c4143…` reste en vigueur jusqu'au rejeu complet.
+
+## Rejeu 46 et mise en vigueur (2026-12-23T21:43:30Z)
+
+Commit `f4183af0`, binaire `a1f65bbb…`, de 2026-12-23T20:19:20Z à 2026-12-23T21:40:04Z, code 0, 30 Go libres au plus bas : [rejeu-final-46.log](resultats/rejeu-final-46.log).
+Comparé au rejeu 45 par `banc/rejeux_compare.sh`, puis chaque ligne différente confrontée aux rejeux 28 à 45.
+
+- **T6 tenue.** 43 fermetures égales sur 43, SPDX 68 sans faute sur 68, CycloneDX 90 valides sur 90, 20 paquets de tests Go sur 20.
+- **Banc neuf** : mêmes lignes que [retouches-spdx-apres.txt](resultats/retouches-spdx-apres.txt).
+- **SPDX de `maven_e2e`** ([t6-maven-e2e-46.txt](resultats/t6-maven-e2e-46.txt)), ancien et nouveau binaires joués sur le même verrou : 1464 relations passent de `BUILD` à `PROVIDED`, rien d'autre ne
+  change, et `bom.json` est identique à l'octet. La sortie du rejeu 46 est égale à celle du nouveau binaire, date mise à part.
+- **Aléas, tous dans leurs plages** : yarn seul (32 connexions 443), `pnpm-altere` (508 demandes), MT-403 pnpm (271 réponses 200, 1 demande après le 403), MT-sans pnpm (3), PW10 (327 roues, 3 refus),
+  PW4b (roue nommée par la garde), textes tronqués de yarn et de pnpm. MT-403 du client donne une combinaison neuve, 9 sdists et 5 refus : leur somme fait 14, comme à chaque rejeu, et
+  chaque valeur est entre celles déjà vues (7 à 14, 0 à 7). Côté Hermeto : 3 sorties distinctes sur 4 passages (déjà vu deux fois) et le fichier partiel de `fichier-dossier`.
+  Aucune valeur hors plage, donc rien à rejouer seul.
+- **Déjà là au rejeu 45, inchangé** : la ligne `X5 KO pnpm-redirige`, présente dans tous les rejeux qui jouent ce banc.
+
+**Binaire en vigueur depuis le 2026-12-23T21:43:30Z : `a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62edc5be8`**, à la place de `c32c4143…`. Copie :
+`~/.cache/supply-chain-argo-l3/remplacant-go/en-vigueur/closure-a1f65bbb` (l'ancien reste à côté). Hermeto 0.64.0 reste en service.
+
+**Reste ouvert** : l'essai d'image vaut pour `c32c4143…`, pas pour ce binaire ; il sera refait à l'étape de l'image.
