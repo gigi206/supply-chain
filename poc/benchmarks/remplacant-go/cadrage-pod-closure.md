@@ -153,3 +153,14 @@ Journal : [resultats/pod-closure-releve.txt](resultats/pod-closure-releve.txt). 
 - **À relire avant `essai`** : le droit d'écriture de `poc-ecriture` dans la configuration de Zot en service (lu dans le dépôt seulement) ; les politiques réseau à l'échelle du cluster (`releve` ne regarde que celles de
   `builds`) ; les labels que Tekton ajoute au vrai pod, absents de la comparaison.
 - **À trancher avant `essai`** : `closure fetch` ou façade. Changer d'avis après ferait refaire le pod. L'image, elle, ne dépend pas de ce choix.
+
+## Publication de l'image dans Zot : prédictions (2026-12-23T22:33:43Z)
+
+Accord du propriétaire : « Publier l'image (Reco.) », pour `plateforme/outils-prefetch-closure@sha256:92150d07…`, sans tag, sans signature, sans toucher à l'image en service.
+
+| N° | Prédiction | Ce qui la démentirait |
+|---|---|---|
+| Z-1 | Droits de Zot en service comme au dépôt : `poc-ecriture` crée, lecture anonyme ; aucune règle propre à `plateforme/` | un écart |
+| Z-2 | Publication en code 0 ; relue sans compte par son digest, manifeste et chaque blob compris, égaux à l'archive | un refus, un digest différent |
+| Z-3 | L'image en service (`outils-prefetch@68e0ae70…`) répond toujours 200 ; le dépôt neuf n'a aucun tag | autre chose |
+| Z-4 | Politiques réseau du cluster : N, relevées telles quelles | sans objet |

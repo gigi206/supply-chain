@@ -9,6 +9,7 @@
 #   publier_sec  moitié de publier qui n'écrit rien : archive extraite, digest résolu, présence du compte et de l'autorité
 #   --- CLUSTER ALLUMÉ, jamais joué à ce jour ---
 #   releve       lecture seule : état en service face au dépôt
+#   releve_zot   lecture seule : droits de Zot en service, politiques réseau du cluster, étiquettes du vrai pod, horodatage
 #   admission    kubectl create --dry-run=server des deux objets : rien n'est écrit
 #   publier      ÉCRIT DANS ZOT (définitif), ACCORD='…' : l'image, par digest
 #   essai        ÉCRIT DANS LE CLUSTER, ACCORD='…' : PVC et pod, journaux et flux, puis suppression du pod
@@ -204,6 +205,17 @@ etape_releve() {
   echo "objets de l'essai : $(k get pod,pvc -n builds -o name | grep -c essai-prefetch-closure || true) présent(s)"
 }
 
+etape_releve_zot() { # lecture seule : droits de Zot en service, politiques réseau du cluster, étiquettes du vrai pod, horodatage
+  local s=(ssh -i "$HOME/.cache/supply-chain-poc/08/ssh/id_ed25519" -o UserKnownHostsFile="$HOME/.cache/supply-chain-poc/08/ssh/known_hosts" -o StrictHostKeyChecking=yes -o BatchMode=yes)
+  "${s[@]}" poc@192.168.161.13 sudo cat /etc/zot/config.json | jq -S '.http.accessControl.repositories' > "$O/zot-acl.json"   # seule cette partie est gardée
+  diff "$O/zot-acl.json" <(jq -S '.http.accessControl.repositories' "$H/stockage/zot.json") > /dev/null && ok "droits de Zot : comme au dépôt" || ko "droits de Zot : différents du dépôt"
+  echo "règle ** : $(jq -c '."**"' "$O/zot-acl.json") ; règles qui couvrent plateforme/ : $(jq -c '[keys[] | select(startswith("plateforme"))]' "$O/zot-acl.json")"
+  "${s[@]}" poc@192.168.161.13 df -h / | tail -1
+  k get ciliumclusterwidenetworkpolicies -o json | jq -r '.items[] | "réseau du cluster : \(.metadata.name) pods=\(.spec.endpointSelector // "-" | tojson) nœuds=\(.spec.nodeSelector // "-" | tojson)"'
+  echo "étiquettes du dernier vrai pod : $(k get pods -n builds -l tekton.dev/task=prefetch-gomod -o json | jq -c '.items | sort_by(.metadata.creationTimestamp) | last | .metadata.labels')"
+  k get jobs -n horodatage -o json | jq -r '.items | sort_by(.metadata.creationTimestamp) | .[-6:][] | "horodatage : \(.metadata.name) \(.metadata.creationTimestamp) réussis=\(.status.succeeded // 0) échecs=\(.status.failed // 0) actifs=\(.status.active // 0)"'
+}
+
 etape_admission() {
   local f c n
   for f in pvc pod; do
@@ -235,6 +247,15 @@ etape_publier() {
   mise exec -- oras cp --no-tty --from-oci-layout "$l@$DIGEST" "$z/$DEPOT_IMAGE@$DIGEST" --to-ca-file "$P/ca-poc.crt" --to-registry-config "$a" > /dev/null
   rm -f -- "$a"; trap - EXIT
   egal "relue en lecture anonyme" "$(mise exec -- oras manifest fetch --descriptor --ca-file "$P/ca-poc.crt" "$z/$DEPOT_IMAGE@$DIGEST" | jq -r .digest)" "$DIGEST"
+  local x b
+  x=https://$z/v2/$DEPOT_IMAGE
+  curl -sf --noproxy '*' --cacert "$P/ca-poc.crt" -H 'Accept: application/vnd.oci.image.manifest.v1+json' "$x/manifests/$DIGEST" > "$O/manifeste.json" || ko "manifeste illisible"
+  egal "sha256 du manifeste relu" "sha256:$(sha256sum < "$O/manifeste.json" | cut -c1-64)" "$DIGEST"
+  for b in $(jq -r '.config.digest, .layers[].digest' "$O/manifeste.json"); do
+    egal "blob ${b:7:12}" "sha256:$(curl -sf --noproxy '*' --cacert "$P/ca-poc.crt" "$x/blobs/$b" | sha256sum | cut -c1-64)" "$b"
+  done
+  echo "tags du dépôt neuf : $(curl -s --noproxy '*' --cacert "$P/ca-poc.crt" "$x/tags/list")"
+  echo "image en service : $(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' --cacert "$P/ca-poc.crt" https://$z/v2/plateforme/outils-prefetch/manifests/sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc)"
 }
 
 etape_essai() {
