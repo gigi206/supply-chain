@@ -791,5 +791,5 @@ inchangé : **Proposé**.
 
 *Revue de l'ADR (2026-12-23T14:18:04Z)* : sur la demande du propriétaire, `poc/benchmarks/remplacant-go/revue-adr-0009.md` rejuge chaque témoin exigé, liste les
 règles en vigueur et les passages périmés de cet ADR, et nomme les décisions qui restent. Le témoin P-Grype y est joué pour la première fois : les SBOM de
-closure se lisent, mais ceux de deb et de rpm ne remontent **aucun avis**, à cause du nom écrit et de la distribution. Défaut de closure, non corrigé ;
+closure se lisent, mais ceux de deb et de rpm ne remontent **aucun avis**, à cause du nom écrit et de la distribution ; Hermeto, lui, en remonte avec `--distro`. Défaut de closure, non corrigé ;
 gomod et npm ne sont pas touchés. Statut inchangé : **Proposé**.

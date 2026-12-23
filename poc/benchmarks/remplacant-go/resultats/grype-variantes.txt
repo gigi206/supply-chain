@@ -1,8 +1,29 @@
-Variantes des SBOM de resultats/grype-sbom.txt, Grype 0.104.1, base du 2026-11-30, hors réseau (banc/grype_variantes_1.py à _3.py). Avis comptés avant tri.
-base : binutils a 300 lignes pour debian 13, openssl 301, glibc 177, libxml2 130, perl 86, gcc-14 7
-deb tel quel, sans ou avec --distro debian:13 : 0 ; « distro=debian-13 » seul dans le PURL : 0 ; nom sans « debian/ » seul : 0
-deb, nom sans « debian/ » et --distro debian:13 : 229 ; nom sans « debian/ » et « distro=debian-13 », sans option : 229
-rpm tel quel, sans ou avec --distro : 0 ; « distro=rocky-9 » ou « distro=rhel-9 » seul dans le PURL : 0 ; nom sans préfixe seul : 0
-rpm, nom sans préfixe et --distro rockylinux:9 : 735 (CycloneDX et SPDX) ; nom sans préfixe et « distro=rocky-9 », sans option : 735, que l'espace de noms du PURL soit « rocky » ou celui de closure
-lodash en SPDX, racine « lodash » (nom du dossier des sources) : 3 avis sans version, les 4 vrais perdus ; racine « depot » : les 4 vrais
-log4j-core 2.14.1 en generic avec PURL maven : 8 avis, CycloneDX et SPDX
+deb noms CycloneDX : ['debian/autoconf', 'debian/automake', 'debian/autopoint']
+rpm noms CycloneDX : ['rocky_enterprise_software_foundation/alternatives', 'rocky_enterprise_software_foundation/annobin', 'rocky_enterprise_software_foundation/audit-libs']
+façade rpm : code 0 ; 2026-12-23 14:20:57 INFO 222 files verified, 222 components, 895 edges
+deb-tel              sans --distro  code 0 ;    0 avis, dont 0 sans version ; noms : ['debian/autoconf', 'debian/automake']
+deb-tel              debian:13      code 0 ;    0 avis, dont 0 sans version ; noms : ['debian/autoconf', 'debian/automake']
+deb-13               sans --distro  code 0 ;    0 avis, dont 0 sans version ; noms : ['debian/autoconf', 'debian/automake']
+deb-nom              sans --distro  code 0 ;    0 avis, dont 0 sans version ; noms : ['autoconf', 'automake']
+deb-nom              debian:13      code 0 ;  229 avis, dont 0 sans version ; noms : ['autoconf', 'automake']
+deb-corrige          sans --distro  code 0 ;  229 avis, dont 0 sans version ; noms : ['autoconf', 'automake']
+rpm-tel              sans --distro  code 0 ;    0 avis, dont 0 sans version ; noms : ['rocky_enterprise_software_foundation/alternatives', 'rocky_enterprise_software_foundation/annobin']
+rpm-tel              rockylinux:9   code 0 ;    0 avis, dont 0 sans version ; noms : ['rocky_enterprise_software_foundation/alternatives', 'rocky_enterprise_software_foundation/annobin']
+rpm-rocky9           sans --distro  code 0 ;    0 avis, dont 0 sans version ; noms : ['rocky_enterprise_software_foundation/alternatives', 'rocky_enterprise_software_foundation/annobin']
+rpm-nom              sans --distro  code 0 ;    0 avis, dont 0 sans version ; noms : ['alternatives', 'annobin']
+rpm-nom              rockylinux:9   code 0 ;  735 avis, dont 0 sans version ; noms : ['alternatives', 'annobin']
+rpm-nom-spdx         rockylinux:9   code 0 ;  735 avis, dont 0 sans version ; noms : ['src', 'alternatives']
+rpm-corrige          sans --distro  code 0 ;  735 avis, dont 0 sans version ; noms : ['alternatives', 'annobin']
+rpm-corrige-ns       sans --distro  code 0 ;  735 avis, dont 0 sans version ; noms : ['alternatives', 'annobin']
+facade-rpm           sans --distro  code 0 ;    0 avis, dont 0 sans version ; noms : ['rocky_enterprise_software_foundation/alternatives', 'rocky_enterprise_software_foundation/annobin']
+facade-rpm           rockylinux:9   code 0 ;    0 avis, dont 0 sans version ; noms : ['rocky_enterprise_software_foundation/alternatives', 'rocky_enterprise_software_foundation/annobin']
+hermeto-modularity   sans --distro  code 0 ;    0 avis, dont 0 sans version ; noms : ['apr-util-bdb', 'apr-util-openssl']
+hermeto-modularity   rhel:8         code 0 ;  119 avis, dont 0 sans version ; noms : ['apr-util-bdb', 'apr-util-openssl']
+hermeto-el7          sans --distro  code 0 ;    0 avis, dont 0 sans version ; noms : ['gpm-libs', 'groff-base']
+hermeto-el7          rhel:7         code 0 ;   25 avis, dont 0 sans version ; noms : ['gpm-libs', 'groff-base']
+hermeto-e2e          sans --distro  code 0 ;    0 avis, dont 0 sans version ; noms : ['gpm-libs', 'vim-common']
+hermeto-e2e          rhel:9         code 0 ;    0 avis, dont 0 sans version ; noms : ['gpm-libs', 'vim-common']
+lodash-tel           sans --distro  code 0 ;    3 avis, dont 3 sans version ; noms : ['lodash', 'lodash']
+lodash-racine-depot  sans --distro  code 0 ;    4 avis, dont 0 sans version ; noms : ['depot', 'lodash']
+mvn                  sans --distro  code 0 ;    8 avis, dont 0 sans version ; noms : ['org.apache.logging.log4j/log4j-core']
+mvn-spdx             sans --distro  code 0 ;    8 avis, dont 0 sans version ; noms : ['mvn-src', 'org.apache.logging.log4j/log4j-core']

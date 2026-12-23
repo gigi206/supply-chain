@@ -31,26 +31,40 @@ caractère fait refuser le projet (code non nul, aucun zip gardé) ; le même pr
 Statut inchangé : **Proposé**. « Accepté » voudrait dire : closure est l'outil retenu pour remplacer Hermeto. Ce ne serait pas une mise en
 service : Hermeto 0.64.0 reste la tâche `prefetch-gomod` jusqu'à un pod d'essai réussi.
 
-## 1. Défaut trouvé : les SBOM deb et rpm de closure sont aveugles pour Grype
+## 1. Défaut trouvé : Grype ne voit aucune faille dans les SBOM deb et rpm de closure
 
 **Mesure** ([grype-sbom.txt](resultats/grype-sbom.txt), [grype-variantes.txt](resultats/grype-variantes.txt)) : Grype lit ces SBOM avec le code 0 et ne trouve
-**aucun avis**, pour 162 paquets Debian et 222 paquets Rocky. La base en contient pourtant : 300 lignes pour le seul `binutils` de Debian 13.
-**Deux causes, qui s'ajoutent** :
-- le nom du composant porte l'espace de noms (`debian/binutils`, `rocky_enterprise_software_foundation/openssl`) ;
-- la distribution manque (rpm) ou n'est pas reconnue (`distro=trixie` pour deb).
+**aucun avis**, pour 162 paquets Debian et 222 paquets Rocky, même quand on lui donne la distribution. La base en contient pourtant : 300 lignes pour
+le seul `binutils` de Debian 13. Un code 0 sans avis se lit comme « rien à signaler » : c'est pire qu'un refus.
 
-**Correction mesurée sur des copies des SBOM, pas dans l'outil** : nom sans préfixe et `distro=debian-13` ou `distro=rocky-9`. Grype trouve alors
-229 avis (deb) et 735 (rpm), avant tri, sans option. Le nom est aussi écrit ainsi par la façade (`internal/sbom/hermeto.go`), là où Hermeto écrit
-`redhat-release` sans préfixe : c'est lu dans le code et dans un SBOM attendu de son corpus, pas mesuré par Grype.
-**Portée** : le service n'utilise que gomod et npm, qui ne sont pas touchés. Un code 0 sans avis se lit comme « rien à signaler » : c'est pire
-qu'un refus. La correction change l'outil, donc demande tests, cadrage et rejeu complet. Elle n'est pas faite.
+**Causes** :
+- le nom du composant porte l'espace de noms (`debian/binutils`, `rocky_enterprise_software_foundation/openssl`). C'est ce qui rend `--distro` sans effet ;
+- sans `--distro`, la distribution manque aussi (rpm) ou n'est pas reconnue (`distro=trixie` pour deb).
+
+**Face à Hermeto 0.64.0** : il écrit le nom sans préfixe. Ses SBOM rpm attendus donnent 0 avis sans option, et 119 (el8) et 25 (el7) avec `--distro`.
+closure fait donc **moins bien**, et sa façade aussi (même nom, 0 avis avec `--distro`) : c'est un écart de façade qui n'était pas listé. K5 ne
+comparait que les PURL.
+
+**Deux corrections, mesurées sur des copies des SBOM, pas dans l'outil** (avis avant tri) :
+
+| Correction | deb | rpm | Prix |
+|---|---|---|---|
+| nom sans préfixe, `--distro` donné à Grype | 229 | 735 | celui qui lance Grype doit connaître la distribution ; PURL inchangées, comme Hermeto |
+| nom sans préfixe et distribution dans le PURL (`distro=debian-13`, `distro=rocky-9`) | 229 | 735 | rien à savoir pour Grype ; pour rpm, les PURL ne sont plus égales à celles de Hermeto (222 sur 222 aujourd'hui, K5) |
+
+**Second défaut, du même genre** : closure nomme la racine du SBOM comme le dossier des sources. En SPDX, si ce nom est aussi celui d'une dépendance, Grype
+perd ses avis : pour lodash, les 4 vrais disparaissent et 3 sans version les remplacent, avec le code 0. Racine renommée : les 4 reviennent. Le
+CycloneDX n'est pas touché.
+
+**Portée** : le service n'utilise que gomod et npm, dont les noms sont justes ; seul le défaut de racine peut les toucher, en SPDX. Corriger change l'outil : cadrage,
+prédictions, tests, puis rejeu complet. Rien n'est corrigé.
 
 ## 2. Prédictions des deux témoins joués
 
 | N° | Verdict | Mesure |
 |---|---|---|
 | PG-1 | **tenue** | 15 fermetures, 30 SBOM, code 0 partout |
-| PG-2 | **14 sur 15** | en SPDX, lodash perd ses 4 avis et en reçoit 3 sans version. La racine portait le même nom que la dépendance, car closure la nomme comme le dossier des sources (ici `lodash`). Racine renommée : les 4 avis reviennent |
+| PG-2 | **14 sur 15** | lodash en SPDX : second défaut de la section 1 |
 | PG-3 | **non tenue** sur 3 projets sur 9 | voir ci-dessous |
 | PG-4 | **tenue en CycloneDX** | 4 avis avec PURL, 0 sans ; en SPDX, voir PG-2 |
 | PG-5 | **non tenue** | 0 avis même avec `--distro` : section 1 |
@@ -72,13 +86,13 @@ Non lancés sous Grype : les fermetures Maven, composer, NuGet, Gradle, conan, p
 |---|---|---|
 | P-corpus | **en partie** | gomod : 19 scénarios de Hermeto, 12 égaux, les autres refusés ou écarts nommés ; 7 scénarios generic, Maven et yarn 1 au rejeu ; pas « chaque scénario » de tous les types |
 | P-Traefik | **sous autre forme** | `yarn-traefik`, 622 fichiers égaux à Hermeto ; commit et comptes de test2 non repris ; partie Go de Traefik non jouée |
-| P-sample-app | **tenu** | rejeu 43, mêmes empreintes à la construction |
+| P-sample-app | **tenu** | zip `4d7cceff…` et `.mod` `a8921a2e…` retrouvés dans la fermeture prise pour P-Grype |
 | **P-consommateurs** | **non joué** | demande le cluster (briques 05 et 06) |
 | P-Grype | **joué, en partie tenu** | section 2 ; échec sur deb et rpm |
 | P-hors-réseau | **sous autre forme** | construction dans un espace réseau vide |
 | N-Go-1, N-Go-2 | **en partie** | zip, `.mod` et `vendor/` altérés refusés ; trois réglages, GD3, GD4C et GDP non joués |
 | N-Go-3, N-npm-1, N-npm-2, N-TOFU | **tenus** | [verdicts-prototype.md](verdicts-prototype.md), section 4, et rejeu 43 |
-| N-yarn4 | **tenu** | YA2 : NY-1 ; YA4 : archive hors complément refusée (B6 du rejeu 43) |
+| N-yarn4 | **tenu pour YA2**, YA4 sous autre forme | YA2 : NY-1 ; YA4 : c'est l'archive qui est altérée, pas la somme du complément (B6 du rejeu 43) |
 | N-SBOM | **sans objet** | aucun générateur tiers |
 | **N-mutations** | **non joué** | aucun refus du code Go n'a été neutralisé un à un |
 
@@ -103,8 +117,10 @@ mandataire (levé le 08/12) ; « rubygems 3.6 » (18/12). Le corps devra être r
 
 **Écarts au principe « vrais binaires »** :
 - acceptés : uv, sdists de pip, generic, rpm, deb ;
-- **jamais décidés** : pour composer, NuGet, Gradle, poetry, Pipfile, conan, meson et CMake, closure télécharge lui-même. Le cadrage du 06/12 les laisse à N
-  et aucun chapitre ne les a repris. Aucun n'est un type du service.
+- entrées Maven de Gradle : au client de closure, dans le chapitre Maven validé (D1) ;
+- poetry et Pipfile : comme uv d'après le code, roues par le vrai pip et sdists par closure ; roues d'un `poetry.lock` jamais mesurées ;
+- **jamais décidés** : composer, NuGet, conan, meson, CMake, et le reste de Gradle. closure télécharge lui-même. Le cadrage du 06/12 les laisse à N et aucun
+  chapitre ne les a repris. Aucun n'est un type du service.
 
 ## 5. Coût d'entretien, compté
 
@@ -121,7 +137,8 @@ près. La seconde est un jugement du propriétaire.
 ## 6. Ce qui a bougé dehors (relevé du 2026-12-23, 14:06Z à 14:07Z, lu et non mesuré)
 
 - Hermeto **0.66.0** est sorti le 15/12 : backend uv, espaces de travail npm. Notre façade est comparée à la 0.64.0.
-- Le service est en **0.64.0**, dans les plages des trois avis publics corrigés en 0.65.1. Ils touchent bundler, pnpm et yarn, pas gomod ni npm.
+- Le service est en **0.64.0**, dans les plages des trois avis publics corrigés en 0.65.1. Ils touchent bundler, pnpm et yarn, pas gomod ni npm ; mais le banc F1
+  de la brique 03 (`traefik.sh`) lance Hermeto 0.64.0 en yarn, sur l'hôte.
   Tant que Hermeto reste en service, sa montée de version est un travail à part.
 - Go **1.27.5** est publié ; closure est compilé en 1.27.3.
 
@@ -133,7 +150,8 @@ près. La seconde est un jugement du propriétaire.
 
 ## 8. Décisions qui restent
 
-1. **Corriger le défaut deb et rpm** avant l'acceptation, ou l'accepter comme réserve nommée.
+1. **Corriger les deux défauts de la section 1** (noms deb et rpm, racine) avant l'acceptation, ou les garder en réserve nommée. Recommandé : corriger,
+   car ils cachent des failles en silence et closure y fait moins bien que Hermeto.
 2. **Q7** : l'image ([bilan](bilan-image-prefetch.md), section 6). L'essai du 23/12 valide A1, B1 et C1 sur l'hôte.
 3. **Choix jamais confirmés** ([verdicts-suite.md](verdicts-suite.md), section 10) : nom `closure`, format `debs.lock.yaml`, `if` et `unless` de rpm en arêtes
    optionnelles, liste SPDX tirée de l'image cdxgen, « `provided` vaut `build` ».
