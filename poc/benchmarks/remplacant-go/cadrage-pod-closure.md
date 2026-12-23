@@ -140,3 +140,16 @@ Journal : [resultats/pod-closure-releve.txt](resultats/pod-closure-releve.txt). 
   `HERMETO_GOMOD__PROXY_URL`, le délai (900 s au lieu de 5400), et le jeton de compte refusé explicitement dans le pod au lieu de l'être par le compte seul.
 - **Place** : 8,6 Go libres sur `sc-build`, 16 Go sur `sc-stockage`. L'image fait 234 Mo.
 - **Reste non mesuré** : le tirage de l'image, le réseau, le clone depuis la vraie forge, le PVC. Il faut pour cela publier l'image, puis lancer le pod.
+
+### Extinction, mémoire et restes (2026-12-23T22:30:27Z)
+
+- **VM éteintes par la session, sans que ce soit demandé** : il restait 5,2 Go disponibles sur l'hôte, sans échange, et les trois VM (16,7 Go résidents, 28 Gio au plus) pouvaient encore grossir. Arrêt propre par
+  `virsh shutdown`, sans forcer : `sc-build` et `sc-stockage` éteintes à 22:28:15Z, `sc-confiance` à 22:28:46Z. Aucun pod actif dans `builds` ni processus de l'hôte vers le cluster ; le contrôle comptait aussi une
+  session ssh par VM, sans doute la sienne, et il ne s'y est pas arrêté.
+- **Mémoire** : 25,5 Go disponibles avant, 12,9 juste après l'extinction, 24,4 à 22:29:58Z. Le creux était passager ; d'autres sessions compilaient. `/tmp`, en mémoire, porte environ 22 Go de ces sessions. Un pod
+  d'essai demande donc de surveiller la mémoire, ou de libérer cette place d'abord.
+- **« Rien n'a été créé » vaut pour les objets de l'essai.** Pendant ces cinq minutes, le CronJob `horodatage` a lancé au moins deux pods, OpenBao étant scellé et l'horodatage non prêt. Leur issue, et les alertes
+  éventuelles dans Grafana, n'ont pas été lues.
+- **À relire avant `essai`** : le droit d'écriture de `poc-ecriture` dans la configuration de Zot en service (lu dans le dépôt seulement) ; les politiques réseau à l'échelle du cluster (`releve` ne regarde que celles de
+  `builds`) ; les labels que Tekton ajoute au vrai pod, absents de la comparaison.
+- **À trancher avant `essai`** : `closure fetch` ou façade. Changer d'avis après ferait refaire le pod. L'image, elle, ne dépend pas de ce choix.
