@@ -72,7 +72,7 @@ Binaire en vigueur : `a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62e
 - **rpm** : 222 PURL sur 222 égales à celles de Hermeto. dnf installe les 222 paquets hors réseau.
 - **deb** : mmdebstrap installe hors réseau les 162 paquets du verrou.
 - **Constructions hors réseau** depuis la seule fermeture, entre autres sample-app, cargo, bundler, yarn 1, Maven, meson, CMake et pnpm.
-- **SBOM** : 68 SPDX et 90 CycloneDX valides. À part, 21 SPDX sur 21 valides au [schéma officiel](../../poc/benchmarks/remplacant-go/resultats/spdx-schema-officiel.txt).
+- **SBOM** : 68 SPDX et 90 CycloneDX valides. À part, avec un binaire antérieur, 21 SPDX sur 21 valides au [schéma officiel](../../poc/benchmarks/remplacant-go/resultats/spdx-schema-officiel.txt).
 - **Failles vues par Grype**, à un seul dépôt, face aux paquets installés ([détail](../../poc/benchmarks/remplacant-go/cadrage-noms-sbom.md)) : deb 410 sur 410 ; rpm 634 sur 634 avec `--distro`, et 582 par la commande compatible.
 - **Image**, essai à part ([journal](../../poc/benchmarks/remplacant-go/resultats/image-prefetch-c32c4143.txt)), avec le binaire précédent (`c32c4143…`) et l'ancien verrou Nix : identique sur deux constructions, et mêmes fermetures dans l'image et sur l'hôte, pour gomod et npm.
 

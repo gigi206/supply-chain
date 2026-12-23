@@ -426,6 +426,8 @@ bench/probe-{yaml,toml,ini,xz} probes of the differential benches (outside the p
 - **inject**: for npm, the same rewrite as Hermeto 0.64.0 (`resolved` to `file://…`, `integrity` kept); for yarn 1, the
   tool's own choice (Hermeto serves yarn 1 through an offline mirror); served bare git repositories have `HEAD` on a branch at
   the locked commit, for clients that run `git pull` after cloning.
+- **Maven scopes in SPDX** (none in CycloneDX): the scope written in the lockfile, plugin trees included; `provided` gives `PROVIDED_DEPENDENCY_OF`,
+  `system` gives `BUILD_DEPENDENCY_OF`; the link from the project to a plugin is always `BUILD_DEPENDENCY_OF`.
 - **Part S**: Go declares no license (detection belongs to brick 13b); a declared license that is not a valid SPDX expression
-  (identifiers checked against the embedded SPDX License List) is kept by name (CycloneDX) or in `licenseComments` (SPDX);
+  (identifiers checked against the embedded SPDX License List 3.29.0) is kept by name (CycloneDX) or in `licenseComments` (SPDX);
   "test" scope is read only for Maven; pip, generic, conan, Gradle: no edges (their lockfiles carry none).

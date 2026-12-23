@@ -94,6 +94,8 @@ Comparé au rejeu 45 par `banc/rejeux_compare.sh`, puis chaque ligne différente
   PW4b (roue nommée par la garde), textes tronqués de yarn et de pnpm. MT-403 du client donne une combinaison neuve, 9 sdists et 5 refus : leur somme fait 14, comme à chaque rejeu, et
   chaque valeur est entre celles déjà vues (7 à 14, 0 à 7). Côté Hermeto : 3 sorties distinctes sur 4 passages (déjà vu deux fois) et le fichier partiel de `fichier-dossier`.
   Aucune valeur hors plage, donc rien à rejouer seul.
+- **Identités propres à chaque rejeu** (relevé du 2026-12-23T21:45:31Z) : commit des dépôts de banc (`p.git@…` dans les `vcs_url`, les deux « source : commit ») et nom temporaire de « Hermeto npm hors » : une valeur
+  différente à chacun des rejeux 28 à 46. La ligne de W6 n'est tronquée qu'un ou deux caractères plus loin.
 - **Déjà là au rejeu 45, inchangé** : la ligne `X5 KO pnpm-redirige`, présente dans tous les rejeux qui jouent ce banc.
 
 **Binaire en vigueur depuis le 2026-12-23T21:43:30Z : `a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62edc5be8`**, à la place de `c32c4143…`. Copie :
