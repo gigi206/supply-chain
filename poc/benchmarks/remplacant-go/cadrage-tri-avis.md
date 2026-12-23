@@ -126,3 +126,8 @@ officiel (table `banc/tri-avis/noms-nix.txt`, contrôlée complète par le scrip
 
 **Limite** : pour 16 paquets, la base n'a aucun avis à aucune version, sous le nom essayé : acl, ada, attr, gdbm, gettext, gnused, keyutils, libpsl, libunistring, mpdecimal, nghttp3, ngtcp2, simdjson, simdutf, uvwasi, zlib-ng. Leur « aucun avis » ne
 prouve rien. Cette surdité touche **tout scan Grype d'une image faite avec Nix**, pas seulement celle-ci.
+
+### Additif (2026-12-23T23:26:28Z) : conversions d'encodage par git, prédiction avant mesure
+
+Deux failles non corrigées de glibc (CVE-2026-121758, CVE-2026-124024) visent la conversion depuis ou vers un jeu choisi par l'attaquant. Ma raison ne regardait que npm, or la tâche lance git sur un dépôt écrit par l'auteur du projet.
+**TA-11** : `git log` (en-tête `encoding` du commit) et `git checkout` (`working-tree-encoding`) ouvrent le module gconv demandé ; les deux avis passent en classe D. Témoin : même dépôt sans encodage, aucun module ouvert.
