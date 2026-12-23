@@ -707,3 +707,5 @@ pod d'essai réussi. Réserves et travail restant : [ADR 0009](../../../docs/adr
 
 **Additif du 2026-12-23T20:01:39Z : deux des trois retouches sont codées, aucune n'est en vigueur** ([cadrage-trois-retouches.md](cadrage-trois-retouches.md)) : liste SPDX 3.29.0 et relation `PROVIDED_DEPENDENCY_OF`.
 Le code du dépôt est donc en avance sur le binaire : `c32c4143…` reste en vigueur jusqu'au rejeu complet, après le passage à Go 1.27.5.
+
+**Additif du 2026-12-23T20:11:07Z : les trois retouches sont codées, le rejeu manque.** Candidat `a1f65bbb…`, compilé par Go 1.27.5 (`banc/go_closure.sh`). En vigueur : toujours `c32c4143…`.

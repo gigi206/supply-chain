@@ -71,3 +71,12 @@ commité le fait déjà : rien à changer. Le choix ouvert ci-dessus est clos ; 
 | G2 | `go vet` et tous les tests Go passent, sans réglage `GODEBUG` embarqué | un échec |
 | G3 | Le binaire diffère de l'essai `cdba01a3…` ; deux compilations depuis deux dossiers sont identiques | même empreinte que l'essai, ou deux empreintes |
 | G4 | Le banc de témoins rend le même texte qu'avec l'essai en 1.27.3 | une ligne d'écart |
+
+### Verdicts (2026-12-23T20:11:07Z)
+
+- **G1 tenue** : empreinte du dossier extrait égale à celle de sum.golang.org.
+- **G2 tenue** : `go vet` sans remarque, 20 paquets de tests sur 20.
+- **G3 tenue** : `a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62edc5be8`, deux compilations identiques depuis deux dossiers.
+- **G4 tenue** : le banc de témoins rend le même texte, natif et façade.
+
+Les trois retouches sont donc codées. `a1f65bbb…` est le binaire **candidat** ; `c32c4143…` reste en vigueur jusqu'au rejeu complet.

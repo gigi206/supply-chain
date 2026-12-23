@@ -10,7 +10,7 @@ BANC=$W/poc/benchmarks/remplacant-go/banc
 M=$W/poc/benchmarks/remplacant-go/fermeture
 R=$HOME/.cache/supply-chain-argo-l3/remplacant-go
 D=$R/rejeu-$(date -u +%Y%m%dT%H%M%SZ)
-# chaîne qui compile closure : Go 1.27.3 (banc/go_closure.sh, GO_OUTIL pour une autre) ; sample-app reste construite en 1.24.7
+# chaîne qui compile closure : Go 1.27.5 (banc/go_closure.sh, GO_OUTIL pour une autre) ; sample-app reste construite en 1.24.7
 GO=$(. "$BANC/go_closure.sh"; echo "$GO_CLOSURE")
 # liste SPDX 3.29.0 écrite par banc/spdx_ids.py, la même que celle de closure ; schéma officiel SPDX 2.3 (somme contrôlée par le banc)
 SPDX_LISTE=$BANC/spdx-license-list-3.29.0.json
