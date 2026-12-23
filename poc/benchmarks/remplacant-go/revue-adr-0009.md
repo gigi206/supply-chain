@@ -168,3 +168,29 @@ pour un verrou deb au seul dépôt principal. Les autres dépôts étaient refus
 5. **Statut de l'ADR**, en dernier, sur un texte réécrit qui porte les réponses précédentes et nomme les témoins non tenus.
 
 **À la fusion** : l'ADR 0009 n'est pas sur la branche principale, et l'index des ADR ne liste ni 0008 ni 0009.
+
+## Additif du 2026-12-23T19:28:40Z : les types jamais décidés, relus
+
+Fait à sec, d'après le code, le rejeu 45 et les bancs de novembre. Aucune mesure nouvelle, sauf la façade.
+
+**Commun aux six types, et à poetry et Pipfile** : closure télécharge lui-même et contrôle chaque fichier ; neuf vrais projets donnent les mêmes fichiers et les mêmes refus que l'oracle Python (rejeu 45,
+43 cas sur 43 ; « égal » ne veut pas dire « complet »). La façade les **refuse tous** (essayé, type par type) : la tâche en service ne peut pas les atteindre. Aucun n'est un type du service.
+
+| Type | Preuve portée par le verrou | Construction hors réseau depuis la sortie de closure |
+|---|---|---|
+| meson, CMake | empreinte de chaque archive | **mesurée** au rejeu 45, 2 projets chacun ; archive changée refusée par l'outil d'origine |
+| NuGet | sha512 partout | non mesurée ; `nuget.config` est écrit, jamais essayé |
+| composer | commit git, sans empreinte d'archive | non mesurée ; aucun réglage écrit |
+| conan | révision de recette seulement, ni adresse ni empreinte de fichier | non mesurée ; aucun réglage écrit |
+| Gradle (`verification-metadata.xml`) | sha256, quelques entrées par PGP seul | non mesurée ; aucun réglage écrit ; le chemin par `.module` n'est joué par aucun banc du rejeu |
+| poetry, Pipfile | empreintes de chaque fichier | non mesurée ; roues par le vrai pip sur option (jamais mesuré pour eux), sdists par closure comme pour uv |
+
+« Le reste de Gradle » désigne les fichiers de `verification-metadata.xml` : closure les cherche dans les dépôts Maven d'un réglage relu.
+
+**Avec l'outil d'origine** : pour conan, Gradle, NuGet et CMake, lire le projet revient à évaluer du code (recette Python, scripts, cibles MSBuild, `CMakeLists.txt`). C'est **déduit**, aucune commande
+sûre n'a été cherchée. php et meson manquent sur l'hôte.
+
+**Mesuré en novembre avec l'oracle, pas avec closure** : composer installé hors réseau 2 fois sur 2, mais un zip changé y passe sans refus.
+
+**Proposition** : closure garde ces téléchargements, écart au principe « vrais binaires » nommé, comme pour generic, rpm, deb (D1) et uv. Ils restent **hors service** : un type passe par son propre
+chapitre avant d'entrer en service, comme le veut déjà A1 de Q7.

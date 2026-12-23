@@ -17,7 +17,7 @@ Prédictions écrites avant mesure : [predictions-suite.md](predictions-suite.md
 - **Arêtes vérifiées** face au gestionnaire de chaque type mesurable : égales pour npm, cargo, Bundler, deb ; Go et rpm à des écarts près, chacun nommé (section 3).
 - **deb fonctionne** : verrou daté de la 06 fermé (162 paquets), contrôlé trois fois ; mmdebstrap construit hors réseau, depuis la seule fermeture, une racine qui contient exactement les 162 paquets du verrou (section 6).
 - **rpm fonctionne** : buildroot de la 05 (222 rpm) ; mêmes fichiers et mêmes PURL que Hermeto 0.65.1 ; repodata écrit en Go égal à celui de createrepo_c ; dnf installe hors réseau les 222 paquets, signatures contrôlées (section 7).
-- **Pièce E** mesurée par une installation ou une construction hors réseau, avec témoin négatif : Go, npm, deb, rpm, cargo, pip, Bundler, yarn 1. Non mesurés : NuGet, Maven, Gradle, pnpm, yarn 2+, composer, conan, CMake, meson (section 4).
+- **Pièce E** mesurée par une installation ou une construction hors réseau, avec témoin négatif : Go, npm, deb, rpm, cargo, pip, Bundler, yarn 1. Non mesurés : NuGet, Maven, Gradle, pnpm, yarn 2+, composer, conan, CMake, meson (section 4). *Rectifié le 2026-12-23T19:28:40Z : périmé pour Maven, meson, CMake et pnpm, construits depuis la seule fermeture et avec témoin de refus au rejeu 45.*
 - **Ni adoption ni poussée** : l'ADR 0009 reste « Proposé » ; rien n'est poussé.
 
 ## 2. Passage en anglais, prouvé en deux temps
