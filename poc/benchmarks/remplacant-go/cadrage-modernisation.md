@@ -40,5 +40,6 @@ Aucune ligne de code de l'outil ne change, commentaire mis à part.
 **Risque lu** : `urlstrictcolons` refuse désormais une adresse `http(s)` à plusieurs deux-points dans l'hôte. closure ne passe par
 `net/url` que pour des mandataires, des dépôts Maven, des références yarn et ses propres demandes ; le rejeu le couvre.
 
-**Disque** : le rejeu demande 80 Go libres (72 au départ). Six dossiers de bancs du 4 décembre sont effacés avant : sorties de `diff_fermetures`
-et de `temoins_suite`, lues par aucun script, journaux dans `resultats/`.
+**Disque** : le rejeu demande 80 Go libres (72 au départ). Quatre dossiers de bancs du 4 décembre sont effacés avant (`final`, `reel`,
+`final-temoins-suite`, `final-temoins-suite-2`) : sorties de `diff_fermetures` et de `temoins_suite`, lues par aucun script, journaux dans
+`resultats/`. Deux autres (`temoins-suite-1`, `anglais-temoins-suite`) sont gardés, faute de journal à leur nom.
