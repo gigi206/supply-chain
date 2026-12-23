@@ -14,6 +14,7 @@
 #   publier      ÉCRIT DANS ZOT (définitif), ACCORD='…' : l'image, par digest
 #   essai        ÉCRIT DANS LE CLUSTER, ACCORD='…' : PVC et pod, journaux et flux, puis suppression du pod
 #   nettoyer     ACCORD='…' : supprime le PVC
+#   audit        lecture seule : l'image dans l'audit de Zot, par Loki
 # Usage (racine du worktree) : bash pod_closure.sh <étape>…
 set -euo pipefail
 export LC_ALL=C
@@ -276,11 +277,24 @@ etape_essai() {
   echo "## flux Hubble émis par ${ip:--}"
   [ -z "$ip" ] || k -n kube-system exec "$(agent "$(jq -r .spec.nodeName "$O/pod-fin.json")")" -c cilium-agent -- hubble observe --since "$t0" --from-ip "$ip" -o json 2>/dev/null \
     | jq -r '.flow | "\(.verdict) \(.IP.destination // "-"):\((.l4.TCP.destination_port // .l4.UDP.destination_port // "-") | tostring) \(.drop_reason_desc // "")"' | sort | uniq -c | sort -rn
-  k delete pod -n builds essai-prefetch-closure --wait=true --timeout=60s
+  kubectl delete pod -n builds essai-prefetch-closure --wait=true --timeout=60s
   set -e -o pipefail
   [ "$ph" = Succeeded ]
 }
 
-etape_nettoyer() { accord; k delete pvc -n builds essai-prefetch-closure-sortie; }
+etape_nettoyer() {
+  accord
+  kubectl delete pvc -n builds essai-prefetch-closure-sortie --wait=true --timeout=60s
+  echo "objets de l'essai restants : $(k get pod,pvc -n builds -o name | grep -c essai-prefetch-closure || true) ; volumes : $(k get pv -o json | jq '[.items[] | select(.spec.claimRef.name == "essai-prefetch-closure-sortie")] | length')"
+}
+
+etape_audit() { # lecture seule : écriture et lectures de l'image dans l'audit de Zot, par Loki (certificat controle, comme essais-h4-relecture.sh)
+  local q
+  for q in 'sum(count_over_time({noeud="sc-stockage", source="audit-zot"} |= "outils-prefetch-closure" [12h]))' 'topk(8, sum by (source) (count_over_time({noeud=~".+"} |= "outils-prefetch-closure" [12h])))'; do
+    echo "$q"
+    curl -sS --max-time 20 --noproxy '*' --cacert "$P/ca-poc.crt" --cert "$P/controle.crt" --key "$HOME/.cache/supply-chain-poc/08/secrets/controle.key" -G \
+      "https://192.168.161.13:3100/loki/api/v1/query" --data-urlencode "query=$q" | jq -c '.data.result[]? | [.metric, .value[1]]'
+  done
+}
 
 for e in "$@"; do echo "## $e, début $(date -u +%FT%TZ)"; "etape_$e"; echo "## $e, fin $(date -u +%FT%TZ)"; done

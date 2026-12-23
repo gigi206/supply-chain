@@ -193,3 +193,16 @@ Journal : [resultats/pod-closure-publication.txt](resultats/pod-closure-publicat
   prochain allumage, avec une relecture du manifeste.
 - **Allumage partiel**, choix de session : deux VM sur trois, hors de la procédure documentée, relevé lancé 31 s après l'allumage de `sc-confiance`. Le relevé n'a lu que l'API, un fichier de `sc-stockage` et Zot.
 - **Traces laissées dans le cluster par les allumages** : les jobs d'horodatage en échec. Ils n'ont pas été supprimés.
+
+## Pod réel : prédictions (2026-12-23T22:39:57Z)
+
+Accord du propriétaire : « Lancer en natif (Reco.) ». Le choix 1 est donc tranché : **`closure fetch`**. L'accord couvre l'allumage des trois VM, le pod et son volume, leur suppression et l'extinction.
+
+| N° | Prédiction | Ce qui la démentirait |
+|---|---|---|
+| E-1 | Phase `Succeeded`, code 0, sur `sc-build` ; l'image est tirée de Zot par le nœud | un échec, un `ImagePullBackOff` |
+| E-2 | Mêmes octets qu'à sec : 7 fichiers, arbre `477d248847277f66`, `deps` `82e0a8e6dd216d62`, `bom.json` `c5067113…`, `bom.spdx.json` `1270c99a…`, `closure.json` `7fcd4ed9…` ; les deux résultats de Chains écrits | un octet d'écart |
+| E-3 | Mémoire au plus haut sous 200 Mo pour 512 Mio ; aucun arrêt par mémoire | au-dessus, ou un arrêt |
+| E-4 | Flux : DNS, forge 192.168.161.13:3000, adresses publiques en 443 ; aucun refusé | un flux refusé, une autre destination |
+| E-5 | Après coup : ni pod, ni PVC, ni volume | un reste |
+| E-6 | L'audit de Zot, lu par Loki, porte la publication | aucune ligne |
