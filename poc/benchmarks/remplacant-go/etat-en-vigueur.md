@@ -688,15 +688,15 @@ valide est dans le banc des fermetures. N-yarn4 est tenu. P-consommateurs et N-m
 
 **Décision** : « Corriger d'abord les deux défauts ». Cadrage et verdicts : [cadrage-noms-sbom.md](cadrage-noms-sbom.md).
 
-- **En vigueur** : binaire `4d7f35bbfeb567336c39bb3c4bfce03ed0188dfe36b1df1b786ad63b76618a2c`, à la place de `8b5cb91b…`. Même compilation.
+- **En vigueur jusqu'au rejeu 45** : binaire `4d7f35bbfeb567336c39bb3c4bfce03ed0188dfe36b1df1b786ad63b76618a2c`, à la place de `8b5cb91b…`. Même compilation.
 - **Noms** deb et rpm sans espace de noms ; **deb** : `distro=debian-13`, lu dans l'`InRelease`, et `upstream` ; **rpm** : `upstream` dans les SBOM propres,
   PURL de Hermeto dans la façade ; **racine SPDX** : `<dossier> (sources)`.
 - **Effet mesuré** face aux paquets installés lus par syft : deb 410 failles sur 410 ; rpm 634 sur 634 avec `--distro`, 582 par la façade.
 - **Rejeu 44** égal au rejeu 43, aux aléas connus près.
-- **À valider** : quatre choix de session (cadrage, « Relecture »).
+- **À valider** : cinq choix de session (cadrage, « Relecture », et forme de sid et testing).
 - **Restes** : rpm sans `--distro` ne remonte rien, et le dit.
 
 **Additif du 2026-12-23T16:43:51Z, « Oui corrige tout » : tous les dépôts deb** (cadrage, « tous les dépôts »). Jusqu'à `4d7f35bb`, closure **refusait** tout paquet de `-security`, `-updates` et
-`-backports` (index `.xz` seul) : les verdicts deb antérieurs ne valent que pour un verrou au seul dépôt principal. Corrigé dans `c32c4143…`, **qui n'entre en vigueur qu'après le
-rejeu 45**. Mesuré face à la référence : Debian 13 à cinq dépôts 269 sur 269, Debian 12 à quatre 187 sur 187, Ubuntu 24.04 à trois 231 sur 231, sid 31 sur 31 et testing 8 sur 8.
+`-backports` (index `.xz` seul) : les verdicts deb antérieurs ne valent que pour un verrou au seul dépôt principal. Corrigé dans
+`c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5a97d92`, **binaire en vigueur depuis le 2026-12-23T18:03:44Z** : rejeu 45 égal au 44, aux aléas connus près. Mesuré face à la référence : Debian 13 à cinq dépôts 269 sur 269, Debian 12 à quatre 187 sur 187, Ubuntu 24.04 à trois 231 sur 231, sid 31 sur 31 et testing 8 sur 8.
 **Reste** : backports sans le dépôt principal dans le même verrou, distribution inconnue et nommée.

@@ -1,0 +1,6 @@
+ancien : 4d7f35bbfeb56733
+neuf : c32c414306250cdb
+mt403 ancien : codes et bom  12 5 sans-bom; 200 servis : 37 80 133 176 256 274 349 371 427 496 515 519  ; demandes après le 403 : 0 0 0 1 1 1 1 1 1 2 4 12 
+mt403 neuf : codes et bom  12 5 sans-bom; 200 servis : 34 101 134 248 268 333 334 406 447 448 460 505  ; demandes après le 403 : 0 0 0 0 0 1 1 1 1 1 6 25 
+altere ancien : codes et bom  12 5 sans-bom; 200 servis : 503 504 506 508 508 513 513 519 519 522 523 523  ; demandes après le 403 : 0 0 0 0 0 0 0 0 0 0 0 0 
+altere neuf : codes et bom  12 5 sans-bom; 200 servis : 502 502 503 503 506 507 509 509 510 512 519 523  ; demandes après le 403 : 0 0 0 0 0 0 0 0 0 0 0 0 

@@ -98,7 +98,7 @@ Commit `0479ba52`, de 2026-12-23T14:48:23Z à 2026-12-23T15:59:59Z :
 
 ## Effet
 
-**Binaire en vigueur, sous réserve de la validation des choix : `4d7f35bbfeb567336c39bb3c4bfce03ed0188dfe36b1df1b786ad63b76618a2c`**, à la place de
+**Binaire en vigueur jusqu'au rejeu 45 : `4d7f35bbfeb567336c39bb3c4bfce03ed0188dfe36b1df1b786ad63b76618a2c`**, à la place de
 `8b5cb91b…`. Même Go (1.27.3). Copie : `~/.cache/supply-chain-argo-l3/remplacant-go/en-vigueur/closure-4d7f35bb`.
 
 **Limites** :
@@ -186,3 +186,10 @@ Commit `226bde6c`, binaire `c32c4143…`, de 2026-12-23T16:52:14Z à 2026-12-23T
 - **Aléas dans leurs plages** : yarn seul (36 connexions), `pnpm-altere` (509 demandes), MT-403 du client (7 refus et 7 sdists font 14), oracle et Hermeto selon l'ordre.
 - **Hors plage** : MT-403 pnpm, 6 demandes après le 403 ; 0 à 4 dans les rejeux 35 à 44. **Critère, écrit le 2026-12-23T17:55:47Z avant la répétition** (12 passages par binaire,
   `4d7f35bb` et `c32c4143` en alternance) : c'est un aléa si le code est 5 et `bom.json` absent à chaque passage, et si les plages des deux binaires se recouvrent.
+- **Mesuré** ([pnpm-repetition-45.txt](resultats/pnpm-repetition-45.txt)) : **critère tenu, c'est un aléa.** Code 5 et aucun `bom.json` sur les 24 passages ; demandes après le 403 :
+  0 à 12 avec `4d7f35bb`, 0 à 25 avec `c32c4143`, dix passages sur douze à 2 au plus pour chacun. La plage connue était trop étroite.
+
+**TD-6 tenue.** Les sept prédictions de l'additif le sont.
+
+**Binaire en vigueur depuis le 2026-12-23T18:03:44Z, sous réserve des cinq choix à valider : `c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5a97d92`**, à la place de `4d7f35bb…` (même
+compilation). Copie : `~/.cache/supply-chain-argo-l3/remplacant-go/en-vigueur/closure-c32c4143`.
