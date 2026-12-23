@@ -183,3 +183,13 @@ Journal : [resultats/pod-closure-publication.txt](resultats/pod-closure-publicat
 - **Horodatage** : trois jobs ont échoué pendant le premier allumage (créés à 22:24:31Z, 22:25:17Z et 22:26:00Z), un quatrième était encore actif au relevé. OpenBao était scellé ; la cause n'a pas été lue dans leurs journaux.
   Le second allumage a pu en ajouter. Alertes Grafana non lues.
 - **Réserve inchangée** : openssl 3.5.9 dans l'image. À remplacer avant toute signature.
+
+### Correction du choix 1, et restes de la publication (2026-12-23T22:37:55Z)
+
+- **La façade n'apporte rien aux tâches en service.** J'écrivais que `s4b.sh` et `traefik.sh` seraient « à adapter, ou la façade à préférer ». Relu : `s4b.sh`:304 attend six fichiers `gomod` et la ligne suivante les
+  compare à ceux de Hermeto ; closure en écrit trois, sous les deux formes. Ce banc est donc à adapter **dans les deux cas**. La façade ne servirait qu'à `generate-env` de `traefik.sh`, un banc yarn. Aucune tâche
+  de `poc/bricks` ne lit `.build-config.json`. La forme native reste ma recommandation ; le choix revient au propriétaire.
+- **Trace d'audit non relue** : l'écriture dans Zot doit être consultable dans Grafana (source `audit-zot`). `sc-stockage` a été éteinte environ 90 s après la publication, et la requête n'a pas été jouée. À faire au
+  prochain allumage, avec une relecture du manifeste.
+- **Allumage partiel**, choix de session : deux VM sur trois, hors de la procédure documentée, relevé lancé 31 s après l'allumage de `sc-confiance`. Le relevé n'a lu que l'API, un fichier de `sc-stockage` et Zot.
+- **Traces laissées dans le cluster par les allumages** : les jobs d'horodatage en échec. Ils n'ont pas été supprimés.

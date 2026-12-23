@@ -170,4 +170,4 @@ Les 62 ne sont pas triés un par un. Lu :
   la publie**, puis monter le verrou, avant une signature.
 - **sqlite** (1, élevé), python (8), busybox (3), ada (1) : aucun critique ; non étudiés.
 
-**Bilan** : l'image à jour est prête **sur l'hôte**, pour gomod et npm. Elle n'est ni publiée, ni signée, ni essayée dans un pod. Hermeto 0.64.0 reste en service.
+**Bilan** : l'image à jour est prête **sur l'hôte**, pour gomod et npm. Elle n'est ni publiée, ni signée, ni essayée dans un pod. Hermeto 0.64.0 reste en service. *(Publiée depuis dans Zot, 2026-12-23T22:34:49Z : [cadrage-pod-closure.md](cadrage-pod-closure.md).)*

@@ -7,7 +7,7 @@
 #   aval         l'assemblage de preparer-deb (06), script inchangé, sans réseau, sur la fermeture du dernier passage et sur celle
 #                de Hermeto (faite sur l'hôte, brique 03 ; publiée puis relue de Zot par construction.sh, 01/12/2026) ; deps/ comparé à celui de Hermeto et à celui de fermer.py
 #   publier_sec  moitié de publier qui n'écrit rien : archive extraite, digest résolu, présence du compte et de l'autorité
-#   --- CLUSTER ALLUMÉ, jamais joué à ce jour ---
+#   --- CLUSTER ALLUMÉ (releve, releve_zot, admission et publier joués le 23/12/2026 ; essai et nettoyer jamais) ---
 #   releve       lecture seule : état en service face au dépôt
 #   releve_zot   lecture seule : droits de Zot en service, politiques réseau du cluster, étiquettes du vrai pod, horodatage
 #   admission    kubectl create --dry-run=server des deux objets : rien n'est écrit
