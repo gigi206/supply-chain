@@ -190,6 +190,17 @@ etape_releve() {
   echo "politiques qui sélectionnent le pod : $(selection "$(jq .metadata.labels "$O/pod.json")")"
   k get validatingpolicies.policies.kyverno.io -o json | jq -r '.items[] | "\(.metadata.name) \(.spec.validationActions | join(","))"'
   k get cm -n tekton-pipelines config-defaults -o json | jq -r '.data["default-container-resource-requirements"] // "ressources par défaut absentes"'
+  # politiques Kyverno en service face au dépôt : kubectl diff simule l'application côté serveur, sans rien écrire
+  for f in "$H/politique/admission.yaml" "$B/08c-durcissement/politiques/kyverno/durcissement.yaml"; do
+    k diff -f "$f" > "$O/diff.txt" 2> "$O/diff.err" && ok "${f##*/} : déployé comme au dépôt" \
+      || { ko "${f##*/} : différent du dépôt, ou illisible"; head -20 "$O/diff.txt" "$O/diff.err" | sed 's/^/     /'; }
+  done
+  k get imagevalidatingpolicies.policies.kyverno.io -o json | jq -r '.items[] | "signature d\u0027images : \(.metadata.name) \(.spec.validationActions | join(",")) espaces \(.spec.matchConstraints.namespaceSelector // "TOUS" | tojson)"'
+  k get resourcequota,limitrange -n builds -o name | sed 's/^/quota ou limite : /'
+  k get sc -o json | jq -r '.items[] | "classe de stockage \(.metadata.name) défaut=\(.metadata.annotations["storageclass.kubernetes.io/is-default-class"] // "non") \(.volumeBindingMode)"'
+  k get pods -n builds --no-headers 2>/dev/null | awk '{print $3}' | sort | uniq -c | sed 's/^/pods de builds :/'
+  echo "image dans Zot (lecture anonyme) : $(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' --cacert "$P/ca-poc.crt" "https://192.168.161.13:5000/v2/$DEPOT_IMAGE/manifests/$DIGEST") ; image en service : $(curl -s -o /dev/null -w '%{http_code}' --noproxy '*' --cacert "$P/ca-poc.crt" https://192.168.161.13:5000/v2/plateforme/outils-prefetch/manifests/sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc)"
+  curl -sf --noproxy '*' --cacert "$P/ca-poc.crt" "https://192.168.161.13:3000/workspace/sample-app.git/info/refs?service=git-upload-pack" | tr -d '\0' | grep -a refs/heads/ | cut -c5-60 | sed 's/^/forge : /' || ko "forge illisible"
   echo "objets de l'essai : $(k get pod,pvc -n builds -o name | grep -c essai-prefetch-closure || true) présent(s)"
 }
 

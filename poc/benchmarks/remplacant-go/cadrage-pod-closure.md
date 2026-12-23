@@ -102,3 +102,16 @@ Mesures de 22:17:53Z à 22:17:59Z, faites sans prédiction : ce sont des constat
   À confirmer au relevé.
 - **Deux défauts du banc corrigés** avant tout usage réel : `publier` aurait échoué (`commun.sh` exige une variable du script appelant) ; `essai` aurait supprimé au bout de 200 s un pod encore en cours.
   `publier_sec`, qui n'écrit rien, trouve le digest attendu dans l'archive, le mot de passe et l'autorité.
+
+## Cluster allumé : prédictions du relevé et de l'admission à blanc (2026-12-23T22:26:14Z)
+
+Accord du propriétaire : « Allumer et relever (Reco.) ». `sc-stockage`, `sc-confiance` puis `sc-build` allumées de 22:23:08Z à 22:23:26Z par `virsh start` ; nœuds réenregistrés et Cilium prêt à 22:25:56Z. OpenBao est
+scellé, comme après tout redémarrage : il n'a pas été descellé, le relevé n'en dépend pas.
+
+| N° | Prédiction | Ce qui la démentirait |
+|---|---|---|
+| R-1 | `prefetch-sortie`, `builds-sans-internet`, `admission.yaml` et `durcissement.yaml` déployés comme au dépôt ; `ca-poc` égal à l'autorité de l'hôte | un écart |
+| R-2 | `durcissement` en `Audit` ou en `Deny` : N ; dans les deux cas le pod passe | un refus |
+| R-3 | La politique de signature d'images ne vise pas `builds` | un sélecteur qui le couvre |
+| R-4 | Ressources par défaut : 50m et 64Mi, 1 CPU et 512Mi ; aucun objet de l'essai présent ; image de closure absente de Zot (404), image en service présente (200) | autre chose |
+| R-5 | `--dry-run=server` : PVC et pod admis, code 0, sans avertissement. Il ne contrôle pas l'existence de l'image | un refus, un avertissement |
