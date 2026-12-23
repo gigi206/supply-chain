@@ -21,7 +21,7 @@ un() {  # $1 cas, $2 binaire, $3 numéro, $4 options du mandataire, $5 variables
     sleep 1; env -i HOME=$d/maison PATH=$NODE:$PNPM_FERMETURE:/usr/bin:/bin SSL_CERT_FILE=$W/tls/ac.pem SOURCE_DATE_EPOCH=1764547200 \
       HERMETO_PNPM__PROXY_URL=$M/npm-proxy/ $5 $W/b/$2/hermeto fetch-deps '{\"type\": \"pnpm\"}' --source $d/source --output $d/output > $d/log 2>&1
     r=\$?; kill \$m; exit \$r"
-  echo "$1 $2 $? $(grep -c '^200' "$d/journal") $([ -e "$d/output/bom.json" ] && echo bom || echo sans-bom)" >> "$W/mesures"
+  echo "$1 $2 $? $(grep -c '^200' "$d/journal") $([ -e "$d/output/bom.json" ] && echo bom || echo sans-bom) $(awk 'v {n++} $1 == 403 {v = 1} END {print n + 0}' "$d/journal")" >> "$W/mesures"
   chmod -R u+w "$d"; rm -r -f --one-file-system -- "$d"
 }
 for i in $(seq "$N"); do for b in ancien neuf; do
@@ -29,5 +29,5 @@ for i in $(seq "$N"); do for b in ancien neuf; do
   un altere $b "$i" "--altere $A" ""
 done; done
 for c in mt403 altere; do for b in ancien neuf; do
-  echo "$c $b : codes et bom $(awk -v c=$c -v b=$b '$1==c && $2==b {print $3, $5}' "$W/mesures" | sort | uniq -c | tr '\n' ';' | tr -s ' ') 200 servis : $(awk -v c=$c -v b=$b '$1==c && $2==b {print $4}' "$W/mesures" | sort -n | tr '\n' ' ')"
+  echo "$c $b : codes et bom $(awk -v c=$c -v b=$b '$1==c && $2==b {print $3, $5}' "$W/mesures" | sort | uniq -c | tr '\n' ';' | tr -s ' ') 200 servis : $(awk -v c=$c -v b=$b '$1==c && $2==b {print $4}' "$W/mesures" | sort -n | tr '\n' ' ') ; demandes après le 403 : $(awk -v c=$c -v b=$b '$1==c && $2==b {print $6}' "$W/mesures" | sort -n | tr '\n' ' ')"
 done; done

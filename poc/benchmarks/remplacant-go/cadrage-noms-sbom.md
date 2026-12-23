@@ -176,3 +176,13 @@ le scanner connaît ce nom ; Grype 0.104.1 le connaît.
 les deux premiers, aucun de ces dépôts ne se ferme ni ne s'installe.
 
 TD-6, octets : verrou `trixie`, fermeture et `env` égaux à ceux de `4d7f35bb`.
+
+### Rejeu 45
+
+Commit `226bde6c`, binaire `c32c4143…`, de 2026-12-23T16:52:14Z à 2026-12-23T17:53:39Z, code 0 : [rejeu-final-45.log](resultats/rejeu-final-45.log). Comparé ligne à ligne au rejeu 44.
+
+- 43 fermetures égales sur 43 ; 251 et 13 980 cas de verrous sans écart ; PURL rpm 222 sur 222 ; 68 SPDX et 90 CycloneDX valides ; mesure Grype du 44 inchangée ;
+  le nouveau banc des dépôts redonne ses chiffres.
+- **Aléas dans leurs plages** : yarn seul (36 connexions), `pnpm-altere` (509 demandes), MT-403 du client (7 refus et 7 sdists font 14), oracle et Hermeto selon l'ordre.
+- **Hors plage** : MT-403 pnpm, 6 demandes après le 403 ; 0 à 4 dans les rejeux 35 à 44. **Critère, écrit le 2026-12-23T17:55:47Z avant la répétition** (12 passages par binaire,
+  `4d7f35bb` et `c32c4143` en alternance) : c'est un aléa si le code est 5 et `bom.json` absent à chaque passage, et si les plages des deux binaires se recouvrent.
