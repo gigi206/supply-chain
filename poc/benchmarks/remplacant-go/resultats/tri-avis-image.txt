@@ -1,0 +1,53 @@
+# Tri des avis de l'image de prefetch de closure : journaux (2026-12-23T23:09:55Z)
+## base, début 2026-12-23T23:00:32Z
+{"status":"active","schemaVersion":"v6.1.11","built":"2026-12-23T06:20:21Z","path":"vulnerability-db_v6.1.11_2026-12-23T00:18:35Z_1798006821.tar.zst","checksum":"sha256:f5ff66784f60a71d5f4137e0f2cbb8b8e53798a3ccbe85f587c7d8de7c7a4b77"}
+OK   sha256 de la base égal à latest.json
+Path:      ~/.cache/supply-chain-argo-l3/remplacant-go/tri-avis/db/6/vulnerability.db
+Schema:    v6.1.11
+Built:     2026-12-23T06:20:21Z
+From:      manual import
+Status:    valid
+## base, fin 2026-12-23T23:02:54Z
+
+## scan, début 2026-12-23T23:02:54Z
+OK   archive : manifeste sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40
+-rw-rw-r-- 1 gigi gigi 231058 Dec 24 00:03 ~/.cache/supply-chain-argo-l3/remplacant-go/tri-avis/ancienne.json
+-rw-rw-r-- 1 gigi gigi 372955 Dec 24 00:03 ~/.cache/supply-chain-argo-l3/remplacant-go/tri-avis/jour.json
+-rw-rw-r-- 1 gigi gigi    251 Dec 24 00:00 ~/.cache/supply-chain-argo-l3/remplacant-go/tri-avis/latest.json
+## scan, fin 2026-12-23T23:03:06Z
+
+## dossier, début 2026-12-23T23:03:28Z
+effacements de couche : 0
+## dossier, fin 2026-12-23T23:03:44Z
+
+ancienne : 58 avis, {'High': 28, 'Critical': 1, 'Medium': 23, 'Low': 5, 'Negligible': 1}, KEV 0
+ancienne-dossier : 62 avis, {'High': 42, 'Critical': 2, 'Medium': 12, 'Low': 4, 'Negligible': 1, 'Unknown': 1}, KEV 0
+jour : 94 avis, {'High': 54, 'Critical': 2, 'Medium': 32, 'Low': 5, 'Negligible': 1}, KEV 0
+jour-dossier : 69 avis, {'High': 44, 'Medium': 17, 'Critical': 2, 'Low': 4, 'Negligible': 1, 'Unknown': 1}, KEV 0
+union ancienne : 85 avis, {'High': 52, 'Critical': 2, 'Medium': 24, 'Low': 5, 'Negligible': 1, 'Unknown': 1}, KEV 0
+union jour : 123 avis, {'High': 80, 'Critical': 3, 'Medium': 33, 'Low': 5, 'Negligible': 1, 'Unknown': 1}, KEV 0
+disparus : []
+neufs : 38
+| paquet | version | type | avis | alias | gravité | KEV | corrigé en | neuf | vue | emplacements |
+
+## Sondes (scripts : banc/tri-avis/)
+-- filtre.cjs, 23:05:20Z : même archive par tar seul, puis par pacote (npm)
+tar seul : [ 'a.txt', 'dur', 'interne -> a.txt', 'package.json' ]
+pacote   : [ 'a.txt', 'package.json' ]
+-- pax.cjs, 23:06:48Z et 23:07:04Z : fichier qui porte un linkpath PAX, extrait par pacote
+temoin : fini, 20 ms, tas au plus haut 76 Mo, fin.txt true
+blocage : fini, 19 ms, tas au plus haut 77 Mo, fin.txt true
+profond : fini, 1975 ms, tas au plus haut 525 Mo, fin.txt true
+ancetre : processus sorti sans finir l'extraction, 15 ms, tas au plus haut 75 Mo, fin.txt false
+descendant : processus sorti sans finir l'extraction, 17 ms, tas au plus haut 76 Mo, fin.txt false
+-- npm ci sur ces archives, 23:07:23Z (témoin : code 0)
+npm ci, ancetre : code 1 ; npm error Exit handler never called!
+-- npmci.sh, 23:04:41Z : fichiers chargés par npm ci sur sample-app (534 en tout)
+@sigstore/core 22, brace-expansion 1, cross-spawn 0, glob 7, http-cache-semantics 1, ip-address 9, minimatch 6, pacote 15, picomatch 0, postcss-selector-parser 30, promzard 0, semver 45, sigstore 3, tar 1
+-- symb.sh, 23:06:48Z : 560 ELF hors openssl
+aucun : OSSL_QUIC_client_method, OSSL_QUIC_client_thread_method, OSSL_QUIC_server_method, DTLS_method, DTLS_client_method, DTLS_server_method, DTLSv1_2_method, SSL_CTX_dane_enable, SSL_dane_enable, CMS_encrypt, CMS_encrypt_ex, PKCS7_verify, PEM_X509_INFO_read_bio_ex
+CMS_verify : pkinit.so de krb5 ; PEM_X509_INFO_read_bio : libcurl et pkinit.so ; SSL_set_verify : _ssl de Python et node
+-- normessai.sh, 23:07:32Z à 23:08:06Z (Go 1.27.5, copie de son src/vendor)
+   Deux passages antérieurs écartés : témoin muet (entrées sans le motif du test amont), puis témoin en panique non rattrapée.
+témoin Iter : 7858 blocage(s) et 7092 panique(s) sur 300000
+idna et net/http : 1872000 chaînes, sans blocage : true

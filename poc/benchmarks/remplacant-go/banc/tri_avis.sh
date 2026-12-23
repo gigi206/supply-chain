@@ -3,7 +3,8 @@
 #   base    télécharge la base Grype du jour dans un dossier neuf, contrôle son sha256, l'importe (seule étape avec réseau)
 #   scan    scanne l'archive OCI publiée (digest contrôlé) avec l'ancienne base puis avec celle du jour
 #   tableau une ligne par avis, sans coupe
-# Usage : banc/tri_avis.sh base | scan | tableau
+#   dossier même double scan sur le contenu déplié de l'archive
+# Usage : banc/tri_avis.sh base | scan | dossier | tableau | classes
 set -euo pipefail
 export LC_ALL=C
 R=$HOME/.cache/supply-chain-argo-l3/remplacant-go
@@ -31,7 +32,15 @@ scan)
   GRYPE_DB_CACHE_DIR=$ANCIENNE grype -q "oci-archive:$A" -o json > "$T/ancienne.json" &
   GRYPE_DB_CACHE_DIR=$T/db grype -q "oci-archive:$A" -o json > "$T/jour.json" &
   wait -n; wait -n; ls -la "$T"/*.json ;;
+dossier) # ajoutée après TA-2 démentie : la vue « dossier » voit les go.mod des sources de Go, l'archive voit les paquets npm
+  rm -r -f -- "${T:?}/racine"; mkdir -p "$T/racine" "$T/oci"; tar -xf "$A" -C "$T/oci"
+  jq -r '.layers[].digest' "$T/oci/blobs/sha256/${D#sha256:}" | while read -r l; do tar -xf "$T/oci/blobs/sha256/${l#sha256:}" -C "$T/racine" --no-same-owner --exclude='dev/*'; done
+  echo "effacements de couche : $(find "$T/racine" -name '.wh.*' | wc -l)"
+  GRYPE_DB_CACHE_DIR=$ANCIENNE grype -q "dir:$T/racine" -o json > "$T/ancienne-dossier.json" &
+  GRYPE_DB_CACHE_DIR=$T/db grype -q "dir:$T/racine" -o json > "$T/jour-dossier.json" &
+  wait -n; wait -n ;;
 tableau) python3 -I "$ici/tri_avis.py" "$T" ;;
-*) echo "usage : $0 base | scan | tableau" >&2; exit 64 ;;
+classes) python3 -I "$ici/tri_avis_classes.py" "$T" ;;
+*) echo "usage : $0 base | scan | dossier | tableau | classes" >&2; exit 64 ;;
 esac
 date -u +"## $1, fin %FT%TZ"

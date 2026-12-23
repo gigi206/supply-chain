@@ -30,3 +30,62 @@ Un avis sur la bibliothèque standard de Go 1.27.5 ou sur un module lié dans `c
 | TA-5 | Aucun avis sur la bibliothèque standard de Go 1.27.5 ni sur un module lié dans `closure` | un avis |
 | TA-6 | Tous les avis de modules Go viennent des `go.mod` des sources de Go, aucun d'un binaire | un avis tiré d'un binaire |
 | TA-7 | libssh2 : les dix avis en classe A, un correctif lu pour chacun | un avis sans correctif |
+
+## Verdicts (2026-12-23T23:09:55Z)
+
+Journaux : [resultats/tri-avis-image.txt](resultats/tri-avis-image.txt). Table complète, une ligne par avis : [resultats/tri-avis-image.md](resultats/tri-avis-image.md).
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| TA-1 | sha256 égal, base `valid` | **tenue** |
+| TA-2 | 58 avis sur l'archive ; 62 sur son contenu déplié | **démentie** |
+| TA-3 | 123 avis en réunissant les deux vues, 0 KEV ; 3 critiques, dont un neuf (`cross-spawn`, Windows) | **démentie sur les critiques** |
+| TA-4 | openssl : 14 avis, témoins présents ; CVE-2026-120664 (22/12) manque | **démentie d'un avis** |
+| TA-5 | Grype : aucun avis. Mais le code de GO-2026-5970 est bien dans Go 1.27.5 et dans `closure` | **démentie sur le fond** |
+| TA-6 | tous dans des `go.mod` des sources de Go | **tenue** |
+| TA-7 | dix correctifs lus, dans le paquet même de l'image | **tenue** |
+
+**Angle mort trouvé (TA-2)** : selon qu'il lit l'archive ou un dossier, Grype ne voit pas les mêmes paquets. L'archive montre les paquets embarqués dans npm, le dossier montre les `go.mod` des sources de Go. Le relevé du 23/12
+([image-prefetch-grype.txt](resultats/image-prefetch-grype.txt)) était fait sur un dossier : il **manquait tous les paquets de npm**. Le tri porte sur la réunion des deux.
+
+**Classe E, ajoutée après la mesure** : « condition absente, relevée dans l'image » (autre système, fonction jamais nommée, module non chargé). Le code est là, donc ce n'est pas B ; l'absence est mesurée, donc ce n'est pas un simple
+jugement (C). À confondre avec C si vous préférez la grille d'origine.
+
+| Classe | Avis | Contenu |
+|---|---|---|
+| **A** corrigé | 23 | libssh2 (10), busybox (2), modules de Go (11) |
+| **B** code absent | 19 | modules de Go non livrés (17), ada (homonyme), sqlite (programme absent) |
+| **E** condition absente, relevée | 24 | tar (9), openssl (8), cross-spawn (3), picomatch (2), promzard, python |
+| **C** jugé hors du chemin | 34 | npm (17), python (9), openssl (6), busybox, sqlite, `x/text` de Go : comptés une fois chacun |
+| **D** atteint, ou non écarté | 23 | tar (14), brace-expansion (7), minimatch, semver |
+
+À ces 123 s'ajoute **CVE-2026-120664** (openssl), que Grype ne connaît pas encore : **classe D**.
+
+### Ce qui est atteint (classe D)
+
+- **tar 7.5.22, dans npm (14)** : closure lance `npm ci`, qui déplie chaque archive du verrou. npm écarte tous les liens, ce qui rend sans effet les sept évasions par lien symbolique (essai avec témoin). Mais un **fichier** peut porter un
+  `linkpath`, et le filtre le laisse passer. Mesuré : 4 000 segments prennent 2 s et 525 Mo, au-delà des 512 Mio du pod ; un `linkpath` ancêtre du fichier arrête l'extraction, et `npm ci` sort en code 1.
+- **brace-expansion, minimatch, semver (9)** : motifs `workspaces` et plages de versions du projet. Dénis de service lus, non mesurés.
+- **CVE-2026-120664** : node accepte toutes les erreurs pendant la vérification du certificat et tranche après (`crypto_tls.cc`:86). C'est la configuration visée. Un serveur TLS, ou quelqu'un sur le réseau, peut lui prendre jusqu'à une minute
+  de calcul environ, selon OpenSSL ; la connexion est refusée ensuite. Lu, non mesuré.
+
+**Effet retenu : la demande échoue, elle ne produit pas une fermeture fausse.** Ce qui le fonde :
+- l'attaquant doit être l'auteur du projet, celui d'une archive déjà épinglée par le verrou, ou le serveur ;
+- closure jette `node_modules` et ne garde que les archives du cache de npm, retrouvées par empreinte puis revérifiées face au verrou (`internal/closure/npm.go`, `digest.Verify`) ;
+- un échec de npm, ou un délai de 1 800 s, fait refuser la demande.
+
+Ce raisonnement est lu dans le code. Seul le code 1 de `npm ci` est mesuré ; l'archive piégée n'a pas été passée dans closure même.
+
+### À savoir aussi
+
+- **GO-2026-5970, classe C mais non corrigé** : Go 1.27.5, dernière version, embarque `x/text` 0.37.0, avec le défaut, et `closure` le lie par `net/http`. L'avis officiel n'a pas de plage « stdlib », donc aucun scan ne le signale.
+  Les fonctions employées par `net/http` n'ont ni bloqué ni paniqué sur 1 872 000 chaînes, alors que le témoin a bloqué 7 858 fois. C'est un essai, pas une preuve. La branche 1.27 de Go n'a pas la correction ; sa branche principale l'a.
+- **Attendre npm n'aide pas** : npm 10.9.11, la dernière 10, garde tar 7.5.22 ; tar 8 n'est dans aucune version de npm 10. closure n'admet que npm 10.
+- **openssl 3.5.10 ne changerait rien aux avis de classe D** : CVE-2026-120664 demande la 3.5.11.
+
+### Limites
+
+- Les modules chargés sont relevés sur sample-app, qui n'a qu'une dépendance ; un autre projet peut en charger d'autres.
+- La recherche de fonctions lit les noms dans les binaires ; un nom construit à l'exécution échapperait.
+- Pour les 11 avis de Go en classe A, je me fie à la plage de l'avis officiel ; les correctifs n'ont pas été lus.
+- Aucun VEX n'est écrit ni signé : l'ADR 0004 le réserve au propriétaire.

@@ -163,7 +163,7 @@ session, le second est complet.
 Témoin de la comparaison : un octet ajouté est vu, et le fichier nommé. Son libellé, « IV-6 témoin » par erreur, a été corrigé après le commit des prédictions et avant la mesure ; rien d'autre n'a changé dans le banc.
 
 **Relevé Grype** ([image-prefetch-grype.txt](resultats/image-prefetch-grype.txt), base du 30/11/2026, donc sans les avis de décembre) : 241 avis avec l'ancien verrou, **62** avec le nouveau ; de 12 à 2 critiques.
-Les 62 ne sont pas triés un par un. Lu :
+Les 62 ne sont pas triés un par un *(triés depuis, et ce relevé ne voyait pas les paquets de npm : [cadrage-tri-avis.md](cadrage-tri-avis.md), 2026-12-23T23:09:55Z)*. Lu :
 - **libssh2** (10, dont un critique) : nixpkgs applique un correctif pour chacune des dix failles ; Grype ne lit que la version. Correctifs lus par leur nom, non relus.
 - **Modules de Go** (l'autre critique compris) : relevés dans les fichiers `go.mod` des sources de Go 1.27.5, dernière version de Go ; atteignabilité non mesurée.
 - **openssl 3.5.9** (12, dont 9 élevés) : tous corrigés en 3.5.10 selon Grype *(faux pour CVE-2026-95690 : 3.5.11 selon OpenSSL, voir le relevé en fin de fichier)*. node, git et python en dépendent, et le pod aura le réseau. Le verrou est déjà la tête du canal `nixos-26.11` : il faut **attendre que le canal
