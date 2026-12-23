@@ -150,3 +150,19 @@ donne aussi le trousseau de Debian aux dépôts Ubuntu. Règles : 6. le composan
 **TD-7** : le vrai `apt`, hors réseau, lit aussi les trois dépôts Ubuntu et en tire chaque paquet (apt de l'hôte, sans droits).
 
 Les quatre choix de session de la « Relecture » sont gardés : annoncés au propriétaire, il n'en a contesté aucun.
+
+### Mesures avant le rejeu (binaire `c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5a97d92`)
+
+[grype-poches-apres.txt](resultats/grype-poches-apres.txt). Un premier passage de TD-7 échouait par le banc : `/etc/apt/apt.conf.d/50appstream` de l'hôte demande des icônes
+que la fermeture n'a pas. Le banc s'en isole ; **sur un poste de bureau, `apt` avec la configuration de closure échouerait de même**, pas dans un conteneur.
+
+| N° | Verdict | Constat |
+|---|---|---|
+| TD-1 | **tenue** | 269 avis sur 269 : 112 de `trixie`, 42 de `-security`, 1 de `-proposed-updates`, 114 de `-backports` ; 0 pour `tzdata`, seul paquet pris dans `-updates`, comme la référence |
+| TD-2 | **tenue** | `update` sans erreur, 21 paquets tirés sur 21 |
+| TD-3 | **tenue** | distribution inconnue, nommée au SBOM et au journal ; 78 avis manquent donc |
+| TD-4 | **tenue** | sid : 31 sur 31 ; testing : 8 sur 8 |
+| TD-5 | **tenue** | 231 sur 231 |
+| TD-7 | **tenue** | `update` sans erreur, 12 paquets tirés sur 12 |
+
+TD-6, octets : verrou `trixie`, fermeture et `env` égaux à ceux de `4d7f35bb`.

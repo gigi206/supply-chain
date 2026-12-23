@@ -141,6 +141,9 @@ def cas(nom):
         for x in ("etat/lists/partial", "cache/archives/partial", "log", "deb"):
             (d / "apt" / x).mkdir(parents=True)
         (d / "apt/etat/status").touch()
+        (d / "apt/parts").mkdir()  # sans les réglages de bureau de l'hôte (/etc/apt/apt.conf.d, index dep11), absents d'un conteneur
+        c = d / "env/apt/apt.conf"
+        c.write_text(c.read_text() + f'Dir::Etc::Parts "{d}/apt/parts";\n')
         opt = f"-o Dir::State={d}/apt/etat -o Dir::State::status={d}/apt/etat/status -o Dir::Cache={d}/apt/cache -o Dir::Log={d}/apt/log -o APT::Sandbox::User=root"
         ns = " ".join(f"{p['Package']}={p['Version']}" for _, p in pris)
         r = subprocess.run(["unshare", "-rn", "bash", "-c", f". {d}/env/closure.env; export APT_CONFIG; cd {d}/apt/deb; apt-get {opt} update > ../u 2>&1; echo \"update code $? ; erreurs $(grep -c '^[EW]:' ../u)\"; grep '^[EW]:' ../u | head -3; "
