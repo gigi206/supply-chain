@@ -121,6 +121,7 @@ type Entry struct {
 	ReadScope bool                // part S: the lockfile says whether the entry is for development
 	Declared  *Declared           // generic closure-1.0: identity, license and scope declared in the lockfile (only the digest is checked)
 	File      string              // generic artifact by address: its path under files/, the filename cleaned, subpath kept (chapter C14)
+	Upstream  string              // rpm: file name of the source rpm, from the verified header (purl qualifier of the tool's own SBOMs)
 	Backends  []string            // Hermeto backends of the packages that gave the entry (hermeto facade annotation, chapter C2); written nowhere natively
 }
 

@@ -62,7 +62,7 @@ func spdxLicense(l []string) (string, string) {
 func (m *Model) CycloneDX() []byte {
 	var comps []any
 	for _, c := range m.Components {
-		o := value.Of("type", "library", "bom-ref", c.Ref, "name", c.Name, "purl", c.Purl)
+		o := value.Of("type", "library", "bom-ref", c.Ref, "name", c.Name, "purl", c.OwnPurl())
 		if len(c.Hashes) > 0 {
 			var hs []any
 			for _, h := range c.Hashes {
@@ -149,7 +149,9 @@ func (m *Model) SPDX(date time.Time) []byte {
 		h.Write([]byte(c.Ref + "\n"))
 	}
 	space := "https://spdx.invalid/closure/" + clean(m.Name) + "-" + hex.EncodeToString(h.Sum(nil))[:16]
-	packages := []any{value.Of("SPDXID", "SPDXRef-root", "name", m.Name, "downloadLocation", "NOASSERTION", "filesAnalyzed", false,
+	// the root is not named like a package: Grype 0.104.1 takes a root named "lodash" for the package, and drops the advisories of the
+	// real one (cadrage-noms-sbom.md, NS-4)
+	packages := []any{value.Of("SPDXID", "SPDXRef-root", "name", m.Name+" (sources)", "downloadLocation", "NOASSERTION", "filesAnalyzed", false,
 		"licenseConcluded", "NOASSERTION", "licenseDeclared", "NOASSERTION", "copyrightText", "NOASSERTION",
 		"primaryPackagePurpose", "APPLICATION")}
 	for _, c := range m.Components {
@@ -179,7 +181,7 @@ func (m *Model) SPDX(date time.Time) []byte {
 			o.Add("licenseComments", comm)
 		}
 		o.Add("copyrightText", "NOASSERTION")
-		o.Add("externalRefs", externalRefs(c))
+		o.Add("externalRefs", externalRefs(c, c.OwnPurl()))
 		var notes []string
 		for _, p := range c.Props {
 			notes = append(notes, p[0]+"="+p[1])
@@ -235,8 +237,8 @@ func clean(s string) string {
 }
 
 // externalRefs gives the purl reference of a package and, when declared, its CPE (SECURITY, cpe23Type).
-func externalRefs(c *Component) []any {
-	r := []any{value.Of("referenceCategory", "PACKAGE-MANAGER", "referenceType", "purl", "referenceLocator", c.Purl)}
+func externalRefs(c *Component, purl string) []any {
+	r := []any{value.Of("referenceCategory", "PACKAGE-MANAGER", "referenceType", "purl", "referenceLocator", purl)}
 	if c.CPE != "" {
 		r = append(r, value.Of("referenceCategory", "SECURITY", "referenceType", "cpe23Type", "referenceLocator", c.CPE))
 	}

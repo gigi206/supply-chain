@@ -17,8 +17,9 @@ import (
 // debRepo is a Debian repository once its InRelease and Packages indexes are verified.
 type debRepo struct {
 	lockfiles.DebRepository
-	index map[string]debian.Package // by pool filename
-	err   error                     // set when the repository metadata is refused: every package of it is refused
+	index  map[string]debian.Package // by pool filename
+	distro string                    // purl qualifier distro, from the verified InRelease ("": unknown)
+	err    error                     // set when the repository metadata is refused: every package of it is refused
 }
 
 // Layout under deps/: deb/<repository id>/ is a partial mirror (dists/<suite>/InRelease, the indexes and their by-hash
@@ -36,6 +37,9 @@ func (f *Closure) prepareDeb(repos []lockfiles.DebRepository) {
 		x := &debRepo{DebRepository: r, index: map[string]debian.Package{}}
 		x.err = f.debMetadata(x)
 		f.debRepos[r.ID] = x
+		if x.err == nil && x.distro == "" {
+			f.DistroUnknown = append(f.DistroUnknown, r.ID+": "+r.Suite)
+		}
 	}
 }
 
@@ -64,6 +68,7 @@ func (f *Closure) debMetadata(x *debRepo) error {
 	if rel.Get("Suite") != x.Suite && rel.Get("Codename") != x.Suite {
 		return common.Refuse("deb: InRelease of %s is for %s, not %s", x.ID, rel.Get("Codename"), x.Suite)
 	}
+	x.distro = debian.Distribution(x.Vendor, rel)
 	sums, err := debian.ReleaseSHA256(rel)
 	if err != nil {
 		return common.Refuse("deb: %v", err)
@@ -158,6 +163,15 @@ func (f *Closure) deb(e common.Entry) (common.Entry, error) {
 	if int64(len(b)) != p.Size {
 		return common.Entry{}, common.Refuse("deb: %s has %d bytes, the index says %d", file, len(b), p.Size)
 	}
+	// the purl of a verified package: the distribution of the InRelease instead of the suite, and the source package of the index
+	q := common.Qualif{{"arch", arch}, {"distro", repo.Suite}}
+	if repo.distro != "" {
+		q[1][1] = repo.distro
+	}
+	if s := p.Upstream(); s != "" {
+		q = append(q, [2]string{"upstream", s})
+	}
+	e.Qualif = q
 	return f.writeEntry(e, debRel(repo.ID, file), b, u, append(proof, "Packages index"))
 }
 

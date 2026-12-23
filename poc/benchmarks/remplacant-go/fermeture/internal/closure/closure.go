@@ -56,6 +56,7 @@ type Closure struct {
 	RefusedEntries []RefusedEntry
 	Missing        []string
 	GitNotes       map[string]string
+	DistroUnknown  []string // deb repositories whose InRelease gives no distribution number: "<id>: <suite>"
 	seen           map[string]string
 	records        map[string]*File  // deps/ path -> its line of Files, made under mu by the first writer (C13)
 	shared         map[string]string // deps/ path written by different artifacts of artifacts.lock.yaml -> reason (C13)

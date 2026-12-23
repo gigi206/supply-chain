@@ -35,6 +35,7 @@ import (
 // DebRepository is one repository of a debs.lock.yaml.
 type DebRepository struct {
 	ID, URL, Suite, InRelease string
+	Vendor                    string // lockfileVendor
 	Components, Architectures []string
 	Sizes                     map[string]string // pool filename -> size given by the lockfile
 }
@@ -92,7 +93,7 @@ func words(v any, what string) ([]string, error) {
 
 // DebRepositories returns the repositories of the debs.lock.yaml of subdirectory sub.
 func DebRepositories(root, sub string) ([]DebRepository, error) {
-	d, _, err := readDebLock(root, sub)
+	d, vendor, err := readDebLock(root, sub)
 	if err != nil {
 		return nil, err
 	}
@@ -107,7 +108,7 @@ func DebRepositories(root, sub string) ([]DebRepository, error) {
 		if err != nil {
 			return nil, err
 		}
-		var x DebRepository
+		x := DebRepository{Vendor: vendor}
 		x.ID, _ = r.Get("id").(string)
 		x.URL, _ = r.Get("url").(string)
 		x.Suite, _ = r.Get("suite").(string)

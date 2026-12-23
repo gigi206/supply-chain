@@ -96,3 +96,36 @@ func TestCopyrightLicenses(t *testing.T) {
 		t.Fatal("free-text copyright read as DEP-5")
 	}
 }
+
+// TestDistribution: the distro qualifier comes from the Version of the InRelease (cadrage-noms-sbom.md, point 2), and is unknown
+// without it, or when the repository is not the vendor's own.
+func TestDistribution(t *testing.T) {
+	for _, c := range [][3]string{
+		{"debian", "Origin: Debian\nSuite: stable\nVersion: 13.7\nCodename: trixie\n", "debian-13"},
+		{"debian", "Origin: Debian\nSuite: stable-security\nVersion: 13\nCodename: trixie-security\n", "debian-13"},
+		{"ubuntu", "Origin: Ubuntu\nSuite: noble-security\nVersion: 24.04\nCodename: noble\n", "ubuntu-24.04"},
+		{"debian", "Origin: Debian\nSuite: unstable\nCodename: sid\n", ""},
+		{"debian", "Origin: Example\nSuite: stable\nVersion: 13.7\nCodename: trixie\n", ""},
+		{"debian", "Suite: stable\nVersion: 13.7\nCodename: trixie\n", ""},
+		{"debian", "Origin: Debian\nVersion: 13&x=1\nCodename: trixie\n", ""},
+		{"debian", "Origin: Debian\nVersion: 13.\nCodename: trixie\n", ""},
+	} {
+		ps, err := ParseParagraphs(strings.NewReader(c[1]))
+		if err != nil || len(ps) != 1 {
+			t.Fatal(err)
+		}
+		if got := Distribution(c[0], ps[0]); got != c[2] {
+			t.Errorf("%s %q: got %q, want %q", c[0], c[1], got, c[2])
+		}
+	}
+}
+
+// TestUpstream: the source package, when it is not the package itself, with its version when the index gives one.
+func TestUpstream(t *testing.T) {
+	for _, c := range [][3]string{{"libc6", "glibc", "glibc"}, {"binutils", "", ""}, {"binutils", "binutils", ""},
+		{"gcc", "gcc-defaults (1.220)", "gcc-defaults@1.220"}, {"perl", "perl (5.40.1-6)", "perl@5.40.1-6"}} {
+		if got := (Package{Name: c[0], Source: c[1]}).Upstream(); got != c[2] {
+			t.Errorf("%s %q: got %q, want %q", c[0], c[1], got, c[2])
+		}
+	}
+}

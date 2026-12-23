@@ -124,6 +124,11 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 			f.prepareDeb(repos)
 		}
 	}
+	for _, x := range f.DistroUnknown {
+		if o.Log != nil {
+			o.Log("deb: distribution unknown for repository " + x + " (no Version of the vendor in its InRelease): scanners need it to find advisories")
+		}
+	}
 	if o.GoProxy == "" {
 		o.GoProxy = DefaultGoProxy
 	}
@@ -490,7 +495,7 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 	}
 	edges := append(append(append([]lockfiles.Edge(nil), wasRead.Edges...), goEdges(doneSet, readMods)...), append(debEdges, rpmEdges...)...)
 	m, err := sbom.Assemble(sbom.Data{Name: filepath.Base(src), Completed: doneSet, RefusedEntries: rs, Others: others, Missing: missing,
-		Edges: edges, Heads: wasRead.Heads, Licenses: lic})
+		Edges: edges, Heads: wasRead.Heads, Licenses: lic, DistroUnknown: f.DistroUnknown})
 	if err != nil {
 		return nil, err
 	}

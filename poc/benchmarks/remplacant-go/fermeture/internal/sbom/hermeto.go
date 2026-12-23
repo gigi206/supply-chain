@@ -197,7 +197,7 @@ func (m *Model) HermetoSPDX(date time.Time) []byte {
 				"comment", string(jsonstrict.Marshal(value.Of("name", p[0], "value", p[1]), jsonstrict.Options{}))))
 		}
 		o := value.Of("SPDXID", ids[c.Ref], "name", c.Name, "versionInfo", c.Version)
-		o.Add("externalRefs", externalRefs(c))
+		o.Add("externalRefs", externalRefs(c, c.Purl))
 		o.Add("annotations", notes)
 		dl := "NOASSERTION"
 		if strings.HasPrefix(c.URL, "https://") || strings.HasPrefix(c.URL, "http://") {

@@ -30,6 +30,7 @@ type Data struct {
 	Edges          []lockfiles.Edge
 	Heads          []lockfiles.Node
 	Licenses       map[string][]string // sha256 of the written file -> declared licenses
+	DistroUnknown  []string            // deb repositories without a distribution number, stated in the head
 }
 
 // Component is an SBOM component: one per PURL (and per file when several share the PURL).
@@ -43,8 +44,31 @@ type Component struct {
 	CPE                      string   // declared (generic closure-1.0)
 	Backends                 []string // Hermeto backends that found it, sorted (hermeto facade annotation, chapter C2); empty: unknown
 	Scope                    string   // required | optional | excluded | "" (not stated)
+	Upstream                 string   // rpm: source rpm, purl qualifier of the tool's own SBOMs (OwnPurl)
 	Proxy                    []string // registry proxies it was fetched through (Hermeto's bom.json mark only), sorted
 	node                     lockfiles.Node
+}
+
+// OwnPurl is the purl written in the tool's own SBOMs: with the source rpm of an rpm, by which scanners find the advisories of
+// a package that its source package does not name. The hermeto facade writes Purl, equal to Hermeto's.
+func (c *Component) OwnPurl() string {
+	if c.Upstream == "" {
+		return c.Purl
+	}
+	sep := "?"
+	if strings.Contains(c.Purl, "?") {
+		sep = "&"
+	}
+	return c.Purl + sep + "upstream=" + common.Quote(c.Upstream, ":/")
+}
+
+// shownName is the name of a component: for deb and rpm the package name alone, without the namespace of the purl (as Hermeto
+// and syft write it, and as scanners look it up); for the other types the name of the entry.
+func shownName(purl, name string) string {
+	if strings.HasPrefix(purl, "pkg:deb/") || strings.HasPrefix(purl, "pkg:rpm/") {
+		return name[strings.LastIndex(name, "/")+1:]
+	}
+	return name
 }
 
 // Model holds the components, the resolved edges and the head.
@@ -181,6 +205,10 @@ func Assemble(d Data) (*Model, error) {
 				a.props[[2]string{"supply-chain:declared-identity", "true"}] = true
 			}
 		}
+		a.c.Name = shownName(p, a.c.Name)
+		if e.Upstream != "" {
+			a.c.Upstream = e.Upstream
+		}
 		if a.c.URL == "" {
 			a.c.URL = common.Val(e.URL)
 		}
@@ -294,6 +322,9 @@ func Assemble(d Data) (*Model, error) {
 	sort.Strings(missing)
 	for _, x := range missing {
 		m.Head = append(m.Head, [2]string{"supply-chain:missing", x})
+	}
+	for _, x := range d.DistroUnknown {
+		m.Head = append(m.Head, [2]string{"supply-chain:distribution-unknown", x})
 	}
 	sort.Slice(head, func(i, j int) bool {
 		return head[i][0] < head[j][0] || head[i][0] == head[j][0] && head[i][1] < head[j][1]

@@ -3,6 +3,7 @@ package debian
 import (
 	"fmt"
 	"io"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -58,6 +59,36 @@ func (p Package) SourceName() string {
 	}
 	n, _, _ := strings.Cut(p.Source, " ")
 	return n
+}
+
+// Upstream returns the source package when it is not the package itself: its name, then "@version" when the index gives one
+// (Source: "name (version)"). It is the value of the purl qualifier upstream, by which scanners find Debian advisories.
+func (p Package) Upstream() string {
+	n, v, _ := strings.Cut(p.Source, " ")
+	v = strings.TrimSuffix(strings.TrimPrefix(strings.TrimSpace(v), "("), ")")
+	switch {
+	case n == "" || n == p.Name && v == "":
+		return ""
+	case v == "":
+		return n
+	}
+	return n + "@" + v
+}
+
+var reRelease = regexp.MustCompile(`^[0-9]+(\.[0-9]+)*$`)
+
+// Distribution returns the purl qualifier distro of a repository, "<vendor>-<version>", from the Version of its verified
+// (In)Release: for Debian the first number alone (the point release is left out, as in VERSION_ID of os-release). It is ""
+// when the file gives no version (sid), or when its Origin is not the vendor: nothing is guessed.
+func Distribution(vendor string, release Paragraph) string {
+	v := release.Get("Version")
+	if !strings.EqualFold(release.Get("Origin"), vendor) || !reRelease.MatchString(v) {
+		return ""
+	}
+	if vendor == "debian" {
+		v, _, _ = strings.Cut(v, ".")
+	}
+	return vendor + "-" + v
 }
 
 // Edge is a dependency between two packages of a set, by index.

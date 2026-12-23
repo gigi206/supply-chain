@@ -438,6 +438,7 @@ func rpmIdentity(e common.Entry, b []byte, u string) (common.Entry, error) {
 		return common.Entry{}, err
 	}
 	n.Name, n.Version, n.Qualif = x.Name, x.Version, x.Qualif
+	n.Upstream = p.SourceRPM // beside the purl, which stays Hermeto's
 	return n, nil
 }
 

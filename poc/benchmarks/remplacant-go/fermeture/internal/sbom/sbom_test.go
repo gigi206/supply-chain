@@ -134,3 +134,90 @@ func TestHermetoBackendAnnotations(t *testing.T) {
 		t.Errorf("annotations without component")
 	}
 }
+
+// TestNamesReadByScanners: a deb or rpm component is named without its namespace, in the tool's SBOMs and in the facade's
+// (Grype matches Debian and Red Hat advisories by that name); the other types keep theirs. The source package of an rpm is in the
+// purl of the tool's own SBOMs only: the facade keeps Hermeto's purl. The SPDX root cannot bear the name of a dependency.
+func TestNamesReadByScanners(t *testing.T) {
+	ent := func(typ, name string, q map[string]string) common.Entry {
+		e, err := common.NewEntry(typ, name, "1.0-1", "registry", common.Opts{URL: common.S("https://r/" + name), Qualif: q,
+			Hashes: common.Digests{{Alg: "sha256", Hex: strings.Repeat("a", 64)}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return e
+	}
+	r := ent("rpm", "rocky/glibc", map[string]string{"arch": "x86_64"})
+	r.Upstream = "glibc-1.0-1.src.rpm"
+	m, err := Assemble(Data{Name: "lodash", DistroUnknown: []string{"r: suite sid"}, Completed: []common.Entry{r, ent("rpm", "novendor", nil),
+		ent("deb", "debian/libc6", map[string]string{"distro": "debian-13", "upstream": "glibc"}), ent("npm", "@s/x", nil), ent("maven", "g/a", nil), ent("npm", "lodash", nil)}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	type pkg struct{ Name, Purl string }
+	cdx := func(b []byte) (map[string]string, string) {
+		var d struct {
+			Components []pkg
+			Metadata   struct {
+				Component  pkg
+				Properties []struct{ Name, Value string }
+			}
+		}
+		if err := json.Unmarshal(b, &d); err != nil {
+			t.Fatal(err)
+		}
+		r := map[string]string{}
+		for _, c := range d.Components {
+			r[c.Name] = c.Purl
+		}
+		for _, p := range d.Metadata.Properties {
+			if p.Name == "supply-chain:distribution-unknown" {
+				r["head"] = p.Value
+			}
+		}
+		return r, d.Metadata.Component.Name
+	}
+	spdx := func(b []byte) (map[string]string, string) {
+		var d struct {
+			Packages []struct {
+				Name         string
+				ExternalRefs []struct{ ReferenceLocator string }
+			}
+			CreationInfo struct{ Comment string }
+		}
+		if err := json.Unmarshal(b, &d); err != nil {
+			t.Fatal(err)
+		}
+		r := map[string]string{}
+		for _, c := range d.Packages[1:] {
+			r[c.Name] = c.ExternalRefs[0].ReferenceLocator
+		}
+		if strings.Contains(d.CreationInfo.Comment, "supply-chain:distribution-unknown=r: suite sid") {
+			r["head"] = "r: suite sid"
+		}
+		return r, d.Packages[0].Name
+	}
+	own := map[string]string{"glibc": "pkg:rpm/rocky/glibc@1.0-1?arch=x86_64&upstream=glibc-1.0-1.src.rpm", "novendor": "pkg:rpm/novendor@1.0-1",
+		"libc6": "pkg:deb/debian/libc6@1.0-1?distro=debian-13&upstream=glibc", "@s/x": "pkg:npm/%40s/x@1.0-1", "g/a": "pkg:maven/g/a@1.0-1",
+		"lodash": "pkg:npm/lodash@1.0-1", "head": "r: suite sid"}
+	facade := map[string]string{}
+	for k, v := range own {
+		if k != "head" {
+			facade[k] = v
+		}
+	}
+	facade["glibc"] = "pkg:rpm/rocky/glibc@1.0-1?arch=x86_64"
+	date := time.Date(2025, 12, 1, 0, 0, 0, 0, time.UTC)
+	for _, c := range []struct {
+		what  string
+		read  func([]byte) (map[string]string, string)
+		b     []byte
+		want  map[string]string
+		wroot string
+	}{{"CycloneDX", cdx, m.CycloneDX(), own, "lodash"}, {"SPDX", spdx, m.SPDX(date), own, "lodash (sources)"},
+		{"facade CycloneDX", cdx, m.HermetoCycloneDX(date), facade, ""}, {"facade SPDX", spdx, m.HermetoSPDX(date), facade, ""}} {
+		if got, root := c.read(c.b); !reflect.DeepEqual(got, c.want) || root != c.wroot {
+			t.Errorf("%s: root %q, %v", c.what, root, got)
+		}
+	}
+}
