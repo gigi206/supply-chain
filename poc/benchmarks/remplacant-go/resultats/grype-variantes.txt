@@ -1,0 +1,8 @@
+Variantes des SBOM de resultats/grype-sbom.txt, Grype 0.104.1, base du 2026-11-30, hors réseau (banc/grype_variantes_1.py à _3.py). Avis comptés avant tri.
+base : binutils a 300 lignes pour debian 13, openssl 301, glibc 177, libxml2 130, perl 86, gcc-14 7
+deb tel quel, sans ou avec --distro debian:13 : 0 ; « distro=debian-13 » seul dans le PURL : 0 ; nom sans « debian/ » seul : 0
+deb, nom sans « debian/ » et --distro debian:13 : 229 ; nom sans « debian/ » et « distro=debian-13 », sans option : 229
+rpm tel quel, sans ou avec --distro : 0 ; « distro=rocky-9 » ou « distro=rhel-9 » seul dans le PURL : 0 ; nom sans préfixe seul : 0
+rpm, nom sans préfixe et --distro rockylinux:9 : 735 (CycloneDX et SPDX) ; nom sans préfixe et « distro=rocky-9 », sans option : 735, que l'espace de noms du PURL soit « rocky » ou celui de closure
+lodash en SPDX, racine « lodash » (nom du dossier des sources) : 3 avis sans version, les 4 vrais perdus ; racine « depot » : les 4 vrais
+log4j-core 2.14.1 en generic avec PURL maven : 8 avis, CycloneDX et SPDX

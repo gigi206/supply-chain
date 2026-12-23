@@ -679,3 +679,7 @@ Essai du 2026-12-23 ([cadrage-image-prefetch.md](cadrage-image-prefetch.md)), po
 - **Effet mesuré** : aucun ancien réglage embarqué ; un serveur qui ne signe qu'en SHA-1 est refusé (il était accepté).
 - **Rejeu 43** égal au rejeu 41, aux aléas connus près.
 - **Restes** : dernier correctif de Go à choisir avant toute signature ; vrai Nexus et cluster non rejoués avec ce binaire.
+
+**Additif du 2026-12-23T14:18:04Z (revue de l'ADR 0009)** : [revue-adr-0009.md](revue-adr-0009.md). Les SBOM deb et rpm de closure se lisent dans Grype sans
+remonter d'avis (défaut, non corrigé). « Base de Grype absente du poste » ([verdicts-prototype.md](verdicts-prototype.md), section 4) est périmé : une base
+valide est dans le banc des fermetures. N-yarn4 est tenu. P-consommateurs et N-mutations restent non joués.
