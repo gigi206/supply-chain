@@ -192,3 +192,6 @@ Ajouts de cette fin de passe :
 
 **Réponse du propriétaire (relevée le 2026-12-23T19:22:53Z)** : **« Confirmer et grouper (Reco.) »**. Les choix 1 à 3 sont confirmés : nom `closure`, format `debs.lock.yaml`, dépendances conditionnelles de rpm en
 arêtes optionnelles. Trois retouches sont décidées et attendent le prochain changement de l'outil, pour un seul rejeu : liste SPDX régénérée, `PROVIDED_DEPENDENCY_OF` pour Maven `provided`, Go 1.27.5.
+
+**Corrections du 2026-12-23T19:55:40Z** ([cadrage-trois-retouches.md](cadrage-trois-retouches.md)) : 1. la version 3.29.0 a 86 exceptions, il en manquait donc une aussi (`Spelling-Provider-LGPL-exception`) ;
+2. « aucun corpus n'en porte » est faux pour `provided` : aucune dépendance de projet, mais 544 nœuds dans les arbres de greffons de `maven_e2e`.

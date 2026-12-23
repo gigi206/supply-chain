@@ -737,7 +737,7 @@ func sortModVers(l []ModVer) []ModVer {
 // --- maven (maven-lockfile lockfile) ---
 
 // Maven scopes to edge scopes
-var mavenScopes = map[string]string{"compile": Runtime, "runtime": Runtime, "test": Test, "provided": Build, "system": Build}
+var mavenScopes = map[string]string{"compile": Runtime, "runtime": Runtime, "test": Test, "provided": Provided, "system": Build}
 
 func maven(root, sub string, _ Options) (LockData, error) {
 	base, err := common.Within(root, sub)

@@ -130,13 +130,14 @@ var spdxRelation = map[string]struct {
 	kind    string
 	inverse bool
 }{
-	lockfiles.Runtime: {"RUNTIME_DEPENDENCY_OF", true},
-	lockfiles.Dev:     {"DEV_DEPENDENCY_OF", true},
-	lockfiles.Build:   {"BUILD_DEPENDENCY_OF", true},
-	lockfiles.Test:    {"TEST_DEPENDENCY_OF", true},
-	lockfiles.Option:  {"OPTIONAL_DEPENDENCY_OF", true},
-	lockfiles.Pair:    {"DEPENDS_ON", false},
-	lockfiles.Unknown: {"DEPENDS_ON", false},
+	lockfiles.Runtime:  {"RUNTIME_DEPENDENCY_OF", true},
+	lockfiles.Dev:      {"DEV_DEPENDENCY_OF", true},
+	lockfiles.Build:    {"BUILD_DEPENDENCY_OF", true},
+	lockfiles.Test:     {"TEST_DEPENDENCY_OF", true},
+	lockfiles.Option:   {"OPTIONAL_DEPENDENCY_OF", true},
+	lockfiles.Provided: {"PROVIDED_DEPENDENCY_OF", true},
+	lockfiles.Pair:     {"DEPENDS_ON", false},
+	lockfiles.Unknown:  {"DEPENDS_ON", false},
 }
 
 // SPDX writes the SBOM as SPDX 2.3 (JSON). The scope of each edge is a relationship type there; the creation date

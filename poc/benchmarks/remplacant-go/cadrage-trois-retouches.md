@@ -32,3 +32,17 @@ Cadrage et prédictions écrits le 2026-12-23T19:53:37Z, avant le code. Le binai
 | T4 | Ce document est valide sous `spdx_controle.py` et sous le schéma officiel SPDX 2.3 | une faute |
 | T5 | Sans verrou modifié, `maven_e2e` donne des SBOM identiques à l'octet à ceux de `c32c4143…` (à date fixée) | un octet d'écart |
 | T6 | Rejeu complet : égal au rejeu 45 aux aléas connus près, plus les lignes du banc neuf | un autre écart |
+
+## Verdicts des témoins (2026-12-23T19:55:40Z, binaire d'essai `cdba01a3…`, encore compilé par Go 1.27.3)
+
+Journaux : [avant](resultats/retouches-spdx-avant.txt), [après](resultats/retouches-spdx-apres.txt). `go vet` et les tests Go passent.
+
+- **T1, T2, T3, T4 tenues.** Dans le verrou modifié : `BUILD` 18 et `PROVIDED` 1738, soit 1756 ensemble ; `RUNTIME`, `TEST` et `DEPENDS_ON` inchangés.
+- **T5 démentie, par une prémisse fausse.** La section 11 de `verdicts-suite.md` disait qu'aucun corpus ne porte `provided`, et je l'ai repris plus haut. C'est vrai des dépendances
+  du projet, faux des **arbres de greffons** : le verrou `maven_e2e` d'origine y a 544 nœuds `provided`, comme `maven-core`, que Maven fournit au greffon.
+  Sur ce verrou d'origine, 1464 relations passent de `BUILD` à `PROVIDED`. Rien d'autre ne change : mêmes couples, reste du SPDX égal, `bom.json` identique à l'octet.
+- **Le choix 2 était mal écrit.** Seul le lien du projet **au greffon** est `build`, quelle que soit sa portée. Dans l'arbre du greffon, chaque lien suit sa portée écrite, avant comme après :
+  `compile` donne `RUNTIME`, `provided` donne maintenant `PROVIDED`. C'est la décision prise à la lettre ; le code n'est pas changé.
+- **T6 précisée avant le rejeu** : le SPDX de `maven_e2e` différera donc de celui du rejeu 45 par ces seules relations. Le journal du rejeu ne devrait pas bouger, hors banc neuf et aléas connus.
+
+**Reste** : compiler avec Go 1.27.5 (installation à accorder), puis le rejeu complet (80 Go libres exigés). `c32c4143…` reste en vigueur.

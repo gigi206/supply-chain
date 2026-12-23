@@ -1,0 +1,21 @@
+== 1. portées Maven lues
+   compile -> run ; runtime -> run ; test -> test ; provided -> provided ; system -> build
+== 2. licences déclarées d'un artefact generic
+   neuves : 12 lues sur 12
+   connues : 3 lues sur 3
+   fausses : 0 lues sur 2
+== 3. maven_e2e, une dépendance compile et ses descendantes en provided
+   passés en provided : 69 nœuds sous org.springframework.boot:spring-boot-starter-webmvc:4.0.0
+   closure : code 0
+   artefacts distincts en provided : 38
+   relations : BUILD_DEPENDENCY_OF 18 ; DEPENDS_ON 100 ; DESCRIBES 1 ; PROVIDED_DEPENDENCY_OF 1738 ; RUNTIME_DEPENDENCY_OF 1984 ; TEST_DEPENDENCY_OF 290
+   type de relation vide : 0
+   bilan : 1 documents sans faute sur 1
+   témoins refusés : True
+   bilan : 1 documents valides sur 1
+== T5 : maven_e2e non modifié, c32c4143 puis essai cdba01a3 (SOURCE_DATE_EPOCH=0)
+bom.json : identique à l'octet
+bom.spdx.json : différent
+relations égales une fois PROVIDED remis en BUILD : True ; relations PROVIDED : 1464
+reste du document égal : True
+nœuds provided du verrou : {'dependencies': 0, 'mavenPlugins': 544}

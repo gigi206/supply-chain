@@ -22,13 +22,14 @@ type Options struct {
 
 // Edge scopes. Unknown: the lockfile does not state it.
 const (
-	Runtime = "run"
-	Dev     = "dev"
-	Build   = "build"
-	Test    = "test"
-	Option  = "optional"
-	Pair    = "peer"
-	Unknown = ""
+	Runtime  = "run"
+	Dev      = "dev"
+	Build    = "build"
+	Test     = "test"
+	Option   = "optional"
+	Provided = "provided" // maven: needed to compile, supplied by the runtime environment
+	Pair     = "peer"
+	Unknown  = ""
 )
 
 // Node designates a package by (type, name, version); Root designates the project itself.
