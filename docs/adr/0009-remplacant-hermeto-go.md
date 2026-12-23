@@ -1,11 +1,12 @@
-# ADR 0009 : closure, remplaçant de Hermeto écrit en Go
+# ADR 0009 : closure, remplaçant de Hermeto écrit en Go, et gel de `fermer.py`
 
 - **Statut** : **Proposé**, version définitive rédigée le 2026-12-23T19:38:22Z, à accepter ou non par le propriétaire. « Accepté » voudrait dire : closure est l'outil retenu pour remplacer Hermeto. Ce ne serait **pas** une mise en service.
 - **Date** : 2026-12-03, réécrit le 2026-12-23
 - **Décideurs** : propriétaire du projet
 - **Références** : [état en vigueur](../../poc/benchmarks/remplacant-go/etat-en-vigueur.md), [revue](../../poc/benchmarks/remplacant-go/revue-adr-0009.md), [cadrage](../../poc/benchmarks/remplacant-go/README.md), [mode d'emploi de l'outil](../../poc/benchmarks/remplacant-go/fermeture/README.md)
 
-Le texte d'origine et tous ses additifs, avec les mots exacts du propriétaire, suivent sans changement sous « Historique ». En cas de contradiction, ce corps-ci l'emporte.
+Le texte d'origine et tous ses additifs, avec les mots exacts du propriétaire, suivent sans changement sous « Historique ». Ce corps est un **résumé** : pour le détail, les exceptions et les prix, l'historique et l'état en vigueur
+font foi. Il ne remplace que quatre passages périmés de l'historique : « Décision : Aucune » ; « aucun gestionnaire de paquets exécuté » ; le refus des identifiants de mandataire ; « rubygems 3.6 ».
 
 ## Contexte
 
@@ -31,7 +32,8 @@ Le texte d'origine et tous ses additifs, avec les mots exacts du propriétaire, 
 **closure est l'outil retenu pour remplacer Hermeto**, avec ces règles, toutes validées par le propriétaire.
 
 **Récupérer et contrôler**
-- Le **vrai binaire** de chaque gestionnaire télécharge. Aucun code d'un paquet ni du projet ne s'exécute pendant le téléchargement. closure contrôle ensuite chaque fichier contre le verrou.
+- Le **vrai binaire** de chaque gestionnaire télécharge. Aucun code d'un paquet ni du projet ne s'exécute pendant le téléchargement. closure contrôle ensuite les fichiers contre le verrou.
+- **Trois exceptions validées à ce contrôle** : les `.info` de gomod, contrôlés par leur version seulement ; l'archive des paquets pnpm, contrôlée par pnpm seul (closure contrôle le magasin et son index) ; les zips conditionnels de yarn 2+, sans somme au verrou, contrôlés par un complément relu.
 - Une entrée **sans empreinte forte est refusée**, sauf si un complément relu en donne une.
 - Les mandataires de registres et leurs identifiants sont honorés sur option, et jamais journalisés.
 
@@ -71,28 +73,33 @@ Binaire en vigueur : `c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5
 - **deb** : mmdebstrap installe hors réseau les 162 paquets du verrou.
 - **Constructions hors réseau** depuis la seule fermeture, entre autres sample-app, cargo, bundler, yarn 1, Maven, meson, CMake et pnpm.
 - **SBOM** : 68 SPDX et 90 CycloneDX valides. À part, 21 SPDX sur 21 valides au [schéma officiel](../../poc/benchmarks/remplacant-go/resultats/spdx-schema-officiel.txt).
-- **Failles vues par Grype** face aux paquets installés ([détail](../../poc/benchmarks/remplacant-go/cadrage-noms-sbom.md)) : deb 410 sur 410 ; rpm 634 sur 634 avec `--distro`, et 582 par la commande compatible.
-- **Image** : identique sur deux constructions, et mêmes fermetures dans l'image et sur l'hôte, pour gomod et npm.
+- **Failles vues par Grype**, à un seul dépôt, face aux paquets installés ([détail](../../poc/benchmarks/remplacant-go/cadrage-noms-sbom.md)) : deb 410 sur 410 ; rpm 634 sur 634 avec `--distro`, et 582 par la commande compatible.
+- **Image**, essai à part ([journal](../../poc/benchmarks/remplacant-go/resultats/image-prefetch-c32c4143.txt)), avec l'ancien verrou Nix : identique sur deux constructions, et mêmes fermetures dans l'image et sur l'hôte, pour gomod et npm.
 
 ## Ce qui n'est pas tenu ou pas mesuré (réserves)
 
 - **Le cluster** : ni pod d'essai, ni tâche Tekton, ni consommation par les briques 05 et 06 (témoin P-consommateurs, non joué).
 - **Les refus du code Go** n'ont pas été neutralisés un à un (témoin N-mutations, non joué).
 - **Le corpus de Hermeto** n'est joué qu'en partie : pour gomod, 12 scénarios sur 19 égaux, les autres refusés ou écarts nommés.
-- **Témoins sous une autre forme** que celle du cadrage : Traefik, hors réseau, une partie des témoins Go et yarn 4 (revue, section 3).
+- **Témoins Go non joués** : GD3, GD4C, GDP et trois réglages (revue, section 3).
+- **Témoins sous une autre forme** que celle du cadrage : Traefik, hors réseau, une altération de yarn 4 (revue, section 3).
+- **Une ligne « KO » au rejeu 45**, `X5 KO pnpm-redirige`, est un résultat prévu : pnpm suit une redirection, recul accepté dans son chapitre. Le banc attend un refus et l'étiquette mal.
+- **Greffon Maven** : pris en confiance au premier téléchargement, puis figé par empreintes. Ses signatures `.asc` ne sont pas vérifiées.
+- **deb** : un verrou qui contient `trixie-backports` sans `trixie` ne remonte aucune faille pour ces paquets. Le SBOM et le journal nomment cette lacune.
 - **Un vrai Nexus avec ce binaire** : mesuré seulement avec des binaires antérieurs.
 - **Les huit types hors service** : construction hors réseau mesurée pour meson et CMake seulement.
-- **Les sous-modules git** : lus par le code, jamais joués, et jamais soumis au propriétaire.
+- **Les sous-modules git** : leur lecture est comparée à l'oracle, leur téléchargement (par le vrai git) n'est joué par aucun banc. Hors service, comme les huit types.
 - **« Plus rapide que Hermeto »** : non mesuré.
 - **Licences de Go** : closure n'en déclare aucune ; leur détection relève de la brique 13b, en attente.
 - **Portée** : absente quand le verrou ne la donne pas. Pour Maven, elle n'est que dans le SPDX.
-- **Redirections** : suivies par plusieurs vrais binaires, même hors du mandataire ; non mesuré pour Maven. Le fichier reste contrôlé contre le verrou.
+- **Redirections** : suivies par plusieurs vrais binaires, même hors du mandataire ; non mesuré pour Maven. Le contrôle du fichier contre le verrou reste le même.
 
 ## Décidé, pas encore fait
 
 1. Trois retouches, groupées au prochain changement de l'outil et suivies d'un seul rejeu : liste des licences SPDX 3.29.0, relation `PROVIDED_DEPENDENCY_OF` pour Maven `provided`, Go 1.27.5.
 2. L'image avec son propre verrou Nix, à jour.
-3. Avant tout service deb : écrire `debs.lock.yaml` dans la chaîne. Seul un script de banc le tire aujourd'hui de `verrou-deb.txt`.
+3. Avant tout service : donner au dossier des sources le nom du projet, car il devient la racine du SBOM (`depot` dans la tâche actuelle).
+4. Avant tout service deb : écrire `debs.lock.yaml` dans la chaîne. Seul un script de banc le tire aujourd'hui de `verrou-deb.txt`.
 
 ## Conséquences
 
