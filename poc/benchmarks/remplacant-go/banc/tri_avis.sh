@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Tri des avis de l'image de prefetch de closure (cadrage-tri-avis.md). Sur l'hôte : ni cluster, ni Zot, ni signature.
+#   base    télécharge la base Grype du jour dans un dossier neuf, contrôle son sha256, l'importe (seule étape avec réseau)
+#   scan    scanne l'archive OCI publiée (digest contrôlé) avec l'ancienne base puis avec celle du jour
+#   tableau une ligne par avis, sans coupe
+# Usage : banc/tri_avis.sh base | scan | tableau
+set -euo pipefail
+export LC_ALL=C
+R=$HOME/.cache/supply-chain-argo-l3/remplacant-go
+T=$R/tri-avis
+A=$R/image-prefetch/outils-a.tar
+D=sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40
+ANCIENNE=$HOME/.cache/supply-chain-argo-l3/cdx-temoins/grype/db
+ici=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$T/tmp" "$T/db"
+export TMPDIR=$T/tmp GRYPE_DB_AUTO_UPDATE=false GRYPE_DB_VALIDATE_AGE=false GRYPE_CHECK_FOR_APP_UPDATE=false
+date -u +"## $1, début %FT%TZ"
+case $1 in
+base)
+  U=https://grype.anchore.io/databases/v6
+  curl -fsS -o "$T/latest.json" "$U/latest.json"; jq -c . "$T/latest.json"
+  p=$(jq -r .path "$T/latest.json")
+  [ -f "$T/base.tar.zst" ] || curl -fsS -o "$T/base.tar.zst" "$U/$p"
+  [ "sha256:$(sha256sum < "$T/base.tar.zst" | cut -c1-64)" = "$(jq -r .checksum "$T/latest.json")" ] || { echo "KO   sha256 de la base"; exit 1; }
+  echo "OK   sha256 de la base égal à latest.json"
+  GRYPE_DB_CACHE_DIR=$T/db grype db import "$T/base.tar.zst"
+  GRYPE_DB_CACHE_DIR=$T/db grype db status ;;
+scan)
+  [ "$(tar -xOf "$A" index.json | jq -r '.manifests[0].digest')" = "$D" ]
+  [ "sha256:$(tar -xOf "$A" "blobs/sha256/${D#sha256:}" | sha256sum | cut -c1-64)" = "$D" ] && echo "OK   archive : manifeste $D"
+  GRYPE_DB_CACHE_DIR=$ANCIENNE grype -q "oci-archive:$A" -o json > "$T/ancienne.json" &
+  GRYPE_DB_CACHE_DIR=$T/db grype -q "oci-archive:$A" -o json > "$T/jour.json" &
+  wait -n; wait -n; ls -la "$T"/*.json ;;
+tableau) python3 -I "$ici/tri_avis.py" "$T" ;;
+*) echo "usage : $0 base | scan | tableau" >&2; exit 64 ;;
+esac
+date -u +"## $1, fin %FT%TZ"
