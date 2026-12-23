@@ -110,7 +110,7 @@ ne sont pas touchés (hors de ce dossier). Détail et mesures : [j1-verdicts.md]
   avec le repli generic `closure-1.0` (purl, version, cpe, license, scope `dev` ou `build`, chacun en option). Q8 est tranchée :
   une entrée sans empreinte forte est refusée, sauf si un complément relu (`closure-supplement.json`) en donne une. Ce
   complément, proposé par `closure propose`, repose sur la confiance au premier usage, et le dit.
-- **Q7** : « Laisser ouverte ». La question reste ouverte jusqu'à la revue de l'ADR 0009 pour « Accepté ».
+- **Q7** (tranchée depuis, voir « Image de prefetch ») : « Laisser ouverte ». La question reste ouverte jusqu'à la revue de l'ADR 0009 pour « Accepté ».
 - **Q3** : tranchée, en ces mots : « tu peux utiliser ce que tu veux. Le but ici est de les écrire toi même. Tu peux utiliser
   syft, cdxgen ou autre ou toi meme pour vérifier le résultat produit. Le but est de générer un sbom parfait et aucun outil ne
   sait le faire propremet actuellement ». L'outil écrit donc lui-même ses SBOM, et tout outil peut servir à vérifier le
@@ -661,7 +661,8 @@ Cadrage général qui suit cette réponse, à sec : [cadrage-binaires-origine.md
 ## Image de prefetch (Q7) : bilan et essai sur l'hôte
 
 Le contenu attendu de l'image, type par type, et les options de Q7 sont dans [bilan-image-prefetch.md](bilan-image-prefetch.md).
-Rien n'est décidé : Q7 reste ouverte jusqu'à la revue de l'ADR 0009, toujours **Proposé**.
+**Q7 tranchée le 2026-12-23** (« Sur l'hôte (Reco.) », relevé 2026-12-23T18:55:36Z) : image pour gomod et npm seulement, node et git de Nix avec un verrou
+à jour et séparé, Go amont vérifié, construction sur l'hôte sans provenance signée (bilan, section 10). Rien n'est encore construit ainsi.
 
 Essai du 2026-12-23 ([cadrage-image-prefetch.md](cadrage-image-prefetch.md)), pour gomod et npm, sur l'hôte seulement :
 - image identique sur deux constructions (`e407e585…`, 221 Mo) ; mêmes fermetures dans l'image et sur l'hôte ;

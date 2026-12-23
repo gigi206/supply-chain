@@ -197,3 +197,12 @@ Toujours sur l'hôte, pour gomod et npm seulement.
 **Deux Go distincts** : changer celui qui compile closure impose un rejeu complet ; changer celui que l'image embarque demande de refaire IP-4.
 
 **Recommandation** : A1, B1 avec un verrou à jour et séparé, C1 pour commencer. C3 reste la suite possible, pour lever la dette de provenance, sans refaire A ni B.
+
+## 10. Réponse du propriétaire à Q7 (relevée après la réponse, 2026-12-23T18:55:36Z)
+
+**« Sur l'hôte (Reco.) »**, à « Que retenez-vous pour Q7 ? ». **Q7 est tranchée** ; ce que couvrait l'option :
+- **A1** : l'image ne contient que ce qu'il faut pour gomod et npm. Un autre type entre quand un projet en service en a besoin.
+- **B1** : node et git de Nix, avec un verrou **à jour et propre à cette image** ; Go amont vérifié par sum.golang.org.
+- **C1** : construite sur l'hôte, deux constructions comparées. Prix accepté : pas de provenance signée. C3 (par la plateforme) reste possible ensuite.
+
+C'est une méthode : rien n'est construit avec le nouveau verrou, ni signé, ni mis en service.

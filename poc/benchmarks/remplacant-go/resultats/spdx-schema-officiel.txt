@@ -1,0 +1,25 @@
+schéma http://spdx.org/rdf/terms/2.3 239208b7ac287b3cf5d9a9af23f9d69863971102a5e1587a27a398b43490b89b ; jsonschema 4.19.2
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/a/go-corpus-generic_e2e_maven/bom.spdx.json 3 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/a/go-corpus-maven_e2e/bom.spdx.json 1010 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/a/go-corpus-yarn_classic_corepack_ignored/bom.spdx.json 2 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/a/go-corpus-yarn_classic_e2e/bom.spdx.json 60 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/a/go-git-npm-chalk/bom.spdx.json 14 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/a/go-ruby-kamal/bom.spdx.json 74 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/b/go-partie-b-php-composer/bom.spdx.json 37 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/b/go-partie-b-py-poetry/bom.spdx.json 307 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/b/go-reel-cargo-fd/bom.spdx.json 90 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/b/go-reel-go-yq/bom.spdx.json 35 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/b/go-reel-npm-cache/bom.spdx.json 586 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/b/go-reel-pip-sigstore/bom.spdx.json 219 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/b/go-reel-pnpm-ni/bom.spdx.json 524 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/deb/bom.spdx.json 163 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/poches/bookworm/out/bom.spdx.json 12 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/poches/debian/out/bom.spdx.json 22 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/poches/seul/out/bom.spdx.json 3 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/poches/sid/out/bom.spdx.json 4 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/poches/testing/out/bom.spdx.json 4 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/poches/ubuntu/out/bom.spdx.json 13 paquets 
+OK   ~/.cache/supply-chain-argo-l3/remplacant-go/schema-spdx/rpm/bom.spdx.json 223 paquets 
+témoins refusés : True
+relations : {'DESCRIBES': 21, 'DEPENDS_ON': 604, 'RUNTIME_DEPENDENCY_OF': 5689, 'BUILD_DEPENDENCY_OF': 1482, 'TEST_DEPENDENCY_OF': 290, 'DEV_DEPENDENCY_OF': 42, 'OPTIONAL_DEPENDENCY_OF': 225}
+bilan : 21 documents valides sur 21

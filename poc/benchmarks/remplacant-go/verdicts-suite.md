@@ -166,3 +166,26 @@ Ajouts de cette fin de passe :
 4. **Liste des identifiants SPDX** tirée de l'image cdxgen locale, dont la version n'est pas écrite. Le schéma 3.28.0 de la même image en contient 727 sur 729.
 5. **Grype** (base à télécharger) et **schéma SPDX 2.3 officiel** pour une seconde validation des SPDX.
 6. **Questions 2 à 9** de l'[état en vigueur](etat-en-vigueur.md), toujours ouvertes ; « `provided` vaut `build` ».
+
+## 11. Les choix de la section 10, relus et mesurés (2026-12-23T18:55:36Z)
+
+**Écart de méthode** : ces mesures ont été lancées sans prédiction commitée avant.
+
+1. **Nom `closure`** : porté par le binaire, le module et tous les textes. Rien à mesurer.
+2. **`debs.lock.yaml`** : aucun outil de la plateforme ne l'écrit ; seul `banc/verrou_deb.py` le tire de `poc/packaging/verrou-deb.txt`. Avant une mise en service pour deb, ce passage serait à
+   mettre dans la chaîne.
+3. **`if` et `unless` de rpm en arêtes optionnelles** : 225 arêtes `OPTIONAL_DEPENDENCY_OF` dans les 21 documents ci-dessous (toutes causes). Un seul cas de branche conditionnelle à Rocky 9.8 (section des arêtes). Le paquet reste
+   dans le SBOM : seul le nom de l'arête en dépend.
+4. **Liste SPDX** : 11 identifiants de licence de la version publiée v3.29.0 manquent (16 et une exception face à la branche `main`), aucun en trop. Effet : une licence déclarée
+   avec l'un d'eux est écrite comme un nom, et une entrée `generic` est **refusée** (`others.go`:1200). Aucun n'est cité parmi les 342 licences des SBOM produits ici.
+5. **Grype et schéma officiel** : ce n'est plus un choix, les deux sont joués. Grype : [cadrage-noms-sbom.md](cadrage-noms-sbom.md). Schéma SPDX 2.3 officiel (`banc/spdx_schema.py`,
+   [spdx-schema-officiel.txt](resultats/spdx-schema-officiel.txt)) : **21 documents valides sur 21**, deux témoins refusés. Couverts : gomod, npm, yarn 1, pnpm, cargo, pip, bundler, Maven, generic, composer,
+   poetry, deb, rpm. Non couverts : yarn 4, uv, la façade. Le schéma ne juge pas les expressions de licence.
+6. **Questions 2 à 9** : tranchées depuis le 6 décembre, sauf ce qui suit. « Toujours ouvertes » est périmé.
+   - **`provided` (et `system`) de Maven vaut `build`.** Aucun corpus n'en porte ; mesuré sur un verrou modifié, 27 dépendances passées de `compile` à `provided` : elles deviennent
+     `BUILD_DEPENDENCY_OF`. Des arêtes `RUNTIME` restent, tirées des arbres de greffons du même verrou.
+   - **SPDX 2.3 a le mot exact**, `PROVIDED_DEPENDENCY_OF`. L'emploi de `BUILD` perd donc l'information « fourni par le serveur à l'exécution ».
+   - **Aucune faille cachée** : Grype rend les mêmes 108 avis pour `tomcat-embed-core` 9.0.30 avec `required`, `optional` ou `excluded`.
+   - **Limite voisine** : pour Maven, closure n'écrit aucun `scope` dans le CycloneDX, même pour `test` ; la portée n'est que dans les arêtes du SPDX.
+
+**Proposition** : confirmer les choix 1 à 3 ; régénérer la liste SPDX et écrire `PROVIDED_DEPENDENCY_OF` au prochain changement de l'outil, avec Go 1.27.5, pour un seul rejeu.
