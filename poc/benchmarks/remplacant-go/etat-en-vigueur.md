@@ -720,3 +720,6 @@ sur l'hôte. Ni publiée, ni signée, ni essayée dans un pod. L'essai « à ref
 - **Additif du 2026-12-23 : pod d'essai préparé à sec** (demande du propriétaire, « Préparer à sec (Reco.) », relevé 2026-12-23T22:14:30Z). Tâche, pod et banc écrits ; rien dans le cluster, qui est éteint, ni dans Zot.
   Joué sur l'hôte dans l'image `92150d07` : arbre `477d248847277f66`, racine `sample-app` ; l'assemblage de `preparer-deb` donne les mêmes entrées qu'avec une fermeture de Hermeto (brique 03, relue de Zot le 01/12).
   PC-4 démentie (référence mal choisie). Voir [cadrage-pod-closure.md](cadrage-pod-closure.md).
+
+- **Additif du 2026-12-23 : état du cluster relevé, admission à blanc tenue** (« Allumer et relever (Reco.) », relevé 2026-12-23T22:27:04Z). Le pod d'essai et son volume sont admis par le serveur, cinq témoins fautifs refusés ; rien n'a été créé.
+  Les règles de `durcissement.yaml` sont en `Deny` en service. Restent, chacun sur accord : publier l'image dans Zot, puis lancer le pod.

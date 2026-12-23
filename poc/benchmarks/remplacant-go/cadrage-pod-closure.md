@@ -118,3 +118,25 @@ scellé, comme après tout redémarrage : il n'a pas été descellé, le relevé
 
 Prédiction ajoutée après le relevé et avant l'admission à blanc. **R-6** : les cinq témoins fautifs sont refusés par le serveur, code non nul, et aucun objet n'existe après coup. Le témoin sans limites est N :
 Kubernetes pourrait compléter le pod avant Kyverno, mais `builds` n'a pas de `LimitRange`.
+
+### Verdicts du relevé et de l'admission à blanc (2026-12-23T22:27:04Z)
+
+Journal : [resultats/pod-closure-releve.txt](resultats/pod-closure-releve.txt). Relevé de 22:26:15Z à 22:26:20Z, admission de 22:26:33Z à 22:26:34Z. Rien n'a été créé.
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| R-1 | les deux politiques Cilium, `admission.yaml` et l'autorité sont comme au dépôt ; `durcissement.yaml` diffère : ses quatre règles sont en `Deny`, le dépôt dit `Audit`, rien d'autre ne change | **démentie sur un point** |
+| R-2 | `Deny` ; le pod passe | **tenue** |
+| R-3 | `horodatage-livraison` ne vise que l'espace `livraison` | **tenue** |
+| R-4 | ressources par défaut attendues ; aucun objet de l'essai ; image de closure 404, image en service 200 | **tenue** |
+| R-5 | PVC et pod admis, code 0, aucun avertissement | **tenue** |
+| R-6 | cinq témoins refusés, sans limites compris ; aucun objet après coup | **tenue** |
+
+- **L'écart de R-1 est voulu par la brique 08c**, pas une dérive : `durcissement.sh`:375 passe ces règles en `Deny` à l'application. Ma phrase « elles signalent, elles ne bloquent pas », écrite plus haut
+  d'après le fichier, est donc **fausse en service** : une image sans digest ou un pod sans limites y sont refusés.
+- **Qui refuse** : `zone`, `sans-digest` et `sans-limites` sont refusés par la règle Kyverno visée. `hostpath` l'est par Pod Security et `privilegie` par la validation de Kubernetes, avant Kyverno : le serveur ne
+  montre donc pas la règle `pods-isolation` pour ces deux-là (elle l'a été hors cluster).
+- **Face au dernier vrai pod** `prefetch-gomod` (`s4b-sources-2-prefetch-pod`, 01/12, réussi) : mêmes compte, nœud, tolérance, sécurité, limites et montages. Écarts, tous attendus : l'affinité que Tekton ajoute,
+  `HERMETO_GOMOD__PROXY_URL`, le délai (900 s au lieu de 5400), et le jeton de compte refusé explicitement dans le pod au lieu de l'être par le compte seul.
+- **Place** : 8,6 Go libres sur `sc-build`, 16 Go sur `sc-stockage`. L'image fait 234 Mo.
+- **Reste non mesuré** : le tirage de l'image, le réseau, le clone depuis la vraie forge, le PVC. Il faut pour cela publier l'image, puis lancer le pod.

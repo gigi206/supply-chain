@@ -1,0 +1,127 @@
+## releve, début 2026-12-23T22:26:15Z
+sc-build zone=build prêt=True
+sc-confiance zone=confiance prêt=True
+sc-stockage zone=stockage prêt=True
+pod-security.kubernetes.io/audit=restricted
+pod-security.kubernetes.io/audit-version=latest
+pod-security.kubernetes.io/enforce=restricted
+pod-security.kubernetes.io/enforce-version=latest
+pod-security.kubernetes.io/warn=restricted
+pod-security.kubernetes.io/warn-version=latest
+compte build : automount=false
+OK   ca-poc/ca.crt = pki de l'hôte
+OK   prefetch-sortie : déployée comme au dépôt
+OK   builds-sans-internet : déployée comme au dépôt
+politiques qui sélectionnent le pod : CiliumNetworkPolicy prefetch-sortie
+espace-default-interdit Deny
+images-zot-par-digest Deny
+jeton-compte-default Deny
+limites-obligatoires Deny
+pods-isolation Deny
+stepactions-interdites Deny
+tekton-references Deny
+zone-build Deny
+zone-confiance Deny
+default:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+OK   admission.yaml : déployé comme au dépôt
+KO   durcissement.yaml : différent du dépôt, ou illisible
+     ==> ~/.cache/supply-chain-argo-l3/remplacant-go/pod/diff.txt <==
+     diff -u -N /tmp/LIVE-1322516329/policies.kyverno.io.v1.ValidatingPolicy..espace-default-interdit /tmp/MERGED-169999313/policies.kyverno.io.v1.ValidatingPolicy..espace-default-interdit
+     --- /tmp/LIVE-1322516329/policies.kyverno.io.v1.ValidatingPolicy..espace-default-interdit	2026-12-23 23:26:19.588809018 +0100
+     +++ /tmp/MERGED-169999313/policies.kyverno.io.v1.ValidatingPolicy..espace-default-interdit	2026-12-23 23:26:19.589280222 +0100
+     @@ -2,7 +2,7 @@
+      kind: ValidatingPolicy
+      metadata:
+        creationTimestamp: "2026-12-01T18:10:01Z"
+     -  generation: 1
+     +  generation: 2
+        name: espace-default-interdit
+        resourceVersion: "121676"
+        uid: 878b629d-8608-4cc0-8b02-de3e8db47afe
+     @@ -27,7 +27,7 @@
+            resources:
+            - pods
+        validationActions:
+     -  - Deny
+     +  - Audit
+        validations:
+        - expression: "false"
+     
+     ==> ~/.cache/supply-chain-argo-l3/remplacant-go/pod/diff.err <==
+signature d'images : horodatage-livraison Deny espaces {"matchExpressions":[{"key":"kubernetes.io/metadata.name","operator":"In","values":["livraison"]}]}
+classe de stockage local-path défaut=true WaitForFirstConsumer
+pods de builds :     81 Completed
+pods de builds :      1 Error
+image dans Zot (lecture anonyme) : 404 ; image en service : 200
+forge : 01466391fd437f26696847041be3226bbbf633f55a2f HEADmulti_a
+forge : 6391fd437f26696847041be3226bbbf633f55a2f refs/heads/main
+objets de l'essai : 0 présent(s)
+## releve, fin 2026-12-23T22:26:20Z
+## admission, début 2026-12-23T22:26:33Z
+pvc : --dry-run=server, code 0 ; 0 ligne(s) d'avertissement
+pod : --dry-run=server, code 0 ; 0 ligne(s) d'avertissement
+champs du pod changés ou ajoutés par le serveur, hors valeurs par défaut connues :
+      1 >         "defaultMode": 420,
+      2 >       "effect": "NoExecute",
+      2 >       "imagePullPolicy": "IfNotPresent",
+      1 >       "key": "node.kubernetes.io/not-ready",
+      1 >       "key": "node.kubernetes.io/unreachable",
+      2 >       "operator": "Exists",
+      2 >       "terminationMessagePath": "/dev/termination-log",
+      2 >       "terminationMessagePolicy": "File",
+      2 >       "tolerationSeconds": 300
+      2 >     {
+      2 >     },
+témoin hostpath : code 1 ; Error from server (Forbidden): error when creating "~/.cache/supply-chain-argo-l3/remplacant-go/pod/politiques/temoin-hostpath.json": pods "temoin-hostpath" is forbidden: violates PodSecurity "restricted:latest": restricted volume types (volume "h" uses restricted volume type "hostPath") 
+témoin privilegie : code 1 ; The Pod "temoin-privilegie" is invalid: spec.containers[0].securityContext: Invalid value: {"Capabilities":{"Add":null,"Drop":["ALL"]},"Privileged":true,"SELinuxOptions":null,"WindowsOptions":null,"RunAsUser":65532,"RunAsGroup":null,"RunAsNonRoot":true,"ReadOnlyRootFilesystem":null,"AllowPrivilegeEscalation":false,"ProcMount":null,"SeccompProfile":null,"AppArmorProfile":null}: cannot set `allowPrivilegeEscalation` to
+témoin zone : code 1 ; Error from server: error when creating "~/.cache/supply-chain-argo-l3/remplacant-go/pod/politiques/temoin-zone.json": admission webhook "vpol.validate.kyverno.svc-fail-0b39fdb9" denied the request: Policy zone-build failed: zone build : nodeSelector zone=build obligatoire 
+témoin sans-digest : code 1 ; Error from server: error when creating "~/.cache/supply-chain-argo-l3/remplacant-go/pod/politiques/temoin-sans-digest.json": admission webhook "vpol.validate.kyverno.svc-fail-b220f2cf" denied the request: Policy images-zot-par-digest failed: durcissement : image du Zot du PoC, par digest 
+témoin sans-limites : code 1 ; Error from server: error when creating "~/.cache/supply-chain-argo-l3/remplacant-go/pod/politiques/temoin-sans-limites.json": admission webhook "vpol.validate.kyverno.svc-fail-b220f2cf" denied the request: Policy limites-obligatoires failed: durcissement : limites de mémoire et de CPU obligatoires 
+objets de l'essai après coup : 0
+## admission, fin 2026-12-23T22:26:34Z
+## pod rendu face au dernier pod prefetch-gomod en service (< service, > essai)
+s4b-sources-2-prefetch-pod 2026-12-01T18:11:49Z Succeeded nœud sc-build ; image sc-stockage.poc.test:5000/plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+2,17c2,3
+<   "affinite": {
+<     "podAffinity": {
+<       "requiredDuringSchedulingIgnoredDuringExecution": [
+<         {
+<           "labelSelector": {
+<             "matchLabels": {
+<               "app.kubernetes.io/component": "affinity-assistant",
+<               "app.kubernetes.io/instance": "affinity-assistant-4b32e89282"
+<             }
+<           },
+<           "topologyKey": "kubernetes.io/hostname"
+<         }
+<       ]
+<     }
+<   },
+<   "auto": null,
+---
+>   "affinite": null,
+>   "auto": false,
+32,35d17
+<         },
+<         {
+<           "name": "HERMETO_GOMOD__PROXY_URL",
+<           "value": "https://proxy.golang.org"
+82c64
+<   "ddl": 5400,
+---
+>   "ddl": 900,
+sc-build Ready taints zone=build:NoSchedule
+sc-confiance EtcdIsVoter,Ready taints 
+sc-stockage Ready taints 
+/dev/vda1        30G   20G  8.6G  70% /
+Mem:            9950         984        7201           3        2015        8965
+/dev/vda1        40G   22G   16G  58% /
+4884 Mo disponibles hôte
+2026-12-23T22:27:04Z
