@@ -166,8 +166,24 @@ Témoin de la comparaison : un octet ajouté est vu, et le fichier nommé. Son l
 Les 62 ne sont pas triés un par un. Lu :
 - **libssh2** (10, dont un critique) : nixpkgs applique un correctif pour chacune des dix failles ; Grype ne lit que la version. Correctifs lus par leur nom, non relus.
 - **Modules de Go** (l'autre critique compris) : relevés dans les fichiers `go.mod` des sources de Go 1.27.5, dernière version de Go ; atteignabilité non mesurée.
-- **openssl 3.5.9** (12, dont 9 élevés) : tous corrigés en 3.5.10. node, git et python en dépendent, et le pod aura le réseau. Le verrou est déjà la tête du canal `nixos-26.11` : il faut **attendre que le canal
+- **openssl 3.5.9** (12, dont 9 élevés) : tous corrigés en 3.5.10 selon Grype *(faux pour CVE-2026-95690 : 3.5.11 selon OpenSSL, voir le relevé en fin de fichier)*. node, git et python en dépendent, et le pod aura le réseau. Le verrou est déjà la tête du canal `nixos-26.11` : il faut **attendre que le canal
   la publie**, puis monter le verrou, avant une signature.
 - **sqlite** (1, élevé), python (8), busybox (3), ada (1) : aucun critique ; non étudiés.
 
 **Bilan** : l'image à jour est prête **sur l'hôte**, pour gomod et npm. Elle n'est ni publiée, ni signée, ni essayée dans un pod. Hermeto 0.64.0 reste en service. *(Depuis : publiée dans Zot, 2026-12-23T22:34:49Z, et essayée dans un pod, 22:44:06Z : [cadrage-pod-closure.md](cadrage-pod-closure.md).)*
+
+## Relevé openssl (2026-12-23T22:56:16Z)
+
+Lu en ligne de 22:52:35Z à 22:55:36Z, sans rien installer ni toucher au cluster. Sources : `default.nix` d'openssl sur les branches de nixpkgs, page des failles d'OpenSSL 3.5, tags du dépôt openssl, API du NVD et de CVE.
+
+- **3.5.10 n'est pas dans le canal** : `nixos-26.11`, `nixos-26.11-small`, `release-26.11` et `staging-next-26.11` ont 3.5.9. Seule `staging-26.11` a 3.5.10 (nixpkgs 596175, fusionnée le 2026-12-01T21:57:44Z).
+  La tête du canal est toujours celle du verrou (`1fbe61b5…`). Aucune demande de fusion ouverte de `staging-next-26.11` vers `release-26.11` : **pas de date**.
+- **3.5.10 ne suffit plus** : OpenSSL compte 15 failles ouvertes en 3.5.9, dont 13 corrigées en 3.5.10 et 2 en 3.5.11 (CVE-2026-120664 et CVE-2026-95690, publiées le 22/12). Le tag `openssl-3.5.11` n'existe pas.
+- **Écart avec Grype** : sa base du 30/11 en donne 12, et dit CVE-2026-95690 corrigée en 3.5.10. OpenSSL dit 3.5.11. Manquent dans cette base : CVE-2026-120664, CVE-2026-120666, CVE-2026-84785.
+- **Gravité** : OpenSSL classe les 15 « Low ». Grype en classe 9 « High ». Sur trois avis sondés au NVD, le seul score vient de CISA-ADP, et l'analyse du NVD est en attente. Les autres n'ont pas été sondés.
+- **Non trié** : l'atteinte de ces failles par closure, node, git ou python n'a pas été étudiée. D'après leurs titres, cinq visent QUIC, une DTLS, et les autres des usages particuliers (AES-SIV, AES-GCM-SIV, CMS, DANE,
+  listes de révocation, RFC 3779, lecture de PEM, option Suite B). Un titre ne prouve pas qu'une faille est hors d'atteinte.
+- **Repli sur `nixos-26.05`** : il a 3.5.10 et node 22.24.0, mais git 2.54.0, et sa fin de vie est le 2026-12-31. Écarté.
+- **Surcharger openssl dans notre verrou** : node, git et python en dépendent et seraient à compiler ici, au lieu d'être pris signés dans le cache de nixpkgs (IV-2). Non essayé.
+
+La condition « attendre 3.5.10 » était un choix de session, et sa cible a bougé. Ce qui conditionne la signature est à trancher par le propriétaire : une version d'openssl, ou un tri des avis avec une base du jour.
