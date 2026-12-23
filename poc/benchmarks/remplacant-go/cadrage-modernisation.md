@@ -66,6 +66,21 @@ Aucune ligne de code de l'outil ne change, commentaire mis à part.
 
 **Disque** : 82 890 Mo libres au départ, 23 514 au plus bas. Un rejeu prend donc environ 60 Go ; la garde à 80 Go convient.
 
+## Valeurs hors plage, à rejouer seules
+
+Relevé des rejeux 36 à 42, fait **après** le premier commit de ce verdict : trois valeurs du rejeu 43, classées « aléas », sortent de leur plage.
+
+| Valeur | Rejeux 36 à 42 | Rejeu 43 |
+|---|---|---|
+| MT-403 pnpm, demandes servies (200) | 73 à 507 | 67 |
+| X5 pnpm-altere, demandes servies (200) | 501 à 517 | 523 |
+| C13 `meme-contenu`, sorties distinctes de l'oracle sur 4 passages | 1 ou 2 | 3 |
+
+**Critère, écrit avant la mesure** (`banc/pnpm_mandataire_repete.sh`, 12 fois par binaire, `e282a404` et `8b5cb91b` en alternance ; `c13_ordre.sh`, 12
+passages) : l'écart est un aléa si le code et l'absence de `bom.json` sont les mêmes à chaque passage, si les plages des deux binaires se
+recouvrent, et si closure rend une seule sortie par cas C13. Une plage du nouveau binaire disjointe de l'ancienne ferait retirer « tenue » à MO-3.
+L'oracle de C13 est `fermer.py`, le prototype Python figé : closure n'y intervient pas.
+
 ## Effet
 
 **Binaire en vigueur : `8b5cb91b…`, compilé par Go 1.27.3, `go.mod` en `go 1.27`.** Il remplace `e282a404…` (Go 1.24.7).
