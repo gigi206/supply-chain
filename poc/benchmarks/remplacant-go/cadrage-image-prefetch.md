@@ -62,6 +62,7 @@ Journaux : `resultats/image-prefetch-*.txt`. Heures relevées par le script.
 | IP-6 | **tenue** | Un octet ajouté : la comparaison nomme le fichier changé. |
 | IP-7 | **tenue** | Code 2 dans les trois cas : `EAI_AGAIN` sans réseau, `git missing: /usr/bin/git`, `node not found in PATH`. |
 | IP-8 | **tenue** | sample-app admis, `npm-chalk` refusé (code 1). |
+| IP-9 | **en partie fausse** | La façade réussit dans l'image (code 0). 8 fichiers sur 9 sont identiques ; `.build-config.json` diffère par le seul chemin absolu des sources (`abspath`), et devient identique une fois ce chemin neutralisé. Ma prédiction oubliait ce champ. |
 
 **Passage 1 de IP-4 et IP-5 : écart, dû au banc.** Les deux SBOM différaient, même entre les deux passages sur l'hôte ; `deps/` et
 `closure.json` étaient identiques. closure donne au composant racine le nom du dossier des sources, et le banc nommait ces dossiers
@@ -82,6 +83,5 @@ différemment. Au passage 2, ils s'appellent tous `depot`, comme dans la tâche.
 ### Ce que l'essai ne couvre pas
 
 - Le cluster : pas de pod, pas de Kata, pas de politique réseau, pas d'autorité privée montée.
-- La façade `hermeto fetch-deps` dans l'image : seule `closure fetch` y a été lancée. Le rejeu la couvre sur l'hôte.
 - Les autres types : ni leurs binaires ni leurs portes ne sont dans l'image.
 - La santé des versions : le dernier correctif de Go, node et git reste à choisir au moment de signer.

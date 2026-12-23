@@ -1,0 +1,8 @@
+## facade, début 2026-12-23T08:17:38Z
+hôte : code 0 ; image : code 0
+KO   IP-9 façade, hôte et image : 9 et 9 fichiers
+1c1
+< .build-config.json a2a9e75871faeecb9d5fe4dc59da886b90d33646dadfd754987c14d58ecf51c6
+---
+> .build-config.json 1957772bfa44a1b3445cacd14f706ca2f474d6344eb6333799fd3b795a55f352
+## facade, fin 2026-12-23T08:17:39Z
