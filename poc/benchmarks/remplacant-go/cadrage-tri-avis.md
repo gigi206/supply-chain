@@ -89,3 +89,14 @@ Ce raisonnement est lu dans le code. Seul le code 1 de `npm ci` est mesuré ; l'
 - La recherche de fonctions lit les noms dans les binaires ; un nom construit à l'exécution échapperait.
 - Pour les 11 avis de Go en classe A, je me fie à la plage de l'avis officiel ; les correctifs n'ont pas été lus.
 - Aucun VEX n'est écrit ni signé : l'ADR 0004 le réserve au propriétaire.
+
+## Additif après relecture (2026-12-23T23:16:20Z), prédictions avant mesure
+
+La relecture a relevé que l'effet des avis de classe D était seulement lu dans le code. L'archive piégée passe donc par le binaire en vigueur, avec un registre npm de banc en local
+(`banc/tri-avis/piege.sh`). Chaque projet a deux dépendances : l'archive essayée et une archive saine.
+
+| N° | Prédiction |
+|---|---|
+| **TA-8** | Témoin : code 0, les deux archives de la sortie égales à celles du registre |
+| **TA-9** | `linkpath` ancêtre : closure sort en code non nul, sans `closure.json` |
+| **TA-10** | 4 000 segments, sans limite de mémoire : code 0, archives égales. À 512 Mio, sans échange : code non nul, sans `closure.json` |
