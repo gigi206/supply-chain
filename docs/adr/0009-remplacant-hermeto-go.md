@@ -793,3 +793,8 @@ inchangé : **Proposé**.
 règles en vigueur et les passages périmés de cet ADR, et nomme les décisions qui restent. Le témoin P-Grype y est joué pour la première fois : les SBOM de
 closure se lisent, mais ceux de deb et de rpm ne remontent **aucun avis**, à cause du nom écrit et de la distribution ; Hermeto, lui, en remonte avec `--distro`. Défaut de closure, non corrigé ;
 gomod et npm ne sont pas touchés. Statut inchangé : **Proposé**.
+
+*SBOM lisibles par les scanners (2026-12-23T16:02:14Z)*. Décision du propriétaire : **« Corriger d'abord les deux défauts »** (`cadrage-noms-sbom.md`). Les composants deb et rpm
+perdent leur préfixe, le PURL deb porte la distribution de l'`InRelease` et le paquet source, le SBOM rpm propre porte le paquet source, la racine SPDX ne porte plus le nom
+d'une dépendance. **Mesure**, face aux paquets installés lus par syft : 410 failles sur 410 en deb, 634 sur 634 en rpm avec `--distro`, contre 0 avant. La façade garde les PURL
+de Hermeto et en montre 582. Rejeu 44 égal au 43, binaire en vigueur `4d7f35bb`. **Prix** : pour rpm, celui qui scanne donne la distribution. Statut inchangé : **Proposé**.

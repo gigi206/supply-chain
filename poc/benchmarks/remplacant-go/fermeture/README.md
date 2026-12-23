@@ -92,6 +92,19 @@ resolved against `Provides` and file lists (rpm's range rules), rich dependencie
 `repomd.xml`, as createrepo_c, locations through `xml:base` to the closure, which is not written) and a `closure.repo` per
 architecture (`gpgcheck = 1`); `CLOSURE_DNF_REPOSDIR` names the directories.
 
+### Names, distribution and source packages (deb, rpm)
+
+Scanners look up Debian and Red Hat advisories by package name, distribution and source package. A deb or rpm component is therefore
+named without its namespace, in every SBOM.
+
+- **deb**: `distro` is `<vendor>-<version>`, from the `Version` of the verified `InRelease` when its `Origin` is the vendor (`debian-13`,
+  `ubuntu-24.04`); `upstream` is the source package of the index, when it differs. Without a version (sid), `distro` stays the suite,
+  the SBOM carries `supply-chain:distribution-unknown` and the log says so: a scanner then finds nothing, often silently.
+- **rpm**: `upstream` is the source rpm of the verified header, in the tool's own SBOMs only; the hermeto facade keeps Hermeto's purls. The
+  distribution is not written: give it to the scanner (`grype sbom:… --distro rockylinux:9.7`).
+
+The SPDX root is named `<directory> (sources)`: Grype 0.104.1 drops the advisories of a package that has the root's name.
+
 ### Konflux: the hermeto command line
 
 Called as `hermeto` (or `closure hermeto …`), the binary takes Hermeto's command line, as Konflux's

@@ -53,3 +53,48 @@ Détail : [grype-reference-avant.txt](resultats/grype-reference-avant.txt), [gry
 
 `aretes_deb.py` reconnaît un paquet deb à sa PURL, plus à son nom ; `rejeu_final.sh` compare les PURL rpm propres hors `upstream`, et lance
 `grype_reference.sh`, qui garde désormais la correction.
+
+## Verdicts, écrits à partir du 2026-12-23T14:49:45Z
+
+Code `04224648`, 20 paquets de tests verts, binaire **`4d7f35bb…`** (deux compilations identiques). Mesure :
+[grype-reference-apres.txt](resultats/grype-reference-apres.txt).
+
+| N° | Verdict | Constat |
+|---|---|---|
+| NS-1 | **tenue** | deb, CycloneDX et SPDX, sans option : 1 347 avis, 410 failles, aucun écart avec la référence |
+| NS-2 | **tenue** | rpm, CycloneDX et SPDX propres, avec `--distro rockylinux:9.7` : 1 765 avis, 634 failles, aucun écart. Sans l'option : 0, et Grype signale la distribution |
+| NS-3 | **tenue pour les noms et les PURL, non tenue pour les avis** | noms et PURL égaux à Hermeto (222) ; façade : 582 failles, Hermeto : 710 |
+| NS-4 | **tenue** | lodash en SPDX : ses 4 avis ; dossier `openssl` : 0 |
+| NS-5 | **tenue** | `TestDistribution`, `TestDebIdentity` |
+
+**Les 76 avis rpm** venaient bien de la sonde : le vrai code n'en laisse aucun.
+
+**Pourquoi NS-3 échoue.** Hermeto écrit la version d'un rpm sans sa « release » (`2.34`), la façade l'écrit en entier (`2.34-231.el9_7.10`). Cet écart existait
+avant ce changement ; une recherche dans nos textes n'en trouve aucune mention. **Effet mesuré**
+([grype-ecart-hermeto.txt](resultats/grype-ecart-hermeto.txt)) : 127 failles de Hermeto ne sont pas dans la référence, et Grype donne à toutes une version corrigée.
+Exemple : CVE-2023-4911, corrigée en `2.34-60.el9_2.7`, alors que la fermeture porte `2.34-231.el9_7.10`. Ce sont donc de fausses alertes de Hermeto.
+La façade n'en a aucune, et toutes ses failles sont aussi chez Hermeto. L'écart est gardé.
+
+**Ce que la façade ne montre pas** : 52 failles rpm sur 634, faute du paquet source dans le PURL. Hermeto en manque 51. C'est le prix des PURL égales.
+
+### Rejeu 44
+
+Commit `0479ba52`, de 2026-12-23T14:48:23Z à 2026-12-23T15:59:59Z :
+[rejeu-final-44.log](resultats/rejeu-final-44.log). Comparé ligne à ligne au rejeu 43.
+
+- **NS-6 tenue** : 43 fermetures égales sur 43 ; PURL rpm 222 sur 222 ; 251 cas de verrous sans écart ; 68 SPDX et 90 CycloneDX valides ; la mesure Grype redonne les
+  mêmes chiffres. `X5 KO pnpm-redirige` est déjà au rejeu 43.
+- **Aléas, dans leurs règles écrites** : PW10, 325 roues et 5 refus (la somme fait 330 ; le nombre de refus n'avait pas dépassé 4) ; yarn seul, 39 connexions au
+  port 443 (38 à 53 déjà vues) ; MT-403 comme au rejeu 42 ; textes de progression de pnpm ; ordre des téléchargements de l'oracle et de Hermeto.
+- **Rejoués seuls** (2026-12-23T16:01:52Z à 2026-12-23T16:06:03Z) : 32 connexions ; PW10, 327 roues et 3 refus.
+
+## Effet
+
+**Binaire en vigueur : `4d7f35bbfeb567336c39bb3c4bfce03ed0188dfe36b1df1b786ad63b76618a2c`**, à la place de `8b5cb91b…`. Même Go (1.27.3).
+
+**Limites** :
+- **sans `--distro`, un SBOM rpm ne remonte toujours rien** ; Grype le signale ;
+- un dépôt Debian sans numéro de version (sid), ou d'un autre éditeur que le vendeur du verrou, ne remonte rien non plus ; le SBOM le nomme ;
+- Ubuntu n'est tenu que par un test : aucun SBOM Ubuntu n'est passé sous Grype ;
+- mesuré avec Grype 0.104.1 seul, sur une fermeture deb et une rpm ;
+- l'image d'essai du 23/12 embarque l'ancien binaire.

@@ -683,3 +683,14 @@ Essai du 2026-12-23 ([cadrage-image-prefetch.md](cadrage-image-prefetch.md)), po
 **Additif du 2026-12-23T14:18:04Z (revue de l'ADR 0009)** : [revue-adr-0009.md](revue-adr-0009.md). Les SBOM deb et rpm de closure se lisent dans Grype sans
 remonter d'avis (défaut, non corrigé). « Base de Grype absente du poste » ([verdicts-prototype.md](verdicts-prototype.md), section 4) est périmé : une base
 valide est dans le banc des fermetures. N-yarn4 est tenu. P-consommateurs et N-mutations restent non joués.
+
+## SBOM deb et rpm lisibles par les scanners (décidé le 2026-12-23, écrit le 2026-12-23T16:02:14Z)
+
+**Décision** : « Corriger d'abord les deux défauts ». Cadrage et verdicts : [cadrage-noms-sbom.md](cadrage-noms-sbom.md).
+
+- **En vigueur** : binaire `4d7f35bbfeb567336c39bb3c4bfce03ed0188dfe36b1df1b786ad63b76618a2c`, à la place de `8b5cb91b…`. Même compilation.
+- **Noms** deb et rpm sans espace de noms ; **deb** : `distro=debian-13`, lu dans l'`InRelease`, et `upstream` ; **rpm** : `upstream` dans les SBOM propres,
+  PURL de Hermeto dans la façade ; **racine SPDX** : `<dossier> (sources)`.
+- **Effet mesuré** face aux paquets installés lus par syft : deb 410 failles sur 410 ; rpm 634 sur 634 avec `--distro`, 582 par la façade.
+- **Rejeu 44** égal au rejeu 43, aux aléas connus près.
+- **Restes** : rpm sans `--distro` et sid ne remontent rien ; Ubuntu non mesuré sous Grype.

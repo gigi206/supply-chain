@@ -1,0 +1,8 @@
+référence 634 ; Hermeto 710 ; façade 582 ; Hermeto hors référence 127 ; façade hors référence 0 ; façade absentes de Hermeto 0
+état des avis hors référence : {'fixed': 127}
+   ('CVE-2023-4911', 'glibc', 'lu 2.34', 'corrigé en 0:2.34-60.el9_2.7', 'installé 2.34-231.el9_7.10')
+   ('CVE-2020-11023', 'gcc', 'lu 11.5.0', 'corrigé en 0:11.5.0-5.el9_5', 'installé 11.5.0-11.el9')
+   ('CVE-2018-25032', 'zlib', 'lu 1.2.11', 'corrigé en 0:1.2.11-31.el9_0.1', 'installé 1.2.11-40.el9')
+   ('CVE-2024-2961', 'glibc', 'lu 2.34', 'corrigé en 0:2.34-100.el9_4.2', 'installé 2.34-231.el9_7.10')
+   ('CVE-2023-48795', 'libssh', 'lu 0.10.4', 'corrigé en 0:0.10.4-12.el9_3', 'installé 0.10.4-17.el9_7')
+   ('CVE-2023-38545', 'curl', 'lu 7.76.1', 'corrigé en 0:7.76.1-26.el9_3.2', 'installé 7.76.1-35.el9_7.3')

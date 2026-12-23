@@ -142,6 +142,13 @@ près. La seconde est un jugement du propriétaire.
   Tant que Hermeto reste en service, sa montée de version est un travail à part.
 - Go **1.27.5** est publié ; closure est compilé en 1.27.3.
 
+## Additif du 2026-12-23T14:49:45Z : les deux défauts sont corrigés
+
+Décision : « Corriger d'abord les deux défauts ». Cadrage, mesures et verdicts : [cadrage-noms-sbom.md](cadrage-noms-sbom.md).
+
+**Les chiffres 229 et 735 de la section 1 étaient un plancher, pas la correction.** Face aux vrais paquets installés, lus par syft, il manquait encore
+181 failles Debian sur 410 et 52 rpm sur 634, faute du paquet source. Les SBOM propres de closure égalent maintenant cette référence : 410 et 634.
+
 ## 7. Non mesuré
 
 - closure dans le cluster : pod d'essai, tâche Tekton, consommation par la 05 et la 06.
