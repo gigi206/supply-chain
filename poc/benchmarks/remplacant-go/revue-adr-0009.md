@@ -194,3 +194,6 @@ sûre n'a été cherchée. php et meson manquent sur l'hôte.
 
 **Proposition** : closure garde ces téléchargements, écart au principe « vrais binaires » nommé, comme pour generic, rpm, deb (D1) et uv. Ils restent **hors service** : un type passe par son propre
 chapitre avant d'entrer en service, comme le veut déjà A1 de Q7.
+
+**Réponse du propriétaire (relevée le 2026-12-23T19:36:18Z)** : **« Garder, hors service (Reco.) »**. closure garde le téléchargement de composer, NuGet, conan, meson, CMake, Gradle (`verification-metadata.xml`), poetry et
+Pipfile : écart au principe « vrais binaires » nommé et accepté. Ils restent hors service ; chacun passe par son chapitre avant d'y entrer.

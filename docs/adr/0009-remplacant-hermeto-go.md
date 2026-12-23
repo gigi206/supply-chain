@@ -808,3 +808,6 @@ sections 9 et 10). Les mentions « Q7 reste ouverte » plus haut sont closes. St
 
 *Choix de session confirmés (réponse relevée le 2026-12-23T19:22:53Z)* : **« Confirmer et grouper (Reco.) »** : nom `closure`, `debs.lock.yaml`, dépendances conditionnelles de rpm en arêtes optionnelles. À faire
 au prochain changement de l'outil, en un seul rejeu : liste SPDX 3.29.0, `PROVIDED_DEPENDENCY_OF` pour Maven `provided`, Go 1.27.5 (`verdicts-suite.md`, section 11). Statut inchangé : **Proposé**.
+
+*Types jamais décidés (réponse relevée le 2026-12-23T19:36:18Z)* : **« Garder, hors service (Reco.) »**. closure garde le téléchargement de composer, NuGet, conan, meson, CMake, Gradle, poetry et Pipfile, écart nommé au
+principe « vrais binaires ». Aucun n'entre en service sans son propre chapitre (`poc/benchmarks/remplacant-go/revue-adr-0009.md`, dernier additif). Statut inchangé : **Proposé**.
