@@ -115,3 +115,6 @@ scellé, comme après tout redémarrage : il n'a pas été descellé, le relevé
 | R-3 | La politique de signature d'images ne vise pas `builds` | un sélecteur qui le couvre |
 | R-4 | Ressources par défaut : 50m et 64Mi, 1 CPU et 512Mi ; aucun objet de l'essai présent ; image de closure absente de Zot (404), image en service présente (200) | autre chose |
 | R-5 | `--dry-run=server` : PVC et pod admis, code 0, sans avertissement. Il ne contrôle pas l'existence de l'image | un refus, un avertissement |
+
+Prédiction ajoutée après le relevé et avant l'admission à blanc. **R-6** : les cinq témoins fautifs sont refusés par le serveur, code non nul, et aucun objet n'existe après coup. Le témoin sans limites est N :
+Kubernetes pourrait compléter le pod avant Kyverno, mais `builds` n'a pas de `LimitRange`.

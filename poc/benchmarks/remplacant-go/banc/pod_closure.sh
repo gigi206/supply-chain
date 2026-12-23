@@ -205,11 +205,18 @@ etape_releve() {
 }
 
 etape_admission() {
-  local f c
+  local f c n
   for f in pvc pod; do
     c=0; k create --dry-run=server -f "$O/$f.json" -o json > "$O/$f.dry.json" 2> "$O/$f.dry.err" || c=$?
     echo "$f : --dry-run=server, code $c ; $(wc -l < "$O/$f.dry.err") ligne(s) d'avertissement"; sed 's/^/     /' "$O/$f.dry.err"
   done
+  echo "champs du pod changés ou ajoutés par le serveur, hors valeurs par défaut connues :"
+  diff <(jq -S '.spec' "$O/pod.json") <(jq -S '.spec | del(.dnsPolicy, .enableServiceLinks, .preemptionPolicy, .priority, .schedulerName, .serviceAccount, .terminationGracePeriodSeconds)' "$O/pod.dry.json") | grep '^[<>]' | sort | uniq -c || true
+  for n in hostpath privilegie zone sans-digest sans-limites; do
+    c=0; k create --dry-run=server -f "$O/politiques/temoin-$n.json" -o json > "$O/temoin.dry" 2>&1 || c=$?
+    echo "témoin $n : code $c ; $(grep -vE '^ *$' "$O/temoin.dry" | tr '\n' ' ' | cut -c1-420)"
+  done
+  echo "objets de l'essai après coup : $(k get pod,pvc -n builds -o name | grep -cE 'essai-prefetch-closure|temoin-' || true)"
 }
 
 etape_publier_sec() {
