@@ -144,4 +144,9 @@ Dans la même mesure, Ubuntu (`noble`, `-updates`, `-security`) est exact : 231 
 | TD-5 | Ubuntu : toujours 231 sur 231. |
 | TD-6 | Verrou `trixie` du rejeu : sortie octet pour octet égale à celle de `4d7f35bb`. Rejeu 45 égal au 44, aux aléas connus près. |
 
+**Ajout du 2026-12-23T16:34:09Z, après une première mesure (code `469f1005`)** : la fermeture des cinq dépôts passe, mais `closure env` la refuse. L'`InRelease` de
+`trixie-security` écrit ses composants `updates/main`, alors que ses fichiers sont sous `main/` ; apt retire ce préfixe, `env` ne le faisait pas. À la lecture, `env`
+donne aussi le trousseau de Debian aux dépôts Ubuntu. Règles : 6. le composant est la dernière partie du nom ; 7. trousseau selon `Origin` (`Ubuntu` : `ubuntu-archive-keyring`).
+**TD-7** : le vrai `apt`, hors réseau, lit aussi les trois dépôts Ubuntu et en tire chaque paquet (apt de l'hôte, sans droits).
+
 Les quatre choix de session de la « Relecture » sont gardés : annoncés au propriétaire, il n'en a contesté aucun.

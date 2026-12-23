@@ -136,6 +136,16 @@ def cas(nom):
                             f". {d}/env/closure.env; export APT_CONFIG; cd /tmp; apt-get -o APT::Sandbox::User=root update > /tmp/u 2>&1; echo \"update code $? ; erreurs $(grep -c '^[EW]:' /tmp/u)\"; grep '^[EW]:' /tmp/u | head -3; "
                             "apt-get -o APT::Sandbox::User=root download $NS > /tmp/v 2>&1; echo \"download code $? ; $(ls /tmp/*.deb 2>/dev/null | wc -l) paquets\"; grep '^E:' /tmp/v | head -3"], capture_output=True, text=True)
         o.append(f"   apt hors réseau : {' | '.join(r.stdout.split(chr(10))[:6])} ; attendus {len(pris)} {r.stderr[-200:]}")
+    if nom == "ubuntu":  # apt de l'hôte (Ubuntu), sans droits, état et cache sous le banc
+        subprocess.run([B, "env", str(d / "out"), str(d / "env")], check=True, capture_output=True)
+        for x in ("etat/lists/partial", "cache/archives/partial", "log", "deb"):
+            (d / "apt" / x).mkdir(parents=True)
+        (d / "apt/etat/status").touch()
+        opt = f"-o Dir::State={d}/apt/etat -o Dir::State::status={d}/apt/etat/status -o Dir::Cache={d}/apt/cache -o Dir::Log={d}/apt/log -o APT::Sandbox::User=root"
+        ns = " ".join(f"{p['Package']}={p['Version']}" for _, p in pris)
+        r = subprocess.run(["unshare", "-rn", "bash", "-c", f". {d}/env/closure.env; export APT_CONFIG; cd {d}/apt/deb; apt-get {opt} update > ../u 2>&1; echo \"update code $? ; erreurs $(grep -c '^[EW]:' ../u)\"; grep '^[EW]:' ../u | head -3; "
+                            f"apt-get {opt} download {ns} > ../v 2>&1; echo \"download code $? ; $(ls *.deb 2>/dev/null | wc -l) paquets\"; grep '^E:' ../v | head -3"], capture_output=True, text=True)
+        o.append(f"   apt hors réseau : {' | '.join(r.stdout.split(chr(10))[:6])} ; attendus {len(pris)} {r.stderr[-200:]}")
     return "\n".join(o)
 
 
