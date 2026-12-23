@@ -75,7 +75,7 @@ packages:
   size: '494288'
 ```
 
-`fetch` checks the `InRelease` against the pinned digest, the `Packages.gz` and `Packages.xz` indexes against the `InRelease`,
+`fetch` checks the `InRelease` against the pinned digest, the `Packages.gz` and `Packages.xz` indexes (those it lists, at least one: security, updates and backports have `.xz` alone) against the `InRelease`,
 and each package three ways (lockfile digest and size, and its index paragraph). `deps/deb/<id>/` is a partial mirror
 (`dists/…`, `by-hash/…`, `pool/…`), the form apt and mmdebstrap read with a `file:` source. Edges come from `Depends` and
 `Pre-Depends` (runtime) and satisfied `Recommends` (optional); licenses from machine-readable `copyright` files (DEP-5), mapped
@@ -98,7 +98,8 @@ Scanners look up Debian and Red Hat advisories by package name, distribution and
 named without its namespace, in every SBOM.
 
 - **deb**: `distro` is `<vendor>-<version>`, from the `Version` of the verified `InRelease` when its `Origin` is the vendor (`debian-13`,
-  `ubuntu-24.04`); `upstream` is the source package of the index, when it differs. Without a plain version (sid, `trixie-updates`, `trixie-backports`), `distro` stays the suite,
+  `ubuntu-24.04`); `upstream` is the source package of the index, when it differs. Backports state no version and take the one of the release they
+  extend, when the same lockfile has it (`trixie` for `trixie-backports`); sid is `debian-unstable`, testing goes by its codename. Otherwise `distro` stays the suite,
   the SBOM carries `supply-chain:distribution-unknown` and the log says so: a scanner then finds nothing, often silently.
 - **rpm**: `upstream` is the source rpm of the verified header, in the tool's own SBOMs only; the hermeto facade keeps Hermeto's purls. The
   distribution is not written: give it to the scanner (`grype sbom:… --distro rockylinux:9.7`).

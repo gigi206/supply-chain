@@ -75,20 +75,44 @@ func (p Package) Upstream() string {
 	return n + "@" + v
 }
 
-var reRelease = regexp.MustCompile(`^[0-9]+(\.[0-9]+)*$`)
+var (
+	reRelease  = regexp.MustCompile(`^([0-9]+(?:\.[0-9]+)*)(?:-updates)?$`)
+	reCodename = regexp.MustCompile(`^[a-z]+$`)
+)
 
 // Distribution returns the purl qualifier distro of a repository, "<vendor>-<version>", from the Version of its verified
-// (In)Release: for Debian the first number alone (the point release is left out, as in VERSION_ID of os-release). It is ""
-// when the file gives no version (sid), or when its Origin is not the vendor: nothing is guessed.
+// (In)Release: for Debian the first number alone (the point release is left out, as in VERSION_ID of os-release; "13-updates" is
+// 13). Debian's rolling suites have no Version: unstable is "debian-unstable", testing goes by its codename. It is "" when the
+// file says none of this, or when its Origin is not the vendor: nothing is guessed.
 func Distribution(vendor string, release Paragraph) string {
-	v := release.Get("Version")
-	if !strings.EqualFold(release.Get("Origin"), vendor) || !reRelease.MatchString(v) {
+	if !strings.EqualFold(release.Get("Origin"), vendor) {
 		return ""
 	}
-	if vendor == "debian" {
-		v, _, _ = strings.Cut(v, ".")
+	code := release.Get("Codename")
+	switch m := reRelease.FindStringSubmatch(release.Get("Version")); {
+	case m != nil && vendor == "debian":
+		n, _, _ := strings.Cut(m[1], ".")
+		return vendor + "-" + n
+	case m != nil:
+		return vendor + "-" + m[1]
+	case release.Has("Version") || vendor != "debian":
+		return ""
+	case release.Get("Suite") == "unstable":
+		return "debian-unstable"
+	case release.Get("Suite") == "testing" && reCodename.MatchString(code):
+		return "debian-" + code
 	}
-	return vendor + "-" + v
+	return ""
+}
+
+// BackportsOf returns the codename of the release that a backports repository of the vendor extends ("trixie" for
+// trixie-backports), or "": its (In)Release gives no Version, the number is the one of that release.
+func BackportsOf(vendor string, release Paragraph) string {
+	base, ok := strings.CutSuffix(release.Get("Codename"), "-backports")
+	if !ok || !strings.EqualFold(release.Get("Origin"), vendor+" Backports") || release.Has("Version") {
+		return ""
+	}
+	return base
 }
 
 // Edge is a dependency between two packages of a set, by index.

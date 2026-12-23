@@ -12,6 +12,7 @@ import (
 	"closure/internal/debian"
 	"closure/internal/digest"
 	"closure/internal/lockfiles"
+	"closure/internal/xz"
 )
 
 // debRepo is a Debian repository once its InRelease and Packages indexes are verified.
@@ -19,6 +20,8 @@ type debRepo struct {
 	lockfiles.DebRepository
 	index  map[string]debian.Package // by pool filename
 	distro string                    // purl qualifier distro, from the verified InRelease ("": unknown)
+	code   string                    // Codename of the InRelease
+	base   string                    // backports: codename of the release they extend
 	err    error                     // set when the repository metadata is refused: every package of it is refused
 }
 
@@ -27,8 +30,9 @@ type debRepo struct {
 func debRel(repo, rel string) string { return "deb/" + repo + "/" + rel }
 
 // prepareDeb downloads and verifies, for each repository: the InRelease against the SHA-256 pinned in the lockfile, then
-// Packages.gz and Packages.xz of every component and architecture against the SHA-256 and size the InRelease gives.
-// The Packages.gz index is read to check each package later.
+// Packages.gz and Packages.xz (those it lists, at least one) of every component and architecture against the SHA-256 and size the InRelease gives.
+// Packages.gz, or Packages.xz without it, is read to check each package later. Backports take the distribution of the release
+// they extend, when the same lockfile has it.
 func (f *Closure) prepareDeb(repos []lockfiles.DebRepository) {
 	if f.debRepos == nil {
 		f.debRepos = map[string]*debRepo{}
@@ -37,6 +41,14 @@ func (f *Closure) prepareDeb(repos []lockfiles.DebRepository) {
 		x := &debRepo{DebRepository: r, index: map[string]debian.Package{}}
 		x.err = f.debMetadata(x)
 		f.debRepos[r.ID] = x
+	}
+	for _, r := range repos {
+		x := f.debRepos[r.ID]
+		for _, o := range repos {
+			if y := f.debRepos[o.ID]; x.base != "" && x.distro == "" && y.err == nil && y.code == x.base {
+				x.distro = y.distro
+			}
+		}
 		if x.err == nil && x.distro == "" {
 			f.DistroUnknown = append(f.DistroUnknown, r.ID+": "+r.Suite)
 		}
@@ -68,7 +80,7 @@ func (f *Closure) debMetadata(x *debRepo) error {
 	if rel.Get("Suite") != x.Suite && rel.Get("Codename") != x.Suite {
 		return common.Refuse("deb: InRelease of %s is for %s, not %s", x.ID, rel.Get("Codename"), x.Suite)
 	}
-	x.distro = debian.Distribution(x.Vendor, rel)
+	x.distro, x.code, x.base = debian.Distribution(x.Vendor, rel), rel.Get("Codename"), debian.BackportsOf(x.Vendor, rel)
 	sums, err := debian.ReleaseSHA256(rel)
 	if err != nil {
 		return common.Refuse("deb: %v", err)
@@ -77,10 +89,11 @@ func (f *Closure) debMetadata(x *debRepo) error {
 	for _, comp := range x.Components {
 		for _, arch := range x.Architectures {
 			dir := comp + "/binary-" + arch + "/"
+			read := false
 			for _, name := range []string{"Packages.gz", "Packages.xz"} {
 				want, ok := sums[dir+name]
-				if !ok {
-					return common.Refuse("deb: %s%s absent from the InRelease of %s", dir, name, x.ID)
+				if !ok { // security, updates and backports publish Packages.xz alone
+					continue
 				}
 				iu := x.URL + "/" + dists + dir + name
 				ib, err := f.Net.Get(iu, "")
@@ -99,16 +112,13 @@ func (f *Closure) debMetadata(x *debRepo) error {
 						return err
 					}
 				}
-				if name != "Packages.gz" {
+				if read {
 					continue
 				}
-				zr, err := gzip.NewReader(bytes.NewReader(ib))
+				read = true
+				raw, err := decompressIndex(name, ib)
 				if err != nil {
-					return common.Refuse("deb: %sPackages.gz unreadable", dir)
-				}
-				raw, err := io.ReadAll(zr)
-				if err != nil {
-					return common.Refuse("deb: %sPackages.gz unreadable", dir)
+					return common.Refuse("deb: %s%s unreadable", dir, name)
 				}
 				if p, ok := sums[dir+"Packages"]; ok && (digest.SHA256(raw) != p.SHA256 || int64(len(raw)) != p.Size) {
 					return common.Refuse("deb: %sPackages differs from its InRelease", dir)
@@ -124,9 +134,26 @@ func (f *Closure) debMetadata(x *debRepo) error {
 					x.index[p.Filename] = p
 				}
 			}
+			if !read {
+				return common.Refuse("deb: %sPackages.gz and Packages.xz absent from the InRelease of %s", dir, x.ID)
+			}
 		}
 	}
 	return nil
+}
+
+func decompressIndex(name string, b []byte) ([]byte, error) {
+	var r io.Reader
+	var err error
+	if strings.HasSuffix(name, ".xz") {
+		r, err = xz.NewReader(bytes.NewReader(b))
+	} else {
+		r, err = gzip.NewReader(bytes.NewReader(b))
+	}
+	if err != nil {
+		return nil, err
+	}
+	return io.ReadAll(r)
 }
 
 // deb downloads one package and checks it three ways: the lockfile's sha256 and size, and the Packages index entry
