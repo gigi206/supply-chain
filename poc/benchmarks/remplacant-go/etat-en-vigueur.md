@@ -726,3 +726,6 @@ sur l'hôte. Ni publiée, ni signée, ni essayée dans un pod. L'essai « à ref
 
 - **Additif du 2026-12-23 : image de closure publiée dans Zot** (« Publier l'image (Reco.) », 2026-12-23T22:34:49Z), `plateforme/outils-prefetch-closure@sha256:92150d07…`, relue blob par blob, sans tag ni signature. Hermeto reste en
   service. Restent : choisir `closure fetch` ou la façade, puis lancer le pod, sur accord.
+
+- **Additif du 2026-12-23 : pod d'essai réussi dans le cluster** (« Lancer en natif (Reco.) », 2026-12-23T22:44:06Z), sur la vraie forge et avec l'image de Zot : mêmes octets que sur l'hôte. E-4 démentie : 8 paquets DNS refusés
+  pendant les dix premières secondes, le temps que Cilium identifie le pod. Pod et volume supprimés, VM éteintes. Hermeto reste en service. Voir [cadrage-pod-closure.md](cadrage-pod-closure.md).

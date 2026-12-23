@@ -206,3 +206,23 @@ Accord du propriétaire : « Lancer en natif (Reco.) ». Le choix 1 est donc tra
 | E-4 | Flux : DNS, forge 192.168.161.13:3000, adresses publiques en 443 ; aucun refusé | un flux refusé, une autre destination |
 | E-5 | Après coup : ni pod, ni PVC, ni volume | un reste |
 | E-6 | L'audit de Zot, lu par Loki, porte la publication | aucune ligne |
+
+### Verdicts du pod réel (2026-12-23T22:46:09Z)
+
+Journal : [resultats/pod-closure-reel.txt](resultats/pod-closure-reel.txt). VM allumées de 22:40:13Z à 22:40:40Z, cluster sain à 22:43:17Z ; pod créé à 22:43:28Z, étape de 22:43:53Z à 22:44:06Z.
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| E-1 | `Succeeded`, code 0, sur `sc-build` ; image tirée de Zot en 15 s | **tenue** |
+| E-2 | 7 fichiers, arbre `477d248847277f66`, `deps` `82e0a8e6dd216d62`, trois fichiers de tête et deux résultats : tous égaux à la prédiction | **tenue** |
+| E-3 | 49 Mo au plus haut pour 512 Mio ; aucun arrêt | **tenue** |
+| E-4 | DNS, forge en 3000, deux adresses publiques en 443 ; mais **8 paquets DNS refusés** | **démentie** |
+| E-5 | ni pod, ni PVC, ni volume | **tenue** |
+| E-6 | la publication est dans l'audit de Zot, lue par Loki : compte `poc-ecriture`, jusqu'au manifeste, code 201 | **tenue** |
+
+- **E-4, cause** : les huit refus portent l'identité `reserved:init`, celle que Cilium donne à un pod dont il ne connaît pas encore les étiquettes. Ils datent de 22:43:53 et 22:43:58, juste après le départ du
+  conteneur ; à partir de 22:44:03 le pod a son identité et tout passe. Le refus est fermé par défaut, sans effet sur le résultat, mais il a coûté environ 10 s sur les 13 de l'étape. Il ne tient ni à closure
+  ni à la règle `prefetch-sortie`. Mesuré une fois, sur un nœud allumé trois minutes plus tôt ; le même délai avec Hermeto n'a pas été cherché.
+- **Audit de Zot** : les 15 lignes sont des écritures. Aucune lecture n'y figure, ni le tirage par le nœud, ni mes relectures sans compte.
+- **Horodatage** : au moins trois jobs de plus, dont deux relevés en échec, pendant cet allumage. OpenBao est resté scellé.
+- **Ce que le pod ne montre pas** : une exécution par Tekton (tâche et bundle signés, porte, provenance de Chains), la publication de la fermeture (`publier-fermeture`), deb, et tout autre type que gomod et npm.
