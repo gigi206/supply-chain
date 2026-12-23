@@ -4,6 +4,8 @@
 #   politiques   Kyverno hors cluster : politiques du dépôt (08, 08c) sur le pod rendu et sur trois témoins à refuser
 #   hote         le pod rendu, joué par podman : mêmes commandes, env, montages, limites (512 Mio, 1 CPU, sans swap) ; forge imitée en
 #                https (miroir du 26/11/2026, AC jetable) ; deux passages, l'hôte, et les témoins de refus
+#   aval         l'assemblage de preparer-deb (06), script inchangé, sans réseau, sur la fermeture du dernier passage et sur celle
+#                que Hermeto a publiée au rejeu du 01/12/2026 ; deps/ comparé à celui de Hermeto et à celui de fermer.py
 #   --- CLUSTER ALLUMÉ, jamais joué à ce jour ---
 #   releve       lecture seule : état en service face au dépôt
 #   admission    kubectl create --dry-run=server des deux objets : rien n'est écrit
@@ -128,15 +130,42 @@ etape_hote() {
   diff -r "$E/un/sortie/fermeture" "$E/deux/sortie/fermeture" > /dev/null && ok "PC-3 deux passages égaux, à l'octet" || ko "PC-3 deux passages différents"
   diff -r "$E/un/sortie/fermeture" "$E/hote" > /dev/null && ok "PC-3 passage et hôte égaux, à l'octet" || { ko "PC-3 passage et hôte différents"; diff -rq "$E/un/sortie/fermeture" "$E/hote" || true; }
   echo "racine : $(jq -c '[.metadata.component.name]' "$E/hote/bom.json") ; SPDX $(jq -r '.name' "$E/hote/bom.spdx.json") ; date $(jq -r '.creationInfo.created' "$E/hote/bom.spdx.json")"
-  # référence : fermeture de fermer.py au même commit (tache.sh passage_forgejo, 26/11/2026)
-  diff -r "$E/un/sortie/fermeture/deps" "$HOME/.cache/supply-chain-argo-l3/tache/passage-forgejo-2/v/sortie/fermeture/deps" > "$E/face-fermer.txt" \
-    && ok "PC-4 deps/ égal à celui de fermer.py" || { ko "PC-4 deps/ différent de celui de fermer.py"; sed "s#$HOME#~#g; s/^/     /" "$E/face-fermer.txt" | head -20; }
   echo "== témoins de refus (code différent de 0 attendu)"
   for n in commit-forme commit-absent hors-forge nom type rempli autorite; do
     echo "$n : $(tail -1 "$E/$n.txt") ; $(grep -vE '^(bilan|code|[0-9a-f]{64} )' "$E/$n.txt" | tail -1 | cut -c1-200) ; résultats $(ls "$E/$n/resultats" | wc -l) ; fermeture $(find "$E/$n/sortie/fermeture" -type f 2>/dev/null | wc -l) fichiers"
   done
   kill "$FORGE"; trap - EXIT
   echo "dossier : ${E/#$HOME/\~}"
+}
+
+etape_aval() {
+  local e n d f=$HOME/.cache/supply-chain-poc/08/travail/construction/relu-fermeture
+  e=$(ls -d "$O"/hote-* | tail -1); d=$e/aval; mkdir "$d"
+  echo "== deps/ de closure face à fermer.py, même demande (passage s4b)"
+  diff -rq "$HOME/.cache/supply-chain-argo-l3/tache/passage-s4b-1/v/sortie/fermeture/deps" "$e/un/sortie/fermeture/deps" | sed "s#$HOME#~#g; s/^/     /" || true
+  echo "== deps/ de closure face à la fermeture publiée par Hermeto"
+  diff -rq "$f/deps" "$e/un/sortie/fermeture/deps" | sed "s#$HOME#~#g; s/^/     /" || true
+  /usr/bin/python3 -I - "$B/06-deb-sbuild/deb/preparer-deb.yaml" "$d/assemblage" <<'FIN'
+import sys, yaml
+t = open(sys.argv[1], encoding="utf-8").read()
+for x in ("@PREFETCH@", "@OUTILS@"): t = t.replace(x, "sans-objet")
+s, = [p["script"] for p in yaml.safe_load(t)["spec"]["steps"] if p["name"] == "assemblage"]
+s = s.replace("$(workspaces.sortie.path)", "/workspace/sortie")
+assert not any(x in s for x in ("$(params.", "$(results.", "$(workspaces."))
+open(sys.argv[2], "w", encoding="utf-8").write(s)
+FIN
+  chmod 555 "$d/assemblage"
+  for n in closure hermeto; do
+    mkdir -p "$d/$n/entrees/src" "$d/$n-tmp"
+    git --git-dir="$MIROIR" archive "$COMMIT" | tar -x -C "$d/$n/entrees/src"
+    [ "$n" = hermeto ] && cp -r "$f" "$d/$n/entrees/sources" || cp -r "$e/un/sortie/fermeture" "$d/$n/entrees/sources"
+    mkdir "$d/$n/entrees/packaging"; cp -r "$W/poc/packaging/debian" "$W/poc/packaging/verrou-deb.txt" "$d/$n/entrees/packaging/"
+    podman run --rm --network=none --cpus=1 --memory=512m --memory-swap=512m --cap-drop=ALL --security-opt=no-new-privileges --userns=keep-id:uid=65532,gid=65532 \
+      --user=65532 -v "$d/$n:/workspace/sortie" -v "$d/$n-tmp:/tmp" -v "$d/assemblage:/assemblage:ro" --entrypoint /assemblage "$LOCALE" > "$d/$n.txt" 2>&1 \
+      && echo "code 0" >> "$d/$n.txt" || echo "code $?" >> "$d/$n.txt"
+    echo "== assemblage, fermeture de $n"; sed 's/^/     /' "$d/$n.txt"
+  done
+  diff -r "$d/closure/entrees" "$d/hermeto/entrees" > /dev/null && ok "PC-7 entrées de construction égales, à l'octet : $(find "$d/closure/entrees" -type f | wc -l) fichiers" || ko "PC-7 entrées différentes"
 }
 
 agent() { k -n kube-system get pods -l k8s-app=cilium --field-selector "spec.nodeName=$1" -o jsonpath='{.items[0].metadata.name}'; }

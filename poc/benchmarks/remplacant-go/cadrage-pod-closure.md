@@ -44,3 +44,15 @@ Le rendu et les politiques ont été joués **avant** ce texte (22:11:58Z à 22:
 | PC-5 | Sept refus, code non nul, sans résultat écrit : commit mal formé, commit absent, dépôt hors de la forge, nom de dépôt non admis, type `pip`, workspace déjà rempli, autorité inconnue | un code 0, un résultat écrit |
 
 **Ce que ce contrôle ne montre pas** : l'admission réelle, la politique réseau, le tirage de l'image par le nœud, l'autorité et la vraie forge, le PVC. La forge est imitée par un serveur https local, sans négociation git.
+
+## Additif avant la mesure de l'aval
+
+Le passage sur l'hôte a eu lieu (22:12:29Z à 22:13:15Z ; verdicts plus bas, une fois l'aval joué). Il a démenti PC-4 : la référence prise (`passage-forgejo-2`) ne demandait que `gomod`. La comparaison
+avec `passage-s4b-1`, qui demande aussi `npm`, a été faite à la main **avant** ce texte : un seul écart, `v5.2.3.info`. L'étape `aval` la rejoue et ajoute deux mesures neuves.
+
+| N° | Prédiction (étape `aval`) | Ce qui la démentirait |
+|---|---|---|
+| PC-6 | Face à la fermeture **publiée par Hermeto** au rejeu du 01/12 : `.zip`, `.mod`, `.info` et `.tgz` égaux à l'octet ; closure n'a pas `list`, `.lock` ni `.ziphash` | un contenu différent, un autre fichier en plus ou en moins |
+| PC-7 | L'assemblage de `preparer-deb` (script inchangé, sans réseau) réussit sur les deux fermetures, et les entrées de construction produites sont identiques à l'octet | un échec, un octet d'écart |
+
+**Limite** : l'assemblage tourne ici dans l'image de closure (Go 1.27.5), pas dans celle du service, absente de l'hôte.
