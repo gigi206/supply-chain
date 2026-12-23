@@ -1,0 +1,35 @@
+== debian : closure code 0 ; 38 files, 81075438 bytes, 21 components, 1 edges, 0 refused
+   nommé dans le SBOM : []
+   distro par dépôt : {'base': ['debian-13'], 'maj': ['debian-13'], 'proposees': ['debian-13'], 'retro': ['debian-13'], 'securite': ['debian-13']}
+   référence : syft code 0, distro ['debian-13'], Grype code 0, 269 avis, 230 failles ; avis par dépôt : {'base': 112, 'securite': 42, 'maj': 0, 'proposees': 1, 'retro': 114}
+   bom.json      : code 0, 269 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 112, 'securite': 42, 'maj': 0, 'proposees': 1, 'retro': 114}
+   bom.spdx.json : code 0, 269 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 112, 'securite': 42, 'maj': 0, 'proposees': 1, 'retro': 114}
+   apt hors réseau : update code 0 ; erreurs 0 | download code 0 ; 21 paquets |  ; attendus 21 
+== seul : closure code 0 ; 5 files, 1356206 bytes, 2 components, 1 edges, 0 refused
+   journal : deb: distribution unknown for repository retro: trixie-backports (no Version of the vendor in its InRelease): scanners need it to find advisories
+   nommé dans le SBOM : ['retro: trixie-backports']
+   distro par dépôt : {'retro': ['trixie-backports']}
+   référence : syft code 0, distro ['debian-13'], Grype code 0, 78 avis, 39 failles ; avis par dépôt : {'retro': 78}
+   bom.json      : code 0, 0 avis ; manquent 78, en plus 0 ; par dépôt : {'retro': 0}
+   bom.spdx.json : code 0, 0 avis ; manquent 78, en plus 0 ; par dépôt : {'retro': 0}
+== sid : closure code 0 ; 8 files, 53554200 bytes, 3 components, 0 edges, 0 refused
+   nommé dans le SBOM : []
+   distro par dépôt : {'base': ['debian-unstable']}
+   référence sans --distro : 49 avis
+   référence : syft code 0, distro ['debian'], Grype code 0, 31 avis, 31 failles ; avis par dépôt : {'base': 31}
+   bom.json      : code 0, 31 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 31}
+   bom.spdx.json : code 0, 31 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 31}
+== testing : closure code 0 ; 8 files, 51176441 bytes, 3 components, 0 edges, 0 refused
+   nommé dans le SBOM : []
+   distro par dépôt : {'base': ['debian-forky']}
+   référence sans --distro : 36 avis
+   référence : syft code 0, distro ['debian'], Grype code 0, 8 avis, 8 failles ; avis par dépôt : {'base': 8}
+   bom.json      : code 0, 8 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 8}
+   bom.spdx.json : code 0, 8 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 8}
+== ubuntu : closure code 0 ; 27 files, 44118264 bytes, 12 components, 0 edges, 0 refused
+   nommé dans le SBOM : []
+   distro par dépôt : {'base': ['ubuntu-24.04'], 'maj': ['ubuntu-24.04'], 'securite': ['ubuntu-24.04']}
+   référence : syft code 0, distro ['ubuntu-24.04'], Grype code 0, 231 avis, 231 failles ; avis par dépôt : {'base': 75, 'maj': 62, 'securite': 94}
+   bom.json      : code 0, 231 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 75, 'maj': 62, 'securite': 94}
+   bom.spdx.json : code 0, 231 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 75, 'maj': 62, 'securite': 94}
+   apt hors réseau : update code 100 ; erreurs 4 | E: Impossible de récupérer file:~/.cache/supply-chain-argo-l3/remplacant-go/poches-apres/ubuntu/out/deps/deb/base/dists/noble/main/dep11/icons-48x48.tar  Fichier non trouvé - ~/.cache/supply-chain-argo-l3/remplacant-go/poches-apres/ubuntu/out/deps/deb/base/dists/noble/main/dep11/icons-48x48.tar (2: Aucun fichier ou dossier de ce nom) | E: Impossible de récupérer file:~/.cache/supply-chain-argo-l3/remplacant-go/poches-apres/ubuntu/out/deps/deb/maj/dists/noble-updates/main/dep11/icons-48x48.tar  Fichier non trouvé - ~/.cache/supply-chain-argo-l3/remplacant-go/poches-apres/ubuntu/out/deps/deb/maj/dists/noble-updates/main/dep11/icons-48x48.tar (2: Aucun fichier ou dossier de ce nom) | E: Impossible de récupérer file:~/.cache/supply-chain-argo-l3/remplacant-go/poches-apres/ubuntu/out/deps/deb/securite/dists/noble-security/main/dep11/icons-48x48.tar  Fichier non trouvé - ~/.cache/supply-chain-argo-l3/remplacant-go/poches-apres/ubuntu/out/deps/deb/securite/dists/noble-security/main/dep11/icons-48x48.tar (2: Aucun fichier ou dossier de ce nom) | download code 100 ; 0 paquets | E: Impossible de trouver le paquet base-files ; attendus 12 

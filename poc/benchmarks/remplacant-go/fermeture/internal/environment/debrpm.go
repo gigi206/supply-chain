@@ -14,6 +14,9 @@ import (
 // DebianKeyring is the keyring apt uses to check the InRelease of a Debian repository (debian-archive-keyring).
 const DebianKeyring = "/usr/share/keyrings/debian-archive-keyring.gpg"
 
+// UbuntuKeyring is the same for a repository whose Origin is Ubuntu (ubuntu-keyring).
+const UbuntuKeyring = "/usr/share/keyrings/ubuntu-archive-keyring.gpg"
+
 // aptSources writes, for the partial mirrors under deps/deb/<id>/, an apt configuration that reads only them: one
 // "deb" line per repository, suite and components read from its (already verified) InRelease. apt checks the InRelease
 // signature and every file against the indexes again at build time. The same line is given in CLOSURE_APT_SOURCES for
@@ -45,6 +48,7 @@ func aptSources(output, work string, e *Environment) error {
 			}
 			var comps []string
 			for _, c := range strings.Fields(ps[0].Get("Components")) {
+				c = c[strings.LastIndex(c, "/")+1:] // the security archive names "updates/main" what it keeps under main/, as apt reads it
 				if _, err := os.Stat(filepath.Join(base, r.Name(), "dists", s.Name(), c)); err == nil {
 					comps = append(comps, c)
 				}
@@ -52,7 +56,11 @@ func aptSources(output, work string, e *Environment) error {
 			if len(comps) == 0 {
 				return common.Refuse("deb: %s/%s without any component", r.Name(), s.Name())
 			}
-			lines = append(lines, "deb [signed-by="+DebianKeyring+" check-valid-until=no] file:"+filepath.Join(base, r.Name())+" "+
+			keyring := DebianKeyring
+			if ps[0].Get("Origin") == "Ubuntu" {
+				keyring = UbuntuKeyring
+			}
+			lines = append(lines, "deb [signed-by="+keyring+" check-valid-until=no] file:"+filepath.Join(base, r.Name())+" "+
 				s.Name()+" "+strings.Join(comps, " "))
 		}
 	}

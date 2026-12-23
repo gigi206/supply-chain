@@ -34,7 +34,7 @@ CAS = {
                           ("retro", DEB, "trixie-backports", "curl libcurl4t64 golang-1.26-src qemu-utils")]),
     "seul": ("debian", [("retro", DEB, "trixie-backports", "curl libcurl4t64")]),
     "sid": ("debian", [("base", DEB, "sid", "base-files tar libxml2")]),
-    "testing": ("debian", [("base", DEB, "forky", "base-files tar libxml2")]),
+    "testing": ("debian", [("base", DEB, "forky", "base-files tar perl-base")]),
     "ubuntu": ("ubuntu", [("base", UBU, "noble", "base-files binutils perl-base tar"),
                           ("maj", UBU, "noble-updates", "libexpat1 libxml2 busybox-static"),
                           ("securite", UBU, "noble-security", "openssl libtiff6 nginx curl golang-1.22-src")]),

@@ -167,4 +167,6 @@ bash "$BANC/c2_annotations.sh" "$D" > "$D/c2-annotations.txt"
 grep -E '^\./konflux/|file-racine/yarn1-ok/facade/' "$D/c2-annotations.txt"
 # avis de Grype sur les SBOM deb, rpm et lodash, face aux paquets installés lus par syft (cadrage-noms-sbom.md)
 bash "$BANC/grype_reference.sh" "$B" "$D/grype-reference" 2>&1 | sed "s#$HOME#~#g" | tee "$D/grype-reference.txt"
+# dépôts deb à index .xz seul, backports, sid, testing, Ubuntu : fermeture, avis et vrai apt hors réseau
+python3 -I -B "$BANC/grype_poches.py" "$B" "$D/grype-poches" 2>&1 | sed "s#$HOME#~#g" | tee "$D/grype-poches.txt"
 echo "fin $(date -u +%FT%TZ)"
