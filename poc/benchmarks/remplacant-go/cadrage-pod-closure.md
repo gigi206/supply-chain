@@ -74,7 +74,7 @@ Journal : [resultats/pod-closure-a-sec.txt](resultats/pod-closure-a-sec.txt). Le
 - **PC-4, cause** : une erreur de cadrage, pas un défaut de closure. Le passage pris pour référence ne demandait que `gomod`. Avec la bonne référence (`gomod` et `npm`), il reste `v5.2.3.info`, que
   la « voie médiane » du propriétaire fait entrer, et que Hermeto publie aussi, à l'octet près.
 - **Observé, non prédit** : avec la fermeture de closure, go écrit « downloading github.com/go-chi/chi/v5 » pendant l'assemblage, sans réseau et avec `GOPROXY=off`. Il réussit et `go mod verify` passe.
-  Hermeto n'a pas cette ligne. La cause n'a pas été cherchée.
+  Hermeto n'a pas cette ligne. La cause est donnée au complément ci-dessous.
 - **Prédiction pour le pod réel** : 7 fichiers, arbre `477d248847277f66`, `deps` `82e0a8e6dd216d62`, `bom.json` `c5067113…`, `bom.spdx.json` `1270c99a…`, `closure.json` `7fcd4ed9…`. Flux réseau attendus :
   DNS, forge en 3000, adresses publiques en 443, aucun refusé.
 
@@ -82,5 +82,23 @@ Journal : [resultats/pod-closure-a-sec.txt](resultats/pod-closure-a-sec.txt). Le
 
 1. Allumer le cluster, puis `releve` (lecture seule) : l'état en service n'a pas été relu depuis le rejeu du 01/12 et les briques 15 et 16.
 2. `publier` : l'image dans Zot, définitif. Le pod ne peut pas démarrer sans elle.
-3. `admission` (à blanc, rien n'est écrit), puis `essai`, puis `nettoyer`. Ces étapes n'ont jamais été jouées : seule leur syntaxe est contrôlée.
+3. `admission` (à blanc, rien n'est écrit), puis `essai`, puis `nettoyer`. Ces étapes n'ont jamais été jouées : seule leur syntaxe est contrôlée. De `publier`, seule la moitié sans écriture l'a été.
 4. Bien plus tard : liste revue de la porte, signatures, second pod (`publier-fermeture`). Avant toute signature : openssl 3.5.10.
+
+## Complément et corrections après relecture (2026-12-23T22:18:18Z)
+
+Mesures de 22:17:53Z à 22:17:59Z, faites sans prédiction : ce sont des constats. Elles sont à la fin du journal.
+
+- **Origine du témoin de PC-6 et PC-7, corrigée** : cette fermeture n'est pas celle de la tâche en service. Hermeto l'a faite sur l'hôte (brique 03, `canon/deps`), et `construction.sh`:150 l'a publiée puis
+  relue de Zot le 01/12. Elle porte les mêmes sources et la même demande.
+- **« go: downloading » expliqué** : avec le seul `.ziphash` de Hermeto ajouté à la fermeture de closure, la ligne disparaît. closure laisse ce fichier dehors par choix (voie médiane). Les entrées produites sont
+  les mêmes.
+- **Kyverno** : deux témoins ajoutés, image sans digest et limites absentes, tous deux refusés. Les règles de `durcissement.yaml` sont donc bien évaluées, et chacun des cinq témoins échoue sur la règle visée.
+  Dans le dépôt, ces règles de durcissement sont en `Audit` : elles signalent, elles ne bloquent pas.
+- **Lecteurs de la fermeture**, relevé élargi à toutes les briques : les tâches (`preparer-deb`, `preparer-rpm`, `construire-image`) ne lisent que `deps/gomod` et `deps/npm`. Seul l'assemblage de `preparer-deb`
+  a été joué ici. La forme native n'écrit pas `.build-config.json`, que Hermeto met à la racine : `s4b.sh`:304 l'attend dans son compte de fichiers, et `traefik.sh`:69 appelle `generate-env`, pour yarn.
+  Ces deux bancs seraient à adapter, ou la façade à préférer : cela pèse dans le choix 1.
+- **Lu dans la branche principale** : la politique de signature d'images est bornée à l'espace `livraison`, donc pas à `builds` ; `poc-ecriture` peut créer dans tout dépôt de Zot, en lecture anonyme.
+  À confirmer au relevé.
+- **Deux défauts du banc corrigés** avant tout usage réel : `publier` aurait échoué (`commun.sh` exige une variable du script appelant) ; `essai` aurait supprimé au bout de 200 s un pod encore en cours.
+  `publier_sec`, qui n'écrit rien, trouve le digest attendu dans l'archive, le mot de passe et l'autorité.

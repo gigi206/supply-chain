@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Pod d'essai de prefetch-gomod par closure (cadrage-pod-closure.md), avant toute signature.
 #   rendu        pod.json, pvc.json et script, dans ~/.cache/supply-chain-argo-l3/remplacant-go/pod (rien d'autre)
-#   politiques   Kyverno hors cluster : politiques du dépôt (08, 08c) sur le pod rendu et sur trois témoins à refuser
+#   politiques   Kyverno hors cluster : politiques du dépôt (08, 08c) sur le pod rendu et sur cinq témoins à refuser
 #   hote         le pod rendu, joué par podman : mêmes commandes, env, montages, limites (512 Mio, 1 CPU, sans swap) ; forge imitée en
 #                https (miroir du 26/11/2026, AC jetable) ; deux passages, l'hôte, et les témoins de refus
 #   aval         l'assemblage de preparer-deb (06), script inchangé, sans réseau, sur la fermeture du dernier passage et sur celle
-#                que Hermeto a publiée au rejeu du 01/12/2026 ; deps/ comparé à celui de Hermeto et à celui de fermer.py
+#                de Hermeto (faite sur l'hôte, brique 03 ; publiée puis relue de Zot par construction.sh, 01/12/2026) ; deps/ comparé à celui de Hermeto et à celui de fermer.py
+#   publier_sec  moitié de publier qui n'écrit rien : archive extraite, digest résolu, présence du compte et de l'autorité
 #   --- CLUSTER ALLUMÉ, jamais joué à ce jour ---
 #   releve       lecture seule : état en service face au dépôt
 #   admission    kubectl create --dry-run=server des deux objets : rien n'est écrit
@@ -17,6 +18,7 @@ set -euo pipefail
 export LC_ALL=C
 W=$(pwd); RG=$W/poc/benchmarks/remplacant-go; BANC=$RG/banc; H=$W/poc/bricks/08-trust-plane; B=$W/poc/bricks
 R=$HOME/.cache/supply-chain-argo-l3/remplacant-go; O=$R/pod; T=$R/image-prefetch; P=$HOME/.cache/supply-chain-poc/08/pki
+SECRET=$HOME/.cache/supply-chain-poc/08/secrets/zot-poc-ecriture.password
 MIROIR=$HOME/.cache/supply-chain-argo-l3/tache/forgejo/sample-app.git
 GO5=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64
 DIGEST=sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40   # cadrage-image-prefetch.md, IV-3
@@ -43,7 +45,9 @@ etape_politiques() {
   jq '.metadata.name = "temoin-hostpath" | .spec.volumes += [{"name": "h", "hostPath": {"path": "/"}}]' "$O/pod.json" > "$d/temoin-hostpath.json"
   jq '.metadata.name = "temoin-privilegie" | .spec.containers[0].securityContext.privileged = true' "$O/pod.json" > "$d/temoin-privilegie.json"
   jq '.metadata.name = "temoin-zone" | del(.spec.nodeSelector)' "$O/pod.json" > "$d/temoin-zone.json"
-  for n in pod temoin-hostpath temoin-privilegie temoin-zone; do
+  jq '.metadata.name = "temoin-sans-digest" | .spec.containers[0].image |= sub("@.*"; ":banc")' "$O/pod.json" > "$d/temoin-sans-digest.json"
+  jq '.metadata.name = "temoin-sans-limites" | del(.spec.containers[0].resources)' "$O/pod.json" > "$d/temoin-sans-limites.json"
+  for n in pod temoin-hostpath temoin-privilegie temoin-zone temoin-sans-digest temoin-sans-limites; do
     c=0; mise exec -- kyverno apply "$H/politique/admission.yaml" "$B/08c-durcissement/politiques/kyverno/durcissement.yaml" --resource "$d/$n.json" \
       --resource "$d/ns.yaml" -n builds --detailed-results > "$d/$n.txt" 2>&1 || c=$?
     echo "$n : code $c ; $(grep -E '^pass:' "$d/$n.txt" || tail -1 "$d/$n.txt")"
@@ -143,7 +147,7 @@ etape_aval() {
   e=$(ls -d "$O"/hote-* | tail -1); d=$e/aval; mkdir "$d"
   echo "== deps/ de closure face à fermer.py, même demande (passage s4b)"
   diff -rq "$HOME/.cache/supply-chain-argo-l3/tache/passage-s4b-1/v/sortie/fermeture/deps" "$e/un/sortie/fermeture/deps" | sed "s#$HOME#~#g; s/^/     /" || true
-  echo "== deps/ de closure face à la fermeture publiée par Hermeto"
+  echo "== deps/ de closure face à celle de Hermeto (brique 03, relue de Zot le 01/12)"
   diff -rq "$f/deps" "$e/un/sortie/fermeture/deps" | sed "s#$HOME#~#g; s/^/     /" || true
   /usr/bin/python3 -I - "$B/06-deb-sbuild/deb/preparer-deb.yaml" "$d/assemblage" <<'FIN'
 import sys, yaml
@@ -155,10 +159,11 @@ assert not any(x in s for x in ("$(params.", "$(results.", "$(workspaces."))
 open(sys.argv[2], "w", encoding="utf-8").write(s)
 FIN
   chmod 555 "$d/assemblage"
-  for n in closure hermeto; do
+  for n in closure hermeto ziphash; do   # ziphash : fermeture de closure, plus le seul .ziphash de Hermeto
     mkdir -p "$d/$n/entrees/src" "$d/$n-tmp"
     git --git-dir="$MIROIR" archive "$COMMIT" | tar -x -C "$d/$n/entrees/src"
     [ "$n" = hermeto ] && cp -r "$f" "$d/$n/entrees/sources" || cp -r "$e/un/sortie/fermeture" "$d/$n/entrees/sources"
+    [ "$n" != ziphash ] || cp "$f/deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.ziphash" "$d/$n/entrees/sources/deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/"
     mkdir "$d/$n/entrees/packaging"; cp -r "$W/poc/packaging/debian" "$W/poc/packaging/verrou-deb.txt" "$d/$n/entrees/packaging/"
     podman run --rm --network=none --cpus=1 --memory=512m --memory-swap=512m --cap-drop=ALL --security-opt=no-new-privileges --userns=keep-id:uid=65532,gid=65532 \
       --user=65532 -v "$d/$n:/workspace/sortie" -v "$d/$n-tmp:/tmp" -v "$d/assemblage:/assemblage:ro" --entrypoint /assemblage "$LOCALE" > "$d/$n.txt" 2>&1 \
@@ -196,13 +201,21 @@ etape_admission() {
   done
 }
 
+etape_publier_sec() {
+  local l=$O/layout f
+  rm -r -f -- "${l:?}"; mkdir -p "$l"; tar -xf "$T/outils-a.tar" -C "$l"
+  egal "digest résolu dans l'archive" "$(mise exec -- oras manifest fetch --oci-layout --descriptor "$l@$DIGEST" | jq -r .digest)" "$DIGEST"
+  for f in "$SECRET" "$P/ca-poc.crt"; do [ -s "$f" ] && ok "présent : ${f/#$HOME/\~}" || ko "absent : ${f/#$HOME/\~}"; done
+}
+
 etape_publier() {
   accord
-  local a=$O/zot.json l=$O/layout z=192.168.161.13:5000
-  rm -r -f -- "${l:?}"; mkdir -p "$l"; tar -xf "$T/outils-a.tar" -C "$l"
-  (. "$H/commun.sh"; auth_zot "$a")   # sous-shell : commun.sh redéfinit O et S ; 0600, effacé plus bas
+  etape_publier_sec
+  local a=$O/zot.json l=$O/layout z=192.168.161.13:5000   # adresse IP : le nom n'est pas résolu depuis l'hôte (commun.sh, REG_HOTE)
+  trap 'rm -f -- "$O/zot.json"' EXIT
+  (umask 077; printf '{"auths":{"%s":{"auth":"%s"}}}\n' "$z" "$(printf 'poc-ecriture:%s' "$(cat "$SECRET")" | base64 -w0)" > "$a")   # forme de auth_zot
   mise exec -- oras cp --no-tty --from-oci-layout "$l@$DIGEST" "$z/$DEPOT_IMAGE@$DIGEST" --to-ca-file "$P/ca-poc.crt" --to-registry-config "$a" > /dev/null
-  rm -f -- "$a"
+  rm -f -- "$a"; trap - EXIT
   egal "relue en lecture anonyme" "$(mise exec -- oras manifest fetch --descriptor --ca-file "$P/ca-poc.crt" "$z/$DEPOT_IMAGE@$DIGEST" | jq -r .digest)" "$DIGEST"
 }
 
@@ -213,7 +226,7 @@ etape_essai() {
   for x in pod/essai-prefetch-closure pvc/essai-prefetch-closure-sortie; do ! k get -n builds "$x" > /dev/null 2>&1 || { echo "KO   $x existe déjà" >&2; exit 1; }; done
   k create -f "$O/pvc.json"; t0=$(date -u +%Y-%m-%dT%H:%M:%SZ); k create -f "$O/pod.json"
   set +e +o pipefail   # aucune erreur de collecte n'empêche la suppression du pod
-  for _ in $(seq 100); do
+  for _ in $(seq 465); do   # au-delà de activeDeadlineSeconds (900) : le pod est toujours terminé quand on le supprime
     x=$(k get pod -n builds essai-prefetch-closure -o jsonpath='{.status.podIP}'); [ -z "$x" ] || ip=$x
     ph=$(k get pod -n builds essai-prefetch-closure -o jsonpath='{.status.phase}'); case $ph in Succeeded|Failed) break ;; esac; sleep 2
   done

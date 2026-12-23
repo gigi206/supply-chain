@@ -718,5 +718,5 @@ alignés. Le `go` que closure exécute pour gomod reste 1.27.3 dans les bancs. *
 sur l'hôte. Ni publiée, ni signée, ni essayée dans un pod. L'essai « à refaire » de l'additif précédent est fait.
 
 - **Additif du 2026-12-23 : pod d'essai préparé à sec** (demande du propriétaire, « Préparer à sec (Reco.) », relevé 2026-12-23T22:14:30Z). Tâche, pod et banc écrits ; rien dans le cluster, qui est éteint, ni dans Zot.
-  Joué sur l'hôte dans l'image `92150d07` : arbre `477d248847277f66`, racine `sample-app` ; l'assemblage de `preparer-deb` donne les mêmes entrées qu'avec la fermeture publiée par Hermeto.
+  Joué sur l'hôte dans l'image `92150d07` : arbre `477d248847277f66`, racine `sample-app` ; l'assemblage de `preparer-deb` donne les mêmes entrées qu'avec une fermeture de Hermeto (brique 03, relue de Zot le 01/12).
   PC-4 démentie (référence mal choisie). Voir [cadrage-pod-closure.md](cadrage-pod-closure.md).

@@ -100,3 +100,54 @@ dossier : ~/.cache/supply-chain-argo-l3/remplacant-go/pod/hote-20261223T221229Z
      code 0
 OK   PC-7 entrées de construction égales, à l'octet : 47 fichiers
 ## aval, fin 2026-12-23T22:14:07Z
+## rendu, début 2026-12-23T22:17:53Z
+pvc.json : PersistentVolumeClaim essai-prefetch-closure-sortie, sha256 5d0d2d2685bf9d0d
+pod.json : Pod essai-prefetch-closure, sha256 2179698c128686c5
+script-0 : sha256 ea4bdd85d0269061263f166067fa8d15fc66ddb4a49ee809d03f49742fae7d56
+## rendu, fin 2026-12-23T22:17:53Z
+## politiques, début 2026-12-23T22:17:53Z
+pod : code 0 ; pass: 5, fail: 0, warn: 0, error: 0, skip: 0 
+temoin-hostpath : code 1 ; pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+     1 -  test 4 : volume hostPath interdit hors des espaces système
+temoin-privilegie : code 1 ; pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+     1 -  test 4 : conteneur privilégié interdit hors Kata
+temoin-zone : code 1 ; pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+     1 -  zone build : nodeSelector zone=build obligatoire
+temoin-sans-digest : code 1 ; pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+     1 -  durcissement : image du Zot du PoC, par digest
+temoin-sans-limites : code 1 ; pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+     1 -  durcissement : limites de mémoire et de CPU obligatoires
+## politiques, fin 2026-12-23T22:17:57Z
+## aval, début 2026-12-23T22:17:57Z
+== deps/ de closure face à fermer.py, même demande (passage s4b)
+     Only in ~/.cache/supply-chain-argo-l3/remplacant-go/pod/hote-20261223T221229Z/un/sortie/fermeture/deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v: v5.2.3.info
+== deps/ de closure face à la fermeture publiée par Hermeto
+     Only in ~/.cache/supply-chain-poc/08/travail/construction/relu-fermeture/deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v: list
+     Only in ~/.cache/supply-chain-poc/08/travail/construction/relu-fermeture/deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v: v5.2.3.lock
+     Only in ~/.cache/supply-chain-poc/08/travail/construction/relu-fermeture/deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v: v5.2.3.ziphash
+== assemblage, fermeture de closure
+     go: downloading github.com/go-chi/chi/v5 v5.2.3
+     all modules verified
+     go version go1.27.5 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), debian (5 fichiers), fermeture deb, verrou
+     code 0
+== assemblage, fermeture de hermeto
+     all modules verified
+     go version go1.27.5 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), debian (5 fichiers), fermeture deb, verrou
+     code 0
+== assemblage, fermeture de ziphash
+     all modules verified
+     go version go1.27.5 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), debian (5 fichiers), fermeture deb, verrou
+     code 0
+OK   PC-7 entrées de construction égales, à l'octet : 47 fichiers
+## aval, fin 2026-12-23T22:17:59Z
+## publier_sec, début 2026-12-23T22:17:59Z
+OK   digest résolu dans l'archive : sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40
+OK   présent : ~/.cache/supply-chain-poc/08/secrets/zot-poc-ecriture.password
+OK   présent : ~/.cache/supply-chain-poc/08/pki/ca-poc.crt
+## publier_sec, fin 2026-12-23T22:17:59Z
