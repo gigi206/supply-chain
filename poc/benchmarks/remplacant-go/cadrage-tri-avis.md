@@ -139,3 +139,8 @@ et la tâche s'arrête (`set -eu`). Seule l'ouverture du module est mesurée, av
 
 Après un refus, closure sort en code 2 mais écrit `closure.json` et `bom.json`, et **`bom.json` nomme les composants refusés**. L'appel de la tâche d'essai est nu (`closure fetch "$src" "$f" "$PAQUETS"`, sous `set -eu`) : elle s'arrête. `publier-fermeture` devra
 en plus refuser une fermeture dont la liste `refused` n'est pas vide.
+
+## Validation
+
+**Tri validé par le propriétaire**, avec ses réserves : « Valider le tri (Reco.) » (relevé 2026-12-23T23:35:00Z). La condition de signature est remplie pour l'image `92150d07…` et la base du 23/12. La signature demande un accord à part. Quand openssl sera corrigé dans le canal :
+reconstruire, republier, refaire l'essai, signer de nouveau.
