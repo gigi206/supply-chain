@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Essai d'image de prefetch pour closure (cadrage-image-prefetch.md, prédictions IP-1 à IP-8), sur l'hôte seulement : ni cluster,
+# Image de prefetch pour closure (cadrage-image-prefetch.md, prédictions IV-1 à IV-9), sur l'hôte seulement : ni cluster,
 # ni Zot, ni liste revue. Étapes :
-#   closure     Go 1.27.3 contrôlé (dossier et sum.golang.org), closure compilé deux fois depuis deux dossiers
-#   entrees     clôture nix (nodejs_22 : premier téléchargement, accord du propriétaire du 23/12/2026) et contexte
+#   closure     Go 1.27.5 contrôlé (dossier et sum.golang.org), closure compilé deux fois depuis deux dossiers
+#   entrees     clôture nix du verrou propre à l'image (image-prefetch/flake.lock, accord du propriétaire du 23/12/2026) et contexte
 #   construire  BuildKit sans root, éphémère : deux constructions sans cache, puis versions hors réseau
 #   essais      closure sur l'hôte (deux fois) et dans l'image, comparaison fichier par fichier, témoins
 # Usage (racine du worktree) : bash image_prefetch.sh <étape>…
@@ -12,15 +12,17 @@ W=$(pwd)
 BANC=$W/poc/benchmarks/remplacant-go/banc
 OUT=$HOME/.cache/supply-chain-poc/outils
 T=$HOME/.cache/supply-chain-argo-l3/remplacant-go/image-prefetch
-V=v0.0.1-go1.27.3.linux-amd64
+V=v0.0.1-go1.27.5.linux-amd64
 GODIR=$OUT/gomodcache/golang.org/toolchain@$V
+GO_REJEU=$OUT/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64   # le go que closure exécute dans rejeu_final.sh
+EN_VIGUEUR=a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62edc5be8   # etat-en-vigueur.md
 NODE_HOTE=$HOME/.local/share/mise/installs/node/22.22.0/bin
 IMG=localhost/essai-prefetch-closure:banc
 mkdir -p "$T/racines"
 ok() { echo "OK   $*"; }
 ko() { echo "KO   $*"; }
 egal() { [ "$2" = "$3" ] && ok "$1 : $2" || ko "$1 : $2 (attendu : $3)"; }
-nix_chemin() { nix build --out-link "$T/racines/$1" --print-out-paths ${2:-} --inputs-from "$W/poc/benchmarks/nix" "nixpkgs#$1"; }
+nix_chemin() { nix build --out-link "$T/racines/$1" --print-out-paths --no-update-lock-file "path:$BANC/image-prefetch#$1"; }
 
 etape_closure() {
   local db h i
@@ -40,7 +42,7 @@ print("h1:" + base64.b64encode(hashlib.sha256("".join(f"{h}  {n}\n" for n, h in 
 FIN
 )
   db=$(curl -fsS --max-time 30 "https://sum.golang.org/lookup/golang.org/toolchain@$V" | awk -v v="$V" '$2 == v {print $3}')
-  egal "Go 1.27.3, dossier extrait face à sum.golang.org" "$h" "$db"
+  egal "Go 1.27.5, dossier extrait face à sum.golang.org" "$h" "$db"
   for i in a b; do
     [ ! -d "$T/src-$i" ] || rm -r -f --one-file-system -- "${T:?}/src-$i"
     cp -r "$W/poc/benchmarks/remplacant-go/fermeture" "$T/src-$i"
@@ -48,17 +50,18 @@ FIN
       -ldflags='-s -w -buildid=' -o "$T/closure-$i" ./cmd/closure)
   done
   egal "closure compilé deux fois" "$(sha256sum < "$T/closure-a" | cut -c1-64)" "$(sha256sum < "$T/closure-b" | cut -c1-64)"
+  egal "closure est le binaire en vigueur" "$(sha256sum < "$T/closure-a" | cut -c1-64)" "$EN_VIGUEUR"
   "$GODIR/bin/go" version -m "$T/closure-a" | grep -E 'closure-a:|GODEBUG|	path'
 }
 
 etape_entrees() {
-  local c=$T/contexte py gi ca no p
+  local c=$T/contexte py gi ca no bb p
   no=$(nix_chemin nodejs_22)
-  py=$(nix_chemin python313 --offline); gi=$(nix_chemin gitMinimal --offline); ca=$(nix_chemin cacert --offline)
+  py=$(nix_chemin python313); gi=$(nix_chemin gitMinimal); ca=$(nix_chemin cacert); bb=$(nix_chemin busybox)
   if [ -d "$c" ]; then chmod -R u+w -- "$c"; rm -r -f --one-file-system -- "$c"; fi
   mkdir -p "$c"
   cp -a "$GODIR" "$c/go"
-  cp "$(readlink -f "$OUT/busybox/bin/busybox")" "$c/busybox"
+  cp "$(readlink -f "$bb/bin/busybox")" "$c/busybox"
   cp "$ca/etc/ssl/certs/ca-bundle.crt" "$c/ca-certificates.crt"
   cp "$T/closure-a" "$c/closure"
   nix path-info -r "$py" "$gi" "$ca" "$no" | sort > "$T/cloture.txt"
@@ -70,8 +73,9 @@ etape_entrees() {
   nix path-info -r --json "$no" > "$T/node.json"
   printf 'py=%s\ngi=%s\nno=%s\n' "$py" "$gi" "$no" > "$T/chemins.env"
   cat "$T/chemins.env"
-  nix store verify -r "$no" && ok "clôture de node : contenus et signatures vérifiés par nix store verify"
+  nix store verify -r "$py" "$gi" "$ca" "$no" "$bb" && ok "les cinq entrées et leur clôture : contenus et signatures vérifiés par nix store verify"
   echo "clôture nix : $(wc -l < "$T/cloture.txt") chemins, $(du -sm "$c/nix" | cut -f1) Mo ; node : $(nix path-info -r "$no" | wc -l) chemins"
+  echo "busybox : $("$bb/bin/busybox" | head -1)"
   echo "npm : $("$no/bin/node" "$no/lib/node_modules/npm/bin/npm-cli.js" --version) ; node : $("$no/bin/node" --version)"
 }
 
@@ -121,10 +125,11 @@ compare() { # titre a b
   if [ -s "$E/a.txt" ] && cmp -s "$E/a.txt" "$E/b.txt"; then ok "$1 : $(wc -l < "$E/a.txt") fichiers, arbre $(sha256sum < "$E/a.txt" | cut -c1-16)"
   else ko "$1 : $(wc -l < "$E/a.txt") et $(wc -l < "$E/b.txt") fichiers"; diff "$E/a.txt" "$E/b.txt" | head -10 || true; fi
 }
-hote() { # nom dépôt paquets node git : closure sur l'hôte, même binaire, copie neuve des sources
+hote() { # nom dépôt paquets node git go npm-cli.js|- : closure sur l'hôte, même binaire, copie neuve des sources
   # dossier nommé « depot » comme dans la tâche : closure donne au composant racine du SBOM le nom du dossier des sources
   mkdir "$E/src-$1"; git clone -q "$E/depot-$2" "$E/src-$1/depot"
-  env -u GOROOT -u CLOSURE_NPM_CLI SOURCE_DATE_EPOCH=0 CLOSURE_GIT="$5" PATH="$GODIR/bin:$4:/usr/bin:/bin" \
+  local cli=(-u CLOSURE_NPM_CLI); [ "$7" = - ] || cli=("CLOSURE_NPM_CLI=$7")
+  env -u GOROOT "${cli[@]}" SOURCE_DATE_EPOCH=0 CLOSURE_GIT="$5" PATH="$6/bin:$4:/usr/bin:/bin" \
     "$T/closure-a" fetch "$E/src-$1/depot" "$E/hote-$1" "$3" 2>&1 | sed "s#$HOME#~#g; s/^/     /" | tail -4
 }
 
@@ -151,35 +156,40 @@ echo "uid $(id -u) ; $(go version) ; node $(node --version) ; $(git --version)"
 closure fetch /tmp/depot /workspace/fermeture "$2"
 FIN
   # passages indépendants, lancés ensemble ; journaux lus ensuite
-  (hote sample sample "$P" "$NODE_HOTE" /usr/bin/git > "$E/j-1.txt" 2>&1) &
-  (hote sample-nix sample "$P" "$no/bin" "$gi/bin/git" > "$E/j-2.txt" 2>&1) &
+  local cli=$no/lib/node_modules/npm/bin/npm-cli.js
+  (hote sample sample "$P" "$NODE_HOTE" /usr/bin/git "$GO_REJEU" - > "$E/j-1.txt" 2>&1) &
+  (hote sample-go sample "$P" "$NODE_HOTE" /usr/bin/git "$GODIR" - > "$E/j-7.txt" 2>&1) &
+  (hote sample-nix sample "$P" "$no/bin" "$gi/bin/git" "$GODIR" "$cli" > "$E/j-2.txt" 2>&1) &
   (code image sample -- sh /entree/tache.sh sample "$P" oui > "$E/j-3.txt" 2>&1) &
-  (hote chalk chalk "$N" "$NODE_HOTE" /usr/bin/git > "$E/j-4.txt" 2>&1) &
-  (hote chalk-nix chalk "$N" "$no/bin" "$gi/bin/git" > "$E/j-5.txt" 2>&1) &
+  (hote chalk chalk "$N" "$NODE_HOTE" /usr/bin/git "$GODIR" - > "$E/j-4.txt" 2>&1) &
+  (hote chalk-nix chalk "$N" "$no/bin" "$gi/bin/git" "$GODIR" "$cli" > "$E/j-5.txt" 2>&1) &
   (code image chalk -- sh /entree/tache.sh chalk "$N" non > "$E/j-6.txt" 2>&1) &
   (code image reseau --network=none -- sh /entree/tache.sh sample "$P" oui > "$E/reseau.txt" 2>&1) &
   (code image git -e CLOSURE_GIT= -- sh /entree/tache.sh chalk "$N" non > "$E/git.txt" 2>&1) &
   (code image node -e PATH="/usr/local/bin:/usr/local/go/bin:$gi/bin:$py/bin:/bin" -- closure fetch /entree/depot-sample /workspace/fermeture "$P" > "$E/node.txt" 2>&1) &
+  (code image npm -e CLOSURE_NPM_CLI= -- sh /entree/tache.sh sample "$P" oui > "$E/npm.txt" 2>&1) &
   (code image verrou -- sh /entree/tache.sh chalk "$N" oui > "$E/verrou.txt" 2>&1) &
   wait
   echo "== sample-app"
-  for i in 1 2 3; do sed 's/^/     /' "$E/j-$i.txt"; echo; done
-  compare "IP-4 hôte et image" "$E/hote-sample" "$E/sortie-sample/fermeture"
-  compare "IP-4 hôte et hôte avec node et git de nix" "$E/hote-sample" "$E/hote-sample-nix"
+  for i in 1 7 2 3; do sed 's/^/     /' "$E/j-$i.txt"; echo; done
+  compare "IV-4 hôte et image" "$E/hote-sample" "$E/sortie-sample/fermeture"
+  compare "IV-4 hôte et hôte avec node et git de nix" "$E/hote-sample" "$E/hote-sample-nix"
+  compare "IV-6 hôte, go 1.27.3 et go 1.27.5" "$E/hote-sample" "$E/hote-sample-go"
   echo "== npm-chalk (dépendances git)"
   for i in 4 5 6; do sed 's/^/     /' "$E/j-$i.txt"; echo; done
-  compare "IP-5 hôte et image" "$E/hote-chalk" "$E/sortie-chalk/fermeture"
-  compare "IP-5 hôte et hôte avec node et git de nix" "$E/hote-chalk" "$E/hote-chalk-nix"
+  compare "IV-5 hôte et image" "$E/hote-chalk" "$E/sortie-chalk/fermeture"
+  compare "IV-5 hôte et hôte avec node et git de nix" "$E/hote-chalk" "$E/hote-chalk-nix"
   echo "== témoins"
   cp -r "$E/hote-sample" "$E/altere"; f=$(find "$E/altere/deps" -type f | sort | head -1); chmod u+w "$f"; printf x >> "$f"
-  compare "IP-6 témoin de la comparaison (KO attendu)" "$E/hote-sample" "$E/altere"
-  echo "IP-7 sans réseau : $(tail -1 "$E/reseau.txt") ; $(grep -m1 EAI_AGAIN "$E/reseau.txt" | cut -c1-200)"
-  echo "IP-7 sans CLOSURE_GIT : $(tail -1 "$E/git.txt") ; $(grep -m1 'git missing' "$E/git.txt" | cut -c1-200)"
-  echo "IP-7 sans node : $(tail -1 "$E/node.txt") ; $(grep -m1 'node not found' "$E/node.txt" | cut -c1-200)"
-  echo "IP-8 contrôle du service sur npm-chalk : $(tail -1 "$E/verrou.txt") ; $(grep -m1 '^refusé' "$E/verrou.txt" | cut -c1-200)"
+  compare "IV-6 témoin de la comparaison (KO attendu)" "$E/hote-sample" "$E/altere"
+  echo "IV-7 sans réseau : $(tail -1 "$E/reseau.txt") ; $(grep -m1 EAI_AGAIN "$E/reseau.txt" | cut -c1-200)"
+  echo "IV-7 sans CLOSURE_GIT : $(tail -1 "$E/git.txt") ; $(grep -m1 'git missing' "$E/git.txt" | cut -c1-200)"
+  echo "IV-7 sans node : $(tail -1 "$E/node.txt") ; $(grep -m1 'node not found' "$E/node.txt" | cut -c1-200)"
+  echo "IV-7 sans CLOSURE_NPM_CLI : $(tail -1 "$E/npm.txt") ; $(grep -m1 'npm-cli.js not found' "$E/npm.txt" | cut -c1-260)"
+  echo "IV-8 contrôle du service sur npm-chalk : $(tail -1 "$E/verrou.txt") ; $(grep -m1 '^refusé' "$E/verrou.txt" | cut -c1-200)"
 }
 
-etape_facade() { # IP-9 : la ligne de commande de la tâche en service (hermeto fetch-deps), par closure, sur l'hôte et dans l'image
+etape_facade() { # IV-9 : la ligne de commande de la tâche en service (hermeto fetch-deps), par closure, sur l'hôte et dans l'image
   E=$T/facade-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$E/src" "$E/sample-app"
   . "$T/chemins.env"
   local P='[{"type": "gomod", "path": "."}, {"type": "npm", "path": "web"}]'
@@ -191,7 +201,10 @@ etape_facade() { # IP-9 : la ligne de commande de la tâche en service (hermeto 
     > "$E/image.txt" 2>&1) &
   wait
   echo "hôte : $(tail -1 "$E/hote.txt") ; image : $(tail -1 "$E/image.txt")"
-  compare "IP-9 façade, hôte et image" "$E/hote" "$E/sortie-facade/fermeture"
+  # .build-config.json porte le chemin absolu des sources (abspath) : neutralisé des deux côtés, sur des copies
+  cp -r "$E/hote" "$E/n-hote"; cp -r "$E/sortie-facade/fermeture" "$E/n-image"; chmod -R u+w "$E/n-hote" "$E/n-image"
+  sed -i "s#$E/src/depot#<sources>#g" "$E/n-hote/.build-config.json"; sed -i "s#/tmp/depot#<sources>#g" "$E/n-image/.build-config.json"
+  compare "IV-9 façade, hôte et image, chemin des sources neutralisé" "$E/n-hote" "$E/n-image"
 }
 
 for e in "$@"; do echo "## $e, début $(date -u +%FT%TZ)"; "etape_$e"; echo "## $e, fin $(date -u +%FT%TZ)"; done

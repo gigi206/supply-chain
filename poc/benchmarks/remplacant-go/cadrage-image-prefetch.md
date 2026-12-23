@@ -108,3 +108,37 @@ différemment. Au passage 2, ils s'appellent tous `depot`, comme dans la tâche.
 L'essai A1, B1 et C1 est concluant **sur l'hôte**. L'image se construit à l'identique, et closure y donne les mêmes fermetures que hors de
 l'image, pour gomod et npm. Q7 reste ouverte et l'ADR 0009 reste Proposé. Le binaire en vigueur ne change pas (`e282a404…`) :
 `b338360d…` est prêt et rejoué, à adopter sur décision, de préférence avec la ligne `go` relevée.
+
+# Image au verrou Nix propre et à jour (2026-12-23T21:55:31Z, avant toute construction)
+
+Demande du propriétaire : « Préparer l'image (Reco.) ». Méthode tranchée par Q7 (A1, B1 avec un verrou à jour et propre à l'image, C1). Toujours sur l'hôte : ni cluster, ni Zot, ni
+liste revue, ni signature. closure n'est pas modifié.
+
+## Lu avant de construire
+
+- **Verrou** : [banc/image-prefetch/flake.nix](banc/image-prefetch/flake.nix) et `flake.lock`, archive immuable `nixos-26.11.3221.1fbe61b5b277`, celle que sert le canal `nixos-26.11` à 21:50:29Z.
+  `poc/benchmarks/nix` n'est pas touché.
+- **Versions** : node 22.24.0 (dernière version 22 de nodejs.org, publiée le 2026-12-07, de sécurité), npm 10.9.9, git 2.56.1, python 3.13.18, autorités 3.131.1, busybox 1.37.0.
+  54 chemins, 115,7 Mio téléchargés, 427,8 Mio dépliés.
+- **node est découpé** dans ce nixpkgs : `bin/node` est un lien vers `nodejs-slim`, qui n'a pas de npm. closure cherche npm à côté du node **résolu** : il refuserait. La variable
+  `CLOSURE_NPM_CLI`, déjà lue par closure, donne le chemin ; l'image la pose. Aucun code ne change, donc pas de rejeu.
+- **Go** : l'image embarque 1.27.5, qui a aussi compilé closure. Le rejeu 46 a fait exécuter 1.27.3 par closure ; un passage de plus sur l'hôte sépare cet effet. closure n'a pas de porte de version pour go.
+- **busybox** vient du même verrou ; l'essai précédent prenait celle de l'ancien nixpkgs.
+
+## Prédictions
+
+| N° | Prédiction | Ce qui la démentirait |
+|---|---|---|
+| IV-1 | closure compilé deux fois par le script : `a1f65bbb…`, le binaire en vigueur | une autre empreinte |
+| IV-2 | Clôture Nix : copies égales à leur narHash, contenus et signatures vérifiés par `nix store verify`, les cinq entrées comprises | un écart |
+| IV-3 | Même digest d'image sur deux constructions sans cache, différent de `8093a8a4…` | deux digests |
+| IV-4 | sample-app : mêmes fichiers dans l'image et sur l'hôte, et même arbre que l'essai précédent (`1ba80855febed743`) | un fichier d'écart |
+| IV-5 | npm-chalk (dépendances git) : idem, arbre `bd56a6d1f326a417` | un fichier d'écart |
+| IV-6 | sample-app sur l'hôte : même arbre avec go 1.27.3 et go 1.27.5 | un fichier d'écart |
+| IV-7 | Refus nommés, code 2 : sans réseau, sans `CLOSURE_GIT`, sans node, et sans `CLOSURE_NPM_CLI` (npm-cli.js introuvable) | un code 0, ou un refus muet |
+| IV-8 | Contrôle du verrou de la tâche en service : admet sample-app, refuse npm-chalk | l'inverse |
+| IV-9 | Façade : mêmes fichiers dans l'image et sur l'hôte, une fois neutralisé le chemin des sources dans `.build-config.json` | un autre écart |
+
+**Relevé sans prédiction** : failles vues par Grype dans l'ancienne et la nouvelle image, avec la base locale.
+
+**Réserve connue d'avance** : le npm 10.9.9 et le go 1.27.5 de l'image ne sont couverts que par ces deux projets. Les bancs du rejeu tournent avec npm 10.9.4 et go 1.27.3.

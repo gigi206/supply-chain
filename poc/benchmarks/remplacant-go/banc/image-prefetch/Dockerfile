@@ -1,7 +1,8 @@
-# Essai d'image de prefetch pour closure (cadrage-image-prefetch.md) : banc sur l'hôte, jamais publiée, jamais signée. Même forme
+# Image de prefetch pour closure (cadrage-image-prefetch.md) : banc sur l'hôte, jamais publiée, jamais signée. Même forme
 # que poc/bricks/03-deps-closure/Dockerfile.prefetch : aucune image de base, aucun réseau pendant la construction.
-#   - clôture nix de nodejs_22, gitMinimal, python313 et cacert (nixpkgs épinglé du banc B) ; busybox statique ;
-#   - Go 1.27.3 (golang.org/toolchain, contrôlé face à sum.golang.org) ; closure, compilé par ce même Go.
+#   - clôture nix de nodejs_22, gitMinimal, python313 et cacert, busybox statique : flake.lock de ce dossier, propre à l'image ;
+#   - Go 1.27.5 (golang.org/toolchain, contrôlé face à sum.golang.org) ; closure, compilé par ce même Go.
+# CLOSURE_NPM_CLI : dans ce nixpkgs, bin/node est un lien vers nodejs-slim, sans npm à côté ; closure lit ce chemin.
 # python3 sert au contrôle du verrou npm de la tâche, pas à closure. Contexte et arguments : banc/image_prefetch.sh.
 ARG PYTHON
 ARG GIT
@@ -26,6 +27,7 @@ ENV PATH=/usr/local/bin:/usr/local/go/bin:${NODE}/bin:${GIT}/bin:${PYTHON}/bin:/
     HOME=/tmp \
     SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     CLOSURE_GIT=${GIT}/bin/git \
+    CLOSURE_NPM_CLI=${NODE}/lib/node_modules/npm/bin/npm-cli.js \
     GOTOOLCHAIN=local \
     CGO_ENABLED=0
 USER 65532:65532
