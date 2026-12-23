@@ -59,24 +59,30 @@ def w(x):
 d = next(d for d in l["dependencies"] if d["scope"] == "compile")
 w(d); json.dump(l, open(p, "w")); print("   passés en provided :", n, "nœuds sous", d["groupId"] + ":" + d["artifactId"] + ":" + d["version"])
 PY
+mkdir -p "$W/bin" "$W/maison"; ln -s "$B" "$W/bin/hermeto"; cp -r "$W/src" "$W/src-facade"
+# la façade lit le complément dans les sources, sous un nom fixe (choix du 04/12/2026, konflux_maven.sh)
+cp "$C/fermetures/reel/img/java-e2e/complement.json" "$W/src-facade/closure-supplement.json"
+(cd "$W/src-facade" && git init -q && git add -A && git -c user.name=banc -c user.email=banc@example.org commit -q -m p)
+(HOME="$W/maison" timeout 300 "$W/bin/hermeto" fetch-deps '{"type": "x-maven"}' --source "$W/src-facade" --output "$W/out-facade" --sbom-output-type spdx > "$W/facade.log" 2>&1
+  echo "   façade : code $?" > "$W/facade.code") &
 timeout 300 "$B" fetch "$W/src" "$W/out" '[{"type":"maven"}]' --supplement "$C/fermetures/reel/img/java-e2e/complement.json" > "$W/fetch.log" 2>&1
-echo "   closure : code $?"
+echo "   closure : code $?"; wait; cat "$W/facade.code"
 python3 -I - "$W" <<'PY'
 import collections, json, pathlib, sys
 w = pathlib.Path(sys.argv[1]); l = json.load(open(w / "src/lockfile.json")); a = collections.Counter()
-f = w / "out/bom.spdx.json"
-if not f.exists():
-    sys.exit("   pas de SPDX : " + (w / "fetch.log").read_text()[-300:])
 def noeud(x): return f'{x["groupId"]}:{x["artifactId"]}:{x["version"]}'
 P = set()
 def v(x):
     if x["scope"] == "provided": P.add(noeud(x))
     for c in x.get("children", []): v(c)
 for d in l["dependencies"]: v(d)
-s = json.load(open(f)); r = collections.Counter(x["relationshipType"] for x in s["relationships"])
-print("   artefacts distincts en provided :", len(P)); print("   relations :", " ; ".join(f"{k} {n}" for k, n in sorted(r.items())))
-print("   type de relation vide :", r.get("", 0))
+print("   artefacts distincts en provided :", len(P))
+for nom, f, j in (("natif", "out/bom.spdx.json", "fetch.log"), ("façade", "out-facade/bom.json", "facade.log")):
+    if not (w / f).exists():
+        print(f"   {nom} : pas de SPDX :", (w / j).read_text()[-300:]); continue
+    r = collections.Counter(x["relationshipType"] for x in json.load(open(w / f))["relationships"])
+    print(f"   {nom}, relations :", " ; ".join(f"{k} {n}" for k, n in sorted(r.items())), "; type vide :", r.get("", 0))
 PY
 python3 -I "$BANC/spdx_controle.py" "$L" "$W/out/bom.spdx.json" | tail -1 | sed 's/^/   /'
 [ "$(sha256sum "$S" | cut -c1-64)" = 239208b7ac287b3cf5d9a9af23f9d69863971102a5e1587a27a398b43490b89b ] || echo "   KO : schéma inattendu"
-/usr/bin/python3 -I -W ignore "$BANC/spdx_schema.py" "$S" "$W/out/bom.spdx.json" | grep -E '^(témoins|bilan)' | sed 's/^/   /'
+/usr/bin/python3 -I -W ignore "$BANC/spdx_schema.py" "$S" "$W/out/bom.spdx.json" "$W/out-facade/bom.json" | grep -E '^(OK|KO|témoins|bilan)' | sed "s#$W/##; s/^/   /"

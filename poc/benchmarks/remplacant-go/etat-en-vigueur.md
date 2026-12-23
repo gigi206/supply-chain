@@ -704,3 +704,6 @@ valide est dans le banc des fermetures. N-yarn4 est tenu. P-consommateurs et N-m
 
 **Additif du 2026-12-23T19:41:41Z : ADR 0009 accepté** (« Accepter avec ses réserves (Reco.) »). closure est l'outil retenu pour remplacer Hermeto. La section 2, « à trancher », est donc tranchée. Hermeto 0.64.0 reste en service jusqu'à un
 pod d'essai réussi. Réserves et travail restant : [ADR 0009](../../../docs/adr/0009-remplacant-hermeto-go.md).
+
+**Additif du 2026-12-23T20:01:39Z : deux des trois retouches sont codées, aucune n'est en vigueur** ([cadrage-trois-retouches.md](cadrage-trois-retouches.md)) : liste SPDX 3.29.0 et relation `PROVIDED_DEPENDENCY_OF`.
+Le code du dépôt est donc en avance sur le binaire : `c32c4143…` reste en vigueur jusqu'au rejeu complet, après le passage à Go 1.27.5.

@@ -46,3 +46,12 @@ Journaux : [avant](resultats/retouches-spdx-avant.txt), [après](resultats/retou
 - **T6 précisée avant le rejeu** : le SPDX de `maven_e2e` différera donc de celui du rejeu 45 par ces seules relations. Le journal du rejeu ne devrait pas bouger, hors banc neuf et aléas connus.
 
 **Reste** : compiler avec Go 1.27.5 (installation à accorder), puis le rejeu complet (80 Go libres exigés). `c32c4143…` reste en vigueur.
+
+## Additif (2026-12-23T20:01:39Z) : la façade, et un choix rendu au propriétaire
+
+- **Façade** : l'en-tête du banc l'annonçait, la première version ne la jouait pas. Ajoutée et jouée sur les deux binaires (les deux journaux ci-dessus sont ceux de ce second passage).
+  Mêmes comptes que le natif : `BUILD` 1756 avant ; 18 et `PROVIDED` 1738 après ; aucun type vide. Son SPDX est valide sous le schéma officiel, auquel il n'avait jamais été soumis.
+- **Choix ouvert** : la décision a été prise sur « aucun corpus n'en porte ». Or, sur `maven_e2e` d'origine, 1464 des 1482 relations `BUILD` deviennent `PROVIDED`, toutes dans des arbres de greffons.
+  Soit la portée écrite est gardée partout (ce que fait le code), soit `PROVIDED` est réservé aux dépendances du projet. À trancher avant le rejeu.
+- **Go 1.27.5** : tâche mise à part (`outils:go-1.27.5`), pour laisser `outils:go-1.27` aux bancs qui lisent 1.27.3. `image_prefetch.sh` compile closure et embarque Go avec la même
+  version : son résultat sur `c32c4143…` ne vaudra pas pour le nouveau binaire.

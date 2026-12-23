@@ -7,12 +7,15 @@
 == 3. maven_e2e, une dépendance compile et ses descendantes en provided
    passés en provided : 69 nœuds sous org.springframework.boot:spring-boot-starter-webmvc:4.0.0
    closure : code 0
+   façade : code 0
    artefacts distincts en provided : 38
-   relations : BUILD_DEPENDENCY_OF 18 ; DEPENDS_ON 100 ; DESCRIBES 1 ; PROVIDED_DEPENDENCY_OF 1738 ; RUNTIME_DEPENDENCY_OF 1984 ; TEST_DEPENDENCY_OF 290
-   type de relation vide : 0
+   natif, relations : BUILD_DEPENDENCY_OF 18 ; DEPENDS_ON 100 ; DESCRIBES 1 ; PROVIDED_DEPENDENCY_OF 1738 ; RUNTIME_DEPENDENCY_OF 1984 ; TEST_DEPENDENCY_OF 290 ; type vide : 0
+   façade, relations : BUILD_DEPENDENCY_OF 18 ; CONTAINS 1009 ; DEPENDS_ON 99 ; DESCRIBES 1 ; PROVIDED_DEPENDENCY_OF 1738 ; RUNTIME_DEPENDENCY_OF 1984 ; TEST_DEPENDENCY_OF 290 ; type vide : 0
    bilan : 1 documents sans faute sur 1
+   OK   out/bom.spdx.json 1010 paquets 
+   OK   out-facade/bom.json 1010 paquets 
    témoins refusés : True
-   bilan : 1 documents valides sur 1
+   bilan : 2 documents valides sur 2
 == T5 : maven_e2e non modifié, c32c4143 puis essai cdba01a3 (SOURCE_DATE_EPOCH=0)
 bom.json : identique à l'octet
 bom.spdx.json : différent
