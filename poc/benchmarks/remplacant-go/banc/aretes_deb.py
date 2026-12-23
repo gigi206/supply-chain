@@ -16,7 +16,8 @@ import sys
 
 sortie, image, journal = pathlib.Path(sys.argv[1]), sys.argv[2], pathlib.Path(sys.argv[3])
 spdx = json.loads((sortie / "bom.spdx.json").read_text())
-noms = {p["SPDXID"]: (p["name"].split("/", 1)[1], p.get("versionInfo")) for p in spdx["packages"] if p["name"].startswith("debian/")}
+noms = {p["SPDXID"]: (p["name"].split("/")[-1], p.get("versionInfo")) for p in spdx["packages"]
+        if any(r["referenceLocator"].startswith("pkg:deb/") for r in p.get("externalRefs", []))}
 aretes = {n: set() for n, _ in noms.values()}
 for r in spdx["relationships"]:
     if r["relationshipType"] == "RUNTIME_DEPENDENCY_OF" and r["spdxElementId"] in noms and r["relatedSpdxElement"] in noms:

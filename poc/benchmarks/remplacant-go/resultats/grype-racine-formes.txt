@@ -1,0 +1,8 @@
+Sortie de banc/grype_racine_formes.sh (Grype 0.104.1, base du 2026-11-30), lodash 4.17.20 en generic, racine SPDX nommée « lodash »
+tel quel                                              : 3 avis, 3 sans version (les 4 vrais manquent)
+SPDXID « SPDXRef-DocumentRoot-Directory-lodash »      : 3 avis, 3 sans version
+primaryPackagePurpose SOURCE                          : 3 avis, 3 sans version
+primaryPackagePurpose FILE (avec ou sans cet SPDXID)  : code 2, Grype plante (nil pointer dereference)
+sans les relations                                    : 3 avis, 3 sans version
+versionInfo « 0 » sur la racine                       : 8 avis (4 vrais, 4 de la racine)
+nom « lodash (sources) »                              : 4 avis, les 4 vrais

@@ -1,0 +1,55 @@
+# Corriger les SBOM deb, rpm et la racine SPDX
+
+Écrit le 2026-12-23T14:44:56Z, **avant le code**. Décision du propriétaire, en réponse à la [revue de l'ADR 0009](revue-adr-0009.md) : **« Corriger d'abord les deux
+défauts »**.
+
+## Ce que valaient les chiffres de la revue
+
+La revue annonçait 229 avis (deb) et 735 (rpm) une fois corrigé. **C'était un plancher.** La référence indépendante de ce cadrage
+(`banc/grype_reference.sh` : les vrais paquets installés par mmdebstrap et dnf, lus par syft 1.38.0 puis Grype 0.104.1) donne :
+
+| | Référence | closure en vigueur | nom et distribution corrigés | et paquet source |
+|---|---|---|---|---|
+| deb, 162 paquets | **1 347 avis, 410 failles** | 0 | 229 avis, 181 failles manquent | **1 347, aucun écart** |
+| rpm, 222 paquets | **1 765 avis, 634 failles** | 0 | 587 avis, 52 failles manquent | 1 689, aucune faille ne manque |
+
+**Troisième cause, donc** : une faille Debian est classée par paquet **source** (`glibc`), et closure n'écrit que le paquet binaire (`libc6`). 115 paquets deb
+sur 162 sont dans ce cas. syft l'écrit dans le PURL (`upstream=glibc`). Les 76 avis rpm restants viennent de la sonde, qui n'a lu le paquet
+source que de 220 rpm sur 222 (lecture par expression régulière) ; à confirmer par NS-2.
+Détail : [grype-reference-avant.txt](resultats/grype-reference-avant.txt), [grype-variantes-reference.txt](resultats/grype-variantes-reference.txt).
+
+## Ce qui change
+
+1. **Nom** des composants deb et rpm : sans l'espace de noms, dans tous les SBOM, façade comprise (Hermeto l'écrit ainsi). Fait au composant, pas à
+   l'entrée : la PURL garde son espace de noms. Les autres types ne changent pas : npm et Maven remontent leurs avis avec leur « / ».
+2. **deb, distribution** : `distro=debian-13` au lieu de `distro=trixie`. Le numéro vient du champ `Version` de l'`InRelease`, déjà contrôlé par l'empreinte du
+   verrou, jamais d'une table. Debian écrit sa version ponctuelle (13.7) : seul le premier nombre est gardé, comme dans son `os-release`.
+   Le champ `Origin` doit être le vendeur du verrou. **Sinon, ou sans `Version`** (sid) : `distro` reste le nom de la suite, et le SBOM le dit
+   (`supply-chain:distribution-unknown`), avec une ligne au journal. Mesuré : Grype ne trouve alors rien et ne le signale pas toujours.
+3. **deb, paquet source** : `upstream=<source>` ou `<source>@<version>` quand il diffère du paquet, lu dans l'index contrôlé (champ `Source`).
+4. **rpm, paquet source** : `upstream=<fichier .src.rpm>`, lu dans l'en-tête du rpm contrôlé. **Dans les SBOM propres de closure seulement.** La façade garde les
+   PURL exactes de Hermeto (K5, 222 sur 222).
+5. **rpm, distribution** : non écrite. L'en-tête d'un rpm ne la dit pas, et la déduire de `.el9` serait deviner. Celui qui scanne donne `--distro`, comme avec
+   Hermeto ; Grype signale lui-même que la distribution manque.
+6. **Racine du SPDX** : `lodash (sources)` au lieu de `lodash`. Une dépendance ne peut pas porter ce nom. Le CycloneDX ne change pas : il n'est pas touché et reste comparé à
+   l'oracle octet pour octet. La façade n'a pas ce défaut (racine sans nom, comme Hermeto ; mesuré : 4 avis sur 4).
+   Mécanisme dans Grype non établi ; formes essayées : [grype-racine-formes.txt](resultats/grype-racine-formes.txt). Un dossier nommé `openssl` donne aujourd'hui 22 fausses
+   failles.
+
+**Choix de session, à valider** : le point 4 (façade égale à Hermeto, SBOM propre plus riche), le point 5, et le libellé du point 6.
+
+## Prédictions
+
+| N° | Prédiction |
+|---|---|
+| NS-1 | deb, CycloneDX et SPDX, sans option : exactement les 1 347 avis de la référence, ni manque ni surplus. |
+| NS-2 | rpm, CycloneDX et SPDX propres, avec `--distro rockylinux:9.7` : exactement les 1 765 avis. Sans option : 0, et Grype signale la distribution. |
+| NS-3 | Façade rpm : noms et PURL égaux à ceux de Hermeto (222), et mêmes avis que le SBOM de Hermeto, avec `--distro`. |
+| NS-4 | lodash en SPDX : ses 4 avis et rien d'autre. Dossier `openssl` : 0. |
+| NS-5 | Tests : Ubuntu (`noble-security`) donne `ubuntu-24.04` ; sans `Version` ou avec un autre `Origin`, la lacune est nommée. |
+| NS-6 | Rejeu complet : 43 fermetures égales sur 43, et les mêmes bilans que le rejeu 43, aux aléas connus près. |
+
+## Bancs adaptés avant le code
+
+`aretes_deb.py` reconnaît un paquet deb à sa PURL, plus à son nom ; `rejeu_final.sh` compare les PURL rpm propres hors `upstream`, et lance
+`grype_reference.sh`, qui garde désormais la correction.

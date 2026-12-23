@@ -75,7 +75,7 @@ awk '{print $1, $2, $3}' "$W/poc/packaging/verrou-deb.txt" | LC_ALL=C sort | dif
 "$B" env "$D/rpm" "$D/rpm-env" >/dev/null
 python3 -I "$BANC/repodata_rpm.py" "$R/rpm/hermeto/out/deps/rpm/x86_64" "$D/rpm-env/rpm/x86_64" baseos appstream > "$D/repodata-rpm.txt"; tail -1 "$D/repodata-rpm.txt"
 python3 -c "
-import json; h=sorted(c['purl'] for c in json.load(open('$R/rpm/hermeto/out/bom.json'))['components']); g=sorted(c['purl'] for c in json.load(open('$D/rpm/bom.json'))['components'])
+import json; h=sorted(c['purl'] for c in json.load(open('$R/rpm/hermeto/out/bom.json'))['components']); g=sorted(c['purl'].split('&upstream=')[0] for c in json.load(open('$D/rpm/bom.json'))['components'])
 print('PURL rpm face à Hermeto :', 'égales' if h == g else 'DIFFÉRENTES', len(h), len(g))"
 python3 -I "$BANC/aretes_rpm.py" "$D/rpm" "$D/rpm-env" localhost/rocky98:o2 "$D/aretes-rpm.txt" | sed -n 4p
 P=$(python3 -c "import json; print(' '.join(sorted(set(c['name'].split('/')[-1] for c in json.load(open('$D/rpm/bom.json'))['components']))))")
@@ -165,4 +165,6 @@ echo "CycloneDX 1.6 (cyclonedx-cli 0.33.1) : $k valides sur $n" | tee "$D/cyclon
 # C2 : annotations backend de tous les SBOM du rejeu (cadrage-c6-c2.md L6, L7) ; lignes des scénarios Konflux et des façades yarn 1
 bash "$BANC/c2_annotations.sh" "$D" > "$D/c2-annotations.txt"
 grep -E '^\./konflux/|file-racine/yarn1-ok/facade/' "$D/c2-annotations.txt"
+# avis de Grype sur les SBOM deb, rpm et lodash, face aux paquets installés lus par syft (cadrage-noms-sbom.md)
+bash "$BANC/grype_reference.sh" "$B" "$D/grype-reference" 2>&1 | sed "s#$HOME#~#g" | tee "$D/grype-reference.txt"
 echo "fin $(date -u +%FT%TZ)"
