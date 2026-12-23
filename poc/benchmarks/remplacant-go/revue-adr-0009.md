@@ -108,7 +108,7 @@ mandataire (levé le 08/12) ; « rubygems 3.6 » (18/12). Le corps devra être r
 
 ## 5. Coût d'entretien, compté
 
-- 27 839 lignes de Go hors tests et 6 822 de tests, contre 3 071 lignes prévues ; aucune dépendance tierce ; un seul auteur, aucune relecture
+- 27 839 lignes de Go hors tests et 6 822 de tests, contre 3 071 lignes de Python pour le prototype porté ; aucune dépendance tierce ; un seul auteur, aucune relecture
   indépendante du code retrouvée dans nos textes.
 - Portes de version étroites : npm 10, pip 26, rubygems 4.0, yarn 1.22.22, Maven 3.10. La mise à niveau de l'hôte du 15/12 a déjà arrêté bundler, d'où une
   réouverture de chapitre.
