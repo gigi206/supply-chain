@@ -104,7 +104,7 @@ etape_construire() {
 
 depot() { # nom dossier : dépôt git d'un commit, dates fixes
   mkdir -p "$E/depot-$1"; cp -r "$2/." "$E/depot-$1/"
-  (cd "$E/depot-$1" && git init -q -b main && git add -A -f && GIT_AUTHOR_DATE=@0+0000 GIT_COMMITTER_DATE=@0+0000 git -c user.name=banc -c user.email=banc@localhost \
+  (cd "$E/depot-$1" && git init -q -b main && git add -A -f && GIT_AUTHOR_DATE="@0 +0000" GIT_COMMITTER_DATE="@0 +0000" git -c user.name=banc -c user.email=banc@localhost \
     -c commit.gpgsign=false commit -q -m banc && git rev-parse HEAD > "$E/$1.commit")
 }
 image() { # nom options-podman… -- commande : forme de la tâche en service, racine en lecture seule en plus
@@ -114,6 +114,7 @@ image() { # nom options-podman… -- commande : forme de la tâche en service, r
   podman run --rm --userns=keep-id:uid=65532,gid=65532 --user 65532:65532 --cap-drop=ALL --security-opt=no-new-privileges \
     --read-only --read-only-tmpfs=false -v "$E/tmp-$n:/tmp" -v "$E/sortie-$n:/workspace" -v "$E:/entree:ro" -e SOURCE_DATE_EPOCH=0 "${o[@]}" "$IMG" "$@"
 }
+code() { local d=0; "$@" || d=$?; echo "code $d"; }
 arbre() { (cd "$1" && find . \( -type f -o -type l \) -printf '%P\n' | sort | while read -r f; do echo "$f $(sha256sum < "$f" | cut -c1-64)"; done); }
 compare() { # titre a b
   arbre "$2" > "$E/a.txt"; arbre "$3" > "$E/b.txt"
@@ -121,9 +122,10 @@ compare() { # titre a b
   else ko "$1 : $(wc -l < "$E/a.txt") et $(wc -l < "$E/b.txt") fichiers"; diff "$E/a.txt" "$E/b.txt" | head -10 || true; fi
 }
 hote() { # nom dépôt paquets node git : closure sur l'hôte, même binaire, copie neuve des sources
-  git clone -q "$E/depot-$2" "$E/hote-$1-src"
+  # dossier nommé « depot » comme dans la tâche : closure donne au composant racine du SBOM le nom du dossier des sources
+  mkdir "$E/src-$1"; git clone -q "$E/depot-$2" "$E/src-$1/depot"
   env -u GOROOT -u CLOSURE_NPM_CLI SOURCE_DATE_EPOCH=0 CLOSURE_GIT="$5" PATH="$GODIR/bin:$4:/usr/bin:/bin" \
-    "$T/closure-a" fetch "$E/hote-$1-src" "$E/hote-$1" "$3" 2>&1 | sed "s#$HOME#~#g; s/^/     /" | tail -4
+    "$T/closure-a" fetch "$E/src-$1/depot" "$E/hote-$1" "$3" 2>&1 | sed "s#$HOME#~#g; s/^/     /" | tail -4
 }
 
 etape_essais() {
@@ -148,26 +150,33 @@ git -C /tmp/depot checkout --quiet --detach "$(cat "/entree/$1.commit")"
 echo "uid $(id -u) ; $(go version) ; node $(node --version) ; $(git --version)"
 closure fetch /tmp/depot /workspace/fermeture "$2"
 FIN
+  # passages indépendants, lancés ensemble ; journaux lus ensuite
+  (hote sample sample "$P" "$NODE_HOTE" /usr/bin/git > "$E/j-1.txt" 2>&1) &
+  (hote sample-nix sample "$P" "$no/bin" "$gi/bin/git" > "$E/j-2.txt" 2>&1) &
+  (code image sample -- sh /entree/tache.sh sample "$P" oui > "$E/j-3.txt" 2>&1) &
+  (hote chalk chalk "$N" "$NODE_HOTE" /usr/bin/git > "$E/j-4.txt" 2>&1) &
+  (hote chalk-nix chalk "$N" "$no/bin" "$gi/bin/git" > "$E/j-5.txt" 2>&1) &
+  (code image chalk -- sh /entree/tache.sh chalk "$N" non > "$E/j-6.txt" 2>&1) &
+  (code image reseau --network=none -- sh /entree/tache.sh sample "$P" oui > "$E/reseau.txt" 2>&1) &
+  (code image git -e CLOSURE_GIT= -- sh /entree/tache.sh chalk "$N" non > "$E/git.txt" 2>&1) &
+  (code image node -e PATH="/usr/local/bin:/usr/local/go/bin:$gi/bin:$py/bin:/bin" -- closure fetch /entree/depot-sample /workspace/fermeture "$P" > "$E/node.txt" 2>&1) &
+  (code image verrou -- sh /entree/tache.sh chalk "$N" oui > "$E/verrou.txt" 2>&1) &
+  wait
   echo "== sample-app"
-  hote sample sample "$P" "$NODE_HOTE" /usr/bin/git
-  hote sample-nix sample "$P" "$no/bin" "$gi/bin/git"
-  image sample -- sh /entree/tache.sh sample "$P" oui 2>&1 | sed 's/^/     /' || ko "sample-app dans l'image"
+  for i in 1 2 3; do sed 's/^/     /' "$E/j-$i.txt"; echo; done
   compare "IP-4 hôte et image" "$E/hote-sample" "$E/sortie-sample/fermeture"
   compare "IP-4 hôte et hôte avec node et git de nix" "$E/hote-sample" "$E/hote-sample-nix"
   echo "== npm-chalk (dépendances git)"
-  hote chalk chalk "$N" "$NODE_HOTE" /usr/bin/git
-  hote chalk-nix chalk "$N" "$no/bin" "$gi/bin/git"
-  image chalk -- sh /entree/tache.sh chalk "$N" non 2>&1 | sed 's/^/     /' || ko "npm-chalk dans l'image"
+  for i in 4 5 6; do sed 's/^/     /' "$E/j-$i.txt"; echo; done
   compare "IP-5 hôte et image" "$E/hote-chalk" "$E/sortie-chalk/fermeture"
   compare "IP-5 hôte et hôte avec node et git de nix" "$E/hote-chalk" "$E/hote-chalk-nix"
   echo "== témoins"
   cp -r "$E/hote-sample" "$E/altere"; f=$(find "$E/altere/deps" -type f | sort | head -1); chmod u+w "$f"; printf x >> "$f"
   compare "IP-6 témoin de la comparaison (KO attendu)" "$E/hote-sample" "$E/altere"
-  d=0; image reseau --network=none -- sh /entree/tache.sh sample "$P" oui > "$E/reseau.txt" 2>&1 || d=$?; echo "IP-7 sans réseau : code $d ; $(tail -1 "$E/reseau.txt" | cut -c1-200)"
-  d=0; image git -e CLOSURE_GIT= -- sh /entree/tache.sh chalk "$N" non > "$E/git.txt" 2>&1 || d=$?; echo "IP-7 sans CLOSURE_GIT : code $d ; $(grep -m1 -i 'git missing' "$E/git.txt" | cut -c1-200)"
-  d=0; image node -e PATH="/usr/local/bin:/usr/local/go/bin:$gi/bin:$py/bin:/bin" -- closure fetch /entree/depot-sample /workspace/fermeture "$P" > "$E/node.txt" 2>&1 || d=$?
-  echo "IP-7 sans node : code $d ; $(grep -m1 'node not found' "$E/node.txt" | cut -c1-200)"
-  d=0; image verrou -- sh /entree/tache.sh chalk "$N" oui > "$E/verrou.txt" 2>&1 || d=$?; echo "IP-8 contrôle du service sur npm-chalk : code $d ; $(tail -1 "$E/verrou.txt" | cut -c1-200)"
+  echo "IP-7 sans réseau : $(tail -1 "$E/reseau.txt") ; $(grep -m1 EAI_AGAIN "$E/reseau.txt" | cut -c1-200)"
+  echo "IP-7 sans CLOSURE_GIT : $(tail -1 "$E/git.txt") ; $(grep -m1 'git missing' "$E/git.txt" | cut -c1-200)"
+  echo "IP-7 sans node : $(tail -1 "$E/node.txt") ; $(grep -m1 'node not found' "$E/node.txt" | cut -c1-200)"
+  echo "IP-8 contrôle du service sur npm-chalk : $(tail -1 "$E/verrou.txt") ; $(grep -m1 '^refusé' "$E/verrou.txt" | cut -c1-200)"
 }
 
 for e in "$@"; do echo "## $e, début $(date -u +%FT%TZ)"; "etape_$e"; echo "## $e, fin $(date -u +%FT%TZ)"; done
