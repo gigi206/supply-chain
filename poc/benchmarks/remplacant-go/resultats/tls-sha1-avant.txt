@@ -1,0 +1,6 @@
+binaire e282a404c3f70778
+SHA1 : code 0 ; négociation vue par openssl : Peer signing digest: SHA1 Peer signature type: ecdsa_sha1  ; demandes servies : 4 ; sdists : 2 ; 
+SHA256 : code 0 ; négociation vue par openssl : Peer signing digest: SHA256 Peer signature type: ecdsa_secp256r1_sha256  ; demandes servies : 4 ; sdists : 2 ; 
+binaire b338360d4fd83ee0
+SHA1 : code 0 ; négociation vue par openssl : Peer signing digest: SHA1 Peer signature type: ecdsa_sha1  ; demandes servies : 4 ; sdists : 2 ; 
+SHA256 : code 0 ; négociation vue par openssl : Peer signing digest: SHA256 Peer signature type: ecdsa_secp256r1_sha256  ; demandes servies : 4 ; sdists : 2 ; 

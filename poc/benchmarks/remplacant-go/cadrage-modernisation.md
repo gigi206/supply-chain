@@ -1,0 +1,44 @@
+# Moderniser closure : Go 1.27.3 et ligne `go 1.27`
+
+Écrit le 2026-12-23T09:27:52Z, **avant le changement de `go.mod`**. Décision du propriétaire, en réponse à l'essai d'image
+([cadrage-image-prefetch.md](cadrage-image-prefetch.md)) : **« Moderniser closure »**, c'est-à-dire l'adopter compilé par Go 1.27.3, avec la ligne
+`go` relevée, au prix d'un rejeu complet.
+
+## Pourquoi la ligne `go`
+
+Elle fixe les réglages par défaut embarqués dans le binaire, quel que soit le compilateur. Relevé `go version -m`, Go 1.27.3, à sec :
+
+| Ligne `go` | Anciens réglages gardés |
+|---|---|
+| 1.24 (en vigueur) | 11, dont `tlssha1=1` et `tlssecpmlkem=0` |
+| 1.25 | 6 |
+| 1.26 | 2 |
+| **1.27** | **aucun** |
+
+**Mesuré avant le changement** (`banc/tls_sha1.sh`, `resultats/tls-sha1-avant.txt`) : face à un serveur qui ne signe sa négociation TLS 1.2
+qu'en SHA-1, `e282a404` (Go 1.24.7, en vigueur) et `b338360d` (Go 1.27.3, ligne 1.24) téléchargent tous deux, code 0. Le recul est donc réel.
+
+## Ce qui change
+
+- `go.mod` : `go 1.27`. Pas `1.27.3` : la ligne dit la version minimale du langage, la chaîne exacte est celle du banc.
+- Test `TestNoOldDefaults` (`cmd/closure`) : aucun ancien réglage embarqué. Il échoue en `go 1.24`, vérifié.
+- Bancs qui compilent closure : une seule chaîne, `banc/go_closure.sh`. Go 1.24.7 ne sait plus compiler le module ; il ne sert plus qu'à
+  sample-app.
+- Restes groupés : commentaire périmé sur uv (`internal/hermeto/input.go`), second mandataire laissé en vie par `konflux_mandataire.sh`.
+
+Aucune ligne de code de l'outil ne change, commentaire mis à part.
+
+## Prédictions
+
+| N° | Prédiction |
+|---|---|
+| MO-1 | Binaire identique sur deux compilations, sans `DefaultGODEBUG`. Les 19 paquets de tests passent, le nouveau test compris (20 avec `cmd/closure`). |
+| MO-2 | Le nouveau binaire refuse le serveur en SHA-1 (échec de la négociation, aucun sdist) et accepte le même en SHA-256. |
+| MO-3 | Rejeu 43 : mêmes bilans que le rejeu 42 complété, aux aléas connus près. Aucun vrai registre ne dépend de SHA-1. |
+| MO-4 | Image refaite avec ce binaire : même digest sur deux constructions, et mêmes arbres que l'essai (`328fd55e` pour sample-app, `5d6a7ca0` pour npm-chalk). |
+
+**Risque lu** : `urlstrictcolons` refuse désormais une adresse `http(s)` à plusieurs deux-points dans l'hôte. closure ne passe par
+`net/url` que pour des mandataires, des dépôts Maven, des références yarn et ses propres demandes ; le rejeu le couvre.
+
+**Disque** : le rejeu demande 80 Go libres (72 au départ). Six dossiers de bancs du 4 décembre sont effacés avant : sorties de `diff_fermetures`
+et de `temoins_suite`, lues par aucun script, journaux dans `resultats/`.

@@ -24,7 +24,7 @@ if podman container exists closure-nexus || podman volume exists closure-nexus-d
 fi
 MI=$HOME/.local/share/mise/installs
 PY=$MI/python/3.13.12/bin
-GO=$MI/go/1.24.7/bin/go
+. "$(dirname "$0")/go_closure.sh"; GO=$GO_CLOSURE  # chaîne qui compile closure
 F=$HOME/.cache/supply-chain-argo-l3/fermetures/reel/pip-sigstore
 P3=/usr/bin/python3
 PORT=18443; MORT=http://127.0.0.1:9

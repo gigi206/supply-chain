@@ -13,7 +13,7 @@ if [ -e "$W" ]; then echo "ARRÊT : $W existe déjà"; exit 1; fi
 mkdir -p "$W/bin"
 MI=$HOME/.local/share/mise/installs
 PN=$MI/aqua-pnpm-pnpm/12.26.0
-GO=$MI/go/1.24.7/bin/go
+. "$(dirname "$0")/go_closure.sh"; GO=$GO_CLOSURE  # chaîne qui compile closure
 F=$HOME/.cache/supply-chain-argo-l3/fermetures/reel
 B5=$HOME/.cache/supply-chain-argo-l3/remplacant-go/pnpm-b5
 echo "début $(date -u +%Y-%m-%dT%H:%M:%SZ) ; commit $(git -C "$M" rev-parse --short HEAD)"

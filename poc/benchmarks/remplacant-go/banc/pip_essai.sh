@@ -12,7 +12,7 @@ if [ -e "$W" ]; then echo "ARRÊT : $W existe déjà"; exit 1; fi
 mkdir -p "$W/bin" "$W/maison"
 MI=$HOME/.local/share/mise/installs
 PY=$MI/python/3.13.12/bin
-GO=$MI/go/1.24.7/bin/go
+. "$(dirname "$0")/go_closure.sh"; GO=$GO_CLOSURE  # chaîne qui compile closure
 F=$HOME/.cache/supply-chain-argo-l3/fermetures/reel/pip-sigstore
 echo "début $(date -u +%Y-%m-%dT%H:%M:%SZ) ; commit $(git -C "$M" rev-parse --short HEAD)"
 (cd "$M" && env -u GOROOT CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o "$W/bin/closure" ./cmd/closure) || { echo "ARRÊT : construction"; exit 1; }

@@ -10,8 +10,8 @@ BANC=$W/poc/benchmarks/remplacant-go/banc
 M=$W/poc/benchmarks/remplacant-go/fermeture
 R=$HOME/.cache/supply-chain-argo-l3/remplacant-go
 D=$R/rejeu-$(date -u +%Y%m%dT%H%M%SZ)
-# chaîne qui compile closure : 1.24.7, ou GO_OUTIL (essai d'image, cadrage-image-prefetch.md) ; sample-app reste construite en 1.24.7
-GO=${GO_OUTIL:-$HOME/.local/share/mise/installs/go/1.24.7/bin/go}
+# chaîne qui compile closure : Go 1.27.3 (banc/go_closure.sh, GO_OUTIL pour une autre) ; sample-app reste construite en 1.24.7
+GO=$(. "$BANC/go_closure.sh"; echo "$GO_CLOSURE")
 SPDX_LISTE=$R/spdx-license-list.json
 # gomod par le vrai go (cadrage-gomod-binaire.md, B1) : closure prend le go du PATH ; go 1.27.3 de outils:go-1.27 (chains demande 1.27.3)
 GO_FERMETURE=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/bin
@@ -40,9 +40,9 @@ echo "node de closure (npm) : $(command -v node) ; $(node --version)"
 echo "cargo de closure : $(command -v cargo) ; $(cargo --version)"
 echo "pnpm de closure : $(command -v pnpm) ; $(sha256sum "$(command -v pnpm)" | cut -c1-16)"
 echo "python3 de closure (pip) : $(command -v python3) ; $(python3 -I -B -m pip --version | cut -d" " -f1,2)"
-(cd "$M" && env -u GOROOT CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o "$D/bin/closure" ./cmd/closure \
-  && for p in yaml toml ini xz; do env -u GOROOT CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" build -buildvcs=false -o "$D/bin/probe-$p" ./bench/probe-$p; done \
-  && env -u GOROOT CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" test ./... 2>&1 | grep -c '^ok' | sed 's/^/tests go : paquets ok /')
+(cd "$M" && env -u GOROOT GOTOOLCHAIN=local CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o "$D/bin/closure" ./cmd/closure \
+  && for p in yaml toml ini xz; do env -u GOROOT GOTOOLCHAIN=local CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" build -buildvcs=false -o "$D/bin/probe-$p" ./bench/probe-$p; done \
+  && env -u GOROOT GOTOOLCHAIN=local CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod "$GO" test ./... 2>&1 | grep -c '^ok' | sed 's/^/tests go : paquets ok /')
 B=$D/bin/closure
 sha256sum "$B" | cut -c1-64 | sed 's/^/binaire : /'
 python3 -I "$BANC/diff_lecteurs.py" "$B" "$D/lecteurs.txt" | tail -1

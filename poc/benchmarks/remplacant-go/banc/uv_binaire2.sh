@@ -7,7 +7,7 @@ W=$1
 BANC=$(cd "$(dirname "$0")" && pwd); M=$BANC/../fermeture
 UV=/nix/store/4hiil2hmzqxn2hj1mniz5xixqxwmzwhz-uv-0.13.9/bin/uv
 PY=$(mise where python@3.13.12)/bin/python3.13
-GO=$(mise where go@1.24.7)/bin/go
+. "$(dirname "$0")/go_closure.sh"; GO=$GO_CLOSURE  # chaîne qui compile closure
 CAS=$HOME/.cache/supply-chain-argo-l3/fermetures/reel/uv-docker
 if [ -e "$W" ]; then echo "ARRÊT : $W existe déjà"; exit 1; fi
 for p in "$UV" "$PY" "$GO" "$CAS/src/uv.lock" "$CAS/nous/deps"; do [ -e "$p" ] || { echo "ARRÊT : $p absent"; exit 1; }; done

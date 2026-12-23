@@ -107,7 +107,7 @@ GB=/gems/actionpack-8.1.3.gem; mkdir -p "$W/x5-bundler"; source_de bundler "$W/x
 CAPX=$CAPG temoin altere "--altere $GB" "HERMETO_BUNDLER__PROXY_URL=$M/rubygems-proxy/" '{"type": "bundler"}' "$W/x5-bundler/s"
 CAPX=$CAPG temoin redirige "--redirige $GB" "HERMETO_BUNDLER__PROXY_URL=$M/rubygems-proxy/" '{"type": "bundler"}' "$W/x5-bundler/s"
 d=$W/temoin-redirige-absolue; mkdir -p "$d/maison"; cp -r "$W/x5-bundler/s" "$d/source"
-CAPX=$CAPG isole "$d.journal" "--redirige-vers https://127.0.0.1:18444 $GB" "python3 -I $BANC/mandataire_banc.py 18444 $CAPG $d.journal2 $W/tls/srv.pem $W/tls/srv.key copie > /dev/null 2>&1 & sleep 1; env -i HOME=$d/maison PATH=/usr/bin:/bin SSL_CERT_FILE=$W/tls/ac.pem HERMETO_BUNDLER__PROXY_URL=$M/rubygems-proxy/ $W/bin/hermeto fetch-deps '{\"type\": \"bundler\"}' --source $d/source --output $d/output > $d.log 2>&1"
+CAPX=$CAPG isole "$d.journal" "--redirige-vers https://127.0.0.1:18444 $GB" "python3 -I $BANC/mandataire_banc.py 18444 $CAPG $d.journal2 $W/tls/srv.pem $W/tls/srv.key copie > /dev/null 2>&1 & m2=\$!; sleep 1; env -i HOME=$d/maison PATH=/usr/bin:/bin SSL_CERT_FILE=$W/tls/ac.pem HERMETO_BUNDLER__PROXY_URL=$M/rubygems-proxy/ $W/bin/hermeto fetch-deps '{\"type\": \"bundler\"}' --source $d/source --output $d/output > $d.log 2>&1; x=\$?; kill \$m2; (exit \$x)"  # second mandataire arrêté lui aussi
 r=$?
 echo "X5 redirige-absolue (recul nommé, code 0 attendu) : code $r ; bom.json $([ -e "$d/output/bom.json" ] && echo oui || echo non) ; 302 servis : $(grep -c '^302' "$d.journal") ; servi par le port 18444 : $(tr '\n' ' ' < "$d.journal2" 2>/dev/null)"
 # le client de closure, éprouvé sur le porteur pip (deux sdists purs, cadrage-bundler-binaire.md, PP-1) : refus par ses portes
