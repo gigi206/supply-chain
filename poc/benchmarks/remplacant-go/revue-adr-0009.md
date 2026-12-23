@@ -19,3 +19,9 @@ Grype absente du poste ». **C'est faux aujourd'hui** : une base valide, constru
 | PG-5 | deb et rpm : le SBOM se lit, mais Grype a besoin de la distribution. Avis attendus avec `--distro` ; sans elle, N. |
 
 **Limite connue d'avance** : la base date du 30 novembre. Le témoin juge la lecture des SBOM, pas l'état des avis du jour.
+
+## Témoin N-yarn4, joué pendant la revue
+
+Le tableau du 4 décembre le donne non rejoué : l'outil ne contrôlait alors pas la somme de yarn 4 à la récupération. Le vrai yarn télécharge
+depuis le 7 décembre. **Prédiction NY-1**, écrite avant la mesure (`banc/yarn4_somme_fausse.sh`) : une somme de `yarn.lock` changée d'un
+caractère fait refuser le projet (code non nul, aucun zip gardé) ; le même projet intact donne le code 0.

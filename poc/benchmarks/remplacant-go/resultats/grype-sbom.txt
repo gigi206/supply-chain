@@ -1,0 +1,36 @@
+début 2026-12-23T14:10:53Z ; closure 8b5cb91bbc208eff ; 0.104.1 ; base : 2026-11-30T06:29:54Z
+f-sample : closure code 0 ; 4 files, 219091 bytes, 4 components, 4 edges, 0 refused
+f-go-yq : closure code 0 ; 109 files, 20833479 bytes, 34 components, 71 edges, 0 refused
+f-go-oras : closure code 0 ; 86 files, 57497109 bytes, 28 components, 60 edges, 0 refused
+f-cargo-fd : closure code 0 ; 88 files, 21261116 bytes, 89 components, 171 edges, 0 refused
+f-yarn-traefik : closure code 0 ; 622 files, 359736958 bytes, 662 components, 1413 edges, 0 refused
+f-pnpm-ni : closure code 0 ; 10522 files, 1250789604 bytes, 523 components, 966 edges, 0 refused
+f-npm-setup-node : closure code 0 ; 474 files, 48851498 bytes, 475 components, 1046 edges, 0 refused
+f-npm-cache : closure code 0 ; 584 files, 48932092 bytes, 585 components, 1373 edges, 0 refused
+f-lodash-nu : closure code 0 ; 1 files, 316680 bytes, 1 components, 0 edges, 0 refused
+f-lodash : closure code 0 ; 1 files, 316680 bytes, 1 components, 0 edges, 0 refused
+f-rpm : closure code 0 ; 222 files, 219543349 bytes, 222 components, 895 edges, 0 refused
+f-pip-sigstore : closure code 0 ; 207 files, 168539550 bytes, 218 components, 0 edges, 0 refused
+f-uv-docker : closure code 0 ; 615 files, 91503295 bytes, 663 components, 78 edges, 0 refused
+f-deb : closure code 0 ; 167 files, 240140655 bytes, 162 components, 456 edges, 0 refused
+f-propshaft : closure code 0 ; 86 files, 31547392 bytes, 87 components, 184 edges, 0 refused
+cargo-fd : CycloneDX code 0, 0 avis ; SPDX code 0, 0 avis ; mêmes avis : oui ; Hermeto code 0, 0 avis, absents de closure : 0 , en plus chez closure : 0 
+deb : CycloneDX code 0, 0 avis ; SPDX code 0, 0 avis ; mêmes avis : oui
+go-oras : CycloneDX code 0, 2 avis ; SPDX code 0, 2 avis ; mêmes avis : oui ; Hermeto code 0, 3 avis, absents de closure : 2 [('GHSA-298f-872v-2rcx', 'oras.land/oras', 'v0.0.0-19700101000000-c80f9c02735b'), ('GHSA-4v7x-pqxf-cx7m', 'net/http', '')], en plus chez closure : 1 [('GHSA-298f-872v-2rcx', 'oras.land/oras', '')]
+go-yq : CycloneDX code 0, 0 avis ; SPDX code 0, 0 avis ; mêmes avis : oui ; Hermeto code 0, 1 avis, absents de closure : 1 [('GHSA-4v7x-pqxf-cx7m', 'net/http', '')], en plus chez closure : 0 
+lodash : CycloneDX code 0, 4 avis ; SPDX code 0, 3 avis ; mêmes avis : NON [('GHSA-29mw-wpgm-hmr9', 'lodash', '4.17.20'), ('GHSA-35jh-r3h4-6jhm', 'lodash', '4.17.20'), ('GHSA-4xc9-xhrj-v574', 'lodash', ''), ('GHSA-p6mc-m468-83gw', 'lodash', '')]
+lodash-nu : CycloneDX code 0, 0 avis ; SPDX code 0, 0 avis ; mêmes avis : oui
+npm-cache : CycloneDX code 0, 59 avis ; SPDX code 0, 59 avis ; mêmes avis : oui ; Hermeto code 0, 59 avis, absents de closure : 0 , en plus chez closure : 0 
+npm-setup-node : CycloneDX code 0, 11 avis ; SPDX code 0, 11 avis ; mêmes avis : oui ; Hermeto code 0, 11 avis, absents de closure : 0 , en plus chez closure : 0 
+pip-sigstore : CycloneDX code 0, 0 avis ; SPDX code 0, 0 avis ; mêmes avis : oui ; Hermeto code 0, 0 avis, absents de closure : 0 , en plus chez closure : 0 
+pnpm-ni : CycloneDX code 0, 41 avis ; SPDX code 0, 41 avis ; mêmes avis : oui ; Hermeto code 0, 48 avis, absents de closure : 10 [('GHSA-238p-pmpm-9mq7', 'katex', '0.16.8'), ('GHSA-3wc5-fcw2-2329', 'katex', '0.16.8'), ('GHSA-64fm-8hw2-v72w', 'katex', '0.16.8')], en plus chez closure : 3 [('GHSA-82fw-gwwq-j7x9', '@vitest/mocker', '4.1.10'), ('GHSA-p498-v437-472g', '@humanfs/node', '0.16.6'), ('GHSA-qxg6-89mg-rqv8', '@vitest/mocker', '4.1.10')]
+propshaft : CycloneDX code 0, 42 avis ; SPDX code 0, 42 avis ; mêmes avis : oui
+rpm : CycloneDX code 0, 0 avis ; SPDX code 0, 0 avis ; mêmes avis : oui
+sample : CycloneDX code 0, 5 avis ; SPDX code 0, 5 avis ; mêmes avis : oui
+uv-docker : CycloneDX code 0, 14 avis ; SPDX code 0, 14 avis ; mêmes avis : oui ; Hermeto code 0, 2 avis, absents de closure : 0 , en plus chez closure : 12 [('GHSA-36hh-v3qg-5jq4', 'pyo3', '0.24.1'), ('GHSA-36hh-v3qg-5jq4', 'pyo3', '0.25.1'), ('GHSA-36hh-v3qg-5jq4', 'pyo3', '0.26.0')]
+yarn-traefik : CycloneDX code 0, 3 avis ; SPDX code 0, 3 avis ; mêmes avis : oui ; Hermeto code 0, 3 avis, absents de closure : 0 , en plus chez closure : 0 
+deb.distro (distribution donnée en option) : code 0, 0 avis
+rpm.distro (distribution donnée en option) : code 0, 0 avis
+lodash : [('GHSA-29mw-wpgm-hmr9', 'lodash', '4.17.20'), ('GHSA-35jh-r3h4-6jhm', 'lodash', '4.17.20'), ('GHSA-r5fr-rjxr-66jc', 'lodash', '4.17.20'), ('GHSA-xxjr-mmjv-4gpg', 'lodash', '4.17.20')]
+lodash sans purl déclaré : []
+fin 2026-12-23T14:14:30Z
