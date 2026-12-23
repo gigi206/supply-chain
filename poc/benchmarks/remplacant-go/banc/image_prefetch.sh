@@ -62,7 +62,11 @@ etape_entrees() {
   cp "$ca/etc/ssl/certs/ca-bundle.crt" "$c/ca-certificates.crt"
   cp "$T/closure-a" "$c/closure"
   nix path-info -r "$py" "$gi" "$ca" "$no" | sort > "$T/cloture.txt"
-  while read -r p; do cp -a --parents "$p" "$c/"; done < "$T/cloture.txt"
+  # chemin relatif : cp d'uutils 0.12.0 (hôte, mise à jour du 15/12/2026) prend « --parents /chemin/absolu » pour la source elle-même
+  (cd / && while read -r p; do cp -a --parents "${p#/}" "$c/"; done < "$T/cloture.txt")
+  nix path-info -r --json "$py" "$gi" "$ca" "$no" | jq -r 'if type == "array" then .[] | [.path, .narHash] else to_entries[] | [.key, .value.narHash] end | @tsv' | sort > "$T/nar.tsv"
+  while read -r p h; do [ "$(nix hash path "$c$p")" = "$h" ] || echo "$p"; done < "$T/nar.tsv" > "$T/nar-ecarts.txt"
+  egal "copies de la clôture différentes de leur narHash, sur $(wc -l < "$T/nar.tsv")" "$(wc -l < "$T/nar-ecarts.txt")" 0
   nix path-info -r --json "$no" > "$T/node.json"
   printf 'py=%s\ngi=%s\nno=%s\n' "$py" "$gi" "$no" > "$T/chemins.env"
   cat "$T/chemins.env"
