@@ -206,3 +206,11 @@ Toujours sur l'hôte, pour gomod et npm seulement.
 - **C1** : construite sur l'hôte, deux constructions comparées. Prix accepté : pas de provenance signée. C3 (par la plateforme) reste possible ensuite.
 
 C'est une méthode : rien n'est construit avec le nouveau verrou, ni signé, ni mis en service.
+
+## 11. Additif du 2026-12-23T22:02:07Z : image construite avec son propre verrou
+
+Fait sur « Préparer l'image (Reco.) » ([cadrage-image-prefetch.md](cadrage-image-prefetch.md), dernière partie). Verrou [banc/image-prefetch/flake.lock](banc/image-prefetch/flake.lock) sur `nixos-26.11` ; node 22.24.0,
+npm 10.9.9, git 2.56.1, python 3.13.18, Go 1.27.5, closure `a1f65bbb…`. Image `sha256:92150d07…`, identique sur deux constructions ; mêmes fermetures que sur l'hôte et qu'à l'essai précédent.
+- **Neuf** : l'image pose `CLOSURE_NPM_CLI`, car ce nixpkgs sépare npm de node.
+- **Monter le verrou** : changer l'adresse dans `flake.nix`, refaire `flake.lock`, rejouer `banc/image_prefetch.sh closure entrees construire essais facade` (environ 6 minutes, sans rejeu complet : closure ne change pas).
+- **Avant une signature** : verrou à remonter pour openssl 3.5.10, puis avis de Grype à trier avec une base du jour.

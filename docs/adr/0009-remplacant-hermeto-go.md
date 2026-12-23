@@ -74,7 +74,7 @@ Binaire en vigueur : `a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62e
 - **Constructions hors réseau** depuis la seule fermeture, entre autres sample-app, cargo, bundler, yarn 1, Maven, meson, CMake et pnpm.
 - **SBOM** : 68 SPDX et 90 CycloneDX valides. À part, avec un binaire antérieur, 21 SPDX sur 21 valides au [schéma officiel](../../poc/benchmarks/remplacant-go/resultats/spdx-schema-officiel.txt).
 - **Failles vues par Grype**, à un seul dépôt, face aux paquets installés ([détail](../../poc/benchmarks/remplacant-go/cadrage-noms-sbom.md)) : deb 410 sur 410 ; rpm 634 sur 634 avec `--distro`, et 582 par la commande compatible.
-- **Image**, essai à part ([journal](../../poc/benchmarks/remplacant-go/resultats/image-prefetch-c32c4143.txt)), avec le binaire précédent (`c32c4143…`) et l'ancien verrou Nix : identique sur deux constructions, et mêmes fermetures dans l'image et sur l'hôte, pour gomod et npm.
+- **Image**, à part ([journal](../../poc/benchmarks/remplacant-go/resultats/image-prefetch-a1f65bbb.txt)), avec son propre verrou Nix à jour : identique sur deux constructions, et mêmes fermetures dans l'image et sur l'hôte, pour gomod et npm, sur deux projets.
 
 ## Ce qui n'est pas tenu ou pas mesuré (réserves)
 
@@ -97,7 +97,7 @@ Binaire en vigueur : `a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62e
 ## Décidé, pas encore fait
 
 1. Trois retouches, groupées au prochain changement de l'outil et suivies d'un seul rejeu : liste des licences SPDX 3.29.0, relation `PROVIDED_DEPENDENCY_OF` pour Maven `provided`, Go 1.27.5. *(**Fait** le 2026-12-23T21:43:30Z : rejeu 46 égal au 45 aux aléas connus près, binaire `a1f65bbb…` en vigueur ; voir [cadrage-trois-retouches.md](../../poc/benchmarks/remplacant-go/cadrage-trois-retouches.md).)*
-2. L'image avec son propre verrou Nix, à jour.
+2. L'image avec son propre verrou Nix, à jour. *(**Construite et essayée sur l'hôte** le 2026-12-23T22:02:07Z, ni publiée ni signée ; avant une signature, remonter le verrou pour openssl 3.5.10 : [cadrage](../../poc/benchmarks/remplacant-go/cadrage-image-prefetch.md).)*
 3. Avant tout service : donner au dossier des sources le nom du projet, car il devient la racine du SBOM (`depot` dans la tâche actuelle).
 4. Avant tout service deb : écrire `debs.lock.yaml` dans la chaîne. Seul un script de banc le tire aujourd'hui de `verrou-deb.txt`.
 

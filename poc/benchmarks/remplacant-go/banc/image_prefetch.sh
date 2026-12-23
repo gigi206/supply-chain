@@ -181,7 +181,7 @@ FIN
   compare "IV-5 hôte et hôte avec node et git de nix" "$E/hote-chalk" "$E/hote-chalk-nix"
   echo "== témoins"
   cp -r "$E/hote-sample" "$E/altere"; f=$(find "$E/altere/deps" -type f | sort | head -1); chmod u+w "$f"; printf x >> "$f"
-  compare "IV-6 témoin de la comparaison (KO attendu)" "$E/hote-sample" "$E/altere"
+  compare "témoin de la comparaison (KO attendu)" "$E/hote-sample" "$E/altere"
   echo "IV-7 sans réseau : $(tail -1 "$E/reseau.txt") ; $(grep -m1 EAI_AGAIN "$E/reseau.txt" | cut -c1-200)"
   echo "IV-7 sans CLOSURE_GIT : $(tail -1 "$E/git.txt") ; $(grep -m1 'git missing' "$E/git.txt" | cut -c1-200)"
   echo "IV-7 sans node : $(tail -1 "$E/node.txt") ; $(grep -m1 'node not found' "$E/node.txt" | cut -c1-200)"

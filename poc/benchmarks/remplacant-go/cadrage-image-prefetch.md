@@ -142,3 +142,31 @@ liste revue, ni signature. closure n'est pas modifié.
 **Relevé sans prédiction** : failles vues par Grype dans l'ancienne et la nouvelle image, avec la base locale.
 
 **Réserve connue d'avance** : le npm 10.9.9 et le go 1.27.5 de l'image ne sont couverts que par ces deux projets. Les bancs du rejeu tournent avec npm 10.9.4 et go 1.27.3.
+
+## Verdicts (2026-12-23T22:02:07Z)
+
+Journal : [image-prefetch-a1f65bbb.txt](resultats/image-prefetch-a1f65bbb.txt), de 21:55:38Z à 22:01:41Z. La façade y figure deux fois : le premier passage a été coupé par la limite de temps de la commande de
+session, le second est complet.
+
+| N° | Issue | Mesure |
+|---|---|---|
+| IV-1 | **tenue** | `a1f65bbb…` deux fois ; Go 1.27.5 égal à sum.golang.org. |
+| IV-2 | **tenue** | 56 chemins copiés, 0 écart de narHash ; contenus et signatures vérifiés pour les cinq entrées et leur clôture. |
+| IV-3 | **tenue** | `sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40` deux fois ; archive de 234 Mo (221 avant). |
+| IV-4 | **tenue** | 7 fichiers, arbre `1ba80855febed743` : image, hôte, hôte avec node et git de Nix, essai précédent. |
+| IV-5 | **tenue** | 14 fichiers, arbre `bd56a6d1f326a417`, idem. |
+| IV-6 | **tenue** | Même arbre avec go 1.27.3 et go 1.27.5. |
+| IV-7 | **tenue** | Code 2 dans les quatre cas. Sans `CLOSURE_NPM_CLI`, closure nomme le fichier absent de `nodejs-slim` : la variable est donc nécessaire. |
+| IV-8 | **tenue** | sample-app admis, npm-chalk refusé (code 1). |
+| IV-9 | **tenue** | 9 fichiers égaux, chemin des sources neutralisé dans `.build-config.json` (une ligne). |
+
+Témoin de la comparaison : un octet ajouté est vu, et le fichier nommé.
+
+**Relevé Grype** ([image-prefetch-grype.txt](resultats/image-prefetch-grype.txt), base du 30/11/2026, donc sans les avis de décembre) : 241 avis avec l'ancien verrou, **62** avec le nouveau ; de 12 à 2 critiques.
+Les 62 ne sont pas triés un par un. Lu :
+- **libssh2** (10, dont un critique) : nixpkgs applique un correctif pour chacune des dix failles ; Grype ne lit que la version. Correctifs lus par leur nom, non relus.
+- **Modules de Go** (l'autre critique compris) : relevés dans les fichiers `go.mod` des sources de Go 1.27.5, dernière version de Go ; atteignabilité non mesurée.
+- **openssl 3.5.9** (12, dont 9 élevés) : corrigés en 3.5.10, absente de ce nixpkgs. **À reprendre avant une signature**, en montant le verrou.
+- **sqlite** (1, élevé), python (8), busybox (3), ada (1) : aucun critique ; non étudiés.
+
+**Bilan** : l'image à jour est prête **sur l'hôte**, pour gomod et npm. Elle n'est ni publiée, ni signée, ni essayée dans un pod. Hermeto 0.64.0 reste en service.

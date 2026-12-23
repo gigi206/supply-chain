@@ -713,3 +713,6 @@ Le code du dépôt est donc en avance sur le binaire : `c32c4143…` reste en vi
 **Additif du 2026-12-23T21:43:30Z : `a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62edc5be8` est le binaire en vigueur**, à la place de `c32c4143…`. Rejeu 46 égal au 45, aux aléas connus près
 ([cadrage-trois-retouches.md](cadrage-trois-retouches.md), dernière section). Il porte les trois retouches : liste SPDX 3.29.0, `PROVIDED_DEPENDENCY_OF` pour Maven, Go 1.27.5. Code du dépôt et binaire sont de nouveau
 alignés. Le `go` que closure exécute pour gomod reste 1.27.3 dans les bancs. **À refaire** : l'essai d'image, qui vaut pour `c32c4143…`.
+
+**Additif du 2026-12-23T22:02:07Z : image de prefetch prête sur l'hôte, avec `a1f65bbb…` et son propre verrou Nix à jour** ([cadrage-image-prefetch.md](cadrage-image-prefetch.md), dernière partie). gomod et npm seulement ; mêmes fermetures dans l'image et
+sur l'hôte. Ni publiée, ni signée, ni essayée dans un pod. L'essai « à refaire » de l'additif précédent est fait.
