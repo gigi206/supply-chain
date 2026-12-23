@@ -191,7 +191,7 @@ Commit `226bde6c`, binaire `c32c4143…`, de 2026-12-23T16:52:14Z à 2026-12-23T
 
 **TD-6 tenue.** Les sept prédictions de l'additif le sont.
 
-**Binaire en vigueur depuis le 2026-12-23T18:03:44Z, sous réserve des cinq choix à valider : `c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5a97d92`**, à la place de `4d7f35bb…` (même
+**Binaire en vigueur depuis le 2026-12-23T18:03:44Z : `c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5a97d92`**, à la place de `4d7f35bb…` (même
 compilation). Copie : `~/.cache/supply-chain-argo-l3/remplacant-go/en-vigueur/closure-c32c4143`.
 
 ### Relecture du 2026-12-23T18:07:38Z
@@ -203,3 +203,9 @@ compilation). Copie : `~/.cache/supply-chain-argo-l3/remplacant-go/en-vigueur/cl
   fait pour deb.
 - **Limites** : `trixie-backports` avec `trixie-security` mais sans `trixie` reste de distribution inconnue ; `closure env` refuse un dépôt dont les fichiers seraient vraiment sous
   `updates/main/` ; `apt` n'est pas mesuré sur Debian 12.
+
+## Validation du propriétaire (2026-12-23T18:22:01Z)
+
+**« Valide »**, en réponse à « Validez-vous mes cinq choix sur les SBOM ? » : PURL de Hermeto dans la façade (582 failles rpm sur 634) ; distribution rpm non écrite ; racine SPDX
+`<dossier> (sources)` ; version rpm complète dans la façade ; sid et testing limités aux avis de leur version. Les mentions « à valider » plus haut sont closes. Le binaire `c32c4143…` est en
+vigueur sans réserve. **D14** (refuser un scan sans distribution) reste ouverte, du côté du scan. Chapitre clos.

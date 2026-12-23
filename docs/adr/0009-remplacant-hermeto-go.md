@@ -800,4 +800,4 @@ d'une dépendance. **Mesure**, face aux paquets installés lus par syft : 410 fa
 de Hermeto et en montre 582. Rejeu 44 égal au 43, binaire `4d7f35bb`. **Prix** : pour rpm, celui qui scanne donne la distribution. **Rectifié le
 2026-12-23T16:43:51Z** : closure refusait tout paquet de `trixie-security`, `-updates` et `-backports`, dont l'index n'existe qu'en `.xz` ; les verdicts deb de cet ADR ne valaient que
 pour un verrou au seul dépôt principal. Corrigé sur « Oui corrige tout » (binaire `c32c4143`, en vigueur : rejeu 45 égal au 44). Mesuré à plusieurs dépôts : Debian 13 269 avis sur 269,
-Debian 12 187 sur 187, Ubuntu 24.04 231 sur 231. Cinq choix de session restent à valider (cadrage). Statut inchangé : **Proposé**.
+Debian 12 187 sur 187, Ubuntu 24.04 231 sur 231. Cinq choix de session validés par le propriétaire le 2026-12-23T18:22:01Z (« Valide »). Statut inchangé : **Proposé**.

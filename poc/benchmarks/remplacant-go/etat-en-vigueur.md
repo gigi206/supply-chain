@@ -684,7 +684,7 @@ Essai du 2026-12-23 ([cadrage-image-prefetch.md](cadrage-image-prefetch.md)), po
 remonter d'avis (défaut, non corrigé). « Base de Grype absente du poste » ([verdicts-prototype.md](verdicts-prototype.md), section 4) est périmé : une base
 valide est dans le banc des fermetures. N-yarn4 est tenu. P-consommateurs et N-mutations restent non joués.
 
-## SBOM deb et rpm lisibles par les scanners (correction décidée le 2026-12-23, variante à valider, écrit le 2026-12-23T16:02:14Z)
+## SBOM deb et rpm lisibles par les scanners (décidé et validé le 2026-12-23, écrit le 2026-12-23T16:02:14Z)
 
 **Décision** : « Corriger d'abord les deux défauts ». Cadrage et verdicts : [cadrage-noms-sbom.md](cadrage-noms-sbom.md).
 
@@ -693,7 +693,7 @@ valide est dans le banc des fermetures. N-yarn4 est tenu. P-consommateurs et N-m
   PURL de Hermeto dans la façade ; **racine SPDX** : `<dossier> (sources)`.
 - **Effet mesuré** face aux paquets installés lus par syft : deb 410 failles sur 410 ; rpm 634 sur 634 avec `--distro`, 582 par la façade.
 - **Rejeu 44** égal au rejeu 43, aux aléas connus près.
-- **À valider** : cinq choix de session (cadrage, « Relecture », et forme de sid et testing).
+- **Cinq choix validés** par le propriétaire le 2026-12-23T18:22:01Z (« Valide » ; cadrage, dernière section).
 - **Restes** : rpm sans `--distro` ne remonte rien, et le dit.
 
 **Additif du 2026-12-23T16:43:51Z, « Oui corrige tout » : tous les dépôts deb** (cadrage, « tous les dépôts »). Jusqu'à `4d7f35bb`, closure **refusait** tout paquet de `-security`, `-updates` et
