@@ -4,7 +4,7 @@
 [feasibility](../faisabilite-go.md), [first-pass verdicts](../verdicts-prototype.md), [second-pass predictions](../predictions-suite.md)
 and [verdicts](../verdicts-suite.md)). The frozen Python prototype `fermer.py` (`2c396824`) is the oracle of part R.
 
-One binary, **no third-party dependency**: the Go 1.24 standard library only (`go.mod` has no `require`). It builds offline:
+One binary, **no third-party dependency**: the Go 1.27 standard library only (`go.mod` has no `require`). It builds offline:
 
 ```bash
 CGO_ENABLED=0 GOPROXY=off GOFLAGS=-mod=mod go build -trimpath -buildvcs=false -ldflags='-s -w -buildid=' -o closure ./cmd/closure

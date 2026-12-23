@@ -1,0 +1,3 @@
+binaire 8b5cb91bbc208eff
+SHA1 : code 5 ; négociation vue par openssl : Peer signing digest: SHA1 Peer signature type: ecdsa_sha1  ; demandes servies :  ; sdists : 0 ; ERROR https://127.0.0.1:18443/repository/pypi-proxy/simple/mdurl/: Get "https://127.0.0.1:18443/repository/pypi-proxy/simple/mdurl/": remote error: tls: handshake failure
+SHA256 : code 0 ; négociation vue par openssl : Peer signing digest: SHA256 Peer signature type: ecdsa_secp256r1_sha256  ; demandes servies : 4 ; sdists : 2 ; 

@@ -166,7 +166,7 @@ func ParseInput(pkg, source string) (*Request, error) {
 		switch typ {
 		case "x-uv":
 			// the tool's env writes no uv settings (Hermeto: UV_OFFLINE, UV_FIND_LINKS, UV_FROZEN, uv.lock rewritten): refused
-			// rather than a closure uv could not use (uv not measured: not installed on the bench host)
+			// rather than a closure uv could not use (uv measured, cadrage-uv-binaire.md: it keeps no file of the lockfile)
 			return nil, fail(codeUnsupported, "x-uv: not served by closure (no uv settings written)")
 		case "pnpm":
 			// fetched by the real pnpm into its store and served by env on that store (cadrage-pnpm-binaire.md, chapter pnpm);

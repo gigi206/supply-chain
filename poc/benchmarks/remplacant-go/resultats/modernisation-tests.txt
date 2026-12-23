@@ -1,0 +1,28 @@
+?   	closure/bench/probe-ini	[no test files]
+?   	closure/bench/probe-toml	[no test files]
+?   	closure/bench/probe-xz	[no test files]
+?   	closure/bench/probe-yaml	[no test files]
+ok  	closure/cmd/closure
+ok  	closure/internal/closure
+ok  	closure/internal/common
+ok  	closure/internal/debian
+ok  	closure/internal/digest
+ok  	closure/internal/environment
+ok  	closure/internal/format/inistrict
+ok  	closure/internal/format/jsonstrict
+ok  	closure/internal/format/tomlstrict
+?   	closure/internal/format/xmltree	[no test files]
+ok  	closure/internal/format/yamlstrict
+ok  	closure/internal/gitrepo
+ok  	closure/internal/hermeto
+ok  	closure/internal/licenses
+ok  	closure/internal/lockfiles
+ok  	closure/internal/network
+?   	closure/internal/pyrepr	[no test files]
+ok  	closure/internal/regproxy
+ok  	closure/internal/rpm
+ok  	closure/internal/sbom
+?   	closure/internal/spdxlic	[no test files]
+ok  	closure/internal/sqlite
+?   	closure/internal/value	[no test files]
+ok  	closure/internal/xz
