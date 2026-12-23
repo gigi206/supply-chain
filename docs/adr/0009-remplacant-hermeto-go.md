@@ -98,7 +98,7 @@ Binaire en vigueur : `a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62e
 ## Décidé, pas encore fait
 
 1. Trois retouches, groupées au prochain changement de l'outil et suivies d'un seul rejeu : liste des licences SPDX 3.29.0, relation `PROVIDED_DEPENDENCY_OF` pour Maven `provided`, Go 1.27.5. *(**Fait** le 2026-12-23T21:43:30Z : rejeu 46 égal au 45 aux aléas connus près, binaire `a1f65bbb…` en vigueur ; voir [cadrage-trois-retouches.md](../../poc/benchmarks/remplacant-go/cadrage-trois-retouches.md).)*
-2. L'image avec son propre verrou Nix, à jour. *(**Construite et essayée sur l'hôte** le 2026-12-23T22:02:07Z, ni publiée ni signée ; avant une signature, attendre openssl 3.5.10 dans `nixos-26.11`, puis monter le verrou : [cadrage](../../poc/benchmarks/remplacant-go/cadrage-image-prefetch.md).)*
+2. L'image avec son propre verrou Nix, à jour. *(**Construite et essayée sur l'hôte** le 2026-12-23T22:02:07Z, publiée dans Zot pour le pod d'essai le 2026-12-23T22:34:49Z, sans tag ni signature ; avant une signature, attendre openssl 3.5.10 dans `nixos-26.11`, puis monter le verrou : [cadrage](../../poc/benchmarks/remplacant-go/cadrage-image-prefetch.md).)*
 3. Avant tout service : donner au dossier des sources le nom du projet, car il devient la racine du SBOM (`depot` dans la tâche actuelle). *(**Fait dans la tâche d'essai**, jouée sur l'hôte seulement le 2026-12-23 : racine `sample-app` ; ni signée ni en service : [cadrage](../../poc/benchmarks/remplacant-go/cadrage-pod-closure.md).)*
 4. Avant tout service deb : écrire `debs.lock.yaml` dans la chaîne. Seul un script de banc le tire aujourd'hui de `verrou-deb.txt`.
 

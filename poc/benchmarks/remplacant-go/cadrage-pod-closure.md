@@ -164,3 +164,22 @@ Accord du propriétaire : « Publier l'image (Reco.) », pour `plateforme/outils
 | Z-2 | Publication en code 0 ; relue sans compte par son digest, manifeste et chaque blob compris, égaux à l'archive | un refus, un digest différent |
 | Z-3 | L'image en service (`outils-prefetch@68e0ae70…`) répond toujours 200 ; le dépôt neuf n'a aucun tag | autre chose |
 | Z-4 | Politiques réseau du cluster : N, relevées telles quelles | sans objet |
+
+### Verdicts de la publication (2026-12-23T22:36:31Z)
+
+Journal : [resultats/pod-closure-publication.txt](resultats/pod-closure-publication.txt). `sc-stockage` et `sc-confiance` rallumées à 22:33:57Z et 22:34:06Z ; `sc-build` laissée éteinte, inutile ici. Éteintes ensuite toutes les deux
+(relevé 2026-12-23T22:36:31Z).
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| Z-1 | droits de Zot en service égaux au dépôt ; aucune règle propre à `plateforme/` | **tenue** |
+| Z-2 | publiée de 22:34:42Z à 22:34:49Z ; manifeste et 7 blobs relus sans compte, égaux à leur digest | **tenue** |
+| Z-3 | image en service : 200 ; dépôt neuf sans tag | **tenue** |
+| Z-4 | aucune politique du cluster ne vise les pods de `builds` ; quatre visent des nœuds ou d'autres espaces, une les intercepteurs | relevé |
+
+- **Image publiée** : `sc-stockage.poc.test:5000/plateforme/outils-prefetch-closure@sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40`. Ni signée, ni référencée par une tâche.
+- **Sans tag, elle est gardée** : le ramasse-miettes de Zot est actif, mais la règle `**` a `deleteUntagged: false` (lu en service). L'image en service n'a pas de tag non plus.
+- **Étiquettes du vrai pod** : celles de Tekton en plus (`pipeline`, `taskRun`, `managed-by`…). La seule commune, `tekton.dev/task`, est celle que lit `prefetch-sortie`.
+- **Horodatage** : trois jobs ont échoué pendant le premier allumage (créés à 22:24:31Z, 22:25:17Z et 22:26:00Z), un quatrième était encore actif au relevé. OpenBao était scellé ; la cause n'a pas été lue dans leurs journaux.
+  Le second allumage a pu en ajouter. Alertes Grafana non lues.
+- **Réserve inchangée** : openssl 3.5.9 dans l'image. À remplacer avant toute signature.

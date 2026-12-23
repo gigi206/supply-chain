@@ -1,0 +1,34 @@
+## releve_zot, début 2026-12-23T22:34:37Z
+OK   droits de Zot : comme au dépôt
+règle ** : {"anonymousPolicy":["read"],"policies":[{"actions":["read","create","update"],"users":["poc-ecriture"]}]} ; règles qui couvrent plateforme/ : []
+/dev/vda1        40G   22G   16G  58% /
+réseau du cluster : espaces-sans-politique pods={"matchExpressions":[{"key":"k8s:io.kubernetes.pod.namespace","operator":"In","values":["tekton-chains","tekton-pipelines","tekton-pipelines-resolvers","kyverno","local-path-storage","observabilite"]}]} nœuds="-"
+réseau du cluster : hote-commun pods="-" nœuds={}
+réseau du cluster : hote-confiance pods="-" nœuds={"matchLabels":{"zone":"confiance"}}
+réseau du cluster : hote-stockage pods="-" nœuds={"matchLabels":{"zone":"stockage"}}
+réseau du cluster : intercepteurs-declencheurs pods={"matchLabels":{"k8s:app":"tekton-triggers-core-interceptors","k8s:io.kubernetes.pod.namespace":"tekton-pipelines"}} nœuds="-"
+étiquettes du dernier vrai pod : {"app.kubernetes.io/managed-by":"tekton-pipelines","tekton.dev/memberOf":"tasks","tekton.dev/pipeline":"prefetch-sources-sample-app","tekton.dev/pipelineRun":"s4b-sources-2","tekton.dev/pipelineRunUID":"f6a3016e-716e-40a5-9d7c-5b82f6377a9b","tekton.dev/pipelineTask":"prefetch","tekton.dev/task":"prefetch-gomod","tekton.dev/taskRun":"s4b-sources-2-prefetch","tekton.dev/taskRunUID":"530a6423-145b-4e89-9e89-d7e2ac2d7983"}
+horodatage : horodatage-29960421 2026-12-18T20:21:00Z réussis=1 échecs=0 actifs=0
+horodatage : horodatage-29960422 2026-12-18T20:22:00Z réussis=1 échecs=0 actifs=0
+horodatage : horodatage-29967744 2026-12-23T22:24:31Z réussis=0 échecs=1 actifs=0
+horodatage : horodatage-29967745 2026-12-23T22:25:17Z réussis=0 échecs=1 actifs=0
+horodatage : horodatage-29967746 2026-12-23T22:26:00Z réussis=0 échecs=1 actifs=0
+horodatage : horodatage-29967747 2026-12-23T22:27:00Z réussis=0 échecs=0 actifs=1
+## releve_zot, fin 2026-12-23T22:34:38Z
+## publier, début 2026-12-23T22:34:42Z
+accord du propriétaire : « Publier l’image (Reco.) », 23/12/2026
+OK   digest résolu dans l'archive : sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40
+OK   présent : ~/.cache/supply-chain-poc/08/secrets/zot-poc-ecriture.password
+OK   présent : ~/.cache/supply-chain-poc/08/pki/ca-poc.crt
+OK   relue en lecture anonyme : sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40
+OK   sha256 du manifeste relu : sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40
+OK   blob ebc37afe85a1 : sha256:ebc37afe85a1d72544036a68f9b938ea212870835637cd43742ac14c10b7b0fb
+OK   blob 0a19e52c9da1 : sha256:0a19e52c9da1b4eb27c8a8d537a33bea38536c23e4fac4a30e687aee55f4ce85
+OK   blob 56fee6d0abbb : sha256:56fee6d0abbbc98ca37fadb28d4bcfb9a729c6e459561f79ecb8a9a729c7a81f
+OK   blob 5b70e551b46f : sha256:5b70e551b46f70ed9344672f95bc1bb3d9a2636a09576a2c53d34dd0c0fa97c7
+OK   blob 87c7ff4c4ad9 : sha256:87c7ff4c4ad9e9df607053643230816351526344a99a0b4230709dbcbd21212e
+OK   blob 702b86f11878 : sha256:702b86f11878f04c483be63a0bf0b44c8a4a259c1bfc6cecff5fb18e7583088f
+OK   blob 1e823189e5a1 : sha256:1e823189e5a19e15b2bd1de0deb4d31564ba9cf47e6fd4052b6513a3a620a2df
+tags du dépôt neuf : {"name":"plateforme/outils-prefetch-closure","tags":[]}
+image en service : 200
+## publier, fin 2026-12-23T22:34:49Z

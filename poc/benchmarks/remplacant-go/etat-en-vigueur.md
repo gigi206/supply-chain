@@ -723,3 +723,6 @@ sur l'hôte. Ni publiée, ni signée, ni essayée dans un pod. L'essai « à ref
 
 - **Additif du 2026-12-23 : état du cluster relevé, admission à blanc tenue** (« Allumer et relever (Reco.) », relevé 2026-12-23T22:27:04Z). Le pod d'essai et son volume sont admis par le serveur, cinq témoins fautifs refusés ; rien n'a été créé.
   Les règles de `durcissement.yaml` sont en `Deny` en service. Restent, chacun sur accord : publier l'image dans Zot, puis lancer le pod.
+
+- **Additif du 2026-12-23 : image de closure publiée dans Zot** (« Publier l'image (Reco.) », 2026-12-23T22:34:49Z), `plateforme/outils-prefetch-closure@sha256:92150d07…`, relue blob par blob, sans tag ni signature. Hermeto reste en
+  service. Restent : choisir `closure fetch` ou la façade, puis lancer le pod, sur accord.
