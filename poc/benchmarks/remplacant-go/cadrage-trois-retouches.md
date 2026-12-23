@@ -60,3 +60,14 @@ Journaux : [avant](resultats/retouches-spdx-avant.txt), [après](resultats/retou
 
 **« Garder partout (Reco.) »**, à « Dans les arbres de greffons Maven, quelle portée écrit-on pour `provided` ? ». La portée du verrou est écrite partout, arbres de greffons compris. Le code
 commité le fait déjà : rien à changer. Le choix ouvert ci-dessus est clos ; restent Go 1.27.5 et le rejeu.
+
+## Go 1.27.5 : accord et prédictions (2026-12-23T20:06:16Z, avant l'installation)
+
+**« Installer (Reco.) »**, à « J'installe Go 1.27.5 dans le cache du projet ? ». Tâche `outils:go-1.27.5` ; `banc/go_closure.sh` passera à cette version.
+
+| N° | Prédiction | Ce qui la démentirait |
+|---|---|---|
+| G1 | Le dossier extrait a l'empreinte de sum.golang.org, `h1:sPYjVmg/vHAi/rEghTfQ5CSKqd8QbAv6L5gH4KGPkms=` | une autre empreinte |
+| G2 | `go vet` et tous les tests Go passent, sans réglage `GODEBUG` embarqué | un échec |
+| G3 | Le binaire diffère de l'essai `cdba01a3…` ; deux compilations depuis deux dossiers sont identiques | même empreinte que l'essai, ou deux empreintes |
+| G4 | Le banc de témoins rend le même texte qu'avec l'essai en 1.27.3 | une ligne d'écart |

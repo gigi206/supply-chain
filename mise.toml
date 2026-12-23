@@ -84,6 +84,14 @@ GOMODCACHE="$POC_OUTILS/gomodcache" GOTOOLCHAIN=go1.27.3 GOPROXY=https://proxy.g
 "$POC_OUTILS/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/bin/go" version
 '''
 
+[tasks."outils:go-1.27.5"]
+description = "Go 1.27.5 comme module golang.org/toolchain, vérifié par sum.golang.org (compile closure, remplaçant de Hermeto ; installation accordée par le propriétaire le 23/12/2026 ; outils:go-1.27 reste en 1.27.3 pour les autres bancs)"
+run = '''
+set -eu
+GOMODCACHE="$POC_OUTILS/gomodcache" GOTOOLCHAIN=go1.27.5 GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org go version
+"$POC_OUTILS/gomodcache/golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64/bin/go" version
+'''
+
 [tasks."outils:go-1.26.9"]
 description = "Go 1.26.9 comme module golang.org/toolchain, vérifié par sum.golang.org (brique 08, étape C du correctif Kyverno : chaîne du binaire officiel v1.19.2, accord du propriétaire le 09/11/2026)"
 run = '''
