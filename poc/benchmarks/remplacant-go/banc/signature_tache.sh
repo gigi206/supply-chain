@@ -13,8 +13,8 @@ IMAGE=sc-stockage.poc.test:5000/plateforme/outils-prefetch-closure@sha256:92150d
 JOUE=$HOME/.cache/supply-chain-argo-l3/remplacant-go/pod; SORTIE=$ici/pod/prefetch-gomod.closure.signee.yaml; R=127.0.0.1:5077
 V1=$B/08-trust-plane/politique/taches/prefetch-gomod.signee.yaml; V2=$B/06-deb-sbuild/fermetures/prefetch-gomod.signee.yaml
 # objet de l'accord, épinglé après la répétition : sha256 du rendu, puis de la signée hors ligne de signature
-RENDU=
-SANS_SIG=
+RENDU=e5bd8b0804d63a6cc3477ec2137a565637924d4b39fa1a45f063d4ad085df9cd
+SANS_SIG=ee9ed04c04b3779bbcbf2c5fa6565f5f64911a76e08a72887a5041bf732f69ea
 N=0; KO=0; pid=
 attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
 verifie() { tkn task verify "$1" -K "$2" > "$W/verif.out" 2>&1 && echo acceptée || echo refusée; }
@@ -26,7 +26,7 @@ if [ "$mode" = signer ]; then
 fi
 [ "$(ss -ltn | grep -c ':5077 ')" = 0 ] || { echo "port 5077 occupé"; exit 1; }
 umask 077; W=$(mktemp -d "$HOME/.cache/supply-chain-argo-l3/remplacant-go/signature.XXXXXX")
-fin() { [ -z "$pid" ] || kill "$pid" 2>/dev/null; rm -r -f --one-file-system -- "${W:?}"; }; trap fin EXIT
+fin() { [ -z "$pid" ] || { kill "$pid"; wait "$pid"; } 2>/dev/null; rm -r -f --one-file-system -- "${W:?}"; }; trap fin EXIT
 for k in a b; do openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$W/$k.key" 2>/dev/null; openssl pkey -in "$W/$k.key" -pubout -out "$W/$k.pub"; done
 if [ "$mode" = signer ]; then cle=$CLE pub=$PUB autre=$W/a.pub; else cle=$W/a.key pub=$W/a.pub autre=$PUB; fi
 echo "# $mode, début $(date -u +%FT%TZ), $(git rev-parse --short=8 HEAD), tkn $(tkn version --component client 2>/dev/null)"

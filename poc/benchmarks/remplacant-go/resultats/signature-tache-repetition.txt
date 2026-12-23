@@ -1,0 +1,45 @@
+# repetition, début 2026-12-23T23:39:47Z, d4c996bc, tkn 0.46.2
+## rendu (commentaires d'en-tête retirés, image épinglée)
+     sha256 e5bd8b0804d63a6cc3477ec2137a565637924d4b39fa1a45f063d4ad085df9cd
+OK   rendu épinglé : e5bd8b0804d63a6cc3477ec2137a565637924d4b39fa1a45f063d4ad085df9cd
+## S-1 témoins en service
+OK   08-trust-plane/politique/taches/prefetch-gomod.signee.yaml, clé des tâches : acceptée
+OK   08-trust-plane/politique/taches/prefetch-gomod.signee.yaml, clé jetable : refusée
+     raison : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   06-deb-sbuild/fermetures/prefetch-gomod.signee.yaml, clé des tâches : acceptée
+OK   06-deb-sbuild/fermetures/prefetch-gomod.signee.yaml, clé jetable : refusée
+     raison : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+## S-2 signature
+OK   tkn task sign, code : 0
+OK   signée, sa clé : acceptée
+OK   signée, clé b : refusée
+     raison : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   signée, l'autre clé : refusée
+     raison : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   lignes de signature : 1
+     hors signature : ee9ed04c04b3779bbcbf2c5fa6565f5f64911a76e08a72887a5041bf732f69ea
+OK   hors signature, épinglée : ee9ed04c04b3779bbcbf2c5fa6565f5f64911a76e08a72887a5041bf732f69ea
+OK   hors signature, égale sous la clé b : ee9ed04c04b3779bbcbf2c5fa6565f5f64911a76e08a72887a5041bf732f69ea
+## S-3 négatifs
+OK   négatif 1 diffère de la signée : oui
+OK   négatif 2 diffère de la signée : oui
+OK   digest de l'image changé : refusée
+     raison : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   script changé : refusée
+     raison : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+## S-4 signé = joué dans le pod du 23/12
+OK   signée égale au rendu : True
+OK   script égal au script joué : True
+OK   script-0 : ea4bdd85
+OK   image : True
+OK   variables, mêmes noms et même ordre : True
+OK   contexte de sécurité du pas : True
+OK   montages de la tâche présents : True
+     montages du pod en plus : ['resultats', 'scripts', 'sortie']
+OK   comparaison menée au bout (lignes) : 8
+## S-5 bundles témoins, Zot jetable
+OK   bundle de la version 1 : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   bundle de la version 2 : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   bundle de la signée, deux poussées : sha256:27f85a563aadd8596a7ac55f04d07452993986e5e222a6bc8127415e48dfd086
+     (digest sans valeur ici : il dépend de la signature)
+## bilan : 27 contrôles, 0 écart(s), fin 2026-12-23T23:39:48Z

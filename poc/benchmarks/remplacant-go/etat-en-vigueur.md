@@ -734,3 +734,4 @@ sur l'hôte. Ni publiée, ni signée, ni essayée dans un pod. L'essai « à ref
 - **Additif du 2026-12-23T23:22:44Z : avis de l'image triés** (« Trier les avis (Reco.) »). Base Grype du 23/12, 168 avis dont 45 que Grype taisait à cause des noms Nix, aucun KEV. 25 atteints ou non écartés, plus CVE-2026-120664 : la demande échoue, sans
   fermeture fausse. Reste ajouté : `publier-fermeture` devra refuser un `refused` non vide.
   **Tri validé par le propriétaire** (« Valider le tri (Reco.) », relevé 2026-12-23T23:35:00Z) ; rien n'est signé, la signature se demande à part. Détail : [cadrage-tri-avis.md](cadrage-tri-avis.md).
+- **Additif du 2026-12-23T23:39:48Z : signature de `prefetch-gomod` répétée** avec des clés jetables, sans écart. On signe la tâche qui épingle l'image, pas l'image. La vraie signature attend l'accord du propriétaire : [cadrage-signature-tache.md](cadrage-signature-tache.md).

@@ -25,3 +25,17 @@ Condition remplie : tri des avis validé par le propriétaire ([cadrage-tri-avis
 | **S-3** | Un caractère changé dans le digest de l'image ou dans le script : signature refusée |
 | **S-4** | Script, image, variables, montages et contexte de sécurité égaux à ceux du pod joué le 23/12 (`script-0` : `ea4bdd85…`) |
 | **S-5** | Dans un Zot jetable, les bundles des deux versions en service retrouvent leur digest de la liste revue (`5e7e5662…`, `170bef53…`) |
+
+## Verdicts de la répétition (2026-12-23T23:39:48Z)
+
+**S-1 à S-5 tenues** ; journal : [resultats/signature-tache-repetition.txt](resultats/signature-tache-repetition.txt). Une première répétition, avant d'épingler les empreintes, avait donné les mêmes. La clé des tâches n'a pas été lue ; sans accord, `signer` s'arrête.
+
+**Objet de l'accord**
+- rendu : `e5bd8b0804d63a6cc3477ec2137a565637924d4b39fa1a45f063d4ad085df9cd`
+- signée, hors ligne de signature : `ee9ed04c04b3779bbcbf2c5fa6565f5f64911a76e08a72887a5041bf732f69ea`
+
+**Non montré** : l'admission de la tâche signée par le cluster, la relecture de l'image dans Zot (à faire au prochain allumage, que le bundle exigera), une exécution par Tekton. Le digest du bundle ne se connaît qu'après la vraie signature.
+
+**Ce qui obligerait à signer de nouveau** : tout changement du script ou de l'image, dont la montée d'openssl.
+
+**Suite, non décidée** : `publier-fermeture` en service publierait aussi `bom.spdx.json` et `closure.json`, et n'écarterait que `bom.json`. Elle demande une variante, un second pod, puis sa propre signature.
