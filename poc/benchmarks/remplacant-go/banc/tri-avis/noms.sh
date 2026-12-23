@@ -14,8 +14,5 @@ echo "OK   $(wc -l < "$T/noms-vus.txt") composants Nix, tous dans la table ; $(w
 q() { grype -q "cpe:2.3:a:$2:$3:*:*:*:*:*:*:*" -o json > "$T/noms/$1,${2/:/,},$3.json"; }; export -f q; export T
 { cat "$T/noms-demandes.txt"; echo "temoin git-scm:git 2.50.0"; } | xargs -P 6 -L1 bash -c 'q "$0" "$1" "$2"'
 echo "témoin git 2.50.0 : $(jq '.matches|length' "$T"/noms/temoin,*.json) avis (plus de 0 attendu)"
-# un « aucun avis » ne vaut que si la base connaît le produit : même demande à la version 0.0.1
-k() { r=$(grype -q "cpe:2.3:a:$2:0.0.1:*:*:*:*:*:*:*" -o json | sed -n '/^{/,$p' | jq '.matches|length'); [ "$r" = 0 ] && echo "$1" || echo "$1 connu"; }; export -f k
-xargs -P 6 -L1 bash -c 'k "$0" "$1"' < "$T/noms-demandes.txt" | sort -u > "$T/noms-connus.txt"
-echo "sans avis même en version 0.0.1 (zéro non probant) : $(comm -23 <(grep -v ' connu' "$T/noms-connus.txt") <(sed -n 's/ connu//p' "$T/noms-connus.txt") | tr '\n' ' ')"
+python3 -I "$ici/noms_base.py" "$T" "$ici/noms-nix.txt"
 python3 -I "$ici/noms.py" "$T"

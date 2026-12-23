@@ -1,4 +1,4 @@
-# Tri des avis de l'image de prefetch de closure : journaux (assemblés le 2026-12-23T23:22:33Z)
+# Tri des avis de l'image de prefetch de closure : journaux (assemblés le 2026-12-23T23:28:44Z)
 
 Chaque partie est la sortie de `banc/tri_avis.sh <étape>`, avec les heures de la commande elle-même.
 
@@ -33,48 +33,77 @@ disparus : []
 neufs : 38
 | paquet | version | type | avis | alias | gravité | KEV | corrigé en | neuf | vue | emplacements |
 
-## noms, début 2026-12-23T23:20:53Z
+## noms, début 2026-12-23T23:27:54Z
 tous les catalogueurs de Syft : 0 avis hors de la réunion des deux vues
-OK   53 composants Nix, tous dans la table ; 55 demandes
+OK   53 composants Nix, tous dans la table ; 80 demandes
 témoin git 2.50.0 : 13 avis (plus de 0 attendu)
-sans avis même en version 0.0.1 (zéro non probant) : acl ada attr gdbm gettext gnused keyutils libpsl libunistring mpdecimal nghttp3 ngtcp2 simdjson simdutf uvwasi zlib-ng 
-46 avis déjà triés ; 43 avis masqués, une classe chacun : {'A': 13, 'B': 9, 'C': 9, 'E': 12} ; KEV : 0
+  ada : non essayés ada:ada
+  coreutils : non essayés uutils:coreutils
+  gcc : non essayés groups_communities_and_co_project:gcc
+  git-minimal : non essayés codesys:git cygwin:git gitforwindows:git jenkins:git org.jenkins-ci.plugins:git
+  libssh2 : non essayés mscdex:ssh2 ssh2_project:ssh2 ssh:ssh2 trilead:ssh2
+  libuv : non essayés astral:uv
+  nodejs : non essayés jenkins:nodejs microsoft:npm mongodb:node.js
+  nodejs-slim : non essayés joyent:node.js mongodb:node.js
+  openssl : non essayés redhat:openssl ruby-lang:openssl sfackler:openssl
+  python3 : non essayés microsoft:python
+  xgcc : non essayés groups_communities_and_co_project:gcc
+  xz : non essayés ulikunitz:xz
+  zlib : non essayés ruby-lang:zlib
+produit absent de la base, « aucun avis » non probant : attr gdbm keyutils libpsl libunistring mpdecimal nghttp3 simdutf uvwasi zlib-ng
+46 avis déjà triés ; 45 avis masqués, une classe chacun : {'A': 16, 'B': 7, 'C': 7, 'D': 2, 'E': 13} ; KEV : 0
 
+## noms, fin 2026-12-23T23:28:21Z
 
-## sondes, début 2026-12-23T23:20:53Z
-== filtre, début 2026-12-23T23:20:53Z
+## sondes, début 2026-12-23T23:27:09Z
+== filtre, début 2026-12-23T23:27:09Z
 tar seul : [ 'a.txt', 'dur', 'interne -> a.txt', 'package.json' ]
 pacote   : [ 'a.txt', 'package.json' ]
-== filtre, code 0, fin 2026-12-23T23:20:53Z
-== pax, début 2026-12-23T23:20:53Z
-temoin : fini, 51 ms, tas au plus haut 74 Mo, fin.txt true
-blocage : fini, 54 ms, tas au plus haut 74 Mo, fin.txt true
-profond : fini, 3555 ms, tas au plus haut 525 Mo, fin.txt true
-ancetre : processus sorti sans finir l'extraction, 146 ms, tas au plus haut 75 Mo, fin.txt false
-descendant : processus sorti sans finir l'extraction, 149 ms, tas au plus haut 74 Mo, fin.txt false
-== pax, code 0, fin 2026-12-23T23:21:00Z
-== closure, début 2026-12-23T23:21:00Z
-2026-12-23T23:21:00Z
+== filtre, code 0, fin 2026-12-23T23:27:09Z
+== pax, début 2026-12-23T23:27:09Z
+temoin : fini, 34 ms, tas au plus haut 71 Mo, fin.txt true
+blocage : fini, 32 ms, tas au plus haut 73 Mo, fin.txt true
+profond : fini, 3126 ms, tas au plus haut 523 Mo, fin.txt true
+ancetre : processus sorti sans finir l'extraction, 177 ms, tas au plus haut 74 Mo, fin.txt false
+descendant : processus sorti sans finir l'extraction, 72 ms, tas au plus haut 74 Mo, fin.txt false
+== pax, code 0, fin 2026-12-23T23:27:16Z
+== closure, début 2026-12-23T23:27:16Z
+2026-12-23T23:27:16Z
 a1f65bbb128ff760
 temoin : code 0 ; closure.json présent ; demandes servies 2
-    ): 1 triplet(s), registry https://127.0.0.1:18491/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none npm cache: 2 archives found by their digest and verified 2 components fetched through a registry proxy, 0 pip files fetched directly 2 files, 378 bytes, 3 components, 3 edges, 0 refused 
+    ): 1 triplet(s), registry https://127.0.0.1:18491/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none npm cache: 2 archives found by their digest and verified 2 components fetched through a registry proxy, 0 pip files fetched directly 2 files, 377 bytes, 3 components, 3 edges, 0 refused 
     essai : archive égale à celle du registre
     sain : archive égale à celle du registre
 ancetre : code 2 ; closure.json présent ; demandes servies 2
      Please report this error at: npm error   <https://github.com/npm/cli/issues> REFUSED pkg:npm/sain@1.0.0 npm: package pkg:npm/p@1.0.0 refused: npm ci [  ] failed (code 1): npm error Exit handler never called! npm error This is an error with npm itself. Please report this error at: npm error   <https://github.com/npm/cli/issues> 
 profond : code 0 ; closure.json présent ; demandes servies 2
-    ): 1 triplet(s), registry https://127.0.0.1:18491/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none npm cache: 2 archives found by their digest and verified 2 components fetched through a registry proxy, 0 pip files fetched directly 2 files, 460 bytes, 3 components, 3 edges, 0 refused 
+    ): 1 triplet(s), registry https://127.0.0.1:18491/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none npm cache: 2 archives found by their digest and verified 2 components fetched through a registry proxy, 0 pip files fetched directly 2 files, 459 bytes, 3 components, 3 edges, 0 refused 
     essai : archive égale à celle du registre
     sain : archive égale à celle du registre
 temoin-512M : code 0 ; closure.json présent ; demandes servies 2
-    ): 1 triplet(s), registry https://127.0.0.1:18491/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none npm cache: 2 archives found by their digest and verified 2 components fetched through a registry proxy, 0 pip files fetched directly 2 files, 378 bytes, 3 components, 3 edges, 0 refused 
+    ): 1 triplet(s), registry https://127.0.0.1:18491/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none npm cache: 2 archives found by their digest and verified 2 components fetched through a registry proxy, 0 pip files fetched directly 2 files, 377 bytes, 3 components, 3 edges, 0 refused 
     essai : archive égale à celle du registre
     sain : archive égale à celle du registre
 profond-512M : code 2 ; closure.json présent ; demandes servies 2
-    ) [npm ci]  8: 0x636da0cfa4ac v8::internal::Factory::NewFillerObject(int, v8::internal::AllocationAlignment, v8::internal::AllocationType, v8::internal::AllocationOrigin) [npm ci]  9: 0x636da11cb962 v8::internal::Runtime_AllocateInYoungGeneration(int, unsigned long*, v8::internal::Isolate*) [npm ci] 10: 0x636da17bce49  [npm ci] 
-2026-12-23T23:21:35Z
-== closure, code 0, fin 2026-12-23T23:21:35Z
-== modules, début 2026-12-23T23:20:53Z
+    ) [npm ci]  8: 0x64c9f3cfa4ac v8::internal::Factory::NewFillerObject(int, v8::internal::AllocationAlignment, v8::internal::AllocationType, v8::internal::AllocationOrigin) [npm ci]  9: 0x64c9f41cb962 v8::internal::Runtime_AllocateInYoungGeneration(int, unsigned long*, v8::internal::Isolate*) [npm ci] 10: 0x64c9f47bce49  [npm ci] 
+2026-12-23T23:27:34Z
+== closure, code 0, fin 2026-12-23T23:27:34Z
+== encodage, début 2026-12-23T23:27:09Z
+git : /nix/store/ms53k7z85zlaa29firfhh81sxyr5haz3-git-minimal-2.56.1/bin/git ; iconv_open nommé par git : 1
+aucun, clone : modules gconv ouverts : 
+aucun, checkout : modules gconv ouverts : 
+aucun, log : modules gconv ouverts : 
+aucun : checkout code 0, log code 0
+ISO-2022-CN-EXT, clone : modules gconv ouverts : 
+ISO-2022-CN-EXT, checkout : modules gconv ouverts : gconv/ISO-2022-CN-EXT.so gconv/libCNS.so gconv/libGB.so gconv/libISOIR165.so 
+ISO-2022-CN-EXT, log : modules gconv ouverts : gconv/ISO-2022-CN-EXT.so gconv/libCNS.so gconv/libGB.so gconv/libISOIR165.so 
+ISO-2022-CN-EXT : checkout code 0, log code 0
+IBM1390, clone : modules gconv ouverts : 
+IBM1390, checkout : modules gconv ouverts : gconv/IBM1390.so 
+IBM1390, log : modules gconv ouverts : gconv/IBM1390.so 
+IBM1390 : checkout code 0, log code 0
+== encodage, code 0, fin 2026-12-23T23:27:09Z
+== modules, début 2026-12-23T23:27:09Z
 code 0
 chalk : fichiers de node_modules de npm chargés : 534
   @sigstore/core             22
@@ -107,8 +136,8 @@ setup-node : fichiers de node_modules de npm chargés : 534
   semver                     45
   sigstore                   3
   tar                        1
-== modules, code 0, fin 2026-12-23T23:21:05Z
-== symboles, début 2026-12-23T23:20:53Z
+== modules, code 0, fin 2026-12-23T23:27:20Z
+== symboles, début 2026-12-23T23:27:09Z
 ELF examinés : 560
   OSSL_QUIC_client_method          
   OSSL_QUIC_client_thread_method   
@@ -134,13 +163,18 @@ node, ucnv_* : ucnv_close ucnv_convertEx ucnv_fromUChars ucnv_getMaxCharSize ucn
 libicui18n.so.78.3, ucnv_* : ucnv_close ucnv_open ucnv_toUChars 
 setuid ou setgid dans les couches : 0
 locales : C.utf8  ; ldd, login, mount hors busybox : 0
-== symboles, code 0, fin 2026-12-23T23:21:24Z
-== norm, début 2026-12-23T23:20:53Z
+paquets golang.org/x/text liés dans closure : x/text/transform x/text/unicode/bidi x/text/secure/bidirule x/text/unicode/norm 
+norm.Iter dans les sources de Go, hors du paquet norm : 0
+fonctions de norm employées par idna : norm.NFC.Bytes norm.NFC.IsNormalString norm.NFC.QuickSpan norm.NFC.String 
+chemins du magasin sans composant Nix : 0
+binaires qui chargent libmount, hors util-linux : 0
+== symboles, code 0, fin 2026-12-23T23:27:29Z
+== norm, début 2026-12-23T23:27:09Z
 essai: go1.27.5
 témoin Iter : 7858 blocage(s) et 7092 panique(s) sur 300000 ; exemples "\xf3\xf3̀̀\xc3가\u200d\xe2\x82\xf3̀" et "\xe2́ß\xc3\xf3\xcc.e\xe2\x82́a\x80가̀ß\xff.̀\xe2\x82ßß\xf3\x
-idna et net/http : 478000 chaînes, sans blocage : true
-== norm, code 0, fin 2026-12-23T23:22:12Z
-== correctifs, début 2026-12-23T23:20:53Z
+idna et net/http : 950000 chaînes, sans blocage : true
+== norm, code 0, fin 2026-12-23T23:27:57Z
+== correctifs, début 2026-12-23T23:27:09Z
 CVE-2026-100290 : 10022:    posix: Fix double free after allocation failure in regcomp and regexec (BZ 34991, CVE-2026-100290) 
 CVE-2026-115819 : 10481:    stdio-common: Fix double null terminator in wide scanf %s and %[ (BZ 34989, CVE-2026-115819) 
 CVE-2026-18374 : 5053:    libio: Fix CVE-2026-18374 heap buffer overflow in ccs= handling 5064:    CVE-2026-18374 - CVSS 4.9 (AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L) 
@@ -153,5 +187,5 @@ CVE-2026-89092 : 7061:    CVE-2026-89092: nscd: replace alloca with malloc in ai
 CVE-2026-97399 : 7330:    powerpc: Fix one byte overread in strncasecmp (bug 34683, CVE-2026-97399) 
 CVE-2026-19542 : tdelete, pile fixe 1
 CVE-2026-86805 : 1
-== correctifs, code 0, fin 2026-12-23T23:20:53Z
-## sondes, fin 2026-12-23T23:22:12Z
+== correctifs, code 0, fin 2026-12-23T23:27:09Z
+## sondes, fin 2026-12-23T23:27:57Z

@@ -135,19 +135,19 @@ gravité par classe : {'A': {'Low': 1, 'Medium': 2, 'High': 18, 'Critical': 2}, 
 
 ## Avis masqués par les noms Nix (`banc/tri_avis.sh noms`)
 
-46 avis déjà triés ; 43 avis masqués, une classe chacun : {'A': 13, 'B': 9, 'C': 9, 'E': 12} ; KEV : 0
+46 avis déjà triés ; 45 avis masqués, une classe chacun : {'A': 16, 'B': 7, 'C': 7, 'D': 2, 'E': 13} ; KEV : 0
 
 | classe | produit | avis | gravité (Grype) | raison |
 |---|---|---|---|---|
+| D | glibc | CVE-2026-121758 | Medium | git ouvre le module de conversion que nomme le dépôt cloné (MESURÉ) ; effet lu : git tombe, la tâche échoue. NON corrigé |
+| D | glibc | CVE-2026-124024 | Medium | git ouvre le module de conversion que nomme le dépôt cloné (MESURÉ) ; effet lu : git tombe, la tâche échoue. NON corrigé |
 | C | coreutils | CVE-2016-2781 | Medium | chroot --userspec, non appelé par la tâche |
 | C | glibc | CVE-2010-4756 | Medium | motif glob choisi par l'attaquant ; seule la bibliothèque GSSAPI de krb5 appelle glob |
 | C | glibc | CVE-2019-1010022 | Critical | contournement d'une protection, exige déjà une autre faille ; contesté par glibc |
 | C | glibc | CVE-2019-1010024 | Medium | contournement d'une protection, exige déjà une autre faille ; contesté par glibc |
 | C | glibc | CVE-2019-1010025 | Medium | contournement d'une protection, exige déjà une autre faille ; contesté par glibc |
-| C | glibc | CVE-2026-121758 | Medium | conversion iconv vers un jeu de caractères choisi par l'attaquant ; closure ne transmet ni LANG ni jeu à npm |
-| C | glibc | CVE-2026-124024 | Medium | conversion iconv vers un jeu de caractères choisi par l'attaquant ; closure ne transmet ni LANG ni jeu à npm |
 | C | glibc | CVE-2026-126765 | Low | motif glob choisi par l'attaquant ; seule la bibliothèque GSSAPI de krb5 appelle glob |
-| C | glibc | CVE-2026-145112 | Low | manque de mémoire pendant une expression régulière ; celles de la tâche sont écrites par nous. NON corrigé |
+| C | glibc | CVE-2026-145112 | Low | manque de mémoire pendant une expression régulière ; celles de la tâche sont écrites par nous, git log et git checkout n'en lisent pas dans le dépôt (jugé). NON corrigé |
 | E | gcc | CVE-2023-4039 | Medium | AArch64 seulement ; image x86_64 |
 | E | glibc | CVE-2026-136270 | High | demande un programme setuid ou setgid : aucun dans l'image |
 | E | glibc | CVE-2026-146837 | High | catopen : aucun binaire hors glibc ne l'appelle |
@@ -160,16 +160,15 @@ gravité par classe : {'A': {'Low': 1, 'Medium': 2, 'High': 18, 'Critical': 2}, 
 | E | libexpat | CVE-2026-141595 | High | XML choisi par l'attaquant : git-remote-http ne nomme aucune fonction XML, git-http-push (envoi) et pyexpat ne sont pas appelés. NON corrigé |
 | E | libexpat | CVE-2026-141596 | High | XML choisi par l'attaquant : git-remote-http ne nomme aucune fonction XML, git-http-push (envoi) et pyexpat ne sont pas appelés. NON corrigé |
 | E | libexpat | CVE-2026-154165 | High | XML choisi par l'attaquant : git-remote-http ne nomme aucune fonction XML, git-http-push (envoi) et pyexpat ne sont pas appelés. NON corrigé |
+| E | util-linux | CVE-2026-53613 | High | montage restreint par un programme setuid : aucun setuid ; libmount est là, mais aucun binaire ne la charge |
+| B | curl | CVE-2013-2617 | High | homonyme : paquet Ruby curl |
 | B | glibc | CVE-2019-1010023 | High | vise ldd, absent de l'image |
 | B | kerberos_5 | CVE-2007-3149 | High | vise sudo, absent |
 | B | libidn2 | GHSA-j6m4-68hc-mqq9 | Critical | homonyme : paquet npm malveillant du même nom |
-| B | sqlite | BIT-sqlite-2024-0232 | Medium | corrigé en 3.43.2, 3.49.1 et 3.50.2 selon les avis CVE ; ici 3.54.1 |
-| B | sqlite | BIT-sqlite-2025-29088 | Medium | corrigé en 3.43.2, 3.49.1 et 3.50.2 selon les avis CVE ; ici 3.54.1 |
-| B | sqlite | BIT-sqlite-2025-6965 | High | corrigé en 3.43.2, 3.49.1 et 3.50.2 selon les avis CVE ; ici 3.54.1 |
-| B | util-linux | CVE-2026-3184 | Medium | vise les programmes login et mount d'util-linux, absents (bibliothèques seules) |
-| B | util-linux | CVE-2026-53613 | High | vise les programmes login et mount d'util-linux, absents (bibliothèques seules) |
+| B | util-linux | CVE-2026-3184 | Medium | vise le programme login d'util-linux, absent (bibliothèques seules) |
+| B | zlib | CVE-2023-6992 | Medium | vise la variante de zlib tenue par Cloudflare ; l'image a zlib d'origine |
 | B | zlib | GHSA-g857-hhfv-j68w | Medium | homonyme : zlib de Ruby |
-| A | glibc | CVE-2026-0861 | High | versions 2.30 à 2.41 selon l'avis de glibc ; ici 2.44 |
+| A | glibc | CVE-2026-0861 | High | versions 2.30 à 2.42 selon l'avis de glibc ; ici 2.44 |
 | A | glibc | CVE-2026-100290 | Low | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
 | A | glibc | CVE-2026-115819 | Medium | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
 | A | glibc | CVE-2026-18374 | Medium | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
@@ -182,3 +181,6 @@ gravité par classe : {'A': {'Low': 1, 'Medium': 2, 'High': 18, 'Critical': 2}, 
 | A | glibc | CVE-2026-86805 | Medium | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
 | A | glibc | CVE-2026-89092 | Medium | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
 | A | glibc | CVE-2026-97399 | Low | correctif de la branche 2.44 repris par nixpkgs (2.44-master.patch, glibc 2.44-79) |
+| A | sqlite | BIT-sqlite-2024-0232 | Medium | corrigé en 3.43.2, 3.49.1 et 3.50.2 selon les avis CVE ; ici 3.54.1 |
+| A | sqlite | BIT-sqlite-2025-29088 | Medium | corrigé en 3.43.2, 3.49.1 et 3.50.2 selon les avis CVE ; ici 3.54.1 |
+| A | sqlite | BIT-sqlite-2025-6965 | High | corrigé en 3.43.2, 3.49.1 et 3.50.2 selon les avis CVE ; ici 3.54.1 |

@@ -1,25 +1,26 @@
 # nom du composant Nix (Syft), puis éditeur:produit de la base ; « donnees » : fichiers de données, aucun code
-acl acl_project:acl
+# laissés de côté, autres logiciels du même nom : ada:ada, uutils:coreutils, extensions jenkins, codesys et cygwin (git), ssh2 (node, java), astral:uv, microsoft et mongodb, ruby-lang, redhat et sfackler (openssl), ulikunitz:xz
+acl acl_project:acl xfs:acl
 ada ada-url:ada
 attr attr_project:attr
 bash gnu:bash
 brotli google:brotli
-bzip2 bzip:bzip2
-c-ares c-ares:c-ares
+bzip2 bzip:bzip2 bzip2_project:bzip2
+c-ares c-ares:c-ares c-ares_project:c-ares daniel_stenberg:c-ares
 coreutils gnu:coreutils
-curl haxx:curl haxx:libcurl
+curl haxx:curl haxx:libcurl curl:curl curl:libcurl curl_project:curl libcurl:libcurl
 expat libexpat_project:libexpat
-gcc gnu:gcc
+gcc gnu:gcc gcc:gcc
 gdbm gnu:gdbm
 gettext gnu:gettext
-git-minimal git-scm:git git:git
-glibc gnu:glibc
+git-minimal git-scm:git git:git git_project:git
+glibc gnu:glibc gentoo:glibc
 gmp-with-cxx gmplib:gmp
 gnugrep gnu:grep
 gnused gnu:sed
 icu4c unicode:international_components_for_unicode icu-project:international_components_for_unicode
 keyutils keyutils_project:keyutils
-krb5 mit:kerberos_5
+krb5 mit:kerberos_5 mit:krb5
 libffi libffi_project:libffi
 libidn2 gnu:libidn2
 libpsl rockdaboot:libpsl
@@ -29,26 +30,26 @@ libuv libuv:libuv libuv_project:libuv
 llhttp llhttp:llhttp
 mailcap donnees
 mpdecimal bytereef:mpdecimal
-ncurses gnu:ncurses invisible-island:ncurses
+ncurses gnu:ncurses invisible-island:ncurses ncurses_project:ncurses
 nghttp2 nghttp2:nghttp2
 nghttp3 ngtcp2:nghttp3
-ngtcp2 ngtcp2:ngtcp2
-nodejs nodejs:node.js npmjs:npm=10.9.9
+ngtcp2 ngtcp2:ngtcp2 nghttp2:ngtcp2 tatsuhiro-t:ngtcp2
+nodejs nodejs:node.js npmjs:npm=10.9.9 joyent:node.js nodejs:nodejs
 nodejs-slim nodejs:node.js
 nss-cacert donnees
 openssl openssl:openssl
 pcre2 pcre:pcre2
 publicsuffix-list-0 donnees
-python3 python:python
+python3 python:python python_software_foundation:python
 readline gnu:readline
-simdjson simdjson:simdjson
+simdjson simdjson:simdjson simdjson_project:simdjson
 simdutf simdutf:simdutf
 sqlite sqlite:sqlite
 tzdata donnees
-util-linux-minimal kernel:util-linux
+util-linux-minimal kernel:util-linux andries_brouwer:util-linux linux:util-linux util-linux_project:util-linux
 uvwasi nodejs:uvwasi
-xgcc gnu:gcc
-xz tukaani:xz
-zlib zlib:zlib
+xgcc gnu:gcc gcc:gcc
+xz tukaani:xz xz_project:xz
+zlib zlib:zlib cloudflare:zlib
 zlib-ng zlib-ng:zlib-ng
 zstd facebook:zstandard

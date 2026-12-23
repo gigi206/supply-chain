@@ -22,7 +22,15 @@ correctifs() {
   for c in 100290 115819 18374 19499 77117 80489 84243 8674 89092 97399; do echo "CVE-2026-$c : $(grep -nE "CVE-2026-$c" "$P" | grep -vE '^[0-9]+: ?-' | head -2 | cut -c1-150 | tr '\n' ' ')"; done
   echo "CVE-2026-19542 : tdelete, pile fixe $(grep -c 'enum { stacksize = 2 \* UINTPTR_WIDTH }' "$P")"; echo "CVE-2026-86805 : $(grep -c 'elf: Open the normalized \$ORIGIN rpath in AT_SECURE programs (BZ 34360)' "$P")"
 }
-symb() { mkdir -p "$O/symb"; bash "$ici/symb.sh" "$T/racine" "$O/symb"; appels; }
-s filtre "$no/bin/node" "$ici/filtre.cjs" "$N" "$O/filtre" & s modules modules & s symboles symb & s norm bash "$ici/normessai.sh" & s correctifs correctifs &
+preuves() {
+  local G=$T/racine/usr/local/go
+  echo "paquets golang.org/x/text liés dans closure : $(cd "$ici/../../fermeture" && env GOROOT="$G" GOTOOLCHAIN=local GOPROXY=off GOCACHE="$O/cache-go" CGO_ENABLED=0 "$G/bin/go" list -deps ./cmd/closure | grep -oE 'x/text/.*' | tr '\n' ' ')"
+  echo "norm.Iter dans les sources de Go, hors du paquet norm : $(grep -rnE 'norm\.Iter' "$G/src" --include='*.go' | grep -vc '/unicode/norm/')"
+  echo "fonctions de norm employées par idna : $(grep -ohE 'norm\.NFC\.[A-Za-z]+' "$G/src/vendor/golang.org/x/net/idna/idna.go" | sort -u | tr '\n' ' ')"
+  echo "chemins du magasin sans composant Nix : $(comm -23 <(ls "$T/racine/nix/store" | sort -u) <(jq -r '.artifacts[]|select(.type=="nix")|.metadata.path // .locations[0].path' "$T/sbom-image.json" | grep -oE '[a-z0-9]{32}-[^/]+' | sort -u) | wc -l)"
+  echo "binaires qui chargent libmount, hors util-linux : $(while read -r f; do case $f in *util-linux*) ;; *) objdump -p "$f" 2>/dev/null | grep -q 'NEEDED.*libmount' && basename "$f" ;; esac; done < "$O/symb/elf2.txt" | wc -l)"
+}
+symb() { mkdir -p "$O/symb"; bash "$ici/symb.sh" "$T/racine" "$O/symb"; appels; preuves; }
+s filtre "$no/bin/node" "$ici/filtre.cjs" "$N" "$O/filtre" & s modules modules & s symboles symb & s norm bash "$ici/normessai.sh" & s correctifs correctifs & s encodage bash "$ici/encodage.sh" "$O/encodage" "$T/racine" &
 { s pax pax; s closure bash "$ici/piege.sh" "$O/piege" "$O/pax" "$C"; } &
-wait; cat "$O"/j/{filtre,pax,closure,modules,symboles,norm,correctifs}.txt
+wait; cat "$O"/j/{filtre,pax,closure,encodage,modules,symboles,norm,correctifs}.txt

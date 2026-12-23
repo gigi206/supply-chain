@@ -109,25 +109,33 @@ La relecture a relevé que l'effet des avis de classe D était seulement lu dans
 | **TA-9** | code 2, trois refus, aucun fichier gardé ; mais `closure.json` **est** écrit, avec les refus | **démentie sur `closure.json`** |
 | **TA-10** | sans limite : code 0, archives égales. À 512 Mio : npm meurt faute de mémoire, code 2, aucun fichier gardé ; `closure.json` écrit | **démentie sur `closure.json`** |
 
-`closure.json` seul ne prouve donc pas une réussite : il faut lire le code de sortie ou la liste `refused`. La tâche s'arrête sur un code non nul (`set -eu`, lu).
+`closure.json` seul ne prouve donc pas une réussite : il faut lire le code de sortie ou la liste `refused`. La tâche d'essai s'arrête sur un code non nul (appel relu, `set -eu`).
 
 ### Avis masqués par les noms Nix
 
 Nix nomme certains paquets autrement que la base des failles : `git-minimal`, `icu4c`, glibc en version `2.44-79`… Grype cherche alors un produit inconnu et **ne dit rien**, sans erreur. Les 53 paquets Nix de l'image ont été redemandés sous leur nom
 officiel (table `banc/tri-avis/noms-nix.txt`, contrôlée complète par le script ; témoin git 2.50.0 : 13 avis).
 
-**43 avis de plus, aucun KEV, aucun en classe D** : A 13, B 9, C 9, E 12.
-- **git, node, curl** : aucun avis, et la base connaît ces produits.
-- **glibc (22)** : 13 corrigés, dont 12 par les correctifs que nixpkgs reprend de la branche 2.44 ; les autres demandent un programme setuid, une locale ou un appel absents, ou sont jugés hors du chemin.
+**45 avis de plus, aucun KEV** : A 16, B 7, C 7, D 2, E 13.
+- **git, node, curl** : aucun avis de plus, et la base connaît ces produits.
+- **glibc (22)** : 13 corrigés, dont 12 par les correctifs que nixpkgs reprend de la branche 2.44 ; **2 en classe D** (additif suivant) ; les autres demandent un programme setuid, une locale ou un appel absents, ou sont jugés hors du chemin.
 - **expat (6), non corrigés** : aucun XML n'est lu ici. git ne s'en sert que pour envoyer (`git-http-push`), jamais appelé.
 - **ICU (1), non corrigé** : node n'appelle pas la fonction visée.
 
-**Total : 166 avis (A 36, B 28, C 43, D 23, E 36), plus CVE-2026-120664 en classe D.** Table : [resultats/tri-avis-image.md](resultats/tri-avis-image.md).
+**Total : 168 avis (A 39, B 26, C 41, D 25, E 37), plus CVE-2026-120664 en classe D.** Table : [resultats/tri-avis-image.md](resultats/tri-avis-image.md).
 
-**Limite** : pour 16 paquets, la base n'a aucun avis à aucune version, sous le nom essayé : acl, ada, attr, gdbm, gettext, gnused, keyutils, libpsl, libunistring, mpdecimal, nghttp3, ngtcp2, simdjson, simdutf, uvwasi, zlib-ng. Leur « aucun avis » ne
-prouve rien. Cette surdité touche **tout scan Grype d'une image faite avec Nix**, pas seulement celle-ci.
+**Limite** : pour 10 paquets, la base ne connaît aucun produit de ce nom : attr, gdbm, keyutils, libpsl, libunistring, mpdecimal, nghttp3, simdutf, uvwasi, zlib-ng. Leur « aucun avis » ne prouve rien.
+Cette surdité touche **tout scan Grype d'une image faite avec Nix**, pas seulement celle-ci : une faille KEV sur git ou glibc y passerait sous silence.
 
 ### Additif (2026-12-23T23:26:28Z) : conversions d'encodage par git, prédiction avant mesure
 
 Deux failles non corrigées de glibc (CVE-2026-121758, CVE-2026-124024) visent la conversion depuis ou vers un jeu choisi par l'attaquant. Ma raison ne regardait que npm, or la tâche lance git sur un dépôt écrit par l'auteur du projet.
 **TA-11** : `git log` (en-tête `encoding` du commit) et `git checkout` (`working-tree-encoding`) ouvrent le module gconv demandé ; les deux avis passent en classe D. Témoin : même dépôt sans encodage, aucun module ouvert.
+
+**Verdict (2026-12-23T23:28:44Z) : TA-11 tenue.** `git checkout` et `git log` ouvrent `ISO-2022-CN-EXT.so` ou `IBM1390.so` quand le dépôt les nomme ; aucun module pour le témoin. Les deux avis sont en **classe D**. Effet, lu dans les avis : git tombe,
+et la tâche s'arrête (`set -eu`). Seule l'ouverture du module est mesurée, avec un texte ordinaire ; le plantage ne l'est pas. La tâche Hermeto en service clone aussi avec git : son image n'a pas été regardée.
+
+### Ce que `publier-fermeture` devra faire
+
+Après un refus, closure sort en code 2 mais écrit `closure.json` et `bom.json`, et **`bom.json` nomme les composants refusés**. L'appel de la tâche d'essai est nu (`closure fetch "$src" "$f" "$PAQUETS"`, sous `set -eu`) : elle s'arrête. `publier-fermeture` devra
+en plus refuser une fermeture dont la liste `refused` n'est pas vide.
