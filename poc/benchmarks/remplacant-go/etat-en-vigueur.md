@@ -122,7 +122,7 @@ ne sont pas touchés (hors de ce dossier). Détail et mesures : [j1-verdicts.md]
   par les binaires d'origine car il y aurait un risque ». **La portée reste à préciser**, par une question posée juste après :
   quelle phase est visée, et ce que couvre « script ». Tant qu'elle n'est pas précisée, aucune règle ni aucun code ne change,
   et les chapitres déjà validés restent tels quels.
-- **Encore ouverts** : les choix de la section 10 de [verdicts-suite.md](verdicts-suite.md) (nom `closure`, format
+- **Encore ouverts** (tranchés depuis : « Confirmer et grouper (Reco.) », 2026-12-23, section 11 de verdicts-suite.md) : les choix de la section 10 de [verdicts-suite.md](verdicts-suite.md) (nom `closure`, format
   `debs.lock.yaml`, `if` et `unless` de rpm en arêtes optionnelles, liste SPDX tirée de l'image cdxgen, Grype et schéma SPDX
   2.3), et « `provided` vaut `build` ».
 

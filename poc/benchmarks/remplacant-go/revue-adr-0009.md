@@ -162,7 +162,8 @@ pour un verrou deb au seul dépôt principal. Les autres dépôts étaient refus
    car ils cachent des failles en silence et closure y fait moins bien que Hermeto.
 2. **Q7** : l'image ([bilan](bilan-image-prefetch.md), section 6). L'essai du 23/12 valide A1, B1 et C1 sur l'hôte. **Tranchée le 2026-12-23** : « Sur l'hôte (Reco.) ».
 3. **Choix jamais confirmés** ([verdicts-suite.md](verdicts-suite.md), section 10) : nom `closure`, format `debs.lock.yaml`, `if` et `unless` de rpm en arêtes
-   optionnelles, liste SPDX tirée de l'image cdxgen, « `provided` vaut `build` ».
+   optionnelles, liste SPDX tirée de l'image cdxgen, « `provided` vaut `build` ». **Confirmés le 2026-12-23**, trois retouches
+   groupées au prochain rejeu (verdicts-suite.md, section 11).
 4. **Types jamais décidés** de la section 4.
 5. **Statut de l'ADR**, en dernier, sur un texte réécrit qui porte les réponses précédentes et nomme les témoins non tenus.
 

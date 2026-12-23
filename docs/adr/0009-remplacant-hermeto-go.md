@@ -805,3 +805,6 @@ Debian 12 187 sur 187, Ubuntu 24.04 231 sur 231. Cinq choix de session validés 
 *Q7 tranchée (réponse relevée le 2026-12-23T18:55:36Z)* : **« Sur l'hôte (Reco.) »**. L'image de closure se construit sur l'hôte, pour gomod et npm seulement, avec node et git d'un nixpkgs à jour
 et épinglé à part, et Go amont vérifié. Prix accepté : aucune provenance signée ; une construction par la plateforme reste possible (`poc/benchmarks/remplacant-go/bilan-image-prefetch.md`,
 sections 9 et 10). Les mentions « Q7 reste ouverte » plus haut sont closes. Statut inchangé : **Proposé**.
+
+*Choix de session confirmés (réponse relevée le 2026-12-23T19:22:53Z)* : **« Confirmer et grouper (Reco.) »** : nom `closure`, `debs.lock.yaml`, dépendances conditionnelles de rpm en arêtes optionnelles. À faire
+au prochain changement de l'outil, en un seul rejeu : liste SPDX 3.29.0, `PROVIDED_DEPENDENCY_OF` pour Maven `provided`, Go 1.27.5 (`verdicts-suite.md`, section 11). Statut inchangé : **Proposé**.

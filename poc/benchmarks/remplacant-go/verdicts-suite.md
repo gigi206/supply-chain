@@ -189,3 +189,6 @@ Ajouts de cette fin de passe :
    - **Limite voisine** : pour Maven, closure n'écrit aucun `scope` dans le CycloneDX, même pour `test` ; la portée n'est que dans les arêtes du SPDX.
 
 **Proposition** : confirmer les choix 1 à 3 ; régénérer la liste SPDX et écrire `PROVIDED_DEPENDENCY_OF` au prochain changement de l'outil, avec Go 1.27.5, pour un seul rejeu.
+
+**Réponse du propriétaire (relevée le 2026-12-23T19:22:53Z)** : **« Confirmer et grouper (Reco.) »**. Les choix 1 à 3 sont confirmés : nom `closure`, format `debs.lock.yaml`, dépendances conditionnelles de rpm en
+arêtes optionnelles. Trois retouches sont décidées et attendent le prochain changement de l'outil, pour un seul rejeu : liste SPDX régénérée, `PROVIDED_DEPENDENCY_OF` pour Maven `provided`, Go 1.27.5.
