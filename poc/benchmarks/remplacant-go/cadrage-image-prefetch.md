@@ -160,13 +160,14 @@ session, le second est complet.
 | IV-8 | **tenue** | sample-app admis, npm-chalk refusé (code 1). |
 | IV-9 | **tenue** | 9 fichiers égaux, chemin des sources neutralisé dans `.build-config.json` (une ligne). |
 
-Témoin de la comparaison : un octet ajouté est vu, et le fichier nommé.
+Témoin de la comparaison : un octet ajouté est vu, et le fichier nommé. Son libellé, « IV-6 témoin » par erreur, a été corrigé après le commit des prédictions et avant la mesure ; rien d'autre n'a changé dans le banc.
 
 **Relevé Grype** ([image-prefetch-grype.txt](resultats/image-prefetch-grype.txt), base du 30/11/2026, donc sans les avis de décembre) : 241 avis avec l'ancien verrou, **62** avec le nouveau ; de 12 à 2 critiques.
 Les 62 ne sont pas triés un par un. Lu :
 - **libssh2** (10, dont un critique) : nixpkgs applique un correctif pour chacune des dix failles ; Grype ne lit que la version. Correctifs lus par leur nom, non relus.
 - **Modules de Go** (l'autre critique compris) : relevés dans les fichiers `go.mod` des sources de Go 1.27.5, dernière version de Go ; atteignabilité non mesurée.
-- **openssl 3.5.9** (12, dont 9 élevés) : corrigés en 3.5.10, absente de ce nixpkgs. **À reprendre avant une signature**, en montant le verrou.
+- **openssl 3.5.9** (12, dont 9 élevés) : tous corrigés en 3.5.10. node, git et python en dépendent, et le pod aura le réseau. Le verrou est déjà la tête du canal `nixos-26.11` : il faut **attendre que le canal
+  la publie**, puis monter le verrou, avant une signature.
 - **sqlite** (1, élevé), python (8), busybox (3), ada (1) : aucun critique ; non étudiés.
 
 **Bilan** : l'image à jour est prête **sur l'hôte**, pour gomod et npm. Elle n'est ni publiée, ni signée, ni essayée dans un pod. Hermeto 0.64.0 reste en service.

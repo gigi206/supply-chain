@@ -39,8 +39,9 @@ Exit codes of `fetch`: 0 complete closure, 2 refusals (the closure written holds
 (maven-lockfile), `generic` (artifacts.lock.yaml), `rpm` (rpms.lock.yaml), `deb` (debs.lock.yaml, below), and beyond Hermeto:
 `composer`, `conan`, `meson`, `cmake`, `git-submodules`, `poetry`, `pipfile`, `gradle`, `nuget`.
 
-**Rules kept** (those of `fermer.py`): no code of the project or of a dependency is run; no package manager is run; only
-`/usr/bin/git` (or `CLOSURE_GIT`, absolute path) is used, without the workstation's configuration, without hooks, over https,
+**Rules kept** (those of `fermer.py`): no code of the project or of a dependency is run. Since December 2026 the real
+binary of each manager downloads (go, npm, pnpm, cargo, yarn, pip, gem, mvn; ADR 0009, table of the managers); the other types
+are fetched by closure itself. For git, only `/usr/bin/git` (or `CLOSURE_GIT`, absolute path) is used, without the workstation's configuration, without hooks, over https,
 at a full commit, every object re-read and its name recomputed; nothing is written before it is verified; an entry without a
 strong digest is refused unless a reviewed supplement gives one. The **cache** (`--cache`) is read-only and not trusted: every
 file read from it passes the same checks as a received file. **Registry proxies** (`--hermeto-proxies`, `--hermeto-config f`;
@@ -174,6 +175,9 @@ are unchanged: the front-end (`internal/hermeto`) calls them.
   not download are left out, named in the log); `deps/gomod/pkg/mod/cache/download` holds the `.zip`, `.mod` and `.info`
   files, equal to Hermeto 0.64.0's on go-oras and go-yq. A vendored package: go's archives only feed the `vendor/` comparison,
   nothing is written. `--cache` is not read for gomod.
+- **npm by the real npm** (`../cadrage-npm-binaire.md`): npm 10 under node 22 only. closure takes the `node` of `PATH`, follows its links,
+  and runs the `npm-cli.js` found at `../lib/node_modules/npm/bin` from there; `CLOSURE_NPM_CLI` (absolute path) replaces that path, for
+  a distribution that ships npm apart from node (nixos-26.11: refusal without it, measured, `../cadrage-image-prefetch.md`).
 - **bundler by the real gem** (owner's decisions of 11/12/2026, `../cadrage-bundler-binaire.md`): `bundle` is not run (it
   evaluates the Gemfile and switches its own version first). closure reads `Gemfile.lock`, applies the entries' rules, then
   runs `gem fetch <name>:<version>... --platform <p> --no-suggestions --config-file <gemrc>` once per source and platform, in

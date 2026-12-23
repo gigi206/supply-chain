@@ -86,6 +86,7 @@ Binaire en vigueur : `a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62e
 - **Une ligne « KO » aux rejeux 45 et 46**, `X5 KO pnpm-redirige`, est un résultat prévu : pnpm suit une redirection, recul accepté dans son chapitre. Le banc attend un refus et l'étiquette mal.
 - **Greffon Maven** : pris en confiance au premier téléchargement, puis figé par empreintes. Ses signatures `.asc` ne sont pas vérifiées.
 - **deb** : un verrou qui contient `trixie-backports` sans `trixie` ne remonte aucune faille pour ces paquets. Le SBOM et le journal nomment cette lacune.
+- **Les versions de l'image** (go 1.27.5, node 22.24.0, npm 10.9.9) ne sont mesurées que sur deux projets ; le rejeu 46 fait exécuter go 1.27.3, node 22.22.0 et npm 10.9.4.
 - **Un vrai Nexus avec ce binaire** : mesuré seulement avec des binaires antérieurs.
 - **Les huit types hors service** : construction hors réseau mesurée pour meson et CMake seulement.
 - **Les sous-modules git** : leur lecture est comparée à l'oracle, leur téléchargement (par le vrai git) n'est joué par aucun banc. Hors service, comme les huit types.
@@ -97,7 +98,7 @@ Binaire en vigueur : `a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62e
 ## Décidé, pas encore fait
 
 1. Trois retouches, groupées au prochain changement de l'outil et suivies d'un seul rejeu : liste des licences SPDX 3.29.0, relation `PROVIDED_DEPENDENCY_OF` pour Maven `provided`, Go 1.27.5. *(**Fait** le 2026-12-23T21:43:30Z : rejeu 46 égal au 45 aux aléas connus près, binaire `a1f65bbb…` en vigueur ; voir [cadrage-trois-retouches.md](../../poc/benchmarks/remplacant-go/cadrage-trois-retouches.md).)*
-2. L'image avec son propre verrou Nix, à jour. *(**Construite et essayée sur l'hôte** le 2026-12-23T22:02:07Z, ni publiée ni signée ; avant une signature, remonter le verrou pour openssl 3.5.10 : [cadrage](../../poc/benchmarks/remplacant-go/cadrage-image-prefetch.md).)*
+2. L'image avec son propre verrou Nix, à jour. *(**Construite et essayée sur l'hôte** le 2026-12-23T22:02:07Z, ni publiée ni signée ; avant une signature, attendre openssl 3.5.10 dans `nixos-26.11`, puis monter le verrou : [cadrage](../../poc/benchmarks/remplacant-go/cadrage-image-prefetch.md).)*
 3. Avant tout service : donner au dossier des sources le nom du projet, car il devient la racine du SBOM (`depot` dans la tâche actuelle).
 4. Avant tout service deb : écrire `debs.lock.yaml` dans la chaîne. Seul un script de banc le tire aujourd'hui de `verrou-deb.txt`.
 

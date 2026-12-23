@@ -213,4 +213,4 @@ Fait sur « Préparer l'image (Reco.) » ([cadrage-image-prefetch.md](cadrage-im
 npm 10.9.9, git 2.56.1, python 3.13.18, Go 1.27.5, closure `a1f65bbb…`. Image `sha256:92150d07…`, identique sur deux constructions ; mêmes fermetures que sur l'hôte et qu'à l'essai précédent.
 - **Neuf** : l'image pose `CLOSURE_NPM_CLI`, car ce nixpkgs sépare npm de node.
 - **Monter le verrou** : changer l'adresse dans `flake.nix`, refaire `flake.lock`, rejouer `banc/image_prefetch.sh closure entrees construire essais facade` (environ 6 minutes, sans rejeu complet : closure ne change pas).
-- **Avant une signature** : verrou à remonter pour openssl 3.5.10, puis avis de Grype à trier avec une base du jour.
+- **Avant une signature** : attendre openssl 3.5.10 dans `nixos-26.11` (absente de la tête du canal ce jour), monter le verrou, puis avis de Grype à trier avec une base du jour.
