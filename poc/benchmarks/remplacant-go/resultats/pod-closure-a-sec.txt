@@ -1,0 +1,102 @@
+## rendu, début 2026-12-23T22:14:30Z
+pvc.json : PersistentVolumeClaim essai-prefetch-closure-sortie, sha256 5d0d2d2685bf9d0d
+pod.json : Pod essai-prefetch-closure, sha256 2179698c128686c5
+script-0 : sha256 ea4bdd85d0269061263f166067fa8d15fc66ddb4a49ee809d03f49742fae7d56
+## rendu, fin 2026-12-23T22:14:30Z
+## politiques, début 2026-12-23T22:14:30Z
+pod : code 0 ; pass: 5, fail: 0, warn: 0, error: 0, skip: 0 
+temoin-hostpath : code 1 ; pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+     1 -  test 4 : volume hostPath interdit hors des espaces système
+temoin-privilegie : code 1 ; pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+     1 -  test 4 : conteneur privilégié interdit hors Kata
+temoin-zone : code 1 ; pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+     1 -  zone build : nodeSelector zone=build obligatoire
+## politiques, fin 2026-12-23T22:14:33Z
+## hote, début 2026-12-23T22:12:29Z
+OK   digest de l'image chargée : sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40
+== passage un
+     ea4bdd85d0269061263f166067fa8d15fc66ddb4a49ee809d03f49742fae7d56  /tekton/scripts/script-0
+     2f5e6c9c4adfa7659bba3bbb9f9d931fdcda072fd29a47a14c35993125d854f6  /tekton/scripts/bilan.py
+     gomod . : admis
+     npm web : package-lock.json, lockfileVersion 3, 1 paquet(s), tous de https://registry.npmjs.org/ avec integrity sha512
+     closure a1f65bbb128ff760 ; go version go1.27.5 linux/amd64 ; node v22.24.0 ; git version 2.56.1 ; commit 6391fd437f26696847041be3226bbbf633f55a2f ; demande [{"type": "gomod"}, {"type": "npm", "path": "web"}]
+     gomod: go mod download by /usr/local/go/bin/go (go version go1.27.5 linux/amd64), GOPROXY=https://proxy.golang.org
+     npm 10.9.9 (node v22.24.0, /nix/store/g6sw5j5mggzyrfay7r8xd8i2wkkmkw35-nodejs-22.24.0/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+     npm cache: 1 archives found by their digest and verified
+     4 files, 219091 bytes, 4 components, 4 edges, 0 refused
+     fermeture : 4 fichiers, 276 Kio
+     bilan : code du script 0
+     bilan : fermeture : 7 fichiers, arbre 477d248847277f66
+     bilan : deps : 4 fichiers, arbre 82e0a8e6dd216d62
+     bilan : bom.json c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
+     bilan : bom.spdx.json 1270c99aff6f152dc035bec775193d7087f4322913e847544ea05533625e4bf2
+     bilan : closure.json 7fcd4ed9352ff9144573f37ac7b35c8c359f90993bc90aa11f3647245b2b05b2
+     bilan : résultat CHAINS-GIT_COMMIT = 6391fd437f26696847041be3226bbbf633f55a2f
+     bilan : résultat CHAINS-GIT_URL = https://sc-stockage.poc.test:3000/workspace/sample-app.git
+     bilan : memory.peak : 98435072
+     bilan : memory.max : 536870912
+     bilan : memory.events : low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 sock_throttled 0
+     bilan : cpu.max : 100000 100000
+     code 0
+== passage deux
+     ea4bdd85d0269061263f166067fa8d15fc66ddb4a49ee809d03f49742fae7d56  /tekton/scripts/script-0
+     2f5e6c9c4adfa7659bba3bbb9f9d931fdcda072fd29a47a14c35993125d854f6  /tekton/scripts/bilan.py
+     gomod . : admis
+     npm web : package-lock.json, lockfileVersion 3, 1 paquet(s), tous de https://registry.npmjs.org/ avec integrity sha512
+     closure a1f65bbb128ff760 ; go version go1.27.5 linux/amd64 ; node v22.24.0 ; git version 2.56.1 ; commit 6391fd437f26696847041be3226bbbf633f55a2f ; demande [{"type": "gomod"}, {"type": "npm", "path": "web"}]
+     gomod: go mod download by /usr/local/go/bin/go (go version go1.27.5 linux/amd64), GOPROXY=https://proxy.golang.org
+     npm 10.9.9 (node v22.24.0, /nix/store/g6sw5j5mggzyrfay7r8xd8i2wkkmkw35-nodejs-22.24.0/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+     npm cache: 1 archives found by their digest and verified
+     4 files, 219091 bytes, 4 components, 4 edges, 0 refused
+     fermeture : 4 fichiers, 276 Kio
+     bilan : code du script 0
+     bilan : fermeture : 7 fichiers, arbre 477d248847277f66
+     bilan : deps : 4 fichiers, arbre 82e0a8e6dd216d62
+     bilan : bom.json c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
+     bilan : bom.spdx.json 1270c99aff6f152dc035bec775193d7087f4322913e847544ea05533625e4bf2
+     bilan : closure.json 7fcd4ed9352ff9144573f37ac7b35c8c359f90993bc90aa11f3647245b2b05b2
+     bilan : résultat CHAINS-GIT_COMMIT = 6391fd437f26696847041be3226bbbf633f55a2f
+     bilan : résultat CHAINS-GIT_URL = https://sc-stockage.poc.test:3000/workspace/sample-app.git
+     bilan : memory.peak : 103694336
+     bilan : memory.max : 536870912
+     bilan : memory.events : low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 sock_throttled 0
+     bilan : cpu.max : 100000 100000
+     code 0
+OK   PC-3 deux passages égaux, à l'octet
+OK   PC-3 passage et hôte égaux, à l'octet
+racine : ["sample-app"] ; SPDX sample-app ; date 2026-10-29T00:00:00Z
+KO   PC-4 deps/ différent de celui de fermer.py
+     Only in ~/.cache/supply-chain-argo-l3/remplacant-go/pod/hote-20261223T221229Z/un/sortie/fermeture/deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v: v5.2.3.info
+     Only in ~/.cache/supply-chain-argo-l3/remplacant-go/pod/hote-20261223T221229Z/un/sortie/fermeture/deps: npm
+== témoins de refus (code différent de 0 attendu)
+commit-forme : code 1 ; commit invalide : 6391fd4 ; résultats 0 ; fermeture 0 fichiers
+commit-absent : code 128 ; fatal: unable to read tree (0000000000000000000000000000000000000001) ; résultats 0 ; fermeture 0 fichiers
+hors-forge : code 1 ; dépôt hors de Forgejo : https://github.com/workspace/sample-app.git ; résultats 0 ; fermeture 0 fichiers
+nom : code 1 ; nom de dépôt non admis : Autre Nom ; résultats 0 ; fermeture 0 fichiers
+type : code 1 ; refusé : type non admis : 'pip' ; résultats 0 ; fermeture 0 fichiers
+rempli : code 1 ; workspace déjà rempli : /workspace/sortie/fermeture ; résultats 0 ; fermeture 0 fichiers
+autorite : code 128 ; fatal: unable to access 'https://sc-stockage.poc.test:3000/workspace/sample-app.git/': SSL certificate OpenSSL verify result: unable to get local issuer certificate (20) ; résultats 0 ; fermeture 0 fichiers
+dossier : ~/.cache/supply-chain-argo-l3/remplacant-go/pod/hote-20261223T221229Z
+## hote, fin 2026-12-23T22:13:15Z
+## aval, début 2026-12-23T22:14:06Z
+== deps/ de closure face à fermer.py, même demande (passage s4b)
+     Only in ~/.cache/supply-chain-argo-l3/remplacant-go/pod/hote-20261223T221229Z/un/sortie/fermeture/deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v: v5.2.3.info
+== deps/ de closure face à la fermeture publiée par Hermeto
+     Only in ~/.cache/supply-chain-poc/08/travail/construction/relu-fermeture/deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v: list
+     Only in ~/.cache/supply-chain-poc/08/travail/construction/relu-fermeture/deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v: v5.2.3.lock
+     Only in ~/.cache/supply-chain-poc/08/travail/construction/relu-fermeture/deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v: v5.2.3.ziphash
+== assemblage, fermeture de closure
+     go: downloading github.com/go-chi/chi/v5 v5.2.3
+     all modules verified
+     go version go1.27.5 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), debian (5 fichiers), fermeture deb, verrou
+     code 0
+== assemblage, fermeture de hermeto
+     all modules verified
+     go version go1.27.5 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), debian (5 fichiers), fermeture deb, verrou
+     code 0
+OK   PC-7 entrées de construction égales, à l'octet : 47 fichiers
+## aval, fin 2026-12-23T22:14:07Z

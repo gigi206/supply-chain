@@ -56,3 +56,31 @@ avec `passage-s4b-1`, qui demande aussi `npm`, a été faite à la main **avant*
 | PC-7 | L'assemblage de `preparer-deb` (script inchangé, sans réseau) réussit sur les deux fermetures, et les entrées de construction produites sont identiques à l'octet | un échec, un octet d'écart |
 
 **Limite** : l'assemblage tourne ici dans l'image de closure (Go 1.27.5), pas dans celle du service, absente de l'hôte.
+
+## Verdicts (écrits le 2026-12-23T22:14:30Z)
+
+Journal : [resultats/pod-closure-a-sec.txt](resultats/pod-closure-a-sec.txt). Le rendu et les politiques y sont rejoués à la fin ; le pod rendu est le même que celui de la mesure (`script-0` : `ea4bdd85…`).
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| PC-1 | code 0 sous 1 CPU et 512 Mio sans swap ; mémoire au plus haut 98 et 104 Mo ; aucun arrêt par mémoire | **tenue** |
+| PC-2 | 7 fichiers, arbre `477d248847277f66` ; racine `sample-app` ; les deux résultats écrits | **tenue** |
+| PC-3 | deux passages et l'hôte identiques à l'octet | **tenue** |
+| PC-4 | `deps/` différent de la référence choisie : `npm` et `v5.2.3.info` en plus | **démentie** |
+| PC-5 | sept refus, codes 1 ou 128, aucun résultat ni fichier écrit | **tenue** |
+| PC-6 | `.zip`, `.mod`, `.info` et `.tgz` égaux à ceux que Hermeto a publiés ; `list`, `.lock` et `.ziphash` absents chez closure | **tenue** |
+| PC-7 | assemblage réussi sans réseau des deux côtés ; 47 fichiers d'entrée identiques à l'octet | **tenue** |
+
+- **PC-4, cause** : une erreur de cadrage, pas un défaut de closure. Le passage pris pour référence ne demandait que `gomod`. Avec la bonne référence (`gomod` et `npm`), il reste `v5.2.3.info`, que
+  la « voie médiane » du propriétaire fait entrer, et que Hermeto publie aussi, à l'octet près.
+- **Observé, non prédit** : avec la fermeture de closure, go écrit « downloading github.com/go-chi/chi/v5 » pendant l'assemblage, sans réseau et avec `GOPROXY=off`. Il réussit et `go mod verify` passe.
+  Hermeto n'a pas cette ligne. La cause n'a pas été cherchée.
+- **Prédiction pour le pod réel** : 7 fichiers, arbre `477d248847277f66`, `deps` `82e0a8e6dd216d62`, `bom.json` `c5067113…`, `bom.spdx.json` `1270c99a…`, `closure.json` `7fcd4ed9…`. Flux réseau attendus :
+  DNS, forge en 3000, adresses publiques en 443, aucun refusé.
+
+## Ce qui reste, dans l'ordre, chacun sur accord du propriétaire
+
+1. Allumer le cluster, puis `releve` (lecture seule) : l'état en service n'a pas été relu depuis le rejeu du 01/12 et les briques 15 et 16.
+2. `publier` : l'image dans Zot, définitif. Le pod ne peut pas démarrer sans elle.
+3. `admission` (à blanc, rien n'est écrit), puis `essai`, puis `nettoyer`. Ces étapes n'ont jamais été jouées : seule leur syntaxe est contrôlée.
+4. Bien plus tard : liste revue de la porte, signatures, second pod (`publier-fermeture`). Avant toute signature : openssl 3.5.10.
