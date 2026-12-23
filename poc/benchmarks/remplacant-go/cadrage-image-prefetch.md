@@ -55,7 +55,7 @@ Journaux : `resultats/image-prefetch-*.txt`. Heures relevées par le script.
 | N° | Issue | Mesure |
 |---|---|---|
 | IP-1 | **tenue** | npm 10.9.7 avec node 22.22.2, admis par closure. |
-| IP-2 | **tenue, deux bancs rejoués** | Deux compilations identiques : `b338360d4fd83ee0…`. Rejeu 42 complet avec ce binaire (08:10:28Z à 09:13:21Z) : mêmes bilans que le rejeu 41, aléas dans leurs plages passées. Deux bancs faussés par un disque plein, rejoués seuls et égaux (voir plus bas). |
+| IP-2 | **tenue, deux bancs rejoués** | Deux compilations identiques : `b338360d4fd83ee0…`. Rejeu 42 complet avec ce binaire (08:10:28Z à 09:13:21Z) : mêmes bilans que le rejeu 41, écarts restants expliqués. Deux bancs faussés par un disque plein, rejoués seuls et égaux (voir plus bas). |
 | IP-3 | **tenue** | `sha256:e407e5859fc5d4a821245372e708dfd08d815d636786091399f0aa9970143d37` deux fois ; archive de 221 Mo (198 pour l'image en service). |
 | IP-4 | **tenue au passage 2** | 7 fichiers identiques, SBOM et `closure.json` compris, entre l'image, l'hôte, et l'hôte avec node et git de Nix. |
 | IP-5 | **tenue au passage 2** | 14 fichiers identiques pour `npm-chalk`. git trouve les autorités sans variable, et git 2.51.2 donne les mêmes archives que celui de l'hôte. |
@@ -73,9 +73,14 @@ différemment. Au passage 2, ils s'appellent tous `depot`, comme dans la tâche.
   bancs portent l'erreur « no space left » : `yarn_projet` (YF0 refusé) et `generic_etendu` (deux cas illisibles).
 - **Reprise de ces deux bancs seuls** (09:14:45Z à 09:15:23Z, même binaire) : toutes leurs lignes sont dans le rejeu 41, sauf celle qui
   affiche l'empreinte du binaire.
-- **Aléas** : PW4b et PW10 au même résultat que les rejeux 36, 37 et 40. MT-403 (porteur pip) : 14 sdists écrits et 1 refusé par le 403, soit
-  les 15 attendus, comme aux rejeux 39 à 41. Le 403 est tombé sur le dernier : aucun refus « après le 403 » cette fois, valeur nouvelle.
-- **Autres différences** : commits et chemins propres au banc, comptes de connexions, version de mise de l'hôte (2026.12.10 puis 2026.12.14).
+- **Aléas** : PW4b et PW10 au même résultat que les rejeux 36, 37 et 40.
+- **MT-403 (porteur pip) : 0 refus « après le 403 »**, valeur jamais vue aux rejeux 39 à 41. Cas rejoué seul 12 fois par binaire
+  (`banc/mt403_client_repete.sh`) : elle sort 2 fois sur 12 avec `b338360d` (Go 1.27.3) et 2 fois sur 12 avec `e282a404` (Go 1.24.7). C'est une
+  course entre téléchargements, pas un effet du binaire ni du disque.
+- **Compte de connexions 1104 au lieu de 1200** : le banc `yarn_registre.sh` lance yarn seul, sans closure ; la valeur figure aussi aux rejeux
+  35 et 36.
+- **Autres différences** : commits et chemins propres au banc, version de mise de l'hôte (2026.12.10 puis 2026.12.14).
+- **Limite** : le relevé des annotations (`c2_annotations.sh`) a tourné avant la reprise ; il n'a pas vu le SBOM de YF0 rejoué.
 - `X5 KO pnpm-redirige` figure à l'identique au rejeu 41.
 - `rejeu_final.sh` refuse maintenant de partir sous 80 Go libres.
 
