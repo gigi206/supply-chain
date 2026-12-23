@@ -166,7 +166,7 @@ pour un verrou deb au seul dépôt principal. Les autres dépôts étaient refus
    groupées au prochain rejeu (verdicts-suite.md, section 11).
 4. **Types jamais décidés** de la section 4.
 5. **Statut de l'ADR**, en dernier, sur un texte réécrit qui porte les réponses précédentes et nomme les témoins non tenus. **Texte réécrit le 2026-12-23**,
-   l'ancien gardé sans changement sous « Historique ».
+   l'ancien gardé sans changement sous « Historique ». **Accepté le 2026-12-23** : « Accepter avec ses réserves (Reco.) ».
 
 **À la fusion** : l'ADR 0009 n'est pas sur la branche principale, et l'index des ADR ne liste ni 0008 ni 0009.
 
@@ -198,3 +198,5 @@ chapitre avant d'entrer en service, comme le veut déjà A1 de Q7.
 
 **Réponse du propriétaire (relevée le 2026-12-23T19:36:18Z)** : **« Garder, hors service (Reco.) »**. closure garde le téléchargement de composer, NuGet, conan, meson, CMake, Gradle (`verification-metadata.xml`), poetry et
 Pipfile : écart au principe « vrais binaires » nommé et accepté. Ils restent hors service ; chacun passe par son chapitre avant d'y entrer.
+
+**Revue close (relevé le 2026-12-23T19:41:41Z)** : ADR 0009 **Accepté** avec ses réserves (« Accepter avec ses réserves (Reco.) »). Rien n'est mis en service.

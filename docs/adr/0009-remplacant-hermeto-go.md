@@ -1,6 +1,6 @@
 # ADR 0009 : closure, remplaçant de Hermeto écrit en Go, et gel de `fermer.py`
 
-- **Statut** : **Proposé**, version définitive rédigée le 2026-12-23T19:38:22Z, à accepter ou non par le propriétaire. « Accepté » voudrait dire : closure est l'outil retenu pour remplacer Hermeto. Ce ne serait **pas** une mise en service.
+- **Statut** : **Accepté** le 2026-12-23 (décision du propriétaire, verbatim : « Accepter avec ses réserves (Reco.) », relevée à 2026-12-23T19:41:41Z, à la question « Accepte-t-on l'ADR 0009 tel qu'il est rédigé ? »), avec ses réserves et son travail restant. closure est l'outil retenu pour remplacer Hermeto. Ce n'est **pas** une mise en service. Historique : Proposé (version définitive rédigée le 2026-12-23T19:38:22Z, commit `3c7714ec`).
 - **Date** : 2026-12-03, réécrit le 2026-12-23
 - **Décideurs** : propriétaire du projet
 - **Références** : [état en vigueur](../../poc/benchmarks/remplacant-go/etat-en-vigueur.md), [revue](../../poc/benchmarks/remplacant-go/revue-adr-0009.md), [cadrage](../../poc/benchmarks/remplacant-go/README.md), [mode d'emploi de l'outil](../../poc/benchmarks/remplacant-go/fermeture/README.md)

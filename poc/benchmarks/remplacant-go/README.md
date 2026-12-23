@@ -4,7 +4,7 @@
 
 **Rédaction** : commencée à 2026-12-03T23:07:39Z (`date -u`), sur la branche de session `claude/hermeto-go-replacement-eval-959d59`, placée sur `claude/argo-l3` en `32bfd4a7` (la branche de session n'avait aucun commit propre). `claude/argo-l3` peut la reprendre par avance rapide. Rien n'est poussé.
 
-**Décision liée** : [ADR 0009](../../../docs/adr/0009-remplacant-hermeto-go.md), **Proposé**, qui pose la question du gel de `fermer.py`.
+**Décision liée** : [ADR 0009](../../../docs/adr/0009-remplacant-hermeto-go.md), **Accepté le 2026-12-23** (Proposé à la rédaction de ce cadrage), qui pose la question du gel de `fermer.py`.
 
 **Prédictions** : écrites avant toute mesure, dans [predictions.md](predictions.md), commitées à part.
 

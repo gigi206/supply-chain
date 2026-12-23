@@ -701,3 +701,6 @@ valide est dans le banc des fermetures. N-yarn4 est tenu. P-consommateurs et N-m
 `-backports` (index `.xz` seul) : les verdicts deb antérieurs ne valent que pour un verrou au seul dépôt principal. Corrigé dans
 `c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5a97d92`, **binaire en vigueur depuis le 2026-12-23T18:03:44Z** : rejeu 45 égal au 44, aux aléas connus près. Mesuré face à la référence : Debian 13 à cinq dépôts 269 sur 269, Debian 12 à quatre 187 sur 187, Ubuntu 24.04 à trois 231 sur 231, sid 31 sur 31 et testing 8 sur 8.
 **Reste** : backports sans le dépôt principal dans le même verrou, distribution inconnue et nommée.
+
+**Additif du 2026-12-23T19:41:41Z : ADR 0009 accepté** (« Accepter avec ses réserves (Reco.) »). closure est l'outil retenu pour remplacer Hermeto. La section 2, « à trancher », est donc tranchée. Hermeto 0.64.0 reste en service jusqu'à un
+pod d'essai réussi. Réserves et travail restant : [ADR 0009](../../../docs/adr/0009-remplacant-hermeto-go.md).
