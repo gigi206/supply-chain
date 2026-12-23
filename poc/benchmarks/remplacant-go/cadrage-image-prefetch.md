@@ -38,9 +38,50 @@ Les quatre premières viennent du bilan ; IP-5 à IP-8 sont ajoutées ici.
 | IP-7 | Témoins de refus : sans réseau, sans `CLOSURE_GIT` (npm-chalk) et sans node, closure sort en erreur ; les deux derniers nomment le binaire manquant. |
 | IP-8 | Le contrôle du verrou de la tâche en service, extrait tel quel, admet sample-app et refuse `npm-chalk`. |
 
+**Ajoutée après IP-4 à IP-8, avant sa mesure** : IP-9, la façade (`closure hermeto fetch-deps`, la ligne de commande de la tâche en
+service) réussit dans l'image pour sample-app et y donne les mêmes fichiers que sur l'hôte.
+
 Un passage de plus sur l'hôte, avec le node et le git de Nix, sépare en cas d'écart l'effet des versions de celui de l'image.
 
 **Aléas connus du rejeu** : PW4b, PW10, témoins pnpm, MT-403 du porteur pip, connexions 443 de yarn, doublons generic de l'oracle,
 `fichier-dossier` côté Hermeto. Un aléa qui tombe est rejoué seul avant de conclure.
 
 **Limite connue** : `go.mod` garde `go 1.24` ; les réglages `GODEBUG` retenus par Go 1.27.3 sont relevés dans le binaire.
+
+## Résultats
+
+Journaux : `resultats/image-prefetch-*.txt`. Heures relevées par le script.
+
+| N° | Issue | Mesure |
+|---|---|---|
+| IP-1 | **tenue** | npm 10.9.7 avec node 22.22.2, admis par closure. |
+| IP-2 | en cours | Deux compilations identiques : `b338360d4fd83ee0…`. Rejeu 42 lancé le 2026-12-23T08:10:28Z avec ce binaire. |
+| IP-3 | **tenue** | `sha256:e407e5859fc5d4a821245372e708dfd08d815d636786091399f0aa9970143d37` deux fois ; archive de 221 Mo (198 pour l'image en service). |
+| IP-4 | **tenue au passage 2** | 7 fichiers identiques, SBOM et `closure.json` compris, entre l'image, l'hôte, et l'hôte avec node et git de Nix. |
+| IP-5 | **tenue au passage 2** | 14 fichiers identiques pour `npm-chalk`. git trouve les autorités sans variable, et git 2.51.2 donne les mêmes archives que celui de l'hôte. |
+| IP-6 | **tenue** | Un octet ajouté : la comparaison nomme le fichier changé. |
+| IP-7 | **tenue** | Code 2 dans les trois cas : `EAI_AGAIN` sans réseau, `git missing: /usr/bin/git`, `node not found in PATH`. |
+| IP-8 | **tenue** | sample-app admis, `npm-chalk` refusé (code 1). |
+
+**Passage 1 de IP-4 et IP-5 : écart, dû au banc.** Les deux SBOM différaient, même entre les deux passages sur l'hôte ; `deps/` et
+`closure.json` étaient identiques. closure donne au composant racine le nom du dossier des sources, et le banc nommait ces dossiers
+différemment. Au passage 2, ils s'appellent tous `depot`, comme dans la tâche.
+
+### Constats
+
+1. **Nom du composant racine.** Dans la tâche en service, les sources sont toujours clonées dans `/tmp/depot`. Avec `closure fetch`, le SBOM de
+   chaque projet aurait donc `depot` pour racine. À régler dans la tâche (nom du dossier) si closure y entre.
+2. **Réglages TLS anciens malgré Go 1.27.3.** `go.mod` reste à `go 1.24` ; le binaire porte `tlssha1=1` et `tlssecpmlkem=0` (relevé
+   `go version -m`). `tlssha1=1` est la valeur d'avant Go 1.25 (`internal/godebugs/table.go`) et admet encore SHA-1 dans la
+   négociation. Changer de compilateur ne suffit pas : il faut aussi relever la ligne `go`, ce qui demande un nouveau rejeu.
+3. **`prefetch.sh image` (brique 03) devrait échouer sur l'hôte actuel** (déduit, non lancé). Sa ligne 87 emploie `cp -a --parents` avec
+   un chemin absolu. Le `cp` d'uutils 0.12.0, posé par la mise à jour du 15 décembre, prend alors la source pour destination et
+   s'arrête (reproduit à part). Le banc passe par un chemin relatif. La brique 03 n'est pas modifiée.
+4. **Aucun `/usr/bin` dans l'image** : sans conséquence pour gomod et npm, `CLOSURE_GIT` étant posé.
+
+### Ce que l'essai ne couvre pas
+
+- Le cluster : pas de pod, pas de Kata, pas de politique réseau, pas d'autorité privée montée.
+- La façade `hermeto fetch-deps` dans l'image : seule `closure fetch` y a été lancée. Le rejeu la couvre sur l'hôte.
+- Les autres types : ni leurs binaires ni leurs portes ne sont dans l'image.
+- La santé des versions : le dernier correctif de Go, node et git reste à choisir au moment de signer.

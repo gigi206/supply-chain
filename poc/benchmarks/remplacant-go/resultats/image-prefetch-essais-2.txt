@@ -1,0 +1,69 @@
+## essais, début 2026-12-23T08:13:18Z
+OK   digest de l'image chargée : sha256:e407e5859fc5d4a821245372e708dfd08d815d636786091399f0aa9970143d37
+contrôle du verrou : 58 lignes extraites de la tâche
+== sample-app
+     gomod: go mod download by ~/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/bin/go (go version go1.27.3 linux/amd64), GOPROXY=https://proxy.golang.org
+     npm 10.9.4 (node v22.22.0, ~/.local/share/mise/installs/node/22.22.0/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+     npm cache: 1 archives found by their digest and verified
+     4 files, 219091 bytes, 4 components, 4 edges, 0 refused
+     gomod: go mod download by ~/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/bin/go (go version go1.27.3 linux/amd64), GOPROXY=https://proxy.golang.org
+     npm 10.9.7 (node v22.22.2, /nix/store/k6pf3mjsk6wj16ipyjdz1j5dhscxwzlc-nodejs-22.22.2/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+     npm cache: 1 archives found by their digest and verified
+     4 files, 219091 bytes, 4 components, 4 edges, 0 refused
+     gomod . : admis
+     npm web : package-lock.json, lockfileVersion 3, 1 paquet(s), tous de https://registry.npmjs.org/ avec integrity sha512
+     uid 65532 ; go version go1.27.3 linux/amd64 ; node v22.22.2 ; git version 2.51.2
+     gomod: go mod download by /usr/local/go/bin/go (go version go1.27.3 linux/amd64), GOPROXY=https://proxy.golang.org
+     npm 10.9.7 (node v22.22.2, /nix/store/k6pf3mjsk6wj16ipyjdz1j5dhscxwzlc-nodejs-22.22.2/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+     npm cache: 1 archives found by their digest and verified
+     4 files, 219091 bytes, 4 components, 4 edges, 0 refused
+KO   IP-4 hôte et image : 7 et 7 fichiers
+1,2c1,2
+< bom.json 5014689c2b9bb607b6385ceb3ada8ff398758f79aff907b7e43a749327816693
+< bom.spdx.json 48e36e8a46c7a5da19469c480fdc18a4afc836ac2ba3027cd5ef833c1e7c7839
+---
+> bom.json c07b6e423d4e0c4606604093f39e880a525fdc120bef2bde95e15a27a8fdef69
+> bom.spdx.json ca0bd74aee6f17cf72333bcf67b9327d5537a8a652d9dd533cafb4a74ec53040
+KO   IP-4 hôte et hôte avec node et git de nix : 7 et 7 fichiers
+1,2c1,2
+< bom.json 5014689c2b9bb607b6385ceb3ada8ff398758f79aff907b7e43a749327816693
+< bom.spdx.json 48e36e8a46c7a5da19469c480fdc18a4afc836ac2ba3027cd5ef833c1e7c7839
+---
+> bom.json 7d937cee11167047f3bdac40f5edd05b443fa559ccdbf53c20f03bdaf85875d3
+> bom.spdx.json 440f80e4fe1d5706fd654c2e5d51cde80e617912d19173276c718ffd599acd11
+== npm-chalk (dépendances git)
+     npm 10.9.4 (node v22.22.0, ~/.local/share/mise/installs/node/22.22.0/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 2 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+     npm cache: 9 archives found by their digest and verified
+     11 files, 593034 bytes, 13 components, 12 edges, 0 refused
+     npm 10.9.7 (node v22.22.2, /nix/store/k6pf3mjsk6wj16ipyjdz1j5dhscxwzlc-nodejs-22.22.2/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 2 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+     npm cache: 9 archives found by their digest and verified
+     11 files, 593034 bytes, 13 components, 12 edges, 0 refused
+     uid 65532 ; go version go1.27.3 linux/amd64 ; node v22.22.2 ; git version 2.51.2
+     npm 10.9.7 (node v22.22.2, /nix/store/k6pf3mjsk6wj16ipyjdz1j5dhscxwzlc-nodejs-22.22.2/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 2 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+     npm cache: 9 archives found by their digest and verified
+     11 files, 593034 bytes, 13 components, 12 edges, 0 refused
+KO   IP-5 hôte et image : 14 et 14 fichiers
+1,2c1,2
+< bom.json 5def4dcaffb23592793466ab870747f267879878df033f57ba2412e1e777fa50
+< bom.spdx.json 26333a27565a69f729ff815dbee206f2c23b3b4c6e7813b04edcbe47fc5339be
+---
+> bom.json e9a93ab3bc683355a6c7d15dfcc8f6bbc32390a49dbe0a55d1d875a046d70c04
+> bom.spdx.json d4a810f7c770424086e98fa94a53f8bae933def700fcf09bf87fa5644aca2336
+KO   IP-5 hôte et hôte avec node et git de nix : 14 et 14 fichiers
+1,2c1,2
+< bom.json 5def4dcaffb23592793466ab870747f267879878df033f57ba2412e1e777fa50
+< bom.spdx.json 26333a27565a69f729ff815dbee206f2c23b3b4c6e7813b04edcbe47fc5339be
+---
+> bom.json 78f6c840a1790857e4fdf3264d7a4cc6d90bf474d6328ebec67c27087c6eca2f
+> bom.spdx.json b3d0a6ad89aad51274bbed54ca8bc13a1164a7497b1f552a0bdaec0de4e7e505
+== témoins
+KO   IP-6 témoin de la comparaison (KO attendu) : 7 et 7 fichiers
+4c4
+< deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.info bf888f335d72661902cdb9b7a9839331e248b3652ba9ab110972d51aae38a120
+---
+> deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.info 35d097d037586016a52a3cb519ba1dd33e69f65657bb5499f744317cb9f4eed0
+IP-7 sans réseau : code 2 ; npm error request to https://registry.npmjs.org/marked/-/marked-16.4.1.tgz failed, reason: getaddrinfo EAI_AGAIN registry.npmjs.org
+IP-7 sans CLOSURE_GIT : code 2 ; REFUSED pkg:npm/chalk@5.3.0?vcs_url=git%2Bssh://git%40github.com/chalk/chalk.git%40f399cd0ff69841e88cca89d43a49f1cc9ba2efd5 git missing: /usr/bin/git
+IP-7 sans node : code 2 ; REFUSED pkg:npm/marked@16.4.1 npm: package pkg:npm/sample-app-web@1.0.0 refused: npm: node not found in PATH
+IP-8 contrôle du service sur npm-chalk : code 1 ; refusé : npm . : entrée foo : resolved None hors de https://registry.npmjs.org/
+## essais, fin 2026-12-23T08:15:06Z

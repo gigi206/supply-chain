@@ -179,4 +179,19 @@ FIN
   echo "IP-8 contrôle du service sur npm-chalk : $(tail -1 "$E/verrou.txt") ; $(grep -m1 '^refusé' "$E/verrou.txt" | cut -c1-200)"
 }
 
+etape_facade() { # IP-9 : la ligne de commande de la tâche en service (hermeto fetch-deps), par closure, sur l'hôte et dans l'image
+  E=$T/facade-$(date -u +%Y%m%dT%H%M%SZ); mkdir -p "$E/src" "$E/sample-app"
+  . "$T/chemins.env"
+  local P='[{"type": "gomod", "path": "."}, {"type": "npm", "path": "web"}]'
+  git archive HEAD:poc/sample-app | tar -x -C "$E/sample-app"; depot sample "$E/sample-app"
+  git clone -q "$E/depot-sample" "$E/src/depot"
+  (env -u GOROOT SOURCE_DATE_EPOCH=0 HERMETO_GOMOD__PROXY_URL=https://proxy.golang.org PATH="$GODIR/bin:$NODE_HOTE:/usr/bin:/bin" "$T/closure-a" hermeto fetch-deps \
+    --source "$E/src/depot" --output "$E/hote" "$P" > "$E/hote.txt" 2>&1; echo "code $?" >> "$E/hote.txt") &
+  (code image facade -e HERMETO_GOMOD__PROXY_URL=https://proxy.golang.org -- sh -c 'git clone -q /entree/depot-sample /tmp/depot && closure hermeto fetch-deps --source /tmp/depot --output /workspace/fermeture "$1"' sh "$P" \
+    > "$E/image.txt" 2>&1) &
+  wait
+  echo "hôte : $(tail -1 "$E/hote.txt") ; image : $(tail -1 "$E/image.txt")"
+  compare "IP-9 façade, hôte et image" "$E/hote" "$E/sortie-facade/fermeture"
+}
+
 for e in "$@"; do echo "## $e, début $(date -u +%FT%TZ)"; "etape_$e"; echo "## $e, fin $(date -u +%FT%TZ)"; done

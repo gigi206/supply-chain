@@ -1,0 +1,7 @@
+## closure, début 2026-12-23T08:10:21Z
+OK   Go 1.27.3, dossier extrait face à sum.golang.org : h1:r0ub+FnqzZxoWm/dSUOI9DcIqYWn/mNYGFJcv7PyBzs=
+OK   closure compilé deux fois : b338360d4fd83ee068fb629e1526ccbe8c79aa6b9acbcbf2812b15c424dd745a
+~/.cache/supply-chain-argo-l3/remplacant-go/image-prefetch/closure-a: go1.27.3
+	path	closure/cmd/closure
+	build	DefaultGODEBUG=containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,httpservecontentmaxranges=1,tlssecpmlkem=0,tlssha1=1,tracebacklabels=0,updatemaxprocs=0,urlstrictcolons=0,x509sha256skid=0,x509sslcertoverrideplatform=0
+## closure, fin 2026-12-23T08:10:28Z
