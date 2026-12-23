@@ -5,6 +5,12 @@
    bom.json      : code 0, 269 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 112, 'securite': 42, 'maj': 0, 'proposees': 1, 'retro': 114}
    bom.spdx.json : code 0, 269 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 112, 'securite': 42, 'maj': 0, 'proposees': 1, 'retro': 114}
    apt hors réseau : update code 0 ; erreurs 0 | download code 0 ; 21 paquets |  ; attendus 21 
+== bookworm : closure code 0 ; 25 files, 68390100 bytes, 11 components, 0 edges, 0 refused
+   nommé dans le SBOM : []
+   distro par dépôt : {'base': ['debian-12'], 'maj': ['debian-12'], 'retro': ['debian-12'], 'securite': ['debian-12']}
+   référence : syft code 0, distro ['debian-12'], Grype code 0, 187 avis, 187 failles ; avis par dépôt : {'base': 115, 'securite': 34, 'maj': 0, 'retro': 38}
+   bom.json      : code 0, 187 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 115, 'securite': 34, 'maj': 0, 'retro': 38}
+   bom.spdx.json : code 0, 187 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 115, 'securite': 34, 'maj': 0, 'retro': 38}
 == seul : closure code 0 ; 5 files, 1356206 bytes, 2 components, 1 edges, 0 refused
    journal : deb: distribution unknown for repository retro: trixie-backports (no Version of the vendor in its InRelease): scanners need it to find advisories
    nommé dans le SBOM : ['retro: trixie-backports']

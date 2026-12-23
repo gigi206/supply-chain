@@ -797,5 +797,6 @@ gomod et npm ne sont pas touchés. Statut inchangé : **Proposé**.
 *SBOM lisibles par les scanners (2026-12-23T16:02:14Z)*. Décision du propriétaire : **« Corriger d'abord les deux défauts »** (`cadrage-noms-sbom.md`). Les composants deb et rpm
 perdent leur préfixe, le PURL deb porte la distribution de l'`InRelease` et le paquet source, le SBOM rpm propre porte le paquet source, la racine SPDX ne porte plus le nom
 d'une dépendance. **Mesure**, face aux paquets installés lus par syft : 410 failles sur 410 en deb, 634 sur 634 en rpm avec `--distro`, contre 0 avant. La façade garde les PURL
-de Hermeto et en montre 582. Rejeu 44 égal au 43, binaire en vigueur `4d7f35bb`. **Prix** : pour rpm, celui qui scanne donne la distribution. **Non corrigé** :
-`trixie-updates` et `trixie-backports` ne remontent rien, et le SBOM le nomme. Quatre choix de session restent à valider (cadrage, « Relecture »). Statut inchangé : **Proposé**.
+de Hermeto et en montre 582. Rejeu 44 égal au 43, binaire en vigueur `4d7f35bb`. **Prix** : pour rpm, celui qui scanne donne la distribution. **Rectifié le
+2026-12-23T16:43:51Z** : closure refusait tout paquet de `trixie-security`, `-updates` et `-backports`, dont l'index n'existe qu'en `.xz` ; les verdicts deb de cet ADR ne valaient que
+pour un verrou au seul dépôt principal. Corrigé sur « Oui corrige tout » (binaire `c32c4143`, rejeu complet à venir). Quatre choix de session restent à valider (cadrage, « Relecture »). Statut inchangé : **Proposé**.

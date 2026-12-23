@@ -2,6 +2,7 @@
 
 Verrous écrits ici depuis les vrais InRelease et index (instantané du 05/11/2026), un paquet n'étant pris que dans un dépôt :
   debian : trixie, trixie-security, trixie-updates, trixie-proposed-updates, trixie-backports ;
+  bookworm : bookworm, -security, -updates, -backports ;
   seul   : trixie-backports sans trixie (la distribution doit rester inconnue, et être nommée) ;
   sid, testing : sid et forky ; la référence reçoit --distro, syft n'y écrivant que « debian », que Grype étend à toutes les versions de Debian ;
   ubuntu : noble, noble-updates, noble-security.
@@ -32,6 +33,10 @@ CAS = {
                           ("maj", DEB, "trixie-updates", "tzdata"),
                           ("proposees", DEB, "trixie-proposed-updates", "*6"),
                           ("retro", DEB, "trixie-backports", "curl libcurl4t64 golang-1.26-src qemu-utils")]),
+    "bookworm": ("debian", [("base", DEB, "bookworm", "base-files binutils libxml2 perl-base tar"),
+                            ("securite", SEC, "bookworm-security", "openssl libtiff6 libpng16-16"),
+                            ("maj", DEB, "bookworm-updates", "tzdata"),
+                            ("retro", DEB, "bookworm-backports", "golang-1.23-src curl")]),
     "seul": ("debian", [("retro", DEB, "trixie-backports", "curl libcurl4t64")]),
     "sid": ("debian", [("base", DEB, "sid", "base-files tar libxml2")]),
     "testing": ("debian", [("base", DEB, "forky", "base-files tar perl-base")]),

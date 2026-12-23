@@ -694,4 +694,9 @@ valide est dans le banc des fermetures. N-yarn4 est tenu. P-consommateurs et N-m
 - **Effet mesuré** face aux paquets installés lus par syft : deb 410 failles sur 410 ; rpm 634 sur 634 avec `--distro`, 582 par la façade.
 - **Rejeu 44** égal au rejeu 43, aux aléas connus près.
 - **À valider** : quatre choix de session (cadrage, « Relecture »).
-- **Restes** : `trixie-updates`, `trixie-backports`, sid, et rpm sans `--distro` ne remontent rien, et le disent ; Ubuntu non mesuré sous Grype.
+- **Restes** : rpm sans `--distro` ne remonte rien, et le dit.
+
+**Additif du 2026-12-23T16:43:51Z, « Oui corrige tout » : tous les dépôts deb** (cadrage, « tous les dépôts »). Jusqu'à `4d7f35bb`, closure **refusait** tout paquet de `-security`, `-updates` et
+`-backports` (index `.xz` seul) : les verdicts deb antérieurs ne valent que pour un verrou au seul dépôt principal. Corrigé dans `c32c4143…`, **qui n'entre en vigueur qu'après le
+rejeu 45**. Mesuré face à la référence : Debian 13 à cinq dépôts 269 sur 269, Debian 12 à quatre 187 sur 187, Ubuntu 24.04 à trois 231 sur 231, sid 31 sur 31 et testing 8 sur 8.
+**Reste** : backports sans le dépôt principal dans le même verrou, distribution inconnue et nommée.

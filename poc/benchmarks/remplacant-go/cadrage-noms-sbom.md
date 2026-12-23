@@ -106,8 +106,8 @@ Commit `0479ba52`, de 2026-12-23T14:48:23Z à 2026-12-23T15:59:59Z :
 - **`trixie-updates` et `trixie-backports` ne remontent rien**, comme sid et tout dépôt d'un autre éditeur ; le SBOM et le journal le nomment. Lu dans les vrais
   `InRelease` (instantané du 05/11) : `trixie-updates` écrit `Version: 13-updates`, que le code refuse ; `trixie-backports` écrit `Origin: Debian Backports`
   sans version. `trixie`, `trixie-security` et `bookworm-security` passent, ainsi que `noble-updates` et `noble-security`. « 410 sur 410 » vaut pour la seule poche
-  `trixie`. **Trouvé à la relecture, après le rejeu ; non corrigé** ;
-- Ubuntu n'est tenu que par un test : aucun SBOM Ubuntu n'est passé sous Grype ;
+  `trixie`. **Trouvé à la relecture, après le rejeu ; corrigé par l'additif « tous les dépôts »** ;
+- Ubuntu n'est tenu que par un test (mesuré depuis : additif « tous les dépôts ») ;
 - mesuré avec Grype 0.104.1 seul, sur une fermeture deb et une rpm ;
 - l'image d'essai du 23/12 embarque l'ancien binaire.
 
@@ -164,5 +164,15 @@ que la fermeture n'a pas. Le banc s'en isole ; **sur un poste de bureau, `apt` a
 | TD-4 | **tenue** | sid : 31 sur 31 ; testing : 8 sur 8 |
 | TD-5 | **tenue** | 231 sur 231 |
 | TD-7 | **tenue** | `update` sans erreur, 12 paquets tirés sur 12 |
+
+**Debian 12**, ajouté au banc ensuite (2026-12-23T16:43:51Z, sans prédiction) : `bookworm`, `-security`, `-updates` et `-backports`, 187 avis sur 187.
+
+**Avis écartés pour sid et testing** (`banc/grype_sid_ecartes.py`) : les 18 et 28 avis que syft seul ferait remonter viennent tous d'avis écrits pour Debian 7, 8, 10 ou 11.
+
+**Choix de session, à valider** : pour sid et testing, l'égalité est mesurée avec un `--distro` donné à la référence, pas avec syft seul (49 et 36 avis). `debian-forky` suppose que
+le scanner connaît ce nom ; Grype 0.104.1 le connaît.
+
+**Périmètre** : la question au propriétaire portait sur deux dépôts. La règle des index, le composant de `-security`, le trousseau d'Ubuntu, sid et testing s'y ajoutent : sans
+les deux premiers, aucun de ces dépôts ne se ferme ni ne s'installe.
 
 TD-6, octets : verrou `trixie`, fermeture et `env` égaux à ceux de `4d7f35bb`.
