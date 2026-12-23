@@ -1,0 +1,92 @@
+2026-12-23T18:36:44Z
+## closure, début 2026-12-23T18:36:44Z
+OK   Go 1.27.3, dossier extrait face à sum.golang.org : h1:r0ub+FnqzZxoWm/dSUOI9DcIqYWn/mNYGFJcv7PyBzs=
+OK   closure compilé deux fois : c32c414306250cdb99ff66871fcd7ef0f7a8ef1371a03d9ee6a9e2a9d5a97d92
+~/.cache/supply-chain-argo-l3/remplacant-go/image-prefetch/closure-a: go1.27.3
+	path	closure/cmd/closure
+## closure, fin 2026-12-23T18:36:51Z
+## entrees, début 2026-12-23T18:36:51Z
+warning: '--json' without '--json-format' is deprecated; please specify '--json-format 1' or '--json-format 2'. This will become an error in a future release.
+OK   copies de la clôture différentes de leur narHash, sur 55 : 0
+warning: '--json' without '--json-format' is deprecated; please specify '--json-format 1' or '--json-format 2'. This will become an error in a future release.
+py=/nix/store/vm6nxpp97fxgczw00bwkxdqdm2an3n95-python3-3.13.12
+gi=/nix/store/2bjyma6xy55jnvh5jnvnli6g0vha01sv-git-minimal-2.51.2
+no=/nix/store/k6pf3mjsk6wj16ipyjdz1j5dhscxwzlc-nodejs-22.22.2
+OK   clôture de node : contenus et signatures vérifiés par nix store verify
+clôture nix : 55 chemins, 409 Mo ; node : 27 chemins
+npm : 10.9.7 ; node : v22.22.2
+## entrees, fin 2026-12-23T18:36:58Z
+## construire, début 2026-12-23T18:36:58Z
+a : image sha256:8093a8a4a716f7c2a0d8f5303aefca6d918c905a19f85b740e427922483198fb (221 Mo)
+b : image sha256:8093a8a4a716f7c2a0d8f5303aefca6d918c905a19f85b740e427922483198fb (221 Mo)
+     #13 1.779 go version go1.27.3 linux/amd64
+     #13 1.784 v22.22.2
+     #13 1.854 10.9.7
+     #13 1.858 git version 2.51.2
+     #13 1.860 Python 3.13.12
+     #13 1.863 closure : usage, code 64
+OK   image identique sur deux constructions : sha256:8093a8a4a716f7c2a0d8f5303aefca6d918c905a19f85b740e427922483198fb
+## construire, fin 2026-12-23T18:38:15Z
+## essais, début 2026-12-23T18:38:15Z
+OK   digest de l'image chargée : sha256:8093a8a4a716f7c2a0d8f5303aefca6d918c905a19f85b740e427922483198fb
+contrôle du verrou : 58 lignes extraites de la tâche
+== sample-app
+          gomod: go mod download by ~/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/bin/go (go version go1.27.3 linux/amd64), GOPROXY=https://proxy.golang.org
+          npm 10.9.4 (node v22.22.0, ~/.local/share/mise/installs/node/22.22.0/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+          npm cache: 1 archives found by their digest and verified
+          4 files, 219091 bytes, 4 components, 4 edges, 0 refused
+
+          gomod: go mod download by ~/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/bin/go (go version go1.27.3 linux/amd64), GOPROXY=https://proxy.golang.org
+          npm 10.9.7 (node v22.22.2, /nix/store/k6pf3mjsk6wj16ipyjdz1j5dhscxwzlc-nodejs-22.22.2/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+          npm cache: 1 archives found by their digest and verified
+          4 files, 219091 bytes, 4 components, 4 edges, 0 refused
+
+     gomod . : admis
+     npm web : package-lock.json, lockfileVersion 3, 1 paquet(s), tous de https://registry.npmjs.org/ avec integrity sha512
+     uid 65532 ; go version go1.27.3 linux/amd64 ; node v22.22.2 ; git version 2.51.2
+     gomod: go mod download by /usr/local/go/bin/go (go version go1.27.3 linux/amd64), GOPROXY=https://proxy.golang.org
+     npm 10.9.7 (node v22.22.2, /nix/store/k6pf3mjsk6wj16ipyjdz1j5dhscxwzlc-nodejs-22.22.2/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+     npm cache: 1 archives found by their digest and verified
+     4 files, 219091 bytes, 4 components, 4 edges, 0 refused
+     code 0
+
+OK   IP-4 hôte et image : 7 fichiers, arbre 1ba80855febed743
+OK   IP-4 hôte et hôte avec node et git de nix : 7 fichiers, arbre 1ba80855febed743
+== npm-chalk (dépendances git)
+          npm 10.9.4 (node v22.22.0, ~/.local/share/mise/installs/node/22.22.0/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 2 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+          npm cache: 9 archives found by their digest and verified
+          11 files, 593034 bytes, 13 components, 12 edges, 0 refused
+
+          npm 10.9.7 (node v22.22.2, /nix/store/k6pf3mjsk6wj16ipyjdz1j5dhscxwzlc-nodejs-22.22.2/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 2 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+          npm cache: 9 archives found by their digest and verified
+          11 files, 593034 bytes, 13 components, 12 edges, 0 refused
+
+     uid 65532 ; go version go1.27.3 linux/amd64 ; node v22.22.2 ; git version 2.51.2
+     npm 10.9.7 (node v22.22.2, /nix/store/k6pf3mjsk6wj16ipyjdz1j5dhscxwzlc-nodejs-22.22.2/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 2 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+     npm cache: 9 archives found by their digest and verified
+     11 files, 593034 bytes, 13 components, 12 edges, 0 refused
+     code 0
+
+OK   IP-5 hôte et image : 14 fichiers, arbre bd56a6d1f326a417
+OK   IP-5 hôte et hôte avec node et git de nix : 14 fichiers, arbre bd56a6d1f326a417
+== témoins
+KO   IP-6 témoin de la comparaison (KO attendu) : 7 et 7 fichiers
+4c4
+< deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.info bf888f335d72661902cdb9b7a9839331e248b3652ba9ab110972d51aae38a120
+---
+> deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.info 35d097d037586016a52a3cb519ba1dd33e69f65657bb5499f744317cb9f4eed0
+IP-7 sans réseau : code 2 ; REFUSED pkg:npm/marked@16.4.1 npm: package pkg:npm/sample-app-web@1.0.0 refused: npm ci [  ] failed (code 1): npm error code EAI_AGAIN
+IP-7 sans CLOSURE_GIT : code 2 ; REFUSED pkg:npm/chalk@5.3.0?vcs_url=git%2Bssh://git%40github.com/chalk/chalk.git%40f399cd0ff69841e88cca89d43a49f1cc9ba2efd5 git missing: /usr/bin/git
+IP-7 sans node : code 2 ; REFUSED pkg:npm/marked@16.4.1 npm: package pkg:npm/sample-app-web@1.0.0 refused: npm: node not found in PATH
+IP-8 contrôle du service sur npm-chalk : code 1 ; refusé : npm . : entrée foo : resolved None hors de https://registry.npmjs.org/
+## essais, fin 2026-12-23T18:40:12Z
+code 0
+2026-12-23T18:40:12Z
+## facade, début 2026-12-23T18:40:24Z
+hôte : code 0 ; image : code 0
+KO   IP-9 façade, hôte et image : 9 et 9 fichiers
+1c1
+< .build-config.json af3ab8fdbef64c5f3613429e463608aab7f6bb189490b5110984db8844aef0d9
+---
+> .build-config.json 1957772bfa44a1b3445cacd14f706ca2f474d6344eb6333799fd3b795a55f352
+## facade, fin 2026-12-23T18:40:27Z

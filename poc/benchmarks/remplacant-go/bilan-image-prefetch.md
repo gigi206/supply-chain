@@ -169,3 +169,31 @@ moment de signer.
 - **Versions figées par le projet** : une image ne peut pas prévoir toutes les versions de yarn 4 ni toutes les lignes `go` à venir.
   Un projet en avance sur l'image est refusé, pas servi par un téléchargement.
 - **npm « sans Node dans l'image d'outils »** (ADR 0007, additif S4b) décrit Hermeto et ne vaut plus avec closure.
+
+## 9. Additif du 2026-12-23T18:40:58Z : relevés avant de poser la question
+
+Ce que Q7 décide : une **méthode**. Pod d'essai, liste revue, signature et mise en service restent des accords à part.
+
+**Essai rejoué avec le binaire en vigueur** ([image-prefetch-c32c4143.txt](resultats/image-prefetch-c32c4143.txt), 18:36:44Z à 18:40:12Z, puis la façade) : `c32c4143…` recompilé à l'identique ; image
+`sha256:8093a8a4…` identique sur deux constructions, 221 Mo ; IP-4 à IP-8 comme le matin ; IP-9 : 8 fichiers sur 9, le neuvième égal une fois son `abspath` neutralisé.
+Toujours sur l'hôte, pour gomod et npm seulement.
+
+**A1 a une échéance.** closure n'admet que node 22 et npm 10. Node 22 n'est plus maintenu après le 2027-04-30 (calendrier de nodejs/Release). Élargir la porte demandera un rejeu.
+
+**B1 se garde comme méthode, pas avec l'épinglage actuel.**
+- Le nixpkgs épinglé (25.11, arrêté le 30 juin) donne node 22.22.2. Cinq versions de sécurité de node 22 sont sorties depuis : 22.23.0, 22.23.2, 22.23.4, 22.23.5 et 22.24.0.
+- `nixos-26.11` donne node 22.24.0 et git 2.56.1 ; `nixos-26.05` finit le 2026-12-31. Lu dans les branches, non construit ; le npm livré par nixpkgs n'est pas relevé (10.9.9 dans l'archive amont).
+- `poc/benchmarks/nix/flake.lock` est aussi lu par `prefetch.sh`:55, qui construit l'image des quatre tâches signées. L'image de closure prendrait donc **son propre verrou**.
+- Précédent : le propriétaire a retenu « (a) Figée » pour l'amorce rpm (ADR 0007, 19/11). Cette note dit elle-même qu'une exécution de code dans le pod de prefetch n'est pas couverte.
+  Ici le pod a le réseau et lance npm : prendre des versions à jour à la première signature.
+
+**C1 et C3 ont chacun un précédent.**
+- **C1** : l'image de prefetch en service et l'image de build Go sont assemblées sur l'hôte, **sans provenance**. `prefetch.sh image` devrait échouer sur l'hôte actuel (ligne 87, déduit) :
+  à corriger, ou à remplacer par le script de l'essai.
+- **C3** : les images mock de la 05 sont construites par la plateforme, deux fois au même digest, avec une provenance signée par Chains (README de la brique 11, branche principale). Pour closure,
+  ce n'est pas mesuré : il faudrait une pipeline et une fermeture des entrées Nix et Go.
+- La brique 11 est close sans règle sur le lieu de construction des images d'outils.
+
+**Deux Go distincts** : changer celui qui compile closure impose un rejeu complet ; changer celui que l'image embarque demande de refaire IP-4.
+
+**Recommandation** : A1, B1 avec un verrou à jour et séparé, C1 pour commencer. C3 reste la suite possible, pour lever la dette de provenance, sans refaire A ni B.

@@ -209,3 +209,6 @@ compilation). Copie : `~/.cache/supply-chain-argo-l3/remplacant-go/en-vigueur/cl
 **« Valide »**, en réponse à « Validez-vous mes cinq choix sur les SBOM ? » : PURL de Hermeto dans la façade (582 failles rpm sur 634) ; distribution rpm non écrite ; racine SPDX
 `<dossier> (sources)` ; version rpm complète dans la façade ; sid et testing limités aux avis de leur version. Les mentions « à valider » plus haut sont closes. Le binaire `c32c4143…` est en
 vigueur sans réserve. **D14** (refuser un scan sans distribution) reste ouverte, du côté du scan. Chapitre clos.
+
+**Rectifié le 2026-12-23T18:40:58Z** : D14 n'est pas « ouverte ». Sur la branche principale, le propriétaire l'a **reportée** le 2026-12-01 au premier scan de rpm dans la plateforme (« Reporter au scan rpm »,
+docs/03 et README de la 07a) ; elle y est une réserve nommée. Cette branche-ci n'a pas ce texte.
