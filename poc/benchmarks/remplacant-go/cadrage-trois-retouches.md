@@ -55,3 +55,8 @@ Journaux : [avant](resultats/retouches-spdx-avant.txt), [après](resultats/retou
   Soit la portée écrite est gardée partout (ce que fait le code), soit `PROVIDED` est réservé aux dépendances du projet. À trancher avant le rejeu.
 - **Go 1.27.5** : tâche mise à part (`outils:go-1.27.5`), pour laisser `outils:go-1.27` aux bancs qui lisent 1.27.3. `image_prefetch.sh` compile closure et embarque Go avec la même
   version : son résultat sur `c32c4143…` ne vaudra pas pour le nouveau binaire.
+
+## Réponse du propriétaire (relevée le 2026-12-23T20:02:43Z)
+
+**« Garder partout (Reco.) »**, à « Dans les arbres de greffons Maven, quelle portée écrit-on pour `provided` ? ». La portée du verrou est écrite partout, arbres de greffons compris. Le code
+commité le fait déjà : rien à changer. Le choix ouvert ci-dessus est clos ; restent Go 1.27.5 et le rejeu.
