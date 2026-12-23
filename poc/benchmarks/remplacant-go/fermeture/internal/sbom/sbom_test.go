@@ -10,11 +10,12 @@ import (
 	"time"
 
 	"closure/internal/common"
+	"closure/internal/lockfiles"
 )
 
 func TestIsExpression(t *testing.T) {
 	for _, s := range []string{"MIT", "MIT OR Apache-2.0", "(MIT OR Apache-2.0) AND BSD-3-Clause", "Apache-2.0 WITH LLVM-exception",
-		"GPL-2.0+", "GPL-3.0-or-later WITH GCC-exception-3.1"} {
+		"GPL-2.0+", "GPL-3.0-or-later WITH GCC-exception-3.1", "Bugroff", "LGPL-2.1-only WITH Spelling-Provider-LGPL-exception"} {
 		if !IsExpression(s) {
 			t.Errorf("%s refused", s)
 		}
@@ -40,7 +41,7 @@ func TestMultipleLicensesNeverCombined(t *testing.T) {
 }
 
 func TestLicenseListIntact(t *testing.T) {
-	if len(spdxLicenseIDs) != 729 || len(spdxExceptionIDs) != 85 || spdxLicenseIDs["GPL"] || !spdxLicenseIDs["GPL-1.0-or-later"] || !spdxLicenseIDs["ANTLR-PD"] {
+	if len(spdxLicenseIDs) != 740 || len(spdxExceptionIDs) != 86 || spdxLicenseIDs["GPL"] || !spdxLicenseIDs["GPL-1.0-or-later"] || !spdxLicenseIDs["ANTLR-PD"] {
 		t.Fatalf("list damaged: %d licenses, %d exceptions", len(spdxLicenseIDs), len(spdxExceptionIDs))
 	}
 }
@@ -218,6 +219,53 @@ func TestNamesReadByScanners(t *testing.T) {
 		{"facade CycloneDX", cdx, m.HermetoCycloneDX(date), facade, ""}, {"facade SPDX", spdx, m.HermetoSPDX(date), facade, ""}} {
 		if got, root := c.read(c.b); !reflect.DeepEqual(got, c.want) || root != c.wroot {
 			t.Errorf("%s: root %q, %v", c.what, root, got)
+		}
+	}
+}
+
+// TestEveryScopeHasARelation: each edge scope gives a relationship type, in the tool's own SPDX and in the facade's; provided is
+// PROVIDED_DEPENDENCY_OF, from the dependency to its user (cadrage-trois-retouches.md). An unknown scope would write an empty type.
+func TestEveryScopeHasARelation(t *testing.T) {
+	var es []common.Entry
+	for _, n := range []string{"g/user", "g/used"} {
+		e, err := common.NewEntry("maven", n, "1", "registry", common.Opts{URL: common.S("https://r/" + n), Hashes: common.Digests{{Alg: "sha256", Hex: strings.Repeat("a", 64)}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		es = append(es, e)
+	}
+	for scope, want := range map[string]string{"run": "RUNTIME_DEPENDENCY_OF", "dev": "DEV_DEPENDENCY_OF", "build": "BUILD_DEPENDENCY_OF", "test": "TEST_DEPENDENCY_OF",
+		"optional": "OPTIONAL_DEPENDENCY_OF", "provided": "PROVIDED_DEPENDENCY_OF", "peer": "DEPENDS_ON", "": "DEPENDS_ON"} {
+		m, err := Assemble(Data{Name: "p", Completed: es, Edges: []lockfiles.Edge{{From: lockfiles.NodeOf(es[0]), To: lockfiles.NodeOf(es[1]), Scope: scope}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for name, raw := range map[string][]byte{"own": m.SPDX(time.Unix(0, 0)), "facade": m.HermetoSPDX(time.Unix(0, 0))} {
+			var d struct {
+				Packages      []struct{ SPDXID, Name string }
+				Relationships []struct{ SpdxElementId, RelationshipType, RelatedSpdxElement string }
+			}
+			if err := json.Unmarshal(raw, &d); err != nil {
+				t.Fatal(err)
+			}
+			names := map[string]string{}
+			for _, p := range d.Packages {
+				names[p.SPDXID] = p.Name
+			}
+			found := false
+			for _, r := range d.Relationships {
+				if r.RelationshipType == "" {
+					t.Errorf("%s, scope %q: empty relationship type", name, scope)
+				}
+				a, b := names[r.SpdxElementId], names[r.RelatedSpdxElement]
+				if want == "DEPENDS_ON" {
+					a, b = b, a
+				}
+				found = found || r.RelationshipType == want && strings.HasSuffix(a, "used") && strings.HasSuffix(b, "user")
+			}
+			if !found {
+				t.Errorf("%s, scope %q: no %s from used to user: %+v", name, scope, want, d.Relationships)
+			}
 		}
 	}
 }

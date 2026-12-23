@@ -209,6 +209,15 @@ func TestMavenTestScope(t *testing.T) {
 	if p, ok := edge(l, "g/app", "g/lib"); !ok || p != Runtime {
 		t.Fatalf("app -> lib: %q %v", p, ok)
 	}
+	// provided has its own scope; system keeps the build scope (cadrage-trois-retouches.md)
+	l = read(t, "maven", map[string]string{"lockfile.json": `{"lockFileVersion": 1, "pom": {"groupId": "g", "artifactId": "app", "version": "1"},
+		"dependencies": [` + art("servlet", "provided") + `, "children": [` + art("child", "provided") + `}]}, ` + art("jdk", "system") + `}],
+		"mavenPlugins": [` + art("plugin", "provided") + `}]}`})
+	for _, c := range [][3]string{{"g/app", "g/servlet", "provided"}, {"g/servlet", "g/child", "provided"}, {"g/app", "g/jdk", Build}, {"g/app", "g/plugin", Build}} {
+		if p, ok := edge(l, c[0], c[1]); !ok || p != c[2] {
+			t.Errorf("%s -> %s: %q %v, %q expected", c[0], c[1], p, ok, c[2])
+		}
+	}
 }
 
 func TestDebLock(t *testing.T) {

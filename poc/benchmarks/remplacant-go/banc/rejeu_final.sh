@@ -12,7 +12,9 @@ R=$HOME/.cache/supply-chain-argo-l3/remplacant-go
 D=$R/rejeu-$(date -u +%Y%m%dT%H%M%SZ)
 # chaîne qui compile closure : Go 1.27.3 (banc/go_closure.sh, GO_OUTIL pour une autre) ; sample-app reste construite en 1.24.7
 GO=$(. "$BANC/go_closure.sh"; echo "$GO_CLOSURE")
-SPDX_LISTE=$R/spdx-license-list.json
+# liste SPDX 3.29.0 écrite par banc/spdx_ids.py, la même que celle de closure ; schéma officiel SPDX 2.3 (somme contrôlée par le banc)
+SPDX_LISTE=$BANC/spdx-license-list-3.29.0.json
+SPDX_SCHEMA=$R/spdx-2.3/spdx-schema.json
 # gomod par le vrai go (cadrage-gomod-binaire.md, B1) : closure prend le go du PATH ; go 1.27.3 de outils:go-1.27 (chains demande 1.27.3)
 GO_FERMETURE=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64/bin
 # npm par le vrai npm (cadrage-npm-binaire.md) : closure prend le node du PATH (FindNode refuse la cale de mise), npm 10.9.4 à côté
@@ -140,6 +142,8 @@ bash "$BANC/verrous_local_dev_js.sh" "$D/bin/closure" "$D/local-dev-js" "$HOME/.
 # generic : trois SBOM et rangements (closure, façade, Hermeto 0.64.0), puis le format étendu closure-1.0 (cadrage-generic.md)
 bash "$BANC/generic_sbom.sh" "$D/bin/closure" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" "$D/generic-sbom" 2>&1 | grep -v -E '^   (CDX|SPDX)' | tee "$D/generic-sbom.txt"
 bash "$BANC/generic_etendu.sh" "$D/bin/closure" "$HOME/.cache/supply-chain-poc/outils/hermeto/bin/hermeto" "$SPDX_LISTE" "$D/generic-etendu" 2>&1 | tee "$D/generic-etendu.txt"
+# portée Maven provided et licences ajoutées par la liste 3.29.0 : absentes des corpus, témoins à part (cadrage-trois-retouches.md)
+bash "$BANC/retouches_spdx.sh" "$D/bin/closure" "$SPDX_LISTE" "$SPDX_SCHEMA" "$D/retouches-spdx" 2>&1 | tee "$D/retouches-spdx.txt"
 # C13 : sorties de closure et de l'oracle sur plusieurs passages, un même chemin écrit par deux artefacts (cadrage-c13.md)
 bash "$BANC/c13_ordre.sh" "$D/bin/closure" 4 "$D/c13-ordre" 2>&1 | tee "$D/c13-ordre.txt"
 # C14 : sous-dossiers de filename (closure, façade, Hermeto 0.64.0), cadrage-c14.md

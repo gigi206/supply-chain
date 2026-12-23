@@ -1,6 +1,6 @@
 """Contrôle des SBOM SPDX 2.3 (bom.spdx.json) écrits par l'outil, règle par règle de la spécification SPDX 2.3 (clauses 6 à 11),
-faute d'un schéma JSON officiel local. Identifiants de licences et d'exceptions : liste SPDX 3.28.0 de l'image cdxgen locale
-(/opt/cdxgen/data/spdx-license-list.json, copiée à côté sous le nom donné en argument).
+en plus du schéma JSON officiel (spdx_schema.py). Identifiants de licences et d'exceptions : liste SPDX donnée en argument
+(spdx-license-list-3.29.0.json, écrite par spdx_ids.py).
 
 Contrôlé : champs obligatoires du document (spdxVersion, dataLicense CC0-1.0, SPDXID, name, documentNamespace URI absolu sans « # »,
 creationInfo.created au format date UTC, creators préfixés Tool:/Organization:/Person:) ; paquets (SPDXID unique au format idstring,
