@@ -1,0 +1,25 @@
+== debian : closure code 2 ; REFUSED pkg:deb/debian/tzdata@2026f-0%2Bdeb13u1?arch=all&distro=trixie-updates deb: main/binary-amd64/Packages.gz absent from the InRelease of maj
+   nommé dans le SBOM : []
+   distro par dépôt : {'base': ['debian-13'], 'maj': ['trixie-updates'], 'proposees': ['trixie-proposed-updates'], 'retro': ['trixie-backports'], 'securite': ['trixie-security']}
+   référence : syft code 0, distro ['debian-13'], Grype code 0, 112 avis, 112 failles ; avis par dépôt : {'base': 112, 'securite': 0, 'maj': 0, 'proposees': 0, 'retro': 0}
+   bom.json      : code 0, 112 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 112, 'securite': 0, 'maj': 0, 'proposees': 0, 'retro': 0}
+   bom.spdx.json : code 0, 112 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 112, 'securite': 0, 'maj': 0, 'proposees': 0, 'retro': 0}
+== seul : closure code 2 ; REFUSED pkg:deb/debian/libcurl4t64@8.21.0-2~bpo13%2B1?arch=amd64&distro=trixie-backports deb: main/binary-amd64/Packages.gz absent from the InRelease of retro
+   nommé dans le SBOM : []
+   distro par dépôt : {'retro': ['trixie-backports']}
+   référence : syft code 0, distro [], Grype code 0, 0 avis, 0 failles ; avis par dépôt : {'retro': 0}
+   bom.json      : code 0, 0 avis ; manquent 0, en plus 0 ; par dépôt : {'retro': 0}
+   bom.spdx.json : code 0, 0 avis ; manquent 0, en plus 0 ; par dépôt : {'retro': 0}
+== sid : closure code 0 ; 8 files, 53554200 bytes, 3 components, 0 edges, 0 refused
+   journal : deb: distribution unknown for repository base: sid (no Version of the vendor in its InRelease): scanners need it to find advisories
+   nommé dans le SBOM : ['base: sid']
+   distro par dépôt : {'base': ['sid']}
+   référence : syft code 0, distro ['debian'], Grype code 0, 49 avis, 49 failles ; avis par dépôt : {'base': 49}
+   bom.json      : code 0, 0 avis ; manquent 49, en plus 0 ; par dépôt : {'base': 0}
+   bom.spdx.json : code 0, 0 avis ; manquent 49, en plus 0 ; par dépôt : {'base': 0}
+== ubuntu : closure code 0 ; 27 files, 44118264 bytes, 12 components, 0 edges, 0 refused
+   nommé dans le SBOM : []
+   distro par dépôt : {'base': ['ubuntu-24.04'], 'maj': ['ubuntu-24.04'], 'securite': ['ubuntu-24.04']}
+   référence : syft code 0, distro ['ubuntu-24.04'], Grype code 0, 231 avis, 231 failles ; avis par dépôt : {'base': 75, 'maj': 62, 'securite': 94}
+   bom.json      : code 0, 231 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 75, 'maj': 62, 'securite': 94}
+   bom.spdx.json : code 0, 231 avis ; manquent 0, en plus 0 ; par dépôt : {'base': 75, 'maj': 62, 'securite': 94}

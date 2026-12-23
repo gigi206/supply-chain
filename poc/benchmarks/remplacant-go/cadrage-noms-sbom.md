@@ -110,3 +110,38 @@ Commit `0479ba52`, de 2026-12-23T14:48:23Z à 2026-12-23T15:59:59Z :
 - Ubuntu n'est tenu que par un test : aucun SBOM Ubuntu n'est passé sous Grype ;
 - mesuré avec Grype 0.104.1 seul, sur une fermeture deb et une rpm ;
 - l'image d'essai du 23/12 embarque l'ancien binaire.
+
+## Additif du 2026-12-23T16:32:14Z : tous les dépôts
+
+Décision du propriétaire : **« Oui corrige tout »**, en réponse à « Je corrige aussi `trixie-updates` et `trixie-backports` ? ». Écrit avant le code ; les tests sont commités
+avec ce texte et échouent sur le code en vigueur.
+
+### Le défaut est plus grand qu'annoncé
+
+La mesure sur les vrais dépôts ([grype-poches-avant.txt](resultats/grype-poches-avant.txt)) montre que closure **refuse** tout paquet de `trixie-security`, `trixie-updates`,
+`trixie-proposed-updates` et `trixie-backports` : leur `InRelease` liste `Packages.xz` sans `Packages.gz`, et closure exigeait les deux. La phrase « `trixie-security` et
+`bookworm-security` passent », plus haut, ne valait que pour le numéro de version. closure n'a donc jamais pu prendre un correctif de sécurité de Debian. Le refus est
+net (code 2), rien ne passe en silence.
+
+Dans la même mesure, Ubuntu (`noble`, `-updates`, `-security`) est exact : 231 avis sur 231.
+
+### Règles
+
+1. **Index** : `Packages.gz` ou `Packages.xz`, au moins un, chacun contrôlé et gardé s'il est listé. Le `.gz` est lu quand il existe, sinon le `.xz`, par le décodeur déjà présent.
+2. **`13-updates`** : le numéro est 13. Aucun autre suffixe n'est admis.
+3. **Backports** (`Origin: Debian Backports`, `Codename: trixie-backports`) : la distribution du dépôt du **même verrou** dont le `Codename` est `trixie`. Sans lui, inconnue et nommée.
+4. **sid** : `debian-unstable`, d'après `Suite: unstable`. syft n'écrit que `debian`, et Grype prend alors les avis de sept versions de Debian (49 au lieu de 31).
+5. **testing** : `debian-<Codename>`, par exemple `debian-forky`. `forky-updates` reste inconnue et nommée.
+
+### Prédictions
+
+| N° | Prédiction (`banc/grype_poches.py`) |
+|---|---|
+| TD-1 | Cinq dépôts Debian ensemble : code 0, aucun refus, `debian-13` partout, mêmes avis que la référence ; des avis dans d'autres dépôts que `trixie`. |
+| TD-2 | Le vrai `apt`, hors réseau, lit les cinq dépôts sans erreur et en tire chaque paquet. |
+| TD-3 | `trixie-backports` seul : fermé, distribution inconnue, nommée au SBOM et au journal. |
+| TD-4 | sid et testing : mêmes avis que la référence avec `--distro debian:unstable` et `debian:14`. |
+| TD-5 | Ubuntu : toujours 231 sur 231. |
+| TD-6 | Verrou `trixie` du rejeu : sortie octet pour octet égale à celle de `4d7f35bb`. Rejeu 45 égal au 44, aux aléas connus près. |
+
+Les quatre choix de session de la « Relecture » sont gardés : annoncés au propriétaire, il n'en a contesté aucun.
