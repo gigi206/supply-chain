@@ -142,5 +142,5 @@ en plus refuser une fermeture dont la liste `refused` n'est pas vide.
 
 ## Validation
 
-**Tri validé par le propriétaire**, avec ses réserves : « Valider le tri (Reco.) » (relevé 2026-12-23T23:35:00Z). La condition de signature est remplie pour l'image `92150d07…` et la base du 23/12. La signature demande un accord à part. Quand openssl sera corrigé dans le canal :
+**Tri validé par le propriétaire**, avec ses réserves : « Valider le tri (Reco.) » (relevé 2026-12-23T23:35:00Z). La condition de signature est remplie pour l'image `92150d07…` et la base du 23/12. La signature demande un accord à part *(donné et fait le 2026-12-24T09:01:24Z : [cadrage-signature-tache.md](cadrage-signature-tache.md))*. Quand openssl sera corrigé dans le canal :
 reconstruire, republier, refaire l'essai, signer de nouveau.

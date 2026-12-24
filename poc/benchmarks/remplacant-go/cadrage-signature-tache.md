@@ -38,4 +38,12 @@ Condition remplie : tri des avis validé par le propriétaire ([cadrage-tri-avis
 
 **Ce qui obligerait à signer de nouveau** : tout changement du script ou de l'image, dont la montée d'openssl.
 
+## Signature réelle (2026-12-24T09:01:24Z)
+
+**Tâche signée avec la clé des tâches**, sur l'accord du propriétaire : « 1 », en réponse à la question « Est-ce que je signe la tâche `prefetch-gomod` avec la clé des tâches ? », choix 1 « Signer la tâche (Reco.) ».
+- Journal : [resultats/signature-tache-reelle.txt](resultats/signature-tache-reelle.txt), 27 contrôles, 0 écart ; les deux empreintes de l'accord sont retrouvées.
+- Fichier : [pod/prefetch-gomod.closure.signee.yaml](pod/prefetch-gomod.closure.signee.yaml), sha256 `c49294526e6a086c860320431cdda40a07840481c3e39abbf9b658206760456e` ; relu à part, accepté par `taches.pub`.
+- Bundle prévu : `sha256:fc02f34e5c76131c124e5a9e9eeca6a3cbe400c4ec4bc26b2ec1a541f874dcd7`, calculé dans un Zot jetable avec `TZ=Europe/Paris`. **Il n'est ni publié ni inscrit dans la liste revue.**
+- Toujours pas montré : admission par le cluster, image relue dans Zot, exécution par Tekton. Hermeto reste en service.
+
 **Suite, non décidée** : `publier-fermeture` en service publierait aussi `bom.spdx.json` et `closure.json`, et n'écarterait que `bom.json`. Elle demande une variante, un second pod, puis sa propre signature.
