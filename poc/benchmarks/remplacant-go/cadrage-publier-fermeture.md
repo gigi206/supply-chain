@@ -49,8 +49,12 @@ faite le 26/11 pour `fermer.py` (décision du propriétaire « A : couche »).
 **Lu** : closure rend le code 2 dès qu'un refus existe (`cmd/closure/fetch.go:201`) ; `prefetch-gomod` l'appelle sous `set -eu` ; les pipelines lancent la publication après elle (`runAfter: [prefetch]`), sans `onError`. Un refus arrête donc le run avant la publication.
 La garde ne servirait que si cette première barrière cédait. L'arrêt du run par Tekton après un code 2 est déduit de cette lecture, non mesuré avec closure.
 
-**Conséquence** : la version 2 convient à closure sans rien signer de plus. Restent deux choix du propriétaire.
+**Conséquence** : la version 2 convient à closure **sans signature de plus, mais pas sans geste** : son bundle `da8ba68a…` est à relire ou à republier dans Zot (il se refait au même digest, mesuré dans un Zot jetable avec `TZ=Europe/Paris`), puis à inscrire dans la liste revue,
+ce qui l'admet pour toute fermeture. Chacun demande un accord. Une version 3 passerait par les mêmes gestes, plus un pod d'essai et une signature. Dans les deux cas, `prefetch-gomod` signée le 24/12 ne change pas. Restent deux choix du propriétaire.
 1. **La garde** : le tri validé dit que `publier-fermeture` « devra » refuser une liste `refused` non vide. Prendre la version 2 telle quelle, c'est y renoncer ; l'ajouter, c'est une version 3, avec son pod d'essai et sa signature.
 2. **« A : couche »** portait sur le `bom.json` de `fermer.py`. Pour closure, trois fichiers seraient publiés : `bom.json`, `bom.spdx.json`, `closure.json`.
+
+**Précisions sur PF-4** : la voie image est la commande `go build` de `construire-image` jouée avec le Go de l'image de closure, sans BuildKit ni l'image de build ; elle est comparée à elle-même, pas à l'image en service. Les pas `entrees` des `preparer-*` sont lus, pas joués ;
+aucun de leurs contrôles ne porte sur la racine de la fermeture applicative.
 
 **Écart à corriger à la mise en service** : `s4b.sh`:304 et la ligne suivante (fichiers gomod égaux à ceux de F2) sont écrits pour Hermeto.
