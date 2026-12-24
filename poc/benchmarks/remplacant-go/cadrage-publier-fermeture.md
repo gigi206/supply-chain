@@ -58,3 +58,28 @@ ce qui l'admet pour toute fermeture. Chacun demande un accord. Une version 3 pas
 aucun de leurs contrôles ne porte sur la racine de la fermeture applicative.
 
 **Écart à corriger à la mise en service** : `s4b.sh`:304 et la ligne suivante (fichiers gomod égaux à ceux de F2) sont écrits pour Hermeto.
+
+# Version 3, avec la garde (2026-12-24T09:16:14Z)
+
+Décision du propriétaire : « Ajouter la garde (Reco.) ». Elle couvre la préparation à sec. **Le pod d'essai, qui écrit dans Zot et demande d'allumer les VM, puis la signature, le bundle et la liste revue demandent chacun un accord.**
+
+**Objet** : `pod/publier-fermeture.closure.yaml`, version 2 plus **une ligne** dans le script, juste après l'entrée dans le dossier de la fermeture. Même nom de tâche, même image `outils-horodatage@c7bebae2…`, mêmes montages, mêmes résultats.
+- `closure.json` présent et liste `refused` non vide, ou fichier illisible : code 1, rien n'est publié.
+- `closure.json` absent (fermetures deb, rpm, Hermeto) : la garde ne dit rien, comme aujourd'hui.
+
+**Relevé avant d'écrire** (déjà vu, donc pas une prédiction) : sur les 23 sorties de closure gardées sur l'hôte, le motif de la garde et `jq` disent la même chose, 13 sans refus et 10 avec. L'image `c7bebae2…` a une copie locale complète, tirée de Zot le 26/11 : le banc jouera donc **la vraie image**.
+
+**Deux pods d'essai**, nus, comme le 26/11 :
+- **garde** : fermeture avec refus, posée dans un volume éphémère ; la tâche doit refuser, sans contacter Zot ;
+- **publier** : volume laissé par le pod `prefetch-gomod`, monté en lecture seule ; la tâche publie dans `builds/fermetures/essai`, dépôt d'essai déjà utilisé le 26/11.
+
+## Prédictions de la version 3, sur l'hôte
+
+| N° | Prédiction | Démentie par |
+|---|---|---|
+| **PG-1** | Face à la version 2 signée, hors signature et champs vides, une seule ligne change, ajoutée | un autre écart |
+| **PG-2** | `PF-2`, `PF-6` et `PF-7` rejoués avec le vrai fichier : digest `7959d4bb…` pour la fermeture saine, refus pour l'autre, digest inchangé sans `closure.json` | un écart |
+| **PG-3** | Neuf `closure.json` abîmés (vide, tronqué, d'une seule ligne, `refused` absent, `null`, un refus, deux refus, motif caché dans une raison, fichier illisible) : tous refusés | un seul publié |
+| **PG-4** | Les pods rendus, joués par podman avec la **vraie image** et un Zot jetable portant les droits de `zot.json` et le compte `poc-fermetures` (mot de passe jetable) : garde, code 1 et aucune requête reçue par Zot ; publier, code 0 et `7959d4bb…` | un autre code, digest, ou une requête |
+| **PG-5** | Même Zot : `poc-fermetures` ne peut ni poser un tag, ni écrire hors de `builds/fermetures/` | une écriture admise |
+| **PG-6** | Les règles Kyverno du dépôt admettent les deux pods, et refusent les mêmes témoins que le 23/12 (hostPath, privilégié, sans zone, sans digest, sans limites) | un pod refusé, un témoin admis |
