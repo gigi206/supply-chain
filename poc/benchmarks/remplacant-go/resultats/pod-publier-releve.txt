@@ -1,0 +1,106 @@
+## releve, début 2026-12-24T09:46:46Z
+sc-build zone=build prêt=True
+sc-confiance zone=confiance prêt=True
+sc-stockage zone=stockage prêt=True
+pod-security.kubernetes.io/audit=restricted
+pod-security.kubernetes.io/audit-version=latest
+pod-security.kubernetes.io/enforce=restricted
+pod-security.kubernetes.io/enforce-version=latest
+pod-security.kubernetes.io/warn=restricted
+pod-security.kubernetes.io/warn-version=latest
+compte build : automount=false
+OK   ca-poc/ca.crt = pki de l'hôte
+OK   prefetch-sortie : déployée comme au dépôt
+OK   builds-sans-internet : déployée comme au dépôt
+politiques qui sélectionnent le pod : CiliumNetworkPolicy prefetch-sortie
+espace-default-interdit Deny
+images-zot-par-digest Deny
+jeton-compte-default Deny
+limites-obligatoires Deny
+pods-isolation Deny
+stepactions-interdites Deny
+tekton-references Deny
+zone-build Deny
+zone-confiance Deny
+default:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+OK   admission.yaml : déployé comme au dépôt
+KO   durcissement.yaml : différent du dépôt, ou illisible
+     ==> ~/.cache/supply-chain-argo-l3/remplacant-go/pod-prefetch-2/diff.txt <==
+     diff -u -N /tmp/LIVE-1347278845/policies.kyverno.io.v1.ValidatingPolicy..espace-default-interdit /tmp/MERGED-104687332/policies.kyverno.io.v1.ValidatingPolicy..espace-default-interdit
+     --- /tmp/LIVE-1347278845/policies.kyverno.io.v1.ValidatingPolicy..espace-default-interdit	2026-12-24 10:46:56.826461276 +0100
+     +++ /tmp/MERGED-104687332/policies.kyverno.io.v1.ValidatingPolicy..espace-default-interdit	2026-12-24 10:46:56.827461275 +0100
+     @@ -2,7 +2,7 @@
+      kind: ValidatingPolicy
+      metadata:
+        creationTimestamp: "2026-12-01T18:10:01Z"
+     -  generation: 1
+     +  generation: 2
+        name: espace-default-interdit
+        resourceVersion: "121676"
+        uid: 878b629d-8608-4cc0-8b02-de3e8db47afe
+     @@ -27,7 +27,7 @@
+            resources:
+            - pods
+        validationActions:
+     -  - Deny
+     +  - Audit
+        validations:
+        - expression: "false"
+     
+     ==> ~/.cache/supply-chain-argo-l3/remplacant-go/pod-prefetch-2/diff.err <==
+signature d'images : horodatage-livraison Deny espaces {"matchExpressions":[{"key":"kubernetes.io/metadata.name","operator":"In","values":["livraison"]}]}
+classe de stockage local-path défaut=true WaitForFirstConsumer
+pods de builds :     81 Completed
+pods de builds :      1 Error
+image dans Zot (lecture anonyme) : 200 ; image en service : 200
+forge : 01466391fd437f26696847041be3226bbbf633f55a2f HEADmulti_a
+forge : 6391fd437f26696847041be3226bbbf633f55a2f refs/heads/main
+objets de l'essai : 0 présent(s)
+## releve, fin 2026-12-24T09:46:58Z
+code 0
+## releve_zot, début 2026-12-24T09:46:58Z
+OK   droits de Zot : comme au dépôt
+règle ** : {"anonymousPolicy":["read"],"policies":[{"actions":["read","create","update"],"users":["poc-ecriture"]}]} ; règles qui couvrent plateforme/ : []
+/dev/vda1        40G   22G   16G  59% /
+réseau du cluster : espaces-sans-politique pods={"matchExpressions":[{"key":"k8s:io.kubernetes.pod.namespace","operator":"In","values":["tekton-chains","tekton-pipelines","tekton-pipelines-resolvers","kyverno","local-path-storage","observabilite"]}]} nœuds="-"
+réseau du cluster : hote-commun pods="-" nœuds={}
+réseau du cluster : hote-confiance pods="-" nœuds={"matchLabels":{"zone":"confiance"}}
+réseau du cluster : hote-stockage pods="-" nœuds={"matchLabels":{"zone":"stockage"}}
+réseau du cluster : intercepteurs-declencheurs pods={"matchLabels":{"k8s:app":"tekton-triggers-core-interceptors","k8s:io.kubernetes.pod.namespace":"tekton-pipelines"}} nœuds="-"
+étiquettes du dernier vrai pod : {"app.kubernetes.io/managed-by":"tekton-pipelines","tekton.dev/memberOf":"tasks","tekton.dev/pipeline":"prefetch-sources-sample-app","tekton.dev/pipelineRun":"s4b-sources-2","tekton.dev/pipelineRunUID":"f6a3016e-716e-40a5-9d7c-5b82f6377a9b","tekton.dev/pipelineTask":"prefetch","tekton.dev/task":"prefetch-gomod","tekton.dev/taskRun":"s4b-sources-2-prefetch","tekton.dev/taskRunUID":"530a6423-145b-4e89-9e89-d7e2ac2d7983"}
+horodatage : horodatage-29960421 2026-12-18T20:21:00Z réussis=1 échecs=0 actifs=0
+horodatage : horodatage-29960422 2026-12-18T20:22:00Z réussis=1 échecs=0 actifs=0
+horodatage : horodatage-29967762 2026-12-23T22:42:45Z réussis=0 échecs=1 actifs=0
+horodatage : horodatage-29967763 2026-12-23T22:43:23Z réussis=0 échecs=1 actifs=0
+horodatage : horodatage-29967764 2026-12-23T22:44:00Z réussis=0 échecs=1 actifs=0
+horodatage : horodatage-29968426 2026-12-24T09:46:40Z réussis=0 échecs=0 actifs=1
+## releve_zot, fin 2026-12-24T09:47:00Z
+code 0
+## releve, début 2026-12-24T09:46:46Z
+secret zot-fermetures (noms de clés seulement) : ["Opaque",["config.json"]]
+OK   image outils-horodatage dans Zot : 200
+OK   digest prévu, pas encore écrit : 404
+tags du dépôt d'essai : ["chains"]
+bundles : prefetch-gomod en service 200 ; publier-fermeture en service 200 ; version 2 404
+politiques qui sélectionnent les pods : CiliumNetworkPolicy builds-sans-internet
+pods d'essai présents : 0
+## releve, fin 2026-12-24T09:46:49Z
+## image_relue, début 2026-12-24T09:46:49Z
+OK   manifeste de l'image de closure : sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40
+OK   blob ebc37afe85a1 : sha256:ebc37afe85a1d72544036a68f9b938ea212870835637cd43742ac14c10b7b0fb
+OK   blob 0a19e52c9da1 : sha256:0a19e52c9da1b4eb27c8a8d537a33bea38536c23e4fac4a30e687aee55f4ce85
+OK   blob 56fee6d0abbb : sha256:56fee6d0abbbc98ca37fadb28d4bcfb9a729c6e459561f79ecb8a9a729c7a81f
+OK   blob 5b70e551b46f : sha256:5b70e551b46f70ed9344672f95bc1bb3d9a2636a09576a2c53d34dd0c0fa97c7
+OK   blob 87c7ff4c4ad9 : sha256:87c7ff4c4ad9e9df607053643230816351526344a99a0b4230709dbcbd21212e
+OK   blob 702b86f11878 : sha256:702b86f11878f04c483be63a0bf0b44c8a4a259c1bfc6cecff5fb18e7583088f
+OK   blob 1e823189e5a1 : sha256:1e823189e5a19e15b2bd1de0deb4d31564ba9cf47e6fd4052b6513a3a620a2df
+## image_relue, fin 2026-12-24T09:46:55Z
+## bilan : 0 écart(s)
+code 0

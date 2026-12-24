@@ -1,0 +1,36 @@
+## admission, début 2026-12-24T09:47:08Z
+OK   essai-publier-garde, --dry-run=server : 0
+OK   essai-publier-closure, --dry-run=server : 0
+## admission, fin 2026-12-24T09:47:09Z
+## bilan : 0 écart(s)
+code 0
+## admission, début 2026-12-24T09:47:09Z
+pvc : --dry-run=server, code 0 ; 0 ligne(s) d'avertissement
+pod : --dry-run=server, code 0 ; 0 ligne(s) d'avertissement
+champs du pod changés ou ajoutés par le serveur, hors valeurs par défaut connues :
+      1 >         "defaultMode": 420,
+      2 >       "effect": "NoExecute",
+      2 >       "imagePullPolicy": "IfNotPresent",
+      1 >       "key": "node.kubernetes.io/not-ready",
+      1 >       "key": "node.kubernetes.io/unreachable",
+      2 >       "operator": "Exists",
+      2 >       "terminationMessagePath": "/dev/termination-log",
+      2 >       "terminationMessagePolicy": "File",
+      2 >       "tolerationSeconds": 300
+      2 >     {
+      2 >     },
+témoin hostpath : code 1 ; Error from server (Forbidden): error when creating "~/.cache/supply-chain-argo-l3/remplacant-go/pod-prefetch-2/politiques/temoin-hostpath.json": pods "temoin-hostpath" is forbidden: violates PodSecurity "restricted:latest": restricted volume types (volume "h" uses restricted volume type "hostPath") 
+témoin privilegie : code 1 ; The Pod "temoin-privilegie" is invalid: spec.containers[0].securityContext: Invalid value: {"Capabilities":{"Add":null,"Drop":["ALL"]},"Privileged":true,"SELinuxOptions":null,"WindowsOptions":null,"RunAsUser":65532,"RunAsGroup":null,"RunAsNonRoot":true,"ReadOnlyRootFilesystem":null,"AllowPrivilegeEscalation":false,"ProcMount":null,"SeccompProfile":null,"AppArmorProfile":null}: cannot set `allowPrivilegeEscalation` to
+témoin zone : code 1 ; Error from server: error when creating "~/.cache/supply-chain-argo-l3/remplacant-go/pod-prefetch-2/politiques/temoin-zone.json": admission webhook "vpol.validate.kyverno.svc-fail-0b39fdb9" denied the request: Policy zone-build failed: zone build : nodeSelector zone=build obligatoire 
+témoin sans-digest : code 1 ; Error from server: error when creating "~/.cache/supply-chain-argo-l3/remplacant-go/pod-prefetch-2/politiques/temoin-sans-digest.json": admission webhook "vpol.validate.kyverno.svc-fail-b220f2cf" denied the request: Policy images-zot-par-digest failed: durcissement : image du Zot du PoC, par digest 
+témoin sans-limites : code 1 ; Error from server: error when creating "~/.cache/supply-chain-argo-l3/remplacant-go/pod-prefetch-2/politiques/temoin-sans-limites.json": admission webhook "vpol.validate.kyverno.svc-fail-b220f2cf" denied the request: Policy limites-obligatoires failed: durcissement : limites de mémoire et de CPU obligatoires 
+objets de l'essai après coup : 0
+## admission, fin 2026-12-24T09:47:12Z
+## audit, début 2026-12-24T09:47:12Z
+sum(count_over_time({noeud="sc-stockage", source="audit-zot"} |= "outils-prefetch-closure" [12h]))
+topk(8, sum by (source) (count_over_time({noeud=~".+"} |= "outils-prefetch-closure" [12h])))
+[{"source":"audit-k8s"},"19"]
+[{"source":"journal"},"113"]
+[{"source":"rke2"},"5"]
+## audit, fin 2026-12-24T09:47:13Z
+code 0

@@ -124,3 +124,26 @@ Décision du propriétaire : « Ajouter la garde (Reco.) ». Elle couvre la pré
 - La garde dépend de la mise en forme exacte de `closure.json`. Si closure la change, la garde refuse tout : rejouer ce banc à chaque nouveau binaire.
 - La publication des trois fichiers de closure était annoncée dans la question du 24/12, dans la suite de « A : couche » ; elle n'a pas fait l'objet d'une décision séparée.
 - `publier-fermeture-2.txt` vient du banc au commit `06fab6d8` ; seule une ligne d'affichage a changé depuis.
+
+## Cluster allumé : relevé et admission à blanc (2026-12-24T09:53:38Z)
+
+Réponse du propriétaire : « Allumer », puis « continue ». La session l'a lue comme l'accord d'allumer, de relever et de tester l'admission à blanc. **Aucun pod créé, rien d'écrit dans Zot** : ces deux gestes n'étaient pas nommés. VM démarrées de 09:43:53Z à 09:44:10Z, Cilium prêt sur les trois nœuds à **09:46:39Z**.
+Journaux : [pod-publier-releve.txt](resultats/pod-publier-releve.txt), [pod-publier-admission.txt](resultats/pod-publier-admission.txt).
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| PH-1 | Image `outils-horodatage` 200, digest prévu 404, dépôt d'essai avec le seul tag `chains`, droits de Zot comme au dépôt. Un écart, déjà vu le 23/12 et voulu par la 08c : les quatre règles de `durcissement.yaml` sont en `Deny`, le dépôt dit `Audit` | **tenue**, à cet écart connu près |
+| PH-2 | Admission à blanc : les deux pods, le premier pod et son volume admis, code 0 ; cinq témoins refusés | **tenue** |
+
+- **Bundle `da8ba68a…` de la version 2 : 404.** Il a disparu de Zot, sans doute au rejeu de zéro du 01/12. Sans effet, la version 3 le remplace.
+- **Image de closure `92150d07…`** : manifeste et 7 blobs relus, égaux à leur digest.
+- **Une seule politique réseau** de `builds` vise les pods de publication : `builds-sans-internet`.
+
+**Trace d'audit : 20 lignes de Zot manquent dans Loki.** Le fichier `/var/log/zot/audit.log` et la source `audit-zot` de Loki ont le même compte pour chaque jour du 05/12 au 18/12 ; le 23/12, le fichier a 20 lignes et Loki aucune. Alloy a pourtant avancé jusqu'à la fin du fichier.
+- **Relevé** : à l'arrêt des VM, Alloy a journalisé « final error sending batch, no retries left, dropping data ». Une perte à l'arrêt est probable, **non prouvée** pour ces 20 lignes.
+- **La publication du 23/12 reste consultable dans Grafana** par la source `journal` (compte, chemin, heure), et le fichier d'audit est intact.
+- Rien n'a été modifié : la journalisation relève de la 19b, sur la branche principale.
+
+| N° | Prédiction ajoutée avant l'essai | Démentie par |
+|---|---|---|
+| **PH-7** | Les écritures de l'essai apparaissent dans la source `audit-zot` de Loki **avant** l'arrêt des VM, au compte `poc-fermetures` ; on n'éteint qu'après les avoir lues | aucune ligne au bout de deux minutes |
