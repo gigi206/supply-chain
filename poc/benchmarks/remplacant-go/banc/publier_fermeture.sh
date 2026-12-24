@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
 # La version 2 signée de publier-fermeture (26/11, fermer.py) suffit-elle à closure ? À sec : ni cluster, ni vrai Zot, rien de signé
-# (cadrage-publier-fermeture.md, PF-1 à PF-8). Réseau : proxy.golang.org et registry.npmjs.org, pour les deux passages de closure.
+# (cadrage-publier-fermeture.md, PF-1 à PF-8). Puis la version 3, avec la garde (PG-1 à PG-3). Réseau : proxy.golang.org et registry.npmjs.org, pour les deux passages de closure.
 # Usage (racine du worktree) : bash publier_fermeture.sh
 set -uo pipefail
 export LC_ALL=C KUBECONFIG=/dev/null
 W=$(pwd); RG=$W/poc/benchmarks/remplacant-go; B=$W/poc/bricks; R=$HOME/.cache/supply-chain-argo-l3/remplacant-go
 V1=$B/08-trust-plane/politique/taches/publier-fermeture.signee.yaml; V2=$W/poc/benchmarks/fermetures/tache/publier-fermeture.v2.signee.yaml
 PUB=$HOME/.cache/supply-chain-poc/08/pki/taches.pub; MIROIR=$HOME/.cache/supply-chain-argo-l3/tache/forgejo/sample-app.git
-GO5=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64
 HERMETO=$HOME/.cache/supply-chain-poc/08/travail/construction/relu-fermeture   # fermeture de Hermeto relue de Zot le 01/12, lue seulement
-COMMIT=6391fd437f26696847041be3226bbbf633f55a2f; PAQUETS='[{"type": "gomod"}, {"type": "npm", "path": "web"}]'; LOCALE=localhost/essai-publier-fermeture:banc
+COMMIT=6391fd437f26696847041be3226bbbf633f55a2f; LOCALE=localhost/essai-publier-fermeture:banc
 N=0; KO=0
 egal() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu : $3)"; KO=$((KO + 1)); fi; }
 h() { sha256sum < "$1" | cut -c1-64; }
@@ -19,30 +18,16 @@ echo "# publier_fermeture.sh, début $(date -u +%FT%TZ), $(git rev-parse --short
 for v in "$V1" "$V2"; do egal "${v##*/}, clé des tâches" "$(tkn task verify "$v" -K "$PUB" 2>&1 | grep -c 'passes verification')" 1; done
 
 echo "## PF-1 sortie de closure sur l'hôte"
-. "$R/image-prefetch/chemins.env"
-ferme() { # <sources> <sortie>
-  env -u GOROOT CLOSURE_GIT="$gi/bin/git" CLOSURE_NPM_CLI="$no/lib/node_modules/npm/bin/npm-cli.js" SOURCE_DATE_EPOCH="$(git -C "$1" log -1 --format=%ct)" \
-    PATH="$GO5/bin:$no/bin:/usr/bin:/bin" "$R/en-vigueur/closure-a1f65bbb" fetch "$1" "$2" "$PAQUETS" > "$2.txt" 2>&1; }
-mkdir -p "$T/s" "$T/r"; for x in s r; do git clone -q "$MIROIR" "$T/$x/sample-app"; git -C "$T/$x/sample-app" checkout -q --detach "$COMMIT"; done
-ferme "$T/s/sample-app" "$T/saine"; egal "code, fermeture saine" $? 0
-egal bom.json "$(h "$T/saine/bom.json")" c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
-egal bom.spdx.json "$(h "$T/saine/bom.spdx.json")" 1270c99aff6f152dc035bec775193d7087f4322913e847544ea05533625e4bf2
-egal closure.json "$(h "$T/saine/closure.json")" 7fcd4ed9352ff9144573f37ac7b35c8c359f90993bc90aa11f3647245b2b05b2
-gs=$(git -C "$T/r/sample-app" ls-files | grep 'go.sum$' | head -1); /usr/bin/python3 -I - "$T/r/sample-app/$gs" <<'P'
-import re, sys
-t = open(sys.argv[1]).read()
-n, k = re.subn(r"(v\d\S* h1:)(.)", lambda m: m[1] + ("A" if m[2] != "A" else "B"), t, count=1)
-assert k == 1 and n != t; open(sys.argv[1], "w").write(n)
-P
-ferme "$T/r/sample-app" "$T/refusee"; egal "code, go.sum modifié ($gs)" $? 2
+. "$RG/banc/fermetures_essai.sh"; fermetures_essai "$T"
 
 echo "## PF-3 chemins des sorties de closure gardées sur l'hôte"
 find "$R" -maxdepth 7 -name closure.json -printf '%h\n' | grep -v "^$T" | sort > "$T/sorties"
 while read -r d; do find "$d/deps/gomod" "$d/deps/npm" -type f -printf '%P\n' 2>/dev/null; done < "$T/sorties" > "$T/chemins"
 egal "chemins avec espace, « : » ou *?[ (sur $(wc -l < "$T/chemins") chemins, $(wc -l < "$T/sorties") sorties)" "$(grep -c '[][:space:]:*?[]' "$T/chemins")" 0
 
+OUTILS=$(grep -oE "sc-stockage[^ ]*outils-horodatage@sha256:[0-9a-f]{64}" "$V1"); sed "s#@OUTILS@#$OUTILS#" "$RG/pod/publier-fermeture.closure.yaml" > "$T/v3.yaml"
 SBOM_ZOT=$(mise which zot) SBOM_COSIGN=$(mise which cosign) SBOM_ORAS=$(mise which oras); export SBOM_ZOT SBOM_COSIGN SBOM_ORAS
-/usr/bin/unshare -rnmpf --kill-child /usr/bin/python3 -I "$RG/banc/publier_fermeture.py" "$T" "$V1" "$V2"; egal "partie publication, code" $? 0
+/usr/bin/unshare -rnmpf --kill-child /usr/bin/python3 -I "$RG/banc/publier_fermeture.py" "$T" "$V1" "$V2" "$T/v3.yaml"; egal "partie publication, code" $? 0
 
 echo "## PF-4 consommateurs, sans réseau, sur l'arbre relu et sur la fermeture de Hermeto"
 IMG=$(podman load -q -i "$R/image-prefetch/outils-a.tar" | sed 's/^Loaded image: //'); podman tag "$IMG" "$LOCALE"

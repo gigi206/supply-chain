@@ -1,10 +1,11 @@
 """publier-fermeture (versions signées 1 et 2) sur des sorties de closure, à sec (cadrage-publier-fermeture.md, PF-2, 3, 5, 6, 7).
 Reprend la classe Banc de poc/benchmarks/fermetures/sbom_publie.py (lue, non modifiée) : Zot jetable en TLS, espace réseau vide, vrai
 script du fichier SIGNÉ sous busybox et oras. Son dossier de travail est remplacé par le nôtre.
-Usage : par publier_fermeture.sh, sous unshare -rnmpf : publier_fermeture.py <travail> <version 1> <version 2>"""
-import importlib.util, json, os, pathlib, shutil, sys
+Usage : par publier_fermeture.sh, sous unshare -rnmpf : publier_fermeture.py <travail> <version 1> <version 2> <version 3 rendue>"""
+import difflib, importlib.util, json, pathlib, shutil, sys
+import yaml
 
-W, V1, V2 = map(pathlib.Path, sys.argv[1:4])
+W, V1, V2, V3 = map(pathlib.Path, sys.argv[1:5])
 FERM = pathlib.Path(__file__).resolve().parents[2] / "fermetures/sbom_publie.py"
 s = importlib.util.spec_from_file_location("sbom_publie", FERM)
 sp = importlib.util.module_from_spec(s)
@@ -12,6 +13,7 @@ s.loader.exec_module(sp)
 sp.C = W / "zot"
 sp.C.mkdir()
 ko = n = 0
+GARDE = "closure.json : refus ou fichier illisible, fermeture non publiée"
 
 
 def egal(t, a, b):
@@ -49,18 +51,35 @@ try:
     c, t, d, m, _ = b.publier("refusee", refusee, "builds/fermetures/refusee", V2)
     egal("publiée malgré le refus", c, 0)
     print(f"     refus dans closure.json : {json.loads((refusee / 'closure.json').read_text())['refused']}"[:330])
-    print("## PF-6 garde d'une ligne, busybox seul (brouillon, non signé)")
-    texte = V2.read_text()
-    ancre = '      cd "$f"\n'
-    assert texte.count(ancre) == 1
-    garde = """      [ ! -e closure.json ] || [ "$(grep -cx ' "refused": \\[\\],' closure.json)" = 1 ] || { echo "fermeture avec refus, non publiée" >&2; exit 1; }\n"""
-    g = W / "garde.yaml"
-    g.write_text(texte.replace(ancre, ancre + garde))
-    print("     " + garde.strip())
+    print("## PG-1 version 3 face à la version 2 signée")
+    def net(x):
+        if isinstance(x, dict):
+            return {k: v for k, v in ((k, net(v)) for k, v in x.items()) if v not in (None, "", {}, []) or k == "emptyDir"}
+        return [net(v) for v in x] if isinstance(x, list) else x
+    a2, a3 = (yaml.safe_load(v.read_text()) for v in (V2, V3))
+    a2["metadata"].pop("annotations", None)
+    l2, l3 = (a["spec"]["steps"][0].pop("script").splitlines() for a in (a2, a3))
+    egal("tout sauf le script : égal", net(a2) == net(a3), True)
+    d = [x for x in difflib.ndiff(l2, l3) if x[0] in "+-"]
+    egal("lignes du script changées", [x[0] for x in d], ["+"])
+    print("     " + d[0])
+    print("## PF-6, PG-2, PG-3 la garde")
+    g = V3
     c, t, d, m, _ = b.publier("garde-refus", refusee, "builds/fermetures/garde-refus", g)
-    egal("fermeture avec refus", (c, "fermeture avec refus, non publiée" in t), (1, True))
+    egal("fermeture avec refus", (c, GARDE in t), (1, True))
     c, t, d, m, _ = b.publier("garde-saine", saine, "builds/fermetures/garde-saine", g)
     egal("fermeture saine, même digest que sans garde", (c, d), (0, d1))
+    j = json.loads((saine / "closure.json").read_text())
+    r1 = {"purl": "pkg:npm/x@1", "reason": "essai"}
+    ecrit = lambda o: json.dumps(o, indent=1, ensure_ascii=False) + "\n"
+    texte = (saine / "closure.json").read_text()
+    egal("json.dumps rend les octets de closure (les cas ci-dessous ont sa forme)", ecrit(j), texte)
+    cas = {"vide": "", "tronqué avant la liste": texte[:texte.index(' "refused"')], "une seule ligne": json.dumps(j), "refused absent": ecrit({k: v for k, v in j.items() if k != "refused"}),
+           "refused null": ecrit({**j, "refused": None}), "un refus": ecrit({**j, "refused": [r1]}), "deux refus": ecrit({**j, "refused": [r1, r1]}),
+           "motif caché dans une raison": ecrit({**j, "refused": [{**r1, "reason": 'x\n "refused": [],\n'}]})}
+    for i, (k, v) in enumerate(cas.items()):
+        c, t, d, m, _ = b.publier(f"abime-{i}", saine, f"builds/fermetures/abime-{i}", V3, lambda f: (f / "closure.json").write_text(v))
+        egal(f"closure.json {k}", (c, GARDE in t, d), (1, True, None))
     print("## PF-7 fermeture sans bom.json (forme deb et rpm)")
     sans = W / "sans-bom"
     shutil.copytree(saine / "deps", sans / "miroir")

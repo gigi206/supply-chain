@@ -1,0 +1,72 @@
+# publier-fermeture, version 3 : NI SIGNÉE, NI EN SERVICE, ni dans la liste revue de la porte (cadrage-publier-fermeture.md).
+# Version 2 (poc/benchmarks/fermetures/tache/publier-fermeture.yaml, signée le 26/11/2026 : toutes les couches, bom.json compris) plus
+# UNE ligne, décision du propriétaire du 24/12/2026 (« Ajouter la garde (Reco.) ») : une fermeture dont closure.json porte un refus, ou
+# ne se lit pas, n'est pas publiée. Seconde barrière : closure sort déjà en code 2, et la pipeline s'arrête avant cette tâche.
+# Sans closure.json (fermetures deb, rpm, Hermeto) la garde ne dit rien. Le motif est la ligne exacte qu'écrit closure (fetch.go) ;
+# l'image n'a ni jq ni python. @OUTILS@ : image outils-horodatage de la version en service.
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: publier-fermeture
+spec:
+  params:
+  - name: depot
+    type: string
+  workspaces:
+  - name: sortie
+    readOnly: true
+  results:
+  - name: IMAGE_URL
+    type: string
+  - name: IMAGE_DIGEST
+    type: string
+  volumes:
+  - name: ca-poc
+    configMap:
+      name: ca-poc
+  - name: zot
+    secret:
+      secretName: zot-fermetures
+  - name: layout
+    emptyDir: {}
+  stepTemplate:
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop: [ALL]
+  steps:
+  - name: publier
+    image: @OUTILS@
+    env:
+    - name: DEPOT
+      value: $(params.depot)
+    volumeMounts:
+    - name: ca-poc
+      mountPath: /etc/ca-poc
+      readOnly: true
+    - name: zot
+      mountPath: /etc/zot
+      readOnly: true
+    - name: layout
+      mountPath: /layout
+    script: |
+      #!/busybox/sh
+      set -eu
+      case $DEPOT in sc-stockage.poc.test:5000/builds/fermetures/*) ;; *) echo "dépôt hors de builds/fermetures/ : $DEPOT" >&2; exit 1 ;; esac
+      case $DEPOT in *@*|*:*:*) echo "dépôt avec tag ou digest : $DEPOT" >&2; exit 1 ;; esac
+      export HOME=/tmp
+      f=$(workspaces.sortie.path)/fermeture
+      cd "$f"
+      [ ! -e closure.json ] || [ "$(grep -cx ' "refused": \[\],' closure.json)" = 1 ] || { echo "closure.json : refus ou fichier illisible, fermeture non publiée" >&2; exit 1; }
+      set --
+      for p in $(find . -type f | sed 's#^\./##' | LC_ALL=C sort); do
+        set -- "$@" "$p:application/vnd.supply-chain.deps-closure.file.v1"
+      done
+      d=$(oras push --no-tty --oci-layout --format go-template='{{.digest}}' --artifact-type application/vnd.supply-chain.deps-closure.v1 \
+        --annotation org.opencontainers.image.created=1970-01-01T00:00:00Z /layout/f:fermeture "$@")
+      oras cp --no-tty --from-oci-layout "/layout/f@$d" "$DEPOT@$d" --to-ca-file /etc/ca-poc/ca.crt --to-registry-config /etc/zot/config.json > /dev/null
+      lu=$(oras manifest fetch --descriptor --ca-file /etc/ca-poc/ca.crt "$DEPOT@$d" | sed -n 's/.*"digest": *"\(sha256:[0-9a-f]\{64\}\)".*/\1/p')
+      [ "$lu" = "$d" ] || { echo "relu dans Zot : $lu" >&2; exit 1; }
+      echo "publiée : $DEPOT@$d ($# couches, relue en lecture anonyme) ; SBOM en couche : $(sha256sum < bom.json | cut -c1-64)"
+      printf '%s' "$DEPOT" > $(results.IMAGE_URL.path)
+      printf '%s' "$d" > $(results.IMAGE_DIGEST.path)
