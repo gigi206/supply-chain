@@ -73,7 +73,7 @@ try:
     r1 = {"purl": "pkg:npm/x@1", "reason": "essai"}
     ecrit = lambda o: json.dumps(o, indent=1, ensure_ascii=False) + "\n"
     texte = (saine / "closure.json").read_text()
-    egal("json.dumps rend les octets de closure (les cas ci-dessous ont sa forme)", ecrit(j), texte)
+    egal("json.dumps rend les octets de closure (les cas ci-dessous ont sa forme)", ecrit(j) == texte, True)
     cas = {"vide": "", "tronqué avant la liste": texte[:texte.index(' "refused"')], "une seule ligne": json.dumps(j), "refused absent": ecrit({k: v for k, v in j.items() if k != "refused"}),
            "refused null": ecrit({**j, "refused": None}), "un refus": ecrit({**j, "refused": [r1]}), "deux refus": ecrit({**j, "refused": [r1, r1]}),
            "motif caché dans une raison": ecrit({**j, "refused": [{**r1, "reason": 'x\n "refused": [],\n'}]})}

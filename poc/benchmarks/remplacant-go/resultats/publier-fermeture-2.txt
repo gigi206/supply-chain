@@ -1,0 +1,125 @@
+# publier_fermeture.sh, début 2026-12-24T09:16:57Z, 06fab6d8
+OK   publier-fermeture.signee.yaml, clé des tâches : 1
+OK   publier-fermeture.v2.signee.yaml, clé des tâches : 1
+## PF-1 sortie de closure sur l'hôte
+OK   closure, saine : code : 0
+OK   closure, refusee : code : 2
+OK   refus : nombre : 1
+OK   bom.json : c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
+OK   bom.spdx.json : 1270c99aff6f152dc035bec775193d7087f4322913e847544ea05533625e4bf2
+OK   closure.json : 7fcd4ed9352ff9144573f37ac7b35c8c359f90993bc90aa11f3647245b2b05b2
+## PF-3 chemins des sorties de closure gardées sur l'hôte
+OK   chemins avec espace, « : » ou *?[ (sur 644 chemins, 23 sorties) : 0
+## PF-2 publication de la fermeture saine
+     publiée : sc-stockage.poc.test:5000/builds/fermetures/essai-a@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 (7 couches, relue en lecture anonyme) ; SBOM en couche : c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
+OK   version 2, codes : (0, 0)
+OK   version 2, deux passages, même digest : sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+OK   version 2, couches = tous les fichiers : ['bom.json', 'bom.spdx.json', 'closure.json', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.info', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip', 'deps/npm/marked-16.4.1.tgz']
+OK   nombre de couches : 7
+OK   arbre relu par oras pull, égal à l'octet : (0, True)
+OK   version 1, couches = tout sauf bom.json : (0, ['bom.spdx.json', 'closure.json', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.info', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod', 'deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip', 'deps/npm/marked-16.4.1.tgz'])
+## PF-3 témoin : nom avec espace
+OK   publication refusée : (True, None)
+     Error: stat ~/.cache/supply-chain-argo-l3/remplacant-go/publier.IoiOMl/zot/run/ws-4-espace/fermeture/deps/npm/a: no such file or directory
+## PF-5 fermeture avec refus, version 2
+OK   publiée malgré le refus : 0
+     refus dans closure.json : [{'purl': 'pkg:golang/example.com/supply-chain/sample-app', 'reason': 'go mod download: verifying github.com/go-chi/chi/v5@v5.2.3: checksum mismatch | downloaded: h1:WQIt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE= | go.sum:     h1:AQIt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE= | SECURITY ERROR'}]
+## PG-1 version 3 face à la version 2 signée
+OK   tout sauf le script : égal : True
+OK   lignes du script changées : ['+']
+     + [ ! -e closure.json ] || [ "$(grep -cx ' "refused": \[\],' closure.json)" = 1 ] || { echo "closure.json : refus ou fichier illisible, fermeture non publiée" >&2; exit 1; }
+## PF-6, PG-2, PG-3 la garde
+OK   fermeture avec refus : (1, True)
+OK   fermeture saine, même digest que sans garde : (0, 'sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372')
+OK   json.dumps rend les octets de closure (les cas ci-dessous ont sa forme) : {
+ "files": [
+  {
+   "path": "gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.info",
+   "url": "https://proxy.golang.org/github.com/go-chi/chi/v5/@v/v5.2.3.info",
+   "size": 186,
+   "sha256": "bf888f335d72661902cdb9b7a9839331e248b3652ba9ab110972d51aae38a120",
+   "proof": [
+    "version",
+    "unverified: Time, Origin"
+   ],
+   "purls": []
+  },
+  {
+   "path": "gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod",
+   "url": "https://proxy.golang.org/github.com/go-chi/chi/v5/@v/v5.2.3.mod",
+   "size": 149,
+   "sha256": "a8921a2ecd771d342ee6e7f45065941a943f17c39f1cee4633dd264efa7e97ae",
+   "proof": [
+    "h1",
+    "graph metadata"
+   ],
+   "purls": []
+  },
+  {
+   "path": "gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip",
+   "url": "https://proxy.golang.org/github.com/go-chi/chi/v5/@v/v5.2.3.zip",
+   "size": 111305,
+   "sha256": "4d7cceff13549438e1e64e42f8ff966c5d5e608f2e16eb76de87ef9dc07d846e",
+   "proof": [
+    "h1"
+   ],
+   "purls": [
+    "pkg:golang/github.com/go-chi/chi/v5@v5.2.3"
+   ]
+  },
+  {
+   "path": "npm/marked-16.4.1.tgz",
+   "url": "https://registry.npmjs.org/marked/-/marked-16.4.1.tgz",
+   "size": 107451,
+   "sha256": "9144f0e2a4cea7837a698aaf84291cb89a796ef2495b28cb339c90ae78c48751",
+   "proof": [
+    "sha512"
+   ],
+   "purls": [
+    "pkg:npm/marked@16.4.1"
+   ]
+  }
+ ],
+ "refused": [],
+ "go.mod": 1
+}
+
+OK   closure.json vide : (1, True, None)
+OK   closure.json tronqué avant la liste : (1, True, None)
+OK   closure.json une seule ligne : (1, True, None)
+OK   closure.json refused absent : (1, True, None)
+OK   closure.json refused null : (1, True, None)
+OK   closure.json un refus : (1, True, None)
+OK   closure.json deux refus : (1, True, None)
+OK   closure.json motif caché dans une raison : (1, True, None)
+## PF-7 fermeture sans bom.json (forme deb et rpm)
+OK   codes : [0, 0, 0]
+OK   versions 1, 2 et brouillon, même digest : 1
+     message de la version 2 : publiée : sc-stockage.poc.test:5000/builds/fermetures/sans-2@sha256:818c1feb2d99d5dd38ed1c4e07585b1c772b3e0d6e6fac418a80a1c2683889da (4 couches, relue en lecture anonyme) ; SBOM en couche :  / …/zot/run/ws-17-sans-2/script: line 17: can't open bom.json: no suc
+## bilan Python : 23 contrôles, 0 écart(s)
+OK   partie publication, code : 0
+## PF-4 consommateurs, sans réseau, sur l'arbre relu et sur la fermeture de Hermeto
+OK   deb, fermeture de closure : code 0
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), debian (5 fichiers), fermeture deb, verrou
+OK   deb, fermeture de hermeto : code 0
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), debian (5 fichiers), fermeture deb, verrou
+OK   deb, entrées égales à l'octet : 47 fichiers
+OK   rpm, fermeture de closure : code 0
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), fermeture rpm (0 fichiers), spec 918a83f592c31d322a77a4e887c808c61077e2f100442dc98abed5c67ae582a6, verrou b6d0f8f15c33c8de68d034dae0525febaefd60143f1d8bc436e5a469f9e8af6f
+OK   rpm, fermeture de hermeto : code 0
+     marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     entrées prêtes : src (41 fichiers), fermeture rpm (0 fichiers), spec 918a83f592c31d322a77a4e887c808c61077e2f100442dc98abed5c67ae582a6, verrou b6d0f8f15c33c8de68d034dae0525febaefd60143f1d8bc436e5a469f9e8af6f
+OK   rpm, entrées égales à l'octet : 43 fichiers
+OK   image, fermeture de closure : code 0
+     go: downloading github.com/go-chi/chi/v5 v5.2.3
+     code 0
+OK   image, fermeture de hermeto : code 0
+     go: downloading github.com/go-chi/chi/v5 v5.2.3
+     code 0
+OK   binaire de la voie image, closure = Hermeto : 8fa4934e91fd9aa10bda3f45dc5ad35a028406db360f835a5f23c6ae02c2fd5f
+## PF-8 le compte de s4b.sh:304 (« 8 6 1 » avec Hermeto)
+OK   compte avec closure : 7 3 1
+## bilan : 20 contrôles, 0 écart(s), fin 2026-12-24T09:18:43Z
