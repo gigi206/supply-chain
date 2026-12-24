@@ -263,6 +263,7 @@ etape_publier() {
 
 etape_essai() {
   accord
+  [ ! -e "$O/pod-fin.json" ] || { echo "KO   $O porte déjà un essai : DOSSIER_POD=<autre dossier>" >&2; exit 1; }
   local ip="" ph="" t0 x
   [ -s "$O/pod.dry.json" ] || { echo "KO   admission non jouée" >&2; exit 1; }
   for x in pod/essai-prefetch-closure pvc/essai-prefetch-closure-sortie; do ! k get -n builds "$x" > /dev/null 2>&1 || { echo "KO   $x existe déjà" >&2; exit 1; }; done

@@ -7,6 +7,7 @@
 #                droits de stockage/zot.json et le compte poc-fermetures (mot de passe jetable)
 #   --- CLUSTER ALLUMÉ, jamais joué ---
 #   releve       lecture seule : compte et image de publication, dépôt d'essai, digest prévu absent, bundle de la version 2 dans Zot
+#   image_relue  lecture seule : l'image de closure publiée le 23/12, manifeste et couches relus sans compte
 #   admission    kubectl create --dry-run=server des deux pods : rien n'est écrit
 #   garde        ÉCRIT DANS LE CLUSTER, ACCORD='…' : pod de la garde ; Zot ne doit rien recevoir
 #   publier      ÉCRIT DANS ZOT, DÉFINITIVEMENT, ACCORD='…' : après « pod_closure.sh essai », dont le volume est lu
@@ -20,6 +21,8 @@ IMG2=localhost/essai-pod-publier:banc
 egal() { if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu : $3)"; KO=$((KO + 1)); fi; }
 ko() { echo "KO   $*"; KO=$((KO + 1)); }
 KO=0
+# objet de l'accord : pods rendus et joués sur l'hôte le 24/12/2026 (09:19:56Z)
+declare -A EMPREINTE=([essai-publier-garde]=07d41d7537f497c840bc0656c932b626435cf72163d796cf190738a2f78a9bea [essai-publier-closure]=7b4f41161dd8da96977b2bb8bb711abaa02b54f1a534e5b4f7182b5eb24edc92)
 
 etape_rendu() {
   rm -r -f -- "${OP:?}"; mkdir -p "$OP"
@@ -122,6 +125,11 @@ etape_releve() {
   echo "pods d'essai présents : $(k get pod -n builds -o name | grep -c essai-publier || true)"
 }
 
+etape_image_relue() {
+  local b; lit "$DEPOT_IMAGE/manifests/$DIGEST" > "$OP/image.json"; egal "manifeste de l'image de closure" "sha256:$(sha256sum < "$OP/image.json" | cut -c1-64)" "$DIGEST"
+  for b in $(jq -r '.config.digest, .layers[].digest' "$OP/image.json"); do egal "blob ${b:7:12}" "sha256:$(lit "$DEPOT_IMAGE/blobs/$b" | sha256sum | cut -c1-64)" "$b"; done
+}
+
 etape_admission() {
   local n c
   for n in essai-publier-garde essai-publier-closure; do
@@ -132,6 +140,7 @@ etape_admission() {
 
 lance() { # <pod> <phase attendue> : crée, attend, garde journaux et flux, supprime
   local ip="" ph="" x t0
+  egal "pod $1, empreinte de l'accord" "$(sha256sum < "$OP/$1.json" | cut -c1-64)" "${EMPREINTE[$1]}"; [ "$KO" = 0 ] || exit 1
   [ -s "$OP/$1.dry.json" ] || { echo "KO   admission non jouée" >&2; exit 1; }
   ! k get -n builds "pod/$1" > /dev/null 2>&1 || { echo "KO   $1 existe déjà" >&2; exit 1; }
   t0=$(date -u +%Y-%m-%dT%H:%M:%SZ); k create -f "$OP/$1.json"

@@ -100,6 +100,11 @@ Décision du propriétaire : « Ajouter la garde (Reco.) ». Elle couvre la pré
 - Dans le cluster, pour un temps : un volume et trois pods de `builds` (`essai-prefetch-closure`, égal à celui du 23/12, puis `essai-publier-garde` et `essai-publier-closure`), supprimés à la fin.
 - Dans Zot, **définitivement** : un manifeste sans tag et ses 7 couches, dans `builds/fermetures/essai`, le dépôt d'essai du 26/11.
 - Rien dans la liste revue, aucune signature, aucun bundle. Les VM sont allumées puis éteintes sans forcer ; OpenBao n'est pas descellé.
+- **Effet de bord de tout allumage** : des jobs d'horodatage échouent tant qu'OpenBao est scellé (relevé du 23/12) ; ils restent dans le cluster.
+
+**Pods de l'accord**, épinglés dans [pod_publier.sh](banc/pod_publier.sh), qui refuse d'en créer un autre : `essai-publier-garde` `07d41d7537f497c8…`, `essai-publier-closure` `7b4f41161dd8da96…`. `pod_closure.sh essai` refuse un dossier qui porte déjà un essai.
+
+**Relevés promis au prochain allumage** : image `92150d07…` relue blob par blob (`image_relue`), traces de sa publication dans Loki (`pod_closure.sh audit`), jobs d'horodatage (`releve_zot`). Les alertes Grafana se lisent avec un compte : hors de ce passage.
 
 **Ordre** : relevés, admission à blanc, pod `prefetch-gomod`, garde, publication, nettoyage. Le premier pod écrit ses journaux dans `DOSSIER_POD=~/.cache/supply-chain-argo-l3/remplacant-go/pod-prefetch-2` : le dossier du 23/12, lu par `signature_tache.sh`, n'est pas touché.
 
@@ -107,9 +112,15 @@ Décision du propriétaire : « Ajouter la garde (Reco.) ». Elle couvre la pré
 |---|---|---|
 | **PH-1** | Relevé : état en service comme au dépôt, `outils-horodatage` présente (200), digest prévu absent (404). Le bundle `da8ba68a…` de la version 2 : N | un écart |
 | **PH-2** | Admission à blanc des deux pods : code 0 | un refus |
-| **PH-3** | `prefetch-gomod` : mêmes octets que le 23/12. **Refus DNS des dix premières secondes** : N ; s'il revient avec un cluster allumé depuis longtemps, la cause supposée est fausse | des octets différents |
+| **PH-3** | `prefetch-gomod` : mêmes octets que le 23/12. **Refus DNS des dix premières secondes** : N. Le pod part **au moins dix minutes après « Cilium prêt »**, heure notée : s'il est encore refusé, le démarrage récent du cluster n'est pas la cause | des octets différents |
 | **PH-4** | Garde : pod `Failed`, code 1, raison affichée, aucun flux vers Zot | un manifeste écrit, un autre code |
 | **PH-5** | Publication : pod `Succeeded`, `7959d4bb…`, 7 couches relues sans compte, tags du dépôt inchangés | un écart |
 | **PH-6** | Après nettoyage : aucun objet de l'essai | un reste |
 
 **Ce que ces pods ne montreront pas** : Tekton, la porte, Chains, et l'arrêt d'une pipeline après un refus de closure.
+
+**À savoir**
+- Les étapes de cluster de `pod_publier.sh` n'ont jamais été jouées ; celles de `pod_closure.sh` portaient deux défauts avant leur premier usage.
+- La garde dépend de la mise en forme exacte de `closure.json`. Si closure la change, la garde refuse tout : rejouer ce banc à chaque nouveau binaire.
+- La publication des trois fichiers de closure était annoncée dans la question du 24/12, dans la suite de « A : couche » ; elle n'a pas fait l'objet d'une décision séparée.
+- `publier-fermeture-2.txt` vient du banc au commit `06fab6d8` ; seule une ligne d'affichage a changé depuis.
