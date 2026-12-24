@@ -83,3 +83,33 @@ Décision du propriétaire : « Ajouter la garde (Reco.) ». Elle couvre la pré
 | **PG-4** | Les pods rendus, joués par podman avec la **vraie image** et un Zot jetable portant les droits de `zot.json` et le compte `poc-fermetures` (mot de passe jetable) : garde, code 1 et aucune requête reçue par Zot ; publier, code 0 et `7959d4bb…` | un autre code, digest, ou une requête |
 | **PG-5** | Même Zot : `poc-fermetures` ne peut ni poser un tag, ni écrire hors de `builds/fermetures/` | une écriture admise |
 | **PG-6** | Les règles Kyverno du dépôt admettent les deux pods, et refusent les mêmes témoins que le 23/12 (hostPath, privilégié, sans zone, sans digest, sans limites) | un pod refusé, un témoin admis |
+
+## Verdicts de la version 3 sur l'hôte (2026-12-24T09:21:07Z)
+
+**PG-1 à PG-6 tenues, 0 écart.** Journaux : [publier-fermeture-2.txt](resultats/publier-fermeture-2.txt) (43 contrôles) et [pod-publier-hote.txt](resultats/pod-publier-hote.txt) (32 contrôles).
+
+- **PG-1** : une ligne ajoutée, rien d'autre. **PG-2** : `7959d4bb…`, comme la version 2 ; sans `closure.json`, même digest que les versions 1 et 2.
+- **PG-3** : les neuf cas abîmés sont refusés, dont le fichier illisible, joué avec l'utilisateur 65532 dans la vraie image. **Limite** : un `closure.json` tronqué **après** sa liste `refused` vide passerait ; la garde lit la liste, pas l'intégrité du fichier.
+- **PG-4** : vraie image `c7bebae2…`. Garde : code 1, **0 requête** reçue par Zot. Publication : code 0, `7959d4bb…`, 12 Mo de mémoire.
+- **PG-5** : écriture par digest 201 ; tag 403 ; hors de `builds/fermetures/` 403 ; sans compte 401. **PG-6** : deux pods admis, cinq témoins refusés.
+- `script-0` de la version 3 : `d9743d3a37ad2d308775eaa7bd08fc8381708e315ffb3a9d6166845c535fcd44`.
+
+## Pod d'essai dans le cluster : prévu, **sur accord**
+
+**Ce qui serait écrit**
+- Dans le cluster, pour un temps : un volume et trois pods de `builds` (`essai-prefetch-closure`, égal à celui du 23/12, puis `essai-publier-garde` et `essai-publier-closure`), supprimés à la fin.
+- Dans Zot, **définitivement** : un manifeste sans tag et ses 7 couches, dans `builds/fermetures/essai`, le dépôt d'essai du 26/11.
+- Rien dans la liste revue, aucune signature, aucun bundle. Les VM sont allumées puis éteintes sans forcer ; OpenBao n'est pas descellé.
+
+**Ordre** : relevés, admission à blanc, pod `prefetch-gomod`, garde, publication, nettoyage. Le premier pod écrit ses journaux dans `DOSSIER_POD=~/.cache/supply-chain-argo-l3/remplacant-go/pod-prefetch-2` : le dossier du 23/12, lu par `signature_tache.sh`, n'est pas touché.
+
+| N° | Prédiction | Démentie par |
+|---|---|---|
+| **PH-1** | Relevé : état en service comme au dépôt, `outils-horodatage` présente (200), digest prévu absent (404). Le bundle `da8ba68a…` de la version 2 : N | un écart |
+| **PH-2** | Admission à blanc des deux pods : code 0 | un refus |
+| **PH-3** | `prefetch-gomod` : mêmes octets que le 23/12. **Refus DNS des dix premières secondes** : N ; s'il revient avec un cluster allumé depuis longtemps, la cause supposée est fausse | des octets différents |
+| **PH-4** | Garde : pod `Failed`, code 1, raison affichée, aucun flux vers Zot | un manifeste écrit, un autre code |
+| **PH-5** | Publication : pod `Succeeded`, `7959d4bb…`, 7 couches relues sans compte, tags du dépôt inchangés | un écart |
+| **PH-6** | Après nettoyage : aucun objet de l'essai | un reste |
+
+**Ce que ces pods ne montreront pas** : Tekton, la porte, Chains, et l'arrêt d'une pipeline après un refus de closure.

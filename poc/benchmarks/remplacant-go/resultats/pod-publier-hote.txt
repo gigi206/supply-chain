@@ -1,0 +1,82 @@
+## rendu, début 2026-12-24T09:19:56Z
+OK   closure, saine : code : 0
+OK   closure, refusee : code : 2
+OK   refus : nombre : 1
+OK   bom.json : c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
+OK   bom.spdx.json : 1270c99aff6f152dc035bec775193d7087f4322913e847544ea05533625e4bf2
+OK   closure.json : 7fcd4ed9352ff9144573f37ac7b35c8c359f90993bc90aa11f3647245b2b05b2
+OK   image de la version en service : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+script-0 : sha256 d9743d3a37ad2d308775eaa7bd08fc8381708e315ffb3a9d6166845c535fcd44
+essai-publier-garde.json : sha256 07d41d7537f497c8
+essai-publier-closure.json : sha256 7b4f41161dd8da96
+## rendu, fin 2026-12-24T09:20:12Z
+## politiques, début 2026-12-24T09:20:12Z
+OK   essai-publier-garde : admis
+     pass: 5, fail: 0, warn: 0, error: 0, skip: 0 
+OK   essai-publier-closure : admis
+     pass: 5, fail: 0, warn: 0, error: 0, skip: 0 
+OK   temoin-hostpath : refusé
+     pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+OK   temoin-privilegie : refusé
+     pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+OK   temoin-zone : refusé
+     pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+OK   temoin-sans-digest : refusé
+     pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+OK   temoin-sans-limites : refusé
+     pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+## politiques, fin 2026-12-24T09:20:17Z
+## hote, début 2026-12-24T09:20:17Z
+OK   image jouée : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+== PG-4 garde
+     d9743d3a37ad2d308775eaa7bd08fc8381708e315ffb3a9d6166845c535fcd44  /tekton/scripts/script-0
+     1b1b2ea89807f53cfbf49327592b54ccab9edfada2a1e7287cc7b1761194cdf9  /tekton/scripts/bilan.sh
+     avant : montage de /workspace/sortie : ro
+     avant : fichier bom.json a037620fe0a5791f5dff61696b466aeb5c5fbf4b5de71a5d57b59e5568c4a82e
+     avant : fichier closure.json 58176385acaa6b730bebbf4a8ea94b2b0776289bd8708ac4b6b1a850fecb101f
+     avant : /etc/zot : config.json ; /layout : 0 entrée(s) ; /tekton/results : 0 fichier(s)
+     avant : busybox 6203589853db19dd ; oras 2be7e2b668fc3232
+     closure.json : refus ou fichier illisible, fermeture non publiée
+     après : résultat IMAGE_URL : absent
+     après : résultat IMAGE_DIGEST : absent
+     après : /layout : 0 entrée(s)
+     après : memory.peak : 4067328
+     après : memory.max : 536870912
+     après : code du script 1
+OK   code : 1
+OK   raison de la garde : 1
+OK   requêtes reçues par Zot : 0
+OK   résultats écrits : 0
+== PG-4 publier
+     d9743d3a37ad2d308775eaa7bd08fc8381708e315ffb3a9d6166845c535fcd44  /tekton/scripts/script-0
+     1b1b2ea89807f53cfbf49327592b54ccab9edfada2a1e7287cc7b1761194cdf9  /tekton/scripts/bilan.sh
+     avant : montage de /workspace/sortie : ro
+     avant : fichier bom.json c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
+     avant : fichier bom.spdx.json 1270c99aff6f152dc035bec775193d7087f4322913e847544ea05533625e4bf2
+     avant : fichier closure.json 7fcd4ed9352ff9144573f37ac7b35c8c359f90993bc90aa11f3647245b2b05b2
+     avant : fichier deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.info bf888f335d72661902cdb9b7a9839331e248b3652ba9ab110972d51aae38a120
+     avant : fichier deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod a8921a2ecd771d342ee6e7f45065941a943f17c39f1cee4633dd264efa7e97ae
+     avant : fichier deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip 4d7cceff13549438e1e64e42f8ff966c5d5e608f2e16eb76de87ef9dc07d846e
+     avant : fichier deps/npm/marked-16.4.1.tgz 9144f0e2a4cea7837a698aaf84291cb89a796ef2495b28cb339c90ae78c48751
+     avant : /etc/zot : config.json ; /layout : 0 entrée(s) ; /tekton/results : 0 fichier(s)
+     avant : busybox 6203589853db19dd ; oras 2be7e2b668fc3232
+     publiée : sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 (7 couches, relue en lecture anonyme) ; SBOM en couche : c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
+     après : résultat IMAGE_URL : sc-stockage.poc.test:5000/builds/fermetures/essai
+     après : résultat IMAGE_DIGEST : sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+     après : /layout : 1 entrée(s)
+     après : memory.peak : 12251136
+     après : memory.max : 536870912
+     après : code du script 0
+OK   code : 0
+OK   digest : sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+OK   témoin du compteur : requêtes reçues par Zot : oui
+OK   relu en lecture anonyme : sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+== PG-3 fichier illisible par l'utilisateur 65532
+OK   code et raison : 1 1
+== PG-5 droits du compte poc-fermetures
+OK   même manifeste par digest (témoin) : 201
+OK   tag : 403
+OK   hors de builds/fermetures/ : 403
+OK   sans compte : 401
+## hote, fin 2026-12-24T09:20:34Z
+## bilan : 0 écart(s)

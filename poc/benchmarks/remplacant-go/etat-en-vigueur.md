@@ -739,3 +739,5 @@ sur l'hôte. Ni publiée, ni signée, ni essayée dans un pod. L'essai « à ref
   Hermeto reste en service. À signer de nouveau si le script ou l'image change. Détail : [cadrage-signature-tache.md](cadrage-signature-tache.md).
 - **Additif du 2026-12-24T09:07:27Z : `publier-fermeture`, version 2 déjà signée le 26/11, convient à closure**, mesuré à sec : publication reproductible, entrées deb et rpm et binaire de la voie image égaux à ceux de Hermeto. Elle n'a pas de garde contre
   une fermeture avec refus, son bundle n'est pas dans la liste revue, et l'y inscrire l'admettrait pour toute fermeture. Garde ou non, et publication des trois fichiers de closure : au propriétaire. Détail : [cadrage-publier-fermeture.md](cadrage-publier-fermeture.md).
+- **Additif du 2026-12-24T09:21:07Z : `publier-fermeture` version 3, avec la garde** (« Ajouter la garde (Reco.) »), prête à sec : `pod/publier-fermeture.closure.yaml`, version 2 plus une ligne qui refuse une fermeture avec refus. Jouée avec la vraie image d'outils, 0 écart.
+  Ni signée, ni essayée dans le cluster ; le pod d'essai attend un accord. Détail : [cadrage-publier-fermeture.md](cadrage-publier-fermeture.md).

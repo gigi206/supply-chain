@@ -15,11 +15,13 @@
 #   essai        ÉCRIT DANS LE CLUSTER, ACCORD='…' : PVC et pod, journaux et flux, puis suppression du pod
 #   nettoyer     ACCORD='…' : supprime le PVC
 #   audit        lecture seule : l'image dans l'audit de Zot, par Loki
+# Dossier : ~/.cache/…/remplacant-go/pod garde l'essai du 23/12/2026, lu par signature_tache.sh ; un nouvel essai se joue avec
+# DOSSIER_POD=<autre dossier>.
 # Usage (racine du worktree) : bash pod_closure.sh <étape>…
 set -euo pipefail
 export LC_ALL=C
 W=$(pwd); RG=$W/poc/benchmarks/remplacant-go; BANC=$RG/banc; H=$W/poc/bricks/08-trust-plane; B=$W/poc/bricks
-R=$HOME/.cache/supply-chain-argo-l3/remplacant-go; O=$R/pod; T=$R/image-prefetch; P=$HOME/.cache/supply-chain-poc/08/pki
+R=$HOME/.cache/supply-chain-argo-l3/remplacant-go; O=${DOSSIER_POD:-$R/pod}; T=$R/image-prefetch; P=$HOME/.cache/supply-chain-poc/08/pki
 SECRET=$HOME/.cache/supply-chain-poc/08/secrets/zot-poc-ecriture.password
 MIROIR=$HOME/.cache/supply-chain-argo-l3/tache/forgejo/sample-app.git
 GO5=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64
