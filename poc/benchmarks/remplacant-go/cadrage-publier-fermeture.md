@@ -30,3 +30,27 @@ faite le 26/11 pour `fermer.py` (décision du propriétaire « A : couche »).
 **Portée du risque de PF-5** : dans la pipeline, une étape de prefetch qui sort en code 2 arrête le run avant `publier-fermeture`. La garde serait une seconde barrière, pas la première.
 
 **Ce que ce banc ne montrera pas** : Tekton, la porte, Chains, le vrai Zot, l'image `outils-horodatage` elle-même (remplacée par le même busybox que le banc du 26/11 et l'oras de mise), et l'image `outils-prefetch` des assemblages (remplacée par celle de closure).
+
+## Verdicts (2026-12-24T09:07:27Z)
+
+**PF-1 à PF-8 tenues.** Banc : [banc/publier_fermeture.sh](banc/publier_fermeture.sh) et [.py](banc/publier_fermeture.py) ; journal : [resultats/publier-fermeture-1.txt](resultats/publier-fermeture-1.txt), 19 contrôles et 12 dans la partie publication, 0 écart.
+
+| N° | Mesuré |
+|---|---|
+| PF-1 | Les trois empreintes du pod du 23/12 sont retrouvées |
+| PF-2 | Version 2 : 7 couches, `7959d4bb…` deux fois, arbre relu égal à l'octet. Version 1 : 6 couches, **sans** `bom.json` mais **avec** `bom.spdx.json` et `closure.json` |
+| PF-3 | 0 chemin gênant sur 644 (23 sorties gardées) ; le motif reconnaît ses 7 témoins ; un nom avec espace fait échouer la publication |
+| PF-4 | Entrées égales à celles de Hermeto : deb 47 fichiers, rpm 43 ; binaire de la voie image identique (`8fa4934e…`) |
+| PF-5 | La version 2 publie la fermeture refusée, code 0 |
+| PF-6 | La garde d'une ligne refuse la fermeture refusée, et ne change pas le digest de la saine |
+| PF-7 | Sans `bom.json`, versions 1, 2 et brouillon : même digest. La version 2 journalise seulement « can't open bom.json » |
+| PF-8 | « 7 3 1 » |
+
+**Lu** : closure rend le code 2 dès qu'un refus existe (`cmd/closure/fetch.go:201`) ; `prefetch-gomod` l'appelle sous `set -eu` ; les pipelines lancent la publication après elle (`runAfter: [prefetch]`), sans `onError`. Un refus arrête donc le run avant la publication.
+La garde ne servirait que si cette première barrière cédait. L'arrêt du run par Tekton après un code 2 est déduit de cette lecture, non mesuré avec closure.
+
+**Conséquence** : la version 2 convient à closure sans rien signer de plus. Restent deux choix du propriétaire.
+1. **La garde** : le tri validé dit que `publier-fermeture` « devra » refuser une liste `refused` non vide. Prendre la version 2 telle quelle, c'est y renoncer ; l'ajouter, c'est une version 3, avec son pod d'essai et sa signature.
+2. **« A : couche »** portait sur le `bom.json` de `fermer.py`. Pour closure, trois fichiers seraient publiés : `bom.json`, `bom.spdx.json`, `closure.json`.
+
+**Écart à corriger à la mise en service** : `s4b.sh`:304 et la ligne suivante (fichiers gomod égaux à ceux de F2) sont écrits pour Hermeto.
