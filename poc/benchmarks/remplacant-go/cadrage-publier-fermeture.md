@@ -86,7 +86,7 @@ Décision du propriétaire : « Ajouter la garde (Reco.) ». Elle couvre la pré
 
 ## Verdicts de la version 3 sur l'hôte (2026-12-24T09:21:07Z)
 
-**PG-1 à PG-6 tenues, 0 écart.** Journaux : [publier-fermeture-2.txt](resultats/publier-fermeture-2.txt) (43 contrôles) et [pod-publier-hote.txt](resultats/pod-publier-hote.txt) (32 contrôles).
+**PG-1 à PG-6 tenues, 0 écart.** Journaux : [publier-fermeture-2.txt](resultats/publier-fermeture-2.txt) (43 contrôles) et [pod-publier-hote.txt](resultats/pod-publier-hote.txt) (28 contrôles).
 
 - **PG-1** : une ligne ajoutée, rien d'autre. **PG-2** : `7959d4bb…`, comme la version 2 ; sans `closure.json`, même digest que les versions 1 et 2.
 - **PG-3** : les neuf cas abîmés sont refusés, dont le fichier illisible, joué avec l'utilisateur 65532 dans la vraie image. **Limite** : un `closure.json` tronqué **après** sa liste `refused` vide passerait ; la garde lit la liste, pas l'intégrité du fichier.
