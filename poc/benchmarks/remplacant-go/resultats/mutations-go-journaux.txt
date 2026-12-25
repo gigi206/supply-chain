@@ -1,0 +1,78 @@
+A absent autre 14
+A absent sensible 1
+A court autre 19
+A rejeu 46 autre 4
+A rejeu 46 sensible 2
+N absent autre 342
+N absent sensible 50
+N autre journal autre 10
+N autre journal sensible 5
+N court autre 137
+N court sensible 5
+N rejeu 46 autre 13
+N rejeu 46 sensible 5
+R absent autre 19
+R absent sensible 3
+R autre journal autre 3
+R court autre 4
+
+## sensibles, non tenus et sans trace : 59
+N absent  internal/closure/after.go:538 return nil, common.Refuse("vendor/: local replacement outside the sources %s", m.target)
+N absent  internal/closure/after.go:558 return nil, common.Refuse("no archive digest in go.sum")
+N absent  internal/closure/after.go:565 return nil, common.Refuse("archive: h1 digest mismatch")
+N absent  internal/closure/before.go:525 return nil, common.Refuse("%s %s: no file of the index has a lockfile digest%s", k.name, k.ver, s)
+N absent  internal/closure/cargo.go:150 return nil, common.Refuse("cargo: %s: two different archives in cargo's cache", x.Name())
+N absent  internal/closure/deb.go:124 return common.Refuse("deb: %sPackages differs from its InRelease", dir)
+N absent  internal/closure/deb.go:132 return common.Refuse("deb: %s listed twice with different digests", p.Filename)
+N absent  internal/closure/git.go:259 return common.Refuse("reference %s of %s points to two commits", name, u)
+N court   internal/closure/git.go:424 return "", common.Refuse("%s: sha256 differs from closure.json", x.pathname)
+N absent  internal/closure/maven.go:618 return nil, common.Refuse("maven: two SHA-256 for %s", mf.Rel)
+N absent  internal/closure/sources.go:105 return common.Entry{}, common.Refuse("yarn 2+: archive by URL, the lockfile digest is that of yarn's zip")
+N absent  internal/closure/sources.go:174 return common.Entry{}, common.Refuse("Gradle: entry without a digest")
+N absent  internal/closure/sources.go:475 return nil, common.Refuse("conan: duplicate member %s", common.ReprStr(pyrepr.Truncated(name, 80)))
+N absent  internal/closure/sources.go:500 return nil, common.Refuse("conan: user/channel, recipe outside ConanCenter")
+N absent  internal/closure/sources.go:503 return nil, common.Refuse("conan: user/channel, recipe outside ConanCenter")
+N absent  internal/closure/sources.go:588 return nil, common.Refuse("conan: duplicate %s", x[1]+n)
+N court   internal/closure/yarn1.go:504 return "", common.Refuse("yarn 1: %s outside the sources", f)
+R absent  internal/common/util.go:57 return nil, Refuse("unreadable SRI digest: %s", pyrepr.Str(v))
+N absent  internal/common/util.go:64 return nil, Refuse("two different %s digests: %s", m[1], pyrepr.Str(v))
+N absent  internal/debian/control.go:82 return nil, fmt.Errorf("deb822 line %d: duplicate field %s", n, name)
+N court   internal/debian/control.go:124 return "", fmt.Errorf("InRelease: no signature block")
+N court   internal/digest/digest.go:85 return "", common.Refuse("Go archive with duplicate names")
+N absent  internal/digest/digest.go:167 return nil, common.Refuse("%s digest mismatch: got %s…, none of the %d allowed", a, prefix(calc, 24), len(values[a]))
+N absent  internal/digest/digest.go:173 return nil, common.Refuse("no strong digest verified")
+N absent  internal/digest/digest.go:219 return nil, common.Refuse("nupkg: two signatures")
+N absent  internal/digest/digest.go:223 return nil, common.Refuse("nupkg: unreadable local header of the signature")
+N absent  internal/digest/digest.go:228 return nil, common.Refuse("nupkg: the signature is not the last entry")
+N absent  internal/digest/digest.go:237 return nil, common.Refuse("nupkg: entry after the signature")
+N absent  internal/format/yamlstrict/yamlstrict.go:245 return nil, f.fail("duplicate key " + pyrepr.Str(k))
+N absent  internal/hermeto/fetch.go:329 return c, fail(codeBase, "variable %s set twice with different values", v[0])
+N absent  internal/hermeto/fetch.go:336 return c, fail(codeBase, "variable %s set twice with different values", v[0])
+N absent  internal/hermeto/fetch.go:370 return fail(codeBase, "%s: link into the output directory", p)
+N absent  internal/hermeto/input.go:407 return nil, nil, fail(codeInvalid, "%s: %s given with different digests by two supplements", SupplementName, k)
+R absent  internal/lockfiles/beyond_hermeto.go:764 return LockData{}, refusals("Pipfile.lock: unreadable digest %s", repr(hv))
+N absent  internal/lockfiles/beyond_hermeto.go:819 return common.Entry{}, refusals("Pipfile.lock: unreadable digest %s", repr(x))
+N absent  internal/lockfiles/npm.go:191 return LockData{}, refusals("npm link without a target in the lockfile: %s -> %s", pathname, repr(target))
+N absent  internal/lockfiles/others.go:611 return LockData{}, refusals("go.sum: two digests for ('%s', '%s')", k.Mod, k.Ver)
+N absent  internal/lockfiles/python.go:195 return nil, refusals("URL with several digests: %s", repr(u))
+N absent  internal/lockfiles/python.go:241 return nil, refusals("requirements: inclusion outside the sources %s", m[1])
+N absent  internal/lockfiles/python.go:352 return nil, refusals("uv.lock: unreadable digest %s", repr(x.Get("hash")))
+R absent  internal/lockfiles/yarn.go:261 return LockData{}, refusals("yarn.lock: duplicate descriptor %s", repr(d))
+N absent  internal/lockfiles/yarn.go:569 return LockData{}, refusals("yarn.lock: duplicate descriptor %s", repr(x))
+N absent  internal/network/network.go:58 return errors.New("too many redirects")
+N court   internal/network/proxy.go:299 return "", common.Refuse("pip registry proxy: unreadable file link %s", pyrepr.Str(href))
+N absent  internal/regproxy/settings.go:218 return nil, nil, fail(Invalid, "%s: given twice with different values", k)
+N absent  internal/regproxy/settings.go:245 return nil, nil, fail(Invalid, "%s: given twice with different values", k)
+N absent  internal/sqlite/sqlite.go:224 return 0, nil, 0, refuse("page %d: cell %d outside the page", n, k)
+N absent  internal/sqlite/sqlite.go:415 return nil, refuse("table %s twice in sqlite_master", name)
+N absent  internal/xz/lzma2.go:352 return nil, false, bad("LZMA2 chunk packed size mismatch")
+N absent  internal/xz/xz.go:112 return bad("stream header CRC32 mismatch")
+N absent  internal/xz/xz.go:210 return bad("index record differs from the block")
+N absent  internal/xz/xz.go:225 return bad("index CRC32 mismatch")
+N absent  internal/xz/xz.go:233 return bad("stream footer CRC32 mismatch")
+N absent  internal/xz/xz.go:236 return bad("backward size differs from the index size")
+N absent  internal/xz/xz.go:239 return bad("stream footer differs from the header")
+A absent  internal/xz/xz.go:306 return nil, bad("block header CRC32 mismatch")
+N absent  internal/xz/xz.go:385 return [2]uint64{}, bad("compressed size differs from the block header")
+N absent  internal/xz/xz.go:388 return [2]uint64{}, bad("uncompressed size differs from the block header")
+N absent  internal/xz/xz.go:409 return [2]uint64{}, bad("block check mismatch")

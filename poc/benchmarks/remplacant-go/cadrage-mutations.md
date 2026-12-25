@@ -31,3 +31,32 @@ Témoin prévu par le [cadrage](README.md) (section 6) et resté non joué dans 
 **Troisième lancement arrêté** (2026-12-25T23:00:19Z à 23:14Z) : le témoin des lecteurs rendait 1 différence sur 600 avec un mutant inexistant. Cause : un refus de chemin cite un dossier voisin, qui porte le numéro de l'ouvrier du banc. closure n'est pas instable : 600 cas relus 12 fois avec le seul binaire du dépôt ne varient que par ce chemin. Comparaison corrigée. Vu avant l'arrêt : `go test` tue 237 refus sur 942 (25 %), donc **MU-3 est fausse**. Limites ramenées à 2 Go par processus et 6 Go en tout, pour laisser la mémoire à la brique 16.
 
 **Quatrième lancement arrêté** (2026-12-25T23:17:37Z) : sans mutant, les essais d'`internal/xz` échouent sous 2 Go d'adresses. Retour à 4 Go par processus, 6 Go en tout.
+
+## Verdicts (passage du 2026-12-25, 23:18:00Z à 23:33:37Z ; écrit le 2026-12-25T23:34:50Z)
+
+Cinquième lancement, témoins verts : [journal](resultats/mutations-go.txt), un verdict par refus.
+
+| Verdict | Refus | Part |
+|---|---|---|
+| Tenus par `go test` | 237 | 25,2 % |
+| Tenus par les lecteurs seulement | 69 | 7,3 % |
+| **Tenus** | **306** | **32,5 %** |
+| Un autre refus prend le relais (seul le texte change) | 29 | 3,1 % |
+| Atteints, sans effet visible | 40 | 4,2 % |
+| Jamais atteints dans ce périmètre | 567 | 60,2 % |
+
+- **MU-1 tenue** : binaire `a1f65bbb…`.
+- **MU-2 tenue** : 15 146 cas égaux sur 15 146 ; 60 passages d'essais et 600 lectures avec un mutant inexistant, 0 différence.
+- **MU-3 fausse** : 25 %, contre 35 à 60 % prédits. Les essais Go n'atteignent que 276 refus.
+- **MU-4 fausse** : 83 refus sur 178 tenus dans `internal/lockfiles` (47 %), contre 70 % prédits.
+- **MU-5 fausse** : la part de survivants d'`internal/closure` (68 %) est celle de l'ensemble (67,5 %). Les plus démunis sont `xz` (1 tenu sur 54), `debian` (1 sur 38), `rpm` (1 sur 13) et `gitrepo` (1 sur 15).
+- **MU-6 tenue** : **N-mutations n'est pas tenu**. `fermer.py` avait 177 refus sur 177 tenus dans le même périmètre.
+
+### Ce qu'il faut en retenir
+
+- **Aucun défaut de closure n'est montré.** Un survivant dit qu'aucun essai de ce périmètre ne verrait la disparition du refus, pas que le refus marche mal.
+- **Le contrôle d'empreinte commun est tenu** (`digest.go`:130 et 140). Celui de Gradle ne l'est pas (`VerifyAmong`, lignes 167 et 173).
+- **La redirection hors liste** (`network.go`:148) survit sans danger : c'est `CheckRedirect` qui bloque. Sans ce `return`, closure retente puis refuse (lu dans le code).
+- **59 survivants sensibles sans aucune trace** : empreinte, signature, chemin, lien ou doublon, dont le texte n'apparaît dans aucun [journal de banc archivé](resultats/mutations-go-journaux.txt). 10 sont dans `xz.go`, 7 dans `digest.go`, 6 dans `sources.go`. Le tri se fait sur les mots du message : il peut en oublier. Un texte absent ne prouve pas que le refus n'a jamais servi, car plusieurs bancs n'archivent que leur bilan.
+
+**Non fait** : les mutants n'ont pas été joués sur les bancs de récupération. Aucun essai n'a été ajouté.
