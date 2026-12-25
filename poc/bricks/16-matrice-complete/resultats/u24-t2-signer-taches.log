@@ -1,0 +1,95 @@
+# u24-t2.sh signer-taches, 2026-12-25T12:38:06Z, HEAD d5045f0a, script 58430b82ee435558
+accord du propriétaire, recopié : « Tout lancer »
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+OK   étape repetition : journal : suivi et égal à HEAD
+OK   étape repetition : ligne de fin : 1
+OK   étape vm-demarrer : journal : suivi et égal à HEAD
+OK   étape vm-demarrer : ligne de fin : 1
+OK   étape admission : journal : suivi et égal à HEAD
+OK   étape admission : ligne de fin : 1
+Client version: 0.46.2 ; clé publique des tâches : sha256 9e118e036265b4de… (DER)
+## valeurs lues dans les fichiers
+  yq (https://github.com/mikefarah/yq/) version v4.55.1 ; Client version: 0.46.2 ; crane 0.20.6
+OK   sha256 des copies, ligne 2 de u24-t-banc.log : une valeur lue : 1
+OK   marqueur de sec (16/u24-t/sec-ok) : mêmes sha256 : 2196f8f27c34720951aa13bac30993c3948d4abb7950718ce1bea57a742432b4 6e840d80d28d7b80f3754235f109ca1195e2f6293a645d754fadde62fe3577ca 84be09cd4365f792a8155c11e588ae19df66ec250e3433f91f6e35a9ececf9eb
+OK   prefetch-deb : bundle 16-d12 : une valeur lue : 1
+OK   prefetch-deb : sha256 du fichier signé de bookworm : une valeur lue : 1
+OK   prefetch-deb : bundle 16 : une valeur lue : 1
+OK   prefetch-deb : bundle 07d : une valeur lue : 1
+OK   construire-builder : bundle 16-d12 : une valeur lue : 1
+OK   construire-builder : sha256 du fichier signé de bookworm : une valeur lue : 1
+OK   construire-builder : bundle 16 : une valeur lue : 1
+OK   construire-builder : bundle 07d : une valeur lue : 1
+OK   preparer-builder : ligne de rejeu-bloc.sh : une valeur lue : 1
+  prefetch-deb : en service c97c73d4e15b…, 16 0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a, 07d 4dac0609a5d1…, copie 2196f8f27c34…
+  preparer-builder : en service b4635986e675…, 16 absent, 07d b4635986e675…, copie 6e840d80d28d…
+  construire-builder : en service fda4f065cad0…, 16 4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5, 07d ee7e49ac8740…, copie 84be09cd4365…
+OK   pipeline : bundle 16-d12 : une valeur lue : 1
+OK   pipeline : sha256 du fichier signé de bookworm : une valeur lue : 1
+OK   pipeline : bundle 16 : une valeur lue : 1
+OK   pipeline : bundle 07d : une valeur lue : 1
+  builder-sbuild : en service 433eeb03c3d2…, 16 4e91e6d97fc5…, 07d 271dbb2fe442…
+## U2-1 : sources et ancres
+OK   U2-1 prefetch-deb : sha256 de la copie = ligne 2 du journal du banc : 2196f8f27c34720951aa13bac30993c3948d4abb7950718ce1bea57a742432b4
+OK   U2-1 prefetch-deb : copie : suivi et égal à HEAD
+OK   prefetch-deb en service : sha256 du fichier signé (journal ou rejeu-bloc.sh) : 29999b39631b61484564f8b7cb65d186830c378fec01177773be46db74ce524d
+OK   prefetch-deb en service : signature acceptée : acceptée
+OK   U2-1 preparer-builder : sha256 de la copie = ligne 2 du journal du banc : 6e840d80d28d7b80f3754235f109ca1195e2f6293a645d754fadde62fe3577ca
+OK   U2-1 preparer-builder : copie : suivi et égal à HEAD
+OK   preparer-builder en service : sha256 du fichier signé (journal ou rejeu-bloc.sh) : 8fc4c421bbb58e091c7a19081c43991577bcff37b506f1423c67bea67440b9ce
+OK   preparer-builder en service : signature acceptée : acceptée
+OK   U2-1 construire-builder : sha256 de la copie = ligne 2 du journal du banc : 84be09cd4365f792a8155c11e588ae19df66ec250e3433f91f6e35a9ececf9eb
+OK   U2-1 construire-builder : copie : suivi et égal à HEAD
+OK   construire-builder en service : sha256 du fichier signé (journal ou rejeu-bloc.sh) : e95b2f1f468895e8ee9676c648da892984521fcfb3b2d6b4a8e53756ee8d08d5
+OK   construire-builder en service : signature acceptée : acceptée
+OK   U2-1 pipeline : copie : suivi et égal à HEAD
+OK   U2-1 pipeline : sha256 de la copie = prédictions : c094adbe9eb19ffa9d1f8b614755b459aa8725886f5cf917b93355d066c0784a
+OK   pipeline en service : sha256 (d12-t2-signer-pipeline.log) : a76de4b4ce1579231f1528a5c80159e51cb59b3dd70f7c7e873b0fdac898b46a
+OK   pipeline en service : signature acceptée : acceptée
+OK   épingle provisoire de prefetch-noble = bundle en service de prefetch-deb : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+OK   épingle provisoire de preparer = bundle en service de preparer-builder : sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   épingle provisoire de construire = bundle en service de construire-builder : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+## prefetch-deb
+U2-6 prefetch-deb : signée à 2026-12-25T12:38:06Z, sha256 5c1988a1e0e64233eaf2cc2e19b3818b3011654f3ac3c3aec9fe5f5120e77d7b
+OK   U2-6 prefetch-deb : signature vérifiée par la clé publique : acceptée
+OK   U2-6 prefetch-deb : la copie altérée diffère : oui
+OK   U2-6 prefetch-deb : copie altérée (set -eu → set -e) : refusée
+OK   U2-6 prefetch-deb : contenu signé = référence (norme des tâches) : égal
+OK   U2-6 prefetch-deb : chemins qui diffèrent (norme des tâches) : 
+OK   U2-6 prefetch-deb : script au bit près : égal
+relevé (non compté) prefetch-deb, comparaison stricte : égal
+## preparer-builder
+U2-6 preparer-builder : signée à 2026-12-25T12:38:06Z, sha256 f907dd412fb7b91dc3cda7ae9a1c7a30453d26eb53797ec23507cd52e7a6c8c9
+OK   U2-6 preparer-builder : signature vérifiée par la clé publique : acceptée
+OK   U2-6 preparer-builder : la copie altérée diffère : oui
+OK   U2-6 preparer-builder : copie altérée (set -eu → set -e) : refusée
+OK   U2-6 preparer-builder : contenu signé = référence (norme des tâches) : égal
+OK   U2-6 preparer-builder : chemins qui diffèrent (norme des tâches) : 
+OK   U2-6 preparer-builder : script au bit près : égal
+relevé (non compté) preparer-builder, comparaison stricte : égal
+## construire-builder
+U2-6 construire-builder : signée à 2026-12-25T12:38:07Z, sha256 6b6398c145ee9b50009d184e819519af76625aee2e49609405510f6d3d545965
+OK   U2-6 construire-builder : signature vérifiée par la clé publique : acceptée
+OK   U2-6 construire-builder : la copie altérée diffère : oui
+OK   U2-6 construire-builder : copie altérée (set -eu → set -e) : refusée
+OK   U2-6 construire-builder : contenu signé = référence (norme des tâches) : égal
+OK   U2-6 construire-builder : chemins qui diffèrent (norme des tâches) : 
+OK   U2-6 construire-builder : script au bit près : égal
+relevé (non compté) construire-builder, comparaison stricte : égal
+Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris, décalage de l'époque 0 : +01:00)
+OK   U2-2 prefetch-deb : bundle du fichier signé en service : sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+OK   U2-2 preparer-builder : bundle du fichier signé en service : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   U2-2 construire-builder : bundle du fichier signé en service : sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+OK   U2-2 builder-sbuild : bundle du fichier signé en service : sha256:433eeb03c3d2c28e153cb34ef87f4bb99cfb25231b58bf4a06ca6baccf2cb845
+OK   U2-8 prefetch-deb : deux poussées dans le Zot jetable, même digest : sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+BUNDLE PRÉDIT prefetch-deb : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+OK   U2-8 preparer-builder : deux poussées dans le Zot jetable, même digest : sha256:a4ec4cdec51d52068f4c4f8484d3f96196c6e44fd7e10e068273044d82ccc9d6
+BUNDLE PRÉDIT preparer-builder : sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:a4ec4cdec51d52068f4c4f8484d3f96196c6e44fd7e10e068273044d82ccc9d6
+OK   U2-8 construire-builder : deux poussées dans le Zot jetable, même digest : sha256:3a3c57c42bfc835589b49a0edada429879190066e0d8b4eb47318ca4cbca1bcd
+BUNDLE PRÉDIT construire-builder : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:3a3c57c42bfc835589b49a0edada429879190066e0d8b4eb47318ca4cbca1bcd
+Zot jetable arrêté et effacé
+ubuntu2404/taches/prefetch-deb.signee.yaml : sha256 5c1988a1e0e64233eaf2cc2e19b3818b3011654f3ac3c3aec9fe5f5120e77d7b
+ubuntu2404/taches/preparer-builder.signee.yaml : sha256 f907dd412fb7b91dc3cda7ae9a1c7a30453d26eb53797ec23507cd52e7a6c8c9
+ubuntu2404/taches/construire-builder.signee.yaml : sha256 6b6398c145ee9b50009d184e819519af76625aee2e49609405510f6d3d545965
+# fin de l'étape signer-taches : 2026-12-25T12:38:08Z
