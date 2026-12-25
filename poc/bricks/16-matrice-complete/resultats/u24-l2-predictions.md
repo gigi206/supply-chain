@@ -4,7 +4,7 @@
 
 - **Lectures faites** : le dépôt, les caches locaux de noble et le code de sbuild 0.85.7 (`16/u24-sb085`). Aucune requête, aucune VM, aucun `kubectl`, aucune lecture du vrai Zot.
 - **Accord** : L2 se joue **entièrement sur l'hôte, sans réseau**. L'accord du 18/11 la couvre (« Ne me demande plus oui ou non […] »). Le [dessin](u24-dessin.md) la disait « nommée » parce que L2 de Debian 12 tirait le chroot du vrai Zot. Ici, rien n'est tiré.
-- **Relecture** : le conseiller a relu l'approche avant l'écriture ; ce texte n'est pas encore relu.
+- **Relecture** : le conseiller a relu l'approche avant l'écriture, puis ce texte (`a95f0619`) et le script (`52d443c2`), avant le lancement. Retouches faites ensuite, **non relues** : écriture du verrou avant LU-13, contrôle de la version de sbuild, ligne d'`AptResolver.pm`, constat sur sbuild 0.89.3.
 
 ## Ce que L2 doit produire
 
@@ -22,7 +22,7 @@ sbuild 0.85.7 (racine noble) ne fait pas comme 0.89.3 :
 | `Build.pm` | 828 à 831 | en mode `unshare`, sbuild y ajoute **`dumb-init`**, sans condition |
 | `Build.pm` | 847 à 868 | `Build-Depends`, puis ces trois noms, dans **un seul** `install_deps('main', 'MAIN')` |
 | `ResolverBase.pm` | 1157 à 1174 | en build natif, le qualificatif `:native` est retiré |
-| `AptResolver.pm`, `ResolverBase.pm` | 71 ; 851 à 868 | `apt-get --purge … -o APT::Install-Recommends=false -q -yf install <factice>` |
+| `AptResolver.pm`, `ResolverBase.pm` | 79 ; 851 à 864 | `apt-get --purge … -o APT::Install-Recommends=false -q -yf install <factice>` |
 | `Build.pm`, `ChrootUnshare.pm` | 2600 ; 287, 288, 330 | la compilation tourne **sous `/usr/bin/dumb-init`**, PID 1 de son espace |
 
 - Il n'y a donc **pas d'étape fakeroot** séparée : `fakeroot` n'apparaît que dans `Conf.pm`.
@@ -35,6 +35,8 @@ sbuild 0.85.7 (racine noble) ne fait pas comme 0.89.3 :
 - Il n'est cité nulle part dans le dépôt avant ce texte, et le doc 04 ne le connaît pas.
 - Il est le **processus parent de toute la compilation** du deb : c'est le chemin critique.
 - Sa santé n'est **pas lue** (date de la dernière release amont, entre autres).
+- Le changelog de sbuild 0.85.7 l'introduit (« Unshare: use dumb-init for build »). sbuild 0.89.3, celui des chaînes trixie et bookworm, ne le cite plus (0 fichier de `Sbuild/` ni `usr/bin/sbuild`, copie du chroot lintian de la 06).
+- **Prix d'un verdict « Risqué »** : changer de sbuild rouvrirait la racine noble, donc T et B.
 
 **Conséquence** : le verrou de L2 reste **« candidat »** tant que `dumb-init` n'a pas de verdict au doc 04. P ne commence pas avant. Il faut un relevé (réseau, hôtes nommés), puis une question de verdict.
 
@@ -82,7 +84,7 @@ L'outil est le même, sans retouche ([`d12-l2-outils.py`](../d12-l2-outils.py)).
 | LU-10 | Un seul paquet du verrou vient de `universe` : `dumb-init` | moyenne |
 | LU-11 | Taille du verrou entre 145 et 170 lignes (extrapolation) | basse |
 | LU-12 | Boucle fermée (apt ne voit que le verrou) : mêmes lignes `Inst`, même clôture, verrou = clôture ∪ F | haute |
-| LU-13 | Mesure de contrôle, non bloquante : jouée en étapes séparées (`build-essential` ; `debhelper-compat (= 13)` ; `fakeroot, dumb-init`), la résolution donne les mêmes paquets | moyenne |
+| LU-13 | Mesure de contrôle, non bloquante : jouée après l'écriture du verrou, en étapes séparées (`build-essential` ; `debhelper-compat (= 13)` ; `fakeroot, dumb-init`), la résolution donne les mêmes paquets | moyenne |
 
 ### Issues écrites d'avance
 

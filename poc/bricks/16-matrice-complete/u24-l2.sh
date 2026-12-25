@@ -145,6 +145,19 @@ unique() { # racine préfixe sources… : l'étape unique de sbuild 0.85.7, puis
   echo "$p : clôture $(wc -l < "$W/ibd-$p.txt") paquets"
 }
 nv() { awk '{print $1, $2}' "$@" | sort -u; }
+separees() { # racine : build-essential, puis Build-Depends, puis fakeroot et dumb-init ; paquets installés dans $W/sep.nv
+  local r=$1 n=0 st=/var/lib/dpkg/status ch
+  cp "$W/statut-0" "$W/sep-statut-0"
+  for ch in "build-essential" "$BD" "fakeroot, dumb-init"; do
+    simuler "$r" "sep-$n" "$st" "satisfy \"$ch\"" "$SRC_N" "$SRC_S" || { tail -n 20 "$W/sep-$n.out"; return 1; }
+    $OUT inst "$W/sep-$n.out" > "$W/sep-$n.inst" || return 1
+    echo "séparée $n ($ch) : lignes Inst $(wc -l < "$W/sep-$n.inst") ; Remv ou mise à niveau $(lignes_upgr "$W/sep-$n.out")"
+    $OUT statut "$W/sep-statut-$n" "$W/sep-$n.inst" "${IDX[@]}" > "$W/sep-statut-$((n + 1))" || return 1
+    n=$((n + 1)); st=/tmp/sep-statut-$n
+    ns tee "$r$st" > /dev/null < "$W/sep-statut-$n" || return 1
+  done
+  nv "$W/sep-0.inst" "$W/sep-1.inst" "$W/sep-2.inst" > "$W/sep.nv"
+}
 nettoyer() {
   if [ -e "$HOME/.cache/supply-chain-poc/16/u24-l2" ]; then
     unshare --map-auto --map-root-user find "$HOME/.cache/supply-chain-poc/16/u24-l2" -delete || echo "  find : code $?"
@@ -174,6 +187,8 @@ principal() {
   attendu "liste du chroot : lignes" "$(wc -l < "$LISTE")" 132
   attendu "LU-8 le motif des exclus reconnaît, dans la liste du chroot" "$(awk '{print $1}' "$LISTE" | grep -E "$EXCLUS" | sort | paste -sd' ')" \
     "apt gpgv libapt-pkg6.0t64 ubuntu-keyring"
+  attendu "sbuild de la racine noble (l'étape unique n'est lue que pour 0.85.7)" \
+    "$(awk '$1 == "sbuild" || $1 == "libsbuild-perl" {print $1 "=" $2}' "$R/ubuntu2404/racine-noble.txt" | paste -sd' ')" "libsbuild-perl=0.85.7 sbuild=0.85.7"
   BD=$(sed -n 's/^Build-Depends: //p' "$CTRL")
   attendu "Build-Depends de noble" "$BD" "debhelper-compat (= 13)"
   [ "$KO" = 0 ] || { arret "entrées différentes : rien n'est extrait"; return; }
@@ -235,22 +250,19 @@ principal() {
   attendu "LU-12 clôture égale à l'ouverte (différence)" "$(comm -3 "$W/ibd-fermee.txt" "$W/ibd-ouverte.txt" | wc -l)" 0
   attendu "LU-12 verrou = clôture ∪ installés (différence)" "$(comm -3 "$W/verrou.nv" <(sort -u "$W/ibd-fermee.txt" <(nv "$W/fermee.inst")) | wc -l)" 0
 
-  echo "## 6. LU-13 étapes séparées (contrôle, non bloquant)"
-  etape "$s" sep-core /var/lib/dpkg/status "build-essential" "$SRC_N" "$SRC_S" || return
-  statut_apres "$s" "$W/statut-0" sep-core sep-statut-1 || return
-  etape "$s" sep-principale /tmp/sep-statut-1 "$BD" "$SRC_N" "$SRC_S" || return
-  statut_apres "$s" "$W/sep-statut-1" sep-principale sep-statut-2 || return
-  etape "$s" sep-base /tmp/sep-statut-2 "fakeroot, dumb-init" "$SRC_N" "$SRC_S" || return
-  nv "$W/sep-core.inst" "$W/sep-principale.inst" "$W/sep-base.inst" > "$W/sep.nv"
-  comm -3 "$W/sep.nv" "$W/ouverte.nv" | sed 's/^/  diff | /'
-  mesure "LU-13 mêmes paquets qu'en une étape (paquets, différence)" "$(wc -l < "$W/sep.nv") $(comm -3 "$W/sep.nv" "$W/ouverte.nv" | wc -l)" "$(wc -l < "$W/ouverte.nv") 0"
-
-  echo "## 7. écriture"
+  echo "## 6. écriture"
   if [ "$KO" = 0 ]; then
     cp "$W/verrou.txt" "$V"
     echo "écrit : $V, $(wc -l < "$V") lignes, sha256 $(h256 "$V") ; candidat tant que dumb-init n'a pas de verdict au doc 04"
   else
-    arret "verrou non écrit"
+    arret "verrou non écrit"; return
+  fi
+  echo "## 7. LU-13 étapes séparées (contrôle joué après l'écriture : une panne est un écart, pas un arrêt)"
+  if separees "$s"; then
+    comm -3 "$W/sep.nv" "$W/ouverte.nv" | sed 's/^/  diff | /'
+    mesure "LU-13 mêmes paquets qu'en une étape (paquets, différence)" "$(wc -l < "$W/sep.nv") $(comm -3 "$W/sep.nv" "$W/ouverte.nv" | wc -l)" "$(wc -l < "$W/ouverte.nv") 0"
+  else
+    mesure "LU-13 étapes séparées" "panne" "jouées"
   fi
 }
 
