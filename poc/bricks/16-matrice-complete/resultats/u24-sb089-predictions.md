@@ -68,6 +68,6 @@ Fin à 20:23:19Z, sur `930febbc` ([journal](u24-sb089.log)) : 21 OK, 1 KO, 1 éc
 | SB-9 | **tenue** | un `.deb`, un `.buildinfo`, `Build-Origin: Ubuntu`, dpkg 1.22.6ubuntu6.6 |
 | SB-10 | **écart** | l'échec a lieu, et pour la cause prévue (« `fakeroot` […] not installable »), mais l'étape s'appelle `explain-bd-uninstallable`, non `install-deps` |
 
-Le code de sortie du script est 1, à cause du KO de motif. Je ne rejoue pas pour l'effacer. La seconde ligne vient du titre « Install fakeroot build dependencies (apt-based resolver) » (lu : `AptResolver.pm`, lignes 75 et 76 ; le journal complet est effacé).
+Le code de sortie du script est 1, à cause du KO de motif. Je ne rejoue pas pour l'effacer. La seconde ligne vient du titre « Install fakeroot build dependencies (apt-based resolver) » (**déduit du code** : `AptResolver.pm`, lignes 75 et 76, titre « Install $name build dependencies… » ; ni la ligne ni la valeur de `$name` n'ont été lues, le journal complet étant effacé).
 
 **Lecture** : le risque n° 1 est levé **pour ce petit paquet et ce substitut**. Restent non mesurés : le vrai `fakeroot` de noble, le vrai paquetage avec `debhelper`, Go et Node, et la racine réelle dans un pod Kata.

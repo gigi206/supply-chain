@@ -17,17 +17,17 @@ Juger en pod, **avant toute signature**, la [tâche fusionnée](../ubuntu2404/ra
 
 - Pods nus : ni TaskRun, ni signature, ni écriture dans Zot. Un PVC de 3 Gi. Tout est retiré à la fin, même en échec.
 - Chaque prefetch a son sous-dossier, car la tâche refuse un `miroir` déjà rempli. Celui de noble garde l'étiquette `prefetch-noble`, que choisit la politique réseau.
-- Les trois VM sont démarrées avant et arrêtées après (celles que le script a démarrées). OpenBao reste scellé : rien n'est signé.
+- Les trois VM sont démarrées avant et arrêtées après (celles que le script a démarrées). OpenBao reste scellé : rien n'est signé. Précédent : le passage 3 du banc noble a été joué le 25/12, environ dix minutes après une lecture qui le donnait scellé ([`u24-t-predictions.md`](u24-t-predictions.md)).
 
 ## Arrêts avant tout pod
 
 | Contrôle | Seuil | Dernière valeur |
 |---|---|---|
 | Mémoire disponible de l'hôte, VM éteintes | 37 172 Mo | 37 844 Mo à 20:24:09Z : **juste au-dessus**, une compilation d'une autre session tourne |
-| Place libre de `/home` | 10 000 Mo | 32 599 Mo |
+| Place libre de `/home` | 15 360 Mo (seuil de `u24-b.sh`) | 32 599 Mo |
 | Place libre de `sc-build` | **5,9 Gio** | 6,2 Gio, annoncés par l'autre session à 19:59Z, non relus |
 
-Le seuil de `sc-build` : la purge des images commence vers 4,4 Gio libres, et le banc en prend environ 1,4 (calcul : 238 Mo de paquets, 102 Mo d'archives, 1 072 Mo d'image, plus les index). Un seuil non tenu arrête le banc sans rien créer.
+Le seuil de `sc-build` : la purge des images commence vers 4,4 Gio libres, et le banc en prend environ 1,4 (calcul : 238 Mo de paquets, 102 Mo d'archives, 1 072 Mo d'image, plus les index). **Ce compte omet les images des étapes**, si le nœud doit les tirer de nouveau : elles ne sont peut-être plus en cache. La marge n'est que de 0,3 Gio, sur un chiffre non relu : **cet arrêt est probable**. Un seuil non tenu arrête le banc sans rien créer.
 
 ## Prédictions
 
@@ -41,7 +41,8 @@ Le seuil de `sc-build` : la purge des images commence vers 4,4 Gio libres, et le
 | RT-6 | **Couche racine `999a0ae4…`, 287 874 560 octets**, celle de Debian 12 | haute |
 | RT-7 | `./dev` du chroot vide, avec `mknod` | moyenne |
 | RT-8 | **Chroot sans Go ni Node : `835c2f4a…`, 386 048 000 octets** | moyenne |
-| RT-9 | **Couche du chroot `5fb368fa…`, 784 148 480 octets**, celle que B a publiée | moyenne, suit RT-8 |
+| RT-8b | Chroot avec Go `978a326a…`, puis avec Go et Node `3ec94193…` (784 138 240 octets) | suit RT-8 |
+| RT-9 | **Couche du chroot `5fb368fa…`, 784 148 480 octets**, celle que B a publiée | suit RT-8 ; l'image de l'étape n'est plus celle d'Ubuntu, donc son `tar` non plus |
 | RT-10 | **Manifeste `c04cb4ae…`** | moyenne, suit RT-6 et RT-9 |
 | RT-11 | Pic du tmpfs entre 1 700 et 2 100 Mo, relevé jusqu'au bout | basse |
 | RT-12 | Les quatre pods se lisent dans Grafana ; aucun TaskRun ; tout retiré | haute |
@@ -56,6 +57,7 @@ Le manifeste de RT-10 est calculé par [`u24-r13-manifeste.py`](../u24-r13-manif
 | RT-10 tenue | tâche jugée ; la suite est la signature et la publication, sous leur question |
 | RT-6 en échec | la fusion a changé la racine : à expliquer avant toute suite |
 | RT-7 ou RT-8 en échec | 1.5.7 se comporte autrement avec `mknod` : la différence se lit entrée par entrée ; rien n'est signé |
+| RT-8 tenue, RT-8b ou RT-9 en échec | le `tar` de Debian 13 assemble autrement que celui d'Ubuntu : la première étape en écart le dit ; le chroot reste bon, le digest attendu change, à décider |
 | Un seuil non tenu | rien n'est créé ; on attend ou on libère de la place, sous une nouvelle question |
 
 ## Portée de l'accord demandé
@@ -66,4 +68,27 @@ Le manifeste de RT-10 est calculé par [`u24-r13-manifeste.py`](../u24-r13-manif
 
 ## Relectures
 
-À relire par le conseiller avant la question.
+Relu par le conseiller le 25/12, **après** le commit `bbd2f781`. Suites : étape `sec` ajoutée, témoins intermédiaires (RT-8b), seuil de `/home` aligné, réserve sur `sc-build`. Ces retouches ne sont pas relues.
+
+## Étape `sec`, sur l'hôte et hors réseau (prédictions, 2026-12-25T20:29:54Z)
+
+[`u24-r13-sec.sh`](../u24-r13-sec.sh) joue le script de la tâche **en entier**, dans une copie du substitut trixie (mmdebstrap 1.5.7, `tar` 1.35). Il est lancé au titre de l'accord du 18/11. Il pose le marqueur que le banc exigera.
+
+**Deux doublures**, faute des 199 paquets trixie en cache : la racine n'est pas bâtie (ses arguments sont relevés) et l'amorce n'est pas installée.
+
+Déjà mesuré par [BE1b](u24-be1b.log) : mmdebstrap 1.5.7, avec `--keyring` et **sans** `mknod`, donne `835c2f4a…`. Si RT-8 échoue en pod, `mknod` ou Kata seront donc les premiers suspects.
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| RS-0 | Aucun `bookworm` ; image de Debian 12 ; paramètres déclarés, lus et passés identiques ; syntaxe | haute |
+| RS-1 | Script : code 0 ; `lo` seule ; cinq témoins réseau en échec | moyenne-haute |
+| RS-2 | Arguments de la racine **identiques** à ceux de Debian 12, SDE et TMPDIR compris | haute |
+| RS-3 | 132 paquets revérifiés ; trousseau de deux fichiers | haute |
+| RS-4 | `./dev` vide, une ligne `--skip` | haute |
+| RS-5 | `835c2f4a…`, `978a326a…`, `3ec94193…` | haute, haute, moyenne |
+| RS-6 | Couche du chroot `5fb368fa…`, 784 148 480 octets | moyenne |
+| RS-7 | Manifeste égal à celui de la formule, avec la couche racine doublée ; quatre blobs | haute |
+| RS-8 | Échantillonneur vivant jusqu'au bout | moyenne-haute |
+| RS-9 | `06/lintian/chroot` inchangé ; dossier de travail effacé | haute |
+
+**Ce que `sec` ne juge pas** : `mknod`, Kata, la racine réelle, l'amorce, les montages de Tekton.
