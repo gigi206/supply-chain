@@ -1,0 +1,177 @@
+# u24-r13-t.sh, passage 1, accord « Lancer le banc (Reco.) », 2026-12-25T20:47:37Z, HEAD 6f86264a, script d7190d61b88aec2e
+## 1. contrôles locaux
+OK   tâche jugée par sec (sha256 du marqueur) : 64a4cbe5678f10e9bf814d4a8791e38c52a366ea452063ceefa683b39733f896
+OK   tâche suivie et égale à HEAD : oui
+OK   listes : paquets et octets (racine, chroot) : 199 133065812 132 104517806
+OK   liste du prefetch trixie = liste de construire : b47135c9ce29141c8fd317a4dc8dc3159ce738f6a881c5e34b0f3bdb70cbcbd3
+attendus : racine 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 287874560 ; couche du chroot 5fb368fac31338475efdd365bea52650adbd6cfe20fd6ce8e5b1fb3ac86a3095 784148480 ; manifeste c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a
+OK   prefetch-racine : variables de Tekton restantes : 0
+OK   prefetch-noble : variables de Tekton restantes : 0
+OK   preparer : variables de Tekton restantes : 0
+OK   construire : variables de Tekton restantes : 0
+OK   syntaxes : ok
+OK   variables vides ou null : 0
+OK   prefetch-racine : variables passées = variables de la tâche : HOME INRELEASE INSTANTANE LISTE
+OK   prefetch-noble : variables passées = variables de la tâche : CA_SHA256 HOME INRELEASE INRELEASE_SECURITE INSTANTANE INSTANTANE_SECURITE LISTE
+OK   preparer : variables passées = variables de la tâche : GO_ARCHIVE GO_SHA256 NODE_ARCHIVE NODE_SHA256
+OK   construire : variables passées = variables de la tâche : AMORCE_PAQUETS GO_SHA256 INCLURE INRELEASE INRELEASE_CHROOT INRELEASE_SECURITE INSTANTANE INSTANTANE_CHROOT LISTE LISTE_CHROOT NODE_BIN_SHA256 NODE_SHA256 SDE SDE_CHROOT
+## 2. seuils et VM
+OK   VM sc-stockage définie : 1
+OK   VM sc-confiance définie : 1
+OK   VM sc-build définie : 1
+2026-12-25T20:47:38Z : mémoire 38048 Mo (seuil 37172 = VM à démarrer 28672 + croissance des VM en marche 0 + 5500 + 3000) ; /home 26796 Mo (seuil 15360)
+OK   seuils de l'hôte
+sc-stockage : démarrée à 2026-12-25T20:47:38Z
+sc-confiance : démarrée à 2026-12-25T20:47:38Z
+sc-build : démarrée à 2026-12-25T20:47:38Z
+  4 s : API
+  19 s : API
+  34 s : API
+  49 s : bail-sc-stockage bail-sc-build webhook-kyverno 
+  65 s : bail-sc-stockage bail-sc-build webhook-kyverno 
+  81 s : bail-sc-stockage bail-sc-build webhook-kyverno 
+  98 s : bail-sc-stockage bail-sc-build 
+  115 s : tout répond
+OK   API, trois nœuds, Kyverno, Zot et Loki répondent : 131 s
+## 3. disque de sc-build, politiques, admission
+  images annoncées par le nœud : 33 (borne 50) ; la plus petite : 320805 octets
+  image plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e : présente sur sc-build
+  image amont/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486 : présente sur sc-build
+  image plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : présente sur sc-build
+sc-build : 6335 Mio libres sur 30032 ; besoin 1500 Mio ; resterait 16 % ; purge d'images sous 15 %
+OK   place de sc-build
+{"politique":"prefetch-deb-sortie","selecteur":{"matchLabels":{"tekton.dev/task":"prefetch-deb"}},"sorties":[{"vers":[{"matchLabels":{"k8s-app":"kube-dns","k8s:io.kubernetes.pod.namespace":"kube-system"}}],"ports":["53/UDP","53/TCP"]},{"vers":[{"cidr":"0.0.0.0/0","except":["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","169.254.0.0/16","127.0.0.0/8"]}],"ports":["80/TCP"]}]}
+{"politique":"prefetch-deb-noble-sortie","selecteur":{"matchLabels":{"tekton.dev/pipelineTask":"prefetch-noble","tekton.dev/task":"prefetch-deb"}},"sorties":[{"vers":[{"cidr":"0.0.0.0/0","except":["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","169.254.0.0/16","127.0.0.0/8"]}],"ports":["443/TCP"]}]}
+OK   ConfigMap ca-snapshot-ubuntu : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+OK   pod essai-u24-r13-prefetch-racine absent : 
+OK   pod essai-u24-r13-prefetch-noble absent : 
+OK   pod essai-u24-r13-preparer absent : 
+OK   pod essai-u24-r13-construire absent : 
+OK   PVC essai-u24-r13 absent : 
+OK   RT-1 admission (dry-run serveur) : pvc
+OK   RT-1 admission (dry-run serveur) : essai-u24-r13-prefetch-racine
+OK   RT-1 admission (dry-run serveur) : essai-u24-r13-prefetch-noble
+OK   RT-1 admission (dry-run serveur) : essai-u24-r13-preparer
+OK   RT-1 admission (dry-run serveur) : essai-u24-r13-construire
+## 4. prefetchs et archives
+PVC essai-u24-r13 créé à 20:49:51 (3Gi)
+## pod essai-u24-r13-prefetch-racine créé à 20:49:51
+pod essai-u24-r13-prefetch-racine : Succeeded à 20:53:51
+### essai-u24-r13-prefetch-racine/dns (code 0)
+     DNS de snapshot.debian.org résolu à l essai 1
+### essai-u24-r13-prefetch-racine/prefetch (code 0)
+     uid=65532 gid=65532 groups=65532 ; apt 3.0.3 (amd64) ; instantané http://snapshot.debian.org/archive/debian/20261105T000000Z
+     index main/binary-amd64/Packages.xz : sha256 7778d3e3f303b7ddb8ce0fe7c8d57473a076c6bf2e8f241f75421d2396352498, 9678380 octets (InRelease)
+     index main/i18n/Translation-en.xz : sha256 800dd225bc6fabe4dfc0b039c7b33a8f0cd52309d34dc69a24959daa31af6251, 6485704 octets (InRelease)
+     miroir : 199 paquets, 133065812 octets, en 193 s
+### essai-u24-r13-prefetch-racine/resultat (code 0)
+     résultat INSTANTANE_ARTIFACT_INPUTS : {"uri":"http://snapshot.debian.org/archive/debian/20261105T000000Z/dists/trixie/InRelease","digest":"sha256:0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675"}
+     arbre : 204 fichiers ; .deb sous pool/main : 199, hors de pool/main : 0
+OK   essai-u24-r13-prefetch-racine : phase : Succeeded
+OK   DNS résolu au premier essai (trixie) : 1
+OK   RT-2 trixie : paquets et octets : 199 133065812
+## pod essai-u24-r13-prefetch-noble créé à 20:53:52
+pod essai-u24-r13-prefetch-noble : Succeeded à 20:54:42
+### essai-u24-r13-prefetch-noble/dns (code 0)
+     DNS de snapshot.ubuntu.com résolu à l essai 1
+### essai-u24-r13-prefetch-noble/prefetch (code 0)
+     uid=65532 gid=65532 groups=65532 ; apt 2.8.4 (amd64) ; instantané https://snapshot.ubuntu.com/ubuntu/20261210T000000Z ; lot de certificats sha256 b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+     index noble/main/binary-amd64/Packages.xz : sha256 2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451, 1401160 octets (InRelease)
+     index noble/universe/binary-amd64/Packages.xz : sha256 ba9057fa1b91438cc8a1d26808d00c85389fe101d0c1496254df97236405599a, 15037908 octets (InRelease)
+     index noble-security/main/binary-amd64/Packages.xz : sha256 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df, 1309464 octets (InRelease)
+     index noble-security/universe/binary-amd64/Packages.xz : sha256 dbce468985047305c2ea921eff0ded7a1caa2e8d5b50375ab8e26c70e0fb827a, 1288884 octets (InRelease)
+     miroir : 132 paquets, 104517806 octets, en 44 s
+### essai-u24-r13-prefetch-noble/resultat (code 0)
+     résultat INSTANTANE_ARTIFACT_INPUTS : {"uri":"https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble/InRelease","digest":"sha256:cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0"}
+     résultat INSTANTANE_SECURITE_ARTIFACT_INPUTS : {"uri":"https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-security/InRelease","digest":"sha256:b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19"}
+     arbre : 142 fichiers ; .deb sous pool/main : 132, hors de pool/main : 0
+OK   essai-u24-r13-prefetch-noble : phase : Succeeded
+OK   DNS résolu au premier essai (noble) : 1
+OK   RT-2 noble : paquets et octets : 132 104517806
+OK   RT-2 noble : index lus : 4
+OK   RT-2 noble : arbre (fichiers) : 142
+## pod essai-u24-r13-preparer créé à 20:54:42
+pod essai-u24-r13-preparer : Succeeded à 20:54:53
+### essai-u24-r13-preparer/tirer (code 0)
+     archive Go tirée par digest : go1.26.11.linux-amd64.tar.gz, 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec (fixé par la pipeline) ; manifeste sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+     archive Node tirée par digest : node-v26.15.0-linux-x64.tar.xz, 34798980 octets, sha256 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6 (fixé par la pipeline) ; manifeste sha256:dcfc491f4db505a37f5a5e3df27f71f1e185782c38306e21d3cc8f39829002e4
+### essai-u24-r13-preparer/resultat (code 0)
+     résultat GO_ARCHIVE_ARTIFACT_INPUTS : {"uri":"oci://sc-stockage.poc.test:5000/entrees/builders/go","digest":"sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399"}
+     résultat NODE_ARCHIVE_ARTIFACT_INPUTS : {"uri":"oci://sc-stockage.poc.test:5000/entrees/builders/node","digest":"sha256:dcfc491f4db505a37f5a5e3df27f71f1e185782c38306e21d3cc8f39829002e4"}
+     go/go1.26.11.linux-amd64.tar.gz : 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+     node/node-v26.15.0-linux-x64.tar.xz : 34798980 octets, sha256 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
+OK   essai-u24-r13-preparer : phase : Succeeded
+OK   RT-3 archive Go : 1
+OK   RT-3 archive Node : 1
+## 5. construction (Kata)
+## pod essai-u24-r13-construire créé à 20:54:53
+pod prêt à 20:55:03 sur sc-build, runtimeClassName kata
+OK   script copié (sha256) : 54136bf1c05fbbfdbb1bc83eae48857283036123bde65ef33ab4c21abe88a3d2
+### script de la tâche : code 0 en 179 s, fini à 20:58:03
+     invité : 3 vCPU, 6119664 kB ; /w : tmpfs ; entrees : virtiofs ro,relatime, écriture refusée
+     témoin DNS snapshot.debian.org : échec, code 124 (attendu)
+     témoin DNS snapshot.ubuntu.com : échec, code 124 (attendu)
+     témoin TCP 192.168.161.13/5000 : échec, code 124 (attendu)
+     témoin TCP 192.168.161.13/3000 : échec, code 124 (attendu)
+     témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+     miroir revérifié : InRelease 0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675, 2 index, 199 paquets
+     miroir du chroot revérifié : InRelease cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0 et b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19, 4 index, 132 paquets
+     archive Go revérifiée : go1.26.11.linux-amd64.tar.gz, 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+     archive Node revérifiée : node-v26.15.0-linux-x64.tar.xz, 34798980 octets, sha256 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
+     apt-get install hors ligne de 20 paquets : rc 0 en 0 s ; 0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded. ; mmdebstrap 1.5.7
+     mmdebstrap racine : rc 0 en 36 s, 287874560 octets, sha256 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242
+     bind-mounting /workspace/entrees/ into the chroot
+     unmounting the following mountpoints:
+     I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'workspace/entrees' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /w/mmdebstrap.yI849pmmBx
+     tmpfs /w : 275 Mo (après racine)
+     trousseau du chroot : ubuntu-keyring-2012-cdimage.gpg 192b3782ba2e00e0;ubuntu-keyring-2018-archive.gpg 5ebbeeb474034b1f
+     mmdebstrap chroot : rc 0 en 27 s, 386048000 octets, sha256 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+     bind-mounting /workspace/chroot/ into the chroot
+     unmounting the following mountpoints:
+     I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'workspace/chroot' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /w/mmdebstrap.2VVFSroLwv
+     tmpfs /w : 643 Mo (après chroot)
+     lignes « skipping output/dev as requested » : 1
+     ./dev du chroot : dossier présent, 0 entrée dessous
+     chroot sans Go amont : sha256 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67, 386048000 octets
+     chroot avec Go amont : sha256 978a326a0321efaeb3ec5a434cdd47c40cf5262428a1ec53192cee343e07e74b, 631173120 octets ; go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35
+     tmpfs /w : 1140 Mo (Go amont ajouté au chroot)
+     chroot avec Go et Node amont : sha256 3ec9419382ad17db2ab7f71d663a9b525690cda8004204e83e8e5a134da16eb7, 784138240 octets ; bin/node sha256 8d6c23efd53826dd23137d83c44b504c0909357067947bfc3245513ad42027c6, non exécuté
+     tmpfs /w : 1315 Mo (Node amont ajouté au chroot)
+     tmpfs /w : 1771 Mo (couche du chroot écrite)
+     couche racine sha256:999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 (287874560 octets) ; couche du chroot sha256:5fb368fac31338475efdd365bea52650adbd6cfe20fd6ce8e5b1fb3ac86a3095 (784148480 octets), chroot intérieur sha256 3ec9419382ad17db2ab7f71d663a9b525690cda8004204e83e8e5a134da16eb7 ; configuration sha256:7d987d4870f7f3bdf6cb561c0381da82751a71595e9a80a2b0e81b989d708b4d ; manifeste sha256:c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a
+     image.tar : 1072035840 octets en 20 s
+     pic du tmpfs /w : 1771 Mo sur 167 relevés ; memory.peak du cgroup : 2614456320
+## 6. mesures
+OK   RT-4 témoins réseau en échec (2 DNS, 3 TCP) : 5
+OK   RT-5 miroir trixie revérifié : 1
+OK   RT-5 miroir du chroot revérifié : 1
+OK   RT-5 archives revérifiées : 2
+OK   RT-5 trousseau : fichiers : 2
+OK   amorce : 1
+OK   RT-6 couche racine = Debian 12 : 999a0ae4593639e7a46e9290911151704588b9086a625d1659f0d35c397bd242 287874560
+OK   RT-7 ./dev vide, une ligne de --skip : 1 1
+OK   RT-8 chroot sans Go amont : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67 386048000
+OK   RT-8b chroot avec Go amont : 978a326a0321efaeb3ec5a434cdd47c40cf5262428a1ec53192cee343e07e74b 631173120
+OK   RT-8b chroot avec Go et Node amont : 3ec9419382ad17db2ab7f71d663a9b525690cda8004204e83e8e5a134da16eb7 784138240
+OK   RT-9 couche du chroot = B : 5fb368fac31338475efdd365bea52650adbd6cfe20fd6ce8e5b1fb3ac86a3095 784148480
+OK   RT-10 manifeste : sha256:c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a
+  pic : échantillonneur 1771 Mo sur 167 relevés, plus haut relevé d'étape 1771 Mo
+OK   RT-11 pic (1771 Mo) entre 1700 et 2100 : oui
+OK   RT-11 relevés au moins la moitié des secondes (179) : oui
+## 7. Grafana, TaskRuns, durée
+OK   RT-12 essai-u24-r13-prefetch-racine dans Loki (7 lignes) : oui
+OK   RT-12 essai-u24-r13-prefetch-noble dans Loki (10 lignes) : oui
+OK   RT-12 essai-u24-r13-preparer dans Loki (6 lignes) : oui
+OK   RT-12 essai-u24-r13-construire dans Loki (31 lignes) : oui
+OK   RT-12 TaskRuns et PipelineRuns apparus : 0
+OK   RT-13 durée hors VM sous 20 min (493 s) : oui
+mémoire disponible de l'hôte, minimum pendant le banc : 16606 Mo
+retrait à 20:58:07 : objets restants : aucun
+sc-stockage : arrêt demandé à 2026-12-25T20:58:07Z
+sc-confiance : arrêt demandé à 2026-12-25T20:58:07Z
+sc-build : arrêt demandé à 2026-12-25T20:58:07Z
+sc-stockage : éteinte
+sc-confiance : éteinte
+sc-build : éteinte
+écarts de mesure : 0 ; code 0
+# fin, 2026-12-25T20:59:41Z

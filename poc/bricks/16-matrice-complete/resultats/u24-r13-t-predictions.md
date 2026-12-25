@@ -1,6 +1,6 @@
 # Brique 16, Ubuntu 24.04, racine Debian 13 : banc de la tâche fusionnée (prédictions)
 
-**État : étape `sec` tenue en local le 25/12 ; le banc en pod n'est pas lancé.**
+**État : banc en pod tenu le 25/12, RT-1 à RT-13, 0 écart. Tâche non signée.**
 
 Écrit le 25/12/2026 (2026-12-25T20:24:44Z), à sec, après [L2c](u24-l2c-predictions.md) et l'[essai local de sbuild 0.89.3](u24-sb089-predictions.md). Modèles : `u24-t-banc.sh` (noble) et `d12-t.sh` (Debian 12).
 
@@ -140,3 +140,28 @@ Relu par le conseiller **après** le commit `2a42607f` ; les retouches ci-dessou
 - **Images** : `nodeStatusMaxImages` est lu. Si la liste du nœud est pleine et qu'une image pourrait y manquer pour cette raison, un arrêt sur la place est dit « non concluant ».
 
 **Ce qui a été éprouvé, avec quelles doublures.** Le premier essai de fermeture doublait aussi le démarrage des VM et la lecture du disque, ce que je n'avais pas dit. Un second essai les joue, avec de faux `virsh`, `kubectl`, `crane`, `curl` et `sleep`, et une mémoire simulée : images présentes, absentes, liste pleine, manifeste illisible, seuil manqué puis tenu avec une VM allumée entre-temps. Six cas sur six conformes. **Rien de cela n'a touché le cluster.**
+
+## Résultat du banc (25/12/2026) : tenu, 0 écart
+
+Passage unique, de 20:47:38Z (seuils) à 20:59:41Z, sur `6f86264a` ([journal](u24-r13-t-passage1.log)). La relance n'a pas servi.
+
+| N° | Mesure |
+|---|---|
+| RT-1 | cinq objets admis à blanc |
+| RT-2 | trixie : 199 paquets, 133 065 812 octets, 193 s ; noble : 132 paquets, 104 517 806 octets, 44 s ; DNS au premier essai |
+| RT-3 | archives Go et Node conformes |
+| RT-4, RT-5 | cinq témoins réseau en échec ; miroirs, archives et trousseau revérifiés |
+| RT-6 | couche racine **`999a0ae4…`**, celle de Debian 12 |
+| RT-7 | `./dev` vide, **avec `mknod`, sous Kata** |
+| RT-8, RT-8b | `835c2f4a…`, `978a326a…`, `3ec94193…` |
+| RT-9 | couche du chroot **`5fb368fa…`**, celle que B a publiée |
+| RT-10 | manifeste **`c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a`**, prédit avant le banc |
+| RT-11 | pic de 1 771 Mo, 167 relevés en 179 s : l'échantillonneur corrigé tient jusqu'au bout |
+| RT-12 | quatre pods dans Loki ; aucun TaskRun |
+| RT-13 | 493 s hors démarrage des VM |
+
+- **Risque n° 2 levé** : mmdebstrap 1.5.7 avec `mknod` donne le même chroot au bit près.
+- **Disque de `sc-build`** : 6 335 Mio libres avant le banc, images déjà présentes ; non relu après.
+- Mémoire de l'hôte : 16 606 Mo au minimum. Pods et volume retirés à 20:58:07Z, les trois VM éteintes sans rien forcer.
+
+**Non établi** : la tâche dans un vrai TaskRun (montages et entrée standard de Tekton), la provenance, et toute construction de deb avec cette image.
