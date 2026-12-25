@@ -311,3 +311,4 @@
 16 Ubuntu 24.04 : essai de sbuild 0.89.3	2026-12-25T20:23:19Z	passage 2 (passage 1 : mauvais journal lu) ; build réussi sur 835c2f4a, dumb-init absent ; 1 KO de motif, 1 écart d étape ; fakeroot doublé
 16 Ubuntu 24.04 : étape sec de la tâche fusionnée	2026-12-25T20:31:18Z	passage 2, 25 OK, 0 KO (passage 1 : un critère de pic mal choisi) ; 835c2f4a, 978a326a, 3ec94193, 5fb368fa retrouvés ; racine et amorce doublées
 16 Ubuntu 24.04 : banc en pod de la tâche fusionnée	2026-12-25T20:59:41Z	passage unique, 0 écart ; manifeste c04cb4ae égal à la prédiction ; 493 s hors VM ; pods, PVC retirés, VM éteintes
+16 Ubuntu 24.04 : pipeline fusionnée et envoi de signature préparés à sec	2026-12-25T21:01:56Z	53 contrôles contre le banc, 0 écart ; liste noble de 205 paquets corrigée en 132 ; rien de signé

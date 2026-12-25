@@ -1,0 +1,58 @@
+# u24-r13-pipeline.py, 2026-12-25T21:01:56Z, à sec (aucune requête), dossier du banc : passage 1
+OK   tâches, dans l'ordre : prefetch prefetch-noble preparer construire publier
+OK   annotations : 0
+OK   runAfter : {'prefetch': [], 'prefetch-noble': ['prefetch'], 'preparer': [], 'construire': ['prefetch', 'prefetch-noble', 'preparer'], 'publier': []}
+OK   publier : image et digest : {'image': 'sc-stockage.poc.test:5000/builds/builders/sbuild-ubuntu2404', 'digest': '$(tasks.construire.results.DIGEST_CONSTRUIT)'}
+OK   prefetch : nom et genre visés : ['prefetch-deb', 'task', 'prefetch-deb']
+OK   prefetch : une seule étape : 1
+OK   prefetch : paramètres fournis = déclarés, sans défaut : (['inrelease', 'instantane', 'liste'], 0)
+OK   prefetch : variables = banc : ['HOME', 'INRELEASE', 'INSTANTANE', 'LISTE']
+OK   prefetch : valeurs différentes du banc, à l'octet : []
+OK   prefetch : chaque paramètre relié à une variable : ['inrelease', 'instantane', 'liste']
+OK   prefetch : workspaces, sous-chemins et lecture seule : {'sortie': (None, False)}
+OK   prefetch : workspaces déclarés : ['sortie']
+OK   prefetch : montages de la tâche = banc : [{'mountPath': '/tmp', 'name': 'tmp'}]
+OK   prefetch : volumes de la tâche = banc : [{'emptyDir': {}, 'name': 'tmp'}]
+OK   prefetch : image = banc : True
+OK   prefetch : contexte de sécurité = banc : {'allowPrivilegeEscalation': False, 'capabilities': {'drop': ['ALL']}, 'runAsGroup': 65532, 'runAsNonRoot': True, 'runAsUser': 65532}
+     prefetch : ressources non déclarées (défaut de l'espace)
+OK   prefetch-noble : nom et genre visés : ['prefetch-deb', 'task', 'prefetch-deb']
+OK   prefetch-noble : une seule étape : 1
+OK   prefetch-noble : paramètres fournis = déclarés, sans défaut : (['ca-sha256', 'inrelease', 'inrelease-securite', 'instantane', 'instantane-securite', 'liste'], 0)
+OK   prefetch-noble : variables = banc : ['CA_SHA256', 'HOME', 'INRELEASE', 'INRELEASE_SECURITE', 'INSTANTANE', 'INSTANTANE_SECURITE', 'LISTE']
+OK   prefetch-noble : valeurs différentes du banc, à l'octet : []
+OK   prefetch-noble : chaque paramètre relié à une variable : ['ca-sha256', 'inrelease', 'inrelease-securite', 'instantane', 'instantane-securite', 'liste']
+OK   prefetch-noble : workspaces, sous-chemins et lecture seule : {'sortie': ('noble', False)}
+OK   prefetch-noble : workspaces déclarés : ['sortie']
+OK   prefetch-noble : montages de la tâche = banc : [{'mountPath': '/etc/ca-ubuntu', 'name': 'ca-ubuntu', 'readOnly': True}, {'mountPath': '/tmp', 'name': 'tmp'}]
+OK   prefetch-noble : volumes de la tâche = banc : [{'configMap': {'name': 'ca-snapshot-ubuntu'}, 'name': 'ca-ubuntu'}, {'emptyDir': {}, 'name': 'tmp'}]
+OK   prefetch-noble : image = banc : True
+OK   prefetch-noble : contexte de sécurité = banc : {'allowPrivilegeEscalation': False, 'capabilities': {'drop': ['ALL']}, 'runAsGroup': 65532, 'runAsNonRoot': True, 'runAsUser': 65532}
+     prefetch-noble : ressources non déclarées (défaut de l'espace)
+OK   preparer : nom et genre visés : ['preparer-builder', 'task', 'preparer-builder']
+OK   preparer : une seule étape : 1
+OK   preparer : paramètres fournis = déclarés, sans défaut : (['go-archive', 'go-sha256', 'node-archive', 'node-sha256'], 0)
+OK   preparer : variables = banc : ['GO_ARCHIVE', 'GO_SHA256', 'NODE_ARCHIVE', 'NODE_SHA256']
+OK   preparer : valeurs différentes du banc, à l'octet : []
+OK   preparer : chaque paramètre relié à une variable : ['go-archive', 'go-sha256', 'node-archive', 'node-sha256']
+OK   preparer : workspaces, sous-chemins et lecture seule : {'sortie': (None, False)}
+OK   preparer : workspaces déclarés : ['sortie']
+OK   preparer : montages de la tâche = banc : [{'mountPath': '/etc/ca-poc', 'name': 'ca-poc', 'readOnly': True}, {'mountPath': '/tmp', 'name': 'tmp'}]
+OK   preparer : volumes de la tâche = banc : [{'configMap': {'name': 'ca-poc'}, 'name': 'ca-poc'}, {'emptyDir': {}, 'name': 'tmp'}]
+OK   preparer : image = banc : True
+OK   preparer : contexte de sécurité = banc : {'allowPrivilegeEscalation': False, 'capabilities': {'drop': ['ALL']}, 'runAsNonRoot': True, 'runAsUser': 65532}
+     preparer : ressources non déclarées (défaut de l'espace)
+OK   construire : nom et genre visés : ['construire-builder', 'task', 'construire-builder']
+OK   construire : une seule étape : 1
+OK   construire : paramètres fournis = déclarés, sans défaut : (['amorce', 'go-sha256', 'inclure', 'inrelease', 'inrelease-chroot', 'inrelease-securite', 'instantane', 'instantane-chroot', 'liste', 'liste-chroot', 'node-bin-sha256', 'node-sha256', 'sde', 'sde-chroot'], 0)
+OK   construire : variables = banc : ['AMORCE_PAQUETS', 'GO_SHA256', 'INCLURE', 'INRELEASE', 'INRELEASE_CHROOT', 'INRELEASE_SECURITE', 'INSTANTANE', 'INSTANTANE_CHROOT', 'LISTE', 'LISTE_CHROOT', 'NODE_BIN_SHA256', 'NODE_SHA256', 'SDE', 'SDE_CHROOT']
+OK   construire : valeurs différentes du banc, à l'octet : []
+OK   construire : chaque paramètre relié à une variable : ['amorce', 'go-sha256', 'inclure', 'inrelease', 'inrelease-chroot', 'inrelease-securite', 'instantane', 'instantane-chroot', 'liste', 'liste-chroot', 'node-bin-sha256', 'node-sha256', 'sde', 'sde-chroot']
+OK   construire : workspaces, sous-chemins et lecture seule : {'entrees': ('miroir', True), 'go': ('go', True), 'node': ('node', True), 'chroot': ('noble/miroir', True), 'sortie': ('image', False)}
+OK   construire : workspaces déclarés : ['chroot', 'entrees', 'go', 'node', 'sortie']
+OK   construire : montages de la tâche = banc : [{'mountPath': '/w', 'name': 'w'}]
+OK   construire : volumes de la tâche = banc : [{'emptyDir': {'medium': 'Memory', 'sizeLimit': '4Gi'}, 'name': 'w'}]
+OK   construire : image = banc : True
+OK   construire : contexte de sécurité = banc : {'allowPrivilegeEscalation': True, 'privileged': True, 'runAsNonRoot': False, 'runAsUser': 0}
+OK   construire : ressources = banc : {'limits': {'cpu': '2', 'memory': '6Gi'}, 'requests': {'cpu': '2', 'memory': '6Gi'}}
+écarts : 0
