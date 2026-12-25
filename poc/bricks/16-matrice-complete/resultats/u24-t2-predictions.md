@@ -142,15 +142,18 @@ Neuf étapes jouées une fois chacune, dans l'ordre, un commit par journal. Aucu
 - `tekton/tasks/construire-builder` → `3a3c57c4…` ;
 - `tekton/pipelines/builder-sbuild` → `858edfad…`.
 
-**Erreur dans ce texte, corrigée par la mesure** : les deux VM pèsent **18 Go** et non 14 (`sc-confiance` est définie à 12 Go). Le seuil honnête était donc 26 932 Mo et non 23 Go. Le script l'a calculé avant de démarrer ; 39 516 Mo étaient disponibles.
+**Erreur dans ce texte, corrigée par la mesure** : les deux VM pèsent **18 432 Mo** (somme lue par le script) et non 14 Go. Le partage, 12 Go pour `sc-confiance`, est déduit de `vm.sh` et n'a pas été lu. Le seuil honnête était donc 26 932 Mo et non 23 Go. Le script l'a calculé avant de démarrer ; 39 516 Mo étaient disponibles.
 
 **Ce que ce résultat ne dit pas**
 - **Tekton n'a encore exécuté ni ces tâches ni cette pipeline** : c'est B. Le dry-run juge chaque objet seul.
 - La porte ne connaît pas ces tâches (`taches.yml` inchangé).
 - Le nombre de lignes d'audit de Zot n'est pas un total (délai d'ingestion) ; seule la hausse est établie.
+- **Ces lignes ont été lues avant l'arrêt des VM.** Leur survie n'est pas vérifiée : une autre session soupçonne une perte de traces à l'arrêt du 23/12. À relire au prochain allumage, avec les quatre étiquettes `16-u24` (préalable de B).
+
+**Lancement réel** : `sec` et `repetition` par la commande écrite en tête du script. Les sept autres par `systemd-run --user --wait --collect --unit=u24-t2-<étape>` autour de la même commande, avec `-E PATH`, `-E DISTRO=rke2` et `-E ACCORD="Tout lancer"`, pour survivre à un arrêt de l'application.
 
 **Temps** : 21 min 04 s, de l'accord (12:19:15Z) à la fin de l'arrêt des VM (12:40:19Z), script et relecture compris.
 
 **Gardés pour B** : `16/u24-t/banc` (environnements du banc) et `16/u24-t2` (fichiers signés, état initial).
 
-Cette consignation n'est pas relue.
+Cette consignation et les deux retouches du script ont été relues par le conseiller **après** leurs commits (`0d32b224`, `86e8b5e8`). Trois précisions en sont issues (mémoire déduite, survie de l'audit, lancement réel), non relues.
