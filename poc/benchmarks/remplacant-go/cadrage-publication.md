@@ -90,3 +90,17 @@ Lu pendant un allumage de la session de la brique 16, sans rien écrire dans le 
 - **Cause, lue dans le journal d'Alloy pour les trois derniers démarrages** : `event watcher exited with error … failed to get server groups`, 4 à 10 s après le démarrage, puis plus rien. C'est la panne décrite par la brique 08c le 09/11 : Alloy démarre avant l'API.
 - **Étendue** : dernière ligne d'événements dans Loki le **12/12 à 07:27:10Z**. Rien les 18, 23, 24 et 25/12, alors qu'`audit-zot` y a des lignes. Les essais de closure en cluster du 25/12 sont donc concernés, comme l'activité des autres sessions. Les autres jours sans témoin ne prouvent rien.
 - **Non corrigé** : un redémarrage d'Alloy relance la collecte (mesuré le 09/11), mais n'est pas accordé. Le remède durable (`(b)` de la 08c) reste à décider, sur la branche principale.
+
+## Retrait et Alloy : corrections et prédictions (écrites le 2026-12-25T21:52:10Z, avant tout nouvel allumage)
+
+- **Le retrait exige OpenBao descellé.** Les deux runs et leurs six TaskRuns portent un finaliseur de Chains (`chains.tekton.dev/pipelinerun`, `…/taskrun`), lu dans les archives. Chains est à 0/1 tant qu'OpenBao est scellé : la suppression resterait en attente (déduit, non mesuré). Le retrait des TaskRuns de l'essai précédent ne disait rien là-dessus : ils avaient été créés avec Chains arrêtée. `retirer` refuse maintenant d'agir si OpenBao, Chains ou `sc-build` n'est pas prêt.
+- **`evenements` corrigée** : elle aurait remplacé les 141 événements gardés par ceux du passage suivant, et serait toujours sortie en écart. Les copies sont datées, et l'absence dans Loki est relevée, plus jugée.
+- **Étape `alloy`** ajoutée, sous accord : redémarrage d'Alloy sur `sc-stockage` une fois l'API prête, avant le retrait, pour que celui-ci soit audité.
+- **Épreuve à blanc** : 15 contrôles, 0 écart. L'étape `alloy` n'y est pas jouée.
+
+| N° | Prédiction |
+|---|---|
+| RE-1 | Après le redémarrage d'Alloy : aucun `event watcher exited with error`, et au moins un événement postérieur dans Loki en moins de 3 min |
+| RE-2 | Des événements des deux runs arrivent dans Loki si l'API les a encore. Nombre non prédit : certains peuvent avoir expiré, ou être refusés par Loki comme trop anciens |
+| RE-3 | Après descellement, les deux runs, leurs pods et leurs volumes disparaissent ; les autres runs et volumes de `builds` sont inchangés |
+| RE-4 | `sc-build` gagne de la place ; aucune valeur prédite, ni que le seuil de 6 Gio soit atteint |

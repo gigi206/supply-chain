@@ -11,8 +11,9 @@
 #              journaux gardés sur l'hôte. Les runs et leurs volumes restent dans builds, comme closure-prefetch-1
 #   porte      lecture seule : ec validate image des quatre artefacts, avec les deux listes
 #   loki       lecture seule : manifestes écrits dans Zot depuis DEPUIS (epoch), par compte ; fenêtre du 25/12, 19:49Z à 20:00Z (réserve CC-4)
-#   evenements lecture seule : événements Kubernetes des deux runs dans l'API (gardés sur l'hôte) et dans Loki, et toutes les lignes de la même source, de 21:00Z à 21:31Z le 25/12
-#   retirer    ACCORD, DÉFINITIF : les deux runs archivés (même uid, signés par Chains), leurs pods et volumes ; rien dans Zot. Place de sc-build avant et après
+#   evenements lecture seule : événements de builds encore dans l'API (gardés sur l'hôte, nom daté), et ceux du 25/12, 21:00Z à 21:31Z, dans Loki
+#   alloy      ACCORD : Alloy de sc-stockage redémarré une fois l'API prête, pour relancer la collecte des événements ; à jouer avant retirer
+#   retirer    ACCORD, DÉFINITIF, OpenBao descellé (reprise) : les deux runs archivés (même uid, signés par Chains), leurs pods et volumes ; rien dans Zot. Place de sc-build avant et après
 # Usage (racine du worktree) : [ACCORD='…'] mise exec -- bash publication_cluster.sh <étape>…   Arrêt à la première étape en écart.
 # BANC=<fichier> : lu avant les étapes, remplace cluster et Zot par des objets jetables (publication_epreuve.sh).
 set -uo pipefail
@@ -194,14 +195,24 @@ etape_loki() { local c m x n; x=$(audit /manifests/ "$(date -d 2026-12-25T12:54:
   for c in "/v2/tekton/|poc-ecriture=2" "/v2/builds/essai-closure-deb/|poc-build=3 poc-images=1" "/v2/builds/essai-closure-rpm/|poc-build=3 poc-images=1" "/v2/builds/sample-app|aucun" "/v2/horodatage/bundles/|poc-horodatage=4"; do m=${c%%|*}
     for _ in $(seq 24); do x=$(audit "$m" "${DEPUIS:?epoch}" "$(date +%s)"); n=$(compte <<< "$x"); [ "$n" = "${c#*|}" ] && break; [ "${c#*|}" = aucun ] && break; sleep 5; done; attendu "manifestes sous $m depuis l'essai" "$n" "${c#*|}"; sed '/^$/d; s/^/       /' <<< "$x" | cut -c1-200; done; }
 
-etape_evenements() { local q n i=0; k get events -n builds -o json > "$W/api.json"; n=$(jq '[.items[] | select(.involvedObject.name | startswith("closure-publie-"))] | length' "$W/api.json" 2> /dev/null); echo "     encore dans l'API, événements des deux runs : ${n:-illisible}"
-  [[ ${n:-x} =~ ^[1-9] ]] && jq '.items |= map(select(.involvedObject.name | startswith("closure-publie-")))' "$W/api.json" > "$SORTIE/evenements-api.json"; for q in '{source="evenements-k8s"}' '{source="evenements-k8s", namespace="builds"} |= "closure-publie-"' '{source="audit-zot"}'; do i=$((i + 1))
-    curl -sS --noproxy '*' --cacert "$CA" --cert "$PKI/controle.crt" --key "$O/secrets/controle.key" -G https://192.168.161.13:3100/loki/api/v1/query_range --data-urlencode "query=$q" --data-urlencode "start=$(date -d 2026-12-25T21:00:00Z +%s)" --data-urlencode "end=$(date -d 2026-12-25T21:31:00Z +%s)" --data-urlencode limit=5000 > "$W/ev.json"
-    n=$(jq -r 'if .status == "success" then ([.data.result[]?.values[]?] | length) else "erreur" end' "$W/ev.json" 2> /dev/null); echo "     $q : ${n:-erreur} ligne(s)"; [[ ${n:-x} =~ ^[1-9] ]] && n=oui || n=non
-    attendu "$([ $i = 1 ] && echo "événements, toutes lignes" || { [ $i = 2 ] && echo "événements des deux runs" || echo "témoin, audit-zot"; }) : présentes" "$n" oui; done; }
+lignes() { # requête début fin : nombre de lignes dans Loki, ou « erreur »
+  curl -sS --noproxy '*' --cacert "$CA" --cert "$PKI/controle.crt" --key "$O/secrets/controle.key" -G https://192.168.161.13:3100/loki/api/v1/query_range --data-urlencode "query=$1" --data-urlencode "start=$2" --data-urlencode "end=$3" --data-urlencode limit=5000 > "$W/ev.json"
+  jq -r 'if .status == "success" then ([.data.result[]?.values[]?] | length) else "erreur" end' "$W/ev.json" 2> /dev/null | grep . || echo erreur; }
+EV_K='{source="evenements-k8s"}'; EV_RUNS='{source="evenements-k8s", namespace="builds"} |= "closure-publie-"'; EV_A=$(date -d 2026-12-25T21:00:00Z +%s); EV_B=$(date -d 2026-12-25T21:31:00Z +%s)
+etape_evenements() { local n f; f=$SORTIE/evenements-builds-$(date -u +%Y%m%dT%H%M%SZ).json; k get events -n builds -o json > "$W/api.json"; n=$(jq '[.items[] | select(.involvedObject.name | startswith("closure-publie-"))] | length' "$W/api.json" 2> /dev/null)
+  if [ "${n:-0}" -gt 0 ]; then ( set -C; cat "$W/api.json" > "$f" ) && echo "     gardés : ${f##*/}"; fi; echo "     encore dans l'API, événements des deux runs : ${n:-illisible}"
+  attendu "témoin, audit-zot présent dans Loki" "$(n=$(lignes '{source="audit-zot"}' "$EV_A" "$EV_B"); [[ $n =~ ^[1-9] ]] && echo oui || echo "$n")" oui
+  echo "     Loki, 21:00Z à 21:31Z : $(lignes "$EV_K" "$EV_A" "$EV_B") événement(s), dont $(lignes "$EV_RUNS" "$EV_A" "$EV_B") des deux runs"; }
+etape_alloy() { accord; local t n x; attendu "API prête, trois nœuds" "$(k get nodes -o json | jq '[.items[] | select(any(.status.conditions[]; .type == "Ready" and .status == "True"))] | length')" 3; [ "$KO" = 0 ] || arret "Alloy n'est pas redémarré"
+  t=$(date +%s); "${SSH[@]}" poc@192.168.161.13 'sudo systemctl restart alloy && systemctl is-active alloy' < /dev/null || arret "redémarrage d'Alloy"; echo "     Alloy redémarré à $(date -u -d "@$t" +%FT%TZ)"
+  for _ in {1..36}; do n=$(lignes "$EV_K" "$t" "$(($(date +%s) + 1))"); [[ $n =~ ^[1-9] ]] && break; sleep 5; done; attendu "événement postérieur au redémarrage dans Loki" "$([[ $n =~ ^[1-9] ]] && echo oui || echo "$n")" oui
+  x=$("${SSH[@]}" poc@192.168.161.13 "sudo journalctl -u alloy --since @$t -o cat --no-pager" < /dev/null | grep -c 'event watcher exited with error'); attendu "observateur arrêté sur erreur depuis" "$x" 0; sleep 20
+  echo "     Loki, 21:00Z à 21:31Z : $(lignes "$EV_K" "$EV_A" "$EV_B") événement(s), dont $(lignes "$EV_RUNS" "$EV_A" "$EV_B") des deux runs (141 dans l'API à 21:47Z)"; }
 restes() { k get pipelinerun,taskrun,pod,pvc -n builds -o json | jq -r '[.items[] | select((.metadata.name | startswith("closure-publie-")) or ((.metadata.labels["tekton.dev/pipelineRun"] // "") | startswith("closure-publie-")) or any(.metadata.ownerReferences[]?; .name | startswith("closure-publie-"))) | "\(.kind)/\(.metadata.name)"] | sort | join(" ") | if . == "" then "aucun" else . end'; }
 autres() { k get pipelinerun,taskrun,pvc -n builds -o json | jq -r '[.items[] | select(((.metadata.name | startswith("closure-publie-")) or ((.metadata.labels["tekton.dev/pipelineRun"] // "") | startswith("closure-publie-")) or any(.metadata.ownerReferences[]?; .name | startswith("closure-publie-"))) | not) | "\(.kind)/\(.metadata.name)"] | sort | join(" ")'; }
 etape_retirer() { accord; local g n a r x0 x
+  # les huit objets portent un finaliseur de Chains : sans elle (OpenBao scellé), la suppression resterait en attente ; pods et volumes : kubelet de sc-build
+  attendu "OpenBao, Chains, nœud sc-build" "$(confiance) $(pretes tekton-chains tekton-chains-controller) $(k get node sc-build -o json | jq -r '.status.conditions[] | select(.type == "Ready") | .status')" "descellé 1/1 True"; [ "$KO" = 0 ] || arret "rien n'est retiré"
   for g in deb rpm; do n=closure-publie-$g; for x in "$n.json" "$n-taches.json" "att-$g.json" "$n-preparer-pod.log" "$n-construire-pod.log" "$n-publier-pod.log"; do [ -s "$SORTIE/$x" ] || arret "$x : archive absente"; done; k get pipelinerun -n builds "$n" -o json > "$W/$n-final.json"
     attendu "$n, même objet que l'archive, signé" "$(jq -r '"\(.metadata.uid) \(.metadata.annotations["chains.tekton.dev/signed"] // "-")"' "$W/$n-final.json")" "$(jq -r .metadata.uid "$SORTIE/$n.json") true"; done; [ "$KO" = 0 ] || arret "rien n'est retiré"
   a=$(autres); r=$(restes); [ -n "$a" ] && [ -n "$r" ] || arret "état de builds illisible : rien n'est retiré"; echo "     à retirer : $r"; x0=$(place 192.168.161.12)
@@ -209,7 +220,7 @@ etape_retirer() { accord; local g n a r x0 x
   for _ in {1..40}; do r=$(restes); [ "$r" = aucun ] && break; sleep 3; done; attendu "objets restants" "${r:-illisible}" aucun; attendu "autres runs et volumes de builds inchangés" "$([ "$(autres)" = "$a" ] && echo oui || echo non)" oui
   sleep 20; x=$(place 192.168.161.12); echo "     sc-build : $x0 puis $x Mio libres"; [ "$x" -ge 6144 ] && echo "     seuil de 6 Gio : atteint" || echo "     seuil de 6 Gio : PAS atteint"; }
 
-[ $# -gt 0 ] || { sed -n 2,18p "$0"; exit 64; }
+[ $# -gt 0 ] || { sed -n 2,19p "$0"; exit 64; }
 [ $# = 1 ] || [[ " $* " != *" hote "* ]] || { echo "hote se joue seul"; exit 64; }
 for e in "$@"; do declare -F "etape_$e" > /dev/null || { echo "étape inconnue : $e"; exit 64; }; done
 umask 077; W=$(mktemp -d "$HOME/.cache/supply-chain-argo-l3/remplacant-go/publication.XXXXXX"); mkdir "$W/anonyme" "$W/home"; echo '{}' > "$W/anonyme/config.json"
