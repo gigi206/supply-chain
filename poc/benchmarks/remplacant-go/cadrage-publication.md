@@ -122,3 +122,15 @@ Accord : « 1 » (« Tout faire »). Journal : [resultats/publication-retrait.tx
 - **Non durable** : Alloy reperdra l'observateur à chaque démarrage antérieur à l'API.
 
 **Précision du 2026-12-25T22:40:57Z, le remède existait déjà.** Le 10/11, le propriétaire a décidé le remède `(b1)` : `redemarrer.sh` (brique 08, tâche `confiance:redemarrer`) relance Alloy une fois les nœuds prêts. Je l'avais manqué, et j'ai écrit plus haut que ce redémarrage restait à accorder et le remède à décider. Les allumages du 25/12 faits d'ici sont passés par `virsh start` et l'étape `reprise`, qui ne relance pas Alloy : ces trous-là dans la source `evenements-k8s` viennent de cet oubli. Règle pour la suite : à chaque allumage, jouer `redemarrer.sh`, ou au moins l'étape `alloy`, dès que l'API est prête. Les trous des autres jours n'ont pas été attribués.
+
+## Suites lues à sec (écrit le 2026-12-25T22:57:16Z)
+
+**Durée du deb.** L'écart est dans `sbuild` lui-même : 601 s contre 328 s à 19:49Z, soit 273 des 297 s d'écart de la tâche. Le reste du journal est le même, aux heures et aux identifiants près. Les `sbuild` complets des journaux de la 06 et de la 08 vont de 267 à 361 s : 601 s est hors de cette plage.
+- L'hôte était plus chargé : 20 % de processeur libre de 21:10Z à 21:20Z, contre 44 % de 19:50Z à 20:00Z (`sar`, tranches de 10 min).
+- **Cause non prouvée** : le rpm, construit dans la tranche la plus chargée (16 % libre), n'a presque pas ralenti (143 s contre 133 s). La fermeture n'explique rien : les entrées et le deb sont identiques.
+
+**Job complet de la porte sur les deux dépôts d'essai : refusé d'avance, et ce n'est pas closure qui est en cause.** Il exige une VSA dans `builds/vsa/essai-closure-…` et un scan dans `builds/scan/essai-closure-…` (dépôts dérivés du nom par `vsa.sh` et `scan-verifier.sh`). Mes essais n'ont écrit ni l'une ni l'autre. Le Job n'est donc pas préparé. Une VSA d'essai ne pourrait pas se poser par ce chemin sur `builds/sample-app-deb` : le dépôt dépend du nom.
+
+**Le rejeu indépendant du deb refuserait une fermeture rangée ailleurs que chez Hermeto.** `verifier_deb.py`:37 et `rebuild_deb.sh`:42 (07d, et leurs équivalents de la 06) cherchent `builds/fermetures/sample-app-sources` ; la politique de rejeu nomme aussi ce dépôt. La fermeture de closure est dans `builds/fermetures/essai`. **À la mise en service**, publier sous le nom en service suffit pour ce contrôle ; sinon, politique et scripts sont à changer. Lu, non mesuré. Le rejeu de l'image (brique 10) accepte tout `/fermetures/`.
+
+**Le critère de choix de la provenance est devenu ambigu pour ces deux digests.** La politique dit : « la provenance de PipelineRun la plus récente du sujet, celle que juge la porte ». Dans `horodatage/bundles`, qui mêle les dépôts, la plus récente est désormais celle de mon essai. Dans `builds/sample-app-deb`, que lit `prov_pr` et que juge la porte, rien n'a changé. **Pour un prochain rejeu, lire la plus récente dans le dépôt de l'artefact, pas dans les bundles.** L'invocation est fixée à la main dans `rejeu-go-4.sh`:30 : rien ne bascule tout seul.
