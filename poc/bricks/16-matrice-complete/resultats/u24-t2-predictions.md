@@ -19,7 +19,7 @@ Les sha256 des tâches sont ceux du marqueur de `sec` et de la ligne 2 du [journ
 
 ## Pipeline, écrite à sec
 
-Elle part de la pipeline signée de bookworm (`433eeb03…`), annotation retirée. Ses valeurs viennent des fichiers d'environnement joués par le banc au passage 3 (`16/u24-t/banc/env-*.json`), copiées en JSON.
+Elle part de la pipeline signée de bookworm (`433eeb03…`), annotation retirée. Ses valeurs viennent des fichiers d'environnement joués par le banc au passage 3 (`16/u24-t/banc/env-*.json`), copiées en JSON : `aec0f8c6…` (construire), `0f3ce35e…` (prefetch) et `35c7aa2e…` (preparer). Le dossier `16/u24-t/banc` est gardé jusqu'à la fin de l'envoi 2.
 
 | Tâche | Contenu |
 |---|---|
@@ -30,9 +30,11 @@ Elle part de la pipeline signée de bookworm (`433eeb03…`), annotation retiré
 
 **Contrôlé à sec** : paramètres fournis et déclarés égaux par nom (6, 4 et 10) ; chacun relié à sa variable d'environnement dans la tâche, avec la valeur du banc **à l'octet près** ; sous-chemins égaux aux montages du banc ; `publier` et `preparer` égales à la source ailleurs. Le mot « debian » n'y reste que dans le paquet `debianutils`.
 
+**Déclarations des tâches, comparées aux pods du banc** (bâtis à la main, donc à vérifier) : image, volumes, montages, contexte de sécurité et ressources déclarées sont les mêmes, dont le ConfigMap `ca-snapshot-ubuntu` sous `/etc/ca-ubuntu`, le tmpfs de 4 Gi et les 6 Gi de `construire`. Restent propres au banc : `HOME=/tmp` posé à la main pour `prefetch` (la copie le déclare aussi), les ressources des deux premières tâches (non déclarées, prises au défaut de l'espace), et Kata avec seccomp, que le PipelineRun de B devra poser.
+
 **Épingles provisoires** : `c97c73d4…`, `b4635986…` et `fda4f065…` (tâches en service). Elles sont remplacées à la signature ; un oubli se verrait.
 
-**Différence avec le banc** : il a joué `prefetch` puis `preparer` en série. La pipeline les lance ensemble, comme celles de trixie et de bookworm. Ils écrivent dans des sous-dossiers différents. Jugé à B.
+**Différence avec le banc** : il a joué `prefetch` puis `preparer` en série. La pipeline les lance ensemble, comme celles de trixie et de bookworm. Lu dans les deux scripts : `prefetch` n'écrit que sous `miroir/`, `preparer` que sous `go/` et `node/`, et aucun n'efface. Jugé à B.
 
 ## Ce dont l'envoi 2 dépend
 
@@ -47,19 +49,19 @@ Même ordre que bookworm, imposé par les digests : la pipeline épingle les bun
 | Ordre | Étape | Lieu | Accord |
 |---|---|---|---|
 | 1 | `sec`, `repetition` | hôte seul, sans la clé, VM éteintes | aucun |
-| 2 | démarrage des deux VM | hôte (`virsh`) | **accord** |
+| 2 | démarrage des deux VM, puis attente bornée | hôte (`virsh`), cluster et Zot en lecture | **accord** |
 | 3 | `admission` | cluster : lectures, quatre dry-run, rien créé | **accord** |
 | 4 | `signer-taches` | hôte : trois signatures, Zot jetable | **accord** |
 | 5 | `bundles-taches` | vrai Zot : six poussées | **accord** |
 | 6 | `signer-pipeline` | hôte : une signature ; lecture anonyme de Zot | **accord** |
 | 7 | `bundles-pipeline` | vrai Zot : deux poussées ; Grafana | **accord** |
-| 8 | arrêt des deux VM | hôte (`virsh shutdown`) | **accord** |
+| 8 | arrêt des VM que l'étape 2 a démarrées | hôte (`virsh shutdown`) | **accord** |
 
 ## Prédictions
 
 | N° | Prédiction | Confiance |
 |---|---|---|
-| U2-1 | `sec` : sources égales au marqueur et au journal du banc, suivies par git ; contrôles ci-dessus refaits par le script | haute |
+| U2-1 | `sec` : sources égales au marqueur et au journal du banc, suivies par git ; contrôles ci-dessus refaits par le script, déclarations comparées aux pods du banc comprises | haute |
 | U2-2 | Témoins du Zot jetable : les quatre fichiers signés en service redonnent `c97c73d4…`, `b4635986…`, `fda4f065…` et `433eeb03…` | haute |
 | U2-3 | `repetition` : signatures en service acceptées, copies altérées refusées | haute |
 | U2-4 | Deux nœuds `Ready` ; aucun objet de ces noms dans `builds`, avant comme après | moyenne |
@@ -88,11 +90,13 @@ Même ordre que bookworm, imposé par les digests : la pipeline épingle les bun
 - **Manifeste attendu : `4f4bc2bc…`**, confiance moyenne : une seule construction à ce jour.
 - Taille du volume : 3 Gi au banc, contre 2 Gi dans le gabarit.
 - DNS : résolu au premier essai aux deux bancs qui ont fini le prefetch, mais une autre session a mesuré des refus dans les dix premières secondes sur un cluster juste allumé. La tâche n'attend pas et ne réessaie pas : B ne se lancera pas dans la foulée d'un démarrage.
+- Motifs du script de B : `^ *W:` pour les points de montage, et tmpfs jugé sur les relevés par étape, pas sur le pic affiché.
 - Reprise d'OpenBao, de Chains et de la TSA, et relecture de l'état en service après l'arrêt brutal de `sc-confiance`.
 
 ## Accord demandé (un seul envoi)
 
-- **VM** : `virsh` pour démarrer le réseau `supply-chain-poc`, `sc-stockage` et `sc-confiance`, puis les arrêter proprement à la fin, même en cas d'échec. Ni ssh, ni `sc-build`, ni `sc-replay`.
+- **VM** : `virsh` pour démarrer le réseau `supply-chain-poc`, `sc-stockage` et `sc-confiance`, puis arrêter proprement à la fin, même en cas d'échec, **celles que j'ai démarrées** ; une VM trouvée allumée le reste. L'autre session, qui partage ces VM, est prévenue avant et après. Ni ssh, ni `sc-build`, ni `sc-replay`.
+- **Attente au démarrage** : dix minutes au plus, par lectures répétées, jusqu'à ce que l'API, les webhooks de Tekton et de Kyverno, Zot et la mesure du disque répondent. Cette attente n'est pas une reprise ; au-delà, arrêt sans rien signer.
 - **Cluster** : lectures (nœuds, état de l'API et des webhooks, absence des objets dans `builds`) et quatre `kubectl create --dry-run=server`. Aucun objet créé, aucun pod.
 - **Quatre signatures** par la clé des tâches : trois `tkn task sign`, un `tkn pipeline sign`.
 - **Huit poussées** dans Zot par `poc-ecriture`, étiquette `16-u24` seulement, deux par dépôt.
@@ -103,3 +107,12 @@ Même ordre que bookworm, imposé par les digests : la pipeline épingle les bun
 **Autre option** : s'arrêter après l'admission. Signatures et poussées feraient l'objet d'un second envoi.
 
 **Durée** : l'envoi 2 de bookworm a pris 11 min 46 s après l'accord, script et relecture compris, VM déjà allumées.
+
+## Budget
+
+À 2026-12-25T11:07:06Z (`date -u`), la cible Ubuntu en est à **169.0 h** de calendrier depuis la décision « Finir Ubuntu ». La borne haute de 80 h est **dépassée depuis le 21/12 à 18:09:50Z**, avec une interruption du 18 au 24/12. Restent T (envoi 2), B, L2, P, D, Q, S et RV.
+
+## Relectures
+
+- Orientation relue par le conseiller avant l'écriture.
+- Texte relu par le conseiller **après** `40674874`. Retouches faites ensuite, **non relues** : VM partagées, attente au démarrage, déclarations comparées aux pods, écritures lues dans les scripts, budget.
