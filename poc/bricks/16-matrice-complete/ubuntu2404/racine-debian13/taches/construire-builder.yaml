@@ -225,8 +225,8 @@ spec:
       pic "Go amont ajouté au chroot"
       rm -rf /w/arbre-go
       # --- 07d, ajout de Go amont au chroot : fin
-      # --- 16, ajout de bin/node au chroot (/usr/local/bin/node, 0755) : début ; xz vient de l'amorce
-      command -v xz > /dev/null || { echo "xz absent après l'amorce" >&2; exit 1; }
+      # --- 16, ajout de bin/node au chroot (/usr/local/bin/node, 0755) : début ; xz vient de la graine (dpkg-dev), contrôlé ici
+      command -v xz > /dev/null || { echo "xz absent de la graine" >&2; exit 1; }
       mkdir -p /w/node-x /w/arbre-node/usr/local/bin
       tar -xJf "$na" -C /w/node-x --wildcards 'node-v*-linux-x64/bin/node'
       [ "$(find /w/node-x -type f | wc -l)" = 1 ] || { echo "archive Node : un seul bin/node attendu" >&2; exit 1; }

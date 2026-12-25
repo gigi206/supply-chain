@@ -247,7 +247,7 @@ principal() {
   echo "## 6. écriture"
   if [ "$KO" = 0 ]; then
     cp "$W/verrou.txt" "$V"
-    echo "écrit : $V, $(wc -l < "$V") lignes, sha256 $(h256 "$V")"
+    echo "écrit : $V, $(wc -l < "$V") lignes, sha256 $(h256 "$V") ; candidat jusqu'au banc de D"
   else
     arret "verrou non écrit"; return
   fi

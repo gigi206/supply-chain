@@ -28,3 +28,7 @@ Chaînes passées à apt : `debhelper-compat (= 13), build-essential`, puis `fak
 Un KO : le verrou n'est pas écrit. LC-3 en échec (`pseudo`) : question avant P.
 
 **Limite** : c'est une simulation d'apt, pas sbuild. Le vrai build est jugé au banc de D.
+
+## Relectures
+
+Texte et script relus par le conseiller sur `37a7eac2`, avant le lancement. Retouche faite ensuite, **non relue** : le mot « candidat » dans le journal. Écart de forme : prédictions et script sont dans le même commit, et le script a été écrit avant ses prédictions.

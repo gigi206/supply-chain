@@ -45,3 +45,7 @@ Le même script vérifie la voie de la clé d'Ubuntu écrite dans la [tâche fus
 ## Ce que l'essai ne dira pas
 
 Rien sur le vrai `fakeroot` de noble, le vrai paquetage, `debhelper`, Go et Node dans le chroot, ni la racine réelle dans un pod Kata.
+
+## Relectures
+
+Texte et script relus par le conseiller sur `37a7eac2`, avant le lancement. Défaut trouvé par cette relecture, puis vérifié : sous `chroot`, le noyau refuse à sbuild de créer son espace d'utilisateurs (« Operation not permitted »). Correctif, **non relu** : `pivot_root`, et un contrôle « espace imbriqué possible » avant l'essai. Écart de forme : prédictions et script sont dans le même commit.

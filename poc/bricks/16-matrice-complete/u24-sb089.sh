@@ -22,6 +22,7 @@ TAR=$C/16/u24-be1b/tars/a1.tar
 LISTE=$R/ubuntu2404/chroot-noble.txt
 CLE=$C/16/u24-be1/paquets/ubuntu-keyring_2023.11.28.1_all.deb
 TROUSSEAU=$C/16/u24-be1b/trousseau
+command -v pivot_root > /dev/null || { echo "pivot_root absent"; exit 1; }
 SEUIL_MO=6000
 DISQUE_MO=10000
 for x in "$J" "$W"; do test ! -e "$x" || { echo "existe déjà : $x"; exit 1; }; done
@@ -33,12 +34,14 @@ arret() { echo "ARRÊT $*"; KO=$((KO + 1)); }
 h256() { sha256sum < "$1" | cut -c1-64; }
 ns() { unshare --map-auto --map-root-user "$@"; }
 dans() { # commande… : dans la racine, espace sans réseau, sous l'uid 1000 (constructeur) ; /w = $W/w
+  # pivot_root et non chroot : sous chroot, le noyau refuse à sbuild de créer son espace d'utilisateurs (user_namespaces(7))
   # shellcheck disable=SC2016
   unshare --map-auto --map-root-user -n -m -p --fork bash -c 'set -e; r=$1; w=$2; shift 2
-    mkdir -p "$r/dev" "$r/proc" "$r/sys" "$r/w"
+    mkdir -p "$r/dev" "$r/proc" "$r/sys" "$r/w"; mount --rbind "$r" "$r"
     mount --rbind /dev "$r/dev"; mount -t proc proc "$r/proc"; mount --rbind /sys "$r/sys"; mount --bind "$w" "$r/w"
     echo "interfaces de l espace : $(awk -F: "NR > 2 {gsub(/ /, \"\", \$1); print \$1}" /proc/net/dev | paste -sd" ")"
-    exec chroot --userspec=1000:1000 "$r" /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C HOME=/w/home TMPDIR=/w "$@"' _ "$RAC" "$W/w" "$@"
+    cd "$r"; pivot_root . mnt; cd /; umount -l /mnt
+    exec chroot --userspec=1000:1000 / /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C HOME=/w/home TMPDIR=/w "$@"' _ "$RAC" "$W/w" "$@"
 }
 sources() { # paquet source natif et doublure de fakeroot, sous $W/w
   local s=$W/w/src/essai-u24-1.0 f=$W/w/doublure
@@ -108,6 +111,9 @@ principal() {
     > "$W/prep.out" 2>&1 || { arret "paquet source ou doublure"; extrait < "$W/prep.out"; return; }
   extrait < "$W/prep.out"
   attendu "SB-3 interfaces de l'espace" "$(sed -n 's/^interfaces de l espace : //p' "$W/prep.out")" lo
+  local ru=0; dans unshare --user --map-root-user true > "$W/ns.out" 2>&1 || ru=$?
+  attendu "SB-3 espace d'utilisateurs imbriqué possible (sinon : cause propre à l'hôte)" "$ru" 0
+  [ "$KO" = 0 ] || { extrait < "$W/ns.out"; return; }
   echo "## 3. essai"
   construire essai /w/sortie /w/extra
   attendu "SB-4 sbuild : code et statut" "$RC $(sed -n 's/^Status: //p' "$W/essai.out" | tail -1)" "0 successful"
