@@ -128,6 +128,8 @@ def main():
     for d in ("tmp", "alt", "bin", "ouvriers", "atteints"):
         (T / d).mkdir(parents=True)
     shutil.copytree(MODULE, T / "copie")
+    (T / "banc").unlink(missing_ok=True)
+    (T / "banc").symlink_to(MODULE.parent / "banc")  # maven_test.go lit ../../../banc/maven-greffon.sha256
     p = go("run", str(ICI / "instrumenter.go"), str(T / "copie"), str(T / "sites.tsv"), cwd=T)
     if p.returncode:
         sys.exit(p.stderr)
@@ -161,6 +163,8 @@ def main():
             controle(False, f"sans mutant, {q} : {r}")
         for n in (j.read_text().split() if j.exists() else []):
             atteint[int(n)].add(q)
+    if ko:
+        sys.exit("arrêt : essais rouges sans mutant, la mesure ne vaudrait rien")
     dire(f"refus atteints par go test : {len(atteint)} sur {len(sites)}")
     faux = [(q, o, 10 ** 6 + k) for k in range(3) for q, o in paquets.items()]
     r = [x for x in pool.map(lambda a: essais(*a), faux) if x]

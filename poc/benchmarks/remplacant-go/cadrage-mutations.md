@@ -23,3 +23,5 @@ Témoin prévu par le [cadrage](README.md) (section 6) et resté non joué dans 
 - **MU-4** : avec les lecteurs, au moins 70 % des refus d'`internal/lockfiles` sont tenus. Confiance moyenne.
 - **MU-5** : les survivants se concentrent dans `internal/closure`, que seuls les bancs de récupération exercent. Confiance haute.
 - **MU-6** : N-mutations **n'est pas tenu** au sens du cadrage (« chaque refus »), contrairement aux 177 sur 177 de `fermer.py`. Confiance haute.
+
+**Premier lancement arrêté** (2026-12-25T22:55:56Z) : un essai d'`internal/closure` échouait sans aucun mutant. Cause : l'outil ne copiait pas `banc/`, que `maven_test.go` lit à côté du module. Outil corrigé, prédictions inchangées. Vu avant l'arrêt : MU-1 (`a1f65bbb…`) et le compte des refus atteints ; aucun verdict de mutant.
