@@ -119,3 +119,38 @@ Même ordre que bookworm, imposé par les digests : la pipeline épingle les bun
 - Orientation relue par le conseiller avant l'écriture.
 - Texte relu par le conseiller **après** `40674874`. Retouches faites ensuite, **non relues** : VM partagées, attente au démarrage, déclarations comparées aux pods, écritures lues dans les scripts, budget.
 - Script relu par le conseiller **après** `b42a47d1`. Deux retouches faites avant le premier lancement, **non relues** : étiquettes de Zot (U2-7) lues dès `admission`, donc avant toute signature ; seuil de mémoire relevé si les VM définies pèsent plus de 14 Go. Les étapes longues sont lancées en arrière-plan.
+
+## Résultat (25/12/2026) : envoi 2 fait, 0 écart
+
+Neuf étapes jouées une fois chacune, dans l'ordre, un commit par journal. Aucune reprise.
+
+| Étape | Fin (UTC) | Résultat |
+|---|---|---|
+| [`sec`](u24-t2-sec.log) | 12:33:57Z | U2-1 et U2-2 tenues : sources, valeurs du banc à l'octet, déclarations égales aux pods, quatre témoins du Zot jetable |
+| [`repetition`](u24-t2-repetition.log) | 12:34:18Z | U2-3 tenue |
+| [`vm-demarrer`](u24-t2-vm-demarrer.log) | 12:37:36Z | `sc-stockage` et `sc-confiance` démarrées à 12:34:38Z, tout répond après 178 s ; `sc-build` éteinte |
+| [`admission`](u24-t2-admission.log) | 12:38:01Z | U2-4, U2-5 et U2-7 tenues : quatre dry-run admis sans `sc-build`, rien créé ; quatre lignes dans l'audit de l'API |
+| [`signer-taches`](u24-t2-signer-taches.log) | 12:38:08Z | U2-6 tenue : trois signatures |
+| [`bundles-taches`](u24-t2-bundles-taches.log) | 12:38:22Z | U2-8 tenue : six poussées aux digests prédits |
+| [`signer-pipeline`](u24-t2-signer-pipeline.log) | 12:38:30Z | U2-9 et U2-10 tenues : seules les trois épingles changent |
+| [`bundles-pipeline`](u24-t2-bundles-pipeline.log) | 12:38:39Z | U2-8, U2-11, U2-12 et U2-13 tenues : deux poussées, catalogue et autres étiquettes inchangés, audit de Zot en hausse pour les quatre dépôts, disque 0,5714 avant et après |
+| [`vm-arreter`](u24-t2-vm-arreter.log) | 12:40:19Z | les deux VM éteintes en 94 s, sans forcer ; le réseau reste actif, comme trouvé |
+
+**Publié sous `16-u24`** (digests complets dans les lignes `BUNDLE POUSSÉ` des journaux) :
+- `tekton/tasks/prefetch-deb` → `18d7f11a…` ;
+- `tekton/tasks/preparer-builder` → `a4ec4cde…` ;
+- `tekton/tasks/construire-builder` → `3a3c57c4…` ;
+- `tekton/pipelines/builder-sbuild` → `858edfad…`.
+
+**Erreur dans ce texte, corrigée par la mesure** : les deux VM pèsent **18 Go** et non 14 (`sc-confiance` est définie à 12 Go). Le seuil honnête était donc 26 932 Mo et non 23 Go. Le script l'a calculé avant de démarrer ; 39 516 Mo étaient disponibles.
+
+**Ce que ce résultat ne dit pas**
+- **Tekton n'a encore exécuté ni ces tâches ni cette pipeline** : c'est B. Le dry-run juge chaque objet seul.
+- La porte ne connaît pas ces tâches (`taches.yml` inchangé).
+- Le nombre de lignes d'audit de Zot n'est pas un total (délai d'ingestion) ; seule la hausse est établie.
+
+**Temps** : 21 min 04 s, de l'accord (12:19:15Z) à la fin de l'arrêt des VM (12:40:19Z), script et relecture compris.
+
+**Gardés pour B** : `16/u24-t/banc` (environnements du banc) et `16/u24-t2` (fichiers signés, état initial).
+
+Cette consignation n'est pas relue.

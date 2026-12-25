@@ -299,3 +299,4 @@
 16 Ubuntu 24.04 : T, banc passage 2 (tué) et retouches	2026-12-25T10:14:18Z	lancé le 24/12 à 09:54:20Z, 4206 Mo disponibles ; noyau : claude-desktop puis sc-confiance tués ; aucune mesure ; seuil 12000 Mo, sed -u, systemd-run
 16 Ubuntu 24.04 : T, banc passage 3 tenu	2026-12-25T10:34:33Z	362 s ; racine 171/0, chroot 132/0 et 835c2f4a, manifeste 4f4bc2bc ; 1 écart de motif (W:) ; pic faux expliqué (échantillonneur arrêté)
 16 Ubuntu 24.04 : T, envoi 2 préparé à sec	2026-12-25T11:07:06Z	pipeline builder-sbuild noble (539 lignes, c094adbe), valeurs du banc à l octet, déclarations égales aux pods du banc ; prédictions U2-1 à U2-13 ; construire-builder telle quelle (« Reco », 11:00:56Z)
+16 Ubuntu 24.04 : T, envoi 2 fait	2026-12-25T12:40:19Z	« Tout lancer » (12:19:15Z) ; 9 étapes, 0 écart ; 4 signatures, 8 poussées 16-u24 (18d7f11a, a4ec4cde, 3a3c57c4, 858edfad) ; VM éteintes ; B à préparer
