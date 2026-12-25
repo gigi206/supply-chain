@@ -1,0 +1,144 @@
+# Brique 16, Ubuntu 24.04, racine Debian 13 : jalon B, premier PipelineRun de `16-u24-r13` (prédictions)
+
+Préparé à sec le 25/12/2026, à partir de 22:33:36Z (`date -u`), après le « Continue » du propriétaire, qui ne vaut que la préparation. Lectures du dépôt et du cache seulement : aucun `kubectl`, aucune requête à Zot, aucune action sur une VM. Le conseiller a relu l'approche avant l'écriture. **Rien n'est lancé.**
+
+Modèles : [`d12-b.sh`](../d12-b.sh) pour la forme (cinq tâches, deux prefetchs), [`u24-b.sh`](../u24-b.sh) pour les VM, la reprise d'OpenBao et la garde du DNS.
+
+## Ce que fait B
+
+B lance **une fois** la pipeline signée à l'[envoi du 25/12](u24-r13-t2-predictions.md), `tekton/pipelines/builder-sbuild@25756fe7…`. Tekton n'a encore exécuté ni elle, ni la tâche `construire-builder@6802c974…`.
+
+| Tâche | Bundle | Image d'étape | Après |
+|---|---|---|---|
+| `prefetch` (trixie) | `prefetch-deb@0af5fd86…` | graine `627a3614…` | — |
+| `prefetch-noble` | `prefetch-deb@18d7f11a…` | amorce Ubuntu `b7521181…` | `prefetch` |
+| `preparer` | `preparer-builder@a4ec4cde…` | `outils-horodatage@c7bebae2…` | — |
+| `construire` (Kata) | `construire-builder@6802c974…` | graine `627a3614…` | les trois |
+| `publier` | `publier-image@d21931f3…` | `outils-horodatage@c7bebae2…` | `construire` |
+
+**Critère** : l'image publiée a le manifeste du [banc](u24-r13-t-passage1.log), `c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a`.
+
+## Forme du PipelineRun
+
+`pr_json` de `07d/pipeline-go.sh`, inchangé. Rendu à sec : `b-16-u24-r13-builder-1` a le sha256 `e2018896967a69621d264576417fb16e6db34de10d7b75b4ed99522460a0a13a`. Il ne diffère de `b-16-u24-builder-1` (`5cfea240…`, égal à son journal) que par le nom et le bundle.
+
+**Volume de 2 Gi, et non 3** : mes notes précédentes disaient 3 Gi, la taille propre au banc. Contenu attendu : 1 481 821 382 octets au plus (paquets 237 583 618, index comptés deux fois 70 403 000, archives 101 798 924, `image.tar` 1 072 035 840), pour 2 147 483 648. Aucune retouche n'est donc utile.
+
+## Deux préalables nouveaux
+
+**Place sur `sc-build`.** L'autre session y a relevé 5 740 Mio libres sur 30 032 à 21:30Z (non relu ici). Au-dessous de 4 505 Mio, soit 15 %, le nœud purge des images. Avec un besoin compté de 1 500 Mio, il faut environ 6 005 Mio : **B serait refusé en l'état**.
+
+- D'où une étape `retrait` : supprimer **mon** PipelineRun `b-16-u24-builder-1`, qui emporte ses quatre TaskRuns, leurs pods et son volume. Son contenu attendu était de 1 269 661 094 octets, soit 1 211 Mio.
+- Il resterait alors environ 5 450 Mio après B, soit 18 % (calcul).
+- L'image qu'il a construite, `4f4bc2bc…`, n'a pas d'usage depuis que `dumb-init` est jugé « Risqué ». **Elle reste dans Zot**, avec signature, attestations et horodatages. Le journal de B et ceux des pods dans Loki restent aussi.
+- **Irréversible** pour les objets du cluster et le volume. Aucun autre script du dépôt ne nomme ce PipelineRun (`git grep`).
+
+**Événements Kubernetes.** Leur collecte est muette dans Loki depuis le 12/12 à 07:27:10Z, selon l'autre session : Alloy s'arrête de les suivre si l'API ne répond pas à son démarrage. Cela se reproduit donc à chaque allumage. Sans relance, les événements de B manqueraient dans Grafana. L'étape `alloy` joue la fonction `alloy_evenements` de [`redemarrer.sh`](../../08-trust-plane/redemarrer.sh), extraite telle quelle : le remède (b1) accepté par le propriétaire le 10/11. Elle passe par ssh sur `sc-stockage`.
+
+## Étapes de `u24-r13-b.sh`, écrit après l'accord
+
+Un journal par étape (`resultats/u24-r13-b-<étape>.log`), commité avant la suivante. Une étape refuse de tourner si son journal existe, ou si la précédente n'a pas fini sans écart.
+
+| Étape | Contenu |
+|---|---|
+| `sec` | hôte seul : épingles, fichiers signés, Zot jetable, rendu, valeurs du banc, témoins altérés |
+| `vm-demarrer` | seuils de l'hôte, démarrage des VM éteintes parmi les trois |
+| `reprise` | OpenBao descellé, TSA et Chains recréées, témoin de la TSA, un passage d'horodatage, étiquettes et politiques relues |
+| `alloy` | relance d'Alloy sur `sc-stockage`, événements de nouveau transmis |
+| `retrait` | archives de `b-16-u24-builder-1` sur l'hôte, puis suppression ; place mesurée avant et après |
+| `build` | gardes (place, DNS, mémoire), dry-run, **le PipelineRun**, comparaison au banc, provenance, horodatage, Grafana |
+| `vm-arreter` | arrêt propre des seules VM démarrées par le script, même après un échec |
+
+`alloy` passe avant `retrait` : la suppression laisse ainsi sa trace dans les événements et dans l'audit.
+
+## Prédictions
+
+### Avant le PipelineRun
+
+- **RB-1** Épingles lues dans le fichier signé : les cinq du tableau. Fichier de sha256 `ae479b97…`, signature acceptée. Zot jetable : les fichiers signés redonnent les digests. Confiance haute.
+- **RB-2** Rendu égal à `e2018896…`, deux chemins différents de `b-16-u24-builder-1`. Confiance haute.
+- **RB-3** VM : seuil de 37 172 Mo de mémoire disponible si les trois sont éteintes, 15 360 Mo sur `/home`. Tout répond en moins de 10 min. **La marge est mince, un refus est possible** ; le seuil n'est pas abaissé.
+- **RB-4** OpenBao scellé, puis descellé ; même clé `chains` (`815d0fbe…`) ; TSA et Chains 1/1, nées après le descellement ; un passage d'`horodatage` réussi. Confiance haute (fait à B le 25/12).
+- **RB-5** Étiquettes `16-u24-r13` sur `25756fe7…` et `6802c974…` ; les autres épingles servies ; ConfigMap `ca-snapshot-ubuntu` à `b918b8b1…` ; politiques `prefetch-deb-sortie` et `prefetch-deb-noble-sortie` égales au dépôt. Confiance haute. **Arrêt fermé** sinon.
+- **RB-6** Après la relance d'Alloy : au moins une ligne d'événement transmise en 5 min, aucune erreur de l'observateur. Confiance haute (mesuré le 10/11). **Arrêt fermé** : l'audit est une exigence.
+- **RB-7** Retrait : seulement si l'uid est `0b2565a1-bf4a-4b59-81b2-e672eec258d5`, si le run est signé et si les archives sont écrites. Ensuite, plus aucun objet de ce run ; les autres PipelineRuns, TaskRuns et volumes de `builds` inchangés ; `4f4bc2bc…` toujours servie, avec deux enveloppes vérifiées. Confiance haute.
+- **RB-8** Place rendue : entre 1 100 et 1 400 Mio. Confiance moyenne : les journaux et les couches des pods n'ont pas été comptés.
+- **RB-9** Garde de place, reprise de `disque_build` du banc : plus de 15 % libres après B. Confiance moyenne-haute, sur un chiffre de départ non relu. **Arrêt fermé** : rien n'est lancé sinon.
+- **RB-10** `c04cb4ae…` absent de `builds/builders/sbuild-ubuntu2404`, dépôt qui **existe déjà**. Contrôles de provenance joués d'abord sur `b-16-d12-builder-1`, qui a la même forme. Dry-run admis. Confiance haute.
+
+### PipelineRun
+
+- **RB-11** Réussi en moins de **1 200 s**. Somme des plus longues durées déjà vues : 301 s (`prefetch`, bookworm), 76 s, 405 s et 23 s (B du 25/12), soit 805 s. La borne de 900 s aurait été trop juste. Confiance moyenne-haute : deux sites distants.
+- **RB-12** Cinq TaskRuns réussis sur `sc-build`, Kata pour `construire` seule. `prefetch` et `preparer` en parallèle ; `prefetch-noble` après `prefetch` ; `construire` après les trois ; `publier` en dernier. Labels du pod de `prefetch-noble` : `prefetch-deb` et `prefetch-noble`. Confiance haute.
+- **RB-13** Images d'étape : celles du tableau, au digest. **Nom rapporté pour la graine** : `builds/builders/sbuild-debian13` et non `plateforme/graines/sbuild-debian13`, comme pour bookworm. Confiance moyenne : le digest est jugé, le nom doit être l'un des deux.
+- **RB-14** Journaux égaux au banc, durées retirées :
+  - `prefetch` : 2 index, `199 paquets, 133065812 octets` ;
+  - `prefetch-noble` : 4 index, `132 paquets, 104517806 octets` ;
+  - `preparer` : archives Go et Node ;
+  - `construire` : 5 témoins réseau, deux miroirs et deux archives revérifiés, racine `999a0ae4…`, chroot `835c2f4a…`, avec Go `978a326a…`, avec Node `3ec94193…`, couche du chroot `5fb368fa…`, `image.tar` de 1 072 035 840 octets.
+
+  Confiance moyenne-haute : une seule construction complète à ce jour, mais les deux B précédents ont redonné leur banc. La ligne `I: running…` porte un suffixe aléatoire : elle n'est pas comparée.
+- **RB-15** Cinq résultats `*ARTIFACT_INPUTS` égaux au banc : un pour `prefetch`, deux pour `prefetch-noble`, deux pour `preparer`. Confiance haute.
+- **RB-16** 0 ligne au motif `^ *W:`. Tmpfs à 275, 643, 1140, 1315 et 1771 Mo (± 10). `memory.peak` entre 1 800 613 889 et 6 442 450 944 octets (banc : 2 614 456 320). Le pic du tmpfs affiché par la tâche est relevé, non jugé.
+- **RB-17** **Critère** : `DIGEST_CONSTRUIT` = `IMAGE_DIGEST` = `c04cb4ae…`. Confiance moyenne-haute, comme RB-14.
+
+### Après
+
+- **RB-18** Catalogue : aucun nom retiré, aucun neuf dû à B. `c04cb4ae…` et `4f4bc2bc…` servies en lecture anonyme. Aucune étiquette d'image posée. Confiance haute.
+- **RB-19** PipelineRun et cinq TaskRuns signés par Chains. Deux enveloppes vérifiées par sa clé, une seule avec l'uid du PipelineRun ; la clé des tâches est refusée. Confiance haute.
+- **RB-20** La provenance cite, confiance haute :
+  - la pipeline `25756fe7` et les tâches `0af5fd86`, `18d7f11a`, `a4ec4cde`, `6802c974`, `d21931f3` ;
+  - les images `627a3614`, `b7521181`, `c7bebae2` ;
+  - les `InRelease` `0584fba3`, `cdb2f31d`, `b5e9600a` ;
+  - Go `2dfbca42` et Node `dcfc491f`.
+
+  Elle ne cite aucune de ces quinze empreintes :
+  - pipelines `858edfad`, `433eeb03`, `4e91e6d9`, `271dbb2f` ;
+  - `prefetch-deb` `c97c73d4`, `4dac0609` ; `preparer-builder` `b4635986` ;
+  - `construire-builder` `3a3c57c4` (l'épingle provisoire), `fda4f065`, `4a50d537`, `ee7e49ac` ;
+  - `InRelease` `77737fa4`, `ae07932d` ; amorce Debian `7378260c` ; ancienne image `4f4bc2bc`.
+
+  `0af5fd86`, `0584fba3` et `627a3614`, exclues au B précédent, sont ici attendues.
+- **RB-21** Horodatage : de 0 à 2 referrers en 5 min au plus. Confiance haute.
+- **RB-22** Grafana : des lignes pour chacun des cinq pods, audit de Zot en hausse, **au moins un événement Kubernetes du run**. Confiance haute, moyenne-haute pour les événements.
+- **RB-23** Disque de `sc-stockage` **presque stable** : entre −0,003 et +0,005. Les deux couches sont déjà dans Zot : `999a0ae4…` avec l'image de Debian 12, `5fb368fa…` avec celle du B précédent, et `dedupe` est actif. Le B de bookworm l'a déjà montré : +0,0169, soit à peu près sa seule couche de chroot. Confiance moyenne-haute.
+
+## Branches d'échec
+
+| Échec | Effet | Suite |
+|---|---|---|
+| Seuils de l'hôte non tenus | rien n'est touché | nouvel essai compris, seuils inchangés |
+| VM, `reprise` ou `alloy` en échec | rien n'est lancé ni retiré | arrêt des VM, question |
+| Uid, signature ou archive non conforme au retrait | rien n'est supprimé ni lancé | arrêt, question |
+| Suppression bloquée (finaliseurs) | rien de forcé, rien n'est lancé | arrêt, question |
+| Place encore insuffisante | B n'est pas lancé, le retrait est fait | arrêt, question |
+| `prefetch` ou `prefetch-noble` coupé par le DNS ou le site distant | rien n'est publié | **une** relance comprise |
+| Résolution, substitution ou construction refusée | rien n'est publié | question : au pire une étiquette neuve, deux signatures et quatre poussées |
+| **Digest différent de `c04cb4ae…`** | l'image est **quand même publiée et signée**, sans retrait possible | pièces gardées, question |
+| Chains ne signe pas | image publiée sans provenance | question, aucune relance |
+
+## Accord demandé (un seul envoi)
+
+Il couvre ceci, et rien d'autre :
+
+- **VM** : `virsh` en lecture, démarrage du réseau `supply-chain-poc` et des VM éteintes parmi `sc-stockage`, `sc-confiance` et `sc-build`, puis arrêt propre de celles que le script a démarrées.
+- **OpenBao** descellé puis contrôlé ; pods de la TSA et de Chains recréés ; témoin de la TSA.
+- **ssh sur `sc-stockage`**, pour relancer Alloy et lire son compteur et son journal.
+- **Suppression définitive** du PipelineRun `b-16-u24-builder-1`, de ses quatre TaskRuns, de leurs pods et de son volume.
+- **Un PipelineRun** `b-16-u24-r13-builder-1` : cinq pods, **dont un pod Kata privilégié**, un volume de 2 Gi, gardés. Sorties réseau vers `snapshot.debian.org` et `snapshot.ubuntu.com`, par les politiques en service.
+- **Zot** : l'image écrite par digest dans `builds/builders/sbuild-ubuntu2404` ; lectures anonymes.
+- **Signatures automatiques** de Chains et horodatage. Aucune signature par la clé des tâches.
+- **Lectures** : cluster (ni MESSAGE des événements, ni contenu de Secret), Grafana par le compte auditeur (comptes seulement).
+- **Une relance, une seule**, `b-16-u24-r13-builder-2` (rendu `0f265e61…`), si un prefetch échoue sur le DNS ou le téléchargement, sans somme ni taille différente. La garde de place est rejouée avant.
+- **Commits locaux**, un par étape. Aucune poussée git. **Toute autre reprise est une nouvelle question.**
+
+L'autre session attend un allumage pour retirer ses propres exécutions, sous son propre accord. Je lui ai proposé de le faire entre la fin de `build` et l'arrêt des VM, en l'attendant 15 min au plus. B n'en dépend pas. Une VM déjà allumée par elle au départ est laissée telle quelle et n'est pas arrêtée par ce script.
+
+## Ce que B ne dira pas
+
+- Aucun deb n'est encore construit avec cette image : c'est P. Node n'est pas exécuté.
+- La porte ne connaît pas ces tâches ; aucune cible en service ne lit cette image.
+
+## Budget
+
+Borne du chantier « racine Debian 13 » : 80 h, jusqu'au 2026-12-29T04:12:55Z.
