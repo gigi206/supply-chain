@@ -1,0 +1,48 @@
+# u24-r13-t2.sh vm-demarrer, 2026-12-25T21:45:49Z, HEAD aba29722, script ff540ca7d3193f90
+accord du propriétaire, recopié : « Signer et publier »
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+OK   étape repetition : journal : suivi et égal à HEAD
+OK   étape repetition : ligne de fin : 1
+## valeurs lues dans les fichiers
+  yq (https://github.com/mikefarah/yq/) version v4.55.1 ; Client version: 0.46.2 ; crane 0.20.6
+OK   construire-builder : sha256 de la tâche jouée par u24-r13-t-passage1.log : une valeur lue : 1
+OK   banc : ligne de fin sans écart : 1
+OK   construire-builder : bundle 16-u24 : une valeur lue : 1
+OK   construire-builder : sha256 du fichier signé 16-u24 : une valeur lue : 1
+OK   pipeline : bundle 16-u24 : une valeur lue : 1
+OK   pipeline : sha256 du fichier signé 16-u24 : une valeur lue : 1
+OK   tekton/tasks/construire-builder:16-d12 (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/pipelines/builder-sbuild:16-d12 (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/tasks/construire-builder:16 (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/pipelines/builder-sbuild:16 (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/tasks/construire-builder:07d (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/pipelines/builder-sbuild:07d (lue au matin du 25/12) : une valeur lue : 1
+avant : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 34828 Mo ; /home 40062 Mo libres
+OK   VM sc-stockage au départ (allumée = une autre session travaille : arrêt) : éteinte
+OK   VM sc-confiance au départ (allumée = une autre session travaille : arrêt) : éteinte
+OK   VM sc-build au départ (allumée = une autre session travaille : arrêt) : éteinte
+OK   VM sc-stockage définie : 1
+OK   VM sc-confiance définie : 1
+mémoire définie des deux VM : 18432 Mo ; avec 5500 pour les autres charges et 3000 de marge : 26932 Mo
+OK   seuils de l'hôte : 34862 Mo de mémoire disponible (seuil 26932), 40048 Mo libres sur /home (seuil 15360)
+sc-stockage : démarrée à 2026-12-25T21:45:59Z
+sc-confiance : démarrée à 2026-12-25T21:45:59Z
+  2 s : API
+  17 s : API
+  32 s : API
+  48 s : API
+  64 s : API
+  80 s : bail-sc-stockage webhook-tekton webhook-kyverno 
+  96 s : bail-sc-stockage webhook-tekton webhook-kyverno 
+  111 s : API
+  128 s : bail-sc-stockage webhook-kyverno 
+  144 s : bail-sc-stockage 
+  159 s : API
+  174 s : API
+  189 s : API
+  205 s : bail-sc-stockage webhook-kyverno 
+  220 s : tout répond
+OK   API, deux nœuds, webhooks de Tekton et de Kyverno, Zot, disque et Loki répondent : 236 s après le démarrage
+après : sc-stockage allumée ; sc-confiance allumée ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 24127 Mo ; /home 37947 Mo libres
+# fin de l'étape vm-demarrer : 2026-12-25T21:49:55Z
