@@ -140,6 +140,12 @@ Il couvre ceci, et rien d'autre :
 
 **VM** : l'autre session les a éteintes et dites libres à 22:40:27Z, sans allumage prévu. Une VM trouvée allumée au départ est laissée telle quelle, et ce script ne l'arrête pas.
 
+## Accord reçu
+
+« Retirer et lancer (Reco.) » : question posée le 25/12/2026 à 22:42:34Z, réponse « 1 » à **22:46:07Z** (journal de la session). Le script [`u24-r13-b.sh`](../u24-r13-b.sh) est écrit après cette réponse, dérivé de `u24-b.sh`.
+
+**Retrait essayé à blanc**, à 22:49:31Z, avec un faux cluster et de faux outils : cas conforme (seuls les dix objets du run partent, un run au nom proche reste), uid différent et journal vide (rien n'est supprimé), suppression bloquée (arrêt, rien de forcé). Un premier essai avait échoué par la faute du banc, sans rien tester ; le message du commit `b57e3965`, écrit juste avant, était donc en avance sur le résultat.
+
 ## Ce que B ne dira pas
 
 - Aucun deb n'est encore construit avec cette image : c'est P. Node n'est pas exécuté.
