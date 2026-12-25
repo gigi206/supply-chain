@@ -26,14 +26,20 @@ B lance **une fois** la pipeline signée à l'[envoi du 25/12](u24-r13-t2-predic
 
 ## Deux préalables nouveaux
 
-**Place sur `sc-build`.** L'autre session y a relevé 5 740 Mio libres sur 30 032 à 21:30Z (non relu ici). Au-dessous de 4 505 Mio, soit 15 %, le nœud purge des images. Avec un besoin compté de 1 500 Mio, il faut environ 6 005 Mio : **B serait refusé en l'état**.
+**Place sur `sc-build`.** L'autre session a retiré ses deux exécutions et y a relevé **6 357 Mio libres** sur 30 032 à 22:38:42Z (son message, non relu ici). Au-dessous de 4 505 Mio, soit 15 %, le nœud purge des images. Avec un besoin compté de 1 500 Mio, il faut environ 6 005 Mio.
 
-- D'où une étape `retrait` : supprimer **mon** PipelineRun `b-16-u24-builder-1`, qui emporte ses quatre TaskRuns, leurs pods et son volume. Son contenu attendu était de 1 269 661 094 octets, soit 1 211 Mio.
-- Il resterait alors environ 5 450 Mio après B, soit 18 % (calcul).
+| | Reste après le besoin compté | Marge sur le seuil |
+|---|---|---|
+| Sans rien retirer | 4 857 Mio, 16,2 % | 352 Mio |
+| Avec le retrait proposé | environ 6 068 Mio, 20,2 % (calcul) | environ 1 560 Mio |
+
+- **Retrait proposé** : supprimer **mon** PipelineRun `b-16-u24-builder-1`, qui emporte ses quatre TaskRuns, leurs pods et son volume (contenu attendu : 1 269 661 094 octets, soit 1 211 Mio).
+- **Pourquoi, alors que la place suffirait** : la marge est mince sur un chiffre non relu, un refus coûterait un allumage, et B laisse lui-même un volume gardé, avant P.
 - L'image qu'il a construite, `4f4bc2bc…`, n'a pas d'usage depuis que `dumb-init` est jugé « Risqué ». **Elle reste dans Zot**, avec signature, attestations et horodatages. Le journal de B et ceux des pods dans Loki restent aussi.
 - **Irréversible** pour les objets du cluster et le volume. Aucun autre script du dépôt ne nomme ce PipelineRun (`git grep`).
+- Si ce choix est retenu, le retrait est fait **quelle que soit la place mesurée**. Sinon, l'étape n'est pas jouée et la garde de place décide seule.
 
-**Événements Kubernetes.** Leur collecte est muette dans Loki depuis le 12/12 à 07:27:10Z, selon l'autre session : Alloy s'arrête de les suivre si l'API ne répond pas à son démarrage. Cela se reproduit donc à chaque allumage. Sans relance, les événements de B manqueraient dans Grafana. L'étape `alloy` joue la fonction `alloy_evenements` de [`redemarrer.sh`](../../08-trust-plane/redemarrer.sh), extraite telle quelle : le remède (b1) accepté par le propriétaire le 10/11. Elle passe par ssh sur `sc-stockage`.
+**Événements Kubernetes.** Leur collecte est muette dans Loki depuis le 12/12 à 07:27:10Z, selon l'autre session : Alloy s'arrête de les suivre si l'API ne répond pas à son démarrage. Cela peut donc se reproduire à chaque allumage. L'autre session a rétabli la collecte à 22:36:12Z, puis éteint les VM. Sans relance, les événements de B manqueraient dans Grafana. L'étape `alloy` joue la fonction `alloy_evenements` de [`redemarrer.sh`](../../08-trust-plane/redemarrer.sh), extraite telle quelle : le remède (b1) accepté par le propriétaire le 10/11. Elle passe par ssh et `sudo` sur `sc-stockage`. L'autre session a vu l'alerte `LignesPerdues` après sa relance, Loki refusant les événements trop anciens : attendu ici, relevé sans être jugé.
 
 ## Étapes de `u24-r13-b.sh`, écrit après l'accord
 
@@ -43,13 +49,13 @@ Un journal par étape (`resultats/u24-r13-b-<étape>.log`), commité avant la su
 |---|---|
 | `sec` | hôte seul : épingles, fichiers signés, Zot jetable, rendu, valeurs du banc, témoins altérés |
 | `vm-demarrer` | seuils de l'hôte, démarrage des VM éteintes parmi les trois |
-| `reprise` | OpenBao descellé, TSA et Chains recréées, témoin de la TSA, un passage d'horodatage, étiquettes et politiques relues |
 | `alloy` | relance d'Alloy sur `sc-stockage`, événements de nouveau transmis |
-| `retrait` | archives de `b-16-u24-builder-1` sur l'hôte, puis suppression ; place mesurée avant et après |
+| `reprise` | OpenBao descellé, TSA et Chains recréées, témoin de la TSA, un passage d'horodatage, étiquettes et politiques relues |
+| `retrait` (si choisi) | archives de `b-16-u24-builder-1` sur l'hôte, puis suppression ; place mesurée avant et après |
 | `build` | gardes (place, DNS, mémoire), dry-run, **le PipelineRun**, comparaison au banc, provenance, horodatage, Grafana |
 | `vm-arreter` | arrêt propre des seules VM démarrées par le script, même après un échec |
 
-`alloy` passe avant `retrait` : la suppression laisse ainsi sa trace dans les événements et dans l'audit.
+`alloy` passe juste après l'allumage, comme dans `redemarrer.sh` : les événements du descellement, du retrait et de B sont ainsi collectés.
 
 ## Prédictions
 
@@ -62,8 +68,8 @@ Un journal par étape (`resultats/u24-r13-b-<étape>.log`), commité avant la su
 - **RB-5** Étiquettes `16-u24-r13` sur `25756fe7…` et `6802c974…` ; les autres épingles servies ; ConfigMap `ca-snapshot-ubuntu` à `b918b8b1…` ; politiques `prefetch-deb-sortie` et `prefetch-deb-noble-sortie` égales au dépôt. Confiance haute. **Arrêt fermé** sinon.
 - **RB-6** Après la relance d'Alloy : au moins une ligne d'événement transmise en 5 min, aucune erreur de l'observateur. Confiance haute (mesuré le 10/11). **Arrêt fermé** : l'audit est une exigence.
 - **RB-7** Retrait : seulement si l'uid est `0b2565a1-bf4a-4b59-81b2-e672eec258d5`, si le run est signé et si les archives sont écrites. Ensuite, plus aucun objet de ce run ; les autres PipelineRuns, TaskRuns et volumes de `builds` inchangés ; `4f4bc2bc…` toujours servie, avec deux enveloppes vérifiées. Confiance haute.
-- **RB-8** Place rendue : entre 1 100 et 1 400 Mio. Confiance moyenne : les journaux et les couches des pods n'ont pas été comptés.
-- **RB-9** Garde de place, reprise de `disque_build` du banc : plus de 15 % libres après B. Confiance moyenne-haute, sur un chiffre de départ non relu. **Arrêt fermé** : rien n'est lancé sinon.
+- **RB-8** Place rendue : entre 1 100 et 1 400 Mio. Lecture répétée pendant 5 min au plus, les chiffres du kubelet étant en retard. Confiance moyenne : les journaux et les couches des pods n'ont pas été comptés.
+- **RB-9** Garde de place, reprise de `disque_build` du banc : plus de 15 % libres après B. Confiance haute avec le retrait, moyenne-haute sans. **Arrêt fermé** : rien n'est lancé sinon.
 - **RB-10** `c04cb4ae…` absent de `builds/builders/sbuild-ubuntu2404`, dépôt qui **existe déjà**. Contrôles de provenance joués d'abord sur `b-16-d12-builder-1`, qui a la même forme. Dry-run admis. Confiance haute.
 
 ### PipelineRun
@@ -111,7 +117,7 @@ Un journal par étape (`resultats/u24-r13-b-<étape>.log`), commité avant la su
 | VM, `reprise` ou `alloy` en échec | rien n'est lancé ni retiré | arrêt des VM, question |
 | Uid, signature ou archive non conforme au retrait | rien n'est supprimé ni lancé | arrêt, question |
 | Suppression bloquée (finaliseurs) | rien de forcé, rien n'est lancé | arrêt, question |
-| Place encore insuffisante | B n'est pas lancé, le retrait est fait | arrêt, question |
+| Place insuffisante | B n'est pas lancé ; le retrait, s'il est choisi, est fait | arrêt, question |
 | `prefetch` ou `prefetch-noble` coupé par le DNS ou le site distant | rien n'est publié | **une** relance comprise |
 | Résolution, substitution ou construction refusée | rien n'est publié | question : au pire une étiquette neuve, deux signatures et quatre poussées |
 | **Digest différent de `c04cb4ae…`** | l'image est **quand même publiée et signée**, sans retrait possible | pièces gardées, question |
@@ -122,17 +128,17 @@ Un journal par étape (`resultats/u24-r13-b-<étape>.log`), commité avant la su
 Il couvre ceci, et rien d'autre :
 
 - **VM** : `virsh` en lecture, démarrage du réseau `supply-chain-poc` et des VM éteintes parmi `sc-stockage`, `sc-confiance` et `sc-build`, puis arrêt propre de celles que le script a démarrées.
-- **OpenBao** descellé puis contrôlé ; pods de la TSA et de Chains recréés ; témoin de la TSA.
-- **ssh sur `sc-stockage`**, pour relancer Alloy et lire son compteur et son journal.
-- **Suppression définitive** du PipelineRun `b-16-u24-builder-1`, de ses quatre TaskRuns, de leurs pods et de son volume.
-- **Un PipelineRun** `b-16-u24-r13-builder-1` : cinq pods, **dont un pod Kata privilégié**, un volume de 2 Gi, gardés. Sorties réseau vers `snapshot.debian.org` et `snapshot.ubuntu.com`, par les politiques en service.
+- **OpenBao** descellé (`openbao.sh deverrouiller`) puis contrôlé ; pods de la TSA et de Chains supprimés pour être recréés ; témoin de la TSA, qui réapplique `tsa/horodatage.yaml` inchangé, lance le pod `j5-temoin` et signe un horodatage.
+- **ssh et `sudo` sur `sc-stockage`**, pour relancer Alloy et lire son état, son compteur et son journal.
+- **Seulement si l'option est choisie : suppression définitive** du PipelineRun `b-16-u24-builder-1`, de ses quatre TaskRuns, de leurs pods et de son volume.
+- **Un PipelineRun** `b-16-u24-r13-builder-1` : cinq pods, **dont un pod Kata privilégié**, un volume de 2 Gi, gardés. Dry-run serveur avant la création. S'y ajoutent les pods que le cluster crée et retire lui-même : l'affinity assistant de Tekton, et le pod auxiliaire de `local-path`, **qui tourne en root**, à la création et à la suppression d'un volume. Sorties réseau vers `snapshot.debian.org` et `snapshot.ubuntu.com`, par les politiques en service.
 - **Zot** : l'image écrite par digest dans `builds/builders/sbuild-ubuntu2404` ; lectures anonymes.
 - **Signatures automatiques** de Chains et horodatage. Aucune signature par la clé des tâches.
-- **Lectures** : cluster (ni MESSAGE des événements, ni contenu de Secret), Grafana par le compte auditeur (comptes seulement).
+- **Lectures** : cluster (ni MESSAGE des événements, ni contenu de Secret), disque et réglages de `sc-build` par le proxy du kubelet (`stats/summary`, `configz`), Grafana par le compte auditeur (comptes seulement).
 - **Une relance, une seule**, `b-16-u24-r13-builder-2` (rendu `0f265e61…`), si un prefetch échoue sur le DNS ou le téléchargement, sans somme ni taille différente. La garde de place est rejouée avant.
 - **Commits locaux**, un par étape. Aucune poussée git. **Toute autre reprise est une nouvelle question.**
 
-L'autre session attend un allumage pour retirer ses propres exécutions, sous son propre accord. Je lui ai proposé de le faire entre la fin de `build` et l'arrêt des VM, en l'attendant 15 min au plus. B n'en dépend pas. Une VM déjà allumée par elle au départ est laissée telle quelle et n'est pas arrêtée par ce script.
+**VM** : l'autre session les a éteintes et dites libres à 22:40:27Z, sans allumage prévu. Une VM trouvée allumée au départ est laissée telle quelle, et ce script ne l'arrête pas.
 
 ## Ce que B ne dira pas
 
@@ -142,3 +148,7 @@ L'autre session attend un allumage pour retirer ses propres exécutions, sous so
 ## Budget
 
 Borne du chantier « racine Debian 13 » : 80 h, jusqu'au 2026-12-29T04:12:55Z.
+
+## Relectures
+
+Approche relue par le conseiller avant l'écriture ; texte relu **après** `08491d02`. Retouches faites ensuite, **non relues** : place mesurée par l'autre session, retrait devenu un choix, `alloy` avant `reprise`, accord détaillé. Contrôle ajouté sur son conseil, à sec : aucune des quinze empreintes exclues ne figure dans les six fichiers signés.
