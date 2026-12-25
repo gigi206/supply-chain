@@ -1,0 +1,166 @@
+
+######## Allumage
+ ID   Nom            État
+----------------------------
+ -    macOS-Sonoma   fermé
+ -    sc-build       fermé
+ -    sc-confiance   fermé
+ -    sc-replay      fermé
+ -    sc-stockage    fermé
+
+Mem:           62740       26572       11757       11458       36572       36167
+allumage demandé à 2026-12-25T22:32:32Z
+Domaine 'sc-stockage' démarré
+
+Domaine 'sc-confiance' démarré
+
+Domaine 'sc-build' démarré
+
+nœuds 3, Cilium 3/3, Loki 200 à 2026-12-25T22:36:06Z
+
+######## Événements gardés
+## evenements, début 2026-12-25T22:36:06Z, f4b4f12d
+     gardés : evenements-builds-20261225T223606Z.json
+     encore dans l'API, événements des deux runs : 147
+OK   témoin, audit-zot présent dans Loki : oui
+     Loki, 21:00Z à 21:31Z : 0 événement(s), dont 0 des deux runs
+## evenements, fin 2026-12-25T22:36:07Z : 1 contrôles, 0 écart(s)
+
+######## Alloy
+## alloy, début 2026-12-25T22:36:12Z, f4b4f12d
+accord du propriétaire : « 1 (Tout faire) »
+OK   API prête, trois nœuds : 3
+active
+     Alloy redémarré à 2026-12-25T22:36:12Z
+OK   événement postérieur au redémarrage dans Loki : oui
+OK   observateur arrêté sur erreur depuis : 0
+     Loki, 21:00Z à 21:31Z : 28 événement(s), dont 1 des deux runs (141 dans l'API à 21:47Z)
+## alloy, fin 2026-12-25T22:36:39Z : 3 contrôles, 0 écart(s)
+
+######## Descellement
+## reprise, début 2026-12-25T22:36:39Z, f4b4f12d
+accord du propriétaire : « 1 (Tout faire) »
+[confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh deverrouiller controle
+# openbao.sh deverrouiller, 2026-12-25T22:36:40Z
+{"sealed":false,"t":1,"n":1,"progress":0}
+{"initialized":true,"sealed":false,"version":"2.7.2","storage_type":"raft","ha_enabled":true}
+# openbao.sh controle, 2026-12-25T22:36:46Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
+OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
+OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
+deployment "timestamp-authority" successfully rolled out
+deployment "tekton-chains-controller" successfully rolled out
+[confiance:tsa] $ poc/bricks/08-trust-plane/tsa.sh temoin
+# tsa.sh temoin, 2026-12-25T22:36:56Z
+## jeton témoin, depuis l'espace horodatage
+JOINT|essai 1
+Generating a new signed timestamp
+Artifact timestamped at 2026-12-25 22:36:58 +0000 UTC
+Wrote timestamp response to temoin.tsr
+VERIFICATION_TIMESTAMP_CLI|Successfully verified timestamp temoin.tsr
+OK   chaîne servie par le TSA = chaîne émise (feuille de la clé Transit, racine TSA)
+Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Dec 25 22:36:58 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x3872870508CD6AD6947339A551124728E009B568 TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
+OK   jeton vérifié sur l'hôte par openssl ts -verify (racine TSA, feuille de la clé Transit)
+OK   jeton confronté à un autre contenu (openssl) : refusé (message imprint mismatch)
+OK   jeton confronté à la CA TLS du PoC (openssl) : refusé (certificate verify error)
+OK   OpenBao, Chains, TSA : descellé 1/1 1/1
+OK   horodatage, un passage réussi après la reprise : oui
+     FIN|27 image(s), 100 enveloppe(s) : 0 horodatée(s), 98 déjà, 2 refusée(s), 1 anomalie(s)|sc-stockage.poc.test:5000 (builds) → sc-stockage.poc.test:5000/horodatage/bundles
+## reprise, fin 2026-12-25T22:37:28Z : 2 contrôles, 0 écart(s)
+
+######## Retrait
+## retirer, début 2026-12-25T22:37:32Z, f4b4f12d
+accord du propriétaire : « 1 (Tout faire) »
+OK   OpenBao, Chains, nœud sc-build : descellé 1/1 True
+OK   closure-publie-deb, même objet que l'archive, signé : 3e3ce214-af28-4cc5-aed0-851bed9984c4 true
+OK   closure-publie-rpm, même objet que l'archive, signé : 02c8c737-d822-47c6-b400-cbcf9d125430 true
+     à retirer : PersistentVolumeClaim/pvc-1bb934a96b PersistentVolumeClaim/pvc-f4120a62e8 PipelineRun/closure-publie-deb PipelineRun/closure-publie-rpm Pod/closure-publie-deb-construire-pod Pod/closure-publie-deb-preparer-pod Pod/closure-publie-deb-publier-pod Pod/closure-publie-rpm-construire-pod Pod/closure-publie-rpm-preparer-pod Pod/closure-publie-rpm-publier-pod TaskRun/closure-publie-deb-construire TaskRun/closure-publie-deb-preparer TaskRun/closure-publie-deb-publier TaskRun/closure-publie-rpm-construire TaskRun/closure-publie-rpm-preparer TaskRun/closure-publie-rpm-publier
+pipelinerun.tekton.dev "closure-publie-deb" deleted from builds namespace
+pipelinerun.tekton.dev "closure-publie-rpm" deleted from builds namespace
+OK   objets restants : aucun
+OK   autres runs et volumes de builds inchangés : oui
+     sc-build : 5738 puis 6354 Mio libres
+     seuil de 6 Gio : atteint
+## retirer, fin 2026-12-25T22:38:23Z : 5 contrôles, 0 écart(s)
+
+######## Audit du retrait
+2026-12-25T22:38:37Z
+sources : audit-k8s audit-zot evenements-k8s journal pods rke2
+== lignes citant closure-publie depuis le retrait, par source
+audit-k8s=28 evenements-k8s=8 pods=121
+== suppressions vues
+2026-12-25T22:37:35.271897Z delete system:admin pipelineruns/closure-publie-deb 200
+2026-12-25T22:37:56.512115Z delete system:serviceaccount:kube-system:generic-garbage-collector taskruns/closure-publie-deb-publier 200
+2026-12-25T22:37:56.512164Z delete system:serviceaccount:kube-system:generic-garbage-collector taskruns/closure-publie-deb-construire 200
+2026-12-25T22:37:56.512437Z delete system:serviceaccount:kube-system:generic-garbage-collector taskruns/closure-publie-deb-preparer 200
+2026-12-25T22:37:56.691404Z delete system:admin pipelineruns/closure-publie-rpm 200
+2026-12-25T22:37:56.780503Z delete system:serviceaccount:kube-system:generic-garbage-collector taskruns/closure-publie-rpm-construire 200
+2026-12-25T22:37:56.780868Z delete system:serviceaccount:kube-system:generic-garbage-collector taskruns/closure-publie-rpm-publier 200
+2026-12-25T22:37:56.781807Z delete system:serviceaccount:kube-system:generic-garbage-collector taskruns/closure-publie-rpm-preparer 200
+2026-12-25T22:37:58.613569Z delete system:serviceaccount:kube-system:generic-garbage-collector pods/closure-publie-deb-publier-pod 200
+2026-12-25T22:37:58.616116Z delete system:serviceaccount:kube-system:generic-garbage-collector pods/closure-publie-rpm-publier-pod 200
+2026-12-25T22:37:58.722540Z delete system:serviceaccount:kube-system:generic-garbage-collector pods/closure-publie-rpm-construire-pod 200
+2026-12-25T22:37:58.736692Z delete system:serviceaccount:kube-system:generic-garbage-collector pods/closure-publie-deb-preparer-pod 200
+2026-12-25T22:37:58.809917Z delete system:serviceaccount:kube-system:generic-garbage-collector pods/closure-publie-rpm-preparer-pod 200
+2026-12-25T22:37:58.810825Z delete system:serviceaccount:kube-system:generic-garbage-collector pods/closure-publie-deb-construire-pod 200
+== événements k8s par jour, après le redémarrage
+23/12 : 2
+24/12 : 2
+25/12 : 986
+== journal d'Alloy depuis 22:36
+ts=2026-12-25T22:36:14.201438247Z level=error msg="final error sending batch, no retries left, dropping data" component_path=/ component_id=loki.write.sortie component=endpoint host=192.168.161.13:3100 status=400 tenant="" error="server returned HTTP status 400 Bad Request (400): entry with timestamp 2026-12-25 21:03:47 +0000 UTC ignored, reason: 'entry too far behind, entry timestamp is: 2026-12-25T21:03:47Z, oldest
+ts=2026-12-25T22:36:14.295314074Z level=error msg="final error sending batch, no retries left, dropping data" component_path=/ component_id=loki.write.sortie component=endpoint host=192.168.161.13:3100 status=400 tenant="" error="server returned HTTP status 400 Bad Request (400): entry with timestamp 2026-12-25 21:01:31 +0000 UTC ignored, reason: 'entry too far behind, entry timestamp is: 2026-12-25T21:01:31Z, oldest
+ts=2026-12-25T22:36:14.364819798Z level=error msg="final error sending batch, no retries left, dropping data" component_path=/ component_id=loki.write.sortie component=endpoint host=192.168.161.13:3100 status=400 tenant="" error="server returned HTTP status 400 Bad Request (400): entry with timestamp 2026-12-25 19:37:49 +0000 UTC ignored, reason: 'entry too far behind, entry timestamp is: 2026-12-25T19:37:49Z, oldest
+ts=2026-12-25T22:36:15.346924136Z level=error msg="final error sending batch, no retries left, dropping data" component_path=/ component_id=loki.write.sortie component=endpoint host=192.168.161.13:3100 status=400 tenant="" error="server returned HTTP status 400 Bad Request (400): 1 errors like: entry for stream '{instance=\"loki.source.kubernetes_events.evenements\", job=\"evenements-k8s\", namespace=\"horodatage\", 
+== journal d'audit de l'API sur sc-confiance
+2026-12-25T21:13:34.997555Z system:serviceaccount:kube-system:cilium ciliumendpoints/closure-publie-deb-preparer-pod 200
+2026-12-25T21:25:03.152611Z system:serviceaccount:kube-system:cilium ciliumendpoints/closure-publie-deb-construire-pod 200
+2026-12-25T21:25:13.337042Z system:serviceaccount:kube-system:cilium ciliumendpoints/closure-publie-deb-publier-pod 200
+2026-12-25T21:26:35.493523Z system:serviceaccount:kube-system:cilium ciliumendpoints/closure-publie-rpm-preparer-pod 200
+2026-12-25T21:29:10.718177Z system:serviceaccount:kube-system:cilium ciliumendpoints/closure-publie-rpm-construire-pod 200
+2026-12-25T21:29:17.579021Z system:serviceaccount:kube-system:cilium ciliumendpoints/closure-publie-rpm-publier-pod 200
+2026-12-25T22:37:35.271897Z system:admin pipelineruns/closure-publie-deb 200
+2026-12-25T22:37:56.512115Z system:serviceaccount:kube-system:generic-garbage-collector taskruns/closure-publie-deb-publier 200
+2026-12-25T22:37:56.512164Z system:serviceaccount:kube-system:generic-garbage-collector taskruns/closure-publie-deb-construire 200
+2026-12-25T22:37:56.512437Z system:serviceaccount:kube-system:generic-garbage-collector taskruns/closure-publie-deb-preparer 200
+2026-12-25T22:37:56.691404Z system:admin pipelineruns/closure-publie-rpm 200
+2026-12-25T22:37:56.780503Z system:serviceaccount:kube-system:generic-garbage-collector taskruns/closure-publie-rpm-construire 200
+2026-12-25T22:37:56.780868Z system:serviceaccount:kube-system:generic-garbage-collector taskruns/closure-publie-rpm-publier 200
+2026-12-25T22:37:56.781807Z system:serviceaccount:kube-system:generic-garbage-collector taskruns/closure-publie-rpm-preparer 200
+2026-12-25T22:37:58.613569Z system:serviceaccount:kube-system:generic-garbage-collector pods/closure-publie-deb-publier-pod 200
+2026-12-25T22:37:58.616116Z system:serviceaccount:kube-system:generic-garbage-collector pods/closure-publie-rpm-publier-pod 200
+2026-12-25T22:37:58.722540Z system:serviceaccount:kube-system:generic-garbage-collector pods/closure-publie-rpm-construire-pod 200
+2026-12-25T22:37:58.736692Z system:serviceaccount:kube-system:generic-garbage-collector pods/closure-publie-deb-preparer-pod 200
+2026-12-25T22:37:58.809917Z system:serviceaccount:kube-system:generic-garbage-collector pods/closure-publie-rpm-preparer-pod 200
+2026-12-25T22:37:58.810825Z system:serviceaccount:kube-system:generic-garbage-collector pods/closure-publie-deb-construire-pod 200
+runs en cours : 0 ; sans signature : 0
+alerte firing ScanEnRetard builds/scan/sample-app
+alerte firing ScanEnRetard builds/scan/sample-app-deb
+alerte firing LignesPerdues 
+sc-build : 6357 Mio libres
+2026-12-25T22:38:42Z
+
+######## Audit de l'essai, extinction
+essai, lignes citant closure-publie : audit-k8s=724 evenements-k8s=1 journal=52 pods=1205 rke2=104 (plafond 5000)
+créations dans audit-k8s :
+  2026-12-25T21:13:09Z system:admin pipelineruns/closure-publie-deb 201
+  2026-12-25T21:13:09Z system:serviceaccount:kube-system:statefulset-controller pods/affinity-assistant-a411d41297-0 201
+  2026-12-25T21:13:09Z system:serviceaccount:tekton-pipelines:tekton-pipelines-controller taskruns/closure-publie-deb-preparer 201
+  2026-12-25T21:13:10Z system:serviceaccount:tekton-pipelines:tekton-pipelines-controller pods/closure-publie-deb-preparer-pod 201
+  2026-12-25T21:13:14Z system:kube-scheduler pods/closure-publie-deb-preparer-pod 201
+  2026-12-25T21:13:34Z system:kube-scheduler pods/closure-publie-deb-construire-pod 201
+  2026-12-25T21:13:34Z system:serviceaccount:tekton-pipelines:tekton-pipelines-controller pods/closure-publie-deb-construire-pod 201
+  2026-12-25T21:13:34Z system:serviceaccount:tekton-pipelines:tekton-pipelines-controller taskruns/closure-publie-deb-construire 201
+  2026-12-25T21:25:02Z system:kube-scheduler pods/closure-publie-deb-publier-pod 201
+  2026-12-25T21:25:02Z system:serviceaccount:tekton-pipelines:tekton-pipelines-controller pods/closure-publie-deb-publier-pod 201
+  2026-12-25T21:25:02Z system:serviceaccount:tekton-pipelines:tekton-pipelines-controller taskruns/closure-publie-deb-publier 201
+  2026-12-25T21:26:15Z system:admin pipelineruns/closure-publie-rpm 201
+LignesPerdues : firing depuis 2026-12-25T22:36:37.032691222Z ; règle : sum by (reason) (increase(loki_write_dropped_entries_total{job="alloy"}[10m])) > 0 ; 
+extinction demandée à 2026-12-25T22:38:53Z
+Le domaine 'sc-build' est en cours de fermeture
+
+Le domaine 'sc-confiance' est en cours de fermeture
+
+Le domaine 'sc-stockage' est en cours de fermeture
+
+à 2026-12-25T22:40:27Z, en marche : .

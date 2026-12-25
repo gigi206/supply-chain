@@ -104,3 +104,19 @@ Lu pendant un allumage de la session de la brique 16, sans rien écrire dans le 
 | RE-2 | Des événements des deux runs arrivent dans Loki si l'API les a encore. Nombre non prédit : certains peuvent avoir expiré, ou être refusés par Loki comme trop anciens |
 | RE-3 | Après descellement, les deux runs, leurs pods et leurs volumes disparaissent ; les autres runs et volumes de `builds` sont inchangés |
 | RE-4 | `sc-build` gagne de la place ; aucune valeur prédite, ni que le seuil de 6 Gio soit atteint |
+
+## Retrait joué (écrit le 2026-12-25T22:40:44Z)
+
+Accord : « 1 » (« Tout faire »). Journal : [resultats/publication-retrait.txt](resultats/publication-retrait.txt). VM demandées à 22:32:32Z, relues éteintes à 22:40:27Z.
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| RE-1 | Alloy redémarré à 22:36:12Z : aucun arrêt de l'observateur, événements postérieurs présents dans Loki 27 s après au plus | **tenue** |
+| RE-2 | **1** événement des deux runs arrivé dans Loki, sur 147 encore dans l'API : Loki refuse les autres, `entry too far behind` | **tenue**, mais le rattrapage est presque nul |
+| RE-3 | Deux PipelineRuns, six TaskRuns, six pods et deux volumes supprimés ; autres runs et volumes inchangés | **tenue** |
+| RE-4 | `sc-build` : 5738 puis 6354 Mio libres, 6357 juste avant l'extinction ; seuil de 6 Gio atteint, de 210 Mio | **tenue** |
+
+- **Audit, à corriger par rapport à la section du 25/12 sur les événements** : « l'exigence d'audit n'est pas tenue » était trop large. Seule la source `evenements-k8s` manquait. Pour l'essai, Loki a 724 lignes d'`audit-k8s` (créations des runs, TaskRuns et pods, avec leur auteur) et 1205 lignes de pods. Les suppressions du retrait y sont aussi, avec leur auteur.
+- **Événements perdus pour Loki** : ceux de `builds` restent sur l'hôte (`evenements-builds-20261225T223606Z.json`).
+- **Effet du redémarrage** : l'alerte `LignesPerdues` s'est déclenchée à 22:36:37Z, à cause de ces refus. `EvenementsMuets` n'était plus active à 22:38Z. Les deux `ScanEnRetard` restent.
+- **Non durable** : Alloy reperdra l'observateur à chaque démarrage antérieur à l'API.
