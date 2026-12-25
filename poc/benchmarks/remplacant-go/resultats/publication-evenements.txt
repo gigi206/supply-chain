@@ -79,3 +79,5 @@ derniers jours :
 2026-11-28 événements : non ; témoin audit-zot : non
 
 ######## Événements gardés sur l'hôte
+sauvegarde de tous les espaces, 21:48:57Z : échec, API injoignable
+builds seul, tous objets, lus à 21:47:04Z : 1392 événements, de 2026-12-23T22:24:44Z à 2026-12-25T21:29:16Z
