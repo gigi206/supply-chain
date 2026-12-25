@@ -103,3 +103,33 @@ La boucle fermée est circulaire : elle dit que le verrou se suffit, pas que sbu
 Hôte seul, sans sudo ni pod (`unshare`). Dossier : `~/.cache/supply-chain-poc/16/u24-l2`, effacé à la fin. Place : environ 1 Go sur `/home`. Les VM sont allumées par une autre session : la mémoire disponible est relue avant l'extraction, avec un seuil de 4 000 Mo.
 
 Script `u24-l2.sh`, écrit d'après `d12-l2.sh` après le commit de ce texte, puis commité, relu et lancé. Durée : une minute environ (34 et 37 s pour Debian 12, témoin et tirage compris).
+
+## Résultat (25/12/2026) : L2 tenue, 0 écart, verrou candidat
+
+Passage unique, de 19:46:41Z à 19:47:08Z, sur `a25b54f8` ([journal](u24-l2.log)) : **35 OK, 0 KO, 0 écart**. Le dossier de travail est effacé.
+
+| N° | Issue | Mesure |
+|---|---|---|
+| LU-1 | **tenue** | `curl` sans réseau : code 6 ; interface : `lo` seule |
+| LU-2, LU-3 | **tenues** | index et chroot égaux au journal de B ; 132 paquets ; apt 2.8.4ubuntu0.1, dpkg-dev 1.22.6ubuntu6.6 |
+| LU-4 | **tenue** | 0 retrait, 0 mise à niveau ; 0 alerte de signature |
+| LU-5 | **tenue** | ni `nodejs` ni `libnode*` |
+| LU-6 | **tenue** | 35 lignes `Inst` |
+| LU-7 | **tenue** | F = {`dumb-init 1.2.5-3`, `fakeroot 1.33-1`, `libfakeroot 1.33-1`} ; `pseudo` n'est pas choisi |
+| LU-8, LU-9 | **tenues** | 0 paquet exclu ; 118 lignes déjà dans le chroot, égales à l'octet |
+| LU-10 | **tenue** | un seul paquet de `universe` : `dumb-init` |
+| LU-11 | **tenue** | 153 lignes : clôture de 150, plus F de 3 ; 119 199 266 octets |
+| LU-12 | **tenue** | boucle fermée : mêmes 35 installés, même clôture |
+| LU-13 | **tenue** | en étapes séparées : 0, 32 et 3 installés, les mêmes 35 paquets |
+
+**Verrou candidat** : [`ubuntu2404/verrou-deb.txt`](../ubuntu2404/verrou-deb.txt), 153 lignes, sha256 `f725480a…`.
+
+### Lecture
+
+- **Côté deb, `universe` ne sert plus qu'à `dumb-init`**, Node étant sorti. Un sbuild qui ne le demande pas rendrait la fermeture entièrement `main` (déduit de LU-7 et LU-10, pas rejoué).
+- **À juger à D** : que sbuild 0.85.7 installe ces 35 paquets en une étape, et que le `.buildinfo` déclare les 150 de la clôture.
+- **Ce que L2 ne dit pas** : rien sur la santé de `dumb-init`, ni sur le chroot publié (l'égalité de son `dpkg/status` est déduite).
+
+### Suite
+
+Le [relevé de santé de `dumb-init`](u24-dumb-init-predictions.md) est préparé à sec et demande un accord nommé (deux hôtes). Viennent ensuite le verdict au doc 04, puis P.
