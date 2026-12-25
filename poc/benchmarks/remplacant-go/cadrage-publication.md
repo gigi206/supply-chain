@@ -120,3 +120,5 @@ Accord : « 1 » (« Tout faire »). Journal : [resultats/publication-retrait.tx
 - **Événements perdus pour Loki** : ceux de `builds` restent sur l'hôte (`evenements-builds-20261225T223606Z.json`).
 - **Effet du redémarrage** : l'alerte `LignesPerdues` s'est déclenchée à 22:36:37Z, à cause de ces refus. `EvenementsMuets` n'était plus active à 22:38Z. Les deux `ScanEnRetard` restent.
 - **Non durable** : Alloy reperdra l'observateur à chaque démarrage antérieur à l'API.
+
+**Précision du 2026-12-25T22:40:57Z, le remède existait déjà.** Le 10/11, le propriétaire a décidé le remède `(b1)` : `redemarrer.sh` (brique 08, tâche `confiance:redemarrer`) relance Alloy une fois les nœuds prêts. Je l'avais manqué, et j'ai écrit plus haut que ce redémarrage restait à accorder et le remède à décider. Les allumages du 25/12 faits d'ici sont passés par `virsh start` et l'étape `reprise`, qui ne relance pas Alloy : ces trous-là dans la source `evenements-k8s` viennent de cet oubli. Règle pour la suite : à chaque allumage, jouer `redemarrer.sh`, ou au moins l'étape `alloy`, dès que l'API est prête. Les trous des autres jours n'ont pas été attribués.
