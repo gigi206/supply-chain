@@ -112,3 +112,19 @@ Accord du propriétaire : « 1 » (option A, desceller). VM allumées de 12:41:3
 - **Écart de TC-4** : 8 runs finis sans `signed=true` (attendu 0). Tous portent `signed=failed` et 3 essais, sans autre écriture de Chains depuis le 01/12. Ce sont des essais négatifs de la brique 08.
 - **Ils n'attendent pas de signature** : `Reconciled` (Chains 0.29.9, `pkg/chains/annotations/annotations.go`) tient `failed` pour terminé, et le redémarrage de Chains du 18/12, OpenBao descellé, ne les a pas touchés.
 - **Repli non appliqué** : la condition donnée au propriétaire était « d'anciens lancements attendent une signature ». Le contrôle comptait plus large ; il ne compte plus que les runs sans annotation, et affiche les autres. Correction faite après la mesure, dite comme telle.
+
+### Essai joué (2026-12-25, 12:44:50Z à 12:55:18Z) : TC-4 à TC-11 tenues, après la correction dite plus haut
+
+Journal : [tekton-cluster-reel.txt](resultats/tekton-cluster-reel.txt).
+- **TC-4, TC-5** : relevé et admission rejoués après correction, 37 contrôles, 0 écart. La provenance de `s4b-sources-1`, première donnée réelle du contrôle, est conforme.
+- **TC-6** : OpenBao descellé à 12:45:00Z, clé `chains` inchangée, TSA et Chains prêtes, jeton témoin vérifié. Premier passage d'`horodatage` : 0 horodatage rattrapé, 2 enveloppes refusées et 1 anomalie, les mêmes nombres que le 27/11 ; leur cause n'a pas été lue.
+- **TC-7** : trois bundles poussés de 12:46:20Z à 12:46:23Z aux digests prévus, relus ; aucun autre tag n'a bougé.
+- **TC-8** : `closure-prefetch-1`, de 12:54:06Z à 12:54:29Z. Run et TaskRuns : `Succeeded=True`, `TrustedResourcesVerified=True`. Fermeture `7959d4bb…`, **identique à celle du pod du matin**.
+- **TC-9** : une signature et deux attestations, vérifiées par la clé de Chains ; provenance conforme (pipeline, deux tâches, deux images, commit, 6 dépendances).
+- **TC-10** : deux horodatages ; dans Loki, 3 manifestes par `poc-ecriture`, 1 par `poc-fermetures`, 3 par `poc-build`, 2 par `poc-horodatage`.
+- **TC-11** : liste revue et tags inchangés, un seul run créé. Chains n'a écrit que sur les trois objets de l'essai ; les 8 runs `failed` n'ont pas bougé.
+
+**Réserves** : un seul run, un seul projet, `gomod` et `npm` ; dix minutes d'attente après « Cilium prêt », donc rien de neuf sur les refus DNS au démarrage. Aucune brique ne consomme cette fermeture. Alertes Grafana non lues.
+**Reste dans le cluster et dans Zot** : le run, 2 TaskRuns, 2 pods, un volume de 1 Gio ; trois bundles au tag `closure` ; signature, attestations et horodatages de la fermeture.
+
+**Extinction** : Loki lu avant ; `sc-build` et `sc-stockage` lues fermées à 12:55:45Z, `sc-confiance` à 12:57:19Z, sans forcer. OpenBao se rescellera donc au prochain allumage.
