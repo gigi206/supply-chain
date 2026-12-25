@@ -1,0 +1,60 @@
+# u24-r13-t2.sh admission, 2026-12-25T21:50:08Z, HEAD da8d1842, script ff540ca7d3193f90
+accord du propriétaire, recopié : « Signer et publier »
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+OK   étape repetition : journal : suivi et égal à HEAD
+OK   étape repetition : ligne de fin : 1
+OK   étape vm-demarrer : journal : suivi et égal à HEAD
+OK   étape vm-demarrer : ligne de fin : 1
+## valeurs lues dans les fichiers
+  yq (https://github.com/mikefarah/yq/) version v4.55.1 ; Client version: 0.46.2 ; crane 0.20.6
+OK   construire-builder : sha256 de la tâche jouée par u24-r13-t-passage1.log : une valeur lue : 1
+OK   banc : ligne de fin sans écart : 1
+OK   construire-builder : bundle 16-u24 : une valeur lue : 1
+OK   construire-builder : sha256 du fichier signé 16-u24 : une valeur lue : 1
+OK   pipeline : bundle 16-u24 : une valeur lue : 1
+OK   pipeline : sha256 du fichier signé 16-u24 : une valeur lue : 1
+OK   tekton/tasks/construire-builder:16-d12 (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/pipelines/builder-sbuild:16-d12 (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/tasks/construire-builder:16 (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/pipelines/builder-sbuild:16 (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/tasks/construire-builder:07d (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/pipelines/builder-sbuild:07d (lue au matin du 25/12) : une valeur lue : 1
+## RP-1 : sources et ancres
+OK   RP-1 construire-builder : sha256 de la copie = tâche jouée par le banc : 64a4cbe5678f10e9bf814d4a8791e38c52a366ea452063ceefa683b39733f896
+OK   RP-1 construire-builder : copie : suivi et égal à HEAD
+OK   construire-builder en service : sha256 du fichier signé (journal) : 6b6398c145ee9b50009d184e819519af76625aee2e49609405510f6d3d545965
+OK   construire-builder en service : signature acceptée : acceptée
+OK   RP-1 pipeline : copie : suivi et égal à HEAD
+OK   RP-1 pipeline : sha256 de la copie = prédictions : 9552a845d6225d3dfe85771f7f4ea95223cb729462c86467bcd8dcaecef5acef
+OK   pipeline en service : sha256 (u24-t2-signer-pipeline.log) : b00e795262b574e45b1825b4373951369463fd9e8322223d9d44cc8bfa26500a
+OK   pipeline en service : signature acceptée : acceptée
+OK   épingle provisoire de construire = bundle en service de construire-builder : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:3a3c57c42bfc835589b49a0edada429879190066e0d8b4eb47318ca4cbca1bcd
+## RP-1 : pipeline comparée au banc
+OK   comparateur : suivi et égal à HEAD
+OK   RP-1 comparateur : code, contrôles tenus, écarts : 0 53 écarts : 0
+OK   RP-3 nœud sc-stockage Ready : True
+OK   RP-3 nœud sc-confiance Ready : True
+OK   RP-3 objets de ces noms dans builds, avant : 
+OK   RP-3 dry-run serveur construire-builder.yaml : task.tekton.dev/construire-builder (code 0)
+OK   RP-3 dry-run serveur builder-sbuild.yaml : pipeline.tekton.dev/builder-sbuild (code 0)
+OK   RP-3 objets de ces noms dans builds, après : 
+## RP-4 : étiquettes du vrai Zot, lues avant toute signature (anonyme)
+OK   RP-4 tekton/tasks/construire-builder:16-u24-r13 : absent
+OK   RP-4 tekton/pipelines/builder-sbuild:16-u24-r13 : absent
+OK   RP-4/RP-8 (avant) tekton/tasks/construire-builder:16-u24 : sha256:3a3c57c42bfc835589b49a0edada429879190066e0d8b4eb47318ca4cbca1bcd
+OK   RP-4/RP-8 (avant) tekton/tasks/construire-builder:16-d12 : sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+OK   RP-4/RP-8 (avant) tekton/tasks/construire-builder:16 : sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+OK   RP-4/RP-8 (avant) tekton/tasks/construire-builder:07d : sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+OK   RP-4/RP-8 (avant) tekton/pipelines/builder-sbuild:16-u24 : sha256:858edfad2b8d71817ec790ca623fa5a612680768b953bc800566c41229af7be9
+OK   RP-4/RP-8 (avant) tekton/pipelines/builder-sbuild:16-d12 : sha256:433eeb03c3d2c28e153cb34ef87f4bb99cfb25231b58bf4a06ca6baccf2cb845
+OK   RP-4/RP-8 (avant) tekton/pipelines/builder-sbuild:16 : sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+OK   RP-4/RP-8 (avant) tekton/pipelines/builder-sbuild:07d : sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+OK   RP-4 épingle de prefetch servie par Zot : sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   RP-4 épingle de prefetch-noble servie par Zot : sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+OK   RP-4 épingle de preparer servie par Zot : sha256:a4ec4cdec51d52068f4c4f8484d3f96196c6e44fd7e10e068273044d82ccc9d6
+OK   RP-4 épingle de publier servie par Zot : sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+## audit de l'API dans Loki (relevé, non compté ; délai d'ingestion)
+relevé (non compté) lignes d'audit de l'API, create en dry-run de tasks ou pipelines dans builds : 2 (deux essais joués)
+admission : rien créé
+# fin de l'étape admission : 2026-12-25T21:50:25Z
