@@ -93,7 +93,7 @@ Accord du propriétaire : « 1 » (Allumer et jouer). Journal : [resultats/conso
 | CC-1 | Douze objets admis à blanc, puis quatre TaskRuns réussis, `TrustedResourcesVerified=True` ; ni signature, ni bundle, ni liste touchés | **tenue** |
 | CC-2 | deb construit : `17cc214b…`, le deb en service, au bit près (6 min 30 s de construction) | **tenue** |
 | CC-3 | rpm construit : `07b7bd6f…`, le rpm déjà publié par ces tâches, au bit près (2 min 24 s) | **tenue** |
-| CC-4 | Aucun manifeste écrit dans Zot depuis le début de l'essai ; collecte de Loki vérifiée au même moment | **tenue** |
+| CC-4 | Aucun manifeste écrit dans Zot, lu dans `audit-zot` 4 s puis 15 s après la fin ; Chains arrêtée et `publier-image` non lancée | **tenue**, réserve ci-dessous |
 
 - **Ce que l'essai montre** : pour `sample-app`, remplacer la fermeture de Hermeto par celle de closure ne change ni le deb ni le rpm. Les tâches en service l'acceptent sans modification. Les deux constructions ont tourné sous Kata, sans réseau (témoins DNS et TCP en échec, comme attendu).
 - **Témoin Hermeto non joué** : il ne servait qu'en cas d'écart.
@@ -101,7 +101,17 @@ Accord du propriétaire : « 1 » (Allumer et jouer). Journal : [resultats/conso
 - **Traces de l'essai Tekton du 25/12, retrouvées** : descellement (12:45:01Z), relance de la TSA et de Chains, création du run et de ses TaskRuns, quatre requêtes de signature sur la clé Transit `chains` et trois sur `tsa` (contrôles de reprise compris). La réserve de [cadrage-tekton.md](cadrage-tekton.md) est levée, sauf les alertes Grafana, toujours non lues.
 - **Retrait** : quatre TaskRuns, quatre pods et deux volumes supprimés, relus absents. Journaux gardés hors git dans `~/.cache/supply-chain-argo-l3/remplacant-go/consommateurs-reel`.
 
+**P-consommateurs**, témoin par témoin (définition : [README.md](README.md), section 6)
+
+| Témoin | Avec closure |
+|---|---|
+| T11, npm à plat ; T13, cache de modules ; T14, assemblage deb entier | tenus à sec avec le Go du service (CO-1), puis dans le cluster, en deb et en rpm |
+| T7 et T12, voie image, proxy fichier | **à sec seulement** (PF-4) : même binaire qu'avec Hermeto, avec le Go de l'image de closure, pas celui du builder ; altérations non rejouées sur cette voie |
+| Altérations de T12 (zip altéré, zip valide changé) | refusées à sec en deb et en rpm (CO-2) ; dans le cluster, seul le cas positif est joué |
+
 **Réserves**
+- **CC-4** : la collecte en cours a été vérifiée sur `audit-k8s`, pas sur `audit-zot`, et `tekton_cluster.sh` laisse jusqu'à deux minutes à Loki. Fenêtre du 25/12, 19:49Z à 20:00Z, à relire au prochain allumage.
+- **Journal** : les en-têtes citent `9d3342d2`, mais le script joué portait déjà le seuil de disque corrigé et la lecture du disque, commités ensuite dans `21c88a99`.
 - Un seul projet, un seul passage par format, avec `gomod` et `npm` seulement.
 - La sortie n'a pas été publiée, et la porte n'a pas jugé ces constructions. Pour cela, il faut deux pipelines signées et les deux tâches de closure dans la liste revue.
 - Le rpm n'a pas de déclencheur en service : sa pipeline est lue dans la branche principale.
