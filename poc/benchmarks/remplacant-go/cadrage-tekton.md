@@ -105,3 +105,10 @@ Le propriétaire choisit donc entre deux formes de l'essai :
 - `rattrapage`, chaque minute, avec ou sans OpenBao : crée le run du commit de tête s'il manque. Le relevé vérifie que ces runs existent.
 - `horodatage`, chaque minute, réussit seulement si OpenBao est descellé : en A, il horodate aussi toute enveloppe en retard d'autres objets. Son premier bilan est journalisé.
 - Scans planifiés : planning et dernier lancement affichés par le relevé.
+
+### Cluster allumé : relevé du 2026-12-25T12:44:07Z, un écart, et correction du contrôle
+
+Accord du propriétaire : « 1 » (option A, desceller). VM allumées de 12:41:30Z à 12:41:46Z, Cilium prêt à 12:44:00Z. Admission à blanc tenue (TC-5, 12:44:24Z).
+- **Écart de TC-4** : 8 runs finis sans `signed=true` (attendu 0). Tous portent `signed=failed` et 3 essais, sans autre écriture de Chains depuis le 01/12. Ce sont des essais négatifs de la brique 08.
+- **Ils n'attendent pas de signature** : `Reconciled` (Chains 0.29.9, `pkg/chains/annotations/annotations.go`) tient `failed` pour terminé, et le redémarrage de Chains du 18/12, OpenBao descellé, ne les a pas touchés.
+- **Repli non appliqué** : la condition donnée au propriétaire était « d'anciens lancements attendent une signature ». Le contrôle comptait plus large ; il ne compte plus que les runs sans annotation, et affiche les autres. Correction faite après la mesure, dite comme telle.

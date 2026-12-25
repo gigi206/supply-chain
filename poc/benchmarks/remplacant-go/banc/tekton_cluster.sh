@@ -182,7 +182,8 @@ P
 
 etat_confiance() { k exec -n openbao openbao-0 -- bao status -format=json 2> /dev/null | jq -r 'if .sealed then "scellé" else "descellé" end'; }
 pretes() { k get deploy -n "$1" "$2" -o json | jq -r '"\(.status.readyReplicas // 0)/\(.spec.replicas)"'; }
-arriere() { k get pipelineruns,taskruns -A -o json | jq -r '.items[] | select((.status.completionTime // "") != "" and (.metadata.annotations["chains.tekton.dev/signed"] // "") != "true")
+# signed=failed est terminal pour Chains 0.29.9 (annotations.go, reconciledFromAnnotations) : ces runs n'attendent pas de signature, ils sont montrés à part
+arriere() { k get pipelineruns,taskruns -A -o json | jq -r --arg m "${1:-}" '.items[] | select((.status.completionTime // "") != "" and (.metadata.annotations["chains.tekton.dev/signed"] // "") == $m)
   | "\(.kind) \(.metadata.namespace)/\(.metadata.name) \(.metadata.creationTimestamp) \(.status.conditions[0].reason) signed=\(.metadata.annotations["chains.tekton.dev/signed"] // "-")"'; }
 en_cours() { k get pipelineruns,taskruns -A -o json | jq -r '[.items[] | select((.status.completionTime // "") == "") | .metadata.name] | if length == 0 then "aucun" else join(",") end'; }
 liste() { k get cm -n porte porte -o json | jq -j '.data["taches.yml"]'; }
@@ -197,7 +198,7 @@ etape_releve() {
   attendu "nœuds prêts" "$(k get nodes -o json | jq '[.items[] | select(any(.status.conditions[]; .type == "Ready" and .status == "True"))] | length')" 3
   attendu "Cilium prêt" "$(k get ds -n kube-system cilium -o json | jq -r '"\(.status.numberReady)/\(.status.desiredNumberScheduled)"')" 3/3
   echo "     OpenBao $(etat_confiance) ; Chains $(pretes tekton-chains tekton-chains-controller) ; TSA $(pretes tsa timestamp-authority)"
-  arriere > "$W/arriere.txt"; attendu "runs finis sans signature de Chains (arriéré)" "$(wc -l < "$W/arriere.txt")" 0; head -20 "$W/arriere.txt" | sed 's/^/     /'
+  arriere > "$W/arriere.txt"; attendu "runs finis en attente d'une signature de Chains (arriéré)" "$(wc -l < "$W/arriere.txt")" 0; head -20 "$W/arriere.txt" | sed 's/^/     /'; echo "     abandonnés par Chains (failed, jamais repris) : $(arriere failed | awk '{print $2}' | paste -sd" " -)"
   echo "     runs en cours : $(en_cours) "
   k get cronjobs -A -o json | jq -r '.items[] | "     CronJob \(.metadata.namespace)/\(.metadata.name) : \(.spec.schedule), suspendu \(.spec.suspend // false), dernier \(.status.lastScheduleTime // "-"), dernier réussi \(.status.lastSuccessfulTime // "-")"'
   x=$(curl -s --noproxy '*' --cacert "$CA" https://192.168.161.13:3000/api/v1/repos/workspace/sample-app/branches/main | jq -r '.commit.id // "-"')
