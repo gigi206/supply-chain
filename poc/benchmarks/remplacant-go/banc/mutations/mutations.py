@@ -5,7 +5,7 @@ Même périmètre que mutations.py de fermer.py : les essais unitaires (go test)
 peut être tenu par eux.
 
 Un refus neutralisé à la fois, dans une copie du module (instrumenter.go), choisi par MUT_OFF : une seule compilation. Verdicts :
-  T  tué par go test (échec, panique, délai de 120 s ou mémoire de 4 Go dépassés)
+  T  tué par go test (échec, panique, délai de 120 s ou mémoire de 2 Go dépassés)
   L  tué par les lecteurs : un cas refusé devient accepté, un cas accepté change ou plante
   R  atteint, mais un autre refus prend le relais : seul le texte change (aucun fichier admis en plus dans ces cas)
   A  atteint, sans aucun effet visible
@@ -37,7 +37,7 @@ import diff_lecteurs as D  # noqa: E402
 MODULE, T, JOURNAL = (pathlib.Path(a).resolve() for a in sys.argv[1:4])
 GO = os.environ["GO"]
 OUVRIERS, ALTERATIONS, PLAFOND = 6, 60, 1500
-MEMOIRE = 4 << 30  # par processus : un refus de taille neutralisé peut allouer sans fin
+MEMOIRE = 2 << 30  # par processus : un refus de taille neutralisé peut allouer sans fin
 ENV = {k: v for k, v in os.environ.items() if k != "GOROOT"}
 ENV |= {"GOTOOLCHAIN": "local", "CGO_ENABLED": "0", "GOPROXY": "off", "GOFLAGS": "-mod=mod", "TMPDIR": str(T / "tmp")}
 sortie = []
@@ -110,7 +110,10 @@ def lire(binaire, cas, mutant=0, journal=None):
     if p.returncode:
         return "erreur", re.sub(r"0x[0-9a-f]+|goroutine \d+", "", p.stderr.decode(errors="replace"))[:120]
     x = json.loads(p.stdout)[0]
-    return ("refus", x["refusal"].replace(str(d), "<d>")) if "refusal" in x else ("ok", json.dumps(x["entries"], sort_keys=True).replace(str(d), "<d>"))
+
+    def net(v):  # un refus de chemin peut citer un voisin de d, donc le dossier de l'ouvrier
+        return v.replace(str(d), "<d>").replace(str(d.parent), "<parent>")
+    return ("refus", net(x["refusal"])) if "refusal" in x else ("ok", net(json.dumps(x["entries"], sort_keys=True)))
 
 
 def les_cas():
@@ -213,6 +216,8 @@ def main():
     ech = random.Random(2).sample(range(len(cas)), 600)
     r = sum(x != bases[i][0] for i, x in zip(ech, pool.map(lambda i: lire(mut, cas[i], 10 ** 6), ech)))
     controle(r == 0, f"témoin : 600 cas avec un mutant inexistant, {r} différence")
+    if ko:
+        sys.exit("arrêt : lecteurs instables sans mutant, la mesure ne vaudrait rien")
 
     double, relais, plafonnes = 0, {}, []
     for n in sorted(par):
