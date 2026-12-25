@@ -78,10 +78,10 @@ politique() { # source (git|cluster) : $W/p/{service,corrigee}/…, celles du Jo
   for l in service corrigee; do mkdir -p "$W/p/$l/regles" "$W/p/$l/donnees"; cp "$W/porte.rego" "$W/p/$l/regles/"; cp "$([ $l = service ] && echo "$W/taches.yml" || echo "$W/a/$LISTE")" "$W/p/$l/donnees/taches.yml"
     sed "s#/politique/policy/#$W/p/biblio/policy/#; s#/etc/porte/#$W/p/$l/#" "$W/policy.yaml" > "$W/p/$l/policy.yaml"; done
   attendu "références ajoutées dans la liste corrigée" "$(diff "$W/p/service/donnees/taches.yml" "$W/p/corrigee/donnees/taches.yml" | grep -cE '^> +- ref:')" 2; printf '%s sc-stockage.poc.test\n127.0.0.1 localhost\n' "$IP_ZOT" > "$W/hosts"; }
-juger() { # dépôt@digest liste : refus (codes et résultat visé), ou « aucun refus » si ec a tout évalué sans refus ; avertissements montrés à part
+juger() { # dépôt@digest liste [commit attendu] ; source attendue passée par --images, comme politique.sh porte (brique 08, test 7) : refus (codes et résultat visé), ou « aucun refus » si ec a tout évalué sans refus ; avertissements montrés à part
   local s=$W/ec-$(tr '/@:' '---' <<< "$1" | cut -c1-60)-$2.json; rm -f -- "$s"
   timeout 280 unshare -rm sh -c 'mount --bind "$1" /etc/hosts && shift && exec "$@"' sh "$W/hosts" env HOME="$W/home" DOCKER_CONFIG="$W/anonyme" SSL_CERT_FILE="$CA" SIGSTORE_REKOR_PUBLIC_KEY="$W/chains.pub" \
-    ec validate image --image "$REG/$1" --public-key "$W/chains.pub" --policy "$W/p/$2/policy.yaml" --ignore-rekor --info --show-successes --output "json=$s" --strict=false < /dev/null > "$W/ec.out" 2> "$W/ec.err"
+    ec validate image --images "$(jq -nc --arg i "$REG/$1" --arg u "$DEPOT_GIT" --arg r "${3:-$COMMIT}" '{components: [{name: "closure", containerImage: $i, source: {git: {url: $u, revision: $r}}}]}')" --public-key "$W/chains.pub" --policy "$W/p/$2/policy.yaml" --ignore-rekor --info --show-successes --output "json=$s" --strict=false < /dev/null > "$W/ec.out" 2> "$W/ec.err"
   [ -s "$s" ] || { echo "ec sans verdict : $(tail -1 "$W/ec.err" | cut -c1-200)"; return; }; [ ! -d "$SORTIE" ] || cp "$s" "$SORTIE/"
   jq -r '.components | if length != 1 then "composants : \(length)" else .[0] | if (.violations // []) != [] then [.violations[] | "\(.metadata.code)\(.msg | capture("\\((?<r>[A-Z_]*ARTIFACT_INPUTS)\\)")? // {} | if .r then "(" + .r + ")" else "" end)"] | unique | join(" ")
     elif .success and ((.successes // []) | map(.metadata.code) | (index("trusted_task.trusted") and index("porte.fermeture_plateforme") and index("porte.image_signature"))) then "aucun refus" else "évaluation incomplète : \([.successes[]?.metadata.code] | length) succès" end end' "$s"; }
@@ -119,7 +119,8 @@ etape_releve() {
 }
 etape_admission() { local n; rendre; for n in deb rpm; do attendu "run $n admis à blanc" "$(k create --dry-run=server -f "$W/pr-$n.json" -o name 2> "$W/dry.err" || head -c 300 "$W/dry.err")" "pipelinerun.tekton.dev/closure-publie-$n"; done
   k create --dry-run=server -f "$W/pr-tag.json" -o name > "$W/t.out" 2> "$W/t.err"; attendu "témoin par tag" "$(wc -l < "$W/t.out") $(grep -c 'tekton-references' "$W/t.err")" "0 1"; attendu "runs après coup" "$(k get pipelinerun -n builds closure-publie-deb closure-publie-rpm -o name 2> /dev/null | wc -l)" 0; }
-etape_temoins() { politique cluster; porte deb builds/sample-app-deb "aucun refus" "aucun refus"; porte rpm builds/sample-app-rpm "aucun refus" "aucun refus"; }
+etape_temoins() { politique cluster; attendu "tête de main dans la forge = commit attendu" "$(curl -s --noproxy '*' --cacert "$CA" "https://$IP_ZOT:3000/api/v1/repos/workspace/sample-app/branches/main" | jq -r '.commit.id // "-"')" "$COMMIT"
+  attendu "témoin, faux commit attendu, deb en service" "$(juger "builds/sample-app-deb@${ART[deb]}" service "$(printf '1%.0s' {1..40})" | tr ' ' '\n' | grep -c '^slsa_source_correlated')" 1; porte deb builds/sample-app-deb "aucun refus" "aucun refus"; porte rpm builds/sample-app-rpm "aucun refus" "aucun refus"; }
 
 etape_reprise() { # reprise de tekton_cluster.sh
   local t j; accord; arriere > "$W/arriere.txt"; [ ! -s "$W/arriere.txt" ] || arret "$(wc -l < "$W/arriere.txt") run(s) sans signature : Chains les signerait à son retour"
