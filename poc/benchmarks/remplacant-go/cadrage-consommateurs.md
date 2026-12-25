@@ -72,7 +72,7 @@ Banc : [banc/consommateurs.sh](banc/consommateurs.sh) ; journal : [resultats/con
 
 ## Essai dans le cluster, prêt et non joué
 
-Script : [banc/consommateurs_cluster.sh](banc/consommateurs_cluster.sh). Partie hôte : 17 contrôles, 0 écart. `essai` et `retirer` ont tourné contre un faux `kubectl` (quatre cas : conforme, digest différent, échec d'une préparation, OpenBao descellé). Aucune lecture n'a tourné sur le vrai cluster.
+Script : [banc/consommateurs_cluster.sh](banc/consommateurs_cluster.sh). Partie hôte : 18 contrôles, 0 écart. `essai` et `retirer` ont tourné contre un faux `kubectl` (quatre cas : conforme, digest différent, échec d'une préparation, OpenBao descellé). Aucune lecture n'a tourné sur le vrai cluster.
 
 - **Objets** : deux volumes de 2 Gio et quatre TaskRuns, tirés des pipelines signées de la branche principale (`sample-app-deb` 1.0.0-4, `sample-app-rpm` M1b). Seule la fermeture applicative change. Le relevé compare la pipeline à celle que citent les déclencheurs.
 - **Témoin, seulement en cas d'écart** : le même jeu avec la fermeture de Hermeto. Il dit si l'écart vient de closure ou d'une dérive du builder. Il est compris dans l'empreinte épinglée, `ef4ccf50…`.
