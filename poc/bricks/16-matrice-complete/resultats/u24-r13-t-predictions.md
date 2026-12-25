@@ -129,3 +129,14 @@ Relu par le conseiller **après** le commit `e9bc5b6b`. Les ajouts ci-dessous et
 Script : [`u24-r13-t.sh`](../u24-r13-t.sh), écrit après l'accord. Contrôles locaux joués à 20:41:18Z (`SEC=oui`), conformes. **Fermeture éprouvée sur une copie**, avec de faux `kubectl` et `virsh` : échec d'un pod, objets restants, API muette, arrêt de l'unité. Dans les deux cas où le retrait n'est pas confirmé, les VM restent allumées, et c'est dit.
 
 Deux précisions sur le disque de `sc-build` : le seuil de purge est **lu** dans la configuration du kubelet, et une image absente du nœud compte pour 2 fois la taille de ses couches (4 fois si elles sont compressées), majorant choisi, non mesuré.
+
+### Retouches du script après relecture (25/12/2026)
+
+Relu par le conseiller **après** le commit `2a42607f` ; les retouches ci-dessous ne sont pas relues.
+
+- **VM** : l'état est relu à chaque tour d'attente et juste avant chaque démarrage. Seules les VM que ce script a vraiment démarrées seront arrêtées ; avant, une VM allumée entre-temps par une autre session aurait été éteinte.
+- **Pièces** : si la tâche échoue après le chroot, ou si une couche diffère, les journaux de mmdebstrap et la liste des entrées sont gardés dans le cache, et les écarts avec `a1` sont affichés.
+- **DNS** : attente propre au banc rétablie devant les deux prefetchs, avec la mesure « résolu au premier essai ».
+- **Images** : `nodeStatusMaxImages` est lu. Si la liste du nœud est pleine et qu'une image pourrait y manquer pour cette raison, un arrêt sur la place est dit « non concluant ».
+
+**Ce qui a été éprouvé, avec quelles doublures.** Le premier essai de fermeture doublait aussi le démarrage des VM et la lecture du disque, ce que je n'avais pas dit. Un second essai les joue, avec de faux `virsh`, `kubectl`, `crane`, `curl` et `sleep`, et une mémoire simulée : images présentes, absentes, liste pleine, manifeste illisible, seuil manqué puis tenu avec une VM allumée entre-temps. Six cas sur six conformes. **Rien de cela n'a touché le cluster.**

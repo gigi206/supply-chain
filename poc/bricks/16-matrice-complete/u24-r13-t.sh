@@ -113,10 +113,13 @@ base_pod() { # nom tâche pipelineTask(ou -)
     spec: {restartPolicy: "Never", serviceAccountName: "build", automountServiceAccountToken: false, nodeSelector: {zone: "build"},
       tolerations: [{key: "zone", operator: "Equal", value: "build", effect: "NoSchedule"}]}}'
 }
-json_prefetch() { # nom pipelineTask image script sous-chemin(ou -) lot(oui|non)
+json_prefetch() { # nom pipelineTask image script sous-chemin(ou -) lot(oui|non) hôte
   # shellcheck disable=SC2016
   local fin='set -eu; for f in /resultats/*; do echo "résultat ${f##*/} : $(cat "$f")"; done; cd /workspace/sortie/miroir; echo "arbre : $(find . -type f | wc -l) fichiers ; .deb sous pool/main : $(find pool/main -name "*.deb" | wc -l), hors de pool/main : $(find pool -name "*.deb" -not -path "pool/main/*" | wc -l)"'
-  base_pod "$1" prefetch-deb "$2" | jq --arg i "$3" --rawfile s "$T/$4.sh" --slurpfile e "$T/env-$4.json" --arg c "$PVC" --arg sp "$5" --arg lot "$6" --arg fin "$fin" --argjson r "$DEFAUTS" '
+  # attente du DNS propre au banc, hors de la tâche (u24-t-banc.sh) : les pods partent juste après un démarrage à froid
+  # shellcheck disable=SC2016
+  local dns='for i in $(seq 12); do if getent hosts "$HOTE" > /dev/null; then echo "DNS de $HOTE résolu à l essai $i"; exit 0; fi; sleep 5; done; echo "DNS de $HOTE non résolu en 12 essais" >&2; exit 1'
+  base_pod "$1" prefetch-deb "$2" | jq --arg i "$3" --rawfile s "$T/$4.sh" --slurpfile e "$T/env-$4.json" --arg c "$PVC" --arg sp "$5" --arg lot "$6" --arg h "$7" --arg dns "$dns" --arg fin "$fin" --argjson r "$DEFAUTS" '
     {runAsUser: 65532, runAsGroup: 65532, runAsNonRoot: true, allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}} as $sc
     | ([{name: "tmp", mountPath: "/tmp"}, {name: "resultats", mountPath: "/resultats"},
         ({name: "sortie", mountPath: "/workspace/sortie"} + (if $sp == "-" then {} else {subPath: $sp} end))]
@@ -124,7 +127,8 @@ json_prefetch() { # nom pipelineTask image script sous-chemin(ou -) lot(oui|non)
     | .spec += {securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: "RuntimeDefault"}},
       volumes: ([{name: "tmp", emptyDir: {}}, {name: "sortie", persistentVolumeClaim: {claimName: $c}}, {name: "resultats", emptyDir: {}}]
         + (if $lot == "oui" then [{name: "ca-ubuntu", configMap: {name: "ca-snapshot-ubuntu"}}] else [] end)),
-      initContainers: [{name: "prefetch", image: $i, command: ["/bin/sh", "-c", $s], env: $e[0], securityContext: $sc, volumeMounts: $vm, resources: $r}],
+      initContainers: [{name: "dns", image: $i, command: ["/bin/sh", "-c", $dns], env: [{name: "HOTE", value: $h}], securityContext: $sc, resources: $r},
+        {name: "prefetch", image: $i, command: ["/bin/sh", "-c", $s], env: $e[0], securityContext: $sc, volumeMounts: $vm, resources: $r}],
       containers: [{name: "resultat", image: $i, command: ["/bin/sh", "-c", $fin], securityContext: $sc, volumeMounts: $vm, resources: $r}]}'
 }
 json_preparer() {
@@ -162,18 +166,18 @@ attendre_fin() { # pod : phase finale, « pod absent » ou délai (20 min)
   done
   echo "délai ($r)"
 }
-pod_court() { # nom conteneur-de-la-tâche : création, fin, journaux dans $T/<nom>.log ; phase dans PHASE
-  local c k
-  kc create -f "$T/$1.json" < /dev/null > /dev/null
-  echo "## pod $1 créé à $(date -u +%H:%M:%S)"
-  PHASE=$(attendre_fin "$1")
-  echo "pod $1 : $PHASE à $(date -u +%H:%M:%S)"
-  for c in "$2" resultat; do
-    k=$(kc get pod -n "$NS" "$1" -o json < /dev/null 2> /dev/null | jq -r --arg c "$c" '[.status.initContainerStatuses[]?, .status.containerStatuses[]?] | map(select(.name == $c)) | .[0].state.terminated.exitCode // "-"' || echo "?")
-    echo "### $1/$c (code $k)"
-    { kc logs -n "$NS" "$1" -c "$c" < /dev/null 2>&1 || true; } | masque | sed 's/^/     /'
-  done | tee "$T/$1.log"
-  attendu "$1 : phase" "$PHASE" Succeeded
+pod_court() { # nom conteneurs-de-la-tâche… : création, fin, journaux dans $T/<nom>.log ; phase dans PHASE
+  local c k p=$1; shift
+  kc create -f "$T/$p.json" < /dev/null > /dev/null
+  echo "## pod $p créé à $(date -u +%H:%M:%S)"
+  PHASE=$(attendre_fin "$p")
+  echo "pod $p : $PHASE à $(date -u +%H:%M:%S)"
+  for c in "$@" resultat; do
+    k=$(kc get pod -n "$NS" "$p" -o json < /dev/null 2> /dev/null | jq -r --arg c "$c" '[.status.initContainerStatuses[]?, .status.containerStatuses[]?] | map(select(.name == $c)) | .[0].state.terminated.exitCode // "-"' || echo "?")
+    echo "### $p/$c (code $k)"
+    { kc logs -n "$NS" "$p" -c "$c" < /dev/null 2>&1 || true; } | masque | sed 's/^/     /'
+  done | tee "$T/$p.log"
+  attendu "$p : phase" "$PHASE" Succeeded
 }
 
 # --- hôte, VM, lectures ---
@@ -217,13 +221,11 @@ manque() { # depuis(époque) : ce qui ne répond pas encore ; vide si tout répo
 }
 vm_demarrer() {
   local x m g seuil d s=0 a="" t0 ok2=0 dep
-  for x in $VMS; do
-    attendu "VM $x définie" "$(v list --all --name | grep -cxF "$x" || true)" 1
-    if vm_active "$x"; then echo "$x : déjà allumée, laissée telle quelle (ne sera pas arrêtée)"
-    else a="$a $x"; s=$((s + $(v dominfo "$x" | awk '/^Max memory:/ {print int($3 / 1024)}'))); fi
-  done
+  for x in $VMS; do attendu "VM $x définie" "$(v list --all --name | grep -cxF "$x" || true)" 1; done
   t0=$SECONDS
-  while :; do
+  while :; do   # VM éteintes relues à chaque tour : une autre session peut en allumer pendant l'attente
+    a="" s=0
+    for x in $VMS; do vm_active "$x" || { a="$a $x"; s=$((s + $(v dominfo "$x" | awk '/^Max memory:/ {print int($3 / 1024)}'))); }; done
     g=$(mem_vm); case $g in ''|*[!0-9]*) echo "KO   mémoire des VM en marche illisible" >&2; exit 1 ;; esac
     seuil=$((s + g + MEM_AUTRES + MEM_MIN)); m=$(mem_dispo); d=$(home_libre)
     echo "$(date -u +%FT%TZ) : mémoire $m Mo (seuil $seuil = VM à démarrer $s + croissance des VM en marche $g + $MEM_AUTRES + $MEM_MIN) ; /home $d Mo (seuil $DISQUE_SEUIL)"
@@ -234,8 +236,11 @@ vm_demarrer() {
   echo "OK   seuils de l'hôte"
   dep=$(date -u +%s); t0=$SECONDS
   net_actif || { v net-start "$NET" > /dev/null; echo "réseau $NET démarré"; }
-  for x in $a; do DEMARREES="$DEMARREES $x"; v start "$x" > /dev/null; echo "$x : démarrée à $(date -u +%FT%TZ)"; done
-  [ "$(wc -w <<< "$a")" = 3 ] || dep=0
+  for x in $VMS; do   # DEMARREES ne reçoit que ce que « virsh start » a démarré ici : seules ces VM seront arrêtées
+    if ! vm_active "$x" && v start "$x" > /dev/null; then DEMARREES="$DEMARREES $x"; echo "$x : démarrée à $(date -u +%FT%TZ)"
+    elif vm_active "$x"; then echo "$x : trouvée allumée, laissée telle quelle (ne sera pas arrêtée)"; dep=0
+    else echo "KO   $x : démarrage refusé" >&2; exit 1; fi
+  done
   while [ $((SECONDS - t0)) -lt 600 ]; do   # deux lectures complètes de suite
     m=$(manque "$dep")
     if [ -z "$m" ]; then ok2=$((ok2 + 1)); [ "$ok2" -lt 2 ] || break; else ok2=0; fi
@@ -246,22 +251,30 @@ vm_demarrer() {
   echo "OK   API, trois nœuds, Kyverno, Zot et Loki répondent : $((SECONDS - t0)) s"
 }
 disque_build() { # place libre de sc-build, seuil de purge lu dans la configuration du kubelet, images manquantes
-  local r cap lib haut besoin=$BESOIN_MO i m z reste
+  local r cap lib haut maxi nb petite besoin=$BESOIN_MO i m z o reste flou=non
   r=$(kc get --raw /api/v1/nodes/sc-build/proxy/stats/summary < /dev/null | jq -r '[.node.fs, .node.runtime.imageFs] | map(select(. != null)) | min_by(.availableBytes) | "\(.capacityBytes) \(.availableBytes)"')
-  haut=$(kc get --raw /api/v1/nodes/sc-build/proxy/configz < /dev/null | jq -r '.kubeletconfig.imageGCHighThresholdPercent')
-  cap=${r% *} lib=${r#* }
-  case "$cap$lib$haut" in *[!0-9]*|"") echo "KO   disque ou seuil de purge de sc-build illisible" >&2; exit 1 ;; esac
-  kc get node sc-build -o json < /dev/null | jq -r '.status.images[].names[]?' > "$T/images.txt"
+  r="$r $(kc get --raw /api/v1/nodes/sc-build/proxy/configz < /dev/null | jq -r '.kubeletconfig | "\(.imageGCHighThresholdPercent) \(.nodeStatusMaxImages)"')"
+  read -r cap lib haut maxi <<< "$r"
+  [[ "$cap $lib $haut $maxi" =~ ^[0-9]+\ [0-9]+\ [0-9]+\ -?[0-9]+$ ]] || { echo "KO   disque ou réglages du kubelet de sc-build illisibles : $r" >&2; exit 1; }
+  kc get node sc-build -o json < /dev/null > "$T/noeud.json"
+  jq -r '.status.images[].names[]?' "$T/noeud.json" > "$T/images.txt"
+  read -r nb petite <<< "$(jq -r '.status.images | "\(length) \(map(.sizeBytes) | min // 0)"' "$T/noeud.json")"
+  echo "  images annoncées par le nœud : $nb (borne $maxi) ; la plus petite : $petite octets"
   for i in "$GRAINE" "$AMORCE_IMG" "$OUTILS_IMG"; do
     if grep -qF "${i#*@}" "$T/images.txt"; then echo "  image ${i#*/} : présente sur sc-build"; continue; fi
     m=$(anon crane manifest --platform linux/amd64 "$REG_HOTE/${i#*/}")
     # archive et arbre extrait : 2 fois la taille d'une couche non compressée, 4 fois celle d'une couche compressée (majorant choisi)
-    z=$(jq '[.layers[] | .size * (if (.mediaType | test("gzip|zstd")) then 4 else 2 end)] | add / 1048576 | ceil' <<< "$m")
-    echo "  image ${i#*/} : absente de la liste du nœud, $z Mio ajoutés au besoin"; besoin=$((besoin + z))
+    z=$(jq '[.layers[] | .size * (if (.mediaType | test("gzip|zstd")) then 4 else 2 end)] | add / 1048576 | ceil' <<< "$m" 2> /dev/null || true)
+    o=$(jq '[.layers[].size] | add' <<< "$m" 2> /dev/null || true)
+    [[ "$z $o" =~ ^[0-9]+\ [0-9]+$ ]] || { echo "KO   taille de ${i#*/} illisible : aucun pod créé" >&2; exit 1; }
+    # liste pleine : le kubelet garde les plus grosses images (à lire comme une hypothèse) ; plus petite que la dernière = présence inconnue
+    if [ "$nb" -ge "$maxi" ] && [ "$maxi" -ge 0 ] && [ "$o" -le "$petite" ]; then flou=oui; echo "  image ${i#*/} : liste pleine, présence inconnue, $z Mio ajoutés au besoin"
+    else echo "  image ${i#*/} : absente de la liste du nœud, $z Mio ajoutés au besoin"; fi
+    besoin=$((besoin + z))
   done
   reste=$(((lib - besoin * 1048576) * 100 / cap))
   echo "sc-build : $((lib / 1048576)) Mio libres sur $((cap / 1048576)) ; besoin $besoin Mio ; resterait $reste % ; purge d'images sous $((100 - haut)) %"
-  [ $(((lib - besoin * 1048576) * 100)) -gt $((cap * (100 - haut))) ] || { echo "KO   place de sc-build sous le seuil : aucun pod créé" >&2; exit 1; }
+  [ $(((lib - besoin * 1048576) * 100)) -gt $((cap * (100 - haut))) ] || { echo "KO   place de sc-build sous le seuil : aucun pod créé$([ "$flou" = non ] || echo " ; NON CONCLUANT, la présence d'une image n'a pas pu être lue")" >&2; exit 1; }
   echo "OK   place de sc-build"
 }
 garde() { # mémoire de l'hôte toutes les 2 s ; sous MEM_MIN Mo, retrait des pods du banc
@@ -307,6 +320,17 @@ fermer() { # à toute sortie : garde, retrait, arrêt des VM démarrées ici, li
 entrees_tar() { # relevé par entrée d'une liste tar -tv --full-time
   awk '{p = $1; o = $2; z = $3; d = $4 " " $5; n = ""; for (i = 6; i <= NF; i++) n = n (i > 6 ? " " : "") $i; print p, o, z, d, n}' "$1" | sort -k5
 }
+pieces() { # journaux de mmdebstrap, dans le cache seulement
+  local f
+  for f in mm-racine mm-chroot; do kc exec -n "$NS" "$P_K" -- cat "/w/$f.log" < /dev/null 2> /dev/null | masque > "$T/$f.log" || true; done
+  echo "pièces gardées dans le cache : $(wc -c < "$T/mm-racine.log") et $(wc -c < "$T/mm-chroot.log") octets (mm-racine, mm-chroot)"
+}
+diff_a1() { # entrées du chroot du pod contre a1 de BE1b, hors Go et Node
+  { grep -vE ' \./usr/local/(go(/|$)|bin/node$)' "$T/entrees-chroot.txt" || true; } > "$T/entrees-chroot-sans.txt"
+  tar --numeric-owner --full-time --utc -tvf "$C16/u24-be1b/tars/a1.tar" > "$T/entrees-a1.txt"
+  { diff <(entrees_tar "$T/entrees-a1.txt") <(entrees_tar "$T/entrees-chroot-sans.txt") || true; } | { grep '^[<>]' || true; } > "$T/diff-a1.txt"
+  echo "entrées différentes de a1 : $(wc -l < "$T/diff-a1.txt")"; head -n 40 "$T/diff-a1.txt" | sed 's/^/  entrée | /'
+}
 
 banc() {
   local f l rc=0 m t0 d n x x1 x2
@@ -314,8 +338,8 @@ banc() {
   attendu "tâche jugée par sec (sha256 du marqueur)" "$(cut -d' ' -f2 "$MARQUEUR")" "$(sha "$TCB")"
   attendu "tâche suivie et égale à HEAD" "$(git -C "$repo" ls-files --error-unmatch "$TCB" > /dev/null 2>&1 && git -C "$repo" diff --quiet HEAD -- "$TCB" && echo oui || echo non)" oui
   valeurs; rendre
-  json_prefetch "$P_R" - "$GRAINE" prefetch-racine - non > "$T/$P_R.json"
-  json_prefetch "$P_C" prefetch-noble "$AMORCE_IMG" prefetch-noble noble oui > "$T/$P_C.json"
+  json_prefetch "$P_R" - "$GRAINE" prefetch-racine - non snapshot.debian.org > "$T/$P_R.json"
+  json_prefetch "$P_C" prefetch-noble "$AMORCE_IMG" prefetch-noble noble oui snapshot.ubuntu.com > "$T/$P_C.json"
   json_preparer > "$T/$P_P.json"; json_construire > "$T/$P_K.json"
   jq -n --arg n "$PVC" '{apiVersion: "v1", kind: "PersistentVolumeClaim", metadata: {name: $n, namespace: "builds", labels: {"essai": "u24-r13"}},
     spec: {accessModes: ["ReadWriteOnce"], resources: {requests: {storage: "3Gi"}}}}' > "$T/pvc.json"
@@ -341,9 +365,11 @@ banc() {
   garde & GARDE=$!
   CREE=oui
   kc create -f "$T/pvc.json" < /dev/null > /dev/null; echo "PVC $PVC créé à $(date -u +%H:%M:%S) (3Gi)"
-  pod_court "$P_R" prefetch; l=$T/$P_R.log
+  pod_court "$P_R" dns prefetch; l=$T/$P_R.log
+  mesure "DNS résolu au premier essai (trixie)" "$(grep -c 'résolu à l essai 1$' "$l" || true)" 1
   mesure "RT-2 trixie : paquets et octets" "$(sed -n 's/^ *miroir : \([0-9]*\) paquets, \([0-9]*\) octets, en .*/\1 \2/p' "$l")" "$N_RA $O_RA"
-  pod_court "$P_C" prefetch; l=$T/$P_C.log
+  pod_court "$P_C" dns prefetch; l=$T/$P_C.log
+  mesure "DNS résolu au premier essai (noble)" "$(grep -c 'résolu à l essai 1$' "$l" || true)" 1
   mesure "RT-2 noble : paquets et octets" "$(sed -n 's/^ *miroir : \([0-9]*\) paquets, \([0-9]*\) octets, en .*/\1 \2/p' "$l")" "$N_CH $O_CH"
   mesure "RT-2 noble : index lus" "$(grep -cE '^ *index noble(-security)?/(main|universe)/binary-amd64/Packages\.xz : ' "$l" || true)" 4
   mesure "RT-2 noble : arbre (fichiers)" "$(sed -n 's/^ *arbre : \([0-9]*\) fichiers .*/\1/p' "$l")" $((N_CH + 10))
@@ -366,6 +392,11 @@ banc() {
     kc exec -n "$NS" "$P_K" -- bash -c 'for f in /w/apt-amorce.log /w/mm-*.log; do [ -e "$f" ] || continue; echo "=== fin de $f"; tail -n 60 "$f"; done; echo "=== /w"; ls -la /w' < /dev/null 2>&1 \
       | masque > "$T/diagnostic.txt" || true
     echo "### diagnostic, avant retrait"; head -n 250 "$T/diagnostic.txt" | sed 's/^/     /'
+    pieces
+    if kc exec -n "$NS" "$P_K" -- test -s /w/chroot.tar < /dev/null 2> /dev/null; then
+      kc exec -n "$NS" "$P_K" -- env LC_ALL=C tar --numeric-owner --full-time --utc -tvf /w/chroot.tar < /dev/null > "$T/entrees-chroot.txt" 2> "$T/entrees.err" || echo "W: entrées du chroot non relevées"
+      diff_a1
+    fi
     echo "KO   script de la tâche : code $rc" >&2; exit 1
   fi
   echo "## 6. mesures"
@@ -394,9 +425,8 @@ banc() {
   if [ "$x1" != "$RACINE_ATT" ] || [ "$x2" != "$COUCHE_ATT" ]; then   # une couche diffère : entrées relevées avant le retrait
     kc exec -n "$NS" "$P_K" -- bash -c "export LC_ALL=C; b=/w/layout/blobs/sha256; tar --numeric-owner --full-time --utc -tvf \$b/${x1% *}" < /dev/null > "$T/entrees-racine.txt" 2> "$T/entrees.err" || echo "W: entrées de la racine non relevées"
     kc exec -n "$NS" "$P_K" -- bash -c "export LC_ALL=C; b=/w/layout/blobs/sha256; tar -xOf \$b/${x2% *} opt/sbuild/noble-amd64.tar | tar --numeric-owner --full-time --utc -tvf -" < /dev/null > "$T/entrees-chroot.txt" 2>> "$T/entrees.err" || echo "W: entrées du chroot non relevées"
-    { grep -vE ' \./usr/local/(go(/|$)|bin/node$)' "$T/entrees-chroot.txt" || true; } > "$T/entrees-chroot-sans.txt"
-    tar --numeric-owner --full-time --utc -tvf "$C16/u24-be1b/tars/a1.tar" > "$T/entrees-a1.txt"
-    diff <(entrees_tar "$T/entrees-a1.txt") <(entrees_tar "$T/entrees-chroot-sans.txt") | grep '^[<>]' | head -n 40 | sed 's/^/  entrée | /' || true
+    kc exec -n "$NS" "$P_K" -- bash -c "tar -xOf /w/layout/blobs/sha256/${x1% *} ./var/lib/dpkg/status" < /dev/null > "$T/status-racine.txt" 2>> "$T/entrees.err" || echo "W: status de la racine non relevé"
+    pieces; diff_a1
   fi
   echo "## 7. Grafana, TaskRuns, durée"
   for x in $PODS; do
