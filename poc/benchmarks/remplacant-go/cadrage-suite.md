@@ -33,3 +33,43 @@ Ouvert le 2026-12-25T20:09:13Z, VM éteintes. Suite de [cadrage-consommateurs.md
 **Liste de base de SU-4** : la liste en service, plus `prefetch-deb@4dac0609`, car la seule provenance gardée ici pour la fermeture deb date de cette tâche, retirée depuis.
 
 **Limites connues d'avance** : le digest des bundles n'existe qu'après signature ; BuildKit est celui de nixpkgs, sans root sur l'hôte, pas l'image `ace6811c…` sous Kata ; les énoncés jugés sont de vraies provenances dont seule la fermeture est remplacée.
+
+## Verdicts (écrits le 2026-12-25T20:16:33Z)
+
+Journal : [resultats/suite-a-sec.txt](resultats/suite-a-sec.txt), 49 contrôles, 0 écart, le 25/12 de 20:15:23Z à 20:16:05Z. Script : [banc/suite_closure.sh](banc/suite_closure.sh). Rien n'a été signé avec la clé de la plateforme, ni écrit dans Zot ou dans la liste revue ; VM éteintes.
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| SU-1 | Fermeture applicative, dépôt de publication et signature absente : rien d'autre ne change, en deb et en rpm | **tenue** |
+| SU-2 | Clé jetable acceptée, autre clé et clé de la plateforme refusées, copie altérée refusée, même digest de bundle sur deux poussées ; PipelineRuns admis par digest, refusés par tag | **tenue** |
+| SU-3 | Le correctif s'applique sur `fb90ad79` ; deux références ajoutées, aucune retirée ; 39 tests de la porte sur 39 | **tenue** |
+| SU-4 | deb : avec la liste corrigée, closure et Hermeto ont le même refus, `image_signature` ; sans elle, closure est refusée en plus sur `fermeture_plateforme` | **tenue au second passage** |
+| SU-5 | Image : mêmes résultats | **tenue au second passage** |
+| SU-6 | Image de build `8c11e856…` réassemblée ; avec Hermeto, puis deux fois avec closure : `f5e6bcb0…`, l'image en service, au bit près | **tenue** |
+| SU-7 | Trois zips altérés, trois échecs : `zip: checksum error`, `flate: corrupt input`, `SECURITY ERROR` | **refus tenus, un message démenti** |
+
+**Corrigé après la mesure**
+- **SU-1** : l'attendu du banc était mal tronqué ; le digest est maintenant comparé en entier.
+- **SU-4 et SU-5** : au premier passage, `image_signature` ne sortait pas. L'entrée du banc n'avait pas de champ `image`, et la règle ne se déclenche pas sur un champ indéfini. L'entrée porte maintenant `image: {}`. Témoins ajoutés : avec une signature, « aucun refus » ; avec une liste vide, Hermeto est refusé aussi.
+- **SU-6** : premier passage sans valeur, `crane` refusait le nom du dépôt jetable.
+- **SU-7** : l'octet changé tombait dans le flux compressé, d'où `flate: corrupt input`. L'altération de T12 (octet du milieu du fichier) a été ajoutée ; elle donne le message prédit.
+
+**Limites**
+- **`trusted_task` n'est pas jugée** : cette règle de Conforma lit les bundles dans Zot, éteint. Seul `porte.rego` l'est, sur de vraies provenances dont la fermeture a été remplacée.
+- **La signature des fermetures n'est pas revérifiée ici** : la réponse de `verify_attestation` est fournie par le banc.
+- BuildKit 0.25.2 de nixpkgs, sans root, sur l'hôte, pas celui de la tâche sous Kata.
+- `web/dist` vient de la brique 03. La partie npm de la fermeture ne sert donc pas à construire l'image.
+- Un seul projet.
+
+## Essai suivant : ce qu'il demanderait
+
+Chaque point demande l'accord du propriétaire.
+
+1. **Signer** les deux pipelines avec la clé des tâches, puis publier leurs deux bundles dans Zot.
+2. **Allumer** les VM, après accord avec la session de la brique 16, et **desceller OpenBao** pour que Chains signe.
+3. **Jouer** un run deb et un run rpm, qui publient dans `builds/essai-closure-deb` et `builds/essai-closure-rpm`. Ces deux dépôts restent dans Zot.
+4. **Juger depuis l'hôte**, avec une copie corrigée de la liste : la liste en service n'est pas touchée. `trusted_task` serait alors jugée aussi.
+
+À préparer avant : le script de cluster, et la mesure du disque de `sc-build` (6,2 Gio libres le 25/12 au soir).
+
+**Séparé** : appliquer `suite/taches-closure.patch`. La porte accepterait alors closure pour **toute** fermeture applicative. Cela ne met pas closure en service : les pipelines en service citent toujours les fermetures de Hermeto.

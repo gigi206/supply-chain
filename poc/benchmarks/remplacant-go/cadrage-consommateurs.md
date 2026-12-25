@@ -115,4 +115,4 @@ Accord du propriétaire : « 1 » (Allumer et jouer). Journal : [resultats/conso
 - Un seul projet, un seul passage par format, avec `gomod` et `npm` seulement.
 - La sortie n'a pas été publiée, et la porte n'a pas jugé ces constructions. Pour cela, il faut deux pipelines signées et les deux tâches de closure dans la liste revue.
 - Le rpm n'a pas de déclencheur en service : sa pipeline est lue dans la branche principale.
-- La construction de l'image (brique 08) avec cette fermeture n'est pas jouée.
+- La construction de l'image (brique 08) avec cette fermeture n'est pas jouée. *(Additif du 2026-12-25T20:16:33Z : jouée à sec sur l'hôte avec le builder du service, image en service `f5e6bcb0…` retrouvée au bit près, altérations de T12 refusées : [cadrage-suite.md](cadrage-suite.md).)*

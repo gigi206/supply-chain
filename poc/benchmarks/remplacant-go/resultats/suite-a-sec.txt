@@ -1,0 +1,75 @@
+## rendre, début 2026-12-25T20:15:23Z, 026657fe
+32c863aee15a2b30dd1259b04d8879b2745b6730d38816814c7f706255c771f7  sample-app-deb.closure.yaml
+dad281cf78acfc6096bef5dc9c21950c8283075b50636d05e5516a9638f6ca04  sample-app-rpm.closure.yaml
+e4e03bdfaff907220cbf380625dc8cb776e327fb78f6c6b53afb2bd38940bb70  taches-closure.patch
+## rendre, fin 2026-12-25T20:15:23Z : 0 contrôles, 0 écart(s)
+## pipelines, début 2026-12-25T20:15:23Z, 026657fe
+== deb
+OK   SU-1 pipeline source, signature du service : acceptée
+OK   SU-1 valeurs changées : dev/signature=absent ; params[fermeture-sources]=builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 ; params[image]=builds/essai-closure-deb
+OK   SU-2 signature jetable : sa clé, autre clé, clé de la plateforme : acceptée refusée refusée
+OK   SU-2 copie altérée : refusée
+OK   SU-2 deux poussées, même digest : oui
+OK   SU-2 PipelineRun par digest, règles Kyverno : admis
+OK   SU-2 PipelineRun par tag, règles Kyverno : refusé
+== rpm
+OK   SU-1 pipeline source, signature du service : acceptée
+OK   SU-1 valeurs changées : dev/signature=absent ; params[fermeture-sources]=builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 ; params[image]=builds/essai-closure-rpm
+OK   SU-2 signature jetable : sa clé, autre clé, clé de la plateforme : acceptée refusée refusée
+OK   SU-2 copie altérée : refusée
+OK   SU-2 deux poussées, même digest : oui
+OK   SU-2 PipelineRun par digest, règles Kyverno : admis
+OK   SU-2 PipelineRun par tag, règles Kyverno : refusé
+## pipelines, fin 2026-12-25T20:15:26Z : 14 contrôles, 0 écart(s)
+## liste, début 2026-12-25T20:15:26Z, 026657fe
+OK   bibliothèque conforma/policy, commit de la porte : ebd3fbd270297c15f590f4023360465ffb41d4fe
+OK   liste revue = celle lue en service le 25/12 : f09d666e844b98f6
+OK   SU-3 correctif sur la tête de la principale (fb90ad79) : s'applique
+OK   SU-3 lignes retirées, références ajoutées : 0 2
+OK   SU-3 prefetch-gomod, dans l'ordre : 5e7e5662 170bef53 fc02f34e
+OK   SU-3 publier-fermeture, dans l'ordre : 7fa92ad3 0765bf98
+OK   SU-3 données YAML : écart : prefetch-gomod:1 publier-fermeture:1 0
+OK   SU-3 tests de la porte réussis, liste corrigée (sur 39) : 39
+OK   SU-3 tests en échec : 0
+## liste, fin 2026-12-25T20:15:28Z : 23 contrôles, 0 écart(s)
+## porte, début 2026-12-25T20:15:28Z, 026657fe
+OK   liste de base du deb : référence ajoutée : 1
+OK   sujets jugés : sample-app-deb@17cc214b sample-app@f5e6bcb0
+OK   fermeture de Hermeto de l'image en service = énoncé de la brique 03 : 74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
+OK   SU-4 deb, Hermeto, liste en service : porte.image_signature
+OK   SU-4 deb, closure, liste en service : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   SU-4 deb, Hermeto, liste corrigée : porte.image_signature
+OK   SU-4 deb, closure, liste corrigée : porte.image_signature
+OK   SU-5 image réelle, Hermeto, liste en service : porte.image_signature
+OK   SU-5 image, closure, liste en service : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   SU-5 image réelle, Hermeto, liste corrigée : porte.image_signature
+OK   SU-5 image, closure, liste corrigée : porte.image_signature
+OK   témoin : entrée avec une signature, deb, closure, liste corrigée : aucun refus
+     témoin, liste vide : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+## porte, fin 2026-12-25T20:15:29Z : 35 contrôles, 0 écart(s)
+## image, début 2026-12-25T20:15:29Z, 026657fe
+OK   tâche construire-image du dépôt, clé de la plateforme : acceptée
+OK   SU-6 Dockerfile de la tâche signée : d56985c1
+OK   image de build citée par la tâche : magasin@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+OK   sources : arbre git du commit : 30e808ffa327288c656ddda7b6fafe4005234b77
+OK   web/dist, digest du service : sha256:47f72275
+OK   fermetures : closure, puis Hermeto (hôte, J7) : sha256:7959d4bb sha256:0ab5a507
+== image de build (predire-builder.sh)
+OK   SU-6 image de build réassemblée : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+OK      en layout OCI : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+     buildkitd github.com/moby/buildkit 0.25.2 v0.25.2
+OK   SU-6 image avec la fermeture de Hermeto (témoin) : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   SU-6 image avec la fermeture de closure : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   SU-6 seconde construction avec closure : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   SU-7 zip altéré (milieu) : échec zip: checksum error
+     #10 0.572 go: downloading github.com/go-chi/chi/v5 v5.2.3
+     #10 0.614 main.go:13:2: zip: checksum error
+OK   SU-7 zip altéré (octet) : échec flate: corrupt input
+     #10 0.604 go: downloading github.com/go-chi/chi/v5 v5.2.3
+     #10 0.645 main.go:13:2: flate: corrupt input before offset 73
+OK   SU-7 zip altéré (valide) : échec SECURITY ERROR
+     #10 0.628 The bits may have been replaced on the origin server, or an attacker may
+     #10 0.628 have intercepted the download attempt.
+     #10 0.628 
+     #10 0.628 For more information, see 'go help module-auth'.
+## image, fin 2026-12-25T20:16:05Z : 49 contrôles, 0 écart(s)
