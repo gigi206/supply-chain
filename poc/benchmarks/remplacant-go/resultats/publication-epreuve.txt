@@ -1,28 +1,28 @@
 === cas ok
   | ÉPREUVE : cluster et Zot jetables (EPREUVE/banc.sh)
-  | ## pousser, début 2026-12-25T20:53:10Z, cdaa8247
+  | ## pousser, début 2026-12-25T21:36:07Z, bc29b9f4
   | accord du propriétaire : « épreuve »
-  | début 2026-12-25T20:53:10Z
-  | ## pousser, fin 2026-12-25T20:53:10Z : 8 contrôles, 0 écart(s)
-  | ## essai, début 2026-12-25T20:53:10Z, cdaa8247
+  | début 2026-12-25T21:36:08Z
+  | ## pousser, fin 2026-12-25T21:36:08Z : 8 contrôles, 0 écart(s)
+  | ## essai, début 2026-12-25T21:36:08Z, bc29b9f4
   | accord du propriétaire : « épreuve »
-  | == closure-publie-deb, créé à 2026-12-25T20:53:11Z, sc-build 9000 Mio libres
-  |      fini à 2026-12-25T20:53:11Z
-  | == closure-publie-rpm, créé à 2026-12-25T20:53:12Z, sc-build 9000 Mio libres
-  |      fini à 2026-12-25T20:53:12Z
-  | ## essai, fin 2026-12-25T20:53:12Z : 28 contrôles, 0 écart(s)
+  | == closure-publie-deb, créé à 2026-12-25T21:36:10Z, sc-build 9000 Mio libres
+  |      fini à 2026-12-25T21:36:10Z
+  | == closure-publie-rpm, créé à 2026-12-25T21:36:11Z, sc-build 9000 Mio libres
+  |      fini à 2026-12-25T21:36:11Z
+  | ## essai, fin 2026-12-25T21:36:12Z : 28 contrôles, 0 écart(s)
 OK   ok : code, bundles poussés, runs créés : 0 2 2
 OK   ok : écarts relevés : 
 === cas digest
   | ÉPREUVE : cluster et Zot jetables (EPREUVE/banc.sh)
-  | ## pousser, début 2026-12-25T20:53:13Z, cdaa8247
+  | ## pousser, début 2026-12-25T21:36:13Z, bc29b9f4
   | accord du propriétaire : « épreuve »
-  | début 2026-12-25T20:53:13Z
-  | ## pousser, fin 2026-12-25T20:53:13Z : 8 contrôles, 0 écart(s)
-  | ## essai, début 2026-12-25T20:53:13Z, cdaa8247
+  | début 2026-12-25T21:36:13Z
+  | ## pousser, fin 2026-12-25T21:36:14Z : 8 contrôles, 0 écart(s)
+  | ## essai, début 2026-12-25T21:36:14Z, bc29b9f4
   | accord du propriétaire : « épreuve »
-  | == closure-publie-deb, créé à 2026-12-25T20:53:14Z, sc-build 9000 Mio libres
-  |      fini à 2026-12-25T20:53:14Z
+  | == closure-publie-deb, créé à 2026-12-25T21:36:15Z, sc-build 9000 Mio libres
+  |      fini à 2026-12-25T21:36:15Z
   | KO   closure-publie-deb, résultats : IMAGE_DIGEST=sha256:17eb9177e1f39528fa73b6b4b967cfea329b56d5e3656b5a36a254217c416294 IMAGE_URL=sc-stockage.poc.test:5000/builds/essai-closure-deb (attendu IMAGE_DIGEST=sha256:cd25d86804210903a37f32d8424404736669008f68e
   | KO   closure-publie-deb : .sig, .att, enveloppes, horodatages neufs : 0 0  0 (attendu 1 1 2 2)
   | KO   closure-publie-deb : énoncés, clé de Chains : enveloppes refusées (attendu conforme)
@@ -31,14 +31,14 @@ OK   digest : code, bundles poussés, runs créés : 1 2 1
 OK   digest : écarts relevés : résultats|.sig, .att, enveloppes, horodatages neufs|énoncés, clé de Chains
 === cas echec
   | ÉPREUVE : cluster et Zot jetables (EPREUVE/banc.sh)
-  | ## pousser, début 2026-12-25T20:53:16Z, cdaa8247
+  | ## pousser, début 2026-12-25T21:36:19Z, bc29b9f4
   | accord du propriétaire : « épreuve »
-  | début 2026-12-25T20:53:16Z
-  | ## pousser, fin 2026-12-25T20:53:16Z : 8 contrôles, 0 écart(s)
-  | ## essai, début 2026-12-25T20:53:16Z, cdaa8247
+  | début 2026-12-25T21:36:20Z
+  | ## pousser, fin 2026-12-25T21:36:20Z : 8 contrôles, 0 écart(s)
+  | ## essai, début 2026-12-25T21:36:20Z, bc29b9f4
   | accord du propriétaire : « épreuve »
-  | == closure-publie-deb, créé à 2026-12-25T20:53:17Z, sc-build 9000 Mio libres
-  |      fini à 2026-12-25T20:53:17Z
+  | == closure-publie-deb, créé à 2026-12-25T21:36:22Z, sc-build 9000 Mio libres
+  |      fini à 2026-12-25T21:36:22Z
   | KO   closure-publie-deb, run : Succeeded=False,TrustedResourcesVerified=True (attendu Succeeded=True,TrustedResourcesVerified=True)
   | KO   closure-publie-deb, tâches : construire:Succeeded=False,TrustedResourcesVerified=True preparer:Succeeded=False,TrustedResourcesVerified=True publier:Succeeded=False,TrustedResourcesVerified=True (attendu construire:Succeeded=True,TrustedResourcesVeri
   | KO   closure-publie-deb, résultats :  (attendu IMAGE_DIGEST=sha256:cd25d86804210903a37f32d8424404736669008f68e03b9ffcf1292874d1e391 IMAGE_URL=sc-stockage.poc.test:5000/builds/essai-closure-deb)
@@ -50,14 +50,14 @@ OK   echec : code, bundles poussés, runs créés : 1 2 1
 OK   echec : écarts relevés : run|tâches|résultats
 === cas muette
   | ÉPREUVE : cluster et Zot jetables (EPREUVE/banc.sh)
-  | ## pousser, début 2026-12-25T20:53:18Z, cdaa8247
+  | ## pousser, début 2026-12-25T21:36:23Z, bc29b9f4
   | accord du propriétaire : « épreuve »
-  | début 2026-12-25T20:53:18Z
-  | ## pousser, fin 2026-12-25T20:53:18Z : 8 contrôles, 0 écart(s)
-  | ## essai, début 2026-12-25T20:53:18Z, cdaa8247
+  | début 2026-12-25T21:36:23Z
+  | ## pousser, fin 2026-12-25T21:36:24Z : 8 contrôles, 0 écart(s)
+  | ## essai, début 2026-12-25T21:36:24Z, bc29b9f4
   | accord du propriétaire : « épreuve »
-  | == closure-publie-deb, créé à 2026-12-25T20:53:18Z, sc-build 9000 Mio libres
-  |      fini à 2026-12-25T20:53:18Z
+  | == closure-publie-deb, créé à 2026-12-25T21:36:25Z, sc-build 9000 Mio libres
+  |      fini à 2026-12-25T21:36:25Z
   | KO   closure-publie-deb : .sig, .att, enveloppes, horodatages neufs : 0 0  0 (attendu 1 1 2 2)
   | KO   closure-publie-deb : énoncés, clé de Chains : enveloppes refusées (attendu conforme)
   | ARRÊT : écart : rpm n'est pas lancé
@@ -65,16 +65,16 @@ OK   muette : code, bundles poussés, runs créés : 1 2 1
 OK   muette : écarts relevés : .sig, .att, enveloppes, horodatages neufs|énoncés, clé de Chains
 === cas hermeto
   | ÉPREUVE : cluster et Zot jetables (EPREUVE/banc.sh)
-  | ## pousser, début 2026-12-25T20:53:21Z, cdaa8247
+  | ## pousser, début 2026-12-25T21:36:31Z, bc29b9f4
   | accord du propriétaire : « épreuve »
-  | début 2026-12-25T20:53:21Z
-  | ## pousser, fin 2026-12-25T20:53:21Z : 8 contrôles, 0 écart(s)
-  | ## essai, début 2026-12-25T20:53:21Z, cdaa8247
+  | début 2026-12-25T21:36:31Z
+  | ## pousser, fin 2026-12-25T21:36:32Z : 8 contrôles, 0 écart(s)
+  | ## essai, début 2026-12-25T21:36:32Z, bc29b9f4
   | accord du propriétaire : « épreuve »
-  | == closure-publie-deb, créé à 2026-12-25T20:53:22Z, sc-build 9000 Mio libres
-  |      fini à 2026-12-25T20:53:22Z
+  | == closure-publie-deb, créé à 2026-12-25T21:36:33Z, sc-build 9000 Mio libres
+  |      fini à 2026-12-25T21:36:33Z
   | KO   closure-publie-deb : énoncés, clé de Chains : absent des dépendances : fermeture closure ; fermeture de Hermeto citée (attendu conforme)
   | ARRÊT : écart : rpm n'est pas lancé
 OK   hermeto : code, bundles poussés, runs créés : 1 2 1
 OK   hermeto : écarts relevés : énoncés, clé de Chains
-## épreuve : 10 contrôles, 0 écart(s), 2026-12-25T20:53:22Z
+## épreuve : 10 contrôles, 0 écart(s), 2026-12-25T21:36:34Z

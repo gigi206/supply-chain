@@ -82,7 +82,7 @@ juger() { # dépôt@digest liste [commit attendu] ; source attendue passée par 
   local s=$W/ec-$(tr '/@:' '---' <<< "$1" | cut -c1-60)-$2.json; rm -f -- "$s"
   timeout 280 unshare -rm sh -c 'mount --bind "$1" /etc/hosts && shift && exec "$@"' sh "$W/hosts" env HOME="$W/home" DOCKER_CONFIG="$W/anonyme" SSL_CERT_FILE="$CA" SIGSTORE_REKOR_PUBLIC_KEY="$W/chains.pub" \
     ec validate image --images "$(jq -nc --arg i "$REG/$1" --arg u "$DEPOT_GIT" --arg r "${3:-$COMMIT}" '{components: [{name: "closure", containerImage: $i, source: {git: {url: $u, revision: $r}}}]}')" --public-key "$W/chains.pub" --policy "$W/p/$2/policy.yaml" --ignore-rekor --info --show-successes --output "json=$s" --strict=false < /dev/null > "$W/ec.out" 2> "$W/ec.err"
-  [ -s "$s" ] || { echo "ec sans verdict : $(tail -1 "$W/ec.err" | cut -c1-200)"; return; }; [ ! -d "$SORTIE" ] || cp "$s" "$SORTIE/"
+  [ -s "$s" ] || { echo "ec sans verdict : $(tail -1 "$W/ec.err" | cut -c1-200)"; return; }; [ -n "${SANS_ARCHIVE:-}" ] || [ ! -d "$SORTIE" ] || cp "$s" "$SORTIE/"
   jq -r '.components | if length != 1 then "composants : \(length)" else .[0] | if (.violations // []) != [] then [.violations[] | "\(.metadata.code)\(.msg | capture("\\((?<r>[A-Z_]*ARTIFACT_INPUTS)\\)")? // {} | if .r then "(" + .r + ")" else "" end)"] | unique | join(" ")
     elif .success and ((.successes // []) | map(.metadata.code) | (index("trusted_task.trusted") and index("porte.fermeture_plateforme") and index("porte.image_signature"))) then "aucun refus" else "évaluation incomplète : \([.successes[]?.metadata.code] | length) succès" end end' "$s"; }
 porte() { # genre dépôt attendu-service attendu-corrigée
@@ -97,7 +97,7 @@ etape_hote() {
   printf 'apiVersion: v1\nkind: Namespace\nmetadata:\n  name: builds\n  labels:\n    kubernetes.io/metadata.name: builds\n' > "$W/ns.yaml"
   for n in deb rpm tag; do c=0; kyverno apply "$B/08-trust-plane/politique/admission.yaml" "$B/08c-durcissement/politiques/kyverno/durcissement.yaml" --resource "$W/pr-$n.json" --resource "$W/ns.yaml" -n builds --detailed-results < /dev/null > "$W/$n.txt" 2>&1 || c=$?
     attendu "règles Kyverno du dépôt, $n" "$([ $c = 0 ] && echo admis || echo refusé)" "$([ $n = tag ] && echo refusé || echo admis)"; done
-  IP_ZOT=127.0.0.1; politique git; attendu "porte, Zot injoignable : jamais « aucun refus »" "$(x=$(juger "builds/sample-app-deb@${ART[deb]}" corrigee); echo "     $x" >&2; [ "$x" = "aucun refus" ] && echo admis || echo "pas admis")" "pas admis"
+  IP_ZOT=127.0.0.1; politique git; attendu "porte, Zot injoignable : jamais « aucun refus »" "$(x=$(SANS_ARCHIVE=1; juger "builds/sample-app-deb@${ART[deb]}" corrigee); echo "     $x" >&2; [ "$x" = "aucun refus" ] && echo admis || echo "pas admis")" "pas admis"
 }
 
 etape_releve() {

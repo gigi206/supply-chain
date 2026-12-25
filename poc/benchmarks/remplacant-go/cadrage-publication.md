@@ -58,7 +58,10 @@ Journal : [resultats/publication-cluster.txt](resultats/publication-cluster.txt)
 - **Seul le contrôle `ec` est joué**, depuis l'hôte et non par le Job de la porte. Horodatage vérifié présent, pas jugé par le contrôle 9. Ni VSA, ni scan.
 - **Le rpm passe sans que sa fermeture soit jugée**, avec closure comme avec Hermeto : la règle ne connaît pas `preparer-rpm` (dette de la brique 05).
 - **Voie image** : à sec seulement ([cadrage-suite.md](cadrage-suite.md)).
-- **Durée** : la construction du deb a pris 11 min 27 s, contre 6 min 30 s le même jour à 19:49Z. Cause non cherchée.
+- **Durée** : la tâche de construction du deb a pris 687 s, contre 390 s le même jour à 19:49Z ; celle du rpm 155 s, contre 144 s (débuts et fins lus dans les TaskRuns gardés, `publication-reel` et `consommateurs-reel`). Cause non cherchée.
+- **Digests partagés** : que les horodatages ajoutés soient sans effet sur le service est **lu dans les scripts, non mesuré** : le Job de la porte (contrôle 9) n'a pas été rejoué. La porte apparie par signature ; le rejeu du deb (`07d-deb-go126/rejeu/vsa_deb.py`) choisit par invocation. `rejeu-go-4.sh` copiera deux bundles de plus.
+- **Alerte `EvenementsMuets`, critique, ouverte** : active de 21:00:37Z à 21:30:46Z au moins, donc pendant tout l'essai. L'arrivée des événements Kubernetes des deux runs dans Loki n'a pas été vérifiée, alors que l'audit l'exige. À lire au prochain allumage.
+- **Une pièce perdue** : le JSON d'`ec` du deb en service avec la liste corrigée a été écrasé après l'essai par un rejeu de `hote`, qui juge le même nom avec Zot injoignable. Son verdict reste dans le journal. Les sept autres sont gardés, et relus : `trusted_task.trusted`, `porte.fermeture_plateforme` et `porte.image_signature` y sont des succès, sauf la fermeture du deb avec la liste en service, refus prévu. `hote` n'archive plus.
 - Un passage par format, un seul projet.
 
 **Laissé en place** : dans `builds`, les deux runs, leurs pods et deux volumes ; dans Zot, deux bundles, deux dépôts d'essai, quatre horodatages. `sc-build` est passé de 6366 à 5740 Mio libres, sous le seuil de 6 Gio que ces essais exigent.
@@ -66,4 +69,4 @@ Journal : [resultats/publication-cluster.txt](resultats/publication-cluster.txt)
 **Réserves d'essais précédents, closes ici**
 - **CC-4** : aucun manifeste écrit dans Zot le 25/12 de 19:49Z à 20:01Z, relu dans `audit-zot` avec un témoin.
 - **Horodatage** : les 2 enveloppes refusées et l'anomalie viennent de trois dépôts volontairement faux de la brique 08 (`essai-j6-autre-cle`, `essai-j6-autre-sujet`, `essai-j6-att-illisible`).
-- **Alertes** : lues dans Prometheus avant et après l'essai, trois actives, les mêmes, toutes datées du démarrage : `ScanEnRetard` deux fois, `EvenementsMuets` (événements Kubernetes) une fois. Cette dernière, critique, est restée active 30 minutes cluster allumé ; cause non cherchée, hors de cet essai.
+- **Alertes** : enfin lues, dans Prometheus, avant et après l'essai : les trois mêmes, toutes datées du démarrage (`ScanEnRetard` deux fois, `EvenementsMuets` une fois). L'essai n'en a pas ajouté.
