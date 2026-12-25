@@ -1,0 +1,20 @@
+# repetition, début 2026-12-25T20:46:43Z, 9acc5e60, tkn 0.46.2
+== deb
+OK   fichier, objet de l'accord : 32c863aee15a2b30dd1259b04d8879b2745b6730d38816814c7f706255c771f7
+OK   témoin, pipeline en service : clé des tâches, clé jetable, bundle : acceptée refusée sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   tkn pipeline sign, code : 0
+OK   signée : sa clé, clé b, l'autre clé : acceptée refusée refusée
+OK   signée, hors signature = fichier ; lignes de signature : égal 1
+OK   négatif 1 : contenu, signature : différent refusée
+OK   négatif 2 : contenu, signature : différent refusée
+OK   deux poussées, même digest : sha256:4991eaa491f4285ad684a0425a56e789fd809a170c72cc48ca5b07d35292c4c3
+== rpm
+OK   fichier, objet de l'accord : dad281cf78acfc6096bef5dc9c21950c8283075b50636d05e5516a9638f6ca04
+OK   témoin, pipeline en service : clé des tâches, clé jetable, bundle : acceptée refusée sha256:7d361cb1d5ea9b7994727f839bc4365a29e4ebdc7948fceff4176b4a371abd6a
+OK   tkn pipeline sign, code : 0
+OK   signée : sa clé, clé b, l'autre clé : acceptée refusée refusée
+OK   signée, hors signature = fichier ; lignes de signature : égal 1
+OK   négatif 1 : contenu, signature : différent refusée
+OK   négatif 2 : contenu, signature : différent refusée
+OK   deux poussées, même digest : sha256:caed7cb073065a26afc69fba7e8ca7edf172d6c9e9378d213d7968e973c51475
+## bilan : 16 contrôles, 0 écart(s), fin 2026-12-25T20:46:44Z
