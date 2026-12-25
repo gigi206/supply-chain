@@ -1,0 +1,84 @@
+# u24-t2.sh repetition, 2026-12-25T12:34:06Z, HEAD c48247d6, script 58430b82ee435558
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+## valeurs lues dans les fichiers
+  yq (https://github.com/mikefarah/yq/) version v4.55.1 ; Client version: 0.46.2 ; crane 0.20.6
+OK   sha256 des copies, ligne 2 de u24-t-banc.log : une valeur lue : 1
+OK   marqueur de sec (16/u24-t/sec-ok) : mêmes sha256 : 2196f8f27c34720951aa13bac30993c3948d4abb7950718ce1bea57a742432b4 6e840d80d28d7b80f3754235f109ca1195e2f6293a645d754fadde62fe3577ca 84be09cd4365f792a8155c11e588ae19df66ec250e3433f91f6e35a9ececf9eb
+OK   prefetch-deb : bundle 16-d12 : une valeur lue : 1
+OK   prefetch-deb : sha256 du fichier signé de bookworm : une valeur lue : 1
+OK   prefetch-deb : bundle 16 : une valeur lue : 1
+OK   prefetch-deb : bundle 07d : une valeur lue : 1
+OK   construire-builder : bundle 16-d12 : une valeur lue : 1
+OK   construire-builder : sha256 du fichier signé de bookworm : une valeur lue : 1
+OK   construire-builder : bundle 16 : une valeur lue : 1
+OK   construire-builder : bundle 07d : une valeur lue : 1
+OK   preparer-builder : ligne de rejeu-bloc.sh : une valeur lue : 1
+  prefetch-deb : en service c97c73d4e15b…, 16 0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a, 07d 4dac0609a5d1…, copie 2196f8f27c34…
+  preparer-builder : en service b4635986e675…, 16 absent, 07d b4635986e675…, copie 6e840d80d28d…
+  construire-builder : en service fda4f065cad0…, 16 4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5, 07d ee7e49ac8740…, copie 84be09cd4365…
+OK   pipeline : bundle 16-d12 : une valeur lue : 1
+OK   pipeline : sha256 du fichier signé de bookworm : une valeur lue : 1
+OK   pipeline : bundle 16 : une valeur lue : 1
+OK   pipeline : bundle 07d : une valeur lue : 1
+  builder-sbuild : en service 433eeb03c3d2…, 16 4e91e6d97fc5…, 07d 271dbb2fe442…
+## U2-1 : sources et ancres
+OK   U2-1 prefetch-deb : sha256 de la copie = ligne 2 du journal du banc : 2196f8f27c34720951aa13bac30993c3948d4abb7950718ce1bea57a742432b4
+OK   U2-1 prefetch-deb : copie : suivi et égal à HEAD
+OK   prefetch-deb en service : sha256 du fichier signé (journal ou rejeu-bloc.sh) : 29999b39631b61484564f8b7cb65d186830c378fec01177773be46db74ce524d
+OK   prefetch-deb en service : signature acceptée : acceptée
+OK   U2-1 preparer-builder : sha256 de la copie = ligne 2 du journal du banc : 6e840d80d28d7b80f3754235f109ca1195e2f6293a645d754fadde62fe3577ca
+OK   U2-1 preparer-builder : copie : suivi et égal à HEAD
+OK   preparer-builder en service : sha256 du fichier signé (journal ou rejeu-bloc.sh) : 8fc4c421bbb58e091c7a19081c43991577bcff37b506f1423c67bea67440b9ce
+OK   preparer-builder en service : signature acceptée : acceptée
+OK   U2-1 construire-builder : sha256 de la copie = ligne 2 du journal du banc : 84be09cd4365f792a8155c11e588ae19df66ec250e3433f91f6e35a9ececf9eb
+OK   U2-1 construire-builder : copie : suivi et égal à HEAD
+OK   construire-builder en service : sha256 du fichier signé (journal ou rejeu-bloc.sh) : e95b2f1f468895e8ee9676c648da892984521fcfb3b2d6b4a8e53756ee8d08d5
+OK   construire-builder en service : signature acceptée : acceptée
+OK   U2-1 pipeline : copie : suivi et égal à HEAD
+OK   U2-1 pipeline : sha256 de la copie = prédictions : c094adbe9eb19ffa9d1f8b614755b459aa8725886f5cf917b93355d066c0784a
+OK   pipeline en service : sha256 (d12-t2-signer-pipeline.log) : a76de4b4ce1579231f1528a5c80159e51cb59b3dd70f7c7e873b0fdac898b46a
+OK   pipeline en service : signature acceptée : acceptée
+OK   épingle provisoire de prefetch-noble = bundle en service de prefetch-deb : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+OK   épingle provisoire de preparer = bundle en service de preparer-builder : sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   épingle provisoire de construire = bundle en service de construire-builder : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+OK   U2-6 prefetch-deb (en service) : signature vérifiée par la clé publique : acceptée
+OK   U2-6 prefetch-deb (en service) : la copie altérée diffère : oui
+OK   U2-6 prefetch-deb (en service) : copie altérée (set -eu → set -e) : refusée
+OK   U2-6 prefetch-deb (en service) : contenu signé = référence (norme des tâches) : égal
+OK   U2-6 prefetch-deb (en service) : chemins qui diffèrent (norme des tâches) : 
+OK   U2-6 prefetch-deb (en service) : script au bit près : égal
+relevé (non compté) prefetch-deb (en service), comparaison stricte : égal
+OK   U2-6 preparer-builder (en service) : signature vérifiée par la clé publique : acceptée
+OK   U2-6 preparer-builder (en service) : la copie altérée diffère : oui
+OK   U2-6 preparer-builder (en service) : copie altérée (set -eu → set -e) : refusée
+OK   U2-6 preparer-builder (en service) : contenu signé = référence (norme des tâches) : égal
+OK   U2-6 preparer-builder (en service) : chemins qui diffèrent (norme des tâches) : 
+OK   U2-6 preparer-builder (en service) : script au bit près : égal
+relevé (non compté) preparer-builder (en service), comparaison stricte : égal
+OK   U2-6 construire-builder (en service) : signature vérifiée par la clé publique : acceptée
+OK   U2-6 construire-builder (en service) : la copie altérée diffère : oui
+OK   U2-6 construire-builder (en service) : copie altérée (set -eu → set -e) : refusée
+OK   U2-6 construire-builder (en service) : contenu signé = référence (norme des tâches) : égal
+OK   U2-6 construire-builder (en service) : chemins qui diffèrent (norme des tâches) : 
+OK   U2-6 construire-builder (en service) : script au bit près : égal
+relevé (non compté) construire-builder (en service), comparaison stricte : égal
+OK   U2-10 builder-sbuild (en service) : signature vérifiée par la clé publique : acceptée
+OK   U2-10 builder-sbuild (en service) : occurrences de fda4f065 à remplacer : 1
+OK   U2-10 builder-sbuild (en service) : la copie altérée diffère : oui
+OK   U2-10 builder-sbuild (en service) : copie qui ré-épingle construire-builder 4a50d537 : refusée
+OK   U2-10 builder-sbuild (en service) : contenu signé = référence (norme des pipelines) : égal
+OK   U2-10 builder-sbuild (en service) : structure du signé = structure de la référence (norme des pipelines) : 08cccf4813fcfebf
+relevé (non compté) builder-sbuild (en service), comparaison stricte : égal
+Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris, décalage de l'époque 0 : +01:00)
+OK   U2-2 prefetch-deb : bundle du fichier signé en service : sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+OK   U2-2 preparer-builder : bundle du fichier signé en service : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   U2-2 construire-builder : bundle du fichier signé en service : sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+OK   U2-2 builder-sbuild : bundle du fichier signé en service : sha256:433eeb03c3d2c28e153cb34ef87f4bb99cfb25231b58bf4a06ca6baccf2cb845
+OK   rodage prefetch-deb : deux poussées, même digest : sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812 sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+OK   rodage preparer-builder : deux poussées, même digest : sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347 sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+OK   rodage construire-builder : deux poussées, même digest : sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356 sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+OK   rodage builder-sbuild : deux poussées, même digest : sha256:433eeb03c3d2c28e153cb34ef87f4bb99cfb25231b58bf4a06ca6baccf2cb845 sha256:433eeb03c3d2c28e153cb34ef87f4bb99cfb25231b58bf4a06ca6baccf2cb845
+Zot jetable arrêté et effacé
+repetition : conforme ; aucune signature, aucune requête vers Zot ou le cluster
+# fin de l'étape repetition : 2026-12-25T12:34:18Z
