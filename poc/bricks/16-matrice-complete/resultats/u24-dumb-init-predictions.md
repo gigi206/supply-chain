@@ -87,4 +87,4 @@ Autres mesures :
 - 12 auteurs distincts sur les 100 derniers commits (2018 à 2026), robots compris ; un seul commit depuis 2022, qui ajoute un workflow de revue de sécurité ;
 - propriétaire : une organisation ; licence MIT ; 34 tickets et PR ouverts.
 
-**Lecture écrite d'avance, appliquée** : DI-2 tenue, donc le cas « aucune release depuis plus de 12 mois » du doc 04 est **réalisé à la lettre**, pour le projet entier. La [grille du verdict](verdict-u24-dumb-init.md) est posée au propriétaire.
+**Lecture écrite d'avance, appliquée** : DI-2 tenue, donc le cas « aucune release depuis plus de 12 mois » du doc 04 est **réalisé à la lettre**, pour le projet entier. La [grille du verdict](verdict-u24-dumb-init.md) a été posée au propriétaire, qui a répondu « Risqué » le 25/12 à 20:04:03Z.

@@ -68,6 +68,10 @@ En additif, sans ligne insérée, avec l'heure de la réponse :
 | Sans entrée | aucun ; décision consignée ici, dans docs/03 et le README |
 | À surveiller | additif à la ligne 153 (« À surveiller, chemin critique », brique 16) et plan de sortie en ligne 211 (« sbuild / mmdebstrap ») |
 
+## Statut
+
+Répondue : « 1 », verbatim, soit « Risqué (Reco.) », à 2026-12-25T20:04:03Z (question posée à 19:56:21Z, répétée à 20:01:13Z et à 20:03:38Z après une demande d'explication du propriétaire). Inscrit au doc 04 en additif à la ligne 155. La cible Ubuntu 24.04 est **suspendue** jusqu'au choix de la sortie, posé à part.
+
 ## Relectures
 
 Le conseiller a relu le résultat et cette grille sur `8d89ba67`. Retouches faites ensuite, **non relues** : date du dernier *push*, adoption, option « Sans entrée », emploi nul à ce jour, mesure de bookworm, emplacement de l'additif.
