@@ -80,6 +80,8 @@ Les digests des deux bundles neufs ne se prédisent pas ici : ils dépendent de 
 - **Place de `sc-build` : 5 740 Mio libres** à 21:30Z, contre 6 335 avant le banc. Avec le besoin de 1 500 Mio compté au banc, il resterait 14,1 % sur 30 032 Mio, **sous le seuil de purge de 15 %** (calcul, non mesuré). L'envoi n'utilise pas cette VM ; **B, si**. Deux PipelineRuns et deux volumes de cette session y restent, leur retrait est demandé au propriétaire.
 - OpenBao est de nouveau scellé au prochain démarrage. L'alerte `EvenementsMuets` est restée active de 21:00:37Z à 21:30Z au moins, cause non cherchée.
 
+**Accord donné** : « Signer et publier », question à 2026-12-25T21:32:56Z, réponse « 1 » à 2026-12-25T21:40:51Z (journal de la session). Script [`u24-r13-t2.sh`](../u24-r13-t2.sh) écrit ensuite, dérivé de `u24-t2.sh`.
+
 ## Relectures
 
 Texte et pipeline relus par le conseiller **après** `d5b79721`. Retouches faites ensuite, **non relues** : `u24-r13-epingles.sh`, RP-1, RP-2 et RP-4, règle sur les VM, « Jugé à B ».
