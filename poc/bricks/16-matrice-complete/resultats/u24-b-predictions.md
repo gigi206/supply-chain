@@ -1,6 +1,6 @@
 # Brique 16, Ubuntu 24.04, jalon B : premier PipelineRun de la pipeline noble (prédictions)
 
-Préparé à sec le 25/12/2026, à partir de 12:44:34Z (`date -u`), après le « Continue » du propriétaire. Ce mot ne vaut que la préparation. Lectures du dépôt, du cache et de l'hôte seulement : aucun `kubectl`, aucune requête à Zot, aucune action sur une VM, aucune signature. Le conseiller a relu l'approche avant l'écriture. **Rien n'est lancé.** Modèle : le B de bookworm ([prédictions et résultat](d12-b-predictions.md), [script](../d12-b.sh)), passé à 0 écart le 07/12.
+Préparé à sec le 25/12/2026, à partir de 12:44:34Z (`date -u`), après le « Continue » du propriétaire. Ce mot ne vaut que la préparation. Lectures du dépôt, du cache et de l'hôte seulement : aucun `kubectl`, aucune requête à Zot, aucune action sur une VM, aucune signature. Le conseiller a relu l'approche avant l'écriture. **Fait le 25/12, 0 écart : voir « Résultat ».** Modèle : le B de bookworm ([prédictions et résultat](d12-b-predictions.md), [script](../d12-b.sh)), passé à 0 écart le 07/12.
 
 ## Ce que fait B
 
@@ -169,3 +169,38 @@ Approche relue par le conseiller avant l'écriture ; texte relu **après** `5eda
 ## Suite après B
 
 L2 (verrou des dépendances de compilation), puis P, D avec BE2, Q, S et RV.
+
+## Résultat (25/12/2026) : B fait, 0 écart
+
+**Critère atteint** : `builds/builders/sbuild-ubuntu2404@sha256:4f4bc2bc5aad22a67f79d7b5eea7b5efe7f10fdd395c6aeb3bd03dcc80f72c39`, le manifeste du banc, est publié par Tekton, signé par Chains et horodaté. C'est la deuxième construction complète à redonner ce digest, et la première par Tekton.
+
+| Étape | Fin (UTC) | Résultat |
+|---|---|---|
+| [`sec`](u24-b-sec.log) | 14:30:17Z | BU-1 à BU-4 tenues |
+| [`vm-demarrer`](u24-b-vm-demarrer.log) | 14:42:00Z | BU-5 et BU-6 tenues : 28 672 Mo définis, 38 418 Mo disponibles pour un seuil de 37 172 ; tout répond en 114 s |
+| [`reprise`](u24-b-reprise.log) | 14:43:15Z | BU-7 à BU-10 bis tenues : OpenBao trouvé scellé, même clé `chains`, TSA et Chains recréées ; label `pipelineTask` présent sur un pod de PipelineRun |
+| [`build`](u24-b-build.log) | 14:58:42Z | BU-11 à BU-24 tenues, 0 écart |
+| [`vm-arreter`](u24-b-vm-arreter.log) | 15:00:26Z | les trois VM éteintes en 97 s, sans forcer |
+
+- **PipelineRun** `b-16-u24-builder-1` (uid `0b2565a1-bf4a-4b59-81b2-e672eec258d5`) : 507 s, contre 362 s au banc. Aucune relance.
+- **Comparaison au banc** : toutes les lignes comparées sont égales, durées retirées ; tmpfs identique au Mo près ; `memory.peak` de 2 430 304 256 octets.
+- **Provenance** : les 11 dépendances attendues y sont, aucune des 15 empreintes exclues. `NODE_ARCHIVE_ARTIFACT_INPUTS`, jamais utilisé auparavant, y figure bien comme entrée.
+- **Horodatage** : 0 puis 2 referrers, vus à 14:56:31Z.
+- **Audit de Zot du 25/12 vers 12:38Z** : encore dans Loki après deux arrêts des VM (BU-10, confiance moyenne).
+- **Disque de `sc-stockage`** : 0,572 à 0,5963, soit +0,0243.
+- **Mémoire de l'hôte** : minimum relevé de 14 909 Mo pendant le run.
+
+**Hors du plan**
+- Lancement retardé de 9 min environ : des tests d'un autre projet occupaient l'hôte. Le message à la session qui les lançait sans doute n'a pas été remis.
+- Le journal de `build` est commité après celui de `vm-arreter`, et non avant : mon contrôle l'a arrêté sur `tekton-chains@v1`, l'identifiant du builder, qui n'est pas une adresse.
+- Les corrections du script faites après la relecture du conseiller n'ont pas été relues.
+
+**Ce que ce résultat ne dit pas**
+- **Aucun deb n'a encore été construit avec cette image** : c'est la suite (L2, puis P).
+- Go et Node y sont ajoutés, pas essayés par un vrai build. Node n'est pas exécuté.
+- La porte ne connaît toujours pas ces tâches (`taches.yml` inchangé).
+- Le passage d'horodatage signale deux attestations refusées et une illisible : mêmes nombres dans des journaux antérieurs, cause non cherchée ici.
+
+**Laissés en place** : le PipelineRun, ses 4 TaskRuns et pods, le PVC de 2 Gi, l'image, sa signature, ses attestations et ses horodatages.
+
+**Budget** : 172,8 h à 2026-12-25T15:00:36Z.
