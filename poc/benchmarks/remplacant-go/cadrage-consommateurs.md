@@ -63,14 +63,23 @@ Banc : [banc/consommateurs.sh](banc/consommateurs.sh) ; journal : [resultats/con
 - **Ce que CO-5 veut dire** : la fermeture de closure passerait la porte dès que ses deux digests seraient dans la liste revue, **sans changer la règle**. Seuls les refus de fermeture, de Kata et d'appariement ont été lus, pas le verdict entier de la porte.
 - **CO-8, dette de la brique 05** : la porte ne juge pas la fermeture d'un rpm. Elle ne protège donc pas mieux un rpm avec closure qu'avec Hermeto.
 
+### Complément après relecture (2026-12-25T14:37:12Z)
+
+- **Lien avec la fermeture publiée** : la commande de `publier-fermeture` v3, rejouée sur l'hôte sur le dossier mesuré, rend `7959d4bb…`, le digest publié le 25/12. `image` repasse avec ce contrôle : 24 contrôles, 0 écart.
+- **Racine de l'image** : go, python, git et busybox sont égaux à leur source. Le digest `68e0ae70` de l'image entière n'est plus vérifiable ici, l'archive ayant disparu.
+- **Origine du mauvais témoin de CO-3** : `verifs.json` est écrit par `08-trust-plane/essais/chains-v0300/lecteurs.py`, le banc de Chains v0.30.0.
+- **Pas rejouée** : la construction de l'image (brique 08) avec cette fermeture et le Go de son builder.
+
 ## Essai dans le cluster, prêt et non joué
 
-Script : [banc/consommateurs_cluster.sh](banc/consommateurs_cluster.sh). Partie hôte : 13 contrôles, 0 écart. Aucune lecture n'a tourné sur le vrai cluster.
+Script : [banc/consommateurs_cluster.sh](banc/consommateurs_cluster.sh). Partie hôte : 17 contrôles, 0 écart. `essai` et `retirer` ont tourné contre un faux `kubectl` (quatre cas : conforme, digest différent, échec d'une préparation, OpenBao descellé). Aucune lecture n'a tourné sur le vrai cluster.
 
-- **Objets** : deux volumes de 1 Gio et quatre TaskRuns, tirés des pipelines signées en service (`sample-app-deb` 1.0.0-4, `sample-app-rpm` M1b). Seule la fermeture applicative change. Empreinte épinglée : `d9bf1703…`.
-- **Précédent** : la brique 06 (S5, N7) a lancé `preparer-deb` et `construire-deb` ainsi, sous Kata, et a retrouvé le digest en service.
-- **OpenBao reste scellé** : rien à signer. Les TaskRuns sont retirés à la fin, sinon Chains les prendrait au prochain descellement.
+- **Objets** : deux volumes de 2 Gio et quatre TaskRuns, tirés des pipelines signées de la branche principale (`sample-app-deb` 1.0.0-4, `sample-app-rpm` M1b). Seule la fermeture applicative change. Le relevé compare la pipeline à celle que citent les déclencheurs.
+- **Témoin, seulement en cas d'écart** : le même jeu avec la fermeture de Hermeto. Il dit si l'écart vient de closure ou d'une dérive du builder. Il est compris dans l'empreinte épinglée, `ef4ccf50…`.
+- **Correction après relecture** : le volume rpm était de 1 Gio, taille du deb ; toutes les étapes rpm emploient 2 Gio. Les deux constructions tournent sous Kata, en conteneur privilégié, comme en service.
+- **Précédents** : les briques 05 (M5, R1 à R8) et 06 (S5, N7) ont lancé ces tâches en TaskRuns isolés.
+- **OpenBao reste scellé et Chains arrêtée** : `essai` refuse de partir sinon, ou si un run est en cours. Les TaskRuns sont retirés à la fin, sinon Chains les prendrait au prochain descellement.
 - **Rien n'est publié** : `publier-image` n'est pas lancée. Aucune signature, aucun bundle, liste revue inchangée.
 - **Pas couvert, même réussi** : une construction complète qui publie avec la fermeture de closure, puis passe la porte. Elle demanderait deux pipelines signées et la liste revue.
-- **En plus** : l'étape `traces` relit dans Loki les traces de l'essai Tekton du 25/12, non lues avant l'extinction.
-- **Déroulé** : relire `virsh list`, prévenir la session de la brique 16, allumer, `releve admission`, dix minutes après « Cilium prêt », `essai`, `loki traces`, `retirer`, extinction sans forcer.
+- **En plus** : l'étape `traces` relit dans Loki les traces de l'essai Tekton du 25/12, avec un témoin qui sépare « perdu » de « requête fausse ».
+- **Déroulé** : attendre que la session de la brique 16 ait éteint les VM (elle les prend pour Ubuntu 24.04), relire `virsh list`, allumer, `releve admission`, dix minutes après « Cilium prêt », `essai`, `loki traces`, `retirer`, extinction sans forcer.
