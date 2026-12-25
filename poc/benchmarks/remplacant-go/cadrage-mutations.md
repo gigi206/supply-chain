@@ -25,3 +25,5 @@ Témoin prévu par le [cadrage](README.md) (section 6) et resté non joué dans 
 - **MU-6** : N-mutations **n'est pas tenu** au sens du cadrage (« chaque refus »), contrairement aux 177 sur 177 de `fermer.py`. Confiance haute.
 
 **Premier lancement arrêté** (2026-12-25T22:55:56Z) : un essai d'`internal/closure` échouait sans aucun mutant. Cause : l'outil ne copiait pas `banc/`, que `maven_test.go` lit à côté du module. Outil corrigé, prédictions inchangées. Vu avant l'arrêt : MU-1 (`a1f65bbb…`) et le compte des refus atteints ; aucun verdict de mutant.
+
+**Deuxième lancement arrêté** (2026-12-25T22:57:12Z à 22:59:52Z) : base verte, puis un mutant d'`internal/closure` a pris 12 Go, et le noyau a arrêté tout le groupe. Chaque processus est désormais borné à 4 Go (16 Go en tout) ; dépasser compte comme « tué ». Prédictions inchangées, mais **MU-3 paraît déjà fausse** : les essais Go n'atteignent que 276 refus sur 942.

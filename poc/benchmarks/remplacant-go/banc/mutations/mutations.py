@@ -5,7 +5,7 @@ Même périmètre que mutations.py de fermer.py : les essais unitaires (go test)
 peut être tenu par eux.
 
 Un refus neutralisé à la fois, dans une copie du module (instrumenter.go), choisi par MUT_OFF : une seule compilation. Verdicts :
-  T  tué par go test (échec, panique ou délai dépassé)
+  T  tué par go test (échec, panique, délai de 120 s ou mémoire de 4 Go dépassés)
   L  tué par les lecteurs : un cas refusé devient accepté, un cas accepté change ou plante
   R  atteint, mais un autre refus prend le relais : seul le texte change (aucun fichier admis en plus dans ces cas)
   A  atteint, sans aucun effet visible
@@ -23,6 +23,7 @@ import pathlib
 import queue
 import random
 import re
+import resource
 import shutil
 import subprocess
 import sys
@@ -36,6 +37,7 @@ import diff_lecteurs as D  # noqa: E402
 MODULE, T, JOURNAL = (pathlib.Path(a).resolve() for a in sys.argv[1:4])
 GO = os.environ["GO"]
 OUVRIERS, ALTERATIONS, PLAFOND = 6, 60, 1500
+MEMOIRE = 4 << 30  # par processus : un refus de taille neutralisé peut allouer sans fin
 ENV = {k: v for k, v in os.environ.items() if k != "GOROOT"}
 ENV |= {"GOTOOLCHAIN": "local", "CGO_ENABLED": "0", "GOPROXY": "off", "GOFLAGS": "-mod=mod", "TMPDIR": str(T / "tmp")}
 sortie = []
@@ -63,18 +65,22 @@ def heure():
 
 # --- essais Go
 
+def borner():
+    resource.setrlimit(resource.RLIMIT_AS, (MEMOIRE, MEMOIRE))
+
+
 def essais(paquet, binaire, mutant=0, journal=None):
     """'' si les essais passent, sinon la forme de l'échec."""
     e = ENV | {"MUT_OFF": str(mutant)} | ({"MUT_JOURNAL": str(journal)} if journal else {})
     try:
         p = subprocess.run(["nice", str(binaire), "-test.count=1", "-test.failfast", "-test.timeout=120s"], cwd=T / "copie" / paquet, env=e,
-                           capture_output=True, text=True, timeout=150, errors="replace")
+                           capture_output=True, text=True, timeout=150, errors="replace", preexec_fn=borner)
     except subprocess.TimeoutExpired:
         return "délai"
     if p.returncode == 0:
         return ""
     t = p.stdout + p.stderr
-    return "délai" if "test timed out" in t else "panique" if "panic:" in t or "fatal error" in t else "échec"
+    return "mémoire" if "out of memory" in t or "cannot allocate memory" in t else "délai" if "test timed out" in t else "panique" if "panic:" in t or "fatal error" in t else "échec"
 
 
 # --- lecteurs : chaque ouvrier a sa copie des dossiers, car les textes altérés s'y posent tour à tour
@@ -97,7 +103,8 @@ def lire(binaire, cas, mutant=0, journal=None):
     e = ENV | {"MUT_OFF": str(mutant)} | ({"MUT_JOURNAL": str(journal)} if journal else {})
     tg = {"sousmodules": "git-submodules"}.get(t, t)
     try:
-        p = subprocess.run([str(binaire), "read", str(d), json.dumps([{"type": tg, "path": "."}])], env=e, capture_output=True, timeout=60)
+        p = subprocess.run([str(binaire), "read", str(d), json.dumps([{"type": tg, "path": "."}])], env=e, capture_output=True, timeout=60,
+                           preexec_fn=borner)
     except subprocess.TimeoutExpired:
         return "délai", ""
     if p.returncode:
