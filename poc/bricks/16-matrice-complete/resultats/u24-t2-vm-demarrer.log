@@ -1,0 +1,48 @@
+# u24-t2.sh vm-demarrer, 2026-12-25T12:34:28Z, HEAD 717054a3, script 58430b82ee435558
+accord du propriétaire, recopié : « Tout lancer »
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+OK   étape repetition : journal : suivi et égal à HEAD
+OK   étape repetition : ligne de fin : 1
+## valeurs lues dans les fichiers
+  yq (https://github.com/mikefarah/yq/) version v4.55.1 ; Client version: 0.46.2 ; crane 0.20.6
+OK   sha256 des copies, ligne 2 de u24-t-banc.log : une valeur lue : 1
+OK   marqueur de sec (16/u24-t/sec-ok) : mêmes sha256 : 2196f8f27c34720951aa13bac30993c3948d4abb7950718ce1bea57a742432b4 6e840d80d28d7b80f3754235f109ca1195e2f6293a645d754fadde62fe3577ca 84be09cd4365f792a8155c11e588ae19df66ec250e3433f91f6e35a9ececf9eb
+OK   prefetch-deb : bundle 16-d12 : une valeur lue : 1
+OK   prefetch-deb : sha256 du fichier signé de bookworm : une valeur lue : 1
+OK   prefetch-deb : bundle 16 : une valeur lue : 1
+OK   prefetch-deb : bundle 07d : une valeur lue : 1
+OK   construire-builder : bundle 16-d12 : une valeur lue : 1
+OK   construire-builder : sha256 du fichier signé de bookworm : une valeur lue : 1
+OK   construire-builder : bundle 16 : une valeur lue : 1
+OK   construire-builder : bundle 07d : une valeur lue : 1
+OK   preparer-builder : ligne de rejeu-bloc.sh : une valeur lue : 1
+  prefetch-deb : en service c97c73d4e15b…, 16 0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a, 07d 4dac0609a5d1…, copie 2196f8f27c34…
+  preparer-builder : en service b4635986e675…, 16 absent, 07d b4635986e675…, copie 6e840d80d28d…
+  construire-builder : en service fda4f065cad0…, 16 4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5, 07d ee7e49ac8740…, copie 84be09cd4365…
+OK   pipeline : bundle 16-d12 : une valeur lue : 1
+OK   pipeline : sha256 du fichier signé de bookworm : une valeur lue : 1
+OK   pipeline : bundle 16 : une valeur lue : 1
+OK   pipeline : bundle 07d : une valeur lue : 1
+  builder-sbuild : en service 433eeb03c3d2…, 16 4e91e6d97fc5…, 07d 271dbb2fe442…
+avant : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 39516 Mo ; /home 56358 Mo libres
+OK   VM sc-stockage définie : 1
+OK   VM sc-confiance définie : 1
+mémoire définie des deux VM : 18432 Mo ; avec 5500 pour les autres charges et 3000 de marge : 26932 Mo
+OK   seuils de l'hôte : 39516 Mo de mémoire disponible (seuil 26932), 56316 Mo libres sur /home (seuil 15360)
+sc-stockage : démarrée à 2026-12-25T12:34:38Z
+sc-confiance : démarrée à 2026-12-25T12:34:38Z
+  3 s : API
+  18 s : API
+  34 s : API
+  50 s : API
+  69 s : API
+  84 s : bail-sc-stockage webhook-tekton webhook-kyverno 
+  100 s : bail-sc-stockage webhook-tekton webhook-kyverno 
+  115 s : bail-sc-stockage webhook-tekton webhook-kyverno 
+  131 s : bail-sc-stockage 
+  147 s : bail-sc-stockage 
+  162 s : tout répond
+OK   API, deux nœuds, webhooks de Tekton et de Kyverno, Zot, disque et Loki répondent : 178 s après le démarrage
+après : sc-stockage allumée ; sc-confiance allumée ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 28422 Mo ; /home 59981 Mo libres
+# fin de l'étape vm-demarrer : 2026-12-25T12:37:36Z
