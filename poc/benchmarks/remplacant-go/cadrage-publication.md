@@ -80,3 +80,13 @@ Accord du propriétaire : « 1 » (« Retirer : je les supprime au prochain allu
 - **Étape `evenements`**, lecture seule, à jouer avant le retrait et **non éprouvée** : événements Kubernetes des deux runs, dans l'API s'ils y sont encore, et dans Loki.
 - **`EvenementsMuets`, piste non vérifiée ici** : la brique 08c a mesuré le 07/11 que l'observateur d'événements d'Alloy s'arrête si l'API ne répond pas à son démarrage, et que seul un redémarrage d'Alloy le relance. Ce redémarrage n'est pas accordé.
 - **Commande** : `ACCORD='1 (Retirer)' mise exec -- bash poc/benchmarks/remplacant-go/banc/publication_cluster.sh retirer`, après `evenements`.
+
+## Événements Kubernetes : absents de Loki (écrit le 2026-12-25T21:48:57Z)
+
+Lu pendant un allumage de la session de la brique 16, sans rien écrire dans le cluster. Journal : [resultats/publication-evenements.txt](resultats/publication-evenements.txt).
+
+- **Aucun événement des deux runs dans Loki**, ni d'aucun autre objet, de 21:00Z à 21:31Z ; témoin de la même fenêtre : 78 lignes d'`audit-zot`. L'exigence d'audit n'est donc **pas tenue** pour cet essai.
+- **141 événements des deux runs étaient encore dans l'API**, de 21:13:09Z à 21:29:16Z. Ils sont gardés sur l'hôte (`publication-reel/evenements-api.json`), avec ceux des autres espaces.
+- **Cause, lue dans le journal d'Alloy pour les trois derniers démarrages** : `event watcher exited with error … failed to get server groups`, 4 à 10 s après le démarrage, puis plus rien. C'est la panne décrite par la brique 08c le 09/11 : Alloy démarre avant l'API.
+- **Étendue** : dernière ligne d'événements dans Loki le **12/12 à 07:27:10Z**. Rien les 18, 23, 24 et 25/12, alors qu'`audit-zot` y a des lignes. Les essais de closure en cluster du 25/12 sont donc concernés, comme l'activité des autres sessions. Les autres jours sans témoin ne prouvent rien.
+- **Non corrigé** : un redémarrage d'Alloy relance la collecte (mesuré le 09/11), mais n'est pas accordé. Le remède durable (`(b)` de la 08c) reste à décider, sur la branche principale.

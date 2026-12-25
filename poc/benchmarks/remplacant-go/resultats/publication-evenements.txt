@@ -1,0 +1,81 @@
+
+######## Lecture dans l'API et Loki
+## evenements, début 2026-12-25T21:47:22Z, e4f967ce
+     encore dans l'API, événements des deux runs : 141
+     {source="evenements-k8s"} : 0 ligne(s)
+KO   événements, toutes lignes : présentes : non (attendu oui)
+     {source="evenements-k8s", namespace="builds"} |= "closure-publie-" : 0 ligne(s)
+KO   événements des deux runs : présentes : non (attendu oui)
+     {source="audit-zot"} : 78 ligne(s)
+OK   témoin, audit-zot : présentes : oui
+## evenements, fin 2026-12-25T21:47:23Z : 3 contrôles, 2 écart(s)
+
+######## Fenêtres et journal d'Alloy
+2026-12-25T21:48:24Z
+événements k8s, 2026-12-25T12:30:00Z à 2026-12-25T13:10:00Z : 0 ligne(s)
+événements k8s, 2026-12-25T19:30:00Z à 2026-12-25T20:01:00Z : 0 ligne(s)
+événements k8s, 2026-12-25T21:00:00Z à 2026-12-25T21:31:00Z : 0 ligne(s)
+événements k8s, 2026-12-25T21:40:00Z à 2026-12-25T21:48:24Z : 0 ligne(s)
+derniers jours : 
+  20/12 : 0 ligne(s)
+  21/12 : 0 ligne(s)
+  22/12 : 0 ligne(s)
+  23/12 : 0 ligne(s)
+  24/12 : 0 ligne(s)
+ -4 d0585b2d854f4a32b0e70d8c5773d992 Fri 2026-12-25 14:40:11 UTC Fri 2026-12-25 14:59:00 UTC
+ -3 5d14e9c2fd024bd0aaddb868ed5fc777 Fri 2026-12-25 19:37:07 UTC Fri 2026-12-25 19:59:33 UTC
+ -2 07ec096376c1426eb6eff190aae229f3 Fri 2026-12-25 20:47:43 UTC Fri 2026-12-25 20:58:20 UTC
+ -1 2506d7d48d4046a29c16455290345430 Fri 2026-12-25 21:00:07 UTC Fri 2026-12-25 21:31:00 UTC
+  0 89aaf586e092464bb62f421c550363c4 Fri 2026-12-25 21:46:10 UTC Fri 2026-12-25 21:48:27 UTC
+== boot -2
+2026-12-25T20:47:46+00:00 sc-stockage systemd[1]: Started alloy.service - Grafana Alloy du PoC (brique 19b).
+2026-12-25T20:47:50+00:00 sc-stockage alloy[662]: ts=2026-12-25T20:47:50.066245599Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=f2457fb2d0679ae4100ef01783e525a3 node_id=loki.source.kubernetes_events.evenements duration=675.912µs
+2026-12-25T20:47:50+00:00 sc-stockage alloy[662]: ts=2026-12-25T20:47:50.072585023Z level=info msg="watching events for namespace" component_path=/ component_id=loki.source.kubernetes_events.evenements namespace=""
+2026-12-25T20:47:50+00:00 sc-stockage alloy[662]: ts=2026-12-25T20:47:50.126161493Z level=error msg="event watcher exited with error" component_path=/ component_id=loki.source.kubernetes_events.evenements err="failed to configure informers: failed to get server groups: Get \"https://192.168.161.11:6443/api\": dial tcp 192.168.16
+2026-12-25T20:47:50+00:00 sc-stockage alloy[662]: ts=2026-12-25T20:47:50.126197093Z level=info msg="stopping watcher for events" component_path=/ component_id=loki.source.kubernetes_events.evenements namespace=""
+2026-12-25T20:58:09+00:00 sc-stockage alloy[662]: ts=2026-12-25T20:58:09.884878447Z level=info msg="node exited without error" controller_id="" node=loki.source.kubernetes_events.evenements
+== boot -1
+2026-12-25T21:00:12+00:00 sc-stockage systemd[1]: Started alloy.service - Grafana Alloy du PoC (brique 19b).
+2026-12-25T21:00:17+00:00 sc-stockage alloy[667]: ts=2026-12-25T21:00:17.274152361Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=c5e73be3a094ee73a1d977c64d6515df node_id=loki.source.kubernetes_events.evenements duration=8.531172ms
+2026-12-25T21:00:17+00:00 sc-stockage alloy[667]: ts=2026-12-25T21:00:17.27615857Z level=info msg="watching events for namespace" component_path=/ component_id=loki.source.kubernetes_events.evenements namespace=""
+2026-12-25T21:00:17+00:00 sc-stockage alloy[667]: ts=2026-12-25T21:00:17.347719153Z level=error msg="event watcher exited with error" component_path=/ component_id=loki.source.kubernetes_events.evenements err="failed to configure informers: failed to get server groups: Get \"https://192.168.161.11:6443/api\": dial tcp 192.168.16
+2026-12-25T21:00:17+00:00 sc-stockage alloy[667]: ts=2026-12-25T21:00:17.347749583Z level=info msg="stopping watcher for events" component_path=/ component_id=loki.source.kubernetes_events.evenements namespace=""
+2026-12-25T21:30:50+00:00 sc-stockage alloy[667]: ts=2026-12-25T21:30:50.812300927Z level=info msg="node exited without error" controller_id="" node=loki.source.kubernetes_events.evenements
+== boot 0
+2026-12-25T21:46:15+00:00 sc-stockage systemd[1]: Started alloy.service - Grafana Alloy du PoC (brique 19b).
+2026-12-25T21:46:22+00:00 sc-stockage alloy[662]: ts=2026-12-25T21:46:22.913376908Z level=info msg="finished node evaluation" controller_path=/ controller_id="" trace_id=6d346101764c3ee3591d7df595ac01ff node_id=loki.source.kubernetes_events.evenements duration=2.375253ms
+2026-12-25T21:46:22+00:00 sc-stockage alloy[662]: ts=2026-12-25T21:46:22.915677743Z level=info msg="watching events for namespace" component_path=/ component_id=loki.source.kubernetes_events.evenements namespace=""
+2026-12-25T21:46:22+00:00 sc-stockage alloy[662]: ts=2026-12-25T21:46:22.934604857Z level=error msg="event watcher exited with error" component_path=/ component_id=loki.source.kubernetes_events.evenements err="failed to configure informers: failed to get server groups: Get \"https://192.168.161.11:6443/api\": dial tcp 192.168.16
+2026-12-25T21:46:22+00:00 sc-stockage alloy[662]: ts=2026-12-25T21:46:22.934636832Z level=info msg="stopping watcher for events" component_path=/ component_id=loki.source.kubernetes_events.evenements namespace=""
+
+######## Loki, jour par jour
+2026-12-25 événements : non ; témoin audit-zot : oui 2026-12-25T21:30:12Z
+2026-12-24 événements : non ; témoin audit-zot : oui 2026-12-24T09:55:25Z
+2026-12-23 événements : non ; témoin audit-zot : oui 2026-12-23T22:34:48Z
+2026-12-22 événements : non ; témoin audit-zot : non
+2026-12-21 événements : non ; témoin audit-zot : non
+2026-12-20 événements : non ; témoin audit-zot : non
+2026-12-19 événements : non ; témoin audit-zot : non
+2026-12-18 événements : non ; témoin audit-zot : oui 2026-12-18T15:24:21Z
+2026-12-17 événements : non ; témoin audit-zot : non
+2026-12-16 événements : non ; témoin audit-zot : non
+2026-12-15 événements : non ; témoin audit-zot : non
+2026-12-14 événements : non ; témoin audit-zot : non
+2026-12-13 événements : non ; témoin audit-zot : non
+2026-12-12 événements : oui 2026-12-12T07:27:10Z ; témoin audit-zot : non
+2026-12-11 événements : oui 2026-12-11T23:59:09Z ; témoin audit-zot : oui 2026-12-11T13:17:17Z
+2026-12-10 événements : oui 2026-12-10T23:59:11Z ; témoin audit-zot : oui 2026-12-10T19:57:49Z
+2026-12-09 événements : non ; témoin audit-zot : non
+2026-12-08 événements : oui 2026-12-08T22:47:15Z ; témoin audit-zot : oui 2026-12-08T15:02:11Z
+2026-12-07 événements : oui 2026-12-07T23:59:09Z ; témoin audit-zot : oui 2026-12-07T21:50:12Z
+2026-12-06 événements : oui 2026-12-06T23:59:08Z ; témoin audit-zot : oui 2026-12-06T20:43:09Z
+2026-12-05 événements : oui 2026-12-05T23:59:08Z ; témoin audit-zot : oui 2026-12-05T23:09:15Z
+2026-12-04 événements : oui 2026-12-04T23:59:08Z ; témoin audit-zot : oui 2026-12-04T20:04:14Z
+2026-12-03 événements : oui 2026-12-03T23:59:08Z ; témoin audit-zot : non
+2026-12-02 événements : oui 2026-12-02T07:10:08Z ; témoin audit-zot : non
+2026-12-01 événements : oui 2026-12-01T23:59:09Z ; témoin audit-zot : oui 2026-12-01T21:12:25Z
+2026-11-30 événements : non ; témoin audit-zot : non
+2026-11-29 événements : non ; témoin audit-zot : non
+2026-11-28 événements : non ; témoin audit-zot : non
+
+######## Événements gardés sur l'hôte
