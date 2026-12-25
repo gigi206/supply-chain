@@ -21,19 +21,19 @@
 
 ## Relevé proposé
 
-Sept requêtes au plus, en lecture anonyme (`curl -q`, HTTPS seul, sans `-L`), vers **deux hôtes** :
+Sept requêtes, plus une reprise au plus par requête sur 5xx ou 000, en lecture anonyme (`curl -q`, HTTPS seul, sans `-L`), vers **deux hôtes** :
 
 | Hôte | Chemin | Ce qui est retenu |
 |---|---|---|
 | `api.github.com` | `/repos/Yelp/dumb-init` | archivé ou non, date du dernier push |
 | `api.github.com` | `/repos/Yelp/dumb-init/releases?per_page=5` | étiquettes et dates |
 | `api.github.com` | `/repos/Yelp/dumb-init/tags?per_page=5` | étiquettes |
-| `api.github.com` | `/repos/Yelp/dumb-init/commits?per_page=1` | date du dernier commit |
+| `api.github.com` | `/repos/Yelp/dumb-init/commits?per_page=100` | date du dernier commit, étendue des 100 derniers, nombre d'auteurs distincts (un compte, aucun nom) |
 | `api.github.com` | `/repos/Yelp/dumb-init/commits?since=<date − 90 j>&per_page=100` | nombre de commits |
 | `api.github.com` | `/repos/Yelp/dumb-init/security-advisories` | nombre d'avis publiés |
 | `api.securityscorecards.dev` | `/projects/github.com/Yelp/dumb-init` | score et date |
 
-- Arrêt sur 5xx, 000, 403 ou 429, sans reprise. Une redirection n'est pas suivie : elle est écrite et vaut écart.
+- Arrêt sur 403 ou 429, et sur 5xx ou 000 après la reprise. Un 404 de Scorecard vaut « n/d » et n'arrête rien. Une redirection n'est pas suivie : elle est écrite et vaut écart.
 - Les corps restent dans le cache `16/u24-dumb-init`, jamais dans git. Aucun nom ni adresse de contributeur n'est écrit : dates et nombres seulement.
 - Aucun paquet n'est téléchargé, rien n'est exécuté.
 - Le script est écrit après l'accord, commité, relu, puis lancé.
@@ -56,7 +56,7 @@ Sept requêtes au plus, en lecture anonyme (`curl -q`, HTTPS seul, sans `-L`), v
 ## Ce qu'un verdict « Risqué » coûterait
 
 Les pistes sont lues, aucune n'est éprouvée ni proposée ici :
-- **un autre sbuild dans la racine noble** : la racine change, donc T et B sont à refaire. L'état de sbuild 0.85.10 (`noble-updates`) et 0.88.3 (`noble-backports`) sur ce point n'est pas lu, et ces deux poches ont été écartées le 10/12 ;
+- **un autre sbuild dans la racine noble** : la racine change, donc T et B sont à refaire. D'après le changelog de sbuild (copie locale, chroot lintian de la 06), `dumb-init` entre en 0.85.7 et est encore touché en 0.85.11. **0.85.10 (`noble-updates`) devrait donc le demander aussi** (déduit). Le changelog ne dit pas quand il disparaît : pour 0.88.3 (`noble-backports`), ce n'est **pas établi** ; en 0.89.3, il n'y est plus. Ces deux poches ont été écartées le 10/12 ;
 - **un autre mode de chroot** que `unshare` : la dépendance n'est ajoutée que dans ce mode. L'effet sur le pod n'est pas évalué ;
 - **retirer la cible** Ubuntu 24.04.
 
@@ -64,4 +64,4 @@ La question de sortie ne se posera qu'après le verdict, dans un envoi à part.
 
 ## Relectures
 
-Le conseiller a demandé ce relevé avant l'écriture. **Ce texte n'est pas encore relu.**
+Le conseiller a demandé ce relevé avant l'écriture, puis a relu ce texte sur `6582ff3e`. Retouches faites ensuite, **non relues** : 100 commits et compte des auteurs, 404 de Scorecard, une reprise nommée, lecture du changelog de sbuild.

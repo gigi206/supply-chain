@@ -130,3 +130,10 @@ Question posée le 10/12 à 21:38:17Z, réponse à 21:38:22Z (journal de la sess
   - critère du verrou non lu avec sbuild 0.85.x ;
   - SA étendue à mmdebstrap et à `universe` ;
   - lecteurs des noms.
+
+## Additif du 25/12/2026, après L2
+
+- **Critère du verrou, lu avec sbuild 0.85.7** : verrou = `Installed-Build-Depends` ∪ F, comme prévu, mais F ne vient pas du seuil dpkg-dev 1.22.12. Il vient de `CORE_DEPENDS` et du mode `unshare` : `fakeroot`, `libfakeroot` et `dumb-init`, installés dans l'étape unique ([L2](u24-l2-predictions.md)).
+- **L2 s'est jouée en local**, sans tirage : le chroot de BE1b a la même empreinte que le « chroot sans Go amont » de B.
+- **Côté deb, `universe` ne sert qu'à `dumb-init`**, qui n'a pas de verdict au doc 04. P attend ce verdict ([relevé préparé](u24-dumb-init-predictions.md)).
+- **Pour BE2** : le sbuild 0.89.3 de la VM ne cite pas `dumb-init`. Les deux sbuild n'installent donc pas les mêmes paquets hors de la clôture (lu, à mesurer à BE2).

@@ -133,3 +133,10 @@ Passage unique, de 19:46:41Z à 19:47:08Z, sur `a25b54f8` ([journal](u24-l2.log)
 ### Suite
 
 Le [relevé de santé de `dumb-init`](u24-dumb-init-predictions.md) est préparé à sec et demande un accord nommé (deux hôtes). Viennent ensuite le verdict au doc 04, puis P.
+
+### Écarts et relecture
+
+- **Substitut** : `dpkg-genbuildinfo` a lu le `changelog` de bookworm et un `debian/files` factice en `1.0.0-4`, faute de packaging noble complet (P). Que cela n'ait aucun effet sur la clôture est déduit.
+- **Lancement** : le dessin disait L2 « nommée ». Elle est partie sans question, au titre de l'accord du 18/11, parce que rien n'est sorti de l'hôte.
+- Les retouches de `a25b54f8` n'étaient pas relues au lancement.
+- Le résultat a été relu par le conseiller sur `6582ff3e` ; cette section n'est pas relue.
