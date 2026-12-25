@@ -53,3 +53,34 @@ Sur accord du propriétaire (« 1 », Signer la pipeline). 53 contrôles, 0 éca
 - **Fichier signé** : [prefetch-sources-sample-app.closure.signee.yaml](pod/prefetch-sources-sample-app.closure.signee.yaml), sha256 `fa76a56c2f20e5b379153851d56819d4e4d9a408e07b8292cb4b2be93d4558eb`.
 - **Digest prévu de son bundle** : `sha256:b55e2ccad50f0af65f5785b0e9f87add3f55043b4388eee83ead79dff0a7e98c` (deux poussées au Zot jetable, même digest).
 - Rien dans le vrai Zot, rien dans le cluster, VM éteintes. La pipeline en service n'est pas touchée.
+
+## Essai dans le cluster : cadrage et prédictions, écrits avant le script et toute mesure
+
+**Fait oublié au premier cadrage : OpenBao se rescelle à chaque arrêt des VM.** Tant qu'il est scellé, Chains et la TSA ne démarrent pas (lu le 18/12 par la brique 16 et le 25/12 ici). Un PipelineRun peut réussir, mais sa provenance n'est ni signée ni horodatée.
+Le propriétaire choisit donc entre deux formes de l'essai :
+
+| Option | Ce qui est fait en plus | Ce que l'essai couvre |
+|---|---|---|
+| **A, desceller** | `openbao.sh deverrouiller controle` (lit la clé de descellement et le jeton root, jamais affichés), puis pods de la TSA et de Chains recréés, comme le 18/12 | tout, provenance signée et horodatage compris |
+| **B, sans desceller** | rien | admission, résolution des bundles, vérification des signatures par Tekton, digest publié |
+
+**Risque commun, déduit et non mesuré** : au retour de Chains, les runs finis sans l'annotation `chains.tekton.dev/signed` seraient signés, avec des écritures définitives dans Zot. En A, il peut s'agir de runs d'autres sessions : le relevé les compte avant de desceller. En B, ce serait notre run, au prochain descellement, par n'importe quelle session.
+
+**Ordre** : relevé, admission à blanc, reprise (A seulement), poussée des trois bundles, PipelineRun, Loki, extinction. L'admission passe avant la poussée : un refus doit tomber avant toute écriture définitive. Arrêt au premier écart.
+
+| N° | Où | Prédiction | Démentie par |
+|---|---|---|---|
+| **TC-1** | hôte | PipelineRun rendu sous la forme de `s4b.sh` : égal à `s4b-sources-2` hors deux valeurs (nom, digest de la pipeline) ; admis par les règles Kyverno du dépôt ; cité par tag, refusé par `tekton-references` | une troisième valeur, un refus, un témoin admis |
+| **TC-2** | hôte | Poussée jouée sur un Zot jetable en TLS, avec les droits de `stockage/zot.json` : trois digests prévus, relus ; seconde poussée refusée ; un tag occupé arrête tout avant la première écriture ; sans mot de passe, refusée | un écart |
+| **TC-3** | hôte | Contrôle de provenance : une attestation conforme est acceptée ; tâche changée, autre clé, énoncé manquant : trois écarts signalés | un contrôle aveugle |
+| **TC-4** | relevé | Témoins `s4b-sources-1` et `-2` : fermeture `50dc73f7…`, 1 `.sig`, 4 enveloppes, 6 dépendances, 4 horodatages ; tags en service aux digests connus ; OpenBao scellé, Chains et TSA non prêts ; **aucun** run fini sans signature | un écart ; un arriéré, qui se montre au propriétaire avant de desceller |
+| **TC-5** | admission | PipelineRun admis par le serveur ; témoin par tag refusé par `tekton-references` ; rien n'est créé | un refus |
+| **TC-6** | reprise (A) | OpenBao descellé, clé `chains` identique au témoin du 01/12, TSA et Chains prêtes, jeton témoin vérifié | un écart |
+| **TC-7** | poussée | Trois bundles au tag neuf `closure`, digests `fc02f34e…`, `0765bf98…`, `b55e2cca…` ; aucun autre tag ne bouge | un écart |
+| **TC-8** | essai | `Succeeded=True` et `TrustedResourcesVerified=True` pour le run et ses deux TaskRuns ; fermeture rendue `7959d4bb…`, celle du pod du 25/12 | un refus, un autre digest |
+| **TC-9** | essai (A) | 1 `.sig`, 2 enveloppes vérifiées par la clé de Chains ; provenance : pipeline `b55e2cca…`, tâches `fc02f34e…` et `0765bf98…`, images `92150d07…` et `c7bebae2…`, commit `6391fd43…`, 6 dépendances | un écart |
+| **TC-10** | essai (A) | 2 horodatages ; dans Loki, un manifeste écrit par `poc-fermetures`, trois par `poc-build` (comme le 27/11) | un écart |
+| **TC-11** | après | Liste revue et tags en service inchangés ; restent dans `builds` : le run, 2 TaskRuns, 2 pods et un volume de 1 Gio | un autre changement |
+
+**Nom du run** : `closure-prefetch-1`, hors de `s4b-*` (que `s4b.sh` purge) et hors du motif des lanceurs. La pipeline porte le nom de celle du service ; seul `s4b.sh` lit ce nom dans le code de la branche principale (lu, `git grep`).
+**Réserve DNS du 23/12** : le délai entre « Cilium prêt » et la création du run est journalisé, dix minutes au moins comme le 25/12.
