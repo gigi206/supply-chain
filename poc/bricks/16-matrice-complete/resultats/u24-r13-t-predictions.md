@@ -121,3 +121,11 @@ Relu par le conseiller **après** le commit `e9bc5b6b`. Les ajouts ci-dessous et
 - **Marqueur** : le banc refusera une tâche d'un autre sha256 que `64a4cbe5…`. Toute retouche de la tâche rejoue `sec`.
 - **Pipeline** : elle n'est pas écrite. Le banc lira donc ses paramètres dans les journaux, les listes et la pipeline de Debian 12. L'écriture de la pipeline, puis sa comparaison avec les valeurs du banc, viendront avant toute signature.
 - **OpenBao scellé** : que le passage 3 ait tourné ainsi est **déduit** d'une lecture faite environ dix minutes avant, pas mesuré pendant.
+
+## Accord et script du banc
+
+**« Lancer le banc (Reco.) »** : réponse « 1 » le 2026-12-25T20:37:57Z, question à 2026-12-25T20:36:42Z (journal de la session).
+
+Script : [`u24-r13-t.sh`](../u24-r13-t.sh), écrit après l'accord. Contrôles locaux joués à 20:41:18Z (`SEC=oui`), conformes. **Fermeture éprouvée sur une copie**, avec de faux `kubectl` et `virsh` : échec d'un pod, objets restants, API muette, arrêt de l'unité. Dans les deux cas où le retrait n'est pas confirmé, les VM restent allumées, et c'est dit.
+
+Deux précisions sur le disque de `sc-build` : le seuil de purge est **lu** dans la configuration du kubelet, et une image absente du nœud compte pour 2 fois la taille de ses couches (4 fois si elles sont compressées), majorant choisi, non mesuré.
