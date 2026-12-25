@@ -1,6 +1,10 @@
 # Brique 16, Ubuntu 24.04 : relevé de santé de `dumb-init` (préparé à sec)
 
-Écrit le 25/12/2026, avant toute requête. Rien n'est lancé : le relevé demande un accord nommé.
+Écrit le 25/12/2026, avant toute requête.
+
+**Accord** : question posée le 25/12 à 19:50:38Z, réponse « 1 » à 19:51:30Z (journal de la session), soit « **Lancer relevé (Reco.)** ».
+
+**Script** : [`u24-dumb-init.sh`](../u24-dumb-init.sh), écrit après l'accord, essayé à blanc avec un faux `curl`, relu par le conseiller sur `23ea66c4`. Retouches faites ensuite, non relues : arrêt par hôte ; code imprévu compté « n/d » en écart, sans arrêt ; date des étiquettes par les commits déjà lus ; auteurs par année.
 
 ## Pourquoi
 
