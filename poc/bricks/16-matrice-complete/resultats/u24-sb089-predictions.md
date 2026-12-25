@@ -53,3 +53,21 @@ Texte et script relus par le conseiller sur `37a7eac2`, avant le lancement. Déf
 ## Passage 1 (25/12/2026) : lecture défectueuse, rejoué
 
 De 20:21:44Z à 20:22:20Z, sur `be2738a2` ([journal](u24-sb089-passage1.log)) : 14 OK, 3 KO, 4 écarts. sbuild a rendu le code 0 et produit un `.deb` et un `.buildinfo` ; la contre-épreuve a échoué, comme prévu. **Les KO et les écarts viennent du script** : hors terminal, sbuild n'écrit que quelques lignes sur sa sortie, et le journal complet est un fichier `.build` du dossier de sortie, que je ne lisais pas. Seule la lecture est corrigée (non relue) ; ni les prédictions ni le montage ne changent. Rejeu sans question, au titre de l'accord du 18/11 (local, sans réseau).
+
+## Passage 2 (25/12/2026) : sbuild 0.89.3 construit sur le chroot noble
+
+Fin à 20:23:19Z, sur `930febbc` ([journal](u24-sb089.log)) : 21 OK, 1 KO, 1 écart.
+
+| N° | Issue | Mesure |
+|---|---|---|
+| SB-1 à SB-3 | **tenues** | chroot, sbuild et trousseau attendus ; `lo` seule ; espace imbriqué possible |
+| SB-4 | **tenue** | code 0, `Status: successful`, en 16 s |
+| SB-5 | **tenue** | `dumb-init` absent du journal et du chroot ; le PID 1 est `sbuild-usernsexec` |
+| SB-6 | **KO de motif** | l'étape est bien jouée ; mon motif compte 2 lignes au lieu d'une. Les trois paquets prévus sont installés et la doublure n'est jamais appelée |
+| SB-7, SB-8 | **tenues** | aucune ligne apt en http(s) ; `lo` seule pendant la compilation ; Ubuntu 24.04, gcc 13.3.0 |
+| SB-9 | **tenue** | un `.deb`, un `.buildinfo`, `Build-Origin: Ubuntu`, dpkg 1.22.6ubuntu6.6 |
+| SB-10 | **écart** | l'échec a lieu, et pour la cause prévue (« `fakeroot` […] not installable »), mais l'étape s'appelle `explain-bd-uninstallable`, non `install-deps` |
+
+Le code de sortie du script est 1, à cause du KO de motif. Je ne rejoue pas pour l'effacer. Que la seconde ligne comptée soit un autre titre de la même étape est **déduit**, le journal complet étant effacé.
+
+**Lecture** : le risque n° 1 est levé **pour ce petit paquet et ce substitut**. Restent non mesurés : le vrai `fakeroot` de noble, le vrai paquetage avec `debhelper`, Go et Node, et la racine réelle dans un pod Kata.

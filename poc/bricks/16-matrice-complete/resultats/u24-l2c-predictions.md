@@ -32,3 +32,11 @@ Un KO : le verrou n'est pas écrit. LC-3 en échec (`pseudo`) : question avant P
 ## Relectures
 
 Texte et script relus par le conseiller sur `37a7eac2`, avant le lancement. Retouche faite ensuite, **non relue** : le mot « candidat » dans le journal. Écart de forme : prédictions et script sont dans le même commit, et le script a été écrit avant ses prédictions.
+
+## Résultat (25/12/2026) : tenue, 0 écart
+
+Passage unique, de 20:21:12Z à 20:21:38Z, sur `bb3d6468` ([journal](u24-l2c.log)) : 41 OK, 0 KO, 0 écart. **LC-1 à LC-9 tenues.**
+
+- 32 puis 2 paquets installés ; F = {`fakeroot 1.33-1`, `libfakeroot 1.33-1`}.
+- **Verrou** : [`ubuntu2404/verrou-deb.txt`](../ubuntu2404/verrou-deb.txt), **152 lignes**, sha256 `547b71f1…`. C'est celui de L2 moins `dumb-init`. **Aucun paquet de `universe`.**
+- Il reste « candidat » jusqu'au banc de D.
