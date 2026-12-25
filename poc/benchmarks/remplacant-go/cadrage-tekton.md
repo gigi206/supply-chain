@@ -128,3 +128,7 @@ Journal : [tekton-cluster-reel.txt](resultats/tekton-cluster-reel.txt).
 **Reste dans le cluster et dans Zot** : le run, 2 TaskRuns, 2 pods, un volume de 1 Gio ; trois bundles au tag `closure` ; signature, attestations et horodatages de la fermeture.
 
 **Extinction** : Loki lu avant ; `sc-build` et `sc-stockage` lues fermées à 12:55:45Z, `sc-confiance` à 12:57:19Z, sans forcer. OpenBao se rescellera donc au prochain allumage.
+
+**Compléments (2026-12-25T12:59:01Z)**
+- **Annotation `signed=true`** sur le run et ses deux TaskRuns : attendue par le banc, mais non contrôlée par lui ; relue dans la copie du run, trois sur trois.
+- **Traces non relues avant l'extinction** : seul `audit-zot` l'a été. Le descellement (audit d'OpenBao), la suppression des pods de Chains et de la TSA et la création du run (`audit-k8s`) sont à relire dans Loki au prochain allumage ; des lignes ont pu se perdre à l'arrêt, comme le 23/12.

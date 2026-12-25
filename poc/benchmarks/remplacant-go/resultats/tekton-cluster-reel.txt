@@ -276,3 +276,10 @@ Mem:           62740       29768       15458        8413       26631       32972
  -    sc-replay      fermé
  -    sc-stockage    fermé
 Mem:           62740       24117       20384        8413       27356       38623
+
+######## notes ajoutées à 2026-12-25T12:59:01Z
+Annotations relues dans la copie du run faite avant l'extinction :
+closure-prefetch-1 signed=true
+closure-prefetch-1-prefetch signed=true
+closure-prefetch-1-publier signed=true
+Libellé fautif plus haut : « marques failed, écrites par Chains depuis 12:45 » liste TOUS les objets écrits par Chains depuis 12:45. Ce sont les trois de l'essai, tous à signed=true ; aucun n'est failed.
