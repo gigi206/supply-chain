@@ -1,0 +1,22 @@
+## hote, début 2026-12-25T20:49:08Z, 18ebda54
+OK   runs rendus, épinglés : 8b2361a06034da623380c256bc95f09980b682a54ead70cb34e7466fc051b546
+OK   sample-app-deb.closure.signee.yaml : 76038d58bad3bfdda3b2464b6542ff9cee84a976e8eb0e6039469bea2d534e4c acceptée
+OK   sample-app-rpm.closure.signee.yaml : 88c4df229a13c544c13adb88771b9968c9d6ecdc247ad3f706c00d89df6c3b99 acceptée
+OK   deb : différences avec le run du gabarit en service : "name": "closure-publie-deb", "value": "sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@8b9e25ea"
+OK   rpm : lignes différentes du deb : 4
+OK   deb, preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492, liste revue : 1
+OK   deb, construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb, liste revue : 1
+OK   deb, publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b, liste revue : 1
+OK   rpm, preparer-rpm@sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f, liste revue : 1
+OK   rpm, construire-rpm@sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5, liste revue : 1
+OK   rpm, publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b, liste revue : 1
+OK   règles Kyverno du dépôt, deb : admis
+OK   règles Kyverno du dépôt, rpm : admis
+OK   règles Kyverno du dépôt, tag : refusé
+OK   ec, empreinte du verrou : 895c6f7e63cfefe6257a2e54c052c3d90803e8127adf5a7eb13f245262859abf
+OK   bibliothèque conforma/policy, arbre : 0fd26021bb08582553f392565ca0faf316c51229
+OK   clé publique de Chains lue : oui
+OK   références ajoutées dans la liste corrigée : 2
+     builtin.image.accessible
+OK   porte, Zot injoignable : jamais « aucun refus » : pas admis
+## hote, fin 2026-12-25T20:49:15Z : 19 contrôles, 0 écart(s)
