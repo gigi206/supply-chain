@@ -1,0 +1,67 @@
+# Brique 16, Ubuntu 24.04, racine Debian 13, étape sec : 2026-12-25T20:30:43Z, c1f9b95b, tâche 64a4cbe5678f10e9
+## 0. entrées et contrôles statiques
+OK   arbre de travail propre hors 01-forgejo-sync : 0
+OK   mémoire (32852 Mo) et place de /home (31370 Mo) suffisantes : oui
+OK   RS-0 « bookworm » dans la tâche : 0
+OK   RS-0 image de l'étape égale à celle de Debian 12 : sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13(at)sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   RS-0 paramètres déclarés = paramètres lus par l'étape : amorce go-sha256 inclure inrelease inrelease-chroot inrelease-securite instantane instantane-chroot liste liste-chroot node-bin-sha256 node-sha256 sde sde-chroot
+OK   RS-0 variables de Tekton restantes : 0
+OK   RS-0 syntaxe : ok
+OK   RS-0 InRelease noble et noble-security : ceux du banc de T : 1
+OK   RS-0 variables passées = variables de l'étape : AMORCE_PAQUETS GO_SHA256 INCLURE INRELEASE INRELEASE_CHROOT INRELEASE_SECURITE INSTANTANE INSTANTANE_CHROOT LISTE LISTE_CHROOT NODE_BIN_SHA256 NODE_SHA256 SDE SDE_CHROOT
+OK   RS-0 variables vides : 0
+## 1. racine : segment de Debian 12, même doublure
+## 2. script entier de la tâche fusionnée
+  | interfaces de l espace : lo
+  | invité : 16 vCPU, 64246360 kB ; /w : ext4 ; entrees : ext4 ro,relatime, écriture refusée
+  | témoin DNS snapshot.debian.org : échec, code 2 (attendu)
+  | témoin DNS snapshot.ubuntu.com : échec, code 2 (attendu)
+  | témoin TCP 192.168.161.13/5000 : échec, code 1 (attendu)
+  | témoin TCP 192.168.161.13/3000 : échec, code 1 (attendu)
+  | témoin TCP 199.232.170.132/80 : échec, code 1 (attendu)
+  | miroir revérifié : InRelease fb95442165870a03301adcfaab4431fb796a69703bb772ad48698ba811800182, 2 index, 1 paquets
+  | miroir du chroot revérifié : InRelease cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0 et b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19, 4 index, 132 paquets
+  | archive Go revérifiée : go1.26.11.linux-amd64.tar.gz, 66999944 octets, sha256 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+  | archive Node revérifiée : node-v26.15.0-linux-x64.tar.xz, 34798980 octets, sha256 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
+  | apt-get install hors ligne de 1 paquets : rc 0 en 0 s ; 0 upgraded (doublure : amorce non jouee) ; mmdebstrap 1.5.7
+  | mmdebstrap racine : rc 0 en 0 s, 22 octets, sha256 7cd22744c25e1f1d099d53befcb10c3f4ae66dcd4c710ed66aa7ae7f9fd3f78c
+  | tmpfs /w : 1 Mo (après racine)
+  | trousseau du chroot : ubuntu-keyring-2012-cdimage.gpg 192b3782ba2e00e0;ubuntu-keyring-2018-archive.gpg 5ebbeeb474034b1f
+  | mmdebstrap chroot : rc 0 en 21 s, 386048000 octets, sha256 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+  | bind-mounting /workspace/chroot/ into the chroot
+  | W: mount --make-rprivate / failed: 8192
+  | unmounting the following mountpoints:
+  | I: running --customize-hook in shell: sh -c 'cd "$1" && { rmdir -p 'workspace/chroot' 2> /dev/null || echo 'W: points de montage du miroir non retirés'; }' exec /w/mmdebstrap.O_58caTMza
+  | tmpfs /w : 369 Mo (après chroot)
+  | lignes « skipping output/dev as requested » : 1
+  | ./dev du chroot : dossier présent, 0 entrée dessous
+  | chroot sans Go amont : sha256 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67, 386048000 octets
+  | chroot avec Go amont : sha256 978a326a0321efaeb3ec5a434cdd47c40cf5262428a1ec53192cee343e07e74b, 631173120 octets ; go version go1.26.11 linux/amd64 ; tar (GNU tar) 1.35
+  | tmpfs /w : 872 Mo (Go amont ajouté au chroot)
+  | chroot avec Go et Node amont : sha256 3ec9419382ad17db2ab7f71d663a9b525690cda8004204e83e8e5a134da16eb7, 784138240 octets ; bin/node sha256 8d6c23efd53826dd23137d83c44b504c0909357067947bfc3245513ad42027c6, non exécuté
+  | tmpfs /w : 1040 Mo (Node amont ajouté au chroot)
+  | tmpfs /w : 1496 Mo (couche du chroot écrite)
+  | couche racine sha256:7cd22744c25e1f1d099d53befcb10c3f4ae66dcd4c710ed66aa7ae7f9fd3f78c (22 octets) ; couche du chroot sha256:5fb368fac31338475efdd365bea52650adbd6cfe20fd6ce8e5b1fb3ac86a3095 (784148480 octets), chroot intérieur sha256 3ec9419382ad17db2ab7f71d663a9b525690cda8004204e83e8e5a134da16eb7 ; configuration sha256:092a46d3f9134df5907824c280e60a8ba3cbb2fa10ac8c4a96b4ca1223092346 ; manifeste sha256:450d41acc5
+  | image.tar : 784158720 octets en 1 s
+  | pic du tmpfs /w : 1040 Mo sur 27 relevés ; memory.peak du cgroup : absent
+OK   RS-1 script : code : 0
+OK   RS-1 interfaces de l'espace : lo
+OK   RS-1 témoins réseau en échec (2 DNS, 3 TCP) : 5
+OK   RS-2 arguments de la racine égaux à ceux de Debian 12 : oui
+  arguments de la racine : 17, SDE et TMPDIR compris ; suite et cible : 2
+OK   RS-3 miroir du chroot revérifié (paquets) : 132
+OK   RS-3 trousseau : fichiers : 2
+OK   RS-4 ./dev vide et ligne de --skip : 1 1
+OK   RS-5 chroot sans Go amont : égal au banc de T : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67 386048000
+OK   RS-5 chroot avec Go amont : égal au banc de T : 978a326a0321efaeb3ec5a434cdd47c40cf5262428a1ec53192cee343e07e74b 631173120
+OK   RS-5 chroot avec Go et Node amont : égal au banc de T : 3ec9419382ad17db2ab7f71d663a9b525690cda8004204e83e8e5a134da16eb7 784138240
+OK   RS-6 couche du chroot : égale à celle publiée par B : 5fb368fac31338475efdd365bea52650adbd6cfe20fd6ce8e5b1fb3ac86a3095 784148480
+OK   RS-7 manifeste égal à celui de la formule (couche racine : la doublure) : sha256:450d41acc509987c18065eb9543c9a84005cf0e25f568932fa015a98b2ea3b8a
+OK   RS-7 blobs de image.tar : 4
+  pic : échantillonneur 1040 Mo, plus haut relevé d'étape 1496 Mo ; le plus grand des deux est retenu
+OK   RS-8 relevés (27) au moins la moitié des secondes (29) : oui
+## 3. effets
+OK   RS-9 06/lintian/chroot : chemins plus récents que le repère : 0
+marqueur u24-r13-sec-ok écrit : sha256 de la tâche
+# fin 2026-12-25T20:31:18Z : 25 OK, 0 KO, 0 arrêt(s)
+dossier de travail effacé : oui

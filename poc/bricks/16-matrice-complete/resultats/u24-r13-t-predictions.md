@@ -1,6 +1,8 @@
 # Brique 16, Ubuntu 24.04, racine Debian 13 : banc de la tâche fusionnée (prédictions)
 
-Écrit le 25/12/2026 (2026-12-25T20:24:44Z), à sec, après [L2c](u24-l2c-predictions.md) et l'[essai local de sbuild 0.89.3](u24-sb089-predictions.md). **Rien n'est lancé.** Modèles : `u24-t-banc.sh` (noble) et `d12-t.sh` (Debian 12).
+**État : étape `sec` tenue en local le 25/12 ; le banc en pod n'est pas lancé.**
+
+Écrit le 25/12/2026 (2026-12-25T20:24:44Z), à sec, après [L2c](u24-l2c-predictions.md) et l'[essai local de sbuild 0.89.3](u24-sb089-predictions.md). Modèles : `u24-t-banc.sh` (noble) et `d12-t.sh` (Debian 12).
 
 ## But
 
@@ -23,7 +25,7 @@ Juger en pod, **avant toute signature**, la [tâche fusionnée](../ubuntu2404/ra
 
 | Contrôle | Seuil | Dernière valeur |
 |---|---|---|
-| Mémoire disponible de l'hôte, VM éteintes | 37 172 Mo | 37 844 Mo à 20:24:09Z : **juste au-dessus**, une compilation d'une autre session tourne |
+| Mémoire disponible de l'hôte, VM éteintes | 37 172 Mo | 37 844 Mo à 20:24:09Z, puis **35 874 Mo à 20:31:18Z : sous le seuil** |
 | Place libre de `/home` | 15 360 Mo (seuil de `u24-b.sh`) | 32 599 Mo |
 | Place libre de `sc-build` | **5,9 Gio** | 6,2 Gio, annoncés par l'autre session à 19:59Z, non relus |
 
@@ -98,3 +100,13 @@ Déjà mesuré par [BE1b](u24-be1b.log) : mmdebstrap 1.5.7, avec `--keyring` et 
 De 20:29:56Z à 20:30:26Z, sur `a291bfe6` ([journal](u24-r13-sec-passage1.log)) : 25 OK, 1 KO.
 
 **Le KO de RS-8 vient de mon critère**, pas de la tâche. J'exigeais que le pic de l'échantillonneur (1 458 Mo) atteigne le plus haut relevé d'étape (1 496 Mo). À un relevé par seconde, il peut manquer un maximum bref. Ce que RS-8 prédisait est tenu : 25 relevés en 26 s, jusqu'au bout. Le critère devient un simple relevé, **changé après avoir vu le résultat** ; la tâche ne change pas. RT-11 est précisée de même. Rejeu, car le marqueur n'est posé qu'à zéro KO.
+
+### Passage 2 de `sec` (25/12/2026) : tenue, marqueur posé
+
+Fin à 20:31:18Z, sur `c1f9b95b` ([journal](u24-r13-sec.log)) : 25 OK, 0 KO. **RS-0 à RS-9 tenues** ; les lignes de RS-1 à RS-7 sont identiques à celles du passage 1.
+
+- Le script fusionné, joué en entier avec mmdebstrap 1.5.7 et le `tar` de Debian 13, redonne `835c2f4a…`, `978a326a…`, `3ec94193…`, puis **la couche publiée `5fb368fa…`**. Le changement d'image de l'étape ne change donc pas l'assemblage.
+- Les arguments de la racine sont ceux de Debian 12, à l'octet.
+- Le pic de l'échantillonneur varie de 1 458 à 1 040 Mo d'un passage à l'autre : il vit jusqu'au bout, mais il manque des maximums. Le plus haut relevé d'étape (1 496 Mo, sans la racine réelle) est plus sûr.
+
+**Reste au banc** : `mknod` et Kata, la racine réelle, l'amorce, les montages, les deux prefetchs. RT-8b et RT-9 passent à « haute, si RT-8 est tenue ».

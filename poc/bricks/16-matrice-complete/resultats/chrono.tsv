@@ -309,3 +309,4 @@
 16 Ubuntu 24.04 : réponse de la sortie	2026-12-25T20:12:55Z	« 1 » = « Racine Debian 13 (Reco.) » (question 20:09:55Z) ; préparation à sec et simulations locales ; borne de 80 h jusqu'au 2026-12-29T04:12:55Z
 16 Ubuntu 24.04 : L2c	2026-12-25T20:21:38Z	41 OK, 0 écart ; verrou candidat 547b71f1, 152 lignes, 0 universe
 16 Ubuntu 24.04 : essai de sbuild 0.89.3	2026-12-25T20:23:19Z	passage 2 (passage 1 : mauvais journal lu) ; build réussi sur 835c2f4a, dumb-init absent ; 1 KO de motif, 1 écart d étape ; fakeroot doublé
+16 Ubuntu 24.04 : étape sec de la tâche fusionnée	2026-12-25T20:31:18Z	passage 2, 25 OK, 0 KO (passage 1 : un critère de pic mal choisi) ; 835c2f4a, 978a326a, 3ec94193, 5fb368fa retrouvés ; racine et amorce doublées
