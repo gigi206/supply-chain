@@ -122,7 +122,7 @@ Passage unique, de 19:46:41Z à 19:47:08Z, sur `a25b54f8` ([journal](u24-l2.log)
 | LU-12 | **tenue** | boucle fermée : mêmes 35 installés, même clôture |
 | LU-13 | **tenue** | en étapes séparées : 0, 32 et 3 installés, les mêmes 35 paquets |
 
-**Verrou candidat** : [`ubuntu2404/verrou-deb.txt`](../ubuntu2404/verrou-deb.txt), 153 lignes, sha256 `f725480a…`.
+**Verrou candidat** : [`ubuntu2404/verrou-deb-sbuild085.txt`](../ubuntu2404/verrou-deb-sbuild085.txt) (nommé `verrou-deb.txt` jusqu'au passage à sbuild 0.89.3), 153 lignes, sha256 `f725480a…`.
 
 ### Lecture
 

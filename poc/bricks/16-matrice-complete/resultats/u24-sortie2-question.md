@@ -84,6 +84,10 @@ La préparation à sec et les simulations locales sans réseau. La première rej
 
 **« Racine Debian 13 »**. C'est la seule option qui mène la cible au seuil de la 16 sans `dumb-init`, par un montage déjà éprouvé de bout en bout pour Debian 12. Son risque principal se mesure avant toute signature. Le temps plaide contre elle : la 16 a dépassé sa borne, et « Retirer la cible » est le choix cohérent si le calendrier prime.
 
+## Statut
+
+Répondue : « 1 », verbatim, soit « Racine Debian 13 (Reco.) », à 2026-12-25T20:12:55Z (question à 20:09:55Z). La borne de 80 h court jusqu'au **2026-12-29T04:12:55Z**. La réponse rouvre et remplace « Garder ubuntu:24.04 (A) » du 10/12 pour la racine ; l'image `ubuntu:24.04` reste celle de `prefetch-deb`.
+
 ## Relectures
 
 Relue par le conseiller sur `c2dbc9b1`, avant la question. Retouches faites ensuite, **non relues** : temps de la 16 et second repère, deux dates de construction, étiquette neuve, portée du premier essai, second risque, objets laissés en service, critères de la simulation.

@@ -306,3 +306,4 @@
 16 Ubuntu 24.04 : relevé de dumb-init	2026-12-25T19:53:35Z	« Lancer relevé (Reco.) » (19:51:30Z) ; 7 requêtes, 0 écart ; dernière release 2021-02-02 (2151 jours), Scorecard 3,1, non archivé ; grille du verdict écrite
 16 Ubuntu 24.04 : verdict de dumb-init	2026-12-25T20:04:03Z	« 1 » = « Risqué (Reco.) » (question 19:56:21Z) ; inscrit au doc 04 ligne 155 ; cible suspendue ; question de sortie à préparer
 16 Ubuntu 24.04 : question de sortie, à sec	2026-12-25T20:09:23Z	après « Risqué » pour dumb-init : racine Debian 13 (reco), retirer, laisser suspendue ; la 16 à 502,1 h, borne 355 à 405 h dépassée ; relue sur c2dbc9b1, retouches non relues
+16 Ubuntu 24.04 : réponse de la sortie	2026-12-25T20:12:55Z	« 1 » = « Racine Debian 13 (Reco.) » (question 20:09:55Z) ; préparation à sec et simulations locales ; borne de 80 h jusqu'au 2026-12-29T04:12:55Z
