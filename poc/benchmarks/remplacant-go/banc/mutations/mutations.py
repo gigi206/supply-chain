@@ -1,6 +1,6 @@
 """Témoin N-mutations (README.md, section 6) : chaque refus du code Go de closure est-il tenu par un essai ?
 
-Même périmètre que mutations.py de fermer.py : les essais unitaires (go test) et le corpus des lecteurs, altérations comprises
+Même idée que mutations.py de fermer.py (population et critère diffèrent, voir cadrage-mutations.md) : les essais unitaires (go test) et le corpus des lecteurs, altérations comprises
 (diff_lecteurs.py). Les bancs de récupération (rejeu_final.sh, plus d'une heure) ne sont PAS joués : un refus qui survit ici
 peut être tenu par eux.
 

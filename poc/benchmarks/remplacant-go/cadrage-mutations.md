@@ -50,7 +50,7 @@ Cinquième lancement, témoins verts : [journal](resultats/mutations-go.txt), un
 - **MU-3 fausse** : 25 %, contre 35 à 60 % prédits. Les essais Go n'atteignent que 276 refus.
 - **MU-4 fausse** : 83 refus sur 178 tenus dans `internal/lockfiles` (47 %), contre 70 % prédits.
 - **MU-5 fausse** : la part de survivants d'`internal/closure` (68 %) est celle de l'ensemble (67,5 %). Les plus démunis sont `xz` (1 tenu sur 54), `debian` (1 sur 38), `rpm` (1 sur 13) et `gitrepo` (1 sur 15).
-- **MU-6 tenue** : **N-mutations n'est pas tenu**. `fermer.py` avait 177 refus sur 177 tenus dans le même périmètre.
+- **MU-6 tenue** : **N-mutations n'est pas tenu**. Les 177 sur 177 de `fermer.py` ne se comparent pas directement, voir plus bas.
 
 ### Ce qu'il faut en retenir
 
@@ -58,5 +58,14 @@ Cinquième lancement, témoins verts : [journal](resultats/mutations-go.txt), un
 - **Le contrôle d'empreinte commun est tenu** (`digest.go`:130 et 140). Celui de Gradle ne l'est pas (`VerifyAmong`, lignes 167 et 173).
 - **La redirection hors liste** (`network.go`:148) survit sans danger : c'est `CheckRedirect` qui bloque. Sans ce `return`, closure retente puis refuse (lu dans le code).
 - **59 survivants sensibles sans aucune trace** : empreinte, signature, chemin, lien ou doublon, dont le texte n'apparaît dans aucun [journal de banc archivé](resultats/mutations-go-journaux.txt). 10 sont dans `xz.go`, 7 dans `digest.go`, 6 dans `sources.go`. Le tri se fait sur les mots du message : il peut en oublier. Un texte absent ne prouve pas que le refus n'a jamais servi, car plusieurs bancs n'archivent que leur bilan.
+
+### Comparaison avec `fermer.py` (corrigée le 2026-12-25T23:37:36Z, après relecture)
+
+J'avais écrit « dans le même périmètre » : c'est faux sur trois points, lus dans [`mutations.py`](../fermetures/mutations.py) et `lecteurs.py`.
+- **Population** : 177 `raise` dans six fichiers (lecteurs et téléchargeur). Les 942 comptent aussi xz, sqlite, debian, rpm, la façade et les mandataires, sans équivalent là-bas.
+- **Critère** : là-bas, un changement du texte d'un refus suffit à le dire tenu. Ici, ces 29 cas sont comptés à part.
+- **Cas** : là-bas, le corpus sans altérations ; ici, 14 880 altérations en plus.
+
+Le chiffre le plus proche est celui d'`internal/lockfiles` : 83 sur 178 (47 %), ou 99 (56 %) avec le critère de `fermer.py`. Et `fermer.py` partait de 33 refus tenus sur 119 à son [premier passage](../fermetures/resultats/mutations-1.log) : il est arrivé à 177 sur 177 par des essais ajoutés ensuite.
 
 **Non fait** : les mutants n'ont pas été joués sur les bancs de récupération. Aucun essai n'a été ajouté.
