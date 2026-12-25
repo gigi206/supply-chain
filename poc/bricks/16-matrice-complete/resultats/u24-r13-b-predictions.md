@@ -180,3 +180,15 @@ Joués à blanc après ces retouches, avec de faux outils, 14 cas conformes : re
 **Erreur de la session** : ma commande rendait le code de l'affichage, pas celui de l'étape. J'ai lu « code 0 », cru B terminé et demandé l'extinction dans le même envoi que la lecture du journal. Or l'accord comprenait un nouvel essai après un refus de seuil : VM allumées, il aurait suffi d'attendre 194 Mo. Il faut maintenant un second allumage, avec une nouvelle relance d'Alloy et un nouveau descellement. **Le script lui-même dit qu'une reprise de ce genre est une nouvelle question.**
 
 **Correction** : `build` attend la mémoire 30 min au plus avant de refuser, seuil inchangé. Le retrait n'est pas à refaire.
+
+## Second passage : ce qui est refait, et ce qui change
+
+- **Refait** : allumage des trois VM, relance d'Alloy, descellement d'OpenBao, pods de la TSA et de Chains recréés, témoin de la TSA, `build`, arrêt des VM. **Pas refait** : le retrait.
+- **Attente avant l'allumage** : 12 h au plus, seuil inchangé (37 172 Mo). Rien n'est allumé pendant ce temps.
+- **Attente avant le PipelineRun** : 30 min par essai de `build`. Si elle ne suffit pas, les VM restent allumées et `build` est rejouée, **2 h au plus en tout** ; ensuite, arrêt des VM et compte rendu.
+- **Extinction** : dans un envoi séparé, après lecture de la ligne `# fin de l'étape build` ou d'un échec consigné. Le lanceur rend désormais le code de l'étape.
+- **Disque de `sc-stockage`** (RB-23) : relu juste avant le PipelineRun, l'attente pouvant être longue.
+- **RB-24**, nouvelle : la suppression de `b-16-u24-builder-1` a au moins une ligne dans l'audit de l'API, lue par Grafana. Confiance moyenne-haute. Aucune mesure ne l'a encore vérifié.
+- **Marqueur** `16/u24-r13-b-vm/vm-demarrees` : renommé avant l'allumage, sinon le script refuse.
+
+L'attente ajoutée à `build` a été commitée avant sa relecture, faite ensuite, **après** `1341b458`. Les ajouts de cette section, eux, ne sont pas relus. Une ligne du tableau du passage 1 a été complétée par `sed`, hors de ma procédure pour le markdown ; résultat relu.

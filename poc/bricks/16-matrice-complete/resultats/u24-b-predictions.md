@@ -204,6 +204,6 @@ L2 (verrou des dépendances de compilation), puis P, D avec BE2, Q, S et RV.
 - Le témoin Kata de `redemarrer.sh` n'a pas été joué ; `construire` a tourné sous Kata.
 - Le passage d'horodatage signale deux attestations refusées et une illisible : mêmes nombres dans des journaux antérieurs, cause non cherchée ici.
 
-**Laissés en place** : le PipelineRun, ses 4 TaskRuns et pods, le PVC de 2 Gi, l'image, sa signature, ses attestations et ses horodatages.
+**Laissés en place** : le PipelineRun, ses 4 TaskRuns et pods, le PVC de 2 Gi, l'image, sa signature, ses attestations et ses horodatages. **Depuis le 25/12 à 23:39:38Z**, le PipelineRun, ses TaskRuns, ses pods et son PVC sont supprimés, sur accord ([journal](u24-r13-b-retrait.log)) ; l'image et ses attestations restent dans Zot, et une copie des objets et des journaux est gardée sur l'hôte, hors git (`16/u24-b-archives`).
 
 **Budget** : 172,8 h à 2026-12-25T15:00:36Z.

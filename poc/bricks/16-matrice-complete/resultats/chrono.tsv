@@ -313,3 +313,4 @@
 16 Ubuntu 24.04 : banc en pod de la tâche fusionnée	2026-12-25T20:59:41Z	passage unique, 0 écart ; manifeste c04cb4ae égal à la prédiction ; 493 s hors VM ; pods, PVC retirés, VM éteintes
 16 Ubuntu 24.04 : pipeline fusionnée et envoi de signature préparés à sec	2026-12-25T21:01:56Z	53 contrôles contre le banc, 0 écart ; liste noble de 205 paquets corrigée en 132 ; rien de signé
 16 Ubuntu 24.04 : signature et publication de la racine Debian 13	2026-12-25T21:52:45Z	2 signatures, 4 poussées, étiquette 16-u24-r13, 0 écart ; pipeline 25756fe7, tâche 6802c974 ; VM éteintes
+16 Ubuntu 24.04 : B de la racine Debian 13, passage 1 arrêté	2026-12-25T23:44:15Z	« Retirer et lancer » (22:46:07Z) ; b-16-u24-builder-1 retiré, 1 213 Mio rendus ; build refusé avant le create, 194 Mo manquants ; VM éteintes par erreur au lieu de retenter

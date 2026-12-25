@@ -771,6 +771,8 @@ etape_build() {
   done
   echo "attente de la mémoire : $((SECONDS - t0)) s"
   seuils 0
+  ra0=$(ratio); echo "disque_utilise_ratio relu juste avant le lancement : $ra0"
+  [ "$ra0" != illisible ] || { echo "KO   disque illisible avant le PipelineRun" >&2; exit 1; }
   sans_ecart "le PipelineRun"
   echo "## PipelineRun"
   kc create -f "$T/pr.json" > /dev/null
@@ -895,6 +897,8 @@ etape_build() {
   mesure "RB-22 audit de Zot en hausse" "$([ "$au1" != illisible ] && [ "$au1" -gt "$au0" ] 2> /dev/null && echo oui || echo non)" oui
   v=$(nombre loki "sum(count_over_time({source=\"evenements-k8s\"} |= \"$PR\" [1h]))")
   mesure "RB-22 événements Kubernetes du run dans Loki ($v lignes)" "$([ "$v" != illisible ] && [ "$v" -gt 0 ] 2> /dev/null && echo oui || echo non)" oui
+  v=$(nombre loki "sum(count_over_time({noeud=\"sc-confiance\", source=\"audit-k8s\"} | json | verb=\"delete\" | objectRef_resource=\"pipelineruns\" | objectRef_name=\"$PR_A\" [600s]))" "$(date -u -d 2026-12-25T23:45:00Z +%s)")
+  mesure "RB-24 suppression de $PR_A dans l'audit de l'API, par Loki ($v lignes)" "$([ "$v" != illisible ] && [ "$v" -gt 0 ] 2> /dev/null && echo oui || echo non)" oui
   echo "alerte LignesPerdues active (relevé, non jugé) : $(nombre prometheus 'count(ALERTS{alertname="LignesPerdues", alertstate="firing"})')"
   mesure "RB-23 variation du disque entre -0,003 et 0,005" "$(python3 -I -c 'import sys; a, b = map(float, sys.argv[1:3]); print("oui" if -0.003 <= b - a <= 0.005 else "non (%.4f)" % (b - a))' "$ra0" "$ra1" 2> /dev/null || echo illisible)" oui
   echo "## objets laissés (gardés)"
