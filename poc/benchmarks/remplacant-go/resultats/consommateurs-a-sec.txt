@@ -1,0 +1,151 @@
+# closure chez ses consommateurs, à sec, 25/12/2026
+
+######## image
+## image, début 2026-12-25T14:27:58Z, 700d7eb1
+== entrées
+OK   Go de la racine : go1.26.10
+OK   go de la racine = celui du module golang.org/toolchain contrôlé : 9c2a37ae5b21ba1d5a004bb9ab4d0c64de6fc5778e9d30487adccea62678b8b5
+OK   python et git de la racine = ceux du magasin Nix (nix-store --verify-path) : égal égal
+OK   fichiers de la fermeture de closure = ceux de closure.json : 4 ok sur 4
+OK   fermeture de Hermeto = celle de s4b-comparaison.log, hors .build-config.json : c6489d98ae9214d6
+OK   sources : arbre git du commit 6391fd43 (miroir de la forge) : 30e808ffa327288c656ddda7b6fafe4005234b77
+== fermetures altérées
+     zip valide changé : github.com/go-chi/chi/v5@v5.2.3/_examples/custom-handler/main.go
+== assemblage signé de preparer-deb
+     hermeto | all modules verified
+     hermeto | go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     hermeto | marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     hermeto | entrées prêtes : src (41 fichiers), debian (5 fichiers), fermeture deb, verrou
+OK   deb, hermeto : code : 0
+     closure | go: downloading github.com/go-chi/chi/v5 v5.2.3
+     closure | all modules verified
+     closure | go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     closure | marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     closure | entrées prêtes : src (41 fichiers), debian (5 fichiers), fermeture deb, verrou
+OK   deb, closure : code : 0
+     octet | go: downloading github.com/go-chi/chi/v5 v5.2.3
+     octet | go: example.com/supply-chain/sample-app imports
+     octet | 	github.com/go-chi/chi/v5: zip: checksum error
+OK   deb, témoin octet : l'assemblage : échoue
+     valide | SECURITY ERROR
+     valide | This download does NOT match an earlier download recorded in go.sum.
+     valide | The bits may have been replaced on the origin server, or an attacker may
+     valide | have intercepted the download attempt.
+     valide |
+     valide | For more information, see 'go help module-auth'.
+OK   deb, témoin valide : l'assemblage : échoue
+     npm | go: downloading github.com/go-chi/chi/v5 v5.2.3
+     npm | all modules verified
+     npm | go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     npm | integrity de marked-16.4.1.tgz différente du lockfile
+OK   deb, témoin npm : l'assemblage : échoue
+OK   deb : Go employé : go version go1.26.10
+OK   deb : entrées de closure = entrées de Hermeto (octets, modes) : 7af71dd2e2fa2838
+OK   deb : diff -r, et nombre de fichiers : 0 47
+== assemblage signé de preparer-rpm
+     hermeto | all modules verified
+     hermeto | go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     hermeto | marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     hermeto | entrées prêtes : src (41 fichiers), fermeture rpm (0 fichiers), spec 918a83f592c31d322a77a4e887c808c61077e2f100442dc98abed5c67ae582a6, verrou b6d0f8f15c33c8de68d034dae0525febaefd60143f1d8bc436e5a469f9e8af6f
+OK   rpm, hermeto : code : 0
+     closure | go: downloading github.com/go-chi/chi/v5 v5.2.3
+     closure | all modules verified
+     closure | go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     closure | marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     closure | entrées prêtes : src (41 fichiers), fermeture rpm (0 fichiers), spec 918a83f592c31d322a77a4e887c808c61077e2f100442dc98abed5c67ae582a6, verrou b6d0f8f15c33c8de68d034dae0525febaefd60143f1d8bc436e5a469f9e8af6f
+OK   rpm, closure : code : 0
+     octet | go: downloading github.com/go-chi/chi/v5 v5.2.3
+     octet | go: example.com/supply-chain/sample-app imports
+     octet | 	github.com/go-chi/chi/v5: zip: checksum error
+OK   rpm, témoin octet : l'assemblage : échoue
+     valide | SECURITY ERROR
+     valide | This download does NOT match an earlier download recorded in go.sum.
+     valide | The bits may have been replaced on the origin server, or an attacker may
+     valide | have intercepted the download attempt.
+     valide |
+     valide | For more information, see 'go help module-auth'.
+OK   rpm, témoin valide : l'assemblage : échoue
+     npm | go: downloading github.com/go-chi/chi/v5 v5.2.3
+     npm | all modules verified
+     npm | go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     npm | integrity de marked-16.4.1.tgz différente du lockfile
+OK   rpm, témoin npm : l'assemblage : échoue
+OK   rpm : Go employé : go version go1.26.10
+OK   rpm : entrées de closure = entrées de Hermeto (octets, modes) : 0a1a4360fad60323
+OK   rpm : diff -r, et nombre de fichiers : 0 43
+## image, fin 2026-12-25T14:28:17Z : 22 contrôles, 0 écart(s)
+
+######## porte, passage 1 (témoin CO-3 mauvais)
+## porte, début 2026-12-25T14:28:18Z, 700d7eb1
+== pièces
+OK   bibliothèque conforma/policy, commit de la porte : ebd3fbd270297c15f590f4023360465ffb41d4fe
+OK   liste revue = celle lue en service le 25/12 : f09d666e844b98f6
+     Version            v0.10.42 ; 28 modules
+OK   énoncés de closure : sujet, tâches (TaskRun puis PipelineRun) : sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 0 sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 2
+OK   construction modifiée : lignes de résultat changées : 1
+== liste en service telle quelle, deb réel (constat, sans prédiction)
+     porte.fermeture_plateforme fermeture sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 (FERMETURE_DEB_ARTIFACT_INPUTS) : aucune provenance de la pipeline de prefetch deb de la pla
+     porte.fermeture_plateforme fermeture sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 (FERMETURE_SOURCES_ARTIFACT_INPUTS) : aucune provenance de la pipeline de prefetch gomod
+== CO-3 à CO-7 (liste en service, plus prefetch-deb@4dac0609)
+     porte.fermeture_plateforme fermeture sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 (FERMETURE_SOURCES_ARTIFACT_INPUTS) : aucune provenance de la pipeline de prefetch gomod de la plateforme (4 provenance(s) vérif
+KO   CO-3 deb réel, fermeture de Hermeto : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 1 1 (attendu 0 0)
+     porte.fermeture_plateforme fermeture sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 (FERMETURE_SOURCES_ARTIFACT_INPUTS) : aucune provenance de la pipeline de prefetch gomod de la plateforme (2 provenance(s) vérifiée(s) par la
+OK   CO-4 fermeture de closure, liste sans closure : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 1 1
+OK   CO-5 fermeture de closure, deux digests listés : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 0 0
+     porte.fermeture_plateforme fermeture sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 (FERMETURE_SOURCES_ARTIFACT_INPUTS) : aucune provenance de la pipeline de prefetch gomod de la plateforme (2 provenance(s) vérifiée(s) par la
+OK   CO-6 prefetch-gomod seul listé : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 1 1
+     porte.fermeture_plateforme fermeture sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 (FERMETURE_SOURCES_ARTIFACT_INPUTS) : aucune provenance de la pipeline de prefetch gomod de la plateforme (2 provenance(s) vérifiée(s) par la
+OK   CO-6 publier-fermeture seul listé : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 1 1
+     porte.fermeture_plateforme fermeture sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 (FERMETURE_SOURCES_ARTIFACT_INPUTS) : aucune provenance de la pipeline de prefetch gomod de la plateforme (1 provenance(s) vérifiée(s) par la
+OK   CO-7 attestation de TaskRun seule, deux digests listés : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 1 1
+== CO-8 rpm
+jq: error: writing output failed: Broken pipe
+
+######## porte, passage 2 (témoin corrigé)
+## porte, début 2026-12-25T14:28:53Z, 700d7eb1
+== pièces
+OK   bibliothèque conforma/policy, commit de la porte : ebd3fbd270297c15f590f4023360465ffb41d4fe
+OK   liste revue = celle lue en service le 25/12 : f09d666e844b98f6
+     Version            v0.10.42 ; 28 modules
+OK   énoncés de closure : sujet, tâches (TaskRun puis PipelineRun) : sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 0 sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 2
+OK   fermeture de Hermeto de la brique 03, provenance de PipelineRun : 1 sc-stockage.poc.test:5000/builds/fermetures/sample-app
+OK   construction modifiée : lignes de résultat changées : 1
+== liste en service telle quelle, deb réel (constat, sans prédiction)
+     porte.fermeture_plateforme fermeture sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 (FERMETURE_DEB_ARTIFACT_INPUTS) : aucune provenance de la pipeline de prefetch deb de la pla
+     porte.fermeture_plateforme fermeture sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 (FERMETURE_SOURCES_ARTIFACT_INPUTS) : aucune provenance de la pipeline de prefetch gomod
+== CO-3 à CO-7 (liste en service, plus prefetch-deb@4dac0609)
+OK   CO-3 fermeture de Hermeto (brique 03, Chains 0.29.9) : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 0 0
+OK   CO-3 deb réel tel quel, énoncé du banc v0.30.0 ramené au nom de 0.29.9 : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 0 0
+     porte.fermeture_plateforme fermeture sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 (FERMETURE_SOURCES_ARTIFACT_INPUTS) : aucune provenance de la pipeline de prefetch gomod de la plateforme (4 provenance(s) vérif
+OK   témoin ajouté : même énoncé, nom de v0.30.0 laissé : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 1 1
+     porte.fermeture_plateforme fermeture sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 (FERMETURE_SOURCES_ARTIFACT_INPUTS) : aucune provenance de la pipeline de prefetch gomod de la plateforme (2 provenance(s) vérifiée(s) par la
+OK   CO-4 fermeture de closure, liste sans closure : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 1 1
+OK   CO-5 fermeture de closure, deux digests listés : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 0 0
+     porte.fermeture_plateforme fermeture sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 (FERMETURE_SOURCES_ARTIFACT_INPUTS) : aucune provenance de la pipeline de prefetch gomod de la plateforme (2 provenance(s) vérifiée(s) par la
+OK   CO-6 prefetch-gomod seul listé : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 1 1
+     porte.fermeture_plateforme fermeture sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 (FERMETURE_SOURCES_ARTIFACT_INPUTS) : aucune provenance de la pipeline de prefetch gomod de la plateforme (2 provenance(s) vérifiée(s) par la
+OK   CO-6 publier-fermeture seul listé : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 1 1
+     porte.fermeture_plateforme fermeture sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 (FERMETURE_SOURCES_ARTIFACT_INPUTS) : aucune provenance de la pipeline de prefetch gomod de la plateforme (1 provenance(s) vérifiée(s) par la
+OK   CO-7 attestation de TaskRun seule, deux digests listés : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 1 1
+== CO-8 rpm
+OK   rpm : fermeture inventée en place : 1
+OK   CO-8 rpm, fermeture inventée : refus, dont sur FERMETURE_SOURCES_ARTIFACT_INPUTS : 0 0
+OK   taches.yml du dépôt inchangé : 0
+## porte, fin 2026-12-25T14:29:05Z : 16 contrôles, 0 écart(s)
+
+######## cluster, partie hôte seule
+## hote, début 2026-12-25T14:30:51Z, 700d7eb1
+OK   objets rendus, objet de l'accord : d9bf17038b338a0524f51af9d91c8c8c2ba94705c337bfe8c75e2101cd2aee0c
+OK   objets : 2 PersistentVolumeClaim 4 TaskRun
+OK   construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb, dans la liste revue en service : 1
+OK   construire-rpm@sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5, dans la liste revue en service : 1
+OK   preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492, dans la liste revue en service : 1
+OK   preparer-rpm@sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f, dans la liste revue en service : 1
+OK   fermeture de closure citée, celle de Hermeto absente : 2 0
+OK   règles Kyverno du dépôt, 1-preparer-deb : admis
+OK   règles Kyverno du dépôt, 1-preparer-rpm : admis
+OK   règles Kyverno du dépôt, 2-construire-deb : admis
+OK   règles Kyverno du dépôt, 2-construire-rpm : admis
+OK   règles Kyverno du dépôt, temoin : refusé
+OK   témoin par tag : règle qui refuse : citée
+## hote, fin 2026-12-25T14:30:56Z : 13 contrôles, 0 écart(s)

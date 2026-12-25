@@ -41,3 +41,36 @@ Ouvert le 2026-12-25T14:26:56Z, VM éteintes. Suite de [cadrage-tekton.md](cadra
 | **CC-2** | `preparer-deb` puis `construire-deb` : `DIGEST_CONSTRUIT` = `17cc214b…`, le deb en service | un autre digest |
 | **CC-3** | `preparer-rpm` puis `construire-rpm` : `DIGEST_CONSTRUIT` = le digest du rpm déjà publié par les mêmes tâches | un autre digest |
 | **CC-4** | Rien n'est écrit dans Zot : `publier-image` n'est pas lancée | un PUT dans `audit-zot` |
+
+## Verdicts à sec (2026-12-25, 14:27:58Z à 14:30:56Z)
+
+Banc : [banc/consommateurs.sh](banc/consommateurs.sh) ; journal : [resultats/consommateurs-a-sec.txt](resultats/consommateurs-a-sec.txt). `image` : 22 contrôles, 0 écart. `porte` : 1 écart au passage 1, puis 16 contrôles, 0 écart.
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| CO-1 | Go 1.26.10 : entrées égales à l'octet et en modes, 47 fichiers pour deb, 43 pour rpm | **tenue** |
+| CO-2 | `zip: checksum error`, `SECURITY ERROR` (go.sum), « integrity différente du lockfile » : échec des trois, en deb et en rpm | **tenue** |
+| CO-3 | Refus au passage 1 ; aucun refus après correction du témoin | **démentie, puis tenue** |
+| CO-4 | Refusé, sur la seule fermeture applicative | **tenue** |
+| CO-5 | Aucun refus | **tenue** |
+| CO-6 | Refusé, avec l'un ou l'autre seul | **tenue** |
+| CO-7 | Refusé | **tenue** |
+| CO-8 | Aucun refus, pour une fermeture inventée | **tenue** |
+
+- **Écart de CO-3** : mon témoin était mauvais, pas la porte. Les énoncés de `50dc73f7` gardés sur l'hôte viennent du banc de **Chains v0.30.0**, qui nomme ces dépendances `pipelineTask/prefetch` ; la version en service (0.29.9) écrit
+  `pipelineTask`, que lit la porte. Témoins corrigés après la mesure : la vraie provenance Hermeto de la brique 03 (0.29.9, 01/12), et l'ancien énoncé ramené au nom de 0.29.9. L'énoncé non corrigé reste comme témoin : refusé. C'est un effet déjà connu de v0.30.0.
+- **Liste en service telle quelle** : le deb `17cc214b` y est aussi refusé pour sa fermeture deb, avec la seule provenance gardée ici (`prefetch-deb@4dac0609`, retirée). Cela ne dit rien du service, où d'autres provenances existent peut-être.
+- **Ce que CO-5 veut dire** : la fermeture de closure passerait la porte dès que ses deux digests seraient dans la liste revue, **sans changer la règle**. Seuls les refus de fermeture, de Kata et d'appariement ont été lus, pas le verdict entier de la porte.
+- **CO-8, dette de la brique 05** : la porte ne juge pas la fermeture d'un rpm. Elle ne protège donc pas mieux un rpm avec closure qu'avec Hermeto.
+
+## Essai dans le cluster, prêt et non joué
+
+Script : [banc/consommateurs_cluster.sh](banc/consommateurs_cluster.sh). Partie hôte : 13 contrôles, 0 écart. Aucune lecture n'a tourné sur le vrai cluster.
+
+- **Objets** : deux volumes de 1 Gio et quatre TaskRuns, tirés des pipelines signées en service (`sample-app-deb` 1.0.0-4, `sample-app-rpm` M1b). Seule la fermeture applicative change. Empreinte épinglée : `d9bf1703…`.
+- **Précédent** : la brique 06 (S5, N7) a lancé `preparer-deb` et `construire-deb` ainsi, sous Kata, et a retrouvé le digest en service.
+- **OpenBao reste scellé** : rien à signer. Les TaskRuns sont retirés à la fin, sinon Chains les prendrait au prochain descellement.
+- **Rien n'est publié** : `publier-image` n'est pas lancée. Aucune signature, aucun bundle, liste revue inchangée.
+- **Pas couvert, même réussi** : une construction complète qui publie avec la fermeture de closure, puis passe la porte. Elle demanderait deux pipelines signées et la liste revue.
+- **En plus** : l'étape `traces` relit dans Loki les traces de l'essai Tekton du 25/12, non lues avant l'extinction.
+- **Déroulé** : relire `virsh list`, prévenir la session de la brique 16, allumer, `releve admission`, dix minutes après « Cilium prêt », `essai`, `loki traces`, `retirer`, extinction sans forcer.
