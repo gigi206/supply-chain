@@ -281,3 +281,28 @@ accord du propriétaire : « Lancer les pods (Reco.) » (24/12/2026)
 persistentvolumeclaim "essai-prefetch-closure-sortie" deleted from builds namespace
 objets de l'essai restants : 0 ; volumes : 1
 ## nettoyer, fin 2026-12-25T10:27:01Z
+
+######## r25-c (après l'essai)
+## releve_zot, début 2026-12-25T10:29:51Z
+OK   droits de Zot : comme au dépôt
+règle ** : {"anonymousPolicy":["read"],"policies":[{"actions":["read","create","update"],"users":["poc-ecriture"]}]} ; règles qui couvrent plateforme/ : []
+/dev/vda1        40G   23G   16G  60% /
+réseau du cluster : espaces-sans-politique pods={"matchExpressions":[{"key":"k8s:io.kubernetes.pod.namespace","operator":"In","values":["tekton-chains","tekton-pipelines","tekton-pipelines-resolvers","kyverno","local-path-storage","observabilite"]}]} nœuds="-"
+réseau du cluster : hote-commun pods="-" nœuds={}
+réseau du cluster : hote-confiance pods="-" nœuds={"matchLabels":{"zone":"confiance"}}
+réseau du cluster : hote-stockage pods="-" nœuds={"matchLabels":{"zone":"stockage"}}
+réseau du cluster : intercepteurs-declencheurs pods={"matchLabels":{"k8s:app":"tekton-triggers-core-interceptors","k8s:io.kubernetes.pod.namespace":"tekton-pipelines"}} nœuds="-"
+étiquettes du dernier vrai pod : {"app.kubernetes.io/managed-by":"tekton-pipelines","tekton.dev/memberOf":"tasks","tekton.dev/pipeline":"prefetch-sources-sample-app","tekton.dev/pipelineRun":"s4b-sources-2","tekton.dev/pipelineRunUID":"f6a3016e-716e-40a5-9d7c-5b82f6377a9b","tekton.dev/pipelineTask":"prefetch","tekton.dev/task":"prefetch-gomod","tekton.dev/taskRun":"s4b-sources-2-prefetch","tekton.dev/taskRunUID":"530a6423-145b-4e89-9e89-d7e2ac2d7983"}
+horodatage : horodatage-29960420 2026-12-18T20:20:00Z réussis=1 échecs=0 actifs=0
+horodatage : horodatage-29960421 2026-12-18T20:21:00Z réussis=1 échecs=0 actifs=0
+horodatage : horodatage-29960422 2026-12-18T20:22:00Z réussis=1 échecs=0 actifs=0
+horodatage : horodatage-29969907 2026-12-25T10:27:00Z réussis=0 échecs=1 actifs=0
+horodatage : horodatage-29969908 2026-12-25T10:28:00Z réussis=0 échecs=1 actifs=0
+horodatage : horodatage-29969909 2026-12-25T10:29:00Z réussis=0 échecs=1 actifs=0
+## releve_zot, fin 2026-12-25T10:29:52Z
+
+######## loki-garde (après l'essai)
+## Loki, source journal de sc-stockage, lu à 2026-12-25T10:29:45Z
+garde, 10:26:23Z à 10:26:29Z : builds/fermetures 0 ligne(s)
+garde, requêtes reçues par Zot, tous dépôts : 0
+témoin, publication, 10:26:43Z à 10:26:53Z : builds/fermetures 31 ligne(s)

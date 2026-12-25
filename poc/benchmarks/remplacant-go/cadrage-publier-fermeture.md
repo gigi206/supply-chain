@@ -152,12 +152,12 @@ Journaux : [pod-publier-releve.txt](resultats/pod-publier-releve.txt), [pod-publ
 
 Accord du propriétaire : « Lancer les pods (Reco.) », le 24/12, pour les trois pods et l'écriture définitive. Journal : [pod-publier-reel.txt](resultats/pod-publier-reel.txt).
 
-**Entre l'accord et l'essai.** Le 24/12, l'hôte a manqué de mémoire pendant le banc de la brique 16 : le noyau a tué la VM sc-confiance à 10:01:49Z ; le propriétaire a éteint les deux autres. VM rallumées le 25/12 de 10:12:40Z à 10:12:51Z, trois Cilium prêts à **10:16:00Z**. Relevé, image relue et admission à blanc refaits : identiques au 24/12. etcd répond, et les avertissements de Zot au démarrage sont ceux des démarrages précédents.
+**Entre l'accord et l'essai.** Le 24/12, l'hôte a manqué de mémoire pendant le banc de la brique 16 : le noyau a tué la VM sc-confiance à 10:01:49Z ; le propriétaire dit avoir éteint les VM ; un arrêt propre a été lu pour sc-stockage, pas cherché pour sc-build. Rallumage accordé par lui (« tu peux les rallumer »). VM rallumées le 25/12 de 10:12:40Z à 10:12:51Z, trois Cilium prêts à **10:16:00Z**. Relevé, image relue et admission à blanc refaits : contrôles communs identiques au 24/12, comparés par `diff` hors heures ; les droits de Zot, oubliés avant l'essai, ont été relus après (10:29:51Z), comme au dépôt. etcd répond, et les avertissements de Zot au démarrage sont ceux des démarrages précédents.
 
 | N° | Mesuré | Verdict |
 |---|---|---|
 | PH-3 | `prefetch-gomod` : `Succeeded` ; `deps/`, `bom.json`, `bom.spdx.json` et `closure.json` aux empreintes du 23/12. Départ à 10:26:11Z, dix minutes après Cilium : **aucun refus DNS** (8 le 23/12) | **tenue** |
-| PH-4 | Garde : pod `Failed`, code 1, raison affichée, aucun résultat écrit, aucun flux vers Zot | **tenue** |
+| PH-4 | Garde : pod `Failed`, code 1, raison affichée, aucun résultat écrit, aucun flux vers Zot. Loki, source `journal` : 0 requête reçue par Zot pendant la garde, 31 lignes sur `builds/fermetures` pendant la publication | **tenue** |
 | PH-5 | Publication : `Succeeded`, `7959d4bb…` comme prédit, 7 couches relues sans compte, tags inchangés (`["chains"]`) | **tenue** |
 | PH-6 | Ni pod, ni PVC, ni volume de l'essai, relu à 10:27:18Z | **tenue** |
 | PH-7 | 15 écritures du compte `poc-fermetures` dans la source `audit-zot` de Loki, dont le manifeste, lues à 10:27:00Z, VM allumées | **tenue** |
@@ -165,6 +165,19 @@ Accord du propriétaire : « Lancer les pods (Reco.) », le 24/12, pour les troi
 **Portée**
 - **La version 3 tient dans le cluster**, en pod simple. Elle n'est **ni signée, ni publiée en bundle, ni inscrite dans la liste revue** : aucun PipelineRun ne l'a jouée.
 - **Refus DNS au démarrage** : absents avec dix minutes d'attente. Un seul essai : cela appuie le démarrage récent du cluster comme cause, sans la prouver.
+- **Image non retirée de Zot ce jour-là** : elle était en cache sur sc-build. Les événements « Pulling » et « 15.034s » du journal sont ceux du pod du 23/12 (uid `1c5c9fe7`), restés dans le cluster. L'image dans Zot est couverte par sa relecture octet par octet.
 - **Garde sans flux** : le même relevé Hubble voit 14 flux vers Zot pour le pod de publication ; il sait donc les voir.
 - **La fermeture `7959d4bb…` reste dans Zot**, sans tag, dans `builds/fermetures/essai`.
 - **Audit perdu du 23/12** : toujours probable à l'arrêt des VM. Ici, les traces ont été lues avant d'éteindre.
+
+## Signature de la version 3 : répétition prévue, avant tout accord
+
+Même méthode que pour `prefetch-gomod` ([cadrage-signature-tache.md](cadrage-signature-tache.md)) : [signature_publier.sh](banc/signature_publier.sh) `repetition`, sur l'hôte, **deux clés jetables**, un Zot jetable, `KUBECONFIG=/dev/null`. La clé des tâches n'est pas lue. Le mode `signer` refuse de partir sans `ACCORD` ni empreintes épinglées. Prédictions écrites avant de jouer.
+
+| N° | Prédiction | Démentie par |
+|---|---|---|
+| **SP-1** | Témoins : les versions 1 et 2 acceptées par la clé publique des tâches, refusées par une clé jetable | un autre verdict |
+| **SP-2** | Version 3 signée par la clé a : acceptée par a, refusée par b et par la clé des tâches ; mêmes octets hors signature sous a et sous b | un écart |
+| **SP-3** | Digest de l'image changé, garde retirée, garde affaiblie : trois fois refusée | une seule acceptée |
+| **SP-4** | La tâche signée est ce qu'ont joué les deux pods du 25/12 : script `d9743d3a…`, image, variables, montages, contexte de sécurité | un champ différent |
+| **SP-5** | Bundles refaits dans un Zot jetable : `7fa92ad3…` (version 1), `da8ba68a…` (version 2) ; deux poussées de la version 3 au même digest | un autre digest |
