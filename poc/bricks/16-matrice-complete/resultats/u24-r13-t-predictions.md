@@ -44,7 +44,7 @@ Le seuil de `sc-build` : la purge des images commence vers 4,4 Gio libres, et le
 | RT-8b | Chroot avec Go `978a326a…`, puis avec Go et Node `3ec94193…` (784 138 240 octets) | suit RT-8 |
 | RT-9 | **Couche du chroot `5fb368fa…`, 784 148 480 octets**, celle que B a publiée | suit RT-8 ; l'image de l'étape n'est plus celle d'Ubuntu, donc son `tar` non plus |
 | RT-10 | **Manifeste `c04cb4ae…`** | moyenne, suit RT-6 et RT-9 |
-| RT-11 | Pic du tmpfs entre 1 700 et 2 100 Mo, relevé jusqu'au bout | basse |
+| RT-11 | Pic du tmpfs entre 1 700 et 2 100 Mo (le plus grand de l'échantillonneur et des relevés d'étape) ; échantillonneur vivant jusqu'au bout | basse |
 | RT-12 | Les quatre pods se lisent dans Grafana ; aucun TaskRun ; tout retiré | haute |
 | RT-13 | Moins de 20 min hors VM | moyenne |
 
@@ -92,3 +92,9 @@ Déjà mesuré par [BE1b](u24-be1b.log) : mmdebstrap 1.5.7, avec `--keyring` et 
 | RS-9 | `06/lintian/chroot` inchangé ; dossier de travail effacé | haute |
 
 **Ce que `sec` ne juge pas** : `mknod`, Kata, la racine réelle, l'amorce, les montages de Tekton.
+
+### Passage 1 de `sec` (25/12/2026) : tout conforme, sauf un critère mal choisi
+
+De 20:29:56Z à 20:30:26Z, sur `a291bfe6` ([journal](u24-r13-sec-passage1.log)) : 25 OK, 1 KO.
+
+**Le KO de RS-8 vient de mon critère**, pas de la tâche. J'exigeais que le pic de l'échantillonneur (1 458 Mo) atteigne le plus haut relevé d'étape (1 496 Mo). À un relevé par seconde, il peut manquer un maximum bref. Ce que RS-8 prédisait est tenu : 25 relevés en 26 s, jusqu'au bout. Le critère devient un simple relevé, **changé après avoir vu le résultat** ; la tâche ne change pas. RT-11 est précisée de même. Rejeu, car le marqueur n'est posé qu'à zéro KO.
