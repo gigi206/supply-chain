@@ -29,7 +29,7 @@ Juger en pod, **avant toute signature**, la [tâche fusionnée](../ubuntu2404/ra
 | Place libre de `/home` | 15 360 Mo (seuil de `u24-b.sh`) | 32 599 Mo |
 | Place libre de `sc-build` | **5,9 Gio** | 6,2 Gio, annoncés par l'autre session à 19:59Z, non relus |
 
-Le seuil de `sc-build` : la purge des images commence vers 4,4 Gio libres, et le banc en prend environ 1,4 (calcul : 238 Mo de paquets, 102 Mo d'archives, 1 072 Mo d'image, plus les index). **Ce compte omet les images des étapes**, si le nœud doit les tirer de nouveau : elles ne sont peut-être plus en cache. La marge n'est que de 0,3 Gio, sur un chiffre non relu : **cet arrêt est probable**. Un seuil non tenu arrête le banc sans rien créer.
+Le seuil de `sc-build` : la purge des images commence vers 4,4 Gio libres, et le banc en prend environ 1,4 (calcul : 238 Mo de paquets, 102 Mo d'archives, 1 072 Mo d'image, plus les index). **Ce compte omet les images des étapes**, si le nœud doit les tirer de nouveau : elles ne sont peut-être plus en cache. La marge n'est que de 0,3 Gio, sur un chiffre non relu : **cet arrêt est probable**. Le disque se lit par l'API (résumé du kubelet de `sc-build`), et `status.images` du nœud dit quelles images des étapes manquent : leur taille s'ajoute au besoin. Un seuil non tenu arrête le banc sans rien créer.
 
 ## Prédictions
 
@@ -60,11 +60,13 @@ Le manifeste de RT-10 est calculé par [`u24-r13-manifeste.py`](../u24-r13-manif
 | RT-6 en échec | la fusion a changé la racine : à expliquer avant toute suite |
 | RT-7 ou RT-8 en échec | 1.5.7 se comporte autrement avec `mknod` : la différence se lit entrée par entrée ; rien n'est signé |
 | RT-8 tenue, RT-8b ou RT-9 en échec | le `tar` de Debian 13 assemble autrement que celui d'Ubuntu : la première étape en écart le dit ; le chroot reste bon, le digest attendu change, à décider |
-| Un seuil non tenu | rien n'est créé ; on attend ou on libère de la place, sous une nouvelle question |
+| Mémoire ou `/home` sous le seuil | rien n'est démarré ; seuils relus toutes les 5 min, 2 h au plus, puis abandon et compte rendu |
+| `sc-build` sous le seuil | aucun pod ; les VM démarrées sont arrêtées ; libérer de la place est une nouvelle question |
 
 ## Portée de l'accord demandé
 
 - **Compris** : écrire le script, le commiter, le faire relire, puis le lancer ; démarrer et arrêter les trois VM ; les quatre pods et le PVC ; les téléchargements depuis les deux hôtes nommés ; les lectures de notre Zot, du kubelet de `sc-build` et de Grafana.
+- **Compris** : l'attente bornée des seuils de l'hôte (2 h au plus). Aucun seuil n'est abaissé.
 - **Compris si l'option le nomme** : une relance, si l'échec vient du réseau ou d'un défaut de lecture du script, sans toucher à la tâche.
 - **Non compris** : signature, publication dans Zot, descellement d'OpenBao, toute retouche de la tâche.
 
@@ -110,3 +112,12 @@ Fin à 20:31:18Z, sur `c1f9b95b` ([journal](u24-r13-sec.log)) : 25 OK, 0 KO. **R
 - Le pic de l'échantillonneur varie de 1 458 à 1 040 Mo d'un passage à l'autre : il vit jusqu'au bout, mais il manque des maximums. Le plus haut relevé d'étape (1 496 Mo, sans la racine réelle) est plus sûr.
 
 **Reste au banc** : `mknod` et Kata, la racine réelle, l'amorce, les montages, les deux prefetchs. RT-8b et RT-9 passent à « haute, si RT-8 est tenue ».
+
+### Contrôle du substitut, et suites de la seconde relecture (2026-12-25T20:36:21Z)
+
+Relu par le conseiller **après** le commit `e9bc5b6b`. Les ajouts ci-dessous et ceux de la portée ne sont pas relus.
+
+- **Le substitut contient plus de paquets que la vraie graine** (lintian et ses dépendances). Ce que la tâche fusionnée emploie en plus de celle de Debian 12 est donc confronté aux 199 paquets de la racine réelle ([pipeline de Debian 12](../debian12/pipelines/builder-sbuild.yaml)) : `xz-utils 5.8.1-1+deb13u1`, `tar 1.35+dfsg-3.1` et `dpkg 1.22.22` y sont, **aux mêmes versions** que dans le substitut. `INCLURE` n'a pas à changer.
+- **Marqueur** : le banc refusera une tâche d'un autre sha256 que `64a4cbe5…`. Toute retouche de la tâche rejoue `sec`.
+- **Pipeline** : elle n'est pas écrite. Le banc lira donc ses paramètres dans les journaux, les listes et la pipeline de Debian 12. L'écriture de la pipeline, puis sa comparaison avec les valeurs du banc, viendront avant toute signature.
+- **OpenBao scellé** : que le passage 3 ait tourné ainsi est **déduit** d'une lecture faite environ dix minutes avant, pas mesuré pendant.
