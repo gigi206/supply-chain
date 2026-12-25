@@ -36,3 +36,34 @@ Ouvert le 2026-12-25T20:46:20Z, VM éteintes. Suite de [cadrage-suite.md](cadrag
 - **Digests partagés avec le service** : `horodatage/bundles` recevra deux bundles de plus par digest. Lu dans `porte/horodatage.sh` : la porte apparie chaque horodatage à sa signature ; celui d'une autre enveloppe de même digest « ne compte pas ». Les artefacts en service ne sont donc pas touchés.
 - **Horodatage de midi** : 2 enveloppes refusées et 1 anomalie, les mêmes nombres que le 27/11, donc antérieures à closure. Cause toujours inconnue. La ligne `FIN` est relue après la reprise.
 - **Épreuve à blanc** de `pousser` et `essai` ([publication_epreuve.sh](banc/publication_epreuve.sh)) : faux cluster, Zot jetable. Cinq cas (conforme, autre digest, run en échec, Chains muette, fermeture de Hermeto citée), 10 contrôles, 0 écart. `releve`, `admission`, `temoins`, `reprise`, `porte` et `loki` n'ont pas été éprouvées ainsi.
+
+## Verdicts (écrits le 2026-12-25T21:32:50Z)
+
+Journal : [resultats/publication-cluster.txt](resultats/publication-cluster.txt). VM demandées à 21:00:01Z, essai de 21:13:06Z à 21:30:18Z (20 contrôles, 0 écart), VM relues fermées à 21:32:24Z.
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| PB-1 | Deux bundles publiés aux digests prévus, `8b9e25ea…` et `2643134b…`, tag neuf `closure` ; aucun autre tag déplacé | **tenue** |
+| PB-2 | Deux runs réussis, signatures vérifiées par Tekton, construction sous Kata. Publiés : deb `17cc214b…`, rpm `07b7bd6f…`, **au bit près ceux du service** | **tenue** |
+| PB-3 | Pour chacun : une signature, deux énoncés signés par Chains, deux horodatages. L'énoncé du run cite la fermeture de closure, pas celle de Hermeto | **tenue** |
+| PB-4 | Liste corrigée : **aucun refus**, en deb et en rpm, `trusted_task` comprise. Liste en service : le deb est refusé sur `porte.fermeture_plateforme` seul, le rpm n'est pas refusé | **tenue** |
+| PB-5 | deb et rpm en service : aucun refus avant et après, avec les deux listes ; 8 et 2 enveloppes, inchangées | **tenue au second passage** |
+| PB-6 | Liste revue `f09d666e…` et déclencheurs inchangés | **tenue** |
+
+**Corrigé après une mesure** : au premier passage des témoins, les artefacts en service étaient refusés sur `slsa_source_correlated.source_code_reference_provided`. Le banc ne donnait pas à `ec` le commit attendu ; `politique.sh` (brique 08) le passe par `--images`. Corrigé avant toute écriture dans le cluster (`e1ffd29c`), avec un témoin de plus : un faux commit est refusé.
+
+**Ce que l'essai montre** : avec la fermeture de closure, la chaîne complète (préparer, construire, publier, signer, horodater, juger) donne les mêmes artefacts que Hermeto. Le seul obstacle vu par `ec` pour le deb est l'absence de ses deux tâches dans la liste revue.
+
+**Réserves**
+- **Seul le contrôle `ec` est joué**, depuis l'hôte et non par le Job de la porte. Horodatage vérifié présent, pas jugé par le contrôle 9. Ni VSA, ni scan.
+- **Le rpm passe sans que sa fermeture soit jugée**, avec closure comme avec Hermeto : la règle ne connaît pas `preparer-rpm` (dette de la brique 05).
+- **Voie image** : à sec seulement ([cadrage-suite.md](cadrage-suite.md)).
+- **Durée** : la construction du deb a pris 11 min 27 s, contre 6 min 30 s le même jour à 19:49Z. Cause non cherchée.
+- Un passage par format, un seul projet.
+
+**Laissé en place** : dans `builds`, les deux runs, leurs pods et deux volumes ; dans Zot, deux bundles, deux dépôts d'essai, quatre horodatages. `sc-build` est passé de 6366 à 5740 Mio libres, sous le seuil de 6 Gio que ces essais exigent.
+
+**Réserves d'essais précédents, closes ici**
+- **CC-4** : aucun manifeste écrit dans Zot le 25/12 de 19:49Z à 20:01Z, relu dans `audit-zot` avec un témoin.
+- **Horodatage** : les 2 enveloppes refusées et l'anomalie viennent de trois dépôts volontairement faux de la brique 08 (`essai-j6-autre-cle`, `essai-j6-autre-sujet`, `essai-j6-att-illisible`).
+- **Alertes** : lues dans Prometheus avant et après l'essai, trois actives, les mêmes, toutes datées du démarrage : `ScanEnRetard` deux fois, `EvenementsMuets` (événements Kubernetes) une fois. Cette dernière, critique, est restée active 30 minutes cluster allumé ; cause non cherchée, hors de cet essai.

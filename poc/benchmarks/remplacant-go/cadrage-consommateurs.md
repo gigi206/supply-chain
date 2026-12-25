@@ -110,7 +110,7 @@ Accord du propriétaire : « 1 » (Allumer et jouer). Journal : [resultats/conso
 | Altérations de T12 (zip altéré, zip valide changé) | refusées à sec en deb et en rpm (CO-2) ; dans le cluster, seul le cas positif est joué |
 
 **Réserves**
-- **CC-4** : la collecte en cours a été vérifiée sur `audit-k8s`, pas sur `audit-zot`, et `tekton_cluster.sh` laisse jusqu'à deux minutes à Loki. Fenêtre du 25/12, 19:49Z à 20:00Z, à relire au prochain allumage.
+- **CC-4** : la collecte en cours a été vérifiée sur `audit-k8s`, pas sur `audit-zot`, et `tekton_cluster.sh` laisse jusqu'à deux minutes à Loki. Fenêtre du 25/12, 19:49Z à 20:00Z, à relire au prochain allumage. *(Additif du 2026-12-25T21:32:50Z : relue, aucun manifeste écrit ; réserve levée.)*
 - **Journal** : les en-têtes citent `9d3342d2`, mais le script joué portait déjà le seuil de disque corrigé et la lecture du disque, commités ensuite dans `21c88a99`.
 - Un seul projet, un seul passage par format, avec `gomod` et `npm` seulement.
 - La sortie n'a pas été publiée, et la porte n'a pas jugé ces constructions. Pour cela, il faut deux pipelines signées et les deux tâches de closure dans la liste revue.

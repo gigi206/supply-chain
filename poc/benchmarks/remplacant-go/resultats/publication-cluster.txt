@@ -1,0 +1,250 @@
+
+######## Relevé et admission
+## releve, début 2026-12-25T21:03:00Z, bbdbefe1
+OK   runs rendus, épinglés : 8b2361a06034da623380c256bc95f09980b682a54ead70cb34e7466fc051b546
+OK   sample-app-deb.closure.signee.yaml : 76038d58bad3bfdda3b2464b6542ff9cee84a976e8eb0e6039469bea2d534e4c acceptée
+OK   sample-app-rpm.closure.signee.yaml : 88c4df229a13c544c13adb88771b9968c9d6ecdc247ad3f706c00d89df6c3b99 acceptée
+     mémoire disponible sur l'hôte : 21977 Mo
+OK   nœuds prêts : 3
+OK   Cilium prêt : 3/3
+     OpenBao scellé ; Chains 0/1 ; TSA 0/1
+OK   runs finis en attente d'une signature de Chains : 0
+OK   runs en cours : aucun
+OK   gabarit en service = celui dont le run deb est tiré : oui
+     déclencheur : sample-app sc-stockage.poc.test:5000/tekton/pipelines/sample-app@sha256:2f0961fecca9324345bda393e3f46e39ebd931869a4116f722f7b0c8cd8cf64f
+     déclencheur : sample-app-deb sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   run sample-app-6391fd437f26 présent (sinon rattrapage le crée) : 1
+OK   run sample-app-deb-6391fd437f26 présent (sinon rattrapage le crée) : 1
+     sample-app-deb:07d-4|sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+     sample-app-deb:16-d12|sha256:4720676e1d0d670e878e3bd30735105858461fa6eb172dd74f3a2a412f370bc7
+     sample-app-rpm:m5b-8|sha256:7d361cb1d5ea9b7994727f839bc4365a29e4ebdc7948fceff4176b4a371abd6a
+OK   deb : bundle en service, tag closure, bundle prévu, dépôt d'essai : sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af absent absent 0
+OK   Zot, builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 : sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+OK   Zot, builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   Zot, entrees/sample-app/packaging-deb@sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3 : sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   Zot, tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   Zot, tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   Zot, tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b : sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   artefact deb en service : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+     deb en service : 8 enveloppe(s), 8 horodatage(s)
+OK   rpm : bundle en service, tag closure, bundle prévu, dépôt d'essai : sha256:7d361cb1d5ea9b7994727f839bc4365a29e4ebdc7948fceff4176b4a371abd6a absent absent 0
+OK   Zot, builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 : sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+OK   Zot, builds/fermetures/sample-app-rpm@sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f : sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f
+OK   Zot, entrees/sample-app/packaging-rpm@sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48 : sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48
+OK   Zot, tekton/tasks/construire-rpm@sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5 : sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5
+OK   Zot, tekton/tasks/preparer-rpm@sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f : sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f
+OK   Zot, tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b : sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   artefact rpm en service : sha256:07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119
+     rpm en service : 2 enveloppe(s), 2 horodatage(s)
+OK   fermeture de closure : .sig, .att, horodatages : 1 1 2
+OK   place sur sc-build, 6 Gio au moins (6366 Mio) : oui
+OK   place sur sc-stockage, 2 Gio au moins (14560 Mio) : oui
+OK   VerificationPolicy taches-plateforme : enforce
+OK   runs de l'essai : 0
+## releve, fin 2026-12-25T21:03:06Z : 31 contrôles, 0 écart(s)
+## admission, début 2026-12-25T21:03:06Z, bbdbefe1
+OK   runs rendus, épinglés : 8b2361a06034da623380c256bc95f09980b682a54ead70cb34e7466fc051b546
+OK   run deb admis à blanc : pipelinerun.tekton.dev/closure-publie-deb
+OK   run rpm admis à blanc : pipelinerun.tekton.dev/closure-publie-rpm
+OK   témoin par tag : 0 1
+OK   runs après coup : 0
+## admission, fin 2026-12-25T21:03:06Z : 36 contrôles, 0 écart(s)
+
+######## Témoins, premier passage (commit attendu non fourni)
+## temoins, début 2026-12-25T21:03:11Z, bbdbefe1
+OK   ec, empreinte du verrou : 895c6f7e63cfefe6257a2e54c052c3d90803e8127adf5a7eb13f245262859abf
+OK   bibliothèque conforma/policy, arbre : 0fd26021bb08582553f392565ca0faf316c51229
+OK   porte en service = branche principale, policy.yaml : oui
+OK   porte en service = branche principale, porte.rego : oui
+OK   porte en service = branche principale, taches.yml : oui
+OK   clé publique de Chains lue : oui
+OK   références ajoutées dans la liste corrigée : 2
+KO   ec validate image, builds/sample-app-deb, liste service : slsa_source_correlated.source_code_reference_provided (attendu aucun refus)
+KO   ec validate image, builds/sample-app-deb, liste corrigee : slsa_source_correlated.source_code_reference_provided (attendu aucun refus)
+     succès 34, avertissements trusted_task.tagged
+KO   ec validate image, builds/sample-app-rpm, liste service : slsa_source_correlated.source_code_reference_provided (attendu aucun refus)
+KO   ec validate image, builds/sample-app-rpm, liste corrigee : slsa_source_correlated.source_code_reference_provided (attendu aucun refus)
+     succès 34, avertissements trusted_task.tagged
+## temoins, fin 2026-12-25T21:03:19Z : 11 contrôles, 4 écart(s)
+
+######## Témoins, second passage
+## temoins, début 2026-12-25T21:03:33Z, bbdbefe1
+OK   ec, empreinte du verrou : 895c6f7e63cfefe6257a2e54c052c3d90803e8127adf5a7eb13f245262859abf
+OK   bibliothèque conforma/policy, arbre : 0fd26021bb08582553f392565ca0faf316c51229
+OK   porte en service = branche principale, policy.yaml : oui
+OK   porte en service = branche principale, porte.rego : oui
+OK   porte en service = branche principale, taches.yml : oui
+OK   clé publique de Chains lue : oui
+OK   références ajoutées dans la liste corrigée : 2
+OK   tête de main dans la forge = commit attendu : 6391fd437f26696847041be3226bbbf633f55a2f
+OK   témoin, faux commit attendu, deb en service : 1
+OK   ec validate image, builds/sample-app-deb, liste service : aucun refus
+OK   ec validate image, builds/sample-app-deb, liste corrigee : aucun refus
+     succès 35, avertissements trusted_task.tagged
+OK   ec validate image, builds/sample-app-rpm, liste service : aucun refus
+OK   ec validate image, builds/sample-app-rpm, liste corrigee : aucun refus
+     succès 35, avertissements trusted_task.tagged
+## temoins, fin 2026-12-25T21:03:43Z : 13 contrôles, 0 écart(s)
+
+######## Reprise
+## reprise, début 2026-12-25T21:03:49Z, e1ffd29c
+accord du propriétaire : « 1 (Signer et jouer) »
+[confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh deverrouiller controle
+# openbao.sh deverrouiller, 2026-12-25T21:03:50Z
+{"sealed":false,"t":1,"n":1,"progress":0}
+{"initialized":true,"sealed":false,"version":"2.7.2","storage_type":"raft","ha_enabled":true}
+# openbao.sh controle, 2026-12-25T21:03:56Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
+OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
+OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
+deployment "timestamp-authority" successfully rolled out
+deployment "tekton-chains-controller" successfully rolled out
+[confiance:tsa] $ poc/bricks/08-trust-plane/tsa.sh temoin
+# tsa.sh temoin, 2026-12-25T21:04:06Z
+## jeton témoin, depuis l'espace horodatage
+JOINT|essai 1
+Generating a new signed timestamp
+Artifact timestamped at 2026-12-25 21:04:09 +0000 UTC
+Wrote timestamp response to temoin.tsr
+VERIFICATION_TIMESTAMP_CLI|Successfully verified timestamp temoin.tsr
+OK   chaîne servie par le TSA = chaîne émise (feuille de la clé Transit, racine TSA)
+Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Dec 25 21:04:09 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x1EC9BFB8954407990DD7AF8A0569A53EAF53BC38 TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
+OK   jeton vérifié sur l'hôte par openssl ts -verify (racine TSA, feuille de la clé Transit)
+OK   jeton confronté à un autre contenu (openssl) : refusé (message imprint mismatch)
+OK   jeton confronté à la CA TLS du PoC (openssl) : refusé (certificate verify error)
+OK   OpenBao, Chains, TSA : descellé 1/1 1/1
+OK   horodatage, un passage réussi après la reprise : oui
+     FIN|25 image(s), 96 enveloppe(s) : 0 horodatée(s), 94 déjà, 2 refusée(s), 1 anomalie(s)|sc-stockage.poc.test:5000 (builds) → sc-stockage.poc.test:5000/horodatage/bundles
+## reprise, fin 2026-12-25T21:05:24Z : 2 contrôles, 0 écart(s)
+
+######## Bundles
+## pousser, début 2026-12-25T21:05:24Z, e1ffd29c
+accord du propriétaire : « 1 (Signer et jouer) »
+OK   sample-app-deb.closure.signee.yaml : 76038d58bad3bfdda3b2464b6542ff9cee84a976e8eb0e6039469bea2d534e4c acceptée
+OK   sample-app-rpm.closure.signee.yaml : 88c4df229a13c544c13adb88771b9968c9d6ecdc247ad3f706c00d89df6c3b99 acceptée
+OK   deb, tag et digest absents : absent absent
+OK   rpm, tag et digest absents : absent absent
+début 2026-12-25T21:05:25Z
+OK   poussé, sample-app-deb:closure : sha256:8b9e25ea24c20c126f30eefee7b7a7f0387b69f154a1040943adfbb6ca5fe714
+OK   poussé, sample-app-rpm:closure : sha256:2643134b8052315c8941f2bae51856b3f103826d8c547286c8f6786348f21f32
+OK   tags changés, hors les deux neufs ; neufs : 0 2
+OK   liste revue inchangée : f09d666e844b98f67255668ed1eb971d9bcd7038c56c8209969589b679e0608c  -
+## pousser, fin 2026-12-25T21:05:29Z : 8 contrôles, 0 écart(s)
+
+######## Alertes avant l'essai
+2026-12-25T21:05:45Z
+firing EvenementsMuets depuis 2026-12-25T21:00:37Z alerte=muette,job=alloy,severite=critique,source=evenements-k8s
+firing ScanEnRetard depuis 2026-12-25T21:00:37Z alerte=scan,depot=builds/scan/sample-app-deb,severite=avertissement
+firing ScanEnRetard depuis 2026-12-25T21:00:37Z alerte=scan,depot=builds/scan/sample-app,severite=avertissement
+
+######## Essai
+## essai, début 2026-12-25T21:13:06Z, e1ffd29c
+accord du propriétaire : « 1 (Signer et jouer) »
+OK   runs rendus, épinglés : 8b2361a06034da623380c256bc95f09980b682a54ead70cb34e7466fc051b546
+OK   OpenBao, Chains, TSA, runs en cours : descellé 1/1 1/1 aucun
+OK   deb : bundle, dépôt d'essai vide, run absent : sha256:8b9e25ea24c20c126f30eefee7b7a7f0387b69f154a1040943adfbb6ca5fe714 0 0
+OK   rpm : bundle, dépôt d'essai vide, run absent : sha256:2643134b8052315c8941f2bae51856b3f103826d8c547286c8f6786348f21f32 0 0
+== closure-publie-deb, créé à 2026-12-25T21:13:09Z, sc-build 6367 Mio libres
+     fini à 2026-12-25T21:25:15Z
+OK   closure-publie-deb, run : Succeeded=True,TrustedResourcesVerified=True
+OK   closure-publie-deb, tâches : construire:Succeeded=True,TrustedResourcesVerified=True preparer:Succeeded=True,TrustedResourcesVerified=True publier:Succeeded=True,TrustedResourcesVerified=True
+OK   closure-publie-deb, résultats : IMAGE_DIGEST=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 IMAGE_URL=sc-stockage.poc.test:5000/builds/essai-closure-deb
+OK   closure-publie-deb, construction sous Kata : kata
+OK   closure-publie-deb : .sig, .att, enveloppes, horodatages neufs : 1 1 2 2
+OK   closure-publie-deb : énoncés, clé de Chains : conforme
+== closure-publie-rpm, créé à 2026-12-25T21:26:16Z, sc-build 6185 Mio libres
+     fini à 2026-12-25T21:29:18Z
+OK   closure-publie-rpm, run : Succeeded=True,TrustedResourcesVerified=True
+OK   closure-publie-rpm, tâches : construire:Succeeded=True,TrustedResourcesVerified=True preparer:Succeeded=True,TrustedResourcesVerified=True publier:Succeeded=True,TrustedResourcesVerified=True
+OK   closure-publie-rpm, résultats : IMAGE_DIGEST=sha256:07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119 IMAGE_URL=sc-stockage.poc.test:5000/builds/essai-closure-rpm
+OK   closure-publie-rpm, construction sous Kata : kata
+OK   closure-publie-rpm : .sig, .att, enveloppes, horodatages neufs : 1 1 2 2
+OK   closure-publie-rpm : énoncés, clé de Chains : conforme
+OK   deb en service, enveloppes : 8
+OK   rpm en service, enveloppes : 2
+OK   liste revue inchangée : f09d666e844b98f67255668ed1eb971d9bcd7038c56c8209969589b679e0608c  -
+OK   déclencheurs inchangés : oui
+## essai, fin 2026-12-25T21:30:18Z : 20 contrôles, 0 écart(s)
+
+######## Porte
+## porte, début 2026-12-25T21:30:22Z, e1ffd29c
+OK   ec, empreinte du verrou : 895c6f7e63cfefe6257a2e54c052c3d90803e8127adf5a7eb13f245262859abf
+OK   bibliothèque conforma/policy, arbre : 0fd26021bb08582553f392565ca0faf316c51229
+OK   porte en service = branche principale, policy.yaml : oui
+OK   porte en service = branche principale, porte.rego : oui
+OK   porte en service = branche principale, taches.yml : oui
+OK   clé publique de Chains lue : oui
+OK   références ajoutées dans la liste corrigée : 2
+OK   ec validate image, builds/sample-app-deb, liste service : aucun refus
+OK   ec validate image, builds/sample-app-deb, liste corrigee : aucun refus
+     succès 35, avertissements trusted_task.tagged
+OK   ec validate image, builds/sample-app-rpm, liste service : aucun refus
+OK   ec validate image, builds/sample-app-rpm, liste corrigee : aucun refus
+     succès 35, avertissements trusted_task.tagged
+OK   ec validate image, builds/essai-closure-deb, liste service : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS)
+OK   ec validate image, builds/essai-closure-deb, liste corrigee : aucun refus
+     succès 35, avertissements trusted_task.tagged
+OK   ec validate image, builds/essai-closure-rpm, liste service : aucun refus
+OK   ec validate image, builds/essai-closure-rpm, liste corrigee : aucun refus
+     succès 35, avertissements trusted_task.tagged
+## porte, fin 2026-12-25T21:30:35Z : 15 contrôles, 0 écart(s)
+
+######## Loki
+## loki, début 2026-12-25T21:30:35Z, e1ffd29c
+OK   témoin : fermeture publiée le 25/12 à 12:54Z : 1
+OK   réserve CC-4 : manifestes écrits le 25/12, 19:49Z à 20:01Z : aucun
+OK   manifestes sous /v2/tekton/ depuis l'essai : poc-ecriture=2
+       2026-12-25T21:05:27.272471297Z poc-ecriture /v2/tekton/pipelines/sample-app-deb/manifests/closure 201
+       2026-12-25T21:05:29.665702771Z poc-ecriture /v2/tekton/pipelines/sample-app-rpm/manifests/closure 201
+OK   manifestes sous /v2/builds/essai-closure-deb/ depuis l'essai : poc-build=3 poc-images=1
+       2026-12-25T21:25:10.515303431Z poc-images /v2/builds/essai-closure-deb/manifests/sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 201
+       2026-12-25T21:25:15.987804539Z poc-build /v2/builds/essai-closure-deb/manifests/sha256-17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6.att 201
+       2026-12-25T21:25:19.043250287Z poc-build /v2/builds/essai-closure-deb/manifests/sha256-17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6.sig 201
+       2026-12-25T21:25:22.751181774Z poc-build /v2/builds/essai-closure-deb/manifests/sha256-17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6.att 201
+OK   manifestes sous /v2/builds/essai-closure-rpm/ depuis l'essai : poc-build=3 poc-images=1
+       2026-12-25T21:29:15.630983215Z poc-images /v2/builds/essai-closure-rpm/manifests/sha256:07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119 201
+       2026-12-25T21:29:19.426009662Z poc-build /v2/builds/essai-closure-rpm/manifests/sha256-07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119.att 201
+       2026-12-25T21:29:22.400353231Z poc-build /v2/builds/essai-closure-rpm/manifests/sha256-07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119.sig 201
+       2026-12-25T21:29:25.639000567Z poc-build /v2/builds/essai-closure-rpm/manifests/sha256-07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119.att 201
+OK   manifestes sous /v2/builds/sample-app depuis l'essai : aucun
+OK   manifestes sous /v2/horodatage/bundles/ depuis l'essai : poc-horodatage=4
+       2026-12-25T21:26:09.893316133Z poc-horodatage /v2/horodatage/bundles/manifests/17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6-b7fcb65ea656d642 201
+       2026-12-25T21:26:13.231130692Z poc-horodatage /v2/horodatage/bundles/manifests/17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6-d5a8efc22133129d 201
+       2026-12-25T21:30:09.400109346Z poc-horodatage /v2/horodatage/bundles/manifests/07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119-e0ce5816cb98363e 201
+       2026-12-25T21:30:12.731562502Z poc-horodatage /v2/horodatage/bundles/manifests/07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119-c2f52641a0a16214 201
+## loki, fin 2026-12-25T21:30:35Z : 7 contrôles, 0 écart(s)
+
+######## État final
+2026-12-25T21:30:46Z
+firing EvenementsMuets depuis 2026-12-25T21:00:37Z alerte=muette,job=alloy,severite=critique,source=evenements-k8s
+firing ScanEnRetard depuis 2026-12-25T21:00:37Z alerte=scan,depot=builds/scan/sample-app-deb,severite=avertissement
+firing ScanEnRetard depuis 2026-12-25T21:00:37Z alerte=scan,depot=builds/scan/sample-app,severite=avertissement
+sc-build : 5740 Mio libres
+runs en cours : 0 ; sans signature : 0
+laissés dans builds : PipelineRun/closure-publie-deb PipelineRun/closure-publie-rpm TaskRun/closure-publie-deb-construire TaskRun/closure-publie-deb-preparer TaskRun/closure-publie-deb-publier TaskRun/closure-publie-rpm-construire TaskRun/closure-publie-rpm-preparer TaskRun/closure-publie-rpm-publier Pod/closure-publie-deb-construire-pod Pod/closure-publie-deb-preparer-pod Pod/closure-publie-deb-publier-pod Pod/closure-publie-rpm-construire-pod Pod/closure-publie-rpm-preparer-pod Pod/closure-publie-rpm-publier-pod PersistentVolumeClaim/pvc-1bb934a96b PersistentVolumeClaim/pvc-f4120a62e8
+deb, tâches :
+  closure-publie-deb-construire 2026-12-25T21:13:34Z 2026-12-25T21:25:01Z
+  closure-publie-deb-preparer 2026-12-25T21:13:10Z 2026-12-25T21:13:33Z
+  closure-publie-deb-publier 2026-12-25T21:25:02Z 2026-12-25T21:25:12Z
+  closure-publie-rpm-construire 2026-12-25T21:26:34Z 2026-12-25T21:29:09Z
+  closure-publie-rpm-preparer 2026-12-25T21:26:17Z 2026-12-25T21:26:34Z
+  closure-publie-rpm-publier 2026-12-25T21:29:09Z 2026-12-25T21:29:16Z
+FIN|27 image(s), 100 enveloppe(s) : 2 horodatée(s), 96 déjà, 2 refusée(s), 1 anomalie(s)|sc-stockage.poc.test:5000 (builds) → sc-stockage.poc.test:5000/horodatage/bundles
+
+######## Extinction
+extinction demandée à 2026-12-25T21:30:49Z
+Le domaine 'sc-build' est en cours de fermeture
+
+Le domaine 'sc-confiance' est en cours de fermeture
+
+Le domaine 'sc-stockage' est en cours de fermeture
+
+à 2026-12-25T21:32:24Z
+ ID   Nom            État
+----------------------------
+ -    macOS-Sonoma   fermé
+ -    sc-build       fermé
+ -    sc-confiance   fermé
+ -    sc-replay      fermé
+ -    sc-stockage    fermé
+
