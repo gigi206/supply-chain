@@ -4,14 +4,15 @@
 #   hote       hôte seul : runs rendus et jugés par les règles Kyverno du dépôt ; liste corrigée ; porte pointée sur un Zot absent (doit échouer, pas admettre)
 #   --- CLUSTER ALLUMÉ ---
 #   releve     lecture seule   admission  kubectl create --dry-run=server : rien n'est créé
-#   temoins    lecture seule : ec validate image du deb et du rpm EN SERVICE, avec les deux listes
+#   temoins    lecture seule, À JOUER AVANT reprise : ec validate image du deb et du rpm EN SERVICE, avec les deux listes ; en cas d'écart, rien n'est encore écrit
 #   reprise    ACCORD : OpenBao descellé, pods de la TSA et de Chains recréés, jeton témoin
 #   pousser    ACCORD, ÉCRIT DANS ZOT DÉFINITIVEMENT : deux bundles au tag neuf « closure »
-#   essai      ACCORD, ÉCRIT DANS ZOT DÉFINITIVEMENT : un run deb puis un run rpm ; signatures, énoncés, horodatages ; journaux gardés sur l'hôte
+#   essai      ACCORD, ÉCRIT DANS ZOT DÉFINITIVEMENT : un run deb puis un run rpm (GENRES pour n'en jouer qu'un), arrêt après un écart ; signatures, énoncés, horodatages ;
+#              journaux gardés sur l'hôte. Les runs et leurs volumes restent dans builds, comme closure-prefetch-1
 #   porte      lecture seule : ec validate image des quatre artefacts, avec les deux listes
 #   loki       lecture seule : manifestes écrits dans Zot depuis DEPUIS (epoch), par compte ; fenêtre du 25/12, 19:49Z à 20:00Z (réserve CC-4)
-#   retirer    ACCORD : les deux runs et leurs volumes, une fois archivés et signés
 # Usage (racine du worktree) : [ACCORD='…'] mise exec -- bash publication_cluster.sh <étape>…   Arrêt à la première étape en écart.
+# BANC=<fichier> : lu avant les étapes, remplace cluster et Zot par des objets jetables (publication_epreuve.sh).
 set -uo pipefail
 export LC_ALL=C TZ=Europe/Paris; unset SOURCE_DATE_EPOCH
 ici=$(cd "$(dirname "$0")/.." && pwd); B=$ici/../../bricks; cd "$ici/../../.." || exit 1; S=$ici/suite; PRINCIPALE=claude/focused-fermi-ul5y20
@@ -157,12 +158,12 @@ print(" ; ".join(ko) or "conforme")
 P
 }
 etape_essai() {
-  local g n st x h d0 h0 e0; declare -A e0; accord; [ -n "$RENDU" ] || arret "runs non épinglés"; rendre; [ ! -e "$SORTIE" ] || arret "$SORTIE existe : journaux d'un essai précédent"
+  local g n st x h d0 h0 e0; declare -A e0; accord; [ -n "$RENDU" ] || arret "runs non épinglés"; rendre; GENRES=${GENRES:-deb rpm}
   [ $(($(date +%s) - $(date -d "${CILIUM_PRET:?heure UTC de « Cilium prêt »}" +%s))) -ge 600 ] || arret "moins de dix minutes depuis « Cilium prêt »"
   attendu "OpenBao, Chains, TSA, runs en cours" "$(confiance) $(pretes tekton-chains tekton-chains-controller) $(pretes tsa timestamp-authority) $(en_cours)" "descellé 1/1 1/1 aucun"
-  for g in deb rpm; do attendu "$g : bundle, dépôt d'essai vide, run absent" "$(digest "tekton/pipelines/sample-app-$g:$TAG") $(anonyme crane ls "$ZOT/builds/essai-closure-$g" 2> /dev/null | wc -l) $(k get pipelinerun -n builds "closure-publie-$g" -o name 2> /dev/null | wc -l)" "${BUNDLE[$g]} 0 0"; e0[$g]=$(enveloppes "builds/sample-app-$g" "${ART[$g]}"); done
+  for g in $GENRES; do [ ! -e "$SORTIE/closure-publie-$g.json" ] || arret "$g : journaux d'un essai précédent"; attendu "$g : bundle, dépôt d'essai vide, run absent" "$(digest "tekton/pipelines/sample-app-$g:$TAG") $(anonyme crane ls "$ZOT/builds/essai-closure-$g" 2> /dev/null | wc -l) $(k get pipelinerun -n builds "closure-publie-$g" -o name 2> /dev/null | wc -l)" "${BUNDLE[$g]} 0 0"; e0[$g]=$(enveloppes "builds/sample-app-$g" "${ART[$g]}"); done
   [ "$KO" = 0 ] || arret "écart avant la création : rien n'est créé"; h=$(cm taches.yml | sha256sum); d0=$(declencheurs); cm chains.pub > "$W/chains.pub"; mkdir -p "$SORTIE"
-  for g in deb rpm; do n=closure-publie-$g; x=$(place 192.168.161.12); [ "$(free -m | awk 'NR == 2 {print $7}')" -ge 4000 ] && [ "$x" -ge 3072 ] || arret "$g : place $x Mio sur sc-build ou mémoire de l'hôte insuffisante"; h0=$(horodatages "${ART[$g]}")
+  for g in $GENRES; do [ "$KO" = 0 ] || arret "écart : $g n'est pas lancé"; n=closure-publie-$g; x=$(place 192.168.161.12); [ "$(free -m | awk 'NR == 2 {print $7}')" -ge 4000 ] && [ "$x" -ge 3072 ] || arret "$g : place $x Mio sur sc-build ou mémoire de l'hôte insuffisante"; h0=$(horodatages "${ART[$g]}")
     k create -f "$W/pr-$g.json" > /dev/null || arret "création de $n refusée"; echo "== $n, créé à $(date -u +%FT%TZ), sc-build $x Mio libres"
     for _ in $(seq 800); do st=$(k get pipelinerun -n builds "$n" -o jsonpath='{.status.conditions[?(@.type=="Succeeded")].status}'); case $st in True|False) break ;; esac; sleep 3; done; echo "     fini à $(date -u +%FT%TZ)"
     k get pipelinerun -n builds "$n" -o json > "$SORTIE/$n.json"; k get taskrun -n builds -l "tekton.dev/pipelineRun=$n" -o json > "$SORTIE/$n-taches.json"
@@ -177,7 +178,7 @@ etape_essai() {
     attendu "$n : .sig, .att, enveloppes, horodatages neufs" "$(tags_de "builds/essai-closure-$g" "${ART[$g]}" sig) $(tags_de "builds/essai-closure-$g" "${ART[$g]}" att) $(enveloppes "builds/essai-closure-$g" "${ART[$g]}") $(($(horodatages "${ART[$g]}") - h0))" "1 1 2 2"
     attendu "$n : énoncés, clé de Chains" "$(enonces "$g" "$(jq -r .metadata.uid "$SORTIE/$n.json")" "$(jq -r '.items[] | select(.metadata.labels["tekton.dev/pipelineTask"] == "publier") | .metadata.uid' "$SORTIE/$n-taches.json")")" conforme
   done
-  for g in deb rpm; do attendu "$g en service, enveloppes" "$(enveloppes "builds/sample-app-$g" "${ART[$g]}")" "${e0[$g]}"; done; attendu "liste revue inchangée" "$(cm taches.yml | sha256sum)" "$h"; attendu "déclencheurs inchangés" "$([ "$(declencheurs)" = "$d0" ] && echo oui || echo non)" oui
+  for g in $GENRES; do attendu "$g en service, enveloppes" "$(enveloppes "builds/sample-app-$g" "${ART[$g]}")" "${e0[$g]}"; done; attendu "liste revue inchangée" "$(cm taches.yml | sha256sum)" "$h"; attendu "déclencheurs inchangés" "$([ "$(declencheurs)" = "$d0" ] && echo oui || echo non)" oui
 }
 etape_porte() { politique cluster; local f="porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS)"
   porte deb builds/sample-app-deb "aucun refus" "aucun refus"; porte rpm builds/sample-app-rpm "aucun refus" "aucun refus"; porte deb builds/essai-closure-deb "$f" "aucun refus"; porte rpm builds/essai-closure-rpm "aucun refus" "aucun refus"; }
@@ -190,15 +191,10 @@ etape_loki() { local c m x n; x=$(audit /manifests/ "$(date -d 2026-12-25T12:54:
   for c in "/v2/tekton/|poc-ecriture=2" "/v2/builds/essai-closure-deb/|poc-build=3 poc-images=1" "/v2/builds/essai-closure-rpm/|poc-build=3 poc-images=1" "/v2/builds/sample-app|aucun" "/v2/horodatage/bundles/|poc-horodatage=4"; do m=${c%%|*}
     for _ in $(seq 24); do x=$(audit "$m" "${DEPUIS:?epoch}" "$(date +%s)"); n=$(compte <<< "$x"); [ "$n" = "${c#*|}" ] && break; [ "${c#*|}" = aucun ] && break; sleep 5; done; attendu "manifestes sous $m depuis l'essai" "$n" "${c#*|}"; sed '/^$/d; s/^/       /' <<< "$x" | cut -c1-200; done; }
 
-etape_retirer() { accord; local g n
-  for g in deb rpm; do n=closure-publie-$g; [ -s "$SORTIE/$n.json" ] && [ -s "$SORTIE/$n-taches.json" ] || arret "$n sans archive"; k get pipelinerun -n builds "$n" -o json > "$SORTIE/$n-final.json"
-    attendu "$n, même objet que l'archive, signé" "$(jq -r '"\(.metadata.uid) \(.metadata.annotations["chains.tekton.dev/signed"] // "-")"' "$SORTIE/$n-final.json")" "$(jq -r .metadata.uid "$SORTIE/$n.json") true"; done; [ "$KO" = 0 ] || arret "rien n'est retiré"
-  for g in deb rpm; do kubectl delete pipelinerun -n builds "closure-publie-$g" --wait=true --timeout=110s < /dev/null; done; for _ in {1..30}; do n=$(restes); [ -z "$n" ] && break; sleep 3; done; attendu "objets restants" "${n:-aucun}" aucun; }
-restes() { k get pipelinerun,taskrun,pod,pvc -n builds -o json | jq -r '[.items[] | select((.metadata.name | startswith("closure-publie-")) or ((.metadata.labels["tekton.dev/pipelineRun"] // "") | startswith("closure-publie-")) or any(.metadata.ownerReferences[]?; .name | startswith("closure-publie-"))) | "\(.kind)/\(.metadata.name)"] | join(" ")'; }
-
 [ $# -gt 0 ] || { sed -n 2,16p "$0"; exit 64; }
 [ $# = 1 ] || [[ " $* " != *" hote "* ]] || { echo "hote se joue seul"; exit 64; }
 for e in "$@"; do declare -F "etape_$e" > /dev/null || { echo "étape inconnue : $e"; exit 64; }; done
 umask 077; W=$(mktemp -d "$HOME/.cache/supply-chain-argo-l3/remplacant-go/publication.XXXXXX"); mkdir "$W/anonyme" "$W/home"; echo '{}' > "$W/anonyme/config.json"
 trap 'chmod -R u+w -- "$W" 2> /dev/null; rm -r -f --one-file-system -- "${W:?}"' EXIT
+[ -z "${BANC:-}" ] || { . "$BANC"; echo "ÉPREUVE : cluster et Zot jetables ($BANC)"; }
 for e in "$@"; do echo "## $e, début $(date -u +%FT%TZ), $(git rev-parse --short=8 HEAD)"; "etape_$e"; echo "## $e, fin $(date -u +%FT%TZ) : $N contrôles, $KO écart(s)"; [ "$KO" = 0 ] || exit 1; done

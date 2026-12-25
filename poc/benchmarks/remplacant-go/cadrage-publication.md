@@ -26,3 +26,13 @@ Ouvert le 2026-12-25T20:46:20Z, VM éteintes. Suite de [cadrage-suite.md](cadrag
 | **PB-6** | La liste revue en service et les déclencheurs sont inchangés à la fin | un écart |
 
 **Limites connues d'avance** : ce n'est que le contrôle `ec` de la porte. Les contrôles d'horodatage, de VSA et de scan ne sont pas joués, et une VSA n'existerait pas pour ces dépôts. Un passage par format, un seul projet. Un verdict « aucun refus » sur le rpm ne dit rien de sa fermeture.
+
+## Signature et changements avant l'allumage (écrits le 2026-12-25T20:53:36Z)
+
+- **Signées** le 25/12 de 20:46:49Z à 20:46:50Z, 16 contrôles, 0 écart ([signature-suite.txt](resultats/signature-suite.txt)). Bundles prévus : deb `8b9e25ea…`, rpm `2643134b…`.
+- **Ordre changé** : `temoins` se joue avant `reprise`. Si le deb ou le rpm en service n'obtient pas « aucun refus » avec ce banc, rien n'est encore écrit, et PB-4 se lira par rapport à ce témoin.
+- **Rien n'est retiré** : l'étape `retirer` est supprimée. La question posée au propriétaire ne l'annonçait pas. Les deux runs et leurs volumes restent dans `builds`, comme `closure-prefetch-1`.
+- **Arrêt après un écart en deb** : le run rpm n'est alors pas lancé.
+- **Digests partagés avec le service** : `horodatage/bundles` recevra deux bundles de plus par digest. Lu dans `porte/horodatage.sh` : la porte apparie chaque horodatage à sa signature ; celui d'une autre enveloppe de même digest « ne compte pas ». Les artefacts en service ne sont donc pas touchés.
+- **Horodatage de midi** : 2 enveloppes refusées et 1 anomalie, les mêmes nombres que le 27/11, donc antérieures à closure. Cause toujours inconnue. La ligne `FIN` est relue après la reprise.
+- **Épreuve à blanc** de `pousser` et `essai` ([publication_epreuve.sh](banc/publication_epreuve.sh)) : faux cluster, Zot jetable. Cinq cas (conforme, autre digest, run en échec, Chains muette, fermeture de Hermeto citée), 10 contrôles, 0 écart. `releve`, `admission`, `temoins`, `reprise`, `porte` et `loki` n'ont pas été éprouvées ainsi.
