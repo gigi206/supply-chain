@@ -747,3 +747,4 @@ sur l'hôte. Ni publiée, ni signée, ni essayée dans un pod. L'essai « à ref
 - **Additif du 2026-12-25T11:10:13Z : passage par Tekton préparé à sec.** Pipeline `prefetch-sources-sample-app` de closure (gabarit de la brique 06, trois valeurs changées) et trois bundles, répétés avec des clés jetables et un Zot jetable, 0 écart. La vraie signature de la pipeline attend un accord ;
   rien dans le vrai Zot ni dans le cluster. Détail : [cadrage-tekton.md](cadrage-tekton.md).
 - **Additif du 2026-12-25T12:19:08Z : pipeline d'essai signée** par la clé des tâches (« 1 »), 53 contrôles, 0 écart ; bundle prévu `b55e2cca…`, ni publié ni en service.
+- **Additif du 2026-12-25T12:25:22Z : essai dans le cluster préparé sur l'hôte** (`tekton_cluster.sh hote`, 30 contrôles, 0 écart). Restent à l'accord l'allumage, le descellement d'OpenBao (sans lui, ni signature de Chains ni horodatage), la poussée des trois bundles et le PipelineRun.

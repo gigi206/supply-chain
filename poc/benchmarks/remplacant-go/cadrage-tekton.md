@@ -84,3 +84,17 @@ Le propriétaire choisit donc entre deux formes de l'essai :
 
 **Nom du run** : `closure-prefetch-1`, hors de `s4b-*` (que `s4b.sh` purge) et hors du motif des lanceurs. La pipeline porte le nom de celle du service ; seul `s4b.sh` lit ce nom dans le code de la branche principale (lu, `git grep`).
 **Réserve DNS du 23/12** : le délai entre « Cilium prêt » et la création du run est journalisé, dix minutes au moins comme le 25/12.
+
+### Partie jouée sur l'hôte (2026-12-25T12:25:22Z)
+
+[tekton_cluster.sh](banc/tekton_cluster.sh) `hote` : **TC-1 à TC-3 tenues**, 30 contrôles, 0 écart au troisième passage. Journal : [tekton-cluster-hote.txt](resultats/tekton-cluster-hote.txt).
+- **Deux passages en écart avant, tous deux sur TC-3 et dans le banc** : le certificat jetable n'avait ni identifiant d'autorité ni usage de clé, et Python le refusait. Le certificat a été corrigé, pas la vérification.
+- **Run rendu, objet de l'accord** : `df475a06838ac1cde4a168b3d764befa2ba1c7a679084303df8ebe8f3935d03c`. Face au dernier run du service, seuls changent le nom et le digest de la pipeline.
+- **Étapes qui écrivent** (`reprise`, `pousser`, `essai`) : arrêt sans `ACCORD`. TC-4 à TC-11 ne sont pas jouées ; les lectures du cluster n'ont tourné sur aucun objet réel.
+
+**Objet de l'accord d'allumage**
+- Allumer les trois VM, lire l'état, puis selon l'option : desceller OpenBao et recréer les pods de la TSA et de Chains (A), ou non (B).
+- Lire le mot de passe `poc-ecriture` et pousser trois bundles au tag `closure` : écriture définitive dans Zot.
+- Créer le run `closure-prefetch-1`. Il réécrit la fermeture `7959d4bb…` ; en A s'ajoutent une signature, deux attestations et deux horodatages, définitifs aussi. Restent dans `builds` le run, 2 TaskRuns, 2 pods et un volume de 1 Gio.
+- Éteindre sans forcer, après lecture de Loki et si la session de la brique 16 n'utilise pas les VM.
+- **Arrêt et question** si le relevé trouve des runs finis sans signature : Chains les signerait à son retour.
