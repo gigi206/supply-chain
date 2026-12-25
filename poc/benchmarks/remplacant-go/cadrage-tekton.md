@@ -85,11 +85,12 @@ Le propriétaire choisit donc entre deux formes de l'essai :
 **Nom du run** : `closure-prefetch-1`, hors de `s4b-*` (que `s4b.sh` purge) et hors du motif des lanceurs. La pipeline porte le nom de celle du service ; seul `s4b.sh` lit ce nom dans le code de la branche principale (lu, `git grep`).
 **Réserve DNS du 23/12** : le délai entre « Cilium prêt » et la création du run est journalisé, dix minutes au moins comme le 25/12.
 
-### Partie jouée sur l'hôte (2026-12-25T12:25:22Z)
+### Partie jouée sur l'hôte (2026-12-25T12:29:58Z)
 
-[tekton_cluster.sh](banc/tekton_cluster.sh) `hote` : **TC-1 à TC-3 tenues**, 30 contrôles, 0 écart au troisième passage. Journal : [tekton-cluster-hote.txt](resultats/tekton-cluster-hote.txt).
+[tekton_cluster.sh](banc/tekton_cluster.sh) `hote` : **TC-1 à TC-3 tenues**, 0 écart au troisième passage (30 contrôles), puis au quatrième (31), après relecture. Journal : [tekton-cluster-hote.txt](resultats/tekton-cluster-hote.txt).
 - **Deux passages en écart avant, tous deux sur TC-3 et dans le banc** : le certificat jetable n'avait ni identifiant d'autorité ni usage de clé, et Python le refusait. Le certificat a été corrigé, pas la vérification.
 - **Run rendu, objet de l'accord** : `df475a06838ac1cde4a168b3d764befa2ba1c7a679084303df8ebe8f3935d03c`. Face au dernier run du service, seuls changent le nom et le digest de la pipeline.
+- **Ajouts après relecture** : `hote` se joue seul ; `reprise` s'arrête si OpenBao est déjà descellé ; l'essai exige l'état de confiance de son option ; en A, un passage réussi d'`horodatage` est attendu avant l'essai ; Loki est compté compte par compte.
 - **Étapes qui écrivent** (`reprise`, `pousser`, `essai`) : arrêt sans `ACCORD`. TC-4 à TC-11 ne sont pas jouées ; les lectures du cluster n'ont tourné sur aucun objet réel.
 
 **Objet de l'accord d'allumage**
@@ -97,4 +98,10 @@ Le propriétaire choisit donc entre deux formes de l'essai :
 - Lire le mot de passe `poc-ecriture` et pousser trois bundles au tag `closure` : écriture définitive dans Zot.
 - Créer le run `closure-prefetch-1`. Il réécrit la fermeture `7959d4bb…` ; en A s'ajoutent une signature, deux attestations et deux horodatages, définitifs aussi. Restent dans `builds` le run, 2 TaskRuns, 2 pods et un volume de 1 Gio.
 - Éteindre sans forcer, après lecture de Loki et si la session de la brique 16 n'utilise pas les VM.
-- **Arrêt et question** si le relevé trouve des runs finis sans signature : Chains les signerait à son retour.
+- **Repli décidé d'avance** : si le relevé trouve des runs finis sans signature, Chains les signerait à son retour. Rien n'est descellé ni poussé, les VM sont éteintes proprement et la question revient au propriétaire. Pas d'attente VM allumées.
+- **Premier passage** : `releve admission` seuls. Le contrôle de provenance n'a jugé que des attestations fabriquées par le banc ; `s4b-sources-1` sera sa première donnée réelle.
+
+**Autres écrivains pendant l'allumage** (lus dans le code de la branche principale)
+- `rattrapage`, chaque minute, avec ou sans OpenBao : crée le run du commit de tête s'il manque. Le relevé vérifie que ces runs existent.
+- `horodatage`, chaque minute, réussit seulement si OpenBao est descellé : en A, il horodate aussi toute enveloppe en retard d'autres objets. Son premier bilan est journalisé.
+- Scans planifiés : planning et dernier lancement affichés par le relevé.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # closure dans Tekton, passage dans le cluster (cadrage-tekton.md, TC-1 à TC-11). Méthode de benchmarks/fermetures/{bundles,
 # pipelinerun-essai}.sh (27/11/2026, non touchés). Rien n'est signé ici ; la clé des tâches n'est jamais lue.
-#   hote       HÔTE SEUL : run rendu et jugé par les règles Kyverno du dépôt ; poussée et contrôle de provenance joués sur un Zot
+#   hote       HÔTE SEUL, jamais avec une autre étape : run rendu et jugé par les règles Kyverno du dépôt ; poussée et contrôle de provenance joués sur un Zot
 #              jetable en TLS, avec les droits de stockage/zot.json et un mot de passe jetable
 #   --- CLUSTER ALLUMÉ ---
 #   releve     lecture seule : cluster, OpenBao, Chains, TSA, arriéré de signature, Zot, règles, témoins s4b-sources-1 et -2
@@ -9,7 +9,7 @@
 #   reprise    ACCORD (option A) : OpenBao descellé et contrôlé, pods de la TSA et de Chains recréés, jeton témoin
 #   pousser    ACCORD, ÉCRIT DANS ZOT DÉFINITIVEMENT : trois bundles au tag neuf « closure » (compte poc-ecriture)
 #   essai      ACCORD, ÉCRIT DANS LE CLUSTER ET DANS ZOT : le PipelineRun ; OPTION=A (Chains et horodatage exigés) ou B (non couverts)
-#   loki       lecture seule, avant l'extinction : écritures dans Zot depuis DEPUIS (epoch)
+#   loki       lecture seule, avant l'extinction : manifestes écrits dans Zot depuis DEPUIS (epoch), par compte ; OPTION
 # Usage (racine du worktree) : [ACCORD='…'] [OPTION=A|B] mise exec -- bash tekton_cluster.sh <étape>…   Arrêt à la première étape en écart.
 set -uo pipefail
 export LC_ALL=C TZ=Europe/Paris; unset SOURCE_DATE_EPOCH   # le digest d'un bundle dépend du fuseau (tkn)
@@ -114,6 +114,8 @@ etape_hote() {
     attendu "règles Kyverno du dépôt, $n" "$([ "$c" = 0 ] && echo admis || echo refusé)" "$([ "$n" = pr ] && echo admis || echo refusé)"; echo "     $(grep -E '^pass:' "$W/$n.txt" || tail -1 "$W/$n.txt")"; done
   attendu "témoin par tag : règle qui refuse" "$(grep -c 'tekton-references' "$W/temoin.txt" | sed 's/^[1-9][0-9]*$/citée/')" citée
 
+  attendu "images citées par les deux tâches signées" "$(grep -ohE "$REG/[^ \"]*@sha256:[0-9a-f]{64}" "$ici"/pod/{prefetch-gomod,publier-fermeture}.closure.signee.yaml | sort -u | paste -sd" " -)" "$REG/$I2 $REG/$I1"
+
   echo "== TC-2 poussée sur un Zot jetable"; [ "$(ss -ltn | grep -c ':5079 ')" = 0 ] || arret "port 5079 occupé"
   mkdir "$W/pki" "$W/depot"; ZOT=127.0.0.1:5079
   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -subj "/CN=ac jetable" -addext keyUsage=critical,keyCertSign,cRLSign -keyout "$W/pki/ac.key" -out "$W/pki/ca.crt" 2> /dev/null
@@ -196,7 +198,10 @@ etape_releve() {
   attendu "Cilium prêt" "$(k get ds -n kube-system cilium -o json | jq -r '"\(.status.numberReady)/\(.status.desiredNumberScheduled)"')" 3/3
   echo "     OpenBao $(etat_confiance) ; Chains $(pretes tekton-chains tekton-chains-controller) ; TSA $(pretes tsa timestamp-authority)"
   arriere > "$W/arriere.txt"; attendu "runs finis sans signature de Chains (arriéré)" "$(wc -l < "$W/arriere.txt")" 0; head -20 "$W/arriere.txt" | sed 's/^/     /'
-  echo "     runs en cours : $(en_cours) ; CronJobs : $(k get cronjobs -A -o json | jq -r '[.items[] | "\(.metadata.namespace)/\(.metadata.name)\(if .spec.suspend then " (suspendu)" else "" end)"] | join(", ")')"
+  echo "     runs en cours : $(en_cours) "
+  k get cronjobs -A -o json | jq -r '.items[] | "     CronJob \(.metadata.namespace)/\(.metadata.name) : \(.spec.schedule), suspendu \(.spec.suspend // false), dernier \(.status.lastScheduleTime // "-"), dernier réussi \(.status.lastSuccessfulTime // "-")"'
+  x=$(curl -s --noproxy '*' --cacert "$CA" https://192.168.161.13:3000/api/v1/repos/workspace/sample-app/branches/main | jq -r '.commit.id // "-"')
+  for s in $(k get triggertemplates -n declencheurs -o jsonpath='{.items[*].metadata.name}'); do attendu "run $s-${x:0:12} présent (sinon rattrapage le crée)" "$(k get pipelinerun -n builds "$s-$x" -o name 2> /dev/null | wc -l)" 1; done
   echo "== Zot"; fichiers
   photo | sed 's/^/     /'; while IFS='|' read -r l d; do attendu "tag en service $l" "$(digest "$l")" "$d"; done <<< "$SERVICE"
   while IFS='|' read -r d f s a; do attendu "$d:$TAG et ${a:7:12}" "$(digest "$d:$TAG") $(digest "$d@$a")" "absent absent"; attendu "   ${a:7:12} dans la liste revue" "$(liste | grep -c "${a#sha256:}")" 0; done <<< "$A_POUSSER"
@@ -225,8 +230,8 @@ etape_admission() {
 }
 
 etape_reprise() { # comme u24-reprise-openbao.sh (brique 16, 18/12/2026) ; journaux de la 08 hors du dépôt
-  accord; arriere > "$W/arriere.txt"; [ ! -s "$W/arriere.txt" ] || [ "${ARRIERE:-}" = vu ] || arret "$(wc -l < "$W/arriere.txt") run(s) sans signature : Chains les signerait à son retour ; ARRIERE=vu après accord du propriétaire"
-  attendu "OpenBao avant" "$(etat_confiance)" scellé
+  local t j; accord; arriere > "$W/arriere.txt"; [ ! -s "$W/arriere.txt" ] || [ "${ARRIERE:-}" = vu ] || arret "$(wc -l < "$W/arriere.txt") run(s) sans signature : Chains les signerait à son retour ; ARRIERE=vu après accord du propriétaire"
+  [ "$(etat_confiance)" = scellé ] || arret "OpenBao $(etat_confiance) : déjà repris par quelqu'un, aucun pod n'est supprimé"
   export RESULTATS=$W/reprise DISTRO=rke2; mkdir -p "$RESULTATS"
   mise run confiance:openbao -- deverrouiller controle < /dev/null || arret "descellement ou contrôle"
   k delete pod -n tsa -l app=timestamp-authority --wait=false > /dev/null; kubectl rollout status -n tsa deployment/timestamp-authority --timeout=180s < /dev/null | tail -1
@@ -234,6 +239,9 @@ etape_reprise() { # comme u24-reprise-openbao.sh (brique 16, 18/12/2026) ; journ
   kubectl rollout status -n tekton-chains deployment/tekton-chains-controller --timeout=180s < /dev/null | tail -1
   mise run confiance:tsa -- temoin < /dev/null || arret "jeton témoin de la TSA"
   attendu "OpenBao, Chains, TSA" "$(etat_confiance) $(pretes tekton-chains tekton-chains-controller) $(pretes tsa timestamp-authority)" "descellé 1/1 1/1"
+  t=$(date -u +%FT%TZ); for _ in $(seq 120); do   # premier passage réussi créé après la reprise : ce qu'il rattrape ne vient pas de l'essai
+    j=$(k get jobs -n horodatage -o json | jq -r --arg t "$t" '[.items[] | select(.metadata.creationTimestamp > $t and (.status.succeeded // 0) > 0)] | sort_by(.metadata.creationTimestamp) | .[0].metadata.name // empty'); [ -z "$j" ] || break; sleep 5; done
+  attendu "horodatage, un passage réussi après la reprise" "$([ -n "$j" ] && echo oui || echo non)" oui; [ -z "$j" ] || k logs -n horodatage "job/$j" -c horodater 2>&1 | grep '^FIN' | cut -c1-240 | sed 's/^/     /'
 }
 
 etape_pousser() {
@@ -246,7 +254,7 @@ etape_essai() {
   local h st d x t0 u1 u2; accord; case ${OPTION:-} in A|B) ;; *) arret "OPTION=A ou B requise" ;; esac
   echo "option $OPTION ; Cilium prêt depuis : ${CILIUM_PRET:?heure UTC de « Cilium prêt »} ; mémoire disponible : $(free -m | awk 'NR == 2 {print $7}') Mo"
   [ $(($(date +%s) - $(date -d "$CILIUM_PRET" +%s))) -ge 600 ] || arret "moins de dix minutes depuis « Cilium prêt »"
-  rendu; [ -n "$RENDU" ] || arret "run non épinglé"; [ "$OPTION" = B ] || attendu "OpenBao, Chains, TSA" "$(etat_confiance) $(pretes tekton-chains tekton-chains-controller) $(pretes tsa timestamp-authority)" "descellé 1/1 1/1"
+  rendu; [ -n "$RENDU" ] || arret "run non épinglé"; attendu "OpenBao, Chains, TSA" "$(etat_confiance) $(pretes tekton-chains tekton-chains-controller) $(pretes tsa timestamp-authority)" "$([ "$OPTION" = A ] && echo "descellé 1/1 1/1" || echo "scellé 0/1 0/1")"
   attendu "bundles dans Zot" "$(digest "$P1@$D1") $(digest "$P2@$D2") $(digest "$P3@$D3")" "$D1 $D2 $D3"
   attendu "fermeture prévue, encore sans signature" "$(tags_de "$ESSAI" "$FERMETURE" sig) $(tags_de "$ESSAI" "$FERMETURE" att) $(horodatages "$FERMETURE")" "0 0 0"
   attendu "run $RUN" "$(k get pipelinerun -n builds "$RUN" -o name 2> /dev/null | wc -l)" 0; [ "$KO" = 0 ] || arret "écart avant la création : rien n'est créé"
@@ -265,17 +273,21 @@ etape_essai() {
     attendu "provenance, clé de Chains" "$(provenance "$ESSAI" "$d" "$W/chains.pub" "$u1 $u2" "$D3" "$D1" "$D2" "$I1" "$I2")" conforme
   else echo "     NON COUVERT : signature de Chains, provenance, horodatage (option $OPTION, statut $st)"; fi
   photo > "$W/apres.txt"; attendu "bundles et tags inchangés" "$(cmp -s "$W/avant.txt" "$W/apres.txt" && echo oui || echo non)" oui; attendu "liste revue inchangée" "$(liste | sha256sum)" "$h"
+  x=$(jq -r .metadata.creationTimestamp "$W/run.json"); attendu "runs créés dans le cluster depuis $x" "$(k get pipelinerun -A -o json | jq -r --arg t "$x" '[.items[] | select(.metadata.creationTimestamp >= $t) | .metadata.name] | join(" ")')" "$RUN"
   echo "     restent dans builds : $(k get pipelinerun,taskrun,pod,pvc -n builds -o json | jq -r --arg r "$RUN" '[.items[] | select(.metadata.name == $r or .metadata.labels["tekton.dev/pipelineRun"] == $r or any(.metadata.ownerReferences[]?; .name == $r)) | "\(.kind)/\(.metadata.name)"] | join(", ")')"
 }
 
-etape_loki() { # écritures dans Zot depuis DEPUIS, par compte et par manifeste (source audit-zot, client de contrôle de la 19b)
-  local m x; for m in /v2/tekton/ "/v2/$ESSAI/" "/v2/horodatage/bundles/manifests/${FERMETURE#sha256:}"; do
-    x=$(curl -sS --noproxy '*' --cacert "$CA" --cert "$PKI/controle.crt" --key "$O/secrets/controle.key" -G https://192.168.161.13:3100/loki/api/v1/query_range --data-urlencode "query={source=\"audit-zot\"} |= \"$m\"" \
-      --data-urlencode "start=${DEPUIS:?epoch}" --data-urlencode limit=1000 | jq -r '.data.result[]?.values[]? | .[1] | fromjson? | select(.action != "GET" and .action != "HEAD") | "\(.time) \(.subject) \(.action) \(.object) \(.status)"' | sort)
-    echo "     $m : $(grep -c . <<< "$x") écriture(s)"; grep ' PUT .*/manifests/' <<< "$x" | cut -c1-220 | sed 's/^/       /'; done
+audit() { curl -sS --noproxy '*' --cacert "$CA" --cert "$PKI/controle.crt" --key "$O/secrets/controle.key" -G https://192.168.161.13:3100/loki/api/v1/query_range --data-urlencode "query={source=\"audit-zot\"} |= \"$1\"" \
+  --data-urlencode "start=${DEPUIS:?epoch}" --data-urlencode limit=1000 | jq -r '.data.result[]?.values[]? | .[1] | fromjson? | select(.action == "PUT" and (.object | contains("/manifests/"))) | "\(.time) \(.subject) \(.object) \(.status)"' | sort; }
+etape_loki() { # manifestes écrits dans Zot depuis DEPUIS (avant la poussée), par compte ; à lire avant l'extinction
+  local m x c n; case ${OPTION:-} in A|B) ;; *) arret "OPTION=A ou B requise" ;; esac
+  for c in "/v2/tekton/|poc-ecriture=3" "/v2/$ESSAI/|$([ "$OPTION" = A ] && echo "poc-build=3 ")poc-fermetures=1" "/v2/horodatage/bundles/manifests/${FERMETURE#sha256:}|$([ "$OPTION" = A ] && echo poc-horodatage=2)"; do
+    m=${c%%|*}; for _ in $(seq 24); do x=$(audit "$m"); n=$(awk 'NF {print $2}' <<< "$x" | sort | uniq -c | awk '{print $2 "=" $1}' | paste -sd' ' -); [ "$n" = "${c#*|}" ] && break; sleep 5; done
+    attendu "Loki, manifestes sous $m" "${n:-aucun}" "$([ -n "${c#*|}" ] && echo "${c#*|}" || echo aucun)"; sed '/^$/d; s/^/       /' <<< "$x" | cut -c1-230; done
 }
 
 [ $# -gt 0 ] || { sed -n 2,14p "$0"; exit 64; }
+[ $# = 1 ] || [[ " $* " != *" hote "* ]] || { echo "hote se joue seul : il pointe Zot et kubectl vers des objets jetables"; exit 64; }
 for e in "$@"; do declare -F "etape_$e" > /dev/null || { echo "étape inconnue : $e"; exit 64; }; done
 umask 077; W=$(mktemp -d "$HOME/.cache/supply-chain-argo-l3/remplacant-go/tekton-cluster.XXXXXX"); mkdir "$W/anonyme"; echo '{}' > "$W/anonyme/config.json"
 fin() { [ -z "$pid" ] || { kill "$pid"; wait "$pid"; } 2> /dev/null; rm -r -f --one-file-system -- "${W:?}"; }; trap fin EXIT

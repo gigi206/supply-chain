@@ -83,3 +83,75 @@ OK   septième dépendance : 1
 reprise sans ACCORD : code 2 ; ACCORD absent : cette étape écrit
 pousser sans ACCORD : code 2 ; ACCORD absent : cette étape écrit
 essai sans ACCORD : code 2 ; ACCORD absent : cette étape écrit
+
+######## passage 4, après relecture : hote refusé avec une autre étape, états d'OpenBao exigés, autres écrivains, Loki compté par compte
+## hote, début 2026-12-25T12:29:53Z, 53acaeb7
+== TC-1 run rendu
+OK   run rendu, objet de l'accord : df475a06838ac1cde4a168b3d764befa2ba1c7a679084303df8ebe8f3935d03c
+OK   gabarit rendu aux valeurs du service, face au run du 01/12 : égal
+     <     "name": "s4b-sources-2",
+     >     "name": "closure-prefetch-1",
+     <           "value": "sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sources-sample-app@sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71"
+     >           "value": "sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sources-sample-app@sha256:b55e2ccad50f0af65f5785b0e9f87add3f55043b4388eee83ead79dff0a7e98c"
+OK   lignes changées face au service : 2 2
+OK   règles Kyverno du dépôt, pr : admis
+     pass: 1, fail: 0, warn: 0, error: 0, skip: 0 
+OK   règles Kyverno du dépôt, temoin : refusé
+     pass: 0, fail: 1, warn: 0, error: 0, skip: 0 
+OK   témoin par tag : règle qui refuse : citée
+OK   images citées par les deux tâches signées : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 sc-stockage.poc.test:5000/plateforme/outils-prefetch-closure@sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40
+== TC-2 poussée sur un Zot jetable
+OK   prefetch-gomod.closure.signee.yaml : c49294526e6a086c860320431cdda40a07840481c3e39abbf9b658206760456e acceptée
+OK   publier-fermeture.closure.signee.yaml : 582b4299a321f70a0eadbf1880681302851588c3e4b8ee765601665281b3c1b4 acceptée
+OK   prefetch-sources-sample-app.closure.signee.yaml : fa76a56c2f20e5b379153851d56819d4e4d9a408e07b8292cb4b2be93d4558eb acceptée
+OK   sans mot de passe : échec
+OK      rien n'est écrit : 0
+OK   tags en service refaits aux digests connus : tekton/pipelines/prefetch-sources-sample-app:s4b|sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71
+tekton/tasks/prefetch-gomod:f2|sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+tekton/tasks/prefetch-gomod:s4b|sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+tekton/tasks/publier-fermeture:f2|sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   troisième tag occupé : refus avant la première écriture : refus absent absent sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71
+OK   dépôt de la pipeline vidé (préparation) : absent
+     poussé : tekton/tasks/prefetch-gomod:closure -> sha256:fc02f34e5c76131c124e5a9e9eeca6a3cbe400c4ec4bc26b2ec1a541f874dcd7
+     poussé : tekton/tasks/publier-fermeture:closure -> sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0
+     poussé : tekton/pipelines/prefetch-sources-sample-app:closure -> sha256:b55e2ccad50f0af65f5785b0e9f87add3f55043b4388eee83ead79dff0a7e98c
+OK   trois poussées, code : 0
+OK   tekton/tasks/prefetch-gomod@fc02f34e5c76, objet du bundle : prefetch-gomod
+OK      égal au fichier signé, clé des tâches : égal acceptée
+OK   tekton/tasks/publier-fermeture@0765bf988638, objet du bundle : publier-fermeture
+OK      égal au fichier signé, clé des tâches : égal acceptée
+OK   tekton/pipelines/prefetch-sources-sample-app@b55e2ccad50f, objet du bundle : prefetch-sources-sample-app
+OK      égal au fichier signé, clé des tâches : égal acceptée
+OK   tags changés, hors les trois neufs : 0
+OK   tags neufs : 3
+OK   seconde poussée : refus
+== TC-3 contrôle de provenance, attestations faites ici
+OK   sujet d'essai poussé : sha256:236088a1c3ae2328d3eae7dc0346ba8d56218216065ab1b792bcbd4cace794fc
+OK   attestation conforme : conforme
+OK   autre clé : enveloppes refusées
+OK   tâche changée : 1
+     dépendance en trop ('pipelineTask', 'sc-stockage.poc.test:5000/tekton/tasks/prefetch-gomod', '0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0') ; dépendance absente ('pipelineTask',
+OK   énoncé manquant : 1
+     énoncés ['u1'], attendus ['u1', 'u2']
+OK   septième dépendance : 1
+## hote, fin 2026-12-25T12:29:58Z : 31 contrôles, 0 écart(s)
+
+######## lectures et gardes sur un faux kubectl et un faux curl
+arriéré : PipelineRun builds/vieux x Failed signed=-
+en cours : encours ; OpenBao descellé
+ARRÊT : 1 run(s) sans signature : Chains les signerait à son retour ; ARRIERE=vu après accord du propriétaire
+ARRÊT : OpenBao descellé : déjà repris par quelqu'un, aucun pod n'est supprimé
+## loki, début 2026-12-25T12:30:19Z, 53acaeb7
+OK   Loki, manifestes sous /v2/tekton/ : poc-ecriture=3
+       t poc-ecriture /v2/tekton/x0/manifests/closure 201
+       t poc-ecriture /v2/tekton/x1/manifests/closure 201
+       t poc-ecriture /v2/tekton/x2/manifests/closure 201
+OK   Loki, manifestes sous /v2/builds/fermetures/essai/ : poc-build=3 poc-fermetures=1
+       t poc-build /v2/e/manifests/a 201
+       t poc-build /v2/e/manifests/a 201
+       t poc-build /v2/e/manifests/a 201
+       t poc-fermetures /v2/e/manifests/b 201
+OK   Loki, manifestes sous /v2/horodatage/bundles/manifests/7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 : poc-horodatage=2
+       t poc-horodatage /v2/horodatage/bundles/manifests/7959-0 201
+       t poc-horodatage /v2/horodatage/bundles/manifests/7959-1 201
+## loki, fin 2026-12-25T12:30:19Z : 3 contrôles, 0 écart(s)
