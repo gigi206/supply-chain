@@ -913,7 +913,7 @@ Le script de construction tourne toujours par `exec` sans `-i`. C'est voulu : la
 **Aucune prédiction n'est jugée.** Le [journal](u24-t-banc-passage2.log) est vide : `sed` gardait sa sortie en tampon, perdue avec le processus. Le cache (renommé `banc-passage2`) montre le rendu et l'admission à blanc jusqu'à 09:54:22Z, et aucun relevé du pod de prefetch, qui n'est donc pas allé au bout de sa lecture.
 
 **Ce qui s'est passé** (journal du noyau de l'hôte) :
-- 09:54:20Z : lancement avec **4 206 Mo disponibles**, sans échange. Quatre-vingt-dix secondes plus tôt, 7 385 Mo.
+- 09:54:20Z : lancement avec **4 206 Mo disponibles**, sans échange. À 09:52:59Z, 81 s plus tôt, 7 385 Mo.
 - 09:58:16Z : une garde ajoutée par la session relève 1 929 Mo et demande le retrait du pod de construction, qui n'existait sans doute pas encore. Elle ne pouvait pas rendre de mémoire à l'hôte.
 - 09:58:31Z et 10:01:44Z : le noyau tue l'application Claude, donc le banc, avant son retrait. L'heure exacte de la mort du banc n'est pas relevée.
 - 10:01:49Z : le noyau tue la VM `sc-confiance` (plan de contrôle, etcd), arrêt brutal. `sc-stockage` et `sc-build` s'arrêtent à 10:02:34Z et 10:02:35Z, cause non établie.
@@ -922,11 +922,19 @@ Le script de construction tourne toujours par `exec` sans `-i`. C'est voulu : la
 
 **Erreurs de la session** : lancement sans seuil de mémoire ; garde ajoutée hors de la portée annoncée, non commitée et inefficace ; banc rattaché à l'application, donc tué avec elle.
 
-**À vérifier au prochain allumage** : le PVC `essai-u24-t` et le pod `essai-u24-prefetch` sont sans doute restés dans `builds`. Leur retrait est dans l'accord (« tout est retiré à la fin, même en cas d'échec »). L'état d'etcd et des services de `sc-confiance` est à relire.
+**Relu le 25/12** (10:17:23Z à 10:18:16Z, cluster rallumé par l'autre session ; `kubectl` en lecture, comptes de Loki par Grafana, sans contenu) :
+- Le pod `essai-u24-prefetch` n'existe plus. Dans l'audit, `system:admin` le supprime à 09:58Z et le kubelet achève à 09:59Z : **le retrait du banc avait commencé**, et le script est mort avant le volume.
+- Le pod a été affecté à un nœud. Son état est écrit 4 fois à 09:54Z, puis plus jusqu'à la suppression. Il n'avait donc pas fini en 4 minutes, contre 2 min 15 s au passage 1. Ce comportement est compatible avec un téléchargement ralenti par l'hôte, mais **la cause n'est pas établie** : aucune de ses lignes n'est dans Loki, alors que `sc-build` envoyait 3 669 lignes dans la même fenêtre.
+- Le PVC `essai-u24-t`, seul objet resté, est retiré à 10:18:16Z.
+- Après l'arrêt brutal de `sc-confiance` : trois nœuds `Ready`, `etcd` et `readyz` conformes. OpenBao n'est pas descellé ; Chains et la TSA sont arrêtés, comme avant le banc. L'intégrité de Zot n'est pas relue.
+- `sc-stockage` et `sc-build` ont été éteintes par le propriétaire, selon l'autre session.
+
+**Lecture pour le passage 3** : si le prefetch dépasse de nouveau 4 minutes avec une mémoire suffisante, la cause est dans le cluster ou chez le service distant.
 
 ### Passage 3 : retouches (à sec, avant la question)
 
-- **Mémoire** : rien n'est créé sous 12 000 Mo disponibles. `sc-build` a 10 Go alloués et 3,3 Go au plus mesurés : elle peut encore grossir d'environ 7 Go. Pendant le banc, une garde retire les pods du banc sous 3 000 Mo ; elle arrête la hausse, sans rendre la mémoire déjà prise. Le minimum est écrit au journal.
+- **Pod absent** : l'attente s'arrête si la garde a retiré le pod.
+- **Mémoire** : le seuil de départ est calculé au lancement. C'est la somme de ce que les VM peuvent encore prendre (alloué moins occupé), de 5 500 Mo pour les autres charges (pris en 5 min 17 s le 24/12) et de 3 000 Mo de marge. En dessous, rien n'est créé. Le script ne maîtrise pas les autres sessions (compilations, `/tmp` en mémoire). Pendant le banc, une garde retire les pods du banc sous 3 000 Mo ; elle arrête la hausse, sans rendre la mémoire déjà prise. Le minimum est écrit au journal.
 - **Journal** écrit ligne à ligne (`sed -u`).
 - **Lancement par `systemd-run --user`**, hors de l'application. L'arrêt de l'unité joue le retrait : éprouvé en local sur un script témoin, directement et sous `mise exec`. L'essai a montré deux défauts, corrigés : le shell principal mourait avant le retrait, et `kill` d'une garde déjà morte arrêtait le `trap` sous `set -e`.
 - Un arrêt par SIGKILL ou une coupure de l'hôte laisserait encore les objets en place.

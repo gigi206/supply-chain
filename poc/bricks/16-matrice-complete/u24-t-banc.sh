@@ -37,8 +37,8 @@ PODS="essai-u24-prefetch essai-u24-preparer essai-u24-construire"
 LIMITES='{"cpu": "2", "memory": "6Gi"}'
 DEFAUTS=$(yq -o=json '.default' "$B/08c-durcissement/politiques/tekton-defauts.yaml")
 ECARTS=0
-MEM_DEPART=12000   # Mo : sc-build peut encore grossir d'environ 7 Go (10 Go alloués, 3,2 à 3,3 mesurés), plus une marge
-MEM_MIN=3000       # Mo
+MEM_AUTRES=5500    # Mo pris par les autres charges de l'hôte en 5 min 17 s le 24/12 (7385 à 1929 Mo, sc-build restée à 3,3 Go)
+MEM_MIN=3000       # Mo : seuil de la garde, et marge du seuil de départ
 J=$RES/u24-t-banc.log
 
 attendu() { [ "$2" = "$3" ] && echo "OK   $1 : $2" || { echo "KO   $1 : $2 (attendu : $3)" >&2; exit 1; }; }
@@ -128,7 +128,7 @@ base_pod() { # nom tâche [pipelineTask]
     spec: {restartPolicy: "Never", serviceAccountName: "build", automountServiceAccountToken: false, nodeSelector: {zone: "build"},
       tolerations: [{key: "zone", operator: "Equal", value: "build", effect: "NoSchedule"}]}}'
 }
-attendre_fin() { local r=""; for _ in $(seq "$2"); do r=$(kubectl get pod -n "$NS" "$1" -o jsonpath='{.status.phase}' < /dev/null); case $r in Succeeded|Failed) echo "$r"; return ;; esac; sleep 2; done; echo "délai ($r)"; }
+attendre_fin() { local r=""; for _ in $(seq "$2"); do r=$(kubectl get pod -n "$NS" "$1" --ignore-not-found -o jsonpath='{.status.phase}' < /dev/null); case $r in Succeeded|Failed) echo "$r"; return ;; esac; [ -n "$r" ] || pod_existe "$1" || { echo "pod absent"; return; }; sleep 2; done; echo "délai ($r)"; }
 journaux() {
   local p=$1 c k; shift
   for c in "$@"; do
@@ -222,6 +222,15 @@ depouiller() { # dossier : relevés du second exec (releves.txt) confrontés aux
 }
 
 mem_dispo() { awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo; }
+mem_vm() { # Mo que les VM en marche peuvent encore prendre : somme des (alloué - RSS) des qemu
+  local p a u t=0
+  for p in $(pgrep -f '^/usr/bin/qemu-system'); do
+    a=$(tr '\0' ' ' < "/proc/$p/cmdline" | sed -nE 's/.* -m size=([0-9]+)k .*/\1/p'); u=$(awk '/^VmRSS:/ {print $2}' "/proc/$p/status")
+    [ -n "$a" ] && [ -n "$u" ] || { echo illisible; return; }
+    [ "$a" -gt "$u" ] && t=$((t + (a - u) / 1024))
+  done
+  echo "$t"
+}
 garde() { # passage 3 : mémoire de l'hôte toutes les 2 s ; sous MEM_MIN Mo, retrait des pods du banc (le script échoue puis retire tout)
   local m min=999999 agi=non
   while :; do
@@ -241,9 +250,11 @@ etape_banc() {
   attendu "copies jugées par sec (sha256 du marqueur)" "$(cut -d' ' -f2,3,4 "$W/sec-ok")" "$(sha "$COP_PF") $(sha "$COP_PR") $(sha "$COP_CB")"
   echo "étape sec tenue à $(cut -d' ' -f1 "$W/sec-ok")"
   # passage 3 : au passage 2 (24/12), lancé avec 4206 Mo disponibles, le noyau a tué l'application, puis la VM sc-confiance
-  local dispo; dispo=$(mem_dispo)
-  [ "$dispo" -ge "$MEM_DEPART" ] || { echo "KO   mémoire disponible de l'hôte : $dispo Mo (au moins $MEM_DEPART) : rien n'est créé" >&2; exit 1; }
-  echo "OK   mémoire disponible de l'hôte au départ : $dispo Mo (seuil $MEM_DEPART ; garde à $MEM_MIN)"
+  local dispo vm seuil; dispo=$(mem_dispo); vm=$(mem_vm)
+  case $vm in ''|*[!0-9]*) echo "KO   mémoire des VM illisible : rien n'est créé" >&2; exit 1 ;; esac
+  seuil=$((vm + MEM_AUTRES + MEM_MIN))
+  echo "mémoire de l'hôte : $dispo Mo disponibles ; seuil $seuil Mo = croissance possible des VM $vm + autres charges $MEM_AUTRES + marge $MEM_MIN"
+  [ "$dispo" -ge "$seuil" ] || { echo "KO   mémoire de l'hôte sous le seuil : rien n'est créé" >&2; exit 1; }
   valeurs
   rendre > "$T/rendre.log"; echo "rendu : $(grep -c '^OK' "$T/rendre.log") contrôles OK"
   echo "## lecture seule : politique noble et ConfigMap du lot"
