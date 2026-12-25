@@ -91,7 +91,8 @@ spec:
       echo "invité : $(nproc) vCPU, $(awk '/MemTotal/ {print $2}' /proc/meminfo) kB ; /w : $(awk '$2 == "/w" {print $3}' /proc/mounts) ; entrees : $(awk -v p="$e" '$2 == p {print $3, $4}' /proc/mounts), écriture refusée"
       pic() { echo "tmpfs /w : $(du -sm /w | cut -f1) Mo ($1)"; }
       # Échantillonneur du pic (A10) : taille de /w toutes les secondes, dans /tmp (hors du tmpfs mesuré)
-      ( while :; do du -sm /w 2> /dev/null | cut -f1; sleep 1; done ) > /tmp/pic.txt &
+      # (16 : « || true », car un du en échec arrêtait la boucle sous pipefail et faussait le pic, 395 et 406 Mo affichés)
+      ( while :; do { du -sm /w 2> /dev/null || true; } | cut -f1; sleep 1; done ) > /tmp/pic.txt &
       ech=$!
       trap 'kill $ech 2> /dev/null || true' EXIT
       # Témoins (A9) : aucune sortie réseau. builds-sans-internet seule laisse ouverts le DNS, Zot et Forgejo : ces cibles

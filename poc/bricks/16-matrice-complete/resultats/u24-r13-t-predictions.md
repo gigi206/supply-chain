@@ -1,0 +1,69 @@
+# Brique 16, Ubuntu 24.04, racine Debian 13 : banc de la tâche fusionnée (prédictions)
+
+Écrit le 25/12/2026 (2026-12-25T20:24:44Z), à sec, après [L2c](u24-l2c-predictions.md) et l'[essai local de sbuild 0.89.3](u24-sb089-predictions.md). **Rien n'est lancé.** Modèles : `u24-t-banc.sh` (noble) et `d12-t.sh` (Debian 12).
+
+## But
+
+Juger en pod, **avant toute signature**, la [tâche fusionnée](../ubuntu2404/racine-debian13/taches/construire-builder.yaml) : racine trixie de Debian 12 et chroot noble. C'est la première fois que mmdebstrap 1.5.7 bâtit le chroot noble avec `mknod` (risque n° 2 de la [question](u24-sortie2-question.md)).
+
+## Ce que fait le banc
+
+| Pod (espace `builds`) | Contenu |
+|---|---|
+| `prefetch` trixie (runc) | tâche en service pour la racine : 199 paquets, 133 065 812 octets, depuis `snapshot.debian.org` |
+| `prefetch` noble (runc) | tâche noble publiée, liste du chroot seule : 132 paquets, 104 517 806 octets, depuis `snapshot.ubuntu.com` |
+| `preparer` (runc) | archives Go et Node, tirées de notre Zot par digest |
+| `construire` (Kata, privilégié) | tâche fusionnée, **neuve** |
+
+- Pods nus : ni TaskRun, ni signature, ni écriture dans Zot. Un PVC de 3 Gi. Tout est retiré à la fin, même en échec.
+- Chaque prefetch a son sous-dossier, car la tâche refuse un `miroir` déjà rempli. Celui de noble garde l'étiquette `prefetch-noble`, que choisit la politique réseau.
+- Les trois VM sont démarrées avant et arrêtées après (celles que le script a démarrées). OpenBao reste scellé : rien n'est signé.
+
+## Arrêts avant tout pod
+
+| Contrôle | Seuil | Dernière valeur |
+|---|---|---|
+| Mémoire disponible de l'hôte, VM éteintes | 37 172 Mo | 37 844 Mo à 20:24:09Z : **juste au-dessus**, une compilation d'une autre session tourne |
+| Place libre de `/home` | 10 000 Mo | 32 599 Mo |
+| Place libre de `sc-build` | **5,9 Gio** | 6,2 Gio, annoncés par l'autre session à 19:59Z, non relus |
+
+Le seuil de `sc-build` : la purge des images commence vers 4,4 Gio libres, et le banc en prend environ 1,4 (calcul : 238 Mo de paquets, 102 Mo d'archives, 1 072 Mo d'image, plus les index). Un seuil non tenu arrête le banc sans rien créer.
+
+## Prédictions
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| RT-1 | Les formes passent le `--dry-run=server` | haute |
+| RT-2 | Deux prefetchs conformes : 199 et 132 paquets, octets ci-dessus | haute |
+| RT-3 | Go (`9849f4e0…`) et Node (`8cca2e7a…`) conformes | haute |
+| RT-4 | Cinq témoins réseau en échec (deux DNS, trois TCP) ; cinq workspaces, dont quatre en lecture seule | haute |
+| RT-5 | Les deux miroirs revérifiés ; trousseau de deux fichiers | haute |
+| RT-6 | **Couche racine `999a0ae4…`, 287 874 560 octets**, celle de Debian 12 | haute |
+| RT-7 | `./dev` du chroot vide, avec `mknod` | moyenne |
+| RT-8 | **Chroot sans Go ni Node : `835c2f4a…`, 386 048 000 octets** | moyenne |
+| RT-9 | **Couche du chroot `5fb368fa…`, 784 148 480 octets**, celle que B a publiée | moyenne, suit RT-8 |
+| RT-10 | **Manifeste `c04cb4ae…`** | moyenne, suit RT-6 et RT-9 |
+| RT-11 | Pic du tmpfs entre 1 700 et 2 100 Mo, relevé jusqu'au bout | basse |
+| RT-12 | Les quatre pods se lisent dans Grafana ; aucun TaskRun ; tout retiré | haute |
+| RT-13 | Moins de 20 min hors VM | moyenne |
+
+Le manifeste de RT-10 est calculé par [`u24-r13-manifeste.py`](../u24-r13-manifeste.py) depuis des couches déjà mesurées. La même formule redonne exactement les deux manifestes publiés (`4f4bc2bc…` et `5b257f00…`). Valeur entière : `c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a`.
+
+## Issues écrites d'avance
+
+| Issue | Lecture |
+|---|---|
+| RT-10 tenue | tâche jugée ; la suite est la signature et la publication, sous leur question |
+| RT-6 en échec | la fusion a changé la racine : à expliquer avant toute suite |
+| RT-7 ou RT-8 en échec | 1.5.7 se comporte autrement avec `mknod` : la différence se lit entrée par entrée ; rien n'est signé |
+| Un seuil non tenu | rien n'est créé ; on attend ou on libère de la place, sous une nouvelle question |
+
+## Portée de l'accord demandé
+
+- **Compris** : écrire le script, le commiter, le faire relire, puis le lancer ; démarrer et arrêter les trois VM ; les quatre pods et le PVC ; les téléchargements depuis les deux hôtes nommés ; les lectures de notre Zot, du kubelet de `sc-build` et de Grafana.
+- **Compris si l'option le nomme** : une relance, si l'échec vient du réseau ou d'un défaut de lecture du script, sans toucher à la tâche.
+- **Non compris** : signature, publication dans Zot, descellement d'OpenBao, toute retouche de la tâche.
+
+## Relectures
+
+À relire par le conseiller avant la question.
