@@ -1,0 +1,61 @@
+# signer, début 2026-12-25T11:06:06Z, 6425d59f, tkn 0.46.2
+accord du propriétaire : « 1 »
+## rendu (commentaires d'en-tête retirés, image épinglée)
+     sha256 5d8acfbfd057d65b5f8045db7d47c63919a00e6b992e8aecb2544947de620c4b
+OK   rendu épinglé : 5d8acfbfd057d65b5f8045db7d47c63919a00e6b992e8aecb2544947de620c4b
+## SP-1 témoins en service
+OK   08-trust-plane/politique/taches/publier-fermeture.signee.yaml, clé des tâches : acceptée
+OK   08-trust-plane/politique/taches/publier-fermeture.signee.yaml, clé jetable : refusée
+     raison : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   ../benchmarks/fermetures/tache/publier-fermeture.v2.signee.yaml, clé des tâches : acceptée
+OK   ../benchmarks/fermetures/tache/publier-fermeture.v2.signee.yaml, clé jetable : refusée
+     raison : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+## SP-2 signature
+OK   tkn task sign, code : 0
+OK   signée, sa clé : acceptée
+OK   signée, clé b : refusée
+     raison : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   signée, l'autre clé : refusée
+     raison : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   lignes de signature : 1
+     hors signature : 42a5d128ab92a4217016507c39ca30d47f2016c4f3caf32d0ccd7cd09dbb623a
+OK   hors signature, épinglée : 42a5d128ab92a4217016507c39ca30d47f2016c4f3caf32d0ccd7cd09dbb623a
+OK   hors signature, égale sous la clé b : 42a5d128ab92a4217016507c39ca30d47f2016c4f3caf32d0ccd7cd09dbb623a
+## SP-3 négatifs
+OK   négatif 1 diffère de la signée : oui
+OK   négatif 2 diffère de la signée : oui
+OK   négatif 3 diffère de la signée : oui
+OK   digest de l'image changé : refusée
+     raison : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   garde retirée : refusée
+     raison : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+OK   garde affaiblie : refusée
+     raison : Error: error verifying Task: invalid signature when validating ASN.1 encoded signature
+## SP-4 signé = joué dans les deux pods du 25/12
+   essai-publier-garde
+OK   signée égale au rendu : True
+OK   script égal au script joué : True
+OK   script-0 : d9743d3a
+OK   image : True
+OK   variables, mêmes noms et même ordre : True
+OK   contexte de sécurité du pas : True
+OK   montages de la tâche présents : True
+     montages du pod en plus : ['resultats', 'scripts', 'sortie']
+OK   comparaison menée au bout (lignes) : 8
+   essai-publier-closure
+OK   signée égale au rendu : True
+OK   script égal au script joué : True
+OK   script-0 : d9743d3a
+OK   image : True
+OK   variables, mêmes noms et même ordre : True
+OK   contexte de sécurité du pas : True
+OK   montages de la tâche présents : True
+     montages du pod en plus : ['resultats', 'scripts', 'sortie']
+OK   comparaison menée au bout (lignes) : 8
+## SP-5 bundles témoins, Zot jetable
+OK   bundle de la version 1 : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   bundle de la version 2 : sha256:da8ba68af547e706d5d7b7ecff44b534d21b95f2dab44106556c6ba56b88660e
+OK   bundle de la signée, deux poussées : sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0
+     bundle prévu : sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0
+écrite : poc/benchmarks/remplacant-go/pod/publier-fermeture.closure.signee.yaml, sha256 582b4299a321f70a0eadbf1880681302851588c3e4b8ee765601665281b3c1b4
+## bilan : 37 contrôles, 0 écart(s), fin 2026-12-25T11:06:08Z

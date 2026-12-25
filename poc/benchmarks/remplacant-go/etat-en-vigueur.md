@@ -743,4 +743,4 @@ sur l'hôte. Ni publiée, ni signée, ni essayée dans un pod. L'essai « à ref
   Ni signée, ni essayée dans le cluster ; le pod d'essai attend un accord. Détail : [cadrage-publier-fermeture.md](cadrage-publier-fermeture.md).
 - **Additif du 2026-12-25 : `publier-fermeture` version 3 essayée dans le cluster** (« Lancer les pods (Reco.) »), de 10:26:11Z à 10:26:53Z, 0 écart. `prefetch-gomod` redonne les octets du 23/12, sans refus DNS cette fois ; la garde refuse la fermeture avec refus sans rien envoyer à Zot ;
   la fermeture saine est publiée au digest prédit `7959d4bb…`, sans tag, dans `builds/fermetures/essai`. Pods simples, hors de Tekton. La version 3 n'est ni signée, ni en bundle, ni dans la liste revue. Détail : [cadrage-publier-fermeture.md](cadrage-publier-fermeture.md).
-  Signature répétée le même jour avec des clés jetables, 0 écart ; la vraie signature attend l'accord du propriétaire.
+  Signature répétée le même jour avec des clés jetables, 0 écart ; **signée** à 11:06:06Z sur accord (« 1 »), sur l'hôte seulement : `pod/publier-fermeture.closure.signee.yaml`. Ni bundle publié, ni liste revue.

@@ -187,3 +187,8 @@ Même méthode que pour `prefetch-gomod` ([cadrage-signature-tache.md](cadrage-s
 **Ce que la signature ne fait pas** : ni bundle publié, ni liste revue, ni mise en service. Y inscrire la version 3 l'admettrait pour toute fermeture, deb et rpm compris ; c'est une décision à part.
 
 **Extinction du 25/12** : après le message de fin du banc de la brique 16, et aucun objet `essai-p*` ni `essai-u24*` relu dans `builds` à 10:33:48Z. Arrêt sans forcer : sc-build fermée à 10:33:56Z, sc-stockage à 10:34:05Z, sc-confiance lue fermée à 10:35:38Z.
+
+**Signature réelle (2026-12-25T11:06:06Z).** Réponse du propriétaire : « 1 », à la question « Est-ce que je signe `publier-fermeture` version 3 avec la clé des tâches ? », choix 1 « Signer la version 3 (Reco.) ». 37 contrôles, 0 écart ; relue à part par `taches.pub` : acceptée. Journal : [signature-publier-reelle.txt](resultats/signature-publier-reelle.txt).
+- Fichier : [publier-fermeture.closure.signee.yaml](pod/publier-fermeture.closure.signee.yaml), sha256 `582b4299a321f70a0eadbf1880681302851588c3e4b8ee765601665281b3c1b4`.
+- Bundle prévu (`TZ=Europe/Paris`) : `sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0`, **ni publié ni inscrit**.
+- À signer de nouveau si le script ou l'image change.
