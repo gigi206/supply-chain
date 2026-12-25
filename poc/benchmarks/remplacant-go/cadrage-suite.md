@@ -61,6 +61,13 @@ Journal : [resultats/suite-a-sec.txt](resultats/suite-a-sec.txt), 49 contrôles,
 - `web/dist` vient de la brique 03. La partie npm de la fermeture ne sert donc pas à construire l'image.
 - Un seul projet.
 
+**Précisé après relecture (2026-12-25T20:18:45Z)**
+- **Journal** : ses en-têtes citent `026657fe`, le commit des prédictions. Le script joué n'était pas encore commité ; c'est celui de `2cebeb19`, sha256 `9f1d48eb…`.
+- **SU-2 ne montre pas que le run partirait** : le PipelineRun est fabriqué par le banc, avec 2 Gio pour les deux formats (le deb en prend 1 en service). Seule sa forme est admise par les règles du dépôt, égales à celles de la branche principale. Le script de cluster partira du déclencheur en service pour le deb et passera par `--dry-run=server`.
+- **Premier essai de la porte bloqué** : il jugeait aussi `trusted_task` et n'a pas rendu en 115 s. Cause déduite du code (`ec.oci.image_manifests` vers Zot éteint) ; aucune connexion n'a été observée.
+- **Avertissements non jugés** : le banc ne lit que les refus. Lu dans la bibliothèque : une référence qui n'est pas la première n'avertit que si elle porte `expires_on`, et la liste n'en contient aucun.
+- **Effet des deux dépôts d'essai, lu dans le code** : l'horodatage parcourt tout `builds` (`PREFIXES`) et prendra leurs attestations. Les KPI de la brique 20 ne comptent que `sample-app`, `sample-app-deb` et `sample-app-rpm`. Les alertes Grafana restent à lire avant l'essai.
+
 ## Essai suivant : ce qu'il demanderait
 
 Chaque point demande l'accord du propriétaire.
