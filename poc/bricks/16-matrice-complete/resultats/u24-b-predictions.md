@@ -151,6 +151,13 @@ Les cinq étapes, dans l'ordre. L'accord couvre, et rien d'autre :
 
 **Durée** : le B de bookworm a pris 23 min 54 s après l'accord, script et relecture compris, VM allumées. L'allumage, la reprise et l'arrêt s'y ajoutent.
 
+## Accord reçu
+
+« Lancer B (Reco.) » : question posée le 25/12/2026 à 12:53:51Z, répétée à 12:57:37Z après le message de fin de l'autre session ; réponse « 1 » à **14:19:37Z** (journal de la session). Le script [`u24-b.sh`](../u24-b.sh) est écrit après cette réponse. Il ajoute deux précisions aux prédictions, écrites avant tout lancement :
+
+- la garde du DNS mesure l'âge du plus récent démarrage parmi le nœud `sc-build`, son agent Cilium et CoreDNS, parce que l'heure `Ready` du nœud peut dater d'avant l'arrêt ;
+- les seuils de mémoire et de disque sont relus juste avant le PipelineRun, avec la croissance possible des VM.
+
 ## Budget
 
 À 2026-12-25T12:49:59Z (`date -u`), la cible Ubuntu en est à **170,7 h** de calendrier depuis « Finir Ubuntu », pour une borne haute de 80 h dépassée depuis le 21/12.
