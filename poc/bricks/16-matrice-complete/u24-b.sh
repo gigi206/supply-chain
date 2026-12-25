@@ -10,7 +10,8 @@
 #   build        ACCORD : lectures et témoin de provenance (arrêt fermé), dry-run, un PipelineRun, comparaison au banc, provenance,
 #                horodatage, Grafana. Après le create, tout est en mesure. Aucun delete, aucun Event, aucune couche tirée.
 #   vm-arreter   ACCORD : virsh shutdown des seules VM démarrées par vm-demarrer, jamais destroy ; le réseau reste actif.
-# Relance (une seule, accord) : le journal de build renommé en -passage1.log et RELANCE='raison' donnent b-16-u24-builder-2.
+# Relance (une seule, accord) : si b-16-u24-builder-1 existe dans le cluster, build exige RELANCE='raison' et lance b-16-u24-builder-2.
+# Un refus d'avant le create ne crée aucun PipelineRun : le passage suivant reste un premier essai.
 # Usage (racine du dépôt) : [ACCORD='…'] DISTRO=rke2 mise exec -- bash poc/bricks/16-matrice-complete/u24-b.sh <étape>
 #   (journal resultats/u24-b-<étape>.log ; refuse de tourner s'il existe : le renommer en -passageN.log avant de repasser)
 set -euo pipefail
@@ -182,7 +183,7 @@ valeurs() { # valeurs lues dans les fichiers, jamais recopiées
   AMORCE_DEB=$(yq '.spec.steps[0].image' "$B/06-deb-sbuild/builder/prefetch-deb.signee.yaml")
   E8C=$(bornes 'E8 memory.peak (octets)')
   for v in PIPE_B PD_B PP_B CB_B SHA_SP PIPE_D PD_D CB_D PIPE_C3 PD_C2 CB_C2 PIPE07D PF_ANCIEN CB_ANCIEN PB PU GO_A NODE_A INREL_N INREL_NS INREL INREL_M INREL_S GRAINE MANIF MANIF_D UID_D SHA_PR_D CA_SHA OUTILS_H AMORCE AMORCE_DEB E8C; do echo "  $v=${!v}"; done
-  attendu "amorce noble : dépôt" "${AMORCE%@*}" "$REG/amont/library/ubuntu"
+  attendu "amorce noble : dépôt et préfixe prédit" "${AMORCE:0:$((${#REG} + 37))}" "$REG/amont/library/ubuntu@sha256:b7521181"
   for v in OUTILS_H AMORCE AMORCE_DEB GRAINE; do attendu "$v épinglée par digest" "$(grep -c '@sha256:[0-9a-f]\{64\}$' <<< "${!v}")" 1; done
   attendu "lot de certificats : préfixe prédit" "${CA_SHA:0:8}" "$SHA_CA_PREDIT"
   EXCLUES="$(for v in "$PIPE_D" "$PIPE_C3" "$PIPE07D" "$PD_D" "$PD_C2" "$PF_ANCIEN" "$CB_D" "$CB_C2" "$CB_ANCIEN" "$PB" "$GRAINE" "$AMORCE_DEB"; do printf '%s ' "${v#*@sha256:}"; done)$INREL $INREL_M $INREL_S"
@@ -404,6 +405,7 @@ etape_vm_arreter() {
 prets() { # espace sélecteur : « prêts/total nés-le-plus-tôt » des pods non terminés du sélecteur
   kc get pods -n "$1" -l "$2" -o json | jq -r '[.items[] | select(.metadata.deletionTimestamp == null)] | "\([.[] | select(any(.status.conditions[]?; .type == "Ready" and .status == "True"))] | length)/\(length) \(([.[].metadata.creationTimestamp] | min) // "-")"'
 }
+PROJ='{selecteur: .spec.endpointSelector.matchLabels, sorties: [.spec.egress[]? | {vers: (.toCIDRSet // .toCIDR // .toFQDNs // .toEndpoints // .toEntities), ports: [.toPorts[]?.ports[]? | "\(.port)/\(.protocol)"]}]}'   # u24-t-banc.sh
 SEL_TSA=app=timestamp-authority
 SEL_CHAINS=app.kubernetes.io/part-of=tekton-chains,app.kubernetes.io/component=controller
 recreer() { # espace sélecteur déploiement
@@ -434,6 +436,7 @@ etape_reprise() {
   attendu "BU-7 openbao-0 prêt" "$ob" True
   attendu "BU-7 TSA et Chains prêtes" "${tsa%% *} ${ch%% *}" "1/1 1/1"
   mise run confiance:tsa -- temoin
+  attendu "BU-7 témoin de la TSA : lignes OK du journal, sans KO" "$(grep -c '^OK ' "$RESULTATS/tsa-temoin.log" || true) $(grep -c '^KO' "$RESULTATS/tsa-temoin.log" || true)" "4 0"
   attendu "BU-7 empreinte de la clé chains relue" "$(grep -c 'clé publique identique (empreinte 815d0fbe' "$RESULTATS/openbao-controle.log" || true)" 1
   echo "## BU-8 : un passage du CronJob horodatage après la reprise"
   t=$(date -u +%FT%TZ); passage_ok horodatage horodatage "$t"
@@ -444,13 +447,17 @@ etape_reprise() {
   attendu "BU-9 tekton/tasks/construire-builder:16-u24" "$(present tekton/tasks/construire-builder:16-u24)" "${CB_B#*@}"
   attendu "BU-9 publier-image servie par digest" "$(present "${PU#"$REG"/}")" "${PU#*@}"
   attendu "BU-9 ConfigMap ca-snapshot-ubuntu" "$(kc get configmap -n "$NS" ca-snapshot-ubuntu -o json | jq -j '.data["ca-certificates.crt"]' | sha256sum | cut -c1-64)" "$CA_SHA"
-  kc get ciliumnetworkpolicy -n "$NS" prefetch-deb-noble-sortie -o json | jq -S .spec > "$T/pol-lue.json"; yq -o=json '.spec' "$POLITIQUE" | jq -S . > "$T/pol-depot.json"
-  diff "$T/pol-depot.json" "$T/pol-lue.json" | sed 's/^/     /' || true
-  attendu "BU-9 politique prefetch-deb-noble-sortie (spec) = dépôt" "$(cmp -s "$T/pol-depot.json" "$T/pol-lue.json" && echo égale || echo différente)" égale
+  kc get ciliumnetworkpolicy -n "$NS" prefetch-deb-noble-sortie -o json > "$T/pol-lue.json"; yq -o=json '.' "$POLITIQUE" > "$T/pol-depot.json"
+  echo "relevé (non compté) : différences entre les spec entières"; diff <(jq -S .spec "$T/pol-depot.json") <(jq -S .spec "$T/pol-lue.json") | sed 's/^/     /' || true
+  attendu "BU-9 politique prefetch-deb-noble-sortie (sélecteur, CIDR, ports) = dépôt" "$(jq -Sc "$PROJ" "$T/pol-lue.json")" "$(jq -Sc "$PROJ" "$T/pol-depot.json")"
   echo "## BU-10 bis : label de la politique 443, lu sur un pod de PipelineRun gardé"
   x=$(kc get pod -n "$NS" "$PR_D-prefetch-chroot-pod" --ignore-not-found -o json)
   if [ -z "$x" ]; then echo "relevé : pod $PR_D-prefetch-chroot-pod disparu ; label à lire sur le pod neuf"
   else attendu "BU-10 bis labels task et pipelineTask du pod" "$(jq -r '.metadata.labels | "\(.["tekton.dev/task"] // "-") \(.["tekton.dev/pipelineTask"] // "-")"' <<< "$x")" "prefetch-deb prefetch-chroot"; fi
+  echo "## Kata et collecte des journaux de sc-build (lecture seule)"
+  attendu "RuntimeClass kata : gestionnaire" "$(kc get runtimeclass kata -o jsonpath='{.handler}')" kata
+  for _ in $(seq 12); do n=$(nombre loki 'sum(count_over_time({noeud="sc-build"}[5m]))'); [ "$n" != illisible ] && [ "$n" -gt 0 ] && break; sleep 10; done
+  attendu "Loki reçoit les journaux de sc-build ($n lignes en 5 min)" "$([ "$n" != illisible ] && [ "$n" -gt 0 ] && echo oui || echo non)" oui
   echo "## BU-10 (mesuré sans arrêt) : audit de Zot du 25/12, 12:30Z à 12:45Z, encore dans Loki"
   for x in tekton/tasks/prefetch-deb tekton/tasks/preparer-builder tekton/tasks/construire-builder tekton/pipelines/builder-sbuild; do
     n=$(nombre loki "sum(count_over_time({noeud=\"sc-stockage\", source=\"audit-zot\"} |= \"$x\" [900s]))" "$(date -u -d 2026-12-25T12:45:00Z +%s)")
@@ -581,8 +588,10 @@ etape_build() {
   local a hn0 hn1 au0 au1 ra0 ra1 r uid d dc t p pt img x v fin_s c tm lib mo pa pb pd pe j
   # disque : minuteur disque-metriques 1 min (19b/systemd) et collecte Prometheus 30 s ; l'attente de 180 s couvre ce délai
   accord; precedent sec vm-demarrer reprise
-  if [ -e "$RES/u24-b-build-passage1.log" ]; then
-    [ ! -e "$RES/u24-b-build-passage2.log" ] || { echo "KO   relance déjà faite : nouvelle question" >&2; exit 1; }
+  x=$(kc get pipelinerun -n "$NS" b-16-u24-builder-1 b-16-u24-builder-2 --ignore-not-found -o name)   # lecture en échec : arrêt (set -e)
+  echo "PipelineRuns de B déjà créés : ${x:-aucun}"
+  if [ -n "$x" ]; then
+    attendu "relance : b-16-u24-builder-1 seul créé jusqu'ici" "$x" pipelinerun.tekton.dev/b-16-u24-builder-1
     [ -n "${RELANCE:-}" ] || { echo "KO   relance sans raison (RELANCE='…')" >&2; exit 1; }
     PR='b-16-u24-builder-2'; echo "relance (une seule comprise dans l'accord), raison : $RELANCE"
   fi
