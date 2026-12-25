@@ -1,0 +1,101 @@
+# Brique 16, Ubuntu 24.04, L2c : 2026-12-25T20:21:12Z, bb3d6468 ; unshare from util-linux 2.42.4
+## 0. entrées
+OK   arbre de travail propre hors 01-forgejo-sync (relevé avant le journal) : 0
+mémoire disponible : 33275 Mo ; /home : 28194 Mo libres
+OK   mémoire disponible d'au moins 4000 Mo : oui
+OK   LC-1 InRelease de noble et noble-security égaux au journal de B : cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0 b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+OK   LC-1 noble main : Packages.xz (InRelease) : 2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451 1401160
+OK   LC-1 noble universe : Packages.xz (InRelease) : ba9057fa1b91438cc8a1d26808d00c85389fe101d0c1496254df97236405599a 15037908
+OK   LC-1 noble-security main : Packages.xz (InRelease) : 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df 1309464
+OK   LC-1 noble-security universe : Packages.xz (InRelease) : dbce468985047305c2ea921eff0ded7a1caa2e8d5b50375ab8e26c70e0fb827a 1288884
+OK   LC-1 chroot de BE1b égal au « chroot sans Go amont » de B (sha256, octets) : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67 386048000
+OK   liste du chroot : lignes : 132
+OK   LC-9 le motif des exclus reconnaît, dans la liste du chroot : apt gpgv libapt-pkg6.0t64 ubuntu-keyring
+OK   LC-1 verrou de L2 : lignes, sha256 : 153 f725480accdfd2bb00d973ea06c243effedf45d9d3c65773a8a2ec470a7f5c64
+OK   LC-1 sbuild 0.89.3 : fichiers qui citent dumb-init : 0
+OK   LC-1 sbuild 0.89.3 : CORE_DEPENDS par défaut : DEFAULT=>['build-essential:native'],
+OK   Build-Depends de noble : debhelper-compat (= 13)
+## 1. LC-1 témoin négatif du réseau
+OK   LC-1 curl vers snapshot.ubuntu.com dans un espace sans réseau : échec : échec
+  code 6 : curl: (6) Could not resolve host: snapshot.ubuntu.com
+## 2. chroot de noble
+OK   LC-1 paquets installés : 132
+OK   LC-1 (nom, version, arch) égaux à la liste (différence) : 0
+OK   LC-1 apt et dpkg-dev : apt=2.8.4ubuntu0.1 dpkg-dev=1.22.6ubuntu6.6
+OK   LC-1 dpkg-genbuildinfo : option --admindir : 1
+  sources.list | deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261210T000000Z noble main universe
+  sources.list | deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261210T000000Z noble-security main universe
+OK   LC-1 sources.list : deux lignes, noble puis noble-security, main universe : 2 1 1
+## 3. deux étapes de sbuild 0.89.3, forme ouverte
+ouverte-main (debhelper-compat (= 13), build-essential) : lignes Inst 32 ; Remv ou mise à niveau 0
+OK   LC-2 ouverte, main : lignes Remv ou mise à niveau : 0
+ouverte-fakeroot (fakeroot) : lignes Inst 2 ; Remv ou mise à niveau 0
+OK   LC-3 ouverte, fakeroot : lignes Remv ou mise à niveau : 0
+dpkg-genbuildinfo (ouverte) : lignes sur la sortie d'erreur 0
+ouverte : clôture 150 paquets
+OK   LC-1 interfaces de l'espace : lo
+OK   LC-2 lignes NO_PUBKEY ou « not signed » : 0
+lignes Inst :
+  | autoconf 2.71-3 all
+  | automake 1:1.16.5-1.3ubuntu1 all
+  | autopoint 0.21-14ubuntu2 all
+  | autotools-dev 20220109.1 all
+  | bsdextrautils 2.39.3-9ubuntu6.7 amd64
+  | debhelper 13.14.1ubuntu5 all
+  | debugedit 1:5.0-5build2 amd64
+  | dh-autoreconf 20 all
+  | dh-strip-nondeterminism 1.13.1-1 all
+  | dwz 0.15-1build6 amd64
+  | fakeroot 1.33-1 amd64
+  | file 1:5.45-3build1 amd64
+  | gettext 0.21-14ubuntu2 amd64
+  | gettext-base 0.21-14ubuntu2 amd64
+  | groff-base 1.23.0-3build2 amd64
+  | intltool-debian 0.35.0+20060710.6 all
+  | libarchive-zip-perl 1.68-1 all
+  | libdebhelper-perl 13.14.1ubuntu5 all
+  | libdw1t64 0.190-1.1ubuntu0.2 amd64
+  | libelf1t64 0.190-1.1ubuntu0.2 amd64
+  | libfakeroot 1.33-1 amd64
+  | libfile-stripnondeterminism-perl 1.13.1-1 all
+  | libicu74 74.2-1ubuntu3.3 amd64
+  | libmagic-mgc 1:5.45-3build1 amd64
+  | libmagic1t64 1:5.45-3build1 amd64
+  | libpipeline1 1.5.7-2 amd64
+  | libsub-override-perl 0.10-1 all
+  | libtool 2.4.7-7build1 all
+  | libuchardet0 0.0.8-1build1 amd64
+  | libxml2 2.9.14+dfsg-1.3ubuntu3.10 amd64
+  | m4 1.4.19-4build1 amd64
+  | man-db 2.12.0-4build2 amd64
+  | po-debconf 1.0.21+nmu1 all
+  | sensible-utils 0.0.22 all
+OK   LC-8 nodejs ou libnode* installés : 0
+OK   LC-2 lignes Inst de l'étape main : 32
+OK   LC-3 paquets de l'étape fakeroot : fakeroot=1.33-1 libfakeroot=1.33-1
+OK   LC-3 pseudo ou dumb-init installés : 0
+OK   LC-4 F (installés hors de la clôture) : fakeroot=1.33-1 libfakeroot=1.33-1
+## 4. verrou candidat
+OK   verrou : une ligne par paquet : 152
+OK   LC-9 paquets exclus dans le verrou : 0
+OK   LC-9 lignes déjà dans le chroot égales à l'octet à la liste (lignes, différentes) : 118 0
+OK   chemins admis (pool/main ou pool/universe, .deb) : 0
+OK   LC-6 paquets de universe : 
+verrou : 152 lignes (clôture 150, F 2, déjà dans le chroot 118), 119185640 octets, sha256 547b71f1f42c29bbec33a9e805393dbfcfef8b8bca6f00c0efedba8efdafc5f1
+OK   LC-5 taille du verrou : 152
+OK   LC-5 verrou de L2 moins la ligne de dumb-init (différence) : 0
+## 5. LC-7 boucle fermée
+depot : 152 strophes
+fermee-main (debhelper-compat (= 13), build-essential) : lignes Inst 32 ; Remv ou mise à niveau 0
+OK   LC-2 fermee, main : lignes Remv ou mise à niveau : 0
+fermee-fakeroot (fakeroot) : lignes Inst 2 ; Remv ou mise à niveau 0
+OK   LC-3 fermee, fakeroot : lignes Remv ou mise à niveau : 0
+dpkg-genbuildinfo (fermee) : lignes sur la sortie d'erreur 0
+fermee : clôture 150 paquets
+OK   LC-7 lignes Inst égales à l'ouverte (différence) : 0
+OK   LC-7 clôture égale à l'ouverte (différence) : 0
+OK   LC-7 verrou = clôture ∪ installés (différence) : 0
+## 6. écriture
+écrit : poc/bricks/16-matrice-complete/ubuntu2404/verrou-deb.txt, 152 lignes, sha256 547b71f1f42c29bbec33a9e805393dbfcfef8b8bca6f00c0efedba8efdafc5f1 ; candidat jusqu'au banc de D
+# fin 2026-12-25T20:21:38Z : 41 OK, 0 KO, 0 écart(s), 0 arrêt(s)
+dossier de travail effacé : oui
