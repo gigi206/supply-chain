@@ -13,8 +13,8 @@ IMAGE=sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33
 JOUE=$HOME/.cache/supply-chain-argo-l3/remplacant-go/pod-publier; SORTIE=$ici/pod/publier-fermeture.closure.signee.yaml; R=127.0.0.1:5077
 V1=$B/08-trust-plane/politique/taches/publier-fermeture.signee.yaml; V2=$B/../benchmarks/fermetures/tache/publier-fermeture.v2.signee.yaml
 # objet de l'accord, épinglé après la répétition : sha256 du rendu, puis de la signée hors ligne de signature
-RENDU=
-SANS_SIG=
+RENDU=5d8acfbfd057d65b5f8045db7d47c63919a00e6b992e8aecb2544947de620c4b
+SANS_SIG=42a5d128ab92a4217016507c39ca30d47f2016c4f3caf32d0ccd7cd09dbb623a
 N=0; KO=0; pid=
 attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
 verifie() { tkn task verify "$1" -K "$2" > "$W/verif.out" 2>&1 && echo acceptée || echo refusée; }

@@ -181,3 +181,7 @@ Même méthode que pour `prefetch-gomod` ([cadrage-signature-tache.md](cadrage-s
 | **SP-3** | Digest de l'image changé, garde retirée, garde affaiblie : trois fois refusée | une seule acceptée |
 | **SP-4** | La tâche signée est ce qu'ont joué les deux pods du 25/12 : script `d9743d3a…`, image, variables, montages, contexte de sécurité | un champ différent |
 | **SP-5** | Bundles refaits dans un Zot jetable : `7fa92ad3…` (version 1), `da8ba68a…` (version 2) ; deux poussées de la version 3 au même digest | un autre digest |
+
+**Répétition jouée** (2026-12-25T10:30:27Z, puis empreintes épinglées) : **SP-1 à SP-5 tenues**, 37 contrôles, 0 écart(s). Journal : [signature-publier-repetition.txt](resultats/signature-publier-repetition.txt).
+**Objet de l'accord** : `pod/publier-fermeture.closure.yaml` rendu avec l'image `c7bebae2…`, sha256 `5d8acfbf…` ; signée, hors ligne de signature : `42a5d128…`. `signer` exige ces deux empreintes et s'arrête sans `ACCORD`.
+**Ce que la signature ne fait pas** : ni bundle publié, ni liste revue, ni mise en service. Y inscrire la version 3 l'admettrait pour toute fermeture, deb et rpm compris ; c'est une décision à part.
