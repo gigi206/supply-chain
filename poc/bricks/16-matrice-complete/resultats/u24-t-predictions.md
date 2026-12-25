@@ -943,7 +943,7 @@ Prédictions T-7 à T-20, entrée et portée du passage 2 inchangées. S'y ajout
 
 ### Résultat du banc, passage 3 (25/12, retrait à 10:33:28Z) : tenu, 1 écart de motif
 
-**Accord** : « Relance gardée », question à 2026-12-25T10:18:37Z, réponse à 2026-12-25T10:22:45Z (journal de la session) ; reprises non comprises. [Journal](u24-t-banc.log), script de `90ab4aff`, 362 s. Mémoire de l'hôte : 20 726 Mo au départ pour un seuil de 17 876, 14 403 Mo au minimum ; la garde n'a pas servi.
+**Accord** : « Relance gardée » (réponse tapée ; le journal du banc porte le libellé du bouton, « Relance gardée (Reco.) »), question à 2026-12-25T10:18:37Z, réponse à 2026-12-25T10:22:45Z (journal de la session) ; reprises non comprises. [Journal](u24-t-banc.log), script de `90ab4aff`, 362 s. Mémoire de l'hôte : 20 726 Mo au départ pour un seuil de 17 876, 14 403 Mo au minimum ; la garde n'a pas servi.
 
 | # | Résultat |
 |---|---|
@@ -966,7 +966,7 @@ Prédictions T-7 à T-20, entrée et portée du passage 2 inchangées. S'y ajout
 
 **L'écart de T-13** est un faux positif : le motif compte le texte du crochet, que `mmdebstrap` recopie (« I: running --customize-hook… »). Aucune ligne ne commence par `W:`. Le banc bookworm avait le même écart ; le motif avait été repris sans être corrigé.
 
-**Le pic du tmpfs est faux** : « 406 Mo sur 87 relevés », alors que les étapes montent à 1 710 Mo. L'échantillonneur s'arrête au premier échec de `du` (fichier disparu pendant la mesure), sous `set -euo pipefail`. Le mécanisme est reproduit en local ; l'instant de l'arrêt dans le pod n'est pas lu. C'est aussi l'explication des 395 Mo de bookworm, notés « non expliqué » au jalon B. La limite de 4 Gi se juge par `memory.peak` : 2 396 438 528 octets. Seul le message est faux, aucune sortie n'en dépend. La copie n'est pas modifiée ici, pour rester celle que le banc a jugée.
+**Le pic du tmpfs est faux** : « 406 Mo sur 87 relevés », alors que les étapes montent à 1 710 Mo. L'échantillonneur s'est arrêté en route : `/w` tient au moins 583 Mo après le chroot, et aucun relevé ne dépasse 406 Mo. Cause probable, reproduite en local seulement : `du` échoue une fois (fichier disparu pendant la mesure), et `set -euo pipefail` arrête la boucle. C'est une explication probable des 395 Mo de bookworm, notés « non expliqué » au jalon B. T-17 se juge donc sur le plus haut relevé par étape, 1 710 Mo, et sur le code 0 ; **le maximum entre deux étapes n'est pas mesuré**. `memory.peak` (2 396 438 528 octets) n'est pas retenu : rien ne montre qu'il compte le tmpfs sous Kata. Seul le message est faux, aucune sortie n'en dépend. La copie n'est pas modifiée ici, pour rester celle que le banc a jugée.
 
 **Ce que le passage 3 établit** : une entrée ouverte explique la coupure du passage 1, et le remède tient en place. L'entrée d'une étape de TaskRun n'est pas lue. Sur le téléchargement resté inachevé au passage 2 : 113 s ici, avec assez de mémoire ; cela appuie un ralentissement par l'hôte, sans le prouver.
 
