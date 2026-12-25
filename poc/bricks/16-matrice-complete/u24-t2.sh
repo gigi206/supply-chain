@@ -5,7 +5,7 @@
 #   sec              hôte seul : sources, pipeline comparée à sa source, aux tâches, au banc et à ses pods, témoins (Zot jetable)
 #   repetition       hôte seul, sans la clé : chemin de signature joué sur les fichiers signés en service
 #   vm-demarrer      ACCORD : seuils de l'hôte, puis virsh (réseau, sc-stockage, sc-confiance) ; attente de 600 s au plus, en lecture
-#   admission        cluster, ACCORD : lectures et quatre create --dry-run=server dans builds (rien créé)
+#   admission        cluster, ACCORD : lectures et quatre create --dry-run=server dans builds (rien créé) ; étiquettes de Zot lues
 #   signer-taches    hôte, ACCORD : trois tkn task sign (clé lue par tkn seul) ; fichiers à commiter avant bundles-taches
 #   bundles-taches   vrai Zot, ACCORD : six poussées par poc-ecriture, étiquette 16-u24 ; état initial gardé pour la fin
 #   signer-pipeline  hôte, ACCORD : trois épingles remplacées par nom de tâche, un tkn pipeline sign ; fichier à commiter ensuite
@@ -45,7 +45,7 @@ ETIQ=16-u24
 TACHES="prefetch-deb preparer-builder construire-builder"
 NET=supply-chain-poc
 VMS="sc-stockage sc-confiance"
-MEM_SEUIL=23552     # Mo : 23 Go (14 pour les deux VM, 5,5 pour les autres charges, 3 de marge)
+MEM_SEUIL=23552     # Mo, plancher : 23 Go (14 pour les deux VM, 5,5 pour les autres charges, 3 de marge) ; relevé si les VM définies pèsent plus
 DISQUE_SEUIL=15360  # Mo libres sur /home
 declare -A COP SRC POSTE=([prefetch-deb]=prefetch-noble [preparer-builder]=preparer [construire-builder]=construire)
 for t in $TACHES; do COP[$t]=$U/taches/$t.yaml; SRC[$t]=$h/debian12/taches/$t.signee.yaml; done
@@ -333,6 +333,9 @@ etape_vm_demarrer() {
   valeurs
   echo "avant : $(etat_vm)"
   for x in $VMS; do attendu "VM $x définie" "$(v list --all --name | grep -cxF "$x" || true)" 1; done
+  x=0; for m in $VMS; do x=$((x + $(v dominfo "$m" | awk '/^Max memory:/ {print int($3 / 1024)}'))); done
+  echo "mémoire définie des deux VM : $x Mo ; avec 5500 pour les autres charges et 3000 de marge : $((x + 8500)) Mo"
+  [ $((x + 8500)) -le "$MEM_SEUIL" ] || MEM_SEUIL=$((x + 8500))
   m=$(mem_dispo); [ "$m" -ge "$MEM_SEUIL" ] || { echo "KO   mémoire disponible $m Mo sous le seuil de $MEM_SEUIL Mo : rien n'est démarré" >&2; exit 1; }
   x=$(home_libre); [ "$x" -ge "$DISQUE_SEUIL" ] || { echo "KO   /home : $x Mo libres sous le seuil de $DISQUE_SEUIL Mo : rien n'est démarré" >&2; exit 1; }
   echo "OK   seuils de l'hôte : $m Mo de mémoire disponible (seuil $MEM_SEUIL), $x Mo libres sur /home (seuil $DISQUE_SEUIL)"
@@ -410,6 +413,11 @@ etape_admission() {
   for t in $TACHES; do dry_run "${COP[$t]}" "task.tekton.dev/$t"; done
   dry_run "$COP_PI" pipeline.tekton.dev/builder-sbuild
   attendu "U2-4 objets de ces noms dans $NS, après" "$(objets)" ""
+  echo "## U2-7 : étiquettes du vrai Zot, lues avant toute signature (anonyme)"
+  for t in $TACHES; do attendu "U2-7 tekton/tasks/$t:$ETIQ" "$(present "tekton/tasks/$t:$ETIQ")" absent; done
+  attendu "U2-7 tekton/pipelines/builder-sbuild:$ETIQ" "$(present "tekton/pipelines/builder-sbuild:$ETIQ")" absent
+  # shellcheck disable=SC2086
+  etiquettes avant $TACHES builder-sbuild
   echo "## audit de l'API dans Loki (relevé, non compté ; délai d'ingestion)"
   for _ in $(seq 1 8); do
     sleep 15

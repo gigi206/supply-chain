@@ -118,3 +118,4 @@ Même ordre que bookworm, imposé par les digests : la pipeline épingle les bun
 
 - Orientation relue par le conseiller avant l'écriture.
 - Texte relu par le conseiller **après** `40674874`. Retouches faites ensuite, **non relues** : VM partagées, attente au démarrage, déclarations comparées aux pods, écritures lues dans les scripts, budget.
+- Script relu par le conseiller **après** `b42a47d1`. Deux retouches faites avant le premier lancement, **non relues** : étiquettes de Zot (U2-7) lues dès `admission`, donc avant toute signature ; seuil de mémoire relevé si les VM définies pèsent plus de 14 Go. Les étapes longues sont lancées en arrière-plan.
