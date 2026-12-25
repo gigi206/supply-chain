@@ -104,6 +104,8 @@ Même ordre que bookworm, imposé par les digests : la pipeline épingle les bun
 - Des commits locaux, un par étape. Aucune poussée git.
 - **Reprises** : non comprises.
 
+**Accord donné** : « Tout lancer », question posée à 2026-12-25T11:07:12Z, réponse à 2026-12-25T12:19:15Z (journal de la session). Script [`u24-t2.sh`](../u24-t2.sh) écrit ensuite. Deux étapes s'ajoutent à celles du modèle, `vm-demarrer` et `vm-arreter` ; la seconde n'éteint que les VM démarrées par la première, sans jamais forcer, et laisse le réseau actif.
+
 **Autre option** : s'arrêter après l'admission. Signatures et poussées feraient l'objet d'un second envoi.
 
 **Durée** : l'envoi 2 de bookworm a pris 11 min 46 s après l'accord, script et relecture compris, VM déjà allumées.
