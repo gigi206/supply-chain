@@ -1,0 +1,69 @@
+# u24-r13-t2.sh signer-pipeline, 2026-12-25T21:50:43Z, HEAD afc565b3, script ff540ca7d3193f90
+accord du propriétaire, recopié : « Signer et publier »
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+OK   étape repetition : journal : suivi et égal à HEAD
+OK   étape repetition : ligne de fin : 1
+OK   étape vm-demarrer : journal : suivi et égal à HEAD
+OK   étape vm-demarrer : ligne de fin : 1
+OK   étape admission : journal : suivi et égal à HEAD
+OK   étape admission : ligne de fin : 1
+OK   étape signer-taches : journal : suivi et égal à HEAD
+OK   étape signer-taches : ligne de fin : 1
+OK   étape bundles-taches : journal : suivi et égal à HEAD
+OK   étape bundles-taches : ligne de fin : 1
+Client version: 0.46.2 ; clé publique des tâches : sha256 9e118e036265b4de… (DER)
+## valeurs lues dans les fichiers
+  yq (https://github.com/mikefarah/yq/) version v4.55.1 ; Client version: 0.46.2 ; crane 0.20.6
+OK   construire-builder : sha256 de la tâche jouée par u24-r13-t-passage1.log : une valeur lue : 1
+OK   banc : ligne de fin sans écart : 1
+OK   construire-builder : bundle 16-u24 : une valeur lue : 1
+OK   construire-builder : sha256 du fichier signé 16-u24 : une valeur lue : 1
+OK   pipeline : bundle 16-u24 : une valeur lue : 1
+OK   pipeline : sha256 du fichier signé 16-u24 : une valeur lue : 1
+OK   tekton/tasks/construire-builder:16-d12 (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/pipelines/builder-sbuild:16-d12 (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/tasks/construire-builder:16 (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/pipelines/builder-sbuild:16 (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/tasks/construire-builder:07d (lue au matin du 25/12) : une valeur lue : 1
+OK   tekton/pipelines/builder-sbuild:07d (lue au matin du 25/12) : une valeur lue : 1
+## RP-1 : sources et ancres
+OK   RP-1 construire-builder : sha256 de la copie = tâche jouée par le banc : 64a4cbe5678f10e9bf814d4a8791e38c52a366ea452063ceefa683b39733f896
+OK   RP-1 construire-builder : copie : suivi et égal à HEAD
+OK   construire-builder en service : sha256 du fichier signé (journal) : 6b6398c145ee9b50009d184e819519af76625aee2e49609405510f6d3d545965
+OK   construire-builder en service : signature acceptée : acceptée
+OK   RP-1 pipeline : copie : suivi et égal à HEAD
+OK   RP-1 pipeline : sha256 de la copie = prédictions : 9552a845d6225d3dfe85771f7f4ea95223cb729462c86467bcd8dcaecef5acef
+OK   pipeline en service : sha256 (u24-t2-signer-pipeline.log) : b00e795262b574e45b1825b4373951369463fd9e8322223d9d44cc8bfa26500a
+OK   pipeline en service : signature acceptée : acceptée
+OK   épingle provisoire de construire = bundle en service de construire-builder : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:3a3c57c42bfc835589b49a0edada429879190066e0d8b4eb47318ca4cbca1bcd
+OK   journal de bundles-taches : suivi et égal à HEAD
+OK   RP-6 construire-builder : BUNDLE POUSSÉ dans u24-r13-t2-bundles-taches.log : une valeur lue : 1
+OK   RP-6 construire-builder : égal au digest prédit (journal de signer-taches) : sha256:6802c974d5822c3717e50080404b61b0255e3152c8bcf8a4e9704e4e3555b127
+OK   RP-6 épingle de construire : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:6802c974d5822c3717e50080404b61b0255e3152c8bcf8a4e9704e4e3555b127
+OK   RP-6 occurrences de 3a3c57c4 (construire-builder, provisoire) : 0
+OK   RP-6 occurrences de 6802c974 (construire-builder) : 1
+OK   RP-6 chemins qui diffèrent entre copie et rendu : spec.tasks.3.taskRef.params.0.value
+rendu builder-sbuild : 826 lignes, sha256 8ee6a6301cb899ce57471e56d0e4e92c4c714ff8faecdc926a426b12930d9742
+OK   RP-6 tekton/tasks/construire-builder:16-u24-r13 servie par le vrai Zot (anonyme) : sha256:6802c974d5822c3717e50080404b61b0255e3152c8bcf8a4e9704e4e3555b127
+RP-5 builder-sbuild : signée à 2026-12-25T21:50:44Z, sha256 ae479b97a0cae80b1fa4c2553e93f697078e58268704d7c4bbda1e78659a627e
+OK   RP-5 builder-sbuild : signature vérifiée par la clé publique : acceptée
+OK   RP-5 builder-sbuild : occurrences de 6802c974 à remplacer : 1
+OK   RP-5 builder-sbuild : la copie altérée diffère : oui
+OK   RP-5 builder-sbuild : copie qui ré-épingle construire-builder 3a3c57c4 : refusée
+OK   RP-5 builder-sbuild : contenu signé = référence (norme des pipelines) : égal
+OK   RP-5 builder-sbuild : structure du signé = structure de la référence (norme des pipelines) : 7acc114e0d67581c
+relevé (non compté) builder-sbuild, comparaison stricte : égal
+OK   RP-5 contenu signé et copie, chemins qui diffèrent : spec.tasks.3.taskRef.params.0.value
+Zot jetable : 127.0.0.1:5078 (TZ=Europe/Paris, décalage de l'époque 0 : +01:00)
+OK   RP-2 construire-builder : bundle du fichier signé 16-u24 : sha256:3a3c57c42bfc835589b49a0edada429879190066e0d8b4eb47318ca4cbca1bcd
+OK   RP-2 prefetch : épingle = bundle de 16-matrice-complete/auto-amorcage/taches/prefetch-deb.signee.yaml : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   RP-2 prefetch-noble : épingle = bundle de 16-matrice-complete/ubuntu2404/taches/prefetch-deb.signee.yaml : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+OK   RP-2 preparer : épingle = bundle de 16-matrice-complete/ubuntu2404/taches/preparer-builder.signee.yaml : sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:a4ec4cdec51d52068f4c4f8484d3f96196c6e44fd7e10e068273044d82ccc9d6
+OK   RP-2 publier : épingle = bundle de 16-matrice-complete/../08-trust-plane/politique/taches/publier-image.signee.yaml : sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   RP-2 builder-sbuild : bundle du fichier signé 16-u24 : sha256:858edfad2b8d71817ec790ca623fa5a612680768b953bc800566c41229af7be9
+OK   RP-7 builder-sbuild : deux poussées dans le Zot jetable, même digest : sha256:25756fe74e7054fdbc458f66843d849bdc72c323f3b887a0288fc89c85af8e13
+BUNDLE PRÉDIT builder-sbuild : sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:25756fe74e7054fdbc458f66843d849bdc72c323f3b887a0288fc89c85af8e13
+Zot jetable arrêté et effacé
+ubuntu2404/racine-debian13/pipelines/builder-sbuild.signee.yaml : sha256 ae479b97a0cae80b1fa4c2553e93f697078e58268704d7c4bbda1e78659a627e
+# fin de l'étape signer-pipeline : 2026-12-25T21:50:46Z
