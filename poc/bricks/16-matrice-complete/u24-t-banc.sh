@@ -9,7 +9,9 @@
 #   tekton.dev/pipelineTask prefetch-noble, lot monté) ; essai-u24-preparer (runc, Go et Node par digest) ; essai-u24-construire
 #   (Kata, privilégié, script entier par exec, puis relevés par un second exec) ; tout retiré à la fin, même en échec
 # Valeurs lues dans les fichiers (journaux, listes, scripts de BE1b et L1, pipeline bookworm signée), jamais recopiées.
-# Usage (racine du dépôt) : ACCORD="Banc complet (Reco.)" DISTRO=rke2 mise exec -- bash poc/bricks/16-matrice-complete/u24-t-banc.sh
+# Usage (racine du dépôt), hors de l'application Claude pour que le retrait survive à son arrêt :
+#   systemd-run --user --wait --collect --unit=u24-t-banc -p TimeoutStopSec=1500 -p WorkingDirectory="$PWD" -E PATH="$PATH" -E DISTRO=rke2 \
+#     -E ACCORD="<réponse>" "$(command -v mise)" exec -- bash poc/bricks/16-matrice-complete/u24-t-banc.sh
 #   (journal : resultats/u24-t-banc.log ; passage 1 renommé u24-t-banc-passage1.log ; refuse de tourner s'il existe : le renommer en -passageN.log avant de repasser)
 set -euo pipefail
 export LC_ALL=C
@@ -35,6 +37,8 @@ PODS="essai-u24-prefetch essai-u24-preparer essai-u24-construire"
 LIMITES='{"cpu": "2", "memory": "6Gi"}'
 DEFAUTS=$(yq -o=json '.default' "$B/08c-durcissement/politiques/tekton-defauts.yaml")
 ECARTS=0
+MEM_DEPART=12000   # Mo : sc-build peut encore grossir d'environ 7 Go (10 Go alloués, 3,2 à 3,3 mesurés), plus une marge
+MEM_MIN=3000       # Mo
 J=$RES/u24-t-banc.log
 
 attendu() { [ "$2" = "$3" ] && echo "OK   $1 : $2" || { echo "KO   $1 : $2 (attendu : $3)" >&2; exit 1; }; }
@@ -217,11 +221,29 @@ depouiller() { # dossier : relevés du second exec (releves.txt) confrontés aux
   fi
 }
 
+mem_dispo() { awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo; }
+garde() { # passage 3 : mémoire de l'hôte toutes les 2 s ; sous MEM_MIN Mo, retrait des pods du banc (le script échoue puis retire tout)
+  local m min=999999 agi=non
+  while :; do
+    m=$(mem_dispo); [ "$m" -lt "$min" ] && { min=$m; echo "$min" > "$T/mem-min.txt"; }
+    if [ "$m" -lt "$MEM_MIN" ] && [ "$agi" = non ]; then
+      agi=oui; echo "GARDE $(date -u +%H:%M:%S) : $m Mo disponibles sur l'hôte (seuil $MEM_MIN), retrait des pods du banc"
+      # shellcheck disable=SC2086
+      kubectl delete pod -n "$NS" $PODS --ignore-not-found --wait=false < /dev/null || true
+    fi
+    sleep 2
+  done
+}
+
 etape_banc() {
   local p x=$T/construire l rc=0 m l1 l2 dbt t0 f n
   [ -s "$W/sec-ok" ] || { echo "KO   étape sec non tenue (marqueur sec-ok absent) : rien n'est créé" >&2; exit 1; }
   attendu "copies jugées par sec (sha256 du marqueur)" "$(cut -d' ' -f2,3,4 "$W/sec-ok")" "$(sha "$COP_PF") $(sha "$COP_PR") $(sha "$COP_CB")"
   echo "étape sec tenue à $(cut -d' ' -f1 "$W/sec-ok")"
+  # passage 3 : au passage 2 (24/12), lancé avec 4206 Mo disponibles, le noyau a tué l'application, puis la VM sc-confiance
+  local dispo; dispo=$(mem_dispo)
+  [ "$dispo" -ge "$MEM_DEPART" ] || { echo "KO   mémoire disponible de l'hôte : $dispo Mo (au moins $MEM_DEPART) : rien n'est créé" >&2; exit 1; }
+  echo "OK   mémoire disponible de l'hôte au départ : $dispo Mo (seuil $MEM_DEPART ; garde à $MEM_MIN)"
   valeurs
   rendre > "$T/rendre.log"; echo "rendu : $(grep -c '^OK' "$T/rendre.log") contrôles OK"
   echo "## lecture seule : politique noble et ConfigMap du lot"
@@ -242,7 +264,9 @@ etape_banc() {
   done
   kubectl get taskruns,pipelineruns -n "$NS" -o name < /dev/null | sort > "$T/runs-avant.txt"
   t0=$(date +%s)
-  trap retirer EXIT
+  garde & GARDE=$!
+  trap 'kill "$GARDE" 2> /dev/null || true; retirer' EXIT
+  trap 'exit 143' TERM INT HUP
   kubectl create -f "$T/pvc.json" < /dev/null > /dev/null
   echo "PVC $PVC créé à $(date -u +%H:%M:%S) (3Gi, classe par défaut)"
   pod_court essai-u24-prefetch pod-prefetch.json dns prefetch resultat
@@ -332,7 +356,9 @@ etape_banc() {
   done
   kubectl get taskruns,pipelineruns -n "$NS" -o name < /dev/null | sort > "$T/runs-apres.txt"
   mesure "T-19 TaskRuns et PipelineRuns apparus pendant le banc" "$(comm -13 "$T/runs-avant.txt" "$T/runs-apres.txt" | grep -c . || true)" 0
-  retirer; trap - EXIT
+  kill "$GARDE" 2> /dev/null || true
+  retirer; trap - EXIT TERM INT HUP
+  echo "mémoire disponible de l'hôte, minimum pendant le banc : $(cat "$T/mem-min.txt") Mo"
   mesure "T-19 pods et PVC du banc restants" "$(for p in $PODS; do pod_existe "$p" && echo "$p"; done | grep -c . || true) $(kubectl get pvc -n "$NS" "$PVC" --ignore-not-found -o name < /dev/null | grep -c . || true)" "0 0"
   mesure "T-20 durée du banc sous 20 min, tirages compris ($(( $(date +%s) - t0 )) s)" "$([ $(( $(date +%s) - t0 )) -lt 1200 ] && echo oui || echo non)" oui
   mesure "script de construction : code" "$rc" 0
@@ -340,12 +366,15 @@ etape_banc() {
   [ "$ECARTS" = 0 ]
 }
 
-# passage 1 : « Banc complet (Reco.) », reprises non comprises, donc plus admis ; passage 2 : réponse à la question de reprise
-case ${ACCORD:-} in "Relance (Reco.)"|"Relance, reprises incl.") ;; *) echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1 ;; esac
+# passage 1 : « Banc complet (Reco.) », reprises non comprises, donc plus admis ; passage 2 : « Relance (Reco.) », consommé le 24/12
+# (tué par manque de mémoire de l'hôte) ; passage 3 : réponse à la question suivante
+case ${ACCORD:-} in "Relance gardée (Reco.)"|"Gardée, reprises incl.") ;; *) echo "REFUS : ACCORD absent ou différent de la réponse du propriétaire"; exit 1 ;; esac
 [ ! -e "$J" ] || { echo "journal de premier passage présent : $J ; le renommer en -passageN.log avant de repasser" >&2; exit 1; }
 [ ! -e "$T" ] || { echo "existe déjà : $T" >&2; exit 1; }
 mkdir -p "$T"
+trap : TERM INT HUP   # arrêt de l'unité : le shell principal attend le retrait, joué par le sous-shell ; sed et tee l'écrivent
 { echo "# u24-t-banc.sh, accord « $ACCORD », $(date -u +%Y-%m-%dT%H:%M:%SZ), HEAD $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha "$0" | cut -c1-16)"
   etape_banc
-  echo "# fin, $(date -u +%Y-%m-%dT%H:%M:%SZ)"; } 2>&1 | sed -e "s#$HOME#~#g" -E -e 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#[adresse masquée]#g' | tee "$J"
+  echo "# fin, $(date -u +%Y-%m-%dT%H:%M:%SZ)"; } 2>&1 | (trap '' TERM INT HUP; exec sed -u -e "s#$HOME#~#g" -E -e 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#[adresse masquée]#g') \
+  | (trap '' TERM INT HUP; exec tee "$J")
 exit "${PIPESTATUS[0]}"

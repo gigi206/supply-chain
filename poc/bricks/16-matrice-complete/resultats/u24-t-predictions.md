@@ -906,6 +906,33 @@ Le script de construction tourne toujours par `exec` sans `-i`. C'est voulu : la
 - Tout est retiré à la fin, même en cas d'échec.
 - Les reprises ne sont comprises que si la réponse les nomme. **Borne** de « Relance, reprises incl. » : au plus deux passages de plus, avec le même script au même commit, et pour une cause externe seulement (5xx, DNS). Toute correction de la copie ou du banc se redemande.
 
+### Résultat du banc, passage 2 (24/12, lancé à 09:54:20Z) : tué par manque de mémoire de l'hôte, aucune mesure
+
+**Accord** : « Relance (Reco.) », question à 2026-12-18T17:24:35Z, réponse à 2026-12-24T09:52:34Z (journal de la session) ; reprises non comprises. Script de `28aac721`, inchangé.
+
+**Aucune prédiction n'est jugée.** Le [journal](u24-t-banc-passage2.log) est vide : `sed` gardait sa sortie en tampon, perdue avec le processus. Le cache (renommé `banc-passage2`) montre le rendu et l'admission à blanc jusqu'à 09:54:22Z, et aucun relevé du pod de prefetch, qui n'est donc pas allé au bout de sa lecture.
+
+**Ce qui s'est passé** (journal du noyau de l'hôte) :
+- 09:54:20Z : lancement avec **4 206 Mo disponibles**, sans échange. Quatre-vingt-dix secondes plus tôt, 7 385 Mo.
+- 09:58:16Z : une garde ajoutée par la session relève 1 929 Mo et demande le retrait du pod de construction, qui n'existait sans doute pas encore. Elle ne pouvait pas rendre de mémoire à l'hôte.
+- 09:58:31Z et 10:01:44Z : le noyau tue l'application Claude, donc le banc, avant son retrait. L'heure exacte de la mort du banc n'est pas relevée.
+- 10:01:49Z : le noyau tue la VM `sc-confiance` (plan de contrôle, etcd), arrêt brutal. `sc-stockage` et `sc-build` s'arrêtent à 10:02:34Z et 10:02:35Z, cause non établie.
+
+**Occupation à la première coupure** : 23,7 Go de mémoire partagée (surtout `/tmp`, en mémoire), 19,0 Go pour les trois VM, 6,7 Go pour deux `rustc`. `sc-build` n'a pas dépassé 3,3 Go : le banc n'a pas fait grossir la VM, mais il a été lancé sans marge.
+
+**Erreurs de la session** : lancement sans seuil de mémoire ; garde ajoutée hors de la portée annoncée, non commitée et inefficace ; banc rattaché à l'application, donc tué avec elle.
+
+**À vérifier au prochain allumage** : le PVC `essai-u24-t` et le pod `essai-u24-prefetch` sont sans doute restés dans `builds`. Leur retrait est dans l'accord (« tout est retiré à la fin, même en cas d'échec »). L'état d'etcd et des services de `sc-confiance` est à relire.
+
+### Passage 3 : retouches (à sec, avant la question)
+
+- **Mémoire** : rien n'est créé sous 12 000 Mo disponibles. `sc-build` a 10 Go alloués et 3,3 Go au plus mesurés : elle peut encore grossir d'environ 7 Go. Pendant le banc, une garde retire les pods du banc sous 3 000 Mo ; elle arrête la hausse, sans rendre la mémoire déjà prise. Le minimum est écrit au journal.
+- **Journal** écrit ligne à ligne (`sed -u`).
+- **Lancement par `systemd-run --user`**, hors de l'application. L'arrêt de l'unité joue le retrait : éprouvé en local sur un script témoin, directement et sous `mise exec`. L'essai a montré deux défauts, corrigés : le shell principal mourait avant le retrait, et `kill` d'une garde déjà morte arrêtait le `trap` sous `set -e`.
+- Un arrêt par SIGKILL ou une coupure de l'hôte laisserait encore les objets en place.
+
+Prédictions T-7 à T-20, entrée et portée du passage 2 inchangées. S'y ajoutent les retraits de pods par la garde, si elle se déclenche.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**
