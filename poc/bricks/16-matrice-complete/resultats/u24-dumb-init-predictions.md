@@ -69,3 +69,22 @@ La question de sortie ne se posera qu'après le verdict, dans un envoi à part.
 ## Relectures
 
 Le conseiller a demandé ce relevé avant l'écriture, puis a relu ce texte sur `6582ff3e`. Retouches faites ensuite, **non relues** : 100 commits et compte des auteurs, 404 de Scorecard, une reprise nommée, lecture du changelog de sbuild.
+
+## Résultat (25/12/2026) : relevé fait, 0 écart
+
+Passage unique, de 19:53:32Z à 19:53:35Z, sur `1f77c74a` ([journal](u24-dumb-init.log)) : 7 requêtes, aucune reprise, aucun arrêt.
+
+| N° | Issue | Mesure |
+|---|---|---|
+| DI-1 | **tenue** | sept réponses en 200, depuis les deux hôtes nommés |
+| DI-2 | **tenue** | dernière release : v1.2.5, publiée le 2021-02-02, soit **2 151 jours** ; première étiquette égale à la première release |
+| DI-3 | **tenue** | 0 commit sur 90 jours ; le dernier est du 2026-04-02 (267 jours), le précédent du 2022-12-05 |
+| DI-4 | **tenue** | dépôt non archivé |
+
+Autres mesures :
+- Scorecard **3,1** (relevé du 2026-11-30) : `Maintained` 0, `Security-Policy` 0, `Signed-Releases` 0, `Code-Review` 6 ;
+- aucun avis de sécurité publié par le dépôt ; aucune signature ni provenance parmi les fichiers des cinq dernières releases ;
+- 12 auteurs distincts sur les 100 derniers commits (2018 à 2026), robots compris ; un seul commit depuis 2022, qui ajoute un workflow de revue de sécurité ;
+- propriétaire : une organisation ; licence MIT ; 34 tickets et PR ouverts.
+
+**Lecture écrite d'avance, appliquée** : DI-2 tenue, donc le cas « aucune release depuis plus de 12 mois » du doc 04 est **réalisé à la lettre**, pour le projet entier. La [grille du verdict](verdict-u24-dumb-init.md) est posée au propriétaire.
