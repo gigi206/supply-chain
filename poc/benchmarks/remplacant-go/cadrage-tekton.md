@@ -46,3 +46,10 @@ Les digests des deux bundles se calculent depuis les fichiers signés : la pipel
 **À savoir** : la pipeline signée porte le même nom que celle du service, `prefetch-sources-sample-app`. Elle ne la remplace pas : un PipelineRun cite un bundle par digest. Le tag prévu est neuf, `closure`.
 
 **Dû ensuite, à sec** : les modes du cluster (relevé, poussée des trois bundles, PipelineRun d'essai), écrits après la signature, car le digest du bundle de la pipeline en dépend.
+
+## Signature réelle (2026-12-25, 12:19:05Z à 12:19:08Z)
+
+Sur accord du propriétaire (« 1 », Signer la pipeline). 53 contrôles, 0 écart ; journal : [tekton-signature-reelle.txt](resultats/tekton-signature-reelle.txt). Relue à part à 12:19:12Z avec `taches.pub` : acceptée.
+- **Fichier signé** : [prefetch-sources-sample-app.closure.signee.yaml](pod/prefetch-sources-sample-app.closure.signee.yaml), sha256 `fa76a56c2f20e5b379153851d56819d4e4d9a408e07b8292cb4b2be93d4558eb`.
+- **Digest prévu de son bundle** : `sha256:b55e2ccad50f0af65f5785b0e9f87add3f55043b4388eee83ead79dff0a7e98c` (deux poussées au Zot jetable, même digest).
+- Rien dans le vrai Zot, rien dans le cluster, VM éteintes. La pipeline en service n'est pas touchée.

@@ -746,3 +746,4 @@ sur l'hôte. Ni publiée, ni signée, ni essayée dans un pod. L'essai « à ref
   Signature répétée le même jour avec des clés jetables, 0 écart ; **signée** à 11:06:06Z sur accord (« 1 »), sur l'hôte seulement : `pod/publier-fermeture.closure.signee.yaml`. Ni bundle publié, ni liste revue.
 - **Additif du 2026-12-25T11:10:13Z : passage par Tekton préparé à sec.** Pipeline `prefetch-sources-sample-app` de closure (gabarit de la brique 06, trois valeurs changées) et trois bundles, répétés avec des clés jetables et un Zot jetable, 0 écart. La vraie signature de la pipeline attend un accord ;
   rien dans le vrai Zot ni dans le cluster. Détail : [cadrage-tekton.md](cadrage-tekton.md).
+- **Additif du 2026-12-25T12:19:08Z : pipeline d'essai signée** par la clé des tâches (« 1 »), 53 contrôles, 0 écart ; bundle prévu `b55e2cca…`, ni publié ni en service.
