@@ -1,0 +1,25 @@
+# signer, début 2026-12-25T20:46:49Z, 39c7135e, tkn 0.46.2
+accord du propriétaire : « 1 (Signer et jouer) »
+== deb
+OK   fichier, objet de l'accord : 32c863aee15a2b30dd1259b04d8879b2745b6730d38816814c7f706255c771f7
+OK   témoin, pipeline en service : clé des tâches, clé jetable, bundle : acceptée refusée sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   tkn pipeline sign, code : 0
+OK   signée : sa clé, clé b, l'autre clé : acceptée refusée refusée
+OK   signée, hors signature = fichier ; lignes de signature : égal 1
+OK   négatif 1 : contenu, signature : différent refusée
+OK   négatif 2 : contenu, signature : différent refusée
+OK   deux poussées, même digest : sha256:8b9e25ea24c20c126f30eefee7b7a7f0387b69f154a1040943adfbb6ca5fe714
+     bundle prévu : sha256:8b9e25ea24c20c126f30eefee7b7a7f0387b69f154a1040943adfbb6ca5fe714
+== rpm
+OK   fichier, objet de l'accord : dad281cf78acfc6096bef5dc9c21950c8283075b50636d05e5516a9638f6ca04
+OK   témoin, pipeline en service : clé des tâches, clé jetable, bundle : acceptée refusée sha256:7d361cb1d5ea9b7994727f839bc4365a29e4ebdc7948fceff4176b4a371abd6a
+OK   tkn pipeline sign, code : 0
+OK   signée : sa clé, clé b, l'autre clé : acceptée refusée refusée
+OK   signée, hors signature = fichier ; lignes de signature : égal 1
+OK   négatif 1 : contenu, signature : différent refusée
+OK   négatif 2 : contenu, signature : différent refusée
+OK   deux poussées, même digest : sha256:2643134b8052315c8941f2bae51856b3f103826d8c547286c8f6786348f21f32
+     bundle prévu : sha256:2643134b8052315c8941f2bae51856b3f103826d8c547286c8f6786348f21f32
+écrite : suite/sample-app-deb.closure.signee.yaml, sha256 76038d58bad3bfdda3b2464b6542ff9cee84a976e8eb0e6039469bea2d534e4c
+écrite : suite/sample-app-rpm.closure.signee.yaml, sha256 88c4df229a13c544c13adb88771b9968c9d6ecdc247ad3f706c00d89df6c3b99
+## bilan : 16 contrôles, 0 écart(s), fin 2026-12-25T20:46:50Z
