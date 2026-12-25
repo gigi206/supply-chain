@@ -85,3 +85,26 @@ Les digests des deux bundles neufs ne se prédisent pas ici : ils dépendent de 
 ## Relectures
 
 Texte et pipeline relus par le conseiller **après** `d5b79721`. Retouches faites ensuite, **non relues** : `u24-r13-epingles.sh`, RP-1, RP-2 et RP-4, règle sur les VM, « Jugé à B ».
+
+Script relu par le conseiller **après** `aba29722`, avant toute VM : aucun défaut à corriger, script inchangé. Contrôle ajouté sur son conseil, à sec : le remplacement de l'épingle joué sur une copie avec un digest inventé, conforme. **Écart** : `sec` et `repetition`, locales et sans clé, ont tourné avant cette relecture.
+
+## Résultat (25/12/2026) : signé et publié, 0 écart
+
+Neuf étapes jouées une fois chacune, un commit par journal. RP-1 à RP-9 tenues. Aucune reprise.
+
+| Étape | Fin (UTC) | Résultat |
+|---|---|---|
+| [`sec`](u24-r13-t2-sec.log), [`repetition`](u24-r13-t2-repetition.log) | 21:42:35Z, 21:42:55Z | RP-1, RP-2 |
+| [`vm-demarrer`](u24-r13-t2-vm-demarrer.log) | 21:49:55Z | deux VM démarrées à 21:45:59Z, tout répond après 236 s |
+| [`admission`](u24-r13-t2-admission.log) | 21:50:25Z | RP-3, RP-4 : deux dry-run admis, rien créé, quatre épingles servies |
+| [`signer-taches`](u24-r13-t2-signer-taches.log), [`bundles-taches`](u24-r13-t2-bundles-taches.log) | 21:50:31Z, 21:50:40Z | RP-5, RP-7 |
+| [`signer-pipeline`](u24-r13-t2-signer-pipeline.log), [`bundles-pipeline`](u24-r13-t2-bundles-pipeline.log) | 21:50:46Z, 21:51:01Z | RP-5 à RP-9 : une épingle changée, étiquettes et catalogue inchangés, audit en hausse |
+| [`vm-arreter`](u24-r13-t2-vm-arreter.log) | 21:52:45Z | deux VM éteintes en 94 s, sans forcer |
+
+**Publié sous `16-u24-r13`** :
+- `tekton/tasks/construire-builder` → `sha256:6802c974d5822c3717e50080404b61b0255e3152c8bcf8a4e9704e4e3555b127` ;
+- `tekton/pipelines/builder-sbuild` → `sha256:25756fe74e7054fdbc458f66843d849bdc72c323f3b887a0288fc89c85af8e13`.
+
+**Ce que ce résultat ne dit pas**
+- Tekton n'a encore exécuté ni cette tâche ni cette pipeline : c'est B. La porte ne les connaît pas.
+- **Événements Kubernetes** : l'autre session a lu que leur collecte est muette dans Loki depuis le 12/12 à 07:27:10Z, l'observateur d'Alloy s'arrêtant quand l'API ne répond pas à son démarrage (non vérifié ici). Mes contrôles Grafana portent sur les journaux des pods et sur l'audit, pas sur les événements. Ceux des essais Ubuntu depuis cette date n'y sont donc sans doute pas.

@@ -1,0 +1,10 @@
+# u24-r13-t2.sh vm-arreter, 2026-12-25T21:51:10Z, HEAD b677297e, script ff540ca7d3193f90
+accord du propriétaire, recopié : « Signer et publier »
+avant : sc-stockage allumée ; sc-confiance allumée ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 24258 Mo ; /home 38414 Mo libres
+VM démarrées par vm-demarrer, seules arrêtées : sc-stockage sc-confiance
+sc-stockage : arrêt demandé à 2026-12-25T21:51:11Z
+sc-confiance : arrêt demandé à 2026-12-25T21:51:11Z
+OK   sc-stockage : éteinte
+OK   sc-confiance : éteinte
+après : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 36561 Mo ; /home 43071 Mo libres ; 94 s
+# fin de l'étape vm-arreter : 2026-12-25T21:52:45Z
