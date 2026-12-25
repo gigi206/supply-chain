@@ -305,3 +305,4 @@
 16 Ubuntu 24.04 : L2 faite	2026-12-25T19:47:08Z	sur « Continue » (19:36:27Z), accord du 18/11 (local, sans réseau) ; 35 OK, 0 écart ; verrou candidat f725480a, 153 lignes (150 + F de 3) ; dumb-init sans verdict : relevé à autoriser avant P
 16 Ubuntu 24.04 : relevé de dumb-init	2026-12-25T19:53:35Z	« Lancer relevé (Reco.) » (19:51:30Z) ; 7 requêtes, 0 écart ; dernière release 2021-02-02 (2151 jours), Scorecard 3,1, non archivé ; grille du verdict écrite
 16 Ubuntu 24.04 : verdict de dumb-init	2026-12-25T20:04:03Z	« 1 » = « Risqué (Reco.) » (question 19:56:21Z) ; inscrit au doc 04 ligne 155 ; cible suspendue ; question de sortie à préparer
+16 Ubuntu 24.04 : question de sortie, à sec	2026-12-25T20:09:23Z	après « Risqué » pour dumb-init : racine Debian 13 (reco), retirer, laisser suspendue ; la 16 à 502,1 h, borne 355 à 405 h dépassée ; relue sur c2dbc9b1, retouches non relues
