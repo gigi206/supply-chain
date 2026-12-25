@@ -941,6 +941,37 @@ Le script de construction tourne toujours par `exec` sans `-i`. C'est voulu : la
 
 Prédictions T-7 à T-20, entrée et portée du passage 2 inchangées. S'y ajoutent les retraits de pods par la garde, si elle se déclenche.
 
+### Résultat du banc, passage 3 (25/12, retrait à 10:33:28Z) : tenu, 1 écart de motif
+
+**Accord** : « Relance gardée », question à 2026-12-25T10:18:37Z, réponse à 2026-12-25T10:22:45Z (journal de la session) ; reprises non comprises. [Journal](u24-t-banc.log), script de `90ab4aff`, 362 s. Mémoire de l'hôte : 20 726 Mo au départ pour un seuil de 17 876, 14 403 Mo au minimum ; la garde n'a pas servi.
+
+| # | Résultat |
+|---|---|
+| T-7 à T-10 | tenues ; prefetch en 113 s, DNS au premier essai, preparer en 8 s |
+| Entrée d'un `exec` sans `-i` | `pipe:[…]`, comme prédit : **un tube, pas `/dev/null`**. Celle du processus 1 est aussi un tube |
+| T-11 | tenue : amorce installée en 30 s (2 s en local), code 0 |
+| T-12 | tenue : racine bâtie **pour la première fois**, 171 paquets, 0 différence ; `constructeur` à l'UID 1000 |
+| T-13 | tenue sur le fond ; **1 écart de motif**, lu plus bas |
+| T-14 | tenue : chroot `835c2f4a…`, 386 048 000 octets, 0 différence par entrée avec `a1` |
+| T-15 | tenue : 132 paquets, `sources.list` en `https`, `/usr` fusionné |
+| T-16 | Go et `bin/node` ajoutés ; relevés ci-dessous |
+| T-17 | tenue, mais pas par le pic affiché, lu plus bas |
+| T-18 à T-20 | tenues : trois pods dans Loki, aucun TaskRun, tout retiré, 362 s |
+
+**Relevés de T-16** (une seule construction, sans second passage pour les comparer) :
+- couche racine `bb953d7e…`, 224 519 680 octets ;
+- chroot avec Go `978a326a…`, puis avec Go et Node `3ec94193…` (784 138 240 octets) ;
+- couche du chroot `5fb368fa…`, 784 148 480 octets ;
+- manifeste `4f4bc2bc5aad22a67f79d7b5eea7b5efe7f10fdd395c6aeb3bd03dcc80f72c39`.
+
+**L'écart de T-13** est un faux positif : le motif compte le texte du crochet, que `mmdebstrap` recopie (« I: running --customize-hook… »). Aucune ligne ne commence par `W:`. Le banc bookworm avait le même écart ; le motif avait été repris sans être corrigé.
+
+**Le pic du tmpfs est faux** : « 406 Mo sur 87 relevés », alors que les étapes montent à 1 710 Mo. L'échantillonneur s'arrête au premier échec de `du` (fichier disparu pendant la mesure), sous `set -euo pipefail`. Le mécanisme est reproduit en local ; l'instant de l'arrêt dans le pod n'est pas lu. C'est aussi l'explication des 395 Mo de bookworm, notés « non expliqué » au jalon B. La limite de 4 Gi se juge par `memory.peak` : 2 396 438 528 octets. Seul le message est faux, aucune sortie n'en dépend. La copie n'est pas modifiée ici, pour rester celle que le banc a jugée.
+
+**Ce que le passage 3 établit** : une entrée ouverte explique la coupure du passage 1, et le remède tient en place. L'entrée d'une étape de TaskRun n'est pas lue. Sur le téléchargement resté inachevé au passage 2 : 113 s ici, avec assez de mémoire ; cela appuie un ralentissement par l'hôte, sans le prouver.
+
+**Reste pour T** : l'envoi 2 (pipeline, signature, bundles `16-u24`), avec ses prédictions avant la question.
+
 ## Budget
 
 À 16:08:19Z le 14/12, la borne calendaire de la 16 vaut **234,1 h**, depuis 2026-12-04T22:00:45Z, pour 160 h estimées. Le seuil des 2× (320 h) tombera vers le **2026-12-18 à 06:00Z**. Restent T (ce document, plus gros que celui de bookworm), B, L2, P, D (avec BE2), Q, S et RV. **La décision des 2× arrivera avant la fin de la cible Ubuntu.**

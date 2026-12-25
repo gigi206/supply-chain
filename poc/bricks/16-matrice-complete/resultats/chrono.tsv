@@ -297,3 +297,4 @@
 16 Ubuntu 24.04 : T, cause et sec passage 2	2026-12-18T17:19:52Z	u24-t-debconf.sh (A 124, B 0) ; copie corrigée (DEBIAN_FRONTEND) ; sec 73 cas 0 écart (17:18:21Z-17:18:54Z) ; banc retouché (entrée, diagnostic)
 16 Ubuntu 24.04 : T, essai C	2026-12-18T17:24:20Z	u24-t-entree.sh (89011b29) : segment réel, entrée ouverte, mm chroot 0, 835c2f4a ; KO de motif (fifo) ; banc retouché (/proc/1/fd/0, accord)
 16 Ubuntu 24.04 : T, banc passage 2 (tué) et retouches	2026-12-25T10:14:18Z	lancé le 24/12 à 09:54:20Z, 4206 Mo disponibles ; noyau : claude-desktop puis sc-confiance tués ; aucune mesure ; seuil 12000 Mo, sed -u, systemd-run
+16 Ubuntu 24.04 : T, banc passage 3 tenu	2026-12-25T10:34:33Z	362 s ; racine 171/0, chroot 132/0 et 835c2f4a, manifeste 4f4bc2bc ; 1 écart de motif (W:) ; pic faux expliqué (échantillonneur arrêté)
