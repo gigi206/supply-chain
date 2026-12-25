@@ -158,3 +158,9 @@ Borne du chantier « racine Debian 13 » : 80 h, jusqu'au 2026-12-29T04:12:55Z.
 ## Relectures
 
 Approche relue par le conseiller avant l'écriture ; texte relu **après** `08491d02`. Retouches faites ensuite, **non relues** : place mesurée par l'autre session, retrait devenu un choix, `alloy` avant `reprise`, accord détaillé. Contrôle ajouté sur son conseil, à sec : aucune des quinze empreintes exclues ne figure dans les six fichiers signés.
+
+**Script** relu par le conseiller **après** `0918b879`, avant toute VM ; deux demandes précédentes n'avaient pas abouti (délai dépassé). **Écart** : `sec`, locale et sans clé, a tourné avant cette relecture ([passage 1](u24-r13-b-sec-passage1.log), 0 écart). Retouches faites ensuite, **non relues** :
+- une suppression qui dépasse son délai n'arrête plus le script avant la liste des objets restants ;
+- la disparition d'un pod étranger au run est relevée, sans arrêter ; PipelineRuns, TaskRuns et volumes restent contrôlés.
+
+Joués à blanc après ces retouches, avec de faux outils, 14 cas conformes : retrait (4), relance d'Alloy (4), garde de place (3), images d'étape dans la provenance (3).

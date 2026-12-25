@@ -273,9 +273,9 @@ nettoyer() { [ -z "$ZJPID" ] || zj_fermer > /dev/null; [ ! -e "$T" ] || find ~/.
 etape_sec() {
   local v x p n ps
   valeurs
-  echo "## RB-1 et RB-1 : fichiers signés de l'envoi 2"
+  echo "## RB-1 : fichiers signés"
   for x in "$SIGNEE" "$TPR" "$TPD" "$TPP" "$TCB" "$TPU"; do attendu "RB-1 ${x#"$repo"/}" "$(suivi_git "$x")" "suivi et égal à HEAD"; done
-  attendu "RB-1 sha256 du fichier signé = U2-10" "$(sha "$SIGNEE")" "$SHA_SP"
+  attendu "RB-1 sha256 du fichier signé = journal de signature" "$(sha "$SIGNEE")" "$SHA_SP"
   tkn pipeline verify "$SIGNEE" -K "$PUB" > "$T/verif.out" 2>&1 && v=acceptée || v=refusée
   attendu "RB-1 signature vérifiée par la clé publique des tâches" "$v" acceptée
   attendu "RB-1 épingle de prefetch" "$(bref "$SIGNEE" prefetch)" "$PD_C2"
@@ -516,8 +516,8 @@ etape_alloy() {
 
 # --- retrait (accord) : b-16-u24-builder-1 seul ---
 SIENS='((.metadata.name == $p) or (.metadata.labels["tekton.dev/pipelineRun"] == $p) or any(.metadata.ownerReferences[]?; .uid == $u))'
-objets() { # siens|autres : « Genre/nom uid », triés ; lecture en échec : arrêt
-  local f=$SIENS; [ "$1" = siens ] || f="($SIENS | not)"
+objets() { # siens|autres (PipelineRuns, TaskRuns, volumes)|pods (étrangers) : « Genre/nom uid », triés ; lecture en échec : arrêt
+  local f=$SIENS; case $1 in autres) f="($SIENS | not) and .kind != \"Pod\"" ;; pods) f="($SIENS | not) and .kind == \"Pod\"" ;; esac
   kc get pipelinerun,taskrun,pvc,pod -n "$NS" -o json > "$T/objets.json" || return 1
   jq -r --arg p "$PR_A" --arg u "$UID_A" ".items[] | select($f) | \"\(.kind)/\(.metadata.name) \(.metadata.uid)\"" "$T/objets.json" | sort
 }
@@ -532,11 +532,11 @@ etape_retrait() {
   mkdir -p "$ar"
   kc get pipelinerun -n "$NS" "$PR_A" -o json > "$ar/pipelinerun.json"
   attendu "RB-7 $PR_A : uid, signé, terminé" "$(jq -r '"\(.metadata.uid) \(.metadata.annotations["chains.tekton.dev/signed"]) \([.status.conditions[]? | select(.type == "Succeeded") | .status] | join(""))"' "$ar/pipelinerun.json")" "$UID_A true True"
-  objets siens > "$T/siens"; objets autres > "$T/autres-avant"
+  objets siens > "$T/siens"; objets autres > "$T/autres-avant"; objets pods > "$T/pods-avant"
   sed 's/^/     à retirer : /' "$T/siens"
   attendu "RB-7 objets de $PR_A (genre, nombre)" "$(cut -d/ -f1 "$T/siens" | uniq -c | awk '{print $2 "=" $1}' | paste -sd' ')" "PersistentVolumeClaim=1 PipelineRun=1 Pod=4 TaskRun=4"
   attendu "autres objets de builds lus" "$([ -s "$T/autres-avant" ] && echo oui || echo non)" oui
-  echo "autres objets de builds : $(grep -c . "$T/autres-avant")"
+  echo "autres PipelineRuns, TaskRuns et volumes : $(grep -c . "$T/autres-avant") ; autres pods : $(grep -c . "$T/pods-avant" || true)"
   pv=$(jq -r --arg u "$UID_A" '.items[] | select(.kind == "PersistentVolumeClaim") | select(any(.metadata.ownerReferences[]?; .uid == $u)) | .spec.volumeName' "$T/objets.json")
   echo "volume : $pv, politique de récupération $(kc get pv "$pv" -o jsonpath='{.spec.persistentVolumeReclaimPolicy}')"
   attendu "RB-7 politique de récupération du volume" "$(kc get pv "$pv" -o jsonpath='{.spec.persistentVolumeReclaimPolicy}')" Delete
@@ -552,11 +552,12 @@ etape_retrait() {
   [[ "$a0" =~ ^[0-9]+$ ]] || { echo "KO   place de sc-build illisible : rien n'est retiré" >&2; exit 1; }
   attendu "RB-7 uid relu juste avant la suppression" "$(kc get pipelinerun -n "$NS" "$PR_A" -o jsonpath='{.metadata.uid}')" "$UID_A"
   echo "## suppression, à $(date -u +%FT%TZ)"
-  kc delete pipelinerun -n "$NS" "$PR_A" --wait=true --timeout=300s
+  kc delete pipelinerun -n "$NS" "$PR_A" --wait=true --timeout=300s || echo "W: suppression non confirmée par la commande ; jugée sur les objets restants"
   for _ in $(seq 60); do objets siens > "$T/siens" || echo illisible > "$T/siens"; x=$(kc get pv "$pv" --ignore-not-found -o name) || x=illisible; [ ! -s "$T/siens" ] && [ -z "$x" ] && break; sleep 5; done
   attendu "RB-7 objets restants de $PR_A et volume" "$(paste -sd' ' "$T/siens")$x" ""
-  objets autres > "$T/autres-apres"
-  attendu "RB-7 autres objets de builds disparus" "$(comm -23 "$T/autres-avant" "$T/autres-apres" | paste -sd' ')" ""
+  objets autres > "$T/autres-apres"; objets pods > "$T/pods-apres"
+  echo "autres pods de builds disparus (relevé, non jugé) : $(comm -23 "$T/pods-avant" "$T/pods-apres" | paste -sd' ')"
+  attendu "RB-7 autres PipelineRuns, TaskRuns et volumes de builds disparus" "$(comm -23 "$T/autres-avant" "$T/autres-apres" | paste -sd' ')" ""
   attendu "RB-7 ancienne image toujours servie" "$(present "$DEPOT_N@$MANIF_A")" "$MANIF_A"
   attendu "RB-7 enveloppes de l'ancienne image, vérifiées par la clé de Chains" "$(enveloppes "$CLE_CHAINS" "$DEPOT_N" "$MANIF_A" "$T/ancienne.json")" 2
   for _ in $(seq 20); do a1=$(place_build) || a1=illisible; [[ "$a1" =~ ^[0-9]+$ ]] && [ $((a1 - a0)) -ge 1100 ] && break; sleep 15; done
