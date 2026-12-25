@@ -164,3 +164,19 @@ Approche relue par le conseiller avant l'écriture ; texte relu **après** `0849
 - la disparition d'un pod étranger au run est relevée, sans arrêter ; PipelineRuns, TaskRuns et volumes restent contrôlés.
 
 Joués à blanc après ces retouches, avec de faux outils, 14 cas conformes : retrait (4), relance d'Alloy (4), garde de place (3), images d'étape dans la provenance (3).
+
+## Passage 1 (25/12/2026) : arrêté avant le PipelineRun, rien n'est construit
+
+| Étape | Fin (UTC) | Résultat |
+|---|---|---|
+| [`sec`](u24-r13-b-sec-passage2.log) | 23:06:25Z | RB-1 et RB-2 tenues |
+| [`vm-demarrer`](u24-r13-b-vm-demarrer-passage1.log) | 23:37:32Z | RB-3 tenue : 37 868 Mo pour 37 172, atteints après 28 min d'attente ; tout répond en 177 s |
+| [`alloy`](u24-r13-b-alloy-passage1.log) | 23:38:08Z | RB-6 tenue : 431 lignes d'événements transmises |
+| [`reprise`](u24-r13-b-reprise-passage1.log) | 23:39:28Z | RB-4 et RB-5 tenues |
+| [`retrait`](u24-r13-b-retrait.log) | 23:39:56Z | RB-7 et RB-8 tenues : dix objets retirés, 1 213 Mio rendus, 7 567 Mio libres |
+| [`build`](u24-r13-b-build-passage1.log) | — | RB-9 et RB-10 tenues, puis **refus** : 20 497 Mo disponibles pour un seuil de 20 691. Aucun PipelineRun créé |
+| [`vm-arreter`](u24-r13-b-vm-arreter-passage1.log) | 23:44:15Z | trois VM éteintes en 94 s |
+
+**Erreur de la session** : ma commande rendait le code de l'affichage, pas celui de l'étape. J'ai lu « code 0 », cru B terminé et demandé l'extinction dans le même envoi que la lecture du journal. Or l'accord comprenait un nouvel essai après un refus de seuil : VM allumées, il aurait suffi d'attendre 194 Mo. Il faut maintenant un second allumage, avec une nouvelle relance d'Alloy et un nouveau descellement. **Le script lui-même dit qu'une reprise de ce genre est une nouvelle question.**
+
+**Correction** : `build` attend la mémoire 30 min au plus avant de refuser, seuil inchangé. Le retrait n'est pas à refaire.

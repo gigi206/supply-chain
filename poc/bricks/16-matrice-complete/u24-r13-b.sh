@@ -714,7 +714,7 @@ fin_pr() { # attend la fin (3600 s au plus) ; « statut|raison » ; mémoire dis
   kc get pipelinerun -n "$NS" "$PR" -o json | jq -r '.status.conditions[] | select(.type == "Succeeded") | "\(.status)|\(.reason)"'
 }
 etape_build() {
-  local a hn0 hn1 au0 au1 ra0 ra1 r uid d dc t p pt img x v fin_s c tm lib mo pa pb pc pd pe j
+  local a hn0 hn1 au0 au1 ra0 ra1 r uid d dc t p pt img x v fin_s c tm lib mo pa pb pc pd pe j t0
   # disque : minuteur disque-metriques 1 min (19b/systemd) et collecte Prometheus 30 s ; l'attente de 180 s couvre ce délai
   accord; precedent sec vm-demarrer alloy reprise retrait
   x=$(kc get pipelinerun -n "$NS" b-16-u24-r13-builder-1 b-16-u24-r13-builder-2 --ignore-not-found -o name)   # lecture en échec : arrêt (set -e)
@@ -763,6 +763,13 @@ etape_build() {
   disque_build
   for _ in $(seq 60); do j=$(jeunesse); [ "$j" != "non prêt" ] && [ "$j" -ge 300 ] && break; sleep 10; done
   attendu "sc-build, son agent Cilium et CoreDNS prêts depuis 300 s au moins ($j s)" "$([ "$j" != "non prêt" ] && [ "$j" -ge 300 ] && echo oui || echo non)" oui
+  t0=$SECONDS   # mémoire de l'hôte : 30 min d'attente au plus, seuil inchangé (passage 1 : refus à la première lecture, 194 Mo manquants)
+  while ! ( seuils 0 ) > "$T/seuils.out" 2>&1; do
+    [ $((SECONDS - t0)) -lt 1800 ] || break
+    [ $(( (SECONDS - t0) % 300 )) -ge 30 ] || echo "  $((SECONDS - t0)) s : $(grep '^mémoire' "$T/seuils.out" || true)"
+    sleep 30
+  done
+  echo "attente de la mémoire : $((SECONDS - t0)) s"
   seuils 0
   sans_ecart "le PipelineRun"
   echo "## PipelineRun"
