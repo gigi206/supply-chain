@@ -34,3 +34,15 @@ Les digests des deux bundles se calculent depuis les fichiers signés : la pipel
 | **TK-8** | Garde de poussée : tag occupé, digest déjà présent, refusés ; le tag occupé ne bouge pas | un tag déplacé |
 
 **Non couvert à sec** : admission par le serveur, résolution des bundles, vérification par Tekton (`TrustedResourcesVerified`), Chains, horodatage. C'est l'objet de l'essai dans le cluster.
+
+## Répétition jouée (2026-12-25, 11:09:55Z à 11:10:13Z)
+
+**TK-1 à TK-8 tenues**, 53 contrôles, 0 écart au dernier passage. Journal des trois passages : [tekton-repetition.txt](resultats/tekton-repetition.txt).
+- **Premier passage, 2 écarts, tous deux dans le banc** : le témoin de TK-2 portait le dépôt `sample-app-deb` au lieu de `sample-app-sources` ; un test coupait « écart » au milieu d'un caractère accentué. Le rendu de la pipeline de closure n'a pas changé entre les passages (`2f1d13d7…`).
+- **Digests des deux tâches** refaits depuis les fichiers commités, `SOURCE_DATE_EPOCH` retirée : conformes à ceux annoncés à la signature.
+- **Trois valeurs changent** face à la pipeline en service : bundle de `prefetch-gomod`, bundle de `publier-fermeture`, dépôt (`builds/fermetures/essai`).
+
+**Objet de l'accord de signature** : rendu `2f1d13d74276b0a887c2a81cec281c647c687310fa0ae6b9aa03b0334e622d98` ; signée, hors ligne de signature, `6c9471bd3feeecbc5a39c76bd625f2d76eafc7642f57498b9e349bc6d78f91d8`. `signer` les exige et s'arrête sans `ACCORD`.
+**À savoir** : la pipeline signée porte le même nom que celle du service, `prefetch-sources-sample-app`. Elle ne la remplace pas : un PipelineRun cite un bundle par digest. Le tag prévu est neuf, `closure`.
+
+**Dû ensuite, à sec** : les modes du cluster (relevé, poussée des trois bundles, PipelineRun d'essai), écrits après la signature, car le digest du bundle de la pipeline en dépend.

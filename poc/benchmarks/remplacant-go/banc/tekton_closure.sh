@@ -21,8 +21,8 @@ E1=sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f; E2=s
 E3=sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71
 PAQUETS='[{"type": "gomod"}, {"type": "npm", "path": "web"}]'; DEPOT=$REG/builds/fermetures/essai
 # objet de l'accord, épinglé après la répétition : sha256 du rendu, puis de la signée hors ligne de signature
-RENDU=
-SANS_SIG=
+RENDU=2f1d13d74276b0a887c2a81cec281c647c687310fa0ae6b9aa03b0334e622d98
+SANS_SIG=6c9471bd3feeecbc5a39c76bd625f2d76eafc7642f57498b9e349bc6d78f91d8
 N=0; KO=0; pid=
 attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
 verifie() { tkn "$1" verify "$2" -K "$3" < /dev/null > "$W/verif.out" 2>&1 && echo acceptée || echo refusée; }
@@ -73,7 +73,7 @@ for x in "$P1@$D1|$T1|$S1" "$P2@$D2|$T2|$S2"; do IFS='|' read -r a b c <<< "$x"
 
 echo "## TK-2 témoin : pipeline en service refaite depuis le gabarit"
 attendu "pipeline en service, clé des tâches" "$(verifie pipeline "$SERVICE" "$PUB")" acceptée; refus "pipeline en service, clé jetable" "$SERVICE" "$W/b.pub"
-rendre "$REG/$P1@$E1" "$REG/$P2@$E2" "$REG/builds/fermetures/sample-app-deb" > "$W/service.yaml"
+rendre "$REG/$P1@$E1" "$REG/$P2@$E2" "$REG/builds/fermetures/sample-app-sources" > "$W/service.yaml"
 tkn pipeline sign "$W/service.yaml" -K "$W/a.key" -f "$W/service-signee.yaml" > /dev/null 2>&1; attendu "hors signature, égale à celle en service" "$(sans "$W/service-signee.yaml")" "$(sans "$SERVICE")"
 
 echo "## TK-3 rendu de la pipeline de closure"
@@ -115,9 +115,9 @@ attendu "objet du bundle" "$(relue "$P3@$D3")" "$NOM"; attendu "   égal à la s
 [ "$mode" = signer ] && echo "     bundle prévu : $D3" || echo "     (digest sans valeur ici : il dépend de la signature)"
 
 echo "## TK-8 garde de poussée"
-attendu "tag occupé par un autre digest" "$(pousse "$P1" s4b "$T1" "$D1" | cut -c1-5)" refus; attendu "   le tag n'a pas bougé" "$(digest "$P1:s4b")" "$E1"
-attendu "digest déjà présent, tag neuf" "$(pousse "$P1" neuf "$T1" "$D1" | cut -c1-5)" refus; attendu "   le tag neuf n'existe pas" "$(digest "$P1:neuf")" absent
-attendu "digest prévu altéré : arrêt sur l'écart" "$(pousse "$P3" altere "$SERVICE" "sha256:$(printf 0%.0s {1..64})" | cut -c1-5)" écart
+attendu "tag occupé par un autre digest" "$(pousse "$P1" s4b "$T1" "$D1" | cut -d" " -f1)" refus; attendu "   le tag n'a pas bougé" "$(digest "$P1:s4b")" "$E1"
+attendu "digest déjà présent, tag neuf" "$(pousse "$P1" neuf "$T1" "$D1" | cut -d" " -f1)" refus; attendu "   le tag neuf n'existe pas" "$(digest "$P1:neuf")" absent
+attendu "digest prévu altéré : arrêt sur l'écart" "$(pousse "$P3" altere "$SERVICE" "sha256:$(printf 0%.0s {1..64})" | cut -d" " -f1)" écart
 
 if [ "$mode" = signer ]; then [ "$KO" = 0 ] && install -m 644 "$W/signee.yaml" "$SORTIE" && echo "écrite : ${SORTIE#"$PWD"/}, sha256 $(sha256sum < "$SORTIE" | cut -c1-64)" || echo "écart : rien n'est écrit"; fi
 echo "## bilan : $N contrôles, $KO écart(s), fin $(date -u +%FT%TZ)"; [ "$KO" = 0 ]
