@@ -25,16 +25,22 @@
 
 **Erreur trouvée par ce contrôle, corrigée** : la première écriture reprenait la liste noble de l'ancienne image (205 paquets, dont `sbuild` 0.85.7) au lieu des 132 du chroot. Les valeurs viennent désormais toutes du banc.
 
-**Si l'épingle provisoire restait**, B échouerait : la tâche `3a3c57c4…` ne déclare pas le workspace `chroot`. Le script l'exclut avant de signer.
+**Épingles reliées aux fichiers** : la comparaison ci-dessus prend des fichiers, pas des bundles. [`u24-r13-epingles.sh`](../u24-r13-epingles.sh) pousse donc les cinq fichiers signés dans un Zot jetable : ils redonnent les cinq épingles, provisoire comprise ([7 contrôles, 0 écart](u24-r13-epingles.log)). Les fichiers sont ceux que le banc a joués (`TPR`, `TPN`, `TPP`, `TCB` de son script).
+
+**Si l'épingle provisoire restait**, B devrait échouer : la tâche `3a3c57c4…` ne déclare pas le workspace `chroot` (**déduit**, non essayé). Le script l'exclut avant de signer.
+
+**L'image publiée ne remplace rien** : `publier-image` pousse par digest, sans étiquette (lu dans la tâche). L'image noble `4f4bc2bc…` reste dans le même dépôt.
+
+**Gardé jusqu'à la fin de l'envoi** : `16/u24-r13-t-p1`, dont RP-1 dépend.
 
 ## Prédictions
 
 | N° | Prédiction | Confiance |
 |---|---|---|
-| RP-1 | Sources égales aux sha256 ci-dessus et suivies par git ; comparaison au banc refaite, 0 écart | haute |
-| RP-2 | Zot jetable : `construire-builder.signee.yaml` et `builder-sbuild.signee.yaml` de `16-u24` redonnent `3a3c57c4…` et `858edfad…` | haute |
+| RP-1 | Tâche égale au sha256 lu dans le [journal du banc](u24-r13-t-passage1.log), pipeline au sha256 ci-dessus, suivies par git ; comparaison au banc refaite, 0 écart | haute |
+| RP-2 | Zot jetable : les cinq tâches signées redonnent `0af5fd86…`, `18d7f11a…`, `a4ec4cde…`, `3a3c57c4…` et `d21931f3…`, la pipeline `16-u24` redonne `858edfad…` | haute |
 | RP-3 | Deux `create --dry-run=server` admis ; aucun objet créé dans `builds` | haute |
-| RP-4 | Avant : `16-u24-r13` absente des deux dépôts ; les quatre épingles non provisoires servies par Zot | haute ; moyenne pour `publier-image` et `0af5fd86…`, non relues depuis le rejeu |
+| RP-4 | Avant : `16-u24-r13` absente des deux dépôts ; les quatre épingles non provisoires servies par Zot | haute (`publier-image` et les deux bundles `16-u24` résolus à B le 25/12 ; `0af5fd86…` non relu ce jour) |
 | RP-5 | Deux signatures acceptées par la clé publique ; copies altérées refusées ; contenu signé égal à la source | haute |
 | RP-6 | Une seule épingle change dans la pipeline, celle de `construire` | haute |
 | RP-7 | Quatre poussées aux digests prédits par le Zot jetable ; arrêt fermé sinon | haute |
@@ -54,13 +60,19 @@ Les digests des deux bundles neufs ne se prédisent pas ici : ils dépendent de 
 
 - La tâche sous Tekton : substitutions, montages, workspace `chroot` ; la provenance de Chains.
 - Manifeste attendu : **`c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a`**, vu une fois en pod.
+- DNS : les tâches n'attendent pas et ne réessaient pas ; le banc avait sa propre attente.
+- `prefetch` et `preparer` lancées **ensemble** ; le banc les jouait en série.
 - Volume de 3 Gi et Kata pour `construire`, à poser dans le PipelineRun. Descellement d'OpenBao.
 
 ## Accord demandé
 
-- **VM** : `sc-stockage` et `sc-confiance` par `virsh`, démarrées puis arrêtées ; une VM trouvée allumée le reste. **Après l'autre session**, qui les utilise ce soir. Ni `sc-build`, ni ssh. Seuils : mémoire définie des deux VM plus 8 500 Mo, 15 Go sur `/home`.
+- **VM** : `sc-stockage` et `sc-confiance` par `virsh`, démarrées puis arrêtées. L'envoi ne commence **qu'après le message « VM éteintes » de l'autre session**, qui les utilise ce soir. Une VM trouvée allumée au départ arrête l'envoi : des poussées croisées fausseraient RP-8 et RP-9. Ni `sc-build`, ni ssh. Seuils : mémoire définie des deux VM plus 8 500 Mo, 15 Go sur `/home`.
 - **Cluster** : lectures et deux `--dry-run=server`. Rien de créé.
 - **Deux signatures** par la clé des tâches (`tkn task sign`, `tkn pipeline sign`).
-- **Quatre poussées** dans Zot par `poc-ecriture`, étiquette `16-u24-r13`, deux par dépôt. Lectures anonymes de Zot ; Grafana par le compte auditeur.
+- **Quatre poussées** dans Zot par `poc-ecriture`, étiquette `16-u24-r13` (nom proposé par la session), deux par dépôt. Lectures anonymes de Zot ; Grafana par le compte auditeur.
 - Script écrit, commité et relu avant le lancement ; un commit local par étape. Aucune poussée git.
 - **Reprises non comprises.**
+
+## Relectures
+
+Texte et pipeline relus par le conseiller **après** `d5b79721`. Retouches faites ensuite, **non relues** : `u24-r13-epingles.sh`, RP-1, RP-2 et RP-4, règle sur les VM, « Jugé à B ».

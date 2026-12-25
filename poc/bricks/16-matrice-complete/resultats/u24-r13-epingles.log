@@ -1,0 +1,10 @@
+# u24-r13-epingles.sh, 2026-12-25T21:05:11Z, Zot jetable 127.0.0.1:5079, TZ=Europe/Paris
+OK   prefetch : épingle = bundle de 16-matrice-complete/auto-amorcage/taches/prefetch-deb.signee.yaml : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   prefetch-noble : épingle = bundle de 16-matrice-complete/ubuntu2404/taches/prefetch-deb.signee.yaml : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+OK   preparer : épingle = bundle de 16-matrice-complete/ubuntu2404/taches/preparer-builder.signee.yaml : sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:a4ec4cdec51d52068f4c4f8484d3f96196c6e44fd7e10e068273044d82ccc9d6
+OK   construire : épingle = bundle de 16-matrice-complete/ubuntu2404/taches/construire-builder.signee.yaml : sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:3a3c57c42bfc835589b49a0edada429879190066e0d8b4eb47318ca4cbca1bcd
+OK   publier : épingle = bundle de 08-trust-plane/politique/taches/publier-image.signee.yaml : sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   pipeline 16-u24 : bundle du fichier signé : sha256:858edfad2b8d71817ec790ca623fa5a612680768b953bc800566c41229af7be9
+OK   tâche neuve : sha256 = marqueur lu par le banc : 64a4cbe5678f10e9bf814d4a8791e38c52a366ea452063ceefa683b39733f896
+la première ligne « construire » est l'épingle PROVISOIRE (tâche 16-u24), à remplacer à la signature
+écarts : 0
