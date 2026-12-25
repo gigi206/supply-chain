@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Lance mutations.py enfermé : neutraliser un refus de chemin ou de taille peut faire écrire hors du dossier ou manger la mémoire.
-# bwrap : tout en lecture seule sauf le dossier de travail, /tmp jetable, aucun réseau. systemd-run : 6 Go au plus en tout, sans échange ; mutations.py borne chaque processus à 2 Go.
+# bwrap : tout en lecture seule sauf le dossier de travail, /tmp jetable, aucun réseau. systemd-run : 6 Go au plus en tout, sans échange ; mutations.py borne chaque processus à 4 Go d’adresses.
 # Usage : jouer.sh [journal]
 set -euo pipefail
 ici=$(cd "$(dirname "$0")" && pwd)

@@ -5,7 +5,7 @@ Même périmètre que mutations.py de fermer.py : les essais unitaires (go test)
 peut être tenu par eux.
 
 Un refus neutralisé à la fois, dans une copie du module (instrumenter.go), choisi par MUT_OFF : une seule compilation. Verdicts :
-  T  tué par go test (échec, panique, délai de 120 s ou mémoire de 2 Go dépassés)
+  T  tué par go test (échec, panique, délai de 120 s ou mémoire de 4 Go dépassés)
   L  tué par les lecteurs : un cas refusé devient accepté, un cas accepté change ou plante
   R  atteint, mais un autre refus prend le relais : seul le texte change (aucun fichier admis en plus dans ces cas)
   A  atteint, sans aucun effet visible
@@ -37,7 +37,7 @@ import diff_lecteurs as D  # noqa: E402
 MODULE, T, JOURNAL = (pathlib.Path(a).resolve() for a in sys.argv[1:4])
 GO = os.environ["GO"]
 OUVRIERS, ALTERATIONS, PLAFOND = 6, 60, 1500
-MEMOIRE = 2 << 30  # par processus : un refus de taille neutralisé peut allouer sans fin
+MEMOIRE = 4 << 30  # par processus : un refus de taille neutralisé peut allouer sans fin
 ENV = {k: v for k, v in os.environ.items() if k != "GOROOT"}
 ENV |= {"GOTOOLCHAIN": "local", "CGO_ENABLED": "0", "GOPROXY": "off", "GOFLAGS": "-mod=mod", "TMPDIR": str(T / "tmp")}
 sortie = []
