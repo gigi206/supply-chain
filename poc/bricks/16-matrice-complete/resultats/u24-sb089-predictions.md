@@ -49,3 +49,7 @@ Rien sur le vrai `fakeroot` de noble, le vrai paquetage, `debhelper`, Go et Node
 ## Relectures
 
 Texte et script relus par le conseiller sur `37a7eac2`, avant le lancement. Défaut trouvé par cette relecture, puis vérifié : sous `chroot`, le noyau refuse à sbuild de créer son espace d'utilisateurs (« Operation not permitted »). Correctif, **non relu** : `pivot_root`, et un contrôle « espace imbriqué possible » avant l'essai. Écart de forme : prédictions et script sont dans le même commit.
+
+## Passage 1 (25/12/2026) : lecture défectueuse, rejoué
+
+De 20:21:44Z à 20:22:20Z, sur `be2738a2` ([journal](u24-sb089-passage1.log)) : 14 OK, 3 KO, 4 écarts. sbuild a rendu le code 0 et produit un `.deb` et un `.buildinfo` ; la contre-épreuve a échoué, comme prévu. **Les KO et les écarts viennent du script** : hors terminal, sbuild n'écrit que quelques lignes sur sa sortie, et le journal complet est un fichier `.build` du dossier de sortie, que je ne lisais pas. Seule la lecture est corrigée (non relue) ; ni les prédictions ni le montage ne changent. Rejeu sans question, au titre de l'accord du 18/11 (local, sans réseau).

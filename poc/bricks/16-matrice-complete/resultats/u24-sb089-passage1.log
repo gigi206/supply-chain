@@ -1,0 +1,51 @@
+# Brique 16, Ubuntu 24.04, essai de sbuild 0.89.3 : 2026-12-25T20:21:44Z, be2738a2
+## 0. entrées
+OK   arbre de travail propre hors 01-forgejo-sync : 0
+OK   mémoire (32349 Mo) et place de /home (28618 Mo) suffisantes : oui
+OK   SB-1 chroot de BE1b : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+OK   SB-1 sbuild du substitut : libsbuild-perl=0.89.3+deb13u4 sbuild=0.89.3+deb13u4
+## 1. trousseau d'Ubuntu (voie de la tâche fusionnée)
+OK   SB-2 ubuntu-keyring : sha256 de la liste du chroot : 36de43b15853ccae0028e9a767613770c704833f82586f28eb262f0311adb8a8
+OK   SB-2 trousseau extrait égal à celui de BE1b (fichiers, différences) : 2 0
+## 2. racine et sources
+  | interfaces de l espace : lo
+  | dpkg-deb: building package 'fakeroot' in '/w/extra/fakeroot_0~essai_amd64.deb'.
+  | /w/extra:
+  | fakeroot_0~essai_amd64.deb
+  | 
+  | /w/src:
+  | essai-u24-1.0
+  | essai-u24_1.0.dsc
+  | essai-u24_1.0.tar.xz
+  | 1000
+  | hostname: Temporary failure in name resolution
+  | The Debian buildds switched to the "unshare" backend and sbuild will default to it in the future.
+  | To start using "unshare" add this to your `~/.config/sbuild/config.pl`:
+  | 	$chroot_mode = "unshare";
+  | If you want to keep the old "schroot" mode even in the future, add the following to your `~/.config/sbuild/config.pl`:
+  | 	$chroot_mode = "schroot";
+  | 	$schroot = "schroot";
+  | sbuild (Debian sbuild) 0.89.3+deb13u4 (28 December 2025)
+OK   SB-3 interfaces de l'espace : lo
+OK   SB-3 espace d'utilisateurs imbriqué possible (sinon : cause propre à l'hôte) : 0
+## 3. essai
+sbuild (essai) : rc 0 en 14 s ; 8 lignes
+KO   SB-4 sbuild : code et statut : 0  (attendu 0 successful)
+OK   SB-5 lignes du journal qui citent dumb-init, hors relevé du paquet : 0
+KO   SB-5 dumb-init dans le chroot de construction :  (attendu absent)
+KO   SB-6 étape « Install fakeroot » jouée : 0 (attendu 1)
+OK   SB-6 doublure appelée : 0
+ÉCART SB-6 paquets installés par sbuild :  (attendu fakeroot sbuild-build-depends-fakeroot-dummy sbuild-build-depends-main-dummy)
+OK   SB-7 lignes apt en http(s) : 0
+ÉCART SB-7 interfaces pendant la compilation :  (attendu lo)
+ÉCART SB-8 système et compilateur :  (attendu ubuntu 24.04 ; 13.3.0)
+OK   SB-9 fichiers .deb et .buildinfo produits : 1 1
+OK   SB-9 .buildinfo : Build-Origin et dpkg : Ubuntu 1.22.6ubuntu6.6
+## 4. contre-épreuve, sans la doublure
+sbuild (contre) : rc 1 en 12 s ; 9 lignes
+ÉCART SB-10 échec attendu : code non nul, étape : échec  (attendu échec install-deps)
+  | E: Failed to explain bd-uninstallable
+## 5. effets
+OK   06/lintian/chroot : chemins plus récents que le repère : 0
+# fin 2026-12-25T20:22:20Z : 14 OK, 3 KO, 4 écart(s), 0 arrêt(s)
+dossier de travail effacé : oui

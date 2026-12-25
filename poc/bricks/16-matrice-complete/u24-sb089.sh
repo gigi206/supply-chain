@@ -70,7 +70,11 @@ construire() { # nom dossier-de-sortie dossier-des-paquets : sbuild, options de 
   local r=0 t; t=$(date +%s)
   dans sbuild --chroot-mode=unshare --chroot=/w/noble-amd64.tar --dist=noble --arch=amd64 --no-apt-update --no-apt-upgrade \
     --no-apt-distupgrade --no-run-lintian --no-run-autopkgtest --no-run-piuparts --no-source-only-changes "--build-dir=$2" \
-    "--extra-package=$3" "--chroot-setup-commands=truncate -s 0 /etc/apt/sources.list" /w/src/essai-u24_1.0.dsc > "$W/$1.out" 2>&1 || r=$?
+    "--extra-package=$3" "--chroot-setup-commands=truncate -s 0 /etc/apt/sources.list" /w/src/essai-u24_1.0.dsc > "$W/$1.court" 2>&1 || r=$?
+  # hors terminal, sbuild n'écrit que son bilan sur la sortie ; le journal complet est le .build du dossier de sortie (passage 1)
+  local n; n=$(ns find "$W$2" -type f -name '*.build' | wc -l)
+  ns find "$W$2" -type f -name '*.build' -exec cat {} + > "$W/$1.out"
+  attendu "journaux .build ($1)" "$n" 1
   echo "sbuild ($1) : rc $r en $(($(date +%s) - t)) s ; $(wc -l < "$W/$1.out") lignes"
   RC=$r
 }
