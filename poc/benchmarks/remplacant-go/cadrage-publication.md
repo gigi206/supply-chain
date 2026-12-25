@@ -70,3 +70,13 @@ Journal : [resultats/publication-cluster.txt](resultats/publication-cluster.txt)
 - **CC-4** : aucun manifeste écrit dans Zot le 25/12 de 19:49Z à 20:01Z, relu dans `audit-zot` avec un témoin.
 - **Horodatage** : les 2 enveloppes refusées et l'anomalie viennent de trois dépôts volontairement faux de la brique 08 (`essai-j6-autre-cle`, `essai-j6-autre-sujet`, `essai-j6-att-illisible`).
 - **Alertes** : enfin lues, dans Prometheus, avant et après l'essai : les trois mêmes, toutes datées du démarrage (`ScanEnRetard` deux fois, `EvenementsMuets` une fois). L'essai n'en a pas ajouté.
+
+## Retrait des deux runs : accordé, non joué (écrit le 2026-12-25T21:43:01Z)
+
+Accord du propriétaire : « 1 » (« Retirer : je les supprime au prochain allumage, définitivement »). VM éteintes à cette heure, rien n'est encore retiré.
+
+- **Étape `retirer`** remise dans [publication_cluster.sh](banc/publication_cluster.sh). Elle ne supprime que `closure-publie-deb` et `closure-publie-rpm`, avec leurs pods et volumes, et seulement si les archives de l'hôte sont là, si l'objet a le même uid et s'il est signé par Chains. Elle vérifie ensuite que les autres runs et volumes de `builds` n'ont pas changé, et mesure la place de `sc-build`. Zot n'est pas touché.
+- **Éprouvée à blanc** : autre uid et archive absente, rien n'est retiré ; cas conforme, les deux runs seulement. 13 contrôles, 0 écart.
+- **Étape `evenements`**, lecture seule, à jouer avant le retrait et **non éprouvée** : événements Kubernetes des deux runs, dans l'API s'ils y sont encore, et dans Loki.
+- **`EvenementsMuets`, piste non vérifiée ici** : la brique 08c a mesuré le 07/11 que l'observateur d'événements d'Alloy s'arrête si l'API ne répond pas à son démarrage, et que seul un redémarrage d'Alloy le relance. Ce redémarrage n'est pas accordé.
+- **Commande** : `ACCORD='1 (Retirer)' mise exec -- bash poc/benchmarks/remplacant-go/banc/publication_cluster.sh retirer`, après `evenements`.

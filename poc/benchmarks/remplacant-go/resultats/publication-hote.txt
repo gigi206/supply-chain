@@ -1,4 +1,4 @@
-## hote, début 2026-12-25T21:35:59Z, bc29b9f4
+## hote, début 2026-12-25T21:42:33Z, 61b1568a
 OK   runs rendus, épinglés : 8b2361a06034da623380c256bc95f09980b682a54ead70cb34e7466fc051b546
 OK   sample-app-deb.closure.signee.yaml : 76038d58bad3bfdda3b2464b6542ff9cee84a976e8eb0e6039469bea2d534e4c acceptée
 OK   sample-app-rpm.closure.signee.yaml : 88c4df229a13c544c13adb88771b9968c9d6ecdc247ad3f706c00d89df6c3b99 acceptée
@@ -19,4 +19,4 @@ OK   clé publique de Chains lue : oui
 OK   références ajoutées dans la liste corrigée : 2
      builtin.image.accessible
 OK   porte, Zot injoignable : jamais « aucun refus » : pas admis
-## hote, fin 2026-12-25T21:36:06Z : 19 contrôles, 0 écart(s)
+## hote, fin 2026-12-25T21:42:39Z : 19 contrôles, 0 écart(s)

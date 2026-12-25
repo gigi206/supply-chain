@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Épreuve à blanc de publication_cluster.sh (étapes pousser et essai) : faux kubectl (fonctions), Zot jetable en TLS, clé de Chains jetable. Ni cluster, ni vrai Zot.
 # Cas : ok (0 écart), digest (autre artefact), echec (run en échec), muette (Chains ne signe pas), hermeto (énoncé qui cite la fermeture de Hermeto).
+# Puis retirer, après le cas ok : objet d'un autre uid (rien n'est retiré), archive absente (rien), conforme (les deux runs, et eux seuls).
 # Usage (racine du worktree) : mise exec -- bash publication_epreuve.sh
 set -uo pipefail; export LC_ALL=C TZ=Europe/Paris; ici=$(cd "$(dirname "$0")/.." && pwd); B=$ici/../../bricks; cd "$ici/../../.." || exit 1
 umask 077; E=$(mktemp -d "$HOME/.cache/supply-chain-argo-l3/remplacant-go/epreuve.XXXXXX"); pid=; N=0; KO=0
@@ -50,11 +51,13 @@ etat() { ls "$E/etat-$CAS/$1" > /dev/null 2>&1; }
 kubectl() { [[ $1 != --request-timeout* ]] || shift; mkdir -p "$E/etat-$CAS"; local g d f; case "$*" in
   "create -f "*) f=$(jq -r .metadata.name "$3"); g=${f##*-}; d=$(/usr/bin/python3 -I "$E/registre.py" "$E" "$ZOT" "$g" "$CAS" "run-$g" "pub-$g" "${BUNDLE[$g]:7}" "${FERMETURE:7}" "$COMMIT") || return 1; echo "$d" > "$E/etat-$CAS/$f"; echo "$f créé" ;;
   *"-l tekton.dev/pipelineRun="*) jq -n --arg s "$(bon)" '{items: [("preparer", "construire", "publier") as $t | {metadata: {uid: (if $t == "publier" then "pub-'"${n##*-}"'" else $t end), labels: {"tekton.dev/pipelineTask": $t}}, spec: {podTemplate: {runtimeClassName: "kata"}},
-      status: {podName: ("pod-" + $t), conditions: [{type: "Succeeded", status: $s}, {type: "TrustedResourcesVerified", status: "True"}]}}]}' ;;
+      status: {podName: ("'"$n"'-" + $t + "-pod"), conditions: [{type: "Succeeded", status: $s}, {type: "TrustedResourcesVerified", status: "True"}]}}]}' ;;
   *"chains"*"signed"*) [ "$CAS" = muette ] || echo -n true ;;
   *Succeeded*) bon ;;
+  "get pipelinerun,taskrun,"*) (cd "$E/etat-$CAS" && ls) | jq -R . | jq -s '{items: ([.[] | select(startswith("closure-")) | {kind: "PipelineRun", metadata: {name: .}}] + [{kind: "PipelineRun", metadata: {name: "closure-prefetch-1"}}])}' ;;
+  "delete pipelinerun -n builds closure-publie-"*) rm -f -- "${E:?}/etat-$CAS/$5"; echo "$5 retiré" ;;
   "get pipelinerun "*"-o name") for f in $5 $6; do ! etat "$f" || echo "$f"; done ;;
-  "get pipelinerun "*"-o json") g=${5##*-}; jq -n --arg s "$(bon)" --arg g "$g" --arg d "$(cat "$E/etat-$CAS/$5")" '{metadata: {uid: ("run-" + $g)}, status: {conditions: [{type: "Succeeded", status: $s, message: "essai"}, {type: "TrustedResourcesVerified", status: "True"}],
+  "get pipelinerun "*"-o json") g=${5##*-}; jq -n --arg s "$(bon)" --arg g "$g" --arg d "$(cat "$E/etat-$CAS/$5")" '{metadata: {uid: ($ENV.UID_FAUX // ("run-" + $g)), annotations: {"chains.tekton.dev/signed": "true"}}, status: {conditions: [{type: "Succeeded", status: $s, message: "essai"}, {type: "TrustedResourcesVerified", status: "True"}],
       results: (if $s == "True" then [{name: "IMAGE_URL", value: ("sc-stockage.poc.test:5000/builds/essai-closure-" + $g)}, {name: "IMAGE_DIGEST", value: $d}] else [] end)}}' ;;
   logs*) echo journal ;; *) echo "faux kubectl : $*" >&2; return 1 ;; esac; }
 bon() { [ "$CAS" = echec ] && echo -n False || echo -n True; }
@@ -65,5 +68,9 @@ for cas in ok digest echec muette hermeto; do echo "=== cas $cas"
   CAS=$cas BANC=$E/banc.sh ACCORD=épreuve bash "$ici/banc/publication_cluster.sh" pousser essai > "$E/$cas.txt" 2>&1; c=$?; grep -vE '^OK' "$E/$cas.txt" | sed "s#$E#EPREUVE#g; s/^/  | /" | cut -c1-260; kill "$pid"; wait "$pid" 2> /dev/null; pid=
   attendu "$cas : code, bundles poussés, runs créés" "$c $(grep -c '^OK   poussé' "$E/$cas.txt") $(grep -c '^== closure-publie' "$E/$cas.txt")" "$([ $cas = ok ] && echo "0 2 2" || echo "1 2 1")"
   attendu "$cas : écarts relevés" "$(grep '^KO' "$E/$cas.txt" | sed -E 's/^KO   closure-publie-deb[, :]+//; s/ : .*//' | paste -sd'|')" "$(case $cas in ok) ;; digest) echo "résultats|.sig, .att, enveloppes, horodatages neufs|énoncés, clé de Chains" ;; echec) echo "run|tâches|résultats" ;; muette) echo ".sig, .att, enveloppes, horodatages neufs|énoncés, clé de Chains" ;; hermeto) echo "énoncés, clé de Chains" ;; esac)"
+  [ $cas = ok ] || continue; for v in autre-uid sans-archive conforme; do
+    [ $v != sans-archive ] || mv "$E/sortie-ok/att-rpm.json" "$E/att-rpm.json"; [ $v != conforme ] || mv "$E/att-rpm.json" "$E/sortie-ok/"
+    (if [ $v = autre-uid ]; then export UID_FAUX=autre; fi; CAS=ok BANC=$E/banc.sh ACCORD=épreuve bash "$ici/banc/publication_cluster.sh" retirer) > "$E/retirer-$v.txt" 2>&1; c=$?; sed "s#$E#EPREUVE#g; s/^/  | /" "$E/retirer-$v.txt" | cut -c1-200
+    attendu "retirer, $v : code, runs restants" "$c $(ls "$E/etat-ok" | wc -l)" "$([ $v = conforme ] && echo "0 0" || echo "1 2")"; done
 done
 echo "## épreuve : $N contrôles, $KO écart(s), $(date -u +%FT%TZ)"; [ "$KO" = 0 ]
