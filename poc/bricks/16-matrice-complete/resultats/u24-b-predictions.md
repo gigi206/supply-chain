@@ -178,11 +178,11 @@ L2 (verrou des dépendances de compilation), puis P, D avec BE2, Q, S et RV.
 |---|---|---|
 | [`sec`](u24-b-sec.log) | 14:30:17Z | BU-1 à BU-4 tenues |
 | [`vm-demarrer`](u24-b-vm-demarrer.log) | 14:42:00Z | BU-5 et BU-6 tenues : 28 672 Mo définis, 38 418 Mo disponibles pour un seuil de 37 172 ; tout répond en 114 s |
-| [`reprise`](u24-b-reprise.log) | 14:43:15Z | BU-7 à BU-10 bis tenues : OpenBao trouvé scellé, même clé `chains`, TSA et Chains recréées ; label `pipelineTask` présent sur un pod de PipelineRun |
+| [`reprise`](u24-b-reprise.log) | 14:43:15Z | BU-7 à BU-10 bis tenues : OpenBao trouvé non prêt (sa sonde est `bao status` ; l'état scellé en est déduit), descellé, même clé `chains`, TSA et Chains recréées ; label `pipelineTask` présent sur un pod de PipelineRun |
 | [`build`](u24-b-build.log) | 14:58:42Z | BU-11 à BU-24 tenues, 0 écart |
 | [`vm-arreter`](u24-b-vm-arreter.log) | 15:00:26Z | les trois VM éteintes en 97 s, sans forcer |
 
-- **PipelineRun** `b-16-u24-builder-1` (uid `0b2565a1-bf4a-4b59-81b2-e672eec258d5`) : 507 s, contre 362 s au banc. Aucune relance.
+- **PipelineRun** `b-16-u24-builder-1` (uid `0b2565a1-bf4a-4b59-81b2-e672eec258d5`) : 507 s. Aucune relance. Les 362 s du banc couvrent un autre périmètre (pods créés à la main, sans publication) : les deux durées ne se comparent pas.
 - **Comparaison au banc** : toutes les lignes comparées sont égales, durées retirées ; tmpfs identique au Mo près ; `memory.peak` de 2 430 304 256 octets.
 - **Provenance** : les 11 dépendances attendues y sont, aucune des 15 empreintes exclues. `NODE_ARCHIVE_ARTIFACT_INPUTS`, jamais utilisé auparavant, y figure bien comme entrée.
 - **Horodatage** : 0 puis 2 referrers, vus à 14:56:31Z.
@@ -193,12 +193,15 @@ L2 (verrou des dépendances de compilation), puis P, D avec BE2, Q, S et RV.
 **Hors du plan**
 - Lancement retardé de 9 min environ : des tests d'un autre projet occupaient l'hôte. Le message à la session qui les lançait sans doute n'a pas été remis.
 - Le journal de `build` est commité après celui de `vm-arreter`, et non avant : mon contrôle l'a arrêté sur `tekton-chains@v1`, l'identifiant du builder, qui n'est pas une adresse.
+- Pour savoir quand l'hôte serait libre, j'ai lu la liste des processus et le script de tests de cette autre session. Ces lectures et le message n'étaient pas nommés dans l'accord. Rien n'a été modifié chez elle.
 - Les corrections du script faites après la relecture du conseiller n'ont pas été relues.
 
 **Ce que ce résultat ne dit pas**
 - **Aucun deb n'a encore été construit avec cette image** : c'est la suite (L2, puis P).
 - Go et Node y sont ajoutés, pas essayés par un vrai build. Node n'est pas exécuté.
 - La porte ne connaît toujours pas ces tâches (`taches.yml` inchangé).
+- **Les Events du run dans Grafana ne sont pas vérifiés.** `08/redemarrer.sh` relance Alloy de `sc-stockage` après un démarrage à froid, sinon la collecte des Events peut rester muette. `reprise` ne l'a pas fait (ssh hors accord). À relire au prochain allumage.
+- Le témoin Kata de `redemarrer.sh` n'a pas été joué ; `construire` a tourné sous Kata.
 - Le passage d'horodatage signale deux attestations refusées et une illisible : mêmes nombres dans des journaux antérieurs, cause non cherchée ici.
 
 **Laissés en place** : le PipelineRun, ses 4 TaskRuns et pods, le PVC de 2 Gi, l'image, sa signature, ses attestations et ses horodatages.
