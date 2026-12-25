@@ -1,0 +1,283 @@
+# Pods d'essai du 25/12/2026 : relevé et admission refaits après l'arrêt du 24/12, puis prefetch-gomod, garde, publication, Loki, nettoyage
+# Commandes : pod_closure.sh releve admission ; pod_publier.sh releve image_relue admission ; pod_closure.sh essai ; pod_publier.sh garde ; pod_publier.sh publier ; pod_closure.sh nettoyer
+
+######## r25-a
+## releve, début 2026-12-25T10:16:13Z
+sc-build zone=build prêt=True
+sc-confiance zone=confiance prêt=True
+sc-stockage zone=stockage prêt=True
+pod-security.kubernetes.io/audit=restricted
+pod-security.kubernetes.io/audit-version=latest
+pod-security.kubernetes.io/enforce=restricted
+pod-security.kubernetes.io/enforce-version=latest
+pod-security.kubernetes.io/warn=restricted
+pod-security.kubernetes.io/warn-version=latest
+compte build : automount=false
+OK   ca-poc/ca.crt = pki de l'hôte
+OK   prefetch-sortie : déployée comme au dépôt
+OK   builds-sans-internet : déployée comme au dépôt
+politiques qui sélectionnent le pod : CiliumNetworkPolicy prefetch-sortie
+espace-default-interdit Deny
+images-zot-par-digest Deny
+jeton-compte-default Deny
+limites-obligatoires Deny
+pods-isolation Deny
+stepactions-interdites Deny
+tekton-references Deny
+zone-build Deny
+zone-confiance Deny
+default:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
+
+OK   admission.yaml : déployé comme au dépôt
+KO   durcissement.yaml : différent du dépôt, ou illisible
+     ==> ~/.cache/supply-chain-argo-l3/remplacant-go/pod-prefetch-2/diff.txt <==
+     diff -u -N /tmp/LIVE-146896162/policies.kyverno.io.v1.ValidatingPolicy..espace-default-interdit /tmp/MERGED-1394701776/policies.kyverno.io.v1.ValidatingPolicy..espace-default-interdit
+     --- /tmp/LIVE-146896162/policies.kyverno.io.v1.ValidatingPolicy..espace-default-interdit	2026-12-25 11:16:15.629344897 +0100
+     +++ /tmp/MERGED-1394701776/policies.kyverno.io.v1.ValidatingPolicy..espace-default-interdit	2026-12-25 11:16:15.630344897 +0100
+     @@ -2,7 +2,7 @@
+      kind: ValidatingPolicy
+      metadata:
+        creationTimestamp: "2026-12-01T18:10:01Z"
+     -  generation: 1
+     +  generation: 2
+        name: espace-default-interdit
+        resourceVersion: "121676"
+        uid: 878b629d-8608-4cc0-8b02-de3e8db47afe
+     @@ -27,7 +27,7 @@
+            resources:
+            - pods
+        validationActions:
+     -  - Deny
+     +  - Audit
+        validations:
+        - expression: "false"
+     
+     ==> ~/.cache/supply-chain-argo-l3/remplacant-go/pod-prefetch-2/diff.err <==
+signature d'images : horodatage-livraison Deny espaces {"matchExpressions":[{"key":"kubernetes.io/metadata.name","operator":"In","values":["livraison"]}]}
+classe de stockage local-path défaut=true WaitForFirstConsumer
+pods de builds :     81 Completed
+pods de builds :      1 Error
+image dans Zot (lecture anonyme) : 200 ; image en service : 200
+forge : 01466391fd437f26696847041be3226bbbf633f55a2f HEADmulti_a
+forge : 6391fd437f26696847041be3226bbbf633f55a2f refs/heads/main
+objets de l'essai : 0 présent(s)
+## releve, fin 2026-12-25T10:16:16Z
+## admission, début 2026-12-25T10:16:16Z
+pvc : --dry-run=server, code 0 ; 0 ligne(s) d'avertissement
+pod : --dry-run=server, code 0 ; 0 ligne(s) d'avertissement
+champs du pod changés ou ajoutés par le serveur, hors valeurs par défaut connues :
+      1 >         "defaultMode": 420,
+      2 >       "effect": "NoExecute",
+      2 >       "imagePullPolicy": "IfNotPresent",
+      1 >       "key": "node.kubernetes.io/not-ready",
+      1 >       "key": "node.kubernetes.io/unreachable",
+      2 >       "operator": "Exists",
+      2 >       "terminationMessagePath": "/dev/termination-log",
+      2 >       "terminationMessagePolicy": "File",
+      2 >       "tolerationSeconds": 300
+      2 >     {
+      2 >     },
+témoin hostpath : code 1 ; Error from server (Forbidden): error when creating "~/.cache/supply-chain-argo-l3/remplacant-go/pod-prefetch-2/politiques/temoin-hostpath.json": pods "temoin-hostpath" is forbidden: violates PodSecurity "restricted:latest": restricted volume types (volume "h" uses restricted volume type "hostPath") 
+témoin privilegie : code 1 ; The Pod "temoin-privilegie" is invalid: spec.containers[0].securityContext: Invalid value: {"Capabilities":{"Add":null,"Drop":["ALL"]},"Privileged":true,"SELinuxOptions":null,"WindowsOptions":null,"RunAsUser":65532,"RunAsGroup":null,"RunAsNonRoot":true,"ReadOnlyRootFilesystem":null,"AllowPrivilegeEscalation":false,"ProcMount":null,"SeccompProfile":null,"AppArmorProfile":null}: cannot set `allowPrivilegeEscalation` to
+témoin zone : code 1 ; Error from server: error when creating "~/.cache/supply-chain-argo-l3/remplacant-go/pod-prefetch-2/politiques/temoin-zone.json": admission webhook "vpol.validate.kyverno.svc-fail-0b39fdb9" denied the request: Policy zone-build failed: zone build : nodeSelector zone=build obligatoire 
+témoin sans-digest : code 1 ; Error from server: error when creating "~/.cache/supply-chain-argo-l3/remplacant-go/pod-prefetch-2/politiques/temoin-sans-digest.json": admission webhook "vpol.validate.kyverno.svc-fail-b220f2cf" denied the request: Policy images-zot-par-digest failed: durcissement : image du Zot du PoC, par digest 
+témoin sans-limites : code 1 ; Error from server: error when creating "~/.cache/supply-chain-argo-l3/remplacant-go/pod-prefetch-2/politiques/temoin-sans-limites.json": admission webhook "vpol.validate.kyverno.svc-fail-b220f2cf" denied the request: Policy limites-obligatoires failed: durcissement : limites de mémoire et de CPU obligatoires 
+objets de l'essai après coup : 0
+## admission, fin 2026-12-25T10:16:17Z
+code 0
+
+######## r25-b
+## releve, début 2026-12-25T10:16:17Z
+secret zot-fermetures (noms de clés seulement) : ["Opaque",["config.json"]]
+OK   image outils-horodatage dans Zot : 200
+OK   digest prévu, pas encore écrit : 404
+tags du dépôt d'essai : ["chains"]
+bundles : prefetch-gomod en service 200 ; publier-fermeture en service 200 ; version 2 404
+politiques qui sélectionnent les pods : CiliumNetworkPolicy builds-sans-internet
+pods d'essai présents : 0
+## releve, fin 2026-12-25T10:16:17Z
+## image_relue, début 2026-12-25T10:16:17Z
+OK   manifeste de l'image de closure : sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40
+OK   blob ebc37afe85a1 : sha256:ebc37afe85a1d72544036a68f9b938ea212870835637cd43742ac14c10b7b0fb
+OK   blob 0a19e52c9da1 : sha256:0a19e52c9da1b4eb27c8a8d537a33bea38536c23e4fac4a30e687aee55f4ce85
+OK   blob 56fee6d0abbb : sha256:56fee6d0abbbc98ca37fadb28d4bcfb9a729c6e459561f79ecb8a9a729c7a81f
+OK   blob 5b70e551b46f : sha256:5b70e551b46f70ed9344672f95bc1bb3d9a2636a09576a2c53d34dd0c0fa97c7
+OK   blob 87c7ff4c4ad9 : sha256:87c7ff4c4ad9e9df607053643230816351526344a99a0b4230709dbcbd21212e
+OK   blob 702b86f11878 : sha256:702b86f11878f04c483be63a0bf0b44c8a4a259c1bfc6cecff5fb18e7583088f
+OK   blob 1e823189e5a1 : sha256:1e823189e5a19e15b2bd1de0deb4d31564ba9cf47e6fd4052b6513a3a620a2df
+## image_relue, fin 2026-12-25T10:16:19Z
+## admission, début 2026-12-25T10:16:19Z
+OK   essai-publier-garde, --dry-run=server : 0
+OK   essai-publier-closure, --dry-run=server : 0
+## admission, fin 2026-12-25T10:16:19Z
+## bilan : 0 écart(s)
+code 0
+
+######## essai25
+== Cilium prêt : 2026-12-25T10:16:00Z ; départ 2026-12-25T10:26:11Z ; mémoire de l'hôte : 18531 Mo
+## essai, début 2026-12-25T10:26:11Z
+accord du propriétaire : « Lancer les pods (Reco.) » (24/12/2026)
+persistentvolumeclaim/essai-prefetch-closure-sortie created
+pod/essai-prefetch-closure created
+phase Succeeded ; nœud sc-build
+  Normal Scheduled : Successfully assigned builds/essai-prefetch-closure to sc-build
+  Normal Pulling : Pulling image "sc-stockage.poc.test:5000/plateforme/outils-prefetch-closure@sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40"
+  Normal Pulled : Successfully pulled image "sc-stockage.poc.test:5000/plateforme/outils-prefetch-closure@sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40" in 15.034s (15.034s including waiting).
+  Normal Created : Container created
+  Normal Started : Container started
+  Normal Pulled : Container image "sc-stockage.poc.test:5000/plateforme/outils-prefetch-closure@sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40" already present on machine and can be accessed by
+  Normal Created : Container created
+  Normal Started : Container started
+  Normal Scheduled : Successfully assigned builds/essai-prefetch-closure to sc-build
+  Normal Pulled : Container image "sc-stockage.poc.test:5000/plateforme/outils-prefetch-closure@sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40" already present on machine and can be accessed by
+  Normal Created : Container created
+  Normal Started : Container started
+  Normal Pulled : Container image "sc-stockage.poc.test:5000/plateforme/outils-prefetch-closure@sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40" already present on machine and can be accessed by
+  Normal Created : Container created
+  Normal Started : Container started
+## placer
+  | ea4bdd85d0269061263f166067fa8d15fc66ddb4a49ee809d03f49742fae7d56  /tekton/scripts/script-0
+  | 2f5e6c9c4adfa7659bba3bbb9f9d931fdcda072fd29a47a14c35993125d854f6  /tekton/scripts/bilan.py
+## step-prefetch
+  | gomod . : admis
+  | npm web : package-lock.json, lockfileVersion 3, 1 paquet(s), tous de https://registry.npmjs.org/ avec integrity sha512
+  | closure a1f65bbb128ff760 ; go version go1.27.5 linux/amd64 ; node v22.24.0 ; git version 2.56.1 ; commit 6391fd437f26696847041be3226bbbf633f55a2f ; demande [{"type": "gomod"}, {"type": "npm", "path": "web"}]
+  | gomod: go mod download by /usr/local/go/bin/go (go version go1.27.5 linux/amd64), GOPROXY=https://proxy.golang.org
+  | npm 10.9.9 (node v22.24.0, /nix/store/g6sw5j5mggzyrfay7r8xd8i2wkkmkw35-nodejs-22.24.0/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+  | npm cache: 1 archives found by their digest and verified
+  | 4 files, 219091 bytes, 4 components, 4 edges, 0 refused
+  | fermeture : 4 fichiers, 276 Kio
+  | bilan : code du script 0
+  | bilan : fermeture : 7 fichiers, arbre 477d248847277f66
+  | bilan : deps : 4 fichiers, arbre 82e0a8e6dd216d62
+  | bilan : bom.json c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
+  | bilan : bom.spdx.json 1270c99aff6f152dc035bec775193d7087f4322913e847544ea05533625e4bf2
+  | bilan : closure.json 7fcd4ed9352ff9144573f37ac7b35c8c359f90993bc90aa11f3647245b2b05b2
+  | bilan : résultat CHAINS-GIT_COMMIT = 6391fd437f26696847041be3226bbbf633f55a2f
+  | bilan : résultat CHAINS-GIT_URL = https://sc-stockage.poc.test:3000/workspace/sample-app.git
+  | bilan : memory.peak : 177446912
+  | bilan : memory.max : 536870912
+  | bilan : memory.events : low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0
+  | bilan : cpu.max : 100000 100000
+## flux Hubble émis par 10.42.1.209
+     28 FORWARDED 10.42.0.107:53 
+     12 FORWARDED 10.42.2.15:53 
+      6 FORWARDED 192.168.161.13:3000 
+      6 FORWARDED 142.251.22.141:443 
+      6 FORWARDED 104.16.0.34:443 
+pod "essai-prefetch-closure" deleted from builds namespace
+## essai, fin 2026-12-25T10:26:23Z
+== essai : code 0, 2026-12-25T10:26:23Z
+## garde, début 2026-12-25T10:26:23Z
+accord du propriétaire : « Lancer les pods (Reco.) » (24/12/2026)
+OK   pod essai-publier-garde, empreinte de l'accord : 07d41d7537f497c840bc0656c932b626435cf72163d796cf190738a2f78a9bea
+pod/essai-publier-garde created
+## placer
+  | d9743d3a37ad2d308775eaa7bd08fc8381708e315ffb3a9d6166845c535fcd44  /tekton/scripts/script-0
+  | 1b1b2ea89807f53cfbf49327592b54ccab9edfada2a1e7287cc7b1761194cdf9  /tekton/scripts/bilan.sh
+## step-publier
+  | avant : montage de /workspace/sortie : ro
+  | avant : fichier bom.json a037620fe0a5791f5dff61696b466aeb5c5fbf4b5de71a5d57b59e5568c4a82e
+  | avant : fichier closure.json 58176385acaa6b730bebbf4a8ea94b2b0776289bd8708ac4b6b1a850fecb101f
+  | avant : /etc/zot : config.json ; /layout : 0 entrée(s) ; /tekton/results : 0 fichier(s)
+  | avant : busybox 6203589853db19dd ; oras 2be7e2b668fc3232
+  | closure.json : refus ou fichier illisible, fermeture non publiée
+  | après : résultat IMAGE_URL : absent
+  | après : résultat IMAGE_DIGEST : absent
+  | après : /layout : 0 entrée(s)
+  | après : memory.peak : 14209024
+  | après : memory.max : 536870912
+  | après : code du script 1
+## flux Hubble émis par 10.42.1.156
+pod "essai-publier-garde" deleted from builds namespace
+OK   phase de essai-publier-garde : Failed
+OK   raison de la garde : 1
+OK   code du script : 1
+OK   flux vers Zot : 0
+## garde, fin 2026-12-25T10:26:28Z
+## bilan : 0 écart(s)
+== garde : code 0, 2026-12-25T10:26:28Z
+
+######## publier25
+## publier, début 2026-12-25T10:26:43Z
+accord du propriétaire : « Lancer les pods (Reco.) » (24/12/2026)
+OK   digest prévu, pas encore écrit : 404
+OK   pod essai-publier-closure, empreinte de l'accord : 7b4f41161dd8da96977b2bb8bb711abaa02b54f1a534e5b4f7182b5eb24edc92
+pod/essai-publier-closure created
+## placer
+  | d9743d3a37ad2d308775eaa7bd08fc8381708e315ffb3a9d6166845c535fcd44  /tekton/scripts/script-0
+  | 1b1b2ea89807f53cfbf49327592b54ccab9edfada2a1e7287cc7b1761194cdf9  /tekton/scripts/bilan.sh
+## step-publier
+  | avant : montage de /workspace/sortie : ro
+  | avant : fichier bom.json c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
+  | avant : fichier bom.spdx.json 1270c99aff6f152dc035bec775193d7087f4322913e847544ea05533625e4bf2
+  | avant : fichier closure.json 7fcd4ed9352ff9144573f37ac7b35c8c359f90993bc90aa11f3647245b2b05b2
+  | avant : fichier deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.info bf888f335d72661902cdb9b7a9839331e248b3652ba9ab110972d51aae38a120
+  | avant : fichier deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.mod a8921a2ecd771d342ee6e7f45065941a943f17c39f1cee4633dd264efa7e97ae
+  | avant : fichier deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2.3.zip 4d7cceff13549438e1e64e42f8ff966c5d5e608f2e16eb76de87ef9dc07d846e
+  | avant : fichier deps/npm/marked-16.4.1.tgz 9144f0e2a4cea7837a698aaf84291cb89a796ef2495b28cb339c90ae78c48751
+  | avant : /etc/zot : config.json ; /layout : 0 entrée(s) ; /tekton/results : 0 fichier(s)
+  | avant : busybox 6203589853db19dd ; oras 2be7e2b668fc3232
+  | publiée : sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 (7 couches, relue en lecture anonyme) ; SBOM en couche : c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
+  | après : résultat IMAGE_URL : sc-stockage.poc.test:5000/builds/fermetures/essai
+  | après : résultat IMAGE_DIGEST : sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+  | après : /layout : 1 entrée(s)
+  | après : memory.peak : 13668352
+  | après : memory.max : 536870912
+  | après : code du script 0
+## flux Hubble émis par 10.42.1.209
+     16 FORWARDED 10.42.2.15:53 
+     16 FORWARDED 10.42.0.107:53 
+     14 FORWARDED 192.168.161.13:5000 
+pod "essai-publier-closure" deleted from builds namespace
+OK   phase de essai-publier-closure : Succeeded
+OK   digest rendu par la tâche : sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+OK   relu dans Zot : sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+OK   couche c506711358ce : sha256:c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
+OK   couche 1270c99aff6f : sha256:1270c99aff6f152dc035bec775193d7087f4322913e847544ea05533625e4bf2
+OK   couche 7fcd4ed9352f : sha256:7fcd4ed9352ff9144573f37ac7b35c8c359f90993bc90aa11f3647245b2b05b2
+OK   couche bf888f335d72 : sha256:bf888f335d72661902cdb9b7a9839331e248b3652ba9ab110972d51aae38a120
+OK   couche a8921a2ecd77 : sha256:a8921a2ecd771d342ee6e7f45065941a943f17c39f1cee4633dd264efa7e97ae
+OK   couche 4d7cceff1354 : sha256:4d7cceff13549438e1e64e42f8ff966c5d5e608f2e16eb76de87ef9dc07d846e
+OK   couche 9144f0e2a4ce : sha256:9144f0e2a4cea7837a698aaf84291cb89a796ef2495b28cb339c90ae78c48751
+OK   tags du dépôt inchangés : ["chains"]
+## publier, fin 2026-12-25T10:26:53Z
+## bilan : 0 écart(s)
+== publier : code 0, 2026-12-25T10:26:53Z
+
+######## loki25
+## Loki, source audit-zot, dépôt builds/fermetures/essai, depuis 10:26:00Z
+15 ligne(s), lues à 2026-12-25T10:27:00Z
+2026-12-25T10:26:47.235691414Z poc-fermetures POST /v2/builds/fermetures/essai/blobs/uploads/ 202
+2026-12-25T10:26:47.240538611Z poc-fermetures POST /v2/builds/fermetures/essai/blobs/uploads/ 202
+2026-12-25T10:26:47.264107744Z poc-fermetures POST /v2/builds/fermetures/essai/blobs/uploads/ 202
+2026-12-25T10:26:47.651338696Z poc-fermetures PUT /v2/builds/fermetures/essai/blobs/uploads/125f640b-ca93-4daa-8d6d-10cfd501ffb8?digest=sha256%3A1270c99aff6f152dc035bec775193d7087f4322913e847544ea05533625e4bf2 201
+2026-12-25T10:26:47.680838787Z poc-fermetures PUT /v2/builds/fermetures/essai/blobs/uploads/68f2d8d1-2970-4deb-810b-ce4cd5bf1f27?digest=sha256%3Ac506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f 201
+2026-12-25T10:26:47.733228209Z poc-fermetures PUT /v2/builds/fermetures/essai/blobs/uploads/caf5526e-8f19-468f-b115-6dcc14d83bb5?digest=sha256%3A7fcd4ed9352ff9144573f37ac7b35c8c359f90993bc90aa11f3647245b2b05b2 201
+2026-12-25T10:26:48.588601083Z poc-fermetures POST /v2/builds/fermetures/essai/blobs/uploads/ 202
+2026-12-25T10:26:48.604229528Z poc-fermetures POST /v2/builds/fermetures/essai/blobs/uploads/ 202
+2026-12-25T10:26:48.654432181Z poc-fermetures POST /v2/builds/fermetures/essai/blobs/uploads/ 202
+2026-12-25T10:26:49.02043308Z poc-fermetures PUT /v2/builds/fermetures/essai/blobs/uploads/6dc201df-374d-43f3-bbba-d70ac5c11684?digest=sha256%3Aa8921a2ecd771d342ee6e7f45065941a943f17c39f1cee4633dd264efa7e97ae 201
+2026-12-25T10:26:49.026411299Z poc-fermetures PUT /v2/builds/fermetures/essai/blobs/uploads/9106f586-49fd-4b15-ba20-dce22b9fa357?digest=sha256%3Abf888f335d72661902cdb9b7a9839331e248b3652ba9ab110972d51aae38a120 201
+2026-12-25T10:26:49.098209195Z poc-fermetures PUT /v2/builds/fermetures/essai/blobs/uploads/f95220b8-1bb8-4126-90d1-2f9256d52bf3?digest=sha256%3A4d7cceff13549438e1e64e42f8ff966c5d5e608f2e16eb76de87ef9dc07d846e 201
+2026-12-25T10:26:49.586983941Z poc-fermetures POST /v2/builds/fermetures/essai/blobs/uploads/ 202
+2026-12-25T10:26:49.869265869Z poc-fermetures PUT /v2/builds/fermetures/essai/blobs/uploads/323eb797-68dd-4e05-9a15-2c36b0767472?digest=sha256%3A9144f0e2a4cea7837a698aaf84291cb89a796ef2495b28cb339c90ae78c48751 201
+2026-12-25T10:26:50.158138696Z poc-fermetures PUT /v2/builds/fermetures/essai/manifests/sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 201
+## toutes sources, mêmes 5 minutes
+{"noeud":"sc-build","source":"pods"} 2
+{"noeud":"sc-confiance","source":"audit-k8s"} 4
+{"noeud":"sc-stockage","source":"audit-zot"} 15
+{"noeud":"sc-stockage","source":"journal"} 46
+
+######## nettoyer25
+## nettoyer, début 2026-12-25T10:27:01Z
+accord du propriétaire : « Lancer les pods (Reco.) » (24/12/2026)
+persistentvolumeclaim "essai-prefetch-closure-sortie" deleted from builds namespace
+objets de l'essai restants : 0 ; volumes : 1
+## nettoyer, fin 2026-12-25T10:27:01Z
