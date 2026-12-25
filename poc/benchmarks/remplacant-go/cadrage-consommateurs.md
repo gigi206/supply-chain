@@ -98,7 +98,7 @@ Accord du propriétaire : « 1 » (Allumer et jouer). Journal : [resultats/conso
 - **Ce que l'essai montre** : pour `sample-app`, remplacer la fermeture de Hermeto par celle de closure ne change ni le deb ni le rpm. Les tâches en service l'acceptent sans modification. Les deux constructions ont tourné sous Kata, sans réseau (témoins DNS et TCP en échec, comme attendu).
 - **Témoin Hermeto non joué** : il ne servait qu'en cas d'écart.
 - **Seuil de disque corrigé après la mesure** : le premier relevé a échoué sur `sc-build` (6477 Mio libres, 10 Gio exigés). Ce seuil n'était pas mesuré. Il est passé à 6 Gio, d'après les images déjà présentes, l'écriture attendue (1,5 Go au plus) et les seuils du kubelet. Occupation réelle pour le deb : environ 0,17 Gio.
-- **Traces de l'essai Tekton du 25/12, retrouvées** : descellement (12:45:01Z), relance de la TSA et de Chains, création du run et de ses TaskRuns, quatre signatures Transit de Chains et trois de la TSA. La réserve de [cadrage-tekton.md](cadrage-tekton.md) est levée, sauf les alertes Grafana, toujours non lues.
+- **Traces de l'essai Tekton du 25/12, retrouvées** : descellement (12:45:01Z), relance de la TSA et de Chains, création du run et de ses TaskRuns, quatre requêtes de signature sur la clé Transit `chains` et trois sur `tsa` (contrôles de reprise compris). La réserve de [cadrage-tekton.md](cadrage-tekton.md) est levée, sauf les alertes Grafana, toujours non lues.
 - **Retrait** : quatre TaskRuns, quatre pods et deux volumes supprimés, relus absents. Journaux gardés hors git dans `~/.cache/supply-chain-argo-l3/remplacant-go/consommateurs-reel`.
 
 **Réserves**
