@@ -1,0 +1,232 @@
+# closure chez ses consommateurs, dans le cluster, 25/12/2026 (accord « 1 », Allumer et jouer)
+# VM demandées de 19:37:02Z à 19:37:17Z, Cilium prêt à 2026-12-25T19:39:19Z
+
+######## relevé, passage 1 (seuil de disque de 10 Gio, trop large)
+## releve, début 2026-12-25T19:40:07Z, 9d3342d2
+OK   objets rendus, objet de l'accord : ef4ccf503f0cc4ab34eee19993e3ff7e4f0d712de6b24a4b22cd9f2dca48d2df
+mémoire disponible sur l'hôte : 23381 Mo
+OK   nœuds prêts : 3
+OK   Cilium prêt : 3/3
+OK   OpenBao, Chains, runs en cours : scellé 0 0
+OK   objets de l'essai : 0
+OK   Zot, tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   Zot, tekton/tasks/construire-rpm@sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5 : sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5
+OK   Zot, tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   Zot, tekton/tasks/preparer-rpm@sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f : sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f
+OK   Zot, builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 : sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+OK   Zot, builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 : sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+OK   Zot, builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   Zot, builds/fermetures/sample-app-rpm@sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f : sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f
+OK   Zot, builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 : sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   Zot, entrees/sample-app/packaging-deb@sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3 : sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   Zot, entrees/sample-app/packaging-rpm@sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48 : sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48
+OK   liste revue en service = celle de la branche principale : f09d666e844b98f67255668ed1eb971d9bcd7038c56c8209969589b679e0608c  -
+OK   sortie réseau fermée pour construire-deb : 1
+OK   sortie réseau fermée pour construire-rpm : 1
+     déclencheur : sample-app sc-stockage.poc.test:5000/tekton/pipelines/sample-app@sha256:2f0961fecca9324345bda393e3f46e39ebd931869a4116f722f7b0c8cd8cf64f
+     déclencheur : sample-app-deb sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   pipeline deb du déclencheur = fichier dont l'essai est tiré : égal
+     pas de déclencheur pour rpm : pipeline lue dans la branche principale seulement
+KO   place sur sc-build, 10 Go au moins (6477 Mio) : non (attendu oui)
+OK   classe kata : runtimeclass.node.k8s.io/kata
+## releve, fin 2026-12-25T19:40:09Z : 22 contrôles, 1 écart(s)
+
+######## relevé, passage 2, et admission
+## releve, début 2026-12-25T19:40:35Z, 9d3342d2
+OK   objets rendus, objet de l'accord : ef4ccf503f0cc4ab34eee19993e3ff7e4f0d712de6b24a4b22cd9f2dca48d2df
+mémoire disponible sur l'hôte : 23291 Mo
+OK   nœuds prêts : 3
+OK   Cilium prêt : 3/3
+OK   OpenBao, Chains, runs en cours : scellé 0 0
+OK   objets de l'essai : 0
+OK   Zot, tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb : sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+OK   Zot, tekton/tasks/construire-rpm@sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5 : sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5
+OK   Zot, tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   Zot, tekton/tasks/preparer-rpm@sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f : sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f
+OK   Zot, builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 : sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+OK   Zot, builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 : sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+OK   Zot, builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   Zot, builds/fermetures/sample-app-rpm@sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f : sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f
+OK   Zot, builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 : sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   Zot, entrees/sample-app/packaging-deb@sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3 : sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   Zot, entrees/sample-app/packaging-rpm@sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48 : sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48
+OK   liste revue en service = celle de la branche principale : f09d666e844b98f67255668ed1eb971d9bcd7038c56c8209969589b679e0608c  -
+OK   sortie réseau fermée pour construire-deb : 1
+OK   sortie réseau fermée pour construire-rpm : 1
+     déclencheur : sample-app sc-stockage.poc.test:5000/tekton/pipelines/sample-app@sha256:2f0961fecca9324345bda393e3f46e39ebd931869a4116f722f7b0c8cd8cf64f
+     déclencheur : sample-app-deb sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+OK   pipeline deb du déclencheur = fichier dont l'essai est tiré : égal
+     pas de déclencheur pour rpm : pipeline lue dans la branche principale seulement
+OK   place sur sc-build, 6 Gio au moins (6478 Mio) : oui
+OK   classe kata : runtimeclass.node.k8s.io/kata
+## releve, fin 2026-12-25T19:40:36Z : 22 contrôles, 0 écart(s)
+## admission, début 2026-12-25T19:40:36Z, 9d3342d2
+OK   objets rendus, objet de l'accord : ef4ccf503f0cc4ab34eee19993e3ff7e4f0d712de6b24a4b22cd9f2dca48d2df
+OK   admis à blanc, 0-pvc-deb-temoin : 1
+OK   admis à blanc, 0-pvc-deb : 1
+OK   admis à blanc, 0-pvc-rpm-temoin : 1
+OK   admis à blanc, 0-pvc-rpm : 1
+OK   admis à blanc, 1-preparer-deb-temoin : 1
+OK   admis à blanc, 1-preparer-deb : 1
+OK   admis à blanc, 1-preparer-rpm-temoin : 1
+OK   admis à blanc, 1-preparer-rpm : 1
+OK   admis à blanc, 2-construire-deb-temoin : 1
+OK   admis à blanc, 2-construire-deb : 1
+OK   admis à blanc, 2-construire-rpm-temoin : 1
+OK   admis à blanc, 2-construire-rpm : 1
+OK   objets après coup : 0
+## admission, fin 2026-12-25T19:40:37Z : 36 contrôles, 0 écart(s)
+
+######## traces de l'essai Tekton du 25/12
+## traces, début 2026-12-25T19:40:44Z, 9d3342d2
+     audit-k8s, création de closure-prefetch-1-publier : 1 ligne(s)
+OK   témoin : lignes d'audit-k8s lisibles entre 12:55Z et 12:57Z (0 : traces perdues ou requête fausse, à trancher) : oui
+     audit-k8s, « openbao-0 » : 19 get persistentvolumeclaims/- 13 get pods/- 18 get pods/exec 1 patch pods/status
+## traces, fin 2026-12-25T19:40:44Z : 1 contrôles, 0 écart(s)
+
+######## traces du 25/12, lecture directe
+# lecture 2026-12-25T19:40:52Z, fenêtre 12:41Z à 12:57Z du 25/12
+sources : audit-k8s audit-zot journal pods rke2
+== API : suppressions et créations
+2026-12-25T12:44:24Z create pipelineruns/- builds/closure-prefetch-1 system:admin 201
+2026-12-25T12:44:24Z create pipelineruns/- builds/closure-prefetch-1 system:admin 400
+2026-12-25T12:44:54Z create pipelineruns/- builds/closure-prefetch-1 system:admin 201
+2026-12-25T12:44:54Z create pipelineruns/- builds/closure-prefetch-1 system:admin 400
+2026-12-25T12:45:05Z create pods/binding tsa/timestamp-authority-685755759f-glg9t system:kube-scheduler 201
+2026-12-25T12:45:05Z create pods/- tsa/- system:serviceaccount:kube-system:replicaset-controller 201
+2026-12-25T12:45:05Z delete pods/- tsa/timestamp-authority-685755759f-bdwhb system:admin 200
+2026-12-25T12:45:06Z delete pods/- tsa/timestamp-authority-685755759f-bdwhb system:node:sc-confiance 200
+2026-12-25T12:45:09Z create pods/binding tekton-chains/tekton-chains-controller-74657877bf-94q69 system:kube-scheduler 201
+2026-12-25T12:45:09Z create pods/- tekton-chains/- system:serviceaccount:kube-system:replicaset-controller 201
+2026-12-25T12:45:09Z delete pods/- tekton-chains/tekton-chains-controller-74657877bf-52nbl system:admin 200
+2026-12-25T12:45:10Z delete pods/- tekton-chains/tekton-chains-controller-74657877bf-52nbl system:node:sc-confiance 200
+2026-12-25T12:54:06Z create pipelineruns/- builds/closure-prefetch-1 system:admin 201
+2026-12-25T12:54:07Z create pods/- builds/affinity-assistant-9854bcb90c-0 system:serviceaccount:kube-system:statefulset-controller 201
+2026-12-25T12:54:07Z create pods/- builds/closure-prefetch-1-prefetch-pod system:serviceaccount:tekton-pipelines:tekton-pipelines-controller 201
+2026-12-25T12:54:07Z create taskruns/- builds/closure-prefetch-1-prefetch system:serviceaccount:tekton-pipelines:tekton-pipelines-controller 201
+2026-12-25T12:54:11Z create pods/binding builds/affinity-assistant-9854bcb90c-0 system:kube-scheduler 201
+2026-12-25T12:54:11Z create pods/binding builds/closure-prefetch-1-prefetch-pod system:kube-scheduler 201
+2026-12-25T12:54:23Z create pods/binding builds/closure-prefetch-1-publier-pod system:kube-scheduler 201
+2026-12-25T12:54:23Z create pods/- builds/closure-prefetch-1-publier-pod system:serviceaccount:tekton-pipelines:tekton-pipelines-controller 201
+2026-12-25T12:54:23Z create taskruns/- builds/closure-prefetch-1-publier system:serviceaccount:tekton-pipelines:tekton-pipelines-controller 201
+2026-12-25T12:54:29Z delete pods/- builds/affinity-assistant-9854bcb90c-0 system:serviceaccount:kube-system:generic-garbage-collector 200
+2026-12-25T12:54:30Z delete pods/- builds/affinity-assistant-9854bcb90c-0 system:node:sc-build 200
+== audit d'OpenBao (sortie du pod) : requêtes par chemin, sans valeur
+     11 read kv/horodatage/zot
+      1 read kv/tekton-chains/zot
+      4 read transit/keys/chains
+      2 read transit/keys/tsa
+     16 update auth/jwt/login
+      1 update auth/token/renew-self
+     12 update auth/token/revoke-self
+      4 update transit/sign/chains/sha2-256
+      3 update transit/sign/tsa/sha2-256
+== journal d'OpenBao : scellement
+2026-12-25T12:45:01.107Z [INFO]  core: post-unseal setup complete
+2026-12-25T12:45:01.104Z [INFO]  core: post-unseal setup starting
+2026-12-25T12:45:01.045Z [INFO]  core: post-unseal setup complete
+2026-12-25T12:45:01.021Z [INFO]  core: post-unseal setup starting
+2026-12-25T12:45:01.019Z [INFO]  core: vault is unsealed
+== alertes en cours (règles Grafana) : non lues ici
+
+######## essai
+## essai, début 2026-12-25T19:49:25Z, 9d3342d2
+accord du propriétaire : « 1 (Allumer et jouer) »
+OK   objets rendus, objet de l'accord : ef4ccf503f0cc4ab34eee19993e3ff7e4f0d712de6b24a4b22cd9f2dca48d2df
+OK   objets de l'essai : 0
+OK   OpenBao, Chains, runs en cours : scellé 0 0
+     sc-build : 6478 Mio libres avant deb
+== closure-conso-deb-preparer, créé à 2026-12-25T19:49:26Z
+     | fermeture deb : 163 fichiers ; fermeture applicative : 7 fichiers ; packaging : 7 fichiers
+     | fermeture deb confrontée au verrou : 158 paquets, sha256, taille et chemin identiques, aucun autre fichier dans le pool
+     | go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     | marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     | entrées prêtes : src (41 fichiers), debian (6 fichiers), fermeture deb, verrou
+OK   closure-conso-deb-preparer : Succeeded=True,TrustedResourcesVerified=True
+== closure-conso-deb-construire, créé à 2026-12-25T19:49:44Z
+     | invité : 6.18.56, 3 vCPU, 6119664 kB ; uid 1000, gid 1000 ; /w : tmpfs ; entrees : virtiofs ro,relatime, écriture refusée
+     | témoin DNS snapshot.debian.org : échec, code 124 (attendu)
+     | témoin TCP 192.168.161.13/5000 : échec, code 124 (attendu)
+     | témoin TCP 192.168.161.13/3000 : échec, code 124 (attendu)
+     | témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+     | fermeture revérifiée contre le verrou : 158 paquets, copiés dans /w/fermeture
+OK   closure-conso-deb-construire : Succeeded=True,TrustedResourcesVerified=True
+OK   deb, fermeture déclarée à Chains : oci://sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+OK   deb, pod de construction sous Kata : kata
+OK   deb, DIGEST_CONSTRUIT = artefact publié par ces tâches : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+     sc-build : 6305 Mio libres avant rpm
+== closure-conso-rpm-preparer, créé à 2026-12-25T19:56:17Z
+     | go version go1.26.10 linux/amd64 : vendor/ reconstitué, 17 fichiers
+     | marked 16.4.1 : integrity conforme au lockfile, 12 membres extraits
+     | entrées prêtes : src (41 fichiers), fermeture rpm (230 fichiers), spec 918a83f592c31d322a77a4e887c808c61077e2f100442dc98abed5c67ae582a6, verrou c544599aba4b7460f7496066e7c0361c80a59b8e345655553509024a254a6c83
+     | fermeture rpm : 230 fichiers ; fermeture applicative : 7 fichiers ; packaging : 2 fichiers
+OK   closure-conso-rpm-preparer : Succeeded=True,TrustedResourcesVerified=True
+== closure-conso-rpm-construire, créé à 2026-12-25T19:56:32Z
+     | invité : 6.18.56, 3 vCPU, 6119664 kB ; uid 0, gid 0 ; /w : tmpfs ; entrees : virtiofs ro,relatime, écriture refusée
+     | témoin DNS dl.rockylinux.org : échec, code 124 (attendu)
+     | témoin TCP 192.168.161.13/5000 : échec, code 124 (attendu)
+     | témoin TCP 192.168.161.13/3000 : échec, code 124 (attendu)
+     | témoin TCP 199.232.170.132/80 : échec, code 124 (attendu)
+OK   closure-conso-rpm-construire : Succeeded=True,TrustedResourcesVerified=True
+OK   rpm, fermeture déclarée à Chains : oci://sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+OK   rpm, pod de construction sous Kata : kata
+OK   rpm, DIGEST_CONSTRUIT = artefact publié par ces tâches : sha256:07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119
+OK   TaskRuns de l'essai sans marque de Chains : 0
+## essai, fin 2026-12-25T19:58:57Z : 14 contrôles, 0 écart(s)
+
+######## Loki après l'essai
+## loki, début 2026-12-25T19:59:01Z, 9d3342d2
+OK   Loki, témoin : fermeture publiée le 25/12 à 12:54Z : 1
+OK   Loki, manifestes écrits dans Zot depuis l'essai : 0
+## loki, fin 2026-12-25T19:59:01Z : 2 contrôles, 0 écart(s)
+
+######## retrait
+## retirer, début 2026-12-25T19:59:11Z, 9d3342d2
+accord du propriétaire : « 1 (Allumer et jouer) »
+     à retirer : taskrun.tekton.dev/closure-conso-deb-construire
+     à retirer : taskrun.tekton.dev/closure-conso-deb-preparer
+     à retirer : taskrun.tekton.dev/closure-conso-rpm-construire
+     à retirer : taskrun.tekton.dev/closure-conso-rpm-preparer
+     à retirer : pod/closure-conso-deb-construire-pod
+     à retirer : pod/closure-conso-deb-preparer-pod
+     à retirer : pod/closure-conso-rpm-construire-pod
+     à retirer : pod/closure-conso-rpm-preparer-pod
+     à retirer : persistentvolumeclaim/closure-conso-deb
+     à retirer : persistentvolumeclaim/closure-conso-rpm
+taskrun.tekton.dev "closure-conso-deb-construire" deleted from builds namespace
+taskrun.tekton.dev "closure-conso-deb-preparer" deleted from builds namespace
+taskrun.tekton.dev "closure-conso-rpm-construire" deleted from builds namespace
+taskrun.tekton.dev "closure-conso-rpm-preparer" deleted from builds namespace
+persistentvolumeclaim "closure-conso-deb" deleted from builds namespace
+persistentvolumeclaim "closure-conso-rpm" deleted from builds namespace
+OK   objets de l'essai restants : 0
+## retirer, fin 2026-12-25T19:59:12Z : 1 contrôles, 0 écart(s)
+
+######## Loki après le retrait, avec témoin de collecte
+## loki, début 2026-12-25T19:59:12Z, 9d3342d2
+OK   Loki, témoin : fermeture publiée le 25/12 à 12:54Z : 1
+OK   Loki, manifestes écrits dans Zot depuis l'essai : 0
+## loki, fin 2026-12-25T19:59:12Z : 2 contrôles, 0 écart(s)
+témoin de collecte en cours, audit-k8s des TaskRuns de l'essai :
+     2026-12-25T19:49:26Z create persistentvolumeclaims closure-conso-deb 201
+     2026-12-25T19:49:26Z create taskruns closure-conso-deb-preparer 201
+     2026-12-25T19:49:44Z create taskruns closure-conso-deb-construire 201
+     2026-12-25T19:56:17Z create persistentvolumeclaims closure-conso-rpm 201
+     2026-12-25T19:56:17Z create taskruns closure-conso-rpm-preparer 201
+     2026-12-25T19:56:32Z create taskruns closure-conso-rpm-construire 201
+2
+
+######## extinction
+volumes de l'essai restants : 0, à 2026-12-25T19:59:21Z
+sc-build : 6368M libres
+suppressions lues dans Loki : closure-conso-deb closure-conso-deb-construire closure-conso-deb-preparer closure-conso-rpm closure-conso-rpm-construire closure-conso-rpm-preparer
+extinction demandée à 2026-12-25T19:59:21Z
+Le domaine 'sc-build' est en cours de fermeture
+Le domaine 'sc-stockage' est en cours de fermeture
+Le domaine 'sc-confiance' est en cours de fermeture
+ 27   sc-confiance   en cours d’exécution
+ -    sc-build       fermé
+ -    sc-replay      fermé
+ -    sc-stockage    fermé
+2026-12-25T20:00:42Z
+sc-confiance relue fermée à 2026-12-25T20:00:58Z

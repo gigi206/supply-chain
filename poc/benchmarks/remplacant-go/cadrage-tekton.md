@@ -131,4 +131,4 @@ Journal : [tekton-cluster-reel.txt](resultats/tekton-cluster-reel.txt).
 
 **Compléments (2026-12-25T12:59:01Z)**
 - **Annotation `signed=true`** sur le run et ses deux TaskRuns : attendue par le banc, mais non contrôlée par lui ; relue dans la copie du run, trois sur trois.
-- **Traces non relues avant l'extinction** : seul `audit-zot` l'a été. Le descellement (audit d'OpenBao), la suppression des pods de Chains et de la TSA et la création du run (`audit-k8s`) sont à relire dans Loki au prochain allumage ; des lignes ont pu se perdre à l'arrêt, comme le 23/12.
+- **Traces non relues avant l'extinction** : seul `audit-zot` l'a été. Le descellement (audit d'OpenBao), la suppression des pods de Chains et de la TSA et la création du run (`audit-k8s`) sont à relire dans Loki au prochain allumage ; des lignes ont pu se perdre à l'arrêt, comme le 23/12. *(Additif du 2026-12-25T19:40:58Z : relues dans Loki, présentes, voir [cadrage-consommateurs.md](cadrage-consommateurs.md).)*

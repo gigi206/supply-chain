@@ -70,7 +70,7 @@ Banc : [banc/consommateurs.sh](banc/consommateurs.sh) ; journal : [resultats/con
 - **Origine du mauvais témoin de CO-3** : `verifs.json` est écrit par `08-trust-plane/essais/chains-v0300/lecteurs.py`, le banc de Chains v0.30.0.
 - **Pas rejouée** : la construction de l'image (brique 08) avec cette fermeture et le Go de son builder.
 
-## Essai dans le cluster, prêt et non joué
+## Essai dans le cluster, tel que préparé (joué ensuite, voir plus bas)
 
 Script : [banc/consommateurs_cluster.sh](banc/consommateurs_cluster.sh). Partie hôte : 18 contrôles, 0 écart. `essai` et `retirer` ont tourné contre un faux `kubectl` (quatre cas : conforme, digest différent, échec d'une préparation, OpenBao descellé). Aucune lecture n'a tourné sur le vrai cluster.
 
@@ -83,3 +83,26 @@ Script : [banc/consommateurs_cluster.sh](banc/consommateurs_cluster.sh). Partie 
 - **Pas couvert, même réussi** : une construction complète qui publie avec la fermeture de closure, puis passe la porte. Elle demanderait deux pipelines signées et la liste revue.
 - **En plus** : l'étape `traces` relit dans Loki les traces de l'essai Tekton du 25/12, avec un témoin qui sépare « perdu » de « requête fausse ».
 - **Déroulé** : attendre que la session de la brique 16 ait éteint les VM (elle les prend pour Ubuntu 24.04), relire `virsh list`, allumer, `releve admission`, dix minutes après « Cilium prêt », `essai`, `loki traces`, `retirer`, extinction sans forcer.
+
+## Verdicts dans le cluster (2026-12-25, 19:37:02Z à 20:00:58Z)
+
+Accord du propriétaire : « 1 » (Allumer et jouer). Journal : [resultats/consommateurs-cluster.txt](resultats/consommateurs-cluster.txt). `essai` : 14 contrôles, 0 écart, de 19:49:25Z à 19:58:57Z.
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| CC-1 | Douze objets admis à blanc, puis quatre TaskRuns réussis, `TrustedResourcesVerified=True` ; ni signature, ni bundle, ni liste touchés | **tenue** |
+| CC-2 | deb construit : `17cc214b…`, le deb en service, au bit près (6 min 30 s de construction) | **tenue** |
+| CC-3 | rpm construit : `07b7bd6f…`, le rpm déjà publié par ces tâches, au bit près (2 min 24 s) | **tenue** |
+| CC-4 | Aucun manifeste écrit dans Zot depuis le début de l'essai ; collecte de Loki vérifiée au même moment | **tenue** |
+
+- **Ce que l'essai montre** : pour `sample-app`, remplacer la fermeture de Hermeto par celle de closure ne change ni le deb ni le rpm. Les tâches en service l'acceptent sans modification. Les deux constructions ont tourné sous Kata, sans réseau (témoins DNS et TCP en échec, comme attendu).
+- **Témoin Hermeto non joué** : il ne servait qu'en cas d'écart.
+- **Seuil de disque corrigé après la mesure** : le premier relevé a échoué sur `sc-build` (6477 Mio libres, 10 Gio exigés). Ce seuil n'était pas mesuré. Il est passé à 6 Gio, d'après les images déjà présentes, l'écriture attendue (1,5 Go au plus) et les seuils du kubelet. Occupation réelle pour le deb : environ 0,17 Gio.
+- **Traces de l'essai Tekton du 25/12, retrouvées** : descellement (12:45:01Z), relance de la TSA et de Chains, création du run et de ses TaskRuns, quatre signatures Transit de Chains et trois de la TSA. La réserve de [cadrage-tekton.md](cadrage-tekton.md) est levée, sauf les alertes Grafana, toujours non lues.
+- **Retrait** : quatre TaskRuns, quatre pods et deux volumes supprimés, relus absents. Journaux gardés hors git dans `~/.cache/supply-chain-argo-l3/remplacant-go/consommateurs-reel`.
+
+**Réserves**
+- Un seul projet, un seul passage par format, avec `gomod` et `npm` seulement.
+- La sortie n'a pas été publiée, et la porte n'a pas jugé ces constructions. Pour cela, il faut deux pipelines signées et les deux tâches de closure dans la liste revue.
+- Le rpm n'a pas de déclencheur en service : sa pipeline est lue dans la branche principale.
+- La construction de l'image (brique 08) avec cette fermeture n'est pas jouée.

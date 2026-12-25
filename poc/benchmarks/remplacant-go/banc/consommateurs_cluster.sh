@@ -61,6 +61,7 @@ au_repos() { # OpenBao scellé, Chains arrêtée, aucun run en cours : rien ne s
   attendu "OpenBao, Chains, runs en cours" "$(k exec -n openbao openbao-0 -- bao status -format=json 2> /dev/null | jq -r 'if .sealed then "scellé" else "descellé" end') $(k get deploy -n tekton-chains tekton-chains-controller -o json | jq -r '.status.readyReplicas // 0') $(k get pipelineruns,taskruns -A -o json | jq '[.items[] | select((.status.completionTime // "") == "")] | length')" "scellé 0 0"; }
 couche() { local l; l=$(anonyme crane manifest "$ZOT/$1" | jq -r '.layers[0].digest'); anonyme crane blob "$ZOT/${1%@*}@$l" | tar -xzO --wildcards "*$2"; }   # dépôt@digest objet
 cmp_yaml() { /usr/bin/python3 -I -c 'import sys, yaml; print("égal" if yaml.safe_load(sys.stdin) == yaml.safe_load(open(sys.argv[1])) else "différent")' "$1"; }
+place() { local x; x=$("${SSH[@]}" poc@192.168.161.12 'df -BM --output=avail / | tail -n 1' < /dev/null | tr -dc 0-9); echo "${x:-0}"; }   # Mio libres sur sc-build
 bundles() { jq -r 'select(.kind == "TaskRun") | .spec.taskRef.params[] | select(.name == "bundle") | .value' "$W"/o/*.json | sort -u; }
 
 etape_hote() {
@@ -88,7 +89,8 @@ etape_releve() {
   k get triggertemplates -n declencheurs -o json | jq -r '.items[] | "\(.metadata.name) \([.. | objects | select(.name? == "bundle") | .value] | join(" "))"' | sed 's/^/     déclencheur : /'
   for f in deb rpm; do x=$(k get triggertemplates -n declencheurs -o json | jq -r --arg p "tekton/pipelines/sample-app-$f@" '[.. | objects | select(.name? == "bundle") | .value | select(contains($p))] | unique | join(" ")')
     if [ -n "$x" ]; then attendu "pipeline $f du déclencheur = fichier dont l'essai est tiré" "$(couche "${x#"$REG/"}" "sample-app-$f" | cmp_yaml "$W/pipe-$f.yaml")" égal; else echo "     pas de déclencheur pour $f : pipeline lue dans la branche principale seulement"; fi; done
-  x=$("${SSH[@]}" poc@192.168.161.12 'df -B1 --output=avail / | tail -n 1' < /dev/null | tr -d ' '); attendu "place sur sc-build, 10 Go au moins ($((${x:-0} / 1048576)) Mio)" "$([ "${x:-0}" -ge 10737418240 ] && echo oui || echo non)" oui
+  x=$(place)   # seuil ramené de 10 à 6 Gio après le premier relevé (6477 Mio) : images déjà sur le nœud, 1,5 Go écrits au plus ; purge d'images à 4,5 Go libres, éviction à 1,6 Go
+  attendu "place sur sc-build, 6 Gio au moins ($x Mio)" "$([ "$x" -ge 6144 ] && echo oui || echo non)" oui
   attendu "classe kata" "$(k get runtimeclass kata -o name)" runtimeclass.node.k8s.io/kata
 }
 
@@ -117,7 +119,8 @@ etape_essai() {
   attendu "TaskRuns de l'essai sans marque de Chains" "$(k get taskrun -n builds -l "poc.test/jalon=$J" -o json | jq '[.items[] | select(.metadata.annotations["chains.tekton.dev/signed"] != null)] | length')" 0
 }
 jouer() { # genre fermeture-attendue
-  local n=$SORTIE/$J-$1; k create -f "$W/o/0-pvc-$1.json" > /dev/null || { attendu "volume $1" "non créé" créé; return; }
+  local n=$SORTIE/$J-$1 x; x=$(place); echo "     sc-build : $x Mio libres avant $1"; [ "$x" -ge 3072 ] || { attendu "place avant $1, 3 Gio au moins" "$x Mio" suffisante; return; }
+  k create -f "$W/o/0-pvc-$1.json" > /dev/null || { attendu "volume $1" "non créé" créé; return; }
   lancer "$W/o/1-preparer-$1.json" && lancer "$W/o/2-construire-$1.json" || return
   attendu "$1, fermeture déclarée à Chains" "$(jq -r '.status.results[] | select(.name == "FERMETURE_SOURCES_ARTIFACT_INPUTS") | .value | "\(.uri)@\(.digest)"' "$n-preparer.json")" "oci://$2"
   attendu "$1, pod de construction sous Kata" "$(jq -r .spec.runtimeClassName "$n-construire.pod.json")" kata
