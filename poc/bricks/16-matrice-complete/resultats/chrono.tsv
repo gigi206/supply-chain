@@ -303,3 +303,4 @@
 16 Ubuntu 24.04 : B préparé à sec	2026-12-25T12:50:08Z	sur « Continue » ; prédictions BU-1 à BU-24, PipelineRun rendu 5cfea240, étape reprise (OpenBao, TSA, Chains, horodatage) avant le create, une relance réseau proposée ; rien lancé
 16 Ubuntu 24.04 : B fait	2026-12-25T15:00:26Z	« Lancer B (Reco.) » (14:19:37Z) ; 5 étapes, 0 écart ; b-16-u24-builder-1 en 507 s, sbuild-ubuntu2404@4f4bc2bc = banc, signé et horodaté ; VM éteintes ; suite L2
 16 Ubuntu 24.04 : L2 faite	2026-12-25T19:47:08Z	sur « Continue » (19:36:27Z), accord du 18/11 (local, sans réseau) ; 35 OK, 0 écart ; verrou candidat f725480a, 153 lignes (150 + F de 3) ; dumb-init sans verdict : relevé à autoriser avant P
+16 Ubuntu 24.04 : relevé de dumb-init	2026-12-25T19:53:35Z	« Lancer relevé (Reco.) » (19:51:30Z) ; 7 requêtes, 0 écart ; dernière release 2021-02-02 (2151 jours), Scorecard 3,1, non archivé ; grille du verdict écrite
