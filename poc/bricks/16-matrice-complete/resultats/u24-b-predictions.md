@@ -49,7 +49,7 @@ Un journal par étape (`resultats/u24-b-<étape>.log`), commité avant la suivan
 ### `sec`
 
 - **BU-1** Les quatre lignes `BUNDLE POUSSÉ` de l'envoi 2 sont uniques. Le fichier signé de la pipeline a le sha256 `b00e7952…` et sa signature est acceptée. Confiance haute.
-- **BU-2** Épingles lues dans le fichier **signé**, par nom de tâche : `18d7f11a`, `a4ec4cde`, `3a3c57c4`, `d21931f3`. Aucune occurrence des bundles de trixie ni de bookworm. Confiance haute.
+- **BU-2** Épingles lues dans le fichier **signé**, par nom de tâche : `18d7f11a`, `a4ec4cde`, `3a3c57c4`, `d21931f3`. Aucune occurrence des bundles exclus (liste en BU-22). `publier-image@d21931f3` est commun à trixie, bookworm et noble : il est attendu. Confiance haute.
 - **BU-3** Dans un Zot jetable, les quatre fichiers signés redonnent leurs digests. Confiance haute.
 - **BU-4** PipelineRun rendu égal à `5cfea240…`, deux chemins différents de celui de bookworm. Confiance haute (déjà rendu à sec).
 
@@ -61,6 +61,8 @@ Un journal par étape (`resultats/u24-b-<étape>.log`), commité avant la suivan
 - **BU-8** Un passage du CronJob `horodatage` créé après la reprise réussit. Confiance moyenne-haute : il était en erreur le 18/12, OpenBao scellé, et il n'a pas été relu après la reprise.
 - **BU-9** Les quatre étiquettes `16-u24` sont sur leurs digests. Le ConfigMap `ca-snapshot-ubuntu` vaut `b918b8b1…` et la politique `prefetch-deb-noble-sortie` est en service, inchangée. Confiance haute. **Arrêt fermé** sinon.
 - **BU-10** Les lignes d'audit de Zot du 25/12 vers 12:38Z sont encore dans Loki. Confiance moyenne : une autre session soupçonne une perte à l'arrêt du 23/12. Mesuré **sans arrêt**.
+
+- **BU-10 bis** Témoin du label de la politique 443. Elle sélectionne les pods par `tekton.dev/pipelineTask`, lu jusqu'ici sur des TaskRuns seulement ; au banc, je l'avais posé à la main. `reprise` le lit sur le pod gardé `b-16-d12-builder-1-prefetch-chroot-pod` : `prefetch-chroot` attendu, confiance moyenne-haute. Label absent ou différent : **arrêt fermé**. Pod disparu : relevé, et le label sera lu sur le pod neuf avant de classer un échec.
 
 `reprise` ne prouve pas que Chains signe : seul un run le montre. Elle prouve ce dont Chains dépend.
 
@@ -74,7 +76,7 @@ Un journal par étape (`resultats/u24-b-<étape>.log`), commité avant la suivan
 **PipelineRun** :
 
 - **BU-13** Réussi en moins de 900 s. Le banc a pris 362 s ; le temps dépend de `snapshot.ubuntu.com`. Confiance moyenne-haute.
-- **BU-14** Quatre TaskRuns réussis sur `sc-build`, Kata pour `construire` seule. `prefetch-noble` et `preparer` tournent en parallèle, puis `construire`, puis `publier`. Le pod du prefetch porte `tekton.dev/task=prefetch-deb` et `tekton.dev/pipelineTask=prefetch-noble`, les deux labels de la politique. Confiance haute.
+- **BU-14** Quatre TaskRuns réussis sur `sc-build`, Kata pour `construire` seule. `prefetch-noble` et `preparer` tournent en parallèle, puis `construire`, puis `publier`. Le pod du prefetch porte `tekton.dev/task=prefetch-deb` et `tekton.dev/pipelineTask=prefetch-noble`, les deux labels de la politique. Confiance haute si BU-10 bis tient.
 - **BU-15** `imageID` de `prefetch-noble` et de `construire` : `amont/library/ubuntu@b7521181…`. Confiance moyenne-haute : pour bookworm, le nœud rapportait un autre nom que celui de l'étape.
 - **BU-16** Journaux égaux au banc, temps retirés :
   - prefetch : 4 index, `205 paquets, 121106378 octets` ;
@@ -96,7 +98,12 @@ Un journal par étape (`resultats/u24-b-<étape>.log`), commité avant la suivan
   - les `InRelease` `cdb2f31d` et `b5e9600a` ;
   - Go `2dfbca42` et Node `dcfc491f`. **`NODE_ARCHIVE_ARTIFACT_INPUTS` n'a jamais servi dans une provenance** : confiance moyenne pour lui seul.
 
-  Elle ne cite aucun bundle ni `InRelease` de trixie ou de bookworm, ni la graine `627a3614`. Confiance haute.
+  Elle ne cite aucune de ces empreintes, confiance haute :
+  - pipelines `433eeb03`, `4e91e6d9`, `271dbb2f` ;
+  - `prefetch-deb` `c97c73d4`, `0af5fd86`, `4dac0609` ;
+  - `construire-builder` `fda4f065`, `4a50d537`, `ee7e49ac` ; `preparer-builder` `b4635986` ;
+  - `InRelease` `0584fba3`, `77737fa4`, `ae07932d` ;
+  - graine `627a3614`, amorce Debian `7378260c`.
 - **BU-23** Horodatage : de 0 à 2 referrers en 5 min au plus. Confiance moyenne-haute si BU-8 tient.
 - **BU-24** Grafana, relevé avant l'arrêt des VM et au moins 180 s après la fin : des lignes pour chacun des quatre pods, audit de Zot en hausse pour le dépôt neuf. Disque de `sc-stockage` en hausse d'environ **0,024**, entre 0,018 et 0,030. C'est une **extrapolation** : 1 008 680 960 octets rapportés à 40 110 Mio, aucune couche n'étant déjà dans Zot (images du banc effacées).
 
@@ -106,9 +113,11 @@ Un journal par étape (`resultats/u24-b-<étape>.log`), commité avant la suivan
 
 | Échec | Effet | Suite |
 |---|---|---|
-| Seuil de mémoire, VM qui ne répondent pas | rien n'est lancé | arrêt des VM démarrées, question |
+| Seuil de mémoire ou de disque non atteint | rien n'est touché | nouvel essai compris, seuil inchangé |
+| VM qui ne répondent pas après 10 min | rien n'est lancé | arrêt des VM démarrées, question |
 | `reprise` en échec | rien n'est lancé | arrêt, question |
 | `prefetch-noble` coupé par le DNS ou le site distant | rien n'est publié | **une** relance comprise, voir plus bas |
+| Label `tekton.dev/pipelineTask` absent du pod | le 443 est refusé, comme une panne réseau ; rien n'est publié | **pas de relance** : décision |
 | Résolution, substitution ou construction refusée | rien n'est publié | décision : un défaut des objets signés coûte une étiquette neuve, jusqu'à quatre signatures et huit poussées |
 | Publication refusée | critère lu dans `DIGEST_CONSTRUIT`, pas de provenance de l'image | décision |
 | **Digest différent de `4f4bc2bc…`** | l'image est **quand même publiée et signée**, sans étiquette ni retrait possible | couches comparées au banc dans les journaux, décision |
@@ -124,17 +133,19 @@ Un journal par étape (`resultats/u24-b-<étape>.log`), commité avant la suivan
 
 Les cinq étapes, dans l'ordre. L'accord couvre, et rien d'autre :
 
-- **VM** (`virsh`) : lectures, démarrage du réseau `supply-chain-poc` et des VM éteintes parmi les trois, puis arrêt propre de celles que le script a démarrées. Pas de `ssh`, pas de `sc-replay`. **Seulement après le message de fin de l'autre session.**
+- **VM** (`virsh`) : lectures, démarrage du réseau `supply-chain-poc` et des VM éteintes parmi les trois, puis arrêt propre de celles que le script a démarrées. Pas de `ssh`, pas de `sc-replay`. **Seulement après le message de fin de l'autre session**, prévenue avant `vm-demarrer` et après `vm-arreter`, avec la demande de ne lancer aucun gros calcul pendant B.
 - **OpenBao** : descellement par `openbao.sh deverrouiller`, puis `controle`.
 - **Pods recréés** : ceux de la TSA et du contrôleur de Chains (`kubectl delete pod`), seulement si OpenBao était scellé ou s'ils ne sont pas prêts.
 - **Témoin de la TSA** : `tsa.sh temoin` réapplique `tsa/horodatage.yaml`, inchangé depuis le 02/11, et lance le pod `j5-temoin`. La TSA signe un jeton.
-- **Un PipelineRun** `b-16-u24-builder-1` dans `builds` : dry-run serveur, puis création. Quatre pods, dont **un pod Kata privilégié**, et un PVC de 2 Gi, gardés.
+- **Un PipelineRun** `b-16-u24-builder-1` dans `builds` : dry-run serveur, puis création. Quatre pods de tâches, dont **un pod Kata privilégié**, et un PVC de 2 Gi, gardés ; probablement le pod de l'affinity assistant, que Tekton crée et retire lui-même.
 - **Sorties réseau** : le pod `prefetch-noble` vers `snapshot.ubuntu.com` en 443, DNS compris, par la politique en service.
-- **Zot** : écriture de l'image dans le dépôt neuf `builds/builders/sbuild-ubuntu2404`, par digest, par `poc-images` ; lectures anonymes.
+- **Zot** : écriture de l'image dans le dépôt neuf `builds/builders/sbuild-ubuntu2404`, par digest, par `poc-images` ; lecture des archives Go et Node par `preparer`, tirages d'images par le nœud, lectures anonymes de l'hôte.
 - **Signatures automatiques** : Chains (PipelineRun et TaskRuns) et l'horodatage de ses attestations. Aucune signature par la clé des tâches.
 - **Lectures** : `get` et `logs` dans le cluster (ni Events, ni contenu de Secret), Grafana par le compte auditeur, `cosign verify-attestation`.
 - **Commits locaux**, un par étape. Aucune poussée git.
-- **Une relance, une seule**, sous le nom `b-16-u24-builder-2`, si `prefetch-noble` échoue sur le DNS ou le téléchargement, sans somme ni taille différente. Rien n'est publié à ce stade. **Toute autre reprise est une nouvelle question.**
+- **Une relance, une seule**, sous le nom `b-16-u24-builder-2`, si `prefetch-noble` échoue sur le DNS ou le téléchargement, sans somme ni taille différente, et si le label du pod est en place. Rien n'est publié à ce stade.
+- **Un refus au seuil de mémoire ou de disque** peut être retenté : rien n'a été touché.
+- **Toute autre reprise est une nouvelle question.**
 
 **Autre option** : s'arrêter après `reprise`. Les VM seraient éteintes, et B ferait l'objet d'un second envoi, avec un nouvel allumage et un nouveau descellement.
 
@@ -143,6 +154,10 @@ Les cinq étapes, dans l'ordre. L'accord couvre, et rien d'autre :
 ## Budget
 
 À 2026-12-25T12:49:59Z (`date -u`), la cible Ubuntu en est à **170,7 h** de calendrier depuis « Finir Ubuntu », pour une borne haute de 80 h dépassée depuis le 21/12.
+
+## Relectures
+
+Approche relue par le conseiller avant l'écriture ; texte relu **après** `5edac52c`. Retouches faites ensuite, **non relues** : témoin du label, empreintes exclues, compléments de l'accord. Le CronJob `horodatage` passe chaque minute (`politique/horodatage-cronjob.yaml`) ; le contrôle de BU-8 attend 420 s.
 
 ## Suite après B
 
