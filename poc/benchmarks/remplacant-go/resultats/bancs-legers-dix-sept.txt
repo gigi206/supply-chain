@@ -1,0 +1,35 @@
+début 2026-12-26T19:43:00Z ; commit 5201a765
+sondes yaml, toml, ini (code présent) :
+BILAN|157 fichiers, 11415 textes : 5651 valeurs égales, 5764 refusés des deux côtés (1 messages différents), 0 écarts
+432 fichiers : 432 valeurs égales, 0 refus communs, 0 écarts
+38 textes (19 cas) : 31 égaux, 7 refus communs, 0 écarts
+== avant : a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62edc5be8 ; 2026-12-26T19:43:27Z
+total : 251 cas avec oracle, 0 écarts, 1 écarts voulus (dev d'une entrée local), 0 écarts voulus (artifacts absente), 3 messages de refus différents
+total : 13980 cas avec oracle, 0 écarts, 19 écarts voulus (dev d'une entrée local), 15 écarts voulus (artifacts absente), 1171 messages de refus différents
+fermeture deb : code 0 ; 170 fichiers
+fermeture rpm : code 0 ; 225 fichiers
+bilan : 6 tenus sur 6
+bilan : tous tenus
+témoins, suite : 7 OK, 0 KO
+OK N-Go-1 ligne d'archive retirée de go.sum : oracle 2, go 2 ; 1 refus de l'oracle, 1 de closure ['pkg:golang/github.com/go-chi/chi/v5@v5.2.3 | required by go.mod, no archive digest in go.sum'] ; sources intactes True
+OK N-TOFU yarn 4 sans complément : oracle 2, go 2 ; 45 refus de l'oracle, 45 de closure ['pkg:npm/%40rolldown/binding-android-arm-eabi@1.2.15 | no digest, conditional package'] ; sources intactes True
+corpus gomod de Hermeto : 19 scénarios ; 12 égaux à Hermeto
+témoins gomod : 10 OK, 0 KO
+== apres : da50a7cc3077ff8606faff275c2b1a2b52175a098db8ce49cbf57499797889f9 ; 2026-12-26T19:49:51Z
+total : 251 cas avec oracle, 0 écarts, 1 écarts voulus (dev d'une entrée local), 0 écarts voulus (artifacts absente), 3 messages de refus différents
+total : 13980 cas avec oracle, 0 écarts, 19 écarts voulus (dev d'une entrée local), 15 écarts voulus (artifacts absente), 1171 messages de refus différents
+fermeture deb : code 0 ; 170 fichiers
+fermeture rpm : code 0 ; 225 fichiers
+bilan : 6 tenus sur 6
+bilan : tous tenus
+témoins, suite : 7 OK, 0 KO
+OK N-Go-1 ligne d'archive retirée de go.sum : oracle 2, go 2 ; 1 refus de l'oracle, 1 de closure ['pkg:golang/github.com/go-chi/chi/v5@v5.2.3 | required by go.mod, no archive digest in go.sum'] ; sources intactes True
+OK N-TOFU yarn 4 sans complément : oracle 2, go 2 ; 45 refus de l'oracle, 661 de closure ['pkg:npm/%40rolldown/binding-android-arm-eabi@1.2.15 | no digest, conditional package'] ; sources intactes True
+corpus gomod de Hermeto : 19 scénarios ; 12 égaux à Hermeto
+témoins gomod : 10 OK, 0 KO
+== comparaison
+Les fichiers ~/.cache/supply-chain-argo-l3/remplacant-go/dix-sept/bancs/avant/deb/bom.spdx.json et ~/.cache/supply-chain-argo-l3/remplacant-go/dix-sept/bancs/apres/deb/bom.spdx.json sont différents
+Les fichiers ~/.cache/supply-chain-argo-l3/remplacant-go/dix-sept/bancs/avant/rpm/bom.spdx.json et ~/.cache/supply-chain-argo-l3/remplacant-go/dix-sept/bancs/apres/rpm/bom.spdx.json sont différents
+journal des lecteurs, vrais verrous : identique
+lecteurs, verrous altérés : 54 lignes de journal différentes
+fin 2026-12-26T19:55:59Z ; 3,8G écrits
