@@ -312,3 +312,37 @@ Un seul fichier d'essais change (`internal/lockfiles/refusals_test.go`), rien d'
 - **Dix-huit des 56 refus tenus n'ont pas d'oracle** : 9 pour deb, 9 dans `ReadPackages`, `GenericNames`, `PnpmInfo` et l'option des espaces de travail. Leurs essais ne tiennent que ce que closure doit refuser selon son propre code.
 - **La sonde n'a pas couvert** yarn 1, gomod, bundler, pip, gradle, cmake, meson ni les sous-modules git.
 - **Corrigé après le commit des prédictions** (dans celui des essais, sans le dire alors) : 70 verrous maven dans la sonde, pas 66. Aucune prédiction n'en dépend.
+
+## 45 refus « jamais atteints » de la façade Hermeto (tri et prédictions écrits avant les essais, 2026-12-26T15:17:55Z)
+
+Après « Continue » du propriétaire. Tranche : tous les refus jamais atteints d'`internal/hermeto`. Même extension par la session du choix « sans rejeu complet », même limite : seulement des fichiers `_test.go`. Liste : [`mutations-go-facade.txt`](resultats/mutations-go-facade.txt).
+
+**Règle, précisée ici** : un essai seulement si le refus change autre chose que le texte. Le **code de sortie** compte comme autre chose : la façade promet ceux de Hermeto.
+
+| Sans le refus (lu dans le code) | Refus |
+|---|---|
+| **La fonction accepterait l'entrée fautive (32)** | `cli.go`:137, 157, 170, 188, 239, 260 ; `config.go`:40, 44, 51 ; `fetch.go`:75, 83, 93, 109, 212, 288, 292, 319, 325, 347, 384, 392, 395, 446, 459, 539, 558 ; `input.go`:98, 104, 237, 248, 255, 263 |
+| **closure planterait (4)** | `cli.go`:144, 232 ; `fetch.go`:198 (si la sortie contient déjà `bom.json` et `bom.spdx.json` ; sinon le code passe de 5 à 1), 315 |
+| **Seul le code de sortie change (1)** | `cli.go`:180 (2 devient 4) |
+| **Le texte seul change, pas d'essai (4)** | `fetch.go`:67, 71 ; `input.go`:71, 124 |
+| **Inatteignable, pas d'essai (4)** | `input.go`:91 (un JSON qui commence par une accolade ou un crochet est un objet ou une liste) ; `fetch.go`:329 et 336 (aucune variable n'est posée deux fois avec deux valeurs), 370 (`env` n'écrit aucun lien) |
+
+**Limites de ces essais, lues** : dans un vrai lancement, `cli.go`:137, 157 et 239 sont suivis d'un autre refus la plupart du temps ; `fetch.go`:319 et 325 ne sont atteignables que par la fonction seule (aucun type de la façade n'écrit ces familles, et la ligne 109 interdit `$` dans la sortie). `fetch.go`:212 est essayé avec rpm : avec generic, la ligne 558 refuserait juste après.
+
+- **FH-1** : 37 refus passent à « tenu par `go test` », les 8 autres non. Confiance moyenne.
+- **FH-2** : le binaire recompilé reste `a1f65bbb…`. Confiance haute.
+- **FH-3** : 942 sites, aucun refus perdu, total entre 628 et 633 (des refus d'autres paquets peuvent être tenus en passant). **N-mutations restera non tenu.** Confiance moyenne.
+- **FH-4** : les essais ne montrent pas d'autre défaut que ceux ci-dessous. Confiance moyenne.
+
+**Sonde jetable jouée avant ce tri, contre le vrai Hermeto 0.64.0 de l'hôte**, sans réseau, sa résolution des paquets remplacée par un arrêt : 3 441 cas (entrées JSON, `--config-file`, `.build-config.json`, lignes de commande, `options.dnf`), où chaque valeur est remplacée par une valeur d'un autre type, ou ôtée. closure ne plante jamais. Témoin : 40 cas rejoués chacun dans son processus, 0 écart. Les 334 cas de `--config-file` de la première série, écrits en YAML en ligne, ne comptent pas : closure ne lit pas cette forme, qui a été refaite en blocs.
+
+**Quatre défauts trouvés ainsi, non corrigés** (tout changement du code impose le rejeu complet) :
+1. **`cli.go`:395 et 398, le plus sérieux** : `options.dnf.<dépôt>.baseurl` donné dans la requête **remplace** dans `hermeto.repo` l'adresse locale de la fermeture ; de même `name` pour un dépôt `hermeto-*`. Hermeto écrit toujours les siens. Une construction sans réseau échouerait ; avec réseau, dnf prendrait des paquets hors de la fermeture. Celui qui écrit la requête choisit cette adresse : ni un verrou ni les sources ne le peuvent.
+2. **`cli.go`:391** : une valeur `options.dnf` avec un retour à la ligne est écrite telle quelle, ce qui ajoute des options ou une section à `hermeto.repo` ; Hermeto écrit une ligne de continuation. Une clé donnée deux fois à la casse près, ou une valeur avec un `%` seul, est écrite ; Hermeto s'arrête.
+3. **`cli.go`:387** : `options.dnf.<dépôt>` qui n'est pas un dictionnaire est ignoré sans un mot ; Hermeto le refuse.
+4. **`fetch.go`:77, 87, 97 à 99** : dans `.build-config.json`, `environment_variables`, `project_files` ou `options` d'un mauvais type sont lus comme absents ; Hermeto s'arrête. closure écrit elle-même ce fichier.
+
+**Écarts sans effet sur ce qui est récupéré, notés seulement** :
+- acceptés par closure, refusés par Hermeto : `mode`, `http.*` et `runtime.*` de `--config-file` (valeurs non contrôlées), une section vide ou `null`, un identifiant écrit sans guillemets (`0`, `true`) lu comme un texte, `include_summary_in_sbom: null`, `-f ""` et `--sbom-output-type ""` ;
+- plus stricts que Hermeto : YAML en ligne, `{}` seul, `include_summary_in_sbom` en nombre ou en `yes`, `options: null`, `binary: null` de rpm, chemin relatif dans `project_files`, `--for-output-dir` avec une espace, identifiant de mandataire vide ;
+- autre code de sortie quand les deux refusent : 8 au lieu de 4 (filtres `binary`, `options.ssl`, `gomod.environment_variables`, adresses de mandataire mal formées), 4 au lieu de 1 (`options` de rpm en booléen ou en nombre, YAML illisible), 1 au lieu de 4 (`.build-config.json` absent).
