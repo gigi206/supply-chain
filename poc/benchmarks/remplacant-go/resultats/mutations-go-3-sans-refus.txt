@@ -38,3 +38,5 @@ T | internal/network/proxy.go:252 | refusals_test.go:59: https://cdn.example.org
 A | internal/network/proxy.go:264 | -
 T | internal/regproxy/settings.go:89 | refusals_test.go:41: <nil>: unexpected key expected, got <nil>
 T | internal/xz/lzma2.go:465 | refusals_test.go:146: "LZMA match crosses the chunk end" expected, got <nil>
+# rejoué seul le 2026-12-26T11:30:13Z, essai corrigé (la requête avant le texte) :
+T | internal/closure/yarn.go:519 | refusals_test.go:537: 1 requests without a supplement

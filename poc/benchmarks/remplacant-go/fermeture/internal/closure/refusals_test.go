@@ -532,8 +532,9 @@ func TestYarnConditionalSupplement(t *testing.T) {
 	}
 	refusal(t, check(sup, again), "the archive differs from the supplement")
 	// without the refusal, another one stops it, but only once the archive is downloaded
-	refusal(t, check(nil, plain), "no supplement for the conditional entry")
+	err := check(nil, plain)
 	if n != 0 {
 		t.Errorf("%d requests without a supplement", n)
 	}
+	refusal(t, err, "no supplement for the conditional entry")
 }

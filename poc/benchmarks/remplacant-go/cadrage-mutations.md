@@ -150,3 +150,9 @@ Neuf fichiers `refusals_test.go`, aucun autre changement dans `fermeture/`. Tém
 **Restent 14 refus atteints sans effet**, sans essai par choix : 11 dont seul le texte change, 3 doublés par le même refus au mot près.
 
 **Non fait** : rejeu complet, mutants sur les bancs de récupération, correction du défaut du `contentHash`.
+
+**Précisions après relecture (2026-12-26T11:30:13Z)**
+
+- **Les quatre « autre conséquence »** : ce que le journal montre, c'est l'autre refus. La conséquence est mesurée pour `yarn.go`:519 seulement (une requête part sans le refus) : son essai regardait le texte d'abord, il regarde maintenant la requête d'abord, et cette ligne a été rejouée seule. Pour `network.go`:148, l'essai contrôle aussi le nombre de requêtes, mais la plainte gardée est celle du texte. Pour `maven.go`:231 (arrêt de tout le prefetch) et `yarn.go`:167 (code 8 au lieu de 5), l'essai tient la nature de l'erreur ; la suite est lue dans le code.
+- **Défaut du `contentHash` confirmé face à l'oracle** : le lecteur `nuget` de `fermetures/verrous/au_dela.py`, exécuté sur les mêmes verrous, refuse quatre retours à la ligne en fin d'empreinte, ou `\r\n\r\n` au milieu ; closure les lit. Les deux refusent un seul retour à la ligne.
+- **Le banc a changé entre les deux passages comparés** (priorité donnée aux mutants quand la mémoire manque). Les seuls changements de verdict sont les 25 passages de « sans effet » à « tenu par `go test` ».
