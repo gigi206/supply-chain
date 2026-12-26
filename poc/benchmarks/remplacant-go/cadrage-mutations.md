@@ -274,7 +274,7 @@ Après « Continue » du propriétaire. Tranche : tous les refus jamais atteints
 
 **Sonde jetable jouée avant ce tri** : chaque valeur de vrais verrous est remplacée par une valeur d'un autre type, ou ôtée, puis lue par closure et par l'oracle. 30 144 verrous, onze types (npm, yarn 2+, pnpm, cargo, uv, poetry, pipfile, composer, conan, nuget, generic), plus 70 verrous maven écrits à la main. closure ne plante jamais. Les longs verrous de composer, poetry, pipfile, conan, nuget et generic ont été raccourcis. Sans oracle, donc non confrontés : `deb.go`, la liste des paquets (`packages.go`), `PnpmInfo`, `GenericNames` et les verrous rpm.
 
-**Trois défauts mineurs trouvés ainsi, non corrigés** (tout changement du code impose le rejeu complet). Aucun de ces verrous n'est écrit par un vrai outil ; dans les trois cas, l'oracle s'arrête et closure continue.
+**Trois défauts mineurs trouvés ainsi, non corrigés** (tout changement du code impose le rejeu complet). Aucun verrou des corpus n'a cette forme ; qu'aucun vrai outil ne l'écrive n'est pas mesuré. Dans les trois cas, l'oracle s'arrête et closure continue.
 - **maven** (`others.go`:836) : `dependencies`, `mavenPlugins`, `mavenExtensions` ou `boms` de premier niveau qui n'est pas une liste est ignoré sans un mot. La fermeture serait incomplète ; rien n'entre à tort. Plus bas dans l'arbre, la même faute est refusée (`others.go`:808).
 - **NuGet** (`beyond_hermeto.go`:925) : même chose pour `dependencies` qui n'est pas un dictionnaire.
 - **Un champ secondaire d'un mauvais type est lu comme absent ou vide** : `contentHash` NuGet (empreinte vide, que le téléchargement refuse, lu dans `digest.go`:129), `hashes` d'un `Pipfile.lock` (« aucune empreinte », refusé sans complément relu, lu dans `closure.go`:233), `classifier` maven d'un verrou generic (un autre fichier serait demandé, son empreinte reste vérifiée), `wheels` vide de uv, `groups` de poetry et `dependencies` de yarn 2+ (étiquette « dev » et arêtes du SBOM).
@@ -302,3 +302,13 @@ Un seul fichier d'essais change (`internal/lockfiles/refusals_test.go`), rien d'
 **Restent 14 refus sans essai** dans cette tranche : 11 dont seul le texte change, 2 doublés au mot près, 1 inatteignable (lu).
 
 **Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des dix défauts mineurs (les sept d'avant, plus les trois ci-dessus), les 311 refus jamais atteints, dont 200 dans `internal/closure` et 45 dans `internal/hermeto`.
+
+**Précisions après relecture (2026-12-26T14:45:21Z)**
+
+- **La sonde avait aussi montré des entrées différentes, que je n'avais pas lues.** Douze verrous refaits à la main, lus par closure et par l'oracle, puis menés jusqu'à `closure fetch` sans réseau : aucun plantage, le compte reste à dix.
+  - uv (`url` d'un `sdist` ou d'un `wheel`, `source` en `url`, `path`, `editable` ou `virtual`) et composer (`source.url`) : l'oracle garde la valeur du mauvais type, closure la met à vide. C'est la même faute que le troisième défaut ci-dessus, qui s'étend donc à ces champs.
+  - Ensuite, closure refuse `source.url`, `source.path` et `composer` faute d'adresse. Pour un `sdist` ou un `wheel`, elle interroge l'index du registre, puis s'arrête faute de réseau ; la vérification de l'empreinte qui suivrait est lue, pas mesurée. Avec `editable` ou `virtual`, le lancement réussit : le composant local est inscrit au SBOM sans chemin, et aucun fichier n'entre.
+  - generic : `type` en liste, remplacé par `jar` chez closure ; un `classifier` correct donne un qualificatif de PURL que l'oracle n'écrit pas, écart voulu ([cadrage-generic.md](cadrage-generic.md), « Classifier (C3) »).
+- **Dix-huit des 56 refus tenus n'ont pas d'oracle** : 9 pour deb, 9 dans `ReadPackages`, `GenericNames`, `PnpmInfo` et l'option des espaces de travail. Leurs essais ne tiennent que ce que closure doit refuser selon son propre code.
+- **La sonde n'a pas couvert** yarn 1, gomod, bundler, pip, gradle, cmake, meson ni les sous-modules git.
+- **Corrigé après le commit des prédictions** (dans celui des essais, sans le dire alors) : 70 verrous maven dans la sonde, pas 66. Aucune prédiction n'en dépend.
