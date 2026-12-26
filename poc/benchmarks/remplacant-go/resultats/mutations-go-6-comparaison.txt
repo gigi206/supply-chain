@@ -1,0 +1,20 @@
+sites : 942 puis 942 ; mêmes sites : True
+tenus : 535 puis 591
+passages : {'N->T': 56}
+perdus : aucun
+visés : 70 ; verdicts après : {'T': 56, 'N': 14}
+  visé, non tenu : N internal/lockfiles/beyond_hermeto.go:96 return LockData{}, refusals("unreadable commit: %s %s", ns, repr(c)) | 
+  visé, non tenu : N internal/lockfiles/beyond_hermeto.go:627 return LockData{}, refusals("poetry.lock: unreadable file") | 
+  visé, non tenu : N internal/lockfiles/beyond_hermeto.go:734 return LockData{}, refusals("Pipfile.lock: unreadable %s", name) | 
+  visé, non tenu : N internal/lockfiles/beyond_hermeto.go:851 return LockData{}, refusals("verification-metadata.xml: DTD refused") | 
+  visé, non tenu : N internal/lockfiles/npm.go:24 return "", "", nil, refusals("unreadable resolved: %s", repr(u)) | 
+  visé, non tenu : N internal/lockfiles/packages.go:33 return nil, refusals("package without type") | 
+  visé, non tenu : N internal/lockfiles/pnpm.go:139 return LockData{}, refusals("pnpm-lock.yaml: unreadable %s", s) | 
+  visé, non tenu : N internal/lockfiles/pnpm.go:243 return LockData{}, refusals("unreadable commit: %s %s", name, repr(c)) | 
+  visé, non tenu : N internal/lockfiles/python.go:155 return nil, refusals("git dependency without a name: %s", repr(u)) | 
+  visé, non tenu : N internal/lockfiles/python.go:175 return nil, refusals("URL without a name: %s", repr(u)) | 
+  visé, non tenu : N internal/lockfiles/python.go:287 return nil, refusals("pyproject.toml: unreadable name") | 
+  visé, non tenu : N internal/lockfiles/python.go:385 return LockData{}, refusals("uv.lock: unreadable package") | 
+  visé, non tenu : N internal/lockfiles/yarn.go:140 return nil, refusals("yarn.lock line %d", n) | 
+  visé, non tenu : N internal/lockfiles/yarn.go:495 return nil, refusals("yarn.lock: unreadable checksum %s", repr(v)) | 
+gagnés sans être visés :

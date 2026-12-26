@@ -280,3 +280,25 @@ Après « Continue » du propriétaire. Tranche : tous les refus jamais atteints
 - **Un champ secondaire d'un mauvais type est lu comme absent ou vide** : `contentHash` NuGet (empreinte vide, que le téléchargement refuse, lu dans `digest.go`:129), `hashes` d'un `Pipfile.lock` (« aucune empreinte », refusé sans complément relu, lu dans `closure.go`:233), `classifier` maven d'un verrou generic (un autre fichier serait demandé, son empreinte reste vérifiée), `wheels` vide de uv, `groups` de poetry et `dependencies` de yarn 2+ (étiquette « dev » et arêtes du SBOM).
 
 **Plus strict que l'oracle** : un nom cargo qui n'est pas un texte, un `sdist` de uv, un artefact maven de generic ou une entrée pipfile mal formés.
+
+### Verdicts des 70 (passage du 2026-12-26, 14:20:57Z à 14:38:15Z ; écrit le 2026-12-26T14:42:31Z)
+
+Un seul fichier d'essais change (`internal/lockfiles/refusals_test.go`), rien d'autre dans `fermeture/`. Témoins verts, 0 KO : [journal](resultats/mutations-go-6.txt), [comparaison avec le passage précédent](resultats/mutations-go-6-comparaison.txt), [closure sans chaque refus](resultats/mutations-go-6-sans-refus.txt). Un calcul étranger au projet occupait environ huit cœurs sur seize au lancement ; les témoins du banc, joués sous la même charge, n'ont aucun échec.
+
+**591 refus sur 942 sont tenus (62,7 %)**, contre 535 : 522 par `go test`, 69 par les lecteurs seuls. **N-mutations reste non tenu** : 351 ne le sont pas (311 jamais atteints, 26 relayés, 14 atteints sans effet).
+
+- **LV-1 tenue** : 56 refus tenus, les 14 autres non, un à un comme annoncé.
+- **LV-2 tenue** : binaire recompilé `a1f65bbb…`.
+- **LV-3 tenue** : mêmes 942 sites, aucun refus perdu, 591 pour 588 à 593 prédits.
+- **LV-4 tenue** : ni les essais ni leur confrontation à l'oracle ne montrent un quatrième défaut dans cette tranche.
+
+**Mesuré en neutralisant chacun des 56** : la fonction accepte l'entrée fautive 49 fois et plante 7 fois. La ligne de `python.go`:218 est vide dans le relevé, car le script coupe à 100 s ; rejouée seule, closure s'arrête en débordement de pile après 1 min 58. Ces mesures valent pour la fonction seule : dans un vrai lancement, un contrôle suivant peut encore arrêter l'entrée.
+
+**Essais confrontés à l'oracle, avant le banc, dans une copie jetable** (rien d'archivé que ce compte) : sur les 51 projets essayés par les lecteurs, 40 ont un lecteur dans l'oracle, 11 sont des verrous deb, qu'il ne lit pas.
+- Les 40 projets sains : tous lus par l'oracle.
+- Les 40 versions fautives : 39 refusées (26 refus, 13 arrêts sur une exception). La dernière, `workspaces` en simple texte, est lue par l'oracle et refusée par closure : plus stricte.
+- Les 4 `go.mod` fautifs : refusés aussi par le vrai `go` 1.27.5 (trois à la lecture, le remplacement sans `go.mod` par `go list -m all`).
+
+**Restent 14 refus sans essai** dans cette tranche : 11 dont seul le texte change, 2 doublés au mot près, 1 inatteignable (lu).
+
+**Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des dix défauts mineurs (les sept d'avant, plus les trois ci-dessus), les 311 refus jamais atteints, dont 200 dans `internal/closure` et 45 dans `internal/hermeto`.

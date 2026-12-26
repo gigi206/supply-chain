@@ -1,0 +1,70 @@
+T | internal/lockfiles/beyond_hermeto.go:37 | refusals_test.go:226: composer.lock without packages: "composer.lock: unexpected form" expected, got <nil>
+N | internal/lockfiles/beyond_hermeto.go:96 | -
+T | internal/lockfiles/beyond_hermeto.go:104 | refusals_test.go:226: composer package without source or dist: "without source" expected, got <nil>
+T | internal/lockfiles/beyond_hermeto.go:407 | panic: runtime error: index out of range [1] with length 1 [recovered, repanicked]
+T | internal/lockfiles/beyond_hermeto.go:566 | refusals_test.go:226: poetry.lock version 1: "poetry.lock of unexpected version" expected, got <nil>
+N | internal/lockfiles/beyond_hermeto.go:627 | -
+T | internal/lockfiles/beyond_hermeto.go:653 | refusals_test.go:226: poetry source of an unknown type: "poetry.lock: unexpected source" expected, got <nil>
+T | internal/lockfiles/beyond_hermeto.go:720 | refusals_test.go:226: Pipfile.lock of another spec: "Pipfile.lock: unexpected form" expected, got <nil>
+T | internal/lockfiles/beyond_hermeto.go:729 | refusals_test.go:226: Pipfile.lock section not an object: "Pipfile.lock: unreadable develop" expected, got <nil>
+N | internal/lockfiles/beyond_hermeto.go:734 | -
+T | internal/lockfiles/beyond_hermeto.go:752 | panic: runtime error: index out of range [1] with length 0 [recovered, repanicked]
+N | internal/lockfiles/beyond_hermeto.go:851 | -
+T | internal/lockfiles/beyond_hermeto.go:921 | refusals_test.go:226: packages.lock.json version 3: "packages.lock.json of unexpected version" expected, got <nil>
+T | internal/lockfiles/beyond_hermeto.go:929 | refusals_test.go:226: packages.lock.json framework not an object: "packages.lock.json: unreadable net8.0" expected, got <nil>
+T | internal/lockfiles/beyond_hermeto.go:951 | refusals_test.go:226: contentHash not base64: "unreadable contentHash" expected, got <nil>
+T | internal/lockfiles/deb.go:68 | refusals_test.go:226: debs.lock.yaml version 2: "debs.lock.yaml: unexpected version" expected, got <nil>
+T | internal/lockfiles/deb.go:75 | refusals_test.go:226: deb vendor with a path: "vendor unreadable" expected, got <nil>
+T | internal/lockfiles/deb.go:84 | refusals_test.go:226: deb repository without components: "components unreadable" expected, got <nil>
+T | internal/lockfiles/deb.go:88 | refusals_test.go:226: deb architecture with a path: "architectures unreadable '../x'" expected, got <nil>
+T | internal/lockfiles/deb.go:102 | refusals_test.go:226: debs.lock.yaml without repositories: "repositories unreadable" expected, got <nil>
+T | internal/lockfiles/deb.go:116 | refusals_test.go:226: deb repository id with a path: "repository id unreadable or repeated" expected, got <nil>
+T | internal/lockfiles/deb.go:124 | refusals_test.go:226: deb suite with a path: "suite unreadable" expected, got <nil>
+T | internal/lockfiles/deb.go:178 | refusals_test.go:226: deb packages not a list: "debs.lock.yaml: packages unreadable" expected, got <nil>
+T | internal/lockfiles/deb.go:195 | refusals_test.go:226: deb name with a path: "name or architecture unreadable" expected, got <nil>
+N | internal/lockfiles/npm.go:24 | -
+T | internal/lockfiles/npm.go:222 | refusals_test.go:226: npm integrity not a string: "unreadable integrity: node_modules/a" expected, got <nil>
+T | internal/lockfiles/others.go:403 | panic: runtime error: index out of range [0] with length 0 [recovered, repanicked]
+T | internal/lockfiles/others.go:429 | refusals_test.go:226: unknown directive in go.mod: "go.mod line 3" expected, got <nil>
+T | internal/lockfiles/others.go:625 | refusals_test.go:226: replacement directory without go.mod: "replacement of example.org/x without go.mod" expected, got <nil>
+T | internal/lockfiles/others.go:753 | refusals_test.go:226: maven lockfile version 3: "lockfile.json of unexpected version" expected, got <nil>
+T | internal/lockfiles/others.go:775 | refusals_test.go:226: maven artifact over http: "maven artifact without an https URL" expected, got <nil>
+T | internal/lockfiles/others.go:808 | refusals_test.go:226: maven children not a list: "maven artifact: unreadable children" expected, got <nil>
+T | internal/lockfiles/others.go:1034 | refusals_test.go:254: file name not a string: <nil>
+T | internal/lockfiles/others.go:1136 | refusals_test.go:226: generic file name leaving its directory: "unexpected file name" expected, got <nil>
+T | internal/lockfiles/others.go:1146 | refusals_test.go:226: generic artifact of an unknown type: "artifact of unexpected type" expected, got <nil>
+T | internal/lockfiles/packages.go:23 | refusals_test.go:241: list of packages not a list: "packages: list expected" expected, got <nil>
+N | internal/lockfiles/packages.go:33 | -
+T | internal/lockfiles/packages.go:36 | refusals_test.go:241: package of an unknown type: "unknown package type: 'nmp'" expected, got <nil>
+T | internal/lockfiles/pnpm.go:33 | panic: runtime error: slice bounds out of range [1:0] [recovered, repanicked]
+T | internal/lockfiles/pnpm.go:59 | refusals_test.go:226: pnpm lockfile version 6: "pnpm-lock.yaml of unexpected version" expected, got <nil>
+T | internal/lockfiles/pnpm.go:70 | refusals_test.go:226: pnpm snapshot version not a string: "unreadable version b" expected, got <nil>
+N | internal/lockfiles/pnpm.go:139 | -
+T | internal/lockfiles/pnpm.go:229 | refusals_test.go:226: pnpm integrity not a string: "pnpm-lock.yaml: unreadable integrity" expected, got <nil>
+N | internal/lockfiles/pnpm.go:243 | -
+T | internal/lockfiles/pnpm.go:261 | refusals_test.go:226: pnpm resolution of an unknown type: "unexpected resolution a@1.0.0 'svn'" expected, got <nil>
+T | internal/lockfiles/pnpm.go:360 | refusals_test.go:226: pnpm catalog changed after the lockfile: "does not match pnpm-workspace.yaml" expected, got <nil>
+T | internal/lockfiles/pnpm.go:395 | refusals_test.go:268: pnpm information, lockfile version 6: "pnpm-lock.yaml of unexpected version" expected, got <nil>
+T | internal/lockfiles/pnpm.go:415 | refusals_test.go:268: pnpm information, empty integrity: "pnpm-lock.yaml: unreadable integrity" expected, got <nil>
+T | internal/lockfiles/pnpm.go:428 | refusals_test.go:268: pnpm information, directory package without a directory: "pnpm-lock.yaml: unreadable directory" expected, got <nil>
+T | internal/lockfiles/pnpm.go:445 | refusals_test.go:268: pnpm information, os not a list: "pnpm-lock.yaml: unreadable os" expected, got <nil>
+T | internal/lockfiles/pnpm.go:451 | refusals_test.go:268: pnpm information, os with two names in one: "pnpm-lock.yaml: unreadable os" expected, got <nil>
+T | internal/lockfiles/python.go:147 | panic: runtime error: index out of range [2] with length 0 [recovered, repanicked]
+N | internal/lockfiles/python.go:155 | -
+N | internal/lockfiles/python.go:175 | -
+T | internal/lockfiles/python.go:218 | 
+T | internal/lockfiles/python.go:280 | refusals_test.go:226: pyproject project not a table: "pyproject.toml: unreadable project" expected, got <nil>
+N | internal/lockfiles/python.go:287 | -
+N | internal/lockfiles/python.go:385 | -
+T | internal/lockfiles/python.go:403 | refusals_test.go:226: uv sdist not a table: "uv.lock: unreadable sdist" expected, got <nil>
+T | internal/lockfiles/python.go:414 | refusals_test.go:226: uv wheel not a table: "uv.lock: unreadable wheel" expected, got <nil>
+T | internal/lockfiles/python.go:443 | refusals_test.go:226: uv registry package without a file: "uv.lock: x without a file" expected, got <nil>
+T | internal/lockfiles/python.go:449 | panic: runtime error: index out of range [2] with length 0 [recovered, repanicked]
+T | internal/lockfiles/registry.go:153 | refusals_test.go:226: composer packages-dev not a list: "packages-dev: list expected" expected, got <nil>
+N | internal/lockfiles/yarn.go:140 | -
+T | internal/lockfiles/yarn.go:212 | refusals_test.go:226: workspaces not a list: "unexpected workspace: 'in'" expected, got <nil>
+T | internal/lockfiles/yarn.go:218 | refusals_test.go:226: workspace outside the project: "unexpected workspace: '../out'" expected, got <nil>
+T | internal/lockfiles/yarn.go:388 | refusals_test.go:226: yarn 1 integrity as a block: "yarn.lock: unreadable integrity" expected, got <nil>
+N | internal/lockfiles/yarn.go:495 | -
+T | internal/lockfiles/yarn.go:668 | refusals_test.go:226: package.json dependency not a string: "yarn.lock does not match package.json: . x" expected, got <nil>
+T | internal/lockfiles/yarn.go:707 | refusals_test.go:281: workspace option q: <nil>
