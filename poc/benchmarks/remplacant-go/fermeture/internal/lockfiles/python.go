@@ -404,9 +404,9 @@ func uv(root, sub string, _ Options) (LockData, error) {
 			}
 			fentry = append(fentry, x)
 		}
-		ws, err := iterGet(p, "wheels")
-		if err != nil {
-			return LockData{}, err
+		ws, ok := p.Get("wheels").([]any)
+		if !ok && p.A("wheels") {
+			return LockData{}, refusals("uv.lock: unreadable wheels")
 		}
 		for _, w := range ws {
 			x, ok := w.(*value.Object)
@@ -425,6 +425,10 @@ func uv(root, sub string, _ Options) (LockData, error) {
 			return LockData{}, refusals("uv.lock: unexpected source %s", repr(s))
 		}
 		gn := kinds[0]
+		at, err := text(s.Get(gn), "uv.lock: unreadable "+gn)
+		if err != nil {
+			return LockData{}, err
+		}
 		before := len(r)
 		switch gn {
 		case "registry":
@@ -433,7 +437,11 @@ func uv(root, sub string, _ Options) (LockData, error) {
 				if err != nil {
 					return LockData{}, err
 				}
-				e, err := common.NewEntry("pypi", name, ver, "registry", common.Opts{URL: optStr(x.Get("url")), Hashes: h})
+				u, err := text(x.Get("url"), "uv.lock: unreadable url")
+				if err != nil {
+					return LockData{}, err
+				}
+				e, err := common.NewEntry("pypi", name, ver, "registry", common.Opts{URL: u, Hashes: h})
 				if err != nil {
 					return LockData{}, err
 				}
@@ -463,13 +471,13 @@ func uv(root, sub string, _ Options) (LockData, error) {
 				h = h.Merge(hx)
 			}
 			source := map[string]string{"url": "url", "path": "file"}[gn]
-			e, err := common.NewEntry("pypi", name, ver, source, common.Opts{URL: optStr(s.Get(gn)), Hashes: h})
+			e, err := common.NewEntry("pypi", name, ver, source, common.Opts{URL: at, Hashes: h})
 			if err != nil {
 				return LockData{}, err
 			}
 			r = append(r, e)
 		default:
-			e, err := common.NewEntry("pypi", name, ver, "local", common.Opts{URL: optStr(s.Get(gn))})
+			e, err := common.NewEntry("pypi", name, ver, "local", common.Opts{URL: at})
 			if err != nil {
 				return LockData{}, err
 			}

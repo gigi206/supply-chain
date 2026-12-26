@@ -131,6 +131,14 @@ func optStr(v any) *string {
 	return nil
 }
 
+// text is optStr for a field that is refused, not read as absent, when it is there with another type.
+func text(v any, what string) (*string, error) {
+	if s := optStr(v); s != nil || v == nil {
+		return s, nil
+	}
+	return nil, refusals("%s %s", what, repr(v))
+}
+
 // iterPy follows Python's "for x in v": a list yields its elements, a dictionary its keys, a string its
 // characters; any other value is refused (TypeError in the oracle).
 func iterPy(v any, what string) ([]any, error) {

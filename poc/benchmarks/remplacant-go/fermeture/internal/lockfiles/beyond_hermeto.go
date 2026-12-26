@@ -70,6 +70,10 @@ func composer(root, sub string, _ Options) (LockData, error) {
 			if err != nil {
 				return LockData{}, err
 			}
+			repo, err := text(s.Get("url"), "composer.lock: "+ns+": unreadable url")
+			if err != nil {
+				return LockData{}, err
+			}
 			var e common.Entry
 			switch {
 			case p.Get("type") == "metapackage":
@@ -84,7 +88,7 @@ func composer(root, sub string, _ Options) (LockData, error) {
 				}
 				ref, _ := s.Get("reference").(string)
 				if s.Get("type") == "git" && common.IsCommit(ref) {
-					e, err = common.NewEntry("composer", name, ver, "git", common.Opts{Commit: common.S(ref), Repo: optStr(s.Get("url")), Hashes: h, Props: sec.props})
+					e, err = common.NewEntry("composer", name, ver, "git", common.Opts{Commit: common.S(ref), Repo: repo, Hashes: h, Props: sec.props})
 				} else {
 					e, err = common.NewEntry("composer", name, ver, "url", common.Opts{URL: optStr(dist.Get("url")), Hashes: h, Props: sec.props, Pattern: common.S("sha1 only")})
 				}
@@ -97,7 +101,7 @@ func composer(root, sub string, _ Options) (LockData, error) {
 					}
 					com = &cs
 				}
-				e, err = common.NewEntry("composer", name, ver, "git", common.Opts{Commit: com, Repo: optStr(s.Get("url")), Props: sec.props})
+				e, err = common.NewEntry("composer", name, ver, "git", common.Opts{Commit: com, Repo: repo, Props: sec.props})
 			case value.Truthy(dist.Get("url")):
 				e, err = common.NewEntry("composer", name, ver, "url", common.Opts{URL: optStr(dist.Get("url")), Props: sec.props})
 			default:
@@ -590,6 +594,11 @@ func poetry(root, sub string, _ Options) (LockData, error) {
 		}
 		var props []string
 		gs := p.Get("groups")
+		switch gs.(type) {
+		case nil, []any, string, *value.Object: // "main" is looked for in it, as Python's "in"
+		default:
+			return LockData{}, refusals("poetry.lock: unreadable groups %s", repr(gs))
+		}
 		if p.Get("category") == "dev" || (value.Truthy(gs) && !contains(gs, "main")) {
 			props = []string{"dev"}
 		}
@@ -751,7 +760,10 @@ func pipfile(root, sub string, _ Options) (LockData, error) {
 				if m == nil {
 					return LockData{}, refusals("Pipfile.lock: %s %s", name, repr(p.Get("version")))
 				}
-				hs, _ := p.Get("hashes").([]any)
+				hs, ok := p.Get("hashes").([]any)
+				if !ok && value.Truthy(p.Get("hashes")) {
+					return LockData{}, refusals("Pipfile.lock: unreadable hashes for %s", name)
+				}
 				if len(hs) == 0 {
 					hs = []any{nil}
 				}
@@ -922,7 +934,10 @@ func nuget(root, sub string, _ Options) (LockData, error) {
 	}
 	var r []common.Entry
 	var g graph
-	frames, _ := orEmpty(d.Get("dependencies")).(*value.Object)
+	frames, ok := orEmpty(d.Get("dependencies")).(*value.Object)
+	if !ok {
+		return LockData{}, refusals("packages.lock.json: unreadable dependencies")
+	}
 	for _, frame := range frames.Keys() {
 		ps, ok := frames.Get(frame).(*value.Object)
 		if !ok {
@@ -945,10 +960,10 @@ func nuget(root, sub string, _ Options) (LockData, error) {
 			}
 			var h common.Digests
 			if value.Truthy(p.Get("contentHash")) {
-				s, _ := p.Get("contentHash").(string)
+				s, ok := p.Get("contentHash").(string)
 				b, err := common.B64Strict(s)
-				if err != nil {
-					return LockData{}, refusals("packages.lock.json: unreadable contentHash %s", repr(s))
+				if !ok || err != nil {
+					return LockData{}, refusals("packages.lock.json: unreadable contentHash %s", repr(p.Get("contentHash")))
 				}
 				h = common.Digests{{Alg: "sha512", Hex: hex.EncodeToString(b)}}
 			}

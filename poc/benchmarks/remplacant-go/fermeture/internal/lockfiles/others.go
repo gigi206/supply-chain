@@ -833,7 +833,10 @@ func maven(root, sub string, _ Options) (LockData, error) {
 		pomN = &Node{Type: "maven", Name: gs + "/" + as, Version: vs}
 	}
 	for _, k := range []string{"dependencies", "mavenPlugins", "mavenExtensions", "boms"} {
-		l, _ := orEmpty(d.Get(k)).([]any)
+		l, ok := d.Get(k).([]any)
+		if !ok && value.Truthy(d.Get(k)) {
+			return LockData{}, refusals("lockfile.json: unreadable %s", k)
+		}
 		scope := ""
 		if k != "dependencies" {
 			scope = Build
@@ -1097,11 +1100,18 @@ func genericArtifact(a *value.Object, strict bool) (common.Entry, error) {
 		if !ok1 || !ok2 || !ok3 || !ok4 {
 			return common.Entry{}, refusals("artifacts.lock.yaml: unreadable maven artifact")
 		}
-		ext := "jar"
-		if x, ok := at.Get("type").(string); ok && x != "" {
-			ext = x
+		x, err := text(at.Get("type"), "artifacts.lock.yaml: unreadable type")
+		if err != nil {
+			return common.Entry{}, err
 		}
-		cl, _ := at.Get("classifier").(string)
+		ext := common.Val(x)
+		if ext == "" {
+			ext = "jar"
+		}
+		if x, err = text(at.Get("classifier"), "artifacts.lock.yaml: unreadable classifier"); err != nil {
+			return common.Entry{}, err
+		}
+		cl := common.Val(x)
 		f := n + "-" + ver
 		if cl != "" {
 			f += "-" + cl

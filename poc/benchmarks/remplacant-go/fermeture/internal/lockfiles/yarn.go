@@ -592,7 +592,10 @@ func yarn2(root, sub string, o Options) (LockData, error) {
 	gr := map[any][]any{}
 	deps := map[string][][2]string{} // declared edges: (target, scope)
 	for _, key := range d.Keys() {
-		o, _ := orEmpty(fields[key].Get("dependencies")).(*value.Object)
+		o, ok := orEmpty(fields[key].Get("dependencies")).(*value.Object)
+		if !ok {
+			return LockData{}, refusals("yarn.lock: unreadable dependencies of %s", repr(key))
+		}
 		for _, n := range o.Keys() {
 			if k, ok := target(n, strPy(o.Get(n)), nil); ok {
 				gr[key] = append(gr[key], k)
