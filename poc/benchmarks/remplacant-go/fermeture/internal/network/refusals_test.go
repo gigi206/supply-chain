@@ -72,3 +72,44 @@ func TestRedirectOutsideTheListNotRetried(t *testing.T) {
 		t.Errorf("one request expected, got %v", rec.order)
 	}
 }
+
+// Refusals never reached until then (cadrage-mutations.md, « 79 refus jamais atteints essayables sans outil ni réseau »).
+
+// Check reads an address as Python does, net/http as Go does: one that only the first takes is refused, and nothing is sent.
+func TestAddressUnreadableByGoRefused(t *testing.T) {
+	const u = "https://registry.npmjs.org/%zz"
+	rec := &recorder{}
+	c := recording(rec)
+	if err := c.Check(u); err != nil {
+		t.Fatal(err)
+	}
+	if b, err := c.Get(u, ""); err == nil || !strings.Contains(err.Error(), "invalid URL escape") {
+		t.Errorf("refusal expected, got %q %v", b, err)
+	}
+	if len(rec.order) != 0 {
+		t.Errorf("sent: %v", rec.order)
+	}
+}
+
+func TestProxyAddressRefused(t *testing.T) {
+	for raw, want := range map[string]string{"https://N.example.org:443/npm/": "https://n.example.org/npm/", "https://n.example.org:65535/npm": "https://n.example.org:65535/npm"} {
+		if u, err := NormalizeProxy(raw); err != nil || u != want {
+			t.Fatalf("%s: %q %v", raw, u, err)
+		}
+	}
+	for raw, part := range map[string]string{"https:///npm/": "no host", "https://:8443/npm/": "no host", "https://n.example.org:65536/npm/": "bad port", "https://n.example.org:0/npm/": "bad port"} {
+		if u, err := NormalizeProxy(raw); err == nil || err.Error() != part {
+			t.Errorf("%s: %s expected, got %q %v", raw, part, u, err)
+		}
+	}
+}
+
+func TestCargoDLUnknownMarkerRefused(t *testing.T) {
+	const dl = "https://n.example.org/cargo/{prefix}/{crate}/{version}"
+	if u, err := crateURL(dl, "serde", "1.0.0"); err != nil || u != "https://n.example.org/cargo/se/rd/serde/1.0.0" {
+		t.Fatalf("%q %v", u, err)
+	}
+	if u, err := crateURL(dl+"/{checksum}", "serde", "1.0.0"); err == nil || !strings.Contains(err.Error(), "unknown marker in dl") {
+		t.Errorf("unknown marker expected, got %q %v", u, err)
+	}
+}

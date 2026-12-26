@@ -2,6 +2,8 @@ package closure
 
 import (
 	"archive/tar"
+	"bytes"
+	"compress/gzip"
 	"errors"
 	"fmt"
 	"os"
@@ -537,4 +539,500 @@ func TestYarnConditionalSupplement(t *testing.T) {
 		t.Errorf("%d requests without a supplement", n)
 	}
 	refusal(t, err, "no supplement for the conditional entry")
+}
+
+// Refusals never reached until then (cadrage-mutations.md, « 79 refus jamais atteints essayables sans outil ni réseau »).
+
+func entry(t *testing.T, typ, name, ver, source string, o common.Opts) common.Entry {
+	t.Helper()
+	e, err := common.NewEntry(typ, name, ver, source, o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return e
+}
+
+func sha(b []byte) common.Digests { return common.Digests{{Alg: "sha256", Hex: digest.SHA256(b)}} }
+
+// A file of the sources that cannot be read is refused, whatever the digest of the lockfile (here the one of an empty file).
+func TestLocalFileUnreadableRefused(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root reads every file")
+	}
+	src := t.TempDir()
+	f := filepath.Join(src, "a.tgz")
+	if err := os.WriteFile(f, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	e := entry(t, "npm", "a", "1.0.0", "file", common.Opts{URL: common.S("a.tgz"), Hashes: sha(nil)})
+	if err := checkFile(src, ".", e); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(f, 0); err != nil {
+		t.Fatal(err)
+	}
+	refusal(t, checkFile(src, ".", e), "local file unreadable: 'a.tgz'")
+	e.URL = common.S("a.tgz/b.tgz") // under a file
+	refusal(t, checkFile(src, ".", e), "local file unreadable: 'a.tgz/b.tgz'")
+}
+
+// closure only asks PyPI: a lockfile that names another index would get another index's files.
+func TestPypiOtherIndexRefused(t *testing.T) {
+	b := strings.Repeat("a", 64)
+	net := fakeNet{"https://pypi.org/simple/x/": []byte(`{"files": [{"filename": "x-1.0.tar.gz", "url": "https://files.pythonhosted.org/packages/x-1.0.tar.gz", "hashes": {"sha256": "` + b + `"}}]}`)}
+	files := func(index string) error {
+		e := entry(t, "pypi", "x", "1.0", "registry", common.Opts{URL: &index, Hashes: common.Digests{{Alg: "sha256", Hex: b}}})
+		_, err := pypiFiles([]common.Entry{e}, false, nil, net)
+		return err
+	}
+	if err := files("https://pypi.org/simple/"); err != nil {
+		t.Fatal(err)
+	}
+	refusal(t, files("https://pypi.example.org/simple/"), "unexpected index: https://pypi.example.org/simple/")
+}
+
+func TestGradleModuleAddressRefused(t *testing.T) {
+	module := func(urls ...string) []byte {
+		var fs []string
+		for _, u := range urls {
+			fs = append(fs, `{"name": "x.jar", "url": "`+u+`"}`)
+		}
+		return []byte(`{"variants": [{"files": [` + strings.Join(fs, ", ") + `]}]}`)
+	}
+	for _, u := range []string{"x-1.jar", "../2/x-2.jar"} {
+		if r, err := moduleURL(module(u, u), "x.jar"); err != nil || r != u {
+			t.Fatalf("%s: %q %v", u, r, err)
+		}
+	}
+	_, err := moduleURL(module("x-1.jar", "x-2.jar"), "x.jar")
+	refusal(t, err, "Gradle module: 2 URLs for x.jar")
+	for _, u := range []string{"../../x.jar", "../../b/1/x.jar", "/x.jar", "https://h.example/x.jar", "../../../x.jar", "..", "../../x", "%2e%2e/x.jar"} {
+		_, err := moduleURL(module(u), "x.jar")
+		refusal(t, err, "Gradle module: unexpected URL")
+	}
+}
+
+func TestRecordTwoContentsRefused(t *testing.T) {
+	f := NewClosure(t.TempDir(), nil, false, Settings{}, fakeNet{}, "")
+	a, b := strings.Repeat("a", 64), strings.Repeat("b", 64)
+	for _, p := range []string{"pkg:npm/x@1", "pkg:npm/y@1"} {
+		if err := f.Record("pnpm/v11/files/00/x", 1, a, nil, []string{p}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	refusal(t, f.Record("pnpm/v11/files/00/x", 1, b, nil, nil), "two contents for pnpm/v11/files/00/x")
+	if len(f.Files) != 1 || f.Files[0].SHA256 != a || len(f.Files[0].Purls) != 2 {
+		t.Errorf("%+v", f.Files)
+	}
+}
+
+// The rules common to every entry, before any download.
+func TestEntryRulesRefused(t *testing.T) {
+	const u = "https://h.example/x-1.0.0.tgz"
+	b := tgz(t, "x", "1.0.0", "MIT")
+	right, _ := digest.Hex("sha1", b)
+	one := func(sup map[string]common.Digests, e common.Entry) error {
+		_, err := NewClosure(t.TempDir(), sup, false, Settings{}, fakeNet{u: b}, "").one(e)
+		return err
+	}
+	sound := func(sup map[string]common.Digests, e common.Entry) {
+		t.Helper()
+		if err := one(sup, e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// pnpm would fetch a remote tarball itself, outside the registry
+	e := entry(t, "npm", "x", "1.0.0", "url", common.Opts{URL: common.S(u), Hashes: sha(b)})
+	sound(nil, e)
+	e.Pnpm = true
+	refusal(t, one(nil, e), "git and remote tarball entries of a pnpm-lock.yaml are refused")
+	// the supplement completes a weak digest of the lockfile, it never replaces it
+	weak := func(hex string) common.Entry {
+		return entry(t, "npm", "x", "1.0.0", "url", common.Opts{URL: common.S(u), Hashes: common.Digests{{Alg: "sha1", Hex: hex}}})
+	}
+	sup := map[string]common.Digests{u: append(common.Digests{{Alg: "sha1", Hex: right}}, sha(b)...)}
+	sound(sup, weak(right))
+	refusal(t, one(sup, weak(strings.Repeat("0", 40))), "the supplement contradicts the lockfile")
+	// without a digest nor a pattern (NewEntry always sets one): yarn's and cargo's entries would go to the real tool
+	zip := entry(t, "npm", "x", "1.0.0", "registry", common.Opts{Form: common.S(common.YarnZip), Hashes: sha(b)})
+	crate := entry(t, "cargo", "x", "1.0.0", "registry", common.Opts{URL: common.S("https://static.crates.io/crates/x/x-1.0.0.crate"), Hashes: sha(b)})
+	for _, e := range []common.Entry{zip, crate} {
+		sound(nil, e)
+		e.Hashes = nil
+		refusal(t, one(nil, e), common.NoDigest)
+	}
+	refusal(t, one(nil, entry(t, "swift", "x", "1.0.0", "registry", common.Opts{URL: common.S(u), Hashes: sha(b)})), "unexpected type: swift")
+}
+
+// debCase is one repository of one component by default, its package and what the lockfile says of them.
+type debCase struct {
+	suite, release, stanza, sums, packages string // packages: the .gz served ("": the one of stanza)
+	name, version, arch, sha, size         string
+	components                             []string
+	extra                                  map[string][]byte
+	pin                                    string // the lockfile's sha256 of the InRelease ("": the right one)
+}
+
+const debPkg = "deb a"
+
+func debStanza(name, version, arch, sha string, size int) string {
+	return fmt.Sprintf("Package: %s\nVersion: %s\nArchitecture: %s\nFilename: pool/a_1_amd64.deb\nSize: %d\nSHA256: %s\n", name, version, arch, size, sha)
+}
+
+func gzipped(t *testing.T, s string) string {
+	t.Helper()
+	var b bytes.Buffer
+	z := gzip.NewWriter(&b)
+	z.Write([]byte(s))
+	z.Close()
+	return b.String()
+}
+
+func debSum(name, content string) string {
+	return fmt.Sprintf(" %s %d %s\n", digest.SHA256([]byte(content)), len(content), name)
+}
+
+func debRun(t *testing.T, edit func(*debCase)) error {
+	t.Helper()
+	const base = "https://deb.example/debian"
+	c := debCase{suite: "trixie", release: "Origin: Debian\nSuite: stable\nVersion: 13.7\nCodename: trixie\n", stanza: debStanza("a", "1", "amd64", digest.SHA256([]byte(debPkg)), len(debPkg)),
+		name: "a", version: "1", arch: "amd64", sha: digest.SHA256([]byte(debPkg)), size: fmt.Sprint(len(debPkg)), components: []string{"main"}}
+	edit(&c)
+	if c.packages == "" {
+		c.packages = gzipped(t, c.stanza)
+	}
+	if c.sums == "" {
+		c.sums = debSum("main/binary-amd64/Packages.gz", c.packages)
+	}
+	rel := []byte("-----BEGIN PGP SIGNED MESSAGE-----\nHash: SHA256\n\n" + c.release + "SHA256:\n" + c.sums + "-----BEGIN PGP SIGNATURE-----\n\nAAAA\n-----END PGP SIGNATURE-----\n")
+	net := fakeNet{base + "/dists/trixie/InRelease": rel, base + "/dists/trixie/main/binary-amd64/Packages.gz": []byte(c.packages), base + "/pool/a_1_amd64.deb": []byte(debPkg)}
+	for n, b := range c.extra {
+		net[base+"/dists/trixie/"+n] = b
+	}
+	if c.pin == "" {
+		c.pin = digest.SHA256(rel)
+	}
+	f := NewClosure(t.TempDir(), nil, false, Settings{}, net, "")
+	f.prepareDeb([]lockfiles.DebRepository{{ID: "main", URL: base, Suite: "trixie", InRelease: c.pin, Vendor: "debian", Components: c.components, Architectures: []string{"amd64"},
+		Sizes: map[string]string{"pool/a_1_amd64.deb": c.size}}})
+	_, err := f.one(entry(t, "deb", "debian/"+c.name, c.version, "registry", common.Opts{URL: common.S(base + "/pool/a_1_amd64.deb"), Hashes: common.Digests{{Alg: "sha256", Hex: c.sha}},
+		Qualif: map[string]string{"arch": c.arch, "distro": "trixie"}, Repo: common.S("main")}))
+	return err
+}
+
+func TestDebChainRefused(t *testing.T) {
+	if err := debRun(t, func(*debCase) {}); err != nil {
+		t.Fatalf("sound repository: %v", err)
+	}
+	good := debStanza("a", "1", "amd64", digest.SHA256([]byte(debPkg)), len(debPkg))
+	contrib := func(c *debCase, served string) {
+		c.components = []string{"main", "contrib"}
+		c.sums = debSum("main/binary-amd64/Packages.gz", gzipped(t, good)) + debSum("contrib/binary-amd64/Packages.gz", served)
+		c.extra = map[string][]byte{"contrib/binary-amd64/Packages.gz": []byte(served)}
+	}
+	if err := debRun(t, func(c *debCase) { contrib(c, gzipped(t, good)) }); err != nil {
+		t.Fatalf("sound repository of two components: %v", err)
+	}
+	whole := gzipped(t, good)
+	for _, c := range []struct {
+		what, part string
+		edit       func(*debCase)
+	}{
+		{"another InRelease than the pinned one", "InRelease of main differs from the lockfile's sha256", func(c *debCase) { c.pin = strings.Repeat("0", 64) }},
+		{"two paragraphs", "InRelease of main unreadable", func(c *debCase) {
+			c.sums = debSum("main/binary-amd64/Packages.gz", whole) + "\nOrigin: Other\n"
+		}},
+		{"another suite", "InRelease of main is for bookworm, not trixie", func(c *debCase) { c.release = "Origin: Debian\nSuite: oldstable\nVersion: 12.15\nCodename: bookworm\n" }},
+		{"another index than the listed one", "Packages.gz differs from its InRelease", func(c *debCase) {
+			c.sums = debSum("main/binary-amd64/Packages.gz", gzipped(t, good+"\n"))
+		}},
+		// the paragraph is whole, the end of the .gz (its checksum) is missing
+		{"cut index", "main/binary-amd64/Packages.gz unreadable", func(c *debCase) { c.packages = whole[:len(whole)-8] }},
+		// the package asked for is in main, sound: the index of contrib cannot be read
+		{"unreadable paragraph", "incomplete", func(c *debCase) { contrib(c, gzipped(t, "Package: b\n")) }},
+		{"another name", "the index gives b 1 amd64", func(c *debCase) { c.stanza = strings.Replace(good, "Package: a", "Package: b", 1) }},
+		{"another version", "the index gives a 2 amd64", func(c *debCase) { c.stanza = strings.Replace(good, "Version: 1", "Version: 2", 1) }},
+		{"another architecture", "the index gives a 1 all", func(c *debCase) { c.stanza = strings.Replace(good, "Architecture: amd64", "Architecture: all", 1) }},
+		{"another digest", "the lockfile's sha256 of pool/a_1_amd64.deb differs from the index", func(c *debCase) { c.stanza = debStanza("a", "1", "amd64", strings.Repeat("a", 64), len(debPkg)) }},
+		{"another size in the lockfile", "the lockfile's size of pool/a_1_amd64.deb differs from the index", func(c *debCase) { c.size = "6" }},
+		{"another size in both", "has 5 bytes, the index says 6", func(c *debCase) {
+			c.size, c.stanza = "6", debStanza("a", "1", "amd64", digest.SHA256([]byte(debPkg)), 6)
+		}},
+	} {
+		err := debRun(t, c.edit)
+		if err == nil || !strings.Contains(err.Error(), c.part) {
+			t.Errorf("%s: %q expected, got %v", c.what, c.part, err)
+		}
+	}
+	_, err := NewClosure(t.TempDir(), nil, false, Settings{}, fakeNet{}, "").one(entry(t, "deb", "debian/a", "1", "registry", common.Opts{URL: common.S("https://deb.example/a.deb"), Hashes: sha(nil), Repo: common.S("other")}))
+	refusal(t, err, "deb: repository other not prepared")
+}
+
+// A proposed digest is the one the registry gives for this very entry, never an empty one.
+func TestProposeRefused(t *testing.T) {
+	const gem, npm, pypi = "https://rubygems.org/api/v2/rubygems/x/versions/1.0.json?platform=ruby", "https://registry.npmjs.org/x/1.0", "https://pypi.org/pypi/x/1.0/json"
+	b := strings.Repeat("a", 64)
+	propose := func(typ, source, u, answer string) error {
+		e := entry(t, typ, "x", "1.0", source, common.Opts{})
+		if source == "url" {
+			e.URL = common.S("https://h.example/x-1.0.tar.gz")
+		}
+		r, err := (&Closure{Net: fakeNet{u: []byte(answer)}}).proposeOne(e)
+		if err == nil && (len(r) != 1 || len(r[0][1].(common.Digests)) != 1 || r[0][1].(common.Digests)[0].Hex == "") {
+			t.Errorf("%s: %s: digest without a value proposed: %v", typ, answer, r)
+		}
+		return err
+	}
+	const sdist = `{"urls": [{"packagetype": "%s", "digests": {"sha256": "%s"}}]}`
+	for _, c := range []struct{ typ, source, u, answer, part string }{
+		{"gem", "registry", gem, `{"sha": "` + b + `"}`, ""},
+		{"gem", "registry", gem, `{"sha256": "` + b + `"}`, "'sha'"},
+		{"npm", "registry", npm, `{"dist": {"integrity": "` + sri(nil) + `"}}`, ""},
+		{"npm", "registry", npm, `{"dist": {"shasum": "0"}}`, "'integrity'"}, // old packages have a sha1 only
+		{"pypi", "registry", pypi, fmt.Sprintf(sdist, "sdist", b), ""},
+		{"pypi", "registry", pypi, fmt.Sprintf(sdist, "bdist_wheel", b), "no source archive"},
+		// a file by address is not the registry's file of the same name
+		{"pypi", "url", pypi, fmt.Sprintf(sdist, "sdist", b), "no known registry for this entry"},
+	} {
+		err := propose(c.typ, c.source, c.u, c.answer)
+		if c.part == "" {
+			if err != nil {
+				t.Fatalf("%s: %v", c.typ, err)
+			}
+			continue
+		}
+		refusal(t, err, c.part)
+	}
+}
+
+func TestSettingsRefused(t *testing.T) {
+	read := func(s string) error {
+		v, err := common.ReadJSON(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = ValidateSettings(v)
+		return err
+	}
+	const good = `{"hosts": ["repo.example.org"], "maven_repositories": ["https://repo.example.org/m2/"], "wheels": {"python": "3.13", "machine": "x86_64"}}`
+	if err := read(good); err != nil {
+		t.Fatal(err)
+	}
+	for s, part := range map[string]string{
+		`{"hosts": "repo.example.org"}`:                    "unreadable host",
+		`{"hosts": ["repo.example.org", "*.example.org"]}`: "unreadable host",
+		`{"hosts": [1]}`: "unreadable host",
+		`{"maven_repositories": "https://repo1.maven.org/maven2"}`:      "maven_repositories must be a list",
+		`{"maven_repositories": ["http://repo1.maven.org/maven2"]}`:     "unexpected Maven repository",
+		`{"maven_repositories": ["https://repo.example.org/m2"]}`:       "unexpected Maven repository",
+		`{"maven_repositories": ["https://u@repo1.maven.org/maven2"]}`:  "unexpected Maven repository",
+		`{"maven_repositories": ["https://repo1.maven.org:8443/m"]}`:    "unexpected Maven repository",
+		`{"maven_repositories": ["https://repo1.maven.org/maven2?x"]}`:  "unexpected Maven repository",
+		`{"maven_repositories": ["https://repo1.maven.org/maven2#x"]}`:  "unexpected Maven repository",
+		`{"wheels": {"python": "3.13"}}`:                                "unreadable wheel target",
+		`{"wheels": {"python": "3.13.1", "machine": "x86_64"}}`:         "unreadable wheel target",
+		`{"wheels": {"python": "3.13", "machine": "armv7l"}}`:           "unreadable wheel target",
+		`{"wheels": {"python": "3.13", "machine": "x86_64", "abi": 1}}`: "unreadable wheel target",
+	} {
+		if err := read(s); err == nil || !strings.Contains(err.Error(), part) {
+			t.Errorf("%s: %q expected, got %v", s, part, err)
+		}
+	}
+	// the project does not review its own settings, not even through a link
+	top := t.TempDir()
+	src, out := filepath.Join(top, "src"), filepath.Join(top, "settings.json")
+	if err := os.Mkdir(src, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []string{out, filepath.Join(src, "settings.json")} {
+		if err := os.WriteFile(f, []byte(good), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(filepath.Join(src, "settings.json"), filepath.Join(top, "link.json")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadSettings(out, src); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []string{filepath.Join(src, "settings.json"), filepath.Join(top, "link.json")} {
+		_, err := ReadSettings(f, src)
+		refusal(t, err, "settings placed in the project sources")
+	}
+}
+
+// Two archives of one flat name: refused before any download, and again when the real npm hands them over.
+func TestNpmFlatNameSharedRefused(t *testing.T) {
+	const u = "https://registry.npmjs.org/x/-/x-1.0.0.tgz"
+	b := tgz(t, "x", "1.0.0", "MIT")
+	e := entry(t, "npm", "x", "1.0.0", "registry", common.Opts{URL: common.S(u), Hashes: sha(b)})
+	e.Flat = true
+	n := 0
+	f := NewClosure(t.TempDir(), nil, false, Settings{}, countedNet{fakeNet{u: b}, &n}, "")
+	if _, err := f.npm(e); err != nil || n != 1 {
+		t.Fatalf("%d requests, %v", n, err)
+	}
+	f = NewClosure(t.TempDir(), nil, false, Settings{}, countedNet{fakeNet{u: b}, &n}, "")
+	f.collisions = map[string]string{NpmFlat(e): "shared Hermeto flat name"}
+	n = 0
+	_, err := f.npm(e)
+	refusal(t, err, "shared Hermeto flat name")
+	if n != 0 {
+		t.Errorf("%d requests", n)
+	}
+	_, err = f.npmPlace(e, u, b, nil)
+	refusal(t, err, "shared Hermeto flat name")
+	if len(f.Files) != 0 {
+		t.Errorf("written: %+v", f.Files[0])
+	}
+}
+
+// Files with the digest of the lockfile that are not what their type says, or that closure's client must not fetch.
+func TestVerifiedFileRefused(t *testing.T) {
+	const u = "https://h.example/x-1.0.tar.gz"
+	b := []byte("text")
+	run := func(fn func(*Closure, common.Entry) (common.Entry, error), typ, source string) (*Closure, error) {
+		f := NewClosure(t.TempDir(), nil, false, Settings{}, fakeNet{u: b}, "")
+		_, err := fn(f, entry(t, typ, "x", "1.0", source, common.Opts{URL: common.S(u), Hashes: sha(b)}))
+		return f, err
+	}
+	if f, err := run((*Closure).pypi, "pypi", "url"); err != nil || len(f.Files) != 1 {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		part, typ, source string
+		fn                func(*Closure, common.Entry) (common.Entry, error)
+	}{
+		{"unreadable npm archive", "npm", "url", (*Closure).npm},
+		{"pypi: no URL", "pypi", "registry", (*Closure).pypi},
+		{"golang: archives are downloaded by go", "golang", "registry", (*Closure).golang},
+		{"rpm", "rpm", "url", (*Closure).rpm},
+	} {
+		f, err := run(c.fn, c.typ, c.source)
+		refusal(t, err, c.part)
+		if len(f.Files) != 0 {
+			t.Errorf("%s: written: %+v", c.typ, f.Files[0])
+		}
+	}
+}
+
+// codeNet serves bodies, and answers some addresses with an HTTP code; the others fail without a code nor a refusal.
+type codeNet struct {
+	fakeNet
+	code map[string]int
+}
+
+func (c codeNet) Get(u, a string) ([]byte, error) {
+	if n, ok := c.code[u]; ok {
+		r := common.Refuse("%s: %d", u, n)
+		r.Code = n
+		return nil, r
+	}
+	return c.fakeNet.Get(u, a)
+}
+
+func TestGradleNotServedRefused(t *testing.T) {
+	const dir = "https://repo.maven.apache.org/maven2/g/a/1/"
+	jar, module := []byte("jar"), []byte(`{"variants": [{"files": [{"name": "x.jar", "url": "a-1.jar"}]}]}`)
+	mk := func(u string, b []byte) common.Entry {
+		e := entry(t, "maven", "g/a", "1", "registry", common.Opts{URL: &u, Hashes: sha(b)})
+		e.Values = map[string][]string{"sha256": {digest.SHA256(b)}}
+		return e
+	}
+	gradle := func(code map[string]int, withModule bool) error {
+		f := NewClosure(t.TempDir(), nil, false, Settings{MavenRepos: []string{"https://repo.maven.apache.org/maven2"}}, codeNet{fakeNet{dir + "a-1.module": module, dir + "a-1.jar": jar}, code}, "")
+		if withModule {
+			f.modules = gradleModules([]common.Entry{mk("a-1.module", module)})
+		}
+		_, err := f.gradle(mk("x.jar", jar))
+		if err != nil && len(f.Files) != 0 {
+			t.Errorf("written: %+v", f.Files[0])
+		}
+		return err
+	}
+	x, m := dir+"x.jar", dir+"a-1.module"
+	if err := gradle(map[string]int{x: 404}, true); err != nil {
+		t.Fatalf("address read in the module: %v", err)
+	}
+	// the module is only asked when every repository says that the file is absent
+	refusal(t, gradle(map[string]int{x: 500}, true), "x.jar not served by the 1 settings repositories (500: 1)")
+	refusal(t, gradle(nil, true), "not served: "+x)
+	refusal(t, gradle(map[string]int{x: 404}, false), "x.jar missing from the 1 settings repositories")
+	refusal(t, gradle(map[string]int{x: 404, m: 404}, true), "x.jar missing from the 1 settings repositories, and so is a-1.module")
+}
+
+func TestConanRecipeUnsound(t *testing.T) {
+	reg := func(n string) tarMember { return tarMember{n, tar.TypeReg, "data"} }
+	listed := map[string]string{"conandata.yml": "data", "export_source/a": "data"}
+	export, sources := []tarMember{reg("conandata.yml")}, []tarMember{reg("a")}
+	base := func(rrev string) string { return conanCenter + "/x/1.0/_/_/revisions/" + rrev + "/files" }
+	read := func(net fakeNet, rrev string) error {
+		_, err := (&Closure{Net: net}).conanRecipe(entry(t, "conan", "x", "1.0", "registry", common.Opts{Qualif: map[string]string{"rrev": rrev}}))
+		return err
+	}
+	// manifest serves the sound recipe with another manifest, at the revision that this manifest gives
+	manifest := func(edit func(string) string) (fakeNet, string) {
+		net, rrev := conanNet(t, export, sources, listed)
+		_, body, _ := strings.Cut(string(net[base(rrev)+"/conanmanifest.txt"]), "\n")
+		body = edit(body)
+		r, moved := hexMD5([]byte(body)), fakeNet{}
+		for u, b := range net {
+			moved[strings.Replace(u, rrev, r, 1)] = b
+		}
+		moved[base(r)+"/conanmanifest.txt"] = []byte("1700000000\n" + body)
+		return moved, r
+	}
+	net, rrev := manifest(func(s string) string { return s })
+	if err := read(net, rrev); err != nil {
+		t.Fatalf("sound recipe: %v", err)
+	}
+	line := "conandata.yml: " + hexMD5([]byte("data")) + "\n"
+	net, rrev = manifest(func(s string) string { return s + line })
+	refusal(t, read(net, rrev), "conan: unreadable manifest")
+	net, rrev = manifest(func(s string) string { return s + "conandata.yml\n" })
+	refusal(t, read(net, rrev), "conan: unreadable manifest")
+	for _, edit := range []func(string) string{func(s string) string { return strings.Replace(s, line, "", 1) }, // a member that the manifest does not list
+		func(s string) string { return s + "missing.txt: " + hexMD5(nil) + "\n" },
+		func(s string) string {
+			return strings.Replace(s, line, "conandata.yml: "+hexMD5([]byte("other"))+"\n", 1)
+		}} {
+		net, rrev = manifest(edit)
+		refusal(t, read(net, rrev), "conan: files and manifest disagree (1: ")
+	}
+	// the revision of the lockfile is not the one of the manifest served, or its first line is not a time
+	net, rrev = conanNet(t, export, sources, listed)
+	other := fakeNet{}
+	for u, b := range net {
+		other[strings.Replace(u, rrev, strings.Repeat("0", 32), 1)] = b
+	}
+	refusal(t, read(other, strings.Repeat("0", 32)), "the revision is not the md5 of the manifest")
+	net[base(rrev)+"/conanmanifest.txt"] = append([]byte("noon\n"), net[base(rrev)+"/conanmanifest.txt"][len("1700000000\n"):]...)
+	refusal(t, read(net, rrev), "the revision is not the md5 of the manifest")
+	// a file beside the four of a recipe, in the list only: the manifest says nothing of it
+	net, rrev = conanNet(t, export, sources, listed)
+	net[base(rrev)] = []byte(strings.Replace(string(net[base(rrev)]), `"files": {`, `"files": {"hook.py": {}, `, 1))
+	net[base(rrev)+"/hook.py"] = []byte("x")
+	refusal(t, read(net, rrev), "unexpected recipe files")
+	// a recipe without conan_export.tgz, the manifest agreeing
+	net, rrev = conanNet(t, nil, sources, map[string]string{"export_source/a": "data"})
+	if err := read(net, rrev); err != nil {
+		t.Fatalf("recipe with an empty export: %v", err)
+	}
+	net[base(rrev)] = []byte(strings.Replace(string(net[base(rrev)]), `"conan_export.tgz": {}, `, "", 1))
+	refusal(t, read(net, rrev), "unexpected recipe files")
+	// a link, listed with the md5 of nothing
+	net, rrev = conanNet(t, []tarMember{reg("conandata.yml"), {"l", tar.TypeSymlink, ""}}, sources, map[string]string{"conandata.yml": "data", "export_source/a": "data", "l": ""})
+	refusal(t, read(net, rrev), "conan: non-regular member 'l'")
+	for _, s := range []string{"not a gzip stream", gzipped(t, strings.Repeat("not a tar ", 60))} {
+		net, rrev = conanNet(t, export, sources, listed)
+		net[base(rrev)+"/conan_export.tgz"] = []byte(s)
+		refusal(t, read(net, rrev), "conan: unreadable archive")
+	}
+	// without a revision, nothing is asked
+	n := 0
+	_, err := (&Closure{Net: countedNet{net, &n}}).conanRecipe(entry(t, "conan", "x", "1.0", "registry", common.Opts{}))
+	refusal(t, err, "entry without a recipe revision")
+	if n != 0 {
+		t.Errorf("%d requests", n)
+	}
 }
