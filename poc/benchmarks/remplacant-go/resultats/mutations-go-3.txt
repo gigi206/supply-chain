@@ -1,0 +1,994 @@
+# N-mutations, début 2026-12-26T11:12:07Z
+FABRICANTS internal/closure : nonUTF8 bad gateUnsupported gateRejected
+FABRICANTS internal/format/tomlstrict : fault
+FABRICANTS internal/format/yamlstrict : unreadable fail
+FABRICANTS internal/hermeto : fail
+FABRICANTS internal/lockfiles : refusals
+FABRICANTS internal/regproxy : fail
+FABRICANTS internal/xz : bad
+sites : 942 ; hors champ : 6
+HORS internal/closure/before.go:613 unexpected := common.Refuse("Gradle module: unexpected form (variants, files, name, url)")
+HORS internal/closure/gem.go:126 if bad(login) || bad(password)
+HORS internal/closure/pip.go:146 if bad(login) || bad(password) || host == ""
+HORS internal/network/network.go:82 var errNotListed = errors.New("not listed")
+HORS internal/network/network.go:155 r := common.Refuse("%s: %d", short, resp.StatusCode)
+HORS internal/xz/xz.go:22 var ErrFormat = errors.New("xz: invalid or unsupported data")
+binaire du dépôt : a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62edc5be8
+## essais Go : 20 paquets, 2026-12-26T11:12:13Z
+refus atteints par go test : 330 sur 942
+OK   témoin : 60 passages avec un mutant inexistant, sous la même charge, 0 échec
+tués par go test : 318 ({'panique': 14, 'échec': 302, 'délai': 1, 'mémoire': 1})
+## lecteurs : 15146 cas, dont 266 du corpus et 14880 altérés, 2026-12-26T11:14:40Z
+OK   copie sans mutant égale au binaire du dépôt : 15146 cas sur 15146
+sorties du binaire du dépôt : {'ok': 5821, 'refus': 9325}
+refus atteints par les lecteurs : 122
+OK   témoin : 600 cas avec un mutant inexistant, 0 différence
+tués par les lecteurs : 69 de plus (17 l'étaient déjà par go test) ; plafonnés à 1500 cas : 0
+## bilan, 2026-12-26T11:26:24Z
+942 refus : T 318 ; L 69 ; R 26 ; A 14 ; N 515 ; tenus 387 (41.1 %)
+paquet                           refus    T    L    R    A    N
+cmd/closure                          1    0    0    0    0    1
+internal/closure                   352  145    0    0    7  200
+internal/common                     18    5    5    1    1    6
+internal/debian                     38    5    0    0    0   33
+internal/digest                     17   10    0    0    0    7
+internal/environment                19    2    0    0    0   17
+internal/format/inistrict            4    4    0    0    0    0
+internal/format/jsonstrict          10    2    1    2    1    4
+internal/format/tomlstrict          30    5    3    6    0   16
+internal/format/xmltree              3    0    0    0    0    3
+internal/format/yamlstrict          23    5    7    3    1    7
+internal/gitrepo                    15    1    0    0    0   14
+internal/hermeto                    80   34    0    0    1   45
+internal/lockfiles                 178   39   53   14    2   70
+internal/network                    27   17    0    0    1    9
+internal/regproxy                   25   18    0    0    0    7
+internal/rpm                        13    1    0    0    0   12
+internal/sbom                        1    0    0    0    0    1
+internal/sqlite                     34   12    0    0    0   22
+internal/xz                         54   13    0    0    0   41
+fin 2026-12-26T11:26:24Z ; 0 KO
+
+## détail
+N 1 cmd/closure/fetch.go:37 [saut] return o, fmt.Errorf("%s without a file", args[i]) | 
+N 2 internal/closure/after.go:39 [saut] return nil, common.Refuse("%s: %v", n, err) | 
+N 3 internal/closure/after.go:48 [saut] return nil, common.Refuse("%s: %v", n, err) | 
+N 4 internal/closure/after.go:54 [saut] return nil, common.Refuse("%s: %v", n, err) | 
+T 5 internal/closure/after.go:66 [saut] return nil, common.Refuse("%s: %v", n, err) | panique, internal/closure
+N 6 internal/closure/after.go:71 [saut] return nil, common.Refuse("%s: %v", n, err) | 
+N 7 internal/closure/after.go:74 [saut] return nil, nonUTF8() | 
+N 8 internal/closure/after.go:82 [saut] return nil, common.Refuse("%s: %v", n, err) | 
+N 9 internal/closure/after.go:90 [saut] return nil, common.Refuse("%s: %v", n, err) | 
+N 10 internal/closure/after.go:95 [saut] return nil, common.Refuse("%s: %v", n, err) | 
+N 11 internal/closure/after.go:98 [saut] return nil, nonUTF8() | 
+N 12 internal/closure/after.go:396 [appel] f.refuse(purl[x.m.pathname], "vendor/: "+x.err.Error()) | 
+N 13 internal/closure/after.go:485 [appel] f.refuse(p, fmt.Sprintf("vendor/ does not match the verified archive from go.sum: %d diffs (%s)", len(l), strings.Join(firsts(l, 3), "; "))) | 
+T 14 internal/closure/after.go:538 [saut] return nil, common.Refuse("vendor/: local replacement outside the sources %s", m.target) | échec, internal/closure
+T 15 internal/closure/after.go:558 [saut] return nil, common.Refuse("no archive digest in go.sum") | échec, internal/closure
+N 16 internal/closure/after.go:562 [saut] return nil, common.Refuse("archive not downloaded by go") | 
+T 17 internal/closure/after.go:565 [saut] return nil, common.Refuse("archive: h1 digest mismatch") | échec, internal/closure
+N 18 internal/closure/after.go:569 [saut] return nil, common.Refuse("File is not a zip file") | 
+T 19 internal/closure/before.go:115 [saut] return "", common.Refuse("%s: local path not in a plain relative form: %s", common.Purl(e), pyrepr.Str(p)) | échec, internal/closure
+T 20 internal/closure/before.go:120 [saut] return "", common.Refuse("%s: %v", common.Purl(e), err) | échec, internal/closure
+T 21 internal/closure/before.go:172 [saut] return common.Refuse("%s: local file missing: %s", common.Purl(e), pyrepr.Str(p)) | échec, internal/closure
+N 22 internal/closure/before.go:174 [saut] return common.Refuse("%s: local file unreadable: %s: %v", common.Purl(e), pyrepr.Str(p), err) | 
+T 23 internal/closure/before.go:177 [saut] return common.Refuse("%s: local path is a directory, the lockfile's digest cannot be checked: %s", common.Purl(e), pyrepr.Str(p)) | échec, internal/closure
+T 24 internal/closure/before.go:181 [saut] return common.Refuse("%s: local path is neither a file nor a directory: %s", common.Purl(e), pyrepr.Str(p)) | délai, internal/closure
+N 25 internal/closure/before.go:188 [saut] return common.Refuse("%s: local file unreadable: %s: %v", common.Purl(e), pyrepr.Str(p), err) | 
+N 26 internal/closure/before.go:193 [saut] return common.Refuse("%s: local file %s: %v", common.Purl(e), pyrepr.Str(p), err) | 
+T 27 internal/closure/before.go:196 [saut] return common.Refuse("%s: local file %s: %s digest mismatch: expected %s, got %s", common.Purl(e), pyrepr.Str(p), h.Alg, h.Hex, calc) | échec, internal/closure
+N 28 internal/closure/before.go:458 [saut] return nil, common.Refuse("unexpected index: %s", *index) | 
+N 29 internal/closure/before.go:485 [saut] return nil, common.Refuse("index: unreadable files") | 
+T 30 internal/closure/before.go:525 [saut] return nil, common.Refuse("%s %s: no file of the index has a lockfile digest%s", k.name, k.ver, s) | échec, internal/closure
+N 31 internal/closure/before.go:646 [saut] return "", common.Refuse("Gradle module: %d URLs for %s", len(urls), name) | 
+N 32 internal/closure/before.go:654 [saut] return "", common.Refuse("%s", truncRepr("Gradle module: unexpected URL ", u, 200)) | 
+A 33 internal/closure/cargo.go:39 [saut] return "", "", common.Refuse("cargo: not found in PATH (or CLOSURE_CARGO)") | go test internal/closure
+N 34 internal/closure/cargo.go:48 [saut] return "", "", common.Refuse("cargo: %s: %v", a, err) | 
+T 35 internal/closure/cargo.go:51 [saut] return "", "", common.Refuse("cargo: %s leads to %s, which is not a cargo binary (rustup or mise shim?)", a, r) | échec, internal/closure
+T 36 internal/closure/cargo.go:76 [saut] return "", common.Refuse("cargo: %s is not the real cargo (a rustup shim?): %s", bin, firstLines(s, 2)) | échec, internal/closure
+T 37 internal/closure/cargo.go:93 [saut] return common.Refuse("cargo: %s, in a parent directory of cargo's copy, would be read by cargo", p) | échec, internal/closure
+T 38 internal/closure/cargo.go:100 [saut] return common.Refuse("cargo: %s, in a parent directory of cargo's copy, holds a [workspace] cargo would take as the root", p) | échec, internal/closure
+A 39 internal/closure/cargo.go:140 [saut] return nil, common.Refuse("cargo: %s/%s is not an archive of Cargo.lock", r.Name(), x.Name()) | go test internal/closure
+T 40 internal/closure/cargo.go:147 [saut] return nil, common.Refuse("cargo: %s/%s: sha256 differs from the checksum of Cargo.lock", r.Name(), x.Name()) | échec, internal/closure
+N 41 internal/closure/cargo.go:150 [saut] return nil, common.Refuse("cargo: %s: two different archives in cargo's cache", x.Name()) | 
+T 42 internal/closure/cargo.go:157 [saut] return nil, common.Refuse("cargo: %s.crate: not in cargo's cache", k) | échec, internal/closure
+N 43 internal/closure/cargo.go:173 [saut] return false, common.Refuse("cargo registry proxy: config.json: %v", err) | 
+T 44 internal/closure/cargo.go:198 [saut] return false, common.Refuse("cargo registry proxy: config.json requires credentials (401 or auth-required), and none are given: cargo not run") | échec, internal/closure
+A 45 internal/closure/cargo.go:204 [saut] return false, common.Refuse("cargo registry proxy: config.json refused the credentials (%d): cargo not run", r.Code) | go test internal/closure
+T 46 internal/closure/cargo.go:213 [saut] return false, common.Refuse("cargo registry proxy: config.json read with the credentials has no \"auth-required\": true, so cargo " + "would fetch the | échec, internal/closure
+N 47 internal/closure/cargo.go:309 [appel] f.refuse(mainPurl, why) | 
+N 48 internal/closure/cargo.go:318 [appel] f.refuse(mainPurl, why) | 
+N 49 internal/closure/cargo.go:334 [appel] f.refuse(mainPurl, why) | 
+N 50 internal/closure/cargo.go:378 [saut] return common.Refuse("cargo: link %s leads outside the package", r) | 
+N 51 internal/closure/cargo.go:401 [saut] return nil, common.Refuse("cargo: Cargo.toml: %v", err) | 
+N 52 internal/closure/cargo.go:472 [saut] return nil, common.Refuse("cargo vendor failed (%v): %s", err, tail(strings.TrimSpace(string(out)), 600)) | 
+T 53 internal/closure/closure.go:97 [saut] return "", common.Refuse("unexpected file name: %s", common.ReprStr(name)) | échec, internal/closure
+T 54 internal/closure/closure.go:102 [saut] return "", common.Refuse("unexpected file name: %s", common.ReprStr(name)) | échec, internal/closure
+T 55 internal/closure/closure.go:120 [saut] return "", common.Refuse("two contents for %s", rel) | échec, internal/closure
+N 56 internal/closure/closure.go:159 [saut] return common.Refuse("two contents for %s", rel) | 
+N 57 internal/closure/closure.go:196 [saut] return nil, common.Refuse("pnpm: git and remote tarball entries of a pnpm-lock.yaml are refused (D-P5)") | 
+N 58 internal/closure/closure.go:205 [saut] return nil, common.Refuse("%s", common.NoDigest) | 
+N 59 internal/closure/closure.go:203 [saut] return nil, common.Refuse("%s", *e.Pattern) | 
+N 60 internal/closure/closure.go:225 [saut] return nil, common.Refuse("the supplement contradicts the lockfile") | 
+N 61 internal/closure/closure.go:237 [saut] return nil, common.Refuse("%s", common.NoDigest) | 
+A 62 internal/closure/closure.go:235 [saut] return nil, common.Refuse("%s", *e.Pattern) | go test internal/closure
+T 63 internal/closure/closure.go:259 [saut] return nil, common.Refuse("no strong digest verified (['%s'])", strings.Join(algs, "', '")) | échec, internal/closure
+N 64 internal/closure/closure.go:310 [saut] return nil, common.Refuse("unexpected type: %s", e.Type) | 
+N 65 internal/closure/deb.go:66 [saut] return common.Refuse("deb: InRelease of %s differs from the lockfile's sha256", x.ID) | 
+N 66 internal/closure/deb.go:73 [saut] return common.Refuse("deb: %v", err) | 
+N 67 internal/closure/deb.go:77 [saut] return common.Refuse("deb: InRelease of %s unreadable", x.ID) | 
+N 68 internal/closure/deb.go:81 [saut] return common.Refuse("deb: InRelease of %s is for %s, not %s", x.ID, rel.Get("Codename"), x.Suite) | 
+N 69 internal/closure/deb.go:86 [saut] return common.Refuse("deb: %v", err) | 
+N 70 internal/closure/deb.go:104 [saut] return common.Refuse("deb: %s%s differs from its InRelease", dir, name) | 
+N 71 internal/closure/deb.go:121 [saut] return common.Refuse("deb: %s%s unreadable", dir, name) | 
+T 72 internal/closure/deb.go:124 [saut] return common.Refuse("deb: %sPackages differs from its InRelease", dir) | échec, internal/closure
+N 73 internal/closure/deb.go:128 [saut] return common.Refuse("deb: %v", err) | 
+T 74 internal/closure/deb.go:132 [saut] return common.Refuse("deb: %s listed twice with different digests", p.Filename) | échec, internal/closure
+T 75 internal/closure/deb.go:138 [saut] return common.Refuse("deb: %sPackages.gz and Packages.xz absent from the InRelease of %s", dir, x.ID) | échec, internal/closure
+N 76 internal/closure/deb.go:164 [saut] return common.Entry{}, common.Refuse("deb: repository %s not prepared", common.Val(e.Repo)) | 
+N 77 internal/closure/deb.go:173 [saut] return common.Entry{}, common.Refuse("deb: %s absent from the Packages index", file) | 
+N 78 internal/closure/deb.go:178 [saut] return common.Entry{}, common.Refuse("deb: the index gives %s %s %s for %s", p.Name, p.Version, p.Architecture, file) | 
+N 79 internal/closure/deb.go:181 [saut] return common.Entry{}, common.Refuse("deb: the lockfile's sha256 of %s differs from the index", file) | 
+N 80 internal/closure/deb.go:184 [saut] return common.Entry{}, common.Refuse("deb: the lockfile's size of %s differs from the index", file) | 
+N 81 internal/closure/deb.go:191 [saut] return common.Entry{}, common.Refuse("deb: %s has %d bytes, the index says %d", file, len(b), p.Size) | 
+T 82 internal/closure/fetch.go:77 [saut] return nil, common.Refuse("output not empty") | échec, internal/closure
+T 83 internal/closure/fetch.go:425 [affectation] others = append(others, sbom.Refusal{Purl: x.Purl, Reason: x.Reason}) | échec, internal/closure
+T 84 internal/closure/fetch.go:453 [affectation] rs = append(rs, sbom.Refusal{Entry: &e, Purl: common.Purl(e), Reason: refusedEntries[i].Reason}) | échec, internal/closure
+N 85 internal/closure/gem.go:86 [saut] return gemItem{}, common.Refuse("gem: %s: blank or control character in the address", short) | 
+T 86 internal/closure/gem.go:90 [saut] return gemItem{}, common.Refuse("gem: %s: not https, or a query, fragment or credentials in the address", short) | échec, internal/closure
+T 87 internal/closure/gem.go:94 [saut] return gemItem{}, common.Refuse("gem: gem name %s not admitted", common.ReprStr(name)) | échec, internal/closure
+T 88 internal/closure/gem.go:97 [saut] return gemItem{}, common.Refuse("gem: gem version %s not admitted", common.ReprStr(ver)) | échec, internal/closure
+T 89 internal/closure/gem.go:101 [saut] return gemItem{}, common.Refuse("gem: %s is not a downloads/ address", short) | échec, internal/closure
+T 90 internal/closure/gem.go:111 [saut] return gemItem{}, common.Refuse("gem: gem platform %s not admitted", common.ReprStr(platform)) | échec, internal/closure
+T 91 internal/closure/gem.go:114 [saut] return gemItem{}, common.Refuse("gem: %s does not name %s %s", short, name, ver) | échec, internal/closure
+T 92 internal/closure/gem.go:127 [saut] return "", common.Refuse("gem proxy credentials: an empty value or a control character cannot be written for gem (gemrc)") | échec, internal/closure
+N 93 internal/closure/gem.go:131 [saut] return "", common.Refuse("gem: source not readable for the gemrc") | 
+N 94 internal/closure/gem.go:136 [saut] return "", common.Refuse("gem: source %s cannot be written in the gemrc", common.ReprStr(source)) | 
+T 95 internal/closure/gem.go:222 [saut] return "", common.Refuse("gem: %s is not an absolute path: %s", v, p) | échec, internal/closure
+N 96 internal/closure/gem.go:227 [saut] return "", common.Refuse("gem: %s not found in PATH (or %s)", name, v) | 
+N 97 internal/closure/gem.go:236 [saut] return "", common.Refuse("gem: %s: %v", a, err) | 
+T 98 internal/closure/gem.go:239 [saut] return "", common.Refuse("gem: %s leads to %s, which is not a %s (mise shim?)", a, r, what) | échec, internal/closure
+T 99 internal/closure/gem.go:255 [saut] return "", "", common.Refuse("gem: the system gemrc %s exists; gem reads it before closure's own (sources, TLS): refused", gemSystemRC) | échec, internal/closure
+N 100 internal/closure/gem.go:283 [saut] return "", "", common.Refuse("gem: %s is not a working gem: %s", g, firstLines(s, 2)) | 
+T 101 internal/closure/gem.go:286 [saut] return "", "", common.Refuse("gem: %s: only rubygems %s is admitted (measured: 4.0.18): %s", g, RubygemsMinor, s) | échec, internal/closure
+T 102 internal/closure/gem.go:440 [affectation] runErr = common.Refuse("gem fetch failed for %s (%v): %s", gemFailLabel(its), runErr, tail(s, 1500)) | échec, internal/closure
+T 103 internal/closure/gem.go:449 [saut] return nil, common.Refuse("gem: unexpected file %s written by gem (platform fallback?): the invocation is refused", common.ReprStr(x.Name())) | échec, internal/closure
+N 104 internal/closure/gem.go:461 [saut] return nil, common.Refuse("gem: %s is larger than %d bytes", x.Name(), network.Size) | 
+N 105 internal/closure/git.go:53 [saut] return common.Entry{}, common.Refuse("git dependency without a URL") | 
+N 106 internal/closure/git.go:96 [saut] return common.Entry{}, common.Refuse("git: path not absolute: %s", f.Git) | 
+N 107 internal/closure/git.go:121 [saut] return nil, nil, 0, common.Refuse("git missing: %s", f.Git) | 
+N 108 internal/closure/git.go:132 [saut] return nil, common.Refuse("git %s: %s", args[0], strings.TrimSpace(end(strings.ToValidUTF8(string(se), "�"), 160))) | 
+N 109 internal/closure/git.go:150 [saut] return common.Entry{}, common.Refuse("git fetch: %s", strings.TrimSpace(end(s, 160))) | 
+N 110 internal/closure/git.go:158 [saut] return common.Entry{}, common.Refuse("git: unexpected commit for %s", repo) | 
+T 111 internal/closure/git.go:259 [saut] return common.Refuse("reference %s of %s points to two commits", name, u) | échec, internal/closure
+T 112 internal/closure/git.go:424 [saut] return "", common.Refuse("%s: sha256 differs from closure.json", x.pathname) | échec, internal/closure
+T 113 internal/closure/gomod.go:54 [saut] return "", common.Refuse("gomod: go not found in PATH") | échec, internal/closure
+T 114 internal/closure/gomod.go:65 [saut] return "", common.Refuse("gomod: %s leads to %s, which is not a go binary", a, r) | échec, internal/closure
+T 115 internal/closure/gomod.go:173 [appel] refuse(mv, "archive downloaded by go without a line in the sums") | échec, internal/closure
+T 116 internal/closure/gomod.go:177 [appel] refuse(mv, "archive: h1 digest mismatch after go") | échec, internal/closure
+T 117 internal/closure/gomod.go:186 [appel] refuse(mv, "go.mod downloaded by go without a line in the sums") | échec, internal/closure
+T 118 internal/closure/gomod.go:190 [appel] refuse(mv, "go.mod of %s %s: digest mismatch after go", mod, ver) | échec, internal/closure
+T 119 internal/closure/gomod.go:199 [appel] refuse(mv, ".info: Version differs from %s", ver) | échec, internal/closure
+T 120 internal/closure/gomod.go:218 [appel] refuse(mv, ".info without its archive") | échec, internal/closure
+T 121 internal/closure/gomod.go:433 [saut] return "", fmt.Errorf("gomod proxy credentials: a proxy URL in https is required (GOPROXY %s)", proxy) | échec, internal/closure
+T 122 internal/closure/gomod.go:437 [saut] return "", errors.New("gomod proxy credentials: an empty value or a blank in the login or the password cannot be written for go (netrc)") | échec, internal/closure
+N 123 internal/closure/gomod.go:644 [appel] f.refuse(r.mainPurl, err.Error()) | 
+N 124 internal/closure/gomod.go:668 [appel] f.refuse(x.Purl, x.Reason) | 
+T 125 internal/closure/maven.go:70 [saut] return common.Refuse("maven: repository base not in a plain https form: %s", common.ReprStr(b)) | échec, internal/closure
+T 126 internal/closure/maven.go:85 [saut] return MavenFile{}, common.Refuse("maven: %s: version %s resolved by Maven from metadata, not admitted", common.Purl(e), common.ReprStr(v)) | échec, internal/closure
+T 127 internal/closure/maven.go:90 [saut] return bad() | échec, internal/closure
+T 128 internal/closure/maven.go:96 [saut] return bad() | panique, internal/closure
+N 129 internal/closure/maven.go:103 [saut] return MavenFile{}, common.Refuse("maven: %s: unreadable file name %s (a timestamped SNAPSHOT is not admitted)", common.Purl(e), common.ReprStr(file)) | 
+T 130 internal/closure/maven.go:116 [saut] return MavenFile{}, common.Refuse("maven: %s: unreadable file name %s (.jar or .pom expected)", common.Purl(e), common.ReprStr(file)) | échec, internal/closure
+T 131 internal/closure/maven.go:191 [saut] return nil, common.Refuse("maven: two SHA-256 for %s (the lockfile or supplement, and the pinned plugin)", p) | échec, internal/closure
+N 132 internal/closure/maven.go:214 [saut] return nil, fmt.Errorf("maven-plugin.sha256: unreadable line %q", l) | 
+T 133 internal/closure/maven.go:231 [saut] return common.Refuse("maven: %s missing from CLOSURE_MAVEN_PLUGINS (maven-dependency-plugin %s)", p, MavenPluginVersion) | échec, internal/closure
+T 134 internal/closure/maven.go:238 [saut] return common.Refuse("maven: %s of CLOSURE_MAVEN_PLUGINS differs from the pinned list", p) | échec, internal/closure
+N 135 internal/closure/maven.go:297 [saut] return common.Refuse("maven: %s in Maven's repository is not a regular file", common.ReprStr(rel)) | 
+T 136 internal/closure/maven.go:305 [saut] return common.Refuse("maven: unexpected file %s in Maven's repository", common.ReprStr(rel)) | échec, internal/closure
+T 137 internal/closure/maven.go:324 [saut] return nil, common.Refuse("maven: %s missing from Maven's repository (%s)", rel, common.Val(e.URL)) | échec, internal/closure
+T 138 internal/closure/maven.go:328 [saut] return nil, common.Refuse("maven: %s (%s): %v", rel, common.Val(e.URL), err) | échec, internal/closure
+T 139 internal/closure/maven.go:340 [saut] return common.Refuse("maven: the output path %s holds a blank, a comma or a character Maven's launcher would interpret: place the output elsewhere", c | échec, internal/closure
+T 140 internal/closure/maven.go:353 [saut] return "", "", "", common.Refuse("maven: CLOSURE_MAVEN is not an absolute path: %s", p) | échec, internal/closure
+N 141 internal/closure/maven.go:358 [saut] return "", "", "", common.Refuse("maven: mvn not found in PATH (or CLOSURE_MAVEN)") | 
+N 142 internal/closure/maven.go:367 [saut] return "", "", "", common.Refuse("maven: %s: %v", a, err) | 
+T 143 internal/closure/maven.go:370 [saut] return "", "", "", common.Refuse("maven: %s leads to %s, which is not bin/mvn of an apache-maven-* directory (mise shim?)", a, r) | échec, internal/closure
+N 144 internal/closure/maven.go:375 [saut] return "", "", "", common.Refuse("maven: JAVA_HOME %s has no bin/java (an absolute path is required)", javaHome) | 
+N 145 internal/closure/maven.go:381 [saut] return "", "", "", common.Refuse("maven: java not found in PATH (or JAVA_HOME)") | 
+N 146 internal/closure/maven.go:384 [saut] return "", "", "", common.Refuse("maven: java: %v", err) | 
+T 147 internal/closure/maven.go:405 [saut] return "", "", "", common.Refuse("maven: Maven %s found by %s, %sx expected: %s", v, r, mavenVersionPrefix, tail(strings.TrimSpace(out), 300)) | échec, internal/closure
+N 148 internal/closure/maven.go:422 [affectation] err = fmt.Errorf("stopped after %v", limit) | 
+T 149 internal/closure/maven.go:507 [appel] f.refuse(mainPurl, why) | échec, internal/closure
+T 150 internal/closure/maven.go:517 [appel] f.refuse(mainPurl, why) | échec, internal/closure
+N 151 internal/closure/maven.go:537 [affectation] err = common.Refuse("maven: CLOSURE_MAVEN_PLUGINS (absolute path of a repository holding maven-dependency-plugin %s and its dependencies) is not given | 
+N 152 internal/closure/maven.go:547 [appel] f.refuse(mainPurl, why) | 
+T 153 internal/closure/maven.go:560 [appel] f.refuse(mainPurl, why) | échec, internal/closure
+N 154 internal/closure/maven.go:579 [appel] f.refuse(mainPurl, why) | 
+N 155 internal/closure/maven.go:606 [saut] return nil, common.Refuse("%s", r) | 
+T 156 internal/closure/maven.go:611 [saut] return nil, common.Refuse("maven: several repositories in one lockfile.json (%s and %s): one mirror serves one", base, mf.Base) | échec, internal/closure
+T 157 internal/closure/maven.go:615 [saut] return nil, common.Refuse("maven: %s: no SHA-256 (the lockfile's, or the supplement's for a derived .pom)", common.Val(e.URL)) | échec, internal/closure
+T 158 internal/closure/maven.go:618 [saut] return nil, common.Refuse("maven: two SHA-256 for %s", mf.Rel) | échec, internal/closure
+N 159 internal/closure/maven.go:661 [saut] return nil, common.Refuse("maven: mvn failed (%v): %s", err, strings.ReplaceAll(mavenErrors(out), tmp, "<tmp>")) | 
+T 160 internal/closure/npm.go:78 [saut] return common.Refuse("npm: URL not https on port 443: %s", u) | échec, internal/closure
+N 161 internal/closure/npm.go:93 [saut] return "", "", common.Refuse("npm: node not found in PATH") | 
+N 162 internal/closure/npm.go:104 [saut] return "", "", common.Refuse("npm: %s leads to %s, which is not a node binary", a, r) | 
+N 163 internal/closure/npm.go:108 [saut] return "", "", common.Refuse("npm: CLOSURE_NPM_CLI is not an absolute path: %s", cli) | 
+N 164 internal/closure/npm.go:114 [saut] return "", "", common.Refuse("npm: %s not found", cli) | 
+N 165 internal/closure/npm.go:170 [fin] return nil, common.Refuse("npm: unreadable %s", k) | 
+T 166 internal/closure/npm.go:164 [saut] return nil, common.Refuse("npm: unreadable %s: %v", k, v) | échec, internal/closure
+T 167 internal/closure/npm.go:199 [fin] return "", common.Refuse("npm: no %s value satisfies %v", field, vs) | échec, internal/closure
+T 168 internal/closure/npm.go:297 [fin] return "", common.Refuse("npm: no digest npm can check (sha512, sha384, sha256, sha1)") | échec, internal/closure
+A 169 internal/closure/npm.go:316 [saut] return nil, common.Refuse("npm: %s: %v", filepath.Base(f), err) | go test internal/closure
+N 170 internal/closure/npm.go:320 [saut] return nil, common.Refuse("npm: %s: object expected", filepath.Base(f)) | 
+N 171 internal/closure/npm.go:358 [saut] return nil, common.Refuse("npm: lockfile without packages") | 
+N 172 internal/closure/npm.go:467 [saut] return common.Refuse("npm: unexpected name in a git archive: %s", h.Name) | 
+N 173 internal/closure/npm.go:487 [saut] return common.Refuse("npm: unexpected entry type in a git archive: %s", h.Name) | 
+N 174 internal/closure/npm.go:524 [saut] return nil, common.Refuse("npm: git archive %s: %s", commit, strings.TrimSpace(end(se.String(), 160))) | 
+N 175 internal/closure/npm.go:635 [appel] f.refuse(mainPurl, why) | 
+N 176 internal/closure/npm.go:646 [appel] f.refuse(mainPurl, why) | 
+T 177 internal/closure/npm.go:668 [appel] f.refuse(mainPurl, why) | échec, internal/closure
+N 178 internal/closure/npm.go:681 [appel] f.refuse(mainPurl, why) | 
+N 179 internal/closure/npm.go:689 [appel] f.refuse(mainPurl, why) | 
+N 180 internal/closure/npm.go:728 [saut] return nil, common.Refuse("npm: %s: an address of the sources on the registry proxy's origin is refused", common.Val(e.URL)) | 
+N 181 internal/closure/npm.go:754 [saut] return "", 0, common.Refuse("npm: %v", err) | 
+N 182 internal/closure/npm.go:765 [saut] return nil, common.Refuse("npm: version %q, only npm 10 is admitted (measured: 10.9.4)", strings.TrimSpace(tail(nv, 80))) | 
+N 183 internal/closure/npm.go:771 [saut] return nil, common.Refuse("npm: node %q, only node 22 is admitted (measured: v22.22.0)", strings.TrimSpace(string(b))) | 
+N 184 internal/closure/npm.go:807 [saut] return nil, common.Refuse("npm: git entry without a commit: %s", k) | 
+N 185 internal/closure/npm.go:812 [saut] return nil, common.Refuse("npm: %s: archive of the git entry missing (%s)", k, rel) | 
+N 186 internal/closure/npm.go:829 [saut] return nil, common.Refuse("npm: %s: https entry without integrity nor supplement", k) | 
+N 187 internal/closure/npm.go:878 [saut] return nil, common.Refuse("npm ci %v failed (code %d): %s", t, code, strings.TrimSpace(tail(npmOutput(out, tmp), 1500))) | 
+N 188 internal/closure/npm.go:915 [saut] return nil, common.Refuse("npm: %s: %v", common.Purl(e), err) | 
+N 189 internal/closure/npm.go:926 [saut] return nil, common.Refuse("npm: %d archive(s) of the lockfile not in npm's cache after every triplet: %s%s", total, strings.Join(missing, ", "), more) | 
+T 190 internal/closure/pip.go:79 [saut] return "", nil, "", common.Refuse("pip: a blank or a control character in the URL of the wheel") | échec, internal/closure
+T 191 internal/closure/pip.go:83 [saut] return "", nil, "", common.Refuse("pip: the URL of the wheel must be https, without query, fragment or credentials") | échec, internal/closure
+T 192 internal/closure/pip.go:86 [saut] return "", nil, "", common.Refuse("pip: a wheel host given by an IP address is refused (pip's TLS, truststore, needs a name)") | échec, internal/closure
+T 193 internal/closure/pip.go:90 [saut] return "", nil, "", common.Refuse("pip: unreadable wheel name %s", common.ReprStr(name)) | échec, internal/closure
+T 194 internal/closure/pip.go:97 [saut] return "", nil, "", common.Refuse("pip: unexpected project name %s", common.ReprStr(e.Name)) | échec, internal/closure
+T 195 internal/closure/pip.go:106 [saut] return "", nil, "", common.Refuse("pip: no sha256, sha384 or sha512 digest for the wheel") | échec, internal/closure
+T 196 internal/closure/pip.go:116 [saut] return nil, common.Refuse("pip: unreadable wheel name %s", common.ReprStr(name)) | échec, internal/closure
+T 197 internal/closure/pip.go:121 [saut] return nil, common.Refuse("pip: unreadable wheel name %s", common.ReprStr(name)) | échec, internal/closure
+T 198 internal/closure/pip.go:129 [saut] return nil, common.Refuse("pip: unreadable interpreter tag in %s", common.ReprStr(name)) | échec, internal/closure
+N 199 internal/closure/pip.go:134 [saut] return nil, common.Refuse("pip: unreadable wheel name %s", common.ReprStr(name)) | 
+T 200 internal/closure/pip.go:147 [saut] return "", common.Refuse("pip proxy credentials: an empty value or a control character cannot be written for pip (netrc)") | échec, internal/closure
+T 201 internal/closure/pip.go:184 [saut] return "", "", common.Refuse("pip: CLOSURE_PYTHON is not an absolute path: %s", p) | échec, internal/closure
+N 202 internal/closure/pip.go:189 [saut] return "", "", common.Refuse("pip: python3 not found in PATH (or CLOSURE_PYTHON)") | 
+N 203 internal/closure/pip.go:198 [saut] return "", "", common.Refuse("pip: %s: %v", a, err) | 
+T 204 internal/closure/pip.go:201 [saut] return "", "", common.Refuse("pip: %s leads to %s, which is not a python3 binary (mise shim?)", a, r) | échec, internal/closure
+T 205 internal/closure/pip.go:226 [saut] return "", "", common.Refuse("pip: %s is not a python3 with pip: %s", r, firstLines(s, 2)) | panique, internal/closure
+T 206 internal/closure/pip.go:229 [saut] return "", "", common.Refuse("pip: %s: only pip %s is admitted (measured: 26.0.1): %s", r, PipMajor, s) | échec, internal/closure
+N 207 internal/closure/pip.go:256 [saut] return common.Entry{}, errors.New("pip: no pip state") | 
+T 208 internal/closure/pip.go:279 [saut] return common.Entry{}, common.Refuse("pip: not run with the proxy credentials, after the failure of %s", p.credFailed) | échec, internal/closure
+T 209 internal/closure/pip.go:348 [saut] return nil, common.Refuse("pip download failed for %s (%v): %s", name, err, tail(s, 1500)) | échec, internal/closure
+T 210 internal/closure/pip.go:359 [saut] return nil, common.Refuse("pip: expected the only file %s, pip wrote %s", common.ReprStr(name), common.ReprStr(strings.Join(ns, ", "))) | échec, internal/closure
+N 211 internal/closure/pip.go:371 [saut] return nil, common.Refuse("pip: %s is larger than %d bytes", name, network.Size) | 
+N 212 internal/closure/pnpm.go:110 [saut] return "", "", common.Refuse("pnpm: not found in PATH (or CLOSURE_PNPM)") | 
+N 213 internal/closure/pnpm.go:119 [saut] return "", "", common.Refuse("pnpm: %s: %v", a, err) | 
+T 214 internal/closure/pnpm.go:122 [saut] return "", "", common.Refuse("pnpm: %s leads to %s, which is not a pnpm binary (mise shim?)", a, r) | échec, internal/closure
+N 215 internal/closure/pnpm.go:144 [saut] return "", "", common.Refuse("pnpm: %s is not the real pnpm: %s", r, firstLines(s, 2)) | 
+N 216 internal/closure/pnpm.go:232 [appel] f.refuse(p.mainPurl, w) | 
+N 217 internal/closure/pnpm.go:239 [appel] refuseAll("another pnpm package of the request is refused (one store for all), pnpm did not run") | 
+N 218 internal/closure/pnpm.go:253 [appel] refuseAll(r.Reason) | 
+N 219 internal/closure/pnpm.go:280 [appel] refuseAll("another pnpm package of the request is refused (one store for all)") | 
+N 220 internal/closure/pnpm.go:293 [appel] refuseAll(r.Reason) | 
+N 221 internal/closure/pnpm.go:395 [saut] return nil, common.Refuse("pnpm install failed (%v): %s", err, tail(s, 1500)) | 
+T 222 internal/closure/pnpm.go:458 [saut] return common.Refuse("pnpm: link %s leads outside the package", rel) | échec, internal/closure
+N 223 internal/closure/pnpm.go:499 [saut] return nil, common.Refuse("pnpm: pnpm-workspace.yaml: %v", err) | 
+N 224 internal/closure/pnpm.go:505 [saut] return nil, common.Refuse("pnpm: pnpm-workspace.yaml is not a mapping") | 
+T 225 internal/closure/pnpm.go:510 [saut] return nil, common.Refuse("pnpm: pnpm-workspace.yaml: %s is refused (closure cannot check what pnpm would apply)", k) | échec, internal/closure
+N 226 internal/closure/pnpm.go:516 [saut] return nil, common.Refuse("pnpm: pnpm-workspace.yaml: packages is not a list") | 
+T 227 internal/closure/pnpm.go:522 [saut] return nil, common.Refuse("pnpm: pnpm-workspace.yaml: packages pattern %v outside the package", x) | échec, internal/closure
+T 228 internal/closure/pnpm.go:543 [saut] return nil, common.Refuse("pnpm: pnpm-workspace.yaml: top-level line not read: %q", end(line, 60)) | échec, internal/closure
+N 229 internal/closure/pnpm.go:551 [saut] return nil, common.Refuse("pnpm: pnpm-workspace.yaml: the top-level keys read as text differ from the document's") | 
+N 230 internal/closure/pnpm.go:662 [saut] return common.Refuse("pnpm store: %v", err) | 
+T 231 internal/closure/pnpm.go:667 [saut] return common.Refuse("pnpm store: unexpected %s", r) | échec, internal/closure
+N 232 internal/closure/pnpm.go:683 [saut] return nil, common.Refuse("pnpm store: %v", err) | 
+N 233 internal/closure/pnpm.go:687 [saut] return nil, common.Refuse("pnpm store: unexpected v11/files/%s", d.Name()) | 
+N 234 internal/closure/pnpm.go:696 [saut] return nil, common.Refuse("pnpm store: unexpected %s", rel) | 
+T 235 internal/closure/pnpm.go:704 [saut] return nil, common.Refuse("pnpm store: %s: sha512 differs from its name", rel) | échec, internal/closure
+N 236 internal/closure/pnpm.go:712 [saut] return nil, common.Refuse("pnpm store: v11/index.db is not a regular file") | 
+N 237 internal/closure/pnpm.go:716 [saut] return nil, common.Refuse("pnpm store: index.db: %v", err) | 
+N 238 internal/closure/pnpm.go:720 [saut] return nil, common.Refuse("pnpm store: index.db: %v", err) | 
+N 239 internal/closure/pnpm.go:726 [saut] return nil, common.Refuse("pnpm store: index.db: unexpected key %q", end(k, 80)) | 
+T 240 internal/closure/pnpm.go:744 [saut] return nil, common.Refuse("pnpm store: the keys of index.db are not the lockfiles' integrity: %d missing (left out by pnpm: %s), %d not in the lockfil | échec, internal/closure
+N 241 internal/closure/propose.go:93 [saut] return nil, common.Refuse("no known registry for this entry") | 
+N 242 internal/closure/propose.go:108 [saut] return nil, common.Refuse("no known registry for this entry") | 
+N 243 internal/closure/propose.go:124 [saut] return nil, common.Refuse("'sha'") | 
+N 244 internal/closure/propose.go:131 [saut] return nil, common.Refuse("'integrity'") | 
+N 245 internal/closure/propose.go:149 [saut] return nil, common.Refuse("no source archive") | 
+T 246 internal/closure/settings.go:45 [saut] return r, common.Refuse("settings: unexpected keys %s", pyrepr.Value(outside)) | échec, internal/hermeto
+N 247 internal/closure/settings.go:59 [saut] return r, common.Refuse("%s", pyrepr.Truncated("settings: unreadable host "+pyrepr.Value(hv), 200)) | 
+N 248 internal/closure/settings.go:75 [saut] return r, common.Refuse("settings: maven_repositories must be a list") | 
+N 249 internal/closure/settings.go:82 [saut] return r, common.Refuse("%s", pyrepr.Truncated("settings: unexpected Maven repository "+pyrepr.Value(u), 200)) | 
+N 250 internal/closure/settings.go:97 [saut] return r, common.Refuse("%s", pyrepr.Truncated("settings: unreadable wheel target "+pyrepr.Value(c), 200)) | 
+N 251 internal/closure/settings.go:108 [saut] return Settings{}, common.Refuse("settings placed in the project sources") | 
+N 252 internal/closure/sources.go:59 [saut] return common.Entry{}, common.Refuse("%s", r) | 
+N 253 internal/closure/sources.go:73 [saut] return common.Entry{}, common.Refuse("%s", r) | 
+N 254 internal/closure/sources.go:89 [saut] return common.Entry{}, common.Refuse("unreadable npm archive: %v", err) | 
+T 255 internal/closure/sources.go:105 [fin] return common.Entry{}, common.Refuse("yarn 2+: archive by URL, the lockfile digest is that of yarn's zip") | échec, internal/closure
+N 256 internal/closure/sources.go:125 [fin] return common.Entry{}, common.Refuse("pypi: no URL") | 
+N 257 internal/closure/sources.go:139 [fin] return common.Entry{}, common.Refuse("golang: archives are downloaded by go") | 
+T 258 internal/closure/sources.go:151 [saut] return common.Entry{}, common.Refuse("%s", r) | échec, internal/closure
+N 259 internal/closure/sources.go:230 [fin] return common.Entry{}, common.Refuse("Gradle: %s missing from the %d settings repositories", common.Val(e.URL), len(repos)) | 
+N 260 internal/closure/sources.go:171 [saut] return common.Entry{}, common.Refuse("Gradle: the lockfile does not name the repository, and the reviewed settings give none") | 
+T 261 internal/closure/sources.go:174 [saut] return common.Entry{}, common.Refuse("Gradle: entry without a digest") | échec, internal/closure
+N 262 internal/closure/sources.go:189 [affectation] r = common.Refuse("%v", err) | 
+N 263 internal/closure/sources.go:225 [saut] return common.Entry{}, common.Refuse("%s", pyrepr.Truncated(m, 400)) | 
+N 264 internal/closure/sources.go:289 [fin] return common.Entry{}, common.Refuse("Gradle: %s missing from the %d settings repositories, and so is %s", common.Val(e.URL), len(repos), common.Val(m | 
+T 265 internal/closure/sources.go:347 [saut] return common.Entry{}, common.Refuse("%s", r) | échec, internal/closure
+N 266 internal/closure/sources.go:406 [saut] return common.Entry{}, common.Refuse("%v", err) | 
+N 267 internal/closure/sources.go:455 [saut] return nil, common.Refuse("conan: unreadable archive: %v", err) | 
+N 268 internal/closure/sources.go:465 [saut] return nil, common.Refuse("conan: unreadable archive: %v", err) | 
+N 269 internal/closure/sources.go:472 [saut] return nil, common.Refuse("conan: non-regular member %s", common.ReprStr(pyrepr.Truncated(name, 80))) | 
+T 270 internal/closure/sources.go:475 [saut] return nil, common.Refuse("conan: duplicate member %s", common.ReprStr(pyrepr.Truncated(name, 80))) | échec, internal/closure
+N 271 internal/closure/sources.go:479 [saut] return nil, common.Refuse("conan: unreadable archive: %v", err) | 
+T 272 internal/closure/sources.go:500 [saut] return nil, common.Refuse("conan: user/channel, recipe outside ConanCenter") | échec, internal/closure
+T 273 internal/closure/sources.go:503 [saut] return nil, common.Refuse("conan: user/channel, recipe outside ConanCenter") | échec, internal/closure
+N 274 internal/closure/sources.go:507 [saut] return nil, common.Refuse("conan: entry without a recipe revision") | 
+N 275 internal/closure/sources.go:521 [saut] return nil, common.Refuse("conan: unreadable file list") | 
+N 276 internal/closure/sources.go:532 [saut] return nil, common.Refuse("conan: unexpected recipe files %s", common.ReprList(firsts(names, 6))) | 
+N 277 internal/closure/sources.go:537 [saut] return nil, common.Refuse("conan: unexpected recipe files %s", common.ReprList(firsts(names, 6))) | 
+N 278 internal/closure/sources.go:551 [saut] return nil, common.Refuse("conan: the revision is not the md5 of the manifest") | 
+N 279 internal/closure/sources.go:564 [saut] return nil, common.Refuse("conan: unreadable manifest") | 
+N 280 internal/closure/sources.go:567 [saut] return nil, common.Refuse("conan: unreadable manifest") | 
+T 281 internal/closure/sources.go:588 [saut] return nil, common.Refuse("conan: duplicate %s", x[1]+n) | échec, internal/closure
+N 282 internal/closure/sources.go:601 [saut] return nil, common.Refuse("conan: files and manifest disagree (%d: %s)", len(diff), common.ReprList(firsts(diff, 3))) | 
+N 283 internal/closure/sources.go:648 [saut] return nil, common.Refuse("conan: reviewed sha256 missing from the supplement for %d recipe files", without) | 
+N 284 internal/closure/yarn.go:146 [saut] return nil, gateRejected("yarn: %v", err) | 
+N 285 internal/closure/yarn.go:150 [saut] return nil, gateRejected("yarn: yarn.lock: %v", err) | 
+N 286 internal/closure/yarn.go:154 [saut] return nil, gateRejected("yarn: yarn.lock: Yarn 2+ document expected") | 
+N 287 internal/closure/yarn.go:163 [saut] return nil, gateRejected("yarn: yarn.lock: entry %q is not a mapping", k) | 
+T 288 internal/closure/yarn.go:167 [saut] return nil, gateRejected("yarn: yarn.lock: entry %q has no readable resolution", k) | échec, internal/closure
+N 289 internal/closure/yarn.go:180 [saut] return nil, gateUnsupported("yarn: %s: patch of another package or version", r) | 
+T 290 internal/closure/yarn.go:188 [saut] return nil, gateUnsupported("yarn: %s: protocol %s: is not served by closure (only npm:, workspace:, yarn's built-in patch:)", r, proto) | échec, internal/hermeto
+N 291 internal/closure/yarn.go:195 [saut] return nil, gateRejected("yarn: %s: unreadable checksum", r) | 
+N 292 internal/closure/yarn.go:236 [saut] return nil, "", nil, gateRejected("yarn: %v", err) | 
+N 293 internal/closure/yarn.go:240 [saut] return nil, "", nil, gateRejected("yarn: package.json: %v", err) | 
+N 294 internal/closure/yarn.go:244 [saut] return nil, "", nil, gateRejected("yarn: package.json: object expected") | 
+T 295 internal/closure/yarn.go:249 [saut] return nil, "", nil, gateUnsupported("yarn 2+: package.json must pin yarn 4 in packageManager (found %q)", pm) | panique, internal/hermeto
+N 296 internal/closure/yarn.go:255 [saut] return nil, "", nil, gateRejected("yarn: .yarnrc.yml: %v", err) | 
+N 297 internal/closure/yarn.go:260 [saut] return nil, "", nil, gateRejected("yarn: .yarnrc.yml: mapping expected") | 
+T 298 internal/closure/yarn.go:264 [saut] return nil, "", nil, gateUnsupported("yarn: .yarnrc.yml: key %s is not allowed by closure", k) | échec, internal/hermeto
+T 299 internal/closure/yarn.go:276 [saut] return nil, "", nil, gateUnsupported("yarn 2+: dependenciesMeta marks %s built: true, whose scripts yarn would run under workspaces focus (no --mode s | échec, internal/hermeto
+N 300 internal/closure/yarn.go:301 [saut] return gateRejected("yarn: %s: %v", rel, err) | 
+A 301 internal/closure/yarn.go:305 [saut] return gateRejected("yarn: %s: %v", rel, err) | go test internal/hermeto
+N 302 internal/closure/yarn.go:309 [saut] return gateRejected("yarn: %s: object expected", rel) | 
+N 303 internal/closure/yarn.go:336 [saut] return gateUnsupported("yarn: %s: symbolic links in the package are not copied", rel) | 
+N 304 internal/closure/yarn.go:443 [saut] return nil, fmt.Errorf("yarn: version %q, packageManager pins %s (%v)", strings.TrimSpace(tail(out, 200)), version, err) | 
+N 305 internal/closure/yarn.go:454 [saut] return nil, fmt.Errorf("yarn %s failed (%v): %s", args[0], err, tail(out, 2000)) | 
+N 306 internal/closure/yarn.go:464 [saut] return nil, fmt.Errorf("yarn: cache: %v", err) | 
+T 307 internal/closure/yarn.go:473 [saut] return nil, fmt.Errorf("yarn: cache: unexpected entry %s", d.Name()) | échec, internal/closure
+A 308 internal/closure/yarn.go:492 [saut] return nil, fmt.Errorf("yarn: %s matches no yarn.lock checksum", d.Name()) | go test internal/closure
+T 309 internal/closure/yarn.go:495 [saut] return nil, fmt.Errorf("yarn: two zips for the conditional entry %s@%s: %s and %s", nv.name, nv.version, prev, d.Name()) | échec, internal/closure
+T 310 internal/closure/yarn.go:499 [saut] return nil, fmt.Errorf("yarn: %s: %v", d.Name(), err) | échec, internal/closure
+T 311 internal/closure/yarn.go:519 [saut] return common.Refuse("no supplement for the conditional entry %s", common.Purl(e)) | échec, internal/closure
+T 312 internal/closure/yarn.go:535 [saut] return common.Refuse("the archive differs from the supplement") | échec, internal/closure
+N 313 internal/closure/yarn.go:560 [saut] return false, common.Refuse("the supplement has no sha512 nor sha256") | 
+T 314 internal/closure/yarn.go:572 [saut] return common.Refuse("archive: %v", err) | panique, internal/closure
+N 315 internal/closure/yarn.go:581 [saut] return common.Refuse("archive: %v", err) | 
+T 316 internal/closure/yarn.go:588 [saut] return common.Refuse("archive: %s is not a regular file", h.Name) | échec, internal/closure
+T 317 internal/closure/yarn.go:593 [saut] return common.Refuse("archive: %s is outside package/", h.Name) | échec, internal/closure
+T 318 internal/closure/yarn.go:596 [saut] return common.Refuse("archive: %s twice", h.Name) | échec, internal/closure
+N 319 internal/closure/yarn.go:600 [saut] return common.Refuse("archive: %v", err) | 
+T 320 internal/closure/yarn.go:606 [saut] return common.Refuse("zip: %v", err) | panique, internal/closure
+T 321 internal/closure/yarn.go:616 [saut] return common.Refuse("zip: %s is not a regular file", x.Name) | échec, internal/closure
+T 322 internal/closure/yarn.go:620 [saut] return common.Refuse("zip: %s is outside %s", x.Name, prefix) | échec, internal/closure
+T 323 internal/closure/yarn.go:623 [saut] return common.Refuse("zip: %s twice", x.Name) | échec, internal/closure
+N 324 internal/closure/yarn.go:627 [saut] return common.Refuse("zip: %v", err) | 
+N 325 internal/closure/yarn.go:632 [saut] return common.Refuse("zip: %v", err) | 
+T 326 internal/closure/yarn.go:639 [saut] return common.Refuse("%s: in the archive, not in the zip", p) | échec, internal/closure
+T 327 internal/closure/yarn.go:642 [saut] return common.Refuse("%s: content differs between the archive and the zip", p) | échec, internal/closure
+T 328 internal/closure/yarn.go:647 [saut] return common.Refuse("%s: in the zip, not in the archive", p) | échec, internal/closure
+N 329 internal/closure/yarn.go:713 [appel] f.refuse(mainPurl, err.Error()) | 
+T 330 internal/closure/yarn1.go:78 [saut] return common.Refuse("yarn 1: %s, an ancestor of yarn's copy, is unreadable (%v): place the output outside %s", f, err, d) | échec, internal/closure
+T 331 internal/closure/yarn1.go:81 [saut] return common.Refuse("yarn 1: %s declares workspaces: yarn would take %s as the root of the project (decision « Refuser l'ancêtre »); place the out | échec, internal/closure
+N 332 internal/closure/yarn1.go:99 [saut] return "", common.Refuse("yarn 1: unreadable address %s", common.ReprStr(resolved)) | 
+T 333 internal/closure/yarn1.go:118 [saut] return "", common.Refuse("yarn 1: no mirror file name for %s", common.ReprStr(resolved)) | échec, internal/closure
+T 334 internal/closure/yarn1.go:164 [saut] return nil, common.Refuse("yarn 1: two entries share the mirror file name %s (%s and %s)", w.Name, o.Address, w.Address) | échec, internal/closure
+T 335 internal/closure/yarn1.go:188 [saut] return nil, common.Refuse("yarn 1: unexpected file %s in yarn's mirror", common.ReprStr(n)) | échec, internal/closure
+T 336 internal/closure/yarn1.go:195 [saut] return nil, common.Refuse("yarn 1: %s missing from yarn's mirror (%s)", w.Name, w.Address) | échec, internal/closure
+T 337 internal/closure/yarn1.go:199 [saut] return nil, common.Refuse("yarn 1: %s in yarn's mirror differs from closure's archive of the commit", w.Name) | échec, internal/closure
+T 338 internal/closure/yarn1.go:206 [saut] return nil, common.Refuse("yarn 1: %s (%s): %v", w.Name, w.Address, err) | échec, internal/closure
+N 339 internal/closure/yarn1.go:228 [saut] return "", common.Refuse("yarn 1: CLOSURE_COREPACK is not an absolute path: %s", c) | 
+N 340 internal/closure/yarn1.go:234 [saut] return "", common.Refuse("yarn 1: %s not found", c) | 
+N 341 internal/closure/yarn1.go:297 [appel] f.refuse(mainPurl, why) | 
+N 342 internal/closure/yarn1.go:316 [appel] f.refuse(mainPurl, why) | 
+T 343 internal/closure/yarn1.go:329 [appel] f.refuse(mainPurl, why) | échec, internal/closure
+N 344 internal/closure/yarn1.go:348 [appel] f.refuse(mainPurl, why) | 
+N 345 internal/closure/yarn1.go:383 [saut] return nil, common.Refuse("yarn 1: git entry without a commit: %s", common.Purl(g)) | 
+N 346 internal/closure/yarn1.go:388 [saut] return nil, common.Refuse("yarn 1: %s: archive of the git entry missing (%s)", common.Purl(g), rel) | 
+N 347 internal/closure/yarn1.go:423 [saut] return nil, common.Refuse("yarn 1: corepack gave version %s, %s expected (is yarn %s in COREPACK_HOME, by the task outils:yarn1?): %s", common.ReprStr | 
+N 348 internal/closure/yarn1.go:428 [saut] return nil, common.Refuse("yarn 1: yarn install failed (%v): %s", err, tail(strings.ReplaceAll(strings.TrimSpace(out), tmp, "<tmp>"), 1500)) | 
+N 349 internal/closure/yarn1.go:436 [saut] return nil, common.Refuse("yarn 1: yarn changed the yarn.lock of its copy") | 
+N 350 internal/closure/yarn1.go:445 [saut] return nil, common.Refuse("yarn 1: %s in yarn's mirror is not a regular file", common.ReprStr(x.Name())) | 
+N 351 internal/closure/yarn1.go:467 [affectation] err = fmt.Errorf("stopped after %v", limit) | 
+N 352 internal/closure/yarn1.go:487 [saut] return nil, common.Refuse("yarn 1: git archive %s: %s", commit, strings.TrimSpace(end(se.String(), 160))) | 
+T 353 internal/closure/yarn1.go:504 [saut] return "", common.Refuse("yarn 1: %s outside the sources", f) | échec, internal/closure
+T 354 internal/common/entry.go:178 [saut] return Entry{}, Refuse("entry without a name or with an unreadable version: %s %s %s", typ, pyrepr.Value(name), pyrepr.Value(version)) | échec, internal/common
+L 355 internal/common/entry.go:185 [saut] return Entry{}, Refuse("unreadable commit: %s %s", name, pyrepr.Str(*o.Commit)) | refus -> ok, bundler fermetures/arbre/3739207/bundler_e2e_ruby33
+L 356 internal/common/util.go:40 [saut] return nil, Refuse("unreadable digest: %s:%s", a, pyrepr.Str(h)) | refus -> ok, bundler fermetures/arbre/2488925/bundler_checksum_mismatch
+L 357 internal/common/util.go:53 [saut] return nil, Refuse("unreadable SRI digest: %s", pyrepr.Str(v)) | refus -> erreur, npm fermetures/sample-app/essai-go-mod-d-un-module-modifi-/src/web
+T 358 internal/common/util.go:57 [saut] return nil, Refuse("unreadable SRI digest: %s", pyrepr.Str(v)) | échec, internal/common
+T 359 internal/common/util.go:64 [saut] return nil, Refuse("two different %s digests: %s", m[1], pyrepr.Str(v)) | échec, internal/common
+T 360 internal/common/util.go:74 [saut] return nil, errors.New("length") | échec, internal/common
+N 361 internal/common/util.go:92 [saut] return "", Refuse("%s: %v", filepath.Base(f), err) | 
+R 362 internal/common/util.go:87 [saut] return "", Refuse("missing file: %s", filepath.Base(f)) | bundler : 'missing file: Gemfile' -> 'Gemfile: open <d>/Gemfile: no such file or directory'
+N 363 internal/common/util.go:90 [saut] return "", Refuse("missing file: %s", filepath.Base(f)) | 
+N 364 internal/common/util.go:95 [saut] return "", Refuse("file not UTF-8: %s", filepath.Base(f)) | 
+L 365 internal/common/util.go:108 [saut] return nil, &Refusal{Reason: err.Error()} | refus -> ok, yarn fermetures/inedits/facebook_react
+A 366 internal/common/util.go:106 [saut] return nil, &Refusal{Reason: err.Error()} | go test  ; 113 cas de lecteurs
+L 367 internal/common/util.go:117 [saut] return nil, Refuse("%s: dictionary expected", what) | refus -> ok, pnpm hermeto/src/tests/integration/pnpm/scenarios/pnpm_e2e_v10/in
+T 368 internal/common/util.go:226 [saut] return "", Refuse("path outside the sources: %s", pyrepr.Str(pathname)) | échec, internal/closure
+N 369 internal/common/util.go:247 [saut] return nil, nil, Refuse("unreadable archive: %s: %v", filepath.Base(f), err) | 
+N 370 internal/common/util.go:255 [saut] return nil, nil, Refuse("unreadable archive: %s: %v", filepath.Base(f), err) | 
+N 371 internal/common/util.go:281 [saut] return nil, nil, errors.New("package.json not UTF-8") | 
+N 372 internal/debian/control.go:63 [saut] return nil, fmt.Errorf("deb822 line %d: continuation without a field", n) | 
+T 373 internal/debian/control.go:74 [saut] return nil, fmt.Errorf("deb822 line %d: no field name", n) | échec, internal/debian
+T 374 internal/debian/control.go:82 [saut] return nil, fmt.Errorf("deb822 line %d: duplicate field %s", n, name) | échec, internal/debian
+N 375 internal/debian/control.go:108 [saut] return "", fmt.Errorf("InRelease: not a clearsigned message") | 
+N 376 internal/debian/control.go:114 [saut] return "", fmt.Errorf("InRelease: no end of armor headers") | 
+N 377 internal/debian/control.go:118 [saut] return "", fmt.Errorf("InRelease: unexpected armor header %q", h) | 
+T 378 internal/debian/control.go:124 [saut] return "", fmt.Errorf("InRelease: no signature block") | panique, internal/debian
+N 379 internal/debian/control.go:130 [saut] return "", fmt.Errorf("InRelease: line starting with a dash is not escaped") | 
+N 380 internal/debian/control.go:157 [saut] return nil, fmt.Errorf("Release: SHA256 line unreadable: %q", l) | 
+N 381 internal/debian/control.go:160 [saut] return nil, fmt.Errorf("Release: size unreadable: %q", l) | 
+N 382 internal/debian/control.go:165 [saut] return nil, fmt.Errorf("Release: no SHA256 field") | 
+T 383 internal/debian/deb.go:26 [saut] return nil, fmt.Errorf(".deb: not an ar archive") | panique, internal/closure
+N 384 internal/debian/deb.go:32 [saut] return nil, fmt.Errorf(".deb: truncated ar header") | 
+N 385 internal/debian/deb.go:36 [saut] return nil, fmt.Errorf(".deb: ar header magic") | 
+N 386 internal/debian/deb.go:42 [saut] return nil, fmt.Errorf(".deb: ar member size") | 
+N 387 internal/debian/deb.go:48 [saut] return nil, fmt.Errorf(".deb: ar padding") | 
+N 388 internal/debian/deb.go:66 [fin] return nil, fmt.Errorf(".deb: compression of %s not supported", m.Name) | 
+N 389 internal/debian/deb.go:85 [saut] return d, fmt.Errorf(".deb: unexpected member order") | 
+N 390 internal/debian/deb.go:88 [saut] return d, fmt.Errorf(".deb: format %q not supported", strings.TrimSpace(string(ms[0].Data))) | 
+N 391 internal/debian/deb.go:99 [saut] return d, fmt.Errorf(".deb: no control file") | 
+N 392 internal/debian/deb.go:103 [saut] return d, fmt.Errorf(".deb: control unreadable") | 
+N 393 internal/debian/deb.go:119 [saut] return d, fmt.Errorf(".deb: data.tar unreadable: %v", err) | 
+N 394 internal/debian/deb.go:142 [saut] return nil, fmt.Errorf("tar unreadable: %v", err) | 
+N 395 internal/debian/index.go:34 [saut] return nil, fmt.Errorf("Packages: paragraph %q incomplete", k.Name) | 
+N 396 internal/debian/index.go:37 [saut] return nil, fmt.Errorf("Packages: %s: %v", k.Name, err) | 
+N 397 internal/debian/index.go:40 [saut] return nil, fmt.Errorf("Packages: %s: size unreadable", k.Name) | 
+N 398 internal/debian/index.go:47 [saut] return nil, fmt.Errorf("Packages: %s: %s: %v", k.Name, f.name, err) | 
+N 399 internal/debian/version.go:22 [saut] return v, fmt.Errorf("empty version") | 
+N 400 internal/debian/version.go:27 [saut] return v, fmt.Errorf("version %q: epoch unreadable", s) | 
+N 401 internal/debian/version.go:34 [saut] return v, fmt.Errorf("version: empty revision") | 
+N 402 internal/debian/version.go:40 [saut] return v, fmt.Errorf("version %q: upstream part must start with a digit", s) | 
+N 403 internal/debian/version.go:44 [saut] return v, fmt.Errorf("version %q: character %q not allowed", s, c) | 
+N 404 internal/debian/version.go:170 [saut] return nil, fmt.Errorf("relation %q: empty alternative", s) | 
+T 405 internal/debian/version.go:173 [saut] return nil, fmt.Errorf("relation %q: architecture or profile restriction", a) | échec, internal/debian
+N 406 internal/debian/version.go:179 [saut] return nil, fmt.Errorf("relation %q: unclosed version", a) | 
+N 407 internal/debian/version.go:191 [saut] return nil, fmt.Errorf("relation %q: operator unreadable", a) | 
+N 408 internal/debian/version.go:195 [saut] return nil, fmt.Errorf("relation %q: %v", a, err) | 
+N 409 internal/debian/version.go:209 [saut] return nil, fmt.Errorf("relation %q: package name unreadable", a) | 
+N 410 internal/digest/digest.go:53 [fin] return nil, common.Refuse("unexpected algorithm: %s", alg) | 
+N 411 internal/digest/digest.go:76 [saut] return "", common.Refuse("File is not a zip file") | 
+T 412 internal/digest/digest.go:85 [saut] return "", common.Refuse("Go archive with duplicate names") | échec, internal/digest
+N 413 internal/digest/digest.go:95 [saut] return "", common.Refuse("unreadable Go archive: %v", err) | 
+T 414 internal/digest/digest.go:100 [saut] return "", common.Refuse("unreadable Go archive: %v", err) | échec, internal/digest
+T 415 internal/digest/digest.go:130 [saut] return nil, common.Refuse("%s digest mismatch: expected %s…, got %s…", x.Alg, prefix(x.Hex, 24), prefix(calc, 24)) | échec, internal/closure
+T 416 internal/digest/digest.go:140 [saut] return nil, common.Refuse("no strong digest verified (%s)", l) | échec, internal/closure
+T 417 internal/digest/digest.go:167 [saut] return nil, common.Refuse("%s digest mismatch: got %s…, none of the %d allowed", a, prefix(calc, 24), len(values[a])) | échec, internal/digest
+T 418 internal/digest/digest.go:173 [saut] return nil, common.Refuse("no strong digest verified") | échec, internal/digest
+N 419 internal/digest/digest.go:183 [saut] return nil, common.Refuse("nupkg: end of central directory missing") | 
+N 420 internal/digest/digest.go:189 [saut] return nil, common.Refuse("nupkg: unexpected form (zip64, multi-disk or offset directory)") | 
+N 421 internal/digest/digest.go:200 [saut] return nil, common.Refuse("nupkg: unreadable central directory") | 
+N 422 internal/digest/digest.go:204 [saut] return nil, common.Refuse("nupkg: truncated zip") | 
+T 423 internal/digest/digest.go:219 [saut] return nil, common.Refuse("nupkg: two signatures") | échec, internal/digest
+T 424 internal/digest/digest.go:223 [saut] return nil, common.Refuse("nupkg: unreadable local header of the signature") | échec, internal/digest
+T 425 internal/digest/digest.go:228 [saut] return nil, common.Refuse("nupkg: the signature is not the last entry") | échec, internal/digest
+T 426 internal/digest/digest.go:237 [saut] return nil, common.Refuse("nupkg: entry after the signature") | échec, internal/digest
+N 427 internal/environment/debrpm.go:34 [saut] return common.Refuse("deb: %s without dists/", r.Name()) | 
+N 428 internal/environment/debrpm.go:39 [saut] return common.Refuse("deb: %s/%s without InRelease", r.Name(), s.Name()) | 
+N 429 internal/environment/debrpm.go:43 [saut] return common.Refuse("deb: %v", err) | 
+N 430 internal/environment/debrpm.go:47 [saut] return common.Refuse("deb: InRelease of %s unreadable", r.Name()) | 
+N 431 internal/environment/debrpm.go:57 [saut] return common.Refuse("deb: %s/%s without any component", r.Name(), s.Name()) | 
+N 432 internal/environment/debrpm.go:105 [saut] return common.Refuse("%s: %v", f.Path, err) | 
+N 433 internal/environment/environment.go:53 [saut] return nil, common.Refuse("closure.json: unreadable file") | 
+N 434 internal/environment/environment.go:70 [saut] return nil, common.Refuse("%s: %v", f.Path, err) | 
+N 435 internal/environment/environment.go:73 [saut] return nil, common.Refuse("%s: sha256 differs from closure.json", f.Path) | 
+N 436 internal/environment/environment.go:96 [saut] return common.Refuse("%s: neither a file nor a folder under deps/pnpm", rel) | 
+T 437 internal/environment/environment.go:98 [saut] return common.Refuse("%s: not listed in closure.json", rel) | échec, internal/environment
+N 438 internal/environment/environment.go:129 [saut] return nil, common.Refuse("work directory not empty") | 
+N 439 internal/environment/inject.go:75 [saut] return nil, common.Refuse("yarn 2+: injection not covered (yarn verifies the zip it builds)") | 
+N 440 internal/environment/inject.go:90 [saut] return common.Refuse("%s already exists: lockfile already rewritten?", filepath.Base(a)) | 
+N 441 internal/environment/inject.go:98 [saut] return 0, common.Refuse("%s: %v", filepath.Base(f), err) | 
+N 442 internal/environment/managers.go:75 [saut] return common.Refuse("%s.crate: %v", base, err) | 
+N 443 internal/environment/managers.go:85 [saut] return common.Refuse("%s.crate: %v", base, err) | 
+T 444 internal/environment/managers.go:92 [saut] return common.Refuse("%s.crate: member outside %s/: %s", base, base, common.ReprStr(h.Name)) | échec, internal/environment
+N 445 internal/environment/managers.go:99 [saut] return common.Refuse("%s.crate: %v", base, err) | 
+T 446 internal/format/inistrict/inistrict.go:137 [saut] return nil, &Failure{fmt.Sprintf("While reading from '<string>' [line %2d]: section %s already exists", num, repr(header))} | échec, internal/format/inistrict
+T 447 internal/format/inistrict/inistrict.go:153 [saut] return nil, &Failure{fmt.Sprintf("File contains no section headers.\nfile: '<string>', line: %d\n%s", num, repr(line))} | panique, internal/format/inistrict
+T 448 internal/format/inistrict/inistrict.go:165 [saut] return nil, &Failure{fmt.Sprintf("While reading from '<string>' [line %2d]: option %s in section %s already exists", num, repr(option), repr(sectionNa | échec, internal/format/inistrict
+T 449 internal/format/inistrict/inistrict.go:173 [saut] return nil, &Failure{"Source contains parsing errors: '<string>'" + strings.Join(faults, "")} | échec, internal/format/inistrict
+N 450 internal/format/jsonstrict/jsonstrict.go:34 [saut] return nil, errors.New("unreadable JSON: invalid UTF-8") | 
+L 451 internal/format/jsonstrict/jsonstrict.go:43 [saut] return nil, errors.New("unreadable JSON: extra data") | refus -> ok, npm fermetures/sample-app/autre/chemin/src/web
+N 452 internal/format/jsonstrict/jsonstrict.go:100 [fin] return nil, errors.New("unreadable JSON: unexpected token") | 
+T 453 internal/format/jsonstrict/jsonstrict.go:51 [saut] return nil, fmt.Errorf("unreadable JSON: %v", err) | mémoire, internal/closure
+N 454 internal/format/jsonstrict/jsonstrict.go:93 [saut] return nil, errors.New("unreadable JSON: unexpected delimiter") | 
+R 455 internal/format/jsonstrict/jsonstrict.go:61 [saut] return nil, fmt.Errorf("unreadable JSON: %v", err) | pipfile : 'unreadable JSON: invalid character \'"\' after object key:value pair' -> 'unreadable JSON: non-string key'
+N 456 internal/format/jsonstrict/jsonstrict.go:65 [saut] return nil, errors.New("unreadable JSON: non-string key") | 
+T 457 internal/format/jsonstrict/jsonstrict.go:72 [saut] return nil, ErrDuplicate{ks} | échec, internal/format/jsonstrict
+R 458 internal/format/jsonstrict/jsonstrict.go:76 [saut] return nil, fmt.Errorf("unreadable JSON: %v", err) | npm : "unreadable JSON: invalid character ']' after object key:value pair" -> 'unreadable JSON: extra data'
+A 459 internal/format/jsonstrict/jsonstrict.go:89 [saut] return nil, fmt.Errorf("unreadable JSON: %v", err) | go test  ; 3 cas de lecteurs
+N 460 internal/format/tomlstrict/tomlstrict.go:219 [saut] return 0, l.fault(end, "Expected "+reprShort(expected)) | 
+N 461 internal/format/tomlstrict/tomlstrict.go:224 [saut] return 0, l.fault(i, "Found invalid character "+reprRune(l.src[i])) | 
+R 462 internal/format/tomlstrict/tomlstrict.go:315 [saut] return nil, l.fault(pos, "Invalid statement") | uv : 'unreadable TOML: Invalid statement (at line 5, column 1)' -> 'unreadable TOML: Expected newline or end of document after a statement (at line 5, column '
+T 463 internal/format/tomlstrict/tomlstrict.go:326 [saut] return nil, l.fault(pos, "Expected newline or end of document after a statement") | échec, internal/format/tomlstrict
+T 464 internal/format/tomlstrict/tomlstrict.go:369 [saut] return 0, nil, l.fault(pos, "Cannot declare "+keyText(key)+" twice") | échec, internal/format/tomlstrict
+N 465 internal/format/tomlstrict/tomlstrict.go:373 [saut] return 0, nil, l.fault(pos, "Cannot overwrite a value") | 
+R 466 internal/format/tomlstrict/tomlstrict.go:376 [saut] return 0, nil, l.fault(pos, "Expected ']' at the end of a table declaration") | uv : "unreadable TOML: Expected ']' at the end of a table declaration (at line 36, column 14)" -> 'unreadable TOML: Expected newline or end of document after a statement (at line 37, column'
+T 467 internal/format/tomlstrict/tomlstrict.go:388 [saut] return 0, nil, l.fault(pos, "Cannot mutate immutable namespace "+keyText(key)) | échec, internal/format/tomlstrict
+N 468 internal/format/tomlstrict/tomlstrict.go:394 [saut] return 0, nil, l.fault(pos, "Cannot overwrite a value") | 
+N 469 internal/format/tomlstrict/tomlstrict.go:400 [saut] return 0, nil, l.fault(pos, "Cannot overwrite a value") | 
+L 470 internal/format/tomlstrict/tomlstrict.go:407 [saut] return 0, nil, l.fault(pos, "Expected ']]' at the end of an array declaration") | refus -> ok, uv hermeto/src/tests/integration/uv/scenarios/uv_sdist_only_sources/in
+N 471 internal/format/tomlstrict/tomlstrict.go:426 [saut] return 0, l.fault(pos, "Cannot redefine namespace "+keyText(cont)) | 
+T 472 internal/format/tomlstrict/tomlstrict.go:431 [saut] return 0, l.fault(pos, "Cannot mutate immutable namespace "+keyText(absParent)) | échec, internal/format/tomlstrict
+N 473 internal/format/tomlstrict/tomlstrict.go:435 [saut] return 0, l.fault(pos, "Cannot overwrite a value") | 
+T 474 internal/format/tomlstrict/tomlstrict.go:438 [saut] return 0, l.fault(pos, "Cannot overwrite a value") | échec, internal/format/tomlstrict
+L 475 internal/format/tomlstrict/tomlstrict.go:454 [saut] return 0, nil, nil, l.fault(pos, "Expected '=' after a key in a key/value pair") | refus -> ok, poetry fermetures/partie-b/py-poetry
+R 476 internal/format/tomlstrict/tomlstrict.go:496 [fin] return 0, "", l.fault(pos, "Invalid initial character for a key part") | uv : 'unreadable TOML: Invalid initial character for a key part (at line 5, column 2)' -> "unreadable TOML: Expected ']' at the end of a table declaration (at line 1, column 1)"
+N 477 internal/format/tomlstrict/tomlstrict.go:517 [saut] return 0, "", l.fault(pos, "Unterminated string") | 
+R 478 internal/format/tomlstrict/tomlstrict.go:544 [saut] return 0, "", l.fault(pos, "Illegal character "+reprRune(c)) | uv : "unreadable TOML: Illegal character '\\n' (at line 29, column 70)" -> 'unreadable TOML: Unclosed inline table (at line 32, column 9)'
+N 479 internal/format/tomlstrict/tomlstrict.go:580 [fin] return 0, "", l.fault(pos, `Unescaped '\' in a string`) | 
+N 480 internal/format/tomlstrict/tomlstrict.go:565 [saut] return 0, "", l.fault(pos, `Unescaped '\' in a string`) | 
+N 481 internal/format/tomlstrict/tomlstrict.go:590 [saut] return 0, "", l.fault(pos, "Invalid hex value") | 
+N 482 internal/format/tomlstrict/tomlstrict.go:595 [saut] return 0, "", l.fault(pos, "Escaped character is not a Unicode scalar value") | 
+L 483 internal/format/tomlstrict/tomlstrict.go:693 [fin] return 0, nil, l.fault(pos, "Invalid value") | refus -> erreur, cargo hermeto/src/tests/integration/cargo/scenarios/cargo_e2e/in
+N 484 internal/format/tomlstrict/tomlstrict.go:670 [saut] return 0, nil, l.fault(pos, "Invalid date or datetime") | 
+R 485 internal/format/tomlstrict/tomlstrict.go:747 [saut] return 0, nil, l.fault(pos, "Unclosed array") | cargo : 'unreadable TOML: Unclosed array (at line 174, column 18)' -> 'unreadable TOML: Invalid value (at line 174, column 19)'
+N 486 internal/format/tomlstrict/tomlstrict.go:775 [saut] return 0, nil, l.fault(pos, "Cannot mutate immutable namespace "+keyText(key)) | 
+N 487 internal/format/tomlstrict/tomlstrict.go:779 [saut] return 0, nil, l.fault(pos, "Cannot overwrite a value") | 
+N 488 internal/format/tomlstrict/tomlstrict.go:782 [saut] return 0, nil, l.fault(pos, "Duplicate inline table key "+reprShort(stem)) | 
+R 489 internal/format/tomlstrict/tomlstrict.go:791 [saut] return 0, nil, l.fault(pos, "Unclosed inline table") | uv : 'unreadable TOML: Unclosed inline table (at line 36, column 43)' -> 'unreadable TOML: Invalid initial character for a key part (at line 36, column 44)'
+N 490 internal/format/xmltree/xmltree.go:48 [saut] return nil, errors.New("multiple roots") | 
+N 491 internal/format/xmltree/xmltree.go:61 [saut] return nil, errors.New("DTD refused") | 
+N 492 internal/format/xmltree/xmltree.go:66 [saut] return nil, errors.New("no element") | 
+T 493 internal/format/yamlstrict/yamlstrict.go:76 [saut] return "", unreadable("line %d: tab", n) | échec, internal/format/yamlstrict
+L 494 internal/format/yamlstrict/yamlstrict.go:157 [saut] return "", f.fail("unclosed quote") | refus -> erreur, pnpm hermeto/src/tests/integration/pnpm/scenarios/pnpm_e2e_v10/in
+L 495 internal/format/yamlstrict/yamlstrict.go:177 [saut] return "", f.fail("unclosed quote") | refus -> erreur, generic hermeto/src/tests/integration/generic/scenarios/generic_e2e_bearer_auth/in
+R 496 internal/format/yamlstrict/yamlstrict.go:183 [saut] return "", f.fail("unexpected escape") | yarn : 'line 19: unexpected escape: \'"old-man-from-scene-24@workspace:^, old-man-from-scene-24@wor' -> 'line 35: \'"typescript@patch:typescript@^5.1.6#~builtin<compat/ty\''
+T 497 internal/format/yamlstrict/yamlstrict.go:206 [saut] return "", f.fail("unexpected construct") | échec, internal/format/yamlstrict
+L 498 internal/format/yamlstrict/yamlstrict.go:209 [saut] return "", f.fail("unexpected plain scalar") | refus -> ok, rpm hermeto/src/tests/integration/rpm/scenarios/rpm_multiple_packages_summary/in/this-project
+N 499 internal/format/yamlstrict/yamlstrict.go:241 [saut] return nil, f.fail("flow mapping") | 
+T 500 internal/format/yamlstrict/yamlstrict.go:245 [saut] return nil, f.fail("duplicate key " + pyrepr.Str(k)) | échec, internal/format/yamlstrict
+N 501 internal/format/yamlstrict/yamlstrict.go:256 [saut] return nil, f.fail("flow mapping") | 
+N 502 internal/format/yamlstrict/yamlstrict.go:278 [saut] return nil, f.fail("flow sequence") | 
+R 503 internal/format/yamlstrict/yamlstrict.go:291 [saut] return nil, f.fail("empty flow value") | rpm : "line 14: empty flow value: '['" -> "line 14: flow sequence: '['"
+R 504 internal/format/yamlstrict/yamlstrict.go:306 [saut] return nil, f.fail("unread remainder") | generic : 'line 6: unread remainder: \'"sha256:4fbcaa2a8d17c1f8042578627c122361ab18b797"3311e7e9c59869' -> "unreadable digest: sha256:'4fbcaa2a8d17c1f8042578627c122361ab18b797'"
+T 505 internal/format/yamlstrict/yamlstrict.go:379 [saut] return nil, unreadable("line %d: document marker", l.n) | échec, internal/format/yamlstrict
+A 506 internal/format/yamlstrict/yamlstrict.go:388 [saut] return nil, unreadable("line %d: indentation", l.lines[l.pos].n) | go test  ; 63 cas de lecteurs
+L 507 internal/format/yamlstrict/yamlstrict.go:397 [saut] return nil, unreadable("line %d: unread remainder %s", x.n, pyrepr.Str(pyrepr.Truncated(x.t, 80))) | refus -> ok, rpm hermeto/src/tests/integration/rpm/scenarios/rpm_dnf_tls_client_auth/in
+N 508 internal/format/yamlstrict/yamlstrict.go:416 [saut] return "", unreadable("block scalar: whitespace-only line") | 
+N 509 internal/format/yamlstrict/yamlstrict.go:430 [saut] return "", unreadable("block scalar: indentation") | 
+N 510 internal/format/yamlstrict/yamlstrict.go:440 [saut] return "", unreadable("block scalar: tab") | 
+N 511 internal/format/yamlstrict/yamlstrict.go:444 [saut] return "", unreadable("block scalar: end of file without a newline") | 
+L 512 internal/format/yamlstrict/yamlstrict.go:490 [saut] return nil, unreadable("line %d: indentation", x.n) | refus -> ok, rpm hermeto/src/tests/integration/rpm/scenarios/rpm_dnf_tls_client_auth/in
+L 513 internal/format/yamlstrict/yamlstrict.go:529 [saut] return nil, unreadable("line %d: indentation", x.n) | refus -> ok, generic hermeto/src/tests/integration/generic/scenarios/generic_e2e/in
+L 514 internal/format/yamlstrict/yamlstrict.go:539 [saut] return nil, unreadable("line %d: %s", x.n, pyrepr.Str(pyrepr.Truncated(x.t, 120))) | refus -> ok, generic hermeto/src/tests/integration/generic/scenarios/generic_e2e/in
+T 515 internal/format/yamlstrict/yamlstrict.go:542 [saut] return nil, unreadable("line %d: duplicate key or merge %s", x.n, pyrepr.Str(k)) | échec, internal/format/yamlstrict
+N 516 internal/gitrepo/gitrepo.go:67 [saut] return nil, 0, common.Refuse("git: truncated cat-file output") | 
+N 517 internal/gitrepo/gitrepo.go:75 [saut] return nil, 0, common.Refuse("git: missing object %s", n) | 
+N 518 internal/gitrepo/gitrepo.go:79 [saut] return nil, 0, common.Refuse("git: missing object %s", first(t[0], 12)) | 
+N 519 internal/gitrepo/gitrepo.go:84 [saut] return nil, 0, common.Refuse("git: object %s does not match its name", first(t[0], 12)) | 
+N 520 internal/gitrepo/gitrepo.go:89 [saut] return nil, 0, common.Refuse("git: missing commit") | 
+N 521 internal/gitrepo/gitrepo.go:93 [saut] return nil, 0, common.Refuse("git: unreadable commit") | 
+N 522 internal/gitrepo/gitrepo.go:103 [saut] return nil, 0, common.Refuse("git: missing tree %s", first(a, 12)) | 
+N 523 internal/gitrepo/gitrepo.go:110 [saut] return nil, 0, common.Refuse("git: unreadable tree %s", first(a, 12)) | 
+N 524 internal/gitrepo/gitrepo.go:122 [saut] return nil, 0, common.Refuse("git: missing blob %s", first(name, 12)) | 
+N 525 internal/gitrepo/gitrepo.go:246 [saut] return nil, common.Refuse("unreadable .git.tar: %v", err) | 
+N 526 internal/gitrepo/gitrepo.go:256 [saut] return nil, common.Refuse(".git.tar: unexpected member '%s'", name) | 
+N 527 internal/gitrepo/gitrepo.go:263 [saut] return nil, common.Refuse(".git.tar: unreadable object %s", name) | 
+N 528 internal/gitrepo/gitrepo.go:267 [saut] return nil, common.Refuse(".git.tar: unreadable object %s", name) | 
+N 529 internal/gitrepo/gitrepo.go:273 [saut] return nil, common.Refuse(".git.tar: object %s does not match its name", n[:12]) | 
+T 530 internal/gitrepo/gitrepo.go:278 [saut] return nil, common.Refuse(".git.tar: object %s does not match its name", n[:12]) | échec, internal/gitrepo
+N 531 internal/hermeto/cli.go:137 [saut] return nil, nil, fail(codeUsage, "unknown option %s", a) | 
+N 532 internal/hermeto/cli.go:144 [saut] return nil, nil, fail(codeUsage, "%s: value expected", a) | 
+N 533 internal/hermeto/cli.go:157 [saut] return "", fail(codeUsage, "%v", err) | 
+N 534 internal/hermeto/cli.go:170 [saut] return fail(codeUsage, "fetch-deps: one PKG argument expected") | 
+N 535 internal/hermeto/cli.go:180 [saut] return fail(codeUsage, "--source: %s is not a directory", source) | 
+N 536 internal/hermeto/cli.go:188 [saut] return fail(codeUsage, "--sbom-output-type: cyclonedx or spdx") | 
+N 537 internal/hermeto/cli.go:232 [saut] return "", "", nil, fail(codeUsage, "FROM_OUTPUT_DIR expected") | 
+N 538 internal/hermeto/cli.go:239 [saut] return "", "", nil, fail(codeUsage, "%s is not a directory", from) | 
+T 539 internal/hermeto/cli.go:246 [saut] return "", "", nil, fail(codeUnsupported, "--for-output-dir %s: only [A-Za-z0-9._/-] are supported", to) | échec, internal/hermeto
+N 540 internal/hermeto/cli.go:260 [saut] return fail(codeUsage, "--format: json or env") | 
+T 541 internal/hermeto/cli.go:270 [saut] return fail(codeUnsupported, "Cannot determine envfile format, unsupported suffix: %s", filepath.Ext(o["output"])) | échec, internal/hermeto
+N 542 internal/hermeto/config.go:40 [saut] return c, fail(codeUsage, "--config-file: %v", err) | 
+N 543 internal/hermeto/config.go:44 [saut] return c, fail(codeInvalid, "--config-file: %v", err) | 
+N 544 internal/hermeto/config.go:51 [saut] return c, fail(codeInvalid, "--config-file: mapping expected") | 
+T 545 internal/hermeto/config.go:58 [saut] return true, fail(codeInvalid, "--config-file: closure: %v", err) | échec, internal/hermeto
+N 546 internal/hermeto/fetch.go:67 [saut] return c, fail(codeBase, "%v", err) | 
+N 547 internal/hermeto/fetch.go:71 [saut] return c, fail(codeBase, ".build-config.json: %v", err) | 
+N 548 internal/hermeto/fetch.go:75 [saut] return c, fail(codeBase, ".build-config.json: object expected") | 
+N 549 internal/hermeto/fetch.go:83 [saut] return c, fail(codeBase, ".build-config.json: unreadable variable") | 
+N 550 internal/hermeto/fetch.go:93 [saut] return c, fail(codeBase, ".build-config.json: unreadable project file") | 
+N 551 internal/hermeto/fetch.go:109 [saut] return fail(codeUnsupported, "output directory %s: only [A-Za-z0-9._/-] are supported", output) | 
+N 552 internal/hermeto/fetch.go:198 [saut] return fail(codeRejected, "%v", err) | 
+N 553 internal/hermeto/fetch.go:212 [saut] return fail(codeRejected, "%d packages refused (see the log and closure.json)", n) | 
+N 554 internal/hermeto/fetch.go:288 [saut] return nil, fail(codeRejected, "%s: sha256 differs from closure.json", f.Path) | 
+N 555 internal/hermeto/fetch.go:292 [saut] return nil, fail(codeRejected, "%s: %v", f.Path, err) | 
+N 556 internal/hermeto/fetch.go:315 [saut] return c, fail(codeRejected, "env: %v", err) | 
+N 557 internal/hermeto/fetch.go:319 [saut] return c, fail(codeUnsupported, "env: %s", u) | 
+N 558 internal/hermeto/fetch.go:325 [saut] return c, fail(codeBase, "variable %s already holds %s", v[0], Placeholder) | 
+N 559 internal/hermeto/fetch.go:329 [saut] return c, fail(codeBase, "variable %s set twice with different values", v[0]) | 
+N 560 internal/hermeto/fetch.go:336 [saut] return c, fail(codeBase, "variable %s set twice with different values", v[0]) | 
+N 561 internal/hermeto/fetch.go:347 [saut] return fail(codeBase, "%s holds the output directory", p) | 
+N 562 internal/hermeto/fetch.go:370 [saut] return fail(codeBase, "%s: link into the output directory", p) | 
+N 563 internal/hermeto/fetch.go:384 [saut] return fail(codeBase, "%s: compressed file holding the output directory", p) | 
+N 564 internal/hermeto/fetch.go:392 [saut] return fail(codeBase, "%s: binary file holding the output directory", p) | 
+N 565 internal/hermeto/fetch.go:395 [saut] return fail(codeBase, "%s already holds %s", p, Placeholder) | 
+N 566 internal/hermeto/fetch.go:446 [saut] return nil, fail(codeRejected, "inject: %v", err) | 
+N 567 internal/hermeto/fetch.go:459 [saut] return nil, fail(codeBase, "%s already holds %s", rel, Placeholder) | 
+T 568 internal/hermeto/fetch.go:485 [saut] return nil, fail(codeRejected, "generic: file name outside deps/generic: %s", n) | échec, internal/hermeto
+T 569 internal/hermeto/fetch.go:489 [saut] return nil, fail(codeRejected, "generic: file name given twice or empty: %s", f.Name) | échec, internal/hermeto
+T 570 internal/hermeto/fetch.go:492 [saut] return nil, fail(codeRejected, "generic: download address given twice: %s", f.URL) | échec, internal/hermeto
+T 571 internal/hermeto/fetch.go:510 [saut] return nil, fail(codeRejected, "generic: file name is also a directory: %s", both[0]) | échec, internal/hermeto
+N 572 internal/hermeto/fetch.go:539 [saut] return fail(codeRejected, "%s: sha256 differs from closure.json", f.Path) | 
+N 573 internal/hermeto/fetch.go:558 [saut] return fail(codeRejected, "generic: not found in closure.json: %s", strings.Join(l, ", ")) | 
+N 574 internal/hermeto/input.go:71 [saut] return nil, fail(codeInvalid, "%v", err) | 
+T 575 internal/hermeto/input.go:79 [saut] return nil, fail(codeUsage, "input is not valid JSON: %v", err) | échec, internal/hermeto
+N 576 internal/hermeto/input.go:91 [saut] return nil, fail(codeInvalid, "input: object or list expected") | 
+N 577 internal/hermeto/input.go:98 [saut] return nil, fail(codeInvalid, "input: unexpected key %s", k) | 
+N 578 internal/hermeto/input.go:104 [saut] return nil, fail(codeInvalid, "input: flags must be a list") | 
+T 579 internal/hermeto/input.go:109 [saut] return nil, fail(codeInvalid, "input: unknown flag %v", f) | échec, internal/hermeto
+T 580 internal/hermeto/input.go:115 [saut] return nil, fail(codeInvalid, "input: at least one package is required") | échec, internal/hermeto
+N 581 internal/hermeto/input.go:124 [saut] return nil, fail(codeInvalid, "input: package must be an object") | 
+T 582 internal/hermeto/input.go:129 [saut] return nil, fail(codeInvalid, "input: requested backend type %q is not one of bundler, cargo, generic, gomod, npm, pip, pnpm, rpm, yarn, x-maven, x-uv | échec, internal/hermeto
+T 583 internal/hermeto/input.go:133 [saut] return nil, fail(codeInvalid, "input: %s: unexpected key %s", typ, k) | échec, internal/hermeto
+T 584 internal/hermeto/input.go:140 [saut] return nil, fail(codeInvalid, "input: %s: path must be relative, without \"..\"", typ) | échec, internal/hermeto
+T 585 internal/hermeto/input.go:145 [saut] return nil, fail(codeInvalid, "input: %s: path %s is not a directory of the sources", typ, path) | échec, internal/hermeto
+T 586 internal/hermeto/input.go:157 [saut] return nil, fail(codeInvalid, "input: %s at %s given twice with different options", typ, path) | échec, internal/hermeto
+T 587 internal/hermeto/input.go:170 [saut] return nil, fail(codeUnsupported, "x-uv: not served by closure (no uv settings written)") | échec, internal/hermeto
+T 588 internal/hermeto/input.go:177 [saut] return nil, fail(codeUnsupported, "pnpm: entries outside the npm registry (tarball, git, directory) are not served by closure") | échec, internal/hermeto
+T 589 internal/hermeto/input.go:194 [saut] return nil, fail(codeUnsupported, "pip: wheels requested for some pip packages only; closure fetches the wheels for the whole request") | échec, internal/hermeto
+T 590 internal/hermeto/input.go:203 [saut] return nil, fail(codeUnsupported, "bundler: binary gems are not served by closure") | échec, internal/hermeto
+T 591 internal/hermeto/input.go:212 [saut] return nil, fail(codeInvalid, "input: yarn: workspace name %q not in the form of a package name", s) | échec, internal/hermeto
+A 592 internal/hermeto/input.go:224 [saut] return nil, fail(codeInvalid, "input: generic: lockfile must be a non-empty relative path") | go test internal/hermeto
+T 593 internal/hermeto/input.go:227 [saut] return nil, fail(codeInvalid, "input: generic: %v", err) | échec, internal/hermeto
+N 594 internal/hermeto/input.go:237 [saut] return nil, fail(codeInvalid, "input: rpm: include_summary_in_sbom must be a boolean") | 
+T 595 internal/hermeto/input.go:242 [saut] return nil, fail(codeUnsupported, "rpm: architecture filters are not supported") | échec, internal/hermeto
+N 596 internal/hermeto/input.go:248 [saut] return nil, fail(codeInvalid, "input: rpm: options must be an object") | 
+N 597 internal/hermeto/input.go:255 [saut] return nil, fail(codeInvalid, "input: rpm: options.dnf must be an object") | 
+T 598 internal/hermeto/input.go:260 [saut] return nil, fail(codeUnsupported, "rpm: options.ssl (client certificates) is not supported by closure") | échec, internal/hermeto
+N 599 internal/hermeto/input.go:263 [saut] return nil, fail(codeInvalid, "input: rpm: options: unexpected key %s", k) | 
+T 600 internal/hermeto/input.go:273 [saut] return nil, fail(codeInvalid, "%v", err) | échec, internal/hermeto
+T 601 internal/hermeto/input.go:309 [saut] return false, fail(codeInvalid, "input: %s: allow_binary must be a boolean", typ) | échec, internal/hermeto
+T 602 internal/hermeto/input.go:335 [saut] return false, fail(codeInvalid, "input: pip: binary must be an object") | échec, internal/hermeto
+T 603 internal/hermeto/input.go:339 [saut] return false, fail(codeInvalid, "input: pip: binary: unexpected key %s", k) | échec, internal/hermeto
+T 604 internal/hermeto/input.go:357 [saut] return false, fail(codeInvalid, "input: pip: binary: %s must be a string with a non-empty value", k) | échec, internal/hermeto
+T 605 internal/hermeto/input.go:375 [saut] return false, fail(codeUnsupported, "pip: binary filters other than :all: are not supported by closure: write "+ "allow_binary: true, or binary with a | échec, internal/hermeto
+T 606 internal/hermeto/input.go:407 [saut] return nil, nil, fail(codeInvalid, "%s: %s given with different digests by two supplements", SupplementName, k) | échec, internal/hermeto
+T 607 internal/hermeto/proxy.go:24 [saut] return fail(codeInvalid, "%s", e.Msg) | échec, internal/hermeto
+T 608 internal/hermeto/proxy.go:22 [saut] return fail(codeUnsupported, "%s", e.Msg) | échec, internal/hermeto
+T 609 internal/hermeto/yarn.go:25 [saut] return fail(codeRejected, "%s", g.Msg) | échec, internal/hermeto
+T 610 internal/hermeto/yarn.go:23 [saut] return fail(codeUnsupported, "%s", g.Msg) | échec, internal/hermeto
+N 611 internal/lockfiles/beyond_hermeto.go:37 [saut] return LockData{}, refusals("composer.lock: unexpected form") | 
+L 612 internal/lockfiles/beyond_hermeto.go:63 [saut] return LockData{}, refusals("composer.lock: package %s %s", repr(name), repr(ver)) | refus -> ok, composer fermetures/partie-b/php-composer
+N 613 internal/lockfiles/beyond_hermeto.go:96 [saut] return LockData{}, refusals("unreadable commit: %s %s", ns, repr(c)) | 
+N 614 internal/lockfiles/beyond_hermeto.go:104 [saut] return LockData{}, refusals("composer.lock: %s without source", ns) | 
+L 615 internal/lockfiles/beyond_hermeto.go:180 [saut] return LockData{}, refusals("conan.lock of unexpected version %s", repr(d.Get("version"))) | refus -> ok, conan fermetures/partie-b/cpp-memgraph
+L 616 internal/lockfiles/beyond_hermeto.go:186 [saut] return LockData{}, refusals("conan.lock: unexpected fields %s", repr(cs)) | refus -> ok, conan fermetures/partie-b/cpp-rippled
+L 617 internal/lockfiles/beyond_hermeto.go:202 [saut] return LockData{}, refusals("conan.lock: %s", repr(xv)) | refus -> erreur, conan fermetures/partie-b/cpp-memgraph
+L 618 internal/lockfiles/beyond_hermeto.go:246 [saut] return LockData{}, refusals("%s: %v", filepath.Base(f), err) | refus -> erreur, meson fermetures/partie-b/c-glib
+L 619 internal/lockfiles/beyond_hermeto.go:290 [saut] return LockData{}, refusals("%s: unexpected wrap %s", filepath.Base(f), repr(c.Sections())) | refus -> ok, meson fermetures/partie-b/c-glib
+N 620 internal/lockfiles/beyond_hermeto.go:407 [saut] return LockData{}, refusals("CMake: file(DOWNLOAD) without a URL in %s", filepath.Base(f)) | 
+L 621 internal/lockfiles/beyond_hermeto.go:516 [saut] return LockData{}, refusals(".gitmodules: %v", err) | refus -> erreur, sousmodules fermetures/partie-b/cpp-grpc
+N 622 internal/lockfiles/beyond_hermeto.go:566 [saut] return LockData{}, refusals("poetry.lock of unexpected version %s", repr(lv)) | 
+L 623 internal/lockfiles/beyond_hermeto.go:583 [saut] return LockData{}, refusals("poetry.lock: unreadable package") | refus -> ok, poetry fermetures/partie-b/py-poetry
+N 624 internal/lockfiles/beyond_hermeto.go:627 [saut] return LockData{}, refusals("poetry.lock: unreadable file") | 
+N 625 internal/lockfiles/beyond_hermeto.go:653 [saut] return LockData{}, refusals("poetry.lock: unexpected source %s", repr(s)) | 
+N 626 internal/lockfiles/beyond_hermeto.go:720 [saut] return LockData{}, refusals("Pipfile.lock: unexpected form") | 
+N 627 internal/lockfiles/beyond_hermeto.go:729 [saut] return LockData{}, refusals("Pipfile.lock: unreadable %s", sec.key) | 
+N 628 internal/lockfiles/beyond_hermeto.go:734 [saut] return LockData{}, refusals("Pipfile.lock: unreadable %s", name) | 
+N 629 internal/lockfiles/beyond_hermeto.go:752 [saut] return LockData{}, refusals("Pipfile.lock: %s %s", name, repr(p.Get("version"))) | 
+T 630 internal/lockfiles/beyond_hermeto.go:764 [saut] return LockData{}, refusals("Pipfile.lock: unreadable digest %s", repr(hv)) | échec, internal/lockfiles
+T 631 internal/lockfiles/beyond_hermeto.go:784 [saut] return LockData{}, refusals("Pipfile.lock: unexpected form for %s: %s", name, repr(p.Keys())) | échec, internal/closure
+T 632 internal/lockfiles/beyond_hermeto.go:792 [saut] return LockData{}, refusals("Pipfile.lock: unexpected form for %s: %s", name, repr(p.Keys())) | échec, internal/closure
+T 633 internal/lockfiles/beyond_hermeto.go:806 [saut] return common.Entry{}, refusals("Pipfile.lock: unexpected form for %s: %s", name, repr(p.Keys())) | échec, internal/closure
+T 634 internal/lockfiles/beyond_hermeto.go:812 [saut] return common.Entry{}, refusals("Pipfile.lock: unreadable digests for %s: %s", name, repr(hv)) | échec, internal/closure
+T 635 internal/lockfiles/beyond_hermeto.go:819 [saut] return common.Entry{}, refusals("Pipfile.lock: unreadable digest %s", repr(x)) | échec, internal/lockfiles
+T 636 internal/lockfiles/beyond_hermeto.go:826 [saut] return common.Entry{}, refusals("Pipfile.lock: several digests for %s: %s", name, repr(hv)) | échec, internal/closure
+N 637 internal/lockfiles/beyond_hermeto.go:851 [saut] return LockData{}, refusals("verification-metadata.xml: DTD refused") | 
+L 638 internal/lockfiles/beyond_hermeto.go:855 [saut] return LockData{}, refusals("verification-metadata.xml: %v", err) | refus -> erreur, gradle fermetures/partie-b/java-gradle
+N 639 internal/lockfiles/beyond_hermeto.go:921 [saut] return LockData{}, refusals("packages.lock.json of unexpected version %s", repr(d.Get("version"))) | 
+N 640 internal/lockfiles/beyond_hermeto.go:929 [saut] return LockData{}, refusals("packages.lock.json: unreadable %s", frame) | 
+R 641 internal/lockfiles/beyond_hermeto.go:935 [saut] return LockData{}, refusals("packages.lock.json: unreadable %s", name) | nuget : 'packages.lock.json: unreadable type' -> 'packages.lock.json: type without resolved'
+N 642 internal/lockfiles/beyond_hermeto.go:951 [saut] return LockData{}, refusals("packages.lock.json: unreadable contentHash %s", repr(s)) | 
+L 643 internal/lockfiles/beyond_hermeto.go:960 [saut] return LockData{}, refusals("packages.lock.json: %s without resolved", name) | refus -> ok, nuget fermetures/partie-b/dotnet-bitwarden
+N 644 internal/lockfiles/deb.go:68 [saut] return nil, "", refusals("debs.lock.yaml: unexpected version %s", repr(d.Get("lockfileVersion"))) | 
+N 645 internal/lockfiles/deb.go:75 [saut] return nil, "", refusals("debs.lock.yaml: vendor unreadable %s", repr(vendor)) | 
+N 646 internal/lockfiles/deb.go:84 [saut] return nil, refusals("debs.lock.yaml: %s unreadable", what) | 
+N 647 internal/lockfiles/deb.go:88 [saut] return nil, refusals("debs.lock.yaml: %s unreadable %s", what, repr(w)) | 
+N 648 internal/lockfiles/deb.go:102 [saut] return nil, refusals("debs.lock.yaml: repositories unreadable") | 
+N 649 internal/lockfiles/deb.go:116 [saut] return nil, refusals("debs.lock.yaml: repository id unreadable or repeated %s", repr(r.Get("id"))) | 
+T 650 internal/lockfiles/deb.go:121 [saut] return nil, refusals("debs.lock.yaml: repository %s without an https address", x.ID) | échec, internal/lockfiles
+N 651 internal/lockfiles/deb.go:124 [saut] return nil, refusals("debs.lock.yaml: suite unreadable %s", repr(r.Get("suite"))) | 
+T 652 internal/lockfiles/deb.go:134 [saut] return nil, refusals("debs.lock.yaml: repository %s without the sha256 of its InRelease", x.ID) | échec, internal/lockfiles
+N 653 internal/lockfiles/deb.go:178 [saut] return LockData{}, refusals("debs.lock.yaml: packages unreadable") | 
+T 654 internal/lockfiles/deb.go:189 [saut] return LockData{}, refusals("deb package of an unknown repository: %s", repr(p.Get("repository"))) | échec, internal/lockfiles
+N 655 internal/lockfiles/deb.go:195 [saut] return LockData{}, refusals("deb package: name or architecture unreadable %s", repr(p.Get("name"))) | 
+T 656 internal/lockfiles/deb.go:198 [saut] return LockData{}, refusals("deb package %s: filename unreadable %s", name, repr(p.Get("filename"))) | échec, internal/lockfiles
+T 657 internal/lockfiles/deb.go:208 [saut] return LockData{}, refusals("deb package %s: size unreadable %s", name, repr(p.Get("size"))) | échec, internal/lockfiles
+N 658 internal/lockfiles/npm.go:24 [saut] return "", "", nil, refusals("unreadable resolved: %s", repr(u)) | 
+L 659 internal/lockfiles/npm.go:40 [saut] return "", "", nil, refusals("unexpected URL: %s", repr(s)) | refus -> ok, npm fermetures/sample-app/essai-go-sum-modifi--dans-les-sources/src/web
+L 660 internal/lockfiles/npm.go:57 [saut] return "", refusals("unreadable npm name: %s", repr(n)) | refus -> ok, npm fermetures/sample-app/essai-zip-go-retir-/src/web
+T 661 internal/lockfiles/npm.go:126 [saut] return LockData{}, refusals("npm lockfile of unexpected version %s", repr(lv)) | échec, internal/lockfiles
+R 662 internal/lockfiles/npm.go:146 [saut] return LockData{}, refusals("package-lock.json: %s without package.json", c) | npm : 'package-lock.json: node_mod(ules/mime-types without package.json' -> 'missing file: package.json'
+L 663 internal/lockfiles/npm.go:154 [saut] return LockData{}, refusals("package-lock.json does not match package.json: %s %s", c, s) | refus -> ok, npm fermetures/sample-app/autre/chemin/src/web
+T 664 internal/lockfiles/npm.go:191 [saut] return LockData{}, refusals("npm link without a target in the lockfile: %s -> %s", pathname, repr(target)) | échec, internal/lockfiles
+N 665 internal/lockfiles/npm.go:222 [saut] return LockData{}, refusals("unreadable integrity: %s", pathname) | 
+R 666 internal/lockfiles/npm.go:229 [saut] return LockData{}, refusals("package without a URL: %s", pathname) | npm : 'package without a URL: node_modules/function-bind' -> 'unreadable resolved: None'
+L 667 internal/lockfiles/others.go:55 [saut] return LockData{}, refusals("Gemfile.lock line %d", n+1) | refus -> ok, bundler fermetures/arbre/2488925/bundler_checksum_mismatch
+L 668 internal/lockfiles/others.go:68 [saut] return LockData{}, refusals("Gemfile.lock: unreadable checksum %s", repr(l)) | refus -> erreur, bundler fermetures/arbre/2488925/bundler_checksum_mismatch
+R 669 internal/lockfiles/others.go:77 [saut] return LockData{}, refusals("Gemfile.lock: unreadable checksum %s", repr(l)) | bundler : "Gemfile.lock: unreadable checksum '  websocket-driver (0.7.6) sha25'" -> "unreadable digest: sha25:''"
+L 670 internal/lockfiles/others.go:110 [saut] return LockData{}, refusals("Gemfile.lock: unexpected section %s", repr(s.title)) | refus -> ok, bundler fermetures/arbre/2488925/bundler_checksum_mismatch
+L 671 internal/lockfiles/others.go:134 [saut] return LockData{}, refusals("Gemfile.lock: %s", repr(l)) | refus -> ok, bundler fermetures/arbre/2488925/bundler_checksum_mismatch
+L 672 internal/lockfiles/others.go:139 [saut] return LockData{}, refusals("Gemfile.lock: %s", repr(l)) | refus -> ok, bundler fermetures/arbre/2488925/bundler_checksum_mismatch
+L 673 internal/lockfiles/others.go:237 [saut] return LockData{}, refusals("Cargo.lock of unexpected version %s", repr(d.Get("version"))) | refus -> ok, cargo hermeto/src/tests/integration/cargo/scenarios/cargo_just_a_git_dependency/in
+L 674 internal/lockfiles/others.go:254 [saut] return LockData{}, refusals("Cargo.lock: unreadable package") | refus -> ok, cargo hermeto/src/tests/integration/cargo/scenarios/cargo_e2e/in
+R 675 internal/lockfiles/others.go:276 [saut] return LockData{}, refusals("Cargo.lock: unexpected source %s", repr(s)) | cargo : "Cargo.lock: unexpected source 'registry+https://github.com/rust-lang/crate^.io-index'" -> "Cargo.lock: git without commit 'registry+https://github.com/rust-lang/crate^.io-index'"
+L 676 internal/lockfiles/others.go:280 [saut] return LockData{}, refusals("Cargo.lock: git without commit %s", repr(s)) | refus -> erreur, cargo hermeto/src/tests/integration/cargo/scenarios/cargo_mixed_git_crate_dependency/in
+L 677 internal/lockfiles/others.go:338 [saut] return nil, nil, refusals("go.sum line %d", n+1) | refus -> erreur, gomod fermetures/sample-app/autre/chemin/src
+N 678 internal/lockfiles/others.go:403 [saut] return goModFile{}, refusals("go.mod line %d", n) | 
+N 679 internal/lockfiles/others.go:429 [saut] return goModFile{}, refusals("go.mod line %d: %s", n, repr(l)) | 
+T 680 internal/lockfiles/others.go:611 [saut] return LockData{}, refusals("go.sum: two digests for ('%s', '%s')", k.Mod, k.Ver) | échec, internal/lockfiles
+N 681 internal/lockfiles/others.go:625 [saut] return LockData{}, refusals("go.mod: replacement of %s without go.mod", k.g) | 
+L 682 internal/lockfiles/others.go:646 [saut] return LockData{}, refusals("vendor/ without modules.txt, although go.mod requires modules") | refus -> ok, gomod hermeto/src/tests/integration/gomod/scenarios/gomod_empty_vendor_fails_vendor_check/in
+L 683 internal/lockfiles/others.go:664 [saut] return LockData{}, refusals("vendor/modules.txt does not match go.mod: %s %s", k.Mod, k.Ver) | refus -> ok, gomod hermeto/src/tests/integration/gomod/scenarios/gomod_wrong_vendor_fails_vendor_check/in
+N 684 internal/lockfiles/others.go:753 [saut] return LockData{}, refusals("lockfile.json of unexpected version %s", repr(lv)) | 
+L 685 internal/lockfiles/others.go:769 [saut] return refusals("unreadable maven artifact: %s %s %s", repr(gr), repr(a), repr(v)) | refus -> ok, maven hermeto/src/tests/integration/maven/scenarios/maven_e2e/in
+N 686 internal/lockfiles/others.go:775 [saut] return refusals("maven artifact without an https URL: %s:%s:%s", gs, as, vs) | 
+L 687 internal/lockfiles/others.go:786 [saut] return refusals("two digests for %s", url) | refus -> ok, maven hermeto/src/tests/integration/maven/scenarios/maven_e2e/in
+N 688 internal/lockfiles/others.go:808 [saut] return refusals("maven artifact: unreadable %s", k) | 
+T 689 internal/lockfiles/others.go:888 [saut] return refusals("lockfile not in a plain relative form: %s", repr(name)) | échec, internal/hermeto
+T 690 internal/lockfiles/others.go:892 [saut] return refusals("lockfile outside its package directory: %s", repr(name)) | échec, internal/hermeto
+T 691 internal/lockfiles/others.go:915 [saut] return "", "", refusals("lockfile outside its package directory: %s", repr(name)) | échec, internal/lockfiles
+A 692 internal/lockfiles/others.go:921 [saut] return "", "", refusals("missing file: %s", name) | go test internal/lockfiles
+T 693 internal/lockfiles/others.go:919 [saut] return "", "", refusals("lockfile is not a regular file: %s", repr(name)) | échec, internal/lockfiles
+L 694 internal/lockfiles/others.go:960 [saut] return LockData{}, refusals("%s of unexpected version", name) | refus -> ok, generic hermeto/src/tests/integration/generic/scenarios/generic_e2e/in
+T 695 internal/lockfiles/others.go:965 [saut] return LockData{}, refusals("%s%s", name, missingArtifacts) | échec, internal/closure
+N 696 internal/lockfiles/others.go:1034 [saut] return nil, refusals("unexpected file name: %s", repr(f)) | 
+T 697 internal/lockfiles/others.go:1059 [saut] return refusals("%s: unexpected key %s (%s)", what, repr(k), ExtendedGeneric) | échec, internal/closure
+L 698 internal/lockfiles/others.go:1098 [saut] return common.Entry{}, refusals("artifacts.lock.yaml: unreadable maven artifact") | refus -> ok, generic hermeto/src/tests/integration/generic/scenarios/generic_e2e_maven/in
+T 699 internal/lockfiles/others.go:1128 [saut] return common.Entry{}, refusals("unexpected address: %s", repr(a.Get("download_url"))) | échec, internal/hermeto
+N 700 internal/lockfiles/others.go:1136 [saut] return common.Entry{}, refusals("unexpected file name: %s", repr(f)) | 
+N 701 internal/lockfiles/others.go:1146 [saut] return common.Entry{}, refusals("artifact of unexpected type: %s", repr(a.Get("type"))) | 
+T 702 internal/lockfiles/others.go:1152 [saut] return common.Entry{}, refusals("%s: %s is read only in a %s lockfile (metadata.version)", e.Name, k, ExtendedGeneric) | échec, internal/closure
+T 703 internal/lockfiles/others.go:1172 [saut] return "", refusals("%s: %s must be a non-empty string", e.Name, k) | échec, internal/closure
+T 704 internal/lockfiles/others.go:1183 [saut] return common.Entry{}, refusals("%s: unreadable purl: %s", e.Name, repr(d.Purl)) | échec, internal/closure
+T 705 internal/lockfiles/others.go:1186 [saut] return common.Entry{}, refusals("%s: purl without a version: %s", e.Name, repr(d.Purl)) | échec, internal/closure
+T 706 internal/lockfiles/others.go:1194 [saut] return common.Entry{}, refusals("%s: not a CPE 2.3 formatted string: %s", e.Name, repr(d.CPE)) | échec, internal/closure
+T 707 internal/lockfiles/others.go:1201 [saut] return common.Entry{}, refusals("%s: license is not an SPDX expression: %s", e.Name, repr(d.License)) | échec, internal/closure
+T 708 internal/lockfiles/others.go:1213 [saut] return common.Entry{}, refusals("%s: unexpected scope: %s (dev or build)", e.Name, repr(d.Scope)) | échec, internal/closure
+L 709 internal/lockfiles/others.go:1241 [saut] return LockData{}, refusals("rpms.lock.yaml of unexpected version %s", repr(d.Get("lockfileVersion"))) | refus -> ok, rpm hermeto/src/tests/integration/rpm/scenarios/rpm_dnf_tls_client_auth/in
+L 710 internal/lockfiles/others.go:1249 [saut] return LockData{}, refusals("rpms.lock.yaml: unreadable arches") | refus -> ok, rpm hermeto/src/tests/integration/rpm/scenarios/rpm_repo_file/in
+L 711 internal/lockfiles/others.go:1261 [saut] return LockData{}, refusals("rpms.lock.yaml: unreadable %s", sec) | refus -> ok, rpm hermeto/src/tests/integration/rpm/scenarios/rpm_missing_checksum/in
+L 712 internal/lockfiles/others.go:1270 [saut] return LockData{}, refusals("rpm without an https URL: %s", repr(p.Get("url"))) | refus -> ok, rpm hermeto/src/tests/integration/rpm/scenarios/rpm_repo_metadata_compression_type/in
+N 713 internal/lockfiles/packages.go:23 [saut] return nil, refusals("packages: list expected") | 
+N 714 internal/lockfiles/packages.go:33 [saut] return nil, refusals("package without type") | 
+N 715 internal/lockfiles/packages.go:36 [saut] return nil, refusals("unknown package type: %s", repr(t)) | 
+T 716 internal/lockfiles/packages.go:48 [saut] return nil, true, refusals("package: %s must be a list", k) | échec, internal/lockfiles
+T 717 internal/lockfiles/packages.go:54 [saut] return nil, true, refusals("package: unreadable %s", k) | échec, internal/hermeto
+T 718 internal/lockfiles/packages.go:74 [saut] return nil, refusals("package: workspaces must not be an empty list") | échec, internal/hermeto
+T 719 internal/lockfiles/packages.go:81 [saut] return nil, refusals("package: lockfile must be a non-empty relative path") | échec, internal/lockfiles
+N 720 internal/lockfiles/pnpm.go:33 [saut] return "", "", refusals("pnpm-lock.yaml: key %s", repr(key)) | 
+N 721 internal/lockfiles/pnpm.go:59 [saut] return LockData{}, refusals("pnpm-lock.yaml of unexpected version %s", repr(d.Get("lockfileVersion"))) | 
+N 722 internal/lockfiles/pnpm.go:70 [saut] return "", refusals("pnpm-lock.yaml: unreadable version %s %s", n, repr(v)) | 
+N 723 internal/lockfiles/pnpm.go:139 [saut] return LockData{}, refusals("pnpm-lock.yaml: unreadable %s", s) | 
+R 724 internal/lockfiles/pnpm.go:144 [saut] return LockData{}, refusals("pnpm-lock.yaml: %s %s without specifier", pathname, n) | pnpm : 'pnpm-lock.yaml: . @sinclair/typebox without specifier' -> 'pnpm-lock.yaml does not match package.json: . dependencies'
+L 725 internal/lockfiles/pnpm.go:149 [saut] return LockData{}, refusals("pnpm-lock.yaml does not match package.json: %s %s", pathname, s) | refus -> ok, pnpm hermeto/src/tests/integration/pnpm/scenarios/pnpm_e2e_v10/in
+R 726 internal/lockfiles/pnpm.go:166 [saut] return LockData{}, refusals("pnpm-lock.yaml: %s %s without version", pathname, n) | pnpm : 'pnpm-lock.yaml: . zod without version' -> 'pnpm-lock.yaml: unreadable version zod None'
+L 727 internal/lockfiles/pnpm.go:214 [saut] return LockData{}, refusals("pnpm-lock.yaml: unexpected resolution %s %s", k, repr(cs)) | refus -> ok, pnpm hermeto/src/tests/integration/pnpm/scenarios/pnpm_e2e_v10/in
+N 728 internal/lockfiles/pnpm.go:229 [saut] return LockData{}, refusals("pnpm-lock.yaml: unreadable integrity %s", k) | 
+N 729 internal/lockfiles/pnpm.go:243 [saut] return LockData{}, refusals("unreadable commit: %s %s", name, repr(c)) | 
+N 730 internal/lockfiles/pnpm.go:261 [saut] return LockData{}, refusals("pnpm-lock.yaml: unexpected resolution %s %s", k, repr(typ)) | 
+L 731 internal/lockfiles/pnpm.go:271 [saut] return LockData{}, refusals("pnpm-lock.yaml: version %s", repr(ver)) | refus -> ok, pnpm hermeto/src/tests/integration/pnpm/scenarios/pnpm_e2e_v10/in
+N 732 internal/lockfiles/pnpm.go:360 [saut] return refusals("pnpm-lock.yaml does not match pnpm-workspace.yaml: catalog %s, %s", c, n) | 
+N 733 internal/lockfiles/pnpm.go:395 [saut] return r, refusals("pnpm-lock.yaml of unexpected version %s", repr(d.Get("lockfileVersion"))) | 
+N 734 internal/lockfiles/pnpm.go:415 [saut] return r, refusals("pnpm-lock.yaml: unreadable integrity %s", k) | 
+N 735 internal/lockfiles/pnpm.go:428 [saut] return r, refusals("pnpm-lock.yaml: unreadable directory %s", k) | 
+N 736 internal/lockfiles/pnpm.go:445 [saut] return r, refusals("pnpm-lock.yaml: unreadable %s of %s", f, k) | 
+N 737 internal/lockfiles/pnpm.go:451 [saut] return r, refusals("pnpm-lock.yaml: unreadable %s of %s", f, k) | 
+R 738 internal/lockfiles/python.go:41 [saut] return nil, refusals("unreadable TOML: %v", err) | uv : "unreadable TOML: Illegal character '\\n' (at line 29, column 70)" -> 'uv.lock of unexpected version None'
+L 739 internal/lockfiles/python.go:68 [saut] return nil, refusals("requirements: continuation without a following line") | refus -> ok, pip hermeto/src/tests/integration/pip/scenarios/pip_binary_exclusions/in
+T 740 internal/lockfiles/python.go:208 [fin] return nil, refusals("unpinned requirement or local path: %s", repr(pyrepr.Truncated(l, 120))) | échec, internal/lockfiles
+N 741 internal/lockfiles/python.go:147 [saut] return nil, refusals("git dependency without a full commit: %s", repr(u)) | 
+N 742 internal/lockfiles/python.go:155 [saut] return nil, refusals("git dependency without a name: %s", repr(u)) | 
+N 743 internal/lockfiles/python.go:175 [saut] return nil, refusals("URL without a name: %s", repr(u)) | 
+T 744 internal/lockfiles/python.go:195 [saut] return nil, refusals("URL with several digests: %s", repr(u)) | échec, internal/lockfiles
+N 745 internal/lockfiles/python.go:218 [saut] return nil, refusals("requirements: circular inclusion %s", f) | 
+T 746 internal/lockfiles/python.go:241 [saut] return nil, refusals("requirements: inclusion outside the sources %s", m[1]) | échec, internal/lockfiles
+L 747 internal/lockfiles/python.go:251 [saut] return nil, refusals("requirements: unexpected option %s", repr(l)) | refus -> ok, pip hermeto/src/tests/integration/pip/scenarios/pip_binary_exclusions/in
+N 748 internal/lockfiles/python.go:280 [saut] return nil, refusals("pyproject.toml: unreadable project") | 
+N 749 internal/lockfiles/python.go:287 [saut] return nil, refusals("pyproject.toml: unreadable name") | 
+T 750 internal/lockfiles/python.go:352 [saut] return nil, refusals("uv.lock: unreadable digest %s", repr(x.Get("hash"))) | échec, internal/lockfiles
+L 751 internal/lockfiles/python.go:373 [saut] return LockData{}, refusals("uv.lock of unexpected version %s", repr(d.Get("version"))) | refus -> ok, uv hermeto/src/tests/integration/pip/scenarios/pip_e2e_rust_extensions/in
+N 752 internal/lockfiles/python.go:385 [saut] return LockData{}, refusals("uv.lock: unreadable package") | 
+R 753 internal/lockfiles/python.go:389 [saut] return LockData{}, refusals("uv.lock: package without a name") | uv : 'uv.lock: package without a name' -> "entry without a name or with an unreadable version: pypi '' '0.1.0'"
+A 754 internal/lockfiles/python.go:392 [saut] return LockData{}, refusals("source: dictionary expected") | go test  ; 2 cas de lecteurs
+N 755 internal/lockfiles/python.go:403 [saut] return LockData{}, refusals("uv.lock: unreadable sdist") | 
+N 756 internal/lockfiles/python.go:414 [saut] return LockData{}, refusals("uv.lock: unreadable wheel") | 
+L 757 internal/lockfiles/python.go:425 [saut] return LockData{}, refusals("uv.lock: unexpected source %s", repr(s)) | refus -> erreur, uv hermeto/src/tests/integration/pip/scenarios/pip_e2e_rust_extensions/in
+N 758 internal/lockfiles/python.go:443 [saut] return LockData{}, refusals("uv.lock: %s without a file", name) | 
+N 759 internal/lockfiles/python.go:449 [saut] return LockData{}, refusals("uv.lock: git without commit %s", repr(s)) | 
+N 760 internal/lockfiles/registry.go:153 [fin] return nil, refusals("%s: list expected", what) | 
+R 761 internal/lockfiles/yarn.go:110 [saut] return nil, refusals("yarn.lock: %s", repr(x)) | yarn : 'yarn.lock: \'^4.2.0"\'' -> "path outside the sources: 'external-packages/boxen-5.1.2.tgz'"
+L 762 internal/lockfiles/yarn.go:118 [saut] return nil, refusals("yarn.lock: v1 header missing") | refus -> ok, yarn hermeto/src/tests/integration/yarn_classic/scenarios/yarn_classic_corepack_ignored/in
+L 763 internal/lockfiles/yarn.go:130 [saut] return nil, refusals("yarn.lock line %d", n) | refus -> ok, yarn fermetures/inedits/facebook_react
+N 764 internal/lockfiles/yarn.go:140 [saut] return nil, refusals("yarn.lock line %d", n) | 
+L 765 internal/lockfiles/yarn.go:149 [saut] return nil, refusals("yarn.lock line %d", n) | refus -> erreur, yarn hermeto/src/tests/integration/yarn_classic/scenarios/yarn_classic_offline_mirror_collision/in
+L 766 internal/lockfiles/yarn.go:155 [saut] return nil, refusals("yarn.lock line %d", n) | refus -> ok, yarn fermetures/inedits/facebook_react
+L 767 internal/lockfiles/yarn.go:161 [saut] return nil, refusals("yarn.lock line %d: duplicate field", n) | refus -> ok, yarn fermetures/inedits/facebook_react
+L 768 internal/lockfiles/yarn.go:174 [saut] return nil, refusals("yarn.lock line %d", n) | refus -> erreur, yarn fermetures/inedits/facebook_react
+L 769 internal/lockfiles/yarn.go:182 [saut] return nil, refusals("yarn.lock line %d", n) | refus -> ok, yarn fermetures/inedits/facebook_react
+N 770 internal/lockfiles/yarn.go:212 [saut] return nil, refusals("unexpected workspace: %s", repr(w)) | 
+N 771 internal/lockfiles/yarn.go:218 [saut] return nil, refusals("unexpected workspace: %s", repr(mv)) | 
+T 772 internal/lockfiles/yarn.go:261 [saut] return LockData{}, refusals("yarn.lock: duplicate descriptor %s", repr(d)) | échec, internal/lockfiles
+L 773 internal/lockfiles/yarn.go:315 [saut] return LockData{}, refusals("yarn.lock does not match package.json: %s@%s", n, strPy(ds.Get(n))) | refus -> ok, yarn hermeto/src/tests/integration/yarn_classic/scenarios/yarn_classic_e2e/in
+L 774 internal/lockfiles/yarn.go:374 [saut] return LockData{}, refusals("yarn.lock: unexpected entry %s", repr(b.descs)) | refus -> ok, yarn fermetures/inedits/facebook_react
+N 775 internal/lockfiles/yarn.go:388 [saut] return LockData{}, refusals("yarn.lock: unreadable integrity") | 
+N 776 internal/lockfiles/yarn.go:495 [saut] return nil, refusals("yarn.lock: unreadable checksum %s", repr(v)) | 
+L 777 internal/lockfiles/yarn.go:499 [saut] return nil, refusals("yarn.lock: unreadable checksum %s", repr(v)) | refus -> erreur, yarn hermeto/src/tests/integration/yarn/scenarios/yarn_incorrect_checksum/in
+R 778 internal/lockfiles/yarn.go:530 [saut] return LockData{}, refusals("other lockfile declared in .yarnrc.yml: %s", repr(x)) | yarn : "other lockfile declared in .yarnrc.yml: 'yarn_non_existent.lock'" -> "line 1302: '}'"
+L 779 internal/lockfiles/yarn.go:553 [saut] return LockData{}, refusals("yarn.lock of unexpected version %s", repr(meta.Get("version"))) | refus -> ok, yarn hermeto/src/tests/integration/yarn/scenarios/yarn_correct_version_is_installed_by_corepack/in
+R 780 internal/lockfiles/yarn.go:564 [saut] return LockData{}, refusals("yarn.lock: unexpected entry %s", repr(key)) | yarn : "yarn.lock: unexpected entry '7  linkType'" -> 'yarn.lock does not match package.json: . typescript@4.4.2'
+T 781 internal/lockfiles/yarn.go:569 [saut] return LockData{}, refusals("yarn.lock: duplicate descriptor %s", repr(x)) | échec, internal/lockfiles
+R 782 internal/lockfiles/yarn.go:663 [saut] return LockData{}, refusals("yarn.lock does not match package.json: %s %s", e.pathname, repr(diff)) | yarn : "yarn.lock does not match package.json: . ['strip-ansi-tarbal3l', 'strip-ansi-tarball']" -> "path outside the sources: 'packages/the-answer/../../external-packages/strip-ansi-4.0.0.tg"
+N 783 internal/lockfiles/yarn.go:668 [saut] return LockData{}, refusals("yarn.lock does not match package.json: %s %s", e.pathname, n) | 
+L 784 internal/lockfiles/yarn.go:672 [saut] return LockData{}, refusals("yarn.lock does not match package.json: %s %s@%s", e.pathname, n, vs) | refus -> ok, yarn hermeto/src/tests/integration/yarn/scenarios/yarn_e2e_workspace_focus/in
+N 785 internal/lockfiles/yarn.go:707 [saut] return LockData{}, refusals("unknown workspace: %s", repr(o.Workspaces)) | 
+R 786 internal/lockfiles/yarn.go:735 [saut] return LockData{}, refusals("yarn.lock: unexpected entry %s", repr(key)) | yarn : "yarn.lock: unexpected entry 'isexe@npm:^2.0.0'" -> "yarn.lock: unexpected resolution 'isexe@npm:2.0.0'"
+L 787 internal/lockfiles/yarn.go:834 [saut] return LockData{}, refusals("yarn.lock: unexpected resolution %s", repr(res)) | refus -> ok, yarn hermeto/src/tests/integration/yarn/scenarios/yarn_e2e_multiple_packages/in/second-pkg
+L 788 internal/lockfiles/yarn.go:877 [saut] return LockData{}, refusals("yarn.lock: unexpected protocol %s", repr(res)) | refus -> ok, yarn hermeto/src/tests/integration/yarn/scenarios/yarn_e2e_multiple_packages/in/second-pkg
+T 789 internal/network/network.go:58 [saut] return errors.New("too many redirects") | échec, internal/network
+T 790 internal/network/network.go:99 [saut] return common.Refuse("URL outside the reviewed list: %s", pyrepr.Truncated(u, 160)) | échec, internal/network
+T 791 internal/network/network.go:128 [saut] return nil, common.Refuse("%s: not sent with the proxy credentials, after %s", short, d) | échec, internal/network
+N 792 internal/network/network.go:135 [saut] return nil, common.Refuse("%s: %v", short, err) | 
+T 793 internal/network/network.go:150 [affectation] last = common.Refuse("%s: %v", short, err) | échec, internal/network
+T 794 internal/network/network.go:148 [saut] return nil, common.Refuse("redirect outside the reviewed list from %s", short) | échec, internal/network
+N 795 internal/network/network.go:173 [affectation] last = common.Refuse("%s: %v", short, err) | 
+N 796 internal/network/network.go:177 [saut] return nil, common.Refuse("%s: too large", short) | 
+N 797 internal/network/network.go:182 [affectation] last = fmt.Errorf("%s: failed", short) | 
+T 798 internal/network/proxy.go:28 [saut] return "", errors.New("unreadable URL") | panique, internal/regproxy
+T 799 internal/network/proxy.go:31 [saut] return "", errors.New("https only") | échec, internal/hermeto
+T 800 internal/network/proxy.go:34 [saut] return "", errors.New("credentials in the URL are refused") | échec, internal/hermeto
+T 801 internal/network/proxy.go:37 [saut] return "", errors.New("query or fragment refused") | échec, internal/hermeto
+N 802 internal/network/proxy.go:41 [saut] return "", errors.New("no host") | 
+N 803 internal/network/proxy.go:47 [saut] return "", errors.New("bad port") | 
+T 804 internal/network/proxy.go:58 [saut] return "", errors.New("\".\" or \"..\" in the path") | échec, internal/hermeto
+T 805 internal/network/proxy.go:106 [saut] return common.Refuse("registry proxies %s and %s: nested prefixes with different credentials", p, base) | échec, internal/network
+T 806 internal/network/proxy.go:186 [saut] return "", false, common.Refuse("%s: not served through the pip registry proxy", pyrepr.Truncated(u, 160)) | échec, internal/network
+T 807 internal/network/proxy.go:192 [saut] return "", false, common.Refuse("%s: not served through the cargo registry proxy", pyrepr.Truncated(u, 160)) | échec, internal/network
+N 808 internal/network/proxy.go:223 [saut] return "", common.Refuse("cargo registry proxy: config.json: %v", err) | 
+N 809 internal/network/proxy.go:228 [saut] return "", common.Refuse("cargo registry proxy: config.json without dl") | 
+T 810 internal/network/proxy.go:252 [saut] return "", common.Refuse("cargo registry proxy: dl %s is not on the proxy's origin", pyrepr.Str(s)) | échec, internal/network
+T 811 internal/network/proxy.go:256 [saut] return "", common.Refuse("cargo registry proxy: dl %s is outside the proxy's path", pyrepr.Str(s)) | échec, internal/network
+A 812 internal/network/proxy.go:264 [saut] return "", common.Refuse("cargo registry proxy: dl with {sha256-checksum} is not served by closure") | go test internal/network
+N 813 internal/network/proxy.go:282 [saut] return "", common.Refuse("cargo registry proxy: unknown marker in dl %s", pyrepr.Str(dl)) | 
+T 814 internal/network/proxy.go:299 [saut] return "", common.Refuse("pip registry proxy: unreadable file link %s", pyrepr.Str(href)) | panique, internal/network
+T 815 internal/network/proxy.go:305 [saut] return "", common.Refuse("pip registry proxy: file link %s outside %s", pyrepr.Str(s), r.FilesPrefix()) | échec, internal/network
+T 816 internal/regproxy/plan.go:108 [saut] return Proxy{}, false, fail(Unsupported, "gomod proxy %s: one proxy URL alone is supported (no list, no direct)", shown(raw)) | échec, internal/hermeto
+T 817 internal/regproxy/plan.go:114 [saut] return Proxy{}, false, fail(Unsupported, "%s proxy %s: %v", typ, shown(raw), err) | échec, internal/hermeto
+T 818 internal/regproxy/plan.go:157 [saut] return nil, fail(Unsupported, "%s: %s and %s share it with different registry proxies", u.host, o, key) | échec, internal/hermeto
+T 819 internal/regproxy/plan.go:198 [saut] return fail(Unsupported, "%v", err) | échec, internal/regproxy
+N 820 internal/regproxy/plan.go:236 [saut] return fail(Unsupported, "%v", err) | 
+N 821 internal/regproxy/settings.go:77 [saut] return c, fail(Invalid, "%s: goproxy_url: string expected", what) | 
+T 822 internal/regproxy/settings.go:89 [saut] return c, fail(Invalid, "%s: unexpected key %s", what, k) | échec, internal/regproxy
+N 823 internal/regproxy/settings.go:96 [saut] return c, fail(Invalid, "%s: %s must be a mapping", what, k) | 
+N 824 internal/regproxy/settings.go:104 [saut] return c, fail(Invalid, "%s: %s: unexpected key %s", what, k, kk) | 
+T 825 internal/regproxy/settings.go:118 [saut] return c, fail(Invalid, "%s: %s.proxy_url: string expected", what, k) | échec, internal/hermeto
+T 826 internal/regproxy/settings.go:124 [saut] return c, fail(Invalid, "%s: %s.%s: string expected", what, k, kk) | échec, internal/hermeto
+T 827 internal/regproxy/settings.go:136 [saut] return c, fail(Unsupported, "%s: %s.%s: not implemented by closure", what, k, kk) | échec, internal/hermeto
+N 828 internal/regproxy/settings.go:166 [saut] return c, fail(Invalid, "--hermeto-config: %v", err) | 
+N 829 internal/regproxy/settings.go:170 [saut] return c, fail(Invalid, "--hermeto-config: %v", err) | 
+N 830 internal/regproxy/settings.go:175 [saut] return c, fail(Invalid, "--hermeto-config: mapping expected") | 
+T 831 internal/regproxy/settings.go:208 [saut] return nil, nil, fail(Invalid, "%s: %s has no registry proxy", k, sec) | échec, internal/hermeto
+T 832 internal/regproxy/settings.go:218 [saut] return nil, nil, fail(Invalid, "%s: given twice with different values", k) | échec, internal/regproxy
+T 833 internal/regproxy/settings.go:245 [saut] return nil, nil, fail(Invalid, "%s: given twice with different values", k) | échec, internal/regproxy
+T 834 internal/regproxy/settings.go:295 [saut] return nil, fail(Invalid, "%s: Proxy password must be set when proxy login is set", t) | échec, internal/hermeto
+T 835 internal/regproxy/settings.go:297 [saut] return nil, fail(Invalid, "%s: Proxy login must be set when proxy password is set", t) | échec, internal/hermeto
+T 836 internal/regproxy/settings.go:299 [saut] return nil, fail(Invalid, "%s: Proxy URL must be set when proxy credentials are set", t) | échec, internal/hermeto
+T 837 internal/regproxy/settings.go:301 [saut] return nil, fail(Invalid, "%s: a \":\" is not allowed in the proxy login (RFC 7617)", t) | échec, internal/hermeto
+T 838 internal/regproxy/settings.go:334 [saut] return nil, fail(Invalid, "gomod: proxy credentials with a GOPROXY of canonical entries only (%s): they would go to proxy.golang.org", shown(c.Proxies | échec, internal/hermeto
+T 839 internal/regproxy/settings.go:338 [saut] return nil, fail(Invalid, "gomod: a blank in the proxy login or password cannot be written for go (netrc)") | échec, internal/regproxy
+T 840 internal/regproxy/settings.go:353 [saut] return nil, fail(Unsupported, "%s: %s and %s share it with different proxy credentials", u.host, o, u.via) | échec, internal/regproxy
+N 841 internal/rpm/header.go:63 [saut] return nil, 0, fmt.Errorf("rpm: header magic") | 
+N 842 internal/rpm/header.go:68 [saut] return nil, 0, fmt.Errorf("rpm: header size") | 
+N 843 internal/rpm/header.go:76 [saut] return nil, 0, fmt.Errorf("rpm: tag %d out of the store", tag) | 
+N 844 internal/rpm/header.go:179 [saut] return p, fmt.Errorf("rpm: not an rpm file") | 
+N 845 internal/rpm/header.go:195 [saut] return p, fmt.Errorf("rpm: name, version, release or arch missing") | 
+N 846 internal/rpm/header.go:246 [saut] return p, fmt.Errorf("rpm: file list inconsistent") | 
+N 847 internal/rpm/rich.go:60 [saut] return nil, fmt.Errorf("rich dependency %q: truncated", s) | 
+T 848 internal/rpm/rich.go:88 [saut] return nil, fmt.Errorf("rich dependency %q: mixed operators", s) | échec, internal/rpm
+N 849 internal/rpm/rich.go:98 [saut] return nil, fmt.Errorf("rich dependency %q: else without if", s) | 
+N 850 internal/rpm/rich.go:106 [saut] return nil, fmt.Errorf("rich dependency %q: operator %q", s, op) | 
+N 851 internal/rpm/rich.go:110 [saut] return nil, fmt.Errorf("rich dependency %q: unclosed", s) | 
+N 852 internal/rpm/rich.go:119 [saut] return nil, fmt.Errorf("rich dependency %q: no parenthesis", s) | 
+N 853 internal/rpm/rich.go:123 [affectation] err = fmt.Errorf("rich dependency %q: trailing text", s) | 
+N 854 internal/sbom/model.go:298 [saut] return nil, common.Refuse("SBOM: %s both closed and refused", k) | 
+T 855 internal/sqlite/sqlite.go:46 [saut] return nil, refuse("%s%s exists next to the database", baseName(path), s) | échec, internal/sqlite
+T 856 internal/sqlite/sqlite.go:68 [saut] return nil, refuse("not an SQLite 3 database") | échec, internal/sqlite
+N 857 internal/sqlite/sqlite.go:75 [saut] return nil, refuse("page size %d", ps) | 
+T 858 internal/sqlite/sqlite.go:78 [saut] return nil, refuse("file format versions %d and %d (1 or 2 expected)", b[18], b[19]) | échec, internal/sqlite
+N 859 internal/sqlite/sqlite.go:81 [saut] return nil, refuse("payload fractions %d, %d, %d", b[21], b[22], b[23]) | 
+N 860 internal/sqlite/sqlite.go:85 [saut] return nil, refuse("usable page size %d", usable) | 
+T 861 internal/sqlite/sqlite.go:88 [saut] return nil, refuse("text encoding %d (UTF-8 expected)", enc) | échec, internal/sqlite
+T 862 internal/sqlite/sqlite.go:91 [saut] return nil, refuse("file size %d is not a whole number of %d-byte pages", len(b), ps) | échec, internal/sqlite
+T 863 internal/sqlite/sqlite.go:96 [saut] return nil, refuse("the header gives %d pages, the file holds %d", n, pages) | échec, internal/sqlite
+T 864 internal/sqlite/sqlite.go:104 [saut] return nil, 0, refuse("page %d outside the file (%d pages)", n, db.pages) | panique, internal/sqlite
+N 865 internal/sqlite/sqlite.go:118 [saut] return 0, 0, refuse("varint leaves its page") | 
+N 866 internal/sqlite/sqlite.go:147 [saut] return nil, refuse("payload of %d bytes", total) | 
+N 867 internal/sqlite/sqlite.go:160 [saut] return nil, refuse("cell leaves its page") | 
+N 868 internal/sqlite/sqlite.go:168 [saut] return nil, refuse("overflow pointer leaves its page") | 
+N 869 internal/sqlite/sqlite.go:174 [saut] return nil, refuse("loop in an overflow chain (page %d)", next) | 
+N 870 internal/sqlite/sqlite.go:188 [saut] return nil, refuse("overflow chain ends early") | 
+N 871 internal/sqlite/sqlite.go:207 [saut] return 0, nil, 0, refuse("page %d: B-tree page type %d", n, t) | 
+N 872 internal/sqlite/sqlite.go:210 [saut] return 0, nil, 0, refuse("page %d: header leaves the page", n) | 
+N 873 internal/sqlite/sqlite.go:218 [saut] return 0, nil, 0, refuse("page %d: cell pointers leave the page", n) | 
+T 874 internal/sqlite/sqlite.go:224 [saut] return 0, nil, 0, refuse("page %d: cell %d outside the page", n, k) | échec, internal/sqlite
+N 875 internal/sqlite/sqlite.go:230 [saut] return 0, nil, 0, refuse("page %d: cell %d leaves the page", n, k) | 
+T 876 internal/sqlite/sqlite.go:270 [saut] return refuse("loop in a B-tree (page %d)", n) | échec, internal/sqlite
+N 877 internal/sqlite/sqlite.go:273 [saut] return refuse("B-tree deeper than 64 levels") | 
+N 878 internal/sqlite/sqlite.go:281 [saut] return refuse("page %d: B-tree page type %d in a %s tree", n, t, map[bool]string{true: "index", false: "table"}[index]) | 
+N 879 internal/sqlite/sqlite.go:310 [saut] return nil, refuse("record header of %d bytes in a %d-byte record", hs, len(b)) | 
+N 880 internal/sqlite/sqlite.go:325 [saut] return nil, refuse("record value leaves the record") | 
+N 881 internal/sqlite/sqlite.go:370 [saut] return nil, refuse("record serial type %d", t) | 
+N 882 internal/sqlite/sqlite.go:385 [saut] return refuse("sqlite_master row of %d columns", len(v)) | 
+N 883 internal/sqlite/sqlite.go:390 [saut] return refuse("sqlite_master: type is not text") | 
+T 884 internal/sqlite/sqlite.go:415 [saut] return nil, refuse("table %s twice in sqlite_master", name) | échec, internal/sqlite
+T 885 internal/sqlite/sqlite.go:421 [saut] return nil, refuse("no table %s", name) | panique, internal/sqlite
+T 886 internal/sqlite/sqlite.go:424 [saut] return nil, refuse("table %s is not WITHOUT ROWID", name) | échec, internal/sqlite
+N 887 internal/sqlite/sqlite.go:433 [saut] return refuse("table %s: empty row", name) | 
+N 888 internal/sqlite/sqlite.go:437 [saut] return refuse("table %s: first column is not text", name) | 
+N 889 internal/xz/lzma2.go:40 [affectation] r.err = bad("LZMA2 chunk overrun") | 
+N 890 internal/xz/lzma2.go:47 [affectation] r.err = bad("truncated LZMA2 chunk") | 
+N 891 internal/xz/lzma2.go:58 [saut] return bad("range coder first byte not zero") | 
+N 892 internal/xz/lzma2.go:66 [saut] return bad("range coder initial code") | 
+N 893 internal/xz/lzma2.go:249 [saut] return bad("LZMA properties") | 
+N 894 internal/xz/lzma2.go:256 [saut] return bad("LZMA2 lc+lp above 4") | 
+N 895 internal/xz/lzma2.go:267 [saut] return 0, bad("truncated LZMA2 chunk header") | 
+N 896 internal/xz/lzma2.go:279 [saut] return nil, false, bad("truncated LZMA2 data") | 
+N 897 internal/xz/lzma2.go:290 [saut] return nil, false, bad("LZMA2 dictionary not reset first") | 
+N 898 internal/xz/lzma2.go:299 [saut] return nil, false, bad("truncated uncompressed chunk") | 
+N 899 internal/xz/lzma2.go:306 [saut] return nil, false, bad("LZMA2 control byte %#x", c) | 
+N 900 internal/xz/lzma2.go:323 [saut] return nil, false, bad("LZMA2 dictionary not reset first") | 
+N 901 internal/xz/lzma2.go:328 [saut] return nil, false, bad("truncated LZMA2 properties") | 
+N 902 internal/xz/lzma2.go:334 [saut] return nil, false, bad("LZMA2 properties missing") | 
+N 903 internal/xz/lzma2.go:340 [saut] return nil, false, bad("LZMA2 state not reset after an uncompressed chunk") | 
+T 904 internal/xz/lzma2.go:352 [saut] return nil, false, bad("LZMA2 chunk packed size mismatch") | échec, internal/xz
+N 905 internal/xz/lzma2.go:378 [saut] return bad("LZMA distance beyond the dictionary") | 
+N 906 internal/xz/lzma2.go:417 [saut] return bad("LZMA end marker inside LZMA2") | 
+N 907 internal/xz/lzma2.go:421 [saut] return bad("LZMA repeated match at the start") | 
+N 908 internal/xz/lzma2.go:431 [saut] return bad("LZMA distance beyond the dictionary") | 
+T 909 internal/xz/lzma2.go:462 [saut] return bad("LZMA distance beyond the dictionary") | panique, internal/closure
+T 910 internal/xz/lzma2.go:465 [saut] return bad("LZMA match crosses the chunk end") | échec, internal/xz
+N 911 internal/xz/xz.go:75 [saut] return nil, bad("truncated input") | 
+N 912 internal/xz/xz.go:106 [saut] return bad("not an xz stream") | 
+N 913 internal/xz/xz.go:109 [saut] return bad("reserved stream flags") | 
+T 914 internal/xz/xz.go:112 [saut] return bad("stream header CRC32 mismatch") | échec, internal/xz
+N 915 internal/xz/xz.go:115 [saut] return bad("unsupported check type %#x", h[7]) | 
+N 916 internal/xz/xz.go:158 [saut] return bad("truncated input") | 
+N 917 internal/xz/xz.go:185 [fin] return 0, bad("integer too long") | 
+N 918 internal/xz/xz.go:175 [saut] return 0, bad("truncated integer") | 
+N 919 internal/xz/xz.go:180 [saut] return 0, bad("non-minimal integer") | 
+N 920 internal/xz/xz.go:198 [saut] return bad("index lists %d blocks, %d decoded", n, len(x.records)) | 
+T 921 internal/xz/xz.go:210 [saut] return bad("index record differs from the block") | échec, internal/xz
+N 922 internal/xz/xz.go:216 [saut] return bad("index padding") | 
+T 923 internal/xz/xz.go:225 [saut] return bad("index CRC32 mismatch") | échec, internal/xz
+T 924 internal/xz/xz.go:233 [saut] return bad("stream footer CRC32 mismatch") | échec, internal/xz
+T 925 internal/xz/xz.go:236 [saut] return bad("backward size differs from the index size") | échec, internal/xz
+T 926 internal/xz/xz.go:239 [saut] return bad("stream footer differs from the header") | échec, internal/xz
+N 927 internal/xz/xz.go:251 [saut] return bad("stream padding not a multiple of four") | 
+N 928 internal/xz/xz.go:264 [saut] return bad("stream padding not a multiple of four") | 
+T 929 internal/xz/xz.go:306 [saut] return nil, bad("block header CRC32 mismatch") | échec, internal/xz
+N 930 internal/xz/xz.go:310 [saut] return nil, bad("reserved block flags") | 
+N 931 internal/xz/xz.go:317 [saut] return nil, bad("block compressed size") | 
+N 932 internal/xz/xz.go:324 [saut] return nil, bad("block uncompressed size") | 
+N 933 internal/xz/xz.go:329 [saut] return nil, bad("filter chains other than LZMA2 alone are not supported") | 
+N 934 internal/xz/xz.go:333 [saut] return nil, bad("filter %#x not supported (LZMA2 only)", id) | 
+N 935 internal/xz/xz.go:337 [saut] return nil, bad("LZMA2 properties size") | 
+N 936 internal/xz/xz.go:341 [saut] return nil, bad("LZMA2 dictionary size") | 
+N 937 internal/xz/xz.go:345 [saut] return nil, bad("block header padding") | 
+N 938 internal/xz/xz.go:376 [saut] return nil, false, bad("block larger than its header says") | 
+T 939 internal/xz/xz.go:385 [saut] return [2]uint64{}, bad("compressed size differs from the block header") | échec, internal/xz
+T 940 internal/xz/xz.go:388 [saut] return [2]uint64{}, bad("uncompressed size differs from the block header") | échec, internal/xz
+N 941 internal/xz/xz.go:393 [saut] return [2]uint64{}, bad("block padding") | 
+T 942 internal/xz/xz.go:409 [saut] return [2]uint64{}, bad("block check mismatch") | échec, internal/xz

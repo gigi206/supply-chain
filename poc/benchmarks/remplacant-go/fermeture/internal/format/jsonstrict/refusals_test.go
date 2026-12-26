@@ -5,7 +5,8 @@ import (
 	"testing"
 )
 
-// Refusals reached without effect until then (cadrage-mutations.md, « Les 39 refus atteints sans effet »): a document cut inside its list.
+// A document cut inside its list. Two refusals stop it, the one of the closing bracket and the one of what follows the document: the
+// test holds that one of them does, not which (cadrage-mutations.md, « Les 39 refus atteints sans effet »).
 func TestCutListRefused(t *testing.T) {
 	if _, err := Unmarshal([]byte("[1, 2]")); err != nil {
 		t.Fatal(err)

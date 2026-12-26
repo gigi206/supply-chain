@@ -1,5 +1,5 @@
 # Les 39 refus « atteints sans effet » (verdict A) du passage du 2026-12-26, tirés de mutations-go-2.txt le 2026-12-26T10:55:34Z.
-# Lue par comparer.py et sans_refus.sh, qui cherchent le titre « ## sensibles » : ici, ce sont les refus visés, sensibles ou non.
+# Lue par comparer.py et sans_refus.sh, qui cherchent le titre qui suit : ici, ce sont les refus visés, sensibles ou non.
 ## sensibles
 A  internal/closure  internal/closure/cargo.go:39 return "", "", common.Refuse("cargo: not found in PATH (or CLOSURE_CARGO)")
 A  internal/closure  internal/closure/cargo.go:140 return nil, common.Refuse("cargo: %s/%s is not an archive of Cargo.lock", r.Name(), x.Name())

@@ -1,0 +1,40 @@
+# sans_refus.sh, 2026-12-26T11:26:29Z : première plainte des essais refusals_test.go quand le refus est neutralisé
+A | internal/closure/cargo.go:39 | -
+A | internal/closure/cargo.go:140 | -
+A | internal/closure/cargo.go:204 | -
+A | internal/closure/closure.go:235 | -
+T | internal/closure/fetch.go:425 | refusals_test.go:402: derived .pom without supplement: refusal of pkg:maven/p/p@1 (another entry of the lockfile.json is refused) not in the SBOM: [[supply-chain:closure-complete no] [supply-chain:refusal 2]]
+T | internal/closure/maven.go:90 | refusals_test.go:315: refusal holding "coordinates not in a plain form" expected, got <nil>
+T | internal/closure/maven.go:231 | refusals_test.go:330: refusal holding "missing from CLOSURE_MAVEN_PLUGINS" expected, got open ~/.cache/supply-chain-argo-l3/remplacant-go/mutations-go/tmp/TestMavenRefusalsAlone15764165/004/g/p/1/p-1.jar: no such file or directory
+T | internal/closure/maven.go:324 | refusals_test.go:323: refusal holding "missing from Maven's repository" expected, got <nil>
+T | internal/closure/maven.go:353 | refusals_test.go:351: refusal holding "CLOSURE_MAVEN is not an absolute path" expected, got <nil>
+T | internal/closure/maven.go:370 | refusals_test.go:352: refusal holding "not bin/mvn of an apache-maven-* directory" expected, got <nil>
+T | internal/closure/maven.go:507 | refusals_test.go:402: derived .pom without supplement: refusal of pkg:maven/p/p@1 (another entry of the lockfile.json is refused) not reported: [{Purl:pkg:maven/g/a@1 Reason:.pom missing from the lockfile (derived from the artifact)} {Purl:pkg:maven/g/a@1 Reason:maven: package pkg:maven/p/p@1 refused: another entry of the lockfile.json is refused, mvn did not run}]
+T | internal/closure/maven.go:517 | refusals_test.go:403: output path: refusal of pkg:maven/p/p@1 (maven: the output path) not reported: [{Purl:pkg:maven/g/a@1 Reason:maven: package pkg:maven/p/p@1 refused: maven: the output path '~/.cache/supply-chain-argo-l3/remplacant-go/mutations-go/tmp/TestRefusedMavenPackageReported966514801/004/a b/.tmp-maven' holds a blank, a comma or a character Maven's launcher would interpret: place the output elsew
+T | internal/closure/maven.go:560 | refusals_test.go:404: changed jar: refusal of pkg:maven/p/p@1 (maven: g/a/1/a-1.jar) not reported: [{Purl:pkg:maven/g/a@1 Reason:maven: package pkg:maven/p/p@1 refused: maven: g/a/1/a-1.jar (https://repo.maven.apache.org/maven2/g/a/1/a-1.jar): sha256 digest mismatch: expected 0163f1eea7894350060624d3…, got d67e2e944994496c8d8ec76e…} {Purl:pkg:maven/g/a@1 Reason:maven: package pkg:maven/p/p@1 refused: maven: g/a/1/a-1
+A | internal/closure/npm.go:316 | -
+T | internal/closure/pip.go:90 | refusals_test.go:455: refusal holding "unreadable wheel name" expected, got <nil>
+T | internal/closure/yarn.go:167 | refusals_test.go:473: rejected for its resolution expected, got yarn: : protocol unknown: is not served by closure (only npm:, workspace:, yarn's built-in patch:)
+A | internal/closure/yarn.go:305 | -
+T | internal/closure/yarn.go:473 | refusals_test.go:504: another suffix: unexpected entry expected, got [{a-npm-1.0.0-0123456789-10c0.zip.tmp [80 75 3 4 20 0 8 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 27 0 0 0 110 111 100 101 95 109 111 100 117 108 101 115 47 97 47 112 97 99 107 97 103 101 46 106 115 111 110 123 34 110 97 109 101 34 58 32 34 97 34 125 80 75 7 8 231 116 201 89 13 0 0 0 13 0 0 0 80 75 1 2 20 3 20 0 8 0 0 0 0 0 0 0 231 116 201 89 13 0 0 0 1
+A | internal/closure/yarn.go:492 | -
+T | internal/closure/yarn.go:519 | refusals_test.go:535: refusal holding "no supplement for the conditional entry" expected, got the supplement has no sha512 nor sha256
+T | internal/closure/yarn.go:535 | refusals_test.go:533: refusal holding "the archive differs from the supplement" expected, got <nil>
+T | internal/closure/yarn1.go:195 | refusals_test.go:443: refusal holding "missing from yarn's mirror" expected, got <nil>
+T | internal/closure/yarn1.go:329 | refusals_test.go:433: changed archive: refusal of pkg:npm/p@1.0.0 (yarn 1: ) not reported: [{Purl:pkg:npm/x@1.0.0?download_url=https://github.com/a/x/archive/c.tar.gz Reason:yarn 1: package pkg:npm/p@1.0.0 refused: yarn 1: c.tar.gz (https://github.com/a/x/archive/c.tar.gz): sha256 digest mismatch: expected 7a162c4a4c1f510b6ef0f961…, got 6cc4e7cac05021a853ada1aa…}]
+T | internal/common/util.go:74 | refusals_test.go:35: "QUJD\n": refusal of the length expected, got "ABC" <nil>
+A | internal/common/util.go:106 | -
+T | internal/debian/control.go:74 | refusals_test.go:38: "Package: a\nno field here\n": no field name expected, got [{[Package no field here] map[no field here: package:a]}] <nil>
+T | internal/debian/version.go:173 | refusals_test.go:50: "perl:any [amd64]": restriction expected, got [[perl:any [amd64]]] <nil>
+T | internal/digest/digest.go:100 | refusals_test.go:153: CRC of a member: refusal holding "unreadable Go archive" expected, got <nil>
+A | internal/format/jsonstrict/jsonstrict.go:89 | -
+A | internal/format/yamlstrict/yamlstrict.go:388 | -
+T | internal/hermeto/input.go:140 | refusals_test.go:49: a/../b: &{[{npm a/../b {[] [] [] map[] false false false }}] map[npm:true] false <nil> false} <nil>
+A | internal/hermeto/input.go:224 | -
+A | internal/lockfiles/others.go:921 | -
+A | internal/lockfiles/python.go:392 | -
+T | internal/network/network.go:148 | refusals_test.go:69: refusal expected, got "" https://registry.npmjs.org/x: Get "https://example.org/x": not listed
+T | internal/network/proxy.go:252 | refusals_test.go:59: https://cdn.example.org/repository/cargo-proxy/crates: refusal expected, got "https://n.example.org/repository/cargo-proxy/crates" <nil>
+A | internal/network/proxy.go:264 | -
+T | internal/regproxy/settings.go:89 | refusals_test.go:41: <nil>: unexpected key expected, got <nil>
+T | internal/xz/lzma2.go:465 | refusals_test.go:146: "LZMA match crosses the chunk end" expected, got <nil>

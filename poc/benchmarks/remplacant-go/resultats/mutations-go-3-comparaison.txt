@@ -1,0 +1,20 @@
+sites : 942 puis 942 ; mêmes sites : True
+tenus : 362 puis 387
+passages : {'A->T': 25}
+perdus : aucun
+visés : 39 ; verdicts après : {'A': 14, 'T': 25}
+  visé, non tenu : A internal/closure/cargo.go:39 return "", "", common.Refuse("cargo: not found in PATH (or CLOSURE_CARGO)") | go test internal/closure
+  visé, non tenu : A internal/closure/cargo.go:140 return nil, common.Refuse("cargo: %s/%s is not an archive of Cargo.lock", r.Name(), x.Name()) | go test internal/closure
+  visé, non tenu : A internal/closure/cargo.go:204 return false, common.Refuse("cargo registry proxy: config.json refused the credentials (%d): cargo not run", r.Code) | go test internal/clos
+  visé, non tenu : A internal/closure/closure.go:235 return nil, common.Refuse("%s", *e.Pattern) | go test internal/closure
+  visé, non tenu : A internal/closure/npm.go:316 return nil, common.Refuse("npm: %s: %v", filepath.Base(f), err) | go test internal/closure
+  visé, non tenu : A internal/closure/yarn.go:305 return gateRejected("yarn: %s: %v", rel, err) | go test internal/hermeto
+  visé, non tenu : A internal/closure/yarn.go:492 return nil, fmt.Errorf("yarn: %s matches no yarn.lock checksum", d.Name()) | go test internal/closure
+  visé, non tenu : A internal/common/util.go:106 return nil, &Refusal{Reason: err.Error()} | go test  ; 113 cas de lecteurs
+  visé, non tenu : A internal/format/jsonstrict/jsonstrict.go:89 return nil, fmt.Errorf("unreadable JSON: %v", err) | go test  ; 3 cas de lecteurs
+  visé, non tenu : A internal/format/yamlstrict/yamlstrict.go:388 return nil, unreadable("line %d: indentation", l.lines[l.pos].n) | go test  ; 63 cas de lecteurs
+  visé, non tenu : A internal/hermeto/input.go:224 return nil, fail(codeInvalid, "input: generic: lockfile must be a non-empty relative path") | go test internal/hermeto
+  visé, non tenu : A internal/lockfiles/others.go:921 return "", "", refusals("missing file: %s", name) | go test internal/lockfiles
+  visé, non tenu : A internal/lockfiles/python.go:392 return LockData{}, refusals("source: dictionary expected") | go test  ; 2 cas de lecteurs
+  visé, non tenu : A internal/network/proxy.go:264 return "", common.Refuse("cargo registry proxy: dl with {sha256-checksum} is not served by closure") | go test internal/network
+gagnés sans être visés :

@@ -130,6 +130,23 @@ Après « Continue » du propriétaire. Son choix du 26/12 (« sans rejeu comple
 - **AE-3** : 942 sites, aucun refus perdu, total entre 388 et 392. **N-mutations restera non tenu.** Confiance moyenne.
 - **AE-4** : aucun essai ne montre de défaut de closure. Confiance moyenne. Un défaut trouvé est consigné, pas corrigé.
 
-**Premier lancement arrêté** (2026-12-26T10:57:32Z à 11:11:35Z) : le groupe a atteint ses 6 Go et le noyau a tué le script du banc au lieu du mutant, de même priorité. Aucun journal écrit. Au passage de 10:06Z, le noyau avait déjà tué 13 mutants ainsi. Banc corrigé le 2026-12-26T11:12:03Z : les mutants sont désormais tués les premiers, comme avant leur mort compte comme « tenu ». Prédictions inchangées. Vu avant l'arrêt : témoins verts, binaire `a1f65bbb…`, 318 refus tenus par `go test` (25 de plus que le matin, pour 26 visés).
+**Premier lancement arrêté** (2026-12-26T10:57:32Z à 11:11:35Z) : le groupe a atteint ses 6 Go et le noyau a tué le script du banc au lieu du mutant, de même priorité. Aucun journal écrit. Au passage de 10:06Z, le noyau avait déjà tué 13 mutants ainsi. Banc corrigé le 2026-12-26T11:12:03Z : les mutants sont désormais tués les premiers ; leur mort compte comme « tenu », ce qui était déjà le cas. Prédictions inchangées. Vu avant l'arrêt : témoins verts, binaire `a1f65bbb…`, 318 refus tenus par `go test` (25 de plus que le matin, pour 26 visés).
 
 **Défaut mineur trouvé avant le banc, donc AE-4 fausse** : `util.go`:74 ne regarde que la longueur, et le décodeur de Go saute les retours à la ligne. Un `contentHash` NuGet qui en contient quatre est lu, alors que Python (`validate=True`) le refuse. Mesuré à part. L'empreinte lue est la même et reste vérifiée : aucun fichier n'entre à tort. Non corrigé : tout changement du code impose le rejeu complet.
+
+### Verdicts des 39 (passage du 2026-12-26, 11:12:07Z à 11:26:24Z ; écrit le 2026-12-26T11:27:10Z)
+
+Neuf fichiers `refusals_test.go`, aucun autre changement dans `fermeture/`. Témoins verts, 0 KO : [journal](resultats/mutations-go-3.txt), [comparaison avec 10:06Z](resultats/mutations-go-3-comparaison.txt), [closure sans chaque refus](resultats/mutations-go-3-sans-refus.txt). Le noyau a tué 9 mutants au plafond de mémoire, jamais le script.
+
+**387 refus sur 942 sont tenus (41,1 %)**, contre 362 : 318 par `go test`, 69 par les lecteurs seuls. **N-mutations reste non tenu** : 555 ne le sont pas (515 jamais atteints, 26 relayés, 14 atteints sans effet).
+
+- **AE-1 fausse d'un refus** : 25 sur 26. `jsonstrict.go`:89 était mal lu : une liste coupée est refusée juste après par « extra data ». Il rejoint ceux dont seul le texte change (11 au lieu de 10). Son essai reste, avec un commentaire corrigé après le passage : il tient qu'une liste coupée est refusée, pas par lequel des deux.
+- **AE-2 tenue** : binaire recompilé `a1f65bbb…`.
+- **AE-3 fausse d'une unité** : 387, pour 388 à 392 prédits. Mêmes 942 sites, aucun refus perdu.
+- **AE-4 fausse** : le défaut mineur du `contentHash` NuGet, plus haut.
+
+**Mesuré en neutralisant chacun des 25** : closure accepte l'entrée fautive 16 fois ; un refus disparaît du compte rendu 5 fois, dont une dans le SBOM seul ; un autre refus prend le relais avec une autre conséquence 4 fois. Ces 16 acceptations sont celles de la fonction essayée seule. Dans un vrai lancement, un contrôle suivant peut encore arrêter l'entrée : par exemple, `pipRun` compare le nom du fichier écrit par pip.
+
+**Restent 14 refus atteints sans effet**, sans essai par choix : 11 dont seul le texte change, 3 doublés par le même refus au mot près.
+
+**Non fait** : rejeu complet, mutants sur les bancs de récupération, correction du défaut du `contentHash`.
