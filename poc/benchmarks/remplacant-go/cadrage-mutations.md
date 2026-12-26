@@ -448,3 +448,30 @@ Quatre fichiers d'essais (`refusals_test.go` de `cmd/closure`, `network`, `regpr
 - **Les 53 entrées jugées par l'oracle** ont été récrites en Python d'après les essais Go ; ce ne sont pas les mêmes octets. Les deux essais renforcés ensuite n'ont pas de juge.
 - **Limite de `TestLocalFileUnreadableRefused`** : il est sauté en entier si les essais tournent en root. `before.go`:174 et 188 ne seraient alors plus tenus, sans que rien ne le dise. Le banc tourne en utilisateur ordinaire.
 - **`network.go`:177** : « que l'empreinte refuserait ensuite » est lu, et ne vaut que pour les fichiers qui ont une empreinte. Un index ou un `config.json` coupé serait seulement analysé.
+
+## 138 refus « jamais atteints » autour des gestionnaires et de git (tri et prédictions écrits avant les essais, 2026-12-26T18:46:42Z)
+
+Après « Continue » du propriétaire. Tranche : les 138 refus d'`internal/closure` laissés de côté par la précédente. Même extension par la session du choix « sans rejeu complet », même limite : seulement des fichiers `_test.go`. Liste : [`mutations-go-outils.txt`](resultats/mutations-go-outils.txt).
+
+**De faux outils, dans les essais seulement** : un script de shell tient la place de npm, pnpm, yarn, cargo, gem, mvn, go ou git, comme dans les essais déjà écrits. Il sert à montrer ce que closure fait d'un outil qui échoue ou qui rend autre chose. Rien ne change dans closure, qui lance toujours les vrais binaires. Ces essais ne prouvent donc rien sur le comportement des vrais gestionnaires.
+
+**Même règle** : un essai seulement si le refus change autre chose que le texte. Un **paquet absent de la liste des refus** ou un **autre code de sortie** compte comme autre chose.
+
+| Sans le refus (lu dans le code) | Refus |
+|---|---|
+| **La fonction accepterait (66)** | `after.go`:74, 95, 98 ; `cargo.go`:378, 401, 472 ; `gem.go`:86, 131, 136, 283 ; `git.go`:96, 132, 150, 158 ; `maven.go`:103, 297, 375, 381, 537, 606, 661 ; `npm.go`:104, 108, 114, 170, 358, 467, 487, 524, 728, 765, 771, 812, 878, 915, 926 ; `pip.go`:134 ; `pnpm.go`:144, 395, 499, 516, 551, 683, 687, 696, 712, 720, 726 ; `yarn.go`:154, 180, 255, 260, 336, 443, 454, 464, 560, 632 ; `yarn1.go`:228, 234, 388, 423, 428, 436, 445, 487 |
+| **closure planterait (16)** | `after.go`:48, 54, 82, 90 ; `git.go`:53 ; `maven.go`:214 ; `npm.go`:320, 754, 807 ; `pip.go`:256 ; `pnpm.go`:716 ; `yarn.go`:195, 309, 581, 627 ; `yarn1.go`:99 |
+| **Le paquet refusé manquerait à la liste des refus (22)** | `after.go`:396, 485 ; `cargo.go`:309, 318, 334 ; `gomod.go`:644, 668 ; `maven.go`:547, 579 ; `npm.go`:635, 646, 681, 689 ; `pnpm.go`:232, 239, 253, 280, 293 ; `yarn.go`:713 ; `yarn1.go`:297, 316, 348 |
+| **La façade sortirait avec un autre code (1)** | `yarn.go`:244 : « non pris en charge » (8) au lieu de « rejeté » (5) |
+| **Le texte seul change, pas d'essai (28)** | `after.go`:39, 71, 562 ; `cargo.go`:48, 173 ; `gem.go`:227, 236 ; `git.go`:121 ; `maven.go`:358, 367, 422 ; `npm.go`:93, 829 ; `pip.go`:189, 198 ; `pnpm.go`:110, 119, 505, 662 ; `yarn.go`:146, 150, 163, 236, 240, 301, 600 ; `yarn1.go`:383, 467 |
+| **Inatteignable, pas d'essai (3)** | `after.go`:569 (l'empreinte vient d'être calculée sur le même zip) ; `cargo.go`:150 (deux archives de même sha256) ; `maven.go`:384 (`java` vient d'être trouvé) |
+| **Atteignable, pas d'essai pour son coût (2)** | `gem.go`:461 et `pip.go`:371 : un fichier de plus de 1 Gio, lu en mémoire à chaque mutant |
+
+**Limites de ces essais, lues** : `gem.go`:131, `pip.go`:256 et `maven.go`:214 (liste embarquée dans le binaire) ne s'atteignent que par la fonction seule. Accepter veut dire ici « la fonction rend un résultat » : un contrôle suivant, l'empreinte surtout, peut encore arrêter l'entrée.
+
+- **CS-1** : les 105 refus essayés passent à « tenu par `go test` », les 33 autres non. Confiance moyenne : c'est la prédiction qui a échoué au premier passage de la tranche précédente.
+- **CS-2** : le binaire recompilé reste `a1f65bbb…`. Confiance haute.
+- **CS-3** : 942 sites, aucun refus perdu, total entre 794 et 802. **N-mutations restera non tenu.** Confiance moyenne.
+- **CS-4** : les essais ne montrent pas d'autre défaut que celui qui suit. Confiance moyenne.
+
+**Un défaut mineur trouvé pendant le tri, non corrigé (dix-septième)** : `npm.go`:687. Quand npm a tout rendu mais qu'une archive ne peut pas être inscrite (mesuré avec une dépendance https dont l'archive est illisible), celles déjà inscrites du même paquet restent comptées comme récupérées dans le SBOM et dans `closure.json`. Le cadrage de npm dit « tout ou rien », et yarn 1 marque bien toutes les entrées non closes. Le refus du paquet est inscrit, le SBOM dit `closure-complete: no` et le lancement est un échec : aucune archive non vérifiée n'entre. Chez npm comme chez yarn 1, le fichier déjà écrit reste sur le disque et dans la liste des fichiers.
