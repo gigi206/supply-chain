@@ -83,3 +83,13 @@ T | internal/rpm/rich.go:119 | refusals_test.go:96: a b): refusal holding "no pa
 T | internal/rpm/rich.go:123 | refusals_test.go:96: (a and b) c: refusal holding "trailing text" expected, got <nil>
 # rejoué seul le 2026-12-26T12:50:54Z, essai complété (un arbre sans espace ni octet nul, avant l'arbre coupé) :
 T | internal/gitrepo/gitrepo.go:110 | panic: runtime error: slice bounds out of range [:-1] [recovered, repanicked]
+# neuf lignes coupées plus haut par un retour à la ligne dans la plainte, relues le 2026-12-26T12:53:02Z, une plainte par cas :
+T | internal/debian/control.go:108 | refusal holding "not a clearsigned message" expected, got <nil>
+T | internal/debian/control.go:118 | refusal holding "unexpected armor header" expected, got <nil>
+T | internal/debian/control.go:130 | refusal holding "is not escaped" expected, got <nil>
+T | internal/debian/control.go:157 | refusal holding "SHA256 line unreadable" expected, got <nil>;refusal holding "SHA256 line unreadable" expected, got <nil>
+T | internal/debian/control.go:160 | refusal holding "size unreadable" expected, got <nil>;refusal holding "size unreadable" expected, got <nil>
+T | internal/debian/control.go:165 | refusal holding "no SHA256 field" expected, got <nil>
+T | internal/debian/deb.go:36 | refusal holding "ar header magic" expected, got <nil>
+T | internal/debian/deb.go:42 | refusal holding "ar member size" expected, got <nil>;panic: runtime error: slice bounds out of range [:69] with capacity 60 [recovered, repanicked]
+T | internal/debian/deb.go:48 | refusal holding "ar padding" expected, got <nil>
