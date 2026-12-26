@@ -100,13 +100,13 @@ Onze fichiers `refusals_test.go`, aucun autre changement dans `fermeture/`. Tém
 | **Tenus, sur 942** | **306 (32,5 %)** | **362 (38,4 %)** |
 | Refus sensibles visés, sur 59 | 0 | 55 |
 
-- **RS-1 tenue** : 55 refus visés tenus ; les 4 restants sont ceux annoncés. Qu'ils soient inatteignables est lu dans le code, pas mesuré.
+- **RS-1 tenue** : 55 refus visés tenus ; les 4 restants sont ceux annoncés. Qu'ils soient inatteignables est lu dans le code, pas mesuré : dans `internal/environment`, une seule variable est posée deux fois (`PNPM_CONFIG_TRUST_LOCKFILE`), avec la même valeur ; aucune `YARN_*` hors de la famille `yarn` ; aucun lien n'est créé.
 - **RS-2 tenue** : binaire recompilé `a1f65bbb…`.
 - **RS-3 tenue** : les mêmes 942 sites, aucun refus perdu. Un refus gagné sans être visé : `network.go`:150.
 - **RS-4 tenue** : aucun essai n'a montré de défaut de closure.
 
-**Ce que ces essais tiennent vraiment** ([mesuré](resultats/mutations-go-2-sans-refus.txt) en neutralisant chaque refus) : sans lui, closure accepte l'entrée 46 fois et plante 2 fois (`control.go`:124, `proxy.go`:299). Les 7 autres fois, un autre refus arrête l'entrée : l'essai ne tient que la raison donnée. Le compte est celui prédit, la liste non : `maven.go`:618 protège vraiment, et `sources.go`:174 ne tient que par le texte (un digest absent est refusé juste après).
+**Ce que ces essais tiennent vraiment** ([mesuré](resultats/mutations-go-2-sans-refus.txt) en neutralisant chaque refus) : sans lui, closure accepte l'entrée 46 fois et plante 2 fois (`control.go`:124, `proxy.go`:299). Les 7 autres fois, un autre refus arrête l'entrée : l'essai ne tient que la raison donnée. Deux des 46 acceptations ne valent que pour la fonction appelée seule : dans un vrai lancement, une porte passe avant `sources.go`:105, et `Fetch` résout les liens avant `yarn1.go`:504. Le compte est celui prédit, la liste non : `maven.go`:618 protège vraiment, et `sources.go`:174 ne tient que par le texte (un digest absent est refusé juste après).
 
-**N-mutations reste non tenu** : 580 refus sur 942 n'ont pas d'essai dans ce périmètre. Aucun n'est plus « sensible et sans trace », sauf les 4 inatteignables ; ce tri se fait sur les mots du message et peut en oublier.
+**N-mutations reste non tenu** : 580 refus sur 942 ne sont pas tenus dans ce périmètre (515 jamais atteints, 39 atteints sans effet, 26 relayés). Aucun n'est plus « sensible et sans trace », sauf les 4 inatteignables ; ce tri se fait sur les mots du message et peut en oublier.
 
-**Non fait** : le rejeu complet (choix du propriétaire), les mutants sur les bancs de récupération, les 39 refus atteints sans effet. Après le passage, un seul commentaire d'essai a été corrigé (`sources.go`:174, « text only »).
+**Non fait** : le rejeu complet (choix du propriétaire), les mutants sur les bancs de récupération, les 39 refus atteints sans effet. Après le passage, un seul commentaire d'essai a été corrigé (`sources.go`:174, « text only ») : il décale d'une ligne les renvois 230 et suivants vers les essais d'`internal/closure`. `mutations-go-journaux.txt` reste la liste du 25/12, que lisent `comparer.py` et `sans_refus.sh` : ne pas la régénérer.
