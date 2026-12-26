@@ -286,6 +286,7 @@ func (z *lzma2) chunk() ([]byte, bool, error) {
 	case c == 0x01 || c == 0x02:
 		if c == 0x01 {
 			z.resetDict()
+			z.propsSet = false // xz asks for new properties after a dictionary reset
 		} else if z.needDict {
 			return nil, false, bad("LZMA2 dictionary not reset first")
 		}
@@ -417,7 +418,7 @@ func (z *lzma2) decode(n int) error {
 				return bad("LZMA end marker inside LZMA2")
 			}
 		} else {
-			if z.position() == 0 {
+			if !d.full && d.pos == 0 { // not the position: its 32 bits come back to zero every 4 GiB
 				return bad("LZMA repeated match at the start")
 			}
 			if r.bit(&z.isRepG0[z.state]) == 0 {

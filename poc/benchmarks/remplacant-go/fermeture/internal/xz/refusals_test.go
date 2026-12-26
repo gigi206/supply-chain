@@ -294,7 +294,7 @@ func TestChunkFieldsRefusedAlone(t *testing.T) {
 		{chunks(zeroChunk(0xC0, lcLpPb)), 1, "LZMA2 dictionary not reset first"},
 		{chunks(zeroChunk(0x60, lcLpPb)), 1, "LZMA2 control byte 0x60"},
 		{chunks(rawChunk(1, "a"), zeroChunk(0xA0)), 2, "LZMA2 properties missing"},
-		{chunks(first, rawChunk(1, "a"), zeroChunk(0x80)), 3, "LZMA2 state not reset after an uncompressed chunk"},
+		{chunks(first, rawChunk(2, "a"), zeroChunk(0x80)), 3, "LZMA2 state not reset after an uncompressed chunk"},
 	} {
 		refusedFor(t, rawStream{comp: c.comp, size: c.size}.bytes(t), c.reason)
 	}

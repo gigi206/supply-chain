@@ -261,7 +261,9 @@ func (db *DB) cells(n int) (byte, []cell, int, error) {
 }
 
 // walk visits the payloads of every row of the B-tree rooted at root, in order. index says what kind of tree is expected:
-// an index B-tree (a WITHOUT ROWID table: its interior cells are rows too) or a table B-tree.
+// an index B-tree (a WITHOUT ROWID table: its interior cells are rows too) or a table B-tree. As SQLite, it reads twenty pages from
+// the root to a leaf at most, and refuses a page without a cell, but for an empty leaf at the root and for page 1, which may be an
+// interior page whose only child is on the right.
 func (db *DB) walk(root int, index bool, visit func([]byte) error) error {
 	seen := map[int]bool{}
 	var rec func(n, depth int) error
@@ -269,8 +271,8 @@ func (db *DB) walk(root int, index bool, visit func([]byte) error) error {
 		if seen[n] {
 			return refuse("loop in a B-tree (page %d)", n)
 		}
-		if depth > 64 {
-			return refuse("B-tree deeper than 64 levels")
+		if depth >= 20 {
+			return refuse("B-tree deeper than 20 pages")
 		}
 		seen[n] = true
 		t, cs, right, err := db.cells(n)
@@ -280,8 +282,12 @@ func (db *DB) walk(root int, index bool, visit func([]byte) error) error {
 		if (index && (t == 5 || t == 13)) || (!index && (t == 2 || t == 10)) {
 			return refuse("page %d: B-tree page type %d in a %s tree", n, t, map[bool]string{true: "index", false: "table"}[index])
 		}
+		interior := t == 2 || t == 5
+		if len(cs) == 0 && (depth > 0 || interior && n != 1) {
+			return refuse("page %d: B-tree page without a cell", n)
+		}
 		for _, c := range cs {
-			if t == 2 || t == 5 {
+			if interior {
 				if err := rec(c.child, depth+1); err != nil {
 					return err
 				}
@@ -292,7 +298,7 @@ func (db *DB) walk(root int, index bool, visit func([]byte) error) error {
 				}
 			}
 		}
-		if t == 2 || t == 5 {
+		if interior {
 			return rec(right, depth+1)
 		}
 		return nil
@@ -320,12 +326,12 @@ func record(b []byte) ([]any, error) {
 	}
 	var r []any
 	d := int(hs)
-	need := func(n int) ([]byte, error) {
-		if d+n > len(b) {
+	need := func(n uint64) ([]byte, error) {
+		if n > uint64(len(b)-d) {
 			return nil, refuse("record value leaves the record")
 		}
-		v := b[d : d+n]
-		d += n
+		v := b[d : d+int(n)]
+		d += int(n)
 		return v, nil
 	}
 	for _, t := range types {
@@ -334,7 +340,7 @@ func record(b []byte) ([]any, error) {
 			r = append(r, nil)
 		case t >= 1 && t <= 6:
 			n := []int{0, 1, 2, 3, 4, 6, 8}[t]
-			v, err := need(n)
+			v, err := need(uint64(n))
 			if err != nil {
 				return nil, err
 			}
@@ -355,13 +361,13 @@ func record(b []byte) ([]any, error) {
 		case t == 9:
 			r = append(r, int64(1))
 		case t >= 12 && t%2 == 0:
-			v, err := need(int((t - 12) / 2))
+			v, err := need((t - 12) / 2)
 			if err != nil {
 				return nil, err
 			}
 			r = append(r, append([]byte(nil), v...))
 		case t >= 13:
-			v, err := need(int((t - 13) / 2))
+			v, err := need((t - 13) / 2)
 			if err != nil {
 				return nil, err
 			}

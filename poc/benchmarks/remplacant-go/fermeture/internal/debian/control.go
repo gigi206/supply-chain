@@ -7,6 +7,7 @@ import (
 	"bufio"
 	"fmt"
 	"io"
+	"strconv"
 	"strings"
 )
 
@@ -152,11 +153,11 @@ func ReleaseSHA256(p Paragraph) (map[string]IndexFile, error) {
 		if len(f) == 0 {
 			continue
 		}
-		var size int64
 		if len(f) != 3 || len(f[0]) != 64 || !isHex(f[0]) {
 			return nil, fmt.Errorf("Release: SHA256 line unreadable: %q", l)
 		}
-		if _, err := fmt.Sscan(f[1], &size); err != nil || size < 0 {
+		size, err := strconv.ParseInt(f[1], 10, 64)
+		if err != nil || strings.Trim(f[1], "0123456789") != "" {
 			return nil, fmt.Errorf("Release: size unreadable: %q", l)
 		}
 		out[f[2]] = IndexFile{SHA256: f[0], Size: size, Path: f[2]}

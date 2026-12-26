@@ -188,20 +188,7 @@ func TestTreePagesRefusedAlone(t *testing.T) {
 		_, err = db.Keys("a")
 		return err
 	}
-	deep := func(last int) func(b []byte) []byte { // interior pages from 2 on, each one the only child of the one before
-		return func(b []byte) []byte {
-			b = append(b, make([]byte, (last-2)*512)...)
-			for n := 2; n < last; n++ {
-				setPage(b, n, 2, uint32(n+1))
-			}
-			setPage(b, last, 10, 0)
-			return b
-		}
-	}
-	if err := keys(deep(66)); err != nil {
-		t.Fatalf("64 levels: %v", err)
-	}
-	refused(t, keys(deep(67)), "B-tree deeper than 64 levels")
+	// depth: defects_test.go, TestTreeShapeLikeSQLite
 	refused(t, keys(func(b []byte) []byte { setPage(b, 2, 0, 0); return b }), "page 2: B-tree page type 0")
 	refused(t, keys(func(b []byte) []byte { setPage(b, 2, 13, 0); return b }), "page 2: B-tree page type 13 in a index tree")
 	refused(t, keys(func(b []byte) []byte { setPage(b, 2, 2, 2, 510); return b }), "page 2: cell 0 leaves the page")

@@ -242,7 +242,7 @@ func Read(b []byte) (Package, error) {
 	dirs, bases, idx := h.strings(tagDirNames), h.strings(tagBaseNames), h.ints(tagDirIndexes)
 	modes, fflags := h.ints(tagFileModes), h.ints(tagFileFlags)
 	for i, b := range bases {
-		if i >= len(idx) || int(idx[i]) >= len(dirs) {
+		if i >= len(idx) || idx[i] >= uint64(len(dirs)) {
 			return p, fmt.Errorf("rpm: file list inconsistent")
 		}
 		f := File{Path: dirs[idx[i]] + b}

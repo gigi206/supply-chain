@@ -68,10 +68,14 @@ func SRI(v string) (Digests, error) {
 	return r, nil
 }
 
-// b64Strict follows base64.b64decode(validate=True): padding required according to the length.
+// b64Strict follows base64.b64decode(validate=True): padding required according to the length, no line break (Go's decoder skips
+// them).
 func b64Strict(s string) ([]byte, error) {
 	if len(s)%4 != 0 {
 		return nil, errors.New("length")
+	}
+	if strings.ContainsAny(s, "\r\n") {
+		return nil, errors.New("line break")
 	}
 	return base64.StdEncoding.Strict().DecodeString(s)
 }
