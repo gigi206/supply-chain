@@ -17,3 +17,14 @@ func TestCutListRefused(t *testing.T) {
 		}
 	}
 }
+
+// Refusal never reached until then (cadrage-mutations.md, « 100 refus jamais atteints des lecteurs de formats »): Go's decoder replaces
+// the bytes that are not UTF-8, it does not refuse them.
+func TestInvalidUTF8Refused(t *testing.T) {
+	if v, err := Unmarshal([]byte("\"\u00e9\"")); err != nil || v != "\u00e9" {
+		t.Fatalf("%v %v", v, err)
+	}
+	if v, err := Unmarshal([]byte("\"\xe9\"")); err == nil || err.Error() != "unreadable JSON: invalid UTF-8" {
+		t.Errorf("invalid UTF-8 expected, got %q %v", v, err)
+	}
+}

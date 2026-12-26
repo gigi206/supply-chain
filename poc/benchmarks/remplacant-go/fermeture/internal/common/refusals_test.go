@@ -2,6 +2,8 @@ package common
 
 import (
 	"encoding/base64"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -35,4 +37,32 @@ func TestB64StrictLineBreakRefused(t *testing.T) {
 			t.Errorf("%q: refusal of the length expected, got %q %v", s, b, err)
 		}
 	}
+}
+
+// Refusals never reached until then (cadrage-mutations.md, « 100 refus jamais atteints des lecteurs de formats »).
+func TestUnreadableFilesRefused(t *testing.T) {
+	d := t.TempDir()
+	f := filepath.Join(d, "lock")
+	put := func(s string) {
+		if err := os.WriteFile(f, []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	holds := func(err error, part string) {
+		t.Helper()
+		if err == nil || !strings.Contains(err.Error(), part) {
+			t.Errorf("refusal holding %q expected, got %v", part, err)
+		}
+	}
+	put("\u00e9")
+	if s, err := Text(f); err != nil || s != "\u00e9" {
+		t.Fatalf("%q %v", s, err)
+	}
+	_, err := Text(filepath.Join(f, "x")) // a path through a regular file: neither missing nor a directory
+	holds(err, "x: open ")
+	put("\xe9")
+	_, err = Text(f)
+	holds(err, "file not UTF-8: lock")
+	_, _, err = ArchiveName(f)
+	holds(err, "unreadable archive: lock: ")
 }
