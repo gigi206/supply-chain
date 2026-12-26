@@ -71,4 +71,26 @@ Candidat `da50a7cc3077ff8606faff275c2b1a2b52175a098db8ce49cbf57499797889f9` (com
 
 **Essais existants changés**, parce qu'ils tenaient l'ancien comportement : la profondeur de 64 niveaux de SQLite (remplacée), et le cas xz « state not reset », qui passe par un bloc `02` au lieu de `01`.
 
-**Non joués avec le candidat** : le rejeu complet, donc les récupérations réelles des autres écosystèmes, la façade Hermeto de bout en bout et les mandataires. L'image publiée et les tâches signées portent toujours `a1f65bbb…`.
+**Non joués avec le candidat** : le rejeu complet, donc les récupérations réelles des autres écosystèmes, la façade Hermeto de bout en bout hors rpm, et les mandataires. L'image publiée et les tâches signées portent toujours `a1f65bbb…`.
+
+### Complément après relecture
+
+**L'oracle a jugé les mêmes entrées fautives après le code, pas avant** comme le cadrage l'annonçait. Champ par champ :
+
+| Défaut | L'oracle s'arrête aussi | closure est plus stricte que lui |
+|---|---|---|
+| 1 | base64 à retours à la ligne | |
+| 8 | les quatre listes maven | |
+| 9 | `dependencies` de NuGet | |
+| 10 | `contentHash`, `hashes` de Pipfile, `classifier` maven, `wheels` de uv, `groups` de poetry, `dependencies` de yarn 2+ | `type` maven (l'oracle fabrique une adresse avec `['war']`), `url` d'un fichier et de `source` de uv, `source.url` de composer |
+| 15 | `filename` absent ou non texte, `url` absent | `filename` vide, `url` non texte |
+| 16 | sources à la racine `/` | |
+
+L'oracle s'arrête souvent par une erreur de Python, pas par un refus écrit.
+
+- **Défaut 14** : `options.rpm` et `options.rpm.dnf` d'un mauvais type sont aussi un choix **plus strict** que Hermeto, qui ne les refuse pas à la lecture.
+- **Défaut 7** : essai ajouté, un dictionnaire rempli puis réinitialisé en cours de flux. La répétition qui suit est refusée, par closure et par xz 5.8.5.
+- **Façade rpm** (`konflux_rpm.sh`, format SPDX), jouée avec les deux binaires : `hermeto.repo`, `.build-config.json` et les 222 paquets installés par dnf sont identiques ; `bom.json` aussi, aux dates près.
+- **Bancs du rejeu complet** relus : ceux de go et de yarn 2+ exigent zéro refus sur des cas sains, ou comparent closure à elle-même. Aucun autre banc à adapter.
+- **N-mutations** : un refus passe de « jamais atteint » à « atteint sans effet » (`closure.go`:215, module sans ligne d'archive). Deux contrôles ajoutés aux essais visent ce cas. N-mutations n'a pas été rejoué depuis ; les essais ont changé, pas le code.
+- **Laissé** : quand go ou yarn 2+ n'est pas lancé, le paquet refusé n'est nommé que dans la raison de ses modules, pas par une ligne à lui dans `refused`, contrairement à npm.

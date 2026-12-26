@@ -3,6 +3,7 @@ package xz
 import (
 	"bufio"
 	"bytes"
+	"strings"
 	"testing"
 )
 
@@ -31,6 +32,8 @@ func TestRepetitionAtFourGiB(t *testing.T) {
 		t.Fatalf("%q %v", b, err)
 	}
 	refusedFor(t, rawStream{comp: chunks(repChunk(0xE0)), size: 1}.bytes(t), "LZMA repeated match at the start")
+	// a dictionary filled, then reset in the middle of the stream: the start again
+	refusedFor(t, rawStream{comp: chunks(rawChunk(1, strings.Repeat("x", 5000)), repChunk(0xE0)), size: 5001}.bytes(t), "LZMA repeated match at the start")
 	z := newLZMA2(&countingReader{r: bufio.NewReader(bytes.NewReader(chunks(rawChunk(1, "a"), repChunk(0xC0))))}, 1<<16)
 	if b, _, err := z.chunk(); err != nil || string(b) != "a" {
 		t.Fatalf("%q %v", b, err)

@@ -114,7 +114,9 @@ func TestGoModulesOfRefusedPackageReported(t *testing.T) {
 		t.Errorf("failing go: %+v", r.F.Refusal)
 	}
 	put(t, filepath.Join(src, "go.sum"), sums) // y without its archive line: go does not run
-	entryRefused(t, "module without its archive line", fetched(t, src, "gomod", Options{}), x, pack+"another module of the package is refused, go did not run")
+	r = fetched(t, src, "gomod", Options{})
+	entryRefused(t, "module without its archive line", r, x, pack+"another module of the package is refused, go did not run")
+	entryRefused(t, "module without its archive line", r, y, "required by go.mod, no archive digest in go.sum")
 }
 
 func TestYarnEntriesOfRefusedPackageReported(t *testing.T) {
@@ -136,7 +138,9 @@ func TestYarnEntriesOfRefusedPackageReported(t *testing.T) {
 		entryRefused(t, "failing yarn", r, p, pack+"yarn install failed (exit status 1): ")
 	}
 	lock("  conditions: os=darwin\n") // no checksum, no supplement: yarn does not run
-	entryRefused(t, "entry without digest", fetched(t, src, "yarn", Options{}), "pkg:npm/x@1.0.0", pack+"another entry of yarn.lock is refused, yarn did not run")
+	r = fetched(t, src, "yarn", Options{})
+	entryRefused(t, "entry without digest", r, "pkg:npm/x@1.0.0", pack+"another entry of yarn.lock is refused, yarn did not run")
+	entryRefused(t, "entry without digest", r, "pkg:npm/y@1.0.0", "no digest, conditional package")
 }
 
 // A workspace is one run of go: the modules of its other members are refused with it.
