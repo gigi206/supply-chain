@@ -2,6 +2,7 @@ package closure
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -67,4 +68,72 @@ func TestNpmPackageAllOrNothing(t *testing.T) {
 			t.Errorf("%s blocked: written %v, failed %v, refusals %v, %v", blocked, r.written, r.failed, f.Refusal, err)
 		}
 	}
+}
+
+// entryRefused checks that an entry of a refused package stays in the SBOM, refused with the package's reason, once.
+func entryRefused(t *testing.T, what string, r *Result, purl, why string) {
+	t.Helper()
+	listed, inSBOM := 0, 0
+	for _, x := range r.F.Refusal {
+		if x.Purl == purl && x.Reason == why {
+			listed++
+		}
+	}
+	for _, c := range r.Model.Components {
+		if c.Purl == purl && slices.Contains(c.Props, [2]string{"supply-chain:not-closed", why}) {
+			inSBOM++
+		}
+	}
+	if listed != 1 || inSBOM != 1 {
+		t.Errorf("%s: %s refused (%s) %d times in the list, %d in the SBOM: %+v", what, purl, why, listed, inSBOM, r.F.Refusal)
+	}
+}
+
+// The modules of a package that go could not download left the SBOM without a word, unlike npm's or cargo's entries.
+func TestGoModulesOfRefusedPackageReported(t *testing.T) {
+	const m, x, y = "pkg:golang/example.org/m", "pkg:golang/example.org/x@v1.0.0", "pkg:golang/example.org/y@v1.0.0"
+	const pack = "gomod: package " + m + " refused: "
+	src := t.TempDir()
+	h := " h1:" + strings.Repeat("A", 43) + "=\n"
+	put(t, filepath.Join(src, "go.mod"), "module example.org/m\n\ngo 1.21\n\nrequire (\n\texample.org/x v1.0.0\n\texample.org/y v1.0.0\n)\n")
+	sums := "example.org/x v1.0.0" + h + "example.org/x v1.0.0/go.mod" + h + "example.org/y v1.0.0/go.mod" + h
+	put(t, filepath.Join(src, "go.sum"), sums+"example.org/y v1.0.0"+h)
+	d := t.TempDir()
+	t.Setenv("PATH", d)
+	r := fetched(t, src, "gomod", Options{})
+	for _, p := range []string{x, y} {
+		entryRefused(t, "no go", r, p, pack+"gomod: go not found in PATH")
+	}
+	// go names the module at fault: its own reason, the package's for the other
+	script(t, filepath.Join(d, "go"), `echo '{"Path": "example.org/x", "Version": "v1.0.0", "Error": "403 Forbidden"}'; exit 1`+"\n")
+	r = fetched(t, src, "gomod", Options{})
+	entryRefused(t, "failing go", r, x, "go mod download: 403 Forbidden")
+	entryRefused(t, "failing go", r, y, pack+"go mod download: 403 Forbidden")
+	if len(r.F.Refusal) != 2 {
+		t.Errorf("failing go: %+v", r.F.Refusal)
+	}
+	put(t, filepath.Join(src, "go.sum"), sums) // y without its archive line: go does not run
+	entryRefused(t, "module without its archive line", fetched(t, src, "gomod", Options{}), x, pack+"another module of the package is refused, go did not run")
+}
+
+func TestYarnEntriesOfRefusedPackageReported(t *testing.T) {
+	const pack = "yarn 2+: package pkg:npm/p refused: "
+	src := t.TempDir()
+	put(t, filepath.Join(src, "package.json"), `{"name": "p", "packageManager": "yarn@4.18.0", "dependencies": {"x": "1.0.0", "y": "1.0.0"}}`)
+	block := func(n, more string) string {
+		return "\n\"" + n + "@npm:1.0.0\":\n  version: 1.0.0\n  resolution: \"" + n + "@npm:1.0.0\"\n" + more + "  languageName: node\n  linkType: hard\n"
+	}
+	sum := "  checksum: 10c0/" + strings.Repeat("a", 128) + "\n"
+	lock := func(y string) {
+		put(t, filepath.Join(src, "yarn.lock"), yarnLockHead+"\n\"p@workspace:.\":\n  version: 0.0.0-use.local\n  resolution: \"p@workspace:.\"\n  dependencies:\n    x: \"npm:1.0.0\"\n    y: \"npm:1.0.0\"\n  languageName: unknown\n  linkType: soft\n"+
+			block("x", sum)+block("y", y))
+	}
+	fakeYarn(t, "4.18.0", "exit 1")
+	lock(sum)
+	r := fetched(t, src, "yarn", Options{})
+	for _, p := range []string{"pkg:npm/x@1.0.0", "pkg:npm/y@1.0.0"} {
+		entryRefused(t, "failing yarn", r, p, pack+"yarn install failed (exit status 1): ")
+	}
+	lock("  conditions: os=darwin\n") // no checksum, no supplement: yarn does not run
+	entryRefused(t, "entry without digest", fetched(t, src, "yarn", Options{}), "pkg:npm/x@1.0.0", pack+"another entry of yarn.lock is refused, yarn did not run")
 }

@@ -12,6 +12,7 @@ Sorties de l'oracle traduites par traduction.py avant comparaison (raisons de re
 
 Usage : python3 -I temoins_suite.py <binaire closure> <sources de sample-app> <dossier de travail> <journal>
 """
+import collections
 import hashlib
 import json
 import pathlib
@@ -47,6 +48,13 @@ def fermer_deux(binaire, src, travail, nom, paquets, cache, o=None):
     return ro, rg, refus, avant == arbre(src)
 
 
+def paquet_refuse(refus, outil):
+    """Les refus de l'oracle sont tous dans ceux de closure, et chaque refus en plus porte la raison du paquet refusé : closure
+    refuse le paquet entier, l'oracle la seule entrée fautive (cadrage-dix-sept-defauts.md, additif)."""
+    plus = collections.Counter(refus[1]) - collections.Counter(refus[0])
+    return not collections.Counter(refus[0]) - collections.Counter(refus[1]) and all(f" | {outil}: package " in r for r in plus)
+
+
 if __name__ == "__main__":
     binaire, sample, travail, journal = (pathlib.Path(x) for x in sys.argv[1:5])
     shutil.rmtree(travail, ignore_errors=True)
@@ -65,8 +73,8 @@ if __name__ == "__main__":
     cache = travail / "cache-vide"
     cache.mkdir()
     ro, rg, refus, intact = fermer_deux(binaire, src, travail, "go-sum", T.PAQUETS, cache)
-    noter(ro[0] == rg[0] != 0 and refus[0] == refus[1] and refus[0] and intact,
-          f"N-Go-1 ligne d'archive retirée de go.sum : oracle {ro[0]}, go {rg[0]} ; refus égaux {refus[0] == refus[1]} {refus[1][:1]} ; sources intactes {intact}")
+    noter(ro[0] == rg[0] != 0 and paquet_refuse(refus, "gomod") and refus[0] and intact,
+          f"N-Go-1 ligne d'archive retirée de go.sum : oracle {ro[0]}, go {rg[0]} ; {len(refus[0])} refus de l'oracle, {len(refus[1])} de closure {refus[0][:1]} ; sources intactes {intact}")
 
     # N-Go-2 : vendor/ de tektoncd/chains, fichier modifié puis fichier ajouté
     chains = D.REEL / "vendor/chains/src"
@@ -112,8 +120,8 @@ if __name__ == "__main__":
     traefik = D.REEL / "yarn-traefik"
     ct = D.cache_de_sortie(traefik / "nous", travail / "cache-traefik")
     ro, rg, refus, intact = fermer_deux(binaire, traefik / "src", travail, "tofu", [{"type": "yarn", "path": "webui"}], ct)
-    noter(ro[0] == rg[0] == 2 and refus[0] == refus[1] and all("conditional" in r for r in refus[1]) and intact,
-          f"N-TOFU yarn 4 sans complément : oracle {ro[0]}, go {rg[0]} ; {len(refus[1])} refus égaux {refus[0] == refus[1]} {refus[1][:1]} ; sources intactes {intact}")
+    noter(ro[0] == rg[0] == 2 and paquet_refuse(refus, "yarn 2+") and refus[0] and all("conditional" in r for r in refus[0]) and intact,
+          f"N-TOFU yarn 4 sans complément : oracle {ro[0]}, go {rg[0]} ; {len(refus[0])} refus de l'oracle, {len(refus[1])} de closure {refus[0][:1]} ; sources intactes {intact}")
 
     # E : construction sans réseau après altération sous deps/
     def tgz_modifie(b):

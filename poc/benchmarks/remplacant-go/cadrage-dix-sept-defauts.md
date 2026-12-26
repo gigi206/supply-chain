@@ -50,3 +50,10 @@ closure sera **plus stricte** : elle refuse toute valeur avec un caractère de c
 - **DS-3** : les fermetures deb et rpm refaites depuis le cache sont identiques à celles du binaire en vigueur, fichier par fichier. Confiance haute.
 - **DS-4** : `gomod_temoins.sh` reste sans KO. Confiance moyenne, à cause de la dernière correction.
 - **DS-5** : dans N-mutations, aucun refus présent des deux côtés n'est perdu, et les refus ajoutés sont tenus. Les numéros de ligne changent : l'appariement se fera sur le texte du refus. Confiance moyenne.
+
+## Additif : modules de go et de yarn 2+, écrit avant le code de cette partie
+
+- Tout module d'un paquet refusé reste au SBOM et dans `refused`, avec la raison « gomod: package … refused: … » (ou « yarn 2+: … »). Cela vaut aussi quand l'outil **n'a pas été lancé**, parce qu'une autre entrée du verrou était déjà refusée. Quand go nomme le module fautif, ce module garde sa propre raison, citée une seule fois.
+- Un module écrit par un autre paquet de la requête reste accepté.
+- Écart voulu avec l'oracle, le même que pour npm : l'oracle télécharge les autres modules, closure refuse tout le paquet. Deux témoins de `temoins_suite.py` exigent aujourd'hui des refus **égaux** à ceux de l'oracle : N-Go-1 et N-TOFU. Ils exigeront que les refus de l'oracle soient tous présents, et que chaque refus en plus porte la raison du paquet. Banc modifié avant sa mesure.
+- **DS-6** : N-Go-1 et N-TOFU sont OK sous cette règle avec le candidat ; avec le binaire en vigueur aussi, puisque des refus égaux la satisfont. N-Go-2 (`vendor/`) ne change pas. Confiance moyenne.
