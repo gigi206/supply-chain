@@ -110,3 +110,22 @@ Onze fichiers `refusals_test.go`, aucun autre changement dans `fermeture/`. Tém
 **N-mutations reste non tenu** : 580 refus sur 942 ne sont pas tenus dans ce périmètre (515 jamais atteints, 39 atteints sans effet, 26 relayés). Aucun n'est plus « sensible et sans trace », sauf les 4 inatteignables ; ce tri se fait sur les mots du message et peut en oublier.
 
 **Non fait** : le rejeu complet (choix du propriétaire), les mutants sur les bancs de récupération, les 39 refus atteints sans effet. Après le passage, un seul commentaire d'essai a été corrigé (`sources.go`:174, « text only ») : il décale d'une ligne les renvois 230 et suivants vers les essais d'`internal/closure`. `mutations-go-journaux.txt` reste la liste du 25/12, que lisent `comparer.py` et `sans_refus.sh` : ne pas la régénérer.
+
+## Les 39 refus « atteints sans effet » (tri et prédictions écrits avant les essais, 2026-12-26T10:55:34Z)
+
+Après « Continue » du propriétaire. Son choix du 26/12 (« sans rejeu complet ») portait sur les 59 refus sensibles : il est **étendu ici par la session** à ces 39, avec la même limite, seulement des fichiers `_test.go`. Liste : [`mutations-go-atteints.txt`](resultats/mutations-go-atteints.txt).
+
+**Règle** : un essai n'est écrit que si le refus change autre chose que le texte. Un refus dont un autre prend le relais, sans autre conséquence, est consigné et reste non tenu : un essai sur son seul message ferait monter le chiffre sans rien protéger. Le passage précédent avait compté 7 essais de ce genre ; ils restent, et restent dits.
+
+| Sans le refus (lu dans le code) | Refus |
+|---|---|
+| **L'entrée fautive serait acceptée (17)** | `maven.go`:90, 324, 353, 370 ; `pip.go`:90 ; `yarn.go`:473, 535 ; `yarn1.go`:195 ; `util.go`:74 ; `control.go`:74 ; `version.go`:173 ; `digest.go`:100 ; `jsonstrict.go`:89 ; `input.go`:140 ; `proxy.go`:252 ; `settings.go`:89 ; `lzma2.go`:465 |
+| **Le compte rendu perdrait un refus (5)** | `fetch.go`:425 (SBOM) ; `maven.go`:507, 517, 560 ; `yarn1.go`:329 |
+| **Un autre refus, mais une autre conséquence (4)** | `maven.go`:231 (tout le prefetch s'arrête, au lieu du seul paquet) ; `yarn.go`:167 (« non pris en charge » au lieu de « rejeté ») ; `yarn.go`:519 (l'archive est téléchargée avant le refus) ; `network.go`:148 (trois tentatives au lieu d'une) |
+| **Le texte seul change, pas d'essai (10)** | `cargo.go`:39, 140, 204 ; `closure.go`:235 ; `npm.go`:316 ; `yarn.go`:305, 492 ; `input.go`:224 ; `others.go`:921 ; `proxy.go`:264 |
+| **Rien ne change, aucun essai possible (3)** | `util.go`:106, `yamlstrict.go`:388, `python.go`:392 : la suite du code rend le même refus, au mot près |
+
+- **AE-1** : les 26 premiers passent à « tenu par `go test` », les 13 autres restent en « atteint sans effet ». Confiance moyenne.
+- **AE-2** : le binaire recompilé reste `a1f65bbb…`. Confiance haute.
+- **AE-3** : 942 sites, aucun refus perdu, total entre 388 et 392. **N-mutations restera non tenu.** Confiance moyenne.
+- **AE-4** : aucun essai ne montre de défaut de closure. Confiance moyenne. Un défaut trouvé est consigné, pas corrigé.
