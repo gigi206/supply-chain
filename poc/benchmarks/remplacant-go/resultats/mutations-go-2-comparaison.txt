@@ -1,0 +1,11 @@
+sites : 942 puis 942 ; mêmes sites : True
+tenus : 306 puis 362
+passages : {'A->T': 1, 'N->T': 52, 'R->T': 3}
+perdus : aucun
+visés : 59 ; verdicts après : {'T': 55, 'N': 4}
+  visé, non tenu : N internal/closure/cargo.go:150 return nil, common.Refuse("cargo: %s: two different archives in cargo's cache", x.Name()) | 
+  visé, non tenu : N internal/hermeto/fetch.go:329 return c, fail(codeBase, "variable %s set twice with different values", v[0]) | 
+  visé, non tenu : N internal/hermeto/fetch.go:336 return c, fail(codeBase, "variable %s set twice with different values", v[0]) | 
+  visé, non tenu : N internal/hermeto/fetch.go:370 return fail(codeBase, "%s: link into the output directory", p) | 
+gagnés sans être visés :
+   N->T internal/network/network.go:150 last = common.Refuse("%s: %v", short, err) | échec, internal/network

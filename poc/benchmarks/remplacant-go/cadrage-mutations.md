@@ -88,3 +88,25 @@ Deux refus ne s'atteignent que par un appel direct : `sources.go`:105 (les porte
 - **RS-2** : le binaire recompilé reste `a1f65bbb…`. Confiance haute.
 - **RS-3** : 942 sites, comme avant ; aucun refus tenu ne cesse de l'être ; le total passe de 306 à un nombre compris entre 361 et 375. Confiance moyenne.
 - **RS-4** : aucun essai ne montre de défaut de closure. Confiance moyenne. Un défaut trouvé est consigné, pas corrigé.
+
+### Verdicts des essais (passage du 2026-12-26, 10:06:25Z à 10:24:23Z ; écrit le 2026-12-26T10:25:34Z)
+
+Onze fichiers `refusals_test.go`, aucun autre changement dans `fermeture/`. Témoins du banc verts, 0 KO : [journal](resultats/mutations-go-2.txt), [comparaison avec le 25/12](resultats/mutations-go-2-comparaison.txt).
+
+| | 25/12 | 26/12 |
+|---|---|---|
+| Tenus par `go test` | 237 | 293 |
+| Tenus par les lecteurs seulement | 69 | 69 |
+| **Tenus, sur 942** | **306 (32,5 %)** | **362 (38,4 %)** |
+| Refus sensibles visés, sur 59 | 0 | 55 |
+
+- **RS-1 tenue** : 55 refus visés tenus ; les 4 restants sont ceux annoncés. Qu'ils soient inatteignables est lu dans le code, pas mesuré.
+- **RS-2 tenue** : binaire recompilé `a1f65bbb…`.
+- **RS-3 tenue** : les mêmes 942 sites, aucun refus perdu. Un refus gagné sans être visé : `network.go`:150.
+- **RS-4 tenue** : aucun essai n'a montré de défaut de closure.
+
+**Ce que ces essais tiennent vraiment** ([mesuré](resultats/mutations-go-2-sans-refus.txt) en neutralisant chaque refus) : sans lui, closure accepte l'entrée 46 fois et plante 2 fois (`control.go`:124, `proxy.go`:299). Les 7 autres fois, un autre refus arrête l'entrée : l'essai ne tient que la raison donnée. Le compte est celui prédit, la liste non : `maven.go`:618 protège vraiment, et `sources.go`:174 ne tient que par le texte (un digest absent est refusé juste après).
+
+**N-mutations reste non tenu** : 580 refus sur 942 n'ont pas d'essai dans ce périmètre. Aucun n'est plus « sensible et sans trace », sauf les 4 inatteignables ; ce tri se fait sur les mots du message et peut en oublier.
+
+**Non fait** : le rejeu complet (choix du propriétaire), les mutants sur les bancs de récupération, les 39 refus atteints sans effet. Après le passage, un seul commentaire d'essai a été corrigé (`sources.go`:174, « text only »).

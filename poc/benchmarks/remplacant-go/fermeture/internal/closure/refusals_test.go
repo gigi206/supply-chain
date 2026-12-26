@@ -217,6 +217,7 @@ func TestYarnURLArchiveRefused(t *testing.T) {
 	refusal(t, err, "the lockfile digest is that of yarn's zip")
 }
 
+// text only: without this refusal, no strong digest would be verified, which refuses too.
 func TestGradleWithoutDigestRefused(t *testing.T) {
 	const repo = "https://repo.maven.apache.org/maven2"
 	jar := []byte("jar")

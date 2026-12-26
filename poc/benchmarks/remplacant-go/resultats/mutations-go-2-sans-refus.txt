@@ -1,0 +1,59 @@
+T | internal/closure/after.go:538 | refusals_test.go:54: refusal holding "local replacement outside the sources" expected, got <nil>
+T | internal/closure/after.go:558 | refusals_test.go:58: refusal holding "no archive digest in go.sum" expected, got archive: h1 digest mismatch
+T | internal/closure/after.go:565 | refusals_test.go:56: refusal holding "h1 digest mismatch" expected, got <nil>
+T | internal/closure/before.go:525 | refusals_test.go:76: refusal holding "no file of the index has a lockfile digest" expected, got <nil>
+N | internal/closure/cargo.go:150 | -
+T | internal/closure/deb.go:124 | refusals_test.go:134: Packages differs: "Packages differs from its InRelease" expected, got []
+T | internal/closure/deb.go:132 | refusals_test.go:138: listed twice: "listed twice with different digests" expected, got []
+T | internal/closure/git.go:259 | refusals_test.go:165: refusal holding "points to two commits" expected, got <nil>
+T | internal/closure/git.go:424 | refusals_test.go:185: refusal holding "sha256 differs from closure.json" expected, got <nil>
+T | internal/closure/maven.go:618 | refusals_test.go:208: refusal holding "two SHA-256 for g/a/1/a-1.jar" expected, got <nil>
+T | internal/closure/sources.go:105 | refusals_test.go:217: refusal holding "the lockfile digest is that of yarn's zip" expected, got <nil>
+T | internal/closure/sources.go:174 | refusals_test.go:234: refusal holding "Gradle: entry without a digest" expected, got no strong digest verified
+T | internal/closure/sources.go:475 | refusals_test.go:276: refusal holding "duplicate member 'conandata.yml'" expected, got <nil>
+T | internal/closure/sources.go:500 | refusals_test.go:273: refusal holding "user/channel, recipe outside ConanCenter" expected, got <nil>
+T | internal/closure/sources.go:503 | refusals_test.go:273: refusal holding "user/channel, recipe outside ConanCenter" expected, got <nil>
+T | internal/closure/sources.go:588 | refusals_test.go:278: refusal holding "duplicate export_source/a" expected, got <nil>
+T | internal/closure/yarn1.go:504 | refusals_test.go:297: refusal holding "outside the sources" expected, got <nil>
+T | internal/common/util.go:57 | refusals_test.go:22: sha512-AAAAA: refusal holding "unreadable SRI digest" expected, got [] unreadable digest: sha512:''
+T | internal/common/util.go:64 | refusals_test.go:22: sha512-YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYQ== sha512-YmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYg==: refusal holding "two different sha512 digests" expected, got [{sha512 62626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262626262}] <nil>
+T | internal/debian/control.go:82 | refusals_test.go:18: "SHA256: a\nSHA256: b\n": duplicate field expected, got <nil>
+T | internal/debian/control.go:124 | panic: runtime error: slice bounds out of range [:-1] [recovered, repanicked]
+T | internal/digest/digest.go:85 | refusals_test.go:38: name twice: refusal holding "duplicate names" expected, got <nil>
+T | internal/digest/digest.go:167 | refusals_test.go:50: no allowed value: refusal holding "none of the 1 allowed" expected, got <nil>
+T | internal/digest/digest.go:173 | refusals_test.go:55: sha1 alone: refusal holding "no strong digest" expected, got <nil>
+T | internal/digest/digest.go:219 | refusals_test.go:132: two central records of the signature: refusal holding "two signatures" expected, got <nil>
+T | internal/digest/digest.go:223 | refusals_test.go:132: local header of the signature: refusal holding "unreadable local header" expected, got <nil>
+T | internal/digest/digest.go:228 | refusals_test.go:132: bytes between the signature and the directory: refusal holding "not the last entry" expected, got <nil>
+T | internal/digest/digest.go:237 | refusals_test.go:132: entry inside the signature's extent: refusal holding "entry after the signature" expected, got <nil>
+T | internal/format/yamlstrict/yamlstrict.go:245 | refusals_test.go:15: "a: {b: c, b: d}\n": duplicate key expected, got &{[a] map[a:0x28f1951344a0]} <nil>
+N | internal/hermeto/fetch.go:329 | -
+N | internal/hermeto/fetch.go:336 | -
+N | internal/hermeto/fetch.go:370 | -
+T | internal/hermeto/input.go:407 | refusals_test.go:32: two digests: map[https://h.example/x.tgz:[{sha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb}]] <nil>
+T | internal/lockfiles/beyond_hermeto.go:764 | refusals_test.go:77: Pipfile.lock, digest without an algorithm (text only): "Pipfile.lock: unreadable digest" expected, got unreadable digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:''
+T | internal/lockfiles/beyond_hermeto.go:819 | refusals_test.go:77: Pipfile.lock, file digest without an algorithm (text only): "Pipfile.lock: unreadable digest" expected, got unreadable digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:''
+T | internal/lockfiles/npm.go:191 | refusals_test.go:77: npm link to a package the lockfile does not hold: "npm link without a target" expected, got <nil>
+T | internal/lockfiles/others.go:611 | refusals_test.go:77: go.sum of two modules of a workspace: "go.sum: two digests" expected, got <nil>
+T | internal/lockfiles/python.go:195 | refusals_test.go:77: requirement by URL, two sha256: "URL with several digests" expected, got <nil>
+T | internal/lockfiles/python.go:241 | refusals_test.go:77: requirements, inclusion by an absolute path (text only): "requirements: inclusion outside the sources" expected, got path outside the sources: '/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/d/
+T | internal/lockfiles/python.go:352 | refusals_test.go:77: uv.lock, digest without an algorithm (text only): "uv.lock: unreadable digest" expected, got unreadable digest: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:''
+T | internal/lockfiles/yarn.go:261 | refusals_test.go:77: yarn 1, descriptor of two blocks: "yarn.lock: duplicate descriptor" expected, got <nil>
+T | internal/lockfiles/yarn.go:569 | refusals_test.go:77: yarn 2+, descriptor of two entries: "yarn.lock: duplicate descriptor" expected, got <nil>
+T | internal/network/network.go:58 | refusals_test.go:27: ten redirects: too many redirects expected, got "ok https://registry.npmjs.org/10" <nil>
+T | internal/network/proxy.go:299 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/regproxy/settings.go:218 | refusals_test.go:24: two URLs: map[npm:https://n.example.org/other/] <nil>
+T | internal/regproxy/settings.go:245 | refusals_test.go:28: two logins: <nil>
+T | internal/sqlite/sqlite.go:224 | refusals_test.go:60: refusal holding "cell 0 outside the page" expected, got <nil>
+T | internal/sqlite/sqlite.go:415 | refusals_test.go:46: refusal holding "table a twice" expected, got <nil>
+T | internal/xz/lzma2.go:352 | refusals_test.go:134: "LZMA2 chunk packed size mismatch" expected, got <nil>
+T | internal/xz/xz.go:112 | refusals_test.go:118: "stream header CRC32 mismatch" expected, got <nil>
+T | internal/xz/xz.go:210 | refusals_test.go:118: "index record differs from the block" expected, got <nil>
+T | internal/xz/xz.go:225 | refusals_test.go:118: "index CRC32 mismatch" expected, got <nil>
+T | internal/xz/xz.go:233 | refusals_test.go:118: "stream footer CRC32 mismatch" expected, got <nil>
+T | internal/xz/xz.go:236 | refusals_test.go:118: "backward size differs from the index size" expected, got <nil>
+T | internal/xz/xz.go:239 | refusals_test.go:118: "stream footer differs from the header" expected, got <nil>
+T | internal/xz/xz.go:306 | refusals_test.go:118: "block header CRC32 mismatch" expected, got <nil>
+T | internal/xz/xz.go:385 | refusals_test.go:118: "compressed size differs from the block header" expected, got <nil>
+T | internal/xz/xz.go:388 | refusals_test.go:118: "uncompressed size differs from the block header" expected, got <nil>
+T | internal/xz/xz.go:409 | refusals_test.go:121: "block check mismatch" expected, got <nil>
