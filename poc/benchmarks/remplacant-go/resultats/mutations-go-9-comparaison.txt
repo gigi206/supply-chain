@@ -1,0 +1,23 @@
+sites : 942 puis 942 ; mêmes sites : True
+tenus : 629 puis 691
+passages : {'N->T': 62}
+perdus : aucun
+visés : 79 ; verdicts après : {'T': 62, 'N': 17}
+  visé, non tenu : N internal/closure/before.go:193 return common.Refuse("%s: local file %s: %v", common.Purl(e), pyrepr.Str(p), err) | 
+  visé, non tenu : N internal/closure/before.go:485 return nil, common.Refuse("index: unreadable files") | 
+  visé, non tenu : N internal/closure/closure.go:203 return nil, common.Refuse("%s", *e.Pattern) | 
+  visé, non tenu : N internal/closure/deb.go:73 return common.Refuse("deb: %v", err) | 
+  visé, non tenu : N internal/closure/deb.go:86 return common.Refuse("deb: %v", err) | 
+  visé, non tenu : N internal/closure/deb.go:173 return common.Entry{}, common.Refuse("deb: %s absent from the Packages index", file) | 
+  visé, non tenu : N internal/closure/propose.go:108 return nil, common.Refuse("no known registry for this entry") | 
+  visé, non tenu : N internal/closure/sources.go:171 return common.Entry{}, common.Refuse("Gradle: the lockfile does not name the repository, and the reviewed settings give none") | 
+  visé, non tenu : N internal/closure/sources.go:479 return nil, common.Refuse("conan: unreadable archive: %v", err) | 
+  visé, non tenu : N internal/closure/sources.go:521 return nil, common.Refuse("conan: unreadable file list") | 
+  visé, non tenu : N internal/closure/sources.go:648 return nil, common.Refuse("conan: reviewed sha256 missing from the supplement for %d recipe files", without) | 
+  visé, non tenu : N internal/network/network.go:173 last = common.Refuse("%s: %v", short, err) | 
+  visé, non tenu : N internal/network/network.go:177 return nil, common.Refuse("%s: too large", short) | 
+  visé, non tenu : N internal/network/network.go:182 last = fmt.Errorf("%s: failed", short) | 
+  visé, non tenu : N internal/network/proxy.go:223 return "", common.Refuse("cargo registry proxy: config.json: %v", err) | 
+  visé, non tenu : N internal/network/proxy.go:228 return "", common.Refuse("cargo registry proxy: config.json without dl") | 
+  visé, non tenu : N internal/regproxy/plan.go:236 return fail(Unsupported, "%v", err) | 
+gagnés sans être visés :

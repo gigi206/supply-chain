@@ -1,0 +1,79 @@
+T | cmd/closure/fetch.go:37 | panic: runtime error: index out of range [2] with length 2 [recovered, repanicked]
+T | internal/closure/before.go:174 | refusals_test.go:577: refusal holding "local file unreadable: 'a.tgz/b.tgz'" expected, got <nil>
+T | internal/closure/before.go:188 | refusals_test.go:574: refusal holding "local file unreadable: 'a.tgz'" expected, got <nil>
+N | internal/closure/before.go:193 | -
+T | internal/closure/before.go:458 | refusals_test.go:592: refusal holding "unexpected index: https://pypi.example.org/simple/" expected, got <nil>
+N | internal/closure/before.go:485 | -
+T | internal/closure/before.go:646 | refusals_test.go:609: refusal holding "Gradle module: 2 URLs for x.jar" expected, got <nil>
+T | internal/closure/before.go:654 | refusals_test.go:612: refusal holding "Gradle module: unexpected URL" expected, got <nil>
+T | internal/closure/closure.go:159 | refusals_test.go:624: refusal holding "two contents for pnpm/v11/files/00/x" expected, got <nil>
+T | internal/closure/closure.go:196 | refusals_test.go:649: refusal holding "git and remote tarball entries of a pnpm-lock.yaml are refused" expected, got <nil>
+T | internal/closure/closure.go:205 | refusals_test.go:663: refusal holding "no digest in the lockfile" expected, got <nil>
+N | internal/closure/closure.go:203 | -
+T | internal/closure/closure.go:225 | refusals_test.go:656: refusal holding "the supplement contradicts the lockfile" expected, got <nil>
+T | internal/closure/closure.go:237 | refusals_test.go:663: refusal holding "no digest in the lockfile" expected, got <nil>
+T | internal/closure/closure.go:310 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/closure/deb.go:66 | refusals_test.go:765: another InRelease than the pinned one: "InRelease of main differs from the lockfile's sha256" expected, got <nil>
+N | internal/closure/deb.go:73 | -
+T | internal/closure/deb.go:77 | refusals_test.go:765: two paragraphs: "InRelease of main unreadable" expected, got <nil>
+T | internal/closure/deb.go:81 | refusals_test.go:765: another suite: "InRelease of main is for bookworm, not trixie" expected, got <nil>
+N | internal/closure/deb.go:86 | -
+T | internal/closure/deb.go:104 | refusals_test.go:765: another index than the listed one: "Packages.gz differs from its InRelease" expected, got <nil>
+T | internal/closure/deb.go:121 | refusals_test.go:765: cut index: "main/binary-amd64/Packages.gz unreadable" expected, got <nil>
+T | internal/closure/deb.go:128 | refusals_test.go:765: unreadable paragraph: "incomplete" expected, got <nil>
+T | internal/closure/deb.go:164 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+N | internal/closure/deb.go:173 | -
+T | internal/closure/deb.go:178 | refusals_test.go:765: another name: "the index gives b 1 amd64" expected, got <nil>
+T | internal/closure/deb.go:181 | refusals_test.go:765: another digest: "the lockfile's sha256 of pool/a_1_amd64.deb differs from the index" expected, got <nil>
+T | internal/closure/deb.go:184 | refusals_test.go:765: another size in the lockfile: "the lockfile's size of pool/a_1_amd64.deb differs from the index" expected, got <nil>
+T | internal/closure/deb.go:191 | refusals_test.go:765: another size in both: "has 5 bytes, the index says 6" expected, got <nil>
+T | internal/closure/propose.go:93 | refusals_test.go:805: refusal holding "no known registry for this entry" expected, got <nil>
+N | internal/closure/propose.go:108 | -
+T | internal/closure/propose.go:124 | refusals_test.go:783: gem: {"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}: digest without a value proposed: [[pkg:gem/x@1.0 [{sha256 }]]]
+T | internal/closure/propose.go:131 | refusals_test.go:783: npm: {"dist": {"shasum": "0"}}: digest without a value proposed: [[pkg:npm/x@1.0 []]]
+T | internal/closure/propose.go:149 | refusals_test.go:783: pypi: {"urls": [{"packagetype": "bdist_wheel", "digests": {"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}]}: digest without a value proposed: [[pkg:pypi/x@1.0 []]]
+T | internal/closure/settings.go:59 | refusals_test.go:839: {"hosts": ["repo.example.org", "*.example.org"]}: "unreadable host" expected, got <nil>
+T | internal/closure/settings.go:75 | refusals_test.go:839: {"maven_repositories": "https://repo1.maven.org/maven2"}: "maven_repositories must be a list" expected, got <nil>
+T | internal/closure/settings.go:82 | refusals_test.go:839: {"maven_repositories": ["https://repo.example.org/m2"]}: "unexpected Maven repository" expected, got <nil>
+T | internal/closure/settings.go:97 | refusals_test.go:839: {"wheels": {"python": "3.13"}}: "unreadable wheel target" expected, got <nil>
+T | internal/closure/settings.go:108 | refusals_test.go:861: refusal holding "settings placed in the project sources" expected, got <nil>
+T | internal/closure/sources.go:59 | refusals_test.go:882: 1 requests
+T | internal/closure/sources.go:73 | refusals_test.go:885: refusal holding "shared Hermeto flat name" expected, got <nil>
+T | internal/closure/sources.go:89 | refusals_test.go:912: refusal holding "unreadable npm archive" expected, got <nil>
+T | internal/closure/sources.go:125 | refusals_test.go:912: refusal holding "pypi: no URL" expected, got <nil>
+T | internal/closure/sources.go:139 | refusals_test.go:912: refusal holding "golang: archives are downloaded by go" expected, got <nil>
+T | internal/closure/sources.go:230 | refusals_test.go:960: refusal holding "x.jar missing from the 1 settings repositories" expected, got <nil>
+N | internal/closure/sources.go:171 | -
+T | internal/closure/sources.go:189 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/closure/sources.go:225 | refusals_test.go:958: refusal holding "x.jar not served by the 1 settings repositories (500: 1)" expected, got <nil>
+T | internal/closure/sources.go:289 | refusals_test.go:961: refusal holding "x.jar missing from the 1 settings repositories, and so is a-1.module" expected, got <nil>
+T | internal/closure/sources.go:406 | refusals_test.go:1058: refusal holding "rpm: name, version, release or arch missing" expected, got <nil>
+T | internal/closure/sources.go:455 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/closure/sources.go:465 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/closure/sources.go:472 | refusals_test.go:1025: refusal holding "conan: non-regular member 'l'" expected, got <nil>
+N | internal/closure/sources.go:479 | -
+T | internal/closure/sources.go:507 | refusals_test.go:1034: refusal holding "entry without a recipe revision" expected, got not served: https://center2.conan.io/v2/conans/x/1.0/_/_/revisions//files
+N | internal/closure/sources.go:521 | -
+T | internal/closure/sources.go:532 | refusals_test.go:1015: refusal holding "unexpected recipe files" expected, got <nil>
+T | internal/closure/sources.go:537 | refusals_test.go:1022: refusal holding "unexpected recipe files" expected, got <nil>
+T | internal/closure/sources.go:551 | refusals_test.go:1008: refusal holding "the revision is not the md5 of the manifest" expected, got <nil>
+T | internal/closure/sources.go:564 | panic: runtime error: index out of range [1] with length 0 [recovered, repanicked]
+T | internal/closure/sources.go:567 | refusals_test.go:991: refusal holding "conan: unreadable manifest" expected, got <nil>
+T | internal/closure/sources.go:601 | refusals_test.go:1000: refusal holding "conan: files and manifest disagree (1: " expected, got <nil>
+N | internal/closure/sources.go:648 | -
+T | internal/network/network.go:135 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+N | internal/network/network.go:173 | -
+N | internal/network/network.go:177 | -
+N | internal/network/network.go:182 | -
+T | internal/network/proxy.go:41 | refusals_test.go:102: https:///npm/: no host expected, got "https:///npm/" <nil>
+T | internal/network/proxy.go:47 | refusals_test.go:102: https://n.example.org:65536/npm/: bad port expected, got "https://n.example.org:65536/npm/" <nil>
+N | internal/network/proxy.go:223 | -
+N | internal/network/proxy.go:228 | -
+T | internal/network/proxy.go:282 | refusals_test.go:113: unknown marker expected, got "https://n.example.org/cargo/se/rd/serde/1.0.0/{checksum}" <nil>
+N | internal/regproxy/plan.go:236 | -
+T | internal/regproxy/settings.go:77 | refusals_test.go:63: goproxy_url: string expected expected, got map[] <nil>
+T | internal/regproxy/settings.go:96 | refusals_test.go:63: npm must be a mapping expected, got map[] <nil>
+T | internal/regproxy/settings.go:104 | refusals_test.go:63: npm: unexpected key proxyurl expected, got map[] <nil>
+T | internal/regproxy/settings.go:166 | refusals_test.go:91: missing: "--hermeto-config: " expected, got map[] <nil>
+T | internal/regproxy/settings.go:170 | refusals_test.go:91: yaml: "--hermeto-config: " expected, got map[] <nil>
+T | internal/regproxy/settings.go:175 | refusals_test.go:91: list: "--hermeto-config: mapping expected" expected, got map[] <nil>

@@ -414,3 +414,28 @@ Après « Continue » du propriétaire. Tranche : tous les refus jamais atteints
 - plus larges que l'oracle : un élément de l'index ou de la réponse PyPI qui n'est pas un dictionnaire est sauté, une adresse de fichier d'un mauvais type devient vide (refusée ensuite, « pypi: no URL ») ; une archive conan dont le contenu décompressé est vide est lue comme sans membre ;
 - plus stricts : `python` des roues écrit `3.130` ou `3.1e0` en nombre, ou avec un chiffre non latin ; membre conan de type « contigu » ou au nom finissant par `/` ; `sha` d'un gem qui n'est pas un texte ;
 - différent : le nombre `3.10` est gardé tel quel, l'oracle en fait 3.1.
+
+### Verdicts des 79 (deux passages du 2026-12-26 : 17:36:12Z à 17:49:38Z, puis 17:50:28Z à 18:03:41Z ; écrit le 2026-12-26T18:04:13Z)
+
+Quatre fichiers d'essais (`refusals_test.go` de `cmd/closure`, `network`, `regproxy`, `closure`), rien d'autre dans `fermeture/`. Témoins verts, 0 KO aux deux passages : [premier journal](resultats/mutations-go-8.txt) et [sa comparaison](resultats/mutations-go-8-comparaison.txt), [second journal](resultats/mutations-go-9.txt), [sa comparaison avec l'état d'avant la tranche](resultats/mutations-go-9-comparaison.txt), [closure sans chaque refus](resultats/mutations-go-9-sans-refus.txt).
+
+**691 refus sur 942 sont tenus (73,4 %)**, contre 629 : 622 par `go test`, 69 par les lecteurs seuls. **N-mutations reste non tenu** : 251 ne le sont pas (211 jamais atteints, 26 relayés, 14 atteints sans effet).
+
+- **CR-1 fausse au premier passage** : 60 refus tenus sur 62 annoncés. `before.go`:174 et `sources.go`:406 étaient atteints sans effet, par des essais trop faibles et un tri faux. Au second passage, essais renforcés, les 62 sont tenus et les 17 autres non.
+- **CR-2 tenue** : binaire recompilé `a1f65bbb…`.
+- **CR-3 fausse d'un refus au premier passage** (689 pour 690 à 696 prédits), 691 au second. Mêmes 942 sites, aucun refus perdu, aucun gagné sans être visé.
+- **CR-4 tenue** : les essais ne montrent pas d'autre défaut que les deux du tri.
+
+**Les deux essais renforcés après la mesure** : j'avais lu que closure planterait sans ces refus ; elle accepte.
+- `before.go`:174 : l'essai donnait une empreinte, et la lecture du fichier (ligne 188) refusait à sa place avec le même texte. Sans empreinte, plus rien ne l'arrête.
+- `sources.go`:406 : le lecteur de rpm rend ce qu'il a déjà lu avec l'erreur. Mon fichier de texte n'avait pas de nom, donc un autre refus suivait. Un rpm sans architecture, lui, serait écrit et inscrit.
+
+**Mesuré en neutralisant chacun des 62** : la fonction accepte l'entrée fautive 52 fois, plante 8 fois, et envoie une requête de plus 2 fois. Ces mesures valent pour la fonction seule : dans un vrai lancement, un contrôle suivant peut encore arrêter l'entrée.
+
+**Entrées d'essai confrontées à l'oracle, avant le premier passage** (rien d'archivé que ce compte) : 53, pour les réglages, les modules et dépôts Gradle, conan, l'index PyPI et les propositions. Les 10 saines acceptées, les 43 fautives refusées, aucun écart. **Sans juge** : deb, rpm, `network`, `regproxy`, `cmd/closure`, les règles communes d'une entrée (`closure.go`), les fichiers locaux, les noms npm partagés et la place du réglage dans les sources (mesurée à part contre l'oracle, par la sonde). Ces essais ne tiennent que ce que closure doit refuser selon son propre code.
+
+**Corrigé** : le premier défaut du tri est à `before.go`:499, pas 497.
+
+**Restent 17 refus sans essai** dans cette tranche : 14 dont seul le texte change, 2 inatteignables, 1 trop coûteux (lus).
+
+**Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des seize défauts (les quatorze d'avant, plus les deux du tri), les 211 refus jamais atteints, dont 138 d'`internal/closure` qui cherchent ou lancent un gestionnaire ou git et 73 triés sans essai.
