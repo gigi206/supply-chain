@@ -197,3 +197,30 @@ Cinq fichiers `refusals_test.go`, dont trois nouveaux ; aucun autre changement d
 **Restent 8 refus sans essai** dans cette tranche, par choix : sans eux, un autre refus arrête l'entrée. Pour `managers.go`:99, un fichier incomplet resterait en plus dans le dossier de travail avant ce refus (lu).
 
 **Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des trois défauts mineurs (`contentHash`, rpm fabriqué, taille de `Release`), les 440 refus jamais atteints.
+
+## 100 refus « jamais atteints » des lecteurs de formats (tri et prédictions écrits avant les essais, 2026-12-26T13:05:52Z)
+
+Après « Continue » du propriétaire. Tranche : `internal/xz` (41), `internal/sqlite` (22), `internal/format/*` (30), `internal/common` (6) et `internal/sbom` (1). Même extension par la session du choix « sans rejeu complet », même limite : seulement des fichiers `_test.go`. Liste : [`mutations-go-formats.txt`](resultats/mutations-go-formats.txt). La tranche suivante serait `internal/lockfiles` (70).
+
+**Même règle** : un essai seulement si le refus change autre chose que le texte. « Sans le refus » s'entend comme le banc le fait : un refus en fin de fonction rend alors une valeur vide.
+
+| Sans le refus (lu dans le code) | Refus |
+|---|---|
+| **L'entrée fautive serait acceptée, ou closure planterait (72)** | tous les autres |
+| **Un autre refus, mais une autre conséquence (1)** | `xz.go`:376 (le contenu de trop sort du lecteur avant le refus) |
+| **Le texte seul change, pas d'essai (20)** | `lzma2.go`:47, 66, 249, 267, 279, 299, 328, 417, 421 ; `xz.go`:75, 158, 175, 317 ; `sqlite.go`:188, 218 ; `tomlstrict.go`:517, 580 ; `util.go`:90, 247, 281 |
+| **Inatteignables, pas d'essai (7)** | `lzma2.go`:378, 431 (une distance déjà contrôlée ne peut plus sortir du dictionnaire) ; `sqlite.go`:210 (l'en-tête tient toujours dans 480 octets) ; `jsonstrict.go`:65, 93, 100 (le lecteur de Go refuse avant) ; `sbom/model.go`:298 (un composant refusé prend une autre référence) |
+
+- **LF-1** : 73 refus passent à « tenu par `go test` », les 27 autres non. Confiance moyenne.
+- **LF-2** : le binaire recompilé reste `a1f65bbb…`. Confiance haute.
+- **LF-3** : 942 sites, aucun refus perdu, total entre 531 et 537. **N-mutations restera non tenu.** Confiance moyenne.
+- **LF-4** : les essais ne montrent pas d'autre défaut que les trois ci-dessous. Confiance moyenne.
+
+**Trois défauts mineurs trouvés à la lecture, mesurés par une sonde jetable avant ce tri, non corrigés** (tout changement du code impose le rejeu complet). Témoin pour `xz` : la commande xz 5.8.5 sur les mêmes octets.
+- **closure plante sur une base SQLite fabriquée** (`sqlite.go`:324) : une valeur annoncée à près de 2^63 octets fait déborder le contrôle de borne. Mesuré par `Keys`, pour un texte et pour un blob. Attendu : « record value leaves the record ». Seul fichier lu ainsi : l'`index.db` que pnpm vient d'écrire. closure s'arrête, rien n'est admis.
+- **Le décodeur `xz` accepte une suite que le vrai xz refuse** (`lzma2.go`:287) : un bloc compressé, un bloc brut qui remet le dictionnaire à zéro (octet `01`), puis un bloc compressé sans nouvelles propriétés. xz répond « Compressed data is corrupt ». Les empreintes ne dépendent pas de ce décodeur.
+- **Le décodeur `xz` refuse à tort un flux correct de plus de 4 Gio** (`lzma2.go`:420) : le compteur de position tient sur 32 bits et repasse par zéro. Une répétition placée exactement à 4 Gio du dernier effacement du dictionnaire est refusée ; xz la lit. Mesuré avec 65 536 blocs de 64 Kio, et le témoin d'un bloc de moins passe.
+
+**Plus strict que xz, sans être un défaut d'admission** : `lzma2.go`:340 refuse aussi un bloc compressé sans remise à zéro après un bloc brut `02`, que xz lit. L'essai prend donc le cas `01`, refusé par les deux.
+
+**Lecteur JSON face à Python** (400 000 textes courts engendrés) : aucun n'atteint les lignes 65, 93 et 100. Le lecteur compilé par Go 1.27.5 est `v2_stream.go`.
