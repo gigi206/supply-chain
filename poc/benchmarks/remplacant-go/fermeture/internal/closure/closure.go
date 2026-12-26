@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -67,7 +68,7 @@ type Closure struct {
 	vendorMods     map[lockfiles.ModVer][]byte // go.mod of vendored modules, from their verified archives
 	goZips         map[lockfiles.ModVer][]byte // archives written by go and controlled (gomod.go), for the vendor/ comparison
 	yarnCond       map[nameVersion]bool        // yarn 2+ packages with conditions in yarn.lock (yarn.go)
-	goRefused      map[lockfiles.ModVer]bool   // modules of a gomod package refused (nothing of the package written)
+	goRefused      map[lockfiles.ModVer]string // modules of a gomod package refused (nothing of the package written) -> why
 	pip            *pipState                   // wheels by the real pip (pip.go)
 }
 
@@ -180,6 +181,17 @@ func (f *Closure) refuse(purl, reason string) {
 	f.mu.Lock()
 	f.Refusal = append(f.Refusal, RefusalPurl{purl, reason})
 	f.mu.Unlock()
+}
+
+// refuseEntry refuses an entry of the closure: it stays in the SBOM with the reason. A refusal already listed for the same package
+// and reason (go names the module at fault) is not listed twice.
+func (f *Closure) refuseEntry(e common.Entry, reason string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if r := (RefusalPurl{common.Purl(e), reason}); !slices.Contains(f.Refusal, r) {
+		f.Refusal = append(f.Refusal, r)
+	}
+	f.RefusedEntries = append(f.RefusedEntries, RefusedEntry{e, reason})
 }
 
 // one mirrors the oracle single-entry step (fermer.py): one entry into its completed entries, or a refusal.

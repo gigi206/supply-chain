@@ -299,16 +299,19 @@ func prepareGoRun(src string, pk lockfiles.Package, entries []common.Entry) (goR
 		root = r.workDir
 	}
 	r.vendored = common.IsRegularFile(filepath.Join(root, "vendor", "modules.txt"))
-	rel := common.PosixRelative(src, base)
+	r.mainPurl = goMainPurl(entries, common.PosixRelative(src, base))
+	return r, nil
+}
+
+// goMainPurl is the PURL of the main module of the package at rel, relative to the sources.
+func goMainPurl(entries []common.Entry, rel string) string {
+	r := "gomod " + rel
 	for _, e := range entries {
 		if e.Type == "golang" && e.Source == "local" && common.Val(e.URL) == rel {
-			r.mainPurl = common.Purl(e)
+			r = common.Purl(e)
 		}
 	}
-	if r.mainPurl == "" {
-		r.mainPurl = "gomod " + rel
-	}
-	return r, nil
+	return r
 }
 
 // goModFiles: sha256 of every go.mod, go.sum, go.work and go.work.sum under dir, by relative path.
@@ -592,13 +595,27 @@ func runGo(goBin, proxy, netrc, src, skip, tmp string, r goRun) ([]goFile, []Ref
 // archives written (sha256 by module), the go.mod files written (bytes, for the SBOM edges), the number of .mod written.
 // The archives of a vendored package are kept for the vendor/ comparison only, and nothing of it is written.
 func (f *Closure) goDownloads(src string, packages []lockfiles.Package, o Options) (map[lockfiles.ModVer]string, map[lockfiles.ModVer][]byte, int, error) {
-	f.goRefused = map[lockfiles.ModVer]bool{}
+	f.goRefused = map[lockfiles.ModVer]string{}
+	// every module of a refused package stays in the SBOM, refused with the package's reason, or its own when go names it
+	leaveOut := func(l lockfiles.LockData, mainPurl, why string, own map[string]string) {
+		for _, e := range l.Entries {
+			if e.Source != "registry" || e.Version == nil {
+				continue
+			}
+			mv := lockfiles.ModVer{Mod: e.Name, Ver: *e.Version}
+			if r := own[modulePurl(mv)]; r != "" {
+				f.goRefused[mv] = r
+			} else if f.goRefused[mv] == "" {
+				f.goRefused[mv] = fmt.Sprintf("gomod: package %s refused: %s", mainPurl, why)
+			}
+		}
+	}
 	written := map[lockfiles.ModVer]string{}
 	mods := map[lockfiles.ModVer][]byte{}
 	nMods := 0
 	f.goZips = map[lockfiles.ModVer][]byte{}
 	var goBin string
-	done := map[string]bool{}
+	done := map[string]string{} // run of go -> why it was refused, or ""
 	// the gomod proxy's credentials (chapter « mandataires »): checked once, before any run of go
 	netrc := ""
 	if o.GoLogin != "" || o.GoPassword != "" {
@@ -620,11 +637,11 @@ func (f *Closure) goDownloads(src string, packages []lockfiles.Package, o Option
 			gated = gated || e.Source == "registry" && e.Pattern != nil
 		}
 		if gated { // refused by the reader's entries; nothing of the package is downloaded
-			for _, e := range l.Entries {
-				if e.Source == "registry" && e.Version != nil {
-					f.goRefused[lockfiles.ModVer{Mod: e.Name, Ver: *e.Version}] = true
-				}
+			base, err := common.Within(src, pk.Path)
+			if err != nil {
+				return nil, nil, 0, err
 			}
+			leaveOut(l, goMainPurl(l.Entries, common.PosixRelative(src, base)), "another module of the package is refused, go did not run", nil)
 			continue
 		}
 		r, err := prepareGoRun(src, pk, l.Entries)
@@ -635,19 +652,19 @@ func (f *Closure) goDownloads(src string, packages []lockfiles.Package, o Option
 		if r.workDir != "" {
 			key = r.workDir
 		}
-		if done[key] {
+		if why, ok := done[key]; ok {
+			if why != "" { // another member of a workspace already refused
+				leaveOut(l, r.mainPurl, why, nil)
+			}
 			continue
 		}
-		done[key] = true
+		done[key] = ""
 		if goBin == "" {
 			if goBin, err = FindGo(); err != nil {
 				f.refuse(r.mainPurl, err.Error())
 				goBin = ""
-				for _, e := range l.Entries {
-					if e.Source == "registry" && e.Version != nil {
-						f.goRefused[lockfiles.ModVer{Mod: e.Name, Ver: *e.Version}] = true
-					}
-				}
+				done[key] = err.Error()
+				leaveOut(l, r.mainPurl, done[key], nil)
 				continue
 			}
 			if o.Log != nil {
@@ -664,15 +681,16 @@ func (f *Closure) goDownloads(src string, packages []lockfiles.Package, o Option
 		if err != nil {
 			return nil, nil, 0, err
 		}
+		own := map[string]string{}
 		for _, x := range rs {
 			f.refuse(x.Purl, x.Reason)
+			if own[x.Purl] == "" {
+				own[x.Purl] = x.Reason
+			}
 		}
 		if len(rs) > 0 {
-			for _, e := range l.Entries {
-				if e.Source == "registry" && e.Version != nil {
-					f.goRefused[lockfiles.ModVer{Mod: e.Name, Ver: *e.Version}] = true
-				}
-			}
+			done[key] = rs[0].Reason
+			leaveOut(l, r.mainPurl, done[key], own)
 			continue
 		}
 		for _, x := range files {

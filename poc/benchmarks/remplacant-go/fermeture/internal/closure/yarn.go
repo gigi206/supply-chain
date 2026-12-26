@@ -652,10 +652,10 @@ func CompareArchiveZip(tgz, z []byte, name string) error {
 
 // yarnDownloads runs yarn for each yarn 2+ package whose entries were not refused before, controls its cache and writes the
 // zips into the closure (yarn/cache/<zip>). It returns the sha256 of the written zip by package (name, version), and the
-// packages of the failed yarn packages, left out of the closure.
-func (f *Closure) yarnDownloads(src string, packages []lockfiles.Package, o Options) (map[nameVersion]string, map[nameVersion]bool, error) {
+// packages of the failed yarn packages, with the reason.
+func (f *Closure) yarnDownloads(src string, packages []lockfiles.Package, o Options) (map[nameVersion]string, map[nameVersion]string, error) {
 	written := map[nameVersion]string{}
-	failed := map[nameVersion]bool{}
+	failed := map[nameVersion]string{}
 	refused := map[string]bool{}
 	for _, x := range f.RefusedEntries {
 		refused[common.Purl(x.Entry)] = true
@@ -690,15 +690,15 @@ func (f *Closure) yarnDownloads(src string, packages []lockfiles.Package, o Opti
 		if mainPurl == "" {
 			mainPurl = "yarn " + common.PosixRelative(src, dir)
 		}
-		leaveOut := func() {
+		leaveOut := func(why string) { // every entry of a refused package stays in the SBOM, refused with the package's reason
 			for _, e := range l.Entries {
 				if e.Version != nil && e.Source == "registry" {
-					failed[nameVersion{e.Name, *e.Version}] = true
+					failed[nameVersion{e.Name, *e.Version}] = fmt.Sprintf("yarn 2+: package %s refused: %s", mainPurl, why)
 				}
 			}
 		}
 		if gated { // refused by the entries already (a conditional entry without supplement): yarn does not run
-			leaveOut()
+			leaveOut("another entry of yarn.lock is refused, yarn did not run")
 			continue
 		}
 		tmp := filepath.Join(f.Output, "tmp-yarn", fmt.Sprint(n))
@@ -711,7 +711,7 @@ func (f *Closure) yarnDownloads(src string, packages []lockfiles.Package, o Opti
 				return nil, nil, err
 			}
 			f.refuse(mainPurl, err.Error())
-			leaveOut()
+			leaveOut(err.Error())
 			continue
 		}
 		equal, cond := 0, 0

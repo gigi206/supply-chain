@@ -331,23 +331,21 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 			x := launched[i][0]
 			nv := nameVersion{x.Name, version(x)}
 			switch s, ok := yarnWritten[nv]; {
-			case yarnFailed[nv]:
-				continue // the package's yarn was not run or failed: refused on the package
 			case ok:
 				x.SHA256 = &s
 				if len(x.Hashes) == 0 { // conditional entry: the zip's sha256 only, the supplement is its proof in closure.json
 					x.Hashes = nil
 				}
+			case yarnFailed[nv] != "": // the package's yarn was not run or failed
+				f.refuseEntry(x, yarnFailed[nv])
+				continue
 			case f.yarnCond[nv]:
 				// a conditional package that yarn did not put in its cache (another architecture): in the SBOM, without
 				// file nor digest (owner's decision of 07/12/2026)
 				x.Hashes, x.SHA256 = nil, nil
 				yarnNoZip = append(yarnNoZip, common.Purl(x))
 			default:
-				f.mu.Lock()
-				f.Refusal = append(f.Refusal, RefusalPurl{common.Purl(x), "yarn 2+: yarn wrote no zip for this entry"})
-				f.RefusedEntries = append(f.RefusedEntries, RefusedEntry{x, "yarn 2+: yarn wrote no zip for this entry"})
-				f.mu.Unlock()
+				f.refuseEntry(x, "yarn 2+: yarn wrote no zip for this entry")
 				continue
 			}
 			doneSet = append(doneSet, x)
@@ -360,7 +358,9 @@ func Fetch(src, output string, packages []lockfiles.Package, o Options) (*Result
 		if s, ok := written[lockfiles.ModVer{Mod: e.Name, Ver: version(e)}]; ok {
 			e.SHA256 = &s
 			doneSet = append(doneSet, e)
-		} else if !f.goRefused[lockfiles.ModVer{Mod: e.Name, Ver: version(e)}] {
+		} else if why := f.goRefused[lockfiles.ModVer{Mod: e.Name, Ver: version(e)}]; why != "" {
+			f.refuseEntry(e, why)
+		} else {
 			notByGo = append(notByGo, common.Purl(e))
 		}
 	}

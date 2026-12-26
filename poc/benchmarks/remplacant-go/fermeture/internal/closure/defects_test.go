@@ -8,6 +8,7 @@ import (
 
 	"closure/internal/common"
 	"closure/internal/lockfiles"
+	"closure/internal/network"
 )
 
 // The seventeen defects (cadrage-dix-sept-defauts.md).
@@ -136,4 +137,31 @@ func TestYarnEntriesOfRefusedPackageReported(t *testing.T) {
 	}
 	lock("  conditions: os=darwin\n") // no checksum, no supplement: yarn does not run
 	entryRefused(t, "entry without digest", fetched(t, src, "yarn", Options{}), "pkg:npm/x@1.0.0", pack+"another entry of yarn.lock is refused, yarn did not run")
+}
+
+// A workspace is one run of go: the modules of its other members are refused with it.
+func TestGoWorkspaceMembersRefusedTogether(t *testing.T) {
+	src := t.TempDir()
+	h := " h1:" + strings.Repeat("A", 43) + "=\n"
+	put(t, filepath.Join(src, "go.work"), "go 1.21\n\nuse (\n\t./a\n\t./b\n)\n")
+	for n, x := range map[string]string{"a": "x", "b": "y"} {
+		put(t, filepath.Join(src, n, "go.mod"), "module example.org/"+n+"\n\ngo 1.21\n\nrequire example.org/"+x+" v1.0.0\n")
+		put(t, filepath.Join(src, n, "go.sum"), "example.org/"+x+" v1.0.0"+h+"example.org/"+x+" v1.0.0/go.mod"+h)
+	}
+	t.Setenv("PATH", t.TempDir())
+	r, err := Fetch(src, filepath.Join(t.TempDir(), "output"), []lockfiles.Package{{Type: "gomod", Path: "a"}, {Type: "gomod", Path: "b"}}, Options{Net: falsy{network.New(nil), nil}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []string{"pkg:golang/example.org/x@v1.0.0", "pkg:golang/example.org/y@v1.0.0"} {
+		n := 0
+		for _, x := range r.F.RefusedEntries {
+			if common.Purl(x.Entry) == p {
+				n++
+			}
+		}
+		if n != 1 {
+			t.Errorf("%s refused %d times: %+v", p, n, r.F.Refusal)
+		}
+	}
 }
