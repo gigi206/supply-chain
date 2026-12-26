@@ -69,3 +69,22 @@ J'avais écrit « dans le même périmètre » : c'est faux sur trois points, lu
 Le chiffre le plus proche est celui d'`internal/lockfiles` : 83 sur 178 (47 %), ou 99 (56 %) avec le critère de `fermer.py`. Et `fermer.py` partait de 33 refus tenus sur 119 à son [premier passage](../fermetures/resultats/mutations-1.log) : il est arrivé à 177 sur 177 par des essais ajoutés ensuite.
 
 **Non fait** : les mutants n'ont pas été joués sur les bancs de récupération. Aucun essai n'a été ajouté.
+
+## Essais des refus sensibles (prédictions écrites avant les essais, 2026-12-26T09:38:10Z)
+
+Choix du propriétaire du 2026-12-26 : « Écrire les essais, sans rejeu complet ». Seuls des fichiers `_test.go` sont ajoutés. Cible : les 59 refus sensibles de [`mutations-go-journaux.txt`](resultats/mutations-go-journaux.txt). Les 40 refus « atteints sans effet » n'en font pas partie, sauf `xz.go`:306, qui est dans les deux listes.
+
+**Règle d'écriture** : chaque essai exige le texte du refus visé, sur une entrée saine partout ailleurs. Sans ce refus, closure accepterait donc l'entrée. Quand un autre refus prend forcément le relais, l'essai ne tient que le texte : ces cas sont comptés à part.
+
+| Attendu | Refus |
+|---|---|
+| **Inatteignables sans changer le code (4)**, lu | `cargo.go`:150 (le sha256 est comparé juste avant : il faudrait une collision) ; `hermeto/fetch.go`:329 et 336 (aucune variable posée deux fois avec deux valeurs, et `yarn` est exclu) ; `hermeto/fetch.go`:370 (rien ne crée de lien dans ce dossier) |
+| **Tenus par le texte seul (7)** | `util.go`:57, `beyond_hermeto.go`:764 et 819, `python.go`:241 et 352, `after.go`:558, `maven.go`:618 |
+| **Tenus, l'entrée serait acceptée ou closure planterait sans eux (48)** | les autres |
+
+Deux refus ne s'atteignent que par un appel direct : `sources.go`:105 (les portes de yarn passent avant) et `yarn1.go`:504 (`Fetch` résout les liens avant).
+
+- **RS-1** : 55 des 59 refus passent à « tenu par `go test` », 4 restent. Confiance moyenne.
+- **RS-2** : le binaire recompilé reste `a1f65bbb…`. Confiance haute.
+- **RS-3** : 942 sites, comme avant ; aucun refus tenu ne cesse de l'être ; le total passe de 306 à un nombre compris entre 361 et 375. Confiance moyenne.
+- **RS-4** : aucun essai ne montre de défaut de closure. Confiance moyenne. Un défaut trouvé est consigné, pas corrigé.
