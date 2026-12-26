@@ -497,7 +497,13 @@ func pypiFiles(es []common.Entry, wheels bool, c *Target, net network.Downloader
 				continue
 			}
 			name, _ := f.Get("filename").(string)
+			if name == "" {
+				return nil, common.Refuse("index: unreadable filename for %s %s", k.name, k.ver)
+			}
 			url, _ := f.Get("url").(string)
+			if url == "" {
+				return nil, common.Refuse("index: unreadable url for %s", name)
+			}
 			// registry proxy (cadrage-mandataire-2.md): a proxied index gives relative links, resolved against the index URL
 			// actually requested and admitted only under the proxy's files prefix; without a proxy the link is kept as given
 			if r, ok := net.(network.IndexResolver); ok {

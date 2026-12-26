@@ -104,7 +104,7 @@ func ValidateSettings(v any) (Settings, error) {
 // ReadSettings mirrors the oracle settings reading (fermer.py): settings placed inside the project sources are refused.
 func ReadSettings(f, src string) (Settings, error) {
 	p, s := common.Resolve(f), common.Resolve(src)
-	if p == s || strings.HasPrefix(p, s+"/") {
+	if p == s || strings.HasPrefix(p, strings.TrimSuffix(s, "/")+"/") {
 		return Settings{}, common.Refuse("settings placed in the project sources")
 	}
 	t, err := common.Text(p)

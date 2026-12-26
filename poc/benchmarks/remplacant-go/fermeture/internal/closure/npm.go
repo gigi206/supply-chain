@@ -42,6 +42,7 @@ import (
 	"hash"
 	"io"
 	"io/fs"
+	"maps"
 	"os"
 	"os/exec"
 	"path"
@@ -682,16 +683,21 @@ func (f *Closure) npmDownloads(src string, packages []lockfiles.Package, byKey m
 			leaveOut()
 			continue
 		}
+		sums := map[string]string{}
 		for i, e := range mine {
 			s, err := f.npmPlace(e, common.Val(e.URL), files[i].b, files[i].proof)
-			if err != nil {
+			if err != nil { // all or nothing: the archives placed before are not counted as fetched
 				why = err.Error()
-				f.refuse(mainPurl, why)
-				leaveOut()
 				break
 			}
-			res.written[npmKey(e)] = *s.SHA256
+			sums[npmKey(e)] = *s.SHA256
 		}
+		if why != "" {
+			f.refuse(mainPurl, why)
+			leaveOut()
+			continue
+		}
+		maps.Copy(res.written, sums)
 	}
 	return res, nil
 }
