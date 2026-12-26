@@ -29,3 +29,25 @@ func TestClearsignedWithoutSignatureRefused(t *testing.T) {
 		t.Errorf("no signature block expected, got %q %v", s, err)
 	}
 }
+
+// Refusals reached without effect until then (cadrage-mutations.md, « Les 39 refus atteints sans effet »).
+
+func TestLineWithoutFieldNameRefused(t *testing.T) {
+	for _, s := range []string{"Package: a\nno field here\n", "Package: a\n: x\n", "Package: a\nTwo words: x\n"} {
+		if ps, err := ParseParagraphs(strings.NewReader(s)); err == nil || !strings.Contains(err.Error(), "no field name") {
+			t.Errorf("%q: no field name expected, got %v %v", s, ps, err)
+		}
+	}
+}
+
+// After an architecture qualifier, nothing else reads the restriction.
+func TestRelationRestrictionRefused(t *testing.T) {
+	if r, err := ParseRelations("perl:any"); err != nil || len(r) != 1 {
+		t.Fatalf("%v %v", r, err)
+	}
+	for _, s := range []string{"perl:any [amd64]", "perl:any <!nocheck>"} {
+		if r, err := ParseRelations(s); err == nil || !strings.Contains(err.Error(), "architecture or profile restriction") {
+			t.Errorf("%q: restriction expected, got %v %v", s, r, err)
+		}
+	}
+}

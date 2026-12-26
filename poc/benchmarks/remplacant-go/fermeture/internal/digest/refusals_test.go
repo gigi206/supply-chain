@@ -132,3 +132,23 @@ func TestNugetUnsigned(t *testing.T) {
 		refusedWith(t, c.what, err, c.part)
 	}
 }
+
+// Refusals reached without effect until then (cadrage-mutations.md, « Les 39 refus atteints sans effet »): the CRC of a member is wrong, its bytes
+// are right, so that the h1 would be the one of go.sum. go reads its archives with the same library, which refuses this one.
+func TestH1ZipBadCRCRefused(t *testing.T) {
+	var b bytes.Buffer
+	w := zip.NewWriter(&b)
+	f, err := w.CreateHeader(&zip.FileHeader{Name: "m@v1/a", Method: zip.Store})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.Write([]byte("a"))
+	w.Close()
+	if _, err := H1Zip(b.Bytes()); err != nil {
+		t.Fatal(err)
+	}
+	flaw := bytes.Clone(b.Bytes())
+	flaw[bytes.LastIndex(flaw, []byte("PK\x01\x02"))+16] ^= 1
+	_, err = H1Zip(flaw)
+	refusedWith(t, "CRC of a member", err, "unreadable Go archive")
+}

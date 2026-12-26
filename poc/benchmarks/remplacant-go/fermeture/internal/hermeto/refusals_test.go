@@ -32,3 +32,20 @@ func TestSupplementsDisagree(t *testing.T) {
 		t.Errorf("two digests: %v %v", r, err)
 	}
 }
+
+// Refusals reached without effect until then (cadrage-mutations.md, « Les 39 refus atteints sans effet »): a path that goes up, though it stays
+// inside the sources.
+func TestInputPathGoingUpRefused(t *testing.T) {
+	src := t.TempDir()
+	for _, d := range []string{"a", "b"} {
+		if err := os.MkdirAll(filepath.Join(src, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := ParseInput(`{"type": "npm", "path": "b"}`, src); err != nil {
+		t.Fatal(err)
+	}
+	if r, err := ParseInput(`{"type": "npm", "path": "a/../b"}`, src); code(err) != codeInvalid || !strings.Contains(err.Error(), "path must be relative") {
+		t.Errorf("a/../b: %v %v", r, err)
+	}
+}

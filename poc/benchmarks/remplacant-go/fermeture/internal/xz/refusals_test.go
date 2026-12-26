@@ -133,3 +133,15 @@ func TestChunkPackedSizeRefused(t *testing.T) {
 	b[packed+1]++
 	refusedFor(t, b, "LZMA2 chunk packed size mismatch")
 }
+
+// Refusals reached without effect until then (cadrage-mutations.md, « Les 39 refus atteints sans effet »): an LZMA chunk that announces one byte
+// less than its last match gives. Every other size and the check are those of the bytes really given.
+func TestMatchBeyondTheChunkRefused(t *testing.T) {
+	b, _ := hex.DecodeString(vector)
+	const unpacked = 12 + 20 + 1 // stream header, block header, then control byte
+	if b[unpacked] != 0x27 || b[unpacked+1] != 0xff {
+		t.Fatalf("unpacked size of the vector: %x", b[unpacked:unpacked+2])
+	}
+	b[unpacked+1]--
+	refusedFor(t, b, "LZMA match crosses the chunk end")
+}

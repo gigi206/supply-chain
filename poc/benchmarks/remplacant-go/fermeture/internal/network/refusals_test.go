@@ -44,3 +44,31 @@ func TestPipLinkUnreadable(t *testing.T) {
 		}
 	}
 }
+
+// Refusals reached without effect until then (cadrage-mutations.md, « Les 39 refus atteints sans effet »).
+
+// The dl of a cargo proxy's config.json is given to the real cargo: under another host, or with credentials, a query or a fragment, it
+// would pass for the proxy's own address.
+func TestCargoDLOffTheProxy(t *testing.T) {
+	const base, dl = "https://n.example.org/repository/cargo-proxy/", "n.example.org/repository/cargo-proxy/crates"
+	if d, err := CheckCargoDL(base, "https://"+dl); err != nil || d != "https://"+dl {
+		t.Fatalf("%q %v", d, err)
+	}
+	for _, s := range []string{"https://cdn.example.org/repository/cargo-proxy/crates", "https://u@" + dl, "https://" + dl + "?x=1", "https://" + dl + "#x", "ftp://" + dl} {
+		if d, err := CheckCargoDL(base, s); err == nil || !strings.Contains(err.Error(), "is not on the proxy's origin") {
+			t.Errorf("%s: refusal expected, got %q %v", s, d, err)
+		}
+	}
+}
+
+// A redirect outside the list is never followed; it is also refused at once: without the refusal, the request would be sent three times.
+func TestRedirectOutsideTheListNotRetried(t *testing.T) {
+	const u = "https://registry.npmjs.org/x"
+	rec := &recorder{redirects: map[string]string{u: "https://example.org/x"}}
+	if b, err := recording(rec).Get(u, ""); err == nil || !strings.Contains(err.Error(), "redirect outside the reviewed list") {
+		t.Errorf("refusal expected, got %q %v", b, err)
+	}
+	if len(rec.order) != 1 {
+		t.Errorf("one request expected, got %v", rec.order)
+	}
+}

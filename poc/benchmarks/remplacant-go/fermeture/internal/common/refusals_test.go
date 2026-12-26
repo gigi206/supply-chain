@@ -23,3 +23,16 @@ func TestSRIRefusals(t *testing.T) {
 		}
 	}
 }
+
+// Refusals reached without effect until then (cadrage-mutations.md, « Les 39 refus atteints sans effet »): Go's decoder skips the line
+// breaks, Python's strict one refuses them.
+func TestB64StrictLineBreakRefused(t *testing.T) {
+	if b, err := B64Strict("QUJD"); err != nil || string(b) != "ABC" {
+		t.Fatalf("%q %v", b, err)
+	}
+	for _, s := range []string{"QUJD\n", "QU\r\nJD"} {
+		if b, err := B64Strict(s); err == nil || err.Error() != "length" {
+			t.Errorf("%q: refusal of the length expected, got %q %v", s, b, err)
+		}
+	}
+}

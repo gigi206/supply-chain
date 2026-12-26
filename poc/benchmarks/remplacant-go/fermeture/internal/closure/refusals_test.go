@@ -2,6 +2,7 @@ package closure
 
 import (
 	"archive/tar"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -298,5 +299,241 @@ func TestYarn1CopyOutsideTheSources(t *testing.T) {
 	refusal(t, err, "outside the sources")
 	if common.IsRegularFile(filepath.Join(top, "copy", "real", "package.json")) {
 		t.Error("written outside the copy")
+	}
+}
+
+// Refusals reached without effect until then (cadrage-mutations.md, « Les 39 refus atteints sans effet »). Each input is accepted without the refusal, unless
+// the comment says what else it holds.
+
+func TestMavenRefusalsAlone(t *testing.T) {
+	const repo = "https://repo.example/maven2/"
+	if _, err := MavenFileOf(mavenEntry(repo+"g/a/1.0/a-1.0.jar", sum256(nil))); err != nil {
+		t.Fatal(err)
+	}
+	// the group is in the address too, so that the address agrees with the coordinates
+	_, err := MavenFileOf(mavenEntry(repo+"$x/a/1.0/a-1.0.jar", sum256(nil)))
+	refusal(t, err, "coordinates not in a plain form")
+
+	// a file mvn did not write, whose digest in the lockfile is that of an empty file
+	const rel = "g/a/1.0/a-1.0.jar"
+	want := map[string]common.Entry{rel: mavenEntry(repo+rel, sum256(nil))}
+	depot := t.TempDir()
+	os.MkdirAll(filepath.Join(depot, "g", "a", "1.0"), 0o755)
+	_, err = MavenMatch(depot, t.TempDir(), want)
+	refusal(t, err, "missing from Maven's repository")
+	os.WriteFile(filepath.Join(depot, filepath.FromSlash(rel)), nil, 0o644)
+	if r, err := MavenMatch(depot, t.TempDir(), want); err != nil || len(r) != 1 {
+		t.Errorf("empty file written by mvn: %v %v", r, err)
+	}
+
+	// a refusal of the package: any other error would stop the whole prefetch (mavenDownloads)
+	refusal(t, mavenPluginCopy(t.TempDir(), t.TempDir(), map[string]string{"g/p/1/p-1.jar": sum256(nil)}), "missing from CLOSURE_MAVEN_PLUGINS")
+}
+
+// Both answer as Maven 3.10: only the place they are found at is refused.
+func TestFindMavenPlace(t *testing.T) {
+	d := t.TempDir()
+	const answer = "echo 'Apache Maven 3.10.2 (x)'\n"
+	mvn := filepath.Join("apache-maven-3.10.2", "bin", "mvn")
+	script(t, filepath.Join(d, mvn), answer)
+	script(t, filepath.Join(d, "shims", "mvn"), answer)
+	script(t, filepath.Join(d, "jdk", "bin", "java"), "")
+	t.Setenv("JAVA_HOME", filepath.Join(d, "jdk"))
+	t.Chdir(d)
+	find := func(p string) error {
+		t.Setenv("CLOSURE_MAVEN", p)
+		_, _, _, err := FindMaven(t.TempDir())
+		return err
+	}
+	if err := find(filepath.Join(d, mvn)); err != nil {
+		t.Fatal(err)
+	}
+	refusal(t, find(mvn), "CLOSURE_MAVEN is not an absolute path")
+	refusal(t, find(filepath.Join(d, "shims", "mvn")), "not bin/mvn of an apache-maven-* directory")
+}
+
+// packageRefused checks that a refused package is itself reported, beside its entries, in closure.json's list and in the SBOM.
+func packageRefused(t *testing.T, what string, r *Result, purl, why string) {
+	t.Helper()
+	listed, inSBOM := false, false
+	for _, x := range r.F.Refusal {
+		listed = listed || x.Purl == purl && strings.HasPrefix(x.Reason, why)
+	}
+	for _, h := range r.Model.Head {
+		inSBOM = inSBOM || h[0] == "supply-chain:refusal-without-component" && strings.HasPrefix(h[1], purl+": "+why)
+	}
+	if !listed {
+		t.Errorf("%s: refusal of %s (%s) not reported: %+v", what, purl, why, r.F.Refusal)
+	} else if !inSBOM {
+		t.Errorf("%s: refusal of %s (%s) not in the SBOM: %+v", what, purl, why, r.Model.Head)
+	}
+}
+
+func TestRefusedMavenPackageReported(t *testing.T) {
+	const repo = "https://repo.maven.apache.org/maven2/"
+	jar, pom := []byte("jar"), []byte("<project/>")
+	src := t.TempDir()
+	os.WriteFile(filepath.Join(src, "lockfile.json"), []byte(`{"groupId": "p", "artifactId": "p", "version": "1", "lockFileVersion": 1,
+ "pom": {"groupId": "p", "artifactId": "p", "version": "1"},
+ "dependencies": [{"groupId": "g", "artifactId": "a", "version": "1", "checksumAlgorithm": "SHA-256", "checksum": "`+sum256(jar)+`",
+   "resolved": "`+repo+`g/a/1/a-1.jar", "scope": "compile", "children": []}],
+ "mavenPlugins": [], "mavenExtensions": [], "boms": []}`), 0o644)
+	sup := map[string]common.Digests{repo + "g/a/1/a-1.pom": {{Alg: "sha256", Hex: sum256(pom)}}}
+	t.Cleanup(func() { testMavenRunner = nil })
+	run := func(sup map[string]common.Digests, output string, jar []byte) *Result {
+		t.Helper()
+		testMavenRunner = func(depot string, _ map[string]common.Entry) error {
+			d := filepath.Join(depot, "g", "a", "1")
+			os.MkdirAll(d, 0o755)
+			os.WriteFile(filepath.Join(d, "a-1.pom"), pom, 0o644)
+			return os.WriteFile(filepath.Join(d, "a-1.jar"), jar, 0o644)
+		}
+		r, err := Fetch(src, filepath.Join(t.TempDir(), output), []lockfiles.Package{{Type: "maven", Path: "."}},
+			Options{Supplement: sup, Net: falsy{network.New(nil), nil}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	if r := run(sup, "output", jar); len(r.F.Refusal) != 0 {
+		t.Fatalf("sound package: %+v", r.F.Refusal)
+	}
+	const p = "pkg:maven/p/p@1"
+	packageRefused(t, "derived .pom without supplement", run(nil, "output", jar), p, "another entry of the lockfile.json is refused")
+	packageRefused(t, "output path", run(sup, "a b", jar), p, "maven: the output path")
+	packageRefused(t, "changed jar", run(sup, "output", []byte("changed")), p, "maven: g/a/1/a-1.jar")
+}
+
+func TestRefusedYarn1PackageReported(t *testing.T) {
+	const u = "https://github.com/a/x/archive/c.tar.gz"
+	b := tgz(t, "x", "1.0.0", "MIT")
+	src := t.TempDir()
+	os.WriteFile(filepath.Join(src, "package.json"), []byte(`{"name": "p", "version": "1.0.0", "dependencies": {"x": "`+u+`"}}`), 0o644)
+	os.WriteFile(filepath.Join(src, "yarn.lock"), []byte("# yarn lockfile v1\n\n\n\"x@"+u+"\":\n  version \"1.0.0\"\n  resolved \""+u+"\"\n"), 0o644)
+	t.Cleanup(func() { testYarn1Runner = nil })
+	run := func(b2 []byte) *Result {
+		t.Helper()
+		testYarn1Runner = func(mirror string, mine []common.Entry) error {
+			n, err := Yarn1MirrorName(u, false)
+			if err != nil {
+				return err
+			}
+			return os.WriteFile(filepath.Join(mirror, n), b2, 0o644)
+		}
+		r, err := Fetch(src, filepath.Join(t.TempDir(), "output"), []lockfiles.Package{{Type: "yarn", Path: "."}},
+			Options{Supplement: map[string]common.Digests{u: {{Alg: "sha256", Hex: sum256(b)}}}, Net: falsy{network.New(nil), nil}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r
+	}
+	if r := run(b); len(r.F.Refusal) != 0 {
+		t.Fatalf("sound package: %+v", r.F.Refusal)
+	}
+	packageRefused(t, "changed archive", run(append([]byte("x"), b...)), "pkg:npm/p@1.0.0", "yarn 1: ")
+}
+
+// A file yarn did not write in its mirror, whose digest in the lockfile is that of an empty file.
+func TestYarn1MissingFileRefused(t *testing.T) {
+	want := []Yarn1Want{{Name: "x-1.0.0.tgz", Address: "https://registry.yarnpkg.com/x/-/x-1.0.0.tgz", Hashes: common.Digests{{Alg: "sha256", Hex: sum256(nil)}}}}
+	if _, err := Yarn1Match(map[string][]byte{"x-1.0.0.tgz": {}}, want); err != nil {
+		t.Fatal(err)
+	}
+	_, err := Yarn1Match(nil, want)
+	refusal(t, err, "missing from yarn's mirror")
+}
+
+// The name of the wheel is the name of the file closure writes.
+func TestPipWheelNameRefused(t *testing.T) {
+	e := common.Entry{Name: "x", Hashes: common.Digests{{Alg: "sha256", Hex: strings.Repeat("a", 64)}}}
+	const dir, name = "https://files.pythonhosted.org/packages/", "x-1.0-py3-none-any.whl"
+	if _, _, n, err := pipLine(e, dir+name); err != nil || n != name {
+		t.Fatalf("%q %v", n, err)
+	}
+	for _, s := range []string{"..%2F", "a%2F", "a%20", "a%0A"} {
+		_, _, _, err := pipLine(e, dir+s+name)
+		refusal(t, err, "unreadable wheel name")
+	}
+}
+
+// Code 5 of the façade (the project could not be read), not 8 (closure does not serve it).
+func TestYarnLockWithoutResolutionRejected(t *testing.T) {
+	d := t.TempDir()
+	read := func(resolution string) error {
+		os.WriteFile(filepath.Join(d, "yarn.lock"), []byte("__metadata:\n  version: 8\n\n\"x@npm:1.0.0\":\n  version: 1.0.0\n"+resolution+"  linkType: hard\n"), 0o644)
+		_, err := readYarnLock(d)
+		return err
+	}
+	if err := read("  resolution: \"x@npm:1.0.0\"\n"); err != nil {
+		t.Fatal(err)
+	}
+	err := read("")
+	var g *YarnGateError
+	if !errors.As(err, &g) || g.Unsupported || !strings.Contains(g.Msg, "no readable resolution") {
+		t.Errorf("rejected for its resolution expected, got %+v", err)
+	}
+}
+
+// Files that hold the bytes of a yarn.lock checksum, but that yarn does not write in its cache.
+func TestYarnCacheUnexpectedEntry(t *testing.T) {
+	b := mkZip(t, []zipMember{{"node_modules/a/package.json", false, `{"name": "a"}`}})
+	h, err := digest.Hex("sha512", b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lock := &yarnLock{sums: map[string]nameVersion{h: {"a", "1.0.0"}}}
+	const name = "a-npm-1.0.0-0123456789-10c0.zip"
+	outside := filepath.Join(t.TempDir(), name)
+	os.WriteFile(outside, b, 0o644)
+	control := func(put func(cache string) error) ([]yarnZip, error) {
+		d := t.TempDir()
+		if err := put(d); err != nil {
+			t.Fatal(err)
+		}
+		return (&Closure{}).controlYarnCache(d, lock, DefaultYarnRegistry, Options{})
+	}
+	file := func(n string) func(string) error {
+		return func(d string) error { return os.WriteFile(filepath.Join(d, n), b, 0o644) }
+	}
+	if zs, err := control(file(name)); err != nil || len(zs) != 1 {
+		t.Fatalf("%v %v", zs, err)
+	}
+	for what, put := range map[string]func(string) error{"another suffix": file(name + ".tmp"),
+		"link": func(d string) error { return os.Symlink(outside, filepath.Join(d, name)) }} {
+		if zs, err := control(put); err == nil || !strings.Contains(err.Error(), "unexpected entry") {
+			t.Errorf("%s: unexpected entry expected, got %v %v", what, zs, err)
+		}
+	}
+}
+
+// countedNet counts the requests.
+type countedNet struct {
+	fakeNet
+	n *int
+}
+
+func (c countedNet) Get(u, a string) ([]byte, error) { *c.n++; return c.fakeNet.Get(u, a) }
+
+// A conditional entry of yarn.lock (no checksum): its archive is the one of the supplement, not another one with the same files.
+func TestYarnConditionalSupplement(t *testing.T) {
+	const js = `{"name": "x"}`
+	plain := mkTgz(t, []tarMember{{"package/package.json", tar.TypeReg, js}})
+	again := mkTgz(t, []tarMember{{"package/", tar.TypeDir, ""}, {"package/package.json", tar.TypeReg, js}})
+	z := mkZip(t, []zipMember{{"node_modules/x/package.json", false, js}})
+	n := 0
+	check := func(sup map[string]common.Digests, served []byte) error {
+		n = 0
+		f := &Closure{Supplement: sup, Net: countedNet{fakeNet{DefaultYarnRegistry + "/x/-/x-1.0.0.tgz": served}, &n}}
+		return f.checkConditional(nameVersion{"x", "1.0.0"}, z, DefaultYarnRegistry, Options{})
+	}
+	sup := map[string]common.Digests{"pkg:npm/x@1.0.0": {{Alg: "sha256", Hex: digest.SHA256(plain)}}}
+	if err := check(sup, plain); err != nil || n != 1 {
+		t.Fatalf("archive of the supplement: %v, %d requests", err, n)
+	}
+	refusal(t, check(sup, again), "the archive differs from the supplement")
+	// without the refusal, another one stops it, but only once the archive is downloaded
+	refusal(t, check(nil, plain), "no supplement for the conditional entry")
+	if n != 0 {
+		t.Errorf("%d requests without a supplement", n)
 	}
 }
