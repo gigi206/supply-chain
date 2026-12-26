@@ -1,0 +1,30 @@
+sites : 942 puis 962 ; tenus : 801 puis 822
+appariés : 939 ; passages : {'N->A': 1, 'N->T': 1}
+perdus : aucun
+ôtés ou changés de nombre, avant :
+   N@71 internal/hermeto/fetch.go return c, fail(codeBase, ".build-config.json: %v", err)
+   T@951 internal/lockfiles/beyond_hermeto.go return LockData{}, refusals("packages.lock.json: unreadable contentHash %s", repr(s))
+   T@273 internal/sqlite/sqlite.go return refuse("B-tree deeper than 64 levels")
+ajoutés ou changés de nombre, après :
+   T@501 internal/closure/before.go return nil, common.Refuse("index: unreadable filename for %s %s", k.name, k.ver)
+   T@505 internal/closure/before.go return nil, common.Refuse("index: unreadable url for %s", name)
+   T@78 internal/common/util.go return nil, errors.New("line break")
+   T@436 internal/hermeto/cli.go return fmt.Errorf("options.dnf.%s must be an object", repo)
+   T@458 internal/hermeto/cli.go return fmt.Errorf("options.dnf.%s.%s: unexpected value (one line of text without %%, a number or a boolean)", repo, k)
+   T@447 internal/hermeto/cli.go return fmt.Errorf("options.dnf.%s: %s would replace the closure", repo, lk)
+   T@445 internal/hermeto/cli.go return fmt.Errorf("options.dnf.%s: key %s twice", repo, lk)
+   T@443 internal/hermeto/cli.go return fmt.Errorf("options.dnf.%s: unexpected key %q", repo, k)
+   N@71 T@131 internal/hermeto/fetch.go return c, fail(codeBase, ".build-config.json: %v", err)
+   T@81 internal/hermeto/fetch.go return nil, fail(codeBase, ".build-config.json: %s must be a list", k)
+   T@88 internal/hermeto/fetch.go return nil, fail(codeBase, ".build-config.json: %s must be an object", name)
+   T@258 internal/hermeto/input.go return nil, fail(codeInvalid, "input: rpm: %v", err)
+   T@765 internal/lockfiles/beyond_hermeto.go return LockData{}, refusals("Pipfile.lock: unreadable hashes for %s", name)
+   T@966 internal/lockfiles/beyond_hermeto.go return LockData{}, refusals("packages.lock.json: unreadable contentHash %s", repr(p.Get("contentHash")))
+   T@939 internal/lockfiles/beyond_hermeto.go return LockData{}, refusals("packages.lock.json: unreadable dependencies")
+   T@600 internal/lockfiles/beyond_hermeto.go return LockData{}, refusals("poetry.lock: unreadable groups %s", repr(gs))
+   T@838 internal/lockfiles/others.go return LockData{}, refusals("lockfile.json: unreadable %s", k)
+   T@409 internal/lockfiles/python.go return LockData{}, refusals("uv.lock: unreadable wheels")
+   T@139 internal/lockfiles/registry.go return nil, refusals("%s %s", what, repr(v))
+   T@597 internal/lockfiles/yarn.go return LockData{}, refusals("yarn.lock: unreadable dependencies of %s", repr(key))
+   T@275 internal/sqlite/sqlite.go return refuse("B-tree deeper than 20 pages")
+   T@287 internal/sqlite/sqlite.go return refuse("page %d: B-tree page without a cell", n)

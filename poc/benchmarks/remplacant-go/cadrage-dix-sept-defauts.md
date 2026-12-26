@@ -57,3 +57,18 @@ closure sera **plus stricte** : elle refuse toute valeur avec un caractère de c
 - Un module écrit par un autre paquet de la requête reste accepté.
 - Écart voulu avec l'oracle, le même que pour npm : l'oracle télécharge les autres modules, closure refuse tout le paquet. Deux témoins de `temoins_suite.py` exigent aujourd'hui des refus **égaux** à ceux de l'oracle : N-Go-1 et N-TOFU. Ils exigeront que les refus de l'oracle soient tous présents, et que chaque refus en plus porte la raison du paquet. Banc modifié avant sa mesure.
 - **DS-6** : N-Go-1 et N-TOFU sont OK sous cette règle avec le candidat ; avec le binaire en vigueur aussi, puisque des refus égaux la satisfont. N-Go-2 (`vendor/`) ne change pas. Confiance moyenne.
+
+## Verdicts (2026-12-26T20:12:29Z)
+
+Candidat `da50a7cc3077ff8606faff275c2b1a2b52175a098db8ce49cbf57499797889f9` (commit `b5425047`), Go 1.27.5. **Le binaire en vigueur reste `a1f65bbb…`** : le rejeu complet n'est pas joué.
+
+- **DS-1 : tenue.** Chaque défaut a un essai qui échouait sur le code en vigueur (`defects_test.go`, un fichier par paquet). Douze entrées fabriquées ont été jugées par SQLite 3.55.0 et xz 5.8.5 : mêmes verdicts que les essais. Les six cas acceptés d'`options.dnf` sont égaux, octet pour octet, à ce qu'écrit Hermeto 0.64.0 (mesuré après le code).
+- **DS-2 : tenue.** 21 paquets de tests verts. Vrais verrous : 251 cas, 0 écart, journal identique. Verrous altérés : 13 980 cas, 0 écart, et le même journal aux chemins près : aucune altération ne touche un champ corrigé, les essais ajoutés sont donc seuls à les exercer.
+- **DS-3 : tenue, à une date près.** Fermetures deb (170 fichiers) et rpm (225 fichiers) identiques, sauf le champ `created` de `bom.spdx.json`. Cette date changeait déjà d'un passage à l'autre ; la prédiction ne la citait pas.
+- **DS-4 : tenue.** `gomod_temoins.sh` : 10 OK, 0 KO, comme avant.
+- **DS-5 : tenue.** N-mutations : 962 refus au lieu de 942, 822 tenus (85,4 %) au lieu de 801, aucun perdu, tous les refus ajoutés tenus (`resultats/mutations-go-12.txt` et `-comparaison.txt`). N-mutations reste **non tenu**.
+- **DS-6 : tenue.** N-Go-1, N-Go-2 et N-TOFU sont OK avec les deux binaires. Sur traefik (N-TOFU), closure cite 661 refus au lieu de 45 : les 616 autres paquets du projet refusé manquaient au SBOM sans être signalés.
+
+**Essais existants changés**, parce qu'ils tenaient l'ancien comportement : la profondeur de 64 niveaux de SQLite (remplacée), et le cas xz « state not reset », qui passe par un bloc `02` au lieu de `01`.
+
+**Non joués avec le candidat** : le rejeu complet, donc les récupérations réelles des autres écosystèmes, la façade Hermeto de bout en bout et les mandataires. L'image publiée et les tâches signées portent toujours `a1f65bbb…`.
