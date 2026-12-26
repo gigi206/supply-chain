@@ -252,3 +252,31 @@ Sept fichiers `refusals_test.go`, dont deux nouveaux ; aucun autre changement da
 **Restent 27 refus sans essai** dans cette tranche : 20 dont seul le texte change, 7 inatteignables (lu ; pour les trois de JSON, aucun des 400 000 textes engendrés ne les atteint).
 
 **Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des sept défauts mineurs (`contentHash`, rpm fabriqué, taille de `Release`, base SQLite qui fait planter, arbre SQLite trop profond ou vide, suite de blocs `xz`, flux `xz` de plus de 4 Gio), les 367 refus jamais atteints.
+
+## 70 refus « jamais atteints » des lecteurs de verrous (tri et prédictions écrits avant les essais, 2026-12-26T14:18:42Z)
+
+Après « Continue » du propriétaire. Tranche : tous les refus jamais atteints d'`internal/lockfiles`. Même extension par la session du choix « sans rejeu complet », même limite : seulement des fichiers `_test.go`. Liste : [`mutations-go-verrous.txt`](resultats/mutations-go-verrous.txt).
+
+**Même règle** : un essai seulement si le refus change autre chose que le texte. Ici, une valeur d'un mauvais type devient souvent un texte vide, qu'un contrôle suivant refuse : ces refus-là restent sans essai.
+
+| Sans le refus (lu dans le code) | Refus |
+|---|---|
+| **L'entrée fautive serait acceptée (49)** | tous les autres |
+| **closure planterait (7)** | `beyond_hermeto.go`:407, 752 ; `others.go`:403 (rien avant la flèche ; avec trois mots, la ligne serait acceptée) ; `pnpm.go`:33 (clé vide seulement : les autres clés sont refusées juste après) ; `python.go`:147, 218 (inclusion sans fin), 449 |
+| **Le texte seul change, pas d'essai (11)** | `beyond_hermeto.go`:96, 627, 734 ; `npm.go`:24 ; `packages.go`:33 ; `pnpm.go`:139, 243 ; `python.go`:155, 175, 287, 385 |
+| **Doublés au mot près, pas d'essai (2)** | `beyond_hermeto.go`:851 (le lecteur XML refuse avec le même texte ; seul un commentaire qui cite `<!DOCTYPE` serait lu, sans danger) ; `yarn.go`:495 |
+| **Inatteignable, pas d'essai (1)** | `yarn.go`:140 (un descripteur entre guillemets se lit toujours comme une chaîne) |
+
+- **LV-1** : 56 refus passent à « tenu par `go test` », les 14 autres non. Confiance moyenne.
+- **LV-2** : le binaire recompilé reste `a1f65bbb…`. Confiance haute.
+- **LV-3** : 942 sites, aucun refus perdu, total entre 588 et 593. **N-mutations restera non tenu.** Confiance moyenne.
+- **LV-4** : les essais ne montrent pas d'autre défaut que les trois ci-dessous. Confiance moyenne.
+
+**Sonde jetable jouée avant ce tri** : chaque valeur de vrais verrous est remplacée par une valeur d'un autre type, ou ôtée, puis lue par closure et par l'oracle. 30 144 verrous, onze types (npm, yarn 2+, pnpm, cargo, uv, poetry, pipfile, composer, conan, nuget, generic), plus 66 verrous maven écrits à la main. closure ne plante jamais. Les longs verrous de composer, poetry, pipfile, conan, nuget et generic ont été raccourcis. Sans oracle, donc non confrontés : `deb.go`, la liste des paquets (`packages.go`), `PnpmInfo`, `GenericNames` et les verrous rpm.
+
+**Trois défauts mineurs trouvés ainsi, non corrigés** (tout changement du code impose le rejeu complet). Aucun de ces verrous n'est écrit par un vrai outil ; dans les trois cas, l'oracle s'arrête et closure continue.
+- **maven** (`others.go`:836) : `dependencies`, `mavenPlugins`, `mavenExtensions` ou `boms` de premier niveau qui n'est pas une liste est ignoré sans un mot. La fermeture serait incomplète ; rien n'entre à tort. Plus bas dans l'arbre, la même faute est refusée (`others.go`:808).
+- **NuGet** (`beyond_hermeto.go`:925) : même chose pour `dependencies` qui n'est pas un dictionnaire.
+- **Un champ secondaire d'un mauvais type est lu comme absent ou vide** : `contentHash` NuGet (empreinte vide, que le téléchargement refuse, lu dans `digest.go`:129), `hashes` d'un `Pipfile.lock` (« aucune empreinte », refusé sans complément relu, lu dans `closure.go`:233), `classifier` maven d'un verrou generic (un autre fichier serait demandé, son empreinte reste vérifiée), `wheels` vide de uv, `groups` de poetry et `dependencies` de yarn 2+ (étiquette « dev » et arêtes du SBOM).
+
+**Plus strict que l'oracle** : un nom cargo qui n'est pas un texte, un `sdist` de uv, un artefact maven de generic ou une entrée pipfile mal formés.
