@@ -379,3 +379,38 @@ Un seul fichier d'essais change (`internal/hermeto/refusals_test.go`), rien d'au
 - **`name` d'un dépôt `hermeto-*`** : seulement lu au tri, mesuré depuis des deux côtés. closure garde le nom de la requête, Hermeto écrit toujours le sien.
 - **Codes de sortie** : la façade reprend ceux de Hermeto sauf les écarts listés. Deux essais tiennent le code 4 là où Hermeto sort 1 sur une exception.
 - **Écarts oubliés dans la liste du tri** : une valeur `options.dnf` en liste ou en dictionnaire est écrite en JSON, là où Hermeto emploie la forme de Python ; une valeur `null` est écrite `None`, là où Hermeto s'arrête ; une adresse de mandataire sans `https://` (`x`) et `gomod.environment_variables` sont refusées par closure (code 8) et acceptées par Hermeto.
+
+## 79 refus « jamais atteints » essayables sans outil ni réseau (tri et prédictions écrits avant les essais, 2026-12-26T17:33:48Z)
+
+Après « Continue » du propriétaire. Tranche : tous les refus jamais atteints de `cmd/closure` (1), `internal/network` (9) et `internal/regproxy` (7), et ceux de six fichiers d'`internal/closure` qu'un faux réseau suffit à atteindre (62) : `before.go`, `closure.go`, `deb.go`, `propose.go`, `settings.go`, `sources.go`. Même extension par la session du choix « sans rejeu complet », même limite : seulement des fichiers `_test.go`. Liste : [`mutations-go-coeur.txt`](resultats/mutations-go-coeur.txt). `sans_refus.sh` lit maintenant aussi les chemins `cmd/…`.
+
+**Laissés de côté** : les 138 autres refus jamais atteints d'`internal/closure`, qui cherchent ou lancent un gestionnaire ou git, et les 56 refus des tranches précédentes, déjà triés sans essai.
+
+**Même règle** : un essai seulement si le refus change autre chose que le texte. Une **requête de plus** compte comme autre chose.
+
+| Sans le refus (lu dans le code) | Refus |
+|---|---|
+| **La fonction accepterait l'entrée fautive (50)** | `proxy.go`:41, 47, 282 ; `regproxy/settings.go`:77, 96, 104, 166, 170, 175 ; `before.go`:188, 458, 646 (deux adresses), 654 ; `closure.go`:159, 196, 205, 225, 237 ; `deb.go`:66, 77, 81, 104, 121, 128, 178, 181, 184, 191 ; `propose.go`:93, 124, 131, 149 ; `closure/settings.go`:59, 75, 82, 97, 108 ; `sources.go`:73, 89, 125, 139, 225, 230, 289, 472, 532, 537, 551, 567, 601 |
+| **closure planterait (10)** | `cmd/closure/fetch.go`:37 ; `network.go`:135 ; `before.go`:174 ; `closure.go`:310 ; `deb.go`:164 ; `sources.go`:189, 406, 455, 465, 564 |
+| **Une requête de plus, puis un autre refus (2)** | `sources.go`:59, 507 |
+| **Le texte seul change, pas d'essai (14)** | `network.go`:173 ; `proxy.go`:223, 228 ; `before.go`:193, 485 ; `closure.go`:203 ; `deb.go`:73, 86, 173 ; `propose.go`:108 ; `sources.go`:171, 479, 521, 648 |
+| **Inatteignable, pas d'essai (2)** | `network.go`:182 (chaque échec pose déjà une raison) ; `plan.go`:236 (un client neuf n'a aucun préfixe à contredire) |
+| **Atteignable, pas d'essai pour son coût (1)** | `network.go`:177 : il faudrait servir plus de 1 Gio, gardé en mémoire à chaque mutant du paquet. Sans lui, la fonction rendrait un fichier coupé, que l'empreinte refuserait ensuite |
+
+**Limites de ces essais, lues** : `closure.go`:205 et 237, `deb.go`:164 et `sources.go`:139 ne s'atteignent que par la fonction seule. Dans un vrai lancement, `sources.go`:532 est suivi du contrôle du complément ; `proxy.go`:41 et 47 d'un échec de la requête. `deb.go`:121 et 104 n'ont d'effet que si l'InRelease ne liste pas aussi `Packages` en clair.
+
+- **CR-1** : 62 refus passent à « tenu par `go test` », les 17 autres non. Confiance moyenne.
+- **CR-2** : le binaire recompilé reste `a1f65bbb…`. Confiance haute.
+- **CR-3** : 942 sites, aucun refus perdu, total entre 690 et 696 (des refus d'autres fichiers peuvent être tenus en passant). **N-mutations restera non tenu.** Confiance moyenne.
+- **CR-4** : les essais ne montrent pas d'autre défaut que les deux ci-dessous. Confiance moyenne.
+
+**Sonde jetable jouée avant ce tri, contre l'oracle `fermer.py`** (son réseau remplacé par une table) : 5 795 cas pour les réglages, les modules Gradle, les dépôts Gradle en panne, les recettes conan, l'index PyPI et les propositions. closure ne plante jamais. Aucun écart pour Gradle (1 875 pannes combinées, 971 modules).
+
+**Deux défauts mineurs trouvés ainsi, non corrigés** (tout changement du code impose le rejeu complet) :
+1. **`before.go`:497** : dans l'index PyPI, un `filename` absent ou d'un mauvais type est lu comme vide, et le fichier est gardé. Une roue (`.whl`) entre alors sans `--wheels` ; l'oracle s'arrête. Son empreinte doit toujours être celle du verrou, et c'est l'index qui serait mal formé. Même faute que le défaut des champs secondaires d'un mauvais type.
+2. **`closure/settings.go`:107** : si les sources sont la racine `/`, un réglage posé dedans est accepté ; l'oracle le refuse. Mesuré des deux côtés.
+
+**Écarts sans effet sur ce qui est récupéré, notés seulement** :
+- plus larges que l'oracle : un élément de l'index ou de la réponse PyPI qui n'est pas un dictionnaire est sauté, une adresse de fichier d'un mauvais type devient vide (refusée ensuite, « pypi: no URL ») ; une archive conan dont le contenu décompressé est vide est lue comme sans membre ;
+- plus stricts : `python` des roues écrit `3.130` ou `3.1e0` en nombre, ou avec un chiffre non latin ; membre conan de type « contigu » ou au nom finissant par `/` ; `sha` d'un gem qui n'est pas un texte ;
+- différent : le nombre `3.10` est gardé tel quel, l'oracle en fait 3.1.

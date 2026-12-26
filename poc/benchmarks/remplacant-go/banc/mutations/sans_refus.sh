@@ -18,4 +18,4 @@ un() {
     timeout 100 "$T/bin/$(echo "$q" | tr / _).test" -test.count=1 -test.run "^($o)\$" 2>&1 || true)
   echo "$v | $s | $(grep -E '^ +refusals_test\.go|^panic: |^PASS' <<<"$o" | head -1 | sed 's/^ *//' | cut -c1-420)"
 }
-sed -n '/## sensibles/,$p' "$L" | grep -oE 'internal/[^ ]+:[0-9]+' | while read -r s; do un "$s" </dev/null; done
+sed -n '/## sensibles/,$p' "$L" | grep -oE '(internal|cmd)/[^ ]+:[0-9]+' | while read -r s; do un "$s" </dev/null; done
