@@ -234,17 +234,21 @@ Sept fichiers `refusals_test.go`, dont deux nouveaux ; aucun autre changement da
 - **LF-1 tenue** : 73 refus tenus, les 27 autres non, un à un comme annoncé.
 - **LF-2 tenue** : binaire recompilé `a1f65bbb…`.
 - **LF-3 tenue** : mêmes 942 sites, aucun refus perdu, 535 pour 531 à 537 prédits.
-- **LF-4 tenue** : les essais n'ont pas montré d'autre défaut que les trois trouvés à la lecture.
+- **LF-4 fausse d'un défaut** (corrigé après relecture, 2026-12-26T13:31:09Z) : la confrontation des bases d'essai à SQLite en montre un quatrième, plus bas.
 
 **Mesuré en neutralisant chacun des 73** : la fonction accepte l'entrée fautive 59 fois et plante 13 fois ; une fois (`xz.go`:376), un autre refus arrête le flux, mais deux octets de trop sont déjà sortis. Ces mesures valent pour la fonction seule.
 
 **Entrées fabriquées confrontées aux vrais outils, avant le banc, dans une copie jetable** (rien d'archivé que ce compte) :
-- `xz` : 58 flux, mêmes verdicts que xz 5.8.5.
+- `xz` : 58 flux, mêmes verdicts que xz 5.8.5. Le type de contrôle 2 est à part : l'essai omet ses quatre octets, et les deux refusent. Avec eux, xz décode en avertissant qu'il ne vérifie rien (code 2) ; closure refuse exprès.
 - TOML : 23 textes, mêmes verdicts et mêmes messages que `tomllib`.
 - YAML : 15 textes, mêmes verdicts que l'oracle, messages traduits.
-- SQLite : 26 bases, un seul verdict différent. SQLite 3.50.4 dit corrompu l'arbre de 64 niveaux que closure lit : la limite de closure est plus large. Trois autres bases saines ont des compteurs de place inexacts pour `integrity_check`, mais SQLite en lit les lignes.
+- SQLite 3.50.4 : 26 bases lues par un `select` (j'avais d'abord écrit « un seul verdict différent », à tort : je jugeais sur `integrity_check`, qui se plaint de toutes ces bases).
+  - 18 fois, même verdict.
+  - 7 fois, closure est plus stricte : SQLite rend une valeur vide, un nombre ou la ligne, là où closure refuse (varint, taille, cellule ou pointeur hors de la page, type de colonne 10, première colonne qui n'est pas un texte, boucle de débordement).
+  - 1 fois, closure est plus large : **défaut mineur, non corrigé** (`sqlite.go`:272 et 217). Elle lit un arbre jusqu'à 64 niveaux et une page intérieure sans cellule. SQLite refuse toute page intérieure sans cellule, et un arbre de 20 pages intérieures ou plus au-dessus de la feuille (mesuré : 19 passent, 20 non). Compté comme défaut, comme la suite de blocs `xz` : closure lit ce que l'outil d'origine refuse. Seul fichier concerné : l'`index.db` écrit par pnpm, dont les clés sont ensuite comparées à celles attendues.
+- JSON : 400 000 textes, 74 écarts avec Python, tous sur `NaN` ou `Infinity`, que Python lit et que closure refuse (ce n'est pas du JSON). closure n'en lit aucun que Python refuse.
 - XML : Python refuse aussi les documents sans élément ou à deux racines ; il lit un `DOCTYPE`, que closure refuse exprès.
 
 **Restent 27 refus sans essai** dans cette tranche : 20 dont seul le texte change, 7 inatteignables (lu ; pour les trois de JSON, aucun des 400 000 textes engendrés ne les atteint).
 
-**Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des six défauts mineurs (`contentHash`, rpm fabriqué, taille de `Release`, base SQLite fabriquée, suite de blocs `xz`, flux `xz` de plus de 4 Gio), les 367 refus jamais atteints.
+**Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des sept défauts mineurs (`contentHash`, rpm fabriqué, taille de `Release`, base SQLite qui fait planter, arbre SQLite trop profond ou vide, suite de blocs `xz`, flux `xz` de plus de 4 Gio), les 367 refus jamais atteints.
