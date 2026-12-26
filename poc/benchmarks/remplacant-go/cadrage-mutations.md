@@ -370,4 +370,12 @@ Un seul fichier d'essais change (`internal/hermeto/refusals_test.go`), rien d'au
 
 **Restent 8 refus sans essai** dans cette tranche : 4 dont seul le texte change, 4 inatteignables (lus).
 
-**Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des quatorze défauts (les dix d'avant, plus les quatre du tri ; `baseurl` d'`options.dnf` est à corriger avant toute mise en service rpm), les 273 refus jamais atteints, dont 200 dans `internal/closure`.
+**Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des quatorze défauts (les dix d'avant, plus les quatre du tri ; la session recommande de corriger `baseurl` d'`options.dnf` avant d'employer la façade pour des rpm), les 273 refus jamais atteints, dont 200 dans `internal/closure`.
+
+**Précisions après relecture (2026-12-26T15:41:37Z)**
+
+- **Portée du défaut `baseurl`, d'abord mal écrite** (« avant toute mise en service rpm »). Il est dans la façade Hermeto, commande `inject-files`. Les tâches signées de closure appellent `closure fetch`, et aucune tâche ni pipeline du dépôt n'appelle `inject-files` : seuls des bancs le font. La pipeline `sample-app-rpm` fabrique un rpm à partir d'une fermeture Go ; elle n'est pas concernée.
+- **« Ni un verrou ni les sources ne le peuvent », écrit au tri, n'est pas établi.** La façade prend la requête que son appelant lui donne, en texte ou dans un fichier. Un appelant qui la lirait dans le dépôt des sources laisserait les sources choisir l'adresse. Aucun appelant de ce projet n'existe pour le dire.
+- **`name` d'un dépôt `hermeto-*`** : seulement lu au tri, mesuré depuis des deux côtés. closure garde le nom de la requête, Hermeto écrit toujours le sien.
+- **Codes de sortie** : la façade reprend ceux de Hermeto sauf les écarts listés. Deux essais tiennent le code 4 là où Hermeto sort 1 sur une exception.
+- **Écarts oubliés dans la liste du tri** : une valeur `options.dnf` en liste ou en dictionnaire est écrite en JSON, là où Hermeto emploie la forme de Python ; une valeur `null` est écrite `None`, là où Hermeto s'arrête ; une adresse de mandataire sans `https://` (`x`) et `gomod.environment_variables` sont refusées par closure (code 8) et acceptées par Hermeto.
