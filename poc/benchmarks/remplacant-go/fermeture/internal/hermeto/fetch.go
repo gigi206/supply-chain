@@ -74,7 +74,25 @@ func readBuildConfig(output string) (BuildConfig, error) {
 	if !ok {
 		return c, fail(codeBase, ".build-config.json: object expected")
 	}
-	vs, _ := o.Get("environment_variables").([]any)
+	// a field there with another type is refused; null is admitted for options only, as by Hermeto
+	list := func(k string) ([]any, error) {
+		l, ok := o.Get(k).([]any)
+		if !ok && o.A(k) {
+			return nil, fail(codeBase, ".build-config.json: %s must be a list", k)
+		}
+		return l, nil
+	}
+	object := func(p *value.Object, k, name string) (*value.Object, error) {
+		x, ok := p.Get(k).(*value.Object)
+		if !ok && p.Get(k) != nil {
+			return nil, fail(codeBase, ".build-config.json: %s must be an object", name)
+		}
+		return x, nil
+	}
+	vs, err := list("environment_variables")
+	if err != nil {
+		return c, err
+	}
 	for _, x := range vs {
 		e, _ := x.(*value.Object)
 		n, ok1 := e.Get("name").(string)
@@ -84,7 +102,10 @@ func readBuildConfig(output string) (BuildConfig, error) {
 		}
 		c.Variables = append(c.Variables, [2]string{n, val})
 	}
-	fs, _ := o.Get("project_files").([]any)
+	fs, err := list("project_files")
+	if err != nil {
+		return c, err
+	}
 	for _, x := range fs {
 		e, _ := x.(*value.Object)
 		p, ok1 := e.Get("abspath").(string)
@@ -94,9 +115,20 @@ func readBuildConfig(output string) (BuildConfig, error) {
 		}
 		c.Files = append(c.Files, [2]string{p, t})
 	}
-	if opts, ok := o.Get("options").(*value.Object); ok {
-		if r, ok := opts.Get("rpm").(*value.Object); ok {
-			c.DNF, _ = r.Get("dnf").(*value.Object)
+	opts, err := object(o, "options", "options")
+	if err != nil {
+		return c, err
+	}
+	r, err := object(opts, "rpm", "options.rpm")
+	if err != nil {
+		return c, err
+	}
+	if c.DNF, err = object(r, "dnf", "options.rpm.dnf"); err != nil {
+		return c, err
+	}
+	if c.DNF != nil {
+		if err := checkDNF(c.DNF); err != nil {
+			return c, fail(codeBase, ".build-config.json: %v", err)
 		}
 	}
 	return c, nil

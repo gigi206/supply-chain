@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode"
 
 	"closure/internal/format/jsonstrict"
 	"closure/internal/value"
@@ -358,7 +359,8 @@ func cmdInjectFiles(args []string, log logFunc) error {
 
 // repoFiles writes deps/rpm/<arch>/repos.d/hermeto.repo (Hermeto's name, read by Konflux's build step): one section per
 // repository directory, the user's options.dnf keys first, then baseurl, the name of repositories without an id
-// (hermeto-*), and gpgcheck = 1 unless the user set it.
+// (hermeto-*), and gpgcheck = 1 unless the user set it. baseurl and that name are always closure's: a key of the user keeps its
+// place, not its value, as with Hermeto.
 func repoFiles(from, to string, dnf *value.Object, log logFunc) error {
 	base := filepath.Join(from, "deps", "rpm")
 	arches, err := os.ReadDir(base)
@@ -382,21 +384,28 @@ func repoFiles(from, to string, dnf *value.Object, log logFunc) error {
 				continue
 			}
 			b.WriteString("[" + r.Name() + "]\n")
+			own := map[string]string{"baseurl": "file://" + filepath.Join(to, "deps", "rpm", a.Name(), r.Name())}
+			if strings.HasPrefix(r.Name(), "hermeto-") {
+				own["name"] = "Packages unaffiliated with an official repository"
+			}
 			user := map[string]bool{}
 			if dnf != nil {
 				if o, ok := dnf.Get(r.Name()).(*value.Object); ok {
 					for _, k := range o.Keys() {
 						lk := strings.ToLower(k)
 						user[lk] = true
-						b.WriteString(lk + " = " + pyStr(o.Get(k)) + "\n")
+						v, ok := own[lk]
+						if !ok {
+							v = pyStr(o.Get(k))
+						}
+						b.WriteString(lk + " = " + v + "\n")
 					}
 				}
 			}
-			if !user["baseurl"] {
-				b.WriteString("baseurl = file://" + filepath.Join(to, "deps", "rpm", a.Name(), r.Name()) + "\n")
-			}
-			if strings.HasPrefix(r.Name(), "hermeto-") && !user["name"] {
-				b.WriteString("name = Packages unaffiliated with an official repository\n")
+			for _, k := range []string{"baseurl", "name"} {
+				if v, ok := own[k]; ok && !user[k] {
+					b.WriteString(k + " = " + v + "\n")
+				}
 			}
 			if !user["gpgcheck"] {
 				b.WriteString("gpgcheck = 1\n")
@@ -415,7 +424,44 @@ func repoFiles(from, to string, dnf *value.Object, log logFunc) error {
 	return nil
 }
 
-// pyStr writes a value as Python's str() does for the types JSON gives (ConfigParser stores str(value)).
+var reDNFKey = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.-]*$`)
+
+// checkDNF checks options.dnf before it goes to a repository file: objects of plain keys and one-line values. Stricter than Hermeto,
+// which continues a value on the next line, expands "%(key)s" and writes any key; mirrorlist and metalink, which it writes, would
+// have dnf take its packages elsewhere than in the closure.
+func checkDNF(d *value.Object) error {
+	for _, repo := range d.Keys() {
+		o, ok := d.Get(repo).(*value.Object)
+		if !ok {
+			return fmt.Errorf("options.dnf.%s must be an object", repo)
+		}
+		seen := map[string]bool{}
+		for _, k := range o.Keys() {
+			lk := strings.ToLower(k)
+			switch {
+			case !reDNFKey.MatchString(k):
+				return fmt.Errorf("options.dnf.%s: unexpected key %q", repo, k)
+			case seen[lk]:
+				return fmt.Errorf("options.dnf.%s: key %s twice", repo, lk)
+			case lk == "mirrorlist" || lk == "metalink":
+				return fmt.Errorf("options.dnf.%s: %s would replace the closure", repo, lk)
+			}
+			seen[lk] = true
+			switch v := o.Get(k).(type) {
+			case bool, value.Number:
+				continue
+			case string:
+				if !strings.Contains(v, "%") && strings.IndexFunc(v, unicode.IsControl) < 0 {
+					continue
+				}
+			}
+			return fmt.Errorf("options.dnf.%s.%s: unexpected value (one line of text without %%, a number or a boolean)", repo, k)
+		}
+	}
+	return nil
+}
+
+// pyStr writes a value as Python's str() does for the types checkDNF admits (ConfigParser stores str(value)).
 func pyStr(v any) string {
 	switch x := v.(type) {
 	case bool:
@@ -423,13 +469,9 @@ func pyStr(v any) string {
 			return "True"
 		}
 		return "False"
-	case nil:
-		return "None"
-	case string:
-		return x
 	case value.Number:
 		return x.Text
-	default:
-		return strings.TrimSpace(string(jsonstrict.Marshal(x, jsonstrict.Options{})))
 	}
+	s, _ := v.(string)
+	return s
 }

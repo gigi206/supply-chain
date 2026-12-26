@@ -254,6 +254,9 @@ func ParseInput(pkg, source string) (*Request, error) {
 						if !ok {
 							return nil, fail(codeInvalid, "input: rpm: options.dnf must be an object")
 						}
+						if err := checkDNF(d); err != nil {
+							return nil, fail(codeInvalid, "input: rpm: %v", err)
+						}
 						r.DNF = d
 					case "ssl":
 						if opts.Get(k) != nil {
