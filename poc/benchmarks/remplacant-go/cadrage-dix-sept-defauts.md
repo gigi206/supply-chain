@@ -1,0 +1,52 @@
+# Correction des dix-sept défauts de closure
+
+Demandée par le propriétaire le 2026-12-26 (« Corrige les dix-sept défauts »). Défauts décrits dans [cadrage-mutations.md](cadrage-mutations.md). Cadrage écrit le 2026-12-26T19:36:51Z, avant les essais et avant le code.
+
+## Règles
+
+- Les essais d'abord, en échec, puis le code, une famille par commit.
+- Le code change, donc le binaire aussi. `a1f65bbb…` reste le binaire en vigueur tant que `rejeu_final.sh` n'a pas été joué en entier. Il exige 80 Go libres, il y en a 52 : ni le seuil ni l'espace ne sont touchés ici. Le nouveau binaire est un **candidat**. L'image publiée et les tâches signées ne changent pas.
+
+## Ce qui change
+
+| # | Endroit | Correction | Juge |
+|---|---|---|---|
+| 1 | `common/util.go` | un retour à la ligne dans une empreinte en base64 est refusé | oracle |
+| 2 | `rpm/header.go` | index de dossier comparé sans conversion signée : refus au lieu d'un plantage | aucun |
+| 3 | `debian/control.go` | la taille n'est lue que si elle est faite de chiffres décimaux | aucun |
+| 4 | `sqlite.go`, valeurs | taille annoncée comparée à ce qui reste : refus au lieu d'un plantage | aucun |
+| 5 | `sqlite.go`, arbre | 20 pages de profondeur au plus ; aucune page vide sauf la racine, et une racine intérieure vide seulement en page 1 | SQLite 3.55.0 |
+| 6 | `lzma2.go`, bloc `01` | de nouvelles propriétés sont exigées ensuite | xz 5.8.5 |
+| 7 | `lzma2.go`, 4 Gio | « début du flux » se lit sur le dictionnaire vide, plus sur un compteur de 32 bits | xz (mesuré au tri) |
+| 8 | `others.go`, maven | une liste de premier niveau d'un mauvais type est refusée | oracle |
+| 9 | `beyond_hermeto.go`, NuGet | `dependencies` d'un mauvais type est refusé | oracle |
+| 10 | champs secondaires | voir plus bas | oracle, en partie |
+| 11 | `hermeto/cli.go`, `baseurl` et `name` | ceux de closure remplacent toujours ceux de la requête | Hermeto |
+| 12 | valeurs et clés d'`options.dnf` | voir plus bas | Hermeto, en partie |
+| 13 | `options.dnf.<dépôt>` | refusé dès la lecture de la requête s'il n'est pas un dictionnaire (code 4) | Hermeto |
+| 14 | `.build-config.json` | un champ présent d'un mauvais type est refusé (code 1) | Hermeto |
+| 15 | `before.go` | un `filename` ou un `url` illisible est refusé, seulement pour un fichier dont l'empreinte est attendue | oracle |
+| 16 | `settings.go` | sources à la racine `/` : le réglage est vu comme étant dedans | oracle |
+| 17 | `npm.go` | tout ou rien, comme yarn 1 et Maven | aucun |
+
+**Champs secondaires (10)**, bornés à ceux que le tri a nommés : `contentHash` de NuGet, `hashes` d'un `Pipfile.lock`, `type` et `classifier` maven d'un verrou generic, `wheels` de uv, `groups` de poetry, `dependencies` de yarn 2+, `url` d'un `sdist` ou d'un `wheel` et `source` de uv, `source.url` de composer. L'oracle s'arrête sur une partie d'entre eux. Pour uv et composer, il garde la valeur fautive : refuser est donc **un choix plus strict que lui**.
+
+**`options.dnf` (11 et 12)**. Le vrai Hermeto, relu en octets :
+- remplace `baseurl` à la place de la clé de l'utilisateur, ou l'ajoute après elles : cet ordre est gardé ;
+- écrit un retour à la ligne en ligne de continuation, refuse deux clés égales à la casse près, une valeur `null` et un `%` seul, développe `%(x)s`.
+
+closure sera **plus stricte** : elle refuse toute valeur avec un caractère de contrôle ou un `%`, toute valeur qui n'est ni un texte, ni un nombre, ni un booléen, et toute clé hors de lettres, chiffres, `_`, `-` et `.`. Hermeto écrit une clé avec un retour à la ligne telle quelle.
+
+**`mirrorlist` et `metalink`** : trouvés en lisant pour cette correction. Hermeto les écrit, et dnf prendrait alors des paquets hors de la fermeture, comme avec `baseurl`. closure les refusera. C'est le même défaut par une autre clé, pas un dix-huitième.
+
+**Même faute cherchée ailleurs** : `Sscan` n'a pas d'autre appel ; les autres comparaisons `s+"/"` refusent trop, jamais trop peu, quand `s` est `/`. Laissés : la taille `+12` admise par `ParseInt` dans un index deb ou une archive ar (l'empreinte est vérifiée), et les listes d'arêtes que l'oracle ne lit pas.
+
+**À part, en dernier : modules de go absents du SBOM.** Quand go échoue, les modules de `go.sum` ne sont cités nulle part. yarn 2+ fait de même (`fetch.go`:334), par la même règle. Les deux garderont leurs entrées, refusées avec la raison du paquet, comme npm et cargo.
+
+## Prédictions
+
+- **DS-1** : chaque correction a au moins un essai qui échoue avant le code. Confiance haute.
+- **DS-2** : après le code, `go test` est vert ; les lecteurs rendent les mêmes verdicts que le binaire en vigueur sur les vrais verrous ; sur les verrous altérés, seuls des « acceptés » deviennent des refus. Confiance moyenne.
+- **DS-3** : les fermetures deb et rpm refaites depuis le cache sont identiques à celles du binaire en vigueur, fichier par fichier. Confiance haute.
+- **DS-4** : `gomod_temoins.sh` reste sans KO. Confiance moyenne, à cause de la dernière correction.
+- **DS-5** : dans N-mutations, aucun refus présent des deux côtés n'est perdu, et les refus ajoutés sont tenus. Les numéros de ligne changent : l'appariement se fera sur le texte du refus. Confiance moyenne.
