@@ -439,3 +439,12 @@ Quatre fichiers d'essais (`refusals_test.go` de `cmd/closure`, `network`, `regpr
 **Restent 17 refus sans essai** dans cette tranche : 14 dont seul le texte change, 2 inatteignables, 1 trop coûteux (lus).
 
 **Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des seize défauts (les quatorze d'avant, plus les deux du tri), les 211 refus jamais atteints, dont 138 d'`internal/closure` qui cherchent ou lancent un gestionnaire ou git et 73 triés sans essai.
+
+**Précisions après relecture (2026-12-26T18:07:05Z)**
+
+- **Les 138 refus laissés de côté dans `internal/closure` ne sont pas triés.** Écrire qu'ils « cherchent ou lancent un gestionnaire ou git » était trop affirmatif : c'est vrai des fichiers où ils sont, pas établi refus par refus. Une partie paraît atteignable avec les faux outils déjà présents dans les essais.
+- **Défaut de l'index PyPI (`before.go`:499)** : mesuré jusqu'à l'appel de pip (la roue est gardée, puis closure cherche python3). Que pip la télécharge et qu'elle soit écrite est lu, pas mesuré. Le défaut est aussi un peu plus large : un nom vide est gardé quelle que soit la cible du réglage, donc aussi pour une roue qui ne lui convient pas (lu dans `retain`).
+- **Écart oublié au tri, propositions PyPI** : quand un élément de `urls` n'a pas de `packagetype`, ou qu'un `sdist` n'a pas d'empreinte lisible, closure le saute et propose l'empreinte du `sdist` suivant. L'oracle refuse (10 cas) ou propose la valeur telle quelle (12 cas). Une proposition est toujours relue avant de servir.
+- **Les 53 entrées jugées par l'oracle** ont été récrites en Python d'après les essais Go ; ce ne sont pas les mêmes octets. Les deux essais renforcés ensuite n'ont pas de juge.
+- **Limite de `TestLocalFileUnreadableRefused`** : il est sauté en entier si les essais tournent en root. `before.go`:174 et 188 ne seraient alors plus tenus, sans que rien ne le dise. Le banc tourne en utilisateur ordinaire.
+- **`network.go`:177** : « que l'empreinte refuserait ensuite » est lu, et ne vaut que pour les fichiers qui ont une empreinte. Un index ou un `config.json` coupé serait seulement analysé.
