@@ -509,3 +509,12 @@ Un fichier d'essais (`internal/closure/refusals_tools_test.go`), rien d'autre da
 **Restent 30 refus non tenus dans cette tranche** : 25 dont seul le texte change, 3 inatteignables, 2 trop coûteux (lus).
 
 **Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des dix-sept défauts. Il ne reste aucun refus jamais atteint qui ne soit trié : les 101 l'ont tous été, sans essai utile trouvé.
+
+**Précisions du 2026-12-26T19:27:04Z, après relecture** (docs seules, aucun chiffre du banc ne change) :
+- **« Aucun n'a de juge » était faux** pour `locksIn` et `GoVendor`, que l'oracle a aussi (`locks_dans`, `vendor_go`). Leurs 12 entrées d'essai lui ont été données après coup (rien d'archivé que ce compte) : mêmes 3 acceptées, mêmes 9 non acceptées. Sur un zip de méthode inconnue, l'oracle plante là où closure refuse proprement. La récupération git de l'oracle n'a pas été confrontée ; je n'ai pas cherché d'autre fonction commune.
+- **Cargo nomme le paquet refusé `cargo .`** (type et dossier), pas par son PURL comme les autres types le font quand ils le trouvent : `cargo.go`:283 ne cherche pas de PURL. J'avais d'abord attendu `pkg:cargo/p@0.1.0` et changé l'essai. Nom moins parlant, sans autre effet constaté.
+- **Écart relevé chez go, non compté comme défaut** : quand go manque ou échoue, le SBOM et `closure.json` ne citent que le module principal. Les modules de `go.sum` n'y sont pas du tout, ni comme récupérés, ni comme refusés, ni au journal, alors que cargo et npm les gardent marqués refusés. Le cadrage de gomod prévoit de ne pas les dire « non téléchargés » ; il ne dit pas s'ils doivent manquer au SBOM. Rien n'est déclaré à tort : `closure-complete: no` et le refus sont écrits. À trancher avec la correction des dix-sept défauts.
+- **CS-4** ne tient donc que si cet écart n'est pas un défaut.
+- **Dix-septième défaut** : mesuré avec un remplaçant de npm. Le vrai `npm ci`, qui déballe les archives, échouerait sans doute avant (non mesuré).
+- **Maven** : l'essai du lancement entier remplace la liste épinglée du greffon ; il ne dit rien de la vraie.
+- **Outils du système** : ces essais appellent `cp`, `mkdir`, `ln`, `sed` et `cat`. `go test` n'est lancé que sur l'hôte (`rejeu_final.sh` et le banc des mutations) ; dans un bac à sable sans eux, ils échoueraient.
