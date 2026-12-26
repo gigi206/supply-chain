@@ -224,3 +224,27 @@ Après « Continue » du propriétaire. Tranche : `internal/xz` (41), `internal/
 **Plus strict que xz, sans être un défaut d'admission** : `lzma2.go`:340 refuse aussi un bloc compressé sans remise à zéro après un bloc brut `02`, que xz lit. L'essai prend donc le cas `01`, refusé par les deux.
 
 **Lecteur JSON face à Python** (400 000 textes courts engendrés) : aucun n'atteint les lignes 65, 93 et 100. Le lecteur compilé par Go 1.27.5 est `v2_stream.go`.
+
+### Verdicts des 100 (passage du 2026-12-26, 13:09:00Z à 13:27:10Z ; écrit le 2026-12-26T13:27:41Z)
+
+Sept fichiers `refusals_test.go`, dont deux nouveaux ; aucun autre changement dans `fermeture/`. Témoins verts, 0 KO : [journal](resultats/mutations-go-5.txt), [comparaison avec le passage précédent](resultats/mutations-go-5-comparaison.txt), [closure sans chaque refus](resultats/mutations-go-5-sans-refus.txt).
+
+**535 refus sur 942 sont tenus (56,8 %)**, contre 462 : 466 par `go test`, 69 par les lecteurs seuls. **N-mutations reste non tenu** : 407 ne le sont pas (367 jamais atteints, 26 relayés, 14 atteints sans effet).
+
+- **LF-1 tenue** : 73 refus tenus, les 27 autres non, un à un comme annoncé.
+- **LF-2 tenue** : binaire recompilé `a1f65bbb…`.
+- **LF-3 tenue** : mêmes 942 sites, aucun refus perdu, 535 pour 531 à 537 prédits.
+- **LF-4 tenue** : les essais n'ont pas montré d'autre défaut que les trois trouvés à la lecture.
+
+**Mesuré en neutralisant chacun des 73** : la fonction accepte l'entrée fautive 59 fois et plante 13 fois ; une fois (`xz.go`:376), un autre refus arrête le flux, mais deux octets de trop sont déjà sortis. Ces mesures valent pour la fonction seule.
+
+**Entrées fabriquées confrontées aux vrais outils, avant le banc, dans une copie jetable** (rien d'archivé que ce compte) :
+- `xz` : 58 flux, mêmes verdicts que xz 5.8.5.
+- TOML : 23 textes, mêmes verdicts et mêmes messages que `tomllib`.
+- YAML : 15 textes, mêmes verdicts que l'oracle, messages traduits.
+- SQLite : 26 bases, un seul verdict différent. SQLite 3.50.4 dit corrompu l'arbre de 64 niveaux que closure lit : la limite de closure est plus large. Trois autres bases saines ont des compteurs de place inexacts pour `integrity_check`, mais SQLite en lit les lignes.
+- XML : Python refuse aussi les documents sans élément ou à deux racines ; il lit un `DOCTYPE`, que closure refuse exprès.
+
+**Restent 27 refus sans essai** dans cette tranche : 20 dont seul le texte change, 7 inatteignables (lu ; pour les trois de JSON, aucun des 400 000 textes engendrés ne les atteint).
+
+**Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des six défauts mineurs (`contentHash`, rpm fabriqué, taille de `Release`, base SQLite fabriquée, suite de blocs `xz`, flux `xz` de plus de 4 Gio), les 367 refus jamais atteints.

@@ -1,0 +1,100 @@
+N | internal/common/util.go:90 | -
+T | internal/common/util.go:92 | refusals_test.go:62: refusal holding "x: open " expected, got <nil>
+T | internal/common/util.go:95 | refusals_test.go:65: refusal holding "file not UTF-8: lock" expected, got <nil>
+N | internal/common/util.go:247 | -
+T | internal/common/util.go:255 | refusals_test.go:67: refusal holding "unreadable archive: lock: " expected, got <nil>
+N | internal/common/util.go:281 | -
+T | internal/format/jsonstrict/jsonstrict.go:34 | refusals_test.go:28: invalid UTF-8 expected, got "�" <nil>
+N | internal/format/jsonstrict/jsonstrict.go:65 | -
+N | internal/format/jsonstrict/jsonstrict.go:93 | -
+N | internal/format/jsonstrict/jsonstrict.go:100 | -
+T | internal/format/tomlstrict/tomlstrict.go:219 | refusals_test.go:33: "a = 'x": "Expected \"'\" (at end of document)" expected, got &{[a] map[a:x]} <nil>
+T | internal/format/tomlstrict/tomlstrict.go:224 | refusals_test.go:33: "# \x01\n": "Found invalid character '\\x01' (at line 1, column 3)" expected, got &{[] map[]} <nil>
+T | internal/format/tomlstrict/tomlstrict.go:373 | refusals_test.go:33: "a = 1\n[a]\n": "Cannot overwrite a value (at line 2, column 3)" expected, got &{[a] map[a:{1 false}]} <nil>
+T | internal/format/tomlstrict/tomlstrict.go:394 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/format/tomlstrict/tomlstrict.go:400 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/format/tomlstrict/tomlstrict.go:426 | refusals_test.go:33: "[a.b]\n[a]\nb.c = 1\n": "Cannot redefine namespace ('a', 'b') (at line 3, column 8)" expected, got &{[a] map[a:0x6b97209cb40]} <nil>
+T | internal/format/tomlstrict/tomlstrict.go:435 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+N | internal/format/tomlstrict/tomlstrict.go:517 | -
+T | internal/format/tomlstrict/tomlstrict.go:565 | refusals_test.go:33: "a = \"\"\"x \\ y\"\"\"\n": "Unescaped '\\' in a string (at line 1, column 12)" expected, got &{[a] map[a:x ]} <nil>
+N | internal/format/tomlstrict/tomlstrict.go:580 | -
+T | internal/format/tomlstrict/tomlstrict.go:590 | refusals_test.go:33: "a = \"\\u00g0\"\n": "Invalid hex value (at line 1, column 8)" expected, got &{[a] map[a:]} <nil>
+T | internal/format/tomlstrict/tomlstrict.go:595 | refusals_test.go:33: "a = \"\\ud800\"\n": "Escaped character is not a Unicode scalar value (at line 1, column 12)" expected, got &{[a] map[a:�]} <nil>
+T | internal/format/tomlstrict/tomlstrict.go:670 | refusals_test.go:33: "a = 2023-02-30\n": "Invalid date or datetime (at line 1, column 5)" expected, got &{[a] map[a:{2023-02-30}]} <nil>
+T | internal/format/tomlstrict/tomlstrict.go:775 | refusals_test.go:33: "a = {b = {c = 1}, b.d = 2}\n": "Cannot mutate immutable namespace ('b', 'd') (at line 1, column 26)" expected, got &{[a] map[a:0x1111f687cd40]} <nil>
+T | internal/format/tomlstrict/tomlstrict.go:779 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/format/tomlstrict/tomlstrict.go:782 | refusals_test.go:33: "a = {b = 1, b = 2}\n": "Duplicate inline table key 'b' (at line 1, column 18)" expected, got &{[a] map[a:0xc8e3ebeeea0]} <nil>
+T | internal/format/xmltree/xmltree.go:48 | refusals_test.go:18: "<a/><b/>": "multiple roots" expected, got &{ a map[]  []} <nil>
+T | internal/format/xmltree/xmltree.go:61 | refusals_test.go:18: "<!DOCTYPE a><a/>": "DTD refused" expected, got &{ a map[]  []} <nil>
+T | internal/format/xmltree/xmltree.go:66 | refusals_test.go:18: "": "no element" expected, got <nil> <nil>
+T | internal/format/yamlstrict/yamlstrict.go:241 | refusals_test.go:38: "a: {b:c}\n": "line 1: flow mapping: '{b:c}'" expected, got &{[a] map[a:0x135959b47e0]} <nil>
+T | internal/format/yamlstrict/yamlstrict.go:256 | refusals_test.go:38: "a: {b: \"c\" d: e}\n": "line 1: flow mapping: '{b: \"c\" d: e}'" expected, got &{[a] map[a:0x1bba61200880]} <nil>
+T | internal/format/yamlstrict/yamlstrict.go:278 | refusals_test.go:38: "a: [\"b\" \"c\"]\n": "line 1: flow sequence: '[\"b\" \"c\"]'" expected, got &{[a] map[a:[b c]]} <nil>
+T | internal/format/yamlstrict/yamlstrict.go:416 | refusals_test.go:38: "a: |\n  x\n  \n  y\n": "block scalar: whitespace-only line" expected, got &{[a] map[a:x
+T | internal/format/yamlstrict/yamlstrict.go:430 | refusals_test.go:38: "a: |\n    l1\n  l2\n": "block scalar: indentation" expected, got &{[a] map[a:l1
+T | internal/format/yamlstrict/yamlstrict.go:440 | refusals_test.go:38: "a: |\n  x\ty\n": "block scalar: tab" expected, got &{[a] map[a:x	y
+T | internal/format/yamlstrict/yamlstrict.go:444 | refusals_test.go:38: "a: |\n  x": "block scalar: end of file without a newline" expected, got &{[a] map[a:x
+N | internal/sbom/model.go:298 | -
+T | internal/sqlite/sqlite.go:75 | refusals_test.go:137: refusal holding "page size 1000" expected, got <nil>
+T | internal/sqlite/sqlite.go:81 | refusals_test.go:137: refusal holding "payload fractions 63, 32, 32" expected, got <nil>
+T | internal/sqlite/sqlite.go:85 | refusals_test.go:137: refusal holding "usable page size 472" expected, got <nil>
+T | internal/sqlite/sqlite.go:118 | panic: runtime error: index out of range [512] with length 512 [recovered, repanicked]
+T | internal/sqlite/sqlite.go:147 | panic: runtime error: makeslice: cap out of range [recovered, repanicked]
+T | internal/sqlite/sqlite.go:160 | panic: runtime error: slice bounds out of range [:551] with capacity 512 [recovered, repanicked]
+T | internal/sqlite/sqlite.go:168 | panic: runtime error: slice bounds out of range [:515] with capacity 512 [recovered, repanicked]
+T | internal/sqlite/sqlite.go:174 | refusals_test.go:178: refusal holding "loop in an overflow chain (page 3)" expected, got <nil>
+N | internal/sqlite/sqlite.go:188 | -
+T | internal/sqlite/sqlite.go:207 | refusals_test.go:205: refusal holding "page 2: B-tree page type 0" expected, got <nil>
+N | internal/sqlite/sqlite.go:210 | -
+N | internal/sqlite/sqlite.go:218 | -
+T | internal/sqlite/sqlite.go:230 | panic: runtime error: slice bounds out of range [:514] with capacity 512 [recovered, repanicked]
+T | internal/sqlite/sqlite.go:273 | refusals_test.go:204: refusal holding "B-tree deeper than 64 levels" expected, got <nil>
+T | internal/sqlite/sqlite.go:281 | refusals_test.go:206: refusal holding "page 2: B-tree page type 13 in a index tree" expected, got <nil>
+T | internal/sqlite/sqlite.go:310 | panic: runtime error: index out of range [2] with length 2 [recovered, repanicked]
+T | internal/sqlite/sqlite.go:325 | panic: runtime error: slice bounds out of range [:7] with capacity 3 [recovered, repanicked]
+T | internal/sqlite/sqlite.go:370 | refusals_test.go:162: record serial type 10: accepted, keys ["k"]
+T | internal/sqlite/sqlite.go:385 | refusals_test.go:224: refusal holding "sqlite_master row of 6 columns" expected, got <nil>
+T | internal/sqlite/sqlite.go:390 | refusals_test.go:226: refusal holding "sqlite_master: type is not text" expected, got <nil>
+T | internal/sqlite/sqlite.go:433 | panic: runtime error: index out of range [0] with length 0 [recovered, repanicked]
+T | internal/sqlite/sqlite.go:437 | refusals_test.go:162: table a: first column is not text: accepted, keys [""]
+T | internal/xz/lzma2.go:40 | refusals_test.go:299: "LZMA2 chunk overrun" expected, got <nil>
+N | internal/xz/lzma2.go:47 | -
+T | internal/xz/lzma2.go:58 | refusals_test.go:299: "range coder first byte not zero" expected, got <nil>
+N | internal/xz/lzma2.go:66 | -
+N | internal/xz/lzma2.go:249 | -
+T | internal/xz/lzma2.go:256 | refusals_test.go:299: "LZMA2 lc+lp above 4" expected, got <nil>
+N | internal/xz/lzma2.go:267 | -
+N | internal/xz/lzma2.go:279 | -
+T | internal/xz/lzma2.go:290 | refusals_test.go:299: "LZMA2 dictionary not reset first" expected, got <nil>
+N | internal/xz/lzma2.go:299 | -
+T | internal/xz/lzma2.go:306 | refusals_test.go:299: "LZMA2 control byte 0x60" expected, got <nil>
+T | internal/xz/lzma2.go:323 | refusals_test.go:299: "LZMA2 dictionary not reset first" expected, got <nil>
+N | internal/xz/lzma2.go:328 | -
+T | internal/xz/lzma2.go:334 | panic: runtime error: index out of range [1] with length 0 [recovered, repanicked]
+T | internal/xz/lzma2.go:340 | refusals_test.go:299: "LZMA2 state not reset after an uncompressed chunk" expected, got <nil>
+N | internal/xz/lzma2.go:378 | -
+N | internal/xz/lzma2.go:417 | -
+N | internal/xz/lzma2.go:421 | -
+N | internal/xz/lzma2.go:431 | -
+N | internal/xz/xz.go:75 | -
+T | internal/xz/xz.go:106 | refusals_test.go:276: "not an xz stream" expected, got <nil>
+T | internal/xz/xz.go:109 | refusals_test.go:276: "reserved stream flags" expected, got <nil>
+T | internal/xz/xz.go:115 | refusals_test.go:276: "unsupported check type 0x2" expected, got <nil>
+N | internal/xz/xz.go:158 | -
+N | internal/xz/xz.go:175 | -
+T | internal/xz/xz.go:180 | refusals_test.go:276: "non-minimal integer" expected, got <nil>
+T | internal/xz/xz.go:185 | refusals_test.go:276: "integer too long" expected, got <nil>
+T | internal/xz/xz.go:198 | refusals_test.go:276: "index lists 2 blocks, 1 decoded" expected, got <nil>
+T | internal/xz/xz.go:216 | refusals_test.go:276: "index padding" expected, got <nil>
+T | internal/xz/xz.go:251 | refusals_test.go:276: "stream padding not a multiple of four" expected, got <nil>
+T | internal/xz/xz.go:264 | refusals_test.go:276: "stream padding not a multiple of four" expected, got <nil>
+T | internal/xz/xz.go:310 | refusals_test.go:276: "reserved block flags" expected, got <nil>
+N | internal/xz/xz.go:317 | -
+T | internal/xz/xz.go:324 | refusals_test.go:276: "block uncompressed size" expected, got <nil>
+T | internal/xz/xz.go:329 | refusals_test.go:276: "filter chains other than LZMA2 alone are not supported" expected, got <nil>
+T | internal/xz/xz.go:333 | refusals_test.go:276: "filter 0x3 not supported (LZMA2 only)" expected, got <nil>
+T | internal/xz/xz.go:337 | refusals_test.go:276: "LZMA2 properties size" expected, got <nil>
+T | internal/xz/xz.go:341 | refusals_test.go:276: "LZMA2 dictionary size" expected, got <nil>
+T | internal/xz/xz.go:345 | refusals_test.go:276: "block header padding" expected, got <nil>
+T | internal/xz/xz.go:376 | refusals_test.go:307: 2 bytes given before the refusal
+T | internal/xz/xz.go:393 | refusals_test.go:276: "block padding" expected, got <nil>

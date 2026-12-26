@@ -1,0 +1,33 @@
+sites : 942 puis 942 ; mêmes sites : True
+tenus : 462 puis 535
+passages : {'N->T': 73}
+perdus : aucun
+visés : 100 ; verdicts après : {'N': 27, 'T': 73}
+  visé, non tenu : N internal/common/util.go:90 return "", Refuse("missing file: %s", filepath.Base(f)) | 
+  visé, non tenu : N internal/common/util.go:247 return nil, nil, Refuse("unreadable archive: %s: %v", filepath.Base(f), err) | 
+  visé, non tenu : N internal/common/util.go:281 return nil, nil, errors.New("package.json not UTF-8") | 
+  visé, non tenu : N internal/format/jsonstrict/jsonstrict.go:65 return nil, errors.New("unreadable JSON: non-string key") | 
+  visé, non tenu : N internal/format/jsonstrict/jsonstrict.go:93 return nil, errors.New("unreadable JSON: unexpected delimiter") | 
+  visé, non tenu : N internal/format/jsonstrict/jsonstrict.go:100 return nil, errors.New("unreadable JSON: unexpected token") | 
+  visé, non tenu : N internal/format/tomlstrict/tomlstrict.go:517 return 0, "", l.fault(pos, "Unterminated string") | 
+  visé, non tenu : N internal/format/tomlstrict/tomlstrict.go:580 return 0, "", l.fault(pos, `Unescaped '\' in a string`) | 
+  visé, non tenu : N internal/sbom/model.go:298 return nil, common.Refuse("SBOM: %s both closed and refused", k) | 
+  visé, non tenu : N internal/sqlite/sqlite.go:188 return nil, refuse("overflow chain ends early") | 
+  visé, non tenu : N internal/sqlite/sqlite.go:210 return 0, nil, 0, refuse("page %d: header leaves the page", n) | 
+  visé, non tenu : N internal/sqlite/sqlite.go:218 return 0, nil, 0, refuse("page %d: cell pointers leave the page", n) | 
+  visé, non tenu : N internal/xz/lzma2.go:47 r.err = bad("truncated LZMA2 chunk") | 
+  visé, non tenu : N internal/xz/lzma2.go:66 return bad("range coder initial code") | 
+  visé, non tenu : N internal/xz/lzma2.go:249 return bad("LZMA properties") | 
+  visé, non tenu : N internal/xz/lzma2.go:267 return 0, bad("truncated LZMA2 chunk header") | 
+  visé, non tenu : N internal/xz/lzma2.go:279 return nil, false, bad("truncated LZMA2 data") | 
+  visé, non tenu : N internal/xz/lzma2.go:299 return nil, false, bad("truncated uncompressed chunk") | 
+  visé, non tenu : N internal/xz/lzma2.go:328 return nil, false, bad("truncated LZMA2 properties") | 
+  visé, non tenu : N internal/xz/lzma2.go:378 return bad("LZMA distance beyond the dictionary") | 
+  visé, non tenu : N internal/xz/lzma2.go:417 return bad("LZMA end marker inside LZMA2") | 
+  visé, non tenu : N internal/xz/lzma2.go:421 return bad("LZMA repeated match at the start") | 
+  visé, non tenu : N internal/xz/lzma2.go:431 return bad("LZMA distance beyond the dictionary") | 
+  visé, non tenu : N internal/xz/xz.go:75 return nil, bad("truncated input") | 
+  visé, non tenu : N internal/xz/xz.go:158 return bad("truncated input") | 
+  visé, non tenu : N internal/xz/xz.go:175 return 0, bad("truncated integer") | 
+  visé, non tenu : N internal/xz/xz.go:317 return nil, bad("block compressed size") | 
+gagnés sans être visés :
