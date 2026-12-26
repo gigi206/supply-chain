@@ -1,0 +1,15 @@
+sites : 942 puis 942 ; mêmes sites : True
+tenus : 591 puis 629
+passages : {'N->T': 38}
+perdus : aucun
+visés : 45 ; verdicts après : {'T': 37, 'N': 8}
+  visé, non tenu : N internal/hermeto/fetch.go:67 return c, fail(codeBase, "%v", err) | 
+  visé, non tenu : N internal/hermeto/fetch.go:71 return c, fail(codeBase, ".build-config.json: %v", err) | 
+  visé, non tenu : N internal/hermeto/fetch.go:329 return c, fail(codeBase, "variable %s set twice with different values", v[0]) | 
+  visé, non tenu : N internal/hermeto/fetch.go:336 return c, fail(codeBase, "variable %s set twice with different values", v[0]) | 
+  visé, non tenu : N internal/hermeto/fetch.go:370 return fail(codeBase, "%s: link into the output directory", p) | 
+  visé, non tenu : N internal/hermeto/input.go:71 return nil, fail(codeInvalid, "%v", err) | 
+  visé, non tenu : N internal/hermeto/input.go:91 return nil, fail(codeInvalid, "input: object or list expected") | 
+  visé, non tenu : N internal/hermeto/input.go:124 return nil, fail(codeInvalid, "input: package must be an object") | 
+gagnés sans être visés :
+   N->T internal/environment/inject.go:98 return 0, common.Refuse("%s: %v", filepath.Base(f), err) | échec, internal/hermeto

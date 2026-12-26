@@ -346,3 +346,28 @@ Après « Continue » du propriétaire. Tranche : tous les refus jamais atteints
 - acceptés par closure, refusés par Hermeto : `mode`, `http.*` et `runtime.*` de `--config-file` (valeurs non contrôlées), une section vide ou `null`, un identifiant écrit sans guillemets (`0`, `true`) lu comme un texte, `include_summary_in_sbom: null`, `-f ""` et `--sbom-output-type ""` ;
 - plus stricts que Hermeto : YAML en ligne, `{}` seul, `include_summary_in_sbom` en nombre ou en `yes`, `options: null`, `binary: null` de rpm, chemin relatif dans `project_files`, `--for-output-dir` avec une espace, identifiant de mandataire vide ;
 - autre code de sortie quand les deux refusent : 8 au lieu de 4 (filtres `binary`, `options.ssl`, `gomod.environment_variables`, adresses de mandataire mal formées), 4 au lieu de 1 (`options` de rpm en booléen ou en nombre, YAML illisible), 1 au lieu de 4 (`.build-config.json` absent).
+
+### Verdicts des 45 (passage du 2026-12-26, 15:20:00Z à 15:37:57Z ; écrit le 2026-12-26T15:38:44Z)
+
+Un seul fichier d'essais change (`internal/hermeto/refusals_test.go`), rien d'autre dans `fermeture/`. Témoins verts, 0 KO : [journal](resultats/mutations-go-7.txt), [comparaison avec le passage précédent](resultats/mutations-go-7-comparaison.txt), [closure sans chaque refus](resultats/mutations-go-7-sans-refus.txt). Un calcul et une compilation étrangers au projet tournaient au lancement ; les témoins du banc, joués sous la même charge, n'ont aucun échec.
+
+**629 refus sur 942 sont tenus (66,8 %)**, contre 591 : 560 par `go test`, 69 par les lecteurs seuls. **N-mutations reste non tenu** : 313 ne le sont pas (273 jamais atteints, 26 relayés, 14 atteints sans effet).
+
+- **FH-1 tenue** : 37 refus tenus, les 8 autres non, un à un comme annoncé.
+- **FH-2 tenue** : binaire recompilé `a1f65bbb…`.
+- **FH-3 tenue** : mêmes 942 sites, aucun refus perdu, 629 pour 628 à 633 prédits. Un refus non visé est tenu en passant (`internal/environment/inject.go`:98).
+- **FH-4 tenue** : les essais ne montrent pas d'autre défaut que les quatre du tri.
+
+**Mesuré en neutralisant chacun des 37** : la fonction accepte l'entrée fautive 32 fois, plante 4 fois, et refuse une fois avec un autre code (`cli.go`:180, 4 au lieu de 2). Le tri lu dans le code est donc confirmé. Ces mesures valent pour la fonction seule, sauf `cli.go`:170, 188 et `fetch.go`:109, 198, 212, essayés par la commande ou par `FetchDeps` entière.
+
+**Un essai corrigé après le banc** : celui de `fetch.go`:384. Son petit `.gz` gardait le chemin de sortie en clair, et la ligne 392 le refusait à sa place : l'essai ne tenait que le texte. Il emploie maintenant un fichier vraiment compressé. Ce refus rejoué seul : sans lui, le fichier est accepté. Le journal est celui d'avant la correction ; le relevé « sans chaque refus » est celui d'après, rejoué en entier.
+
+**Essais confrontés au vrai Hermeto 0.64.0, avant le banc** (rien d'archivé que ce compte) : 32 entrées qu'il sait lire.
+- Les 6 saines : toutes acceptées.
+- Les 26 fautives : 24 refusées, dont 22 avec le même code. Les deux autres codes : 1 au lieu de 4 pour un YAML illisible et pour `options` en simple texte (Hermeto s'arrête sur une exception).
+- Les 2 acceptées par Hermeto : chemin relatif dans `project_files`, espace dans le dossier de sortie. closure est plus stricte.
+- Sans Hermeto pour juger : les essais de `prepare`, `injectCopies`, `genericLayout`, `rpmRepodata` et de `FetchDeps` au-delà de l'entrée. Ils ne tiennent que ce que closure doit refuser selon son propre code.
+
+**Restent 8 refus sans essai** dans cette tranche : 4 dont seul le texte change, 4 inatteignables (lus).
+
+**Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des quatorze défauts (les dix d'avant, plus les quatre du tri ; `baseurl` d'`options.dnf` est à corriger avant toute mise en service rpm), les 273 refus jamais atteints, dont 200 dans `internal/closure`.

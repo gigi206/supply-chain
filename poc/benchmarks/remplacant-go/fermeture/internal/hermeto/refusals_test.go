@@ -369,13 +369,17 @@ func TestPrepareOutputDirectoryRefused(t *testing.T) {
 		part       string
 	}{
 		{"text", "a.txt", func(out string) string { return "in " + out }, ""},
-		{"compressed", "a.gz", func(out string) string { return gz(t, "in "+out) }, "compressed file holding the output directory"},
+		{"compressed", "a.gz", func(out string) string { return gz(t, strings.Repeat("in "+out+"\n", 50)) }, "compressed file holding the output directory"},
 		{"binary", "a.bin", func(out string) string { return out + "\x00" }, "binary file holding the output directory"},
 		{"not UTF-8", "a.txt", func(out string) string { return out + "\xff" }, "binary file holding the output directory"},
 		{"placeholder already there", "a.txt", func(out string) string { return out + " " + Placeholder }, "already holds " + Placeholder},
 	} {
 		out := t.TempDir()
-		listing(t, out, "cargo/x-1.0.0.crate", "https://static.crates.io/crates/x/x-1.0.0.crate", crate(t, c.name, c.content(out)))
+		content := c.content(out)
+		if strings.HasSuffix(c.name, ".gz") && strings.Contains(content, out) {
+			t.Fatal("the output directory is readable in the compressed file")
+		}
+		listing(t, out, "cargo/x-1.0.0.crate", "https://static.crates.io/crates/x/x-1.0.0.crate", crate(t, c.name, content))
 		r, err := prepare(out, t.TempDir(), &Request{}, false)
 		if c.part != "" {
 			refusedAs(t, c.what, err, codeBase, c.part)

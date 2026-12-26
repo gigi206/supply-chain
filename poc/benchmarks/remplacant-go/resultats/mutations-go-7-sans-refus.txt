@@ -1,0 +1,45 @@
+T | internal/hermeto/cli.go:137 | refusals_test.go:162: unknown option: code 2 and a refusal holding "unknown option --sources" expected, got 0: <nil>
+T | internal/hermeto/cli.go:144 | panic: runtime error: index out of range [2] with length 2 [recovered, repanicked]
+T | internal/hermeto/cli.go:157 | refusals_test.go:184: current directory removed (.): code 2 and a refusal holding "getwd" expected, got 0: <nil>
+T | internal/hermeto/cli.go:170 | refusals_test.go:217: two requests: code 2 and a refusal holding "one PKG argument expected" expected, got 0: <nil>
+T | internal/hermeto/cli.go:180 | refusals_test.go:217: no such source: code 2 and a refusal holding "absent is not a directory" expected, got 4: input: rpm: path . is not a directory of the sources
+T | internal/hermeto/cli.go:188 | refusals_test.go:217: SBOM of another format: code 2 and a refusal holding "cyclonedx or spdx" expected, got 0: <nil>
+T | internal/hermeto/cli.go:232 | panic: runtime error: index out of range [0] with length 0 [recovered, repanicked]
+T | internal/hermeto/cli.go:239 | refusals_test.go:272: a file for the output directory: code 2 and a refusal holding "is not a directory" expected, got 0: <nil>
+T | internal/hermeto/cli.go:260 | refusals_test.go:270: another format: code 2 and a refusal holding "--format: json or env" expected, got 0: <nil>
+T | internal/hermeto/config.go:40 | refusals_test.go:292: absent: code 2 and a refusal holding "absent" expected, got 0: <nil>
+T | internal/hermeto/config.go:44 | refusals_test.go:292: tab: code 4 and a refusal holding "--config-file: line" expected, got 0: <nil>
+T | internal/hermeto/config.go:51 | refusals_test.go:292: list: code 4 and a refusal holding "mapping expected" expected, got 0: <nil>
+N | internal/hermeto/fetch.go:67 | -
+N | internal/hermeto/fetch.go:71 | -
+T | internal/hermeto/fetch.go:75 | refusals_test.go:319: list: code 1 and a refusal holding "object expected" expected, got 0: <nil>
+T | internal/hermeto/fetch.go:83 | refusals_test.go:319: variable that is not an object: code 1 and a refusal holding "unreadable variable" expected, got 0: <nil>
+T | internal/hermeto/fetch.go:93 | refusals_test.go:319: file that is not an object: code 1 and a refusal holding "unreadable project file" expected, got 0: <nil>
+T | internal/hermeto/fetch.go:109 | refusals_test.go:217: output to be escaped: code 8 and a refusal holding "only [A-Za-z0-9._/-] are supported" expected, got 0: <nil>
+T | internal/hermeto/fetch.go:198 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/hermeto/fetch.go:212 | refusals_test.go:256: host outside the list: code 5 and a refusal holding "1 packages refused" expected, got 0: <nil>
+T | internal/hermeto/fetch.go:288 | refusals_test.go:356: rpm changed: code 5 and a refusal holding "sha256 differs from closure.json" expected, got 0: <nil>
+T | internal/hermeto/fetch.go:292 | refusals_test.go:360: text named .rpm: code 5 and a refusal holding "not an rpm file" expected, got 0: <nil>
+T | internal/hermeto/fetch.go:315 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/hermeto/fetch.go:319 | refusals_test.go:415: family without settings: code 8 and a refusal holding "env: composer" expected, got 0: <nil>
+T | internal/hermeto/fetch.go:325 | refusals_test.go:419: output named as the placeholder: code 1 and a refusal holding "variable PIP_FIND_LINKS already holds" expected, got 0: <nil>
+N | internal/hermeto/fetch.go:329 | -
+N | internal/hermeto/fetch.go:336 | -
+T | internal/hermeto/fetch.go:347 | refusals_test.go:428: yarn's cache: code 1 and a refusal holding "b.json holds the output directory" expected, got 0: <nil>
+N | internal/hermeto/fetch.go:370 | -
+T | internal/hermeto/fetch.go:384 | refusals_test.go:385: compressed: code 1 and a refusal holding "compressed file holding the output directory" expected, got 0: <nil>
+T | internal/hermeto/fetch.go:392 | refusals_test.go:385: binary: code 1 and a refusal holding "binary file holding the output directory" expected, got 0: <nil>
+T | internal/hermeto/fetch.go:395 | refusals_test.go:385: placeholder already there: code 1 and a refusal holding "already holds ${output_dir}" expected, got 0: <nil>
+T | internal/hermeto/fetch.go:446 | refusals_test.go:454: no lockfile: code 5 and a refusal holding "inject: package-lock.json" expected, got 0: <nil>
+T | internal/hermeto/fetch.go:459 | refusals_test.go:450: placeholder in the lockfile: code 1 and a refusal holding "package-lock.json already holds ${output_dir}" expected, got 0: <nil>
+T | internal/hermeto/fetch.go:539 | refusals_test.go:473: artifact changed: code 5 and a refusal holding "sha256 differs from closure.json" expected, got 0: <nil>
+T | internal/hermeto/fetch.go:558 | refusals_test.go:469: artifact not fetched: code 5 and a refusal holding "not found in closure.json: b.bin" expected, got 0: <nil>
+N | internal/hermeto/input.go:71 | -
+N | internal/hermeto/input.go:91 | -
+T | internal/hermeto/input.go:98 | refusals_test.go:342: {"packages": [{"type": "gomod"}], "flag": ["cgo-disable"]}: code 4 and a refusal holding "unexpected key flag" expected, got 0: <nil>
+T | internal/hermeto/input.go:104 | refusals_test.go:342: {"packages": [{"type": "gomod"}], "flags": "cgo-disable"}: code 4 and a refusal holding "flags must be a list" expected, got 0: <nil>
+N | internal/hermeto/input.go:124 | -
+T | internal/hermeto/input.go:237 | refusals_test.go:342: {"type": "rpm", "include_summary_in_sbom": "maybe"}: code 4 and a refusal holding "include_summary_in_sbom must be a boolean" expected, got 0: <nil>
+T | internal/hermeto/input.go:248 | refusals_test.go:342: {"type": "rpm", "options": "dnf"}: code 4 and a refusal holding "options must be an object" expected, got 0: <nil>
+T | internal/hermeto/input.go:255 | refusals_test.go:342: {"type": "rpm", "options": {"dnf": ["baseos"]}}: code 4 and a refusal holding "options.dnf must be an object" expected, got 0: <nil>
+T | internal/hermeto/input.go:263 | refusals_test.go:342: {"type": "rpm", "options": {"yum": {"baseos": {"gpgcheck": 0}}}}: code 4 and a refusal holding "options: unexpected key yum" expected, got 0: <nil>
