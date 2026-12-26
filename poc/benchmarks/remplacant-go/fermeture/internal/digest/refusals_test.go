@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"encoding/binary"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -151,4 +152,48 @@ func TestH1ZipBadCRCRefused(t *testing.T) {
 	flaw[bytes.LastIndex(flaw, []byte("PK\x01\x02"))+16] ^= 1
 	_, err = H1Zip(flaw)
 	refusedWith(t, "CRC of a member", err, "unreadable Go archive")
+}
+
+// Refusals never reached until then (cadrage-mutations.md, « 83 refus jamais atteints de cinq paquets »).
+
+func TestUnknownAlgorithmRefused(t *testing.T) {
+	_, err := Hex("blake2b", []byte("x"))
+	refusedWith(t, "blake2b", err, "unexpected algorithm: blake2b")
+}
+
+func TestH1ZipUnreadableRefused(t *testing.T) {
+	_, err := H1Zip([]byte("not a zip"))
+	refusedWith(t, "text", err, "not a zip file")
+	b := rawZip([]zipEntry{{name: "m@v1/a", data: "a"}}, "", false)
+	b[bytes.LastIndex(b, []byte("PK\x01\x02"))+10] = 99 // compression method
+	_, err = H1Zip(b)
+	refusedWith(t, "unknown compression", err, "unreadable Go archive")
+}
+
+func TestNugetDirectoryRefused(t *testing.T) {
+	good := rawZip([]zipEntry{{name: "a.nuspec", data: "<package/>"}, {name: "b.dll", data: "MZ"}}, "", false)
+	if _, err := NugetUnsigned(good); err != nil {
+		t.Fatal(err)
+	}
+	end, last := bytes.LastIndex(good, []byte("PK\x05\x06")), bytes.LastIndex(good, []byte("PK\x01\x02"))
+	change := func(i int, c byte) []byte {
+		b := bytes.Clone(good)
+		b[i] = c
+		return b
+	}
+	for _, c := range []struct {
+		what, part string
+		b          []byte
+	}{
+		{"end record cut", "end of central directory missing", slices.Clip(good[:end+10])},
+		{"no end record", "end of central directory missing", []byte("text")},
+		{"second disk", "unexpected form", change(end+4, 1)},
+		{"entries on this disk", "unexpected form", change(end+8, 1)},
+		{"directory elsewhere", "unexpected form", change(end+16, good[end+16]-1)},
+		{"record signature", "unreadable central directory", change(last+3, 3)},
+		{"name past the end", "truncated zip", slices.Clip(change(last+29, 0xFF))},
+	} {
+		_, err := NugetUnsigned(c.b)
+		refusedWith(t, c.what, err, c.part)
+	}
 }
