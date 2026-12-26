@@ -67,6 +67,8 @@ def heure():
 
 def borner():
     resource.setrlimit(resource.RLIMIT_AS, (MEMOIRE, MEMOIRE))
+    # au plafond du groupe (6 Go), le noyau doit tuer le mutant qui alloue sans fin, jamais ce script (vu le 2026-12-26 à 11:11Z)
+    pathlib.Path("/proc/self/oom_score_adj").write_text("500")
 
 
 def essais(paquet, binaire, mutant=0, journal=None):

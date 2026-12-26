@@ -129,3 +129,7 @@ Après « Continue » du propriétaire. Son choix du 26/12 (« sans rejeu comple
 - **AE-2** : le binaire recompilé reste `a1f65bbb…`. Confiance haute.
 - **AE-3** : 942 sites, aucun refus perdu, total entre 388 et 392. **N-mutations restera non tenu.** Confiance moyenne.
 - **AE-4** : aucun essai ne montre de défaut de closure. Confiance moyenne. Un défaut trouvé est consigné, pas corrigé.
+
+**Premier lancement arrêté** (2026-12-26T10:57:32Z à 11:11:35Z) : le groupe a atteint ses 6 Go et le noyau a tué le script du banc au lieu du mutant, de même priorité. Aucun journal écrit. Au passage de 10:06Z, le noyau avait déjà tué 13 mutants ainsi. Banc corrigé le 2026-12-26T11:12:03Z : les mutants sont désormais tués les premiers, comme avant leur mort compte comme « tenu ». Prédictions inchangées. Vu avant l'arrêt : témoins verts, binaire `a1f65bbb…`, 318 refus tenus par `go test` (25 de plus que le matin, pour 26 visés).
+
+**Défaut mineur trouvé avant le banc, donc AE-4 fausse** : `util.go`:74 ne regarde que la longueur, et le décodeur de Go saute les retours à la ligne. Un `contentHash` NuGet qui en contient quatre est lu, alors que Python (`validate=True`) le refuse. Mesuré à part. L'empreinte lue est la même et reste vérifiée : aucun fichier n'entre à tort. Non corrigé : tout changement du code impose le rejeu complet.
