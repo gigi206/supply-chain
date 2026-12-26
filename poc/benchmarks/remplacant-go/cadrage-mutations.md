@@ -475,3 +475,37 @@ Après « Continue » du propriétaire. Tranche : les 138 refus d'`internal/clos
 - **CS-4** : les essais ne montrent pas d'autre défaut que celui qui suit. Confiance moyenne.
 
 **Un défaut mineur trouvé pendant le tri, non corrigé (dix-septième)** : `npm.go`:687. Quand npm a tout rendu mais qu'une archive ne peut pas être inscrite (mesuré avec une dépendance https dont l'archive est illisible), celles déjà inscrites du même paquet restent comptées comme récupérées dans le SBOM et dans `closure.json`. Le cadrage de npm dit « tout ou rien », et yarn 1 marque bien toutes les entrées non closes. Le refus du paquet est inscrit, le SBOM dit `closure-complete: no` et le lancement est un échec : aucune archive non vérifiée n'entre. Chez npm comme chez yarn 1, le fichier déjà écrit reste sur le disque et dans la liste des fichiers.
+
+### Verdicts des 138 (deux passages du 2026-12-26 : 18:50:29Z à 19:04:56Z, puis 19:06:10Z à 19:20:22Z ; écrit le 2026-12-26T19:21:23Z)
+
+Un fichier d'essais (`internal/closure/refusals_tools_test.go`), rien d'autre dans `fermeture/`. Témoins verts, 0 KO aux deux passages : [premier journal](resultats/mutations-go-10.txt) et [sa comparaison](resultats/mutations-go-10-comparaison.txt), [second journal](resultats/mutations-go-11.txt), [sa comparaison avec l'état d'avant la tranche](resultats/mutations-go-11-comparaison.txt), [closure sans chaque refus](resultats/mutations-go-11-sans-refus.txt).
+
+**801 refus sur 942 sont tenus (85,0 %)**, contre 691 : 732 par `go test`, 69 par les lecteurs seuls. **N-mutations reste non tenu** : 141 ne le sont pas (101 jamais atteints, 25 relayés, 15 atteints sans effet).
+
+- **CS-1 fausse** aux deux passages. Au premier, 103 tenus sur les 105 annoncés, 105 au second. Et 3 des 33 laissés sans essai sont tenus en passant, parce que les essais vérifient aussi le texte : `after.go`:562, `npm.go`:93, `pnpm.go`:110.
+- **CS-2 tenue** : binaire recompilé `a1f65bbb…`.
+- **CS-3 tenue** : mêmes 942 sites, aucun refus perdu, 799 puis 801 (794 à 802 prédits). Deux refus gagnés sans être visés, `cargo.go`:39 et `tomlstrict.go`:376.
+- **CS-4 tenue** : les essais ne montrent pas d'autre défaut que celui du tri.
+
+**Quatre essais corrigés après la mesure**, vérifiés avec le refus coupé, puis le banc rejoué en entier :
+- `pip.go`:134 et `yarn.go`:581, jamais atteints : j'avais confondu la ligne avec une voisine au texte identique, déjà tenue.
+- `maven.go`:606 et `npm.go`:765, tenus, mais par un cas où un autre refus suivait : ils ne montraient pas l'acceptation annoncée.
+
+**Mesuré en neutralisant chacun des 108 tenus** :
+
+| Effet | Refus |
+|---|---|
+| Accepte (dont `maven.go`:537 et 661, vus par un lancement entier sans aucun refus) | 66 |
+| Plante | 16 |
+| Le paquet refusé manque à la liste, qui garde le refus de ses entrées | 13 |
+| Le paquet refusé manque à la liste, qui est alors vide | 9 |
+| Autre code de sortie | 1 |
+| Texte seul | 3 |
+
+**La liste vide (9)** : `after.go`:396, 485 ; `gomod.go`:644, 668 ; `maven.go`:579 ; `npm.go`:681, 689 ; `yarn.go`:713 ; `yarn1.go`:348. Pour go et yarn 2+, c'est vu par un lancement entier : cette inscription est, dans le cas essayé, la seule trace de l'échec de l'outil. Le projet yarn 2+ essayé n'a aucune dépendance de registre. Pour les autres, la fonction est appelée seule, et un lancement entier ajouterait les refus des entrées pour Maven, npm et yarn 1 (lu).
+
+**Ce que ces essais ne disent pas** : rien sur les vrais gestionnaires, tenus par les bancs de récupération. Aucun n'a de juge : l'oracle ne lance pas ces outils, et les refus tenus sont ceux que closure s'impose.
+
+**Restent 30 refus non tenus dans cette tranche** : 25 dont seul le texte change, 3 inatteignables, 2 trop coûteux (lus).
+
+**Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des dix-sept défauts. Il ne reste aucun refus jamais atteint qui ne soit trié : les 101 l'ont tous été, sans essai utile trouvé.

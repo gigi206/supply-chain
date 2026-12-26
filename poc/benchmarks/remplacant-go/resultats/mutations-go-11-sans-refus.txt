@@ -1,0 +1,138 @@
+N | internal/closure/after.go:39 | -
+T | internal/closure/after.go:48 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/closure/after.go:54 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+N | internal/closure/after.go:71 | -
+T | internal/closure/after.go:74 | refusals_tools_test.go:110: refusal holding "b.tar.gz: Cargo.lock not UTF-8" expected, got <nil>
+T | internal/closure/after.go:82 | panic: runtime error: invalid memory address or nil pointer dereference
+T | internal/closure/after.go:90 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/closure/after.go:95 | refusals_tools_test.go:110: refusal holding "c.zip: zip: checksum error" expected, got <nil>
+T | internal/closure/after.go:98 | refusals_tools_test.go:110: refusal holding "d.zip: Cargo.lock not UTF-8" expected, got <nil>
+T | internal/closure/after.go:396 | refusals_tools_test.go:146: refusal "vendor/: archive not downloaded by go" of the module expected, got []
+T | internal/closure/after.go:485 | refusals_tools_test.go:146: refusal "vendor/ does not match the verified archive from go.sum: 1 diffs" of the module expected, got []
+T | internal/closure/after.go:562 | refusals_tools_test.go:146: refusal "vendor/: archive not downloaded by go" of the module expected, got [{Purl:pkg:golang/example.org/x@v1.0.0 Reason:vendor/: archive: h1 digest mismatch}]
+N | internal/closure/after.go:569 | -
+N | internal/closure/cargo.go:48 | -
+N | internal/closure/cargo.go:150 | -
+N | internal/closure/cargo.go:173 | -
+T | internal/closure/cargo.go:309 | refusals_tools_test.go:205: another entry: refusal of cargo . (another entry of Cargo.lock is refused) not reported: [{Purl:pkg:cargo/y@1.0.0 Reason:no digest in the lockfile} {Purl:pkg:cargo/x@1.0.0 Reason:cargo: package cargo . refused: another entry of Cargo.lock is refused, cargo did not run}]
+T | internal/closure/cargo.go:318 | refusals_tools_test.go:210: no cargo: refusal of cargo . (cargo: not found in PATH) not reported: [{Purl:pkg:cargo/x@1.0.0 Reason:cargo: package cargo . refused: cargo: not found in PATH (or CLOSURE_CARGO)}]
+T | internal/closure/cargo.go:334 | refusals_tools_test.go:207: failing cargo: refusal of cargo . (cargo vendor failed) not reported: [{Purl:pkg:cargo/x@1.0.0 Reason:cargo: package cargo . refused: cargo vendor failed (exit status 1): }]
+T | internal/closure/cargo.go:378 | refusals_tools_test.go:179: refusal holding "cargo: link out leads outside the package" expected, got <nil>
+T | internal/closure/cargo.go:401 | refusals_tools_test.go:196: refusal holding "cargo: Cargo.toml: " expected, got <nil>
+T | internal/closure/cargo.go:472 | refusals_tools_test.go:198: refusal holding "cargo vendor failed (exit status 1): broken" expected, got <nil>
+T | internal/closure/gem.go:86 | refusals_tools_test.go:220: refusal holding "blank or control character in the address" expected, got <nil>
+T | internal/closure/gem.go:131 | refusals_tools_test.go:225: refusal holding "gem: source not readable for the gemrc" expected, got <nil>
+T | internal/closure/gem.go:136 | refusals_tools_test.go:227: refusal holding "cannot be written in the gemrc" expected, got <nil>
+N | internal/closure/gem.go:227 | -
+N | internal/closure/gem.go:236 | -
+T | internal/closure/gem.go:283 | refusals_tools_test.go:237: refusal holding "is not a working gem: 4.0.18" expected, got <nil>
+N | internal/closure/gem.go:461 | -
+T | internal/closure/git.go:53 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/closure/git.go:96 | refusals_tools_test.go:271: refusal holding "git: path not absolute: git" expected, got <nil>
+N | internal/closure/git.go:121 | -
+T | internal/closure/git.go:132 | refusals_tools_test.go:273: refusal holding "git archive: broken" expected, got <nil>
+T | internal/closure/git.go:150 | refusals_tools_test.go:275: refusal holding "git fetch: broken" expected, got <nil>
+T | internal/closure/git.go:158 | refusals_tools_test.go:277: refusal holding "git: unexpected commit for https://h.example/o/g.git" expected, got <nil>
+T | internal/closure/gomod.go:644 | refusals_tools_test.go:289: no go: refusal of pkg:golang/example.org/m (gomod: go not found in PATH) not reported: []
+T | internal/closure/gomod.go:668 | refusals_tools_test.go:291: failing go: refusal of pkg:golang/example.org/m (go mod download: 403 Forbidden) not reported: []
+T | internal/closure/maven.go:103 | refusals_tools_test.go:310: refusal holding "unreadable file name 'zzz.jar' (a timestamped SNAPSHOT is not admitted)" expected, got <nil>
+T | internal/closure/maven.go:214 | panic: runtime error: index out of range [1] with length 1 [recovered, repanicked]
+T | internal/closure/maven.go:297 | refusals_tools_test.go:321: refusal holding "'g/a/1/a-1.jar' in Maven's repository is not a regular file" expected, got <nil>
+N | internal/closure/maven.go:358 | -
+N | internal/closure/maven.go:367 | -
+T | internal/closure/maven.go:375 | refusals_tools_test.go:332: refusal holding "has no bin/java (an absolute path is required)" expected, got <nil>
+T | internal/closure/maven.go:381 | refusals_tools_test.go:336: refusal holding "maven: java not found in PATH" expected, got <nil>
+N | internal/closure/maven.go:384 | -
+N | internal/closure/maven.go:422 | -
+T | internal/closure/maven.go:537 | refusals_tools_test.go:364: relative plugins: refusal of pkg:maven/p/p@1 (maven: CLOSURE_MAVEN_PLUGINS (absolute path) not reported: []
+T | internal/closure/maven.go:547 | refusals_tools_test.go:364: relative plugins: refusal of pkg:maven/p/p@1 (maven: CLOSURE_MAVEN_PLUGINS (absolute path) not reported: [{Purl:pkg:maven/g/a@1 Reason:maven: package pkg:maven/p/p@1 refused: maven: CLOSURE_MAVEN_PLUGINS (absolute path of a repository holding maven-dependency-plugin 3.11.0 and its dependencies) is not given} {Purl:pkg:maven/g/a@1 Reason:maven: package pkg:maven/p/p@1 refused: maven: CLOSUR
+T | internal/closure/maven.go:579 | refusals_tools_test.go:387: refusal of the package expected, got []
+T | internal/closure/maven.go:606 | refusals_tools_test.go:394: refusal holding "path shared" expected, got <nil>
+T | internal/closure/maven.go:661 | refusals_tools_test.go:367: failing mvn: refusal of pkg:maven/p/p@1 (maven: mvn failed (exit status 1): broken) not reported: []
+T | internal/closure/npm.go:93 | refusals_tools_test.go:575: no node: refusal of pkg:npm/p@1.0.0 (npm: node not found in PATH) not reported: [{Purl:pkg:npm/p@1.0.0 Reason:npm: ~/.cache/supply-chain-argo-l3/remplacant-go/mutations-go/copie/internal/closure leads to ~/.cache/supply-chain-argo-l3/remplacant-go/mutations-go/copie/internal/closure, which is not a node binary} {Purl:pkg:npm/a@1.0.0 Reason:npm: package pkg:npm/p@1.0.0 ref
+T | internal/closure/npm.go:104 | refusals_tools_test.go:415: refusal holding "which is not a node binary" expected, got <nil>
+T | internal/closure/npm.go:108 | refusals_tools_test.go:417: refusal holding "npm: CLOSURE_NPM_CLI is not an absolute path: npm-cli.js" expected, got <nil>
+T | internal/closure/npm.go:114 | refusals_tools_test.go:418: refusal holding "npm: ~/.cache/supply-chain-argo-l3/remplacant-go/mutations-go/tmp/TestFindNodeRefused1138275905/001/lib/node_modules/npm/bin/npm-cli.js not found" expected, got <nil>
+T | internal/closure/npm.go:170 | refusals_tools_test.go:423: refusal holding "npm: unreadable os" expected, got <nil>
+T | internal/closure/npm.go:320 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/closure/npm.go:358 | refusals_tools_test.go:435: refusal holding "npm: lockfile without packages" expected, got <nil>
+T | internal/closure/npm.go:467 | refusals_tools_test.go:453: refusal holding "npm: unexpected name in a git archive: ../out" expected, got <nil>
+T | internal/closure/npm.go:487 | refusals_tools_test.go:457: refusal holding "npm: unexpected entry type in a git archive: lien" expected, got <nil>
+T | internal/closure/npm.go:524 | refusals_tools_test.go:469: refusal holding "npm: git archive 93eddbb68df880829ba98c07490d87b0b38c89ce: broken" expected, got <nil>
+T | internal/closure/npm.go:635 | refusals_tools_test.go:578: entry without digest: refusal of pkg:npm/p@1.0.0 (another entry of the package-lock is refused) not reported: [{Purl:pkg:npm/b@1.0.0 Reason:no digest in the lockfile} {Purl:pkg:npm/a@1.0.0 Reason:npm: package pkg:npm/p@1.0.0 refused: another entry of the package-lock is refused, npm did not run}]
+T | internal/closure/npm.go:646 | refusals_tools_test.go:575: no node: refusal of pkg:npm/p@1.0.0 (npm: node not found in PATH) not reported: [{Purl:pkg:npm/a@1.0.0 Reason:npm: package pkg:npm/p@1.0.0 refused: npm: node not found in PATH} {Purl:pkg:npm/b@1.0.0 Reason:npm: package pkg:npm/p@1.0.0 refused: npm: node not found in PATH}]
+T | internal/closure/npm.go:681 | refusals_tools_test.go:567: refusal of the package expected, got []
+T | internal/closure/npm.go:689 | refusals_tools_test.go:568: refusal of the package expected, got []
+T | internal/closure/npm.go:728 | refusals_tools_test.go:514: refusal holding "an address of the sources on the registry proxy's origin is refused" expected, got <nil>
+T | internal/closure/npm.go:754 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/closure/npm.go:765 | refusals_tools_test.go:516: refusal holding "npm: version \"11.0.0\", only npm 10 is admitted" expected, got <nil>
+T | internal/closure/npm.go:771 | refusals_tools_test.go:518: refusal holding "npm: node \"v20.1.0\", only node 22 is admitted" expected, got <nil>
+T | internal/closure/npm.go:807 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/closure/npm.go:812 | refusals_tools_test.go:538: refusal holding "npm: node_modules/g: archive of the git entry missing (git/o-g-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.git.tar)" expected, got <nil>
+N | internal/closure/npm.go:829 | -
+T | internal/closure/npm.go:878 | refusals_tools_test.go:522: refusal holding "failed (code 1): broken" expected, got <nil>
+T | internal/closure/npm.go:915 | refusals_tools_test.go:524: refusal holding "npm: pkg:npm/a@1.0.0: " expected, got <nil>
+T | internal/closure/npm.go:926 | refusals_tools_test.go:526: refusal holding "npm: 1 archive(s) of the lockfile not in npm's cache after every triplet: pkg:npm/a@1.0.0" expected, got <nil>
+T | internal/closure/pip.go:134 | refusals_tools_test.go:586: refusal holding "pip: unreadable wheel name 'x-1.0-py3-none-a..b.whl'" expected, got <nil>
+N | internal/closure/pip.go:189 | -
+N | internal/closure/pip.go:198 | -
+T | internal/closure/pip.go:256 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+N | internal/closure/pip.go:371 | -
+T | internal/closure/pnpm.go:110 | refusals_tools_test.go:711: no pnpm: refusal of pkg:npm/p@1.0.0 (pnpm: not found in PATH) not reported: [{Purl:pkg:npm/p@1.0.0 Reason:pnpm: ~/.cache/supply-chain-argo-l3/remplacant-go/mutations-go/copie/internal/closure leads to ~/.cache/supply-chain-argo-l3/remplacant-go/mutations-go/copie/internal/closure, which is not a pnpm binary (mise shim?)} {Purl:pkg:npm/a@1.0.0 Reason:pnpm: package pkg:npm/
+N | internal/closure/pnpm.go:119 | -
+T | internal/closure/pnpm.go:144 | refusals_tools_test.go:689: refusal holding "is not the real pnpm: another tool" expected, got <nil>
+T | internal/closure/pnpm.go:232 | refusals_tools_test.go:706: failing pnpm: refusal of pkg:npm/p@1.0.0 (pnpm install failed) not reported: [{Purl:pkg:npm/a@1.0.0 Reason:pnpm: package pkg:npm/p@1.0.0 refused: pnpm install failed (exit status 1): broken}]
+T | internal/closure/pnpm.go:239 | refusals_tools_test.go:712: remote tarball: refusal of pkg:npm/p@1.0.0 (another entry of the pnpm-lock.yaml is refused) not reported: [{Purl:pkg:npm/a@1.0.0?download_url=https://h.example/a.tgz Reason:pnpm: git and remote tarball entries of a pnpm-lock.yaml are refused (D-P5)}]
+T | internal/closure/pnpm.go:253 | refusals_tools_test.go:711: no pnpm: refusal of pkg:npm/p@1.0.0 (pnpm: not found in PATH) not reported: [{Purl:pkg:npm/a@1.0.0 Reason:pnpm: no pnpm-lock.yaml of the request gave this entry to pnpm}]
+T | internal/closure/pnpm.go:280 | refusals_tools_test.go:706: failing pnpm: refusal of pkg:npm/p@1.0.0 (pnpm install failed) not reported: [{Purl:pkg:npm/a@1.0.0 Reason:pnpm: no pnpm-lock.yaml of the request gave this entry to pnpm}]
+T | internal/closure/pnpm.go:293 | refusals_tools_test.go:708: empty store: refusal of pkg:npm/p@1.0.0 (pnpm store: ) not reported: [{Purl:pkg:npm/a@1.0.0 Reason:pnpm: no pnpm-lock.yaml of the request gave this entry to pnpm}]
+T | internal/closure/pnpm.go:395 | refusals_tools_test.go:699: refusal holding "pnpm install failed (exit status 1): broken" expected, got <nil>
+T | internal/closure/pnpm.go:499 | refusals_tools_test.go:602: refusal holding "pnpm: pnpm-workspace.yaml: line 2: tab" expected, got <nil>
+N | internal/closure/pnpm.go:505 | -
+T | internal/closure/pnpm.go:516 | refusals_tools_test.go:602: refusal holding "packages is not a list" expected, got <nil>
+T | internal/closure/pnpm.go:551 | refusals_tools_test.go:602: refusal holding "the top-level keys read as text differ from the document's" expected, got <nil>
+A | internal/closure/pnpm.go:662 | -
+T | internal/closure/pnpm.go:683 | refusals_tools_test.go:622: refusal holding "pnpm store: open " expected, got <nil>
+T | internal/closure/pnpm.go:687 | refusals_tools_test.go:626: refusal holding "pnpm store: unexpected v11/files/zz" expected, got <nil>
+T | internal/closure/pnpm.go:696 | refusals_tools_test.go:631: refusal holding "pnpm store: unexpected v11/files/" expected, got <nil>
+T | internal/closure/pnpm.go:712 | refusals_tools_test.go:640: refusal holding "v11/index.db is not a regular file" expected, got <nil>
+T | internal/closure/pnpm.go:716 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/closure/pnpm.go:720 | refusals_tools_test.go:653: refusal holding "pnpm store: index.db: " expected, got <nil>
+T | internal/closure/pnpm.go:726 | refusals_tools_test.go:654: refusal holding "pnpm store: index.db: unexpected key " expected, got <nil>
+N | internal/closure/yarn.go:146 | -
+N | internal/closure/yarn.go:150 | -
+T | internal/closure/yarn.go:154 | refusals_tools_test.go:746: gate refusal (unsupported: false) holding "yarn: yarn.lock: Yarn 2+ document expected" expected, got <nil>
+N | internal/closure/yarn.go:163 | -
+T | internal/closure/yarn.go:180 | refusals_tools_test.go:747: gate refusal (unsupported: true) holding "patch of another package or version" expected, got <nil>
+T | internal/closure/yarn.go:195 | panic: runtime error: index out of range [1] with length 0 [recovered, repanicked]
+N | internal/closure/yarn.go:236 | -
+N | internal/closure/yarn.go:240 | -
+T | internal/closure/yarn.go:244 | refusals_tools_test.go:743: gate refusal (unsupported: false) holding "yarn: package.json: object expected" expected, got yarn 2+: package.json must pin yarn 4 in packageManager (found "")
+T | internal/closure/yarn.go:255 | refusals_tools_test.go:744: gate refusal (unsupported: false) holding "yarn: .yarnrc.yml: " expected, got <nil>
+T | internal/closure/yarn.go:260 | refusals_tools_test.go:745: gate refusal (unsupported: false) holding "yarn: .yarnrc.yml: mapping expected" expected, got <nil>
+N | internal/closure/yarn.go:301 | -
+T | internal/closure/yarn.go:309 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/closure/yarn.go:336 | refusals_tools_test.go:754: gate refusal (unsupported: true) holding "yarn: lien: symbolic links in the package are not copied" expected, got <nil>
+T | internal/closure/yarn.go:443 | refusals_tools_test.go:778: error holding "yarn: version \"4.0.0\", packageManager pins 4.18.0" expected, got <nil>
+T | internal/closure/yarn.go:454 | refusals_tools_test.go:779: error holding "yarn install failed (exit status 1): broken" expected, got <nil>
+T | internal/closure/yarn.go:464 | refusals_tools_test.go:780: error holding "yarn: cache: open " expected, got <nil>
+T | internal/closure/yarn.go:560 | refusals_tools_test.go:793: refusal holding "the supplement has no sha512 nor sha256" expected, got <nil>
+T | internal/closure/yarn.go:581 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+N | internal/closure/yarn.go:600 | -
+T | internal/closure/yarn.go:627 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/closure/yarn.go:632 | refusals_tools_test.go:809: refusal holding "zip: zip: checksum error" expected, got <nil>
+T | internal/closure/yarn.go:713 | refusals_tools_test.go:784: failing yarn: refusal of pkg:npm/p (yarn install failed) not reported: []
+T | internal/closure/yarn1.go:99 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/closure/yarn1.go:228 | refusals_tools_test.go:826: refusal holding "yarn 1: CLOSURE_COREPACK is not an absolute path: corepack.js" expected, got <nil>
+T | internal/closure/yarn1.go:234 | refusals_tools_test.go:827: refusal holding "yarn 1: ~/.cache/supply-chain-argo-l3/remplacant-go/mutations-go/tmp/TestYarn1ToolsRefused3534234068/001/lib/node_modules/corepack/dist/corepack.js not found" expected, got <nil>
+T | internal/closure/yarn1.go:297 | refusals_tools_test.go:886: entry without digest: refusal of pkg:npm/p@1.0.0 (another entry of the yarn.lock is refused) not reported: [{Purl:pkg:npm/a@1.0.0 Reason:no digest in the lockfile}]
+T | internal/closure/yarn1.go:316 | refusals_tools_test.go:883: no node: refusal of pkg:npm/p@1.0.0 (npm: node not found in PATH) not reported: [{Purl:pkg:npm/a@1.0.0 Reason:yarn 1: package pkg:npm/p@1.0.0 refused: npm: node not found in PATH}]
+T | internal/closure/yarn1.go:348 | refusals_tools_test.go:879: refusal of the package expected, got []
+N | internal/closure/yarn1.go:383 | -
+T | internal/closure/yarn1.go:388 | refusals_tools_test.go:861: refusal holding "archive of the git entry missing (git/o-g-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.git.tar)" expected, got <nil>
+T | internal/closure/yarn1.go:423 | refusals_tools_test.go:856: refusal holding "yarn 1: corepack gave version '1.0.0', 1.22.22 expected" expected, got <nil>
+T | internal/closure/yarn1.go:428 | refusals_tools_test.go:857: refusal holding "yarn 1: yarn install failed (exit status 1): broken" expected, got <nil>
+T | internal/closure/yarn1.go:436 | refusals_tools_test.go:858: refusal holding "yarn 1: yarn changed the yarn.lock of its copy" expected, got <nil>
+T | internal/closure/yarn1.go:445 | refusals_tools_test.go:859: refusal holding "yarn 1: 'a-1.0.0.tgz' in yarn's mirror is not a regular file" expected, got <nil>
+N | internal/closure/yarn1.go:467 | -
+T | internal/closure/yarn1.go:487 | refusals_tools_test.go:470: refusal holding "yarn 1: git archive 93eddbb68df880829ba98c07490d87b0b38c89ce: broken" expected, got <nil>

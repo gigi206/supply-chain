@@ -1,0 +1,38 @@
+sites : 942 puis 942 ; mêmes sites : True
+tenus : 691 puis 801
+passages : {'A->T': 1, 'N->A': 2, 'N->T': 108, 'R->T': 1}
+perdus : aucun
+visés : 138 ; verdicts après : {'N': 29, 'T': 108, 'A': 1}
+  visé, non tenu : N internal/closure/after.go:39 return nil, common.Refuse("%s: %v", n, err) | 
+  visé, non tenu : N internal/closure/after.go:71 return nil, common.Refuse("%s: %v", n, err) | 
+  visé, non tenu : N internal/closure/after.go:569 return nil, common.Refuse("File is not a zip file") | 
+  visé, non tenu : N internal/closure/cargo.go:48 return "", "", common.Refuse("cargo: %s: %v", a, err) | 
+  visé, non tenu : N internal/closure/cargo.go:150 return nil, common.Refuse("cargo: %s: two different archives in cargo's cache", x.Name()) | 
+  visé, non tenu : N internal/closure/cargo.go:173 return false, common.Refuse("cargo registry proxy: config.json: %v", err) | 
+  visé, non tenu : N internal/closure/gem.go:227 return "", common.Refuse("gem: %s not found in PATH (or %s)", name, v) | 
+  visé, non tenu : N internal/closure/gem.go:236 return "", common.Refuse("gem: %s: %v", a, err) | 
+  visé, non tenu : N internal/closure/gem.go:461 return nil, common.Refuse("gem: %s is larger than %d bytes", x.Name(), network.Size) | 
+  visé, non tenu : N internal/closure/git.go:121 return nil, nil, 0, common.Refuse("git missing: %s", f.Git) | 
+  visé, non tenu : N internal/closure/maven.go:358 return "", "", "", common.Refuse("maven: mvn not found in PATH (or CLOSURE_MAVEN)") | 
+  visé, non tenu : N internal/closure/maven.go:367 return "", "", "", common.Refuse("maven: %s: %v", a, err) | 
+  visé, non tenu : N internal/closure/maven.go:384 return "", "", "", common.Refuse("maven: java: %v", err) | 
+  visé, non tenu : N internal/closure/maven.go:422 err = fmt.Errorf("stopped after %v", limit) | 
+  visé, non tenu : N internal/closure/npm.go:829 return nil, common.Refuse("npm: %s: https entry without integrity nor supplement", k) | 
+  visé, non tenu : N internal/closure/pip.go:189 return "", "", common.Refuse("pip: python3 not found in PATH (or CLOSURE_PYTHON)") | 
+  visé, non tenu : N internal/closure/pip.go:198 return "", "", common.Refuse("pip: %s: %v", a, err) | 
+  visé, non tenu : N internal/closure/pip.go:371 return nil, common.Refuse("pip: %s is larger than %d bytes", name, network.Size) | 
+  visé, non tenu : N internal/closure/pnpm.go:119 return "", "", common.Refuse("pnpm: %s: %v", a, err) | 
+  visé, non tenu : N internal/closure/pnpm.go:505 return nil, common.Refuse("pnpm: pnpm-workspace.yaml is not a mapping") | 
+  visé, non tenu : A internal/closure/pnpm.go:662 return common.Refuse("pnpm store: %v", err) | go test internal/closure
+  visé, non tenu : N internal/closure/yarn.go:146 return nil, gateRejected("yarn: %v", err) | 
+  visé, non tenu : N internal/closure/yarn.go:150 return nil, gateRejected("yarn: yarn.lock: %v", err) | 
+  visé, non tenu : N internal/closure/yarn.go:163 return nil, gateRejected("yarn: yarn.lock: entry %q is not a mapping", k) | 
+  visé, non tenu : N internal/closure/yarn.go:236 return nil, "", nil, gateRejected("yarn: %v", err) | 
+  visé, non tenu : N internal/closure/yarn.go:240 return nil, "", nil, gateRejected("yarn: package.json: %v", err) | 
+  visé, non tenu : N internal/closure/yarn.go:301 return gateRejected("yarn: %s: %v", rel, err) | 
+  visé, non tenu : N internal/closure/yarn.go:600 return common.Refuse("archive: %v", err) | 
+  visé, non tenu : N internal/closure/yarn1.go:383 return nil, common.Refuse("yarn 1: git entry without a commit: %s", common.Purl(g)) | 
+  visé, non tenu : N internal/closure/yarn1.go:467 err = fmt.Errorf("stopped after %v", limit) | 
+gagnés sans être visés :
+   A->T internal/closure/cargo.go:39 return "", "", common.Refuse("cargo: not found in PATH (or CLOSURE_CARGO)") | échec, internal/closure
+   R->T internal/format/tomlstrict/tomlstrict.go:376 return 0, nil, l.fault(pos, "Expected ']' at the end of a table declaration") | échec, internal/closure
