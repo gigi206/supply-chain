@@ -156,3 +156,25 @@ Neuf fichiers `refusals_test.go`, aucun autre changement dans `fermeture/`. Tém
 - **Les quatre « autre conséquence »** : ce que le journal montre, c'est l'autre refus. La conséquence est mesurée pour `yarn.go`:519 seulement (une requête part sans le refus) : son essai regardait le texte d'abord, il regarde maintenant la requête d'abord, et cette ligne a été rejouée seule. Pour `network.go`:148, l'essai contrôle aussi le nombre de requêtes, mais la plainte gardée est celle du texte. Pour `maven.go`:231 (arrêt de tout le prefetch) et `yarn.go`:167 (code 8 au lieu de 5), l'essai tient la nature de l'erreur ; la suite est lue dans le code.
 - **Défaut du `contentHash` confirmé face à l'oracle** : le lecteur `nuget` de `fermetures/verrous/au_dela.py`, exécuté sur les mêmes verrous, refuse quatre retours à la ligne en fin d'empreinte, ou `\r\n\r\n` au milieu ; closure les lit. Les deux refusent un seul retour à la ligne.
 - **Le banc a changé entre les deux passages comparés** (priorité donnée aux mutants quand la mémoire manque). Les seuls changements de verdict sont les 25 passages de « sans effet » à « tenu par `go test` ».
+
+## 83 refus « jamais atteints » de cinq paquets (tri et prédictions écrits avant les essais, 2026-12-26T12:33:04Z)
+
+Après « Continue » du propriétaire. Sur les 515 refus jamais atteints, la session prend une tranche : `internal/debian` (33), `internal/rpm` (12), `internal/gitrepo` (14), `internal/digest` (7) et `internal/environment` (17). Ce sont des fonctions essayables seules, qui lisent des fichiers reçus ou préparent la construction. Le choix « sans rejeu complet » du propriétaire est **étendu une nouvelle fois par la session**, avec la même limite : seulement des fichiers `_test.go`. Liste : [`mutations-go-analyseurs.txt`](resultats/mutations-go-analyseurs.txt).
+
+**Laissés de côté** : 432 refus, dont 200 dans `internal/closure`, qui demandent surtout les vrais outils ou un registre, et `xz` (41), `sqlite` (22), les lecteurs de formats. N-mutations ne peut donc pas être tenu par cette tranche.
+
+**Même règle** : un essai seulement si le refus change autre chose que le texte.
+
+| Sans le refus (lu dans le code) | Refus |
+|---|---|
+| **L'entrée fautive serait acceptée, ou closure planterait (76)** | tous les autres |
+| **Le texte seul change, pas d'essai (7)** | `deb.go`:99 ; `version.go`:22, 170 ; `debrpm.go`:39, 43 ; `inject.go`:98 ; `managers.go`:99 |
+
+- **AN-1** : 76 refus passent à « tenu par `go test` », les 7 autres non. Confiance moyenne.
+- **AN-2** : le binaire recompilé reste `a1f65bbb…`. Confiance haute.
+- **AN-3** : 942 sites, aucun refus perdu, total entre 460 et 466. **N-mutations restera non tenu.** Confiance moyenne.
+- **AN-4** : les essais ne montrent pas d'autre défaut que les deux ci-dessous. Confiance moyenne.
+
+**Deux défauts mineurs trouvés à la lecture, mesurés par une sonde jetable avant ce tri, non corrigés** (tout changement du code impose le rejeu complet) :
+- **closure plante sur un rpm fabriqué** (`rpm/header.go`:245) : un index de dossier écrit sur 64 bits et supérieur à 2^63 passe le contrôle de borne, puis l'accès au tableau panique. Attendu : le refus « file list inconsistent ». Rien n'est admis : closure s'arrête.
+- **La taille d'une ligne de `Release` est lue trop largement** (`debian/control.go`:159) : `12abc` vaut 12, `0x10` vaut 16, `010` vaut 8. L'empreinte sha256 de l'index reste vérifiée, ainsi que la taille lue : aucun index altéré n'entre.
