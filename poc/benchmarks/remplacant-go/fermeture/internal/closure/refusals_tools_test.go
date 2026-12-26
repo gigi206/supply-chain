@@ -390,7 +390,7 @@ func TestMavenPackageRefused(t *testing.T) {
 	f = NewClosure(filepath.Join(t.TempDir(), "o"), nil, false, Settings{}, fakeNet{}, "")
 	f.shared = map[string]string{mavenRel(e): "path shared"}
 	n = 0
-	_, err = f.runMaven(src, pk, t.TempDir(), "", "", "", nil, []common.Entry{e}, Options{})
+	_, err = f.runMaven(src, pk, t.TempDir(), "", "", "", nil, []common.Entry{e, by[mavenRepo+"g/a/1/a-1.pom"]}, Options{})
 	refusal(t, err, "path shared")
 	if n != 0 {
 		t.Errorf("mvn ran")
@@ -512,12 +512,12 @@ func TestNpmRunRefused(t *testing.T) {
 	}
 	_, err := run(src, node, Options{NpmRegistry: "https://n.example.org/npm/"}, onProxy)
 	refusal(t, err, "an address of the sources on the registry proxy's origin is refused")
-	_, err = run(src, filepath.Join(t.TempDir(), "absent"), Options{}, good)
-	refusal(t, err, "npm: version \"\", only npm 10 is admitted")
 	_, err = run(src, fakeNode(t, "v22.22.0", "11.0.0", files, ""), Options{}, good)
 	refusal(t, err, "npm: version \"11.0.0\", only npm 10 is admitted")
 	_, err = run(src, fakeNode(t, "v20.1.0", "10.9.4", files, ""), Options{}, good)
 	refusal(t, err, "npm: node \"v20.1.0\", only node 22 is admitted")
+	_, err = run(src, filepath.Join(t.TempDir(), "absent"), Options{}, good)
+	refusal(t, err, "npm: version \"\", only npm 10 is admitted")
 	_, err = run(src, fakeNode(t, "v22.22.0", "10.9.4", files, "echo broken; exit 1"), Options{}, good) // the cache is complete
 	refusal(t, err, "failed (code 1): broken")
 	_, err = run(src, node, Options{}, one("registry", u, strong, s1(b)))
@@ -582,8 +582,8 @@ func TestPipRefused(t *testing.T) {
 	if _, err := pipTags("x-1.0-py3-none-any.whl"); err != nil {
 		t.Fatal(err)
 	}
-	_, err := pipTags("x-py3-none-any.whl")
-	refusal(t, err, "pip: unreadable wheel name 'x-py3-none-any.whl'")
+	_, err := pipTags("x-1.0-py3-none-a..b.whl") // an empty platform
+	refusal(t, err, "pip: unreadable wheel name 'x-1.0-py3-none-a..b.whl'")
 	const u = "https://h.example/x-1.0-py3-none-any.whl"
 	f := NewClosure(t.TempDir(), nil, true, Settings{}, pipNet{}, "")
 	f.pip = nil
@@ -800,7 +800,11 @@ func TestYarnArchiveRefused(t *testing.T) {
 	if err := compare(good, zip.Store, sum); err != nil {
 		t.Fatal(err)
 	}
-	refusal(t, compare([]byte("not gzip"), zip.Store, sum), "archive: ")
+	notTar, err := gzipNoName(bytes.Repeat([]byte("x"), 1024))
+	if err != nil {
+		t.Fatal(err)
+	}
+	refusal(t, compare(notTar, zip.Store, sum), "archive: archive/tar: invalid tar header")
 	refusal(t, compare(good, 99, sum), "zip: zip: unsupported compression algorithm")
 	refusal(t, compare(good, zip.Store, sum+1), "zip: zip: checksum error")
 }
