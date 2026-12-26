@@ -1,0 +1,85 @@
+T | internal/debian/control.go:63 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/debian/control.go:108 | refusals_test.go:85: -----BEGIN PGP SIGNEX MESSAGE-----
+T | internal/debian/control.go:114 | panic: runtime error: slice bounds out of range [:-1] [recovered, repanicked]
+T | internal/debian/control.go:118 | refusals_test.go:85: -----BEGIN PGP SIGNED MESSAGE-----
+T | internal/debian/control.go:130 | refusals_test.go:85: -----BEGIN PGP SIGNED MESSAGE-----
+T | internal/debian/control.go:157 | refusals_test.go:109: SHA256:
+T | internal/debian/control.go:160 | refusals_test.go:109: SHA256:
+T | internal/debian/control.go:165 | refusals_test.go:109: MD5Sum:
+T | internal/debian/deb.go:32 | panic: runtime error: slice bounds out of range [:60] with capacity 14 [recovered, repanicked]
+T | internal/debian/deb.go:36 | refusals_test.go:150: !<arch>
+T | internal/debian/deb.go:42 | refusals_test.go:150: !<arch>
+T | internal/debian/deb.go:48 | refusals_test.go:150: !<arch>
+T | internal/debian/deb.go:66 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/debian/deb.go:85 | panic: runtime error: index out of range [2] with length 2 [recovered, repanicked]
+T | internal/debian/deb.go:88 | refusals_test.go:186: format 3.0: refusal holding "not supported" expected, got <nil>
+N | internal/debian/deb.go:99 | -
+T | internal/debian/deb.go:103 | refusals_test.go:186: two paragraphs: refusal holding "control unreadable" expected, got <nil>
+T | internal/debian/deb.go:119 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/debian/deb.go:142 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/debian/index.go:34 | refusals_test.go:204: : refusal holding "incomplete" expected, got <nil>
+T | internal/debian/index.go:37 | refusals_test.go:204: Version: a1: refusal holding "Packages: a: version" expected, got <nil>
+T | internal/debian/index.go:40 | refusals_test.go:204: Size: -3: refusal holding "size unreadable" expected, got <nil>
+T | internal/debian/index.go:47 | refusals_test.go:204: Depends: B: refusal holding "Packages: a: Depends" expected, got <nil>
+N | internal/debian/version.go:22 | -
+T | internal/debian/version.go:27 | refusals_test.go:217: x:1.0: refusal holding "epoch unreadable" expected, got <nil>
+T | internal/debian/version.go:34 | refusals_test.go:217: 1.0-: refusal holding "empty revision" expected, got <nil>
+T | internal/debian/version.go:40 | refusals_test.go:204: Version: a1: refusal holding "Packages: a: version" expected, got <nil>
+T | internal/debian/version.go:44 | refusals_test.go:217: 1.0_1: refusal holding "not allowed" expected, got <nil>
+N | internal/debian/version.go:170 | -
+T | internal/debian/version.go:179 | refusals_test.go:230: libc6 (>= 2.34: refusal holding "unclosed version" expected, got <nil>
+T | internal/debian/version.go:191 | refusals_test.go:230: libc6 (2.34): refusal holding "operator unreadable" expected, got <nil>
+T | internal/debian/version.go:195 | refusals_test.go:230: libc6 (>= a): refusal holding "must start with a digit" expected, got <nil>
+T | internal/debian/version.go:209 | refusals_test.go:204: Depends: B: refusal holding "Packages: a: Depends" expected, got <nil>
+T | internal/digest/digest.go:53 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/digest/digest.go:76 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/digest/digest.go:95 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/digest/digest.go:183 | panic: runtime error: index out of range [1] with length 0 [recovered, repanicked]
+T | internal/digest/digest.go:189 | refusals_test.go:197: second disk: refusal holding "unexpected form" expected, got <nil>
+T | internal/digest/digest.go:200 | refusals_test.go:197: record signature: refusal holding "unreadable central directory" expected, got <nil>
+T | internal/digest/digest.go:204 | panic: runtime error: slice bounds out of range [:65470] with capacity 212 [recovered, repanicked]
+T | internal/environment/debrpm.go:34 | refusals_test.go:60: no dists: refusal holding "without dists/" expected, got <nil>
+N | internal/environment/debrpm.go:39 | -
+N | internal/environment/debrpm.go:43 | -
+T | internal/environment/debrpm.go:47 | refusals_test.go:60: two paragraphs: refusal holding "unreadable" expected, got <nil>
+T | internal/environment/debrpm.go:57 | refusals_test.go:60: no component: refusal holding "without any component" expected, got <nil>
+T | internal/environment/debrpm.go:105 | refusals_test.go:68: text named .rpm: refusal holding "not an rpm file" expected, got <nil>
+N | internal/environment/environment.go:53 | -
+T | internal/environment/environment.go:70 | refusals_test.go:84: missing file: refusal holding "pip/missing: open" expected, got <nil>
+T | internal/environment/environment.go:73 | refusals_test.go:81: file changed after the fetch: refusal holding "sha256 differs from closure.json" expected, got <nil>
+T | internal/environment/environment.go:96 | refusals_test.go:98: listed link: refusal holding "neither a file nor a folder" expected, got <nil>
+T | internal/environment/environment.go:129 | refusals_test.go:109: work directory in use: refusal holding "work directory not empty" expected, got <nil>
+T | internal/environment/inject.go:75 | refusals_test.go:125: yarn 2+: refusal holding "yarn 2+: injection not covered" expected, got <nil>
+T | internal/environment/inject.go:90 | refusals_test.go:127: original already kept: refusal holding "lockfile already rewritten?" expected, got <nil>
+N | internal/environment/inject.go:98 | -
+T | internal/environment/managers.go:75 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/environment/managers.go:85 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+N | internal/environment/managers.go:99 | -
+T | internal/gitrepo/gitrepo.go:67 | panic: runtime error: slice bounds out of range [244:243] [recovered, repanicked]
+T | internal/gitrepo/gitrepo.go:75 | panic: runtime error: index out of range [2] with length 2 [recovered, repanicked]
+T | internal/gitrepo/gitrepo.go:79 | panic: runtime error: slice bounds out of range [:392] with capacity 295 [recovered, repanicked]
+T | internal/gitrepo/gitrepo.go:84 | refusals_test.go:73: content of another object: refusal holding "does not match its name" expected, got <nil>
+T | internal/gitrepo/gitrepo.go:89 | refusals_test.go:73: a blob in place of the commit: refusal holding "missing commit" expected, got <nil>
+T | internal/gitrepo/gitrepo.go:93 | panic: runtime error: index out of range [1] with length 0 [recovered, repanicked]
+T | internal/gitrepo/gitrepo.go:103 | refusals_test.go:73: tree not given: refusal holding "missing tree" expected, got <nil>
+T | internal/gitrepo/gitrepo.go:110 | refusals_test.go:73: tree cut: refusal holding "unreadable tree" expected, got git: missing blob ce013625030b
+T | internal/gitrepo/gitrepo.go:122 | refusals_test.go:73: blob not given: refusal holding "missing blob" expected, got <nil>
+T | internal/gitrepo/gitrepo.go:246 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/gitrepo/gitrepo.go:256 | refusals_test.go:108: a hook: refusal holding "unexpected member 'hooks/post-checkout'" expected, got <nil>
+T | internal/gitrepo/gitrepo.go:263 | panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+T | internal/gitrepo/gitrepo.go:267 | refusals_test.go:108: zlib checksum: refusal holding "unreadable object" expected, got <nil>
+T | internal/gitrepo/gitrepo.go:273 | panic: runtime error: index out of range [1] with length 1 [recovered, repanicked]
+T | internal/rpm/header.go:63 | refusals_test.go:80: magic of the signature header: refusal holding "header magic" expected, got <nil>
+T | internal/rpm/header.go:68 | panic: runtime error: slice bounds out of range [:65825] with capacity 289 [recovered, repanicked]
+T | internal/rpm/header.go:76 | panic: runtime error: slice bounds out of range [65792:289] [recovered, repanicked]
+T | internal/rpm/header.go:179 | refusals_test.go:80: lead: refusal holding "not an rpm file" expected, got <nil>
+T | internal/rpm/header.go:195 | refusals_test.go:80: no arch: refusal holding "name, version, release or arch missing" expected, got <nil>
+T | internal/rpm/header.go:246 | panic: runtime error: index out of range [1] with length 1 [recovered, repanicked]
+T | internal/rpm/rich.go:60 | panic: runtime error: index out of range [3] with length 3 [recovered, repanicked]
+T | internal/rpm/rich.go:98 | refusals_test.go:96: (a and b else c): refusal holding "else without if" expected, got <nil>
+T | internal/rpm/rich.go:106 | refusals_test.go:96: (a nand b): refusal holding "operator \"nand\"" expected, got <nil>
+T | internal/rpm/rich.go:110 | refusals_test.go:96: (a and b: refusal holding "unclosed" expected, got rich dependency "(a and b": trailing text
+T | internal/rpm/rich.go:119 | refusals_test.go:96: a b): refusal holding "no parenthesis" expected, got <nil>
+T | internal/rpm/rich.go:123 | refusals_test.go:96: (a and b) c: refusal holding "trailing text" expected, got <nil>
+# rejoué seul le 2026-12-26T12:50:54Z, essai complété (un arbre sans espace ni octet nul, avant l'arbre coupé) :
+T | internal/gitrepo/gitrepo.go:110 | panic: runtime error: slice bounds out of range [:-1] [recovered, repanicked]

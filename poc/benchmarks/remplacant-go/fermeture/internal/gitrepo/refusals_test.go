@@ -55,6 +55,8 @@ func TestObjectsRefused(t *testing.T) {
 	}
 	cut := tree[:len(tree)-1] // a tree whose last entry misses one byte
 	onCut := "tree " + name("tree", cut) + "\nauthor x\n\nm\n"
+	const noEntry = "neither-a-space-nor-a-zero-byte"
+	onNone := "tree " + name("tree", noEntry) + "\nauthor x\n\nm\n"
 	const orphan = "author x\n\nm\n"
 	for _, x := range []struct {
 		what, part, commit, out string
@@ -66,6 +68,7 @@ func TestObjectsRefused(t *testing.T) {
 		{"a blob in place of the commit", "missing commit", name("blob", commit), batch("blob", commit) + batch("tree", tree) + batch("blob", blob)},
 		{"commit without a tree", "unreadable commit", name("commit", orphan), batch("commit", orphan)},
 		{"tree not given", "missing tree", c, batch("commit", commit) + batch("blob", blob)},
+		{"tree without an entry", "unreadable tree", name("commit", onNone), batch("commit", onNone) + batch("tree", noEntry) + batch("blob", blob)},
 		{"tree cut", "unreadable tree", name("commit", onCut), batch("commit", onCut) + batch("tree", cut) + batch("blob", blob)},
 		{"blob not given", "missing blob", c, batch("commit", commit) + batch("tree", tree)},
 	} {

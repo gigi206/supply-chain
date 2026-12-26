@@ -178,3 +178,22 @@ Après « Continue » du propriétaire. Sur les 515 refus jamais atteints, la se
 **Deux défauts mineurs trouvés à la lecture, mesurés par une sonde jetable avant ce tri, non corrigés** (tout changement du code impose le rejeu complet) :
 - **closure plante sur un rpm fabriqué** (`rpm/header.go`:245) : un index de dossier écrit sur 64 bits et supérieur à 2^63 passe le contrôle de borne, puis l'accès au tableau panique. Attendu : le refus « file list inconsistent ». Rien n'est admis : closure s'arrête.
 - **La taille d'une ligne de `Release` est lue trop largement** (`debian/control.go`:159) : `12abc` vaut 12, `0x10` vaut 16, `010` vaut 8. L'empreinte sha256 de l'index reste vérifiée, ainsi que la taille lue : aucun index altéré n'entre.
+
+### Verdicts des 83 (passage du 2026-12-26, fin à 12:50:03Z ; écrit le 2026-12-26T12:50:54Z)
+
+Cinq fichiers `refusals_test.go`, dont trois nouveaux ; aucun autre changement dans `fermeture/`. Témoins verts, 0 KO : [journal](resultats/mutations-go-4.txt), [comparaison avec 11:12Z](resultats/mutations-go-4-comparaison.txt), [closure sans chaque refus](resultats/mutations-go-4-sans-refus.txt).
+
+**462 refus sur 942 sont tenus (49,0 %)**, contre 387 : 393 par `go test`, 69 par les lecteurs seuls. **N-mutations reste non tenu** : 480 ne le sont pas (440 jamais atteints, 26 relayés, 14 atteints sans effet). Dans `digest`, `gitrepo` et `rpm`, tous les refus sont tenus.
+
+- **AN-1 fausse d'un refus** : 75 sur 76. `environment.go`:53 était mal classé : sans lui, un chemin vide est refusé juste après. Vu en écrivant les essais, avant le banc.
+- **AN-2 tenue** : binaire recompilé `a1f65bbb…`.
+- **AN-3 tenue** : mêmes 942 sites, aucun refus perdu, 462 pour 460 à 466 prédits.
+- **AN-4 tenue** : les essais n'ont pas montré d'autre défaut. Les deux défauts ci-dessus viennent de la lecture, pas des essais.
+
+**Mesuré en neutralisant chacun des 75** : la fonction accepte l'entrée fautive 48 fois, et plante 26 fois. Une fois, un autre refus prend le relais et seul le texte change : `rich.go`:110, que le tri avait mal lu. Il est compté comme tenu, sans rien protéger de plus. Ces mesures valent pour la fonction seule : dans un vrai lancement, un contrôle voisin peut encore arrêter l'entrée.
+
+**Changé après le passage** : l'essai de `gitrepo.go`:110 ne tenait que le texte. Un cas a été ajouté (un arbre sans espace ni octet nul), et cette ligne a été rejouée seule : sans le refus, closure plante. Elle est comptée dans les 26.
+
+**Restent 8 refus sans essai** dans cette tranche, par choix : sans eux, un autre refus arrête l'entrée. Pour `managers.go`:99, un fichier incomplet resterait en plus dans le dossier de travail avant ce refus (lu).
+
+**Non fait** : rejeu complet, mutants sur les bancs de récupération, correction des trois défauts mineurs (`contentHash`, rpm fabriqué, taille de `Release`), les 440 refus jamais atteints.

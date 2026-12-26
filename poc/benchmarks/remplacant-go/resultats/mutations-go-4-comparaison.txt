@@ -1,0 +1,14 @@
+sites : 942 puis 942 ; mêmes sites : True
+tenus : 387 puis 462
+passages : {'N->T': 75}
+perdus : aucun
+visés : 83 ; verdicts après : {'T': 75, 'N': 8}
+  visé, non tenu : N internal/debian/deb.go:99 return d, fmt.Errorf(".deb: no control file") | 
+  visé, non tenu : N internal/debian/version.go:22 return v, fmt.Errorf("empty version") | 
+  visé, non tenu : N internal/debian/version.go:170 return nil, fmt.Errorf("relation %q: empty alternative", s) | 
+  visé, non tenu : N internal/environment/debrpm.go:39 return common.Refuse("deb: %s/%s without InRelease", r.Name(), s.Name()) | 
+  visé, non tenu : N internal/environment/debrpm.go:43 return common.Refuse("deb: %v", err) | 
+  visé, non tenu : N internal/environment/environment.go:53 return nil, common.Refuse("closure.json: unreadable file") | 
+  visé, non tenu : N internal/environment/inject.go:98 return 0, common.Refuse("%s: %v", filepath.Base(f), err) | 
+  visé, non tenu : N internal/environment/managers.go:99 return common.Refuse("%s.crate: %v", base, err) | 
+gagnés sans être visés :
