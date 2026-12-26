@@ -572,7 +572,8 @@ func TestLocalFileUnreadableRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	refusal(t, checkFile(src, ".", e), "local file unreadable: 'a.tgz'")
-	e.URL = common.S("a.tgz/b.tgz") // under a file
+	// a path under a file, without a digest: nothing after this refusal would stop it
+	e = entry(t, "npm", "a", "1.0.0", "file", common.Opts{URL: common.S("a.tgz/b.tgz")})
 	refusal(t, checkFile(src, ".", e), "local file unreadable: 'a.tgz/b.tgz'")
 }
 
@@ -906,7 +907,6 @@ func TestVerifiedFileRefused(t *testing.T) {
 		{"unreadable npm archive", "npm", "url", (*Closure).npm},
 		{"pypi: no URL", "pypi", "registry", (*Closure).pypi},
 		{"golang: archives are downloaded by go", "golang", "registry", (*Closure).golang},
-		{"rpm", "rpm", "url", (*Closure).rpm},
 	} {
 		f, err := run(c.fn, c.typ, c.source)
 		refusal(t, err, c.part)
@@ -1034,5 +1034,29 @@ func TestConanRecipeUnsound(t *testing.T) {
 	refusal(t, err, "entry without a recipe revision")
 	if n != 0 {
 		t.Errorf("%d requests", n)
+	}
+}
+
+// An rpm with the digest of the lockfile whose header gives no architecture: what was read of it before the refusal must not name it.
+func TestRpmUnreadableRefused(t *testing.T) {
+	const u = "https://h.example/x.rpm"
+	run := func(b []byte) (*Closure, error) {
+		f := NewClosure(t.TempDir(), nil, false, Settings{}, fakeNet{u: b}, "")
+		_, err := f.rpm(entry(t, "rpm", "x", "1-1", "url", common.Opts{URL: common.S(u), Hashes: sha(b)}))
+		return f, err
+	}
+	good := testRpm(t)
+	if f, err := run(good); err != nil || len(f.Files) != 1 {
+		t.Fatal(err)
+	}
+	// the tag of the architecture (1022) becomes an unknown one
+	tag := []byte{0, 0, 0x03, 0xfe}
+	if n := bytes.Count(good, tag); n != 1 {
+		t.Fatalf("%d architecture tags", n)
+	}
+	f, err := run(bytes.Replace(good, tag, []byte{0, 0, 0x7f, 0xfe}, 1))
+	refusal(t, err, "rpm: name, version, release or arch missing")
+	if len(f.Files) != 0 {
+		t.Errorf("written: %+v", f.Files[0])
 	}
 }
