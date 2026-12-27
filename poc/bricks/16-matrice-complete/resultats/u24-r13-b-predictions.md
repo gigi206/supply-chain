@@ -192,3 +192,10 @@ Joués à blanc après ces retouches, avec de faux outils, 14 cas conformes : re
 - **Marqueur** `16/u24-r13-b-vm/vm-demarrees` : renommé avant l'allumage, sinon le script refuse.
 
 L'attente ajoutée à `build` a été commitée avant sa relecture, faite ensuite, **après** `1341b458`. Les ajouts de cette section, eux, ne sont pas relus. Une ligne du tableau du passage 1 a été complétée par `sed`, hors de ma procédure pour le markdown ; résultat relu.
+
+### Accord du second passage, et ordre de lancement
+
+- Question posée le 25/12 : « Je rallume et je lance B ? ». Le propriétaire a d'abord demandé « On a assez de ram ? » (2026-12-27T10:38:49Z). Relevé à 10:38:54Z : 33 346 Mo disponibles pour 37 172, dont 14,3 Go de fichiers dans `/tmp`, gardé en mémoire vive.
+- Réponse, le 2026-12-27T10:46:26Z : « Demande aux autres sessions de faire le ménage dans /tmp ex expliquant que tu vas démarrer les vm ». **Lue par la session comme un accord pour allumer et lancer**, dans les limites de la question ; ce n'est pas le « 1 » proposé, et cette lecture est annoncée au propriétaire.
+- **Ordre** : une autre session joue un rejeu complet sur l'hôte depuis 10:36:47Z, à la demande du propriétaire selon elle. L'allumage attend sa fin, annoncée vers 12:00Z, puis le seuil de mémoire.
+- Le marqueur `vm-demarrees` du passage 1 est renommé `vm-demarrees-passage1`.
