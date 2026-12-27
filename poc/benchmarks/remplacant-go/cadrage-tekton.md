@@ -193,3 +193,12 @@ Les étapes qui écrivent s'arrêtent sans accord. T2-2 à T2-9 demandent le clu
 - **Repli** : un run d'une autre session en attente de signature, ou un écart au relevé, arrête tout avant de desceller.
 
 **Heures** : OpenBao étant scellé à l'allumage, l'allumage se fait hors des fenêtres de rattrapage des scans (09:30 à 10:30, 11:15 à 12:15, 13:15 à 14:15 UTC).
+
+### Retouches après relecture du conseiller (2026-12-27T17:52:05Z)
+
+- **Course corrigée avant tout lancement** : l'essai exigeait `signed=true` sur trois objets, mais n'en attendait que deux. Il attend maintenant les trois. Étape `hote` rejouée : 28 contrôles, 0 écart.
+- **Secrets lus par `reprise` et `pousser`, jamais affichés**, à nommer dans l'accord : clé de descellement et jeton root d'OpenBao, mot de passe `poc-ecriture` de Zot.
+- **Deux générations de preuves sur `7959d4bb…`** : l'artefact d'essai portera pour toujours les attestations de `fc02f34e…` et de `6a97118d…`. Lu dans `porte.rego` (`_fermeture_prouvee`, l. 155) : une seule attestation valable suffit à la
+  porte. Rien ne casse, mais une génération listée couvre alors l'artefact entier.
+- **À reprendre plus tard** : `publication_cluster.sh`:119 attend « 1 1 2 », faux après ce run ; `suite/taches-closure.patch` liste `fc02f34e…`, à remplacer ou compléter par `6a97118d…` le jour d'une décision sur la liste revue.
+- **Ordre de lancement** : `releve admission` seuls d'abord, car leurs contrôles neufs n'ont jugé aucun objet réel ; `loki` dans un appel à part, avant l'extinction, même si l'essai est en écart.

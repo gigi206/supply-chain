@@ -277,7 +277,7 @@ etape_essai() {
   attendu "résultats" "$(jq -r '[.status.results[]? | "\(.name)=\(.value)"] | sort | join(" ")' "$W/run.json")" "IMAGE_DIGEST=$FERMETURE IMAGE_URL=$REG/$ESSAI"
   d=$(jq -r '.status.results[]? | select(.name == "IMAGE_DIGEST") | .value' "$W/run.json")   # contrôles sur le digest rendu, même s'il n'est pas le prévu
   if [ "$OPTION" = A ] && [ "$st" = True ] && [[ $d =~ ^sha256:[0-9a-f]{64}$ ]]; then
-    for _ in $(seq 90); do [ "$(for x in "pipelinerun/$RUN" "taskrun/$RUN-publier"; do k get -n builds "$x" -o jsonpath='{.metadata.annotations.chains\.tekton\.dev/signed}'; done)" = truetrue ] && break; sleep 2; done
+    for _ in $(seq 90); do [ "$(for x in "pipelinerun/$RUN" "taskrun/$RUN-prefetch" "taskrun/$RUN-publier"; do k get -n builds "$x" -o jsonpath='{.metadata.annotations.chains\.tekton\.dev/signed}'; done)" = truetruetrue ] && break; sleep 2; done
     for _ in $(seq 60); do [ "$(horodatages "$d")" -ge 4 ] && break; sleep 5; done; k get cm -n porte porte -o json | jq -j '.data["chains.pub"]' > "$W/chains.pub"
     u1=$(uid pipelinerun "$RUN"); u2=$(uid taskrun "$RUN-publier")
     attendu ".sig, .att, horodatages" "$(tags_de "$ESSAI" "$d" sig) $(tags_de "$ESSAI" "$d" att) $(horodatages "$d")" "1 1 4"

@@ -1,4 +1,4 @@
-## hote, début 2026-12-27T17:48:36Z, f57f990c
+## hote, début 2026-12-27T17:52:00Z, 9d2591eb
 == TC-1 run rendu
 OK   run rendu, objet de l'accord : 9249ed79bb837bac5e1b9a0e195579e9d69b4137fa71fb38bc4d12606144a7b6
 OK   gabarit rendu aux valeurs du service, face au run du 01/12 : égal
@@ -46,4 +46,4 @@ OK   tâche changée : 1
 OK   énoncé manquant : 1
      énoncés ['u1'], attendus ['u1', 'u2']
 OK   septième dépendance : 1
-## hote, fin 2026-12-27T17:48:40Z : 28 contrôles, 0 écart(s)
+## hote, fin 2026-12-27T17:52:05Z : 28 contrôles, 0 écart(s)
