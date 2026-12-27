@@ -1,0 +1,3 @@
+# u24-d.sh sec, 2026-12-27T12:43:54Z, HEAD 17fd5da4, script 646006bd462df73f
+OK   verrou de L2c : préfixe des prédictions de P : 1
+KO   un seul digest listé pour construire-deb et preparer-deb (taches.yml) : 2 1 (attendu : 1 1)

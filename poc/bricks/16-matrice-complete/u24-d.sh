@@ -80,7 +80,8 @@ valeurs() {
   COMMIT=$(une "commit du rejeu" "$J_RJ" 's#^ *git version [^;]* ; commit \([0-9a-f]\{40\}\), arbre [0-9a-f]\{40\}$#\1#p')
   ARBRE=$(une "arbre du rejeu" "$J_RJ" 's#^ *git version [^;]* ; commit [0-9a-f]\{40\}, arbre \([0-9a-f]\{40\}\)$#\1#p')
   DEPOT_GIT=$(une "dépôt Forgejo" "$CG4" 's#^DEPOT_GIT=\(https://sc-stockage\.poc\.test:3000/[^ ]*\.git\)$#\1#p')
-  BCD=$(yq '.trusted_tasks."oci://sc-stockage.poc.test:5000/tekton/tasks/construire-deb"[].ref' "$TACHES")
+  # taches.yml liste aussi le construire-deb de Debian 12 (Q du 08/12) : le digest de Debian 13 vient de la 07d et doit y figurer
+  BCD=$(une "construire-deb de la 07d" "$CG4" 's#^CDGO=$REG/tekton/tasks/construire-deb@\(sha256:[0-9a-f]\{64\}\) .*#\1#p')
   BPR=$(yq '.trusted_tasks."oci://sc-stockage.poc.test:5000/tekton/tasks/preparer-deb"[].ref' "$TACHES")
   VSHA=$(sha "$h/ubuntu2404/verrou-deb.txt")   # verrou de L2c ; son préfixe est cité dans les prédictions de P
   attendu "verrou de L2c : préfixe des prédictions de P" "$(grep -cF "\`${VSHA:0:8}…\`" "$J_L2")" 1
@@ -92,7 +93,7 @@ valeurs() {
   for v in IMG FERM NF PKGREF SOURCES COMMIT ARBRE DEPOT_GIT BCD BPR VSHA BIN_TRIX CONTENU_TRIX VER SDE; do
     [ -n "${!v}" ] && [ "${!v}" != null ] || { echo "KO   valeur vide : $v" >&2; exit 1; }
   done
-  attendu "un seul digest listé pour construire-deb et preparer-deb (taches.yml)" "$(grep -c . <<< "$BCD") $(grep -c . <<< "$BPR")" "1 1"
+  attendu "taches.yml : construire-deb de la 07d listé, nombre de preparer-deb" "$(yq '.trusted_tasks."oci://sc-stockage.poc.test:5000/tekton/tasks/construire-deb"[].ref' "$TACHES" | grep -cxF "$BCD" || true) $(grep -c . <<< "$BPR")" "1 1"
   cat << FIN
 valeurs lues :
   image       $IMG
