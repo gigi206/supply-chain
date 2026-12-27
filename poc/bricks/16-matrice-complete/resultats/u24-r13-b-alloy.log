@@ -1,0 +1,13 @@
+# u24-r13-b.sh alloy, 2026-12-27T11:40:41Z, HEAD 7913c40e, script b866ab550fa6ab47
+accord du propriétaire, recopié : « Retirer et lancer (Reco.) : « 1 », 2026-12-25T22:46:07Z ; second allumage : « tu vas démarrer les vm », 2026-12-27T10:46:26Z »
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+OK   étape vm-demarrer : journal : suivi et égal à HEAD
+OK   étape vm-demarrer : ligne de fin : 1
+OK   redemarrer.sh : suivi et égal à HEAD
+OK   fonctions extraites de redemarrer.sh : 2
+Alloy relancé, actif depuis 2026-12-27T11:40:42Z
+OK   Events transmis après la relance (457 ligne(s) au compteur)
+OK   RB-6 Alloy relancé, événements transmis, observateur sans erreur : oui
+OK   RB-6 lignes d'événements lues dans Loki par Grafana (5) : oui
+# fin de l'étape alloy : 2026-12-27T11:40:48Z
