@@ -124,7 +124,7 @@ Deux options : **P, puis retrait et banc de D** dans le même allumage, ou **P s
 **Commun aux deux options**
 - **Clé des tâches** : une signature, celle de la pipeline `prefetch-deb-sample-app`.
 - **VM** : `virsh` en lecture, démarrage du réseau et des VM éteintes parmi `sc-stockage`, `sc-confiance` et `sc-build`, arrêt propre de celles que le script a démarrées. Une VM trouvée allumée est laissée telle quelle.
-- **Un allumage rattrape les scans quotidiens manqués** : ils signent et publient une attestation dans Zot.
+- **Scans quotidiens** (09:30, 11:15 et 13:15 UTC) : un allumage ne rattrape un passage que dans l'heure qui suit son horaire (`startingDeadlineSeconds: 3600` pour les trois, lu dans le dépôt). Un scan lancé signe et publie une attestation dans Zot. Entre 14:15 et 09:30 UTC, aucun ne devrait partir. *Corrigé le 27/12 après 13:20:26Z, sur un message de l'autre session : ce texte et la question posée annonçaient un rattrapage dans tous les cas.*
 - **ssh et `sudo` sur `sc-stockage`** pour relancer Alloy.
 - **OpenBao** descellé ; pods de la TSA et de Chains recréés ; témoin de la TSA, qui réapplique `tsa/horodatage.yaml` inchangé (pod `j5-temoin`, un horodatage signé) ; un passage du CronJob d'horodatage.
 - **Zot, quatre poussées** : packaging et pipeline, deux fois chacun, étiquette `16-u24`.
