@@ -261,3 +261,17 @@ L'essai n'a pas besoin d'OpenBao, mais son allumage a cet effet. La publication 
 | P2-5 | Flux : DNS, forge en 3000, adresses publiques en 443. **Aucun refus DNS**, le pod partant au moins dix minutes après « Cilium prêt » : c'est la réserve E-4 | un refus |
 | P2-6 | Ni pod, ni PVC, ni volume après coup | un reste |
 | P2-7 | Place prise sur `sc-build` : N, mesurée avant et après | sans objet |
+
+### Publication : verdicts, et changement de plan pour OpenBao (2026-12-27T13:20:17Z)
+
+`sc-stockage` seule, allumée à 2026-12-27T13:17:54Z, éteinte ensuite. [Journal](resultats/pod-da50a7cc-publication.txt).
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| P2-1 | publiée de 13:18:59Z à 13:19:06Z, code 0 ; manifeste et 7 blobs relus sans compte, égaux à leur digest ; aucun tag ; `92150d07…` et l'image en service : 200 | **tenue** |
+| P2-2 | 5 écritures de `poc-ecriture` dans l'audit, jusqu'au manifeste (201), lues dans Loki avant l'extinction | **tenue** |
+
+- **OpenBao : plus de question.** Les trois CronJobs de scan ont `startingDeadlineSeconds: 3600` dans le dépôt (`plateforme.sh`:1531, `s6a.sh`:290, `d12-s.sh`:215). Passé 14:15 UTC, le passage de 13:15 n'est plus
+  rattrapé. L'allumage complet attend donc cette heure et OpenBao reste scellé, comme le 23/12. Prix : le scan de 13:15 du jour est perdu ; il l'était de toute façon sans allumage.
+- **Correction du constat plus haut** : ces scans sont des Jobs de l'espace `scan`, pas des runs Tekton. « signed=failed », qui vient de Chains, ne les concerne donc pas ; scellé, OpenBao ferait échouer leur signature.
+- **P2-8**, ajoutée avant l'allumage : aucun Job de l'espace `scan` créé pendant l'allumage. Ce qui la démentirait : un Job neuf.

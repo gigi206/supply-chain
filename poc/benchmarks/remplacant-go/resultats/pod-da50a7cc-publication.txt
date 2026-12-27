@@ -1,0 +1,31 @@
+## publier, début 2026-12-27T13:18:59Z
+accord du propriétaire : « 1 » : « Ton accord couvre l’allumage, […] la publication de l’image, le pod d’essai et l’extinction », 27/12/2026
+OK   digest résolu dans l'archive : sha256:6f9359b159527b146504c7c85b33801ec0532607f332eb0979e1a1ce426eb265
+OK   présent : ~/.cache/supply-chain-poc/08/secrets/zot-poc-ecriture.password
+OK   présent : ~/.cache/supply-chain-poc/08/pki/ca-poc.crt
+OK   relue en lecture anonyme : sha256:6f9359b159527b146504c7c85b33801ec0532607f332eb0979e1a1ce426eb265
+OK   sha256 du manifeste relu : sha256:6f9359b159527b146504c7c85b33801ec0532607f332eb0979e1a1ce426eb265
+OK   blob 6797ff10fbb2 : sha256:6797ff10fbb2522508c13f5a77f8c559c92f11947907eb760da168541bd888d2
+OK   blob 0a19e52c9da1 : sha256:0a19e52c9da1b4eb27c8a8d537a33bea38536c23e4fac4a30e687aee55f4ce85
+OK   blob 56fee6d0abbb : sha256:56fee6d0abbbc98ca37fadb28d4bcfb9a729c6e459561f79ecb8a9a729c7a81f
+OK   blob 5b70e551b46f : sha256:5b70e551b46f70ed9344672f95bc1bb3d9a2636a09576a2c53d34dd0c0fa97c7
+OK   blob 87c7ff4c4ad9 : sha256:87c7ff4c4ad9e9df607053643230816351526344a99a0b4230709dbcbd21212e
+OK   blob 702b86f11878 : sha256:702b86f11878f04c483be63a0bf0b44c8a4a259c1bfc6cecff5fb18e7583088f
+OK   blob 421778b6cda3 : sha256:421778b6cda3aa0b290ae69a9db64dca45c5af7878d7b0915a174c734ecfd829
+tags du dépôt neuf : {"name":"plateforme/outils-prefetch-closure","tags":[]}
+image en service : 200
+## publier, fin 2026-12-27T13:19:06Z
+## audit, début 2026-12-27T13:19:21Z
+sum(count_over_time({noeud="sc-stockage", source="audit-zot"} |= "outils-prefetch-closure" [12h]))
+[{},"5"]
+topk(8, sum by (source) (count_over_time({noeud=~".+"} |= "outils-prefetch-closure" [12h])))
+[{"source":"audit-zot"},"5"]
+[{"source":"journal"},"31"]
+[{"source":"rke2"},"1"]
+## audit, fin 2026-12-27T13:19:22Z
+## lignes de l'audit de Zot, lues dans Loki (tronquées)
+{"time":"2026-12-27T13:19:01.211139729Z","level":"info","message":"HTTP API Audit","component":"session","clientIP":"192.168.161.1:48900","subject":"poc-ecriture","action":"POST","object":"/v2/plateforme/outils-prefetch-closure/blobs/uploads/","status":202,"caller":"zotregistry.dev/zot/v2/pkg/api/se
+{"time":"2026-12-27T13:19:01.217174515Z","level":"info","message":"HTTP API Audit","component":"session","clientIP":"192.168.161.1:48900","subject":"poc-ecriture","action":"POST","object":"/v2/plateforme/outils-prefetch-closure/blobs/uploads/","status":202,"caller":"zotregistry.dev/zot/v2/pkg/api/se
+{"time":"2026-12-27T13:19:01.610500232Z","level":"info","message":"HTTP API Audit","component":"session","clientIP":"192.168.161.1:48900","subject":"poc-ecriture","action":"PUT","object":"/v2/plateforme/outils-prefetch-closure/blobs/uploads/2b4df8fa-4c38-49bd-9ca5-edaee0e662fe?digest=sha256%3A6797ff
+{"time":"2026-12-27T13:19:01.688654364Z","level":"info","message":"HTTP API Audit","component":"session","clientIP":"192.168.161.1:48900","subject":"poc-ecriture","action":"PUT","object":"/v2/plateforme/outils-prefetch-closure/blobs/uploads/55097091-907b-4e32-9c07-2f1fc5889e0f?digest=sha256%3A421778
+{"time":"2026-12-27T13:19:02.173463474Z","level":"info","message":"HTTP API Audit","component":"session","clientIP":"192.168.161.1:48900","subject":"poc-ecriture","action":"PUT","object":"/v2/plateforme/outils-prefetch-closure/manifests/sha256:6f9359b159527b146504c7c85b33801ec0532607f332eb0979e1a1ce
