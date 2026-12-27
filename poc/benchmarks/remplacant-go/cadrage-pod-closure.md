@@ -241,3 +241,23 @@ Journal : [resultats/pod-closure-reel.txt](resultats/pod-closure-reel.txt). VM a
 
 **« Clore avec réserve (Reco.) »**, réponse du propriétaire à « On clôt l'étape du pod d'essai avec la réserve sur le DNS ? ». L'étape du pod d'essai est **close**. Réserve : la cause du refus DNS au démarrage (E-4) est
 déduite, non rejouée ; à revérifier au prochain pod. Ce n'est pas une mise en service : Hermeto 0.64.0 y reste.
+
+# Second pod, avec l'image `6f9359b1…` et `da50a7cc…` (2026-12-27T13:17:43Z, avant toute écriture)
+
+Accord du propriétaire : « 1 », en réponse à « J'allume les VM pour publier cette image dans Zot et l'essayer dans un pod ? ». Il couvre l'allumage, le redémarrage d'Alloy, le descellement d'OpenBao si l'essai en a besoin,
+la publication, le pod et l'extinction. Les signatures sont hors de l'accord.
+
+**À sec** ([journal](resultats/pod-da50a7cc-a-sec.txt), 2026-12-27T13:16:33Z à 13:17:03Z) : pod rendu égal à celui du 23/12, image exceptée ; cinq témoins de politique refusés ; deux passages et l'hôte égaux à l'octet ; sept refus.
+
+**Constat** : un scan planifié (13:15 UTC) a été manqué, et part dès que l'API revient. La session de la brique 16 signale que Chains marque un run « signed=failed » sans retour si le run finit avant la reprise de confiance.
+L'essai n'a pas besoin d'OpenBao, mais son allumage a cet effet. La publication se fait donc d'abord avec `sc-stockage` seule, sans l'API ; le sort d'OpenBao est demandé au propriétaire avant l'allumage complet.
+
+| N° | Prédiction | Ce qui la démentirait |
+|---|---|---|
+| P2-1 | Publication en code 0, relue sans compte par digest, manifeste et blobs compris ; aucun tag ; `92150d07…` et l'image en service toujours là | un refus, un digest différent, un 404 |
+| P2-2 | L'écriture est dans l'audit de Zot, lue par Loki avant l'extinction | aucune ligne |
+| P2-3 | Pod `Succeeded`, code 0 ; `closure da50a7cc3077ff86` dans le journal ; mêmes octets que le 23/12 (arbre `477d248847277f66`, `deps` `82e0a8e6dd216d62`, trois fichiers de tête) | un octet d'écart |
+| P2-4 | Mémoire au plus haut sous 200 Mo ; aucun arrêt | au-dessus |
+| P2-5 | Flux : DNS, forge en 3000, adresses publiques en 443. **Aucun refus DNS**, le pod partant au moins dix minutes après « Cilium prêt » : c'est la réserve E-4 | un refus |
+| P2-6 | Ni pod, ni PVC, ni volume après coup | un reste |
+| P2-7 | Place prise sur `sc-build` : N, mesurée avant et après | sans objet |

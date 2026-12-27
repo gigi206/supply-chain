@@ -15,17 +15,17 @@
 #   essai        ÉCRIT DANS LE CLUSTER, ACCORD='…' : PVC et pod, journaux et flux, puis suppression du pod
 #   nettoyer     ACCORD='…' : supprime le PVC
 #   audit        lecture seule : l'image dans l'audit de Zot, par Loki
-# Dossier : ~/.cache/…/remplacant-go/pod garde l'essai du 23/12/2026, lu par signature_tache.sh ; un nouvel essai se joue avec
-# DOSSIER_POD=<autre dossier>.
+# Dossier : ~/.cache/…/remplacant-go/pod garde l'essai du 23/12/2026 (image 92150d07), lu par signature_tache.sh ; l'image 6f9359b1 a
+# pod-da50a7cc par défaut. Un nouvel essai se joue avec DOSSIER_POD=<autre dossier>.
 # Usage (racine du worktree) : bash pod_closure.sh <étape>…
 set -euo pipefail
 export LC_ALL=C
 W=$(pwd); RG=$W/poc/benchmarks/remplacant-go; BANC=$RG/banc; H=$W/poc/bricks/08-trust-plane; B=$W/poc/bricks
-R=$HOME/.cache/supply-chain-argo-l3/remplacant-go; O=${DOSSIER_POD:-$R/pod}; T=$R/image-prefetch; P=$HOME/.cache/supply-chain-poc/08/pki
+R=$HOME/.cache/supply-chain-argo-l3/remplacant-go; O=${DOSSIER_POD:-$R/pod-da50a7cc}; T=$R/image-prefetch-da50a7cc; P=$HOME/.cache/supply-chain-poc/08/pki
 SECRET=$HOME/.cache/supply-chain-poc/08/secrets/zot-poc-ecriture.password
 MIROIR=$HOME/.cache/supply-chain-argo-l3/tache/forgejo/sample-app.git
 GO5=$HOME/.cache/supply-chain-poc/outils/gomodcache/golang.org/toolchain@v0.0.1-go1.27.5.linux-amd64
-DIGEST=sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40   # cadrage-image-prefetch.md, IV-3
+DIGEST=sha256:6f9359b159527b146504c7c85b33801ec0532607f332eb0979e1a1ce426eb265   # cadrage-image-prefetch.md, ID-3 ; 92150d07… avant
 DEPOT_IMAGE=plateforme/outils-prefetch-closure
 IMAGE=sc-stockage.poc.test:5000/$DEPOT_IMAGE@$DIGEST
 LOCALE=localhost/essai-pod-closure:banc
@@ -133,7 +133,7 @@ etape_hote() {
   . "$T/chemins.env"
   mkdir "$E/hote-src"; git clone -q "$MIROIR" "$E/hote-src/sample-app"; git -C "$E/hote-src/sample-app" checkout -q --detach "$COMMIT"
   env -u GOROOT CLOSURE_GIT="$gi/bin/git" CLOSURE_NPM_CLI="$no/lib/node_modules/npm/bin/npm-cli.js" SOURCE_DATE_EPOCH="$(git -C "$E/hote-src/sample-app" log -1 --format=%ct)" \
-    PATH="$GO5/bin:$no/bin:/usr/bin:/bin" "$R/en-vigueur/closure-a1f65bbb" fetch "$E/hote-src/sample-app" "$E/hote" "$PAQUETS" > "$E/hote.txt" 2>&1
+    PATH="$GO5/bin:$no/bin:/usr/bin:/bin" "$R/en-vigueur/closure-da50a7cc" fetch "$E/hote-src/sample-app" "$E/hote" "$PAQUETS" > "$E/hote.txt" 2>&1
   for n in un deux; do echo "== passage $n"; sed 's/^/     /' "$E/$n.txt"; done
   diff -r "$E/un/sortie/fermeture" "$E/deux/sortie/fermeture" > /dev/null && ok "PC-3 deux passages égaux, à l'octet" || ko "PC-3 deux passages différents"
   diff -r "$E/un/sortie/fermeture" "$E/hote" > /dev/null && ok "PC-3 passage et hôte égaux, à l'octet" || { ko "PC-3 passage et hôte différents"; diff -rq "$E/un/sortie/fermeture" "$E/hote" || true; }

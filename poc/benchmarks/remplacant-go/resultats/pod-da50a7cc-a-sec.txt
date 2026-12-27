@@ -1,0 +1,86 @@
+## rendu, début 2026-12-27T13:16:33Z
+pvc.json : PersistentVolumeClaim essai-prefetch-closure-sortie, sha256 5d0d2d2685bf9d0d
+pod.json : Pod essai-prefetch-closure, sha256 e1f673de858ea81f
+script-0 : sha256 ea4bdd85d0269061263f166067fa8d15fc66ddb4a49ee809d03f49742fae7d56
+## rendu, fin 2026-12-27T13:16:33Z
+## politiques, début 2026-12-27T13:16:33Z
+pod : code 0 ; pass: 5, fail: 0, warn: 0, error: 0, skip: 0 
+temoin-hostpath : code 1 ; pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+     1 -  test 4 : volume hostPath interdit hors des espaces système
+temoin-privilegie : code 1 ; pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+     1 -  test 4 : conteneur privilégié interdit hors Kata
+temoin-zone : code 1 ; pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+     1 -  zone build : nodeSelector zone=build obligatoire
+temoin-sans-digest : code 1 ; pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+     1 -  durcissement : image du Zot du PoC, par digest
+temoin-sans-limites : code 1 ; pass: 4, fail: 1, warn: 0, error: 0, skip: 0 
+     1 -  durcissement : limites de mémoire et de CPU obligatoires
+## politiques, fin 2026-12-27T13:16:36Z
+## publier_sec, début 2026-12-27T13:16:36Z
+OK   digest résolu dans l'archive : sha256:6f9359b159527b146504c7c85b33801ec0532607f332eb0979e1a1ce426eb265
+OK   présent : ~/.cache/supply-chain-poc/08/secrets/zot-poc-ecriture.password
+OK   présent : ~/.cache/supply-chain-poc/08/pki/ca-poc.crt
+## publier_sec, fin 2026-12-27T13:16:36Z
+## hote, début 2026-12-27T13:16:36Z
+OK   digest de l'image chargée : sha256:6f9359b159527b146504c7c85b33801ec0532607f332eb0979e1a1ce426eb265
+== passage un
+     ea4bdd85d0269061263f166067fa8d15fc66ddb4a49ee809d03f49742fae7d56  /tekton/scripts/script-0
+     2f5e6c9c4adfa7659bba3bbb9f9d931fdcda072fd29a47a14c35993125d854f6  /tekton/scripts/bilan.py
+     gomod . : admis
+     npm web : package-lock.json, lockfileVersion 3, 1 paquet(s), tous de https://registry.npmjs.org/ avec integrity sha512
+     closure da50a7cc3077ff86 ; go version go1.27.5 linux/amd64 ; node v22.24.0 ; git version 2.56.1 ; commit 6391fd437f26696847041be3226bbbf633f55a2f ; demande [{"type": "gomod"}, {"type": "npm", "path": "web"}]
+     gomod: go mod download by /usr/local/go/bin/go (go version go1.27.5 linux/amd64), GOPROXY=https://proxy.golang.org
+     npm 10.9.9 (node v22.24.0, /nix/store/g6sw5j5mggzyrfay7r8xd8i2wkkmkw35-nodejs-22.24.0/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+     npm cache: 1 archives found by their digest and verified
+     4 files, 219091 bytes, 4 components, 4 edges, 0 refused
+     fermeture : 4 fichiers, 276 Kio
+     bilan : code du script 0
+     bilan : fermeture : 7 fichiers, arbre 477d248847277f66
+     bilan : deps : 4 fichiers, arbre 82e0a8e6dd216d62
+     bilan : bom.json c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
+     bilan : bom.spdx.json 1270c99aff6f152dc035bec775193d7087f4322913e847544ea05533625e4bf2
+     bilan : closure.json 7fcd4ed9352ff9144573f37ac7b35c8c359f90993bc90aa11f3647245b2b05b2
+     bilan : résultat CHAINS-GIT_COMMIT = 6391fd437f26696847041be3226bbbf633f55a2f
+     bilan : résultat CHAINS-GIT_URL = https://sc-stockage.poc.test:3000/workspace/sample-app.git
+     bilan : memory.peak : 101089280
+     bilan : memory.max : 536870912
+     bilan : memory.events : low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 sock_throttled 0
+     bilan : cpu.max : 100000 100000
+     code 0
+== passage deux
+     ea4bdd85d0269061263f166067fa8d15fc66ddb4a49ee809d03f49742fae7d56  /tekton/scripts/script-0
+     2f5e6c9c4adfa7659bba3bbb9f9d931fdcda072fd29a47a14c35993125d854f6  /tekton/scripts/bilan.py
+     gomod . : admis
+     npm web : package-lock.json, lockfileVersion 3, 1 paquet(s), tous de https://registry.npmjs.org/ avec integrity sha512
+     closure da50a7cc3077ff86 ; go version go1.27.5 linux/amd64 ; node v22.24.0 ; git version 2.56.1 ; commit 6391fd437f26696847041be3226bbbf633f55a2f ; demande [{"type": "gomod"}, {"type": "npm", "path": "web"}]
+     gomod: go mod download by /usr/local/go/bin/go (go version go1.27.5 linux/amd64), GOPROXY=https://proxy.golang.org
+     npm 10.9.9 (node v22.24.0, /nix/store/g6sw5j5mggzyrfay7r8xd8i2wkkmkw35-nodejs-22.24.0/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none
+     npm cache: 1 archives found by their digest and verified
+     4 files, 219091 bytes, 4 components, 4 edges, 0 refused
+     fermeture : 4 fichiers, 276 Kio
+     bilan : code du script 0
+     bilan : fermeture : 7 fichiers, arbre 477d248847277f66
+     bilan : deps : 4 fichiers, arbre 82e0a8e6dd216d62
+     bilan : bom.json c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
+     bilan : bom.spdx.json 1270c99aff6f152dc035bec775193d7087f4322913e847544ea05533625e4bf2
+     bilan : closure.json 7fcd4ed9352ff9144573f37ac7b35c8c359f90993bc90aa11f3647245b2b05b2
+     bilan : résultat CHAINS-GIT_COMMIT = 6391fd437f26696847041be3226bbbf633f55a2f
+     bilan : résultat CHAINS-GIT_URL = https://sc-stockage.poc.test:3000/workspace/sample-app.git
+     bilan : memory.peak : 119377920
+     bilan : memory.max : 536870912
+     bilan : memory.events : low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 sock_throttled 0
+     bilan : cpu.max : 100000 100000
+     code 0
+OK   PC-3 deux passages égaux, à l'octet
+OK   PC-3 passage et hôte égaux, à l'octet
+racine : ["sample-app"] ; SPDX sample-app ; date 2026-10-29T00:00:00Z
+== témoins de refus (code différent de 0 attendu)
+commit-forme : code 1 ; commit invalide : 6391fd4 ; résultats 0 ; fermeture 0 fichiers
+commit-absent : code 128 ; fatal: unable to read tree (0000000000000000000000000000000000000001) ; résultats 0 ; fermeture 0 fichiers
+hors-forge : code 1 ; dépôt hors de Forgejo : https://github.com/workspace/sample-app.git ; résultats 0 ; fermeture 0 fichiers
+nom : code 1 ; nom de dépôt non admis : Autre Nom ; résultats 0 ; fermeture 0 fichiers
+type : code 1 ; refusé : type non admis : 'pip' ; résultats 0 ; fermeture 0 fichiers
+rempli : code 1 ; workspace déjà rempli : /workspace/sortie/fermeture ; résultats 0 ; fermeture 0 fichiers
+autorite : code 128 ; fatal: unable to access 'https://sc-stockage.poc.test:3000/workspace/sample-app.git/': SSL certificate OpenSSL verify result: unable to get local issuer certificate (20) ; résultats 0 ; fermeture 0 fichiers
+dossier : ~/.cache/supply-chain-argo-l3/remplacant-go/pod-da50a7cc/hote-20261227T131636Z
+## hote, fin 2026-12-27T13:17:03Z
