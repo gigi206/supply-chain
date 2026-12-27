@@ -36,7 +36,9 @@ La garde du banc d'image refuse de descendre sous 15 % libres, seuil où le kube
 | Banc : volume (200) et image `c04cb4ae` tirée sur le nœud (2 045, deux fois ses couches) | − 2 245 | − 2 245 |
 | Reste, sur 30 032 Mio | **3 702 (12,3 %)** : refus | **5 115 (17,0 %)** : admis |
 
-Le retrait supprime **définitivement** ce PipelineRun, ses cinq TaskRuns, leurs pods et son volume. L'image `c04cb4ae…`, ses signatures et ses horodatages sont dans Zot et n'en dépendent pas. Les journaux et objets utiles sont déjà sur l'hôte (`16/u24-r13-b-pieces`) ; le script archive de nouveau tout avant de supprimer. Seuls les fichiers de l'étape B le nomment.
+Le retrait supprime **définitivement** ce PipelineRun, ses cinq TaskRuns, leurs pods et son volume. L'image `c04cb4ae…`, ses signatures et ses horodatages sont dans Zot et n'en dépendent pas. Les journaux et objets utiles sont déjà sur l'hôte (`16/u24-r13-b-pieces`) ; le script archive de nouveau tout avant de supprimer. Seuls les fichiers de l'étape B le nomment. Q, S et RV d'Ubuntu ne sont pas encore écrits ; le contrôle porte donc sur Debian 12 : après son étape B, aucun script `d12-*` ne lit `b-16-d12-builder-1` ni son volume (`git grep`, 27/12).
+
+Après le retrait, la marge reste mince : environ 610 Mio au-dessus du seuil. Elle le restera pour l'envoi 2, Q, S et RV, car l'image reste sur le nœud.
 
 ## Étapes de `u24-d.sh`
 
@@ -47,6 +49,10 @@ Le retrait supprime **définitivement** ce PipelineRun, ses cinq TaskRuns, leurs
 | `banc` | lectures anonymes de Zot, garde de place, volume, deux pods nus, `exec`, retrait des trois | **accord** |
 
 `sec` est écrit et joué avant la question ; `retrait` et `banc` sont écrits après l'accord, commités, relus, puis lancés.
+
+## BE2 n'a plus d'objet
+
+Le [dessin](u24-dessin.md) prévoyait au banc de D une comparaison entre le sbuild de noble (0.85.7) et celui de la VM de rejeu (0.89.3). Avec la racine Debian 13, l'image porte déjà le sbuild 0.89.3 : la comparaison perd son objet, comme l'annonçait la [question de la sortie](u24-sortie2-question.md) (ligne 50). L'égalité du deb entre l'image et la VM reste à juger à RV.
 
 ## Prédictions
 
@@ -63,7 +69,7 @@ Le retrait supprime **définitivement** ce PipelineRun, ses cinq TaskRuns, leurs
 - **UD-6** Retrait : seulement si l'uid est celui du journal de B, si le run est signé et si les archives sont écrites. Autres PipelineRuns, TaskRuns et volumes inchangés ; `c04cb4ae…` toujours servie avec ses deux enveloppes. Place rendue : de 1 250 à 1 600 Mio.
 - **UD-7** Garde de place tenue, au-dessus de 15 %. Confiance moyenne : le calcul repose sur un chiffre du 25/12. **Arrêt fermé** sinon.
 - **UD-8** Préparation : commit `6391fd43…`, arbre `30e808ff…` ; 162, 8 et 7 fichiers ; 152 paquets confrontés au verrou ; `marked` conforme.
-- **UD-9** Construction sur `sc-build`, sous Kata : quatre témoins réseau en échec ; paquet source `1.0.0-4~ubuntu2404u1` (`SOURCE_DATE_EPOCH` 1798374651) ; `sbuild : rc 0` en moins de 30 min (Debian 12 : 278 s) ; **0** ligne apt en http(s) ; un seul deb. Confiance moyenne : ni `debhelper` ni `sbuild` n'ont encore tourné sur ce chroot.
+- **UD-9** Avant le build, le chroot lu dans le pod (`/opt/sbuild/noble-amd64.tar`) a l'empreinte `3ec94193…` de l'essai local ; **arrêt fermé** sinon. Construction sur `sc-build`, sous Kata : quatre témoins réseau en échec ; paquet source `1.0.0-4~ubuntu2404u1` (`SOURCE_DATE_EPOCH` 1798374651) ; `sbuild : rc 0` en moins de 30 min (Debian 12 : 278 s) ; **0** ligne apt en http(s) ; un seul deb. Confiance moyenne : ni `debhelper` ni `sbuild` n'ont encore tourné sur ce chroot.
 - **UD-10** **Critère du verrou, première moitié** : **150** `Installed-Build-Depends`, égaux au verrou sans `fakeroot` ni `libfakeroot`. Confiance moyenne-haute.
 - **UD-11** **Critère du verrou, seconde moitié** : **34** paquets installés au build, égaux aux 34 absents du chroot ; aucun `pseudo`. Confiance moyenne-haute.
 - **UD-12** **Compression** : membres `debian-binary control.tar.xz data.tar.xz`. C'est le premier passage du `dh_builddeb` de noble ; en zstd, le scan de S échouerait. Confiance moyenne-haute.
@@ -81,7 +87,7 @@ Script [`u24-d.sh`](../u24-d.sh), dérivé de `d12-d.sh`, avec cette seule étap
 - **Passage 1** ([journal](u24-d-sec-passage1.log), 12:43:54Z) : arrêt au premier contrôle. Le script attendait un seul `construire-deb` dans `taches.yml` ; il y en a deux depuis Q de Debian 12. Le digest de Debian 13 est désormais lu dans la 07d, et doit figurer dans la liste.
 - **Passage 2** ([journal](u24-d-sec.log), fini à 12:44:12Z) : **UD-1 à UD-5 tenues, 0 écart**. Copie `5028a253…`.
 
-**Relecture** : approche relue avant l'écriture ; ce texte et le script ne l'étaient pas avant les passages.
+**Relecture** : approche relue avant l'écriture. Texte, script et journaux relus **après** `ecd5d8e8`, donc après les passages. Ajouts faits ensuite, **non relus** : BE2, contrôle du retrait sur Debian 12, empreinte du chroot dans le pod, accord complété dans P.
 
 ## Branches d'échec
 

@@ -123,11 +123,13 @@ Deux options : **P, puis retrait et banc de D** dans le même allumage, ou **P s
 
 **Commun aux deux options**
 - **Clé des tâches** : une signature, celle de la pipeline `prefetch-deb-sample-app`.
-- **VM** : `virsh` en lecture, démarrage du réseau et des VM éteintes parmi `sc-stockage`, `sc-confiance` et `sc-build`, arrêt propre de celles que le script a démarrées.
+- **VM** : `virsh` en lecture, démarrage du réseau et des VM éteintes parmi `sc-stockage`, `sc-confiance` et `sc-build`, arrêt propre de celles que le script a démarrées. Une VM trouvée allumée est laissée telle quelle.
 - **Un allumage rattrape les scans quotidiens manqués** : ils signent et publient une attestation dans Zot.
 - **ssh et `sudo` sur `sc-stockage`** pour relancer Alloy.
-- **OpenBao** descellé ; pods de la TSA et de Chains recréés ; témoin de la TSA (pod `j5-temoin`, un horodatage signé).
+- **OpenBao** descellé ; pods de la TSA et de Chains recréés ; témoin de la TSA, qui réapplique `tsa/horodatage.yaml` inchangé (pod `j5-temoin`, un horodatage signé) ; un passage du CronJob d'horodatage.
 - **Zot, quatre poussées** : packaging et pipeline, deux fois chacun, étiquette `16-u24`.
+- **Dry-run serveur** de chaque objet avant sa création.
+- **Pods créés par le cluster lui-même** : l'affinity assistant de Tekton, et le pod auxiliaire de `local-path`, **qui tourne en root**, à la création et à la suppression d'un volume.
 - **Un PipelineRun** `p-16-u24-fermeture-1` et son volume de 1 Gi, gardés ; sortie vers `snapshot.ubuntu.com` ; fermeture publiée, signée par Chains, horodatée. **Une seule relance**, `p-16-u24-fermeture-2`, si le téléchargement ou le DNS échoue.
 - **Lectures** : cluster (ni MESSAGE des événements, ni contenu de Secret), kubelet de `sc-build`, Zot anonyme, Grafana (comptes seulement).
 - **Commits locaux.** Aucune poussée git.
@@ -136,6 +138,7 @@ Deux options : **P, puis retrait et banc de D** dans le même allumage, ou **P s
 - **Suppression définitive** de `b-16-u24-r13-builder-1`, de ses cinq TaskRuns, de leurs pods et de son volume, archivés avant sur l'hôte.
 - **Un volume de 2 Gi et deux pods nus** dans `builds` : `essai-u24-d-preparer`, puis `essai-u24-d-construire`, **sous Kata et privilégié**, dont la commande est `tail -F` d'un journal. `exec` dans le second. Retrait des trois à la fin, même en échec.
 - **L'image `c04cb4ae` tirée sur `sc-build`** (environ 1 Go) : elle reste dans le cache du nœud.
+- Lecture des politiques réseau `construction-deb-sans-sortie` et `builds-sans-internet`.
 - Clone de Forgejo et trois tirages anonymes de Zot par le premier pod. Aucune signature, aucune écriture dans Zot.
 
 **Toute autre reprise est une nouvelle question.**
