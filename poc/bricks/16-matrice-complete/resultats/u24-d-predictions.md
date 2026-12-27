@@ -75,6 +75,14 @@ Le retrait supprime **définitivement** ce PipelineRun, ses cinq TaskRuns, leurs
 
 **Relevés, non jugés** : `Build-Origin` (attendu `Ubuntu`) et `Build-Tainted-By` (attendu `merged-usr-via-aliased-dirs`, comme sur Debian 12, et sans doute `usr-local-has-programs`, à cause de Go et Node sous `/usr/local`).
 
+## Étape `sec`
+
+Script [`u24-d.sh`](../u24-d.sh), dérivé de `d12-d.sh`, avec cette seule étape.
+- **Passage 1** ([journal](u24-d-sec-passage1.log), 12:43:54Z) : arrêt au premier contrôle. Le script attendait un seul `construire-deb` dans `taches.yml` ; il y en a deux depuis Q de Debian 12. Le digest de Debian 13 est désormais lu dans la 07d, et doit figurer dans la liste.
+- **Passage 2** ([journal](u24-d-sec.log), fini à 12:44:12Z) : **UD-1 à UD-5 tenues, 0 écart**. Copie `5028a253…`.
+
+**Relecture** : approche relue avant l'écriture ; ce texte et le script ne l'étaient pas avant les passages.
+
 ## Branches d'échec
 
 | Échec | Suite |
