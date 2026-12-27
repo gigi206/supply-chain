@@ -1,0 +1,104 @@
+# Brique 16, Ubuntu 24.04 : jalon P, packaging et fermeture noble (prédictions)
+
+Préparé à sec le 27/12/2026, à partir de 12:24:01Z (`date -u`), sur « Continue tant que tu peux » du propriétaire. Cette phrase vaut la préparation et les essais locaux sans réseau (accord du 18/11), pas le cluster, Zot, les VM ni une signature. Le conseiller a relu l'approche **avant** l'écriture. Modèle : [P de Debian 12](d12-p-predictions.md).
+
+## Ce que fait P
+
+1. **Le packaging noble** : `debian/` et verrou, publiés comme artefact dans Zot.
+2. **La fermeture deb noble** : les 152 paquets du verrou de [L2c](u24-l2c-predictions.md) et les index d'Ubuntu, téléchargés et publiés par un PipelineRun.
+
+D construira le deb avec ces deux entrées et l'image `c04cb4ae…` de [B](u24-r13-b-predictions.md).
+
+## Fichiers écrits à sec
+
+**[`ubuntu2404/packaging/`](../ubuntu2404/packaging/)**, à partir du `debian/` de la 07d (1.0.0-4) :
+
+| Fichier | Différence |
+|---|---|
+| `changelog` | une entrée en tête : `1.0.0-4~ubuntu24.04u1`, `noble`, datée du 27/12 12:30:51Z (`Timestamp` 1798374651, futur `SOURCE_DATE_EPOCH` du deb) |
+| `control` | `nodejs` retiré de `Build-Depends` (écrit à L2) |
+| `rules` | deux changements, ci-dessous |
+| `verrou-deb.txt` | copie du verrou de L2c (152 lignes, `547b71f1…`) |
+| autres | inchangés |
+
+1. **Node est appelé par `/usr/local/bin/node`**, le chemin où l'image le pose. Le simple nom `node` marcherait aussi avec le `PATH` de sbuild, mais un chemin complet échoue si Node amont manque. Il ne peut pas retomber sur le `nodejs` d'Ubuntu, jugé « Risqué ».
+2. **`export DPKG_DEB_COMPRESSOR_TYPE := xz`**. Le `dpkg-deb` de noble compresse en **zstd** par défaut (mesuré le 27/12 dans le chroot de BE1b). Or le scanner en service refuse tout autre format que xz, gzip ou l'absence de compression : « busybox n'a pas zstd » ([`scanner.sh`](../../07a-sbom-grype/politique/scanner.sh), ligne 58). Sans ce réglage, **le scan de S aurait échoué**. L'autre voie serait de changer le scanner, donc son image et sa configuration en service, pour toutes les cibles.
+
+**[`ubuntu2404/pipelines/prefetch-deb-sample-app.yaml`](../ubuntu2404/pipelines/prefetch-deb-sample-app.yaml)**, copie de celle de Debian 12 :
+- la tâche s'appelle **`prefetch-noble`** : la [politique de sortie 443](../ubuntu2404/politiques/prefetch-deb-noble-sortie.yaml) ne retient que ce nom ; `publier` l'attend ;
+- bundle `prefetch-deb@18d7f11a…`, instantané, deux `InRelease` et `ca-sha256` égaux à ceux de `prefetch-noble` dans la pipeline du constructeur ;
+- liste : les 152 lignes du verrou ; dépôt : `builds/fermetures/sample-app-ubuntu2404` ([dessin](u24-dessin.md)).
+
+**[`u24-p-outils.py`](../u24-p-outils.py)** : copie de `d12-p-outils.py`, où la liste des index devient un argument. La tâche noble publie `Packages.xz` de `main` et d'`universe`, sans `Translation-en`.
+
+## Essai local avant publication
+
+Script [`u24-p-essai.sh`](../u24-p-essai.sh), sur l'hôte, sans réseau. Node n'a encore jamais tourné dans ce chroot, et Zot ne permet pas de corriger un packaging publié, seulement d'en ajouter un autre.
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| EP-1 | archives de Go et de Node, `bin/node` et chroot : empreintes de la pipeline et du journal de B | haute |
+| EP-2 | le chroot refait avec les commandes de la tâche est celui de l'image, à l'octet : `978a326a…` avec Go, `3ec94193…` avec Go et Node | haute |
+| EP-3 | arbre source : l'archive amont refaite à la date de Debian 12 redonne celle de son banc, `d786142e…` | moyenne-haute |
+| EP-4 | paquet source bâti sans avertissement par la racine Debian 13 ; lintian : les deux étiquettes « I: » de la 1.0.0-4, la première en ligne 16 | haute, moyenne pour lintian |
+| EP-5 | dans noble : `dpkg-source -x` réussit, Node répond `v26.15.0`, aucun `/usr/bin/node`, seule interface `lo` | haute |
+| EP-6 | `override_dh_auto_build` réussit, `main.Version=1.0.0` | haute |
+| EP-7 | **binaire `ce1a6502…`**, celui de Debian 13 et de Debian 12 | moyenne-haute : même Go, mais une autre version de Node pour `web/dist` |
+| EP-8 | installation : mode 755 | haute |
+| EP-9 | deb témoin en `.tar.xz` sous l'environnement de `rules`, en `.tar.zst` sans lui ; identique avec un ou tous les processeurs | haute |
+| EP-10 | sans Node, la construction échoue et ne laisse aucun binaire | haute |
+
+- **EP-6 en échec** : P n'est pas publié. **EP-7 en échec** : P reste possible, mais la différence doit être comprise avant D.
+- **Limite** : ni sbuild, ni `dh`. Le debhelper de noble et 33 autres paquets de construction ne sont pas en cache. Le build entier relève de D.
+
+## Prédictions de P
+
+### Hôte seul : `sec`, puis `signer`
+
+- **UP-1** Packaging : différences limitées au tableau ci-dessus ; 7 fichiers ; deux layouts locaux donnent le même digest, écrit au journal.
+- **UP-2** Outil : il redonne les deux fermetures en service, **`e47f8719…`** (Debian 13) et **`2ba7f426…`** (Debian 12). Déjà vu à sec le 27/12.
+- **UP-3** Fermeture noble calculée : **`b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550`**, 162 couches (152 paquets, 2 `InRelease`, 4 index et leurs 4 copies `by-hash`), 157 642 449 octets, dont 138 605 033 distincts.
+- **UP-4** Les quatre index lus dans les `InRelease` du cache (`cdb2f31d…`, `b5e9600a…`) sont ceux du journal de `prefetch-noble` à B. C'est le seul témoin de cette tâche : aucune fermeture n'a encore été publiée par elle.
+- **UP-5** Pipeline : paramètres égaux à ceux de `prefetch-noble` du constructeur, liste égale au verrou, aucune empreinte de Debian.
+- **UP-6** PipelineRun rendu : ne diffère de celui de Debian 12 que par le nom et le bundle.
+- **UP-7** Pipeline signée une fois par la clé des tâches ; copie altérée refusée ; deux poussées dans un Zot jetable donnent le même bundle.
+
+### Zot : `publier`
+
+- **UP-8** Étiquette `16-u24` absente des deux dépôts avant. Après deux poussées chacun, digests prédits, autres étiquettes inchangées.
+
+### Cluster : `fermeture`
+
+- **UP-9** PipelineRun `p-16-u24-fermeture-1` : réussi en moins de 360 s (Debian 12 : 257 s ; `prefetch-noble` à B : 47 s).
+- **UP-10** Deux pods sur `sc-build`, sans Kata. Images : amorce Ubuntu `b7521181…`, puis `outils-horodatage@c7bebae2…`. Labels du premier : `prefetch-deb` et `prefetch-noble`.
+- **UP-11** Journal : `uid=65532`, `apt 2.8.4`, les quatre index, `miroir : 152 paquets, 119185640 octets`.
+- **UP-12** **Critère** : `IMAGE_DIGEST` = `b150110f…`, couches égales une à une au calcul. Confiance moyenne-haute.
+- **UP-13** Exécution et deux tâches signées par Chains ; deux enveloppes vérifiées, une seule avec l'uid du PipelineRun ; clé des tâches refusée.
+- **UP-14** La provenance cite la pipeline, `18d7f11a`, `7fa92ad3`, les images `b7521181` et `c7bebae2`, les deux `InRelease` ; elle ne cite ni `c97c73d4`, ni `0af5fd86`, ni les `InRelease` de Debian.
+- **UP-15** Horodatage de 0 à 2 ; journaux des deux pods, événements et audit de Zot visibles dans Grafana ; disque de `sc-stockage` en hausse de moins de 0,005 (extrapolation : 138,6 Mo sur environ 42 Go).
+
+## Branches d'échec
+
+| Échec | Suite |
+|---|---|
+| Essai local ou `sec` | rien n'est signé ; correction locale, nouvel essai |
+| `prefetch-noble` coupé (DNS, erreur 5xx, téléchargement) | rien n'est publié. La tâche ne réessaie pas elle-même (`Retries=0`). **Une** relance à nommer dans l'accord, `p-16-u24-fermeture-2` |
+| Somme ou taille différente | rien n'est publié ; arrêt, question |
+| Digest différent de `b150110f…` | la fermeture est quand même publiée et signée ; diff au calcul, question avant D |
+
+## Ce qui deviendra définitif
+
+Zot ne permet pas d'effacer :
+- la version **`1.0.0-4~ubuntu24.04u1`** ;
+- le dépôt **`builds/fermetures/sample-app-ubuntu2404`** ;
+- l'étiquette **`16-u24`** sur le packaging et sur la pipeline.
+
+**Risque** : le verrou reste « candidat » jusqu'à D. Si sbuild demande un autre paquet, packaging et fermeture sont à refaire sous d'autres noms, et les premiers restent orphelins.
+
+## Ce que P ne dira pas
+
+La porte ne connaît pas ces tâches avant Q. Un rejeu de zéro perdrait ces objets.
+
+## Borne
+
+80 h, jusqu'au 2026-12-29T04:12:55Z.
