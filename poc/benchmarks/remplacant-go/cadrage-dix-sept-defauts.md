@@ -94,3 +94,14 @@ L'oracle s'arrête souvent par une erreur de Python, pas par un refus écrit.
 - **Bancs du rejeu complet** relus : ceux de go et de yarn 2+ exigent zéro refus sur des cas sains, ou comparent closure à elle-même. Aucun autre banc à adapter.
 - **N-mutations** : un refus passe de « jamais atteint » à « atteint sans effet » (`closure.go`:215, module sans ligne d'archive). Deux contrôles ajoutés aux essais visent ce cas. N-mutations n'a pas été rejoué depuis ; les essais ont changé, pas le code.
 - **Laissé** : quand go ou yarn 2+ n'est pas lancé, le paquet refusé n'est nommé que dans la raison de ses modules, pas par une ligne à lui dans `refused`, contrairement à npm.
+
+## Rejeu complet 47 : prédictions, écrites avant le lancement (2026-12-27T10:36:44Z)
+
+Le propriétaire a fait libérer la place : 128 Go libres sur `/home`, 80 exigés, seuil non touché. Référence : le rejeu 46 (`a1f65bbb…`, [journal](resultats/rejeu-final-46.log)), du 23/12.
+
+- **R47-1** : le binaire construit porte la somme du candidat, `da50a7cc…` ; 21 paquets de tests Go réussis, 20 au rejeu 46.
+- **R47-2** : aucun écart nouveau avec les oracles, Hermeto et les gestionnaires ; mêmes comptes de témoins OK et KO qu'au rejeu 46, banc par banc.
+- **R47-3** : les seules lignes changées viennent des dates, durées, dossiers temporaires, aléas déjà connus du réseau et de l'ordre, du tri d'une base ou d'un dépôt mis à jour depuis le 23/12, ou de N-Go-1 et N-TOFU (refus nommés par module, voulu).
+- **R47-4** : aucun refus nouveau sur un projet sain. Un seul infirme la correction en cause.
+
+Toute ligne hors de ces cas est rejouée seule, avec les deux binaires, avant de conclure. `a1f65bbb…` reste en vigueur jusqu'au verdict.
