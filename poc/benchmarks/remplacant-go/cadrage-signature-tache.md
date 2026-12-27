@@ -59,3 +59,5 @@ L'image change (binaire `da50a7cc…`), donc la tâche est à signer de nouveau.
 - écrite dans `pod/prefetch-gomod.closure-da50a7cc.signee.yaml` ; celle du 24/12 reste à côté.
 
 **Hors de cet accord** : la pipeline, qui cite le bundle de la tâche et sera à signer ensuite ; les bundles dans Zot ; la liste revue ; la mise en service. openssl est toujours en 3.5.9 dans l'image.
+
+**Conditions relues** (2026-12-27T14:35:15Z) : pod d'essai réussi, et tri des avis transposé à la nouvelle image ([cadrage-tri-avis.md](cadrage-tri-avis.md), dernière section), avec ses réserves.

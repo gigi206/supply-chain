@@ -1,0 +1,22 @@
+# image 6f9359b1, base Grype du 2026-12-23, scan de 14:34:32Z à 14:34:42Z le 2026-12-27
+go version -m : identique entre closure-a1f65bbb et closure-da50a7cc
+avis, vue archive : 94 pour 92150d07, 94 pour 6f9359b1, mêmes paquets, versions, identifiants et gravités ; KEV : 0
+2026-12-27T14:34:51Z
+da50a7cc3077ff86
+temoin : code 0 ; closure.json présent ; demandes servies 2
+    ): 1 triplet(s), registry https://127.0.0.1:18491/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none npm cache: 2 archives found by their digest and verified 2 components fetched through a registry proxy, 0 pip files fetched directly 2 files, 377 bytes, 3 components, 3 edges, 0 refused 
+    essai : archive égale à celle du registre
+    sain : archive égale à celle du registre
+ancetre : code 2 ; closure.json présent ; demandes servies 2
+     Please report this error at: npm error   <https://github.com/npm/cli/issues> REFUSED pkg:npm/sain@1.0.0 npm: package pkg:npm/p@1.0.0 refused: npm ci [  ] failed (code 1): npm error Exit handler never called! npm error This is an error with npm itself. Please report this error at: npm error   <https://github.com/npm/cli/issues> 
+profond : code 0 ; closure.json présent ; demandes servies 2
+    ): 1 triplet(s), registry https://127.0.0.1:18491/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none npm cache: 2 archives found by their digest and verified 2 components fetched through a registry proxy, 0 pip files fetched directly 2 files, 459 bytes, 3 components, 3 edges, 0 refused 
+    essai : archive égale à celle du registre
+    sain : archive égale à celle du registre
+temoin-512M : code 0 ; closure.json présent ; demandes servies 2
+    ): 1 triplet(s), registry https://127.0.0.1:18491/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentials none npm cache: 2 archives found by their digest and verified 2 components fetched through a registry proxy, 0 pip files fetched directly 2 files, 377 bytes, 3 components, 3 edges, 0 refused 
+    essai : archive égale à celle du registre
+    sain : archive égale à celle du registre
+profond-512M : code 2 ; closure.json présent ; demandes servies 2
+    ) [npm ci]  8: 0x5a9dd4cfa4ac v8::internal::Factory::NewFillerObject(int, v8::internal::AllocationAlignment, v8::internal::AllocationType, v8::internal::AllocationOrigin) [npm ci]  9: 0x5a9dd51cb962 v8::internal::Runtime_AllocateInYoungGeneration(int, unsigned long*, v8::internal::Isolate*) [npm ci] 10: 0x5a9dd57bcaf6  [npm ci] 
+2026-12-27T14:35:02Z

@@ -298,3 +298,4 @@ Journal : [resultats/pod-da50a7cc-reel.txt](resultats/pod-da50a7cc-reel.txt). VM
 - **Restent** : l'image dans Zot et dans le cache de `sc-build`.
 
 **Non montré** : une exécution par Tekton avec cette image, qui demande de signer la tâche, puis la pipeline.
+- **Script d'allumage** : [banc/allumer_vm.sh](banc/allumer_vm.sh), versionné après l'essai, tel qu'il a été joué.

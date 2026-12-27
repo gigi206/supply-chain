@@ -144,3 +144,13 @@ en plus refuser une fermeture dont la liste `refused` n'est pas vide.
 
 **Tri validé par le propriétaire**, avec ses réserves : « Valider le tri (Reco.) » (relevé 2026-12-23T23:35:00Z). La condition de signature est remplie pour l'image `92150d07…` et la base du 23/12. La signature demande un accord à part *(donné et fait le 2026-12-24T09:01:24Z : [cadrage-signature-tache.md](cadrage-signature-tache.md))*. Quand openssl sera corrigé dans le canal :
 reconstruire, republier, refaire l'essai, signer de nouveau.
+
+## Le tri vaut-il pour l'image `6f9359b1…` ? (2026-12-27T14:35:15Z)
+
+Contrôles faits après coup, sans prédiction écrite : ce sont des constats. [Journal](resultats/tri-avis-da50a7cc.txt).
+
+- **Contenu** : cinq couches sur six sont celles de `92150d07…` ; seule change celle du binaire. `go version -m` est identique pour `a1f65bbb…` et `da50a7cc…` : Go 1.27.5, aucun module tiers.
+- **Scan** : même base que le tri validé (23/12), vue archive : 94 avis des deux côtés, les mêmes, 0 KEV.
+- **Seule partie qui dépend du code de closure**, l'archive npm piégée (TA-9, TA-10) : `npm.go` ayant changé, la sonde a été rejouée avec `da50a7cc…`. Mêmes codes et mêmes issues dans les cinq cas.
+
+**Le tri du 23/12 se transpose donc à la nouvelle image.** Réserves inchangées : openssl 3.5.9, GO-2026-5970 non corrigé, et **aucun avis paru depuis la base du 23/12 n'a été cherché**. La vue « dossier » n'a pas été rejouée.
