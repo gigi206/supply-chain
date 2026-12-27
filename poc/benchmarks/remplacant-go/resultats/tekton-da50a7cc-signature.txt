@@ -1,0 +1,81 @@
+# signer, début 2026-12-27T17:47:09Z, e7ec16f0, tkn 0.46.2, époque 0 à +01:00
+accord du propriétaire : « Oui »
+OK   tkn, fuseau : 0.46.2 +01:00
+## TK-1 bundles des deux tâches
+OK   fichiers signés : a29d3000ead86778424d4480c9b2f16e830b1e2a8b481f4e303e936d8d94a93f 582b4299a321f70a0eadbf1880681302851588c3e4b8ee765601665281b3c1b4
+OK   prefetch-gomod.closure-da50a7cc.signee.yaml, clé des tâches : acceptée
+OK   publier-fermeture.closure.signee.yaml, clé des tâches : acceptée
+OK   témoin en service, prefetch-gomod : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   témoin en service, publier-fermeture : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   témoin en service, pipeline : sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71
+OK   tekton/tasks/prefetch-gomod:closure-da50a7cc : poussé, digest prévu
+OK   tekton/tasks/publier-fermeture:closure-da50a7cc : poussé, digest prévu
+OK   sous TZ=UTC, digest : autre
+OK   tekton/tasks/prefetch-gomod@sha256:6a97118d4241c997e8246c649fbf43422b185d3ee168067b16e0679a225e71ff, objet du bundle : prefetch-gomod
+OK      égal au fichier signé, différent de la version en service : égal différent
+OK   tekton/tasks/publier-fermeture@sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0, objet du bundle : publier-fermeture
+OK      égal au fichier signé, différent de la version en service : égal différent
+## TK-2 témoin : pipeline en service refaite depuis le gabarit
+OK   pipeline en service, clé des tâches : acceptée
+OK   pipeline en service, clé jetable : refusée
+     raison : Error: error verifying Pipeline: invalid signature when validating ASN.1 encoded signature
+OK   hors signature, égale à celle en service : 03d2341d191d41e29b01295c2809766d19731fa684bbb0d8a794de08b40ec33a
+## TK-3 rendu de la pipeline de closure
+OK   variables non rendues : 0
+OK   demande : [{"type": "gomod"}, {"type": "npm", "path": "web"}]
+     sha256 cbc857ace1def446295bd378407d4f902a9115ffd0810713109a331076f31bb3
+OK   rendu épinglé : cbc857ace1def446295bd378407d4f902a9115ffd0810713109a331076f31bb3
+     <         value: sc-stockage.poc.test:5000/tekton/tasks/prefetch-gomod@sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+     >         value: sc-stockage.poc.test:5000/tekton/tasks/prefetch-gomod@sha256:6a97118d4241c997e8246c649fbf43422b185d3ee168067b16e0679a225e71ff
+     <         value: sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+     >         value: sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture@sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0
+     <       value: sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources
+     >       value: sc-stockage.poc.test:5000/builds/fermetures/essai
+OK   lignes changées face au service (retirées, ajoutées) : 3 3
+## TK-4 signature
+OK   tkn pipeline sign, code : 0
+OK   signée, sa clé : acceptée
+OK   signée, clé b : refusée
+     raison : Error: error verifying Pipeline: invalid signature when validating ASN.1 encoded signature
+OK   signée, l'autre clé : refusée
+     raison : Error: error verifying Pipeline: invalid signature when validating ASN.1 encoded signature
+OK   lignes de signature : 1
+     hors signature : 3c9f8a33311fe736757fdf64a13065349fd247e8cf89d3e13ac38289bbc96d34
+OK   hors signature, épinglée : 3c9f8a33311fe736757fdf64a13065349fd247e8cf89d3e13ac38289bbc96d34
+OK   hors signature, égale sous la clé b : 3c9f8a33311fe736757fdf64a13065349fd247e8cf89d3e13ac38289bbc96d34
+## TK-5 négatifs
+OK   négatif 1 diffère de la signée : différent
+OK   digest d'une tâche changé : refusée
+     raison : Error: error verifying Pipeline: invalid signature when validating ASN.1 encoded signature
+OK   négatif 2 diffère de la signée : différent
+OK   demande changée : refusée
+     raison : Error: error verifying Pipeline: invalid signature when validating ASN.1 encoded signature
+OK   négatif 3 diffère de la signée : différent
+OK   dépôt changé : refusée
+     raison : Error: error verifying Pipeline: invalid signature when validating ASN.1 encoded signature
+OK   négatif 4 diffère de la signée : différent
+OK   tâche publier retirée : refusée
+     raison : Error: error verifying Pipeline: invalid signature when validating ASN.1 encoded signature
+## TK-6 accord entre la pipeline et les tâches
+OK   prefetch-gomod, paramètres : True
+OK   prefetch-gomod, workspaces : True
+OK   publier-fermeture, paramètres : True
+OK   publier-fermeture, workspaces : True
+OK   résultat IMAGE_URL : True
+OK   résultat IMAGE_DIGEST : True
+OK   publier après prefetch : True
+OK   comparaison menée au bout (lignes) : 7
+## TK-7 bundle de la pipeline
+OK   deux poussées : sha256:c8a081d255a7d337f01fea88539f4b2975ae517de9d1ce4ad598abb6d7367297
+OK   objet du bundle : prefetch-sources-sample-app
+OK      égal à la signée : égal
+OK      relue, sa clé : acceptée
+     bundle prévu : sha256:c8a081d255a7d337f01fea88539f4b2975ae517de9d1ce4ad598abb6d7367297
+## TK-8 garde de poussée
+OK   tag occupé par un autre digest : refus
+OK      le tag n'a pas bougé : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   digest déjà présent, tag neuf : refus
+OK      le tag neuf n'existe pas : absent
+OK   digest prévu altéré : arrêt sur l'écart : écart
+écrite : poc/benchmarks/remplacant-go/pod/prefetch-sources-sample-app.closure-da50a7cc.signee.yaml, sha256 3c780e4d94a7fa3a3de87339a16b78383eecb86554c04b65c18a8cc2a12777b9
+## bilan : 53 contrôles, 0 écart(s), fin 2026-12-27T17:47:11Z

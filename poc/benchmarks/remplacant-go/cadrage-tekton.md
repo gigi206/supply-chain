@@ -155,3 +155,11 @@ le tag `closure` et les fichiers signés du 25/12 restent en place.
 
 **Hors de cet accord** : bundles dans Zot, allumage, run Tekton, liste revue, mise en service. `tekton_cluster.sh` reste à adapter après la signature, qui fixe le digest du bundle ; `publier-fermeture` étant déjà dans Zot,
 seuls deux bundles seront à pousser.
+
+### Signature réelle de la seconde pipeline (2026-12-27T17:47:20Z)
+
+**Pipeline signée avec la clé des tâches**, sur l'accord du propriétaire : « Oui », en réponse à « Je signe la pipeline `prefetch-sources-sample-app` avec la clé des tâches ? ».
+- [Journal](resultats/tekton-da50a7cc-signature.txt), de 17:47:09Z à 17:47:11Z, 53 contrôles, 0 écart ; les deux empreintes de l'accord sont retrouvées.
+- Fichier : [pod/prefetch-sources-sample-app.closure-da50a7cc.signee.yaml](pod/prefetch-sources-sample-app.closure-da50a7cc.signee.yaml), sha256 `3c780e4d94a7fa3a3de87339a16b78383eecb86554c04b65c18a8cc2a12777b9` ; relu à part, accepté par
+  `taches.pub`. Hors signature, seul le digest de `prefetch-gomod` diffère de la pipeline du 25/12.
+- Bundle prévu : `sha256:c8a081d255a7d337f01fea88539f4b2975ae517de9d1ce4ad598abb6d7367297`. **Ni publié, ni en service.**
