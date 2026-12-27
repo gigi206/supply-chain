@@ -64,7 +64,7 @@ Script [`u24-p-essai.sh`](../u24-p-essai.sh), sur l'hôte, sans réseau. Node n'
 - Le binaire allégé est **`ce1a6502…`, le même que sur Debian 13 et Debian 12**.
 - Le packaging peut être publié. sbuild, `dh` et le `dh_strip` de noble restent à juger à D.
 
-Ni le script, ni ces retouches n'ont été relus : le conseiller était indisponible.
+**Relecture** : le script de l'essai et le packaging ont tourné sans relecture, le conseiller étant indisponible. C'est un **écart** à la règle. Il a vu ensuite leurs retouches et leurs résultats, pas les fichiers entiers.
 
 - **EP-6 en échec** : P n'est pas publié. **EP-7 en échec** : P reste possible, mais la différence doit être comprise avant D.
 - **Limite** : ni sbuild, ni `dh`. Le debhelper de noble et 33 autres paquets de construction ne sont pas en cache. Le build entier relève de D.
@@ -112,6 +112,33 @@ Zot ne permet pas d'effacer :
 - l'étiquette **`16-u24`** sur le packaging et sur la pipeline.
 
 **Risque** : le verrou reste « candidat » jusqu'à D. Si sbuild demande un autre paquet, packaging et fermeture sont à refaire sous d'autres noms, et les premiers restent orphelins.
+
+## Étape `sec`
+
+[Journal](u24-p-sec.log), 12:36:32Z, hôte seul : **UP-1 à UP-6 tenues, 0 écart**. Packaging prédit : `ab1cede7…` ; fermeture prédite : `b150110f…`. Le conseiller a lu [`u24-p-sec.sh`](../u24-p-sec.sh) et son journal **après** le passage : rien à changer aux résultats.
+
+## Accord demandé (un seul envoi, avec le banc de D)
+
+Deux options : **P, puis retrait et banc de D** dans le même allumage, ou **P seul**. Le banc ne part que si P finit à 0 écart. Ses prédictions, et la raison du retrait, sont dans [`u24-d-predictions.md`](u24-d-predictions.md).
+
+**Commun aux deux options**
+- **Clé des tâches** : une signature, celle de la pipeline `prefetch-deb-sample-app`.
+- **VM** : `virsh` en lecture, démarrage du réseau et des VM éteintes parmi `sc-stockage`, `sc-confiance` et `sc-build`, arrêt propre de celles que le script a démarrées.
+- **Un allumage rattrape les scans quotidiens manqués** : ils signent et publient une attestation dans Zot.
+- **ssh et `sudo` sur `sc-stockage`** pour relancer Alloy.
+- **OpenBao** descellé ; pods de la TSA et de Chains recréés ; témoin de la TSA (pod `j5-temoin`, un horodatage signé).
+- **Zot, quatre poussées** : packaging et pipeline, deux fois chacun, étiquette `16-u24`.
+- **Un PipelineRun** `p-16-u24-fermeture-1` et son volume de 1 Gi, gardés ; sortie vers `snapshot.ubuntu.com` ; fermeture publiée, signée par Chains, horodatée. **Une seule relance**, `p-16-u24-fermeture-2`, si le téléchargement ou le DNS échoue.
+- **Lectures** : cluster (ni MESSAGE des événements, ni contenu de Secret), kubelet de `sc-build`, Zot anonyme, Grafana (comptes seulement).
+- **Commits locaux.** Aucune poussée git.
+
+**En plus, pour la première option**
+- **Suppression définitive** de `b-16-u24-r13-builder-1`, de ses cinq TaskRuns, de leurs pods et de son volume, archivés avant sur l'hôte.
+- **Un volume de 2 Gi et deux pods nus** dans `builds` : `essai-u24-d-preparer`, puis `essai-u24-d-construire`, **sous Kata et privilégié**, dont la commande est `tail -F` d'un journal. `exec` dans le second. Retrait des trois à la fin, même en échec.
+- **L'image `c04cb4ae` tirée sur `sc-build`** (environ 1 Go) : elle reste dans le cache du nœud.
+- Clone de Forgejo et trois tirages anonymes de Zot par le premier pod. Aucune signature, aucune écriture dans Zot.
+
+**Toute autre reprise est une nouvelle question.**
 
 ## Ce que P ne dira pas
 
