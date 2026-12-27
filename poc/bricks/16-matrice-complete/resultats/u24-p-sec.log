@@ -1,0 +1,44 @@
+# u24-p-sec.sh, 2026-12-27T12:36:32Z, HEAD 7ff6f6c0, script da525d4ba502d563, outil 1a1315894d3dc79c
+OK   arbre de travail propre hors 01-forgejo-sync : 0
+## UP-1 packaging
+OK   fichiers : debian/changelog debian/control debian/copyright debian/rules debian/sample-app.lintian-overrides debian/source/format verrou-deb.txt
+OK   fichiers différents de la 07d : debian/changelog debian/control debian/rules verrou-deb.txt
+OK   changelog : 07d à la suite de l'entrée neuve : égal
+OK   changelog : source, version, suite, date : sample-app 1.0.0-4~ubuntu2404u1 noble 1798374651
+OK   control : lignes retirées et ajoutées : < Build-Depends: debhelper-compat (= 13), nodejs|> Build-Depends: debhelper-compat (= 13)
+OK   rules : lignes retirées et ajoutées, hors commentaires : > export DPKG_DEB_COMPRESSOR_TYPE := xz|< cd web && node build.mjs|> cd web && /usr/local/bin/node build.mjs
+OK   verrou = celui de L2c : égal
+OK   témoin : packaging de la 07d = PKGGO : sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   packaging noble : deux layouts, même digest : sha256:ab1cede72a13cb399afd1adb1e2bdfe0dcb1d645c958843179b271a3be5b4456
+PACKAGING PRÉDIT : sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:ab1cede72a13cb399afd1adb1e2bdfe0dcb1d645c958843179b271a3be5b4456
+## UP-2 témoins de l'outil
+OK   fermeture de Debian 13 : sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+OK   fermeture de Debian 12 : sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced
+## UP-3 fermeture noble
+OK   InRelease de noble et de noble-security = pipeline : cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0 b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+OK   digest calculé : sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550
+OK   couches, octets, octets distincts : 162 157642449 138605033
+OK   paquets et octets sous pool/main ; autres : 152 119185640 0
+OK   ordre du calcul = LC_ALL=C : trié
+FERMETURE PRÉDITE : sc-stockage.poc.test:5000/builds/fermetures/sample-app-ubuntu2404@sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550
+## UP-4 index : calcul contre le journal de prefetch-noble à B
+OK   quatre index (suite, chemin, sha256, octets) : noble-security/main/binary-amd64/Packages.xz 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df 1309464|noble-security/universe/binary-amd64/Packages.xz dbce468985047305c2ea921eff0ded7a1caa2e8d5b50375ab8e26c70e0fb827a 1288884|noble/main/binary-amd64/Packages.xz 2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451 1401160|noble/universe/binary-amd64/Packages.xz ba9057fa1b91438cc8a1d26808d00c85389fe101d0c1496254df97236405599a 15037908
+## UP-5 pipeline
+OK   tâches : prefetch-noble publier ; publier après prefetch-noble
+OK   instantane = pipeline du constructeur : https://snapshot.ubuntu.com/ubuntu/20261210T000000Z
+OK   inrelease = pipeline du constructeur : cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+OK   instantane-securite = pipeline du constructeur : https://snapshot.ubuntu.com/ubuntu/20261210T000000Z
+OK   inrelease-securite = pipeline du constructeur : b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+OK   ca-sha256 = pipeline du constructeur : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+OK   bundle de prefetch-noble = pipeline du constructeur : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+OK   bundle de publier = pipeline de Debian 12 : sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   dépôt : sc-stockage.poc.test:5000/builds/fermetures/sample-app-ubuntu2404
+OK   liste = colonnes 4 à 6 du verrou : égale
+OK   sélecteur de la politique 443 : tekton.dev/task=prefetch-deb tekton.dev/pipelineTask=prefetch-noble
+OK   mentions de Debian (snapshot, bookworm, deb12) : 0
+## UP-6 PipelineRun rendu par pr_json de fermeture-go.sh (bundle provisoire, digest nul)
+OK   chemins différents du rendu de Debian 12 : metadata.name spec.pipelineRef.params.0.value
+ni réseau, ni clé, ni cluster, ni Zot dans cette étape
+écarts : 0
+# fin de l'étape sec : 2026-12-27T12:36:32Z
+dossier de travail effacé : oui
