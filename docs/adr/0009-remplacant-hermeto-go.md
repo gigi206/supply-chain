@@ -66,6 +66,8 @@ font foi. Il ne remplace que quatre passages périmés de l'historique : « Déc
 
 ## Mesures
 
+*(Additif du 2026-12-27T11:40:15Z : le binaire en vigueur est maintenant `da50a7cc3077ff8606faff275c2b1a2b52175a098db8ce49cbf57499797889f9`, avec les dix-sept corrections. [Rejeu 47](../../poc/benchmarks/remplacant-go/resultats/rejeu-final-47.log) du 2026-12-27, égal au 46 aux aléas et aux refus nommés par module près. L'image publiée et les tâches signées portent encore `a1f65bbb…`. Les mesures ci-dessous restent celles du rejeu 46.)*
+
 Binaire en vigueur : `a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62edc5be8`, compilé par Go 1.27.5, sans dépendance tierce. [Rejeu 46](../../poc/benchmarks/remplacant-go/resultats/rejeu-final-46.log) du 2026-12-23, sur l'hôte :
 
 - **Fermetures** : 43 cas sur 43 égaux à leur référence (l'oracle Python, la sortie de Hermeto ou le verrou, selon le type). « Égal » ne veut pas dire « complet ».

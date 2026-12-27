@@ -105,3 +105,18 @@ Le propriétaire a fait libérer la place : 128 Go libres sur `/home`, 80 exigé
 - **R47-4** : aucun refus nouveau sur un projet sain. Un seul infirme la correction en cause.
 
 Toute ligne hors de ces cas est rejouée seule, avec les deux binaires, avant de conclure. `a1f65bbb…` reste en vigueur jusqu'au verdict.
+
+## Rejeu 47 : verdicts et mise en vigueur (2026-12-27T11:40:15Z)
+
+Commit `d484761f`, de 2026-12-27T10:36:47Z à 2026-12-27T11:37:23Z, code 0, VM éteintes : [rejeu-final-47.log](resultats/rejeu-final-47.log). Comparé au rejeu 46 par `banc/rejeux_compare.sh`, puis chaque valeur variable confrontée aux rejeux 28 à 46.
+
+- **R47-1 : tenue.** Binaire construit `da50a7cc…`, 21 paquets de tests Go réussis.
+- **R47-2 : tenue.** 43 fermetures égales sur 43, SPDX 68 sans faute sur 68, CycloneDX 90 valides sur 90, 222 PURL rpm égales à Hermeto, apt (162 paquets) et dnf (222) installent hors réseau. Mêmes témoins OK et KO qu'au rejeu 46 ; le seul KO, `X5 KO pnpm-redirige`, y était déjà.
+- **R47-3 : tenue, avec deux précisions.** Les refus nommés par module touchent aussi B6, B7, MT-faux et MT-sans de gomod et de yarn 2+, que la prédiction ne citait pas : même code, même cause, seul le premier paquet cité change. Trois refus de cales citent un chemin de mise plus récent (2026.12.16 au lieu de 2026.12.14).
+- **R47-4 : tenue.** Aucun refus nouveau sur un projet sain.
+- **Une valeur hors plage, rejouée seule** : MT-403 pnpm sert 14 archives avant le 403, contre 67 à 507 aux rejeux 35 à 46. Huit passages par binaire ([reprise](resultats/rejeu-47-reprise-mt403-pnpm.txt)) : 57 à 506 avec le nouveau, 16 à 453 avec l'ancien. pnpm demande ses archives dans un ordre qui change ; chaque passage refuse, code 5, avec les 523 mêmes lignes. Les plages connues étaient donc trop étroites.
+- **Autres aléas, tous dans leurs plages** : 58 connexions 443, MT-403 du client (0, 0 et 14), MT-sans pnpm (2), `pnpm-altere` (510), PW4b, sorties distinctes de l'oracle, fichier partiel et paquet cité par Hermeto.
+
+**Binaire en vigueur depuis le 2026-12-27T11:40:15Z : `da50a7cc3077ff8606faff275c2b1a2b52175a098db8ce49cbf57499797889f9`**, à la place de `a1f65bbb…`. Copie : `~/.cache/supply-chain-argo-l3/remplacant-go/en-vigueur/closure-da50a7cc` (l'ancien reste à côté). Hermeto 0.64.0 reste en service.
+
+**Reste ouvert** : l'image publiée et les tâches signées portent toujours `a1f65bbb…`, donc les dix-sept défauts. `banc/image_prefetch.sh` et les bancs du pod citent encore cette somme : à changer avec la prochaine image. N-mutations reste non tenu.
