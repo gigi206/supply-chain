@@ -59,6 +59,11 @@ Script [`u24-p-essai.sh`](../u24-p-essai.sh), sur l'hôte, sans réseau. Node n'
 
 **Critères changés après ces résultats** : EP-7 porte sur le binaire allégé par le `strip` de noble, avec les options de `dh_strip` lues dans debhelper 13.24.2 (celui de noble n'est pas en cache) ; EP-9 pose `SOURCE_DATE_EPOCH`. Le passage 3 les rejoue.
 
+**Passage 3** ([journal](u24-p-essai.log), fini à 12:35:35Z) : **23 contrôles tenus, 0 écart**. EP-1 à EP-10 tenues, EP-7 et EP-9 sous leur critère corrigé.
+- Le chroot de l'image, refait à l'octet, exécute Node v26.15.0 et compile `sample-app` avec le vrai `debian/rules`.
+- Le binaire allégé est **`ce1a6502…`, le même que sur Debian 13 et Debian 12**.
+- Le packaging peut être publié. sbuild, `dh` et le `dh_strip` de noble restent à juger à D.
+
 Ni le script, ni ces retouches n'ont été relus : le conseiller était indisponible.
 
 - **EP-6 en échec** : P n'est pas publié. **EP-7 en échec** : P reste possible, mais la différence doit être comprise avant D.
