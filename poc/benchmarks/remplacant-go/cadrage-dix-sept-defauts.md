@@ -120,3 +120,9 @@ Commit `d484761f`, de 2026-12-27T10:36:47Z à 2026-12-27T11:37:23Z, code 0, VM �
 **Binaire en vigueur depuis le 2026-12-27T11:40:15Z : `da50a7cc3077ff8606faff275c2b1a2b52175a098db8ce49cbf57499797889f9`**, à la place de `a1f65bbb…`. Copie : `~/.cache/supply-chain-argo-l3/remplacant-go/en-vigueur/closure-da50a7cc` (l'ancien reste à côté). Hermeto 0.64.0 reste en service.
 
 **Reste ouvert** : l'image publiée et les tâches signées portent toujours `a1f65bbb…`, donc les dix-sept défauts. `banc/image_prefetch.sh` et les bancs du pod citent encore cette somme : à changer avec la prochaine image. N-mutations reste non tenu.
+
+**Complément après relecture (2026-12-27T11:43:26Z), écrit après la mesure :**
+
+- **Refus nommés par module, lus dans les journaux complets** : dans B6, B7, MT-faux et MT-sans (gomod et yarn 2+), le paquet refusé garde sa propre ligne avec la raison, et ses modules s'y ajoutent (662 lignes pour traefik, 42 pour yq).
+- **MT-403 pnpm** : aucun des deux binaires n'a reproduit la valeur 14 (minimum 16 avec l'ancien, 57 avec le nouveau). L'attribuer à l'ordre des demandes de pnpm reste une conclusion, pas une mesure. La reprise a tourné VM allumées, le rejeu VM éteintes.
+- **Durée** : 60 min 36 s, dans la plage des rejeux 38 à 46 (59 à 84 min).
