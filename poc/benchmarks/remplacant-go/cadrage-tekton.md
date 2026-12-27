@@ -132,3 +132,13 @@ Journal : [tekton-cluster-reel.txt](resultats/tekton-cluster-reel.txt).
 **Compléments (2026-12-25T12:59:01Z)**
 - **Annotation `signed=true`** sur le run et ses deux TaskRuns : attendue par le banc, mais non contrôlée par lui ; relue dans la copie du run, trois sur trois.
 - **Traces non relues avant l'extinction** : seul `audit-zot` l'a été. Le descellement (audit d'OpenBao), la suppression des pods de Chains et de la TSA et la création du run (`audit-k8s`) sont à relire dans Loki au prochain allumage ; des lignes ont pu se perdre à l'arrêt, comme le 23/12. *(Additif du 2026-12-25T19:40:58Z : relues dans Loki, présentes, voir [cadrage-consommateurs.md](cadrage-consommateurs.md).)*
+
+## Seconde pipeline, avec la tâche `6a97118d…` : prédictions (2026-12-27T17:31:24Z, avant toute répétition)
+
+La tâche `prefetch-gomod` a été signée de nouveau (image `6f9359b1…`). La pipeline cite son bundle par digest : elle est donc à signer de nouveau. `publier-fermeture` ne change pas. Le tag devient `closure-da50a7cc` ;
+le tag `closure` et les fichiers signés du 25/12 restent en place.
+
+| N° | Prédiction de la répétition (clés jetables) | Ce qui la démentirait |
+|---|---|---|
+| TK2-1 | Mêmes contrôles que le 25/12, sans écart ; la tâche signée redonne le bundle `6a97118d…` | un écart |
+| TK2-2 | Hors signature, une seule ligne diffère de la pipeline signée le 25/12 : le digest de `prefetch-gomod` | une autre ligne |

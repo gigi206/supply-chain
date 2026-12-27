@@ -3,26 +3,26 @@
 # vrai Zot, ni liste revue. Méthode de benchmarks/fermetures/{pipeline,bundles}.sh (26 et 27/11/2026, non touchés).
 #   repetition  deux clés jetables, effacées à la fin ; bundles dans un Zot jetable (127.0.0.1:5077)
 #   signer      même chemin avec la clé des tâches (lue par tkn, jamais affichée), SUR ACCORD du propriétaire : ACCORD='<réponse>' ;
-#               empreintes de la répétition exigées ; écrit pod/prefetch-sources-sample-app.closure.signee.yaml
+#               empreintes de la répétition exigées ; écrit pod/prefetch-sources-sample-app.closure-da50a7cc.signee.yaml (celle du 25/12/2026 reste à côté)
 # Usage (racine du worktree) : bash tekton_closure.sh repetition | signer
 set -uo pipefail
 export LC_ALL=C TZ=Europe/Paris KUBECONFIG=/dev/null; unset SOURCE_DATE_EPOCH   # tkn écrit l'époque 0 en heure locale : le digest en dépend
 ici=$(cd "$(dirname "$0")/.." && pwd); B=$ici/../../bricks; cd "$ici/../../.." || exit 1
 mode=${1:-}; case $mode in repetition|signer) ;; *) sed -n 2,8p "$0"; exit 64 ;; esac
-O=$HOME/.cache/supply-chain-poc/08; CLE=$O/secrets/taches.key; PUB=$O/pki/taches.pub; REG=sc-stockage.poc.test:5000; R=127.0.0.1:5077; TAG=closure
+O=$HOME/.cache/supply-chain-poc/08; CLE=$O/secrets/taches.key; PUB=$O/pki/taches.pub; REG=sc-stockage.poc.test:5000; R=127.0.0.1:5077; TAG=closure-da50a7cc   # le tag « closure » du 25/12/2026 reste en place
 GABARIT=$B/06-deb-sbuild/fermetures/prefetch-sources-sample-app.yaml; NOM=prefetch-sources-sample-app
 SERVICE=$O/travail/s4b-06/$NOM-signee.yaml   # pipeline en service (rejeu du 01/12/2026), lue seulement
-SORTIE=$ici/pod/$NOM.closure.signee.yaml
-T1=$ici/pod/prefetch-gomod.closure.signee.yaml; T2=$ici/pod/publier-fermeture.closure.signee.yaml
+SORTIE=$ici/pod/$NOM.closure-da50a7cc.signee.yaml
+T1=$ici/pod/prefetch-gomod.closure-da50a7cc.signee.yaml; T2=$ici/pod/publier-fermeture.closure.signee.yaml
 S1=$B/06-deb-sbuild/fermetures/prefetch-gomod.signee.yaml; S2=$B/08-trust-plane/politique/taches/publier-fermeture.signee.yaml
-SHA1=c49294526e6a086c860320431cdda40a07840481c3e39abbf9b658206760456e; SHA2=582b4299a321f70a0eadbf1880681302851588c3e4b8ee765601665281b3c1b4
-D1=sha256:fc02f34e5c76131c124e5a9e9eeca6a3cbe400c4ec4bc26b2ec1a541f874dcd7; D2=sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0
+SHA1=a29d3000ead86778424d4480c9b2f16e830b1e2a8b481f4e303e936d8d94a93f; SHA2=582b4299a321f70a0eadbf1880681302851588c3e4b8ee765601665281b3c1b4
+D1=sha256:6a97118d4241c997e8246c649fbf43422b185d3ee168067b16e0679a225e71ff; D2=sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0
 E1=sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f; E2=sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
 E3=sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71
 PAQUETS='[{"type": "gomod"}, {"type": "npm", "path": "web"}]'; DEPOT=$REG/builds/fermetures/essai
 # objet de l'accord, épinglé après la répétition : sha256 du rendu, puis de la signée hors ligne de signature
-RENDU=2f1d13d74276b0a887c2a81cec281c647c687310fa0ae6b9aa03b0334e622d98
-SANS_SIG=6c9471bd3feeecbc5a39c76bd625f2d76eafc7642f57498b9e349bc6d78f91d8
+RENDU=
+SANS_SIG=
 N=0; KO=0; pid=
 attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
 verifie() { tkn "$1" verify "$2" -K "$3" < /dev/null > "$W/verif.out" 2>&1 && echo acceptée || echo refusée; }
