@@ -1,0 +1,46 @@
+# Brique 16, Ubuntu 24.04, essai local du packaging de P : 2026-12-27T12:33:50Z, 2df27b0b
+## 0. entrées
+OK   arbre de travail propre hors 01-forgejo-sync : 0
+OK   mémoire (50027 Mo) et place de /home (109358 Mo) suffisantes : oui
+OK   EP-1 archive de Go = go-sha256 de la pipeline : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   EP-1 archive de Node = node-sha256 de la pipeline : 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
+OK   EP-1 chroot de BE1b = « chroot sans Go amont » de B : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+## 1. chroot de l'image : Go et Node ajoutés (commandes de construire-builder)
+OK   EP-2 tar avec Go = « chroot avec Go amont » de B : 978a326a0321efaeb3ec5a434cdd47c40cf5262428a1ec53192cee343e07e74b
+OK   EP-1 bin/node = node-bin-sha256 de la pipeline : 8d6c23efd53826dd23137d83c44b504c0909357067947bfc3245513ad42027c6
+OK   EP-2 tar avec Go et Node = « chroot avec Go et Node amont » de B : 3ec9419382ad17db2ab7f71d663a9b525690cda8004204e83e8e5a134da16eb7
+## 2. paquet source (commandes de construire-deb)
+OK   EP-3 source, version, suite, amont : sample-app 1.0.0-4~ubuntu2404u1 noble 1.0.0
+OK   EP-3 témoin : archive amont à la date de Debian 12 : d786142ee39a28a46dc206c25a8a14878923ebd61c3fa1b964f5187d6ec91234
+OK   EP-4 dpkg-source -b (racine Debian 13) : lignes écrites : 0
+  | I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:16]
+  | I: sample-app source: debian-watch-file-is-missing
+OK   EP-4 lintian du paquet source : code et étiquettes : 0 I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:16]|I: sample-app source: debian-watch-file-is-missing
+## 3. règles dans le chroot noble
+  | dpkg-source: warning: extracting unsigned source package (/w/src/sample-app_1.0.0-4~ubuntu2404u1.dsc)
+  | dpkg-source: info: extracting sample-app in sample-app-1.0.0
+  | dpkg-source: info: unpacking sample-app_1.0.0.orig.tar.gz
+  | dpkg-source: info: unpacking sample-app_1.0.0-4~ubuntu2404u1.debian.tar.xz
+  | RELEVE ubuntu 24.04, uid 1000, interfaces lo, node v26.15.0, /usr/bin/node absent
+OK   EP-5 relevé du chroot : ubuntu 24.04, uid 1000, interfaces lo, node v26.15.0, /usr/bin/node absent
+  | cd web && /usr/local/bin/node build.mjs
+  | go build -ldflags "-s -w -buildid= -X main.Version=1.0.0" -o sample-app .
+override_dh_auto_build : code 0 en 5 s
+OK   EP-6 override_dh_auto_build : 0
+OK   EP-6 Node appelé par son chemin complet : 1
+OK   EP-6 main.Version : X main.Version=1.0.0
+ÉCART EP-7 binaire = celui de Debian 13 et de Debian 12 : 0388a1214bdb70a594a4b5d3c40ea40742b1f303cb38b15fc870b38efa8a2a38 (attendu ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24)
+OK   EP-8 override_dh_auto_install : code, mode du binaire : 0 755
+## 4. compression du deb
+OK   EP-9 sous l'environnement de debian/rules : debian-binary control.tar.xz data.tar.xz
+OK   EP-9 témoin : défaut de dpkg-deb dans noble : debian-binary control.tar.zst data.tar.zst
+ÉCART EP-9 un processeur ou tous : même deb : différent (attendu égal)
+## 5. contre-épreuve : Node retiré du chroot
+  | cd web && /usr/local/bin/node build.mjs
+  | /bin/sh: 1: /usr/local/bin/node: not found
+  | make: *** [debian/rules:22: override_dh_auto_build] Error 127
+OK   EP-10 échec sans Node, aucun binaire : échec aucun
+## 6. effets
+OK   06/lintian/chroot : chemins plus récents que le repère : 0
+# fin 2026-12-27T12:34:16Z : 21 OK, 0 KO, 2 écart(s), 0 arrêt(s)
+dossier de travail effacé : oui

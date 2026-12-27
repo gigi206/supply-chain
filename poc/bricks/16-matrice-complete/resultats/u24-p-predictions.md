@@ -53,7 +53,13 @@ Script [`u24-p-essai.sh`](../u24-p-essai.sh), sur l'hôte, sans réseau. Node n'
 - cause lue dans sa règle (`Check/Nmu.pm`) : tout point dans la révision ;
 - la version devient **`1.0.0-4~ubuntu2404u1`**, comme les dépôts `…-ubuntu2404`. `dpkg --compare-versions` la place au-dessus de `~deb12u1`, sous `1.0.0-4` et sous un futur `~ubuntu2604u1`.
 
-Les prédictions EP-4 à EP-10 sont inchangées. Ni le script, ni ces retouches n'ont été relus : le conseiller était indisponible.
+**Passage 2** ([journal](u24-p-essai-passage2.log), fini à 12:34:16Z) : 21 contrôles tenus, dont Node et la compilation ; deux écarts, tous deux dus à l'essai :
+- **EP-7** : binaire `0388a121…` au lieu de `ce1a6502…`. La référence sort d'un deb, donc **après** `dh_strip` ; l'essai comparait un binaire brut. Diagnostic hors script : mêmes métadonnées Go, mêmes fichiers web, et `ce1a6502…` retrouvé après `strip`, avec celui de noble (2.42) comme avec celui de l'hôte (2.47).
+- **EP-9**, un ou tous les processeurs : `SOURCE_DATE_EPOCH` n'était pas posé, donc `dpkg-deb` inscrivait l'heure. Au vrai build, `dpkg-buildpackage` le pose.
+
+**Critères changés après ces résultats** : EP-7 porte sur le binaire allégé par le `strip` de noble, avec les options de `dh_strip` lues dans debhelper 13.24.2 (celui de noble n'est pas en cache) ; EP-9 pose `SOURCE_DATE_EPOCH`. Le passage 3 les rejoue.
+
+Ni le script, ni ces retouches n'ont été relus : le conseiller était indisponible.
 
 - **EP-6 en échec** : P n'est pas publié. **EP-7 en échec** : P reste possible, mais la différence doit être comprise avant D.
 - **Limite** : ni sbuild, ni `dh`. Le debhelper de noble et 33 autres paquets de construction ne sont pas en cache. Le build entier relève de D.

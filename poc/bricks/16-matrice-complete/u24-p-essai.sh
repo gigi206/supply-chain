@@ -49,7 +49,7 @@ dans() { # racine commande… : espace sans réseau, uid 1000 ; /w = $W/w ; chro
 regle() { # nom cible : make -f debian/rules, avec un complément de makefile sous /w ; code dans RC
   RC=0
   # shellcheck disable=SC2016
-  dans "$W/noble" sh -c 'cd /w/noble/sample-app-1.0.0 && make -f debian/rules -f /w/complement.mk "$1"' _ "$2" > "$W/$1.out" 2>&1 || RC=$?
+  dans "$W/noble" sh -c 'cd /w/noble/sample-app-1.0.0 && SOURCE_DATE_EPOCH=$2 make -f debian/rules -f /w/complement.mk "$1"' _ "$2" "$SDE" > "$W/$1.out" 2>&1 || RC=$?
 }
 nettoyer() {
   if [ -e "$HOME/.cache/supply-chain-poc/16/u24-p-essai" ]; then
@@ -88,6 +88,7 @@ principal() {
   find "$W/w/debian" -exec touch {} +
   c=$W/w/debian/changelog
   src=$(dpkg-parsechangelog -l "$c" -SSource); ver=$(dpkg-parsechangelog -l "$c" -SVersion); sde=$(dpkg-parsechangelog -l "$c" -STimestamp); amont=${ver%-*}
+  SDE=$sde
   attendu "EP-3 source, version, suite, amont" "$src $ver $(dpkg-parsechangelog -l "$c" -SDistribution) $amont" "sample-app 1.0.0-4~ubuntu2404u1 noble 1.0.0"
   cp -a "$SRC" "$W/w/src/$src-$amont"
   # témoin de l'arbre : archive amont refaite à la date de Debian 12, comparée au journal de son banc
@@ -114,7 +115,8 @@ principal() {
   # complément : cible qui empaquette un arbre témoin, pour lire la compression sous l'environnement exporté par debian/rules
   # shellcheck disable=SC2016
   printf '%s\n' 'essai-deb:' '	mkdir -p /w/t/DEBIAN' "	printf 'Package: t\\nVersion: 1\\nArchitecture: all\\nMaintainer: E <e@example.invalid>\\nDescription: t\\n' > /w/t/DEBIAN/control" \
-    '	cp sample-app /w/t/' '	dpkg-deb --root-owner-group -b /w/t /w/t.deb' '	env -u DPKG_DEB_COMPRESSOR_TYPE dpkg-deb --root-owner-group -b /w/t /w/t-defaut.deb' '	taskset -c 0 dpkg-deb --root-owner-group -b /w/t /w/t-un.deb' | ns tee "$W/w/complement.mk" > /dev/null
+    '	cp sample-app /w/t/' '	dpkg-deb --root-owner-group -b /w/t /w/t.deb' '	env -u DPKG_DEB_COMPRESSOR_TYPE dpkg-deb --root-owner-group -b /w/t /w/t-defaut.deb' '	taskset -c 0 dpkg-deb --root-owner-group -b /w/t /w/t-un.deb' \
+    'essai-strip:' '	strip --remove-section=.comment --remove-section=.note -o /w/allege sample-app' | ns tee "$W/w/complement.mk" > /dev/null
   t=$(date +%s); regle build override_dh_auto_build
   extrait < "$W/build.out" | tail -n 12
   echo "override_dh_auto_build : code $RC en $(($(date +%s) - t)) s"
@@ -122,7 +124,10 @@ principal() {
   [ "$RC" = 0 ] || return
   attendu "EP-6 Node appelé par son chemin complet" "$(grep -c '^cd web && /usr/local/bin/node build.mjs$' "$W/build.out" || true)" 1
   attendu "EP-6 main.Version" "$(grep -o 'X main.Version=[^"]*' "$W/build.out" | sort -u)" "X main.Version=1.0.0"
-  mesure "EP-7 binaire = celui de Debian 13 et de Debian 12" "$(ns cat "$W/w/noble/sample-app-1.0.0/sample-app" | sha256sum | cut -c1-64)" "$BINAIRE"
+  echo "binaire brut : sha256 $(ns cat "$W/w/noble/sample-app-1.0.0/sample-app" | sha256sum | cut -c1-64)"
+  # le binaire de référence sort d'un deb : dh_strip l'a allégé (ses options pour un exécutable, lues dans debhelper 13.24.2)
+  regle strip essai-strip
+  mesure "EP-7 binaire allégé par le strip de noble = celui de Debian 13 et de Debian 12" "$(ns cat "$W/w/allege" 2> /dev/null | sha256sum | cut -c1-64)" "$BINAIRE"
   regle install override_dh_auto_install
   attendu "EP-8 override_dh_auto_install : code, mode du binaire" "$RC $(ns stat -c %a "$W/w/noble/sample-app-1.0.0/debian/sample-app/usr/bin/sample-app" 2> /dev/null)" "0 755"
   echo "## 4. compression du deb"
@@ -140,7 +145,7 @@ principal() {
   attendu "06/lintian/chroot : chemins plus récents que le repère" "$(ns find "$LINTIAN" -xdev -newer "$W/repere" | wc -l)" 0
 }
 PROPRE=$(git status --porcelain | grep -v ' poc/bricks/01-forgejo-sync/README.md$' | grep -c . || true)
-RC=0
+RC=0; SDE=
 trap 'nettoyer | tee -a "$J"' EXIT
 principal 2>&1 | sed -u -e "s#$HOME#~#g" -e 's/@/(at)/g' | tee "$J"
 echo "# fin $(date -u +%FT%TZ) : $(grep -c '^OK ' "$J") OK, $(grep -c '^KO ' "$J") KO, $(grep -c '^ÉCART ' "$J") écart(s), $(grep -c '^ARRÊT ' "$J") arrêt(s)" | tee -a "$J"
