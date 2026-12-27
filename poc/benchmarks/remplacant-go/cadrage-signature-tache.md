@@ -61,3 +61,11 @@ L'image change (binaire `da50a7cc…`), donc la tâche est à signer de nouveau.
 **Hors de cet accord** : la pipeline, qui cite le bundle de la tâche et sera à signer ensuite ; les bundles dans Zot ; la liste revue ; la mise en service. openssl est toujours en 3.5.9 dans l'image.
 
 **Conditions relues** (2026-12-27T14:35:15Z) : pod d'essai réussi, et tri des avis transposé à la nouvelle image ([cadrage-tri-avis.md](cadrage-tri-avis.md), dernière section), avec ses réserves.
+
+## Seconde signature réelle (2026-12-27T17:31:05Z)
+
+**Tâche signée avec la clé des tâches**, sur l'accord du propriétaire : « Oui », en réponse à « Je signe la tâche `prefetch-gomod` avec la clé des tâches ? ».
+- Journal : [resultats/signature-tache-da50a7cc-reelle.txt](resultats/signature-tache-da50a7cc-reelle.txt), de 17:30:56Z à 17:30:57Z, 27 contrôles, 0 écart ; les deux empreintes de l'accord sont retrouvées.
+- Fichier : [pod/prefetch-gomod.closure-da50a7cc.signee.yaml](pod/prefetch-gomod.closure-da50a7cc.signee.yaml), sha256 `a29d3000ead86778424d4480c9b2f16e830b1e2a8b481f4e303e936d8d94a93f` ; relu à part, accepté par `taches.pub`. Hors signature, seule
+  la ligne de l'image diffère de la tâche du 24/12.
+- Bundle prévu : `sha256:6a97118d4241c997e8246c649fbf43422b185d3ee168067b16e0679a225e71ff`, calculé dans un Zot jetable. **Ni publié, ni inscrit dans la liste revue.** Hermeto reste en service.
