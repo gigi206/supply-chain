@@ -142,3 +142,16 @@ le tag `closure` et les fichiers signés du 25/12 restent en place.
 |---|---|---|
 | TK2-1 | Mêmes contrôles que le 25/12, sans écart ; la tâche signée redonne le bundle `6a97118d…` | un écart |
 | TK2-2 | Hors signature, une seule ligne diffère de la pipeline signée le 25/12 : le digest de `prefetch-gomod` | une autre ligne |
+
+### Verdicts de la répétition (2026-12-27T17:31:39Z)
+
+**TK2-1 et TK2-2 tenues.** Première répétition : 51 contrôles, 0 écart ; empreintes épinglées ; seconde : 53 contrôles, 0 écart ([journal](resultats/tekton-da50a7cc-repetition.txt)). En changeant le seul digest de
+`prefetch-gomod` dans la pipeline signée le 25/12, on retrouve l'empreinte hors signature. La clé des tâches n'a pas été lue ; `signer` sans accord s'arrête.
+
+**Objet de l'accord à demander**
+- rendu : `cbc857ace1def446295bd378407d4f902a9115ffd0810713109a331076f31bb3`
+- signée, hors ligne de signature : `3c9f8a33311fe736757fdf64a13065349fd247e8cf89d3e13ac38289bbc96d34`
+- écrite dans `pod/prefetch-sources-sample-app.closure-da50a7cc.signee.yaml`.
+
+**Hors de cet accord** : bundles dans Zot, allumage, run Tekton, liste revue, mise en service. `tekton_cluster.sh` reste à adapter après la signature, qui fixe le digest du bundle ; `publier-fermeture` étant déjà dans Zot,
+seuls deux bundles seront à pousser.

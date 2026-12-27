@@ -21,8 +21,8 @@ E1=sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f; E2=s
 E3=sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71
 PAQUETS='[{"type": "gomod"}, {"type": "npm", "path": "web"}]'; DEPOT=$REG/builds/fermetures/essai
 # objet de l'accord, épinglé après la répétition : sha256 du rendu, puis de la signée hors ligne de signature
-RENDU=
-SANS_SIG=
+RENDU=cbc857ace1def446295bd378407d4f902a9115ffd0810713109a331076f31bb3
+SANS_SIG=3c9f8a33311fe736757fdf64a13065349fd247e8cf89d3e13ac38289bbc96d34
 N=0; KO=0; pid=
 attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
 verifie() { tkn "$1" verify "$2" -K "$3" < /dev/null > "$W/verif.out" 2>&1 && echo acceptée || echo refusée; }
