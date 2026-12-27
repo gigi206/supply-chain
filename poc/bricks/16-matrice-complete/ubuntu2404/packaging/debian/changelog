@@ -1,4 +1,4 @@
-sample-app (1.0.0-4~ubuntu24.04u1) noble; urgency=medium
+sample-app (1.0.0-4~ubuntu2404u1) noble; urgency=medium
 
   * Reconstruction pour Ubuntu 24.04 noble (brique 16), à partir de 1.0.0-4 :
     verrou de construction propre à noble (verrou-deb.txt, jalon L2c).

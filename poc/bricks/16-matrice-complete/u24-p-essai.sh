@@ -31,7 +31,6 @@ SEUIL_MO=6000
 DISQUE_MO=10000
 for x in "$J" "$W"; do test ! -e "$x" || { echo "existe déjà : $x"; exit 1; }; done
 for x in "$LINTIAN/usr/bin/lintian" "$TAR" "$GO" "$NODE" "$SRC/main.go" "$PKG/debian/rules" "$JB" "$JD"; do test -s "$x" || { echo "absent ou vide : $x"; exit 1; }; done
-command -v pivot_root > /dev/null || { echo "pivot_root absent"; exit 1; }
 KO=0; ECARTS=0
 attendu() { if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
 mesure() { if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "ÉCART $1 : $2 (attendu $3)"; ECARTS=$((ECARTS + 1)); fi; }
@@ -40,13 +39,12 @@ h256() { sha256sum < "$1" | cut -c1-64; }
 ns() { unshare --map-auto --map-root-user "$@"; }
 extrait() { sed 's/^/  | /' | cut -c1-220; }
 param() { N=$1 yq '.spec.tasks[] | select(.name == "construire") | .params[] | select(.name == strenv(N)) | .value' "$PI"; }
-dans() { # racine commande… : espace sans réseau, uid 1000 ; /w = $W/w (montage de u24-sb089.sh)
+dans() { # racine commande… : espace sans réseau, uid 1000 ; /w = $W/w ; chroot simple : aucun espace imbriqué ici, et noble n'a pas umount
   # shellcheck disable=SC2016
   unshare --map-auto --map-root-user -n -m -p --fork bash -c 'set -e; r=$1; w=$2; c=$3; shift 3
     mkdir -p "$r/dev" "$r/proc" "$r/sys" "$r/w"; mount --rbind "$r" "$r"
     mount --rbind /dev "$r/dev"; mount -t proc proc "$r/proc"; mount --rbind /sys "$r/sys"; mount --bind "$w" "$r/w"
-    cd "$r"; pivot_root . mnt; cd /; umount -l /mnt
-    exec chroot --userspec=1000:1000 / /usr/bin/env -i PATH="$c" LC_ALL=C HOME=/w/home TMPDIR=/w "$@"' _ "$1" "$W/w" "$CHEMIN" "${@:2}"
+    exec chroot --userspec=1000:1000 "$r" /usr/bin/env -i PATH="$c" LC_ALL=C HOME=/w/home TMPDIR=/w "$@"' _ "$1" "$W/w" "$CHEMIN" "${@:2}"
 }
 regle() { # nom cible : make -f debian/rules, avec un complément de makefile sous /w ; code dans RC
   RC=0
@@ -90,7 +88,7 @@ principal() {
   find "$W/w/debian" -exec touch {} +
   c=$W/w/debian/changelog
   src=$(dpkg-parsechangelog -l "$c" -SSource); ver=$(dpkg-parsechangelog -l "$c" -SVersion); sde=$(dpkg-parsechangelog -l "$c" -STimestamp); amont=${ver%-*}
-  attendu "EP-3 source, version, suite, amont" "$src $ver $(dpkg-parsechangelog -l "$c" -SDistribution) $amont" "sample-app 1.0.0-4~ubuntu24.04u1 noble 1.0.0"
+  attendu "EP-3 source, version, suite, amont" "$src $ver $(dpkg-parsechangelog -l "$c" -SDistribution) $amont" "sample-app 1.0.0-4~ubuntu2404u1 noble 1.0.0"
   cp -a "$SRC" "$W/w/src/$src-$amont"
   # témoin de l'arbre : archive amont refaite à la date de Debian 12, comparée au journal de son banc
   a=$(sed -n 's/^.*(SOURCE_DATE_EPOCH \([0-9]*\)) : sample-app_1.0.0.orig.tar.gz \([0-9a-f]\{64\}\).*/\1 \2/p' "$JD" | sort -u)

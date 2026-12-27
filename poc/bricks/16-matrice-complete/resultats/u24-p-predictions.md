@@ -15,7 +15,7 @@ D construira le deb avec ces deux entrées et l'image `c04cb4ae…` de [B](u24-r
 
 | Fichier | Différence |
 |---|---|
-| `changelog` | une entrée en tête : `1.0.0-4~ubuntu24.04u1`, `noble`, datée du 27/12 12:30:51Z (`Timestamp` 1798374651, futur `SOURCE_DATE_EPOCH` du deb) |
+| `changelog` | une entrée en tête : `1.0.0-4~ubuntu2404u1`, `noble`, datée du 27/12 12:30:51Z (`Timestamp` 1798374651, futur `SOURCE_DATE_EPOCH` du deb) |
 | `control` | `nodejs` retiré de `Build-Depends` (écrit à L2) |
 | `rules` | deux changements, ci-dessous |
 | `verrou-deb.txt` | copie du verrou de L2c (152 lignes, `547b71f1…`) |
@@ -47,6 +47,13 @@ Script [`u24-p-essai.sh`](../u24-p-essai.sh), sur l'hôte, sans réseau. Node n'
 | EP-8 | installation : mode 755 | haute |
 | EP-9 | deb témoin en `.tar.xz` sous l'environnement de `rules`, en `.tar.zst` sans lui ; identique avec un ou tous les processeurs | haute |
 | EP-10 | sans Node, la construction échoue et ne laisse aucun binaire | haute |
+
+**Passage 1** ([journal](u24-p-essai-passage1.log), 12:32:55Z à 12:33:06Z) : EP-1 à EP-3 tenues, EP-2 à l'octet. Arrêt ensuite sur une erreur de mon script : il appelait `umount`, absent de noble. Un écart, utile :
+- lintian juge la version `1.0.0-4~ubuntu24.04u1` du [dessin](u24-dessin.md) comme celle d'une mise à jour par un tiers (« W: maintainer-upload-has-incorrect-version-number ») ;
+- cause lue dans sa règle (`Check/Nmu.pm`) : tout point dans la révision ;
+- la version devient **`1.0.0-4~ubuntu2404u1`**, comme les dépôts `…-ubuntu2404`. `dpkg --compare-versions` la place au-dessus de `~deb12u1`, sous `1.0.0-4` et sous un futur `~ubuntu2604u1`.
+
+Les prédictions EP-4 à EP-10 sont inchangées. Ni le script, ni ces retouches n'ont été relus : le conseiller était indisponible.
 
 - **EP-6 en échec** : P n'est pas publié. **EP-7 en échec** : P reste possible, mais la différence doit être comprise avant D.
 - **Limite** : ni sbuild, ni `dh`. Le debhelper de noble et 33 autres paquets de construction ne sont pas en cache. Le build entier relève de D.
@@ -89,7 +96,7 @@ Script [`u24-p-essai.sh`](../u24-p-essai.sh), sur l'hôte, sans réseau. Node n'
 ## Ce qui deviendra définitif
 
 Zot ne permet pas d'effacer :
-- la version **`1.0.0-4~ubuntu24.04u1`** ;
+- la version **`1.0.0-4~ubuntu2404u1`** ;
 - le dépôt **`builds/fermetures/sample-app-ubuntu2404`** ;
 - l'étiquette **`16-u24`** sur le packaging et sur la pipeline.
 

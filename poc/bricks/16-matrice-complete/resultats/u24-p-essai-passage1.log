@@ -1,0 +1,24 @@
+# Brique 16, Ubuntu 24.04, essai local du packaging de P : 2026-12-27T12:32:55Z, 7c937e68
+## 0. entrées
+OK   arbre de travail propre hors 01-forgejo-sync : 0
+OK   mémoire (50686 Mo) et place de /home (109719 Mo) suffisantes : oui
+OK   EP-1 archive de Go = go-sha256 de la pipeline : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   EP-1 archive de Node = node-sha256 de la pipeline : 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
+OK   EP-1 chroot de BE1b = « chroot sans Go amont » de B : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+## 1. chroot de l'image : Go et Node ajoutés (commandes de construire-builder)
+OK   EP-2 tar avec Go = « chroot avec Go amont » de B : 978a326a0321efaeb3ec5a434cdd47c40cf5262428a1ec53192cee343e07e74b
+OK   EP-1 bin/node = node-bin-sha256 de la pipeline : 8d6c23efd53826dd23137d83c44b504c0909357067947bfc3245513ad42027c6
+OK   EP-2 tar avec Go et Node = « chroot avec Go et Node amont » de B : 3ec9419382ad17db2ab7f71d663a9b525690cda8004204e83e8e5a134da16eb7
+## 2. paquet source (commandes de construire-deb)
+OK   EP-3 source, version, suite, amont : sample-app 1.0.0-4~ubuntu24.04u1 noble 1.0.0
+OK   EP-3 témoin : archive amont à la date de Debian 12 : d786142ee39a28a46dc206c25a8a14878923ebd61c3fa1b964f5187d6ec91234
+OK   EP-4 dpkg-source -b (racine Debian 13) : lignes écrites : 0
+  | W: sample-app source: maintainer-upload-has-incorrect-version-number 1.0.0-4~ubuntu24.04u1 [debian/changelog:1]
+  | I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:16]
+  | I: sample-app source: debian-watch-file-is-missing
+ÉCART EP-4 lintian du paquet source : code et étiquettes : 0 I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:16]|I: sample-app source: debian-watch-file-is-missing|W: sample-app source: maintainer-upload-has-incorrect-version-number 1.0.0-4~ubuntu24.04u1 [debian/changelog:1] (attendu 0 I: sample-app source: debian-rules-parses-dpkg-parsechangelog [debian/rules:16]|I: sample-app source: debian-watch-file-is-missing)
+## 3. règles dans le chroot noble
+ARRÊT dpkg-source -x ou Node dans noble
+  | _: line 4: umount: command not found
+# fin 2026-12-27T12:33:06Z : 11 OK, 0 KO, 1 écart(s), 1 arrêt(s)
+dossier de travail effacé : oui
