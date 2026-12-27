@@ -1,0 +1,11 @@
+# origine du dépôt builds/scan/sample-app-deb apparu pendant B, lectures seules, 2026-12-27T11:56:37Z
+relevé du catalogue par l'étape build : après 2026-12-27T11:42:20Z (171 dépôts, sans builds/scan/sample-app-deb)
+CronJob scan-sample-app-deb : plan « 15 11 * * * » Etc/UTC, dernier passage planifié 2026-12-27T11:15:00Z
+Job scan-sample-app-deb-29972835, du CronJob scan-sample-app-deb : prévu 2026-12-27T11:15:00Z, créé 2026-12-27T11:39:09Z, fini 2026-12-27T11:43:20Z, réussi 1
+journal du Job : 2026-12-27T11:43:16.941787562Z PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app-deb@sha256:212f3b3d8e3607b7a324d27806bb755c60ef24984e77975225ffd82770747b72, referrer de sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+audit de Zot, lignes nommant builds/scan/sample-app-deb de 11:37:30Z à 11:42:30Z : 0
+audit de Zot, lignes nommant builds/scan/sample-app-deb de 11:37:30Z à 11:43:10Z : 0
+audit de Zot, lignes nommant builds/scan/sample-app-deb de 11:37:30Z à 11:43:30Z : 5
+audit de Zot, lignes nommant builds/scan/sample-app-deb de 11:37:30Z à 11:45:30Z : 5
+audit de Zot, lignes nommant builds/scan/sample-app-deb de 11:37:30Z à 11:53:00Z : 5
+# fin : 2026-12-27T11:56:37Z

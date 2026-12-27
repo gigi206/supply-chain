@@ -199,3 +199,36 @@ L'attente ajoutée à `build` a été commitée avant sa relecture, faite ensuit
 - Réponse, le 2026-12-27T10:46:26Z : « Demande aux autres sessions de faire le ménage dans /tmp ex expliquant que tu vas démarrer les vm ». **Lue par la session comme un accord pour allumer et lancer**, dans les limites de la question ; ce n'est pas le « 1 » proposé, et cette lecture est annoncée au propriétaire.
 - **Ordre** : une autre session joue un rejeu complet sur l'hôte depuis 10:36:47Z, à la demande du propriétaire selon elle. L'allumage attend sa fin, annoncée vers 12:00Z, puis le seuil de mémoire.
 - Le marqueur `vm-demarrees` du passage 1 est renommé `vm-demarrees-passage1`.
+
+## Résultat (27/12/2026) : B tenu, un contrôle en écart, expliqué
+
+| Étape | Fin (UTC) | Résultat |
+|---|---|---|
+| [`vm-demarrer`](u24-r13-b-vm-demarrer.log) | 11:40:36Z | tout répond en 176 s ; 51 361 Mo disponibles avant l'allumage |
+| [`alloy`](u24-r13-b-alloy.log) | 11:40:48Z | 457 lignes d'événements transmises |
+| [`reprise`](u24-r13-b-reprise.log) | 11:42:15Z | 73 contrôles, 0 écart |
+| [`build`](u24-r13-b-build.log) | — | 233 contrôles tenus, **1 écart** ; pas de ligne de fin, le script rend 1 |
+| [`vm-arreter`](u24-r13-b-vm-arreter.log) | 11:58:16Z | trois VM éteintes en 94 s, après lecture du journal de `build` |
+
+- **Critère (RB-17) tenu** : image `sha256:c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a`, égale au banc, construite et publiée par Tekton. Aucune relance.
+- **PipelineRun** `b-16-u24-r13-builder-1` (uid `48133c64-2722-421b-bd21-bf1d6e31b484`), créé à 11:45:34Z, réussi en 430 s. `prefetch` 205 s, `prefetch-noble` 47 s, `construire` 163 s, `publier` 13 s ; `preparer` 12 s, en parallèle de `prefetch`.
+- **Journaux et tmpfs** (RB-14 à RB-16) égaux au banc.
+- **Chaîne de confiance** (RB-19 à RB-21) : exécution et cinq tâches signées par Chains, provenance vérifiée par sa clé avec les 14 dépendances attendues, aucune des 15 empreintes exclues, horodatage passé de 0 à 2.
+- **Grafana** (RB-22, RB-24) : journaux des cinq pods, 115 lignes d'événements, audit de Zot en hausse, une ligne d'audit pour la suppression de l'ancien run.
+- **Disque de `sc-stockage`** : 0,5973 puis 0,601.
+
+### L'écart : un dépôt nouveau, qui ne vient pas de B
+
+Le script compte **tout** nom neuf au catalogue ; RB-18, elle, écrivait « aucun neuf **dû à B** ». Le nom est `builds/scan/sample-app-deb`. [Preuve lue avant l'arrêt des VM](u24-r13-b-ecart-catalogue.log) :
+
+- le CronJob `scan-sample-app-deb`, prévu à 11:15 VM éteintes, a été rattrapé à 11:39:09Z par l'allumage, et a réussi à 11:43:20Z ;
+- son journal dit avoir publié dans ce dépôt à 11:43:16Z ;
+- l'audit de Zot compte 0 ligne sur ce nom jusqu'à 11:43:10Z, 5 à 11:43:30Z, puis plus aucune jusqu'à 11:53:00Z.
+
+RB-18 est donc tenue telle qu'elle est écrite, et le contrôle du script était trop strict. Je ne l'avais pas prévu : **un allumage rattrape les scans quotidiens manqués**. Pourquoi ce dépôt n'existait plus avant n'est pas établi. Le script n'est pas modifié et l'étape n'est pas rejouée.
+
+### Non établi
+
+Un vrai paquet construit avec cette image ; la porte, qui ne connaît pas encore ces tâches.
+
+**Laissés en place** : le PipelineRun, ses TaskRuns et pods, son volume de 2 Gi, l'image, ses signatures et ses horodatages ; sur l'hôte, `16/u24-b-archives` et `16/u24-r13-b-pieces`, hors git.
