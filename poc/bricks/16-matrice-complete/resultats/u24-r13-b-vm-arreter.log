@@ -1,0 +1,12 @@
+# u24-r13-b.sh vm-arreter, 2026-12-27T11:56:42Z, HEAD cc365634, script b866ab550fa6ab47
+accord du propriétaire, recopié : « Retirer et lancer (Reco.) : « 1 », 2026-12-25T22:46:07Z ; second allumage : « tu vas démarrer les vm », 2026-12-27T10:46:26Z »
+avant : sc-stockage allumée ; sc-confiance allumée ; sc-build allumée ; réseau supply-chain-poc actif ; mémoire disponible 27203 Mo ; /home 119288 Mo libres
+VM démarrées par vm-demarrer, seules arrêtées : sc-stockage sc-confiance sc-build
+sc-stockage : arrêt demandé à 2026-12-27T11:56:42Z
+sc-confiance : arrêt demandé à 2026-12-27T11:56:42Z
+sc-build : arrêt demandé à 2026-12-27T11:56:42Z
+OK   sc-stockage : éteinte
+OK   sc-confiance : éteinte
+OK   sc-build : éteinte
+après : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 51494 Mo ; /home 117577 Mo libres ; 94 s
+# fin de l'étape vm-arreter : 2026-12-27T11:58:16Z
