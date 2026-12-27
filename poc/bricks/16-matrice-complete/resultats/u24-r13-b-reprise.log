@@ -1,0 +1,144 @@
+# u24-r13-b.sh reprise, 2026-12-27T11:40:57Z, HEAD 225d27b2, script b866ab550fa6ab47
+accord du propriétaire, recopié : « Retirer et lancer (Reco.) : « 1 », 2026-12-25T22:46:07Z ; second allumage : « tu vas démarrer les vm », 2026-12-27T10:46:26Z »
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+OK   étape vm-demarrer : journal : suivi et égal à HEAD
+OK   étape vm-demarrer : ligne de fin : 1
+OK   étape alloy : journal : suivi et égal à HEAD
+OK   étape alloy : ligne de fin : 1
+## valeurs lues dans les fichiers
+OK   pipeline 16-u24-r13 : une seule valeur : 1
+OK   construire-builder 16-u24-r13 : une seule valeur : 1
+OK   prefetch-deb 16-u24 : une seule valeur : 1
+OK   preparer-builder 16-u24 : une seule valeur : 1
+OK   ancienne pipeline 16-u24 : une seule valeur : 1
+OK   ancienne construire-builder 16-u24 : une seule valeur : 1
+OK   sha256 du fichier signé (u24-r13-t2-signer-pipeline.log) : une seule valeur : 1
+OK   pipeline 16-d12 : une seule valeur : 1
+OK   prefetch-deb 16-d12 : une seule valeur : 1
+OK   construire-builder 16-d12 : une seule valeur : 1
+OK   pipeline de C3 : une seule valeur : 1
+OK   prefetch-deb de C2 : une seule valeur : 1
+OK   construire-builder de C2 : une seule valeur : 1
+OK   pipeline 07d (C3-15 avant) : une seule valeur : 1
+OK   ancienne prefetch-deb (PF de pipeline-go.sh) : une seule valeur : 1
+OK   ancienne construire-builder (CB de pipeline-go.sh) : une seule valeur : 1
+OK   preparer-builder de la 07d (PB de pipeline-go.sh) : une seule valeur : 1
+OK   publier-image (PU de pipeline-go.sh) : une seule valeur : 1
+OK   archive Go (banc) : une seule valeur : 1
+OK   archive Node (banc) : une seule valeur : 1
+OK   InRelease noble (banc) : une seule valeur : 1
+OK   InRelease noble-security (banc) : une seule valeur : 1
+OK   InRelease trixie (pipeline-go.sh) : une seule valeur : 1
+OK   InRelease bookworm (d12-t-banc.log) : une seule valeur : 1
+OK   InRelease bookworm-security (d12-t-banc.log) : une seule valeur : 1
+OK   graine trixie (c2-taches-pods.log) : une seule valeur : 1
+OK   InRelease trixie (banc) : une seule valeur : 1
+OK   InRelease trixie du banc = pipeline-go.sh : 0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675
+OK   manifeste du banc : une seule valeur : 1
+OK   ancienne image noble (u24-b-build.log) : une seule valeur : 1
+OK   uid de b-16-u24-builder-1 : une seule valeur : 1
+OK   PipelineRun rendu de b-16-u24-builder-1 (u24-b-sec.log) : une seule valeur : 1
+OK   manifeste de bookworm (d12-t-banc.log) : une seule valeur : 1
+OK   uid de b-16-d12-builder-1 : une seule valeur : 1
+OK   PipelineRun rendu de bookworm (d12-b-sec.log) : une seule valeur : 1
+OK   lot de certificats (banc) : une seule valeur : 1
+OK   E8 memory.peak (octets) (bornes, builder.log du rejeu) : une seule valeur : 1
+  PIPE_B=sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:25756fe74e7054fdbc458f66843d849bdc72c323f3b887a0288fc89c85af8e13
+  PD_B=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+  PP_B=sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:a4ec4cdec51d52068f4c4f8484d3f96196c6e44fd7e10e068273044d82ccc9d6
+  CB_B=sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:6802c974d5822c3717e50080404b61b0255e3152c8bcf8a4e9704e4e3555b127
+  SHA_SP=ae479b97a0cae80b1fa4c2553e93f697078e58268704d7c4bbda1e78659a627e
+  PIPE_A=sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:858edfad2b8d71817ec790ca623fa5a612680768b953bc800566c41229af7be9
+  CB_A=sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:3a3c57c42bfc835589b49a0edada429879190066e0d8b4eb47318ca4cbca1bcd
+  MANIF_A=sha256:4f4bc2bc5aad22a67f79d7b5eea7b5efe7f10fdd395c6aeb3bd03dcc80f72c39
+  UID_A=0b2565a1-bf4a-4b59-81b2-e672eec258d5
+  SHA_PR_A=5cfea240a21a46d6385e3173d7e142827a22eec623e993a8aba267457d6d7813
+  GRAINE_I=sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  PIPE_D=sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:433eeb03c3d2c28e153cb34ef87f4bb99cfb25231b58bf4a06ca6baccf2cb845
+  PD_D=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+  CB_D=sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+  PIPE_C3=sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577
+  PD_C2=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+  CB_C2=sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:4a50d53749f569abbea916ee6220fedbd102a236b9fccccd60695f339b1820a5
+  PIPE07D=sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:271dbb2fe442216829966bfe1ec15ec55723f0749be6d6fccaec381446d20bd8
+  PF_ANCIEN=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5
+  CB_ANCIEN=sc-stockage.poc.test:5000/tekton/tasks/construire-builder@sha256:ee7e49ac874057de91de7dbf22615980a09747e22f945529a59c52b979f8c6ed
+  PB=sc-stockage.poc.test:5000/tekton/tasks/preparer-builder@sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+  PU=sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+  GO_A=2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399
+  NODE_A=dcfc491f4db505a37f5a5e3df27f71f1e185782c38306e21d3cc8f39829002e4
+  INREL_N=cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+  INREL_NS=b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+  INREL=0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675
+  INREL_M=77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+  INREL_S=ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+  GRAINE=sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  MANIF=sha256:c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a
+  MANIF_D=sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b
+  UID_D=4317d130-c85e-4849-b4af-f0cba3b1fea8
+  SHA_PR_D=0acc610f0db72c92b55aaa50692bf20995575582ffc74691aef1308974f1321a
+  CA_SHA=b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+  OUTILS_H=sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  AMORCE=sc-stockage.poc.test:5000/amont/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+  AMORCE_DEB=sc-stockage.poc.test:5000/amont/library/debian@sha256:7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392
+  E8C=1800613889 6442450944
+OK   amorce noble : dépôt et préfixe prédit : sc-stockage.poc.test:5000/amont/library/ubuntu@sha256:b7521181
+OK   graine de l'étape construire = graine trixie du dépôt (digest) : sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+OK   OUTILS_H épinglée par digest : 1
+OK   AMORCE épinglée par digest : 1
+OK   AMORCE_DEB épinglée par digest : 1
+OK   GRAINE épinglée par digest : 1
+OK   GRAINE_I épinglée par digest : 1
+OK   lot de certificats : préfixe prédit : b918b8b1
+OK   empreintes exclues (RB-20) : 15 271dbb2f 3a3c57c4 433eeb03 4a50d537 4dac0609 4e91e6d9 4f4bc2bc 7378260c 77737fa4 858edfad ae07932d b4635986 c97c73d4 ee7e49ac fda4f065
+## RB-4 : OpenBao, TSA, Chains
+avant : openbao-0 Ready=False (sonde : bao status, prêt = descellé) ; TSA 0/1 2026-12-25T23:38:26Z ; Chains 0/1 2026-12-25T23:38:31Z
+[confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh deverrouiller controle
+# openbao.sh deverrouiller, 2026-12-27T11:40:58Z
+{"sealed":false,"t":1,"n":1,"progress":0}
+{"initialized":true,"sealed":false,"version":"2.7.2","storage_type":"raft","ha_enabled":true}
+# openbao.sh controle, 2026-12-27T11:41:01Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
+OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
+OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
+deployment "timestamp-authority" successfully rolled out
+deployment "tekton-chains-controller" successfully rolled out
+OK   RB-4 pods de la TSA et de Chains nés après le descellement (2026-12-27T11:40:58Z) : oui
+OK   RB-4 openbao-0 prêt : True
+OK   RB-4 TSA et Chains prêtes : 1/1 1/1
+[confiance:tsa] $ poc/bricks/08-trust-plane/tsa.sh temoin
+# tsa.sh temoin, 2026-12-27T11:41:09Z
+[ligne masquée : motif jeton|token]
+JOINT|essai 1
+Generating a new signed timestamp
+Artifact timestamped at 2026-12-27 11:41:11 +0000 UTC
+Wrote timestamp response to temoin.tsr
+VERIFICATION_TIMESTAMP_CLI|Successfully verified timestamp temoin.tsr
+OK   chaîne servie par le TSA = chaîne émise (feuille de la clé Transit, racine TSA)
+Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Dec 27 11:41:11 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x25C4ACB597D8B3615E509E18CB91AA79D035B2C8 TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
+[ligne masquée : motif jeton|token]
+[ligne masquée : motif jeton|token]
+[ligne masquée : motif jeton|token]
+OK   RB-4 témoin de la TSA : lignes OK du journal, sans KO : 4 0
+OK   RB-4 empreinte de la clé chains relue : 1
+## RB-4 : un passage du CronJob horodatage après la reprise
+passage horodatage-29972862 : ATTESTATIONS_ILLISIBLES 1 ; DEJA_HORODATEE 98 ; Defaulted 1 ; FIN 1 ; JOINT 1 ; REFUSEE 2 ; 
+OK   horodatage/horodatage : passage réussi après le retour du TSA
+## RB-5 : étiquettes, ConfigMap et politique de noble
+OK   RB-5 tekton/pipelines/builder-sbuild:16-u24-r13 : sha256:25756fe74e7054fdbc458f66843d849bdc72c323f3b887a0288fc89c85af8e13
+OK   RB-5 tekton/tasks/prefetch-deb:16-u24 : sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+OK   RB-5 tekton/tasks/preparer-builder:16-u24 : sha256:a4ec4cdec51d52068f4c4f8484d3f96196c6e44fd7e10e068273044d82ccc9d6
+OK   RB-5 prefetch-deb trixie servie par digest : sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+OK   RB-5 tekton/tasks/construire-builder:16-u24-r13 : sha256:6802c974d5822c3717e50080404b61b0255e3152c8bcf8a4e9704e4e3555b127
+OK   RB-5 publier-image servie par digest : sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   RB-5 ConfigMap ca-snapshot-ubuntu : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+relevé (non compté) : différences entre les spec entières de prefetch-deb-noble-sortie
+OK   RB-5 politique prefetch-deb-noble-sortie (sélecteur, CIDR, ports) = dépôt : {"selecteur":{"tekton.dev/pipelineTask":"prefetch-noble","tekton.dev/task":"prefetch-deb"},"sorties":[{"ports":["443/TCP"],"vers":[{"cidr":"0.0.0.0/0","except":["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","169.254.0.0/16","127.0.0.0/8"]}]}]}
+relevé (non compté) : différences entre les spec entières de prefetch-deb-sortie
+OK   RB-5 politique prefetch-deb-sortie (sélecteur, CIDR, ports) = dépôt : {"selecteur":{"tekton.dev/task":"prefetch-deb"},"sorties":[{"ports":["53/UDP","53/TCP"],"vers":[{"matchLabels":{"k8s-app":"kube-dns","k8s:io.kubernetes.pod.namespace":"kube-system"}}]},{"ports":["80/TCP"],"vers":[{"cidr":"0.0.0.0/0","except":["10.0.0.0/8","172.16.0.0/12","192.168.0.0/16","169.254.0.0/16","127.0.0.0/8"]}]}]}
+## Kata et collecte des journaux de sc-build (lecture seule)
+OK   RuntimeClass kata : gestionnaire : kata
+OK   Loki reçoit les journaux de sc-build (2844 lignes en 5 min) : oui
+## charges non prêtes (relevé, non compté)
+# fin de l'étape reprise : 2026-12-27T11:42:15Z
