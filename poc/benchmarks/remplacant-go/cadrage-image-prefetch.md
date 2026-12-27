@@ -187,3 +187,31 @@ Lu en ligne de 22:52:35Z à 22:55:36Z, sans rien installer ni toucher au cluster
 - **Surcharger openssl dans notre verrou** : node, git et python en dépendent et seraient à compiler ici, au lieu d'être pris signés dans le cache de nixpkgs (IV-2). Non essayé.
 
 La condition « attendre 3.5.10 » était un choix de session, et sa cible a bougé. Ce qui conditionne la signature est à trancher par le propriétaire : une version d'openssl, ou un tri des avis avec une base du jour.
+
+# Image avec `da50a7cc…` (2026-12-27T12:23:19Z, avant toute construction)
+
+Accord du propriétaire : « 1 » (préparer la nouvelle image à sec sur l'hôte). Ni cluster, ni Zot, ni liste revue, ni signature. L'image publiée, `sha256:92150d07…` avec `a1f65bbb…`, n'est pas touchée : le banc écrit dans un dossier neuf,
+`image-prefetch-da50a7cc`.
+
+## Verrou Nix gardé, lu le 2026-12-27T12:22:22Z
+
+- La tête du canal `nixos-26.11` est `a70507a5bf7d` ; le verrou reste à `1fbe61b5b277`. **openssl y est toujours 3.5.9.** 3.5.10 n'est que dans `staging-next-26.11` et `staging-26.11` ; le tag 3.5.11 n'existe pas.
+- Recettes de node 22, python, cacert, sqlite, curl, zlib, glibc, expat, nghttp2, pcre2 et openssl : identiques entre les deux. Celles de git, busybox, libssh2 et libxcrypt n'ont pas été trouvées à l'adresse essayée, donc pas comparées.
+- Go 1.27.5 et node 22.24.0 sont toujours les dernières versions de leur série.
+- Garder le verrou fait de closure le **seul** changement : le tri des 168 avis ([cadrage-tri-avis.md](cadrage-tri-avis.md)), validé par le propriétaire, porte sur le même contenu. Sa base Grype date du 23/12 ; aucun avis plus récent n'est cherché ici.
+
+## Prédictions
+
+| N° | Prédiction | Ce qui la démentirait |
+|---|---|---|
+| ID-1 | closure compilé deux fois : `da50a7cc…` | une autre empreinte |
+| ID-2 | Même clôture Nix que l'image publiée, chemin pour chemin ; 0 écart de narHash ; signatures vérifiées | un chemin d'écart |
+| ID-3 | Même digest d'image sur deux constructions, différent de `92150d07…` | deux digests, ou l'ancien |
+| ID-4 | Face à l'image publiée, une seule couche change, celle de `/usr/local/bin/closure` ; la configuration ne change que par cette couche | une autre couche, ou une variable |
+| ID-5 | sample-app et npm-chalk : image et hôte égaux, et mêmes arbres qu'avec `a1f65bbb…` (`1ba80855febed743` et `bd56a6d1f326a417`) | un fichier d'écart |
+| ID-6 | Refus nommés, code 2 : sans réseau, sans `CLOSURE_GIT`, sans node, sans `CLOSURE_NPM_CLI` | un code 0, ou un refus muet |
+| ID-7 | Contrôle du verrou de la tâche en service : admet sample-app, refuse npm-chalk | l'inverse |
+| ID-8 | Façade : mêmes fichiers dans l'image et sur l'hôte, chemin des sources neutralisé | un autre écart |
+| ID-9 | `fermetures_essai.sh` : la sortie saine garde ses trois empreintes ; avec un `go.sum` modifié, code 2 et **2** refus au lieu de 1 (le projet, et chi, son seul module) | un autre compte, ou une empreinte changée |
+
+ID-9 compte pour la suite : `publier_fermeture.sh` et le banc du pod attendent 1 refus.

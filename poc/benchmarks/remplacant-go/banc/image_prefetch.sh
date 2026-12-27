@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Image de prefetch pour closure (cadrage-image-prefetch.md, prédictions IV-1 à IV-9), sur l'hôte seulement : ni cluster,
+# Image de prefetch pour closure (cadrage-image-prefetch.md, prédictions IV-1 à IV-9, puis ID-1 à ID-9), sur l'hôte seulement : ni cluster,
 # ni Zot, ni liste revue. Étapes :
 #   closure     Go 1.27.5 contrôlé (dossier et sum.golang.org), closure compilé deux fois depuis deux dossiers
 #   entrees     clôture nix du verrou propre à l'image (image-prefetch/flake.lock, accord du propriétaire du 23/12/2026) et contexte
@@ -11,11 +11,11 @@ export LC_ALL=C
 W=$(pwd)
 BANC=$W/poc/benchmarks/remplacant-go/banc
 OUT=$HOME/.cache/supply-chain-poc/outils
-T=$HOME/.cache/supply-chain-argo-l3/remplacant-go/image-prefetch
+T=$HOME/.cache/supply-chain-argo-l3/remplacant-go/image-prefetch-da50a7cc   # image-prefetch : celle de a1f65bbb, publiée, gardée
 V=v0.0.1-go1.27.5.linux-amd64
 GODIR=$OUT/gomodcache/golang.org/toolchain@$V
 GO_REJEU=$OUT/gomodcache/golang.org/toolchain@v0.0.1-go1.27.3.linux-amd64   # le go que closure exécute dans rejeu_final.sh
-EN_VIGUEUR=a1f65bbb128ff760af857ad50aa2e91f40cc1e4cf89eced30770fce62edc5be8   # etat-en-vigueur.md
+EN_VIGUEUR=da50a7cc3077ff8606faff275c2b1a2b52175a098db8ce49cbf57499797889f9   # etat-en-vigueur.md
 NODE_HOTE=$HOME/.local/share/mise/installs/node/22.22.0/bin
 IMG=localhost/essai-prefetch-closure:banc
 mkdir -p "$T/racines"
