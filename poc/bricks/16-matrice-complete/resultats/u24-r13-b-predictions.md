@@ -223,9 +223,22 @@ Le script compte **tout** nom neuf au catalogue ; RB-18, elle, écrivait « aucu
 
 - le CronJob `scan-sample-app-deb`, prévu à 11:15 VM éteintes, a été rattrapé à 11:39:09Z par l'allumage, et a réussi à 11:43:20Z ;
 - son journal dit avoir publié dans ce dépôt à 11:43:16Z ;
-- l'audit de Zot compte 0 ligne sur ce nom jusqu'à 11:43:10Z, 5 à 11:43:30Z, puis plus aucune jusqu'à 11:53:00Z.
+- l'audit de Zot compte 0 ligne sur ce nom jusqu'à 11:43:10Z, 5 à 11:43:30Z, puis plus aucune jusqu'à 11:53:00Z ;
+- cette publication précède la création du PipelineRun (11:45:34Z).
 
-RB-18 est donc tenue telle qu'elle est écrite, et le contrôle du script était trop strict. Je ne l'avais pas prévu : **un allumage rattrape les scans quotidiens manqués**. Pourquoi ce dépôt n'existait plus avant n'est pas établi. Le script n'est pas modifié et l'étape n'est pas rejouée.
+RB-18 est donc tenue telle qu'elle est écrite, et le contrôle du script était trop strict. Je ne l'avais pas prévu : **un allumage rattrape les scans quotidiens manqués**. L'absence du dépôt avant est compatible avec la rétention de Zot (`builds/scan/**` : référents effacés après 336 h), sans que ce soit prouvé. Le script n'est pas modifié et l'étape n'est pas rejouée.
+
+### Effets de l'allumage que l'accord ne nommait pas
+
+- **Une attestation de scan signée et publiée dans Zot** par ce même Job : `sha256:212f3b3d8e3607b7a324d27806bb755c60ef24984e77975225ffd82770747b72`, référent du deb `17cc214b…`. C'est le fonctionnement normal du scan, mais ni l'écriture ni la signature n'étaient annoncées. L'état du scan du deb a donc changé. **Écart de la session** ; à nommer dans le prochain accord d'allumage.
+- **Deux Jobs d'horodatage en échec**, créés à 11:39:09Z et 11:40:16Z, avant le descellement d'OpenBao et le nouveau pod de la TSA (11:41:02Z). Les passages suivants réussissent. Cause vraisemblable : TSA pas encore prête ; leurs journaux n'ont pas été lus.
+- **Autres scans** : au relevé de 11:56Z, le dernier succès de `scan-sample-app` et de `scan-sample-app-deb12` date du 11/12, alors que leur dernier passage planifié est du 25/12 et du 15/12. Cause non cherchée.
+
+### Procédure
+
+- Les lectures de la preuve viennent d'un petit script hors dépôt, non commité ; seule sa sortie l'est.
+- Le script de B, retouché en `7e85d3e9` (attente, relecture du disque, RB-24), a été lancé sans relecture préalable de ces ajouts.
+- Le conseiller a relu ce résultat **après** `87a03cbd` ; les trois sections ajoutées ensuite suivent sa relecture et ne sont pas relues.
 
 ### Non établi
 
