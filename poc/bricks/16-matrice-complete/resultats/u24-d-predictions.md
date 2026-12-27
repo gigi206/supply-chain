@@ -36,9 +36,11 @@ La garde du banc d'image refuse de descendre sous 15 % libres, seuil où le kube
 | Banc : volume (200) et image `c04cb4ae` tirée sur le nœud (2 045, deux fois ses couches) | − 2 245 | − 2 245 |
 | Reste, sur 30 032 Mio | **3 702 (12,3 %)** : refus | **5 115 (17,0 %)** : admis |
 
+**Mesuré depuis** par l'autre session (`df -m` sur `sc-build`, message reçu le 27/12 après l'extinction de 14:31:35Z) : **6 226 Mio libres**, son image de prefetch comprise, pour 6 248 calculés. Le reste devient 3 680 Mio (12,3 %) sans retrait et 5 093 Mio (17,0 %) avec. La conclusion ne change pas. La taille rendue par le retrait reste un calcul.
+
 Le retrait supprime **définitivement** ce PipelineRun, ses cinq TaskRuns, leurs pods et son volume. L'image `c04cb4ae…`, ses signatures et ses horodatages sont dans Zot et n'en dépendent pas. Les journaux et objets utiles sont déjà sur l'hôte (`16/u24-r13-b-pieces`) ; le script archive de nouveau tout avant de supprimer. Seuls les fichiers de l'étape B le nomment. Q, S et RV d'Ubuntu ne sont pas encore écrits ; le contrôle porte donc sur Debian 12 : après son étape B, aucun script `d12-*` ne lit `b-16-d12-builder-1` ni son volume (`git grep`, 27/12).
 
-Après le retrait, la marge reste mince : environ 610 Mio au-dessus du seuil. Elle le restera pour l'envoi 2, Q, S et RV, car l'image reste sur le nœud.
+Après le retrait, la marge reste mince : environ 590 Mio au-dessus du seuil. Elle le restera pour l'envoi 2, Q, S et RV, car l'image reste sur le nœud.
 
 ## Étapes de `u24-d.sh`
 
