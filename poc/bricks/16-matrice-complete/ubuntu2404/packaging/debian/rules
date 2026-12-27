@@ -1,0 +1,33 @@
+#!/usr/bin/make -f
+# Build hors ligne depuis l'archive de sources.sh (vendor/ et web/node_modules inclus).
+# SOURCE_DATE_EPOCH vient de debian/changelog (dpkg).
+# Brique 07d (voie a) : Go amont go1.26.11, ajouté hors dpkg à la racine de sbuild par l'image de builder de la plateforme
+export PATH := /usr/local/go/bin:$(PATH)
+export GOTOOLCHAIN := local
+export GOPROXY := off
+export CGO_ENABLED := 0
+export GOFLAGS := -mod=vendor -buildvcs=false -trimpath
+export GOCACHE := $(CURDIR)/.gocache
+export GOPATH := $(CURDIR)/.gopath
+# Brique 16, Ubuntu 24.04 : Node amont, ajouté hors dpkg au chroot par l'image de builder, appelé par son chemin complet plus bas
+# (jamais le nodejs d'Ubuntu, « Risqué » au doc 04). Deb en xz : dpkg-deb de noble compresse en zstd par défaut, que scanner.sh
+# de la 07a refuse (busybox sans zstd).
+export DPKG_DEB_COMPRESSOR_TYPE := xz
+VERSION := $(shell dpkg-parsechangelog -SVersion | sed 's/-[^-]*$$//')
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	cd web && /usr/local/bin/node build.mjs
+	go build -ldflags "-s -w -buildid= -X main.Version=$(VERSION)" -o sample-app .
+
+override_dh_auto_install:
+	install -Dm0755 sample-app debian/sample-app/usr/bin/sample-app
+
+override_dh_auto_clean:
+	rm -rf web/dist sample-app .gocache .gopath
+
+override_dh_auto_test:
+
+override_dh_dwz:
