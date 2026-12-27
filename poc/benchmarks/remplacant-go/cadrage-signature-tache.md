@@ -47,3 +47,15 @@ Condition remplie : tri des avis validé par le propriétaire ([cadrage-tri-avis
 - Toujours pas montré : admission par le cluster, image relue dans Zot, exécution par Tekton. Hermeto reste en service.
 
 **Suite, non décidée** : `publier-fermeture` en service publierait aussi `bom.spdx.json` et `closure.json`, et n'écarterait que `bom.json`. Elle demande une variante, un second pod, puis sa propre signature. *(Corrigé le 2026-12-24T09:07:27Z : la version 2, déjà signée le 26/11, publie tout et convient ; seule une garde contre les refus demanderait une signature : [cadrage-publier-fermeture.md](cadrage-publier-fermeture.md).)*
+
+## Nouvelle signature à demander : image `6f9359b1…` (2026-12-27T14:32:11Z)
+
+L'image change (binaire `da50a7cc…`), donc la tâche est à signer de nouveau. Le script, les variables et les montages ne changent pas. Répétition avec des clés jetables, empreintes épinglées ensuite puis répétition rejouée :
+25 contrôles sans écart avant l'épinglage ; [journal](resultats/signature-tache-da50a7cc-repetition.txt) de la seconde. La clé des tâches n'a pas été lue ; `signer` sans accord s'arrête.
+
+**Objet de l'accord**
+- rendu : `640a3801b8e78ee0aec4820edecd53345ec7c8108a557de49a6a4163fe80d248`
+- signée, hors ligne de signature : `02f83295b72cc890dece144236c8d9265cef171e797b3e74e871b0d965b74429`
+- écrite dans `pod/prefetch-gomod.closure-da50a7cc.signee.yaml` ; celle du 24/12 reste à côté.
+
+**Hors de cet accord** : la pipeline, qui cite le bundle de la tâche et sera à signer ensuite ; les bundles dans Zot ; la liste revue ; la mise en service. openssl est toujours en 3.5.9 dans l'image.

@@ -2,19 +2,20 @@
 # Signature LOCALE de prefetch-gomod par closure (cadrage-signature-tache.md). Ni cluster, ni vrai Zot, ni liste revue.
 #   repetition  deux clés jetables, effacées à la fin ; témoins, négatifs, égalité au pod joué, bundles témoins dans un Zot jetable
 #   signer      même chemin avec la clé des tâches (lue par tkn, jamais affichée), SUR ACCORD du propriétaire : ACCORD='<réponse>' ;
-#               empreintes de la répétition exigées ; écrit pod/prefetch-gomod.closure.signee.yaml
+#               empreintes de la répétition exigées ; écrit pod/prefetch-gomod.closure-da50a7cc.signee.yaml
+#   (la tâche signée le 24/12/2026, image 92150d07, reste dans pod/prefetch-gomod.closure.signee.yaml)
 # Usage (racine du worktree) : bash signature_tache.sh repetition | signer
 set -uo pipefail
 export LC_ALL=C TZ=Europe/Paris KUBECONFIG=/dev/null   # le fuseau change le digest d'un bundle ; aucun cluster joint
 ici=$(cd "$(dirname "$0")/.." && pwd); B=$ici/../../bricks; cd "$ici/../../.." || exit 1
-mode=${1:-}; case $mode in repetition|signer) ;; *) sed -n 2,7p "$0"; exit 64 ;; esac
+mode=${1:-}; case $mode in repetition|signer) ;; *) sed -n 2,8p "$0"; exit 64 ;; esac
 CLE=$HOME/.cache/supply-chain-poc/08/secrets/taches.key; PUB=$HOME/.cache/supply-chain-poc/08/pki/taches.pub
-IMAGE=sc-stockage.poc.test:5000/plateforme/outils-prefetch-closure@sha256:92150d0717177a7e9f2eec6c017b588842b579777d49c94b65f0442fd4d7df40
-JOUE=$HOME/.cache/supply-chain-argo-l3/remplacant-go/pod; SORTIE=$ici/pod/prefetch-gomod.closure.signee.yaml; R=127.0.0.1:5077
+IMAGE=sc-stockage.poc.test:5000/plateforme/outils-prefetch-closure@sha256:6f9359b159527b146504c7c85b33801ec0532607f332eb0979e1a1ce426eb265
+JOUE=$HOME/.cache/supply-chain-argo-l3/remplacant-go/pod-da50a7cc; SORTIE=$ici/pod/prefetch-gomod.closure-da50a7cc.signee.yaml; R=127.0.0.1:5077
 V1=$B/08-trust-plane/politique/taches/prefetch-gomod.signee.yaml; V2=$B/06-deb-sbuild/fermetures/prefetch-gomod.signee.yaml
 # objet de l'accord, épinglé après la répétition : sha256 du rendu, puis de la signée hors ligne de signature
-RENDU=e5bd8b0804d63a6cc3477ec2137a565637924d4b39fa1a45f063d4ad085df9cd
-SANS_SIG=ee9ed04c04b3779bbcbf2c5fa6565f5f64911a76e08a72887a5041bf732f69ea
+RENDU=640a3801b8e78ee0aec4820edecd53345ec7c8108a557de49a6a4163fe80d248
+SANS_SIG=02f83295b72cc890dece144236c8d9265cef171e797b3e74e871b0d965b74429
 N=0; KO=0; pid=
 attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
 verifie() { tkn task verify "$1" -K "$2" > "$W/verif.out" 2>&1 && echo acceptée || echo refusée; }
@@ -43,10 +44,10 @@ attendu "lignes de signature" "$(grep -c 'tekton.dev/signature:' "$W/signee.yaml
 echo "     hors signature : $(sans "$W/signee.yaml")"; [ -z "$SANS_SIG" ] || attendu "hors signature, épinglée" "$(sans "$W/signee.yaml")" "$SANS_SIG"
 tkn task sign "$W/rendu.yaml" -K "$W/b.key" -f "$W/signee-b.yaml" > /dev/null 2>&1; attendu "hors signature, égale sous la clé b" "$(sans "$W/signee-b.yaml")" "$(sans "$W/signee.yaml")"
 echo "## S-3 négatifs"
-sed 's/92150d0717177a7e/92150d0717177a7f/' "$W/signee.yaml" > "$W/n1.yaml"; sed 's/closure fetch "\$src"/closure  fetch "$src"/' "$W/signee.yaml" > "$W/n2.yaml"
+sed 's/6f9359b159527b14/6f9359b159527b15/' "$W/signee.yaml" > "$W/n1.yaml"; sed 's/closure fetch "\$src"/closure  fetch "$src"/' "$W/signee.yaml" > "$W/n2.yaml"
 for x in 1 2; do attendu "négatif $x diffère de la signée" "$(cmp -s "$W/n$x.yaml" "$W/signee.yaml" && echo non || echo oui)" oui; done
 refus "digest de l'image changé" "$W/n1.yaml" "$pub"; refus "script changé" "$W/n2.yaml" "$pub"
-echo "## S-4 signé = joué dans le pod du 23/12"
+echo "## S-4 signé = joué dans le pod du 27/12"
 /usr/bin/python3 -I - "$W/signee.yaml" "$W/rendu.yaml" "$JOUE/pod-fin.json" <<'P' > "$W/s4.txt" 2>&1
 import base64, hashlib, json, sys, yaml
 s, r = (yaml.safe_load(open(f)) for f in sys.argv[1:3]); pod = json.load(open(sys.argv[3]))["spec"]

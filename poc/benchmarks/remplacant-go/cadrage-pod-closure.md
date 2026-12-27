@@ -275,3 +275,26 @@ L'essai n'a pas besoin d'OpenBao, mais son allumage a cet effet. La publication 
   rattrapé. L'allumage complet attend donc cette heure et OpenBao reste scellé, comme le 23/12. Prix : le scan de 13:15 du jour est perdu ; il l'était de toute façon sans allumage.
 - **Correction du constat plus haut** : ces scans sont des Jobs de l'espace `scan`, pas des runs Tekton. « signed=failed », qui vient de Chains, ne les concerne donc pas ; scellé, OpenBao ferait échouer leur signature.
 - **P2-8**, ajoutée avant l'allumage : aucun Job de l'espace `scan` créé pendant l'allumage. Ce qui la démentirait : un Job neuf.
+
+### Pod réel avec `6f9359b1…` : verdicts (2026-12-27T14:32:11Z)
+
+Journal : [resultats/pod-da50a7cc-reel.txt](resultats/pod-da50a7cc-reel.txt). VM allumées à 14:16:49Z, Cilium prêt et Alloy relancé à 14:18:56Z, pod de 14:29:13Z à 14:29:23Z, VM éteintes à 14:31:35Z.
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| P2-3 | `Succeeded`, code 0 ; `closure da50a7cc3077ff86` ; arbre `477d248847277f66`, `deps` `82e0a8e6dd216d62`, trois fichiers de tête et deux résultats égaux au 23/12 | **tenue** |
+| P2-4 | 167 Mo au plus haut pour 512 Mio ; aucun arrêt | **tenue** |
+| P2-5 | DNS, forge en 3000, deux adresses publiques en 443 ; **aucun refus** | **tenue** |
+| P2-6 | ni pod, ni PVC, ni volume vingt secondes après | **tenue** |
+| P2-7 | `sc-build` : 6240 Mio libres avant, 6226 après ; l'image tirée en 165 ms, `92150d07…` étant déjà en cache | relevé |
+| P2-8 | aucun Job de `scan` créé ; délai de 3600 s relu en service sur les trois CronJobs | **tenue** |
+
+- **Réserve E-4** : aucun refus quand le pod part dix minutes après « Cilium prêt », contre 8 le 23/12, trois minutes après l'allumage. Cela va dans le sens de la cause déduite. Ce n'est pas une preuve : l'essai n'a pas été
+  rejoué juste après un allumage, et ici l'image était presque entière en cache.
+- **Mémoire** : 167 Mo contre 49 le 23/12, avec le même travail. À sec, l'écart est faible (101 et 119 Mo contre 98 et 104). Cause non cherchée ; `memory.peak` compte aussi le cache de fichiers.
+- **Traces lues dans Loki** avant l'extinction : `audit-k8s` 62 lignes, `evenements-k8s` 13, `pods` 15, `rke2` 12 ; les 5 écritures de la publication y sont encore après l'arrêt de `sc-stockage`.
+- **Lecture du journal** : les événements qui citent `92150d07…` viennent d'anciens pods du même nom ; le banc filtre par nom, pas par identifiant.
+- **OpenBao** resté scellé : trois Jobs d'horodatage en échec, un quatrième sans issue au relevé. Aucun run Tekton créé.
+- **Restent** : l'image dans Zot et dans le cache de `sc-build`.
+
+**Non montré** : une exécution par Tekton avec cette image, qui demande de signer la tâche, puis la pipeline.
