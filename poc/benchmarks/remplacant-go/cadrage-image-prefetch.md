@@ -215,3 +215,32 @@ Accord du propriétaire : « 1 » (préparer la nouvelle image à sec sur l'hôt
 | ID-9 | `fermetures_essai.sh` : la sortie saine garde ses trois empreintes ; avec un `go.sum` modifié, code 2 et **2** refus au lieu de 1 (le projet, et chi, son seul module) | un autre compte, ou une empreinte changée |
 
 ID-9 compte pour la suite : `publier_fermeture.sh` et le banc du pod attendent 1 refus.
+
+## Verdicts (2026-12-27T12:27:52Z)
+
+Journal : [image-prefetch-da50a7cc.txt](resultats/image-prefetch-da50a7cc.txt), de 2026-12-27T12:23:20Z à 12:26:42Z, puis l'essai de refus. VM éteintes.
+
+| N° | Issue | Mesure |
+|---|---|---|
+| ID-1 | **tenue** | `da50a7cc…` deux fois ; Go 1.27.5 égal à sum.golang.org. |
+| ID-2 | **tenue** | 56 chemins, les mêmes que dans l'image publiée ; 0 écart de narHash ; contenus et signatures vérifiés. |
+| ID-3 | **tenue** | `sha256:6f9359b159527b146504c7c85b33801ec0532607f332eb0979e1a1ce426eb265` deux fois ; 234 Mo. |
+| ID-4 | **tenue** | 5 couches sur 6 identiques à l'image publiée ; seule la dernière, celle de closure, change. Dans la configuration, seule l'empreinte de cette couche change. |
+| ID-5 | **tenue** | sample-app 7 fichiers (`1ba80855febed743`), npm-chalk 14 (`bd56a6d1f326a417`) : image, hôte et essais précédents égaux. |
+| ID-6 | **tenue** | Code 2 et cause nommée dans les quatre cas. |
+| ID-7 | **tenue** | sample-app admis, npm-chalk refusé (code 1). |
+| ID-8 | **tenue** | 9 fichiers égaux. |
+| ID-9 | **tenue** | Sortie saine : trois empreintes inchangées. `go.sum` modifié : code 2, 2 refus (sample-app et chi), 1 avec `a1f65bbb…` rejoué à côté. |
+
+Témoin de la comparaison : l'octet ajouté est vu (KO attendu).
+
+**Bilan** : la nouvelle image est prête **sur l'hôte**. Elle n'est ni publiée, ni signée, ni essayée dans un pod ; l'image publiée et les tâches signées portent toujours `a1f65bbb…`.
+
+**Ce que la suite touchera**, chaque écriture sous accord nommé :
+
+- publication dans Zot, puis pod d'essai (VM allumées, OpenBao à desceller) ;
+- à signer de nouveau : `prefetch-gomod`, qui cite l'image, et la pipeline `prefetch-sources-sample-app`, qui cite le bundle de cette tâche ;
+- `publier-fermeture` ne cite pas cette image : sa signature reste bonne. Sa garde exige une liste de refus vide, donc le nombre de refus n'y change rien ;
+- digests à changer dans `pod_closure.sh`, `signature_tache.sh`, `tekton_cluster.sh`, `tri_avis.sh` et `suite_closure.sh` ; `fermetures_essai.sh` accepte déjà `CLOSURE_ESSAI=da50a7cc REFUS_ESSAI=2`.
+
+**Réserves** : openssl 3.5.9 est toujours là, comme dans l'image publiée. Aucun avis paru depuis la base Grype du 23/12 n'a été cherché.
