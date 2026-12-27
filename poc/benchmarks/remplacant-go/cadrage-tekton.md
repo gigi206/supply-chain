@@ -163,3 +163,20 @@ seuls deux bundles seront à pousser.
 - Fichier : [pod/prefetch-sources-sample-app.closure-da50a7cc.signee.yaml](pod/prefetch-sources-sample-app.closure-da50a7cc.signee.yaml), sha256 `3c780e4d94a7fa3a3de87339a16b78383eecb86554c04b65c18a8cc2a12777b9` ; relu à part, accepté par
   `taches.pub`. Hors signature, seul le digest de `prefetch-gomod` diffère de la pipeline du 25/12.
 - Bundle prévu : `sha256:c8a081d255a7d337f01fea88539f4b2975ae517de9d1ce4ad598abb6d7367297`. **Ni publié, ni en service.**
+
+## Second essai dans le cluster, image `6f9359b1…` : prédictions (2026-12-27T17:48:18Z, avant l'étape `hote` et tout allumage)
+
+Même banc, même ordre et mêmes arrêts que le 25/12. Ce qui change : le run s'appelle `closure-prefetch-2` ; deux bundles à pousser au tag `closure-da50a7cc`, celui de `publier-fermeture` étant déjà dans Zot ; et la fermeture attendue,
+`7959d4bb…`, est **déjà publiée, signée et horodatée** par `closure-prefetch-1`. Le run doit donc s'ajouter à ces preuves, comme `s4b-sources-2` après `s4b-sources-1`.
+
+| N° | Où | Prédiction | Ce qui la démentirait |
+|---|---|---|---|
+| T2-1 | hôte | TC-1 à TC-3 tenues avec les nouvelles valeurs ; run rendu égal à celui du service hors nom et digest de la pipeline | un écart |
+| T2-2 | relevé | tags du 25/12 inchangés ; fermeture : 1 `.sig`, 1 `.att`, 2 horodatages ; provenance de `closure-prefetch-1` conforme (tâche `fc02f34e…`, image `92150d07…`) ; aucun run en attente de signature | un écart |
+| T2-3 | admission | run admis à blanc ; témoin par tag refusé | un refus |
+| T2-4 | reprise | OpenBao descellé, clé `chains` inchangée, TSA et Chains prêtes, jeton témoin vérifié | un écart |
+| T2-5 | poussée | `6a97118d…` et `c8a081d2…` aux digests prévus ; aucun autre tag ne bouge | un écart |
+| T2-6 | essai | run et TaskRuns `Succeeded` et vérifiés ; fermeture rendue `7959d4bb…` | un autre digest |
+| T2-7 | essai | 1 `.sig`, 1 `.att` portant 4 énoncés, 4 horodatages ; provenance du nouveau run : `c8a081d2…`, `6a97118d…`, `0765bf98…`, images `6f9359b1…` et `c7bebae2…`, commit, 6 dépendances ; `signed=true` sur les trois objets | un écart |
+| T2-8 | Loki | manifestes écrits : 2 par `poc-ecriture`, 1 par `poc-fermetures`, 3 par `poc-build`, 2 par `poc-horodatage` | un autre compte |
+| T2-9 | après | liste revue et autres tags inchangés ; un seul run créé ; restent le run, 2 TaskRuns, 2 pods, un volume de 1 Gio | un autre changement |
