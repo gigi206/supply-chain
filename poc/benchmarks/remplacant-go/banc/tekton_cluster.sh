@@ -41,7 +41,7 @@ J1=plateforme/outils-prefetch-closure@sha256:92150d0717177a7e9f2eec6c017b588842b
 I2=plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
 I0=plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
 S_DEPOT=builds/fermetures/sample-app-sources; S_FERMETURE=sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
-RENDU=   # sha256 (jq -S) du run rendu, objet de l'accord, épinglé après l'étape hote
+RENDU=9249ed79bb837bac5e1b9a0e195579e9d69b4137fa71fb38bc4d12606144a7b6   # sha256 (jq -S) du run rendu, objet de l'accord, épinglé après l'étape hote
 export KUBECONFIG=$HOME/.kube/supply-chain-poc.yaml
 SSH=(ssh -i "$O/ssh/id_ed25519" -o UserKnownHostsFile="$O/ssh/known_hosts" -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=10)
 N=0; KO=0; pid=

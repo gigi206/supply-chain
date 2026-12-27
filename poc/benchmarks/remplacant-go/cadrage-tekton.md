@@ -180,3 +180,16 @@ Même banc, même ordre et mêmes arrêts que le 25/12. Ce qui change : le run s
 | T2-7 | essai | 1 `.sig`, 1 `.att` portant 4 énoncés, 4 horodatages ; provenance du nouveau run : `c8a081d2…`, `6a97118d…`, `0765bf98…`, images `6f9359b1…` et `c7bebae2…`, commit, 6 dépendances ; `signed=true` sur les trois objets | un écart |
 | T2-8 | Loki | manifestes écrits : 2 par `poc-ecriture`, 1 par `poc-fermetures`, 3 par `poc-build`, 2 par `poc-horodatage` | un autre compte |
 | T2-9 | après | liste revue et autres tags inchangés ; un seul run créé ; restent le run, 2 TaskRuns, 2 pods, un volume de 1 Gio | un autre changement |
+
+### Partie jouée sur l'hôte (2026-12-27T17:48:41Z)
+
+**T2-1 tenue** : 27 contrôles sans écart, puis 28 avec le run épinglé ([journal](resultats/tekton-cluster-da50a7cc-hote.txt)). Run rendu, objet de l'accord : `9249ed79bb837bac5e1b9a0e195579e9d69b4137fa71fb38bc4d12606144a7b6`.
+Les étapes qui écrivent s'arrêtent sans accord. T2-2 à T2-9 demandent le cluster et ne sont pas jouées.
+
+**Objet de l'accord d'allumage à demander**
+- Allumer les trois VM, relancer Alloy, lire l'état, desceller OpenBao et recréer les pods de la TSA et de Chains.
+- Pousser deux bundles au tag `closure-da50a7cc`, puis créer le run `closure-prefetch-2` : écritures définitives dans Zot, dont une signature, deux attestations et deux horodatages de plus sur `7959d4bb…`.
+- Lire Loki, puis éteindre. Restent dans `builds` le run, 2 TaskRuns, 2 pods et un volume de 1 Gio.
+- **Repli** : un run d'une autre session en attente de signature, ou un écart au relevé, arrête tout avant de desceller.
+
+**Heures** : OpenBao étant scellé à l'allumage, l'allumage se fait hors des fenêtres de rattrapage des scans (09:30 à 10:30, 11:15 à 12:15, 13:15 à 14:15 UTC).
