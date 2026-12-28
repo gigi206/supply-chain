@@ -72,6 +72,7 @@ VMS="sc-stockage sc-confiance sc-build"
 MEM_AUTRES=5500 MEM_MIN=3000   # Mo : autres charges de l'hôte, marge (u24-p.sh)
 DISQUE_SEUIL=15360             # Mo libres sur /home
 BESOIN_MO=300                  # Mio sur sc-build : volume du run (borne de UE-42) ; images absentes ajoutées par disque_build
+PROJ_NP='.spec | {podSelector, policyTypes, ingress: (.ingress // []), egress: (.egress // [])}'   # listes vides et absentes confondues
 TRV='[.status.conditions[]? | select(.type == "TrustedResourcesVerified") | .status] | join(" ")'
 ENV_RE='^(Build-Path:| *DEB_BUILD_OPTIONS=)'
 BOUCHE=$REG/tekton/pipelines/sample-app-deb@sha256:A_REMPLIR
@@ -414,7 +415,9 @@ etape_admission() {
   attendu "UE-38 tekton/pipelines/sample-app-deb:$ETIQ" "$(present "tekton/pipelines/sample-app-deb:$ETIQ")" absent
   echo "## UE-40 politique réseau de construire-deb"
   attendu "UE-40 construction-deb-sans-sortie : fichier du dépôt" "$(suivi_git "$POLITIQUE")" "suivi et égal à HEAD"
-  attendu "UE-40 construction-deb-sans-sortie : spec en service = dépôt" "$(kc get networkpolicy -n "$NS" construction-deb-sans-sortie -o json | jq -Sc .spec)" "$(yq -o=json .spec "$POLITIQUE" | jq -Sc .)"
+  attendu "UE-40 construction-deb-sans-sortie : spec en service = dépôt" "$(kc get networkpolicy -n "$NS" construction-deb-sans-sortie -o json | jq -Sc "$PROJ_NP")" "$(yq -o=json . "$POLITIQUE" | jq -Sc "$PROJ_NP")"
+  images_run
+  echo "relevé (non compté) place de sc-build, jugée par build seulement :"; ( disque_build ) 2>&1 || true
   catalogue "$T/cat-adm"
   attendu "UE-36 $DEPOT_N absent du catalogue" "$(grep -c -x -F "$DEPOT_N" "$T/cat-adm" || true)" 0
   attendu "UE-36 $DEPOT_N@$MANIF (anonyme)" "$(present "$DEPOT_N@$MANIF")" absent
@@ -688,11 +691,14 @@ jeunesse() { # secondes depuis le dernier démarrage de ce dont dépend le DNS d
   [[ $n > $p ]] && p=$n
   echo $(( $(date -u +%s) - $(date -u -d "$p" +%s) ))
 }
+images_run() { # IMAGES : images des trois tâches du run
+  mapfile -t IMAGES < <({ echo "$IMG"; yq '.spec.steps[].image' "$TPREP" "$TPUB" | grep '@sha256:'; } | sort -u)
+  attendu "UE-39 images du run (constructeur, outils-horodatage, outils-prefetch)" "$(printf '%s\n' "${IMAGES[@]}" | grep -c '^sc-stockage\.poc\.test:5000/[^ ]*@sha256:[0-9a-f]\{64\}$')" 3
+}
 gardes() { # arrêt fermé, juste avant le create
   local j d tsa ch t0
   echo "## UE-39 gardes, juste avant le create"
-  mapfile -t IMAGES < <({ echo "$IMG"; yq '.spec.steps[].image' "$TPREP" "$TPUB" | grep '@sha256:'; } | sort -u)
-  attendu "UE-39 images du run (constructeur, outils-horodatage, outils-prefetch)" "$(printf '%s\n' "${IMAGES[@]}" | grep -c '^sc-stockage\.poc\.test:5000/[^ ]*@sha256:[0-9a-f]\{64\}$')" 3
+  images_run
   d=$(une "heure du descellement (reprise)" "$RES/u24-d2-reprise.log" 's/^OK   pods de la TSA et de Chains nés après le descellement (\([0-9TZ:-]*\)) : oui$/\1/p')
   attendu "UE-39 openbao-0 prêt" "$(kc get pod -n openbao openbao-0 -o json | jq -r '[.status.conditions[]? | select(.type == "Ready") | .status] | join("")')" True
   tsa=$(prets tsa "$SEL_TSA"); ch=$(prets tekton-chains "$SEL_CHAINS")
@@ -785,8 +791,8 @@ etape_build() {
     pt=$(jq -r '.metadata.labels["tekton.dev/pipelineTask"] // "-"' "$T/tr-$t.json")
     cp "$T/tr-$t.json" "$T/tr-$pt.json"
     p=$(jq -r '.status.podName // ""' "$T/tr-$t.json")
-    mesure "UE-23/UE-24 TaskRun $pt : raison" "$(jq -r '.status.conditions[0].reason // "-"' "$T/tr-$t.json")" Succeeded
-    [ "$(jq -r '.status.conditions[0].reason // "-"' "$T/tr-$t.json")" = Succeeded ] || echo "     message du TaskRun $pt : $(jq -r '.status.conditions[0].message // "-"' "$T/tr-$t.json" | tr '\n' ' ' | cut -c1-300)"
+    mesure "UE-23/UE-24 TaskRun $pt : raison" "$(jq -r '[.status.conditions[]? | select(.type == "Succeeded") | .reason // "-"] | join(" ")' "$T/tr-$t.json")" Succeeded
+    [ "$(jq -r '[.status.conditions[]? | select(.type == "Succeeded") | .reason // "-"] | join(" ")' "$T/tr-$t.json")" = Succeeded ] || echo "     message du TaskRun $pt : $(jq -r '[.status.conditions[]? | select(.type == "Succeeded") | .message // "-"] | join(" ")' "$T/tr-$t.json" | tr '\n' ' ' | cut -c1-300)"
     mesure "UE-41 TaskRun $pt : TrustedResourcesVerified" "$(jq -r "$TRV" "$T/tr-$t.json")" True
     [ -n "$p" ] || { echo "     TaskRun $t sans pod"; continue; }
     kc get pod -n "$NS" "$p" -o json > "$T/pod-$pt.json"
@@ -957,7 +963,7 @@ manque() { # depuis(époque) : ce qui ne répond pas encore ; vide si tout répo
   done
   [ "$(pod_pret tekton-pipelines tekton-pipelines-webhook "$d")" = oui ] || printf 'webhook-tekton '
   [ "$(pod_pret kyverno kyverno-admission-controller "$d")" = oui ] || printf 'webhook-kyverno '
-  x=$(present tekton/pipelines/sample-app-deb:07d-4 2> /dev/null || true); [ "$x" = "$P07" ] || printf 'zot '
+  x=$(present "${IMG#"$REG"/}" 2> /dev/null || true); [ "$x" = "${IMG#*@}" ] || printf 'zot '   # image de B, servie au banc (UD-7)
   x=$(ratio); case $x in illisible|0) printf 'disque ' ;; esac
   x=$(nombre loki 'sum(count_over_time({noeud="sc-stockage", source="audit-zot"}[5m]))'); [ "$x" != illisible ] || printf 'loki '
 }
@@ -1071,6 +1077,7 @@ etape_reprise() {
   for x in deploy sts ds; do
     kc get "$x" -A -o json | jq -r --arg k "$x" '.items[] | {ns: .metadata.namespace, n: .metadata.name, v: (.spec.replicas // .status.desiredNumberScheduled // 0), p: (.status.readyReplicas // .status.numberReady // 0)} | select(.p < .v) | "  \($k) \(.ns)/\(.n) : \(.p)/\(.v)"'
   done
+  echo "relevé (non compté) Jobs et PipelineRuns en cours, tous espaces (UE-43 les attend finis avant l'extinction) : « $(en_cours) »"
   sans_ecart "la fin"
 }
 
