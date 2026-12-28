@@ -77,7 +77,7 @@ Lancé sous l'accord permanent du 18/11. Script [`u24-q-banc.sh`](../u24-q-banc.
 - **Autres cibles** : les tâches des debs `17cc214b` (trixie) et `ca044da7` (Debian 12) restent toutes listées.
 
 **Bibliothèque absente de l'hôte** : `08/telechargements/conforma-policy` manque.
-- `telechargements` a été **recréé le 18/12 à 15:49:40Z** (date de création lue par `stat`, la même que `tsa`, vide). La disparition est donc antérieure ; sa cause n'est pas établie. La recherche dans les journaux de session n'a rien trouvé.
+- `telechargements` a été **recréé le 18/12 à 15:49:40Z** (date de création lue par `stat`, la même que `tsa`, vide). La disparition est donc antérieure ; sa cause n'est pas établie. Fenêtre : après le banc de Debian 12 (08/12, 10:46Z), qui l'a lue, et avant le 18/12 à 15:49:40Z. La recherche dans les journaux de session est non concluante (une lecture tronquée, une limitée aux lignes nommant ce chemin).
 - Le sous-dossier `kyverno`, vide, a été créé le 28/12 à 20:13:56Z. L'étape `alloy` de D était finie depuis 20:13:54Z ; une répétition de l'autre session tournait. Rien n'a été effacé à ce moment-là, d'après ces dates.
 - **Effet** : `politique.sh porte` et une quinzaine de scripts nomment ce chemin. Seul `politique.sh porte` sait le refaire, et il lui faut le réseau.
 - **Copie de remplacement**, faite hors ligne : `c.tgz` du cache argo-l3 (sha256 `8e4d92a47bca625b559ad0dc2e82960bac09932308040ae9aa920810790fc0db`) extrait dans `16/u24-q-cpol/x` (`tar --strip-components=1 --no-same-owner`), puis `git init --bare` de `16/u24-q-cpol/depot`, `git add -A -f .` et `git write-tree` sans configuration de l'hôte : arbre `0fd26021bb08582553f392565ca0faf316c51229`. À garder : l'étape 2 en a besoin aussi.
@@ -85,6 +85,8 @@ Lancé sous l'accord permanent du 18/11. Script [`u24-q-banc.sh`](../u24-q-banc.
 **Relectures et contrôles**
 - Le conseiller a relu après `0766bae4`, donc après l'écriture et les deux passages. Les retouches faites ensuite (clé `preparer-builder`, dépendance avec closure, texte de l'additif, ce paragraphe) ne sont pas relues.
 - Les journaux des deux passages ne portent aucun chemin personnel ; leur seul `@` est la marque `@ACCORD_Q@`.
+
+**Passage 3** : en relisant le fichier final, deux commentaires renvoyaient à la mauvaise entrée (`preparer-builder` vient après `construire-builder`, signée sous un autre accord). Corrigés dans le script, avec deux lignes trop longues coupées ; références inchangées, mêmes prédictions. Écart : ce texte a d'abord été essayé dans `16/u24-q-essai`, dossier créé sans annonce, effacé depuis, comme la variante du passage 2.
 
 ## Étape 2 : appliquer dans le dépôt (premier accord)
 
