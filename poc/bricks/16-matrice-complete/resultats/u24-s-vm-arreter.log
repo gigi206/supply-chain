@@ -1,0 +1,14 @@
+# u24-s-vm.sh vm-arreter, 2026-12-28T21:57:36Z, HEAD 11979e6a, script 22dd980df5e5609a
+accord du propriétaire, recopié : « S : « 1 », 2026-12-28T21:44:16Z »
+## US-15 rien en cours dans le cluster (300 s d'attente au plus)
+OK   US-15 Jobs et PipelineRuns en cours : 
+avant : sc-stockage allumée ; sc-confiance allumée ; sc-build allumée ; réseau supply-chain-poc actif ; mémoire disponible 26541 Mo ; /home 61461 Mo libres
+VM démarrées par vm-demarrer, seules arrêtées : sc-stockage sc-confiance sc-build
+sc-stockage : arrêt demandé à 2026-12-28T21:57:37Z
+sc-confiance : arrêt demandé à 2026-12-28T21:57:37Z
+sc-build : arrêt demandé à 2026-12-28T21:57:37Z
+OK   sc-stockage : éteinte
+OK   sc-confiance : éteinte
+OK   sc-build : éteinte
+après : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 48922 Mo ; /home 62221 Mo libres ; 94 s
+# fin de l'étape vm-arreter : 2026-12-28T21:59:11Z

@@ -109,6 +109,29 @@ Réponse « **1** » du propriétaire à 2026-12-28T21:44:16Z (journal de la ses
 - Le contrôle de la base de Grype lit la date de l'étiquette, pas celle de construction que juge la porte : d'où un jour de marge.
 - Le CronJob est rattrapé si les VM s'allument dans l'heure qui suit 15:00 UTC. Il échoue si OpenBao est scellé, comme les trois autres. Les `hors_fenetre` des anciens scripts ne connaissent pas cette fenêtre.
 
+## Résultats (28/12/2026)
+
+**US-1 à US-15 tenues, 0 écart, aucune étape rejouée.** Une erreur de forme : deux passages de `variantes` arrêtés, à sec, avant l'accord.
+
+| Étape | Début et fin (UTC) | Résultat |
+|---|---|---|
+| [`openpgp_signer`](u24-s-openpgp_signer.log) | 21:44:36, 21:44:38 | **US-4** : signé par `C0658591BCF03A86` ; `InRelease` `ecabd56c…` ; admis et refusé comme prévu par apt 3.0.3 et par l'apt 2.8.4 de noble |
+| [`signes_banc`](u24-s-signes_banc.log) | 21:44:38, 21:44:44 | **US-5** : 24 OK, 0 KO |
+| [`vm-demarrer`](u24-s-vm-demarrer.log), [`alloy`](u24-s-alloy.log), [`reprise`](u24-s-reprise.log) | 21:44:52, 21:47:32 | trois VM en 143 s ; OpenBao descellé, clé `chains` inchangée |
+| [`scan_sec`](u24-s-scan_sec.log) | 21:47:32, 21:47:33 | **US-9** ; base de Grype du 28/12 |
+| [`lien_acces`](u24-s-lien_acces.log) | 21:47:33, 21:47:42 | **US-6** : 33 OK, 0 KO |
+| [`signes_construire`](u24-s-signes_construire.log), [`publier`](u24-s-signes_publier.log) | 21:47:51, 21:47:56 | deux dépôts absents (404) puis publiés ; dépôt apt `5c0fd559…` |
+| [`signes_attester`](u24-s-signes_attester.log), [`verifier`](u24-s-signes_verifier.log) | 21:47:56, 21:48:04 | **US-7, US-8** : referrers 0 → 1 sous chaque dépôt ; provenance de Chains, 2 enveloppes ; clé jetable refusée |
+| [`scan_cible`](u24-s-scan_cible.log) | 21:48:11, 21:51:09 | **US-10** : Job en 177 s, referrer `738e716f…` ; **US-11** : 11 vulnérabilités, **0 KEV**, 0 VEX ; **US-12** |
+| [`porte`](u24-s-porte.log) | 21:51:09, 21:51:18 | **US-13** : ec, horodatage et scan admis ; **seule la VSA manque** |
+| [`grafana`](u24-s-grafana.log) | 21:57:31, 21:57:32 | **US-14** : neuf comptes non nuls |
+| [`vm-arreter`](u24-s-vm-arreter.log) | 21:57:36, 21:59:11 | **US-15** |
+
+- **Les 11 vulnérabilités** : 6 sur `go-chi/chi` 5.2.3, 5 sur la bibliothèque standard de Go 1.26.11, dont 3 notées High. Le deb trixie en a aussi 11 au 27/12 (nombre seul comparé), contre 5 au début de décembre : la base a changé, pas le binaire.
+- **Grafana** : les fenêtres des signes se recouvrent, comme pour Debian 12. Les neuf comptes ne sont donc pas neuf mesures indépendantes.
+- **Restent** : les objets annoncés dans la boîte. Sur l'hôte, à effacer plus tard : `16/u24-s/signes-banc`, `16/u24-s/openbao-essai`, `16/u24-s/openpgp/signer-vierge`, `16/u24-s/openpgp/signer-racine-apt`.
+- **Non observé** : le premier passage planifié du CronJob, à 15:00 UTC, VM allumées et OpenBao descellé.
+
 ## Relecture
 
 Le conseiller a relu après `7d92b49c`. Vérifié ensuite : aucun script de S n'appelle la TSA ; la porte lit bien `builds/scan/sample-app-ubuntu2404` (Job 4 de Q) ; l'identité de la clé du PoC ne nomme personne ; les `@` des journaux sont des digests ou du code. Ajoutés : `curl -q`, secrets de S dans `tools/secrets-depot.sh`, choix, boîte et limites ci-dessus. Ces retouches ne sont pas relues.
