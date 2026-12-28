@@ -182,3 +182,19 @@ non fait et non décidé. Cela fermerait aussi le défaut d'ordre constaté (ima
 - Trois fichiers neufs en 0600 dans `07a/secrets` (0700). Le cluster en service garde les anciennes valeurs : ces fichiers n'y ouvrent rien
   avant un rejeu ou un changement des deux comptes.
 - `controle` : **1 ligne manque**, la graine (étape `zot`, VM allumées, non faite). Le rejeu de zéro reste injouable.
+
+## Étape `zot` faite : toutes les entrées relevées sont remises
+
+2026-12-28T22:13:03Z (allumage) à 22:13:58Z (extinction), sur « Oui, copie la graine ». Journal :
+[resultats/remise-zot.txt](resultats/remise-zot.txt).
+
+- `sc-stockage` allumée seule ; Zot répond en 16 s. Les deux dépôts servent la graine, `.sig` et `.att` ; copie depuis
+  `plateforme/graines/sbuild-debian13`, conforme. Rien d'écrit dans Zot ni dans le cluster.
+- `controle` : **code 0, plus aucune ligne manquante**.
+- Deux gardes du rejeu, jouées depuis un clone jetable sur le vrai cache : `m5b-rejeu.sh entree` 25 OK, `rejeu-bloc.sh entree` 43 OK, 0 KO.
+  La clé des tâches y était jetable (seule sa présence est testée). `rejeu-entrees.sh garder` n'a pas été rejouée.
+
+**Réserves.** Le rejeu de zéro lui-même n'a pas été rejoué : le relevé est statique et peut avoir manqué une entrée. La cause des pertes
+reste inconnue : elles peuvent se reproduire, donc jouer `controle` juste avant tout rejeu. Et l'arrêt dû à la graine absente a disparu :
+**plus rien n'empêche un rejeu lancé par erreur de détruire les VM**, avec ou sans `DISTRO=rke2` (sous `rke2`, il exige encore `TAG_07D` et
+`ACCORD`).

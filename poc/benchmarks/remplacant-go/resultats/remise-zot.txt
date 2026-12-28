@@ -1,0 +1,44 @@
+# remise_en_place.sh zot, 2026-12-28T22:13:22Z, cache ~/.cache/supply-chain-poc, accord : Oui, copie la graine
+## A. lues après le démontage, contrôlées par rien d'autre
+OK   image Debian (sha512) : 5bd891c6e62d01639f52a55
+OK   Cilium, chart : 505abff8385811df1a94977
+OK   Cilium, archive de l'agent : 7d5d82c892510d7c17251c2
+OK   Cilium, archive de l'opérateur : 01fbcd5456b4bb5d83408d8
+OK   Cilium, sums.txt (trois lignes vérifiées) : 3
+OK   sample-app, app-layout : conforme
+OK   03, canon/deps (arbre) : 51ccd0964bea8a2065dfda8
+OK   03, build-apres/web/dist (arbre) : f6e8170f1a1a04b589d7a30
+OK   03, canon/source avec web/dist (arbre) : 24e5e080c90471d67a7e745
+OK   mot de passe de « proprietaire » (présent, 0600) : 600
+## en-têtes (rien n'est copié avant)
+     plateforme/graines/sbuild-debian13 : 200 200 200
+     builds/builders/sbuild-debian13 : 200 200 200
+OK   graine copiée de plateforme/graines/sbuild-debian13, conforme
+code 0, fin 2026-12-28T22:13:35Z
+# remise_en_place.sh controle, 2026-12-28T22:13:58Z, cache ~/.cache/supply-chain-poc
+## A. lues après le démontage, contrôlées par rien d'autre
+OK   image Debian (sha512) : 5bd891c6e62d01639f52a55
+OK   Cilium, chart : 505abff8385811df1a94977
+OK   Cilium, archive de l'agent : 7d5d82c892510d7c17251c2
+OK   Cilium, archive de l'opérateur : 01fbcd5456b4bb5d83408d8
+OK   Cilium, sums.txt (trois lignes vérifiées) : 3
+OK   sample-app, app-layout : conforme
+OK   03, canon/deps (arbre) : 51ccd0964bea8a2065dfda8
+OK   03, build-apres/web/dist (arbre) : f6e8170f1a1a04b589d7a30
+OK   03, canon/source avec web/dist (arbre) : 24e5e080c90471d67a7e745
+OK   mot de passe de « proprietaire » (présent, 0600) : 600
+## B. contrôlées aussi par le rejeu, avant le démontage
+OK   graine, .sig et .att : conforme
+OK   layout de M4a : conforme
+OK   banc-digest-o : sha256:70f8c41245321494
+OK   banc-digest-b : sha256:6de899ac5da41852
+## C. utiles
+OK   image d'outils de F2, chemins Nix présents dans le magasin : 45
+OK   racines Nix de F2 : 3
+OK   ligne htpasswd de poc-vex : 1
+bilan : 0 entrée(s) absente(s) ou différente(s)
+code du contrôle : 0
+# gardes du rejeu, scripts de la principale e8aa8975 dans un clone jetable, vrai cache lu, travail et clé des tâches jetables
+m5b-rejeu.sh entree : code 0, 25 OK, 0 KO
+rejeu-bloc.sh entree : code 0, 43 OK, 0 KO
+vrai cache (05/rejeu-entrees, 06/rejeu-entrees, 08/telechargements, 10/telechargements) inchangé par ces deux passages : oui

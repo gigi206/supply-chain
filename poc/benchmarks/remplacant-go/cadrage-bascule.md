@@ -78,7 +78,7 @@ Le banc et les rendus sont commités avec les résultats, et non avant : seules 
 
 ## Constat hors bascule : le rejeu de zéro ne peut plus être joué
 
-Relevé complet et remise préparée à sec depuis : [cadrage-remise-en-place.md](cadrage-remise-en-place.md) ; le tableau ci-dessous est partiel.
+**Levé le 2026-12-28 à 22:13:58Z : toutes les entrées relevées sont remises**, rejeu non rejoué : [cadrage-remise-en-place.md](cadrage-remise-en-place.md) ; le tableau ci-dessous est partiel.
 
 Réécrit à 2026-12-28T21:29:45Z : la première version ne citait que deux pertes et cherchait la cause au mauvais endroit.
 
