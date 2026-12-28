@@ -82,6 +82,8 @@ recoupée avec toutes les étapes qui suivent le démontage. Relecture étape pa
 | oras, Tekton, TSA, Kata, Kyverno, `conforma-policy`, `tekton-lint`, roues de Hermeto | leurs étapes | retéléchargés si absents | non contrôlés : réseau |
 | `08/secrets/taches.key` et les autres clés | J2, J6 | présentes | non contrôlées sous `k3s` : recréées si absentes |
 | Lot de certificats d'Ubuntu (`16/u24-ca`) | aucune : `rejeu` ne pose pas ce ConfigMap | présent | sans objet |
+| `07a/g0/scan-ok.json` | « 07a (G4) », `g4_verifier` | présent | non contrôlé : absent, le script saute la comparaison |
+| `packaging` (`05-rpm-mock/s1.sh`) | aucune : `amorce` et `m3_reseau` ne le lisent pas | présent | sans objet |
 
 **Conséquence : le rejeu est injouable aujourd'hui, même sous `DISTRO=rke2`.** Il détruirait les VM, puis s'arrêterait à « 07a (G2) ».
 
@@ -120,6 +122,15 @@ Réserves :
 - les archives k3s, Grype et Syft du banc sont fabriquées, et leurs épingles changées dans la copie, puisque les vraies manquent ;
 - non contrôlés : les outils de mise (dont `rootlesskit`), l'évaluation Nix hors ligne de F2 (jouée une fois à la main, réussie), le réseau ;
 - `rejeu.sh` corrigé n'a tourné qu'avec un faux `mise` ; aucun rejeu de zéro. La liste vient d'une relecture : elle peut encore avoir un oubli.
+
+- l'empreinte des chaînes Go ne couvre pas les droits des fichiers ; `bin/go` n'est exécuté que pour la 1.26.9 ;
+- « réseau » comprend `gh`, connecté à un compte : `politique.sh`, `tekton.sh`, `tsa.sh` et `kata.sh` l'appellent.
+
+**Écriture dans le vrai cache, de mon fait** : la mesure faite avant d'écrire le complément a créé ou réécrit, deux fois, un fichier de 124 octets,
+`08/kyverno-correctif/gomodcache/cache/download/github.com/kyverno/kyverno/@v/v1.19.2.info` (date et commit du tag). Je ne sais pas s'il existait
+avant. Il est laissé en place : Go le refait à chaque construction de Kyverno. GR-14 part d'un état relevé après cette écriture.
+
+Le correctif s'applique sur `ce0928c8`, et la garde y donne les mêmes deux écarts sous `rke2`.
 
 À reprendre lors de l'application à la principale, sur accord : ajouter `entrees-hote.sh` aux factices de
 `resultats/rejeu-go-amont-branchement-banc.sh`, sinon ce banc s'arrête sur la garde.
