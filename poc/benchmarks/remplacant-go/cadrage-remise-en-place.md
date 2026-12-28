@@ -18,7 +18,7 @@ retrouvée dans les sessions ne l'explique : **cause non établie**.
 
 ### A. Lues après le démontage, jamais retéléchargées par le rejeu
 
-Rien ne les contrôle avant le démontage : le rejeu effacerait les VM, puis s'arrêterait.
+Aucun script ne les contrôle avant le démontage : le rejeu effacerait les VM, puis s'arrêterait.
 
 | Entrée (sous `~/.cache/supply-chain-poc`) | Lecteur | Empreinte attendue | Source trouvée |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Rien ne les contrôle avant le démontage : le rejeu effacerait les VM, puis s'a
 | `w/b03/build-apres/web/dist` | `voie-d.sh`, `construction.sh` | arbre `f6e8170f…` | hôte : `08/travail/voie-d/entrees/src/web/dist` |
 | `07a/secrets/openbao-proprietaire.password` | « 07b (accès VEX) » | aucune (secret) | **aucune** : à générer de nouveau |
 
-### B. Contrôlées avant le démontage (le rejeu refuserait, sans dommage)
+### B. Contrôlées avant le démontage, sous `DISTRO=rke2` seulement (voir « Garde absente par défaut »)
 
 | Entrée | Empreinte attendue | Source trouvée |
 |---|---|---|
@@ -102,11 +102,16 @@ Si Zot n'a plus la graine, aucun repli n'est décidé.
 
 ## Résultats de la répétition
 
-Banc : [banc/remise_repetition.sh](banc/remise_repetition.sh) ; journal du passage archivé :
-[resultats/remise-repetition.txt](resultats/remise-repetition.txt), 2026-12-28T21:50:04Z à 21:50:12Z, principale `ce08d49c`
-(le relevé y est identique à celui de `d89e91ab`). **34 contrôles, 0 écart.** Deux passages ont précédé (30 puis
-33 contrôles, 0 écart). Ajoutés après le premier : source altérée, cache complet, image Debian retirée. Ajoutée après le deuxième, avec
-un changement du script : `zot` refuse de remettre la graine tant que A est incomplet.
+Banc : [banc/remise_repetition.sh](banc/remise_repetition.sh) ; journal du dernier passage :
+[resultats/remise-repetition.txt](resultats/remise-repetition.txt), 2026-12-28T21:54:13Z à 21:54:23Z, principale `11979e6a`
+(relevé identique à celui de `d89e91ab`). **53 contrôles, 0 écart.** Quatre passages ont précédé :
+
+| Passage | Contrôles | Écarts | Ajouté ensuite |
+|---|---|---|---|
+| 1 | 30 | 0 | source altérée, cache complet, image Debian retirée |
+| 2 | 33 | 0 | `zot` refuse la graine tant que A est incomplet (script changé) |
+| 3 | 34 | 0 | après relecture : vraie `rejeu-bloc.sh entree` sans puis avec graine, 16 valeurs en dur relues dans la principale, Zot injoignable distingué de graine absente (script changé) |
+| 4 | 53 | 3 | banc corrigé : mauvais journal cité pour `.sig` et `.att`, variable du banc écrasée ; en-tête du script corrigé |
 
 | Prédiction | Verdict | Mesure |
 |---|---|---|
@@ -119,8 +124,11 @@ un changement du script : `zot` refuse de remettre la graine tant que A est inco
 | RP-7 | tenue | second passage sans effet, fichier altéré gardé et étape arrêtée, vrai cache refusé sans `ACCORD` |
 | RP-8 | tenue | vrai cache et principale inchangés |
 
-**Pas éprouvé** : la graine dans le vrai Zot ; les téléchargements réels ; le passage par `cilium.sh telecharger` dans un clone (seule
+**Pas éprouvé** : `hote` sur le vrai cache (jouée sur une copie) ; la graine dans le vrai Zot ; les téléchargements réels ; le passage par `cilium.sh telecharger` dans un clone (seule
 la suite, comparaison et pose, a été jouée) ; un rejeu de zéro.
+
+**Effet hors du cache jetable** : chaque passage a laissé trois liens dans `/nix/var/nix/gcroots/auto`, quinze en tout, qui pointent
+vers des dossiers effacés. Ils ne protègent plus rien. Ils appartiennent à root : laissés en place.
 
 ## Ce que la remise réelle demanderait
 
@@ -134,8 +142,13 @@ Dans cet ordre :
 | 4. `zot` | graine, `.sig`, `.att` | VM allumées, lecture anonyme de Zot | 985 Mo |
 
 **La graine en dernier.** `hote` remet deux des trois entrées contrôlées avant le démontage (M4a et `banc-digest`). La graine
-absente reste alors le seul arrêt relevé avant `vm.sh detruire`. La remettre avant l'image Debian ou les autres entrées de A
+absente reste alors le seul arrêt relevé avant `vm.sh detruire`, sous `DISTRO=rke2` ; il a été joué dans un clone (`rejeu-bloc.sh entree`). La remettre avant l'image Debian ou les autres entrées de A
 laisserait un rejeu détruire les VM, puis s'arrêter. Le script le refuse.
+
+**Garde absente par défaut** (*lu*, non joué : une erreur du banc détruirait les VM). Les contrôles de B ne tournent que si
+`DISTRO=rke2` et `RESEAU=cilium` (`rejeu.sh`, l. 139 à 164). Or `distro.sh` prend `k3s` par défaut, et `mise.toml` ne pose pas la
+variable. `mise run confiance:rejeu` lancé sans `DISTRO=rke2` irait donc droit à `vm.sh detruire`, aujourd'hui comme après la remise,
+puis s'arrêterait sur l'image Debian absente. `mise run confiance:vm -- detruire` ne contrôle rien non plus.
 
 Chaque étape demande son accord. L'étape `hote` passe d'abord : ses sources sont dans `08/travail`, que le démontage efface. Ensuite, `controle` doit rendre le
 code 0 avant tout rejeu de zéro. `controle` n'est pas appelé par `rejeu.sh` : l'y brancher serait un changement de la principale,

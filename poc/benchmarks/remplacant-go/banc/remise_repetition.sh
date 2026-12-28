@@ -25,6 +25,28 @@ rem controle > "$W/c.txt" 2>&1; c=$?
 attendu "RP-1 code ; entrées absentes en A, B et C" "$c $(awk '/^## /{s=$2} /^KO/{n[s]++} END{print n["A."]+0, n["B."]+0, n["C."]+0}' "$W/c.txt")" "1 10 4 2"
 grep -E '^(OK|KO|bilan)' "$W/c.txt" | sed 's/^/     /'
 
+echo "## valeurs en dur du script, relues dans la principale (ajouté après le troisième passage)"
+while read -r n f; do v=$(sed -n "s/^$n=//p" "$ici/banc/remise_en_place.sh" | sed -E 's/^\$\{[A-Z_0-9]+:-//; s/[} ].*//'); [ "$n" != DEB_URL ] || v=${v#*cloud.debian.org/images/}
+  attendu "$n dans $f" "$([ ${#v} -gt 20 ] && grep -qF -- "$v" <<< "$(git show "$PRINC:$BR/$f")" && echo retrouvée)" retrouvée
+done <<'L'
+APP 08-trust-plane/voie-d.sh
+A_SRC 08-trust-plane/voie-d.sh
+A_DIST 08-trust-plane/voie-d.sh
+A_DEPS 08-trust-plane/voie-d.sh
+M4A 05-rpm-mock/m5b-rejeu.sh
+BD_O 05-rpm-mock/m1b-pipeline.sh
+BD_B 05-rpm-mock/m1b-pipeline.sh
+GRAINE 07d-deb-go126/rejeu-bloc.sh
+SIG 16-matrice-complete/auto-amorcage/c1-graine.log
+ATT 16-matrice-complete/auto-amorcage/c1-graine.log
+DEB_IMG 08-trust-plane/vm.sh
+DEB_URL 08-trust-plane/preparer.sh
+DEB_SHA512 08-trust-plane/vm.sh
+CIL_CHART 08-trust-plane/cilium.sh
+CIL_AGENT 08-trust-plane/resultats/cilium-telecharger.log
+CIL_OP 08-trust-plane/resultats/cilium-telecharger.log
+L
+
 echo "## RP-7 accord"
 rem hote > "$W/a.txt" 2>&1; attendu "RP-7 vrai cache sans ACCORD : code, motif" "$? $(grep -c 'sans ACCORD : rien' "$W/a.txt")" "1 1"
 attendu "RP-7 vrai cache inchangé" "$(etat)" "$e0"
@@ -50,11 +72,16 @@ attendu "RP-2 oras recopie l'image entière" "$(oras cp --no-tty --from-oci-layo
 echo "## RP-3 m5b-rejeu.sh entree, aucun contrôle neutralisé"
 mkdir -p "$W/s" "$W/t"; echo jetable > "$W/s/taches.key"   # test -s seulement ; la vraie clé n'est pas lue
 printf 'W=%s; S=%s\n' "$W/t" "$W/s" >> "$W/p/$BR/08-trust-plane/commun.sh"
-attendu "RP-3 M4A_MANIFESTE du clone" "$(git -C "$W/p" diff --name-only | paste -sd' ')" "$BR/08-trust-plane/commun.sh"
+attendu "RP-3 seul fichier modifié dans le clone" "$(git -C "$W/p" diff --name-only | paste -sd' ')" "$BR/08-trust-plane/commun.sh"
 (cd "$W/p" && TAG=banc-remise DISTRO=rke2 E05=$B/05/rejeu-entrees bash $BR/05-rpm-mock/m5b-rejeu.sh entree) > "$W/m5b.txt" 2>&1
 attendu "RP-3 entree : code, KO, fichiers signés, layout de M4a" "$? $(grep -c '^KO' "$W/m5b.txt") $(grep -c '^OK   fichiers signés contrôlés : 5' "$W/m5b.txt") $(grep -c '^OK   copie : layout de M4a' "$W/m5b.txt")" "0 0 1 1"; grep -E '^KO|rror' "$W/m5b.txt" | head -5
 ( . <(sed -n '/^layout() {/,/^}/p' "$ici/banc/remise_en_place.sh"); layout "$B/05/rejeu-entrees/m4a-05/layout-1" 41c639b7f0f283cb245c61b315cc6f7842a00dc5d7a6819d5b96d08b3db3a5b8 ) > "$W/m4a.txt" 2>&1
 attendu "RP-3 oras lit M4a par son étiquette" "$(cat "$W/m4a.txt") $(oras manifest fetch --oci-layout --descriptor "$B/05/rejeu-entrees/m4a-05/layout-1:m4a" 2>&1 | jq -r .digest | cut -c1-15)" "conforme sha256:41c639b7"
+
+echo "## rejeu-bloc.sh entree, garde avant le démontage, sans la graine (ajouté après le troisième passage)"
+rb=$W/p/$BR/07d-deb-go126/rejeu-bloc.sh; sed -i "s#^GRAINE_OCI=.*#GRAINE_OCI=$B/08/telechargements/oci/graines/builds/builders/sbuild-debian13#" "$rb"
+bloc() { (cd "$W/p" && TAG=$1 DISTRO=rke2 ACCORD=banc bash $BR/07d-deb-go126/rejeu-bloc.sh entree); }
+bloc sans-graine > "$W/b1.txt" 2>&1; attendu "sans la graine, après hote : code, motif, autres KO" "$? $(grep -c '^KO   disposition de la graine' "$W/b1.txt") $(grep '^KO' "$W/b1.txt" | grep -vc 'disposition de la graine')" "1 1 0"; sed "s#$W#~W#g;s/^/     /" "$W/b1.txt" | tail -4 | cut -c1-220
 
 echo "## RP-7 second passage, fichier altéré, source altérée"   # source altérée : ajoutée après le premier passage
 x=$(find "$B" -printf '%p %s %m %T@\n' | sort | sha256sum); rem hote > "$W/h2.txt" 2>&1
@@ -102,8 +129,10 @@ echo '{}' > "$W/g/config.json"; head -c 3000000 /dev/urandom > "$W/g/racine"; he
 g=$(pousser --config config.json:application/vnd.oci.image.config.v1+json "$r:g" racine:application/vnd.oci.image.layer.v1.tar chroot:application/vnd.oci.image.layer.v1.tar); g=${g#sha256:}
 sg=$(pousser "$r:sha256-$g.sig" s); at=$(pousser "$r:sha256-$g.att" a); sg=${sg#sha256:}; at=${at#sha256:}
 export REG=127.0.0.1:$PORT CA=$W/z.crt; o=$B/08/telechargements/oci/graines/builds/builders/sbuild-debian13
+REG=127.0.0.1:5085 rem zot > "$W/z00.txt" 2>&1
+attendu "RP-4 Zot injoignable : code, motif propre, dossiers laissés" "$? $(grep -c 'Zot injoignable' "$W/z00.txt") $(find "$(dirname "$o")" 2> /dev/null | wc -l)" "1 1 0"
 GRAINE=$(printf '0%.0s' {1..64}) SIG=0 ATT=0 rem zot > "$W/z1.txt" 2>&1
-attendu "RP-4 digest absent : code, motif, dossiers laissés" "$? $(grep -c 'aucun dépôt de Zot ne sert' "$W/z1.txt") $(find "$(dirname "$o")" 2> /dev/null | wc -l)" "1 1 0"
+attendu "RP-4 digest absent : code, motif, dossiers laissés" "$? $(grep -c 'aucun dépôt ne sert' "$W/z1.txt") $(find "$(dirname "$o")" 2> /dev/null | wc -l)" "1 1 0"
 GRAINE=$g SIG=${sg:0:12} ATT=000 rem zot > "$W/z2.txt" 2>&1
 attendu "RP-4 .att inattendu : code, motif, graine posée" "$? $(grep -c 'copie incomplète ou différente' "$W/z2.txt") $([ -e "$o" ] && echo oui || echo non)" "1 1 non"
 GRAINE=$g SIG=${sg:0:12} ATT=${at:0:12} rem zot > "$W/z3.txt" 2>&1
@@ -111,6 +140,8 @@ attendu "RP-4 reste d'un passage arrêté : code, motif" "$? $(grep -c "reste d'
 GRAINE=$g SIG=${sg:0:12} ATT=${at:0:12} rem zot > "$W/z4.txt" 2>&1; attendu "RP-4 graine copiée : code" "$?" 0; grep -E 'sbuild|graine' "$W/z4.txt" | sed 's/^/     /'
 attendu "RP-4 vraie graine_disposition() de rejeu-bloc.sh" "$( . <(sed -n '/^graine_disposition() {/,/^}/p' "$W/p/$BR/07d-deb-go126/rejeu-bloc.sh"); GRAINE_OCI=$o GRAINE=sha256:$g; graine_disposition 2>&1 | tail -1)" "2 sha256:$(sha "$W/g/racine") $sg $at"
 unset REG CA
+sed -i -e "s/^GRAINE=sha256:[0-9a-f]*/GRAINE=sha256:$g/" -e "s/^RACINE_GRAINE=sha256:[0-9a-f]*/RACINE_GRAINE=sha256:$(sha "$W/g/racine")/" "$rb"
+bloc avec-graine > "$W/b2.txt" 2>&1; attendu "rejeu-bloc.sh entree avec la graine fabriquée : code, KO, graine (témoin)" "$? $(grep -c '^KO' "$W/b2.txt") $(grep -c '^OK   graine ' "$W/b2.txt")" "0 0 1"; grep '^KO' "$W/b2.txt"
 
 echo "## contrôle complet (ajouté après le premier passage)"
 export GRAINE=$g SIG=${sg:0:12} ATT=${at:0:12}

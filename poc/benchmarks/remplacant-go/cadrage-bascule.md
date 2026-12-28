@@ -93,7 +93,8 @@ Réécrit à 2026-12-28T21:29:45Z : la première version ne citait que deux pert
 | le reste de `08/telechargements` (caches d'images, `conforma-policy`…) | divers | non relevé | non cherchée |
 
 Conséquences, *lues* dans les scripts et non jouées, avec ou sans closure :
-- aujourd'hui, un rejeu s'arrête avant le démontage : rien n'est détruit ;
+- sous `DISTRO=rke2`, un rejeu s'arrête avant le démontage : rien n'est détruit. **Corrigé le 2026-12-28 : sans cette variable (`k3s` par
+  défaut), aucune garde ne tourne et les VM seraient détruites** (cadrage-remise-en-place.md, « Garde absente par défaut ») ;
 - **remettre seulement les entrées contrôlées avant serait dangereux** : `vm.sh detruire` passerait, puis `vm.sh creer` s'arrêterait sur
   l'image Debian absente ;
 - la copie de la graine dans Zot est peut-être la dernière, et un démontage l'effacerait.

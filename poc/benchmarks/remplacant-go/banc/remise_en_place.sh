@@ -29,7 +29,8 @@ M4A=41c639b7f0f283cb245c61b315cc6f7842a00dc5d7a6819d5b96d08b3db3a5b8            
 BD_O=sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae             # m1b-pipeline.sh
 BD_B=sha256:6de899ac5da41852c5d8518abdb3785eabf41a379bd267ae61bb4db4e8dae6f3
 GRAINE=${GRAINE:-627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e}       # rejeu-bloc.sh
-SIG=${SIG:-c940f8099b2b}; ATT=${ATT:-dd970e4bb84f}                                         # débuts des digests, g1-graine.log
+SIG=${SIG:-c940f8099b2b3159b4eac938e184335e3610afac304a90534ce9ec0a46fb2467}               # manifestes .sig et .att : c1-graine.log de la 16
+ATT=${ATT:-dd970e4bb84fb295c88535d54574e02748ba75cbcc3299a3c10eff4ed98f80f8}
 REG=${REG:-192.168.161.13:5000}; CA=${CA:-$VRAI/08/pki/ca-poc.crt}
 DEB_IMG=debian-13-generic-amd64-20261026-2643.qcow2                                       # preparer.sh, vm.sh
 DEB_URL=${DEB_URL:-https://cloud.debian.org/images/cloud/trixie/20261026-2643}
@@ -194,6 +195,8 @@ etape_zot() {
   [ "$ko" = 0 ] || arret "$ko entrée(s) de A manquante(s) : la graine se remet en dernier, rien n'est écrit"
   [ ! -e "$t" ] || arret "reste d'un passage arrêté, à regarder : ${t/#$HOME/\~}"
   mkdir -p "$tmp/vide"; export DOCKER_CONFIG=$tmp/vide   # aucun identifiant : lecture anonyme
+  export NO_PROXY=${REG%%:*} no_proxy=${REG%%:*} HTTPS_PROXY=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9   # rien d'autre que Zot n'est joignable
+  c=$(curl -sS --cacert "$CA" --max-time 20 -o /dev/null -w '%{http_code}' "https://$REG/v2/" 2>&1) || arret "Zot injoignable ($REG) : ${c//$'\n'/ } ; cela ne dit rien de la graine ; rien n'est écrit"
   echo "## en-têtes (rien n'est copié avant)"
   for d in plateforme/graines/sbuild-debian13 builds/builders/sbuild-debian13; do
     c=
@@ -203,7 +206,7 @@ etape_zot() {
     echo "     $d :$c"
     if [ -z "$src" ] && [ "$c" = " 200 200 200" ]; then src=$d; fi
   done
-  [ -n "$src" ] || arret "aucun dépôt de Zot ne sert la graine, .sig et .att : rien n'est écrit ; aucun repli décidé"
+  [ -n "$src" ] || arret "Zot répond, mais aucun dépôt ne sert la graine, .sig et .att (codes ci-dessus) : rien n'est écrit ; aucun repli décidé"
   mkdir -p "$(dirname "$OCI")"
   if oras cp --no-tty --from-ca-file "$CA" "$REG/$src@sha256:$GRAINE" --to-oci-layout "$t@sha256:$GRAINE" > /dev/null \
     && oras cp --no-tty --from-ca-file "$CA" "$REG/$src:sha256-$GRAINE.sig" --to-oci-layout "$t:sha256-$GRAINE.sig" > /dev/null \
