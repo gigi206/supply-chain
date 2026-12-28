@@ -1,0 +1,26 @@
+# u24-s-vm.sh vm-demarrer, 2026-12-28T21:44:52Z, HEAD 5ea7e09e, script 22dd980df5e5609a
+accord du propriétaire, recopié : « S : « 1 », 2026-12-28T21:44:16Z »
+avant : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 46522 Mo ; /home 62030 Mo libres
+OK   VM sc-stockage définie : 1
+  sc-stockage : 6144 Mo définis
+OK   VM sc-confiance définie : 1
+  sc-confiance : 12288 Mo définis
+OK   VM sc-build définie : 1
+  sc-build : 10240 Mo définis
+mémoire : 46520 Mo disponibles ; seuil 37172 = VM à démarrer 28672 + croissance possible des VM en marche 0 + autres charges 5500 + marge 3000 ; /home : 62029 Mo libres (seuil 15360)
+OK   seuils de l'hôte
+sc-stockage : démarrée à 2026-12-28T21:44:52Z
+sc-confiance : démarrée à 2026-12-28T21:44:52Z
+sc-build : démarrée à 2026-12-28T21:44:53Z
+  4 s : API
+  19 s : API
+  34 s : API
+  49 s : API
+  65 s : bail-sc-stockage bail-sc-build webhook-tekton webhook-kyverno 
+  80 s : bail-sc-stockage bail-sc-build webhook-kyverno 
+  96 s : bail-sc-stockage bail-sc-build 
+  111 s : bail-sc-stockage 
+  128 s : tout répond
+OK   API, trois nœuds, webhooks de Tekton et de Kyverno, Zot, disque et Loki répondent : 143 s
+après : sc-stockage allumée ; sc-confiance allumée ; sc-build allumée ; réseau supply-chain-poc actif ; mémoire disponible 33390 Mo ; /home 62267 Mo libres
+# fin de l'étape vm-demarrer : 2026-12-28T21:47:15Z

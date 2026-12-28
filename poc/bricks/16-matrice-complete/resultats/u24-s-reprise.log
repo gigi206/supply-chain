@@ -1,0 +1,14 @@
+# u24-s-vm.sh reprise, 2026-12-28T21:47:28Z, HEAD 5ea7e09e, script 22dd980df5e5609a
+accord du propriétaire, recopié : « S : « 1 », 2026-12-28T21:44:16Z »
+avant : openbao-0 Ready=False
+[confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh deverrouiller controle
+# openbao.sh deverrouiller, 2026-12-28T21:47:28Z
+{"sealed":false,"t":1,"n":1,"progress":0}
+{"initialized":true,"sealed":false,"version":"2.7.2","storage_type":"raft","ha_enabled":true}
+# openbao.sh controle, 2026-12-28T21:47:32Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
+OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
+OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
+OK   openbao-0 prêt : True
+OK   empreinte de la clé chains relue : 1
+# fin de l'étape reprise : 2026-12-28T21:47:32Z

@@ -1,0 +1,30 @@
+# u24-s.sh scan_sec, 2026-12-28T21:47:32Z, 5ea7e09e, script 6f5032c3739cfa94, journal u24-s-scan_sec.log
+OK   image amont ubuntu:24.04 lue dans j1-images.log : sha256:b7521181
+OK   deb trixie lu dans pose.sh : 1|@sha256:17cc214
+OK   deb noble lu dans u24-d2-build.log (image publiée) : 1|sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+OK   deb noble : image publiée = sujet de la provenance (UE-29) : builds/sample-app-ubuntu2404@sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+OK   fichier deb noble (deb produit) : sample-app_1.0.0-4~ubuntu2404u1_amd64.deb|89aa7ad0
+OK   sha256 du deb trixie lu dans openpgp-go-4.sh : b87f58bd
+OK   SPKI de la clé lien lue dans le journal cle_lien du rejeu : 1|813fa149
+OK   SPKI du fichier de clé publique du rejeu : 813fa149af37d62a4cb4667ad7d2489338b83ec036070a338170f1924e6416a0
+OK   builds/sample-app-ubuntu2404@sha256:9a39… présent dans Zot (anonyme)
+OK   CronJob scan-sample-app-ubuntu2404 absent
+limites de revocation (limites.tsv) : requêtes 10m et 32Mi, limites 500m et 256Mi
+CronJob scan-sample-app-deb en service : IMAGE 17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 (sc-stockage.poc.test:5000/builds/sample-app-deb), DEPOT sc-stockage.poc.test:5000/builds/scan/sample-app-deb, NOM sample-app-deb, horaire 15 11 * * *
+OK   IMAGE du CronJob trixie = deb en service : sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   US-9 gabarit du Job de scan-sample-app-ubuntu2404 égal à celui de scan-sample-app-deb, hors image, sujet et dépôt
+OK   US-9 NATURE dans analyser : deb
+OK   US-9 horaire, fuseau, concurrence : 0 15 * * * Etc/UTC Forbid
+OK   US-9 autres champs de la spec du CronJob égaux à ceux du deb trixie : 0038ef9cc324e4b6
+OK   US-9 scanner.sh de scan-config égal à l'arbre (lu, non réappliqué) : 7251df1567c1cfdd5585b837411b40b4c816c911436dc554079325ab7ff2965c
+OK   US-9 base de Grype la plus récente (2026-12-28) : 3 jours au plus : oui
+OK   referrers de sha256:9a39e898b5df… sous builds/scan/sample-app-ubuntu2404 avant : 0
+dernier referrer de scan du deb trixie : sha256:212f3b3d8e36… (1 au total)
+OK   US-9 répétition : sujet du referrer trixie : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   US-9 répétition : bundle trixie vérifié sur l'hôte (oras blob fetch, clé du scanner)
+{"sujet":["sample-app-deb"],"scannedAt":"2026-12-27T11:43:09.626295697Z","vulnerabilites":11,"kev":0}
+OK   US-9 répétition : nom du sujet signé = NOM du CronJob trixie : sample-app-deb
+specs des CronJobs scan-sample-app-deb et scan-sample-app-deb12 (sha256, 16) : 0c9d2f0c1663b38f 3d0b01d59c7bd9cf
+fenêtre : 21 h UTC ; scan_cible refusé de 09:00 à 16:59 UTC
+bilan : tout OK, rien d'écrit
+# fin 2026-12-28T21:47:33Z, code 0
