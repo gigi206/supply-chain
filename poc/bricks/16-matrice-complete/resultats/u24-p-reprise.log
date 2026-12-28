@@ -1,0 +1,96 @@
+# u24-p.sh reprise, 2026-12-28T16:55:12Z, HEAD 10303995, script 6502f29b4373771b, outil 1a1315894d3dc79c
+accord du propriétaire, recopié : « P et banc de D : « 1 », 2026-12-28T16:23:26Z »
+OK   étape signer : journal : suivi et égal à HEAD
+OK   étape signer : ligne de fin : 1
+OK   étape vm-demarrer : journal : suivi et égal à HEAD
+OK   étape vm-demarrer : ligne de fin : 1
+OK   étape alloy : journal : suivi et égal à HEAD
+OK   étape alloy : ligne de fin : 1
+## valeurs lues dans les fichiers
+OK   prefetch-deb noble (u24-t2-bundles-taches.log) : une seule valeur : 1
+OK   prefetch-deb bookworm (d12-t2-bundles-taches.log) : une seule valeur : 1
+OK   prefetch-deb de C2 : une seule valeur : 1
+OK   pipeline de P de Debian 12 : une seule valeur : 1
+OK   pipeline 16-u24-r13 (témoin de Zot) : une seule valeur : 1
+OK   publier-fermeture (PF de fermeture-go.sh) : une seule valeur : 1
+OK   packaging de la 07d (PKGGO de deb-go-4.sh) : une seule valeur : 1
+OK   packaging de Debian 12 : une seule valeur : 1
+OK   type du packaging (TYPE de deb-go-4.sh) : une seule valeur : 1
+OK   fermeture de Debian 12 : une seule valeur : 1
+OK   uid de p-16-d12-fermeture-1 : une seule valeur : 1
+OK   graine (c2-taches-pods.log) : une seule valeur : 1
+OK   fermeture prédite : une seule valeur : 1
+OK   packaging prédit : une seule valeur : 1
+  PD_N=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+  PD_D=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+  PD_TRIX=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+  PIPE_D=sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:8a2c1124e3b449c3582fa166db40b57ed80ee6dc26c354fa359ce9f735017bc5
+  PIPE_B=sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:25756fe74e7054fdbc458f66843d849bdc72c323f3b887a0288fc89c85af8e13
+  PF=sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+  PKGGO=sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+  PKG_D=sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312
+  TYPE_PKG=application/vnd.supply-chain.packaging-deb.v1
+  FERM_D=sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced
+  UID_D=f7111f01-6886-440b-9bc9-483d719b83ec
+  GRAINE=sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  FP=sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550
+  PP=sha256:ab1cede72a13cb399afd1adb1e2bdfe0dcb1d645c958843179b271a3be5b4456
+  OUTILS_H=sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  AMORCE=sc-stockage.poc.test:5000/amont/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+  INREL_N=cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+  INREL_NS=b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+  INSTANTANE=https://snapshot.ubuntu.com/ubuntu/20261210T000000Z
+  CA_SHA=b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+  INREL_D=77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+  INREL_DS=ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+OK   OUTILS_H épinglée par digest : 1
+OK   AMORCE épinglée par digest : 1
+OK   GRAINE épinglée par digest : 1
+OK   préfixes prédits (fermeture, packaging, prefetch-deb, amorce) : b150110f ab1cede7 18d7f11a b7521181
+OK   bundles de la pipeline (prefetch-noble, publier) : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5 sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+## OpenBao, TSA, Chains
+avant : openbao-0 Ready=False (sonde : bao status, prêt = descellé) ; TSA 0/1 2026-12-28T16:26:00Z ; Chains 0/1 2026-12-28T16:26:12Z
+[confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh deverrouiller controle
+# openbao.sh deverrouiller, 2026-12-28T16:55:12Z
+{"sealed":false,"t":1,"n":1,"progress":0}
+{"initialized":true,"sealed":false,"version":"2.7.2","storage_type":"raft","ha_enabled":true}
+# openbao.sh controle, 2026-12-28T16:55:17Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
+OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
+OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
+deployment "timestamp-authority" successfully rolled out
+deployment "tekton-chains-controller" successfully rolled out
+OK   pods de la TSA et de Chains nés après le descellement (2026-12-28T16:55:12Z) : oui
+OK   openbao-0 prêt : True
+OK   TSA et Chains prêtes : 1/1 1/1
+[confiance:tsa] $ poc/bricks/08-trust-plane/tsa.sh temoin
+# tsa.sh temoin, 2026-12-28T16:55:25Z
+[ligne masquée : motif jeton|token]
+JOINT|essai 1
+Generating a new signed timestamp
+Artifact timestamped at 2026-12-28 16:55:26 +0000 UTC
+Wrote timestamp response to temoin.tsr
+VERIFICATION_TIMESTAMP_CLI|Successfully verified timestamp temoin.tsr
+OK   chaîne servie par le TSA = chaîne émise (feuille de la clé Transit, racine TSA)
+Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Dec 28 16:55:26 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x470278E52B59EB94B83308E83300EBDB27DB751E TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
+[ligne masquée : motif jeton|token]
+[ligne masquée : motif jeton|token]
+[ligne masquée : motif jeton|token]
+OK   témoin de la TSA : lignes OK du journal, sans KO : 4 0
+OK   empreinte de la clé chains relue : 1
+## un passage du CronJob horodatage après la reprise
+passage horodatage-29974615 : ATTESTATIONS_ILLISIBLES 1 ; DEJA_HORODATEE 102 ; Defaulted 1 ; FIN 1 ; JOINT 1 ; REFUSEE 2 ; 
+OK   horodatage/horodatage : passage réussi après le retour du TSA
+## objets, ConfigMap et politique de noble
+OK   tekton/tasks/prefetch-deb:16-u24 : sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+OK   publier-fermeture servie par digest : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   amorce noble servie par digest : sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+OK   outils-horodatage servie par digest : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+OK   ConfigMap ca-snapshot-ubuntu : b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+relevé (non compté) : différences entre les spec entières de prefetch-deb-noble-sortie
+OK   politique prefetch-deb-noble-sortie (sélecteur, CIDR, ports) = dépôt : {"selecteur":{"tekton.dev/pipelineTask":"prefetch-noble","tekton.dev/task":"prefetch-deb"},"sorties":[{"ports":["443/TCP"],"vers":[{"cidr":"0.0.0.0/0","except":["10.0.0.0/8","172.16.0.0/12","[adresse privée]/16","169.254.0.0/16","127.0.0.0/8"]}]}]}
+## Kata et collecte des journaux de sc-build (lecture seule)
+OK   RuntimeClass kata : gestionnaire : kata
+OK   Loki reçoit les journaux de sc-build (2873 lignes en 5 min) : oui
+## charges non prêtes (relevé, non compté)
+# fin de l'étape reprise : 2026-12-28T16:55:52Z
