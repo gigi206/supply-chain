@@ -44,6 +44,9 @@ Journal : [resultats/mise-en-service-a-sec.txt](resultats/mise-en-service-a-sec.
 | MS-5 | `f5e6bcb0…` avec Hermeto, puis deux fois avec closure ; trois zips altérés, trois échecs | **tenue** |
 | MS-6 | Inventaire ci-dessous, 32 fichiers classés ; complété à 2026-12-28T16:57:49Z après relecture (le rejeu indépendant et les scripts de rendu manquaient) | **fait** |
 
+**Suite** (2026-12-28T21:14:13Z) : la bascule est préparée à sec dans [`cadrage-bascule.md`](cadrage-bascule.md), qui complète cet inventaire : cinq signatures, et non un simple échange de digests.
+
+
 ## Décision 1, accepter : ce que cela demande
 
 1. Appliquer `suite/taches-closure.patch` sur la branche principale (un commit, relu par le propriétaire). *Mesuré : il s'applique.*

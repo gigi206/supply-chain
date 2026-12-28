@@ -1,0 +1,462 @@
+diff --git a/poc/bricks/05-rpm-mock/m1b-construction.sh b/poc/bricks/05-rpm-mock/m1b-construction.sh
+index 34facd36..5fd84b98 100755
+--- a/poc/bricks/05-rpm-mock/m1b-construction.sh
++++ b/poc/bricks/05-rpm-mock/m1b-construction.sh
+@@ -68,7 +68,7 @@ PREFETCH_IMAGE=$REG/plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d825
+ OUTILS_IMAGE=$REG/$OUTILS@$OUTILS_DIGEST                                                                                  # m4c.sh
+ IMAGE_OUTILLAGE=$REG/builds/builders/mock-rocky9@sha256:70f8c41245321494bb48ebc423514c72659dfb0f6cbeb8f6d797a41ebaf472ae   # M1b (IMAGE_NEUVE de m1b-bundles.sh)
+ FERMETURE_RPM=$REG/builds/fermetures/sample-app-rpm@sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f    # M4b refait (FERMETURE_NEUVE de m1b-fermeture.sh)
+-FERMETURE_SOURCES=$REG/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21   # m4c.sh
++FERMETURE_SOURCES=$REG/builds/fermetures/sample-app-sources@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372   # closure (50dc73f7 avec Hermeto, m4c.sh)
+ PACKAGING=$REG/entrees/sample-app/packaging-rpm@sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48      # cascade (m1b-artefact.sh publier)
+ PUBLIER_REF=$REG/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b         # m4c.sh
+ PREPARER_REF=$REG/tekton/tasks/preparer-rpm@sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f       # m4c.sh, liste revue
+@@ -115,7 +115,7 @@ PIPELINE_M4C=tekton/pipelines/sample-app-rpm@sha256:ca87437546266359925ff5cf2895
+ FEUILLES_ATTENDUES=".spec.tasks[0].params[2].value
+ .spec.tasks[0].params[4].value
+ .spec.tasks[1].taskRef.params[0].value"   # fermeture rpm, artefact de packaging, bundle de construire-rpm (calcul à sec du 20/11)
+-PIPELINE_REF=$REG/tekton/pipelines/sample-app-rpm@sha256:7d361cb1d5ea9b7994727f839bc4365a29e4ebdc7948fceff4176b4a371abd6a   # étape pipeline du 20/11 (m1b-construction-pipeline.log) ; construction refuse de tourner si vide
++PIPELINE_REF=$REG/tekton/pipelines/sample-app-rpm@sha256:A_REMPLIR_RPM   # fermeture de closure ; avec Hermeto, 7d361cb1 : étape pipeline du 20/11 (m1b-construction-pipeline.log) ; construction refuse de tourner si vide
+ DIGEST_ESSAI=sha256:07b7bd6feb489bff10aa92b7fd632a50a7958e84092ae1802f12b7c259e1d119   # essai du 20/11 (m1b-construction-essai.log), égal à M4c
+ PVC_TAILLE=2Gi   # m4c.sh
+ LIBRE_MIN=1073741824   # m4c.sh
+diff --git a/poc/bricks/05-rpm-mock/m5b-rejeu.sh b/poc/bricks/05-rpm-mock/m5b-rejeu.sh
+index 65c8a943..e4be4ff4 100755
+--- a/poc/bricks/05-rpm-mock/m5b-rejeu.sh
++++ b/poc/bricks/05-rpm-mock/m5b-rejeu.sh
+@@ -63,7 +63,7 @@ DECALAGE=+01:00                      # m5b-republier.sh
+ MASQUE05='/jeton\|token/I c\[ligne masquée : motif jeton|token]'   # BRE : jamais sous sed -E
+ # Valeurs attendues, recoupées avec les scripts de mesure sourcés
+ PIPE_FERMETURE=tekton/pipelines/prefetch-rpm-sample-app@sha256:61814acd6f15f0fde07f9f701f2e8cfd4324218caf2df9e1befcf182495ca60c   # m1b-fermeture.sh
+-PIPE_CONSTRUCTION=tekton/pipelines/sample-app-rpm@sha256:7d361cb1d5ea9b7994727f839bc4365a29e4ebdc7948fceff4176b4a371abd6a        # m1b-construction.sh
++PIPE_CONSTRUCTION=tekton/pipelines/sample-app-rpm@sha256:A_REMPLIR_RPM        # m1b-construction.sh
+ FERMETURE_ATTENDUE=sha256:0983898054a9b96e51f54a2c13ad5919f999e6bccf61ecade0eb8cab5a30e28f   # citée par sample-app-rpm signée
+ ARTEFACT_ATTENDU=sha256:333b7322290ab5edd85989908fa2e181a48a72facfd4043e181a2962d2bcfe48     # citée par sample-app-rpm signée
+ ARBRE_CASCADE=$R/m1b-fermeture-essai-arbre.txt   # arbre de l'essai de la cascade (a731fbce), 230 fichiers = couches attendues
+diff --git a/poc/bricks/05-rpm-mock/m5b-republier.sh b/poc/bricks/05-rpm-mock/m5b-republier.sh
+index 0016e689..2b5f8131 100755
+--- a/poc/bricks/05-rpm-mock/m5b-republier.sh
++++ b/poc/bricks/05-rpm-mock/m5b-republier.sh
+@@ -7,7 +7,7 @@
+ # (commun.sh) sous le fuseau Europe/Paris et sans SOURCE_DATE_EPOCH, redonne le digest de la liste revue, quel que soit le tag.
+ #   taches                 prefetch-rpm et construire-rpm (signatures de la cascade, *.m1b.signee.yaml), preparer-rpm (M4c)
+ #   pipeline_fermeture     prefetch-rpm-sample-app (fermeture/prefetch-rpm-sample-app.m1b.signee.yaml)
+-#   pipeline_construction  sample-app-rpm (construction/sample-app-rpm.m1b.signee.yaml)
++#   pipeline_construction  sample-app-rpm (construction/sample-app-rpm.closure.signee.yaml, fermeture de closure)
+ # Chaque étape contrôle tous ses fichiers avant toute poussée : sha256 du fichier égal à la valeur épinglée ; annotation de
+ # signature présente ; digest attendu épinglé, égal à une référence de la liste revue de la 08 (tâches) ou à la ligne
+ # PIPELINE_REF du script de mesure (pipelines) ; chaque référence par digest du contenu signé présente dans Zot (lecture
+@@ -50,7 +50,7 @@ TACHES_M1B="fermeture/prefetch-rpm.m1b.signee.yaml tekton/tasks/prefetch-rpm d28
+ construction/construire-rpm.m1b.signee.yaml tekton/tasks/construire-rpm 90151d43270fc2fa1a77765f4c6acdacdc2ecd2033d9bc0aa8494c5517f0a31b sha256:ca03f18908d0b5e73edc57ecf9610513e2907267ce1da2d9f41fd36b969289c5 liste
+ construction/preparer-rpm.signee.yaml tekton/tasks/preparer-rpm b32d073f75ca03aa48100f7052a23316297b8d5e318e7796ebc8a729b1d7acf9 sha256:2f65f3903e98caa9944ab3fee4b67585b15d67ad477ff48a8487e8e86af5526f liste"
+ PIPE_FERMETURE="fermeture/prefetch-rpm-sample-app.m1b.signee.yaml tekton/pipelines/prefetch-rpm-sample-app be99c8f946849d92fa92b7db354138bee1880ee123186406107d012f18215ffd sha256:61814acd6f15f0fde07f9f701f2e8cfd4324218caf2df9e1befcf182495ca60c m1b-fermeture.sh"
+-PIPE_CONSTRUCTION="construction/sample-app-rpm.m1b.signee.yaml tekton/pipelines/sample-app-rpm 8b96852f970da6e1bccab3491587705cff16cafdf3649e312f9d6b87208e66e8 sha256:7d361cb1d5ea9b7994727f839bc4365a29e4ebdc7948fceff4176b4a371abd6a m1b-construction.sh"
++PIPE_CONSTRUCTION="construction/sample-app-rpm.closure.signee.yaml tekton/pipelines/sample-app-rpm A_REMPLIR_RPM_SHA sha256:A_REMPLIR_RPM m1b-construction.sh"
+ 
+ echec() { echo "KO   $*" >&2; exit 1; }
+ attendu() { if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echec "$1 : $2 (attendu : $3)"; fi; }
+diff --git a/poc/bricks/06-deb-sbuild/fermetures/closure/prefetch-gomod.signee.yaml b/poc/bricks/06-deb-sbuild/fermetures/closure/prefetch-gomod.signee.yaml
+new file mode 100644
+index 00000000..003ed0cb
+--- /dev/null
++++ b/poc/bricks/06-deb-sbuild/fermetures/closure/prefetch-gomod.signee.yaml
+@@ -0,0 +1,138 @@
++apiVersion: tekton.dev/v1beta1
++kind: Task
++metadata:
++  annotations:
++    tekton.dev/signature: MEQCIBydMsWFsOWZLkpCIuzb3RpEHFVGPxcHnzQ/9KQwKQ51AiAf0vxPXoIjNHiavPbBVV6H3sVkx3NqjLqPA9lbN/Dpug==
++  name: prefetch-gomod
++spec:
++  params:
++  - name: depot
++    type: string
++  - name: commit
++    type: string
++  - name: paquets
++    type: string
++  results:
++  - name: CHAINS-GIT_URL
++    type: string
++  - name: CHAINS-GIT_COMMIT
++    type: string
++  stepTemplate:
++    resources: {}
++    securityContext:
++      allowPrivilegeEscalation: false
++      capabilities:
++        drop:
++        - ALL
++      runAsNonRoot: true
++      runAsUser: 65532
++    volumeMounts:
++    - mountPath: /etc/ca-poc
++      name: ca-poc
++      readOnly: true
++    - mountPath: /tmp
++      name: tmp
++  steps:
++  - env:
++    - name: DEPOT
++      value: $(params.depot)
++    - name: COMMIT
++      value: $(params.commit)
++    - name: PAQUETS
++      value: $(params.paquets)
++    image: sc-stockage.poc.test:5000/plateforme/outils-prefetch-closure@sha256:6f9359b159527b146504c7c85b33801ec0532607f332eb0979e1a1ce426eb265
++    name: prefetch
++    resources: {}
++    script: |
++      #!/bin/sh
++      set -eu
++      case $COMMIT in *[!0-9a-f]*) echo "commit invalide : $COMMIT" >&2; exit 1 ;; esac
++      [ ${#COMMIT} = 40 ] || { echo "commit invalide : $COMMIT" >&2; exit 1; }
++      case $DEPOT in https://sc-stockage.poc.test:3000/*.git) ;; *) echo "dépôt hors de Forgejo : $DEPOT" >&2; exit 1 ;; esac
++      f=$(workspaces.sortie.path)/fermeture
++      [ ! -e "$f" ] || { echo "workspace déjà rempli : $f" >&2; exit 1; }
++      export HOME=/tmp GIT_CONFIG_NOSYSTEM=1 GIT_SSL_CAINFO=/etc/ca-poc/ca.crt GIT_TERMINAL_PROMPT=0
++      # le dossier des sources porte le nom du dépôt : closure en fait la racine du SBOM
++      nom=${DEPOT##*/}; nom=${nom%.git}
++      case $nom in ''|[!a-z0-9]*|*[!a-z0-9._-]*) echo "nom de dépôt non admis : $nom" >&2; exit 1 ;; esac
++      src=/tmp/sources/$nom
++      mkdir /tmp/sources
++      git clone --quiet --no-checkout "$DEPOT" "$src"
++      git -C "$src" checkout --quiet --detach "$COMMIT"
++      [ "$(git -C "$src" rev-parse HEAD)" = "$COMMIT" ] || { echo "HEAD différent du commit demandé" >&2; exit 1; }
++      # date des SBOM : celle du commit, pour que deux passages donnent les mêmes octets
++      SOURCE_DATE_EPOCH=$(git -C "$src" log -1 --format=%ct)
++      export SOURCE_DATE_EPOCH
++      python3 -I - "$src" "$PAQUETS" <<'FIN'
++      import json, os, sys
++      src, demande = sys.argv[1:]
++      def refus(m):
++          print('refusé : ' + m, file=sys.stderr); sys.exit(1)
++      try:
++          d = json.loads(demande)
++      except ValueError:
++          refus('demande de fermeture illisible')
++      if not isinstance(d, list) or not d:
++          refus('demande de fermeture : liste non vide attendue')
++      vus = set()
++      for p in d:
++          if not isinstance(p, dict) or not set(p) <= {'type', 'path'}:
++              refus(f'entrée non admise : {p!r}')
++          t, c = p.get('type'), p.get('path', '.')
++          if t not in ('gomod', 'npm'):
++              refus(f'type non admis : {t!r}')
++          if not isinstance(c, str) or not c or c.startswith('/') or '..' in c.split('/'):
++              refus(f'chemin non admis : {c!r}')
++          if (t, os.path.normpath(c)) in vus:
++              refus(f'entrée en double : {p!r}')
++          vus.add((t, os.path.normpath(c)))
++          if t != 'npm':
++              print(f'{t} {c} : admis')
++              continue
++          r = os.path.join(src, c)
++          if os.path.islink(r) or not os.path.isdir(r):
++              refus(f'npm {c} : répertoire absent ou lien')
++          for nom in ('npm-shrinkwrap.json', 'package-lock.json'):   # ordre de npm, repris par closure
++              v = os.path.join(r, nom)
++              if os.path.lexists(v):
++                  break
++          else:
++              refus(f'npm {c} : aucun lockfile')
++          if os.path.islink(v):
++              refus(f'npm {c} : {nom} est un lien')
++          try:
++              l = json.load(open(v, encoding='utf-8'))
++          except ValueError:
++              refus(f'npm {c} : {nom} illisible')
++          if l.get('lockfileVersion') not in (2, 3):
++              refus(f'npm {c} : lockfileVersion {l.get("lockfileVersion")!r}, 2 ou 3 attendu')
++          paquets = l.get('packages')
++          if not isinstance(paquets, dict) or '' not in paquets:
++              refus(f'npm {c} : section packages absente ou sans racine')
++          n = 0
++          for k, e in paquets.items():
++              if k == '':
++                  continue
++              if not isinstance(e, dict) or e.get('link'):
++                  refus(f'npm {c} : entrée {k} : lien ou forme inattendue')
++              u, i = e.get('resolved'), e.get('integrity')
++              if not isinstance(u, str) or not u.startswith('https://registry.npmjs.org/'):
++                  refus(f'npm {c} : entrée {k} : resolved {u!r} hors de https://registry.npmjs.org/')
++              if not isinstance(i, str) or not i.startswith('sha512-'):
++                  refus(f'npm {c} : entrée {k} : integrity sha512 absente')
++              n += 1
++          print(f'npm {c} : {nom}, lockfileVersion {l["lockfileVersion"]}, {n} paquet(s), tous de https://registry.npmjs.org/ avec integrity sha512')
++      FIN
++      echo "closure $(sha256sum /usr/local/bin/closure | cut -c1-16) ; $(go version) ; node $(node --version) ; $(git --version) ; commit $COMMIT ; demande $PAQUETS"
++      closure fetch "$src" "$f" "$PAQUETS"
++      echo "fermeture : $(find "$f/deps" -type f | wc -l) fichiers, $(du -sk "$f/deps" | cut -f1) Kio"
++      printf '%s' "$DEPOT" > $(results.CHAINS-GIT_URL.path)
++      printf '%s' "$COMMIT" > $(results.CHAINS-GIT_COMMIT.path)
++  volumes:
++  - configMap:
++      name: ca-poc
++    name: ca-poc
++  - emptyDir: {}
++    name: tmp
++  workspaces:
++  - name: sortie
+diff --git a/poc/bricks/06-deb-sbuild/fermetures/closure/publier-fermeture.signee.yaml b/poc/bricks/06-deb-sbuild/fermetures/closure/publier-fermeture.signee.yaml
+new file mode 100644
+index 00000000..c4fbb614
+--- /dev/null
++++ b/poc/bricks/06-deb-sbuild/fermetures/closure/publier-fermeture.signee.yaml
+@@ -0,0 +1,71 @@
++apiVersion: tekton.dev/v1beta1
++kind: Task
++metadata:
++  annotations:
++    tekton.dev/signature: MEUCIQDxw2IEFeLxw2Rp1qfEJSfke90Q6ZQwToGv02Sl2oBW3wIgHV7ZsJHxqWcqNhnFI9VH83urm9lSfP8z40L8pZk1cQw=
++  name: publier-fermeture
++spec:
++  params:
++  - name: depot
++    type: string
++  results:
++  - name: IMAGE_URL
++    type: string
++  - name: IMAGE_DIGEST
++    type: string
++  stepTemplate:
++    resources: {}
++    securityContext:
++      allowPrivilegeEscalation: false
++      capabilities:
++        drop:
++        - ALL
++  steps:
++  - env:
++    - name: DEPOT
++      value: $(params.depot)
++    image: sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
++    name: publier
++    resources: {}
++    script: |
++      #!/busybox/sh
++      set -eu
++      case $DEPOT in sc-stockage.poc.test:5000/builds/fermetures/*) ;; *) echo "dépôt hors de builds/fermetures/ : $DEPOT" >&2; exit 1 ;; esac
++      case $DEPOT in *@*|*:*:*) echo "dépôt avec tag ou digest : $DEPOT" >&2; exit 1 ;; esac
++      export HOME=/tmp
++      f=$(workspaces.sortie.path)/fermeture
++      cd "$f"
++      [ ! -e closure.json ] || [ "$(grep -cx ' "refused": \[\],' closure.json)" = 1 ] || { echo "closure.json : refus ou fichier illisible, fermeture non publiée" >&2; exit 1; }
++      set --
++      for p in $(find . -type f | sed 's#^\./##' | LC_ALL=C sort); do
++        set -- "$@" "$p:application/vnd.supply-chain.deps-closure.file.v1"
++      done
++      d=$(oras push --no-tty --oci-layout --format go-template='{{.digest}}' --artifact-type application/vnd.supply-chain.deps-closure.v1 \
++        --annotation org.opencontainers.image.created=1970-01-01T00:00:00Z /layout/f:fermeture "$@")
++      oras cp --no-tty --from-oci-layout "/layout/f@$d" "$DEPOT@$d" --to-ca-file /etc/ca-poc/ca.crt --to-registry-config /etc/zot/config.json > /dev/null
++      lu=$(oras manifest fetch --descriptor --ca-file /etc/ca-poc/ca.crt "$DEPOT@$d" | sed -n 's/.*"digest": *"\(sha256:[0-9a-f]\{64\}\)".*/\1/p')
++      [ "$lu" = "$d" ] || { echo "relu dans Zot : $lu" >&2; exit 1; }
++      echo "publiée : $DEPOT@$d ($# couches, relue en lecture anonyme) ; SBOM en couche : $(sha256sum < bom.json | cut -c1-64)"
++      printf '%s' "$DEPOT" > $(results.IMAGE_URL.path)
++      printf '%s' "$d" > $(results.IMAGE_DIGEST.path)
++    volumeMounts:
++    - mountPath: /etc/ca-poc
++      name: ca-poc
++      readOnly: true
++    - mountPath: /etc/zot
++      name: zot
++      readOnly: true
++    - mountPath: /layout
++      name: layout
++  volumes:
++  - configMap:
++      name: ca-poc
++    name: ca-poc
++  - name: zot
++    secret:
++      secretName: zot-fermetures
++  - emptyDir: {}
++    name: layout
++  workspaces:
++  - name: sortie
++    readOnly: true
+diff --git a/poc/bricks/07d-deb-go126/construction-go-4.sh b/poc/bricks/07d-deb-go126/construction-go-4.sh
+index 4228c5f9..3aea76ea 100644
+--- a/poc/bricks/07d-deb-go126/construction-go-4.sh
++++ b/poc/bricks/07d-deb-go126/construction-go-4.sh
+@@ -54,7 +54,7 @@ PREPARER=$REG/tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324
+ CD06=$REG/tekton/tasks/construire-deb@sha256:3726ff0b116cb6f4e13a44de69ca7a9be84061f4f70585783932f2685c79d10a
+ PUBLIER=$REG/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+ FERM06=$REG/builds/fermetures/sample-app-deb@sha256:bb7599a2e1cde30770fdb4405a5f9cce94de5ea5b12c358e512dfbe7d5b9f290
+-SOURCES=$REG/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
++SOURCES=$REG/builds/fermetures/sample-app-sources@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372   # closure (50dc73f7 avec Hermeto)
+ PKG06=$REG/entrees/sample-app/packaging-deb@sha256:f0ed7a71cfcc72e15f2c91d0ec6d81f4452bf6627d3dec40a5a7ceac6dcfe88f
+ PKGGO=$REG/entrees/sample-app/packaging-deb@sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3   # R3, deb-go-4-publier.log
+ IMAGE=$REG/builds/sample-app-deb
+@@ -64,7 +64,7 @@ FACTICE=sha256:$(printf '0%.0s' {1..64})
+ FERMGO=$REG/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7   # fermeture-go-pipeline.log
+ CDGO=$REG/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb          # construction-go-bundle_tache.log
+ PIPEGO3=sha256:517161f10f779091f26f010b62b007e7472ac5ebd4339c26ad1fd2835e2b3e9b   # pipeline 1.0.0-3 (TriggerTemplate depuis l'étape 7)
+-PIPEGO=$REG/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af   # pipeline 1.0.0-4 (construction-go-4-bundle_pipeline.log)
++PIPEGO=$REG/tekton/pipelines/sample-app-deb@sha256:A_REMPLIR_DEB   # pipeline 1.0.0-4, fermeture de closure (8ca3739a avec Hermeto)
+ pipego_rempli() { case $PIPEGO in *A_REMPLIR*) echo "KO   PIPEGO à remplir après bundle_pipeline" >&2; exit 1 ;; esac; }
+ BUILDER=$REG/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e   # étape 5
+ DIGEST_ATTENDU=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6   # manifeste du pod d'essai (deb-go-4-analyse.log)
+diff --git a/poc/bricks/07d-deb-go126/rejeu-bloc.sh b/poc/bricks/07d-deb-go126/rejeu-bloc.sh
+index 2c34f307..386f2669 100755
+--- a/poc/bricks/07d-deb-go126/rejeu-bloc.sh
++++ b/poc/bricks/07d-deb-go126/rejeu-bloc.sh
+@@ -12,12 +12,14 @@
+ # de git ; un digest différent arrête l'étape.
+ # Étapes (une par appel, dans l'ordre du rejeu ; Bn = étape du protocole) :
+ #   entree           AVANT LE DÉMONTAGE, hôte seul (G2) : TAG, journaux et dossiers du TAG absents, fuseau, SOURCE_DATE_EPOCH,
+-#                    tkn, crane, oras, clé des tâches présente (test -s), archive Go (sha256), les 8 fichiers signés (sha256,
++#                    tkn, crane, oras, clé des tâches présente (test -s), archive Go (sha256), les 11 fichiers signés (sha256,
+ #                    tkn verify contre taches.pub), poc/packaging et les scripts repris sans modification hors commit, type de
+ #                    l'artefact de packaging, ordre des références des fichiers signés, ACCORD présent.
+ #   graine           B1 (C5 de la 16, à la place de « 06 (S1, amorce) ») : graine 627a3614 copiée sous plateforme/graines depuis
+ #                    la disposition de G1 (commandes d'oras de C1), relue anonymement avec .sig et .att.
+-#   sources          B3 : après « s4b.sh taches_sources sources », fermeture des sources = 50dc73f7 ($W/s4b-06/sources-1.digest).
++#   closure_image, closure_taches, closure_pipeline  B3 (bascule vers closure, ADR 0009) : image d'outils de closure copiée depuis
++#                    l'hôte ; ses deux tâches et la pipeline prefetch-sources-sample-app republiées sans signature.
++#   sources          B3 : après « s4b.sh sources », fermeture des sources = 7959d4bb ($W/s4b-06/sources-1.digest).
+ #   reseau           B6 : après « s4a.sh reseau » et « s4d.sh reseau », lecture seule : politiques qui sélectionnent les tâches
+ #                    de la 07d (requêtes de pipeline-go.sh reseau, étendues aux tâches du deb), coschedule, VerificationPolicy.
+ #   taches           B5a : republication sans signature de prefetch-deb, preparer-deb, construire-builder et preparer-builder
+@@ -29,9 +31,9 @@
+ #   tache_deb        B5c : tâche construire-deb (fc29f221), qui cite l'image 627a3614.
+ #   fermeture        B8 : deux PipelineRuns de fermeture (etape_pipeline de fermeture-go.sh) : fermeture e47f8719.
+ #   packaging        B9 : artefact de packaging depuis poc/packaging (après D1) : d4b7f14c, deux poussées.
+-#   pipeline_deb     B5d : pipeline sample-app-deb (8ca3739a).
++#   pipeline_deb     B5d : pipeline sample-app-deb (fermeture de closure).
+ #   deb              B10 : deux PipelineRuns du deb (etape_pipeline de construction-go-4.sh) : deb 17cc214b.
+-#   declencheurs     B11 : variante de s4d3.sh (retirer prealables deployer chemins) sur la pipeline 8ca3739a.
++#   declencheurs     B11 : variante de s4d3.sh (retirer prealables deployer chemins) sur la pipeline de B5d.
+ #   scan_periodique  B12 : variante de s6a.sh periodique, après attente hors de 09:00-12:59 UTC.
+ #   scan_fraicheur   B12 : variante de s6a.sh fraicheur.
+ #   scan_grafana     B12 : variante de s6a.sh grafana (après entrees-scan.sh pose, appelée par rejeu.sh).
+@@ -83,10 +85,14 @@ DECALAGE=+01:00
+ GO_ARCHIVE_FICHIER=$HOME/.cache/supply-chain-poc/10/telechargements/go1.26.11.linux-amd64.tar.gz
+ GO_SHA=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec   # entree-go.sh, pipeline-go.sh
+ GO_ARCHIVE=sha256:2dfbca42f64fea2f5bcb89f0b420e4bbdd53ef17b40d5345b74f449ea4756399   # entree-go-publier.log, B4
+-SOURCES_ATTENDUES=sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21   # rejeu-06-reprise-a.log l. 438, B3
++SOURCES_ATTENDUES=sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372   # fermeture de closure, B3 (50dc73f7 avec Hermeto)
++PIPE_SOURCES=$REG/tekton/pipelines/prefetch-sources-sample-app@sha256:A_REMPLIR_SOURCES
++CLOSURE_OCI=${CLOSURE_OCI:-$HOME/.cache/supply-chain-poc/08/telechargements/oci/plateforme/outils-prefetch-closure}   # hors de $W
++DEPOT_CLOSURE=plateforme/outils-prefetch-closure
++CLOSURE_IMAGE=sha256:6f9359b159527b146504c7c85b33801ec0532607f332eb0979e1a1ce426eb265
+ PIPE_BUILDER=$REG/tekton/pipelines/builder-sbuild@sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577   # C5 de la 16 (C3)
+ PIPE_FERMETURE=$REG/tekton/pipelines/prefetch-deb-sample-app@sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f   # C5 de la 16 (C3)
+-PIPE_DEB=$REG/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
++PIPE_DEB=$REG/tekton/pipelines/sample-app-deb@sha256:A_REMPLIR_DEB
+ FERMETURE_ATTENDUE=sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+ # Auto-amorçage de la 16, C5 : graine sbuild-debian13 (disposition gardée par G1, hors de $W que le démontage efface), copiée par
+ # l'étape graine (B1) sous plateforme/graines à la place de l'amorce ; RACINE_GRAINE : première couche, contrôlée par entree et graine
+@@ -110,8 +116,11 @@ F_TACHES="16-matrice-complete/auto-amorcage/taches/prefetch-deb.signee.yaml|tekt
+ # La pipeline de fermeture cite prefetch-deb@0af5fd86 : groupe à part, après les tâches (republier contrôle avant de pousser)
+ F_PIPE_FERMETURE="16-matrice-complete/auto-amorcage/pipelines/prefetch-deb-sample-app.signee.yaml|tekton/pipelines/prefetch-deb-sample-app|06304bd08066f3adce33827b6d1a64ccf56213e74197ebbfc77596ceea7b4473|sha256:5cdee245ca95196f403df857f41de18b4f5ad965e1c7be50f68f49b9dcf07c1f|16"
+ F_PIPE_BUILDER="16-matrice-complete/auto-amorcage/pipelines/builder-sbuild.signee.yaml|tekton/pipelines/builder-sbuild|1daea0081edc2784e5adcf83b9e8f58510a8af836af40a9e5a2adc625167e4f0|sha256:4e91e6d97fc550dcbd98e88c7caa8174fec3cc35ea65480b98434c8c91cb6577|16"
++F_TACHES_CLOSURE="06-deb-sbuild/fermetures/closure/prefetch-gomod.signee.yaml|tekton/tasks/prefetch-gomod|a29d3000ead86778424d4480c9b2f16e830b1e2a8b481f4e303e936d8d94a93f|sha256:6a97118d4241c997e8246c649fbf43422b185d3ee168067b16e0679a225e71ff|bascule
++06-deb-sbuild/fermetures/closure/publier-fermeture.signee.yaml|tekton/tasks/publier-fermeture|582b4299a321f70a0eadbf1880681302851588c3e4b8ee765601665281b3c1b4|sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0|bascule"
++F_PIPE_SOURCES="06-deb-sbuild/fermetures/closure/prefetch-sources-sample-app.signee.yaml|tekton/pipelines/prefetch-sources-sample-app|A_REMPLIR_SOURCES_SHA|sha256:A_REMPLIR_SOURCES|bascule"
+ F_TACHE_DEB="07d-deb-go126/deb/construire-deb.signee.yaml|tekton/tasks/construire-deb|73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0|sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb|07d"
+-F_PIPE_DEB="07d-deb-go126/deb/sample-app-deb-4.signee.yaml|tekton/pipelines/sample-app-deb|c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033|sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af|07d-4"
++F_PIPE_DEB="07d-deb-go126/deb/sample-app-deb-4.closure.signee.yaml|tekton/pipelines/sample-app-deb|A_REMPLIR_DEB_SHA|sha256:A_REMPLIR_DEB|bascule"
+ # Scripts dont ce script extrait du texte ou tire une variante : sha256 au commit d'écriture (entree les relit ; une
+ # modification demande de refaire le banc du script frère)
+ REPRIS="07d-deb-go126/pipeline-go.sh 07d-deb-go126/fermeture-go.sh 07d-deb-go126/construction-go-4.sh 07d-deb-go126/rejeu-go-4.sh
+@@ -202,12 +211,12 @@ PLATEFORME_AVANT="plateforme/graines/sbuild-debian13@sha256:627a3614   B1 (grain
+ plateforme/outils-horodatage@sha256:c7bebae2   J5
+ plateforme/outils-prefetch@sha256:68e0ae70   F2 de la 03
+ tekton/tasks/publier-fermeture@sha256:7fa92ad3   F2 de la 03
+-tekton/tasks/publier-image@sha256:d21931f3   J7 (construction)
+-builds/fermetures/sample-app-sources@sha256:50dc73f7   B3 (sources)"
++tekton/tasks/publier-image@sha256:d21931f3   J7 (construction)"
+ ordre_references() { # groupes dans l'ordre du rejeu, avec les produits des étapes qui les précèdent
+   local dispo g f depot sha att tag r k=0
+   dispo=$(cut -d' ' -f1 <<< "$PLATEFORME_AVANT")
+-  for g in "F_TACHES|" "F_PIPE_FERMETURE|" "|entrees/builders/go@${GO_ARCHIVE:0:15}" "F_PIPE_BUILDER|" \
++  for g in "|$DEPOT_CLOSURE@${CLOSURE_IMAGE:0:15}" "F_TACHES_CLOSURE|" "F_PIPE_SOURCES|" "|builds/fermetures/sample-app-sources@${SOURCES_ATTENDUES:0:15}" \
++           "F_TACHES|" "F_PIPE_FERMETURE|" "|entrees/builders/go@${GO_ARCHIVE:0:15}" "F_PIPE_BUILDER|" \
+            "|builds/builders/sbuild-debian13@sha256:627a3614" "F_TACHE_DEB|" "|builds/fermetures/sample-app-deb@${FERMETURE_ATTENDUE:0:15}" \
+            "|entrees/sample-app/packaging-deb@${PACKAGING_ATTENDU:0:15}" "F_PIPE_DEB|"; do
+     case $g in
+@@ -243,6 +252,7 @@ etape_entree() { # hôte seul, avant le démontage
+   attendu "archive Go amont (sha256)" "$(sha256sum < "$GO_ARCHIVE_FICHIER" | cut -c1-64)" "$GO_SHA"
+   read -r s c f depot < <(graine_disposition) || echec "disposition de la graine (${GRAINE_OCI/#$HOME/\~})"
+   attendu "graine ${GRAINE:0:15} (disposition de G1, sha256 contrôlés) : couches ; couche racine" "$s $c" "2 $RACINE_GRAINE"
++  attendu "image de closure sur l'hôte (sha256 du manifeste)" "sha256:$(sha256sum < "$CLOSURE_OCI/blobs/sha256/${CLOSURE_IMAGE#sha256:}" | cut -c1-64)" "$CLOSURE_IMAGE"
+   echo "## fichiers signés, vérifiés contre la clé publique des tâches"
+   while IFS='|' read -r f depot sha att tag; do
+     attendu "${f##*/} (sha256)" "$(sha256sum < "$b/$f" | cut -c1-64)" "$sha"
+@@ -250,13 +260,15 @@ etape_entree() { # hôte seul, avant le démontage
+     if tkn "$c" verify "$b/$f" -K "$P/taches.pub" > "$RB/verif.out" 2>&1; then echo "OK   ${f##*/} : signature acceptée"
+     else echec "${f##*/} : signature refusée ($(grep -m1 '^Error' "$RB/verif.out" | cut -c1-120))"; fi
+     n=$((n + 1))
+-  done <<< "$F_TACHES
++  done <<< "$F_TACHES_CLOSURE
++$F_PIPE_SOURCES
++$F_TACHES
+ $F_PIPE_FERMETURE
+ $F_PIPE_BUILDER
+ $F_TACHE_DEB
+ $F_PIPE_DEB"
+   find "$RB/verif.out" -delete
+-  attendu "fichiers signés contrôlés" "$n" 8
++  attendu "fichiers signés contrôlés" "$n" 11
+   echo "## dépôt : scripts repris et poc/packaging sans modification hors commit"
+   for s in $REPRIS; do
+     attendu "${s} égal à HEAD" "$(git -C "$repo" status --porcelain -- "poc/bricks/$s" | wc -l)" 0
+@@ -306,7 +318,20 @@ etape_graine() { # B1 (C5 de la 16, à la place de « 06 (S1, amorce) ») : comm
+   attendu ".att relue (anonyme)" "$(present "$DEPOT_GRAINE:sha256-${GRAINE#sha256:}.att")" "sha256:$a"
+ }
+ 
+-etape_sources() { # B3, après s4b.sh taches_sources sources
++etape_closure_image() { # B3 : image d'outils de closure, compte poc-ecriture
++  auth_ouvrir
++  oras cp --from-oci-layout "$CLOSURE_OCI@$CLOSURE_IMAGE" "$REG_HOTE/$DEPOT_CLOSURE@$CLOSURE_IMAGE" --to-ca-file "$P/ca-poc.crt" --to-registry-config "$TD/auth/docker/config.json" \
++    > "$TD/oras-closure.out" 2>&1 < /dev/null || echec "oras cp de l'image de closure : $(tail -n 2 "$TD/oras-closure.out" | tr '\n' ' ')"
++  attendu "image de closure relue (anonyme)" "$(present "$DEPOT_CLOSURE@$CLOSURE_IMAGE")" "$CLOSURE_IMAGE"
++}
++etape_closure_taches() { republier "$F_TACHES_CLOSURE"; }   # B3, après closure_image
++etape_closure_pipeline() { # B3 : pipeline, puis sa référence là où s4b.sh sources la lit
++  republier "$F_PIPE_SOURCES"
++  attendu "PIPE_SOURCES" "${PIPE_SOURCES#*@}" "$(cut -d'|' -f4 <<< "$F_PIPE_SOURCES")"
++  mkdir -p "$W/s4b-06" && echo "$PIPE_SOURCES" > "$W/s4b-06/prefetch-sources-sample-app.ref"
++}
++
++etape_sources() { # B3, après s4b.sh sources
+   attendu "fermeture des sources ($W/s4b-06/sources-1.digest)" "$(cat "$W/s4b-06/sources-1.digest")" "$SOURCES_ATTENDUES"
+   attendu "fermeture des sources présente dans Zot" "$(present "builds/fermetures/sample-app-sources@$SOURCES_ATTENDUES")" "$SOURCES_ATTENDUES"
+ }
+@@ -589,7 +614,7 @@ etape_signes_publier() { accord; variante_signes; ACCORD=$ACCORD bash "$TD/varia
+ etape_signes_attester() { accord; variante_signes; ACCORD=$ACCORD bash "$TD/variantes/signes-go-4.sh" attester; }
+ etape_signes_verifier() { variante_signes; bash "$TD/variantes/signes-go-4.sh" verifier; }
+ 
+-E="entree graine sources reseau taches pipeline_fermeture go pipeline_builder builder tache_deb fermeture packaging pipeline_deb deb declencheurs
++E="entree graine closure_image closure_taches closure_pipeline sources reseau taches pipeline_fermeture go pipeline_builder builder tache_deb fermeture packaging pipeline_deb deb declencheurs
+ scan_periodique scan_fraicheur scan_grafana pousser_vsa lire_vsa porte
+ lien_cle lien_acces openpgp_prealables openpgp_signer signes_construire signes_publier signes_attester signes_verifier"
+ [ $# = 1 ] && [[ " ${E//$'\n'/ } " == *" $1 "* ]] || { echo "usage : TAG=<tag> $0 ${E//[$'\n ']/|}" >&2; exit 2; }
+diff --git a/poc/bricks/08-trust-plane/rejeu.sh b/poc/bricks/08-trust-plane/rejeu.sh
+index cf6ab259..3b52ab9e 100755
+--- a/poc/bricks/08-trust-plane/rejeu.sh
++++ b/poc/bricks/08-trust-plane/rejeu.sh
+@@ -104,7 +104,7 @@ export RESEAU   # même réseau pour k3s.sh, lancé par mise
+ # bloc 06. Sous RKE2 et Cilium, TAG_07D=<tag> (neuf à chaque tentative) et ACCORD='…' (accord nommé du propriétaire, recopié
+ # dans les journaux) sont exigés : sans eux, refus avant tout démontage (sans le bloc, il n'y a plus de deb ; leçon de m5b-1).
+ # rejeu-bloc.sh entree est appelée hors de etape, après rejeu-entrees.sh garder (G2). Bloc 06 : S1 amorce et entrées de l'hôte
+-# gardées ; S4b réduite à taches_sources et sources (B3), S4a et S4d réduites à reseau (B6) ; S4c, S4d prealables, S4d3, S6a et
++# gardées ; S4b réduite à sources (B3, après les étapes closure_* du script frère), S4a et S4d réduites à reseau (B6) ; S4c, S4d prealables, S4d3, S6a et
+ # S6b sortent du rejeu, remplacées par les étapes du script frère (B3 à B14 ; deb 17cc214b, pipeline 8ca3739a, VSA 5bca79d7).
+ # Journaux : RESULTATS est posé par appel (env), jamais exporté ici. commun.sh fige RJ au chargement depuis 617d8429 (24/11) :
+ # sans RESULTATS, les journaux de lancer de s4a.sh à s4d.sh et de M5b iraient dans 08-trust-plane/resultats (mesuré le 01/12,
+@@ -279,7 +279,11 @@ if [ "$DISTRO" = rke2 ] && [ "$RESEAU" = cilium ]; then
+   bloc07d() { env TAG="$TAG_07D" DISTRO="$DISTRO" mise exec -- "$b07d/rejeu-bloc.sh" "$1"; }
+   # Additif du 2026-12-06 (auto-amorçage de la 16, C5 ; accord du propriétaire « Appliquer (Reco.) », 21:25:45Z) : la graine remplace l'amorce
+   etape "07d (graine)" bloc07d graine   # B1 : graine sous plateforme/graines (C5 de la 16), à la place de « 06 (S1, amorce) »
+-  etape "06 (S4b, sources)" env RESULTATS="$RB07D" mise exec -- "$b06/s4b.sh" taches_sources sources   # B3
++  # Bascule vers closure (ADR 0009) : ses tâches et sa pipeline, déjà signées, sont republiées ; s4b.sh ne signe plus celles de Hermeto
++  etape "07d (closure_image)" bloc07d closure_image               # B3
++  etape "07d (closure_taches)" bloc07d closure_taches             # B3
++  etape "07d (closure_pipeline)" bloc07d closure_pipeline         # B3
++  etape "06 (S4b, sources)" env RESULTATS="$RB07D" mise exec -- "$b06/s4b.sh" sources   # B3
+   etape "07d (sources)" bloc07d sources
+   etape "06 (S4a, reseau)" env RESULTATS="$RB07D" mise exec -- "$b06/s4a.sh" reseau   # B6
+   etape "06 (S4d, reseau)" env RESULTATS="$RB07D" mise exec -- "$b06/s4d.sh" reseau   # B6
