@@ -1,0 +1,71 @@
+# u24-d.sh retrait, 2026-12-28T17:07:33Z, HEAD 4b762b0d, script 4aa7ff3588d1a8e9
+accord du propriétaire, recopié : « P et banc de D : « 1 », 2026-12-28T16:23:26Z »
+OK   u24-d-sec.log : journal : suivi et égal à HEAD
+OK   u24-d-sec.log : ligne de fin : 1
+OK   verrou de L2c : préfixe des prédictions de P : 1
+OK   taches.yml : construire-deb de la 07d listé, nombre de preparer-deb : 1 1
+valeurs lues :
+  image       sc-stockage.poc.test:5000/builds/builders/sbuild-ubuntu2404@sha256:c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a
+  fermeture   sc-stockage.poc.test:5000/builds/fermetures/sample-app-ubuntu2404@sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550 (162 fichiers, prédite)
+  packaging   sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:ab1cede72a13cb399afd1adb1e2bdfe0dcb1d645c958843179b271a3be5b4456 (prédit)
+  sources     sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+  commit      6391fd437f26696847041be3226bbbf633f55a2f (arbre 30e808ffa327288c656ddda7b6fafe4005234b77), dépôt https://sc-stockage.poc.test:3000/workspace/sample-app.git
+  bundles     construire-deb sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb ; preparer-deb sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 (taches.yml)
+  verrou      547b71f1f42c29bbec33a9e805393dbfcfef8b8bca6f00c0efedba8efdafc5f1
+  version     1.0.0-4~ubuntu2404u1, SOURCE_DATE_EPOCH 1798374651
+  témoins     binaire trixie ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24
+à retirer : b-16-u24-r13-builder-1, uid 48133c64-2722-421b-bd21-bf1d6e31b484 ; image gardée dans Zot : builds/builders/sbuild-ubuntu2404@sha256:c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a
+OK   u24-p-vm-demarrer.log : journal : suivi et égal à HEAD
+OK   u24-p-vm-demarrer.log : ligne de fin : 1
+OK   u24-p-alloy.log : journal : suivi et égal à HEAD
+OK   u24-p-alloy.log : ligne de fin : 1
+OK   u24-p-reprise.log : journal : suivi et égal à HEAD
+OK   u24-p-reprise.log : ligne de fin : 1
+OK   u24-p-publier.log : journal : suivi et égal à HEAD
+OK   u24-p-publier.log : ligne de fin : 1
+OK   u24-p-fermeture.log : journal : suivi et égal à HEAD
+OK   u24-p-fermeture.log : ligne de fin : 1
+OK   P : écarts de la fermeture : 0
+OK   P : packaging poussé = prédit : sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:ab1cede72a13cb399afd1adb1e2bdfe0dcb1d645c958843179b271a3be5b4456
+OK   P : fermeture publiée = prédite : sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550
+## avant (lectures)
+OK   UD-6 TSA et Chains prêtes : 1/1 1/1
+OK   UD-6 b-16-u24-r13-builder-1 : uid, signé, terminé : 48133c64-2722-421b-bd21-bf1d6e31b484 true True
+     à retirer : PersistentVolumeClaim/pvc-235d154718 77342407-1d3a-47f6-84ae-899e92680cc1
+     à retirer : PipelineRun/b-16-u24-r13-builder-1 48133c64-2722-421b-bd21-bf1d6e31b484
+     à retirer : Pod/b-16-u24-r13-builder-1-construire-pod 5d9617fd-955e-4d7f-88c6-49377e4e027d
+     à retirer : Pod/b-16-u24-r13-builder-1-prefetch-noble-pod 32696095-9945-4108-a28f-aea94a26891d
+     à retirer : Pod/b-16-u24-r13-builder-1-prefetch-pod f0eb7b47-21e9-4d8e-a93f-96a460915fec
+     à retirer : Pod/b-16-u24-r13-builder-1-preparer-pod b9b33ae5-447a-4578-b71e-905c3afe65f0
+     à retirer : Pod/b-16-u24-r13-builder-1-publier-pod 5ebd71a7-939b-4b5a-a741-545b390268e7
+     à retirer : TaskRun/b-16-u24-r13-builder-1-construire 077aaf2f-e5df-462d-9829-873794a018b2
+     à retirer : TaskRun/b-16-u24-r13-builder-1-prefetch 0a278ccc-6f37-41d7-9593-6743d7841535
+     à retirer : TaskRun/b-16-u24-r13-builder-1-prefetch-noble 6ea51e61-4e39-432a-b555-4f9f7b3a9819
+     à retirer : TaskRun/b-16-u24-r13-builder-1-preparer 25282c73-1a00-4939-ab7c-1c7d05a94c97
+     à retirer : TaskRun/b-16-u24-r13-builder-1-publier 5335d8c6-32c5-44cd-9c54-9669526eb3ce
+OK   UD-6 objets de b-16-u24-r13-builder-1 (genre, nombre) : PersistentVolumeClaim=1 PipelineRun=1 Pod=5 TaskRun=5
+OK   autres objets de builds lus : oui
+autres PipelineRuns, TaskRuns et volumes : 170 ; autres pods : 88
+volume : pvc-77342407-1d3a-47f6-84ae-899e92680cc1, politique de récupération Delete
+OK   UD-6 politique de récupération du volume : Delete
+## archives sur l'hôte (16/u24-r13-b-archives, jamais dans git)
+OK   archive : objets : 12
+OK   archive : journal de b-16-u24-r13-builder-1-construire-pod : non vide
+OK   archive : journal de b-16-u24-r13-builder-1-prefetch-noble-pod : non vide
+OK   archive : journal de b-16-u24-r13-builder-1-prefetch-pod : non vide
+OK   archive : journal de b-16-u24-r13-builder-1-preparer-pod : non vide
+OK   archive : journal de b-16-u24-r13-builder-1-publier-pod : non vide
+OK   UD-6 image servie avant : sha256:c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a
+sc-build : 6070 Mio libres avant
+OK   UD-6 uid relu juste avant la suppression : 48133c64-2722-421b-bd21-bf1d6e31b484
+## suppression, à 2026-12-28T17:07:36Z
+pipelinerun.tekton.dev "b-16-u24-r13-builder-1" deleted from builds namespace
+OK   UD-6 objets restants de b-16-u24-r13-builder-1 et volume : 
+autres pods de builds disparus (relevé, non jugé) : 
+OK   UD-6 autres PipelineRuns, TaskRuns et volumes de builds disparus : 
+OK   UD-6 image toujours servie : sha256:c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a
+OK   UD-6 enveloppes de l'image, vérifiées par la clé de Chains : 2
+OK   place de sc-build relue après le retrait : oui
+sc-build : 6070 puis 7485 Mio libres, soit 1415 rendus
+UD-6 place rendue : tenue (entre 1250 et 1600)
+# fin de l'étape retrait : 2026-12-28T17:08:00Z
