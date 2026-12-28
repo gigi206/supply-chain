@@ -158,3 +158,10 @@ Réponse du propriétaire : « 1 », le 2026-12-28T16:23:26Z, soit l'option 1, �
 - **Scripts** écrits après l'accord : [`u24-p.sh`](../u24-p.sh) (signer, vm-demarrer, alloy, reprise, publier, fermeture, vm-arreter) et les étapes `retrait` et `banc` de [`u24-d.sh`](../u24-d.sh).
 - **Essais à blanc**, sur des copies dans le bac à sable, sans aucun appel au cluster, à Zot ni à `virsh` : valeurs, calcul de la fermeture, rendu du PipelineRun et packaging de P ; retrait joué avec de faux outils sur cinq cas (nominal ; uid différent, run non signé, quatre pods au lieu de cinq : arrêt avant toute suppression ; run voisin disparu : écart signalé) ; début du banc, garde de place admise à 7 337 Mio et refusée à 6 000.
 - **Attente** : une autre session du propriétaire utilise les trois VM. Rien n'est allumé ni éteint avant son message d'extinction.
+- **Relecture** : le conseiller n'a pas répondu (deux délais dépassés). Un agent indépendant, en lecture seule, a relu les scripts du commit `21dd9fe7`, **avant tout lancement** : aucun défaut bloquant, onze points, tous corrigés.
+  - VM : une VM allumée entre-temps par une autre session n'est plus jamais arrêtée ; la marque est consommée après l'arrêt ; un `virsh` muet ne vaut plus « éteinte ».
+  - Relance : le journal du premier essai doit montrer un échec de téléchargement ou de DNS, sans somme ni taille en cause.
+  - Une seule étape à la fois, P et D confondus (verrou) ; un lancement refusé n'efface plus rien.
+  - UP-15 : événements Kubernetes du run remis en mesure. UD-16 : les runs nés d'un déclencheur sont nommés, non comptés. Dry-run du volume du banc ajouté. Lecture en échec distinguée de l'absence. Adresses masquées dans les journaux.
+  - Ces corrections, essayées à blanc avec de faux outils, **n'ont pas été relues**.
+- **VM libérées** par l'autre session à 16:41:32Z ; relues éteintes à 16:41:59Z. Place annoncée sur `sc-build` : 6 224 Mio.

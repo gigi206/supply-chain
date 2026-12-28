@@ -464,12 +464,16 @@ etape_retrait() {
 
 # --- banc (accord) ---
 loki_pod() { local n=0; for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do n=$(nombre loki "sum(count_over_time({espace=\"$NS\", pod=\"$1\"}[2h]))"); [ "$n" != illisible ] && [ "$n" -gt 0 ] 2> /dev/null && break; sleep 15; done; echo "$n"; }
-pod_existe() { [ -n "$(kubectl get pod -n "$NS" "$1" --ignore-not-found -o name < /dev/null)" ]; }
+etat() { # genre nom : absent | présent | illisible (une lecture en échec ne vaut jamais « absent »)
+  local r; r=$(kubectl get "$1" -n "$NS" "$2" --ignore-not-found -o name < /dev/null 2> /dev/null) || { echo illisible; return; }
+  [ -n "$r" ] && echo présent || echo absent
+}
+etats() { printf '%s %s %s' "$(etat pod "$POD_P")" "$(etat pod "$POD_C")" "$(etat pvc "$PVC")"; }
 retirer() {
   local p
   for p in $PODS; do kubectl delete pod -n "$NS" "$p" --ignore-not-found --wait=true --timeout=300s < /dev/null > /dev/null 2>&1 || echo "W: retrait du pod $p non confirmé"; done
   kubectl delete pvc -n "$NS" "$PVC" --ignore-not-found --wait=true --timeout=300s < /dev/null > /dev/null 2>&1 || echo "W: retrait du PVC non confirmé"
-  echo "retrait à $(date -u +%TZ) : pods restants du banc $(for p in $PODS; do pod_existe "$p" && printf '%s ' "$p"; done; true); PVC $(kubectl get pvc -n "$NS" "$PVC" --ignore-not-found -o name < /dev/null | grep -c . || true)"
+  echo "retrait à $(date -u +%TZ) : $POD_P, $POD_C, volume $PVC : $(etats)"
 }
 attendre_fin() { local r=""; for _ in $(seq "$2"); do r=$(kubectl get pod -n "$NS" "$1" -o jsonpath='{.status.phase}' < /dev/null); case $r in Succeeded|Failed) echo "$r"; return ;; esac; sleep 2; done; echo "délai ($r)"; }
 journaux() {
@@ -487,6 +491,9 @@ rapatrier() { # pod chemin-dans-le-pod fichier-hôte : copie, taille et sha256 c
   [ -n "$sp" ] || { echo "ÉCART $2 : absent du pod"; ECARTS=$((ECARTS + 1)); return 0; }
   kubectl exec -n "$NS" "$1" -- cat "$2" < /dev/null > "$3" 2> /dev/null || true
   mesure "transfert de $2 (octets, sha256)" "$(stat -c %s "$3") $(sha "$3")" "$np $sp"
+}
+runs() { # « Genre/nom sorte » : un run né de Tekton Triggers porte ses labels, un run lancé à la main n'en porte pas
+  kc get taskrun,pipelinerun -n "$NS" -o json | jq -r '.items[] | "\(.kind)/\(.metadata.name) \(if any((.metadata.labels // {}) | keys[]; startswith("triggers.tekton.dev/")) then "déclencheur" else "sans-déclencheur" end)"' | sort
 }
 compte() { grep -c -- "$2" "$1" || true; }   # fichier motif (fixe, grep de base)
 etape_banc() {
@@ -506,18 +513,18 @@ etape_banc() {
   for f in "${IMG#*/}" "${FERM#*/}" "${PKGREF#*/}" "${SOURCES#*/}"; do
     attendu "UD-7 servi en lecture anonyme : ${f%@*}" "$(present "$f")" "${f#*@}"
   done
-  for f in $PODS; do ! pod_existe "$f" || { echo "KO   pod $f déjà présent : rien n'est créé" >&2; exit 1; }; done
-  [ -z "$(kubectl get pvc -n "$NS" "$PVC" --ignore-not-found -o name < /dev/null)" ] || { echo "KO   PVC $PVC déjà présent : rien n'est créé" >&2; exit 1; }
-  echo "OK   UD-7 pods et PVC du banc absents"
+  attendu "UD-7 deux pods et volume du banc (rien n'est créé sinon)" "$(etats)" "absent absent absent"
+  jq -n --arg n "$PVC" '{apiVersion: "v1", kind: "PersistentVolumeClaim", metadata: {name: $n, namespace: "builds", labels: {"essai": "u24-d"}},
+    spec: {accessModes: ["ReadWriteOnce"], resources: {requests: {storage: "2Gi"}}}}' > "$T/rendu/volume.json"
   echo "politiques réseau en service (lecture seule) :"
   echo "  construction-deb-sans-sortie : $(kubectl get networkpolicy -n "$NS" construction-deb-sans-sortie -o json < /dev/null | jq -c '{selecteur: .spec.podSelector, types: .spec.policyTypes, entrees: (.spec.ingress // [] | length), sorties: (.spec.egress // [] | length)}')"
   echo "  builds-sans-internet : $(kubectl get ciliumnetworkpolicy -n "$NS" builds-sans-internet -o json < /dev/null | jq -c '{selecteur: .spec.endpointSelector, refus: [.spec.egressDeny[]?.toCIDRSet[]? | {cidr, sauf: .except}], defaut: .spec.enableDefaultDeny}')"
-  for f in pod-preparer pod-construire; do
+  for f in volume pod-preparer pod-construire; do
     kubectl create --dry-run=server -f "$T/rendu/$f.json" < /dev/null > "$T/dry.out" 2>&1 \
       && echo "OK   UD-7 admission (dry-run serveur) : $(jq -r .metadata.name "$T/rendu/$f.json")" \
       || { echo "KO   UD-7 admission refusée (rien n'est créé) : $(jq -r .metadata.name "$T/rendu/$f.json") : $(head -c 400 "$T/dry.out")" >&2; exit 1; }
   done
-  kubectl get taskruns,pipelineruns -n "$NS" -o name < /dev/null | sort > "$T/runs-avant.txt"
+  runs > "$T/runs-avant.txt"
   r0=$(ratio); echo "disque_utilise_ratio avant : $r0"
   echo "## UD-7 gardes, juste avant la création"
   disque_build
@@ -527,8 +534,7 @@ etape_banc() {
   mkdir -p "$K"
   t0=$(date +%s)
   trap 'retirer; nettoyer' EXIT
-  jq -n --arg n "$PVC" '{apiVersion: "v1", kind: "PersistentVolumeClaim", metadata: {name: $n, namespace: "builds", labels: {"essai": "u24-d"}},
-    spec: {accessModes: ["ReadWriteOnce"], resources: {requests: {storage: "2Gi"}}}}' | kubectl create -f - > /dev/null
+  kubectl create -f "$T/rendu/volume.json" < /dev/null > /dev/null
   echo "PVC $PVC créé à $(date -u +%TZ) (2Gi, classe par défaut)"
   echo "## UD-8 préparation"
   kubectl create -f "$T/rendu/pod-preparer.json" < /dev/null > /dev/null
@@ -630,11 +636,11 @@ etape_banc() {
   mesure "UD-17 lignes de $POD_P dans Loki (au moins une)" "$([ "$np" != illisible ] && [ "$np" -gt 0 ] 2> /dev/null && echo "au moins une" || echo "$np")" "au moins une"
   mesure "UD-17 lignes de $POD_C dans Loki (au moins une)" "$([ "$nc" != illisible ] && [ "$nc" -gt 0 ] 2> /dev/null && echo "au moins une" || echo "$nc")" "au moins une"
   echo "## UD-16 retrait"
-  kubectl get taskruns,pipelineruns -n "$NS" -o name < /dev/null | sort > "$T/runs-apres.txt"
+  runs > "$T/runs-apres.txt" || echo "illisible sans-déclencheur" > "$T/runs-apres.txt"
   comm -13 "$T/runs-avant.txt" "$T/runs-apres.txt" | sed 's/^/  apparu pendant le banc : /'
-  mesure "UD-16 TaskRuns et PipelineRuns apparus pendant le banc" "$(comm -13 "$T/runs-avant.txt" "$T/runs-apres.txt" | grep -c . || true)" 0
+  mesure "UD-16 TaskRuns et PipelineRuns apparus, hors déclencheur (rattrapage des CronJobs)" "$(comm -13 "$T/runs-avant.txt" "$T/runs-apres.txt" | grep -c ' sans-déclencheur$' || true)" 0
   retirer; trap nettoyer EXIT
-  mesure "UD-16 pods et PVC du banc restants" "$(for f in $PODS; do pod_existe "$f" && echo "$f"; done | grep -c . || true) $(kubectl get pvc -n "$NS" "$PVC" --ignore-not-found -o name < /dev/null | grep -c . || true)" "0 0"
+  mesure "UD-16 deux pods et volume du banc" "$(etats)" "absent absent absent"
   r1=$(ratio); echo "UD-17 disque_utilise_ratio (relevé, non jugé) : $r0 → $r1"
   echo "durée du banc : $(( $(date +%s) - t0 )) s"
   mesure "script de construction : code" "$rc" 0
@@ -647,10 +653,12 @@ e=${1:?étape : sec, retrait ou banc}
 case $e in sec|retrait|banc) ;; *) echo "étape inconnue : $e" >&2; exit 2 ;; esac
 j=$RES/u24-d-$e.log
 [ ! -e "$j" ] || { echo "journal de premier passage présent : $j ; le renommer en -passageN.log avant de repasser" >&2; exit 1; }
+exec 9> "$HOME/.cache/supply-chain-poc/16/u24-p-d.verrou"   # une seule étape à la fois, P et D confondus
+flock -n 9 || { echo "KO   une autre étape de u24-p.sh ou de u24-d.sh tourne : rien n'est touché" >&2; exit 1; }
 [ ! -e "$T" ] || find ~/.cache/supply-chain-poc/16/u24-d/travail -delete
 mkdir -p "$T/anonyme"; echo '{}' > "$T/anonyme/config.json"
 { trap nettoyer EXIT
   echo "# u24-d.sh $e, $(date -u +%FT%TZ), HEAD $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"
   "etape_$e"; } 2>&1 | sed -u '/jeton\|token/I c\[ligne masquée : motif jeton|token]' | sed -u "s#$HOME#~#g" | sed -u "s#${REG_HOTE%:*}#[adresse du registre]#g" \
-  | sed -u -E 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#[adresse masquée]#g' | tee "$j"
+  | sed -u -E 's#192\.168\.[0-9]+\.[0-9]+#[adresse privée]#g' | sed -u -E 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#[adresse masquée]#g' | tee "$j"
 exit "${PIPESTATUS[0]}"

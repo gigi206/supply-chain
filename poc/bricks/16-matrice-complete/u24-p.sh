@@ -263,7 +263,10 @@ audit() { nombre loki "sum(count_over_time({noeud=\"sc-stockage\", source=\"audi
 
 # --- VM (accord) ---
 v() { virsh -c qemu:///system "$@" < /dev/null; }
-vm_active() { v list --name | grep -xF "$1" > /dev/null; }
+vm_active() { # lecture de virsh en échec : arrêt, jamais « éteinte »
+  local l; l=$(v list --name) || { echo "KO   virsh list illisible" >&2; exit 1; }
+  grep -xF "$1" <<< "$l" > /dev/null
+}
 net_actif() { v net-list --name | grep -xF "$NET" > /dev/null; }
 mem_dispo() { awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo; }
 home_libre() { stat -f -c '%a %S' /home | awk '{print int($1 * $2 / 1048576)}'; }
@@ -313,7 +316,7 @@ manque() { # depuis(époque) : ce qui ne répond pas encore ; vide si tout répo
 etape_vm_demarrer() {
   local x d t0 m="" ok2=0 a="" s=0
   accord; precedent signer
-  [ ! -e "$TV/vm-demarrees" ] || { echo "KO   16/u24-p-vm/vm-demarrees existe déjà (une reprise est une nouvelle question)" >&2; exit 1; }
+  [ ! -e "$TV" ] || { echo "KO   16/u24-p-vm existe déjà : VM déjà démarrées une fois par ce script (une reprise est une nouvelle question)" >&2; exit 1; }
   valeurs
   echo "avant : $(etat_vm)"
   for x in $VMS; do
@@ -326,7 +329,13 @@ etape_vm_demarrer() {
   d=$(date -u +%s); t0=$SECONDS
   net_actif || { v net-start "$NET" > /dev/null; echo "réseau $NET démarré à $(date -u +%FT%TZ)"; }
   for x in $VMS; do
-    if [[ " $a " == *" $x "* ]]; then echo "$x" >> "$TV/vm-demarrees"; v start "$x" > /dev/null; echo "$x : démarrée à $(date -u +%FT%TZ)"
+    if [[ " $a " == *" $x "* ]]; then
+      ! vm_active "$x" || { echo "KO   $x allumée depuis la première lecture, pas par ce script : arrêt" >&2; exit 1; }
+      echo "$x" >> "$TV/vm-demarrees"   # avant le démarrage : une coupure ici laisse la VM à arrêter
+      v start "$x" > /dev/null || {
+        ! vm_active "$x" || { grep -vxF "$x" "$TV/vm-demarrees" > "$TV/marque" || true; mv "$TV/marque" "$TV/vm-demarrees"; echo "$x : active malgré l'échec du démarrage, retirée des VM à arrêter" >&2; }
+        echo "KO   virsh start $x" >&2; exit 1; }
+      echo "$x : démarrée à $(date -u +%FT%TZ)"
     else echo "$x : déjà allumée, laissée telle quelle (ne sera pas arrêtée)"; fi
   done
   [ "$(grep -c . "$TV/vm-demarrees" || true)" = 3 ] || d=0   # VM trouvée allumée : l'heure de démarrage de ses pods ne se juge pas
@@ -348,13 +357,14 @@ etape_vm_arreter() {
   echo "avant : $(etat_vm)"
   echo "VM démarrées par vm-demarrer, seules arrêtées : ${l:-aucune}"
   t0=$SECONDS
-  for x in $l; do if vm_active "$x"; then v shutdown "$x" > /dev/null; echo "$x : arrêt demandé à $(date -u +%FT%TZ)"; else echo "$x : déjà éteinte"; fi; done
+  for x in $l; do if vm_active "$x"; then v shutdown "$x" > /dev/null && echo "$x : arrêt demandé à $(date -u +%FT%TZ)" || echo "W: $x : demande d'arrêt refusée"; else echo "$x : déjà éteinte"; fi; done
   for x in $l; do
     while vm_active "$x" && [ $((SECONDS - t0)) -lt 600 ]; do sleep 3; done
     mesure "$x" "$(vm_active "$x" && echo "encore allumée après $((SECONDS - t0)) s (rien de forcé)" || echo éteinte)" éteinte
   done
   echo "après : $(etat_vm) ; $((SECONDS - t0)) s"
   sans_ecart "la fin"
+  mv "$TV/vm-demarrees" "$TV/vm-arretees-$(date -u +%Y%m%dT%H%M%SZ)"   # consommée : rejouer l'étape n'arrête plus rien
 }
 
 # --- reprise (accord) ---
@@ -567,6 +577,9 @@ etape_fermeture() {
     [ -n "${RELANCE:-}" ] || { echo "KO   relance sans raison (RELANCE='…')" >&2; exit 1; }
     attendu "relance : premier essai terminé en échec" "$(kc get pipelinerun -n "$NS" p-16-u24-fermeture-1 -o jsonpath='{.status.conditions[?(@.type=="Succeeded")].status}')" False
     attendu "relance : prefetch-noble seul en échec" "$(kc get taskrun -n "$NS" -l tekton.dev/pipelineRun=p-16-u24-fermeture-1 -o json | jq -r '[.items[] | select(.status.conditions[0].status == "False") | .metadata.labels["tekton.dev/pipelineTask"]] | join(" ")')" prefetch-noble
+    kc logs -n "$NS" "$(kc get taskrun -n "$NS" -l tekton.dev/pipelineRun=p-16-u24-fermeture-1,tekton.dev/pipelineTask=prefetch-noble -o jsonpath='{.items[0].status.podName}')" --all-containers > "$T/echec-1"
+    attendu "relance : échec de téléchargement ou de DNS au journal du premier essai" "$(grep -cE 'téléchargement refusé : |Temporary failure resolving|Could not resolve' "$T/echec-1" | awk '{print ($1 > 0) ? "oui" : "non"}')" oui
+    attendu "relance : ni somme, ni taille, ni signature en cause" "$(grep -ciE 'sha256 différent|taille différente|hash sum mismatch|unexpected size|lot de certificats absent' "$T/echec-1" || true)" 0
     PR='p-16-u24-fermeture-2'; echo "relance (une seule comprise dans l'accord), raison : $RELANCE"
   fi
   valeurs
@@ -688,6 +701,8 @@ etape_fermeture() {
     echo "Loki, pod $p : $n0 ligne(s)"
     mesure "UP-15 lignes du pod $p dans Loki" "$([ "$n0" != illisible ] && [ "$n0" -gt 0 ] 2> /dev/null && echo oui || echo non)" oui
   done < "$T/pods"
+  n0=$(nombre loki "sum(count_over_time({source=\"evenements-k8s\"} |= \"$PR\" [1h]))")
+  mesure "UP-15 événements Kubernetes du run dans Loki ($n0 lignes)" "$([ "$n0" != illisible ] && [ "$n0" -gt 0 ] 2> /dev/null && echo oui || echo non)" oui
   au1=$(audit); ra1=$(ratio)
   echo "audit de Zot ($DEPOT, même fenêtre) : $au0 → $au1 ; disque_utilise_ratio : $ra0 → $ra1"
   mesure "UP-15 audit de Zot en hausse" "$([ "$au1" != illisible ] && [ "$au1" -gt "$au0" ] 2> /dev/null && echo oui || echo non)" oui
@@ -699,14 +714,16 @@ etape_fermeture() {
   [ "$ECARTS" = 0 ] || exit 1
 }
 
-trap nettoyer EXIT
 e=${1:-}
 case $e in signer|vm-demarrer|alloy|reprise|publier|fermeture|vm-arreter) ;; *) echo "usage : $0 signer|vm-demarrer|alloy|reprise|publier|fermeture|vm-arreter" >&2; exit 2 ;; esac
 j=$RES/u24-p-$e.log
 [ ! -e "$j" ] || { echo "journal présent : $j ; le renommer en -passageN.log avant de repasser" >&2; exit 1; }
+exec 9> "$HOME/.cache/supply-chain-poc/16/u24-p-d.verrou"   # une seule étape à la fois, P et D confondus
+flock -n 9 || { echo "KO   une autre étape de u24-p.sh ou de u24-d.sh tourne : rien n'est touché" >&2; exit 1; }
 [ ! -e "$T" ] || find ~/.cache/supply-chain-poc/16/u24-p -delete
 mkdir -p "$T/anonyme"; echo '{}' > "$T/anonyme/config.json"
 { set -e; trap nettoyer EXIT   # dans le sous-shell du tube : le Zot jetable y est lancé
   echo "# u24-p.sh $e, $(date -u +%FT%TZ), HEAD $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16), outil $(sha256sum < "$OUT" | cut -c1-16)"
-  "etape_${e//-/_}"; fin "$e"; } 2>&1 | sed -u -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | sed -u "s#$HOME#~#g" | sed -u "s#${REG_HOTE%:*}#[adresse du registre]#g" | tee "$j"
+  "etape_${e//-/_}"; fin "$e"; } 2>&1 | sed -u -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | sed -u "s#$HOME#~#g" | sed -u "s#${REG_HOTE%:*}#[adresse du registre]#g" \
+  | sed -u -E 's#192\.168\.[0-9]+\.[0-9]+#[adresse privée]#g' | sed -u -E 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#[adresse masquée]#g' | tee "$j"
 exit "${PIPESTATUS[0]}"
