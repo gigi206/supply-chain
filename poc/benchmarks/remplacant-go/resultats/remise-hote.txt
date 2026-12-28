@@ -1,0 +1,47 @@
+# remise_en_place.sh hote, 2026-12-28T21:58:44Z, cache ~/.cache/supply-chain-poc, accord : Oui, remets-les
+## sources, contrôlées avant toute écriture
+OK   app-layout : conforme
+OK   canon/deps : 51ccd0964bea8a2065dfda8
+OK   web/dist : f6e8170f1a1a04b589d7a30
+OK   sources avec web/dist : 24e5e080c90471d67a7e745
+OK   M4a : conforme
+## remise
+     ~/.cache/supply-chain-poc/w/b04-1.26.11/app-layout : 4 fichier(s) remis
+     ~/.cache/supply-chain-poc/w/b03/canon/deps : 7 fichier(s) remis
+     ~/.cache/supply-chain-poc/w/b03/canon/source : 7 fichier(s) remis
+     ~/.cache/supply-chain-poc/w/b03/build-apres/web/dist : 2 fichier(s) remis
+     ~/.cache/supply-chain-poc/05/rejeu-entrees/m4a-05/layout-1 : 5 fichier(s) remis
+## racines Nix de l'image d'outils de F2 (protègent du ramasse-miettes)
+OK   racine python313 : vm6nxpp97fxgczw00bwkxdqdm2an3n95-python3-3.13.12
+OK   racine gitMinimal : 2bjyma6xy55jnvh5jnvnli6g0vha01sv-git-minimal-2.51.2
+OK   racine cacert : mks1hnym57qn8m5payqgqgz5qnhjcxpk-nss-cacert-3.123
+## relecture
+OK   app-layout : conforme
+OK   canon/deps : 51ccd0964bea8a2065dfda8
+OK   web/dist : f6e8170f1a1a04b589d7a30
+OK   sources avec web/dist : 24e5e080c90471d67a7e745
+OK   M4a : conforme
+# remise_en_place.sh controle, 2026-12-28T21:58:52Z, cache ~/.cache/supply-chain-poc
+## A. lues après le démontage, contrôlées par rien d'autre
+KO   image Debian (sha512) : absent (attendu 5bd891c6e62d01639f52a55)
+KO   Cilium, chart : absent (attendu 505abff8385811df1a94977)
+KO   Cilium, archive de l'agent : absent (attendu 7d5d82c892510d7c17251c2)
+KO   Cilium, archive de l'opérateur : absent (attendu 01fbcd5456b4bb5d83408d8)
+KO   Cilium, sums.txt (trois lignes vérifiées) : absent (attendu 3)
+OK   sample-app, app-layout : conforme
+OK   03, canon/deps (arbre) : 51ccd0964bea8a2065dfda8
+OK   03, build-apres/web/dist (arbre) : f6e8170f1a1a04b589d7a30
+OK   03, canon/source avec web/dist (arbre) : 24e5e080c90471d67a7e745
+KO   mot de passe de « proprietaire » (présent, 0600) : absent (attendu 600)
+## B. contrôlées aussi par le rejeu, avant le démontage
+KO   graine, .sig et .att : blob 627a3614d734 absent (attendu conforme)
+OK   layout de M4a : conforme
+OK   banc-digest-o : sha256:70f8c41245321494
+OK   banc-digest-b : sha256:6de899ac5da41852
+## C. utiles
+OK   image d'outils de F2, chemins Nix présents dans le magasin : 45
+OK   racines Nix de F2 : 3
+KO   ligne htpasswd de poc-vex : absent (attendu 1)
+bilan : 8 entrée(s) absente(s) ou différente(s)
+code du contrôle : 1
+fichiers déjà présents, sha256 comparés avant et après : 863, différents : 0

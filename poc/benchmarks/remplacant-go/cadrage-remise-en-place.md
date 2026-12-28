@@ -153,3 +153,14 @@ puis s'arrêterait sur l'image Debian absente. `mise run confiance:vm -- detruir
 Chaque étape demande son accord. L'étape `hote` passe d'abord : ses sources sont dans `08/travail`, que le démontage efface. Ensuite, `controle` doit rendre le
 code 0 avant tout rejeu de zéro. `controle` n'est pas appelé par `rejeu.sh` : l'y brancher serait un changement de la principale,
 non fait et non décidé. Cela fermerait aussi le défaut d'ordre constaté (image Debian contrôlée après le démontage).
+
+## Étape `hote` faite dans le vrai cache
+
+2026-12-28T21:58:44Z, sur « Oui, remets-les ». Journal : [resultats/remise-hote.txt](resultats/remise-hote.txt).
+
+- 25 fichiers, 2 valeurs et 3 racines Nix remis ; arbres et layouts relus conformes ; les 863 fichiers déjà présents dans `w/b03`,
+  `w/b04-1.26.11` et `05/rejeu-entrees` sont inchangés (sha256 avant et après).
+- `controle` rend encore le code 1 : **8 lignes manquent**, contre 16 avant. Ce sont l'image Debian, les quatre lignes de Cilium, le mot de
+  passe de `proprietaire`, la graine et la ligne htpasswd de `poc-vex`. Étapes `amont`, `secrets` et `zot` : non faites, sans accord.
+- Le rejeu de zéro reste injouable. Sous `DISTRO=rke2`, l'absence de la graine est désormais le seul arrêt relevé avant la destruction des VM.
+- `remise_repetition.sh` décrit le cache d'avant la remise : rejouée maintenant, RP-1 y serait en écart et RP-2 n'aurait plus rien à remettre.
