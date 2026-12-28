@@ -123,7 +123,7 @@ variante_openpgp() { # openpgp-go-4.sh : deb noble du layout local, dossiers de 
   remplacer_texte "$v" '### vérifier (amorce Debian 13 neuve, sans réseau)' '### vérifier (image amont Ubuntu 24.04 neuve, sans réseau)' 1
   remplacer_texte "$v" '/o2/t /var/tmp/o4 amorce' '/o2/t /var/tmp/o4 noble' 1
   remplacer_texte "$v" '"amorce:$V/var/tmp/o4"' '"noble:$V/var/tmp/o4"' 1
-  remplacer_texte "$v" "l'amorce Debian 13" "l'image Ubuntu 24.04" 1
+  remplacer_texte "$v" "l'amorce Debian 13" "l'image Ubuntu 24.04" 2
   remplacer_texte "$v" "l'amorce Debian\"" "l'image Ubuntu 24.04\"" 1
   remplacer_texte "$v" 'amorce Debian 13, entrées' 'image Ubuntu 24.04, entrées' 1
   bash -n "$v" && echo "OK   variante d'openpgp-go-4.sh : syntaxe" || echec "variante d'openpgp-go-4.sh : syntaxe"

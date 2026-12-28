@@ -1,0 +1,13 @@
+# u24-s.sh variantes, 2026-12-28T21:31:52Z, 5ba2f2b2, script e7d5bb34b07fa190, journal u24-s-variantes.log
+OK   image amont ubuntu:24.04 lue dans j1-images.log : sha256:b7521181
+OK   deb trixie lu dans pose.sh : 1|@sha256:17cc214
+OK   deb noble lu dans u24-d2-build.log (image publiée) : 1|sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+OK   deb noble : image publiée = sujet de la provenance (UE-29) : builds/sample-app-ubuntu2404@sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+OK   fichier deb noble (deb produit) : sample-app_1.0.0-4~ubuntu2404u1_amd64.deb|89aa7ad0
+OK   sha256 du deb trixie lu dans openpgp-go-4.sh : b87f58bd
+OK   SPKI de la clé lien lue dans le journal cle_lien du rejeu : 1|813fa149
+OK   SPKI du fichier de clé publique du rejeu : 813fa149af37d62a4cb4667ad7d2489338b83ec036070a338170f1924e6416a0
+OK   variante d'openpgp-interne-4.sh : syntaxe
+     écart avec l'original 07d-deb-go126/openpgp-interne-4.sh : 10 ligne(s) < et > ; variante openpgp-interne-4.sh sha256 7078131820275e0b…
+KO   ~/.cache/supply-chain-poc/16/u24-s/variantes/openpgp-go-4.sh : 2 occurrence(s) de « l'amorce Debian 13 » (attendu : 1)
+# fin 2026-12-28T21:31:53Z, code 1
