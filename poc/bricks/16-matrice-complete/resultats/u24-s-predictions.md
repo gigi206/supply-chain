@@ -48,6 +48,30 @@ Fenêtre commune à toutes les étapes : **17:00 à 23:30 UTC** (la publication 
 | US-14 | Grafana : au moins une ligne par étape qui écrit, dans la fenêtre [début, fin + 60 s] | haute |
 | US-15 | Trois VM éteintes sans rien forcer, aucun Job ni PipelineRun en cours, hors horodatage | haute |
 
+## Préparation faite (28/12/2026)
+
+- [`u24-s.sh`](../u24-s.sh), dérivé de `d12-s.sh` ; [`u24-s-vm.sh`](../u24-s-vm.sh), dérivé de `u24-q-vm.sh`, avec le descellement d'OpenBao.
+- **Variantes** : tirées au passage 3 ([journal](u24-s-variantes.log)). Les passages [1](u24-s-variantes-passage1.log) et [2](u24-s-variantes-passage2.log) se sont arrêtés sur deux comptes de remplacements faux dans mon script.
+- **US-1 tenue** ([journal](u24-s-openpgp_prealables.log), 21:32:10Z).
+- **US-2 et US-3 tenues** au premier passage ([journal](u24-s-openpgp_repetition.log), 21:32:10Z à 21:32:14Z), avec une clé jetable, effacée. Dans la racine Debian 13 (apt 3.0.3, sqv) et dans l'image Ubuntu 24.04 (**apt 2.8.4, gpgv**), deux dépôts admis, sept témoins refusés, deb téléchargé égal à `89aa7ad0`. Le contrôle de la signature SHA-1 cherche « SHA1 » sans tenir compte de la casse : le nom du dossier du témoin suffit à le satisfaire. Le texte de refus lu à la main est donné ci-dessous.
+
+## Boîte de l'accord
+
+| Étape | Effets |
+|---|---|
+| `openpgp_signer`, `signes_banc` | hôte, sans réseau : **une signature par la clé OpenPGP du PoC** ; banc simulé. VM éteintes |
+| `vm-demarrer`, `alloy`, `reprise` | trois VM allumées ; Alloy relancé (ssh, sudo sur `sc-stockage`) ; **OpenBao descellé** par `openbao.sh`, une signature témoin de la clé `chains` |
+| `scan_sec` | lectures de Zot et du cluster, `--dry-run=server` |
+| `lien_acces` | OpenBao, compte root lu par le script : **secret neuf** de 72 h au plus, une signature d'essai « lien », tentatives refusées sur les autres clés |
+| `signes_construire`, `signes_publier` | **Zot, définitif**, par `poc-lien` : `signes/sample-app-ubuntu2404`, `signes/depot-apt-ubuntu2404` |
+| `signes_attester`, `signes_verifier` | redirection locale vers OpenBao ; **deux signatures « lien »**, deux referrers définitifs ; vérification anonyme |
+| `scan_cible` | **CronJob `scan-sample-app-ubuntu2404` créé** (chaque jour à 15:00 UTC, VM allumées), un Job lancé : une signature du scanner, **un referrer définitif** sous `builds/scan/sample-app-ubuntu2404` |
+| `porte` | un Job de la porte, gardé (`juger` : suppression préalable du même nom, neuf) |
+| `grafana` | comptes de lignes, compte auditeur |
+| `vm-arreter` | trois VM éteintes |
+
+Les signes et le scan sont indépendants : un échec des signes n'arrête pas le scan.
+
 ## Branches d'échec
 
 - **Écart de US-2 à US-5** : rien n'a été écrit dans Zot ni OpenBao ; arrêt.
