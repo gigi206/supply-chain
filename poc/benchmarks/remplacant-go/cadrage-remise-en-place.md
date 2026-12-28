@@ -174,3 +174,11 @@ non fait et non décidé. Cela fermerait aussi le défaut d'ordre constaté (ima
 - Le téléchargement réel et le passage par `cilium.sh`, notés « pas éprouvés » plus haut, le sont donc.
 - `controle` : **3 lignes manquent** : le mot de passe de `proprietaire`, la ligne htpasswd de `poc-vex` et la graine. Étapes `secrets` et `zot` :
   non faites, sans accord. Le rejeu de zéro reste injouable.
+
+## Étape `secrets` faite dans le vrai cache
+
+2026-12-28T22:06:18Z, sur « Ok ». Journal : [resultats/remise-secrets.txt](resultats/remise-secrets.txt), sans aucune valeur.
+
+- Trois fichiers neufs en 0600 dans `07a/secrets` (0700). Le cluster en service garde les anciennes valeurs : ces fichiers n'y ouvrent rien
+  avant un rejeu ou un changement des deux comptes.
+- `controle` : **1 ligne manque**, la graine (étape `zot`, VM allumées, non faite). Le rejeu de zéro reste injouable.
