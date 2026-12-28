@@ -172,6 +172,14 @@ Le **Job 4 restera en échec** : sans VSA (RV) ni scan (S), on écrira « ec san
 
 Il ne couvrirait ni signature, ni descellement d'OpenBao, ni écriture dans Zot, ni poussée.
 
+### Accord de pose et scripts
+
+Réponse « **1** » du propriétaire à 2026-12-28T21:08:50Z (journal de la session), soit « Poser (recommandé) » : allumage des trois VM, Alloy, pose, quatre Jobs, Grafana, extinction.
+
+- [`u24-q-vm.sh`](../u24-q-vm.sh) : `vm-demarrer`, `alloy`, `vm-arreter`, fonctions reprises de `u24-d2.sh`. L'extinction n'attend pas les Jobs du CronJob d'horodatage, qui échouent quand OpenBao est scellé. **QS-14** : aucun autre Job ni PipelineRun en cours à l'extinction ; trois VM éteintes sans rien forcer.
+- [`u24-q-pose.sh`](../u24-q-pose.sh) : `temoin`, `pose`, `grafana`, `retour`.
+- [`u24-q-pose-banc.sh`](../u24-q-pose-banc.sh) : répétition sans cluster, avec un faux `kubectl` et les vrais verdicts de la pose de Debian 12. Passage 1 ([journal](u24-q-pose-banc.log)) : 15 contrôles, 0 écart. Il a montré une faiblesse, corrigée : une erreur de git passait pour « aucune modification ». Passage 2 : [journal](u24-q-pose-banc-passage2.log).
+
 ## Limites
 
 - La porte ne distingue pas la suite : une tâche noble listée est admise au même titre qu'une tâche trixie.

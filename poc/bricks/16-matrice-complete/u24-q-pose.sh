@@ -65,7 +65,7 @@ patcher() { # valeur attendue dans le cluster, valeur neuve (fichiers) [option] 
   kubectl patch cm -n porte porte --type json --patch-file "$T/patch.json" ${3:+"$3"} < /dev/null > /dev/null
 }
 listes() { # liste du dépôt = HEAD = celle de l'accord ; copie de travail ; digests lus
-  attendu "QS-1 liste du dépôt : modifications hors commit" "$(git -C "$repo" status --porcelain -- "$L" | wc -l)" 0
+  attendu "QS-1 liste de HEAD : empreinte" "$(git -C "$repo" show HEAD:poc/bricks/08-trust-plane/politique/porte/taches.yml | empreinte)" "$APRES"
   cp "$L" "$T/taches-apres.yml"
   attendu "QS-1 liste du dépôt : empreinte" "$(empreinte < "$T/taches-apres.yml")" "$APRES"
   attendu "deb en service lu dans pose.sh" "$(grep -c . <<< "$DEB")|${DEB#*@}" "1|sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6"
