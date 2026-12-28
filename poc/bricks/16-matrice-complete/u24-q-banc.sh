@@ -31,7 +31,10 @@ BBL=$R/u24-r13-b-build.log
 D12B=$R/d12-d2-build.log
 PROV=$b/07d-deb-go126/resultats/construction-go-4-provenance.log
 O8=$HOME/.cache/supply-chain-poc/08
-CPOL=$O8/telechargements/conforma-policy
+# 08/telechargements/conforma-policy manque sur l'hôte (passage 1) : dépôt nu 16/u24-q-cpol/depot, fait hors ligne depuis l'archive
+# conforma-policy/c.tgz du cache de la branche argo-l3. Lu par son arbre, exigé égal à CPOL_ARBRE de politique.sh (l'arbre du commit).
+CPOL=$HOME/.cache/supply-chain-poc/16/u24-q-cpol/depot
+CPOL_ARBRE=$(sed -n 's/^CPOL_ARBRE=\([0-9a-f]\{40\}\).*/\1/p' "$b/08-trust-plane/politique.sh")
 CPOL_COMMIT=$(sed -n 's/^CPOL_COMMIT=\([0-9a-f]\{40\}\).*/\1/p' "$b/08-trust-plane/politique.sh")
 TPUB=$O8/pki/taches.pub
 REG=$(sed -n 's/^REG=\([a-z0-9.-]*:[0-9]*\) .*/\1/p' "$COMMUN")
@@ -48,6 +51,8 @@ echo "# u24-q-banc.sh, $(date -u +%Y-%m-%dT%H:%M:%SZ), dépôt $(git -C "$RACINE
 echo "GARDER=${GARDER:-0}"
 echo "ec $(ec version 2> /dev/null | awk '/^Version/ {print $2}') ; bibliothèque $CPOL_COMMIT ; tkn $(tkn version --component client)"
 [ -n "$REG" ] && [ -n "$CPOL_COMMIT" ] && [ -s "$TPUB" ] || { echo "KO   REG, CPOL_COMMIT ou taches.pub introuvable"; exit 1; }
+[ -n "$CPOL_ARBRE" ] && [ "$(git -C "$CPOL" cat-file -t "$CPOL_ARBRE" 2> /dev/null)" = tree ] || { echo "KO   arbre de la bibliothèque introuvable"; exit 1; }
+echo "bibliothèque : arbre $CPOL_ARBRE (CPOL_ARBRE de politique.sh), copie hors ligne"
 mkdir -p "$B"
 
 echo "## valeurs lues dans les fichiers"
@@ -138,7 +143,7 @@ echo "  sha256 de la variante (avant remplacement de la marque) : $(sha "$L")"
 echo "## T  ec opa test (bibliothèque du commit de la porte, sans ses tests)"
 bib() { # dossier liste tests
   mkdir -p "$1"
-  git -C "$CPOL" archive "$CPOL_COMMIT" policy/lib policy/release/lib < /dev/null | tar -xf - -C "$1"
+  git -C "$CPOL" archive "$CPOL_ARBRE" policy/lib policy/release/lib < /dev/null | tar -xf - -C "$1"
   find "$1/policy" -name '*_test.rego' -delete
   cp "$P08/porte.rego" "$1/"; cp "$3" "$1/porte_test.rego"; cp "$2" "$1/taches.yml"
 }

@@ -61,6 +61,8 @@ Lancé sous l'accord permanent du 18/11. Script [`u24-q-banc.sh`](../u24-q-banc.
 
 **Bilan prédit** : 19 contrôles, tous conformes.
 
+**Passage 1** ([`u24-q-banc-passage1.log`](u24-q-banc-passage1.log), 20:34:24Z) : 14 OK, 5 KO (QT-1 à QT-3, QM-1, QM-2). Cause unique, étrangère à la liste : la copie locale de la bibliothèque de la porte (`08/telechargements/conforma-policy`) manque sur l'hôte. Le script la lit désormais, sans réseau, depuis une archive du cache de la branche argo-l3, dont l'arbre git recalculé égale `CPOL_ARBRE` de `politique.sh` (`0fd26021…`). Les prédictions ne changent pas.
+
 **Limites** : QM-1 et QM-2 jouent une provenance reconstruite, pas l'énoncé réel de P ; `trusted_task` n'est pas jouée au banc. Les Jobs de la pose sont la première mesure réelle.
 
 ## Étape 2 : appliquer dans le dépôt (premier accord)
