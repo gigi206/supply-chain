@@ -82,3 +82,5 @@ Chaque point demande l'accord du propriétaire.
 **Séparé** : appliquer `suite/taches-closure.patch`. La porte accepterait alors closure pour **toute** fermeture applicative. Cela ne met pas closure en service : les pipelines en service citent toujours les fermetures de Hermeto.
 
 **Additif du 2026-12-28T16:55:02Z** : le correctif de la liste a été refait pour la tâche du 27/12. `6a97118d…` y remplace `fc02f34e…`. Voir [cadrage-mise-en-service.md](cadrage-mise-en-service.md).
+
+**Additif du 2026-12-28T20:05:42Z** : correctif appliqué au dépôt (`4d10f2b7`, « Oui »), pas au cluster. Voir [cadrage-mise-en-service.md](cadrage-mise-en-service.md), dernière section.

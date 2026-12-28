@@ -13,13 +13,15 @@ CLOSURE=$REG/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142
 HERMETO=$REG/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
 T1=6a97118d4241c997e8246c649fbf43422b185d3ee168067b16e0679a225e71ff; T1_ANCIENNE=fc02f34e5c76131c124e5a9e9eeca6a3cbe400c4ec4bc26b2ec1a541f874dcd7;   # 28/12 ; 25/12, retirée du correctif
 T2=0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0
-LISTE=poc/bricks/08-trust-plane/politique/porte/taches.yml; COMMIT=6391fd437f26696847041be3226bbbf633f55a2f; DEPOT_GIT=https://sc-stockage.poc.test:3000/workspace/sample-app.git
+LISTE=poc/bricks/08-trust-plane/politique/porte/taches.yml; BASE_LISTE=dbe91b51; INSCRITE=4d10f2b7;   # liste d'avant, puis avec closure (28/12, « Oui »)
+COMMIT=6391fd437f26696847041be3226bbbf633f55a2f; DEPOT_GIT=https://sc-stockage.poc.test:3000/workspace/sample-app.git
 F_CLOSURE=$C/remplacant-go/pod-publier/f/saine; F_HERMETO=$P/08/travail/construction/relu-fermeture; DIST=$P/08/travail/voie-d/entrees/src/web/dist; MIROIR=$C/tache/forgejo/sample-app.git
 REEL=$C/remplacant-go/tekton-reel-2/att.json; RUN1=2142d52c-92f3-447b-b33b-b7f950af00d9; RUN2=b71736c5-8c22-4e0b-afde-4af3d990e7fd; DEB4=$P/07d/construction-go-4/prov.json; FDEB=$P/07d/fermeture-go/prov.json; F2=$P/03/f2/prov.json; IMG=$P/08/travail/construction/prov.json
 DONNEES=$P/chains-v0300/regles/donnees.json; CPOL_COMMIT=ebd3fbd270297c15f590f4023360465ffb41d4fe
 N=0; KO=0; pids=()
 attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
 principale() { git show "$PRINCIPALE:$1"; }
+liste_avant() { git show "$BASE_LISTE:$LISTE"; }
 pipe_de() { [ "$1" = deb ] && echo poc/bricks/07d-deb-go126/deb/sample-app-deb-4.signee.yaml || echo poc/bricks/05-rpm-mock/construction/sample-app-rpm.m1b.signee.yaml; }
 zot_jetable() { # port : Zot en clair, compatible Docker v2 comme celui du service
   mkdir -p "$W/zot-$1"; jq -n --arg d "$W/zot-$1" --arg p "$1" '{storage: {rootDirectory: $d, gc: false}, http: {address: "127.0.0.1", port: $p, compat: ["docker2s2"]}, log: {level: "error"}}' > "$W/zot-$1.json"
@@ -33,14 +35,17 @@ src, dst, t1, t2 = sys.argv[1:]; s = open(src, encoding="utf-8").read()
 def apres(s, ancre, bloc):
     assert s.count(ancre) == 1, (s.count(ancre), ancre); return s.replace(ancre, ancre + bloc)
 s = apres(s, "    - ref: sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f\n", f"""\
-    # ADR 0009, closure (remplaçant de Hermeto) : poc/benchmarks/remplacant-go/pod/prefetch-gomod.closure-da50a7cc.signee.yaml, signée le
-    # 27/12/2026, image plateforme/outils-prefetch-closure@6f9359b1 ; types gomod et npm. Jouée dans un pod d'essai (27/12) puis dans Tekton
-    # (28/12, run closure-prefetch-2). La version du 24/12 (fc02f34e) n'est pas inscrite. La porte l'accepte pour toute fermeture applicative, pas seulement celle de l'essai
+    # closure, remplaçant de Hermeto (ADR 0009 ; inscription : accord du propriétaire « Oui », 28/12/2026, 20:03:38 UTC). ADR et fichiers sur
+    # la branche claude/hermeto-go-replacement-eval-959d59 : poc/benchmarks/remplacant-go/pod/prefetch-gomod.closure-da50a7cc.signee.yaml,
+    # signée le 27/12/2026, image plateforme/outils-prefetch-closure@6f9359b1 ; types gomod et npm. Jouée dans un pod d'essai (27/12) puis
+    # dans Tekton (28/12, run closure-prefetch-2). La version du 24/12 (fc02f34e) n'est pas inscrite. Hors service : aucune pipeline de
+    # service ne l'emploie, mais la porte l'accepterait pour toute fermeture applicative, pas seulement celle de l'essai
     - ref: sha256:{t1}
 """)
 s = apres(s, "    - ref: sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135\n", f"""\
-    # ADR 0009, closure : poc/benchmarks/remplacant-go/pod/publier-fermeture.closure.signee.yaml (version 3), signée le 25/12/2026 ; refuse de
-    # publier une fermeture dont closure.json porte un refus, et publie tous les fichiers de la fermeture. Mêmes runs d'essai
+    # closure (ADR 0009, même accord, même branche) : poc/benchmarks/remplacant-go/pod/publier-fermeture.closure.signee.yaml (version 3),
+    # signée le 25/12/2026 ; refuse de publier une fermeture dont closure.json porte un refus, et publie tous les fichiers de la fermeture.
+    # Mêmes runs d'essai
     - ref: sha256:{t2}
 """)
 open(dst, "w", encoding="utf-8").write(s)
@@ -57,7 +62,7 @@ for a, b in ((f"value: {h}\n", f"value: {c}\n"), (f"value: {i}\n", f"value: {e}\
 open(dst, "w", encoding="utf-8").write(s)
 P
   done
-  mkdir -p "$W/a/$(dirname $LISTE)" "$W/b/$(dirname $LISTE)"; principale $LISTE > "$W/a/$LISTE"; corriger "$W/a/$LISTE" "$W/b/$LISTE" || exit 1
+  mkdir -p "$W/a/$(dirname $LISTE)" "$W/b/$(dirname $LISTE)"; liste_avant > "$W/a/$LISTE"; corriger "$W/a/$LISTE" "$W/b/$LISTE" || exit 1
   (cd "$W" && diff -u "a/$LISTE" "b/$LISTE" | sed -E 's/^((---|\+\+\+) [^\t]*)\t.*/\1/') > "$S/taches-closure.patch"
   sha256sum "$S"/* | sed "s#$S/##"
 }
@@ -98,13 +103,15 @@ bib() { # bibliothèque de la porte dans $W/r, une fois
   attendu "bibliothèque conforma/policy, commit de la porte" "$(git -C "$W/cpol" rev-parse FETCH_HEAD)" "$CPOL_COMMIT"
   git -C "$W/cpol" archive FETCH_HEAD policy/lib policy/release/lib | tar -x -C "$W/r"; find "$W/r/policy" -name '*_test.rego' -delete
   for x in porte.rego porte_test.rego; do principale "poc/bricks/08-trust-plane/politique/porte/$x" > "$W/$x"; done; cp "$W/porte.rego" "$W/r/"
-  principale $LISTE > "$W/service.yml"; attendu "liste revue = celle lue en service le 25/12" "$(sha256sum < "$W/service.yml" | cut -c1-16)" f09d666e844b98f6
+  liste_avant > "$W/service.yml"; attendu "liste revue = celle lue en service le 25/12" "$(sha256sum < "$W/service.yml" | cut -c1-16)" f09d666e844b98f6
   mkdir -p "$W/arbre/$(dirname $LISTE)"; cp "$W/service.yml" "$W/arbre/$LISTE"; (cd "$W/arbre" && git init -q . && git apply "$S/taches-closure.patch"); cp "$W/arbre/$LISTE" "$W/corrigee.yml"
   printf '%s\n' 'package reel' '' 'import rego.v1' '' 'verif(ref, _) := data.verifs[ref]' > "$W/r/reel.rego"; }
 refs() { awk -v d="oci://$REG/tekton/tasks/$2:" '$1 == d {b = 1; next} b && /^  [^ ]/ {b = 0} b && $1 == "-" && $2 == "ref:" {print substr($3, 8, 8)}' "$1" | paste -sd' '; }   # lecture de ref_revue
 etape_liste() {
   local x a b; bib
-  GIT_INDEX_FILE=$W/index git read-tree "$PRINCIPALE"; attendu "SU-3 correctif sur la tête de la principale ($(git rev-parse --short=8 $PRINCIPALE))" "$(GIT_INDEX_FILE=$W/index git apply --cached --check "$S/taches-closure.patch" > /dev/null 2>&1 && echo "s'applique" || echo conflit)" "s'applique"
+  attendu "inscription : liste du commit $INSCRITE = liste corrigée jugée ici" "$(git show "$INSCRITE:$LISTE" | sha256sum | cut -c1-16)" "$(sha256sum < "$W/corrigee.yml" | cut -c1-16)"
+  attendu "inscription : closure toujours dans la liste de la principale ($(git rev-parse --short=8 $PRINCIPALE))" "$(principale $LISTE | grep -cE "^ +- ref: sha256:($T1|$T2)\$")" 2
+  GIT_INDEX_FILE=$W/index git read-tree "$BASE_LISTE"; attendu "SU-3 correctif sur la liste d'avant ($BASE_LISTE)" "$(GIT_INDEX_FILE=$W/index git apply --cached --check "$S/taches-closure.patch" > /dev/null 2>&1 && echo "s'applique" || echo conflit)" "s'applique"
   attendu "SU-3 lignes retirées, références ajoutées" "$(grep -cE '^-[^-]' "$S/taches-closure.patch") $(grep -cE '^\+ +- ref: ' "$S/taches-closure.patch")" "0 2"
   attendu "SU-3 prefetch-gomod, dans l'ordre" "$(refs "$W/corrigee.yml" prefetch-gomod)" "$(refs "$W/service.yml" prefetch-gomod) ${T1:0:8}"; attendu "SU-3 publier-fermeture, dans l'ordre" "$(refs "$W/corrigee.yml" publier-fermeture)" "$(refs "$W/service.yml" publier-fermeture) ${T2:0:8}"
   attendu "SU-3 données YAML : écart" "$(/usr/bin/python3 -I -c 'import sys, yaml

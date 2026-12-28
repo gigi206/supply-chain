@@ -1,19 +1,22 @@
 --- a/poc/bricks/08-trust-plane/politique/porte/taches.yml
 +++ b/poc/bricks/08-trust-plane/politique/porte/taches.yml
-@@ -43,10 +43,17 @@
+@@ -43,10 +43,20 @@
      # (qui reste celle de la voie image) ; demande Hermeto reçue de la pipeline signée (paramètre paquets, sans défaut ; types
      # gomod et npm) ; lockfile npm contrôlé avant Hermeto (registre https://registry.npmjs.org/ et integrity sha512 exigés)
      - ref: sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
-+    # ADR 0009, closure (remplaçant de Hermeto) : poc/benchmarks/remplacant-go/pod/prefetch-gomod.closure-da50a7cc.signee.yaml, signée le
-+    # 27/12/2026, image plateforme/outils-prefetch-closure@6f9359b1 ; types gomod et npm. Jouée dans un pod d'essai (27/12) puis dans Tekton
-+    # (28/12, run closure-prefetch-2). La version du 24/12 (fc02f34e) n'est pas inscrite. La porte l'accepte pour toute fermeture applicative, pas seulement celle de l'essai
++    # closure, remplaçant de Hermeto (ADR 0009 ; inscription : accord du propriétaire « Oui », 28/12/2026, 20:03:38 UTC). ADR et fichiers sur
++    # la branche claude/hermeto-go-replacement-eval-959d59 : poc/benchmarks/remplacant-go/pod/prefetch-gomod.closure-da50a7cc.signee.yaml,
++    # signée le 27/12/2026, image plateforme/outils-prefetch-closure@6f9359b1 ; types gomod et npm. Jouée dans un pod d'essai (27/12) puis
++    # dans Tekton (28/12, run closure-prefetch-2). La version du 24/12 (fc02f34e) n'est pas inscrite. Hors service : aucune pipeline de
++    # service ne l'emploie, mais la porte l'accepterait pour toute fermeture applicative, pas seulement celle de l'essai
 +    - ref: sha256:6a97118d4241c997e8246c649fbf43422b185d3ee168067b16e0679a225e71ff
    # Brique 03, F2 : politique/taches/publier-fermeture.signee.yaml, pod runc restreint, compte Zot poc-fermetures (création par
    # digest dans builds/fermetures/** seulement) ; émet IMAGE_URL et IMAGE_DIGEST pour que Chains signe la fermeture
    oci://sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture:
      - ref: sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
-+    # ADR 0009, closure : poc/benchmarks/remplacant-go/pod/publier-fermeture.closure.signee.yaml (version 3), signée le 25/12/2026 ; refuse de
-+    # publier une fermeture dont closure.json porte un refus, et publie tous les fichiers de la fermeture. Mêmes runs d'essai
++    # closure (ADR 0009, même accord, même branche) : poc/benchmarks/remplacant-go/pod/publier-fermeture.closure.signee.yaml (version 3),
++    # signée le 25/12/2026 ; refuse de publier une fermeture dont closure.json porte un refus, et publie tous les fichiers de la fermeture.
++    # Mêmes runs d'essai
 +    - ref: sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0
    # Brique 06, S4a (décision du propriétaire du 10/11/2026, 22:52:55 UTC) : 06-deb-sbuild/builder/prefetch-deb.signee.yaml, pod
    # runc restreint (UID 65532) sans secret, image debian:trixie-20261104-slim par digest (amont/library/debian@7378260c) ;

@@ -1,0 +1,58 @@
+## rendre, début 2026-12-28T20:05:13Z, e3f6081b
+76038d58bad3bfdda3b2464b6542ff9cee84a976e8eb0e6039469bea2d534e4c  sample-app-deb.closure.signee.yaml
+32c863aee15a2b30dd1259b04d8879b2745b6730d38816814c7f706255c771f7  sample-app-deb.closure.yaml
+88c4df229a13c544c13adb88771b9968c9d6ecdc247ad3f706c00d89df6c3b99  sample-app-rpm.closure.signee.yaml
+dad281cf78acfc6096bef5dc9c21950c8283075b50636d05e5516a9638f6ca04  sample-app-rpm.closure.yaml
+0b59dc4d751d6fd65f076589f8d4ee216fff38759a91759c300f81943a134842  taches-closure.patch
+## rendre, fin 2026-12-28T20:05:13Z : 0 contrôles, 0 écart(s)
+## liste, début 2026-12-28T20:05:13Z, e3f6081b
+OK   bibliothèque conforma/policy, commit de la porte : ebd3fbd270297c15f590f4023360465ffb41d4fe
+OK   liste revue = celle lue en service le 25/12 : f09d666e844b98f6
+OK   inscription : liste du commit 4d10f2b7 = liste corrigée jugée ici : 1dbe9f5bb4c0e1c6
+OK   inscription : closure toujours dans la liste de la principale (4d10f2b7) : 2
+OK   SU-3 correctif sur la liste d'avant (dbe91b51) : s'applique
+OK   SU-3 lignes retirées, références ajoutées : 0 2
+OK   SU-3 prefetch-gomod, dans l'ordre : 5e7e5662 170bef53 6a97118d
+OK   SU-3 publier-fermeture, dans l'ordre : 7fa92ad3 0765bf98
+OK   SU-3 données YAML : écart : prefetch-gomod:1 publier-fermeture:1 0
+OK   SU-3 tests de la porte réussis, liste corrigée (sur 39) : 39
+OK   SU-3 tests en échec : 0
+## liste, fin 2026-12-28T20:05:15Z : 11 contrôles, 0 écart(s)
+## porte, début 2026-12-28T20:05:15Z, e3f6081b
+OK   MS-3 énoncés de la fermeture closure : tous, run 1, run 2 : 4 1 1
+OK   MS-3 tâche de prefetch citée : run 1, run 2 : fc02f34e 6a97118d
+OK   liste de base du deb : référence ajoutée : 1
+OK   sujets jugés : sample-app-deb@17cc214b sample-app@f5e6bcb0
+OK   fermeture de Hermeto de l'image en service = énoncé de la brique 03 : 74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
+OK   SU-4 deb, Hermeto, liste en service : porte.image_signature
+OK   SU-4 deb, closure, liste en service : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   SU-4 deb, Hermeto, liste corrigée : porte.image_signature
+OK   SU-4 deb, closure, liste corrigée : porte.image_signature
+OK   SU-5 image réelle, Hermeto, liste en service : porte.image_signature
+OK   SU-5 image, closure, liste en service : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   SU-5 image réelle, Hermeto, liste corrigée : porte.image_signature
+OK   SU-5 image, closure, liste corrigée : porte.image_signature
+OK   témoin : entrée avec une signature, deb, closure, liste corrigée : aucun refus
+OK   MS-3 liste témoin : référence du 25/12 à la place : 5e7e5662 170bef53 fc02f34e
+OK   MS-3 deb, liste service, preuves run1 : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 image, liste service, preuves run1 : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 deb, liste service, preuves run2 : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 image, liste service, preuves run2 : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 deb, liste service, preuves tous : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 image, liste service, preuves tous : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 deb, liste corrigee, preuves run1 : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 image, liste corrigee, preuves run1 : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 deb, liste corrigee, preuves run2 : porte.image_signature
+OK   MS-3 image, liste corrigee, preuves run2 : porte.image_signature
+OK   MS-3 deb, liste corrigee, preuves tous : porte.image_signature
+OK   MS-3 image, liste corrigee, preuves tous : porte.image_signature
+OK   MS-3 deb, liste ancienne, preuves run1 : porte.image_signature
+OK   MS-3 image, liste ancienne, preuves run1 : porte.image_signature
+OK   MS-3 deb, liste ancienne, preuves run2 : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 image, liste ancienne, preuves run2 : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-4 deb à deux provenances, liste en service : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-4 deb à deux provenances, liste corrigée : porte.image_signature
+OK   MS-4 image à deux provenances, liste en service : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-4 image à deux provenances, liste corrigée : porte.image_signature
+     témoin, liste vide : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+## porte, fin 2026-12-28T20:05:19Z : 46 contrôles, 0 écart(s)

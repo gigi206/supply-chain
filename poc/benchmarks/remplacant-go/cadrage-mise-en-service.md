@@ -97,3 +97,19 @@ Ce n'est pas une découverte. La brique 05 l'a écrit le 17/11 (`05-rpm-mock/res
 - Un autre projet que `sample-app`, et un autre type que `gomod` et `npm` dans le cluster.
 - N-mutations reste non tenu : 822 refus sur 962. openssl 3.5.9 reste dans l'image.
 - À reprendre dans nos propres bancs avant réemploi : `publication_cluster.sh`:119 attend « 1 1 2 » (« 1 1 4 » depuis le 28/12), `consommateurs.sh`:23 cite `fc02f34e…`.
+
+## Décision 1 : inscrite dans le dépôt le 28/12, pas posée (écrit le 2026-12-28T20:05:42Z)
+
+**Accord du propriétaire** : « Oui » (2026-12-28T20:03:38Z), à « J'inscris les deux tâches closure, `prefetch-gomod` et `publier-fermeture`, dans la liste revue de la branche principale ? ».
+Portée : un commit local, coordonné avec l'autre session. Ni pose dans le cluster, ni bascule, ni poussée.
+
+- **Fait** : commit `4d10f2b7` sur `claude/focused-fermi-ul5y20`, un seul fichier, `taches.yml` : 24 → 26 références, empreinte `f09d666e844b98f6` → `1dbe9f5bb4c0e1c6`. L'autre session a donné son feu vert avant le commit.
+- **Correctif retouché avant de l'appliquer** : ses commentaires citaient l'ADR 0009 et des fichiers absents de la branche principale, sans dire où les trouver, et ne portaient pas l'accord. Références inchangées.
+- **Rejoué à sec** ([journal](resultats/inscription-liste-revue.txt)) : 46 contrôles, 0 écart, 39 tests de la porte sur 39. La liste commitée est, octet pour octet, celle que le banc a jugée. `suite_closure.sh` part désormais de la liste d'avant (`dbe91b51`).
+- **Erreur dans le message de `4d10f2b7`** : il annonce « 53 contrôles » ; c'était **44**. Le compteur du banc est cumulé d'une étape à l'autre, et la session a additionné 9 et 44. Le commit n'est pas réécrit : l'autre session l'a déjà pour base.
+
+**Reste de la décision 1**, sous un autre accord : poser la liste dans la ConfigMap `porte/porte`, puis rejouer la porte, où `trusted_task` jugera `6a97118d…` pour la première fois.
+- Tant que rien n'est posé, le dépôt et le cluster diffèrent. Le contrôle « taches.yml du cluster = dépôt » de `porte-go-4.sh` et `porte-go-9.sh` échouerait (*lu*).
+- **Une pose faite pour autre chose porterait aussi closure** : celle qu'Ubuntu 24.04 prévoit (jalon Q de la brique 16) partira de cette liste. L'autre session a écrit qu'elle le dira au propriétaire dans sa question.
+
+La décision 2, basculer, n'est pas prise. closure reste **hors service**.
