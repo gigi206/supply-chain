@@ -1,0 +1,14 @@
+# u24-d2.sh vm-arreter, 2026-12-28T20:29:51Z, HEAD 8d8e4c53, script f88c669c02c2e0ef
+accord du propriétaire, recopié : « Tout lancer : « 1 », 2026-12-28T20:03:58Z »
+## UE-43 rien en cours dans le cluster (300 s d'attente au plus)
+OK   UE-43 Jobs et PipelineRuns en cours : 
+avant : sc-stockage allumée ; sc-confiance allumée ; sc-build allumée ; réseau supply-chain-poc actif ; mémoire disponible 26104 Mo ; /home 68008 Mo libres
+VM démarrées par vm-demarrer, seules arrêtées : sc-stockage sc-confiance sc-build
+sc-stockage : arrêt demandé à 2026-12-28T20:29:51Z
+sc-confiance : arrêt demandé à 2026-12-28T20:29:51Z
+sc-build : arrêt demandé à 2026-12-28T20:29:51Z
+OK   sc-stockage : éteinte
+OK   sc-confiance : éteinte
+OK   sc-build : éteinte
+après : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 47653 Mo ; /home 66293 Mo libres ; 95 s
+# fin de l'étape vm-arreter : 2026-12-28T20:31:26Z

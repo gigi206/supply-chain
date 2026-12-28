@@ -93,6 +93,26 @@ Le banc a joué `construire-deb` dans un pod nu. L'envoi 2 signe ce qui a été 
 
 - **UE-43** Aucun Job ni PipelineRun en cours, puis trois VM éteintes proprement (P : 97 s).
 
+## Résultats (28/12/2026)
+
+Accord du propriétaire : « 1 » (« Tout lancer »), 2026-12-28T20:03:58Z. **UE-6 à UE-43 tenues, 0 écart**, sans relance. De l'accord à la fin de `build` : 25 min 43 s.
+
+| Étape | Fin | Résultat |
+|---|---|---|
+| [`vm-demarrer`](u24-d2-vm-demarrer.log), [`alloy`](u24-d2-alloy.log), [`reprise`](u24-d2-reprise.log) | 20:15:15Z | tout répond en 127 s ; OpenBao descellé, TSA et Chains recréées, horodatage réussi |
+| [`admission`](u24-d2-admission.log) | 20:15:24Z | étiquettes et dépôt neufs absents, politique réseau égale au dépôt, dry-run admis |
+| [`signer-tache`](u24-d2-signer-tache.log), [`bundle-tache`](u24-d2-bundle-tache.log) | 20:15:52Z | `construire-deb:16-u24` : `cb712b35…`, égal au digest prédit |
+| [`signer-pipeline`](u24-d2-signer-pipeline.log), [`bundle-pipeline`](u24-d2-bundle-pipeline.log) | 20:16:13Z | `sample-app-deb:16-u24` : `e6d7be52…`, égal au digest prédit |
+| [`build`](u24-d2-build.log) | 20:29:41Z | `d-16-u24-deb-1` réussi en 476 s (sbuild : 384 s ; banc : 328 s) |
+| [`vm-arreter`](u24-d2-vm-arreter.log) | 20:31:26Z | rien en cours, trois VM éteintes en 95 s |
+
+- **Critère tenu** : `IMAGE_DIGEST` = `9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d`, celui du banc. Le deb `89aa7ad0…` est redonné au bit près par un second build : même image, même VM, même jour, donc une répétition et non un rejeu indépendant (RV).
+- **`TrustedResourcesVerified=True`** mesuré sur le PipelineRun et ses trois TaskRuns. À Debian 12, ce point n'était que déduit.
+- **Provenance** : deux enveloppes vérifiées par la clé de Chains ; elles citent les entrées et les quatre bundles prévus, aucune valeur propre à Debian 13 ou 12. Deux horodatages en moins d'une minute après la fin du run.
+- **Relevé différent de l'attendu, non compté** : le deb témoin `17cc214b…` porte 10 horodatages, non 8. Les deux de plus datent du 25/12 à 21:26Z : ce jour-là, l'essai de la fermeture sans Hermeto a republié le même deb, au même digest, dans un dépôt d'essai (cause déduite des dates).
+- **Place de `sc-build`** : 6 085 puis 5 930 Mio libres.
+- **Relecture** : script relu par le conseiller après son premier commit (`d8d9a268`), avant tout lancement ; les sept retouches qui ont suivi (`855b3dce`) ne sont pas relues.
+
 ## Branches d'échec
 
 | Échec | Suite |
