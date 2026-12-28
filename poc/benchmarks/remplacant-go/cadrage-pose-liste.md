@@ -1,0 +1,56 @@
+# closure : poser la liste revue dans le cluster, préparation à sec
+
+Écrit le 2026-12-28T20:13:49Z, avant toute mesure. Suite de la décision 1 de [cadrage-mise-en-service.md](cadrage-mise-en-service.md) : la liste est dans le dépôt (`4d10f2b7`), pas dans le cluster.
+
+**Rien ici n'est autorisé dans le cluster.** La pose change la politique de la porte et demande les VM : c'est un accord à part, à demander.
+
+## Ce que la pose change
+
+La porte du cluster accepterait une fermeture faite par closure. Hermeto reste en service : aucune pipeline ne change.
+
+**Une autre pose peut arriver avant celle-ci** : le jalon Q d'Ubuntu 24.04 (brique 16) partira de la même liste et porterait donc closure. Dans ce cas, ce script s'arrête au témoin, sans rien écrire (l'ancienne liste n'est plus là).
+
+## Comment
+
+Script : [banc/pose_liste.sh](banc/pose_liste.sh), sur le modèle de la pose de Debian 12 (`16-matrice-complete/d12-q-pose.sh`). Trois artefacts jugés par le vrai Job de la porte, avant puis après :
+
+| Artefact | Rôle |
+|---|---|
+| deb en service, `builds/sample-app-deb@17cc214b…` | non-régression |
+| image en service, `builds/sample-app@f5e6bcb0…` | non-régression ; absente du modèle, ajoutée parce que sa fermeture passe par les deux mêmes dépôts de tâches |
+| deb d'essai du 25/12, `builds/essai-closure-deb@17cc214b…` | seul construit avec closure : refusé avant, admis après |
+
+- **Retour automatique** à l'ancienne liste si le deb ou l'image en service ne sont plus jugés comme avant, ou si la porte ne rend rien.
+- **Jamais par-dessus une liste inconnue** : le patch, comme le retour, contient un test de la valeur attendue, vérifié par l'API au moment d'écrire.
+- **Secret lu** : le mot de passe `auditeur` de Grafana, à l'étape `loki` seulement, jamais affiché.
+- **Reste dans le cluster** : six Jobs `porte-closure-*` dans l'espace `porte`, comme les quatre de la pose de Debian 12.
+
+## Prédictions dans le cluster (sous accord, non jouées)
+
+| N° | Prédiction | Démentie par |
+|---|---|---|
+| **PL-1** | Liste du cluster `f09d666e844b98f6` ; `policy.yaml` et `porte.rego` égaux à la branche principale | une autre empreinte |
+| **PL-2** | Avec l'ancienne liste, deb et image en service admis, sans violation | un refus |
+| **PL-3** | Avec l'ancienne liste, deb de closure refusé sur `porte.fermeture_plateforme` **seul** | un autre code, ou admis |
+| **PL-4** | Liste du cluster `1dbe9f5bb4c0e1c6`, 26 références, aucune perdue, autres clés inchangées | un écart |
+| **PL-5** | Deb et image en service : même verdict, mêmes règles, même horodatage, même VSA, même scan | une différence |
+| **PL-6** | Deb de closure admis par `ec`, `porte.fermeture_plateforme` parmi les succès. Sa fermeture `7959d4bb…` n'est prouvée que par le run 2 (`6a97118d…`) | encore refusé |
+| **PL-7** | Le Job de ce deb reste **en échec** : ni VSA ni scan pour ce dépôt d'essai | une VSA ou un scan trouvés |
+| **PL-8** | Jobs et patch retrouvés dans Loki | aucune trace |
+
+## Prédictions de la répétition, sans cluster
+
+[banc/pose_liste_banc.sh](banc/pose_liste_banc.sh) joue le vrai script avec un faux `kubectl`. Les verdicts rendus sont de vrais journaux de la porte (08/12 et 25/12) ; l'image reçoit ceux du deb, faute de journal gardé.
+
+| N° | Cas | Attendu |
+|---|---|---|
+| R-1, R-2 | tout conforme, puis étape `retour` ; journal déjà présent | liste posée en un patch, puis reposée ; second lancement refusé |
+| R-3 à R-6 | sans accord ; autre liste en place ; run ou Job en cours ; deb de closure déjà admis | arrêt, **aucun patch** |
+| R-7 à R-9 | deb refusé, image refusée, ou aucun verdict après la pose | retour automatique, ancienne liste |
+| R-10 | patch refusé par l'API | ancienne liste, rien à reposer |
+| R-11 | liste changée par quelqu'un d'autre juste avant le patch | sa liste est gardée, l'écart est dit |
+| R-12 | autre clé modifiée pendant la pose | ancienne liste reposée, clé signalée |
+| R-13, R-14 | closure encore refusée ; VSA différente | écart consigné, liste laissée, décision au propriétaire |
+| R-15 | témoins de plus de deux heures | arrêt, aucun patch |
+
+**Ce que la répétition ne prouve pas** : les droits réels, le Job réel, Zot, la vérification des signatures, et le délai de prise en compte de la ConfigMap par un nouveau pod.
