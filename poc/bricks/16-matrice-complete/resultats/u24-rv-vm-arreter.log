@@ -1,0 +1,14 @@
+# u24-rv-vm.sh vm-arreter, 2026-12-28T23:23:22Z, HEAD ed0632c1, script 7959d5f920a05635
+accord du propriétaire, recopié : « 1, 2026-12-28T22:46:19Z (session B de RV) ; « Fait le tout de suite », 2026-12-28T22:51:27Z (sans attendre 24 h) »
+## UR-24 rien en cours dans le cluster (300 s d'attente au plus)
+OK   UR-24 Jobs et PipelineRuns en cours : 
+avant : sc-stockage allumée ; sc-confiance allumée ; sc-build allumée ; réseau supply-chain-poc actif ; mémoire disponible 32627 Mo ; /home 53731 Mo libres
+VM démarrées par vm-demarrer, seules arrêtées : sc-stockage sc-confiance sc-build
+sc-stockage : arrêt demandé à 2026-12-28T23:23:23Z
+sc-confiance : arrêt demandé à 2026-12-28T23:23:23Z
+sc-build : arrêt demandé à 2026-12-28T23:23:23Z
+OK   sc-stockage : éteinte
+OK   sc-confiance : éteinte
+OK   sc-build : éteinte
+après : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 49044 Mo ; /home 53730 Mo libres ; 94 s
+# fin de l'étape vm-arreter : 2026-12-28T23:24:57Z

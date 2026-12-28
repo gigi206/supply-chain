@@ -1,0 +1,8 @@
+# u24-rv-domaine.sh arreter-b, 2026-12-28T23:14:44Z, HEAD ed0632c1, script 2e5da3e4908c5f69
+accord du propriétaire, recopié : « 1, 2026-12-28T22:46:19Z (session B de RV) ; « Fait le tout de suite », 2026-12-28T22:51:27Z (sans attendre 24 h) »
+## avant : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; sc-replay allumée ; réseau supply-chain-poc actif ; réseau supply-chain-replay actif ; mémoire disponible 42761 Mo
+sc-replay : arrêt demandé à 2026-12-28T23:14:44Z
+OK   sc-replay éteinte, 2 s, sans destroy
+réseau supply-chain-replay arrêté (définition gardée)
+## après : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; sc-replay éteinte ; réseau supply-chain-poc actif ; réseau supply-chain-replay inactif ; mémoire disponible 46248 Mo
+# fin 2026-12-28T23:14:47Z, code 0

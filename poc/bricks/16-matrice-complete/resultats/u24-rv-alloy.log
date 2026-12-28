@@ -1,0 +1,9 @@
+# u24-rv-vm.sh alloy, 2026-12-28T23:17:28Z, HEAD ed0632c1, script 7959d5f920a05635
+accord du propriétaire, recopié : « 1, 2026-12-28T22:46:19Z (session B de RV) ; « Fait le tout de suite », 2026-12-28T22:51:27Z (sans attendre 24 h) »
+OK   redemarrer.sh : suivi et égal à HEAD
+OK   fonctions extraites de redemarrer.sh : 2
+Alloy relancé, actif depuis 2026-12-28T23:17:28Z
+OK   Events transmis après la relance (299 ligne(s) au compteur)
+OK   Alloy relancé, événements transmis, observateur sans erreur : oui
+OK   lignes d'événements lues dans Loki par Grafana (12) : oui
+# fin de l'étape alloy : 2026-12-28T23:17:35Z

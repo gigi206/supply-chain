@@ -1,0 +1,12 @@
+# u24-rv-domaine.sh demarrer-b, 2026-12-28T22:54:14Z, HEAD ed0632c1, script 2e5da3e4908c5f69
+accord du propriétaire, recopié : « 1, 2026-12-28T22:46:19Z (session B de RV) ; « Fait le tout de suite », 2026-12-28T22:51:27Z (sans attendre 24 h) »
+## avant : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; sc-replay éteinte ; réseau supply-chain-poc actif ; réseau supply-chain-replay inactif ; mémoire disponible 46262 Mo
+  sc-replay : 6144 Mo ; autostart disable
+Once:
+mémoire : 46258 Mo disponibles, seuil 14644 (VM 6144 + croissance 0 + autres 5500 + marge 3000) ; /home : 51946 Mo libres, seuil 15360
+OK   seuils de l'hôte
+réseau supply-chain-replay démarré à 2026-12-28T22:54:14Z
+sc-replay : démarrée à 2026-12-28T22:54:15Z
+OK   ssh de sc-replay (clé d'hôte attendue) : 12 s
+## après : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; sc-replay allumée ; réseau supply-chain-poc actif ; réseau supply-chain-replay actif ; mémoire disponible 48585 Mo
+# fin 2026-12-28T22:54:26Z, code 0

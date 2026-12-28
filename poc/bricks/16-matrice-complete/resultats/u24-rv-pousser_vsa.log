@@ -1,0 +1,21 @@
+# rejeu-u24.sh pousser_vsa, 2026-12-28T23:17:42Z, HEAD ed0632c1, script e51ec3e74356d042
+## bundle archivé, revérifié sur l'hôte
+verify-blob-attestation, clé de VSA (hôte) : code 0 ; Verified OK
+OK   verify-blob-attestation (hôte) : aucune connexion hors de Zot (0 connect())
+OK   énoncé du bundle identique à u24-rv-vsa-enonce.json ; sujet sc-stockage.poc.test:5000/builds/sample-app-ubuntu2404@sha256:9a39e898b5df… ; PASSED ; ['POC_REPLAY_BIT_IDENTIQUE'] ; timeVerified 2026-12-28T22:56:30Z
+## sujet dans Zot (lecture anonyme)
+sujet : {"mediaType": "application/vnd.oci.image.manifest.v1+json", "digest": "sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d", "size": 400}
+referrers du deb dans builds/sample-app-ubuntu2404, avant : 0
+étiquettes de builds/sample-app-ubuntu2404, avant : {"name":"builds/sample-app-ubuntu2404","tags":["sha256-9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d.att","sha256-9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d.sig"]}
+## push (poc-replay, par digest, dans builds/vsa/sample-app-ubuntu2404)
+blob du bundle poussé
+config vide poussée
+Digest: sha256:3fd2bcec1d3d74ca6d883cf6f2ffb7959dbf4ea054f5d57b975a8ac2bbc35977
+## relecture anonyme
+referrers du deb dans builds/vsa/sample-app-ubuntu2404 : [('application/vnd.dev.sigstore.bundle.v0.3+json', 'sha256:3fd2bcec1d3d74ca6d883cf6f2ffb7959dbf4ea054f5d57b975a8ac2bbc35977')]
+étiquettes de builds/vsa/sample-app-ubuntu2404 : {"name":"builds/vsa/sample-app-ubuntu2404","tags":[]}
+OK   referrers du deb dans builds/sample-app-ubuntu2404 inchangés (0)
+OK   étiquettes de builds/sample-app-ubuntu2404 inchangées
+manifeste poussé : sha256:3fd2bcec1d3d74ca6d883cf6f2ffb7959dbf4ea054f5d57b975a8ac2bbc35977 (copie : resultats/u24-rv-vsa-manifeste.json)
+bilan : tout OK
+# fin 2026-12-28T23:17:47Z, code 0

@@ -1,0 +1,74 @@
+# rejeu-u24.sh vsa, 2026-12-28T23:14:38Z, HEAD ed0632c1, script e51ec3e74356d042
+politique : https://github.com/gigi206/supply-chain/blob/ed0632c1324775fc2e4e9490d4fd75f0f6501d09/poc/bricks/16-matrice-complete/rejeu-u24/politique-replay-u24.md
+vsa_deb.py de HEAD (ed0632c1) : 9af3793564f9d44a1afbf25f25dcc35c7aaaa8171a1bae9e563ec6884a6dbc09
+f60c1157b1aece5a0545f3e39df46288179731cb567759ed7d9d289bc3218c6a  politique-replay-deb.md
+9af3793564f9d44a1afbf25f25dcc35c7aaaa8171a1bae9e563ec6884a6dbc09  vsa_deb.py
+9af3793564f9d44a1afbf25f25dcc35c7aaaa8171a1bae9e563ec6884a6dbc09  vsa_deb.py
+f60c1157b1aece5a0545f3e39df46288179731cb567759ed7d9d289bc3218c6a  politique-replay-deb.md
+## vsa_deb.py (dans la VM, unshare -rn)
+## vérification des entrées (~/u24rv/r3/verifie.txt)
+OK   verifier_deb.py sans KO : ko=0
+## résultat de la reconstruction (~/u24rv/r4/resultat.txt)
+OK   verdict de rebuild_deb.sh : PASSED
+OK   manifeste reconstruit : sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+OK   sortie de rebuild_deb.sh : code 0
+OK   lien coupé au départ (porteuse à 0) : {'porteuse_enp1s0': '0'}
+OK   lien toujours coupé à la fin : enp1s0=0 
+## provenance : bundle horodaté de l'invocation, revérifié ici
+OK   racine de confiance de la TSA construite ici
+OK   bundles de l'invocation 3e7a61ab-5796-4302-b264-29c40ea40cfd parmi 2 : ['bundle-ab5f96f2d991cfcc']
+OK   signature de Chains et jeton de la TSA du bundle (cosign verify-blob-attestation)
+OK   énoncé identique à la provenance vérifiée par verifier_deb.py
+## politique, sections 1 et 3 (niveaux et délai)
+OK   _type et predicateType
+OK   builder.id
+OK   buildType
+OK   sujet de la provenance
+OK   timeVerified 2026-12-28T22:56:30Z postérieur à finishedOn 2026-12-28T20:26:39Z ; écart 2:29:51 (délai minimal levé, politique, section 3)
+{
+ "verifier": {
+  "id": "https://supply-chain.example/verifiers/replay-poc-administrateur-unique@v1",
+  "version": {
+   "sbuild": "0.89.3+deb13u4",
+   "mmdebstrap": "1.5.7-1+deb13u1",
+   "dpkg-dev": "1.22.22",
+   "go": "go1.26.10",
+   "verifier_deb.py": "f8f987e771374f3a6b16eecb6a370259043523e3070c16b37b4acc4267ebdc4a",
+   "rebuild_deb.sh": "d776117ad1a51da2f33c3cefe0d78e196663dbb79fc7b12dcb80c64ab9715b49",
+   "vsa_deb.py": "9af3793564f9d44a1afbf25f25dcc35c7aaaa8171a1bae9e563ec6884a6dbc09"
+  }
+ },
+ "timeVerified": "2026-12-28T22:56:30Z",
+ "resourceUri": "oci://sc-stockage.poc.test:5000/builds/sample-app-ubuntu2404@sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d",
+ "policy": {
+  "uri": "https://github.com/gigi206/supply-chain/blob/ed0632c1324775fc2e4e9490d4fd75f0f6501d09/poc/bricks/16-matrice-complete/rejeu-u24/politique-replay-u24.md",
+  "digest": {
+   "sha256": "f60c1157b1aece5a0545f3e39df46288179731cb567759ed7d9d289bc3218c6a"
+  }
+ },
+ "inputAttestations": [
+  {
+   "uri": "oci://sc-stockage.poc.test:5000/horodatage/bundles@sha256:5f3aa4bd55e6c59ba5c95a1a5416fe5273f529b3f921b0574fa47f2538deda71",
+   "digest": {
+    "sha256": "5f3aa4bd55e6c59ba5c95a1a5416fe5273f529b3f921b0574fa47f2538deda71"
+   }
+  }
+ ],
+ "verificationResult": "PASSED",
+ "verifiedLevels": [
+  "POC_REPLAY_BIT_IDENTIQUE"
+ ],
+ "slsaVersion": "1.2"
+}
+énoncé écrit : enonce.json
+## signature (dans la VM, unshare -rn ; clé du domaine de la 10)
+signing-config sans service : code 0 ; {'mediaType': 'application/vnd.dev.sigstore.signingconfig.v0.2+json', 'rekorTlogConfig': {}, 'tsaConfig': {}}
+attest-blob : code 0
+verify-blob-attestation, clé du domaine : code 0 ; Verified OK
+bundle : application/vnd.dev.sigstore.bundle.v0.3+json ; tlog : None ; horodatage : None ; énoncé identique à enonce.json : True
+f3176114e8d95ef41254dc2ad73a484a2b296d359ebaf7f41a058afc2db51407  enonce.json
+59bbf864b084fa79a82dd401699cab1fc2f311d1ab7dbb3123f3f6a2ec4f9cfc  vsa.bundle.json
+## copies archivées
+f3176114e8d95ef41254dc2ad73a484a2b296d359ebaf7f41a058afc2db51407  u24-rv-vsa-enonce.json
+59bbf864b084fa79a82dd401699cab1fc2f311d1ab7dbb3123f3f6a2ec4f9cfc  u24-rv-vsa.bundle.json
+# fin 2026-12-28T23:14:40Z, code 0

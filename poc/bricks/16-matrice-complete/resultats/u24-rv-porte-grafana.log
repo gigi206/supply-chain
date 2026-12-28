@@ -1,0 +1,7 @@
+# u24-rv-porte.sh grafana, 2026-12-28T23:23:14Z, ed0632c1, script 8130bc4871f19aca
+OK   UR-23 écritures de poc-replay sous builds/vsa/sample-app-ubuntu2404 (audit de Zot), au moins une ligne (fenêtre de u24-rv-pousser_vsa.log, 23:17:42 à 23:17:47 UTC, ± 60 s) : oui
+     5 ligne(s)
+OK   UR-23 Job de la porte (sélecteur de Q, G-1), au moins une ligne (fenêtre de u24-rv-porte-porte.log, 23:17:53 à 23:18:02 UTC, ± 60 s) : oui
+     21 ligne(s)
+bilan : tout OK
+# fin 2026-12-28T23:23:14Z, code 0

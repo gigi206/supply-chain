@@ -1,0 +1,28 @@
+# u24-rv-vm.sh vm-demarrer, 2026-12-28T23:14:47Z, HEAD ed0632c1, script 7959d5f920a05635
+accord du propriétaire, recopié : « 1, 2026-12-28T22:46:19Z (session B de RV) ; « Fait le tout de suite », 2026-12-28T22:51:27Z (sans attendre 24 h) »
+avant : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 46227 Mo ; /home 53438 Mo libres
+OK   VM sc-stockage définie : 1
+  sc-stockage : 6144 Mo définis
+OK   VM sc-confiance définie : 1
+  sc-confiance : 12288 Mo définis
+OK   VM sc-build définie : 1
+  sc-build : 10240 Mo définis
+OK   sc-replay éteinte : oui
+mémoire : 46218 Mo disponibles ; seuil 37172 = VM à démarrer 28672 + croissance possible des VM en marche 0 + autres charges 5500 + marge 3000 ; /home : 53438 Mo libres (seuil 15360)
+OK   seuils de l'hôte
+sc-stockage : démarrée à 2026-12-28T23:14:47Z
+sc-confiance : démarrée à 2026-12-28T23:14:47Z
+sc-build : démarrée à 2026-12-28T23:14:47Z
+  4 s : API
+  19 s : API
+  34 s : API
+  50 s : bail-sc-stockage bail-sc-build webhook-tekton webhook-kyverno 
+  66 s : bail-sc-stockage bail-sc-build webhook-tekton webhook-kyverno 
+  81 s : bail-sc-stockage bail-sc-build webhook-tekton webhook-kyverno 
+  97 s : bail-sc-stockage bail-sc-build webhook-tekton webhook-kyverno 
+  113 s : bail-sc-stockage webhook-tekton webhook-kyverno 
+  129 s : webhook-kyverno 
+  145 s : tout répond
+OK   API, trois nœuds, webhooks de Tekton et de Kyverno, Zot, disque et Loki répondent : 160 s
+après : sc-stockage allumée ; sc-confiance allumée ; sc-build allumée ; réseau supply-chain-poc actif ; mémoire disponible 31306 Mo ; /home 53730 Mo libres
+# fin de l'étape vm-demarrer : 2026-12-28T23:17:27Z

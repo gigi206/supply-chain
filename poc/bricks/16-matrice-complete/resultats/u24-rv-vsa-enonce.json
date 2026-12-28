@@ -1,0 +1,47 @@
+{
+ "_type": "https://in-toto.io/Statement/v1",
+ "subject": [
+  {
+   "name": "sc-stockage.poc.test:5000/builds/sample-app-ubuntu2404",
+   "digest": {
+    "sha256": "9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d"
+   }
+  }
+ ],
+ "predicateType": "https://slsa.dev/verification_summary/v1",
+ "predicate": {
+  "verifier": {
+   "id": "https://supply-chain.example/verifiers/replay-poc-administrateur-unique@v1",
+   "version": {
+    "sbuild": "0.89.3+deb13u4",
+    "mmdebstrap": "1.5.7-1+deb13u1",
+    "dpkg-dev": "1.22.22",
+    "go": "go1.26.10",
+    "verifier_deb.py": "f8f987e771374f3a6b16eecb6a370259043523e3070c16b37b4acc4267ebdc4a",
+    "rebuild_deb.sh": "d776117ad1a51da2f33c3cefe0d78e196663dbb79fc7b12dcb80c64ab9715b49",
+    "vsa_deb.py": "9af3793564f9d44a1afbf25f25dcc35c7aaaa8171a1bae9e563ec6884a6dbc09"
+   }
+  },
+  "timeVerified": "2026-12-28T22:56:30Z",
+  "resourceUri": "oci://sc-stockage.poc.test:5000/builds/sample-app-ubuntu2404@sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d",
+  "policy": {
+   "uri": "https://github.com/gigi206/supply-chain/blob/ed0632c1324775fc2e4e9490d4fd75f0f6501d09/poc/bricks/16-matrice-complete/rejeu-u24/politique-replay-u24.md",
+   "digest": {
+    "sha256": "f60c1157b1aece5a0545f3e39df46288179731cb567759ed7d9d289bc3218c6a"
+   }
+  },
+  "inputAttestations": [
+   {
+    "uri": "oci://sc-stockage.poc.test:5000/horodatage/bundles@sha256:5f3aa4bd55e6c59ba5c95a1a5416fe5273f529b3f921b0574fa47f2538deda71",
+    "digest": {
+     "sha256": "5f3aa4bd55e6c59ba5c95a1a5416fe5273f529b3f921b0574fa47f2538deda71"
+    }
+   }
+  ],
+  "verificationResult": "PASSED",
+  "verifiedLevels": [
+   "POC_REPLAY_BIT_IDENTIQUE"
+  ],
+  "slsaVersion": "1.2"
+ }
+}

@@ -329,3 +329,4 @@
 16 Ubuntu 24.04 : S tenu	2026-12-28T21:59:11Z	« 1 » (21:44:16Z) ; US-1 à US-15 à 0 écart ; signes/sample-app-ubuntu2404 et signes/depot-apt-ubuntu2404 ; scan 738e716f, 11 vulnérabilités, 0 KEV ; seule la VSA manque ; VM éteintes
 16 Ubuntu 24.04 : RV préparé à sec	2026-12-28T22:10:38Z	dessin u24-rv-dessin.md (UR-1 à UR-13), banc local tenu au passage 3 ; session A sans cluster, session B après le 29/12 20:27Z (24 h de la politique)
 16 Ubuntu 24.04 : RV, session A tenue	2026-12-28T22:25:18Z	chroot 835c2f4a et 3ec94193 égaux ; répétition PASSED, manifeste 9a39e898, non comptée ; UR-1 à UR-13 ; session B pas avant 2026-12-29T20:26:39Z
+16 Ubuntu 24.04 : RV, session B tenue	2026-12-28T23:24:57Z	rebuild lien coupé PASSED 9a39e898 ; VSA f3176114, manifeste 3fd2bcec ; la porte admet le deb noble ; UR-14 à UR-24, 0 écart ; délai de 24 h levé (« Fait le tout de suite », 22:51:27Z)

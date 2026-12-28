@@ -1,0 +1,20 @@
+# u24-rv-porte.sh porte, 2026-12-28T23:17:53Z, ed0632c1, script 8130bc4871f19aca
+accord du propriétaire, recopié : « 1, 2026-12-28T22:46:19Z (session B de RV) ; « Fait le tout de suite », 2026-12-28T22:51:27Z (sans attendre 24 h) »
+OK   deb noble lu dans u24-d2-build.log (image publiée) : 1|@sha256:9a39e89
+## dry-run côté serveur du Job porte-16-rv-noble-231753
+     job.batch/porte-16-rv-noble-231753 created (server dry run)
+## Job porte-16-rv-noble-231753 (juger de politique.sh)
+VERDICT|16-rv-noble-231753|true||trusted_task.tagged|2|ok|2/2 enveloppe(s) couverte(s), 2 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-ubuntu2404|ok|1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-ubuntu2404
+## conteneur vsa (lignes RETENU, ECARTE, VSA)
+RETENU|énoncé f3176114e8d95ef4
+VSA|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-ubuntu2404
+OK   UR-22 ec : succès : true
+OK   UR-22 ec : violations : 
+OK   UR-22 horodatage : ok
+OK   UR-22 VSA : ok
+OK   UR-22 VSA, détail : 1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-ubuntu2404
+OK   UR-22 scan : ok
+OK   UR-22 Job en succès : 1
+gardé : Job porte-16-rv-noble-231753 dans l'espace porte
+bilan : tout OK
+# fin 2026-12-28T23:18:02Z, code 0

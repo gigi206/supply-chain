@@ -165,6 +165,24 @@ Accord : « 1 » (22:18:47Z) à la question « allumer `sc-stockage` et `sc-repl
 
 **Relecture** : le conseiller a relu la session B après `4055a245`. Trois contrôles à sec demandés, tenus, sans changer un script : `demarrer-b` n'attend ni Zot ni Forgejo ; `rejeu-u24.sh` lit ses valeurs sans aucune VM (code 2 sur une étape inconnue) ; le Job rendu par `u24-rv-porte.sh` emploie les mêmes substitutions que `juger`, et ne garde aucune marque `@…@`. `rebuild` sera lancé en arrière-plan : interrompu, il pourrait laisser le lien de `sc-replay` coupé.
 
+### Résultats de la session B (28/12, 22:54:14Z à 23:24:57Z)
+
+Accords : « 1 » (22:46:19Z, contenu de la session) et « Fait le tout de suite » (22:51:27Z, sans attendre 24 h). **Session tenue, 0 écart, aucune étape rejouée.** Poussée préalable : `ed0632c1`, à 22:54:09Z (`ls-remote` conforme).
+
+| N° | Résultat | Journal |
+|---|---|---|
+| UR-14 | Tenue : ssh en 12 s | [demarrer-b](u24-rv-demarrer-b.log) |
+| UR-15 | Tenue, prédiction réécrite après la levée du délai : écart de 2 h 29 min 51 s | [vsa](u24-rv-vsa.log) |
+| UR-16 | Tenue : lien coupé de 22:54:31Z à 23:14:31Z ; sortie de la VM inchangée (151 paquets, 34 056 octets) ; fini à 22:56:30Z | [rebuild](u24-rv-rebuild.log) |
+| UR-17 | **Tenue : `9a39e898…`, `PASSED`** ; `sbuild` en 91 s, 0 ligne apt en http(s) | idem |
+| UR-18 | Tenue : 0 KO ; énoncé `f3176114…`, bundle `59bbf864…`, politique citée à `ed0632c1` | [vsa](u24-rv-vsa.log) |
+| UR-19 | Tenue : 160 s ; Alloy relancé, 12 lignes d'événements dans Loki | [vm-demarrer](u24-rv-vm-demarrer.log), [alloy](u24-rv-alloy.log) |
+| UR-20 | Tenue : manifeste `3fd2bcec…`, sans étiquette | [pousser_vsa](u24-rv-pousser_vsa.log) |
+| UR-21 | Tenue | [lire_vsa](u24-rv-lire_vsa.log) |
+| UR-22 | **Tenue : la porte admet le deb noble**, 0 violation ; horodatage, VSA (1/1) et scan `ok` ; Job `porte-16-rv-noble-231753` gardé | [porte](u24-rv-porte-porte.log) |
+| UR-23 | Tenue : 5 lignes de `poc-replay`, 21 lignes du Job | [grafana](u24-rv-porte-grafana.log) |
+| UR-24 | Tenue : rien en cours ; trois VM éteintes en 94 s, sans `destroy` | [vm-arreter](u24-rv-vm-arreter.log) |
+
 **Scan** : celui du 28/12 (21:51Z) suffit ; le CronJob de 15:00 UTC ne passe pas, le cluster étant éteint à cette heure.
 
 ## Limites
