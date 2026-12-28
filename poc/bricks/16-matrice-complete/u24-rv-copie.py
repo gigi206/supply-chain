@@ -27,14 +27,18 @@ REGLES = [
     ("supply-chain-poc/16/rv", "supply-chain-poc/16/u24-rv"),
     ("d12rv", "u24rv"),
     ("comme anon() de d12-d2.sh", "comme anon() du script de D"),
-    # essai de la VSA en session A, sur la répétition du jour : le délai de 24 h n'est pas tenu, 3 KO attendus au lieu de 2
-    ("# la répétition (lien établi). Attendu (07d : délai de 24 h déjà écoulé) : refus, exactement sur les deux conditions que la",
-     "# la répétition (lien établi, le jour même du build). Attendu : refus, exactement sur les trois conditions que la"),
-    ("# répétition ne peut pas tenir (lien établi au départ et à la fin), délai tenu, Go du domaine go1.26.10, et aucun énoncé écrit",
-     "# répétition ne peut pas tenir (lien établi au départ et à la fin, délai de 24 h), Go du domaine go1.26.10, et aucun énoncé écrit"),
-    ('[ "$k" = 2 ]', '[ "$k" = 3 ]'),
-    ("'^OK   timeVerified .* au moins 24 h'", "'^KO   timeVerified .* au moins 24 h'"),
-    ("refus attendu (2 KO : lien établi au départ et à la fin ; délai tenu ; go1.26.10)", "refus attendu (3 KO : lien établi au départ et à la fin, délai de 24 h ; go1.26.10)"),
+    # délai de 24 h levé pour ce deb (dérogation du propriétaire : « Fait le tout de suite », 2026-12-28T22:51:27Z) ; reste exigé :
+    # reconstruction postérieure à la fin du build signée dans la provenance. L'essai de la VSA (session A, joué avant la levée avec
+    # 3 KO attendus, commit 14744e38) reprend les 2 KO de Debian 12.
+    ("pas avant finishedOn + 24 h (vsa.py)", "sans délai minimal (dérogation du 28/12/2026, politique, section 3), mais après finishedOn"),
+    ('$(date -u -d "$fo" +%s) + 86400 ))', '$(date -u -d "$fo" +%s) ))'),
+    ("REFUS : moins de 24 h depuis la fin du build", "REFUS : fin du build postérieure à maintenant"),
+    ("(07d : délai de 24 h déjà écoulé)", "(délai de 24 h levé)"),
+    ("lien établi au départ et à la fin), délai tenu, Go", "lien établi au départ et à la fin), postérieure à finishedOn, Go"),
+    ("'^OK   timeVerified .* au moins 24 h'", "'^OK   timeVerified .* postérieur à finishedOn'"),
+    ("; délai tenu ; go1.26.10)", "; postérieure à finishedOn ; go1.26.10)"),
+    ("verifie - fini >= datetime.timedelta(hours=24)", "verifie > fini"),
+    ("au moins 24 h après finishedOn {p['runDetails']['metadata']['finishedOn']}\"", "postérieur à finishedOn {p['runDetails']['metadata']['finishedOn']} ; écart {verifie and verifie - fini} (délai minimal levé, politique, section 3)\""),
     # règle du propriétaire : curl -q en premier argument (aucune configuration de l'hôte)
     ('curl -fsS --cacert "$CA"', 'curl -q -fsS --cacert "$CA"'),
     ('curl -s --cacert "$CA"', 'curl -q -s --cacert "$CA"'),
@@ -46,7 +50,7 @@ ENTETE = {
 # rejeu de Debian 12 (remplacements listés dans resultats/u24-rv-copie.diff). Ne pas éditer à la main : modifier le générateur.
 # Dessin et prédictions : resultats/u24-rv-dessin.md. Étapes, chacune sur accord nommé du propriétaire :
 #   transporter, verifier, repetition, vsa_essai   session A (lectures anonymes de Zot et de Forgejo ; sudo dans la VM ; rien signé)
-#   rebuild                             session B, au moins 24 h après la fin du build (virsh domif-setlink : lien coupé)
+#   rebuild                             session B, sans délai minimal (dérogation) (virsh domif-setlink : lien coupé)
 #   vsa, pousser_vsa, lire_vsa          session B, après la poussée git qui fige la politique
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/16-matrice-complete/rejeu-u24.sh <étape>   (journal :
 #   resultats/u24-rv-<étape>.log, refusé s'il existe ; adresses de Zot et de la VM masquées)

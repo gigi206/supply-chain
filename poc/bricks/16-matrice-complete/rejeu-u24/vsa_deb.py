@@ -90,8 +90,8 @@ verdict(p["buildDefinition"]["buildType"] == "https://tekton.dev/chains/v2/slsa-
 verdict(["sha256:" + s["digest"]["sha256"] for s in enonce["subject"]] == [SUJET], "sujet de la provenance")
 fini = heure(p["runDetails"]["metadata"]["finishedOn"])
 verifie = heure(r4["fin_deb"]) if r4.get("fin_deb") else None
-verdict(verifie is not None and verifie - fini >= datetime.timedelta(hours=24),
-        f"timeVerified {r4.get('fin_deb')} au moins 24 h après finishedOn {p['runDetails']['metadata']['finishedOn']}")
+verdict(verifie is not None and verifie > fini,
+        f"timeVerified {r4.get('fin_deb')} postérieur à finishedOn {p['runDetails']['metadata']['finishedOn']} ; écart {verifie and verifie - fini} (délai minimal levé, politique, section 3)")
 
 # énoncé construit avant le test des KO (corrigé avant tout lancement, après 1b36f83) : l'essai sur la répétition exerce aussi ces
 # lectures (versions, sha256 des outils, politique) ; le fichier n'est écrit que sans KO

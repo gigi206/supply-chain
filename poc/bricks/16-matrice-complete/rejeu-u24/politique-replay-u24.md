@@ -1,10 +1,10 @@
 # Politique du replay indépendant du deb noble (brique 16, Ubuntu 24.04, RV)
 
-**Politique figée le 28/12/2026**, validée par le propriétaire (« 1 », 2026-12-28T22:30:43Z).
+**Politique figée le 28/12/2026**, validée par le propriétaire (« 1 », 2026-12-28T22:30:43Z), puis modifiée le même jour sur sa décision : le délai de 24 h est levé pour ce deb (« Fait le tout de suite », 2026-12-28T22:51:27Z ; section 3).
 
 C'est la politique que le domaine de replay applique au paquet Debian de sample-app construit pour Ubuntu 24.04 (noble) : chroot noble, Go et Node amont ajoutés à ce chroot. La VSA du deb la cite dans `policy.uri`, avec son digest : le sha256 de ce fichier au commit qui la fige, avant la signature. `policy.uri` est l'URL GitHub du fichier à ce commit, qui doit être poussé.
 
-Elle reprend la politique du deb bookworm (`rejeu-d12/politique-replay-deb12.md`). Ne change que ce qui tient à noble : les noms de l'artefact, de la fermeture et de l'image de build (sections 1, 3 et 6), le chroot, le trousseau d'Ubuntu et Node (section 3), la description du code du domaine (section 4 bis) et les limites.
+Elle reprend la politique du deb bookworm (`rejeu-d12/politique-replay-deb12.md`). Ne change que ce qui tient à noble : les noms de l'artefact, de la fermeture et de l'image de build (sections 1, 3 et 6), le chroot, le trousseau d'Ubuntu et Node (section 3), la description du code du domaine (section 4 bis), le délai (section 3) et les limites.
 
 ## 1. Provenance acceptée
 
@@ -66,7 +66,7 @@ Chaque condition est éliminatoire : un échec arrête le replay avant tout buil
   - la VSA exige la porteuse à 0 au départ et à la fin de la reconstruction : un résultat obtenu lien établi ne produit jamais de VSA ;
   - les compteurs de l'interface sont relus depuis l'hôte, après la coupure et avant le rétablissement ;
   - le build doit finir avant le rétablissement.
-- **Délai** : `timeVerified` est au moins 24 h après `runDetails.metadata.finishedOn` de la provenance.
+- **Délai** : **aucun délai minimal**. `timeVerified` doit être postérieur à `runDetails.metadata.finishedOn` de la provenance. C'est une **dérogation du propriétaire** pour ce deb (« Fait le tout de suite », 2026-12-28T22:51:27Z) : la règle du projet (`docs/01-exigences.md`) et les politiques des autres artefacts gardent au moins 24 h. L'écart réel se lit dans la VSA et la provenance.
 
 ## 4. Verdict
 
@@ -105,8 +105,10 @@ Avec un verdict `FAILED`, aucune VSA n'est signée ni poussée.
 - Le chroot repose sur la clé de l'archive d'Ubuntu, apportée par l'hôte et acceptée sur un sha256 inscrit dans ce dépôt, et sur l'instantané de snapshot.ubuntu.com. Pour Debian, la VM avait son propre trousseau : l'indépendance est ici un peu moindre.
 - Go amont repose sur go.dev et la clé de signature Linux de Google, Node amont sur nodejs.org et la clé d'un signataire de ses versions. La provenance du deb ne nomme aucune de ces archives : elle nomme l'image de build, dont la provenance (non vérifiée par le domaine) les nomme. Seule l'égalité de la couche du chroot les lie à la construction rejouée.
 - Le chroot est reconstruit une fois dans le domaine (session A de RV). Il est revérifié par son sha256 avant chaque replay, mais n'est pas reconstruit à chaque fois.
+- Le délai de 24 h étant levé, ce replay ne dit rien d'un contenu qui dépendrait du jour de construction. L'attestation est, sur ce point, plus faible que celle du deb bookworm.
 - Une remise à zéro de Zot efface le bundle horodaté que désigne `inputAttestations`, et la VSA avec lui. La VSA ne revient alors que par un bundle versionné re-poussé, si le build reproduit le même digest ; sinon, il faut un nouveau replay.
 
 ## Versions
 
 - 28/12/2026 (brique 16, RV d'Ubuntu 24.04) : première version, pour le deb noble `9a39e898`. Changent, par rapport au deb bookworm : le chroot noble, le trousseau d'Ubuntu, Node amont (section 3), le code (section 4 bis) et les limites.
+- 28/12/2026, avant toute signature : délai de 24 h levé (section 3) et limite correspondante (« Fait le tout de suite », 2026-12-28T22:51:27Z). La version précédente est au commit `ef01b233` ; aucune VSA ne la cite.

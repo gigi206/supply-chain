@@ -98,7 +98,7 @@ Chacun **doit échouer** et produire une trace :
 
 | Propriété | Exigence | Vérification |
 |---|---|---|
-| Reproductibilité | `SOURCE_DATE_EPOCH` ; images, outils et tâches épinglés par digest ; normalisation (strip-nondeterminism, add-determinism) | Double build + **replay dans un domaine d'administration distinct**, avec une autre clé de VSA, des caches froids et au moins 24 h d'écart ; diffoscope en cas d'écart |
+| Reproductibilité | `SOURCE_DATE_EPOCH` ; images, outils et tâches épinglés par digest ; normalisation (strip-nondeterminism, add-determinism) | Double build + **replay dans un domaine d'administration distinct**, avec une autre clé de VSA, des caches froids et au moins 24 h d'écart (dérogation du propriétaire pour le deb Ubuntu 24.04 `9a39e898…` : sans délai minimal, « Fait le tout de suite », 2026-12-28T22:51:27Z) ; diffoscope en cas d'écart |
 | Hermétisme | Prefetch et build dans des pods distincts ; aucune sortie réseau pendant le build | Journal d'egress vide ; trace Tetragon `runtime-trace` (2c) ; replay offline |
 | Offline | Toutes les entrées viennent de Zot ou des snapshots internes | Replay avec egress complètement bloqué |
 | Conservation | 10 ans pour artefacts, attestations, sources GPL, bases de vulnérabilités datées | Archive WORM (ADR 0006), test de restauration (brique 12) |

@@ -133,9 +133,11 @@ Accord : « 1 » (22:18:47Z) à la question « allumer `sc-stockage` et `sc-repl
 
 ## Session B (dessin, écrit à sec le 28/12 après la session A)
 
+**Délai de 24 h levé par le propriétaire** (« Fait le tout de suite », 2026-12-28T22:51:27Z), pour ce deb seulement : la session B part dès la nouvelle poussée, et non le 29/12. La politique, `rebuild` et `vsa_deb.py` n'exigent plus qu'une reconstruction postérieure à `finishedOn`. Tout ce qui, plus haut et plus bas, renvoie au 29/12 à 20:26:39Z est caduc. Prix : cette VSA ne dira rien d'un contenu qui dépendrait du jour de construction.
+
 **Avant la session, deux décisions du propriétaire** : valider la [politique du rejeu](../rejeu-u24/politique-replay-u24.md), que cette VSA citera par son URL GitHub (**validée et figée**, « 1 », 2026-12-28T22:30:43Z) ; pousser la branche, sans quoi `vsa` refuse. Entre cette poussée et `vsa`, aucun commit : `vsa` exige que `HEAD` soit poussé.
 
-**Ordre**, à partir du 29/12 à 20:26:39Z :
+**Ordre** :
 1. [`u24-rv-domaine.sh`](../u24-rv-domaine.sh) `demarrer-b` : `sc-replay` seule.
 2. [`rejeu-u24.sh`](../rejeu-u24.sh) `rebuild` : lien coupé pendant 1 200 s.
 3. `rejeu-u24.sh vsa` : énoncé construit et signé **dans la VM**, par la clé du domaine ; ni Zot ni le cluster ne sont nécessaires.
@@ -148,7 +150,7 @@ Accord : « 1 » (22:18:47Z) à la question « allumer `sc-stockage` et `sc-repl
 | N° | Prédiction | Confiance |
 |---|---|---|
 | UR-14 | `sc-replay` seule allumée, ssh en moins de 240 s | haute |
-| UR-15 | `rebuild` accepté : au moins 24 h après `finishedOn` | haute, si lancé après l'échéance |
+| UR-15 | `rebuild` accepté ; `vsa` : `timeVerified` postérieur à `finishedOn`, écart d'environ 3 h | haute |
 | UR-16 | Porteuse à 0 au départ et à la fin ; aucune émission de la VM pendant la coupure ; fini avant le rétablissement | haute : environ 2 min 10 s le 28/12 |
 | UR-17 | **Manifeste reconstruit `9a39e898…`, `PASSED`** | haute |
 | UR-18 | `vsa` : 0 KO ; énoncé `PASSED`, `POC_REPLAY_BIT_IDENTIQUE` ; signature vérifiée par la clé publique du domaine | haute |
