@@ -42,7 +42,7 @@ Journal : [resultats/mise-en-service-a-sec.txt](resultats/mise-en-service-a-sec.
 | MS-3 | 16 cas sur 16 comme prédit : la porte juge bien la version de la tâche, pas seulement la fermeture | **tenue** |
 | MS-4 | Deb et image à deux provenances : refusés avec la liste en service, admis avec la liste corrigée | **tenue** |
 | MS-5 | `f5e6bcb0…` avec Hermeto, puis deux fois avec closure ; trois zips altérés, trois échecs | **tenue** |
-| MS-6 | Inventaire ci-dessous | **fait** |
+| MS-6 | Inventaire ci-dessous, 32 fichiers classés ; complété à 2026-12-28T16:57:49Z après relecture (le rejeu indépendant et les scripts de rendu manquaient) | **fait** |
 
 ## Décision 1, accepter : ce que cela demande
 
@@ -62,26 +62,36 @@ La décision 1 vient avant. L'ordre inverse ferait refuser les artefacts en serv
 | Pipeline de fermeture à refaire et signer : celle du 27/12 (`c8a081d2…`) publie dans `builds/fermetures/essai`, fixé dans la pipeline | `pod/prefetch-sources-sample-app.closure-da50a7cc.signee.yaml`:44 (ici) | lu |
 | Trois pipelines à signer de nouveau : elles épinglent `50dc73f7…` | `07d-deb-go126/deb/sample-app-deb-4.signee.yaml`:30, `05-rpm-mock/construction/sample-app-rpm.m1b.signee.yaml`:30, `16-matrice-complete/debian12/pipelines/sample-app-deb.signee.yaml`:30 | lu |
 | Déclencheur du deb à reposer, sur le nouveau bundle | modèle : `07d-deb-go126/declencheurs-go-4.sh`, étape `gabarit` | lu |
-| Digest attendu des sources, repris par la brique 16 | `07d-deb-go126/rejeu-bloc.sh`:86, lu par `d12-d.sh`:80, `d12-d2.sh`:155 et `u24-d.sh`:92 | lu |
-| Rejeu de zéro : tâche Hermeto signée et jouée, puis comptée (8 fichiers, `.build-config.json`, égalité avec F2). La fermeture de closure n'a pas ces fichiers | `06-deb-sbuild/s4b.sh`:220-240 et 304-311, appelé par `08-trust-plane/rejeu.sh`:282 | lu |
-| Rejeu du rpm : digest recopié | `05-rpm-mock/m1b-construction.sh`:71 | lu |
+| Digest attendu des sources, repris par la brique 16 | `07d-deb-go126/rejeu-bloc.sh`:86, 206 et 311, lu par `d12-d.sh`:80, `d12-d2.sh`:155 et `u24-d.sh`:92 | lu |
+| Rejeu de zéro : tâche Hermeto signée et jouée, puis comptée (8 fichiers, `.build-config.json`, égalité avec F2). La fermeture de closure n'a pas ces fichiers | `06-deb-sbuild/s4b.sh`:221-237 (`etape_taches_sources`) et 304-311, appelé par `08-trust-plane/rejeu.sh`:282 | lu |
+| Scripts qui rendent ces pipelines : digest recopié | `07d-deb-go126/construction-go-4.sh`:57, `05-rpm-mock/m1b-construction.sh`:71 (chargé par `m5b-rejeu.sh`), `16-matrice-complete/debian12/pipelines/sample-app-deb.yaml`:28 | lu |
 | Relevé des dates des KPI : digests à ajouter | `20-kpi/releve/dates-git.tsv`:14, écrit par `releve-dates.py` | lu |
 
-**Ce qui ne changerait pas** : les octets du deb, du rpm et de l'image (*mesuré : deb et rpm dans le cluster le 25/12, image sur l'hôte*). Les artefacts gardent donc leur digest et reçoivent une provenance de plus.
+**Les autres occurrences**, relevées dans 32 fichiers hors journaux et README (`50dc73f7` ou `sample-app-sources`) :
+- **Rejeu indépendant du deb, à rejouer mais sans digest à changer** (*lu*) : `07d-deb-go126/rejeu-go-4.sh`:182, `16-matrice-complete/rejeu-d12.sh`:63, et les `verifier_deb.py` et `rebuild_deb.sh` des briques 06, 07d et 16. Ils prennent le digest dans la provenance et ne fixent que le nom du dépôt, `builds/fermetures/sample-app-sources`. La nouvelle pipeline doit donc publier dans **ce** dépôt.
+- **Jeux d'essai, rien à changer** : `porte_test.rego`:267 et 271, `essais/chains-v0300-signature/temoin-deb.sh`:50.
+- **Mesures passées ou versions remplacées, à laisser** : `s4d.sh`, `s6b.sh`:108, `revision-epinglage-2.patch`, `construction-go.sh`, `deb/sample-app-deb.signee.yaml` (1.0.0-3), `m1b-r1r8.sh`, `m4a.sh`, `m4c.sh`, `m5.sh`. Classées d'après leurs commentaires ; aucune n'a été exécutée pour le vérifier.
+- **Commentaire** : `08-trust-plane/rejeu.sh`:53.
+
+**Ce qui ne changerait pas** : les octets du deb de Debian 13 et du rpm (*mesuré dans le cluster le 25/12*) et ceux de l'image (*mesuré sur l'hôte*). Ces artefacts gardent leur digest et reçoivent une provenance de plus. Le deb de Debian 12 n'a **jamais** été construit avec closure.
 
 **Voie image, à part** : elle a sa propre fermeture (`74c265e7…`, `gomod` seul), sa tâche (`5e7e5662…`) et ses scripts (`03-deps-closure/prefetch.sh`, `bascule.sh`:47, `08-trust-plane/construction.sh`:215). Elle peut rester sous Hermeto. La basculer demanderait deux signatures de plus.
 
 **Brique 16** : Ubuntu 24.04 est en cours dans l'autre session et lit le digest des sources dans `rejeu-bloc.sh`. Une bascule avant la fin de ce travail changerait son entrée.
 
-## Constat : la porte ne juge pas la fermeture du rpm
+## Rappel : la porte ne juge pas la fermeture du rpm
 
-- *Lu* : `porte.rego`:122-125 ne connaît que `preparer-entrees` et `preparer-deb`. `preparer-rpm` n'y est pas.
-- *Mesuré le 25/12* : le rpm construit avec closure n'a reçu aucun refus **avec la liste en service**, qui ne connaît pas closure ([publication-cluster.txt](resultats/publication-cluster.txt):187).
-- Cela vaut aussi pour Hermeto : ce n'est pas un effet de closure. Pour le rpm, la liste revue ne protège donc ni ne bloque la bascule. Le combler est un travail de la porte, sur la branche principale.
+Ce n'est pas une découverte. La brique 05 l'a écrit le 17/11 (`05-rpm-mock/resultats/m4-carte.md`:120, « un trou et non une acceptation ») et le 18/11 (`m4c-predictions.md`:198).
+
+- *Lu* : `porte.rego`:122-125 ne connaît que `preparer-entrees` et `preparer-deb`.
+- *Mesuré le 25/12*, avec la liste en service, qui ne connaît pas closure ([publication-cluster.txt](resultats/publication-cluster.txt)) : le **deb** construit avec closure est refusé sur `fermeture_plateforme` (l. 184), le **rpm** ne l'est pas (l. 187).
+- **Conséquence** : `trusted_task` juge toujours les tâches du rpm. Ce qui échappe à la porte, c'est la tâche qui a produit sa fermeture applicative, avec closure comme avec Hermeto. Pour le rpm, le correctif de la liste ne change donc rien.
 
 ## Non joué
 
 - La VSA et le scan sur un artefact construit avec closure.
+- Le rejeu indépendant (briques 06, 07d, 10 et 16) sur un artefact construit avec closure.
+- Le deb de Debian 12 avec la fermeture de closure.
 - `trusted_task` avec `6a97118d…`.
 - Une construction dans le cluster avec les bundles du 28/12.
 - Un autre projet que `sample-app`, et un autre type que `gomod` et `npm` dans le cluster.
