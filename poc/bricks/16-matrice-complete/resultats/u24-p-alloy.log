@@ -1,0 +1,13 @@
+# u24-p.sh alloy, 2026-12-28T16:54:57Z, HEAD 587ae468, script 6502f29b4373771b, outil 1a1315894d3dc79c
+accord du propriétaire, recopié : « P et banc de D : « 1 », 2026-12-28T16:23:26Z »
+OK   étape signer : journal : suivi et égal à HEAD
+OK   étape signer : ligne de fin : 1
+OK   étape vm-demarrer : journal : suivi et égal à HEAD
+OK   étape vm-demarrer : ligne de fin : 1
+OK   redemarrer.sh : suivi et égal à HEAD
+OK   fonctions extraites de redemarrer.sh : 2
+Alloy relancé, actif depuis 2026-12-28T16:54:58Z
+OK   Events transmis après la relance (464 ligne(s) au compteur)
+OK   Alloy relancé, événements transmis, observateur sans erreur : oui
+OK   lignes d'événements lues dans Loki par Grafana (20) : oui
+# fin de l'étape alloy : 2026-12-28T16:55:04Z
