@@ -44,7 +44,9 @@ Banc : copie jetable, `env -i`, `HOME` déplacé, faux `mise` en tête de `PATH`
 - **GR-9** : le banc de branchement existant donne le même bilan avant et après, une fois `entrees-hote.sh` ajouté à ses factices.
 - **GR-10** : le vrai cache et la principale sont inchangés.
 
-## Résultats
+## Résultats de la première version (commit `38c8e136`, remplacée : voir le complément)
+
+*Journal de ce passage : dans ce commit ; le fichier courant est celui du complément.*
 
 Correctif : [garde-rejeu/principale.patch](garde-rejeu/principale.patch) (deux fichiers : `entrees-hote.sh` neuf, cinq lignes ajoutées à `rejeu.sh`,
 aucune retirée). Banc : [banc/garde_rejeu.sh](banc/garde_rejeu.sh). Journal : [resultats/garde-rejeu.txt](resultats/garde-rejeu.txt),
@@ -96,3 +98,28 @@ Prédictions, en plus de GR-0 à GR-10 rejouées :
 - **GR-12** (remplace GR-4) : sur le vrai cache, deux écarts sous `rke2` (Grype, Syft), quatre sous `k3s` (les mêmes et les deux archives k3s).
 - **GR-13** : quand la garde refuse, aucun appel à `mise` n'a eu lieu : ni `entree` de la 05, ni `entree` de la 07d.
 - **GR-14** : l'arbre de Kyverno, ses modules et les chaînes Go du vrai cache sont inchangés.
+
+### Résultats du complément
+
+Passage final : 2026-12-28T23:12:58Z à 23:41:13Z, principale `ed0632c1`, journal [resultats/garde-rejeu.txt](resultats/garde-rejeu.txt).
+**31 contrôles, 0 écart.** Correctif : `entrees-hote.sh` neuf et **six** lignes ajoutées à `rejeu.sh`, aucune retirée.
+
+Un passage complet l'avait précédé, avec des écarts :
+
+- **un défaut de la garde**, corrigé après cette mesure : un `go.mod` retiré d'une chaîne Go n'était pas vu, et la destruction était appelée ;
+- un défaut du banc : la sauvegarde d'un lien (busybox) devenait un lien vers un dossier, ce qui a faussé tous les essais suivants ;
+- une prédiction fausse : altérer un fichier du correctif de Kyverno donne deux écarts, pas un ; le cas est passé dans la liste à part.
+
+- **GR-0 à GR-3, GR-5 à GR-10 : tenues** sur la nouvelle version : 72 cas sous `k3s`, 92 sous `rke2`, tous arrêtés avant la destruction.
+- **GR-11 : tenue pour l'arrêt, fausse pour un nombre** : 36 et 31 entrées comme prévu, mais deux de plus avec les deux variables, pas quatre.
+- **GR-12, GR-13, GR-14 : tenues.** Sur le vrai cache : Grype et Syft sous `rke2` ; les mêmes et les deux archives k3s sous `k3s`.
+- Durée de la garde sur le vrai cache : 9,3 s.
+
+Réserves :
+
+- les archives k3s, Grype et Syft du banc sont fabriquées, et leurs épingles changées dans la copie, puisque les vraies manquent ;
+- non contrôlés : les outils de mise (dont `rootlesskit`), l'évaluation Nix hors ligne de F2 (jouée une fois à la main, réussie), le réseau ;
+- `rejeu.sh` corrigé n'a tourné qu'avec un faux `mise` ; aucun rejeu de zéro. La liste vient d'une relecture : elle peut encore avoir un oubli.
+
+À reprendre lors de l'application à la principale, sur accord : ajouter `entrees-hote.sh` aux factices de
+`resultats/rejeu-go-amont-branchement-banc.sh`, sinon ce banc s'arrête sur la garde.

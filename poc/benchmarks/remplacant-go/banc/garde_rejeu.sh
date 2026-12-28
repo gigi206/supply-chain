@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Garde du rejeu de zéro : écrit garde-rejeu/principale.patch, puis l'éprouve (cadrage-garde-rejeu.md, GR-0 à GR-10). rejeu.sh ne tourne
+# Garde du rejeu de zéro : écrit garde-rejeu/principale.patch, puis l'éprouve (cadrage-garde-rejeu.md, GR-0 à GR-14). rejeu.sh ne tourne
 # que dans deux clones jetables, sous env -i, HOME déplacé, mise et virsh factices en tête de PATH. Ni VM, ni cluster, ni réseau.
 # Usage (racine du worktree) : mise exec -- bash poc/benchmarks/remplacant-go/banc/garde_rejeu.sh
 # shellcheck disable=SC2015,SC2016  # « A && B || C » voulu ; motifs littéraux
@@ -12,19 +12,21 @@ W=$(mktemp -d -p "$HOME/.cache/supply-chain-argo-l3/remplacant-go" garde.XXXXXX)
 trap 'chmod -R u+w -- "${W:?}"; rm -r -f --one-file-system -- "${W:?}"' EXIT
 attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
 etat() { (cd "$V" && find 05/rejeu-entrees 07a/secrets 08/telechargements 08/secrets 08b/telechargements 19 19b w/b03 w/b04-1.26.11 03/f2/cloture.txt -printf '%p %s %m %T@\n' | sort | sha256sum | cut -c1-16); }
+outils() { (cd "$V" && find 08/kyverno-correctif/v1.19.2 08/kyverno-correctif/gomodcache outils/gomodcache/golang.org outils/hermeto 07a/telechargements -printf '%p %s %m %T@\n' | sort | sha256sum | cut -c1-16); }
 princ() { git -C "$PDEPOT" status --porcelain -- poc/bricks/08-trust-plane mise.toml | sha256sum | cut -c1-16; }   # les dossiers visés : une autre session écrit ailleurs
 cloner() { git clone -q --shared --no-checkout "$(git rev-parse --path-format=absolute --git-common-dir)" "$1" && git -C "$1" checkout -q --detach "$PRINC"; }
 echo "# garde_rejeu.sh, $(date -u +%Y-%m-%dT%H:%M:%SZ) ; worktree $(git rev-parse --short=8 HEAD) ; principale ${PRINC:0:8} ; entrees-hote.sh $(sha256sum < "$G/entrees-hote.sh" | cut -c1-16)"
-e0=$(etat); p0=$(princ); av=$W/avant; ap=$W/apres; cloner "$av"; cloner "$ap"
+e0=$(etat); u0=$(outils); p0=$(princ); av=$W/avant; ap=$W/apres; cloner "$av"; cloner "$ap"
 
-# --- correctif : un fichier neuf et un appel, juste avant « démontage »
+# --- correctif : un fichier neuf et un appel, avant les contrôles d'entrée de la 05 et de la 07d
 install -m 0755 "$G/entrees-hote.sh" "$ap/$T8/entrees-hote.sh"
 /usr/bin/python3 -I - "$ap/$T8/rejeu.sh" <<'P' || exit 1
 import sys
-p = sys.argv[1]; s = open(p, encoding="utf-8").read(); a = "etape démontage mise run confiance:vm -- detruire\n"
+p = sys.argv[1]; s = open(p, encoding="utf-8").read(); a = 'if [ -n "${TAG_05:-}" ] && [ "$DISTRO" = rke2 ] && [ "$RESEAU" = cilium ]; then   # M5b'
 assert s.count(a) == 1
 s = s.replace(a, '''# Additif du 2026-12-28 (pertes sur l'hôte du 11/12/2026) : entrées lues après la destruction, relues avant elle sous toutes les
-# distributions ; les gardes ci-dessus ne valent que sous RKE2 et Cilium. Sautée si la reprise (DEPUIS=) saute le démontage.
+# distributions ; les gardes qui suivent ne valent que sous RKE2 et Cilium. Avant elles : un refus ne consomme ni TAG_05 ni TAG_07D.
+# Sautée si la reprise (DEPUIS=) saute le démontage.
 if [ -z "$DEPUIS" ] || [ "$DEPUIS" = démontage ]; then
   "$here/entrees-hote.sh" || { echo "KO   entrées de l'hôte (entrees-hote.sh, DISTRO=$DISTRO) : rien n'est démonté" >&2; exit 1; }
 fi
@@ -32,7 +34,7 @@ fi
 open(p, "w", encoding="utf-8").write(s)
 P
 git -C "$ap" add -A; git -C "$ap" diff --cached --no-color > "$G/principale.patch"
-attendu "correctif : fichiers, lignes ajoutées à rejeu.sh, retirées" "$(git -C "$ap" diff --cached --name-only | wc -l) $(git -C "$ap" diff --cached --numstat -- $T8/rejeu.sh | cut -f1,2 | tr '\t' ' ')" "2 5 0"
+attendu "correctif : fichiers, lignes ajoutées à rejeu.sh, retirées" "$(git -C "$ap" diff --cached --name-only | wc -l) $(git -C "$ap" diff --cached --numstat -- $T8/rejeu.sh | cut -f1,2 | tr '\t' ' ')" "2 6 0"
 attendu "shellcheck des deux scripts" "$(shellcheck -S warning "$ap/$T8/rejeu.sh" "$ap/$T8/entrees-hote.sh" | wc -l)" 0
 
 # --- banc : factices, cache copié
@@ -60,12 +62,19 @@ echo "## GR-1 avant le correctif, sans variable, cache vide"
 HB=$W/vide cas gr1 "$av"; attendu "GR-1 destruction appelée" "$(detruit gr1)" 1
 
 echo "## cache jetable : copie, sans lien dur"
-for x in 05/rejeu-entrees 07a/secrets 08/telechargements/debian 08/telechargements/cilium 08/telechargements/oci 08b/telechargements 19/amont 19b/amont w/b03/canon w/b03/build-apres/web/dist w/b04-1.26.11/app-layout; do
+for x in 05/rejeu-entrees 07a/secrets 08/telechargements/debian 08/telechargements/cilium 08/telechargements/oci 08b/telechargements 19/amont 19b/amont w/b03/canon w/b03/build-apres/web/dist w/b04-1.26.11/app-layout \
+  08/kyverno-correctif/v1.19.2 08/kyverno-correctif/gomodcache outils/hermeto outils/busybox outils/buildkit-nix outils/runc-nix; do
   mkdir -p "$H/$(dirname "$x")"; cp -a "$V/$x" "$H/$x"; done
-mkdir -p "$H/03/f2" "$H/08/telechargements/k3s"; cp "$V/03/f2/cloture.txt" "$H/03/f2/"
+gm=outils/gomodcache; mkdir -p "$H/$gm/golang.org" "$H/$gm/cache/download/golang.org/toolchain/@v"
+for x in 9 10 11; do x=v0.0.1-go1.26.$x.linux-amd64; cp -a "$V/$gm/golang.org/toolchain@$x" "$H/$gm/golang.org/"; cp -a "$V/$gm/cache/download/golang.org/toolchain/@v/$x.ziphash" "$H/$gm/cache/download/golang.org/toolchain/@v/"; done
+mkdir -p "$H/03/f2" "$H/08/telechargements/k3s" "$H/07a/telechargements"; cp "$V/03/f2/cloture.txt" "$H/03/f2/"
+(umask 077; for x in 10/secrets/zot-poc-replay 09/secrets/zot-poc-lien; do mkdir -p "$H/${x%/*}"; echo banc > "$H/$x.password"; printf '%s:$2b$12$%053d\n' "${x##*zot-}" 0 > "$H/$x.htpasswd"; done)   # valeurs factices
 k=$H/08/telechargements/k3s; echo binaire > "$k/k3s"; echo images > "$k/k3s-airgap-images-amd64.tar.zst"
 for x in "K3S_SHA $k/k3s" "K3S_IMG_SHA $k/k3s-airgap-images-amd64.tar.zst"; do read -r n f <<< "$x"
   sed -i "s/^$n=[0-9a-f]*/$n=$(sha256sum < "$f" | cut -c1-64)/" "$ap/$T8/k3s.sh"; done
+t7=$H/07a/telechargements; echo grype > "$t7/grype_0.104.1_linux_amd64.tar.gz"; echo syft > "$t7/syft_1.38.0_linux_amd64.tar.gz"   # absentes de l'hôte : fabriquées
+for x in "GRYPE_TGZ_SHA $t7/grype_0.104.1_linux_amd64.tar.gz" "SYFT_TGZ_SHA $t7/syft_1.38.0_linux_amd64.tar.gz"; do read -r n f <<< "$x"
+  sed -i "s/^$n=[0-9a-f]*/$n=$(sha256sum < "$f" | cut -c1-64)/" "$ap/$BR/07a-sbom-grype/plateforme.sh"; done
 attendu "fichiers liés en dur" "$(find "$H" -type f -links +1 | wc -l)" 0
 
 echo "## GR-2 cache complet : mêmes appels qu'avant"
@@ -98,7 +107,19 @@ graine sbuild|$gr/blobs/sha256/$(sig .sig)
 graine sbuild|$gr/blobs/sha256/$(sig .att)
 layout de M4a|$m4/m4a-05/layout-1/blobs/sha256/41c639b7f0f283cb245c61b315cc6f7842a00dc5d7a6819d5b96d08b3db3a5b8
 banc-digest-o|$m4/m1bt-20-05/banc-digest-o
-banc-digest-b|$m4/m1bt-20-05/banc-digest-b"
+banc-digest-b|$m4/m1bt-20-05/banc-digest-b
+07a, archive Grype|$t7/grype_0.104.1_linux_amd64.tar.gz
+07a, archive Syft|$t7/syft_1.38.0_linux_amd64.tar.gz
+chaîne Go, voie D|$H/$gm/golang.org/toolchain@v0.0.1-go1.26.11.linux-amd64/LICENSE
+chaîne Go, F2|$H/$gm/golang.org/toolchain@v0.0.1-go1.26.10.linux-amd64/src/cmd/go.mod
+chaîne Go, Kyverno|$H/$gm/golang.org/toolchain@v0.0.1-go1.26.9.linux-amd64/LICENSE
+Kyverno, sources|$H/08/kyverno-correctif/v1.19.2/README.md
+Kyverno, sources|$H/08/kyverno-correctif/v1.19.2/CHANGELOG.md
+Kyverno, modules|$(find "$H/08/kyverno-correctif/gomodcache/github.com/spf13" -path '*cobra@*/command.go' | head -1)
+pip de Hermeto|$H/outils/hermeto/bin/pip
+busybox|$H/outils/busybox
+BuildKit et runc|$H/outils/buildkit-nix
+BuildKit et runc|$H/outils/runc-nix"
 K3S="k3s, binaire|$k/k3s
 k3s, images|$k/k3s-airgap-images-amd64.tar.zst"
 b8=$H/08b/telechargements
@@ -109,36 +130,43 @@ RKE2, metrics|$(find "$b8" -maxdepth 1 -name 'rke2-metrics*.tgz')
 RKE2, manifeste|$b8/local-path-storage.yaml
 RKE2, kube-bench|$(find "$b8" -maxdepth 1 -name 'kube-bench*')
 RKE2, local-path et|$b8/busybox-amd64.tar
-RKE2, local-path et|$b8/local-path-amd64.tar"
-alterer() { # un octet changé ; liste Nix : un chemin absent en plus ; mot de passe : droits ouverts (sa valeur n'a pas d'empreinte)
+RKE2, local-path et|$b8/local-path-amd64.tar
+Zot, compte poc-replay|$H/10/secrets/zot-poc-replay.password
+Zot, compte poc-replay|$H/10/secrets/zot-poc-replay.htpasswd
+Zot, compte poc-lien|$H/09/secrets/zot-poc-lien.password
+Zot, compte poc-lien|$H/09/secrets/zot-poc-lien.htpasswd"
+alterer() { # un octet changé ; lien vers le store Nix : lien mort ; mot de passe de Zot : vidé ; liste Nix : un chemin absent en plus ; mot de passe : droits ouverts (sa valeur n'a pas d'empreinte)
+  [ ! -L "$1" ] || { ln -sfn /nix/store/absent "$1"; return; }
   case ${1##*/} in
+    zot-*.password) : > "$1" ;;
     cloture.txt) echo /nix/store/absent >> "$1" ;;
     openbao-proprietaire.password) chmod 0644 "$1" ;;
     *) printf '\001' | dd of="$1" bs=1 conv=notrunc status=none ;;
   esac; }
-retablir() { rm -f -- "${1:?}"; cp -p "$W/garde" "$1"; }
+retablir() { rm -f -- "${1:?}"; cp -p -P -T "$W/garde" "$1"; }
 serie() { # distribution liste variables…
   local d=$1 l=$2 n f m t=0 bon=0; shift 2
-  while IFS='|' read -r n f; do for m in retirée altérée; do t=$((t + 1)); [ -f "$f" ] || { echo "     $d, $n : fichier du banc introuvable"; continue; }
-    cp -p --remove-destination "$f" "$W/garde"; chmod u+w "$f" "$(dirname "$f")"; if [ $m = retirée ]; then rm -f -- "${f:?}"; else alterer "$f"; fi
+  while IFS='|' read -r n f; do for m in retirée altérée; do t=$((t + 1)); [ -e "$f" ] || { echo "     $d, $n : fichier du banc introuvable"; continue; }
+    rm -f -- "${W:?}/garde"; cp -p -P -T "$f" "$W/garde"; chmod u+w "$(dirname "$f")"; [ -L "$f" ] || chmod u+w "$f"; if [ $m = retirée ]; then rm -f -- "${f:?}"; else alterer "$f"; fi
     cas s "$ap" "$@"; retablir "$f"
-    if [ "$C $(detruit s) $(grep '^KO' "$W/s.out" | grep -vc "^KO   entrées de l'hôte (entrees-hote.sh") $(grep -c "^KO   $n" "$W/s.out") $(grep -c "rien n'est démonté" "$W/s.out")" = "1 0 1 1 1" ]; then bon=$((bon + 1))
+    if [ "$C $(detruit s) $(grep '^KO' "$W/s.out" | grep -vc "^KO   entrées de l'hôte (entrees-hote.sh") $(grep -c "^KO   $n" "$W/s.out") $(grep -c "rien n'est démonté" "$W/s.out") $(wc -l < "$W/s.appels")" = "1 0 1 1 1 0" ]; then bon=$((bon + 1))
     else echo "     $d, $n $m (${f##*/}) : code $C, destruction $(detruit s) ; $(grep '^KO' "$W/s.out" | cut -c1-110 | paste -sd';')"; fi; done; done <<< "$l"
-  attendu "GR-3 $d : cas arrêtés avant la destruction, un seul écart, bon motif" "$bon" "$t"; }
+  attendu "GR-3 $d : cas arrêtés avant la destruction, un seul écart, bon motif, aucun appel à mise" "$bon" "$t"; }
 serie k3s "$COMMUNES
 $K3S"
 serie rke2 "$COMMUNES
 $RKE2" "${R2[@]}"
 # Entrées liées : deux contrôles les relisent, donc deux écarts attendus
-for x in "Cilium, chart|$o/cilium/cilium-1.20.4.tgz" "03, web/dist|$(find "$H/w/b03/build-apres/web/dist" -type f | sort | head -1)"; do n=${x%%|*}; f=${x#*|}
-  cp -p --remove-destination "$f" "$W/garde"; chmod u+w "$f"; alterer "$f"; cas s "$ap"; retablir "$f"
+for x in "Cilium, chart|$o/cilium/cilium-1.20.4.tgz" "03, web/dist|$(find "$H/w/b03/build-apres/web/dist" -type f | sort | head -1)" \
+  "Kyverno, fichier du correctif|$H/08/kyverno-correctif/v1.19.2/pkg/image/verifiers/ivpol/cosign/opts.go"; do n=${x%%|*}; f=${x#*|}
+  rm -f -- "${W:?}/garde"; cp -p -P -T "$f" "$W/garde"; chmod u+w "$f"; alterer "$f"; cas s "$ap"; retablir "$f"
   attendu "GR-3 $n altéré (lu par deux contrôles) : code, destruction, écarts" "$C $(detruit s) $(grep '^KO' "$W/s.out" | grep -vc "^KO   entrées de l'hôte (entrees-hote.sh")" "1 0 2"; done
 cas k2 "$ap"; attendu "GR-3 cache rétabli : code, destruction" "$C $(detruit k2)" "0 1"
 
 echo "## GR-4 vrai cache, lecture seule, scripts de la principale"
 cloner "$W/vrai"; install -m 0755 "$G/entrees-hote.sh" "$W/vrai/$T8/entrees-hote.sh"
-for x in "rke2 0 0 0" "k3s 1 2 2"; do read -r d c n m <<< "$x"; DISTRO=$d "$W/vrai/$T8/entrees-hote.sh" > "$W/v-$d.txt" 2>&1; r=$?
-  attendu "GR-4 $d : code, écarts, dont archives k3s" "$r $(grep -c '^KO' "$W/v-$d.txt") $(grep -c '^KO   k3s, ' "$W/v-$d.txt")" "$c $n $m"; grep '^bilan' "$W/v-$d.txt" | sed 's/^/     /'; done
+for x in "rke2 1 2 0" "k3s 1 4 2"; do read -r d c n m <<< "$x"; DISTRO=$d "$W/vrai/$T8/entrees-hote.sh" > "$W/v-$d.txt" 2>&1; r=$?
+  attendu "GR-4 $d : code, écarts, dont archives k3s" "$r $(grep -c '^KO' "$W/v-$d.txt") $(grep -c '^KO   k3s, ' "$W/v-$d.txt")" "$c $n $m"; grep -E '^(bilan|KO)' "$W/v-$d.txt" | sed 's/^/     /'; done
 
 echo "## GR-5 reprise, GR-6 flannel, GR-7 épingle"
 HB=$W/vide cas d0 "$av" DEPUIS=J2; HB=$W/vide cas d1 "$ap" DEPUIS=J2
@@ -165,6 +193,7 @@ diff <(norme "$W/bb0.txt") <(norme "$W/bb1.txt") | head -5 | cut -c1-200; tail -
 
 echo "## GR-10 rien d'autre n'a changé"
 attendu "GR-10 vrai cache" "$(etat)" "$e0"; attendu "GR-10 principale, 08-trust-plane et mise.toml" "$(princ)" "$p0"
+attendu "GR-14 Kyverno, chaînes Go, Hermeto, 07a/telechargements" "$(outils)" "$u0"
 attendu "GR-10 virsh appelé" "$(cat "$W"/*.appels | grep -c '^virsh')" 0
 echo "bilan : $N contrôles, $KO écart(s) ; $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 [ "$KO" = 0 ]
