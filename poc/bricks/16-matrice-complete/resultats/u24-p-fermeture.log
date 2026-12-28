@@ -1,0 +1,204 @@
+# u24-p.sh fermeture, 2026-12-28T16:56:15Z, HEAD 9296a976, script 6502f29b4373771b, outil 1a1315894d3dc79c
+accord du propriétaire, recopié : « P et banc de D : « 1 », 2026-12-28T16:23:26Z »
+OK   étape signer : journal : suivi et égal à HEAD
+OK   étape signer : ligne de fin : 1
+OK   étape vm-demarrer : journal : suivi et égal à HEAD
+OK   étape vm-demarrer : ligne de fin : 1
+OK   étape alloy : journal : suivi et égal à HEAD
+OK   étape alloy : ligne de fin : 1
+OK   étape reprise : journal : suivi et égal à HEAD
+OK   étape reprise : ligne de fin : 1
+OK   étape publier : journal : suivi et égal à HEAD
+OK   étape publier : ligne de fin : 1
+PipelineRuns de P déjà créés : aucun
+## valeurs lues dans les fichiers
+OK   prefetch-deb noble (u24-t2-bundles-taches.log) : une seule valeur : 1
+OK   prefetch-deb bookworm (d12-t2-bundles-taches.log) : une seule valeur : 1
+OK   prefetch-deb de C2 : une seule valeur : 1
+OK   pipeline de P de Debian 12 : une seule valeur : 1
+OK   pipeline 16-u24-r13 (témoin de Zot) : une seule valeur : 1
+OK   publier-fermeture (PF de fermeture-go.sh) : une seule valeur : 1
+OK   packaging de la 07d (PKGGO de deb-go-4.sh) : une seule valeur : 1
+OK   packaging de Debian 12 : une seule valeur : 1
+OK   type du packaging (TYPE de deb-go-4.sh) : une seule valeur : 1
+OK   fermeture de Debian 12 : une seule valeur : 1
+OK   uid de p-16-d12-fermeture-1 : une seule valeur : 1
+OK   graine (c2-taches-pods.log) : une seule valeur : 1
+OK   fermeture prédite : une seule valeur : 1
+OK   packaging prédit : une seule valeur : 1
+  PD_N=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+  PD_D=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+  PD_TRIX=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+  PIPE_D=sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:8a2c1124e3b449c3582fa166db40b57ed80ee6dc26c354fa359ce9f735017bc5
+  PIPE_B=sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:25756fe74e7054fdbc458f66843d849bdc72c323f3b887a0288fc89c85af8e13
+  PF=sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+  PKGGO=sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+  PKG_D=sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312
+  TYPE_PKG=application/vnd.supply-chain.packaging-deb.v1
+  FERM_D=sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced
+  UID_D=f7111f01-6886-440b-9bc9-483d719b83ec
+  GRAINE=sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  FP=sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550
+  PP=sha256:ab1cede72a13cb399afd1adb1e2bdfe0dcb1d645c958843179b271a3be5b4456
+  OUTILS_H=sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  AMORCE=sc-stockage.poc.test:5000/amont/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+  INREL_N=cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+  INREL_NS=b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+  INSTANTANE=https://snapshot.ubuntu.com/ubuntu/20261210T000000Z
+  CA_SHA=b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+  INREL_D=77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+  INREL_DS=ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+OK   OUTILS_H épinglée par digest : 1
+OK   AMORCE épinglée par digest : 1
+OK   GRAINE épinglée par digest : 1
+OK   préfixes prédits (fermeture, packaging, prefetch-deb, amorce) : b150110f ab1cede7 18d7f11a b7521181
+OK   bundles de la pipeline (prefetch-noble, publier) : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5 sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   BUNDLE POUSSÉ : une seule valeur : 1
+OK   fermeture recalculée = FERMETURE PRÉDITE du journal de sec : sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550
+OK   pr_json extrait de fermeture-go.sh (lignes) : 9
+OK   UP-6 chemins qui diffèrent entre le rendu de Debian 12 et celui de P : metadata.name spec.pipelineRef.params.0.value
+OK   UP-6 bundle et nom du rendu : p-16-u24-fermeture-1 sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:796599e3db16389d51a11748df351629714c9f56268aa471b02da853a205ea7b
+## UP-8 avant (lectures)
+OK   UP-8 p-16-u24-fermeture-1 absent : 
+OK   UP-8 builds/fermetures/sample-app-ubuntu2404@b150110f absent (anonyme) : absent
+OK   UP-8 bundle de la pipeline servi : sha256:796599e3db16389d51a11748df351629714c9f56268aa471b02da853a205ea7b
+OK   UP-8 .att de la fermeture prédite : 0
+horodatage avant : 0 referrer(s) ; audit de Zot (builds/fermetures/sample-app-ubuntu2404, fenêtre depuis 16:51:15Z) : 0 ; disque_utilise_ratio : 0.6081
+OK   disque_utilise_ratio lu et positif : oui
+OK   disque_utilise_ratio sous 0,80 : oui
+## témoin : contrôles de UP-14 joués sur la provenance de p-16-d12-fermeture-1 (valeurs de Debian 12, arrêt fermé)
+OK   témoin : enveloppes de Debian 12 lues : oui
+OK   témoin : provenance de p-16-d12-fermeture-1 : 1
+OK   UP-14 sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb12@sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced
+     tâche : prefetch-deb|sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812|
+     tâche : publier-fermeture|sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135|IMAGE_DIGEST=sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced,IMAGE_URL=sc-s
+OK   UP-14 tâches de la provenance : prefetch-deb publier-fermeture
+OK   UP-14 publier-fermeture : IMAGE_DIGEST et IMAGE_URL : IMAGE_DIGEST=sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced,IMAGE_URL=sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb12
+OK   UP-14 prefetch-deb : bundle : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+  pipeline sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app sha256:8a2c1124e3b449c3582fa166db40b57ed80ee6dc26c354fa359ce9f735017bc5
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+  - oci://sc-stockage.poc.test:5000/builds/builders/sbuild-debian13 sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+  - oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  inputs/result http://snapshot.debian.org/archive/debian/20261105T000000Z/dists/bookworm/InRelease sha256:77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+  inputs/result http://snapshot.debian.org/archive/debian-security/20261207T000000Z/dists/bookworm-security/InRelease sha256:ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+OK   UP-14 dépendance résolue 8a2c1124 : true
+OK   UP-14 dépendance résolue c97c73d4 : true
+OK   UP-14 dépendance résolue 627a3614 : true
+OK   UP-14 dépendance résolue 7fa92ad3 : true
+OK   UP-14 dépendance résolue c7bebae2 : true
+OK   UP-14 dépendance résolue 77737fa4 : true
+OK   UP-14 dépendance résolue ae07932d : true
+relevé (non compté) : nom sous lequel l'image de prefetch-deb est citée : oci://sc-stockage.poc.test:5000/builds/builders/sbuild-debian13
+OK   UP-14 occurrences de 18d7f11a (énoncé et contenus décodés) : 0
+OK   UP-14 occurrences de cdb2f31d (énoncé et contenus décodés) : 0
+OK   UP-14 occurrences de b5e9600a (énoncé et contenus décodés) : 0
+OK   UP-14 occurrences de b7521181 (énoncé et contenus décodés) : 0
+## UP-8 dry-run serveur
+OK   UP-8 dry-run serveur : admis
+## gardes, juste avant le lancement
+  images annoncées par le nœud : 34 (borne 50) ; la plus petite : 320805 octets
+  image amont/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486 : présente sur sc-build
+  image plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : présente sur sc-build
+sc-build : 6222 Mio libres sur 30032 ; besoin 310 Mio ; resterait 19 % ; purge d'images sous 15 %
+OK   place de sc-build
+OK   sc-build, son agent Cilium et CoreDNS prêts depuis 300 s au moins (307 s) : oui
+attente de la mémoire : 0 s
+mémoire : 33123 Mo disponibles ; seuil 20982 = VM à démarrer 0 + croissance possible des VM en marche 12482 + autres charges 5500 + marge 3000 ; /home : 72656 Mo libres (seuil 15360)
+OK   seuils de l'hôte
+## PipelineRun
+p-16-u24-fermeture-1 créé à 16:59:49Z (sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:796599e3db16389d51a11748df351629714c9f56268aa471b02da853a205ea7b)
+uid du PipelineRun : daebf060-15cc-4264-b28d-e4051e94265c
+fin à 17:04:11Z : True|Succeeded
+OK   UP-9 p-16-u24-fermeture-1 réussi : True|Succeeded
+OK   UP-9 durée sous 360 s (261 s) : oui
+OK   UP-10 TaskRuns du PipelineRun : 2
+### TaskRun p-16-u24-fermeture-1-prefetch-noble (Succeeded), pod p-16-u24-fermeture-1-prefetch-noble-pod sur sc-build, runtimeClassName «  », tekton.dev/task=prefetch-deb
+     image : sc-stockage.poc.test:5000/amont/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+     2026/12/28 16:59:54 Entrypoint initialization
+     2026/12/28 16:59:54 Decoded script /tekton/scripts/script-0-k6tht
+     uid=65532 gid=65532 groups=65532 ; apt 2.8.4 (amd64) ; instantané https://snapshot.ubuntu.com/ubuntu/20261210T000000Z ; lot de certificats sha256 b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+     index noble/main/binary-amd64/Packages.xz : sha256 2a6a199e1031a5c279cb346646d594993f35b1c03dd4a82aaa0323980dd92451, 1401160 octets (InRelease)
+     index noble/universe/binary-amd64/Packages.xz : sha256 ba9057fa1b91438cc8a1d26808d00c85389fe101d0c1496254df97236405599a, 15037908 octets (InRelease)
+     index noble-security/main/binary-amd64/Packages.xz : sha256 7daa0005d27f7c4569917462c577ab4f6fe551ea43d15f7151b45d75a86e86df, 1309464 octets (InRelease)
+     index noble-security/universe/binary-amd64/Packages.xz : sha256 dbce468985047305c2ea921eff0ded7a1caa2e8d5b50375ab8e26c70e0fb827a, 1288884 octets (InRelease)
+     miroir : 152 paquets, 119185640 octets, en 189 s
+OK   UP-10 prefetch-deb : nœud et runtimeClassName : sc-build|
+OK   UP-10 prefetch-deb : image de l'étape = amorce noble : sc-stockage.poc.test:5000/amont/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+OK   UP-10 prefetch-deb : label pipelineTask : prefetch-noble
+OK   UP-11 uid, instantané et lot de certificats : 1
+OK   UP-11 apt : apt 2.8.4 (amd64)
+OK   UP-11 index noble/main/binary-amd64/Packages.xz : 1
+OK   UP-11 index noble/universe/binary-amd64/Packages.xz : 1
+OK   UP-11 index noble-security/main/binary-amd64/Packages.xz : 1
+OK   UP-11 index noble-security/universe/binary-amd64/Packages.xz : 1
+OK   UP-11 miroir : miroir : 152 paquets, 119185640 octets
+### TaskRun p-16-u24-fermeture-1-publier (Succeeded), pod p-16-u24-fermeture-1-publier-pod sur sc-build, runtimeClassName «  », tekton.dev/task=publier-fermeture
+     image : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+     2026/12/28 17:03:08 Entrypoint initialization
+     2026/12/28 17:03:09 Decoded script /tekton/scripts/script-0-mmtvh
+     /tekton/scripts/script-0-mmtvh: line 17: can't open bom.json: no such file
+     publiée : sc-stockage.poc.test:5000/builds/fermetures/sample-app-ubuntu2404@sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550 (162 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié :
+OK   UP-10 publier-fermeture : nœud et runtimeClassName : sc-build|
+OK   UP-10 publier-fermeture : image de l'étape : sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+OK   UP-12 couches publiées (journal de publier) : (162 couches, relue en lecture anonyme)
+OK   UP-10 pods de tâches lus (prefetch-deb et publier-fermeture) : 2
+OK   UP-12 IMAGE_DIGEST = FERMETURE PRÉDITE : sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550
+OK   UP-12 couches du manifeste publié : 162
+OK   UP-12 couches publiées = couches calculées (titre, sha256, taille) : égal
+OK   UP-13 p-16-u24-fermeture-1 signé par Chains : true
+OK   UP-13 TaskRun p-16-u24-fermeture-1-prefetch-noble signé par Chains : true
+OK   UP-13 TaskRun p-16-u24-fermeture-1-publier signé par Chains : true
+PVC pvc-1860985ee5, uid 5ea6d4ff-88b3-40e9-b5f2-93ab5cf10f64, Bound, classe local-path, propriétaire = PipelineRun : true
+## après (lectures)
+OK   UP-13 couches .att : 2
+OK   UP-13 enveloppes vérifiées par la clé de Chains : 2
+couches .sig : 0 → 1 (non prédit)
+OK   UP-13 enveloppes du PipelineRun p-16-u24-fermeture-1 (invocationId) : 1
+OK   UP-14 predicateType, buildType, builder.id = ceux du témoin : https://slsa.dev/provenance/v1|https://tekton.dev/chains/v2/slsa-tekton|https://supply-chain.example/builders/tekton-chains@v1
+OK   UP-14 sujet : sc-stockage.poc.test:5000/builds/fermetures/sample-app-ubuntu2404@sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550
+     tâche : prefetch-deb|sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5|
+     tâche : publier-fermeture|sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135|IMAGE_DIGEST=sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550,IMAGE_URL=sc-s
+OK   UP-14 tâches de la provenance : prefetch-deb publier-fermeture
+OK   UP-14 publier-fermeture : IMAGE_DIGEST et IMAGE_URL : IMAGE_DIGEST=sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550,IMAGE_URL=sc-stockage.poc.test:5000/builds/fermetures/sample-app-ubuntu2404
+OK   UP-14 prefetch-deb : bundle : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+  pipeline sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app sha256:796599e3db16389d51a11748df351629714c9f56268aa471b02da853a205ea7b
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+  - oci://sc-stockage.poc.test:5000/amont/library/ubuntu sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/publier-fermeture sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+  - oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  inputs/result https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble/InRelease sha256:cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+  inputs/result https://snapshot.ubuntu.com/ubuntu/20261210T000000Z/dists/noble-security/InRelease sha256:b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+OK   UP-14 dépendance résolue 796599e3 : true
+OK   UP-14 dépendance résolue 18d7f11a : true
+OK   UP-14 dépendance résolue b7521181 : true
+OK   UP-14 dépendance résolue 7fa92ad3 : true
+OK   UP-14 dépendance résolue c7bebae2 : true
+OK   UP-14 dépendance résolue cdb2f31d : true
+OK   UP-14 dépendance résolue b5e9600a : true
+relevé (non compté) : nom sous lequel l'image de prefetch-deb est citée : oci://sc-stockage.poc.test:5000/amont/library/ubuntu
+OK   UP-14 occurrences de c97c73d4 (énoncé et contenus décodés) : 0
+OK   UP-14 occurrences de 0af5fd86 (énoncé et contenus décodés) : 0
+OK   UP-14 occurrences de 8a2c1124 (énoncé et contenus décodés) : 0
+OK   UP-14 occurrences de 77737fa4 (énoncé et contenus décodés) : 0
+OK   UP-14 occurrences de ae07932d (énoncé et contenus décodés) : 0
+OK   UP-14 occurrences de 627a3614 (énoncé et contenus décodés) : 0
+OK   UP-13 clé des tâches refusée : refusée
+## UP-15 horodatage automatique (relevé toutes les 15 s, 300 s au plus)
+horodatage : 0 → 2 referrer(s) à 17:05:19Z
+OK   UP-15 bundles d'horodatage ajoutés : 2
+## UP-15 Grafana (au moins 180 s après la fin du PipelineRun : délai d'ingestion)
+relevé à 17:07:19Z
+Loki, pod p-16-u24-fermeture-1-prefetch-noble-pod : 8 ligne(s)
+OK   UP-15 lignes du pod p-16-u24-fermeture-1-prefetch-noble-pod dans Loki : oui
+Loki, pod p-16-u24-fermeture-1-publier-pod : 4 ligne(s)
+OK   UP-15 lignes du pod p-16-u24-fermeture-1-publier-pod dans Loki : oui
+OK   UP-15 événements Kubernetes du run dans Loki (46 lignes) : oui
+audit de Zot (builds/fermetures/sample-app-ubuntu2404, même fenêtre) : 0 → 340 ; disque_utilise_ratio : 0.6081 → 0.6115
+OK   UP-15 audit de Zot en hausse : oui
+OK   UP-15 hausse du disque sous 0,005 : oui
+## fin, objets laissés (gardés)
+PipelineRun p-16-u24-fermeture-1, uid daebf060-15cc-4264-b28d-e4051e94265c ; PVC pvc-1860985ee5, uid 5ea6d4ff-88b3-40e9-b5f2-93ab5cf10f64, Bound, classe local-path, propriétaire = PipelineRun : true
+OK   fin, taches.yml et rejeu-bloc.sh inchangés (git diff) : inchangés
+écarts : 0
+# fin de l'étape fermeture : 2026-12-28T17:07:19Z
