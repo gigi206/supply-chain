@@ -82,3 +82,32 @@ Dernier passage, avec ces ajouts : 2026-12-28T20:20:12Z : 25 contrôles, 0 écar
 
 
 Rallumer les VM et relancer Alloy ([banc/allumer_vm.sh](banc/allumer_vm.sh)), attendre dix minutes après « Cilium prêt », puis `temoin`, `pose` et, quelques minutes après, `loki`. OpenBao peut rester scellé : le script ne signe rien et le Job de la porte ne l'appelle pas (*lu* : aucune mention dans `porte-job.yaml` ; non mesuré). À coordonner avec la session de la brique 16.
+
+## Pose jouée le 28/12 (écrit le 2026-12-28T20:53:38Z)
+
+**Accord du propriétaire** : « Oui, la poser après l'essai de l'autre session ». VM allumées à 2026-12-28T20:31:39Z, après l'extinction par l'autre session (20:31:26Z) ; éteintes de 20:51:23Z à 20:53:11Z. OpenBao resté scellé.
+Journaux : [allumage](resultats/pose-liste-allumage.txt), [témoin](resultats/pose-liste-temoin.txt), [pose](resultats/pose-liste-pose.txt), [Loki](resultats/pose-liste-loki.txt).
+
+**La liste du cluster est `1dbe9f5bb4c0e1c6`** depuis 2026-12-28T20:46:22Z. La porte accepte une fermeture faite par closure.
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| PL-1 | Ancienne liste `f09d666e844b98f6`, règles égales à la principale ; patch à blanc accepté, test faux refusé (422) | **tenue** |
+| PL-2 | Deb et image en service admis par `ec` | **tenue** |
+| PL-3 | Deb de closure refusé sur `porte.fermeture_plateforme` seul | **tenue** |
+| PL-4 | 26 références, aucune perdue, autres clés inchangées | **tenue** |
+| PL-5 | Deb et image : tout est comme avant | **tenue** |
+| PL-6 | Deb de closure admis, `porte.fermeture_plateforme` parmi les succès | **tenue** |
+| PL-7 | Son Job reste en échec : ni VSA ni scan | **tenue** |
+| PL-8 | Jobs retrouvés ; patch retrouvé dans l'audit de l'API, une fois, code 200 | **tenue au second passage** |
+
+**PL-8, premier passage en écart, à cause du contrôle** ([journal](resultats/pose-liste-loki-passage1.txt)). Le filtre repris du modèle, `{job=~".+"}`, exclut l'audit de l'API, rangé sous `source="audit-k8s"` sans `job`. Il ne trouve que l'écho des requêtes elles-mêmes.
+Le contrôle G-2 de la pose de Debian 12 (08/12) a le même filtre : ses 9 lignes, toutes sous `job=loki.source.journal.journal`, étaient sans doute cet écho (*déduit*, non relu). Son « OK » ne prouve rien ; la trace elle-même n'est pas en cause.
+
+**Constat à part, antérieur à la pose** : le Job complet de la porte **refuse l'image en service** `f5e6bcb0…`, avant comme après, faute de scan (`scan.scan_present`, dépôt `builds/scan/sample-app` absent de Zot). `ec` et la VSA l'admettent. Les CronJobs de scan ont échoué chaque jour où ils ont tourné entre le 15 et le 25/12 ; la disparition des anciens scans n'est pas expliquée (la rétention de Zot est probable, non vérifiée). Aucun scan relancé.
+
+**Précisions** : les Jobs de la porte s'effacent seuls une heure après leur fin (`ttlSecondsAfterFinished: 3600`), donc au prochain allumage ; ils ne « restent » pas, contrairement à ce qui est écrit plus haut. Le job d'horodatage a bien échoué tant qu'OpenBao était scellé : l'attente retirée aurait gêné.
+
+**Retour** : étape `retour`, tant que la liste du cluster est `1dbe9f5b`. Sans conséquence tant que rien de service n'est construit avec closure.
+
+**Pas fait** : la bascule. closure reste **hors service** ; Hermeto produit toujours les fermetures.

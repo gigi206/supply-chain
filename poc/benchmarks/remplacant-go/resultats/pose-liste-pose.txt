@@ -1,0 +1,35 @@
+# pose_liste.sh pose, 2026-12-28T20:46:21Z, 10d5e1e8, script c6a90a5bf3b389fe
+accord du propriétaire, recopié : « Oui, la poser après l'essai de l'autre session »
+OK   liste inscrite (4d10f2b7), empreinte : 1dbe9f5bb4c0e1c6
+OK   liste de la principale (07e56a9a) : 1dbe9f5bb4c0e1c6
+OK   gabarit du Job = celui de la principale : a92d3d960849a0fd
+OK   images et constantes du Job = celles de la principale : 08a688242125322d
+OK   témoins complets, de moins de deux heures : oui
+OK   ancienne liste sauvée : f09d666e844b98f6
+OK   liste du cluster, avant le patch : f09d666e844b98f6
+OK   PipelineRuns en cours dans builds : 0
+OK   Jobs en cours dans porte : 0
+autres clés de la ConfigMap (empreinte) : 7a27c02ba3e6eeba
+OK   PL-4 liste du cluster = liste inscrite : 1dbe9f5bb4c0e1c6
+OK   PL-4 référence 6a97118d : 1
+OK   PL-4 référence 0765bf98 : 1
+OK   PL-4 références en tout ; d'avant, absentes : 26 ; 0
+OK   PL-4 autres clés inchangées : 7a27c02ba3e6eeba
+## deb en service, liste posée
+VERDICT|closure-apres-deb-204623|true||trusted_task.tagged|4|ok|8/8 enveloppe(s) couverte(s), 10 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb|ok|1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb
+## image en service, liste posée
+VERDICT|closure-apres-image-204638|true||trusted_task.tagged|3|ok|6/6 enveloppe(s) couverte(s), 37 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app|refus|scan.scan_present ; 0 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app ; cosign : no matching attestations: 
+OK   PL-5 deb en service : comme avant : true||trusted_task.tagged
+OK   PL-5 deb en service, règles porte.* : comme avant : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+OK   PL-5 image en service : comme avant : true||trusted_task.tagged
+OK   PL-5 image en service, règles porte.* : comme avant : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+liste posée : 1dbe9f5bb4c0e1c6 ; non-régression conforme ; plus de retour automatique
+OK   PL-5 deb : horodatage, VSA, scan comme avant : ok|toutes|ok|ok
+OK   PL-5 image : horodatage, VSA, scan comme avant : ok|toutes|ok|refus
+## deb d'essai construit avec closure, liste posée
+VERDICT|closure-apres-essai-204653|true||trusted_task.tagged|4|ok|2/2 enveloppe(s) couverte(s), 10 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/essai-closure-deb ; cosign : no matching attestations: |refus|scan.scan_present ; 0 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-closure-deb ; cosign : no matching attestations: 
+OK   PL-6 deb de closure : succès, violations : true|
+OK   PL-6 porte.fermeture_plateforme parmi les succès : 1
+OK   PL-7 deb de closure : VSA ; scan : refus ; refus
+écarts sans retour : 0
+# fin 2026-12-28T20:47:08Z, code 0

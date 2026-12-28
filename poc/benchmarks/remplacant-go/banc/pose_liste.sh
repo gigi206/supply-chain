@@ -170,8 +170,9 @@ etape_loki() {
   local g; accord
   g=$(graf 'sum by (job) (count_over_time({job=~".+"} |= "porte-closure-" [3h]))'); echo "$g"
   mesure "PL-8 Jobs de la porte dans Loki, événements Kubernetes" "$(awk '$1 == "job=evenements-k8s" && $2 > 0 {print "oui"}' <<< "$g" | grep . || echo non)" oui
-  g=$(graf 'sum by (job) (count_over_time({job=~".+"} |= "namespaces/porte/configmaps/porte" |= "patch" [3h]))'); echo "$g"
-  mesure "PL-8 patch de la liste dans l'audit de l'API" "$(awk '{s += $2} END {print (s > 0) ? "oui" : "non"}' <<< "$g")" oui
+  # Le flux d'audit porte source="audit-k8s" et pas de job : chercher dans {job=~".+"} ne trouverait que l'écho de ses propres requêtes
+  g=$(graf 'sum by (source) (count_over_time({source="audit-k8s"} |= "namespaces/porte/configmaps/porte?fieldManager" |= "\"verb\":\"patch\"" |= "\"code\":200" [3h]))'); echo "$g"
+  mesure "PL-8 patchs réels de la liste dans l'audit de l'API" "$(awk '{s += $2} END {print s + 0}' <<< "$g")" 1
   [ "$ECARTS" = 0 ]
 }
 etape_retour() { accord; git -C "$repo" show "$INSCRITE:$LISTE" > "$T/taches-apres.yml"; AUTRES=$(autres_cles); reposer; }

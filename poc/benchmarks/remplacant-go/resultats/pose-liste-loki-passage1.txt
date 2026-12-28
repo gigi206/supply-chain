@@ -1,0 +1,8 @@
+# pose_liste.sh loki, 2026-12-28T20:50:11Z, 10d5e1e8, script c6a90a5bf3b389fe
+accord du propriétaire, recopié : « Oui, la poser après l'essai de l'autre session »
+job=evenements-k8s 108
+job=loki.source.journal.journal 30
+OK   PL-8 Jobs de la porte dans Loki, événements Kubernetes : oui
+
+ÉCART PL-8 patch de la liste dans l'audit de l'API : non (attendu : oui)
+# fin 2026-12-28T20:50:12Z, code 1

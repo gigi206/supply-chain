@@ -115,3 +115,5 @@ Portée : un commit local, coordonné avec l'autre session. Ni pose dans le clus
 La décision 2, basculer, n'est pas prise. closure reste **hors service**.
 
 **Correction du 2026-12-28T20:15:22Z** : ce document dit que `trusted_task` jugerait `6a97118d…` après la pose. C'est inexact. Cette règle juge les tâches qui ont construit l'artefact ; celles de sa fermeture le sont par `porte.fermeture_plateforme`, qui lit la même liste (*lu* : `porte.rego`, fonction `_prefetch`). C'est cette règle que la pose doit faire changer d'avis. Pose préparée à sec : [cadrage-pose-liste.md](cadrage-pose-liste.md).
+
+**Additif du 2026-12-28T20:53:38Z : décision 1 terminée.** Liste posée dans le cluster et porte rejouée ([cadrage-pose-liste.md](cadrage-pose-liste.md)). Reste la décision 2, basculer, qui n'est pas prise.

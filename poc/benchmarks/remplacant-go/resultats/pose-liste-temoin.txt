@@ -1,0 +1,29 @@
+# pose_liste.sh temoin, 2026-12-28T20:45:21Z, 10d5e1e8, script c6a90a5bf3b389fe
+accord du propriétaire, recopié : « Oui, la poser après l'essai de l'autre session »
+OK   liste inscrite (4d10f2b7), empreinte : 1dbe9f5bb4c0e1c6
+OK   liste de la principale (07e56a9a) : 1dbe9f5bb4c0e1c6
+OK   gabarit du Job = celui de la principale : a92d3d960849a0fd
+OK   images et constantes du Job = celles de la principale : 08a688242125322d
+OK   PL-1 liste du cluster : f09d666e844b98f6
+OK   PL-1 ancienne liste sauvée : f09d666e844b98f6
+OK   PL-1 policy.yaml du cluster = principale : 4b66ea3fd0849315
+OK   PL-1 porte.rego du cluster = principale : f16c81acc094b3f2
+OK   PL-1 patch à blanc accepté par l'API
+     message de l'API : The request is invalid: the server rejected our request due to an error in our request 
+OK   PL-1 patch à blanc, test faux : refusé, et pas faute d'accès : oui
+OK   PL-1 liste du cluster après les deux essais à blanc : f09d666e844b98f6
+OK   PipelineRuns en cours dans builds : 0
+OK   Jobs en cours dans porte : 0
+## deb en service, ancienne liste
+VERDICT|closure-avant-deb-204522|true||trusted_task.tagged|8|ok|8/8 enveloppe(s) couverte(s), 10 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb|ok|1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb
+OK   PL-2 deb en service : succès, violations, avertissements : true||trusted_task.tagged
+## image en service, ancienne liste
+VERDICT|closure-avant-image-204541|true||trusted_task.tagged|3|ok|6/6 enveloppe(s) couverte(s), 37 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app|refus|scan.scan_present ; 0 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app ; cosign : no matching attestations: 
+OK   PL-2 image en service : succès, violations : true|
+## deb d'essai construit avec closure, ancienne liste
+VERDICT|closure-avant-essai-204559|false|porte.fermeture_plateforme|trusted_task.tagged|4|ok|2/2 enveloppe(s) couverte(s), 10 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/essai-closure-deb ; cosign : no matching attestations: |refus|scan.scan_present ; 0 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/essai-closure-deb ; cosign : no matching attestations: 
+OK   PL-3 deb de closure : refusé, et par la liste seule : false|porte.fermeture_plateforme
+     deb : horodatage|enveloppes|VSA|scan : ok|toutes|ok|ok ; règles porte.* : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+     image : horodatage|enveloppes|VSA|scan : ok|toutes|ok|refus ; règles porte.* : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+     essai : horodatage|enveloppes|VSA|scan : ok|toutes|refus|refus ; règles porte.* : porte.construction_kata,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+# fin 2026-12-28T20:46:14Z, code 0
