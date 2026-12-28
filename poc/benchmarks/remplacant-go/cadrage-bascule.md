@@ -56,7 +56,7 @@ Un digest obtenu avec une clé jetable n'est jamais écrit dans un correctif.
 
 ## Résultats, écrits à 2026-12-28T21:14:13Z
 
-Journal : [`resultats/bascule-repetition.txt`](resultats/bascule-repetition.txt), 82 contrôles, 0 écart, principale `d8b779c8`
+Journal : [`resultats/bascule-repetition.txt`](resultats/bascule-repetition.txt), 82 contrôles au premier passage complet, 0 écart, principale `d8b779c8`
 (la tête a avancé de deux commits pendant le travail, `d0f38949` au premier passage ; aucun des six scripts corrigés n'y change).
 
 | N° | Verdict |
@@ -78,22 +78,30 @@ Le banc et les rendus sont commités avec les résultats, et non avant : seules 
 
 ## Constat hors bascule : le rejeu de zéro ne peut plus être joué
 
-`~/.cache/supply-chain-poc/08/telechargements` ne contient plus que `kyverno` et `tsa` (*mesuré*). Manquent notamment :
-- la graine `sbuild-debian13@627a3614` (`oci/graines`), lue par `rejeu-bloc.sh entree` ;
-- l'image Debian des VM (`debian/debian-13-generic-amd64-20261026-2643.qcow2`), lue par `vm.sh creer`.
+Réécrit à 2026-12-28T21:29:45Z : la première version ne citait que deux pertes et cherchait la cause au mauvais endroit.
 
-La graine était encore lue le 07/12 à 12:16:12Z ; son absence est notée le 11/12 (`u24-be1-predictions.md`, « Cause non établie »). La
-recherche dans les transcriptions des sessions ne trouve aucune commande de suppression visant ce dossier entre ces deux dates : la cause
-reste **non établie**.
+*Mesuré* : des fichiers dont le rejeu a besoin ont disparu de `~/.cache/supply-chain-poc` sur l'hôte.
+
+| Perdu | Lu par | Avant ou après le démontage | Copie connue |
+|---|---|---|---|
+| graine `sbuild-debian13@627a3614` (`08/telechargements/oci/graines`) | `rejeu-bloc.sh entree` | avant | aucune trouvée sur l'hôte ; Zot, `plateforme/graines/sbuild-debian13` (copiée le 05/12, non relue) |
+| `banc-digest-o`, `banc-digest-b` (`05/rejeu-entrees/m1bt-20-05`) | `m5b-rejeu.sh entree` | avant | leurs valeurs sont dans `m1b-pipeline.sh` |
+| manifeste `41c639b7` du layout de M4a (`05/rejeu-entrees/m4a-05`) | `m5b-rejeu.sh entree` | avant | `08/travail/m5b-8-artefact-05/layout-temoin`, que le démontage efface |
+| image Debian des VM (`08/telechargements/debian`) | `vm.sh creer`, l. 79 | **après** | non cherchée |
+| le reste de `08/telechargements` (caches d'images, `conforma-policy`…) | divers | non relevé | non cherchée |
 
 Conséquences, *lues* dans les scripts et non jouées, avec ou sans closure :
-- un rejeu s'arrête à `entree`, avant le démontage : rien n'est détruit ;
-- **remettre la graine seule serait dangereux** : `rejeu.sh` appelle `vm.sh detruire` avant que `vm.sh creer` (l. 79) ne contrôle l'image
-  Debian. Les VM seraient détruites, puis le rejeu s'arrêterait.
+- aujourd'hui, un rejeu s'arrête avant le démontage : rien n'est détruit ;
+- **remettre seulement les entrées contrôlées avant serait dangereux** : `vm.sh detruire` passerait, puis `vm.sh creer` s'arrêterait sur
+  l'image Debian absente ;
+- la copie de la graine dans Zot est peut-être la dernière, et un démontage l'effacerait.
 
-La graine a été copiée dans Zot le 05/12 (`plateforme/graines/sbuild-debian13`) ; sa présence aujourd'hui n'est pas relue. Le correctif
-range l'image de closure dans ce même dossier `oci/` : `entree` la contrôle avant le démontage, mais l'emplacement est à revoir tant que
-la cause n'est pas connue.
+**Date** (*mesuré*) : plus de 16 000 dossiers de `~/.cache/supply-chain-poc` (03, 05, 07a, 07c, `w`…) portent une date de modification du
+11/12/2026 entre 00:15 et 00:45, heure locale ; celui des `banc-digest` porte 00:25:59. Pour `08/telechargements`, recréé le 18/12 par une
+reprise d'OpenBao, la date est perdue : présent le 07/12, absent le 11/12 à 18:14Z. Même cause *supposée*, non prouvée.
+
+**Cause non établie** : aucune commande des sessions relues ne vise ces dossiers. Le correctif range l'image de closure dans ce même
+dossier `oci/` : `entree` la contrôle avant le démontage, mais l'emplacement est à revoir tant que la cause n'est pas connue.
 
 ## Ce que la bascule demanderait, si elle est décidée
 
@@ -117,3 +125,26 @@ scripts que le correctif change (`construction-go-4.sh`), et tournent après le 
 |---|---|---|
 | **BA-11** | Les 13 fonctions de chargement et variantes de `rejeu-bloc.sh` passent sur la copie corrigée et remplie comme sur la copie d'origine ; dans les fichiers rendus, seules changent deux lignes, celles qui portent la pipeline du deb (`PIPEGO` et `PIPE_DEB`) | un arrêt, une autre ligne |
 | **BA-12** | `m5b-rejeu.sh entree`, joué pour de vrai dans les deux copies, contrôle 5 fichiers signés sans écart | un arrêt |
+
+### Verdicts, écrits à 2026-12-28T21:29:45Z
+
+Journal complet rejoué, principale `d89e91ab` : 90 contrôles, 0 écart. Il remplace celui des 82 contrôles.
+
+- **BA-11 : tenue au troisième passage**, après deux corrections du banc : journal de `lien_cle` fourni (celui du 01/12, que le rejeu produit
+  lui-même), et attendu de 8 contrôles de syntaxe au lieu de 7. Les deux lignes qui changent étaient justes dès le premier passage.
+- **BA-12 : tenue au troisième passage, avec deux contrôles neutralisés** dans les deux copies, avant comme après le correctif : les `banc-digest`
+  sont refaits depuis les valeurs attendues (contrôle circulaire) et le manifeste de M4a est un bouchon. Les 5 fichiers signés, dont la
+  pipeline du rpm corrigée, sont réellement contrôlés.
+
+Ne sont **pas** joués : les étapes qui touchent le cluster, Zot ou une VM, donc aucune construction.
+
+### Restes, relevés par recherche sur la principale
+
+Aucun de ces fichiers n'est dans le correctif. Dans le rejeu : aucun effet relevé (`s4d.sh` n'y joue que `reseau`, `rejeu.sh` ne cite `8ca3739a`
+qu'en commentaire). Hors du rejeu :
+- **à reprendre à la bascule** : `declencheurs-go-4.sh` (référence du déclencheur), `dates-git.tsv` (à régénérer), les pipelines de Debian 12 et
+  d'Ubuntu 24.04 (rendues ici, à signer) ;
+- **s'arrêteraient après le correctif** : `d12-d.sh`, `d12-d2.sh`, `u24-d.sh`, `u24-d2.sh`, qui lisent `SOURCES_ATTENDUES` (les deux `-d2` mesurés,
+  les deux autres *lus*) ;
+- **mesures passées et bancs, à laisser** : `m1b-r1r8.sh`, `m4a.sh`, `m4c.sh`, `m5.sh`, `s6b.sh`, `construction-go.sh`, `temoin-deb.sh`,
+  `porte_test.rego`, `revision-epinglage-2.patch`, les bancs sous `resultats/`, `c45-banc.sh`.

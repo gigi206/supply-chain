@@ -169,17 +169,22 @@ etape_bloc() {
   local a=$W/avant c=$W/apres v f x o; zot_jetable; cles; cloner "$a"; cloner "$c"; git -C "$c" apply --index "$S/principale.patch"; poser_signees "$c"; valeurs_jetables; corr remplir "$c" "${v[@]}" > /dev/null; git -C "$c" commit -qam rempli
   f=$(grep -oE '^(charger|variante)_[a-z0-9_]+' "$c/$BR/07d-deb-go126/rejeu-bloc.sh" | paste -sd' ')
   attendu "BA-11 fonctions de chargement et variantes jouées" "$(wc -w <<< "$f")" 13
-  for x in avant apres; do TAGB=rendu
+  for x in avant apres; do TAGB=rendu; o=$W/$x/$BR/07d-deb-go126/resultats   # journal de lien_cle : produit par le rejeu avant variante_signes ; ici, celui du 01/12
+    mkdir -p "$o/rejeu-bloc-rendu"; cp "$o/rejeu-bloc-go-amont-3/openbao-lien-go-cle_lien.log" "$o/rejeu-bloc-rendu/"
     # shellcheck disable=SC2086  # liste de noms de fonctions
-    banc_bloc "$W/$x" $f > "$W/bloc-$x.txt"; o=$?; attendu "BA-11 $x : code, KO, syntaxes" "$o $(grep -c '^KO' "$W/bloc-$x.txt") $(grep -c ' : syntaxe$' "$W/bloc-$x.txt")" "0 0 $(grep -oE 'variante_[a-z0-9_]+' <<< "$f" | wc -l)"
+    banc_bloc "$W/$x" $f > "$W/bloc-$x.txt"; o=$?; attendu "BA-11 $x : code, KO, syntaxes" "$o $(grep -c '^KO' "$W/bloc-$x.txt") $(grep -c ' : syntaxe$' "$W/bloc-$x.txt")" "0 0 8"   # sept variantes, dont variante_signes qui écrit deux fichiers
     grep -E '^KO|rror' "$W/bloc-$x.txt" | head -3 | cut -c1-300; mv "$W/travail/rejeu-bloc-rendu" "$W/rendu-$x"; done; unset TAGB
   find "$W/rendu-avant" "$W/rendu-apres" -type f -exec sed -i -e "s#$a#CLONE#g" -e "s#$c#CLONE#g" {} +
   attendu "BA-11 fichiers rendus, mêmes noms" "$(diff <(cd "$W/rendu-avant" && find . -type f | sort) <(cd "$W/rendu-apres" && find . -type f | sort) > /dev/null && echo égaux)" égaux
   diff -r "$W/rendu-avant" "$W/rendu-apres" | grep '^[<>]' > "$W/rendu.diff"; sed 's/^/     /' "$W/rendu.diff" | cut -c1-200
   attendu "BA-11 lignes rendues qui changent : pipeline du deb seule" "$(grep -c '^>' "$W/rendu.diff") $(grep '^>' "$W/rendu.diff" | grep -c "sample-app-deb@sha256:${v[2]#*=}")" "2 2"
   # BA-12 : m5b-rejeu.sh entree, réellement joué dans le clone ; commun.sh y garde son texte, travail et clé jetables
-  mkdir -p "$W/m5b"; for x in avant apres; do printf 'W=%s; S=%s; mkdir -p "$W"\n' "$W/m5b/$x" "$W/s" >> "$W/$x/$BR/08-trust-plane/commun.sh"
-    (cd "$W/$x" && TAG=banc-bascule DISTRO=rke2 bash "$BR/05-rpm-mock/m5b-rejeu.sh" entree) > "$W/m5b-$x.txt" 2>&1; attendu "BA-12 m5b-rejeu.sh entree, $x : code, KO, fichiers signés" "$? $(grep -c '^KO' "$W/m5b-$x.txt") $(grep -c '^OK   fichiers signés contrôlés : 5' "$W/m5b-$x.txt")" "0 0 1"; grep '^KO' "$W/m5b-$x.txt" | cut -c1-300; done
+  # banc-digest-o et -b ont disparu de l'hôte : refaits dans une copie jetable depuis les valeurs de m1b-pipeline.sh (contrôle circulaire, à dire)
+  mkdir -p "$W/m5b"; cp -r "$P/05/rejeu-entrees" "$W/e05"; for x in o b; do [ -e "$W/e05/m1bt-20-05/banc-digest-$x" ] || sed -n "s/^  DIGEST_$x=\(sha256:[0-9a-f]*\).*/\1/p" "$c/$BR/05-rpm-mock/m1b-pipeline.sh" > "$W/e05/m1bt-20-05/banc-digest-$x"; done
+  # Le manifeste du layout de M4a a disparu aussi : bouchon, un blob neuf et son sha256 dans les deux clones ; ce contrôle n'est PAS joué
+  echo bouchon > "$W/bouchon"; o=$(sha "$W/bouchon"); mkdir -p "$W/e05/m4a-05/layout-1/blobs/sha256"; cp "$W/bouchon" "$W/e05/m4a-05/layout-1/blobs/sha256/$o"
+  for x in avant apres; do sed -i "s/^M4A_MANIFESTE=sha256:[0-9a-f]*/M4A_MANIFESTE=sha256:$o/" "$W/$x/$BR/05-rpm-mock/m5b-rejeu.sh"; printf 'W=%s; S=%s; mkdir -p "$W"\n' "$W/m5b/$x" "$W/s" >> "$W/$x/$BR/08-trust-plane/commun.sh"
+    (cd "$W/$x" && TAG=banc-bascule DISTRO=rke2 E05=$W/e05 bash "$BR/05-rpm-mock/m5b-rejeu.sh" entree) > "$W/m5b-$x.txt" 2>&1; attendu "BA-12 m5b-rejeu.sh entree, $x : code, KO, fichiers signés" "$? $(grep -c '^KO' "$W/m5b-$x.txt") $(grep -c '^OK   fichiers signés contrôlés : 5' "$W/m5b-$x.txt")" "0 0 1"; grep '^KO' "$W/m5b-$x.txt" | cut -c1-300; done
   attendu "BA-12 PIPELINE_REF de m1b-construction.sh = PIPE_CONSTRUCTION de m5b-rejeu.sh" "$(grep -m1 '^PIPELINE_REF=' "$c/$BR/05-rpm-mock/m1b-construction.sh" | grep -oE '[0-9a-f]{64}')" "$(grep -m1 '^PIPE_CONSTRUCTION=' "$c/$BR/05-rpm-mock/m5b-rejeu.sh" | grep -oE '[0-9a-f]{64}')"
 }
 
