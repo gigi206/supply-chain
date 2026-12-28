@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Répétition de pose_liste.sh sans cluster (cadrage-pose-liste.md, R-1 à R-15) : le vrai script, un faux kubectl. Aucun réseau, aucun secret lu.
+# Répétition de pose_liste.sh sans cluster (cadrage-pose-liste.md, R-1 à R-18) : le vrai script, un faux kubectl. Aucun réseau, aucun secret lu.
 # Usage (racine du worktree) : mise exec -- bash poc/benchmarks/remplacant-go/banc/pose_liste_banc.sh
 set -uo pipefail
 export LC_ALL=C; export KUBECONFIG=/dev/null; export DISTRO=rke2
@@ -18,7 +18,7 @@ liste() { jq -j '.data["taches.yml"]' "$F/cm.json" | sha256sum | cut -c1-8; }
 motif() { grep -h '^KO' "$F/journaux/pose-liste-$1.txt" "$F/sortie-$1" 2> /dev/null | head -1 | grep -c -- "$2" || true; }   # l'arrêt vient-il du contrôle visé ?
 motif_sortie() { tail -1 "$F/sortie-$1" | grep -c -- "$2" || true; }
 dit() { grep -c -- "$2" "$F/journaux/pose-liste-$1.txt" || true; }
-bilan() { echo "code $1, liste $(liste), patchs $(grep -c '^patch cm' "$F/appels" || true)"; }
+bilan() { echo "code $1, liste $(liste), patchs $(grep '^patch cm' "$F/appels" | grep -vc dry-run || true)"; }
 A=f09d666e; Z=1dbe9f5b
 echo "# pose_liste_banc.sh, $(date -u +%FT%TZ), $(git rev-parse --short=8 HEAD)"
 preparer conforme;            egal "R-1 témoin" "$(bilan "$(jouer temoin)")" "code 0, liste $A, patchs 0"; egal "R-1 pose" "$(bilan "$(jouer pose)")" "code 0, liste $Z, patchs 1"
@@ -36,6 +36,11 @@ preparer autre-cle;           jouer temoin > /dev/null; egal "R-12 autre clé mo
 preparer closure-refusee;     jouer temoin > /dev/null; egal "R-13 closure encore refusée : consigné, liste laissée" "$(bilan "$(jouer pose)"), $(dit pose '^ÉCART PL-6')" "code 1, liste $Z, patchs 1, 2"   # deux mesures PL-6 : le refus, et la règle absente des succès
 preparer vsa-change;          jouer temoin > /dev/null; egal "R-14 VSA différente après la pose : consigné, liste laissée" "$(bilan "$(jouer pose)"), $(dit pose '^ÉCART PL-5')" "code 1, liste $Z, patchs 1, 2"
 preparer perime;              jouer temoin > /dev/null; echo $(($(date -u +%s) - 7300)) > "$F/travail/temoin.ok"; egal "R-15 témoins de plus de deux heures" "$(bilan "$(jouer pose)"), $(motif pose 'témoins complets')" "code 1, liste $A, patchs 0, 1"
+preparer temoin-rejoue;       jouer temoin > /dev/null; mv "$F/journaux/pose-liste-temoin.txt" "$F/passage1"; echo closure-deja-admise > "$F/cas"; jouer temoin > /dev/null; echo temoin-rejoue > "$F/cas"
+                              egal "R-16 témoin rejoué et refusé : l'ancien ne sert plus" "$(bilan "$(jouer pose)"), $(motif pose 'témoins complets')" "code 1, liste $A, patchs 0, 1"
+preparer blanc-sans-test;     egal "R-17 API qui ignorerait le test du patch" "$(bilan "$(jouer temoin)"), $(motif temoin 'malgré un test faux')" "code 1, liste $A, patchs 0, 1"
+preparer deja-posee;          egal "R-18 essai seul, ancienne liste : arrêt" "$(bilan "$(jouer essai)"), $(motif essai 'référence 6a97118d')" "code 1, liste $A, patchs 0, 1"
+                              rm "$F/journaux/pose-liste-essai.txt"; git show "4d10f2b7:$D8/taches.yml" > "$F/z.yml"; jq --rawfile t "$F/z.yml" '.data["taches.yml"] = $t' "$F/cm.json" > "$F/x" && mv "$F/x" "$F/cm.json"; egal "R-18 essai seul, closure déjà posée" "$(bilan "$(jouer essai)"), $(dit essai '^OK   PL-[67]')" "code 0, liste $Z, patchs 0, 3"
 egal "appels non prévus par le faux kubectl" "$(cat "$B"/*/sortie-* | grep -c 'appel non prévu')" 0
 if [ "$KO" = 0 ]; then sed 's/^/     | /' "$B/conforme/journaux/pose-liste-temoin.txt" "$B/conforme/journaux/pose-liste-pose.txt" | cut -c1-240; find "${B:?}" -delete; else echo "dossier gardé : $B"; fi
 echo "# fin $(date -u +%FT%TZ) : $N contrôles, $KO écart(s)"; [ "$KO" = 0 ]

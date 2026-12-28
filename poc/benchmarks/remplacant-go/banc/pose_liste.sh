@@ -11,6 +11,7 @@
 #           repose l'ancienne liste. Un écart sur le deb d'essai est consigné, sans retour.
 #   loki    lecture : traces des Jobs et du patch (compte auditeur de Grafana : mot de passe lu, jamais affiché)
 #   retour  ancienne liste reposée à la main
+#   essai   si une autre pose (brique 16, Q) a déjà porté closure : le deb d'essai seul, un Job, aucun patch
 # Usage (racine du worktree) : ACCORD='…' DISTRO=rke2 mise exec -- bash poc/benchmarks/remplacant-go/banc/pose_liste.sh temoin
 # Répétition sans cluster : banc/pose_liste_banc.sh (FAUX=<dossier du faux kubectl>).
 set -euo pipefail
@@ -51,15 +52,24 @@ calme() { # rien d'autre en cours : ni construction, ni jugement de la porte
   attendu "PipelineRuns en cours dans builds" "$(kubectl get pipelineruns -n builds -o json < /dev/null | jq '[.items[] | select((.status.conditions[0].status // "Unknown") == "Unknown")] | length')" 0
   attendu "Jobs en cours dans porte" "$(kubectl get jobs -n porte -o json < /dev/null | jq '[.items[] | select((.status.active // 0) > 0)] | length')" 0
 }
-patcher() { # valeur attendue dans le cluster, valeur neuve (fichiers) : refusé par l'API si la liste a changé entre-temps
+patcher() { # valeur attendue dans le cluster, valeur neuve (fichiers) [option] : refusé par l'API si la liste a changé entre-temps
   jq -n --rawfile a "$1" --rawfile b "$2" '[{op: "test", path: "/data/taches.yml", value: $a}, {op: "replace", path: "/data/taches.yml", value: $b}]' > "$T/patch.json"
-  kubectl patch cm -n porte porte --type json --patch-file "$T/patch.json" < /dev/null > /dev/null
+  kubectl patch cm -n porte porte --type json --patch-file "$T/patch.json" ${3:+"$3"} < /dev/null > /dev/null
 }
+constantes() { grep -E '^(PORTE|PORTE_DIGEST|OUTILS|OUTILS_DIGEST|DEPOT_BUNDLES|TETE_J2|SAMPLE_APP|APP_DIGEST|REG|REG_HOTE)=' | awk '{print $1}' | empreinte; }
 listes() { # liste inscrite, lue dans git ; celle de la tête de la principale doit être la même
   git -C "$repo" show "$INSCRITE:$LISTE" > "$T/taches-apres.yml"
   attendu "liste inscrite ($INSCRITE), empreinte" "$(empreinte < "$T/taches-apres.yml")" "$APRES"
   attendu "liste de la principale ($(git -C "$repo" rev-parse --short=8 "$PRINCIPALE"))" "$(git -C "$repo" show "$PRINCIPALE:$LISTE" | empreinte)" "$APRES"
   attendu "gabarit du Job = celui de la principale" "$(empreinte < "$here/politique/porte-job.yaml")" "$(git -C "$repo" show "$PRINCIPALE:poc/bricks/08-trust-plane/politique/porte-job.yaml" | empreinte)"
+  attendu "images et constantes du Job = celles de la principale" "$(cat "$here/politique.sh" "$here/commun.sh" | constantes)" "$({ git -C "$repo" show "$PRINCIPALE:poc/bricks/08-trust-plane/politique.sh"; git -C "$repo" show "$PRINCIPALE:poc/bricks/08-trust-plane/commun.sh"; } | constantes)"
+}
+patch_a_blanc() { # le vrai patch, refusé d'écrire par --dry-run=server ; puis avec une valeur de test fausse, que l'API doit refuser
+  patcher "$T/taches-avant.yml" "$T/taches-apres.yml" --dry-run=server; echo "OK   PL-1 patch à blanc accepté par l'API"
+  if patcher "$T/taches-apres.yml" "$T/taches-avant.yml" --dry-run=server 2> "$T/blanc.err"; then echo "KO   PL-1 patch à blanc accepté malgré un test faux" >&2; exit 1; fi
+  echo "     message de l'API : $(tr '\n' ' ' < "$T/blanc.err" | cut -c1-200)"   # libellé réel inconnu avant le premier passage : seule une panne d'accès est écartée
+  attendu "PL-1 patch à blanc, test faux : refusé, et pas faute d'accès" "$(grep -qiE 'forbidden|unauthorized|refused|timeout|no route|unable to connect' "$T/blanc.err" && echo "faute d'accès" || echo oui)" oui
+  attendu "PL-1 liste du cluster après les deux essais à blanc" "$(cm_taches | empreinte)" "$AVANT"
 }
 juge() { # nom-court image : ligne VERDICT, gardée ; arrêt si ec n'a rien rendu
   local nom v; nom=closure-$1-$(date -u +%H%M%S); echo "$nom" > "$T/$1.nom"
@@ -97,11 +107,11 @@ retour_auto() {
 
 etape_temoin() {
   local c x
-  accord; listes
+  accord; rm -f "$T/temoin.ok"; listes
   c=$(cm_taches | empreinte); attendu "PL-1 liste du cluster" "$c" "$AVANT"
   cm_taches > "$T/taches-avant.yml"; attendu "PL-1 ancienne liste sauvée" "$(empreinte < "$T/taches-avant.yml")" "$c"
   for x in policy.yaml porte.rego; do attendu "PL-1 $x du cluster = principale" "$(cm | jq -j --arg k "$x" '.data[$k]' | empreinte)" "$(git -C "$repo" show "$PRINCIPALE:${LISTE%/*}/$x" | empreinte)"; done
-  calme; find "$T" -maxdepth 1 \( -name '*.verdict' -o -name '*.nom' \) -delete
+  patch_a_blanc; calme; find "$T" -maxdepth 1 \( -name '*.verdict' -o -name '*.nom' \) -delete
   echo "## deb en service, ancienne liste"; juge avant-deb "$DEB"
   attendu "PL-2 deb en service : succès, violations, avertissements" "$(trois "$(cat "$T/avant-deb.verdict")")" "true||trusted_task.tagged"
   echo "## image en service, ancienne liste"; juge avant-image "$IMG"
@@ -110,6 +120,17 @@ etape_temoin() {
   attendu "PL-3 deb de closure : refusé, et par la liste seule" "$(champ "$(cat "$T/avant-essai.verdict")" 3-4)" "false|porte.fermeture_plateforme"
   for x in deb image essai; do echo "     $x : horodatage|enveloppes|VSA|scan : $(annexes "$(cat "$T/avant-$x.verdict")") ; règles porte.* : $(regles avant-$x)"; done
   date -u +%s > "$T/temoin.ok"
+}
+
+juger_essai() {
+  echo "## deb d'essai construit avec closure, liste posée"; juge apres-essai "$ESSAI"
+  mesure "PL-6 deb de closure : succès, violations" "$(champ "$(cat "$T/apres-essai.verdict")" 3-4)" "true|"
+  mesure "PL-6 porte.fermeture_plateforme parmi les succès" "$(regles apres-essai | tr ',' '\n' | grep -cx porte.fermeture_plateforme || true)" 1
+  mesure "PL-7 deb de closure : VSA ; scan" "$(champ "$(cat "$T/apres-essai.verdict")" 9) ; $(champ "$(cat "$T/apres-essai.verdict")" 11)" "refus ; refus"
+}
+etape_essai() { # si une autre pose a déjà porté closure : PL-6 et PL-7 seules, un Job, aucun patch
+  accord; for x in $AJOUTEES; do attendu "référence $x dans la liste du cluster ($(cm_taches | empreinte))" "$(cm_taches | refs | grep -c "^$x" || true)" 1; done
+  calme; juger_essai; echo "écarts : $ECARTS"; [ "$ECARTS" = 0 ]
 }
 
 etape_pose() {
@@ -135,10 +156,7 @@ etape_pose() {
   CONFORME=1; trap - EXIT
   echo "liste posée : $(cm_taches | empreinte) ; non-régression conforme ; plus de retour automatique"
   for x in deb image; do mesure "PL-5 $x : horodatage, VSA, scan comme avant" "$(annexes "$(cat "$T/apres-$x.verdict")")" "$(annexes "$(cat "$T/avant-$x.verdict")")"; done
-  echo "## deb d'essai construit avec closure, liste posée"; juge apres-essai "$ESSAI"
-  mesure "PL-6 deb de closure : succès, violations" "$(champ "$(cat "$T/apres-essai.verdict")" 3-4)" "true|"
-  mesure "PL-6 porte.fermeture_plateforme parmi les succès" "$(regles apres-essai | tr ',' '\n' | grep -cx porte.fermeture_plateforme || true)" 1
-  mesure "PL-7 deb de closure : VSA ; scan" "$(champ "$(cat "$T/apres-essai.verdict")" 9) ; $(champ "$(cat "$T/apres-essai.verdict")" 11)" "refus ; refus"
+  juger_essai
   echo "écarts sans retour : $ECARTS"
   [ "$ECARTS" = 0 ] || { echo "KO   écarts après la non-régression : liste laissée posée, décision avec le propriétaire" >&2; exit 1; }
 }
@@ -158,9 +176,9 @@ etape_loki() {
 }
 etape_retour() { accord; git -C "$repo" show "$INSCRITE:$LISTE" > "$T/taches-apres.yml"; AUTRES=$(autres_cles); reposer; }
 
-[ $# -gt 0 ] || { echo "étape attendue : temoin, pose, loki ou retour" >&2; exit 2; }
+[ $# -gt 0 ] || { echo "étape attendue : temoin, pose, loki, retour ou essai" >&2; exit 2; }
 for e in "$@"; do
-  case $e in temoin|pose|loki|retour) ;; *) echo "étape inconnue : $e" >&2; exit 2 ;; esac
+  case $e in temoin|pose|loki|retour|essai) ;; *) echo "étape inconnue : $e" >&2; exit 2 ;; esac
   j=$JX/pose-liste-$e.txt
   [ ! -e "$j" ] || { echo "KO   journal existant ${j##*/} : le renommer en -passageN d'abord" >&2; exit 1; }
   set +e   # la ligne « # fin » est écrite même si l'étape échoue

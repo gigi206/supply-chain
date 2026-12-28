@@ -57,7 +57,7 @@ Script : [banc/pose_liste.sh](banc/pose_liste.sh), sur le modèle de la pose de 
 
 ## Verdicts de la répétition (écrits le 2026-12-28T20:15:22Z)
 
-Journal : [resultats/pose-liste-repetition.txt](resultats/pose-liste-repetition.txt), 21 contrôles, 0 écart, de 2026-12-28T20:15:44Z à 20:16:07Z. **R-1 à R-15 tenues, au quatrième passage** (le troisième l'était déjà ; rejoué après le point 5). Rien joué dans le cluster : PL-1 à PL-8 restent à mesurer.
+Journal du dernier passage : [resultats/pose-liste-repetition.txt](resultats/pose-liste-repetition.txt). Au quatrième : 21 contrôles, 0 écart, de 2026-12-28T20:15:44Z à 20:16:07Z. **R-1 à R-15 tenues, au quatrième passage** (le troisième l'était déjà ; rejoué après le point 5). Rien joué dans le cluster : PL-1 à PL-8 restent à mesurer.
 
 Les deux premiers passages ont montré quatre erreurs de la session, une relecture une cinquième, toutes corrigées après mesure :
 1. **Script** : chemin faux du gabarit du Job. Le témoin s'arrêtait à chaque fois, sans rien écrire.
@@ -66,6 +66,19 @@ Les deux premiers passages ont montré quatre erreurs de la session, une relectu
 4. **Attendu de R-13** : deux écarts PL-6 sont consignés (le refus, et la règle absente des succès), un seul était attendu.
 5. **Script** : il attendait, comme le modèle, un passage du job d'horodatage, y compris après le patch. Ce job lit un secret dans OpenBao, scellé à chaque allumage : l'attente pouvait dépasser son délai et provoquer un retour pour rien. **La répétition ne l'a pas vu**, le faux cluster répondait toujours. Attente retirée : les artefacts jugés sont déjà horodatés.
 
+### Ajouts après relecture par le conseiller
+
+- **Témoin périmé** : un témoin rejoué puis refusé laissait la marque du précédent, et la pose l'aurait acceptée. Marque effacée au début du témoin (R-16).
+- **Images et constantes du Job** comparées à la branche principale, pas seulement son gabarit.
+- **Patch essayé à blanc** par le témoin (`--dry-run=server`), puis avec un test faux que l'API doit refuser (R-17). Le modèle employait un autre type de patch : celui-ci n'a jamais rencontré la vraie API.
+- **Étape `essai`** (R-18) : si la pose de la brique 16 passe d'abord, elle joue PL-6 et PL-7 seules, avec un Job et sans patch.
+- **Image en service** : sa provenance cite bien la révision `6391fd43…` que le Job exigera (*mesuré* sur l'énoncé gardé).
+
+Dernier passage, avec ces ajouts : 2026-12-28T20:20:12Z : 25 contrôles, 0 écart(s).
+
 ## Pour jouer, sous accord
+
+**Secrets lus, jamais affichés** : la clé SSH des VM (relance d'Alloy) et `grafana-auditeur.password` (étape `loki`).
+
 
 Rallumer les VM et relancer Alloy ([banc/allumer_vm.sh](banc/allumer_vm.sh)), attendre dix minutes après « Cilium prêt », puis `temoin`, `pose` et, quelques minutes après, `loki`. OpenBao peut rester scellé : le script ne signe rien et le Job de la porte ne l'appelle pas (*lu* : aucune mention dans `porte-job.yaml` ; non mesuré). À coordonner avec la session de la brique 16.

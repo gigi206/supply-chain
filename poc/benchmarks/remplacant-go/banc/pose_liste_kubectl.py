@@ -8,19 +8,21 @@ lire = lambda f: open(os.path.join(D, f), encoding="utf-8").read()
 def ecrire(f, s): open(os.path.join(D, f), "w", encoding="utf-8").write(s)
 cas = lire("cas").strip(); cm = json.loads(lire("cm.json")); h = lambda s: hashlib.sha256(s.encode()).hexdigest()[:16]
 APRES = "1dbe9f5bb4c0e1c6"; liste = h(cm["data"]["taches.yml"])
-with open(os.path.join(D, "appels"), "a", encoding="utf-8") as f: f.write(" ".join(a)[:160] + "\n")
+with open(os.path.join(D, "appels"), "a", encoding="utf-8") as f: f.write(" ".join(a)[-240:] + "\n")
 def fini(x=""): sys.stdout.write(x); sys.exit(0)
 def option(n): return a[a.index(n) + 1] if n in a else None
 ns, t = option("-n"), a[:2]
 if t == ["get", "cm"]: fini(json.dumps(cm))
 if t == ["patch", "cm"]:
-    n = len([l for l in lire("appels").splitlines() if l.startswith("patch cm")])
-    if cas == "patch-refuse": sys.stderr.write("Error from server (Forbidden)\n"); sys.exit(1)
-    if cas == "course" and n == 1: cm["data"]["taches.yml"] += "# posée par quelqu'un d'autre\n"
+    n = len([l for l in lire("appels").splitlines() if l.startswith("patch cm") and "--dry-run" not in l]); blanc = "--dry-run=server" in a
+    if cas == "blanc-sans-test" and blanc: fini("configmap/porte patched (server dry run)\n")
+    if cas == "patch-refuse" and not blanc: sys.stderr.write("Error from server (Forbidden)\n"); sys.exit(1)
+    if cas == "course" and n == 1 and not blanc: cm["data"]["taches.yml"] += "# posée par quelqu'un d'autre\n"
     for op in json.load(open(option("--patch-file"), encoding="utf-8")):
         assert op["path"] == "/data/taches.yml"
-        if op["op"] == "test" and cm["data"]["taches.yml"] != op["value"]: ecrire("cm.json", json.dumps(cm)); sys.stderr.write("the server rejected our request: test failed\n"); sys.exit(1)
+        if op["op"] == "test" and cm["data"]["taches.yml"] != op["value"]: ecrire("cm.json", json.dumps(cm)); sys.stderr.write("The request is invalid: the server rejected our request due to an error in our request: testing value /data/taches.yml failed\n"); sys.exit(1)
         if op["op"] == "replace": cm["data"]["taches.yml"] = op["value"]
+    if blanc: fini("configmap/porte patched (server dry run)\n")
     if cas == "autre-cle" and n == 1: cm["data"]["policy.yaml"] += "#\n"
     ecrire("cm.json", json.dumps(cm)); fini("configmap/porte patched\n")
 if t == ["get", "pipelineruns"]: fini(json.dumps({"items": [{"status": {}}] if cas == "run-en-cours" else []}))
