@@ -74,6 +74,13 @@ trusted_tasks:
     # même nom, donc même sortie prefetch-deb-sortie. A produit la fermeture builds/fermetures/sample-app-deb12@2ba7f426 (P).
     # Ajoutée par Q (accord « Appliquer (Reco.) » du 08/12/2026, 11:27:52 UTC) ; 0af5fd86 (trixie) reste listée
     - ref: sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+    # Brique 16, Ubuntu 24.04, T (signée sous l'accord « Tout lancer » du 25/12/2026, 12:19:15 UTC ; journal
+    # 16-matrice-complete/resultats/u24-t2-signer-taches.log) : 16-matrice-complete/ubuntu2404/taches/prefetch-deb.signee.yaml, pour
+    # noble et noble-security depuis snapshot.ubuntu.com en https (lot de certificats fixé par sha256, ConfigMap ca-snapshot-ubuntu) ;
+    # image amont/library/ubuntu@b7521181. Sortie limitée par prefetch-deb-noble-sortie. A produit la fermeture
+    # builds/fermetures/sample-app-ubuntu2404@b150110f (P). Ajoutée par Q
+    # (accord « 1 » du 28/12/2026, 20:46:03 UTC) ; 0af5fd86 et c97c73d4 restent listées
+    - ref: sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
   # Brique 06, S4a : 06-deb-sbuild/builder/construire-builder.signee.yaml, pod Kata privilégié en root (mmdebstrap --mode=root),
   # même image d'amorce, sans aucune entrée ni sortie réseau (NetworkPolicy builder-sans-sortie), miroir lu en lecture seule et
   # revérifié, image sbuild-debian13 en layout OCI écrit à la main. Tâche privilégiée : acceptée par la porte dans toute
@@ -104,6 +111,13 @@ trusted_tasks:
     # constructeur est hors du jugement de la porte (porte.rego, lignes 87 et 88) : listée sans effet mesuré.
     # Ajoutée par Q (accord « Appliquer (Reco.) » du 08/12/2026, 11:27:52 UTC) ; 4a50d537 (trixie) reste listée
     - ref: sha256:fda4f065cad00ad5a00f758ae6fcf6f14da364c5c65c0a306058d435bfc94356
+    # Brique 16, Ubuntu 24.04, T (signée sous l'accord « Signer et publier » du 25/12/2026, 21:40:51 UTC ; journal
+    # 16-matrice-complete/resultats/u24-r13-t2-signer-taches.log) : 16-matrice-complete/ubuntu2404/racine-debian13/taches/
+    # construire-builder.signee.yaml : racine trixie, chroot de sbuild noble, Go et Node amont ; même nom, donc même NetworkPolicy
+    # builder-sans-sortie. A construit builds/builders/sbuild-ubuntu2404@c04cb4ae (B). La provenance du
+    # constructeur est hors du jugement de la porte (porte.rego, lignes 87 et 88) : listée sans effet mesuré. La version à racine
+    # noble (3a3c57c4), abandonnée, n'est pas listée. Ajoutée par Q (accord « 1 » du 28/12/2026, 20:46:03 UTC)
+    - ref: sha256:6802c974d5822c3717e50080404b61b0255e3152c8bcf8a4e9704e4e3555b127
   # Brique 07d, étape 4 (signée le 26/11/2026 à 17:01:20 UTC, builder-go-signer.log, reprise sans re-signature dans
   # builder-go-signer-2.log ; accord du propriétaire « J'autorise ») : 07d-deb-go126/builder/preparer-builder.signee.yaml, pod runc
   # restreint (UID 65532, capacités retirées, sans élévation) sans secret, image d'outils plateforme/outils-horodatage@c7bebae2 ;
@@ -113,6 +127,12 @@ trusted_tasks:
   # refusé
   oci://sc-stockage.poc.test:5000/tekton/tasks/preparer-builder:
     - ref: sha256:b4635986e675e01bb82ce5f5e4cf817febac797356b12eb97ecd2496998cf347
+    # Brique 16, Ubuntu 24.04, T (signée sous l'accord « Tout lancer » du 25/12/2026, 12:19:15 UTC ; journal
+    # 16-matrice-complete/resultats/u24-t2-signer-taches.log) : 16-matrice-complete/ubuntu2404/taches/preparer-builder.signee.yaml,
+    # version de la 07d qui tire aussi l'archive Node amont (deuxième entrée). A servi au constructeur
+    # builds/builders/sbuild-ubuntu2404@c04cb4ae (B). La provenance du constructeur est hors du jugement de la porte (porte.rego,
+    # lignes 87 et 88) : listée sans effet mesuré. Ajoutée par Q (accord « 1 » du 28/12/2026, 20:46:03 UTC)
+    - ref: sha256:a4ec4cdec51d52068f4c4f8484d3f96196c6e44fd7e10e068273044d82ccc9d6
   # Brique 06, S4d1 (décisions du propriétaire du 11/11/2026, 17:54:35 UTC) : 06-deb-sbuild/deb/preparer-deb.signee.yaml, pod runc
   # restreint (UID 65532) sans secret, images d'outils plateforme/outils-prefetch@68e0ae70 et plateforme/outils-horodatage@c7bebae2 ;
   # sortie limitée par builds-sans-internet de la 08c (adresses privées : Forgejo, Zot). Clone le commit ; tire par digest la
@@ -149,6 +169,13 @@ trusted_tasks:
     # même nom, donc même NetworkPolicy construction-deb-sans-sortie et même règle construction_kata. A construit
     # builds/sample-app-deb12@ca044da7 (D, deux builds identiques). Ajoutée par Q (accord « Appliquer (Reco.) » du 08/12/2026, 11:27:52 UTC) ; fc29f221 (trixie) reste listée
     - ref: sha256:bde403c3587de6f42bf935bdac44289dbbb900ca2c6bc96c80567842c1e82312
+    # Brique 16, Ubuntu 24.04, D (signée sous l'accord « Tout lancer » du 28/12/2026, 20:03:58 UTC ; journal
+    # 16-matrice-complete/resultats/u24-d2-signer-tache.log) : 16-matrice-complete/ubuntu2404/racine-debian13/taches/
+    # construire-deb.signee.yaml, version de la 07d dont seuls l'image (builds/builders/sbuild-ubuntu2404@c04cb4ae) et le script
+    # changent ; même nom, donc même NetworkPolicy construction-deb-sans-sortie et même règle construction_kata. A construit
+    # builds/sample-app-ubuntu2404@9a39e898 (D, deux builds identiques). Ajoutée par Q
+    # (accord « 1 » du 28/12/2026, 20:46:03 UTC) ; fc29f221 et bde403c3 restent listées
+    - ref: sha256:cb712b35fabcc02199cee46fb534ed1a45496fac8f17be6c099eb44ac3727d64
   # Brique 05, M4b (signée le 18/11/2026 entre 09:57:50 et 09:57:52 UTC, chrono.tsv ; accord permanent du 18/11) :
   # 05-rpm-mock/fermeture/prefetch-rpm.signee.yaml, pod runc restreint (UID 65532, runAsNonRoot, capacités retirées, sans
   # élévation) sans aucun secret, 2 CPU et 2 Gi ; image d'outillage de M3 par digest (essais-05/mock-rocky9@99790c13,
