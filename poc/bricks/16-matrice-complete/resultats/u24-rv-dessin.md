@@ -104,6 +104,65 @@ Le conseiller a relu ce dessin et les scripts après `e8aa8975`. Retouches faite
 
 Les deux pilotes, lancés avec une étape inconnue, lisent toutes leurs valeurs et sortent en code 2.
 
+## Résultats de la session A (28/12, 22:18:57Z à 22:25:18Z)
+
+Accord : « 1 » (22:18:47Z) à la question « allumer `sc-stockage` et `sc-replay` pour reconstruire l'environnement Ubuntu et répéter la construction du paquet, […] puis extinction des deux VM ». **Session tenue : 0 KO hors ceux attendus, aucune étape rejouée.**
+
+| N° | Résultat | Journal |
+|---|---|---|
+| UR-1 | Tenue : ssh, Zot et Forgejo répondent en 19 s ; `sc-stockage` a tourné environ 6 min sans son serveur | [demarrer-a](u24-rv-demarrer-a.log) |
+| UR-2 | Tenue | [releve](u24-rv-releve.log) |
+| UR-3 | Tenue : 9 497 Mo libres, 8 380 Mo après la racine | idem |
+| UR-4 | Tenue : les deux `InRelease` au sha256 attendu, code 200, refusés par le trousseau Debian | idem |
+| UR-5 | Tenue : 72 `.deb` au cache, tous dans la liste ; 132 paquets égaux ; `./dev` vide ; 108 s | [chroot](u24-rv-chroot.log) |
+| UR-6 | **Tenue : `835c2f4a…`, 386 048 000 octets, depuis le réseau** | idem |
+| UR-7 | Tenue : « Missing key F6ECB376… » | idem |
+| UR-8 | Tenue : `978a326a…`, `3ec94193…`, couche `5fb368fa…` | [racine](u24-rv-racine.log) |
+| UR-9 | Tenue : 7 entrées, 2 bundles, manifeste seul de l'image de build | [transporter](u24-rv-transporter.log) |
+| UR-10 | Tenue : 0 KO | [verifier](u24-rv-verifier.log) |
+| UR-11 | **Tenue : manifeste reconstruit `9a39e898…`, deb `89aa7ad0…` (2 048 852 octets), `PASSED`** ; verrou de 152 paquets ; 0 ligne apt en http(s) | [repetition](u24-rv-repetition.log) |
+| UR-11b | Tenue : exactement 3 KO, énoncé non écrit, rien signé | [vsa_essai](u24-rv-vsa_essai.log) |
+| UR-12 | Tenue : `sbuild` en 123 s (384 s sur la plateforme) ; environ 2 min 10 s au total, pour 1 200 s de coupure en B | [repetition](u24-rv-repetition.log) |
+| UR-13 | Tenue : les deux VM éteintes en 11 s, sans `destroy` | [arreter-a](u24-rv-arreter-a.log) |
+
+**Ce que cela prouve** : hors de la plateforme et sans Kata, le paquet noble se reconstruit au bit près. **Ce que cela ne prouve pas** : la répétition a gardé le réseau, le jour même du build ; elle n'est pas comptée et aucune VSA n'existe.
+
+**Écart de forme** : la question ne nommait pas `vsa_essai`, présent dans ce dessin. L'étape a écrit un dossier dans `sc-replay` et n'a rien signé.
+
+**Échéance de B** : `finishedOn` signé vaut 2026-12-28T20:26:39Z, donc pas avant le **29/12 à 20:26:39Z**.
+
+## Session B (dessin, écrit à sec le 28/12 après la session A)
+
+**Avant la session, deux décisions du propriétaire** : valider la [politique du rejeu](../rejeu-u24/politique-replay-u24.md), que cette VSA citera par son URL GitHub ; pousser la branche, sans quoi `vsa` refuse. Entre cette poussée et `vsa`, aucun commit : `vsa` exige que `HEAD` soit poussé.
+
+**Ordre**, à partir du 29/12 à 20:26:39Z :
+1. [`u24-rv-domaine.sh`](../u24-rv-domaine.sh) `demarrer-b` : `sc-replay` seule.
+2. [`rejeu-u24.sh`](../rejeu-u24.sh) `rebuild` : lien coupé pendant 1 200 s.
+3. `rejeu-u24.sh vsa` : énoncé construit et signé **dans la VM**, par la clé du domaine ; ni Zot ni le cluster ne sont nécessaires.
+4. `u24-rv-domaine.sh arreter-b` : la mémoire de `sc-replay` est rendue avant l'allumage du cluster. Les quatre VM ne tournent donc jamais ensemble (la mesure du 28/12 à 22:18Z laissait 2 Go de marge).
+5. [`u24-rv-vm.sh`](../u24-rv-vm.sh) `vm-demarrer`, `alloy` : les trois VM. OpenBao reste scellé, ni Zot ni la porte n'en ont besoin.
+6. `rejeu-u24.sh pousser_vsa` (compte `poc-replay`), `lire_vsa`.
+7. [`u24-rv-porte.sh`](../u24-rv-porte.sh) `porte`, puis `grafana` au moins 5 min après.
+8. `u24-rv-vm.sh vm-arreter`.
+
+| N° | Prédiction | Confiance |
+|---|---|---|
+| UR-14 | `sc-replay` seule allumée, ssh en moins de 240 s | haute |
+| UR-15 | `rebuild` accepté : au moins 24 h après `finishedOn` | haute, si lancé après l'échéance |
+| UR-16 | Porteuse à 0 au départ et à la fin ; aucune émission de la VM pendant la coupure ; fini avant le rétablissement | haute : environ 2 min 10 s le 28/12 |
+| UR-17 | **Manifeste reconstruit `9a39e898…`, `PASSED`** | haute |
+| UR-18 | `vsa` : 0 KO ; énoncé `PASSED`, `POC_REPLAY_BIT_IDENTIQUE` ; signature vérifiée par la clé publique du domaine | haute |
+| UR-19 | Les trois VM répondent en moins de 600 s ; Alloy relancé, événements lus dans Loki | haute |
+| UR-20 | `pousser_vsa` : un manifeste dans `builds/vsa/sample-app-ubuntu2404`, par digest, sans étiquette ; referrers et étiquettes du deb inchangés | haute |
+| UR-21 | `lire_vsa` : VSA acceptée par la clé de VSA, refusée par celle de Chains ; provenance l'inverse | haute |
+| UR-22 | **Porte : ec en succès sans violation, horodatage, VSA (1/1) et scan `ok`, Job en succès** | haute : seul critère manquant en US-13 |
+| UR-23 | Grafana : écritures de `poc-replay` et Job de la porte, au moins une ligne chacun | haute |
+| UR-24 | Rien en cours dans le cluster ; les trois VM éteintes sans forcer | haute |
+
+**Branches d'échec** : UR-16 ou UR-17 en échec, aucune VSA, `arreter-b`, retour au propriétaire. UR-20 en échec, `lire_vsa` et la porte ne partent pas. UR-22 en échec, la VSA reste publiée et le Job est gardé pour diagnostic. Aucune étape n'est rejouée sans nouvelle question ; les arrêts sont joués dans tous les cas.
+
+**Scan** : celui du 28/12 (21:51Z) suffit ; le CronJob de 15:00 UTC ne passe pas, le cluster étant éteint à cette heure.
+
 ## Limites
 
 - L'indépendance est technique : même propriétaire, même hôte, même instantané, mêmes archives amont.

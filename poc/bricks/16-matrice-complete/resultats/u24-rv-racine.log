@@ -1,0 +1,30 @@
+# u24-rv-racine.sh racine, 2026-12-28T22:21:27Z, HEAD 14744e38, script aca95fc0e31fbef1, corps 8ce877eee852468b
+accord du propriétaire, recopié : « 1 (allumer sc-stockage et sc-replay, reconstruire l'environnement Ubuntu, répéter la construction, éteindre) »
+OK   go1.26.11.linux-amd64.tar.gz sur l'hôte : 9849f4e0
+OK   node-v26.15.0-linux-x64.tar.xz sur l'hôte : 8cca2e7a
+attendus : sans Go 835c2f4a ; avec Go 978a326a ; avec Go et Node 3ec94193 ; couche 5fb368fa
+4ac6cc78a90556fe0cbf35c6298b1e496382c63c28188a6e29e7b721b5ab5137  go1.26.11.linux-amd64.tar.gz.asc
+712591a659bf019e0979f545d322c9c00d9cc5b924c9cc25d20ee3ab850817d0  SHASUMS256.txt.asc
+54dea5f6c2a26091578cf52a999cebc6b64df478d37ad4dce96376b711e3b27c  google.asc
+5115095e2f8010c75da052ecb1cfb3af630e084f0f8daa93a863557b01b0f90a  node.asc
+OK   dossier de l'hôte effacé
+tar (GNU tar) 1.35 ; xz (XZ Utils) 5.8.1 ; sqv 1.3.0 (sequoia-openpgp 2.0.0, using Nettle 3.10 (Cv448: true, OCB: true)) ; compte replay
+## chroot sans Go
+OK   chroot sans Go : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+## archive Go, vérifiée dans la VM
+OK   Go : sha256 : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+OK   Go : signature acceptée par sqv, empreinte de Google
+## archive Node, vérifiée dans la VM
+OK   Node : sommes signées acceptées par sqv, empreinte 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+OK   Node : sha256 dans les sommes signées : 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
+OK   Node : sha256 de l'archive : 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
+## ajout de Go puis de Node, commandes de la plateforme, sous unshare -r
+dans l'espace de noms : uid 0, umask 0022
+OK   chroot avec Go : 978a326a0321efaeb3ec5a434cdd47c40cf5262428a1ec53192cee343e07e74b ; go version go1.26.11 linux/amd64
+OK   chroot avec Go et Node : 3ec9419382ad17db2ab7f71d663a9b525690cda8004204e83e8e5a134da16eb7
+taille : 784138240 octets
+## rangé comme dans l'image de build, comparé à sa couche
+OK   couche du chroot : sha256:5fb368fac31338475efdd365bea52650adbd6cfe20fd6ce8e5b1fb3ac86a3095
+gardés : detail.txt installes.txt liste-triplets.txt liste.txt mm-chroot.log mm-temoin.log noble-amd64-go-node.tar noble-amd64.tar noms.txt status ubuntu-keyring.deb ; disque libre : 8380M
+bilan : tout OK
+# fin 2026-12-28T22:22:03Z, code 0

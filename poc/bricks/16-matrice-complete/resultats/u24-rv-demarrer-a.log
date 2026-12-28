@@ -1,0 +1,15 @@
+# u24-rv-domaine.sh demarrer-a, 2026-12-28T22:18:57Z, HEAD 14744e38, script 2e5da3e4908c5f69
+accord du propriétaire, recopié : « 1 (allumer sc-stockage et sc-replay, reconstruire l'environnement Ubuntu, répéter la construction, éteindre) »
+## avant : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; sc-replay éteinte ; réseau supply-chain-poc actif ; réseau supply-chain-replay inactif ; mémoire disponible 48120 Mo
+  sc-stockage : 6144 Mo ; autostart disable
+Once:
+  sc-replay : 6144 Mo ; autostart disable
+Once:
+mémoire : 48200 Mo disponibles, seuil 20788 (VM 12288 + croissance 0 + autres 5500 + marge 3000) ; /home : 60283 Mo libres, seuil 15360
+OK   seuils de l'hôte
+réseau supply-chain-replay démarré à 2026-12-28T22:18:58Z
+sc-stockage : démarrée à 2026-12-28T22:18:58Z
+sc-replay : démarrée à 2026-12-28T22:18:58Z
+OK   ssh de sc-replay (clé d'hôte attendue), Zot et Forgejo : 19 s
+## après : sc-stockage allumée ; sc-confiance éteinte ; sc-build éteinte ; sc-replay allumée ; réseau supply-chain-poc actif ; réseau supply-chain-replay actif ; mémoire disponible 44047 Mo
+# fin 2026-12-28T22:19:17Z, code 0

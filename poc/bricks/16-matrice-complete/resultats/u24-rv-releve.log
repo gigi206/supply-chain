@@ -1,0 +1,56 @@
+# u24-rv-domaine.sh releve, 2026-12-28T22:19:17Z, HEAD 14744e38, script 2e5da3e4908c5f69
+accord du propriétaire, recopié : « 1 (allumer sc-stockage et sc-replay, reconstruire l'environnement Ubuntu, répéter la construction, éteindre) »
+attendus (pipeline signée) : https://snapshot.ubuntu.com/ubuntu/20261210T000000Z ; noble cdb2f31d ; noble-security b5e9600a
+## V1 système
+sc-replay ; Debian GNU/Linux 13 (trixie) ; 6.12.118+deb13-amd64 ; 4 vCPU ; 5931 Mi ; compte replay (1000) ; 2026-12-28T22:19:17Z
+## V2 restes des rejeux précédents (tailles seulement)
+  1452	/home/replay/s6b
+  1415	/home/replay/d12rv
+## V3 chemins de RV
+OK   /home/replay/u24rv absent
+OK   /home/replay/u24rv-releve absent
+OK   /var/tmp/u24rv-r4 absent
+OK   /var/tmp/u24rv-mm absent
+## V4 Go du domaine
+OK   /opt/go1.26.10 : go version go1.26.10 linux/amd64
+## V5 paquets du domaine
+dpkg-query: no packages found matching ubuntu-keyring
+dpkg-query: no packages found matching ubuntu-archive-keyring
+apt=3.0.4 ii 
+ca-certificates=20250419+deb13u1 ii 
+curl=8.14.1-2+deb13u7 ii 
+debian-archive-keyring=2025.1 ii 
+dpkg-dev=1.22.22 ii 
+libsbuild-perl=0.89.3+deb13u4 ii 
+mmdebstrap=1.5.7-1+deb13u1 ii 
+sbuild=0.89.3+deb13u4 ii 
+sqv=1.3.0-3+b2 ii 
+tar=1.35+dfsg-3.1 ii 
+uidmap=1:4.17.4-2+deb13u1 ii 
+xz-utils=5.8.1-1+deb13u2 ii 
+OK   mmdebstrap : mmdebstrap 1.5.7
+OK   xz présent
+OK   dpkg-deb présent
+OK   unshare présent
+OK   oras présent
+OK   cosign présent
+OK   sqv présent
+## V6 disque
+  Mounted on Avail 1M-blocks
+  /          9497M    19953M
+  /          9497M    19953M
+OK   place libre : 9497 Mo (6 000 au moins)
+## V7 clé du domaine (présence seulement, jamais lue)
+OK   présent, non lu : /home/replay/vsa/cosign.key
+OK   présent, non lu : /home/replay/vsa/cosign.pub
+OK   présent, non lu : /home/replay/vsa/mot-de-passe
+## V8 InRelease d'Ubuntu lus depuis la VM
+OK   noble : code : 200
+OK   noble : sha256 : cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+OK   témoin : noble refusé par le trousseau Debian (clé absente)
+OK   noble-security : code : 200
+OK   noble-security : sha256 : b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+OK   témoin : noble-security refusé par le trousseau Debian (clé absente)
+OK   /home/replay/u24rv-releve effacé
+bilan : tout OK
+# fin 2026-12-28T22:19:20Z, code 0

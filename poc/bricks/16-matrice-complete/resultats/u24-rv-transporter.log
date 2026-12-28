@@ -1,0 +1,23 @@
+# rejeu-u24.sh transporter, 2026-12-28T22:22:07Z, HEAD 14744e38, script 73276438feea99c4
+copié : builds/sample-app-ubuntu2404@sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d -> sujet
+copié : builds/sample-app-ubuntu2404:sha256-9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d.att -> att
+copié : horodatage/bundles:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d-4f1fdebb2bc11a59 -> bundle-4f1fdebb2bc11a59
+copié : horodatage/bundles:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d-ab5f96f2d991cfcc -> bundle-ab5f96f2d991cfcc
+bundles horodatés du deb : 2
+entrées lues (non vérifiées) : 7
+copié : tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 -> preparer-deb
+copié : plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc -> outils-prefetch
+copié : tekton/tasks/construire-deb@sha256:cb712b35fabcc02199cee46fb534ed1a45496fac8f17be6c099eb44ac3727d64 -> construire-deb
+manifeste seul : builds/builders/sbuild-ubuntu2404@sha256:c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a
+copié : builds/fermetures/sample-app-ubuntu2404@sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550 -> fermeture-deb
+copié : builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 -> fermeture-sources
+copié : entrees/sample-app/packaging-deb@sha256:ab1cede72a13cb399afd1adb1e2bdfe0dcb1d645c958843179b271a3be5b4456 -> packaging
+bundle git : 8.0K (toutes les références)
+815d0fbebf2c43491e8ed7668ec36049e8538c6e6b4a4192f790c4004344c6a3  chains.pub
+0d27011c17322405b46fbba73bb65c7773c093e14d38f66be4cd511a18f67600  tsa-chaine.pem
+e1e6b71319a210154f3b48d4f5cc89c6fcbc361f689f80c5b3d83c3221433e0d  sample-app.bundle
+c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a  sbuild-ubuntu2404.manifeste.json
+f8f987e771374f3a6b16eecb6a370259043523e3070c16b37b4acc4267ebdc4a  verifier_deb.py
+archive transportée : 333M
+taille dans la VM : 333M
+# fin 2026-12-28T22:22:16Z, code 0

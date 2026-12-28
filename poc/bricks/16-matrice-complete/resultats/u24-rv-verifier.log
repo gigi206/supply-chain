@@ -1,0 +1,66 @@
+# rejeu-u24.sh verifier, 2026-12-28T22:22:16Z, HEAD 14744e38, script 73276438feea99c4
+f8f987e771374f3a6b16eecb6a370259043523e3070c16b37b4acc4267ebdc4a  verifier_deb.py
+## ancres de confiance (copiées depuis le dépôt)
+  815d0fbebf2c43491e8ed7668ec36049e8538c6e6b4a4192f790c4004344c6a3  chains.pub
+  0d27011c17322405b46fbba73bb65c7773c093e14d38f66be4cd511a18f67600  tsa-chaine.pem
+OK   racine de confiance de la TSA construite dans la VM
+OK   digest du sujet transporté : 9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+## bundles horodatés : vérifiés hors réseau (clé de Chains, sujet, jeton de la TSA)
+OK   bundle-4f1fdebb2bc11a59 : vérifié ; invocationId 5312cb22-d7b3-4d0e-8af0-62ce6d4e58e7 ; jeton de la TSA : Dec 28 20:27:15 2026 GMT
+OK   bundle-ab5f96f2d991cfcc : vérifié ; invocationId 3e7a61ab-5796-4302-b264-29c40ea40cfd ; jeton de la TSA : Dec 28 20:27:18 2026 GMT
+bundles vérifiés : 2 sur 2
+OK   provenance 3e7a61ab-5796-4302-b264-29c40ea40cfd extraite d'un bundle vérifié
+## politique, section 1 (provenance vérifiée)
+OK   _type https://in-toto.io/Statement/v1
+OK   predicateType https://slsa.dev/provenance/v1
+OK   builder.id https://supply-chain.example/builders/tekton-chains@v1
+OK   buildType https://tekton.dev/chains/v2/slsa-tekton
+OK   sujet = layout du deb rejoué
+OK   entrée construire-deb déclarée : {'sha256': 'cb712b35fabcc02199cee46fb534ed1a45496fac8f17be6c099eb44ac3727d64'}
+OK   entrée preparer-deb déclarée : {'sha256': '588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492'}
+OK   entrée sbuild-ubuntu2404 déclarée : {'sha256': 'c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a'}
+OK   entrée outils-prefetch déclarée : {'sha256': '68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc'}
+OK   entrée fermeture-deb déclarée : {'sha256': 'b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550'}
+OK   entrée fermeture-sources déclarée : {'sha256': '50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21'}
+OK   entrée packaging déclarée : {'sha256': 'ab1cede72a13cb399afd1adb1e2bdfe0dcb1d645c958843179b271a3be5b4456'}
+OK   entrée sample-app.git déclarée : {'sha1': '6391fd437f26696847041be3226bbbf633f55a2f'}
+## digests des entrées transportées, recalculés
+OK   construire-deb : transporté cb712b35fabcc02199cee46fb534ed1a45496fac8f17be6c099eb44ac3727d64
+OK   preparer-deb : transporté 588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   outils-prefetch : transporté 68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+OK   fermeture-deb : transporté b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550
+OK   fermeture-sources : transporté 50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   packaging : transporté ab1cede72a13cb399afd1adb1e2bdfe0dcb1d645c958843179b271a3be5b4456
+OK   sbuild-ubuntu2404 : manifeste transporté seul, c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a
+## commit
+OK   bundle git cohérent (git bundle verify, dans le dépôt cloné)
+OK   commit déclaré présent dans le bundle : 6391fd437f26696847041be3226bbbf633f55a2f
+main du bundle : 6391fd437f26696847041be3226bbbf633f55a2f
+OK   arbre de travail extrait au commit déclaré, propre
+## recette (bundles preparer-deb et construire-deb vérifiés)
+OK   recette preparer-deb, ligne clé 1 : git -C /tmp/depot archive --format=tar HEAD | tar -xf - -C "$e/src"
+OK   recette preparer-deb, ligne clé 2 : oras pull --no-tty --ca-file /etc/ca-poc/ca.crt -o "$e/fermeture" "$FERMETURE_DEB"
+OK   recette preparer-deb, ligne clé 3 : oras pull --no-tty --ca-file /etc/ca-poc/ca.crt -o "$e/sources" "$FERMETURE_SOURCES"
+OK   recette preparer-deb, ligne clé 4 : oras pull --no-tty --ca-file /etc/ca-poc/ca.crt -o "$e/packaging" "$PACKAGING"
+OK   recette preparer-deb, ligne clé 5 : export HOME=/tmp GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off GOFLAGS=-mod=mod GOMODCACHE=/tmp/gomod GOCACHE=/tmp
+OK   recette preparer-deb, ligne clé 6 : (cd "$e/src" && go mod vendor && go mod verify)
+OK   recette preparer-deb, ligne clé 7 : calc = 'sha512-' + base64.b64encode(hashlib.sha512(open(a, 'rb').read()).digest()).decode()
+OK   recette preparer-deb, ligne clé 8 : t.extractall(dst, members=m, filter='data')
+OK   recette preparer-deb, ligne clé 9 : cp -r "$e/packaging/debian" "$e/debian"
+OK   recette preparer-deb, ligne clé 10 : chmod 0755 "$e/debian/rules"
+OK   recette construire-deb, ligne clé 1 : tar -C /w/src --sort=name --mtime="@$sde" --owner=0 --group=0 --numeric-owner --mode=go-w,a+rX \ --format=gnu 
+OK   recette construire-deb, ligne clé 2 : (cd /w/src && SOURCE_DATE_EPOCH=$sde dpkg-source -q -b "$src-$amont" > /dev/null)
+OK   recette construire-deb, ligne clé 3 : sbuild --chroot-mode=unshare --chroot=/opt/sbuild/noble-amd64.tar --dist=noble --arch=amd64 --no-apt-update --
+OK   recette construire-deb, ligne clé 4 : tar --sort=name --format=posix --pax-option=exthdr.name=%d/PaxHeaders/%f,delete=atime,delete=ctime --mtime=@0 
+OK   recette construire-deb, ligne clé 5 : cfg=$(blob '{"architecture":"amd64","os":"linux","rootfs":{"type":"layers","diff_ids":["sha256:'"$l"'"]}}')
+## version de Go de l'image outils-prefetch déclarée (vérifiée)
+  usr/local/go/VERSION : go1.26.10
+OK   go1.26.10 ; toolchain du domaine : go1.26.10
+## chroot du domaine, rangé comme dans l'image de build déclarée (commande tar de construire-builder)
+image de build : 2 couches ; couche du chroot (2e) sha256:5fb368fac31338475efdd365bea52650adbd6cfe20fd6ce8e5b1fb3ac86a3095 (784148480 octets)
+chroot du domaine : /home/replay/u24rv/noble-amd64-go-node.tar, sha256 3ec9419382ad17db2ab7f71d663a9b525690cda8004204e83e8e5a134da16eb7
+OK   couche du chroot du domaine : sha256:5fb368fac31338475efdd365bea52650adbd6cfe20fd6ce8e5b1fb3ac86a3095, égale à celle de l'image de build déclarée
+## heures du build
+finishedOn signé : 2026-12-28T20:26:39Z ; jeton de la TSA : Dec 28 20:27:18 2026 GMT
+## bilan : 0 KO
+# fin 2026-12-28T22:22:34Z, code 0

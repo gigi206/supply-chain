@@ -1,0 +1,10 @@
+# u24-rv-domaine.sh arreter-a, 2026-12-28T22:25:06Z, HEAD 14744e38, script 2e5da3e4908c5f69
+accord du propriétaire, recopié : « 1 (allumer sc-stockage et sc-replay, reconstruire l'environnement Ubuntu, répéter la construction, éteindre) »
+## avant : sc-stockage allumée ; sc-confiance éteinte ; sc-build éteinte ; sc-replay allumée ; réseau supply-chain-poc actif ; réseau supply-chain-replay actif ; mémoire disponible 37718 Mo
+sc-stockage : arrêt demandé à 2026-12-28T22:25:07Z
+sc-replay : arrêt demandé à 2026-12-28T22:25:07Z
+OK   sc-stockage éteinte, 11 s, sans destroy
+OK   sc-replay éteinte, 11 s, sans destroy
+réseau supply-chain-replay arrêté (définition gardée)
+## après : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; sc-replay éteinte ; réseau supply-chain-poc actif ; réseau supply-chain-replay inactif ; mémoire disponible 47319 Mo
+# fin 2026-12-28T22:25:18Z, code 0
