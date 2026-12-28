@@ -183,6 +183,28 @@ Réponse « **1** » du propriétaire à 2026-12-28T21:08:50Z (journal de la ses
 - **Relecture** : le conseiller a relu après `d8b779c8`, avant tout allumage. La correction du passage 3 n'est pas relue.
 - **Écart de boîte** : `vm-demarrer` lit aussi Zot depuis l'hôte (digest du deb noble, anonyme) et Prometheus ; la question ne les nommait pas.
 
+### Résultats de la pose (28/12/2026)
+
+**QS-1 à QS-14 tenues, 0 écart, aucun retour, aucune étape rejouée.**
+
+| Étape | Heures (UTC) | Journal |
+|---|---|---|
+| VM allumées (166 s) | 21:15:51 à 21:18:37 | [`u24-q-vm-demarrer.log`](u24-q-vm-demarrer.log) |
+| Alloy relancé | 21:18:44 à 21:18:52 | [`u24-q-alloy.log`](u24-q-alloy.log) |
+| Témoins | 21:18:52 à 21:19:31 | [`u24-q-temoin.log`](u24-q-temoin.log) |
+| Pose (patch à 21:19:39) | 21:19:39 à 21:20:01 | [`u24-q-pose.log`](u24-q-pose.log) |
+| Grafana | 21:26:00 | [`u24-q-grafana.log`](u24-q-grafana.log) |
+| VM éteintes | 21:26:03 à 21:27:43 | [`u24-q-vm-arreter.log`](u24-q-vm-arreter.log) |
+
+- **Liste du cluster** : `1dbe9f5b` → **`2a44a9dd6e01fb6a`**, 30 références, aucune ancienne absente, autres clés inchangées (`7a27c02b`).
+- **Deb trixie en service `17cc214b`** : même verdict avant et après (succès, horodatage 8/8, VSA `ok`, scan `ok`).
+- **Deb noble `9a39e898`** : avant, refusé par `porte.fermeture_plateforme` et `trusted_task.trusted`, exactement les deux codes prédits ; après, **ec sans violation**, les cinq règles `porte.*` parmi les succès, horodatage 2/2. VSA et scan en `refus`, comme prédit : le Job reste en échec, le deb n'est **pas admis par la porte**.
+- **Grafana** : 72 lignes d'Events sur les Jobs, 1 ligne d'audit pour le patch, 6 min 21 s après lui.
+- **Doute sur G-2 de Debian 12, levé** : avec le bon filtre, l'audit de l'API garde 1 ligne de patch entre 11:30 et 12:15 UTC le 08/12. La conclusion d'alors (« le patch est consultable dans Grafana ») est juste ; la requête qui l'appuyait ne la mesurait pas.
+- **Gardés** : quatre Jobs `porte-16-u24q-*` dans l'espace `porte` ; `16/u24-q-pose/` (liste d'avant, verdicts) ; `16/u24-q-vm/`.
+
+**Limites** : `a4ec4cde` et `6802c974` sont posées sans effet mesuré. Le retour automatique n'a été joué qu'en répétition.
+
 ## Limites
 
 - La porte ne distingue pas la suite : une tâche noble listée est admise au même titre qu'une tâche trixie.

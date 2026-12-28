@@ -1,0 +1,9 @@
+# u24-q-pose.sh grafana, 2026-12-28T21:26:00Z, bf6908f5, script fb543276c5f35652
+accord du propriétaire, recopié : « Poser : « 1 », 2026-12-28T21:08:50Z »
+OK   heure du patch lue dans u24-q-pose.log : 1
+OK   QS-13 Events nommant les Jobs de Q (72 lignes en 3 h) : oui
+OK   QS-13 audit de l'API : patch de porte/porte depuis 2026-12-28T21:19:39Z (1 lignes) : oui
+relevé (non compté) patch de Debian 12, 08/12 de 11:30 à 12:15 UTC : 1 lignes
+relevé (non compté) toutes lignes de l'audit de l'API sur la même fenêtre : 20038 (0 : période absente de Loki, on ne conclut pas)
+écarts : 0
+# fin 2026-12-28T21:26:00Z, code 0
