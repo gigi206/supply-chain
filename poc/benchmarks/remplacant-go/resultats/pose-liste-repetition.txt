@@ -1,0 +1,83 @@
+# pose_liste_banc.sh, 2026-12-28T20:14:48Z, 65a8c2a3
+OK   R-1 témoin : code 0, liste f09d666e, patchs 0
+OK   R-1 pose : code 0, liste 1dbe9f5b, patchs 1
+OK   R-1 lignes KO ou ÉCART, deux étapes : 0
+OK   R-2 étape retour : code 0, liste f09d666e, patchs 2
+OK   R-2 journal existant : refus : code 1, liste f09d666e, patchs 2, 1
+OK   R-3 sans accord nommé : code 1, liste f09d666e, patchs 0, 1
+OK   R-4 cluster avec une autre liste, témoin : code 1, patchs 0, 1
+OK   R-5 construction en cours : code 1, liste f09d666e, patchs 0, 1
+OK   R-5 jugement en cours : code 1, liste f09d666e, patchs 0, 1
+OK   R-6 témoin négatif qui n'en est pas un : code 1, liste f09d666e, patchs 0, 1
+OK   R-6 pose ensuite : code 1, liste f09d666e, patchs 0, 1
+OK   R-7 deb-refuse : retour automatique : code 1, liste f09d666e, patchs 2, 1, 1
+OK   R-8 image-refusee : retour automatique : code 1, liste f09d666e, patchs 2, 1, 1
+OK   R-9 sans-verdict : retour automatique : code 1, liste f09d666e, patchs 2, 1, 1
+OK   R-10 patch refusé par l'API : code 1, liste f09d666e, patchs 1, 1
+OK   R-11 liste changée entre la lecture et le patch : ni écrasée, ni « reposée » : code 1, patchs 1, 1, 1
+OK   R-12 autre clé modifiée pendant la pose : liste reposée, clé signalée : code 1, liste f09d666e, patchs 2, 1
+OK   R-13 closure encore refusée : consigné, liste laissée : code 1, liste 1dbe9f5b, patchs 1, 2
+OK   R-14 VSA différente après la pose : consigné, liste laissée : code 1, liste 1dbe9f5b, patchs 1, 2
+OK   R-15 témoins de plus de deux heures : code 1, liste f09d666e, patchs 0, 1
+OK   appels non prévus par le faux kubectl : 0
+     | # pose_liste.sh temoin, 2026-12-28T20:14:48Z, 65a8c2a3, script 21e83a222b624c29, RÉPÉTITION SANS CLUSTER
+     | accord du propriétaire, recopié : « répétition »
+     | OK   liste inscrite (4d10f2b7), empreinte : 1dbe9f5bb4c0e1c6
+     | OK   liste de la principale (5cf5e64b) : 1dbe9f5bb4c0e1c6
+     | OK   gabarit du Job = celui de la principale : a92d3d960849a0fd
+     | OK   PL-1 liste du cluster : f09d666e844b98f6
+     | OK   PL-1 ancienne liste sauvée : f09d666e844b98f6
+     | OK   PL-1 policy.yaml du cluster = principale : 4b66ea3fd0849315
+     | OK   PL-1 porte.rego du cluster = principale : f16c81acc094b3f2
+     | OK   PipelineRuns en cours dans builds : 0
+     | OK   Jobs en cours dans porte : 0
+     | passage d'horodatage horodatage-faux
+     | ## deb en service, ancienne liste
+     | VERDICT|closure-avant-deb-201448|true||trusted_task.tagged|1|ok|8/8 enveloppe(s) couverte(s), 8 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/
+     | OK   PL-2 deb en service : succès, violations, avertissements : true||trusted_task.tagged
+     | ## image en service, ancienne liste
+     | VERDICT|closure-avant-image-201449|true||trusted_task.tagged|1|ok|8/8 enveloppe(s) couverte(s), 8 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vs
+     | OK   PL-2 image en service : succès, violations : true|
+     | ## deb d'essai construit avec closure, ancienne liste
+     | VERDICT|closure-avant-essai-201449|false|porte.fermeture_plateforme|trusted_task.tagged|1|ok|2/2 enveloppe(s) couverte(s), 2 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refus|0/0 VSA retenue(s) dans sc-st
+     | OK   PL-3 deb de closure : refusé, et par la liste seule : false|porte.fermeture_plateforme
+     |      deb : horodatage|enveloppes|VSA|scan : ok|toutes|ok|ok ; règles porte.* : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+     |      image : horodatage|enveloppes|VSA|scan : ok|toutes|ok|ok ; règles porte.* : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+     |      essai : horodatage|enveloppes|VSA|scan : ok|toutes|refus|refus ; règles porte.* : porte.construction_kata,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+     | # fin 2026-12-28T20:14:49Z, code 0
+     | # pose_liste.sh pose, 2026-12-28T20:14:49Z, 65a8c2a3, script 21e83a222b624c29, RÉPÉTITION SANS CLUSTER
+     | accord du propriétaire, recopié : « répétition »
+     | OK   liste inscrite (4d10f2b7), empreinte : 1dbe9f5bb4c0e1c6
+     | OK   liste de la principale (5cf5e64b) : 1dbe9f5bb4c0e1c6
+     | OK   gabarit du Job = celui de la principale : a92d3d960849a0fd
+     | OK   témoins complets, de moins de deux heures : oui
+     | OK   ancienne liste sauvée : f09d666e844b98f6
+     | OK   liste du cluster, avant le patch : f09d666e844b98f6
+     | OK   PipelineRuns en cours dans builds : 0
+     | OK   Jobs en cours dans porte : 0
+     | autres clés de la ConfigMap (empreinte) : 37a55c15603b5f1e
+     | OK   PL-4 liste du cluster = liste inscrite : 1dbe9f5bb4c0e1c6
+     | OK   PL-4 référence 6a97118d : 1
+     | OK   PL-4 référence 0765bf98 : 1
+     | OK   PL-4 références en tout ; d'avant, absentes : 26 ; 0
+     | OK   PL-4 autres clés inchangées : 37a55c15603b5f1e
+     | passage d'horodatage horodatage-faux
+     | ## deb en service, liste posée
+     | VERDICT|closure-apres-deb-201450|true||trusted_task.tagged|1|ok|8/8 enveloppe(s) couverte(s), 8 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/
+     | ## image en service, liste posée
+     | VERDICT|closure-apres-image-201450|true||trusted_task.tagged|1|ok|8/8 enveloppe(s) couverte(s), 8 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vs
+     | OK   PL-5 deb en service : comme avant : true||trusted_task.tagged
+     | OK   PL-5 deb en service, règles porte.* : comme avant : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+     | OK   PL-5 image en service : comme avant : true||trusted_task.tagged
+     | OK   PL-5 image en service, règles porte.* : comme avant : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+     | liste posée : 1dbe9f5bb4c0e1c6 ; non-régression conforme ; plus de retour automatique
+     | OK   PL-5 deb : horodatage, VSA, scan comme avant : ok|toutes|ok|ok
+     | OK   PL-5 image : horodatage, VSA, scan comme avant : ok|toutes|ok|ok
+     | ## deb d'essai construit avec closure, liste posée
+     | VERDICT|closure-apres-essai-201450|true||trusted_task.tagged|1|ok|2/2 enveloppe(s) couverte(s), 2 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds
+     | OK   PL-6 deb de closure : succès, violations : true|
+     | OK   PL-6 porte.fermeture_plateforme parmi les succès : 1
+     | OK   PL-7 deb de closure : VSA ; scan : refus ; refus
+     | écarts sans retour : 0
+     | # fin 2026-12-28T20:14:50Z, code 0
+# fin 2026-12-28T20:15:09Z : 21 contrôles, 0 écart(s)

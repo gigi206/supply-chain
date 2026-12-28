@@ -54,3 +54,17 @@ Script : [banc/pose_liste.sh](banc/pose_liste.sh), sur le modèle de la pose de 
 | R-15 | témoins de plus de deux heures | arrêt, aucun patch |
 
 **Ce que la répétition ne prouve pas** : les droits réels, le Job réel, Zot, la vérification des signatures, et le délai de prise en compte de la ConfigMap par un nouveau pod.
+
+## Verdicts de la répétition (écrits le 2026-12-28T20:15:22Z)
+
+Journal : [resultats/pose-liste-repetition.txt](resultats/pose-liste-repetition.txt), 21 contrôles, 0 écart, de 2026-12-28T20:14:48Z à 20:15:09Z. **R-1 à R-15 tenues, au troisième passage.** Rien joué dans le cluster : PL-1 à PL-8 restent à mesurer.
+
+Les deux premiers passages ont montré quatre erreurs de la session, toutes corrigées après mesure :
+1. **Script** : chemin faux du gabarit du Job. Le témoin s'arrêtait à chaque fois, sans rien écrire.
+2. **Banc** : cinq cas d'arrêt sortaient « OK » à cause de cette erreur, et non du contrôle visé. Le banc vérifie maintenant le motif de chaque arrêt, pas seulement qu'il a lieu.
+3. **Banc** : une variable de boucle écrasée donnait le même cas aux trois retours automatiques.
+4. **Attendu de R-13** : deux écarts PL-6 sont consignés (le refus, et la règle absente des succès), un seul était attendu.
+
+## Pour jouer, sous accord
+
+Rallumer les VM et relancer Alloy ([banc/allumer_vm.sh](banc/allumer_vm.sh)), attendre dix minutes après « Cilium prêt », puis `temoin`, `pose` et, quelques minutes après, `loki`. OpenBao peut rester scellé : ce script ne signe rien (*lu*, non mesuré). À coordonner avec la session de la brique 16.

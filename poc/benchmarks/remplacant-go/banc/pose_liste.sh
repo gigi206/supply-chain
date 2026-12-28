@@ -59,7 +59,7 @@ listes() { # liste inscrite, lue dans git ; celle de la tête de la principale d
   git -C "$repo" show "$INSCRITE:$LISTE" > "$T/taches-apres.yml"
   attendu "liste inscrite ($INSCRITE), empreinte" "$(empreinte < "$T/taches-apres.yml")" "$APRES"
   attendu "liste de la principale ($(git -C "$repo" rev-parse --short=8 "$PRINCIPALE"))" "$(git -C "$repo" show "$PRINCIPALE:$LISTE" | empreinte)" "$APRES"
-  attendu "gabarit du Job = celui de la principale" "$(empreinte < "$here/politique/porte/porte-job.yaml")" "$(git -C "$repo" show "$PRINCIPALE:poc/bricks/08-trust-plane/politique/porte/porte-job.yaml" | empreinte)"
+  attendu "gabarit du Job = celui de la principale" "$(empreinte < "$here/politique/porte-job.yaml")" "$(git -C "$repo" show "$PRINCIPALE:poc/bricks/08-trust-plane/politique/porte-job.yaml" | empreinte)"
 }
 juge() { # nom-court image : ligne VERDICT, gardée ; arrêt si ec n'a rien rendu
   local nom v; nom=closure-$1-$(date -u +%H%M%S); echo "$nom" > "$T/$1.nom"

@@ -113,3 +113,5 @@ Portée : un commit local, coordonné avec l'autre session. Ni pose dans le clus
 - **Une pose faite pour autre chose porterait aussi closure** : celle qu'Ubuntu 24.04 prévoit (jalon Q de la brique 16) partira de cette liste. L'autre session a écrit qu'elle le dira au propriétaire dans sa question.
 
 La décision 2, basculer, n'est pas prise. closure reste **hors service**.
+
+**Correction du 2026-12-28T20:15:22Z** : ce document dit que `trusted_task` jugerait `6a97118d…` après la pose. C'est inexact. Cette règle juge les tâches qui ont construit l'artefact ; celles de sa fermeture le sont par `porte.fermeture_plateforme`, qui lit la même liste (*lu* : `porte.rego`, fonction `_prefetch`). C'est cette règle que la pose doit faire changer d'avis. Pose préparée à sec : [cadrage-pose-liste.md](cadrage-pose-liste.md).
