@@ -164,3 +164,13 @@ non fait et non décidé. Cela fermerait aussi le défaut d'ordre constaté (ima
   passe de `proprietaire`, la graine et la ligne htpasswd de `poc-vex`. Étapes `amont`, `secrets` et `zot` : non faites, sans accord.
 - Le rejeu de zéro reste injouable. Sous `DISTRO=rke2`, l'absence de la graine est désormais le seul arrêt relevé avant la destruction des VM.
 - `remise_repetition.sh` décrit le cache d'avant la remise : rejouée maintenant, RP-1 y serait en écart et RP-2 n'aurait plus rien à remettre.
+
+## Étape `amont` faite dans le vrai cache
+
+2026-12-28T22:01:33Z à 22:02:04Z, sur « Oui, télécharge-les ». Journal : [resultats/remise-amont.txt](resultats/remise-amont.txt).
+
+- Image Debian posée, sha512 conforme. Cilium : signatures du chart et des deux images vérifiées par `cilium.sh telecharger` dans un clone
+  jetable, deux témoins refusés, puis trois archives aux empreintes attendues et `sums.txt`.
+- Le téléchargement réel et le passage par `cilium.sh`, notés « pas éprouvés » plus haut, le sont donc.
+- `controle` : **3 lignes manquent** : le mot de passe de `proprietaire`, la ligne htpasswd de `poc-vex` et la graine. Étapes `secrets` et `zot` :
+  non faites, sans accord. Le rejeu de zéro reste injouable.

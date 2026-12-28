@@ -1,0 +1,58 @@
+# remise_en_place.sh amont, 2026-12-28T22:01:33Z, cache ~/.cache/supply-chain-poc, accord : Oui, télécharge-les
+## image Debian
+OK   image Debian posée, sha512 conforme
+## archives de Cilium
+# cilium.sh telecharger, 2026-12-28T22:01:40Z
+## chart quay.io/cilium/charts/cilium:1.20.4
+chart (identité https://github.com/cilium/cilium/.github/workflows/release.yaml@refs/heads/main) : vérifiée (https://sigstore.dev/cosign/sign/v1), digest sha256:712e1f65bf30533d117d1996ac3ace3efdb2521302d31ee887b1e45806bd6b64
+OK   chart : manifeste signé : sha256:712e1f65bf30533d117d1996ac3ace3efdb2521302d31ee887b1e45806bd6b64
+témoin : chart avec l'identité du tag : refusée (expected SAN value "https://github.com/cilium/cilium/.github/workflows/build-images-releases.yaml@refs/tags/v1.20.4", got "https://github.com/cilium/cilium/.github/workflows/release.yaml@refs/heads/main")
+OK   chart : couche du manifeste signé : sha256:505abff8385811df1a949776fc42e9f10697989a332acc86d6e8933efcb855ed
+OK   chart : archive (digest de helm.cilium.io) : sha256:505abff8385811df1a949776fc42e9f10697989a332acc86d6e8933efcb855ed
+## images (identité documentée https://github.com/cilium/cilium/.github/workflows/build-images-releases.yaml@refs/tags/v1.20.4)
+quay.io/cilium/cilium:v1.20.4 : vérifiée (https://spdx.dev/Document, https://sigstore.dev/cosign/sign/v1), digest sha256:20fe92e4c86641233a450098c158d2d29085f3419931ab6bf681d2485dedf16e
+OK   cilium : index signé : sha256:20fe92e4c86641233a450098c158d2d29085f3419931ab6bf681d2485dedf16e
+OK   cilium : manifeste linux/amd64 listé par l'index : sha256:fa56fecd779584642c7ec2da6872c03c45c1f1043da66665a73ed8c425584d54
+OK   cilium : manifeste du layout : sha256:fa56fecd779584642c7ec2da6872c03c45c1f1043da66665a73ed8c425584d54
+cilium : archive 245 Mo, noms quay.io/cilium/cilium:v1.20.4 et quay.io/cilium/cilium@sha256:fa56fecd779584642c7ec2da6872c03c45c1f1043da66665a73ed8c425584d54
+quay.io/cilium/operator-generic:v1.20.4 : vérifiée (https://sigstore.dev/cosign/sign/v1, https://spdx.dev/Document), digest sha256:7a7a3489dc66ad67e420d285c8a8d2e169b0957ad15e120f593d27081bf38d82
+OK   operator-generic : index signé : sha256:7a7a3489dc66ad67e420d285c8a8d2e169b0957ad15e120f593d27081bf38d82
+OK   operator-generic : manifeste linux/amd64 listé par l'index : sha256:77a9b4371faed41dc9c2fb3942b6c02a581158be1d4aa46a0e62956ce2f55ff1
+OK   operator-generic : manifeste du layout : sha256:77a9b4371faed41dc9c2fb3942b6c02a581158be1d4aa46a0e62956ce2f55ff1
+operator-generic : archive 36 Mo, noms quay.io/cilium/operator-generic:v1.20.4 et quay.io/cilium/operator-generic@sha256:77a9b4371faed41dc9c2fb3942b6c02a581158be1d4aa46a0e62956ce2f55ff1
+témoin : cilium avec l'identité du tag v1.20.3 : refusée (expected SAN value "https://github.com/cilium/cilium/.github/workflows/build-images-releases.yaml@refs/tags/v1.20.3", got "https://github.com/cilium/cilium/.github/workflows/build-images-releases.yaml@refs/tags/v1.20.4")
+## valeurs (cilium/valeurs.yaml, digests amd64)
+OK   chart : archive : sha256:505abff8385811df1a949776fc42e9f10697989a332acc86d6e8933efcb855ed
+## empreintes (sums.txt)
+  7d5d82c892510d7c17251c207259d4822c9f71c5613d3cab74a32ddd091f2b37  cilium-amd64.tar
+  01fbcd5456b4bb5d83408d82447f552fa9e5d96fd44a710269514bf5bf742c2e  operator-generic-amd64.tar
+  505abff8385811df1a949776fc42e9f10697989a332acc86d6e8933efcb855ed  cilium-1.20.4.tgz
+téléchargements : 280 Mo
+OK   chart : 505abff8385811df1a94977
+OK   archive de l'agent : 7d5d82c892510d7c17251c2
+OK   archive de l'opérateur : 01fbcd5456b4bb5d83408d8
+     ~/.cache/supply-chain-poc/08/telechargements/cilium : 4 fichier(s) remis
+code 0, fin 2026-12-28T22:02:04Z
+
+# remise_en_place.sh controle, 2026-12-28T22:02:10Z, cache ~/.cache/supply-chain-poc
+## A. lues après le démontage, contrôlées par rien d'autre
+OK   image Debian (sha512) : 5bd891c6e62d01639f52a55
+OK   Cilium, chart : 505abff8385811df1a94977
+OK   Cilium, archive de l'agent : 7d5d82c892510d7c17251c2
+OK   Cilium, archive de l'opérateur : 01fbcd5456b4bb5d83408d8
+OK   Cilium, sums.txt (trois lignes vérifiées) : 3
+OK   sample-app, app-layout : conforme
+OK   03, canon/deps (arbre) : 51ccd0964bea8a2065dfda8
+OK   03, build-apres/web/dist (arbre) : f6e8170f1a1a04b589d7a30
+OK   03, canon/source avec web/dist (arbre) : 24e5e080c90471d67a7e745
+KO   mot de passe de « proprietaire » (présent, 0600) : absent (attendu 600)
+## B. contrôlées aussi par le rejeu, avant le démontage
+KO   graine, .sig et .att : blob 627a3614d734 absent (attendu conforme)
+OK   layout de M4a : conforme
+OK   banc-digest-o : sha256:70f8c41245321494
+OK   banc-digest-b : sha256:6de899ac5da41852
+## C. utiles
+OK   image d'outils de F2, chemins Nix présents dans le magasin : 45
+OK   racines Nix de F2 : 3
+KO   ligne htpasswd de poc-vex : absent (attendu 1)
+bilan : 3 entrée(s) absente(s) ou différente(s)
