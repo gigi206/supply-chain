@@ -1,0 +1,164 @@
+# u24-rv-banc.sh, 2026-12-28T22:09:18Z, HEAD e5176835, chroot-vm 36d1d645b7523ce1, racine-vm 4aaf31de15687e77
+## 1 chroot, nominal
+    ## trousseau d'Ubuntu : paquet ubuntu-keyring, sha256 fixé par la liste versionnée
+    OK   ubuntu-keyring.deb : 36de43b1
+    trousseau : ubuntu-keyring-2012-cdimage.gpg 192b3782ba2e00e0;ubuntu-keyring-2018-archive.gpg 5ebbeeb474034b1f
+    ## C0 : mmdebstrap
+    mmdebstrap 1.5.7 (doublure) ; apt (doublure) ; tar (GNU tar) 1.35 ; SOURCE_DATE_EPOCH=1796860800 ; disque libre : 60758
+    mmdebstrap : code 0 en 0 s ; journal de mmdebstrap (3 lignes, 200 dernières) :
+      deb-cache apt_2.8.4ubuntu0.1_amd64.deb ad2ea7f107f250ba88b0bfdba31812a341e3247589647aa2b03b9dc4e8abf8ed
+      deb-cache base-files_13ubuntu10_amd64.deb cd06729c776397bb74779773f4dece372a1a3f795e5992804022bffab0278ffb
+      deb-cache base-passwd_3.6.3build1_amd64.deb 8514590aa2d82aa32d6beb32525f1e4577949f625eee1990b4b7b71b5ef26679
+    hôtes des URL journalisées par mmdebstrap (relevé ; requêtes non comptées) :
+    ## C1 : .deb du cache, comparés à la liste par sha256
+    OK   3 .deb au cache, tous dans la liste (nombre relevé, sans critère)
+    ## C2 : archive comparée au chroot de la plateforme
+    chroot : 386048000 octets, sha256 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+    OK   identique au chroot de la plateforme
+    diagnostic : etc/apt/sources.list du chroot bâti :
+      deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261210T000000Z noble main universe
+      deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261210T000000Z noble-security main universe
+    listes gardées pour un diagnostic : noms 10304 entrées (sha256 8919584a08222c81…), détail sha256 4fbcf66ae457cbc1…
+    ## C3 : paquets installés, comparés à la liste
+    OK   132 paquets installés, égaux à la liste
+    ## C4 : ./dev vide
+    OK   ./dev : dossier présent, 0 entrée dessous
+    ## C5 : témoin négatif (trousseau Debian de la VM)
+    mmdebstrap du témoin : code 1 ; fin de son journal :
+      E: Missing key (doublure)
+    OK   témoin refusé, sur la clé
+    gardés dans la VM : detail.txt installes.txt liste-triplets.txt liste.txt mm-chroot.log mm-temoin.log noble-amd64.tar noms.txt racine status ubuntu-keyring.deb ; disque libre : 60369
+    bilan : tout OK
+BANC OK   chroot nominal : code 0, « ^bilan : tout OK » vu
+  arguments reçus par la doublure :
+    | --mode=root
+    | --variant=buildd
+    | --format=tar
+    | --skip=output/dev
+    | --keyring=/var/tmp/u24rv-mm/trousseau/etc/apt/trusted.gpg.d
+    | --customize-hook=for f in "$1"/var/cache/apt/archives/*.deb; do echo "deb-cache ${f##*/} $(sha256sum < "$f" | cut -c1-64)"; done
+    | --customize-hook=echo sbuild > "$1/etc/hostname"
+    | --customize-hook=: > "$1/etc/resolv.conf"
+    | --customize-hook=printf '%s\n' 'deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261210T000000Z noble main universe' 'deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261210T000000Z noble-security main universe' > "$1/etc/apt/sources.list"
+    | noble
+    | /home/replay/u24rv/noble-amd64.tar
+    | deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261210T000000Z noble main universe
+    | deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261210T000000Z noble-security main universe
+    | SOURCE_DATE_EPOCH=1796860800
+    | --mode=root
+    | --variant=essential
+    | --format=tar
+    | --keyring=/usr/share/keyrings/debian-archive-keyring.gpg
+    | noble
+    | /home/replay/u24rv/temoin.tar
+    | deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261210T000000Z noble main universe
+    | SOURCE_DATE_EPOCH=1796860800
+## 2 racine, nominale
+    tar (GNU tar) 1.35 ; xz (XZ Utils) 5.8.3 ; sqv 1.3.0 (sequoia-openpgp 2.0.0, using Nettle 3.10 (Cv448: true, OCB: true)) ; compte root
+    ## chroot sans Go
+    OK   chroot sans Go : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+    ## archive Go, vérifiée dans la VM
+    OK   Go : sha256 : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+    OK   Go : signature acceptée par sqv, empreinte de Google
+    ## archive Node, vérifiée dans la VM
+    OK   Node : sommes signées acceptées par sqv, empreinte 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356
+    OK   Node : sha256 dans les sommes signées : 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
+    OK   Node : sha256 de l'archive : 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
+    ## ajout de Go puis de Node, commandes de la plateforme, sous unshare -r
+    dans l'espace de noms : uid 0, umask 0022
+    OK   chroot avec Go : 978a326a0321efaeb3ec5a434cdd47c40cf5262428a1ec53192cee343e07e74b ; go version go1.26.11 linux/amd64
+    tar: node-v26.15.0-linux-x64/bin/node: Cannot change ownership to uid 1001, gid 1001: Invalid argument
+    tar: Exiting with failure status due to previous errors
+    KO   ajout de Go ou de Node
+    KO   chroot avec Go et Node : 978a326a0321efaeb3ec5a434cdd47c40cf5262428a1ec53192cee343e07e74b (attendu : 3ec9419382ad17db2ab7f71d663a9b525690cda8004204e83e8e5a134da16eb7)
+    taille : 631173120 octets
+    ## rangé comme dans l'image de build, comparé à sa couche
+    KO   couche du chroot : sha256:9c97bf7738d43d9c0479f13443b0f0cf5867bb79cac1e23c5d5e3f0d78ef368c (attendu : sha256:5fb368fac31338475efdd365bea52650adbd6cfe20fd6ce8e5b1fb3ac86a3095)
+    gardés : detail.txt installes.txt liste-triplets.txt liste.txt mm-chroot.log mm-temoin.log noble-amd64-go-node.tar noble-amd64.tar noms.txt status ubuntu-keyring.deb ; disque libre : 59572
+    bilan : au moins un KO
+BANC KO   racine nominale : code 1 (attendu 0), motif « ^bilan : tout OK »
+## 3 racine, signature de Node altérée
+    tar (GNU tar) 1.35 ; xz (XZ Utils) 5.8.3 ; sqv 1.3.0 (sequoia-openpgp 2.0.0, using Nettle 3.10 (Cv448: true, OCB: true)) ; compte root
+    ## chroot sans Go
+    OK   chroot sans Go : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+    ## archive Go, vérifiée dans la VM
+    OK   Go : sha256 : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+    OK   Go : signature acceptée par sqv, empreinte de Google
+    ## archive Node, vérifiée dans la VM
+    KO   Node : signature des sommes (code 1)
+    KO   Node : sha256 dans les sommes signées :  (attendu : 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6)
+    OK   Node : sha256 de l'archive : 8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
+    bilan : archive refusée, racine non construite
+BANC OK   signature de Node altérée : code 1, « ^KO   Node : signature des sommes » vu
+BANC OK   aucune racine écrite
+## 4 chroot, .deb hors de la liste
+    ## trousseau d'Ubuntu : paquet ubuntu-keyring, sha256 fixé par la liste versionnée
+    OK   ubuntu-keyring.deb : 36de43b1
+    trousseau : ubuntu-keyring-2012-cdimage.gpg 192b3782ba2e00e0;ubuntu-keyring-2018-archive.gpg 5ebbeeb474034b1f
+    ## C0 : mmdebstrap
+    mmdebstrap 1.5.7 (doublure) ; apt (doublure) ; tar (GNU tar) 1.35 ; SOURCE_DATE_EPOCH=1796860800 ; disque libre : 60402
+    mmdebstrap : code 0 en 0 s ; journal de mmdebstrap (4 lignes, 200 dernières) :
+      deb-cache apt_2.8.4ubuntu0.1_amd64.deb ad2ea7f107f250ba88b0bfdba31812a341e3247589647aa2b03b9dc4e8abf8ed
+      deb-cache base-files_13ubuntu10_amd64.deb cd06729c776397bb74779773f4dece372a1a3f795e5992804022bffab0278ffb
+      deb-cache base-passwd_3.6.3build1_amd64.deb 8514590aa2d82aa32d6beb32525f1e4577949f625eee1990b4b7b71b5ef26679
+      deb-cache intrus.deb 0000000000000000000000000000000000000000000000000000000000000000
+    hôtes des URL journalisées par mmdebstrap (relevé ; requêtes non comptées) :
+    ## C1 : .deb du cache, comparés à la liste par sha256
+    KO   hors de la liste : intrus.deb 0000000000000000000000000000000000000000000000000000000000000000
+    KO   4 .deb, 1 hors de la liste
+    ## C2 : archive comparée au chroot de la plateforme
+    chroot : 386048000 octets, sha256 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67
+    OK   identique au chroot de la plateforme
+    diagnostic : etc/apt/sources.list du chroot bâti :
+      deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261210T000000Z noble main universe
+      deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261210T000000Z noble-security main universe
+    listes gardées pour un diagnostic : noms 10304 entrées (sha256 8919584a08222c81…), détail sha256 4fbcf66ae457cbc1…
+    ## C3 : paquets installés, comparés à la liste
+    OK   132 paquets installés, égaux à la liste
+    ## C4 : ./dev vide
+    OK   ./dev : dossier présent, 0 entrée dessous
+    ## C5 : témoin négatif (trousseau Debian de la VM)
+    mmdebstrap du témoin : code 1 ; fin de son journal :
+      E: Missing key (doublure)
+    OK   témoin refusé, sur la clé
+    gardés dans la VM : detail.txt installes.txt liste-triplets.txt liste.txt mm-chroot.log mm-temoin.log noble-amd64.tar noms.txt racine status ubuntu-keyring.deb ; disque libre : 59829
+    bilan : au moins un KO
+BANC OK   .deb hors liste : code 1, « ^KO   1? ?[0-9]* ?.deb, 1 hors de la liste|^KO   hors de la liste » vu
+## 5 chroot différent, puis racine refusée
+    ## trousseau d'Ubuntu : paquet ubuntu-keyring, sha256 fixé par la liste versionnée
+    OK   ubuntu-keyring.deb : 36de43b1
+    trousseau : ubuntu-keyring-2012-cdimage.gpg 192b3782ba2e00e0;ubuntu-keyring-2018-archive.gpg 5ebbeeb474034b1f
+    ## C0 : mmdebstrap
+    mmdebstrap 1.5.7 (doublure) ; apt (doublure) ; tar (GNU tar) 1.35 ; SOURCE_DATE_EPOCH=1796860800 ; disque libre : 60144
+    mmdebstrap : code 0 en 0 s ; journal de mmdebstrap (3 lignes, 200 dernières) :
+      deb-cache apt_2.8.4ubuntu0.1_amd64.deb ad2ea7f107f250ba88b0bfdba31812a341e3247589647aa2b03b9dc4e8abf8ed
+      deb-cache base-files_13ubuntu10_amd64.deb cd06729c776397bb74779773f4dece372a1a3f795e5992804022bffab0278ffb
+      deb-cache base-passwd_3.6.3build1_amd64.deb 8514590aa2d82aa32d6beb32525f1e4577949f625eee1990b4b7b71b5ef26679
+    hôtes des URL journalisées par mmdebstrap (relevé ; requêtes non comptées) :
+    ## C1 : .deb du cache, comparés à la liste par sha256
+    OK   3 .deb au cache, tous dans la liste (nombre relevé, sans critère)
+    ## C2 : archive comparée au chroot de la plateforme
+    chroot : 386048001 octets, sha256 505d55a8112d6178141a6d9510dd9839db31ce925d183a6143ced91f1658886d
+    KO   DIFFÉRENT du chroot de la plateforme (386048000 octets, 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67)
+    diagnostic : etc/apt/sources.list du chroot bâti :
+      deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261210T000000Z noble main universe
+      deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261210T000000Z noble-security main universe
+    listes gardées pour un diagnostic : noms 10304 entrées (sha256 8919584a08222c81…), détail sha256 4fbcf66ae457cbc1…
+    ## C3 : paquets installés, comparés à la liste
+    OK   132 paquets installés, égaux à la liste
+    ## C4 : ./dev vide
+    OK   ./dev : dossier présent, 0 entrée dessous
+    ## C5 : témoin négatif (trousseau Debian de la VM)
+    mmdebstrap du témoin : code 1 ; fin de son journal :
+      E: Missing key (doublure)
+    OK   témoin refusé, sur la clé
+    gardés dans la VM : detail.txt installes.txt liste-triplets.txt liste.txt mm-chroot.log mm-temoin.log noble-amd64.tar noms.txt racine status ubuntu-keyring.deb ; disque libre : 60841
+    bilan : au moins un KO
+BANC OK   chroot différent : code 1, « ^KO   DIFFÉRENT » vu
+    tar (GNU tar) 1.35 ; xz (XZ Utils) 5.8.3 ; sqv 1.3.0 (sequoia-openpgp 2.0.0, using Nettle 3.10 (Cv448: true, OCB: true)) ; compte root
+    ## chroot sans Go
+    KO   chroot sans Go : 505d55a8112d6178141a6d9510dd9839db31ce925d183a6143ced91f1658886d (attendu : 835c2f4a641250b1bc82fdde844bc1258c7e51dde1be1c41c160879cdcaeaa67)
+    bilan : chroot sans Go différent, racine non construite
+BANC OK   racine sur chroot différent : code 1, « racine non construite » vu
+bilan du banc : au moins un KO
+# fin 2026-12-28T22:09:31Z
