@@ -150,3 +150,11 @@ La porte ne connaît pas ces tâches avant Q. Un rejeu de zéro perdrait ces obj
 ## Borne
 
 80 h, jusqu'au 2026-12-29T04:12:55Z.
+
+## Accord reçu
+
+Réponse du propriétaire : « 1 », le 2026-12-28T16:23:26Z, soit l'option 1, « P et banc de D ». Elle couvre la liste de la section « Accord demandé », et rien d'autre. Toute reprise non nommée est une nouvelle question.
+
+- **Scripts** écrits après l'accord : [`u24-p.sh`](../u24-p.sh) (signer, vm-demarrer, alloy, reprise, publier, fermeture, vm-arreter) et les étapes `retrait` et `banc` de [`u24-d.sh`](../u24-d.sh).
+- **Essais à blanc**, sur des copies dans le bac à sable, sans aucun appel au cluster, à Zot ni à `virsh` : valeurs, calcul de la fermeture, rendu du PipelineRun et packaging de P ; retrait joué avec de faux outils sur cinq cas (nominal ; uid différent, run non signé, quatre pods au lieu de cinq : arrêt avant toute suppression ; run voisin disparu : écart signalé) ; début du banc, garde de place admise à 7 337 Mio et refusée à 6 000.
+- **Attente** : une autre session du propriétaire utilise les trois VM. Rien n'est allumé ni éteint avant son message d'extinction.

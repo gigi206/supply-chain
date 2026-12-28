@@ -108,3 +108,7 @@ Aucune relance du banc sans nouvelle question.
 ## Ce que le banc ne dira pas
 
 Ni la résolution des bundles, ni Chains, ni la porte. Un seul build : la répétition vient à l'envoi 2.
+
+## Accord reçu
+
+« P et banc de D », réponse « 1 » du 2026-12-28T16:23:26Z. Portée et essais à blanc : [prédictions de P](u24-p-predictions.md), sections « Accord demandé » et « Accord reçu ». Les étapes `retrait` et `banc` sont écrites ; ni l'une ni l'autre n'est lancée avant la fin de P à 0 écart.
