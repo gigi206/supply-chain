@@ -118,7 +118,7 @@ variante_openpgp() { # openpgp-go-4.sh : deb noble du layout local, dossiers de 
   remplacer_texte "$v" 'DEB_M=7378260c0a098d27ac206225db5e7d92b8c7c84ea7afccc86eeb513756bbd392' "DEB_M=${NOBLE_M#sha256:}" 1
   remplacer_texte "$v" '$OCI/library/debian' '$OCI' 3
   remplacer_texte "$v" 'oras cp --no-tty --from-ca-file "$CA" "$ARTEFACT" --to-oci-layout' "oras cp --no-tty --from-oci-layout \"$BANC_D@${NOBLE#*@}\" --to-oci-layout" 1
-  remplacer_texte "$v" 'deb tiré de Zot' 'deb du layout local' 2
+  remplacer_texte "$v" 'deb tiré de Zot' 'deb du layout local' 3
   remplacer_texte "$v" 'tiré de ${ARTEFACT##*@sha256:} aux préalables' 'layout local de ${ARTEFACT##*@sha256:}' 1
   remplacer_texte "$v" '### vérifier (amorce Debian 13 neuve, sans réseau)' '### vérifier (image amont Ubuntu 24.04 neuve, sans réseau)' 1
   remplacer_texte "$v" '/o2/t /var/tmp/o4 amorce' '/o2/t /var/tmp/o4 noble' 1

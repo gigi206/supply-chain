@@ -8,7 +8,7 @@
 |---|---|
 | Deb publié : `sample-app_1.0.0-4~ubuntu2404u1_amd64.deb`, sha256 `89aa7ad0…`, 2 048 852 octets ; couche `14ae4bfb…` ; manifeste `9a39e898…` sous `builds/sample-app-ubuntu2404` | [`u24-d2-build.log`](u24-d2-build.log), lignes 89, 97, 145, 146 |
 | **Le layout de ce même manifeste est déjà sur l'hôte** (`16/u24-d/banc/image`, sha256 du manifeste revérifié) : la signature n'a pas besoin de Zot | mesuré le 28/12, 21:28:30Z et suite |
-| Membres du deb : `debian-binary control.tar.xz data.tar.xz`. Le scanner n'ouvre que xz et gzip ; il refuserait le zstd, compression par défaut d'Ubuntu. Ici, le deb est assemblé par le `dpkg-deb` de la racine Debian 13 ou par une option équivalente (cause non établie) | `ar t` sur l'hôte ; `scanner.sh`, lignes 72 à 75 |
+| Membres du deb : `debian-binary control.tar.xz data.tar.xz`. Le scanner n'ouvre que xz et gzip ; il refuserait le zstd, compression par défaut d'Ubuntu. `debian/rules` impose xz depuis P, pour cette raison | `ar t` sur l'hôte ; `scanner.sh`, lignes 72 à 75 ; `ubuntu2404/packaging/debian/rules`, ligne 15 |
 | Binaire du deb : `ce1a6502…`, celui de Debian 13 et de Debian 12 | [`u24-d-banc.log`](u24-d-banc.log), UD-13 |
 | Provenance de Chains de `9a39e898` : 2 enveloppes | `u24-d2-build.log`, UE-28 |
 | **Cache de la graine `sbuild-debian13` disparu** (`08/telechargements/oci`) : la seconde vérification d'apt de Debian 12 n'est pas rejouable telle quelle | `ls` du 28/12 |
