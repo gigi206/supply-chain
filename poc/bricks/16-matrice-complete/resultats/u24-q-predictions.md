@@ -101,21 +101,57 @@ Elle ne couvre ni la pose dans le cluster, ni signature, ni allumage, ni poussé
 
 ## Étape 3 : pose et jugements (second accord, envoi à part)
 
-Script `u24-q-pose.sh`, à écrire après l'accord depuis `d12-q-pose.sh`. Quatre Jobs de la porte :
+**Liste d'avant** : la session « closure » a posé `1dbe9f5b` le 28/12 ; son journal finit à 20:47:08Z, code 0. La pose de Q n'ajoute donc que les quatre références d'Ubuntu. Le script relit quand même l'empreinte, et s'arrête sans patch sur toute autre valeur.
 
-| Job | Image | Liste | Prédiction |
+**Script** : `u24-q-pose.sh`, écrit après l'accord depuis `d12-q-pose.sh`, avec trois changements :
+- **aucune attente du CronJob d'horodatage** : il lit un secret dans OpenBao, scellé à chaque allumage. La pose n'a rien à signer ni à horodater : OpenBao reste scellé ;
+- **patch conditionnel** : il porte un test de la liste attendue, vérifié par l'API au moment d'écrire (repris de la pose de closure), pour la pose comme pour le retour ;
+- étapes d'allumage, d'Alloy et d'extinction, reprises de `u24-d2.sh`.
+
+### Quatre Jobs de la porte
+
+| Job | Image | Liste | Rôle |
 |---|---|---|---|
-| 1 | `17cc214b` (trixie, en service) | en service | ec en succès, avertissement `trusted_task.tagged` |
-| 2 | `9a39e898` (noble) | en service | ec en échec : `porte.fermeture_plateforme` et `trusted_task.trusted` |
-| 3 | `17cc214b` | nouvelle | égal au Job 1 ; sinon retour automatique à la liste d'avant |
-| 4 | `9a39e898` | nouvelle | ec sans violation ; VSA et scan en `refus` |
+| 1 | `17cc214b` (trixie, en service) | `1dbe9f5b` | témoin de non-régression |
+| 2 | `9a39e898` (noble) | `1dbe9f5b` | témoin négatif |
+| 3 | `17cc214b` | nouvelle | non-régression ; seul critère du retour automatique |
+| 4 | `9a39e898` | nouvelle | les codes de la liste disparaissent |
+
+### Prédictions
+
+| Id | Mesure | Prédiction | Confiance |
+|---|---|---|---|
+| QS-1 | liste du dépôt : modifications hors commit ; empreinte | 0 ; celle de l'étape 2 | haute |
+| QS-2 | liste du cluster avant le patch | `1dbe9f5bb4c0e1c6` | haute |
+| QS-3 | Job 1 : succès, violations, avertissements | `true`, aucune, `trusted_task.tagged` | haute (mesuré le 28/12 par closure) |
+| QS-4 | Job 1 : règles `porte.*` parmi les succès | les cinq | haute |
+| QS-5 | Job 1 : horodatage ; VSA ; scan | `ok` 8/8 ; `ok` ; `ok` ou refus | haute ; haute ; moyenne (le scan se périme) |
+| QS-6 | Job 2 : succès ; violations | `false` ; `porte.fermeture_plateforme` et `trusted_task.trusted` | haute ; moyenne |
+| QS-7 | Job 2 : horodatage ; VSA ; scan | `ok` 2/2 ; `refus` ; `refus`, avec `scan.scan_present` | haute |
+| QS-8 | cluster après le patch : empreinte ; références ; quatre neuves ; anciennes absentes | celle de l'étape 2 ; 30 ; 1 chacune ; 0 | haute |
+| QS-9 | autres clés de la ConfigMap | inchangées (`7a27c02b`) | haute |
+| QS-10 | Job 3 | égal au Job 1 sur tous les champs | haute |
+| QS-11 | Job 4 : succès ; violations ; règles `porte.*` | `true` ; aucune ; les cinq | moyenne (première mesure sur l'énoncé réel de P) |
+| QS-12 | Job 4 : horodatage ; VSA ; scan | `ok` 2/2 ; `refus` ; `refus` | haute |
+| QS-13 | Loki : lignes nommant les Jobs de Q ; lignes du patch | au moins une chacune | moyenne (délai d'ingestion : plusieurs minutes) |
 
 Le **Job 4 restera en échec** : sans VSA (RV) ni scan (S), on écrira « ec sans violation », pas « admis par la porte ».
 
-**La liste d'avant est à lire dans le cluster, pas à supposer.** La session « closure » dit avoir l'accord du propriétaire pour y poser `1dbe9f5b` ; son résultat n'est pas connu ici.
-- Si le cluster porte `1dbe9f5b` : la pose n'ajoute que les quatre références d'Ubuntu.
-- S'il porte encore `f09d666e` : la pose ajouterait aussi les deux références de closure. La question de pose le dira.
-- Toute autre valeur : arrêt sans patch.
+### Branches d'échec
+
+- QS-1 à QS-4 ou QS-6 en écart : arrêt avant le patch. QS-6 : arrêt si ec réussit ou si aucun des deux codes n'est présent.
+- QS-5, QS-7 : consignés, sans arrêt.
+- QS-8 à QS-10 en écart, ou Job 3 sans verdict : retour automatique à `1dbe9f5b`.
+- QS-11, QS-12 : consignés, liste laissée posée, décision avec le propriétaire.
+
+### Ce que l'accord de pose couvrirait
+
+- allumer les trois VM, relancer Alloy, puis les éteindre ;
+- patcher la clé `taches.yml` de la ConfigMap `porte/porte`, et son retour sur écart ;
+- créer quatre Jobs dans l'espace `porte`, gardés ;
+- lire Grafana par le compte auditeur.
+
+Il ne couvrirait ni signature, ni descellement d'OpenBao, ni écriture dans Zot, ni poussée.
 
 ## Limites
 
