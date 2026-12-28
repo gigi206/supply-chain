@@ -53,7 +53,7 @@ Fenêtre commune à toutes les étapes : **17:00 à 23:30 UTC** (la publication 
 - [`u24-s.sh`](../u24-s.sh), dérivé de `d12-s.sh` ; [`u24-s-vm.sh`](../u24-s-vm.sh), dérivé de `u24-q-vm.sh`, avec le descellement d'OpenBao.
 - **Variantes** : tirées au passage 3 ([journal](u24-s-variantes.log)). Les passages [1](u24-s-variantes-passage1.log) et [2](u24-s-variantes-passage2.log) se sont arrêtés sur deux comptes de remplacements faux dans mon script.
 - **US-1 tenue** ([journal](u24-s-openpgp_prealables.log), 21:32:10Z).
-- **US-2 et US-3 tenues** au premier passage ([journal](u24-s-openpgp_repetition.log), 21:32:10Z à 21:32:14Z), avec une clé jetable, effacée. Dans la racine Debian 13 (apt 3.0.3, sqv) et dans l'image Ubuntu 24.04 (**apt 2.8.4, gpgv**), deux dépôts admis, sept témoins refusés, deb téléchargé égal à `89aa7ad0`. Le contrôle de la signature SHA-1 cherche « SHA1 » sans tenir compte de la casse : le nom du dossier du témoin suffit à le satisfaire. Le texte de refus lu à la main est donné ci-dessous.
+- **US-2 et US-3 tenues** au premier passage ([journal](u24-s-openpgp_repetition.log), 21:32:10Z à 21:32:14Z), avec une clé jetable, effacée. Dans la racine Debian 13 (apt 3.0.3, sqv) et dans l'image Ubuntu 24.04 (**apt 2.8.4, gpgv**), deux dépôts admis, sept témoins refusés, deb téléchargé égal à `89aa7ad0`. Le contrôle de la signature SHA-1 cherche « SHA1 » sans tenir compte de la casse : le nom du dossier du témoin suffit à le satisfaire. Texte lu à la main : `untrusted digest algorithm: SHA1` (noble), `SHA1 is not considered secure` (Debian). Les deux refus viennent bien de SHA-1.
 
 ## Boîte de l'accord
 
