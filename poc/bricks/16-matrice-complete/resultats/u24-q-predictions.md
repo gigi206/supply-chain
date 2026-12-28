@@ -25,15 +25,17 @@ Quatre références sont **ajoutées**, aucune n'est retirée. La liste passe de
 
 ## Préalables lus
 
-- **Effet sur les rejeux** : la lecture faite pour Debian 12 vaut pour la clé `prefetch-deb`, `construire-builder` et `construire-deb` ([section](d12-q-predictions.md)). Après un rejeu de zéro, la liste nommerait quatre bundles absents de Zot, ce qui n'admet rien de plus.
+- **Effet sur les rejeux** : la lecture faite pour Debian 12 vaut pour les clés `prefetch-deb`, `construire-builder` et `construire-deb` ([section](d12-q-predictions.md)). Elle ne couvrait pas `preparer-builder`, relue ici : `rejeu-bloc.sh` (ligne 181) et `builder-go.sh` (ligne 342) passent par `listee`, égalité exacte ; `pipeline-go.sh` (ligne 58) porte un digest en dur ; aucun appel de `ref_revue` ne vise cette clé. Après un rejeu de zéro, la liste nommerait quatre bundles absents de Zot, ce qui n'admet rien de plus.
 - **`ref_revue`** exige une seule référence par préfixe. Les quatre préfixes sont neufs (QA-4), et tous les appels relevés par `git grep` passent un préfixe.
+- **Commentaire de `construire-deb` vérifié par `diff`** contre `07d-deb-go126/deb/construire-deb.signee.yaml` : hors signature, deux lignes changent, l'image et la ligne `sbuild` (chroot et suite).
+- **Dépendance avec la pose de la session « closure »** : son script `pose_liste.sh` (ligne 63, branche `claude/hermeto-go-replacement-eval-959d59`) exige que la liste de cette branche vaille encore `1dbe9f5b`. Appliquer Q avant sa pose l'arrêterait. **Ordre retenu : sa pose d'abord, puis l'étape 2**, sauf si elle vise le commit `4d10f2b7` au lieu de la branche.
 - **Non relu** : les scripts neufs depuis le 08/12 hors de la 16 et de la 08.
 
 ## Additif à l'ADR 0002 (vrai choix, question à part)
 
-Le dessin demande un additif **avant la pose**, comme pour bookworm. Texte proposé, de constat seulement :
+Le dessin demande un additif **avant la pose**, comme pour bookworm. Contrairement à bookworm, ce n'est pas un pur constat : le texte ajoute un hôte à l'exception du point 5. Texte proposé :
 
-> **Additif (brique 16, Ubuntu 24.04), constat sans changement de la décision.** Noble suit le point 5 comme trixie et bookworm, avec une autre source : `snapshot.ubuntu.com` au lieu de `snapshot.debian.org`. Son verrou (152 paquets) est résolu hors ligne, sur les index en cache. `prefetch-deb` tire ensuite les seuls paquets du verrou depuis un instantané daté unique, `ubuntu/20261210T000000Z`, qui sert `noble` et `noble-security` (pipeline signée `prefetch-deb-sample-app` d'Ubuntu, lignes 19 et 23), en https avec un lot de certificats fixé par sha256. Seule la fermeture compte ensuite (`builds/fermetures/sample-app-ubuntu2404@b150110f`). Lecture de la session : l'écart au doc 00, §11, s'étend à Ubuntu. Que la fermeture deb remplisse les critères de l'archive de l'utilisé n'est pas mesuré. La durée de conservation de `snapshot.ubuntu.com` n'est pas établie ici.
+> **Additif (brique 16, Ubuntu 24.04), sans changement de la décision pour le rpm.** Le point 5 laisse le deb sur `snapshot.debian.org`. Ubuntu 24.04 y ajoute **un second hôte, `snapshot.ubuntu.com`**. Son verrou (152 paquets) est résolu hors ligne, par une simulation d'apt sur les index en cache (L2c), puis confirmé par le banc de D. `prefetch-deb` tire ensuite les seuls paquets du verrou depuis un instantané daté unique, `ubuntu/20261210T000000Z`, qui sert `noble` et `noble-security` (pipeline signée `prefetch-deb-sample-app` d'Ubuntu, lignes 19 et 23), en https avec un lot de certificats fixé par sha256. Seule la fermeture compte ensuite (`builds/fermetures/sample-app-ubuntu2404@b150110f`). Lecture de la session : l'écart au doc 00, §11, s'étend à Ubuntu. Que la fermeture deb remplisse les critères de l'archive de l'utilisé n'est pas mesuré. La durée de conservation de `snapshot.ubuntu.com` n'est pas établie ici.
 
 ## Étape 1 : banc à sec, sur l'hôte seul
 
@@ -73,9 +75,16 @@ Lancé sous l'accord permanent du 18/11. Script [`u24-q-banc.sh`](../u24-q-banc.
 - **Tests de la porte** : 39/39 sous les deux listes.
 - **Fermeture noble** (provenance reconstruite) : admise sous la variante, refusée sous la liste de HEAD. Les deux cas croisés échouent comme attendu.
 - **Autres cibles** : les tâches des debs `17cc214b` (trixie) et `ca044da7` (Debian 12) restent toutes listées.
-- **Relecture** : le script n'a pas été relu par le conseiller avant d'être lancé.
 
-**Bibliothèque absente de l'hôte** : `08/telechargements/conforma-policy` manque. Le dossier parent `08` porte l'heure du 18/12 à 15:49:40Z ; la cause de la disparition n'est pas établie. Une quinzaine de scripts du dépôt nomment ce chemin ; `politique.sh porte` sait le refaire, avec le réseau. Gardée : la copie `~/.cache/supply-chain-poc/16/u24-q-cpol`.
+**Bibliothèque absente de l'hôte** : `08/telechargements/conforma-policy` manque.
+- `telechargements` a été **recréé le 18/12 à 15:49:40Z** (date de création lue par `stat`, la même que `tsa`, vide). La disparition est donc antérieure ; sa cause n'est pas établie. La recherche dans les journaux de session n'a rien trouvé.
+- Le sous-dossier `kyverno`, vide, a été créé le 28/12 à 20:13:56Z. L'étape `alloy` de D était finie depuis 20:13:54Z ; une répétition de l'autre session tournait. Rien n'a été effacé à ce moment-là, d'après ces dates.
+- **Effet** : `politique.sh porte` et une quinzaine de scripts nomment ce chemin. Seul `politique.sh porte` sait le refaire, et il lui faut le réseau.
+- **Copie de remplacement**, faite hors ligne : `c.tgz` du cache argo-l3 (sha256 `8e4d92a47bca625b559ad0dc2e82960bac09932308040ae9aa920810790fc0db`) extrait dans `16/u24-q-cpol/x` (`tar --strip-components=1 --no-same-owner`), puis `git init --bare` de `16/u24-q-cpol/depot`, `git add -A -f .` et `git write-tree` sans configuration de l'hôte : arbre `0fd26021bb08582553f392565ca0faf316c51229`. À garder : l'étape 2 en a besoin aussi.
+
+**Relectures et contrôles**
+- Le conseiller a relu après `0766bae4`, donc après l'écriture et les deux passages. Les retouches faites ensuite (clé `preparer-builder`, dépendance avec closure, texte de l'additif, ce paragraphe) ne sont pas relues.
+- Les journaux des deux passages ne portent aucun chemin personnel ; leur seul `@` est la marque `@ACCORD_Q@`.
 
 ## Étape 2 : appliquer dans le dépôt (premier accord)
 
