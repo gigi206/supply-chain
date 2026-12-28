@@ -1,0 +1,229 @@
+# u24-d2.sh admission, 2026-12-28T20:15:22Z, HEAD cc52547c, script f88c669c02c2e0ef
+accord du propriétaire, recopié : « Tout lancer : « 1 », 2026-12-28T20:03:58Z »
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+OK   étape vm-demarrer : journal : suivi et égal à HEAD
+OK   étape vm-demarrer : ligne de fin : 1
+OK   étape alloy : journal : suivi et égal à HEAD
+OK   étape alloy : ligne de fin : 1
+OK   étape reprise : journal : suivi et égal à HEAD
+OK   étape reprise : ligne de fin : 1
+## valeurs lues dans les fichiers
+OK   un seul digest listé pour preparer-deb (taches.yml) : 1
+OK   preparer-deb : taches.yml = PREPARER de construction-go-4.sh : sc-stockage.poc.test:5000/tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   commit du rejeu = COMMIT de construction-go-4.sh : 6391fd437f26696847041be3226bbbf633f55a2f
+OK   manifeste du banc = celui de la ligne couche : sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+  image       sc-stockage.poc.test:5000/builds/builders/sbuild-ubuntu2404@sha256:c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a
+  fermeture   sc-stockage.poc.test:5000/builds/fermetures/sample-app-ubuntu2404@sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550
+  packaging   sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:ab1cede72a13cb399afd1adb1e2bdfe0dcb1d645c958843179b271a3be5b4456
+  sources     sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+  commit      6391fd437f26696847041be3226bbbf633f55a2f, dépôt https://sc-stockage.poc.test:3000/workspace/sample-app.git
+  tâches      preparer-deb sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 ; publier-image sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+  07d         construire-deb sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb (sha256 73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0) ; sample-app-deb:07d-4 sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af (sha256 c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033) ; deb en service sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+  07d (lus)   image sc-stockage.poc.test:5000/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e ; fermeture sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7 ; packaging sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+  Debian 12   image sc-stockage.poc.test:5000/builds/builders/sbuild-debian12@sha256:5b257f006e8d8b792d50f869b6245fb4f789ac85a6373f692ccd11ef0f600c3b ; fermeture sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb12@sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced ; packaging sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312 ; construire-deb sha256:bde403c3587de6f42bf935bdac44289dbbb900ca2c6bc96c80567842c1e82312 ; sample-app-deb sha256:4720676e1d0d670e878e3bd30735105858461fa6eb172dd74f3a2a412f370bc7
+  critère     sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d ; couche sha256:14ae4bfbdfe782d811fa7e2f88eaa0393372ec7ccd2da0eb2df82b00a5119c89 (2058240 octets) ; configuration sha256:e377bd9556606c02954b63235638720d0f8e6413a9d327aafb35e7b7701c83b1 ; manifeste sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+OK   UE-1 copie de la tâche : sha256 = u24-d-sec.log : 5028a253c8b74fd636fdd9f76f1b2274c801ea7d7b1b020c70bc5d248963aa7d
+OK   UE-1 copie de la tâche : suivi et égal à HEAD
+OK   UE-1 copie de la pipeline : suivi et égal à HEAD
+OK   UE-1 verrou du packaging = verrou du banc (u24-d-sec.log) : 547b71f1f42c29bbec33a9e805393dbfcfef8b8bca6f00c0efedba8efdafc5f1
+     copie de la pipeline : 82 lignes, sha256 fd9a31bec13cf2db2866998eff551fcd9964937adf3d2c84e535ec1fccffc208
+OK   UE-2 construire-deb 07d : sha256 du fichier signé : 73ca03a568fc117febd7c46b035104c4a19119d51de5cc0af0d2ed85dbafe2c0
+OK   UE-2 sample-app-deb 07d-4 : sha256 du fichier signé : c5680efe4bdf67cfb8644fc1e80a190c83fe105c429b4dceed1429d720046033
+OK   UE-3 tâche : chemins qui diffèrent entre la 07d signée et la copie (norme de C2) : spec.steps.0.image spec.steps.0.script
+OK   UE-3 tâche : image de la copie = image de B : sc-stockage.poc.test:5000/builds/builders/sbuild-ubuntu2404@sha256:c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a
+OK   UE-3 pipeline : chemins qui diffèrent, par nom : .metadata.annotations.tekton.dev/signature ; .spec.tasks[preparer].params[fermeture-deb].value ; .spec.tasks[preparer].params[packaging].value ; .spec.tasks[publier].params[image].value
+OK   UE-3 copies : valeurs de Debian 13 et 12 (épingle provisoire de construire à part) : 0 0 0 0 0 0 0 0
+OK   UE-3 pipeline : fermeture-deb : sc-stockage.poc.test:5000/builds/fermetures/sample-app-ubuntu2404@sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550
+OK   UE-3 pipeline : packaging : sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb@sha256:ab1cede72a13cb399afd1adb1e2bdfe0dcb1d645c958843179b271a3be5b4456
+OK   UE-3 pipeline : fermeture-sources : sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   UE-3 pipeline : image de publier : sc-stockage.poc.test:5000/builds/sample-app-ubuntu2404
+OK   UE-3 pipeline : épingles preparer, construire (provisoire), publier : sc-stockage.poc.test:5000/tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+## UE-35 références épinglées présentes dans le vrai Zot (anonyme, arrêt fermé)
+OK   UE-35 builds/builders/sbuild-ubuntu2404@sha256:c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a : sha256:c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a
+OK   UE-35 builds/fermetures/sample-app-ubuntu2404@sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550 : sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550
+OK   UE-35 builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21 : sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+OK   UE-35 entrees/sample-app/packaging-deb@sha256:ab1cede72a13cb399afd1adb1e2bdfe0dcb1d645c958843179b271a3be5b4456 : sha256:ab1cede72a13cb399afd1adb1e2bdfe0dcb1d645c958843179b271a3be5b4456
+OK   UE-35 tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492 : sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+OK   UE-35 tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b : sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+relevé (non compté) ancres de la 07d : construire-deb@fc29f221 sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb ; sample-app-deb@8ca3739a sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+## UE-36 absences (arrêt fermé)
+OK   UE-36 PipelineRun d-16-u24-deb-1 absent : 
+OK   UE-38 tekton/tasks/construire-deb:16-u24 : absent
+OK   UE-38 tekton/pipelines/sample-app-deb:16-u24 : absent
+## UE-40 politique réseau de construire-deb
+OK   UE-40 construction-deb-sans-sortie : fichier du dépôt : suivi et égal à HEAD
+OK   UE-40 construction-deb-sans-sortie : spec en service = dépôt : {"egress":[],"ingress":[],"podSelector":{"matchLabels":{"tekton.dev/task":"construire-deb"}},"policyTypes":["Ingress","Egress"]}
+OK   UE-39 images du run (constructeur, outils-horodatage, outils-prefetch) : 3
+relevé (non compté) place de sc-build, jugée par build seulement :
+  images annoncées par le nœud : 35 (borne 50) ; la plus petite : 320805 octets
+  image builds/builders/sbuild-ubuntu2404@sha256:c04cb4aeb217d0b24e8ce8d6ad07679607f23be2ecec80f04fe0d2ee41a8be6a : présente sur sc-build
+  image plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : présente sur sc-build
+  image plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : présente sur sc-build
+sc-build : 6085 Mio libres sur 30032 ; besoin 300 Mio ; resterait 19 % ; purge d'images sous 15 %
+OK   place de sc-build
+OK   UE-36 builds/sample-app-ubuntu2404 absent du catalogue : 0
+OK   UE-36 builds/sample-app-ubuntu2404@sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d (anonyme) : absent
+relevé (non compté) dépôts au catalogue : 173
+## UE-19 et UE-20 témoin sur le deb en service sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 (arrêt fermé avant toute signature)
+OK   UE-19 builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 servi (anonyme) : sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+relevé (non compté) UE-19 couches .att de 17cc214b : 8 (prédit : 8)
+UE-19 couches .att de 17cc214b : 8
+OK   UE-19 enveloppes vérifiées par la clé de Chains = couches .att : 8
+relevé (non compté) UE-19 referrers d'horodatage de 17cc214b : 10 (prédit : 8)
+UE-19 referrers de 17cc214b : 10
+relevé (non compté) UE-20 enveloppes à entrées pipelineTask : 4 (prédit : 4)
+relevé (non compté) UE-20 dont celles qui citent 8ca3739a : 4 (prédit : 4)
+OK   UE-20 au moins une enveloppe témoin : oui
+### enveloppe témoin, invocationId 5e991b4b-8556-47d6-931b-02f8ade5c12e
+OK   UE-20 sujet : sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   UE-20 source : sha1:6391fd437f26696847041be3226bbbf633f55a2f
+     tâche : construire-deb|sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb|kata|
+     tâche : preparer-deb|sc-stockage.poc.test:5000/tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492||
+     tâche : publier-image|sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b||IMAGE_DIGEST=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6,IMAGE_URL=sc-stockage
+OK   UE-20 tâches de la provenance : construire-deb preparer-deb publier-image
+OK   UE-20 construire-deb : bundle et runtimeClassName dans la spec signée : sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb|kata
+OK   UE-20 publier-image : IMAGE_DIGEST et IMAGE_URL : IMAGE_DIGEST=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6,IMAGE_URL=sc-stockage.poc.test:5000/builds/sample-app-deb
+  pipeline sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/preparer-deb sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+  - oci://sc-stockage.poc.test:5000/plateforme/outils-prefetch sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+  - oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/construire-deb sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+  - oci://sc-stockage.poc.test:5000/builds/builders/sbuild-debian13 sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/publier-image sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+  inputs/result git+https://sc-stockage.poc.test:3000/workspace/sample-app.git sha1:6391fd437f26696847041be3226bbbf633f55a2f
+  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+  inputs/result oci://sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   UE-20 dépendance résolue e47f8719 : true
+OK   UE-20 dépendance résolue 50dc73f7 : true
+OK   UE-20 dépendance résolue d4b7f14c : true
+OK   UE-20 dépendance résolue 627a3614 : true
+OK   UE-20 dépendance résolue 8ca3739a : true
+OK   UE-20 dépendance résolue fc29f221 : true
+OK   UE-20 dépendance résolue 588617b8 : true
+OK   UE-20 dépendance résolue d21931f3 : true
+OK   UE-20 occurrences de b150110f (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de ab1cede7 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de c04cb4ae (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 2ba7f426 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 5ab82372 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 5b257f00 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de bde403c3 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 4720676e (énoncé et contenus décodés) : 0
+### enveloppe témoin, invocationId 07e8ecdd-1466-44cf-be86-1c1e18e173c2
+OK   UE-20 sujet : sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   UE-20 source : sha1:6391fd437f26696847041be3226bbbf633f55a2f
+     tâche : construire-deb|sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb|kata|
+     tâche : preparer-deb|sc-stockage.poc.test:5000/tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492||
+     tâche : publier-image|sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b||IMAGE_DIGEST=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6,IMAGE_URL=sc-stockage
+OK   UE-20 tâches de la provenance : construire-deb preparer-deb publier-image
+OK   UE-20 construire-deb : bundle et runtimeClassName dans la spec signée : sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb|kata
+OK   UE-20 publier-image : IMAGE_DIGEST et IMAGE_URL : IMAGE_DIGEST=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6,IMAGE_URL=sc-stockage.poc.test:5000/builds/sample-app-deb
+  pipeline sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/preparer-deb sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+  - oci://sc-stockage.poc.test:5000/plateforme/outils-prefetch sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+  - oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/construire-deb sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+  - oci://sc-stockage.poc.test:5000/builds/builders/sbuild-debian13 sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/publier-image sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+  inputs/result git+https://sc-stockage.poc.test:3000/workspace/sample-app.git sha1:6391fd437f26696847041be3226bbbf633f55a2f
+  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+  inputs/result oci://sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   UE-20 dépendance résolue e47f8719 : true
+OK   UE-20 dépendance résolue 50dc73f7 : true
+OK   UE-20 dépendance résolue d4b7f14c : true
+OK   UE-20 dépendance résolue 627a3614 : true
+OK   UE-20 dépendance résolue 8ca3739a : true
+OK   UE-20 dépendance résolue fc29f221 : true
+OK   UE-20 dépendance résolue 588617b8 : true
+OK   UE-20 dépendance résolue d21931f3 : true
+OK   UE-20 occurrences de b150110f (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de ab1cede7 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de c04cb4ae (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 2ba7f426 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 5ab82372 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 5b257f00 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de bde403c3 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 4720676e (énoncé et contenus décodés) : 0
+### enveloppe témoin, invocationId ed4d26c3-88a5-4bcd-8b65-a4d7f1f14223
+OK   UE-20 sujet : sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   UE-20 source : sha1:6391fd437f26696847041be3226bbbf633f55a2f
+     tâche : construire-deb|sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb|kata|
+     tâche : preparer-deb|sc-stockage.poc.test:5000/tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492||
+     tâche : publier-image|sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b||IMAGE_DIGEST=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6,IMAGE_URL=sc-stockage
+OK   UE-20 tâches de la provenance : construire-deb preparer-deb publier-image
+OK   UE-20 construire-deb : bundle et runtimeClassName dans la spec signée : sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb|kata
+OK   UE-20 publier-image : IMAGE_DIGEST et IMAGE_URL : IMAGE_DIGEST=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6,IMAGE_URL=sc-stockage.poc.test:5000/builds/sample-app-deb
+  pipeline sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/preparer-deb sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+  - oci://sc-stockage.poc.test:5000/plateforme/outils-prefetch sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+  - oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/construire-deb sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+  - oci://sc-stockage.poc.test:5000/builds/builders/sbuild-debian13 sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/publier-image sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+  inputs/result git+https://sc-stockage.poc.test:3000/workspace/sample-app.git sha1:6391fd437f26696847041be3226bbbf633f55a2f
+  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+  inputs/result oci://sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   UE-20 dépendance résolue e47f8719 : true
+OK   UE-20 dépendance résolue 50dc73f7 : true
+OK   UE-20 dépendance résolue d4b7f14c : true
+OK   UE-20 dépendance résolue 627a3614 : true
+OK   UE-20 dépendance résolue 8ca3739a : true
+OK   UE-20 dépendance résolue fc29f221 : true
+OK   UE-20 dépendance résolue 588617b8 : true
+OK   UE-20 dépendance résolue d21931f3 : true
+OK   UE-20 occurrences de b150110f (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de ab1cede7 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de c04cb4ae (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 2ba7f426 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 5ab82372 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 5b257f00 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de bde403c3 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 4720676e (énoncé et contenus décodés) : 0
+### enveloppe témoin, invocationId 6da7cffc-3b24-45dc-b350-77dbb199c6e9
+OK   UE-20 sujet : sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   UE-20 source : sha1:6391fd437f26696847041be3226bbbf633f55a2f
+     tâche : construire-deb|sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb|kata|
+     tâche : preparer-deb|sc-stockage.poc.test:5000/tekton/tasks/preparer-deb@sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492||
+     tâche : publier-image|sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b||IMAGE_DIGEST=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6,IMAGE_URL=sc-stockage
+OK   UE-20 tâches de la provenance : construire-deb preparer-deb publier-image
+OK   UE-20 construire-deb : bundle et runtimeClassName dans la spec signée : sc-stockage.poc.test:5000/tekton/tasks/construire-deb@sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb|kata
+OK   UE-20 publier-image : IMAGE_DIGEST et IMAGE_URL : IMAGE_DIGEST=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6,IMAGE_URL=sc-stockage.poc.test:5000/builds/sample-app-deb
+  pipeline sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/preparer-deb sha256:588617b8382513c3aa5b2d79de8f45324ab6cfdc2b6009664ab0a50e1123c492
+  - oci://sc-stockage.poc.test:5000/plateforme/outils-prefetch sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+  - oci://sc-stockage.poc.test:5000/plateforme/outils-horodatage sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/construire-deb sha256:fc29f22135579b10b6f725118106dde69d0d10a0624d97784e60c68de49bfbcb
+  - oci://sc-stockage.poc.test:5000/builds/builders/sbuild-debian13 sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  pipelineTask sc-stockage.poc.test:5000/tekton/tasks/publier-image sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+  inputs/result git+https://sc-stockage.poc.test:3000/workspace/sample-app.git sha1:6391fd437f26696847041be3226bbbf633f55a2f
+  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-deb sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
+  inputs/result oci://sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
+  inputs/result oci://sc-stockage.poc.test:5000/entrees/sample-app/packaging-deb sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+OK   UE-20 dépendance résolue e47f8719 : true
+OK   UE-20 dépendance résolue 50dc73f7 : true
+OK   UE-20 dépendance résolue d4b7f14c : true
+OK   UE-20 dépendance résolue 627a3614 : true
+OK   UE-20 dépendance résolue 8ca3739a : true
+OK   UE-20 dépendance résolue fc29f221 : true
+OK   UE-20 dépendance résolue 588617b8 : true
+OK   UE-20 dépendance résolue d21931f3 : true
+OK   UE-20 occurrences de b150110f (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de ab1cede7 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de c04cb4ae (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 2ba7f426 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 5ab82372 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 5b257f00 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de bde403c3 (énoncé et contenus décodés) : 0
+OK   UE-20 occurrences de 4720676e (énoncé et contenus décodés) : 0
+UE-20 champs du témoin : https://slsa.dev/provenance/v1|https://tekton.dev/chains/v2/slsa-tekton|https://supply-chain.example/builders/tekton-chains@v1
+## UE-6 à UE-8 dry-run serveur (rien créé)
+OK   UE-6 Task construire-deb et Pipeline sample-app-deb dans builds, avant : 
+OK   UE-7 dry-run serveur construire-deb.yaml : task.tekton.dev/construire-deb (code 0)
+OK   UE-7 dry-run serveur sample-app-deb.yaml : pipeline.tekton.dev/sample-app-deb (code 0)
+OK   UE-8 mêmes objets dans builds, après : 
+admission : rien créé ; écarts mesurés : 0
+# fin de l'étape admission : 2026-12-28T20:15:24Z
