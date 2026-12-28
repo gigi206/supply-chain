@@ -165,3 +165,22 @@ Réponse du propriétaire : « 1 », le 2026-12-28T16:23:26Z, soit l'option 1, �
   - UP-15 : événements Kubernetes du run remis en mesure. UD-16 : les runs nés d'un déclencheur sont nommés, non comptés. Dry-run du volume du banc ajouté. Lecture en échec distinguée de l'absence. Adresses masquées dans les journaux.
   - Ces corrections, essayées à blanc avec de faux outils, **n'ont pas été relues**.
 - **VM libérées** par l'autre session à 16:41:32Z ; relues éteintes à 16:41:59Z. Place annoncée sur `sc-build` : 6 224 Mio.
+
+## Résultat (28/12/2026)
+
+**P est tenu : UP-7 à UP-15, 0 écart, sans relance.**
+
+| Étape | Journal | Fin | Fait |
+|---|---|---|---|
+| signer | [journal](u24-p-signer.log) | 16:52:14Z | pipeline signée ; copie altérée refusée ; bundle prédit `796599e3…` |
+| vm-demarrer | [journal](u24-p-vm-demarrer.log) | 16:54:49Z | trois VM démarrées par le script, tout répond en 146 s |
+| alloy | [journal](u24-p-alloy.log) | 16:55:04Z | relancé, événements transmis |
+| reprise | [journal](u24-p-reprise.log) | 16:55:52Z | OpenBao descellé, TSA et Chains recréées, un passage d'horodatage |
+| publier | [journal](u24-p-publier.log) | 16:56:05Z | packaging `ab1cede7…` et pipeline `796599e3…`, deux poussées chacun, sous `16-u24` |
+| fermeture | [journal](u24-p-fermeture.log) | 17:07:19Z | `p-16-u24-fermeture-1`, 261 s ; fermeture **`b150110f…`**, égale au calcul couche par couche |
+| vm-arreter | [journal](u24-p-vm-arreter.log) | 17:17:24Z | joué après le banc de D ; trois VM éteintes en 97 s |
+
+- **Provenance** : un sujet, la fermeture ; elle cite la pipeline, `18d7f11a…`, `7fa92ad3…`, les deux images et les deux `InRelease` de noble, et aucune des six empreintes exclues. Le même contrôle avait d'abord été joué avec succès sur la provenance de Debian 12.
+- **Horodatage** : de 0 à 2 referrers, 68 s après la fin du run.
+- **Hors prédiction** : une couche `.sig` est apparue sous la fermeture, comme prévu possible au journal.
+- **Relecture** : ces résultats n'ont pas été relus.

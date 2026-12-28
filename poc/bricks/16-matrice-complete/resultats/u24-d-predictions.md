@@ -112,3 +112,29 @@ Ni la résolution des bundles, ni Chains, ni la porte. Un seul build : la répé
 ## Accord reçu
 
 « P et banc de D », réponse « 1 » du 2026-12-28T16:23:26Z. Portée et essais à blanc : [prédictions de P](u24-p-predictions.md), sections « Accord demandé » et « Accord reçu ». Les étapes `retrait` et `banc` sont écrites ; ni l'une ni l'autre n'est lancée avant la fin de P à 0 écart.
+
+## Résultat du retrait et du banc (28/12/2026)
+
+**UD-6 à UD-17 tenues, 0 écart.** Le verrou noble n'est plus un simple candidat : le premier `sbuild` sur ce chroot l'a confirmé.
+
+**Retrait** ([journal](u24-d-retrait.log), fini à 17:08:00Z) : douze objets archivés (`16/u24-r13-b-archives`) puis supprimés, aucun autre run ni volume disparu, `c04cb4ae…` toujours servie avec ses deux enveloppes. Place : 6 070 puis 7 485 Mio, soit **1 415 Mio rendus** (calcul : 1 413).
+
+**Banc** ([journal](u24-d-banc.log), de 17:08:09Z à 17:15:27Z, 438 s) :
+
+| Critère | Mesuré |
+|---|---|
+| UD-7 garde de place | 17 % resteraient, seuil 15 % |
+| UD-9 chroot dans l'image | `3ec94193…`, celui de B et de l'essai local |
+| UD-9 construction | sous Kata, `sbuild` rc 0 en 328 s (Debian 12 : 278 s) ; quatre témoins réseau en échec ; 0 ligne apt en http(s) |
+| UD-10 `Installed-Build-Depends` | 150, aucune différence avec le verrou |
+| UD-11 installés au build | 34, aucune différence ; aucun `pseudo` |
+| UD-12 compression | `.tar.xz` |
+| UD-13 binaire | `ce1a6502…`, celui de Debian 13 et de Debian 12 |
+| UD-14 deb | `sample-app_1.0.0-4~ubuntu2404u1_amd64.deb`, quatre fichiers, `89aa7ad0…` |
+| UD-15 **`D_ATTENDU`** | **`9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d`** |
+
+- **Relevés** : `Build-Origin: Ubuntu` ; `Build-Tainted-By` : `merged-usr-via-aliased-dirs` et `usr-local-has-programs`, comme attendu.
+- **Retrait des objets du banc** : deux pods et volume absents, relus. Aucun run apparu.
+- **Place après le banc** : 5 986 Mio libres sur `sc-build` à 17:15:39Z, l'image du constructeur restant en cache.
+- **Limites** : un seul build, donc pas encore de preuve de reproductibilité ; ni bundle résolu, ni Chains, ni porte. C'est l'objet de l'envoi 2.
+- **Relecture** : ces résultats n'ont pas été relus.

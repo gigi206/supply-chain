@@ -317,3 +317,5 @@
 16 Ubuntu 24.04 : B de la racine Debian 13, tenu	2026-12-27T11:58:16Z	image c04cb4ae égale au banc, PipelineRun de 430 s sans relance ; signée, horodatée ; 1 contrôle en écart (dépôt créé par le scan quotidien rattrapé à l'allumage) ; VM éteintes
 16 Ubuntu 24.04 : essai local du packaging de P	2026-12-27T12:35:35Z	3 passages, 0 écart au dernier ; Node amont et debian/rules essayés dans le chroot de l image ; binaire ce1a6502 égal à Debian 13 et 12 ; version sans point et deb en xz
 16 Ubuntu 24.04 : P et banc de D préparés à sec	2026-12-27T12:44:12Z	fermeture prédite b150110f, packaging ab1cede7, copie de construire-deb 5028a253 ; retrait du volume de B nécessaire au banc (12,3 pour cent libres sinon, seuil 15) ; rien de signé
+16 Ubuntu 24.04 : P tenu	2026-12-28T17:07:19Z	« 1 » (16:23:26Z) ; packaging ab1cede7, pipeline 796599e3, fermeture b150110f égale au calcul ; PipelineRun de 261 s sans relance ; signée, horodatée ; 0 écart
+16 Ubuntu 24.04 : banc de D tenu	2026-12-28T17:15:27Z	run de B retiré, 1 415 Mio rendus ; sbuild noble 328 s sous Kata ; verrou confirmé (150 et 34) ; binaire ce1a6502 ; D_ATTENDU 9a39e898 ; 0 écart ; VM éteintes à 17:17:24Z
