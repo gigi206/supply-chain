@@ -1,0 +1,31 @@
+# u24-q-pose.sh temoin, 2026-12-28T21:18:52Z, 897ff4da, script fb543276c5f35652
+accord du propriétaire, recopié : « Poser : « 1 », 2026-12-28T21:08:50Z »
+OK   QS-1 liste de HEAD : empreinte : 2a44a9dd6e01fb6a
+OK   QS-1 liste du dépôt : empreinte : 2a44a9dd6e01fb6a
+OK   deb en service lu dans pose.sh : 1|sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   deb noble lu dans u24-d2-build.log : 1|sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+OK   QS-2 liste du cluster : 1dbe9f5bb4c0e1c6
+OK   QS-2 liste d'avant sauvée : 1dbe9f5bb4c0e1c6
+OK   policy.yaml du cluster = dépôt : 4b66ea3fd0849315
+OK   porte.rego du cluster = dépôt : f16c81acc094b3f2
+OK   QS-9 autres clés, avant : 7a27c02b
+OK   patch à blanc accepté par l'API
+OK   patch à blanc, test faux : refusé, et pas faute d'accès : oui
+OK   liste du cluster après les deux essais à blanc : 1dbe9f5bb4c0e1c6
+OK   PipelineRuns en cours dans builds : 0
+OK   Jobs en cours dans porte : 0
+## Job 1 : builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, liste en service
+VERDICT|16-u24q-avant-trixie-211852|true||trusted_task.tagged|22|ok|8/8 enveloppe(s) couverte(s), 10 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-deb|ok|1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-deb
+OK   QS-3 Job 1 : succès, violations, avertissements : true||trusted_task.tagged
+OK   QS-4 Job 1 : règles porte.* parmi les succès : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+OK   QS-5 Job 1 : horodatage ; enveloppes ; VSA : ok|ok ; 8/8
+relevé (non compté) QS-5 Job 1, scan : ok (prédit : ok ou refus)
+## Job 2 : builds/sample-app-ubuntu2404@sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d, liste en service (témoin négatif)
+VERDICT|16-u24q-avant-noble-211922|false|porte.fermeture_plateforme,trusted_task.trusted|trusted_task.tagged|3|ok|2/2 enveloppe(s) couverte(s), 2 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-ubuntu2404 ; cosign : no matching attestations: |refus|scan.scan_present ; 0 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-ubuntu2404 ; cosign : no matching attestations: 
+OK   QS-6 Job 2 : succès de ec : false
+OK   QS-6 Job 2 : violations : porte.fermeture_plateforme,trusted_task.trusted
+OK   QS-7 Job 2 : horodatage, VSA, scan ; enveloppes : ok|toutes|refus|refus ; 2/2
+OK   QS-7 Job 2 : scan.scan_present parmi les codes du scan : oui
+     règles porte.* parmi les succès du Job 2 (relevé) : porte.construction_kata,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+écarts sans arrêt : 0
+# fin 2026-12-28T21:19:31Z, code 0

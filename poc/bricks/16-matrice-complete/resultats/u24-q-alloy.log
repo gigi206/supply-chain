@@ -1,0 +1,9 @@
+# u24-q-vm.sh alloy, 2026-12-28T21:18:44Z, HEAD 897ff4da, script 9400e7582a3abdb9
+accord du propriétaire, recopié : « Poser : « 1 », 2026-12-28T21:08:50Z »
+OK   redemarrer.sh : suivi et égal à HEAD
+OK   fonctions extraites de redemarrer.sh : 2
+Alloy relancé, actif depuis 2026-12-28T21:18:45Z
+OK   Events transmis après la relance (360 ligne(s) au compteur)
+OK   Alloy relancé, événements transmis, observateur sans erreur : oui
+OK   lignes d'événements lues dans Loki par Grafana (14) : oui
+# fin de l'étape alloy : 2026-12-28T21:18:52Z
