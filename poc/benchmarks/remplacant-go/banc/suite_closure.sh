@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publier avec la fermeture de closure : préparation à sec (cadrage-suite.md, SU-1 à SU-7). Rien n'est signé avec une vraie clé, rien n'est écrit
+# Publier avec la fermeture de closure : préparation à sec (cadrage-suite.md, SU-1 à SU-7 ; cadrage-mise-en-service.md, MS-1 à MS-6). Rien n'est signé avec une vraie clé, rien n'est écrit
 # hors de ce dépôt et d'un dossier temporaire ; Zot et clés sont jetables. La branche principale est lue par git, jamais modifiée.
 #   rendre     écrit suite/ : deux pipelines d'essai non signées et le correctif de la liste revue
 #   pipelines  SU-1, SU-2   liste  SU-3   porte  SU-4, SU-5 (télécharge conforma/policy au commit de la porte)   image  SU-6, SU-7
@@ -11,10 +11,11 @@ C=$HOME/.cache/supply-chain-argo-l3; P=$HOME/.cache/supply-chain-poc; O=$P/outil
 REG=sc-stockage.poc.test:5000; PUB=$P/08/pki/taches.pub
 CLOSURE=$REG/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
 HERMETO=$REG/builds/fermetures/sample-app-sources@sha256:50dc73f72d04be852a04f5de86683f4afee9ffdc78144124cbfbb7dbf454bd21
-T1=fc02f34e5c76131c124e5a9e9eeca6a3cbe400c4ec4bc26b2ec1a541f874dcd7; T2=0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0
+T1=6a97118d4241c997e8246c649fbf43422b185d3ee168067b16e0679a225e71ff; T1_ANCIENNE=fc02f34e5c76131c124e5a9e9eeca6a3cbe400c4ec4bc26b2ec1a541f874dcd7;   # 28/12 ; 25/12, retirée du correctif
+T2=0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0
 LISTE=poc/bricks/08-trust-plane/politique/porte/taches.yml; COMMIT=6391fd437f26696847041be3226bbbf633f55a2f; DEPOT_GIT=https://sc-stockage.poc.test:3000/workspace/sample-app.git
 F_CLOSURE=$C/remplacant-go/pod-publier/f/saine; F_HERMETO=$P/08/travail/construction/relu-fermeture; DIST=$P/08/travail/voie-d/entrees/src/web/dist; MIROIR=$C/tache/forgejo/sample-app.git
-REEL=$C/remplacant-go/tekton-reel/enonces.jsonl; DEB4=$P/07d/construction-go-4/prov.json; FDEB=$P/07d/fermeture-go/prov.json; F2=$P/03/f2/prov.json; IMG=$P/08/travail/construction/prov.json
+REEL=$C/remplacant-go/tekton-reel-2/att.json; RUN1=2142d52c-92f3-447b-b33b-b7f950af00d9; RUN2=b71736c5-8c22-4e0b-afde-4af3d990e7fd; DEB4=$P/07d/construction-go-4/prov.json; FDEB=$P/07d/fermeture-go/prov.json; F2=$P/03/f2/prov.json; IMG=$P/08/travail/construction/prov.json
 DONNEES=$P/chains-v0300/regles/donnees.json; CPOL_COMMIT=ebd3fbd270297c15f590f4023360465ffb41d4fe
 N=0; KO=0; pids=()
 attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
@@ -32,14 +33,14 @@ src, dst, t1, t2 = sys.argv[1:]; s = open(src, encoding="utf-8").read()
 def apres(s, ancre, bloc):
     assert s.count(ancre) == 1, (s.count(ancre), ancre); return s.replace(ancre, ancre + bloc)
 s = apres(s, "    - ref: sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f\n", f"""\
-    # ADR 0009, closure (remplaçant de Hermeto) : poc/benchmarks/remplacant-go/pod/prefetch-gomod.closure.signee.yaml, signée le 24/12/2026,
-    # image plateforme/outils-prefetch-closure@92150d07 ; types gomod et npm. Jouée dans un pod d'essai (23/12) puis dans Tekton (25/12, run
-    # closure-prefetch-1). La porte l'accepte pour toute fermeture applicative, pas seulement celle de l'essai
+    # ADR 0009, closure (remplaçant de Hermeto) : poc/benchmarks/remplacant-go/pod/prefetch-gomod.closure-da50a7cc.signee.yaml, signée le
+    # 27/12/2026, image plateforme/outils-prefetch-closure@6f9359b1 ; types gomod et npm. Jouée dans un pod d'essai (27/12) puis dans Tekton
+    # (28/12, run closure-prefetch-2). La version du 24/12 (fc02f34e) n'est pas inscrite. La porte l'accepte pour toute fermeture applicative, pas seulement celle de l'essai
     - ref: sha256:{t1}
 """)
 s = apres(s, "    - ref: sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135\n", f"""\
     # ADR 0009, closure : poc/benchmarks/remplacant-go/pod/publier-fermeture.closure.signee.yaml (version 3), signée le 25/12/2026 ; refuse de
-    # publier une fermeture dont closure.json porte un refus, et publie tous les fichiers de la fermeture. Même run d'essai
+    # publier une fermeture dont closure.json porte un refus, et publie tous les fichiers de la fermeture. Mêmes runs d'essai
     - ref: sha256:{t2}
 """)
 open(dst, "w", encoding="utf-8").write(s)
@@ -123,7 +124,11 @@ remplace() { # énoncé résultat référence@digest
 etape_porte() {
   local h d s; bib; h=$(jq -r 'select([.predicate.buildDefinition.resolvedDependencies[] | select(.name == "pipelineTask")] | length == 2) | "\(.subject[0].name)@sha256:\(.subject[0].digest.sha256)"' "$F2" | sort -u)
   d=$REG/builds/fermetures/sample-app-deb@sha256:e47f8719bf358ce1288539a5f8947d35f6809123f48006f38334e9a5e77768c7
-  jq -n --arg d "$d" --arg c "$CLOSURE" --arg h "$h" --slurpfile g "$F2" --slurpfile f "$FDEB" --slurpfile e "$REEL" 'def a($l): {success: true, errors: [], attestations: [$l[] | {statement: .}]}; {($d): a($f), ($c): a($e), ($h): a($g)}' > "$W/v.json"
+  jq -c '.payload | @base64d | fromjson' "$REEL" > "$W/reel.jsonl"
+  jq -n --arg d "$d" --arg c "$CLOSURE" --arg h "$h" --slurpfile g "$F2" --slurpfile f "$FDEB" --slurpfile e "$W/reel.jsonl" 'def a($l): {success: true, errors: [], attestations: [$l[] | {statement: .}]}; {($d): a($f), ($c): a($e), ($h): a($g)}' > "$W/v.json"
+  for x in "run1|$RUN1" "run2|$RUN2"; do jq --arg c "$CLOSURE" --arg r "${x#*|}" '(.[$c].attestations) |= map(select(.statement.predicate.runDetails.metadata.invocationId == $r))' "$W/v.json" > "$W/v-${x%%|*}.json"; done; cp "$W/v.json" "$W/v-tous.json"
+  attendu "MS-3 énoncés de la fermeture closure : tous, run 1, run 2" "$(for x in tous run1 run2; do jq --arg c "$CLOSURE" '.[$c].attestations | length' "$W/v-$x.json"; done | paste -sd' ')" "4 1 1"
+  attendu "MS-3 tâche de prefetch citée : run 1, run 2" "$(for x in run1 run2; do jq -r --arg c "$CLOSURE" '.[$c].attestations[].statement.predicate.buildDefinition.resolvedDependencies[] | select((.uri // "") | endswith("tekton/tasks/prefetch-gomod")) | .digest.sha256[0:8]' "$W/v-$x.json" | sort -u; done | paste -sd' ')" "${T1_ANCIENNE:0:8} ${T1:0:8}"
   for x in service corrigee; do sed 's#^\(  oci://.*/prefetch-deb:\)$#\1\n    - ref: sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5#' "$W/$x.yml" > "$W/$x-deb.yml"; done
   attendu "liste de base du deb : référence ajoutée" "$(diff "$W/service.yml" "$W/service-deb.yml" | grep -c '^>')" 1
   jq -c . "$DEB4" | sed -n 1p > "$W/deb.jsonl"; jq -c 'select([.predicate.buildDefinition.resolvedDependencies[] | select(.name == "pipelineTask")] | length == 3)' "$IMG" | sed -n 1p > "$W/image.jsonl"
@@ -136,6 +141,16 @@ etape_porte() {
   attendu "SU-5 image réelle, Hermeto, liste en service" "$(juge "$W/image.jsonl" "$W/service.yml")" "$s"; attendu "SU-5 image, closure, liste en service" "$(juge "$W/image-c.jsonl" "$W/service.yml")" "porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) $s"
   attendu "SU-5 image réelle, Hermeto, liste corrigée" "$(juge "$W/image.jsonl" "$W/corrigee.yml")" "$s"; attendu "SU-5 image, closure, liste corrigée" "$(juge "$W/image-c.jsonl" "$W/corrigee.yml")" "$s"
   attendu "témoin : entrée avec une signature, deb, closure, liste corrigée" "$(juge "$W/deb-c.jsonl" "$W/corrigee-deb.yml" '{"signatures": [{}]}')" "aucun refus"
+  # deux générations de preuves sur la même fermeture : la porte juge-t-elle la tâche de prefetch, ou seulement la fermeture ?
+  for x in service corrigee; do sed "s#^    - ref: sha256:$T1\$#    - ref: sha256:$T1_ANCIENNE#" "$W/$x.yml" > "$W/ancienne.yml"; [ "$x" = corrigee ] && attendu "MS-3 liste témoin : référence du 25/12 à la place" "$(refs "$W/ancienne.yml" prefetch-gomod)" "$(refs "$W/service.yml" prefetch-gomod) ${T1_ANCIENNE:0:8}"; done
+  sed 's#^\(  oci://.*/prefetch-deb:\)$#\1\n    - ref: sha256:4dac0609a5d1d980501f4f08cdeb0916912b4f3accd9cf56fea456a399e793a5#' "$W/ancienne.yml" > "$W/ancienne-deb.yml"
+  for x in "service|run1|non" "service|run2|non" "service|tous|non" "corrigee|run1|non" "corrigee|run2|oui" "corrigee|tous|oui" "ancienne|run1|oui" "ancienne|run2|non"; do IFS='|' read -r l g a <<< "$x"; cp "$W/v-$g.json" "$W/v.json"
+    attendu "MS-3 deb, liste $l, preuves $g" "$(juge "$W/deb-c.jsonl" "$W/$l-deb.yml")" "$([ $a = oui ] && echo "$s" || echo "porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) $s")"
+    attendu "MS-3 image, liste $l, preuves $g" "$(juge "$W/image-c.jsonl" "$W/$l.yml")" "$([ $a = oui ] && echo "$s" || echo "porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) $s")"; done; cp "$W/v-tous.json" "$W/v.json"
+  # artefact en service qui recevrait une seconde provenance, celle d'une construction avec closure : même digest, deux énoncés
+  cat "$W/deb-h.jsonl" "$W/deb-c.jsonl" > "$W/deb-2.jsonl"; cat "$W/image.jsonl" "$W/image-c.jsonl" > "$W/image-2.jsonl"
+  attendu "MS-4 deb à deux provenances, liste en service" "$(juge "$W/deb-2.jsonl" "$W/service-deb.yml")" "porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) $s"; attendu "MS-4 deb à deux provenances, liste corrigée" "$(juge "$W/deb-2.jsonl" "$W/corrigee-deb.yml")" "$s"
+  attendu "MS-4 image à deux provenances, liste en service" "$(juge "$W/image-2.jsonl" "$W/service.yml")" "porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) $s"; attendu "MS-4 image à deux provenances, liste corrigée" "$(juge "$W/image-2.jsonl" "$W/corrigee.yml")" "$s"
   printf 'trusted_tasks: {}\n' > "$W/vide.yml"; echo "     témoin, liste vide : $(juge "$W/image.jsonl" "$W/vide.yml" | cut -c1-200)"
 }
 
