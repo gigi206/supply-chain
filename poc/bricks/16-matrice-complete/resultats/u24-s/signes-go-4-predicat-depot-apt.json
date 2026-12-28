@@ -1,0 +1,54 @@
+{
+  "chainsProvenance": {
+    "chainsPublicKeySha256": "815d0fbebf2c43491e8ed7668ec36049e8538c6e6b4a4192f790c4004344c6a3",
+    "envelopes": 2,
+    "timestampTokens": "non vérifiés par cette étape",
+    "transparencyLog": "non (PoC hors ligne)",
+    "verifiedAt": "2026-12-28T21:47:57Z",
+    "verifiedWith": "cosign verify-attestation --type slsaprovenance1, clé publique de Chains (brique 08)"
+  },
+  "covers": [
+    {
+      "path": "dists/poc/InRelease",
+      "sha256": "ecabd56c2040b7e19b34f073dd88885ac3c10bcec98cea98438ef9d93297edbc"
+    },
+    {
+      "path": "dists/poc/Release",
+      "sha256": "a3d26b416ba969c73e2f1c9a99a48771c1dafef60db271c03a313f92c10c069d"
+    },
+    {
+      "path": "dists/poc/Release.gpg",
+      "sha256": "965aac3c0173702c51fd083cbb966eb697c361275e2fe6f726ceb026c4a915dc"
+    },
+    {
+      "path": "dists/poc/main/binary-amd64/Packages",
+      "sha256": "814a26bce06a4930d1b9b781ed8e1739be2550bb37ae47e54170ff669f426de3"
+    },
+    {
+      "path": "dists/poc/main/binary-amd64/Packages.gz",
+      "sha256": "d377b225f8b3f366546c06d48d4fb75c3e11b61f33d057ae15ca1d9196e2eace"
+    },
+    {
+      "path": "pool/main/s/sample-app/sample-app_1.0.0-4~ubuntu2404u1_amd64.deb",
+      "sha256": "89aa7ad00fdc938293c752023ada5175fc89dba71fa464ec57ccbc413ecbdd94"
+    }
+  ],
+  "link": "repository",
+  "openpgp": {
+    "fingerprint": "29BA1C48A39C099B7070DCD8C0658591BCF03A86",
+    "publicKeySha256": "20bcaf436ddf28d4a6c0f69384832bb558f5ce6ddc5948da8a801bcd05b749e7"
+  },
+  "signed": {
+    "repository": "signes/depot-apt-ubuntu2404",
+    "root": "dists/poc/InRelease"
+  },
+  "tools": "apt-utils 3.0.3;gnupg 2.4.7-21+deb13u1;gpg 2.4.7-21+deb13u1+b5;gpgv 2.4.7-21+deb13u1+b5;gzip 1.13-1+deb13u1",
+  "unsigned": {
+    "file": {
+      "name": "sample-app_1.0.0-4~ubuntu2404u1_amd64.deb",
+      "sha256": "89aa7ad00fdc938293c752023ada5175fc89dba71fa464ec57ccbc413ecbdd94"
+    },
+    "manifest": "sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d",
+    "repository": "builds/sample-app-ubuntu2404"
+  }
+}

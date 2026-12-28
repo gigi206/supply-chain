@@ -1,0 +1,23 @@
+# u24-s.sh signes_publier, 2026-12-28T21:47:52Z, c336af01, script 6f5032c3739cfa94, journal u24-s-signes_publier.log
+accord du propriétaire, recopié : « S : « 1 », 2026-12-28T21:44:16Z »
+OK   US-7 signes/sample-app-ubuntu2404 avant la publication (code HTTP des tags) : 404
+OK   US-7 signes/depot-apt-ubuntu2404 avant la publication (code HTTP des tags) : 404
+étape publier commencée : 2026-12-28T21:47:52Z ; c336af01 ; signes-go-4.sh 18a6c0005eabc82e… ; lien-go-4.py a6337a59d1d3774d… ; o5-signes.py 329c60eaeab808a4… ; o5-lien.py 3230ff72eeaf043f… ; accord du propriétaire, recopié : « S : « 1 », 2026-12-28T21:44:16Z »
+OK   valeurs archivées relues (o5-signes.py attendus)
+OK   heure 21:47 UTC : hors de la fenêtre 23:30-08:00 UTC
+OK   digests de construire (journal archivé = dossier) : depot-apt 5c0fd559dfa2… ; deb = manifeste non signé 9a39e898b5df…
+OK   configuration de registre de poc-lien présente (mode 600, non lue par la session)
+OK   tiré en anonyme : builds/sample-app-ubuntu2404@sha256:9a39e898b5df…
+OK   builds/sample-app-ubuntu2404 : layout contrôlé (o5-zot-controle.py), un seul fichier de sha256 archivé
+OK   poussé par poc-lien : signes/sample-app-ubuntu2404@sha256:9a39e898b5df…
+OK   relu en anonyme : signes/sample-app-ubuntu2404@sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+OK   signes/sample-app-ubuntu2404 : aucun tag
+OK   poussé par poc-lien : signes/depot-apt-ubuntu2404@sha256:5c0fd559dfa2…
+OK   relu en anonyme : signes/depot-apt-ubuntu2404@sha256:5c0fd559dfa2f32e5573701b72b6be8477de9adb5d4dc53f04c39b99caa73497
+OK   signes/depot-apt-ubuntu2404 : aucun tag
+à effacer après archivage (chemin littéral) : ~/.cache/supply-chain-poc/16/u24-s/signes/publier
+étape publier finie : 2026-12-28T21:47:56Z
+OK   K3 : aucune ligne de bloc privé dans le journal
+OK   K5 : valeur du secret lien absente du journal et du dossier de l'étape
+OK   K6 : ni mot de passe, ni hash, ni chaîne d'authentification de poc-lien dans le journal et le dossier de l'étape
+# fin 2026-12-28T21:47:56Z, code 0
