@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2154   # here, repo, REG, REG_HOTE, SAMPLE_APP, TETE_J2, DEPOT_BUNDLES : définis par politique.sh et commun.sh
 # closure, décision 1 : pose de la liste revue de 4d10f2b7 (26 références) dans la ConfigMap porte/porte, clé taches.yml seule.
-# Prédictions : cadrage-pose-liste.md (PL-1 à PL-8). Modèle : 16-matrice-complete/d12-q-pose.sh (juger et passage de politique.sh,
-# retour automatique). Deux changements face au modèle : l'image en service est jugée aussi, car elle passe par les deux mêmes
+# Prédictions : cadrage-pose-liste.md (PL-1 à PL-8). Modèle : 16-matrice-complete/d12-q-pose.sh (juger de politique.sh, retour
+# automatique), sans son attente d'un passage d'horodatage : elle dépend d'OpenBao, et les artefacts jugés sont déjà horodatés. Deux changements face au modèle : l'image en service est jugée aussi, car elle passe par les deux mêmes
 # dépôts de tâches ; le patch porte un test de l'ancienne valeur, donc il n'écrase jamais une liste posée par quelqu'un d'autre.
 # Étapes (un journal existant n'est jamais réécrit) :
 #   temoin  lecture, sauf trois Jobs de la porte : liste du cluster = f09d666e, sauvée ; jugés avec elle : deb et image en service
@@ -96,13 +96,12 @@ retour_auto() {
 }
 
 etape_temoin() {
-  local c v
+  local c x
   accord; listes
   c=$(cm_taches | empreinte); attendu "PL-1 liste du cluster" "$c" "$AVANT"
   cm_taches > "$T/taches-avant.yml"; attendu "PL-1 ancienne liste sauvée" "$(empreinte < "$T/taches-avant.yml")" "$c"
   for x in policy.yaml porte.rego; do attendu "PL-1 $x du cluster = principale" "$(cm | jq -j --arg k "$x" '.data[$k]' | empreinte)" "$(git -C "$repo" show "$PRINCIPALE:${LISTE%/*}/$x" | empreinte)"; done
   calme; find "$T" -maxdepth 1 \( -name '*.verdict' -o -name '*.nom' \) -delete
-  v=$(passage "$(date -u +%Y-%m-%dT%H:%M:%SZ)"); echo "passage d'horodatage $v"
   echo "## deb en service, ancienne liste"; juge avant-deb "$DEB"
   attendu "PL-2 deb en service : succès, violations, avertissements" "$(trois "$(cat "$T/avant-deb.verdict")")" "true||trusted_task.tagged"
   echo "## image en service, ancienne liste"; juge avant-image "$IMG"
@@ -114,7 +113,7 @@ etape_temoin() {
 }
 
 etape_pose() {
-  local v x
+  local x
   accord; listes
   for x in deb image essai; do [ -s "$T/avant-$x.verdict" ] || { echo "KO   témoin absent : $x (étape temoin d'abord)" >&2; exit 1; }; done
   attendu "témoins complets, de moins de deux heures" "$([ -s "$T/temoin.ok" ] && [ $(($(date -u +%s) - $(cat "$T/temoin.ok"))) -lt 7200 ] && echo oui || echo non)" oui
@@ -127,7 +126,6 @@ etape_pose() {
   for x in $AJOUTEES; do attendu "PL-4 référence $x" "$(cm_taches | refs | grep -c "^$x" || true)" 1; done
   attendu "PL-4 références en tout ; d'avant, absentes" "$(cm_taches | refs | wc -l) ; $(comm -23 <(refs < "$T/taches-avant.yml" | sort) <(cm_taches | refs | sort) | wc -l)" "$NB_APRES ; 0"
   attendu "PL-4 autres clés inchangées" "$(autres_cles)" "$AUTRES"
-  v=$(passage "$(date -u +%Y-%m-%dT%H:%M:%SZ)"); echo "passage d'horodatage $v"
   echo "## deb en service, liste posée"; juge apres-deb "$DEB"
   echo "## image en service, liste posée"; juge apres-image "$IMG"
   for x in deb image; do

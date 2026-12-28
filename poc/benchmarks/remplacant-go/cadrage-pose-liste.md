@@ -57,14 +57,15 @@ Script : [banc/pose_liste.sh](banc/pose_liste.sh), sur le modèle de la pose de 
 
 ## Verdicts de la répétition (écrits le 2026-12-28T20:15:22Z)
 
-Journal : [resultats/pose-liste-repetition.txt](resultats/pose-liste-repetition.txt), 21 contrôles, 0 écart, de 2026-12-28T20:14:48Z à 20:15:09Z. **R-1 à R-15 tenues, au troisième passage.** Rien joué dans le cluster : PL-1 à PL-8 restent à mesurer.
+Journal : [resultats/pose-liste-repetition.txt](resultats/pose-liste-repetition.txt), 21 contrôles, 0 écart, de 2026-12-28T20:15:44Z à 20:16:07Z. **R-1 à R-15 tenues, au quatrième passage** (le troisième l'était déjà ; rejoué après le point 5). Rien joué dans le cluster : PL-1 à PL-8 restent à mesurer.
 
-Les deux premiers passages ont montré quatre erreurs de la session, toutes corrigées après mesure :
+Les deux premiers passages ont montré quatre erreurs de la session, une relecture une cinquième, toutes corrigées après mesure :
 1. **Script** : chemin faux du gabarit du Job. Le témoin s'arrêtait à chaque fois, sans rien écrire.
 2. **Banc** : cinq cas d'arrêt sortaient « OK » à cause de cette erreur, et non du contrôle visé. Le banc vérifie maintenant le motif de chaque arrêt, pas seulement qu'il a lieu.
 3. **Banc** : une variable de boucle écrasée donnait le même cas aux trois retours automatiques.
 4. **Attendu de R-13** : deux écarts PL-6 sont consignés (le refus, et la règle absente des succès), un seul était attendu.
+5. **Script** : il attendait, comme le modèle, un passage du job d'horodatage, y compris après le patch. Ce job lit un secret dans OpenBao, scellé à chaque allumage : l'attente pouvait dépasser son délai et provoquer un retour pour rien. **La répétition ne l'a pas vu**, le faux cluster répondait toujours. Attente retirée : les artefacts jugés sont déjà horodatés.
 
 ## Pour jouer, sous accord
 
-Rallumer les VM et relancer Alloy ([banc/allumer_vm.sh](banc/allumer_vm.sh)), attendre dix minutes après « Cilium prêt », puis `temoin`, `pose` et, quelques minutes après, `loki`. OpenBao peut rester scellé : ce script ne signe rien (*lu*, non mesuré). À coordonner avec la session de la brique 16.
+Rallumer les VM et relancer Alloy ([banc/allumer_vm.sh](banc/allumer_vm.sh)), attendre dix minutes après « Cilium prêt », puis `temoin`, `pose` et, quelques minutes après, `loki`. OpenBao peut rester scellé : le script ne signe rien et le Job de la porte ne l'appelle pas (*lu* : aucune mention dans `porte-job.yaml` ; non mesuré). À coordonner avec la session de la brique 16.
