@@ -182,5 +182,5 @@ Réponse du propriétaire : « 1 », le 2026-12-28T16:23:26Z, soit l'option 1, �
 
 - **Provenance** : un sujet, la fermeture ; elle cite la pipeline, `18d7f11a…`, `7fa92ad3…`, les deux images et les deux `InRelease` de noble, et aucune des six empreintes exclues. Le même contrôle avait d'abord été joué avec succès sur la provenance de Debian 12.
 - **Horodatage** : de 0 à 2 referrers, 68 s après la fin du run.
-- **Hors prédiction** : une couche `.sig` est apparue sous la fermeture, comme prévu possible au journal.
+- **Non prédit** : une couche `.sig` apparue sous la fermeture, comme pour celle de Debian 12.
 - **Relecture** : ces résultats n'ont pas été relus.
