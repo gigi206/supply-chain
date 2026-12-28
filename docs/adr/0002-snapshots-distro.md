@@ -143,3 +143,15 @@ Toutes sur l'hôte, sans réseau sauf T1, avec un Zot jetable (Zot 2.1.22 et ora
 - Seule la fermeture compte ensuite : `builds/fermetures/sample-app-deb12@2ba7f426`.
 
 Lecture de la session : l'écart au doc 00, §11, hérité de la 06 et de la 07d, s'étend à bookworm. Que la fermeture deb remplisse les critères de l'archive de l'utilisé (métadonnées signées complètes, résolution d'une dépendance nouvelle sans réseau) **n'est pas mesuré**. Question posée à 2026-12-08T10:50:38Z ([prédictions de Q](../../poc/bricks/16-matrice-complete/resultats/d12-q-predictions.md)).
+
+## Additif du 28/12/2026 (réponse « 1 » du propriétaire, 2026-12-28T20:46:03Z) : Ubuntu 24.04, brique 16
+
+La question nommait l'ajout de `snapshot.ubuntu.com` à cet ADR ; « 1 » valait « Continuer ». **La décision pour le rpm ne change pas.**
+
+Le point 5 laisse le deb sur `snapshot.debian.org`. Ubuntu 24.04 (noble) y ajoute **un second hôte, `snapshot.ubuntu.com`**.
+
+- Son verrou (152 paquets) est résolu hors ligne, par une simulation d'apt sur les index en cache ([L2c](../../poc/bricks/16-matrice-complete/resultats/u24-l2c-predictions.md)), puis confirmé par le [banc de D](../../poc/bricks/16-matrice-complete/resultats/u24-d-predictions.md).
+- `prefetch-deb` tire ensuite les seuls paquets du verrou depuis un instantané daté unique, `ubuntu/20261210T000000Z`, qui sert `noble` et `noble-security`, en https avec un lot de certificats fixé par sha256 (pipeline signée [`prefetch-deb-sample-app.signee.yaml`](../../poc/bricks/16-matrice-complete/ubuntu2404/pipelines/prefetch-deb-sample-app.signee.yaml), lignes 19 et 23).
+- Seule la fermeture compte ensuite : `builds/fermetures/sample-app-ubuntu2404@b150110f`.
+
+Lecture de la session : l'écart au doc 00, §11, hérité de la 06 et de la 07d, s'étend à Ubuntu. Que la fermeture deb remplisse les critères de l'archive de l'utilisé (métadonnées signées complètes, résolution d'une dépendance nouvelle sans réseau) **n'est pas mesuré**. La durée de conservation de `snapshot.ubuntu.com` n'est pas établie ici.

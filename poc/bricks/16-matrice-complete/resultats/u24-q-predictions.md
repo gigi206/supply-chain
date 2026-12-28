@@ -90,6 +90,15 @@ Lancé sous l'accord permanent du 18/11. Script [`u24-q-banc.sh`](../u24-q-banc.
 
 `taches.yml` = la variante gardée, la marque `@ACCORD_Q@` remplacée par l'accord et son heure ; `ec opa test` rejoué sur le dépôt (39/39 prédit) ; un commit, à relire par le propriétaire avant toute poussée. Rien n'est posé.
 
+### Accord
+
+Réponse « **1** » du propriétaire à 2026-12-28T20:46:03Z (journal de la session), soit « Continuer (recommandé) ». Elle couvre trois choses :
+- la **borne de 80 h est levée** jusqu'à la fin d'Ubuntu 24.04 ;
+- l'ajout des quatre tâches à la liste **du dépôt**, après la pose de « closure » ;
+- l'additif à l'ADR 0002, écrit le jour même.
+
+Elle ne couvre ni la pose dans le cluster, ni signature, ni allumage, ni poussée.
+
 ## Étape 3 : pose et jugements (second accord, envoi à part)
 
 Script `u24-q-pose.sh`, à écrire après l'accord depuis `d12-q-pose.sh`. Quatre Jobs de la porte :
