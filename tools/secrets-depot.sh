@@ -26,6 +26,12 @@ for f in "$HOME"/.cache/supply-chain-poc/07d/secrets/openbao-lien.secret "$HOME"
   d=${f%/openbao-lien.secret}
   grep -v -e '^$' "$f" | awk 'length($0) >= 16' > "$M/motif-07d-${d##*/}-openbao-lien.secret" || true
 done
+# 16 (ajout du 28/12/2026) : secrets lien de S, un dossier par cible (Debian 12, Ubuntu 24.04), fichier nommé seulement.
+for f in "$HOME"/.cache/supply-chain-poc/16/secrets-*/openbao-lien.secret; do
+  [ -f "$f" ] || continue
+  d=${f%/openbao-lien.secret}
+  grep -v -e '^$' "$f" | awk 'length($0) >= 16' > "$M/motif-16-${d##*/}-openbao-lien.secret" || true
+done
 # 07a (ajout du 23/11/2026, brique 07b) : mot de passe OpenBao du propriétaire (pièce 2) et de poc-vex (pièce 4), fichiers nommés ;
 # authentification de poc-vex en base64, calculée sans argument.
 Z7="$HOME"/.cache/supply-chain-poc/07a/secrets

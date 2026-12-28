@@ -55,20 +55,35 @@ Fenêtre commune à toutes les étapes : **17:00 à 23:30 UTC** (la publication 
 - **US-1 tenue** ([journal](u24-s-openpgp_prealables.log), 21:32:10Z).
 - **US-2 et US-3 tenues** au premier passage ([journal](u24-s-openpgp_repetition.log), 21:32:10Z à 21:32:14Z), avec une clé jetable, effacée. Dans la racine Debian 13 (apt 3.0.3, sqv) et dans l'image Ubuntu 24.04 (**apt 2.8.4, gpgv**), deux dépôts admis, sept témoins refusés, deb téléchargé égal à `89aa7ad0`. Le contrôle de la signature SHA-1 cherche « SHA1 » sans tenir compte de la casse : le nom du dossier du témoin suffit à le satisfaire. Texte lu à la main : `untrusted digest algorithm: SHA1` (noble), `SHA1 is not considered secure` (Debian). Les deux refus viennent bien de SHA-1.
 
+## Choix repris de Debian 12, à confirmer dans la question
+
+Le propriétaire les avait tranchés le 08/12 pour Debian 12 seulement (13:01:51Z). Recommandation : les mêmes, pour que les cibles deb restent comparables.
+
+| Choix | Proposé | Prix |
+|---|---|---|
+| Signature | chaîne complète : OpenPGP, puis deux dépôts sous `signes/**` avec attestation de lien (exigence B8) | trois signatures « lien » (dont une d'essai), un secret de 72 h, quatre objets définitifs dans Zot |
+| Scan | CronJob quotidien neuf, 15:00 UTC | un scan, une signature et un referrer définitif par jour où les VM sont allumées |
+| `fraicheur-scan` | ne pas y toucher | ni série de fraîcheur ni alerte : seul le refus de la porte signale un scan trop vieux |
+
 ## Boîte de l'accord
 
-| Étape | Effets |
+| Étape | Commandes et effets |
 |---|---|
-| `openpgp_signer`, `signes_banc` | hôte, sans réseau : **une signature par la clé OpenPGP du PoC** ; banc simulé. VM éteintes |
-| `vm-demarrer`, `alloy`, `reprise` | trois VM allumées ; Alloy relancé (ssh, sudo sur `sc-stockage`) ; **OpenBao descellé** par `openbao.sh`, une signature témoin de la clé `chains` |
-| `scan_sec` | lectures de Zot et du cluster, `--dry-run=server` |
-| `lien_acces` | OpenBao, compte root lu par le script : **secret neuf** de 72 h au plus, une signature d'essai « lien », tentatives refusées sur les autres clés |
-| `signes_construire`, `signes_publier` | **Zot, définitif**, par `poc-lien` : `signes/sample-app-ubuntu2404`, `signes/depot-apt-ubuntu2404` |
-| `signes_attester`, `signes_verifier` | redirection locale vers OpenBao ; **deux signatures « lien »**, deux referrers définitifs ; vérification anonyme |
-| `scan_cible` | **CronJob `scan-sample-app-ubuntu2404` créé** (chaque jour à 15:00 UTC, VM allumées), un Job lancé : une signature du scanner, **un referrer définitif** sous `builds/scan/sample-app-ubuntu2404` |
-| `porte` | un Job de la porte, gardé (`juger` : suppression préalable du même nom, neuf) |
-| `grafana` | comptes de lignes, compte auditeur |
-| `vm-arreter` | trois VM éteintes |
+| `openpgp_signer`, `signes_banc` | hôte, sans réseau, VM éteintes : **une signature par la clé OpenPGP du PoC** ; banc à Zot et OpenBao simulés |
+| `vm-demarrer`, `alloy` | trois VM allumées ; attente par l'API, une lecture anonyme de Zot, Prometheus et Loki par l'auditeur ; Alloy relancé (ssh et sudo sur `sc-stockage`) |
+| `reprise` | `openbao.sh deverrouiller controle` : **clés de descellement** lues par le script, OpenBao descellé, une signature témoin par la clé `chains` |
+| `scan_sec` | `kubectl get`, `--dry-run=server` ; lectures anonymes de Zot (`vulndb/grype/tags/list`, dernier scan trixie) |
+| `lien_acces` | `kubectl exec` dans `openbao-0` avec le **compte root** : lecture des politiques et des clés Transit, **`bao token create`** (secret `lien-signature`, orphelin, 72 h, non renouvelable) ; onze essais avec ce secret, dont **une signature d'essai « lien »** et neuf refus attendus |
+| `signes_construire`, `signes_publier` | dépôt apt mis en layout ; `tags/list` des deux dépôts (absents attendus) ; **`oras cp` par `poc-lien`, définitif** : `signes/sample-app-ubuntu2404`, `signes/depot-apt-ubuntu2404` |
+| `signes_attester`, `signes_verifier` | **`kubectl port-forward`** vers OpenBao (127.0.0.1, fermé après) ; **deux `cosign attest`** par la clé « lien », deux referrers définitifs ; vérification anonyme et témoin à clé jetable |
+| `scan_cible` | **CronJob `scan-sample-app-ubuntu2404` créé** ; un Job lancé depuis lui. Le pod tire ses images de Zot, clone `sample-app` depuis Forgejo, lit `kv/scan/zot`, **signe par la clé « scanner »**, publie **un referrer définitif** sous `builds/scan/sample-app-ubuntu2404`, puis révoque son accès |
+| `porte` | un Job de la porte (`juger` : `kubectl delete job --ignore-not-found` du même nom, neuf, puis `create`) |
+| `grafana` | comptes de lignes, compte auditeur, au moins 5 min après `porte` |
+| `vm-arreter` | trois VM éteintes ; OpenBao se rescelle |
+
+**Restent** : dans Zot, les deux dépôts, leurs deux attestations et le referrer de scan ; dans le cluster, le CronJob, le Job de scan et le Job de la porte ; sur l'hôte, `16/u24-s/` et le secret sous `16/secrets-u24-s/` (jamais lu par la session).
+
+**Fenêtres** : `signes_publier` et `signes_attester` sont refusés de 23:30 à 08:00 UTC, `scan_cible` de 09:00 à 16:59 UTC. Si la réponse arrive trop tard pour les signes, tout attend 17:00 UTC le lendemain, pour un seul allumage. Seule la signature sur l'hôte peut partir avant.
 
 Les signes et le scan sont indépendants : un échec des signes n'arrête pas le scan.
 
@@ -87,3 +102,9 @@ Les signes et le scan sont indépendants : un échec des signes n'arrête pas le
 - S mesure un Job lancé à la main, pas un passage planifié.
 - La porte refusera encore `9a39e898`, faute de VSA (RV).
 - Un rejeu de zéro effacerait ces objets sans les refaire.
+- Le contrôle de la base de Grype lit la date de l'étiquette, pas celle de construction que juge la porte : d'où un jour de marge.
+- Le CronJob est rattrapé si les VM s'allument dans l'heure qui suit 15:00 UTC. Il échoue si OpenBao est scellé, comme les trois autres. Les `hors_fenetre` des anciens scripts ne connaissent pas cette fenêtre.
+
+## Relecture
+
+Le conseiller a relu après `7d92b49c`. Vérifié ensuite : aucun script de S n'appelle la TSA ; la porte lit bien `builds/scan/sample-app-ubuntu2404` (Job 4 de Q) ; l'identité de la clé du PoC ne nomme personne ; les `@` des journaux sont des digests ou du code. Ajoutés : `curl -q`, secrets de S dans `tools/secrets-depot.sh`, choix, boîte et limites ci-dessus. Ces retouches ne sont pas relues.

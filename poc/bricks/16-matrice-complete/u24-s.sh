@@ -64,7 +64,7 @@ echec() { echo "KO   $*" >&2; exit 1; }
 attendu() { [ "$2" = "$3" ] && echo "OK   $1 : $2" || echec "$1 : $2 (attendu : $3)"; }
 mesure() { [ "$2" = "$3" ] && echo "OK   $1 : $2" || { echo "ÉCART $1 : $2 (attendu : $3)"; ECARTS=$((ECARTS + 1)); }; }
 accord() { [ -n "${ACCORD:-}" ] || echec "accord nommé absent (ACCORD='…')"; echo "accord du propriétaire, recopié : « $ACCORD »"; }
-anon() { curl -fsS --cacert "$CA" "$@" < /dev/null; }
+anon() { curl -q -fsS --cacert "$CA" "$@" < /dev/null; }
 remplacer_texte() { # fichier ancien nouveau nombre-attendu : remplacement littéral, compté (copie de rejeu-bloc.sh)
   python3 -I - "$@" <<'PY'
 import sys
@@ -227,7 +227,7 @@ cronjob_noble() { # CronJob de S dans $TD/scan/cronjob.json (enveloppe de cronjo
 }
 nb_referrers() { # dépôt digest : nombre de referrers (0 si le dépôt n'existe pas encore : 404)
   local c
-  c=$(curl -sS --cacert "$CA" -o "$SC/referrers.json" -w '%{http_code}' "https://$REG_HOTE/v2/$1/referrers/$2" < /dev/null)
+  c=$(curl -q -sS --cacert "$CA" -o "$SC/referrers.json" -w '%{http_code}' "https://$REG_HOTE/v2/$1/referrers/$2" < /dev/null)
   case $c in 200) jq '.manifests | length' "$SC/referrers.json" ;; 404) echo 0 ;; *) echec "referrers de $1 : HTTP $c" ;; esac
 }
 env_val() { jq -r --arg n "$2" '[.spec.jobTemplate.spec.template.spec.initContainers[]?, .spec.jobTemplate.spec.template.spec.containers[]?
@@ -236,7 +236,7 @@ spec_autres() { local c; for c in "$CRON_TRIXIE" "$CRON_BOOKWORM"; do kubectl ge
 verifier_scan() { # US-9 : rendu, dry-run serveur, comparaison au CronJob du deb trixie en service ; rien d'écrit
   local d=${NOBLE##*@} ii id in base
   mkdir -p "$SC"
-  curl -fsS -o /dev/null --head --cacert "$CA" -H 'Accept: application/vnd.oci.image.manifest.v1+json' "https://$REG_HOTE/v2/${NOBLE%@*}/manifests/$d" < /dev/null \
+  curl -q -fsS -o /dev/null --head --cacert "$CA" -H 'Accept: application/vnd.oci.image.manifest.v1+json' "https://$REG_HOTE/v2/${NOBLE%@*}/manifests/$d" < /dev/null \
     && echo "OK   ${NOBLE:0:40}… présent dans Zot (anonyme)" || echec "$NOBLE absent de Zot"
   [ -s "$P07/resultats/scanner-cle-publique.pem" ] || echec "clé publique du scanner absente (07a)"
   [ -z "$(kubectl get cronjob -n scan "$CRON" -o name --ignore-not-found < /dev/null)" ] || echec "CronJob $CRON déjà présent"
@@ -260,7 +260,7 @@ verifier_scan() { # US-9 : rendu, dry-run serveur, comparaison au CronJob du deb
     "$(jq -S '.spec | del(.jobTemplate, .schedule)' "$SC/serveur.json" | sha256sum | cut -c1-16)" "$(jq -S '.spec | del(.jobTemplate, .schedule)' "$SC/trixie.json" | sha256sum | cut -c1-16)"
   mesure "US-9 scanner.sh de scan-config égal à l'arbre (lu, non réappliqué)" \
     "$(kubectl get configmap -n scan scan-config -o json < /dev/null | jq -j '.data["scanner.sh"]' | sha256sum | cut -c1-64)" "$(sha256sum < "$P07/politique/scanner.sh" | cut -c1-64)"
-  base=$(curl -fsS --cacert "$CA" "https://$REG_HOTE/v2/vulndb/grype/tags/list" < /dev/null | jq -r '.tags[]' | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' | sort | tail -1)
+  base=$(curl -q -fsS --cacert "$CA" "https://$REG_HOTE/v2/vulndb/grype/tags/list" < /dev/null | jq -r '.tags[]' | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' | sort | tail -1)
   mesure "US-9 base de Grype la plus récente ($base) : 3 jours au plus" "$([ -n "$base" ] && [ $(( ($(date -u +%s) - $(date -u -d "$base" +%s)) / 86400 )) -le 2 ] && echo oui || echo non)" oui
   mesure "referrers de ${d:0:19}… sous $DEPOT_SCAN avant" "$(nb_referrers "$DEPOT_SCAN" "$d")" 0
 }
@@ -338,7 +338,7 @@ etape_signes_publier() {
   local x
   accord
   for x in signes/sample-app-ubuntu2404 signes/depot-apt-ubuntu2404; do   # non mesuré pour Debian 12 ; relevé, sans arrêt (reprise possible)
-    mesure "US-7 $x avant la publication (code HTTP des tags)" "$(curl -sS --cacert "$CA" -o /dev/null -w '%{http_code}' "https://$REG_HOTE/v2/$x/tags/list" < /dev/null)" 404
+    mesure "US-7 $x avant la publication (code HTTP des tags)" "$(curl -q -sS --cacert "$CA" -o /dev/null -w '%{http_code}' "https://$REG_HOTE/v2/$x/tags/list" < /dev/null)" 404
   done
   ACCORD=$ACCORD bash "$TD/variantes/signes-go-4.sh" publier
 }
@@ -425,7 +425,7 @@ etape_porte() { # US-13 : Job porte-16-s-noble-HHMMSS, gardé (juger de politiqu
 }
 graf() { # expression début fin (secondes) : nombre de lignes dans la fenêtre de l'étape (jamais de corps de réponse)
   printf 'user = "auditeur:%s"\n' "$(cat "$O8/secrets/grafana-auditeur.password")" \
-    | curl -sS -K - --max-time 30 --cacert "$CA" "$GRAF/api/ds/query" -H 'Content-Type: application/json' \
+    | curl -q -sS -K - --max-time 30 --cacert "$CA" "$GRAF/api/ds/query" -H 'Content-Type: application/json' \
       -d "$(jq -nc --arg e "sum(count_over_time($1 [$(( $3 - $2 + 60 ))s]))" --arg f "$(( ($2 - 60) * 1000 ))" --arg t "$(( ($3 + 60) * 1000 ))" \
         '{queries:[{refId:"A",datasource:{uid:"loki"},expr:$e,queryType:"instant"}],from:$f,to:$t}')" \
     | jq -r 'if .results.A.frames == null then "illisible" else ([.results.A.frames[]? | (.data.values[1] // [])[-1]] | add // 0) end'
