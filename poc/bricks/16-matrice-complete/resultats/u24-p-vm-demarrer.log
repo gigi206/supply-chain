@@ -1,0 +1,70 @@
+# u24-p.sh vm-demarrer, 2026-12-28T16:52:22Z, HEAD d901755e, script 6502f29b4373771b, outil 1a1315894d3dc79c
+accord du propriétaire, recopié : « P et banc de D : « 1 », 2026-12-28T16:23:26Z »
+OK   étape signer : journal : suivi et égal à HEAD
+OK   étape signer : ligne de fin : 1
+## valeurs lues dans les fichiers
+OK   prefetch-deb noble (u24-t2-bundles-taches.log) : une seule valeur : 1
+OK   prefetch-deb bookworm (d12-t2-bundles-taches.log) : une seule valeur : 1
+OK   prefetch-deb de C2 : une seule valeur : 1
+OK   pipeline de P de Debian 12 : une seule valeur : 1
+OK   pipeline 16-u24-r13 (témoin de Zot) : une seule valeur : 1
+OK   publier-fermeture (PF de fermeture-go.sh) : une seule valeur : 1
+OK   packaging de la 07d (PKGGO de deb-go-4.sh) : une seule valeur : 1
+OK   packaging de Debian 12 : une seule valeur : 1
+OK   type du packaging (TYPE de deb-go-4.sh) : une seule valeur : 1
+OK   fermeture de Debian 12 : une seule valeur : 1
+OK   uid de p-16-d12-fermeture-1 : une seule valeur : 1
+OK   graine (c2-taches-pods.log) : une seule valeur : 1
+OK   fermeture prédite : une seule valeur : 1
+OK   packaging prédit : une seule valeur : 1
+  PD_N=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+  PD_D=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:c97c73d4e15b2406f02b6cbb3045dd006d4b60d2397881628eb645791bc88812
+  PD_TRIX=sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:0af5fd8641265ca53919ae84ca38786ba63ba440de66947bd2af2b9d7025308a
+  PIPE_D=sc-stockage.poc.test:5000/tekton/pipelines/prefetch-deb-sample-app@sha256:8a2c1124e3b449c3582fa166db40b57ed80ee6dc26c354fa359ce9f735017bc5
+  PIPE_B=sc-stockage.poc.test:5000/tekton/pipelines/builder-sbuild@sha256:25756fe74e7054fdbc458f66843d849bdc72c323f3b887a0288fc89c85af8e13
+  PF=sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+  PKGGO=sha256:d4b7f14ce56bd01f8ad9c198646e449b9383fa4f99e561a4de03613e2bdfe5d3
+  PKG_D=sha256:5ab823723b9fe51186aa626943552a066a919dbce4dc8573afbd18a90cb29312
+  TYPE_PKG=application/vnd.supply-chain.packaging-deb.v1
+  FERM_D=sha256:2ba7f426dea79a126f6acaf95336b442d4fbb2cf56bff2bd91b3dd9ae1be8ced
+  UID_D=f7111f01-6886-440b-9bc9-483d719b83ec
+  GRAINE=sc-stockage.poc.test:5000/plateforme/graines/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+  FP=sha256:b150110fbbf6b81fd50c63eb3d41c26e8547e53177b3a1aa64df8f59d43c2550
+  PP=sha256:ab1cede72a13cb399afd1adb1e2bdfe0dcb1d645c958843179b271a3be5b4456
+  OUTILS_H=sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+  AMORCE=sc-stockage.poc.test:5000/amont/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+  INREL_N=cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0
+  INREL_NS=b5e9600a78e6af58dd0e8e7bee82843ea5921c4203969008b548b555bd28aa19
+  INSTANTANE=https://snapshot.ubuntu.com/ubuntu/20261210T000000Z
+  CA_SHA=b918b8b1a591680e401da3b0d4226d6fad4dada17e1e0186520da2b4b9e88355
+  INREL_D=77737fa4b34f2693e982cc9ee35736816c35a7778fc2d326cc1bbf5b301fe1aa
+  INREL_DS=ae07932db5a5eb9b38b1e3f89ebce0c264aeed5ad9627313ec212f5a0a977d1e
+OK   OUTILS_H épinglée par digest : 1
+OK   AMORCE épinglée par digest : 1
+OK   GRAINE épinglée par digest : 1
+OK   préfixes prédits (fermeture, packaging, prefetch-deb, amorce) : b150110f ab1cede7 18d7f11a b7521181
+OK   bundles de la pipeline (prefetch-noble, publier) : sc-stockage.poc.test:5000/tekton/tasks/prefetch-deb@sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5 sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+avant : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 49062 Mo ; /home 72642 Mo libres
+OK   VM sc-stockage définie : 1
+  sc-stockage : 6144 Mo définis
+OK   VM sc-confiance définie : 1
+  sc-confiance : 12288 Mo définis
+OK   VM sc-build définie : 1
+  sc-build : 10240 Mo définis
+mémoire : 49062 Mo disponibles ; seuil 37172 = VM à démarrer 28672 + croissance possible des VM en marche 0 + autres charges 5500 + marge 3000 ; /home : 72642 Mo libres (seuil 15360)
+OK   seuils de l'hôte
+sc-stockage : démarrée à 2026-12-28T16:52:23Z
+sc-confiance : démarrée à 2026-12-28T16:52:23Z
+sc-build : démarrée à 2026-12-28T16:52:23Z
+  3 s : API
+  18 s : API
+  35 s : API
+  51 s : bail-sc-stockage bail-sc-build webhook-tekton webhook-kyverno 
+  66 s : bail-sc-stockage bail-sc-build webhook-tekton webhook-kyverno 
+  82 s : bail-sc-stockage bail-sc-build webhook-tekton 
+  98 s : bail-sc-stockage bail-sc-build 
+  114 s : bail-sc-stockage bail-sc-build 
+  130 s : tout répond
+OK   API, trois nœuds, webhooks de Tekton et de Kyverno, Zot, disque et Loki répondent : 146 s
+après : sc-stockage allumée ; sc-confiance allumée ; sc-build allumée ; réseau supply-chain-poc actif ; mémoire disponible 33736 Mo ; /home 72661 Mo libres
+# fin de l'étape vm-demarrer : 2026-12-28T16:54:49Z
