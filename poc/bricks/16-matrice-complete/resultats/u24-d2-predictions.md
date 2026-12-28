@@ -69,7 +69,7 @@ Le banc a joué `construire-deb` dans un pod nu. L'envoi 2 signe ce qui a été 
 
 - **UE-9** Une signature de la tâche, acceptée par la clé publique ; copie altérée refusée ; digest du bundle prédit dans un Zot jetable.
 - **UE-10 à UE-12** Deux poussées au digest prédit, arrêt fermé si la première diffère ; étiquettes existantes inchangées.
-- **UE-13, UE-14** Rendu de la pipeline à un seul chemin de la copie, l'épingle de `construire`. Il ne contient aucun digest de tâche, de fermeture ni de packaging de Debian 13 ou 12. Une signature, mêmes contrôles.
+- **UE-13, UE-14** Rendu de la pipeline à un seul chemin de la copie, l'épingle de `construire`. Il ne contient aucune valeur propre à Debian 13 (`fc29f221`, `e47f8719`, `d4b7f14c`) ou à Debian 12 (`bde403c3`, `2ba7f426`, `5ab82372`). `preparer-deb` (`588617b8`), `publier-image` (`d21931f3`) et les sources (`50dc73f7`) sont communs aux trois cibles. Une signature, mêmes contrôles.
 - **UE-15 à UE-17** Comme UE-10 à UE-12, pour la pipeline.
 
 ### `build`
@@ -80,9 +80,9 @@ Le banc a joué `construire-deb` dans un pod nu. L'envoi 2 signe ce qui a été 
 - **UE-41** `TrustedResourcesVerified=True` sur le PipelineRun et ses trois TaskRuns. Confiance haute.
 - **UE-23, UE-24** Trois TaskRuns réussis sur `sc-build`, Kata pour `construire` seule, `imageID` égal à `c04cb4ae…`.
 - **UE-25** Journal de `construire` égal au banc : quatre témoins réseau en échec, 152 paquets, paquet source, `sbuild : rc 0`, 0 ligne apt en http(s), deb `89aa7ad0…` de 2 048 852 octets, **150** `Installed-Build-Depends` égaux au verrou et au banc.
-- **UE-26** **Critère : `IMAGE_DIGEST` = `9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d`.** Confiance moyenne-haute : un seul build jusqu'ici, mais même image, même tâche et même chemin de build ; Debian 13 et 12 ont tenu ce critère. PipelineRun et TaskRuns signés par Chains.
+- **UE-26** **Critère : `IMAGE_DIGEST` = `9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d`.** Confiance moyenne-haute : un seul build jusqu'ici, mais même image et même script ; le banc avait les limites que la tâche fixe (2 CPU, 6 Gi) ; `Build-Path` (`/build/reproducible-path/sample-app-1.0.0`) et `DEB_BUILD_OPTIONS="parallel=3"`, lus dans son `.buildinfo`, seront comparés à ceux du run. Debian 13 et 12 ont tenu ce critère. PipelineRun et TaskRuns signés par Chains.
 - **UE-27** Un seul nom neuf au catalogue ; image servie sans étiquette de version. Un nom écrit par une autre session serait relevé, non compté.
-- **UE-28 à UE-30** Deux enveloppes, toutes vérifiées par la clé de Chains, dont une du PipelineRun. Elle cite la fermeture, le packaging, l'image, les sources, le commit et les quatre bundles ; aucune valeur propre à Debian 13 ou 12 ; `kata` dans la spec signée. La clé des tâches est refusée.
+- **UE-28 à UE-30** Deux enveloppes, toutes vérifiées par la clé de Chains, dont une du PipelineRun. Elle cite la fermeture, le packaging, l'image, les sources, le commit et les quatre bundles ; aucune valeur propre à Debian 13 ou 12, images (`627a3614`, `5b257f00`) et pipelines (`8ca3739a`, `4720676e`) comprises ; `kata` dans la spec signée. La clé des tâches est refusée.
 - **UE-31** `17cc214b…` inchangé, mesuré sans blocage.
 - **UE-32** Horodatage : de 0 à 2 referrers en moins de 5 min.
 - **UE-33** Grafana : des lignes pour les trois pods ; audit de Zot en hausse ; disque de `sc-stockage` en hausse de moins de 0,001 (Debian 12 : 0,0005).
@@ -100,7 +100,8 @@ Le banc a joué `construire-deb` dans un pod nu. L'envoi 2 signe ce qui a été 
 | VM ou reprise en échec | aucune signature ; extinction ; question |
 | `admission` en écart | aucune signature ; extinction ; question |
 | Arrêt entre les deux bundles | le bundle de la tâche reste, sans référence (Zot n'a pas de `delete`) ; question |
-| `preparer` seul en échec (Forgejo, Zot, DNS) | rien n'est publié ; **une seule relance**, `d-16-u24-deb-2`, comprise dans l'accord |
+| `preparer` seul en échec, cause réseau ou DNS lue au journal (Forgejo, Zot) | rien n'est publié ; **une seule relance**, `d-16-u24-deb-2`, comprise dans l'accord |
+| `preparer` en échec sur une somme, une taille ou le verrou | rien n'est publié ; pas de relance ; question |
 | `construire` en échec, ou signature refusée | rien n'est publié ; question ; une correction demanderait une étiquette neuve |
 | **Digest différent de `9a39e898…`** | écart ; **le deb sera quand même publié et signé, sans retrait possible** ; comparaison des `.buildinfo` du banc et du run ; question |
 
@@ -120,14 +121,15 @@ Les étiquettes `16-u24` des deux dépôts, les deux fichiers signés, et le dé
 
 - **Clé des tâches** : **deux signatures**, la tâche et la pipeline.
 - **Zot, quatre poussées** : les deux bundles, deux fois chacun, étiquette `16-u24`. Lectures anonymes.
-- **Un PipelineRun** `d-16-u24-deb-1` et son volume de 1 Gi, **gardés** : trois pods, dont **un sous Kata et privilégié** ; clone de Forgejo ; tirages par digest ; **écriture du deb** dans le dépôt neuf `builds/sample-app-ubuntu2404`, signatures de Chains et horodatages. **Une seule relance**, `d-16-u24-deb-2`, si `preparer` seul échoue.
+- **Un PipelineRun** `d-16-u24-deb-1` et son volume de 1 Gi, **gardés** : trois pods, dont **un sous Kata et privilégié** ; clone de Forgejo ; tirages par digest ; **écriture du deb** dans le dépôt neuf `builds/sample-app-ubuntu2404`, signatures de Chains et horodatages. **Une seule relance**, `d-16-u24-deb-2`, si `preparer` seul échoue pour une cause réseau ou DNS lue au journal ; jamais sur un écart de somme, de taille ou de verrou.
 - **VM** : `virsh` en lecture, démarrage du réseau et des VM éteintes parmi `sc-stockage`, `sc-confiance` et `sc-build`, arrêt propre de celles que le script a démarrées.
 - **ssh et `sudo` sur `sc-stockage`** pour relancer Alloy.
 - **OpenBao** descellé ; pods de la TSA et de Chains recréés ; témoin de la TSA, qui réapplique `tsa/horodatage.yaml` inchangé (pod `j5-temoin`, un horodatage signé) ; un passage du CronJob d'horodatage.
 - **Pods créés par le cluster lui-même** : l'affinity assistant de Tekton, et le pod auxiliaire de `local-path`, **qui tourne en root** ; tirage par le nœud d'une image évincée du cache (aucun prévu).
 - **Lectures** : cluster (ni MESSAGE des événements, ni contenu de Secret), politique réseau, kubelet de `sc-build`, Grafana (comptes seulement). Dry-run serveur de la tâche, de la pipeline et du PipelineRun.
 - **Scans quotidiens** (09:30, 11:15 et 13:15 UTC) : aucun ne devrait partir entre 14:15 et 09:30 UTC. Un allumage hors de cette plage pourrait en lancer un, qui signe et publie une attestation.
-- **Commits locaux.** Aucune poussée git, aucun changement de politique, **aucune suppression** hors des pods de la TSA et de Chains, que leurs déploiements recréent, et de l'authentification temporaire de Zot sur l'hôte.
+- **Suppressions** : les pods de la TSA et de Chains, que leurs déploiements recréent ; le pod `j5-temoin` du passage précédent, remplacé par un neuf qui reste ; sur l'hôte, l'authentification temporaire de Zot et les dossiers de travail du script. Les objets du PipelineRun sont gardés.
+- **Commits locaux.** Aucune poussée git, aucun changement de politique.
 
 **Autre option** : « Signatures seules ». Tout sauf l'étape `build` ; le PipelineRun ferait l'objet d'une autre question.
 
@@ -135,8 +137,17 @@ Toute autre reprise est une nouvelle question.
 
 ## Temps
 
-Mesuré pour P et le banc : 54 min de la réponse (16:23:26Z) à l'extinction (17:17:24Z), dont 18 min d'attente des VM. Mesuré pour l'envoi 2 de Debian 12 : environ 10 min d'étapes, `sec` compris. Prévision : **moins d'une heure** après la réponse, donc avant la borne de 80 h (**2026-12-29T04:12:55Z**) si la réponse arrive dans la soirée. Q, S et RV viendront après la borne : elle appelle une décision à part.
+| Mesuré | Durée |
+|---|---|
+| Envoi 2 de Debian 12, de l'accord (09:06:09Z) à la fin de `build` (10:00:08Z) : script, relecture, étapes | 53 min 59 s |
+| P : `vm-demarrer`, `alloy` et `reprise` (16:52:22Z à 16:55:52Z) | 3 min 30 s |
+| P : `vm-arreter` | 1 min 37 s |
+| Garde de jeunesse du réseau, au plus | 5 min |
+
+Prévision, par addition : **1 h 04 min** après la réponse. La borne de 80 h tombe le **2026-12-29T04:12:55Z** : l'envoi 2 tient avant elle si la réponse arrive avant 03:08Z. Q, S et RV viendront après : la borne appelle une décision à part.
 
 ## Relecture
 
-Approche relue avant l'écriture. **Ce texte, l'étape `sec` et la copie de la pipeline** : relecture demandée au conseiller après le commit ; l'issue est notée ici.
+Approche relue par le conseiller avant l'écriture. Texte, étape `sec` et copie de la pipeline relus **après** `dea50f98`, donc après le passage de `sec` : aucun défaut de l'approche ; six retouches du texte, faites depuis et **non relues** (suppressions nommées, cause de la relance, chemin de build lu, valeurs propres nommées, prévision refaite, consignation).
+
+**À relire avant toute poussée git** : ce fichier et la copie de la pipeline portent des noms d'hôtes du PoC (`sc-stockage.poc.test`, `sc-build`).
