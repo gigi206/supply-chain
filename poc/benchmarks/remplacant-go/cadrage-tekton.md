@@ -202,3 +202,29 @@ Les étapes qui écrivent s'arrêtent sans accord. T2-2 à T2-9 demandent le clu
   porte. Rien ne casse, mais une génération listée couvre alors l'artefact entier.
 - **À reprendre plus tard** : `publication_cluster.sh`:119 attend « 1 1 2 », faux après ce run ; `suite/taches-closure.patch` liste `fc02f34e…`, à remplacer ou compléter par `6a97118d…` le jour d'une décision sur la liste revue.
 - **Ordre de lancement** : `releve admission` seuls d'abord, car leurs contrôles neufs n'ont jugé aucun objet réel ; `loki` dans un appel à part, avant l'extinction, même si l'essai est en écart.
+
+### Second essai joué (2026-12-28, 16:22:37Z à 16:41:32Z)
+
+Accord du propriétaire : « 1 », en réponse à « J'allume les VM et je descelle OpenBao pour publier les deux bundles dans Zot et jouer l'essai `closure-prefetch-2` dans Tekton ? ».
+Journal : [tekton-cluster-da50a7cc-reel.txt](resultats/tekton-cluster-da50a7cc-reel.txt).
+
+| N° | Mesuré | Verdict |
+|---|---|---|
+| T2-2, T2-3 | relevé et admission, 40 contrôles, 0 écart ; provenance de `closure-prefetch-1` conforme ; aucun arriéré | **tenues** |
+| T2-4 | OpenBao descellé à 16:25:56Z, clé `chains` inchangée, TSA et Chains prêtes, jeton témoin vérifié ; `horodatage` : 0 rattrapé, 2 enveloppes refusées et 1 anomalie, comme le 25/12 | **tenue** |
+| T2-5 | `6a97118d…` et `c8a081d2…` publiés à 16:26:44Z et 16:26:46Z aux digests prévus ; aucun autre tag n'a bougé | **tenue** |
+| T2-6 | `closure-prefetch-2`, de 16:35:45Z à 16:36:17Z : `Succeeded` et vérifié, run et TaskRuns ; fermeture `7959d4bb…` | **tenue** |
+| T2-7 | 1 `.sig`, 1 `.att` à 4 énoncés, 4 horodatages ; provenance conforme (`c8a081d2…`, `6a97118d…`, `0765bf98…`, `6f9359b1…`, `c7bebae2…`, commit) ; `signed=true` trois fois | **tenue** |
+| T2-8 | `poc-ecriture` 2, `poc-fermetures` 1, `poc-horodatage` 2, mais **`poc-build` 2 au lieu de 3** | **démentie** |
+| T2-9 | liste revue et tags inchangés ; un seul run créé ; volume de 296 Kio réels | **tenue** |
+
+- **T2-8, cause** : Chains n'a pas réécrit le `.sig`, déjà posé par `closure-prefetch-1` sur le même digest. Relu dans Loki, `s4b-sources-2` (Hermeto, 01/12) avait fait de même : deux `.att`, pas de `.sig`. La prédiction était fausse, pas
+  l'essai. La signature en place est vérifiée par `cosign` avec la clé de Chains. Le code de Chains n'a pas été lu sur ce point.
+- **DNS** : aucun flux refusé dans `builds` depuis 16:35:30Z (Hubble), le run partant dix minutes après « Cilium prêt ».
+- **Traces lues avant l'extinction** : `audit-zot`, et 173 lignes d'`audit-k8s` sur le run. Le descellement n'a pas été cherché ligne à ligne.
+- **Scans** : aucun Job créé.
+
+**Ce que cela montre** : la tâche et la pipeline signées avec `da50a7cc…` passent par Tekton, sous vérification de signature, et rendent la même fermeture que la version précédente. **Ce que cela ne montre pas** : un autre projet, un
+autre type que `gomod` et `npm`, une consommation par les briques 05 et 06 avec ces bundles. closure reste **hors service** : ni liste revue, ni pipeline de service changées.
+
+**Restent** : le run, 2 TaskRuns, 2 pods et un volume dans `builds` ; deux tags dans Zot ; deux attestations et deux horodatages de plus sur `7959d4bb…`. Copies hors de git : `~/.cache/supply-chain-argo-l3/remplacant-go/tekton-reel-2`.

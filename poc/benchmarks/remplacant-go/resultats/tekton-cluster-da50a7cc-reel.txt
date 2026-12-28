@@ -1,0 +1,202 @@
+#### allumage
+allumage 2026-12-28T16:22:37Z
+Domain 'sc-stockage' started
+
+Domain 'sc-confiance' started
+
+Domain 'sc-build' started
+
+nœuds prêts, battement postérieur à l'allumage : 3 à 2026-12-28T16:25:20Z
+Cilium prêt : 3 agents à 2026-12-28T16:25:36Z
+active active active
+Alloy relancé à 2026-12-28T16:25:36Z
+lignes d'événements transmises : 307 ; erreurs de l'observateur : 0
+sc-build, Mio libres : 6225
+jobs de scan créés depuis l'allumage : []
+scan-sample-app délai=3600 dernier=2026-12-25T09:30:00Z
+scan-sample-app-deb délai=3600 dernier=2026-12-27T11:15:00Z
+scan-sample-app-deb12 délai=3600 dernier=2026-12-15T13:15:00Z
+31980 Mo sur l’hôte
+#### releve1
+## releve, début 2026-12-28T16:25:43Z, 52e89bb8
+mémoire disponible sur l'hôte : 31967 Mo
+OK   nœuds prêts : 3
+OK   Cilium prêt : 3/3
+     OpenBao scellé ; Chains 0/1 ; TSA 0/1
+OK   runs finis en attente d'une signature de Chains (arriéré) : 0
+     abandonnés par Chains (failed, jamais repris) : builds/j7-sample-app-etiquette builds/j7-sample-app-sans-kata builds/j6-autre-cle builds/j6-hors-politique builds/j6-modifiee builds/j6-non-signee builds/j7-sample-app-etiquette-construire builds/j7-sample-app-sans-kata-construire
+     runs en cours : aucun 
+     CronJob declencheurs/rattrapage : * * * * *, suspendu false, dernier 2026-12-28T16:25:00Z, dernier réussi 2026-12-27T14:29:04Z
+     CronJob declencheurs/rattrapage-deb : * * * * *, suspendu false, dernier 2026-12-28T16:25:00Z, dernier réussi 2026-12-27T14:29:04Z
+     CronJob horodatage/horodatage : * * * * *, suspendu false, dernier 2026-12-28T16:25:00Z, dernier réussi 2026-12-27T11:56:11Z
+     CronJob scan/scan-sample-app : 30 9 * * *, suspendu false, dernier 2026-12-25T09:30:00Z, dernier réussi 2026-12-11T09:32:09Z
+     CronJob scan/scan-sample-app-deb : 15 11 * * *, suspendu false, dernier 2026-12-27T11:15:00Z, dernier réussi 2026-12-27T11:43:20Z
+     CronJob scan/scan-sample-app-deb12 : 15 13 * * *, suspendu false, dernier 2026-12-15T13:15:00Z, dernier réussi 2026-12-11T13:17:20Z
+OK   run sample-app-6391fd437f26 présent (sinon rattrapage le crée) : 1
+OK   run sample-app-deb-6391fd437f26 présent (sinon rattrapage le crée) : 1
+== Zot
+OK   prefetch-gomod.closure-da50a7cc.signee.yaml : a29d3000ead86778424d4480c9b2f16e830b1e2a8b481f4e303e936d8d94a93f acceptée
+OK   prefetch-sources-sample-app.closure-da50a7cc.signee.yaml : 3c780e4d94a7fa3a3de87339a16b78383eecb86554c04b65c18a8cc2a12777b9 acceptée
+     tekton/tasks/prefetch-gomod:closure|sha256:fc02f34e5c76131c124e5a9e9eeca6a3cbe400c4ec4bc26b2ec1a541f874dcd7
+     tekton/tasks/prefetch-gomod:f2|sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+     tekton/tasks/prefetch-gomod:s4b|sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+     tekton/tasks/publier-fermeture:closure|sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0
+     tekton/tasks/publier-fermeture:f2|sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+     tekton/pipelines/prefetch-sources-sample-app:closure|sha256:b55e2ccad50f0af65f5785b0e9f87add3f55043b4388eee83ead79dff0a7e98c
+     tekton/pipelines/prefetch-sources-sample-app:s4b|sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71
+OK   tag en service tekton/tasks/prefetch-gomod:s4b : sha256:170bef538a89e585326a64618a443460e88d663b2d3a761b535daf531bafa00f
+OK   tag en service tekton/tasks/prefetch-gomod:f2 : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   tag en service tekton/tasks/publier-fermeture:f2 : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   tag en service tekton/pipelines/prefetch-sources-sample-app:s4b : sha256:d35343581a0558e37dee592e058693109104728bfd1ba7797ff1ee60fcf83b71
+OK   tag en service tekton/tasks/prefetch-gomod:closure : sha256:fc02f34e5c76131c124e5a9e9eeca6a3cbe400c4ec4bc26b2ec1a541f874dcd7
+OK   tag en service tekton/tasks/publier-fermeture:closure : sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0
+OK   tag en service tekton/pipelines/prefetch-sources-sample-app:closure : sha256:b55e2ccad50f0af65f5785b0e9f87add3f55043b4388eee83ead79dff0a7e98c
+OK   tekton/tasks/prefetch-gomod:closure-da50a7cc et 6a97118d4241 : absent absent
+OK      6a97118d4241 dans la liste revue : 0
+OK   tekton/pipelines/prefetch-sources-sample-app:closure-da50a7cc et c8a081d255a7 : absent absent
+OK      c8a081d255a7 dans la liste revue : 0
+OK   image plateforme/outils-prefetch-closure : sha256:6f9359b159527b146504c7c85b33801ec0532607f332eb0979e1a1ce426eb265
+OK   image plateforme/outils-horodatage : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+OK   bundle de publier-fermeture, déjà publié : sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0
+OK   fermeture prévue, .sig, .att, horodatages (essai du 25/12) : sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 1 1 2
+OK   place sur 192.168.161.13, 2 Go au moins (14295 Mio) : oui
+OK   place sur 192.168.161.12, 2 Go au moins (6224 Mio) : oui
+== règles
+OK   run closure-prefetch-2 : 0
+OK   tekton-references : Deny
+OK   VerificationPolicy taches-plateforme : mode : enforce
+OK      sa clé : 9e118e036265b4de
+OK   sans politique correspondante : fail
+OK   commit dans la forge : 200
+     liste revue : f09d666e844b98f6
+== témoins s4b-sources-1 et -2 (mêmes contrôles que l'essai)
+OK   s4b-sources-1 : Succeeded=True,TrustedResourcesVerified=True prefetch:Succeeded=True,TrustedResourcesVerified=True publier:Succeeded=True,TrustedResourcesVerified=True
+OK   s4b-sources-2 : Succeeded=True,TrustedResourcesVerified=True prefetch:Succeeded=True,TrustedResourcesVerified=True publier:Succeeded=True,TrustedResourcesVerified=True
+OK   fermeture 50dc73f72d04 : .sig, .att, horodatages : 1 1 4
+OK   provenance de s4b-sources-1 : conforme
+OK   closure-prefetch-1 : Succeeded=True,TrustedResourcesVerified=True prefetch:Succeeded=True,TrustedResourcesVerified=True publier:Succeeded=True,TrustedResourcesVerified=True
+OK   provenance de closure-prefetch-1 : conforme
+## releve, fin 2026-12-28T16:25:48Z : 36 contrôles, 0 écart(s)
+## admission, début 2026-12-28T16:25:48Z, 52e89bb8
+OK   run rendu, objet de l'accord : 9249ed79bb837bac5e1b9a0e195579e9d69b4137fa71fb38bc4d12606144a7b6
+OK   run admis à blanc : pipelinerun.tekton.dev/closure-prefetch-2
+OK   témoin par tag : 0 1
+     tekton-references" denied the request: Policy tekton-references failed: test 2 : référence obligatoire à un bundle signé de tekton/tasks (TaskRun) ou tekton/pipelines (PipelineRun), épinglé par 
+OK   run closure-prefetch-2 après coup : 0
+## admission, fin 2026-12-28T16:25:48Z : 40 contrôles, 0 écart(s)
+#### reprise
+## reprise, début 2026-12-28T16:25:55Z, 52e89bb8
+accord du propriétaire : « 1 (« J’allume les VM et je descelle OpenBao pour publier les deux bundles dans Zot et jouer l’essai closure-prefetch-2 dans Tekton ? ») »
+[confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh deverrouiller controle
+# openbao.sh deverrouiller, 2026-12-28T16:25:56Z
+{"sealed":false,"t":1,"n":1,"progress":0}
+{"initialized":true,"sealed":false,"version":"2.7.2","storage_type":"raft","ha_enabled":true}
+# openbao.sh controle, 2026-12-28T16:25:59Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
+OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
+OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
+deployment "timestamp-authority" successfully rolled out
+deployment "tekton-chains-controller" successfully rolled out
+[confiance:tsa] $ poc/bricks/08-trust-plane/tsa.sh temoin
+# tsa.sh temoin, 2026-12-28T16:26:17Z
+## jeton témoin, depuis l'espace horodatage
+JOINT|essai 1
+Generating a new signed timestamp
+Artifact timestamped at 2026-12-28 16:26:18 +0000 UTC
+Wrote timestamp response to temoin.tsr
+VERIFICATION_TIMESTAMP_CLI|Successfully verified timestamp temoin.tsr
+OK   chaîne servie par le TSA = chaîne émise (feuille de la clé Transit, racine TSA)
+Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Dec 28 16:26:18 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x18C9060CFD9B0FFD7B880F9D45A1C119D3A7B353 TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
+OK   jeton vérifié sur l'hôte par openssl ts -verify (racine TSA, feuille de la clé Transit)
+OK   jeton confronté à un autre contenu (openssl) : refusé (message imprint mismatch)
+OK   jeton confronté à la CA TLS du PoC (openssl) : refusé (certificate verify error)
+OK   OpenBao, Chains, TSA : descellé 1/1 1/1
+OK   horodatage, un passage réussi après la reprise : oui
+     FIN|28 image(s), 102 enveloppe(s) : 0 horodatée(s), 100 déjà, 2 refusée(s), 1 anomalie(s)|sc-stockage.poc.test:5000 (builds) → sc-stockage.poc.test:5000/horodatage/bundles
+## reprise, fin 2026-12-28T16:26:43Z : 2 contrôles, 0 écart(s)
+#### pousser
+## pousser, début 2026-12-28T16:26:43Z, 52e89bb8
+accord du propriétaire : « 1 (« J’allume les VM et je descelle OpenBao pour publier les deux bundles dans Zot et jouer l’essai closure-prefetch-2 dans Tekton ? ») »
+OK   prefetch-gomod.closure-da50a7cc.signee.yaml : a29d3000ead86778424d4480c9b2f16e830b1e2a8b481f4e303e936d8d94a93f acceptée
+OK   prefetch-sources-sample-app.closure-da50a7cc.signee.yaml : 3c780e4d94a7fa3a3de87339a16b78383eecb86554c04b65c18a8cc2a12777b9 acceptée
+début 2026-12-28T16:26:43Z
+     poussé : tekton/tasks/prefetch-gomod:closure-da50a7cc -> sha256:6a97118d4241c997e8246c649fbf43422b185d3ee168067b16e0679a225e71ff
+     poussé : tekton/pipelines/prefetch-sources-sample-app:closure-da50a7cc -> sha256:c8a081d255a7d337f01fea88539f4b2975ae517de9d1ce4ad598abb6d7367297
+OK   poussées, code : 0
+OK   tekton/tasks/prefetch-gomod@6a97118d4241, objet du bundle : prefetch-gomod
+OK      égal au fichier signé, clé des tâches : égal acceptée
+OK   tekton/pipelines/prefetch-sources-sample-app@c8a081d255a7, objet du bundle : prefetch-sources-sample-app
+OK      égal au fichier signé, clé des tâches : égal acceptée
+OK   tags changés, hors les neufs : 0
+OK   tags neufs : 2
+OK   liste revue inchangée : f09d666e844b98f67255668ed1eb971d9bcd7038c56c8209969589b679e0608c  -
+## pousser, fin 2026-12-28T16:26:46Z : 10 contrôles, 0 écart(s)
+#### essai
+## essai, début 2026-12-28T16:35:43Z, 52e89bb8
+accord du propriétaire : « 1 (« J’allume les VM et je descelle OpenBao pour publier les deux bundles dans Zot et jouer l’essai closure-prefetch-2 dans Tekton ? ») »
+option A ; Cilium prêt depuis : 2026-12-28T16:25:36Z ; mémoire disponible : 32312 Mo
+OK   run rendu, objet de l'accord : 9249ed79bb837bac5e1b9a0e195579e9d69b4137fa71fb38bc4d12606144a7b6
+OK   OpenBao, Chains, TSA : descellé 1/1 1/1
+OK   bundles dans Zot : sha256:6a97118d4241c997e8246c649fbf43422b185d3ee168067b16e0679a225e71ff sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0 sha256:c8a081d255a7d337f01fea88539f4b2975ae517de9d1ce4ad598abb6d7367297
+OK   fermeture prévue, .sig, .att, horodatages avant : 1 1 2
+OK   run closure-prefetch-2 : 0
+pipelinerun.tekton.dev/closure-prefetch-2 created
+créé vers 2026-12-28T16:35:45Z
+     2026-12-28T16:35:45Z -> 2026-12-28T16:36:17Z ; Succeeded Succeeded : Tasks Completed: 2 (Failed: 0, Cancelled 0), Skipped: 0
+     2026-12-28T16:35:45Z -> 2026-12-28T16:36:17Z ; TrustedResourcesVerified null : 
+## prefetch
+  | 2026/12/28 16:35:57 Entrypoint initialization
+  | 2026/12/28 16:35:58 Decoded script /tekton/scripts/script-0-w75cw
+  | gomod . : admis
+  | npm web : package-lock.json, lockfileVersion 3, 1 paquet(s), tous de https://registry.npmjs.org/ avec integrity sha512
+  | closure da50a7cc3077ff86 ; go version go1.27.5 linux/amd64 ; node v22.24.0 ; git version 2.56.1 ; commit 6391fd437f26696847041be3226bbbf633f55a2f ; demande [{"type": "gomod"}, {"type": "npm", "path": "web"}]
+  | gomod: go mod download by /usr/local/go/bin/go (go version go1.27.5 linux/amd64), GOPROXY=https://proxy.golang.org
+  | npm 10.9.9 (node v22.24.0, /nix/store/g6sw5j5mggzyrfay7r8xd8i2wkkmkw35-nodejs-22.24.0/lib/node_modules/npm/bin/npm-cli.js): 1 triplet(s), registry https://registry.npmjs.org/, 0 git archive(s) packed, 0 registry.yarnpkg.com entries sent to the proxy, credentia
+  | npm cache: 1 archives found by their digest and verified
+  | 4 files, 219091 bytes, 4 components, 4 edges, 0 refused
+  | fermeture : 4 fichiers, 276 Kio
+## publier
+  | 2026/12/28 16:36:09 Entrypoint initialization
+  | 2026/12/28 16:36:11 Decoded script /tekton/scripts/script-0-rmpr5
+  | publiée : sc-stockage.poc.test:5000/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 (7 couches, relue en lecture anonyme) ; SBOM en couche : c506711358ce5f08178c6544dd58837195530ae396468ff7c89e4a821390580f
+OK   run et TaskRuns : Succeeded=True,TrustedResourcesVerified=True prefetch:Succeeded=True,TrustedResourcesVerified=True publier:Succeeded=True,TrustedResourcesVerified=True
+OK   résultats : IMAGE_DIGEST=sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 IMAGE_URL=sc-stockage.poc.test:5000/builds/fermetures/essai
+OK   .sig, .att, horodatages : 1 1 4
+OK   provenance, clé de Chains : conforme
+OK   annotation signed des trois objets : true true true
+OK   bundles et tags inchangés : oui
+OK   liste revue inchangée : f09d666e844b98f67255668ed1eb971d9bcd7038c56c8209969589b679e0608c  -
+OK   runs créés dans le cluster depuis 2026-12-28T16:35:45Z : closure-prefetch-2
+     restent dans builds : PipelineRun/closure-prefetch-2, TaskRun/closure-prefetch-2-prefetch, TaskRun/closure-prefetch-2-publier, Pod/closure-prefetch-2-prefetch-pod, Pod/closure-prefetch-2-publier-pod, PersistentVolumeClaim/pvc-a861221755
+## essai, fin 2026-12-28T16:37:30Z : 13 contrôles, 0 écart(s)
+#### loki
+## loki, début 2026-12-28T16:37:31Z, 52e89bb8
+OK   Loki, manifestes sous /v2/tekton/ : poc-ecriture=2
+       2026-12-28T16:26:44.920068474Z poc-ecriture /v2/tekton/tasks/prefetch-gomod/manifests/closure-da50a7cc 201
+       2026-12-28T16:26:46.355612899Z poc-ecriture /v2/tekton/pipelines/prefetch-sources-sample-app/manifests/closure-da50a7cc 201
+KO   Loki, manifestes sous /v2/builds/fermetures/essai/ : poc-build=2 poc-fermetures=1 (attendu poc-build=3 poc-fermetures=1)
+       2026-12-28T16:36:15.671849197Z poc-fermetures /v2/builds/fermetures/essai/manifests/sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 201
+       2026-12-28T16:36:22.078282087Z poc-build /v2/builds/fermetures/essai/manifests/sha256-7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372.att 201
+       2026-12-28T16:36:27.20145096Z poc-build /v2/builds/fermetures/essai/manifests/sha256-7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372.att 201
+OK   Loki, manifestes sous /v2/horodatage/bundles/manifests/7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 : poc-horodatage=2
+       2026-12-28T16:37:20.654179587Z poc-horodatage /v2/horodatage/bundles/manifests/7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372-e44b8e370c7ad4aa 201
+       2026-12-28T16:37:24.225645473Z poc-horodatage /v2/horodatage/bundles/manifests/7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372-e3ba28b2442be849 201
+## loki, fin 2026-12-28T16:39:32Z : 3 contrôles, 1 écart(s)
+#### suite
+sc-build avant : 6225 Mio
+essai, code 0
+loki, code 1
+sc-build après : 6224 Mio
+volume pvc-2acfc116-b944-4bd6-98be-3da34915274c : 296 Kio
+flux refusés sur sc-build (Hubble) : 0
+2026-12-28T16:39:33Z
+#### extinction
+pods actifs dans builds et scan : 0
+jobs de scan créés : []
+runs créés : ["closure-prefetch-2"]
+arrêt demandé 2026-12-28T16:39:58Z
+Domain 'sc-build' is being shutdown
+Domain 'sc-confiance' is being shutdown
+Domain 'sc-stockage' is being shutdown
+VM encore allumées : 0 à 2026-12-28T16:41:32Z
+48959 Mo disponibles sur l’hôte
