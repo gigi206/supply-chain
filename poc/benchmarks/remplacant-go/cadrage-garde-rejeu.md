@@ -58,8 +58,41 @@ regarde plus que `08-trust-plane` et `mise.toml`).
 - GR-3 : 48 cas sous `k3s`, 60 sous `rke2`, tous arrêtés avant la destruction, avec le bon motif. Deux entrées, le chart de Cilium et `web/dist`, sont
   relues par deux contrôles et donnent deux écarts : la prédiction disait un seul. Pour le mot de passe, « altéré » veut dire droits ouverts : sa
   valeur n'a pas d'empreinte.
-- GR-4 : sur le vrai cache, `rke2` 26 entrées et 0 écart ; `k3s` 21 entrées et 2 écarts, les deux archives k3s. **Aujourd'hui, un oubli de `DISTRO=rke2`
-  serait donc arrêté**, mais seulement parce que ces archives manquent.
+- GR-4 : sur le vrai cache, `rke2` 26 entrées et 0 écart ; `k3s` 21 entrées et 2 écarts, les deux archives k3s. Une fois le
+  correctif appliqué, un oubli de `DISTRO=rke2` serait donc arrêté, tant que ces archives manquent. **Aujourd'hui, sans le correctif, il ne l'est pas**
+  (GR-1) : les VM seraient détruites, puis `k3s.sh` s'arrêterait.
 - GR-9 : le banc de branchement donne 42 OK et 4 KO avant comme après ; ces 4 KO existaient déjà.
 
 **Pas éprouvé** : `rejeu.sh` corrigé avec le vrai `mise`, et un rejeu de zéro. **Pas appliqué** à la principale. Le contrôle dure moins de dix secondes.
+
+## Complément : entrées oubliées par la première liste
+
+Écrit à 2026-12-28T22:44:33Z, après la relecture du commit `38c8e136` et **avant** la reprise du script. La première liste n'avait pas été
+recoupée avec toutes les étapes qui suivent le démontage. Relecture étape par étape de `rejeu.sh` :
+
+| Entrée relue après la destruction | Étape | État sur l'hôte | Suite |
+|---|---|---|---|
+| **Archives Grype 0.104.1 et Syft 1.38.0** (`07a/telechargements`) | « 07a (G2) » | **absentes** | contrôlées |
+| Chaînes Go 1.26.9, 1.26.10, 1.26.11 (`outils/gomodcache`) | Kyverno, F2, voie D | intactes (empreinte de module recalculée) | contrôlées |
+| Arbre Kyverno 1.19.2 corrigé et ses modules | « 08 (Kyverno corrigé) » | intacts (`go mod verify`) | contrôlés |
+| `pip` de Hermeto, busybox, BuildKit et runc de Nix | F2, voie D | présents | contrôlés, par exécution |
+| Comptes de Zot `poc-replay` (si `POUSSER_VSA=1`) et `poc-lien` (si `REJOUER_09=1`) | « 10 (VSA) », 09 | présents | contrôlés |
+| oras, Tekton, TSA, Kata, Kyverno, `conforma-policy`, `tekton-lint`, roues de Hermeto | leurs étapes | retéléchargés si absents | non contrôlés : réseau |
+| `08/secrets/taches.key` et les autres clés | J2, J6 | présentes | non contrôlées sous `k3s` : recréées si absentes |
+| Lot de certificats d'Ubuntu (`16/u24-ca`) | aucune : `rejeu` ne pose pas ce ConfigMap | présent | sans objet |
+
+**Conséquence : le rejeu est injouable aujourd'hui, même sous `DISTRO=rke2`.** Il détruirait les VM, puis s'arrêterait à « 07a (G2) ».
+
+Second changement : l'appel passe **avant** les contrôles d'entrée des blocs 05 et 07d, qui créent des journaux au nom de `TAG_05` et `TAG_07D`. Un
+refus de la garde ne consomme ainsi aucun des deux.
+
+Mesure faite avant d'écrire : `go list` dans l'arbre de Kyverno écrit un petit fichier dérivé du dépôt (`v1.19.2.info`) ; avec
+`-buildvcs=false`, il n'écrit rien. La garde prend cette option.
+
+Prédictions, en plus de GR-0 à GR-10 rejouées :
+
+- **GR-11** : 36 entrées sous `rke2`, 31 sous `k3s`, quatre de plus avec `POUSSER_VSA=1` et `REJOUER_09=1`. Chaque entrée nouvelle, retirée puis altérée,
+  arrête le rejeu comme en GR-3.
+- **GR-12** (remplace GR-4) : sur le vrai cache, deux écarts sous `rke2` (Grype, Syft), quatre sous `k3s` (les mêmes et les deux archives k3s).
+- **GR-13** : quand la garde refuse, aucun appel à `mise` n'a eu lieu : ni `entree` de la 05, ni `entree` de la 07d.
+- **GR-14** : l'arbre de Kyverno, ses modules et les chaînes Go du vrai cache sont inchangés.
