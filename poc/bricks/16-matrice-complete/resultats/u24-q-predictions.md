@@ -178,7 +178,10 @@ Réponse « **1** » du propriétaire à 2026-12-28T21:08:50Z (journal de la ses
 
 - [`u24-q-vm.sh`](../u24-q-vm.sh) : `vm-demarrer`, `alloy`, `vm-arreter`, fonctions reprises de `u24-d2.sh`. L'extinction n'attend pas les Jobs du CronJob d'horodatage, qui échouent quand OpenBao est scellé. **QS-14** : aucun autre Job ni PipelineRun en cours à l'extinction ; trois VM éteintes sans rien forcer.
 - [`u24-q-pose.sh`](../u24-q-pose.sh) : `temoin`, `pose`, `grafana`, `retour`.
-- [`u24-q-pose-banc.sh`](../u24-q-pose-banc.sh) : répétition sans cluster, avec un faux `kubectl` et les vrais verdicts de la pose de Debian 12. Passage 1 ([journal](u24-q-pose-banc.log)) : 15 contrôles, 0 écart. Il a montré une faiblesse, corrigée : une erreur de git passait pour « aucune modification ». Passage 2 : [journal](u24-q-pose-banc-passage2.log).
+- [`u24-q-pose-banc.sh`](../u24-q-pose-banc.sh) : répétition sans cluster, avec un faux `kubectl` et les vrais verdicts de la pose de Debian 12. Passage 1 ([journal](u24-q-pose-banc.log)) : 15 contrôles, 0 écart. Il a montré une faiblesse, corrigée : une erreur de git passait pour « aucune modification ». Passage 2 : [journal](u24-q-pose-banc-passage2.log). Passage 3 ([journal](u24-q-pose-banc-passage3.log)), après le retrait d'un effacement sur une expansion de variable. Les seuls `@` de ces journaux sont des `@sha256:`.
+- **Non couverts par la répétition** : `u24-q-vm.sh`, l'étape `grafana`, et la ligne QS-9 de `temoin`, retirée de la copie jouée.
+- **Relecture** : le conseiller a relu après `d8b779c8`, avant tout allumage. La correction du passage 3 n'est pas relue.
+- **Écart de boîte** : `vm-demarrer` lit aussi Zot depuis l'hôte (digest du deb noble, anonyme) et Prometheus ; la question ne les nommait pas.
 
 ## Limites
 

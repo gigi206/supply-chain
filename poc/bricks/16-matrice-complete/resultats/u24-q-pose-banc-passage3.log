@@ -1,0 +1,48 @@
+# u24-q-pose-banc.sh, 2026-12-28T21:15:25Z, dépôt d8b779c8, script jugé fb543276c5f35652
+OK   lignes retirées de la copie jouée : 1
+OK   R-1 témoin : 0, liste 1dbe9f5b, patchs 0
+OK   R-1 pose : 0, liste 2a44a9dd, patchs 1
+OK   R-2 second lancement refusé : 1, liste 2a44a9dd, patchs 1
+OK   R-3 retour à la main : 0, liste 1dbe9f5b, patchs 2
+OK   R-4 autre liste en place : 1, 0
+OK   R-5 témoin négatif déjà admis : 1, liste 1dbe9f5b, patchs 0
+OK   R-6 pose sans témoin complet : 1, liste 1dbe9f5b, patchs 0
+OK   R-7 deb en service refusé après la pose : retour : 1, liste 1dbe9f5b, patchs 2, 1
+OK   R-8 aucun verdict après la pose : retour : 1, liste 1dbe9f5b, patchs 2, 1
+OK   R-9 patch refusé par l'API : 1, liste 1dbe9f5b, patchs 0, 1
+OK   R-10 liste changée juste avant le patch : gardée, dite : 1, 0, 1
+OK   R-11 autre clé modifiée : liste reposée, clé signalée : 1, liste 1dbe9f5b, patchs 2, 1
+OK   R-12 deb noble encore refusé : consigné, liste laissée : 1, liste 2a44a9dd, patchs 1, 2
+OK   appels non prévus par le faux kubectl : 0
+     | # u24-q-pose.sh temoin, 2026-12-28T21:15:25Z, d8b779c8, script 3027df4b1e0b3e2a, RÉPÉTITION SANS CLUSTER
+     | accord du propriétaire, recopié : « répétition »
+     | OK   QS-1 liste de HEAD : empreinte : 2a44a9dd6e01fb6a
+     | OK   QS-1 liste du dépôt : empreinte : 2a44a9dd6e01fb6a
+     | OK   deb en service lu dans pose.sh : 1|sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+     | OK   deb noble lu dans u24-d2-build.log : 1|sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+     | OK   QS-2 liste du cluster : 1dbe9f5bb4c0e1c6
+     | OK   QS-2 liste d'avant sauvée : 1dbe9f5bb4c0e1c6
+     | OK   policy.yaml du cluster = dépôt : 4b66ea3fd0849315
+     | OK   porte.rego du cluster = dépôt : f16c81acc094b3f2
+     | OK   patch à blanc accepté par l'API
+     | OK   patch à blanc, test faux : refusé, et pas faute d'accès : oui
+     | OK   liste du cluster après les deux essais à blanc : 1dbe9f5bb4c0e1c6
+     | OK   PipelineRuns en cours dans builds : 0
+     | OK   Jobs en cours dans porte : 0
+     | ## Job 1 : builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, liste en service
+     | VERDICT|16-u24q-avant-trixie-211526|true||trusted_task.tagged|4|ok|8/8 enveloppe(s) couverte(s), 8 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:500
+     | OK   QS-3 Job 1 : succès, violations, avertissements : true||trusted_task.tagged
+     | OK   QS-4 Job 1 : règles porte.* parmi les succès : porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+     | OK   QS-5 Job 1 : horodatage ; enveloppes ; VSA : ok|ok ; 8/8
+     | relevé (non compté) QS-5 Job 1, scan : ok (prédit : ok ou refus)
+     | ## Job 2 : builds/sample-app-ubuntu2404@sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d, liste en service (témoin négatif)
+     | VERDICT|16-u24q-avant-noble-211527|false|porte.fermeture_plateforme,trusted_task.trusted|trusted_task.tagged|4|ok|2/2 enveloppe(s) couverte(s), 2 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refu
+     | OK   QS-6 Job 2 : succès de ec : false
+     | OK   QS-6 Job 2 : violations : porte.fermeture_plateforme,trusted_task.trusted
+     | OK   QS-7 Job 2 : horodatage, VSA, scan ; enveloppes : ok|toutes|refus|refus ; 2/2
+     | OK   QS-7 Job 2 : scan.scan_present parmi les codes du scan : oui
+     |      règles porte.* parmi les succès du Job 2 (relevé) : porte.construction_kata,porte.image_signature,porte.preparation_appariee,porte.taches_vues
+     | écarts sans arrêt : 0
+     | # fin 2026-12-28T21:15:29Z, code 0
+     | KO   journal existant u24-q-pose.log : le renommer en -passageN d'abord
+# fin 2026-12-28T21:15:48Z : 15 contrôles, 0 écart(s)

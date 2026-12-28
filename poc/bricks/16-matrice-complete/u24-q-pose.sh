@@ -116,7 +116,7 @@ retour_auto() {
 etape_temoin() {
   local c x viol
   accord
-  find "$T" -maxdepth 1 \( -name '*.verdict' -o -name '*.nom' -o -name temoin.ok \) -delete   # T : dossier de ce script seulement
+  [ -n "${FAUX:-}" ] || find ~/.cache/supply-chain-poc/16/u24-q-pose -maxdepth 1 \( -name '*.verdict' -o -name '*.nom' -o -name temoin.ok \) -delete   # chemin littéral (règle)
   listes
   c=$(cm_taches | empreinte); attendu "QS-2 liste du cluster" "$c" "$AVANT"
   cm_taches > "$T/taches-avant.yml"; attendu "QS-2 liste d'avant sauvée" "$(empreinte < "$T/taches-avant.yml")" "$c"
