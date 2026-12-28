@@ -43,3 +43,23 @@ Banc : copie jetable, `env -i`, `HOME` déplacé, faux `mise` en tête de `PATH`
 - **GR-8** : le correctif s'applique sur la tête de la principale, et avec `bascule/principale.patch` dans les deux ordres, même résultat.
 - **GR-9** : le banc de branchement existant donne le même bilan avant et après, une fois `entrees-hote.sh` ajouté à ses factices.
 - **GR-10** : le vrai cache et la principale sont inchangés.
+
+## Résultats
+
+Correctif : [garde-rejeu/principale.patch](garde-rejeu/principale.patch) (deux fichiers : `entrees-hote.sh` neuf, cinq lignes ajoutées à `rejeu.sh`,
+aucune retirée). Banc : [banc/garde_rejeu.sh](banc/garde_rejeu.sh). Journal : [resultats/garde-rejeu.txt](resultats/garde-rejeu.txt),
+2026-12-28T22:30:14Z à 22:37:51Z, principale `79d77ae3`. **29 contrôles, 0 écart, au second passage.** Le correctif s'applique aussi sur `ef01b233`.
+
+Premier passage : 8 écarts, tous dus au banc et corrigés sans toucher au correctif. Six venaient d'une copie de sauvegarde en lecture seule qui
+faussait GR-3 et GR-6 ; un, d'un motif qui lisait les commentaires (GR-0) ; un, de l'autre session, qui écrivait dans la principale (GR-10 ne
+regarde plus que `08-trust-plane` et `mise.toml`).
+
+- **GR-0 à GR-10 : tenues.** GR-1 mesure ce qui n'était que lu : avant le correctif, sans variable et avec un cache vide, la destruction est appelée.
+- GR-3 : 48 cas sous `k3s`, 60 sous `rke2`, tous arrêtés avant la destruction, avec le bon motif. Deux entrées, le chart de Cilium et `web/dist`, sont
+  relues par deux contrôles et donnent deux écarts : la prédiction disait un seul. Pour le mot de passe, « altéré » veut dire droits ouverts : sa
+  valeur n'a pas d'empreinte.
+- GR-4 : sur le vrai cache, `rke2` 26 entrées et 0 écart ; `k3s` 21 entrées et 2 écarts, les deux archives k3s. **Aujourd'hui, un oubli de `DISTRO=rke2`
+  serait donc arrêté**, mais seulement parce que ces archives manquent.
+- GR-9 : le banc de branchement donne 42 OK et 4 KO avant comme après ; ces 4 KO existaient déjà.
+
+**Pas éprouvé** : `rejeu.sh` corrigé avec le vrai `mise`, et un rejeu de zéro. **Pas appliqué** à la principale. Le contrôle dure moins de dix secondes.

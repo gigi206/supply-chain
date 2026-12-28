@@ -1,0 +1,47 @@
+# garde_rejeu.sh, 2026-12-28T22:30:14Z ; worktree 8ffc9b54 ; principale 79d77ae3 ; entrees-hote.sh 31a42afbb38323c0
+OK   correctif : fichiers, lignes ajoutées à rejeu.sh, retirées : 2 5 0
+OK   shellcheck des deux scripts : 0
+## GR-0 isolement
+OK   GR-0 mise et virsh atteints : ~W/bin/mise ~W/bin/virsh
+OK   GR-0 chemins absolus de mise, virsh, ssh ou kubectl dans rejeu.sh : 0
+OK   GR-0 scripts appelés sans mise, hors garde et distro.sh : rejeu-entrees.sh vex-openbao.sh
+## GR-1 avant le correctif, sans variable, cache vide
+OK   GR-1 destruction appelée : 1
+## cache jetable : copie, sans lien dur
+OK   fichiers liés en dur : 0
+## GR-2 cache complet : mêmes appels qu'avant
+OK   GR-2 k3s : code, destruction, appels identiques : 0 1 49
+OK   GR-2 rke2 : code, destruction, appels identiques : 0 1 109
+     bilan : 21 entrées contrôlées, 0 écart(s)
+     bilan : 26 entrées contrôlées, 0 écart(s)
+## GR-3 chaque entrée retirée, puis altérée
+OK   GR-3 k3s : cas arrêtés avant la destruction, un seul écart, bon motif : 48
+OK   GR-3 rke2 : cas arrêtés avant la destruction, un seul écart, bon motif : 60
+OK   GR-3 Cilium, chart altéré (lu par deux contrôles) : code, destruction, écarts : 1 0 2
+OK   GR-3 03, web/dist altéré (lu par deux contrôles) : code, destruction, écarts : 1 0 2
+OK   GR-3 cache rétabli : code, destruction : 0 1
+## GR-4 vrai cache, lecture seule, scripts de la principale
+OK   GR-4 rke2 : code, écarts, dont archives k3s : 0 0 0
+     bilan : 26 entrées contrôlées, 0 écart(s)
+OK   GR-4 k3s : code, écarts, dont archives k3s : 1 2 2
+     bilan : 21 entrées contrôlées, 2 écart(s)
+## GR-5 reprise, GR-6 flannel, GR-7 épingle
+OK   GR-5 DEPUIS=J2, cache vide : code, destruction, garde, appels identiques : 0 0 0 oui
+OK   GR-5 DEPUIS=démontage, cache vide : code, destruction, garde : 1 0 1
+OK   GR-6 k3s et flannel sans Cilium : code, destruction : 0 1
+OK   GR-6 rke2 et flannel sans Cilium : code, destruction, écarts de Cilium : 1 0 2
+OK   GR-7 épingle renommée : code, destruction, motif : 1 0 1
+OK   GR-7 épingle d'image renommée : code, destruction, motif : 1 0 1
+## GR-8 application du correctif
+OK   GR-8 ordre a : appliqués
+OK   GR-8 ordre b : appliqués
+OK   GR-8 même arbre dans les deux ordres : d665fd36a4b734b80cdfb1e6f030f4adbe647d99
+## GR-9 banc de branchement existant
+OK   GR-9 même bilan avant et après, OK et KO : identique 42 4
+     bilan : 42 OK, 4 KO
+     code 1
+## GR-10 rien d'autre n'a changé
+OK   GR-10 vrai cache : 7ccb9936a5cc502e
+OK   GR-10 principale, 08-trust-plane et mise.toml : e3b0c44298fc1c14
+OK   GR-10 virsh appelé : 0
+bilan : 29 contrôles, 0 écart(s) ; 2026-12-28T22:37:51Z

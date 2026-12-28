@@ -190,7 +190,8 @@ non fait et non décidé. Cela fermerait aussi le défaut d'ordre constaté (ima
 
 - `sc-stockage` allumée seule ; Zot répond en 16 s. Les deux dépôts servent la graine, `.sig` et `.att` ; copie depuis
   `plateforme/graines/sbuild-debian13`, conforme. Rien d'écrit dans Zot ni dans le cluster.
-- `controle` : **code 0, plus aucune ligne manquante**.
+- `controle` : **code 0, plus aucune ligne manquante**. *Précisé depuis : vrai sous `DISTRO=rke2` ; sous `k3s`, les
+  deux archives de `08/telechargements/k3s` manquent, ce que ce relevé n'avait pas vu* ([cadrage-garde-rejeu.md](cadrage-garde-rejeu.md)).
 - Deux gardes du rejeu, jouées depuis un clone jetable sur le vrai cache : `m5b-rejeu.sh entree` 25 OK, `rejeu-bloc.sh entree` 43 OK, 0 KO.
   La clé des tâches y était jetable (seule sa présence est testée). `rejeu-entrees.sh garder` n'a pas été rejouée.
 
