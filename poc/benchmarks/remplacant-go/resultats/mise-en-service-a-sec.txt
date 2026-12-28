@@ -1,0 +1,100 @@
+## rendre, début 2026-12-28T16:53:12Z, 620339d9
+76038d58bad3bfdda3b2464b6542ff9cee84a976e8eb0e6039469bea2d534e4c  sample-app-deb.closure.signee.yaml
+32c863aee15a2b30dd1259b04d8879b2745b6730d38816814c7f706255c771f7  sample-app-deb.closure.yaml
+88c4df229a13c544c13adb88771b9968c9d6ecdc247ad3f706c00d89df6c3b99  sample-app-rpm.closure.signee.yaml
+dad281cf78acfc6096bef5dc9c21950c8283075b50636d05e5516a9638f6ca04  sample-app-rpm.closure.yaml
+876a0d4fc28ac4a3949706f8c840bf298d956cb1d9543f7b3c418a8b3931c6fd  taches-closure.patch
+## rendre, fin 2026-12-28T16:53:13Z : 0 contrôles, 0 écart(s)
+## pipelines, début 2026-12-28T16:53:13Z, 620339d9
+== deb
+OK   SU-1 pipeline source, signature du service : acceptée
+OK   SU-1 valeurs changées : dev/signature=absent ; params[fermeture-sources]=builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 ; params[image]=builds/essai-closure-deb
+OK   SU-2 signature jetable : sa clé, autre clé, clé de la plateforme : acceptée refusée refusée
+OK   SU-2 copie altérée : refusée
+OK   SU-2 deux poussées, même digest : oui
+OK   SU-2 PipelineRun par digest, règles Kyverno : admis
+OK   SU-2 PipelineRun par tag, règles Kyverno : refusé
+== rpm
+OK   SU-1 pipeline source, signature du service : acceptée
+OK   SU-1 valeurs changées : dev/signature=absent ; params[fermeture-sources]=builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 ; params[image]=builds/essai-closure-rpm
+OK   SU-2 signature jetable : sa clé, autre clé, clé de la plateforme : acceptée refusée refusée
+OK   SU-2 copie altérée : refusée
+OK   SU-2 deux poussées, même digest : oui
+OK   SU-2 PipelineRun par digest, règles Kyverno : admis
+OK   SU-2 PipelineRun par tag, règles Kyverno : refusé
+## pipelines, fin 2026-12-28T16:53:16Z : 14 contrôles, 0 écart(s)
+## liste, début 2026-12-28T16:53:16Z, 620339d9
+OK   bibliothèque conforma/policy, commit de la porte : ebd3fbd270297c15f590f4023360465ffb41d4fe
+OK   liste revue = celle lue en service le 25/12 : f09d666e844b98f6
+OK   SU-3 correctif sur la tête de la principale (d901755e) : s'applique
+OK   SU-3 lignes retirées, références ajoutées : 0 2
+OK   SU-3 prefetch-gomod, dans l'ordre : 5e7e5662 170bef53 6a97118d
+OK   SU-3 publier-fermeture, dans l'ordre : 7fa92ad3 0765bf98
+OK   SU-3 données YAML : écart : prefetch-gomod:1 publier-fermeture:1 0
+OK   SU-3 tests de la porte réussis, liste corrigée (sur 39) : 39
+OK   SU-3 tests en échec : 0
+## liste, fin 2026-12-28T16:53:19Z : 23 contrôles, 0 écart(s)
+## porte, début 2026-12-28T16:53:19Z, 620339d9
+OK   MS-3 énoncés de la fermeture closure : tous, run 1, run 2 : 4 1 1
+OK   MS-3 tâche de prefetch citée : run 1, run 2 : fc02f34e 6a97118d
+OK   liste de base du deb : référence ajoutée : 1
+OK   sujets jugés : sample-app-deb@17cc214b sample-app@f5e6bcb0
+OK   fermeture de Hermeto de l'image en service = énoncé de la brique 03 : 74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
+OK   SU-4 deb, Hermeto, liste en service : porte.image_signature
+OK   SU-4 deb, closure, liste en service : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   SU-4 deb, Hermeto, liste corrigée : porte.image_signature
+OK   SU-4 deb, closure, liste corrigée : porte.image_signature
+OK   SU-5 image réelle, Hermeto, liste en service : porte.image_signature
+OK   SU-5 image, closure, liste en service : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   SU-5 image réelle, Hermeto, liste corrigée : porte.image_signature
+OK   SU-5 image, closure, liste corrigée : porte.image_signature
+OK   témoin : entrée avec une signature, deb, closure, liste corrigée : aucun refus
+OK   MS-3 liste témoin : référence du 25/12 à la place : 5e7e5662 170bef53 fc02f34e
+OK   MS-3 deb, liste service, preuves run1 : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 image, liste service, preuves run1 : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 deb, liste service, preuves run2 : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 image, liste service, preuves run2 : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 deb, liste service, preuves tous : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 image, liste service, preuves tous : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 deb, liste corrigee, preuves run1 : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 image, liste corrigee, preuves run1 : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 deb, liste corrigee, preuves run2 : porte.image_signature
+OK   MS-3 image, liste corrigee, preuves run2 : porte.image_signature
+OK   MS-3 deb, liste corrigee, preuves tous : porte.image_signature
+OK   MS-3 image, liste corrigee, preuves tous : porte.image_signature
+OK   MS-3 deb, liste ancienne, preuves run1 : porte.image_signature
+OK   MS-3 image, liste ancienne, preuves run1 : porte.image_signature
+OK   MS-3 deb, liste ancienne, preuves run2 : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-3 image, liste ancienne, preuves run2 : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-4 deb à deux provenances, liste en service : porte.fermeture_plateforme(FERMETURE_SOURCES_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-4 deb à deux provenances, liste corrigée : porte.image_signature
+OK   MS-4 image à deux provenances, liste en service : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+OK   MS-4 image à deux provenances, liste corrigée : porte.image_signature
+     témoin, liste vide : porte.fermeture_plateforme(FERMETURE_ARTIFACT_INPUTS) porte.image_signature
+## porte, fin 2026-12-28T16:53:23Z : 58 contrôles, 0 écart(s)
+## image, début 2026-12-28T16:53:23Z, 620339d9
+OK   tâche construire-image du dépôt, clé de la plateforme : acceptée
+OK   SU-6 Dockerfile de la tâche signée : d56985c1
+OK   image de build citée par la tâche : magasin@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+OK   sources : arbre git du commit : 30e808ffa327288c656ddda7b6fafe4005234b77
+OK   web/dist, digest du service : sha256:47f72275
+OK   fermetures : closure, puis Hermeto (hôte, J7) : sha256:7959d4bb sha256:0ab5a507
+== image de build (predire-builder.sh)
+OK   SU-6 image de build réassemblée : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+OK      en layout OCI : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+     buildkitd github.com/moby/buildkit 0.25.2 v0.25.2
+OK   SU-6 image avec la fermeture de Hermeto (témoin) : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   SU-6 image avec la fermeture de closure : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   SU-6 seconde construction avec closure : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   SU-7 zip altéré (milieu) : échec zip: checksum error
+     #10 0.634 go: downloading github.com/go-chi/chi/v5 v5.2.3
+     #10 0.678 main.go:13:2: zip: checksum error
+OK   SU-7 zip altéré (octet) : échec flate: corrupt input
+     #10 0.932 go: downloading github.com/go-chi/chi/v5 v5.2.3
+     #10 0.987 main.go:13:2: flate: corrupt input before offset 73
+OK   SU-7 zip altéré (valide) : échec SECURITY ERROR
+     #10 0.795 The bits may have been replaced on the origin server, or an attacker may
+     #10 0.795 have intercepted the download attempt.
+     #10 0.795 
+     #10 0.795 For more information, see 'go help module-auth'.
+## image, fin 2026-12-28T16:54:13Z : 72 contrôles, 0 écart(s)
