@@ -321,3 +321,4 @@
 16 Ubuntu 24.04 : banc de D tenu	2026-12-28T17:15:27Z	run de B retiré, 1 415 Mio rendus ; sbuild noble 328 s sous Kata ; verrou confirmé (150 et 34) ; binaire ce1a6502 ; D_ATTENDU 9a39e898 ; 0 écart ; VM éteintes à 17:17:24Z
 16 Ubuntu 24.04 : envoi 2 de D préparé à sec	2026-12-28T17:22:49Z	copie de la pipeline fd9a31be ; UE-1 à UE-5 tenues, 0 écart ; rien de signé ; accord demandé
 16 Ubuntu 24.04 : envoi 2 de D tenu	2026-12-28T20:29:41Z	« 1 » (20:03:58Z) ; construire-deb cb712b35, sample-app-deb e6d7be52 ; d-16-u24-deb-1 en 476 s, IMAGE_DIGEST 9a39e898 = banc ; signé, horodaté ; 0 écart ; VM éteintes à 20:31:26Z
+16 Ubuntu 24.04 : Q préparé à sec	2026-12-28T20:39:26Z	banc 19 OK, 0 KO au passage 2 (passage 1 : bibliothèque de la porte absente de l hôte) ; variante 5273736f, 26 vers 30 références ; rien appliqué, rien posé

@@ -65,6 +65,18 @@ Lancé sous l'accord permanent du 18/11. Script [`u24-q-banc.sh`](../u24-q-banc.
 
 **Limites** : QM-1 et QM-2 jouent une provenance reconstruite, pas l'énoncé réel de P ; `trusted_task` n'est pas jouée au banc. Les Jobs de la pose sont la première mesure réelle.
 
+### Résultats du banc
+
+**Passage 2** ([`u24-q-banc.log`](u24-q-banc.log), de 2026-12-28T20:39:20Z à 20:39:26Z), avec `GARDER=1` : **19 OK, 0 KO**, bilan prédit tenu.
+
+- **Variante** : 4 références ajoutées, aucune ligne retirée, 30 références ; sha256 `5273736f…`, marque `@ACCORD_Q@` présente quatre fois. Gardée dans `~/.cache/supply-chain-poc/16/u24-q-variante/taches.yml` pour l'étape 2.
+- **Tests de la porte** : 39/39 sous les deux listes.
+- **Fermeture noble** (provenance reconstruite) : admise sous la variante, refusée sous la liste de HEAD. Les deux cas croisés échouent comme attendu.
+- **Autres cibles** : les tâches des debs `17cc214b` (trixie) et `ca044da7` (Debian 12) restent toutes listées.
+- **Relecture** : le script n'a pas été relu par le conseiller avant d'être lancé.
+
+**Bibliothèque absente de l'hôte** : `08/telechargements/conforma-policy` manque. Le dossier parent `08` porte l'heure du 18/12 à 15:49:40Z ; la cause de la disparition n'est pas établie. Une quinzaine de scripts du dépôt nomment ce chemin ; `politique.sh porte` sait le refaire, avec le réseau. Gardée : la copie `~/.cache/supply-chain-poc/16/u24-q-cpol`.
+
 ## Étape 2 : appliquer dans le dépôt (premier accord)
 
 `taches.yml` = la variante gardée, la marque `@ACCORD_Q@` remplacée par l'accord et son heure ; `ec opa test` rejoué sur le dépôt (39/39 prédit) ; un commit, à relire par le propriétaire avant toute poussée. Rien n'est posé.
