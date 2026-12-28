@@ -107,3 +107,13 @@ la cause n'est pas connue.
 
 Non joués avec closure : VSA, scan, rejeu indépendant, deb de Debian 12 et d'Ubuntu 24.04, constructions dans le cluster avec les bundles du
 28/12, rejeu de zéro, autre projet que `sample-app`. Après la bascule, retirer closure de la liste revue ferait refuser les artefacts.
+
+## Suite après relecture : deux prédictions, écrites à 2026-12-28T21:26:14Z, avant mesure
+
+Le conseiller relève que la répétition ne joue que cinq étapes de `rejeu-bloc.sh`. Les autres copient ou réécrivent du texte pris dans des
+scripts que le correctif change (`construction-go-4.sh`), et tournent après le démontage.
+
+| N° | Prédiction | Réfutée si |
+|---|---|---|
+| **BA-11** | Les 13 fonctions de chargement et variantes de `rejeu-bloc.sh` passent sur la copie corrigée et remplie comme sur la copie d'origine ; dans les fichiers rendus, seules changent deux lignes, celles qui portent la pipeline du deb (`PIPEGO` et `PIPE_DEB`) | un arrêt, une autre ligne |
+| **BA-12** | `m5b-rejeu.sh entree`, joué pour de vrai dans les deux copies, contrôle 5 fichiers signés sans écart | un arrêt |

@@ -2,7 +2,7 @@
 # Bascule de Hermeto vers closure : préparation à sec (cadrage-bascule.md, BA-1 à BA-10). Aucune vraie clé, aucun cluster, aucun vrai Zot ;
 # la branche principale est lue par git et clonée dans un dossier temporaire, jamais modifiée.
 #   rendre       écrit bascule/ : cinq pipelines non signées et principale.patch
-#   publier      BA-1 à BA-3    pipelines  BA-4    correctif  BA-5, BA-6    porte  BA-7    lecteurs  BA-8, BA-9    declencheur  BA-10
+#   publier      BA-1 à BA-3    pipelines  BA-4    correctif  BA-5, BA-6    bloc  BA-11, BA-12    porte  BA-7    lecteurs  BA-8, BA-9    declencheur  BA-10
 # Usage (racine du worktree) : mise exec -- bash poc/benchmarks/remplacant-go/banc/bascule.sh <étape>…
 # shellcheck disable=SC2016,SC2329,SC2015  # motifs littéraux ; étapes appelées par leur nom ; « A && B || C » voulu
 set -uo pipefail
@@ -124,8 +124,19 @@ tkn() { if [ "\$2" = verify ]; then case \$3 in *closure/prefetch-sources*|*clos
 $(extraire "$c/$BR/08-trust-plane/commun.sh" bundle)
 $(extraire "$c/$BR/08-trust-plane/commun.sh" listee)
 FIN
-  (cd "$c" && TAG=banc-$(date +%s%N) ACCORD='banc à sec' CLOSURE_OCI=$OCI_CLOSURE BANC_COMMUN=$W/commun-banc.sh bash "$b/banc-bloc.sh" "$@") 2>&1; }
+  (cd "$c" && TAG=${TAGB:-banc-$(date +%s%N)} ACCORD='banc à sec' CLOSURE_OCI=$OCI_CLOSURE BANC_COMMUN=$W/commun-banc.sh bash "$b/banc-bloc.sh" "$@") 2>&1; }
 constats() { local f; for f in $2; do shellcheck -f gcc "$1/$f"; done | wc -l; }   # clone fichiers
+poser_signees() { # clone : trois pipelines signées par la clé jetable, commitées dans le clone
+  local c=$1 x
+  for x in prefetch-sources-sample-app sample-app-deb sample-app-rpm; do signer "$x"; done
+  cp "$W/prefetch-sources-sample-app.signee.yaml" "$c/$BR/06-deb-sbuild/fermetures/closure/"; cp "$W/sample-app-deb.signee.yaml" "$c/$BR/07d-deb-go126/deb/sample-app-deb-4.closure.signee.yaml"; cp "$W/sample-app-rpm.signee.yaml" "$c/$BR/05-rpm-mock/construction/sample-app-rpm.closure.signee.yaml"
+  git -C "$c" add -A; git -C "$c" commit -qm banc
+}
+valeurs_jetables() { # v : digests et sha256 des trois pipelines jetables, relevés dans le Zot jetable
+  local x r q
+  v=(); for x in "SOURCES|prefetch-sources-sample-app" "DEB|sample-app-deb" "RPM|sample-app-rpm"; do IFS='|' read -r r q <<< "$x"
+    tkn bundle push "$ZJ/predit/$q:x" -f "$W/$q.signee.yaml" < /dev/null > /dev/null 2>&1; v+=("$r=$(crane digest "$ZJ/predit/$q:x" | cut -d: -f2)" "${r}_SHA=$(sha "$W/$q.signee.yaml")"); done
+}
 etape_correctif() {
   local c=$W/c f r x v q l n; zot_jetable; cles; cloner "$c"
   l=$(sed -n 's#^+++ b/\(.*\.sh\)$#\1#p' "$S/principale.patch"); n=$(constats "$c" "$l")
@@ -135,12 +146,9 @@ etape_correctif() {
   attendu "BA-5 shellcheck, constats ajoutés (avant : $n)" "$(($(constats "$c" "$l") - n))" 0
   attendu "BA-5 emplacements A_REMPLIR" "$(git -C "$c" diff --cached -U0 | grep -o 'A_REMPLIR_[A-Z_]*' | sort | uniq -c | awk '{print $2 ":" $1}' | paste -sd' ')" "A_REMPLIR_DEB:3 A_REMPLIR_DEB_SHA:1 A_REMPLIR_RPM:3 A_REMPLIR_RPM_SHA:1 A_REMPLIR_SOURCES:2 A_REMPLIR_SOURCES_SHA:1"
   attendu "BA-5 ancienne fermeture encore citée dans les scripts corrigés" "$(for f in $l; do cat "$c/$f"; done | grep -c "$H")" 0
-  for x in prefetch-sources-sample-app sample-app-deb sample-app-rpm; do signer "$x"; done
-  cp "$W/prefetch-sources-sample-app.signee.yaml" "$c/$BR/06-deb-sbuild/fermetures/closure/"; cp "$W/sample-app-deb.signee.yaml" "$c/$BR/07d-deb-go126/deb/sample-app-deb-4.closure.signee.yaml"; cp "$W/sample-app-rpm.signee.yaml" "$c/$BR/05-rpm-mock/construction/sample-app-rpm.closure.signee.yaml"
-  git -C "$c" add -A; git -C "$c" commit -qm banc
+  poser_signees "$c"
   banc_bloc "$c" etape_entree > "$W/entree-1.txt"; attendu "BA-5 entree sans remplir : arrêt, motif" "$(tail -1 "$W/entree-1.txt" | grep -oE '^KO .*sha256\)|A_REMPLIR_[A-Z_]*' | paste -sd' ')" "KO   prefetch-sources-sample-app.signee.yaml (sha256) A_REMPLIR_SOURCES_SHA"
-  v=(); for x in "SOURCES|prefetch-sources-sample-app" "DEB|sample-app-deb" "RPM|sample-app-rpm"; do IFS='|' read -r r q <<< "$x"
-    tkn bundle push "$ZJ/predit/$q:x" -f "$W/$q.signee.yaml" < /dev/null > /dev/null 2>&1; v+=("$r=$(crane digest "$ZJ/predit/$q:x" | cut -d: -f2)" "${r}_SHA=$(sha "$W/$q.signee.yaml")"); done
+  valeurs_jetables
   attendu "BA-6 emplacements remplis (valeurs jetables)" "$(corr remplir "$c" "${v[@]}" 2>&1)" "SOURCES:2 SOURCES_SHA:1 DEB:3 DEB_SHA:1 RPM:3 RPM_SHA:1"
   git -C "$c" commit -qam rempli
   banc_bloc "$c" etape_entree > "$W/entree-2.txt"; attendu "BA-6 entree après remplissage" "$(grep -c '^KO' "$W/entree-2.txt") $(grep -o 'fichiers signés contrôlés : .*' "$W/entree-2.txt") ; $(grep -o "références citées avant d'être produites : .*" "$W/entree-2.txt")" "0 fichiers signés contrôlés : 11 ; références citées avant d'être produites : 0"
@@ -155,6 +163,24 @@ etape_correctif() {
   f=$c/$BR/05-rpm-mock; attendu "BA-6 rpm : fichier, digest relu par pipeline_ref, m5b-rejeu" "$( h05=$f; . <(extraire "$f/m5b-republier.sh" pipeline_ref); eval "$(grep '^PIPE_CONSTRUCTION=' "$f/m5b-republier.sh")"
     read -r x q n r l <<< "$PIPE_CONSTRUCTION"; [ "$(sha "$f/$x")" = "$n" ] && echo -n "sha256 égal ; "; [ "sha256:${v[4]#*=}" = "$r" ] && [ "$(pipeline_ref "$l" "$q")" = "$r" ] && grep -q "^PIPE_CONSTRUCTION=$q@$r " "$f/m5b-rejeu.sh" && echo "digests égaux")" "sha256 égal ; digests égaux"
   attendu "BA-6 rejeu.sh : étapes de B3 dans l'ordre ; appels restants de taches_sources" "$(sed -n 's/^  etape "\([^"]*\)".*# B3$/\1/p' "$c/$BR/08-trust-plane/rejeu.sh" | paste -sd'|') $(grep -c 'taches_sources' "$c/$BR/08-trust-plane/rejeu.sh")" "07d (closure_image)|07d (closure_taches)|07d (closure_pipeline)|06 (S4b, sources) 0"
+}
+
+etape_bloc() {
+  local a=$W/avant c=$W/apres v f x o; zot_jetable; cles; cloner "$a"; cloner "$c"; git -C "$c" apply --index "$S/principale.patch"; poser_signees "$c"; valeurs_jetables; corr remplir "$c" "${v[@]}" > /dev/null; git -C "$c" commit -qam rempli
+  f=$(grep -oE '^(charger|variante)_[a-z0-9_]+' "$c/$BR/07d-deb-go126/rejeu-bloc.sh" | paste -sd' ')
+  attendu "BA-11 fonctions de chargement et variantes jouées" "$(wc -w <<< "$f")" 13
+  for x in avant apres; do TAGB=rendu
+    # shellcheck disable=SC2086  # liste de noms de fonctions
+    banc_bloc "$W/$x" $f > "$W/bloc-$x.txt"; o=$?; attendu "BA-11 $x : code, KO, syntaxes" "$o $(grep -c '^KO' "$W/bloc-$x.txt") $(grep -c ' : syntaxe$' "$W/bloc-$x.txt")" "0 0 $(grep -oE 'variante_[a-z0-9_]+' <<< "$f" | wc -l)"
+    grep -E '^KO|rror' "$W/bloc-$x.txt" | head -3 | cut -c1-300; mv "$W/travail/rejeu-bloc-rendu" "$W/rendu-$x"; done; unset TAGB
+  find "$W/rendu-avant" "$W/rendu-apres" -type f -exec sed -i -e "s#$a#CLONE#g" -e "s#$c#CLONE#g" {} +
+  attendu "BA-11 fichiers rendus, mêmes noms" "$(diff <(cd "$W/rendu-avant" && find . -type f | sort) <(cd "$W/rendu-apres" && find . -type f | sort) > /dev/null && echo égaux)" égaux
+  diff -r "$W/rendu-avant" "$W/rendu-apres" | grep '^[<>]' > "$W/rendu.diff"; sed 's/^/     /' "$W/rendu.diff" | cut -c1-200
+  attendu "BA-11 lignes rendues qui changent : pipeline du deb seule" "$(grep -c '^>' "$W/rendu.diff") $(grep '^>' "$W/rendu.diff" | grep -c "sample-app-deb@sha256:${v[2]#*=}")" "2 2"
+  # BA-12 : m5b-rejeu.sh entree, réellement joué dans le clone ; commun.sh y garde son texte, travail et clé jetables
+  mkdir -p "$W/m5b"; for x in avant apres; do printf 'W=%s; S=%s; mkdir -p "$W"\n' "$W/m5b/$x" "$W/s" >> "$W/$x/$BR/08-trust-plane/commun.sh"
+    (cd "$W/$x" && TAG=banc-bascule DISTRO=rke2 bash "$BR/05-rpm-mock/m5b-rejeu.sh" entree) > "$W/m5b-$x.txt" 2>&1; attendu "BA-12 m5b-rejeu.sh entree, $x : code, KO, fichiers signés" "$? $(grep -c '^KO' "$W/m5b-$x.txt") $(grep -c '^OK   fichiers signés contrôlés : 5' "$W/m5b-$x.txt")" "0 0 1"; grep '^KO' "$W/m5b-$x.txt" | cut -c1-300; done
+  attendu "BA-12 PIPELINE_REF de m1b-construction.sh = PIPE_CONSTRUCTION de m5b-rejeu.sh" "$(grep -m1 '^PIPELINE_REF=' "$c/$BR/05-rpm-mock/m1b-construction.sh" | grep -oE '[0-9a-f]{64}')" "$(grep -m1 '^PIPE_CONSTRUCTION=' "$c/$BR/05-rpm-mock/m5b-rejeu.sh" | grep -oE '[0-9a-f]{64}')"
 }
 
 etape_porte() {
