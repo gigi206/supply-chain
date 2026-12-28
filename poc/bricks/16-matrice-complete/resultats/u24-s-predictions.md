@@ -87,6 +87,10 @@ Le propriétaire les avait tranchés le 08/12 pour Debian 12 seulement (13:01:51
 
 Les signes et le scan sont indépendants : un échec des signes n'arrête pas le scan.
 
+## Accord
+
+Réponse « **1** » du propriétaire à 2026-12-28T21:44:16Z (journal de la session) : signature, publication avec attestations, scan quotidien, VM allumées et OpenBao descellé le temps de l'opération, avec les choix de Debian 12.
+
 ## Branches d'échec
 
 - **Écart de US-2 à US-5** : rien n'a été écrit dans Zot ni OpenBao ; arrêt.
