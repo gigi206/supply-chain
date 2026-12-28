@@ -1,6 +1,6 @@
 # Politique du replay indépendant du deb noble (brique 16, Ubuntu 24.04, RV)
 
-**Brouillon, non figé.** Il sert à l'essai de la session A. La version figée sera validée par le propriétaire, puis poussée.
+**Politique figée le 28/12/2026**, validée par le propriétaire (« 1 », 2026-12-28T22:30:43Z).
 
 C'est la politique que le domaine de replay applique au paquet Debian de sample-app construit pour Ubuntu 24.04 (noble) : chroot noble, Go et Node amont ajoutés à ce chroot. La VSA du deb la cite dans `policy.uri`, avec son digest : le sha256 de ce fichier au commit qui la fige, avant la signature. `policy.uri` est l'URL GitHub du fichier à ce commit, qui doit être poussé.
 
@@ -109,4 +109,4 @@ Avec un verdict `FAILED`, aucune VSA n'est signée ni poussée.
 
 ## Versions
 
-- 28/12/2026 (brique 16, RV d'Ubuntu 24.04) : brouillon, pour le deb noble `9a39e898`. Changent, par rapport au deb bookworm : le chroot noble, le trousseau d'Ubuntu, Node amont (section 3), le code (section 4 bis) et les limites.
+- 28/12/2026 (brique 16, RV d'Ubuntu 24.04) : première version, pour le deb noble `9a39e898`. Changent, par rapport au deb bookworm : le chroot noble, le trousseau d'Ubuntu, Node amont (section 3), le code (section 4 bis) et les limites.

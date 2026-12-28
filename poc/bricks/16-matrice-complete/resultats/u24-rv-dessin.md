@@ -133,7 +133,7 @@ Accord : « 1 » (22:18:47Z) à la question « allumer `sc-stockage` et `sc-repl
 
 ## Session B (dessin, écrit à sec le 28/12 après la session A)
 
-**Avant la session, deux décisions du propriétaire** : valider la [politique du rejeu](../rejeu-u24/politique-replay-u24.md), que cette VSA citera par son URL GitHub ; pousser la branche, sans quoi `vsa` refuse. Entre cette poussée et `vsa`, aucun commit : `vsa` exige que `HEAD` soit poussé.
+**Avant la session, deux décisions du propriétaire** : valider la [politique du rejeu](../rejeu-u24/politique-replay-u24.md), que cette VSA citera par son URL GitHub (**validée et figée**, « 1 », 2026-12-28T22:30:43Z) ; pousser la branche, sans quoi `vsa` refuse. Entre cette poussée et `vsa`, aucun commit : `vsa` exige que `HEAD` soit poussé.
 
 **Ordre**, à partir du 29/12 à 20:26:39Z :
 1. [`u24-rv-domaine.sh`](../u24-rv-domaine.sh) `demarrer-b` : `sc-replay` seule.
