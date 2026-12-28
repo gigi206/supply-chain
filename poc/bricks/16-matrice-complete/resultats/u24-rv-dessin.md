@@ -12,14 +12,14 @@ Raccourcir ce délai serait un assouplissement de la politique : ce n'est pas pr
 
 | Session | Quand | Étapes | VM |
 |---|---|---|---|
-| **A** | dès l'accord | `demarrer-a`, `releve`, `chroot`, `racine`, `transporter`, `verifier`, `repetition`, `arreter-a` | `sc-replay` et `sc-stockage` seules |
-| **B** | à partir du 29/12, 20:27Z | `demarrer-b`, `vsa_essai`, `rebuild` (lien coupé, 20 min) ; poussée git ; `vsa`, `pousser_vsa`, `lire_vsa`, porte, Grafana ; arrêt | `sc-replay`, puis les trois VM du cluster |
+| **A** | dès l'accord | `demarrer-a`, `releve`, `chroot`, `racine`, `transporter`, `verifier`, `repetition`, `vsa_essai`, `arreter-a` | `sc-replay` et `sc-stockage` seules |
+| **B** | à partir du 29/12, 20:27Z | `demarrer-b`, `rebuild` (lien coupé, 20 min) ; poussée git ; `vsa`, `pousser_vsa`, `lire_vsa`, porte, Grafana ; arrêt | `sc-replay`, puis les trois VM du cluster |
 
 La session A porte tout le risque technique : un chroot différent se verrait dès maintenant. Tout faire en une fois après l'échéance éviterait un allumage, au prix de découvrir un écart un jour plus tard. B sera dessinée et demandée à part, avec la politique du rejeu à valider et une poussée git, sans laquelle `vsa` refuse.
 
 **Fraîcheur du scan en B** : la porte admet un scan de 7 jours au plus ([`policy-scan.yaml`](../../07a-sbom-grype/politique/porte/policy-scan.yaml)). Celui du 28/12 à 21:51Z vaut jusqu'au 04/01 : pas de nouveau scan nécessaire.
 
-**Session A sans cluster** : Zot et Forgejo sont des services systemd de `sc-stockage`, et le serveur RKE2 est sur `sc-confiance`, qui reste éteinte. OpenBao n'est pas requis. Allumer `sc-stockage` seule n'a **jamais été fait** : l'agent RKE2 y cherchera en vain son serveur.
+**Session A sans cluster** : Zot et Forgejo sont des services systemd de `sc-stockage`, et le serveur RKE2 est sur `sc-confiance`, qui reste éteinte. OpenBao n'est pas requis. L'agent RKE2 y cherchera en vain son serveur. Une autre session vient d'allumer cette VM seule, moins d'une minute, pour lire Zot, et l'a éteinte à 22:13:58Z (son message, non relu ici) ; jamais pendant toute une session de travail.
 
 ## Ce qui change par rapport à Debian 12
 
@@ -66,6 +66,7 @@ Les quinze lignes clés de la recette, cherchées à sec dans les tâches signé
 - **Dans `sc-replay`** : ssh en compte `replay`. `sudo` pour `mmdebstrap`, pour vider l'arbre de travail et pour lancer la répétition (`systemd-run`).
 - **Réseau externe** : `snapshot.ubuntu.com` seul, depuis la VM, en https : deux lectures au relevé, puis apt (index et paquets, requêtes non comptées).
 - **Écrit** : `/home/replay/u24rv` et `/var/tmp/u24rv-r4` dans la VM ; journaux dans `resultats/` ; dossiers temporaires de l'hôte effacés.
+- **`vsa_essai`** : construit l'énoncé de la VSA dans la VM pour essayer le code avant le jour de la signature, et doit le refuser.
 - **Ne fait pas** : aucune signature, aucune écriture dans Zot ou Forgejo, rien dans le cluster. `~/s6b` et `~/d12rv` ne sont pas touchés.
 - **Grafana** : rien à relever pendant A, le cluster étant éteint. Les lectures de Zot restent dans son journal d'audit sur `sc-stockage`. Leur collecte à l'allumage suivant est attendue, non mesurée.
 
@@ -73,7 +74,7 @@ Les quinze lignes clés de la recette, cherchées à sec dans les tâches signé
 
 | N° | Prédiction | Confiance |
 |---|---|---|
-| UR-1 | Les quatre VM éteintes au départ ; seuils tenus ; ssh, Zot et Forgejo répondent en moins de 240 s | moyenne : `sc-stockage` jamais allumée seule |
+| UR-1 | Les quatre VM éteintes au départ ; seuils tenus ; ssh, Zot et Forgejo répondent en moins de 240 s | moyenne : `sc-stockage` allumée seule une fois, par une autre session |
 | UR-2 | Relevé : mmdebstrap 1.5.7, Go 1.26.10, `xz` et la clé de VSA présents ; aucun chemin de RV | haute (relevé du 10/12, VM non rallumée par cette session depuis) |
 | UR-3 | Au moins 6 000 Mo libres dans la VM | moyenne (10 131 Mo le 10/12, avant les rejeux de Debian 12) |
 | UR-4 | `InRelease` de noble et de noble-security égaux à `cdb2f31d…` et `b5e9600a…`, sans redirection ; refusés par le trousseau Debian | haute, sauf « sans redirection » (moyenne) |
@@ -84,6 +85,7 @@ Les quinze lignes clés de la recette, cherchées à sec dans les tâches signé
 | UR-9 | `transporter` : 7 entrées, 2 bundles horodatés, manifeste seul de l'image de build | haute |
 | UR-10 | `verifier` : 0 KO ; provenance `3e7a61ab…` ; couche du domaine égale à celle de l'image déclarée | haute si UR-8 tient |
 | UR-11 | `repetition` : verrou de 152 paquets, 0 ligne apt en http(s), deb `89aa7ad0…` (2 048 852 octets), **manifeste reconstruit `9a39e898…`**, `PASSED` | moyenne-haute : premier build de noble hors de Kata |
+| UR-11b | `vsa_essai` : refus sur **exactement 3 KO** (lien établi au départ, à la fin, et délai de 24 h) ; énoncé construit, **non écrit, rien signé** ; politique en brouillon | haute |
 | UR-12 | Durée de `sbuild` dans la répétition inférieure à 900 s, donc compatible avec les 1 200 s de coupure de B | moyenne : 384 s sur la plateforme |
 | UR-13 | Les deux VM éteintes sans forcer, réseaux arrêtés | haute |
 
@@ -92,6 +94,15 @@ Les quinze lignes clés de la recette, cherchées à sec dans les tâches signé
 - UR-6 : `racine` refuse. Le chroot et ses listes restent dans la VM pour un diagnostic ; la suite revient au propriétaire.
 - UR-11 : l'arbre de travail est gardé ; décision du propriétaire.
 - Une étape en échec n'est pas rejouée sans nouvelle question ; `arreter-a` est joué dans tous les cas.
+
+## Relecture
+
+Le conseiller a relu ce dessin et les scripts après `e8aa8975`. Retouches faites ensuite, **non relues** :
+- `vsa_essai` ramené en session A avec 3 KO attendus : en B, il aurait jugé la fin de la répétition du 28/12 et refusé pour le délai ;
+- sonde de Zot : lecture anonyme du manifeste du deb, au lieu de `/v2/`, jamais mesurée en anonyme ;
+- [politique du rejeu](../rejeu-u24/politique-replay-u24.md) écrite en brouillon, à valider avant B.
+
+Les deux pilotes, lancés avec une étape inconnue, lisent toutes leurs valeurs et sortent en code 2.
 
 ## Limites
 

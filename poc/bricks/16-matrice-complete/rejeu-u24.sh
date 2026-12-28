@@ -2,8 +2,8 @@
 # Brique 16, Ubuntu 24.04, RV : rejeu du deb noble 9a39e898 dans sc-replay et VSA. GÉNÉRÉ par u24-rv-copie.py depuis le script de
 # rejeu de Debian 12 (remplacements listés dans resultats/u24-rv-copie.diff). Ne pas éditer à la main : modifier le générateur.
 # Dessin et prédictions : resultats/u24-rv-dessin.md. Étapes, chacune sur accord nommé du propriétaire :
-#   transporter, verifier, repetition   session A (lectures anonymes de Zot et de Forgejo ; sudo dans la VM ; rien signé)
-#   vsa_essai, rebuild                  session B, au moins 24 h après la fin du build (virsh domif-setlink : lien coupé)
+#   transporter, verifier, repetition, vsa_essai   session A (lectures anonymes de Zot et de Forgejo ; sudo dans la VM ; rien signé)
+#   rebuild                             session B, au moins 24 h après la fin du build (virsh domif-setlink : lien coupé)
 #   vsa, pousser_vsa, lire_vsa          session B, après la poussée git qui fige la politique
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/16-matrice-complete/rejeu-u24.sh <étape>   (journal :
 #   resultats/u24-rv-<étape>.log, refusé s'il existe ; adresses de Zot et de la VM masquées)
@@ -175,8 +175,8 @@ transporter_r5() { # politique (fichier $1) et vsa_deb.py copiés dans ~/u24rv/r
 }
 
 etape_vsa_essai() { # essai de vsa_deb.py (levier e), RIEN SIGNÉ : politique de l'arbre de travail (projet, non figée), résultat de
-  # la répétition (lien établi). Attendu (07d : délai de 24 h déjà écoulé) : refus, exactement sur les deux conditions que la
-  # répétition ne peut pas tenir (lien établi au départ et à la fin), délai tenu, Go du domaine go1.26.10, et aucun énoncé écrit
+  # la répétition (lien établi, le jour même du build). Attendu : refus, exactement sur les trois conditions que la
+  # répétition ne peut pas tenir (lien établi au départ et à la fin, délai de 24 h), Go du domaine go1.26.10, et aucun énoncé écrit
   local o
   transporter_r5 "$h/rejeu-u24/politique-replay-u24.md"
   echo "## vsa_deb.py (dans la VM, unshare -rn), sur le résultat de la répétition"
@@ -186,11 +186,11 @@ etape_vsa_essai() { # essai de vsa_deb.py (levier e), RIEN SIGNÉ : politique de
   local cle; cle=$(sur 'for f in /home/replay/vsa/cosign.key /home/replay/vsa/cosign.pub /home/replay/vsa/mot-de-passe; do test -s "$f" && echo "présent, non lu : $f" || echo "ABSENT : $f"; done')
   echo "$cle"
   local k; k=$(grep -c '^KO ' <<< "$o" || true)
-  if grep -qx 'code 1' <<< "$o" && grep -qx 'aucun énoncé' <<< "$o" && [ "$k" = 2 ] && [ "$(grep -c '^présent, non lu' <<< "$cle")" = 3 ] \
+  if grep -qx 'code 1' <<< "$o" && grep -qx 'aucun énoncé' <<< "$o" && [ "$k" = 3 ] && [ "$(grep -c '^présent, non lu' <<< "$cle")" = 3 ] \
      && grep -q '"verificationResult": "PASSED"' <<< "$o" && grep -q '"vsa_deb.py": "[0-9a-f]\{64\}"' <<< "$o" \
      && grep -q '^KO   lien coupé au départ' <<< "$o" && grep -q '^KO   lien toujours coupé à la fin' <<< "$o" \
-     && grep -q '^OK   timeVerified .* au moins 24 h' <<< "$o" && grep -q '"go": "go1.26.10"' <<< "$o"; then
-    echo "bilan : refus attendu (2 KO : lien établi au départ et à la fin ; délai tenu ; go1.26.10), énoncé construit mais non écrit, clé présente"
+     && grep -q '^KO   timeVerified .* au moins 24 h' <<< "$o" && grep -q '"go": "go1.26.10"' <<< "$o"; then
+    echo "bilan : refus attendu (3 KO : lien établi au départ et à la fin, délai de 24 h ; go1.26.10), énoncé construit mais non écrit, clé présente"
   else
     echo "bilan : écart à l'attendu ($k KO)"; exit 1
   fi

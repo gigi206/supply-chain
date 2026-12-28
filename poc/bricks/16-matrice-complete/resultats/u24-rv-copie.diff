@@ -9,6 +9,11 @@ rejeu-u24.sh : 22 × 'd12-rv-' -> 'u24-rv-'
 rejeu-u24.sh : 17 × 'supply-chain-poc/16/rv' -> 'supply-chain-poc/16/u24-rv'
 rejeu-u24.sh : 37 × 'd12rv' -> 'u24rv'
 rejeu-u24.sh : 1 × 'comme anon() de d12-d2.sh' -> 'comme anon() du script de D'
+rejeu-u24.sh : 1 × '# la répétition (lien établi). Attendu (07d : délai de 24 h déjà écoulé) : refus, exactement sur les deux conditions que la' -> '# la répétition (lien établi, le jour même du build). Attendu : refus, exactement sur les trois conditions que la'
+rejeu-u24.sh : 1 × '# répétition ne peut pas tenir (lien établi au départ et à la fin), délai tenu, Go du domaine go1.26.10, et aucun énoncé écrit' -> '# répétition ne peut pas tenir (lien établi au départ et à la fin, délai de 24 h), Go du domaine go1.26.10, et aucun énoncé écrit'
+rejeu-u24.sh : 1 × '[ "$k" = 2 ]' -> '[ "$k" = 3 ]'
+rejeu-u24.sh : 1 × "'^OK   timeVerified .* au moins 24 h'" -> "'^KO   timeVerified .* au moins 24 h'"
+rejeu-u24.sh : 1 × 'refus attendu (2 KO : lien établi au départ et à la fin ; délai tenu ; go1.26.10)' -> 'refus attendu (3 KO : lien établi au départ et à la fin, délai de 24 h ; go1.26.10)'
 rejeu-u24.sh : 1 × 'curl -fsS --cacert "$CA"' -> 'curl -q -fsS --cacert "$CA"'
 rejeu-u24.sh : 1 × 'curl -s --cacert "$CA"' -> 'curl -q -s --cacert "$CA"'
 rejeu-u24/verifier_deb.py : 1 × 'sample-app-deb12' -> 'sample-app-ubuntu2404'
@@ -37,8 +42,8 @@ rejeu-u24/rebuild_deb.sh : 16 × 'd12rv' -> 'u24rv'
 +# Brique 16, Ubuntu 24.04, RV : rejeu du deb noble 9a39e898 dans sc-replay et VSA. GÉNÉRÉ par u24-rv-copie.py depuis le script de
 +# rejeu de Debian 12 (remplacements listés dans resultats/u24-rv-copie.diff). Ne pas éditer à la main : modifier le générateur.
 +# Dessin et prédictions : resultats/u24-rv-dessin.md. Étapes, chacune sur accord nommé du propriétaire :
-+#   transporter, verifier, repetition   session A (lectures anonymes de Zot et de Forgejo ; sudo dans la VM ; rien signé)
-+#   vsa_essai, rebuild                  session B, au moins 24 h après la fin du build (virsh domif-setlink : lien coupé)
++#   transporter, verifier, repetition, vsa_essai   session A (lectures anonymes de Zot et de Forgejo ; sudo dans la VM ; rien signé)
++#   rebuild                             session B, au moins 24 h après la fin du build (virsh domif-setlink : lien coupé)
 +#   vsa, pousser_vsa, lire_vsa          session B, après la poussée git qui fige la politique
 +# Usage (racine du dépôt) : mise exec -- bash poc/bricks/16-matrice-complete/rejeu-u24.sh <étape>   (journal :
 +#   resultats/u24-rv-<étape>.log, refusé s'il existe ; adresses de Zot et de la VM masquées)
@@ -169,12 +174,25 @@ rejeu-u24/rebuild_deb.sh : 16 × 'd12rv' -> 'u24rv'
 +  scp -q "${SSH_OPTS[@]}" "$x/r5.tar" "replay@$VM_IP:/home/replay/u24rv/r5/" < /dev/null
 +  sur 'cd /home/replay/u24rv/r5 && tar -xf r5.tar && rm r5.tar && sha256sum vsa_deb.py politique-replay-deb.md'
 +  vider ~/.cache/supply-chain-poc/16/u24-rv/r5
+@@ -179,2 +178,2 @@
+-  # la répétition (lien établi). Attendu (07d : délai de 24 h déjà écoulé) : refus, exactement sur les deux conditions que la
+-  # répétition ne peut pas tenir (lien établi au départ et à la fin), délai tenu, Go du domaine go1.26.10, et aucun énoncé écrit
++  # la répétition (lien établi, le jour même du build). Attendu : refus, exactement sur les trois conditions que la
++  # répétition ne peut pas tenir (lien établi au départ et à la fin, délai de 24 h), Go du domaine go1.26.10, et aucun énoncé écrit
 @@ -182 +181 @@
 -  transporter_r5 "$h/rejeu-d12/politique-replay-deb12.md"
 +  transporter_r5 "$h/rejeu-u24/politique-replay-u24.md"
 @@ -184 +183 @@
 -  o=$(sur "cd /home/replay/d12rv/r5 && unshare -rn python3 -I vsa_deb.py '$REG_NOM' '$DEB_SUJET' '$INVOCATION' 'essai-non-figee' '$URL_TSA'; echo \"code \$?\"; ls enonce.json 2>/dev/null || echo 'aucun énoncé'")
 +  o=$(sur "cd /home/replay/u24rv/r5 && unshare -rn python3 -I vsa_deb.py '$REG_NOM' '$DEB_SUJET' '$INVOCATION' 'essai-non-figee' '$URL_TSA'; echo \"code \$?\"; ls enonce.json 2>/dev/null || echo 'aucun énoncé'")
+@@ -190 +189 @@
+-  if grep -qx 'code 1' <<< "$o" && grep -qx 'aucun énoncé' <<< "$o" && [ "$k" = 2 ] && [ "$(grep -c '^présent, non lu' <<< "$cle")" = 3 ] \
++  if grep -qx 'code 1' <<< "$o" && grep -qx 'aucun énoncé' <<< "$o" && [ "$k" = 3 ] && [ "$(grep -c '^présent, non lu' <<< "$cle")" = 3 ] \
+@@ -193,2 +192,2 @@
+-     && grep -q '^OK   timeVerified .* au moins 24 h' <<< "$o" && grep -q '"go": "go1.26.10"' <<< "$o"; then
+-    echo "bilan : refus attendu (2 KO : lien établi au départ et à la fin ; délai tenu ; go1.26.10), énoncé construit mais non écrit, clé présente"
++     && grep -q '^KO   timeVerified .* au moins 24 h' <<< "$o" && grep -q '"go": "go1.26.10"' <<< "$o"; then
++    echo "bilan : refus attendu (3 KO : lien établi au départ et à la fin, délai de 24 h ; go1.26.10), énoncé construit mais non écrit, clé présente"
 @@ -200,2 +199,2 @@
 -etape_vsa() { # DANS LA VM, sous unshare -rn : rejeu-d12/vsa_deb.py (énoncé), signé par la clé du domaine comme etape_vsa de la 10 ;
 -  # énoncé et bundle archivés dans resultats/. POLITIQUE_COMMIT : commit qui fige rejeu-d12/politique-replay-deb.md, déjà poussé ;

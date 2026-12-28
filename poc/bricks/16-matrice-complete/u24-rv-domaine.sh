@@ -22,6 +22,9 @@ ZOT=$(sed -n 's/^REG_HOTE=\([0-9.]*:[0-9]*\).*/\1/p' "$h/../08-trust-plane/commu
 VM_IP=$(sed -n 's/^VM_IP=//p' "$h/../10-independent-replay/replay.sh")
 [[ $ZOT =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:[0-9]+$ && $VM_IP =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] \
   || { echo "REFUS : REG_HOTE (commun.sh de la 08) ou VM_IP (replay.sh de la 10) illisibles" >&2; exit 1; }
+# deb noble, lu dans le journal de D : sa lecture anonyme sert de sonde à Zot (geste déjà joué par rejeu-d12.sh)
+DEB=$(sed -n 's/^ *publiée : [^ ]*builds\/sample-app-ubuntu2404@\(sha256:[0-9a-f]\{64\}\) .*/\1/p' "$R/u24-d2-build.log")
+[[ $DEB =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "REFUS : deb noble illisible dans u24-d2-build.log" >&2; exit 1; }
 SSH_DIR=$HOME/.cache/supply-chain-poc/10/ssh
 SSH_OPTS=(-i "$SSH_DIR/id_ed25519" -o IdentitiesOnly=yes -o UserKnownHostsFile="$SSH_DIR/known_hosts" -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=5)
 sur() { ssh "${SSH_OPTS[@]}" "replay@$VM_IP" "$@"; }
@@ -60,7 +63,7 @@ seuils() { # Mo des VM à démarrer
   [ "$m" -ge "$s" ] && [ "$d" -ge "$DISQUE_SEUIL" ] || echec "sous le seuil : rien n'est touché"
   echo "OK   seuils de l'hôte"
 }
-code() { curl -q -sS -o /dev/null --max-time 5 --cacert "$CA" -w '%{http_code}' "$1" 2> /dev/null || true; }
+code() { curl -q -sS -o /dev/null --max-time 5 --cacert "$CA" -H 'Accept: application/vnd.oci.image.manifest.v1+json' -w '%{http_code}' "$1" 2> /dev/null || true; }
 
 demarrer() { # session, réseaux, VM
   local s=$1 nets=$2 vms=$3 x m t=0 d r=""
@@ -80,7 +83,7 @@ demarrer() { # session, réseaux, VM
     r=""
     sur true 2> /dev/null || r="ssh-de-sc-replay"
     if [ "$s" = a ]; then
-      [ "$(code "https://$ZOT/v2/")" = 200 ] || r="$r Zot"
+      [ "$(code "https://$ZOT/v2/builds/sample-app-ubuntu2404/manifests/$DEB")" = 200 ] || r="$r Zot"
       [ "$(code "https://${ZOT%:*}:3000/api/healthz")" = 200 ] || r="$r Forgejo"
     fi
     [ -n "$r" ] || break

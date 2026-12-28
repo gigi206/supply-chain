@@ -27,6 +27,14 @@ REGLES = [
     ("supply-chain-poc/16/rv", "supply-chain-poc/16/u24-rv"),
     ("d12rv", "u24rv"),
     ("comme anon() de d12-d2.sh", "comme anon() du script de D"),
+    # essai de la VSA en session A, sur la répétition du jour : le délai de 24 h n'est pas tenu, 3 KO attendus au lieu de 2
+    ("# la répétition (lien établi). Attendu (07d : délai de 24 h déjà écoulé) : refus, exactement sur les deux conditions que la",
+     "# la répétition (lien établi, le jour même du build). Attendu : refus, exactement sur les trois conditions que la"),
+    ("# répétition ne peut pas tenir (lien établi au départ et à la fin), délai tenu, Go du domaine go1.26.10, et aucun énoncé écrit",
+     "# répétition ne peut pas tenir (lien établi au départ et à la fin, délai de 24 h), Go du domaine go1.26.10, et aucun énoncé écrit"),
+    ('[ "$k" = 2 ]', '[ "$k" = 3 ]'),
+    ("'^OK   timeVerified .* au moins 24 h'", "'^KO   timeVerified .* au moins 24 h'"),
+    ("refus attendu (2 KO : lien établi au départ et à la fin ; délai tenu ; go1.26.10)", "refus attendu (3 KO : lien établi au départ et à la fin, délai de 24 h ; go1.26.10)"),
     # règle du propriétaire : curl -q en premier argument (aucune configuration de l'hôte)
     ('curl -fsS --cacert "$CA"', 'curl -q -fsS --cacert "$CA"'),
     ('curl -s --cacert "$CA"', 'curl -q -s --cacert "$CA"'),
@@ -37,8 +45,8 @@ ENTETE = {
     "rejeu-u24.sh": """# Brique 16, Ubuntu 24.04, RV : rejeu du deb noble 9a39e898 dans sc-replay et VSA. GÉNÉRÉ par u24-rv-copie.py depuis le script de
 # rejeu de Debian 12 (remplacements listés dans resultats/u24-rv-copie.diff). Ne pas éditer à la main : modifier le générateur.
 # Dessin et prédictions : resultats/u24-rv-dessin.md. Étapes, chacune sur accord nommé du propriétaire :
-#   transporter, verifier, repetition   session A (lectures anonymes de Zot et de Forgejo ; sudo dans la VM ; rien signé)
-#   vsa_essai, rebuild                  session B, au moins 24 h après la fin du build (virsh domif-setlink : lien coupé)
+#   transporter, verifier, repetition, vsa_essai   session A (lectures anonymes de Zot et de Forgejo ; sudo dans la VM ; rien signé)
+#   rebuild                             session B, au moins 24 h après la fin du build (virsh domif-setlink : lien coupé)
 #   vsa, pousser_vsa, lire_vsa          session B, après la poussée git qui fige la politique
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/16-matrice-complete/rejeu-u24.sh <étape>   (journal :
 #   resultats/u24-rv-<étape>.log, refusé s'il existe ; adresses de Zot et de la VM masquées)
