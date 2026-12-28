@@ -323,3 +323,4 @@
 16 Ubuntu 24.04 : envoi 2 de D tenu	2026-12-28T20:29:41Z	« 1 » (20:03:58Z) ; construire-deb cb712b35, sample-app-deb e6d7be52 ; d-16-u24-deb-1 en 476 s, IMAGE_DIGEST 9a39e898 = banc ; signé, horodaté ; 0 écart ; VM éteintes à 20:31:26Z
 16 Ubuntu 24.04 : Q préparé à sec	2026-12-28T20:39:26Z	banc 19 OK, 0 KO au passage 2 (passage 1 : bibliothèque de la porte absente de l hôte) ; variante 5273736f, 26 vers 30 références ; rien appliqué, rien posé
 16 Ubuntu 24.04 : accord de poursuite	2026-12-28T20:46:03Z	« 1 » = Continuer : borne de 80 h levée jusqu à la fin de la cible ; liste du dépôt après la pose de closure ; additif à l ADR 0002
+16 Ubuntu 24.04 : Q appliqué au dépôt	2026-12-28T20:54:00Z	9fd27fcb ; 26 vers 30 références, empreinte 2a44a9dd ; 39/39 ; rien posé (cluster 1dbe9f5b, pose de closure)

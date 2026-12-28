@@ -103,9 +103,17 @@ Réponse « **1** » du propriétaire à 2026-12-28T20:46:03Z (journal de la ses
 
 Elle ne couvre ni la pose dans le cluster, ni signature, ni allumage, ni poussée.
 
+### Application
+
+Faite par la session après le message de la session « closure » (sa pose est tenue ; « tu peux modifier taches.yml »), commit `9fd27fcb`.
+- `taches.yml` écrit depuis la variante gardée (`c6c19841…`), la marque remplacée quatre fois : empreinte **`2a44a9dd6e01fb6a`**, 27 lignes ajoutées, aucune retirée, 30 références, mode 664 inchangé.
+- `ec opa test` sur le dépôt : **39/39** (20:54:00Z), dans `16/u24-q-appliquer`, effacé aussitôt.
+- L'additif à l'ADR 0002 est écrit (`a68fadad`). Ni lui, ni les prédictions QS, ni les commentaires corrigés n'ont été relus par le conseiller après leur dernière retouche.
+- **Rien n'est posé.**
+
 ## Étape 3 : pose et jugements (second accord, envoi à part)
 
-**Liste d'avant** : la session « closure » a posé `1dbe9f5b` le 28/12 ; son journal finit à 20:47:08Z, code 0. La pose de Q n'ajoute donc que les quatre références d'Ubuntu. Le script relit quand même l'empreinte, et s'arrête sans patch sur toute autre valeur.
+**Liste d'avant** : la session « closure » a posé `1dbe9f5b` le 28/12 et l'a lue dans le cluster depuis 20:46:22Z (26 références, autres clés `7a27c02b`, son message ; non relu ici). VM éteintes par elle à 20:53:11Z, OpenBao resté scellé. La pose de Q n'ajoute donc que les quatre références d'Ubuntu. Le script relit quand même l'empreinte, et s'arrête sans patch sur toute autre valeur.
 
 **Source passée à la porte** : `TETE_J2` de `politique.sh` (`6391fd43…`), égale à la révision git de la provenance du deb noble ([`u24-d2-build.log`](u24-d2-build.log), ligne 182).
 
@@ -142,9 +150,11 @@ Elle ne couvre ni la pose dans le cluster, ni signature, ni allumage, ni poussé
 | QS-10 | Job 3 | égal au Job 1 sur tous les champs | haute |
 | QS-11 | Job 4 : succès ; violations ; règles `porte.*` | `true` ; aucune ; les cinq | moyenne (première mesure sur l'énoncé réel de P) |
 | QS-12 | Job 4 : horodatage ; VSA ; scan | `ok` 2/2 ; `refus` ; `refus` | haute |
-| QS-13 | Loki : lignes nommant les Jobs de Q ; lignes du patch | au moins une chacune | moyenne (délai d'ingestion : plusieurs minutes) |
+| QS-13 | Loki : Events nommant les Jobs de Q ; `{source="audit-k8s"}` avec `namespaces/porte/configmaps/porte?fieldManager` | au moins une ligne chacune | moyenne (délai d'ingestion : plusieurs minutes) |
 
 Le **Job 4 restera en échec** : sans VSA (RV) ni scan (S), on écrira « ec sans violation », pas « admis par la porte ».
+
+**Doute sur G-2 de Debian 12**, signalé par la session « closure » : le filtre `{job=~".+"}` ne voit pas l'audit de l'API, qui n'a pas d'étiquette `job`. Les 9 lignes comptées le 08/12, toutes sous le journal, seraient l'écho des requêtes elles-mêmes (déduit, non mesuré). L'étape Grafana de Q relira le patch du 08/12 avec le bon filtre, si Loki l'a encore.
 
 ### Branches d'échec
 
@@ -158,7 +168,7 @@ Le **Job 4 restera en échec** : sans VSA (RV) ni scan (S), on écrira « ec san
 - allumer les trois VM, relancer Alloy, puis les éteindre ;
 - deux patchs à blanc, puis patcher la clé `taches.yml` de la ConfigMap `porte/porte`, et son retour sur écart ;
 - créer quatre Jobs dans l'espace `porte`, gardés, chacun précédé d'un `kubectl delete job --ignore-not-found` sur son nom neuf (sans effet attendu) ;
-- lire Grafana par le compte auditeur.
+- lire Grafana par le compte auditeur (patch de Q, et celui du 08/12).
 
 Il ne couvrirait ni signature, ni descellement d'OpenBao, ni écriture dans Zot, ni poussée.
 
