@@ -1,0 +1,13 @@
+# u24-d2.sh alloy, 2026-12-28T20:13:47Z, HEAD 34ee2d69, script f88c669c02c2e0ef
+accord du propriétaire, recopié : « Tout lancer : « 1 », 2026-12-28T20:03:58Z »
+OK   étape sec : journal : suivi et égal à HEAD
+OK   étape sec : ligne de fin : 1
+OK   étape vm-demarrer : journal : suivi et égal à HEAD
+OK   étape vm-demarrer : ligne de fin : 1
+OK   redemarrer.sh : suivi et égal à HEAD
+OK   fonctions extraites de redemarrer.sh : 2
+Alloy relancé, actif depuis 2026-12-28T20:13:48Z
+OK   Events transmis après la relance (321 ligne(s) au compteur)
+OK   Alloy relancé, événements transmis, observateur sans erreur : oui
+OK   lignes d'événements lues dans Loki par Grafana (4) : oui
+# fin de l'étape alloy : 2026-12-28T20:13:54Z
