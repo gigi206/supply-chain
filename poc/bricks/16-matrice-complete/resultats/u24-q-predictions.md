@@ -88,6 +88,8 @@ Lancé sous l'accord permanent du 18/11. Script [`u24-q-banc.sh`](../u24-q-banc.
 
 **Passage 3** : en relisant le fichier final, deux commentaires renvoyaient à la mauvaise entrée (`preparer-builder` vient après `construire-builder`, signée sous un autre accord). Corrigés dans le script, avec deux lignes trop longues coupées ; références inchangées, mêmes prédictions. Écart : ce texte a d'abord été essayé dans `16/u24-q-essai`, dossier créé sans annonce, effacé depuis, comme la variante du passage 2.
 
+**Résultat du passage 3** ([`u24-q-banc-passage3.log`](u24-q-banc-passage3.log), de 20:49:47Z à 20:49:54Z) : 19 OK, 0 KO. Variante `c6c19841…`, gardée ; une fois la marque remplacée, son sha256 est `2a44a9dd6e01fb6a…`. C'est elle qui sera appliquée, et non `5273736f…`.
+
 ## Étape 2 : appliquer dans le dépôt (premier accord)
 
 `taches.yml` = la variante gardée, la marque `@ACCORD_Q@` remplacée par l'accord et son heure ; `ec opa test` rejoué sur le dépôt (39/39 prédit) ; un commit, à relire par le propriétaire avant toute poussée. Rien n'est posé.
@@ -105,9 +107,14 @@ Elle ne couvre ni la pose dans le cluster, ni signature, ni allumage, ni poussé
 
 **Liste d'avant** : la session « closure » a posé `1dbe9f5b` le 28/12 ; son journal finit à 20:47:08Z, code 0. La pose de Q n'ajoute donc que les quatre références d'Ubuntu. Le script relit quand même l'empreinte, et s'arrête sans patch sur toute autre valeur.
 
-**Script** : `u24-q-pose.sh`, écrit après l'accord depuis `d12-q-pose.sh`, avec trois changements :
+**Source passée à la porte** : `TETE_J2` de `politique.sh` (`6391fd43…`), égale à la révision git de la provenance du deb noble ([`u24-d2-build.log`](u24-d2-build.log), ligne 182).
+
+**Script** : `u24-q-pose.sh`, écrit après l'accord depuis `d12-q-pose.sh`, avec ces changements :
 - **aucune attente du CronJob d'horodatage** : il lit un secret dans OpenBao, scellé à chaque allumage. La pose n'a rien à signer ni à horodater : OpenBao reste scellé ;
 - **patch conditionnel** : il porte un test de la liste attendue, vérifié par l'API au moment d'écrire (repris de la pose de closure), pour la pose comme pour le retour ;
+- **deux essais à blanc** côté serveur (`--dry-run=server`) avant le vrai patch : test juste, accepté ; test faux, refusé ;
+- **dossier de travail neuf**, `16/u24-q-pose` : celui de Debian 12 (`16/q-pose`) garde ses verdicts, aucun `find` ne le vise ;
+- **Jobs préfixés `porte-16-u24q-`**, distincts de `porte-16-q-` ;
 - étapes d'allumage, d'Alloy et d'extinction, reprises de `u24-d2.sh`.
 
 ### Quatre Jobs de la porte
@@ -149,8 +156,8 @@ Le **Job 4 restera en échec** : sans VSA (RV) ni scan (S), on écrira « ec san
 ### Ce que l'accord de pose couvrirait
 
 - allumer les trois VM, relancer Alloy, puis les éteindre ;
-- patcher la clé `taches.yml` de la ConfigMap `porte/porte`, et son retour sur écart ;
-- créer quatre Jobs dans l'espace `porte`, gardés ;
+- deux patchs à blanc, puis patcher la clé `taches.yml` de la ConfigMap `porte/porte`, et son retour sur écart ;
+- créer quatre Jobs dans l'espace `porte`, gardés, chacun précédé d'un `kubectl delete job --ignore-not-found` sur son nom neuf (sans effet attendu) ;
 - lire Grafana par le compte auditeur.
 
 Il ne couvrirait ni signature, ni descellement d'OpenBao, ni écriture dans Zot, ni poussée.

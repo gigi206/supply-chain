@@ -1,0 +1,46 @@
+# u24-q-banc.sh, 2026-12-28T20:49:47Z, dépôt b320791a, script 0547543885cfc32b
+GARDER=1
+ec v0.10.42 ; bibliothèque ebd3fbd270297c15f590f4023360465ffb41d4fe ; tkn 0.46.2
+bibliothèque : arbre 0fd26021bb08582553f392565ca0faf316c51229 (CPOL_ARBRE de politique.sh), copie hors ligne
+## valeurs lues dans les fichiers
+  PD=sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+  PB=sha256:a4ec4cdec51d52068f4c4f8484d3f96196c6e44fd7e10e068273044d82ccc9d6
+  CB=sha256:6802c974d5822c3717e50080404b61b0255e3152c8bcf8a4e9704e4e3555b127
+  CD=sha256:cb712b35fabcc02199cee46fb534ed1a45496fac8f17be6c099eb44ac3727d64
+  CBX=sha256:3a3c57c42bfc835589b49a0edada429879190066e0d8b4eb47318ca4cbca1bcd
+## A  entrées
+OK   QA-1 fichiers égaux à HEAD : 4
+OK   QA-2 une seule valeur pour chaque digest : 1 1 1 1 1
+OK   QA-2 préfixes : 18d7f11a a4ec4cde 6802c974 cb712b35 3a3c57c4
+OK   QA-3 tkn task verify des 4 fichiers signés d'Ubuntu 24.04 (taches.pub) : 4
+OK   QA-4 liste de HEAD : références ; empreinte ; présence des quatre et de la version abandonnée : 26 ; 1dbe9f5bb4c0e1c6 ; 0
+## V  variante de la liste (ajouts seuls, après les références de chaque clé)
+OK   QV-1 lignes ref ajoutées, lignes retirées ; références : 4 0 ; 30
+OK   QV-2 nouvelle référence en dernier sous sa clé : 4
+OK   QV-3 version abandonnée 3a3c57c4 dans la variante : 0
+  marques @ACCORD_Q@ dans la variante : 4
+  sha256 de la variante (avant remplacement de la marque) : c6c1984110245c5035463d9035ed7c775ce9567a1cd7c372a240f11a81fce401
+## T  ec opa test (bibliothèque du commit de la porte, sans ses tests)
+OK   QT-1 ec opa check (règles et tests ; la variante est jugée par QT-3) : OK
+OK   QT-2 liste et tests de HEAD : 39/39 
+OK   QT-3 liste variante, tests de HEAD : 39/39 
+## M  fermeture deb faite par prefetch-deb noble (fichier du banc, paquet porte_test, hors du dépôt)
+  liste variante : m1_noble_admise PASS
+  liste variante : m2_noble_refusee FAIL
+  liste de HEAD  : m1_noble_admise FAIL
+  liste de HEAD  : m2_noble_refusee PASS
+OK   QM-1 variante : fermeture noble admise : PASS
+OK   QM-2 témoin, HEAD : fermeture noble refusée : PASS
+  relevé (non compté) : m1 sous HEAD FAIL ; m2 sous la variante FAIL (FAIL attendus)
+## P  tâches des provenances archivées dans les deux listes
+OK   QP-1 deb 9a39e898 (variante ; HEAD) : 3/3 ; 2/3
+OK   QP-2 fermeture b150110f (variante ; HEAD) : 2/2 ; 1/2
+OK   QP-3 constructeur c04cb4ae (variante ; HEAD) : 5/5 ; 2/5
+OK   QP-4 deb en service 17cc214b (variante ; HEAD) : 3/3 ; 3/3
+OK   QP-5 deb de Debian 12 ca044da7 (variante ; HEAD) : 3/3 ; 3/3
+## R  tables F_* du script frère (tâches) dans les deux listes
+  lignes de tâches lues dans les tables F_* : 5
+OK   QR-1 tâches des tables F_* absentes (variante ; HEAD) : 0 ; 0
+  gardé : c6c1984110245c5035463d9035ed7c775ce9567a1cd7c372a240f11a81fce401  taches.yml
+dossier du banc effacé : oui
+# fin 2026-12-28T20:49:54Z ; bilan : 19 OK, 0 KO
