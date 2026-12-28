@@ -161,6 +161,8 @@ Accord : « 1 » (22:18:47Z) à la question « allumer `sc-stockage` et `sc-repl
 
 **Branches d'échec** : UR-16 ou UR-17 en échec, aucune VSA, `arreter-b`, retour au propriétaire. UR-20 en échec, `lire_vsa` et la porte ne partent pas. UR-22 en échec, la VSA reste publiée et le Job est gardé pour diagnostic. Aucune étape n'est rejouée sans nouvelle question ; les arrêts sont joués dans tous les cas.
 
+**Relecture** : le conseiller a relu la session B après `4055a245`. Trois contrôles à sec demandés, tenus, sans changer un script : `demarrer-b` n'attend ni Zot ni Forgejo ; `rejeu-u24.sh` lit ses valeurs sans aucune VM (code 2 sur une étape inconnue) ; le Job rendu par `u24-rv-porte.sh` emploie les mêmes substitutions que `juger`, et ne garde aucune marque `@…@`. `rebuild` sera lancé en arrière-plan : interrompu, il pourrait laisser le lien de `sc-replay` coupé.
+
 **Scan** : celui du 28/12 (21:51Z) suffit ; le CronJob de 15:00 UTC ne passe pas, le cluster étant éteint à cette heure.
 
 ## Limites
