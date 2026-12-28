@@ -99,3 +99,44 @@ avant tout le reste.
 
 Hors de portée à sec : présence de la graine dans le vrai Zot, téléchargement réel de Debian et de Cilium, rejeu de zéro complet.
 Si Zot n'a plus la graine, aucun repli n'est décidé.
+
+## Résultats de la répétition
+
+Banc : [banc/remise_repetition.sh](banc/remise_repetition.sh) ; journal du passage archivé :
+[resultats/remise-repetition.txt](resultats/remise-repetition.txt), 2026-12-28T21:50:04Z à 21:50:12Z, principale `ce08d49c`
+(le relevé y est identique à celui de `d89e91ab`). **34 contrôles, 0 écart.** Deux passages ont précédé (30 puis
+33 contrôles, 0 écart). Ajoutés après le premier : source altérée, cache complet, image Debian retirée. Ajoutée après le deuxième, avec
+un changement du script : `zot` refuse de remettre la graine tant que A est incomplet.
+
+| Prédiction | Verdict | Mesure |
+|---|---|---|
+| RP-1 | tenue, à compléter | code 1 ; les 10 lignes de A et les 4 de B sont absentes ou différentes ; 2 lignes de C le sont aussi (racines Nix, htpasswd de `poc-vex`), que la prédiction n'annonçait pas |
+| RP-2 | tenue | trois arbres et tar `3ab76623…` acceptés par le texte de `voie-d.sh compiler`, deux arbres par celui de `construction.sh`, image recopiée par `oras` |
+| RP-3 | tenue | `m5b-rejeu.sh entree` : code 0, 0 KO, aucun contrôle neutralisé ; dossier de travail et clé jetables (la vraie clé n'est vérifiée que par `test -s`) |
+| RP-4 | tenue | graine fabriquée de 8 Mo, Zot jetable en TLS ; digest absent et `.att` inattendu refusés, rien de posé |
+| RP-5 | tenue | fichiers fabriqués, serveur local ; empreinte différente : rien de posé |
+| RP-6 | tenue | formes acceptées par `lire_mdp` et `stockage.sh`, aucune valeur dans la sortie, second passage refusé |
+| RP-7 | tenue | second passage sans effet, fichier altéré gardé et étape arrêtée, vrai cache refusé sans `ACCORD` |
+| RP-8 | tenue | vrai cache et principale inchangés |
+
+**Pas éprouvé** : la graine dans le vrai Zot ; les téléchargements réels ; le passage par `cilium.sh telecharger` dans un clone (seule
+la suite, comparaison et pose, a été jouée) ; un rejeu de zéro.
+
+## Ce que la remise réelle demanderait
+
+Dans cet ordre :
+
+| Étape | Écrit | Demande | Taille |
+|---|---|---|---|
+| 1. `hote` | 25 fichiers et 2 valeurs dans le vrai cache, 3 racines Nix | ni VM ni réseau | environ 3 Mo |
+| 2. `amont` | image Debian, trois archives de Cilium et `sums.txt` | téléchargements depuis `cloud.debian.org` et `quay.io` | environ 720 Mo |
+| 3. `secrets` | trois fichiers en 0600 | accord nommé : deux mots de passe neufs | — |
+| 4. `zot` | graine, `.sig`, `.att` | VM allumées, lecture anonyme de Zot | 985 Mo |
+
+**La graine en dernier.** `hote` remet deux des trois entrées contrôlées avant le démontage (M4a et `banc-digest`). La graine
+absente reste alors le seul arrêt relevé avant `vm.sh detruire`. La remettre avant l'image Debian ou les autres entrées de A
+laisserait un rejeu détruire les VM, puis s'arrêter. Le script le refuse.
+
+Chaque étape demande son accord. L'étape `hote` passe d'abord : ses sources sont dans `08/travail`, que le démontage efface. Ensuite, `controle` doit rendre le
+code 0 avant tout rejeu de zéro. `controle` n'est pas appelé par `rejeu.sh` : l'y brancher serait un changement de la principale,
+non fait et non décidé. Cela fermerait aussi le défaut d'ordre constaté (image Debian contrôlée après le démontage).

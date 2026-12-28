@@ -78,6 +78,8 @@ Le banc et les rendus sont commités avec les résultats, et non avant : seules 
 
 ## Constat hors bascule : le rejeu de zéro ne peut plus être joué
 
+Relevé complet et remise préparée à sec depuis : [cadrage-remise-en-place.md](cadrage-remise-en-place.md) ; le tableau ci-dessous est partiel.
+
 Réécrit à 2026-12-28T21:29:45Z : la première version ne citait que deux pertes et cherchait la cause au mauvais endroit.
 
 *Mesuré* : des fichiers dont le rejeu a besoin ont disparu de `~/.cache/supply-chain-poc` sur l'hôte.

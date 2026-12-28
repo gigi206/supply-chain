@@ -1,0 +1,82 @@
+# remise_repetition.sh, 2026-12-28T21:50:04Z ; worktree 4412ccb8 ; principale ce08d49c ; script ff7c008c97873ccb
+## RP-1 contrôle du vrai cache
+OK   RP-1 code ; entrées absentes en A, B et C : 1 10 4 2
+     KO   image Debian (sha512) : absent (attendu 5bd891c6e62d01639f52a55)
+     KO   Cilium, chart : absent (attendu 505abff8385811df1a94977)
+     KO   Cilium, archive de l'agent : absent (attendu 7d5d82c892510d7c17251c2)
+     KO   Cilium, archive de l'opérateur : absent (attendu 01fbcd5456b4bb5d83408d8)
+     KO   Cilium, sums.txt (trois lignes vérifiées) : absent (attendu 3)
+     KO   sample-app, app-layout : blob f5e6bcb0e0fb absent (attendu conforme)
+     KO   03, canon/deps (arbre) : 6e9a81709f3840c0c2c063b489744e3dff8231a4b8edb4912eeba50b009e6988 (attendu 51ccd0964bea8a2065dfda8)
+     KO   03, build-apres/web/dist (arbre) : absent (attendu f6e8170f1a1a04b589d7a30)
+     KO   03, canon/source avec web/dist (arbre) : 5b782c0ac522ec2351b611d63ac3d83769e5285bdf35b90d12b077c6e6d8c0b2 (attendu 24e5e080c90471d67a7e745)
+     KO   mot de passe de « proprietaire » (présent, 0600) : absent (attendu 600)
+     KO   graine, .sig et .att : blob 627a3614d734 absent (attendu conforme)
+     KO   layout de M4a : blob 41c639b7f0f2 absent (attendu conforme)
+     KO   banc-digest-o : absent (attendu sha256:70f8c41245321494)
+     KO   banc-digest-b : absent (attendu sha256:6de899ac5da41852)
+     OK   image d'outils de F2, chemins Nix présents dans le magasin : 45
+     KO   racines Nix de F2 : 0 (attendu 3)
+     KO   ligne htpasswd de poc-vex : absent (attendu 1)
+     bilan : 16 entrée(s) absente(s) ou différente(s)
+## RP-7 accord
+OK   RP-7 vrai cache sans ACCORD : code, motif : 1 1
+OK   RP-7 vrai cache inchangé : ad1e7fad1138f611
+## RP-2 remise depuis l'hôte, dans une copie du cache vidé
+OK   RP-2 hote : code, KO : 0 0
+     # remise_en_place.sh hote, 2026-12-28T21:50:04Z, cache ~/.cache/supply-chain-argo-l3/remplacant-go/remise.D10r2P/cache
+     ## remise
+          ~/.cache/supply-chain-argo-l3/remplacant-go/remise.D10r2P/cache/w/b04-1.26.11/app-layout : 4 fichier(s) remis
+          ~/.cache/supply-chain-argo-l3/remplacant-go/remise.D10r2P/cache/w/b03/canon/deps : 7 fichier(s) remis
+          ~/.cache/supply-chain-argo-l3/remplacant-go/remise.D10r2P/cache/w/b03/canon/source : 7 fichier(s) remis
+          ~/.cache/supply-chain-argo-l3/remplacant-go/remise.D10r2P/cache/w/b03/build-apres/web/dist : 2 fichier(s) remis
+          ~/.cache/supply-chain-argo-l3/remplacant-go/remise.D10r2P/cache/05/rejeu-entrees/m4a-05/layout-1 : 5 fichier(s) remis
+     ## racines Nix de l'image d'outils de F2 (protègent du ramasse-miettes)
+     OK   racine python313 : vm6nxpp97fxgczw00bwkxdqdm2an3n95-python3-3.13.12
+     OK   racine gitMinimal : 2bjyma6xy55jnvh5jnvnli6g0vha01sv-git-minimal-2.51.2
+     OK   racine cacert : mks1hnym57qn8m5payqgqgz5qnhjcxpk-nss-cacert-3.123
+OK   RP-2 fichiers déjà présents : inchangés : 0
+OK   RP-2 voie-d.sh compiler, entrées : code, OK, KO : 0 2 0
+     OK   empreintes des sources, de web/dist et de la fermeture (épinglées) : 24e5e080c90471d67a7e745035b3dbb00c9e975ac21514b3e641cb31217f70b0 f6e8170f1a1a04b589d7a30e07c1effb99973bb6625c4457df435c
+     écart connu : poc/sample-app (dépôt Forgejo de J2) diffère de canon/source par web/package.json et web/package-lock.json
+     OK   tar des entrées (épinglé) : 3ab76623d0fe5fb573858828531bbaede2112f0c2f3849a1ab7d73f8ad477d28
+OK   RP-2 construction.sh, arbres : OK, KO : 2 0
+OK   RP-2 oras lit l'image dans app-layout : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   RP-2 oras recopie l'image entière : 3
+## RP-3 m5b-rejeu.sh entree, aucun contrôle neutralisé
+OK   RP-3 M4A_MANIFESTE du clone : poc/bricks/08-trust-plane/commun.sh
+OK   RP-3 entree : code, KO, fichiers signés, layout de M4a : 0 0 1 1
+OK   RP-3 oras lit M4a par son étiquette : conforme sha256:41c639b7
+## RP-7 second passage, fichier altéré, source altérée
+OK   RP-7 second passage : code, fichiers remis, cache : 0 5 inchangé
+OK   RP-7 fichier altéré : code, motif, non écrasé : 1 1 gardé
+OK   RP-7 source altérée, cache neuf : code, motif, fichiers écrits : 1 1 0
+## RP-5 image Debian et Cilium fabriqués, serveur local
+OK   RP-5 fichier différent de l'empreinte : code, motif, fichiers : 1 1 0
+OK   RP-5 Debian posée, Cilium altéré refusé : code, posée, motif, archives : 1 1 1 0
+OK   RP-5 Cilium posé : code, contrôle de rke2.sh (sums.txt) : 0 tenu
+## RP-6 secrets jetables
+OK   RP-6 secrets : code, KO : 0 0
+OK   RP-6 valeurs absentes de la sortie : 0
+OK   RP-6 lire_mdp de vex-openbao.sh : 1
+OK   RP-6 contrôle htpasswd de stockage.sh : tenu
+OK   RP-6 la ligne correspond au mot de passe : oui
+OK   RP-6 second passage : code, motif, valeurs : 1 1 gardées
+## la graine en dernier (ajouté après le deuxième passage)
+OK   sans l'image Debian, zot : code, motif, dossiers laissés : 1 1 0
+## RP-4 graine fabriquée, Zot jetable en TLS
+OK   RP-4 digest absent : code, motif, dossiers laissés : 1 1 0
+OK   RP-4 .att inattendu : code, motif, graine posée : 1 1 non
+OK   RP-4 reste d'un passage arrêté : code, motif : 1 1
+OK   RP-4 graine copiée : code : 0
+          plateforme/graines/sbuild-debian13 : 200 200 200
+          builds/builders/sbuild-debian13 : 404 404 404
+     OK   graine copiée de plateforme/graines/sbuild-debian13, conforme
+OK   RP-4 vraie graine_disposition() de rejeu-bloc.sh : 2 sha256:767d56203755ae2d15b8233be46b341929ea321b4874a2322892b80edc88ad66 a360bba914c9bb28d4610fb5a5fd66519cccecbe7cfda6cf134eafd1f9cdaa95 6524f13359a3b0b19f8cc64c6ca1eda40bef819571625e970de0216510fc65ae
+## contrôle complet (ajouté après le premier passage)
+OK   cache jetable complet : code, OK, KO : 0 17 0
+OK   sans l'image Debian : code, KO, motif : 1 1 1
+## RP-8 rien d'autre n'a changé
+OK   RP-8 vrai cache : ad1e7fad1138f611
+OK   RP-8 principale (tête et fichiers modifiés) : ce08d49c785417fbfa9b8f1b62232658b5f3320f 41782f0624b6637b
+bilan : 34 contrôles, 0 écart(s) ; 2026-12-28T21:50:12Z
