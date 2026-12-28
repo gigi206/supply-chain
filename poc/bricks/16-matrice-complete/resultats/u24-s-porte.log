@@ -1,0 +1,19 @@
+# u24-s.sh porte, 2026-12-28T21:51:09Z, ce08d49c, script 6f5032c3739cfa94, journal u24-s-porte.log
+accord du propriétaire, recopié : « S : « 1 », 2026-12-28T21:44:16Z »
+OK   image amont ubuntu:24.04 lue dans j1-images.log : sha256:b7521181
+OK   deb trixie lu dans pose.sh : 1|@sha256:17cc214
+OK   deb noble lu dans u24-d2-build.log (image publiée) : 1|sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+OK   deb noble : image publiée = sujet de la provenance (UE-29) : builds/sample-app-ubuntu2404@sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+OK   fichier deb noble (deb produit) : sample-app_1.0.0-4~ubuntu2404u1_amd64.deb|89aa7ad0
+OK   sha256 du deb trixie lu dans openpgp-go-4.sh : b87f58bd
+OK   SPKI de la clé lien lue dans le journal cle_lien du rejeu : 1|813fa149
+OK   SPKI du fichier de clé publique du rejeu : 813fa149af37d62a4cb4667ad7d2489338b83ec036070a338170f1924e6416a0
+VERDICT|16-s-noble-215109|true||trusted_task.tagged|2|ok|2/2 enveloppe(s) couverte(s), 2 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app-ubuntu2404 ; cosign : no matching attestations: |ok|1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/sample-app-ubuntu2404
+OK   US-13 ec : succès : true
+OK   US-13 ec : violations : 
+OK   US-13 horodatage : ok
+OK   US-13 VSA (absente) : refus
+OK   US-13 scan : ok
+gardé : Job porte-16-s-noble-215109 dans l'espace porte
+bilan : tout OK (Job en échec par la seule VSA, prédit)
+# fin 2026-12-28T21:51:18Z, code 0

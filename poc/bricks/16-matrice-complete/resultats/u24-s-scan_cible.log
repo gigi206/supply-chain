@@ -1,0 +1,58 @@
+# u24-s.sh scan_cible, 2026-12-28T21:48:11Z, ce08d49c, script 6f5032c3739cfa94, journal u24-s-scan_cible.log
+accord du propriétaire, recopié : « S : « 1 », 2026-12-28T21:44:16Z »
+OK   image amont ubuntu:24.04 lue dans j1-images.log : sha256:b7521181
+OK   deb trixie lu dans pose.sh : 1|@sha256:17cc214
+OK   deb noble lu dans u24-d2-build.log (image publiée) : 1|sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+OK   deb noble : image publiée = sujet de la provenance (UE-29) : builds/sample-app-ubuntu2404@sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+OK   fichier deb noble (deb produit) : sample-app_1.0.0-4~ubuntu2404u1_amd64.deb|89aa7ad0
+OK   sha256 du deb trixie lu dans openpgp-go-4.sh : b87f58bd
+OK   SPKI de la clé lien lue dans le journal cle_lien du rejeu : 1|813fa149
+OK   SPKI du fichier de clé publique du rejeu : 813fa149af37d62a4cb4667ad7d2489338b83ec036070a338170f1924e6416a0
+OK   builds/sample-app-ubuntu2404@sha256:9a39… présent dans Zot (anonyme)
+OK   CronJob scan-sample-app-ubuntu2404 absent
+limites de revocation (limites.tsv) : requêtes 10m et 32Mi, limites 500m et 256Mi
+CronJob scan-sample-app-deb en service : IMAGE 17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 (sc-stockage.poc.test:5000/builds/sample-app-deb), DEPOT sc-stockage.poc.test:5000/builds/scan/sample-app-deb, NOM sample-app-deb, horaire 15 11 * * *
+OK   IMAGE du CronJob trixie = deb en service : sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   US-9 gabarit du Job de scan-sample-app-ubuntu2404 égal à celui de scan-sample-app-deb, hors image, sujet et dépôt
+OK   US-9 NATURE dans analyser : deb
+OK   US-9 horaire, fuseau, concurrence : 0 15 * * * Etc/UTC Forbid
+OK   US-9 autres champs de la spec du CronJob égaux à ceux du deb trixie : 0038ef9cc324e4b6
+OK   US-9 scanner.sh de scan-config égal à l'arbre (lu, non réappliqué) : 7251df1567c1cfdd5585b837411b40b4c816c911436dc554079325ab7ff2965c
+OK   US-9 base de Grype la plus récente (2026-12-28) : 3 jours au plus : oui
+OK   referrers de sha256:9a39e898b5df… sous builds/scan/sample-app-ubuntu2404 avant : 0
+OK   hors des fenêtres planifiées (21 h UTC), aucun pod actif dans scan
+## CronJob scan-sample-app-ubuntu2404 (seule création de configuration) et un passage lancé depuis lui
+cronjob.batch/scan-sample-app-ubuntu2404 serverside-applied
+job.batch/s-16-u24-manuel created
+Job 1/ après 177 s
+[ligne masquée : motif jeton|token]
+  SOURCE|commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77, essai 1, 12 fichiers
+[ligne masquée : motif jeton|token]
+  BASE|2026-12-28, sc-stockage.poc.test:5000/vulndb/grype@sha256:5198eea84ede1cffcd46a3dc8943265a9a1b8896886efd39e59893875a681472, empreinte sha256:665f6193d355fce3dfcd9c3c11777fa38a7726f38a8d6b9c2524a9df8ca9455e, 3 s
+  IMPORT|4015 Mo, 154 s ; 4247 Mo dans le volume, au plus haut
+  DEB|sample-app_1.0.0-4~ubuntu2404u1_amd64.deb, sha256 89aa7ad00fdc938293c752023ada5175fc89dba71fa464ec57ccbc413ecbdd94, 2048852 octets
+  EXTRAIT|4 fichiers dans data.tar
+  ARTEFACT|deb, 2 PURL versionnées dans l'artefact seul
+  SBOM|5 composants avec PURL (D1 a), 3 s
+  VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app-ubuntu2404|cosign code 1 : no matching attestations: 
+  SCAN|sc-stockage.poc.test:5000/builds/sample-app-ubuntu2404@sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d, 11 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX, 2 s
+  PREDICAT|sha256 f8aeb721713c249f4c5f4f429cc640052a6ed4b82681d96e2b11bf0b19ca4b85, 162 s en tout
+[ligne masquée : motif jeton|token]
+[ligne masquée : motif jeton|token]
+  ATTESTATION|sujet sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d, prédicat https://supply-chain.example/scan/v1, bundle sha256 0b970f1ffbc22787e1747ff34111f36690b4afc44a20b4b7160ef96ab4b07d8b, vérifié avec la clé publique
+[ligne masquée : motif jeton|token]
+  PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app-ubuntu2404@sha256:738e716f8f2580e572b460acf561dc9a9c0c38686a3e998294a5594cc110cfea, referrer de sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+[ligne masquée : motif jeton|token]
+OK   US-10 Job : 1
+OK   US-10 deb extrait dans analyser : 1
+OK   US-10 plancher de l'artefact seul (PURL versionnées > 0) : oui
+OK   US-10 referrers de sha256:9a39e898b5df… sous builds/scan/sample-app-ubuntu2404 (avant 0) : 1
+OK   US-10 sujet du referrer publié : sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+OK   US-10 bundle vérifié sur l'hôte : clé du scanner, sujet sha256:9a39e898b5dfe5b0cb1f28d2be348b57b613ad77358f420ddb7c7b3a4d0a2b0d
+{"sujet":["sample-app-ubuntu2404"],"scannedAt":"2026-12-28T21:50:56.498791902Z","base":{"built":"2026-12-28T06:27:11Z","ref":"sc-stockage.poc.test:5000/vulndb/grype@sha256:5198eea84ede1cffcd46a3dc8943265a9a1b8896886efd39e59893875a681472","schema":"v6.1.11"},"vulnerabilites":11,"kev":0}
+OK   US-10 nom du sujet signé : sample-app-ubuntu2404
+RELEVÉ US-11 KEV : 0 (prédit : 0 ; une KEV ferait refuser la porte par scan.kev_without_vex, sans arrêter l'étape)
+OK   US-12 specs de scan-sample-app-deb et scan-sample-app-deb12 inchangées : 0c9d2f0c1663b38f 3d0b01d59c7bd9cf
+gardés : CronJob scan-sample-app-ubuntu2404 et Job s-16-u24-manuel dans l'espace scan ; ~/.cache/supply-chain-poc/16/u24-s/scan
+bilan : tout OK
+# fin 2026-12-28T21:51:09Z, code 0
