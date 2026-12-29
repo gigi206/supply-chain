@@ -277,7 +277,7 @@ Rien n'a tourné dans une VM, rien n'est signé, Zot n'est pas lu. [Dessin et pr
 | N° | Résultat | Preuve |
 |---|---|---|
 | D1-1 | Outils générés depuis ceux des briques 10 et 16 ; toutes les règles servent, aucun nom de `sample-app` ne reste | [différences](resultats/rejeu-caddy-copie.diff) |
-| D1-2 | Version `v2.11.9` lue dans la provenance signée ; six entrées modifiées refusées, chacune pour le bon motif | [passage 3](resultats/caddy-rejeu-banc-entrees-passage3.log) |
+| D1-2 | Version `v2.11.9` lue dans la provenance signée de l'étape C ; six entrées modifiées refusées, chacune pour le bon motif | [passage 3](resultats/caddy-rejeu-banc-entrees-passage3.log) |
 | D1-3 | Image reconstruite avec le Go officiel et une image de build différente de celle de la plateforme : **même image `df740531`** | [journal](resultats/caddy-rejeu-banc-rebuild.log) |
 | D1-4 | Second moteur (`go build` direct) : même binaire `dbc6eaec` | même journal |
 | D1-5 | Témoin négatif, une lettre changée dans une source : autre image, verdict FAILED | [journal](resultats/caddy-rejeu-banc-negatif.log) |
@@ -286,19 +286,29 @@ Rien n'a tourné dans une VM, rien n'est signé, Zot n'est pas lu. [Dessin et pr
 
 **Place dans la VM de rejeu** : à relire avant le rejeu. Au dernier relevé (28/12), elle avait 9 497 Mo libres. La marge serait d'environ 2 Go, moins ce que le rejeu du deb noble a laissé.
 
-**Ce que le banc ne prouve pas** : cosign y est simulé, donc ni la signature de Chains ni l'horodatage ne sont vérifiés. BuildKit y tourne sans root, avec le busybox de l'hôte. Le script de l'hôte, [`rejeu-caddy.sh`](rejeu-caddy.sh), n'a jamais été lancé ; seules ses lectures du journal et de la provenance ont été essayées.
+**Ce que le banc ne prouve pas** : cosign y est simulé, donc ni la signature de Chains ni l'horodatage ne sont vérifiés. BuildKit y tourne sans root, avec le busybox de l'hôte. Le script de l'hôte, [`rejeu-caddy.sh`](rejeu-caddy.sh), n'a jamais été lancé ; seules ses lectures du journal et de la provenance, et une de ses gardes, ont été essayées. Au cas nominal, l'outil de vérification clone le dépôt de l'étape B, et non un bundle git tiré de Forgejo : ce dernier reste à essayer. Le Go est de la même version que celui de la plateforme ; c'est l'image de build qui diffère.
 
-**Version au SBOM (choix 6)** : un [correctif](correctifs/scanner-version.patch) du script de scan refuse une application dont la version attendue manque au SBOM. Sans version attendue, rien ne change ([banc](resultats/caddy-scan-banc.log), 6 sur 6). **Non appliqué** : il modifie un script en service dans le cluster.
+**Version au SBOM (choix 6)** : un [correctif](correctifs/scanner-version.patch) du script de scan refuse une application dont la version attendue manque au SBOM. Sans version attendue, rien ne change ([banc](resultats/caddy-scan-banc.log), 6 sur 6). **Non appliqué, et incomplet** : il modifie un script en service dans le cluster, et le job de scan ne lui passe pas encore la version attendue. Il reste à choisir d'où elle vient : la provenance signée, ou la déclaration.
 
 **À décider par le propriétaire**
 
 1. La [politique de rejeu](rejeu-caddy/politique-replay-caddy.md), en projet. Elle garde le délai de 24 h (rejeu possible après le 2026-12-30T22:45:02Z) et revendique le niveau SLSA 3, comme `sample-app`.
-2. L'inscription des deux tâches de caddy dans la liste revue. Sans elle, la porte refuse caddy.
+2. L'inscription des deux tâches de caddy dans la liste revue. Sans elle, la porte refuse caddy, et sa déclaration aussi est refusée.
 3. Le correctif du scan.
+
+**La déclaration de caddy manquait.** Le seuil demande une construction « depuis une déclaration approuvée ». Or la plateforme a construit caddy depuis les paramètres du PipelineRun : aucune déclaration n'était écrite. Elle l'est maintenant [en projet](exemples/caddy.json), avec le commit et la tâche réellement employés. Le contrôle la refuse avec la liste revue actuelle, et l'admet avec la tâche inscrite. Il faudra dire, au bilan, si une déclaration approuvée après coup suffit ou si caddy doit être reconstruit.
+
+**Porte réelle et test négatif, écrits, jamais lancés** : [`caddy-porte-reelle.sh`](caddy-porte-reelle.sh). La source attendue et la tâche viennent de la déclaration approuvée ; sans elle, le script s'arrête. Le test négatif juge la même image pour un autre dépôt, puis pour un autre commit. Il attend un refus pour ce seul motif.
+
+**Niveau SLSA 3** : comparé, pas mesuré à nouveau. Hors script, la tâche de construction de caddy ne diffère de celle de `sample-app`, mesurée dans la brique 08, que par le paramètre `version`.
 
 **Défauts du banc, corrigés** : au premier passage, un outil introuvable faisait tout échouer, et les refus passaient pour bons ; le banc exige depuis le bon motif. Au deuxième, le clone de l'étape B, limité à un commit, ne pouvait pas servir de dépôt transporté. Les journaux sont gardés.
 
-**Écart** : dix-sept lignes sur les interfaces réseau de l'hôte ont été retirées du journal `rebuild` après coup, avant son commit ; une ligne le signale à leur place.
+**Écarts**
+
+- Le banc du scan a été lancé avant son commit, sans prédiction écrite. Celui du rejeu a été modifié puis relancé avant commit pour les passages 2 et 3 des entrées et pour le témoin négatif.
+- Dix-sept lignes sur les interfaces réseau de l'hôte ont été retirées du journal `rebuild` après coup, avant son commit ; une ligne le signale à leur place.
+- Relu par le conseiller après les passages. Les corrections qui ont suivi, la porte réelle et la déclaration en projet ne sont pas relues.
 
 ## Étapes et estimation
 

@@ -1,0 +1,30 @@
+{
+  "apiVersion": "supply-chain.example/v1alpha1",
+  "kind": "Application",
+  "metadata": {
+    "name": "caddy"
+  },
+  "spec": {
+    "source": {
+      "repository": "workspace/caddy",
+      "commit": "0d98caea58f794f88e709b1bef2880996a471bca"
+    },
+    "closures": [
+      {
+        "ecosystem": "gomod",
+        "path": "."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "image",
+        "type": "image",
+        "repository": "builds/caddy",
+        "recipe": {
+          "task": "construire-image",
+          "digest": "sha256:37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b"
+        }
+      }
+    ]
+  }
+}

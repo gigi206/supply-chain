@@ -61,7 +61,7 @@ Chaque condition est éliminatoire : un échec arrête le replay avant tout buil
 
 ## 5. Niveaux revendiqués (`verifiedLevels`)
 
-- `SLSA_BUILD_LEVEL_3` : si la section 1 tient. Comme pour `sample-app`, ce niveau repose sur les mesures de la brique 08 (isolation, clé hors des nœuds de build). Le replay ne les refait pas.
+- `SLSA_BUILD_LEVEL_3` : si la section 1 tient. Comme pour `sample-app`, ce niveau repose sur les mesures de la brique 08 (isolation, clé hors des nœuds de build). Le replay ne les refait pas. Elles valent pour caddy par comparaison, pas par une mesure propre : hors script, la tâche `construire-image` de caddy ne diffère de celle de `sample-app` que par le paramètre `version`. Même contexte de sécurité, privilégié sous Kata, et même nom, auquel tient la règle réseau. Son script remonte aussi `/bk` à une taille fixe, sans droit de plus.
 - `POC_REPLAY_BIT_IDENTIQUE` : si le verdict est `PASSED`. C'est une valeur propre au PoC.
 
 ## 6. Signature et rangement de la VSA
@@ -75,5 +75,5 @@ Chaque condition est éliminatoire : un échec arrête le replay avant tout buil
 - Les mêmes que la brique 10 : le propriétaire, ou le root de l'hôte, peut forger à la fois la provenance et la VSA.
 - La provenance propre de la fermeture n'est pas vérifiée par le domaine. C'est la porte qui la vérifie.
 - **La signature du tag par les auteurs de caddy n'est pas vérifiée**, ni ici ni par la plateforme. Le replay prouve que l'image vient du commit déclaré, pas que ce commit est celui qu'ils ont voulu publier.
-- La coupure du réseau n'a pas été sondée pendant la construction rejouée. Elle repose sur la tâche signée et sur les mesures faites avec d'autres constructions.
+- **Construction d'origine** : la coupure du réseau n'a pas été sondée pendant la construction de caddy par la plateforme. Elle repose sur la règle réseau qui vise la tâche `construire-image`, mesurée avec d'autres constructions. Le rejeu, lui, se fait lien coupé (section 3).
 - Une remise à zéro de Zot efface le bundle horodaté que désigne `inputAttestations`, et la VSA avec lui.

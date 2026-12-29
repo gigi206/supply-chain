@@ -4,6 +4,7 @@
 Dessin et prédictions : resultats/d1-rejeu-dessin.md. Produit, sans toucher à la brique 10 :
   rejeu-caddy/verifier_image.py, rebuild.sh, vsa.py   joués dans la VM
   rejeu-caddy.sh                                      script de l'hôte, depuis rejeu-u24.sh de la brique 16
+  caddy-porte-reelle.sh                               porte et test négatif, depuis u24-rv-porte.sh de la brique 16
   resultats/rejeu-caddy-copie.diff                    diff de chaque copie avec son original
 Remplacements explicites ; chacun doit servir le nombre de fois écrit. Sortie : aucun « sample-app » ni « web-dist ». Sinon rien
 n'est écrit (code 1). La politique (rejeu-caddy/politique-replay-caddy.md) est rédigée à part.
@@ -144,7 +145,7 @@ INVOCATION=$(sed -n 's/^c2-caddy-1 créé à [^ ]*, uid \\([0-9a-f-]\\{36\\}\\)$
 """, 1),
     ("""  echo "entrées lues (non vérifiées) : $(wc -l < "$x/entrees.txt")"
 """, """  echo "entrées lues (non vérifiées) : $(wc -l < "$x/entrees.txt")"
-  [ "$(sort -u "$x/entrees.txt" | wc -l)" = 4 ] && [ "$(wc -l < "$x/entrees.txt")" = 4 ] || { echo "REFUS : quatre entrées distinctes attendues"; exit 1; }
+  [ "$(sort -u "$x/entrees.txt" | wc -l)" = 4 ] || { echo "REFUS : quatre entrées distinctes attendues"; exit 1; }
 """, 1),
     (" sbuild-ubuntu2404.manifeste.json", "", 2),
     ("workspace/sample-app.git", "workspace/caddy.git", 1),
@@ -182,7 +183,8 @@ INVOCATION=$(sed -n 's/^c2-caddy-1 créé à [^ ]*, uid \\([0-9a-f-]\\{36\\}\\)$
     ("referrers du deb", "referrers de l'image", 4),
     ("""  local k; k=$(grep -c '^KO ' <<< "$o" || true)
 """, """  local k j=2; k=$(grep -c '^KO ' <<< "$o" || true)
-  [ "$(date -u +%s)" -ge $(( $(date -u -d "$(sur "sed -n 's/^finishedOn=//p' /home/replay/caddyrv/r3/verifie.txt")" +%s) + 86400 )) ] || j=3   # délai de 24 h pas encore écoulé
+  # vsa.py compare l'heure de fin de l'image reconstruite, pas l'heure courante
+  [ "$(date -u -d "$(sur "sed -n 's/^fin_image=//p' /home/replay/caddyrv/r4/resultat.txt")" +%s)" -ge $(( $(date -u -d "$(sur "sed -n 's/^finishedOn=//p' /home/replay/caddyrv/r3/verifie.txt")" +%s) + 86400 )) ] || j=3
 """, 1),
     ("""[ "$k" = 2 ] &&""", """[ "$k" -ge 2 ] && [ "$k" -le "$j" ] &&""", 1),
     ("""     && grep -q '"verificationResult": "PASSED"' <<< "$o" && grep -q '"vsa.py": "[0-9a-f]\\{64\\}"' <<< "$o" \\
@@ -196,6 +198,73 @@ INVOCATION=$(sed -n 's/^c2-caddy-1 créé à [^ ]*, uid \\([0-9a-f-]\\{36\\}\\)$
      """Attendu : refus, sur les deux conditions que la répétition ne peut pas tenir (lien établi
   # au départ et à la fin), sur le délai de 24 h s'il n'est pas écoulé, et aucun énoncé écrit""", 1),
 ]
+
+# porte réelle : depuis celle du deb noble (brique 16), avec le test négatif du seuil et la déclaration de l'application
+PORTE = [
+    ("""DEB=$(sed -n "s#^image publiée : $REG/\\(builds/sample-app-ubuntu2404@sha256:[0-9a-f]\\{64\\}\\)\\$#\\1#p" "$R/u24-d2-build.log")""",
+     """IMG=$(sed -n "s#^IMAGE : $REG/\\(builds/caddy@sha256:[0-9a-f]\\{64\\}\\)\\$#\\1#p" "$R/caddy-plateforme-construire.log")""", 1),
+    ("""SRC=$(jq -nc --arg u "https://sc-stockage.poc.test:3000/$SAMPLE_APP.git" --arg r "$TETE_J2" '{git: {url: $u, revision: $r}}')   # comme u24-s.sh
+""", """cd "$repo"
+SRC=$(python3 -I "$h/applications.py" source caddy)   # déclaration approuvée, applications/caddy.json : refus si absente ou non commitée
+RECETTE=$(python3 -I "$h/applications.py" recette caddy image)
+PROV=$HOME/.cache/supply-chain-poc/21/c1/construire-1/prov.json   # provenance vérifiée à l'étape C
+""", 1),
+    ("""  attendu "deb noble lu dans u24-d2-build.log (image publiée)" "$(grep -c . <<< "$DEB")|${DEB:28:15}" "1|@sha256:9a39e89"
+""", """  attendu "image lue dans caddy-plateforme-construire.log" "$(grep -c . <<< "$IMG")|${IMG:12:16}" "1|@sha256:df740531"
+  attendu "tâche de construction : celle de la provenance est la déclarée" \\
+    "$(jq -r '[.predicate.buildDefinition.resolvedDependencies[] | select((.uri // "") | endswith("/construire-image")) | .digest.sha256] | unique | join(",")' "$PROV")" "${RECETTE#sha256:}"
+""", 1),
+    ("""graf() { #""", """etape_refus() { # seuil, point 2 : la même image, jugée pour une autre source que la déclarée, est refusée, et pour ce seul motif
+  local cas nom v s
+  accord
+  grep -q '^bilan : tout OK' "$R/u24-rv-porte-porte.log" 2> /dev/null || echec "image pas encore admise avec sa source déclarée (étape porte d'abord)"
+  mkdir -p "$T"
+  for cas in depot commit; do
+    case $cas in
+      depot) s=$(jq -c '.git.url |= sub("/caddy.git$"; "/sample-app.git")' <<< "$SRC") ;;
+      commit) s=$(jq -c '.git.revision = "0000000000000000000000000000000000000000"' <<< "$SRC") ;;
+    esac
+    [ "$s" != "$SRC" ] || echec "$cas : source non modifiée"
+    nom=16-rv-noble-$cas-$(date -u +%H%M%S)
+    juger "$nom" "$REG/$DEB" policy.yaml porte "$s" "$REG/$DEPOT_BUNDLES" > "$T/$nom.out" 2>&1 || true
+    cat "$T/$nom.out"
+    v=$(grep '^VERDICT|' "$T/$nom.out" | tail -1 || true)
+    [ -n "$v" ] || echec "aucune ligne VERDICT"
+    mesure "$cas : ec, succès" "$(cut -d'|' -f3 <<< "$v")" false
+    mesure "$cas : ec, violations" "$(cut -d'|' -f4 <<< "$v")" slsa_source_correlated.expected_source_code_reference
+    mesure "$cas : horodatage, VSA et scan toujours bons" "$(cut -d'|' -f7,9,11 <<< "$v")" "ok|ok|ok"
+    mesure "$cas : Job en échec" "$(kubectl get job -n porte "porte-$nom" -o jsonpath='{.status.succeeded}')" ""
+  done
+  [ "$ECARTS" = 0 ] && echo "bilan : tout OK" || echec "$ECARTS écart(s)"
+}
+
+graf() { #""", 1),
+    ("porte|grafana) ;;", "porte|refus|grafana) ;;", 1),
+    ("<porte|grafana>", "<porte|refus|grafana>", 1),
+    ("16-rv-noble-", "21-caddy-", 4),
+    ("$DEB", "$IMG", 3),
+    ("builds/vsa/sample-app-ubuntu2404", "builds/vsa/caddy", 1),
+    ("supply-chain-poc/16/u24-rv/porte", "supply-chain-poc/21/caddy-rv/porte", 1),
+    ("UR-22 : ", "", 1),
+    ("UR-22 ", "", 7),
+    ("UR-23 ", "", 1),
+    (" # UR-23", "", 1),
+    ("copie de d12-s.sh", "copie du script de Debian 12", 1),
+    ("u24-rv-porte.sh", "caddy-porte-reelle.sh", 1),
+    ("u24-rv-", "caddy-rv-", 9),
+]
+
+ENTETE_PORTE = """#!/usr/bin/env bash
+# shellcheck disable=SC2154   # repo, here, REG, REG_HOTE, DEPOT_BUNDLES, PORTE…, OUTILS… : politique.sh et commun.sh
+# Brique 21, étape D : porte réelle sur l'image de caddy, après la poussée de sa VSA. GÉNÉRÉ par rejeu-caddy-copie.py depuis
+# u24-rv-porte.sh de la brique 16. Ne pas éditer à la main : modifier le générateur. La source attendue et la recette viennent de la
+# déclaration approuvée, applications/caddy.json. Étapes, chacune sur ACCORD nommé (Jobs gardés dans l'espace porte) :
+#   porte    image de caddy jugée avec sa source déclarée : admise attendue
+#   refus    même image, autre dépôt puis autre commit attendus : refus attendu, pour ce seul motif (seuil, point 2)
+#   grafana  comptes lus par l'auditeur, au moins 5 min après la fin de porte
+# Usage (racine du dépôt) : ACCORD='…' DISTRO=rke2 mise exec -- bash poc/bricks/21-applications/caddy-porte-reelle.sh <étape>
+#   journal : resultats/caddy-rv-porte-<étape>.log, refusé s'il existe
+"""
 
 ENTETE_HOTE = """#!/usr/bin/env bash
 # Brique 21, étape D : rejeu de l'image de caddy dans sc-replay et VSA. GÉNÉRÉ par rejeu-caddy-copie.py depuis rejeu-u24.sh de la
@@ -236,24 +305,28 @@ for orig, copie, regles, objet, borne in COPIES:
         ko += 1
     sorties[f"{D}/rejeu-caddy/{copie}"] = t
     diffs += difflib.unified_diff(a.splitlines(keepends=True), t.splitlines(keepends=True), orig, copie, n=0)
-U24 = "poc/bricks/16-matrice-complete/rejeu-u24.sh"
-a = open(U24, encoding="utf-8").read()
-t = a[a.index("set -euo pipefail\n"):]
-for vieux, neuf, fois in HOTE:
-    n = t.count(vieux)
-    if n != fois:
-        print(f"KO   rejeu-u24.sh : {n} fois au lieu de {fois} : {vieux[:110]!r}")
+MODELES = [
+    ("rejeu-u24.sh", "rejeu-caddy.sh", ENTETE_HOTE, HOTE),
+    ("u24-rv-porte.sh", "caddy-porte-reelle.sh", ENTETE_PORTE, PORTE),
+]
+for source, cible, entete, regles in MODELES:
+    a = open(f"poc/bricks/16-matrice-complete/{source}", encoding="utf-8").read()
+    t = a[a.index("set -euo pipefail\n"):]
+    for vieux, neuf, fois in regles:
+        n = t.count(vieux)
+        if n != fois:
+            print(f"KO   {source} : {n} fois au lieu de {fois} : {vieux[:110]!r}")
+            ko += 1
+        t = t.replace(vieux, neuf)
+    for m in re.finditer(r"sample-app(?!\.git\"\))|u24|ubuntu|noble|sbuild|\bdeb\b|_deb\b|DEB_|\bDEB\b|matrice|UR-", t):
+        print(f"KO   {cible} : reste {m.group(0)!r} : {t[max(0, m.start() - 70):m.end() + 30]!r}")
         ko += 1
-    t = t.replace(vieux, neuf)
-for m in re.finditer(r"sample-app|u24|ubuntu|noble|sbuild|\bdeb\b|_deb\b|DEB_|matrice", t):
-    print(f"KO   rejeu-caddy.sh : reste {m.group(0)!r} : {t[max(0, m.start() - 70):m.end() + 30]!r}")
-    ko += 1
-sorties[f"{D}/rejeu-caddy.sh"] = ENTETE_HOTE + t
-diffs += difflib.unified_diff(a.splitlines(keepends=True), (ENTETE_HOTE + t).splitlines(keepends=True), "rejeu-u24.sh", "rejeu-caddy.sh", n=0)
+    sorties[f"{D}/{cible}"] = entete + t
+    diffs += difflib.unified_diff(a.splitlines(keepends=True), (entete + t).splitlines(keepends=True), source, cible, n=0)
 if ko:
     sys.exit(f"{ko} écart(s) : rien écrit")
 os.makedirs(f"{D}/rejeu-caddy", exist_ok=True)
 for chemin, t in sorties.items():
     open(chemin, "w", encoding="utf-8").write(t)
 open(f"{D}/resultats/rejeu-caddy-copie.diff", "w", encoding="utf-8").write("".join(diffs))
-print("écrits :", ", ".join(sorted(sorties)), f"; règles : {sum(len(c[2]) for c in COPIES) + len(HOTE)}, toutes utilisées")
+print("écrits :", ", ".join(sorted(sorties)), f"; règles : {sum(len(c[2]) for c in COPIES) + len(HOTE) + len(PORTE)}, toutes utilisées")

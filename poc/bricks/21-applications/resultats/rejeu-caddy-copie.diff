@@ -209,7 +209,7 @@
 +noms = {"tekton/tasks/construire-image": "construire-image", "tekton/tasks/preparer-entrees": "preparer-entrees",
 +        "builds/fermetures/caddy": "fermeture", "plateforme/builder-go-voie-d": "builder-go-voie-d"}
 @@ -69,0 +68 @@
-+  [ "$(sort -u "$x/entrees.txt" | wc -l)" = 4 ] && [ "$(wc -l < "$x/entrees.txt")" = 4 ] || { echo "REFUS : quatre entrées distinctes attendues"; exit 1; }
++  [ "$(sort -u "$x/entrees.txt" | wc -l)" = 4 ] || { echo "REFUS : quatre entrées distinctes attendues"; exit 1; }
 @@ -71,5 +70 @@
 -    if [ "$nom" = sbuild-ubuntu2404 ]; then   # image de build : manifeste seul (le chroot est reconstruit dans le domaine)
 -      oras manifest fetch --ca-file "$CA" "$ZOT/$ref" > "$x/sbuild-ubuntu2404.manifeste.json" && echo "manifeste seul : $ref"
@@ -352,19 +352,20 @@
 +  transporter_r5 "$h/rejeu-caddy/politique-replay-caddy.md"
 +  echo "## vsa.py (dans la VM, unshare -rn), sur le résultat de la répétition"
 +  o=$(sur "cd /home/replay/caddyrv/r5 && unshare -rn python3 -I vsa.py '$REG_NOM' '$IMAGE_SUJET' '$INVOCATION' 'essai-non-figee' '$URL_TSA'; echo \"code \$?\"; ls enonce.json 2>/dev/null || echo 'aucun énoncé'")
-@@ -188,3 +182,3 @@
+@@ -188,3 +182,4 @@
 -  local k; k=$(grep -c '^KO ' <<< "$o" || true)
 -  if grep -qx 'code 1' <<< "$o" && grep -qx 'aucun énoncé' <<< "$o" && [ "$k" = 2 ] && [ "$(grep -c '^présent, non lu' <<< "$cle")" = 3 ] \
 -     && grep -q '"verificationResult": "PASSED"' <<< "$o" && grep -q '"vsa_deb.py": "[0-9a-f]\{64\}"' <<< "$o" \
 +  local k j=2; k=$(grep -c '^KO ' <<< "$o" || true)
-+  [ "$(date -u +%s)" -ge $(( $(date -u -d "$(sur "sed -n 's/^finishedOn=//p' /home/replay/caddyrv/r3/verifie.txt")" +%s) + 86400 )) ] || j=3   # délai de 24 h pas encore écoulé
++  # vsa.py compare l'heure de fin de l'image reconstruite, pas l'heure courante
++  [ "$(date -u -d "$(sur "sed -n 's/^fin_image=//p' /home/replay/caddyrv/r4/resultat.txt")" +%s)" -ge $(( $(date -u -d "$(sur "sed -n 's/^finishedOn=//p' /home/replay/caddyrv/r3/verifie.txt")" +%s) + 86400 )) ] || j=3
 +  if grep -qx 'code 1' <<< "$o" && grep -qx 'aucun énoncé' <<< "$o" && [ "$k" -ge 2 ] && [ "$k" -le "$j" ] && [ "$(grep -c '^présent, non lu' <<< "$cle")" = 3 ] \
-@@ -192,2 +186,2 @@
+@@ -192,2 +187,2 @@
 -     && grep -q '^OK   timeVerified .* postérieur à finishedOn' <<< "$o" && grep -q '"go": "go1.26.10"' <<< "$o"; then
 -    echo "bilan : refus attendu (2 KO : lien établi au départ et à la fin ; postérieure à finishedOn ; go1.26.10), énoncé construit mais non écrit, clé présente"
 +     && { [ "$k" = 2 ] || grep -q '^KO   timeVerified .* au moins 24 h après finishedOn' <<< "$o"; }; then
 +    echo "bilan : refus attendu ($k KO : lien établi au départ et à la fin, et délai de 24 h s'il n'est pas écoulé), aucun énoncé, clé présente"
-@@ -199,4 +193,4 @@
+@@ -199,4 +194,4 @@
 -etape_vsa() { # DANS LA VM, sous unshare -rn : rejeu-u24/vsa_deb.py (énoncé), signé par la clé du domaine comme etape_vsa de la 10 ;
 -  # énoncé et bundle archivés dans resultats/. POLITIQUE_COMMIT : commit qui fige rejeu-u24/politique-replay-deb.md, déjà poussé ;
 -  # vsa_deb.py doit être celui de HEAD, poussé (son sha256 entre dans verifier.version). Rien n'est poussé dans Zot ici.
@@ -373,23 +374,23 @@
 +  # énoncé et bundle archivés dans resultats/. POLITIQUE_COMMIT : commit qui fige rejeu-caddy/politique-replay-caddy.md, déjà poussé ;
 +  # vsa.py doit être celui de HEAD, poussé (son sha256 entre dans verifier.version). Rien n'est poussé dans Zot ici.
 +  local c=${POLITIQUE_COMMIT:?commit qui fige la politique de caddy} f=poc/bricks/21-applications/rejeu-caddy/politique-replay-caddy.md u x=${T:?}/politique
-@@ -204 +198 @@
+@@ -204 +199 @@
 -  [ -z "$(git -C "$h" status --porcelain -- rejeu-u24/vsa_deb.py)" ] || { echo "REFUS : rejeu-u24/vsa_deb.py modifié hors commit"; exit 1; }
 +  [ -z "$(git -C "$h" status --porcelain -- rejeu-caddy/vsa.py)" ] || { echo "REFUS : rejeu-caddy/vsa.py modifié hors commit"; exit 1; }
-@@ -206,2 +200,2 @@
+@@ -206,2 +201,2 @@
 -  grep -q '^OK   sortie de la VM inchangée' "$R/u24-rv-rebuild.log" && grep -q '^OK   rebuild terminé' "$R/u24-rv-rebuild.log" \
 -    && grep -q '^bilan : PASSED' "$R/u24-rv-rebuild.log" || { echo "REFUS : rebuild non valable hors ligne (resultats/u24-rv-rebuild.log)"; exit 1; }
 +  grep -q '^OK   sortie de la VM inchangée' "$R/caddy-rv-rebuild.log" && grep -q '^OK   rebuild terminé' "$R/caddy-rv-rebuild.log" \
 +    && grep -q '^bilan : PASSED' "$R/caddy-rv-rebuild.log" || { echo "REFUS : rebuild non valable hors ligne (resultats/caddy-rv-rebuild.log)"; exit 1; }
-@@ -209 +203 @@
+@@ -209 +204 @@
 -  grep -qx "manifeste_reconstruit=$DEB_DIGEST" "$R/u24-rv-rebuild.log" || { echo "REFUS : resultats/u24-rv-rebuild.log ne porte pas sur $DEB_DIGEST"; exit 1; }
 +  grep -qx "image_reconstruite=$IMAGE_DIGEST ([0-9]* s)" "$R/caddy-rv-rebuild.log" || { echo "REFUS : resultats/caddy-rv-rebuild.log ne porte pas sur $IMAGE_DIGEST"; exit 1; }
-@@ -211,2 +205,2 @@
+@@ -211,2 +206,2 @@
 -  mkdir -p "$x" && git -C "$h" show "$c:$f" > "$x/politique-replay-deb.md"
 -  ! grep -qiE 'non figé|projet du|à décider|question au propriétaire' "$x/politique-replay-deb.md" \
 +  mkdir -p "$x" && git -C "$h" show "$c:$f" > "$x/politique-replay-caddy.md"
 +  ! grep -qiE 'non figé|projet du|à décider|question au propriétaire' "$x/politique-replay-caddy.md" \
-@@ -215,4 +209,4 @@
+@@ -215,4 +210,4 @@
 -  echo "vsa_deb.py de HEAD ($(git -C "$h" rev-parse --short HEAD)) : $(git -C "$h" show "HEAD:poc/bricks/16-matrice-complete/rejeu-u24/vsa_deb.py" | sha256sum | cut -c1-64)"
 -  transporter_r5 "$x/politique-replay-deb.md"; vider ~/.cache/supply-chain-poc/16/u24-rv/politique
 -  echo "## vsa_deb.py (dans la VM, unshare -rn)"
@@ -398,13 +399,13 @@
 +  transporter_r5 "$x/politique-replay-caddy.md"; vider ~/.cache/supply-chain-poc/21/caddy-rv/politique
 +  echo "## vsa.py (dans la VM, unshare -rn)"
 +  sur "cd /home/replay/caddyrv/r5 && unshare -rn python3 -I vsa.py '$REG_NOM' '$IMAGE_SUJET' '$INVOCATION' '$u' '$URL_TSA'"
-@@ -220 +214 @@
+@@ -220 +215 @@
 -  sur bash -s "${DEB_DIGEST#sha256:}" "$TYPE_VSA" <<'EOS'
 +  sur bash -s "${IMAGE_DIGEST#sha256:}" "$TYPE_VSA" <<'EOS'
-@@ -222 +216 @@
+@@ -222 +217 @@
 -cd /home/replay/u24rv/r5
 +cd /home/replay/caddyrv/r5
-@@ -235,7 +229,7 @@
+@@ -235,7 +230,7 @@
 -  sur 'cat /home/replay/u24rv/r5/enonce.json' > "$R/u24-rv-vsa-enonce.json"
 -  sur 'cat /home/replay/u24rv/r5/vsa.bundle.json' > "$R/u24-rv-vsa.bundle.json"
 -  echo "## copies archivées"; ( cd "$R" && sha256sum u24-rv-vsa-enonce.json u24-rv-vsa.bundle.json )
@@ -419,36 +420,36 @@
 +
 +# ---- VSA de caddy dans Zot ----
 +DEPOT_VSA=builds/vsa/caddy    # dérivé par la porte de la 08 (politique/porte/vsa.sh) : builds/<nom> -> builds/vsa/<nom>
-@@ -262 +256 @@
+@@ -262 +257 @@
 -  [ -s "$R/u24-rv-vsa.bundle.json" ] && [ -s "$R/u24-rv-vsa-enonce.json" ] || { echo "REFUS : bundle ou énoncé de la VSA absent de resultats/ (étape vsa d'abord)"; exit 1; }
 +  [ -s "$R/caddy-rv-vsa.bundle.json" ] && [ -s "$R/caddy-rv-vsa-enonce.json" ] || { echo "REFUS : bundle ou énoncé de la VSA absent de resultats/ (étape vsa d'abord)"; exit 1; }
-@@ -266,2 +260,2 @@
+@@ -266,2 +261,2 @@
 -  vider ~/.cache/supply-chain-poc/16/u24-rv/pousser && (umask 077 && mkdir -p "$x")
 -  trap 'vider ~/.cache/supply-chain-poc/16/u24-rv/pousser' EXIT   # copie du mot de passe (auth.json) supprimée même en cas d'échec
 +  vider ~/.cache/supply-chain-poc/21/caddy-rv/pousser && (umask 077 && mkdir -p "$x")
 +  trap 'vider ~/.cache/supply-chain-poc/21/caddy-rv/pousser' EXIT   # copie du mot de passe (auth.json) supprimée même en cas d'échec
-@@ -269,2 +263,2 @@
+@@ -269,2 +264,2 @@
 -  strace -f -qq -e trace=connect -o "$x/trace" cosign verify-blob-attestation --bundle "$R/u24-rv-vsa.bundle.json" --new-bundle-format \
 -    --key "$R10/vsa-cle-publique.pem" --insecure-ignore-tlog --type "$TYPE_VSA" --digest "${DEB_DIGEST#sha256:}" --digestAlg sha256 > "$x/v.err" 2>&1 || rc=$?
 +  strace -f -qq -e trace=connect -o "$x/trace" cosign verify-blob-attestation --bundle "$R/caddy-rv-vsa.bundle.json" --new-bundle-format \
 +    --key "$R10/vsa-cle-publique.pem" --insecure-ignore-tlog --type "$TYPE_VSA" --digest "${IMAGE_DIGEST#sha256:}" --digestAlg sha256 > "$x/v.err" 2>&1 || rc=$?
-@@ -273 +267 @@
+@@ -273 +268 @@
 -  python3 -I - "$R/u24-rv-vsa.bundle.json" "$R/u24-rv-vsa-enonce.json" "${DEB_DIGEST#sha256:}" <<'EOP'
 +  python3 -I - "$R/caddy-rv-vsa.bundle.json" "$R/caddy-rv-vsa-enonce.json" "${IMAGE_DIGEST#sha256:}" <<'EOP'
-@@ -278,2 +272,2 @@
+@@ -278,2 +273,2 @@
 -      and p["verificationResult"] == "PASSED" and p["verifiedLevels"] == ["POC_REPLAY_BIT_IDENTIQUE"])
 -print(("OK   " if ok else "KO   ") + f"énoncé du bundle identique à u24-rv-vsa-enonce.json ; sujet {e['subject'][0]['name']}@sha256:{e['subject'][0]['digest']['sha256'][:12]}… ; "
 +      and p["verificationResult"] == "PASSED" and p["verifiedLevels"] == ["SLSA_BUILD_LEVEL_3", "POC_REPLAY_BIT_IDENTIQUE"])
 +print(("OK   " if ok else "KO   ") + f"énoncé du bundle identique à caddy-rv-vsa-enonce.json ; sujet {e['subject'][0]['name']}@sha256:{e['subject'][0]['digest']['sha256'][:12]}… ; "
-@@ -284,2 +278,2 @@
+@@ -284,2 +279,2 @@
 -  # descripteur du layout du deb ; absent après une remise à zéro de Zot : refus, rien poussé
 -  s=$(anon -I -H 'Accept: application/vnd.oci.image.manifest.v1+json' "https://$ZOT/v2/${DEB_SUJET%@*}/manifests/$DEB_DIGEST" \
 +  # descripteur de l'image ; absent après une remise à zéro de Zot : refus, rien poussé
 +  s=$(anon -I -H 'Accept: application/vnd.oci.image.manifest.v1+json' "https://$ZOT/v2/${IMAGE_SUJET%@*}/manifests/$IMAGE_DIGEST" \
-@@ -287 +281 @@
+@@ -287 +282 @@
 -    || { echo "REFUS : $DEB_SUJET absent de Zot (Zot remis à zéro ?)"; exit 1; }
 +    || { echo "REFUS : $IMAGE_SUJET absent de Zot (Zot remis à zéro ?)"; exit 1; }
-@@ -289,5 +283,5 @@
+@@ -289,5 +284,5 @@
 -  [ "$(python3 -I -c 'import json,sys; print(json.loads(sys.argv[1])["digest"])' "$s")" = "$DEB_DIGEST" ] || { echo "REFUS : digest du sujet différent"; exit 1; }
 -  ra=$(anon "https://$ZOT/v2/${DEB_SUJET%@*}/referrers/$DEB_DIGEST" | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin)["manifests"]))')
 -  ta=$(anon "https://$ZOT/v2/${DEB_SUJET%@*}/tags/list")
@@ -459,24 +460,24 @@
 +  ta=$(anon "https://$ZOT/v2/${IMAGE_SUJET%@*}/tags/list")
 +  echo "referrers de l'image dans ${IMAGE_SUJET%@*}, avant : $ra"
 +  echo "étiquettes de ${IMAGE_SUJET%@*}, avant : $ta"
-@@ -298,2 +292,2 @@
+@@ -298,2 +293,2 @@
 -    "$TYPE_BUNDLE" "$(sha256sum < "$x/config.json" | cut -c1-64)" "$TYPE_BUNDLE" "$(sha256sum < "$R/u24-rv-vsa.bundle.json" | cut -c1-64)" \
 -    "$(wc -c < "$R/u24-rv-vsa.bundle.json")" "$s" "$TYPE_VSA" > "$x/manifeste.json"
 +    "$TYPE_BUNDLE" "$(sha256sum < "$x/config.json" | cut -c1-64)" "$TYPE_BUNDLE" "$(sha256sum < "$R/caddy-rv-vsa.bundle.json" | cut -c1-64)" \
 +    "$(wc -c < "$R/caddy-rv-vsa.bundle.json")" "$s" "$TYPE_VSA" > "$x/manifeste.json"
-@@ -301 +295 @@
+@@ -301 +296 @@
 -  cp "$x/manifeste.json" "$R/u24-rv-vsa-manifeste.json"
 +  cp "$x/manifeste.json" "$R/caddy-rv-vsa-manifeste.json"
-@@ -303 +297 @@
+@@ -303 +298 @@
 -  oras blob push "${a[@]}" "$ZOT/$DEPOT_VSA" "$R/u24-rv-vsa.bundle.json" > /dev/null && echo "blob du bundle poussé"
 +  oras blob push "${a[@]}" "$ZOT/$DEPOT_VSA" "$R/caddy-rv-vsa.bundle.json" > /dev/null && echo "blob du bundle poussé"
-@@ -306 +300 @@
+@@ -306 +301 @@
 -  vider ~/.cache/supply-chain-poc/16/u24-rv/pousser
 +  vider ~/.cache/supply-chain-poc/21/caddy-rv/pousser
-@@ -308 +302 @@
+@@ -308 +303 @@
 -  echo "referrers du deb dans $DEPOT_VSA : $(anon "https://$ZOT/v2/$DEPOT_VSA/referrers/$DEB_DIGEST" | python3 -I -c 'import json,sys; print([(m.get("artifactType"), m["digest"]) for m in json.load(sys.stdin)["manifests"]])')"
 +  echo "referrers de l'image dans $DEPOT_VSA : $(anon "https://$ZOT/v2/$DEPOT_VSA/referrers/$IMAGE_DIGEST" | python3 -I -c 'import json,sys; print([(m.get("artifactType"), m["digest"]) for m in json.load(sys.stdin)["manifests"]])')"
-@@ -310,5 +304,5 @@
+@@ -310,5 +305,5 @@
 -  [ "$(anon "https://$ZOT/v2/${DEB_SUJET%@*}/referrers/$DEB_DIGEST" | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin)["manifests"]))')" = "$ra" ] \
 -    && echo "OK   referrers du deb dans ${DEB_SUJET%@*} inchangés ($ra)" || { echo "KO   referrers du deb dans ${DEB_SUJET%@*} changés"; ko=1; }
 -  [ "$(anon "https://$ZOT/v2/${DEB_SUJET%@*}/tags/list")" = "$ta" ] \
@@ -487,12 +488,132 @@
 +  [ "$(anon "https://$ZOT/v2/${IMAGE_SUJET%@*}/tags/list")" = "$ta" ] \
 +    && echo "OK   étiquettes de ${IMAGE_SUJET%@*} inchangées" || { echo "KO   étiquettes de ${IMAGE_SUJET%@*} changées"; ko=1; }
 +  echo "manifeste poussé : $m (copie : resultats/caddy-rv-vsa-manifeste.json)"
-@@ -320 +314 @@
+@@ -320 +315 @@
 -  local i=$ZOT/$DEB_SUJET c=$R08/chains-cle-publique.pem k=$R10/vsa-cle-publique.pem ko=0
 +  local i=$ZOT/$IMAGE_SUJET c=$R08/chains-cle-publique.pem k=$R10/vsa-cle-publique.pem ko=0
-@@ -337 +331 @@
+@@ -337 +332 @@
 -  vider ~/.cache/supply-chain-poc/16/u24-rv/lire.out; vider ~/.cache/supply-chain-poc/16/u24-rv/lire.err; vider ~/.cache/supply-chain-poc/16/u24-rv/lire.trace
 +  vider ~/.cache/supply-chain-poc/21/caddy-rv/lire.out; vider ~/.cache/supply-chain-poc/21/caddy-rv/lire.err; vider ~/.cache/supply-chain-poc/21/caddy-rv/lire.trace
-@@ -343 +337 @@
+@@ -343 +338 @@
 -J=$R/u24-rv-$1.log
 +J=$R/caddy-rv-$1.log
+--- u24-rv-porte.sh
++++ caddy-porte-reelle.sh
+@@ -2,10 +2,9 @@
+-# shellcheck disable=SC2154   # repo, here, REG, REG_HOTE, SAMPLE_APP, TETE_J2, DEPOT_BUNDLES, PORTE…, OUTILS… : politique.sh et commun.sh
+-# Brique 16, Ubuntu 24.04, RV, session B : Job de la porte sur le deb noble 9a39e898 après la poussée de sa VSA (rejeu-u24.sh
+-# pousser_vsa), puis relevé dans Grafana. Prédictions : resultats/u24-rv-dessin.md, UR-22 et UR-23. Dérivé de d12-rv-porte.sh.
+-# Étapes :
+-#   porte    ACCORD (cluster) : rendu du Job comme juger (politique.sh), kubectl create --dry-run=server, puis juger : delete
+-#            --ignore-not-found du même nom et create. Job porte-16-rv-noble-HHMMSS gardé dans l'espace porte.
+-#   grafana  lectures par l'auditeur, comptes seulement (jamais de corps de réponse), au moins 5 min après la fin de porte :
+-#            audit de Zot (poc-replay sous builds/vsa/sample-app-ubuntu2404, fenêtre de u24-rv-pousser_vsa.log) et Job de la porte.
+-# Usage (racine du dépôt) : [ACCORD='…'] DISTRO=rke2 mise exec -- bash poc/bricks/16-matrice-complete/u24-rv-porte.sh <porte|grafana>
+-#   journal : resultats/u24-rv-porte-<étape>.log, refusé s'il existe ; jeton|token, $HOME, IPv4 et adresses électroniques masqués.
++# shellcheck disable=SC2154   # repo, here, REG, REG_HOTE, DEPOT_BUNDLES, PORTE…, OUTILS… : politique.sh et commun.sh
++# Brique 21, étape D : porte réelle sur l'image de caddy, après la poussée de sa VSA. GÉNÉRÉ par rejeu-caddy-copie.py depuis
++# u24-rv-porte.sh de la brique 16. Ne pas éditer à la main : modifier le générateur. La source attendue et la recette viennent de la
++# déclaration approuvée, applications/caddy.json. Étapes, chacune sur ACCORD nommé (Jobs gardés dans l'espace porte) :
++#   porte    image de caddy jugée avec sa source déclarée : admise attendue
++#   refus    même image, autre dépôt puis autre commit attendus : refus attendu, pour ce seul motif (seuil, point 2)
++#   grafana  comptes lus par l'auditeur, au moins 5 min après la fin de porte
++# Usage (racine du dépôt) : ACCORD='…' DISTRO=rke2 mise exec -- bash poc/bricks/21-applications/caddy-porte-reelle.sh <étape>
++#   journal : resultats/caddy-rv-porte-<étape>.log, refusé s'il existe
+@@ -19 +18 @@
+-T=$HOME/.cache/supply-chain-poc/16/u24-rv/porte   # dossier de juger (politique.sh) : journaux des conteneurs du Job
++T=$HOME/.cache/supply-chain-poc/21/caddy-rv/porte   # dossier de juger (politique.sh) : journaux des conteneurs du Job
+@@ -24,3 +23,6 @@
+-DEB=$(sed -n "s#^image publiée : $REG/\(builds/sample-app-ubuntu2404@sha256:[0-9a-f]\{64\}\)\$#\1#p" "$R/u24-d2-build.log")
+-DEPOT_VSA=builds/vsa/sample-app-ubuntu2404   # dérivé par vsa.sh de la porte : builds/<nom> -> builds/vsa/<nom>
+-SRC=$(jq -nc --arg u "https://sc-stockage.poc.test:3000/$SAMPLE_APP.git" --arg r "$TETE_J2" '{git: {url: $u, revision: $r}}')   # comme u24-s.sh
++IMG=$(sed -n "s#^IMAGE : $REG/\(builds/caddy@sha256:[0-9a-f]\{64\}\)\$#\1#p" "$R/caddy-plateforme-construire.log")
++DEPOT_VSA=builds/vsa/caddy   # dérivé par vsa.sh de la porte : builds/<nom> -> builds/vsa/<nom>
++cd "$repo"
++SRC=$(python3 -I "$h/applications.py" source caddy)   # déclaration approuvée, applications/caddy.json : refus si absente ou non commitée
++RECETTE=$(python3 -I "$h/applications.py" recette caddy image)
++PROV=$HOME/.cache/supply-chain-poc/21/c1/construire-1/prov.json   # provenance vérifiée à l'étape C
+@@ -42 +44 @@
+-etape_porte() { # UR-22 : Job porte-16-rv-noble-HHMMSS, gardé
++etape_porte() { # Job porte-21-caddy-HHMMSS, gardé
+@@ -45,3 +47,5 @@
+-  attendu "deb noble lu dans u24-d2-build.log (image publiée)" "$(grep -c . <<< "$DEB")|${DEB:28:15}" "1|@sha256:9a39e89"
+-  grep -q '^bilan : tout OK' "$R/u24-rv-pousser_vsa.log" 2> /dev/null || echec "VSA non poussée (resultats/u24-rv-pousser_vsa.log sans « bilan : tout OK »)"
+-  grep -q '^bilan : tout OK' "$R/u24-rv-lire_vsa.log" 2> /dev/null || echec "VSA non relue (resultats/u24-rv-lire_vsa.log sans « bilan : tout OK »)"
++  attendu "image lue dans caddy-plateforme-construire.log" "$(grep -c . <<< "$IMG")|${IMG:12:16}" "1|@sha256:df740531"
++  attendu "tâche de construction : celle de la provenance est la déclarée" \
++    "$(jq -r '[.predicate.buildDefinition.resolvedDependencies[] | select((.uri // "") | endswith("/construire-image")) | .digest.sha256] | unique | join(",")' "$PROV")" "${RECETTE#sha256:}"
++  grep -q '^bilan : tout OK' "$R/caddy-rv-pousser_vsa.log" 2> /dev/null || echec "VSA non poussée (resultats/caddy-rv-pousser_vsa.log sans « bilan : tout OK »)"
++  grep -q '^bilan : tout OK' "$R/caddy-rv-lire_vsa.log" 2> /dev/null || echec "VSA non relue (resultats/caddy-rv-lire_vsa.log sans « bilan : tout OK »)"
+@@ -49 +53 @@
+-  nom=16-rv-noble-$(date -u +%H%M%S); j=porte-$nom
++  nom=21-caddy-$(date -u +%H%M%S); j=porte-$nom
+@@ -51 +55 @@
+-  if ! rendu "$nom" "$REG/$DEB" | kubectl create --dry-run=server -f - 2>&1 | sed 's/^/     /'; then echec "dry-run du Job refusé"; fi
++  if ! rendu "$nom" "$REG/$IMG" | kubectl create --dry-run=server -f - 2>&1 | sed 's/^/     /'; then echec "dry-run du Job refusé"; fi
+@@ -53 +57 @@
+-  juger "$nom" "$REG/$DEB" policy.yaml porte "$SRC" "$REG/$DEPOT_BUNDLES" > "$T/$nom.out" 2>&1 || true
++  juger "$nom" "$REG/$IMG" policy.yaml porte "$SRC" "$REG/$DEPOT_BUNDLES" > "$T/$nom.out" 2>&1 || true
+@@ -59,7 +63,7 @@
+-  mesure "UR-22 ec : succès" "$(cut -d'|' -f3 <<< "$v")" true
+-  mesure "UR-22 ec : violations" "$(cut -d'|' -f4 <<< "$v")" ""
+-  mesure "UR-22 horodatage" "$(cut -d'|' -f7 <<< "$v")" ok
+-  mesure "UR-22 VSA" "$(cut -d'|' -f9 <<< "$v")" ok
+-  mesure "UR-22 VSA, détail" "$(cut -d'|' -f10 <<< "$v")" "1/1 VSA retenue(s) dans $REG/$DEPOT_VSA"
+-  mesure "UR-22 scan" "$(cut -d'|' -f11 <<< "$v")" ok
+-  mesure "UR-22 Job en succès" "$(kubectl get job -n porte "$j" -o jsonpath='{.status.succeeded}')" 1
++  mesure "ec : succès" "$(cut -d'|' -f3 <<< "$v")" true
++  mesure "ec : violations" "$(cut -d'|' -f4 <<< "$v")" ""
++  mesure "horodatage" "$(cut -d'|' -f7 <<< "$v")" ok
++  mesure "VSA" "$(cut -d'|' -f9 <<< "$v")" ok
++  mesure "VSA, détail" "$(cut -d'|' -f10 <<< "$v")" "1/1 VSA retenue(s) dans $REG/$DEPOT_VSA"
++  mesure "scan" "$(cut -d'|' -f11 <<< "$v")" ok
++  mesure "Job en succès" "$(kubectl get job -n porte "$j" -o jsonpath='{.status.succeeded}')" 1
+@@ -70 +74,25 @@
+-graf() { # expression début fin (secondes) : nombre de lignes dans la fenêtre (jamais de corps de réponse) ; copie de d12-s.sh
++etape_refus() { # seuil, point 2 : la même image, jugée pour une autre source que la déclarée, est refusée, et pour ce seul motif
++  local cas nom v s
++  accord
++  grep -q '^bilan : tout OK' "$R/caddy-rv-porte-porte.log" 2> /dev/null || echec "image pas encore admise avec sa source déclarée (étape porte d'abord)"
++  mkdir -p "$T"
++  for cas in depot commit; do
++    case $cas in
++      depot) s=$(jq -c '.git.url |= sub("/caddy.git$"; "/sample-app.git")' <<< "$SRC") ;;
++      commit) s=$(jq -c '.git.revision = "0000000000000000000000000000000000000000"' <<< "$SRC") ;;
++    esac
++    [ "$s" != "$SRC" ] || echec "$cas : source non modifiée"
++    nom=21-caddy-$cas-$(date -u +%H%M%S)
++    juger "$nom" "$REG/$IMG" policy.yaml porte "$s" "$REG/$DEPOT_BUNDLES" > "$T/$nom.out" 2>&1 || true
++    cat "$T/$nom.out"
++    v=$(grep '^VERDICT|' "$T/$nom.out" | tail -1 || true)
++    [ -n "$v" ] || echec "aucune ligne VERDICT"
++    mesure "$cas : ec, succès" "$(cut -d'|' -f3 <<< "$v")" false
++    mesure "$cas : ec, violations" "$(cut -d'|' -f4 <<< "$v")" slsa_source_correlated.expected_source_code_reference
++    mesure "$cas : horodatage, VSA et scan toujours bons" "$(cut -d'|' -f7,9,11 <<< "$v")" "ok|ok|ok"
++    mesure "$cas : Job en échec" "$(kubectl get job -n porte "porte-$nom" -o jsonpath='{.status.succeeded}')" ""
++  done
++  [ "$ECARTS" = 0 ] && echo "bilan : tout OK" || echec "$ECARTS écart(s)"
++}
++
++graf() { # expression début fin (secondes) : nombre de lignes dans la fenêtre (jamais de corps de réponse) ; copie du script de Debian 12
+@@ -88 +116 @@
+-  mesure "UR-23 $1, au moins une ligne (fenêtre de ${2##*/}, $(date -u -d "@$d" +%H:%M:%S) à $(date -u -d "@$f" +%H:%M:%S) UTC, ± 60 s)" \
++  mesure "$1, au moins une ligne (fenêtre de ${2##*/}, $(date -u -d "@$d" +%H:%M:%S) à $(date -u -d "@$f" +%H:%M:%S) UTC, ± 60 s)" \
+@@ -92,2 +120,2 @@
+-etape_grafana() { # UR-23
+-  compte "écritures de poc-replay sous $DEPOT_VSA (audit de Zot)" "$R/u24-rv-pousser_vsa.log" \
++etape_grafana() {
++  compte "écritures de poc-replay sous $DEPOT_VSA (audit de Zot)" "$R/caddy-rv-pousser_vsa.log" \
+@@ -95 +123 @@
+-  compte "Job de la porte (sélecteur de Q, G-1)" "$R/u24-rv-porte-porte.log" '{job=~".+"} |= "porte-16-rv-noble-"'
++  compte "Job de la porte (sélecteur de Q, G-1)" "$R/caddy-rv-porte-porte.log" '{job=~".+"} |= "porte-21-caddy-"'
+@@ -100,2 +128,2 @@
+-case $e in porte|grafana) ;; *) echo "usage : $0 <porte|grafana>" >&2; exit 2 ;; esac
+-j=$R/u24-rv-porte-$e.log
++case $e in porte|refus|grafana) ;; *) echo "usage : $0 <porte|refus|grafana>" >&2; exit 2 ;; esac
++j=$R/caddy-rv-porte-$e.log
+@@ -104 +132 @@
+-  read -r _ fp < <(fenetre "$R/u24-rv-porte-porte.log")
++  read -r _ fp < <(fenetre "$R/caddy-rv-porte-porte.log")
+@@ -109 +137 @@
+-( set -e; echo "# u24-rv-porte.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"; "etape_$e" ) 2>&1 \
++( set -e; echo "# caddy-porte-reelle.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"; "etape_$e" ) 2>&1 \

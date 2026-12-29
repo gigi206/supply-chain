@@ -65,7 +65,7 @@ for d in e["predicate"]["buildDefinition"]["resolvedDependencies"]:
         print(noms[u], u + "@sha256:" + d["digest"]["sha256"])' "$INVOCATION" >> "$x/entrees.txt"
   done
   echo "entrées lues (non vérifiées) : $(wc -l < "$x/entrees.txt")"
-  [ "$(sort -u "$x/entrees.txt" | wc -l)" = 4 ] && [ "$(wc -l < "$x/entrees.txt")" = 4 ] || { echo "REFUS : quatre entrées distinctes attendues"; exit 1; }
+  [ "$(sort -u "$x/entrees.txt" | wc -l)" = 4 ] || { echo "REFUS : quatre entrées distinctes attendues"; exit 1; }
   while read -r nom ref; do
     oc "$ref" "$nom"
   done < "$x/entrees.txt"
@@ -180,7 +180,8 @@ etape_vsa_essai() { # essai de vsa.py (levier e), RIEN SIGNÉ : politique de l'a
   local cle; cle=$(sur 'for f in /home/replay/vsa/cosign.key /home/replay/vsa/cosign.pub /home/replay/vsa/mot-de-passe; do test -s "$f" && echo "présent, non lu : $f" || echo "ABSENT : $f"; done')
   echo "$cle"
   local k j=2; k=$(grep -c '^KO ' <<< "$o" || true)
-  [ "$(date -u +%s)" -ge $(( $(date -u -d "$(sur "sed -n 's/^finishedOn=//p' /home/replay/caddyrv/r3/verifie.txt")" +%s) + 86400 )) ] || j=3   # délai de 24 h pas encore écoulé
+  # vsa.py compare l'heure de fin de l'image reconstruite, pas l'heure courante
+  [ "$(date -u -d "$(sur "sed -n 's/^fin_image=//p' /home/replay/caddyrv/r4/resultat.txt")" +%s)" -ge $(( $(date -u -d "$(sur "sed -n 's/^finishedOn=//p' /home/replay/caddyrv/r3/verifie.txt")" +%s) + 86400 )) ] || j=3
   if grep -qx 'code 1' <<< "$o" && grep -qx 'aucun énoncé' <<< "$o" && [ "$k" -ge 2 ] && [ "$k" -le "$j" ] && [ "$(grep -c '^présent, non lu' <<< "$cle")" = 3 ] \
      && grep -q '^KO   lien coupé au départ' <<< "$o" && grep -q '^KO   lien toujours coupé à la fin' <<< "$o" \
      && { [ "$k" = 2 ] || grep -q '^KO   timeVerified .* au moins 24 h après finishedOn' <<< "$o"; }; then

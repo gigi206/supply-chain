@@ -27,3 +27,9 @@
 21 C2 construction	2026-12-29T22:45:02Z	c2-caddy-1 : image df740531 publiee, provenance signee
 21 C2 fin	2026-12-29T22:48:59Z	VM eteintes
 21 C3 porte	2026-12-29T22:50:08Z	regles sur la vraie provenance, 11 OK, 0 KO
+21 D dessin	2026-12-29T23:00:11Z	rejeu de caddy, predictions avant le code
+21 D banc entrees	2026-12-29T23:06:41Z	passage 3, 16 OK, 0 KO
+21 D banc rebuild	2026-12-29T23:09:48Z	image df740531 et binaire dbc6eaec, 7 OK, 0 KO
+21 D banc negatif	2026-12-29T23:12:43Z	FAILED attendu, 3 OK, 0 KO
+21 D banc scan	2026-12-29T23:13:36Z	version au SBOM, 6 OK, 0 KO
+21 D consignation	2026-12-29T23:20:33Z	README, docs/03, ADR 0007, politique en projet, porte reelle ecrite
