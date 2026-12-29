@@ -2,7 +2,8 @@
 # Brique 21, étape B, première partie : sources et fermeture de caddy sur l'hôte. SEULE partie de B qui joint le réseau.
 # Prédictions et arrêts : resultats/caddy-tirer-predictions.md. Accord du propriétaire requis avant tout lancement sans ESSAI=1.
 # Hôtes joints, en anonyme et en https : github.com (tags et clone de caddyserver/caddy), proxy.golang.org et sum.golang.org
-# (modules Go, par Hermeto 0.64.0 et Go 1.26.11 déjà sur l'hôte). Rien d'installé, ni cluster, ni VM, ni Zot, ni signature.
+# (modules Go, par Hermeto 0.64.0 et Go 1.26.11 déjà sur l'hôte), et storage.googleapis.com si proxy.golang.org y renvoie Go (une
+# connexion mesurée en F1 de la 03). Rien d'installé, ni cluster, ni VM, ni Zot, ni signature.
 # Écrit seulement sous ~/.cache/supply-chain-poc/21/caddy (sources et modules de tiers : jamais dans git ni dans le journal).
 # Usage (racine du dépôt) : ACCORD="<réponse et heure>" bash poc/bricks/21-applications/caddy-tirer.sh
 #   essai à sec : ESSAI=1 (dépôt fabriqué depuis sample-app, modules du cache de la 03, aucune interface réseau)

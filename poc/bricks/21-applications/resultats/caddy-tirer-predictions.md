@@ -6,6 +6,7 @@
 
 - **Version** : le dernier tag `v2.x.y` sans suffixe, lu par `git ls-remote`. La valeur n'est pas connue ; elle n'est pas devinée ici.
 - **Go** : 1.26.11, déjà sur l'hôte, celui de l'image de build de la plateforme (`8c11e856`). Aucune autre version n'est téléchargée.
+- **Hôtes** : `github.com`, `proxy.golang.org`, `sum.golang.org`, et `storage.googleapis.com`, où Go s'est déjà connecté une fois pendant un tirage (F1 de la 03). Le script ne relève pas les connexions : cette liste vient de sa lecture et de F1.
 - **Arrêts, avec une question au propriétaire** : `go.mod` demande un Go plus récent que 1.26.11 ; sous-modules git ; refus d'Hermeto. Le tag n'est jamais changé en silence.
 
 ## Prédictions
