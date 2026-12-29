@@ -178,14 +178,14 @@ Accord du propriétaire : « 1 », verbatim, 2026-12-29T17:12:50Z. [Script](cadd
 - **Contrôle corrigé** ([passage 1](resultats/caddy-forgejo-controler.log), 1 KO) : l'API de Forgejo 15.0.11 rend l'identifiant du commit à la place de celui de l'arbre.
 - **Au rejeu de zéro** : rien ne recrée ces dépôts. Le script est à rejouer, ou à ajouter au rejeu, si caddy y entre.
 
-## Étape C : tâches et pipelines (préparées à sec le 29/12, rien n'est signé)
+## Étape C : tâches et pipelines (essayées en pod le 29/12, les deux tâches neuves ne sont pas signées)
 
 Les modèles sont des copies de ceux de `sample-app`, sous les mêmes noms, donc avec les mêmes règles de réseau, de Kata et de porte. [Prédictions](resultats/caddy-taches-predictions.md), [script](caddy-taches.sh).
 
 | Modèle | Ce qui change |
 |---|---|
 | [`preparer-entrees`](taches/preparer-entrees.yaml) | Plus de `web/dist` ; **la version donnée doit être un tag posé sur le commit construit**. Rien n'y nomme caddy |
-| [`construire-image`](taches/construire-image.yaml) | Recette de caddy ; version passée à la recette |
+| [`construire-image`](taches/construire-image.yaml) | Recette de caddy ; version passée à la recette ; dossier de travail de BuildKit ramené à ses 4 Gio (voir plus bas) |
 | [`prefetch-caddy`](pipelines/prefetch-caddy.yaml) | Nom et dépôt de sortie ; ses deux tâches sont déjà signées |
 | [`caddy`](pipelines/caddy.yaml) | Version fixée par la pipeline signée. Le créateur du run ne fournit que le dépôt et le commit |
 
@@ -201,8 +201,27 @@ Joué sur l'hôte, sans réseau, avec les vrais scripts des tâches :
 
 Suite, en deux accords séparés, car l'essai peut encore changer une tâche avant sa signature :
 
-1. **Prefetch et pods d'essai** : [prédictions](resultats/c1-predictions.md).
+1. **Prefetch et pods d'essai** : fait, ci-dessous.
 2. **Signature des deux tâches**, inscription dans la liste revue, pipeline `caddy`, construction.
+
+### Premier envoi : prefetch et pods d'essai (fait le 29/12)
+
+Accord « Oui » du 2026-12-29T21:42:09Z. [Prédictions](resultats/c1-predictions.md), [script](caddy-plateforme.sh). Les trois VM ont été allumées puis éteintes.
+
+- **Dépendances téléchargées par la plateforme** ([journal](resultats/caddy-plateforme-prefetch.log)) : fermeture `175d4bc4`, 1192 fichiers, tous identiques à ceux de l'hôte. Provenance signée par Chains et horodatée.
+- **Version** : `preparer-entrees` accepte v2.11.9 sur son commit. Les refus n'ont été joués que sur l'hôte.
+- **Construction sous Kata, avec BuildKit v0.34.1** ([journal](resultats/caddy-plateforme-essai-passage3.log)) : **image `df740531`, identique à celle de l'hôte**, même binaire, caddy v2.11.9 dans le SBOM. 140 s, 1833 Mo de mémoire encore libres au plus bas, aucun arrêt faute de mémoire.
+- **Réseau** : le pod de construction ne joint pas Zot ; la même sonde le joint depuis `preparer-entrees`.
+- **Grafana** : journaux des pods, événements et audit de Zot lus ([journal](resultats/caddy-plateforme-grafana.log)).
+
+**Un défaut trouvé avant la signature** ([passage 2](resultats/caddy-plateforme-essai-passage2.log)) : la construction manquait de place. Kata ignore la taille déclarée du dossier en mémoire et donne la moitié de la mémoire de l'invité, soit 2988 Mo au lieu de 4096. caddy en demande environ 3460 ; `sample-app`, 1123, ne le montrait pas. La tâche rend maintenant au dossier sa taille et la relit, sans mémoire de plus. Le premier passage s'était arrêté avant toute création : il manquait des limites au pod.
+
+**À savoir pour la suite**
+
+- **Publication lente** : 378 s pour 1192 fichiers, un par couche. Une application dix fois plus grosse approcherait ou dépasserait le délai d'une heure, si la durée suit le nombre de fichiers (non mesuré).
+- **Marge de 640 Mo environ** sur le dossier de BuildKit : une application plus grosse que caddy demandera d'autres tailles.
+- **Place de `sc-build`** : environ 5,7 Gio libres, proche du seuil où le nœud purge ses images.
+- **Laissés** : le PipelineRun `c1-prefetch-caddy-1` et son volume, la fermeture et la pipeline dans Zot.
 
 ## Étapes et estimation
 

@@ -1,0 +1,11 @@
+# caddy-plateforme.sh grafana, 2026-12-29T22:13:17Z, HEAD c266acbd, script c8248b6c23b72918
+accord du propriétaire, recopié : « Oui »
+OK   journal de c1-prefetch-caddy-1-prefetch-pod dans Loki (9 lignes) : oui
+OK   journal de c1-prefetch-caddy-1-publier-pod dans Loki (3 lignes) : oui
+OK   journal de c1-essai-preparer-2 dans Loki (12 lignes) : oui
+OK   journal de c1-essai-preparer-3 dans Loki (12 lignes) : oui
+OK   journal de c1-essai-construire-2 dans Loki (308 lignes) : oui
+OK   journal de c1-essai-construire-3 dans Loki (227 lignes) : oui
+OK   audit de Zot sur builds/fermetures/caddy (1900 lignes) : oui
+OK   événements du prefetch (50 lignes) : oui
+# fin de l'étape grafana : 2026-12-29T22:14:18Z

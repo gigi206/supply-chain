@@ -19,3 +19,6 @@
 21 choix 6	2026-12-29T20:53:24Z	« 1 » : version dans la recette, provisoire
 21 C a sec	2026-12-29T21:03:40Z	taches et pipelines ecrites, scripts joues sur l hote, image df740531 sous 5800 Mo
 21 C1 accord	2026-12-29T21:42:09Z	« Oui » : prefetch et pods d'essai, reprises comprises
+21 C1 prefetch	2026-12-29T22:05:20Z	fermeture 175d4bc4, identique a celle de l hote, provenance signee
+21 C1 essai	2026-12-29T22:12:13Z	passage 3 : image df740531 sous Kata, 1 defaut corrige (tmpfs)
+21 C1 fin	2026-12-29T22:15:58Z	pods d essai supprimes, VM eteintes

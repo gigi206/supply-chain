@@ -1,0 +1,10 @@
+# caddy-plateforme.sh nettoyage, 2026-12-29T22:14:18Z, HEAD c266acbd, script c8248b6c23b72918
+accord du propriétaire, recopié : « Oui »
+OK   pod c1-essai-preparer-3 : uid relevé à la création : 4c17aa51-f4c4-41da-9f78-8e37843677e8
+OK   pod c1-essai-preparer-3 supprimé : 
+OK   pod c1-essai-construire-3 : uid relevé à la création : 65ec7d06-5016-411c-807f-d1655b0fbfa8
+OK   pod c1-essai-construire-3 supprimé : 
+OK   pvc c1-essai-3 : uid relevé à la création : fc3b3704-7fb6-4677-890e-ad2f9181dbf0
+OK   pvc c1-essai-3 supprimé : 
+gardé : pipelinerun.tekton.dev/c1-prefetch-caddy-1
+# fin de l'étape nettoyage : 2026-12-29T22:14:19Z
