@@ -69,4 +69,6 @@ Un simple « Continue » ne vaut pas le choix 1.
 
 Non proposés, car rangés ou clos par le propriétaire : 13b, AlmaLinux 9, CentOS Stream 10, EL8, Konflux, reconstruction récursive, Keycloak, Dependency-Track, GUAC, Argo.
 
+**Réponse** : « Ce que tu veux », verbatim (2026-12-29T14:13:42Z). La session a pris l'option recommandée, la 1 : [brique 21](../../21-applications/README.md).
+
 *Relue par le conseiller après le premier commit de cette fiche (`44881956`) ; les retouches qui ont suivi ne sont pas relues.*
