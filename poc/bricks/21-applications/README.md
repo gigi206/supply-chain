@@ -141,7 +141,7 @@ Accord du propriétaire : « 1 », verbatim, 2026-12-29T16:43:49Z, sur le télé
 **À régler avant l'étape C**
 
 - **Mémoire** : l'état de BuildKit a atteint au moins 3507 Mo (un relevé par seconde, donc un plancher), pour un tmpfs de 4096 Mo dans la tâche actuelle. Ce tmpfs compte aussi dans la limite de 6 Gio du pod, avec la mémoire du compilateur, qui n'est pas mesurée. `sc-build` a 10 240 Mo en tout : c'est le plafond réel. À dimensionner dans la tâche de caddy et à essayer en pod avant signature.
-- **Version** : la recette la reçoit en paramètre, sinon il faudrait signer une tâche par version de caddy. La tâche `construire-image` actuelle n'a aucun paramètre. **Rien ne lie encore ce paramètre au commit** : une version fausse masquerait les avis. La tâche devra vérifier que le tag de cette version désigne le commit déclaré.
+- **Version** : la recette la reçoit en paramètre, sinon il faudrait signer une tâche par version de caddy. La tâche `construire-image` actuelle n'a aucun paramètre. **Rien ne lie encore ce paramètre au commit** : une version fausse masquerait les avis. `preparer-entrees`, qui a le dépôt, devra vérifier que le tag de cette version désigne le commit déclaré ; `construire-image` n'a ni git ni réseau.
 - **Correctif lié à Syft 1.38.0** : caddy n'a pas de variable `main.version`. Go inscrit quand même l'option et Syft la lit. Le contrôle B-11 est à refaire dans le pod d'essai et à chaque changement de Syft.
 - **Autre BuildKit** : 0.25.2 ici, v0.34.1 dans la plateforme. Le digest `df740531` est une prédiction pour C, pas un acquis.
 - **Rejeu indépendant** : `rebuild.sh` et `verifier_entrees.py` (brique 10) nomment `sample-app`, son `web-dist` et ses options de compilation en dur. Ils ne savent pas rejouer caddy ; adaptation à prévoir pour l'étape D.
@@ -152,14 +152,17 @@ Accord du propriétaire : « 1 », verbatim, 2026-12-29T16:43:49Z, sur le télé
 
 Le scan ne voit pas la version d'une application Go que la plateforme compile elle-même. À trancher par le propriétaire avant la signature de l'étape C.
 
-| | (a) Dans la recette de chaque application | (b) Dans le scanner, une fois pour toutes |
-|---|---|---|
-| Mécanisme | La recette inscrit la version là où Syft la lit | Syft cherche une forme de version dans le contenu du binaire |
-| Mesuré | caddy : v2.11.9 | caddy : v2.11.9 ; `sample-app` : v1.0.0 ; `runc` : `v1.3.3-0-gd842d771` au lieu d'une pseudo-version juste ([relevé](resultats/version-contenu.log)) |
-| Ce qui change | La recette de caddy, pas encore signée ; plus de `-trimpath` | Le script du scanner dans le cluster, pour toutes les images |
-| Faiblesse | Un oubli dans une recette future ne se voit pas | Une recherche par forme peut prendre la version d'autre chose ; trois binaires essayés seulement |
+| | (a) Dans chaque recette | (b) Dans le scanner | (c) Par Go, depuis le tag git |
+|---|---|---|---|
+| Mécanisme | La recette inscrit la version reçue en paramètre | Syft cherche une forme de version dans le contenu du binaire | Go lit le tag du commit construit |
+| Mesuré | caddy : v2.11.9 | caddy : v2.11.9 ; `sample-app` : v1.0.0 ; `runc` : `v1.3.3-0-gd842d771`, forme différente, effet sur Grype non mesuré ; `rootlesskit` : rien trouvé ([relevé](resultats/version-contenu.log)) | caddy : v2.11.9, `-trimpath` gardé ([relevé](resultats/version-vcs.log)) |
+| Ce qui change | La recette de caddy, pas encore signée | Le script du scanner dans le cluster, donc le SBOM de toutes les images | L'image de build, qui n'a pas git, et les entrées, qui n'ont pas le dépôt git |
+| Faiblesse | La version peut être fausse si rien ne la compare au tag ; un oubli ne se voit pas | Une recherche par forme peut manquer la version ou en prendre une autre ; quatre binaires essayés | La plus chère : image de build à refaire et à signer |
+| `sample-app` | Reste `UNKNOWN`, sauf à re-signer sa tâche | Corrigé | Reste `UNKNOWN`, sauf à refaire son image |
 
-**Dans les deux cas**, il manque un garde-fou : refuser un scan où l'application n'a pas de version. Il n'est pas écrit.
+**Recommandation : (a), provisoire**, à rouvrir à la deuxième application comme le choix 2 : rien de ce qui est en service ne change. Elle suppose un contrôle dans `preparer-entrees`, qui a le dépôt : le tag de la version doit désigner le commit déclaré. **(c) est la meilleure cible à terme** : la version vient du commit lui-même.
+
+**Garde-fou à écrire** : refuser une application déclarée dont la version manque au SBOM. Appliqué à toutes les images, il refuserait aussi `sample-app`.
 
 ## Étape B2 : caddy dans Forgejo (faite le 29/12)
 
@@ -168,7 +171,7 @@ Accord du propriétaire : « 1 », verbatim, 2026-12-29T17:12:50Z. [Script](cadd
 - **Copié** ([miroir](resultats/caddy-forgejo-miroir.log), [fork](resultats/caddy-forgejo-fork.log)) : `mirror/caddy`, 47 branches et 159 tags, en 35,1 s et 49 Mo dans la VM ; puis `workspace/caddy`, son fork. La déclaration exige un dépôt `workspace/`.
 - **Mêmes sources que sur l'hôte** ([contrôle, passage 2](resultats/caddy-forgejo-controler-passage2.log), 18 OK, 0 KO) : tag v2.11.9, commit `0d98caea` et arbre `5af03295`, relus dans les objets git par une lecture anonyme.
 - **Droits** : seul `poc-sync` écrit, parmi les trois comptes de synchro et d'essai. Aucun webhook, aucune synchro planifiée. Droits lus dans Forgejo, pas essayés par un push.
-- **Consultable dans Grafana** : 11 lignes de journal de la synchro.
+- **Consultable dans Grafana** : 11 lignes de journal de la synchro. La trace des créations dans Forgejo (dépôts, fork, droit) n'y a pas été cherchée.
 - **Écart** : une autre session avait allumé les VM à la même heure pour sa propre opération, et c'est elle qui les éteint. La sortie vers `github.com` avec `sc-stockage` seule n'est donc pas mesurée.
 - **Contrôle corrigé** ([passage 1](resultats/caddy-forgejo-controler.log), 1 KO) : l'API de Forgejo 15.0.11 rend l'identifiant du commit à la place de celui de l'arbre.
 - **Au rejeu de zéro** : rien ne recrée ces dépôts. Le script est à rejouer, ou à ajouter au rejeu, si caddy y entre.

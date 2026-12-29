@@ -1,0 +1,12 @@
+# troisième voie : Go inscrit la version depuis le tag git, 2026-12-29T17:21:07Z, dépôt a16693fc
+# clone local de caddy (21/caddy/depot, tag v2.11.9), git de l'hôte sans sa configuration, sans réseau, avec -trimpath et sans -buildvcs=false ; main.version non donnée
+dépôt : v2.11.9 ; modifications : 0
+compilation : code 0
+	mod	github.com/caddyserver/caddy/v2	v2.11.9	
+	build	vcs=git
+	build	vcs.revision=0d98caea58f794f88e709b1bef2880996a471bca
+	build	vcs.time=2026-11-04T23:05:11Z
+	build	vcs.modified=false
+caddy version : 0d98caea58f794f88e709b1bef2880996a471bca (04 Nov 26 23:05 UTC)
+Syft : v2.11.9 pkg:golang/github.com/caddyserver/caddy@v2.11.9#v2
+# fin 2026-12-29T17:22:07Z
