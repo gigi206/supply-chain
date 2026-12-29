@@ -55,3 +55,7 @@
 | B-9 | Même binaire hors de BuildKit, **aux mêmes chemins** ; le passage 1 le tenait à d'autres chemins, V3 ne le permet plus | haute |
 | B-11 | `v2.11.9` dans le SBOM, sans réglage du scanner | haute |
 | Reste | Comme au passage 1 | haute |
+
+## Passage 3 : seule la comparaison B-9 change
+
+Écrit le 2026-12-29T16:57:21Z. Au passage 2, 15 OK et 2 KO, tous deux en B-9 : `go` lit `/proc/self/exe` et ma racine de comparaison n'avait pas de `/proc`. Défaut du banc, corrigé. Attendu : tout OK, et la même image qu'au passage 2, `df740531`.

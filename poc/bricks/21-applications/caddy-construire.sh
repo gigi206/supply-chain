@@ -89,12 +89,12 @@ egal "caddy sert un fichier (boucle locale, espace réseau vide)" "$(essai sh -c
 
 echo "## B-9 même binaire hors de BuildKit, deux processeurs : Go de l'image de build, mêmes chemins (/src, /deps, /tmp), sans réseau"
 R=$W/racine
-mkdir -p "$R/src" "$R/deps" "$R/tmp" "$R/out" "$R/dev"
+mkdir -p "$R/src" "$R/deps" "$R/tmp" "$R/out" "$R/dev" "$R/proc"
 for l in $(jq -r '.layers[].digest[7:]' "$LAYOUT/blobs/sha256/${BUILDER#sha256:}"); do tar -C "$R" -xzf "$LAYOUT/blobs/sha256/$l"; done
 : > "$R/dev/null"
 t=$(date +%s)
 # shellcheck disable=SC2016  # variables du sh lancé dans l'espace de noms
-unshare -rnm sh -c 'mount --bind "$1" "$3/src" && mount --bind "$2" "$3/deps" && mount --bind /dev/null "$3/dev/null" && shift 2 && r=$1 v=$2 &&
+unshare -rnm sh -c 'mount --bind "$1" "$3/src" && mount --bind "$2" "$3/deps" && mount --bind /dev/null "$3/dev/null" && mount --rbind /proc "$3/proc" && shift 2 && r=$1 v=$2 &&
   exec taskset -c 0,1 chroot "$r" /bin/env -i PATH=/usr/local/go/bin:/bin HOME=/tmp CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOSUMDB=off \
   GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download GOMODCACHE=/tmp/mod GOCACHE=/tmp/cache /bin/sh -c "cd /src && go build -tags nobadger,nomysql,nopgx -buildvcs=false \
   -ldflags \"-s -w -buildid= -X github.com/caddyserver/caddy/v2.CustomVersion=$v -X main.version=$v\" -o /out/caddy ./cmd/caddy"' \

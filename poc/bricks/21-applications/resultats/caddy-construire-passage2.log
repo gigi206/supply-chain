@@ -1,0 +1,35 @@
+# caddy-construire.sh, 2026-12-29T16:55:22Z, dépôt 50815394, script ebbdea74d2a3cc78, recette 9cde436cbddcd277
+caddy v2.11.9 ; buildkitd 0.25.2 ; runc version 1.3.3 ; go version go1.26.11 linux/amd64
+## B-6 entrées
+OK   fermeture : empreinte relevée au tirage : 3a7b0baffe05df7afde692b0be58d1196e50c4535e6444bae48895634d2d8115
+OK   image de build : digest du layout : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+OK   image de build : blobs non conformes : 0
+## B-7 deux constructions dans BuildKit, sans cache, étape de compilation en --network=none
+OK   première construction : code : 0
+  41 s ; état de BuildKit, plus grande taille vue : 3507 Mo (la tâche de la plateforme a un tmpfs de 4096 Mo)
+OK   seconde construction : code : 0
+  53 s
+OK   image identique, deux chemins, dates différentes : sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
+## B-8 image et binaire
+OK   couches : 1
+OK   utilisateur et point d'entrée : ["65532:65532",["/caddy"]]
+OK   contenu de l'image : ./caddy
+  image 18285568 octets ; binaire 52093054 octets, sha256 dbc6eaec57d71e9fd300755fe742337281bc774fc65495113ac0312eaee65232
+OK   binaire : Go, cgo, étiquettes : go1.26.11 CGO_ENABLED=0 -tags=nobadger,nomysql,nopgx
+  modules dans le binaire : 146
+OK   caddy version : v2.11.9
+  modules de caddy : 136
+OK   caddy sert un fichier (boucle locale, espace réseau vide) : brique 21
+## B-9 même binaire hors de BuildKit, deux processeurs : Go de l'image de build, mêmes chemins (/src, /deps, /tmp), sans réseau
+KO   compilation hors de BuildKit : code : 2 (attendu : 0)
+  0 s avec 2 processeurs
+KO   binaire hors de BuildKit :  (attendu : dbc6eaec57d71e9fd300755fe742337281bc774fc65495113ac0312eaee65232)
+## B-11 version de caddy dans le SBOM (Syft de la plateforme, sans réglage)
+OK   SBOM : caddy : v2.11.9
+  modules sans version dans le SBOM : 
+## B-10 témoin négatif : fermeture vide
+OK   construction sans fermeture refusée : oui
+OK   motif : module introuvable dans la fermeture : oui
+IMAGE|sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
+état de BuildKit et racine de B-9 gardés dans le dossier de travail : effacés à la main ensuite, par chemin littéral
+# fin 2026-12-29T16:57:07Z ; bilan : 15 OK, 2 KO
