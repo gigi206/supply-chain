@@ -1,0 +1,24 @@
+# caddy-plateforme.sh publier-caddy, 2026-12-29T22:37:05Z, HEAD d24a262a, script 04468906ac6d0a3a
+accord du propriétaire, recopié : « Oui »
+OK   preparer-entrees : fichier signé : suivi et égal à HEAD
+  tekton/tasks/preparer-entrees : j7 sha256:2070d601ae3c8df5f96500a3b05b1bdd8fb4441134cca31d20982a3fa098ebe4
+OK   C2-2 tekton/tasks/preparer-entrees:21 absente : 0
+OK   preparer-entrees : bundle poussé = digest prédit : sha256:3883ee292b2c12c79f08d0da9957585742b72795f1a9b38617a7f1e8f33d4250
+OK   preparer-entrees : seconde poussée, même digest : sha256:3883ee292b2c12c79f08d0da9957585742b72795f1a9b38617a7f1e8f33d4250
+OK   C2-2 tekton/tasks/preparer-entrees : étiquettes = avant + 21 : égal
+BUNDLE POUSSÉ preparer-entrees : sc-stockage.poc.test:5000/tekton/tasks/preparer-entrees@sha256:3883ee292b2c12c79f08d0da9957585742b72795f1a9b38617a7f1e8f33d4250
+OK   construire-image : fichier signé : suivi et égal à HEAD
+  tekton/tasks/construire-image : j7 sha256:4dcbc4b7468137d894bb40085b32b9cc816a37bfece3204ed06466ee4741eb6b
+  tekton/tasks/construire-image : j7-ancienne sha256:c7e8b275c99e6a105acae4f1b76acee24034fca407229b7b63e620b26cd75906
+OK   C2-2 tekton/tasks/construire-image:21 absente : 0
+OK   construire-image : bundle poussé = digest prédit : sha256:37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b
+OK   construire-image : seconde poussée, même digest : sha256:37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b
+OK   C2-2 tekton/tasks/construire-image : étiquettes = avant + 21 : égal
+BUNDLE POUSSÉ construire-image : sc-stockage.poc.test:5000/tekton/tasks/construire-image@sha256:37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b
+OK   caddy : fichier signé : suivi et égal à HEAD
+OK   C2-2 tekton/pipelines/caddy:21 absente : 0
+OK   caddy : bundle poussé = digest prédit : sha256:2b0828e80efaacb085babfed0f0c05af77dc1766150a24e164719643f44cd98e
+OK   caddy : seconde poussée, même digest : sha256:2b0828e80efaacb085babfed0f0c05af77dc1766150a24e164719643f44cd98e
+OK   C2-2 tekton/pipelines/caddy : étiquettes = avant + 21 : égal
+BUNDLE POUSSÉ caddy : sc-stockage.poc.test:5000/tekton/pipelines/caddy@sha256:2b0828e80efaacb085babfed0f0c05af77dc1766150a24e164719643f44cd98e
+# fin de l'étape publier-caddy : 2026-12-29T22:37:12Z
