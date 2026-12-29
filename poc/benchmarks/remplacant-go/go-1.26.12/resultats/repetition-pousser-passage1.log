@@ -1,0 +1,27 @@
+# répétition de pousser-builder.sh, 2026-12-29T23:35:49Z, script 11851fdb6e83c4d1
+OK   sans accord : refus : 1 1
+OK   PREDITS hors répétition : refus : 1 PREDITS : répétition seulement
+KO   départ : 1.26.11 dans le Zot jetable : absente (attendu sha256:8c11e856)
+## refus
+OK   digest prédit différent : arrêt, rien poussé : 1 1 absente
+KO   mauvais mot de passe : échec dit, rien dans Zot : 1 0 absente (attendu 1 1 absente)
+## sain
+  # image de build Go 1.26.12 vers 127.0.0.1:5083/plateforme/builder-go-voie-d, 2026-12-29T23:36:19Z, 54169ffc, RÉPÉTITION
+  accord du propriétaire (verbatim) : « répétition »
+  OK   assemblage a = digest prédit : sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
+  OK   assemblage b = digest prédit : sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
+  ## 127.0.0.1:5083/plateforme/builder-go-voie-d
+  Error: reading tags for 127.0.0.1:5083/plateforme/builder-go-voie-d: GET http://127.0.0.1:5083/v2/plateforme/builder-go-voie-d/tags/list?n=1000: NAME_UNKNOWN: repository name not known to registry; map[description:This is returned if the name used during an operation is unknown to the registry. name:plateforme/builder-go-voie-d]
+  OK   étiquette go1.26.12 absente avant : 0
+  KO   étiquette go1.26.11 avant : 2026/12/30 00:36:31 HEAD request failed, falling back on GET: HEAD http://127.0.0.1:5083/v2/plateforme/builder-go-voie-d/manifests/go1.26.11: unexpected status code 404 Not Found (HEAD responses have no body, use GET for details)
+  Error: GET http://127.0.0.1:5083/v2/plateforme/builder-go-voie-d/manifests/go1.26.11: NAME_UNKNOWN: repository name not known to registry; map[description:This is returned if the name used during an operation is unknown to the registry. name:plateforme/builder-go-voie-d] (attendu sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7)
+  RIEN POUSSÉ : écart avant la poussée
+  ## bilan : 4 contrôles, 1 écart(s), 2026-12-29T23:36:31Z
+KO   sain : 1 (attendu 0)
+## refus après coup
+KO   étiquette déjà prise : arrêt : 1 0 1 (attendu 1 1 1)
+Error: reading tags for 127.0.0.1:5083/plateforme/builder-go-voie-d: GET http://127.0.0.1:5083/v2/plateforme/builder-go-voie-d/tags/list?n=1000: NAME_UNKNOWN: repository name not known to registry; map[description:This is returned if the name used during an operation is unknown to the registry. name:plateforme/builder-go-voie-d]
+KO   à la fin : deux étiquettes, l'ancienne intacte : absente (attendu go1.26.11 go1.26.12 absente)
+OK   mot de passe absent des journaux : 0
+OK   dossier de travail effacé : oui
+## bilan : 10 contrôles, 5 écart(s), 2026-12-29T23:36:44Z

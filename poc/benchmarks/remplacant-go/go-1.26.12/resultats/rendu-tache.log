@@ -1,0 +1,18 @@
+# rendu de construire-image, 2026-12-29T23:35:23Z, principale f3143567, tkn 0.46.2, clé jetable
+OK   vieux : variables non rendues : 0
+OK   vieux : tkn task verify : 0
+OK   neuf : variables non rendues : 0
+OK   neuf : tkn task verify : 0
+OK   témoin : tâche altérée après signature, refusée : oui
+OK   témoin : rendue avec 8c11e856 = tâche signée en service, signature exceptée : oui
+  27c27
+  <       [ "$i" = sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 ] || { echo "layout de l'image de build : $i" >&2; exit 1; }
+  ---
+  >       [ "$i" = sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2 ] || { echo "layout de l'image de build : $i" >&2; exit 1; }
+  58c58
+  <         --oci-layout magasin="$e/builder" --opt context:builder=oci-layout://magasin@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 \
+  ---
+  >         --oci-layout magasin="$e/builder" --opt context:builder=oci-layout://magasin@sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2 \
+OK   neuve : lignes changées : 2 2
+OK   neuve : seul le digest change : oui
+## bilan : 8 contrôles, 0 écart(s), 2026-12-29T23:35:24Z

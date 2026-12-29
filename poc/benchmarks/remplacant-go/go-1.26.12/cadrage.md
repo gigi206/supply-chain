@@ -183,3 +183,18 @@ I1, I2, D1 et D2 sont faits. [Banc](resultats/banc-1.26.11-1.26.12.log) : 20 con
 - **P-2** : sans accord, étiquette déjà prise, ou digest assemblé différent du prédit : rien n'est poussé.
 - **P-3**, `rendu-tache.sh` (I4) : `construire-image` rendue avec `8c11e856` égale la tâche signée en service, signature exceptée ; rendue
   avec `c0499d43`, elle n'en diffère que par ce digest, à deux endroits. Signée par une clé jetable, elle passe `tkn task verify`.
+
+**Résultats (écrits à 2026-12-29T23:39:15Z)** : les trois sont tenues.
+- P-1 et P-2 : [répétition de la poussée](resultats/repetition-pousser.log), 10 contrôles, 0 écart. Deux passages ratés gardés, par ma faute : outil de
+  hachage absent, puis `umask 022` oublié dans la répétition (les modes entrent dans le digest ; le vrai script le fixe). Le TLS et les vrais
+  droits de Zot ne sont pas exercés.
+- P-3 : [rendu de la tâche](resultats/rendu-tache.log), 8 contrôles, 0 écart : deux lignes changent, le digest de l'image de build. La clé des
+  tâches n'a pas été lue.
+
+**Déroulé prévu dans le cluster**, dans l'ordre retenu par la 07c (le scan passe avant la bascule, sinon la porte juge une image sans scan) :
+1. I3 : `ACCORD='…' bash poc/benchmarks/remplacant-go/go-1.26.12/pousser-builder.sh <journal>` ;
+2. I4 : dans un clone à part, `SIGNER=construire-image BUILDER=…@sha256:c0499d43… construction.sh taches` (lit la clé des tâches et le mot de passe de
+   `poc-ecriture`), puis la référence neuve ajoutée à la liste revue, sur la principale, et posée dans la porte ;
+3. I5 : `construction.sh construire provenance` avec `APP_REF=sha256:96f729be…` ; cible du scan et Job ; bascule du gabarit ; porte.
+
+Il faut encore écrire les variantes de `porte-taches.sh` et de `scan-cible.sh` de la 07c (elles portent les anciennes valeurs).
