@@ -1,4 +1,4 @@
-# Brique 21 : applications déclarées (ouverte le 29/12/2026, cadrage à sec)
+# Brique 21 : applications déclarées (ouverte le 29/12/2026, étapes A à C faites)
 
 Mise en œuvre de l'[ADR 0007](../../../docs/adr/0007-constructions-agnostiques.md) (Proposé) : construire autre chose que `sample-app`, à partir d'une déclaration. Exigence du propriétaire du 10/11/2026 : « on doit pouvoir build n'importe quel projet dans n'importe quel langage ».
 
@@ -197,7 +197,7 @@ Joué sur l'hôte, sans réseau, avec les vrais scripts des tâches :
 - **Construction dans les tailles actuelles** ([journal](resultats/caddy-taches-memoire-4096-5800-passage4.log)) : image `df740531`, encore identique. Pic de mémoire 4332 Mo sur 5800, tmpfs 3458 Mo sur 4096, aucun arrêt faute de mémoire. J'avais prédit un échec : prédiction fausse.
 - **Limites** : BuildKit 0.25.2 sans root au lieu de v0.34.1 en root ; ni Kata ni virtio-fs ; l'étape `entrees`, qui tire de Zot, n'est pas jouée. Seize processeurs visibles au lieu de trois : le banc compile sans doute plus de paquets à la fois, donc son pic de mémoire est probablement un majorant, pas une mesure de l'invité.
 - **Passages écartés** : le deuxième banc de mémoire laissait la compilation hors du plafond ; le premier et le troisième avaient un défaut d'outillage. Journaux gardés, sauf celui d'un passage de contrôle (numéro 99), resté hors du dépôt.
-- **Pour l'étape D** : la recette n'a pas `-trimpath`, donc le second moteur du rejeu (brique 10), qui compile à un autre chemin, ne rendra plus le même binaire. À régler avant le rejeu. Avant le scan, écrire aussi le contrôle qui refuse une application déclarée sans version dans son SBOM.
+- **Pour l'étape D** : la recette n'a pas `-trimpath`, donc le second moteur du rejeu (brique 10), qui compile à un autre chemin, ne rendra plus le même binaire. Réglable dans l'outil du rejeu, sans changer la recette (voir la fin de l'étape C). Avant le scan, écrire aussi le contrôle qui refuse une application déclarée sans version dans son SBOM.
 
 Suite, en deux accords séparés, car l'essai peut encore changer une tâche avant sa signature :
 
@@ -253,6 +253,20 @@ Journaux des trois pods, événements et audit de Zot lus dans Grafana ([journal
 - une autre source, un autre commit ou une construction sans Kata restent refusés.
 
 Ce ne sont que les règles : ni `ec validate image`, ni signatures, ni scan, ni rejeu.
+
+**Réseau de ce run** : la coupure n'a pas été sondée. Lu dans la provenance signée : la construction porte l'étiquette `construire-image`, celle que vise la règle `construction-sans-sortie`, et Kata. La sonde n'a tourné que dans le pod d'essai.
+
+**Pour le rejeu** : les tâches signées peuvent rester telles quelles ; ce sont les outils de la brique 10 qui changent.
+
+- L'outil de vérification sait lire la recette dans la tâche signée de caddy : même empreinte que celle qu'elle contrôle. La version `v2.11.9` est dans la provenance signée.
+- Le second moteur devra compiler aux chemins de la recette. C'est déjà mesuré à l'étape B : un `go build` hors de BuildKit, aux mêmes chemins, donne le même binaire `dbc6eaec` ([journal](resultats/caddy-construire-passage3.log), B-9). Il ne compte pas dans le verdict.
+- À changer : `sample-app` et `web-dist` inscrits en dur, la version à passer à BuildKit, le dépôt de la VSA. Place et mémoire de la VM de rejeu pour caddy : non mesurées.
+
+**Écarts**
+
+- La question ne nommait toujours pas le témoin de la TSA ni l'attente d'un passage d'horodatage.
+- Le banc des règles de la porte n'était pas annoncé ; il n'a pas été relu avant son passage.
+- Le script a été relu avant son lancement, sauf le témoin sans clé et l'effacement de l'identifiant de Zot, ajoutés à la suite de cette relecture.
 
 **Laissés** : `builds/caddy`, les deux tâches et la pipeline sous `21` dans Zot ; le PipelineRun `c2-caddy-1` et son volume. L'image n'a encore ni scan ni VSA.
 
