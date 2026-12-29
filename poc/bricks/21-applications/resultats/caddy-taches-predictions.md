@@ -18,3 +18,5 @@
 Écrit le 2026-12-29T20:58:50Z. **La mesure du passage 2 ne vaut rien** : runc plaçait la compilation hors du groupe plafonné, avec seize processeurs. Je l'ai vu au pic (1466 Mo), plus petit que le tmpfs qu'il devait contenir (3458 Mo), puis en lisant le groupe du processus `go` pendant un passage de contrôle, non archivé. Seul reste valable : le script de la tâche construit `df740531`.
 
 Le plafond porte maintenant sur la tranche entière, et le banc contrôle que `go` y tourne. Attendus inchangés : échec probable à 4096 / 5800, réussite à 5120 / 7800.
+
+**Passage 4**, écrit le 2026-12-29T21:01:31Z. Au passage 3, l'image sort sous le plafond réel, avec les tailles de la tâche actuelle : **ma prédiction d'échec était fausse**. Le pic n'a pas été relevé (défaut du banc : systemd-run réécrivait une variable). Le passage 4 relève en plus la mémoire non récupérable. Attendu : même image, aucun arrêt faute de mémoire.

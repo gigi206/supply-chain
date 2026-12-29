@@ -111,17 +111,20 @@ L
   # runc place le conteneur de compilation dans un cgroup voisin de celui de buildkitd (vu au passage 2, dont la mesure ne vaut
   # rien) : le plafond est donc posé sur la tranche qui contient les deux ; réglage d'exécution seulement, retiré à la fin
   systemctl --user set-property --runtime poc21caddy.slice MemoryMax="${MEMOIRE}M" MemorySwapMax=0 CPUQuota=200%
-  systemd-run --user --slice=poc21caddy.slice --scope -q bash -c '
+  systemd-run --user --slice=poc21caddy.slice --scope --expand-environment=no -q bash -c '
     c=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup); c=${c%/*}; r=0; W=$1; shift
     ( while sleep 1; do p=$(pgrep -f "^go build -tags nobadger" | head -1); [ -z "$p" ] || cut -d: -f3 "/proc/$p/cgroup" > "$W/cgroup-go" 2> /dev/null; done ) & s=$!
+    # mémoire non récupérable : programmes, tmpfs et noyau ; le cache de fichiers, que le noyau peut rendre, est exclu
+    ( m=0; while sleep 0.5; do u=$(awk "\$1 ~ /^(anon|shmem|kernel)\$/ {t += \$2} END {print int(t / 1048576)}" "$c/memory.stat"); [ "$u" -le "$m" ] || { m=$u; echo "$m" > "$W/ferme"; }; done ) & s2=$!
     "$@" || r=$?
-    kill $s
+    kill $s $s2
     echo "cgroup ${c##*/} : pic $(($(cat "$c/memory.peak") / 1048576)) Mo sur $(($(cat "$c/memory.max") / 1048576)) ; arrêts faute de mémoire : $(sed -n "s/^oom_kill //p" "$c/memory.events") ; plafond touché : $(sed -n "s/^max //p" "$c/memory.events") fois"
     echo "$r" > "$W/code"' sh "$W" \
     env -i PATH="$C/outils/buildkit-nix/bin:$C/outils/runc-nix/bin:/usr/bin:/bin" HOME="$W/maison" XDG_RUNTIME_DIR="$W/maison" USER=essai VERSION="$VERSION" \
     "$(mise which rootlesskit)" --state-dir="$W/rk" --net=host bash "$W/lanceur" "$W" "$TMPFS" > "$W/journal" 2>&1
   grep -E '^(invité|entrees|construction|cgroup)|ERROR|error:|killed|No space' "$W/journal" | tail -12 | cut -c1-300
   echo "tmpfs, plus grande taille vue (toutes les 0,5 s) : $(cat "$W/tmpfs") Mo sur $TMPFS"
+  echo "mémoire non récupérable, plus grande valeur vue (toutes les 0,5 s) : $(cat "$W/ferme") Mo sur $MEMOIRE"
   echo "RESULTAT|tmpfs $TMPFS|mémoire $MEMOIRE|code $(cat "$W/code")|$(cat "$W/digest" 2> /dev/null || echo "pas d'image")"
   systemctl --user revert poc21caddy.slice 2> /dev/null
   egal "compilation dans la tranche plafonnée" "$(grep -c '/poc21caddy.slice/' "$W/cgroup-go" 2> /dev/null)" 1
