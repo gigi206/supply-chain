@@ -1,0 +1,7 @@
+# caddy-plateforme.sh sec, 2026-12-29T21:45:21Z, HEAD 928a85e9, script 6953b81cd9713877
+OK   référence épinglée tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135 : 1
+OK   référence épinglée tekton/tasks/prefetch-gomod@sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c : 1
+OK   référence épinglée plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 : 1
+OK   référence épinglée plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : 1
+OK   référence épinglée plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : 1
+KO   référence épinglée  : 0 (attendu : 1)

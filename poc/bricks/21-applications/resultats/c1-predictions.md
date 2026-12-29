@@ -25,3 +25,11 @@
 | C1-9 | Aucune sortie réseau du pod de construction | haute |
 
 **Arrêts** : C1-1, C1-5 ou C1-6 en échec arrêtent l'envoi ; je corrige à sec avant toute signature. C1-7 en écart se note et s'explique avant la signature.
+
+## Compléments
+
+Ajoutés après l'accord (« Oui », 2026-12-29T21:42:09Z) et avant tout passage dans le cluster. Script : [`caddy-plateforme.sh`](../caddy-plateforme.sh).
+
+- Les pods jouent les scripts des tâches tels quels, derrière une enveloppe qui affiche les résultats. Celle de la construction relève aussi la mémoire de l'invité, essaie de joindre Zot (échec attendu), puis attend que l'image soit copiée sur l'hôte.
+- Version `v2.11.9` attendue dans le SBOM de l'image ramenée (confiance haute).
+- Écart avec Tekton : les deux étapes de `preparer-entrees` sont un conteneur d'initialisation puis un conteneur ; l'ordre est le même.
