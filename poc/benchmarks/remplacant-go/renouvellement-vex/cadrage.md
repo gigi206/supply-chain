@@ -116,3 +116,16 @@ sur accord.
 
 Les six fiches ont été lues sur `vuln.go.dev` sans accord préalable, alors que la 07d rangeait ce type de requête « sur accord ». Seuls les identifiants publics ont été
 envoyés. Aucune autre requête externe.
+
+## Complément après relecture : prédictions écrites à 2026-12-29T16:54:06Z, avant la mesure
+
+La relecture a jugé que « passer l'échéance ne bloque rien » était affirmé sans preuve suffisante. Le code a été relu (aucun calcul de durée sur un VEX dans
+`scan-outil`, `scanner.sh`, `entrees-scan.py` ni `kpi.py` ; `_vex_valide` n'a qu'un appelant, la règle KEV). Reste à le mesurer.
+
+| # | Prédiction |
+|---|---|
+| RV-10 | Un VEX daté du 15/11 (plus de 30 jours), passé par `scan-outil vex`, le vrai Grype et `scan-outil predicat`, écarte encore ses 5 entrées |
+| RV-11 | La règle de la porte (`scan.rego`, seuils de `policy-scan.yaml`) appliquée à ce prédicat ne donne **aucun** refus |
+| RV-12 | Le même prédicat dont une entrée écartée devient KEV donne le seul refus `scan.kev_without_vex` ; avec le VEX neuf, aucun refus |
+| RV-13 | `mdp-zot` refuse d'écrire si la copie `.avant-vex` existe, ou si un Job de scan ou un run Tekton est en cours |
+| RV-14 | `releve` refuse sans `ACCORD` (il emploie `sudo` en lecture sur sc-stockage) |
