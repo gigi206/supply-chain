@@ -166,4 +166,4 @@ VM allumées à 17:12:51Z, éteintes à 20:55:39Z. Chaque étape a son journal d
 - **Reste dans le cluster** : quatre Jobs `scan-sample-app-*vex-*` ; les deux anciens VEX, toujours publiés, remplacés par les neufs. La copie `.avant-vex` a été retirée.
 - **Reporté sur la principale** (« Oui ») : les deux documents datés de [signes/](signes/), commit local `928a85e9`, non poussé. L'ADR 0004, les README des 07c et
   07d et `20-kpi/releve-zot.sh` citaient encore les anciens référents : corrigés par `ca9ffcf8` (« Oui »), local. `releve-zot.sh` attend maintenant 2 VEX par artefact, essayé face à un
-  faux Zot seulement. `docs/03` et le README de la 07a disent encore « à renouveler avant le 31/12 » : non touchés.
+  faux Zot seulement. `docs/03` et le README de la 07a : corrigés par `021d7b3b`, local.
