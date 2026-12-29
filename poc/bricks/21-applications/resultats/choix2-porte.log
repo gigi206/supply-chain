@@ -1,0 +1,46 @@
+# choix2-porte.sh, 2026-12-29T15:52:19Z, dépôt fe813d9a, ec v0.10.42, bibliothèque arbre 0fd26021bb08582553f392565ca0faf316c51229
+  96872a156c44b25800a6908144d0eaf4c861c4114f34ed0e1fecf125d8c276de  ~/.cache/supply-chain-poc/10/provenance.json
+  5d779cca6f3ea8b70abb5da088b393b2bc1237500dc2362e5b03e15a0b8a2860  ~/.cache/supply-chain-poc/03/f2/prov.json
+  f16c81acc094b3f2fa8036baf3a734fef4ab6b7c3fd29129a4cac4e9480b8398  poc/bricks/08-trust-plane/politique/porte/porte.rego
+  2a44a9dd6e01fb6a5fe0c8f8cb840b91c0f61ea90206e845def37f6d20ba20e4  poc/bricks/08-trust-plane/politique/porte/taches.yml
+  8392029fe161551ca16f153ee6c06d5fb3e8624313669267cc04a8609b64eb00  poc/bricks/21-applications/choix2-porte.sh
+  9352061fd3d9dd4de8cfc5ed810b9f87e645a86833856902d84f5b2c972c65f1  poc/bricks/21-applications/choix2-porte.py
+  97b9e96a9197d494d659006c90498f8a4198c9998bc6246640c8c0e23efbbbbe  poc/bricks/21-applications/choix2-porte.rego
+## tâches des provenances jugées (empreintes fabriquées : toutes sauf 2070d601, 4dcbc4b7 et d21931f3)
+  T0 preparer-entrees@2070d601 construire-image@4dcbc4b7 publier-image@d21931f3
+  T1 preparer-entrees@2070d601 construire-image@4dcbc4b7 publier-image@d21931f3
+  V1 preparer-entrees@06935177 construire-image@4ca2f7ae publier-image@d21931f3
+  V2 preparer-entrees@06935177 construire-image@4ca2f7ae publier-image@d21931f3
+  V3 preparer-entrees@06935177 construire-image@803bdbb8 publier-image@d21931f3
+  V4 preparer-entrees@06935177 construire-image@4ca2f7ae publier-image@d21931f3
+  N1 preparer-entrees@06935177 construire-image-caddy@4ca2f7ae publier-image@d21931f3
+  N2 preparer-entrees-caddy@06935177 construire-image@4ca2f7ae publier-image@d21931f3
+  S1 preparer-entrees@06935177 construire-image@4ca2f7ae publier-image@d21931f3
+  S2 preparer-entrees@06935177 construire-image@4ca2f7ae publier-image@d21931f3
+  C1 preparer-entrees@2070d601 construire-image@4dcbc4b7 publier-image@d21931f3
+  C2 preparer-entrees@2070d601 construire-image@4ca2f7ae publier-image@d21931f3
+## témoins
+OK   R-0 paquets de règles chargés : 9
+OK   T0 provenance réelle de sample-app, liste du dépôt : aucun
+OK   T1 même provenance, liste étendue : aucun
+## variantes de même nom
+OK   V1 caddy, deux variantes non inscrites : trusted_task.trusted
+OK   V1 tâches refusées : 2
+OK   V2 caddy, deux variantes inscrites : aucun
+OK   V3 troisième construire-image, non inscrite : trusted_task.trusted
+OK   V3 tâches refusées : 1
+OK   V4 variante inscrite, sans Kata : porte.construction_kata
+## tâches renommées, inscrites sous leur nouveau nom
+OK   N1 construire-image-caddy, sans Kata : aucun
+OK   N2 preparer-entrees-caddy : porte.fermeture_plateforme
+## source attendue
+OK   S1 image de caddy, source attendue sample-app : slsa_source_correlated.expected_source_code_reference
+OK   S2 image de caddy, autre commit attendu : slsa_source_correlated.expected_source_code_reference
+## recette d'une autre application
+OK   C1 source de caddy, recette de sample-app (4dcbc4b7) : aucun
+OK   C2 source de sample-app, recette de caddy : aucun
+## coupure réseau : label choisi par construction-sans-sortie.yaml, face au label des TaskRun
+OK   L1 provenance réelle : label du TaskRun de construction = sélecteur : construire-image
+OK   L2 variante renommée : le sélecteur la manque : oui
+dossier du banc effacé : oui
+# fin 2026-12-29T15:52:30Z ; bilan : 17 OK, 0 KO
