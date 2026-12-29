@@ -1,0 +1,17 @@
+# caddy-taches.sh memoire, 2026-12-29T20:56:05Z, dépôt 4d29d8c0, script 2d044723d27db721
+hôte : 47350 Mo disponibles ; banc : tmpfs 4096 Mo, plafond 5800 Mo, 2 processeurs
+error: unexpected argument '-m' found
+error: unexpected argument '-m' found
+error: unexpected argument '-m' found
+error: unexpected argument '-m' found
+error: unexpected argument '-m' found
+error: unexpected argument '-m' found
+error: unexpected argument '-m' found
+error: unexpected argument '-m' found
+error: listing workers for Build: failed to list workers: Unavailable: connection error: desc = "transport: Error while dialing: dial unix /tmp/run/bk.sock: connect: connection refused"
+[rootlesskit:child ] error: command [bash ~/.cache/supply-chain-poc/21/c-memoire-4096-5800/lanceur ~/.cache/supply-chain-poc/21/c-memoire-4096-5800 4096] exited: exit status 1
+[rootlesskit:parent] error: child exited: exit status 1
+cgroup : pic 76 Mo sur 5800 ; arrêts faute de mémoire : 0 ; plafond touché : 0 fois
+tmpfs, plus grande taille vue (toutes les 0,5 s) :  Mo sur 4096
+RESULTAT|tmpfs 4096|mémoire 5800|code 1|pas d'image
+# fin 2026-12-29T20:56:37Z ; bilan : 0 OK, 0 KO

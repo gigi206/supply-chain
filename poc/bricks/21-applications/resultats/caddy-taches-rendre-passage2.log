@@ -1,0 +1,13 @@
+# caddy-taches.sh rendre, 2026-12-29T20:56:04Z, dépôt 4d29d8c0, script 2d044723d27db721
+OK   preparer-entrees : variables restantes : 0
+OK   preparer-entrees : YAML lu, nom de la tâche : preparer-entrees
+OK   preparer-entrees : mêmes images que la tâche signée en service : ["sc-stockage.poc.test:5000/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b","sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0"]
+OK   construire-image : variables restantes : 0
+OK   construire-image : YAML lu, nom de la tâche : construire-image
+OK   construire-image : mêmes images que la tâche signée en service : ["sc-stockage.poc.test:5000/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b"]
+OK   recette recopiée dans le script : df501707393a40dff997eb25256157d4a068c6ea2fed85ceef662d9816300735
+OK   pipeline caddy : YAML lu, nom : caddy
+OK   pipeline prefetch-caddy : YAML lu, nom : prefetch-caddy
+OK   pipeline caddy : version donnée aux deux tâches : ["preparer","construire"]
+tmpfs 4Gi, mémoire 6Gi
+# fin 2026-12-29T20:56:05Z ; bilan : 10 OK, 0 KO

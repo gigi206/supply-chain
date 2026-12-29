@@ -21,7 +21,7 @@ E=$C/21/caddy
 N=$C/21/c-rendu
 etape=${1:-}; TMPFS=${TMPFS:-4096}; MEMOIRE=${MEMOIRE:-5800}
 [[ ${PASSAGE:-1} =~ ^[0-9]+$ && $TMPFS =~ ^[0-9]+$ && $MEMOIRE =~ ^[0-9]+$ ]] || { echo "PASSAGE, TMPFS et MEMOIRE : nombres" >&2; exit 2; }
-case $etape in rendre|sources) LOG=$here/resultats/caddy-taches-$etape${PASSAGE:+-passage$PASSAGE}.log ;; memoire) LOG=$here/resultats/caddy-taches-memoire-$TMPFS-$MEMOIRE.log ;; *) echo "étape : rendre|sources|memoire" >&2; exit 2 ;; esac
+case $etape in rendre|sources) LOG=$here/resultats/caddy-taches-$etape${PASSAGE:+-passage$PASSAGE}.log ;; memoire) LOG=$here/resultats/caddy-taches-memoire-$TMPFS-$MEMOIRE${PASSAGE:+-passage$PASSAGE}.log ;; *) echo "étape : rendre|sources|memoire" >&2; exit 2 ;; esac
 [ ! -e "$LOG" ] || { echo "journal déjà présent : $LOG" >&2; exit 2; }
 exec > >(sed -u "s#$HOME#~#g" | tee "$LOG") 2>&1
 echo "# caddy-taches.sh $etape, $(date -u +%FT%TZ), dépôt $(git rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"
@@ -88,7 +88,7 @@ v2.4.0" | cut -d' ' -f1)" 1
 }
 
 etape_memoire() {
-  local W=$C/21/c-memoire-$TMPFS-$MEMOIRE m f
+  local W=$C/21/c-memoire-$TMPFS-$MEMOIRE${PASSAGE:+-$PASSAGE} m
   [ ! -e "$W" ] || { echo "KO   dossier déjà présent : $W"; exit 2; }
   m=$(awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo)
   echo "hôte : $m Mo disponibles ; banc : tmpfs $TMPFS Mo, plafond $MEMOIRE Mo, 2 processeurs"
@@ -103,7 +103,7 @@ set -eu
 W=$1 T=$2
 mount -t tmpfs -o "size=${T}m" tmpfs "$W/bk"; mount --bind "$W/tmp" /tmp
 mount --bind "$W/entrees" "$W/entrees"; mount -o remount,ro,bind "$W/entrees"
-( m=0; while :; do u=$(df -m --output=used "$W/bk" | tail -1); [ "$u" -le "$m" ] || { m=$u; echo "$m" > "$W/tmpfs"; }; sleep 0.5; done ) & s=$!
+( m=0; while :; do u=$(df -BM --output=used "$W/bk" | tail -1 | tr -dc 0-9); [ "$u" -le "$m" ] || { m=$u; echo "$m" > "$W/tmpfs"; }; sleep 0.5; done ) & s=$!
 c=0; sh "$W/script" || c=$?
 kill $s
 exit $c
@@ -113,7 +113,7 @@ L
     taskset -c 0,1 "$@" || r=$?
     echo "cgroup : pic $(($(cat "$c/memory.peak") / 1048576)) Mo sur $(($(cat "$c/memory.max") / 1048576)) ; arrêts faute de mémoire : $(sed -n "s/^oom_kill //p" "$c/memory.events") ; plafond touché : $(sed -n "s/^max //p" "$c/memory.events") fois"
     echo "$r" > "$W/code"' sh "$W" \
-    env -i PATH="$C/outils/buildkit-nix/bin:$C/outils/runc-nix/bin:/usr/bin:/bin" HOME="$W/maison" XDG_RUNTIME_DIR="$W/maison" VERSION="$VERSION" \
+    env -i PATH="$C/outils/buildkit-nix/bin:$C/outils/runc-nix/bin:/usr/bin:/bin" HOME="$W/maison" XDG_RUNTIME_DIR="$W/maison" USER=essai VERSION="$VERSION" \
     "$(mise which rootlesskit)" --state-dir="$W/rk" --net=host bash "$W/lanceur" "$W" "$TMPFS" > "$W/journal" 2>&1
   grep -E '^(invité|entrees|construction|cgroup)|ERROR|error:|killed|No space' "$W/journal" | tail -12 | cut -c1-300
   echo "tmpfs, plus grande taille vue (toutes les 0,5 s) : $(cat "$W/tmpfs") Mo sur $TMPFS"
