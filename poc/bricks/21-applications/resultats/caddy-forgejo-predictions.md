@@ -1,6 +1,6 @@
 # Étape B2 : caddy dans le Forgejo de la plateforme (prédictions)
 
-Écrites le 2026-12-29T17:03:05Z, avant tout accord et tout allumage. Script : [`caddy-forgejo.sh`](../caddy-forgejo.sh), une étape par lancement. Rien n'a été joué contre la VM.
+Écrites le 2026-12-29T17:03:05Z, avant tout accord et tout allumage. Script : [`caddy-forgejo.sh`](../caddy-forgejo.sh), une étape par lancement. Rien n'a été joué contre la VM. L'étape `sec`, sans réseau, charge tout et contrôle les entrées ([journal](caddy-forgejo-sec.log)).
 
 | Étape | Attendu | Confiance |
 |---|---|---|
@@ -18,6 +18,7 @@
 ## Ce que l'allumage déclenche tout seul
 
 - Synchros planifiées de `traefik` (vers `github.com`) et de `sample-app-sync` (interne).
+- Mises à jour de Debian de la VM (`apt-daily-upgrade.timer`, vers les dépôts Debian), si leur heure est passée.
 - Base Grype du jour, si celle du jour manque (vers `grype.anchore.io`).
 - Les agents du cluster cherchent `sc-confiance`, éteinte : erreurs attendues dans les journaux, et des alertes possibles.
 

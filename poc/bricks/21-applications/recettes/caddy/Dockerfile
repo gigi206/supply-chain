@@ -3,7 +3,8 @@
 # de Dockerfile dans son dépôt. Étiquettes de compilation de l'amont (.goreleaser.yml) ; version par CustomVersion, prévue par
 # l'amont (caddy.go) : ses sources ne sont pas modifiées. VERSION est donnée par la pipeline signée.
 # Pas de -trimpath, et main.version en plus : Go n'inscrit -ldflags dans le binaire que sans -trimpath, et Syft y lit la version par
-# main.version. Sans cela, caddy est « UNKNOWN » dans le SBOM et aucun avis le visant n'est vu (resultats/caddy-grype.log). Les
+# main.version (variable absente de caddy : l'éditeur de liens l'ignore, seule l'option inscrite compte ; vu avec Syft 1.38.0).
+# Sans cela, caddy est « UNKNOWN » dans le SBOM et aucun avis le visant n'est vu (resultats/caddy-grype.log). Les
 # chemins inscrits sont ceux de l'image de build (/src, /tmp/mod, /usr/local/go) : fixes, donc sans effet sur la reproductibilité.
 FROM builder AS build
 ARG VERSION

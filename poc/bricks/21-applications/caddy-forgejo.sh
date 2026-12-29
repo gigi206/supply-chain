@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Brique 21, étape B2 : caddy dans le Forgejo de la plateforme, par la synchro de la brique 01 (modèle : forgejo.sh traefik).
 # Prédictions : resultats/caddy-forgejo-predictions.md.
+#   sec       aucun réseau, virsh ni ssh : fichiers chargés, marques présentes (non vides), lecture de Loki en échec prévu
 #   allumer   seuils de l'hôte, réseau supply-chain-poc, sc-stockage SEULE (Zot, Forgejo, Loki et Grafana y sont des services
 #             systemd ; pas de cluster, OpenBao non requis), attente de ssh et de Forgejo ; minuteurs de la VM relevés
 #   miroir    mirror/caddy créé vide (administrateur), /etc/synchro/caddy.env, un run de synchro@caddy : la VM télécharge caddy
@@ -16,7 +17,7 @@ set -euo pipefail
 export LC_ALL=C DISTRO=rke2
 [ -n "${ACCORD:-}" ] || { echo "ACCORD absent" >&2; exit 2; }
 [[ ${PASSAGE:-1} =~ ^[0-9]+$ ]] || { echo "PASSAGE : chiffres seulement" >&2; exit 2; }
-case ${1:-} in allumer|miroir|fork|controler|eteindre) etape=$1 ;; *) echo "étape : allumer|miroir|fork|controler|eteindre" >&2; exit 2 ;; esac
+case ${1:-} in sec|allumer|miroir|fork|controler|eteindre) etape=$1 ;; *) echo "étape : sec|allumer|miroir|fork|controler|eteindre" >&2; exit 2 ;; esac
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/../08-trust-plane/commun.sh"
 LOG=$here/resultats/caddy-forgejo-$etape${PASSAGE:+-passage$PASSAGE}.log
@@ -57,6 +58,20 @@ run_synchro() { # libellé
 }
 place() { sur sc-stockage "df -B1M / | tail -1 | awk '{print \"  disque de la VM : \" \$4 \" Mo libres\"}'; sudo du -sm /var/lib/synchro/caddy 2> /dev/null || true"; }
 
+etape_sec() {
+  local x
+  for x in ev_requete sur copier jeton api code creer ref run_synchro; do egal "fonction $x" "$(declare -F "$x")" "$x"; done
+  for x in forgejo-admin.token forgejo-poc-sync.token forgejo-poc-dev.token forgejo-poc-amont.token grafana-auditeur.password; do [ -s "$S/$x" ] && echo "OK   $x présent" || echec "$x absent"; done
+  [ -s "$P/ca-poc.crt" ] && [ -s "$O/ssh/id_ed25519" ] && echo "OK   CA et clé ssh présentes" || echec "CA ou clé ssh absente"
+  sed "s#^MIROIR=@FORGEJO@/#MIROIR=$F/#" "$here/systemd/caddy.env" > "$T/caddy.env"
+  egal "caddy.env : adresse remplacée" "$(grep -c "^MIROIR=$F/mirror/caddy.git\$" "$T/caddy.env")" 1
+  EV_GRAFANA=https://127.0.0.1:1
+  ev_requete '{source="journal"} |= "synchro@caddy"' "$(date -d '-6 hours' +%s)" "$(date +%s)" 500
+  egal "lecture de Loki, port fermé : pas d'arrêt du script" "$ev_etat, $ev_n, $ev_err" "erreur, 0, HTTP 000"
+  F=https://127.0.0.1:1
+  egal "Forgejo muet : code" "$(code /repos/mirror/caddy 2> /dev/null || true)" 000
+  egal "Forgejo muet : rien n'est créé" "$( (creer mirror/caddy POST /x '{}') 2> /dev/null | tail -1 | grep -c '^KO')" 1
+}
 etape_allumer() {
   local m d d0
   ! actif dom sc-stockage || echec "sc-stockage déjà allumée, pas par ce script : rien n'est touché"

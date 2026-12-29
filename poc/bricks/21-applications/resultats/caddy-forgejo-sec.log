@@ -1,0 +1,21 @@
+# caddy-forgejo.sh sec, 2026-12-29T17:07:10Z, dépôt ec90af67, script a22ff45cfcd10a2c, accord : sans objet (à sec)
+OK   fonction ev_requete : ev_requete
+OK   fonction sur : sur
+OK   fonction copier : copier
+OK   fonction jeton : jeton
+OK   fonction api : api
+OK   fonction code : code
+OK   fonction creer : creer
+OK   fonction ref : ref
+OK   fonction run_synchro : run_synchro
+OK   forgejo-admin.token présent
+OK   forgejo-poc-sync.token présent
+OK   forgejo-poc-dev.token présent
+OK   forgejo-poc-amont.token présent
+OK   grafana-auditeur.password présent
+OK   CA et clé ssh présentes
+OK   caddy.env : adresse remplacée : 1
+OK   lecture de Loki, port fermé : pas d'arrêt du script : erreur, 0, HTTP 000
+OK   Forgejo muet : code : 000
+OK   Forgejo muet : rien n'est créé : 1
+# fin 2026-12-29T17:07:10Z

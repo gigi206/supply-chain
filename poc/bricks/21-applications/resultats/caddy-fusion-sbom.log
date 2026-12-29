@@ -1,0 +1,6 @@
+# fusion des SBOM comme le scanner de la 07a (sources puis image), 2026-12-29T17:07:28Z, dépôt ec90af67
+# scan-outil compilé depuis poc/bricks/07a-sbom-grype/outil/main.go (sha256 5447422c6e6b0a5a) avec Go 1.26.11 ; syft 1.38.0 ; image df740531
+fusion : code 0
+source.json : 167 composants Go ; caddy : 
+sbom.json : 156 composants Go ; caddy : v2.11.9 pkg:golang/github.com/caddyserver/caddy@v2.11.9#v2
+sample-app (image f5e6bcb0, copie locale) : example.com/supply-chain/sample-app UNKNOWN
