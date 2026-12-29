@@ -1,0 +1,146 @@
+--- verifier_entrees.py
++++ verifier_image.py
+@@ -1,8 +1,2 @@
+-# Brique 10, R3, DANS LA VM du domaine de replay : vérifie ce que l'hôte a transporté dans ~/r3, sans aucun accès à Zot ni à
+-# Forgejo. Arguments : image (dépôt@sha256:…), invocationId du PipelineRun rejoué, identifiant de la TSA (racine de confiance).
+-#   1. racine de confiance de la TSA construite ici depuis tsa-chaine.pem (cosign trusted-root create) ;
+-#   2. chaque bundle horodaté vérifié hors réseau (clé de Chains, sujet = image, jeton RFC 3161) ; la provenance est extraite
+-#      du bundle vérifié de l'invocationId demandé, jamais du transport ;
+-#   3. politique, section 1 ; 4. digests des entrées transportées et commit (git) ; 5. recette (Dockerfile contrôlé par le
+-#      sha256 que la tâche contient, options de buildctl) ; 6. version de Go de l'image de build déclarée ; 7. heures du build.
+-# Sorties : provenance.json et recette/ (Dockerfile, buildctl.txt, tache.json) dans ~/r3. Code de sortie 1 s'il y a au moins un KO.
++# Brique 21, étape D : contrôle des entrées du rejeu de caddy, DANS LA VM (~/caddyrv/r3). GÉNÉRÉ par rejeu-caddy-copie.py depuis verifier_entrees.py de la brique 10
++# (différences : resultats/rejeu-caddy-copie.diff). Ne pas éditer à la main : modifier le générateur.
+@@ -22,0 +17 @@
++DEPOT_GIT, BUNDLE_GIT = "/workspace/caddy.git", "caddy.bundle"
+@@ -27 +22 @@
+-    return uri.endswith(nom) or (nom == "fermeture" and "/fermetures/" in uri)
++    return uri.endswith(nom) or (nom == "fermeture" and uri.endswith("/builds/fermetures/caddy"))
+@@ -102 +97 @@
+-for nom in ("construire-image", "fermeture", "web-dist", "builder-go-voie-d", "sample-app.git"):
++for nom in ("construire-image", "preparer-entrees", "fermeture", "builder-go-voie-d", DEPOT_GIT):
+@@ -109 +104 @@
+-for nom in ("construire-image", "fermeture", "web-dist", "builder-go-voie-d"):
++for nom in ("construire-image", "preparer-entrees", "fermeture", "builder-go-voie-d"):
+@@ -112,0 +108,12 @@
++print("## version : paramètre des TaskRun signés, jamais lue dans le transport")
++versions = {}
++for x in p["buildDefinition"]["resolvedDependencies"]:
++    if x.get("content"):
++        tr = json.loads(base64.b64decode(x["content"]))
++        t = tr["metadata"]["labels"].get("tekton.dev/pipelineTask")
++        if t in ("preparer", "construire"):
++            versions[t] = [q["value"] for q in tr["spec"].get("params", []) if q["name"] == "version"]
++version = (versions.get("construire") or [""])[0]
++verdict(re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", version) is not None and versions == {"preparer": [version], "construire": [version]},
++        f"version donnée aux deux tâches : {versions}")
++
+@@ -114 +121 @@
+-# le bundle ne porte que refs/heads/main, sans HEAD : le clone n'a que origin/main (mesuré au 1er passage)
++# le commit construit est celui d'un tag, pas la tête d'une branche : le tag de la version doit désigner le commit déclaré
+@@ -116,2 +123,2 @@
+-sh("git", "clone", "-q", "--no-checkout", "sample-app.bundle", "src")
+-r = sh("git", "-C", "src", "bundle", "verify", "-q", "../sample-app.bundle")
++sh("git", "clone", "-q", "--no-checkout", BUNDLE_GIT, "src")
++r = sh("git", "-C", "src", "bundle", "verify", "-q", "../" + BUNDLE_GIT)
+@@ -119,2 +126,5 @@
+-c = sh("git", "-C", "src", "rev-parse", "refs/remotes/origin/main").stdout.decode().strip()
+-verdict(c == attendus.get("sample-app.git"), f"commit de main {c}")
++c = sh("git", "-C", "src", "rev-parse", "--verify", "--quiet", f"refs/tags/{version}^{{commit}}").stdout.decode().strip()
++verdict(bool(c) and c == attendus.get(DEPOT_GIT), f"tag {version} : commit {c or 'introuvable'}")
++if not c or ko:
++    print(f"## bilan : {ko} KO")
++    sys.exit(1)
+@@ -142 +152 @@
+-verdict(bool(b), "options de buildctl : " + (" ".join(b.group(1).replace("\\\n", " ").split()) if b else "absentes"))
++verdict(bool(b) and b.group(1).count('--opt build-arg:VERSION="$VERSION"') == 1 and b.group(1).count("--opt ") == 5, "options de buildctl : " + (" ".join(b.group(1).replace("\\\n", " ").split()) if b else "absentes"))
+@@ -151,0 +162 @@
++open("recette/version", "w").write(version)
+@@ -152,0 +164 @@
++open("verifie.txt", "w").write(f"finishedOn={p['runDetails']['metadata']['finishedOn']}\nko={ko}\n")
+--- rebuild.sh
++++ rebuild.sh
+@@ -2,4 +2,2 @@
+-# Brique 10, R4, DANS LA VM, en root (systemd-run), lien réseau COUPÉ par l'hôte : rebuild de l'image rejouée à partir des
+-# entrées vérifiées en R3 (~replay/r3) et de la recette signée (bundles preparer-entrees et construire-image), avec la
+-# toolchain et le moteur du domaine. Refuse de démarrer si l'interface a encore sa porteuse (lien non coupé).
+-# Résultats : ~replay/r4/resultat.txt (lignes clé=valeur) ; journal : ~replay/r4/rebuild.log.
++# Brique 21, étape D : reconstruction de caddy, DANS LA VM, en root, lien réseau coupé par l'hôte. GÉNÉRÉ par rejeu-caddy-copie.py depuis rebuild.sh de la brique 10
++# (différences : resultats/rejeu-caddy-copie.diff). Ne pas éditer à la main : modifier le générateur.
+@@ -8 +6 @@
+-R3=/home/replay/r3 R4=/home/replay/r4 E=/home/replay/r4/e BK=/var/lib/replay-buildkit
++R3=/home/replay/caddyrv/r3 R4=/home/replay/caddyrv/r4 E=/home/replay/caddyrv/r4/e BK=/var/lib/caddyrv-buildkit
+@@ -21,0 +20,3 @@
++VERSION=$(cat "$R3/recette/version")   # écrite par verifier_image.py d'après les TaskRun signés
++[[ $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { res verdict "REFUS : version « $VERSION »"; exit 1; }
++res version "$VERSION"
+@@ -24 +25 @@
+-python3 -I - "$R3/provenance.json" "$R4/layout" <<'PY' >> "$R4/resultat.txt"
++python3 -I - "$R3/provenance.json" "$R3/layout" <<'PY' >> "$R4/resultat.txt"
+@@ -36 +37 @@
+-                   ("web_dist_src", 'oras pull --no-tty --ca-file /etc/ca-poc/ca.crt -o "$e/src/web/dist" "$WEB_DIST"')):
++                   ("version_tag", 'v=$(git -C /tmp/depot rev-parse --verify --quiet "refs/tags/$VERSION^{commit}")')):
+@@ -41,2 +42,2 @@
+-# --- contexte, comme preparer-entrees : sources du commit, fermeture dans deps, web-dist dans src/web/dist
+-commit=$(python3 -I -c 'import json,sys; print([x for x in json.load(open(sys.argv[1]))["predicate"]["buildDefinition"]["resolvedDependencies"] if x.get("uri","").endswith("sample-app.git")][0]["digest"]["sha1"])' "$R3/provenance.json")
++# --- contexte, comme preparer-entrees : sources du commit, fermeture dans deps
++commit=$(python3 -I -c 'import json,sys; print([x for x in json.load(open(sys.argv[1]))["predicate"]["buildDefinition"]["resolvedDependencies"] if x.get("uri","").endswith("/workspace/caddy.git")][0]["digest"]["sha1"])' "$R3/provenance.json")
+@@ -48,2 +49 @@
+-oras pull --no-tty --oci-layout "$R3/layout:web-dist" -o "$E/src/web/dist" > /dev/null
+-res contexte "commit $commit ; fermeture $(find "$E/deps" -type f | wc -l) fichiers ; web/dist $(find "$E/src/web/dist" -type f | wc -l) fichiers"
++res contexte "commit $commit ; fermeture $(find "$E/deps" -type f | wc -l) fichiers"
+@@ -77 +77 @@
+-buildctl --addr unix:///tmp/run-bk/bk.sock build --frontend dockerfile.v0 --no-cache --opt build-arg:SOURCE_DATE_EPOCH=0 \
++buildctl --addr unix:///tmp/run-bk/bk.sock build --frontend dockerfile.v0 --no-cache --opt build-arg:SOURCE_DATE_EPOCH=0 --opt build-arg:VERSION="$VERSION" \
+@@ -104 +104 @@
+-            if x.name.lstrip("./") == "sample-app":
++            if x.name.lstrip("./") == "caddy":
+@@ -107,4 +107,11 @@
+-cp -a "$E/src" "$E/src2"
+-( cd "$E/src2" && env -i PATH=/usr/local/go/bin:/bin:/usr/bin HOME=/tmp CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOSUMDB=off \
+-    GOPROXY="file://$E/deps/deps/gomod/pkg/mod/cache/download" GOMODCACHE="$E/mod" GOCACHE="$E/cache" \
+-    go build -trimpath -buildvcs=false -ldflags "-s -w -buildid= -X main.Version=1.0.0" -o "$E/binaire-go" . )
++# pas de -trimpath dans la recette : les chemins sont dans le binaire, d'où un chroot aux chemins de la recette, fait du contexte
++# de l'image de build du domaine (busybox, Go officiel)
++r=$E/racine
++mkdir -p "$r"/{bin,src,deps,tmp,out,dev,proc,usr/local} && cp /bin/busybox "$r/bin/busybox" && cp -a "$E/bctx/go" "$r/usr/local/go" && : > "$r/dev/null"
++# shellcheck disable=SC2016   # variables du sh lancé
++unshare -m sh -c 'mount --bind "$1/src" "$2/src" && mount --bind "$1/deps" "$2/deps" && mount --bind /dev/null "$2/dev/null" && mount --rbind /proc "$2/proc" \
++  && chroot "$2" /bin/busybox --install -s /bin && exec chroot "$2" /bin/env -i PATH=/usr/local/go/bin:/bin HOME=/tmp CGO_ENABLED=0 GOTOOLCHAIN=local \
++  GOFLAGS=-mod=readonly GOSUMDB=off GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download GOMODCACHE=/tmp/mod GOCACHE=/tmp/cache VERSION="$3" \
++  /bin/sh -c "cd /src && go build -tags nobadger,nomysql,nopgx -buildvcs=false \
++    -ldflags \"-s -w -buildid= -X github.com/caddyserver/caddy/v2.CustomVersion=\${VERSION:?} -X main.version=\${VERSION:?}\" -o /out/caddy ./cmd/caddy"' sh "$E" "$r" "$VERSION"
++cp "$r/out/caddy" "$E/binaire-go"
+@@ -113 +120 @@
+-grep -q -- '-trimpath -buildvcs=false -ldflags "-s -w -buildid= -X main.Version=1.0.0"' "$R3/recette/Dockerfile" \
++grep -qF -- 'go build -tags nobadger,nomysql,nopgx -buildvcs=false -ldflags "-s -w -buildid= -X github.com/caddyserver/caddy/v2.CustomVersion=${VERSION:?} -X main.version=${VERSION:?}" -o /out/caddy ./cmd/caddy' <<< "$(tr -d '\\\n' < "$R3/recette/Dockerfile" | tr -s ' ')" \
+--- vsa.py
++++ vsa.py
+@@ -2,6 +2,3 @@
+-# Brique 10, R5, DANS LA VM (dossier ~/r5, sous unshare -rn) : énoncé de la VSA, construit seulement d'après
+-# ce que la VM revérifie ici (bundle horodaté de la provenance : clé de Chains, sujet, jeton de la TSA) et le résultat de R4
+-# (~/r4/resultat.txt) ; refus (code 1, aucun énoncé) si une condition de la politique manque. Signature : par l'appelant.
+-# La racine de la TSA et le bundle sont refaits ici, dans travail/ : verifier_entrees.py vide ~/r3/travail en fin de R3.
+-# Usage : python3 -I vsa.py <registre> <dépôt@sha256:…> <invocationId> <uri de la politique> <identifiant de la TSA>
+-import base64, datetime, hashlib, json, os, subprocess, sys
++# Brique 21, étape D : énoncé de la VSA de caddy, DANS LA VM (~/caddyrv/r5), sous unshare -rn. GÉNÉRÉ par rejeu-caddy-copie.py depuis vsa.py de la brique 10
++# (différences : resultats/rejeu-caddy-copie.diff). Ne pas éditer à la main : modifier le générateur.
++import base64, datetime, hashlib, json, os, re, subprocess, sys
+@@ -11 +8 @@
+-R3, R4 = "/home/replay/r3", "/home/replay/r4"
++R3, R4 = "/home/replay/caddyrv/r3", "/home/replay/caddyrv/r4"
+@@ -33 +30 @@
+-print("## résultat de R4 (~/r4/resultat.txt)")
++print("## résultat de la reconstruction (~/caddyrv/r4/resultat.txt)")
+@@ -70,0 +68,5 @@
++porteuses = [v for k, v in r4.items() if k.startswith("porteuse_") and k != "porteuse_fin"]
++verdict(bool(porteuses) and set(porteuses) == {"0"}, f"lien coupé au départ : porteuses {porteuses}")
++fin = [x.split("=")[1] for x in r4.get("porteuse_fin", "").split()]
++verdict(bool(fin) and set(fin) == {"0"}, f"lien toujours coupé à la fin : porteuses {fin}")
++verdict(re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", r4.get("version", "")) is not None, f"version reconstruite : {r4.get('version')}")
+@@ -84 +86 @@
+-                                 "verifier_entrees.py": sha256(f"{R3}/verifier_entrees.py"), "rebuild.sh": sha256(f"{R4}/rebuild.sh"),
++                                 "verifier_image.py": sha256(f"{R3}/verifier_image.py"), "rebuild.sh": sha256(f"{R4}/rebuild.sh"),
+@@ -88 +90 @@
+-        "policy": {"uri": POLITIQUE_URI, "digest": {"sha256": sha256("politique-replay.md")}},
++        "policy": {"uri": POLITIQUE_URI, "digest": {"sha256": sha256("politique-replay-caddy.md")}},

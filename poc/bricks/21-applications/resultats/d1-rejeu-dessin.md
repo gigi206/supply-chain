@@ -33,3 +33,13 @@ Le domaine de rejeu de la brique 10 sert tel quel : même VM, mêmes clés, mêm
 | D1-7 | `replay.sh` sans variable nouvelle : mêmes valeurs qu'avant | haute |
 
 **Si D1-3 échoue** : comparer les binaires, trouver le chemin ou l'option en cause, puis décider avec le propriétaire, car la recette signée pourrait devoir changer.
+
+## Corrections après relecture par le conseiller (2026-12-29T23:05:32Z, avant tout lancement)
+
+- **`replay.sh` de la 10 n'est pas modifié** : le script de l'hôte sera une copie propre à caddy, comme pour les debs de la 16. D1-7 devient : aucun fichier de la 10 modifié.
+- **Le commit est celui d'un tag**, pas la tête de `main` : le bundle git porte toutes les références, et l'outil exige que le tag de la version désigne le commit déclaré.
+- **Dossiers propres à caddy dans la VM** : `~/caddyrv` et `/var/lib/caddyrv-buildkit`. Ceux de `sample-app` ne sont pas touchés.
+- **D1-3 doit pouvoir échouer** : le banc utilise l'archive de Go du domaine, à l'empreinte inscrite dans `replay.sh`, et vérifie que son image de build n'est pas celle de la plateforme.
+- **Mémoire** : plafond de 5600 Mo, pour une VM de 6 Gio. **Place** : tout ce qui est écrit est compté, pas seulement BuildKit. Les 9 497 Mo libres de la VM sont à relire.
+- **Limite** : le banc simule cosign. Les bundles horodatés ne seront vérifiés que dans la VM.
+- **Lu dans le dépôt** : `workspace/caddy` se lit en anonyme ; `poc-replay` peut écrire dans `builds/vsa/caddy` par digest ; l'étape de la porte de la 10 ne sert que `sample-app`, elle est à écrire pour caddy.
