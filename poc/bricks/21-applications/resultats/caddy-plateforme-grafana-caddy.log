@@ -1,0 +1,8 @@
+# caddy-plateforme.sh grafana-caddy, 2026-12-29T22:46:18Z, HEAD a5f09255, script 04468906ac6d0a3a
+accord du propriétaire, recopié : « Oui »
+OK   journal de c2-caddy-1-construire-pod dans Loki (227 lignes) : oui
+OK   journal de c2-caddy-1-preparer-pod dans Loki (6 lignes) : oui
+OK   journal de c2-caddy-1-publier-pod dans Loki (3 lignes) : oui
+OK   audit de Zot sur builds/caddy (26 lignes) : oui
+OK   événements de c2-caddy-1 (75 lignes) : oui
+# fin de l'étape grafana-caddy : 2026-12-29T22:47:19Z
