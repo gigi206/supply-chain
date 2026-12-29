@@ -1,0 +1,20 @@
+# caddy-forgejo.sh controler, 2026-12-29T17:17:31Z, dépôt a1e6791e, script c8ea0ab71656189e, accord : « 1 », 2026-12-29T17:12:50Z
+OK   mirror/caddy : objet du tag, lecture anonyme : a356e5048bf0059a7b7bdc10f7823d410bd8d86b
+OK   mirror/caddy : commit du tag : 0d98caea58f794f88e709b1bef2880996a471bca
+OK   mirror/caddy : arbre du commit, objets lus : 5af0329527ad6aadebc48e02953d8385fa428b78
+OK   mirror/caddy : webhooks : 0
+OK   mirror/caddy : écriture de poc-sync : true
+OK   mirror/caddy : écriture de poc-dev : false
+OK   mirror/caddy : écriture de poc-amont : false
+OK   workspace/caddy : objet du tag, lecture anonyme : a356e5048bf0059a7b7bdc10f7823d410bd8d86b
+OK   workspace/caddy : commit du tag : 0d98caea58f794f88e709b1bef2880996a471bca
+OK   workspace/caddy : arbre du commit, objets lus : 5af0329527ad6aadebc48e02953d8385fa428b78
+OK   workspace/caddy : webhooks : 0
+OK   workspace/caddy : écriture de poc-sync : true
+OK   workspace/caddy : écriture de poc-dev : false
+OK   workspace/caddy : écriture de poc-amont : false
+OK   workspace/caddy : fork de : mirror/caddy
+OK   workspace/sample-app : main inchangée : 6391fd437f26696847041be3226bbbf633f55a2f
+OK   minuteur de caddy : disabled
+OK   journaux de la synchro lisibles à travers Grafana : 11 lignes
+# fin 2026-12-29T17:17:37Z

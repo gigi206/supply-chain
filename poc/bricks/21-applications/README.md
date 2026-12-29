@@ -148,9 +148,17 @@ Accord du propriétaire : « 1 », verbatim, 2026-12-29T16:43:49Z, sur le télé
 - **Autres binaires Go** : Syft donne `UNKNOWN` à tout module principal construit sans version inscrite. À contrôler pour chaque application.
 - **Limites de l'image** : ni certificats racines, ni dossier inscriptible, ni notices de licence. Suffisant pour le seuil, pas pour un vrai service ni pour une diffusion.
 
-## Étape B2 : caddy dans Forgejo (préparée à sec, en attente d'accord)
+## Étape B2 : caddy dans Forgejo (faite le 29/12)
 
-[Script](caddy-forgejo.sh) et [prédictions](resultats/caddy-forgejo-predictions.md), sur le modèle de `traefik` dans la brique 01. Seule `sc-stockage` s'allume : Forgejo, Zot, Loki et Grafana y sont des services systemd. La déclaration exige un dépôt `workspace/`, d'où un miroir `mirror/caddy` et son fork `workspace/caddy`.
+Accord du propriétaire : « 1 », verbatim, 2026-12-29T17:12:50Z. [Script](caddy-forgejo.sh), [prédictions](resultats/caddy-forgejo-predictions.md), sur le modèle de `traefik` dans la brique 01.
+
+- **Copié** ([miroir](resultats/caddy-forgejo-miroir.log), [fork](resultats/caddy-forgejo-fork.log)) : `mirror/caddy`, 47 branches et 159 tags, en 35,1 s et 49 Mo dans la VM ; puis `workspace/caddy`, son fork. La déclaration exige un dépôt `workspace/`.
+- **Mêmes sources que sur l'hôte** ([contrôle, passage 2](resultats/caddy-forgejo-controler-passage2.log), 18 OK, 0 KO) : tag v2.11.9, commit `0d98caea` et arbre `5af03295`, relus dans les objets git par une lecture anonyme.
+- **Droits** : seul `poc-sync` écrit, parmi les trois comptes de synchro et d'essai. Aucun webhook, aucune synchro planifiée. Droits lus dans Forgejo, pas essayés par un push.
+- **Consultable dans Grafana** : 11 lignes de journal de la synchro.
+- **Écart** : une autre session avait allumé les VM à la même heure pour sa propre opération, et c'est elle qui les éteint. La sortie vers `github.com` avec `sc-stockage` seule n'est donc pas mesurée.
+- **Contrôle corrigé** ([passage 1](resultats/caddy-forgejo-controler.log), 1 KO) : l'API de Forgejo 15.0.11 rend l'identifiant du commit à la place de celui de l'arbre.
+- **Au rejeu de zéro** : rien ne recrée ces dépôts. Le script est à rejouer, ou à ajouter au rejeu, si caddy y entre.
 
 ## Étapes et estimation
 
