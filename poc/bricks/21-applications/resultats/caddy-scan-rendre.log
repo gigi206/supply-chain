@@ -1,0 +1,10 @@
+# caddy-scan.sh rendre, 2026-12-29T23:31:19Z, HEAD cd1e61d9, script 3dd6406c7ea013f3
+OK   sujet de la provenance : df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
+image builds/caddy@sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54 ; commit 0d98caea58f794f88e709b1bef2880996a471bca ; version attendue pkg:golang/github.com/caddyserver/caddy@v2.11.9#v2
+OK   marques restantes, hors commentaires : 0
+OK   lignes ajoutées au rendu : 1
+OK   conteneurs qui reçoivent la version attendue : analyser
+OK   valeur reçue : pkg:golang/github.com/caddyserver/caddy@v2.11.9#v2
+OK   images épinglées par digest : true
+OK   version présente dans le SBOM de l'image (étape C) : true
+# fin 2026-12-29T23:31:20Z ; bilan : tout OK ; job : ~/.cache/supply-chain-poc/21/caddy-scan/job.yaml, sha256 11a4d02260985d87

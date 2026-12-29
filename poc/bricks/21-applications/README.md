@@ -288,13 +288,15 @@ Rien n'a tourné dans une VM, rien n'est signé, Zot n'est pas lu. [Dessin et pr
 
 **Ce que le banc ne prouve pas** : cosign y est simulé, donc ni la signature de Chains ni l'horodatage ne sont vérifiés. BuildKit y tourne sans root, avec le busybox de l'hôte. Le script de l'hôte, [`rejeu-caddy.sh`](rejeu-caddy.sh), n'a jamais été lancé ; seules ses lectures du journal et de la provenance, et une de ses gardes, ont été essayées. Au cas nominal, l'outil de vérification clone le dépôt de l'étape B, et non un bundle git tiré de Forgejo : ce dernier reste à essayer. Le Go est de la même version que celui de la plateforme ; c'est l'image de build qui diffère.
 
-**Version au SBOM (choix 6)** : un [correctif](correctifs/scanner-version.patch) du script de scan refuse une application dont la version attendue manque au SBOM. Sans version attendue, rien ne change ([banc](resultats/caddy-scan-banc.log), 6 sur 6). **Non appliqué, et incomplet** : il modifie un script en service dans le cluster, et le job de scan ne lui passe pas encore la version attendue. Il reste à choisir d'où elle vient : la provenance signée, ou la déclaration.
+**Version au SBOM (choix 6)** : un [correctif](correctifs/scanner-version.patch) du script de scan refuse une application dont la version attendue manque au SBOM. Sans version attendue, rien ne change ([banc](resultats/caddy-scan-banc.log), 6 sur 6). **Non appliqué, et incomplet** : il modifie un script en service dans le cluster, et ce qui est écrit pour caddy n'est qu'un [rendu du job](resultats/caddy-scan-rendre.log), jamais lancé. La version attendue y vient de la provenance signée ; seul le conteneur qui analyse la reçoit.
 
 **À décider par le propriétaire**
 
-1. La [politique de rejeu](rejeu-caddy/politique-replay-caddy.md), en projet. Elle garde le délai de 24 h (rejeu possible après le 2026-12-30T22:45:02Z) et revendique le niveau SLSA 3, comme `sample-app`.
+1. La [politique de rejeu](rejeu-caddy/politique-replay-caddy.md), en projet. Le délai de 24 h est **gardé** (« 1 », verbatim, 2026-12-29T23:29:28Z, sur la question « Garde-t-on le délai de 24 h avant le rejeu compté de caddy ? ») : rejeu possible après le 2026-12-30T22:45:02Z. Reste à valider le texte, qui revendique le niveau SLSA 3, comme `sample-app`.
 2. L'inscription des deux tâches de caddy dans la liste revue. Sans elle, la porte refuse caddy, et sa déclaration aussi est refusée.
 3. Le correctif du scan.
+
+**Suite prévue** : une séance dans la VM de rejeu, sans rien signer ([déroulé et prédictions](resultats/d2-seance-a-predictions.md)). Elle commence par un nettoyage : la VM n'a sans doute plus la place.
 
 **La déclaration de caddy manquait.** Le seuil demande une construction « depuis une déclaration approuvée ». Or la plateforme a construit caddy depuis les paramètres du PipelineRun : aucune déclaration n'était écrite. Elle l'est maintenant [en projet](exemples/caddy.json), avec le commit et la tâche réellement employés. Le contrôle la refuse avec la liste revue actuelle, et l'admet avec la tâche inscrite. Il faudra dire, au bilan, si une déclaration approuvée après coup suffit ou si caddy doit être reconstruit.
 
