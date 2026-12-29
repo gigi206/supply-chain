@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Brique 21, étape D : job de scan de caddy. Étape écrite : rendre (sans réseau, sans cluster).
+#   rendre   politique/scan-job.yaml de la 07a rendu sur caddy, avec PURL_ATTENDUE (correctifs/scanner-version.patch) dans le seul
+#            conteneur analyser. Version et commit : provenance signée, vérifiée à l'étape C ; version refusée si les deux tâches diffèrent.
+#            Écrit ~/.cache/supply-chain-poc/21/caddy-scan/job.yaml ; le gabarit de la 07a n'est pas modifié
+# Restent à écrire : correctif appliqué et ConfigMap reposée, job lancé, attestation relue (accord du propriétaire).
+# Usage (racine du dépôt) : mise exec -- bash poc/bricks/21-applications/caddy-scan.sh rendre   (PASSAGE=N)
+set -euo pipefail
+export LC_ALL=C
+[ "${1:-}" = rendre ] || { echo "usage : $0 rendre" >&2; exit 2; }
+h=$PWD/poc/bricks/21-applications
+P07=$PWD/poc/bricks/07a-sbom-grype
+C=$HOME/.cache/supply-chain-poc
+PROV=$C/21/c1/construire-1/prov.json
+T=$C/21/caddy-scan
+REG=sc-stockage.poc.test:5000
+LOG=$h/resultats/caddy-scan-rendre${PASSAGE:+-passage$PASSAGE}.log
+[ ! -e "$LOG" ] || { echo "journal déjà présent : $LOG" >&2; exit 2; }
+mkdir -p "$T"
+exec > >(sed -u "s#$HOME#~#g" | tee "$LOG") 2>&1
+echo "# caddy-scan.sh rendre, $(date -u +%FT%TZ), HEAD $(git rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"
+attendu() { [ "$2" = "$3" ] && echo "OK   $1 : $2" || { echo "KO   $1 : $2 (attendu : $3)"; exit 1; }; }
+val07() { sed -n "s/^$1=\([^ ]*\).*/\1/p" "$P07/plateforme.sh" | head -1; }
+IMAGE=$(sed -n "s#^IMAGE : $REG/\(builds/caddy@sha256:[0-9a-f]\{64\}\)\$#\1#p" "$h/resultats/caddy-plateforme-construire.log")
+attendu "sujet de la provenance" "$(jq -r '.subject[].digest.sha256' "$PROV")" "${IMAGE#*@sha256:}"
+COMMIT=$(jq -r '.predicate.buildDefinition.resolvedDependencies[] | select((.uri // "") | endswith("/workspace/caddy.git")) | .digest.sha1' "$PROV")
+[[ $COMMIT =~ ^[0-9a-f]{40}$ ]] || { echo "KO   commit illisible"; exit 1; }
+VERSION=$(jq -r '[.predicate.buildDefinition.resolvedDependencies[] | select(.content) | .content | @base64d | fromjson
+  | select(.metadata.labels["tekton.dev/pipelineTask"] | IN("preparer", "construire")) | [.spec.params[]? | select(.name == "version") | .value]]
+  | if length == 2 and (map(length) == [1, 1]) and (map(.[0]) | unique | length) == 1 then .[0][0] else "illisible" end' "$PROV")
+[[ $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "KO   version : $VERSION"; exit 1; }
+PURL="pkg:golang/github.com/caddyserver/caddy@$VERSION#v2"
+echo "image $IMAGE ; commit $COMMIT ; version attendue $PURL"
+rendu() { # gabarit de la 07a, mêmes remplacements que rendre_scan de plateforme.sh
+  sed -e "s#@NOM@#scan-caddy-1#" -e "s#@IMAGE@#$REG/$IMAGE#g" -e "s#@NOM_IMAGE@#caddy#" -e "s#@DEPOT@#$REG/builds/scan/caddy#" \
+    -e "s#@BASES@#$REG/vulndb/grype#" -e "s#@SOURCE@#https://sc-stockage.poc.test:3000/workspace/caddy.git#" -e "s#@COMMIT@#$COMMIT#" \
+    -e "s#@OUTILS@#$REG/$(val07 OUTILS_SCAN)@$(val07 OUTILS_SCAN_DIGEST)#g" -e "s#@BAO@#$REG/$(val07 BAO_IMAGE)#g" -e "s#@BUILDKIT@#$REG/$(val07 BUILDKIT_IMAGE)#g" \
+    "$P07/politique/scan-job.yaml"
+}
+rendu > "$T/sans.yaml"
+awk -v p="$PURL" '{print} /^        - \{name: BASES, value: / {print "        - {name: PURL_ATTENDUE, value: \"" p "\"}"}' "$T/sans.yaml" > "$T/job.yaml"
+attendu "marques restantes, hors commentaires" "$(grep -v '^#' "$T/job.yaml" | grep -cE '@[A-Z_]+@' || true)" 0
+attendu "lignes ajoutées au rendu" "$(diff "$T/sans.yaml" "$T/job.yaml" | grep -c '^[<>]' || true)" 1
+yq -o=json "$T/job.yaml" > "$T/job.json"
+attendu "conteneurs qui reçoivent la version attendue" "$(jq -r '[.spec.template.spec | (.initContainers + .containers)[] | select(any(.env[]?; .name == "PURL_ATTENDUE")) | .name] | join(",")' "$T/job.json")" analyser
+attendu "valeur reçue" "$(jq -r '[.spec.template.spec.initContainers[].env[]? | select(.name == "PURL_ATTENDUE") | .value] | join(",")' "$T/job.json")" "$PURL"
+attendu "images épinglées par digest" "$(jq -r '[.spec.template.spec | (.initContainers + .containers)[] | .image | test("^sc-stockage[^@]+@sha256:[0-9a-f]{64}$")] | all' "$T/job.json")" true
+attendu "version présente dans le SBOM de l'image (étape C)" "$(jq --arg p "$PURL" '[.components[] | select(.purl == $p)] | length > 0' "$C/21/c1/essai-3/sbom.cdx")" true
+echo "# fin $(date -u +%FT%TZ) ; bilan : tout OK ; job : $T/job.yaml, sha256 $(sha256sum < "$T/job.yaml" | cut -c1-16)"

@@ -4,6 +4,7 @@
 Dessin et prédictions : resultats/d1-rejeu-dessin.md. Produit, sans toucher à la brique 10 :
   rejeu-caddy/verifier_image.py, rebuild.sh, vsa.py   joués dans la VM
   rejeu-caddy.sh                                      script de l'hôte, depuis rejeu-u24.sh de la brique 16
+  caddy-rv-domaine.sh                                 VM de rejeu, depuis u24-rv-domaine.sh de la brique 16
   caddy-porte-reelle.sh                               porte et test négatif, depuis u24-rv-porte.sh de la brique 16
   resultats/rejeu-caddy-copie.diff                    diff de chaque copie avec son original
 Remplacements explicites ; chacun doit servir le nombre de fois écrit. Sortie : aucun « sample-app » ni « web-dist ». Sinon rien
@@ -254,6 +255,64 @@ graf() { #""", 1),
     ("u24-rv-", "caddy-rv-", 9),
 ]
 
+# VM de rejeu : allumage, relevé, nettoyage, arrêt, depuis ceux du deb noble
+VM = [
+    ("""P=$h/ubuntu2404/racine-debian13/pipelines/builder-sbuild.signee.yaml
+""", """BESOIN=8600   # Mo libres exigés dans la VM : 7301 écrits au plus haut (caddy-rejeu-banc-rebuild.log), 289 de transport, 1010 de marge
+""", 1),
+    ("# deb noble, lu dans le journal de D : sa lecture anonyme sert de sonde à Zot (geste déjà joué par rejeu-d12.sh)", "# image de caddy, lue dans le journal de construction : sa lecture anonyme sert de sonde à Zot", 1),
+    ("""DEB=$(sed -n 's/^ *publiée : [^ ]*builds\\/sample-app-ubuntu2404@\\(sha256:[0-9a-f]\\{64\\}\\) .*/\\1/p' "$R/u24-d2-build.log")""",
+     """IMG=$(sed -n 's/^IMAGE : [^ ]*builds\\/caddy@\\(sha256:[0-9a-f]\\{64\\}\\)$/\\1/p' "$R/caddy-plateforme-construire.log")""", 1),
+    ("REFUS : deb noble illisible dans u24-d2-build.log", "REFUS : image de caddy illisible dans caddy-plateforme-construire.log", 1),
+    ("""unique() { # paramètre de la pipeline signée : une seule valeur admise, quel que soit le nombre d'occurrences
+  local x; x=$(awk -v n="$1" '$0 ~ "- name: " n "$" {getline; sub(/.*value: /, ""); gsub(/"/, ""); print}' "$P" | sort -u)
+  [ "$(grep -c . <<< "$x")" = 1 ] || { echo "REFUS : $1 absent ou à plusieurs valeurs dans la pipeline signée" >&2; exit 1; }
+  echo "$x"
+}
+""", "", 1),
+    ("""  local i ir s sr
+  i=$(unique instantane-chroot) ir=$(unique inrelease-chroot) s=$(unique instantane-securite) sr=$(unique inrelease-securite)
+  [[ $i == https://snapshot.ubuntu.com/ubuntu/* && $s == "$i" && $ir =~ ^[0-9a-f]{64}$ && $sr =~ ^[0-9a-f]{64}$ ]] || echec "instantané ou InRelease illisibles"
+  echo "attendus (pipeline signée) : $i ; noble ${ir:0:8} ; noble-security ${sr:0:8}"
+  sur bash -s "$i" "$ir" "$sr" < "$h/u24-rv-releve-vm.sh"
+}
+""", """  sur bash -s "$BESOIN" < "$h/caddy-rv-releve-vm.sh"
+}
+etape_nettoyer() { # efface dans la VM les dossiers de travail des rejeux Ubuntu et Debian 12, en root (fichiers d'UID décalés) ; chemins
+  # littéraux. Leurs journaux et leurs VSA sont dans git. /home/replay/s6b, vsa, r3, r4, r5 : non touchés.
+  local l
+  sur 'for d in /home/replay/U24RV /var/tmp/U24RV-r4 /home/replay/d12rv /var/tmp/d12rv-r4; do [ -e "$d" ] && sudo du -sm "$d" || echo "absent $d"; done
+    sudo rm -rf --one-file-system -- /home/replay/U24RV /var/tmp/U24RV-r4 /home/replay/d12rv /var/tmp/d12rv-r4
+    for d in /home/replay/U24RV /var/tmp/U24RV-r4 /home/replay/d12rv /var/tmp/d12rv-r4; do [ ! -e "$d" ] || { echo "KO   reste $d"; exit 1; }; done'
+  l=$(sur 'df -BM --output=avail / | tail -1 | tr -dc 0-9')
+  [[ $l =~ ^[0-9]+$ ]] && [ "$l" -ge "$BESOIN" ] || echec "place libre : ${l:-illisible} Mo ($BESOIN exigés)"
+  echo "OK   place libre : $l Mo ($BESOIN exigés)"
+}
+""", 1),
+    ("releve|arreter-a|", "releve|nettoyer|arreter-a|", 2),
+    ("manifests/$DEB", "manifests/$IMG", 1),
+    ("[[ $DEB =~", "[[ $IMG =~", 1),
+    ("builds/sample-app-ubuntu2404", "builds/caddy", 1),
+    ("supply-chain-poc/16/u24-rv-vm", "supply-chain-poc/21/caddy-rv-vm", 1),
+    ("16/u24-rv-vm/", "21/caddy-rv-vm/", 2),
+    ("u24-rv-domaine.sh", "caddy-rv-domaine.sh", 1),
+    ("(u24-s-vm.sh)", "", 2),
+    ("u24-rv-", "caddy-rv-", 1),
+    ("U24RV", "u24rv", 6),
+]
+
+ENTETE_VM = """#!/usr/bin/env bash
+# Brique 21, étape D : la VM de rejeu pour caddy. GÉNÉRÉ par rejeu-caddy-copie.py depuis u24-rv-domaine.sh de la brique 16. Ne pas
+# éditer à la main : modifier le générateur. Étapes, chacune sur ACCORD nommé :
+#   demarrer-a  sc-replay et sc-stockage SEULES (Zot et Forgejo) ; ni cluster, ni OpenBao
+#   releve      lecture seule, sans sudo : caddy-rv-releve-vm.sh
+#   nettoyer    SUPPRIME dans la VM les dossiers de travail des rejeux Ubuntu 24.04 et Debian 12, puis exige la place
+#   demarrer-b  sc-replay seule, pour le rejeu compté
+#   arreter-a, arreter-b   arrêt ACPI des seules VM démarrées par la session, jamais de destroy
+# Usage (racine du dépôt) : ACCORD='…' bash poc/bricks/21-applications/caddy-rv-domaine.sh <étape>
+#   journal : resultats/caddy-rv-<étape>.log, refusé s'il existe ; adresses masquées.
+"""
+
 ENTETE_PORTE = """#!/usr/bin/env bash
 # shellcheck disable=SC2154   # repo, here, REG, REG_HOTE, DEPOT_BUNDLES, PORTE…, OUTILS… : politique.sh et commun.sh
 # Brique 21, étape D : porte réelle sur l'image de caddy, après la poussée de sa VSA. GÉNÉRÉ par rejeu-caddy-copie.py depuis
@@ -308,6 +367,7 @@ for orig, copie, regles, objet, borne in COPIES:
 MODELES = [
     ("rejeu-u24.sh", "rejeu-caddy.sh", ENTETE_HOTE, HOTE),
     ("u24-rv-porte.sh", "caddy-porte-reelle.sh", ENTETE_PORTE, PORTE),
+    ("u24-rv-domaine.sh", "caddy-rv-domaine.sh", ENTETE_VM, VM),
 ]
 for source, cible, entete, regles in MODELES:
     a = open(f"poc/bricks/16-matrice-complete/{source}", encoding="utf-8").read()
@@ -318,7 +378,7 @@ for source, cible, entete, regles in MODELES:
             print(f"KO   {source} : {n} fois au lieu de {fois} : {vieux[:110]!r}")
             ko += 1
         t = t.replace(vieux, neuf)
-    for m in re.finditer(r"sample-app(?!\.git\"\))|u24|ubuntu|noble|sbuild|\bdeb\b|_deb\b|DEB_|\bDEB\b|matrice|UR-", t):
+    for m in re.finditer(r"sample-app(?!\.git\"\))|u24|ubuntu|noble|sbuild|\bdeb\b|_deb\b|DEB_|\bDEB\b|matrice|UR-", t.replace("/home/replay/u24rv", "").replace("/var/tmp/u24rv-r4", "") if cible == "caddy-rv-domaine.sh" else t):
         print(f"KO   {cible} : reste {m.group(0)!r} : {t[max(0, m.start() - 70):m.end() + 30]!r}")
         ko += 1
     sorties[f"{D}/{cible}"] = entete + t
@@ -329,4 +389,4 @@ os.makedirs(f"{D}/rejeu-caddy", exist_ok=True)
 for chemin, t in sorties.items():
     open(chemin, "w", encoding="utf-8").write(t)
 open(f"{D}/resultats/rejeu-caddy-copie.diff", "w", encoding="utf-8").write("".join(diffs))
-print("écrits :", ", ".join(sorted(sorties)), f"; règles : {sum(len(c[2]) for c in COPIES) + len(HOTE) + len(PORTE)}, toutes utilisées")
+print("écrits :", ", ".join(sorted(sorties)), f"; règles : {sum(len(c[2]) for c in COPIES) + len(HOTE) + len(PORTE) + len(VM)}, toutes utilisées")

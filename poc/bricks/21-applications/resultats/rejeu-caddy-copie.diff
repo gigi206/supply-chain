@@ -617,3 +617,87 @@
 @@ -109 +137 @@
 -( set -e; echo "# u24-rv-porte.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"; "etape_$e" ) 2>&1 \
 +( set -e; echo "# caddy-porte-reelle.sh $e, $(date -u +%FT%TZ), $(git -C "$repo" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"; "etape_$e" ) 2>&1 \
+--- u24-rv-domaine.sh
++++ caddy-rv-domaine.sh
+@@ -2,11 +2,9 @@
+-# Brique 16, Ubuntu 24.04, RV (rejeu de 9a39e898 dans sc-replay et VSA) : VM et relevé. Dessin : resultats/u24-rv-dessin.md.
+-# Modèles : d12-rv-domaine.sh et d12-rv-arreter.sh (Debian 12), seuils() et mem_vm() de u24-s-vm.sh. Étapes :
+-#   demarrer-a  réseaux supply-chain-replay et supply-chain-poc, VM sc-replay et sc-stockage SEULES (Zot et Forgejo y sont des
+-#               services systemd ; le serveur RKE2 est sur sc-confiance, qui reste éteinte : aucun cluster, OpenBao non requis) ;
+-#               attente du ssh de sc-replay, de Zot et de Forgejo (lectures anonymes)
+-#   releve      un ssh en compte replay, SANS sudo : u24-rv-releve-vm.sh
+-#   demarrer-b  réseau supply-chain-replay et sc-replay seule (les trois VM du cluster : u24-rv-vm.sh)
+-#   arreter-a, arreter-b   arrêt ACPI des seules VM démarrées par l'étape demarrer de la même session, jamais de destroy ; puis les
+-#               réseaux que cette étape a démarrés
+-# Usage (racine du dépôt) : ACCORD='…' bash poc/bricks/16-matrice-complete/u24-rv-domaine.sh <étape>
+-#   journal : resultats/u24-rv-<étape>.log, refusé s'il existe ; adresses masquées.
++# Brique 21, étape D : la VM de rejeu pour caddy. GÉNÉRÉ par rejeu-caddy-copie.py depuis u24-rv-domaine.sh de la brique 16. Ne pas
++# éditer à la main : modifier le générateur. Étapes, chacune sur ACCORD nommé :
++#   demarrer-a  sc-replay et sc-stockage SEULES (Zot et Forgejo) ; ni cluster, ni OpenBao
++#   releve      lecture seule, sans sudo : caddy-rv-releve-vm.sh
++#   nettoyer    SUPPRIME dans la VM les dossiers de travail des rejeux Ubuntu 24.04 et Debian 12, puis exige la place
++#   demarrer-b  sc-replay seule, pour le rejeu compté
++#   arreter-a, arreter-b   arrêt ACPI des seules VM démarrées par la session, jamais de destroy
++# Usage (racine du dépôt) : ACCORD='…' bash poc/bricks/21-applications/caddy-rv-domaine.sh <étape>
++#   journal : resultats/caddy-rv-<étape>.log, refusé s'il existe ; adresses masquées.
+@@ -17,2 +15,2 @@
+-P=$h/ubuntu2404/racine-debian13/pipelines/builder-sbuild.signee.yaml
+-TV=$HOME/.cache/supply-chain-poc/16/u24-rv-vm      # marqueurs : VM et réseaux démarrés, par session
++BESOIN=8600   # Mo libres exigés dans la VM : 7301 écrits au plus haut (caddy-rejeu-banc-rebuild.log), 289 de transport, 1010 de marge
++TV=$HOME/.cache/supply-chain-poc/21/caddy-rv-vm      # marqueurs : VM et réseaux démarrés, par session
+@@ -20 +18 @@
+-MEM_AUTRES=5500 MEM_MIN=3000 DISQUE_SEUIL=15360    # Mo : autres charges, marge, /home (u24-s-vm.sh)
++MEM_AUTRES=5500 MEM_MIN=3000 DISQUE_SEUIL=15360    # Mo : autres charges, marge, /home 
+@@ -25,3 +23,3 @@
+-# deb noble, lu dans le journal de D : sa lecture anonyme sert de sonde à Zot (geste déjà joué par rejeu-d12.sh)
+-DEB=$(sed -n 's/^ *publiée : [^ ]*builds\/sample-app-ubuntu2404@\(sha256:[0-9a-f]\{64\}\) .*/\1/p' "$R/u24-d2-build.log")
+-[[ $DEB =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "REFUS : deb noble illisible dans u24-d2-build.log" >&2; exit 1; }
++# image de caddy, lue dans le journal de construction : sa lecture anonyme sert de sonde à Zot
++IMG=$(sed -n 's/^IMAGE : [^ ]*builds\/caddy@\(sha256:[0-9a-f]\{64\}\)$/\1/p' "$R/caddy-plateforme-construire.log")
++[[ $IMG =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "REFUS : image de caddy illisible dans caddy-plateforme-construire.log" >&2; exit 1; }
+@@ -36,5 +33,0 @@
+-unique() { # paramètre de la pipeline signée : une seule valeur admise, quel que soit le nombre d'occurrences
+-  local x; x=$(awk -v n="$1" '$0 ~ "- name: " n "$" {getline; sub(/.*value: /, ""); gsub(/"/, ""); print}' "$P" | sort -u)
+-  [ "$(grep -c . <<< "$x")" = 1 ] || { echo "REFUS : $1 absent ou à plusieurs valeurs dans la pipeline signée" >&2; exit 1; }
+-  echo "$x"
+-}
+@@ -48 +41 @@
+-mem_vm() { # Mo que les VM en marche peuvent encore prendre (u24-s-vm.sh)
++mem_vm() { # Mo que les VM en marche peuvent encore prendre 
+@@ -70 +63 @@
+-  [ ! -e "$TV/$s" ] || echec "marqueur 16/u24-rv-vm/$s présent : session déjà ouverte (une reprise est une nouvelle question)"
++  [ ! -e "$TV/$s" ] || echec "marqueur 21/caddy-rv-vm/$s présent : session déjà ouverte (une reprise est une nouvelle question)"
+@@ -86 +79 @@
+-      [ "$(code "https://$ZOT/v2/builds/sample-app-ubuntu2404/manifests/$DEB")" = 200 ] || r="$r Zot"
++      [ "$(code "https://$ZOT/v2/builds/caddy/manifests/$IMG")" = 200 ] || r="$r Zot"
+@@ -98 +91 @@
+-  [ -s "$TV/$s/vm" ] || echec "16/u24-rv-vm/$s/vm absent ou vide : aucune VM démarrée par cette session"
++  [ -s "$TV/$s/vm" ] || echec "21/caddy-rv-vm/$s/vm absent ou vide : aucune VM démarrée par cette session"
+@@ -122,5 +115,11 @@
+-  local i ir s sr
+-  i=$(unique instantane-chroot) ir=$(unique inrelease-chroot) s=$(unique instantane-securite) sr=$(unique inrelease-securite)
+-  [[ $i == https://snapshot.ubuntu.com/ubuntu/* && $s == "$i" && $ir =~ ^[0-9a-f]{64}$ && $sr =~ ^[0-9a-f]{64}$ ]] || echec "instantané ou InRelease illisibles"
+-  echo "attendus (pipeline signée) : $i ; noble ${ir:0:8} ; noble-security ${sr:0:8}"
+-  sur bash -s "$i" "$ir" "$sr" < "$h/u24-rv-releve-vm.sh"
++  sur bash -s "$BESOIN" < "$h/caddy-rv-releve-vm.sh"
++}
++etape_nettoyer() { # efface dans la VM les dossiers de travail des rejeux Ubuntu et Debian 12, en root (fichiers d'UID décalés) ; chemins
++  # littéraux. Leurs journaux et leurs VSA sont dans git. /home/replay/s6b, vsa, r3, r4, r5 : non touchés.
++  local l
++  sur 'for d in /home/replay/u24rv /var/tmp/u24rv-r4 /home/replay/d12rv /var/tmp/d12rv-r4; do [ -e "$d" ] && sudo du -sm "$d" || echo "absent $d"; done
++    sudo rm -rf --one-file-system -- /home/replay/u24rv /var/tmp/u24rv-r4 /home/replay/d12rv /var/tmp/d12rv-r4
++    for d in /home/replay/u24rv /var/tmp/u24rv-r4 /home/replay/d12rv /var/tmp/d12rv-r4; do [ ! -e "$d" ] || { echo "KO   reste $d"; exit 1; }; done'
++  l=$(sur 'df -BM --output=avail / | tail -1 | tr -dc 0-9')
++  [[ $l =~ ^[0-9]+$ ]] && [ "$l" -ge "$BESOIN" ] || echec "place libre : ${l:-illisible} Mo ($BESOIN exigés)"
++  echo "OK   place libre : $l Mo ($BESOIN exigés)"
+@@ -130,2 +129,2 @@
+-[ $# = 1 ] || { echo "usage : $0 demarrer-a|releve|arreter-a|demarrer-b|arreter-b" >&2; exit 2; }
+-case $e in demarrer-a|releve|arreter-a|demarrer-b|arreter-b) ;; *) echo "étape inconnue : $e" >&2; exit 2 ;; esac
++[ $# = 1 ] || { echo "usage : $0 demarrer-a|releve|nettoyer|arreter-a|demarrer-b|arreter-b" >&2; exit 2; }
++case $e in demarrer-a|releve|nettoyer|arreter-a|demarrer-b|arreter-b) ;; *) echo "étape inconnue : $e" >&2; exit 2 ;; esac
+@@ -133 +132 @@
+-L=$R/u24-rv-$e.log
++L=$R/caddy-rv-$e.log
+@@ -137 +136 @@
+-  echo "# u24-rv-domaine.sh $e, $(date -u '+%Y-%m-%dT%H:%M:%SZ'), HEAD $(git -C "$h" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"
++  echo "# caddy-rv-domaine.sh $e, $(date -u '+%Y-%m-%dT%H:%M:%SZ'), HEAD $(git -C "$h" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"
