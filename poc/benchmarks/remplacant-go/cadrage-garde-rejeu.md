@@ -134,3 +134,17 @@ Le correctif s'applique sur `ce0928c8`, et la garde y donne les mêmes deux éca
 
 À reprendre lors de l'application à la principale, sur accord : ajouter `entrees-hote.sh` aux factices de
 `resultats/rejeu-go-amont-branchement-banc.sh`, sinon ce banc s'arrête sur la garde.
+
+## Application à la branche principale (29/12/2026)
+
+« Oui » du propriétaire à la question nommant les trois fichiers, en commit local sans poussée. Commit `410027a5` sur
+`claude/focused-fermi-ul5y20`, parent `ce0928c8` : `entrees-hote.sh` (identique à celui d'ici), six lignes dans `rejeu.sh`, et le factice
+ajouté au banc de branchement. L'autre session a été prévenue avant, et a confirmé n'avoir aucune écriture en cours.
+
+- Banc de branchement, essayé dans un clone jetable avant le commit : 42 OK et 4 KO avant comme après. Les 4 KO sont ceux du passage 3,
+  prédits par `16-matrice-complete/auto-amorcage/c45-predictions.md` (liste `E` allongée). La garde est appelée avant le démontage dans
+  chaque cas où il a lieu, et ne l'est pas à la reprise par `DEPUIS=`.
+- Garde lancée en place : 2 écarts sous `rke2` (Grype, Syft), 4 sous `k3s` (les mêmes et les deux archives k3s). `rejeu.sh` s'arrêtera donc
+  avant de détruire les VM tant qu'elles manquent.
+- Journal : [garde-rejeu-application.txt](resultats/garde-rejeu-application.txt). Les réserves ci-dessus restent entières : `rejeu.sh` n'a pas
+  été lancé.
