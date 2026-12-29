@@ -1,0 +1,17 @@
+# Brique 21, choix 6 : refus d'une application déclarée dont la version manque au SBOM. NON APPLIQUÉ. Banc : ../caddy-scan-banc.sh
+# Appliquer (racine du dépôt), sur accord : git apply <ce fichier>, puis reposer la ConfigMap scan-config
+--- a/poc/bricks/07a-sbom-grype/politique/scanner.sh
++++ b/poc/bricks/07a-sbom-grype/politique/scanner.sh
+@@ -91,6 +91,12 @@
+   n=$(grep -oE '"purl": *"pkg:[^"@]+@[^"]*"' sbom-image.json | wc -l)
+   [ "$n" -gt 0 ] || { echo "aucune PURL versionnée dans le SBOM de l'artefact seul (${NATURE:-image}) : extraction vide ou ratée" >&2; exit 1; }
+   echo "ARTEFACT|${NATURE:-image}, $n PURL versionnées dans l'artefact seul"
++  # brique 21, choix 6 : PURL_ATTENDUE, donnée par le job d'une application déclarée, doit être dans le SBOM de l'artefact seul. Sans
++  # elle, une application dont la version est illisible passe : ses dépendances suffisent au plancher, et aucun avis la visant n'est vu
++  [ -n "${PURL_ATTENDUE:-}" ] || return 0
++  grep -oE '"purl": *"[^"]*"' sbom-image.json | sed 's/^"purl": *"//; s/"$//' | grep -qxF "$PURL_ATTENDUE" \
++    || { echo "version de l'application absente du SBOM de l'artefact seul : $PURL_ATTENDUE" >&2; exit 1; }
++  echo "VERSION|$PURL_ATTENDUE présente dans l'artefact seul"
+ }
+ 
+ lire_vex() { # VEX attestés sur $IMAGE par la clé VEX : documents recevables dans vex/, résumé dans vex-retenus.json

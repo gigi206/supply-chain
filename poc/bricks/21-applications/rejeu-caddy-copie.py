@@ -3,6 +3,7 @@
 
 Dessin et prédictions : resultats/d1-rejeu-dessin.md. Produit, sans toucher à la brique 10 :
   rejeu-caddy/verifier_image.py, rebuild.sh, vsa.py   joués dans la VM
+  rejeu-caddy.sh                                      script de l'hôte, depuis rejeu-u24.sh de la brique 16
   resultats/rejeu-caddy-copie.diff                    diff de chaque copie avec son original
 Remplacements explicites ; chacun doit servir le nombre de fois écrit. Sortie : aucun « sample-app » ni « web-dist ». Sinon rien
 n'est écrit (code 1). La politique (rejeu-caddy/politique-replay-caddy.md) est rédigée à part.
@@ -118,6 +119,95 @@ verdict(verifie - fini >= datetime.timedelta(hours=24)""", 1),
     ("import base64, datetime, hashlib, json, os, subprocess, sys", "import base64, datetime, hashlib, json, os, re, subprocess, sys", 1),
 ]
 
+# script de l'hôte : depuis celui du deb noble (brique 16), le plus récent
+HOTE = [
+    ("""DEB_DIGEST=$(sed -n 's/^ *publiée : [^ ]*builds\\/sample-app-ubuntu2404@\\(sha256:[0-9a-f]\\{64\\}\\) .*/\\1/p' "$R/u24-d2-build.log")
+INVOCATION=$(sed -n 's/^ *uid du PipelineRun : \\([0-9a-f-]\\{36\\}\\)$/\\1/p' "$R/u24-d2-build.log")""",
+     """DEB_DIGEST=$(sed -n 's/^IMAGE : [^ ]*builds\\/caddy@\\(sha256:[0-9a-f]\\{64\\}\\)$/\\1/p' "$R/caddy-plateforme-construire.log")
+INVOCATION=$(sed -n 's/^c2-caddy-1 créé à [^ ]*, uid \\([0-9a-f-]\\{36\\}\\)$/\\1/p' "$R/caddy-plateforme-construire.log")""", 1),
+    ("journal de D2, jamais recopiés", "journal de la construction (étape C), jamais recopiés", 1),
+    ("DEB_SUJET=builds/sample-app-ubuntu2404@", "DEB_SUJET=builds/caddy@", 1),
+    ("illisibles dans u24-d2-build.log", "illisibles dans caddy-plateforme-construire.log", 1),
+    ("""noms = {"tekton/tasks/construire-deb": "construire-deb", "tekton/tasks/preparer-deb": "preparer-deb",
+        "builds/builders/sbuild-ubuntu2404": "sbuild-ubuntu2404", "plateforme/outils-prefetch": "outils-prefetch",
+        "builds/fermetures/sample-app-ubuntu2404": "fermeture-deb", "builds/fermetures/sample-app-sources": "fermeture-sources",
+        "entrees/sample-app/packaging-deb": "packaging"}
+""", """noms = {"tekton/tasks/construire-image": "construire-image", "tekton/tasks/preparer-entrees": "preparer-entrees",
+        "builds/fermetures/caddy": "fermeture", "plateforme/builder-go-voie-d": "builder-go-voie-d"}
+""", 1),
+    ("""    if [ "$nom" = sbuild-ubuntu2404 ]; then   # image de build : manifeste seul (le chroot est reconstruit dans le domaine)
+      oras manifest fetch --ca-file "$CA" "$ZOT/$ref" > "$x/sbuild-ubuntu2404.manifeste.json" && echo "manifeste seul : $ref"
+    else
+      oc "$ref" "$nom"
+    fi
+""", """    oc "$ref" "$nom"
+""", 1),
+    ("""  echo "entrées lues (non vérifiées) : $(wc -l < "$x/entrees.txt")"
+""", """  echo "entrées lues (non vérifiées) : $(wc -l < "$x/entrees.txt")"
+  [ "$(sort -u "$x/entrees.txt" | wc -l)" = 4 ] && [ "$(wc -l < "$x/entrees.txt")" = 4 ] || { echo "REFUS : quatre entrées distinctes attendues"; exit 1; }
+""", 1),
+    (" sbuild-ubuntu2404.manifeste.json", "", 2),
+    ("workspace/sample-app.git", "workspace/caddy.git", 1),
+    ("sample-app.bundle", "caddy.bundle", 4),
+    ("rejeu-u24/verifier_deb.py", "rejeu-caddy/verifier_image.py", 1),
+    ("verifier_deb.py", "verifier_image.py", 5),
+    (" '$URL_TSA' /home/replay/u24rv/noble-amd64-go-node.tar\"", " '$URL_TSA'\"", 1),
+    ("sur 'rm -rf -- /home/replay/u24rv/r3 && mkdir -m 0700 /home/replay/u24rv/r3'", "sur 'mkdir -p -m 0700 /home/replay/u24rv && rm -rf -- /home/replay/u24rv/r3 && mkdir -m 0700 /home/replay/u24rv/r3'", 1),
+    ("""  # en root (corrigé avant tout lancement, après b50b6ad) : go mod vendor laisse des modules en lecture seule, et un sbuild
+  # interrompu des fichiers des subuid, que replay ne peut pas supprimer ; chemins littéraux
+  sur 'sudo rm -rf --one-file-system -- /home/replay/u24rv/r4 /var/tmp/u24rv-r4 && ""","""  # en root : rebuild.sh y écrit en root ; racine de BuildKit d'un passage précédent vidée aussi, pour la place ; chemins littéraux
+  sur 'sudo rm -rf --one-file-system -- /home/replay/u24rv/r4 /var/lib/caddyrv-buildkit && """, 1),
+    (" --uid=replay --gid=replay /bin/bash", " /bin/bash", 2),
+    ("rebuild_deb.sh", "rebuild.sh", 12),
+    ("""$(date -u -d "$fo" +%s) ))""", """$(date -u -d "$fo" +%s) + 86400 ))""", 1),
+    ("REFUS : fin du build postérieure à maintenant", "REFUS : moins de 24 h depuis la fin du build", 1),
+    (" ; sans délai minimal (dérogation du 28/12/2026, politique, section 3), mais après finishedOn", " ; pas avant finishedOn + 24 h (politique, section 3)", 1),
+    ('manifeste_reconstruit=$DEB_DIGEST" "$R', 'image_reconstruite=$DEB_DIGEST ([0-9]* s)" "$R', 1),
+    ("politique-replay-deb.md", "politique-replay-caddy.md", 8),
+    ("politique-replay-u24.md", "politique-replay-caddy.md", 2),
+    ("vsa_deb.py", "vsa.py", 17),
+    ("""p["verifiedLevels"] == ["POC_REPLAY_BIT_IDENTIQUE"]""", """p["verifiedLevels"] == ["SLSA_BUILD_LEVEL_3", "POC_REPLAY_BIT_IDENTIQUE"]""", 1),
+    ("rejeu-u24", "rejeu-caddy", 13),
+    ("builds/vsa/sample-app-ubuntu2404", "builds/vsa/caddy", 1),
+    ("supply-chain-poc/16/u24-rv", "supply-chain-poc/21/caddy-rv", 17),
+    ("poc/bricks/16-matrice-complete", "poc/bricks/21-applications", 2),
+    ("u24-rv-", "caddy-rv-", 22),
+    ("u24rv", "caddyrv", 36),
+    ("DEB_SUJET", "IMAGE_SUJET", 21),
+    ("DEB_DIGEST", "IMAGE_DIGEST", 16),
+    ("horodatés du deb", "horodatés de l'image", 1),
+    ("la politique du deb", "la politique de caddy", 1),
+    ("VSA du deb dans Zot (préparée à sec le 12/11/2026 à partir de 11:58:09 UTC ; après S5b et vsa)", "VSA de caddy dans Zot", 1),
+    ("descripteur du layout du deb", "descripteur de l'image", 1),
+    ("referrers du deb", "referrers de l'image", 4),
+    ("""  local k; k=$(grep -c '^KO ' <<< "$o" || true)
+""", """  local k j=2; k=$(grep -c '^KO ' <<< "$o" || true)
+  [ "$(date -u +%s)" -ge $(( $(date -u -d "$(sur "sed -n 's/^finishedOn=//p' /home/replay/caddyrv/r3/verifie.txt")" +%s) + 86400 )) ] || j=3   # délai de 24 h pas encore écoulé
+""", 1),
+    ("""[ "$k" = 2 ] &&""", """[ "$k" -ge 2 ] && [ "$k" -le "$j" ] &&""", 1),
+    ("""     && grep -q '"verificationResult": "PASSED"' <<< "$o" && grep -q '"vsa.py": "[0-9a-f]\\{64\\}"' <<< "$o" \\
+""", "", 1),
+    (""" \\
+     && grep -q '^OK   timeVerified .* postérieur à finishedOn' <<< "$o" && grep -q '"go": "go1.26.10"' <<< "$o"; then""", """ \\
+     && { [ "$k" = 2 ] || grep -q '^KO   timeVerified .* au moins 24 h après finishedOn' <<< "$o"; }; then""", 1),
+    ("(2 KO : lien établi au départ et à la fin ; postérieure à finishedOn ; go1.26.10), énoncé construit mais non écrit, clé présente", "($k KO : lien établi au départ et à la fin, et délai de 24 h s'il n'est pas écoulé), aucun énoncé, clé présente", 1),
+    ("""Attendu (délai de 24 h levé) : refus, exactement sur les deux conditions que la
+  # répétition ne peut pas tenir (lien établi au départ et à la fin), postérieure à finishedOn, Go du domaine go1.26.10, et aucun énoncé écrit""",
+     """Attendu : refus, sur les deux conditions que la répétition ne peut pas tenir (lien établi
+  # au départ et à la fin), sur le délai de 24 h s'il n'est pas écoulé, et aucun énoncé écrit""", 1),
+]
+
+ENTETE_HOTE = """#!/usr/bin/env bash
+# Brique 21, étape D : rejeu de l'image de caddy dans sc-replay et VSA. GÉNÉRÉ par rejeu-caddy-copie.py depuis rejeu-u24.sh de la
+# brique 16. Ne pas éditer à la main : modifier le générateur. Dessin et prédictions : resultats/d1-rejeu-dessin.md.
+# Étapes, chacune sur accord nommé du propriétaire :
+#   transporter, verifier, repetition, vsa_essai   session A (lectures anonymes de Zot et de Forgejo ; sudo dans la VM ; rien signé)
+#   rebuild                             session B, pas avant la fin du build + 24 h (virsh domif-setlink : lien coupé)
+#   vsa, pousser_vsa, lire_vsa          session B, après la poussée git qui fige la politique
+# Usage (racine du dépôt) : mise exec -- bash poc/bricks/21-applications/rejeu-caddy.sh <étape>   (journal :
+#   resultats/caddy-rv-<étape>.log, refusé s'il existe ; adresses de Zot et de la VM masquées)
+"""
+
 ENTETE = """# Brique 21, étape D : {} GÉNÉRÉ par rejeu-caddy-copie.py depuis {} de la brique 10
 # (différences : resultats/rejeu-caddy-copie.diff). Ne pas éditer à la main : modifier le générateur.
 """
@@ -146,10 +236,24 @@ for orig, copie, regles, objet, borne in COPIES:
         ko += 1
     sorties[f"{D}/rejeu-caddy/{copie}"] = t
     diffs += difflib.unified_diff(a.splitlines(keepends=True), t.splitlines(keepends=True), orig, copie, n=0)
+U24 = "poc/bricks/16-matrice-complete/rejeu-u24.sh"
+a = open(U24, encoding="utf-8").read()
+t = a[a.index("set -euo pipefail\n"):]
+for vieux, neuf, fois in HOTE:
+    n = t.count(vieux)
+    if n != fois:
+        print(f"KO   rejeu-u24.sh : {n} fois au lieu de {fois} : {vieux[:110]!r}")
+        ko += 1
+    t = t.replace(vieux, neuf)
+for m in re.finditer(r"sample-app|u24|ubuntu|noble|sbuild|\bdeb\b|_deb\b|DEB_|matrice", t):
+    print(f"KO   rejeu-caddy.sh : reste {m.group(0)!r} : {t[max(0, m.start() - 70):m.end() + 30]!r}")
+    ko += 1
+sorties[f"{D}/rejeu-caddy.sh"] = ENTETE_HOTE + t
+diffs += difflib.unified_diff(a.splitlines(keepends=True), (ENTETE_HOTE + t).splitlines(keepends=True), "rejeu-u24.sh", "rejeu-caddy.sh", n=0)
 if ko:
     sys.exit(f"{ko} écart(s) : rien écrit")
 os.makedirs(f"{D}/rejeu-caddy", exist_ok=True)
 for chemin, t in sorties.items():
     open(chemin, "w", encoding="utf-8").write(t)
 open(f"{D}/resultats/rejeu-caddy-copie.diff", "w", encoding="utf-8").write("".join(diffs))
-print("écrits :", ", ".join(sorted(sorties)), f"; règles : {sum(len(c[2]) for c in COPIES)}, toutes utilisées")
+print("écrits :", ", ".join(sorted(sorties)), f"; règles : {sum(len(c[2]) for c in COPIES) + len(HOTE)}, toutes utilisées")

@@ -143,7 +143,7 @@ etape_rebuild() { # $1 : ligne ajoutée après l'extraction des sources (négati
     env -i PATH="$C/outils/buildkit-nix/bin:$C/outils/runc-nix/bin:$ORAS:/usr/bin:/bin" HOME="$W/maison" XDG_RUNTIME_DIR="$W/maison" USER=essai DOCKER_CONFIG="$W/vide" \
     GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$(mise which rootlesskit)" --state-dir="$W/rk$1" --net=none sh -c 'mount --bind "$1" /tmp && exec bash "$2"' sh "$W/tmp$1" "$s" > "$R/journal" 2>&1
   c=$(cat "$R/code"); systemctl --user revert poc21rejeu.slice 2> /dev/null
-  grep -E '^cgroup' "$R/journal"; sed 's/^/  /' "$R/resultat.txt" | cut -c1-260
+  grep -E '^cgroup' "$R/journal"; sed -e '/^porteuse_\|^sortie_invite/d' -e 's/^/  /' "$R/resultat.txt" | cut -c1-260   # interfaces de l'hôte : sans objet ici, non journalisées
   [ "$c" = 0 ] || { echo "code $c ; fin des journaux :"; tail -5 "$R/journal" | cut -c1-300; tail -15 "$R/rebuild.log" | cut -c1-300; }
   echo "place écrite sur /home, plus grande valeur vue (chaque seconde, autres programmes compris) : $(cat "$R/disque") Mo ; mémoire non récupérable : $(cat "$R/ferme") Mo"
 }

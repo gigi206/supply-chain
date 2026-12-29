@@ -1,0 +1,9 @@
+# caddy-scan-banc.sh, 2026-12-29T23:13:24Z, dépôt ab3e5a1c, script 0d9e9e20d1862fcb
+lignes ajoutées : 6 ; retirées : 0
+OK   script actuel : 0|ARTEFACT|image, 148 PURL versionnées dans l'artefact seul
+OK   corrigé, sans version attendue : inchangé : 0|ARTEFACT|image, 148 PURL versionnées dans l'artefact seul
+OK   corrigé, version présente : 0|VERSION|pkg:golang/github.com/caddyserver/caddy@v2.11.9#v2 présente dans l'artefact seul
+OK   corrigé, autre version attendue : 1|version de l'application absente du SBOM de l'artefact seul : pkg:golang/github.com/caddyserver/caddy@v2.11.8#v2
+OK   script actuel, version illisible : passe : 0|ARTEFACT
+OK   corrigé, version illisible : refusée : 1|version de l'application absente du SBOM de l'artefact seul : pkg:golang/github.com/caddyserver/caddy@v2.11.9#v2
+# fin 2026-12-29T23:13:36Z ; bilan : 6 OK, 0 KO

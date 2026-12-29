@@ -144,3 +144,355 @@
 @@ -88 +90 @@
 -        "policy": {"uri": POLITIQUE_URI, "digest": {"sha256": sha256("politique-replay.md")}},
 +        "policy": {"uri": POLITIQUE_URI, "digest": {"sha256": sha256("politique-replay-caddy.md")}},
+--- rejeu-u24.sh
++++ rejeu-caddy.sh
+@@ -2,3 +2,3 @@
+-# Brique 16, Ubuntu 24.04, RV : rejeu du deb noble 9a39e898 dans sc-replay et VSA. GÉNÉRÉ par u24-rv-copie.py depuis le script de
+-# rejeu de Debian 12 (remplacements listés dans resultats/u24-rv-copie.diff). Ne pas éditer à la main : modifier le générateur.
+-# Dessin et prédictions : resultats/u24-rv-dessin.md. Étapes, chacune sur accord nommé du propriétaire :
++# Brique 21, étape D : rejeu de l'image de caddy dans sc-replay et VSA. GÉNÉRÉ par rejeu-caddy-copie.py depuis rejeu-u24.sh de la
++# brique 16. Ne pas éditer à la main : modifier le générateur. Dessin et prédictions : resultats/d1-rejeu-dessin.md.
++# Étapes, chacune sur accord nommé du propriétaire :
+@@ -6 +6 @@
+-#   rebuild                             session B, sans délai minimal (dérogation) (virsh domif-setlink : lien coupé)
++#   rebuild                             session B, pas avant la fin du build + 24 h (virsh domif-setlink : lien coupé)
+@@ -8,2 +8,2 @@
+-# Usage (racine du dépôt) : mise exec -- bash poc/bricks/16-matrice-complete/rejeu-u24.sh <étape>   (journal :
+-#   resultats/u24-rv-<étape>.log, refusé s'il existe ; adresses de Zot et de la VM masquées)
++# Usage (racine du dépôt) : mise exec -- bash poc/bricks/21-applications/rejeu-caddy.sh <étape>   (journal :
++#   resultats/caddy-rv-<étape>.log, refusé s'il existe ; adresses de Zot et de la VM masquées)
+@@ -14,7 +14,7 @@
+-T=$HOME/.cache/supply-chain-poc/16/u24-rv
+-# sujet et invocation lus dans le journal de D2, jamais recopiés
+-DEB_DIGEST=$(sed -n 's/^ *publiée : [^ ]*builds\/sample-app-ubuntu2404@\(sha256:[0-9a-f]\{64\}\) .*/\1/p' "$R/u24-d2-build.log")
+-INVOCATION=$(sed -n 's/^ *uid du PipelineRun : \([0-9a-f-]\{36\}\)$/\1/p' "$R/u24-d2-build.log")
+-[[ $DEB_DIGEST =~ ^sha256:[0-9a-f]{64}$ && $INVOCATION =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]] \
+-  || { echo "REFUS : sujet ou invocation illisibles dans u24-d2-build.log" >&2; exit 1; }
+-DEB_SUJET=builds/sample-app-ubuntu2404@$DEB_DIGEST
++T=$HOME/.cache/supply-chain-poc/21/caddy-rv
++# sujet et invocation lus dans le journal de la construction (étape C), jamais recopiés
++IMAGE_DIGEST=$(sed -n 's/^IMAGE : [^ ]*builds\/caddy@\(sha256:[0-9a-f]\{64\}\)$/\1/p' "$R/caddy-plateforme-construire.log")
++INVOCATION=$(sed -n 's/^c2-caddy-1 créé à [^ ]*, uid \([0-9a-f-]\{36\}\)$/\1/p' "$R/caddy-plateforme-construire.log")
++[[ $IMAGE_DIGEST =~ ^sha256:[0-9a-f]{64}$ && $INVOCATION =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]] \
++  || { echo "REFUS : sujet ou invocation illisibles dans caddy-plateforme-construire.log" >&2; exit 1; }
++IMAGE_SUJET=builds/caddy@$IMAGE_DIGEST
+@@ -35,2 +35,2 @@
+-vider() { # chemin littéral sous ~/.cache/supply-chain-poc/16/u24-rv seulement (jamais une variable vide ni un autre dossier)
+-  case $1 in "$HOME"/.cache/supply-chain-poc/16/u24-rv/?*) find "$1" -delete 2> /dev/null || true ;; *) echo "REFUS : vider $1" >&2; exit 1 ;; esac
++vider() { # chemin littéral sous ~/.cache/supply-chain-poc/21/caddy-rv seulement (jamais une variable vide ni un autre dossier)
++  case $1 in "$HOME"/.cache/supply-chain-poc/21/caddy-rv/?*) find "$1" -delete 2> /dev/null || true ;; *) echo "REFUS : vider $1" >&2; exit 1 ;; esac
+@@ -43 +43 @@
+-  vider ~/.cache/supply-chain-poc/16/u24-rv/transport && mkdir -p "$x/layout" && chmod 0700 "$x"
++  vider ~/.cache/supply-chain-poc/21/caddy-rv/transport && mkdir -p "$x/layout" && chmod 0700 "$x"
+@@ -45,2 +45,2 @@
+-  oc "$DEB_SUJET" sujet
+-  oc "${DEB_SUJET%@*}:${DEB_DIGEST/:/-}.att" att
++  oc "$IMAGE_SUJET" sujet
++  oc "${IMAGE_SUJET%@*}:${IMAGE_DIGEST/:/-}.att" att
+@@ -48 +48 @@
+-  for t in $(oras repo tags --ca-file "$CA" "$ZOT/horodatage/bundles" | grep "^${DEB_DIGEST#sha256:}-"); do
++  for t in $(oras repo tags --ca-file "$CA" "$ZOT/horodatage/bundles" | grep "^${IMAGE_DIGEST#sha256:}-"); do
+@@ -51 +51 @@
+-  echo "bundles horodatés du deb : $n"
++  echo "bundles horodatés de l'image : $n"
+@@ -53 +53 @@
+-  for t in $(oras manifest fetch --ca-file "$CA" "$ZOT/${DEB_SUJET%@*}:${DEB_DIGEST/:/-}.att" \
++  for t in $(oras manifest fetch --ca-file "$CA" "$ZOT/${IMAGE_SUJET%@*}:${IMAGE_DIGEST/:/-}.att" \
+@@ -55 +55 @@
+-    oras blob fetch --ca-file "$CA" --output - "$ZOT/${DEB_SUJET%@*}@$t" | python3 -I -c '
++    oras blob fetch --ca-file "$CA" --output - "$ZOT/${IMAGE_SUJET%@*}@$t" | python3 -I -c '
+@@ -60,4 +60,2 @@
+-noms = {"tekton/tasks/construire-deb": "construire-deb", "tekton/tasks/preparer-deb": "preparer-deb",
+-        "builds/builders/sbuild-ubuntu2404": "sbuild-ubuntu2404", "plateforme/outils-prefetch": "outils-prefetch",
+-        "builds/fermetures/sample-app-ubuntu2404": "fermeture-deb", "builds/fermetures/sample-app-sources": "fermeture-sources",
+-        "entrees/sample-app/packaging-deb": "packaging"}
++noms = {"tekton/tasks/construire-image": "construire-image", "tekton/tasks/preparer-entrees": "preparer-entrees",
++        "builds/fermetures/caddy": "fermeture", "plateforme/builder-go-voie-d": "builder-go-voie-d"}
+@@ -69,0 +68 @@
++  [ "$(sort -u "$x/entrees.txt" | wc -l)" = 4 ] && [ "$(wc -l < "$x/entrees.txt")" = 4 ] || { echo "REFUS : quatre entrées distinctes attendues"; exit 1; }
+@@ -71,5 +70 @@
+-    if [ "$nom" = sbuild-ubuntu2404 ]; then   # image de build : manifeste seul (le chroot est reconstruit dans le domaine)
+-      oras manifest fetch --ca-file "$CA" "$ZOT/$ref" > "$x/sbuild-ubuntu2404.manifeste.json" && echo "manifeste seul : $ref"
+-    else
+-      oc "$ref" "$nom"
+-    fi
++    oc "$ref" "$nom"
+@@ -77,4 +72,4 @@
+-  vider ~/.cache/supply-chain-poc/16/u24-rv/transport/entrees.txt
+-  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 git -c http.sslCAInfo="$CA" clone -q --mirror "https://${ZOT%:*}:3000/workspace/sample-app.git" "$x/git" < /dev/null
+-  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null git -C "$x/git" bundle create -q "$x/sample-app.bundle" --all < /dev/null && vider ~/.cache/supply-chain-poc/16/u24-rv/transport/git
+-  echo "bundle git : $(du -h "$x/sample-app.bundle" | cut -f1) (toutes les références)"
++  vider ~/.cache/supply-chain-poc/21/caddy-rv/transport/entrees.txt
++  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 git -c http.sslCAInfo="$CA" clone -q --mirror "https://${ZOT%:*}:3000/workspace/caddy.git" "$x/git" < /dev/null
++  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null git -C "$x/git" bundle create -q "$x/caddy.bundle" --all < /dev/null && vider ~/.cache/supply-chain-poc/21/caddy-rv/transport/git
++  echo "bundle git : $(du -h "$x/caddy.bundle" | cut -f1) (toutes les références)"
+@@ -83,3 +78,3 @@
+-  cp "$h/rejeu-u24/verifier_deb.py" "$x/"
+-  ( cd "$x" && sha256sum chains.pub tsa-chaine.pem sample-app.bundle sbuild-ubuntu2404.manifeste.json verifier_deb.py \
+-      && tar -cf r3.tar layout chains.pub tsa-chaine.pem sample-app.bundle sbuild-ubuntu2404.manifeste.json verifier_deb.py )
++  cp "$h/rejeu-caddy/verifier_image.py" "$x/"
++  ( cd "$x" && sha256sum chains.pub tsa-chaine.pem caddy.bundle verifier_image.py \
++      && tar -cf r3.tar layout chains.pub tsa-chaine.pem caddy.bundle verifier_image.py )
+@@ -87,16 +82,15 @@
+-  sur 'rm -rf -- /home/replay/u24rv/r3 && mkdir -m 0700 /home/replay/u24rv/r3'
+-  scp -q "${SSH_OPTS[@]}" "$x/r3.tar" "replay@$VM_IP:/home/replay/u24rv/r3/" < /dev/null
+-  sur 'cd /home/replay/u24rv/r3 && tar -xf r3.tar && rm r3.tar && du -sh /home/replay/u24rv/r3 | cut -f1 | sed "s/^/taille dans la VM : /"'
+-  vider ~/.cache/supply-chain-poc/16/u24-rv/transport
+-}
+-
+-etape_verifier() { # DANS LA VM (verifier_deb.py, transporté ; son sha256 est journalisé)
+-  sur "cd /home/replay/u24rv/r3 && sha256sum verifier_deb.py && python3 -I verifier_deb.py '$DEB_SUJET' '$INVOCATION' '$URL_TSA' /home/replay/u24rv/noble-amd64-go-node.tar"
+-}
+-
+-transporter_r4() { # rebuild_deb.sh (ou sa copie de répétition) copié dans ~/u24rv/r4 de la VM, vidé d'abord
+-  # en root (corrigé avant tout lancement, après b50b6ad) : go mod vendor laisse des modules en lecture seule, et un sbuild
+-  # interrompu des fichiers des subuid, que replay ne peut pas supprimer ; chemins littéraux
+-  sur 'sudo rm -rf --one-file-system -- /home/replay/u24rv/r4 /var/tmp/u24rv-r4 && mkdir -m 0700 /home/replay/u24rv/r4'
+-  scp -q "${SSH_OPTS[@]}" "$1" "replay@$VM_IP:/home/replay/u24rv/r4/rebuild_deb.sh" < /dev/null
+-  echo "rebuild_deb.sh transporté : sha256 local $(sha256sum < "$1" | cut -c1-64) ; dans la VM $(sur 'sha256sum < /home/replay/u24rv/r4/rebuild_deb.sh | cut -c1-64')"
++  sur 'mkdir -p -m 0700 /home/replay/caddyrv && rm -rf -- /home/replay/caddyrv/r3 && mkdir -m 0700 /home/replay/caddyrv/r3'
++  scp -q "${SSH_OPTS[@]}" "$x/r3.tar" "replay@$VM_IP:/home/replay/caddyrv/r3/" < /dev/null
++  sur 'cd /home/replay/caddyrv/r3 && tar -xf r3.tar && rm r3.tar && du -sh /home/replay/caddyrv/r3 | cut -f1 | sed "s/^/taille dans la VM : /"'
++  vider ~/.cache/supply-chain-poc/21/caddy-rv/transport
++}
++
++etape_verifier() { # DANS LA VM (verifier_image.py, transporté ; son sha256 est journalisé)
++  sur "cd /home/replay/caddyrv/r3 && sha256sum verifier_image.py && python3 -I verifier_image.py '$IMAGE_SUJET' '$INVOCATION' '$URL_TSA'"
++}
++
++transporter_r4() { # rebuild.sh (ou sa copie de répétition) copié dans ~/caddyrv/r4 de la VM, vidé d'abord
++  # en root : rebuild.sh y écrit en root ; racine de BuildKit d'un passage précédent vidée aussi, pour la place ; chemins littéraux
++  sur 'sudo rm -rf --one-file-system -- /home/replay/caddyrv/r4 /var/lib/caddyrv-buildkit && mkdir -m 0700 /home/replay/caddyrv/r4'
++  scp -q "${SSH_OPTS[@]}" "$1" "replay@$VM_IP:/home/replay/caddyrv/r4/rebuild.sh" < /dev/null
++  echo "rebuild.sh transporté : sha256 local $(sha256sum < "$1" | cut -c1-64) ; dans la VM $(sur 'sha256sum < /home/replay/caddyrv/r4/rebuild.sh | cut -c1-64')"
+@@ -107,7 +101,7 @@
+-  sed -e '/^sleep 20 /d' -e '/non coupé"; exit 1; }$/d' "$h/rejeu-u24/rebuild_deb.sh" > "$c"
+-  echo "## lignes retirées de rejeu-u24/rebuild_deb.sh"; { diff "$h/rejeu-u24/rebuild_deb.sh" "$c" || true; } | sed -n 's/^< /  /p'
+-  [ "$(diff "$h/rejeu-u24/rebuild_deb.sh" "$c" | grep -c '^[<>]')" = 2 ] || { echo "REFUS : copie inattendue"; exit 1; }
+-  transporter_r4 "$c"; vider ~/.cache/supply-chain-poc/16/u24-rv/rebuild-repetition.sh
+-  sur 'sudo systemd-run --unit=u24rv-repetition --collect --wait --property=Type=exec --uid=replay --gid=replay /bin/bash /home/replay/u24rv/r4/rebuild_deb.sh' 2>&1 | tail -4 || true
+-  echo "## résultat (écrit dans la VM)"; sur 'cat /home/replay/u24rv/r4/resultat.txt'
+-  echo "## journal (fin)"; sur 'tail -25 /home/replay/u24rv/r4/rebuild.log'
++  sed -e '/^sleep 20 /d' -e '/non coupé"; exit 1; }$/d' "$h/rejeu-caddy/rebuild.sh" > "$c"
++  echo "## lignes retirées de rejeu-caddy/rebuild.sh"; { diff "$h/rejeu-caddy/rebuild.sh" "$c" || true; } | sed -n 's/^< /  /p'
++  [ "$(diff "$h/rejeu-caddy/rebuild.sh" "$c" | grep -c '^[<>]')" = 2 ] || { echo "REFUS : copie inattendue"; exit 1; }
++  transporter_r4 "$c"; vider ~/.cache/supply-chain-poc/21/caddy-rv/rebuild-repetition.sh
++  sur 'sudo systemd-run --unit=caddyrv-repetition --collect --wait --property=Type=exec /bin/bash /home/replay/caddyrv/r4/rebuild.sh' 2>&1 | tail -4 || true
++  echo "## résultat (écrit dans la VM)"; sur 'cat /home/replay/caddyrv/r4/resultat.txt'
++  echo "## journal (fin)"; sur 'tail -25 /home/replay/caddyrv/r4/rebuild.log'
+@@ -115,4 +109,4 @@
+-  sur "grep -qx 'verdict=PASSED' /home/replay/u24rv/r4/resultat.txt" && echo "bilan : PASSED (répétition, non comptée)" || { echo "bilan : pas de PASSED"; exit 1; }
+-}
+-
+-etape_rebuild() { # lien COUPÉ (modèle : etape_rebuild de la 10, R4) ; sans délai minimal (dérogation du 28/12/2026, politique, section 3), mais après finishedOn
++  sur "grep -qx 'verdict=PASSED' /home/replay/caddyrv/r4/resultat.txt" && echo "bilan : PASSED (répétition, non comptée)" || { echo "bilan : pas de PASSED"; exit 1; }
++}
++
++etape_rebuild() { # lien COUPÉ (modèle : etape_rebuild de la 10, R4) ; pas avant finishedOn + 24 h (politique, section 3)
+@@ -120 +114 @@
+-  fo=$(sur "sed -n 's/^finishedOn=//p' /home/replay/u24rv/r3/verifie.txt")
++  fo=$(sur "sed -n 's/^finishedOn=//p' /home/replay/caddyrv/r3/verifie.txt")
+@@ -122,2 +116,2 @@
+-  if [ "$(date -u +%s)" -lt $(( $(date -u -d "$fo" +%s) )) ]; then
+-    echo "REFUS : fin du build postérieure à maintenant ($fo, provenance vérifiée)"; exit 1
++  if [ "$(date -u +%s)" -lt $(( $(date -u -d "$fo" +%s) + 86400 )) ]; then
++    echo "REFUS : moins de 24 h depuis la fin du build ($fo, provenance vérifiée)"; exit 1
+@@ -126 +120 @@
+-  transporter_r4 "$h/rejeu-u24/rebuild_deb.sh"
++  transporter_r4 "$h/rejeu-caddy/rebuild.sh"
+@@ -134 +128 @@
+-  sur 'sudo systemd-run --unit=u24rv-rebuild --collect --property=Type=exec --uid=replay --gid=replay /bin/bash /home/replay/u24rv/r4/rebuild_deb.sh' 2>&1 | tail -1
++  sur 'sudo systemd-run --unit=caddyrv-rebuild --collect --property=Type=exec /bin/bash /home/replay/caddyrv/r4/rebuild.sh' 2>&1 | tail -1
+@@ -151 +145 @@
+-  echo "## sortie de rebuild_deb.sh : $(sur "sed -n 's/^sortie=//p' /home/replay/u24rv/r4/resultat.txt" || true)"
++  echo "## sortie de rebuild.sh : $(sur "sed -n 's/^sortie=//p' /home/replay/caddyrv/r4/resultat.txt" || true)"
+@@ -153,2 +147,2 @@
+-  sur 'cat /home/replay/u24rv/r4/resultat.txt'
+-  fin=$(sur "sed -n 's/^fin=//p' /home/replay/u24rv/r4/resultat.txt")
++  sur 'cat /home/replay/caddyrv/r4/resultat.txt'
++  fin=$(sur "sed -n 's/^fin=//p' /home/replay/caddyrv/r4/resultat.txt")
+@@ -160 +154 @@
+-  echo "## journal (fin)"; sur 'tail -25 /home/replay/u24rv/r4/rebuild.log'
++  echo "## journal (fin)"; sur 'tail -25 /home/replay/caddyrv/r4/rebuild.log'
+@@ -162 +156 @@
+-  sur "grep -qx 'verdict=PASSED' /home/replay/u24rv/r4/resultat.txt" || ok=1
++  sur "grep -qx 'verdict=PASSED' /home/replay/caddyrv/r4/resultat.txt" || ok=1
+@@ -166 +160 @@
+-transporter_r5() { # politique (fichier $1) et vsa_deb.py copiés dans ~/u24rv/r5 de la VM, vidé d'abord (~/u24rv/r3 et r4 non touchés)
++transporter_r5() { # politique (fichier $1) et vsa.py copiés dans ~/caddyrv/r5 de la VM, vidé d'abord (~/caddyrv/r3 et r4 non touchés)
+@@ -168,12 +162,12 @@
+-  vider ~/.cache/supply-chain-poc/16/u24-rv/r5 && mkdir -p "$x" && chmod 0700 "$x"
+-  cp "$1" "$x/politique-replay-deb.md" && cp "$h/rejeu-u24/vsa_deb.py" "$x/"
+-  ( cd "$x" && sha256sum politique-replay-deb.md vsa_deb.py && tar -cf r5.tar politique-replay-deb.md vsa_deb.py )
+-  sur 'rm -rf -- /home/replay/u24rv/r5 && mkdir -m 0700 /home/replay/u24rv/r5'
+-  scp -q "${SSH_OPTS[@]}" "$x/r5.tar" "replay@$VM_IP:/home/replay/u24rv/r5/" < /dev/null
+-  sur 'cd /home/replay/u24rv/r5 && tar -xf r5.tar && rm r5.tar && sha256sum vsa_deb.py politique-replay-deb.md'
+-  vider ~/.cache/supply-chain-poc/16/u24-rv/r5
+-}
+-
+-etape_vsa_essai() { # essai de vsa_deb.py (levier e), RIEN SIGNÉ : politique de l'arbre de travail (projet, non figée), résultat de
+-  # la répétition (lien établi). Attendu (délai de 24 h levé) : refus, exactement sur les deux conditions que la
+-  # répétition ne peut pas tenir (lien établi au départ et à la fin), postérieure à finishedOn, Go du domaine go1.26.10, et aucun énoncé écrit
++  vider ~/.cache/supply-chain-poc/21/caddy-rv/r5 && mkdir -p "$x" && chmod 0700 "$x"
++  cp "$1" "$x/politique-replay-caddy.md" && cp "$h/rejeu-caddy/vsa.py" "$x/"
++  ( cd "$x" && sha256sum politique-replay-caddy.md vsa.py && tar -cf r5.tar politique-replay-caddy.md vsa.py )
++  sur 'rm -rf -- /home/replay/caddyrv/r5 && mkdir -m 0700 /home/replay/caddyrv/r5'
++  scp -q "${SSH_OPTS[@]}" "$x/r5.tar" "replay@$VM_IP:/home/replay/caddyrv/r5/" < /dev/null
++  sur 'cd /home/replay/caddyrv/r5 && tar -xf r5.tar && rm r5.tar && sha256sum vsa.py politique-replay-caddy.md'
++  vider ~/.cache/supply-chain-poc/21/caddy-rv/r5
++}
++
++etape_vsa_essai() { # essai de vsa.py (levier e), RIEN SIGNÉ : politique de l'arbre de travail (projet, non figée), résultat de
++  # la répétition (lien établi). Attendu : refus, sur les deux conditions que la répétition ne peut pas tenir (lien établi
++  # au départ et à la fin), sur le délai de 24 h s'il n'est pas écoulé, et aucun énoncé écrit
+@@ -181,3 +175,3 @@
+-  transporter_r5 "$h/rejeu-u24/politique-replay-u24.md"
+-  echo "## vsa_deb.py (dans la VM, unshare -rn), sur le résultat de la répétition"
+-  o=$(sur "cd /home/replay/u24rv/r5 && unshare -rn python3 -I vsa_deb.py '$REG_NOM' '$DEB_SUJET' '$INVOCATION' 'essai-non-figee' '$URL_TSA'; echo \"code \$?\"; ls enonce.json 2>/dev/null || echo 'aucun énoncé'")
++  transporter_r5 "$h/rejeu-caddy/politique-replay-caddy.md"
++  echo "## vsa.py (dans la VM, unshare -rn), sur le résultat de la répétition"
++  o=$(sur "cd /home/replay/caddyrv/r5 && unshare -rn python3 -I vsa.py '$REG_NOM' '$IMAGE_SUJET' '$INVOCATION' 'essai-non-figee' '$URL_TSA'; echo \"code \$?\"; ls enonce.json 2>/dev/null || echo 'aucun énoncé'")
+@@ -188,3 +182,3 @@
+-  local k; k=$(grep -c '^KO ' <<< "$o" || true)
+-  if grep -qx 'code 1' <<< "$o" && grep -qx 'aucun énoncé' <<< "$o" && [ "$k" = 2 ] && [ "$(grep -c '^présent, non lu' <<< "$cle")" = 3 ] \
+-     && grep -q '"verificationResult": "PASSED"' <<< "$o" && grep -q '"vsa_deb.py": "[0-9a-f]\{64\}"' <<< "$o" \
++  local k j=2; k=$(grep -c '^KO ' <<< "$o" || true)
++  [ "$(date -u +%s)" -ge $(( $(date -u -d "$(sur "sed -n 's/^finishedOn=//p' /home/replay/caddyrv/r3/verifie.txt")" +%s) + 86400 )) ] || j=3   # délai de 24 h pas encore écoulé
++  if grep -qx 'code 1' <<< "$o" && grep -qx 'aucun énoncé' <<< "$o" && [ "$k" -ge 2 ] && [ "$k" -le "$j" ] && [ "$(grep -c '^présent, non lu' <<< "$cle")" = 3 ] \
+@@ -192,2 +186,2 @@
+-     && grep -q '^OK   timeVerified .* postérieur à finishedOn' <<< "$o" && grep -q '"go": "go1.26.10"' <<< "$o"; then
+-    echo "bilan : refus attendu (2 KO : lien établi au départ et à la fin ; postérieure à finishedOn ; go1.26.10), énoncé construit mais non écrit, clé présente"
++     && { [ "$k" = 2 ] || grep -q '^KO   timeVerified .* au moins 24 h après finishedOn' <<< "$o"; }; then
++    echo "bilan : refus attendu ($k KO : lien établi au départ et à la fin, et délai de 24 h s'il n'est pas écoulé), aucun énoncé, clé présente"
+@@ -199,4 +193,4 @@
+-etape_vsa() { # DANS LA VM, sous unshare -rn : rejeu-u24/vsa_deb.py (énoncé), signé par la clé du domaine comme etape_vsa de la 10 ;
+-  # énoncé et bundle archivés dans resultats/. POLITIQUE_COMMIT : commit qui fige rejeu-u24/politique-replay-deb.md, déjà poussé ;
+-  # vsa_deb.py doit être celui de HEAD, poussé (son sha256 entre dans verifier.version). Rien n'est poussé dans Zot ici.
+-  local c=${POLITIQUE_COMMIT:?commit qui fige la politique du deb} f=poc/bricks/16-matrice-complete/rejeu-u24/politique-replay-u24.md u x=${T:?}/politique
++etape_vsa() { # DANS LA VM, sous unshare -rn : rejeu-caddy/vsa.py (énoncé), signé par la clé du domaine comme etape_vsa de la 10 ;
++  # énoncé et bundle archivés dans resultats/. POLITIQUE_COMMIT : commit qui fige rejeu-caddy/politique-replay-caddy.md, déjà poussé ;
++  # vsa.py doit être celui de HEAD, poussé (son sha256 entre dans verifier.version). Rien n'est poussé dans Zot ici.
++  local c=${POLITIQUE_COMMIT:?commit qui fige la politique de caddy} f=poc/bricks/21-applications/rejeu-caddy/politique-replay-caddy.md u x=${T:?}/politique
+@@ -204 +198 @@
+-  [ -z "$(git -C "$h" status --porcelain -- rejeu-u24/vsa_deb.py)" ] || { echo "REFUS : rejeu-u24/vsa_deb.py modifié hors commit"; exit 1; }
++  [ -z "$(git -C "$h" status --porcelain -- rejeu-caddy/vsa.py)" ] || { echo "REFUS : rejeu-caddy/vsa.py modifié hors commit"; exit 1; }
+@@ -206,2 +200,2 @@
+-  grep -q '^OK   sortie de la VM inchangée' "$R/u24-rv-rebuild.log" && grep -q '^OK   rebuild terminé' "$R/u24-rv-rebuild.log" \
+-    && grep -q '^bilan : PASSED' "$R/u24-rv-rebuild.log" || { echo "REFUS : rebuild non valable hors ligne (resultats/u24-rv-rebuild.log)"; exit 1; }
++  grep -q '^OK   sortie de la VM inchangée' "$R/caddy-rv-rebuild.log" && grep -q '^OK   rebuild terminé' "$R/caddy-rv-rebuild.log" \
++    && grep -q '^bilan : PASSED' "$R/caddy-rv-rebuild.log" || { echo "REFUS : rebuild non valable hors ligne (resultats/caddy-rv-rebuild.log)"; exit 1; }
+@@ -209 +203 @@
+-  grep -qx "manifeste_reconstruit=$DEB_DIGEST" "$R/u24-rv-rebuild.log" || { echo "REFUS : resultats/u24-rv-rebuild.log ne porte pas sur $DEB_DIGEST"; exit 1; }
++  grep -qx "image_reconstruite=$IMAGE_DIGEST ([0-9]* s)" "$R/caddy-rv-rebuild.log" || { echo "REFUS : resultats/caddy-rv-rebuild.log ne porte pas sur $IMAGE_DIGEST"; exit 1; }
+@@ -211,2 +205,2 @@
+-  mkdir -p "$x" && git -C "$h" show "$c:$f" > "$x/politique-replay-deb.md"
+-  ! grep -qiE 'non figé|projet du|à décider|question au propriétaire' "$x/politique-replay-deb.md" \
++  mkdir -p "$x" && git -C "$h" show "$c:$f" > "$x/politique-replay-caddy.md"
++  ! grep -qiE 'non figé|projet du|à décider|question au propriétaire' "$x/politique-replay-caddy.md" \
+@@ -215,4 +209,4 @@
+-  echo "vsa_deb.py de HEAD ($(git -C "$h" rev-parse --short HEAD)) : $(git -C "$h" show "HEAD:poc/bricks/16-matrice-complete/rejeu-u24/vsa_deb.py" | sha256sum | cut -c1-64)"
+-  transporter_r5 "$x/politique-replay-deb.md"; vider ~/.cache/supply-chain-poc/16/u24-rv/politique
+-  echo "## vsa_deb.py (dans la VM, unshare -rn)"
+-  sur "cd /home/replay/u24rv/r5 && unshare -rn python3 -I vsa_deb.py '$REG_NOM' '$DEB_SUJET' '$INVOCATION' '$u' '$URL_TSA'"
++  echo "vsa.py de HEAD ($(git -C "$h" rev-parse --short HEAD)) : $(git -C "$h" show "HEAD:poc/bricks/21-applications/rejeu-caddy/vsa.py" | sha256sum | cut -c1-64)"
++  transporter_r5 "$x/politique-replay-caddy.md"; vider ~/.cache/supply-chain-poc/21/caddy-rv/politique
++  echo "## vsa.py (dans la VM, unshare -rn)"
++  sur "cd /home/replay/caddyrv/r5 && unshare -rn python3 -I vsa.py '$REG_NOM' '$IMAGE_SUJET' '$INVOCATION' '$u' '$URL_TSA'"
+@@ -220 +214 @@
+-  sur bash -s "${DEB_DIGEST#sha256:}" "$TYPE_VSA" <<'EOS'
++  sur bash -s "${IMAGE_DIGEST#sha256:}" "$TYPE_VSA" <<'EOS'
+@@ -222 +216 @@
+-cd /home/replay/u24rv/r5
++cd /home/replay/caddyrv/r5
+@@ -235,7 +229,7 @@
+-  sur 'cat /home/replay/u24rv/r5/enonce.json' > "$R/u24-rv-vsa-enonce.json"
+-  sur 'cat /home/replay/u24rv/r5/vsa.bundle.json' > "$R/u24-rv-vsa.bundle.json"
+-  echo "## copies archivées"; ( cd "$R" && sha256sum u24-rv-vsa-enonce.json u24-rv-vsa.bundle.json )
+-}
+-
+-# ---- VSA du deb dans Zot (préparée à sec le 12/11/2026 à partir de 11:58:09 UTC ; après S5b et vsa) ----
+-DEPOT_VSA=builds/vsa/sample-app-ubuntu2404    # dérivé par la porte de la 08 (politique/porte/vsa.sh) : builds/<nom> -> builds/vsa/<nom>
++  sur 'cat /home/replay/caddyrv/r5/enonce.json' > "$R/caddy-rv-vsa-enonce.json"
++  sur 'cat /home/replay/caddyrv/r5/vsa.bundle.json' > "$R/caddy-rv-vsa.bundle.json"
++  echo "## copies archivées"; ( cd "$R" && sha256sum caddy-rv-vsa-enonce.json caddy-rv-vsa.bundle.json )
++}
++
++# ---- VSA de caddy dans Zot ----
++DEPOT_VSA=builds/vsa/caddy    # dérivé par la porte de la 08 (politique/porte/vsa.sh) : builds/<nom> -> builds/vsa/<nom>
+@@ -262 +256 @@
+-  [ -s "$R/u24-rv-vsa.bundle.json" ] && [ -s "$R/u24-rv-vsa-enonce.json" ] || { echo "REFUS : bundle ou énoncé de la VSA absent de resultats/ (étape vsa d'abord)"; exit 1; }
++  [ -s "$R/caddy-rv-vsa.bundle.json" ] && [ -s "$R/caddy-rv-vsa-enonce.json" ] || { echo "REFUS : bundle ou énoncé de la VSA absent de resultats/ (étape vsa d'abord)"; exit 1; }
+@@ -266,2 +260,2 @@
+-  vider ~/.cache/supply-chain-poc/16/u24-rv/pousser && (umask 077 && mkdir -p "$x")
+-  trap 'vider ~/.cache/supply-chain-poc/16/u24-rv/pousser' EXIT   # copie du mot de passe (auth.json) supprimée même en cas d'échec
++  vider ~/.cache/supply-chain-poc/21/caddy-rv/pousser && (umask 077 && mkdir -p "$x")
++  trap 'vider ~/.cache/supply-chain-poc/21/caddy-rv/pousser' EXIT   # copie du mot de passe (auth.json) supprimée même en cas d'échec
+@@ -269,2 +263,2 @@
+-  strace -f -qq -e trace=connect -o "$x/trace" cosign verify-blob-attestation --bundle "$R/u24-rv-vsa.bundle.json" --new-bundle-format \
+-    --key "$R10/vsa-cle-publique.pem" --insecure-ignore-tlog --type "$TYPE_VSA" --digest "${DEB_DIGEST#sha256:}" --digestAlg sha256 > "$x/v.err" 2>&1 || rc=$?
++  strace -f -qq -e trace=connect -o "$x/trace" cosign verify-blob-attestation --bundle "$R/caddy-rv-vsa.bundle.json" --new-bundle-format \
++    --key "$R10/vsa-cle-publique.pem" --insecure-ignore-tlog --type "$TYPE_VSA" --digest "${IMAGE_DIGEST#sha256:}" --digestAlg sha256 > "$x/v.err" 2>&1 || rc=$?
+@@ -273 +267 @@
+-  python3 -I - "$R/u24-rv-vsa.bundle.json" "$R/u24-rv-vsa-enonce.json" "${DEB_DIGEST#sha256:}" <<'EOP'
++  python3 -I - "$R/caddy-rv-vsa.bundle.json" "$R/caddy-rv-vsa-enonce.json" "${IMAGE_DIGEST#sha256:}" <<'EOP'
+@@ -278,2 +272,2 @@
+-      and p["verificationResult"] == "PASSED" and p["verifiedLevels"] == ["POC_REPLAY_BIT_IDENTIQUE"])
+-print(("OK   " if ok else "KO   ") + f"énoncé du bundle identique à u24-rv-vsa-enonce.json ; sujet {e['subject'][0]['name']}@sha256:{e['subject'][0]['digest']['sha256'][:12]}… ; "
++      and p["verificationResult"] == "PASSED" and p["verifiedLevels"] == ["SLSA_BUILD_LEVEL_3", "POC_REPLAY_BIT_IDENTIQUE"])
++print(("OK   " if ok else "KO   ") + f"énoncé du bundle identique à caddy-rv-vsa-enonce.json ; sujet {e['subject'][0]['name']}@sha256:{e['subject'][0]['digest']['sha256'][:12]}… ; "
+@@ -284,2 +278,2 @@
+-  # descripteur du layout du deb ; absent après une remise à zéro de Zot : refus, rien poussé
+-  s=$(anon -I -H 'Accept: application/vnd.oci.image.manifest.v1+json' "https://$ZOT/v2/${DEB_SUJET%@*}/manifests/$DEB_DIGEST" \
++  # descripteur de l'image ; absent après une remise à zéro de Zot : refus, rien poussé
++  s=$(anon -I -H 'Accept: application/vnd.oci.image.manifest.v1+json' "https://$ZOT/v2/${IMAGE_SUJET%@*}/manifests/$IMAGE_DIGEST" \
+@@ -287 +281 @@
+-    || { echo "REFUS : $DEB_SUJET absent de Zot (Zot remis à zéro ?)"; exit 1; }
++    || { echo "REFUS : $IMAGE_SUJET absent de Zot (Zot remis à zéro ?)"; exit 1; }
+@@ -289,5 +283,5 @@
+-  [ "$(python3 -I -c 'import json,sys; print(json.loads(sys.argv[1])["digest"])' "$s")" = "$DEB_DIGEST" ] || { echo "REFUS : digest du sujet différent"; exit 1; }
+-  ra=$(anon "https://$ZOT/v2/${DEB_SUJET%@*}/referrers/$DEB_DIGEST" | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin)["manifests"]))')
+-  ta=$(anon "https://$ZOT/v2/${DEB_SUJET%@*}/tags/list")
+-  echo "referrers du deb dans ${DEB_SUJET%@*}, avant : $ra"
+-  echo "étiquettes de ${DEB_SUJET%@*}, avant : $ta"
++  [ "$(python3 -I -c 'import json,sys; print(json.loads(sys.argv[1])["digest"])' "$s")" = "$IMAGE_DIGEST" ] || { echo "REFUS : digest du sujet différent"; exit 1; }
++  ra=$(anon "https://$ZOT/v2/${IMAGE_SUJET%@*}/referrers/$IMAGE_DIGEST" | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin)["manifests"]))')
++  ta=$(anon "https://$ZOT/v2/${IMAGE_SUJET%@*}/tags/list")
++  echo "referrers de l'image dans ${IMAGE_SUJET%@*}, avant : $ra"
++  echo "étiquettes de ${IMAGE_SUJET%@*}, avant : $ta"
+@@ -298,2 +292,2 @@
+-    "$TYPE_BUNDLE" "$(sha256sum < "$x/config.json" | cut -c1-64)" "$TYPE_BUNDLE" "$(sha256sum < "$R/u24-rv-vsa.bundle.json" | cut -c1-64)" \
+-    "$(wc -c < "$R/u24-rv-vsa.bundle.json")" "$s" "$TYPE_VSA" > "$x/manifeste.json"
++    "$TYPE_BUNDLE" "$(sha256sum < "$x/config.json" | cut -c1-64)" "$TYPE_BUNDLE" "$(sha256sum < "$R/caddy-rv-vsa.bundle.json" | cut -c1-64)" \
++    "$(wc -c < "$R/caddy-rv-vsa.bundle.json")" "$s" "$TYPE_VSA" > "$x/manifeste.json"
+@@ -301 +295 @@
+-  cp "$x/manifeste.json" "$R/u24-rv-vsa-manifeste.json"
++  cp "$x/manifeste.json" "$R/caddy-rv-vsa-manifeste.json"
+@@ -303 +297 @@
+-  oras blob push "${a[@]}" "$ZOT/$DEPOT_VSA" "$R/u24-rv-vsa.bundle.json" > /dev/null && echo "blob du bundle poussé"
++  oras blob push "${a[@]}" "$ZOT/$DEPOT_VSA" "$R/caddy-rv-vsa.bundle.json" > /dev/null && echo "blob du bundle poussé"
+@@ -306 +300 @@
+-  vider ~/.cache/supply-chain-poc/16/u24-rv/pousser
++  vider ~/.cache/supply-chain-poc/21/caddy-rv/pousser
+@@ -308 +302 @@
+-  echo "referrers du deb dans $DEPOT_VSA : $(anon "https://$ZOT/v2/$DEPOT_VSA/referrers/$DEB_DIGEST" | python3 -I -c 'import json,sys; print([(m.get("artifactType"), m["digest"]) for m in json.load(sys.stdin)["manifests"]])')"
++  echo "referrers de l'image dans $DEPOT_VSA : $(anon "https://$ZOT/v2/$DEPOT_VSA/referrers/$IMAGE_DIGEST" | python3 -I -c 'import json,sys; print([(m.get("artifactType"), m["digest"]) for m in json.load(sys.stdin)["manifests"]])')"
+@@ -310,5 +304,5 @@
+-  [ "$(anon "https://$ZOT/v2/${DEB_SUJET%@*}/referrers/$DEB_DIGEST" | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin)["manifests"]))')" = "$ra" ] \
+-    && echo "OK   referrers du deb dans ${DEB_SUJET%@*} inchangés ($ra)" || { echo "KO   referrers du deb dans ${DEB_SUJET%@*} changés"; ko=1; }
+-  [ "$(anon "https://$ZOT/v2/${DEB_SUJET%@*}/tags/list")" = "$ta" ] \
+-    && echo "OK   étiquettes de ${DEB_SUJET%@*} inchangées" || { echo "KO   étiquettes de ${DEB_SUJET%@*} changées"; ko=1; }
+-  echo "manifeste poussé : $m (copie : resultats/u24-rv-vsa-manifeste.json)"
++  [ "$(anon "https://$ZOT/v2/${IMAGE_SUJET%@*}/referrers/$IMAGE_DIGEST" | python3 -I -c 'import json,sys; print(len(json.load(sys.stdin)["manifests"]))')" = "$ra" ] \
++    && echo "OK   referrers de l'image dans ${IMAGE_SUJET%@*} inchangés ($ra)" || { echo "KO   referrers de l'image dans ${IMAGE_SUJET%@*} changés"; ko=1; }
++  [ "$(anon "https://$ZOT/v2/${IMAGE_SUJET%@*}/tags/list")" = "$ta" ] \
++    && echo "OK   étiquettes de ${IMAGE_SUJET%@*} inchangées" || { echo "KO   étiquettes de ${IMAGE_SUJET%@*} changées"; ko=1; }
++  echo "manifeste poussé : $m (copie : resultats/caddy-rv-vsa-manifeste.json)"
+@@ -320 +314 @@
+-  local i=$ZOT/$DEB_SUJET c=$R08/chains-cle-publique.pem k=$R10/vsa-cle-publique.pem ko=0
++  local i=$ZOT/$IMAGE_SUJET c=$R08/chains-cle-publique.pem k=$R10/vsa-cle-publique.pem ko=0
+@@ -337 +331 @@
+-  vider ~/.cache/supply-chain-poc/16/u24-rv/lire.out; vider ~/.cache/supply-chain-poc/16/u24-rv/lire.err; vider ~/.cache/supply-chain-poc/16/u24-rv/lire.trace
++  vider ~/.cache/supply-chain-poc/21/caddy-rv/lire.out; vider ~/.cache/supply-chain-poc/21/caddy-rv/lire.err; vider ~/.cache/supply-chain-poc/21/caddy-rv/lire.trace
+@@ -343 +337 @@
+-J=$R/u24-rv-$1.log
++J=$R/caddy-rv-$1.log

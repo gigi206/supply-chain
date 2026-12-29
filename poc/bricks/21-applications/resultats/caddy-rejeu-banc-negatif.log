@@ -1,0 +1,44 @@
+# caddy-rejeu-banc.sh negatif, 2026-12-29T23:10:00Z, dépôt ab3e5a1c, script 4658f89e9f72679e
+  00ab8e818e4d5150104e9d28102354f7bb300d00cdffed1dbc19b314e435236b  poc/bricks/21-applications/rejeu-caddy/verifier_image.py
+  b9ca626935fe3ca270903169b7a521f0c0bfd3a568e427d8c3442a4d2c7682fe  poc/bricks/21-applications/rejeu-caddy/rebuild.sh
+  bed72afb690a5ddecf96f770271e63b41aa17f2d01a04bbb01ea357610822e88  poc/bricks/21-applications/rejeu-caddy/vsa.py
+OK   source modifiée par le script : 1
+lignes de rebuild.sh changées pour le banc : 6
+     < R3=/home/replay/caddyrv/r3 R4=/home/replay/caddyrv/r4 E=/home/replay/caddyrv/r4/e BK=/var/lib/caddyrv-buildkit
+     > R3=~/.cache/supply-chain-poc/21/d-rejeu/vm/r3 R4=~/.cache/supply-chain-poc/21/d-rejeu/vm/r4-negatif E=~/.cache/supply-chain-poc/21/d-rejeu/vm/r4-negatif/e BK=~/.cache/supply-chain-poc/21/d-rej
+     < sleep 20   # laisse à l'hôte le temps de couper le lien juste après le lancement
+     <   [ "$(cat "$i/carrier" 2>/dev/null)" = 0 ] || { res verdict "REFUS : lien ${i##*/} non coupé"; exit 1; }
+     < runuser -u replay -- git -C "$R3/src" archive --format=tar "$commit" | tar -xf - -C "$E/src"
+     > git -C "$R3/src" archive --format=tar "$commit" | tar -xf - -C "$E/src"
+     > sed -i "s/Caddy is an extensible server platform/Caddy is an extensible server platforM/" "$E/src/cmd/cobra.go"
+     < mkdir -p "$E/bctx" && cp /bin/busybox "$E/bctx/busybox" && cp -a /usr/local/go "$E/bctx/go"
+     > mkdir -p "$E/bctx" && cp ~/.cache/supply-chain-poc/outils/busybox/bin/busybox "$E/bctx/busybox" && cp -a ~/.cache/supply-chain-poc/21/d-rejeu/go "$E/bctx/go"
+     < buildkitd --oci-worker-snapshotter=native --addr unix:///tmp/run-bk/bk.sock --root "$BK" > "$R4/buildkitd.log" 2>&1 &
+     > buildkitd --rootless --oci-worker-binary=~/.cache/supply-chain-poc/outils/runc-nix/bin/runc --oci-worker-snapshotter=native --addr unix:///tmp/run-bk/bk.sock --root "$BK" > "$R4/buildkitd.log" 2>&1 &
+     < mkdir -p "$r"/{bin,src,deps,tmp,out,dev,proc,usr/local} && cp /bin/busybox "$r/bin/busybox" && cp -a "$E/bctx/go" "$r/usr/local/go" && : > "$r/dev/null"
+     > mkdir -p "$r"/{bin,src,deps,tmp,out,dev,proc,usr/local} && cp ~/.cache/supply-chain-poc/outils/busybox/bin/busybox "$r/bin/busybox" && cp -a "$E/bctx/go" "$r/usr/local/go" && : > "$r/dev/null"
+cgroup poc21rejeu.slice : pic 5600 Mo sur 5600 ; arrêts faute de mémoire : 0
+  debut=2026-12-29T23:10:00Z
+  version=v2.11.9
+  preparer_entrees_digest=OK 3883ee292b2c12c79f08d0da9957585742b72795f1a9b38617a7f1e8f33d4250
+  recette_git_archive=OK
+  recette_fermeture_deps=OK
+  recette_version_tag=OK
+  contexte=commit 0d98caea58f794f88e709b1bef2880996a471bca ; fermeture 1192 fichiers
+  env_image_de_build=ENV PATH=/usr/local/go/bin:/bin HOME=/tmp CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOSUMDB=off
+  buildkit=buildkitd github.com/moby/buildkit 0.25.2 v0.25.2
+  image_de_build_domaine=sha256:f802eedf39bb5d594bddafc7b7621783174eb832356e4270e8e9adc7f1fcbc6a (25 s)
+  image_reconstruite=sha256:bb044bd4232283e0a784be9059132b5d65bfd19d20c02e4b93f612ee4796a130 (71 s)
+  sujet_provenance=sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
+  verdict=FAILED
+  fin_image=2026-12-29T23:11:39Z
+  binaire_image=2216455d516e17a7968eb7ba951a5a5faa2578eee7b85aa6d41824e359208eff
+  binaire_go_build=2216455d516e17a7968eb7ba951a5a5faa2578eee7b85aa6d41824e359208eff
+  options_go_build=identiques au RUN du Dockerfile signé
+  second_moteur=fait
+  fin=2026-12-29T23:12:43Z
+  sortie=code 0
+place écrite sur /home, plus grande valeur vue (chaque seconde, autres programmes compris) : 3797 Mo ; mémoire non récupérable : 1470 Mo
+OK   D1-5 verdict : FAILED
+OK   D1-5 image différente : oui
+# fin 2026-12-29T23:12:43Z ; bilan : 3 OK, 0 KO
