@@ -1,0 +1,8 @@
+# caddy-forgejo.sh fork, 2026-12-29T17:17:03Z, dépôt 9b7e694a, script a22ff45cfcd10a2c, accord : « 1 », 2026-12-29T17:12:50Z
+workspace/caddy créé
+FORK=https://192.168.161.13:3000/workspace/caddy.git
+  durée : 1.1 s
+second run (avec fork) : {"status":"ok","evenements":null,"refs_du_bundle":0}
+OK   second run (avec fork) : état du rapport : ok
+OK   workspace/caddy : tag v2.11.9 : a356e5048bf0059a7b7bdc10f7823d410bd8d86b
+# fin 2026-12-29T17:17:11Z

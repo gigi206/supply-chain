@@ -1,0 +1,11 @@
+# caddy-forgejo.sh miroir, 2026-12-29T17:16:24Z, dépôt 9b7e694a, script a22ff45cfcd10a2c, accord : « 1 », 2026-12-29T17:12:50Z
+  disque de la VM : 13689 Mo libres
+mirror/caddy créé
+OK   caddy.env : adresse remplacée : 1
+  durée : 35.1 s
+premier run (sans fork) : {"status":"ok","evenements":{"branch-created":47,"tag-created":159},"refs_du_bundle":206}
+OK   premier run (sans fork) : état du rapport : ok
+OK   mirror/caddy : tag v2.11.9 : a356e5048bf0059a7b7bdc10f7823d410bd8d86b
+  disque de la VM : 13615 Mo libres
+49	/var/lib/synchro/caddy
+# fin 2026-12-29T17:17:01Z

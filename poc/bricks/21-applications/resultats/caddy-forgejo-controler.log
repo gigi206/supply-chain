@@ -1,0 +1,4 @@
+# caddy-forgejo.sh controler, 2026-12-29T17:17:14Z, dépôt 9b7e694a, script a22ff45cfcd10a2c, accord : « 1 », 2026-12-29T17:12:50Z
+OK   mirror/caddy : objet du tag, lecture anonyme : a356e5048bf0059a7b7bdc10f7823d410bd8d86b
+OK   mirror/caddy : commit du tag : 0d98caea58f794f88e709b1bef2880996a471bca
+KO   mirror/caddy : arbre du commit : 0d98caea58f794f88e709b1bef2880996a471bca (attendu : 5af0329527ad6aadebc48e02953d8385fa428b78)

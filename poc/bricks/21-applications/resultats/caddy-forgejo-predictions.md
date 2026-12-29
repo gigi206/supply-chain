@@ -39,3 +39,7 @@
 - `allumer` et `eteindre` ne sont donc pas joués.
 - La sortie vers `github.com` avec `sc-stockage` seule ne sera pas mesurée.
 - Les écritures de l'autre session n'entrent pas dans ces relevés.
+
+## Contrôle, passage 2
+
+Écrit le 2026-12-29T17:17:24Z. Au passage 1, un KO : l'API de Forgejo 15.0.11 rend l'identifiant du commit à la place de celui de l'arbre. Défaut de mon contrôle, qui lisait un résumé et non les objets. Corrigé : l'arbre est lu dans les objets git reçus par une lecture anonyme. Attendu : tout OK.

@@ -114,11 +114,15 @@ etape_fork() {
   egal "workspace/caddy : tag v2.11.9" "$(ref workspace/caddy refs/tags/v2.11.9)" "$TAG_OBJET"
 }
 etape_controler() {
-  local d c
+  local d c l
   for d in mirror/caddy workspace/caddy; do
     egal "$d : objet du tag, lecture anonyme" "$(ref "$d" refs/tags/v2.11.9)" "$TAG_OBJET"
     egal "$d : commit du tag" "$(ref "$d" 'refs/tags/v2.11.9^{}')" "$COMMIT"
-    egal "$d : arbre du commit" "$(api admin GET "/repos/$d/git/commits/$COMMIT" | jq -r .commit.tree.sha)" "$ARBRE"
+    # arbre lu dans les objets reçus : l'API de Forgejo 15.0.11 rend l'identifiant du commit dans commit.tree.sha (passage 1)
+    l=$T/lecture-${d%/*}-${PASSAGE:-1}.git
+    [ ! -e "$l" ] || echec "dossier déjà présent : $l"
+    anonyme init -q --bare "$l"; anonyme -C "$l" fetch -q --depth 1 "$F/$d.git" refs/tags/v2.11.9:refs/tags/v2.11.9
+    egal "$d : arbre du commit, objets lus" "$(git -C "$l" rev-parse "$COMMIT^{tree}")" "$ARBRE"
     egal "$d : webhooks" "$(api admin GET "/repos/$d/hooks" | jq length)" 0
     for c in poc-sync:true poc-dev:false poc-amont:false; do
       egal "$d : écriture de ${c%:*}" "$(api "${c%:*}" GET "/repos/$d" | jq -r .permissions.push)" "${c#*:}"
