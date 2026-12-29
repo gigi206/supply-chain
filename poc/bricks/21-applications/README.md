@@ -50,6 +50,8 @@ Un choix par question. Les recommandations sont des avis, sans mesure.
 
 ### 1. Où vit la déclaration, et qui l'approuve
 
+**Tranché : (a)**, un fichier dans ce dépôt, appliqué par les scripts (« 1 », verbatim, 2026-12-29T14:18:29Z, sur la question « Où veux-tu que vive la déclaration d'une application ? »).
+
 Si une équipe écrit elle-même la source que la porte doit exiger, elle choisit ce sur quoi elle est jugée : la porte ne prouve plus rien.
 
 - **(a) Un fichier dans ce dépôt, appliqué par les scripts (recommandé pour le PoC).** Approuver, c'est l'accord du propriétaire puis le commit, comme pour les pipelines d'aujourd'hui. Compatible avec « Garder les scripts » (18/11). **Ce qui refuse** : le script, si le fichier diffère de sa version commitée ; la porte, si l'image vient d'un autre dépôt ou d'un autre commit que ceux du fichier. Limite : un seul administrateur. Cela protège d'une erreur ou d'une source substituée, **pas d'un administrateur malveillant**.
@@ -62,6 +64,8 @@ Choisir (a) ne ferme pas (b) : le format du fichier serait le même.
 
 - **(a) Inscrite dans une tâche signée par application (recommandé pour la première).** C'est le mécanisme en service, sans règle de porte nouvelle. Coût : une signature et une ligne de liste revue par application et par changement de recette.
 - (b) Une tâche générique qui reçoit la recette par digest. Passe mieux à l'échelle, mais demande une règle de porte de plus pour comparer ce digest à la déclaration approuvée. L'artefact de packaging du deb a déjà ce trou : la porte ne le juge pas (dette écrite dans `porte.rego`).
+
+**Limite commune, lue le 29/12, non mesurée** : la [liste revue](../08-trust-plane/politique/porte/taches.yml) range les tâches par nom, pas par application, et `porte.rego` ne compare pas la recette à l'application jugée. Avec (a), une image de caddy construite par la tâche de `sample-app` passerait donc la règle des tâches approuvées ; seule la pipeline signée lie l'application à sa recette. L'erreur possible se limite à une autre recette **approuvée**. Avec (b) sans règle nouvelle, n'importe quelle recette passerait. Lier les deux dans la porte serait un changement de politique, à décider à part.
 
 ### 3. D'où viennent les dépendances
 
