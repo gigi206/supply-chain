@@ -148,9 +148,11 @@ Accord du propriétaire : « 1 », verbatim, 2026-12-29T16:43:49Z, sur le télé
 - **Autres binaires Go** : Syft donne `UNKNOWN` à tout module principal construit sans version inscrite. À contrôler pour chaque application.
 - **Limites de l'image** : ni certificats racines, ni dossier inscriptible, ni notices de licence. Suffisant pour le seuil, pas pour un vrai service ni pour une diffusion.
 
-## Choix 6 : où rendre la version de l'application visible au scan (ouvert)
+## Choix 6 : où rendre la version de l'application visible au scan (tranché : (a), provisoire)
 
-Le scan ne voit pas la version d'une application Go que la plateforme compile elle-même. À trancher par le propriétaire avant la signature de l'étape C.
+**Décision du propriétaire** : « 1 », verbatim, 2026-12-29T20:53:24Z. À rouvrir à la deuxième application, avec le choix 2.
+
+Le scan ne voit pas la version d'une application Go que la plateforme compile elle-même. Trois voies mesurées.
 
 | | (a) Dans chaque recette | (b) Dans le scanner | (c) Par Go, depuis le tag git |
 |---|---|---|---|

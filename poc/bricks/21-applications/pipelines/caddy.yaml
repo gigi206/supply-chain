@@ -1,0 +1,86 @@
+# Brique 21, étape C : pipeline de construction de caddy. Copie de 08-trust-plane/politique/taches/sample-app.yaml, sans web/dist, avec
+# la version fixée ici : la signature de la pipeline couvre la version, la fermeture, l'image de build et le dépôt de sortie. Le
+# créateur du PipelineRun fournit le commit, que preparer-entrees compare au tag de cette version : il ne choisit donc rien d'autre.
+# @PREPARER@, @CONSTRUIRE@, @PUBLIER@, @FERMETURE@, @BUILDER@, @IMAGE@, @VERSION@ : digests connus après signature des tâches et prefetch.
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  name: caddy
+spec:
+  params:
+  - name: commit
+    type: string
+  - name: depot
+    type: string
+  workspaces:
+  - name: sortie
+  results:
+  - name: IMAGE_URL
+    value: $(tasks.publier.results.IMAGE_URL)
+  - name: IMAGE_DIGEST
+    value: $(tasks.publier.results.IMAGE_DIGEST)
+  tasks:
+  - name: preparer
+    taskRef:
+      resolver: bundles
+      params:
+      - name: bundle
+        value: @PREPARER@
+      - name: name
+        value: preparer-entrees
+      - name: kind
+        value: task
+    params:
+    - name: depot
+      value: $(params.depot)
+    - name: commit
+      value: $(params.commit)
+    - name: fermeture
+      value: @FERMETURE@
+    - name: version
+      value: @VERSION@
+    - name: builder
+      value: @BUILDER@
+    workspaces:
+    - name: sortie
+      workspace: sortie
+  - name: construire
+    runAfter: [preparer]
+    taskRef:
+      resolver: bundles
+      params:
+      - name: bundle
+        value: @CONSTRUIRE@
+      - name: name
+        value: construire-image
+      - name: kind
+        value: task
+    params:
+    - name: version
+      value: @VERSION@
+    workspaces:
+    - name: entrees
+      workspace: sortie
+      subPath: entrees
+    - name: sortie
+      workspace: sortie
+      subPath: image
+  - name: publier
+    taskRef:
+      resolver: bundles
+      params:
+      - name: bundle
+        value: @PUBLIER@
+      - name: name
+        value: publier-image
+      - name: kind
+        value: task
+    params:
+    - name: image
+      value: @IMAGE@
+    - name: digest
+      value: $(tasks.construire.results.DIGEST_CONSTRUIT)
+    workspaces:
+    - name: sortie
+      workspace: sortie
+      subPath: image

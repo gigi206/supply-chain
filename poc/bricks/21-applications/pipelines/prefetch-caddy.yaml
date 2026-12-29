@@ -1,0 +1,56 @@
+# Brique 21, étape C : pipeline de prefetch de caddy. Copie de 08-trust-plane/politique/taches/prefetch-sample-app.yaml ; seuls le nom et
+# le dépôt de sortie changent. Tâches prefetch-gomod (Hermeto 0.64.0) et publier-fermeture en service, déjà signées.
+# @PREFETCH_TACHE@, @PUBLIER_FERMETURE@, @DEPOT_FERMETURE@ : caddy-taches.sh rendre.
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  name: prefetch-caddy
+spec:
+  params:
+  - name: commit
+    type: string
+  - name: depot
+    type: string
+  workspaces:
+  - name: sortie
+  results:
+  - name: IMAGE_URL
+    value: $(tasks.publier.results.IMAGE_URL)
+  - name: IMAGE_DIGEST
+    value: $(tasks.publier.results.IMAGE_DIGEST)
+  tasks:
+  - name: prefetch
+    taskRef:
+      resolver: bundles
+      params:
+      - name: bundle
+        value: @PREFETCH_TACHE@
+      - name: name
+        value: prefetch-gomod
+      - name: kind
+        value: task
+    params:
+    - name: depot
+      value: $(params.depot)
+    - name: commit
+      value: $(params.commit)
+    workspaces:
+    - name: sortie
+      workspace: sortie
+  - name: publier
+    runAfter: [prefetch]
+    taskRef:
+      resolver: bundles
+      params:
+      - name: bundle
+        value: @PUBLIER_FERMETURE@
+      - name: name
+        value: publier-fermeture
+      - name: kind
+        value: task
+    params:
+    - name: depot
+      value: @DEPOT_FERMETURE@
+    workspaces:
+    - name: sortie
+      workspace: sortie
