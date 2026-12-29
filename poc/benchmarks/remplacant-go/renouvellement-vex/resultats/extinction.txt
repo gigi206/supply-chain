@@ -1,0 +1,6 @@
+# extinction, 2026-12-29T20:53:56Z
+Jobs de scan actifs : 0 ; runs en cours : 0
+autres sessions ssh : 1 1 1
+copie de secours : retirée, autres comptes identiques
+/etc/zot : config.json htpasswd tls
+VM allumées :  à 2026-12-29T20:55:39Z

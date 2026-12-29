@@ -145,3 +145,23 @@ Verdicts, [troisième passage](resultats/repetition.txt) (41 contrôles, 0 écar
 Portée : la règle `scan.rego` est jouée seule, avec les seuils du dépôt et les dates du scan et de la base ramenées au jour même. Le Job complet de la porte n'est pas joué.
 `releve` juge aussi l'âge de la base Grype (3 jours au plus) : une base plus vieille ferait refuser le scan neuf. Les scripts lus à `56b6d199` sont identiques à la
 tête de la principale (`git diff` vide sur `07a-sbom-grype` et `zot.json`).
+
+## Opération réelle, 29/12/2026 (accord : « Oui, les 5 énoncés »)
+
+VM allumées à 17:12:51Z, éteintes à 20:55:39Z. Chaque étape a son journal dans `resultats/reel-*`, sans écart.
+
+| Fait | Mesure |
+|---|---|
+| Mots de passe | `proprietaire` et `poc-vex` changés ; politique, durées, autres comptes et droits inchangés ; Zot non redémarré |
+| Avant signature | 11 entrées par artefact, exactement celles prévues, 0 KEV ([relevé](resultats/scans-avant-signature.txt)) |
+| VEX de l'image | `builds/vex/sample-app@sha256:7ff011e0…`, daté 17:25:31Z, échéance 28/01/2027 17:25:31Z |
+| VEX du deb | `builds/vex/sample-app-deb@sha256:1ed2bcac…`, daté 17:25:39Z, échéance 28/01/2027 17:25:39Z |
+| Après signature | 5 entrées écartées par artefact, avec les dates neuves ; 6 sans VEX ([relevé](resultats/scans-apres-signature.txt)) |
+| Traces | conformes dans Loki ([comptes](resultats/traces-loki.txt)) |
+
+- **Écart de lecture, expliqué** : 9 lignes de connexion au lieu de 6. Les trois autres sont les révocations de session, écrites par le journal du serveur. Le filtre a
+  été corrigé après cette première lecture.
+- **Base Grype** : 28/12 avant la signature, 29/12 après. Les entrées sont les mêmes.
+- **Scan de l'image** : il est de nouveau dans Zot, le Job complet de la porte n'a pas été rejoué.
+- **Reste dans le cluster** : quatre Jobs `scan-sample-app-*vex-*` ; les deux anciens VEX, toujours publiés, remplacés par les neufs. La copie `.avant-vex` a été retirée.
+- **À reporter sur la principale, sur accord** : les deux documents datés, gardés dans [signes/](signes/).

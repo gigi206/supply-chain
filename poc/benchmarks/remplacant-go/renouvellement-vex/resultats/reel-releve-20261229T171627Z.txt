@@ -1,0 +1,13 @@
+# renouveler.sh releve , 2026-12-29T17:16:27Z, principale 56b6d199
+accord du propriétaire, recopié : « Oui, les 5 énoncés »
+OK   juge scan-outil (empreinte de l'image en service) : 7dde1a8ed457f254
+sample-app-f5e6bcb0 : 1 VEX publié(s), 0 scan(s) publié(s)
+sample-app-deb-17cc214b : 1 VEX publié(s), 1 scan(s) publié(s)
+OK   base Grype la plus récente, 2026-12-28 : 3 jours au plus (au jour près) : oui
+OK   Jobs de scan actifs, runs Tekton en cours : 0 0
+OK   copie .avant-vex absente de sc-stockage : absente
+OK   configuration de Zot en service = dépôt : eb3496c7b1ba2d2370338a04be5736f415ce06453e4ae70ac765d30af32528da
+OK   ligne poc-vex dans les comptes de Zot : 1
+poc-vex, mot de passe de l'hôte : HTTP 401 (401 attendu avant mdp-zot)
+OK   OpenBao descellé (scellé) : false
+## bilan : 7 contrôle(s), 0 écart(s), 2026-12-29T17:16:35Z

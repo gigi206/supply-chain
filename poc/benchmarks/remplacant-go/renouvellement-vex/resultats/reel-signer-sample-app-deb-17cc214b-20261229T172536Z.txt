@@ -1,0 +1,28 @@
+# renouveler.sh signer sample-app-deb-17cc214b.json, 2026-12-29T17:25:36Z, principale 56b6d199
+accord du propriétaire, recopié : « Oui, les 5 énoncés »
+OK   juge scan-outil (empreinte de l'image en service) : 7dde1a8ed457f254
+OK   document : sha256 (16) attendu : 77068ed4b59db59c
+OK   document : dates vides : [""]
+OK   client bao : 9c5f36287c673f386e1533e9c044169a248e4ee50dd54810fa766e95bd41b788
+OK   poc-vex accepté par Zot : 200
+OK   seules les dates changent : df383ac2ddb17caf
+JUGE|exemption, 5 énoncé(s) dont 0 large(s), document sha256 f594a1b742b7e63905f95bcf4be9928c45f0d2d2cda69f447bb36dd3dc47c6bd, sujet sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, VEX vers 192.168.161.13:5000/builds/vex/sample-app-d
+PUBLIES|5 énoncé(s) publié(s) vérifié(s) dans 192.168.161.13:5000/builds/vex/sample-app-deb (CLE_PUBLIQUE), cosign code 0
+ECHEANCE|énoncé 0 : 2027-01-28T17:25:39Z (30 jours après 2026-12-29T17:25:39Z)
+ECHEANCE|énoncé 1 : 2027-01-28T17:25:39Z (30 jours après 2026-12-29T17:25:39Z)
+ECHEANCE|énoncé 2 : 2027-01-28T17:25:39Z (30 jours après 2026-12-29T17:25:39Z)
+ECHEANCE|énoncé 3 : 2027-01-28T17:25:39Z (30 jours après 2026-12-29T17:25:39Z)
+ECHEANCE|énoncé 4 : 2027-01-28T17:25:39Z (30 jours après 2026-12-29T17:25:39Z)
+OK   document daté 2026-12-29T17:25:39Z : accepté : 0
+OK   aucun avis (le document est plus récent que tout VEX publié) : 0
+énoncés déjà publiés et vérifiés : 5
+OK   connexion du propriétaire : 0,vex-signature,900
+SIGNE|bundle sha256 c93ee6569df848d164ac883d102fbb7e4da31edfe7f7e81100f0da520fb00d1d, énoncé signé sha256 65086680222a91023f4dafd3ae1143534a8ea64bc53187abd0211bd72962e272
+PUBLIE|192.168.161.13:5000/builds/vex/sample-app-deb@sha256:1ed2bcac3e7ba78f2514ae0f6c91e3bf629016cb62c5d59e2ceb6cbe30f4a0f7, referrer de sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 ; compte au scan quotidien suivant
+OK   révocation de soi : code : 0
+OK   signature et publication : code : 0
+OK   ligne PUBLIE : 1
+document signé gardé : signes/sample-app-deb-17cc214b.json, sha256 f594a1b742b7e639
+OK   relecture : énoncés publiés et vérifiés = avant + document : 10
+ECHEANCE|énoncé 0 : 2027-01-28T17:25:39Z (30 jours après 2026-12-29T17:25:39Z)
+## bilan : 13 contrôle(s), 0 écart(s), 2026-12-29T17:25:44Z

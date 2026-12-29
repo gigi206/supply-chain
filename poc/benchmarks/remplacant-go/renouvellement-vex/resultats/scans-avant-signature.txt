@@ -1,0 +1,27 @@
+# lire_scans.sh, 2026-12-29T17:25:22Z
+## sample-app : 1 scan(s) vérifié(s), dernier 2026-12-29T17:20:49.190552113Z, 0 KEV
+GHSA-3fxj-6jh8-hvhx|not_affected|2026-12-01T20:08:59Z
+GHSA-j6qf-3m9c-vwj3|not_affected|2026-12-01T20:08:59Z
+GHSA-mqqf-5wvp-8fh8|not_affected|2026-12-01T20:08:59Z
+GHSA-rjr7-jggh-pgcp|not_affected|2026-12-01T20:08:59Z
+GO-2026-5775|not_affected|2026-12-01T20:08:59Z
+GO-2026-6824|sans VEX|-
+GO-2026-7037|sans VEX|-
+GO-2026-7039|sans VEX|-
+GO-2026-7049|sans VEX|-
+GO-2026-7051|sans VEX|-
+GO-2026-7052|sans VEX|-
+OK   entrées = les 11 prévues
+## sample-app-deb : 2 scan(s) vérifié(s), dernier 2026-12-29T17:24:58.675879719Z, 0 KEV
+GHSA-3fxj-6jh8-hvhx|not_affected|2026-12-01T20:09:11Z
+GHSA-j6qf-3m9c-vwj3|not_affected|2026-12-01T20:09:11Z
+GHSA-mqqf-5wvp-8fh8|not_affected|2026-12-01T20:09:11Z
+GHSA-rjr7-jggh-pgcp|not_affected|2026-12-01T20:09:11Z
+GO-2026-5775|not_affected|2026-12-01T20:09:11Z
+GO-2026-6824|sans VEX|-
+GO-2026-7037|sans VEX|-
+GO-2026-7039|sans VEX|-
+GO-2026-7049|sans VEX|-
+GO-2026-7051|sans VEX|-
+GO-2026-7052|sans VEX|-
+OK   entrées = les 11 prévues

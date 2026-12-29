@@ -1,0 +1,11 @@
+# lire_traces.sh, 2026-12-29T20:53:45Z, depuis 2026-12-29T17:16:00Z
+témoins : pod OpenBao 1738, audit de Zot 31, audit de l'API 97044 ligne(s)
+OK   OpenBao, écriture du mot de passe de proprietaire : 2
+OK   OpenBao, signatures par la clé vex : 4
+OK   OpenBao, connexions de proprietaire (essai et deux signatures) : 6
+OK   OpenBao, sessions de proprietaire révoquées (journal du serveur, hors audit) : 3
+OK   Zot, manifestes écrits par poc-vex dans builds/vex/sample-app : 1
+OK   Zot, manifestes de scan écrits dans builds/scan/sample-app : 2
+OK   Zot, manifestes écrits par poc-vex dans builds/vex/sample-app-deb : 1
+OK   Zot, manifestes de scan écrits dans builds/scan/sample-app-deb : 2
+OK   Zot, autres écritures de poc-vex hors builds/vex : 0

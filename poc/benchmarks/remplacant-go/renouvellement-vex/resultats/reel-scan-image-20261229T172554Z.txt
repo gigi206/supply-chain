@@ -1,0 +1,11 @@
+# renouveler.sh scan image, 2026-12-29T17:25:54Z, principale 56b6d199
+accord du propriétaire, recopié : « Oui, les 5 énoncés »
+OK   job scan-sample-app-vex-172554 créé : code : 0
+OK   job réussi : 1
+BASE|2026-12-29, sc-stockage.poc.test:5000/vulndb/grype@sha256:f95bb5483c5106bebf3f7ecff124ff2099ef709e4ee15812e79fb52202126dd6, empreinte sha256:ab287060df5d45197f89515cb75092c05256f9047c0b4750d214cdfe3965a815, 2 s
+VEX|2 énoncé(s) vérifié(s), 2 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app|cosign code 0
+SCAN|sc-stockage.poc.test:5000/builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7, 11 vulnérabilités, 0 KEV, 5 écartée(s) par un VEX, 2 s
+PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app@sha256:8500d457c03c4c3f7deb5b36ff6f74f50c3d620a81bc3399647a3a094040c6d0, referrer de sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   scan publié : 1
+OK   aucun repli sans VEX : 0
+## bilan : 4 contrôle(s), 0 écart(s), 2026-12-29T17:28:46Z

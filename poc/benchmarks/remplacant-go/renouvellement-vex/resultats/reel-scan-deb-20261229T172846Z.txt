@@ -1,0 +1,11 @@
+# renouveler.sh scan deb, 2026-12-29T17:28:46Z, principale 56b6d199
+accord du propriétaire, recopié : « Oui, les 5 énoncés »
+OK   job scan-sample-app-deb-vex-172846 créé : code : 0
+OK   job réussi : 1
+BASE|2026-12-29, sc-stockage.poc.test:5000/vulndb/grype@sha256:f95bb5483c5106bebf3f7ecff124ff2099ef709e4ee15812e79fb52202126dd6, empreinte sha256:ab287060df5d45197f89515cb75092c05256f9047c0b4750d214cdfe3965a815, 2 s
+VEX|2 énoncé(s) vérifié(s), 2 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app-deb|cosign code 0
+SCAN|sc-stockage.poc.test:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6, 11 vulnérabilités, 0 KEV, 5 écartée(s) par un VEX, 2 s
+PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app-deb@sha256:9ef7ba967324cfd6f7e1bc27cc2500ee929f2a9088ad2484416318565a1d92c2, referrer de sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   scan publié : 1
+OK   aucun repli sans VEX : 0
+## bilan : 4 contrôle(s), 0 écart(s), 2026-12-29T17:32:05Z

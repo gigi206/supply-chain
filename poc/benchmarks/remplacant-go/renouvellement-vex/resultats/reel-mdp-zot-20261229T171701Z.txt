@@ -1,0 +1,12 @@
+# renouveler.sh mdp-zot , 2026-12-29T17:17:01Z, principale 56b6d199
+accord du propriétaire, recopié : « Oui, les 5 énoncés »
+OK   ligne du compte (forme) : 1 1
+OK   une seule ligne poc-vex en service : 1
+OK   copie .avant-vex absente (sinon la relance écraserait le retour) : absente
+OK   Jobs de scan actifs, runs Tekton en cours : 0 0
+OK   remplacement de la ligne : code : 0
+OK   Zot répond en anonyme : 200
+OK   autres comptes inchangés, octet pour octet : dba20651bb35a2c9f0ef6f53b3716ab3e274f2f685f3d5b688e0932b5f5cf7e9  -
+OK   droits du fichier inchangés : 640 root zot
+OK   poc-vex accepté avec le mot de passe de l'hôte : 200
+## bilan : 9 contrôle(s), 0 écart(s), 2026-12-29T17:17:06Z

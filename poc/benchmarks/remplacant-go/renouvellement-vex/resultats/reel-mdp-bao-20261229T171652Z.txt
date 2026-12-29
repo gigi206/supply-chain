@@ -1,0 +1,10 @@
+# renouveler.sh mdp-bao , 2026-12-29T17:16:52Z, principale 56b6d199
+accord du propriétaire, recopié : « Oui, les 5 énoncés »
+OK   juge scan-outil (empreinte de l'image en service) : 7dde1a8ed457f254
+OK   clé vex du cluster = clé publique du dépôt (SPKI) : 3254e71682375efafaecb3522a2461bbacf9763c3f73a4a8f6da577b7ce6b29c
+OK   utilisateur proprietaire (politiques, sans default, durées) : vex-signature,true,900,900
+OK   écriture du mot de passe : code : 0
+OK   utilisateur inchangé hors mot de passe : vex-signature,true,900,900
+OK   connexion avec le mot de passe de l'hôte : 0,vex-signature,900
+OK   révocation de soi : code : 0
+## bilan : 7 contrôle(s), 0 écart(s), 2026-12-29T17:17:01Z
