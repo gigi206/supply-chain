@@ -116,13 +116,14 @@ script_de() { # tâche étape : script de la tâche, chemins de Tekton remplacé
 }
 # Enveloppes des scripts : $0 est le script de la tâche, joué tel quel. Kubernetes laisse inchangées les formes $(…) qui ne nomment pas
 # une variable du conteneur. L'enveloppe de construction relève la mémoire de l'invité, essaie le réseau, puis attend la copie de l'image.
+SONDE='if nc -z -w 5 "$ZOT_IP" 5000 2> /dev/null; then echo "ESSAI réseau ouvert"; else echo "ESSAI réseau fermé"; fi'
 ENV_P='"$1" -c "$0"; c=$?; for f in /tekton/results/*; do echo "ESSAI résultat ${f##*/} $(cat "$f")"; done; echo "ESSAI code $c"; exit $c'
 ENV_C='( m=999999999; while :; do a=$(awk "/^MemAvailable:/ {print \$2}" /proc/meminfo); [ "$a" -ge "$m" ] || { m=$a; echo "$m" > /tmp/mem-min; }; sleep 1; done ) & s=$!
 "$1" -c "$0"; c=$?; kill $s
 echo "ESSAI mémoire de l invité : $(awk "/^MemTotal:/ {print \$2}" /proc/meminfo) kB en tout, au moins $(cat /tmp/mem-min) kB disponibles (relevé chaque seconde)"
 echo "ESSAI arrêts faute de mémoire $(sed -n "s/^oom_kill //p" /proc/vmstat)"
 echo "ESSAI pic du conteneur $(cat /sys/fs/cgroup/memory.peak 2> /dev/null || echo illisible)"
-if nc -z -w 5 "$ZOT_IP" 5000 2> /dev/null; then echo "ESSAI réseau ouvert"; else echo "ESSAI réseau fermé"; fi
+'"$SONDE"'
 for f in /tekton/results/*; do echo "ESSAI résultat ${f##*/} $(cat "$f")"; done
 echo "ESSAI code $c"
 i=0; while [ ! -e /tmp/sortir ] && [ "$i" -lt 900 ]; do sleep 1; i=$((i + 1)); done
@@ -133,13 +134,13 @@ pods_json() { # fermeture : volume et deux pods d'essai
   jq -n --arg n "$PVC" '{apiVersion: "v1", kind: "PersistentVolumeClaim", metadata: {name: $n, namespace: "builds"},
     spec: {accessModes: ["ReadWriteOnce"], resources: {requests: {storage: "1Gi"}}}}' > "$T/pvc.json"
   jq -n --arg n "$POD_P" --arg v "$PVC" --slurpfile t "$T/preparer-entrees.json" --arg s1 "$(script_de preparer-entrees sources)" --arg s2 "$(script_de preparer-entrees entrees)" \
-    --arg w "$ENV_P" --arg f "$1" --arg b "$REG/$R_BU" --arg c "$COMMIT" --arg u "$SOURCE" --arg ver "$VERSION" "$z"' as $z | $t[0].spec as $k
+    --arg w "$ENV_P" --arg sonde "$SONDE" --arg ip "${REG_HOTE%:*}" --arg f "$1" --arg b "$REG/$R_BU" --arg c "$COMMIT" --arg u "$SOURCE" --arg ver "$VERSION" "$z"' as $z | $t[0].spec as $k
     | [{name: "ca-poc", mountPath: "/etc/ca-poc", readOnly: true}, {name: "w", mountPath: "/workspace/sortie"}, {name: "r", mountPath: "/tekton/results"}] as $m
     | ($k.stepTemplate.securityContext) as $sc
     | {apiVersion: "v1", kind: "Pod", metadata: {name: $n, namespace: "builds", labels: {"tekton.dev/task": "preparer-entrees"}},
       spec: ($z + {volumes: ($k.volumes + [{name: "w", persistentVolumeClaim: {claimName: $v}}, {name: "r", emptyDir: {}}]),
-        initContainers: [{name: "sources", image: $k.steps[0].image, command: ["/bin/sh", "-c", $w, $s1, "/bin/sh"], securityContext: $sc, volumeMounts: $m,
-          env: [{name: "DEPOT", value: $u}, {name: "COMMIT", value: $c}, {name: "VERSION", value: $ver}]}],
+        initContainers: [{name: "sources", image: $k.steps[0].image, command: ["/bin/sh", "-c", ($w | sub("; exit \\$c$"; "; " + $sonde + "; exit $c")), $s1, "/bin/sh"], securityContext: $sc, volumeMounts: $m,
+          env: [{name: "DEPOT", value: $u}, {name: "COMMIT", value: $c}, {name: "VERSION", value: $ver}, {name: "ZOT_IP", value: $ip}]}],
         containers: [{name: "entrees", image: $k.steps[1].image, command: ["/busybox/sh", "-c", $w, $s2, "/busybox/sh"], securityContext: $sc, volumeMounts: $m,
           env: [{name: "FERMETURE", value: $f}, {name: "BUILDER", value: $b}]}]})}' > "$T/pod-preparer.json"
   jq -n --arg n "$POD_C" --arg v "$PVC" --slurpfile t "$T/construire-image.json" --arg s "$(script_de construire-image construire)" --arg w "$ENV_C" --arg ver "$VERSION" \
@@ -271,7 +272,7 @@ etape_prefetch() {
   local r uid d t p x hb
   accord; rendre; pr_json "$(lire bundle)"
   attendu "$PR absent" "$(kc get pipelinerun -n "$NS" "$PR" --ignore-not-found -o name)" ""
-  kc create --dry-run=server -f "$T/pr.json" > /dev/null && echo "OK   dry-run serveur admis"
+  kc create --dry-run=server -f "$T/pr.json" > /dev/null || { echo "KO   dry-run serveur refusé" >&2; exit 1; }; echo "OK   dry-run serveur admis"
   gardes
   kc create -f "$T/pr.json" > /dev/null
   set +e
@@ -318,20 +319,22 @@ lue() { sed -n "s/^ESSAI $1 //p" "$2" | tail -1; }
 etape_essai() {
   local f x m img b
   accord; rendre; pods_json "$(lire fermeture)"
+  for x in preparer-entrees construire-image; do echo "TÂCHE ESSAYÉE $x : sha256 $(sha "$T/$x.yaml") (fichier à signer tel quel au second envoi)"; done
   for x in "pod/$POD_P" "pod/$POD_C" "pvc/$PVC"; do attendu "$x absent" "$(kc get -n "$NS" "$x" --ignore-not-found -o name)" ""; done
-  for x in pvc pod-preparer pod-construire; do kc create --dry-run=server -f "$T/$x.json" > /dev/null && echo "OK   dry-run serveur : $x"; done
+  for x in pvc pod-preparer pod-construire; do kc create --dry-run=server -f "$T/$x.json" > /dev/null || { echo "KO   dry-run serveur refusé : $x, rien n'est créé" >&2; exit 1; }; echo "OK   dry-run serveur : $x"; done
   gardes
-  kc create -f "$T/pvc.json" > /dev/null; garder uid-pvc "$PVC $(kc get pvc -n "$NS" "$PVC" -o jsonpath='{.metadata.uid}')"
-  kc create -f "$T/pod-preparer.json" > /dev/null; garder uid-preparer "$POD_P $(kc get pod -n "$NS" "$POD_P" -o jsonpath='{.metadata.uid}')"
+  kc create -f "$T/pvc.json" > /dev/null; garder "uid-pvc-${PASSAGE:-1}" "$PVC $(kc get pvc -n "$NS" "$PVC" -o jsonpath='{.metadata.uid}')"
+  kc create -f "$T/pod-preparer.json" > /dev/null; garder "uid-preparer-${PASSAGE:-1}" "$POD_P $(kc get pod -n "$NS" "$POD_P" -o jsonpath='{.metadata.uid}')"
   echo "$POD_P créé à $(date -u +%FT%TZ)"
   f=$(attendre_pod "$POD_P" 600 "")
   kc logs -n "$NS" "$POD_P" -c sources > "$T/sources.log" 2>&1 || true; kc logs -n "$NS" "$POD_P" -c entrees > "$T/entrees.log" 2>&1 || true
   cut -c1-260 "$T/sources.log" "$T/entrees.log" | sed 's/^/     /'
   attendu "C1-5 preparer-entrees" "$f" Succeeded
+  mesure "C1-9 témoin : la même sonde, dans la même image, joint Zot depuis preparer-entrees" "$(lue réseau "$T/sources.log")" ouvert
   attendu "C1-5 version acceptée" "$(grep -c "^version $VERSION : tag sur le commit construit$" "$T/sources.log")" 1
   attendu "entrées déclarées à Chains : fermeture" "$(lue 'résultat FERMETURE_ARTIFACT_INPUTS' "$T/entrees.log" | jq -r '.uri + "@" + .digest')" "oci://$(lire fermeture)"
   attendu "entrées déclarées à Chains : image de build" "$(lue 'résultat BUILDER_ARTIFACT_INPUTS' "$T/entrees.log" | jq -r '.uri + "@" + .digest')" "oci://$REG/$R_BU"
-  kc create -f "$T/pod-construire.json" > /dev/null; garder uid-construire "$POD_C $(kc get pod -n "$NS" "$POD_C" -o jsonpath='{.metadata.uid}')"
+  kc create -f "$T/pod-construire.json" > /dev/null; garder "uid-construire-${PASSAGE:-1}" "$POD_C $(kc get pod -n "$NS" "$POD_C" -o jsonpath='{.metadata.uid}')"
   echo "$POD_C créé à $(date -u +%FT%TZ)"
   f=$(attendre_pod "$POD_C" 1500 '^ESSAI code ')
   kc logs -n "$NS" "$POD_C" > "$T/construire.log" 2>&1 || true
@@ -357,7 +360,7 @@ etape_essai() {
 etape_grafana() {
   local p n
   accord; sleep 60
-  for p in $(lire pods-prefetch) "$(lire uid-preparer | cut -d' ' -f1)" "$(lire uid-construire | cut -d' ' -f1)"; do
+  for p in $(lire pods-prefetch) $(cat "$G"/*uid-preparer-* "$G"/*uid-construire-* | cut -d' ' -f1); do
     n=$(nombre loki "sum(count_over_time({espace=\"$NS\", pod=\"$p\"}[3h]))"); mesure "journal de $p dans Loki ($n lignes)" "$([ "$n" != illisible ] && [ "$n" -gt 0 ] && echo oui || echo non)" oui
   done
   DEBUT_FENETRE=$(( $(date -u +%s) - 10800 )); n=$(audit); mesure "audit de Zot sur $DEPOT ($n lignes)" "$([ "$n" != illisible ] && [ "$n" -gt 0 ] && echo oui || echo non)" oui
@@ -366,14 +369,15 @@ etape_grafana() {
 etape_nettoyage() {
   local x k n u
   accord
-  for x in preparer construire pvc; do
-    [ -s "$G/uid-$x" ] || { echo "$x : jamais créé"; continue; }
-    k=pod; [ "$x" != pvc ] || k=pvc
-    read -r n u < "$G/uid-$x"
+  for x in "$G"/uid-preparer-* "$G"/uid-construire-* "$G"/uid-pvc-*; do   # tous les passages ; les volumes en dernier
+    [ -s "$x" ] || continue
+    k=pod; [[ ${x##*/} != uid-pvc-* ]] || k=pvc
+    read -r n u < "$x"
     case $n in c1-essai-*) ;; *) echo "KO   nom inattendu : $n" >&2; exit 1 ;; esac
     attendu "$k $n : uid relevé à la création" "$(kc get "$k" -n "$NS" "$n" -o jsonpath='{.metadata.uid}')" "$u"
     kc delete "$k" -n "$NS" "$n" --wait=true --timeout=120s > /dev/null
     attendu "$k $n supprimé" "$(kc get "$k" -n "$NS" "$n" --ignore-not-found -o name)" ""
+    mv "$x" "$G/retire-${x##*/}"
   done
   echo "gardé : $(kc get pipelinerun -n "$NS" -o name | grep -F c1-prefetch-caddy | paste -sd' ')"
 }

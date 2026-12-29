@@ -1,0 +1,56 @@
+# caddy-plateforme.sh sec, 2026-12-29T21:49:51Z, HEAD e6a5ebfb, script 463c4e38e6224bef
+OK   référence épinglée tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135 : 1
+OK   référence épinglée tekton/tasks/prefetch-gomod@sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c : 1
+OK   référence épinglée plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 : 1
+OK   référence épinglée plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : 1
+OK   référence épinglée plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : 1
+OK   référence épinglée amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b : 1
+OK   référence épinglée tekton/pipelines/builder-sbuild@sha256:25756fe74e7054fdbc458f66843d849bdc72c323f3b887a0288fc89c85af8e13 : 1
+OK   pipeline : variables restantes : 0
+OK   preparer-entrees : modèle suivi : suivi et égal à HEAD
+OK   preparer-entrees : lignes du modèle sans variable, toutes dans le rendu : 0
+OK   construire-image : modèle suivi : suivi et égal à HEAD
+OK   construire-image : lignes du modèle sans variable, toutes dans le rendu : 0
+OK   fonction attendu : attendu
+OK   fonction mesure : mesure
+OK   fonction sha : sha
+OK   fonction kc : kc
+OK   fonction suivi_git : suivi_git
+OK   fonction sans_ecart : sans_ecart
+OK   fonction verifie : verifie
+OK   fonction norme : norme
+OK   fonction egal : egal
+OK   fonction anon : anon
+OK   fonction present : present
+OK   fonction couches : couches
+OK   fonction enveloppes : enveloppes
+OK   fonction referrers : referrers
+OK   fonction etiquettes : etiquettes
+OK   fonction graf : graf
+OK   fonction nombre : nombre
+OK   fonction ratio : ratio
+OK   fonction audit : audit
+OK   fonction v : v
+OK   fonction vm_active : vm_active
+OK   fonction net_actif : net_actif
+OK   fonction mem_dispo : mem_dispo
+OK   fonction home_libre : home_libre
+OK   fonction etat_vm : etat_vm
+OK   fonction mem_vm : mem_vm
+OK   fonction seuils : seuils
+OK   fonction pod_pret : pod_pret
+OK   fonction manque : manque
+OK   fonction prets : prets
+OK   fonction recreer : recreer
+OK   fonction disque_build : disque_build
+OK   fonction jeunesse : jeunesse
+OK   fonction fin_pr : fin_pr
+OK   pod preparer : variables de Tekton restantes : 0
+OK   pod preparer : aucun double dollar (réécrit par Kubernetes) : 0
+OK   pod construire : variables de Tekton restantes : 0
+OK   pod construire : aucun double dollar (réécrit par Kubernetes) : 0
+{"nom":"c1-prefetch-caddy-3","params":[{"name":"commit","value":"0d98caea58f794f88e709b1bef2880996a471bca"},{"name":"depot","value":"https://sc-stockage.poc.test:3000/workspace/caddy.git"}]}
+{"nom":"c1-essai-preparer-3","labels":{"tekton.dev/task":"preparer-entrees"},"kata":null,"montages":["/etc/ca-poc","/workspace/sortie","/tekton/results"],"privilegie":null}
+{"nom":"c1-essai-construire-3","labels":{"tekton.dev/task":"construire-image"},"kata":"kata","montages":["/bk","/workspace/entrees","/workspace/sortie","/tekton/results"],"privilegie":true}
+bundle avant signature (relevé) : sha256:bb7d88288112585930d50ad88f4fece553c2568519d4968532bb0b22f20238a1
+# fin de l'étape sec : 2026-12-29T21:49:52Z
