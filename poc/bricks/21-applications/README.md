@@ -48,6 +48,8 @@ La **source attendue** (dépôt et commit) est donnée à la porte par le script
 
 Un choix par question. Les recommandations sont des avis, sans mesure.
 
+Les choix 3 et 4 ne changent rien aux étapes A à D pour une image de caddy construite depuis git : ils restent **non tranchés**, sans effet sur le seuil proposé, et se poseront avec la première application qui les exige. Restent donc à poser, après le choix 2 : l'application et le seuil (choix 5), puis l'accord de téléchargement de l'étape B.
+
 ### 1. Où vit la déclaration, et qui l'approuve
 
 **Tranché : (a)**, un fichier dans ce dépôt, appliqué par les scripts (« 1 », verbatim, 2026-12-29T14:18:29Z, sur la question « Où veux-tu que vive la déclaration d'une application ? »).
@@ -62,10 +64,10 @@ Choisir (a) ne ferme pas (b) : le format du fichier serait le même.
 
 ### 2. Où vit la recette (le Dockerfile)
 
-- **(a) Inscrite dans une tâche signée par application (recommandé pour la première).** C'est le mécanisme en service, sans règle de porte nouvelle. Coût : une signature et une ligne de liste revue par application et par changement de recette.
+- **(a) Inscrite dans une tâche signée par application (recommandé pour la première).** C'est le mécanisme en service. Il ne demande aucune règle de porte nouvelle **à condition de garder les noms** `construire-image`, `preparer-entrees` (pour la variante sans `web-dist`) et `prefetch-gomod`, que `porte.rego` et les politiques réseau citent en dur. Coût : une signature, une ligne de liste revue et une pose de la ConfigMap `porte` par application, par changement de recette et par montée de version de Go (précédent de la 07c).
 - (b) Une tâche générique qui reçoit la recette par digest. Passe mieux à l'échelle, mais demande une règle de porte de plus pour comparer ce digest à la déclaration approuvée. L'artefact de packaging du deb a déjà ce trou : la porte ne le juge pas (dette écrite dans `porte.rego`).
 
-**Limite commune, lue le 29/12, non mesurée** : la [liste revue](../08-trust-plane/politique/porte/taches.yml) range les tâches par nom, pas par application, et `porte.rego` ne compare pas la recette à l'application jugée. Avec (a), une image de caddy construite par la tâche de `sample-app` passerait donc la règle des tâches approuvées ; seule la pipeline signée lie l'application à sa recette. L'erreur possible se limite à une autre recette **approuvée**. Avec (b) sans règle nouvelle, n'importe quelle recette passerait. Lier les deux dans la porte serait un changement de politique, à décider à part.
+**Limite commune, lue le 29/12, non mesurée** : la [liste revue](../08-trust-plane/politique/porte/taches.yml) range les tâches par nom, pas par application, et `porte.rego` ne compare pas la recette à l'application jugée. Avec (a), une image de caddy construite par la tâche de `sample-app` passerait donc la règle des tâches approuvées ; ce lien tient seulement au gabarit du déclencheur, qui épingle la pipeline signée ; la porte ne le juge pas (aucune mention de `pipelineRef` dans ses règles propres). Dans l'autre sens, approuver la recette de caddy élargit aussi ce que la porte admet pour `sample-app`. L'erreur possible se limite à une autre recette **approuvée**. Avec (b) sans règle nouvelle, n'importe quelle recette passerait. Lier les deux dans la porte serait un changement de politique, à décider à part.
 
 ### 3. D'où viennent les dépendances
 
@@ -107,4 +109,4 @@ Points d'arrêt : fin de B (caddy est-il reproductible ?) et fin de C.
 - **Droits par équipe, portail** : besoins à définir ; docs/01 suppose toujours un seul tenant.
 - **Rejeu du rpm** : n'existe pas (05, 16).
 
-*Relue par le conseiller après le premier commit de cette note (`434137c4`) ; les retouches qui ont suivi ne sont pas relues.*
+*Relue par le conseiller après le premier commit de cette note (`434137c4`), puis après `f115b66f` pour le choix 2 ; les retouches qui ont suivi ne sont pas relues.*
