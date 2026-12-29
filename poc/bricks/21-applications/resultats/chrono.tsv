@@ -13,3 +13,4 @@
 21 B construction	2026-12-29T16:48:22Z	caddy-construire.sh : 16 OK, 0 KO
 21 B version au scan	2026-12-29T16:54:41Z	caddy-grype.sh : 15 avis invisibles sans version ; recette corrigée
 21 B construction 3	2026-12-29T17:00:31Z	passage 3 : 17 OK, 0 KO, image df740531
+21 B2 accord	2026-12-29T17:12:50Z	« 1 » : sc-stockage seule, copie de caddy dans Forgejo, reprises comprises

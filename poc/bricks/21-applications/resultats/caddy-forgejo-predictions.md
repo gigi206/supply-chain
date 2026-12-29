@@ -31,3 +31,11 @@
 
 - L'écriture refusée est lue dans les droits rendus par Forgejo, pas essayée par un push.
 - La copie prouve que Forgejo a le même commit que l'hôte. Elle ne prouve pas l'auteur : les signatures de l'amont restent non vérifiées.
+
+## Écart avant le passage : les VM sont déjà allumées
+
+Écrit le 2026-12-29T17:16:21Z, avant `miroir`. Accord du propriétaire : « 1 », verbatim, 2026-12-29T17:12:50Z. À la même heure, une autre session allumait les trois VM du cluster pour sa propre opération (OpenBao, Zot, scans). Elle a confirmé que les deux opérations ne se touchent pas et qu'elle éteindra les VM.
+
+- `allumer` et `eteindre` ne sont donc pas joués.
+- La sortie vers `github.com` avec `sc-stockage` seule ne sera pas mesurée.
+- Les écritures de l'autre session n'entrent pas dans ces relevés.
