@@ -95,7 +95,7 @@ for l in $(jq -r '.layers[].digest[7:]' "$LAYOUT/blobs/sha256/${BUILDER#sha256:}
 t=$(date +%s)
 # shellcheck disable=SC2016  # variables du sh lancé dans l'espace de noms
 unshare -rnm sh -c 'mount --bind "$1" "$3/src" && mount --bind "$2" "$3/deps" && mount --bind /dev/null "$3/dev/null" && shift 2 && r=$1 v=$2 &&
-  exec taskset -c 0,1 chroot "$r" /usr/bin/env -i PATH=/usr/local/go/bin:/bin HOME=/tmp CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOSUMDB=off \
+  exec taskset -c 0,1 chroot "$r" /bin/env -i PATH=/usr/local/go/bin:/bin HOME=/tmp CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOSUMDB=off \
   GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download GOMODCACHE=/tmp/mod GOCACHE=/tmp/cache /bin/sh -c "cd /src && go build -tags nobadger,nomysql,nopgx -buildvcs=false \
   -ldflags \"-s -w -buildid= -X github.com/caddyserver/caddy/v2.CustomVersion=$v -X main.version=$v\" -o /out/caddy ./cmd/caddy"' \
   sh "$W/src-1" "$E/fermeture" "$R" "$VERSION" > "$W/hors.log" 2>&1; egal "compilation hors de BuildKit : code" "$?" 0
