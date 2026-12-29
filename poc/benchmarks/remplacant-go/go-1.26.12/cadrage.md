@@ -175,3 +175,11 @@ I1, I2, D1 et D2 sont faits. [Banc](resultats/banc-1.26.11-1.26.12.log) : 20 con
 **Licences** : les six textes du `copyright` validé sont inchangés. 702 fichiers liés au lieu de 701 : `crypto/tls/policy.go` et
 `internal/mediatype/mediatype.go` en plus (en-tête habituel de Go), `mime/multipart/multipart.go` en moins. Le banc signale
 `crypto/tls/common.go` à relire : c'est un commentaire de code (« based on the current fips140tls enforcement setting »), pas une notice.
+
+## Étapes I3 et I4 préparées à sec (prédictions, 2026-12-29T23:35:22Z)
+
+- **P-1**, `pousser-builder.sh` (I3) : sur un Zot jetable, l'image `c0499d43` est poussée sous `go1.26.12` ; relue en anonyme, elle a
+  le digest prédit et la couche du registre d'assemblage ; l'étiquette `go1.26.11` (`8c11e856`) ne bouge pas.
+- **P-2** : sans accord, étiquette déjà prise, ou digest assemblé différent du prédit : rien n'est poussé.
+- **P-3**, `rendu-tache.sh` (I4) : `construire-image` rendue avec `8c11e856` égale la tâche signée en service, signature exceptée ; rendue
+  avec `c0499d43`, elle n'en diffère que par ce digest, à deux endroits. Signée par une clé jetable, elle passe `tkn task verify`.
