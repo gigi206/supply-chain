@@ -140,7 +140,7 @@ Accord du propriétaire : « 1 », verbatim, 2026-12-29T16:43:49Z, sur le télé
 
 **À régler avant l'étape C**
 
-- **Mémoire** : l'état de BuildKit a atteint au moins 3507 Mo (un relevé par seconde, donc un plancher), pour un tmpfs de 4096 Mo dans la tâche actuelle. Ce tmpfs compte aussi dans la limite de 6 Gio du pod, avec la mémoire du compilateur, qui n'est pas mesurée. `sc-build` a 10 240 Mo en tout : c'est le plafond réel. À dimensionner dans la tâche de caddy et à essayer en pod avant signature.
+- **Mémoire** : réglé au banc, les tailles actuelles suffisent (voir l'étape C). À confirmer en pod.
 - **Version** : la recette la reçoit en paramètre, sinon il faudrait signer une tâche par version de caddy. La tâche `construire-image` actuelle n'a aucun paramètre. **Rien ne lie encore ce paramètre au commit** : une version fausse masquerait les avis. `preparer-entrees`, qui a le dépôt, devra vérifier que le tag de cette version désigne le commit déclaré ; `construire-image` n'a ni git ni réseau.
 - **Correctif lié à Syft 1.38.0** : caddy n'a pas de variable `main.version`. Go inscrit quand même l'option et Syft la lit. Le contrôle B-11 est à refaire dans le pod d'essai et à chaque changement de Syft.
 - **Autre BuildKit** : 0.25.2 ici, v0.34.1 dans la plateforme. Le digest `df740531` est une prédiction pour C, pas un acquis.
@@ -177,6 +177,24 @@ Accord du propriétaire : « 1 », verbatim, 2026-12-29T17:12:50Z. [Script](cadd
 - **Écart** : une autre session avait allumé les VM à la même heure pour sa propre opération, et c'est elle qui les éteint. La sortie vers `github.com` avec `sc-stockage` seule n'est donc pas mesurée.
 - **Contrôle corrigé** ([passage 1](resultats/caddy-forgejo-controler.log), 1 KO) : l'API de Forgejo 15.0.11 rend l'identifiant du commit à la place de celui de l'arbre.
 - **Au rejeu de zéro** : rien ne recrée ces dépôts. Le script est à rejouer, ou à ajouter au rejeu, si caddy y entre.
+
+## Étape C : tâches et pipelines (préparées à sec le 29/12, rien n'est signé)
+
+Les modèles sont des copies de ceux de `sample-app`, sous les mêmes noms, donc avec les mêmes règles de réseau, de Kata et de porte. [Prédictions](resultats/caddy-taches-predictions.md), [script](caddy-taches.sh).
+
+| Modèle | Ce qui change |
+|---|---|
+| [`preparer-entrees`](taches/preparer-entrees.yaml) | Plus de `web/dist` ; **la version donnée doit être un tag posé sur le commit construit**. Rien n'y nomme caddy |
+| [`construire-image`](taches/construire-image.yaml) | Recette de caddy ; version passée à la recette |
+| [`prefetch-caddy`](pipelines/prefetch-caddy.yaml) | Nom et dépôt de sortie ; ses deux tâches sont déjà signées |
+| [`caddy`](pipelines/caddy.yaml) | Version fixée par la pipeline signée. Le créateur du run ne fournit que le dépôt et le commit |
+
+Joué sur l'hôte, sans réseau, avec les vrais scripts des tâches :
+
+- **Version contrôlée** ([journal](resultats/caddy-taches-sources-passage2.log), 9 OK, 0 KO) : v2.11.9 acceptée sur son commit ; refusées : la version d'un autre commit, une version sans tag, une option glissée derrière la version, deux lignes, une valeur vide.
+- **Construction dans les tailles actuelles** ([journal](resultats/caddy-taches-memoire-4096-5800-passage4.log)) : image `df740531`, encore identique. Pic de mémoire 4332 Mo sur 5800, tmpfs 3458 Mo sur 4096, aucun arrêt faute de mémoire. J'avais prédit un échec : prédiction fausse.
+- **Limites** : BuildKit 0.25.2 sans root au lieu de v0.34.1 en root ; ni Kata ni virtio-fs ; l'étape `entrees`, qui tire de Zot, n'est pas jouée ; seize processeurs visibles au lieu de trois.
+- **Passages écartés** : le deuxième banc de mémoire laissait la compilation hors du plafond ; le premier et le troisième avaient un défaut d'outillage. Journaux gardés.
 
 ## Étapes et estimation
 

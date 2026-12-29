@@ -1,0 +1,12 @@
+# caddy-taches.sh memoire, 2026-12-29T21:01:33Z, dépôt 29e6f488, script 341c55aadc786734
+hôte : 47527 Mo disponibles ; banc : tmpfs 4096 Mo, plafond 5800 Mo, 2 processeurs en temps (CPUQuota)
+invité : 16 vCPU, 64246360 kB ; racine de BuildKit : tmpfs ; image de build sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7, 3 blobs conformes
+entrees : ext4 ro,relatime ; écriture refusée
+construction en 124 s : sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54 ; tmpfs de BuildKit 2933 Mo
+cgroup poc21caddy.slice : pic 4332 Mo sur 5800 ; arrêts faute de mémoire : 0 ; plafond touché : 0 fois
+tmpfs, plus grande taille vue (toutes les 0,5 s) : 3458 Mo sur 4096
+mémoire non récupérable, plus grande valeur vue (toutes les 0,5 s) : 4230 Mo sur 5800
+RESULTAT|tmpfs 4096|mémoire 5800|code 0|sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
+OK   compilation dans la tranche plafonnée : 1
+OK   image : sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
+# fin 2026-12-29T21:03:40Z ; bilan : 2 OK, 0 KO

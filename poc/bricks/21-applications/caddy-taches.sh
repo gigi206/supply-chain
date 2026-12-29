@@ -41,7 +41,7 @@ etape_rendre() {
   s=$(sha256sum < "$RECETTE" | cut -c1-64); R=sc-stockage.poc.test:5000
   sed -e "s#@BUILDKIT@#$R/$bk#g" -e "s#@OUTILS@#$R/$ou#g" "$here/taches/preparer-entrees.yaml" > "$N/preparer-entrees.yaml"
   awk -v f="$RECETTE" '$1 == "@DOCKERFILE@" && NF == 1 { match($0, /^ */); i = substr($0, 1, RLENGTH); while ((getline l < f) > 0) print (l == "" ? "" : i l); next } {print}' "$here/taches/construire-image.yaml" \
-    | sed -e "s#@BUILDKIT@#$R/$bk#g" -e "s#@BUILDER_DIGEST@#${bl#*@}#g" -e "s#@DOCKERFILE_SHA@#$s#g" -e "s#@TMPFS@#${TMPFS_K8S:-4Gi}#g" -e "s#@MEMOIRE@#${MEMOIRE_K8S:-6Gi}#g" > "$N/construire-image.yaml"
+    | sed -e "s#@BUILDKIT@#$R/$bk#g" -e "s#@BUILDER_DIGEST@#${bl#*@}#g" -e "s#@DOCKERFILE_SHA@#$s#g" > "$N/construire-image.yaml"
   for f in preparer-entrees construire-image; do
     egal "$f : variables restantes" "$(sed -n '/^apiVersion/,$p' "$N/$f.yaml" | grep -cE '@[A-Z_]+@')" 0
     json "$N/$f.yaml" > "$N/$f.json"

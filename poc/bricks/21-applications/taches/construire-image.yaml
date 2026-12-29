@@ -3,8 +3,8 @@
 # obligation de Kata et mêmes règles de porte. Changements :
 #   - recette : recettes/caddy/Dockerfile de la brique 21, recopiée dans le script et contrôlée par sha256 ;
 #   - paramètre version, fixé par la pipeline signée et passé à la recette (preparer-entrees l'a comparé au tag du commit) ;
-#   - tmpfs de BuildKit et mémoire : tailles mesurées pour caddy (resultats/caddy-taches-memoire.log).
-# À essayer en pod avant signature. @BUILDKIT@, @BUILDER_DIGEST@, @DOCKERFILE@, @DOCKERFILE_SHA@, @TMPFS@, @MEMOIRE@ : caddy-taches.sh rendre.
+# Tmpfs de BuildKit (4Gi) et mémoire (6Gi) inchangés : suffisants pour caddy au banc de l'hôte (resultats/caddy-taches-memoire-4096-5800-passage4.log).
+# À essayer en pod avant signature. @BUILDKIT@, @BUILDER_DIGEST@, @DOCKERFILE@, @DOCKERFILE_SHA@ : caddy-taches.sh rendre.
 apiVersion: tekton.dev/v1beta1
 kind: Task
 metadata:
@@ -24,7 +24,7 @@ spec:
   - name: buildkit
     emptyDir:
       medium: Memory
-      sizeLimit: @TMPFS@
+      sizeLimit: 4Gi
   steps:
   - name: construire
     image: @BUILDKIT@
@@ -36,10 +36,10 @@ spec:
     resources:
       requests:
         cpu: "2"
-        memory: @MEMOIRE@
+        memory: 6Gi
       limits:
         cpu: "2"
-        memory: @MEMOIRE@
+        memory: 6Gi
     env:
     - name: VERSION
       value: $(params.version)
