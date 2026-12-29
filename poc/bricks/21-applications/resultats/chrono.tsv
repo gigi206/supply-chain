@@ -7,3 +7,7 @@
 21 A banc de la porte	2026-12-29T15:52:30Z	choix2-porte.sh : 17 OK, 0 KO
 21 A choix 5 et seuil	2026-12-29T16:35:48Z	« 1 » : caddy en image, seuil et 28 h validés
 21 A format et contrôle	2026-12-29T16:37:21Z	applications.py, 12 tests sur 12
+21 A préparation de B	2026-12-29T16:41:44Z	contrôle des déclarations corrigé, script de tirage écrit
+21 B accord	2026-12-29T16:43:49Z	« 1 » : téléchargement, quatre hôtes, reprises comprises
+21 B tirage	2026-12-29T16:44:08Z	caddy-tirer.sh : 7 OK, 0 KO
+21 B construction	2026-12-29T16:48:22Z	caddy-construire.sh : 16 OK, 0 KO

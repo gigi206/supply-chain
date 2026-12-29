@@ -101,11 +101,11 @@ Exemple de l'étude : Fedora empaquette l'archive de release de nextcloud sans r
 - **caddy, en image (recommandé)** : Go seul, `go 1.26.0` sans directive `toolchain`, 168 modules (`go.mod` lu le 10/12 à la tête du dépôt, pas à une version publiée). L'image de construction de la voie image est en Go 1.26.11 (07c). La recette est à écrire. C'est le seul fichier de l'amont lu avec succès : ni l'absence de npm, ni celle d'un Dockerfile amont ne sont vérifiées.
 - Écartées pour commencer : traefik (yarn, Go 1.27) et prometheus (interface npm).
 
-Inconnus : l'usage de cgo, la reproductibilité, la taille de la fermeture (volumes de 1 Gio aujourd'hui), les failles que le scan trouvera.
+Inconnu : les failles que le scan trouvera. Cgo, reproductibilité et taille de la fermeture : mesurés à l'étape B.
 
 ## Format de la déclaration (étape A, écrit le 29/12)
 
-Une application = un fichier `applications/<nom>.json`, sur le modèle de [`exemples/sample-app.json`](exemples/sample-app.json). **Aucune application n'est encore déclarée** : celle de caddy attend une version et un commit (étape B), puis une recette signée (étape C). L'exemple n'est lu par aucun script de service.
+Une application = un fichier `applications/<nom>.json`, sur le modèle de [`exemples/sample-app.json`](exemples/sample-app.json). **Aucune application n'est encore déclarée** : celle de caddy a sa version et son commit depuis l'étape B, et attend une recette signée (étape C). L'exemple n'est lu par aucun script de service.
 
 | Champ | Sens | Lu par |
 |---|---|---|
@@ -119,6 +119,21 @@ Une application = un fichier `applications/<nom>.json`, sur le modèle de [`exem
 - **Limite** : un commit local suffit à « approuver ». Rien dans le script ne prouve l'accord du propriétaire.
 - **Lien recette et application** : la déclaration nomme l'empreinte de la recette. Un script pourra donc la comparer à la provenance avant de saisir la porte. Ce contrôle, hors de la porte, réduirait la confusion mesurée en C1 et C2 ; il n'est pas écrit.
 - **Pas encore branché** : ni la porte, ni les déclencheurs, ni le rejeu ne lisent ce fichier.
+
+## Étape B : caddy sur l'hôte (faite le 29/12)
+
+Accord du propriétaire : « 1 », verbatim, 2026-12-29T16:43:49Z, sur le téléchargement des sources et des modules depuis quatre hôtes nommés.
+
+- **Tiré** ([journal](resultats/caddy-tirer.log), 7 OK, 0 KO) : caddy **v2.11.9**, commit `0d98caea`, `go 1.26.0` sans directive `toolchain`. Un seul paquet `main`, ni cgo, ni npm. Fermeture de 167 archives de modules, 190 Mio. Tag et commit sont signés, **signatures non vérifiées**.
+- **Reproductible au bit près sur l'hôte** ([journal](resultats/caddy-construire.log), 16 OK, 0 KO) : deux constructions sans cache, à deux chemins et avec des dates différentes, donnent la même image, `abd91cbc`. Le binaire est le même hors de BuildKit, avec deux processeurs. Il démarre, rend `v2.11.9` et sert un fichier. Sans la fermeture, la construction échoue.
+- **Sources de l'amont non modifiées** : [recette](recettes/caddy/Dockerfile) hors de son dépôt, version fixée par la variable qu'il prévoit.
+
+**À régler avant l'étape C**
+
+- **Mémoire** : l'état de BuildKit a atteint au moins 3505 Mo (relevé par échantillons), pour un tmpfs de 4096 Mo dans la tâche actuelle. Ce tmpfs compte aussi dans la limite de 6 Gio du pod, avec la mémoire du compilateur, qui n'est pas mesurée. À dimensionner dans la tâche de caddy et à essayer en pod avant signature.
+- **Version** : la recette la reçoit en paramètre, sinon il faudrait signer une tâche par version de caddy. La tâche `construire-image` actuelle n'a aucun paramètre.
+- **Autre BuildKit** : 0.25.2 ici, v0.34.1 dans la plateforme. Le digest `abd91cbc` est une prédiction pour C, pas un acquis.
+- **Limites de l'image** : ni certificats racines, ni dossier inscriptible, ni notices de licence. Suffisant pour le seuil, pas pour un vrai service ni pour une diffusion.
 
 ## Étapes et estimation
 

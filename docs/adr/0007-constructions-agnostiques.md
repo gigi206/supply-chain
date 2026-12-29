@@ -301,3 +301,8 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 - **Mesuré sur l'hôte, au niveau des règles de la porte seulement** ([journal](../../poc/bricks/21-applications/resultats/choix2-porte.log)) : une seconde tâche `construire-image` est admise si elle est inscrite dans la liste revue, refusée sinon. La porte ne distingue pas les recettes approuvées : la source de caddy avec la recette de `sample-app` ne reçoit aucun refus, et l'inverse non plus.
 - **Conséquence pour la règle générique** : elle devra aussi lier la recette à l'application jugée.
 - **Non mesuré** : la construction de caddy, la porte sur une vraie image de caddy, son rejeu, et le coût d'une deuxième application.
+
+**Additif du 29/12/2026, 16:48 UTC : première application réelle construite sur l'hôte** ([journal](../../poc/bricks/21-applications/resultats/caddy-construire.log)).
+- **Mesuré** : caddy v2.11.9, sources non modifiées, donne deux fois la même image au bit près, sans réseau, depuis une fermeture `gomod` et l'image de build de la plateforme. La recette vit hors du dépôt de l'amont.
+- **Conséquence pour la règle générique** : la version doit être un paramètre donné par la pipeline signée. Inscrite dans la recette, elle obligerait à signer une tâche par version de chaque application.
+- **Non mesuré** : la même construction dans la plateforme, avec BuildKit v0.34.1 et sous Kata.
