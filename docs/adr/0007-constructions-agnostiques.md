@@ -326,3 +326,8 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 - **Mesuré** : caddy, projet tiers au code non modifié, est construit par une pipeline signée. L'image est celle de l'hôte, sa provenance est signée et horodatée.
 - **Mesuré sur l'hôte, règles seules** : la porte refuse cette provenance tant que les deux tâches ne sont pas inscrites, et ne la refuse plus ensuite ([journal](../../poc/bricks/21-applications/resultats/caddy-porte.log)).
 - **Non mesuré** : scan, rejeu, VSA et porte réelle. L'ADR reste Proposé.
+
+**Additif du 29/12/2026, 23:15 UTC : rejeu de caddy préparé sur l'hôte** ([journal](../../poc/bricks/21-applications/resultats/caddy-rejeu-banc-rebuild.log)).
+- **Mesuré sur l'hôte** : avec le Go officiel et une autre image de build, la recette signée redonne la même image. Une source modifiée donne une autre image.
+- **Conséquence pour la règle générique** : les outils du rejeu sont propres à chaque application. Ceux de caddy sont générés par remplacements depuis ceux de `sample-app` ; une deuxième application en demanderait d'autres. À traiter quand le choix 2 sera rouvert.
+- **Non mesuré** : le rejeu dans le domaine indépendant, le scan, la VSA et la porte réelle. L'ADR reste Proposé.

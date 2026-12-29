@@ -270,6 +270,36 @@ Ce ne sont que les règles : ni `ec validate image`, ni signatures, ni scan, ni 
 
 **Laissés** : `builds/caddy`, les deux tâches et la pipeline sous `21` dans Zot ; le PipelineRun `c2-caddy-1` et son volume. L'image n'a encore ni scan ni VSA.
 
+## Étape D : rejeu préparé sur l'hôte (2026-12-29T23:15:50Z)
+
+Rien n'a tourné dans une VM, rien n'est signé, Zot n'est pas lu. [Dessin et prédictions](resultats/d1-rejeu-dessin.md), écrits avant le code.
+
+| N° | Résultat | Preuve |
+|---|---|---|
+| D1-1 | Outils générés depuis ceux des briques 10 et 16 ; toutes les règles servent, aucun nom de `sample-app` ne reste | [différences](resultats/rejeu-caddy-copie.diff) |
+| D1-2 | Version `v2.11.9` lue dans la provenance signée ; six entrées modifiées refusées, chacune pour le bon motif | [passage 3](resultats/caddy-rejeu-banc-entrees-passage3.log) |
+| D1-3 | Image reconstruite avec le Go officiel et une image de build différente de celle de la plateforme : **même image `df740531`** | [journal](resultats/caddy-rejeu-banc-rebuild.log) |
+| D1-4 | Second moteur (`go build` direct) : même binaire `dbc6eaec` | même journal |
+| D1-5 | Témoin négatif, une lettre changée dans une source : autre image, verdict FAILED | [journal](resultats/caddy-rejeu-banc-negatif.log) |
+| D1-6 | Mémoire : pic de 5 031 Mo sous un plafond de 5 600, aucun arrêt ; 5 600 au témoin négatif, cache de fichiers compris. Place : **7 301 Mo écrits au plus haut** | mêmes journaux |
+| D1-7 | Aucun fichier de la brique 10 modifié | git |
+
+**Place dans la VM de rejeu** : à relire avant le rejeu. Au dernier relevé (28/12), elle avait 9 497 Mo libres. La marge serait d'environ 2 Go, moins ce que le rejeu du deb noble a laissé.
+
+**Ce que le banc ne prouve pas** : cosign y est simulé, donc ni la signature de Chains ni l'horodatage ne sont vérifiés. BuildKit y tourne sans root, avec le busybox de l'hôte. Le script de l'hôte, [`rejeu-caddy.sh`](rejeu-caddy.sh), n'a jamais été lancé ; seules ses lectures du journal et de la provenance ont été essayées.
+
+**Version au SBOM (choix 6)** : un [correctif](correctifs/scanner-version.patch) du script de scan refuse une application dont la version attendue manque au SBOM. Sans version attendue, rien ne change ([banc](resultats/caddy-scan-banc.log), 6 sur 6). **Non appliqué** : il modifie un script en service dans le cluster.
+
+**À décider par le propriétaire**
+
+1. La [politique de rejeu](rejeu-caddy/politique-replay-caddy.md), en projet. Elle garde le délai de 24 h (rejeu possible après le 2026-12-30T22:45:02Z) et revendique le niveau SLSA 3, comme `sample-app`.
+2. L'inscription des deux tâches de caddy dans la liste revue. Sans elle, la porte refuse caddy.
+3. Le correctif du scan.
+
+**Défauts du banc, corrigés** : au premier passage, un outil introuvable faisait tout échouer, et les refus passaient pour bons ; le banc exige depuis le bon motif. Au deuxième, le clone de l'étape B, limité à un commit, ne pouvait pas servir de dépôt transporté. Les journaux sont gardés.
+
+**Écart** : quinze lignes sur les interfaces réseau de l'hôte ont été retirées du journal `rebuild` après coup, avant son commit ; une ligne le signale à leur place.
+
 ## Étapes et estimation
 
 | Étape | Contenu | Accord | Effort estimé |
