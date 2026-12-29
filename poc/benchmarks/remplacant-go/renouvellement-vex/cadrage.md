@@ -164,4 +164,5 @@ VM allumées à 17:12:51Z, éteintes à 20:55:39Z. Chaque étape a son journal d
 - **Base Grype** : 28/12 avant la signature, 29/12 après. Les entrées sont les mêmes.
 - **Scan de l'image** : il est de nouveau dans Zot, le Job complet de la porte n'a pas été rejoué.
 - **Reste dans le cluster** : quatre Jobs `scan-sample-app-*vex-*` ; les deux anciens VEX, toujours publiés, remplacés par les neufs. La copie `.avant-vex` a été retirée.
-- **À reporter sur la principale, sur accord** : les deux documents datés, gardés dans [signes/](signes/).
+- **Reporté sur la principale** (« Oui ») : les deux documents datés de [signes/](signes/), commit local `928a85e9`, non poussé. L'ADR 0004, les README des 07c et
+  07d et `20-kpi/releve-zot.sh` y citent encore les anciens référents et l'échéance du 31/12 : non touchés, hors de l'accord.
