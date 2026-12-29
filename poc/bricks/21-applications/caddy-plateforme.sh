@@ -137,11 +137,12 @@ pods_json() { # fermeture : volume et deux pods d'essai
     --arg w "$ENV_P" --arg sonde "$SONDE" --arg ip "${REG_HOTE%:*}" --arg f "$1" --arg b "$REG/$R_BU" --arg c "$COMMIT" --arg u "$SOURCE" --arg ver "$VERSION" "$z"' as $z | $t[0].spec as $k
     | [{name: "ca-poc", mountPath: "/etc/ca-poc", readOnly: true}, {name: "w", mountPath: "/workspace/sortie"}, {name: "r", mountPath: "/tekton/results"}] as $m
     | ($k.stepTemplate.securityContext) as $sc
+    | {limits: {cpu: "1", memory: "512Mi"}, requests: {cpu: "50m", memory: "64Mi"}} as $lim   # valeurs que Tekton donne en service (08c, tekton-defauts.yaml)
     | {apiVersion: "v1", kind: "Pod", metadata: {name: $n, namespace: "builds", labels: {"tekton.dev/task": "preparer-entrees"}},
       spec: ($z + {volumes: ($k.volumes + [{name: "w", persistentVolumeClaim: {claimName: $v}}, {name: "r", emptyDir: {}}]),
-        initContainers: [{name: "sources", image: $k.steps[0].image, command: ["/bin/sh", "-c", ($w | sub("; exit \\$c$"; "; " + $sonde + "; exit $c")), $s1, "/bin/sh"], securityContext: $sc, volumeMounts: $m,
+        initContainers: [{name: "sources", image: $k.steps[0].image, command: ["/bin/sh", "-c", ($w | sub("; exit \\$c$"; "; " + $sonde + "; exit $c")), $s1, "/bin/sh"], securityContext: $sc, resources: $lim, volumeMounts: $m,
           env: [{name: "DEPOT", value: $u}, {name: "COMMIT", value: $c}, {name: "VERSION", value: $ver}, {name: "ZOT_IP", value: $ip}]}],
-        containers: [{name: "entrees", image: $k.steps[1].image, command: ["/busybox/sh", "-c", $w, $s2, "/busybox/sh"], securityContext: $sc, volumeMounts: $m,
+        containers: [{name: "entrees", image: $k.steps[1].image, command: ["/busybox/sh", "-c", $w, $s2, "/busybox/sh"], securityContext: $sc, resources: $lim, volumeMounts: $m,
           env: [{name: "FERMETURE", value: $f}, {name: "BUILDER", value: $b}]}]})}' > "$T/pod-preparer.json"
   jq -n --arg n "$POD_C" --arg v "$PVC" --slurpfile t "$T/construire-image.json" --arg s "$(script_de construire-image construire)" --arg w "$ENV_C" --arg ver "$VERSION" \
     --arg ip "${REG_HOTE%:*}" "$z"' as $z | $t[0].spec as $k

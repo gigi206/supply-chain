@@ -1,0 +1,26 @@
+# caddy-plateforme.sh essai, 2026-12-29T22:05:56Z, HEAD 43352862, script 93111376c3b45133
+accord du propriétaire, recopié : « Oui »
+OK   référence épinglée tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135 : 1
+OK   référence épinglée tekton/tasks/prefetch-gomod@sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c : 1
+OK   référence épinglée plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 : 1
+OK   référence épinglée plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : 1
+OK   référence épinglée plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : 1
+OK   référence épinglée amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b : 1
+OK   référence épinglée tekton/pipelines/builder-sbuild@sha256:25756fe74e7054fdbc458f66843d849bdc72c323f3b887a0288fc89c85af8e13 : 1
+OK   pipeline : variables restantes : 0
+OK   preparer-entrees : modèle suivi : suivi et égal à HEAD
+OK   preparer-entrees : lignes du modèle sans variable, toutes dans le rendu : 0
+OK   construire-image : modèle suivi : suivi et égal à HEAD
+OK   construire-image : lignes du modèle sans variable, toutes dans le rendu : 0
+OK   pod preparer : variables de Tekton restantes : 0
+OK   pod preparer : aucun double dollar (réécrit par Kubernetes) : 0
+OK   pod construire : variables de Tekton restantes : 0
+OK   pod construire : aucun double dollar (réécrit par Kubernetes) : 0
+TÂCHE ESSAYÉE preparer-entrees : sha256 b6aaa016d57649cd76aeaf2abad662f495d83817202cfc8a02e38b9a56b3e84c (fichier à signer tel quel au second envoi)
+TÂCHE ESSAYÉE construire-image : sha256 a654a028caab126faae214b47590b04d19becfe4fe4836f2fa2dedfc7e052b4f (fichier à signer tel quel au second envoi)
+OK   pod/c1-essai-preparer-1 absent : 
+OK   pod/c1-essai-construire-1 absent : 
+OK   pvc/c1-essai-1 absent : 
+OK   dry-run serveur : pvc
+Error from server: error when creating "~/.cache/supply-chain-poc/21/c1/essai-1/pod-preparer.json": admission webhook "vpol.validate.kyverno.svc-fail-b220f2cf" denied the request: Policy limites-obligatoires failed: durcissement : limites de mémoire et de CPU obligatoires
+KO   dry-run serveur refusé : pod-preparer, rien n'est créé
