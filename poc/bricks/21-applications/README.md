@@ -11,7 +11,7 @@ Cette réponse ouvre **la note de cadrage, rien de plus** : ni téléchargement,
 ## Seuil proposé (à valider par le propriétaire)
 
 1. Une application réelle, autre que `sample-app`, est construite en image par la plateforme depuis une déclaration approuvée, admise par la porte avec tous ses contrôles, et rejouée au bit près dans le domaine de replay.
-2. Une image construite depuis une autre source que celle de la déclaration approuvée est refusée (test négatif). Ce que ce test prouve dépend du choix 1.
+2. Une image construite depuis une autre source que celle de la déclaration approuvée est refusée (test négatif). Il ne dit rien de la recette employée (choix 2, vérification 2).
 
 Le rejeu suit la règle des 24 h (docs/01, §4) : la dérogation du 28/12 ne valait que pour le deb Ubuntu 24.04. La lever pour cette brique serait une décision à part.
 
@@ -48,7 +48,7 @@ La **source attendue** (dépôt et commit) est donnée à la porte par le script
 
 Un choix par question. Les recommandations sont des avis, sans mesure.
 
-Les choix 3 et 4 ne changent rien aux étapes A à D pour une image de caddy construite depuis git : ils restent **non tranchés**, sans effet sur le seuil proposé, et se poseront avec la première application qui les exige. Restent donc à poser, après le choix 2 : l'application et le seuil (choix 5), puis l'accord de téléchargement de l'étape B.
+Les choix 3 et 4 ne changent rien aux étapes A à D pour une image de caddy construite depuis git : ils restent **non tranchés**, sans effet sur le seuil proposé, et se poseront avec la première application qui les exige. Restent donc à poser : l'application et le seuil (choix 5), puis l'accord de téléchargement de l'étape B.
 
 ### 1. Où vit la déclaration, et qui l'approuve
 
@@ -63,6 +63,15 @@ Si une équipe écrit elle-même la source que la porte doit exiger, elle choisi
 Choisir (a) ne ferme pas (b) : le format du fichier serait le même.
 
 ### 2. Où vit la recette (le Dockerfile)
+
+**Tranché : (a)**, une tâche signée par application, pour la première (« Suis l'advisor », verbatim, 2026-12-29T15:49:50Z ; l'avis du conseiller, demandé par le propriétaire, venait de lui être rapporté). Cet accord fixe le principe : il n'autorise ni signature, ni tâche, ni allumage des VM.
+
+**À rouvrir** à la deuxième application, ou au plus tard quand les ressources Kubernetes et le contrôleur arrivent : le coût de (a), par application et par montée de Go, ne tient pas face à l'exigence « n'importe quel projet dans n'importe quel langage ». Une fois sa règle de porte écrite, (b) serait aussi la seule des deux à lier la recette à l'application.
+
+**Deux vérifications attachées à ce choix** :
+
+1. **Avant toute signature, sur l'hôte** : deux empreintes de `construire-image` sont admises et une troisième, non inscrite, est refusée ; la règle Kata et la coupure réseau visent aussi la variante. En cas d'échec, (a) demande elle aussi de toucher à la porte, et le choix est reposé. Prédictions : [`choix2-porte-predictions.md`](resultats/choix2-porte-predictions.md).
+2. **À l'étape D, dans la plateforme** : construire la source de caddy avec la recette de `sample-app` et relever le verdict de la porte. Si l'image est admise, c'est une réserve du bilan. Le test négatif du seuil (autre source) ne couvre pas ce cas.
 
 - **(a) Inscrite dans une tâche signée par application (recommandé pour la première).** C'est le mécanisme en service. Il ne demande aucune règle de porte nouvelle **à condition de garder les noms** `construire-image`, `preparer-entrees` (pour la variante sans `web-dist`) et `prefetch-gomod`, que `porte.rego` et les politiques réseau citent en dur. Coût : une signature, une ligne de liste revue et une pose de la ConfigMap `porte` par application, par changement de recette et par montée de version de Go (précédent de la 07c).
 - (b) Une tâche générique qui reçoit la recette par digest. Passe mieux à l'échelle, mais demande une règle de porte de plus pour comparer ce digest à la déclaration approuvée. L'artefact de packaging du deb a déjà ce trou : la porte ne le juge pas (dette écrite dans `porte.rego`).
@@ -96,7 +105,7 @@ Inconnus : l'usage de cgo, la reproductibilité, la taille de la fermeture (volu
 | B | caddy sur l'hôte : clone à une version publiée, fermeture, deux constructions sans réseau, comparaison | Téléchargements nommés | 4 h |
 | B2 | caddy dans Forgejo : miroir, fork, droits, synchronisation | VM, téléchargement par `sc-stockage`, droits Forgejo | 4 h |
 | C | Tâches et pipeline à sec, pod d'essai, signature, construction dans la plateforme | VM, pods, signatures, écritures dans Zot | 8 h |
-| D | Scan, rejeu, VSA, porte, test négatif, bilan | VM, publication de la VSA | 8 h |
+| D | Scan, rejeu, VSA, porte, test négatif, recette d'une autre application (choix 2), bilan | VM, publication de la VSA | 8 h |
 
 Total : **28 h d'effort, soit 0,7 pw** ; la règle des 2× se déclenche à 56 h. **Confiance faible** : seul repère mesuré, 30,6 h d'effort pour la cible Ubuntu 24.04 de la 16. Ces heures sont de l'effort compté entre commits. L'horloge sera plus longue, et mes prévisions d'horloge de la 16 ont été fausses.
 
