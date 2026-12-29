@@ -150,6 +150,12 @@ if [ "$DISTRO" = rke2 ] && [ "$RESEAU" = cilium ]; then
 elif [ -n "${TAG_07D:-}" ]; then
   echo "KO   TAG_07D=$TAG_07D exige DISTRO=rke2 et RESEAU=cilium (DISTRO=$DISTRO, RESEAU=$RESEAU) : rien n'est démonté" >&2; exit 1
 fi
+# Additif du 2026-12-28 (pertes sur l'hôte du 11/12/2026) : entrées lues après la destruction, relues avant elle sous toutes les
+# distributions ; les gardes qui suivent ne valent que sous RKE2 et Cilium. Avant elles : un refus ne consomme ni TAG_05 ni TAG_07D.
+# Sautée si la reprise (DEPUIS=) saute le démontage.
+if [ -z "$DEPUIS" ] || [ "$DEPUIS" = démontage ]; then
+  "$here/entrees-hote.sh" || { echo "KO   entrées de l'hôte (entrees-hote.sh, DISTRO=$DISTRO) : rien n'est démonté" >&2; exit 1; }
+fi
 if [ -n "${TAG_05:-}" ] && [ "$DISTRO" = rke2 ] && [ "$RESEAU" = cilium ]; then   # M5b de la 05 : contrôle avant tout démontage
   env TAG="$TAG_05" RESULTATS="$b05/resultats" mise exec -- "$b05/m5b-rejeu.sh" entree
 fi

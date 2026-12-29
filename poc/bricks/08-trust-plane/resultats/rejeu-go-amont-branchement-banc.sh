@@ -15,6 +15,8 @@
 # le retire pas), l'exécution réelle de mise exec.
 # Passage 2 (01/12/2026, la 09 dans le rejeu, cadrage rejeu-go-amont-09-cadrage.md) : PASSAGE=2 ; liste E à 28 étapes (8 de la
 # 09 en fin) ; N et S comparés à E sans la 09 (REJOUER_09 absent) ; ligne de saut de la 09 (N13, S5) ; cas R9 avec REJOUER_09=1.
+# Additif du 2026-12-29 : factice de entrees-hote.sh (garde des entrées de l'hôte, appelée par rejeu.sh avant le démontage) ; son
+# contenu n'est pas éprouvé ici.
 # Usage (racine du dépôt) : [PASSAGE=<n>] mise exec -- bash poc/bricks/08-trust-plane/resultats/rejeu-go-amont-branchement-banc.sh
 #         (journal : resultats/rejeu-go-amont-branchement-banc.log, jamais réécrit ;
 #          dossier ~/.cache/supply-chain-poc/rejeu-go-amont/branchement-banc, effacé à la fin)
@@ -42,14 +44,14 @@ printf '%s\t%s\t%s\t%s\t%s\n' "mise $*" "TAG=${TAG-absent}" "RESULTATS=${RESULTA
 case "mise $*" in *"${FAUX_ECHEC:-@@@}"*) exit 1 ;; esac
 exit 0
 EOF
-for f in 06-deb-sbuild/rejeu-entrees.sh 07a-sbom-grype/vex-openbao.sh; do
+for f in 06-deb-sbuild/rejeu-entrees.sh 07a-sbom-grype/vex-openbao.sh 08-trust-plane/entrees-hote.sh; do
   cat > "$BR/$f" <<'EOF'
 #!/bin/bash
 printf '%s\t%s\t%s\t%s\t%s\n' "direct ${0##*/} $*" "TAG=${TAG-absent}" "RESULTATS=${RESULTATS-absent}" "ACCORD=${ACCORD-absent}" "DISTRO=${DISTRO-absent}" >> "$BANC_APPELS"
 exit 0
 EOF
 done
-chmod 0755 "$B/bin/mise" "$BR/06-deb-sbuild/rejeu-entrees.sh" "$BR/07a-sbom-grype/vex-openbao.sh"
+chmod 0755 "$B/bin/mise" "$BR/06-deb-sbuild/rejeu-entrees.sh" "$BR/07a-sbom-grype/vex-openbao.sh" "$BR/08-trust-plane/entrees-hote.sh"
 
 cas() { # nom variables… : copie de rejeu.sh sous un environnement vide (env -i), appels dans $B/<nom>.appels, sortie dans .out
   local c=$1; shift
