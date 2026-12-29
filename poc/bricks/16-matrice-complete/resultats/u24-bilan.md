@@ -1,5 +1,7 @@
 # Ubuntu 24.04 : bilan de la cible et question de clôture (à sec, 28/12/2026)
 
+**Cible CLOSE avec réserves le 29/12/2026** : « 1 » du propriétaire à 2026-12-29T06:34:01Z, à la question « Est-ce que je clos la cible Ubuntu 24.04 avec ces réserves, par un commit local et sans rien pousser (1), ou pas encore (2) ? ». Les treize réserves ci-dessous sont acceptées telles quelles. La brique 16 reste ouverte.
+
 ## Ce qui est tenu
 
 | Étape | Résultat | Preuve |
