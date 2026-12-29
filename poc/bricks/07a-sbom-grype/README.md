@@ -465,7 +465,8 @@ Décision du propriétaire « Clore avec réserves », verbatim, sur la question
   - aucune suppression réelle par la rétention de Zot observée (mesurée sur des copies ; observation abandonnée sur « Ne plus attendre », le 23/11) ;
   - marge d'audit de `sc-confiance` sous RKE2 non mesurée ;
   - « Grype seul scanner sur EL » non documenté (errata de Rocky non utilisés, rôle des données d'Alma non mesuré) ;
-  - VEX à renouveler avant leur échéance du 31/12/2026 ;
+  - ~~VEX à renouveler avant leur échéance du 31/12/2026~~ : renouvelés le 29/12 sur « Oui, les 5 énoncés » (image `7ff011e0`, deb `1ed2bcac` ;
+    note de 2026-12-29T22:32:24Z) ; prochaine échéance le 28/01/2027 vers 17:25 UTC ;
   - SBOM fusionné effacé après le scan, non publié ; porte sans seuil de gravité ; `-q` masque l'avertissement de Grype sur une distribution inconnue ;
   - empreinte de la base lue dans le `latest.json` du même hôte : intégrité seulement ;
   - sortie Internet sondée depuis un pod `app=scan`, pas depuis le Job de scan ; blocage par délai dépassé, absent de Grafana (J7 de la 19b) ;
