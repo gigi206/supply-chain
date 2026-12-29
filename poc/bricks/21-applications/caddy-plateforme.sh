@@ -12,6 +12,12 @@
 #   essai        dry-run, un volume et deux pods l'un après l'autre (labels des vraies tâches) ; image ramenée sur l'hôte, SBOM
 #   grafana      journaux des pods et audit de Zot, lus à travers Grafana
 #   nettoyage    suppression des deux pods et du volume d'essai, par uid relevé à la création ; le PipelineRun est gardé
+# Second envoi (prédictions C2-1 à C2-6 : resultats/c2-predictions.md, b127e220 ; accord « Oui », 2026-12-29T22:29:32Z, reprises comprises) :
+#   signer-caddy     hôte seul : les deux tâches (fichiers égaux à ceux essayés en pod exigés), puis la pipeline caddy ; trois signatures
+#   publier-caddy    vrai Zot, poc-ecriture : les trois sous l'étiquette 21, autres étiquettes relues inchangées
+#   construire       un PipelineRun (Kata pour la construction) ; image, provenance, horodatage
+#   grafana-caddy    journaux des trois pods, événements et audit de Zot, lus à travers Grafana
+#   vm-demarrer, alloy, reprise et vm-arreter : les mêmes, avec PASSAGE=2
 #   vm-arreter   arrêt ACPI des seules VM démarrées par vm-demarrer ; jamais de destroy ; le réseau reste actif
 # Usage (racine du dépôt) : ACCORD='…' DISTRO=rke2 mise exec -- bash poc/bricks/21-applications/caddy-plateforme.sh <étape>
 #   journal : resultats/caddy-plateforme-<étape>.log, refusé s'il existe ; reprise : PASSAGE=N (l'essai prend ce numéro)
@@ -73,8 +79,8 @@ FONCTIONS="attendu mesure sha kc suivi_git sans_ecart verifie norme egal anon pr
 accord() { [ -n "${ACCORD:-}" ] || { echo "KO   accord absent (ACCORD='…')" >&2; exit 1; }; echo "accord du propriétaire, recopié : « $ACCORD »"; }
 garder() { mkdir -p "$G"; printf '%s\n' "$2" > "$G/$1"; }
 lire() { [ -s "$G/$1" ] || { echo "KO   valeur $1 absente : étape précédente non faite" >&2; exit 1; }; cat "$G/$1"; }
-zj() { # fichier… : digest du bundle dans un Zot jetable de l'hôte (127.0.0.1), poussé deux fois
-  local p a b f=$1 d=$T/zot
+zj() { # fichier [dépôt] : digest du bundle dans un Zot jetable de l'hôte (127.0.0.1), poussé deux fois
+  local p a b f=$1 d=$T/zot D_PIPE=${2:-$D_PIPE}
   ! curl -q -s --max-time 2 http://127.0.0.1:5078/v2/ > /dev/null 2>&1 || { echo "KO   port 5078 pris" >&2; exit 1; }
   mkdir -p "$d/data" "$T/vide"
   jq --arg d "$d/data" '.storage.rootDirectory = $d | .http.port = "5078" | .http.compat = ["docker2s2"]' "$h/../03-deps-closure/zot-config.json" > "$d/config.json"
@@ -383,6 +389,119 @@ etape_nettoyage() {
   done
   echo "gardé : $(kc get pipelinerun -n "$NS" -o name | grep -F c1-prefetch-caddy | paste -sd' ')"
 }
+# --- second envoi ---
+declare -A FSHA=([preparer-entrees]=b6aaa016d57649cd76aeaf2abad662f495d83817202cfc8a02e38b9a56b3e84c [construire-image]=7dc649bfefb318ea8fabed0b0c8709eab1591c4b37f9cb235cce70770e2784ac)   # caddy-plateforme-essai-passage3.log
+FERMETURE=$REG/$DEPOT@sha256:175d4bc4b07fe7aaeb39644a263dbaa4f659072296c4180de0a37be50094b15a   # caddy-plateforme-prefetch.log
+IMAGE=$REG/builds/caddy PRC=c2-caddy-${PASSAGE:-1}
+R_PI=tekton/tasks/publier-image@$(sed -n 's/^    - ref: \(sha256:d21931f3[0-9a-f]*\)$/\1/p' "$here/politique/porte/taches.yml")
+signee() { case $1 in caddy) echo "$h/pipelines/caddy.signee.yaml" ;; *) echo "$h/taches/$1.signee.yaml" ;; esac; }
+depot_de() { case $1 in caddy) echo tekton/pipelines/caddy ;; *) echo "tekton/tasks/$1" ;; esac; }
+verifiec() { local k=task; [ "$1" != caddy ] || k=pipeline; tkn "$k" verify "$2" -K "$PUB" > "$T/verif.out" 2>&1 && echo acceptée || echo refusée; }
+signer_un() { # nom fichier-rendu motif-altéré remplacement : signature (jamais refaite), contrôles, bundle prédit gardé
+  local k=task s b; s=$(signee "$1"); [ "$1" != caddy ] || k=pipeline
+  if [ ! -s "$s" ]; then
+    timeout 120 tkn "$k" sign "$2" -K "$CLE" -f "$T/$1.signee.yaml" < /dev/null > "$T/sign.out" 2>&1 || { echo "KO   tkn $k sign $1" >&2; exit 1; }
+    attendu "$1 : signature vérifiée avant écriture" "$(verifiec "$1" "$T/$1.signee.yaml")" acceptée
+    cp "$T/$1.signee.yaml" "$s"; echo "$1 : signé à $(date -u +%FT%TZ)"
+  else echo "$1 : signature reprise, non refaite"; fi
+  attendu "$1 : signature vérifiée par la clé publique des tâches" "$(verifiec "$1" "$s")" acceptée
+  sed "s#$3#$4#" "$s" > "$T/$1.alteree.yaml"
+  attendu "$1 : la copie altérée diffère" "$(cmp -s "$s" "$T/$1.alteree.yaml" && echo non || echo oui)" oui
+  attendu "$1 : copie altérée refusée" "$(verifiec "$1" "$T/$1.alteree.yaml")" refusée
+  attendu "$1 : contenu signé = fichier essayé ou rendu" "$(egal norme "$s" "$2")" égal
+  b=$(zj "$s" "$(depot_de "$1")"); garder "predit-$1" "$b"; echo "BUNDLE PRÉDIT $1 : $REG/$(depot_de "$1")@$b"
+}
+rendre_caddy() { # pipeline caddy, avec les bundles prédits des deux tâches
+  sed -e "s#@PREPARER@#$REG/tekton/tasks/preparer-entrees@$(lire predit-preparer-entrees)#" -e "s#@CONSTRUIRE@#$REG/tekton/tasks/construire-image@$(lire predit-construire-image)#" \
+    -e "s#@PUBLIER@#$REG/$R_PI#" -e "s#@FERMETURE@#$FERMETURE#" -e "s#@BUILDER@#$REG/$R_BU#" -e "s#@IMAGE@#$IMAGE#" -e "s#@VERSION@#$VERSION#" "$h/pipelines/caddy.yaml" | sed -n '/^apiVersion/,$p' > "$T/caddy.yaml"
+  attendu "pipeline caddy : variables restantes" "$(grep -cE '@[A-Z_]+@' "$T/caddy.yaml" || true)" 0
+  attendu "pipeline caddy : références par digest" "$(grep -cE "value: $REG/[a-z0-9/-]+@sha256:[0-9a-f]{64}$" "$T/caddy.yaml")" 5
+}
+etape_signer_caddy() {
+  local x
+  accord; rendre
+  for x in preparer-entrees construire-image; do attendu "C2-1 $x : fichier essayé en pod" "$(sha "$T/$x.yaml")" "${FSHA[$x]}"; done
+  signer_un preparer-entrees "$T/preparer-entrees.yaml" 'sur un autre commit' 'sur ce commit'
+  signer_un construire-image "$T/construire-image.yaml" 'nobadger,nomysql,nopgx' 'nobadger'
+  rendre_caddy
+  signer_un caddy "$T/caddy.yaml" "$VERSION" v2.4.0
+}
+pousser_un() { # nom : deux poussées sous l'étiquette, digest prédit exigé, autres étiquettes inchangées
+  local d p s a b; d=$(depot_de "$1"); p=$(lire "predit-$1"); s=$(signee "$1")
+  attendu "$1 : fichier signé" "$(suivi_git "$s")" "suivi et égal à HEAD"
+  etiquettes "$d" "$T/$1.avant"; sed "s#^#  $d : #" "$T/$1.avant"
+  attendu "C2-2 $d:$ETIQ absente" "$(grep -c "^$ETIQ " "$T/$1.avant" || true)" 0
+  a=$(bundle "$s" "$d" "$ETIQ"); attendu "$1 : bundle poussé = digest prédit" "$a" "$p"
+  b=$(bundle "$s" "$d" "$ETIQ"); mesure "$1 : seconde poussée, même digest" "$b" "$a"
+  etiquettes "$d" "$T/$1.apres"
+  mesure "C2-2 $d : étiquettes = avant + $ETIQ" "$(cmp -s <({ cat "$T/$1.avant"; echo "$ETIQ $a"; } | sort) "$T/$1.apres" && echo égal || echo différent)" égal
+  echo "BUNDLE POUSSÉ $1 : $REG/$d@$a"
+}
+etape_publier_caddy() {
+  local x
+  accord
+  (umask 077 && mkdir -p "$T/auth/docker"); auth_zot "$T/auth/docker/config.json"
+  for x in preparer-entrees construire-image caddy; do pousser_un "$x"; done
+  : > "$T/auth/docker/config.json"
+}
+etape_construire() {
+  local r uid d t p x hb n
+  accord
+  attendu "bundle de la pipeline servi" "$(present "tekton/pipelines/caddy:$ETIQ")" "$(lire predit-caddy)"
+  attendu "publier-image servie" "$(present "$R_PI")" "${R_PI#*@}"
+  attendu "fermeture servie" "$(present "${FERMETURE#"$REG"/}")" "${FERMETURE#*@}"
+  echo "builds/caddy@${IMAGE_HOTE:7:8} avant : $(present "builds/caddy@$IMAGE_HOTE")"
+  PR=$PRC; pr_json "$REG/tekton/pipelines/caddy@$(lire predit-caddy)"
+  jq '(.spec.pipelineRef.params[] | select(.name == "name") | .value) = "caddy"
+    | .spec.taskRunSpecs = [{pipelineTaskName: "construire", podTemplate: (.spec.taskRunTemplate.podTemplate + {runtimeClassName: "kata"})}]' "$T/pr.json" > "$T/pr-caddy.json"
+  jq -c '.spec | {pipelineRef: [.pipelineRef.params[].value], params, kata: .taskRunSpecs[0].podTemplate.runtimeClassName}' "$T/pr-caddy.json"
+  attendu "$PRC absent" "$(kc get pipelinerun -n "$NS" "$PRC" --ignore-not-found -o name)" ""
+  kc create --dry-run=server -f "$T/pr-caddy.json" > /dev/null || { echo "KO   dry-run serveur refusé" >&2; exit 1; }; echo "OK   dry-run serveur admis"
+  BESOIN_MO=600; IMAGES=("$IMG_PF" "$IMG_BK"); gardes
+  kc create -f "$T/pr-caddy.json" > /dev/null
+  set +e
+  uid=$(kc get pipelinerun -n "$NS" "$PRC" -o jsonpath='{.metadata.uid}'); echo "$PRC créé à $(date -u +%FT%TZ), uid $uid"
+  r=$(fin_pr); mesure "C2-3 $PRC" "$r" "True|Succeeded"
+  : > "$T/pods"
+  for t in $(kc get taskrun -n "$NS" -l "tekton.dev/pipelineRun=$PRC" -o jsonpath='{.items[*].metadata.name}'); do
+    p=$(kc get taskrun -n "$NS" "$t" -o jsonpath='{.status.podName}'); echo "$p" >> "$T/pods"
+    kc logs -n "$NS" "$p" --all-containers > "$T/$t.log" 2>&1
+    echo "### $t : $(kc get taskrun -n "$NS" "$t" -o json | jq -r '"\(.status.conditions[0].reason), \((.status.completionTime // "1970-01-01T00:00:00Z" | fromdate) - (.status.startTime | fromdate)) s"'), runtimeClassName « $(kc get pod -n "$NS" "$p" -o jsonpath='{.spec.runtimeClassName}') »"
+    grep -E '^(version|git version|fermeture|invité|entrees|construction|publiée)|ERROR|error|no space' "$T/$t.log" | grep -v fsverity | tail -8 | cut -c1-260 | sed 's/^/     /'
+    [ "$t" != "$PRC-construire" ] || mesure "C2-3 construction sous Kata" "$(kc get pod -n "$NS" "$p" -o jsonpath='{.spec.runtimeClassName}')" kata
+  done
+  [ "$ECARTS" = 0 ] || { echo "KO   construction en échec : arrêt" >&2; exit 1; }
+  garder pods-caddy "$(paste -sd' ' "$T/pods")"; garder pr-caddy "$PRC"
+  d=$(kc get pipelinerun -n "$NS" "$PRC" -o json | jq -r '.status.results[]? | select(.name == "IMAGE_DIGEST") | .value')
+  mesure "C2-4 image publiée" "$d" "$IMAGE_HOTE"; echo "IMAGE : $IMAGE@$d"
+  mesure "C2-4 image relue en anonyme" "$(present "builds/caddy@$d")" "$d"
+  mesure "C2-5 PipelineRun signé par Chains" "$(signe pipelinerun "$PRC")" true
+  for _ in $(seq 24); do [ "$(couches builds/caddy "$d" att)" -ge 2 ] 2> /dev/null && break; sleep 5; done
+  n=$(couches builds/caddy "$d" att); echo "couches .att : $n ; .sig : $(couches builds/caddy "$d" sig)"
+  mesure "C2-5 enveloppes toutes vérifiées par la clé de Chains" "$(enveloppes "$CLE_CHAINS" "builds/caddy@$d" "$T/prov.jsonl")" "$n"
+  mesure "C2-5 clé des tâches refusée" "$(enveloppes "$PUB" "builds/caddy@$d" "$T/autre.jsonl")" refusée
+  jq -c --arg u "$uid" 'select(.predicate.runDetails.metadata.invocationId == $u)' "$T/prov.jsonl" > "$T/prov.json"
+  mesure "C2-5 enveloppe de ce PipelineRun" "$(grep -c . "$T/prov.json")" 1
+  mesure "C2-5 sujet" "$(jq -r '[.subject[] | .name + "@sha256:" + .digest.sha256] | join(" ")' "$T/prov.json")" "$IMAGE@$d"
+  dep() { jq -r --arg u "$1" '[.predicate.buildDefinition.resolvedDependencies[] | select(.uri == $u) | .digest | to_entries[] | .key + ":" + .value] | unique | join(" ")' "$T/prov.json"; }
+  mesure "C2-5 source et commit" "$(dep "git+$SOURCE")" "sha1:$COMMIT"
+  mesure "C2-5 fermeture" "$(dep "oci://${FERMETURE%@*}")" "${FERMETURE#*@}"
+  mesure "C2-5 image de build" "$(dep "oci://$REG/${R_BU%@*}")" "${R_BU#*@}"
+  mesure "C2-5 pipeline" "$(dep "$REG/tekton/pipelines/caddy")" "$(lire predit-caddy)"
+  for x in preparer-entrees construire-image; do mesure "C2-5 tâche $x" "$(dep "$REG/tekton/tasks/$x")" "$(lire "predit-$x")"; done
+  mesure "C2-5 tâche publier-image" "$(dep "$REG/${R_PI%@*}")" "${R_PI#*@}"
+  mesure "C2-5 Kata dans le TaskRun signé" "$(jq -r '.predicate.buildDefinition.resolvedDependencies[] | select(.name == "pipelineTask" and .content) | .content | @base64d | fromjson
+    | select(.metadata.labels["tekton.dev/pipelineTask"] == "construire") | .spec.podTemplate.runtimeClassName // "-"' "$T/prov.json")" kata
+  for _ in $(seq 24); do hb=$(referrers "$d"); [ "$hb" != illisible ] && [ "$hb" -ge "$n" ] && break; sleep 15; done
+  mesure "C2-5 horodatages (autant que d'attestations)" "$hb" "$n"
+}
+etape_grafana_caddy() {
+  local p n
+  accord; sleep 60
+  for p in $(lire pods-caddy); do n=$(nombre loki "sum(count_over_time({espace=\"$NS\", pod=\"$p\"}[3h]))"); mesure "journal de $p dans Loki ($n lignes)" "$([ "$n" != illisible ] && [ "$n" -gt 0 ] && echo oui || echo non)" oui; done
+  DEPOT=builds/caddy; DEBUT_FENETRE=$(( $(date -u +%s) - 10800 )); n=$(audit); mesure "audit de Zot sur $DEPOT ($n lignes)" "$([ "$n" != illisible ] && [ "$n" -gt 0 ] && echo oui || echo non)" oui
+  p=$(lire pr-caddy); n=$(nombre loki "sum(count_over_time({source=\"evenements-k8s\"} |= \"$p\" [3h]))"); mesure "événements de $p ($n lignes)" "$([ "$n" != illisible ] && [ "$n" -gt 0 ] && echo oui || echo non)" oui
+}
 etape_vm_arreter() {
   local x t0=$SECONDS l
   accord
@@ -394,7 +513,7 @@ etape_vm_arreter() {
 }
 
 e=${1:-}
-case $e in sec|signer|vm-demarrer|alloy|reprise|publier|prefetch|essai|grafana|nettoyage|vm-arreter) ;; *) echo "étape inconnue" >&2; exit 2 ;; esac
+case $e in sec|signer|vm-demarrer|alloy|reprise|publier|prefetch|essai|grafana|nettoyage|vm-arreter|signer-caddy|publier-caddy|construire|grafana-caddy) ;; *) echo "étape inconnue" >&2; exit 2 ;; esac
 j=$RES/caddy-plateforme-$e${PASSAGE:+-passage$PASSAGE}.log
 [ ! -e "$j" ] && [ ! -e "$T" ] || { echo "journal ou dossier de travail déjà présent : $j ; PASSAGE=N pour une reprise" >&2; exit 1; }
 mkdir -p "$T/anonyme"; echo '{}' > "$T/anonyme/config.json"
