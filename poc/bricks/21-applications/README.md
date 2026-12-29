@@ -189,12 +189,20 @@ Les modèles sont des copies de ceux de `sample-app`, sous les mêmes noms, donc
 | [`prefetch-caddy`](pipelines/prefetch-caddy.yaml) | Nom et dépôt de sortie ; ses deux tâches sont déjà signées |
 | [`caddy`](pipelines/caddy.yaml) | Version fixée par la pipeline signée. Le créateur du run ne fournit que le dépôt et le commit |
 
+Lu dans le dépôt, sans le cluster : l'image de prefetch a Go 1.26.10 pour un caddy qui demande 1.26.0 ; les règles de Zot, de signature et d'admission acceptent les nouveaux noms. L'étiquette des bundles sera `21`, encore inutilisée dans le dépôt.
+
 Joué sur l'hôte, sans réseau, avec les vrais scripts des tâches :
 
-- **Version contrôlée** ([journal](resultats/caddy-taches-sources-passage2.log), 9 OK, 0 KO) : v2.11.9 acceptée sur son commit ; refusées : la version d'un autre commit, une version sans tag, une option glissée derrière la version, deux lignes, une valeur vide.
+- **Version contrôlée** ([journal](resultats/caddy-taches-sources-passage2.log), 9 OK, 0 KO) : v2.11.9 acceptée sur son commit ; refusées : la version d'un autre commit, une version sans tag, une option glissée derrière la version, deux lignes, une valeur vide. Même résultat avec les outils de busybox ([journal](resultats/caddy-taches-sources-passage4.log)), les seuls de l'image de BuildKit ; `git` reste celui de l'hôte.
 - **Construction dans les tailles actuelles** ([journal](resultats/caddy-taches-memoire-4096-5800-passage4.log)) : image `df740531`, encore identique. Pic de mémoire 4332 Mo sur 5800, tmpfs 3458 Mo sur 4096, aucun arrêt faute de mémoire. J'avais prédit un échec : prédiction fausse.
-- **Limites** : BuildKit 0.25.2 sans root au lieu de v0.34.1 en root ; ni Kata ni virtio-fs ; l'étape `entrees`, qui tire de Zot, n'est pas jouée ; seize processeurs visibles au lieu de trois.
-- **Passages écartés** : le deuxième banc de mémoire laissait la compilation hors du plafond ; le premier et le troisième avaient un défaut d'outillage. Journaux gardés.
+- **Limites** : BuildKit 0.25.2 sans root au lieu de v0.34.1 en root ; ni Kata ni virtio-fs ; l'étape `entrees`, qui tire de Zot, n'est pas jouée. Seize processeurs visibles au lieu de trois : le banc compile sans doute plus de paquets à la fois, donc son pic de mémoire est probablement un majorant, pas une mesure de l'invité.
+- **Passages écartés** : le deuxième banc de mémoire laissait la compilation hors du plafond ; le premier et le troisième avaient un défaut d'outillage. Journaux gardés, sauf celui d'un passage de contrôle (numéro 99), resté hors du dépôt.
+- **Pour l'étape D** : la recette n'a pas `-trimpath`, donc le second moteur du rejeu (brique 10), qui compile à un autre chemin, ne rendra plus le même binaire. À régler avant le rejeu. Avant le scan, écrire aussi le contrôle qui refuse une application déclarée sans version dans son SBOM.
+
+Suite, en deux accords séparés, car l'essai peut encore changer une tâche avant sa signature :
+
+1. **Prefetch et pods d'essai** : [prédictions](resultats/c1-predictions.md).
+2. **Signature des deux tâches**, inscription dans la liste revue, pipeline `caddy`, construction.
 
 ## Étapes et estimation
 

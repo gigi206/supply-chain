@@ -5,6 +5,7 @@
 #             égale à recettes/caddy/Dockerfile, écarts avec les tâches signées en service relevés
 #   sources   étape « sources » de preparer-entrees, sur un dépôt local mis à la place de Forgejo (url.insteadOf de git) : cas
 #             nominal, puis version fausse, absente, mal formée
+#             BUSYBOX=1 : sh, grep, wc et tar de busybox avant ceux de l'hôte (l'image de BuildKit n'a que busybox) ; git de l'hôte
 #   memoire   étape de construire-image, avec un tmpfs et une mémoire plafonnés (cgroup de systemd-run --user, sans échange) :
 #             TMPFS et MEMOIRE en Mo, l'équivalent de 2 processeurs. L'invité Kata d'une limite de 6 Gio voit 6119664 kB en tout (journaux de la
 #             08) : le plafond du banc est pris 176 Mo plus bas, pour le noyau et l'agent de l'invité
@@ -70,11 +71,12 @@ etape_sources() {
   jouer() { # cas, commit, version
     mkdir -p "$W/$1/sortie" "$W/$1/tmp"
     printf '%s\n' "$s" | sed -e "s#\$(workspaces.sortie.path)#$W/$1/sortie#g" -e "s#\$(results.\([A-Z_-]*\).path)#$W/$1/\1#g" > "$W/$1/script"
-    unshare -rnm sh -c 'mount --bind "$1" /tmp && shift && exec "$@"' sh "$W/$1/tmp" env -i PATH=/usr/bin:/bin DEPOT="$DEPOT" COMMIT="$2" VERSION="$3" \
+    unshare -rnm sh -c 'mount --bind "$1" /tmp && shift && exec "$@"' sh "$W/$1/tmp" env -i PATH="${BUSYBOX:+$C/outils/busybox/bin:}/usr/bin:/bin" DEPOT="$DEPOT" COMMIT="$2" VERSION="$3" \
       GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0="url.file://$W/depot.git.insteadOf" GIT_CONFIG_VALUE_0="$DEPOT" GIT_CONFIG_KEY_1=safe.directory GIT_CONFIG_VALUE_1='*' \
       sh "$W/$1/script" > "$W/$1/journal" 2>&1
     echo "$? $(tail -1 "$W/$1/journal" | cut -c1-120)"
   }
+  echo "outils : $(env -i PATH="${BUSYBOX:+$C/outils/busybox/bin:}/usr/bin:/bin" sh -c 'command -v sh grep wc tar' | tr '\n' ' ')"
   r=$(jouer nominal "$COMMIT" "$VERSION"); egal "nominal : code" "${r%% *}" 0; sed 's/^/     /' "$W/nominal/journal"
   egal "nominal : arbre des sources égal à celui du tirage" "$(cd "$W/nominal/sortie/entrees/src" && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum)" "$(cd "$E/src" && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum)"
   egal "nominal : commit déclaré à Chains" "$(cat "$W/nominal/CHAINS-GIT_COMMIT")" "$COMMIT"

@@ -311,3 +311,8 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 - **Mesuré** : un binaire Go construit depuis ses sources, sans version inscrite, sort `UNKNOWN` de Syft. Pour caddy v2.4.0, 15 avis seraient restés invisibles.
 - **Conséquence pour la règle générique** : chaque recette doit rendre la version de l'application lisible dans le SBOM, et un contrôle doit le vérifier avant signature. L'image de caddy de l'additif précédent est remplacée par `df740531`, aussi reproductible ([passage 3](../../poc/bricks/21-applications/resultats/caddy-construire-passage3.log)).
 - **Non mesuré** : les autres langages.
+
+**Additif du 29/12/2026, 21:04 UTC : tâches de caddy préparées, non signées** ([note](../../poc/bricks/21-applications/README.md)).
+- **Décision du propriétaire** (20:53:24 UTC) : la version est inscrite dans la recette de chaque application, à titre provisoire, à rouvrir à la deuxième application.
+- **Mesuré sur l'hôte** : la tâche qui prend les sources refuse une version dont le tag n'est pas posé sur le commit construit ([journal](../../poc/bricks/21-applications/resultats/caddy-taches-sources-passage4.log)). Cette tâche ne nomme pas caddy ; seule la tâche de construction porte la recette.
+- **Non mesuré** : les mêmes tâches dans la plateforme.

@@ -1,0 +1,23 @@
+# caddy-taches.sh sources, 2026-12-29T21:07:16Z, dépôt 58c98a9c, script b6209ef7eef4a697
+BusyBox v1.36.1 () multi-call binary.
+
+Usage: readlink [-fnv] FILE
+
+Display the value of a symlink
+
+	-f	Canonicalize by following all symlinks
+	-n	Don't add newline
+	-v	Verbose
+outils : 
+OK   nominal : code : 0
+     version v2.11.9 : tag sur le commit construit
+     git version 2.55.0 ; commit 0d98caea58f794f88e709b1bef2880996a471bca, arbre 5af0329527ad6aadebc48e02953d8385fa428b78
+OK   nominal : arbre des sources égal à celui du tirage : 001486f34d488f63978386602f45c392431355c6974c0b0a6fa1147f9c3cad20  -
+OK   nominal : commit déclaré à Chains : 0d98caea58f794f88e709b1bef2880996a471bca
+OK   version ancienne sur ce commit : 1 tag v2.4.0 sur un autre commit : f36dc70a3ce25ae1ea18b962ce94c54886d4931b
+OK   version sans tag, branche du même nom : 1 tag v9.9.9 absent du dépôt
+OK   version avec option ajoutée : 1 version invalide : v2.11.9 -X main.x=1
+OK   version sur deux lignes : 1
+OK   version vide : 1 version invalide : 
+OK   cas refusés : aucune source écrite : 0
+# fin 2026-12-29T21:07:16Z ; bilan : 9 OK, 0 KO

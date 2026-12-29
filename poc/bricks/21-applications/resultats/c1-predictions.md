@@ -1,0 +1,27 @@
+# Étape C, premier envoi : prefetch de caddy et pods d'essai (prédictions)
+
+Écrites le 2026-12-29T21:07:59Z, avant la question au propriétaire et avant le script. Rien de cet envoi ne signe les deux tâches neuves.
+
+## Ce que l'envoi fait
+
+1. Prévenir l'autre session, allumer les trois VM, relancer Alloy, desceller OpenBao.
+2. Signer la pipeline `prefetch-caddy` (ses deux tâches sont déjà signées) et la publier dans Zot sous l'étiquette `21`.
+3. Lancer un PipelineRun de prefetch. Le pod lit les sources dans Forgejo et télécharge les modules Go ; il écrit `builds/fermetures/caddy`.
+4. Jouer les deux tâches neuves dans deux pods d'essai reliés par un volume temporaire, avec leurs labels, donc leurs règles de réseau. L'image d'essai n'est pas publiée.
+5. Lire Grafana, supprimer les deux pods et leur volume, éteindre les VM.
+
+## Attendus
+
+| N° | Attendu | Confiance |
+|---|---|---|
+| C1-1 | Le prefetch réussit avec l'image actuelle (Go 1.26.10 pour `go 1.26.0`) | haute |
+| C1-2 | La fermeture contient les mêmes modules que celle de l'hôte, sha256 par sha256 | haute |
+| C1-3 | Son digest dans Zot n'est pas prédit : l'emballage de la plateforme n'a pas été joué sur l'hôte | sans objet |
+| C1-4 | Provenance du prefetch signée par Chains et horodatée | haute |
+| C1-5 | `preparer-entrees` accepte v2.11.9 sur le commit `0d98caea` | haute |
+| C1-6 | `construire-image` réussit avec 4 Gio de tmpfs et 6 Gio de mémoire, sans arrêt faute de mémoire | moyenne |
+| C1-7 | Image `df740531`, celle de l'hôte, malgré BuildKit v0.34.1 | moyenne |
+| C1-8 | Si C1-7 échoue, le binaire `dbc6eaec` reste identique | haute |
+| C1-9 | Aucune sortie réseau du pod de construction | haute |
+
+**Arrêts** : C1-1, C1-5 ou C1-6 en échec arrêtent l'envoi ; je corrige à sec avant toute signature. C1-7 en écart se note et s'explique avant la signature.
