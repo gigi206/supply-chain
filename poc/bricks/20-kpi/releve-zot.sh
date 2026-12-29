@@ -111,14 +111,16 @@ sujets_de() { grep -c "^SUJET|[^|]*|[^|]*|sha256:$1" "$T/lignes" || true; }
 # SUJET ; limite : un artefact sans tag reste invisible au relevé). Attendus tirés des journaux du rejeu, pas d'une relecture de Zot.
 # Image f5e6bcb0 : VSA f6442817 re-poussée (08/resultats/rejeu-go-amont-1-reprise-2.log, push de la VSA), VEX 8c0ac6d2 (07a/resultats/
 # piece8-signer-signer-sample-app-f5e6bcb0-2.log), scans du rejeu et b5541362 (07c/resultats/vex-apres-scan-2.log), 6 enveloppes de Chains.
+# VEX, correction du 2026-12-29T22:29:52Z (accord « Oui ») : renouvelés le 29/12, 7ff011e0 (image) et 1ed2bcac (deb) s'ajoutent à 8c0ac6d2 et 5ef2e7c2,
+# que Zot garde (builds/vex/** n'est pas purgé) : 2 par artefact, 1 de plus à chaque renouvellement, 1 après un rejeu de zéro.
 attendu "VSA de f5e6bcb0 (builds/vsa/sample-app)" "$(compte builds/sample-app f5e6bcb0e0fb builds/vsa/sample-app)" 1
-attendu "VEX de f5e6bcb0 (builds/vex/sample-app)" "$(compte builds/sample-app f5e6bcb0e0fb builds/vex/sample-app)" 1
+attendu "VEX de f5e6bcb0 (builds/vex/sample-app)" "$(compte builds/sample-app f5e6bcb0e0fb builds/vex/sample-app)" 2
 attendu "au moins un scan de f5e6bcb0" "$([ "$(compte builds/sample-app f5e6bcb0e0fb builds/scan/sample-app)" -ge 1 ] && echo oui || echo non)" oui
 attendu "provenance SLSA v1 dans le .att de f5e6bcb0" "$(prov builds/sample-app f5e6bcb0e0fb)" oui
 # Deb 17cc214b : VSA 5bca79d7 re-poussée (rejeu-go-amont-1-reprise-3.log, push de la VSA), VEX 5ef2e7c2 (07a/resultats/
 # piece8-signer-signer-sample-app-deb-17cc214b-2.log), scans du rejeu et ae8325ff (07d/resultats/vex-go-4-apres-scan-2.log), 4 enveloppes.
 attendu "VSA du deb 17cc214b (builds/vsa/sample-app-deb)" "$(compte builds/sample-app-deb 17cc214b1e0f builds/vsa/sample-app-deb)" 1
-attendu "VEX du deb 17cc214b (builds/vex/sample-app-deb)" "$(compte builds/sample-app-deb 17cc214b1e0f builds/vex/sample-app-deb)" 1
+attendu "VEX du deb 17cc214b (builds/vex/sample-app-deb)" "$(compte builds/sample-app-deb 17cc214b1e0f builds/vex/sample-app-deb)" 2
 attendu "au moins un scan du deb 17cc214b" "$([ "$(compte builds/sample-app-deb 17cc214b1e0f builds/scan/sample-app-deb)" -ge 1 ] && echo oui || echo non)" oui
 attendu "provenance SLSA v1 dans le .att du deb 17cc214b" "$(prov builds/sample-app-deb 17cc214b1e0f)" oui
 attendu "absent du relevé : 3a7ca1b1 (image, perdue par le rejeu)" "$(sujets_de 3a7ca1b14dbf)" 0

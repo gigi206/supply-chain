@@ -58,3 +58,7 @@ Kubernetes (14 cas, 0 écart) ; voir la liste des réserves. Heures : 13:37:33Z 
 *Note de 2026-12-01T20:11:49Z* : après le rejeu de zéro « go-amont », le VEX chi `b139ef42` de `f5e6bcb0` est perdu avec Zot. Le même document
 validé est re-signé sur « Re-signe les VEX » (clé `vex` neuve) : referrer `8c0ac6d2` de `f5e6bcb0`, échéance
 2026-12-31T20:08:59Z. Détail : `08-trust-plane/resultats/rejeu-go-amont-predictions.md`.
+
+*Note de 2026-12-29T22:29:52Z* : VEX de `f5e6bcb0` renouvelé le 29/12 (« Oui, les 5 énoncés », mêmes énoncés) : referrer `7ff011e0`, échéance
+2027-01-28T17:25:31Z ; `8c0ac6d2` reste dans Zot. Le scan qui suit compte 11 entrées, 0 KEV, 5 écartées. Détail : branche
+`claude/hermeto-go-replacement-eval-959d59`, `poc/benchmarks/remplacant-go/renouvellement-vex/cadrage.md`.

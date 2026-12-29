@@ -1292,3 +1292,8 @@ plus `construire-builder@746c2e11` ni `construire-deb@3726ff0b`, et le commentai
 *Note de 2026-12-01T20:09:49Z* : après le rejeu de zéro « go-amont », le VEX `5639b111` est perdu avec Zot. Le même document validé est re-signé
 sur « Re-signe les VEX » (clé `vex` neuve) : referrer `5ef2e7c2` de `17cc214b`, échéance 2026-12-31T20:09:11Z. `575fe339` et le
 VEX de `60f25f5c` ne sont plus dans Zot (leurs digests non plus). Détail : `08-trust-plane/resultats/rejeu-go-amont-predictions.md`.
+
+*Note de 2026-12-29T22:29:52Z* : VEX de `17cc214b` renouvelé le 29/12 (« Oui, les 5 énoncés », mêmes énoncés) : referrer `1ed2bcac`, échéance
+2027-01-28T17:25:39Z ; `5ef2e7c2` reste dans Zot. Le scan qui suit compte 11 entrées, 0 KEV, 5 écartées, dont cinq entrées stdlib neuves,
+sans VEX (corrigées en Go 1.26.12). Détail : branche
+`claude/hermeto-go-replacement-eval-959d59`, `poc/benchmarks/remplacant-go/renouvellement-vex/cadrage.md`.

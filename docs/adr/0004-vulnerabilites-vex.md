@@ -189,3 +189,10 @@ deb `60f25f5c`, exposé ; la bascule est reportée au chantier du rejeu de zéro
 les VEX », les deux VEX des digests encore servis sont re-signés tels que validés (seuls les horodatages changent) :
 `f5e6bcb0` (image, referrer `8c0ac6d2`) et `17cc214b` (deb, referrer `5ef2e7c2`, à la place de `5639b111`), échéances le
 2026-12-31 ([résultat](../../poc/bricks/08-trust-plane/resultats/rejeu-go-amont-predictions.md)). Aucune note de l'ADR 0000 ne change.
+
+**Additif (renouvellement des VEX, note de 2026-12-29T22:29:52Z).** Le 29/12, sur l'accord « Oui, les 5 énoncés », les deux VEX sont renouvelés
+avec les mêmes énoncés validés (seuls les horodatages changent) : `f5e6bcb0` (image, referrer `7ff011e0`, échéance 2027-01-28T17:25:31Z) et
+`17cc214b` (deb, referrer `1ed2bcac`, échéance 2027-01-28T17:25:39Z). `8c0ac6d2` et `5ef2e7c2` restent dans Zot ; l'énoncé le plus récent
+l'emporte. Les scans signés du 29/12 comptent 11 entrées par artefact, 0 KEV, 5 écartées. Les six autres n'ont pas de VEX : `GO-2026-6824`
+(chi) et `GO-2026-7037`, `7039`, `7049`, `7051`, `7052` (stdlib, corrigées en Go 1.26.12) ; choix du propriétaire, ouvert. Détail : branche
+`claude/hermeto-go-replacement-eval-959d59`, `poc/benchmarks/remplacant-go/renouvellement-vex/cadrage.md`. Aucune note de l'ADR 0000 ne change.
