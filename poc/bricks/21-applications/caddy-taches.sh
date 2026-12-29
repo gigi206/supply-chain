@@ -11,7 +11,7 @@
 # Écarts du banc avec la plateforme : BuildKit 0.25.2 sans root (v0.34.1 en root), git de l'hôte, ni Kata ni virtio-fs ; dans le script,
 # seuls changent les chemins de Tekton, la racine /bk et les options --rootless et --oci-worker-binary de buildkitd.
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/21-applications/caddy-taches.sh rendre|sources|memoire
-#   journal : resultats/caddy-taches-<étape>[-<TMPFS>-<MEMOIRE>].log, refusé s'il existe
+#   journal : resultats/caddy-taches-<étape>[-<TMPFS>-<MEMOIRE>|-passage<N>].log, refusé s'il existe
 set -uo pipefail
 export LC_ALL=C
 here=$PWD/poc/bricks/21-applications
@@ -20,8 +20,8 @@ C=$HOME/.cache/supply-chain-poc
 E=$C/21/caddy
 N=$C/21/c-rendu
 etape=${1:-}; TMPFS=${TMPFS:-4096}; MEMOIRE=${MEMOIRE:-5800}
-[[ $TMPFS =~ ^[0-9]+$ && $MEMOIRE =~ ^[0-9]+$ ]] || { echo "TMPFS et MEMOIRE en Mo" >&2; exit 2; }
-case $etape in rendre|sources) LOG=$here/resultats/caddy-taches-$etape.log ;; memoire) LOG=$here/resultats/caddy-taches-memoire-$TMPFS-$MEMOIRE.log ;; *) echo "étape : rendre|sources|memoire" >&2; exit 2 ;; esac
+[[ ${PASSAGE:-1} =~ ^[0-9]+$ && $TMPFS =~ ^[0-9]+$ && $MEMOIRE =~ ^[0-9]+$ ]] || { echo "PASSAGE, TMPFS et MEMOIRE : nombres" >&2; exit 2; }
+case $etape in rendre|sources) LOG=$here/resultats/caddy-taches-$etape${PASSAGE:+-passage$PASSAGE}.log ;; memoire) LOG=$here/resultats/caddy-taches-memoire-$TMPFS-$MEMOIRE.log ;; *) echo "étape : rendre|sources|memoire" >&2; exit 2 ;; esac
 [ ! -e "$LOG" ] || { echo "journal déjà présent : $LOG" >&2; exit 2; }
 exec > >(sed -u "s#$HOME#~#g" | tee "$LOG") 2>&1
 echo "# caddy-taches.sh $etape, $(date -u +%FT%TZ), dépôt $(git rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"
@@ -51,13 +51,15 @@ etape_rendre() {
   done
   jq -r '.spec.steps[0].script' "$N/construire-image.json" | awk "/<<'FIN'/ {f = 1; next} /^FIN\$/ {f = 0} f" > "$N/Dockerfile"
   egal "recette recopiée dans le script" "$(sha256sum < "$N/Dockerfile" | cut -c1-64)" "$s"
-  for f in caddy prefetch-caddy; do egal "pipeline $f : YAML lu, nom" "$(json "$here/pipelines/$f.yaml" | jq -r .metadata.name)" "$f"; done
-  egal "pipeline caddy : version donnée aux deux tâches" "$(json "$here/pipelines/caddy.yaml" | jq -c '[.spec.tasks[] | select(any(.params[]?; .name == "version")) | .name]')" '["preparer","construire"]'
+  # digests inconnus avant signature et prefetch : valeurs factices, pour la seule lecture du YAML
+  for f in caddy prefetch-caddy; do sed -E -e "s#@VERSION@#$VERSION#g" -e '/^#/!s#@[A-Z_]+@#factice#g' "$here/pipelines/$f.yaml" > "$N/$f-factice.yaml"; done
+  for f in caddy prefetch-caddy; do egal "pipeline $f : YAML lu, nom" "$(json "$N/$f-factice.yaml" | jq -r .metadata.name)" "$f"; done
+  egal "pipeline caddy : version donnée aux deux tâches" "$(jq -c '[.spec.tasks[] | select(any(.params[]?; .name == "version" and .value == "v2.11.9")) | .name]' <<< "$(json "$N/caddy-factice.yaml")")" '["preparer","construire"]'
   echo "tmpfs $(jq -r '.spec.volumes[0].emptyDir.sizeLimit' "$N/construire-image.json"), mémoire $(jq -r '.spec.steps[0].resources.limits.memory' "$N/construire-image.json")"
 }
 
 etape_sources() {
-  local W=$C/21/c-sources s i
+  local W=$C/21/c-sources${PASSAGE:+-$PASSAGE} s i
   [ ! -e "$W" ] || { echo "KO   dossier déjà présent : $W"; exit 2; }
   mkdir -p "$W/bin" "$W/res"
   GIT() { GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_AUTHOR_NAME=essai GIT_AUTHOR_EMAIL=poc@supply-chain.invalid GIT_COMMITTER_NAME=essai GIT_COMMITTER_EMAIL=poc@supply-chain.invalid git -C "$W/depot.git" "$@"; }
@@ -81,7 +83,7 @@ etape_sources() {
   egal "version avec option ajoutée" "$(jouer option "$COMMIT" 'v2.11.9 -X main.x=1')" "1 version invalide : v2.11.9 -X main.x=1"
   egal "version sur deux lignes" "$(jouer lignes "$COMMIT" "$VERSION
 v2.4.0" | cut -d' ' -f1)" 1
-  egal "version vide" "$(jouer vide "$COMMIT" '')" "1 version invalide :"
+  egal "version vide" "$(jouer vide "$COMMIT" '')" "1 version invalide : "
   egal "cas refusés : aucune source écrite" "$(find "$W"/{ancienne,branche,option,lignes,vide}/sortie -type f | wc -l)" 0
 }
 

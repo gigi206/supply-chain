@@ -1,0 +1,13 @@
+# caddy-taches.sh sources, 2026-12-29T20:55:52Z, dépôt 40af7697, script 4db94a1c6949fe1e
+OK   nominal : code : 0
+     version v2.11.9 : tag sur le commit construit
+     git version 2.55.0 ; commit 0d98caea58f794f88e709b1bef2880996a471bca, arbre 5af0329527ad6aadebc48e02953d8385fa428b78
+OK   nominal : arbre des sources égal à celui du tirage : 001486f34d488f63978386602f45c392431355c6974c0b0a6fa1147f9c3cad20  -
+OK   nominal : commit déclaré à Chains : 0d98caea58f794f88e709b1bef2880996a471bca
+OK   version ancienne sur ce commit : 1 tag v2.4.0 sur un autre commit : cec4b94b572490ca05839755ba455ad2fb49412a
+OK   version sans tag, branche du même nom : 1 tag v9.9.9 absent du dépôt
+OK   version avec option ajoutée : 1 version invalide : v2.11.9 -X main.x=1
+OK   version sur deux lignes : 1
+KO   version vide : 1 version invalide :  (attendu : 1 version invalide :)
+OK   cas refusés : aucune source écrite : 0
+# fin 2026-12-29T20:55:52Z ; bilan : 8 OK, 1 KO

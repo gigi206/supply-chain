@@ -1,0 +1,14 @@
+# caddy-taches.sh rendre, 2026-12-29T20:55:51Z, dépôt 40af7697, script 4db94a1c6949fe1e
+OK   preparer-entrees : variables restantes : 0
+OK   preparer-entrees : YAML lu, nom de la tâche : preparer-entrees
+OK   preparer-entrees : mêmes images que la tâche signée en service : ["sc-stockage.poc.test:5000/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b","sc-stockage.poc.test:5000/plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0"]
+OK   construire-image : variables restantes : 0
+OK   construire-image : YAML lu, nom de la tâche : construire-image
+OK   construire-image : mêmes images que la tâche signée en service : ["sc-stockage.poc.test:5000/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b"]
+OK   recette recopiée dans le script : df501707393a40dff997eb25256157d4a068c6ea2fed85ceef662d9816300735
+KO   pipeline caddy : YAML lu, nom : null (attendu : caddy)
+KO   pipeline prefetch-caddy : YAML lu, nom : null (attendu : prefetch-caddy)
+jq: error (at <stdin>:1): Cannot iterate over null (null)
+KO   pipeline caddy : version donnée aux deux tâches :  (attendu : ["preparer","construire"])
+tmpfs 4Gi, mémoire 6Gi
+# fin 2026-12-29T20:55:52Z ; bilan : 7 OK, 3 KO
