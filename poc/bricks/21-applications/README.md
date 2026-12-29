@@ -125,15 +125,30 @@ Une application = un fichier `applications/<nom>.json`, sur le modèle de [`exem
 Accord du propriétaire : « 1 », verbatim, 2026-12-29T16:43:49Z, sur le téléchargement des sources et des modules depuis quatre hôtes nommés.
 
 - **Tiré** ([journal](resultats/caddy-tirer.log), 7 OK, 0 KO) : caddy **v2.11.9**, commit `0d98caea`, `go 1.26.0` sans directive `toolchain`. Un seul paquet `main`, ni cgo, ni npm. Fermeture de 167 archives de modules, 190 Mio. Tag et commit sont signés, **signatures non vérifiées**.
-- **Reproductible au bit près sur l'hôte** ([journal](resultats/caddy-construire.log), 16 OK, 0 KO) : deux constructions sans cache, à deux chemins et avec des dates différentes, donnent la même image, `abd91cbc`. Le binaire est le même hors de BuildKit, avec deux processeurs. Il démarre, rend `v2.11.9` et sert un fichier. Sans la fermeture, la construction échoue.
+- **Reproductible au bit près sur l'hôte** ([journal du passage 3](resultats/caddy-construire-passage3.log), 17 OK, 0 KO) : deux constructions sans cache, avec des dates différentes, donnent la même image, `df740531`. Le binaire est le même hors de BuildKit, avec deux processeurs, aux mêmes chemins. Il démarre, rend `v2.11.9` et sert un fichier. Sans la fermeture, la construction échoue.
+- **Défaut trouvé et corrigé : caddy sans version dans le SBOM.** Au [passage 1](resultats/caddy-construire.log), l'image `abd91cbc` était reproductible, mais Syft y voyait caddy en `UNKNOWN`. [Mesuré](resultats/caddy-grype.log) : 15 avis visant caddy v2.4.0 n'auraient pas été vus. La recette inscrit maintenant la version là où Syft la lit ([quatre réglages essayés](resultats/caddy-version-scan.log)), sans toucher au scanner. Prix : plus de `-trimpath`, donc des chemins de construction dans le binaire.
+- **Avis au 29/12** : 25 lignes, 0 KEV, base Grype du 24/12. Avis sur caddy v2.11.9 lui-même : 0. Une partie vise la bibliothèque de Go 1.26.11, corrigée en 1.26.12. La porte ne bloque que les KEV.
+- [Passage 2](resultats/caddy-construire-passage2.log) : 15 OK, 2 KO, défaut du banc (`/proc` absent), même image.
 - **Sources de l'amont non modifiées** : [recette](recettes/caddy/Dockerfile) hors de son dépôt, version fixée par la variable qu'il prévoit.
+
+**Réserves de l'étape B**
+
+- **Signatures de l'amont non vérifiées** : le tag porte une signature SSH et le commit est signé. Les vérifier demande de télécharger une clé, d'un hôte à nommer. Les modules, eux, sont contrôlés par `go.sum`.
+- **Hôtes réellement joints au tirage** : non mesurés. L'accord en nommait quatre.
+- **Effacements** : au passage 1, le script effaçait par une variable, contre la règle du projet. Il refuse maintenant tout `PASSAGE` qui n'est pas un nombre et n'efface plus rien.
 
 **À régler avant l'étape C**
 
-- **Mémoire** : l'état de BuildKit a atteint au moins 3505 Mo (relevé par échantillons), pour un tmpfs de 4096 Mo dans la tâche actuelle. Ce tmpfs compte aussi dans la limite de 6 Gio du pod, avec la mémoire du compilateur, qui n'est pas mesurée. À dimensionner dans la tâche de caddy et à essayer en pod avant signature.
+- **Mémoire** : l'état de BuildKit a atteint au moins 3507 Mo (un relevé par seconde, donc un plancher), pour un tmpfs de 4096 Mo dans la tâche actuelle. Ce tmpfs compte aussi dans la limite de 6 Gio du pod, avec la mémoire du compilateur, qui n'est pas mesurée. `sc-build` a 10 240 Mo en tout : c'est le plafond réel. À dimensionner dans la tâche de caddy et à essayer en pod avant signature.
 - **Version** : la recette la reçoit en paramètre, sinon il faudrait signer une tâche par version de caddy. La tâche `construire-image` actuelle n'a aucun paramètre.
-- **Autre BuildKit** : 0.25.2 ici, v0.34.1 dans la plateforme. Le digest `abd91cbc` est une prédiction pour C, pas un acquis.
+- **Autre BuildKit** : 0.25.2 ici, v0.34.1 dans la plateforme. Le digest `df740531` est une prédiction pour C, pas un acquis.
+- **Rejeu indépendant** : `rebuild.sh` et `verifier_entrees.py` (brique 10) nomment `sample-app`, son `web-dist` et ses options de compilation en dur. Ils ne savent pas rejouer caddy ; adaptation à prévoir pour l'étape D.
+- **Autres binaires Go** : Syft donne `UNKNOWN` à tout module principal construit sans version inscrite. À contrôler pour chaque application.
 - **Limites de l'image** : ni certificats racines, ni dossier inscriptible, ni notices de licence. Suffisant pour le seuil, pas pour un vrai service ni pour une diffusion.
+
+## Étape B2 : caddy dans Forgejo (préparée à sec, en attente d'accord)
+
+[Script](caddy-forgejo.sh) et [prédictions](resultats/caddy-forgejo-predictions.md), sur le modèle de `traefik` dans la brique 01. Seule `sc-stockage` s'allume : Forgejo, Zot, Loki et Grafana y sont des services systemd. La déclaration exige un dépôt `workspace/`, d'où un miroir `mirror/caddy` et son fork `workspace/caddy`.
 
 ## Étapes et estimation
 

@@ -1,0 +1,32 @@
+# Étape B2 : caddy dans le Forgejo de la plateforme (prédictions)
+
+Écrites le 2026-12-29T17:03:05Z, avant tout accord et tout allumage. Script : [`caddy-forgejo.sh`](../caddy-forgejo.sh), une étape par lancement. Rien n'a été joué contre la VM.
+
+| Étape | Attendu | Confiance |
+|---|---|---|
+| `allumer` | `sc-stockage` seule ; ssh et Forgejo en moins de 240 s | haute (déjà fait en brique 16, avec `sc-replay`) |
+| `miroir` | `mirror/caddy` créé, un run en code 0, tag v2.11.9 = `a356e504` | haute |
+| `miroir` | Sortie vers `github.com` ouverte sans le reste du cluster | moyenne : jamais mesuré avec `sc-stockage` sans `sc-confiance` |
+| `fork` | `workspace/caddy`, second run en code 0 | haute |
+| `controler` | Commit `0d98caea` et arbre `5af03295` égaux à ceux de l'hôte, en lecture anonyme | haute |
+| `controler` | Écriture : `poc-sync` oui, `poc-dev` et `poc-amont` non ; aucun webhook ; `sample-app` inchangé | haute |
+| `controler` | Journaux de la synchro lisibles à travers Grafana | moyenne |
+| `eteindre` | Arrêt propre, réseau arrêté | haute |
+
+**Relevés sans prédiction** : taille du dépôt et durée. Repère : le premier bundle de Traefik pesait 116 Mo.
+
+## Ce que l'allumage déclenche tout seul
+
+- Synchros planifiées de `traefik` (vers `github.com`) et de `sample-app-sync` (interne).
+- Base Grype du jour, si celle du jour manque (vers `grype.anchore.io`).
+- Les agents du cluster cherchent `sc-confiance`, éteinte : erreurs attendues dans les journaux, et des alertes possibles.
+
+## Ce qui change durablement
+
+- Deux dépôts dans Forgejo, et un droit d'écriture de `poc-sync` sur `workspace/caddy`.
+- Un fichier de configuration et un dossier d'état dans la VM. **Pas de synchro planifiée** pour caddy.
+
+## Limites
+
+- L'écriture refusée est lue dans les droits rendus par Forgejo, pas essayée par un push.
+- La copie prouve que Forgejo a le même commit que l'hôte. Elle ne prouve pas l'auteur : les signatures de l'amont restent non vérifiées.

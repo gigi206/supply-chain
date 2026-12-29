@@ -306,3 +306,8 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 - **Mesuré** : caddy v2.11.9, sources non modifiées, donne deux fois la même image au bit près, sans réseau, depuis une fermeture `gomod` et l'image de build de la plateforme. La recette vit hors du dépôt de l'amont.
 - **Conséquence pour la règle générique** : la version doit être un paramètre donné par la pipeline signée. Inscrite dans la recette, elle obligerait à signer une tâche par version de chaque application.
 - **Non mesuré** : la même construction dans la plateforme, avec BuildKit v0.34.1 et sous Kata.
+
+**Additif du 29/12/2026, 17:00 UTC : la version de l'application doit être visible au scan** ([essais](../../poc/bricks/21-applications/resultats/caddy-version-scan.log), [effet](../../poc/bricks/21-applications/resultats/caddy-grype.log)).
+- **Mesuré** : un binaire Go construit depuis ses sources, sans version inscrite, sort `UNKNOWN` de Syft. Pour caddy v2.4.0, 15 avis seraient restés invisibles.
+- **Conséquence pour la règle générique** : chaque recette doit rendre la version de l'application lisible dans le SBOM, et un contrôle doit le vérifier avant signature. L'image de caddy de l'additif précédent est remplacée par `df740531`, aussi reproductible ([passage 3](../../poc/bricks/21-applications/resultats/caddy-construire-passage3.log)).
+- **Non mesuré** : les autres langages.
