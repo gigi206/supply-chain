@@ -1,4 +1,4 @@
-# repetition.sh, 2026-12-29T16:49:15Z, principale 56b6d199
+# repetition.sh, 2026-12-29T16:54:37Z, principale 56b6d199
 OK   juge : 7dde1a8ed457f254
 ## serveurs jetables
 OK   OpenBao jetable (le cluster est en 2.7.2) : 2.7.4 false
@@ -13,44 +13,52 @@ ECHEANCE|énoncé 0 : 2026-12-31T20:09:11Z (30 jours après 2026-12-01T20:09:11Z
 ## RV-7 : mot de passe d'OpenBao changé par la racine
 OK   sans ACCORD : refus : 2
 OK   mdp-bao : code : 0
-## bilan : 7 contrôle(s), 0 écart(s), 2026-12-29T16:49:49Z
+## bilan : 7 contrôle(s), 0 écart(s), 2026-12-29T16:55:13Z
 OK   ancien mot de passe refusé, neuf accepté : 2 0
-OK   clé vex inchangée : 04308948be5025949c6094c07e84e367b2c0086765ae62c896ae828ec062f350  -
+OK   clé vex inchangée : ecf608f4071965639d125e46c51ac721156d111224c9055863e9f75dd26c8eea  -
 OK   changement visible dans l'audit : 1
 OK   témoin, autre clé vex : arrêt avant écriture : 1 1 1
 ## RV-8 : ligne poc-vex de Zot
 RELEVÉ sans redémarrage, 3 s après l'écriture : ancien 401, neuf 200
+## RV-13 : mdp-zot refuse si un travail est en cours ou si la copie existe
+OK   Job de scan actif : code, arrêt, seul écart, fichier intact : 1 1 1 1 intact
+OK   run Tekton en cours : code, arrêt, seul écart, fichier intact : 1 1 1 1 intact
+OK   cluster muet : code, arrêt, seul écart, fichier intact : 1 1 1 1 intact
+OK   copie .avant-vex présente : code, arrêt, seul écart, fichier intact : 1 1 1 1 intact
+## RV-8, suite
 OK   mdp-zot : code : 0
-## bilan : 7 contrôle(s), 0 écart(s), 2026-12-29T16:50:04Z
+## bilan : 9 contrôle(s), 0 écart(s), 2026-12-29T16:55:27Z
 OK   redémarrages demandés : 0
 OK   ancien refusé, neuf accepté, poc-ecriture gardé : 401 200 200
+## RV-14 : releve
+OK   releve sans ACCORD : refus : 2
 ## RV-2, RV-3 : renouvellement des deux documents
 OK   sample-app-f5e6bcb0, mauvaise empreinte : rien signé : 1 1
 OK   sample-app-f5e6bcb0 signé : code : 0
 PUBLIES|5 énoncé(s) publié(s) vérifié(s) dans <zot>/builds/vex/sample-app (CLE_PUBLIQUE), cosign code 0
-ECHEANCE|énoncé 0 : 2027-01-28T16:50:15Z (30 jours après 2026-12-29T16:50:15Z)
-ECHEANCE|énoncé 1 : 2027-01-28T16:50:15Z (30 jours après 2026-12-29T16:50:15Z)
-ECHEANCE|énoncé 2 : 2027-01-28T16:50:15Z (30 jours après 2026-12-29T16:50:15Z)
-ECHEANCE|énoncé 3 : 2027-01-28T16:50:15Z (30 jours après 2026-12-29T16:50:15Z)
-ECHEANCE|énoncé 4 : 2027-01-28T16:50:15Z (30 jours après 2026-12-29T16:50:15Z)
+ECHEANCE|énoncé 0 : 2027-01-28T16:55:44Z (30 jours après 2026-12-29T16:55:44Z)
+ECHEANCE|énoncé 1 : 2027-01-28T16:55:44Z (30 jours après 2026-12-29T16:55:44Z)
+ECHEANCE|énoncé 2 : 2027-01-28T16:55:44Z (30 jours après 2026-12-29T16:55:44Z)
+ECHEANCE|énoncé 3 : 2027-01-28T16:55:44Z (30 jours après 2026-12-29T16:55:44Z)
+ECHEANCE|énoncé 4 : 2027-01-28T16:55:44Z (30 jours après 2026-12-29T16:55:44Z)
 OK   aucun avis (le document est plus récent que tout VEX publié) : 0
-SIGNE|bundle sha256 5c2f53ac139e46d923b8aa5ee44007a65d10104b7306757799d9192ccd3a3b95, énoncé signé sha256 d2a2927ef51fd820d4232bf4937241b05c481fe8f59162e98ac8a4756fd9c620
-PUBLIE|<zot>/builds/vex/sample-app@sha256:8f2439bf36ca5c2bc8bba029fc458a8eef67fe504e6bc6095151a32b7a06aef7, referrer de sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 ; compte au scan quotidien suivant
+SIGNE|bundle sha256 6f0ac6b55500f994bcee2c28080fedae0ac72ebc0e4a70b510626a3af6753884, énoncé signé sha256 d66996764777cd8481bd8f4b2b8f68d2491d2b4851cdbe7061bb2010ecffe55f
+PUBLIE|<zot>/builds/vex/sample-app@sha256:9e40aebecfaaec8c420d3193222d0b915b22fdcac812c680a221d418538fe319, referrer de sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 ; compte au scan quotidien suivant
 OK   relecture : énoncés publiés et vérifiés = avant + document : 10
-ECHEANCE|énoncé 0 : 2027-01-28T16:50:15Z (30 jours après 2026-12-29T16:50:15Z)
+ECHEANCE|énoncé 0 : 2027-01-28T16:55:44Z (30 jours après 2026-12-29T16:55:44Z)
 OK   sample-app-deb-17cc214b, mauvaise empreinte : rien signé : 1 1
 OK   sample-app-deb-17cc214b signé : code : 0
 PUBLIES|5 énoncé(s) publié(s) vérifié(s) dans <zot>/builds/vex/sample-app-deb (CLE_PUBLIQUE), cosign code 0
-ECHEANCE|énoncé 0 : 2027-01-28T16:50:28Z (30 jours après 2026-12-29T16:50:28Z)
-ECHEANCE|énoncé 1 : 2027-01-28T16:50:28Z (30 jours après 2026-12-29T16:50:28Z)
-ECHEANCE|énoncé 2 : 2027-01-28T16:50:28Z (30 jours après 2026-12-29T16:50:28Z)
-ECHEANCE|énoncé 3 : 2027-01-28T16:50:28Z (30 jours après 2026-12-29T16:50:28Z)
-ECHEANCE|énoncé 4 : 2027-01-28T16:50:28Z (30 jours après 2026-12-29T16:50:28Z)
+ECHEANCE|énoncé 0 : 2027-01-28T16:56:02Z (30 jours après 2026-12-29T16:56:02Z)
+ECHEANCE|énoncé 1 : 2027-01-28T16:56:02Z (30 jours après 2026-12-29T16:56:02Z)
+ECHEANCE|énoncé 2 : 2027-01-28T16:56:02Z (30 jours après 2026-12-29T16:56:02Z)
+ECHEANCE|énoncé 3 : 2027-01-28T16:56:02Z (30 jours après 2026-12-29T16:56:02Z)
+ECHEANCE|énoncé 4 : 2027-01-28T16:56:02Z (30 jours après 2026-12-29T16:56:02Z)
 OK   aucun avis (le document est plus récent que tout VEX publié) : 0
-SIGNE|bundle sha256 f2d014c5ddd8a52f6f52c19a1291403fc1dac1a45fa9977fbe0b51f229788891, énoncé signé sha256 8976d6de5b70b892c5728a8f646f99658881c45cdcc8241663ec1fdf58fa3a10
-PUBLIE|<zot>/builds/vex/sample-app-deb@sha256:95cd4559c26eecc8be22a7d3f0533930c6a456484f6b388d39a4bc12479a5b3e, referrer de sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 ; compte au scan quotidien suivant
+SIGNE|bundle sha256 c2083b5a93caaa00947fc6f83db7a2abffe500fcbeae4f325c3fa448aba90e07, énoncé signé sha256 e518dc470e1469fbda0de747566022acaa9bc438cd2498328b3d0cee431a211c
+PUBLIE|<zot>/builds/vex/sample-app-deb@sha256:68bfb26f491e69aeea5f1b62a91a21e94f96b1b9b79505cb5fbd8d1755bf4097, referrer de sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 ; compte au scan quotidien suivant
 OK   relecture : énoncés publiés et vérifiés = avant + document : 10
-ECHEANCE|énoncé 0 : 2027-01-28T16:50:28Z (30 jours après 2026-12-29T16:50:28Z)
+ECHEANCE|énoncé 0 : 2027-01-28T16:56:02Z (30 jours après 2026-12-29T16:56:02Z)
 ## RV-4 : témoin, document pas plus récent
 OK   document du 01/12 rejugé après le neuf : code, avis de renouvellement : 0 5
 ## RV-6 : variante avec GO-2026-6824
@@ -61,11 +69,19 @@ OK   témoin, scan sans cette entrée : refus : 1 1
 OK   témoin sans VEX utile (ancien seul) : entrées, écartées : 5 5
 [{"status":"not_affected","timestamp":"2026-12-01T20:08:59Z"}]
 OK   ancien et neuf : entrées, écartées : 5 5
-[{"status":"not_affected","timestamp":"2026-12-29T16:50:39Z"}]
+[{"status":"not_affected","timestamp":"2026-12-29T16:56:35Z"}]
 OK   date retenue = document neuf : 1 1
 OK   entrée nommée par le seul alias du VEX : écartée aussi : 5 5
 OK   témoin, 4 énoncés : 4 écartées : 5 4
+## RV-10 à RV-12 : VEX de plus de 30 jours, du scan jusqu'à la règle de la porte
+OK   VEX daté du 15/11 : entrées, écartées : 5 5
+[{"status":"not_affected","timestamp":"2026-11-15T12:00:00Z"}]
+seuils en service : {"scan_age_max_jours":7,"base_age_max_jours":3,"vex_statuts_acceptes":["not_affected"],"vex_age_max_jours":30}
+OK   témoin, entrée KEV sans VEX : refus : {"scan.kev_without_vex"}
+OK   VEX du 15/11, aucune KEV : refus : set()
+OK   VEX du 15/11, une entrée devenue KEV : {"scan.kev_without_vex"}
+OK   VEX neuf, une entrée devenue KEV : set()
 ## RV-9 : fuites
 OK   témoin, fuite injectée : vue : 1
 OK   mots de passe et jeton absents des journaux : 0
-## bilan : 31 contrôles, 0 écart(s), 2026-12-29T16:50:42Z
+## bilan : 41 contrôles, 0 écart(s), 2026-12-29T16:56:45Z

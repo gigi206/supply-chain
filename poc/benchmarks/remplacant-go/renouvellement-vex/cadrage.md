@@ -60,7 +60,9 @@ vrais manifestes, vrais `signer-vex.sh` et `scan-outil`. Aucun secret du PoC n'e
 
 ## Résultats, écrits à 2026-12-29T16:51:19Z
 
-[Mesure des binaires](resultats/mesure-binaires.txt) : 37 contrôles, 0 écart. [Répétition](resultats/repetition.txt) : 31 contrôles, 0 écart (second passage).
+[Mesure des binaires](resultats/mesure-binaires.txt) : 37 contrôles, 0 écart. [Répétition](resultats/repetition.txt) : 31 contrôles, 0 écart au
+second passage ; 41, 0 écart au troisième, seul gardé (voir le complément). Les symboles avaient déjà été comptés à la main avant le commit des prédictions :
+`mesurer.sh` confirme ce relevé, il ne le prédit pas.
 
 | # | Verdict |
 |---|---|
@@ -78,7 +80,7 @@ vrais manifestes, vrais `signer-vex.sh` et `scan-outil`. Aucun secret du PoC n'e
 **Non éprouvé** : les étapes `releve`, `bao` et `scan` (elles demandent les VM ; `scan` reprend les commandes de `vex-apres-scan.sh`, qui ont servi), OpenBao 2.7.2
 (2.7.4 au banc), `ssh` et `sudo` réels, Grype sur les 11 entrées. L'état actuel de Zot n'est pas connu : les anciens VEX y sont sans doute encore, à lire par `releve`.
 
-## Ce que l'échéance change vraiment (lu dans la principale)
+## Ce que l'échéance change vraiment (lu dans la principale, puis mesuré : RV-10 à RV-12)
 
 - L'âge de 30 jours n'est jugé que par la porte (`scan.rego`, ligne 147), et seulement pour une entrée **KEV**. Aucune des 11 n'en est une.
 - Le scanner et `scan-outil` ne lisent pas cet âge : après le 31/12, les 5 entrées restent marquées « écartées » dans les scans.
@@ -93,14 +95,14 @@ Commande : `mise -C <principale> exec -- bash <chemin absolu>/renouveler.sh <ét
 | Ordre | Étape | Écrit où | Secrets lus, jamais affichés |
 |---|---|---|---|
 | 1 | allumer les trois VM, relancer Alloy, desceller OpenBao | VM | clé de descellement |
-| 2 | `releve` | rien | clé ssh |
+| 2 | `releve` | rien ; lit par `sudo` la configuration et les noms de comptes de Zot | clé ssh, mot de passe de `poc-vex` |
 | 3 | `bao` | cache de l'hôte | aucun |
 | 4 | `mdp-bao` | OpenBao : mot de passe de `proprietaire` | jeton root, mot de passe de `proprietaire` |
 | 5 | `mdp-zot` | sc-stockage : une ligne de `/etc/zot/htpasswd` (sudo), copie `.avant-vex` | clé ssh, ligne et mot de passe de `poc-vex` |
-| 6 | `scan image`, `scan deb` | Zot, par le scanner | aucun de l'hôte |
+| 6 | `scan image`, `scan deb` | Zot, par le scanner ; les Jobs restent dans l'espace `scan` | aucun de l'hôte |
 | 7 | `signer`, une fois par document | Zot, `builds/vex/` | mots de passe de `proprietaire` et de `poc-vex` |
-| 8 | `scan image`, `scan deb` | Zot | aucun de l'hôte |
-| 9 | lire les traces dans Loki, éteindre | VM | compte `auditeur` de Grafana |
+| 8 | `scan image`, `scan deb` | Zot ; deux Jobs de plus | aucun de l'hôte |
+| 9 | lire les traces dans Loki (dont l'écriture de `auth/userpass/users/proprietaire/password`, attendue une fois), éteindre | VM | compte `auditeur` de Grafana |
 
 Entre 6 et 7 : lire les entrées. Si elles diffèrent des 11 prévues, s'arrêter et le dire. Après 8 : 5 entrées écartées par artefact attendues (6 avec la variante).
 Hors des passages planifiés des scans (09:30, 11:15, 13:15 et 15:00 UTC). Ensuite, reporter les deux documents datés dans `07a-sbom-grype/vex/` sur la principale,
@@ -129,3 +131,17 @@ La relecture a jugé que « passer l'échéance ne bloque rien » était affirm�
 | RV-12 | Le même prédicat dont une entrée écartée devient KEV donne le seul refus `scan.kev_without_vex` ; avec le VEX neuf, aucun refus |
 | RV-13 | `mdp-zot` refuse d'écrire si la copie `.avant-vex` existe, ou si un Job de scan ou un run Tekton est en cours |
 | RV-14 | `releve` refuse sans `ACCORD` (il emploie `sudo` en lecture sur sc-stockage) |
+
+Verdicts, [troisième passage](resultats/repetition.txt) (41 contrôles, 0 écart) :
+
+| # | Verdict |
+|---|---|
+| RV-10 | tenue : 5 entrées, 5 écartées, avec un VEX du 15/11 |
+| RV-11 | tenue : aucun refus de la règle de la porte |
+| RV-12 | tenue : KEV et VEX périmé, `scan.kev_without_vex` seul ; KEV et VEX neuf, aucun refus ; témoin KEV sans VEX refusé |
+| RV-13 | tenue : quatre refus (Job actif, run en cours, cluster muet, copie présente), fichier de comptes intact à chaque fois |
+| RV-14 | tenue |
+
+Portée : la règle `scan.rego` est jouée seule, avec les seuils du dépôt et les dates du scan et de la base ramenées au jour même. Le Job complet de la porte n'est pas joué.
+`releve` juge aussi l'âge de la base Grype (3 jours au plus) : une base plus vieille ferait refuser le scan neuf. Les scripts lus à `56b6d199` sont identiques à la
+tête de la principale (`git diff` vide sur `07a-sbom-grype` et `zot.json`).

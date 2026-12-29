@@ -1,4 +1,4 @@
-# renouveler.sh controle , 2026-12-29T16:50:44Z, principale 56b6d199
+# renouveler.sh controle , 2026-12-29T16:57:05Z, principale 56b6d199
 OK   juge scan-outil (empreinte de l'image en service) : 7dde1a8ed457f254
 OK   sample-app-deb-17cc214b-avec-6824.json : dates vides, exemptions seulement : [""]
      sha256 95bc95876a1a41b5, 6 énoncé(s), cible 192.168.161.13:5000/builds/sample-app-deb@sha256:17cc214b1e0f956962e8d…
@@ -14,4 +14,4 @@ OK   présent (non lu) : zot-poc-vex.password : 600
 OK   présent (non lu) : zot-poc-vex.htpasswd : 600
 ~/Documents/git/github/gigi206/supply-chain/.claude/worktrees/hermeto-go-replacement-eval-959d59/poc/benchmarks/remplacant-go/renouvellement-vex/renouveler.sh: line 95: ~/.cache/supply-chain-poc/07a/bao-2.7.2/bao: No such file or directory
 KO   client bao 2.7.2 :  (attendu 9c5f36287c673f386e1533e9c044169a248e4ee50dd54810fa766e95bd41b788)
-## bilan : 10 contrôle(s), 1 écart(s), 2026-12-29T16:50:50Z
+## bilan : 10 contrôle(s), 1 écart(s), 2026-12-29T16:57:08Z

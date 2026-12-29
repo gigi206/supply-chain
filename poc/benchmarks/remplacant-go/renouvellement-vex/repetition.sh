@@ -4,7 +4,7 @@
 set -uo pipefail; export LC_ALL=C
 ici=$(cd "$(dirname "$0")" && pwd); export P=${P:-$HOME/Documents/git/github/gigi206/supply-chain} PRINCIPALE=${PRINCIPALE:-56b6d199}
 C=$HOME/.cache/supply-chain-poc; BASE=$HOME/.cache/supply-chain-argo-l3/remplacant-go
-T=$(umask 077 && mktemp -d "$BASE/vex-banc.XXXXXX"); n=0; ko=0; zp=; bp=
+T=$(umask 077 && mktemp -d "$BASE/vex-banc.XXXXXX"); n=0; ko=0; bp=
 trap 'kill ${bp:-} 2>/dev/null; [ -s "$T/zot.pid" ] && kill "$(cat "$T/zot.pid")" 2>/dev/null; sleep 1; chmod -R u+w "$T"; rm -r -f --one-file-system -- "${T:?}"' EXIT
 att() { n=$((n+1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; ko=$((ko+1)); fi; }
 port() { python3 -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])'; }
@@ -45,9 +45,11 @@ cat > "$T/bin/kubectl" <<F
 case \$1 in
   exec) while [ "\$1" != -- ]; do shift; done; shift; exec env HOME=$T/pod BAO_ADDR=https://127.0.0.1:$PB BAO_CACERT=$(ls "$T"/dev/*ca.pem) "\$@" ;;
   port-forward) echo "Forwarding from 127.0.0.1:$PB -> 8200"; exec sleep 600 ;;
+  get) case \$2 in jobs) cat "$T/jobs.json" ;; pipelineruns*) cat "$T/runs.json" ;; *) exit 9 ;; esac ;;
   *) exit 9 ;;
 esac
 F
+echo '{"items":[{"status":{"succeeded":1}}]}' > "$T/jobs.json"; echo '{"items":[{"status":{"completionTime":"2026-12-28T00:00:00Z"}}]}' > "$T/runs.json"
 chmod +x "$T"/bin/*; "$T/bin/zot-relance"
 code() { printf 'user = "%s:%s"\n' "$1" "$(cat "$2")" | curl -s -o /dev/null -w '%{http_code}' --cacert "$T/tls.crt" -K - "https://$REG/v2/"; }
 for _ in $(seq 60); do [ "$(curl -s -o /dev/null -w '%{http_code}' --cacert "$T/tls.crt" "https://$REG/v2/")" = 200 ] && break; sleep 0.25; done
@@ -102,9 +104,17 @@ echo "## RV-8 : ligne poc-vex de Zot"
 cp "$T/htpasswd" "$T/ht0"; { grep -v '^poc-vex:' "$T/ht0"; cat "$T/s/vex-neuf.ht"; } > "$T/ht1"; cat "$T/ht1" > "$T/htpasswd"; sleep 3
 echo "RELEVÉ sans redémarrage, 3 s après l'écriture : ancien $(code poc-vex "$T/s/vex-ancien"), neuf $(code poc-vex "$T/s/vex-neuf")"
 cat "$T/ht0" > "$T/htpasswd"; "$T/bin/zot-relance"; sleep 2; r0=$(wc -l < "$T/relances")
+echo "## RV-13 : mdp-zot refuse si un travail est en cours ou si la copie existe"
+refus() { ACCORD=banc $R mdp-zot > "$T/o" 2>&1; att "$1 : code, arrêt, seul écart, fichier intact" "$? $(grep -c "rien n'est écrit" "$T/o") $(grep -c '^KO' "$T/o") $(grep -c "^KO   $2" "$T/o") $(cmp -s "$T/ht0" "$T/htpasswd" && echo intact)" "1 1 1 1 intact"; }
+cp "$T/jobs.json" "$T/jobs.ok"; echo '{"items":[{"status":{"active":1}}]}' > "$T/jobs.json"; refus "Job de scan actif" "Jobs de scan actifs"; cp "$T/jobs.ok" "$T/jobs.json"
+cp "$T/runs.json" "$T/runs.ok"; echo '{"items":[{"status":{}}]}' > "$T/runs.json"; refus "run Tekton en cours" "Jobs de scan actifs"; printf '' > "$T/runs.json"; refus "cluster muet" "Jobs de scan actifs"; cp "$T/runs.ok" "$T/runs.json"
+echo x > "$T/htpasswd.avant-vex"; refus "copie .avant-vex présente" "copie .avant-vex"; rm "$T/htpasswd.avant-vex"
+echo "## RV-8, suite"
 ACCORD=banc $R mdp-zot > "$T/o" 2>&1; att "mdp-zot : code" "$?" 0; bilan
 att "redémarrages demandés" "$(($(wc -l < "$T/relances") - r0))" 0
 att "ancien refusé, neuf accepté, poc-ecriture gardé" "$(code poc-vex "$T/s/vex-ancien") $(code poc-vex "$T/s/vex-neuf") $(code poc-ecriture "$T/s/ecriture")" "401 200 200"
+echo "## RV-14 : releve"
+$R releve > "$T/o" 2>&1; att "releve sans ACCORD : refus" "$?" 2
 
 echo "## RV-2, RV-3 : renouvellement des deux documents"
 for d in sample-app-f5e6bcb0 sample-app-deb-17cc214b; do
@@ -120,7 +130,7 @@ h=$(date -u +%FT%TZ); jq --arg h "$h" '.scannedAt=$h | .vulnerabilities |= map(s
 dater "$ici/documents/sample-app-f5e6bcb0-avec-6824.json" > "$T/six.json"; o=$(sv verifier "$T/six.json" "$REG/$IMG"); att "témoin, scan sans cette entrée : refus" "$? $(grep -c "REFUS|énoncé dont aucun nom" <<< "$o")" "1 1"
 
 echo "## RV-5 : vrai Grype 0.104.1 (base du 30/11, copie), puis scan-outil predicat"
-cp -r "$HOME/.cache/supply-chain-argo-l3/cdx-temoins/grype/db" "$T/db"; mkdir "$T/x"; tar -xf "$C/08/travail/buildkit/app-layout/blobs/sha256/$(jq -r '.layers[0].digest[7:]' "$C/08/travail/buildkit/app-layout/blobs/sha256/${IMG##*:}")" -C "$T/x"
+cp -R "$HOME/.cache/supply-chain-argo-l3/cdx-temoins/grype/db" "$T/db"; mkdir "$T/x"; tar -xf "$C/08/travail/buildkit/app-layout/blobs/sha256/$(jq -r '.layers[0].digest[7:]' "$C/08/travail/buildkit/app-layout/blobs/sha256/${IMG##*:}")" -C "$T/x"
 export GRYPE_DB_CACHE_DIR=$T/db GRYPE_DB_AUTO_UPDATE=false GRYPE_DB_VALIDATE_AGE=false GRYPE_CHECK_FOR_APP_UPDATE=false
 grype "file:$T/x/sample-app" -q -o cyclonedx-json > "$T/bom0.json" 2> "$T/g.err" || cat "$T/g.err"
 # même composant container que le scanner (scan-outil fusion)
@@ -135,6 +145,22 @@ att "date retenue = document neuf" "$(jq -c '[.vulnerabilities[].vex | tostring]
 jq '(.statements[] | select(.vulnerability.name=="GO-2026-5777").vulnerability) |= {name:"GHSA-rjr7-jggh-pgcp",aliases:["GO-2026-5777"]}' "$T/neuf.json" > "$T/alias.json"
 att "entrée nommée par le seul alias du VEX : écartée aussi" "$(retenir "$T/alias.json")" "5 5"
 jq 'del(.statements[4])' "$T/neuf.json" > "$T/quatre.json"; att "témoin, 4 énoncés : 4 écartées" "$(retenir "$T/quatre.json")" "5 4"
+
+echo "## RV-10 à RV-12 : VEX de plus de 30 jours, du scan jusqu'à la règle de la porte"
+jq --arg h 2026-11-15T12:00:00Z '.timestamp=$h | .statements |= map(.timestamp=$h)' "$ici/documents/sample-app-f5e6bcb0.json" > "$T/vieux.json"
+att "VEX daté du 15/11 : entrées, écartées" "$(retenir "$T/vieux.json")" "5 5"; jq -c '[.vulnerabilities[].vex]|unique' "$T/pred.json"; cp "$T/pred.json" "$T/pred-vieux.json"
+retenir "$T/neuf.json" > /dev/null; cp "$T/pred.json" "$T/pred-neuf.json"
+mkdir "$T/porte"; cp "$R7/politique/porte/scan.rego" "$T/porte/"
+S=$(mise -C "$P" exec -- yq -o=json -I=0 '.sources[0].ruleData' "$R7/politique/porte/policy-scan.yaml"); echo "seuils en service : $S"
+juger() { # prédicat, filtre jq : codes refusés par la règle, dates du scan et de la base ramenées à maintenant (seul l'âge du VEX est jugé)
+  jq --arg h "$(date -u +%FT%TZ)" --arg d "${IMG##*:}" "(.scannedAt=\$h | .scanner.db.built=\$h | $2) as \$p | {digest:\$d,statements:[{predicateType:\"https://supply-chain.example/scan/v1\",subject:[{name:\"sample-app\",digest:{sha256:\$d}}],predicate:\$p}]}" "$1" > "$T/porte/entree.json"
+  printf 'package banc_test\n\nimport rego.v1\n\nimport data.scan\n\ntest_codes if {\n\tc := {d.code | some d in scan.deny with input as %s with data.rule_data__configuration__ as %s}\n\tprint("CODES", c)\n}\n' "$(jq -c . "$T/porte/entree.json")" "$S" > "$T/porte/banc_test.rego"
+  (cd "$T/porte" && ec opa test -v scan.rego banc_test.rego 2>&1) > "$T/porte/o"; grep -q '^PASS: 1/1' "$T/porte/o" && sed -n 's/^ *CODES //p' "$T/porte/o" || { echo ILLISIBLE; tail -5 "$T/porte/o"; }; }
+kev='.vulnerabilities |= (.[0].kev = true)'
+att "témoin, entrée KEV sans VEX : refus" "$(juger "$T/pred-neuf.json" "$kev | .vulnerabilities[0] |= del(.vex)")" '{"scan.kev_without_vex"}'
+att "VEX du 15/11, aucune KEV : refus" "$(juger "$T/pred-vieux.json" .)" 'set()'
+att "VEX du 15/11, une entrée devenue KEV" "$(juger "$T/pred-vieux.json" "$kev")" '{"scan.kev_without_vex"}'
+att "VEX neuf, une entrée devenue KEV" "$(juger "$T/pred-neuf.json" "$kev")" 'set()'
 
 echo "## RV-9 : fuites"
 f=0; for s in "$T"/s/root "$T"/s/prop-* "$T"/s/vex-ancien "$T"/s/vex-neuf; do m=$(grep -l -r -F -f "$s" "$T/j" "$T/o" "$T/audit.log" "$T/zot.log" "$T/zot.out" "$T/zot-audit.log" "$T/bao.out" 2> /dev/null | grep -v "$( [ "$(basename "$s")" = root ] && echo bao.out || echo ^rien)"); [ -z "$m" ] || { f=$((f+1)); echo "     $(basename "$s") : $m"; }; done

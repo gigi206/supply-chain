@@ -3,7 +3,7 @@
 # principale : ses scripts sont lus dans une archive du commit PRINCIPALE.
 #
 #   controle          hôte seulement : documents, juge, présence des fichiers d'accès (test -s)
-#   releve            lecture seule, VM allumées : VEX et scans publiés, base Grype, comptes et configuration de Zot, OpenBao
+#   releve            ACCORD (sudo sur sc-stockage, en lecture). Rien n'est écrit, VM allumées : VEX et scans publiés, base Grype, comptes et configuration de Zot, OpenBao
 #   bao               client bao 2.7.2 repris de l'image copiée dans Zot (07b-p2-bao.sh, lecture anonyme)
 #   mdp-bao           ACCORD. Mot de passe de « proprietaire » changé par la racine, puis essai de connexion et révocation
 #   mdp-zot           ACCORD. Seule la ligne poc-vex de /etc/zot/htpasswd est remplacée (redémarrage de Zot seulement s'il ne la relit pas)
@@ -39,7 +39,7 @@ sur() { ssh -i "$C/08/ssh/id_ed25519" -o UserKnownHostsFile="$C/08/ssh/known_hos
 
 E=${1:-}; A2=${2:-}; A3=${3:-}
 case $E in controle | releve | bao | mdp-bao | mdp-zot | scan | signer) ;; *) sed -n '2,16p' "$0" >&2; exit 64 ;; esac
-case $E in mdp-bao | mdp-zot | scan | signer) [ -n "${ACCORD:-}" ] || { echo "$E : ACCORD (phrase du propriétaire) absent, rien n'est fait" >&2; exit 2; } ;; esac
+case $E in releve | mdp-bao | mdp-zot | scan | signer) [ -n "${ACCORD:-}" ] || { echo "$E : ACCORD (phrase du propriétaire) absent, rien n'est fait" >&2; exit 2; } ;; esac
 W=$(umask 077 && mktemp -d "$C/vex-renouveler.XXXXXX")
 PF=; PORT=; N=0; KO=0
 att() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
@@ -94,13 +94,23 @@ etape_controle() {
   for d in "$RACINE_BAO" "$MDP_BAO" "$MDP_VEX" "$HT_VEX"; do att "présent (non lu) : $(basename "$d")" "$(test -s "$d" && stat -c %a "$d")" 600; done
   att "client bao 2.7.2" "$(sha256sum < "$BAO" 2> /dev/null | cut -c1-64)" "$BAO_SHA"
 }
+travaux() { # Jobs de scan actifs et runs Tekton non terminés ; « illisible » si le cluster ne répond pas
+  local a b
+  a=$(kubectl get jobs -n scan -o json < /dev/null 2> /dev/null | jq '[.items[] | select((.status.active // 0) > 0)] | length') || a=
+  b=$(kubectl get pipelineruns.tekton.dev,taskruns.tekton.dev -A -o json < /dev/null 2> /dev/null | jq '[.items[] | select(.status.completionTime == null)] | length') || b=
+  echo "${a:-illisible} ${b:-illisible}"
+}
 etape_releve() {
   archive || return 1
   local d i s
   for d in "$ici"/documents/sample-app-f5e6bcb0.json "$ici"/documents/sample-app-deb-17cc214b.json; do i=$(cible "$d")
     echo "$(basename "$d" .json) : $(referents vex "$i") VEX publié(s), $(referents scan "$i") scan(s) publié(s)"
   done
-  echo "base Grype la plus récente : $(curl -sS --cacert "$CA" "https://$REG/v2/vulndb/grype/tags/list" | jq -r '.tags | sort | last')"
+  # étiquette = date de construction (fetch-db.sh) ; au-delà de 3 jours (base_age_max_jours) la porte refuserait le scan neuf
+  s=$(curl -sS --cacert "$CA" "https://$REG/v2/vulndb/grype/tags/list" | jq -r '.tags // [] | sort | last // empty')
+  att "base Grype la plus récente, $s : 3 jours au plus (au jour près)" "$([ -n "$s" ] && [ $((($(date -u +%s) - $(date -u -d "$s" +%s)) / 86400)) -le 3 ] && echo oui || echo non)" oui
+  att "Jobs de scan actifs, runs Tekton en cours" "$(travaux)" "0 0"
+  att "copie .avant-vex absente de sc-stockage" "$(sur "sudo test -e $HTPASSWD.avant-vex && echo présente || echo absente" < /dev/null)" absente
   s=$(sur "sudo sha256sum $ZOT_CONF" < /dev/null | cut -c1-64)
   att "configuration de Zot en service = dépôt" "$s" "$(sha256sum < "$W/poc/bricks/08-trust-plane/stockage/zot.json" | cut -c1-64)"
   att "ligne poc-vex dans les comptes de Zot" "$(sur "sudo cut -d: -f1 $HTPASSWD" < /dev/null | grep -c -x poc-vex)" 1
@@ -127,6 +137,9 @@ etape_mdp_zot() {
   att "ligne du compte (forme)" "$(grep -c -x -E 'poc-vex:\$2b\$12\$[./A-Za-z0-9]{53}' "$HT_VEX") $(wc -l < "$HT_VEX")" "1 1"
   local av; av=$(sur "sudo grep -v '^poc-vex:' $HTPASSWD | sha256sum; sudo grep -c '^poc-vex:' $HTPASSWD" < /dev/null)
   att "une seule ligne poc-vex en service" "$(tail -1 <<< "$av")" 1
+  att "copie .avant-vex absente (sinon la relance écraserait le retour)" "$(sur "sudo test -e $HTPASSWD.avant-vex && echo présente || echo absente" < /dev/null)" absente
+  # l'écriture en place vide le fichier un instant : aucun client de Zot ne doit travailler
+  att "Jobs de scan actifs, runs Tekton en cours" "$(travaux)" "0 0"
   [ "$KO" = 0 ] || { echo "arrêt : rien n'est écrit"; return 1; }
   # la ligne neuve arrive par l'entrée standard ; écriture en place (Zot relit ce fichier seul, mesuré au banc) ; copie .avant-vex
   sur "sudo sh -c 'set -e; umask 077; f=$HTPASSWD; read -r l; case \$l in poc-vex:*) ;; *) exit 9 ;; esac; cp -p \$f \$f.avant-vex; { grep -v ^poc-vex: \$f.avant-vex; printf \"%s\\n\" \"\$l\"; } > \$f'" < "$HT_VEX"
