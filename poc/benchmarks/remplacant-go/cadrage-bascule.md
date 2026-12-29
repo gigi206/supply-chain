@@ -182,3 +182,22 @@ peuvent donc pas changer un scan (*lu*). Autres lecteurs, tous des bancs hors se
 
 **Pipeline d'Ubuntu** : le fichier dont part `bascule/sample-app-ubuntu2404.yaml` (`192da865…`, signé à 20:16:01Z) est celui du bundle `e6d7be52…`, qui a construit `9a39e898…`
 (`u24-d2-signer-pipeline.log`, `u24-d2-bundle-pipeline.log`, `u24-d2-build.log`).
+
+## Décision du propriétaire : « Pas maintenant » (relevée à 2026-12-29T15:49:46Z)
+
+Question : « Que choisissez-vous pour `sample-app` : « Pas maintenant », « Garder Hermeto » ou « Basculer vers closure » ? » Réponse, verbatim : « Pas maintenant ».
+
+**Effet** : Hermeto 0.64.0 reste en service, closure reste hors service et dans la liste revue. La question reste ouverte. Rien n'est signé, allumé, écrit dans Zot ni changé sur la principale.
+
+La session a d'abord présenté le choix sans recommandation. Le propriétaire a ensuite demandé l'avis du conseiller, qui était « Pas maintenant » : aucun gain en service pour `sample-app`, un coût
+immédiat, une chaîne non éprouvée de bout en bout avec closure.
+
+**Ce qui ferait reposer la question** (critères du conseiller, transmis avec la question) :
+- un lecteur du SBOM de fermeture mis en service, pour les licences ou le scan ;
+- un projet réel hors de Go et npm, ou pour lequel les arêtes et les licences comptent ;
+- la volonté du propriétaire d'éprouver closure en conditions réelles.
+
+La brique 21 (`poc/bricks/21-applications/README.md` sur la principale, lue à `7cf404c8`) propose caddy, en Go, pour commencer : elle ne déclenche aucun de ces cas à elle seule. Elle fait dépendre
+les autres langages du choix entre Hermeto et closure : la question reviendra au plus tard là. L'ADR 0009 ne fixe pas d'échéance de mise en service.
+
+**Avant de reprendre** : rejouer `banc/bascule.sh` sur la tête du moment. La dernière répétition vaut pour `56b6d199`.
