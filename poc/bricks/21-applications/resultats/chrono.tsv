@@ -23,3 +23,7 @@
 21 C1 essai	2026-12-29T22:12:13Z	passage 3 : image df740531 sous Kata, 1 defaut corrige (tmpfs)
 21 C1 fin	2026-12-29T22:15:58Z	pods d essai supprimes, VM eteintes
 21 C2 accord	2026-12-29T22:29:32Z	« Oui » : signature des deux taches et de la pipeline, construction, reprises comprises
+21 C2 signature	2026-12-29T22:34:12Z	deux taches et pipeline caddy signees
+21 C2 construction	2026-12-29T22:45:02Z	c2-caddy-1 : image df740531 publiee, provenance signee
+21 C2 fin	2026-12-29T22:48:59Z	VM eteintes
+21 C3 porte	2026-12-29T22:50:08Z	regles sur la vraie provenance, 11 OK, 0 KO

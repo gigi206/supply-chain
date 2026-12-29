@@ -1,0 +1,34 @@
+# caddy-porte.sh, 2026-12-29T22:50:03Z, dépôt 47bd6f58, ec v0.10.42, bibliothèque arbre 0fd26021bb08582553f392565ca0faf316c51229
+  96872a156c44b25800a6908144d0eaf4c861c4114f34ed0e1fecf125d8c276de  ~/.cache/supply-chain-poc/10/provenance.json
+  5d779cca6f3ea8b70abb5da088b393b2bc1237500dc2362e5b03e15a0b8a2860  ~/.cache/supply-chain-poc/03/f2/prov.json
+  105cd142130ece47950c6fa409a55526925cbcc6d0123070a8351172b84df21d  ~/.cache/supply-chain-poc/21/c1/construire-1/prov.jsonl
+  973630ec8f672669aada025cb7b8c046e8dfcbfc6b866e9bfe046d2f611b20c8  ~/.cache/supply-chain-poc/21/c1/prefetch-1/prov.jsonl
+  f16c81acc094b3f2fa8036baf3a734fef4ab6b7c3fd29129a4cac4e9480b8398  poc/bricks/08-trust-plane/politique/porte/porte.rego
+  2a44a9dd6e01fb6a5fe0c8f8cb840b91c0f61ea90206e845def37f6d20ba20e4  poc/bricks/08-trust-plane/politique/porte/taches.yml
+  70a44b379cfa90843d87773be4f74a5d0ce895c160d5c5a810c0a794682e04da  poc/bricks/21-applications/caddy-porte.sh
+  60022cda75ce6ea5a7a57626900a0158a7ba236a9b58e27a9419760eb23beee8  poc/bricks/21-applications/caddy-porte.py
+  5f0e61f17f9094b460d0b0b4c26ee0b00c927984a25f8d919f6b364b5030ac0e  poc/bricks/21-applications/caddy-porte.rego
+## entrées
+  P0 builds/sample-app@sha256:f5e6bcb0e ; 1 provenance(s) ; fermeture 74c265e7, 1 ; ajouts : aucun
+  P1 builds/caddy@sha256:df740531e3808c ; 2 provenance(s) ; fermeture 175d4bc4, 2 ; ajouts : aucun
+  P2 builds/caddy@sha256:df740531e3808c ; 2 provenance(s) ; fermeture 175d4bc4, 2 ; ajouts : construire-image preparer-entrees
+  P3 builds/caddy@sha256:df740531e3808c ; 2 provenance(s) ; fermeture 175d4bc4, 2 ; ajouts : construire-image
+  P4 builds/caddy@sha256:df740531e3808c ; 2 provenance(s) ; fermeture 175d4bc4, 2 ; ajouts : construire-image preparer-entrees
+  P5 builds/caddy@sha256:df740531e3808c ; 2 provenance(s) ; fermeture 175d4bc4, 2 ; ajouts : construire-image preparer-entrees
+  P6 builds/caddy@sha256:df740531e3808c ; 2 provenance(s) ; fermeture 175d4bc4, 2 ; ajouts : construire-image preparer-entrees
+  P7 builds/sample-app@sha256:f5e6bcb0e ; 1 provenance(s) ; fermeture 74c265e7, 1 ; ajouts : construire-image preparer-entrees
+## témoins
+OK   P-0 paquets de règles chargés : 9
+OK   P-0 sample-app, liste du dépôt : aucun
+OK   P-7 sample-app, liste étendue : aucun
+## caddy
+OK   P-1 liste du dépôt : trusted_task.trusted
+OK   P-1 tâches refusées : construire-image preparer-entrees
+OK   P-2 liste étendue des deux tâches : aucun
+OK   P-3 construire-image seule inscrite : trusted_task.trusted
+OK   P-3 tâches refusées : preparer-entrees
+OK   P-4 source attendue sample-app : slsa_source_correlated.expected_source_code_reference
+OK   P-5 autre commit attendu : slsa_source_correlated.expected_source_code_reference
+OK   P-6 construction sans Kata : porte.construction_kata
+dossier du banc effacé : oui
+# fin 2026-12-29T22:50:08Z ; bilan : 11 OK, 0 KO

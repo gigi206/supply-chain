@@ -178,7 +178,7 @@ Accord du propriétaire : « 1 », verbatim, 2026-12-29T17:12:50Z. [Script](cadd
 - **Contrôle corrigé** ([passage 1](resultats/caddy-forgejo-controler.log), 1 KO) : l'API de Forgejo 15.0.11 rend l'identifiant du commit à la place de celui de l'arbre.
 - **Au rejeu de zéro** : rien ne recrée ces dépôts. Le script est à rejouer, ou à ajouter au rejeu, si caddy y entre.
 
-## Étape C : tâches et pipelines (essayées en pod le 29/12, les deux tâches neuves ne sont pas signées)
+## Étape C : tâches et pipelines (faite le 29/12 : caddy construit et signé par la plateforme)
 
 Les modèles sont des copies de ceux de `sample-app`, sous les mêmes noms, donc avec les mêmes règles de réseau, de Kata et de porte. [Prédictions](resultats/caddy-taches-predictions.md), [script](caddy-taches.sh).
 
@@ -202,7 +202,7 @@ Joué sur l'hôte, sans réseau, avec les vrais scripts des tâches :
 Suite, en deux accords séparés, car l'essai peut encore changer une tâche avant sa signature :
 
 1. **Prefetch et pods d'essai** : fait, ci-dessous.
-2. **Signature des deux tâches et de la pipeline `caddy`, construction** : [prédictions](resultats/c2-predictions.md). L'inscription dans la liste revue de la porte vient ensuite, avec l'étape D : c'est un choix à part.
+2. **Signature des deux tâches et de la pipeline `caddy`, construction** : fait, ci-dessous. L'inscription dans la liste revue de la porte vient ensuite, avec l'étape D : c'est un choix à part.
 
 ### Premier envoi : prefetch et pods d'essai (fait le 29/12)
 
@@ -231,6 +231,31 @@ Accord « Oui » du 2026-12-29T21:42:09Z. [Prédictions](resultats/c1-prediction
 
 **Réserve pour les autres tâches sous Kata** (`construire-image`, `construire-deb`, `construire-rpm`, `construire-builder`, `construire-racine-rpm`) : elles déclarent aussi 4 Gio pour 6 Gio de mémoire, donc n'en ont sans doute que la moitié. Elles ont réussi avec ; non mesuré pour chacune.
 
+### Second envoi : signature et construction (fait le 29/12)
+
+Accord « Oui » du 2026-12-29T22:29:32Z. [Prédictions](resultats/c2-predictions.md). VM allumées puis éteintes à 22:48:59 UTC.
+
+| N° | Résultat |
+|---|---|
+| C2-1 | Tenu : les fichiers signés sont ceux essayés en pod ([journal](resultats/caddy-plateforme-signer-caddy.log)) |
+| C2-2 | Tenu : tâches et pipeline publiées sous `21`, digests prédits, autres étiquettes inchangées ([journal](resultats/caddy-plateforme-publier-caddy.log)) |
+| C2-3 | Tenu : `c2-caddy-1` réussi, construction sous Kata en 190 s ([journal](resultats/caddy-plateforme-construire.log)) |
+| C2-4 | Tenu : **image publiée `builds/caddy@df740531`**, celle de l'hôte et du pod d'essai |
+| C2-5 | Tenu : deux provenances signées par Chains et horodatées ; commit, fermeture, image de build, pipeline et trois tâches y sont par digest |
+| C2-6 | Tenu au niveau des règles, ci-dessous |
+
+Journaux des trois pods, événements et audit de Zot lus dans Grafana ([journal](resultats/caddy-plateforme-grafana-caddy.log)).
+
+**Les règles de la porte sur la vraie provenance** ([prédictions](resultats/c3-porte-predictions.md), [journal](resultats/caddy-porte.log), 11 OK, 0 KO), sur l'hôte et sans réseau :
+
+- avec la liste revue actuelle, caddy est refusé, pour ses deux tâches non inscrites et rien d'autre ;
+- avec les deux inscrites, aucun refus ; `sample-app` reste admis ;
+- une autre source, un autre commit ou une construction sans Kata restent refusés.
+
+Ce ne sont que les règles : ni `ec validate image`, ni signatures, ni scan, ni rejeu.
+
+**Laissés** : `builds/caddy`, les deux tâches et la pipeline sous `21` dans Zot ; le PipelineRun `c2-caddy-1` et son volume. L'image n'a encore ni scan ni VSA.
+
 ## Étapes et estimation
 
 | Étape | Contenu | Accord | Effort estimé |
@@ -242,6 +267,8 @@ Accord « Oui » du 2026-12-29T21:42:09Z. [Prédictions](resultats/c1-prediction
 | D | Scan, rejeu, VSA, porte, test négatif, recette d'une autre application (choix 2), bilan | VM, publication de la VSA | 8 h |
 
 Total : **28 h d'effort, soit 0,7 pw** ; la règle des 2× se déclenche à 56 h. **Confiance faible** : seul repère mesuré, 30,6 h d'effort pour la cible Ubuntu 24.04 de la 16. Ces heures sont de l'effort compté entre commits. L'horloge sera plus longue, et mes prévisions d'horloge de la 16 ont été fausses.
+
+**Relevé à la fin de C** : 3,5 h d'effort, par la même méthode que la 16 (écarts d'au plus une heure entre commits), pour 20 h estimées sur A, B, B2 et C.
 
 Points d'arrêt : fin de B (caddy est-il reproductible ?) et fin de C.
 

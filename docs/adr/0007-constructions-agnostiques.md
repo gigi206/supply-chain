@@ -321,3 +321,8 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 - **Mesuré, en pods d'essai** : sous Kata et sans réseau, avec BuildKit v0.34.1, caddy donne la même image que sur l'hôte. Ses dépendances, téléchargées par la plateforme, sont identiques fichier par fichier.
 - **Conséquence pour la règle générique** : les tailles de mémoire dépendent de l'application. Kata ne respecte pas la taille déclarée d'un dossier en mémoire ; la tâche doit la fixer et la relire elle-même.
 - **Non mesuré** : la construction par une pipeline signée, la porte et le rejeu.
+
+**Additif du 29/12/2026, 22:50 UTC : première application déclarée construite par la plateforme** ([journal](../../poc/bricks/21-applications/resultats/caddy-plateforme-construire.log)).
+- **Mesuré** : caddy, projet tiers au code non modifié, est construit par une pipeline signée. L'image est celle de l'hôte, sa provenance est signée et horodatée.
+- **Mesuré sur l'hôte, règles seules** : la porte refuse cette provenance tant que les deux tâches ne sont pas inscrites, et ne la refuse plus ensuite ([journal](../../poc/bricks/21-applications/resultats/caddy-porte.log)).
+- **Non mesuré** : scan, rejeu, VSA et porte réelle. L'ADR reste Proposé.
