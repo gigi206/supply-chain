@@ -1,0 +1,89 @@
+# Passage à Go 1.26.12 de l'image et du deb : préparation à sec
+
+Demande du propriétaire (30/12/2026) : « Prépare à sec le passage à Go 1.26.12 ». Écrit à 2026-12-29T23:06:21Z, avant toute mesure.
+
+**À sec** : aucun téléchargement, aucune VM, aucune signature, rien dans Zot ni dans le cluster, rien sur la branche principale.
+Go 1.26.12 n'est pas sur l'hôte. Ses empreintes ne sont donc pas connues, et même les lire est une requête externe : elle attend l'accord.
+
+## Pourquoi
+
+Les scans signés du 29/12 donnent 11 entrées par artefact, 0 KEV. Cinq portent sur la bibliothèque standard de Go 1.26.11
+(`GO-2026-7037`, `7039`, `7049`, `7051`, `7052`) et sont corrigées en 1.26.12 (base Grype du 23/12, publiées le 08/12).
+
+**Ce que le passage ne fait pas** : les six entrées de `chi` 5.2.3 restent (cinq couvertes par un VEX, `GO-2026-6824` sans VEX).
+
+## Périmètre
+
+| Artefact | Go actuel | Dans cette préparation |
+|---|---|---|
+| Image `builds/sample-app@f5e6bcb0` | 1.26.11 amont | oui |
+| Deb `builds/sample-app-deb@17cc214b` (1.0.0-4) | 1.26.11 amont | oui |
+| Debs de Debian 12 et d'Ubuntu 24.04 (brique 16) | 1.26.11 amont, même archive `9849f4e0` | non : même recette, à suivre |
+| Caddy (brique 21) | 1.26.11, même image de build `8c11e856` | non : à l'autre session |
+| Rpm (brique 05) | 1.25.9 de Rocky | non : correctif à venir de Rocky |
+
+La source ne change pas : `go.mod` dit `go 1.24`, sans ligne `toolchain`. La fermeture des dépendances non plus.
+
+## Deux chaînes, deux entrées
+
+Go entre par deux chemins, à vérifier l'un par l'autre :
+- **image** : le module `golang.org/toolchain@v0.0.1-go1.26.12.linux-amd64` (proxy.golang.org, vérifié par sum.golang.org) ;
+- **deb et rejeu** : l'archive `go1.26.12.linux-amd64.tar.gz` de go.dev (sha256 publié, signature `.asc` de Google).
+
+### Image (modèle : brique 07c, 2 h 13 min mesurées au plus)
+
+| Étape | Contenu | Accord |
+|---|---|---|
+| I1 | Télécharger le module | nommé |
+| I2 | `banc.sh 1.26.11 1.26.12` : digests prédits de l'image et de l'image de build | — |
+| I3 | Pousser l'image de build dans Zot, étiquette neuve `go1.26.12` ; `8c11e856` reste (caddy en dépend) | nommé |
+| I4 | Re-signer `construire-image`, publier son bundle et celui de la pipeline ; ajouter à la liste revue, sans rien retirer | nommé |
+| I5 | PipelineRun, digest comparé à celui prédit ; porte ; cible du CronJob de scan | nommé |
+| I6 | VEX neuf : le digest change, celui du 29/12 ne couvre pas la nouvelle image | propriétaire : contenu et signature |
+| I7 | Rejeu indépendant (brique 10), au moins 24 h après la construction, puis VSA | nommé |
+| I8 | Épinglages des scripts (`epingler.py`) | nommé (principale) |
+
+### Deb (modèle : révision 1.0.0-4 de la brique 07d)
+
+| Étape | Contenu | Accord |
+|---|---|---|
+| D1 | Télécharger l'archive et sa signature | nommé |
+| D2 | `archive.sh` : empreinte, signature, comparaison avec le module, notices de licence | — |
+| D3 | Archive dans Zot sous `entrees/builders/go`, étiquette neuve | nommé |
+| D4 | Re-signer `builder-sbuild` (elle porte le sha256 de l'archive), la jouer : nouvelle image de builder | nommé |
+| D5 | Révision 1.0.0-5 : changelog, `copyright` | propriétaire : relecture du `copyright` |
+| D6 | Re-signer `construire-deb` (image de builder) et sa pipeline ; liste revue ; construction | nommé |
+| D7 | Signature OpenPGP, dépôt apt, attestations de lien | nommé |
+| D8 | Cible du CronJob, scan, VEX neuf, relevés Grafana | nommé ; VEX : propriétaire |
+| D9 | Rejeu indépendant, au moins 24 h après, puis VSA | nommé |
+
+Le `copyright` cite la version et le sha256 de l'archive : la validation du 27/11 (`d8a1747f`) ne vaut pas pour la 1.0.0-5.
+
+## Contraintes relevées
+
+- **VM de rejeu** : un seul Go officiel à la fois, dans `/usr/local/go`, aujourd'hui 1.26.11 (dit par l'autre session, non vérifié
+  ici). Le rejeu de caddy en a besoin : il passe avant I7 et D9, ou les deux versions cohabitent. Prévenir l'autre session.
+- **sc-build** : environ 5,7 Gio libres au 29/12, près du seuil de purge ; deux images de build de plus à y tirer.
+- **Entre D6 et D8, puis I5 et I6** : l'artefact neuf n'a pas de VEX. La porte ne bloque que les KEV ; Grafana montrera les entrées ouvertes.
+- **Digest du deb** : non prédit. Il se construit dans un pod Kata avec l'image de builder neuve. Seul son binaire est prédit sur l'hôte.
+
+## Prédictions
+
+`banc.sh <témoin> <cible>` construit les deux versions. Le témoin doit redonner ses valeurs connues, sinon rien n'est cru.
+La répétition se fait avec les versions déjà présentes : 1.26.10 puis 1.26.11 (valeurs connues des deux côtés), et 1.27.5 comme
+version vraiment neuve, seulement pour voir le chemin « digests inconnus, 0 entrée de Go ».
+
+| N° | Prédiction |
+|---|---|
+| G-1 | Image : 1.26.10 redonne `3a7ca1b1`, 1.26.11 redonne `f5e6bcb0` |
+| G-2 | Binaire de l'image : `e3749c68` et `56f3cd7d` ; égal à une compilation hors BuildKit sans réseau |
+| G-3 | Image de build de la voie D : `d50ae575` et `8c11e856` |
+| G-4 | Binaire du deb refait sur l'hôte en 1.26.11 : `ce1a6502`. Jamais essayé hors de la racine Debian : incertain |
+| G-5 | Scan (base du 23/12) : 1.26.10 et 1.26.11 montrent les cinq avis de Go ; les six de chi partout |
+| G-6 | 1.27.5 : 0 entrée de Go, les six de chi ; digests nouveaux, identiques sur deux constructions |
+| G-7 | Archive 1.26.11 : sha256 `9849f4e0`, signature valide ; archive et module ont le même contenu pour tous les fichiers communs, aux `go.mod` renommés près |
+| G-8 | Notices : les cinq textes de la table et le bloc du domaine public ont les mêmes empreintes en 1.26.10 et en 1.26.11 ; 701 fichiers liés en 1.26.11 |
+| G-9 | `epingler.py` : chaque épinglage trouvé le nombre de fois attendu sur la principale ; appliqué puis inversé, l'arbre est identique ; les scripts touchés passent `bash -n` |
+| G-10 | `telecharger.sh` sans accord, avec une empreinte fausse, une signature fausse ou une archive tronquée : refus, et rien n'est gardé |
+
+Pour 1.26.12, après téléchargement : témoin 1.26.11 conforme, digests neufs identiques sur deux constructions, 0 entrée de Go, six entrées de chi.
