@@ -8,7 +8,7 @@ Le choix 2 (a) suppose que la porte accepte une tâche propre à caddy, de même
 
 ## Ce qui est réel, ce qui est fabriqué
 
-- **Réel** : la provenance de l'image de `sample-app` en service (`f5e6bcb0`), celle de sa fermeture (`74c265e7`), les règles et la liste revue du dépôt, la bibliothèque Conforma de la porte.
+- **Réel** : la provenance archivée de l'image de `sample-app` (`f5e6bcb0`, fichier du 24/11) et celle de sa fermeture (`74c265e7`, fichier du 01/12), les règles et la liste revue du dépôt, la bibliothèque Conforma de la porte.
 - **Fabriqué** : les empreintes des variantes, l'application `caddy` (dépôt, commit et image renommés dans la provenance réelle), les lignes ajoutées à la liste.
 - **Simulé** : la vérification de la signature de la fermeture et la lecture des manifestes, parce que l'hôte ne joint pas Zot. `ec validate image` n'est pas lancé : ni les signatures, ni le scan, ni l'horodatage, ni la VSA ne sont jugés ici.
 
@@ -38,3 +38,5 @@ Le choix 2 (a) suppose que la porte accepte une tâche propre à caddy, de même
 - C1 et C2 sans refus : la confusion entre recettes approuvées est mesurée dans les règles. L'étape D la mesure encore, avec une vraie image.
 
 La coupure réseau elle-même n'est pas mesurée ici, seulement le label qui la déclenche : elle le sera dans le pod d'essai de l'étape C.
+
+*Retouche du 29/12, après le passage : la première version disait « en service » de provenances archivées ; le cluster n'a pas été relu. Aucune prédiction n'a changé.*
