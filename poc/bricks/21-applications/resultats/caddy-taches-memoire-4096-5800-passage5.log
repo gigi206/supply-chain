@@ -1,0 +1,15 @@
+# caddy-taches.sh memoire, 2026-12-29T22:19:14Z, dépôt 5d183b03, script af647d8f44cc32b4
+hôte : 48025 Mo disponibles ; banc : tmpfs 4096 Mo, plafond 5800 Mo, 2 processeurs en temps (CPUQuota)
+invité : 16 vCPU, 64246360 kB ; racine de BuildKit : tmpfs ; image de build sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7, 3 blobs conformes
+entrees : ext4 ro,relatime ; écriture refusée
+error: unexpected argument '-m' found
+[rootlesskit:child ] error: command [bash ~/.cache/supply-chain-poc/21/c-memoire-4096-5800-5/lanceur ~/.cache/supply-chain-poc/21/c-memoire-4096-5800-5 4096] exited: exit status 1
+[rootlesskit:parent] error: child exited: exit status 1
+cgroup poc21caddy.slice : pic 4332 Mo sur 5800 ; arrêts faute de mémoire : 0 ; plafond touché : 0 fois
+cat: ~/.cache/supply-chain-poc/21/c-memoire-4096-5800-5/tmpfs: No such file or directory
+tmpfs, plus grande taille vue (toutes les 0,5 s) :  Mo sur 4096
+cat: ~/.cache/supply-chain-poc/21/c-memoire-4096-5800-5/ferme: No such file or directory
+mémoire non récupérable, plus grande valeur vue (toutes les 0,5 s) :  Mo sur 5800
+RESULTAT|tmpfs 4096|mémoire 5800|code 1|pas d'image
+KO   compilation dans la tranche plafonnée :  (attendu : 1)
+# fin 2026-12-29T22:19:14Z ; bilan : 0 OK, 1 KO

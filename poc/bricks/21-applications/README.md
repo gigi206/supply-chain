@@ -202,7 +202,7 @@ Joué sur l'hôte, sans réseau, avec les vrais scripts des tâches :
 Suite, en deux accords séparés, car l'essai peut encore changer une tâche avant sa signature :
 
 1. **Prefetch et pods d'essai** : fait, ci-dessous.
-2. **Signature des deux tâches**, inscription dans la liste revue, pipeline `caddy`, construction.
+2. **Signature des deux tâches et de la pipeline `caddy`, construction** : [prédictions](resultats/c2-predictions.md). L'inscription dans la liste revue de la porte vient ensuite, avec l'étape D : c'est un choix à part.
 
 ### Premier envoi : prefetch et pods d'essai (fait le 29/12)
 
@@ -214,7 +214,7 @@ Accord « Oui » du 2026-12-29T21:42:09Z. [Prédictions](resultats/c1-prediction
 - **Réseau** : le pod de construction ne joint pas Zot ; la même sonde le joint depuis `preparer-entrees`.
 - **Grafana** : journaux des pods, événements et audit de Zot lus ([journal](resultats/caddy-plateforme-grafana.log)).
 
-**Un défaut trouvé avant la signature** ([passage 2](resultats/caddy-plateforme-essai-passage2.log)) : la construction manquait de place. Kata ignore la taille déclarée du dossier en mémoire et donne la moitié de la mémoire de l'invité, soit 2988 Mo au lieu de 4096. caddy en demande environ 3460 ; `sample-app`, 1123, ne le montrait pas. La tâche rend maintenant au dossier sa taille et la relit, sans mémoire de plus. Le premier passage s'était arrêté avant toute création : il manquait des limites au pod.
+**Un défaut trouvé avant la signature** ([passage 2](resultats/caddy-plateforme-essai-passage2.log)) : la construction manquait de place. Kata ignore la taille déclarée du dossier en mémoire et donne la moitié de la mémoire de l'invité, soit 2988 Mo au lieu de 4096. caddy en demande environ 3460 ; `sample-app`, 1123, ne le montrait pas. La tâche rend maintenant au dossier sa taille et la relit, sans mémoire de plus. Banc de l'hôte rejoué avec elle, en partant de 3000 Mo : même image ([journal](resultats/caddy-taches-memoire-3000-5800-passage6.log)) ; les mesures de mémoire plus haut datent d'avant cette correction. Le premier passage s'était arrêté avant toute création : il manquait des limites au pod.
 
 **À savoir pour la suite**
 
@@ -222,6 +222,14 @@ Accord « Oui » du 2026-12-29T21:42:09Z. [Prédictions](resultats/c1-prediction
 - **Marge de 640 Mo environ** sur le dossier de BuildKit : une application plus grosse que caddy demandera d'autres tailles.
 - **Place de `sc-build`** : environ 5,7 Gio libres, proche du seuil où le nœud purge ses images.
 - **Laissés** : le PipelineRun `c1-prefetch-caddy-1` et son volume, la fermeture et la pipeline dans Zot.
+
+**Écarts**
+
+- La question posée au propriétaire nommait le descellement d'OpenBao, pas ce qui va avec : pods de la TSA et de Chains supprimés puis recréés, témoin de la TSA, un passage d'horodatage.
+- Hors script : agrandissement du dossier de BuildKit dans le pod du passage 2, par `kubectl exec`, pour essayer le remède ; quelques lectures par kubectl et Grafana.
+- Le script a été relu avant son lancement. Les limites du pod, le besoin de place de l'essai et la correction de la tâche ont tourné avant d'être relus.
+
+**Réserve pour les autres tâches sous Kata** (`construire-image`, `construire-deb`, `construire-rpm`, `construire-builder`, `construire-racine-rpm`) : elles déclarent aussi 4 Gio pour 6 Gio de mémoire, donc n'en ont sans doute que la moitié. Elles ont réussi avec ; non mesuré pour chacune.
 
 ## Étapes et estimation
 

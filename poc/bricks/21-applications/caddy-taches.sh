@@ -99,7 +99,7 @@ etape_memoire() {
   tar -C "$W/entrees/src" -xf "$E/src.tar"
   cp -a "$E/fermeture" "$W/entrees/deps"; cp -a "$C/08/travail/buildkit/layout/builder" "$W/entrees/builder"
   jq -r '.spec.steps[0].script' "$N/construire-image.json" | sed -e "s#\$(workspaces.entrees.path)#$W/entrees#g" -e "s#\$(workspaces.sortie.path)#$W/sortie#g" \
-    -e "s#\$(results.DIGEST_CONSTRUIT.path)#$W/digest#g" -e "s#--root /bk #--rootless --oci-worker-binary=$C/outils/runc-nix/bin/runc --root $W/bk #" -e "s#du -sm /bk#du -sm $W/bk#" -e "s#size=4096m /bk#size=4096m $W/bk#" -e "s#df -m /bk#df -m $W/bk#" -e "s#\"/bk\"#\"$W/bk\"#" > "$W/script"
+    -e "s#\$(results.DIGEST_CONSTRUIT.path)#$W/digest#g" -e "s#--root /bk #--rootless --oci-worker-binary=$C/outils/runc-nix/bin/runc --root $W/bk #" -e "s#du -sm /bk#du -sm $W/bk#" -e "s#size=4096m /bk#size=4096m $W/bk#" -e "s#df -m /bk#df -BM $W/bk | tr -d M#" -e "s#\"/bk\"#\"$W/bk\"#" > "$W/script"
   cat > "$W/lanceur" <<'L'
 set -eu
 W=$1 T=$2
