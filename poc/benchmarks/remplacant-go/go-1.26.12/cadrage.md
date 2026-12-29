@@ -154,3 +154,24 @@ Quatre hôtes : `go.dev` (liste des versions, archive, signature), `dl.google.co
 (module), `sum.golang.org` (empreinte). Tailles de 1.26.12 inconnues ; pour 1.26.11, 67 Mo et 72 Mo, 373 Mo une fois le module extrait.
 Le relevé dira aussi s'il existe une version plus récente : si une 1.26.x plus récente existe, arrêt et compte rendu avant `prendre`.
 Une signature faite par une autre sous-clé de Google arrête le script sans rien garder ; un second accord serait demandé. Ensuite, toujours à sec : I2 et D2.
+
+## Go 1.26.12 téléchargé et mesuré (écrit à 2026-12-29T23:34:24Z)
+
+Accord du propriétaire : « Oui, télécharge ». [Relevé](resultats/telecharger-relever.log) : 1.26.12 est la dernière de la série 1.26 ; la série 1.27
+en est à 1.27.5. [Prise](resultats/telecharger-prendre.log) : archive de 67 114 759 octets, sha256 `625e6b3f`, signature de Google valide (même
+sous-clé), h1 du module égal à celui de sum.golang.org. Gardé dans `~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/telecharge`.
+
+I1, I2, D1 et D2 sont faits. [Banc](resultats/banc-1.26.11-1.26.12.log) : 20 contrôles, 0 écart, témoin 1.26.11 conforme.
+[Archive](resultats/archive-1.26.11-1.26.12.log) : 28 contrôles, 0 écart ; archive et module ont le même contenu (11 539 fichiers communs).
+
+| Prédit ([predits.tsv](predits.tsv)) | Go 1.26.11 | Go 1.26.12 |
+|---|---|---|
+| Image `sample-app` | `f5e6bcb0` | `96f729be` |
+| Binaire de l'image | `56f3cd7d` | `4545963a` |
+| Image de build de la voie D | `8c11e856` | `c0499d43` |
+| Binaire du deb | `ce1a6502` | `7681a3d1` |
+| Scan direct, base du 23/12 | 16 entrées, dont 10 de Go | 6 entrées, toutes de chi |
+
+**Licences** : les six textes du `copyright` validé sont inchangés. 702 fichiers liés au lieu de 701 : `crypto/tls/policy.go` et
+`internal/mediatype/mediatype.go` en plus (en-tête habituel de Go), `mime/multipart/multipart.go` en moins. Le banc signale
+`crypto/tls/common.go` à relire : c'est un commentaire de code (« based on the current fips140tls enforcement setting »), pas une notice.

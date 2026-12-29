@@ -1,0 +1,51 @@
+# banc de l'hôte, témoin Go 1.26.11, cible Go 1.26.12, 2026-12-29T23:31:03Z, 52b04ad1, script 0fcc4c6143f39ad9
+buildkit 0.25.2, crane 0.20.6, grype 0.104.1, tar (GNU tar) 1.35
+OK   toolchain 1.26.11 : go version go1.26.11 linux/amd64
+OK   toolchain 1.26.12 : go version go1.26.12 linux/amd64
+## image : bench.sh de la brique 04 (deux constructions sans cache, deux chemins)
+Go 1.26.11 : code 0 en 63 s
+  OK   image de build identique sur 2 builds (sha256:06359cd61741fd74fe06d2787a5ca6c5a70a353ae89aaee22b3866209ecd5d4a)
+  OK   image sample-app identique sur 2 builds sans cache, 2 chemins (sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7)
+  OK   binaire dans l'image = binaire de la brique 03, compilé hors BuildKit (56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2)
+  OK   négatif : build sans fermeture refusé (github.com/go-chi/chi/v5@v5.2.3: reading file:///deps/deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2)
+  OK   négatif : sortie réseau refusée dans l'étape --network=none (wget: bad address 'proxy.golang.org')
+OK   Go 1.26.11 : image identique sur deux constructions : oui
+OK   Go 1.26.11 : bench.sh complet (code, OK, KO ; 5 étapes dont deux négatifs) : 0 5 0
+OK   image en Go 1.26.11 = valeur connue : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   binaire de l'image en Go 1.26.11 = valeur connue : 56f3cd7d256562be
+OK   Go 1.26.11 : binaire hors BuildKit, sans réseau = binaire de l'image : 56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2
+OK   Go 1.26.11 : version lue dans le binaire : go1.26.11
+Go 1.26.12 : code 0 en 59 s
+  OK   image de build identique sur 2 builds (sha256:0916402b02b93b0655a65134097062988cbdec5443af9bd234872f0ea8a3575a)
+  OK   image sample-app identique sur 2 builds sans cache, 2 chemins (sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911)
+  OK   binaire dans l'image = binaire de la brique 03, compilé hors BuildKit (4545963a2156d83c3e4a3f90ca3720f6b6687e6f4276f1c074ecfd96a3377375)
+  OK   négatif : build sans fermeture refusé (github.com/go-chi/chi/v5@v5.2.3: reading file:///deps/deps/gomod/pkg/mod/cache/download/github.com/go-chi/chi/v5/@v/v5.2)
+  OK   négatif : sortie réseau refusée dans l'étape --network=none (wget: bad address 'proxy.golang.org')
+OK   Go 1.26.12 : image identique sur deux constructions : oui
+OK   Go 1.26.12 : bench.sh complet (code, OK, KO ; 5 étapes dont deux négatifs) : 0 5 0
+PRÉDIT|1.26.12|image|sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+PRÉDIT|1.26.12|binaire de l'image|4545963a2156d83c3e4a3f90ca3720f6b6687e6f4276f1c074ecfd96a3377375
+OK   Go 1.26.12 : binaire hors BuildKit, sans réseau = binaire de l'image : 4545963a2156d83c3e4a3f90ca3720f6b6687e6f4276f1c074ecfd96a3377375
+OK   Go 1.26.12 : version lue dans le binaire : go1.26.12
+## binaire du deb : debian/rules de la 07d sur l'hôte, sans réseau (GOPROXY=off, vendor)
+Go 1.26.11 : code 0 ;  ; avant strip : 0388a1214bdb70a5
+OK   binaire du deb en Go 1.26.11 = valeur connue : ce1a65029261632b
+Go 1.26.12 : code 0 ;  ; avant strip : 761a17511260d23b
+PRÉDIT|1.26.12|binaire du deb|7681a3d1d48128fba5da86934838d0fbdaee68e2792b540acb57d7afa8a54afc
+## image de build de la voie D (registre jetable 127.0.0.1:5078)
+Go 1.26.11, a : couche de 226785280 octets
+Go 1.26.11, b : couche de 226785280 octets
+OK   Go 1.26.11 : image de build identique sur deux assemblages : oui
+OK   image de build de la voie D en Go 1.26.11 = valeur connue : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+Go 1.26.12, a : couche de 227133440 octets
+Go 1.26.12, b : couche de 227133440 octets
+OK   Go 1.26.12 : image de build identique sur deux assemblages : oui
+PRÉDIT|1.26.12|image de build de la voie D|sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
+## scan Grype hors ligne, base du 2026-12-23 06:20:21+00:00
+Go 1.26.11 : 16 entrées : github.com/go-chi/chi/v5 GHSA-3fxj-6jh8-hvhx, github.com/go-chi/chi/v5 GHSA-j6qf-3m9c-vwj3, github.com/go-chi/chi/v5 GHSA-mqqf-5wvp-8fh8, github.com/go-chi/chi/v5 GHSA-rjr7-jggh-pgcp, github.com/go-chi/chi/v5 GO-2026-5775, github.com/go-chi/chi/v5 GO-2026-6824, stdlib CVE-2026-97044, stdlib CVE-2026-97047, stdlib CVE-2026-97048, stdlib CVE-2026-97049, stdlib CVE-2026-97053, stdlib GO-2026-7037, stdlib GO-2026-7039, stdlib GO-2026-7049, stdlib GO-2026-7051, stdlib GO-2026-7052
+OK   Go 1.26.11 : entrées de chi : GHSA-3fxj-6jh8-hvhx,GHSA-j6qf-3m9c-vwj3,GHSA-mqqf-5wvp-8fh8,GHSA-rjr7-jggh-pgcp,GO-2026-5775,GO-2026-6824
+OK   Go 1.26.11 (antérieur au correctif) : les cinq avis de Go sont vus : GO-2026-7037,GO-2026-7039,GO-2026-7049,GO-2026-7051,GO-2026-7052
+Go 1.26.12 : 6 entrées : github.com/go-chi/chi/v5 GHSA-3fxj-6jh8-hvhx, github.com/go-chi/chi/v5 GHSA-j6qf-3m9c-vwj3, github.com/go-chi/chi/v5 GHSA-mqqf-5wvp-8fh8, github.com/go-chi/chi/v5 GHSA-rjr7-jggh-pgcp, github.com/go-chi/chi/v5 GO-2026-5775, github.com/go-chi/chi/v5 GO-2026-6824
+OK   Go 1.26.12 : entrées de chi : GHSA-3fxj-6jh8-hvhx,GHSA-j6qf-3m9c-vwj3,GHSA-mqqf-5wvp-8fh8,GHSA-rjr7-jggh-pgcp,GO-2026-5775,GO-2026-6824
+OK   Go 1.26.12 : aucune entrée hors de chi : 0
+## bilan : 20 contrôles, 0 écart(s), 2026-12-29T23:33:55Z
