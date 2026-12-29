@@ -166,12 +166,19 @@ Demande : « Oui » à « voulez-vous que je prépare maintenant la présentatio
 |---|---|---|
 | Dépendances tierces | 2 (`chi`, `marked`), mêmes octets | 2, mêmes octets |
 | SBOM de la fermeture | écrit, puis **non publié** (`publier-fermeture`, « SBOM de Hermeto non publié ») | publié dans la fermeture, en CycloneDX et en SPDX, avec un relevé par fichier (`closure.json`) |
-| Arêtes | aucune | 4 |
-| Licences | aucune | 1, celle de `marked` (MIT) ; aucune pour Go, par construction |
-| Lecteur de ce SBOM aujourd'hui | aucun | **aucun trouvé** : le scan fait le sien par `syft` sur la fermeture et l'artefact (`scanner.sh`, `analyser`) |
+| Arêtes | aucune (mesuré sur d'autres projets, pas sur celui-ci) | 4 |
+| Licences | aucune (idem) | 1, celle de `marked` (MIT) ; aucune pour Go, par construction |
+| Lecteur de ce SBOM aujourd'hui | aucun | **aucun en service** : le scan fait le sien par `syft` sur le dépôt git au commit construit et sur l'artefact (`scanner.sh`, `source_commit` et `artefact`) |
 
 Les artefacts publiés ne changent pas d'un octet (deb et rpm mesurés dans le cluster le 25/12, image sur l'hôte). Le gain est donc un relevé plus riche, rangé avec la fermeture ;
 l'exploiter serait un travail à part.
 
 **Depuis la première rédaction** : `d12-d2.sh` et `u24-d2.sh` ne bloquent plus une construction en cours. `rejeu-u24.sh` et ses scripts citent le dépôt `sample-app-sources`, pas l'ancien digest :
 rien à y changer, mais le rejeu d'Ubuntu serait à refaire sur un artefact construit avec closure. closure n'est toujours branché nulle part.
+
+**Corrigé après relecture du conseiller** : la première version disait que le scan lit la fermeture. C'est faux : il lit le dépôt git et l'artefact. Les SBOM que closure ajoute à la fermeture ne
+peuvent donc pas changer un scan (*lu*). Autres lecteurs, tous des bancs hors service et hors du rejeu : `07a-sbom-grype/bench.sh` (SBOM de Hermeto rattaché à une fermeture de banc) et
+`13a-licences/licences.py --closure`, appelé par `13a-licences/bench.sh`.
+
+**Pipeline d'Ubuntu** : le fichier dont part `bascule/sample-app-ubuntu2404.yaml` (`192da865…`, signé à 20:16:01Z) est celui du bundle `e6d7be52…`, qui a construit `9a39e898…`
+(`u24-d2-signer-pipeline.log`, `u24-d2-bundle-pipeline.log`, `u24-d2-build.log`).
