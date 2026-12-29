@@ -200,3 +200,19 @@ non fait et non décidé. Cela fermerait aussi le défaut d'ordre constaté (ima
 reste inconnue : elles peuvent se reproduire, donc jouer `controle` juste avant tout rejeu. Et l'arrêt dû à la graine absente a disparu :
 **plus rien n'empêche un rejeu lancé par erreur de détruire les VM**, avec ou sans `DISTRO=rke2` (sous `rke2`, il exige encore `TAG_07D` et
 `ACCORD`).
+
+## Archives de Grype et de Syft remises (29/12/2026)
+
+2026-12-29T06:46:45Z à 06:46:55Z, sur « Oui, télécharge-les ». Script : [banc/remise_grype_syft.sh](banc/remise_grype_syft.sh), journal :
+[resultats/remise-grype-syft.txt](resultats/remise-grype-syft.txt).
+
+- Huit fichiers des releases d'Anchore téléchargés dans un dossier à part, vérifiés, puis six rangés dans `07a/telechargements` ; les deux
+  `checksums.txt` étaient encore là, identiques, et n'ont pas été remplacés.
+- Empreintes des archives égales aux épingles de `plateforme.sh` ; signature sans clé des `checksums.txt` vérifiée (workflow `release.yaml`
+  de chaque dépôt) ; deux témoins refusés par archive (autre identité, fichier altéré). Binaires égaux à ceux de mise, comme `g2_image` l'exige.
+- `entrees-hote.sh`, en place dans la principale : **0 écart sous `rke2`** (36 entrées, 38 avec la VSA et la 09), code 0. Sous `k3s`, les deux
+  archives k3s manquent toujours : `rejeu.sh` s'arrête avant la destruction.
+
+**Ce que cela change.** Aucune entrée manquante connue sous `rke2` : le rejeu n'y est plus bloqué par un fichier, mais il n'a pas été joué, et les
+réserves de [cadrage-garde-rejeu.md](cadrage-garde-rejeu.md) restent (outils de mise, réseau, oubli possible). La garde ne l'arrête donc plus : un
+lancement sous `rke2` détruirait les VM ; il exige encore `TAG_07D` et `ACCORD`.

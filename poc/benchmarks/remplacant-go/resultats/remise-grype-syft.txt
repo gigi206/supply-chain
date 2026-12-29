@@ -1,0 +1,54 @@
+# remise_grype_syft.sh, 2026-12-29T06:46:45Z, principale c1eb2f8f
+## grype 0.104.1
+OK   épingle lue dans plateforme.sh
+     grype_0.104.1_linux_amd64.tar.gz : 27670364 octets, 2cb820b6c81f88fd
+     grype_0.104.1_checksums.txt : 1468 octets, a630f273d1110c40
+     grype_0.104.1_checksums.txt.sig : 96 octets, 16e1d1e0de574ede
+     grype_0.104.1_checksums.txt.pem : 3160 octets, ffaf681122b70508
+OK   archive égale à l'épingle
+OK   archive inscrite dans checksums.txt
+OK   signature sans clé de checksums.txt
+     identité : https://github.com/anchore/grype/.github/workflows/release.yaml@refs/heads/main
+OK   témoin : identité d'un autre dépôt refusée
+OK   témoin : checksums.txt altéré refusé
+     Error: searching log query: [POST /api/v1/log/entries/retrieve][400] searchLogQueryBadRequest {"code":400,"message":"verifying signature: in
+## syft 1.38.0
+OK   épingle lue dans plateforme.sh
+     syft_1.38.0_linux_amd64.tar.gz : 23256931 octets, bc664debb00db1b9
+     syft_1.38.0_checksums.txt : 2302 octets, e44431d1962b0a13
+     syft_1.38.0_checksums.txt.sig : 96 octets, 3cb881332e644366
+     syft_1.38.0_checksums.txt.pem : 3152 octets, 9e062477881d2f5e
+OK   archive égale à l'épingle
+OK   archive inscrite dans checksums.txt
+OK   signature sans clé de checksums.txt
+     identité : https://github.com/anchore/syft/.github/workflows/release.yaml@refs/heads/main
+OK   témoin : identité d'un autre dépôt refusée
+OK   témoin : checksums.txt altéré refusé
+     Error: searching log query: [POST /api/v1/log/entries/retrieve][400] searchLogQueryBadRequest {"code":400,"message":"verifying signature: in
+## fichiers déjà présents
+OK   grype_0.104.1_checksums.txt présent, identique
+OK   syft_1.38.0_checksums.txt présent, identique
+## rangement
+OK   grype_0.104.1_linux_amd64.tar.gz rangé
+OK   grype_0.104.1_checksums.txt.sig rangé
+OK   grype_0.104.1_checksums.txt.pem rangé
+OK   syft_1.38.0_linux_amd64.tar.gz rangé
+OK   syft_1.38.0_checksums.txt.sig rangé
+OK   syft_1.38.0_checksums.txt.pem rangé
+bilan : 0 écart ; 2026-12-29T06:46:55Z
+
+# après le rangement, 2026-12-29T06:47:03Z, principale c1eb2f8f
+## binaires des archives et de mise (égalité exigée par g2_image)
+OK   grype : archive c833472c3d590cfc, mise c833472c3d590cfc
+OK   syft : archive 6d380157a79f5e91, mise 6d380157a79f5e91
+## entrees-hote.sh, DISTRO=rke2
+bilan : 36 entrées contrôlées, 0 écart(s)
+code 0
+## entrees-hote.sh, DISTRO=rke2 POUSSER_VSA=1 REJOUER_09=1
+bilan : 38 entrées contrôlées, 0 écart(s)
+code 0
+## entrees-hote.sh, DISTRO=k3s
+KO   k3s, binaire : absent (attendu 897acb21cca57d477a21110)
+KO   k3s, images : absent (attendu 7f1cbfea56d38f5e69aec13)
+bilan : 31 entrées contrôlées, 2 écart(s)
+code 1
