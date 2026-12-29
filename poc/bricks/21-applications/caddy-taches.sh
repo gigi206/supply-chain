@@ -6,7 +6,7 @@
 #   sources   étape « sources » de preparer-entrees, sur un dépôt local mis à la place de Forgejo (url.insteadOf de git) : cas
 #             nominal, puis version fausse, absente, mal formée
 #   memoire   étape de construire-image, avec un tmpfs et une mémoire plafonnés (cgroup de systemd-run --user, sans échange) :
-#             TMPFS et MEMOIRE en Mo, 2 processeurs. L'invité Kata d'une limite de 6 Gio voit 6119664 kB en tout (journaux de la
+#             TMPFS et MEMOIRE en Mo, l'équivalent de 2 processeurs. L'invité Kata d'une limite de 6 Gio voit 6119664 kB en tout (journaux de la
 #             08) : le plafond du banc est pris 176 Mo plus bas, pour le noyau et l'agent de l'invité
 # Écarts du banc avec la plateforme : BuildKit 0.25.2 sans root (v0.34.1 en root), git de l'hôte, ni Kata ni virtio-fs ; dans le script,
 # seuls changent les chemins de Tekton, la racine /bk et les options --rootless et --oci-worker-binary de buildkitd.
@@ -91,7 +91,7 @@ etape_memoire() {
   local W=$C/21/c-memoire-$TMPFS-$MEMOIRE${PASSAGE:+-$PASSAGE} m
   [ ! -e "$W" ] || { echo "KO   dossier déjà présent : $W"; exit 2; }
   m=$(awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo)
-  echo "hôte : $m Mo disponibles ; banc : tmpfs $TMPFS Mo, plafond $MEMOIRE Mo, 2 processeurs"
+  echo "hôte : $m Mo disponibles ; banc : tmpfs $TMPFS Mo, plafond $MEMOIRE Mo, 2 processeurs en temps (CPUQuota)"
   [ "$m" -ge $((MEMOIRE + 6000)) ] || { echo "KO   mémoire de l'hôte insuffisante : rien lancé"; exit 1; }
   mkdir -p "$W/entrees/src" "$W/sortie" "$W/bk" "$W/tmp" "$W/maison"
   tar -C "$W/entrees/src" -xf "$E/src.tar"
@@ -108,16 +108,23 @@ c=0; sh "$W/script" || c=$?
 kill $s
 exit $c
 L
-  systemd-run --user --scope -q -p MemoryMax="${MEMOIRE}M" -p MemorySwapMax=0 bash -c '
-    c=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup); r=0; W=$1; shift
-    taskset -c 0,1 "$@" || r=$?
-    echo "cgroup : pic $(($(cat "$c/memory.peak") / 1048576)) Mo sur $(($(cat "$c/memory.max") / 1048576)) ; arrêts faute de mémoire : $(sed -n "s/^oom_kill //p" "$c/memory.events") ; plafond touché : $(sed -n "s/^max //p" "$c/memory.events") fois"
+  # runc place le conteneur de compilation dans un cgroup voisin de celui de buildkitd (vu au passage 2, dont la mesure ne vaut
+  # rien) : le plafond est donc posé sur la tranche qui contient les deux ; réglage d'exécution seulement, retiré à la fin
+  systemctl --user set-property --runtime poc21caddy.slice MemoryMax="${MEMOIRE}M" MemorySwapMax=0 CPUQuota=200%
+  systemd-run --user --slice=poc21caddy.slice --scope -q bash -c '
+    c=/sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup); c=${c%/*}; r=0; W=$1; shift
+    ( while sleep 1; do p=$(pgrep -f "^go build -tags nobadger" | head -1); [ -z "$p" ] || cut -d: -f3 "/proc/$p/cgroup" > "$W/cgroup-go" 2> /dev/null; done ) & s=$!
+    "$@" || r=$?
+    kill $s
+    echo "cgroup ${c##*/} : pic $(($(cat "$c/memory.peak") / 1048576)) Mo sur $(($(cat "$c/memory.max") / 1048576)) ; arrêts faute de mémoire : $(sed -n "s/^oom_kill //p" "$c/memory.events") ; plafond touché : $(sed -n "s/^max //p" "$c/memory.events") fois"
     echo "$r" > "$W/code"' sh "$W" \
     env -i PATH="$C/outils/buildkit-nix/bin:$C/outils/runc-nix/bin:/usr/bin:/bin" HOME="$W/maison" XDG_RUNTIME_DIR="$W/maison" USER=essai VERSION="$VERSION" \
     "$(mise which rootlesskit)" --state-dir="$W/rk" --net=host bash "$W/lanceur" "$W" "$TMPFS" > "$W/journal" 2>&1
   grep -E '^(invité|entrees|construction|cgroup)|ERROR|error:|killed|No space' "$W/journal" | tail -12 | cut -c1-300
   echo "tmpfs, plus grande taille vue (toutes les 0,5 s) : $(cat "$W/tmpfs") Mo sur $TMPFS"
   echo "RESULTAT|tmpfs $TMPFS|mémoire $MEMOIRE|code $(cat "$W/code")|$(cat "$W/digest" 2> /dev/null || echo "pas d'image")"
+  systemctl --user revert poc21caddy.slice 2> /dev/null
+  egal "compilation dans la tranche plafonnée" "$(grep -c '/poc21caddy.slice/' "$W/cgroup-go" 2> /dev/null)" 1
   if [ "$(cat "$W/code")" = 0 ]; then egal "image" "$(cat "$W/digest")" "$(sed -n 's/^IMAGE|//p' "$here/resultats/caddy-construire-passage3.log")"; fi
 }
 etape_"$etape"

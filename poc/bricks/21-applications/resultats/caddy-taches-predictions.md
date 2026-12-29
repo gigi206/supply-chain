@@ -12,3 +12,9 @@
 **Choix de la taille** : la plus petite limite qui construit, avec au moins 500 Mo de marge sur le pic de mémoire et sur le tmpfs. Plafond réel : `sc-build` a 10 240 Mo pour tout le nœud.
 
 **Ce que ce banc ne dit pas** : BuildKit v0.34.1 en root, Kata, virtio-fs, les ressources libres du nœud. Seul le pod d'essai les jugera.
+
+## Banc de mémoire, à partir du passage 3
+
+Écrit le 2026-12-29T20:58:50Z. **La mesure du passage 2 ne vaut rien** : runc plaçait la compilation hors du groupe plafonné, avec seize processeurs. Je l'ai vu au pic (1466 Mo), plus petit que le tmpfs qu'il devait contenir (3458 Mo), puis en lisant le groupe du processus `go` pendant un passage de contrôle, non archivé. Seul reste valable : le script de la tâche construit `df740531`.
+
+Le plafond porte maintenant sur la tranche entière, et le banc contrôle que `go` y tourne. Attendus inchangés : échec probable à 4096 / 5800, réussite à 5120 / 7800.
