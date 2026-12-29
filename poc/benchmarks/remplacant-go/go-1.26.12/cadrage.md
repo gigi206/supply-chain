@@ -1,6 +1,6 @@
 # Passage à Go 1.26.12 de l'image et du deb : préparation à sec
 
-Demande du propriétaire (30/12/2026) : « Prépare à sec le passage à Go 1.26.12 ». Écrit à 2026-12-29T23:06:21Z, avant toute mesure.
+Demande du propriétaire (nuit du 29 au 30/12/2026, heure de Paris ; les heures de ce document sont en UTC) : « Prépare à sec le passage à Go 1.26.12 ». Écrit à 2026-12-29T23:06:21Z, avant toute mesure.
 
 **À sec** : aucun téléchargement, aucune VM, aucune signature, rien dans Zot ni dans le cluster, rien sur la branche principale.
 Go 1.26.12 n'est pas sur l'hôte. Ses empreintes ne sont donc pas connues, et même les lire est une requête externe : elle attend l'accord.
@@ -51,19 +51,25 @@ Go entre par deux chemins, à vérifier l'un par l'autre :
 | D2 | `archive.sh` : empreinte, signature, comparaison avec le module, notices de licence | — |
 | D3 | Archive dans Zot sous `entrees/builders/go`, étiquette neuve | nommé |
 | D4 | Re-signer `builder-sbuild` (elle porte le sha256 de l'archive), la jouer : nouvelle image de builder | nommé |
-| D5 | Révision 1.0.0-5 : changelog, `copyright` | propriétaire : relecture du `copyright` |
+| D5 | Table des licences de la 13a reliée à la nouvelle archive, puis révision 1.0.0-5 : changelog, `copyright` | propriétaire : revue de la table et du `copyright` |
 | D6 | Re-signer `construire-deb` (image de builder) et sa pipeline ; liste revue ; construction | nommé |
 | D7 | Signature OpenPGP, dépôt apt, attestations de lien | nommé |
 | D8 | Cible du CronJob, scan, VEX neuf, relevés Grafana | nommé ; VEX : propriétaire |
 | D9 | Rejeu indépendant, au moins 24 h après, puis VSA | nommé |
 
 Le `copyright` cite la version et le sha256 de l'archive : la validation du 27/11 (`d8a1747f`) ne vaut pas pour la 1.0.0-5.
+La table `13a-licences/traductions-go-amont.json` est liée à cette version et à ce sha256, avec la revue du propriétaire :
+`copyright-go-amont.sh` refusera la nouvelle archive tant qu'elle n'est pas reliée.
 
 ## Contraintes relevées
 
 - **VM de rejeu** : un seul Go officiel à la fois, dans `/usr/local/go`, aujourd'hui 1.26.11 (dit par l'autre session, non vérifié
   ici). Le rejeu de caddy en a besoin : il passe avant I7 et D9, ou les deux versions cohabitent. Prévenir l'autre session.
 - **sc-build** : environ 5,7 Gio libres au 29/12, près du seuil de purge ; deux images de build de plus à y tirer.
+- **Caddy et le rejeu de zéro** : dans Zot, `8c11e856` reste. Mais après I8, `voie-d.sh image` fabrique l'image de build en 1.26.12 : un rejeu
+  de zéro ne referait plus `8c11e856`, dont caddy dépend. À régler avec l'autre session avant I8.
+- **Disque de l'hôte** : `banc.sh` exige 20 Go libres. `/home` en avait 25 à 23:24Z (39 à 23:05Z) ; des compilations d'autres projets
+  écrivent en ce moment, et rien de cette session n'est resté.
 - **Entre D6 et D8, puis I5 et I6** : l'artefact neuf n'a pas de VEX. La porte ne bloque que les KEV ; Grafana montrera les entrées ouvertes.
 - **Digest du deb** : non prédit. Il se construit dans un pod Kata avec l'image de builder neuve. Seul son binaire est prédit sur l'hôte.
 
@@ -100,8 +106,8 @@ Pour 1.26.12, après téléchargement : témoin 1.26.11 conforme, digests neufs 
 | G-6 | tenue | 1.27.5 : six entrées, toutes de chi, 0 de Go |
 | G-7 | tenue | Archive et module : 11 524 fichiers communs, 0 différence ; signature valide ; même binaire avec l'un ou l'autre |
 | G-8 | tenue | Six textes identiques, 701 fichiers liés, aucune notice changée de 1.26.10 à 1.26.11 |
-| G-9 | tenue | 27 remplacements, 31 occurrences, 15 fichiers ; appliqué puis inversé : conforme ; trois témoins refusés |
-| G-10 | tenue | 42 contrôles, 0 écart ; neuf refus jugés sur leur motif, rien gardé |
+| G-9 | tenue, puis script revu | 25 remplacements, 29 occurrences, 14 scripts ; appliqué puis inversé : conforme ; trois témoins refusés. Après relecture, le script accepte des valeurs partielles (elles arrivent par étapes) et ajoute la tâche mise de 1.26.12 sans retirer celle de 1.26.11 |
+| G-10 | tenue | 42 contrôles, 0 écart ; onze refus jugés sur leur motif, rien gardé |
 
 Journaux dans [resultats/](resultats/). Bancs : [1.26.10 vers 1.26.11](resultats/banc-1.26.10-1.26.11.log) (23 contrôles, 0 écart),
 [1.26.11 vers 1.27.5](resultats/banc-1.26.11-1.27.5.log) (20, 0) ; [archive](resultats/archive-1.26.10-1.26.11.log) (28, 0), avec deux témoins
@@ -112,6 +118,9 @@ qui échouent comme voulu ; [téléchargement](resultats/repetition-telecharger.
 - Le banc jugeait `bench.sh` sur ses seules lignes KO. Le cache de la brique 03 a perdu `build-apres/sample-app` : `bench.sh` s'arrêtait
   à son étape 3, sans jouer ses deux essais négatifs, et mon contrôle ne le voyait pas. Il reçoit maintenant le binaire compilé hors
   BuildKit avec la même version, et le code 0 avec cinq OK est exigé.
+- Le cache de la 03 lui-même n'est pas une faute de cette session : le fichier manquait déjà. Conséquence à connaître : `07c/banc-hote.sh` et
+  `bench.sh` échoueraient aujourd'hui avec ce cache. `entrees-hote.sh` ne le contrôle pas ; le rejeu de zéro ne le lit pas dans les scripts
+  relevés. `banc.sh` sait le refaire (`e3749c68`) ; l'écrire dans `w/b03` demande un accord.
 - Nom de dépôt trop court pour `crane` ; compteur perdu dans un sous-shell (répétition du téléchargement).
 - Avec `GOSUMDB=off`, `go` refuse toute toolchain : la répétition passe par une base de sommes signée locale (`sommes/`).
 
@@ -119,13 +128,14 @@ qui échouent comme voulu ; [téléchargement](resultats/repetition-telecharger.
 
 - Rien sur 1.26.12 lui-même : ses digests seront prédits après le téléchargement.
 - La clé de sum.golang.org et les vrais serveurs ne sont exercés qu'au vrai téléchargement.
+- « 0 entrée de Go » en 1.26.12 : attendu d'après la base du 23/12 et le cas de 1.27.5. Le scanner du cluster aura une base plus récente.
 - Rien dans le cluster : signatures, bundles, runs, porte, scans, OpenPGP, VEX et rejeu n'ont que leur carte.
 - `banc.sh` scanne l'image avec Grype directement : 16 entrées en 1.26.11, contre 11 dans le scan signé (le scan direct ajoute des `CVE`
   de Go trouvées par CPE). Le nombre « 0 entrée de Go » se compare donc au scan direct seulement.
 
 ### Reste à écrire à la main après le téléchargement
 
-Révision 1.0.0-5 (changelog, `copyright` généré), variantes « -5 » des scripts de la 07d, tâches et pipelines à re-signer, liste revue,
+Table de la 13a et `paquets.sh`, révision 1.0.0-5 (changelog, `copyright` généré), variantes « -5 » des scripts de la 07d, tâches et pipelines à re-signer, liste revue,
 `rejeu.sh`, `entrees-hote.sh` et son layout `w/b04-1.26.12`, relevé de la 20, commentaires des lignes épinglées, qui citent encore 1.26.11.
 
 ### Pour information : Go 1.27.5
@@ -140,6 +150,7 @@ ACCORD='<réponse>' bash poc/benchmarks/remplacant-go/go-1.26.12/telecharger.sh 
 ACCORD='<réponse>' bash poc/benchmarks/remplacant-go/go-1.26.12/telecharger.sh prendre poc/benchmarks/remplacant-go/go-1.26.12/resultats/telecharger-prendre.log
 ```
 
-Quatre lectures externes : `go.dev` (liste des versions, archive, signature), `dl.google.com` si `go.dev` y renvoie, `proxy.golang.org`
+Quatre hôtes : `go.dev` (liste des versions, archive, signature), `dl.google.com` si `go.dev` y renvoie, `proxy.golang.org`
 (module), `sum.golang.org` (empreinte). Tailles de 1.26.12 inconnues ; pour 1.26.11, 67 Mo et 72 Mo, 373 Mo une fois le module extrait.
-Le relevé dira aussi s'il existe une version plus récente. Ensuite, toujours à sec : I2 et D2.
+Le relevé dira aussi s'il existe une version plus récente : si une 1.26.x plus récente existe, arrêt et compte rendu avant `prendre`.
+Une signature faite par une autre sous-clé de Google arrête le script sans rien garder ; un second accord serait demandé. Ensuite, toujours à sec : I2 et D2.

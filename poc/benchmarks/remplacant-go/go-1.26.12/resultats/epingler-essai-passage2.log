@@ -1,0 +1,23 @@
+# epingler.py avec des valeurs FICTIVES, 2026-12-29T23:25:08Z, principale f45875a1, script 09b86e92ca65dd3c
+## toutes les clés
+ARRÊT : mise.toml : tâche outils:go-1.26.11 inattendue
+code 1
+/usr/bin/grep: /tmp/claude-1000/s/888198032888/scratchpad/ep.patch: Aucun fichier ou dossier de ce nom
+anciennes valeurs restantes sur les lignes neuves : 0
+sed: impossible de lire /tmp/claude-1000/s/888198032888/scratchpad/ep.patch: Aucun fichier ou dossier de ce nom
+sed: impossible de lire /tmp/claude-1000/s/888198032888/scratchpad/ep.patch: Aucun fichier ou dossier de ce nom
+lignes retirées de mise.toml : 0
+## par étapes : après I2, ni invocation ni deb
+ARRÊT : mise.toml : tâche outils:go-1.26.11 inattendue
+code 1
+## témoin : compte attendu faussé
+KO   poc/bricks/08-trust-plane/tekton.sh : f5e6bcb0e0fb4c88608f5d6148b2825c97018453 vu 5 fois, attendu 4
+ARRÊT : mise.toml : tâche outils:go-1.26.11 inattendue
+code 1
+## témoin : digest tronqué
+ARRÊT : valeur mal formée : image
+code 1
+## témoin : version seule
+ARRÊT : clés attendues : version, et au moins une de ['archive', 'binaire_image', 'deb', 'image', 'image_de_build', 'invocation']
+code 1
+correctifs écrits par les témoins : 0
