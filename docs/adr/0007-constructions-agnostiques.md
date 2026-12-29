@@ -295,3 +295,9 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
   dérivé du commit sert d'anti-rejeu. La purge doit se faire CronJob suspendu, sinon le rattrapage peut recréer le PipelineRun
   pendant qu'il en reste des TaskRuns.
 - **Non mesuré** : le chemin du webhook après la bascule (admis à blanc seulement) ; la porte sur la provenance du rattrapage.
+
+**Additif du 29/12/2026, 16:40 UTC : la mise en œuvre commence par la brique 21** ([README](../../poc/bricks/21-applications/README.md)).
+- **Décisions du propriétaire** : la déclaration d'une application vit dans un fichier de ce dépôt, appliqué par les scripts (14:18:29 UTC) ; la recette vit dans une tâche signée par application, choix à rouvrir à la deuxième application (15:49:50 UTC) ; première application : caddy, en image (16:35:48 UTC). Le statut de cet ADR ne change pas.
+- **Mesuré sur l'hôte, au niveau des règles de la porte seulement** ([journal](../../poc/bricks/21-applications/resultats/choix2-porte.log)) : une seconde tâche `construire-image` est admise si elle est inscrite dans la liste revue, refusée sinon. La porte ne distingue pas les recettes approuvées : la source de caddy avec la recette de `sample-app` ne reçoit aucun refus, et l'inverse non plus.
+- **Conséquence pour la règle générique** : elle devra aussi lier la recette à l'application jugée.
+- **Non mesuré** : la construction de caddy, la porte sur une vraie image de caddy, son rejeu, et le coût d'une deuxième application.

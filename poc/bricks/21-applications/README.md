@@ -113,7 +113,7 @@ Une application = un fichier `applications/<nom>.json`, sur le modèle de [`exem
 | `spec.closures` | Écosystèmes à figer et emplacement du manifeste ; `gomod` seul aujourd'hui, comme la porte | La pipeline de prefetch, à écrire |
 | `spec.outputs` | Sorties : type (`image` seul), dépôt `builds/`, tâche de construction et son empreinte | La pipeline de construction, à écrire |
 
-[`applications.py`](applications.py) contrôle les déclarations et rend la source attendue au format que `ec` reçoit. Il **refuse** : un fichier non commité ou différent de sa version commitée, tout champ inconnu, absent ou en double, une source hors de `workspace/`, une tâche de construction d'un autre nom que `construire-image`, une empreinte absente de la liste revue, et deux applications qui publient au même endroit. [Tests](applications_test.py) : 12 sur 12, sans réseau.
+[`applications.py`](applications.py) contrôle les déclarations et rend la source attendue au format que `ec` reçoit. Il **refuse** : un fichier non commité ou différent de sa version commitée, tout champ inconnu, absent ou en double, une source hors de `workspace/`, une tâche de construction d'un autre nom que `construire-image`, une empreinte absente de la liste revue, et une sortie ailleurs que dans `builds/<nom de l'application>`. [Tests](applications_test.py) : 14 sur 14, sans réseau.
 
 - **JSON et non YAML** : la bibliothèque standard de Python le lit, sans outil de plus, et un champ en double y est détecté. Kubernetes accepte aussi le JSON.
 - **Limite** : un commit local suffit à « approuver ». Rien dans le script ne prouve l'accord du propriétaire.
@@ -141,4 +141,4 @@ Points d'arrêt : fin de B (caddy est-il reproductible ?) et fin de C.
 - **Droits par équipe, portail** : besoins à définir ; docs/01 suppose toujours un seul tenant.
 - **Rejeu du rpm** : n'existe pas (05, 16).
 
-*Relue par le conseiller après le premier commit de cette note (`434137c4`), puis après `f115b66f` pour le choix 2 ; les retouches qui ont suivi ne sont pas relues. Son avis sur le choix 2 a été redemandé par le propriétaire le 29/12, avant la décision ; il a relu le banc et son résultat après le passage (`da77b145`), pas les retouches qui ont suivi.*
+*Relue par le conseiller après le premier commit de cette note (`434137c4`), puis après `f115b66f` pour le choix 2 ; les retouches qui ont suivi ne sont pas relues. Son avis sur le choix 2 a été redemandé par le propriétaire le 29/12, avant la décision ; il a relu le banc et son résultat après le passage (`da77b145`), pas les retouches qui ont suivi. Le format et son contrôle ont été relus après leur commit (`0b2b9609`) ; ses corrections (dépôt de sortie lié au nom, lancement hors de la racine, types inattendus) ne sont pas relues.*

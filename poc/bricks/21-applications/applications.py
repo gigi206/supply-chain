@@ -106,7 +106,7 @@ def controler(brut, nom, texte_liste):
     vues = []
     for i, f in enumerate(liste(fermetures, "spec.closures")):
         eco, chemin = objet(f, ["ecosystem", "path"], f"spec.closures[{i}]")
-        if eco not in ECOSYSTEMES:
+        if not isinstance(eco, str) or eco not in ECOSYSTEMES:
             raise Refus(f"spec.closures[{i}].ecosystem : {eco!r} non jugé par la porte (admis : {sorted(ECOSYSTEMES)})")
         texte(chemin, r"\.|[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*", f"spec.closures[{i}].path")
         vues.append((eco, chemin))
@@ -116,9 +116,10 @@ def controler(brut, nom, texte_liste):
         ou = f"spec.outputs[{i}]"
         nom_sortie, genre_sortie, cible, recette = objet(s, ["name", "type", "repository", "recipe"], ou)
         noms.append(texte(nom_sortie, NOM, f"{ou}.name"))
-        if genre_sortie not in TACHES:
+        if not isinstance(genre_sortie, str) or genre_sortie not in TACHES:
             raise Refus(f"{ou}.type : {genre_sortie!r} (admis : {sorted(TACHES)})")
-        texte(cible, f"builds/{NOM}", f"{ou}.repository")
+        if cible != f"builds/{nom}":
+            raise Refus(f"{ou}.repository : {cible!r}, attendu 'builds/{nom}' (une application ne publie que chez elle)")
         tache, empreinte = objet(recette, ["task", "digest"], f"{ou}.recipe")
         if tache != TACHES[genre_sortie]:
             raise Refus(f"{ou}.recipe.task : {tache!r}, attendu {TACHES[genre_sortie]!r} (la sécurité tient à ce nom)")
@@ -151,6 +152,9 @@ def toutes():
 
 
 def main(args):
+    # Hors de la racine, git ne verrait pas les chemins et le contrôle des fichiers modifiés passerait en silence
+    if git("rev-parse", "--show-prefix").strip():
+        raise Refus("à lancer à la racine du dépôt")
     docs = toutes()
     if args == ["verifier"]:
         for n, d in docs.items():

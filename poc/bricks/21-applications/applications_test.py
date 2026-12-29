@@ -30,7 +30,7 @@ class Cas(unittest.TestCase):
         self.git("init", "-q")
 
     def git(self, *a):
-        subprocess.run(["git", "-c", "user.name=essai", "-c", "user.email=essai@example.invalid", *a], cwd=self.d, env=ENV,
+        subprocess.run(["git", "-c", "user.name=essai", "-c", "user.email=poc@supply-chain.invalid", *a], cwd=self.d, env=ENV,
                        check=True, capture_output=True)
 
     def ecrire(self, contenu, nom="sample-app.json"):
@@ -120,8 +120,10 @@ class Cas(unittest.TestCase):
             (["spec", "closures", 0, "ecosystem"], "cargo", "non jugé par la porte"),
             (["spec", "closures", 0, "path"], "../x", "path"), (["spec", "closures", 0, "path"], "/x", "path"),
             (["spec", "closures"], EXEMPLE["spec"]["closures"] * 2, "en double"),
-            (o + ["type"], "deb", "type"), (o + ["repository"], "builds/vsa/sample-app", "repository"),
-            (o + ["repository"], "entrees/sample-app", "repository"),
+            (["spec", "closures", 0, "ecosystem"], ["gomod"], "non jugé par la porte"), (o + ["type"], ["image"], "type"),
+            (o + ["type"], "deb", "type"), (o + ["repository"], "builds/vsa/sample-app", "ne publie que chez elle"),
+            (o + ["repository"], "builds/caddy", "ne publie que chez elle"), (o + ["repository"], "builds/sample-app-deb", "ne publie que chez elle"),
+            (o + ["repository"], "entrees/sample-app", "ne publie que chez elle"),
             (o + ["recipe", "task"], "construire-image-caddy", "la sécurité tient à ce nom"),
             (o + ["recipe", "digest"], "sha256:" + "1" * 64, "absente de la liste revue"),
             (o + ["recipe", "digest"], PUBLIER, "absente de la liste revue"),
@@ -144,11 +146,29 @@ class Cas(unittest.TestCase):
         self.commiter()
         self.refuse("sample-app : ")
 
-    def test_deux_applications_meme_depot(self):
+    def test_deux_applications(self):
         self.ecrire(EXEMPLE)
-        self.ecrire(self.variante(["metadata", "name"], "autre"), "autre.json")
+        autre = self.variante(["metadata", "name"], "autre")
+        self.ecrire(autre, "autre.json")
+        self.commiter()
+        self.refuse("autre : spec.outputs[0].repository")
+        autre["spec"]["outputs"][0]["repository"] = "builds/autre"
+        self.ecrire(autre, "autre.json")
+        self.commiter()
+        self.assertIn("2 déclaration(s) conforme(s)", self.lancer().stdout)
+
+    def test_deux_sorties_meme_depot(self):
+        s = EXEMPLE["spec"]["outputs"][0]
+        self.ecrire(self.variante(["spec", "outputs"], [s, {**s, "name": "image-2"}]))
         self.commiter()
         self.refuse("toutes applications")
+
+    def test_hors_de_la_racine(self):
+        self.ecrire(EXEMPLE)
+        self.commiter()
+        r = subprocess.run([sys.executable, "-I", str(OUTIL), "verifier"], cwd=self.d / "poc", env=ENV, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("racine du dépôt", r.stderr)
 
     def test_fichier_etranger(self):
         self.ecrire(EXEMPLE)
