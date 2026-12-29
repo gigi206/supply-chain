@@ -18,7 +18,8 @@ for d in /home/replay/caddyrv /var/lib/caddyrv-buildkit; do ok "$d" "$([ -e "$d"
 echo "## outils du domaine"
 ok "Go" "$(/usr/local/go/bin/go version 2>&1)" "go version go1.26.11 linux/amd64"
 ok "BuildKit" "$(buildkitd --version 2>&1 | awk '{print $3}')" v0.25.2
-ok "busybox statique" "$(dpkg-query -W -f='${Package} ${Version}' busybox-static 2>&1)" "busybox-static 1:1.37.0-6+b9"
+ok "busybox" "$([ -x /bin/busybox ] && echo présent || echo absent)" présent
+echo "     relevé, sans attendu : $(dpkg-query -W -f='${Package} ${Version}' busybox-static 2>&1)"
 for o in buildctl runc oras cosign git openssl unshare runuser chroot; do ok "$o" "$(PATH=$PATH:/usr/sbin:/sbin command -v "$o" > /dev/null && echo présent || echo absent)" présent; done
 ok "unshare -rn" "$(unshare -rn true 2>&1 && echo admis)" admis
 echo "## clé du domaine (présence seulement, jamais lue)"

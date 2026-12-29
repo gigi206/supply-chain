@@ -17,4 +17,8 @@
 
 **Confiance** : haute pour DA-1, DA-3, DA-6 et DA-7 ; moyenne pour DA-2 (la place des restes n'est pas mesurée), pour DA-4 (premier essai du bundle git de Forgejo et des vraies signatures de caddy) et pour DA-5 (mémoire : 5 031 Mo au pic sur l'hôte, cache de fichiers compris, pour 5 931 Mo dans la VM).
 
+**Ajouté après relecture par le conseiller (2026-12-29T23:35:05Z, avant tout allumage)**
+- Un autre Go que 1.26.11 dans la VM arrête la séance : l'installer serait une autre question. La version de busybox est relevée, sans arrêter.
+- Vérifié à la lecture : les fichiers et les clés que le script de l'hôte lit dans la VM sont bien écrits par les outils, et la ligne de lancement est celle de la brique 10. Les deux n'ont jamais tourné ensemble.
+
 **Reprises prévues** : corriger un script non signé et rejouer l'étape, sur le même périmètre. Une VM reste allumée le temps de la correction. Tout autre changement est une nouvelle question.
