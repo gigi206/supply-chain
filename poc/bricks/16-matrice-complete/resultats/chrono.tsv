@@ -332,3 +332,4 @@
 16 Ubuntu 24.04 : RV, session B tenue	2026-12-28T23:24:57Z	rebuild lien coupé PASSED 9a39e898 ; VSA f3176114, manifeste 3fd2bcec ; la porte admet le deb noble ; UR-14 à UR-24, 0 écart ; délai de 24 h levé (« Fait le tout de suite », 22:51:27Z)
 16 Ubuntu 24.04 : cible CLOSE avec réserves	2026-12-29T06:34:01Z	« 1 » du propriétaire ; treize réserves (u24-bilan.md) ; la brique reste ouverte (AlmaLinux 9, CentOS Stream 10)
 16 question après Ubuntu 24.04, à sec	2026-12-29T06:38:01Z	cible-rpm-question.md (AlmaLinux 9 reco, cadrage seul borné à 5 h d'effort ; décision des 2×) ; temps mesurés par temps-16.py : 584,6 h d'horloge, 64,1 h d'effort
+16 CLOSE avec un écart, seuil non atteint	2026-12-29T06:46:32Z	« 3 » = « Clore la 16 » ; debian-12 et ubuntu-24.04 tenus avec réserves ; alma-9, centos-stream-10 et EL8 documenté non faits

@@ -80,4 +80,4 @@ Le conseiller a relu un premier jet avant le commit : décision des 2× non port
 
 ## Réponse
 
-En attente.
+« 3 », verbatim, à 2026-12-29T06:46:32Z : **« Clore la 16 »**. La recommandation était « AlmaLinux 9 (Reco.) » ; elle n'est pas suivie. La clôture est écrite dans le [README](../README.md#clôture-29122026).
