@@ -1,0 +1,26 @@
+# caddy-tirer.sh, 2026-12-29T16:43:54Z, dépôt 5f508d9f, script b0bff34f1d5bc6ae, essai à sec : 0
+accord : « 1 », 2026-12-29T16:43:49.678Z
+go version go1.26.11 linux/amd64 ; hermeto 0.64.0 ; git version 2.55.0
+## B-1 version : dernier tag stable v2.x.y
+  317 lignes ; retenu : v2.11.9, objet a356e5048bf0059a7b7bdc10f7823d410bd8d86b, commit pelé 0d98caea58f794f88e709b1bef2880996a471bca
+## B-2 sources
+OK   commit du clone = commit annoncé par ls-remote : 0d98caea58f794f88e709b1bef2880996a471bca
+OK   git fsck du clone : 0
+  tag annoté ; signature : SSH (présence seulement, non vérifiée)
+  signature du commit : 1 (présence seulement, non vérifiée)
+  arbre 5af0329527ad6aadebc48e02953d8385fa428b78 ; archive 5529600 octets, 740 fichiers
+## B-3 relevé des sources, avant tout téléchargement de module
+  module github.com/caddyserver/caddy/v2 ; go 1.26.0 ; toolchain absente ; replace : 0 ; go.work : non ; vendor : non
+  go.sum : 589 lignes ; package.json : 0 ; Dockerfile : 0 ; sous-modules : non
+  paquets main, hors tests :
+    ./cmd/caddy
+  import "C" : 0 fichier(s)
+## B-4 fermeture par Hermeto, mêmes réglages que la tâche prefetch-gomod
+OK   code d'Hermeto : 0
+  11 s ; 1191 fichiers, 194396 Kio ; modules (.zip) : 167
+OK   chaîne d'outils téléchargée (golang.org/toolchain dans la fermeture) : 0
+OK   chaîne d'outils installée par Hermeto dans son cache : 0
+OK   go.mod et go.sum inchangés dans le clone : 0
+OK   fermeture sous 1 Gio (volume actuel de la plateforme) : oui
+  empreinte de la liste des fichiers : 3a7b0baffe05df7afde692b0be58d1196e50c4535e6444bae48895634d2d8115
+# fin 2026-12-29T16:44:08Z ; bilan : 7 OK, 0 KO
