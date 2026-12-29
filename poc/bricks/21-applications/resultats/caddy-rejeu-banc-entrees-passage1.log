@@ -1,0 +1,20 @@
+# caddy-rejeu-banc.sh entrees, 2026-12-29T23:05:35Z, dépôt 651a4eeb, script ff2a15647f4f6e40
+  00ab8e818e4d5150104e9d28102354f7bb300d00cdffed1dbc19b314e435236b  poc/bricks/21-applications/rejeu-caddy/verifier_image.py
+  b9ca626935fe3ca270903169b7a521f0c0bfd3a568e427d8c3442a4d2c7682fe  poc/bricks/21-applications/rejeu-caddy/rebuild.sh
+  bed72afb690a5ddecf96f770271e63b41aa17f2d01a04bbb01ea357610822e88  poc/bricks/21-applications/rejeu-caddy/vsa.py
+OK   archive de Go officielle : sha256 du domaine (replay.sh) : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+## layout, comme le transport le ferait
+OK   fermeture refaite de l'hôte = celle de la plateforme : sha256:175d4bc4b07fe7aaeb39644a263dbaa4f659072296c4180de0a37be50094b15a
+## D1-2 cas nominal
+KO   verifier_image.py : code : 1 (attendu : 0)
+  ## ancres de confiance (copiées depuis le dépôt)
+  OK   racine de confiance de la TSA construite dans la VM
+KO   version retenue :  (attendu : v2.11.9)
+## D1-2 refus : provenance ou dépôt modifiés
+OK   absente : code : 1
+OK   mal-formee : code : 1
+OK   sans-tag : code : 1
+OK   differentes : code : 1
+OK   tag-deplace : code : 1
+OK   fermeture-alteree : code : 1
+# fin 2026-12-29T23:05:45Z ; bilan : 8 OK, 2 KO

@@ -1,0 +1,54 @@
+# caddy-rejeu-banc.sh entrees, 2026-12-29T23:05:59Z, dépôt 651a4eeb, script b0f626cb3c0e869d
+  00ab8e818e4d5150104e9d28102354f7bb300d00cdffed1dbc19b314e435236b  poc/bricks/21-applications/rejeu-caddy/verifier_image.py
+  b9ca626935fe3ca270903169b7a521f0c0bfd3a568e427d8c3442a4d2c7682fe  poc/bricks/21-applications/rejeu-caddy/rebuild.sh
+  bed72afb690a5ddecf96f770271e63b41aa17f2d01a04bbb01ea357610822e88  poc/bricks/21-applications/rejeu-caddy/vsa.py
+OK   archive de Go officielle : sha256 du domaine (replay.sh) : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+## layout, comme le transport le ferait
+OK   fermeture refaite de l'hôte = celle de la plateforme : sha256:175d4bc4b07fe7aaeb39644a263dbaa4f659072296c4180de0a37be50094b15a
+## D1-2 cas nominal
+KO   verifier_image.py : code : 1 (attendu : 0)
+  ## ancres de confiance (copiées depuis le dépôt)
+  OK   racine de confiance de la TSA construite dans la VM
+  OK   digest du sujet transporté : df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
+  ## bundles horodatés : vérifiés hors réseau (clé de Chains, sujet, jeton de la TSA)
+  OK   bundle-1 : vérifié ; invocationId b1c8f209-b86f-4c99-a13f-0ccd61c37c5f ; jeton de la TSA : ?
+  OK   bundle-2 : vérifié ; invocationId 3c5d567a-f4bc-4003-a791-27c89426ad34 ; jeton de la TSA : ?
+  OK   provenance 3c5d567a-f4bc-4003-a791-27c89426ad34 extraite d'un bundle vérifié
+  ## politique, section 1 (provenance vérifiée)
+  OK   _type https://in-toto.io/Statement/v1
+  OK   predicateType https://slsa.dev/provenance/v1
+  OK   builder.id https://supply-chain.example/builders/tekton-chains@v1
+  OK   buildType https://tekton.dev/chains/v2/slsa-tekton
+  OK   sujet = image rejouée
+  OK   entrée construire-image déclarée : {'sha256': '37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b'}
+  OK   entrée preparer-entrees déclarée : {'sha256': '3883ee292b2c12c79f08d0da9957585742b72795f1a9b38617a7f1e8f33d4250'}
+  OK   entrée fermeture déclarée : {'sha256': '175d4bc4b07fe7aaeb39644a263dbaa4f659072296c4180de0a37be50094b15a'}
+  OK   entrée builder-go-voie-d déclarée : {'sha256': '8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7'}
+  OK   entrée /workspace/caddy.git déclarée : {'sha1': '0d98caea58f794f88e709b1bef2880996a471bca'}
+  ## digests des entrées transportées, recalculés
+  OK   construire-image : transporté 37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b
+  OK   preparer-entrees : transporté 3883ee292b2c12c79f08d0da9957585742b72795f1a9b38617a7f1e8f33d4250
+  OK   fermeture : transporté 175d4bc4b07fe7aaeb39644a263dbaa4f659072296c4180de0a37be50094b15a
+  OK   builder-go-voie-d : transporté 8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+  ## version : paramètre des TaskRun signés, jamais lue dans le transport
+  OK   version donnée aux deux tâches : {'preparer': ['v2.11.9'], 'construire': ['v2.11.9']}
+  ## commit
+  KO   bundle git cohérent (git bundle verify, dans le dépôt cloné)
+  KO   tag v2.11.9 : commit introuvable
+  ## bilan : 2 KO
+KO   version retenue :  (attendu : v2.11.9)
+## D1-2 refus : provenance ou dépôt modifiés
+OK   absente : code : 1
+KO   absente : premier refus, pour ce motif : 0 (attendu : 1)
+OK   mal-formee : code : 1
+KO   mal-formee : premier refus, pour ce motif : 0 (attendu : 1)
+OK   sans-tag : code : 1
+KO   sans-tag : premier refus, pour ce motif : 0 (attendu : 1)
+OK   differentes : code : 1
+KO   differentes : premier refus, pour ce motif : 0 (attendu : 1)
+OK   tag-deplace : code : 1
+OK   tag-deplace : premier refus, pour ce motif : 1
+     KO   tag v2.11.9 : commit 37b6a6baeba8935808dd0a0159c39885c1a7fd15
+OK   fermeture-alteree : code : 1
+KO   fermeture-alteree : premier refus, pour ce motif : 0 (attendu : 1)
+# fin 2026-12-29T23:06:06Z ; bilan : 9 OK, 7 KO

@@ -7,6 +7,8 @@
 #   negatif     même chose, une chaîne de caractères changée dans une source : verdict FAILED attendu
 # Simulé ici : cosign (les bundles horodatés ne sont vérifiés que dans la VM, avec de vraies signatures) ; bundles faits des énoncés
 # de Chains vérifiés à l'étape C. Écarts : BuildKit sans root, busybox de l'hôte au lieu de celui de Debian, chemins réécrits.
+# Le clone de caddy de l'étape B n'a qu'un commit (--depth 1) : son bundle git ne se clone pas. L'outil clone donc ici ce dépôt
+# lui-même, sauf au cas « tag-deplace », dont le bundle est complet. Dans la VM, le bundle viendra du dépôt complet de Forgejo.
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/21-applications/caddy-rejeu-banc.sh entrees|rebuild|negatif  (PASSAGE=N)
 set -uo pipefail
 export LC_ALL=C
@@ -34,6 +36,7 @@ BUSYBOX=$C/outils/busybox/bin/busybox
 INV=$(jq -r .predicate.runDetails.metadata.invocationId "$C/21/c1/construire-1/prov.json")
 SUJET=builds/caddy@$IMAGE_D
 export DOCKER_CONFIG=$W/vide
+ORAS=$(dirname "$(mise which oras)")   # lu ici : mise ne le trouve que depuis le dépôt
 
 bundles() { # layout, fichier d'énoncés (une ligne chacun) : bundle-N, sans signature
   local i=0 l
@@ -43,9 +46,12 @@ bundles() { # layout, fichier d'énoncés (une ligne chacun) : bundle-N, sans si
     (cd "$W" && oras push --no-tty --oci-layout --artifact-type application/vnd.dev.sigstore.bundle.v0.3+json "$1:bundle-$i" b.json:application/vnd.dev.sigstore.bundle.v0.3+json > /dev/null)
   done < "$2"
 }
-verifier() { # dossier r3 : code et journal de verifier_image.py ; seul change le chemin de Go
-  sed "s#/usr/local/go/bin/go#$W/go/bin/go#" "$here/rejeu-caddy/verifier_image.py" > "$1/verifier_image.py"
-  (cd "$1" && env -i PATH="$W/faux:$(dirname "$(mise which oras)"):/usr/bin:/bin" HOME="$W/maison" DOCKER_CONFIG="$W/vide" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+verifier() { # dossier r3 [bundle] : code et journal de verifier_image.py ; changent le chemin de Go et, sans « bundle », l'origine du clone
+  sed -e "s#/usr/local/go/bin/go#$W/go/bin/go#" "$here/rejeu-caddy/verifier_image.py" > "$1/verifier_image.py"
+  [ "${2:-}" = bundle ] || sed -i "s#\"--no-checkout\", BUNDLE_GIT, #\"--no-checkout\", \"file://$C/21/caddy/amont.git\", #" "$1/verifier_image.py"
+  # une étiquette réécrite laisse dans l'index une entrée sans nom, que le transport ne produit jamais
+  jq '.manifests |= map(select(.annotations["org.opencontainers.image.ref.name"]))' "$1/layout/index.json" > "$W/index.json" && cp "$W/index.json" "$1/layout/index.json"
+  (cd "$1" && env -i PATH="$W/faux:$ORAS:/usr/bin:/bin" HOME="$W/maison" DOCKER_CONFIG="$W/vide" GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
     unshare -rn python3 -I verifier_image.py "$SUJET" "$INV" http://tsa.invalid) > "$1/verifier.log" 2>&1
   echo "$?"
 }
@@ -95,6 +101,8 @@ for l in open(sys.argv[2], encoding="utf-8"):
                 f(sys.argv[1], t, tr["spec"]["params"]); d["content"] = base64.b64encode(json.dumps(tr).encode()).decode()
     print(json.dumps(e))
 P
+  motif() { case $1 in absente|mal-formee|differentes) echo "version donnée aux deux tâches" ;; sans-tag) echo "tag v2.11.8 : commit introuvable" ;;
+    tag-deplace) echo "tag v2.11.9 : commit " ;; fermeture-alteree) echo "fermeture : transporté" ;; esac; }
   for v in absente mal-formee sans-tag differentes tag-deplace fermeture-alteree; do
     d=$W/refus-$v; mkdir "$d"; cp -a "$r/layout" "$r/caddy.bundle" "$r/chains.pub" "$r/tsa-chaine.pem" "$d/"
     case $v in
@@ -104,7 +112,8 @@ P
       fermeture-alteree) echo altérée > "$W/f/x"; (cd "$W/f" && oras push --no-tty --oci-layout "$d/layout:fermeture" x:text/plain > /dev/null) ;;
       *) python3 -I "$W/modifier.py" "$v" "$C/21/c1/construire-1/prov.jsonl" > "$W/$v.jsonl"; bundles "$d/layout" "$W/$v.jsonl" ;;
     esac
-    egal "$v : code" "$(verifier "$d")" 1
+    egal "$v : code" "$(verifier "$d" "$([ "$v" != tag-deplace ] || echo bundle)")" 1
+    egal "$v : premier refus, pour ce motif" "$(grep -m1 '^KO' "$d/verifier.log" | grep -cF "$(motif "$v")")" 1
     grep '^KO' "$d/verifier.log" | head -2 | cut -c1-220 | sed 's/^/     /'
   done
 }
@@ -131,7 +140,7 @@ etape_rebuild() { # $1 : ligne ajoutée après l'extraction des sources (négati
     kill $s
     echo "cgroup ${c##*/} : pic $(($(cat "$c/memory.peak") / 1048576)) Mo sur $(($(cat "$c/memory.max") / 1048576)) ; arrêts faute de mémoire : $(sed -n "s/^oom_kill //p" "$c/memory.events")"
     echo "$r" > "$R/code"' sh "$W" "$u0" "$R" \
-    env -i PATH="$C/outils/buildkit-nix/bin:$C/outils/runc-nix/bin:$(dirname "$(mise which oras)"):/usr/bin:/bin" HOME="$W/maison" XDG_RUNTIME_DIR="$W/maison" USER=essai DOCKER_CONFIG="$W/vide" \
+    env -i PATH="$C/outils/buildkit-nix/bin:$C/outils/runc-nix/bin:$ORAS:/usr/bin:/bin" HOME="$W/maison" XDG_RUNTIME_DIR="$W/maison" USER=essai DOCKER_CONFIG="$W/vide" \
     GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$(mise which rootlesskit)" --state-dir="$W/rk$1" --net=none sh -c 'mount --bind "$1" /tmp && exec bash "$2"' sh "$W/tmp$1" "$s" > "$R/journal" 2>&1
   c=$(cat "$R/code"); systemctl --user revert poc21rejeu.slice 2> /dev/null
   grep -E '^cgroup' "$R/journal"; sed 's/^/  /' "$R/resultat.txt" | cut -c1-260
