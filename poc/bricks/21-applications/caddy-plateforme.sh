@@ -13,6 +13,7 @@
 #   grafana      journaux des pods et audit de Zot, lus à travers Grafana
 #   nettoyage    suppression des deux pods et du volume d'essai, par uid relevé à la création ; le PipelineRun est gardé
 # Second envoi (prédictions C2-1 à C2-6 : resultats/c2-predictions.md, b127e220 ; accord « Oui », 2026-12-29T22:29:32Z, reprises comprises) :
+#   temoin-caddy     hôte seul, sans clé : contrôles et prédiction de bundle joués sur une tâche déjà publiée
 #   signer-caddy     hôte seul : les deux tâches (fichiers égaux à ceux essayés en pod exigés), puis la pipeline caddy ; trois signatures
 #   publier-caddy    vrai Zot, poc-ecriture : les trois sous l'étiquette 21, autres étiquettes relues inchangées
 #   construire       un PipelineRun (Kata pour la construction) ; image, provenance, horodatage
@@ -259,6 +260,7 @@ etape_publier() {
   bp=$(zj "$SIGNEE")
   etiquettes "$D_PIPE" "$T/avant"
   attendu "étiquettes de $D_PIPE avant" "$(grep -c . "$T/avant" || true)" 0
+  trap ': > "$T/auth/docker/config.json"' EXIT   # identifiant effacé même après un échec
   (umask 077 && mkdir -p "$T/auth/docker"); auth_zot "$T/auth/docker/config.json"
   d1=$(bundle "$SIGNEE" "$D_PIPE" "$ETIQ"); d2=$(bundle "$SIGNEE" "$D_PIPE" "$ETIQ")
   : > "$T/auth/docker/config.json"   # identifiant effacé
@@ -417,6 +419,13 @@ rendre_caddy() { # pipeline caddy, avec les bundles prédits des deux tâches
   attendu "pipeline caddy : variables restantes" "$(grep -cE '@[A-Z_]+@' "$T/caddy.yaml" || true)" 0
   attendu "pipeline caddy : références par digest" "$(grep -cE "value: $REG/[a-z0-9/-]+@sha256:[0-9a-f]{64}$" "$T/caddy.yaml")" 5
 }
+etape_temoin_caddy() { # sans clé : les contrôles de signer-caddy, joués sur une tâche déjà signée et publiée (prefetch-deb de noble)
+  local d=$h/../16-matrice-complete/ubuntu2404/taches a
+  a=$(sed -n 's/^BUNDLE POUSSÉ prefetch-deb : .*@//p' "$h/../16-matrice-complete/resultats/u24-t2-bundles-taches.log")
+  attendu "témoin : signature" "$(verifiec tache "$d/prefetch-deb.signee.yaml")" acceptée
+  attendu "témoin : contenu signé = copie" "$(egal norme "$d/prefetch-deb.signee.yaml" "$d/prefetch-deb.yaml")" égal
+  attendu "témoin : bundle recalculé = bundle publié" "$(zj "$d/prefetch-deb.signee.yaml" tekton/tasks/prefetch-deb)" "$a"
+}
 etape_signer_caddy() {
   local x
   accord; rendre
@@ -440,6 +449,7 @@ pousser_un() { # nom : deux poussées sous l'étiquette, digest prédit exigé, 
 etape_publier_caddy() {
   local x
   accord
+  trap ': > "$T/auth/docker/config.json"' EXIT   # identifiant effacé même après un échec
   (umask 077 && mkdir -p "$T/auth/docker"); auth_zot "$T/auth/docker/config.json"
   for x in preparer-entrees construire-image caddy; do pousser_un "$x"; done
   : > "$T/auth/docker/config.json"
@@ -513,7 +523,7 @@ etape_vm_arreter() {
 }
 
 e=${1:-}
-case $e in sec|signer|vm-demarrer|alloy|reprise|publier|prefetch|essai|grafana|nettoyage|vm-arreter|signer-caddy|publier-caddy|construire|grafana-caddy) ;; *) echo "étape inconnue" >&2; exit 2 ;; esac
+case $e in sec|signer|vm-demarrer|alloy|reprise|publier|prefetch|essai|grafana|nettoyage|vm-arreter|temoin-caddy|signer-caddy|publier-caddy|construire|grafana-caddy) ;; *) echo "étape inconnue" >&2; exit 2 ;; esac
 j=$RES/caddy-plateforme-$e${PASSAGE:+-passage$PASSAGE}.log
 [ ! -e "$j" ] && [ ! -e "$T" ] || { echo "journal ou dossier de travail déjà présent : $j ; PASSAGE=N pour une reprise" >&2; exit 1; }
 mkdir -p "$T/anonyme"; echo '{}' > "$T/anonyme/config.json"

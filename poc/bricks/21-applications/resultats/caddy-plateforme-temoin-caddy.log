@@ -1,0 +1,5 @@
+# caddy-plateforme.sh temoin-caddy, 2026-12-29T22:33:55Z, HEAD 021d7b3b, script 04468906ac6d0a3a
+OK   témoin : signature : acceptée
+OK   témoin : contenu signé = copie : égal
+OK   témoin : bundle recalculé = bundle publié : sha256:18d7f11a09acf5660749aef4b52ffa1f7005b086ad584c0ef2009e4cb7eb42b5
+# fin de l'étape temoin-caddy : 2026-12-29T22:33:56Z
