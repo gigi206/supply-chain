@@ -44,7 +44,7 @@
 
 | Réglage | Version dans le SBOM | Prix |
 |---|---|---|
-| V1 : option de Syft (lire le contenu du binaire) | v2.11.9 | change la tâche de scan signée, pour toutes les images |
+| V1 : option de Syft (lire le contenu du binaire) | v2.11.9 | change le scanner pour toutes les images (corrigé le 29/12 : c'est un script en ConfigMap, pas une tâche signée) |
 | **V3 : recette sans `-trimpath`, avec `main.version`** | v2.11.9 | chemins de construction inscrits dans le binaire |
 
 **V3 retenu pour ce passage** : il ne touche que la recette de caddy, pas encore signée. Le scanner reste tel quel.

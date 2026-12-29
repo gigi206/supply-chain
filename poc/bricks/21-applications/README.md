@@ -127,7 +127,7 @@ Accord du propriétaire : « 1 », verbatim, 2026-12-29T16:43:49Z, sur le télé
 - **Tiré** ([journal](resultats/caddy-tirer.log), 7 OK, 0 KO) : caddy **v2.11.9**, commit `0d98caea`, `go 1.26.0` sans directive `toolchain`. Un seul paquet `main`, ni cgo, ni npm. Fermeture de 167 archives de modules, 190 Mio. Tag et commit sont signés, **signatures non vérifiées**.
 - **Reproductible au bit près sur l'hôte** ([journal du passage 3](resultats/caddy-construire-passage3.log), 17 OK, 0 KO) : deux constructions sans cache, avec des dates différentes, donnent la même image, `df740531`. Le binaire est le même hors de BuildKit, avec deux processeurs, aux mêmes chemins. Il démarre, rend `v2.11.9` et sert un fichier. Sans la fermeture, la construction échoue.
 - **Défaut trouvé et corrigé : caddy sans version dans le SBOM.** Au [passage 1](resultats/caddy-construire.log), l'image `abd91cbc` était reproductible, mais Syft y voyait caddy en `UNKNOWN`. [Mesuré](resultats/caddy-grype.log) : 15 avis visant caddy v2.4.0 n'auraient pas été vus. La recette inscrit maintenant la version là où Syft la lit ([quatre réglages essayés](resultats/caddy-version-scan.log)), sans toucher au scanner. Prix : plus de `-trimpath`, donc des chemins de construction dans le binaire.
-- **Portée : toute la plateforme.** `sample-app` est aussi `UNKNOWN` ([relevé](resultats/caddy-fusion-sbom.log)), sans effet puisqu'aucun avis ne vise ce projet d'essai. **Le choix de la recette est donc provisoire** : corriger chaque recette, ou régler le scanner une fois pour toutes, reste à trancher par le propriétaire avant l'étape C.
+- **Portée : toute la plateforme.** `sample-app` est aussi `UNKNOWN` ([relevé](resultats/caddy-fusion-sbom.log)), sans effet puisqu'aucun avis ne vise ce projet d'essai. **Le choix de la recette est donc provisoire** : voir le choix 6.
 - **Avis au 29/12** : 25 lignes, 0 KEV, avec une base Grype prise dans le cache d'une autre session, en lecture seule. Fichier du 23/12 à 23:02Z ; sa date de construction n'est pas lue. Avis sur caddy v2.11.9 lui-même : 0. Une partie vise la bibliothèque de Go 1.26.11, corrigée en 1.26.12. La porte ne bloque que les KEV.
 - [Passage 2](resultats/caddy-construire-passage2.log) : 15 OK, 2 KO, défaut du banc (`/proc` absent), même image.
 - **Sources de l'amont non modifiées** : [recette](recettes/caddy/Dockerfile) hors de son dépôt, version fixée par la variable qu'il prévoit.
@@ -147,6 +147,19 @@ Accord du propriétaire : « 1 », verbatim, 2026-12-29T16:43:49Z, sur le télé
 - **Rejeu indépendant** : `rebuild.sh` et `verifier_entrees.py` (brique 10) nomment `sample-app`, son `web-dist` et ses options de compilation en dur. Ils ne savent pas rejouer caddy ; adaptation à prévoir pour l'étape D.
 - **Autres binaires Go** : Syft donne `UNKNOWN` à tout module principal construit sans version inscrite. À contrôler pour chaque application.
 - **Limites de l'image** : ni certificats racines, ni dossier inscriptible, ni notices de licence. Suffisant pour le seuil, pas pour un vrai service ni pour une diffusion.
+
+## Choix 6 : où rendre la version de l'application visible au scan (ouvert)
+
+Le scan ne voit pas la version d'une application Go que la plateforme compile elle-même. À trancher par le propriétaire avant la signature de l'étape C.
+
+| | (a) Dans la recette de chaque application | (b) Dans le scanner, une fois pour toutes |
+|---|---|---|
+| Mécanisme | La recette inscrit la version là où Syft la lit | Syft cherche une forme de version dans le contenu du binaire |
+| Mesuré | caddy : v2.11.9 | caddy : v2.11.9 ; `sample-app` : v1.0.0 ; `runc` : `v1.3.3-0-gd842d771` au lieu d'une pseudo-version juste ([relevé](resultats/version-contenu.log)) |
+| Ce qui change | La recette de caddy, pas encore signée ; plus de `-trimpath` | Le script du scanner dans le cluster, pour toutes les images |
+| Faiblesse | Un oubli dans une recette future ne se voit pas | Une recherche par forme peut prendre la version d'autre chose ; trois binaires essayés seulement |
+
+**Dans les deux cas**, il manque un garde-fou : refuser un scan où l'application n'a pas de version. Il n'est pas écrit.
 
 ## Étape B2 : caddy dans Forgejo (faite le 29/12)
 

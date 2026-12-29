@@ -1,0 +1,17 @@
+# version-contenu.sh, 2026-12-29T17:18:19Z, dépôt ea6a92d2, syft 1.38.0
+sample-app (recette : main.Version=1.0.0) | défaut : UNKNOWN | contenu : v1.0.0
+grype | Go inscrit v0.104.1 : non concerné
+syft | Go inscrit v1.38.0 : non concerné
+helm | Go inscrit v4.3.1 : non concerné
+helmfile | Go inscrit v1.8.4 : non concerné
+kind | Go inscrit v0.33.0 : non concerné
+kubectl | Go inscrit v1.35.10 : non concerné
+kyverno | Go inscrit v1.19.2+dirty : non concerné
+runc | mise : 1.3.3 | module github.com/opencontainers/runc | défaut : v0.0.0-20251105090620-d842d7719497 | contenu : v1.3.3-0-gd842d771
+oras | Go inscrit v1.3.6 : non concerné
+zot | Go inscrit v2.1.22 : non concerné
+rootlesskit | mise : 2.3.5 | module github.com/rootless-containers/rootlesskit/v2 | défaut : v0.0.0-20250508051243-0cc0811acc6e | contenu : v0.0.0-20250508051243-0cc0811acc6e
+cosign | Go inscrit v3.1.4 : non concerné
+forgejo | Go inscrit v0.0.0-20261026135126-753f7edc775a+dirty : non concerné
+binaires concernés : 2
+# fin 2026-12-29T17:18:35Z
