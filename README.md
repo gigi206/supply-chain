@@ -138,7 +138,7 @@ Les efforts sont en personnes-semaines (pw), estimés au départ : le total ne c
 | 20 | KPI supply-chain | 2c | 1,5 | 0 écart avec le recalcul depuis les attestations |
 | 12 | backup-restore | 4 | 2 | Restauration complète, puis replay d'un ancien build |
 | 18 | radar (option O8) | 4 | 3 | Voir le plan |
-| 21 | applications déclarées (ajoutée le 29/12/2026, mise en œuvre de l'[ADR 0007](docs/adr/0007-constructions-agnostiques.md) ; hors du total ci-dessus) | — | 0,7 (proposé) | Proposé, à valider : une application réelle autre que `sample-app` construite en image depuis une déclaration approuvée, admise par la porte et rejouée au bit près ; déclaration non approuvée refusée |
+| 21 | applications déclarées (ajoutée le 29/12/2026, mise en œuvre de l'[ADR 0007](docs/adr/0007-constructions-agnostiques.md) ; hors du total ci-dessus) | — | 0,7 | Validé le 29/12/2026 : une application réelle autre que `sample-app` (caddy) construite en image depuis une déclaration approuvée, admise par la porte et rejouée au bit près ; image d'une autre source que la source déclarée refusée |
 
 ## Principes
 

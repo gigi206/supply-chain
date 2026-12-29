@@ -6,9 +6,11 @@ Mise en œuvre de l'[ADR 0007](../../../docs/adr/0007-constructions-agnostiques.
 
 Ouverte sur « Ce que tu veux », verbatim (2026-12-29T14:13:42Z), à la question « Quel chantier ouvre-t-on ? » ([fiche](../16-matrice-complete/resultats/chantier-suivant-question.md)). La session a pris le choix qu'elle recommandait, le 1. Le propriétaire avait placé ce chantier « après la brique 16 » le 10/12.
 
-Cette réponse ouvre **la note de cadrage, rien de plus** : ni téléchargement, ni construction, ni VM, ni objet dans le cluster, ni signature. Elle ne tranche aucun des choix ci-dessous. **Écart** : l'inscription au plan (numéro 21, ligne du README racine, 0,7 pw) dépasse cette note ; le numéro, le seuil et l'estimation restent proposés. Temps relevé dans [`chrono.tsv`](resultats/chrono.tsv).
+Cette réponse ouvre **la note de cadrage, rien de plus** : ni téléchargement, ni construction, ni VM, ni objet dans le cluster, ni signature. Elle ne tranchait aucun des choix ci-dessous. **Écart** : l'inscription au plan (numéro 21, ligne du README racine, 0,7 pw) dépassait cette note ; le seuil et l'estimation ont été validés ensuite. Temps relevé dans [`chrono.tsv`](resultats/chrono.tsv).
 
-## Seuil proposé (à valider par le propriétaire)
+## Seuil
+
+**Validé** par le propriétaire (« 1 », verbatim, 2026-12-29T16:35:48Z), avec caddy en image et l'estimation de 28 h : « Valides-tu caddy en image, avec ce seuil et cette estimation ? ».
 
 1. Une application réelle, autre que `sample-app`, est construite en image par la plateforme depuis une déclaration approuvée, admise par la porte avec tous ses contrôles, et rejouée au bit près dans le domaine de replay.
 2. Une image construite depuis une autre source que celle de la déclaration approuvée est refusée (test négatif). Il ne dit rien de la recette employée (choix 2, vérification 2).
@@ -48,7 +50,7 @@ La **source attendue** (dépôt et commit) est donnée à la porte par le script
 
 Un choix par question. Les recommandations sont des avis, sans mesure.
 
-Les choix 3 et 4 ne changent rien aux étapes A à D pour une image de caddy construite depuis git : ils restent **non tranchés**, sans effet sur le seuil proposé, et se poseront avec la première application qui les exige. Restent donc à poser : l'application et le seuil (choix 5), puis l'accord de téléchargement de l'étape B.
+Les choix 3 et 4 ne changent rien aux étapes A à D pour une image de caddy construite depuis git : ils restent **non tranchés**, sans effet sur le seuil, et se poseront avec la première application qui les exige. Les choix 1, 2 et 5 sont tranchés ; il reste à demander l'accord de téléchargement de l'étape B.
 
 ### 1. Où vit la déclaration, et qui l'approuve
 
@@ -94,10 +96,29 @@ Exemple de l'étude : Fedora empaquette l'archive de release de nextcloud sans r
 
 ### 5. La première application
 
+**Tranché : caddy, en image** (« 1 », verbatim, 2026-12-29T16:35:48Z). Cet accord n'autorise ni téléchargement, ni signature, ni allumage des VM.
+
 - **caddy, en image (recommandé)** : Go seul, `go 1.26.0` sans directive `toolchain`, 168 modules (`go.mod` lu le 10/12 à la tête du dépôt, pas à une version publiée). L'image de construction de la voie image est en Go 1.26.11 (07c). La recette est à écrire. C'est le seul fichier de l'amont lu avec succès : ni l'absence de npm, ni celle d'un Dockerfile amont ne sont vérifiées.
 - Écartées pour commencer : traefik (yarn, Go 1.27) et prometheus (interface npm).
 
 Inconnus : l'usage de cgo, la reproductibilité, la taille de la fermeture (volumes de 1 Gio aujourd'hui), les failles que le scan trouvera.
+
+## Format de la déclaration (étape A, écrit le 29/12)
+
+Une application = un fichier `applications/<nom>.json`, sur le modèle de [`exemples/sample-app.json`](exemples/sample-app.json). **Aucune application n'est encore déclarée** : celle de caddy attend une version et un commit (étape B), puis une recette signée (étape C). L'exemple n'est lu par aucun script de service.
+
+| Champ | Sens | Lu par |
+|---|---|---|
+| `spec.source` | Dépôt `workspace/` du Forgejo de la plateforme et commit complet ; ni branche ni tag, qui peuvent bouger | La porte, comme source attendue |
+| `spec.closures` | Écosystèmes à figer et emplacement du manifeste ; `gomod` seul aujourd'hui, comme la porte | La pipeline de prefetch, à écrire |
+| `spec.outputs` | Sorties : type (`image` seul), dépôt `builds/`, tâche de construction et son empreinte | La pipeline de construction, à écrire |
+
+[`applications.py`](applications.py) contrôle les déclarations et rend la source attendue au format que `ec` reçoit. Il **refuse** : un fichier non commité ou différent de sa version commitée, tout champ inconnu, absent ou en double, une source hors de `workspace/`, une tâche de construction d'un autre nom que `construire-image`, une empreinte absente de la liste revue, et deux applications qui publient au même endroit. [Tests](applications_test.py) : 12 sur 12, sans réseau.
+
+- **JSON et non YAML** : la bibliothèque standard de Python le lit, sans outil de plus, et un champ en double y est détecté. Kubernetes accepte aussi le JSON.
+- **Limite** : un commit local suffit à « approuver ». Rien dans le script ne prouve l'accord du propriétaire.
+- **Lien recette et application** : la déclaration nomme l'empreinte de la recette. Un script pourra donc la comparer à la provenance avant de saisir la porte. Ce contrôle, hors de la porte, réduirait la confusion mesurée en C1 et C2 ; il n'est pas écrit.
+- **Pas encore branché** : ni la porte, ni les déclencheurs, ni le rejeu ne lisent ce fichier.
 
 ## Étapes et estimation
 

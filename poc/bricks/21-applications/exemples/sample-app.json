@@ -1,0 +1,30 @@
+{
+  "apiVersion": "supply-chain.example/v1alpha1",
+  "kind": "Application",
+  "metadata": {
+    "name": "sample-app"
+  },
+  "spec": {
+    "source": {
+      "repository": "workspace/sample-app",
+      "commit": "6391fd437f26696847041be3226bbbf633f55a2f"
+    },
+    "closures": [
+      {
+        "ecosystem": "gomod",
+        "path": "."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "image",
+        "type": "image",
+        "repository": "builds/sample-app",
+        "recipe": {
+          "task": "construire-image",
+          "digest": "sha256:4dcbc4b7468137d894bb40085b32b9cc816a37bfece3204ed06466ee4741eb6b"
+        }
+      }
+    ]
+  }
+}
