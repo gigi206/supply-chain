@@ -1,0 +1,37 @@
+# caddy-grype.sh, 2026-12-29T16:54:28Z, dépôt 48a7513a, script a0d5014453b999e0, syft 1.38.0, grype 0.104.1
+base : {"schemaVersion":null,"built":null} ; 4169326592 octets, 2026-12-24 00:02:52.675389458 +0100
+SBOM G0 : code 0
+SBOM G1 : code 0
+g0 | code 0 | composant : UNKNOWN pkg:golang/github.com/caddyserver/caddy#v2 | avis : 25, dont caddy 0, KEV 0
+g1 | code 0 | composant : v2.11.9 pkg:golang/github.com/caddyserver/caddy@v2.11.9#v2 | avis : 25, dont caddy 0, KEV 0
+g2 | code 0 | composant : v2.4.0 pkg:golang/github.com/caddyserver/caddy@v2.4.0#v2 | avis : 40, dont caddy 15, KEV 0
+avis sur caddy, G2 : GHSA-2927-hv3p-f3vp GHSA-4xrr-hq4w-6vf4 GHSA-5r3v-vc8m-m96g GHSA-879p-475x-rqh2 GHSA-8qx7-j2v2-x6q5 GHSA-f59h-q822-g45g GHSA-g7pc-pc7g-h8jh GHSA-gx7w-56w6-g48x GHSA-hffm-g8v7-wrv7 GHSA-j8px-rmrx-76h9 GHSA-qpm3-vr34-h8w8 GHSA-qrp7-cvwr-j2c6 GHSA-vcc4-2c75-vc9v GHSA-x5w9-xh9r-mvfc GHSA-x76f-jf84-rqj8
+avis hors caddy, G1 :
+  CVE-2026-97044 High stdlib go1.26.11 corrigé : 1.26.12,1.27.5
+  CVE-2026-97047 High stdlib go1.26.11 corrigé : 1.26.12,1.27.5
+  CVE-2026-97048 High stdlib go1.26.11 corrigé : 1.26.12,1.27.5
+  CVE-2026-97049 Medium stdlib go1.26.11 corrigé : 1.26.12,1.27.5
+  CVE-2026-97053 Low stdlib go1.26.11 corrigé : 1.26.12,1.27.5
+  GHSA-4w3g-jfj2-cw2q Medium github.com/go-jose/go-jose/v3 v3.0.5 corrigé : 
+  GHSA-fpmh-frq8-7rj8 High github.com/klauspost/compress v1.20.1 corrigé : 1.20.2
+  GHSA-mgcc-cww5-fp2q High github.com/go-jose/go-jose/v3 v3.0.5 corrigé : 
+  GHSA-q7gw-24fr-5p69 Medium go.opentelemetry.io/otel/sdk v1.46.0 corrigé : 1.47.0
+  GHSA-q7gw-24fr-5p69 Medium go.opentelemetry.io/otel/sdk/log v0.22.0 corrigé : 1.47.0
+  GHSA-q7gw-24fr-5p69 Medium go.opentelemetry.io/otel/trace v1.46.0 corrigé : 1.47.0
+  GHSA-vvm8-gf78-28g4 Medium github.com/go-jose/go-jose/v3 v3.0.5 corrigé : 
+  GO-2026-5932 Unknown golang.org/x/crypto v0.57.0 corrigé : 0.58.1-0.20261009181718-2f1f834330b2
+  GO-2026-6813 Unknown github.com/go-jose/go-jose/v3 v3.0.5 corrigé : 
+  GO-2026-6824 Unknown github.com/go-chi/chi/v5 v5.4.0 corrigé : 5.5.0
+  GO-2026-6860 High golang.org/x/net v0.60.0 corrigé : 0.62.0
+  GO-2026-6866 Medium golang.org/x/net v0.60.0 corrigé : 0.62.0
+  GO-2026-6975 Medium go.opentelemetry.io/otel v1.46.0 corrigé : 1.47.0
+  GO-2026-7037 High stdlib go1.26.11 corrigé : 1.26.12,1.27.5
+  GO-2026-7039 Medium stdlib go1.26.11 corrigé : 1.26.12,1.27.5
+  GO-2026-7049 Low stdlib go1.26.11 corrigé : 1.26.12,1.27.5
+  GO-2026-7051 High golang.org/x/net v0.60.0 corrigé : 0.64.0
+  GO-2026-7051 High stdlib go1.26.11 corrigé : 1.26.12
+  GO-2026-7052 High golang.org/x/net v0.60.0 corrigé : 0.64.0
+  GO-2026-7052 High stdlib go1.26.11 corrigé : 1.26.12
+G3 : avis hors caddy identiques entre G0 et G1 : oui
+base inchangée : oui
+# fin 2026-12-29T16:54:41Z

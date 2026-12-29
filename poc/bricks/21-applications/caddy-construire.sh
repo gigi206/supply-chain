@@ -8,6 +8,7 @@
 set -uo pipefail
 export LC_ALL=C
 umask 022
+[[ ${PASSAGE:-1} =~ ^[0-9]+$ ]] || { echo "PASSAGE : chiffres seulement" >&2; exit 2; }
 here=$PWD/poc/bricks/21-applications
 C=$HOME/.cache/supply-chain-poc
 O=$C/outils
@@ -86,15 +87,25 @@ echo "  modules de caddy : $(essai "$x" list-modules 2> /dev/null | grep -cE '^[
 egal "caddy sert un fichier (boucle locale, espace réseau vide)" "$(essai sh -c 'ip link set lo up; "$1" file-server --root "$2" --listen 127.0.0.1:8080 > /dev/null 2>&1 & p=$!
   for _ in 1 2 3 4 5 6 7 8 9 10; do r=$(curl -q -fsS http://127.0.0.1:8080/ 2> /dev/null) && break; sleep 0.5; done; kill $p; echo "$r"' sh "$x" "$W/site")" "brique 21"
 
-echo "## B-9 même binaire hors de BuildKit, deux processeurs, autre chemin de Go"
-mkdir -p "$W/hors/mod" "$W/hors/cache"
+echo "## B-9 même binaire hors de BuildKit, deux processeurs : Go de l'image de build, mêmes chemins (/src, /deps, /tmp), sans réseau"
+R=$W/racine
+mkdir -p "$R/src" "$R/deps" "$R/tmp" "$R/out" "$R/dev"
+for l in $(jq -r '.layers[].digest[7:]' "$LAYOUT/blobs/sha256/${BUILDER#sha256:}"); do tar -C "$R" -xzf "$LAYOUT/blobs/sha256/$l"; done
+: > "$R/dev/null"
 t=$(date +%s)
-(cd "$W/src-1" && unshare -rn taskset -c 0,1 env -i PATH="$GODIR/bin:/usr/bin:/bin" HOME="$W/maison" CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOSUMDB=off \
-  GOPROXY="file://$E/fermeture/deps/gomod/pkg/mod/cache/download" GOMODCACHE="$W/hors/mod" GOCACHE="$W/hors/cache" \
-  go build -tags nobadger,nomysql,nopgx -trimpath -buildvcs=false -ldflags "-s -w -buildid= -X github.com/caddyserver/caddy/v2.CustomVersion=$VERSION" \
-  -o "$W/hors/caddy" ./cmd/caddy) > "$W/hors/journal" 2>&1; egal "compilation hors de BuildKit : code" "$?" 0
+# shellcheck disable=SC2016  # variables du sh lancé dans l'espace de noms
+unshare -rnm sh -c 'mount --bind "$1" "$3/src" && mount --bind "$2" "$3/deps" && mount --bind /dev/null "$3/dev/null" && shift 2 && r=$1 v=$2 &&
+  exec taskset -c 0,1 chroot "$r" /usr/bin/env -i PATH=/usr/local/go/bin:/bin HOME=/tmp CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOSUMDB=off \
+  GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download GOMODCACHE=/tmp/mod GOCACHE=/tmp/cache /bin/sh -c "cd /src && go build -tags nobadger,nomysql,nopgx -buildvcs=false \
+  -ldflags \"-s -w -buildid= -X github.com/caddyserver/caddy/v2.CustomVersion=$v -X main.version=$v\" -o /out/caddy ./cmd/caddy"' \
+  sh "$W/src-1" "$E/fermeture" "$R" "$VERSION" > "$W/hors.log" 2>&1; egal "compilation hors de BuildKit : code" "$?" 0
 echo "  $(($(date +%s) - t)) s avec 2 processeurs"
-egal "binaire hors de BuildKit" "$(sha "$W/hors/caddy" 2> /dev/null)" "$(sha "$x")"
+egal "binaire hors de BuildKit" "$(sha "$R/out/caddy" 2> /dev/null)" "$(sha "$x")"
+echo "## B-11 version de caddy dans le SBOM (Syft de la plateforme, sans réglage)"
+SYFT=$(mise which syft)
+unshare -rn env -i PATH=/usr/bin:/bin HOME="$W/maison" SYFT_CHECK_FOR_APP_UPDATE=false "$SYFT" scan "oci-dir:$W/oci" -o "cyclonedx-json=$W/sbom.cdx" -q
+egal "SBOM : caddy" "$(jq -r '[.components[] | select(.name == "github.com/caddyserver/caddy/v2") | .version] | join(",")' "$W/sbom.cdx")" "$VERSION"
+echo "  modules sans version dans le SBOM : $(jq -r '[.components[] | select((.purl // "") | startswith("pkg:golang")) | select((.version // "UNKNOWN") == "UNKNOWN") | .name] | join(" ")' "$W/sbom.cdx")"
 
 echo "## B-10 témoin négatif : fermeture vide"
 mkdir -p "$W/vide/deps/gomod/pkg/mod/cache/download"
@@ -103,8 +114,6 @@ egal "construction sans fermeture refusée" "$([ "$c" != 0 ] && echo oui || echo
 egal "motif : module introuvable dans la fermeture" "$(grep -c 'reading file:///deps/.*no such file or directory' "$W/image-vide.log" | awk '{print ($1 > 0) ? "oui" : "non"}')" oui
 echo "IMAGE|$d1"
 fin; pid=; trap - EXIT
-unshare --map-auto --map-root-user find "$C/21/caddy-b${PASSAGE:-1}/bk" -delete 2> /dev/null
-chmod -R u+w "$W/hors"; find "$C/21/caddy-b${PASSAGE:-1}/hors" -delete
-echo "état de BuildKit effacé : $([ -e "$W/bk" ] && echo non || echo oui)"
+echo "état de BuildKit et racine de B-9 gardés dans le dossier de travail : effacés à la main ensuite, par chemin littéral"
 echo "# fin $(date -u +%Y-%m-%dT%H:%M:%SZ) ; bilan : $n OK, $k KO"
 [ "$k" = 0 ]

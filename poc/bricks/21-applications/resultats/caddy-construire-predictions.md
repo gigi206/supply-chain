@@ -35,3 +35,23 @@
 - **Notices de licence** de caddy et de ses modules non jointes à l'image : à traiter avant toute diffusion.
 - BuildKit 0.25.2 ici, v0.34.1 dans la plateforme : l'égalité des digests n'est pas acquise pour caddy.
 - Un seul hôte. Les deux constructions partagent le même noyau et le même processeur.
+
+## Passage 2 : version de caddy visible au scan
+
+Écrit le 2026-12-29T16:55:11Z, avant le passage 2.
+
+**Pourquoi.** Au passage 1, l'image est reproductible, mais Syft n'y trouve pas la version de caddy (`UNKNOWN`). [Mesuré](caddy-grype.log) : une image de caddy v2.4.0 porterait 15 avis, tous invisibles. Quatre réglages [essayés](caddy-version-scan.log), deux conviennent :
+
+| Réglage | Version dans le SBOM | Prix |
+|---|---|---|
+| V1 : option de Syft (lire le contenu du binaire) | v2.11.9 | change la tâche de scan signée, pour toutes les images |
+| **V3 : recette sans `-trimpath`, avec `main.version`** | v2.11.9 | chemins de construction inscrits dans le binaire |
+
+**V3 retenu pour ce passage** : il ne touche que la recette de caddy, pas encore signée. Le scanner reste tel quel.
+
+| N° | Attendu | Confiance |
+|---|---|---|
+| B-7 | Deux constructions, même digest, différent de `abd91cbc` | haute |
+| B-9 | Même binaire hors de BuildKit, **aux mêmes chemins** ; le passage 1 le tenait à d'autres chemins, V3 ne le permet plus | haute |
+| B-11 | `v2.11.9` dans le SBOM, sans réglage du scanner | haute |
+| Reste | Comme au passage 1 | haute |
