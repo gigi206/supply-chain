@@ -1,0 +1,11 @@
+# telecharger.sh prendre, Go 1.26.12, 2026-12-29T23:29:54Z
+accord du propriétaire (verbatim) : « Oui, télécharge »
+OK   taille de l'archive : 67114759
+OK   sha256 de l'archive : 625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f
+OK   signature .asc (clé de Google) : 0E225917414670F4442C250DFD533C07C264648F
+go: downloading go1.26.12 (linux/amd64)
+go version go1.26.12 linux/amd64
+OK   h1 du module : h1:DGj9VgRtxSoBNckjJQmoctYbmusXkz8GuaKZn0ZfnNo=
+OK   version de la toolchain : go version go1.26.12 linux/amd64
+pris dans ~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/telecharge : 376 Mo
+bilan : fait
