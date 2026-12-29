@@ -1,0 +1,66 @@
+# caddy-plateforme.sh essai, 2026-12-29T22:06:11Z, HEAD b43400d5, script c8248b6c23b72918
+accord du propriétaire, recopié : « Oui »
+OK   référence épinglée tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135 : 1
+OK   référence épinglée tekton/tasks/prefetch-gomod@sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c : 1
+OK   référence épinglée plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 : 1
+OK   référence épinglée plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : 1
+OK   référence épinglée plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : 1
+OK   référence épinglée amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b : 1
+OK   référence épinglée tekton/pipelines/builder-sbuild@sha256:25756fe74e7054fdbc458f66843d849bdc72c323f3b887a0288fc89c85af8e13 : 1
+OK   pipeline : variables restantes : 0
+OK   preparer-entrees : modèle suivi : suivi et égal à HEAD
+OK   preparer-entrees : lignes du modèle sans variable, toutes dans le rendu : 0
+OK   construire-image : modèle suivi : suivi et égal à HEAD
+OK   construire-image : lignes du modèle sans variable, toutes dans le rendu : 0
+OK   pod preparer : variables de Tekton restantes : 0
+OK   pod preparer : aucun double dollar (réécrit par Kubernetes) : 0
+OK   pod construire : variables de Tekton restantes : 0
+OK   pod construire : aucun double dollar (réécrit par Kubernetes) : 0
+TÂCHE ESSAYÉE preparer-entrees : sha256 b6aaa016d57649cd76aeaf2abad662f495d83817202cfc8a02e38b9a56b3e84c (fichier à signer tel quel au second envoi)
+TÂCHE ESSAYÉE construire-image : sha256 a654a028caab126faae214b47590b04d19becfe4fe4836f2fa2dedfc7e052b4f (fichier à signer tel quel au second envoi)
+OK   pod/c1-essai-preparer-2 absent : 
+OK   pod/c1-essai-construire-2 absent : 
+OK   pvc/c1-essai-2 absent : 
+OK   dry-run serveur : pvc
+OK   dry-run serveur : pod-preparer
+OK   dry-run serveur : pod-construire
+  images annoncées par le nœud : 35 (borne 50) ; la plus petite : 320805 octets
+  image plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : présente sur sc-build
+  image plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : présente sur sc-build
+  image amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b : présente sur sc-build
+sc-build : 5722 Mio libres sur 30032 ; besoin 500 Mio ; resterait 17 % ; purge d'images sous 15 %
+OK   place de sc-build
+OK   sc-build, Cilium et CoreDNS prêts depuis 300 s (812 s) : oui
+mémoire : 30749 Mo disponibles ; seuil 20038 = VM à démarrer 0 + croissance possible des VM en marche 11538 + autres charges 5500 + marge 3000 ; /home : 42832 Mo libres (seuil 15360)
+OK   seuils de l'hôte
+c1-essai-preparer-2 créé à 2026-12-29T22:06:12Z
+     version v2.11.9 : tag sur le commit construit
+     git version 2.52.0 ; commit 0d98caea58f794f88e709b1bef2880996a471bca, arbre 5af0329527ad6aadebc48e02953d8385fa428b78
+     ESSAI résultat CHAINS-GIT_COMMIT 0d98caea58f794f88e709b1bef2880996a471bca
+     ESSAI résultat CHAINS-GIT_URL https://sc-stockage.poc.test:3000/workspace/caddy.git
+     ESSAI code 0
+     ESSAI réseau ouvert
+     fermeture : 1192 fichiers ; image de build en layout OCI : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+     ESSAI résultat BUILDER_ARTIFACT_INPUTS {"uri":"oci://sc-stockage.poc.test:5000/plateforme/builder-go-voie-d","digest":"sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7"}
+     ESSAI résultat CHAINS-GIT_COMMIT 0d98caea58f794f88e709b1bef2880996a471bca
+     ESSAI résultat CHAINS-GIT_URL https://sc-stockage.poc.test:3000/workspace/caddy.git
+     ESSAI résultat FERMETURE_ARTIFACT_INPUTS {"uri":"oci://sc-stockage.poc.test:5000/builds/fermetures/caddy","digest":"sha256:175d4bc4b07fe7aaeb39644a263dbaa4f659072296c4180de0a37be50094b15a"}
+     ESSAI code 0
+OK   C1-5 preparer-entrees : Succeeded
+OK   C1-9 témoin : la même sonde, dans la même image, joint Zot depuis preparer-entrees : ouvert
+OK   C1-5 version acceptée : 1
+OK   entrées déclarées à Chains : fermeture : oci://sc-stockage.poc.test:5000/builds/fermetures/caddy@sha256:175d4bc4b07fe7aaeb39644a263dbaa4f659072296c4180de0a37be50094b15a
+OK   entrées déclarées à Chains : image de build : oci://sc-stockage.poc.test:5000/plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+c1-essai-construire-2 créé à 2026-12-29T22:06:28Z
+pod sur sc-build, runtimeClassName kata, phase Running, état {"running":{"startedAt":"2026-12-29T22:06:35Z"}}
+     invité : 3 vCPU, 6119664 kB ; racine de BuildKit : tmpfs ; image de build sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7, 3 blobs conformes
+     entrees : virtiofs ro,relatime ; écriture refusée
+     #10 ERROR: process "/bin/sh -c GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download GOMODCACHE=/tmp/mod GOCACHE=/tmp/cache     go build -tags nobadger,nomysql,nopgx -buildvcs=false     -ldflags \"-s -w -buildid= -X github.com/caddyserver/caddy/v2.CustomVersi
+     error: failed to solve: process "/bin/sh -c GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download GOMODCACHE=/tmp/mod GOCACHE=/tmp/cache     go build -tags nobadger,nomysql,nopgx -buildvcs=false     -ldflags \"-s -w -buildid= -X github.com/caddyserver/caddy/v
+     ESSAI mémoire de l invité : 6119664 kB en tout, au moins 2488956 kB disponibles (relevé chaque seconde)
+     ESSAI arrêts faute de mémoire 0
+     ESSAI pic du conteneur 3832176640
+     ESSAI réseau fermé
+     ESSAI résultat * 
+     ESSAI code 1
+KO   C1-6 construire-image : code : 1 (attendu : 0)

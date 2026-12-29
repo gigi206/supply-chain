@@ -33,3 +33,9 @@ Ajoutés après l'accord (« Oui », 2026-12-29T21:42:09Z) et avant tout passage
 - Les pods jouent les scripts des tâches tels quels, derrière une enveloppe qui affiche les résultats. Celle de la construction relève aussi la mémoire de l'invité, essaie de joindre Zot (échec attendu), puis attend que l'image soit copiée sur l'hôte.
 - Version `v2.11.9` attendue dans le SBOM de l'image ramenée (confiance haute).
 - Écart avec Tekton : les deux étapes de `preparer-entrees` sont un conteneur d'initialisation puis un conteneur ; l'ordre est le même.
+
+## Passage 3 de l'essai
+
+Écrit le 2026-12-29T22:09:12Z. Passage 1 : arrêté au dry-run, limites absentes du pod, rien créé. **Passage 2 : C1-6 non tenu**, « no space left on device ». Kata ignore la taille déclarée du dossier en mémoire et donne la moitié de la mémoire de l'invité (2988 Mo). Mon banc de l'hôte montait 4096 Mo d'office et ne pouvait pas le voir.
+
+Remède : la tâche redonne au dossier ses 4 Gio, puis relit la taille ; mémoire inchangée. Essayé dans le pod du passage 2 (4096 Mo relus). Attendus du passage 3 : C1-6, C1-7 et C1-8 tenus, aucun arrêt faute de mémoire (confiance moyenne).
