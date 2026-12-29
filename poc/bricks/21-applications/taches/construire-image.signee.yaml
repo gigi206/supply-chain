@@ -1,0 +1,99 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  annotations:
+    tekton.dev/signature: MEUCIQDsizaND2xQ+BKZF6GnZmNp8rB4RV6EQWnmLfqAvSMu2wIgVaOAHsRGDp9SGiTMj/Om4P1BIHtBskSa8NBKXBdeHnE=
+  name: construire-image
+spec:
+  params:
+  - name: version
+    type: string
+  results:
+  - name: DIGEST_CONSTRUIT
+    type: string
+  steps:
+  - env:
+    - name: VERSION
+      value: $(params.version)
+    image: sc-stockage.poc.test:5000/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b
+    name: construire
+    resources:
+      limits:
+        cpu: "2"
+        memory: 6Gi
+      requests:
+        cpu: "2"
+        memory: 6Gi
+    script: |
+      #!/bin/sh
+      set -eu
+      printf '%s\n' "$VERSION" | grep -qxE 'v[0-9]+\.[0-9]+\.[0-9]+' && [ "$(printf '%s\n' "$VERSION" | wc -l)" = 1 ] || { echo "version invalide : $VERSION" >&2; exit 1; }
+      e=$(workspaces.entrees.path)
+      ! touch "$e/.ecriture" 2> /dev/null || { echo "workspace entrees inscriptible" >&2; exit 1; }
+      mkdir -p /tmp/run /tmp/df
+      i=$(sed -n 's/.*"digest": *"\(sha256:[0-9a-f]\{64\}\)".*/\1/p' "$e/builder/index.json")
+      [ "$i" = sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 ] || { echo "layout de l'image de build : $i" >&2; exit 1; }
+      n=0
+      for f in "$e"/builder/blobs/sha256/*; do
+        [ "$(sha256sum < "$f" | cut -c1-64)" = "${f##*/}" ] || { echo "blob altéré : ${f##*/}" >&2; exit 1; }
+        n=$((n + 1))
+      done
+      cat > /tmp/df/Dockerfile <<'FIN'
+      # caddy : binaire compilé sans réseau dans l'image de build de la plateforme (contexte nommé « builder », épinglé par digest),
+      # fermeture montée en lecture seule (contexte nommé « deps »), image finale minimale. Écrite pour la brique 21 : l'amont n'a pas
+      # de Dockerfile dans son dépôt. Étiquettes de compilation de l'amont (.goreleaser.yml) ; version par CustomVersion, prévue par
+      # l'amont (caddy.go) : ses sources ne sont pas modifiées. VERSION est donnée par la pipeline signée.
+      # Pas de -trimpath, et main.version en plus : Go n'inscrit -ldflags dans le binaire que sans -trimpath, et Syft y lit la version par
+      # main.version (variable absente de caddy : l'éditeur de liens l'ignore, seule l'option inscrite compte ; vu avec Syft 1.38.0).
+      # Sans cela, caddy est « UNKNOWN » dans le SBOM et aucun avis le visant n'est vu (resultats/caddy-grype.log). Les
+      # chemins inscrits sont ceux de l'image de build (/src, /tmp/mod, /usr/local/go) : fixes, donc sans effet sur la reproductibilité.
+      FROM builder AS build
+      ARG VERSION
+      WORKDIR /src
+      COPY . .
+      RUN --network=none --mount=type=bind,from=deps,target=/deps \
+          GOPROXY=file:///deps/deps/gomod/pkg/mod/cache/download GOMODCACHE=/tmp/mod GOCACHE=/tmp/cache \
+          go build -tags nobadger,nomysql,nopgx -buildvcs=false \
+          -ldflags "-s -w -buildid= -X github.com/caddyserver/caddy/v2.CustomVersion=${VERSION:?} -X main.version=${VERSION:?}" -o /out/caddy ./cmd/caddy
+
+      FROM scratch
+      COPY --from=build /out/caddy /caddy
+      USER 65532:65532
+      ENTRYPOINT ["/caddy"]
+      FIN
+      [ "$(sha256sum < /tmp/df/Dockerfile | cut -c1-64)" = df501707393a40dff997eb25256157d4a068c6ea2fed85ceef662d9816300735 ] || { echo "Dockerfile différent de la recette de caddy (brique 21)" >&2; exit 1; }
+      echo "invité : $(nproc) vCPU, $(awk '/MemTotal/ {print $2}' /proc/meminfo) kB ; racine de BuildKit : $(awk '$2 == "/bk" {print $3}' /proc/mounts) ; image de build $i, $n blobs conformes"
+      echo "entrees : $(awk -v p="$e" '$2 == p {print $3, $4}' /proc/mounts) ; écriture refusée"
+      mount -o remount,size=4096m /bk
+      m=$(df -m /bk | awk 'END {print $2}')
+      [ "$m" = 4096 ] || { echo "tmpfs de BuildKit : $m Mo au lieu de 4096" >&2; exit 1; }
+      buildkitd --oci-worker-snapshotter=native --addr unix:///tmp/run/bk.sock --root /bk > /tmp/bkd.log 2>&1 &
+      k=$!
+      for _ in $(seq 30); do buildctl --addr unix:///tmp/run/bk.sock debug workers > /dev/null 2>&1 && break; sleep 1; done
+      t=$(date +%s)
+      buildctl --addr unix:///tmp/run/bk.sock build --frontend dockerfile.v0 --no-cache --opt build-arg:SOURCE_DATE_EPOCH=0 --opt build-arg:VERSION="$VERSION" \
+        --local context="$e/src" --local dockerfile=/tmp/df --opt filename=Dockerfile \
+        --oci-layout magasin="$e/builder" --opt context:builder=oci-layout://magasin@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 \
+        --local deps="$e/deps" --opt context:deps=local:deps \
+        --output type=oci,dest=$(workspaces.sortie.path)/image.tar,rewrite-timestamp=true
+      d=$(tar -xOf $(workspaces.sortie.path)/image.tar index.json | sed -n 's/.*"digest": *"\(sha256:[0-9a-f]\{64\}\)".*/\1/p')
+      echo "construction en $(($(date +%s) - t)) s : $d ; tmpfs de BuildKit $(du -sm /bk | cut -f1) Mo"
+      kill $k 2> /dev/null || true; wait $k 2> /dev/null || true
+      printf '%s' "$d" > $(results.DIGEST_CONSTRUIT.path)
+    securityContext:
+      allowPrivilegeEscalation: true
+      privileged: true
+      runAsNonRoot: false
+      runAsUser: 0
+    volumeMounts:
+    - mountPath: /bk
+      name: buildkit
+  volumes:
+  - emptyDir:
+      medium: Memory
+      sizeLimit: 4Gi
+    name: buildkit
+  workspaces:
+  - name: entrees
+    readOnly: true
+  - name: sortie

@@ -1,0 +1,40 @@
+# caddy-plateforme.sh signer-caddy, 2026-12-29T22:34:09Z, HEAD 1e587354, script 04468906ac6d0a3a
+accord du propriétaire, recopié : « Oui »
+OK   référence épinglée tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135 : 1
+OK   référence épinglée tekton/tasks/prefetch-gomod@sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c : 1
+OK   référence épinglée plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 : 1
+OK   référence épinglée plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : 1
+OK   référence épinglée plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : 1
+OK   référence épinglée amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b : 1
+OK   référence épinglée tekton/pipelines/builder-sbuild@sha256:25756fe74e7054fdbc458f66843d849bdc72c323f3b887a0288fc89c85af8e13 : 1
+OK   pipeline : variables restantes : 0
+OK   preparer-entrees : modèle suivi : suivi et égal à HEAD
+OK   preparer-entrees : lignes du modèle sans variable, toutes dans le rendu : 0
+OK   construire-image : modèle suivi : suivi et égal à HEAD
+OK   construire-image : lignes du modèle sans variable, toutes dans le rendu : 0
+OK   C2-1 preparer-entrees : fichier essayé en pod : b6aaa016d57649cd76aeaf2abad662f495d83817202cfc8a02e38b9a56b3e84c
+OK   C2-1 construire-image : fichier essayé en pod : 7dc649bfefb318ea8fabed0b0c8709eab1591c4b37f9cb235cce70770e2784ac
+OK   preparer-entrees : signature vérifiée avant écriture : acceptée
+preparer-entrees : signé à 2026-12-29T22:34:10Z
+OK   preparer-entrees : signature vérifiée par la clé publique des tâches : acceptée
+OK   preparer-entrees : la copie altérée diffère : oui
+OK   preparer-entrees : copie altérée refusée : refusée
+OK   preparer-entrees : contenu signé = fichier essayé ou rendu : égal
+BUNDLE PRÉDIT preparer-entrees : sc-stockage.poc.test:5000/tekton/tasks/preparer-entrees@sha256:3883ee292b2c12c79f08d0da9957585742b72795f1a9b38617a7f1e8f33d4250
+OK   construire-image : signature vérifiée avant écriture : acceptée
+construire-image : signé à 2026-12-29T22:34:11Z
+OK   construire-image : signature vérifiée par la clé publique des tâches : acceptée
+OK   construire-image : la copie altérée diffère : oui
+OK   construire-image : copie altérée refusée : refusée
+OK   construire-image : contenu signé = fichier essayé ou rendu : égal
+BUNDLE PRÉDIT construire-image : sc-stockage.poc.test:5000/tekton/tasks/construire-image@sha256:37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b
+OK   pipeline caddy : variables restantes : 0
+OK   pipeline caddy : références par digest : 5
+OK   caddy : signature vérifiée avant écriture : acceptée
+caddy : signé à 2026-12-29T22:34:12Z
+OK   caddy : signature vérifiée par la clé publique des tâches : acceptée
+OK   caddy : la copie altérée diffère : oui
+OK   caddy : copie altérée refusée : refusée
+OK   caddy : contenu signé = fichier essayé ou rendu : égal
+BUNDLE PRÉDIT caddy : sc-stockage.poc.test:5000/tekton/pipelines/caddy@sha256:2b0828e80efaacb085babfed0f0c05af77dc1766150a24e164719643f44cd98e
+# fin de l'étape signer-caddy : 2026-12-29T22:34:13Z
