@@ -1,0 +1,27 @@
+# répétition de pousser-builder.sh, 2026-12-29T23:37:59Z, script 11851fdb6e83c4d1
+OK   sans accord : refus : 1 1
+OK   PREDITS hors répétition : refus : 1 PREDITS : répétition seulement
+OK   départ : 1.26.11 dans le Zot jetable : sha256:8c11e856
+## refus
+OK   digest prédit différent : arrêt, rien poussé : 1 1 absente
+OK   mauvais mot de passe : échec dit, rien dans Zot : 1 1 absente
+## sain
+  # image de build Go 1.26.12 vers 127.0.0.1:5083/plateforme/builder-go-voie-d, 2026-12-29T23:38:29Z, 54169ffc, RÉPÉTITION
+  accord du propriétaire (verbatim) : « répétition »
+  OK   assemblage a = digest prédit : sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
+  OK   assemblage b = digest prédit : sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
+  ## 127.0.0.1:5083/plateforme/builder-go-voie-d
+  OK   étiquette go1.26.12 absente avant : 0
+  OK   étiquette go1.26.11 avant : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+  OK   poussée : 0
+  OK   relue en anonyme par étiquette : sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
+  OK   couche relue = couche assemblée : sha256:790da3f42dbef0e41d822cfa8e34daf1f48bd1339426c54580de14aae02ad32e
+  OK   étiquette go1.26.11 inchangée : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+  ## bilan : 8 contrôles, 0 écart(s), 2026-12-29T23:38:46Z
+OK   sain : 0
+## refus après coup
+OK   étiquette déjà prise : arrêt : 1 1 1
+OK   à la fin : deux étiquettes, l'ancienne intacte : go1.26.11 go1.26.12 sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+OK   mot de passe absent des journaux : 0
+OK   dossier de travail effacé : oui
+## bilan : 10 contrôles, 0 écart(s), 2026-12-29T23:39:04Z

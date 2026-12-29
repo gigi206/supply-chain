@@ -1,0 +1,12 @@
+# noms cités par l'introduction du copyright, fichiers liés de go1.26.12, binaire 7681a3d1d48128fb
+fichiers liés : 702
+OK   Stephen L. Moshier : []
+OK   Lucent Technologies : ['runtime/memmove_amd64.s']
+OK   Vita Nuova : ['runtime/memmove_amd64.s']
+OK   Russ Cox : []
+OK   Bruce Ellis : []
+OK   Forsyth : []
+OK   Sun Microsystems : ['math/log.go']
+OK   The fiat-crypto Authors : ['crypto/internal/fips140/edwards25519/scalar.go']
+OK   placed in the public domain : ['crypto/internal/fips140/aes/aes_generic.go']
+## bilan : 9 contrôles, 0 écart(s)

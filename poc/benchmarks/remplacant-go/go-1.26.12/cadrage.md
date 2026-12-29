@@ -195,6 +195,26 @@ I1, I2, D1 et D2 sont faits. [Banc](resultats/banc-1.26.11-1.26.12.log) : 20 con
 1. I3 : `ACCORD='…' bash poc/benchmarks/remplacant-go/go-1.26.12/pousser-builder.sh <journal>` ;
 2. I4 : dans un clone à part, `SIGNER=construire-image BUILDER=…@sha256:c0499d43… construction.sh taches` (lit la clé des tâches et le mot de passe de
    `poc-ecriture`), puis la référence neuve ajoutée à la liste revue, sur la principale, et posée dans la porte ;
-3. I5 : `construction.sh construire provenance` avec `APP_REF=sha256:96f729be…` ; cible du scan et Job ; bascule du gabarit ; porte.
+3. I5 : `prov.json` mis à part, puis `construction.sh construire provenance` avec `APP_REF=sha256:96f729be…` ; cible du scan et Job ; bascule du gabarit ; porte.
 
 Il faut encore écrire les variantes de `porte-taches.sh` et de `scan-cible.sh` de la 07c (elles portent les anciennes valeurs).
+
+### Corrections après relecture (2026-12-29T23:44:10Z)
+
+- **Étiquette `go1.26.11`** : la première version de `pousser-builder.sh` l'exigeait dans Zot. Or Zot a été refait par le rejeu du 01/12, et
+  `voie-d.sh` ne pousse que sous `a` et `b` ; `go1.26.11` venait de la 07c. La répétition ne le montrait pas : elle posait elle-même cette
+  étiquette. Le script cherche maintenant `8c11e856` par digest et exige que toutes les étiquettes présentes gardent le leur. Répétition
+  refaite avec `a` et `b` : 11 contrôles, 0 écart, dont l'arrêt si `8c11e856` manque (journal précédent gardé, `-passage3`).
+- **Images d'essai de la 08** : `epingler.py` les passait à la nouvelle image sans le dire. Leur digest est aussi dans la tâche signée
+  `publier-essai` : les changer demande une signature de plus, une entrée de plus dans la liste revue (`preuves.sh:1210` lit cette tâche dans la
+  liste) et un cas de posture à repointer. En 07c, le propriétaire avait choisi « Un seul digest ». C'est maintenant une clé à part,
+  `image_essais` : absente, sept scripts restent en 1.26.11 et les essais aussi. **Choix du propriétaire, à poser avant I4.**
+- **`construction.sh provenance` réécrit `08/travail/construction/prov.json`**, lu par les bancs de closure. `RESULTATS=` ne déplace que les
+  journaux, et `CONFIANCE_DIR=` déplacerait aussi les secrets : avant I5, copier ce fichier à part et y faire pointer les bancs.
+- **Licences** : les faits par nom de l'introduction du `copyright` sont remesurés sur les 702 fichiers
+  ([journal](resultats/noms-copyright-1.26.12.log)) : 9 contrôles, 0 écart. `copyright-go-amont.sh` exige encore 701 fichiers : à porter en D3.
+- **Binaire du deb `7681a3d1`** : prédit avec le `strip` de l'hôte, pas celui du chroot Debian. Le témoin 1.26.11 tient, rien de plus.
+- **Layout de référence** : `banc.sh` a effacé celui de `96f729be`. Il faudra le refaire dans `w/b04-1.26.12/app-layout` avant I8. La
+  prédiction de l'image par la voie D (`predire-voie-d.sh`) n'est pas portée non plus.
+- **Module et archive** : les scripts de la principale les lisent sous `~/.cache/supply-chain-poc`. Les y copier demande un accord.
+- **Côté deb, seuls D1 et D2 sont faits** ; D3 à D9 n'ont que leur carte.

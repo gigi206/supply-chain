@@ -1,0 +1,30 @@
+# epingler.py avec des valeurs FICTIVES, 2026-12-29T23:25:20Z, principale f45875a1, script 744c33ec06180659
+## toutes les clés
+base f45875a1 : 25 remplacements sur 25, 29 occurrences, une tâche ajoutée à mise.toml ; appliqué et inversé : conforme
+code 0
+anciennes valeurs restantes sur les lignes neuves : 0
++[tasks."outils:go-1.26.12"]
++description = "Go 1.26.12 comme module golang.org/toolchain, vérifié par sum.golang.org (reconstruction de sample-app ; 1.26.11 gardée pour caddy)"
++run = '''
++set -eu
++GOMODCACHE="$POC_OUTILS/gomodcache" GOTOOLCHAIN=go1.26.12 GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org go version
++"$POC_OUTILS/gomodcache/golang.org/toolchain@v0.0.1-go1.26.12.linux-amd64/bin/go" version
++'''
++
+lignes retirées de mise.toml : 0
+## par étapes : après I2, ni invocation ni deb
+base f45875a1 : 23 remplacements sur 25, 27 occurrences, une tâche ajoutée à mise.toml ; appliqué et inversé : conforme
+  sauté, clé « deb » absente : poc/bricks/07a-sbom-grype/g7-etat.sh
+  sauté, clé « invocation » absente : poc/bricks/10-independent-replay/replay.sh
+code 0
+## témoin : compte attendu faussé
+KO   poc/bricks/08-trust-plane/tekton.sh : f5e6bcb0e0fb4c88608f5d6148b2825c97018453 vu 5 fois, attendu 4
+ARRÊT : 1 écart(s), rien écrit
+code 1
+## témoin : digest tronqué
+ARRÊT : valeur mal formée : image
+code 1
+## témoin : version seule
+ARRÊT : clés attendues : version, et au moins une de ['archive', 'binaire_image', 'deb', 'image', 'image_de_build', 'invocation']
+code 1
+correctifs écrits par les témoins : 0

@@ -2,7 +2,9 @@
 # Passage à Go 1.26.12, étape I3 : image de build de la voie D en Go 1.26.12, poussée dans Zot sous une étiquette NEUVE (go1.26.12).
 # SUR ACCORD NOMMÉ (ACCORD='<réponse>', recopiée au journal). Lit, sans l'afficher, le mot de passe du compte poc-ecriture.
 # Copie de 07c/pousser-builder.sh : assemblage deux fois sur un registre jetable local, digest exigé = predits.tsv, puis layout OCI et
-# crane push avec vérification TLS. Rien n'est poussé si un contrôle a échoué. 8c11e856 (go1.26.11) reste : caddy en dépend.
+# crane push avec vérification TLS. Rien n'est poussé si un contrôle a échoué. 8c11e856 (Go 1.26.11) reste : caddy en dépend. Il est
+# cherché par DIGEST : depuis le rejeu du 01/12, voie-d.sh l'a poussé sous « a » et « b », pas sous « go1.26.11 » (étiquette de la 07c).
+# Toutes les étiquettes présentes avant doivent garder leur digest après.
 # Répétition (REPETITION=1) : cible Z_REP sur 127.0.0.1 seulement, faux mot de passe donné par MDP_REP ; TLS non exercé.
 # Usage (racine du dépôt) : ACCORD='…' bash <ce fichier> <journal>
 set -uo pipefail
@@ -50,7 +52,9 @@ done
 echo "## $Z"
 tags=$(anon ls "${ins[@]}" "$Z" 2>"$W/err") || cat "$W/err"
 attendu "étiquette go$V absente avant" "$(grep -cx "go$V" <<< "$tags")" 0
-attendu "étiquette go1.26.11 avant" "$(anon digest "${ins[@]}" "$Z:go1.26.11" 2>&1)" "$ANCIEN"
+attendu "image de build de Go 1.26.11 présente, par digest" "$(anon digest "${ins[@]}" "$Z@$ANCIEN" 2>/dev/null || echo absente)" "$ANCIEN"
+etat() { local t; for t in $(anon ls "${ins[@]}" "$Z" 2>/dev/null | sort); do [ "$t" = "go$V" ] || echo "$t=$(anon digest "${ins[@]}" "$Z:$t" 2>/dev/null | cut -c8-19)"; done | paste -sd" "; }
+avant=$(etat); echo "étiquettes avant : $avant"
 if [ "$KO" = 0 ]; then
   (umask 077 && mkdir -p "$W/docker" && printf '{"auths":{"%s":{"auth":"%s"}}}\n' "$HOTE" "$(printf '%s:%s' poc-ecriture "$(cat "$MDP")" | base64 -w0)" > "$W/docker/config.json")
   "$CR" pull --insecure --format=oci "$R/builder@$ATT" "$W/layout" > "$W/err" 2>&1 || cat "$W/err"
@@ -59,7 +63,8 @@ if [ "$KO" = 0 ]; then
   attendu "poussée" "$c" 0
   attendu "relue en anonyme par étiquette" "$(anon digest "${ins[@]}" "$Z:go$V" 2>&1)" "$ATT"
   attendu "couche relue = couche assemblée" "$(anon manifest "${ins[@]}" "$Z@$ATT" | jq -r '.layers[0].digest')" "$("$CR" manifest --insecure "$R/builder@$ATT" | jq -r '.layers[0].digest')"
-  attendu "étiquette go1.26.11 inchangée" "$(anon digest "${ins[@]}" "$Z:go1.26.11" 2>&1)" "$ANCIEN"
+  attendu "autres étiquettes inchangées" "$(etat)" "$avant"
+  attendu "image de build de Go 1.26.11 toujours là" "$(anon digest "${ins[@]}" "$Z@$ANCIEN" 2>/dev/null || echo absente)" "$ANCIEN"
 else echo "RIEN POUSSÉ : écart avant la poussée"; fi
 echo "## bilan : $N contrôles, $KO écart(s), $(date -u +%FT%TZ)"
 } > "$J" 2>&1

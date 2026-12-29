@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Répétition de pousser-builder.sh sur un Zot jetable (127.0.0.1:5083) avec comptes : lecture anonyme, écriture au seul poc-ecriture
-# (mot de passe fictif). Il reçoit d'abord l'image de build de Go 1.26.11, refaite ici. Limite : pas de TLS, droits simplifiés.
+# (mot de passe fictif). Il reçoit d'abord l'image de build de Go 1.26.11, refaite ici,
+# sous les étiquettes « a » et « b », comme voie-d.sh. Limite : pas de TLS, droits simplifiés.
 # Usage (racine du dépôt) : bash <ce fichier> <journal>
 set -uo pipefail
 export LC_ALL=C; umask 022   # les modes entrent dans le digest
@@ -26,21 +27,22 @@ dig() { DOCKER_CONFIG=$W/vide "$CR" digest --insecure "$Z:$1" 2>/dev/null || ech
 echo "# répétition de pousser-builder.sh, $(date -u +%FT%TZ), script $(sha256sum < "$h/pousser-builder.sh" | cut -c1-16)"
 env -u ACCORD bash "$h/pousser-builder.sh" "$W/j/sans" > "$W/j/sans.out" 2>&1; attendu "sans accord : refus" "$? $(grep -c 'accord du propriétaire requis' "$W/j/sans.out")" "1 1"
 PREDITS=/dev/null ACCORD=x bash "$h/pousser-builder.sh" "$W/j/pre" > "$W/j/pre.out" 2>&1; attendu "PREDITS hors répétition : refus" "$? $(cat "$W/j/pre.out")" "1 PREDITS : répétition seulement"
+jouer vide; attendu "Zot sans l'image de build de Go 1.26.11 : arrêt" "$CODE $(grep -c '^KO   image de build de Go 1.26.11 présente' "$W/j/vide") $(grep -c '^RIEN POUSSÉ' "$W/j/vide")" "1 1 1"
 r=$W/v/racine; mkdir -p "$r/bin" "$r/usr/local" "$r/tmp"; install -m 0755 "$BB" "$r/bin/busybox"
 for a in $("$BB" --list); do [ "$a" = busybox ] || ln -s busybox "$r/bin/$a"; done
 cp -a "$O/gomodcache/golang.org/toolchain@v0.0.1-go1.26.11.linux-amd64" "$r/usr/local/go"; chmod -R u+w "$r/usr/local/go"; chmod 1777 "$r/tmp"
 tar --sort=name --format=posix --pax-option=exthdr.name=%d/PaxHeaders/%f,delete=atime,delete=ctime --mtime=@0 --owner=0 --group=0 --numeric-owner -C "$r" -cf "$W/v.tar" bin tmp usr
 export DOCKER_CONFIG=$W/doc
-"$CR" append --insecure --oci-empty-base -f "$W/v.tar" -t "$Z:go1.26.11" >/dev/null 2>&1
-"$CR" mutate --insecure "$Z:go1.26.11" --set-platform linux/amd64 -t "$Z:go1.26.11" -e PATH=/usr/local/go/bin:/bin -e HOME=/tmp -e CGO_ENABLED=0 -e GOTOOLCHAIN=local -e GOFLAGS=-mod=readonly -e GOSUMDB=off >/dev/null 2>&1
-unset DOCKER_CONFIG; V=$(dig go1.26.11); attendu "départ : 1.26.11 dans le Zot jetable" "${V:0:15}" sha256:8c11e856
+"$CR" append --insecure --oci-empty-base -f "$W/v.tar" -t "$Z:a" >/dev/null 2>&1
+"$CR" mutate --insecure "$Z:a" --set-platform linux/amd64 -t "$Z:a" -e PATH=/usr/local/go/bin:/bin -e HOME=/tmp -e CGO_ENABLED=0 -e GOTOOLCHAIN=local -e GOFLAGS=-mod=readonly -e GOSUMDB=off >/dev/null 2>&1
+"$CR" tag --insecure "$Z:a" b >/dev/null 2>&1; unset DOCKER_CONFIG; V=$(dig a); attendu "départ : 1.26.11 dans le Zot jetable" "${V:0:15}" sha256:8c11e856
 echo "## refus"
 sed 's/^image_de_build\t...../image_de_build\t00000/' "$h/predits.tsv" > "$W/pre.tsv"; PRE=$W/pre.tsv; jouer predit; unset PRE
 attendu "digest prédit différent : arrêt, rien poussé" "$CODE $(grep -c '^RIEN POUSSÉ' "$W/j/predit") $(dig go1.26.12)" "1 1 absente"
 M=$W/mdp-faux; jouer mdp; unset M; attendu "mauvais mot de passe : échec dit, rien dans Zot" "$CODE $(grep -c '^KO   poussée' "$W/j/mdp") $(dig go1.26.12)" "1 1 absente"
 echo "## sain"; jouer sain; sed 's/^/  /' "$W/j/sain"; attendu "sain" "$CODE" 0
 echo "## refus après coup"; jouer deux; attendu "étiquette déjà prise : arrêt" "$CODE $(grep -c '^KO   étiquette go1.26.12 absente avant' "$W/j/deux") $(grep -c '^RIEN POUSSÉ' "$W/j/deux")" "1 1 1"
-attendu "à la fin : deux étiquettes, l'ancienne intacte" "$(DOCKER_CONFIG=$W/vide "$CR" ls --insecure "$Z" | sort | tr '\n' ' ')$(dig go1.26.11)" "go1.26.11 go1.26.12 $V"
+attendu "à la fin : les anciennes étiquettes intactes" "$(DOCKER_CONFIG=$W/vide "$CR" ls --insecure "$Z" | sort | tr '\n' ' ')$(dig a) $(dig b)" "a b go1.26.12 $V $V"
 attendu "mot de passe absent des journaux" "$(grep -rlF -e "$(cat "$W/mdp")" -e "$(printf 'poc-ecriture:%s' "$(cat "$W/mdp")" | base64 -w0)" "$W/j" | wc -l)" 0
 attendu "dossier de travail effacé" "$(test -e "$B/pousser-builder" && echo non || echo oui)" oui
 echo "## bilan : $N contrôles, $KO écart(s), $(date -u +%FT%TZ)"
