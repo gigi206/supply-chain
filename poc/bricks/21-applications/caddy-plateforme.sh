@@ -34,7 +34,7 @@ CLE_CHAINS=$here/resultats/chains-cle-publique.pem
 GRAF=https://${REG_HOTE%:*}:3001
 NS=builds; NET=supply-chain-poc; VMS="sc-stockage sc-confiance sc-build"
 MEM_AUTRES=5500 MEM_MIN=3000 DISQUE_SEUIL=15360 ECARTS=0
-BESOIN_MO=1400                  # sc-build : fermeture 191 Mo écrite quatre fois, entrées et image 290 Mo, marge
+BESOIN_MO=1400                  # sc-build, prefetch : fermeture 191 Mo écrite plusieurs fois, marge (essai : voir l'étape)
 VERSION=v2.11.9 COMMIT=0d98caea58f794f88e709b1bef2880996a471bca
 SOURCE=https://sc-stockage.poc.test:3000/workspace/caddy.git
 DEPOT=builds/fermetures/caddy D_PIPE=tekton/pipelines/prefetch-caddy ETIQ=21
@@ -322,6 +322,7 @@ etape_essai() {
   for x in preparer-entrees construire-image; do echo "TÂCHE ESSAYÉE $x : sha256 $(sha "$T/$x.yaml") (fichier à signer tel quel au second envoi)"; done
   for x in "pod/$POD_P" "pod/$POD_C" "pvc/$PVC"; do attendu "$x absent" "$(kc get -n "$NS" "$x" --ignore-not-found -o name)" ""; done
   for x in pvc pod-preparer pod-construire; do kc create --dry-run=server -f "$T/$x.json" > /dev/null || { echo "KO   dry-run serveur refusé : $x, rien n'est créé" >&2; exit 1; }; echo "OK   dry-run serveur : $x"; done
+  BESOIN_MO=500   # entrées 271 Mo, image 18 Mo, clone 49 Mo, marge ; BuildKit écrit en mémoire. Seuil de place inchangé
   gardes
   kc create -f "$T/pvc.json" > /dev/null; garder "uid-pvc-${PASSAGE:-1}" "$PVC $(kc get pvc -n "$NS" "$PVC" -o jsonpath='{.metadata.uid}')"
   kc create -f "$T/pod-preparer.json" > /dev/null; garder "uid-preparer-${PASSAGE:-1}" "$POD_P $(kc get pod -n "$NS" "$POD_P" -o jsonpath='{.metadata.uid}')"

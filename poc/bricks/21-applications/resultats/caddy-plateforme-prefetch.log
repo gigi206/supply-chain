@@ -1,0 +1,54 @@
+# caddy-plateforme.sh prefetch, 2026-12-29T21:54:22Z, HEAD 11c6fe1f, script 7584d33902311237
+accord du propriétaire, recopié : « Oui »
+OK   référence épinglée tekton/tasks/publier-fermeture@sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135 : 1
+OK   référence épinglée tekton/tasks/prefetch-gomod@sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c : 1
+OK   référence épinglée plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 : 1
+OK   référence épinglée plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : 1
+OK   référence épinglée plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : 1
+OK   référence épinglée amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b : 1
+OK   référence épinglée tekton/pipelines/builder-sbuild@sha256:25756fe74e7054fdbc458f66843d849bdc72c323f3b887a0288fc89c85af8e13 : 1
+OK   pipeline : variables restantes : 0
+OK   preparer-entrees : modèle suivi : suivi et égal à HEAD
+OK   preparer-entrees : lignes du modèle sans variable, toutes dans le rendu : 0
+OK   construire-image : modèle suivi : suivi et égal à HEAD
+OK   construire-image : lignes du modèle sans variable, toutes dans le rendu : 0
+OK   c1-prefetch-caddy-1 absent : 
+OK   dry-run serveur admis
+  images annoncées par le nœud : 35 (borne 50) ; la plus petite : 320805 octets
+  image plateforme/outils-prefetch@sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc : présente sur sc-build
+  image plateforme/outils-horodatage@sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0 : présente sur sc-build
+  image amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b : présente sur sc-build
+sc-build : 5913 Mio libres sur 30032 ; besoin 1400 Mio ; resterait 15 % ; purge d'images sous 15 %
+OK   place de sc-build
+OK   sc-build, Cilium et CoreDNS prêts depuis 300 s (305 s) : oui
+mémoire : 31991 Mo disponibles ; seuil 21007 = VM à démarrer 0 + croissance possible des VM en marche 12507 + autres charges 5500 + marge 3000 ; /home : 43023 Mo libres (seuil 15360)
+OK   seuils de l'hôte
+c1-prefetch-caddy-1 créé à 2026-12-29T21:57:45Z, uid 154d0ffd-b6c7-49c6-81f0-ffbd492f17db
+### c1-prefetch-caddy-1-prefetch, pod c1-prefetch-caddy-1-prefetch-pod
+     2026/12/29 21:57:52 Decoded script /tekton/scripts/script-0-h4wnv
+     hermeto 0.64.0 ; go version go1.26.10 linux/amd64 ; git version 2.51.2 ; commit 0d98caea58f794f88e709b1bef2880996a471bca
+     2026-12-29 21:57:58,635 INFO Fetching the gomod dependencies at subpath .
+     2026-12-29 21:57:58,683 INFO Using registry proxy https://proxy.golang.org for registry dependencies
+     2026-12-29 21:58:21,448 INFO All dependencies fetched successfully \o/
+     fermeture : 1191 fichiers, 194396 Kio
+     2026/12/29 21:57:50 Entrypoint initialization
+### c1-prefetch-caddy-1-publier, pod c1-prefetch-caddy-1-publier-pod
+     2026/12/29 21:58:24 Entrypoint initialization
+     2026/12/29 21:58:25 Decoded script /tekton/scripts/script-0-fj9th
+     publiée : sc-stockage.poc.test:5000/builds/fermetures/caddy@sha256:175d4bc4b07fe7aaeb39644a263dbaa4f659072296c4180de0a37be50094b15a (1192 couches, relue en lecture anonyme) ; SBOM de Hermeto non publié : ef9018742c89aada6373094d6aa01d44f64891b825fb55dfb6e4b8
+OK   C1-1 c1-prefetch-caddy-1 : True|Succeeded
+  durée : 416 s
+FERMETURE : sc-stockage.poc.test:5000/builds/fermetures/caddy@sha256:175d4bc4b07fe7aaeb39644a263dbaa4f659072296c4180de0a37be50094b15a
+OK   C1-2 fermeture de la plateforme et de l'hôte : fichiers : 1192
+OK   C1-2 fichiers différents : 0
+OK   C1-4 PipelineRun signé par Chains : true
+OK   C1-4 enveloppes vérifiées par la clé de Chains : 2
+OK   C1-4 enveloppe de ce PipelineRun : 1
+OK   C1-4 sujet : sc-stockage.poc.test:5000/builds/fermetures/caddy@sha256:175d4bc4b07fe7aaeb39644a263dbaa4f659072296c4180de0a37be50094b15a
+OK   C1-4 source et commit : 0d98caea58f794f88e709b1bef2880996a471bca
+OK   C1-4 dépendance 5e7e5662 : true
+OK   C1-4 dépendance 7fa92ad3 : true
+OK   C1-4 dépendance 68e0ae70 : true
+OK   C1-4 dépendance a9398a6a : true
+OK   C1-4 horodatages : 2
+# fin de l'étape prefetch : 2026-12-29T22:05:20Z

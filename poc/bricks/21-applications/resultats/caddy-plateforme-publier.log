@@ -1,0 +1,10 @@
+# caddy-plateforme.sh publier, 2026-12-29T21:54:17Z, HEAD 11c6fe1f, script 7584d33902311237
+accord du propriétaire, recopié : « Oui »
+OK   pipeline signée : suivi et égal à HEAD
+OK   signature : acceptée
+OK   étiquettes de tekton/pipelines/prefetch-caddy avant : 0
+OK   bundle poussé = digest calculé sur l'hôte : sha256:a9398a6a96350993e0827fc3c9516ec3e8425e027d0dab6f423e100078ba9516
+OK   seconde poussée, même digest : sha256:a9398a6a96350993e0827fc3c9516ec3e8425e027d0dab6f423e100078ba9516
+OK   relu en anonyme par étiquette : sha256:a9398a6a96350993e0827fc3c9516ec3e8425e027d0dab6f423e100078ba9516
+BUNDLE POUSSÉ : sc-stockage.poc.test:5000/tekton/pipelines/prefetch-caddy@sha256:a9398a6a96350993e0827fc3c9516ec3e8425e027d0dab6f423e100078ba9516
+# fin de l'étape publier : 2026-12-29T21:54:20Z
