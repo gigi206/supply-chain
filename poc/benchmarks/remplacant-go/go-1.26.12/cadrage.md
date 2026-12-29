@@ -87,3 +87,59 @@ version vraiment neuve, seulement pour voir le chemin « digests inconnus, 0 ent
 | G-10 | `telecharger.sh` sans accord, avec une empreinte fausse, une signature fausse ou une archive tronquée : refus, et rien n'est gardé |
 
 Pour 1.26.12, après téléchargement : témoin 1.26.11 conforme, digests neufs identiques sur deux constructions, 0 entrée de Go, six entrées de chi.
+
+## Résultats de la répétition (écrits à 2026-12-29T23:19:50Z)
+
+| N° | Verdict | Mesure |
+|---|---|---|
+| G-1 | tenue | `3a7ca1b1` et `f5e6bcb0` redonnés, deux constructions chacun |
+| G-2 | tenue | `e3749c68` et `56f3cd7d`, égaux à la compilation hors BuildKit |
+| G-3 | tenue | `d50ae575` et `8c11e856` redonnés |
+| G-4 | **non tenue telle qu'écrite**, puis corrigée | La compilation seule donne `0388a121`. `dh_strip` réécrit le fichier ensuite ; avec le même `strip`, `ce1a6502` est redonné |
+| G-5 | tenue | Les cinq avis de Go sont vus en 1.26.10 et 1.26.11 ; les six de chi partout |
+| G-6 | tenue | 1.27.5 : six entrées, toutes de chi, 0 de Go |
+| G-7 | tenue | Archive et module : 11 524 fichiers communs, 0 différence ; signature valide ; même binaire avec l'un ou l'autre |
+| G-8 | tenue | Six textes identiques, 701 fichiers liés, aucune notice changée de 1.26.10 à 1.26.11 |
+| G-9 | tenue | 27 remplacements, 31 occurrences, 15 fichiers ; appliqué puis inversé : conforme ; trois témoins refusés |
+| G-10 | tenue | 42 contrôles, 0 écart ; neuf refus jugés sur leur motif, rien gardé |
+
+Journaux dans [resultats/](resultats/). Bancs : [1.26.10 vers 1.26.11](resultats/banc-1.26.10-1.26.11.log) (23 contrôles, 0 écart),
+[1.26.11 vers 1.27.5](resultats/banc-1.26.11-1.27.5.log) (20, 0) ; [archive](resultats/archive-1.26.10-1.26.11.log) (28, 0), avec deux témoins
+qui échouent comme voulu ; [téléchargement](resultats/repetition-telecharger.log) ; [épinglages](resultats/epingler-essai.log).
+
+### Fautes de la session, corrigées après la mesure (journaux `-passageN` gardés)
+
+- Le banc jugeait `bench.sh` sur ses seules lignes KO. Le cache de la brique 03 a perdu `build-apres/sample-app` : `bench.sh` s'arrêtait
+  à son étape 3, sans jouer ses deux essais négatifs, et mon contrôle ne le voyait pas. Il reçoit maintenant le binaire compilé hors
+  BuildKit avec la même version, et le code 0 avec cinq OK est exigé.
+- Nom de dépôt trop court pour `crane` ; compteur perdu dans un sous-shell (répétition du téléchargement).
+- Avec `GOSUMDB=off`, `go` refuse toute toolchain : la répétition passe par une base de sommes signée locale (`sommes/`).
+
+### Ce que la répétition ne prouve pas
+
+- Rien sur 1.26.12 lui-même : ses digests seront prédits après le téléchargement.
+- La clé de sum.golang.org et les vrais serveurs ne sont exercés qu'au vrai téléchargement.
+- Rien dans le cluster : signatures, bundles, runs, porte, scans, OpenPGP, VEX et rejeu n'ont que leur carte.
+- `banc.sh` scanne l'image avec Grype directement : 16 entrées en 1.26.11, contre 11 dans le scan signé (le scan direct ajoute des `CVE`
+  de Go trouvées par CPE). Le nombre « 0 entrée de Go » se compare donc au scan direct seulement.
+
+### Reste à écrire à la main après le téléchargement
+
+Révision 1.0.0-5 (changelog, `copyright` généré), variantes « -5 » des scripts de la 07d, tâches et pipelines à re-signer, liste revue,
+`rejeu.sh`, `entrees-hote.sh` et son layout `w/b04-1.26.12`, relevé de la 20, commentaires des lignes épinglées, qui citent encore 1.26.11.
+
+### Pour information : Go 1.27.5
+
+Il est déjà sur l'hôte et corrige aussi les cinq avis (mesuré ici). Changer de série est un autre choix, hors de la demande : la suite de la
+chaîne n'a pas été étudiée avec lui.
+
+## Prochain pas
+
+```
+ACCORD='<réponse>' bash poc/benchmarks/remplacant-go/go-1.26.12/telecharger.sh relever poc/benchmarks/remplacant-go/go-1.26.12/resultats/telecharger-relever.log
+ACCORD='<réponse>' bash poc/benchmarks/remplacant-go/go-1.26.12/telecharger.sh prendre poc/benchmarks/remplacant-go/go-1.26.12/resultats/telecharger-prendre.log
+```
+
+Quatre lectures externes : `go.dev` (liste des versions, archive, signature), `dl.google.com` si `go.dev` y renvoie, `proxy.golang.org`
+(module), `sum.golang.org` (empreinte). Tailles de 1.26.12 inconnues ; pour 1.26.11, 67 Mo et 72 Mo, 373 Mo une fois le module extrait.
+Le relevé dira aussi s'il existe une version plus récente. Ensuite, toujours à sec : I2 et D2.

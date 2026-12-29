@@ -1,0 +1,61 @@
+# banc de l'hôte, témoin Go 1.26.10, cible Go 1.26.11, 2026-12-29T23:07:08Z, 1c39f81c, script 9489457098f5506d
+buildkit 0.25.2, crane 0.20.6, grype 0.104.1, tar (GNU tar) 1.35
+OK   toolchain 1.26.10 : go version go1.26.10 linux/amd64
+OK   toolchain 1.26.11 : go version go1.26.11 linux/amd64
+## image : bench.sh de la brique 04 (deux constructions sans cache, deux chemins)
+Go 1.26.10 : code 1 en 79 s
+  OK   image de build identique sur 2 builds (sha256:509f03bb8f98616e9ffd374bb8167b3f52f476bc763a840353b66e18f9560a13)
+  OK   image sample-app identique sur 2 builds sans cache, 2 chemins (sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5)
+OK   Go 1.26.10 : image identique sur deux constructions : oui
+OK   Go 1.26.10 : KO de bench.sh hors étape 3 (elle compare au binaire de la 03, en 1.26.10) : 0
+OK   image en Go 1.26.10 = valeur connue : sha256:3a7ca1b14dbf13c6655c500fee01460937c2bee4473e32073459e713707923b5
+OK   binaire de l'image en Go 1.26.10 = valeur connue : e3749c68b6babe6d
+OK   Go 1.26.10 : binaire hors BuildKit, sans réseau = binaire de l'image : e3749c68b6babe6d91a0d8af35aa9bddfe42f09dedafa6877d5ce702c5a69f11
+OK   Go 1.26.10 : version lue dans le binaire : go1.26.10
+Go 1.26.11 : code 1 en 84 s
+  OK   image de build identique sur 2 builds (sha256:06359cd61741fd74fe06d2787a5ca6c5a70a353ae89aaee22b3866209ecd5d4a)
+  OK   image sample-app identique sur 2 builds sans cache, 2 chemins (sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7)
+OK   Go 1.26.11 : image identique sur deux constructions : oui
+OK   Go 1.26.11 : KO de bench.sh hors étape 3 (elle compare au binaire de la 03, en 1.26.10) : 0
+OK   image en Go 1.26.11 = valeur connue : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   binaire de l'image en Go 1.26.11 = valeur connue : 56f3cd7d256562be
+OK   Go 1.26.11 : binaire hors BuildKit, sans réseau = binaire de l'image : 56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2
+OK   Go 1.26.11 : version lue dans le binaire : go1.26.11
+## binaire du deb : debian/rules de la 07d sur l'hôte, sans réseau (GOPROXY=off, vendor)
+Go 1.26.10 : code 0 ; 
+PRÉDIT|1.26.10|binaire du deb|55969785f30fdd3bf75ffbc0729441bafa5d1380df6dea0df50e2845310c46a4
+Go 1.26.11 : code 0 ; 
+KO   binaire du deb en Go 1.26.11 = valeur connue : 0388a1214bdb70a5 (attendu ce1a65029261632b)
+## image de build de la voie D (registre jetable 127.0.0.1:5078)
+2026/12/30 00:10:25 base unspecified, using empty image
+Error: pushing image 127.0.0.1:5078/b:1.26.10-a: parsing reference "127.0.0.1:5078/b:1.26.10-a": could not parse reference: 127.0.0.1:5078/b:1.26.10-a
+Error: pulling 127.0.0.1:5078/b:1.26.10-a: parsing reference "127.0.0.1:5078/b:1.26.10-a": could not parse reference: 127.0.0.1:5078/b:1.26.10-a
+Go 1.26.10, a : couche de 226570240 octets
+2026/12/30 00:10:30 base unspecified, using empty image
+Error: pushing image 127.0.0.1:5078/b:1.26.10-b: parsing reference "127.0.0.1:5078/b:1.26.10-b": could not parse reference: 127.0.0.1:5078/b:1.26.10-b
+Error: pulling 127.0.0.1:5078/b:1.26.10-b: parsing reference "127.0.0.1:5078/b:1.26.10-b": could not parse reference: 127.0.0.1:5078/b:1.26.10-b
+Go 1.26.10, b : couche de 226570240 octets
+2026/12/30 00:10:33 HEAD request failed, falling back on GET: could not parse reference: 127.0.0.1:5078/b:1.26.10-a
+Error: parsing reference "127.0.0.1:5078/b:1.26.10-a": could not parse reference: 127.0.0.1:5078/b:1.26.10-a
+KO   Go 1.26.10 : image de build identique sur deux assemblages : non (attendu oui)
+KO   image de build de la voie D en Go 1.26.10 = valeur connue :  (attendu sha256:d50ae57551c381b591540643fdfee12dd251ae16675c3c69fde221f8e9c28b67)
+2026/12/30 00:10:36 base unspecified, using empty image
+Error: pushing image 127.0.0.1:5078/b:1.26.11-a: parsing reference "127.0.0.1:5078/b:1.26.11-a": could not parse reference: 127.0.0.1:5078/b:1.26.11-a
+Error: pulling 127.0.0.1:5078/b:1.26.11-a: parsing reference "127.0.0.1:5078/b:1.26.11-a": could not parse reference: 127.0.0.1:5078/b:1.26.11-a
+Go 1.26.11, a : couche de 226785280 octets
+2026/12/30 00:10:41 base unspecified, using empty image
+Error: pushing image 127.0.0.1:5078/b:1.26.11-b: parsing reference "127.0.0.1:5078/b:1.26.11-b": could not parse reference: 127.0.0.1:5078/b:1.26.11-b
+Error: pulling 127.0.0.1:5078/b:1.26.11-b: parsing reference "127.0.0.1:5078/b:1.26.11-b": could not parse reference: 127.0.0.1:5078/b:1.26.11-b
+Go 1.26.11, b : couche de 226785280 octets
+2026/12/30 00:10:44 HEAD request failed, falling back on GET: could not parse reference: 127.0.0.1:5078/b:1.26.11-a
+Error: parsing reference "127.0.0.1:5078/b:1.26.11-a": could not parse reference: 127.0.0.1:5078/b:1.26.11-a
+KO   Go 1.26.11 : image de build identique sur deux assemblages : non (attendu oui)
+KO   image de build de la voie D en Go 1.26.11 = valeur connue :  (attendu sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7)
+## scan Grype hors ligne, base du 2026-12-23 06:20:21+00:00
+Go 1.26.10 : 26 entrées : github.com/go-chi/chi/v5 GHSA-3fxj-6jh8-hvhx, github.com/go-chi/chi/v5 GHSA-j6qf-3m9c-vwj3, github.com/go-chi/chi/v5 GHSA-mqqf-5wvp-8fh8, github.com/go-chi/chi/v5 GHSA-rjr7-jggh-pgcp, github.com/go-chi/chi/v5 GO-2026-5775, github.com/go-chi/chi/v5 GO-2026-6824, stdlib CVE-2026-97033, stdlib CVE-2026-97034, stdlib CVE-2026-97035, stdlib CVE-2026-97036, stdlib CVE-2026-97037, stdlib CVE-2026-97038, stdlib CVE-2026-97039, stdlib CVE-2026-97043, stdlib CVE-2026-97044, stdlib CVE-2026-97047, stdlib CVE-2026-97048, stdlib CVE-2026-97049, stdlib CVE-2026-97053, stdlib CVE-2026-97054, stdlib GO-2026-6859, stdlib GO-2026-7037, stdlib GO-2026-7039, stdlib GO-2026-7049, stdlib GO-2026-7051, stdlib GO-2026-7052
+OK   Go 1.26.10 : entrées de chi : GHSA-3fxj-6jh8-hvhx,GHSA-j6qf-3m9c-vwj3,GHSA-mqqf-5wvp-8fh8,GHSA-rjr7-jggh-pgcp,GO-2026-5775,GO-2026-6824
+OK   Go 1.26.10 (antérieur au correctif) : les cinq avis de Go sont vus : GO-2026-7037,GO-2026-7039,GO-2026-7049,GO-2026-7051,GO-2026-7052
+Go 1.26.11 : 16 entrées : github.com/go-chi/chi/v5 GHSA-3fxj-6jh8-hvhx, github.com/go-chi/chi/v5 GHSA-j6qf-3m9c-vwj3, github.com/go-chi/chi/v5 GHSA-mqqf-5wvp-8fh8, github.com/go-chi/chi/v5 GHSA-rjr7-jggh-pgcp, github.com/go-chi/chi/v5 GO-2026-5775, github.com/go-chi/chi/v5 GO-2026-6824, stdlib CVE-2026-97044, stdlib CVE-2026-97047, stdlib CVE-2026-97048, stdlib CVE-2026-97049, stdlib CVE-2026-97053, stdlib GO-2026-7037, stdlib GO-2026-7039, stdlib GO-2026-7049, stdlib GO-2026-7051, stdlib GO-2026-7052
+OK   Go 1.26.11 : entrées de chi : GHSA-3fxj-6jh8-hvhx,GHSA-j6qf-3m9c-vwj3,GHSA-mqqf-5wvp-8fh8,GHSA-rjr7-jggh-pgcp,GO-2026-5775,GO-2026-6824
+OK   Go 1.26.11 (antérieur au correctif) : les cinq avis de Go sont vus : GO-2026-7037,GO-2026-7039,GO-2026-7049,GO-2026-7051,GO-2026-7052
+## bilan : 23 contrôles, 5 écart(s), 2026-12-29T23:10:49Z

@@ -1,0 +1,32 @@
+# epingler.py avec des valeurs FICTIVES, 2026-12-29T23:17:34Z, principale b8f6fdd7
+## sain
+base b8f6fdd7 : 27 remplacements, 31 occurrences, 15 fichiers ; appliqué et inversé : conforme
+code 0
+lignes changées : 30 ; anciennes valeurs restantes sur ces lignes : 0
+fichiers :
+  mise.toml
+  poc/bricks/06-deb-sbuild/s6a.sh
+  poc/bricks/07a-sbom-grype/g7-etat.sh
+  poc/bricks/07a-sbom-grype/plateforme.sh
+  poc/bricks/08-trust-plane/buildkit.sh
+  poc/bricks/08-trust-plane/construction.sh
+  poc/bricks/08-trust-plane/kyverno-admission.sh
+  poc/bricks/08-trust-plane/kyverno-correctif.sh
+  poc/bricks/08-trust-plane/kyverno-permanent.sh
+  poc/bricks/08-trust-plane/politique.sh
+  poc/bricks/08-trust-plane/stockage.sh
+  poc/bricks/08-trust-plane/tekton.sh
+  poc/bricks/08-trust-plane/tsa.sh
+  poc/bricks/08-trust-plane/voie-d.sh
+  poc/bricks/10-independent-replay/replay.sh
+## témoin : une occurrence de plus dans la principale (compte attendu faussé)
+KO   poc/bricks/08-trust-plane/tekton.sh : f5e6bcb0e0fb4c88608f5d6148b2825c97018453 vu 5 fois, attendu 4
+ARRÊT : 1 écart(s), rien écrit
+code 1
+## témoin : digest tronqué
+ARRÊT : valeur mal formée : image
+code 1
+## témoin : clé absente
+ARRÊT : clés attendues : ['archive', 'binaire_image', 'deb', 'image', 'image_de_build', 'invocation', 'version']
+code 1
+correctifs écrits par les témoins : 0

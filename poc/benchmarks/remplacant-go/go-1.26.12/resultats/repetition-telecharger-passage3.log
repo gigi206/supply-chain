@@ -1,0 +1,62 @@
+# répétition de telecharger.sh, 2026-12-29T23:12:28Z, script 8642e40f1644b6f2
+OK   sans accord : refus avant toute requête : 1 1 0
+OK   répétition hors de 127.0.0.1 : refus : 1 répétition : serveur local seulement
+OK   prendre sans relevé : refus : 1
+OK   prendre sans relevé : motif : relevé absent
+OK   prendre sans relevé : rien gardé : 0 net
+## sain
+OK   relever : 0
+  # telecharger.sh relever, Go 1.26.11, 2026-12-29T23:12:28Z, RÉPÉTITION sur http://127.0.0.1:5079
+  accord du propriétaire (verbatim) : « répétition »
+  sha256	9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+  taille	66999944
+  h1	h1:KyINmJ/FQdKRmDYGuTAAXkumyeR2DyUlSNHZj7XaLFg=
+  versions stables publiées, de la plus récente à la plus ancienne : go1.27.5, go1.26.11
+  bilan : fait
+OK   prendre : 0
+  OK   taille de l'archive : 66999944
+  OK   sha256 de l'archive : 9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
+  OK   signature .asc (clé de Google) : 0E225917414670F4442C250DFD533C07C264648F
+  go: downloading go1.26.11 (linux/amd64)
+  go version go1.26.11 linux/amd64
+  OK   h1 du module : h1:KyINmJ/FQdKRmDYGuTAAXkumyeR2DyUlSNHZj7XaLFg=
+  OK   version de la toolchain : go version go1.26.11 linux/amd64
+  pris dans ~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/rep-telecharger/d : 373 Mo
+  bilan : fait
+OK   contenu pris : go-dl.json go1.26.11.linux-amd64.tar.gz go1.26.11.linux-amd64.tar.gz.asc gomodcache releve.tsv sum.txt 
+OK   provisoire effacé : oui
+OK   deuxième prise : refus : 1 1
+OK   deuxième relevé : refus : 1 1
+## témoins négatifs
+OK   version absente de go.dev : refus : 1
+OK   version absente de go.dev : motif : relevé incomplet
+OK   version absente de go.dev : rien gardé : 0 net
+OK   module inconnu de sum.golang.org : refus : 1
+OK   module inconnu de sum.golang.org : motif : lecture impossible
+OK   module inconnu de sum.golang.org : rien gardé : 0 net
+OK   sha256 publié différent : refus : 1
+OK   sha256 publié différent : motif : KO   sha256 de l'archive
+OK   sha256 publié différent : rien gardé : 0 net
+OK   archive tronquée : refus : 1
+OK   archive tronquée : motif : KO   taille de l'archive
+OK   archive tronquée : rien gardé : 0 net
+OK   signature d'une autre archive : refus : 1
+OK   signature d'une autre archive : motif : KO   signature .asc
+OK   signature d'une autre archive : rien gardé : 0 net
+OK   base de sommes au h1 faux : go lui-même refuse : refus : 1
+KO   base de sommes au h1 faux : go lui-même refuse : motif : autre : KO   h1 du module : vide (attendu h1:AAAAAJ/FQdKRmDYGuTAAXkumyeR2DyUlSNHZj7XaLFg=) bilan : ARRÊT  (attendu SECURITY ERROR)
+OK   base de sommes au h1 faux : go lui-même refuse : rien gardé : 0 net
+OK   base signée par une autre clé : refus : 1
+OK   base signée par une autre clé : motif : KO   h1 du module : vide
+OK   base signée par une autre clé : rien gardé : 0 net
+OK   relevé différent du module pris : refus : 1
+OK   relevé différent du module pris : motif : KO   h1 du module : h1:KyINm
+OK   relevé différent du module pris : rien gardé : 0 net
+OK   proxy : zip d'une autre version : refus : 1
+OK   proxy : zip d'une autre version : motif : KO   h1 du module : vide
+OK   proxy : zip d'une autre version : rien gardé : 0 net
+OK   signature absente du serveur : refus : 1
+OK   signature absente du serveur : motif : KO   téléchargement de l'archive
+OK   signature absente du serveur : rien gardé : 0 net
+OK   journal existant : refus : 1
+## bilan : 42 contrôles, 1 écart(s), 2026-12-29T23:12:45Z

@@ -1,0 +1,44 @@
+# archive et module, témoin Go 1.26.10, cible Go 1.26.11, 2026-12-29T23:16:16Z, 1c39f81c, principale b8f6fdd7
+## Go 1.26.10
+OK   sha256 de l'archive : ccfe7ae822d2c2f41f4fe7c956199967a4dac22d0ee0d2b2bfdb440aab3b20c5
+OK   signature .asc : 0E225917414670F4442C250DFD533C07C264648F
+fichiers : module 11543, archive 15045, communs 11523
+OK   fichiers communs de contenu différent : 0
+OK   fichiers du module absents de l'archive, hors go.mod renommés : 0
+OK   go.mod renommés : même contenu dans l'archive : 0
+OK   fichiers de l'archive absents du module, sous bin, pkg ou lib : 0
+OK   binaire du deb : Go de l'archive = Go du module : 2e07fef2103beaa6008e92860104b5dae6808043460cae0f543fd7deea56eb3a
+PRÉDIT|1.26.10|binaire du deb|2e07fef2103beaa6008e92860104b5dae6808043460cae0f543fd7deea56eb3a
+## Go 1.26.11
+OK   sha256 de l'archive : 83cbe2a48b65c04c17efcd92de70d325941d1d8209397d358be8c381fcc476e0
+KO   signature .asc :  (attendu 0E225917414670F4442C250DFD533C07C264648F)
+fichiers : module 11544, archive 15048, communs 11524
+KO   fichiers communs de contenu différent : 2 (attendu 0)
+OK   fichiers du module absents de l'archive, hors go.mod renommés : 0
+OK   go.mod renommés : même contenu dans l'archive : 0
+OK   fichiers de l'archive absents du module, sous bin, pkg ou lib : 0
+OK   binaire du deb : Go de l'archive = Go du module : ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24
+OK   binaire du deb = valeur connue : ce1a65029261632b
+## notices des fichiers liés, 1.26.10 puis 1.26.11
+OK   1.26.10, texte de go/LICENSE = copyright validé : 911f8f5782931320
+OK   1.26.10, texte de go/PATENTS = copyright validé : 96f408bfae65bf13
+OK   1.26.10, texte de go/src/runtime/memmove_amd64.s = copyright validé : 5df7642a09cac101
+OK   1.26.10, texte de go/src/crypto/internal/fips140/edwards25519/scalar.go = copyright validé : ed002e277019387d
+OK   1.26.10, texte de go/src/math/log.go = copyright validé : c274c3777b8d59d6
+OK   1.26.10, texte de go/src/crypto/internal/fips140/aes/aes_generic.go = copyright validé : ee16f079f3bb6829
+Go 1.26.10 : 701 fichiers liés, 108 avec au moins une ligne au motif élargi
+OK   1.26.11, texte de go/LICENSE = copyright validé : 911f8f5782931320
+OK   1.26.11, texte de go/PATENTS = copyright validé : 96f408bfae65bf13
+OK   1.26.11, texte de go/src/runtime/memmove_amd64.s = copyright validé : 5df7642a09cac101
+OK   1.26.11, texte de go/src/crypto/internal/fips140/edwards25519/scalar.go = copyright validé : ed002e277019387d
+KO   1.26.11, texte de go/src/math/log.go = copyright validé : 064826ce59076bef (attendu c274c3777b8d59d6)
+OK   1.26.11, texte de go/src/crypto/internal/fips140/aes/aes_generic.go = copyright validé : ee16f079f3bb6829
+Go 1.26.11 : 701 fichiers liés, 108 avec au moins une ligne au motif élargi
+OK   1.26.11 : fichiers liés (mesure de la 07d) : 701
+fichiers liés en plus : aucun
+fichiers liés en moins : aucun
+  ligne au motif changée dans math/log.go : ['The original C code, the long comment, and the constants', 'and came with this notice. The go code is a simpler', 'Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.', 'Permission to use, copy, modify, and distribute this', 'software is freely granted, provided that this notice', 'Let s = f/(2+f) ; based on log(1+f) = log(1+s) - log(1-s)'] -> ['The original C code, the long comment, and the constants', 'and came with this notice. The go code is a simpler', 'Copyright (C) 1993 by Autre Societe, Inc. All rights reserved.', 'Permission to use, copy, modify, and distribute this', 'software is freely granted, provided that this notice', 'Let s = f/(2+f) ; based on log(1+f) = log(1+s) - log(1-s)']
+  ligne au motif changée dans net/http/server.go : ['is derived from the base context and has a ServerContextKey'] -> ['Copyright 2009 Une Autre. All rights reserved.', 'is derived from the base context and has a ServerContextKey']
+NOTICES|à relire|2 fichier(s)
+## notices : 13 contrôles, 1 écart(s)
+## bilan : 15 contrôles hors notices, 3 écart(s), 2026-12-29T23:17:21Z

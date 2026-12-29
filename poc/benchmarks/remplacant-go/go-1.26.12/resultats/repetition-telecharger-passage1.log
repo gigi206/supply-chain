@@ -1,0 +1,48 @@
+# répétition de telecharger.sh, 2026-12-29T23:11:06Z, script d18b347e5f62125d
+OK   sans accord : refus avant toute requête : 1 1 0
+OK   répétition hors de 127.0.0.1 : refus : 1 répétition : serveur local seulement
+OK   prendre sans relevé : refus : 1
+grep: ~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/rep-telecharger/j/0: No such file or directory
+tail: impossible d'ouvrir '~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/rep-telecharger/j/0' en lecture: No such file or directory
+KO   prendre sans relevé : motif : autre :  (attendu relevé absent)
+OK   prendre sans relevé : rien gardé : 0 net
+## sain
+KO   relever : 1 (attendu 0)
+sed: can't read ~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/rep-telecharger/j/0: No such file or directory
+KO   prendre : 1 (attendu 0)
+sed: can't read ~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/rep-telecharger/j/0: No such file or directory
+ls: impossible d'accéder à '~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/rep-telecharger/d' : Aucun fichier ou répertoire de ce type
+KO   contenu pris :  (attendu go-dl.json go1.26.11.linux-amd64.tar.gz go1.26.11.linux-amd64.tar.gz.asc gomodcache releve.tsv sum.txt )
+OK   provisoire effacé : oui
+grep: ~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/rep-telecharger/j/0: No such file or directory
+KO   deuxième prise : refus : 1  (attendu 1 1)
+grep: ~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/rep-telecharger/j/0: No such file or directory
+KO   deuxième relevé : refus : 1  (attendu 1 1)
+## témoins négatifs
+OK   version absente de go.dev : refus : 1
+grep: ~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/rep-telecharger/j/0: No such file or directory
+tail: impossible d'ouvrir '~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/rep-telecharger/j/0' en lecture: No such file or directory
+KO   version absente de go.dev : motif : autre :  (attendu relevé incomplet)
+OK   version absente de go.dev : rien gardé : 0 net
+OK   module inconnu de sum.golang.org : refus : 1
+grep: ~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/rep-telecharger/j/0: No such file or directory
+tail: impossible d'ouvrir '~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/rep-telecharger/j/0' en lecture: No such file or directory
+KO   module inconnu de sum.golang.org : motif : autre :  (attendu lecture impossible)
+OK   module inconnu de sum.golang.org : rien gardé : 0 net
+OK   sha256 publié différent : refus : 1
+KO   sha256 publié différent : motif : autre : relevé absent : jouer relever d'abord bilan : ARRÊT  (attendu KO   sha256 de l'archive)
+OK   sha256 publié différent : rien gardé : 0 net
+OK   archive tronquée : refus : 1
+KO   archive tronquée : motif : autre : relevé absent : jouer relever d'abord bilan : ARRÊT  (attendu KO   taille de l'archive)
+OK   archive tronquée : rien gardé : 0 net
+OK   signature d'une autre archive : refus : 1
+KO   signature d'une autre archive : motif : autre : relevé absent : jouer relever d'abord bilan : ARRÊT  (attendu KO   signature .asc)
+OK   signature d'une autre archive : rien gardé : 0 net
+OK   h1 différent : refus : 1
+KO   h1 différent : motif : autre : relevé absent : jouer relever d'abord bilan : ARRÊT  (attendu KO   h1 du module)
+OK   h1 différent : rien gardé : 0 net
+OK   signature absente du serveur : refus : 1
+KO   signature absente du serveur : motif : autre : relevé absent : jouer relever d'abord bilan : ARRÊT  (attendu KO   téléchargement de l'archive)
+OK   signature absente du serveur : rien gardé : 0 net
+OK   journal existant : refus : 1
+## bilan : 33 contrôles, 13 écart(s), 2026-12-29T23:11:09Z
