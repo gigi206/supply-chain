@@ -1,0 +1,98 @@
+# Brique 21 : applications déclarées (ouverte le 29/12/2026, cadrage à sec)
+
+Mise en œuvre de l'[ADR 0007](../../../docs/adr/0007-constructions-agnostiques.md) (Proposé) : construire autre chose que `sample-app`, à partir d'une déclaration. Exigence du propriétaire du 10/11/2026 : « on doit pouvoir build n'importe quel projet dans n'importe quel langage ».
+
+## Ouverture
+
+Ouverte sur « Ce que tu veux », verbatim (2026-12-29T14:13:42Z), à la question « Quel chantier ouvre-t-on ? » ([fiche](../16-matrice-complete/resultats/chantier-suivant-question.md)). La session a pris le choix qu'elle recommandait, le 1. Le propriétaire avait placé ce chantier « après la brique 16 » le 10/12.
+
+Cette réponse ouvre **la note de cadrage, rien de plus** : ni téléchargement, ni construction, ni VM, ni objet dans le cluster, ni signature. Elle ne tranche aucun des choix ci-dessous. Brique ajoutée au plan, hors du total en pw. Temps relevé dans [`chrono.tsv`](resultats/chrono.tsv).
+
+## Seuil proposé (à valider par le propriétaire)
+
+1. Une application réelle, autre que `sample-app`, est construite en image par la plateforme depuis une déclaration approuvée, admise par la porte avec tous ses contrôles, et rejouée au bit près dans le domaine de replay.
+2. Une déclaration modifiée sans approbation est refusée (test négatif).
+
+Hors du seuil : rpm et deb de cette application, autres langages, ressources Kubernetes dédiées et contrôleur.
+
+## Ce qui existe
+
+**Une étude du 10/12**, hors git : un modèle (`Application`, `Component`, `Target`, `PipelineCatalog`, `Snapshot`, `Release`, noms en anglais) confronté à 17 applications réelles. Elle relève 61 points. C'est une lecture de fichiers de packaging à un instant donné : **aucun build n'a été tenté**, et ses dernières corrections n'ont pas été relues.
+
+**Relue le 29/12 face au dépôt**, avec deux écarts :
+
+- **« caddy, rien de neuf requis » est faux pour l'image.** La voie image est écrite pour `sample-app` (tableau ci-dessous). Le binaire de caddy est classé « oui » par l'étude, mais la plateforme n'a pas de sortie « binaire ».
+- **Elle ne cite pas l'ADR 0007**, qui fixe déjà l'exigence, les sorties multiples et le principe « le code source du projet n'est jamais modifié ; tout ce que la plateforme ajoute vit hors du dépôt du projet ».
+
+## Ce qui est propre à sample-app dans la voie image
+
+Lu dans le dépôt le 29/12 ; le cluster n'est pas relu.
+
+| Endroit | Constat | Effet pour une autre application |
+|---|---|---|
+| [`construire-image.yaml`](../08-trust-plane/politique/taches/construire-image.yaml) | Le Dockerfile de la 04 est **inscrit dans la tâche signée**, avec son sha256 ; il compile la racine du dépôt et fixe la version | Une tâche signée par application, ou une recette passée en entrée (choix 2) |
+| [`preparer-entrees.yaml`](../08-trust-plane/politique/taches/preparer-entrees.yaml) | `web-dist` est obligatoire et vient de l'hôte | À rendre facultatif : nouvelle tâche à signer |
+| [`gabarit-sample-app.yaml`](../08-trust-plane/politique/gabarit-sample-app.yaml), déclencheur | Nom de pipeline et dépôt `workspace/sample-app` en dur | Un gabarit, un déclencheur et un rattrapage de plus (déjà fait pour le deb, additif de l'ADR 0007 du 11/11) |
+| [`replay.sh`](../10-independent-replay/replay.sh) | Dépôt git et dépôt de VSA de `sample-app` en dur | À paramétrer |
+| Scan (07a) | Un CronJob par artefact | Un CronJob de plus |
+| [`porte.rego`](../08-trust-plane/politique/porte/porte.rego) | Juge toute construction par `construire-image` avec une fermeture `gomod` ; ne nomme pas `sample-app` | D'après la lecture, rien à changer pour une image Go. Nouveaux bundles à inscrire dans la liste revue |
+
+La **source attendue** (dépôt et commit) est donnée à la porte par le script, jamais lue dans la provenance jugée (docs/02, ligne 195 ; mesuré en J8 de la 08). C'est ce principe que la déclaration ne doit pas casser.
+
+## Choix à trancher, dans l'ordre
+
+Un choix par question. Les recommandations sont des avis, sans mesure.
+
+### 1. Où vit la déclaration, et qui l'approuve
+
+Si une équipe écrit elle-même la source que la porte doit exiger, elle choisit ce sur quoi elle est jugée : la porte ne prouve plus rien.
+
+- **(a) Un fichier dans ce dépôt, appliqué par les scripts (recommandé pour le PoC).** Approuver, c'est l'accord du propriétaire puis le commit, comme pour les pipelines d'aujourd'hui. Compatible avec « Garder les scripts » (18/11). Limite : un seul administrateur, donc aucune séparation entre celui qui déclare et celui qui approuve.
+- (b) Un dépôt dédié dans le Forgejo de la plateforme, branche protégée et demande de fusion. Plus proche d'un usage par des équipes. Mais dans le PoC c'est la même personne des deux côtés, l'administrateur peut contourner la protection, et le dépôt disparaît à chaque rejeu de zéro.
+- (c) Des objets écrits directement dans le cluster par les équipes. Déconseillé : c'est le défaut décrit ci-dessus.
+
+Choisir (a) ne ferme pas (b) : le format du fichier serait le même.
+
+### 2. Où vit la recette (le Dockerfile)
+
+- **(a) Inscrite dans une tâche signée par application (recommandé pour la première).** C'est le mécanisme en service, sans règle de porte nouvelle. Coût : une signature et une ligne de liste revue par application et par changement de recette.
+- (b) Une tâche générique qui reçoit la recette par digest. Passe mieux à l'échelle, mais demande une règle de porte de plus pour comparer ce digest à la déclaration approuvée. L'artefact de packaging du deb a déjà ce trou : la porte ne le juge pas (dette écrite dans `porte.rego`).
+
+### 3. D'où viennent les dépendances
+
+- **(a) Figées avec les sources, par écosystème (recommandé)** : ce que fait la plateforme.
+- (b) Prises dans les paquets de la distribution, comme Debian pour caddy (39 paquets Go d'après l'étude). À rouvrir au premier deb ou rpm qui l'exige.
+
+### 4. Ce que l'amont a déjà construit
+
+Exemple de l'étude : Fedora empaquette l'archive de release de nextcloud sans rien construire.
+
+- **(a) Refusé (recommandé)** : sinon la plateforme signe ce qu'elle n'a pas construit.
+- (b) Accepté et marqué « non construit ici », puis bloqué par la porte de production. Demande une règle de plus.
+
+### 5. La première application
+
+- **caddy, en image (recommandé)** : Go seul, `go 1.26.0` sans directive `toolchain`, 168 modules (`go.mod` lu le 10/12 à la tête du dépôt, pas à une version publiée). Les images de construction en service sont en Go 1.26.11. Ni npm ni yarn d'après l'étude. Aucun Dockerfile amont trouvé : la recette est à écrire.
+- Écartées pour commencer : traefik (yarn, Go 1.27) et prometheus (interface npm).
+
+Inconnus : l'usage de cgo, la reproductibilité, la taille de la fermeture (volumes de 1 Gio aujourd'hui), les failles que le scan trouvera.
+
+## Étapes et estimation
+
+| Étape | Contenu | Accord | Effort estimé |
+|---|---|---|---|
+| A | Cette note, les cinq choix, le format du fichier et un vérificateur local | Les choix | 4 h |
+| B | caddy sur l'hôte : clone à une version publiée, fermeture, deux constructions sans réseau, comparaison | Téléchargements nommés | 4 h |
+| C | Tâches et pipeline à sec, pod d'essai, signature, construction dans la plateforme | VM, pods, signatures, écritures dans Zot | 8 h |
+| D | Scan, rejeu, VSA, porte, test négatif, bilan | VM, publication de la VSA | 8 h |
+
+Total : **24 h d'effort, soit 0,6 pw** ; la règle des 2× se déclenche à 48 h. **Confiance faible** : seul repère mesuré, 30,6 h d'effort pour la cible Ubuntu 24.04 de la 16. Ces heures sont de l'effort compté entre commits. L'horloge sera plus longue, et mes prévisions d'horloge de la 16 ont été fausses.
+
+Points d'arrêt : fin de B (caddy est-il reproductible ?) et fin de C.
+
+## Hors de cette brique
+
+- **Ressources Kubernetes et contrôleur** : après deux ou trois applications tenues par un simple fichier. C'est la demande d'origine ; elle est repoussée, pas abandonnée. Les noms et champs du fichier sont en anglais, comme demandé, pour pouvoir devenir ces ressources.
+- **Autres langages** : dépend du choix entre Hermeto et closure, tenu par une autre session.
+- **Droits par équipe, portail** : besoins à définir ; docs/01 suppose toujours un seul tenant.
+- **Rejeu du rpm** : n'existe pas (05, 16).
