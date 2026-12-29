@@ -1,0 +1,61 @@
+# mesurer.sh, 2026-12-29T16:45:50Z
+OK   manifeste de l'image : f5e6bcb0
+OK   couche 3b169908b239b9e2cafd4ca98ffd4a55b15d9aaac210b7bab1144fcb26f7d9c1 : 3b169908b239b9e2cafd4ca98ffd4a55b15d9aaac210b7bab1144fcb26f7d9c1
+OK   fichier deb : b87f58bde5308977bc4ef4f3aebd05c9ab14cfa4626fe2b3ecd669a6acd347cf
+OK   binaire de l'image : 56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2
+OK   binaire du deb : ce1a65029261632b1c816b467159e3a11a9f313f0373ef82133cb0f3f271ed24
+## img/sample-app : go1.26.11
+OK   témoin lié : net/http.(*Server).Serve : 1
+OK   témoin lié : chi.(*Mux).ServeHTTP : 1
+OK   témoin inliné mais nommé : chi.NewRouter : 1
+OK   GO-2026-6824, github.com/go-chi/chi/v5/middleware : symboles listés présents : 0
+OK   GO-2026-7037, mime/multipart : symboles listés présents : 0
+OK   GO-2026-7037, net/http : symboles listés présents : 0
+OK   GO-2026-7037, net/http/httputil : symboles listés présents : 0
+OK   GO-2026-7039, mime/multipart : symboles listés présents : 0
+OK   GO-2026-7049, net/http : symboles listés présents : 0
+OK   GO-2026-7051, net/http : symboles listés présents : 0
+OK   GO-2026-7051, net/http/internal/httpcommon : symboles listés présents : 0
+OK   GO-2026-7052, net/http : symboles listés présents : 3
+OK   GO-2026-7052, net/http/httputil : symboles listés présents : 0
+OK   chaîne « SupressNotFound » (toutes les chaînes) : 0
+OK   chemin ou symbole chi/v5…/middleware (toutes les chaînes) : 0
+OK   GO-2026-7051 : code IDNA embarqué lié (vendor/…/idna.(*Profile).process) : 1
+appelants directs, indicatif (ni appels indirects, ni fonctions inlinées) :
+  vendor/golang.org/x/net/idna.(*Profile).process
+     appelée par : vendor/golang.org/x/net/http/httpproxy.idnaASCII
+     adresse en données : 0
+  vendor/golang.org/x/net/http/httpproxy.idnaASCII
+     appelée par : vendor/golang.org/x/net/http/httpproxy.(*config).init, vendor/golang.org/x/net/http/httpproxy.canonicalAddr
+     adresse en données : 0
+  net/http.(*http2responseWriterState).promoteUndeclaredTrailers
+     appelée par : net/http.(*http2responseWriterState).writeChunk
+     adresse en données : 0
+## deb/usr/bin/sample-app : go1.26.11
+OK   témoin lié : net/http.(*Server).Serve : 1
+OK   témoin lié : chi.(*Mux).ServeHTTP : 1
+OK   témoin inliné mais nommé : chi.NewRouter : 1
+OK   GO-2026-6824, github.com/go-chi/chi/v5/middleware : symboles listés présents : 0
+OK   GO-2026-7037, mime/multipart : symboles listés présents : 0
+OK   GO-2026-7037, net/http : symboles listés présents : 0
+OK   GO-2026-7037, net/http/httputil : symboles listés présents : 0
+OK   GO-2026-7039, mime/multipart : symboles listés présents : 0
+OK   GO-2026-7049, net/http : symboles listés présents : 0
+OK   GO-2026-7051, net/http : symboles listés présents : 0
+OK   GO-2026-7051, net/http/internal/httpcommon : symboles listés présents : 0
+OK   GO-2026-7052, net/http : symboles listés présents : 3
+OK   GO-2026-7052, net/http/httputil : symboles listés présents : 0
+OK   chaîne « SupressNotFound » (toutes les chaînes) : 0
+OK   chemin ou symbole chi/v5…/middleware (toutes les chaînes) : 0
+OK   GO-2026-7051 : code IDNA embarqué lié (vendor/…/idna.(*Profile).process) : 1
+appelants directs, indicatif (ni appels indirects, ni fonctions inlinées) :
+  vendor/golang.org/x/net/idna.(*Profile).process
+     appelée par : vendor/golang.org/x/net/http/httpproxy.idnaASCII
+     adresse en données : 0
+  vendor/golang.org/x/net/http/httpproxy.idnaASCII
+     appelée par : vendor/golang.org/x/net/http/httpproxy.(*config).init, vendor/golang.org/x/net/http/httpproxy.canonicalAddr
+     adresse en données : 0
+  net/http.(*http2responseWriterState).promoteUndeclaredTrailers
+     appelée par : net/http.(*http2responseWriterState).writeChunk
+     adresse en données : 0
+## bilan : 37 contrôles, 0 écart(s)

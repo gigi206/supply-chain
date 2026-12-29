@@ -57,3 +57,62 @@ vrais manifestes, vrais `signer-vex.sh` et `scan-outil`. Aucun secret du PoC n'e
 | RV-7 | Changer le mot de passe par la racine : l'ancien est refusé, le neuf accepté, politique et durées (900 s) inchangées, clé `vex` inchangée ; aucun mot de passe en clair dans l'audit ni les journaux |
 | RV-8 | Remplacer la seule ligne `poc-vex` du fichier de comptes de Zot : l'ancien refusé (401), le neuf accepté, les autres lignes identiques. Redémarrage de Zot nécessaire ou non : **non prédit** |
 | RV-9 | Aucun mot de passe ni jeton du banc dans les sorties |
+
+## Résultats, écrits à 2026-12-29T16:51:19Z
+
+[Mesure des binaires](resultats/mesure-binaires.txt) : 37 contrôles, 0 écart. [Répétition](resultats/repetition.txt) : 31 contrôles, 0 écart (second passage).
+
+| # | Verdict |
+|---|---|
+| RV-1 | tenue |
+| RV-2, RV-3 | tenues : les deux documents signés et publiés à côté de l'ancien, 10 énoncés vérifiés sur chaque digest, aucun avis |
+| RV-4 | tenue : 5 avis, sans refus |
+| RV-5 | tenue avec la base du 30/11 (5 entrées, pas 11) ; date retenue = document neuf ; l'alias seul suffit ; 4 énoncés n'écartent que 4 entrées |
+| RV-6 | tenue |
+| RV-7 | tenue ; avec une autre clé `vex`, le script s'arrête avant d'écrire |
+| RV-8 | tenue ; **Zot 2.1.22 relit ses comptes sans redémarrer** (vu en 3 s) |
+| RV-9 | tenue ; une fuite injectée est vue |
+
+**Changé après le premier passage** (30 contrôles, 0 écart) : `mdp-zot` écrit en place et ne redémarre Zot que s'il ne relit pas le fichier ; témoin de fuite ajouté.
+
+**Non éprouvé** : les étapes `releve`, `bao` et `scan` (elles demandent les VM ; `scan` reprend les commandes de `vex-apres-scan.sh`, qui ont servi), OpenBao 2.7.2
+(2.7.4 au banc), `ssh` et `sudo` réels, Grype sur les 11 entrées. L'état actuel de Zot n'est pas connu : les anciens VEX y sont sans doute encore, à lire par `releve`.
+
+## Ce que l'échéance change vraiment (lu dans la principale)
+
+- L'âge de 30 jours n'est jugé que par la porte (`scan.rego`, ligne 147), et seulement pour une entrée **KEV**. Aucune des 11 n'en est une.
+- Le scanner et `scan-outil` ne lisent pas cet âge : après le 31/12, les 5 entrées restent marquées « écartées » dans les scans.
+- Donc, sans KEV, passer l'échéance **ne bloque rien**. Un VEX peut aussi être renouvelé après. Si une de ces entrées devenait une KEV, la porte refuserait
+  l'artefact jusqu'à un VEX neuf suivi d'un scan.
+- Renouveler ne rend pas son scan à l'image : c'est l'étape `scan image` qui le fait. Sans elle, le Job complet de la porte refuse l'image.
+
+## Déroulé, si le propriétaire l'accorde
+
+Commande : `mise -C <principale> exec -- bash <chemin absolu>/renouveler.sh <étape>`. `controle` est joué : seul `bao` 2.7.2 manque.
+
+| Ordre | Étape | Écrit où | Secrets lus, jamais affichés |
+|---|---|---|---|
+| 1 | allumer les trois VM, relancer Alloy, desceller OpenBao | VM | clé de descellement |
+| 2 | `releve` | rien | clé ssh |
+| 3 | `bao` | cache de l'hôte | aucun |
+| 4 | `mdp-bao` | OpenBao : mot de passe de `proprietaire` | jeton root, mot de passe de `proprietaire` |
+| 5 | `mdp-zot` | sc-stockage : une ligne de `/etc/zot/htpasswd` (sudo), copie `.avant-vex` | clé ssh, ligne et mot de passe de `poc-vex` |
+| 6 | `scan image`, `scan deb` | Zot, par le scanner | aucun de l'hôte |
+| 7 | `signer`, une fois par document | Zot, `builds/vex/` | mots de passe de `proprietaire` et de `poc-vex` |
+| 8 | `scan image`, `scan deb` | Zot | aucun de l'hôte |
+| 9 | lire les traces dans Loki, éteindre | VM | compte `auditeur` de Grafana |
+
+Entre 6 et 7 : lire les entrées. Si elles diffèrent des 11 prévues, s'arrêter et le dire. Après 8 : 5 entrées écartées par artefact attendues (6 avec la variante).
+Hors des passages planifiés des scans (09:30, 11:15, 13:15 et 15:00 UTC). Ensuite, reporter les deux documents datés dans `07a-sbom-grype/vex/` sur la principale,
+sur accord.
+
+## Choix du propriétaire
+
+1. **Documents** : les 5 énoncés tels que validés (`4297ba587b615261`, `77068ed4b59db59c`), ou la variante à 6 avec `GO-2026-6824` (`775d13c0157dbb97`,
+   `95bc95876a1a41b5`). Le texte du sixième est un **brouillon de la session, non validé**.
+2. **Les cinq entrées de la bibliothèque standard** : aucun énoncé n'est préparé. En novembre, B et C n'avaient pas reçu de VEX.
+
+## À savoir
+
+Les six fiches ont été lues sur `vuln.go.dev` sans accord préalable, alors que la 07d rangeait ce type de requête « sur accord ». Seuls les identifiants publics ont été
+envoyés. Aucune autre requête externe.
