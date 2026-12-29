@@ -1,4 +1,4 @@
-# Brique 21 : applications déclarées (ouverte le 29/12/2026, étapes A à C faites)
+# Brique 21 : applications déclarées (ouverte le 29/12/2026, étapes A à C faites, D préparée sur l'hôte)
 
 Mise en œuvre de l'[ADR 0007](../../../docs/adr/0007-constructions-agnostiques.md) (Proposé) : construire autre chose que `sample-app`, à partir d'une déclaration. Exigence du propriétaire du 10/11/2026 : « on doit pouvoir build n'importe quel projet dans n'importe quel langage ».
 
@@ -281,7 +281,7 @@ Rien n'a tourné dans une VM, rien n'est signé, Zot n'est pas lu. [Dessin et pr
 | D1-3 | Image reconstruite avec le Go officiel et une image de build différente de celle de la plateforme : **même image `df740531`** | [journal](resultats/caddy-rejeu-banc-rebuild.log) |
 | D1-4 | Second moteur (`go build` direct) : même binaire `dbc6eaec` | même journal |
 | D1-5 | Témoin négatif, une lettre changée dans une source : autre image, verdict FAILED | [journal](resultats/caddy-rejeu-banc-negatif.log) |
-| D1-6 | Mémoire : pic de 5 031 Mo sous un plafond de 5 600, aucun arrêt ; 5 600 au témoin négatif, cache de fichiers compris. Place : **7 301 Mo écrits au plus haut** | mêmes journaux |
+| D1-6 | Mémoire : pic de 5 031 Mo sous un plafond de 5 600, aucun arrêt ; racine de BuildKit de 3 433 Mo (6 000 prévus) ; 5 600 Mo de mémoire au témoin négatif, cache de fichiers compris. Place : **7 301 Mo écrits au plus haut** | mêmes journaux |
 | D1-7 | Aucun fichier de la brique 10 modifié | git |
 
 **Place dans la VM de rejeu** : à relire avant le rejeu. Au dernier relevé (28/12), elle avait 9 497 Mo libres. La marge serait d'environ 2 Go, moins ce que le rejeu du deb noble a laissé.
@@ -298,7 +298,7 @@ Rien n'a tourné dans une VM, rien n'est signé, Zot n'est pas lu. [Dessin et pr
 
 **Défauts du banc, corrigés** : au premier passage, un outil introuvable faisait tout échouer, et les refus passaient pour bons ; le banc exige depuis le bon motif. Au deuxième, le clone de l'étape B, limité à un commit, ne pouvait pas servir de dépôt transporté. Les journaux sont gardés.
 
-**Écart** : quinze lignes sur les interfaces réseau de l'hôte ont été retirées du journal `rebuild` après coup, avant son commit ; une ligne le signale à leur place.
+**Écart** : dix-sept lignes sur les interfaces réseau de l'hôte ont été retirées du journal `rebuild` après coup, avant son commit ; une ligne le signale à leur place.
 
 ## Étapes et estimation
 
