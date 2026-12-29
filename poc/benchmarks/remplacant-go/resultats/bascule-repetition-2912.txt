@@ -1,0 +1,100 @@
+# bascule.sh, répétition du 29/12/2026 sur 56b6d199, sans l'étape porte (porte et listes inchangées depuis d89e91ab)
+## publier, début 2026-12-29T10:08:31Z, d102753f, principale 56b6d199
+OK   BA-1 prefetch-gomod, fichier signé, TZ=Europe/Paris : sha256:6a97118d4241c997e8246c649fbf43422b185d3ee168067b16e0679a225e71ff
+OK   BA-1 publier-fermeture, fichier signé, TZ=Europe/Paris : sha256:0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0
+OK   BA-1 prefetch-gomod, TZ=UTC (témoin) : autre digest
+OK   BA-1 publier-fermeture, TZ=UTC (témoin) : autre digest
+OK   BA-1 tâches signées, clé de la plateforme : acceptée acceptée
+OK   BA-2 image de closure relue : sha256:6f9359b159527b146504c7c85b33801ec0532607f332eb0979e1a1ce426eb265
+OK   BA-3 lignes du script changées pour le banc : 7
+OK   BA-3 publier-fermeture v3, dépôt sample-app-sources : localhost:5083/builds/fermetures/sample-app-sources@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+OK   BA-3 publier-fermeture v3, dépôt essai : localhost:5083/builds/fermetures/essai@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372
+     publiée : localhost:5083/builds/fermetures/sample-app-sources@sha256:7959d4bb52cb0c46adca732dfef29b425142e21d069c293ea6a945e31f4a6372 (7 couches, relue en lecture anonyme) ; SBOM en couche : c50
+## publier, fin 2026-12-29T10:08:33Z : 9 contrôles, 0 écart(s) en tout
+## pipelines, début 2026-12-29T10:08:33Z, d102753f, principale 56b6d199
+== fermeture
+OK   BA-4 fermeture : pipeline source, clé de la plateforme : acceptée
+OK   BA-4 fermeture : écarts avec la version en service : tekton.dev/signature=absente ; [prefetch].taskRef.params[bundle]=tekton/tasks/prefetch-gomod@6a97118d4241c997e8246c649fbf4342 ; [publier].taskRef.params[bundle]=tekton/tasks/publier-fermeture@0765bf9886388b8e7929238f53e80
+OK   BA-4 fermeture : signature jetable (sa clé, autre clé, plateforme) : acceptée refusée refusée
+OK   BA-4 fermeture : copie altérée : refusée
+OK   BA-4 fermeture : deux poussées : même digest
+OK   BA-4 fermeture : PipelineRun par digest, Kyverno : admis
+OK   BA-4 fermeture : PipelineRun par étiquette, Kyverno : refusé
+== deb
+OK   BA-4 deb : pipeline source, clé de la plateforme : acceptée
+OK   BA-4 deb : écarts avec la version en service : tekton.dev/signature=absente ; [preparer].params[fermeture-sources]=builds/fermetures/sample-app-sources@7959d4bb52cb0c46adca732
+OK   BA-4 deb : signature jetable (sa clé, autre clé, plateforme) : acceptée refusée refusée
+OK   BA-4 deb : copie altérée : refusée
+OK   BA-4 deb : deux poussées : même digest
+OK   BA-4 deb : PipelineRun par digest, Kyverno : admis
+OK   BA-4 deb : PipelineRun par étiquette, Kyverno : refusé
+== rpm
+OK   BA-4 rpm : pipeline source, clé de la plateforme : acceptée
+OK   BA-4 rpm : écarts avec la version en service : tekton.dev/signature=absente ; [preparer].params[fermeture-sources]=builds/fermetures/sample-app-sources@7959d4bb52cb0c46adca732
+OK   BA-4 rpm : signature jetable (sa clé, autre clé, plateforme) : acceptée refusée refusée
+OK   BA-4 rpm : copie altérée : refusée
+OK   BA-4 rpm : deux poussées : même digest
+OK   BA-4 rpm : PipelineRun par digest, Kyverno : admis
+OK   BA-4 rpm : PipelineRun par étiquette, Kyverno : refusé
+== debian12
+OK   BA-4 debian12 : pipeline source, clé de la plateforme : acceptée
+OK   BA-4 debian12 : écarts avec la version en service : tekton.dev/signature=absente ; [preparer].params[fermeture-sources]=builds/fermetures/sample-app-sources@7959d4bb52cb0c46adca732
+OK   BA-4 debian12 : signature jetable (sa clé, autre clé, plateforme) : acceptée refusée refusée
+OK   BA-4 debian12 : copie altérée : refusée
+OK   BA-4 debian12 : deux poussées : même digest
+OK   BA-4 debian12 : PipelineRun par digest, Kyverno : admis
+OK   BA-4 debian12 : PipelineRun par étiquette, Kyverno : refusé
+== ubuntu2404
+OK   BA-4 ubuntu2404 : pipeline source, clé de la plateforme : acceptée
+OK   BA-4 ubuntu2404 : écarts avec la version en service : tekton.dev/signature=absente ; [preparer].params[fermeture-sources]=builds/fermetures/sample-app-sources@7959d4bb52cb0c46adca732
+OK   BA-4 ubuntu2404 : signature jetable (sa clé, autre clé, plateforme) : acceptée refusée refusée
+OK   BA-4 ubuntu2404 : copie altérée : refusée
+OK   BA-4 ubuntu2404 : deux poussées : même digest
+OK   BA-4 ubuntu2404 : PipelineRun par digest, Kyverno : admis
+OK   BA-4 ubuntu2404 : PipelineRun par étiquette, Kyverno : refusé
+## pipelines, fin 2026-12-29T10:08:39Z : 35 contrôles, 0 écart(s) en tout
+## correctif, début 2026-12-29T10:08:39Z, d102753f, principale 56b6d199
+OK   BA-5 correctif sur la tête 56b6d199 : s'applique
+OK   BA-5 fichiers ajoutés, modifiés : A2 M6
+OK   BA-5 bash -n, scripts en erreur : 0
+OK   BA-5 shellcheck, constats ajoutés (avant : 51) : 0
+OK   BA-5 emplacements A_REMPLIR : A_REMPLIR_DEB:3 A_REMPLIR_DEB_SHA:1 A_REMPLIR_RPM:3 A_REMPLIR_RPM_SHA:1 A_REMPLIR_SOURCES:2 A_REMPLIR_SOURCES_SHA:1
+OK   BA-5 ancienne fermeture encore citée dans les scripts corrigés : 0
+OK   BA-5 entree sans remplir : arrêt, motif : KO   prefetch-sources-sample-app.signee.yaml (sha256) A_REMPLIR_SOURCES_SHA
+OK   BA-6 emplacements remplis (valeurs jetables) : SOURCES:2 SOURCES_SHA:1 DEB:3 DEB_SHA:1 RPM:3 RPM_SHA:1
+OK   BA-6 entree après remplissage : 0 fichiers signés contrôlés : 11 ; références citées avant d'être produites : 0
+OK   BA-6 témoin, image de closure jamais produite : lignes d'alerte : 2
+OK   BA-6 témoin, tâches poussées avant leur image : arrêt, motif : 0 KO   référence du contenu signé présente dans Zot : plateforme/outils-prefetch-closure : absent
+OK   BA-6 trois étapes neuves : code, KO, poussées : 0 0 3
+OK   BA-6 relu au Zot jetable : 6a97118d4241c997e8246c649fbf43422b185d3ee168067b16e0679a225e71ff 0765bf9886388b8e7929238f53e80486ea7bc38b574de8846f639723c47e2db0 dc696f1d53a25795945b99e2fa0369fd8dd7b6192545af2504b97f81c26c978a
+OK   BA-6 référence lue par s4b.sh sources : sc-stockage.poc.test:5000/tekton/pipelines/prefetch-sources-sample-app@sha256:dc696f1d53a25795945b99e2fa0369fd8dd7b6192545af2504b97f81c26c978a
+OK   BA-6 tâches republiées une seconde fois : poussées identiques : 2
+OK   BA-6 rpm : fichier, digest relu par pipeline_ref, m5b-rejeu : sha256 égal ; digests égaux
+OK   BA-6 rejeu.sh : étapes de B3 dans l'ordre ; appels restants de taches_sources : 07d (closure_image)|07d (closure_taches)|07d (closure_pipeline)|06 (S4b, sources) 0
+## correctif, fin 2026-12-29T10:08:47Z : 17 contrôles, 0 écart(s) en tout
+## bloc, début 2026-12-29T10:08:47Z, d102753f, principale 56b6d199
+OK   BA-11 fonctions de chargement et variantes jouées : 13
+OK   BA-11 avant : code, KO, syntaxes : 0 0 8
+OK   BA-11 apres : code, KO, syntaxes : 0 0 8
+OK   BA-11 fichiers rendus, mêmes noms : égaux
+     < PIPEGO=$REG/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af   # pipeline 1.0.0-4 (construction-go-4-bundle_pipeline.log)
+     > PIPEGO=$REG/tekton/pipelines/sample-app-deb@sha256:8645cfcceedf98a3fa93aa1ba040831d0357ca6f22ab18172630854ba68060e7   # pipeline 1.0.0-4, fermeture de closure (8ca3739a avec Hermeto)
+     < PIPE_DEB=sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8ca3739a22dcf7d9f10f505cb872738b917e6a6ae7f99025e44b95712c7d34af   # rejeu go-amont, B11 : pipeline 1.0.0-4 (constructi
+     > PIPE_DEB=sc-stockage.poc.test:5000/tekton/pipelines/sample-app-deb@sha256:8645cfcceedf98a3fa93aa1ba040831d0357ca6f22ab18172630854ba68060e7   # rejeu go-amont, B11 : pipeline 1.0.0-4 (constructi
+OK   BA-11 lignes rendues qui changent : pipeline du deb seule : 2 2
+OK   BA-12 m5b-rejeu.sh entree, avant : code, KO, fichiers signés : 0 0 1
+OK   BA-12 m5b-rejeu.sh entree, apres : code, KO, fichiers signés : 0 0 1
+OK   BA-12 PIPELINE_REF de m1b-construction.sh = PIPE_CONSTRUCTION de m5b-rejeu.sh : 48142bf1fa6009aee085afa7826353a83a4e4cde9358356f638a26ac0554b159
+## bloc, fin 2026-12-29T10:08:50Z : 8 contrôles, 0 écart(s) en tout
+## lecteurs, début 2026-12-29T10:08:50Z, d102753f, principale 56b6d199
+OK   BA-8 d12-d2.sh avant le correctif : FIN conforme
+OK   BA-8 u24-d2.sh avant le correctif : FIN conforme
+OK   BA-8 d12-d2.sh après le correctif : KO   D2-3 pipeline : fermeture-sources : sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f7 (attendu : sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:7959d4bb)
+OK   BA-8 u24-d2.sh après le correctif : KO   UE-3 pipeline : fermeture-sources : sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:50dc73f7 (attendu : sc-stockage.poc.test:5000/builds/fermetures/sample-app-sources@sha256:7959d4bb)
+OK   BA-9 fichiers de closure (total, gomod, npm) : 7 3 1
+OK   BA-9 attendu de s4b.sh comparaison ; appels dans rejeu.sh : 8 6 1 ; 0
+## lecteurs, fin 2026-12-29T10:08:52Z : 6 contrôles, 0 écart(s) en tout
+## declencheur, début 2026-12-29T10:08:52Z, d102753f, principale 56b6d199
+OK   BA-10 lignes changées (hors commentaires) ; dont valeurs du TriggerTemplate : 1 1
+OK   BA-10 retour : octet pour octet
+## declencheur, fin 2026-12-29T10:08:52Z : 2 contrôles, 0 écart(s) en tout

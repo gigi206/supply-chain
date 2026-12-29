@@ -151,3 +151,27 @@ qu'en commentaire). Hors du rejeu :
   les deux autres *lus*) ;
 - **mesures passées et bancs, à laisser** : `m1b-r1r8.sh`, `m4a.sh`, `m4c.sh`, `m5.sh`, `s6b.sh`, `construction-go.sh`, `temoin-deb.sh`,
   `porte_test.rego`, `revision-epinglage-2.patch`, les bancs sous `resultats/`, `c45-banc.sh`.
+
+## Avant de poser la question au propriétaire (29/12/2026)
+
+Demande : « Oui » à « voulez-vous que je prépare maintenant la présentation du choix ». La brique 16 est close (`56b6d199`), le motif d'attente est levé.
+
+**Répétition rejouée** sur la principale `56b6d199`, 2026-12-29T10:08:31Z à 10:08:52Z ([journal](resultats/bascule-repetition-2912.txt)) : 77 contrôles, 0 écart. L'étape
+`porte` n'est pas rejouée : `politique/` n'a pas changé depuis `d89e91ab`. `principale.patch` s'applique, avec 6 lignes de décalage dans
+`rejeu.sh` (la garde du 29/12).
+
+**Ce que la bascule apporterait à `sample-app`, mesuré sur `7959d4bb` ou lu dans la principale :**
+
+| Point | Hermeto, en service | closure |
+|---|---|---|
+| Dépendances tierces | 2 (`chi`, `marked`), mêmes octets | 2, mêmes octets |
+| SBOM de la fermeture | écrit, puis **non publié** (`publier-fermeture`, « SBOM de Hermeto non publié ») | publié dans la fermeture, en CycloneDX et en SPDX, avec un relevé par fichier (`closure.json`) |
+| Arêtes | aucune | 4 |
+| Licences | aucune | 1, celle de `marked` (MIT) ; aucune pour Go, par construction |
+| Lecteur de ce SBOM aujourd'hui | aucun | **aucun trouvé** : le scan fait le sien par `syft` sur la fermeture et l'artefact (`scanner.sh`, `analyser`) |
+
+Les artefacts publiés ne changent pas d'un octet (deb et rpm mesurés dans le cluster le 25/12, image sur l'hôte). Le gain est donc un relevé plus riche, rangé avec la fermeture ;
+l'exploiter serait un travail à part.
+
+**Depuis la première rédaction** : `d12-d2.sh` et `u24-d2.sh` ne bloquent plus une construction en cours. `rejeu-u24.sh` et ses scripts citent le dépôt `sample-app-sources`, pas l'ancien digest :
+rien à y changer, mais le rejeu d'Ubuntu serait à refaire sur un artefact construit avec closure. closure n'est toujours branché nulle part.
