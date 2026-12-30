@@ -57,7 +57,7 @@ Chaque étape : `ACCORD='…' PASSAGE=N DISTRO=rke2 mise exec -- bash poc/bricks
 | `grafana-caddy` | 2 | journaux, événements et audit lus dans Grafana |
 | `vm-arreter` | 3 | arrêt des seules VM allumées par la séance |
 
-- **Place de `sc-build`, contrainte la plus serrée** : le 29/12, 5 720 Mio libres pour 5 105 exigés (600 de besoin, 15 % de réserve). Le volume de `c2-caddy-1` est gardé depuis, et une autre session construit `sample-app` le 30/12. La garde relit la place et s'arrête avant de créer le PipelineRun ; **cet arrêt est probable**. Libérer de la place demanderait un accord à part.
+- **Place de `sc-build`, contrainte la plus serrée** : le 29/12, 5 720 Mio libres pour 5 105 exigés (600 de besoin, 15 % de réserve). Le volume de `c2-caddy-1` est gardé depuis, et une autre session construit `sample-app` le 30/12. La garde relit la place et s'arrête avant de créer le PipelineRun ; **cet arrêt est possible** : la session « closure » annonce 5 323 Mio libres après sa construction du 30/12 (chiffre rapporté, non relu ici), pour 5105 exigés, soit 218 de marge. Libérer de la place demanderait un accord à part.
 - **Valeurs gardées** : `construire` réécrit `pods-caddy` et `pr-caddy` ; seul `grafana-caddy` les lit. Le banc du rejeu ne lit que les empreintes prédites, inchangées.
 - **Irréversible** : deux attestations s'ajoutent pour toujours à l'image `df740531`.
 - **Rejeu et VSA de `c2-caddy-1`** : lus le 30/12, ils partent de la copie restée dans la VM et de son invocation. Ils ne relisent pas Zot ; deux attestations de plus n'y changent rien.
