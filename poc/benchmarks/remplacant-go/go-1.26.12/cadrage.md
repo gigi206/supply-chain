@@ -637,13 +637,18 @@ son dernier scan date du 29/12, la porte la refusera donc à partir du 05/01/202
 ### Partie A : répétée à sec (note de 2026-12-30T20:58:29Z)
 
 [`basculer-scan.sh`](basculer-scan.sh) et sa [`répétition`](repetition-bascule-scan.sh), VM du cluster éteintes : [passage 1](resultats/repetition-bascule-scan-passage1.log), 24 contrôles, 0 écart,
-mais la fin de l'étape `entrees` s'y affichait « verif » (variable de boucle réutilisée, sans effet sur les contrôles). Corrigé, puis [passage 2](resultats/repetition-bascule-scan.log) :
-**24 contrôles, 0 écart**. Le vrai drop-in (copie locale de la pose du 30/11) a la forme attendue : une ligne change.
+mais la fin de l'étape `entrees` s'y affichait « verif » (variable de boucle réutilisée, sans effet sur les contrôles). Corrigé : [passage 2](resultats/repetition-bascule-scan-passage2.log), 24/0.
+Après relecture, ssh ignore l'agent de clés de l'hôte, comme dans les modèles, et le script écrit lui-même un journal neuf : [passage 3](resultats/repetition-bascule-scan-passage3.log), 25 contrôles,
+1 écart, faute du banc (il attendait 10 lancements de `cible`, il y en a 11). Attendu corrigé après la mesure, puis [passage 4](resultats/repetition-bascule-scan.log) : **25 contrôles, 0 écart**. Le vrai drop-in (copie locale de la pose du 30/11) a la forme attendue : une ligne change.
 
 - **B-5 tenue à sec** pour les refus (accord, délai, scan en cours, VEX absent, cible ou unité inattendue : aucune écriture) et pour le retour arrière (état de départ retrouvé).
 - **B-1 à B-4 restent à mesurer** : cluster, Zot, sudo et systemd étaient de papier, et `entrees-scan.sh` un bouchon. Que le vrai scanner retienne le VEX n'est donc pas encore montré.
 - Déroulé réel, sur accord : allumer et desceller ; `releve cible`, puis `fraicheur entrees` ; lire les traces ; éteindre. Secrets lus, jamais affichés : clé de descellement et jeton
   d'OpenBao, clé ssh de `sc-stockage` (avec sudo), `grafana-auditeur.password` (`verif`), `controle.key` (traces).
+- `entrees-scan.sh` crée puis vide son dossier `~/.cache/supply-chain-poc/07a/entrees-scan` (absent aujourd'hui) : à nommer dans la demande.
+- **Réserve d'audit** : le remplacement du CronJob ne laisse aucune trace dans Loki. Seule trace : le journal `resultats/bascule-scan-*.log`, à commiter. Le Job de scan, lui, écrit dans Loki.
+- **Après un `retour`**, `cible` refuse de rejouer tant que `~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/bascule-scan` existe : renommer ce dossier (il garde l'état d'avant), ne pas l'effacer.
+- **Dérive possible entre A et I8** : la principale épingle encore `f5e6bcb0` (`07a/plateforme.sh:96`, `06/s6a.sh:55`). Reposer les scans par ces scripts ramènerait l'ancienne cible sans alerte.
 
 ### Partie B : ce que la lecture de `preuves.sh bascule` montre (rien d'écrit)
 
@@ -654,6 +659,7 @@ mais la fin de l'étape `entrees` s'y affichait « verif » (variable de boucle 
 | le PipelineRun `sample-app-<tête>` est purgé deux fois et reconstruit par les deux chemins | deux constructions sur `sc-build`, quatre enveloppes de plus dans Zot ; disque à relire avant (4 992 Mio libres le 30/12) |
 | `j7-sample-app` sert de forme de référence (bundle masqué) | présent et inchangé exigé |
 | la porte juge le scan de l'image | partie A d'abord |
+| VSA de I7 | **pas un préalable** : le 24/11, sans aucune VSA de `f5e6bcb0`, la porte a rendu « true » par les deux chemins (`07c/resultats/preuves-bascule.log`, lignes 59 et 90) |
 | lit `forgejo-admin.token` (ligne 334) | à nommer dans la demande |
 
 À ne pas lancer avant la fin du rejeu de caddy, ni sans relire ce tableau contre la version de `preuves.sh` du jour.

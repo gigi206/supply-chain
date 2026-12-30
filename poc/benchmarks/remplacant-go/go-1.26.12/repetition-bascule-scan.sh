@@ -6,7 +6,7 @@ set -uo pipefail; export LC_ALL=C
 J=${1:?journal}; test ! -e "$J" || { echo "existe déjà : $J"; exit 1; }
 h=$(cd "$(dirname "$0")" && pwd); PR=/home/gigi/Documents/git/github/gigi206/supply-chain R=$HOME/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12
 [ -z "$(virsh -c qemu:///system list --name | grep -v -x sc-replay | tr -d '\n')" ] || { echo "une VM du cluster est allumée"; exit 1; }
-W=$(mktemp -d -p "$R" rep-bascule.XXXXXX); trap 'rm -r -f --one-file-system -- "${W:?}"' EXIT; mkdir -p "$W"/{bin,z,k,bouchon/poc/bricks/07a-sbom-grype}; U=etc/systemd/system
+W=$(mktemp -d -p "$R" rep-bascule.XXXXXX); trap 'rm -r -f --one-file-system -- "${W:?}"' EXIT; mkdir -p "$W"/{bin,z,k,journaux,bouchon/poc/bricks/07a-sbom-grype}; U=etc/systemd/system
 VI=f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 NI=$(awk -F'\t' '$1 == "image" {print $2}' "$h/predits.tsv") REG=sc-stockage.poc.test:5000
 DEB=17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6 AVANT=2026-12-29T17:28:44Z NEUF=2026-12-31T16:30:01Z; N=0 KO=0
 attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
@@ -77,7 +77,7 @@ neuf() { rm -r -f -- "$W/sortie" "$W/publie" "$W/actif" "$W/verif-ko" "$W/vm"; m
   jq '{apiVersion: "batch/v1", kind: "CronJob", metadata: {name: "scan-sample-app", namespace: "scan", resourceVersion: "7", uid: "u"}, spec: .}' "$R/scan/cron.json" > "$W/k/cron.json"
   printf '# Brique 06, S6a\n[Service]\nEnvironment="SCANS=builds/scan/sample-app@sha256:%s builds/scan/sample-app-deb@sha256:%s"\n' "$VI" "$DEB" > "$W/vm/$U/fraicheur-scan.service.d/s6a-deb.conf"
   sed -n 's/^Environment=/Environment=REG=x /p' "$W/vm/$U/fraicheur-scan.service.d/s6a-deb.conf" > "$W/vm/$U/entrees-scan.service"; ref sha256:a https://supply-chain.example/scan/v1 $AVANT > "$W/z/anciens"; ref sha256:b https://openvex.dev/ns/v0.2.0 2026-12-30T20:52:30Z > "$W/z/vex"; }
-jouer() { : > "$W/appels"; X=0; mise -C "$PR" exec -- env FAUX="$W" NEUF=$NEUF AVANT=$AVANT KUBECONFIG_ESSAI=/dev/null PAUSE_ESSAI=0 CLE_ESSAI="$W/s.pub" SORTIE_ESSAI="$W/sortie" "${@:2}" bash -c 'export PATH=$FAUX/bin:$PATH; exec bash "$0" $1' "$h/basculer-scan.sh" "$1" > "$W/s" 2>&1 < /dev/null || X=$?; }
+jouer() { : > "$W/appels"; X=0; mise -C "$PR" exec -- env FAUX="$W" NEUF=$NEUF AVANT=$AVANT KUBECONFIG_ESSAI=/dev/null PAUSE_ESSAI=0 CLE_ESSAI="$W/s.pub" SORTIE_ESSAI="$W/sortie" JOURNAUX_ESSAI="$W/journaux" "${@:2}" bash -c 'export PATH=$FAUX/bin:$PATH; exec bash "$0" $1' "$h/basculer-scan.sh" "$1" > "$W/s" 2>&1 < /dev/null || X=$?; }
 ecrits() { grep -c -E '^kubectl .* (replace -f|create job)|^ssh sudo|^ssh if ' "$W/appels"; }
 ko() { grep '^KO' "$W/s" | cut -d: -f1 | sed 's/^KO  *//; s/ *$//' | paste -sd'|'; }
 etat() { { jq -S .spec "$W/k/cron.json"; cat "$W/vm/$U/fraicheur-scan.service.d/s6a-deb.conf" "$W/vm/$U/entrees-scan.service"; } | sha256sum | cut -c1-16; }
@@ -102,6 +102,7 @@ jouer retour "${P[@]}"; attendu "   retour après cet écart : code, état de d�
 neuf; publie 1 "${SIX[@]}" GO-2026-9999; jouer cible "${P[@]}"; attendu "une entrée de plus : code, nommée" "$X $(grep -c '^KO   entrées sans VEX : GO-2026-6824 GO-2026-9999' "$W/s")" "1 1"
 neuf; publie 1 "${SIX[@]}"; jouer cible "${P[@]}" CLE_ESSAI="$PR/poc/bricks/07a-sbom-grype/resultats/scanner-cle-publique.pem"; attendu "autre clé : code, motif" "$X $(ko)" "1 scan"
 neuf; jouer "cible fraicheur" "${P[@]}"; touch "$W/verif-ko"; jouer entrees "${P[@]}"; attendu "verif en écart : code, vu" "$X $(grep -c '^KO   entrees-scan.sh verif' "$W/s")" "1 1"
+attendu "journaux : cible, nombre ; dernier = sortie" "$(ls "$W/journaux" | grep -c -E '^bascule-scan-cible(-[0-9]+)?\.log$') $(jouer releve; cmp -s "$W/s" "$(ls -t "$W"/journaux/bascule-scan-releve* | head -1)" && echo oui || echo non)" "11 oui"
 attendu "étape inconnue" "$(jouer inconnue; echo $X)" 64; attendu "dossiers de travail restants" "$(find "$R" -maxdepth 1 -name 'bascule-w.*' | wc -l)" 0
 echo "## bilan : $N contrôles, $KO écart(s), $(date -u +%FT%TZ)"
 } > "$J" 2>&1

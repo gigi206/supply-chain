@@ -1,4 +1,4 @@
-# répétition de basculer-scan.sh, 2026-12-30T20:58:08Z, script aa14f9ef8313
+# répétition de basculer-scan.sh, 2026-12-30T21:00:36Z, script 4a8eac5cee45
 OK   cible sans accord : code, motif, appels : 2 1 0
 OK   fraicheur sans accord : code, motif, appels : 2 1 0
 OK   entrees sans accord : code, motif, appels : 2 1 0
@@ -11,7 +11,7 @@ OK   CronJob sur une autre image : code, écritures : 1 0
 OK   unité inattendue : code, motif, écritures : 1 entrees-scan, SCANS en place 0
 OK   releve seul : code, écritures : 0 0
 ## parcours complet
-  ## cible, début 2026-12-30T20:58:10Z, a613049a
+  ## cible, début 2026-12-30T21:00:38Z, b1503723
   accord du propriétaire : « essai »
   OK   nœuds prêts : 3
   OK   OpenBao : descellé
@@ -28,21 +28,21 @@ OK   releve seul : code, écritures : 0 0
   OK   drop-ins de fraicheur-scan : s6a-deb.conf
   OK   CronJob relu : IMAGE : 96f729be,96f729be,96f729be
   OK   CronJob relu : spec = rendu : oui
-  == Job scan-sample-app-go12612-205810, 2026-12-30T20:58:10Z, DEPUIS=1798664290
+  == Job scan-sample-app-go12612-210038, 2026-12-30T21:00:38Z, DEPUIS=1798664438
        BASE|2026-12-31
        VEX|1 énoncé(s) vérifié(s), 1 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app|cosign code 0
        SCAN|sc-stockage.poc.test:5000/builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911, 6 vulnérabilités, 0 KEV, 5 écartée(s) par un VEX, 2 s
-       PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app@sha256:828a71aa864c7883468404f864a749bebae2db0ac92659740e9a3eff4453b9cd, referrer de sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+       PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app@sha256:1719380facce6e7acfd22fcd33a330a45adea9bc39e8e1851aeba3730e2996c8, referrer de sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
   OK   Job terminé : Complete
   OK   VEX vérifiés, retenus, rejetés ; replis : 1 1 0 ; 0
   OK   sujet du scan : sc-stockage.poc.test:5000/builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
-  OK   scan publié = le plus récent de l'image neuve : sha256:828a71aa864c7883468404f864a749bebae2db0ac92659740e9a3eff4453b9cd
+  OK   scan publié = le plus récent de l'image neuve : sha256:1719380facce6e7acfd22fcd33a330a45adea9bc39e8e1851aeba3730e2996c8
   OK   scan : empreinte et signature du scanner : valides
   OK   entrées, KEV, écartées : 6 0 5
   OK   entrées sans VEX : GO-2026-6824
-  ## cible, fin 2026-12-30T20:58:10Z : 21 contrôles, 0 écart(s)
+  ## cible, fin 2026-12-30T21:00:38Z : 21 contrôles, 0 écart(s)
 OK   cible : code : 0
-  ## fraicheur, début 2026-12-30T20:58:10Z, a613049a
+  ## fraicheur, début 2026-12-30T21:00:38Z, b1503723
   accord du propriétaire : « essai »
   OK   fraicheur-scan, SCANS en place : builds/scan/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 builds/scan/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
   OK   drop-in rendu : lignes changées : 1
@@ -50,9 +50,9 @@ OK   cible : code : 0
   OK   passage de fraicheur-scan ; timer : success active
   OK   fraicheur-scan, SCANS après : builds/scan/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 builds/scan/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
   OK   horodatage de la série = dernier scan de l'image neuve : 2026-12-31T16:30:01Z
-  ## fraicheur, fin 2026-12-30T20:58:10Z : 6 contrôles, 0 écart(s)
+  ## fraicheur, fin 2026-12-30T21:00:38Z : 6 contrôles, 0 écart(s)
 OK   fraicheur : code : 0
-  ## entrees, début 2026-12-30T20:58:10Z, a613049a
+  ## entrees, début 2026-12-30T21:00:38Z, b1503723
   accord du propriétaire : « essai »
   == entrees-scan.sh pose
        OK   pose
@@ -61,7 +61,7 @@ OK   fraicheur : code : 0
        OK   verif
   OK   entrees-scan.sh verif : code, KO : 0 0
   OK   entrees-scan, SCANS après : builds/scan/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 builds/scan/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
-  ## entrees, fin 2026-12-30T20:58:10Z : 3 contrôles, 0 écart(s)
+  ## entrees, fin 2026-12-30T21:00:38Z : 3 contrôles, 0 écart(s)
 OK   entrees : code : 0
 OK   digests d'avant restants dans le CronJob et les deux unités : 0
 OK   cible rejouée : refus, écritures : 1 1 0
@@ -72,6 +72,7 @@ OK      retour après cet écart : code, état de départ : 0 oui
 OK   une entrée de plus : code, nommée : 1 1
 OK   autre clé : code, motif : 1 scan
 OK   verif en écart : code, vu : 1 1
+OK   journaux : cible, nombre ; dernier = sortie : 11 oui
 OK   étape inconnue : 64
 OK   dossiers de travail restants : 0
-## bilan : 24 contrôles, 0 écart(s), 2026-12-30T20:58:12Z
+## bilan : 25 contrôles, 0 écart(s), 2026-12-30T21:00:41Z

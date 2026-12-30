@@ -6,6 +6,7 @@
 #   entrees    ACCORD ; sudo SUR sc-stockage : entrees-scan.sh pose puis verif (07a, tirés de la principale) ; verif lit grafana-auditeur.password
 #   retour     ACCORD ; sudo : CronJob et drop-in d'avant remis, puis « entrees » à rejouer. Le scan publié reste dans Zot
 # Usage : [ACCORD='…'] [CILIUM_PRET=<heure UTC>] mise -C <principale> exec -- bash <chemin absolu> <étape>…   Arrêt à la première étape en écart.
+# Journal neuf dans resultats/ à chaque lancement (bascule-scan-<étapes>[-n].log) : un « kubectl replace » ne laisse aucune trace dans Loki.
 set -uo pipefail
 export LC_ALL=C; umask 077
 h=$(cd "$(dirname "$0")" && pwd); PR=/home/gigi/Documents/git/github/gigi206/supply-chain REF=claude/focused-fermi-ul5y20 O=$HOME/.cache/supply-chain-poc/08
@@ -16,7 +17,7 @@ DI=/etc/systemd/system/fraicheur-scan.service.d/s6a-deb.conf
 SORTIE=${SORTIE_ESSAI:-$HOME/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/bascule-scan}   # état d'avant, pour le retour ; hors de git
 export KUBECONFIG=${KUBECONFIG_ESSAI:-$HOME/.kube/supply-chain-poc.yaml}
 SSH=(-i "$O/ssh/id_ed25519" -o UserKnownHostsFile="$O/ssh/known_hosts" -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=10)
-sur() { ssh "${SSH[@]}" poc@192.168.161.13 "$@"; }
+sur() { env -u SSH_AUTH_SOCK ssh "${SSH[@]}" poc@192.168.161.13 "$@"; }
 N=0 KO=0
 attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
 arret() { echo "ARRÊT : $*"; KO=$((KO + 1)); echo "## arrêt : $N contrôles, $KO écart(s), $(date -u +%FT%TZ)"; exit 1; }
@@ -106,8 +107,12 @@ etape_retour() {
   k get cronjob -n scan $CJ -o json > "$W/relu.json"; attendu "CronJob : spec d'avant" "$(cmp -s <(jq -S .spec "$W/relu.json") <(jq -S .spec "$SORTIE/avant.json") && echo oui || echo non)" oui
   [ ! -s "$SORTIE/en-place.conf" ] || { poser_dropin "$SORTIE/en-place.conf"; attendu "fraicheur-scan, SCANS" "$(unite fraicheur-scan)" "$(scans "$VI")"; echo "     rejouer « entrees » si elle avait été jouée"; }; }
 
-[ $# -gt 0 ] || { sed -n 2,8p "$0"; exit 64; }
+[ $# -gt 0 ] || { sed -n 2,9p "$0"; exit 64; }
 for e in "$@"; do declare -F "etape_$e" > /dev/null || { echo "étape inconnue : $e"; exit 64; }; done
+if [ -z "${JOURNALISE:-}" ]; then   # relance de soi-même, sortie copiée dans un journal neuf ; le code rendu est celui des étapes
+  JR=${JOURNAUX_ESSAI:-$h/resultats}; b=$JR/bascule-scan-$(IFS=-; echo "$*"); J=$b.log; n=2; while [ -e "$J" ]; do J=$b-$n.log; n=$((n + 1)); done; : > "$J" || exit 1
+  JOURNALISE=1 bash "$0" "$@" 2>&1 < /dev/null | sed -u "s#$HOME#~#g" | tee "$J"; exit "${PIPESTATUS[0]}"
+fi
 [[ $NI =~ ^[0-9a-f]{64}$ ]] || { echo "digest illisible"; exit 1; }
 W=$(mktemp -d "$HOME/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/bascule-w.XXXXXX"); trap 'rm -r -f --one-file-system -- "${W:?}"' EXIT
 for e in "$@"; do echo "## $e, début $(date -u +%FT%TZ), $(git -C "$h" rev-parse --short=8 HEAD)"; "etape_$e"; echo "## $e, fin $(date -u +%FT%TZ) : $N contrôles, $KO écart(s)"; [ "$KO" = 0 ] || exit 1; done
