@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Brique 21, étape D : job de scan de caddy. Étape écrite : rendre (sans réseau, sans cluster).
+# Brique 21, étape D : job de scan de caddy, rendu sans réseau ni cluster. Lancement et relecture : caddy-scan-cluster.sh.
 #   rendre   politique/scan-job.yaml de la 07a rendu sur caddy, avec PURL_ATTENDUE (correctifs/scanner-version.patch) dans le seul
-#            conteneur analyser. Version et commit : provenance signée, vérifiée à l'étape C ; version refusée si les deux tâches diffèrent.
+#            conteneur analyser, et la ConfigMap scan-config-caddy à la place de scan-config, qui reste celle des scans planifiés.
+#            Version et commit : provenance signée, vérifiée à l'étape C ; version refusée si les deux tâches diffèrent.
 #            Écrit ~/.cache/supply-chain-poc/21/caddy-scan/job.yaml ; le gabarit de la 07a n'est pas modifié
-# Restent à écrire : correctif appliqué et ConfigMap reposée, job lancé, attestation relue (accord du propriétaire).
+#            Écrit aussi scanner.sh : celui de HEAD avec le correctif, dans une copie ; le dépôt n'est pas modifié
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/21-applications/caddy-scan.sh rendre   (PASSAGE=N)
 set -euo pipefail
 export LC_ALL=C
@@ -38,12 +39,19 @@ rendu() { # gabarit de la 07a, mêmes remplacements que rendre_scan de plateform
     "$P07/politique/scan-job.yaml"
 }
 rendu > "$T/sans.yaml"
-awk -v p="$PURL" '{print} /^        - \{name: BASES, value: / {print "        - {name: PURL_ATTENDUE, value: \"" p "\"}"}' "$T/sans.yaml" > "$T/job.yaml"
+awk -v p="$PURL" '{print} /^        - \{name: BASES, value: / {print "        - {name: PURL_ATTENDUE, value: \"" p "\"}"}' "$T/sans.yaml" \
+  | sed 's/^          name: scan-config$/          name: scan-config-caddy/' > "$T/job.yaml"
+S=poc/bricks/07a-sbom-grype/politique/scanner.sh
+git show "HEAD:$S" > "$T/scanner.sh"
+patch -s --no-backup-if-mismatch "$T/scanner.sh" "$h/correctifs/scanner-version.patch"
+attendu "scanner.sh : lignes ajoutées, retirées par le correctif" "$(diff <(git show "HEAD:$S") "$T/scanner.sh" | grep -c '^>' || true) $(diff <(git show "HEAD:$S") "$T/scanner.sh" | grep -c '^<' || true)" "6 0"
+attendu "scanner.sh : syntaxe" "$(sh -n "$T/scanner.sh" && echo bonne)" bonne
 attendu "marques restantes, hors commentaires" "$(grep -v '^#' "$T/job.yaml" | grep -cE '@[A-Z_]+@' || true)" 0
-attendu "lignes ajoutées au rendu" "$(diff "$T/sans.yaml" "$T/job.yaml" | grep -c '^[<>]' || true)" 1
+attendu "lignes changées au rendu (version ajoutée, nom de la ConfigMap)" "$(diff "$T/sans.yaml" "$T/job.yaml" | grep -c '^[<>]' || true)" 3
 yq -o=json "$T/job.yaml" > "$T/job.json"
 attendu "conteneurs qui reçoivent la version attendue" "$(jq -r '[.spec.template.spec | (.initContainers + .containers)[] | select(any(.env[]?; .name == "PURL_ATTENDUE")) | .name] | join(",")' "$T/job.json")" analyser
 attendu "valeur reçue" "$(jq -r '[.spec.template.spec.initContainers[].env[]? | select(.name == "PURL_ATTENDUE") | .value] | join(",")' "$T/job.json")" "$PURL"
+attendu "ConfigMap montée" "$(jq -r '[.spec.template.spec.volumes[] | .configMap.name // empty] | join(",")' "$T/job.json")" scan-config-caddy
 attendu "images épinglées par digest" "$(jq -r '[.spec.template.spec | (.initContainers + .containers)[] | .image | test("^sc-stockage[^@]+@sha256:[0-9a-f]{64}$")] | all' "$T/job.json")" true
 attendu "version présente dans le SBOM de l'image (étape C)" "$(jq --arg p "$PURL" '[.components[] | select(.purl == $p)] | length > 0' "$C/21/c1/essai-3/sbom.cdx")" true
-echo "# fin $(date -u +%FT%TZ) ; bilan : tout OK ; job : $T/job.yaml, sha256 $(sha256sum < "$T/job.yaml" | cut -c1-16)"
+echo "# fin $(date -u +%FT%TZ) ; bilan : tout OK ; job : $T/job.yaml, sha256 $(sha256sum < "$T/job.yaml" | cut -c1-16) ; scanner.sh $(sha256sum < "$T/scanner.sh" | cut -c1-16)"
