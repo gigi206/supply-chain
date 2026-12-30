@@ -438,3 +438,17 @@ dans son historique. Il s'efface seul une heure après sa fin.
 | N-6 | Binaire de `96f729be` (`4545963a`) : comme `56f3cd7d`, aucun symbole de `chi/v5/middleware`, témoins liés présents |
 
 Ce que la répétition ne peut pas exercer : l'admission réelle, la base du jour, OpenBao, l'écriture dans Zot.
+
+**État à 2026-12-30T14:44:41Z, rien n'est joué dans le cluster** : [`scan-ponctuel.sh`](scan-ponctuel.sh) écrit ; [répétition](resultats/repetition-scan.log) : 17 contrôles, 0 écart.
+
+- **N-5** tenue. Deux passages gardés avant celui-là : un Python sans module YAML, puis une comparaison d'images non triée. Deux fautes du banc, pas du
+  script, qui n'a pas changé.
+- **N-6** tenue, [mesure](resultats/mesurer-vex.log) (15, 0) : ni l'image neuve ni le binaire prédit du deb ne contiennent une chaîne du paquet
+  `chi/v5/middleware` ; `RealIP`, `RedirectSlashes`, `ClientIPFromXFF`, `GetClientIP` et `SupressNotFound` absents. Un programme jetable qui lie ce
+  paquet est bien reconnu. Ce sont des faits pour I6 ; aucun énoncé n'est écrit ici.
+- **Référence refaite** ([banc](resultats/banc-1.26.11-1.26.12-reference.log), 20, 0, mêmes digests) et gardée hors de git, 15 Mo :
+  `~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/reference` (layout de `96f729be`, binaires de l'image et du deb). Elle servira à I8.
+- **Horodatage** : les 2 enveloppes refusées et l'anomalie se lisent déjà dans les journaux d'avant, à 23 comme à 28 images. Rien de neuf avec I5.
+
+Déroulé, sur accord : allumer les trois VM (fenêtre sans scan planifié : après 16:00 UTC), `tekton_cluster.sh reprise`, `releve`, `scanner` dix minutes après
+Cilium, `loki`, éteindre. Le scan échoit pour la porte au bout de 7 jours ; Zot le garde 14 jours.
