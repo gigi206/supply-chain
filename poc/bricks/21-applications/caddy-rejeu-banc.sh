@@ -35,6 +35,8 @@ GO_SHA=$(sed -n 's/^\${GO_SHA256:-\([0-9a-f]*\)}.*/\1/p' "$PWD/poc/bricks/10-ind
 BUSYBOX=$C/outils/busybox/bin/busybox
 INV=$(jq -r .predicate.runDetails.metadata.invocationId "$C/21/c1/construire-1/prov.json")
 SUJET=builds/caddy@$IMAGE_D
+PROVS=$C/21/c1/construire-${CONSTRUCTION:-1}/prov.jsonl   # CONSTRUCTION=2 : les quatre énoncés d'après c2-caddy-2 ; INV reste c2-caddy-1
+[ "${CONSTRUCTION:-1}" = 1 ] || echo "énoncés : construire-$CONSTRUCTION, $(wc -l < "$PROVS")"
 export DOCKER_CONFIG=$W/vide
 ORAS=$(dirname "$(mise which oras)")   # lu ici : mise ne le trouve que depuis le dépôt
 
@@ -76,7 +78,7 @@ etape_entrees() {
     oras push --no-tty --oci-layout --format go-template='{{.digest}}' --artifact-type application/vnd.supply-chain.deps-closure.v1 \
       --annotation org.opencontainers.image.created=1970-01-01T00:00:00Z "$r/layout:fermeture" "$@")
   egal "fermeture refaite de l'hôte = celle de la plateforme" "$d" "$FERM_D"
-  bundles "$r/layout" "$C/21/c1/construire-1/prov.jsonl"
+  bundles "$r/layout" "$PROVS"
   git -C "$C/21/caddy/amont.git" bundle create -q "$r/caddy.bundle" --all
   cp "$PWD/poc/bricks/08-trust-plane/resultats/chains-cle-publique.pem" "$r/chains.pub"; cp "$PWD/poc/bricks/08-trust-plane/resultats/tsa-chaine.pem" "$r/"
   echo "## D1-2 cas nominal"
@@ -110,7 +112,7 @@ P
         t=$(git -C "$W/deplace.git" -c user.name=banc -c user.email=banc@supply-chain.invalid commit-tree -m banc "v2.11.9^{tree}")
         git -C "$W/deplace.git" update-ref refs/tags/v2.11.9 "$t"; git -C "$W/deplace.git" bundle create -q "$d/caddy.bundle.neuf" --all; mv -f "$d/caddy.bundle.neuf" "$d/caddy.bundle" ;;
       fermeture-alteree) echo altérée > "$W/f/x"; (cd "$W/f" && oras push --no-tty --oci-layout "$d/layout:fermeture" x:text/plain > /dev/null) ;;
-      *) python3 -I "$W/modifier.py" "$v" "$C/21/c1/construire-1/prov.jsonl" > "$W/$v.jsonl"; bundles "$d/layout" "$W/$v.jsonl" ;;
+      *) python3 -I "$W/modifier.py" "$v" "$PROVS" > "$W/$v.jsonl"; bundles "$d/layout" "$W/$v.jsonl" ;;
     esac
     egal "$v : code" "$(verifier "$d" "$([ "$v" != tag-deplace ] || echo bundle)")" 1
     egal "$v : premier refus, pour ce motif" "$(grep -m1 '^KO' "$d/verifier.log" | grep -cF "$(motif "$v")")" 1

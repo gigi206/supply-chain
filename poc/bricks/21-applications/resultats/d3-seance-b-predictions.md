@@ -16,6 +16,8 @@
 
 **Pourquoi 600 s et non 1 200** : la répétition a duré 146 s, plus 20 s d'attente au départ. 600 s laissent plus de trois fois cette durée. Si la reconstruction dépasse, le script rend un KO et rien n'est signé.
 
+**Après la reconstruction du 30/12** (`c2-caddy-2`, quatre attestations au lieu de deux) : la séance B repart de la copie restée dans la VM, qui en a deux. Au cas où un nouveau transport serait nécessaire, les contrôles du rejeu sont rejoués sur l'hôte avec les quatre (`CONSTRUCTION=2 PASSAGE=4`, étape `entrees` du [banc](../caddy-rejeu-banc.sh)). Prédit : 16 conformes, 4 énoncés sur 4 lus, provenance de `c2-caddy-1` retenue. La VSA citera donc `c2-caddy-1`, construite **avant** la déclaration, pour la même image.
+
 **Hors de cette séance** : publication de la VSA dans Zot, scan, inscription des tâches, porte réelle.
 
 **Confiance** : haute pour DB-1, DB-3 et DB-5 ; moyenne pour DB-2 (déduite des tailles de la séance A) et DB-4 (`vsa.py` n'a jamais rendu d'accord avec les vraies signatures de caddy).

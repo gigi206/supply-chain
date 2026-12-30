@@ -54,7 +54,7 @@ Script : [`caddy-lanceur-banc.sh`](../caddy-lanceur-banc.sh), dans un clone jeta
 | X-4 | Tenu ; le début, et pas seulement la fin, est postérieur à l'enregistrement de la déclaration |
 | X-5 | Tenu : 4 horodatages pour 4 attestations |
 
-Place de `sc-build` : 5 311 Mio libres relus avant la construction, garde passée ; la valeur d'après n'a pas été relevée. [Grafana](caddy-plateforme-grafana-caddy-passage2.log) : journaux, événements et audit présents. Un premier lancement de `reprise` a été arrêté par un contrôle faux de la ligne de commande (il cherchait « code 0 » dans un journal qui ne l'écrit pas), avant tout effet.
+Place de `sc-build` : 5 311 Mio libres relus avant la construction, garde passée ; la valeur d'après n'a pas été relevée. La marge était de 206 Mio et un volume de plus est gardé : la garde arrêtera probablement la prochaine construction (estimation, pas une mesure). [Grafana](caddy-plateforme-grafana-caddy-passage2.log) : journaux, événements et audit présents. Un premier lancement de `reprise` a été arrêté par un contrôle faux de la ligne de commande (il cherchait « code 0 » dans un journal qui ne l'écrit pas), avant tout effet.
 
 ### Déroulé, si l'accord est donné
 
