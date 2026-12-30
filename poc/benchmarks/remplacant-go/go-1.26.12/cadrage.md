@@ -252,3 +252,19 @@ principale : signatures versionnées et liste revue).
 
 Corrections de ce qui précède : le cas de posture `param-en-trop-par-bundle.yaml` **n'a pas à changer** (la 07c l'avait établi : sa référence n'est
 jamais tirée). Et `construction.sh taches` refuserait aujourd'hui : `03/f2/fermeture-1.digest` manque dans le cache de l'hôte.
+
+**Résultats (écrits à 2026-12-30T11:29:52Z)** : S-1 à S-6 tenues. [Répétition](resultats/repetition-taches.log) : 18 contrôles, 0 écart, dont 30 pour la
+signature et 20 pour la poussée, à l'intérieur. Un premier passage, tenu lui aussi, est gardé : un de ses contrôles se comparait à lui-même, je l'ai
+retiré. Non exercés : la vraie clé, le TLS et les droits du vrai Zot, la présence de `c0499d43` dans Zot (vue le 30/12 à 09:14Z).
+
+**Déroulé de I4** (`sc-stockage` seule suffit, à l'étape 2) :
+1. `ACCORD='…' bash poc/benchmarks/remplacant-go/go-1.26.12/signer-taches.sh poc/benchmarks/remplacant-go/go-1.26.12/signees poc/benchmarks/remplacant-go/go-1.26.12/resultats/signer-taches.log` ; lit la clé des tâches ; VM éteintes ;
+2. `ACCORD='…' bash poc/benchmarks/remplacant-go/go-1.26.12/pousser-taches.sh poc/benchmarks/remplacant-go/go-1.26.12/signees poc/benchmarks/remplacant-go/go-1.26.12/resultats/pousser-taches.log` ; lit le mot de passe de `poc-ecriture` ;
+3. `python3 -I poc/benchmarks/remplacant-go/go-1.26.12/correctif-liste.py poc/benchmarks/remplacant-go/go-1.26.12/signees claude/focused-fermi-ul5y20 '<accord>' <correctif>`, appliqué à la principale sur accord ;
+4. pose de la liste dans la porte (ConfigMap), cluster allumé, sur accord : à écrire.
+
+**Limites**
+- `publier-essai` et la pipeline citent des digests **prédits**. Si I5 donne une autre image que `96f729be`, `publier-essai` est à re-signer.
+- Les digests des bundles changent à chaque signature : ceux de la répétition ne valent rien.
+- Comme en 07c, les scripts d'essai de la 08 portés à `96f729be` ne vaudront qu'après un rejeu de zéro ; le cluster en service garde ses images
+  d'essai en 1.26.11. Le tag `j7` des bundles reste sur les versions 1.26.11.
