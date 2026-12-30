@@ -492,3 +492,9 @@ Cilium, `loki`, éteindre. Le scan échoit pour la porte au bout de 7 jours ; r�
 **Reste** : le Job terminé `scan-sample-app-go12612-162520` dans `scan` ; son effacement par Kubernetes n'a pas été observé (VM éteintes avant l'heure).
 
 L'image en service, la cible du scan, la porte et la liste posée ne changent pas. Aucun VEX n'est écrit ni signé : I6 revient au propriétaire (ADR 0004).
+
+### Liste revue posée dans le cluster par l'autre session (écrit à 2026-12-30T16:49:04Z)
+
+D'après son compte rendu, non relu ici (VM éteintes à 16:48:44Z) : posée le 30/12 à 16:44:02Z, empreinte `298a3dac`, 33 références, dont `d55772f7` ; aucune
+retirée. C'est l'étape 4 du déroulé de I4. La porte n'a pas été rejouée depuis sur `f5e6bcb0` ni `96f729be` ; avec cette même liste, prise dans le dépôt,
+`juger-porte.sh` n'avait donné aucun refus pour les deux.
