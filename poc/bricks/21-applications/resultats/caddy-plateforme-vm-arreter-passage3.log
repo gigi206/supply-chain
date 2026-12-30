@@ -1,0 +1,11 @@
+# caddy-plateforme.sh vm-arreter, 2026-12-30T16:47:10Z, HEAD a358656b, script 42593138c38a28ab
+accord du propriétaire, recopié : « Oui, 2026-12-30T16:12:39Z, séance de reconstruction de caddy, reprises après erreur comprises »
+avant : sc-stockage allumée ; sc-confiance allumée ; sc-build allumée ; réseau supply-chain-poc actif ; mémoire disponible 24398 Mo ; /home 21004 Mo libres
+sc-stockage : arrêt demandé à 2026-12-30T16:47:11Z
+sc-confiance : arrêt demandé à 2026-12-30T16:47:11Z
+sc-build : arrêt demandé à 2026-12-30T16:47:11Z
+OK   sc-stockage : éteinte
+OK   sc-confiance : éteinte
+OK   sc-build : éteinte
+après : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 42968 Mo ; /home 20337 Mo libres ; 94 s
+# fin de l'étape vm-arreter : 2026-12-30T16:48:44Z

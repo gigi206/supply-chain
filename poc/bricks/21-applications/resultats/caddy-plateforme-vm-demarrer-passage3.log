@@ -1,0 +1,21 @@
+# caddy-plateforme.sh vm-demarrer, 2026-12-30T16:32:09Z, HEAD a358656b, script 42593138c38a28ab
+accord du propriétaire, recopié : « Oui, 2026-12-30T16:12:39Z, séance de reconstruction de caddy, reprises après erreur comprises »
+avant : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; réseau supply-chain-poc actif ; mémoire disponible 46252 Mo ; /home 21008 Mo libres
+mémoire : 46252 Mo disponibles ; seuil 37172 = VM à démarrer 28672 + croissance possible des VM en marche 0 + autres charges 5500 + marge 3000 ; /home : 21008 Mo libres (seuil 15360)
+OK   seuils de l'hôte
+sc-stockage : démarrée à 2026-12-30T16:32:10Z
+sc-confiance : démarrée à 2026-12-30T16:32:10Z
+sc-build : démarrée à 2026-12-30T16:32:10Z
+  4 s : API
+  19 s : API
+  34 s : API
+  50 s : bail-sc-stockage bail-sc-build webhook-tekton webhook-kyverno 
+  66 s : bail-sc-stockage bail-sc-build webhook-tekton webhook-kyverno 
+  81 s : API
+  96 s : bail-sc-stockage bail-sc-build webhook-kyverno 
+  112 s : bail-sc-stockage bail-sc-build webhook-kyverno 
+  127 s : bail-sc-stockage bail-sc-build 
+  143 s : tout répond
+OK   API, nœuds, webhooks, Zot, disque et Loki répondent : 159 s
+après : sc-stockage allumée ; sc-confiance allumée ; sc-build allumée ; réseau supply-chain-poc actif ; mémoire disponible 28050 Mo ; /home 20483 Mo libres
+# fin de l'étape vm-demarrer : 2026-12-30T16:34:48Z

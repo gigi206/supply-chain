@@ -1,0 +1,9 @@
+# caddy-plateforme.sh alloy, 2026-12-30T16:34:48Z, HEAD a358656b, script 42593138c38a28ab
+accord du propriétaire, recopié : « Oui, 2026-12-30T16:12:39Z, séance de reconstruction de caddy, reprises après erreur comprises »
+OK   redemarrer.sh : suivi et égal à HEAD
+OK   fonctions extraites de redemarrer.sh : 2
+Alloy relancé, actif depuis 2026-12-30T16:34:49Z
+OK   Events transmis après la relance (87 ligne(s) au compteur)
+OK   Alloy relancé, événements transmis : oui
+OK   événements lus dans Loki par Grafana (8) : oui
+# fin de l'étape alloy : 2026-12-30T16:35:00Z

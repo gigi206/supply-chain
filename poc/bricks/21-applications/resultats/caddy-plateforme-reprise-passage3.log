@@ -1,0 +1,43 @@
+# caddy-plateforme.sh reprise, 2026-12-30T16:35:14Z, HEAD a358656b, script 42593138c38a28ab
+accord du propriétaire, recopié : « Oui, 2026-12-30T16:12:39Z, séance de reconstruction de caddy, reprises après erreur comprises »
+avant : openbao-0 prêt=False ; TSA 0/1 2026-12-30T16:15:28Z ; Chains 0/1 2026-12-30T16:15:31Z
+[confiance:openbao] $ poc/bricks/08-trust-plane/openbao.sh deverrouiller controle
+# openbao.sh deverrouiller, 2026-12-30T16:35:15Z
+{"sealed":false,"t":1,"n":1,"progress":0}
+{"initialized":true,"sealed":false,"version":"2.7.2","storage_type":"raft","ha_enabled":true}
+# openbao.sh controle, 2026-12-30T16:35:20Z
+OK   clé publique identique (empreinte 815d0fbebf2c4349…)
+OK   {"latest_version":1,"exportable":false,"allow_plaintext_backup":false}
+OK   signature témoin d'avant le redémarrage vérifiée avec la clé relue après : même clé privée
+deployment "timestamp-authority" successfully rolled out
+deployment "tekton-chains-controller" successfully rolled out
+OK   pods de la TSA et de Chains nés après le descellement (2026-12-30T16:35:15Z) : oui
+OK   openbao-0 prêt : True
+OK   TSA et Chains prêtes : 1/1 1/1
+[confiance:tsa] $ poc/bricks/08-trust-plane/tsa.sh temoin
+# tsa.sh temoin, 2026-12-30T16:35:27Z
+[ligne masquée : motif jeton|token]
+JOINT|essai 1
+Generating a new signed timestamp
+Artifact timestamped at 2026-12-30 16:35:28 +0000 UTC
+Wrote timestamp response to temoin.tsr
+VERIFICATION_TIMESTAMP_CLI|Successfully verified timestamp temoin.tsr
+OK   chaîne servie par le TSA = chaîne émise (feuille de la clé Transit, racine TSA)
+Status: Granted. Policy OID: 1.3.6.1.4.1.57264.2 Hash Algorithm: sha256 Time stamp: Dec 30 16:35:28 2026 GMT Accuracy: 0x01 seconds, unspecified millis, unspecified micros Ordering: no Nonce: 0x2B24E029B442E7919139F1710E7D40EC24ED0A TSA: DirName:/O=supply-chain PoC/CN=TSA du PoC
+[ligne masquée : motif jeton|token]
+[ligne masquée : motif jeton|token]
+[ligne masquée : motif jeton|token]
+OK   témoin de la TSA : OK, KO : 4 0
+OK   empreinte de la clé chains relue : 1
+passage horodatage-29977476 : ATTESTATIONS_ILLISIBLES 1 ; DEJA_HORODATEE 112 ; Defaulted 1 ; FIN 1 ; JOINT 1 ; REFUSEE 2 ; 
+OK   horodatage/horodatage : passage réussi après le retour du TSA
+OK   servi par Zot : tekton/tasks/prefetch-gomod : sha256:5e7e5662e6e9bdc306e30b41300f1253e52c3cc5f5323d61380d4d265111cd0c
+OK   servi par Zot : tekton/tasks/publier-fermeture : sha256:7fa92ad3e4adb0d4b9bc4209ee04096d476dee5ffa173fc08b9cac0614e2b135
+OK   servi par Zot : plateforme/builder-go-voie-d : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+OK   servi par Zot : plateforme/outils-prefetch : sha256:68e0ae705de5a8f993f168d8252b3218d7d3ed76e704cf24d4414006aea7b8cc
+OK   servi par Zot : plateforme/outils-horodatage : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+OK   servi par Zot : amont/moby/buildkit : sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b
+OK   RuntimeClass kata : kata
+OK   construction-sans-sortie : sélecteur, types, sorties : ["construire-image",["Ingress","Egress"],[]]
+OK   prefetch-sortie : sélecteur : {"tekton.dev/task":"prefetch-gomod"}
+# fin de l'étape reprise : 2026-12-30T16:36:15Z

@@ -44,9 +44,21 @@ Script : [`caddy-lanceur-banc.sh`](../caddy-lanceur-banc.sh), dans un clone jeta
 | X-4 | provenance de `c2-caddy-2` | source, commit, tâches, pipeline et image de build comme déclarés ; fin postérieure à la déclaration |
 | X-5 | horodatages | au moins 4 (l'égalité exigée jusque-là n'était pas sûre : le deb en service a 10 bundles pour 8 attestations) |
 
+**Résultats** (séance du 2026-12-30T16:32:09Z au 2026-12-30T16:48:44Z ; [journal de la construction](caddy-plateforme-construire-passage2.log)) :
+
+| Id | Mesuré |
+|---|---|
+| X-1 | Tenu : `c2-caddy-2` réussi, construction sous Kata en 143 s |
+| X-2 | Tenu : même image `df740531` |
+| X-3 | Tenu : 4 attestations, aucune perdue ; celle de `c2-caddy-1` en place |
+| X-4 | Tenu ; le début, et pas seulement la fin, est postérieur à l'enregistrement de la déclaration |
+| X-5 | Tenu : 4 horodatages pour 4 attestations |
+
+Place de `sc-build` : 5 311 Mio libres relus avant la construction, garde passée ; la valeur d'après n'a pas été relevée. [Grafana](caddy-plateforme-grafana-caddy-passage2.log) : journaux, événements et audit présents. Un premier lancement de `reprise` a été arrêté par un contrôle faux de la ligne de commande (il cherchait « code 0 » dans un journal qui ne l'écrit pas), avant tout effet.
+
 ### Déroulé, si l'accord est donné
 
-**Accord donné** : « Oui », verbatim, 2026-12-30T16:12:39Z, sur la question « Je lance maintenant cette séance de reconstruction de caddy ? », reprises après erreur comprises, sans libération de place. **En attente** : la session « closure » a annoncé juste après qu'elle allumait les trois VM pour un scan de `sample-app` ; rien n'est lancé avant son message d'extinction.
+**Accord donné** : « Oui », verbatim, 2026-12-30T16:12:39Z, sur la question « Je lance maintenant cette séance de reconstruction de caddy ? », reprises après erreur comprises, sans libération de place. **D'abord en attente** : la session « closure » a annoncé juste après qu'elle allumait les trois VM pour un scan de `sample-app` ; la séance a commencé après son message d'extinction.
 
 Chaque étape : `ACCORD='…' PASSAGE=N DISTRO=rke2 mise exec -- bash poc/bricks/21-applications/caddy-plateforme.sh <étape>`.
 

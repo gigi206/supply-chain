@@ -1,0 +1,8 @@
+# caddy-plateforme.sh grafana-caddy, 2026-12-30T16:46:04Z, HEAD a358656b, script 42593138c38a28ab
+accord du propriétaire, recopié : « Oui, 2026-12-30T16:12:39Z, séance de reconstruction de caddy, reprises après erreur comprises »
+OK   journal de c2-caddy-2-construire-pod dans Loki (223 lignes) : oui
+OK   journal de c2-caddy-2-preparer-pod dans Loki (6 lignes) : oui
+OK   journal de c2-caddy-2-publier-pod dans Loki (3 lignes) : oui
+OK   audit de Zot sur builds/caddy (15 lignes) : oui
+OK   événements de c2-caddy-2 (72 lignes) : oui
+# fin de l'étape grafana-caddy : 2026-12-30T16:47:04Z
