@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Passage à Go 1.26.12, étape I4 : bundles signés (sortie de signer-taches.sh) poussés dans Zot sous l'étiquette NEUVE go1.26.12.
 # SUR ACCORD NOMMÉ (ACCORD='<réponse>'). Lit, sans l'afficher, le mot de passe de poc-ecriture ; ne lit pas la clé des tâches. Zot seul
-# (sc-stockage). Tout est contrôlé avant la première poussée ; les étiquettes présentes doivent garder leur digest.
+# (sc-stockage). publier-essai est contrôlée mais PAS poussée : politique.sh la publie au rejeu, comme en 07c. Tout est contrôlé avant la première poussée ; les étiquettes présentes doivent garder leur digest.
 # Répétition (REPETITION=1) : Z_REP sur 127.0.0.1, MDP_REP, PUB_REP ; TLS et image de build non exercés.
 # Usage (racine du dépôt) : ACCORD='…' bash <ce fichier> <dossier signé> <journal>
 set -uo pipefail
@@ -36,6 +36,7 @@ etat > "$W/avant"; echo "étiquettes présentes avant : $(wc -l < "$W/avant")"
 if [ "$KO" = 0 ]; then
   (umask 077 && mkdir "$W/doc" && printf '{"auths":{"%s":{"auth":"%s"}}}\n' "$HOTE" "$(printf '%s:%s' poc-ecriture "$(cat "$MDP")" | base64 -w0)" > "$W/doc/config.json")
   while IFS=$'\t' read -r o d r s; do
+    [ $o != publier-essai ] || { echo "publier-essai : non poussée (I8)"; continue; }
     [ "$KO" = 0 ] || { echo "ARRÊT avant $o"; break; }
     DOCKER_CONFIG=$W/doc "$TKN" bundle push "$HOTE/$d:$V" -f "$E/$o.signee.yaml" > "$W/tkn" 2>&1 < /dev/null; c=$?
     [ $c = 0 ] || tail -1 "$W/tkn" | cut -c1-200

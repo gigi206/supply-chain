@@ -260,7 +260,7 @@ retiré. Non exercés : la vraie clé, le TLS et les droits du vrai Zot, la pré
 **Déroulé de I4** (`sc-stockage` seule suffit, à l'étape 2) :
 1. `ACCORD='…' bash poc/benchmarks/remplacant-go/go-1.26.12/signer-taches.sh poc/benchmarks/remplacant-go/go-1.26.12/signees poc/benchmarks/remplacant-go/go-1.26.12/resultats/signer-taches.log` ; lit la clé des tâches ; VM éteintes ;
 2. `ACCORD='…' bash poc/benchmarks/remplacant-go/go-1.26.12/pousser-taches.sh poc/benchmarks/remplacant-go/go-1.26.12/signees poc/benchmarks/remplacant-go/go-1.26.12/resultats/pousser-taches.log` ; lit le mot de passe de `poc-ecriture` ;
-3. `python3 -I poc/benchmarks/remplacant-go/go-1.26.12/correctif-liste.py poc/benchmarks/remplacant-go/go-1.26.12/signees claude/focused-fermi-ul5y20 '<accord>' <correctif>`, appliqué à la principale sur accord ;
+3. `python3 -I poc/benchmarks/remplacant-go/go-1.26.12/correctif-liste.py poc/benchmarks/remplacant-go/go-1.26.12/signees claude/focused-fermi-ul5y20 '<accord>' <correctif> construire-image`, appliqué à la principale sur accord ;
 4. pose de la liste dans la porte (ConfigMap), cluster allumé, sur accord : à écrire.
 
 **Limites**
@@ -277,3 +277,17 @@ retiré. Non exercés : la vraie clé, le TLS et les droits du vrai Zot, la pré
 - **S-7**, `correctif-liste.py … <objets>` : `construire-image` seule donne 31 références et 2 fichiers ; puis `publier-essai` seule, 2 fichiers
   et la neuve en premier ; un objet inconnu est refusé.
 - **S-8**, `pousser-taches.sh` ne pousse que `construire-image` et la pipeline ; `publier-essai` est contrôlée, pas poussée.
+
+**Résultats (écrits à 2026-12-30T11:34:18Z)** : S-7 et S-8 tenues, [répétition](resultats/repetition-taches.log) rejouée, 21 contrôles, 0 écart.
+
+**I5, dessin retenu (pas écrit, à vérifier)** : `construction.sh construire` et `preuves.sh bascule` lisent leur pipeline dans
+`08/travail/construction/pipeline.ref`, qui désigne l'ancienne (`2f0961fe`). Lancés tels quels, ils redonneraient `f5e6bcb0`. Plutôt que
+`construction.sh taches` (il re-signe la pipeline à chaque passage, et refuse faute de `fermeture-1.digest`) : un `CONFIANCE_DIR` à part, avec
+des liens vers les vrais dossiers et son propre `travail/construction` où `pipeline.ref` vient de `signees/refs.tsv`. `prov.json` serait ainsi
+protégé. `construire` crée aussi trois PipelineRuns témoins, dont deux en échec voulu, qui déclenchent une alerte de Chains.
+
+**Pose de la liste dans la porte (à écrire)** : le 28/12, le cluster avait 26 références (`1dbe9f5b`) ; le dépôt en a 30, dont les 4 d'Ubuntu 24.04,
+et l'autre session prépare celles de caddy. Une pose emporterait donc plus que Go 1.26.12 : lire l'état en service et le dire dans la demande.
+
+**Notés** : `20-kpi/releve/dates-git.tsv` ne suit plus la liste revue depuis le 28/12 (closure et Ubuntu 24.04 absentes), à refaire à I8 ; la trace
+de la poussée du 30/12 à 09:14Z est à relire dans Loki au prochain accord, qui nommera `controle.key`.
