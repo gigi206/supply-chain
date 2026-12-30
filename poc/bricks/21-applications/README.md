@@ -1,4 +1,4 @@
-# Brique 21 : applications déclarées (ouverte le 29/12/2026, étapes A à C faites, D faite sauf la recette d'une autre application et le bilan)
+# Brique 21 : applications déclarées (ouverte le 29/12/2026, étapes A à D faites, bilan écrit, non close)
 
 Mise en œuvre de l'[ADR 0007](../../../docs/adr/0007-constructions-agnostiques.md) (Proposé) : construire autre chose que `sample-app`, à partir d'une déclaration. Exigence du propriétaire du 10/11/2026 : « on doit pouvoir build n'importe quel projet dans n'importe quel langage ».
 
@@ -76,7 +76,7 @@ Choisir (a) ne ferme pas (b) : le format du fichier serait le même.
    **Tenue le 29/12 au niveau des règles** ([journal](resultats/choix2-porte.log), 17 contrôles conformes, 0 écart) : sur la provenance réelle de `sample-app` renommée en caddy, deux variantes inscrites sont admises, une troisième `construire-image` est refusée, et une variante sans Kata est refusée. Le label du TaskRun réel est celui que vise la coupure réseau, et ce TaskRun emploie déjà une seconde empreinte réelle de `construire-image` (`4dcbc4b7`, 07c). **Reste à mesurer** : la coupure elle-même et la vraie porte (signatures, scan, horodatage, VSA), aux étapes C et D.
    **Scripts** : cherché dans le dépôt le 29/12, les lectures directes de `taches.yml` par position (« la première référence ») ne visent que `publier-essai` ; `listee` compare l'empreinte exacte. Rien vu à changer pour `construire-image` et `preparer-entrees` ; les lectures par une variable ne sont pas toutes suivies.
 2. **À l'étape D, dans la plateforme** : construire la source de caddy avec la recette de `sample-app` et relever le verdict de la porte. Si l'image est admise, c'est une réserve du bilan. Le test négatif du seuil (autre source) ne couvre pas ce cas.
-   **Essayée sur l'hôte le 30/12, pas dans la plateforme** ([résultats et portée](resultats/choix2-recette-predictions.md)) : la recette de `sample-app` donne, à partir de la source de caddy, une image inutilisable, et les règles de la porte ne refusent rien sur une provenance artificielle. La porte garantit la source et des tâches revues, pas que la recette soit celle de l'application. Aucune des deux pipelines signées ne produirait ce mélange : l'essai dans la plateforme demanderait une pipeline signée de plus. **À décider par le propriétaire** : retenir cette mesure comme réserve du bilan, ou faire l'essai. À peser à la réouverture du choix 2 : seule l'option (b), avec sa règle, lierait les deux.
+   **Essayée sur l'hôte le 30/12, pas dans la plateforme** ([résultats et portée](resultats/choix2-recette-predictions.md)) : la recette de `sample-app` donne, à partir de la source de caddy, une image inutilisable, et les règles de la porte ne refusent rien sur une provenance artificielle. La porte garantit la source et des tâches revues, pas que la recette soit celle de l'application. Aucune des deux pipelines signées ne produirait ce mélange : l'essai dans la plateforme demanderait une pipeline signée de plus. **Tranché** : cette mesure est retenue comme réserve du bilan, l'essai dans la plateforme n'est pas fait (« 1 », verbatim, 2026-12-30T22:47:29Z, sur la question « Est-ce que l'essai fait sur l'hôte suffit pour passer au bilan (1), ou veux-tu l'essai dans la plateforme (2) ? »). À peser à la réouverture du choix 2 : seule l'option (b), avec sa règle, lierait les deux.
 
 - **(a) Inscrite dans une tâche signée par application (recommandé pour la première).** C'est le mécanisme en service. Il ne demande aucune règle de porte nouvelle **à condition de garder les noms** `construire-image`, `preparer-entrees` (pour la variante sans `web-dist`) et `prefetch-gomod`, que `porte.rego` et les politiques réseau citent en dur. Coût : une signature, une ligne de liste revue et une pose de la ConfigMap `porte` par application, par changement de recette et par montée de version de Go (précédent de la 07c).
 - (b) Une tâche générique qui reçoit la recette par digest. Passe mieux à l'échelle, mais demande une règle de porte de plus pour comparer ce digest à la déclaration approuvée. L'artefact de packaging du deb a déjà ce trou : la porte ne le juge pas (dette écrite dans `porte.rego`).
@@ -301,7 +301,7 @@ Rien n'a tourné dans une VM, rien n'est signé, Zot n'est pas lu. [Dessin et pr
 
 **La déclaration de caddy manquait.** Le seuil demande une construction « depuis une déclaration approuvée ». Or la plateforme a construit caddy depuis les paramètres du PipelineRun : aucune déclaration n'était écrite. Elle est [en vigueur](applications/caddy.json) depuis le 30/12 (2026-12-30T12:54:58Z), avec le commit et la tâche réellement employés : la provenance signée du 29/12 porte la même source et la même tâche ([journal](resultats/caddy-declaration-apres.log), 7 sur 7 ; [prédictions](resultats/d5-declaration-predictions.md)). Elle reste postérieure à la construction, dont le script avait le commit écrit en dur. **Décidé** : caddy sera reconstruit depuis sa déclaration (« Oui », verbatim, 2026-12-30T13:28:55Z, sur la question « Faut-il reconstruire caddy depuis sa déclaration ? »). Le lanceur lit maintenant la déclaration et refuse sans elle ([banc](resultats/caddy-lanceur-banc-passage4.log), 14 sur 14 ; [prédictions et déroulé](resultats/d6-reconstruction-predictions.md)). **Fait** (« Oui », verbatim, 2026-12-30T16:12:39Z) : `c2-caddy-2`, créé le 2026-12-30T16:39:47Z depuis la déclaration, redonne la même image `df740531` ([journal](resultats/caddy-plateforme-construire-passage2.log)). Réserve : c'est le script de lancement qui lit la déclaration ; la provenance ne la cite pas, et la plateforme n'empêche pas de lancer la pipeline autrement. D'après le code, une reconstruction qui redonne la même image ne relancerait pas les 24 h ([lecture](resultats/d5-declaration-predictions.md)).
 
-**Porte réelle et test négatif, écrits, jamais lancés** : [`caddy-porte-reelle.sh`](caddy-porte-reelle.sh). La source attendue et la tâche viennent de la déclaration approuvée ; sans elle, le script s'arrête. Le test négatif juge la même image pour un autre dépôt, puis pour un autre commit. Il attend un refus pour ce seul motif.
+**Porte réelle et test négatif, écrits, pas encore lancés à ce stade** (ils l'ont été le 30/12, voir plus bas) : [`caddy-porte-reelle.sh`](caddy-porte-reelle.sh). La source attendue et la tâche viennent de la déclaration approuvée ; sans elle, le script s'arrête. Le test négatif juge la même image pour un autre dépôt, puis pour un autre commit. Il attend un refus pour ce seul motif.
 
 **Niveau SLSA 3** : comparé, pas mesuré à nouveau. Hors script, la tâche de construction de caddy ne diffère de celle de `sample-app`, mesurée dans la brique 08, que par le paramètre `version`.
 
@@ -367,7 +367,47 @@ Séance dans le cluster sur « Oui » (verbatim, 2026-12-30T22:14:22Z), publicat
 - **La déclaration n'est pas imposée par la plateforme** : la provenance ne la cite pas ; c'est le script qui donne à la porte la source déclarée.
 - Six avis de gravité haute, dont trois sur la bibliothèque standard de Go 1.26.11, celle de l'image de build.
 
-**Reste** : la vérification 2 du choix 2 (la source de caddy avec la recette de `sample-app`), essayée sur l'hôte seulement ; décider si cela suffit, puis le bilan.
+**Reste** : la clôture, au vu du bilan ci-dessous.
+
+## Bilan proposé (écrit le 2026-12-30T22:48:11Z, brique non close)
+
+La clôture est une question au propriétaire. Ce bilan relit les journaux, sans mesure nouvelle.
+
+### Le seuil, fait par fait
+
+| Seuil | Fait | Preuve | À savoir |
+|---|---|---|---|
+| 1. Construite par la plateforme depuis une déclaration approuvée | Oui, `c2-caddy-2` | [journal](resultats/caddy-plateforme-construire-passage2.log), [déclaration](applications/caddy.json) | La plateforme n'impose pas la déclaration : le script de lancement la lit |
+| 1. Admise par la porte avec tous ses contrôles | Oui, aucune violation ; horodatage, attestation de rejeu et scan bons | [journal](resultats/caddy-rv-porte-porte.log) | Scan unique, valable jusqu'au 2027-01-06T22:28:17Z |
+| 1. Rejouée au bit près dans le domaine de replay | Oui, `df740531`, réseau coupé | [rejeu](resultats/caddy-rv-rebuild.log), [attestation](resultats/caddy-rv-vsa.log) | **23 h 07 min après la construction au lieu de 24 h**, sur décision du propriétaire. L'attestation cite `c2-caddy-1`, construite avant la déclaration ; même image |
+| 2. Image d'une autre source refusée | Oui, pour un autre dépôt et un autre commit, avec ce seul motif | [journal](resultats/caddy-rv-porte-refus.log) | C'est la source attendue qui a changé ; aucune image n'a été construite depuis une autre source |
+
+**Avis de la session** : seuil **atteint avec réserves**, le rejeu sous dérogation. À confirmer par le propriétaire.
+
+### Réserves
+
+1. **La recette n'est pas liée à l'application.** Les règles de la porte admettent toute tâche inscrite. Essayé sur l'hôte, sur une provenance artificielle, pas dans la plateforme : le propriétaire a retenu cette mesure (« 1 », verbatim, 2026-12-30T22:47:29Z, sur la question « Est-ce que l'essai fait sur l'hôte suffit pour passer au bilan (1), ou veux-tu l'essai dans la plateforme (2) ? »). [Détail](resultats/choix2-recette-predictions.md).
+2. **La déclaration n'est pas imposée.** La provenance ne la cite pas, et c'est un script qui donne à la porte la source attendue. Lancer la pipeline autrement reste possible.
+3. **Rejeu sous dérogation**, et attestation sur la construction antérieure à la déclaration (tableau).
+4. **Test négatif sur la source attendue** (tableau).
+5. **caddy n'est pas suivi dans le temps.** Aucun scan planifié, aucune alerte, aucun KPI. Après le 06/01/2027, la porte le refusera, sauf nouveau scan.
+6. **Avis ouverts** : 19 distincts, dont 6 de gravité haute (3 sur la bibliothèque standard de Go 1.26.11), aucun connu comme exploité, aucun trié.
+7. **Un rejeu de zéro de la plateforme ne referait pas caddy tel quel.** Il effacerait ses images, ses sources dans Forgejo et sa fermeture, et `rejeu.sh` ne les refait pas. L'image de build `8c11e856` disparaîtrait aussi si la plateforme passe à Go 1.26.12.
+8. **Signature du tag de caddy non vérifiée** ; le commit est fixé, et la politique de rejeu le dit.
+9. **Verdict de la porte** : le Job reste « réussi » même quand `ec` refuse (choix de la 08). Il faut lire la ligne du verdict.
+
+### Ce que la brique n'a pas montré
+
+Une seule application, en Go, sans npm, en image. Ni rpm, ni deb, ni autre langage, ni ressources Kubernetes. L'exigence « n'importe quel projet dans n'importe quel langage » n'est donc **pas** démontrée, et l'ADR 0007 reste Proposé.
+
+### Effort
+
+**8,0 h** relevées avant ce bilan (écarts d'au plus une heure entre commits), pour 28 h estimées. Le temps sans commit au-delà d'une heure n'est pas compté.
+
+### Pour la suite, sans décision prise
+
+- **À la deuxième application**, le choix 2 se rouvre : une tâche générique, avec une règle de porte qui compare la recette à la déclaration, traiterait la réserve 1. Citer la déclaration dans la provenance traiterait la réserve 2.
+- **Avant le 06/01/2027** : refaire le scan de caddy, le planifier, ou accepter que la porte le refuse.
 
 ## Étapes et estimation
 

@@ -51,6 +51,6 @@ Toutes tenues, 14 contrôles conformes, 0 écart. Même image `4c560b41`.
 
 ## Ce que cela ne montre pas
 
-- **Rien n'a été construit dans la plateforme.** La vérification 2 du choix 2 était écrite pour elle : accepter cette mesure à la place est une décision du propriétaire.
+- **Rien n'a été construit dans la plateforme.** La vérification 2 du choix 2 était écrite pour elle : le propriétaire a accepté cette mesure à la place (« 1 », verbatim, 2026-12-30T22:47:29Z, sur la question « Est-ce que l'essai fait sur l'hôte suffit pour passer au bilan (1), ou veux-tu l'essai dans la plateforme (2) ? »).
 - **La provenance jugée est artificielle** : celle de `c2-caddy-1`, où seules les empreintes de tâches changent. Aucune des deux pipelines signées ne la produirait. Celle de caddy fixe ses tâches par empreinte. Celle de `sample-app` accepte un autre dépôt en paramètre, mais elle fixe sa propre fermeture, son `web/dist` et le nom d'image publié. Il faudrait donc une pipeline signée de plus. Le cas « pipeline de `sample-app` lancée sur le dépôt de caddy » n'a pas été essayé.
 - **Tâche jouée** : la recette de `4dcbc4b7` (Go 1.26.11), pas celle que l'autre session met en service en Go 1.26.12.
