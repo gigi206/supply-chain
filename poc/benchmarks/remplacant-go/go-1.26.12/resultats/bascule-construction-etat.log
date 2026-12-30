@@ -1,0 +1,26 @@
+2026-12-30T22:54:49Z
+sc-build, Mio (libres, total) : 5211M    30033M
+== images de build présentes sur sc-build
+sc-stockage.poc.test:5000/plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615
+== alertes
+firing MiroirEnRetard  depuis 2026-12-30T22:37:37
+firing ScanEnRetard builds/scan/sample-app-deb depuis 2026-12-30T22:37:37
+== runs en cours
+0
+== jobs porte-ba
+porte-21-caddy-222838 réussi=1
+porte-21-caddy-commit-222904 réussi=1
+porte-21-caddy-depot-222855 réussi=1
+porte-ba-rattrapage réussi=0
+porte-ba-webhook réussi=0
+== conteneurs des Jobs de la porte, code de sortie
+porte-21-caddy-222838-xd6n7 porte=0 scan-verifier=0 horodatage=0 scan=0 vsa=0
+porte-21-caddy-commit-222904-jzmw7 porte=0 scan-verifier=0 horodatage=0 scan=0 vsa=0
+porte-21-caddy-depot-222855-f5xdl porte=0 scan-verifier=0 horodatage=0 scan=0 vsa=0
+porte-ba-rattrapage-9sx4x porte=0 scan-verifier=0 horodatage=0 scan=0 vsa=1
+porte-ba-webhook-hfmz4 porte=0 scan-verifier=0 horodatage=0 scan=0 vsa=1
+-- porte-ba-webhook, vsa :
+VSA|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app ; cosign : no matching attestations: 
+-- porte-ba-rattrapage, vsa :
+VSA|refus|0/0 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/sample-app ; cosign : no matching attestations: 
+extinction demandée à 2026-12-30T22:54:59Z ; VM encore allumées : [] à 2026-12-30T22:56:36Z

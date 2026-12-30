@@ -1,0 +1,25 @@
+## liberer, début 2026-12-30T22:41:28Z, 82d0416b
+accord du propriétaire : « Oui »
+OK   go-1-26-12-sample-app-1 : présente, terminée : true
+OK   go-1-26-12-sample-app-1 : volumes à elle : 1
+OK   j7-sample-app-etiquette : présente, terminée : true
+OK   j7-sample-app-etiquette : volumes à elle : 1
+OK   j7-sample-app-sans-kata : présente, terminée : true
+OK   j7-sample-app-sans-kata : volumes à elle : 1
+     place avant, Mio (libres, total) : 4987 30033
+OK   objets disparus = objets voulus : oui
+       PersistentVolumeClaim/pvc-4fad1c4c01
+       PersistentVolumeClaim/pvc-7eaade0c15
+       PersistentVolumeClaim/pvc-e864b6e99a
+       PipelineRun/go-1-26-12-sample-app-1
+       PipelineRun/j7-sample-app-etiquette
+       PipelineRun/j7-sample-app-sans-kata
+       TaskRun/go-1-26-12-sample-app-1-construire
+       TaskRun/go-1-26-12-sample-app-1-preparer
+       TaskRun/go-1-26-12-sample-app-1-publier
+       TaskRun/j7-sample-app-etiquette-construire
+       TaskRun/j7-sample-app-etiquette-preparer
+       TaskRun/j7-sample-app-sans-kata-construire
+       TaskRun/j7-sample-app-sans-kata-preparer
+OK   place après : 5211 30033 Mio (libres, total) ; après 600 Mio, au-dessus de 15 % : oui
+## liberer, fin 2026-12-30T22:41:42Z : 8 contrôles, 0 écart(s)

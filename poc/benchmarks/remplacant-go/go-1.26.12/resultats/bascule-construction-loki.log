@@ -1,0 +1,14 @@
+# lire-traces-construction.sh, 2026-12-30T22:54:48Z, depuis 2026-12-30T22:50:14Z
+OK   manifestes sous /v2/builds/sample-app/ : poc-build .att=4,poc-images=2
+       2026-12-30T22:51:38Z poc-images sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 201
+       2026-12-30T22:51:41Z poc-build sha256-96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911.att 201
+       2026-12-30T22:51:45Z poc-build sha256-96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911.att 201
+       2026-12-30T22:53:40Z poc-images sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 201
+       2026-12-30T22:53:44Z poc-build sha256-96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911.att 201
+       2026-12-30T22:53:47Z poc-build sha256-96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911.att 201
+OK   manifestes sous /v2/horodatage/bundles/manifests/96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 : poc-horodatage=4
+       2026-12-30T22:52:12Z poc-horodatage 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-3e5ce2a6ff0622a5 201
+       2026-12-30T22:52:15Z poc-horodatage 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-764d1a3845e3cc5f 201
+       2026-12-30T22:54:13Z poc-horodatage 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-5a082b4d9434e9dd 201
+       2026-12-30T22:54:16Z poc-horodatage 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-2fc42a5e8027adec 201
+## bilan : 2 contrôles, 0 écart(s), 2026-12-30T22:54:48Z

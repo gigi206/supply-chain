@@ -734,3 +734,25 @@ sans l'étape `liberer`). B-11 tenue à sec ; B-10 à mesurer. L'autre session d
 Déroulé réel, sur accord : allumer et desceller ; `liberer` ; `releve` ; `basculer` dix minutes après Cilium prêt ; lire les écritures dans Zot ; éteindre. À nommer dans la demande :
 suppression définitive des trois exécutions ; run `sample-app-6391…` supprimé et reconstruit deux fois (écrit dans Zot) ; gabarit remplacé ; Jobs `porte-ba-*` ; écritures sous
 `~/.cache/supply-chain-poc/08/travail` (`construction/pipeline.ref`, `preuves/`) ; sudo en lecture sur `sc-stockage` ; secrets lus, jamais affichés : descellement et jeton d'OpenBao, clé ssh, `forgejo-admin.token`, `controle.key`.
+
+### Partie B : faite le 30/12/2026 (note de 2026-12-30T22:57:03Z)
+
+Accord du propriétaire, mot pour mot : « Oui » (allumer, desceller, supprimer définitivement les trois exécutions et leurs volumes, basculer la construction avec ses deux reconstructions, lire les traces, éteindre).
+
+| Étape | Journal | Résultat |
+|---|---|---|
+| allumage 22:37:11Z, reprise | [allumage](resultats/bascule-construction-allumage.log), [reprise](resultats/bascule-construction-reprise.log) | 2, 0 écart |
+| `liberer` | [journal](resultats/bascule-construction-liberer.log) | 8, 0 écart |
+| `releve` | [journal](resultats/bascule-construction-releve.log) | 8, 0 écart |
+| `basculer`, 22:50:12 à 22:54:38Z | [journal](resultats/bascule-construction-basculer.log) | 13, 0 écart ; `preuves.sh` code 0, aucun « KO » |
+| traces dans Loki, attendus écrits avant | [loki](resultats/bascule-construction-loki.log) | 2, 0 écart |
+| état, extinction 22:56:36Z | [état](resultats/bascule-construction-etat.log) | relevé |
+
+- **B-6, B-7, B-8 et B-10 tenues.** Les deux chemins (webhook de Forgejo, rattrapage) construisent `96f729be`, prédite avant toute construction ; enveloppes 2 → 6, toutes horodatées ; 224 Mio rendus (4 987 → 5 211).
+- **En service depuis 22:50Z** : gabarit `declencheurs/sample-app` → pipeline `e6ad9386`, donc tâche `construire-image@d55772f7` et image de build `c0499d43`. `pipeline.ref` du cache suit.
+- **La porte n'est pas entièrement satisfaite.** `ec`, l'horodatage et le scan acceptent l'image ; le **contrôle 6 refuse** : aucune VSA de `96f729be`. Les Jobs `porte-ba-*` finissent donc en échec par leur
+  seul conteneur `vsa`, comme le 24/11 pour `f5e6bcb0`. Les phrases « la porte admet `96f729be` » écrites plus haut ne valent que pour `ec`. C'est l'objet de I7.
+- **L'échéance du 05/01/2027 tombe** pour la construction. Le scan de `96f729be` vaut jusqu'au 06/01/2027 vers 22:16Z ; le scan planifié ne le renouvelle que si les VM sont allumées à 09:30 UTC.
+- **Jusqu'à I8**, les scripts de la principale épinglent encore `f5e6bcb0` et `8c11e856` : les rejouer ramènerait l'ancien état.
+- Bruit vu et non traité : `grep` signale un journal d'audit de l'API du 25/12 « binaire » ; le compte cherché a été trouvé.
+- À garder : `~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/bascule-construction` (lu par `retour`) et `bascule-construction-liberation` (description des objets supprimés).
