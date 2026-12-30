@@ -1,0 +1,26 @@
+# caddy-liste-banc.sh, 2026-12-30T11:31:23Z, dépôt 851d269e, script 354f94d38f8e9841, ec v0.10.42
+## entrées
+OK   L-1 empreintes lues dans le journal de publication : 37f0d395 3883ee29 1
+OK   L-1 fichiers égaux à HEAD : 5
+OK   L-1 signatures des deux tâches (taches.pub) : 2
+OK   L-2 liste de HEAD : empreinte ; références ; déjà présentes : 2a44a9dd6e01fb6a ; 30 ; 0
+## variante
+OK   L-3 références ajoutées ; lignes retirées ; total ; marques : 2 ; 0 ; 32 ; 2
+OK   L-3 construire-image, dans l'ordre : 66a9f298 4dcbc4b7 37f0d395 
+OK   L-3 preparer-entrees, dans l'ordre : 2070d601 3883ee29 
+  sha256 de la variante, avant remplacement de la marque : ab2bba3121cf43e24c5ce7087b2b7d97278115e2a22c9674c68d617bcc346014
+## tests de la porte (hors de tout réseau)
+OK   L-4 tests, liste de HEAD : 39/39
+OK   L-4 tests, variante : 39/39
+## provenances réelles jugées avec la variante
+OK   L-5 caddy, liste de HEAD : trusted_task.trusted
+OK   L-5 caddy, variante : aucun
+OK   L-5 sample-app en service, variante : aucun
+OK   L-6 caddy jugé pour un autre dépôt, variante : slsa_source_correlated.expected_source_code_reference
+OK   L-6 caddy jugé pour un autre commit, variante : slsa_source_correlated.expected_source_code_reference
+OK   L-6 caddy sans Kata, variante : porte.construction_kata
+## déclaration de caddy (exemples/caddy.json, contrôle d'applications.py)
+OK   L-7 déclaration, liste de HEAD : refusée : absente de la liste revue
+OK   L-7 déclaration, variante : admise
+OK   dossier du banc effacé ; liste du dépôt inchangée : oui ; 2a44a9dd6e01fb6a
+# fin 2026-12-30T11:31:26Z ; bilan : 18 OK, 0 KO

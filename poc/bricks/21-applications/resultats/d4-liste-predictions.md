@@ -21,6 +21,8 @@
 
 **Bilan prédit** : 18 contrôles conformes. Confiance haute : le banc de l'étape C a déjà jugé ces provenances avec une liste étendue ; seuls la liste commentée, les tests de la porte et la déclaration sont nouveaux.
 
+**Résultat** ([journal](caddy-liste-banc.log), 2026-12-30T11:31:26Z) : 18 sur 18, bilan prédit tenu.
+
 **Ce que le banc ne prouve pas** : la porte réelle. Les signatures y sont simulées, et la lecture de Zot aussi.
 
 **Portée de l'inscription, à dire au propriétaire** : la porte acceptera ces deux tâches dans toute provenance qu'elle juge, pas seulement pour caddy. C'est la source attendue, prise dans la déclaration, qui lie une image à son application.

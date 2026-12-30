@@ -293,7 +293,7 @@ Rien n'a tourné dans une VM, rien n'est signé, Zot n'est pas lu. [Dessin et pr
 **À décider par le propriétaire**
 
 1. **Fait** : la [politique de rejeu](rejeu-caddy/politique-replay-caddy.md), validée (« Oui », verbatim, 2026-12-30T11:29:44Z), niveau SLSA 3 par comparaison compris. Le délai de 24 h est **gardé** (« 1 », verbatim, 2026-12-29T23:29:28Z, sur la question « Garde-t-on le délai de 24 h avant le rejeu compté de caddy ? ») : rejeu possible après le 2026-12-30T22:45:02Z. Elle sera figée par la poussée du commit qui la porte.
-2. L'inscription des deux tâches de caddy dans la liste revue. Sans elle, la porte refuse caddy, et sa déclaration aussi est refusée.
+2. L'inscription des deux tâches de caddy dans la liste revue. Sans elle, la porte refuse caddy, et sa déclaration aussi est refusée. Répétée à sec le 2026-12-30T11:31:39Z ([prédictions](resultats/d4-liste-predictions.md), [journal](resultats/caddy-liste-banc.log), 18 sur 18) : deux références ajoutées, aucune retirée ; avec elles, les règles de la porte admettent caddy et `sample-app`, refusent caddy présenté pour un autre dépôt, un autre commit ou sans Kata, et sa déclaration est admise. La liste du dépôt n'est pas modifiée. **Portée** : la porte acceptera ces deux tâches dans toute provenance, pas seulement pour caddy ; la source attendue, prise dans la déclaration, lie l'image à son application.
 3. Le correctif du scan.
 
 **Suite** : une séance dans la VM de rejeu, sans rien signer, faite le 30/12 (section suivante).
