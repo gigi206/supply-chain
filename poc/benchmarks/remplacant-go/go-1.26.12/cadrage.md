@@ -551,3 +551,17 @@ c'est l'absence du paquet `middleware` qui porte. L'avis déclare pourtant 5.2.3
   `renouvellement-vex/`. À rejouer sur son banc avant de demander l'accord de signature.
 - `renouveler.sh signer <chemin du document> 3926af2cfce7d36d` accepte ce document par son chemin (lu dans le code, non joué avec lui) ; il a servi pour de vrai le 29/12. Il lit
   les mots de passe de `proprietaire` et de `poc-vex`, et exige les VM allumées et OpenBao descellé.
+
+### Énoncés validés par le propriétaire (« Oui, les 5 énoncés », écrit à 2026-12-30T20:31:11Z)
+
+Le document `3926af2c` est validé tel quel, chemin du journal compris. Cela n'accorde pas la signature, demandée à part.
+
+**Prédictions pour la chaîne complète, avant la répétition** (OpenBao 2.7.2 jetable, version du cluster ; Zot jetable avec le vrai `zot.json` et des comptes jetables ;
+vrai `renouveler.sh signer`, inchangé) :
+
+| # | Prédiction |
+|---|---|
+| V-7 | Sans `ACCORD`, ou avec une autre empreinte : rien n'est signé ni publié |
+| V-8 | Avec `3926af2cfce7d36d` : 13 contrôles, 0 écart ; 0 énoncé publié avant, 5 après ; session d'OpenBao révoquée ; la copie signée ne diffère du document que par ses dates |
+| V-9 | Audit d'OpenBao : une connexion, une signature par la clé `vex` ; Zot : un seul manifeste écrit par `poc-vex`, dans `builds/vex/sample-app` |
+| V-10 | Aucun mot de passe ni jeton du banc dans les sorties ; une fuite injectée est vue |
