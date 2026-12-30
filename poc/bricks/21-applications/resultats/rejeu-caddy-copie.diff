@@ -579,7 +579,7 @@
 +    mesure "$cas : ec, succès" "$(cut -d'|' -f3 <<< "$v")" false
 +    mesure "$cas : ec, violations" "$(cut -d'|' -f4 <<< "$v")" slsa_source_correlated.expected_source_code_reference
 +    mesure "$cas : horodatage, VSA et scan toujours bons" "$(cut -d'|' -f7,9,11 <<< "$v")" "ok|ok|ok"
-+    mesure "$cas : Job en échec" "$(kubectl get job -n porte "porte-$nom" -o jsonpath='{.status.succeeded}')" ""
++    mesure "$cas : Job terminé en succès malgré le refus (ec en --strict=false : son refus est dans VERDICT, pas dans l'état du Job)" "$(kubectl get job -n porte "porte-$nom" -o jsonpath='{.status.succeeded}')" 1
 +  done
 +  [ "$ECARTS" = 0 ] && echo "bilan : tout OK" || echec "$ECARTS écart(s)"
 +}

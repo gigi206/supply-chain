@@ -48,3 +48,28 @@
 - La relecture de l'attestation devient une étape à part, `verifier`, rejouable sans second scan. `lancer` la joue d'abord en témoin sur le dernier scan de `sample-app`, avant toute création.
 - Arrêt avant création si la base Grype a plus de 71 h.
 - Les sorties des phases d'authentification du job ne sont plus recopiées dans le journal : leur nombre de lignes seulement.
+
+## Résultats (séance du 2026-12-30T22:20:21Z au 2026-12-30T22:36:16Z)
+
+| Prédiction | Résultat |
+|---|---|
+| W-1 | **Tenue** ([allumage](caddy-plateforme-vm-demarrer-passage4.log), [reprise](caddy-plateforme-reprise-passage4.log)) |
+| W-2 | **Tenue** ([publication](caddy-rv-pousser_vsa.log), [relecture](caddy-rv-lire_vsa.log)) : `builds/vsa/caddy@sha256:d4bf7e2b…` |
+| W-3 | **Tenue au passage 3** ([journal](caddy-scan-cluster-lancer.log)) : job réussi en 3 min 18 s au plus, version trouvée |
+| W-4 | **Tenue** ([vérification](caddy-scan-cluster-verifier.log)) : 26 entrées pour 19 avis distincts, dont 6 de gravité haute ; 0 KEV ; 0 paquet malveillant ; aucun refus |
+| W-5 | **Tenue** : `scan-config` inchangée |
+| W-6 | **Tenue** ([journal](caddy-rv-porte-porte.log)) : caddy admis, tous les contrôles bons |
+| W-7 | **Tenue** ([journal](caddy-rv-porte-refus.log)) : deux refus, avec le seul motif `slsa_source_correlated.expected_source_code_reference`. Le journal finit pourtant en « 2 écart(s) » : voir ci-dessous |
+| W-8, W-9 | **Tenues** ([scan](caddy-scan-cluster-grafana.log), [porte](caddy-rv-porte-grafana.log)) : les deux filtres témoins rendent 0. **Réserve Y-13 levée** : 36 lignes pour les Jobs de la pose, 0 pour une chaîne absente |
+| W-10 | **Tenue** ([journal](caddy-plateforme-vm-arreter-passage4.log)) : 94 s |
+
+**Deux passages du scan arrêtés avant toute création**, par des défauts de la préparation :
+
+- [Passage 1](caddy-scan-cluster-lancer-passage1.log) : Kyverno exige des limites de mémoire et de processeur sur le dernier conteneur. Les scans planifiés les ont ; mon rendu était reparti du gabarit d'origine. Le pod rendu a ensuite été comparé à celui du scan en service : seuls les écarts propres à caddy restent.
+- [Passage 2](caddy-scan-cluster-lancer-passage2.log) : renommage fondé sur l'indentation, que `yq` avait changée. Je n'avais pas rejoué `sec` avant de relancer.
+
+**Les « 2 écarts » de W-7 viennent d'un attendu faux.** Mon script attendait un Job en échec. Or `ec` tourne en `--strict=false` ([gabarit](../../08-trust-plane/politique/porte-job.yaml), lignes 3 à 7) : son refus est dans la ligne `VERDICT`, pas dans l'état du Job, qui ne reflète que l'horodatage, la VSA et le scan. Attendu corrigé dans le générateur ; étape non rejouée, le journal est gardé tel quel.
+
+**Limite à retenir** : un automatisme qui ne lirait que l'état du Job croirait admise une image que `ec` refuse. Vu ici sur deux refus. Rien n'est changé dans la porte.
+
+**Correction** : les Jobs de la porte ne sont pas gardés durablement. Ils s'effacent une heure après leur fin (`ttlSecondsAfterFinished: 3600`), comme ceux de la pose, absents au moment du relevé.

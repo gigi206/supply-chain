@@ -53,3 +53,9 @@
 21 D rejeu compté	2026-12-30T22:00:30Z	df740531, PASSED, lien coupé, écart 23 h 07 min
 21 D VSA signée	2026-12-30T22:00:39Z	bundle deea7ae5, non publiée
 21 D sc-replay éteinte	2026-12-30T22:00:50Z	séance ouverte à 21:50:09Z
+21 D cluster allumé	2026-12-30T22:20:21Z	passage 4
+21 D VSA publiée	2026-12-30T22:24:09Z	builds/vsa/caddy@d4bf7e2b
+21 D caddy scanné	2026-12-30T22:28:34Z	26 entrées, 19 avis, 0 KEV ; troisième passage
+21 D porte	2026-12-30T22:28:47Z	admis, tous les contrôles bons
+21 D test négatif	2026-12-30T22:29:15Z	deux refus, seul motif : la source
+21 D VM éteintes	2026-12-30T22:36:16Z	

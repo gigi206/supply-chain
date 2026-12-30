@@ -359,3 +359,8 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 - **Mesuré dans la VM de rejeu** : réseau coupé, un projet tiers au code non modifié redonne la même image au bit près que la plateforme.
 - **Dérogation** : 23 h 07 min après la construction, et non 24 h, sur décision du propriétaire pour cette image. La règle du projet ne change pas.
 - **Non fait** : la publication de l'attestation, le scan, et la vraie porte avec son refus d'une autre source. L'ADR reste Proposé.
+
+**Additif du 30/12/2026, 22:36 UTC : caddy admis par la vraie porte, refusé pour une autre source** ([admission](../../poc/bricks/21-applications/resultats/caddy-rv-porte-porte.log), [refus](../../poc/bricks/21-applications/resultats/caddy-rv-porte-refus.log)).
+- **Mesuré dans le cluster** : un projet tiers, au code non modifié, passe tous les contrôles de la porte (politique, horodatage, attestation de rejeu, scan). La même image est refusée si la source attendue est un autre dépôt ou un autre commit.
+- **Limite** : la porte reçoit la source déclarée d'un script. La provenance ne cite pas la déclaration, et l'état du Job reste « réussi » après un refus de `ec`.
+- **Non fait** : construire la source de caddy avec la recette d'une autre application, scan planifié, rpm et deb. L'ADR reste Proposé.

@@ -1,0 +1,13 @@
+# caddy-scan-cluster.sh grafana, 2026-12-30T22:34:31Z, HEAD 92500194, script 7bd092e70b040465
+accord du propriétaire, recopié : « Oui »
+OK   ligne SOURCE du job lue (1) : oui
+OK   ligne VERSION du job lue (1) : oui
+OK   ligne SCAN du job lue (1) : oui
+OK   ligne ATTESTATION du job lue (1) : oui
+OK   ligne PUBLIE du job lue (1) : oui
+OK   lignes du job, filtre témoin (mot absent) : 0
+OK   écriture de poc-scan sous builds/scan/caddy, audit de Zot (5) : oui
+OK   Events de la pose, filtre réel (36) : oui
+OK   Events de la pose, filtre témoin (chaîne absente) : 0
+bilan : tout OK
+# fin 2026-12-30T22:34:32Z, code 0

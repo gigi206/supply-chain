@@ -1,4 +1,4 @@
-# Brique 21 : applications déclarées (ouverte le 29/12/2026, étapes A à C faites, D préparée sur l'hôte)
+# Brique 21 : applications déclarées (ouverte le 29/12/2026, étapes A à C faites, D faite sauf la recette d'une autre application et le bilan)
 
 Mise en œuvre de l'[ADR 0007](../../../docs/adr/0007-constructions-agnostiques.md) (Proposé) : construire autre chose que `sample-app`, à partir d'une déclaration. Exigence du propriétaire du 10/11/2026 : « on doit pouvoir build n'importe quel projet dans n'importe quel langage ».
 
@@ -342,11 +342,26 @@ Faits sur « Oui » (verbatim, 2026-12-30T19:53:20Z), puis avancés d'environ 55
 
 - **Écart de 23 h 07 min** entre la fin de la construction et le rejeu, au lieu de 24 h : dérogation du propriétaire, inscrite dans la [politique](rejeu-caddy/politique-replay-caddy.md) que cite l'attestation. Le point 1 du seuil est donc tenu, pour le rejeu, sous dérogation.
 - L'attestation cite `c2-caddy-1`, construite **avant** la déclaration. `c2-caddy-2`, construite depuis la déclaration, a donné la même image.
-- Elle n'est pas horodatée, comme celles de la brique 10, et **n'est pas publiée** : la porte ne la voit pas encore.
+- Elle n'est pas horodatée, comme celles de la brique 10. Publiée ensuite, voir la section suivante.
 
-**Reste** : la publication de l'attestation, le scan, la porte réelle et son test négatif.
+## Étape D : caddy admis par la vraie porte, et refusé pour une autre source (2026-12-30T22:29:15Z)
 
-**Séance du cluster préparée à sec, non accordée** : [déroulé et prédictions](resultats/d8-cluster-predictions.md). Le scan de caddy aura sa propre ConfigMap, avec le correctif de version : les scans planifiés ne changent pas. Cela remplace l'idée, écrite plus haut, de modifier le script partagé.
+Séance dans le cluster sur « Oui » (verbatim, 30/12), publications, signature du scan et reprises comprises. [Prédictions et résultats](resultats/d8-cluster-predictions.md) : **W-1 à W-10 tenues**, le scan au troisième passage.
+
+- **Admis** ([journal](resultats/caddy-rv-porte-porte.log)) : aucune violation, horodatage complet, attestation de rejeu retenue, scan bon.
+- **Refusé** pour un autre dépôt, puis pour un autre commit, avec ce seul motif ([journal](resultats/caddy-rv-porte-refus.log)).
+- **Scanné** ([journal](resultats/caddy-scan-cluster-lancer.log), [bundle](resultats/caddy-scan.bundle.json)) : 26 entrées pour 19 avis distincts, aucun connu comme exploité. Le job avait sa propre ConfigMap, avec le correctif de version : les scans planifiés n'ont pas changé. Cela remplace l'idée, écrite plus haut, de modifier le script partagé.
+
+**Réserves**
+
+- **Scan unique** : la porte le refusera après le 2027-01-06T22:28:17Z (7 jours). Aucun scan planifié, aucune alerte et aucun KPI ne suivent caddy.
+- **L'état du Job de la porte ne dit pas tout** : il reste « réussi » quand `ec` refuse. Il faut lire son verdict ([détail](resultats/d8-cluster-predictions.md)).
+- **La déclaration n'est pas imposée par la plateforme** : la provenance ne la cite pas ; c'est le script qui donne à la porte la source déclarée.
+- Six avis de gravité haute, dont trois sur la bibliothèque standard de Go 1.26.11, celle de l'image de build.
+
+**Reste** : la vérification 2 du choix 2 (la source de caddy avec la recette de `sample-app`), qui demande de la place sur `sc-build`, puis le bilan.
+
+## Remarques sur la répétition dans la VM de rejeu
 
 **À dire**
 

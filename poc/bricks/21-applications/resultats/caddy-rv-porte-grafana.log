@@ -1,0 +1,7 @@
+# caddy-porte-reelle.sh grafana, 2026-12-30T22:34:32Z, 92500194, script 708074783f175c4d
+OK   écritures de poc-replay sous builds/vsa/caddy (audit de Zot), au moins une ligne (fenêtre de caddy-rv-pousser_vsa.log, 22:24:04 à 22:24:09 UTC, ± 60 s) : oui
+     5 ligne(s)
+OK   Job de la porte (sélecteur de Q, G-1), au moins une ligne (fenêtre de caddy-rv-porte-porte.log, 22:28:38 à 22:28:47 UTC, ± 60 s) : oui
+     67 ligne(s)
+bilan : tout OK
+# fin 2026-12-30T22:34:32Z, code 0

@@ -1,0 +1,35 @@
+# caddy-scan-cluster.sh verifier, 2026-12-30T22:28:34Z, HEAD 92500194, script 7bd092e70b040465
+accord du propriétaire, recopié : « Oui »
+OK   commit de la source : 0d98caea58f794f88e709b1bef2880996a471bca
+OK   version de caddy exigée et trouvée au SBOM : 1
+OK   attestations de scan de caddy : une de plus : 1
+OK   manifeste listé parmi les référents de l'image : 1
+OK   empreinte du manifeste : sha256:0c624aca667d691b718e5a27b9663dc59dd720fcb4edba2a8ecb416aca69f76e
+OK   sujet du manifeste : sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
+OK   empreinte du bundle : sha256:5705fed4fa340600e805ce7df8df17a7d71a09aca4e811e815afd70db33c0c38
+OK   signature, clé du scanner : acceptée
+OK   contre-épreuve, autre digest : refusée
+OK   contre-épreuve, clé de Chains : refusée
+scan du 2026-12-30T22:28:17.344704119Z ; base du 2026-12-30T06:20:26Z ; 26 avis ; KEV 0 ; malveillants 0
+  GHSA-49pp-h3pg-v763 Medium kev=false
+  GHSA-4w3g-jfj2-cw2q Medium kev=false
+  GHSA-fjhj-hvgg-j937 Medium kev=false
+  GHSA-fpmh-frq8-7rj8 High kev=false
+  GHSA-g3pw-h497-xqr9 Medium kev=false
+  GHSA-mgcc-cww5-fp2q High kev=false
+  GHSA-q7gw-24fr-5p69 Medium kev=false
+  GHSA-vvm8-gf78-28g4 Medium kev=false
+  GO-2026-5932 Unknown kev=false
+  GO-2026-6813 Unknown kev=false
+  GO-2026-6824 Unknown kev=false
+  GO-2026-6860 High kev=false
+  GO-2026-6866 Medium kev=false
+  GO-2026-6975 Medium kev=false
+  GO-2026-7037 High kev=false
+  GO-2026-7039 Medium kev=false
+  GO-2026-7049 Low kev=false
+  GO-2026-7051 High kev=false
+  GO-2026-7052 High kev=false
+OK   règles de la porte sur le scan (hôte) : refus : 
+bilan : tout OK
+# fin 2026-12-30T22:28:34Z, code 0

@@ -1,0 +1,21 @@
+# caddy-porte-reelle.sh porte, 2026-12-30T22:28:38Z, 92500194, script 755383f66d3e5d1d
+accord du propriétaire, recopié : « Oui »
+OK   image lue dans caddy-plateforme-construire.log : 1|@sha256:df740531
+OK   tâche de construction : celle de la provenance est la déclarée : 37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b
+## dry-run côté serveur du Job porte-21-caddy-222838
+     job.batch/porte-21-caddy-222838 created (server dry run)
+## Job porte-21-caddy-222838 (juger de politique.sh)
+VERDICT|21-caddy-222838|true||trusted_task.tagged|2|ok|4/4 enveloppe(s) couverte(s), 4 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/caddy|ok|1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/caddy
+## conteneur vsa (lignes RETENU, ECARTE, VSA)
+RETENU|énoncé f49bdb2c4733381c
+VSA|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/caddy
+OK   ec : succès : true
+OK   ec : violations : 
+OK   horodatage : ok
+OK   VSA : ok
+OK   VSA, détail : 1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/caddy
+OK   scan : ok
+OK   Job en succès : 1
+gardé : Job porte-21-caddy-222838 dans l'espace porte
+bilan : tout OK
+# fin 2026-12-30T22:28:47Z, code 0

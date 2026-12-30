@@ -1,0 +1,48 @@
+# caddy-scan-cluster.sh lancer, 2026-12-30T22:25:15Z, HEAD 92500194, script 7bd092e70b040465
+accord du propriétaire, recopié : « Oui »
+OK   job.yaml : empreinte du dernier rendu consigné : f4ee2d48947d504c
+OK   scanner.sh : empreinte du dernier rendu consigné : 674cf5adcd9a38c2
+OK   job : ConfigMap montée : scan-config-caddy-1
+OK   job : nom, espace, image : scan-caddy-1 scan sc-stockage.poc.test:5000/builds/caddy@sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
+OK   job : dépôt de sortie : sc-stockage.poc.test:5000/builds/scan/caddy
+OK   scan-config en service : scanner.sh du dépôt : 7251df1567c1cfdd
+OK   scan-config-caddy-1 et scan-caddy-1 absents : 0
+OK   base 2026-12-30, construite le 2026-12-30T06:20:26Z, il y a 16 h : 71 h au plus : oui
+## témoin : relecture jouée sur le dernier scan de sample-app
+OK   manifeste listé parmi les référents de l'image : 1
+OK   empreinte du manifeste : sha256:8500d457c03c4c3f7deb5b36ff6f74f50c3d620a81bc3399647a3a094040c6d0
+OK   sujet du manifeste : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   empreinte du bundle : sha256:ff9cbb614ee25de6ecf741fbbca28536edcad0e632d8b91193ddaa0f974a5fe7
+OK   signature, clé du scanner : acceptée
+OK   contre-épreuve, autre digest : refusée
+OK   contre-épreuve, clé de Chains : refusée
+scan du 2026-12-29T17:28:36.653971998Z ; base du 2026-12-29T06:20:37Z ; 11 avis ; KEV 0 ; malveillants 0
+règles de la porte sur ce scan (relevé) : refus «  »
+## caddy
+attestations de scan de caddy dans Zot, avant : 0
+OK   dry-run serveur : ConfigMap et Job admis
+configmap/scan-config-caddy-1 created
+job.batch/scan-caddy-1 created
+scan-caddy-1 créé à 2026-12-30T22:25:16Z, uid be5017ce-ae6b-43a6-bfa8-fe65fdbaf784
+### source
+  SOURCE|commit 0d98caea58f794f88e709b1bef2880996a471bca, arbre 5af0329527ad6aadebc48e02953d8385fa428b78, essai 1, 740 fichiers
+### analyser
+  BASE|2026-12-30, sc-stockage.poc.test:5000/vulndb/grype@sha256:209412578de3a5d7e36054bd75e636c068980b5755b631b2c28e116ab1518290, empreinte sha256:6e65f39f5f7d065759e0740004276fe2db30208feae749baeb7a422c10e191df, 3 s
+  IMPORT|4029 Mo, 165 s ; 4269 Mo dans le volume, au plus haut
+  ARTEFACT|image, 148 PURL versionnées dans l'artefact seul
+  VERSION|pkg:golang/github.com/caddyserver/caddy@v2.11.9#v2 présente dans l'artefact seul
+  SBOM|171 composants avec PURL (D1 a), 3 s
+  VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/caddy|cosign code 1 : no matching attestations: 
+  SCAN|sc-stockage.poc.test:5000/builds/caddy@sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54, 26 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX, 3 s
+  PREDICAT|sha256 d6536ff5192eefb963ea8ccf2eb2b2f79bb1a9c56e0b61f9e2531a961318de89, 174 s en tout
+[ligne masquée : motif jeton|token]
+### attester
+  ATTESTATION|sujet sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54, prédicat https://supply-chain.example/scan/v1, bundle sha256 5705fed4fa340600e805ce7df8df17a7d71a09aca4e811e815afd70db33c0c38, vérifié avec la clé publique
+### publier
+  PUBLIE|sc-stockage.poc.test:5000/builds/scan/caddy@sha256:0c624aca667d691b718e5a27b9663dc59dd720fcb4edba2a8ecb416aca69f76e, referrer de sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
+### revocation : 1 ligne(s), non recopiées
+OK   scan-config inchangée : f9ce5bfe76fc69a9
+gardés : ConfigMap scan-config-caddy-1 ; Job scan-caddy-1 (effacé seul après une heure)
+OK   job en succès : 1
+bilan : tout OK
+# fin 2026-12-30T22:28:34Z, code 0

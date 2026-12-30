@@ -1,0 +1,14 @@
+# caddy-porte-reelle.sh refus, 2026-12-30T22:28:55Z, 92500194, script 755383f66d3e5d1d
+accord du propriétaire, recopié : « Oui »
+VERDICT|21-caddy-depot-222855|false|slsa_source_correlated.expected_source_code_reference|trusted_task.tagged|2|ok|4/4 enveloppe(s) couverte(s), 4 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/caddy|ok|1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/caddy
+OK   depot : ec, succès : false
+OK   depot : ec, violations : slsa_source_correlated.expected_source_code_reference
+OK   depot : horodatage, VSA et scan toujours bons : ok|ok|ok
+ÉCART depot : Job en échec : 1 (attendu : )
+VERDICT|21-caddy-commit-222904|false|slsa_source_correlated.expected_source_code_reference|trusted_task.tagged|2|ok|4/4 enveloppe(s) couverte(s), 4 bundle(s) vérifié(s) dans sc-stockage.poc.test:5000/horodatage/bundles|ok|1/1 VSA retenue(s) dans sc-stockage.poc.test:5000/builds/vsa/caddy|ok|1 énoncé(s) vérifié(s) dans sc-stockage.poc.test:5000/builds/scan/caddy
+OK   commit : ec, succès : false
+OK   commit : ec, violations : slsa_source_correlated.expected_source_code_reference
+OK   commit : horodatage, VSA et scan toujours bons : ok|ok|ok
+ÉCART commit : Job en échec : 1 (attendu : )
+KO   2 écart(s)
+# fin 2026-12-30T22:29:15Z, code 1
