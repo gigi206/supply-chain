@@ -268,3 +268,12 @@ retiré. Non exercés : la vraie clé, le TLS et les droits du vrai Zot, la pré
 - Les digests des bundles changent à chaque signature : ceux de la répétition ne valent rien.
 - Comme en 07c, les scripts d'essai de la 08 portés à `96f729be` ne vaudront qu'après un rejeu de zéro ; le cluster en service garde ses images
   d'essai en 1.26.11. Le tag `j7` des bundles reste sur les versions 1.26.11.
+
+### Corrections de I4 après relecture (prédictions, 2026-12-30T11:33:48Z)
+
+- **`publier-essai` entre dans la principale à I8, pas à I4** : `politique.sh:523` s'arrête si la signature versionnée diffère du gabarit rendu avec
+  `APP_DIGEST`. La 07c avait changé les deux dans le même commit. Signée dans la même séance, elle attend dans `signees/` ; son bundle n'est
+  pas poussé (`politique.sh` le fait lui-même au rejeu). I5 aura alors confirmé `96f729be`.
+- **S-7**, `correctif-liste.py … <objets>` : `construire-image` seule donne 31 références et 2 fichiers ; puis `publier-essai` seule, 2 fichiers
+  et la neuve en premier ; un objet inconnu est refusé.
+- **S-8**, `pousser-taches.sh` ne pousse que `construire-image` et la pipeline ; `publier-essai` est contrôlée, pas poussée.
