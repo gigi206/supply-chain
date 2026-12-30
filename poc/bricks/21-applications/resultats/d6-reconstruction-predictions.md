@@ -23,8 +23,14 @@ Script : [`caddy-lanceur-banc.sh`](../caddy-lanceur-banc.sh), dans un clone jeta
 | W-5 | recette de `sample-app` déclarée | refus : la pipeline n'emploie pas cette tâche |
 | W-6 | aucune déclaration | refus |
 | W-7 | valeurs gardées de l'étape C | inchangées |
+| W-8 | bloc propre à une seconde construction, extrait du lanceur, joué sur les provenances du 29/12 | provenance de `c2-caddy-1` retrouvée ; début postérieur à la déclaration : faux |
+| W-9 | images attendues | build `8c11e856` dans la provenance et la pipeline ; même BuildKit que `sample-app` |
 
-**Bilan prédit** : 10 contrôles conformes. Confiance moyenne : le script du banc est neuf.
+**Bilan prédit** : 10 contrôles conformes, puis 14 avec W-8 et W-9 (ajoutés à la demande du conseiller, avant le passage 3). Confiance moyenne : le script du banc est neuf.
+
+**Résultats** : [passage 1](caddy-lanceur-banc.log) (2026-12-30T13:31:06Z, lanceur `7cf10898`), 10 sur 10 ; [passage 2](caddy-lanceur-banc-passage2.log) (2026-12-30T13:31:33Z, lanceur `f67e113d`, avec le contrôle de chronologie), 10 sur 10.
+
+**Limite** : le banc prouve ce qui serait lancé. L'attente des attestations, les lectures de Zot et du cluster ne sont pas jouées.
 
 ## Construction dans la plateforme (à demander)
 

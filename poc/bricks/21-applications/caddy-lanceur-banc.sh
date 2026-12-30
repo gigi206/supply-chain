@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Brique 21, étape D : le lanceur de caddy lit-il bien la déclaration ? caddy-plateforme.sh construire-sec joué dans un clone jetable.
 # Hôte seul : ni cluster, ni vrai Zot (un Zot jetable sur 127.0.0.1 recalcule le bundle), ni VM, ni signature.
-# Prédictions : resultats/d6-reconstruction-predictions.md (W-1 à W-7).
+# Prédictions : resultats/d6-reconstruction-predictions.md (W-1 à W-9).
 # Usage (racine du dépôt) : DISTRO=rke2 mise exec -- bash poc/bricks/21-applications/caddy-lanceur-banc.sh ; BANC=N pour un passage suivant
+# shellcheck disable=SC2034   # h, RES, T, u1 : lus par les lignes extraites du lanceur
 set -uo pipefail
 export LC_ALL=C GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null PYTHONDONTWRITEBYTECODE=1
 RACINE=$PWD
@@ -69,6 +70,19 @@ g rm -q "$D" && g commit -qm "copie : sans déclaration"
 lancer 906
 egal "W-6 aucune déclaration : code ; rendu ; motif" "$c ; $(rendu 906) ; $(grep -c '^KO   déclaration de caddy refusée ou absente' "$W/sortie-906")" "1 ; non ; 1"
 if [ "$k" != 0 ]; then for x in 902 903 904 905 906; do echo "## sortie $x"; tail -6 "$W/sortie-$x" | sed 's/^/     | /'; done; fi
+
+cd "$RACINE" || exit 1   # lignes de « construire » que construire-sec ne joue pas, extraites du lanceur et jouées sur la provenance du 29/12
+V=$C1/construire-1
+h=$RACINE/$A RES=$RACINE/$A/resultats T=$V PRC=c2-caddy-2
+mesure() { M+="${2}|${3}#"; }
+bloc=$(sed -n '/^  if \[ "\$PRC" != c2-caddy-1 \]; then$/,/^  fi$/p' "$S")
+egal "W-8 bloc de la seconde construction extrait : lignes" "$(grep -c . <<< "$bloc")" 5
+M=; u1=; eval "$bloc"
+egal "W-8 provenance de c2-caddy-1 retrouvée ; début après la déclaration (faux le 29/12)" "$M" "3c5d567a-f4bc-4003-a791-27c89426ad34|3c5d567a-f4bc-4003-a791-27c89426ad34#false|true#"
+eval "$(grep '^  dep() { jq ' "$S")"
+BU=$(yq '.spec.tasks[] | select(.name == "preparer") | .params[] | select(.name == "builder") | .value' "$A/pipelines/caddy.signee.yaml")
+egal "W-9 image de build : provenance ; pipeline signée" "$(dep "oci://${BU%@*}") ; ${BU#*@}" "sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 ; sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7"
+egal "W-9 image de BuildKit : tâche signée de caddy = tâche signée de sample-app" "$(yq '.spec.steps[0].image' "$A/taches/construire-image.signee.yaml")" "$(yq '.spec.steps[0].image' poc/bricks/08-trust-plane/politique/taches/construire-image.signee.yaml)"
 
 egal "W-7 valeurs gardées de l'étape C inchangées" "$(cd "$C1/garde" && sha256sum -- * | sha256sum)" "$garde_avant"
 echo "# fin $(date -u +%Y-%m-%dT%H:%M:%SZ) ; bilan : $n OK, $k KO"
