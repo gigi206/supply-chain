@@ -663,3 +663,21 @@ Après relecture, ssh ignore l'agent de clés de l'hôte, comme dans les modèle
 | lit `forgejo-admin.token` (ligne 334) | à nommer dans la demande |
 
 À ne pas lancer avant la fin du rejeu de caddy, ni sans relire ce tableau contre la version de `preuves.sh` du jour.
+
+### Partie A : accord reçu, en attente (note de 2026-12-30T21:06:53Z)
+
+Accord du propriétaire, mot pour mot : « Oui, après la fin du rejeu de caddy ». Il porte sur la question de 21:00 UTC : allumer les trois VM, desceller OpenBao, basculer le scan planifié,
+lancer un scan (écrit dans Zot), modifier avec sudo les deux services de suivi de `sc-stockage`, lire les traces, éteindre. Rien n'est lancé avant le message de fin de l'autre session.
+
+### Partie B : prédictions (écrites à 2026-12-30T21:06:53Z, avant le script)
+
+`basculer-construction.sh` n'imite pas `preuves.sh bascule` : il l'appelle, tiré de la principale, avec `APP_REEL=sha256:96f729be…` et `RESULTATS` vers un dossier à lui.
+
+| # | Prédiction, partie B |
+|---|---|
+| B-6 | Relevé préalable, sans écriture : gabarit en service = `pipeline.ref` = `2f0961fe` ; pipeline neuve `e6ad9386` dans Zot ; un scan de `96f729be` retenant le VEX (partie A faite) ; `j7-sample-app` présent ; place sur `sc-build` suffisante pour **deux** constructions |
+| B-7 | `preuves.sh bascule` : code 0, aucun « KO » ; les deux chemins produisent `96f729be` ; quatre enveloppes de plus ; verdict « true » |
+| B-8 | Après : gabarit et `pipeline.ref` = `e6ad9386`, rattrapage repris |
+| B-9 | Répétition, VM éteintes : sans accord, partie A non faite, gabarit inattendu ou place insuffisante, rien n'est écrit ; échec de `preuves.sh` : signalé, rien n'est défait tout seul ; `retour` remet l'ancien gabarit et l'ancien `pipeline.ref` |
+
+**Place** : 4 992 Mio libres le 30/12 pour un seuil de purge à 4 505. Une construction a été comptée 600 Mio (I5) ; B-6 a donc de bonnes chances d'échouer en l'état. À mesurer pendant la partie A, en lecture.
