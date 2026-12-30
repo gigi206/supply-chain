@@ -33,6 +33,11 @@ trusted_tasks:
     # recette à une application : c'est la déclaration (applications/caddy.json) qui le fait. Ajoutée sous l'accord « Oui » du 30/12/2026, 12:34:56 UTC ;
     # 66a9f298 et 4dcbc4b7 restent listées
     - ref: sha256:37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b
+    # Passage à Go 1.26.12 (signée le 30/12/2026, bundle dans Zot sous go1.26.12) : même tâche que 4dcbc4b7, seule l'image de build
+    # change, plateforme/builder-go-voie-d@c0499d43 au lieu de 8c11e856. 4dcbc4b7 reste listée : la tâche en service, l'image f5e6bcb0
+    # et ses provenances doivent rester jugeables. La signature versionnée (politique/taches) suivra avec BUILDER de construction.sh.
+    # Ajoutée sous l'accord « Oui, inscris-la » du 30/12/2026, lu à 12:57:07 UTC
+    - ref: sha256:d55772f7d10b5d4d2a73a326b5d6c603d12c3e4b16f914618f2b4812ecf0fe41
   # J7 : politique/taches/preparer-entrees.signee.yaml, pod runc restreint : sources, fermeture, web/dist et image de build
   # (layout OCI) tirés dans le workspace ; entrées déclarées à Chains
   oci://sc-stockage.poc.test:5000/tekton/tasks/preparer-entrees:
