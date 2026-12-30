@@ -498,3 +498,22 @@ L'image en service, la cible du scan, la porte et la liste posée ne changent pa
 D'après son compte rendu, non relu ici (VM éteintes à 16:48:44Z) : posée le 30/12 à 16:44:02Z, empreinte `298a3dac`, 33 références, dont `d55772f7` ; aucune
 retirée. C'est l'étape 4 du déroulé de I4. La porte n'a pas été rejouée depuis sur `f5e6bcb0` ni `96f729be` ; avec cette même liste, prise dans le dépôt,
 `juger-porte.sh` n'avait donné aucun refus pour les deux.
+
+## Étape I6 préparée à sec : VEX de `96f729be` (accord « Oui », prédictions écrites à 2026-12-30T19:54:16Z, avant la mesure)
+
+Objet : un document OpenVEX pour l'image neuve, avec les cinq entrées de chi déjà validées par le propriétaire le 29/12 pour `f5e6bcb0`. `GO-2026-6824` reste sans
+énoncé. Le contenu et la signature restent au propriétaire (ADR 0004) : ceci est un brouillon, dates vides, rien n'est signé.
+
+Les textes ne sont pas repris en changeant le digest : chacun cite une mesure, et celle du 24/11 porte sur un autre binaire (`56f3cd7d`). Elle est refaite sur
+`4545963a`, avec les critères de `07c-reconstruction-go/vex-binaire.sh`, dans `resultats/vex-binaire.log` : c'est ce journal que les énoncés citeront.
+
+Pas de VEX pour le deb : son artefact en Go 1.26.12 n'existe pas, et un énoncé cite un digest.
+
+| # | Prédiction |
+|---|---|
+| V-1 | Binaire de `96f729be` : le seul paquet de chi lié est la racine ; les 7 mêmes fichiers sources ; aucune fonction, aucun fichier, aucune chaîne de `middleware` ; 0 pour `RealIP`, `RedirectSlashes`, `ClientIPFromXFF`, `GetClientIP`. Un programme témoin qui lie `middleware` échoue aux mêmes critères |
+| V-2 | Source de chi 5.2.3 : `RealIP` et `RedirectSlashes` ne sont définies que sous `middleware/` ; `ClientIPFromXFF` et `GetClientIP` n'y existent pas (déjà vu en lisant l'archive, avant ce tableau) |
+| V-3 | Face au document signé le 29/12, seuls changent l'`@id`, le produit, les textes et les dates ; noms, alias, sous-composants, statuts et justifications identiques |
+| V-4 | Vrai `signer-vex.sh`, face à un Zot jetable qui porte la vraie image et le vrai prédicat du scan (signé d'une clé jetable) : accepté, exemption, 5 énoncés, aucun avis ; signé et publié avec une clé jetable, 5 énoncés relus |
+| V-5 | Refusés : le document du 29/12 présenté pour l'image neuve ; le document neuf sans scan publié ; un sous-composant absent du scan |
+| V-6 | Vrai Grype 0.104.1 sur le binaire neuf, base du 23/12 : les 6 mêmes entrées, 5 écartées, `GO-2026-6824` seule restante |
