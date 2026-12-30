@@ -681,3 +681,13 @@ lancer un scan (écrit dans Zot), modifier avec sudo les deux services de suivi 
 | B-9 | Répétition, VM éteintes : sans accord, partie A non faite, gabarit inattendu ou place insuffisante, rien n'est écrit ; échec de `preuves.sh` : signalé, rien n'est défait tout seul ; `retour` remet l'ancien gabarit et l'ancien `pipeline.ref` |
 
 **Place** : 4 992 Mio libres le 30/12 pour un seuil de purge à 4 505. Une construction a été comptée 600 Mio (I5) ; B-6 a donc de bonnes chances d'échouer en l'état. À mesurer pendant la partie A, en lecture.
+
+### Partie B : répétée à sec (note de 2026-12-30T21:08:16Z)
+
+[`basculer-construction.sh`](basculer-construction.sh), [`répétition`](repetition-bascule-construction.sh), [journal](resultats/repetition-bascule-construction.log) : **23 contrôles, 0 écart**.
+
+- **B-9 tenue à sec** : dix motifs de refus sans aucune écriture, échec de `preuves.sh` signalé sans rien défaire, `retour` rend l'état de départ.
+- **B-6 à B-8 restent à mesurer.** `preuves.sh` était un bouchon : la répétition ne dit rien de la vraie construction, ni des « anomalies » que l'étape relève au départ et qui l'arrêtent.
+- **Place** : la construction du 30/12 n'a pris que 78 Mio (5 401 puis 5 323 libres). Les 600 Mio restent une marge pour chacune des deux, faites l'une après l'autre. Avec 4 992 Mio libres,
+  le relevé refuse ; il en faut 5 105. Rien n'est à purger sans accord ; mesurer d'abord pendant la partie A.
+- La partie A n'attend pas la partie B, mais la B exige un scan de `96f729be` de six jours au plus.

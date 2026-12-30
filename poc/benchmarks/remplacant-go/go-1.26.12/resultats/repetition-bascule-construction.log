@@ -1,0 +1,44 @@
+# répétition de basculer-construction.sh, 2026-12-30T21:07:57Z, script 95d671fd6f79
+OK   basculer sans accord : code, appels : 2 0
+OK   retour sans accord : code, appels : 2 0
+OK   trop tôt : code, écritures : 1 0 intact
+OK   retour sans état d'avant : code, écritures : 1 0 intact
+OK   releve seul : code, écritures, écarts : 0 0 intact 
+OK   partie A non faite : code, écritures, motif : 1 0 intact dernier scan de l'image neuve
+OK   scan sans VEX retenu : code, écritures, motif : 1 0 intact dernier scan de l'image neuve
+OK   scan de sept jours : code, écritures, motif : 1 0 intact dernier scan de l'image neuve
+OK   place du 30/12 : code, écritures, motif : 1 0 intact place sur sc-build
+OK   place illisible : code, écritures, motif : 1 0 intact place sur sc-build
+OK   pipeline neuve absente : code, écritures, motif : 1 0 intact pipeline neuve dans Zot
+OK   run en cours : code, écritures, motif : 1 0 intact runs Tekton en cours
+OK   gabarit inattendu : code, écritures, motif : 1 0 gabarit en service
+## parcours
+  ## basculer, début 2026-12-30T21:07:59Z, f5f6d8e6
+  accord du propriétaire : « essai »
+  OK   gabarit en service : sc-stockage.poc.test:5000/tekton/pipelines/sample-app@sha256:2f0961fecca9324345bda393e3f46e39ebd931869a4116f722f7b0c8cd8cf64f
+  OK   pipeline.ref du cache : sc-stockage.poc.test:5000/tekton/pipelines/sample-app@sha256:2f0961fecca9324345bda393e3f46e39ebd931869a4116f722f7b0c8cd8cf64f
+  OK   pipeline neuve dans Zot : e6ad9386aabedec3266b009428cf97cd2331def27c6d06e62322e2822c66c968
+  OK   rattrapage suspendu : false
+  OK   j7-sample-app présent : pipelinerun.tekton.dev/j7-sample-app
+  OK   runs Tekton en cours : 0
+  OK   dernier scan de l'image neuve : 6 jours au plus, KEV, écartées par un VEX : true 0 5
+  OK   place sur sc-build : 5400 30033 Mio (libres, total) ; après 600 Mio, au-dessus de 15 % : oui
+  == preuves.sh bascule, 2026-12-30T21:07:59Z, DEPUIS=1798664879, principale ff083b06
+       OK   bascule
+  OK   preuves.sh bascule : code, KO : 0 0
+  OK   gabarit en service : sc-stockage.poc.test:5000/tekton/pipelines/sample-app@sha256:e6ad9386aabedec3266b009428cf97cd2331def27c6d06e62322e2822c66c968
+  OK   pipeline.ref du cache : sc-stockage.poc.test:5000/tekton/pipelines/sample-app@sha256:e6ad9386aabedec3266b009428cf97cd2331def27c6d06e62322e2822c66c968
+  OK   rattrapage suspendu : false
+  ## basculer, fin 2026-12-30T21:07:59Z : 12 contrôles, 0 écart(s)
+OK   basculer : code, image et distribution données à preuves.sh : 0 bouchon bascule sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 rke2
+OK   journal de preuves.sh gardé : preuves-bascule.log
+OK   rejoué : code, refus : 1 1
+OK   retour : code, état : 0 intact
+## échecs de preuves.sh
+OK   refus : code, rien n'est défait : 1 1 changé
+OK      retour : code, état : 0 intact
+OK   tardif : code, rien n'est défait : 1 1 changé
+OK      retour : code, état : 0 intact
+OK   étape inconnue : 64
+OK   dossiers de travail restants : 0
+## bilan : 23 contrôles, 0 écart(s), 2026-12-30T21:08:00Z
