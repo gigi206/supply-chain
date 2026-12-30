@@ -525,6 +525,7 @@ etape_construire() {
   if [ "$PRC" != c2-caddy-1 ]; then
     u1=$(sed -n 's/^c2-caddy-1 créé à [^ ]*, uid \([0-9a-f-]\{36\}\)$/\1/p' "$RES/caddy-plateforme-construire.log")
     mesure "provenance de c2-caddy-1 toujours en place" "$(jq -r --arg u "$u1" 'select(.predicate.runDetails.metadata.invocationId == $u) | .predicate.runDetails.metadata.invocationId' "$T/prov.jsonl")" "$u1"
+    mesure "construction commencée après l'enregistrement de la déclaration" "$(jq -r --argjson d "$(git log -1 --format=%ct -- "$h/applications/caddy.json")" '(.predicate.runDetails.metadata.startedOn | fromdate) > $d' "$T/prov.json")" true
   fi
   dep() { jq -r --arg u "$1" '[.predicate.buildDefinition.resolvedDependencies[] | select(.uri == $u) | .digest | to_entries[] | .key + ":" + .value] | unique | join(" ")' "$T/prov.json"; }
   mesure "C2-5 source et commit" "$(dep "git+$SOURCE")" "sha1:$COMMIT"
