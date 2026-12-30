@@ -3,7 +3,7 @@
 # les unités de sc-stockage ne changent pas. Cadrage : « Scan de la nouvelle image », prédictions N-1 à N-4.
 #   --- CLUSTER ALLUMÉ, OpenBao descellé (« tekton_cluster.sh reprise », accord) ---
 #   releve    lecture seule : cluster, CronJob, base Grype, image et scans dans Zot, Job rendu et admis à blanc ; alertes de Prometheus, pour information
-#   scanner   ACCORD ; ÉCRIT DANS LE CLUSTER (un Job, effacé seul après une heure) ET DANS ZOT (un scan signé, gardé 14 jours). Relevé refait avant : un écart, rien n'est créé
+#   scanner   ACCORD ; ÉCRIT DANS LE CLUSTER (un Job, effacé par Kubernetes une heure après sa fin, VM allumées) ET DANS ZOT (un scan signé ; rétention réglée à 336 h). Relevé refait avant : un écart, rien n'est créé
 #   controle  lecture seule, rejouable : scan relu dans Zot, signature, entrées face aux six attendues, CronJob inchangé
 #   loki      lecture seule, lit controle.key : manifestes de scan écrits dans Zot depuis DEPUIS (epoch), par compte
 # Usage : [ACCORD='…'] [CILIUM_PRET=<heure UTC>] mise -C <principale> exec -- bash <chemin absolu> <étape>…   Arrêt à la première étape en écart.
@@ -21,7 +21,7 @@ N=0 KO=0
 attendu() { N=$((N + 1)); if [ "$2" = "$3" ]; then echo "OK   $1 : $2"; else echo "KO   $1 : $2 (attendu $3)"; KO=$((KO + 1)); fi; }
 arret() { echo "ARRÊT : $*"; KO=$((KO + 1)); echo "## arrêt : $N contrôles, $KO écart(s), $(date -u +%FT%TZ)"; exit 1; }
 k() { kubectl --request-timeout=20s "$@" < /dev/null; }
-z() { curl -sS --noproxy '*' --max-time 30 --cacert "$CA" "https://$ZOT/v2/$1"; }
+z() { curl -sS --noproxy '*' --max-time 30 --cacert "$CA" "${@:2}" "https://$ZOT/v2/$1"; }
 cron() { k get cronjob -n scan $CJ -o json 2> "$W/err" | jq -S .spec 2> /dev/null; }
 images() { jq -r '[.. | objects | select(.name? == "IMAGE") | .value] | "\(length) \(unique | join(" "))"' "$1"; }
 actifs() { # Jobs de scan actifs, runs Tekton non terminés ; « illisible » si le cluster ne répond pas
@@ -30,8 +30,8 @@ actifs() { # Jobs de scan actifs, runs Tekton non terminés ; « illisible » si
   echo "${a:-illisible} ${b:-illisible}"; }
 scans() { z "$DEPOT/referrers/sha256:$1" | jq -r '.manifests // [] | .[].digest'; }
 
-rendre() { # spec du CronJob ($1) → $W/job.json ; seule la valeur des variables IMAGE change
-  jq --arg n "$JOB" --arg a "$REG/builds/sample-app@sha256:$VI" --arg b "$REG/builds/sample-app@sha256:$NI" '{apiVersion: "batch/v1", kind: "Job", metadata: {name: $n, namespace: "scan"}, spec: .jobTemplate.spec}
+rendre() { # spec du CronJob ($1) → $W/job.json ; les valeurs IMAGE changent et ttlSecondsAfterFinished est ajouté : le CronJob n'en a pas, un Job sans propriétaire resterait
+  jq --arg n "$JOB" --arg a "$REG/builds/sample-app@sha256:$VI" --arg b "$REG/builds/sample-app@sha256:$NI" '{apiVersion: "batch/v1", kind: "Job", metadata: {name: $n, namespace: "scan"}, spec: (.jobTemplate.spec + {ttlSecondsAfterFinished: 3600})}
     | .spec.template.spec.initContainers |= map(if .env then .env |= map(if .name == "IMAGE" and .value == $a then .value = $b else . end) else . end)' "$1" > "$W/job.json"; }
 
 etape_releve() {
@@ -40,12 +40,13 @@ etape_releve() {
   attendu "OpenBao" "$(k exec -n openbao openbao-0 -- bao status -format=json 2> /dev/null | jq -r 'if .sealed then "scellé" else "descellé" end')" descellé
   attendu "Jobs de scan actifs, runs Tekton en cours" "$(actifs)" "0 0"
   cron > "$W/cron.json"; attendu "CronJob : valeurs IMAGE" "$(images "$W/cron.json")" "3 $REG/builds/sample-app@sha256:$VI"
+  echo "     CronJob : ttlSecondsAfterFinished $(jq '.jobTemplate.spec.ttlSecondsAfterFinished' "$W/cron.json"), activeDeadlineSeconds $(jq '.jobTemplate.spec.activeDeadlineSeconds' "$W/cron.json")"
   attendu "CronJob : NOM, DEPOT, COMMIT" "$(jq -r '[.. | objects | select(.name? | IN("NOM", "DEPOT", "COMMIT")?) | .value] | sort | join(" ")' "$W/cron.json")" "$COMMIT sample-app $REG/$DEPOT"
   [ -s "$W/cron.json" ] || { attendu "CronJob lisible" non oui; return; }
   rendre "$W/cron.json"; attendu "Job : valeurs IMAGE" "$(images "$W/job.json")" "3 $REG/builds/sample-app@sha256:$NI"
-  attendu "Job : lignes changées face au CronJob" "$(diff <(jq -S .jobTemplate.spec "$W/cron.json") <(jq -S .spec "$W/job.json") | grep -c '^[<>]')" 6
+  attendu "Job : lignes changées face au CronJob, durée de vie à part ; durée de vie" "$(diff <(jq -S '.jobTemplate.spec | del(.ttlSecondsAfterFinished)' "$W/cron.json") <(jq -S '.spec | del(.ttlSecondsAfterFinished)' "$W/job.json") | grep -c '^[<>]') $(jq .spec.ttlSecondsAfterFinished "$W/job.json")" "6 3600"
   attendu "Job admis à blanc par le serveur" "$(kubectl --request-timeout=20s create --dry-run=server -o name -f "$W/job.json" < /dev/null 2>&1 | tail -1 | cut -c1-200)" "job.batch/$JOB"
-  attendu "image neuve dans Zot" "$(z "builds/sample-app/manifests/sha256:$NI" | sha256sum | cut -c1-64)" "$NI"
+  attendu "image neuve dans Zot" "$(z "builds/sample-app/manifests/sha256:$NI" -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' | sha256sum | cut -c1-64)" "$NI"
   attendu "scans déjà publiés pour l'image neuve" "$(scans "$NI" | wc -l)" 0
   local s; s=$(z vulndb/grype/tags/list | jq -r '.tags // [] | map(select(test("^[0-9]{4}-[0-9]{2}-[0-9]{2}$"))) | sort | last // empty')
   attendu "base Grype la plus récente, ${s:-aucune} : 3 jours au plus" "$([ -n "$s" ] && [ $((($(date -u +%s) - $(date -u -d "$s" +%s)) / 86400)) -le 3 ] && echo oui || echo non)" oui

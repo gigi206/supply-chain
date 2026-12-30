@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mesure N-6 : ce que contiennent les deux binaires en Go 1.26.12 pour les six entrées de chi (et, pour mémoire, les cinq de Go que 1.26.12 corrige).
+# Mesure N-6 : ce que contiennent les deux binaires en Go 1.26.12 pour les six entrées de chi.
 # Des faits, aucun énoncé : l'ADR 0004 réserve les VEX au propriétaire. Lecture seule, hors réseau ; les binaires ne sont jamais exécutés. Méthode et
 # listes de symboles de renouvellement-vex/mesurer.sh ; témoin : le binaire en service (56f3cd7d) et un programme jetable qui lie middleware.
 # Le binaire du deb 1.0.0-5 n'existe pas encore : celui-ci est la prédiction de banc.sh. Usage : bash <ce fichier> <journal neuf>

@@ -1,39 +1,40 @@
-# répétition de scan-ponctuel.sh, 2026-12-30T14:44:23Z, script b78bbde874b6
+# répétition de scan-ponctuel.sh, 2026-12-30T14:47:47Z, script 49d55fd7b810
 OK   sans accord : code, motif, appels : 2 1 0
 OK   trop tôt : code, motif, appels : 1 1 0
 OK   cluster absent : code, motif, contrôles conformes, créations : 1 1 0 0
 OK   CronJob sur une autre image : code, motif, créations : 1 CronJob|Job 0
 OK   scan déjà en cours : code, motif, créations : 1 Jobs de scan actifs, runs Tekton en cours 0
 OK   base de cinq jours : code, créations : 1 0 1
-  ## scanner, début 2026-12-30T14:44:25Z, 4f35f2dd
+  ## scanner, début 2026-12-30T14:47:48Z, 420da020
   accord du propriétaire : « essai »
   OK   nœuds prêts : 3
   OK   Cilium prêt : 3/3
   OK   OpenBao : descellé
   OK   Jobs de scan actifs, runs Tekton en cours : 0 0
   OK   CronJob : valeurs IMAGE : 3 sc-stockage.poc.test:5000/builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+       CronJob : ttlSecondsAfterFinished null, activeDeadlineSeconds 1800
   OK   CronJob : NOM, DEPOT, COMMIT : 6391fd437f26696847041be3226bbbf633f55a2f sample-app sc-stockage.poc.test:5000/builds/scan/sample-app
   OK   Job : valeurs IMAGE : 3 sc-stockage.poc.test:5000/builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
-  OK   Job : lignes changées face au CronJob : 6
-  OK   Job admis à blanc par le serveur : job.batch/scan-sample-app-go12612-144425
+  OK   Job : lignes changées face au CronJob, durée de vie à part ; durée de vie : 6 3600
+  OK   Job admis à blanc par le serveur : job.batch/scan-sample-app-go12612-144748
   OK   image neuve dans Zot : 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
   OK   scans déjà publiés pour l'image neuve : 0
   OK   base Grype la plus récente, 2026-12-30 : 3 jours au plus : oui
        alertes de Prometheus, pour information : aucune
-  == création, 2026-12-30T14:44:25Z, DEPUIS=1798641865
-  job.batch/scan-sample-app-go12612-144425 created
-  fin observée à 2026-12-30T14:44:25Z : Complete
+  == création, 2026-12-30T14:47:48Z, DEPUIS=1798642068
+  job.batch/scan-sample-app-go12612-144748 created
+  fin observée à 2026-12-30T14:47:48Z : Complete
        VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app|cosign code 1
        SCAN|sc-stockage.poc.test:5000/builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911, 6 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX, 1 s
-       PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app@sha256:8d38c342824a8e398449e138ccd9ea715c7cbfeb86c5b8ea56166de5e8d9a63a, referrer de sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+       PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app@sha256:81c79b2ee7c3fff6e02d21fbaa3a23f536da783dcdc1f70b91e05798b7863f49, referrer de sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
   OK   Job terminé : Complete
   == N-2
   OK   VEX lus, repli : 0 0
   OK   sujet du scan : sc-stockage.poc.test:5000/builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
   == N-4
-  OK   scan 8d38c342 : empreinte et signature du scanner : valides
+  OK   scan 81c79b2e : empreinte et signature du scanner : valides
   OK   scans publiés pour l'image neuve : 1
-  OK   digest publié = journal : sha256:8d38c342824a8e398449e138ccd9ea715c7cbfeb86c5b8ea56166de5e8d9a63a
+  OK   digest publié = journal : sha256:81c79b2ee7c3fff6e02d21fbaa3a23f536da783dcdc1f70b91e05798b7863f49
   OK   CronJob inchangé : oui
   == N-3
        scan du 2026-12-30T16:30:00.5Z, base construite le 2026-12-30T06:20:21Z
@@ -46,10 +47,10 @@ OK   base de cinq jours : code, créations : 1 0 1
   OK   KEV, écartées par un VEX, malveillants : 0 0 0
   OK   entrées en plus : aucune
   OK   entrées en moins : aucune
-  ## scanner, fin 2026-12-30T14:44:25Z : 22 contrôles, 0 écart(s)
+  ## scanner, fin 2026-12-30T14:47:49Z : 22 contrôles, 0 écart(s)
 OK   cas nominal : code, créations : 0 1
 OK      témoin : une image de conteneur changée est vue : oui
-OK      Job créé : lien de propriété, image des conteneurs inchangée : aucun oui
+OK      Job créé : lien de propriété, durée de vie, image des conteneurs inchangée : aucun 3600 oui
 OK   controle rejoué : code, créations : 0 0
 OK   scanner rejoué : refus, créations : 1 1 0
 OK   une entrée de plus : code, motif : 1 KO   entrées en plus : GO-2026-9999 (attendu aucune)
@@ -58,4 +59,4 @@ OK   une KEV : code, motif : 1 KEV, écartées par un VEX, malveillants
 OK   signé par une autre clé : code, écart : 1 1
 OK   étape inconnue : refus : 64
 OK   dossiers de travail restants : 0
-## bilan : 17 contrôles, 0 écart(s), 2026-12-30T14:44:28Z
+## bilan : 17 contrôles, 0 écart(s), 2026-12-30T14:47:52Z

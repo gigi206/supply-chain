@@ -426,7 +426,7 @@ Lu avant de choisir :
 - **Écriture** : un manifeste dans `builds/scan/sample-app`, par `poc-scan`, gardé 14 jours par la rétention de Zot.
 
 Le Job est tiré du CronJob en service ; seules les trois valeurs `IMAGE` changent. Il n'a pas de lien de propriété avec le CronJob, pour ne pas entrer
-dans son historique. Il s'efface seul une heure après sa fin.
+dans son historique. ~~Il s'efface seul une heure après sa fin.~~ (faux tel quel, voir « Corrections » plus bas)
 
 | # | Prédiction |
 |---|---|
@@ -439,10 +439,10 @@ dans son historique. Il s'efface seul une heure après sa fin.
 
 Ce que la répétition ne peut pas exercer : l'admission réelle, la base du jour, OpenBao, l'écriture dans Zot.
 
-**État à 2026-12-30T14:44:41Z, rien n'est joué dans le cluster** : [`scan-ponctuel.sh`](scan-ponctuel.sh) écrit ; [répétition](resultats/repetition-scan.log) : 17 contrôles, 0 écart.
+**État à 2026-12-30T14:44:41Z, rien n'est joué dans le cluster** : [`scan-ponctuel.sh`](scan-ponctuel.sh) écrit ; [répétition](resultats/repetition-scan.log) : 17 contrôles, 0 écart, rejouée après les corrections ci-dessous.
 
-- **N-5** tenue. Deux passages gardés avant celui-là : un Python sans module YAML, puis une comparaison d'images non triée. Deux fautes du banc, pas du
-  script, qui n'a pas changé.
+- **N-5** tenue. Passages gardés avant celui-là, dont deux en écart : un Python sans module YAML, puis une comparaison d'images non triée. Deux fautes du banc. Le troisième
+  passage, conforme, précède les corrections.
 - **N-6** tenue, [mesure](resultats/mesurer-vex.log) (15, 0) : ni l'image neuve ni le binaire prédit du deb ne contiennent une chaîne du paquet
   `chi/v5/middleware` ; `RealIP`, `RedirectSlashes`, `ClientIPFromXFF`, `GetClientIP` et `SupressNotFound` absents. Un programme jetable qui lie ce
   paquet est bien reconnu. Ce sont des faits pour I6 ; aucun énoncé n'est écrit ici.
@@ -450,5 +450,13 @@ Ce que la répétition ne peut pas exercer : l'admission réelle, la base du jou
   `~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/reference` (layout de `96f729be`, binaires de l'image et du deb). Elle servira à I8.
 - **Horodatage** : les 2 enveloppes refusées et l'anomalie se lisent déjà dans les journaux d'avant, à 23 comme à 28 images. Rien de neuf avec I5.
 
+**Corrections**, après relecture et avant tout passage réel :
+
+- Le CronJob **n'a pas** de `ttlSecondsAfterFinished` (`plateforme.sh`, ligne 1532, le retire). Le Job tiré de lui, sans propriétaire, serait resté. Le script
+  ajoute 3600 s. La répétition ne l'avait pas vu : son faux CronJob gardait cette durée ; il est maintenant rendu comme le vrai. N-1 devient : trois valeurs
+  `IMAGE` changées et cette durée ajoutée. Le compte d'une heure ne court que VM allumées.
+- « Gardé 14 jours » : c'est le réglage de `zot.json` (`builds/scan/**`, `deleteReferrers`, délai de 336 h). L'effacement lui-même n'a pas été observé ici.
+- L'essai à blanc du serveur juge le Job, pas son pod : l'admission du pod repose sur la lecture des règles.
+
 Déroulé, sur accord : allumer les trois VM (fenêtre sans scan planifié : après 16:00 UTC), `tekton_cluster.sh reprise`, `releve`, `scanner` dix minutes après
-Cilium, `loki`, éteindre. Le scan échoit pour la porte au bout de 7 jours ; Zot le garde 14 jours.
+Cilium, `loki`, éteindre. Le scan échoit pour la porte au bout de 7 jours ; rétention de Zot réglée à 14 jours.

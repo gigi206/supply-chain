@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Répétition de scan-ponctuel.sh, VM éteintes (N-1 en partie, N-5). Faux kubectl, ssh et curl : un cluster et un Zot de papier, chaque appel noté. Vrais :
-# le modèle du Job (dépôt), jq, cosign (clé jetable, bundle signé puis vérifié). Non exercés : admission, base du jour, OpenBao, écriture dans Zot.
+# le modèle du Job (dépôt), jq, cosign (clé jetable, bundle signé puis vérifié). Non exercés : admission du Job et de son pod, base du jour, OpenBao, écriture dans Zot.
 # Usage : bash <ce fichier> <journal neuf>
 set -uo pipefail
 export LC_ALL=C
@@ -46,9 +46,9 @@ esac
 K
 printf '#!/bin/sh\necho "ssh $*" >> "$FAUX/appels"\necho '"'"'{"data":{"alerts":[]}}'"'"'\n' > "$W/bin/ssh"; chmod 755 "$W"/bin/*
 cp "$M" "$W/z/image"; date -u +%F > "$W/z/base"
-cron() { # image visée
+cron() { # image visée ; comme plateforme.sh (ligne 1532), sans ttlSecondsAfterFinished
   git -C "$PR" show claude/focused-fermi-ul5y20:poc/bricks/07a-sbom-grype/politique/scan-job.yaml | sed -e "s#@NOM@#x#; s#@IMAGE@#$REG/builds/sample-app@sha256:$1#; s#@NOM_IMAGE@#sample-app#; s#@DEPOT@#$REG/builds/scan/sample-app#; s#@COMMIT@#6391fd437f26696847041be3226bbbf633f55a2f#; s#: @\([A-Z]*\)@#: \"\1\"#" \
-    | /usr/bin/python3 -I -c 'import json, sys, yaml; print(json.dumps({"spec": {"schedule": "30 9 * * *", "jobTemplate": {"spec": yaml.safe_load(sys.stdin)["spec"]}}}))' > "$W/k/cron.json"; }
+    | /usr/bin/python3 -I -c 'import json, sys, yaml; print(json.dumps({"spec": {"schedule": "30 9 * * *", "jobTemplate": {"spec": {k: v for k, v in yaml.safe_load(sys.stdin)["spec"].items() if k != "ttlSecondsAfterFinished"}}}}))' > "$W/k/cron.json"; }
 publie() { # entrées du scan de papier, puis KEV (true ou false) de la première : prédicat signé, manifeste, référents, journal
   local d kev=$1; shift
   printf '%s\n' "$@" | jq -R . | jq -s --argjson k "$kev" '{scannedAt: "2026-12-30T16:30:00.5Z", scanner: {db: {built: "2026-12-30T06:20:21Z"}}, malicious: [], vulnerabilities: (to_entries | map({id: .value, kev: ($k and .key == 0), package: "pkg:golang/github.com/go-chi/chi@v5.2.3#v5"}))}' > "$W/scan.json"
@@ -73,7 +73,7 @@ neuf; date -u -d '-5 days' +%F > "$W/z/base"; jouer scanner "${P[@]}"; attendu "
 neuf; jouer scanner "${P[@]}"; sed 's/^/  /' "$W/s"; attendu "cas nominal : code, créations" "$X $(crees)" "0 1"
 jq '.spec.template.spec.containers[0].image = "autre"' "$W/k/cree.json" > "$W/k/altere.json"
 attendu "   témoin : une image de conteneur changée est vue" "$(diff <(jq -S '[.spec.jobTemplate.spec | .. | objects | .image? // empty] | sort' "$W/k/cron.json") <(jq -S '[.spec | .. | objects | .image? // empty] | sort' "$W/k/altere.json") > /dev/null && echo non || echo oui)" oui
-attendu "   Job créé : lien de propriété, image des conteneurs inchangée" "$(jq -r '.metadata.ownerReferences // "aucun"' "$W/k/cree.json") $(diff <(jq -S '[.spec.jobTemplate.spec | .. | objects | .image? // empty] | sort' "$W/k/cron.json") <(jq -S '[.spec | .. | objects | .image? // empty] | sort' "$W/k/cree.json") > /dev/null && echo oui)" "aucun oui"
+attendu "   Job créé : lien de propriété, durée de vie, image des conteneurs inchangée" "$(jq -r '"\(.metadata.ownerReferences // "aucun") \(.spec.ttlSecondsAfterFinished)"' "$W/k/cree.json") $(diff <(jq -S '[.spec.jobTemplate.spec | .. | objects | .image? // empty] | sort' "$W/k/cron.json") <(jq -S '[.spec | .. | objects | .image? // empty] | sort' "$W/k/cree.json") > /dev/null && echo oui)" "aucun 3600 oui"
 jouer controle; attendu "controle rejoué : code, créations" "$X $(crees)" "0 0"
 jouer scanner "${P[@]}"; attendu "scanner rejoué : refus, créations" "$X $(grep -c 'existe déjà' "$W/s") $(crees)" "1 1 0"
 neuf; publie false "${SIX[@]}" GO-2026-9999; jouer scanner "${P[@]}"; attendu "une entrée de plus : code, motif" "$X $(grep '^KO' "$W/s")" "1 KO   entrées en plus : GO-2026-9999 (attendu aucune)"
