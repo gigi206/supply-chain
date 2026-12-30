@@ -537,7 +537,7 @@ etape_construire() {
   mesure "C2-5 Kata dans le TaskRun signé" "$(jq -r '.predicate.buildDefinition.resolvedDependencies[] | select(.name == "pipelineTask" and .content) | .content | @base64d | fromjson
     | select(.metadata.labels["tekton.dev/pipelineTask"] == "construire") | .spec.podTemplate.runtimeClassName // "-"' "$T/prov.json")" kata
   for _ in $(seq 24); do hb=$(referrers "$d"); [ "$hb" != illisible ] && [ "$hb" -ge "$n" ] && break; sleep 15; done
-  mesure "C2-5 horodatages (autant que d'attestations)" "$hb" "$n"
+  mesure "C2-5 horodatages, au moins autant que d'attestations ($hb pour $n)" "$([[ $hb =~ ^[0-9]+$ ]] && [ "$hb" -ge "$n" ] && echo oui || echo non)" oui
 }
 etape_grafana_caddy() {
   local p n

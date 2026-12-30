@@ -41,7 +41,7 @@ IP_RE=$(sed 's/\./\\./g' <<< "${REG_HOTE%:*}")
 DEB=$(sed -n 's#^DEB=\(builds/sample-app-deb@sha256:[0-9a-f]\{64\}\) .*#\1#p' "$h/../16-matrice-complete/auto-amorcage/pose.sh")
 CADDY=$(sed -n "s#^IMAGE : $REG/\(builds/caddy@sha256:[0-9a-f]\{64\}\)\$#\1#p" "$h/resultats/caddy-plateforme-construire.log")
 SRC=$(jq -nc --arg u "https://sc-stockage.poc.test:3000/$SAMPLE_APP.git" --arg r "$TETE_J2" '{git: {url: $u, revision: $r}}')
-SRC_CADDY=$(cd "$repo" && python3 -I poc/bricks/21-applications/applications.py source caddy)   # déclaration approuvée ; arrêt si absente
+SRC_CADDY=""   # déclaration approuvée, lue par listes (temoin, pose) : retour et grafana n'en dépendent pas
 REGLES=porte.construction_kata,porte.fermeture_plateforme,porte.image_signature,porte.preparation_appariee,porte.taches_vues
 ECARTS=0; CONFORME=0; POSEE=0; AUTRES=""
 
@@ -71,6 +71,8 @@ delta() { # liste d'avant, liste neuve : références ajoutées, retirées, tota
 listes() { # liste du dépôt = HEAD ; ses références, comparées à l'accord par delta ; copie de travail ; digests lus
   APRES=$(git -C "$repo" show HEAD:poc/bricks/08-trust-plane/politique/porte/taches.yml | empreinte); echo "liste de HEAD : $APRES"
   attendu "Y-1 liste de HEAD différente de celle en service" "$([ "$APRES" != "$AVANT" ] && echo oui || echo non)" oui
+  SRC_CADDY=$(cd "$repo" && python3 -I poc/bricks/21-applications/applications.py source caddy) || { echo "KO   déclaration de caddy refusée ou absente" >&2; exit 1; }
+  echo "source déclarée de caddy : $SRC_CADDY"
   cp "$L" "$T/taches-apres.yml"
   attendu "Y-1 liste du dépôt : empreinte" "$(empreinte < "$T/taches-apres.yml")" "$APRES"
   attendu "deb en service lu dans pose.sh" "$(grep -c . <<< "$DEB")|${DEB#*@}" "1|sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6"

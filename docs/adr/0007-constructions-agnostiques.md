@@ -344,3 +344,8 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 **Additif du 30/12/2026, 12:55 UTC : première application déclarée** ([journal](../../poc/bricks/21-applications/resultats/caddy-declaration-apres.log)).
 - **Mesuré sur l'hôte** : la déclaration de caddy est conforme, et la provenance signée porte la même source et la même tâche de construction.
 - **Ce qui manque** : elle a été écrite après la construction, et le script de lancement ne la lit pas. Rien n'impose donc encore de construire depuis une déclaration ; la porte peut seulement comparer après coup. L'ADR reste Proposé.
+
+**Additif du 30/12/2026, 13:34 UTC : le lancement lit la déclaration** ([banc](../../poc/bricks/21-applications/resultats/caddy-lanceur-banc-passage3.log)).
+- **Décidé** par le propriétaire (« Oui », verbatim, 2026-12-30T13:28:55Z) : caddy sera reconstruit depuis sa déclaration.
+- **Mesuré sur l'hôte** : le script de lancement prend le dépôt et le commit dans la déclaration enregistrée. Il refuse une déclaration absente, non enregistrée, ou dont la recette n'est pas celle de la pipeline signée.
+- **Limite** : c'est une discipline du script, pas une règle de la plateforme. La provenance ne cite pas la déclaration. **Non fait** : la construction. L'ADR reste Proposé.
