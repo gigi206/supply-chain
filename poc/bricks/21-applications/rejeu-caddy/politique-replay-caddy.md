@@ -1,6 +1,6 @@
 # Politique du replay indépendant de l'image de caddy (brique 21, étape D)
 
-**PROJET, non figé.** À valider par le propriétaire, puis à figer par un commit poussé, avant toute signature. `rejeu-caddy.sh vsa` refuse une politique qui porte encore cette mention.
+**Validée par le propriétaire** (« Oui », verbatim, 2026-12-30T11:29:44Z, sur « Valides-tu cette politique de rejeu, avec le niveau SLSA 3 revendiqué par comparaison ? »). Elle est figée par le commit poussé que cite la VSA. Toute modification du texte est une nouvelle décision.
 
 C'est la politique que le domaine de replay applique à l'image de caddy. La VSA la cite dans `policy.uri` (URL GitHub du fichier au commit qui la fige), avec son sha256.
 

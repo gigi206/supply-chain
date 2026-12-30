@@ -292,7 +292,7 @@ Rien n'a tourné dans une VM, rien n'est signé, Zot n'est pas lu. [Dessin et pr
 
 **À décider par le propriétaire**
 
-1. La [politique de rejeu](rejeu-caddy/politique-replay-caddy.md), en projet. Le délai de 24 h est **gardé** (« 1 », verbatim, 2026-12-29T23:29:28Z, sur la question « Garde-t-on le délai de 24 h avant le rejeu compté de caddy ? ») : rejeu possible après le 2026-12-30T22:45:02Z. Reste à valider le texte, qui revendique le niveau SLSA 3, comme `sample-app`.
+1. **Fait** : la [politique de rejeu](rejeu-caddy/politique-replay-caddy.md), validée (« Oui », verbatim, 2026-12-30T11:29:44Z), niveau SLSA 3 par comparaison compris. Le délai de 24 h est **gardé** (« 1 », verbatim, 2026-12-29T23:29:28Z, sur la question « Garde-t-on le délai de 24 h avant le rejeu compté de caddy ? ») : rejeu possible après le 2026-12-30T22:45:02Z. Elle sera figée par la poussée du commit qui la porte.
 2. L'inscription des deux tâches de caddy dans la liste revue. Sans elle, la porte refuse caddy, et sa déclaration aussi est refusée.
 3. Le correctif du scan.
 
