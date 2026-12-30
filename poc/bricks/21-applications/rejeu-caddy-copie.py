@@ -197,7 +197,11 @@ INVOCATION=$(sed -n 's/^c2-caddy-1 créé à [^ ]*, uid \\([0-9a-f-]\\{36\\}\\)$
     ("""Attendu (délai de 24 h levé) : refus, exactement sur les deux conditions que la
   # répétition ne peut pas tenir (lien établi au départ et à la fin), postérieure à finishedOn, Go du domaine go1.26.10, et aucun énoncé écrit""",
      """Attendu : refus, sur les deux conditions que la répétition ne peut pas tenir (lien établi
-  # au départ et à la fin), sur le délai de 24 h s'il n'est pas écoulé, et aucun énoncé écrit""", 1),
+  # au départ et à la fin), sur le délai de 24 h s'il n'est pas écoulé, et aucun énoncé écrit""", 1),    # place relue après l'effacement du passage précédent, avant toute coupure du lien (ajouté après la séance A)
+    ("""  echo "rebuild.sh transporté : """, """  local l; l=$(sur 'df -BM --output=avail / | tail -1 | tr -dc 0-9')
+  [[ $l =~ ^[0-9]+$ ]] && [ "$l" -ge 8600 ] || { echo "REFUS : place libre dans la VM : ${l:-illisible} Mo (8600 exigés)"; exit 1; }
+  echo "OK   place libre dans la VM : $l Mo (8600 exigés)"
+  echo "rebuild.sh transporté : """, 1),
 ]
 
 # porte réelle : depuis celle du deb noble (brique 16), avec le test négatif du seuil et la déclaration de l'application

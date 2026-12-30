@@ -93,6 +93,9 @@ transporter_r4() { # rebuild.sh (ou sa copie de répétition) copié dans ~/cadd
   # en root : rebuild.sh y écrit en root ; racine de BuildKit d'un passage précédent vidée aussi, pour la place ; chemins littéraux
   sur 'sudo rm -rf --one-file-system -- /home/replay/caddyrv/r4 /var/lib/caddyrv-buildkit && mkdir -m 0700 /home/replay/caddyrv/r4'
   scp -q "${SSH_OPTS[@]}" "$1" "replay@$VM_IP:/home/replay/caddyrv/r4/rebuild.sh" < /dev/null
+  local l; l=$(sur 'df -BM --output=avail / | tail -1 | tr -dc 0-9')
+  [[ $l =~ ^[0-9]+$ ]] && [ "$l" -ge 8600 ] || { echo "REFUS : place libre dans la VM : ${l:-illisible} Mo (8600 exigés)"; exit 1; }
+  echo "OK   place libre dans la VM : $l Mo (8600 exigés)"
   echo "rebuild.sh transporté : sha256 local $(sha256sum < "$1" | cut -c1-64) ; dans la VM $(sur 'sha256sum < /home/replay/caddyrv/r4/rebuild.sh | cut -c1-64')"
 }
 

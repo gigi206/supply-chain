@@ -314,7 +314,7 @@ Rien n'a tourné dans une VM, rien n'est signé, Zot n'est pas lu. [Dessin et pr
 
 ## Étape D : répétition dans la VM de rejeu (2026-12-30T09:17:49Z)
 
-Faite sur « 1 » (verbatim, 30/12/2026), réponse à « Je lance cette séance, suppression des quatre dossiers comprise ? ». [Déroulé et prédictions](resultats/d2-seance-a-predictions.md), écrits la veille : **DA-1 à DA-7 tenues**. Cette répétition **ne compte pas** comme rejeu : le lien réseau était établi, et les 24 h n'étaient pas écoulées.
+Faite sur « 1 » (verbatim, 2026-12-30T09:13:03Z), réponse à « Je lance cette séance, suppression des quatre dossiers comprise ? ». [Déroulé et prédictions](resultats/d2-seance-a-predictions.md), écrits la veille : **DA-1 à DA-7 tenues**. Cette répétition **ne compte pas** comme rejeu : le lien réseau était établi, et les 24 h n'étaient pas écoulées.
 
 | N° | Résultat | Preuve |
 |---|---|---|
@@ -326,7 +326,7 @@ Faite sur « 1 » (verbatim, 30/12/2026), réponse à « Je lance cette séance,
 | DA-6 | Décision refusée pour les trois motifs attendus (lien au départ, lien à la fin, délai de 24 h) ; aucun énoncé écrit | [journal](resultats/caddy-rv-vsa_essai.log) |
 | DA-7 | Les deux VM éteintes sans arrêt forcé ; cluster resté éteint | [journal](resultats/caddy-rv-arreter-a.log) |
 
-**Place pour le rejeu compté** : 4 791 Mo libres à la fin. Le script efface d'abord la répétition, qui occupe environ 6,1 Go : il devrait en rester près de 10,9 Go, à relire ce jour-là.
+**Place pour le rejeu compté** : 4 791 Mo libres à la fin. Le script efface d'abord la répétition, qui occupe environ 6,1 Go : il devrait en rester près de 10,9 Go. Depuis, le script relit la place après l'effacement et s'arrête sous 8 600 Mo, avant de couper le lien (jamais lancé sous cette forme). [Déroulé et prédictions du rejeu compté](resultats/d3-seance-b-predictions.md).
 
 **Reste non essayé** : la coupure du lien pour caddy, la signature et la publication de la VSA, le scan, la porte réelle.
 
@@ -334,7 +334,8 @@ Faite sur « 1 » (verbatim, 30/12/2026), réponse à « Je lance cette séance,
 
 - L'image de build refaite dans la VM (`0fd3ae1a`) n'est pas celle du banc sur l'hôte (`f802eedf`). Elle n'entre pas dans le verdict, et l'image de caddy est la même avec trois images de build différentes. Cause non cherchée ; le busybox de l'hôte, employé au banc, en est une possible.
 - Une autre session a poussé une image dans Zot pendant la séance (étiquette neuve `go1.26.12` du dépôt `plateforme/builder-go-voie-d`), sur un accord qu'elle déclare tenir du propriétaire. Son heure annoncée recoupe le transport. Sans effet ici : tout est copié par digest, puis revérifié.
-- Le relevé de fin a été fait par une commande directe, absente du déroulé écrit : lecture seule, avec sudo pour le journal du noyau et la taille des dossiers.
+- **Écart** : le relevé de fin a été fait par une commande directe, non enregistrée avant d'être lancée et absente du déroulé écrit : lecture seule, avec sudo pour le journal du noyau et la taille des dossiers.
+- Relu par le conseiller après l'enregistrement (`5a4c2ef2`). Les corrections qui ont suivi, dont le contrôle de place et le déroulé du rejeu compté, ne sont pas relues.
 
 ## Étapes et estimation
 

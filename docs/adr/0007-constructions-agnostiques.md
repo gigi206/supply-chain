@@ -331,3 +331,8 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 - **Mesuré sur l'hôte** : avec le Go officiel et une autre image de build, la recette signée redonne la même image. Une source modifiée donne une autre image.
 - **Conséquence pour la règle générique** : les outils du rejeu sont propres à chaque application. Ceux de caddy sont générés par remplacements depuis ceux de `sample-app` ; une deuxième application en demanderait d'autres. À traiter quand le choix 2 sera rouvert.
 - **Non mesuré** : le rejeu dans le domaine indépendant, le scan, la VSA et la porte réelle. L'ADR reste Proposé.
+
+**Additif du 30/12/2026, 09:20 UTC : rejeu de caddy répété dans le domaine indépendant** ([journal](../../poc/bricks/21-applications/resultats/caddy-rv-repetition.log)).
+- **Mesuré dans la VM de rejeu** : signatures et horodatage de la provenance de caddy vérifiés, sources tirées de Forgejo, même image au bit près que celle de la plateforme.
+- **Ne compte pas comme rejeu** : le lien réseau était établi et les 24 h n'étaient pas écoulées. La décision a été refusée pour ces motifs, comme prévu.
+- **Non mesuré** : le rejeu lien coupé, le scan, la VSA et la porte réelle. L'ADR reste Proposé.

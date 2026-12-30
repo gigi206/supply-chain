@@ -1,0 +1,23 @@
+# Étape D, séance B : rejeu compté de caddy, déroulé et prédictions
+
+Écrit le 2026-12-30T09:20:19Z, avant tout lancement. Chaque passage attend l'accord du propriétaire. Pas avant le **2026-12-30T22:45:02Z** (fin de la construction + 24 h) ; le script refuse avant.
+
+**Conditions de départ**
+
+- Pour le rejeu : aucune autre. La copie vérifiée de la séance A est restée dans la VM (`/home/replay/caddyrv/r3`) ; Zot et Forgejo ne servent pas.
+- Pour la signature de la VSA : politique validée par le propriétaire, sans mention de projet, enregistrée et poussée, et **dernier commit local poussé**. Donc aucun commit entre cette poussée et l'étape `vsa`.
+
+| Ordre | Étape | Effet | Attendu |
+|---|---|---|---|
+| 1 | `caddy-rv-domaine.sh demarrer-b` | Allume `sc-replay` seule | DB-1 : ssh répond, seuils tenus |
+| 2 | `rejeu-caddy.sh rebuild`, avec `ATTENTE_HORS_LIGNE=600` | Efface la répétition dans la VM, relit la place, coupe le lien réseau de la VM, reconstruit, rétablit le lien après 600 s | DB-2 : environ 10 900 Mo libres après l'effacement. DB-3 : image `df740531`, verdict PASSED, second moteur `dbc6eaec`, sortie de la VM inchangée pendant la coupure, fin avant le rétablissement |
+| 3 | `rejeu-caddy.sh vsa` | Écrit l'énoncé et le **signe** avec la clé du domaine, dans la VM ; rien n'est publié | DB-4 : aucun KO, signature vérifiée, énoncé et bundle copiés dans `resultats/` |
+| 4 | `caddy-rv-domaine.sh arreter-b` | Éteint la VM | DB-5 : éteinte, sans arrêt forcé |
+
+**Pourquoi 600 s et non 1 200** : la répétition a duré 146 s, plus 20 s d'attente au départ. 600 s laissent plus de trois fois cette durée. Si la reconstruction dépasse, le script rend un KO et rien n'est signé.
+
+**Hors de cette séance** : publication de la VSA dans Zot, scan, inscription des tâches, porte réelle.
+
+**Confiance** : haute pour DB-1, DB-3 et DB-5 ; moyenne pour DB-2 (déduite des tailles de la séance A) et DB-4 (`vsa.py` n'a jamais rendu d'accord avec les vraies signatures de caddy).
+
+**Reprises prévues** : corriger un script non signé et rejouer l'étape, sur le même périmètre. Pour `vsa.py` ou `rebuild.sh`, une correction demande une nouvelle poussée avant de signer : autre question.
