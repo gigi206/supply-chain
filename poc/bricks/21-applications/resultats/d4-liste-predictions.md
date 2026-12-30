@@ -71,4 +71,6 @@ Accord : « Oui », verbatim, 2026-12-30T12:34:56Z, sur la question « J'inscris
 | L-13 | tests de la porte | 39/39 |
 | L-14 | après l'enregistrement | `b7080d83` dans HEAD ; 0 déclaration en vigueur ; dossier absent |
 
+**Résultat** : [7 sur 7](caddy-liste-inscrire-appliquer.log) (2026-12-30T12:36:01Z), puis [3 sur 3](caddy-liste-inscrire-apres.log) (2026-12-30T12:36:11Z). Bilan prédit tenu.
+
 **Bilan prédit** : 7 contrôles, puis 3. Confiance haute : même liste que le banc, aux commentaires près.

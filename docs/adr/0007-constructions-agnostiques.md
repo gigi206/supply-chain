@@ -336,3 +336,7 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 - **Mesuré dans la VM de rejeu** : signatures et horodatage de la provenance de caddy vérifiés, sources tirées de Forgejo, même image au bit près que celle de la plateforme.
 - **Ne compte pas comme rejeu** : le lien réseau était établi et les 24 h n'étaient pas écoulées. La décision a été refusée pour ces motifs, comme prévu.
 - **Non mesuré** : le rejeu lien coupé, le scan, la VSA et la porte réelle. L'ADR reste Proposé.
+
+**Additif du 30/12/2026, 12:36 UTC : tâches de caddy inscrites dans la liste revue du dépôt** ([journal](../../poc/bricks/21-applications/resultats/caddy-liste-inscrire-appliquer.log)).
+- La porte acceptera ces deux tâches dans toute provenance, sans distinguer les applications : le lien entre une image et sa source passe par la déclaration seule.
+- **Pas encore vrai dans le cluster**, qui garde la liste précédente. L'ADR reste Proposé.
