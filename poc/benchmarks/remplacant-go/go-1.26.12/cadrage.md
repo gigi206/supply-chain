@@ -756,3 +756,43 @@ Accord du propriétaire, mot pour mot : « Oui » (allumer, desceller, supprimer
 - **Jusqu'à I8**, les scripts de la principale épinglent encore `f5e6bcb0` et `8c11e856` : les rejouer ramènerait l'ancien état.
 - Bruit vu et non traité : `grep` signale un journal d'audit de l'API du 25/12 « binaire » ; le compte cherché a été trouvé.
 - À garder : `~/.cache/supply-chain-argo-l3/remplacant-go/go-1.26.12/bascule-construction` (lu par `retour`) et `bascule-construction-liberation` (description des objets supprimés).
+
+## I7 : rejeu indépendant de `96f729be` et VSA (préparé à sec, note de 2026-12-30T23:20:49Z)
+
+But : lever le refus du contrôle 6. Le travail est celui de [replay.sh](../../../bricks/10-independent-replay/replay.sh) (brique 10), non modifié, tiré du commit poussé
+`214d44c2` dans un clone jetable. `rejeu-independant.sh` l'entoure : valeurs, contrôles, ordre des étapes. Politique inchangée (`6c44219`, sha256 `143c6227…`).
+
+**Provenance rejouée** : `3e0745a8-7bf4-4ad5-9031-51ef4cb669c8`, la construction dédiée (I5), finie le 30/12/2026 à 14:30:52Z, comme J7 le 24/11. **Au plus tôt : le 31/12/2026 à 14:30:52Z.**
+`0aadd60f` (dernière construction de la bascule) ferait attendre 22:53:41Z sans rien changer pour la porte : le contrôle 6 ne lie la VSA qu'au digest de l'image.
+
+### Vérifié à sec
+- `verifier_entrees.py`, `rebuild.sh` et `vsa.py` du commit poussé ont les sha256 inscrits dans la VSA de `f5e6bcb0` ; `ls-remote` rend bien `214d44c2`.
+- La tâche signée `d55772f7` passe dans les expressions du vérificateur : Dockerfile `d56985c1` (inchangé), options de `buildctl`, options de `go build`.
+- `outils/entrees.py` sur l'attestation gardée de I5 rend les quatre entrées ci-dessous.
+- L'archive Go 1.26.12 est déjà là, sha256 et signature de Google vérifiés le 29/12 : aucun téléchargement.
+- Non vérifié à sec : que `go/VERSION` est dans la première couche de `c0499d43`, seule lue par le vérificateur. R3 le dira.
+
+### Pièges trouvés
+- `replay.sh` ne passe pas l'image à la porte : sans `APP_REEL`, `porte_avant` et `porte_apres` jugeraient `f5e6bcb0` et rendraient « même verdict ». Le pilote l'exporte et relit l'image dans le journal.
+- `porte_apres` ne compare pas le contrôle 6. Le pilote le contrôle lui-même.
+- Dans un clone, la garde « HEAD poussé » lit les branches locales. Le pilote interroge GitHub (`ls-remote`).
+
+### Prédictions
+| N° | Étape | Prédiction |
+|---|---|---|
+| R-1 | R2, outils de `sc-replay` | 5 empreintes OK ; `go1.26.12 linux/amd64` |
+| R-2 | R3, transport | 6 bundles horodatés ; 4 entrées : `construire-image@d55772f7`, `builder-go-voie-d@c0499d43`, fermeture `74c265e7`, web-dist `47f72275` |
+| R-3 | R3, vérification dans la VM | 6 bundles sur 6, commit `6391fd43`, `finishedOn` 2026-12-30T14:30:52Z, 0 KO |
+| R-4 | R4, reconstruction lien coupé 1 200 s | `PASSED`, image `96f729be`, les deux binaires `4545963a` ; rien émis par la VM. Digest de l'image de build du domaine : relevé, non prédit |
+| R-5 | R5, énoncé et signature | un seul bundle pour l'invocation ; outils et politique aux sha256 de la VSA précédente ; `go1.26.12` ; clé du domaine inchangée |
+| R-6 | porte avant | `true`, horodatage `ok`, contrôle 6 `refus|0/0` |
+| R-7 | porte après | même verdict, contrôle 6 **`ok|1/1`** |
+| R-8 | lecture croisée | 10 OK : clé de Chains refusée sur la VSA, clé de VSA refusée sur la provenance |
+| R-9 | Loki | un seul manifeste écrit sous `builds/vsa/sample-app`, par `poc-replay` |
+
+### Déroulé, sur accord
+1. `sc-stockage` et `sc-replay` seules : archive Go copiée dans `~/.cache/supply-chain-poc/10`, Go 1.26.11 remplacé dans `sc-replay`, R3. Possible avant 14:30:52Z.
+2. `sc-replay` seule, à partir de 14:30:52Z : R4 (environ 21 min), puis VSA signée dans la VM. Extinction.
+3. Les trois VM, après 16:00 UTC (OpenBao reste scellé, aucun scan planifié en attente) : porte avant, VSA poussée dans Zot **définitivement** (compte `poc-replay`), porte après, lectures, Loki. Extinction.
+
+Énoncé, bundle et manifeste de la VSA sont commités aussitôt : I8 en a besoin (défauts de `replay.sh`, `rejeu.sh:256`).
