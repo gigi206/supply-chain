@@ -25,7 +25,7 @@
 
 **Les autres barrières**, lues ou essayées sur l'hôte le même soir :
 
-- **Le rejeu ne l'arrêterait pas par principe** : il prend la recette dans la tâche signée que cite la provenance, pas dans la déclaration (`rejeu-caddy/verifier_image.py`, ligne 134). Lu, non essayé.
+- **Le rejeu ne l'arrêterait pas par principe** : il prend la recette dans la tâche signée que cite la provenance, pas dans la déclaration (`rejeu-caddy/verifier_image.py`, ligne 134). L'écart d'options de compilation est relevé par `rebuild.sh`, mais `vsa.py` ne s'en sert pas pour décider. Les scripts de caddy, qui attendent un paramètre `version`, pourraient s'arrêter pour une autre raison. Lu, non essayé.
 - **Le scan l'arrêterait, dans ce cas précis** : Syft ne trouve aucun composant dans cette image (0, essayé hors journal), et `scanner.sh` s'arrête alors avant de signer. C'est un effet du contenu, pas un contrôle de la recette : une mauvaise recette qui donnerait un vrai programme passerait ce filtre. Le job de caddy exige en plus sa version, mais c'est son lanceur qui la fournit.
 
 **Portée** : rien n'a été construit dans la plateforme, et la provenance jugée est fabriquée à partir de la vraie.
