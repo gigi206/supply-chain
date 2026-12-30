@@ -291,3 +291,28 @@ et l'autre session prépare celles de caddy. Une pose emporterait donc plus que 
 
 **Notés** : `20-kpi/releve/dates-git.tsv` ne suit plus la liste revue depuis le 28/12 (closure et Ubuntu 24.04 absentes), à refaire à I8 ; la trace
 de la poussée du 30/12 à 09:14Z est à relire dans Loki au prochain accord, qui nommera `controle.key`.
+
+### Signature faite le 30/12/2026 (accord « Oui »)
+
+[Journal](resultats/signer-taches.log), 12:35:00Z à 12:35:02Z, VM éteintes : 30 contrôles, 0 écart. Fichiers dans `signees/`, relus à part avec la clé
+publique des tâches : trois signatures acceptées. Bundles calculés dans un Zot jetable, **pas encore poussés** :
+
+| Objet | Bundle |
+|---|---|
+| `tekton/tasks/construire-image` | `d55772f7d10b5d4d2a73a326b5d6c603d12c3e4b16f914618f2b4812ecf0fe41` |
+| `tekton/tasks/publier-essai` | `ec4b9a4b02472b65f0ba6481c50280cff396c3dbcb4591b2ffa2e7a67fbba6d2` |
+| `tekton/pipelines/sample-app` | `e6ad9386aabedec3266b009428cf97cd2331def27c6d06e62322e2822c66c968` |
+
+### Seconde correction du correctif de la liste (prédictions, 2026-12-30T12:35:56Z)
+
+Vu après la signature : `construction.sh:168` s'arrête si la signature **versionnée** de `construire-image` diffère du gabarit rendu avec `BUILDER`
+(ligne 60, `8c11e856` jusqu'à I8). Le correctif prévu à I4 remplaçait ce fichier : il aurait cassé `construction.sh taches` entre I4 et I8. C'est le
+défaut déjà relevé pour `publier-essai`. À I4, seule la **référence** entre dans la liste ; le fichier signé va à I8 avec `BUILDER`.
+
+- **S-9** : `construire-image:liste` donne un seul fichier changé, la liste, une référence de plus, aucune retirée, tests de la porte passés ;
+- **S-10** : `construire-image:signature` est refusée tant que la référence manque dans la liste ; après elle, un seul fichier changé, la signature,
+  et la liste inchangée ;
+- **S-11** : la comparaison de `construction.sh:168`, refaite avec `BUILDER` en `8c11e856`, passe avec la signature versionnée d'aujourd'hui et
+  échoue avec la nouvelle ; c'est l'inverse avec `c0499d43`.
+
+La branche principale reçoit en ce moment deux références de caddy (autre session, annoncé vers 12:35Z) : la liste passera de 30 à 32 avant la nôtre.

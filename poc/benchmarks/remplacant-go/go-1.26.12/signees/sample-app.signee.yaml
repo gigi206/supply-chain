@@ -1,0 +1,84 @@
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  annotations:
+    tekton.dev/signature: MEQCIBMqokJPr89aNgm71ku6qTWUTim9Qv9aEA/lmfyqd6txAiBTfwhRFPnxIu6XtORKxDlD/qWV18wCCD7UALGq38wHYQ==
+  name: sample-app
+spec:
+  params:
+  - name: commit
+    type: string
+  - name: depot
+    type: string
+  results:
+  - description: ""
+    name: IMAGE_URL
+    value: $(tasks.publier.results.IMAGE_URL)
+  - description: ""
+    name: IMAGE_DIGEST
+    value: $(tasks.publier.results.IMAGE_DIGEST)
+  tasks:
+  - name: preparer
+    params:
+    - name: depot
+      value: $(params.depot)
+    - name: commit
+      value: $(params.commit)
+    - name: fermeture
+      value: sc-stockage.poc.test:5000/builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
+    - name: web-dist
+      value: sc-stockage.poc.test:5000/entrees/sample-app/web-dist@sha256:47f72275aa786c3c2d4393d7601e118fb2b1a17d928dca477f6dac89eb852bcb
+    - name: builder
+      value: sc-stockage.poc.test:5000/plateforme/builder-go-voie-d@sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
+    taskRef:
+      params:
+      - name: bundle
+        value: sc-stockage.poc.test:5000/tekton/tasks/preparer-entrees@sha256:2070d601ae3c8df5f96500a3b05b1bdd8fb4441134cca31d20982a3fa098ebe4
+      - name: name
+        value: preparer-entrees
+      - name: kind
+        value: task
+      resolver: bundles
+    workspaces:
+    - name: sortie
+      workspace: sortie
+  - name: construire
+    runAfter:
+    - preparer
+    taskRef:
+      params:
+      - name: bundle
+        value: sc-stockage.poc.test:5000/tekton/tasks/construire-image@sha256:d55772f7d10b5d4d2a73a326b5d6c603d12c3e4b16f914618f2b4812ecf0fe41
+      - name: name
+        value: construire-image
+      - name: kind
+        value: task
+      resolver: bundles
+    workspaces:
+    - name: entrees
+      subPath: entrees
+      workspace: sortie
+    - name: sortie
+      subPath: image
+      workspace: sortie
+  - name: publier
+    params:
+    - name: image
+      value: sc-stockage.poc.test:5000/builds/sample-app
+    - name: digest
+      value: $(tasks.construire.results.DIGEST_CONSTRUIT)
+    taskRef:
+      params:
+      - name: bundle
+        value: sc-stockage.poc.test:5000/tekton/tasks/publier-image@sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+      - name: name
+        value: publier-image
+      - name: kind
+        value: task
+      resolver: bundles
+    workspaces:
+    - name: sortie
+      subPath: image
+      workspace: sortie
+  workspaces:
+  - name: sortie

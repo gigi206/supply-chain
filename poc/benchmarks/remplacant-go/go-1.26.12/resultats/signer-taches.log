@@ -1,0 +1,44 @@
+# signature des tâches Go 1.26.12, 2026-12-30T12:35:00Z, f87e1561, principale e6a6af45, tkn 0.46.2
+accord du propriétaire (verbatim) : « Oui »
+## témoins Go 1.26.11
+OK   construire-image : rendu = objet en service, signature exceptée : oui
+OK   construire-image : signature en service, clé publique des tâches : acceptée
+OK   construire-image : bundle en service : sha256:4dcbc4b7468137d894bb40085b32b9cc816a37bfece3204ed06466ee4741eb6b
+OK   publier-essai : rendu = objet en service, signature exceptée : oui
+OK   publier-essai : signature en service, clé publique des tâches : acceptée
+OK   publier-essai : bundle en service : sha256:17b50c7c8bfa6c617f21946e75839db2acd0a0d159565e9ab45aed01301881af
+OK   sample-app : rendu = objet en service, signature exceptée : oui
+OK   sample-app : signature en service, clé publique des tâches : acceptée
+OK   sample-app : bundle en service : sha256:2f0961fecca9324345bda393e3f46e39ebd931869a4116f722f7b0c8cd8cf64f
+## Go 1.26.12
+OK   construire-image : variables non rendues : 0
+OK   construire-image : signée : oui
+OK   construire-image : signature, clé publique : acceptée
+OK   construire-image : témoin, ancien digest remis après signature : refusée
+>       [ "$i" = sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2 ] || { echo "layout de l'image de build : $i" >&2; exit 1; }
+>         --oci-layout magasin="$e/builder" --opt context:builder=oci-layout://magasin@sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2 \
+OK   construire-image : lignes changées : 2 2
+OK   construire-image : seuls les digests changent : oui
+OK   construire-image : bundle, deux poussées : sha256:d55772f7d10b5d4d2a73a326b5d6c603d12c3e4b16f914618f2b4812ecf0fe41
+BUNDLE|tekton/tasks/construire-image@sha256:d55772f7d10b5d4d2a73a326b5d6c603d12c3e4b16f914618f2b4812ecf0fe41
+OK   publier-essai : variables non rendues : 0
+OK   publier-essai : signée : oui
+OK   publier-essai : signature, clé publique : acceptée
+OK   publier-essai : témoin, ancien digest remis après signature : refusée
+>       printf '%s' 'sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911' > $(results.IMAGE_DIGEST.path)
+OK   publier-essai : lignes changées : 1 1
+OK   publier-essai : seuls les digests changent : oui
+OK   publier-essai : bundle, deux poussées : sha256:ec4b9a4b02472b65f0ba6481c50280cff396c3dbcb4591b2ffa2e7a67fbba6d2
+BUNDLE|tekton/tasks/publier-essai@sha256:ec4b9a4b02472b65f0ba6481c50280cff396c3dbcb4591b2ffa2e7a67fbba6d2
+OK   sample-app : variables non rendues : 0
+OK   sample-app : signée : oui
+OK   sample-app : signature, clé publique : acceptée
+OK   sample-app : témoin, ancien digest remis après signature : refusée
+>       value: sc-stockage.poc.test:5000/plateforme/builder-go-voie-d@sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
+>         value: sc-stockage.poc.test:5000/tekton/tasks/construire-image@sha256:d55772f7d10b5d4d2a73a326b5d6c603d12c3e4b16f914618f2b4812ecf0fe41
+OK   sample-app : lignes changées : 2 2
+OK   sample-app : seuls les digests changent : oui
+OK   sample-app : bundle, deux poussées : sha256:e6ad9386aabedec3266b009428cf97cd2331def27c6d06e62322e2822c66c968
+BUNDLE|tekton/pipelines/sample-app@sha256:e6ad9386aabedec3266b009428cf97cd2331def27c6d06e62322e2822c66c968
+sortie écrite : 4 fichiers
+## bilan : 30 contrôles, 0 écart(s), 2026-12-30T12:35:02Z
