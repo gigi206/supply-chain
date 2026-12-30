@@ -3,7 +3,7 @@
 # brique 16. Ne pas éditer à la main : modifier le générateur. Dessin et prédictions : resultats/d1-rejeu-dessin.md.
 # Étapes, chacune sur accord nommé du propriétaire :
 #   transporter, verifier, repetition, vsa_essai   session A (lectures anonymes de Zot et de Forgejo ; sudo dans la VM ; rien signé)
-#   rebuild                             session B, pas avant la fin du build + 24 h (virsh domif-setlink : lien coupé)
+#   rebuild                             session B, sans délai minimal (dérogation) (virsh domif-setlink : lien coupé)
 #   vsa, pousser_vsa, lire_vsa          session B, après la poussée git qui fige la politique
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/21-applications/rejeu-caddy.sh <étape>   (journal :
 #   resultats/caddy-rv-<étape>.log, refusé s'il existe ; adresses de Zot et de la VM masquées)
@@ -112,12 +112,12 @@ etape_repetition() { # lien ÉTABLI, non comptée (comme la répétition de R4) 
   sur "grep -qx 'verdict=PASSED' /home/replay/caddyrv/r4/resultat.txt" && echo "bilan : PASSED (répétition, non comptée)" || { echo "bilan : pas de PASSED"; exit 1; }
 }
 
-etape_rebuild() { # lien COUPÉ (modèle : etape_rebuild de la 10, R4) ; pas avant finishedOn + 24 h (politique, section 3)
+etape_rebuild() { # lien COUPÉ (modèle : etape_rebuild de la 10, R4) ; sans délai minimal (dérogation du 30/12/2026, politique, section 3), mais après finishedOn
   local iface s0 s1 s2 e1 e2 coupe retabli fin fo ok=0
   fo=$(sur "sed -n 's/^finishedOn=//p' /home/replay/caddyrv/r3/verifie.txt")
   [ -n "$fo" ] || { echo "REFUS : finishedOn absent de verifie.txt (étape verifier)"; exit 1; }
-  if [ "$(date -u +%s)" -lt $(( $(date -u -d "$fo" +%s) + 86400 )) ]; then
-    echo "REFUS : moins de 24 h depuis la fin du build ($fo, provenance vérifiée)"; exit 1
+  if [ "$(date -u +%s)" -lt $(( $(date -u -d "$fo" +%s) )) ]; then
+    echo "REFUS : fin du build postérieure à maintenant ($fo, provenance vérifiée)"; exit 1
   fi
   echo "## délai : $(( ($(date -u +%s) - $(date -u -d "$fo" +%s)) / 60 )) min depuis la fin du build ($fo)"
   transporter_r4 "$h/rejeu-caddy/rebuild.sh"
@@ -172,8 +172,8 @@ transporter_r5() { # politique (fichier $1) et vsa.py copiés dans ~/caddyrv/r5 
 }
 
 etape_vsa_essai() { # essai de vsa.py (levier e), RIEN SIGNÉ : politique de l'arbre de travail (projet, non figée), résultat de
-  # la répétition (lien établi). Attendu : refus, sur les deux conditions que la répétition ne peut pas tenir (lien établi
-  # au départ et à la fin), sur le délai de 24 h s'il n'est pas écoulé, et aucun énoncé écrit
+  # la répétition (lien établi). Attendu (délai de 24 h levé) : refus, exactement sur les deux conditions que la
+  # répétition ne peut pas tenir (lien établi au départ et à la fin), postérieure à finishedOn, et aucun énoncé écrit
   local o
   transporter_r5 "$h/rejeu-caddy/politique-replay-caddy.md"
   echo "## vsa.py (dans la VM, unshare -rn), sur le résultat de la répétition"
@@ -182,13 +182,11 @@ etape_vsa_essai() { # essai de vsa.py (levier e), RIEN SIGNÉ : politique de l'a
   # fichiers de la clé du domaine : présence seulement (test -s), jamais lus (corrigé avant tout lancement, après 1b36f83)
   local cle; cle=$(sur 'for f in /home/replay/vsa/cosign.key /home/replay/vsa/cosign.pub /home/replay/vsa/mot-de-passe; do test -s "$f" && echo "présent, non lu : $f" || echo "ABSENT : $f"; done')
   echo "$cle"
-  local k j=2; k=$(grep -c '^KO ' <<< "$o" || true)
-  # vsa.py compare l'heure de fin de l'image reconstruite, pas l'heure courante
-  [ "$(date -u -d "$(sur "sed -n 's/^fin_image=//p' /home/replay/caddyrv/r4/resultat.txt")" +%s)" -ge $(( $(date -u -d "$(sur "sed -n 's/^finishedOn=//p' /home/replay/caddyrv/r3/verifie.txt")" +%s) + 86400 )) ] || j=3
-  if grep -qx 'code 1' <<< "$o" && grep -qx 'aucun énoncé' <<< "$o" && [ "$k" -ge 2 ] && [ "$k" -le "$j" ] && [ "$(grep -c '^présent, non lu' <<< "$cle")" = 3 ] \
+  local k; k=$(grep -c '^KO ' <<< "$o" || true)
+  if grep -qx 'code 1' <<< "$o" && grep -qx 'aucun énoncé' <<< "$o" && [ "$k" = 2 ] && [ "$(grep -c '^présent, non lu' <<< "$cle")" = 3 ] \
      && grep -q '^KO   lien coupé au départ' <<< "$o" && grep -q '^KO   lien toujours coupé à la fin' <<< "$o" \
-     && { [ "$k" = 2 ] || grep -q '^KO   timeVerified .* au moins 24 h après finishedOn' <<< "$o"; }; then
-    echo "bilan : refus attendu ($k KO : lien établi au départ et à la fin, et délai de 24 h s'il n'est pas écoulé), aucun énoncé, clé présente"
+     && grep -q '^OK   timeVerified .* postérieur à finishedOn' <<< "$o"; then
+    echo "bilan : refus attendu (2 KO : lien établi au départ et à la fin ; postérieure à finishedOn), aucun énoncé, clé présente"
   else
     echo "bilan : écart à l'attendu ($k KO)"; exit 1
   fi

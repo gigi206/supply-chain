@@ -2,6 +2,8 @@
 
 Écrit le 2026-12-30T09:20:19Z, avant tout lancement. Chaque passage attend l'accord du propriétaire. Pas avant le **2026-12-30T22:45:02Z** (fin de la construction + 24 h) ; le script refuse avant.
 
+**Modifié le 30/12, avant tout lancement** : le propriétaire a accordé la séance (« Oui », 2026-12-30T19:53:20Z), puis levé le délai de 24 h (« Ne tiens pas compte du délai de 24h », verbatim, 2026-12-30T21:46:19Z, puis « 2 », 2026-12-30T21:46:57Z, « Lever le délai et pousser »). La séance peut commencer après la poussée de la politique modifiée. Changent : la politique (section 3), une condition de `vsa.py` (`timeVerified` postérieur à `finishedOn`, écart affiché) et la garde de `rejeu-caddy.sh`. Les prédictions DB-1 à DB-5 ne changent pas ; l'écart attendu dans DB-4 est d'environ 23 h.
+
 **Conditions de départ**
 
 - Pour le rejeu : aucune autre. La copie vérifiée de la séance A est restée dans la VM (`/home/replay/caddyrv/r3`) ; Zot et Forgejo ne servent pas.

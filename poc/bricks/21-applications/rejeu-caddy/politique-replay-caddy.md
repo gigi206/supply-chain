@@ -1,10 +1,10 @@
 # Politique du replay indépendant de l'image de caddy (brique 21, étape D)
 
-**Validée par le propriétaire** (« Oui », verbatim, 2026-12-30T11:29:44Z, sur « Valides-tu cette politique de rejeu, avec le niveau SLSA 3 revendiqué par comparaison ? »). Elle est figée par le commit poussé que cite la VSA. Toute modification du texte est une nouvelle décision.
+**Validée par le propriétaire** (« Oui », verbatim, 2026-12-30T11:29:44Z, sur « Valides-tu cette politique de rejeu, avec le niveau SLSA 3 revendiqué par comparaison ? »), puis modifiée le même jour sur sa décision : le délai de 24 h est levé pour cette image (« Ne tiens pas compte du délai de 24h », verbatim, 2026-12-30T21:46:19Z, puis « 2 », 2026-12-30T21:46:57Z, « Lever le délai et pousser » ; section 3). Elle est figée par le commit poussé que cite la VSA. Toute modification du texte est une nouvelle décision.
 
 C'est la politique que le domaine de replay applique à l'image de caddy. La VSA la cite dans `policy.uri` (URL GitHub du fichier au commit qui la fige), avec son sha256.
 
-Elle reprend la [politique de `sample-app`](../../10-independent-replay/politique-replay.md) (brique 10). Ne change que ce qui tient à caddy : les entrées (section 1), la version (section 2), le second moteur (section 4), le code (section 4 bis), le dépôt de la VSA (section 6) et les limites.
+Elle reprend la [politique de `sample-app`](../../10-independent-replay/politique-replay.md) (brique 10). Ne change que ce qui tient à caddy : les entrées (section 1), la version (section 2), le délai (section 3), le second moteur (section 4), le code (section 4 bis), le dépôt de la VSA (section 6) et les limites.
 
 ## 1. Provenance acceptée
 
@@ -44,7 +44,7 @@ Chaque condition est éliminatoire : un échec arrête le replay avant tout buil
   - la VSA exige la porteuse à 0 au départ et à la fin ;
   - les compteurs de l'interface sont relus depuis l'hôte ;
   - le build doit finir avant le rétablissement du lien.
-- **Délai** : `timeVerified` est au moins 24 h après `runDetails.metadata.finishedOn` de la provenance.
+- **Délai** : **aucun délai minimal**. `timeVerified` doit être postérieur à `runDetails.metadata.finishedOn` de la provenance. C'est une **dérogation du propriétaire** pour cette image (« Ne tiens pas compte du délai de 24h », verbatim, 2026-12-30T21:46:19Z, puis « 2 », 2026-12-30T21:46:57Z, « Lever le délai et pousser ») : la règle du projet (`docs/01-exigences.md`) garde au moins 24 h. L'écart réel se lit dans la VSA et la provenance.
 
 ## 4. Verdict
 
@@ -76,4 +76,10 @@ Chaque condition est éliminatoire : un échec arrête le replay avant tout buil
 - La provenance propre de la fermeture n'est pas vérifiée par le domaine. C'est la porte qui la vérifie.
 - **La signature du tag par les auteurs de caddy n'est pas vérifiée**, ni ici ni par la plateforme. Le replay prouve que l'image vient du commit déclaré, pas que ce commit est celui qu'ils ont voulu publier.
 - **Construction d'origine** : la coupure du réseau n'a pas été sondée pendant la construction de caddy par la plateforme. Elle repose sur la règle réseau qui vise la tâche `construire-image`, mesurée avec d'autres constructions. Le rejeu, lui, se fait lien coupé (section 3).
+- Le délai de 24 h étant levé, ce replay ne garantit pas qu'un contenu dépendant du jour de construction serait détecté. L'attestation est, sur ce point, plus faible que celle de `sample-app` : l'écart réel est à lire dans la VSA.
 - Une remise à zéro de Zot efface le bundle horodaté que désigne `inputAttestations`, et la VSA avec lui.
+
+## Versions
+
+- 30/12/2026 : première version, validée à 11:29:44Z (commit `173ed1e2`), délai de 24 h compris. Aucune VSA ne la cite.
+- 30/12/2026, avant toute signature : délai de 24 h levé (section 3) et limite correspondante, sur décision du propriétaire.

@@ -112,12 +112,12 @@ VSA = [
     ('R3, R4 = "/home/replay/r3", "/home/replay/r4"', f'R3, R4 = "{VM}/r3", "{VM}/r4"', 1),
     ('"verifier_entrees.py": sha256(f"{R3}/verifier_entrees.py")', '"verifier_image.py": sha256(f"{R3}/verifier_image.py")', 1),
     ("politique-replay.md", "politique-replay-caddy.md", 1),
-    ("""verdict(verifie - fini >= datetime.timedelta(hours=24)""", """porteuses = [v for k, v in r4.items() if k.startswith("porteuse_") and k != "porteuse_fin"]
+    ("""verdict(verifie - fini >= datetime.timedelta(hours=24), f"timeVerified {r4['fin_image']} au moins 24 h après finishedOn")""", """porteuses = [v for k, v in r4.items() if k.startswith("porteuse_") and k != "porteuse_fin"]
 verdict(bool(porteuses) and set(porteuses) == {"0"}, f"lien coupé au départ : porteuses {porteuses}")
 fin = [x.split("=")[1] for x in r4.get("porteuse_fin", "").split()]
 verdict(bool(fin) and set(fin) == {"0"}, f"lien toujours coupé à la fin : porteuses {fin}")
 verdict(re.fullmatch(r"v[0-9]+\\.[0-9]+\\.[0-9]+", r4.get("version", "")) is not None, f"version reconstruite : {r4.get('version')}")
-verdict(verifie - fini >= datetime.timedelta(hours=24)""", 1),
+verdict(verifie > fini, f"timeVerified {r4['fin_image']} postérieur à finishedOn {p['runDetails']['metadata']['finishedOn']} ; écart {verifie - fini} (délai minimal levé, politique, section 3)")""", 1),
     ("import base64, datetime, hashlib, json, os, subprocess, sys", "import base64, datetime, hashlib, json, os, re, subprocess, sys", 1),
 ]
 
@@ -161,9 +161,7 @@ INVOCATION=$(sed -n 's/^c2-caddy-1 créé à [^ ]*, uid \\([0-9a-f-]\\{36\\}\\)$
   sur 'sudo rm -rf --one-file-system -- /home/replay/u24rv/r4 /var/lib/caddyrv-buildkit && """, 1),
     (" --uid=replay --gid=replay /bin/bash", " /bin/bash", 2),
     ("rebuild_deb.sh", "rebuild.sh", 12),
-    ("""$(date -u -d "$fo" +%s) ))""", """$(date -u -d "$fo" +%s) + 86400 ))""", 1),
-    ("REFUS : fin du build postérieure à maintenant", "REFUS : moins de 24 h depuis la fin du build", 1),
-    (" ; sans délai minimal (dérogation du 28/12/2026, politique, section 3), mais après finishedOn", " ; pas avant finishedOn + 24 h (politique, section 3)", 1),
+    ("(dérogation du 28/12/2026, politique, section 3)", "(dérogation du 30/12/2026, politique, section 3)", 1),
     ('manifeste_reconstruit=$DEB_DIGEST" "$R', 'image_reconstruite=$DEB_DIGEST ([0-9]* s)" "$R', 1),
     ("politique-replay-deb.md", "politique-replay-caddy.md", 8),
     ("politique-replay-u24.md", "politique-replay-caddy.md", 2),
@@ -182,22 +180,12 @@ INVOCATION=$(sed -n 's/^c2-caddy-1 créé à [^ ]*, uid \\([0-9a-f-]\\{36\\}\\)$
     ("VSA du deb dans Zot (préparée à sec le 12/11/2026 à partir de 11:58:09 UTC ; après S5b et vsa)", "VSA de caddy dans Zot", 1),
     ("descripteur du layout du deb", "descripteur de l'image", 1),
     ("referrers du deb", "referrers de l'image", 4),
-    ("""  local k; k=$(grep -c '^KO ' <<< "$o" || true)
-""", """  local k j=2; k=$(grep -c '^KO ' <<< "$o" || true)
-  # vsa.py compare l'heure de fin de l'image reconstruite, pas l'heure courante
-  [ "$(date -u -d "$(sur "sed -n 's/^fin_image=//p' /home/replay/caddyrv/r4/resultat.txt")" +%s)" -ge $(( $(date -u -d "$(sur "sed -n 's/^finishedOn=//p' /home/replay/caddyrv/r3/verifie.txt")" +%s) + 86400 )) ] || j=3
-""", 1),
-    ("""[ "$k" = 2 ] &&""", """[ "$k" -ge 2 ] && [ "$k" -le "$j" ] &&""", 1),
     ("""     && grep -q '"verificationResult": "PASSED"' <<< "$o" && grep -q '"vsa.py": "[0-9a-f]\\{64\\}"' <<< "$o" \\
 """, "", 1),
-    (""" \\
-     && grep -q '^OK   timeVerified .* postérieur à finishedOn' <<< "$o" && grep -q '"go": "go1.26.10"' <<< "$o"; then""", """ \\
-     && { [ "$k" = 2 ] || grep -q '^KO   timeVerified .* au moins 24 h après finishedOn' <<< "$o"; }; then""", 1),
-    ("(2 KO : lien établi au départ et à la fin ; postérieure à finishedOn ; go1.26.10), énoncé construit mais non écrit, clé présente", "($k KO : lien établi au départ et à la fin, et délai de 24 h s'il n'est pas écoulé), aucun énoncé, clé présente", 1),
-    ("""Attendu (délai de 24 h levé) : refus, exactement sur les deux conditions que la
-  # répétition ne peut pas tenir (lien établi au départ et à la fin), postérieure à finishedOn, Go du domaine go1.26.10, et aucun énoncé écrit""",
-     """Attendu : refus, sur les deux conditions que la répétition ne peut pas tenir (lien établi
-  # au départ et à la fin), sur le délai de 24 h s'il n'est pas écoulé, et aucun énoncé écrit""", 1),    # place relue après l'effacement du passage précédent, avant toute coupure du lien (ajouté après la séance A)
+    (""" && grep -q '"go": "go1.26.10"' <<< "$o"; then""", """; then""", 1),
+    ("postérieure à finishedOn ; go1.26.10), énoncé construit mais non écrit", "postérieure à finishedOn), aucun énoncé", 1),
+    ("postérieure à finishedOn, Go du domaine go1.26.10, et aucun énoncé écrit", "postérieure à finishedOn, et aucun énoncé écrit", 1),
+    # place relue après l'effacement du passage précédent, avant toute coupure du lien (ajouté après la séance A)
     ("""  echo "rebuild.sh transporté : """, """  local l; l=$(sur 'df -BM --output=avail / | tail -1 | tr -dc 0-9')
   [[ $l =~ ^[0-9]+$ ]] && [ "$l" -ge 8600 ] || { echo "REFUS : place libre dans la VM : ${l:-illisible} Mo (8600 exigés)"; exit 1; }
   echo "OK   place libre dans la VM : $l Mo (8600 exigés)"
@@ -334,7 +322,7 @@ ENTETE_HOTE = """#!/usr/bin/env bash
 # brique 16. Ne pas éditer à la main : modifier le générateur. Dessin et prédictions : resultats/d1-rejeu-dessin.md.
 # Étapes, chacune sur accord nommé du propriétaire :
 #   transporter, verifier, repetition, vsa_essai   session A (lectures anonymes de Zot et de Forgejo ; sudo dans la VM ; rien signé)
-#   rebuild                             session B, pas avant la fin du build + 24 h (virsh domif-setlink : lien coupé)
+#   rebuild                             session B, sans délai minimal (dérogation) (virsh domif-setlink : lien coupé)
 #   vsa, pousser_vsa, lire_vsa          session B, après la poussée git qui fige la politique
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/21-applications/rejeu-caddy.sh <étape>   (journal :
 #   resultats/caddy-rv-<étape>.log, refusé s'il existe ; adresses de Zot et de la VM masquées)

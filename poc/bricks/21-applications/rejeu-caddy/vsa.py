@@ -70,7 +70,7 @@ verdict(bool(porteuses) and set(porteuses) == {"0"}, f"lien coupé au départ : 
 fin = [x.split("=")[1] for x in r4.get("porteuse_fin", "").split()]
 verdict(bool(fin) and set(fin) == {"0"}, f"lien toujours coupé à la fin : porteuses {fin}")
 verdict(re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", r4.get("version", "")) is not None, f"version reconstruite : {r4.get('version')}")
-verdict(verifie - fini >= datetime.timedelta(hours=24), f"timeVerified {r4['fin_image']} au moins 24 h après finishedOn")
+verdict(verifie > fini, f"timeVerified {r4['fin_image']} postérieur à finishedOn {p['runDetails']['metadata']['finishedOn']} ; écart {verifie - fini} (délai minimal levé, politique, section 3)")
 
 if ko:
     print(f"REFUS : {len(ko)} condition(s) manquante(s), aucun énoncé écrit")
