@@ -478,11 +478,15 @@ Cilium, `loki`, éteindre. Le scan échoit pour la porte au bout de 7 jours ; r�
 - **N-2** tenue : 0 énoncé VEX vérifié pour cette image, aucun repli.
 - **N-3** tenue, avec la base Grype du jour (construite à 06:20:26Z) : [prédicat](resultats/scan-96f729be.json).
 - **N-4** tenue : un seul manifeste, `f66ee47c`, écrit par `poc-scan` à 16:30:01Z ; signature du scanner vérifiée ; CronJob inchangé.
-- **Validité** : scan daté de 16:29:52Z. La porte le refusera après le 06/01/2027 à cette heure (7 jours) ; il faudra alors en refaire un. Rétention de Zot
-  réglée à 14 jours.
+- **À quoi il sert, et jusqu'à quand** (lu, pas joué) : `signer-vex.sh` prend le scan signé le plus récent de l'image et n'impose aucun âge. La seule limite pour
+  signer les VEX est la présence de ce scan dans Zot, dont la rétention est réglée à 14 jours (vers le 13/01/2027). Les 7 jours de la porte ne comptent pas
+  ici : un VEX n'entre qu'au scan suivant, il faudra donc de toute façon un scan neuf après la signature, par le CronJob basculé.
+- **`scan-ponctuel.sh` ne se rejoue pas tel quel** : son relevé exige 0 scan déjà publié pour l'image, son contrôle en attend 1. Un second passage s'arrêterait
+  avant de créer quoi que ce soit. Pour un second scan ponctuel, retoucher ces deux attentes et rejouer la répétition.
 - **Horodatage, question close** : les 2 enveloppes refusées et l'anomalie sont les témoins négatifs de la brique 08 (`essai-j6-autre-cle`,
-  `essai-j6-autre-sujet`, `essai-j6-att-illisible`, `politique.sh` lignes 715 à 717), posés pour être refusés.
-- **Alertes de Prometheus** : `KpiPassageEnRetard` en attente à 16:16Z, aucune à 16:25Z. Celles de la construction (I5) ne sont toujours pas connues.
+  `essai-j6-autre-sujet`, `essai-j6-att-illisible`, `politique.sh` lignes 715 à 717), posés pour être refusés. Vu dans les 40 premières lignes du journal du passage de 16:16Z ; le compte égale celui de sa ligne `FIN`.
+- **Alertes de Prometheus** : `KpiPassageEnRetard` en attente à 16:16Z, aucune à 16:25Z, juste avant le scan. **Non lues après** : que `fraicheur-scan`,
+  `entrees-scan` et le relevé des KPI ne réagissent pas à ce scan reste une lecture du code. Celles de la construction (I5) ne sont toujours pas connues.
 - **Place sur `sc-build`** : 5 322 Mio avant et après.
 
 **Reste** : le Job terminé `scan-sample-app-go12612-162520` dans `scan` ; son effacement par Kubernetes n'a pas été observé (VM éteintes avant l'heure).
