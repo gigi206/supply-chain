@@ -30,6 +30,8 @@ Script : [`caddy-lanceur-banc.sh`](../caddy-lanceur-banc.sh), dans un clone jeta
 
 **Résultats** : [passage 1](caddy-lanceur-banc.log) (2026-12-30T13:31:06Z, lanceur `7cf10898`), 10 sur 10 ; [passage 2](caddy-lanceur-banc-passage2.log) (2026-12-30T13:31:33Z, lanceur `f67e113d`, avec le contrôle de chronologie), 10 sur 10.
 
+[Passage 3](caddy-lanceur-banc-passage3.log) (2026-12-30T13:33:36Z, même lanceur, W-8 et W-9 ajoutés), 14 sur 14.
+
 **Limite** : le banc prouve ce qui serait lancé. L'attente des attestations, les lectures de Zot et du cluster ne sont pas jouées.
 
 ## Construction dans la plateforme (à demander)
@@ -41,6 +43,23 @@ Script : [`caddy-lanceur-banc.sh`](../caddy-lanceur-banc.sh), dans un clone jeta
 | X-3 | attestations de l'image | 4 au lieu de 2 ; celle de `c2-caddy-1` toujours en place |
 | X-4 | provenance de `c2-caddy-2` | source, commit, tâches, pipeline et image de build comme déclarés ; fin postérieure à la déclaration |
 | X-5 | horodatages | 4 |
+
+### Déroulé, si l'accord est donné
+
+Chaque étape : `ACCORD='…' PASSAGE=N DISTRO=rke2 mise exec -- bash poc/bricks/21-applications/caddy-plateforme.sh <étape>`.
+
+| Étape | Passage | Effet |
+|---|---|---|
+| `vm-demarrer` | 3 | trois VM allumées |
+| `alloy` | 3 | Alloy relancé |
+| `reprise` | 3 | OpenBao descellé ; pods de la TSA et de Chains recréés ; témoin ; un passage d'horodatage attendu |
+| `construire` | **2** | PipelineRun `c2-caddy-2` ; arrêt avant création si `sc-build` manque de place |
+| `grafana-caddy` | 2 | journaux, événements et audit lus dans Grafana |
+| `vm-arreter` | 3 | arrêt des seules VM allumées par la séance |
+
+- **Place de `sc-build`, contrainte la plus serrée** : le 29/12, 5 720 Mio libres pour 5 105 exigés (600 de besoin, 15 % de réserve). Le volume de `c2-caddy-1` est gardé depuis, et une autre session construit `sample-app` le 30/12. À relire avant de demander la séance. Libérer de la place demanderait un accord à part.
+- **Valeurs gardées** : `construire` réécrit `pods-caddy` et `pr-caddy` ; seul `grafana-caddy` les lit. Le banc du rejeu ne lit que les empreintes prédites, inchangées.
+- **Ordre** : reconstruction, enregistrement des journaux, poussée, puis rejeu compté. La signature de la VSA exige qu'aucun commit ne suive la poussée.
 
 **Ce que cela prouvera, et ne prouvera pas** : le lancement part de la déclaration, enregistrée avant. Mais la provenance ne cite pas la déclaration, et rien dans la plateforme n'empêche de lancer la pipeline autrement. La porte compare ensuite l'image à la source déclarée.
 

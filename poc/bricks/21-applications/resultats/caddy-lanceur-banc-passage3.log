@@ -1,0 +1,29 @@
+# caddy-lanceur-banc.sh, 2026-12-30T13:33:36Z, dépôt 6550963e, lanceur f67e113def8fce3c
+OK   lanceur égal à HEAD : 0
+     | # caddy-plateforme.sh construire-sec, 2026-12-30T13:33:36Z, HEAD 6550963e, script f67e113def8fce3c
+     | déclaration : applications/caddy.json, sha256 f63ed5f8111efe77698ce2a0648c7a1361137b22bf0dc6b2ab22fa8294d063ce, enregistrée par 3528f67b le 2026-12-30T13:55:03+01:00
+     | source déclarée : https://sc-stockage.poc.test:3000/workspace/caddy.git@0d98caea58f794f88e709b1bef2880996a471bca ; recette déclarée : construire-image@sha256:37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b
+     | OK   pipeline caddy : fichier signé : suivi et égal à HEAD
+     | OK   pipeline caddy : signature vérifiée par la clé publique des tâches : acceptée
+     | OK   pipeline caddy : bundle recalculé = bundle publié : sha256:2b0828e80efaacb085babfed0f0c05af77dc1766150a24e164719643f44cd98e
+     | OK   pipeline caddy : bundle gardé = bundle publié : sha256:2b0828e80efaacb085babfed0f0c05af77dc1766150a24e164719643f44cd98e
+     | OK   tâche de construction de la pipeline = recette déclarée : sc-stockage.poc.test:5000/tekton/tasks/construire-image@sha256:37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b
+     | OK   dépôt de publication de la pipeline : sc-stockage.poc.test:5000/builds/caddy
+     | OK   image de build de la pipeline, épinglée : 1
+     | {"pipelineRef":["sc-stockage.poc.test:5000/tekton/pipelines/caddy@sha256:2b0828e80efaacb085babfed0f0c05af77dc1766150a24e164719643f44cd98e","caddy","pipeline"],"params":[{"name":"commit","value":"0d98caea58f794f88e709b1bef2880996a471bca"},{"name":"depot","value":"https://sc-stockage.poc.test:3000/workspace/caddy.git"}],"kata":"kata"}
+     | c2-caddy-901 : rendu, rien de créé
+     | # fin de l'étape construire-sec : 2026-12-30T13:33:38Z
+OK   W-1 déclaration en vigueur : code ; PipelineRun rendu : 0 ; oui
+OK   W-1 même PipelineRun que c2-caddy-1, au nom près : 5e39950fad5387cb
+OK   W-2 constantes du lanceur altérées dans la copie : 2
+OK   W-2 constantes sans effet : code ; PipelineRun : 0 ; 5e39950fad5387cb
+OK   W-3 déclaration modifiée, non enregistrée : code ; rendu ; motif : 1 ; non ; 1
+OK   W-4 autre commit déclaré et enregistré : code ; commit lancé : 0 ; 0123456789abcdef0123456789abcdef01234567
+OK   W-5 recette de sample-app déclarée : code ; rendu ; motif : 1 ; non ; 1
+OK   W-6 aucune déclaration : code ; rendu ; motif : 1 ; non ; 1
+OK   W-8 bloc de la seconde construction extrait : lignes : 5
+OK   W-8 provenance de c2-caddy-1 retrouvée ; début après la déclaration (faux le 29/12) : 3c5d567a-f4bc-4003-a791-27c89426ad34|3c5d567a-f4bc-4003-a791-27c89426ad34#false|true#
+OK   W-9 image de build : provenance ; pipeline signée : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 ; sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+OK   W-9 image de BuildKit : tâche signée de caddy = tâche signée de sample-app : sc-stockage.poc.test:5000/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b
+OK   W-7 valeurs gardées de l'étape C inchangées : abc8cc6d463b84d5f6474b48dace88123fee620c63e8ccd11e9ff3cb76b41475  -
+# fin 2026-12-30T13:33:43Z ; bilan : 14 OK, 0 KO
