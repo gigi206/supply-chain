@@ -521,19 +521,33 @@ Pas de VEX pour le deb : son artefact en Go 1.26.12 n'existe pas, et un énoncé
 **Résultats (écrits à 2026-12-30T19:56:14Z)** : [document](vex/documents/sample-app-96f729be.json), sha256 `3926af2cfce7d36d…`, dates vides, **non signé, à relire par le
 propriétaire**. [Mesure](resultats/vex-binaire.log) : 20 contrôles, 0 écart. [Répétition](resultats/repetition-vex.log) : 19 contrôles, 0 écart, premier passage.
 
-- **V-1, V-2** tenues : seul le paquet racine de chi est lié, 7 fichiers sources, rien de `middleware` ; le programme témoin, lui, est reconnu.
+- **V-1, V-2** confirmées (N-6 avait déjà mesuré l'absence de `middleware` et des quatre noms sur ce binaire ; seuls les 7 fichiers et le relevé des paquets sont neufs) : seul le paquet racine de chi est lié, 7 fichiers sources, rien de `middleware` ; le programme témoin, lui, est reconnu.
 - **V-3** tenue : noms, alias, sous-composants, statuts et justifications identiques au document signé le 29/12.
 - **V-4** tenue : accepté par le vrai `signer-vex.sh` face au prédicat du scan du 30/12, sans avis ; signé et publié sur le Zot jetable, clé jetable.
 - **V-5** tenue : trois refus, chacun pour son motif.
 - **V-6** tenue : 6 entrées, 5 écartées, `GO-2026-6824` seule restante.
 
-**Repris sans nouvelle lecture des fiches** : quelle fonction vise chaque entrée vient des énoncés validés et des fiches lues le 24/11 (`07c/resultats/vex-binaire.log`, §5).
-Aucune requête externe n'a été faite.
+**Quelle fonction vise chaque avis** (corrigé à 2026-12-30T19:58:32Z : les fiches de la 07c ne nommaient une fonction que pour `GO-2026-5775` et `GO-2026-5777`). Titres lus hors ligne
+dans une copie de la base Grype du 23/12 :
+
+| Entrée | Fonction nommée par le titre | Citée par l'énoncé |
+|---|---|---|
+| `GHSA-3fxj-6jh8-hvhx` | `middleware.RealIP` | `RealIP` |
+| `GHSA-j6qf-3m9c-vwj3` | `ClientIPFromXFF` | `ClientIPFromXFF`, `GetClientIP` |
+| `GHSA-mqqf-5wvp-8fh8` | `RedirectSlashes` | `RedirectSlashes` |
+| `GHSA-rjr7-jggh-pgcp` (`GO-2026-5777`) | `RealIP` | `RealIP` |
+| `GO-2026-5775` | aucune (« Chi Middleware ») ; la fiche du 24/11 nomme `RealIP` | `RealIP` |
+
+**Fait sur le deuxième énoncé** : `ClientIPFromXFF` et `GetClientIP` n'existent pas dans la source de chi 5.2.3 (V-2). Leur absence du binaire ne distingue donc rien ;
+c'est l'absence du paquet `middleware` qui porte. L'avis déclare pourtant 5.2.3 touchée.
 
 **À savoir pour la signature**
 
 - Les énoncés citent `poc/benchmarks/remplacant-go/go-1.26.12/resultats/vex-binaire.log`, qui n'est que sur cette branche, non poussée. Un lecteur du VEX publié ne le trouvera
   qu'une fois ce journal poussé, ou porté sur la principale à I8.
 - La signature date le document : l'échéance de 30 jours part de là. Un VEX ne compte qu'au scan suivant de cette image, donc à la bascule du CronJob.
+- **Le chemin de ce journal fait partie du texte** : le changer change l'empreinte `3926af2c`, et le registre est en ajout seul. À fixer avant la signature.
+- **Non éprouvé** : la chaîne complète de signature avec ce document (OpenBao, compte `poc-vex`). `renouveler.sh` rangerait la copie signée et son journal sous
+  `renouvellement-vex/`. À rejouer sur son banc avant de demander l'accord de signature.
 - `renouveler.sh signer <chemin du document> 3926af2cfce7d36d` accepte ce document par son chemin (lu dans le code, non joué avec lui) ; il a servi pour de vrai le 29/12. Il lit
   les mots de passe de `proprietaire` et de `poc-vex`, et exige les VM allumées et OpenBao descellé.
