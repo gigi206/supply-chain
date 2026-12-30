@@ -103,6 +103,7 @@ P
 
 etat_confiance() { k exec -n openbao openbao-0 -- bao status -format=json 2> /dev/null | jq -r 'if .sealed then "scellé" else "descellé" end'; }
 pretes() { k get deploy -n "$1" "$2" -o json | jq -r '"\(.status.readyReplicas // 0)/\(.spec.replicas)"'; }
+place() { "${SSH[@]}" "poc@192.168.161.$1" 'df -BM --output=avail,size / | tail -n 1' < /dev/null 2> /dev/null | tr -d M | awk '{print $1, $2}' | grep . || echo "0 0"; }
 present() { k get pipelinerun -n builds "$1" -o name 2> "$W/e" | grep -q . && echo oui || { grep -q NotFound "$W/e" && echo non || echo "non concluant"; }; }
 reseau_builds() { # invariant de construction.sh politique_sans_sortie, lu sans rien appliquer
   k get netpol -n builds -o json > "$W/np.json"; k get ciliumnetworkpolicy -n builds -o json > "$W/cnp.json"; lire $B/08-trust-plane/selecteurs.jq > "$W/selecteurs.jq"
@@ -131,7 +132,8 @@ etape_releve() {
   while read -r u s; do attendu "entrée ${u%:} de la provenance de référence" "$(digest "$u@sha256:$s")" "sha256:$s"; done < <(jq -r --arg r "$REG/" --arg a "$VPL $VCI $VB" '.predicate.buildDefinition.resolvedDependencies[] | select(.digest.sha256 != null)
     | select(.digest.sha256 as $d | $a | contains($d) | not) | "\(.uri | sub("^oci://"; "") | sub($r; "")) \(.digest.sha256)"' "$J7/prov.json")
   attendu "image ${NI:0:8} avant : manifeste, .sig, .att, horodatages" "$(digest "$IMG@sha256:$NI") $(tags_de "$NI" sig) $(tags_de "$NI" att) $(horodatages "$NI")" "absent 0 0 0"
-  for x in "13|2" "12|6"; do s=$("${SSH[@]}" "poc@192.168.161.${x%|*}" 'df -B1 --output=avail / | tail -n 1' < /dev/null | tr -d ' '); attendu "place sur .${x%|*}, ${x#*|} Go au moins ($((${s:-0} / 1048576)) Mio)" "$([ "${s:-0}" -ge $((${x#*|} * 1073741824)) ] && echo oui || echo non)" oui; done
+  # sc-build : le kubelet purge les images sous 15 % libres ; besoin compté 600 Mio, comme la construction de caddy (même image de build)
+  for x in "13|2048|0" "12|600|15"; do IFS='|' read -r u s c <<< "$x"; x=$(place "$u"); attendu "place sur .$u : $x Mio (libres, total) ; après $s Mio, au-dessus de $c %" "$(awk -v b="$s" -v p="$c" '{print ($2 > 0 && ($1 - b) * 100 > p * $2) ? "oui" : "non"}' <<< "$x")" oui; done
   echo "== réseau et règles"; reseau_builds
   attendu "VerificationPolicy taches-plateforme" "$(k get verificationpolicies.tekton.dev -n builds taches-plateforme -o jsonpath='{.spec.mode}')" enforce
   attendu "sans politique correspondante" "$(k get cm -n tekton-pipelines feature-flags -o json | jq -r '.data["trusted-resources-verification-no-match-policy"]')" fail
@@ -178,6 +180,7 @@ etape_controle() {
   valeurs "$u" "$RUN" "$h/signees/sample-app.signee.yaml" "$VPL" "$NPL" "$VCI" "$NCI" "$VB" "$NB" "$VI" "$NI" > "$W/v.json"; attendu "provenance" "$(verifier "$SORTIE/att.json" "$W/v.json")" conforme
   attendu "enveloppes, autre clé" "$(attestations "$NI" "$W/autre.pub")" refusées
   attendu "image en service inchangée" "$(digest "$IMG@sha256:$VI")" "sha256:$VI"
+  echo "     place sur sc-build après, Mio (libres, total) : $(place 12)"
   echo "     restent dans builds : $(k get pipelinerun,taskrun,pod,pvc -n builds -o json | jq -r --arg r "$RUN" '[.items[] | select(.metadata.name == $r or .metadata.labels["tekton.dev/pipelineRun"] == $r or any(.metadata.ownerReferences[]?; .name == $r)) | "\(.kind)/\(.metadata.name)"] | join(", ")')"
 }
 

@@ -1,5 +1,5 @@
-# répétition de construire.sh, 2026-12-30T13:04:52Z, script 5dea3aa5ce71, vérificateur db1140fe8021
-  ## hote, début 2026-12-30T13:04:52Z, b1b4767f, principale 1ecd90e5
+# répétition de construire.sh, 2026-12-30T13:30:00Z, script 3b1554c03543, vérificateur db1140fe8021
+  ## hote, début 2026-12-30T13:30:01Z, 120e27c1, principale 1ecd90e5
   == C-1 run rendu
   OK   gabarit aux valeurs de Go 1.26.11 = run du 01/12 : égal
        <     "name": "j7-sample-app",
@@ -25,7 +25,7 @@
   OK   témoin parametres : refusé pour son motif : 1 0
   OK   témoin uid : refusé pour son motif : 1 0
   OK   référence de Go 1.26.11 jugée aux valeurs neuves : refusée : énoncés du run : 0
-  ## hote, fin 2026-12-30T13:04:55Z : 19 contrôles, 0 écart(s)
+  ## hote, fin 2026-12-30T13:30:04Z : 19 contrôles, 0 écart(s)
 OK   hote : code, appels au cluster : 0 0
 OK   sans accord : code, motif, appels au cluster : 2 1 0
 OK   sans CILIUM_PRET : arrêt, appels : arrêt 1 0
@@ -35,4 +35,4 @@ OK      contrôles du relevé conformes par erreur : 0
 OK   hote avec une autre étape : refus : 64
 OK   étape inconnue : refus : 64
 OK   dossiers de travail restants : 0
-## bilan : 9 contrôles, 0 écart(s), 2026-12-30T13:06:18Z
+## bilan : 9 contrôles, 0 écart(s), 2026-12-30T13:31:28Z

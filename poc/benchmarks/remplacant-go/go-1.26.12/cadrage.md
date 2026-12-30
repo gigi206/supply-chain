@@ -380,3 +380,7 @@ passe avant la création ; `controle` et `loki` sont rejouables sans rien recré
 
 **Restera après** : dans Zot, définitivement, l'image `96f729be`, son `.sig`, son `.att` et deux horodatages ; dans `builds`, le PipelineRun, ses trois TaskRuns, leurs
 pods et un volume de 1 Gio. L'image en service, la cible du scan et la porte ne changent pas.
+
+**Seuil de place corrigé avant l'allumage** : `releve` exigeait 6 Go libres sur `sc-build`, un nombre non mesuré qui aurait arrêté l'étape (5 720 Mio libres le
+29/12, relevé par l'autre session). Règle retenue, la sienne : après 600 Mio consommés, rester au-dessus de 15 % du disque, seuil de purge des images du
+nœud. Répétition rejouée : 9 contrôles, 0 écart. Le besoin réel de sample-app n'est pas mesuré ; la place sera relevée avant et après.
