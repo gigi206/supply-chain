@@ -1,0 +1,46 @@
+# repetition-signature.sh, 2026-12-30T20:31:11Z, 21cf695d, renouveler.sh 6f5fb9ab83fb, document 3926af2cfce7d36d
+OK   OpenBao jetable, version du cluster : 2.7.2 false
+## V-7
+OK   sans ACCORD : code, publiés, signatures : 2 0 0
+OK   autre empreinte : code, arrêt, publiés, signatures : 1 1 0 0
+## V-8
+OK   signer : code : 0
+     # renouveler.sh signer sample-app-96f729be.json, 2026-12-30T20:31:21Z, principale 56b6d199, BANC
+     accord du propriétaire, recopié : « banc »
+     OK   juge scan-outil (empreinte de l'image en service) : 7dde1a8ed457f254
+     OK   document : sha256 (16) attendu : 3926af2cfce7d36d
+     OK   document : dates vides : [""]
+     OK   client bao : 9c5f36287c673f386e1533e9c044169a248e4ee50dd54810fa766e95bd41b788
+     OK   poc-vex accepté par Zot : 200
+     OK   seules les dates changent : d9b93bd7da299e33
+     JUGE|exemption, 5 énoncé(s) dont 0 large(s), document sha256 ea5429cb5ede7bed121d48da0df568476ca7110c108b176e640e2f88300c1738, sujet sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911, VEX vers <zot>/builds/vex/sample-app, 2026
+     PUBLIES|0 énoncé(s) publié(s) vérifié(s) dans <zot>/builds/vex/sample-app (CLE_PUBLIQUE), cosign code 1 : no matching attestations: 
+     ECHEANCE|énoncé 0 : 2027-01-29T20:31:24Z (30 jours après 2026-12-30T20:31:24Z)
+     ECHEANCE|énoncé 1 : 2027-01-29T20:31:24Z (30 jours après 2026-12-30T20:31:24Z)
+     ECHEANCE|énoncé 2 : 2027-01-29T20:31:24Z (30 jours après 2026-12-30T20:31:24Z)
+     ECHEANCE|énoncé 3 : 2027-01-29T20:31:24Z (30 jours après 2026-12-30T20:31:24Z)
+     ECHEANCE|énoncé 4 : 2027-01-29T20:31:24Z (30 jours après 2026-12-30T20:31:24Z)
+     OK   document daté 2026-12-30T20:31:24Z : accepté : 0
+     OK   aucun avis (le document est plus récent que tout VEX publié) : 0
+     énoncés déjà publiés et vérifiés : 0
+     OK   connexion du propriétaire : 0,vex-signature,900
+     SIGNE|bundle sha256 575b60b6b5dbf2d551e56a72a7279f9e572d05d2faa064d3799817ff8158b69f, énoncé signé sha256 34ed8605da305e0ade3a2d712a0d0a88475766ec7236b16289df7d49ea61aac7
+     PUBLIE|<zot>/builds/vex/sample-app@sha256:c182a23fa0d0c4b0a6ba431b1b9ad9cff319b016d11e141c8aab24a504dd2191, referrer de sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 ; compte au scan quotidien suivant
+     OK   révocation de soi : code : 0
+     OK   signature et publication : code : 0
+     OK   ligne PUBLIE : 1
+     document signé gardé : signes/sample-app-96f729be.json, sha256 ea5429cb5ede7bed
+     OK   relecture : énoncés publiés et vérifiés = avant + document : 5
+     ECHEANCE|énoncé 0 : 2027-01-29T20:31:24Z (30 jours après 2026-12-30T20:31:24Z)
+     ## bilan : 13 contrôle(s), 0 écart(s), 2026-12-30T20:31:28Z
+OK   bilan : 13 contrôle(s), 0 écart(s)
+OK   énoncés publiés avant ; après : 0 5
+OK   copie signée = document, dates à part : oui
+## V-9
+KO   OpenBao : connexions, signatures, révocations : 1 1 2 (attendu 1 1 1)
+OK   Zot : manifestes écrits par poc-vex : 1 /v2/builds/vex/sample-app
+OK   appels à kubectl hors redirection, ou à ssh : 0
+## V-10
+OK   mots de passe et jeton absents des sorties : 0
+OK   témoin, fuite injectée : vue : 1
+## bilan : 12 contrôles, 1 écart(s), 2026-12-30T20:31:28Z

@@ -565,3 +565,21 @@ vrai `renouveler.sh signer`, inchangé) :
 | V-8 | Avec `3926af2cfce7d36d` : 13 contrôles, 0 écart ; 0 énoncé publié avant, 5 après ; session d'OpenBao révoquée ; la copie signée ne diffère du document que par ses dates |
 | V-9 | Audit d'OpenBao : une connexion, une signature par la clé `vex` ; Zot : un seul manifeste écrit par `poc-vex`, dans `builds/vex/sample-app` |
 | V-10 | Aucun mot de passe ni jeton du banc dans les sorties ; une fuite injectée est vue |
+
+**Résultats (écrits à 2026-12-30T20:32:47Z)** : [répétition de la signature](resultats/repetition-signature-vex.log), 13 contrôles, 0 écart. V-7, V-8 et V-10 tenues ; V-9 tenue après une
+correction du banc. Au [premier passage](resultats/repetition-signature-vex-passage1.log), une révocation de trop était comptée : celle du premier jeton racine, que le serveur de
+développement révoque lui-même en démarrant. Les deux sont maintenant comptées à part. `renouveler.sh` n'a pas changé.
+
+**Déroulé de la signature**, sur accord (`$P` : la principale ; `$D` : le chemin absolu de ce dossier) :
+
+1. `banc/allumer_vm.sh` ; aucune VM allumée au départ, donc hors du rejeu de caddy de l'autre session, et hors des scans planifiés (après 16:00, avant 09:30 UTC) ;
+2. `ACCORD='…' mise -C $P exec -- bash $D/../banc/tekton_cluster.sh reprise` : clé de descellement et jeton root lus ;
+3. `ACCORD='…' mise -C $P exec -- bash $D/../renouvellement-vex/renouveler.sh signer $D/vex/documents/sample-app-96f729be.json 3926af2cfce7d36d` : mots de passe de
+   `proprietaire` et de `poc-vex` lus ; journal et copie signée rangés sous `renouvellement-vex/`, puis copiés ici ;
+4. `DEPUIS=<epoch d'avant 3> bash $D/vex/lire-traces.sh` : `controle.key` lue ; ce script n'a pas été joué ;
+5. en lecture seule : `juger-porte.sh` sur `f5e6bcb0` et `96f729be` avec la liste posée, et les alertes de Prometheus ; puis extinction.
+
+**Restera après, définitivement** : un VEX signé dans `builds/vex/sample-app`, attaché à `96f729be`. Aucun scan n'est lancé : le VEX ne comptera qu'au prochain scan de cette
+image. L'image en service ne change pas.
+
+**Non éprouvé** : le vrai `kubectl port-forward` et les vrais comptes avec ce document (ils ont servi le 29/12), et la lecture des traces.
