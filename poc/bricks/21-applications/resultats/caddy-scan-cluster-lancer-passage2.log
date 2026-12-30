@@ -1,0 +1,6 @@
+# caddy-scan-cluster.sh lancer, 2026-12-30T22:24:58Z, HEAD eb0e839a, script 2784d976c4649896
+accord du propriétaire, recopié : « Oui »
+OK   job.yaml : empreinte du dernier rendu consigné : f4ee2d48947d504c
+OK   scanner.sh : empreinte du dernier rendu consigné : 674cf5adcd9a38c2
+KO   job : ConfigMap montée : scan-config-caddy (attendu : scan-config-caddy-1)
+# fin 2026-12-30T22:24:58Z, code 1

@@ -1,5 +1,5 @@
-# caddy-scan-cluster.sh sec, 2026-12-30T22:17:29Z, HEAD 6e6aaf54, script 2784d976c4649896
-OK   job.yaml : empreinte du dernier rendu consigné : 40174a1bcbd9579d
+# caddy-scan-cluster.sh sec, 2026-12-30T22:25:08Z, HEAD eb0e839a, script 7bd092e70b040465
+OK   job.yaml : empreinte du dernier rendu consigné : f4ee2d48947d504c
 OK   scanner.sh : empreinte du dernier rendu consigné : 674cf5adcd9a38c2
 OK   job : ConfigMap montée : scan-config-caddy-1
 OK   job : nom, espace, image : scan-caddy-1 scan sc-stockage.poc.test:5000/builds/caddy@sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
@@ -17,4 +17,4 @@ OK   règles : une KEV : scan.kev_without_vex
 OK   règles : base trop ancienne : scan.base_recente
 OK   règles : autre sujet : scan.scan_present
 bilan : tout OK
-# fin 2026-12-30T22:17:30Z, code 0
+# fin 2026-12-30T22:25:08Z, code 0

@@ -45,8 +45,7 @@ rendus() { # ce qui sera envoyé vient bien du rendu consigné
   l=$(grep -h '^# fin .*bilan : tout OK' "$R"/caddy-scan-rendre*.log | sort | tail -1)   # la ligne commence par sa date
   attendu "job.yaml : empreinte du dernier rendu consigné" "$(sha < "$T/job.yaml")" "$(sed -n 's/.*job\.yaml, sha256 \([0-9a-f]\{16\}\).*/\1/p' <<< "$l")"
   attendu "scanner.sh : empreinte du dernier rendu consigné" "$(sha < "$T/scanner.sh")" "$(sed -n 's/.*scanner\.sh \([0-9a-f]\{16\}\)$/\1/p' <<< "$l")"
-  sed -e "s/^  name: scan-caddy-1\$/  name: $JOB/" -e "s/^          name: scan-config-caddy\$/          name: $CM/" "$T/job.yaml" > "$T/job-$N.yaml"
-  yq -o=json "$T/job-$N.yaml" > "$T/job-$N.json"
+  jq --arg j "$JOB" --arg c "$CM" '.metadata.name = $j | (.spec.template.spec.volumes[] | .configMap // empty | .name) = $c' "$T/job.json" > "$T/job-$N.json"
   attendu "job : ConfigMap montée" "$(jq -r '[.spec.template.spec.volumes[] | .configMap.name // empty] | join(",")' "$T/job-$N.json")" "$CM"
   attendu "job : nom, espace, image" "$(jq -r '[.metadata.name, .metadata.namespace, (.spec.template.spec.initContainers[] | select(.name == "analyser") | .env[] | select(.name == "IMAGE") | .value)] | join(" ")' "$T/job-$N.json")" "$JOB scan $REG/$IMG"
   attendu "job : dépôt de sortie" "$(jq -r '.spec.template.spec.initContainers[] | select(.name == "publier") | .env[] | select(.name == "DEPOT") | .value' "$T/job-$N.json")" "$REG/$DEPOT"
@@ -132,9 +131,9 @@ etape_lancer() {
   jq -r '.data | to_entries[] | "\(.key) \(.value | @base64)"' "$T/cm.json" | sha > "$T/cm.avant"
   cm_caddy "$T/cm.json" > "$T/cm-caddy.json"
   kubectl create --dry-run=server -f "$T/cm-caddy.json" > /dev/null || echec "dry-run de la ConfigMap refusé"
-  kubectl create --dry-run=server -f "$T/job-$N.yaml" > /dev/null || echec "dry-run du Job refusé"
+  kubectl create --dry-run=server -f "$T/job-$N.json" > /dev/null || echec "dry-run du Job refusé"
   echo "OK   dry-run serveur : ConfigMap et Job admis"
-  kubectl create -f "$T/cm-caddy.json"; kubectl create -f "$T/job-$N.yaml"
+  kubectl create -f "$T/cm-caddy.json"; kubectl create -f "$T/job-$N.json"
   echo "$JOB créé à $(date -u +%FT%TZ), uid $(kubectl get job -n scan "$JOB" -o jsonpath='{.metadata.uid}')"
   set +e
   for _ in $(seq 360); do   # 30 min : durée maximale du job
