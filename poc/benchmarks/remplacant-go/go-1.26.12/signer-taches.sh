@@ -38,7 +38,10 @@ REG=$(lire $B/commun.sh | sed -n 's/^REG=\([^ ]*\).*/\1/p'); BK=$REG$(sed -n 's/
 WD=$REG/$(sed -n 's/^DEPOT_WEB_DIST=\([^ ]*\).*/\1/p' "$W/construction")@$(sed -n 's/^WEB_DIST_DIGEST=\([^ ]*\).*/\1/p' "$W/construction")
 BB=$(lire $B/resultats/tekton-images.tsv | awk -F'\t' '$1 == "docker.io/rancher/mirrored-library-busybox:1.37.0" {print $4}')
 lire $B/politique/porte/taches.yml > "$W/liste"
-seule() { awk -v d="  oci://$REG/tekton/tasks/$1:" '$0 == d {b = 1; next} b && /^  [^ ]/ {b = 0} b && $2 == "ref:" {print $3}' "$W/liste"; }
+refs_liste() { awk -v d="  oci://$REG/tekton/tasks/$1:" '$0 == d {b = 1; next} b && /^  [^ ]/ {b = 0} b && $2 == "ref:" {print $3}' "$W/liste"; }
+# référence en service : celle que cite la pipeline en service (signature contrôlée plus bas), exigée dans la liste revue. La liste peut en porter
+# plusieurs sous une clé (caddy, 30/12/2026) : la version qui a signé le 30/12 en supposait une seule.
+seule() { local r; r=$(grep -oE "tekton/tasks/$1@sha256:[0-9a-f]{64}" "$O/travail/construction/sample-app-signee.yaml" | cut -d@ -f2 | sort -u); [ "$(refs_liste "$1" | grep -cx -- "$r")" = 1 ] && echo "$r" || echo "sha256:absente"; }
 rendre() { # objet image-de-build image bundle-de-construire
   local s; case $1 in
   construire-image) s=$(sha256sum < "$W/Dockerfile" | cut -c1-64)

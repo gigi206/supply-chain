@@ -1,9 +1,9 @@
-# répétition de l'étape I4, 2026-12-30T11:33:50Z, signer e23aa4aea683, pousser 5cf32cfdf392, correctif 2c246ba9b4a3
+# répétition de l'étape I4, 2026-12-30T12:37:06Z, signer 5e2c7e45b576, pousser 5cf32cfdf392, correctif 37821071925c
 ## signature
 OK   sans accord : refus : 1 1
 OK   répétition avec la vraie clé : refus : 1 répétition : clé jetable seulement
 OK   signée par une autre clé : rien écrit : 1 1 1 rien
-  # signature des tâches Go 1.26.12, 2026-12-30T11:33:51Z, 719342d9, principale 8f61b834, tkn 0.46.2, RÉPÉTITION
+  # signature des tâches Go 1.26.12, 2026-12-30T12:37:08Z, 04c522cf, principale c3c17975, tkn 0.46.2, RÉPÉTITION
   accord du propriétaire (verbatim) : « répétition »
   ## témoins Go 1.26.11
   OK   construire-image : rendu = objet en service, signature exceptée : oui
@@ -24,8 +24,8 @@ OK   signée par une autre clé : rien écrit : 1 1 1 rien
   >         --oci-layout magasin="$e/builder" --opt context:builder=oci-layout://magasin@sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2 \
   OK   construire-image : lignes changées : 2 2
   OK   construire-image : seuls les digests changent : oui
-  OK   construire-image : bundle, deux poussées : sha256:2dfeb32bd20d9e5a3aa37cf82c14a73ef812fd5941e4212f6cec9217a0e9bc18
-  BUNDLE|tekton/tasks/construire-image@sha256:2dfeb32bd20d9e5a3aa37cf82c14a73ef812fd5941e4212f6cec9217a0e9bc18
+  OK   construire-image : bundle, deux poussées : sha256:17c3b2226ad9f247414855c1663a4ded73f434fb0cf66fffcd6b5fc07a5c4cf7
+  BUNDLE|tekton/tasks/construire-image@sha256:17c3b2226ad9f247414855c1663a4ded73f434fb0cf66fffcd6b5fc07a5c4cf7
   OK   publier-essai : variables non rendues : 0
   OK   publier-essai : signée : oui
   OK   publier-essai : signature, clé publique : acceptée
@@ -33,20 +33,20 @@ OK   signée par une autre clé : rien écrit : 1 1 1 rien
   >       printf '%s' 'sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911' > $(results.IMAGE_DIGEST.path)
   OK   publier-essai : lignes changées : 1 1
   OK   publier-essai : seuls les digests changent : oui
-  OK   publier-essai : bundle, deux poussées : sha256:300a925a9a6ebd0c2bb847bda2d1be68761acfdda7805f786d8a49046df6724a
-  BUNDLE|tekton/tasks/publier-essai@sha256:300a925a9a6ebd0c2bb847bda2d1be68761acfdda7805f786d8a49046df6724a
+  OK   publier-essai : bundle, deux poussées : sha256:b9ab5bd2212aa8893f0764a38aeb355349b9a776f38041fa9f58b92e5b9c7939
+  BUNDLE|tekton/tasks/publier-essai@sha256:b9ab5bd2212aa8893f0764a38aeb355349b9a776f38041fa9f58b92e5b9c7939
   OK   sample-app : variables non rendues : 0
   OK   sample-app : signée : oui
   OK   sample-app : signature, clé publique : acceptée
   OK   sample-app : témoin, ancien digest remis après signature : refusée
   >       value: sc-stockage.poc.test:5000/plateforme/builder-go-voie-d@sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
-  >         value: sc-stockage.poc.test:5000/tekton/tasks/construire-image@sha256:2dfeb32bd20d9e5a3aa37cf82c14a73ef812fd5941e4212f6cec9217a0e9bc18
+  >         value: sc-stockage.poc.test:5000/tekton/tasks/construire-image@sha256:17c3b2226ad9f247414855c1663a4ded73f434fb0cf66fffcd6b5fc07a5c4cf7
   OK   sample-app : lignes changées : 2 2
   OK   sample-app : seuls les digests changent : oui
-  OK   sample-app : bundle, deux poussées : sha256:a1d4fb6360bc75d6663d0581ffde3f24c79a0d0ee84d559057ed0574313cd8fe
-  BUNDLE|tekton/pipelines/sample-app@sha256:a1d4fb6360bc75d6663d0581ffde3f24c79a0d0ee84d559057ed0574313cd8fe
+  OK   sample-app : bundle, deux poussées : sha256:8f850e01eff9b122ee65a391e7f21b904ad817422406033dd4b560b63cc58ca3
+  BUNDLE|tekton/pipelines/sample-app@sha256:8f850e01eff9b122ee65a391e7f21b904ad817422406033dd4b560b63cc58ca3
   sortie écrite : 4 fichiers
-  ## bilan : 30 contrôles, 0 écart(s), 2026-12-30T11:33:55Z
+  ## bilan : 30 contrôles, 0 écart(s), 2026-12-30T12:37:10Z
 OK   saine : 0 4
 OK   sortie déjà là : refus : 1 1
 ## poussée
@@ -54,44 +54,44 @@ OK   dépôts absents de Zot : arrêt : 1 3 1
 OK   fichier modifié après signature : rien poussé : 1 1 0
 OK   autre clé publique : rien poussé : 1 3 0
 OK   mauvais mot de passe : arrêt au premier, rien dans Zot : 1 1 1 0
-  # bundles Go 1.26.12 vers 127.0.0.1:5083, 2026-12-30T11:33:56Z, 719342d9, RÉPÉTITION
+  # bundles Go 1.26.12 vers 127.0.0.1:5083, 2026-12-30T12:37:12Z, 04c522cf, RÉPÉTITION
   accord du propriétaire (verbatim) : « répétition »
   OK   objets à pousser : construire-image publier-essai sample-app
-  OK   construire-image : fichier signé intact : 0167d23b22ab7f25943e2ee01a428ce4b36f86f8bc43c5bab630a5e5b8bf4055
+  OK   construire-image : fichier signé intact : 46d0ff89f213e136f274fa27d53f5c106c0ead828efbbb519a0883589437ce49
   OK   construire-image : signature, clé publique : acceptée
   OK   construire-image : dépôt déjà présent dans Zot : oui
   OK   construire-image : étiquette go1.26.12 absente avant : 0
-  OK   publier-essai : fichier signé intact : 98cb08a7f9ef88817836c29cfa7a3740a8205f61a48f79cff7c4d7501a1d954a
+  OK   publier-essai : fichier signé intact : 5edc3e3947437b71bc8bf5af21c2af2d1f61172b7308eaf9d55ac89d22d15c36
   OK   publier-essai : signature, clé publique : acceptée
   OK   publier-essai : dépôt déjà présent dans Zot : oui
   OK   publier-essai : étiquette go1.26.12 absente avant : 0
-  OK   sample-app : fichier signé intact : 6d567d4453d03540b991a05d88d4a4286d5c7420f54368ace90335d083d01690
+  OK   sample-app : fichier signé intact : bc926d4b87bfbe819dad7d514578bc7446f429eddf2a59a82b286b9ab6920dbe
   OK   sample-app : signature, clé publique : acceptée
   OK   sample-app : dépôt déjà présent dans Zot : oui
   OK   sample-app : étiquette go1.26.12 absente avant : 0
   image de build dans Zot : non exercé en répétition
   étiquettes présentes avant : 3
   OK   construire-image : poussée : 0
-  OK   construire-image : relu en anonyme = digest calculé à la signature : sha256:2dfeb32bd20d9e5a3aa37cf82c14a73ef812fd5941e4212f6cec9217a0e9bc18
+  OK   construire-image : relu en anonyme = digest calculé à la signature : sha256:17c3b2226ad9f247414855c1663a4ded73f434fb0cf66fffcd6b5fc07a5c4cf7
   publier-essai : non poussée (I8)
   OK   sample-app : poussée : 0
-  OK   sample-app : relu en anonyme = digest calculé à la signature : sha256:a1d4fb6360bc75d6663d0581ffde3f24c79a0d0ee84d559057ed0574313cd8fe
+  OK   sample-app : relu en anonyme = digest calculé à la signature : sha256:8f850e01eff9b122ee65a391e7f21b904ad817422406033dd4b560b63cc58ca3
   OK   étiquettes présentes avant : inchangées : oui
-  ## bilan : 18 contrôles, 0 écart(s), 2026-12-30T11:33:56Z
+  ## bilan : 18 contrôles, 0 écart(s), 2026-12-30T12:37:13Z
 OK   saine : deux bundles, publier-essai non poussée : 0 2 j7
 OK   étiquettes déjà prises : arrêt : 1 2 1
 ## correctif de la liste
   ec opa test, liste avant : 39/39
   ec opa test, liste apres : 39/39
-  base e6a6af45 : 2 fichiers (construire-image) ; liste 30 → 31 références, aucune retirée, première de publier-essai 17b50c7c ; sha256 e1185d16
+  base c3c17975 : 2 fichiers (construire-image) ; liste 32 → 33 références, aucune retirée, première de publier-essai 17b50c7c ; sha256 750f73ec
 OK   construire-image : code, références ajoutées, fichiers, lignes retirées de la liste : 0 1 2 0
   ec opa test, liste avant : 39/39
   ec opa test, liste apres : 39/39
-  base e6a6af45 : 2 fichiers (publier-essai) ; liste 30 → 31 références, aucune retirée, première de publier-essai 300a925a ; sha256 ca84797d
+  base c3c17975 : 2 fichiers (publier-essai) ; liste 32 → 33 références, aucune retirée, première de publier-essai b9ab5bd2 ; sha256 5d52c0b0
 OK   publier-essai : code, références ajoutées, fichiers, lignes retirées de la liste : 0 1 2 0
   ec opa test, liste avant : 39/39
   ec opa test, liste apres : 39/39
-  base e6a6af45 : 3 fichiers (construire-image, publier-essai) ; liste 30 → 32 références, aucune retirée, première de publier-essai 300a925a ; sha256 489b491f
+  base c3c17975 : 3 fichiers (construire-image, publier-essai) ; liste 32 → 34 références, aucune retirée, première de publier-essai b9ab5bd2 ; sha256 49b56aed
 OK   construire-image+publier-essai : code, références ajoutées, fichiers, lignes retirées de la liste : 0 2 3 0
 OK   construire-image seule : publier-essai non touchée : 0
 OK   objet inconnu : refus : 1 1 rien
@@ -101,4 +101,4 @@ OK   sans accord : refus : 1 1 rien
 OK   mot de passe absent des journaux : 0
 OK   clé absente des journaux et de la sortie : 0
 OK   dossiers de travail effacés : 0
-## bilan : 21 contrôles, 0 écart(s), 2026-12-30T11:34:00Z
+## bilan : 21 contrôles, 0 écart(s), 2026-12-30T12:37:20Z

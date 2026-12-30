@@ -260,7 +260,7 @@ retiré. Non exercés : la vraie clé, le TLS et les droits du vrai Zot, la pré
 **Déroulé de I4** (`sc-stockage` seule suffit, à l'étape 2) :
 1. `ACCORD='…' bash poc/benchmarks/remplacant-go/go-1.26.12/signer-taches.sh poc/benchmarks/remplacant-go/go-1.26.12/signees poc/benchmarks/remplacant-go/go-1.26.12/resultats/signer-taches.log` ; lit la clé des tâches ; VM éteintes ;
 2. `ACCORD='…' bash poc/benchmarks/remplacant-go/go-1.26.12/pousser-taches.sh poc/benchmarks/remplacant-go/go-1.26.12/signees poc/benchmarks/remplacant-go/go-1.26.12/resultats/pousser-taches.log` ; lit le mot de passe de `poc-ecriture` ;
-3. `python3 -I poc/benchmarks/remplacant-go/go-1.26.12/correctif-liste.py poc/benchmarks/remplacant-go/go-1.26.12/signees claude/focused-fermi-ul5y20 '<accord>' <correctif> construire-image`, appliqué à la principale sur accord ;
+3. `python3 -I poc/benchmarks/remplacant-go/go-1.26.12/correctif-liste.py poc/benchmarks/remplacant-go/go-1.26.12/signees claude/focused-fermi-ul5y20 '<accord>' <correctif> construire-image:liste`, appliqué à la principale sur accord (à I8 : `construire-image:signature` et `publier-essai`) ;
 4. pose de la liste dans la porte (ConfigMap), cluster allumé, sur accord : à écrire.
 
 **Limites**
@@ -316,3 +316,12 @@ défaut déjà relevé pour `publier-essai`. À I4, seule la **référence** ent
   échoue avec la nouvelle ; c'est l'inverse avec `c0499d43`.
 
 La branche principale reçoit en ce moment deux références de caddy (autre session, annoncé vers 12:35Z) : la liste passera de 30 à 32 avant la nôtre.
+
+**Résultats (écrits à 2026-12-30T12:37:37Z)** : S-9 à S-11 tenues, [répétition par parties](resultats/repetition-liste.log), 11 contrôles, 0 écart, sur la tête
+`c3c17975` qui porte déjà les deux références de caddy : 32 → 33 références, tests de la porte 39/39.
+
+**Un défaut trouvé en rejouant la répétition complète** ([passage 4](resultats/repetition-taches-passage4.log), 13 écarts, gardé) : `signer-taches.sh`
+supposait une seule référence sous `preparer-entrees` dans la liste revue. L'inscription de caddy en ajoute une seconde, et le rendu de la pipeline
+échouait. La signature réelle avait lu la liste de `e6a6af45`, avant cet ajout : elle n'est pas touchée. Le script lit maintenant la référence que
+cite la pipeline en service, et l'exige dans la liste. Correction faite après la mesure ; [répétition](resultats/repetition-taches.log) rejouée : 21
+contrôles, 0 écart. Il faut ce script si I5 donne une autre image que `96f729be`.
