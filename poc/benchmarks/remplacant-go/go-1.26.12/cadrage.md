@@ -583,3 +583,9 @@ développement révoque lui-même en démarrant. Les deux sont maintenant compt�
 image. L'image en service ne change pas.
 
 **Non éprouvé** : le vrai `kubectl port-forward` et les vrais comptes avec ce document (ils ont servi le 29/12), et la lecture des traces.
+
+### Signature du VEX accordée (« Oui »), prédictions écrites à 2026-12-30T20:48:15Z, avant la signature
+
+- **V-11** : `renouveler.sh signer` donne 13 contrôles, 0 écart, 0 énoncé publié avant et 5 après ; `lire-traces.sh`, 5 contrôles, 0 écart.
+- **C-8** : la liste posée est celle du dépôt (`298a3dac`) ; `ec` n'oppose plus aucun refus à `96f729be` avec elle, ni à `f5e6bcb0` ; un autre commit annoncé reste refusé.
+  `juger-porte.sh` attendait le refus d'avant la pose : attendu changé ici, avant la mesure.

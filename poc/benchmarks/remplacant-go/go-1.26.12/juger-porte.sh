@@ -34,7 +34,9 @@ for l in cluster depot; do echo "     liste $l : $(sha256sum < "$W/$l/donnees/ta
 echo "     ajoutées dans le dépôt : $(diff "$W/cluster/donnees/taches.yml" "$W/depot/donnees/taches.yml" | sed -n 's/^> *- ref: sha256:\(.\{8\}\).*/\1/p' | paste -sd' ') ; retirées : $(diff "$W/cluster/donnees/taches.yml" "$W/depot/donnees/taches.yml" | grep -c '^< *- ref:')"
 for l in cluster depot; do attendu "témoin, image en service ${VI:0:8}, liste $l" "$(juger "$VI" $l)" "aucun refus"; done
 attendu "témoin, autre commit annoncé : refusé" "$(juger "$VI" depot 0000000000000000000000000000000000000000 | sed 's/^aucun refus$/admis/; t; s/.*/refusé/')" refusé
-attendu "image neuve ${NI:0:8}, liste du cluster" "$(juger "$NI" cluster)" trusted_task.trusted
+# LISTE_POSEE=non : attendu d'avant la pose du 30/12/2026, 16:44Z (seul refus : la tâche construire-image absente de la liste du cluster)
+[ "${LISTE_POSEE:-oui}" = oui ] && { attendu "liste du cluster = liste du dépôt" "$(cmp -s "$W/cluster/donnees/taches.yml" "$W/depot/donnees/taches.yml" && echo oui || echo non)" oui; a="aucun refus"; } || a=trusted_task.trusted
+attendu "image neuve ${NI:0:8}, liste du cluster" "$(juger "$NI" cluster)" "$a"
 jq -r '.components[0].violations[]?.msg' "$W/ec.json" 2> /dev/null | cut -c1-260 | sed 's/^/     /'
 attendu "image neuve ${NI:0:8}, liste du dépôt" "$(juger "$NI" depot)" "aucun refus"
 echo "## bilan : $N contrôles, $KO écart(s), $(date -u +%FT%TZ)"
