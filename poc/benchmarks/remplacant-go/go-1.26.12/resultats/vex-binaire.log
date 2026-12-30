@@ -1,0 +1,60 @@
+# mesurer-binaire.sh, 2026-12-30T19:54:40Z, c6d2d94f
+OK   manifeste de l'image : 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+OK   couche 75738eee626e4bcd : 75738eee626e4bcda5993a45d7ac5876e36bdc199ac78eca25886dac41bda651
+OK   point d'entrée : ["/sample-app"]
+OK   binaire /sample-app : 4545963a2156d83c3e4a3f90ca3720f6b6687e6f4276f1c074ecfd96a3377375
+## modules liés (go version -m)
+     fs/sample-app: go1.26.12
+     	path	example.com/supply-chain/sample-app
+     	mod	example.com/supply-chain/sample-app	(devel)	
+     	dep	github.com/go-chi/chi/v5	v5.2.3	h1:WQIt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE=
+     	build	-buildmode=exe
+     	build	-compiler=gc
+     	build	-trimpath=true
+     	build	DefaultGODEBUG=containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,httpservecontentmaxranges=1,tlssecpmlkem=0,tlssha1=1,updatemaxprocs=0,urlstrictcolons=0,x509sha256skid=0
+     	build	CGO_ENABLED=0
+     	build	GOARCH=amd64
+     	build	GOOS=linux
+     	build	GOAMD64=v1
+OK   Go du binaire : go1.26.12
+## V-1, binaire de l'image
+     témoins 1 1 1
+     paquets github.com/go-chi/chi/v5
+     fichiers chain.go,chi.go,context.go,mux.go,path_value.go,pattern.go,tree.go
+     chemin_ou_symbole_middleware 0
+     mot_middleware_hors_middlewares 0
+     RealIP 0
+     RedirectSlashes 0
+     ClientIPFromXFF 0
+     GetClientIP 0
+OK   témoins liés : chi.(*Mux).ServeHTTP, chi.(*Mux).routeHTTP, net/http.(*Server).Serve : 1 1 1
+OK   paquets de chi liés : github.com/go-chi/chi/v5
+OK   fichiers sources de chi : chain.go,chi.go,context.go,mux.go,path_value.go,pattern.go,tree.go
+OK   chemin ou symbole chi/v5/middleware : 0
+OK   « middleware » hors de « middlewares » : 0
+OK   RealIP, toutes les chaînes : 0
+OK   RedirectSlashes, toutes les chaînes : 0
+OK   ClientIPFromXFF, toutes les chaînes : 0
+OK   GetClientIP, toutes les chaînes : 0
+## V-1, programme témoin qui lie middleware
+     témoins 1 0 1
+     paquets github.com/go-chi/chi/v5,github.com/go-chi/chi/v5/middleware
+     fichiers chi.go,context.go,middleware/logger.go,middleware/middleware.go,middleware/nocache.go,middleware/realip.go,middleware/recoverer.go,middleware/request_id.go,middleware/strip.go,middleware/terminal.go,middleware/wrap_writer.go,mux.go,tree.go
+     chemin_ou_symbole_middleware 84
+     mot_middleware_hors_middlewares 102
+     RealIP 2
+     RedirectSlashes 2
+     ClientIPFromXFF 0
+     GetClientIP 0
+OK   témoin : paquets de chi liés : github.com/go-chi/chi/v5,github.com/go-chi/chi/v5/middleware
+OK   témoin : chemin ou symbole, RealIP, RedirectSlashes, tous vus : oui
+## V-2, source de chi 5.2.3 (archive du module) et de sample-app
+OK   somme h1 de l'archive = go.sum : h1:WQIt9uxdsAbgIYgid+BpYc+liqQZGMHRaUwp0JUcvdE=
+     RealIP : ./_examples/todos-resource/main.go ./middleware/realip.go ./middleware/realip_test.go
+     RedirectSlashes : ./middleware/strip.go ./middleware/strip_test.go
+     ClientIPFromXFF : 
+     GetClientIP : 
+OK   RealIP, RedirectSlashes : fichiers qui les définissent : ./middleware/realip.go ./middleware/strip.go
+OK   ClientIPFromXFF, GetClientIP : fichiers qui les citent : 0
+OK   paquets de chi importés par sample-app : "github.com/go-chi/chi/v5"
+## bilan : 20 contrôles, 0 écart(s), 2026-12-30T19:54:45Z

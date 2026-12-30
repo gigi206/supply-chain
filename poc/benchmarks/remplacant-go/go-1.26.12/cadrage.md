@@ -517,3 +517,23 @@ Pas de VEX pour le deb : son artefact en Go 1.26.12 n'existe pas, et un énoncé
 | V-4 | Vrai `signer-vex.sh`, face à un Zot jetable qui porte la vraie image et le vrai prédicat du scan (signé d'une clé jetable) : accepté, exemption, 5 énoncés, aucun avis ; signé et publié avec une clé jetable, 5 énoncés relus |
 | V-5 | Refusés : le document du 29/12 présenté pour l'image neuve ; le document neuf sans scan publié ; un sous-composant absent du scan |
 | V-6 | Vrai Grype 0.104.1 sur le binaire neuf, base du 23/12 : les 6 mêmes entrées, 5 écartées, `GO-2026-6824` seule restante |
+
+**Résultats (écrits à 2026-12-30T19:56:14Z)** : [document](vex/documents/sample-app-96f729be.json), sha256 `3926af2cfce7d36d…`, dates vides, **non signé, à relire par le
+propriétaire**. [Mesure](resultats/vex-binaire.log) : 20 contrôles, 0 écart. [Répétition](resultats/repetition-vex.log) : 19 contrôles, 0 écart, premier passage.
+
+- **V-1, V-2** tenues : seul le paquet racine de chi est lié, 7 fichiers sources, rien de `middleware` ; le programme témoin, lui, est reconnu.
+- **V-3** tenue : noms, alias, sous-composants, statuts et justifications identiques au document signé le 29/12.
+- **V-4** tenue : accepté par le vrai `signer-vex.sh` face au prédicat du scan du 30/12, sans avis ; signé et publié sur le Zot jetable, clé jetable.
+- **V-5** tenue : trois refus, chacun pour son motif.
+- **V-6** tenue : 6 entrées, 5 écartées, `GO-2026-6824` seule restante.
+
+**Repris sans nouvelle lecture des fiches** : quelle fonction vise chaque entrée vient des énoncés validés et des fiches lues le 24/11 (`07c/resultats/vex-binaire.log`, §5).
+Aucune requête externe n'a été faite.
+
+**À savoir pour la signature**
+
+- Les énoncés citent `poc/benchmarks/remplacant-go/go-1.26.12/resultats/vex-binaire.log`, qui n'est que sur cette branche, non poussée. Un lecteur du VEX publié ne le trouvera
+  qu'une fois ce journal poussé, ou porté sur la principale à I8.
+- La signature date le document : l'échéance de 30 jours part de là. Un VEX ne compte qu'au scan suivant de cette image, donc à la bascule du CronJob.
+- `renouveler.sh signer <chemin du document> 3926af2cfce7d36d` accepte ce document par son chemin (lu dans le code, non joué avec lui) ; il a servi pour de vrai le 29/12. Il lit
+  les mots de passe de `proprietaire` et de `poc-vex`, et exige les VM allumées et OpenBao descellé.

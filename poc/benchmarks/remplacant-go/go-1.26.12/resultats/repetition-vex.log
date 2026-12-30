@@ -1,0 +1,34 @@
+# repetition-vex.sh, 2026-12-30T19:55:40Z, c6d2d94f, principale 56b6d199, document sha256 3926af2cfce7d36d
+## V-3 : face au document signé le 29/12
+OK   hors @id, produit, textes et dates : identiques : oui
+OK   énoncés, dates vides, produit unique : 5 [""] pkg:oci/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+OK   énoncé pour GO-2026-6824 : 0
+OK   ancien digest ou ancien binaire cités dans le document neuf : 0
+OK   empreinte du binaire citée = celle prédite et mesurée : fichier sha256 4545963a2156d83c
+OK   journal cité présent, sans écart, sur ce binaire : 0 écart(s) 1
+OK   signer-vex.sh et outil : comme à la tête locale de la principale : oui
+OK   juge scan-outil (empreinte de l'image en service) : 7dde1a8ed457f254
+## V-4 : Zot jetable, vraie image, vrai prédicat
+OK   image neuve dans le Zot jetable : sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+OK   V-5, aucun scan publié : code, motif : 1 1
+     JUGE|exemption, 5 énoncé(s) dont 0 large(s), document sha256 2f1919085368d99fe46aa5ebc6cdafa83ca4268d96c16e75d26f74610caceb92, sujet sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911, VEX vers <zot>/builds/vex/sample-app, 2026-12-30T19:55:44Z ; scan du 2026-12-30T16:29:52.929660589Z (1 scan(s) vérif
+     PUBLIES|0 énoncé(s) publié(s) vérifié(s) dans <zot>/builds/vex/sample-app (CLE_PUBLIQUE), cosign code 1 : no matching attestations: 
+     ECHEANCE|énoncé 0 : 2027-01-29T19:55:44Z (30 jours après 2026-12-30T19:55:44Z)
+     ECHEANCE|énoncé 1 : 2027-01-29T19:55:44Z (30 jours après 2026-12-30T19:55:44Z)
+     ECHEANCE|énoncé 2 : 2027-01-29T19:55:44Z (30 jours après 2026-12-30T19:55:44Z)
+     ECHEANCE|énoncé 3 : 2027-01-29T19:55:44Z (30 jours après 2026-12-30T19:55:44Z)
+     ECHEANCE|énoncé 4 : 2027-01-29T19:55:44Z (30 jours après 2026-12-30T19:55:44Z)
+OK   document jugé : code, exemption à 5 énoncés sans portée large, avis : 0 1 0
+OK   scan retenu : scan du 2026-12-30T16:29:52.929660589Z
+## V-5 : témoins refusés
+OK   document du 29/12 pour l'image neuve : code, motif : 1 1
+OK   sous-composant absent du scan : code, motif : 1 1
+## V-4, suite : signature et publication, clé jetable
+OK   code, signé, publié : 0 1 1
+OK   énoncés publiés et relus : 5
+## V-6 : vrai Grype, base du 23/12 (copie)
+     grype 0.104.1, base 2026-12-23T06:20:21Z
+OK   document neuf : entrées, écartées, restantes : 6 5 GO-2026-6824
+OK   entrées de Grype ici = celles du scan signé : GHSA-3fxj-6jh8-hvhx,GHSA-j6qf-3m9c-vwj3,GHSA-mqqf-5wvp-8fh8,GHSA-rjr7-jggh-pgcp,GO-2026-5775,GO-2026-6824
+OK   témoin, sans le cinquième énoncé : 6 4 GHSA-rjr7-jggh-pgcp,GO-2026-6824
+## bilan : 19 contrôles, 0 écart(s), 2026-12-30T19:56:03Z
