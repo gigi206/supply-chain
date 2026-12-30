@@ -621,7 +621,7 @@ Deux parties, dans l'ordre de la 07c (le scan d'abord, le gabarit ensuite), chac
 | Partie | Ce qui change | Outil |
 |---|---|---|
 | **A, scans** | cible du CronJob `scan/scan-sample-app`, un passage lancé aussitôt, puis `SCANS` de `fraicheur-scan` et de `entrees-scan` sur `sc-stockage` | `basculer-scan.sh`, ici (modèle : `07d/scan-go-4.sh`) |
-| **B, construction** | gabarit `declencheurs/sample-app` vers la pipeline `e6ad9386` ; `preuves.sh bascule` purge un PipelineRun et reconstruit deux fois | à préparer |
+| **B, construction** | gabarit `declencheurs/sample-app` vers la pipeline `e6ad9386` ; `preuves.sh bascule` purge un PipelineRun et reconstruit deux fois | `preuves.sh bascule` (08), voir plus bas |
 
 La partie A seule est utile : elle donne le premier vrai scan qui tient compte du VEX. **Son prix** : `f5e6bcb0`, encore produite par le gabarit en service, n'est plus scannée ;
 son dernier scan date du 29/12, la porte la refusera donc à partir du 05/01/2027 si la partie B n'est pas faite d'ici là. Un retour arrière est prévu dans le script.
@@ -633,3 +633,27 @@ son dernier scan date du 29/12, la porte la refusera donc à partir du 05/01/202
 | B-3 | Drop-in de `fraicheur-scan` : une ligne changée, le seul digest de `sample-app` ; horodatage de la série = dernier scan de `96f729be` |
 | B-4 | `entrees-scan.sh pose` puis `verif`, inchangés, tirés de la principale : 44 séries, égales au scan relu dans Zot |
 | B-5 | Répétition, VM éteintes : sans accord, cible inattendue, VEX absent, run en cours ou unité inattendue, rien n'est écrit ; le retour arrière redonne l'état de départ |
+
+### Partie A : répétée à sec (note de 2026-12-30T20:58:29Z)
+
+[`basculer-scan.sh`](basculer-scan.sh) et sa [`répétition`](repetition-bascule-scan.sh), VM du cluster éteintes : [passage 1](resultats/repetition-bascule-scan-passage1.log), 24 contrôles, 0 écart,
+mais la fin de l'étape `entrees` s'y affichait « verif » (variable de boucle réutilisée, sans effet sur les contrôles). Corrigé, puis [passage 2](resultats/repetition-bascule-scan.log) :
+**24 contrôles, 0 écart**. Le vrai drop-in (copie locale de la pose du 30/11) a la forme attendue : une ligne change.
+
+- **B-5 tenue à sec** pour les refus (accord, délai, scan en cours, VEX absent, cible ou unité inattendue : aucune écriture) et pour le retour arrière (état de départ retrouvé).
+- **B-1 à B-4 restent à mesurer** : cluster, Zot, sudo et systemd étaient de papier, et `entrees-scan.sh` un bouchon. Que le vrai scanner retienne le VEX n'est donc pas encore montré.
+- Déroulé réel, sur accord : allumer et desceller ; `releve cible`, puis `fraicheur entrees` ; lire les traces ; éteindre. Secrets lus, jamais affichés : clé de descellement et jeton
+  d'OpenBao, clé ssh de `sc-stockage` (avec sudo), `grafana-auditeur.password` (`verif`), `controle.key` (traces).
+
+### Partie B : ce que la lecture de `preuves.sh bascule` montre (rien d'écrit)
+
+| Point lu | Conséquence |
+|---|---|
+| `APP` vient de `APP_REEL` s'il est donné (ligne 134) | appeler avec `APP_REEL=sha256:96f729be…` ; sinon l'étape attend `f5e6bcb0` |
+| la pipeline est lue dans `08/travail/construction/pipeline.ref` (lignes 2225-2226), qui vaut `2f0961fe` | ce fichier du cache est à porter à `e6ad9386`, sur accord ; `preuves.sh` le relit aussi lignes 2984, 3091 et 3140 |
+| le PipelineRun `sample-app-<tête>` est purgé deux fois et reconstruit par les deux chemins | deux constructions sur `sc-build`, quatre enveloppes de plus dans Zot ; disque à relire avant (4 992 Mio libres le 30/12) |
+| `j7-sample-app` sert de forme de référence (bundle masqué) | présent et inchangé exigé |
+| la porte juge le scan de l'image | partie A d'abord |
+| lit `forgejo-admin.token` (ligne 334) | à nommer dans la demande |
+
+À ne pas lancer avant la fin du rejeu de caddy, ni sans relire ce tableau contre la version de `preuves.sh` du jour.
