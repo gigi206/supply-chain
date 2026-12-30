@@ -10,8 +10,8 @@
 
 | Prédiction | Attendu |
 |---|---|
-| Z-1 | `caddy-scan.sh rendre`, passage 2 : tout OK, 3 lignes changées au rendu, 6 ajoutées à `scanner.sh` |
-| Z-2 | `caddy-scan-cluster.sh sec` : tout OK ; les règles de la porte admettent un prédicat récent sans KEV, et refusent une KEV, une base trop ancienne et un autre sujet |
+| Z-1, **tenue** ([journal](caddy-scan-rendre-passage2.log)) | `caddy-scan.sh rendre`, passage 2 : tout OK, 3 lignes changées au rendu, 6 ajoutées à `scanner.sh` |
+| Z-2, **tenue** au passage 2 ([journal](caddy-scan-cluster-sec.log)) ; le [passage 1](caddy-scan-cluster-sec-passage1.log) s'est arrêté sur un défaut du script (tri des journaux) | `caddy-scan-cluster.sh sec` : tout OK ; les règles de la porte admettent un prédicat récent sans KEV, et refusent une KEV, une base trop ancienne et un autre sujet |
 
 ## Dans le cluster
 

@@ -346,6 +346,8 @@ Faits sur « Oui » (verbatim, 2026-12-30T19:53:20Z), puis avancés d'environ 55
 
 **Reste** : la publication de l'attestation, le scan, la porte réelle et son test négatif.
 
+**Séance du cluster préparée à sec, non accordée** : [déroulé et prédictions](resultats/d8-cluster-predictions.md). Le scan de caddy aura sa propre ConfigMap, avec le correctif de version : les scans planifiés ne changent pas. Cela remplace l'idée, écrite plus haut, de modifier le script partagé.
+
 **À dire**
 
 - L'image de build refaite dans la VM (`0fd3ae1a`) n'est pas celle du banc sur l'hôte (`f802eedf`). Elle n'entre pas dans le verdict, et l'image de caddy est la même avec trois images de build différentes. Cause non cherchée ; le busybox de l'hôte, employé au banc, en est une possible.
