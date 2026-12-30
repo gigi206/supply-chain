@@ -1,0 +1,21 @@
+# rejeu-caddy.sh pousser_vsa, 2026-12-30T22:24:04Z, HEAD cdd8a2a6, script 0b07e41a32514536
+## bundle archivé, revérifié sur l'hôte
+verify-blob-attestation, clé de VSA (hôte) : code 0 ; Verified OK
+OK   verify-blob-attestation (hôte) : aucune connexion hors de Zot (0 connect())
+OK   énoncé du bundle identique à caddy-rv-vsa-enonce.json ; sujet sc-stockage.poc.test:5000/builds/caddy@sha256:df740531e380… ; PASSED ; ['SLSA_BUILD_LEVEL_3', 'POC_REPLAY_BIT_IDENTIQUE'] ; timeVerified 2026-12-30T21:52:36Z
+## sujet dans Zot (lecture anonyme)
+sujet : {"mediaType": "application/vnd.oci.image.manifest.v1+json", "digest": "sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54", "size": 557}
+referrers de l'image dans builds/caddy, avant : 0
+étiquettes de builds/caddy, avant : {"name":"builds/caddy","tags":["sha256-df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54.att","sha256-df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54.sig"]}
+## push (poc-replay, par digest, dans builds/vsa/caddy)
+blob du bundle poussé
+config vide poussée
+Digest: sha256:d4bf7e2bb9ab31c6ceb20ea1fccd7cf17c40cf34c494e3c7f4fb485fd8b882fa
+## relecture anonyme
+referrers de l'image dans builds/vsa/caddy : [('application/vnd.dev.sigstore.bundle.v0.3+json', 'sha256:d4bf7e2bb9ab31c6ceb20ea1fccd7cf17c40cf34c494e3c7f4fb485fd8b882fa')]
+étiquettes de builds/vsa/caddy : {"name":"builds/vsa/caddy","tags":[]}
+OK   referrers de l'image dans builds/caddy inchangés (0)
+OK   étiquettes de builds/caddy inchangées
+manifeste poussé : sha256:d4bf7e2bb9ab31c6ceb20ea1fccd7cf17c40cf34c494e3c7f4fb485fd8b882fa (copie : resultats/caddy-rv-vsa-manifeste.json)
+bilan : tout OK
+# fin 2026-12-30T22:24:09Z, code 0

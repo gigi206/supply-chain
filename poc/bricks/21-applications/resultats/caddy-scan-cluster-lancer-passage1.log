@@ -1,0 +1,25 @@
+# caddy-scan-cluster.sh lancer, 2026-12-30T22:24:13Z, HEAD cdd8a2a6, script 2784d976c4649896
+accord du propriétaire, recopié : « Oui »
+OK   job.yaml : empreinte du dernier rendu consigné : 40174a1bcbd9579d
+OK   scanner.sh : empreinte du dernier rendu consigné : 674cf5adcd9a38c2
+OK   job : ConfigMap montée : scan-config-caddy-1
+OK   job : nom, espace, image : scan-caddy-1 scan sc-stockage.poc.test:5000/builds/caddy@sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
+OK   job : dépôt de sortie : sc-stockage.poc.test:5000/builds/scan/caddy
+OK   scan-config en service : scanner.sh du dépôt : 7251df1567c1cfdd
+OK   scan-config-caddy-1 et scan-caddy-1 absents : 0
+OK   base 2026-12-30, construite le 2026-12-30T06:20:26Z, il y a 16 h : 71 h au plus : oui
+## témoin : relecture jouée sur le dernier scan de sample-app
+OK   manifeste listé parmi les référents de l'image : 1
+OK   empreinte du manifeste : sha256:8500d457c03c4c3f7deb5b36ff6f74f50c3d620a81bc3399647a3a094040c6d0
+OK   sujet du manifeste : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   empreinte du bundle : sha256:ff9cbb614ee25de6ecf741fbbca28536edcad0e632d8b91193ddaa0f974a5fe7
+OK   signature, clé du scanner : acceptée
+OK   contre-épreuve, autre digest : refusée
+OK   contre-épreuve, clé de Chains : refusée
+scan du 2026-12-29T17:28:36.653971998Z ; base du 2026-12-29T06:20:37Z ; 11 avis ; KEV 0 ; malveillants 0
+règles de la porte sur ce scan (relevé) : refus «  »
+## caddy
+attestations de scan de caddy dans Zot, avant : 0
+Error from server: error when creating "~/.cache/supply-chain-poc/21/caddy-scan/job-1.yaml": admission webhook "vpol.validate.kyverno.svc-fail-b220f2cf" denied the request: Policy limites-obligatoires failed: durcissement : limites de mémoire et de CPU obligatoires
+KO   dry-run du Job refusé
+# fin 2026-12-30T22:24:13Z, code 1
