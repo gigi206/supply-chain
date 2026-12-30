@@ -439,7 +439,7 @@ dans son historique. ~~Il s'efface seul une heure après sa fin.~~ (faux tel que
 
 Ce que la répétition ne peut pas exercer : l'admission réelle, la base du jour, OpenBao, l'écriture dans Zot.
 
-**État à 2026-12-30T14:44:41Z, rien n'est joué dans le cluster** : [`scan-ponctuel.sh`](scan-ponctuel.sh) écrit ; [répétition](resultats/repetition-scan.log) : 17 contrôles, 0 écart, rejouée après les corrections ci-dessous.
+**État à 2026-12-30T14:44:41Z, avant tout passage dans le cluster (résultat plus bas)** : [`scan-ponctuel.sh`](scan-ponctuel.sh) écrit ; [répétition](resultats/repetition-scan.log) : 17 contrôles, 0 écart, rejouée après les corrections ci-dessous.
 
 - **N-5** tenue. Passages gardés avant celui-là, dont deux en écart : un Python sans module YAML, puis une comparaison d'images non triée. Deux fautes du banc. Le troisième
   passage, conforme, précède les corrections.
@@ -460,3 +460,31 @@ Ce que la répétition ne peut pas exercer : l'admission réelle, la base du jou
 
 Déroulé, sur accord : allumer les trois VM (fenêtre sans scan planifié : après 16:00 UTC), `tekton_cluster.sh reprise`, `releve`, `scanner` dix minutes après
 Cilium, `loki`, éteindre. Le scan échoit pour la porte au bout de 7 jours ; rétention de Zot réglée à 14 jours.
+
+### Scan de `96f729be` fait le 30/12/2026 (accord « Oui », écrit à 2026-12-30T16:32:22Z)
+
+**Six entrées, toutes de chi 5.2.3, celles prévues ; aucune KEV, aucune entrée de la bibliothèque standard de Go.** VM allumées à 16:12:46Z, éteintes
+(constaté à 16:31:57Z).
+
+| Étape | Journal | Contrôles |
+|---|---|---|
+| allumage | [allumage](resultats/scan-allumage.log) | 3 nœuds, 3 agents Cilium à 16:15:11Z |
+| reprise d'OpenBao, de Chains et de la TSA | [reprise](resultats/scan-reprise.log) | 2, 0 écart |
+| relevé seul | [relevé](resultats/scan-releve.log) | 12, 0 écart |
+| scan et contrôle | [scan](resultats/scan.log) | 22, 0 écart |
+| traces dans Loki | [loki](resultats/scan-loki.log) | 1, 0 écart |
+
+- **N-1** tenue : trois valeurs `IMAGE` changées et la durée de vie ajoutée. Le Job et son pod ont été admis pour de vrai.
+- **N-2** tenue : 0 énoncé VEX vérifié pour cette image, aucun repli.
+- **N-3** tenue, avec la base Grype du jour (construite à 06:20:26Z) : [prédicat](resultats/scan-96f729be.json).
+- **N-4** tenue : un seul manifeste, `f66ee47c`, écrit par `poc-scan` à 16:30:01Z ; signature du scanner vérifiée ; CronJob inchangé.
+- **Validité** : scan daté de 16:29:52Z. La porte le refusera après le 06/01/2027 à cette heure (7 jours) ; il faudra alors en refaire un. Rétention de Zot
+  réglée à 14 jours.
+- **Horodatage, question close** : les 2 enveloppes refusées et l'anomalie sont les témoins négatifs de la brique 08 (`essai-j6-autre-cle`,
+  `essai-j6-autre-sujet`, `essai-j6-att-illisible`, `politique.sh` lignes 715 à 717), posés pour être refusés.
+- **Alertes de Prometheus** : `KpiPassageEnRetard` en attente à 16:16Z, aucune à 16:25Z. Celles de la construction (I5) ne sont toujours pas connues.
+- **Place sur `sc-build`** : 5 322 Mio avant et après.
+
+**Reste** : le Job terminé `scan-sample-app-go12612-162520` dans `scan` ; son effacement par Kubernetes n'a pas été observé (VM éteintes avant l'heure).
+
+L'image en service, la cible du scan, la porte et la liste posée ne changent pas. Aucun VEX n'est écrit ni signé : I6 revient au propriétaire (ADR 0004).

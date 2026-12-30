@@ -1,0 +1,5 @@
+## loki, début 2026-12-30T16:30:17Z, 5c5068a5
+OK   Loki, manifestes sous /v2/builds/scan/sample-app/ : poc-scan=1 201
+       2026-12-30T16:30:01Z poc-scan /v2/builds/scan/sample-app/manifests/sha256:f66ee47c677711ebd5297f80a7adb0a25ff35bad3577fc0b241e8ef6bf676bff 201
+## loki, fin 2026-12-30T16:30:17Z : 1 contrôles, 0 écart(s)
+extinction demandée après 2026-12-30T16:30:18Z (sc-build, Mio libres : 5322) ; trois VM éteintes, constaté à 2026-12-30T16:31:57Z

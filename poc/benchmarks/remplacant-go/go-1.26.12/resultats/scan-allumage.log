@@ -1,0 +1,19 @@
+allumage 2026-12-30T16:12:46Z
+Domain 'sc-stockage' started
+
+Domain 'sc-confiance' started
+
+Domain 'sc-build' started
+
+nœuds prêts, battement postérieur à l'allumage : 3 à 2026-12-30T16:14:50Z
+Cilium prêt : 3 agents à 2026-12-30T16:15:11Z
+active active active
+Alloy relancé à 2026-12-30T16:15:11Z
+lignes d'événements transmises : 320 ; erreurs de l'observateur : 0
+sc-build, Mio libres : 5322
+jobs de scan créés depuis l'allumage : []
+scan-sample-app délai=3600 dernier=2026-12-25T09:30:00Z
+scan-sample-app-deb délai=3600 dernier=2026-12-27T11:15:00Z
+scan-sample-app-deb12 délai=3600 dernier=2026-12-15T13:15:00Z
+scan-sample-app-ubuntu2404 délai=3600 dernier=null
+29942 Mo sur l’hôte

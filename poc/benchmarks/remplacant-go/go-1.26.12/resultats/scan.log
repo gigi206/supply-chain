@@ -1,0 +1,53 @@
+## scanner, début 2026-12-30T16:25:20Z, 5c5068a5
+accord du propriétaire : « Oui »
+OK   nœuds prêts : 3
+OK   Cilium prêt : 3/3
+OK   OpenBao : descellé
+OK   Jobs de scan actifs, runs Tekton en cours : 0 0
+OK   CronJob : valeurs IMAGE : 3 sc-stockage.poc.test:5000/builds/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+     CronJob : ttlSecondsAfterFinished null, activeDeadlineSeconds 1800
+OK   CronJob : NOM, DEPOT, COMMIT : 6391fd437f26696847041be3226bbbf633f55a2f sample-app sc-stockage.poc.test:5000/builds/scan/sample-app
+OK   Job : valeurs IMAGE : 3 sc-stockage.poc.test:5000/builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+OK   Job : lignes changées face au CronJob, durée de vie à part ; durée de vie : 6 3600
+OK   Job admis à blanc par le serveur : job.batch/scan-sample-app-go12612-162520
+OK   image neuve dans Zot : 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+OK   scans déjà publiés pour l'image neuve : 0
+OK   base Grype la plus récente, 2026-12-30 : 3 jours au plus : oui
+     alertes de Prometheus, pour information : aucune
+== création, 2026-12-30T16:25:24Z, DEPUIS=1798647924
+job.batch/scan-sample-app-go12612-162520 created
+fin observée à 2026-12-30T16:30:09Z : Complete
+     identifiants Zot lus dans OpenBao (rôle scan-zot) ; jeton révoqué
+     jeton du rôle scanner obtenu
+     ATTESTATION|sujet sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911, prédicat https://supply-chain.example/scan/v1, bundle sha256 4f7343b9add870e6559683bbd4d0d9536987204d90808fdc00d2cdb0814572f7, vérifié avec la clé publique
+     PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app@sha256:f66ee47c677711ebd5297f80a7adb0a25ff35bad3577fc0b241e8ef6bf676bff, referrer de sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+     jeton du rôle scanner révoqué ; identifiants et jeton effacés
+     SOURCE|commit 6391fd437f26696847041be3226bbbf633f55a2f, arbre 30e808ffa327288c656ddda7b6fafe4005234b77, essai 1, 12 fichiers
+     BASE|2026-12-30, sc-stockage.poc.test:5000/vulndb/grype@sha256:209412578de3a5d7e36054bd75e636c068980b5755b631b2c28e116ab1518290, empreinte sha256:6e65f39f5f7d065759e0740004276fe2db30208feae749baeb7a422c10e191df, 4 s
+     IMPORT|4029 Mo, 257 s ; 4262 Mo dans le volume, au plus haut
+     ARTEFACT|image, 2 PURL versionnées dans l'artefact seul
+     SBOM|5 composants avec PURL (D1 a), 3 s
+     VEX|0 énoncé(s) vérifié(s), 0 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app|cosign code 1 : no matching attestations: 
+     SCAN|sc-stockage.poc.test:5000/builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911, 6 vulnérabilités, 0 KEV, 0 écartée(s) par un VEX, 2 s
+     PREDICAT|sha256 8b4d97a17da445a80d4d8440ab910854e94809611e0cd3698afa3297793ec228, 267 s en tout
+OK   Job terminé : Complete
+== N-2
+OK   VEX lus, repli : 0 0
+OK   sujet du scan : sc-stockage.poc.test:5000/builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+== N-4
+OK   scan f66ee47c : empreinte et signature du scanner : valides
+OK   scans publiés pour l'image neuve : 1
+OK   digest publié = journal : sha256:f66ee47c677711ebd5297f80a7adb0a25ff35bad3577fc0b241e8ef6bf676bff
+OK   CronJob inchangé : oui
+== N-3
+     scan du 2026-12-30T16:29:52.929660589Z, base construite le 2026-12-30T06:20:26Z
+     GHSA-3fxj-6jh8-hvhx pkg:golang/github.com/go-chi/chi@v5.2.3#v5 KEV false sans VEX
+     GHSA-j6qf-3m9c-vwj3 pkg:golang/github.com/go-chi/chi@v5.2.3#v5 KEV false sans VEX
+     GHSA-mqqf-5wvp-8fh8 pkg:golang/github.com/go-chi/chi@v5.2.3#v5 KEV false sans VEX
+     GHSA-rjr7-jggh-pgcp pkg:golang/github.com/go-chi/chi@v5.2.3#v5 KEV false sans VEX
+     GO-2026-5775 pkg:golang/github.com/go-chi/chi@v5.2.3#v5 KEV false sans VEX
+     GO-2026-6824 pkg:golang/github.com/go-chi/chi@v5.2.3#v5 KEV false sans VEX
+OK   KEV, écartées par un VEX, malveillants : 0 0 0
+OK   entrées en plus : aucune
+OK   entrées en moins : aucune
+## scanner, fin 2026-12-30T16:30:09Z : 22 contrôles, 0 écart(s)

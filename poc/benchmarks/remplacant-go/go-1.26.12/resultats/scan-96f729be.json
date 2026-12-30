@@ -1,0 +1,100 @@
+{
+  "malicious": [],
+  "scannedAt": "2026-12-30T16:29:52.929660589Z",
+  "scanner": {
+    "db": {
+      "built": "2026-12-30T06:20:26Z",
+      "ref": "sc-stockage.poc.test:5000/vulndb/grype@sha256:209412578de3a5d7e36054bd75e636c068980b5755b631b2c28e116ab1518290",
+      "schema": "v6.1.11"
+    },
+    "id": "grype",
+    "version": "0.104.1"
+  },
+  "vex": {
+    "documents": [],
+    "ecarteesSansExemption": 0,
+    "rejetes": 0
+  },
+  "vulnerabilities": [
+    {
+      "aliases": [],
+      "epss": null,
+      "fixedIn": [
+        "5.3.0"
+      ],
+      "id": "GHSA-3fxj-6jh8-hvhx",
+      "kev": false,
+      "kevCves": [],
+      "package": "pkg:golang/github.com/go-chi/chi@v5.2.3#v5",
+      "severity": "Medium"
+    },
+    {
+      "aliases": [
+        "CVE-2026-114437"
+      ],
+      "epss": 0.00129,
+      "fixedIn": [
+        "5.4.0"
+      ],
+      "id": "GHSA-j6qf-3m9c-vwj3",
+      "kev": false,
+      "kevCves": [],
+      "package": "pkg:golang/github.com/go-chi/chi@v5.2.3#v5",
+      "severity": "Medium"
+    },
+    {
+      "aliases": [
+        "CVE-2025-69725"
+      ],
+      "epss": 0.00264,
+      "fixedIn": [
+        "5.2.4"
+      ],
+      "id": "GHSA-mqqf-5wvp-8fh8",
+      "kev": false,
+      "kevCves": [],
+      "package": "pkg:golang/github.com/go-chi/chi@v5.2.3#v5",
+      "severity": "Medium"
+    },
+    {
+      "aliases": [],
+      "epss": null,
+      "fixedIn": [
+        "5.3.0"
+      ],
+      "id": "GHSA-rjr7-jggh-pgcp",
+      "kev": false,
+      "kevCves": [],
+      "package": "pkg:golang/github.com/go-chi/chi@v5.2.3#v5",
+      "severity": "High"
+    },
+    {
+      "aliases": [
+        "GHSA-9g5q-2w5x-hmxf"
+      ],
+      "epss": null,
+      "fixedIn": [
+        "5.3.0"
+      ],
+      "id": "GO-2026-5775",
+      "kev": false,
+      "kevCves": [],
+      "package": "pkg:golang/github.com/go-chi/chi@v5.2.3#v5",
+      "severity": "Unknown"
+    },
+    {
+      "aliases": [
+        "GHSA-rqrp-8cg2-5958"
+      ],
+      "epss": null,
+      "fixedIn": [
+        "5.5.0"
+      ],
+      "id": "GO-2026-6824",
+      "kev": false,
+      "kevCves": [],
+      "package": "pkg:golang/github.com/go-chi/chi@v5.2.3#v5",
+      "severity": "Unknown"
+    }
+  ]
+}
