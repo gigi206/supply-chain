@@ -343,3 +343,26 @@ Principale, commit local `1ecd90e5`, non poussé : `taches.yml` seulement, 32 �
 sec juste avant (39/39). Le texte du correctif disait que les provenances de caddy dépendent de `4dcbc4b7` : faux (caddy a `37f0d395`), corrigé
 avant l'application. Le cluster ne change pas. La pose portera 26 → 33 références, dont 4 d'Ubuntu 24.04 et 2 de caddy : une seule pose pour les deux
 sessions, que l'autre prépare.
+
+## Étape I5 : construction dans le cluster (dessin revu et prédictions, 2026-12-30T13:01:01Z)
+
+**Le dessin de ce matin est abandonné** (`construction.sh construire` sous un `CONFIANCE_DIR` à part). Lu depuis : il supprime d'abord le run
+`j7-sample-app` du 01/12 (`purger_pr`), réapplique la NetworkPolicy, et crée trois runs témoins, dont deux en échec voulu, qui déclenchent l'alerte
+de Chains. Ces témoins portent sur Kata, le réseau et les étiquettes : Go 1.26.12 n'y change rien. À la place, `construire.sh`, sur le modèle de
+`banc/tekton_cluster.sh` : **un seul PipelineRun**, `go-1-26-12-sample-app-1` (ni `j7-*`, ni `sample-app-<commit>` que lit le rattrapage).
+
+À sec :
+- **C-1** : le run rendu depuis le gabarit du dépôt, aux valeurs de Go 1.26.11, égale celui du 01/12 (`pr-j7-sample-app.json`) ; le nôtre en diffère par
+  deux lignes, le nom et le bundle de la pipeline ; les règles Kyverno du dépôt l'admettent, et refusent un témoin par étiquette ;
+- **C-2** : `verifier_prov.py` dit « conforme » sur la provenance du 01/12 avec les valeurs de Go 1.26.11, et nomme l'écart sur chaque mutation : sujet,
+  tâche, image de build, commit, dépendance en trop ou absente, Kata retiré, pipeline non vérifiée, signature d'une autre pipeline, autre uid ;
+- **C-3** : sans accord, ou au moindre écart avant la création, rien n'est créé.
+
+Dans le cluster, sur accord :
+- **C-4** : run et trois TaskRuns `Succeeded` et `TrustedResourcesVerified` ; arbre du commit `30e808ff` ; image `96f729be` ; construction en 1 à 2 min ;
+- **C-5** : un manifeste écrit par `poc-images`, puis `.sig` et `.att` par `poc-build` (3 écritures), 2 horodatages ;
+- **C-6** : provenance conforme : face à celle du 01/12, seuls changent la pipeline, `construire-image`, l'image de build, le sujet, l'uid et les heures ;
+- **C-7** : `ec` refuse l'image avec la liste posée dans le cluster (`trusted_task`, `d55772f7` absente) et ne la refuse plus pour ce motif avec
+  celle du dépôt. Joué seulement après la pose, avec le scan et la bascule.
+
+**Arrêt net** si l'image n'est pas `96f729be` : ni scan, ni pose, ni `publier-essai` (à re-signer). Une image poussée dans Zot y reste.
