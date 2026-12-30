@@ -380,21 +380,33 @@ La clôture est une question au propriétaire. Ce bilan relit les journaux, sans
 | 1. Construite par la plateforme depuis une déclaration approuvée | Oui, `c2-caddy-2` | [journal](resultats/caddy-plateforme-construire-passage2.log), [déclaration](applications/caddy.json) | La plateforme n'impose pas la déclaration : le script de lancement la lit |
 | 1. Admise par la porte avec tous ses contrôles | Oui, aucune violation ; horodatage, attestation de rejeu et scan bons | [journal](resultats/caddy-rv-porte-porte.log) | Scan unique, valable jusqu'au 2027-01-06T22:28:17Z |
 | 1. Rejouée au bit près dans le domaine de replay | Oui, `df740531`, réseau coupé | [rejeu](resultats/caddy-rv-rebuild.log), [attestation](resultats/caddy-rv-vsa.log) | **23 h 07 min après la construction au lieu de 24 h**, sur décision du propriétaire. L'attestation cite `c2-caddy-1`, construite avant la déclaration ; même image |
-| 2. Image d'une autre source refusée | Oui, pour un autre dépôt et un autre commit, avec ce seul motif | [journal](resultats/caddy-rv-porte-refus.log) | C'est la source attendue qui a changé ; aucune image n'a été construite depuis une autre source |
+| 2. Image d'une autre source refusée | Oui, pour un autre dépôt et un autre commit, avec ce seul motif | [journal](resultats/caddy-rv-porte-refus.log) | **Pas à la lettre** : c'est la source attendue qui a changé, aucune image n'a été construite depuis une autre source. Le journal finit en « 2 écart(s) », code 1 : mon script attendait à tort un Job en échec. Corrigé, jamais rejoué ; les deux verdicts de refus, eux, sont dans le journal |
 
-**Avis de la session** : seuil **atteint avec réserves**, le rejeu sous dérogation. À confirmer par le propriétaire.
+**Avis de la session** : seuil **atteint avec réserves**. Deux points ne sont pas tenus à la lettre : le délai de 24 h, levé par le propriétaire, et le test négatif, fait en changeant la source attendue. Les appeler réserves ou écarts est son choix.
 
 ### Réserves
 
 1. **La recette n'est pas liée à l'application.** Les règles de la porte admettent toute tâche inscrite. Essayé sur l'hôte, sur une provenance artificielle, pas dans la plateforme : le propriétaire a retenu cette mesure (« 1 », verbatim, 2026-12-30T22:47:29Z, sur la question « Est-ce que l'essai fait sur l'hôte suffit pour passer au bilan (1), ou veux-tu l'essai dans la plateforme (2) ? »). [Détail](resultats/choix2-recette-predictions.md).
 2. **La déclaration n'est pas imposée.** La provenance ne la cite pas, et c'est un script qui donne à la porte la source attendue. Lancer la pipeline autrement reste possible.
 3. **Rejeu sous dérogation**, et attestation sur la construction antérieure à la déclaration (tableau).
-4. **Test négatif sur la source attendue** (tableau).
+4. **Test négatif sur la source attendue**, journal en code 1 (tableau).
 5. **caddy n'est pas suivi dans le temps.** Aucun scan planifié, aucune alerte, aucun KPI. Après le 06/01/2027, la porte le refusera, sauf nouveau scan.
 6. **Avis ouverts** : 19 distincts, dont 6 de gravité haute (3 sur la bibliothèque standard de Go 1.26.11), aucun connu comme exploité, aucun trié.
-7. **Un rejeu de zéro de la plateforme ne referait pas caddy tel quel.** Il effacerait ses images, ses sources dans Forgejo et sa fermeture, et `rejeu.sh` ne les refait pas. L'image de build `8c11e856` disparaîtrait aussi si la plateforme passe à Go 1.26.12.
+7. **Un rejeu de zéro de la plateforme ne referait pas caddy tel quel.** Il effacerait ses images, ses sources dans Forgejo et sa fermeture, et `rejeu.sh` ne les refait pas. `voie-d.sh` refait encore l'image de build `8c11e856`, dont caddy dépend (lu le 30/12, sur cette branche et sur celle qui prépare Go 1.26.12) ; ce ne sera plus vrai s'il passe à Go 1.26.12.
 8. **Signature du tag de caddy non vérifiée** ; le commit est fixé, et la politique de rejeu le dit.
 9. **Verdict de la porte** : le Job reste « réussi » même quand `ec` refuse (choix de la 08). Il faut lire la ligne du verdict.
+
+### Ce qui reste ouvert ou en place
+
+**Décisions** : choix 3 (dépendances) et 4 (artefacts de l'amont) non tranchés, sans effet sur caddy ; choix 6 (version inscrite dans la recette) provisoire ; choix 2 à rouvrir à la deuxième application. Le [correctif](correctifs/scanner-version.patch) du scan ne sert qu'au job de caddy, il n'est pas dans le script partagé.
+
+**En service** : les deux tâches de caddy dans la liste revue du cluster, sa déclaration dans ce dépôt.
+
+**Laissé, sans rien qui l'emploie en continu** :
+
+- dans le cluster : l'exécution `c2-caddy-2`, son volume et ses pods, la ConfigMap `scan-config-caddy-1` ;
+- dans Zot et Forgejo : les images, la fermeture, les attestations, et les dépôts du miroir et du fork de caddy ;
+- dans la VM de rejeu : `/home/replay/caddyrv`.
 
 ### Ce que la brique n'a pas montré
 
@@ -433,3 +445,5 @@ Points d'arrêt : fin de B (caddy est-il reproductible ?) et fin de C.
 - **Rejeu du rpm** : n'existe pas (05, 16).
 
 *Relue par le conseiller après le premier commit de cette note (`434137c4`), puis après `f115b66f` pour le choix 2 ; les retouches qui ont suivi ne sont pas relues. Son avis sur le choix 2 a été redemandé par le propriétaire le 29/12, avant la décision ; il a relu le banc et son résultat après le passage (`da77b145`), pas les retouches qui ont suivi. Le format et son contrôle ont été relus après leur commit (`0b2b9609`) ; ses corrections (dépôt de sortie lié au nom, lancement hors de la racine, types inattendus) ne sont pas relues.*
+
+*Bilan relu par le conseiller après son enregistrement (`6023f068`) ; les retouches qui ont suivi ne sont pas relues.*
