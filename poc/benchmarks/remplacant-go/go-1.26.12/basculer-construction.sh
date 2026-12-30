@@ -2,6 +2,7 @@
 # Passage à Go 1.26.12, bascule, partie B : le gabarit en service construit avec la pipeline neuve. Cadrage : « Partie B ». La partie A (basculer-scan.sh) passe avant.
 # Le travail est celui de « preuves.sh bascule » (08), tiré de la principale et non modifié ; ce script l'entoure : relevé, sauvegarde, journal, retour.
 #   releve    lecture seule (ssh sans sudo) : gabarit, pipeline neuve, scan et VEX de l'image neuve, j7-sample-app, exécutions en cours, place sur sc-build
+#   liberer   ACCORD ; SUPPRIME DÉFINITIVEMENT trois exécutions terminées de builds et leurs volumes (go-1-26-12-sample-app-1, deux témoins j7) ; copie gardée
 #   basculer  ACCORD ; relevé refait, puis pipeline.ref du cache porté à la pipeline neuve, puis « preuves.sh bascule » : gabarit remplacé, run sample-app-<tête>
 #             supprimé et reconstruit deux fois (écrit dans Zot), rattrapage suspendu puis repris. Lit forgejo-admin.token ; sudo en lecture sur sc-stockage
 #   retour    ACCORD ; gabarit et pipeline.ref d'avant, rattrapage repris. Ce qui est dans Zot y reste. Jamais lancé tout seul après un échec
@@ -23,6 +24,25 @@ z() { curl -sS --noproxy '*' --max-time 30 --cacert "$CA" -H 'Accept: applicatio
 gabarit() { k get triggertemplate -n declencheurs sample-app -o json 2> /dev/null | jq -r '.spec.resourcetemplates[0].spec.pipelineRef.params[] | select(.name == "bundle") | .value'; }
 rattrapage() { k get cronjob -n declencheurs rattrapage -o json 2> /dev/null | jq -r '.spec.suspend // false'; }
 
+place() { env -u SSH_AUTH_SOCK ssh "${SSH[@]}" poc@192.168.161.12 'df -BM --output=avail,size / | tail -n 1' < /dev/null 2> /dev/null | tr -d M | awk '{print $1, $2}'; }
+assez() { awk '{print ($2 > 0 && ($1 - 600) * 100 > 15 * $2) ? "oui" : "non"}' <<< "${1:-0 0}"; }   # purge des images par le kubelet sous 15 % ; 600 Mio par construction (I5), l'une après l'autre
+
+etape_liberer() {
+  accord; local r v x S2=$SORTIE-liberation R3=(go-1-26-12-sample-app-1 j7-sample-app-etiquette j7-sample-app-sans-kata); [ ! -e "$S2" ] || arret "existe déjà : $S2 ; rien n'est supprimé"
+  k get pipelinerun,taskrun,pvc -n builds -o json > "$W/avant.json" 2> /dev/null || arret "cluster illisible : rien n'est supprimé"; : > "$W/volumes"
+  for r in "${R3[@]}"; do
+    attendu "$r : présente, terminée" "$(jq -r --arg r "$r" '[.items[] | select(.kind == "PipelineRun" and .metadata.name == $r) | .status.completionTime != null] | join(",")' "$W/avant.json")" true
+    v=$(jq -r --arg r "$r" '.items[] | select(.kind == "PersistentVolumeClaim" and any(.metadata.ownerReferences[]?; .kind == "PipelineRun" and .name == $r)) | .metadata.name' "$W/avant.json")
+    attendu "$r : volumes à elle" "$(grep -c . <<< "$v")" 1; echo "$v" >> "$W/volumes"; done
+  [ "$KO" = 0 ] || arret "état inattendu : rien n'est supprimé"
+  noms() { jq -r '.items[] | "\(.kind)/\(.metadata.name)"' "$1" | sort; }; mkdir -p "$S2"; cp "$W/avant.json" "$S2/"; echo "     place avant, Mio (libres, total) : $(place)"
+  k delete pipelinerun -n builds "${R3[@]}" --wait=true --timeout=15s > /dev/null || echo "     suppression : code non nul, état relu ci-dessous"
+  for r in "${R3[@]}"; do k delete taskrun -n builds -l "tekton.dev/pipelineRun=$r" --ignore-not-found > /dev/null; done
+  for _ in $(seq 24); do k get pipelinerun,taskrun,pvc -n builds -o json > "$W/apres.json"; x=$(noms "$W/apres.json" | grep -c -F -f "$W/volumes"); [ "$x" != 0 ] || break; sleep "${PAUSE_ESSAI:-5}"; done
+  { for r in "${R3[@]}"; do jq -r --arg r "$r" '.items[] | select((.kind == "PipelineRun" and .metadata.name == $r) or (.kind == "TaskRun" and .metadata.labels["tekton.dev/pipelineRun"] == $r)) | "\(.kind)/\(.metadata.name)"' "$W/avant.json"; done; sed 's#^#PersistentVolumeClaim/#' "$W/volumes"; } | sort > "$W/voulus"
+  attendu "objets disparus = objets voulus" "$(comm -23 <(noms "$W/avant.json") <(noms "$W/apres.json") | cmp -s - "$W/voulus" && echo oui || echo non)" oui; sed 's/^/       /' "$W/voulus"
+  for _ in $(seq 24); do x=$(place); [ "$(assez "$x")" != oui ] || break; sleep "${PAUSE_ESSAI:-5}"; done; attendu "place après : ${x:-illisible} Mio (libres, total) ; après 600 Mio, au-dessus de 15 %" "$(assez "$x")" oui; }
+
 etape_releve() {
   local m b x
   attendu "gabarit en service" "$(gabarit)" "$PIPE@sha256:$VPL"; attendu "pipeline.ref du cache" "$(cat "$CACHE")" "$PIPE@sha256:$VPL"
@@ -32,8 +52,8 @@ etape_releve() {
   m=$(z "builds/scan/sample-app/referrers/sha256:$NI" | jq -r '.manifests // [] | map(select(.annotations["dev.sigstore.bundle.predicateType"] == "https://supply-chain.example/scan/v1")) | sort_by(.annotations["org.opencontainers.image.created"]) | last | .digest // "aucun"')
   b=$(z "builds/scan/sample-app/manifests/$m" | jq -r '.layers[0].digest // "aucun"' 2> /dev/null); z "builds/scan/sample-app/blobs/$b" 2> /dev/null | jq -r '.dsseEnvelope.payload // empty' 2> /dev/null | base64 -d > "$W/scan.json"
   attendu "dernier scan de l'image neuve : 6 jours au plus, KEV, écartées par un VEX" "$(jq -r '"\((now - (.predicate.scannedAt | sub("\\.[0-9]+"; "") | fromdate)) / 86400 <= 6) \([.predicate.vulnerabilities[] | select(.kev)] | length) \([.predicate.vulnerabilities[] | select(.vex)] | length)"' "$W/scan.json" 2> /dev/null)" "true 0 5"
-  x=$(ssh "${SSH[@]}" poc@192.168.161.12 'df -BM --output=avail,size / | tail -n 1' < /dev/null 2> /dev/null | tr -d M | awk '{print $1, $2}')   # purge des images par le kubelet sous 15 % ; 600 Mio par construction (I5), l'une après l'autre
-  attendu "place sur sc-build : ${x:-illisible} Mio (libres, total) ; après 600 Mio, au-dessus de 15 %" "$(awk '{print ($2 > 0 && ($1 - 600) * 100 > 15 * $2) ? "oui" : "non"}' <<< "${x:-0 0}")" oui; }
+  x=$(place)
+  attendu "place sur sc-build : ${x:-illisible} Mio (libres, total) ; après 600 Mio, au-dessus de 15 %" "$(assez "$x")" oui; }
 
 etape_basculer() {
   accord; local t r
@@ -59,7 +79,7 @@ etape_retour() {
   cat "$SORTIE/pipeline.ref" > "$CACHE"; k patch cronjob -n declencheurs rattrapage --type merge -p '{"spec":{"suspend":false}}' > /dev/null
   attendu "gabarit en service" "$(gabarit)" "$PIPE@sha256:$VPL"; attendu "pipeline.ref du cache" "$(cat "$CACHE")" "$PIPE@sha256:$VPL"; attendu "rattrapage suspendu" "$(rattrapage)" false; }
 
-[ $# = 1 ] || { sed -n 2,9p "$0"; exit 64; }
+[ $# = 1 ] || { sed -n 2,10p "$0"; exit 64; }
 declare -F "etape_$1" > /dev/null || { echo "étape inconnue : $1"; exit 64; }
 [[ $NI =~ ^[0-9a-f]{64}$ && $NPL =~ ^[0-9a-f]{64}$ ]] || { echo "digest illisible"; exit 1; }
 if [ -z "${JOURNALISE:-}" ]; then   # relance de soi-même, sortie copiée dans un journal neuf ; le code rendu est celui de l'étape

@@ -16,6 +16,10 @@ case $a in
   *" get triggertemplate "*) cat "$FAUX/k/tt.json" ;;
   *" get cronjob "*) jq -n --argjson s "$(cat "$FAUX/k/suspendu")" '{spec: {suspend: $s}}' ;;
   *" get pipelinerun -n builds j7-sample-app "*) echo pipelinerun.tekton.dev/j7-sample-app ;;
+  *" get pipelinerun,taskrun,pvc "*) cat "$FAUX/k/builds.json" ;;
+  *" delete pipelinerun "*) echo '5214M 30033M' > "$FAUX/k/place"; jq '["go-1-26-12-sample-app-1","j7-sample-app-etiquette","j7-sample-app-sans-kata"] as $r | .items |= map(select((.metadata.name | IN($r[])) or any(.metadata.ownerReferences[]?; .name | IN($r[])) | not))' "$FAUX/k/builds.json" > "$FAUX/k/n"; mv "$FAUX/k/n" "$FAUX/k/builds.json"
+     [ "${CAS:-}" != trop ] || { jq '.items |= .[1:]' "$FAUX/k/builds.json" > "$FAUX/k/n"; mv "$FAUX/k/n" "$FAUX/k/builds.json"; } ;;
+  *" delete taskrun "*) ;;
   *" get pipelineruns"*) if [ -e "$FAUX/actif" ]; then echo '{"items":[{"status":{}}]}'; else echo '{"items":[]}'; fi ;;
   *" replace "*) cp "$f" "$FAUX/k/tt.json" ;;
   *" patch cronjob "*false*) echo false > "$FAUX/k/suspendu" ;;
@@ -53,16 +57,17 @@ chmod 755 "$W"/bin/* "$W/bouchon"
 scan() { # jours, écartées, KEV
   jq -n --arg t "$(date -u -d "-$1 days" +%FT%T.5Z)" --argjson v "$2" --argjson q "$3" '{predicate: {scannedAt: $t, vulnerabilities: [range(6) | {kev: (. < $q)} + (if . < $v then {vex: {}} else {} end)]}}' | base64 -w0 | jq -R '{dsseEnvelope: {payload: .}}' > "$W/k/bundle"
   echo '{"manifests":[{"digest":"sha256:a","annotations":{"dev.sigstore.bundle.predicateType":"https://supply-chain.example/scan/v1","org.opencontainers.image.created":"x"}}]}' > "$W/k/referrers"; }
-neuf() { rm -r -f -- "$W/sortie" "$W/actif"; echo "$PIPE@sha256:$VPL" > "$W/pipeline.ref"; echo false > "$W/k/suspendu"; echo 'PIPELINE NEUVE' > "$W/k/pipeline"; echo '5400M 30033M' > "$W/k/place"; scan 1 5 0
+builds() { jq -n '[("j7-sample-app","go-1-26-12-sample-app-1","j7-sample-app-etiquette","j7-sample-app-sans-kata") as $r | {kind: "PipelineRun", metadata: {name: $r}, status: {completionTime: "x"}}, {kind: "TaskRun", metadata: {name: "\($r)-construire", labels: {"tekton.dev/pipelineRun": $r}, ownerReferences: [{kind: "PipelineRun", name: $r}]}}, {kind: "PersistentVolumeClaim", metadata: {name: "pvc-\($r)", ownerReferences: [{kind: "PipelineRun", name: $r}]}}] | {items: .}' > "$W/k/builds.json"; }
+neuf() { builds; rm -r -f -- "$W/sortie-liberation" "$W/sortie" "$W/actif"; echo "$PIPE@sha256:$VPL" > "$W/pipeline.ref"; echo false > "$W/k/suspendu"; echo 'PIPELINE NEUVE' > "$W/k/pipeline"; echo '5400M 30033M' > "$W/k/place"; scan 1 5 0
   git -C "$PR" show claude/focused-fermi-ul5y20:poc/bricks/08-trust-plane/politique/gabarit-sample-app.yaml | sed "s#@PIPELINE@#$PIPE@sha256:$VPL#" | /usr/bin/python3 -I -c 'import json, sys, yaml; d = yaml.safe_load(sys.stdin); d["metadata"]["resourceVersion"] = "7"; print(json.dumps(d))' > "$W/k/tt.json"; }
-jouer() { : > "$W/appels"; X=0; mise -C "$PR" exec -- env FAUX="$W" NPL="$NPL" KUBECONFIG_ESSAI=/dev/null CACHE_ESSAI="$W/pipeline.ref" SORTIE_ESSAI="$W/sortie" JOURNAUX_ESSAI="$W/journaux" "${@:2}" bash -c 'export PATH=$FAUX/bin:$PATH; exec bash "$0" $1' "$h/basculer-construction.sh" "$1" > "$W/s" 2>&1 < /dev/null || X=$?; }
+jouer() { : > "$W/appels"; X=0; mise -C "$PR" exec -- env FAUX="$W" NPL="$NPL" KUBECONFIG_ESSAI=/dev/null CACHE_ESSAI="$W/pipeline.ref" PAUSE_ESSAI=0 SORTIE_ESSAI="$W/sortie" JOURNAUX_ESSAI="$W/journaux" "${@:2}" bash -c 'export PATH=$FAUX/bin:$PATH; exec bash "$0" $1' "$h/basculer-construction.sh" "$1" > "$W/s" 2>&1 < /dev/null || X=$?; }
 etat() { { jq -S .spec "$W/k/tt.json"; cat "$W/pipeline.ref" "$W/k/suspendu"; } | /usr/bin/sha256sum | cut -c1-12; }
 ecrits() { echo "$(grep -c -E 'replace|patch|bouchon' "$W/appels") $([ "$(etat)" = "$E0" ] && echo intact || echo changé)"; }
 ko() { grep '^KO' "$W/s" | cut -d: -f1 | sed 's/^KO  *//; s/ *$//' | paste -sd'|'; }
 P=(ACCORD=essai CILIUM_PRET="$(date -u -d '-20 min' +%FT%TZ)")
 {
 echo "# répétition de basculer-construction.sh, $(date -u +%FT%TZ), script $(/usr/bin/sha256sum < "$h/basculer-construction.sh" | cut -c1-12)"; neuf; E0=$(etat)
-for e in basculer retour; do jouer $e; attendu "$e sans accord : code, appels" "$X $(wc -l < "$W/appels")" "2 0"; done
+for e in liberer basculer retour; do jouer $e; attendu "$e sans accord : code, appels" "$X $(wc -l < "$W/appels")" "2 0"; done
 jouer basculer ACCORD=essai CILIUM_PRET="$(date -u +%FT%TZ)"; attendu "trop tôt : code, écritures" "$X $(ecrits)" "1 0 intact"
 jouer retour "${P[@]}"; attendu "retour sans état d'avant : code, écritures" "$X $(ecrits)" "1 0 intact"
 jouer releve; attendu "releve seul : code, écritures, écarts" "$X $(ecrits) $(ko)" "0 0 intact "
@@ -79,6 +84,12 @@ jouer basculer "${P[@]}"; attendu "rejoué : code, refus" "$X $(grep -c 'existe 
 jouer retour "${P[@]}"; attendu "retour : code, état" "$X $(ecrits | cut -d' ' -f2)" "0 intact"
 echo "## échecs de preuves.sh"
 for c in refus tardif; do neuf; jouer basculer "${P[@]}" CAS=$c; attendu "$c : code, rien n'est défait" "$X $(grep -c "^rien n'est défait" "$W/s") $(ecrits | cut -d' ' -f2)" "1 1 changé"; jouer retour "${P[@]}"; attendu "   retour : code, état" "$X $(ecrits | cut -d' ' -f2)" "0 intact"; done
+echo "## libération"; sup() { grep -c ' delete ' "$W/appels"; }
+neuf; jq '(.items[] | select(.kind == "PipelineRun" and .metadata.name == "j7-sample-app-etiquette") | .status) = {}' "$W/k/builds.json" > "$W/n"; mv "$W/n" "$W/k/builds.json"; jouer liberer "${P[@]}"; attendu "exécution en cours : code, suppressions, motif" "$X $(sup) $(ko)" "1 0 j7-sample-app-etiquette"
+neuf; jq '(.items[] | select(.metadata.name == "pvc-j7-sample-app-sans-kata") | .metadata.ownerReferences[0].name) = "autre"' "$W/k/builds.json" > "$W/n"; mv "$W/n" "$W/k/builds.json"; jouer liberer "${P[@]}"; attendu "volume d'un autre : code, suppressions, motif" "$X $(sup) $(ko)" "1 0 j7-sample-app-sans-kata"
+neuf; echo '4990M 30033M' > "$W/k/place"; jouer liberer "${P[@]}"; sed 's/^/  /' "$W/s"; attendu "liberer : code ; reste, copie" "$X $(jq -r '[.items[].metadata.name] | join(",")' "$W/k/builds.json") $(ls "$W/sortie-liberation")" "0 j7-sample-app,j7-sample-app-construire,pvc-j7-sample-app avant.json"
+jouer releve; attendu "releve ensuite : code" "$X" 0; jouer liberer "${P[@]}"; attendu "liberer rejoué : code, suppressions" "$X $(sup)" "1 0"
+neuf; jouer liberer "${P[@]}" CAS=trop; attendu "un objet de trop disparaît : code, motif" "$X $(ko)" "1 objets disparus = objets voulus"
 jouer inconnue; attendu "étape inconnue" "$X" 64; attendu "dossiers de travail restants" "$(find "$R" -maxdepth 1 -name 'construction-w.*' | wc -l)" 0
 echo "## bilan : $N contrôles, $KO écart(s), $(date -u +%FT%TZ)"
 } > "$J" 2>&1

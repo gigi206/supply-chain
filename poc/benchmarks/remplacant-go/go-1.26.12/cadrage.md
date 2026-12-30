@@ -727,3 +727,10 @@ les purge avant de les refaire. Ce qui reste : leurs journaux dans git et Loki, 
 | B-11 | répétition : sans accord, exécution encore en cours ou volume d'un autre propriétaire, rien n'est supprimé |
 
 **Pourquoi pas une marge plus basse** : I5 n'a pris que 78 Mio et l'étape rend d'abord 76 Mio (volume de `sample-app-6391…`), mais le pic n'a jamais été mesuré, et la marge de 600 Mio est aussi celle de l'autre session.
+
+**Libération répétée à sec (note de 2026-12-30T22:36:36Z)** : [passage 3](resultats/repetition-bascule-construction.log), **31 contrôles, 0 écart** ([passage 2](resultats/repetition-bascule-construction-passage2.log)
+sans l'étape `liberer`). B-11 tenue à sec ; B-10 à mesurer. L'autre session dit que les briques 16 et 21 n'utilisent aucune des trois exécutions. Rien n'est supprimé.
+
+Déroulé réel, sur accord : allumer et desceller ; `liberer` ; `releve` ; `basculer` dix minutes après Cilium prêt ; lire les écritures dans Zot ; éteindre. À nommer dans la demande :
+suppression définitive des trois exécutions ; run `sample-app-6391…` supprimé et reconstruit deux fois (écrit dans Zot) ; gabarit remplacé ; Jobs `porte-ba-*` ; écritures sous
+`~/.cache/supply-chain-poc/08/travail` (`construction/pipeline.ref`, `preuves/`) ; sudo en lecture sur `sc-stockage` ; secrets lus, jamais affichés : descellement et jeton d'OpenBao, clé ssh, `forgejo-admin.token`, `controle.key`.
