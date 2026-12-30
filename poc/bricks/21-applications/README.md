@@ -268,7 +268,7 @@ Ce ne sont que les règles : ni `ec validate image`, ni signatures, ni scan, ni 
 - Le banc des règles de la porte n'était pas annoncé ; il n'a pas été relu avant son passage.
 - Le script a été relu avant son lancement, sauf le témoin sans clé et l'effacement de l'identifiant de Zot, ajoutés à la suite de cette relecture.
 
-**Laissés** : `builds/caddy`, les deux tâches et la pipeline sous `21` dans Zot ; le PipelineRun `c2-caddy-1` et son volume. L'image n'a encore ni scan ni VSA. S'y ajoutent depuis le 30/12 le PipelineRun `c2-caddy-2` et son volume, deux attestations de plus sur l'image, et quatre Jobs `porte-21-pose-…` dans `porte`.
+**Laissés** : `builds/caddy`, les deux tâches et la pipeline sous `21` dans Zot ; le PipelineRun `c2-caddy-1` et son volume. S'y ajoutent depuis le 30/12 le PipelineRun `c2-caddy-2` et son volume, deux attestations de plus sur l'image, puis l'attestation de rejeu, celle du scan et la ConfigMap `scan-config-caddy-1`. Les Jobs de la porte s'effacent une heure après leur fin.
 
 ## Étape D : rejeu préparé sur l'hôte (2026-12-29T23:15:50Z)
 
@@ -330,6 +330,13 @@ Faite sur « 1 » (verbatim, 2026-12-30T09:13:03Z), réponse à « Je lance cett
 
 **Resté non essayé ce jour-là, à 09:20 UTC** : la coupure du lien pour caddy, la signature et la publication de la VSA, le scan, la porte réelle.
 
+**À dire**
+
+- L'image de build refaite dans la VM (`0fd3ae1a`) n'est pas celle du banc sur l'hôte (`f802eedf`). Elle n'entre pas dans le verdict, et l'image de caddy est la même avec trois images de build différentes. Cause non cherchée ; le busybox de l'hôte, employé au banc, en est une possible.
+- Une autre session a poussé une image dans Zot pendant la séance (étiquette neuve `go1.26.12` du dépôt `plateforme/builder-go-voie-d`), sur un accord qu'elle déclare tenir du propriétaire. Son heure annoncée recoupe le transport. Sans effet ici : tout est copié par digest, puis revérifié.
+- **Écart** : le relevé de fin a été fait par une commande directe, non enregistrée avant d'être lancée et absente du déroulé écrit : lecture seule, avec sudo pour le journal du noyau et la taille des dossiers.
+- Relu par le conseiller après l'enregistrement (`5a4c2ef2`). Les corrections qui ont suivi, dont le contrôle de place et le déroulé du rejeu compté, ne sont pas relues.
+
 ## Étape D : rejeu compté et attestation signée (2026-12-30T22:00:39Z)
 
 Faits sur « Oui » (verbatim, 2026-12-30T19:53:20Z), puis avancés d'environ 55 minutes : le propriétaire a levé le délai de 24 h (« Ne tiens pas compte du délai de 24h », puis « 2 »). [Prédictions](resultats/d3-seance-b-predictions.md) : **DB-1 à DB-5 tenues**.
@@ -346,29 +353,20 @@ Faits sur « Oui » (verbatim, 2026-12-30T19:53:20Z), puis avancés d'environ 55
 
 ## Étape D : caddy admis par la vraie porte, et refusé pour une autre source (2026-12-30T22:29:15Z)
 
-Séance dans le cluster sur « Oui » (verbatim, 30/12), publications, signature du scan et reprises comprises. [Prédictions et résultats](resultats/d8-cluster-predictions.md) : **W-1 à W-10 tenues**, le scan au troisième passage.
+Séance dans le cluster sur « Oui » (verbatim, 2026-12-30T22:14:22Z), publications, signature du scan et reprises comprises. [Prédictions et résultats](resultats/d8-cluster-predictions.md) : **W-1 à W-10 tenues**, le scan au troisième passage.
 
 - **Admis** ([journal](resultats/caddy-rv-porte-porte.log)) : aucune violation, horodatage complet, attestation de rejeu retenue, scan bon.
-- **Refusé** pour un autre dépôt, puis pour un autre commit, avec ce seul motif ([journal](resultats/caddy-rv-porte-refus.log)).
+- **Refusé** pour un autre dépôt, puis pour un autre commit, avec ce seul motif ([journal](resultats/caddy-rv-porte-refus.log), qui finit en code 1 à cause d'un attendu faux de mon script, sans rapport avec le refus). C'est la source attendue qui change : aucune image n'a été construite depuis une autre source.
 - **Scanné** ([journal](resultats/caddy-scan-cluster-lancer.log), [bundle](resultats/caddy-scan.bundle.json)) : 26 entrées pour 19 avis distincts, aucun connu comme exploité. Le job avait sa propre ConfigMap, avec le correctif de version : les scans planifiés n'ont pas changé. Cela remplace l'idée, écrite plus haut, de modifier le script partagé.
 
 **Réserves**
 
 - **Scan unique** : la porte le refusera après le 2027-01-06T22:28:17Z (7 jours). Aucun scan planifié, aucune alerte et aucun KPI ne suivent caddy.
-- **L'état du Job de la porte ne dit pas tout** : il reste « réussi » quand `ec` refuse. Il faut lire son verdict ([détail](resultats/d8-cluster-predictions.md)).
+- **L'état du Job de la porte ne dit pas tout** : il reste « réussi » quand `ec` refuse, par choix de la 08. Il faut lire son verdict ([détail](resultats/d8-cluster-predictions.md)).
 - **La déclaration n'est pas imposée par la plateforme** : la provenance ne la cite pas ; c'est le script qui donne à la porte la source déclarée.
 - Six avis de gravité haute, dont trois sur la bibliothèque standard de Go 1.26.11, celle de l'image de build.
 
 **Reste** : la vérification 2 du choix 2 (la source de caddy avec la recette de `sample-app`), qui demande de la place sur `sc-build`, puis le bilan.
-
-## Remarques sur la répétition dans la VM de rejeu
-
-**À dire**
-
-- L'image de build refaite dans la VM (`0fd3ae1a`) n'est pas celle du banc sur l'hôte (`f802eedf`). Elle n'entre pas dans le verdict, et l'image de caddy est la même avec trois images de build différentes. Cause non cherchée ; le busybox de l'hôte, employé au banc, en est une possible.
-- Une autre session a poussé une image dans Zot pendant la séance (étiquette neuve `go1.26.12` du dépôt `plateforme/builder-go-voie-d`), sur un accord qu'elle déclare tenir du propriétaire. Son heure annoncée recoupe le transport. Sans effet ici : tout est copié par digest, puis revérifié.
-- **Écart** : le relevé de fin a été fait par une commande directe, non enregistrée avant d'être lancée et absente du déroulé écrit : lecture seule, avec sudo pour le journal du noyau et la taille des dossiers.
-- Relu par le conseiller après l'enregistrement (`5a4c2ef2`). Les corrections qui ont suivi, dont le contrôle de place et le déroulé du rejeu compté, ne sont pas relues.
 
 ## Étapes et estimation
 

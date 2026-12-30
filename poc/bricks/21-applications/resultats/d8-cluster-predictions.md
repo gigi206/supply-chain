@@ -43,7 +43,7 @@
 
 **Lu dans le code** : `poc-scan` peut écrire par digest sous `builds/scan/**` ; les alertes de scan et les KPI suivent une liste fermée (`sample-app` et ses paquets). Le scan de caddy ne lève donc aucune alerte et ne change aucun KPI. **Limite** : caddy n'apparaît pas non plus dans ces tableaux, et rien n'avertira quand son scan aura 7 jours.
 
-**Seconde relecture du conseiller, avant tout lancement** (accord du propriétaire : « Oui », reçu avant 2026-12-30T22:14:28Z) :
+**Seconde relecture du conseiller, avant tout lancement** (accord du propriétaire : « Oui », 2026-12-30T22:14:22Z) :
 
 - La relecture de l'attestation devient une étape à part, `verifier`, rejouable sans second scan. `lancer` la joue d'abord en témoin sur le dernier scan de `sample-app`, avant toute création.
 - Arrêt avant création si la base Grype a plus de 71 h.
@@ -68,8 +68,17 @@
 - [Passage 1](caddy-scan-cluster-lancer-passage1.log) : Kyverno exige des limites de mémoire et de processeur sur le dernier conteneur. Les scans planifiés les ont ; mon rendu était reparti du gabarit d'origine. Le pod rendu a ensuite été comparé à celui du scan en service : seuls les écarts propres à caddy restent.
 - [Passage 2](caddy-scan-cluster-lancer-passage2.log) : renommage fondé sur l'indentation, que `yq` avait changée. Je n'avais pas rejoué `sec` avant de relancer.
 
-**Les « 2 écarts » de W-7 viennent d'un attendu faux.** Mon script attendait un Job en échec. Or `ec` tourne en `--strict=false` ([gabarit](../../08-trust-plane/politique/porte-job.yaml), lignes 3 à 7) : son refus est dans la ligne `VERDICT`, pas dans l'état du Job, qui ne reflète que l'horodatage, la VSA et le scan. Attendu corrigé dans le générateur ; étape non rejouée, le journal est gardé tel quel.
+**Les « 2 écarts » de W-7 viennent d'un attendu faux.** Mon script attendait un Job en échec. Or `ec` tourne en `--strict=false` ([gabarit](../../08-trust-plane/politique/porte-job.yaml), lignes 3 à 7) : son refus est dans la ligne `VERDICT`, pas dans l'état du Job, qui ne reflète que l'horodatage, la VSA et le scan. C'est voulu depuis la 08 ([README](../../08-trust-plane/README.md), ligne 460 : `ec` « rend son verdict même en refus ») ; [`horodatage.sh`](../../08-trust-plane/politique/porte/horodatage.sh) ne lit que les signatures dans le résultat de `ec`, pas son succès. Attendu corrigé dans le générateur ; **la ligne corrigée n'a jamais tourné**, et le journal est gardé tel quel, avec son code 1.
 
-**Limite à retenir** : un automatisme qui ne lirait que l'état du Job croirait admise une image que `ec` refuse. Vu ici sur deux refus. Rien n'est changé dans la porte.
+**Limite à retenir** : un automatisme qui ne lirait que l'état du Job croirait admise une image que `ec` refuse. Conséquence de ce choix, vue ici sur deux refus ; la fonction `juger` de la 08 lit, elle, le verdict. Rien n'est changé dans la porte.
 
 **Correction** : les Jobs de la porte ne sont pas gardés durablement. Ils s'effacent une heure après leur fin (`ttlSecondsAfterFinished: 3600`), comme ceux de la pose, absents au moment du relevé.
+
+**Portée du test négatif** : c'est la source **attendue** qui change, pas l'image. Aucune image n'a été construite depuis une autre source. À écrire au bilan.
+
+**Écarts**
+
+- `caddy-porte-reelle.sh grafana` a tourné avec le script régénéré mais pas encore enregistré (script `70807478`, HEAD `92500194`). Seule la ligne de l'attendu de `refus` y diffère.
+- Commandes `kubectl` directes, hors script : lectures des Jobs, du scan planifié et de la règle de Kyverno, et un contrôle à blanc du Job. Aucune écriture.
+- Les trois corrections faites pendant la séance (limites, renommage par `jq`, attendu de `refus`) n'ont pas été relues avant leur emploi. Relues par le conseiller après l'enregistrement `d0b77256`.
+- Les deux Jobs de refus n'ont pas de lecture Grafana à eux, et la lecture de la porte n'a pas de filtre témoin.

@@ -27,7 +27,7 @@ La porte les acceptera dans toute provenance, sans distinguer les applications.
 
 **Résultats** ([témoins](caddy-pose-temoin.log), [pose](caddy-pose-pose.log), [Grafana](caddy-pose-grafana.log)) : liste posée le 2026-12-30T16:44:02Z, relue à `298a3dac`, 33 références. **Y-1 à Y-13 tenus, 0 écart.** Le deb en service est jugé pareil avant et après. Caddy passe de « refusé par `trusted_task.trusted` » à aucune violation de ec ; la porte le refuse encore, faute de VSA et de scan. Le scan du Job 1, laissé ouvert par la prédiction, est admis.
 
-**Réserve sur Y-13** : le compte des Events (72) est le même que celui lu pour `c2-caddy-2`, avec un autre filtre. Coïncidence possible, non vérifiée : aucun filtre témoin, qui devrait rendre 0, n'a été joué. À faire au prochain allumage.
+**Réserve sur Y-13** : le compte des Events (72) est le même que celui lu pour `c2-caddy-2`, avec un autre filtre. Coïncidence possible, non vérifiée : aucun filtre témoin, qui devrait rendre 0, n'a été joué. **Fait le 30/12 à 2026-12-30T22:34:32Z** ([journal](caddy-scan-cluster-grafana.log)) : 36 lignes pour les Jobs de la pose, 0 pour une chaîne absente ; le filtre distingue donc bien. L'égalité des deux 72 reste inexpliquée. Demande d'origine : au prochain allumage.
 
 **Confiance** : haute pour Y-1 à Y-5 et Y-8 à Y-10, déjà vus le 28/12. Moyenne pour Y-6, Y-7, Y-11 et Y-12 : ce serait la première fois que la vraie porte juge caddy, les règles n'ayant été jouées que sur l'hôte.
 
