@@ -1,0 +1,32 @@
+# Étape D : liste revue posée dans le cluster, prédictions
+
+Écrit le 2026-12-30T13:35:33Z, à sec. **La pose n'est pas accordée** : elle se demande à part. Script : [`caddy-pose.sh`](../caddy-pose.sh), dérivé de [`u24-q-pose.sh`](../../16-matrice-complete/u24-q-pose.sh), joué le 28/12.
+
+**Ce que la pose change** : la clé `taches.yml` de la ConfigMap `porte/porte`, et rien d'autre. Trois références de plus, aucune retirée (30 puis 33) :
+
+| Référence | Tâche | Pour |
+|---|---|---|
+| `37f0d395` | `construire-image`, privilégiée sous Kata, sans réseau | caddy |
+| `3883ee29` | `preparer-entrees` | caddy |
+| `d55772f7` | `construire-image`, privilégiée sous Kata, sans réseau | `sample-app` en Go 1.26.12 (session « closure ») |
+
+La porte les acceptera dans toute provenance, sans distinguer les applications.
+
+**Si la liste du dépôt change encore** avant la pose, le script s'arrête : les trois références y sont écrites, et l'empreinte relevée par les témoins est exigée à la pose.
+
+| Id | Mesure | Prédiction |
+|---|---|---|
+| Y-1, Y-2 | liste en service ; références ajoutées, retirées, total | `2a44a9dd` ; les trois, 0, 33 |
+| Y-3 à Y-5 | Job 1, deb trixie en service, liste en service | admis, comme le 28/12 |
+| Y-6, Y-7 | Job 2, caddy avec sa source déclarée, liste en service | refusé par `trusted_task.trusted` seul ; ni VSA ni scan |
+| Y-8, Y-9 | patch | 33 références ; autres clés inchangées |
+| Y-10 | Job 3, deb trixie, liste posée | comme le Job 1 ; sinon l'ancienne liste revient seule |
+| Y-11 | Job 4, caddy, liste posée | aucune violation de ec, cinq règles `porte.*` réussies |
+| Y-12 | Job 4, autres contrôles | horodatage admis ; **VSA et scan refusés**, donc Job en échec |
+| Y-13 | Grafana | Events des Jobs et audit du patch présents |
+
+**Confiance** : haute pour Y-1 à Y-5 et Y-8 à Y-10, déjà vus le 28/12. Moyenne pour Y-6, Y-7, Y-11 et Y-12 : ce serait la première fois que la vraie porte juge caddy, les règles n'ayant été jouées que sur l'hôte.
+
+**Répétition sans cluster** : [`caddy-pose-banc.sh`](../caddy-pose-banc.sh), faux `kubectl`, journaux réels de la pose de Debian 12. **Bilan prédit** : 16 contrôles conformes. Elle ne prouve ni les droits, ni le Job réel, ni Zot, ni Loki.
+
+**Place dans la suite** : la pose peut se faire dans la même séance que la reconstruction ([déroulé](d6-reconstruction-predictions.md)), après elle. Elle ne demande pas OpenBao.
