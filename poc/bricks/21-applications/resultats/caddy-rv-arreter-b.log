@@ -1,0 +1,8 @@
+# caddy-rv-domaine.sh arreter-b, 2026-12-30T22:00:46Z, HEAD 491ac2f3, script 073afa0187c8802b
+accord du propriétaire, recopié : « Oui, 2026-12-30T19:53:20Z »
+## avant : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; sc-replay allumée ; réseau supply-chain-poc actif ; réseau supply-chain-replay actif ; mémoire disponible 39723 Mo
+sc-replay : arrêt demandé à 2026-12-30T22:00:46Z
+OK   sc-replay éteinte, 4 s, sans destroy
+réseau supply-chain-replay arrêté (définition gardée)
+## après : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; sc-replay éteinte ; réseau supply-chain-poc actif ; réseau supply-chain-replay inactif ; mémoire disponible 45983 Mo
+# fin 2026-12-30T22:00:51Z, code 0

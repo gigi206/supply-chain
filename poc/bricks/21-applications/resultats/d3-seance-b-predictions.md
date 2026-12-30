@@ -25,3 +25,15 @@
 **Confiance** : haute pour DB-1, DB-3 et DB-5 ; moyenne pour DB-2 (déduite des tailles de la séance A) et DB-4 (`vsa.py` n'a jamais rendu d'accord avec les vraies signatures de caddy).
 
 **Reprises prévues** : corriger un script non signé et rejouer l'étape, sur le même périmètre. Pour `vsa.py` ou `rebuild.sh`, une correction demande une nouvelle poussée avant de signer : autre question.
+
+## Résultats (séance du 2026-12-30T21:50:09Z au 2026-12-30T22:00:51Z)
+
+| Prédiction | Résultat |
+|---|---|
+| DB-1 | **Tenue** : ssh en 11 s, seuils tenus ([journal](caddy-rv-demarrer-b.log)) |
+| DB-2 | **Tenue** : 10 873 Mo libres ([journal](caddy-rv-rebuild.log)) |
+| DB-3 | **Tenue** : `df740531`, PASSED, second moteur `dbc6eaec`, aucun octet émis pendant la coupure, fin à 21:53:26Z pour un rétablissement à 22:00:29Z |
+| DB-4 | **Tenue** : aucun KO, signature vérifiée, écart de 23:07:34 ([journal](caddy-rv-vsa.log)) |
+| DB-5 | **Tenue** : éteinte en 4 s, sans arrêt forcé ([journal](caddy-rv-arreter-b.log)) |
+
+Aucune reprise. Politique citée par la VSA : commit `491ac2f3`, sha256 `c24e1505…`. Relecture du conseiller après ce commit et avant sa poussée.

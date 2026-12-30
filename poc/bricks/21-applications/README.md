@@ -328,7 +328,23 @@ Faite sur « 1 » (verbatim, 2026-12-30T09:13:03Z), réponse à « Je lance cett
 
 **Place pour le rejeu compté** : 4 791 Mo libres à la fin. Le script efface d'abord la répétition, qui occupe environ 6,1 Go : il devrait en rester près de 10,9 Go. Depuis, le script relit la place après l'effacement et s'arrête sous 8 600 Mo, avant de couper le lien (jamais lancé sous cette forme). [Déroulé et prédictions du rejeu compté](resultats/d3-seance-b-predictions.md).
 
-**Reste non essayé** : la coupure du lien pour caddy, la signature et la publication de la VSA, le scan, la porte réelle.
+**Resté non essayé ce jour-là, à 09:20 UTC** : la coupure du lien pour caddy, la signature et la publication de la VSA, le scan, la porte réelle.
+
+## Étape D : rejeu compté et attestation signée (2026-12-30T22:00:39Z)
+
+Faits sur « Oui » (verbatim, 2026-12-30T19:53:20Z), puis avancés d'environ 55 minutes : le propriétaire a levé le délai de 24 h (« Ne tiens pas compte du délai de 24h », puis « 2 »). [Prédictions](resultats/d3-seance-b-predictions.md) : **DB-1 à DB-5 tenues**.
+
+- **Même image au bit près**, `df740531`, reconstruite en 77 s dans la VM de rejeu, réseau coupé ([journal](resultats/caddy-rv-rebuild.log)). La VM n'a rien émis pendant la coupure. Le second moteur donne le même binaire que l'image.
+- **Attestation signée** dans la VM avec la clé du domaine de rejeu ([journal](resultats/caddy-rv-vsa.log), [énoncé](resultats/caddy-rv-vsa-enonce.json), [bundle](resultats/caddy-rv-vsa.bundle.json)). Revérifiée sur l'hôte le même soir, sans journal : acceptée avec la clé du domaine, refusée pour un autre digest et avec la clé de Chains.
+- **VM éteinte** à 2026-12-30T22:00:50Z ([journal](resultats/caddy-rv-arreter-b.log)).
+
+**Réserves**
+
+- **Écart de 23 h 07 min** entre la fin de la construction et le rejeu, au lieu de 24 h : dérogation du propriétaire, inscrite dans la [politique](rejeu-caddy/politique-replay-caddy.md) que cite l'attestation. Le point 1 du seuil est donc tenu, pour le rejeu, sous dérogation.
+- L'attestation cite `c2-caddy-1`, construite **avant** la déclaration. `c2-caddy-2`, construite depuis la déclaration, a donné la même image.
+- Elle n'est pas horodatée, comme celles de la brique 10, et **n'est pas publiée** : la porte ne la voit pas encore.
+
+**Reste** : la publication de l'attestation, le scan, la porte réelle et son test négatif.
 
 **À dire**
 

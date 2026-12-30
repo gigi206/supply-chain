@@ -1,0 +1,70 @@
+# rejeu-caddy.sh vsa, 2026-12-30T22:00:37Z, HEAD 491ac2f3, script 0b07e41a32514536
+politique : https://github.com/gigi206/supply-chain/blob/491ac2f37ae9cf8ceca09dc9fdeaeaa9f6cee77f/poc/bricks/21-applications/rejeu-caddy/politique-replay-caddy.md
+vsa.py de HEAD (491ac2f3) : 0a7629b7413a75f5c6b20bf631b94e5b2a8f241970e4a8db45bbb5e150795562
+c24e150522cd2bda74cd4a34207bc3c030f9c896ebb9861f2b784739ff1501f2  politique-replay-caddy.md
+0a7629b7413a75f5c6b20bf631b94e5b2a8f241970e4a8db45bbb5e150795562  vsa.py
+0a7629b7413a75f5c6b20bf631b94e5b2a8f241970e4a8db45bbb5e150795562  vsa.py
+c24e150522cd2bda74cd4a34207bc3c030f9c896ebb9861f2b784739ff1501f2  politique-replay-caddy.md
+## vsa.py (dans la VM, unshare -rn)
+## résultat de la reconstruction (~/caddyrv/r4/resultat.txt)
+OK   verdict de R4 : PASSED
+OK   image reconstruite : sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54 (77 s)
+## provenance : bundle horodaté de l'invocation, revérifié ici
+OK   racine de confiance de la TSA construite ici
+OK   bundles de l'invocation 3c5d567a-f4bc-4003-a791-27c89426ad34 parmi 2 : ['bundle-919f35dc2e5caa14']
+OK   signature de Chains et jeton de la TSA du bundle (cosign verify-blob-attestation)
+OK   énoncé identique à la provenance vérifiée en R3
+## politique, sections 1 et 3 (niveaux et délai)
+OK   _type et predicateType
+OK   builder.id
+OK   buildType
+OK   sujet de la provenance
+OK   lien coupé au départ : porteuses ['0']
+OK   lien toujours coupé à la fin : porteuses ['0']
+OK   version reconstruite : v2.11.9
+OK   timeVerified 2026-12-30T21:52:36Z postérieur à finishedOn 2026-12-29T22:45:02Z ; écart 23:07:34 (délai minimal levé, politique, section 3)
+{
+ "verifier": {
+  "id": "https://supply-chain.example/verifiers/replay-poc-administrateur-unique@v1",
+  "version": {
+   "buildkit": "buildkitd github.com/moby/buildkit v0.25.2 dcc0fe5e96ae78919b30057d0804c52f13a2eb7e",
+   "go": "go1.26.11",
+   "verifier_image.py": "00ab8e818e4d5150104e9d28102354f7bb300d00cdffed1dbc19b314e435236b",
+   "rebuild.sh": "b9ca626935fe3ca270903169b7a521f0c0bfd3a568e427d8c3442a4d2c7682fe",
+   "vsa.py": "0a7629b7413a75f5c6b20bf631b94e5b2a8f241970e4a8db45bbb5e150795562"
+  }
+ },
+ "timeVerified": "2026-12-30T21:52:36Z",
+ "resourceUri": "oci://sc-stockage.poc.test:5000/builds/caddy@sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54",
+ "policy": {
+  "uri": "https://github.com/gigi206/supply-chain/blob/491ac2f37ae9cf8ceca09dc9fdeaeaa9f6cee77f/poc/bricks/21-applications/rejeu-caddy/politique-replay-caddy.md",
+  "digest": {
+   "sha256": "c24e150522cd2bda74cd4a34207bc3c030f9c896ebb9861f2b784739ff1501f2"
+  }
+ },
+ "inputAttestations": [
+  {
+   "uri": "oci://sc-stockage.poc.test:5000/horodatage/bundles@sha256:a7f335296dec8626d0f20a2f92c09413d67429ff172f7c4512b50d08dbfb28d9",
+   "digest": {
+    "sha256": "a7f335296dec8626d0f20a2f92c09413d67429ff172f7c4512b50d08dbfb28d9"
+   }
+  }
+ ],
+ "verificationResult": "PASSED",
+ "verifiedLevels": [
+  "SLSA_BUILD_LEVEL_3",
+  "POC_REPLAY_BIT_IDENTIQUE"
+ ],
+ "slsaVersion": "1.2"
+}
+## signature (dans la VM, unshare -rn ; clé du domaine de la 10)
+signing-config sans service : code 0 ; {'mediaType': 'application/vnd.dev.sigstore.signingconfig.v0.2+json', 'rekorTlogConfig': {}, 'tsaConfig': {}}
+attest-blob : code 0
+verify-blob-attestation, clé du domaine : code 0 ; Verified OK
+bundle : application/vnd.dev.sigstore.bundle.v0.3+json ; tlog : None ; horodatage : None ; énoncé identique à enonce.json : True
+f49bdb2c4733381cac20c684f61b6aa1e9b76f9cc4a00bd8954a5e11e5c4f7ca  enonce.json
+deea7ae55c4a01e2c177741916e4c3e1680d5f0b2923789b2f8e0a77c59771f2  vsa.bundle.json
+## copies archivées
+f49bdb2c4733381cac20c684f61b6aa1e9b76f9cc4a00bd8954a5e11e5c4f7ca  caddy-rv-vsa-enonce.json
+deea7ae55c4a01e2c177741916e4c3e1680d5f0b2923789b2f8e0a77c59771f2  caddy-rv-vsa.bundle.json
+# fin 2026-12-30T22:00:39Z, code 0

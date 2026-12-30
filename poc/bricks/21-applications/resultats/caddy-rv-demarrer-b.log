@@ -1,0 +1,12 @@
+# caddy-rv-domaine.sh demarrer-b, 2026-12-30T21:50:09Z, HEAD 491ac2f3, script 073afa0187c8802b
+accord du propriétaire, recopié : « Oui, 2026-12-30T19:53:20Z ; délai de 24 h levé, 2, 2026-12-30T21:46:57Z »
+## avant : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; sc-replay éteinte ; réseau supply-chain-poc actif ; réseau supply-chain-replay inactif ; mémoire disponible 45590 Mo
+  sc-replay : 6144 Mo ; autostart disable
+Once:
+mémoire : 45590 Mo disponibles, seuil 14644 (VM 6144 + croissance 0 + autres 5500 + marge 3000) ; /home : 31303 Mo libres, seuil 15360
+OK   seuils de l'hôte
+réseau supply-chain-replay démarré à 2026-12-30T21:50:09Z
+sc-replay : démarrée à 2026-12-30T21:50:09Z
+OK   ssh de sc-replay (clé d'hôte attendue) : 11 s
+## après : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; sc-replay allumée ; réseau supply-chain-poc actif ; réseau supply-chain-replay actif ; mémoire disponible 43271 Mo
+# fin 2026-12-30T21:50:20Z, code 0

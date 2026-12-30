@@ -1,0 +1,46 @@
+{
+ "_type": "https://in-toto.io/Statement/v1",
+ "subject": [
+  {
+   "name": "sc-stockage.poc.test:5000/builds/caddy",
+   "digest": {
+    "sha256": "df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54"
+   }
+  }
+ ],
+ "predicateType": "https://slsa.dev/verification_summary/v1",
+ "predicate": {
+  "verifier": {
+   "id": "https://supply-chain.example/verifiers/replay-poc-administrateur-unique@v1",
+   "version": {
+    "buildkit": "buildkitd github.com/moby/buildkit v0.25.2 dcc0fe5e96ae78919b30057d0804c52f13a2eb7e",
+    "go": "go1.26.11",
+    "verifier_image.py": "00ab8e818e4d5150104e9d28102354f7bb300d00cdffed1dbc19b314e435236b",
+    "rebuild.sh": "b9ca626935fe3ca270903169b7a521f0c0bfd3a568e427d8c3442a4d2c7682fe",
+    "vsa.py": "0a7629b7413a75f5c6b20bf631b94e5b2a8f241970e4a8db45bbb5e150795562"
+   }
+  },
+  "timeVerified": "2026-12-30T21:52:36Z",
+  "resourceUri": "oci://sc-stockage.poc.test:5000/builds/caddy@sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54",
+  "policy": {
+   "uri": "https://github.com/gigi206/supply-chain/blob/491ac2f37ae9cf8ceca09dc9fdeaeaa9f6cee77f/poc/bricks/21-applications/rejeu-caddy/politique-replay-caddy.md",
+   "digest": {
+    "sha256": "c24e150522cd2bda74cd4a34207bc3c030f9c896ebb9861f2b784739ff1501f2"
+   }
+  },
+  "inputAttestations": [
+   {
+    "uri": "oci://sc-stockage.poc.test:5000/horodatage/bundles@sha256:a7f335296dec8626d0f20a2f92c09413d67429ff172f7c4512b50d08dbfb28d9",
+    "digest": {
+     "sha256": "a7f335296dec8626d0f20a2f92c09413d67429ff172f7c4512b50d08dbfb28d9"
+    }
+   }
+  ],
+  "verificationResult": "PASSED",
+  "verifiedLevels": [
+   "SLSA_BUILD_LEVEL_3",
+   "POC_REPLAY_BIT_IDENTIQUE"
+  ],
+  "slsaVersion": "1.2"
+ }
+}

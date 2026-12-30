@@ -354,3 +354,8 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 - **Mesuré dans la plateforme** : construction lancée depuis la déclaration, enregistrée avant ; même image qu'à la première construction.
 - **Mesuré à la vraie porte** : avec la liste posée et la source déclarée, plus aucune violation des règles de provenance pour caddy. La porte le refuse encore, faute de scan et de VSA.
 - **Limite inchangée** : la provenance ne cite pas la déclaration. **Non fait** : le rejeu compté, le scan, la VSA et le refus d'une autre source par la vraie porte. L'ADR reste Proposé.
+
+**Additif du 30/12/2026, 22:01 UTC : caddy rejoué dans le domaine indépendant, attestation signée** ([rejeu](../../poc/bricks/21-applications/resultats/caddy-rv-rebuild.log), [signature](../../poc/bricks/21-applications/resultats/caddy-rv-vsa.log)).
+- **Mesuré dans la VM de rejeu** : réseau coupé, un projet tiers au code non modifié redonne la même image au bit près que la plateforme.
+- **Dérogation** : 23 h 07 min après la construction, et non 24 h, sur décision du propriétaire pour cette image. La règle du projet ne change pas.
+- **Non fait** : la publication de l'attestation, le scan, et la vraie porte avec son refus d'une autre source. L'ADR reste Proposé.

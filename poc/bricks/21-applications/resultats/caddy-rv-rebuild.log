@@ -1,0 +1,68 @@
+# rejeu-caddy.sh rebuild, 2026-12-30T21:50:24Z, HEAD 491ac2f3, script 0b07e41a32514536
+## délai : 1385 min depuis la fin du build (2026-12-29T22:45:02Z)
+OK   place libre dans la VM : 10873 Mo (8600 exigés)
+rebuild.sh transporté : sha256 local b9ca626935fe3ca270903169b7a521f0c0bfd3a568e427d8c3442a4d2c7682fe ; dans la VM b9ca626935fe3ca270903169b7a521f0c0bfd3a568e427d8c3442a4d2c7682fe
+## interface de sc-replay côté hôte : vnet98
+en cas d'arrêt de ce script lien coupé : virsh -c qemu:///system domif-setlink sc-replay vnet98 up
+Running as unit: caddyrv-rebuild.service; invocation ID: 73d24cf498bb47b98f8ff33fd9efca83
+lien coupé à 2026-12-30T21:50:28Z (down)
+compteurs avant le lancement : rx_bytes=56711 rx_packets=184 rx_errs=0 rx_drop=0 tx_bytes=33890 tx_packets=150 tx_errs=0 tx_drop=0 = 
+compteurs juste après la coupure : rx_bytes=62528 rx_packets=206 rx_errs=0 rx_drop=0 tx_bytes=39187 tx_packets=172 tx_errs=0 tx_drop=0 = 
+compteurs juste avant le rétablissement (600 s plus tard) : rx_bytes=101168 rx_packets=561 rx_errs=0 rx_drop=0 tx_bytes=39187 tx_packets=172 tx_errs=0 tx_drop=0 = 
+OK   sortie de la VM inchangée pendant la coupure (tx_bytes=39187 tx_packets=172 )
+lien rétabli à 2026-12-30T22:00:29Z
+## sortie de rebuild.sh : code 0
+## résultat (écrit dans la VM)
+debut=2026-12-30T21:50:28Z
+porteuse_enp1s0=0
+sortie_invite_debut=enp1s0 tx_packets=172 tx_bytes=39187 
+version=v2.11.9
+preparer_entrees_digest=OK 3883ee292b2c12c79f08d0da9957585742b72795f1a9b38617a7f1e8f33d4250
+recette_git_archive=OK
+recette_fermeture_deps=OK
+recette_version_tag=OK
+contexte=commit 0d98caea58f794f88e709b1bef2880996a471bca ; fermeture 1192 fichiers
+env_image_de_build=ENV PATH=/usr/local/go/bin:/bin HOME=/tmp CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOSUMDB=off
+buildkit=buildkitd github.com/moby/buildkit v0.25.2 dcc0fe5e96ae78919b30057d0804c52f13a2eb7e
+image_de_build_domaine=sha256:0fd3ae1afa727b472a8bb97477bdff8bf24cf4544f96a398bd0cc3736fb0a472 (25 s)
+image_reconstruite=sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54 (77 s)
+sujet_provenance=sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
+verdict=PASSED
+fin_image=2026-12-30T21:52:36Z
+binaire_image=dbc6eaec57d71e9fd300755fe742337281bc774fc65495113ac0312eaee65232
+binaire_go_build=dbc6eaec57d71e9fd300755fe742337281bc774fc65495113ac0312eaee65232
+options_go_build=identiques au RUN du Dockerfile signé
+second_moteur=fait
+sortie_invite_fin=enp1s0 tx_packets=172 tx_bytes=39187 
+porteuse_fin=enp1s0=0 
+fin=2026-12-30T21:53:26Z
+sortie=code 0
+OK   rebuild terminé (2026-12-30T21:53:26Z) avant le rétablissement du lien (2026-12-30T22:00:29Z)
+## journal (fin)
+go: downloading go.opentelemetry.io/auto/sdk v1.2.1
+go: downloading github.com/mitchellh/reflectwalk v1.0.2
+go: downloading github.com/dlclark/regexp2/v2 v2.8.0
+go: downloading github.com/google/certificate-transparency-go v1.3.3
+go: downloading filippo.io/bigmod v0.1.0
+go: downloading github.com/cenkalti/backoff/v5 v5.0.3
+go: downloading github.com/grpc-ecosystem/grpc-gateway/v2 v2.30.0
+go: downloading github.com/mgutz/ansi v0.0.0-20200706080929-d51e80ef957d
+go: downloading github.com/mattn/go-colorable v0.1.15
+go: downloading github.com/shurcooL/sanitized_anchor_name v1.0.0
+go: downloading github.com/mattn/go-isatty v0.0.24
+go: downloading github.com/googleapis/gax-go/v2 v2.25.0
+go: downloading cloud.google.com/go/auth v0.23.3
+go: downloading cloud.google.com/go/auth/oauth2adapt v0.2.8
+go: downloading cloud.google.com/go/compute/metadata v0.9.1
+go: downloading github.com/googleapis/enterprise-certificate-proxy v0.3.22
+go: downloading github.com/google/s2a-go v0.1.10
+binaire_image=dbc6eaec57d71e9fd300755fe742337281bc774fc65495113ac0312eaee65232
+binaire_go_build=dbc6eaec57d71e9fd300755fe742337281bc774fc65495113ac0312eaee65232
+options_go_build=identiques au RUN du Dockerfile signé
+second_moteur=fait
+sortie_invite_fin=enp1s0 tx_packets=172 tx_bytes=39187 
+porteuse_fin=enp1s0=0 
+fin=2026-12-30T21:53:26Z
+sortie=code 0
+bilan : PASSED, lien coupé, fini avant le rétablissement
+# fin 2026-12-30T22:00:30Z, code 0
