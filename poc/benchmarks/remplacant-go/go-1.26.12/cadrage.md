@@ -231,3 +231,24 @@ Il faut encore écrire les variantes de `porte-taches.sh` et de `scan-cible.sh` 
   après la poussée. Elle est prévenue du dépôt et de l'étiquette touchés.
 - **Traces** : à 09:14:20Z, Alloy avait lu 7 lignes du journal d'audit de Zot. Leur contenu n'a pas été relu dans Loki : la requête demande la
   clé `controle.key`, que l'accord ne nommait pas.
+
+## Étape I4 préparée à sec (prédictions, 2026-12-30T11:28:13Z)
+
+**Décision du propriétaire** : « Oui » à « Voulez-vous passer aussi les images d'essai de la brique 08 en Go 1.26.12 : « Oui, un seul digest » […] ? ».
+
+Trois objets à signer : les tâches `construire-image` et `publier-essai`, et la pipeline `sample-app` qui cite la première. Trois scripts :
+`signer-taches.sh` (hôte seul, lit la clé des tâches), `pousser-taches.sh` (Zot, lit `poc-ecriture`), `correctif-liste.py` (correctif de la
+principale : signatures versionnées et liste revue).
+
+- **S-1**, témoins : les trois objets rendus avec les valeurs de Go 1.26.11 égalent ceux en service, signature exceptée ; leurs signatures sont
+  acceptées par la clé publique des tâches ; leurs bundles redonnent `4dcbc4b7`, `17b50c7c` et `2f0961fe` dans un Zot jetable.
+- **S-2** : lignes changées, signature exceptée : 2 pour `construire-image`, 1 pour `publier-essai`, 2 pour la pipeline. Rien d'autre.
+- **S-3** : une valeur remise à l'ancienne après signature est refusée ; deux poussées d'un même fichier donnent le même digest.
+- **S-4** : rien n'est écrit dans le dossier de sortie sans accord, avec une mauvaise clé, ou au moindre écart.
+- **S-5**, `pousser-taches.sh` : les trois bundles arrivent sous `go1.26.12` aux digests calculés ; étiquette déjà prise ou fichier modifié
+  depuis la signature : rien n'est poussé ; les étiquettes présentes ne bougent pas.
+- **S-6**, `correctif-liste.py` : liste revue de 30 à 32 références, aucune retirée ; la neuve de `publier-essai` est la première sous sa clé
+  (`preuves.sh:1210` la lit) ; `ec opa test` passe 39 sur 39, avant et après.
+
+Corrections de ce qui précède : le cas de posture `param-en-trop-par-bundle.yaml` **n'a pas à changer** (la 07c l'avait établi : sa référence n'est
+jamais tirée). Et `construction.sh taches` refuserait aujourd'hui : `03/f2/fermeture-1.digest` manque dans le cache de l'hôte.
