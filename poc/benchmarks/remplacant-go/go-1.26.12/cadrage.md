@@ -694,3 +694,23 @@ le vrai script hors de git. Corrigé : clone local jetable, et chargement du vra
 - **Place** : la construction du 30/12 n'a pris que 78 Mio (5 401 puis 5 323 libres). Les 600 Mio restent une marge pour chacune des deux, faites l'une après l'autre. Avec 4 992 Mio libres,
   le relevé refuse ; il en faut 5 105. Rien n'est à purger sans accord ; mesurer d'abord pendant la partie A.
 - La partie A n'attend pas la partie B, mais la B exige un scan de `96f729be` de six jours au plus.
+
+### Partie A : faite le 30/12/2026 (note de 2026-12-30T22:20:16Z)
+
+| Étape | Journal | Résultat |
+|---|---|---|
+| allumage 22:01:11Z, reprise | [allumage](resultats/bascule-scan-allumage.log), [reprise](resultats/bascule-scan-reprise.log) | 2, 0 écart |
+| relevé seul | [relevé](resultats/bascule-scan-releve.log) | 12, 0 écart |
+| `cible fraicheur entrees`, 22:13:52 à 22:18:01Z | [journal](resultats/bascule-scan-cible-fraicheur-entrees.log) | 29, **1 écart**, sur le deb (plus bas) |
+| écriture dans Zot, lue dans Loki | [loki](resultats/bascule-scan-loki.log) | 1, 0 écart |
+| unités, alertes, Jobs, extinction 22:19:58Z | [état](resultats/bascule-scan-etat.log) | relevé |
+
+- **B-1 tenue** : trois `IMAGE` changées, spec relue identique au rendu.
+- **B-2 tenue** : VEX vérifié et **retenu par le vrai scanner**, 6 entrées, 5 écartées, 0 KEV, seule `GO-2026-6824` reste. Scan `builds/scan/sample-app@412cd9e3…`, publié à 22:16:43Z.
+- **B-3 tenue** : une ligne changée ; horodatage de la série = dernier scan de `96f729be`.
+- **B-4 tenue pour l'image, en écart pour le deb.** 44 séries, égales au scan relu. Mais `verif` compte les lignes de Loki **sur 24 h**, et le dernier scan du deb date du 29/12 à 17:31Z : 0 ligne au lieu de 11,
+  0 document au lieu de 2. [Relu sur 72 h](resultats/bascule-scan-ecart-deb.log) : les 11 lignes et les 2 documents y sont, émis le 29/12 à 17:46:02Z. Ni la bascule ni le deb ne sont en cause ; je n'avais pas prévu
+  cette limite de `verif`. L'écart a arrêté l'étape avant son dernier contrôle (`SCANS` de `entrees-scan`), lu à part : `96f729be` et `17cc214b`, conforme.
+- **Alertes déclenchées** à l'extinction : `ScanEnRetard` du deb (temps VM éteintes) et `MiroirEnRetard`. Celle de l'image n'y est plus.
+- **`f5e6bcb0`, encore produite par le gabarit en service, n'est plus scannée** : dernier scan le 29/12 à 17:28:41Z, refusée par la porte après le 05/01/2027 à cette heure.
+- **Place sur `sc-build`** : 4 990 Mio libres ; il en manque 115 pour la partie B. Les volumes d'anciennes exécutions occupent 9 068 Mio, dont 76 pour `go-1-26-12-sample-app-1` (cette session).

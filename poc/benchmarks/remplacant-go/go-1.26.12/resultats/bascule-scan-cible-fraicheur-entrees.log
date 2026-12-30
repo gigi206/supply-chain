@@ -1,0 +1,118 @@
+## cible, début 2026-12-30T22:13:52Z, 001a0509
+accord du propriétaire : « Oui, après la fin du rejeu de caddy »
+OK   nœuds prêts : 3
+OK   OpenBao : descellé
+OK   Jobs de scan actifs, runs Tekton en cours : 0 0
+OK   CronJob : IMAGE en place : f5e6bcb0,f5e6bcb0,f5e6bcb0
+OK   CronJob rendu : IMAGE : 96f729be,96f729be,96f729be
+OK   CronJob rendu : lignes changées : 6
+OK   remplacement admis à blanc par le serveur : cronjob.batch/scan-sample-app
+OK   VEX publiés pour l'image neuve : 1
+     scans publiés : image neuve 1, image en service 2, dernier 2026-12-29T17:28:41Z
+OK   base Grype la plus récente, 2026-12-30 : 3 jours au plus : oui
+OK   fraicheur-scan, SCANS en place : builds/scan/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 builds/scan/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   entrees-scan, SCANS en place : builds/scan/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 builds/scan/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   drop-ins de fraicheur-scan : s6a-deb.conf
+OK   CronJob relu : IMAGE : 96f729be,96f729be,96f729be
+OK   CronJob relu : spec = rendu : oui
+== Job scan-sample-app-go12612-221353, 2026-12-30T22:13:53Z, DEPUIS=1798668833
+     PUBLIE|sc-stockage.poc.test:5000/builds/scan/sample-app@sha256:412cd9e37d2871654fbbe61f65ade6bc584c937e392b86aac4300dbceb7a3f91, referrer de sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+     BASE|2026-12-30, sc-stockage.poc.test:5000/vulndb/grype@sha256:209412578de3a5d7e36054bd75e636c068980b5755b631b2c28e116ab1518290, empreinte sha256:6e65f39f5f7d065759e0740004276fe2db30208feae749baeb7a422c10e191df, 2 s
+     VEX|1 énoncé(s) vérifié(s), 1 retenu(s), 0 rejeté(s)|sc-stockage.poc.test:5000/builds/vex/sample-app|cosign code 0
+     SCAN|sc-stockage.poc.test:5000/builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911, 6 vulnérabilités, 0 KEV, 5 écartée(s) par un VEX, 3 s
+OK   Job terminé : Complete
+OK   VEX vérifiés, retenus, rejetés ; replis : 1 1 0 ; 0
+OK   sujet du scan : sc-stockage.poc.test:5000/builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+OK   scan publié = le plus récent de l'image neuve : sha256:412cd9e37d2871654fbbe61f65ade6bc584c937e392b86aac4300dbceb7a3f91
+OK   scan : empreinte et signature du scanner : valides
+OK   entrées, KEV, écartées : 6 0 5
+OK   entrées sans VEX : GO-2026-6824
+## cible, fin 2026-12-30T22:16:55Z : 21 contrôles, 0 écart(s)
+## fraicheur, début 2026-12-30T22:16:55Z, 001a0509
+accord du propriétaire : « Oui, après la fin du rejeu de caddy »
+OK   fraicheur-scan, SCANS en place : builds/scan/sample-app@sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7 builds/scan/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   drop-in rendu : lignes changées : 1
+OK   drop-in installé = rendu : 0780cee67eb68f5edb015897bf226ddb1927a5200a128c9facbd099813cd3cfe
+OK   passage de fraicheur-scan ; timer : success active
+OK   fraicheur-scan, SCANS après : builds/scan/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 builds/scan/sample-app-deb@sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6
+OK   horodatage de la série = dernier scan de l'image neuve : 2026-12-30T22:16:41Z
+## fraicheur, fin 2026-12-30T22:16:56Z : 27 contrôles, 0 écart(s)
+## entrees, début 2026-12-30T22:16:56Z, 001a0509
+accord du propriétaire : « Oui, après la fin du rejeu de caddy »
+== entrees-scan.sh pose
+     début : 2026-12-30T22:16:57Z, étape pose, entrees-scan.py 9a43286a7bc87c0b…
+     OK   deux artefacts dans SCANS : 2
+     OK   entrees-scan.py installé identique : 9a43286a7bc87c0bae798b9c6733f07e248108767c96471e384ed75767e3197b
+     OK   résultat du premier passage : success
+     OK   timer actif : active
+     ## premier passage : résumé et nombre de lignes d'entrée au journal (lignes elles-mêmes non archivées)
+     entrées builds/scan/sample-app=6@2026-12-30T22:16:37.076883948Z (liste émise) builds/scan/sample-app-deb=11@2026-12-29T17:31:56.436373391Z
+     entrees-scan.service: Deactivated successfully.
+     Finished entrees-scan.service - Entrées du scan signé en métriques et dans le journal (brique 07b, tranche 1).
+     lignes d'entrée : 95
+     ## séries écrites
+       scan_entrees{depot="builds/scan/sample-app",gravite="Critical"} 0
+       scan_entrees{depot="builds/scan/sample-app",gravite="High"} 1
+       scan_entrees{depot="builds/scan/sample-app",gravite="Medium"} 3
+       scan_entrees{depot="builds/scan/sample-app",gravite="Low"} 0
+       scan_entrees{depot="builds/scan/sample-app",gravite="Negligible"} 0
+       scan_entrees{depot="builds/scan/sample-app",gravite="Unknown"} 2
+       scan_entrees{depot="builds/scan/sample-app",gravite="autre"} 0
+       scan_entrees_vex{depot="builds/scan/sample-app",gravite="Critical"} 0
+       scan_entrees_vex{depot="builds/scan/sample-app",gravite="High"} 1
+       scan_entrees_vex{depot="builds/scan/sample-app",gravite="Medium"} 3
+       scan_entrees_vex{depot="builds/scan/sample-app",gravite="Low"} 0
+       scan_entrees_vex{depot="builds/scan/sample-app",gravite="Negligible"} 0
+       scan_entrees_vex{depot="builds/scan/sample-app",gravite="Unknown"} 1
+       scan_entrees_vex{depot="builds/scan/sample-app",gravite="autre"} 0
+       scan_entrees_kev{depot="builds/scan/sample-app"} 0
+       scan_entrees_kev_vex{depot="builds/scan/sample-app"} 0
+       scan_entrees_avec_correctif{depot="builds/scan/sample-app"} 6
+       scan_entrees_scanne_timestamp_seconds{depot="builds/scan/sample-app"} 1798668997
+       scan_vex_documents{depot="builds/scan/sample-app"} 1
+       scan_vex_rejetes{depot="builds/scan/sample-app"} 0
+       scan_vex_ecartees_sans_exemption{depot="builds/scan/sample-app"} 0
+       scan_vex_repli{depot="builds/scan/sample-app"} 0
+       scan_entrees{depot="builds/scan/sample-app-deb",gravite="Critical"} 0
+       scan_entrees{depot="builds/scan/sample-app-deb",gravite="High"} 4
+       scan_entrees{depot="builds/scan/sample-app-deb",gravite="Medium"} 4
+       scan_entrees{depot="builds/scan/sample-app-deb",gravite="Low"} 1
+       scan_entrees{depot="builds/scan/sample-app-deb",gravite="Negligible"} 0
+       scan_entrees{depot="builds/scan/sample-app-deb",gravite="Unknown"} 2
+       scan_entrees{depot="builds/scan/sample-app-deb",gravite="autre"} 0
+       scan_entrees_vex{depot="builds/scan/sample-app-deb",gravite="Critical"} 0
+       scan_entrees_vex{depot="builds/scan/sample-app-deb",gravite="High"} 1
+       scan_entrees_vex{depot="builds/scan/sample-app-deb",gravite="Medium"} 3
+       scan_entrees_vex{depot="builds/scan/sample-app-deb",gravite="Low"} 0
+       scan_entrees_vex{depot="builds/scan/sample-app-deb",gravite="Negligible"} 0
+       scan_entrees_vex{depot="builds/scan/sample-app-deb",gravite="Unknown"} 1
+       scan_entrees_vex{depot="builds/scan/sample-app-deb",gravite="autre"} 0
+       scan_entrees_kev{depot="builds/scan/sample-app-deb"} 0
+       scan_entrees_kev_vex{depot="builds/scan/sample-app-deb"} 0
+       scan_entrees_avec_correctif{depot="builds/scan/sample-app-deb"} 11
+       scan_entrees_scanne_timestamp_seconds{depot="builds/scan/sample-app-deb"} 1798565516
+       scan_vex_documents{depot="builds/scan/sample-app-deb"} 2
+       scan_vex_rejetes{depot="builds/scan/sample-app-deb"} 0
+       scan_vex_ecartees_sans_exemption{depot="builds/scan/sample-app-deb"} 0
+       scan_vex_repli{depot="builds/scan/sample-app-deb"} 0
+     OK   séries écrites : 44
+     -> Overall exposure level for entrees-scan.service: 2.9 OK :-)
+     fraicheur-scan, pour comparer : -> Overall exposure level for fraicheur-scan.service: 2.9 OK :-)
+     fin : 2026-12-30T22:17:00Z, bilan : tenu
+OK   entrees-scan.sh pose : code, KO : 0 0
+== entrees-scan.sh verif
+     début : 2026-12-30T22:18:00Z, étape verif, entrees-scan.py 9a43286a7bc87c0b…
+     ## Prometheus, lu par l'auditeur
+     OK   séries scan_entrees* et scan_vex* dans Prometheus : 44
+     OK   builds/scan/sample-app : séries de Prometheus = jq (g=High 1, g=Medium 3, g=Unknown 2, vex g=High 1, vex g=Medium 3, vex g=Unknown 1, correctif 6, scanne 1798668997, vex_documents 1)
+     ## Loki, lu par l'auditeur, en comptes : builds/scan/sample-app
+     OK   lignes de builds/scan/sample-app dans Loki pour ce scan (clé scanne), sur 24 h : 6
+     OK   documents VEX de builds/scan/sample-app dans Loki pour ce scan, sur 24 h : 1
+     OK   builds/scan/sample-app-deb : séries de Prometheus = jq (g=High 4, g=Medium 4, g=Low 1, g=Unknown 2, vex g=High 1, vex g=Medium 3, vex g=Unknown 1, correctif 11, scanne 1798565516, vex_documents 2)
+     ## Loki, lu par l'auditeur, en comptes : builds/scan/sample-app-deb
+     KO   lignes de builds/scan/sample-app-deb dans Loki pour ce scan (clé scanne), sur 24 h :  (attendu : 11)
+     KO   documents VEX de builds/scan/sample-app-deb dans Loki pour ce scan, sur 24 h : 0 (attendu : 2)
+     lignes de résumé dans Loki sur 24 h : 8
+     fin : 2026-12-30T22:18:01Z, bilan : KO
+KO   entrees-scan.sh verif : code, KO : 1 2 (attendu 0 0)
+## entrees, fin 2026-12-30T22:18:01Z : 29 contrôles, 1 écart(s)

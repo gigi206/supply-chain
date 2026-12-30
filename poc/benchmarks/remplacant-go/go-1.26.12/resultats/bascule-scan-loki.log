@@ -1,0 +1,4 @@
+## loki, début 2026-12-30T22:18:19Z, 001a0509
+OK   Loki, manifestes sous /v2/builds/scan/sample-app/ : poc-scan=1 201
+       2026-12-30T22:16:43Z poc-scan /v2/builds/scan/sample-app/manifests/sha256:412cd9e37d2871654fbbe61f65ade6bc584c937e392b86aac4300dbceb7a3f91 201
+## loki, fin 2026-12-30T22:18:19Z : 1 contrôles, 0 écart(s)

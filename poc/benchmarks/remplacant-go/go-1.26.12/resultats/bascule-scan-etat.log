@@ -1,0 +1,29 @@
+2026-12-30T22:18:19Z
+== unités
+fraicheur-scan : @sha256:96f729be @sha256:17cc214b active
+entrees-scan : @sha256:96f729be @sha256:17cc214b active
+== alertes
+firing MiroirEnRetard  depuis 2026-12-30T22:02:07
+firing ScanEnRetard builds/scan/sample-app-deb depuis 2026-12-30T22:02:07
+== jobs de scan
+s-16-d12-manuel réussi=1 échec=0 actif=0
+s-16-u24-manuel réussi=1 échec=0 actif=0
+scan-sample-app-29955450 réussi=0 échec=1 actif=0
+scan-sample-app-29968410 réussi=0 échec=1 actif=0
+scan-sample-app-29969850 réussi=0 échec=1 actif=0
+scan-sample-app-deb-29952675 réussi=0 échec=1 actif=0
+scan-sample-app-deb-29954115 réussi=0 échec=1 actif=0
+scan-sample-app-deb-29955555 réussi=0 échec=1 actif=0
+scan-sample-app-deb-29972835 réussi=1 échec=0 actif=0
+scan-sample-app-deb-vex-172100 réussi=1 échec=0 actif=0
+scan-sample-app-deb-vex-172846 réussi=1 échec=0 actif=0
+scan-sample-app-deb12-29949915 réussi=1 échec=0 actif=0
+scan-sample-app-deb12-29952795 réussi=0 échec=1 actif=0
+scan-sample-app-deb12-29954235 réussi=0 échec=1 actif=0
+scan-sample-app-deb12-29955675 réussi=0 échec=1 actif=0
+scan-sample-app-go12612-221353 réussi=1 échec=0 actif=0
+scan-sample-app-vex-171709 réussi=1 échec=0 actif=0
+scan-sample-app-vex-172554 réussi=1 échec=0 actif=0
+== runs en cours
+0
+extinction demandée à 2026-12-30T22:18:26Z ; VM encore allumées : [] à 2026-12-30T22:19:58Z
