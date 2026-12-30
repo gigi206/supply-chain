@@ -1,0 +1,44 @@
+# rejeu-caddy.sh verifier, 2026-12-30T09:14:14Z, HEAD f3143567, script 9e1c079e7eb8c4f7
+00ab8e818e4d5150104e9d28102354f7bb300d00cdffed1dbc19b314e435236b  verifier_image.py
+## ancres de confiance (copiées depuis le dépôt)
+  815d0fbebf2c43491e8ed7668ec36049e8538c6e6b4a4192f790c4004344c6a3  chains.pub
+  0d27011c17322405b46fbba73bb65c7773c093e14d38f66be4cd511a18f67600  tsa-chaine.pem
+OK   racine de confiance de la TSA construite dans la VM
+OK   digest du sujet transporté : df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
+## bundles horodatés : vérifiés hors réseau (clé de Chains, sujet, jeton de la TSA)
+OK   bundle-919f35dc2e5caa14 : vérifié ; invocationId 3c5d567a-f4bc-4003-a791-27c89426ad34 ; jeton de la TSA : Dec 29 22:46:06 2026 GMT
+OK   bundle-aac2d288e855b54f : vérifié ; invocationId b1c8f209-b86f-4c99-a13f-0ccd61c37c5f ; jeton de la TSA : Dec 29 22:45:06 2026 GMT
+bundles vérifiés : 2 sur 2
+OK   provenance 3c5d567a-f4bc-4003-a791-27c89426ad34 extraite d'un bundle vérifié
+## politique, section 1 (provenance vérifiée)
+OK   _type https://in-toto.io/Statement/v1
+OK   predicateType https://slsa.dev/provenance/v1
+OK   builder.id https://supply-chain.example/builders/tekton-chains@v1
+OK   buildType https://tekton.dev/chains/v2/slsa-tekton
+OK   sujet = image rejouée
+OK   entrée construire-image déclarée : {'sha256': '37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b'}
+OK   entrée preparer-entrees déclarée : {'sha256': '3883ee292b2c12c79f08d0da9957585742b72795f1a9b38617a7f1e8f33d4250'}
+OK   entrée fermeture déclarée : {'sha256': '175d4bc4b07fe7aaeb39644a263dbaa4f659072296c4180de0a37be50094b15a'}
+OK   entrée builder-go-voie-d déclarée : {'sha256': '8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7'}
+OK   entrée /workspace/caddy.git déclarée : {'sha1': '0d98caea58f794f88e709b1bef2880996a471bca'}
+## digests des entrées transportées, recalculés
+OK   construire-image : transporté 37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b
+OK   preparer-entrees : transporté 3883ee292b2c12c79f08d0da9957585742b72795f1a9b38617a7f1e8f33d4250
+OK   fermeture : transporté 175d4bc4b07fe7aaeb39644a263dbaa4f659072296c4180de0a37be50094b15a
+OK   builder-go-voie-d : transporté 8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+## version : paramètre des TaskRun signés, jamais lue dans le transport
+OK   version donnée aux deux tâches : {'preparer': ['v2.11.9'], 'construire': ['v2.11.9']}
+## commit
+OK   bundle git cohérent (git bundle verify, dans le dépôt cloné)
+OK   tag v2.11.9 : commit 0d98caea58f794f88e709b1bef2880996a471bca
+OK   arbre de travail extrait au commit déclaré, propre
+## recette (bundle construire-image vérifié)
+OK   Dockerfile : sha256 df501707393a40dff997eb25256157d4a068c6ea2fed85ceef662d9816300735, contrôlé par la tâche : df501707393a40dff997eb25256157d4a068c6ea2fed85ceef662d9816300735
+OK   options de buildctl : buildctl --addr unix:///tmp/run/bk.sock build --frontend dockerfile.v0 --no-cache --opt build-arg:SOURCE_DATE_EPOCH=0 --opt build-arg:VERSION="$VERSION" --local context="$e/src" --local dockerfile=/tmp/df --opt filename=Dockerfile --oci-layout magasin="$e/builder" --opt context:builder=oci-layout://magasin@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 --local deps="$e/deps" --opt context:deps=local:deps --output type=oci,dest=$(workspaces.sortie.path)/image.tar,rewrite-timestamp=true
+RUN : ['RUN --network=none --mount=type=bind,from=deps,target=/deps \\']
+## version de Go de l'image de build déclarée (vérifiée)
+OK   go1.26.11 ; toolchain du domaine : go1.26.11
+## heures du build
+finishedOn signé : 2026-12-29T22:45:02Z ; jeton de la TSA : Dec 29 22:46:06 2026 GMT
+## bilan : 0 KO
+# fin 2026-12-30T09:14:18Z, code 0

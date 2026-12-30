@@ -1,0 +1,8 @@
+# relevé en fin de séance A, 2026-12-30T09:17:11Z
+place libre (Mo) :4791M
+arrêts faute de mémoire (journal du noyau, ce démarrage) : 0
+2976	/home/replay/caddyrv
+3437	/var/lib/caddyrv-buildkit
+/dev/vda1 19953M 14303M 4791M 75% /
+inactive
+0

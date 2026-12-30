@@ -21,4 +21,6 @@
 - Un autre Go que 1.26.11 dans la VM arrête la séance : l'installer serait une autre question. La version de busybox est relevée, sans arrêter.
 - Vérifié à la lecture : les fichiers et les clés que le script de l'hôte lit dans la VM sont bien écrits par les outils, et la ligne de lancement est celle de la brique 10. Les deux n'ont jamais tourné ensemble.
 
+**Résultat (2026-12-30T09:17:49Z)** : DA-1 à DA-7 tenues, sans reprise ; détail dans le [README](../README.md).
+
 **Reprises prévues** : corriger un script non signé et rejouer l'étape, sur le même périmètre. Une VM reste allumée le temps de la correction. Tout autre changement est une nouvelle question.

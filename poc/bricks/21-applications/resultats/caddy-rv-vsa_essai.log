@@ -1,0 +1,31 @@
+# rejeu-caddy.sh vsa_essai, 2026-12-30T09:17:04Z, HEAD f3143567, script 9e1c079e7eb8c4f7
+e77259d3836abf1a38971e1195c52faed8898431fa0b67f29af19013df0536d4  politique-replay-caddy.md
+bed72afb690a5ddecf96f770271e63b41aa17f2d01a04bbb01ea357610822e88  vsa.py
+bed72afb690a5ddecf96f770271e63b41aa17f2d01a04bbb01ea357610822e88  vsa.py
+e77259d3836abf1a38971e1195c52faed8898431fa0b67f29af19013df0536d4  politique-replay-caddy.md
+## vsa.py (dans la VM, unshare -rn), sur le résultat de la répétition
+## résultat de la reconstruction (~/caddyrv/r4/resultat.txt)
+OK   verdict de R4 : PASSED
+OK   image reconstruite : sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54 (66 s)
+## provenance : bundle horodaté de l'invocation, revérifié ici
+OK   racine de confiance de la TSA construite ici
+OK   bundles de l'invocation 3c5d567a-f4bc-4003-a791-27c89426ad34 parmi 2 : ['bundle-919f35dc2e5caa14']
+OK   signature de Chains et jeton de la TSA du bundle (cosign verify-blob-attestation)
+OK   énoncé identique à la provenance vérifiée en R3
+## politique, sections 1 et 3 (niveaux et délai)
+OK   _type et predicateType
+OK   builder.id
+OK   buildType
+OK   sujet de la provenance
+KO   lien coupé au départ : porteuses ['1']
+KO   lien toujours coupé à la fin : porteuses ['1']
+OK   version reconstruite : v2.11.9
+KO   timeVerified 2026-12-30T09:16:09Z au moins 24 h après finishedOn
+REFUS : 3 condition(s) manquante(s), aucun énoncé écrit
+code 1
+aucun énoncé
+présent, non lu : /home/replay/vsa/cosign.key
+présent, non lu : /home/replay/vsa/cosign.pub
+présent, non lu : /home/replay/vsa/mot-de-passe
+bilan : refus attendu (3 KO : lien établi au départ et à la fin, et délai de 24 h s'il n'est pas écoulé), aucun énoncé, clé présente
+# fin 2026-12-30T09:17:05Z, code 0

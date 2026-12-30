@@ -296,7 +296,7 @@ Rien n'a tourné dans une VM, rien n'est signé, Zot n'est pas lu. [Dessin et pr
 2. L'inscription des deux tâches de caddy dans la liste revue. Sans elle, la porte refuse caddy, et sa déclaration aussi est refusée.
 3. Le correctif du scan.
 
-**Suite prévue** : une séance dans la VM de rejeu, sans rien signer ([déroulé et prédictions](resultats/d2-seance-a-predictions.md)). Elle commence par un nettoyage : la VM n'a sans doute plus la place.
+**Suite** : une séance dans la VM de rejeu, sans rien signer, faite le 30/12 (section suivante).
 
 **La déclaration de caddy manquait.** Le seuil demande une construction « depuis une déclaration approuvée ». Or la plateforme a construit caddy depuis les paramètres du PipelineRun : aucune déclaration n'était écrite. Elle l'est maintenant [en projet](exemples/caddy.json), avec le commit et la tâche réellement employés. Le contrôle la refuse avec la liste revue actuelle, et l'admet avec la tâche inscrite. Il faudra dire, au bilan, si une déclaration approuvée après coup suffit ou si caddy doit être reconstruit.
 
@@ -311,6 +311,30 @@ Rien n'a tourné dans une VM, rien n'est signé, Zot n'est pas lu. [Dessin et pr
 - Le banc du scan a été lancé avant son commit, sans prédiction écrite. Celui du rejeu a été modifié puis relancé avant commit pour les passages 2 et 3 des entrées et pour le témoin négatif.
 - Dix-sept lignes sur les interfaces réseau de l'hôte ont été retirées du journal `rebuild` après coup, avant son commit ; une ligne le signale à leur place.
 - Relu par le conseiller après les passages. Les corrections qui ont suivi, la porte réelle et la déclaration en projet ne sont pas relues.
+
+## Étape D : répétition dans la VM de rejeu (2026-12-30T09:17:49Z)
+
+Faite sur « 1 » (verbatim, 30/12/2026), réponse à « Je lance cette séance, suppression des quatre dossiers comprise ? ». [Déroulé et prédictions](resultats/d2-seance-a-predictions.md), écrits la veille : **DA-1 à DA-7 tenues**. Cette répétition **ne compte pas** comme rejeu : le lien réseau était établi, et les 24 h n'étaient pas écoulées.
+
+| N° | Résultat | Preuve |
+|---|---|---|
+| DA-1 | Go 1.26.11, BuildKit 0.25.2, outils et clé présents ; place insuffisante avant nettoyage (7 769 Mo pour 8 600 exigés) | [relevé](resultats/caddy-rv-releve.log) |
+| DA-2 | Dossiers de travail des rejeux Ubuntu 24.04 et Debian 12 supprimés dans la VM : 11 203 Mo libres | [journal](resultats/caddy-rv-nettoyer.log) |
+| DA-3 | Image, entrées et sources copiées depuis Zot et Forgejo, en anonyme ; deux bundles horodatés | [journal](resultats/caddy-rv-transporter.log) |
+| DA-4 | **Vraies signatures et horodatage de caddy vérifiés dans la VM**, sources tirées de Forgejo, version `v2.11.9` lue dans la provenance : 0 KO | [journal](resultats/caddy-rv-verifier.log) |
+| DA-5 | **Même image `df740531`**, même binaire `dbc6eaec` par les deux moteurs, en 2 min 26 s ; pic de mémoire de 5,1 Go, aucun arrêt faute de mémoire | [journal](resultats/caddy-rv-repetition.log), [relevé de fin](resultats/caddy-rv-fin-seance-a.log) |
+| DA-6 | Décision refusée pour les trois motifs attendus (lien au départ, lien à la fin, délai de 24 h) ; aucun énoncé écrit | [journal](resultats/caddy-rv-vsa_essai.log) |
+| DA-7 | Les deux VM éteintes sans arrêt forcé ; cluster resté éteint | [journal](resultats/caddy-rv-arreter-a.log) |
+
+**Place pour le rejeu compté** : 4 791 Mo libres à la fin. Le script efface d'abord la répétition, qui occupe environ 6,1 Go : il devrait en rester près de 10,9 Go, à relire ce jour-là.
+
+**Reste non essayé** : la coupure du lien pour caddy, la signature et la publication de la VSA, le scan, la porte réelle.
+
+**À dire**
+
+- L'image de build refaite dans la VM (`0fd3ae1a`) n'est pas celle du banc sur l'hôte (`f802eedf`). Elle n'entre pas dans le verdict, et l'image de caddy est la même avec trois images de build différentes. Cause non cherchée ; le busybox de l'hôte, employé au banc, en est une possible.
+- Une autre session a poussé une image dans Zot pendant la séance (étiquette neuve `go1.26.12` du dépôt `plateforme/builder-go-voie-d`), sur un accord qu'elle déclare tenir du propriétaire. Son heure annoncée recoupe le transport. Sans effet ici : tout est copié par digest, puis revérifié.
+- Le relevé de fin a été fait par une commande directe, absente du déroulé écrit : lecture seule, avec sudo pour le journal du noyau et la taille des dossiers.
 
 ## Étapes et estimation
 

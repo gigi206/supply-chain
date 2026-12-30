@@ -1,0 +1,19 @@
+# rejeu-caddy.sh transporter, 2026-12-30T09:14:03Z, HEAD f3143567, script 9e1c079e7eb8c4f7
+copié : builds/caddy@sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54 -> sujet
+copié : builds/caddy:sha256-df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54.att -> att
+copié : horodatage/bundles:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54-919f35dc2e5caa14 -> bundle-919f35dc2e5caa14
+copié : horodatage/bundles:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54-aac2d288e855b54f -> bundle-aac2d288e855b54f
+bundles horodatés de l'image : 2
+entrées lues (non vérifiées) : 4
+copié : tekton/tasks/preparer-entrees@sha256:3883ee292b2c12c79f08d0da9957585742b72795f1a9b38617a7f1e8f33d4250 -> preparer-entrees
+copié : tekton/tasks/construire-image@sha256:37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b -> construire-image
+copié : plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7 -> builder-go-voie-d
+copié : builds/fermetures/caddy@sha256:175d4bc4b07fe7aaeb39644a263dbaa4f659072296c4180de0a37be50094b15a -> fermeture
+bundle git : 22M (toutes les références)
+815d0fbebf2c43491e8ed7668ec36049e8538c6e6b4a4192f790c4004344c6a3  chains.pub
+0d27011c17322405b46fbba73bb65c7773c093e14d38f66be4cd511a18f67600  tsa-chaine.pem
+2dc77524000a3d964e9c5aecb06b7151ea6942fcb30ae95b1a2da4ae2112f04b  caddy.bundle
+00ab8e818e4d5150104e9d28102354f7bb300d00cdffed1dbc19b314e435236b  verifier_image.py
+archive transportée : 298M
+taille dans la VM : 301M
+# fin 2026-12-30T09:14:12Z, code 0

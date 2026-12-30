@@ -1,0 +1,62 @@
+# rejeu-caddy.sh repetition, 2026-12-30T09:14:31Z, HEAD f3143567, script 9e1c079e7eb8c4f7
+## lignes retirées de rejeu-caddy/rebuild.sh
+  sleep 20   # laisse à l'hôte le temps de couper le lien juste après le lancement
+    [ "$(cat "$i/carrier" 2>/dev/null)" = 0 ] || { res verdict "REFUS : lien ${i##*/} non coupé"; exit 1; }
+rebuild.sh transporté : sha256 local da01bf22a334ebf727a3b922e69d48f9420854f921d8f4f67429393b902ba69a ; dans la VM da01bf22a334ebf727a3b922e69d48f9420854f921d8f4f67429393b902ba69a
+Main processes terminated with: code=exited, status=0/SUCCESS
+Service runtime: 2min 26.057s
+CPU time consumed: 3min 33.766s
+Memory peak: 5.1G (swap: 0B)
+## résultat (écrit dans la VM)
+debut=2026-12-30T09:14:32Z
+porteuse_enp1s0=1
+sortie_invite_debut=enp1s0 tx_packets=10805 tx_bytes=1085732 
+version=v2.11.9
+preparer_entrees_digest=OK 3883ee292b2c12c79f08d0da9957585742b72795f1a9b38617a7f1e8f33d4250
+recette_git_archive=OK
+recette_fermeture_deps=OK
+recette_version_tag=OK
+contexte=commit 0d98caea58f794f88e709b1bef2880996a471bca ; fermeture 1192 fichiers
+env_image_de_build=ENV PATH=/usr/local/go/bin:/bin HOME=/tmp CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS=-mod=readonly GOSUMDB=off
+buildkit=buildkitd github.com/moby/buildkit v0.25.2 dcc0fe5e96ae78919b30057d0804c52f13a2eb7e
+image_de_build_domaine=sha256:0fd3ae1afa727b472a8bb97477bdff8bf24cf4544f96a398bd0cc3736fb0a472 (27 s)
+image_reconstruite=sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54 (66 s)
+sujet_provenance=sha256:df740531e3808c91a6e6314b4d8d386dff4ce0a205b5df25f3f57718ebd73c54
+verdict=PASSED
+fin_image=2026-12-30T09:16:09Z
+binaire_image=dbc6eaec57d71e9fd300755fe742337281bc774fc65495113ac0312eaee65232
+binaire_go_build=dbc6eaec57d71e9fd300755fe742337281bc774fc65495113ac0312eaee65232
+options_go_build=identiques au RUN du Dockerfile signé
+second_moteur=fait
+sortie_invite_fin=enp1s0 tx_packets=10813 tx_bytes=1086252 
+porteuse_fin=enp1s0=1 
+fin=2026-12-30T09:16:58Z
+sortie=code 0
+## journal (fin)
+go: downloading go.opentelemetry.io/auto/sdk v1.2.1
+go: downloading github.com/mitchellh/reflectwalk v1.0.2
+go: downloading github.com/dlclark/regexp2/v2 v2.8.0
+go: downloading github.com/google/certificate-transparency-go v1.3.3
+go: downloading filippo.io/bigmod v0.1.0
+go: downloading github.com/cenkalti/backoff/v5 v5.0.3
+go: downloading github.com/grpc-ecosystem/grpc-gateway/v2 v2.30.0
+go: downloading github.com/mgutz/ansi v0.0.0-20200706080929-d51e80ef957d
+go: downloading github.com/mattn/go-colorable v0.1.15
+go: downloading github.com/shurcooL/sanitized_anchor_name v1.0.0
+go: downloading github.com/mattn/go-isatty v0.0.24
+go: downloading github.com/googleapis/gax-go/v2 v2.25.0
+go: downloading cloud.google.com/go/auth v0.23.3
+go: downloading cloud.google.com/go/auth/oauth2adapt v0.2.8
+go: downloading cloud.google.com/go/compute/metadata v0.9.1
+go: downloading github.com/google/s2a-go v0.1.10
+go: downloading github.com/googleapis/enterprise-certificate-proxy v0.3.22
+binaire_image=dbc6eaec57d71e9fd300755fe742337281bc774fc65495113ac0312eaee65232
+binaire_go_build=dbc6eaec57d71e9fd300755fe742337281bc774fc65495113ac0312eaee65232
+options_go_build=identiques au RUN du Dockerfile signé
+second_moteur=fait
+sortie_invite_fin=enp1s0 tx_packets=10813 tx_bytes=1086252 
+porteuse_fin=enp1s0=1 
+fin=2026-12-30T09:16:58Z
+sortie=code 0
+bilan : PASSED (répétition, non comptée)
+# fin 2026-12-30T09:16:58Z, code 0

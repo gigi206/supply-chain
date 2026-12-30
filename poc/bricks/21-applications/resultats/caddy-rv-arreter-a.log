@@ -1,0 +1,10 @@
+# caddy-rv-domaine.sh arreter-a, 2026-12-30T09:17:15Z, HEAD f3143567, script 073afa0187c8802b
+accord du propriétaire, recopié : « 1 (30/12, séance A, suppression des quatre dossiers comprise) »
+## avant : sc-stockage allumée ; sc-confiance éteinte ; sc-build éteinte ; sc-replay allumée ; réseau supply-chain-poc actif ; réseau supply-chain-replay actif ; mémoire disponible 34762 Mo
+sc-stockage : arrêt demandé à 2026-12-30T09:17:15Z
+sc-replay : arrêt demandé à 2026-12-30T09:17:15Z
+OK   sc-stockage éteinte, 4 s, sans destroy
+OK   sc-replay éteinte, 4 s, sans destroy
+réseau supply-chain-replay arrêté (définition gardée)
+## après : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; sc-replay éteinte ; réseau supply-chain-poc actif ; réseau supply-chain-replay inactif ; mémoire disponible 45143 Mo
+# fin 2026-12-30T09:17:20Z, code 0

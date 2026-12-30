@@ -1,0 +1,15 @@
+# caddy-rv-domaine.sh demarrer-a, 2026-12-30T09:13:19Z, HEAD f3143567, script 073afa0187c8802b
+accord du propriétaire, recopié : « 1 (30/12, séance A, suppression des quatre dossiers comprise) »
+## avant : sc-stockage éteinte ; sc-confiance éteinte ; sc-build éteinte ; sc-replay éteinte ; réseau supply-chain-poc actif ; réseau supply-chain-replay inactif ; mémoire disponible 43275 Mo
+  sc-stockage : 6144 Mo ; autostart disable
+Once:
+  sc-replay : 6144 Mo ; autostart disable
+Once:
+mémoire : 43273 Mo disponibles, seuil 20788 (VM 12288 + croissance 0 + autres 5500 + marge 3000) ; /home : 29648 Mo libres, seuil 15360
+OK   seuils de l'hôte
+réseau supply-chain-replay démarré à 2026-12-30T09:13:19Z
+sc-stockage : démarrée à 2026-12-30T09:13:19Z
+sc-replay : démarrée à 2026-12-30T09:13:19Z
+OK   ssh de sc-replay (clé d'hôte attendue), Zot et Forgejo : 17 s
+## après : sc-stockage allumée ; sc-confiance éteinte ; sc-build éteinte ; sc-replay allumée ; réseau supply-chain-poc actif ; réseau supply-chain-replay actif ; mémoire disponible 41313 Mo
+# fin 2026-12-30T09:13:36Z, code 0

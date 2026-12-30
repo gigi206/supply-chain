@@ -1,0 +1,50 @@
+# caddy-rv-domaine.sh releve, 2026-12-30T09:13:45Z, HEAD f3143567, script 073afa0187c8802b
+accord du propriétaire, recopié : « 1 (30/12, séance A, suppression des quatre dossiers comprise) »
+## système
+sc-replay ; 6.12.118+deb13-amd64 ; 4 vCPU ; 5931 Mi ; replay ; 2026-12-30T09:13:44Z
+## place
+  Filesystem 1M-blocks Available Mounted
+  /dev/vda1 19953M 7769M /
+  /dev/vda1 19953M 7769M /
+  tmpfs 2966M 2966M /tmp
+place libre : 7769 Mo (8600 exigés) : INSUFFISANTE avant nettoyage
+## restes des rejeux précédents (Mo, ce que replay peut lire)
+  1415 /home/replay/d12rv
+  77 /home/replay/r3
+  510 /home/replay/r4
+  1 /home/replay/r5
+  11 /home/replay/r5n
+  1452 /home/replay/s6b
+  1451 /home/replay/u24rv
+  1 /home/replay/vsa
+  1 /var/tmp/cloud-init
+  293 /var/tmp/d12rv-r4
+  319 /var/tmp/s6b-r4
+  1 /var/tmp/systemd-private-e6986c36c1ac4afbbdff7ebf5b650616-polkit.service-2pafXa
+  1 /var/tmp/systemd-private-e6986c36c1ac4afbbdff7ebf5b650616-systemd-hostnamed.service-8w863m
+  1 /var/tmp/systemd-private-e6986c36c1ac4afbbdff7ebf5b650616-systemd-logind.service-apv4MN
+  277 /var/tmp/u24rv-r4
+## chemins de caddy
+OK   /home/replay/caddyrv : absent
+OK   /var/lib/caddyrv-buildkit : absent
+## outils du domaine
+OK   Go : go version go1.26.11 linux/amd64
+OK   BuildKit : v0.25.2
+OK   busybox : présent
+     relevé, sans attendu : busybox-static 1:1.37.0-6+b9
+OK   buildctl : présent
+OK   runc : présent
+OK   oras : présent
+OK   cosign : présent
+OK   git : présent
+OK   openssl : présent
+OK   unshare : présent
+OK   runuser : présent
+OK   chroot : présent
+OK   unshare -rn : admis
+## clé du domaine (présence seulement, jamais lue)
+OK   cosign.key : présent
+OK   cosign.pub : présent
+OK   mot-de-passe : présent
+bilan : tout OK (hors place)
+# fin 2026-12-30T09:13:46Z, code 0
