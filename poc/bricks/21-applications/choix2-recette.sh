@@ -5,7 +5,9 @@
 #   2. règles : provenance réelle de c2-caddy-1, où les deux tâches de caddy sont remplacées par celles de sample-app (empreintes de la
 #      liste revue) ; FABRIQUÉE, jamais signée. Règles de la porte jouées par ec opa eval, sans interface réseau (banc de caddy-porte.sh)
 # Usage (racine du dépôt) : mise exec -- bash poc/bricks/21-applications/choix2-recette.sh ; PASSAGE=N pour un passage suivant
-#   travail gardé : ~/.cache/supply-chain-poc/21/choix2-recette<N>
+#   passage 2 : témoin qui refuse (T-) et composants vus par Syft (R2-6), ajoutés après la relecture du premier
+#   travail gardé : ~/.cache/supply-chain-poc/21/choix2-recette<N> (sources d'un tiers, jamais dans git) ; son dossier bk, l'état de
+#   BuildKit (environ 1,5 Go), s'efface à la main ensuite, par chemin littéral
 set -uo pipefail
 export LC_ALL=C
 umask 022
@@ -67,6 +69,10 @@ if [ "$c" = 0 ]; then
   chmod u+x "$x"; unshare -rn env -i "$x" version > "$W/essai.out" 2>&1; c=$?
   egal "R2-3 le fichier ne s'exécute pas" "$([ "$c" != 0 ] && echo oui || echo non)" oui
   echo "  code $c : $(tail -1 "$W/essai.out" | sed 's#.*/##' | cut -c1-160)"
+  mkdir -p "$W/maison"
+  unshare -rn env -i PATH=/usr/bin:/bin HOME="$W/maison" SYFT_CHECK_FOR_APP_UPDATE=false "$(mise which syft)" scan "oci-dir:$W/oci" -o "cyclonedx-json=$W/sbom.cdx" -q
+  egal "Syft : code" "$?" 0
+  egal "R2-6 PURL versionnées dans l'image (scanner.sh, ligne 92, en exige une)" "$(jq '[.components[]? | select((.purl // "") | contains("@"))] | length' "$W/sbom.cdx")" 0
 else grep -E 'ERROR|error|no Go|package' "$W/image.log" | tail -6 | cut -c1-300; fi
 fin; pid=
 
@@ -83,11 +89,14 @@ liste = open(f"{sortie}/liste.yml", encoding="utf-8").read()
 SA = {"construire-image": ("37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b", "4dcbc4b7468137d894bb40085b32b9cc816a37bfece3204ed06466ee4741eb6b"),
       "preparer-entrees": ("3883ee292b2c12c79f08d0da9957585742b72795f1a9b38617a7f1e8f33d4250", "2070d601ae3c8df5f96500a3b05b1bdd8fb4441134cca31d20982a3fa098ebe4")}
 assert all(x in liste for c in SA.values() for x in c)
-def remplacer(provs, seulement=None):
+FAUSSE = "0" * 64
+assert FAUSSE not in liste
+def remplacer(provs, seulement=None, par=None):
     r, vus = copy.deepcopy(provs), []
     for p in r:
         for d in p["predicate"]["buildDefinition"]["resolvedDependencies"]:
             for t, (a, b) in SA.items():
+                b = par or b
                 if seulement and t != seulement:
                     continue
                 if d.get("digest", {}).get("sha256") == a:
@@ -100,13 +109,13 @@ def remplacer(provs, seulement=None):
     assert set(vus) == ({seulement} if seulement else set(SA)), vus
     assert not any(SA[t][0] in json.dumps(r) for t in set(vus))
     return r
-for nom, provs in {"T": CA, "R": remplacer(CA), "S": remplacer(CA, "construire-image")}.items():
+for nom, provs in {"T": CA, "R": remplacer(CA), "S": remplacer(CA, "construire-image"), "N": remplacer(CA, "construire-image", FAUSSE)}.items():
     s, f = provs[0]["subject"][0], CAF[0]["subject"][0]
     json.dump({"attestations": [{"statement": p} for p in provs],
                "image": {"ref": f"{s['name']}@sha256:{s['digest']['sha256']}", "source": SRC, "signatures": [{"keyid": "", "sig": "simulée par le banc"}]},
                "banc_fermeture": {"ref": f"{f['name']}@sha256:{f['digest']['sha256']}", "enonces": CAF}}, open(f"{sortie}/{nom}.json", "w"))
 PY
-egal "entrées du banc écrites" "$(find "$W/e" -name '*.json' | wc -l)" 3
+egal "entrées du banc écrites" "$(find "$W/e" -name '*.json' | wc -l)" 4
 evaluer() {
   (cd "$W" && unshare -rn "$(command -v ec)" opa eval -f json -d lib/policy -d "$P08/politique/porte/porte.rego" -d "$here/caddy-porte.rego" -d e/liste.yml -i "e/$1.json" "$2") \
     2> "$W/$1.err" | jq -c '.result[0].expressions[0].value'
@@ -114,6 +123,7 @@ evaluer() {
 codes() { evaluer "$1" 'data.banc21.refus' | jq -r 'if type != "array" then "ILLISIBLE" elif length == 0 then "aucun" else map(.code) | unique | join(" ") end'; }
 egal "paquets de règles chargés" "$(evaluer T 'count(data.banc21.presents)')" 9
 egal "témoin : caddy avec ses tâches" "$(codes T)" aucun
+egal "témoin qui refuse : construction d'empreinte non inscrite" "$(codes N)" trusted_task.trusted
 egal "R2-4 caddy avec les deux tâches de sample-app" "$(codes R)" aucun
 egal "R2-5 caddy, seule la construction de sample-app" "$(codes S)" aucun
 trap - EXIT

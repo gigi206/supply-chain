@@ -23,9 +23,14 @@
 - La construction réussit en 15 s et livre une image qui contient une archive de compilation nommée `sample-app`. Elle ne s'exécute pas.
 - **Les règles de la porte ne refusent rien**, que les deux tâches soient celles de `sample-app` ou la seule construction.
 
-**Les autres barrières**, lues ou essayées sur l'hôte le même soir :
+**Relecture après ce passage** (le conseiller, une fois les résultats enregistrés) : la portée était trop large et une mesure manquait au journal. Les paragraphes suivants remplacent ceux de `ba51c5f0`.
 
-- **Le rejeu ne l'arrêterait pas par principe** : il prend la recette dans la tâche signée que cite la provenance, pas dans la déclaration (`rejeu-caddy/verifier_image.py`, ligne 134). L'écart d'options de compilation est relevé par `rebuild.sh`, mais `vsa.py` ne s'en sert pas pour décider. Les scripts de caddy, qui attendent un paramètre `version`, pourraient s'arrêter pour une autre raison. Lu, non essayé.
-- **Le scan l'arrêterait, dans ce cas précis** : Syft ne trouve aucun composant dans cette image (0, essayé hors journal), et `scanner.sh` s'arrête alors avant de signer. C'est un effet du contenu, pas un contrôle de la recette : une mauvaise recette qui donnerait un vrai programme passerait ce filtre. Le job de caddy exige en plus sa version, mais c'est son lanceur qui la fournit.
+**Écarts de ce passage** : banc lancé avant d'être relu ; aucun cas ne devait refuser, donc rien ne montrait que le banc sait refuser ; Syft joué hors journal ; état de BuildKit (`bk`, 1,5 Go) effacé sans l'annoncer, alors que le script disait le travail gardé.
 
-**Portée** : rien n'a été construit dans la plateforme, et la provenance jugée est fabriquée à partir de la vraie.
+## Second passage : prédictions (écrites le 2026-12-30T22:45:59Z, avant)
+
+| Prédiction | Attendu |
+|---|---|
+| R2-1 à R2-5 | Comme au premier passage, même image `4c560b41` |
+| R2-6 | Syft ne voit aucun composant versionné dans l'image (0, déjà vu hors journal) |
+| Témoin | Une construction d'empreinte non inscrite est refusée : `trusted_task.trusted` |
