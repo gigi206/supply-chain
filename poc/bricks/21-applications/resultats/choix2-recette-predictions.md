@@ -34,3 +34,23 @@
 | R2-1 à R2-5 | Comme au premier passage, même image `4c560b41` |
 | R2-6 | Syft ne voit aucun composant versionné dans l'image (0, déjà vu hors journal) |
 | Témoin | Une construction d'empreinte non inscrite est refusée : `trusted_task.trusted` |
+
+### Résultats (2026-12-30T22:46:20Z, [journal](choix2-recette-passage2.log))
+
+Toutes tenues, 14 contrôles conformes, 0 écart. Même image `4c560b41`.
+
+## Ce que cela montre
+
+- **Neuf** : la recette de `sample-app`, appliquée à la source de caddy, réussit sans erreur et livre une image inutilisable.
+- **Déjà connu, confirmé** : les règles de la porte admettent toute construction inscrite, sans regarder à quelle application elle est destinée ([banc du 29/12](choix2-porte.log), cas V2).
+
+**Autres barrières** (lues dans le code, sauf mention) :
+
+- **Scan** : Syft ne voit rien dans cette image (mesuré), et `scanner.sh` (07a, ligne 92) s'arrête sans composant versionné, donc avant de signer. C'est un effet du contenu, pas un contrôle de la recette : une mauvaise recette qui donnerait un vrai programme passerait ce filtre-là.
+- **Rejeu** : il prend la recette dans la tâche signée que cite la provenance, pas dans la déclaration (`rejeu-caddy/verifier_image.py`, ligne 134). Les outils de caddy refuseraient sans doute cette tâche-ci, parce qu'ils exigent l'option `VERSION` (ligne 152) ; c'est un effet de leur spécialisation. `vsa.py` décide sur l'image reconstruite, le lien coupé, la version, les heures et les signatures ; il ne compare pas la recette à celle de l'application.
+
+## Ce que cela ne montre pas
+
+- **Rien n'a été construit dans la plateforme.** La vérification 2 du choix 2 était écrite pour elle : accepter cette mesure à la place est une décision du propriétaire.
+- **La provenance jugée est artificielle** : celle de `c2-caddy-1`, où seules les empreintes de tâches changent. Aucune des deux pipelines signées ne la produirait. Celle de caddy fixe ses tâches par empreinte. Celle de `sample-app` accepte un autre dépôt en paramètre, mais elle fixe sa propre fermeture, son `web/dist` et le nom d'image publié. Il faudrait donc une pipeline signée de plus. Le cas « pipeline de `sample-app` lancée sur le dépôt de caddy » n'a pas été essayé.
+- **Tâche jouée** : la recette de `4dcbc4b7` (Go 1.26.11), pas celle que l'autre session met en service en Go 1.26.12.

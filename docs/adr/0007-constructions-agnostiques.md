@@ -364,3 +364,8 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 - **Mesuré dans le cluster** : un projet tiers, au code non modifié, passe tous les contrôles de la porte (politique, horodatage, attestation de rejeu, scan). La même image est refusée si la source attendue est un autre dépôt ou un autre commit.
 - **Limite** : la porte reçoit la source déclarée d'un script. La provenance ne cite pas la déclaration. Le refus a été obtenu en changeant la source attendue ; aucune image n'a été construite depuis une autre source.
 - **Non fait** : construire la source de caddy avec la recette d'une autre application, scan planifié, rpm et deb. L'ADR reste Proposé.
+
+**Additif du 30/12/2026, 22:46 UTC : la porte ne lie pas la recette à l'application** ([journal](../../poc/bricks/21-applications/resultats/choix2-recette-passage2.log)).
+- **Mesuré sur l'hôte** : la source de caddy construite avec la recette de `sample-app` donne une image inutilisable, sans erreur de construction. Les règles de la porte, jouées sur une provenance artificielle, ne refusent rien.
+- **Conséquence** : une recette par application, dans une tâche signée, ne suffit pas à garantir que la bonne recette a servi. Il y faudrait une règle qui compare la recette à la déclaration.
+- **Non fait** : l'essai dans la plateforme. L'ADR reste Proposé.
