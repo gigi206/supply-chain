@@ -785,8 +785,8 @@ But : lever le refus du contrôle 6. Le travail est celui de [replay.sh](../../.
 | R-3 | R3, vérification dans la VM | 6 bundles sur 6, commit `6391fd43`, `finishedOn` 2026-12-30T14:30:52Z, 0 KO |
 | R-4 | R4, reconstruction lien coupé 1 200 s | `PASSED`, image `96f729be`, les deux binaires `4545963a` ; rien émis par la VM. Digest de l'image de build du domaine : relevé, non prédit |
 | R-5 | R5, énoncé et signature | un seul bundle pour l'invocation ; outils et politique aux sha256 de la VSA précédente ; `go1.26.12` ; clé du domaine inchangée |
-| R-6 | porte avant | `true`, horodatage `ok`, contrôle 6 `refus|0/0` |
-| R-7 | porte après | même verdict, contrôle 6 **`ok|1/1`** |
+| R-6 | porte avant | `true`, horodatage `ok`, contrôle 6 `refus`, 0 VSA sur 0 |
+| R-7 | porte après | même verdict, contrôle 6 **`ok`, 1 VSA sur 1** |
 | R-8 | lecture croisée | 10 OK : clé de Chains refusée sur la VSA, clé de VSA refusée sur la provenance |
 | R-9 | Loki | un seul manifeste écrit sous `builds/vsa/sample-app`, par `poc-replay` |
 
@@ -796,3 +796,8 @@ But : lever le refus du contrôle 6. Le travail est celui de [replay.sh](../../.
 3. Les trois VM, après 16:00 UTC (OpenBao reste scellé, aucun scan planifié en attente) : porte avant, VSA poussée dans Zot **définitivement** (compte `poc-replay`), porte après, lectures, Loki. Extinction.
 
 Énoncé, bundle et manifeste de la VSA sont commités aussitôt : I8 en a besoin (défauts de `replay.sh`, `rejeu.sh:256`).
+
+### Préparé et répété à sec (note de 2026-12-30T23:22:43Z)
+- [rejeu-independant.sh](rejeu-independant.sh), étape `hote` : [12 contrôles, 0 écart](resultats/rejeu-hote.log), dont le chargement réel de `replay.sh` et de `preuves.sh`, et le refus réel de `replay.sh` avant 24 h.
+- [Répétition](resultats/repetition-rejeu.log) : 15 cas, 0 écart. Un faux `replay.sh` rend les vrais journaux de novembre portés aux valeurs neuves : elle éprouve les contrôles du pilote, pas le rejeu lui-même.
+- [allumer_rejeu.sh](../banc/allumer_rejeu.sh) : `sc-replay`, avec ou sans Zot. Jamais lancé.

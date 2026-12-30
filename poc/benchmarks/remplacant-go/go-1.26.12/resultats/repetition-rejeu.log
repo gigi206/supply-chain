@@ -1,0 +1,62 @@
+# repetition-rejeu.sh, 2026-12-30T23:22:21Z, d3b00198
+== déroulé entier
+OK   chemin nominal : code 0, motif trouvé, appels [outils transporter verifier_entrees rebuild vsa porte_avant pousser_vsa porte_apres lire_vsa]
+       ## entrees, début 2026-12-30T23:22:21Z, d3b00198
+       OK   archive Go dans le cache du domaine : 625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f
+       OK   replay.sh outils : code, KO : 0 0
+       OK   R-1, empreintes, version de Go : 5 go1.26.12 linux/amd64
+       OK   replay.sh transporter : code, KO : 0 0
+       OK   R-2, bundles : 6
+       OK   R-2, entrées : builder-go-voie-d=c0499d43 construire-image=d55772f7 fermeture=74c265e7 web-dist=47f72275
+       OK   replay.sh verifier_entrees : code, KO : 0 0
+       OK   R-3, bundles, commit, bilan : 6 sur 6 6391fd437f26696847041be3226bbbf633f55a2f 0 KO
+       OK   R-3, fin signée : 2026-12-30T14:30:52Z
+       ## entrees, fin 2026-12-30T23:22:21Z : 9 contrôles, 0 écart(s)
+       ## rebuild, début 2026-12-30T23:22:21Z, d3b00198
+       OK   replay.sh rebuild : code, KO : 0 0
+       OK   R-4, verdict, image : PASSED sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+       OK   R-4, binaire de l'image : 4545963a2156d83c3e4a3f90ca3720f6b6687e6f4276f1c074ecfd96a3377375
+       OK   R-4, binaire du go build : 4545963a2156d83c3e4a3f90ca3720f6b6687e6f4276f1c074ecfd96a3377375
+       OK   R-4, hors ligne : 2
+       ## rebuild, fin 2026-12-30T23:22:21Z : 14 contrôles, 0 écart(s)
+       ## vsa, début 2026-12-30T23:22:21Z, d3b00198
+       OK   replay.sh vsa : code, KO : 0 0
+       OK   R-5, un seul bundle : 1
+       OK   R-5, signée puis revérifiée : 2
+       OK   R-5, énoncé : 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 PASSED go1.26.12 143c6227818b73183bc33a4775cdede288b3b8714a13ef6eed43d4a6235d49dd eda0fe010d219cb3819c22f0d8746c33
+       OK   R-5, clé du dépôt : Verified OK
+       ## vsa, fin 2026-12-30T23:22:21Z : 19 contrôles, 0 écart(s)
+       ## porte, début 2026-12-30T23:22:21Z, d3b00198
+       OK   clé de VSA en service dans la porte : b3e9f64b7d5ea4b15336755d3ef5eabaab770390f13783f61efe9228d8067ba2
+       OK   VSA de l'image dans Zot : 0
+       OK   replay.sh porte_avant : code, KO : 0 0
+       OK   image jugée : builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+       OK   R-6, ec, horodatage, contrôle 6 : true|ok|refus|0/0
+       ## porte, fin 2026-12-30T23:22:21Z : 24 contrôles, 0 écart(s)
+       ## pousser, début 2026-12-30T23:22:21Z, d3b00198
+       OK   VSA de l'image dans Zot, avant : 0
+       OK   replay.sh pousser_vsa : code, KO : 0 0
+       OK   VSA de l'image dans Zot, après : 1
+       OK   replay.sh porte_apres : code, KO : 0 0
+       OK   image jugée : builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911
+       OK   R-7, ec, horodatage, contrôle 6 : true|ok|ok|1/1
+       OK   R-7, même verdict : 1
+       OK   replay.sh lire_vsa : code, KO : 0 0
+       OK   R-8, lectures : 10
+       ## pousser, fin 2026-12-30T23:22:21Z : 33 contrôles, 0 écart(s)
+== arrêts voulus
+OK   sans accord : code 2, motif trouvé, appels []
+OK   cinq bundles : code 1, motif trouvé, appels [outils transporter verifier_entrees]
+OK   ancienne toolchain : code 1, motif trouvé, appels [outils]
+OK   rebuild sans R3 : code 1, motif trouvé, appels []
+OK   R3 seule : code 0, motif trouvé, appels [outils transporter verifier_entrees]
+OK   moins de 24 h : code 1, motif trouvé, appels [outils transporter verifier_entrees]
+OK   image différente : code 1, motif trouvé, appels [outils transporter verifier_entrees rebuild]
+OK   R3 et R4 : code 0, motif trouvé, appels [outils transporter verifier_entrees rebuild]
+OK   énoncé FAILED : code 1, motif trouvé, appels [outils transporter verifier_entrees rebuild vsa]
+OK   autre clé dans la porte : code 1, motif trouvé, appels []
+OK   porte sur l'ancienne image : code 1, motif trouvé, appels [porte_avant]
+OK   pousser sans porte avant : code 1, motif trouvé, appels []
+OK   VSA déjà dans Zot : code 1, motif trouvé, appels []
+OK   contrôle 6 encore en refus : code 1, motif trouvé, appels [pousser_vsa porte_apres lire_vsa]
+## bilan : 15 cas, 0 écart(s), 2026-12-30T23:22:23Z
