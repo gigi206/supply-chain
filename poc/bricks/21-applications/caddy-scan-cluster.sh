@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2154   # REG, REG_HOTE… : commun.sh de la 08
 # Brique 21, étape D : scan de caddy dans le cluster, une fois. Job et scanner.sh corrigé rendus par caddy-scan.sh (rendre). La ConfigMap
-# scan-config, celle des scans planifiés, est lue et jamais modifiée : le job de caddy a la sienne, scan-config-caddy.
+# scan-config, celle des scans planifiés, est lue et jamais modifiée : le job de caddy a la sienne, scan-config-caddy-N.
 # Prédictions : resultats/d8-cluster-predictions.md. Étapes, chacune sur ACCORD nommé, sauf sec :
 #   sec      hôte seul : objets relus, rien n'est envoyé
-#   lancer   ConfigMap scan-config-caddy et Job scan-caddy-1 créés (gardés ; le Job s'efface seul après une heure) ; journaux ;
+#   lancer   ConfigMap scan-config-caddy-N et Job scan-caddy-N créés (gardés ; le Job s'efface seul après une heure) ; journaux ;
 #            attestation relue en anonyme dans Zot, vérifiée par la clé du scanner, puis règles de la porte sur le scan, sur l'hôte
 #   grafana  journaux du job et écriture de poc-scan ; filtre témoin des Events (réserve Y-13 de d7-pose-predictions.md)
 # Usage (racine du dépôt) : ACCORD='…' DISTRO=rke2 mise exec -- bash poc/bricks/21-applications/caddy-scan-cluster.sh <étape>
-#   journal : resultats/caddy-scan-cluster-<étape>.log, refusé s'il existe (renommer en -passageN)
+#   journal : resultats/caddy-scan-cluster-<étape>.log, refusé s'il existe (le renommer en -passageN) ; reprise de lancer : PASSAGE=N
+#   crée scan-caddy-N et scan-config-caddy-N ; les lectures suivantes prennent le même PASSAGE
 set -euo pipefail
 export LC_ALL=C
 h=$(cd "$(dirname "$0")" && pwd)
@@ -22,7 +23,9 @@ T=$C/21/caddy-scan          # job.yaml, job.json, scanner.sh rendus ; travail de
 CA=$C/08/pki/ca-poc.crt
 GRAF=https://${REG_HOTE%:*}:3001
 IP_RE=$(sed 's/\./\\./g' <<< "${REG_HOTE%:*}")
-JOB=scan-caddy-1 CM=scan-config-caddy DEPOT=builds/scan/caddy PREDICAT=https://supply-chain.example/scan/v1
+[[ ${PASSAGE:-1} =~ ^[1-9][0-9]*$ ]] || { echo "PASSAGE : chiffres seulement" >&2; exit 2; }
+N=${PASSAGE:-1}                                   # reprise : objets de noms neufs, ceux du passage raté sont gardés
+JOB=scan-caddy-$N CM=scan-config-caddy-$N DEPOT=builds/scan/caddy PREDICAT=https://supply-chain.example/scan/v1
 IMG=$(sed -n "s#^IMAGE : $REG/\(builds/caddy@sha256:[0-9a-f]\{64\}\)\$#\1#p" "$R/caddy-plateforme-construire.log")
 D=${IMG#*@}
 ECARTS=0
@@ -39,8 +42,11 @@ rendus() { # ce qui sera envoyé vient bien du rendu consigné
   l=$(grep -h '^# fin .*bilan : tout OK' "$R"/caddy-scan-rendre*.log | sort | tail -1)   # la ligne commence par sa date
   attendu "job.yaml : empreinte du dernier rendu consigné" "$(sha < "$T/job.yaml")" "$(sed -n 's/.*job\.yaml, sha256 \([0-9a-f]\{16\}\).*/\1/p' <<< "$l")"
   attendu "scanner.sh : empreinte du dernier rendu consigné" "$(sha < "$T/scanner.sh")" "$(sed -n 's/.*scanner\.sh \([0-9a-f]\{16\}\)$/\1/p' <<< "$l")"
-  attendu "job : nom, espace, image" "$(jq -r '[.metadata.name, .metadata.namespace, (.spec.template.spec.initContainers[] | select(.name == "analyser") | .env[] | select(.name == "IMAGE") | .value)] | join(" ")' "$T/job.json")" "$JOB scan $REG/$IMG"
-  attendu "job : dépôt de sortie" "$(jq -r '.spec.template.spec.initContainers[] | select(.name == "publier") | .env[] | select(.name == "DEPOT") | .value' "$T/job.json")" "$REG/$DEPOT"
+  sed -e "s/^  name: scan-caddy-1\$/  name: $JOB/" -e "s/^          name: scan-config-caddy\$/          name: $CM/" "$T/job.yaml" > "$T/job-$N.yaml"
+  yq -o=json "$T/job-$N.yaml" > "$T/job-$N.json"
+  attendu "job : ConfigMap montée" "$(jq -r '[.spec.template.spec.volumes[] | .configMap.name // empty] | join(",")' "$T/job-$N.json")" "$CM"
+  attendu "job : nom, espace, image" "$(jq -r '[.metadata.name, .metadata.namespace, (.spec.template.spec.initContainers[] | select(.name == "analyser") | .env[] | select(.name == "IMAGE") | .value)] | join(" ")' "$T/job-$N.json")" "$JOB scan $REG/$IMG"
+  attendu "job : dépôt de sortie" "$(jq -r '.spec.template.spec.initContainers[] | select(.name == "publier") | .env[] | select(.name == "DEPOT") | .value' "$T/job-$N.json")" "$REG/$DEPOT"
 }
 cm_caddy() { # ConfigMap de caddy (stdout) depuis scan-config ($1, JSON) : même contenu, scanner.sh corrigé
   jq --rawfile s "$T/scanner.sh" --arg n "$CM" '{apiVersion: "v1", kind: "ConfigMap", metadata: {name: $n, namespace: "scan"}, data: (.data | .["scanner.sh"] = $s)}' "$1"
@@ -55,11 +61,13 @@ juger_scan() { # prédicat (énoncé complet) : codes de refus des règles de la
 }
 
 etape_sec() {
+  local x
   rendus
   jq -n --rawfile s "$P07/politique/scanner.sh" '{data: {"scanner.sh": $s, "ca-poc.crt": "x", "scanner.pub": "y", "vex.pub": "z"}}' > "$T/faux-cm.json"
   cm_caddy "$T/faux-cm.json" > "$T/faux-cm-caddy.json"
   attendu "ConfigMap de caddy : clés" "$(jq -r '.data | keys | join(",")' "$T/faux-cm-caddy.json")" "ca-poc.crt,scanner.pub,scanner.sh,vex.pub"
   attendu "ConfigMap de caddy : scanner.sh corrigé" "$(jq -j '.data["scanner.sh"]' "$T/faux-cm-caddy.json" | sha)" "$(sha < "$T/scanner.sh")"
+  for x in $LIGNES ABSENTE; do attendu "expression pour $x" "$(expr_job "$x")" '{espace="scan", conteneur=~"source|analyser|attester|publier"} |~ "^'"$x"'[|]"'; done
   # règles de la porte sur un vrai prédicat de scan (sample-app, archivé par la 07a) : trop ancien et autre sujet, puis cas fabriqués
   jq -n --slurpfile p "$P07/resultats/g4-scan-predicat.json" --arg d "${D#sha256:}" --arg t "$(date -u +%FT%TZ)" \
     '{predicateType: "https://supply-chain.example/scan/v1", subject: [{digest: {sha256: $d}}], predicate: ($p[0] | .scannedAt = $t | .scanner.db.built = $t)}' > "$T/bon.json"
@@ -74,18 +82,19 @@ etape_sec() {
 }
 
 etape_lancer() {
-  local e="" c man couche n
+  local e="" c man couche n nb
   accord; rendus
   kubectl get cm -n scan scan-config -o json < /dev/null > "$T/cm.json"
   attendu "scan-config en service : scanner.sh du dépôt" "$(jq -j '.data["scanner.sh"]' "$T/cm.json" | sha)" "$(git -C "$h" show HEAD:poc/bricks/07a-sbom-grype/politique/scanner.sh | sha)"
   attendu "$CM et $JOB absents" "$(kubectl get cm,job -n scan -o name < /dev/null | grep -cE "/($CM|$JOB)\$" || true)" 0
-  attendu "scan de caddy déjà dans Zot" "$(curl -q -s --cacert "$CA" "https://$REG_HOTE/v2/$DEPOT/referrers/$D" | jq '(.manifests // []) | length')" 0
+  nb=$(curl -q -s --cacert "$CA" "https://$REG_HOTE/v2/$DEPOT/referrers/$D" | jq '(.manifests // []) | length'); [[ $nb =~ ^[0-9]+$ ]] || echec "attestations de scan de caddy illisibles dans Zot"
+  echo "attestations de scan de caddy dans Zot, avant : $nb"
   jq -r '.data | to_entries[] | "\(.key) \(.value | @base64)"' "$T/cm.json" | sha > "$T/cm.avant"
   cm_caddy "$T/cm.json" > "$T/cm-caddy.json"
   kubectl create --dry-run=server -f "$T/cm-caddy.json" > /dev/null || echec "dry-run de la ConfigMap refusé"
-  kubectl create --dry-run=server -f "$T/job.yaml" > /dev/null || echec "dry-run du Job refusé"
+  kubectl create --dry-run=server -f "$T/job-$N.yaml" > /dev/null || echec "dry-run du Job refusé"
   echo "OK   dry-run serveur : ConfigMap et Job admis"
-  kubectl create -f "$T/cm-caddy.json"; kubectl create -f "$T/job.yaml"
+  kubectl create -f "$T/cm-caddy.json"; kubectl create -f "$T/job-$N.yaml"
   echo "$JOB créé à $(date -u +%FT%TZ), uid $(kubectl get job -n scan "$JOB" -o jsonpath='{.metadata.uid}')"
   set +e
   for _ in $(seq 360); do   # 30 min : durée maximale du job
@@ -101,8 +110,8 @@ etape_lancer() {
   echo "## attestation, relue en anonyme et vérifiée sur l'hôte"
   lire "https://$REG_HOTE/v2/$DEPOT/referrers/$D" > "$T/referrers.json"
   n=$(jq --arg p "$PREDICAT" '[.manifests[] | select(.annotations["dev.sigstore.bundle.predicateType"] == $p)] | length' "$T/referrers.json")
-  mesure "attestations de scan de caddy" "$n" 1
-  man=$(jq -r --arg p "$PREDICAT" '[.manifests[] | select(.annotations["dev.sigstore.bundle.predicateType"] == $p)][0].digest' "$T/referrers.json")
+  mesure "attestations de scan de caddy : une de plus" "$n" "$((nb + 1))"
+  man=$(jq -r --arg p "$PREDICAT" '[.manifests[] | select(.annotations["dev.sigstore.bundle.predicateType"] == $p)] | sort_by(.annotations["org.opencontainers.image.created"]) | last | .digest' "$T/referrers.json")
   lire -H 'Accept: application/vnd.oci.image.manifest.v1+json' "https://$REG_HOTE/v2/$DEPOT/manifests/$man" > "$T/manifeste.json"
   mesure "empreinte du manifeste" "sha256:$(sha256sum < "$T/manifeste.json" | cut -c1-64)" "$man"
   mesure "sujet du manifeste" "$(jq -r .subject.digest "$T/manifeste.json")" "$D"
@@ -113,6 +122,7 @@ etape_lancer() {
   mesure "signature, clé du scanner" "$(verif "$P07/resultats/scanner-cle-publique.pem" "${D#sha256:}")" acceptée
   mesure "contre-épreuve, autre digest" "$(verif "$P07/resultats/scanner-cle-publique.pem" "$(printf '0%.0s' {1..64})")" refusée
   mesure "contre-épreuve, clé de Chains" "$(verif "$here/resultats/chains-cle-publique.pem" "${D#sha256:}")" refusée
+  mesure "bundle : celui que le job dit avoir signé" "$(sed -n 's/^ATTESTATION|.*bundle sha256 \([0-9a-f]*\),.*/\1/p' "$T/attester.log")" "${couche#sha256:}"
   jq -r .dsseEnvelope.payload "$T/scan.bundle.json" | base64 -d > "$T/enonce.json"
   jq -r '.predicate | "scan du \(.scannedAt) ; base du \(.scanner.db.built) ; \(.vulnerabilities | length) avis ; KEV \([.vulnerabilities[] | select(.kev)] | length) ; malveillants \(.malicious | length)"' "$T/enonce.json"
   jq -r '.predicate.vulnerabilities[] | "  \(.id) \(.severity) kev=\(.kev)"' "$T/enonce.json" | sort | uniq
@@ -136,15 +146,18 @@ fenetre() { # journal : « début fin » en secondes
   [ -n "$d" ] && [ -n "$f" ] || echec "fenêtre illisible dans ${1##*/}"
   echo "$(date -u -d "$d" +%s) $(date -u -d "$f" +%s)"
 }
+LIGNES="SOURCE VERSION SCAN ATTESTATION PUBLIE"
+expr_job() { echo "{espace=\"scan\", conteneur=~\"source|analyser|attester|publier\"} |~ \"^$1[|]\""; }   # [|] : aucun échappement à compter
 positif() { [[ $1 =~ ^[0-9]+$ ]] && [ "$1" -gt 0 ] && echo oui || echo non; }
 etape_grafana() {
   local d f n x
   accord
   read -r d f < <(fenetre "$R/caddy-scan-cluster-lancer.log")
-  for x in '^SOURCE' '^VERSION' '^SCAN' '^ATTESTATION' '^PUBLIE'; do
-    n=$(graf "{espace=\"scan\", conteneur=~\"source|analyser|attester|publier\"} |~ \"$x\\\\\\\\|\"" "$d" "$f")
+  for x in $LIGNES; do
+    n=$(graf "$(expr_job "$x")" "$d" "$f")
     mesure "ligne $x du job lue ($n)" "$(positif "$n")" oui
   done
+  mesure "lignes du job, filtre témoin (mot absent)" "$(graf "$(expr_job ABSENTE)" "$d" "$f")" 0
   n=$(graf "{noeud=\"sc-stockage\", source=\"audit-zot\"} |= \"$DEPOT\" |= \"poc-scan\"" "$d" "$f"); mesure "écriture de poc-scan sous $DEPOT, audit de Zot ($n)" "$(positif "$n")" oui
   read -r d f < <(fenetre "$R/caddy-pose-pose.log")
   n=$(graf '{source="evenements-k8s"} |= "porte-21-pose-"' "$d" "$f"); mesure "Events de la pose, filtre réel ($n)" "$(positif "$n")" oui
@@ -158,7 +171,7 @@ j=$R/caddy-scan-cluster-$e.log
 [ ! -e "$j" ] || { echo "KO   journal existant ${j##*/} : le renommer en -passageN d'abord" >&2; exit 1; }
 set +e   # la ligne « # fin » est écrite même si l'étape échoue
 ( set -e; echo "# caddy-scan-cluster.sh $e, $(date -u +%FT%TZ), HEAD $(git -C "$h" rev-parse --short=8 HEAD), script $(sha256sum < "$0" | cut -c1-16)"; "etape_$e" ) 2>&1 \
-  | sed -u "s#$HOME#~#g" | sed -u "s#$IP_RE#[adresse du registre]#g" | sed -u -E 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#[adresse masquée]#g' | tee "$j"
+  | sed -u -E 's/.*([Jj][Ee][Tt][Oo][Nn]|[Tt][Oo][Kk][Ee][Nn]).*/[ligne masquée : motif jeton|token]/' | sed -u "s#$HOME#~#g" | sed -u "s#$IP_RE#[adresse du registre]#g" | sed -u -E 's#[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}#[adresse masquée]#g' | tee "$j"
 rc=${PIPESTATUS[0]}
 set -e
 echo "# fin $(date -u +%FT%TZ), code $rc" | tee -a "$j"
