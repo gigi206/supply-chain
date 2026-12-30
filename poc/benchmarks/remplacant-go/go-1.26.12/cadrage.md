@@ -613,3 +613,23 @@ VM allumées à 20:48:07Z, éteintes (constaté à 20:54:37Z).
 **Non vérifié** : que le scanner retient ce VEX dans un vrai scan de cette image (vu à sec seulement, V-6). Il faut un scan neuf, donc la bascule ou un second scan ponctuel.
 
 L'image en service ne change pas.
+
+## Bascule, préparée à sec (prédictions écrites à 2026-12-30T20:56:48Z, avant le script)
+
+Deux parties, dans l'ordre de la 07c (le scan d'abord, le gabarit ensuite), chacune sur accord :
+
+| Partie | Ce qui change | Outil |
+|---|---|---|
+| **A, scans** | cible du CronJob `scan/scan-sample-app`, un passage lancé aussitôt, puis `SCANS` de `fraicheur-scan` et de `entrees-scan` sur `sc-stockage` | `basculer-scan.sh`, ici (modèle : `07d/scan-go-4.sh`) |
+| **B, construction** | gabarit `declencheurs/sample-app` vers la pipeline `e6ad9386` ; `preuves.sh bascule` purge un PipelineRun et reconstruit deux fois | à préparer |
+
+La partie A seule est utile : elle donne le premier vrai scan qui tient compte du VEX. **Son prix** : `f5e6bcb0`, encore produite par le gabarit en service, n'est plus scannée ;
+son dernier scan date du 29/12, la porte la refusera donc à partir du 05/01/2027 si la partie B n'est pas faite d'ici là. Un retour arrière est prévu dans le script.
+
+| # | Prédiction, partie A |
+|---|---|
+| B-1 | CronJob : trois valeurs `IMAGE` changées, rien d'autre ; remplacement admis à blanc |
+| B-2 | Scan : VEX retenu (1 énoncé vérifié, 1 retenu), 6 vulnérabilités, 0 KEV, 5 écartées, `GO-2026-6824` seule restante. **Condition** : base du jour sans entrée neuve ; sinon c'est un fait à rapporter |
+| B-3 | Drop-in de `fraicheur-scan` : une ligne changée, le seul digest de `sample-app` ; horodatage de la série = dernier scan de `96f729be` |
+| B-4 | `entrees-scan.sh pose` puis `verif`, inchangés, tirés de la principale : 44 séries, égales au scan relu dans Zot |
+| B-5 | Répétition, VM éteintes : sans accord, cible inattendue, VEX absent, run en cours ou unité inattendue, rien n'est écrit ; le retour arrière redonne l'état de départ |
