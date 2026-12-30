@@ -1,4 +1,4 @@
-# Brique 21 : applications déclarées (ouverte le 29/12/2026, étapes A à D faites, bilan écrit, non close)
+# Brique 21 : applications déclarées (ouverte le 29/12/2026, CLOSE le 30/12/2026 avec réserves)
 
 Mise en œuvre de l'[ADR 0007](../../../docs/adr/0007-constructions-agnostiques.md) (Proposé) : construire autre chose que `sample-app`, à partir d'une déclaration. Exigence du propriétaire du 10/11/2026 : « on doit pouvoir build n'importe quel projet dans n'importe quel langage ».
 
@@ -367,11 +367,11 @@ Séance dans le cluster sur « Oui » (verbatim, 2026-12-30T22:14:22Z), publicat
 - **La déclaration n'est pas imposée par la plateforme** : la provenance ne la cite pas ; c'est le script qui donne à la porte la source déclarée.
 - Six avis de gravité haute, dont trois sur la bibliothèque standard de Go 1.26.11, celle de l'image de build.
 
-**Reste** : la clôture, au vu du bilan ci-dessous.
+**Suite** : le bilan ci-dessous.
 
-## Bilan proposé (écrit le 2026-12-30T22:48:11Z, brique non close)
+## Clôture et bilan (bilan écrit le 2026-12-30T22:48:11Z, clôture inscrite le 2026-12-30T23:16:35Z)
 
-La clôture est une question au propriétaire. Ce bilan relit les journaux, sans mesure nouvelle.
+**Brique 21 CLOSE, seuil atteint avec réserves** (« 1 » = « Clore avec réserves », verbatim, 2026-12-30T23:16:16Z, sur la question « Veux-tu clore la brique 21 avec ces réserves (1), ou la laisser ouverte (2) ? »). La clôture ne vaut ni poussée, ni acceptation de l'ADR 0007. Ce bilan relit les journaux, sans mesure nouvelle.
 
 ### Le seuil, fait par fait
 
@@ -382,7 +382,7 @@ La clôture est une question au propriétaire. Ce bilan relit les journaux, sans
 | 1. Rejouée au bit près dans le domaine de replay | Oui, `df740531`, réseau coupé | [rejeu](resultats/caddy-rv-rebuild.log), [attestation](resultats/caddy-rv-vsa.log) | **23 h 07 min après la construction au lieu de 24 h**, sur décision du propriétaire. L'attestation cite `c2-caddy-1`, construite avant la déclaration ; même image |
 | 2. Image d'une autre source refusée | Oui, pour un autre dépôt et un autre commit, avec ce seul motif | [journal](resultats/caddy-rv-porte-refus.log) | **Pas à la lettre** : c'est la source attendue qui a changé, aucune image n'a été construite depuis une autre source. Le journal finit en « 2 écart(s) », code 1 : mon script attendait à tort un Job en échec. Corrigé, jamais rejoué ; les deux verdicts de refus, eux, sont dans le journal |
 
-**Avis de la session** : seuil **atteint avec réserves**. Deux points ne sont pas tenus à la lettre : le délai de 24 h, levé par le propriétaire, et le test négatif, fait en changeant la source attendue. Les appeler réserves ou écarts est son choix.
+**Avis de la session** : seuil **atteint avec réserves**. Deux points ne sont pas tenus à la lettre : le délai de 24 h, levé par le propriétaire, et le test négatif, fait en changeant la source attendue. Le propriétaire a clos avec ces points comme réserves.
 
 ### Réserves
 
