@@ -589,3 +589,27 @@ image. L'image en service ne change pas.
 - **V-11** : `renouveler.sh signer` donne 13 contrôles, 0 écart, 0 énoncé publié avant et 5 après ; `lire-traces.sh`, 5 contrôles, 0 écart.
 - **C-8** : la liste posée est celle du dépôt (`298a3dac`) ; `ec` n'oppose plus aucun refus à `96f729be` avec elle, ni à `f5e6bcb0` ; un autre commit annoncé reste refusé.
   `juger-porte.sh` attendait le refus d'avant la pose : attendu changé ici, avant la mesure.
+
+### VEX de `96f729be` signé et publié le 30/12/2026 (écrit à 2026-12-30T20:54:59Z)
+
+VM allumées à 20:48:07Z, éteintes (constaté à 20:54:37Z).
+
+| Étape | Journal | Contrôles |
+|---|---|---|
+| allumage, reprise | [allumage](resultats/vex-allumage.log), [reprise](resultats/vex-reprise.log) | 2, 0 écart |
+| signature et publication | [signature](resultats/signer-vex.log) | 13, 0 écart |
+| traces dans Loki | [loki](resultats/vex-loki.log) | 5, 0 écart |
+| porte jouée depuis l'hôte, liste posée | [porte](resultats/juger-porte-liste-posee.log) | 8, 0 écart |
+
+- **VEX** : `builds/vex/sample-app@sha256:7f8bd8bf…`, daté 20:52:30Z, échéance 29/01/2027 20:52:30Z, 5 énoncés relus et vérifiés. [Copie signée](vex/signes/sample-app-96f729be.json),
+  identique au document validé, dates à part (journal et copie déplacés de `renouvellement-vex/`, où le script les range).
+- **V-11** tenue. **C-8** tenue : liste posée = liste du dépôt (`298a3dac`) ; aucun refus pour `96f729be` ni `f5e6bcb0` ; un autre commit reste refusé. Le scan et le VEX ne sont pas
+  jugés par cet essai.
+- **Alertes** ([relevé](resultats/vex-alertes.log)) : relues depuis 14:00Z, donc pendant I5 et autour du scan : toutes « en attente », aucune déclenchée. `ScanEnRetard` est en attente depuis cet
+  allumage : dernier scan des artefacts en service vieux de 27 h, pour un seuil de 26 h. Notre scan de `96f729be` n'y a pas compté, comme prévu.
+- **Job du scan ponctuel** : effacé par Kubernetes, constaté à cet allumage.
+- **Place sur `sc-build`** : 4 992 Mio libres, après la construction de caddy par l'autre session. Le seuil de purge du nœud est à 4 505.
+
+**Non vérifié** : que le scanner retient ce VEX dans un vrai scan de cette image (vu à sec seulement, V-6). Il faut un scan neuf, donc la bascule ou un second scan ponctuel.
+
+L'image en service ne change pas.

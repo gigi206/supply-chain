@@ -1,0 +1,8 @@
+# lire-traces.sh, 2026-12-30T20:52:43Z, depuis 2026-12-30T20:52:24Z
+témoins, lignes lues (1000 au plus) : OpenBao 9, audit de Zot 3
+OK   OpenBao, connexion de proprietaire : 2
+OK   OpenBao, signature par la clé vex : 2
+OK   OpenBao, session de proprietaire révoquée (journal du serveur) : 1
+OK   Zot, manifeste écrit par poc-vex dans builds/vex/sample-app : 1
+OK   Zot, autres écritures de poc-vex : 0
+## bilan : 5 contrôles, 0 écart(s), 2026-12-30T20:52:43Z

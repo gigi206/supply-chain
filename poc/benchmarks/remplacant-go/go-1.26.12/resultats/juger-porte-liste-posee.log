@@ -1,0 +1,13 @@
+# porte jouée depuis l'hôte, 2026-12-30T20:52:43Z, eaff013f, principale ff083b06, ec v0.10.42
+OK   policy.yaml : cluster = dépôt : oui
+OK   porte.rego : cluster = dépôt : oui
+     liste cluster : 298a3dac, 33 références
+     liste depot : 298a3dac, 33 références
+     ajoutées dans le dépôt :  ; retirées : 0
+OK   témoin, image en service f5e6bcb0, liste cluster : aucun refus
+OK   témoin, image en service f5e6bcb0, liste depot : aucun refus
+OK   témoin, autre commit annoncé : refusé : refusé
+OK   liste du cluster = liste du dépôt : oui
+OK   image neuve 96f729be, liste du cluster : aucun refus
+OK   image neuve 96f729be, liste du dépôt : aucun refus
+## bilan : 8 contrôles, 0 écart(s), 2026-12-30T20:52:49Z

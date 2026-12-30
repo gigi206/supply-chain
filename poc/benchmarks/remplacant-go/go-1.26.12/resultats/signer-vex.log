@@ -1,0 +1,28 @@
+# renouveler.sh signer sample-app-96f729be.json, 2026-12-30T20:52:25Z, principale 56b6d199
+accord du propriétaire, recopié : « Oui »
+OK   juge scan-outil (empreinte de l'image en service) : 7dde1a8ed457f254
+OK   document : sha256 (16) attendu : 3926af2cfce7d36d
+OK   document : dates vides : [""]
+OK   client bao : 9c5f36287c673f386e1533e9c044169a248e4ee50dd54810fa766e95bd41b788
+OK   poc-vex accepté par Zot : 200
+OK   seules les dates changent : d9b93bd7da299e33
+JUGE|exemption, 5 énoncé(s) dont 0 large(s), document sha256 adc63891da65a8eb067468137261eb554c3b2cbe8b4a7cda3e89c0480b99b46e, sujet sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911, VEX vers 192.168.161.13:5000/builds/vex/sample-app, 
+PUBLIES|0 énoncé(s) publié(s) vérifié(s) dans 192.168.161.13:5000/builds/vex/sample-app (CLE_PUBLIQUE), cosign code 1 : no matching attestations: 
+ECHEANCE|énoncé 0 : 2027-01-29T20:52:30Z (30 jours après 2026-12-30T20:52:30Z)
+ECHEANCE|énoncé 1 : 2027-01-29T20:52:30Z (30 jours après 2026-12-30T20:52:30Z)
+ECHEANCE|énoncé 2 : 2027-01-29T20:52:30Z (30 jours après 2026-12-30T20:52:30Z)
+ECHEANCE|énoncé 3 : 2027-01-29T20:52:30Z (30 jours après 2026-12-30T20:52:30Z)
+ECHEANCE|énoncé 4 : 2027-01-29T20:52:30Z (30 jours après 2026-12-30T20:52:30Z)
+OK   document daté 2026-12-30T20:52:30Z : accepté : 0
+OK   aucun avis (le document est plus récent que tout VEX publié) : 0
+énoncés déjà publiés et vérifiés : 0
+OK   connexion du propriétaire : 0,vex-signature,900
+SIGNE|bundle sha256 a2888fba6720261998577e06454c17d5f9a582195cff093089ea75c0ed807b98, énoncé signé sha256 1c6d7e31215a49a0f3ff2185179e9e8c49861d66b19ff823e253419ddb1220fa
+PUBLIE|192.168.161.13:5000/builds/vex/sample-app@sha256:7f8bd8bfb82b91f5b247986acbd46ffa1584455383e08a8bde9280ea9a71697c, referrer de sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 ; compte au scan quotidien suivant
+OK   révocation de soi : code : 0
+OK   signature et publication : code : 0
+OK   ligne PUBLIE : 1
+document signé gardé : signes/sample-app-96f729be.json, sha256 adc63891da65a8eb
+OK   relecture : énoncés publiés et vérifiés = avant + document : 5
+ECHEANCE|énoncé 0 : 2027-01-29T20:52:30Z (30 jours après 2026-12-30T20:52:30Z)
+## bilan : 13 contrôle(s), 0 écart(s), 2026-12-30T20:52:35Z

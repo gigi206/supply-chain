@@ -1,0 +1,17 @@
+alertes de Prometheus, 2026-12-30T20:52:49Z : ["KpiPassageEnRetard (pending)","MiroirEnRetard (pending)","ScanEnRetard (pending)"]
+alertes actives depuis 14:00Z le 30/12 (ALERTS, pas de 60 s) :
+success
+  OpenBaoScelle pending : 3 points, 2026-12-30T14:19:00Z → 2026-12-30T20:51:00Z
+  MiroirEnRetard pending : 3 points, 2026-12-30T20:50:00Z → 2026-12-30T20:52:00Z
+  CollecteEnPanne pending : 10 points, 2026-12-30T14:18:00Z → 2026-12-30T20:52:00Z
+  CollecteEnPanne pending : 4 points, 2026-12-30T14:18:00Z → 2026-12-30T20:50:00Z
+  KpiPassageEnRetard pending : 12 points, 2026-12-30T14:18:00Z → 2026-12-30T20:52:00Z
+  EvenementsMuets pending : 5 points, 2026-12-30T14:18:00Z → 2026-12-30T20:51:00Z
+  ScanEnRetard pending : 3 points, 2026-12-30T20:50:00Z → 2026-12-30T20:52:00Z
+  ScanEnRetard pending : 3 points, 2026-12-30T20:50:00Z → 2026-12-30T20:52:00Z
+sc-build, Mio libres : 4992
+{"n":"MiroirEnRetard","s":"pending","l":{"alerte":"A4","instance":"127.0.0.1:9101","job":"fichiers","projet":"caddy","severite":"critique"},"v":"9.932703200006485e+04","a":"2026-12-30T20:49:07.032691222Z"}
+{"n":"ScanEnRetard","s":"pending","l":{"alerte":"scan","depot":"builds/scan/sample-app","instance":"127.0.0.1:9101","job":"fichiers","severite":"avertissement"},"v":"9.863603200006485e+04","a":"2026-12-30T20:49:07.032691222Z"}
+{"n":"ScanEnRetard","s":"pending","l":{"alerte":"scan","depot":"builds/scan/sample-app-deb","instance":"127.0.0.1:9101","job":"fichiers","severite":"avertissement"},"v":"9.843703200006485e+04","a":"2026-12-30T20:49:07.032691222Z"}
+{"n":"KpiPassageEnRetard","s":"pending","l":{"alerte":"kpi","instance":"127.0.0.1:9101","job":"fichiers","severite":"avertissement"},"v":"1.531603200006485e+04","a":"2026-12-30T20:49:07.032691222Z"}
+trois VM éteintes, constaté à 2026-12-30T20:54:37Z
