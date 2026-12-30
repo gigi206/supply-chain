@@ -1,6 +1,6 @@
 # Étape D : liste revue posée dans le cluster, prédictions
 
-Écrit le 2026-12-30T13:35:33Z, à sec. **La pose n'est pas accordée** : elle se demande à part. Script : [`caddy-pose.sh`](../caddy-pose.sh), dérivé de [`u24-q-pose.sh`](../../16-matrice-complete/u24-q-pose.sh), joué le 28/12.
+Écrit le 2026-12-30T13:35:33Z, à sec. À cette heure, la pose n'était pas accordée. **Accord donné** : « Oui », verbatim, 2026-12-30T16:17:07Z, sur la question « Je mets aussi à jour la liste des tâches acceptées dans le cluster, avec ces trois ajouts et les quatre Jobs de contrôle, pendant la même séance ? », reprises après erreur comprises. Script : [`caddy-pose.sh`](../caddy-pose.sh), dérivé de [`u24-q-pose.sh`](../../16-matrice-complete/u24-q-pose.sh), joué le 28/12.
 
 **Ce que la pose change** : la clé `taches.yml` de la ConfigMap `porte/porte`, et rien d'autre. Trois références de plus, aucune retirée (30 puis 33) :
 
