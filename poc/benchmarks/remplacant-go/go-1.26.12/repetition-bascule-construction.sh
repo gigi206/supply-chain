@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Répétition de basculer-construction.sh, VM du cluster éteintes (B-9). Faux kubectl, curl et ssh ; preuves.sh est un BOUCHON qui rend le vrai gabarit de la
-# principale avec pipeline.ref et note APP_REEL, RESULTATS. Vrais : jq, le gabarit, l'archive de la principale (le bouchon y remplace preuves.sh).
+# principale avec pipeline.ref et note APP_REEL, RESULTATS. Vrais : jq, le gabarit, le clone de la principale, et le chargement du vrai preuves.sh (seule l'étape « bascule » va au bouchon).
 # Non exercés : preuves.sh lui-même (joué en vrai le 24/11 et le 01/12), Tekton, Zot, Forgejo. Usage : bash <ce fichier> <journal neuf>
 set -uo pipefail; export LC_ALL=C
 J=${1:?journal}; test ! -e "$J" || { echo "existe déjà : $J"; exit 1; }
@@ -39,6 +39,7 @@ x=$(cat "$@"; echo .); [ "$x" = $'PIPELINE NEUVE\n.' ] && echo "$NPL  -" || prin
 K
 cat > "$W/bouchon" <<'K'
 #!/bin/bash
+[ "$1" = bascule ] || { [ "${CAS:-}" != casse ] || exit 128; CONFIANCE_DIR=$FAUX/c exec bash "$(dirname "$0")/preuves-vrai.sh" "$@"; }
 echo "bouchon $* $APP_REEL $DISTRO" >> "$FAUX/appels"; here=$(dirname "$0"); j=$RESULTATS/preuves-bascule.log; echo true > "$FAUX/k/suspendu"
 [ "${CAS:-}" != refus ] || { echo "KO   autre digest" | tee "$j"; exit 1; }
 sed "s#@PIPELINE@#$(cat "$CACHE_ESSAI")#" "$here/politique/gabarit-sample-app.yaml" | /usr/bin/python3 -I -c 'import json, sys, yaml; print(json.dumps(yaml.safe_load(sys.stdin)))' > "$FAUX/k/tt.json"
@@ -46,7 +47,7 @@ echo "OK   bascule" | tee "$j"; [ "${CAS:-}" = tardif ] && { echo "KO   posture"
 K
 cat > "$W/bin/git" <<'K'
 #!/bin/bash
-case " $* " in *" archive "*) t=$(mktemp -d "$FAUX/a.XXXXXX"); /usr/bin/git "$@" | tar -x -C "$t"; cp "$FAUX/bouchon" "$t/poc/bricks/08-trust-plane/preuves.sh"; tar -c -C "$t" poc ;; *) exec /usr/bin/git "$@" ;; esac
+case " $* " in *" clone "*) /usr/bin/git "$@" || exit; t=${*: -1}/poc/bricks/08-trust-plane; mv "$t/preuves.sh" "$t/preuves-vrai.sh"; cp "$FAUX/bouchon" "$t/preuves.sh" ;; *) exec /usr/bin/git "$@" ;; esac
 K
 chmod 755 "$W"/bin/* "$W/bouchon"
 scan() { # jours, écartées, KEV
@@ -71,6 +72,7 @@ scan 1 0 0; refus "scan sans VEX retenu" "dernier scan de l'image neuve"; scan 7
 echo '4992M 30033M' > "$W/k/place"; refus "place du 30/12" "place sur sc-build"; : > "$W/k/place"; refus "place illisible" "place sur sc-build"
 echo autre > "$W/k/pipeline"; refus "pipeline neuve absente" "pipeline neuve dans Zot"; touch "$W/actif"; refus "run en cours" "runs Tekton en cours"
 sed -i "s/$VPL/$NPL/" "$W/k/tt.json"; jouer basculer "${P[@]}"; attendu "gabarit inattendu : code, écritures, motif" "$X $(ecrits | cut -d' ' -f1) $(ko)" "1 0 gabarit en service"; neuf
+jouer basculer "${P[@]}" CAS=casse; attendu "preuves.sh ne se charge pas : code, écritures, motif" "$X $(ecrits) $(ko)" "1 0 intact preuves.sh se charge depuis le clone"; neuf
 echo "## parcours"; jouer basculer "${P[@]}"; sed 's/^/  /' "$W/s"; attendu "basculer : code, image et distribution données à preuves.sh" "$X $(grep '^bouchon' "$W/appels")" "0 bouchon bascule sha256:$(awk -F'\t' '$1 == "image" {print $2}' "$h/predits.tsv") rke2"
 attendu "journal de preuves.sh gardé" "$(ls "$W/sortie/resultats")" preuves-bascule.log
 jouer basculer "${P[@]}"; attendu "rejoué : code, refus" "$X $(grep -c 'existe déjà' "$W/s")" "1 1"

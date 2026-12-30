@@ -684,10 +684,13 @@ lancer un scan (écrit dans Zot), modifier avec sudo les deux services de suivi 
 
 ### Partie B : répétée à sec (note de 2026-12-30T21:08:16Z)
 
-[`basculer-construction.sh`](basculer-construction.sh), [`répétition`](repetition-bascule-construction.sh), [journal](resultats/repetition-bascule-construction.log) : **23 contrôles, 0 écart**.
+[`basculer-construction.sh`](basculer-construction.sh), [`répétition`](repetition-bascule-construction.sh), [passage 1](resultats/repetition-bascule-construction-passage1.log), 23 contrôles, 0 écart, **mais un défaut réel lui échappait** :
+`preuves.sh` était tiré par `git archive`, or `commun.sh` (ligne 4) demande la racine d'un dépôt git. La vraie étape se serait arrêtée juste après l'écriture de `pipeline.ref`. Vu en chargeant
+le vrai script hors de git. Corrigé : clone local jetable, et chargement du vrai `preuves.sh` essayé avant toute écriture. [Passage 2](resultats/repetition-bascule-construction.log) :
+**24 contrôles, 0 écart**. La partie A n'a pas ce défaut : `entrees-scan.sh` ne lit que son propre dossier `systemd/`.
 
-- **B-9 tenue à sec** : dix motifs de refus sans aucune écriture, échec de `preuves.sh` signalé sans rien défaire, `retour` rend l'état de départ.
-- **B-6 à B-8 restent à mesurer.** `preuves.sh` était un bouchon : la répétition ne dit rien de la vraie construction, ni des « anomalies » que l'étape relève au départ et qui l'arrêtent.
+- **B-9 tenue à sec** : les refus prévus, tous sans aucune écriture, échec de `preuves.sh` signalé sans rien défaire, `retour` rend l'état de départ.
+- **B-6 à B-8 restent à mesurer.** L'étape `bascule` de `preuves.sh` était un bouchon : la répétition ne dit rien de la vraie construction, ni des « anomalies » que l'étape relève au départ et qui l'arrêtent.
 - **Place** : la construction du 30/12 n'a pris que 78 Mio (5 401 puis 5 323 libres). Les 600 Mio restent une marge pour chacune des deux, faites l'une après l'autre. Avec 4 992 Mio libres,
   le relevé refuse ; il en faut 5 105. Rien n'est à purger sans accord ; mesurer d'abord pendant la partie A.
 - La partie A n'attend pas la partie B, mais la B exige un scan de `96f729be` de six jours au plus.

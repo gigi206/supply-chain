@@ -40,11 +40,14 @@ etape_basculer() {
   t=$(date -u -d "${CILIUM_PRET:?heure UTC de Cilium prêt}" +%s) || arret "CILIUM_PRET illisible"; [ $(($(date -u +%s) - t)) -ge 600 ] || arret "moins de dix minutes depuis Cilium prêt : rien n'est écrit"
   [ ! -e "$SORTIE" ] || arret "existe déjà : $SORTIE ; rien n'est écrit"
   etape_releve; [ "$KO" = 0 ] || arret "relevé en écart : rien n'est écrit"
+  # clone jetable, pas « git archive » : commun.sh demande la racine d'un dépôt git. Chargement essayé avant toute écriture (étape inconnue : code 2)
+  git clone -q --shared --branch "$REF" "$PR" "$W/depot" || arret "clone de la principale refusé : rien n'est écrit"
+  t=$(DISTRO=rke2 RESEAU=cilium APP_REEL=sha256:$NI RESULTATS=$W bash "$W/depot/poc/bricks/08-trust-plane/preuves.sh" essai-chargement 2>&1 < /dev/null); r=$?
+  attendu "preuves.sh se charge depuis le clone" "$r ${t##*$'\n'}" "2 étape inconnue : essai-chargement"; [ "$KO" = 0 ] || arret "rien n'est écrit"
   mkdir -p "$SORTIE/resultats"; cp -p "$CACHE" "$SORTIE/pipeline.ref"; k get triggertemplate -n declencheurs sample-app -o json > "$SORTIE/gabarit.json"
-  git -C "$PR" archive "$REF" poc/bricks/08-trust-plane poc/bricks/08c-durcissement | tar -x -C "$W" || arret "copie de la principale refusée"
   echo "$PIPE@sha256:$NPL" > "$CACHE" || arret "pipeline.ref non écrit"
   echo "== preuves.sh bascule, $(date -u +%FT%TZ), DEPUIS=$(date -u +%s), principale $(git -C "$PR" rev-parse --short=8 "$REF")"
-  DISTRO=rke2 RESEAU=cilium APP_REEL=sha256:$NI RESULTATS=$SORTIE/resultats bash "$W/poc/bricks/08-trust-plane/preuves.sh" bascule < /dev/null 2>&1 | cut -c1-400 | sed 's/^/     /'; r=${PIPESTATUS[0]}
+  DISTRO=rke2 RESEAU=cilium APP_REEL=sha256:$NI RESULTATS=$SORTIE/resultats bash "$W/depot/poc/bricks/08-trust-plane/preuves.sh" bascule < /dev/null 2>&1 | cut -c1-400 | sed 's/^/     /'; r=${PIPESTATUS[0]}
   attendu "preuves.sh bascule : code, KO" "$r $(cat "$SORTIE"/resultats/*bascule*.log 2> /dev/null | grep -c '^KO')" "0 0"
   attendu "gabarit en service" "$(gabarit)" "$PIPE@sha256:$NPL"; attendu "pipeline.ref du cache" "$(cat "$CACHE")" "$PIPE@sha256:$NPL"; attendu "rattrapage suspendu" "$(rattrapage)" false
   [ "$KO" = 0 ] || echo "rien n'est défait : lire l'écart, puis « retour » sur accord"; }
