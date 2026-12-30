@@ -19,7 +19,7 @@ m "$n"; case $1 in vsa) m r5-vsa-enonce.json; m r5-vsa.bundle.json ;; porte_avan
 cat "$RESULTATS_REPLAY/$n"
 F
 printf '#!/bin/sh\nn=$(cat "$ETAT/vsa"); [ "$n" = 0 ] && echo "{\\"manifests\\":[]}" || echo "{\\"manifests\\":[{}]}"\n' > "$W/bin/curl"
-printf '#!/bin/sh\njq -n --rawfile k "$CLE_SERVIE" "{data: {\\"vsa.pub\\": \\$k}}"\n' > "$W/bin/kubectl"; printf '#!/bin/sh\necho "Verified OK"\n' > "$W/bin/cosign"; chmod +x "$W"/bin/*
+printf '#!/bin/sh\njq -n --rawfile k "$CLE_SERVIE" "{data: {\\"vsa.pub\\": \\$k}}"\n' > "$W/bin/kubectl"; printf '#!/bin/sh\necho "Verified OK"\n' > "$W/bin/cosign"; printf '#!/bin/sh\necho "$PLACE" | tr " " "\\n"\n' > "$W/bin/ssh"; export PLACE="5000 1800"; chmod +x "$W"/bin/*
 export PATH=$W/bin:$PATH DEPOT_ESSAI=$W/depot KUBECONFIG_ESSAI=/dev/null TEL_ESSAI=$W/tel FIN_ESSAI=2026-11-24T13:27:42Z CLE_SERVIE=$CLE
 neuf() { rm -r -f --one-file-system -- "${W:?}/rj" "${W:?}/tel" "${W:?}/etat"; mkdir -p "$W/tel" "$ETAT"; echo 0 > "$ETAT/vsa"; : > "$ETAT/appels"; export RJ_ESSAI=$W/rj ALTERER='' ; }
 cas() { # nom, code, motif (expression), appels de replay.sh attendus, puis étapes
@@ -33,6 +33,8 @@ echo "== arrêts voulus"
 neuf; ACCORD= cas "sans accord" 2 "ACCORD absent : rien n'est fait" "" entrees
 neuf; ALTERER="s/l'image : 6/l'image : 5/" cas "cinq bundles" 1 '^KO   R-2, bundles : 5' "outils transporter verifier_entrees" entrees
 neuf; ALTERER='s/go version go1.26.12/go version go1.26.11/' cas "ancienne toolchain" 1 '^KO   R-1, .*go1.26.11' "outils" entrees
+neuf; PLACE="900 5000" cas "place insuffisante" 1 'ARRÊT : place' "" entrees
+neuf; PLACE="" cas "place illisible" 1 'ARRÊT : place' "" entrees
 neuf; cas "rebuild sans R3" 1 'ARRÊT : R3 absente' "" rebuild
 neuf; cas "R3 seule" 0 '^## entrees, fin .* 0 écart' "$T1" entrees; FIN_ESSAI=$(date -u +%FT%TZ) cas "moins de 24 h" 1 "ARRÊT : moins de 24 h" "$T1" rebuild
 ALTERER='s/verdict=PASSED/verdict=FAILED/' cas "image différente" 1 '^KO   R-4, verdict, image : FAILED' "$T1 rebuild" rebuild
@@ -42,4 +44,15 @@ neuf; ALTERER="s#image builds/sample-app@sha256:$NI#image builds/sample-app@sha2
 neuf; cas "pousser sans porte avant" 1 'ARRÊT : porte avant non jouée' "" pousser
 neuf; mkdir -p "$W/rj"; echo x > "$W/rj/r5-porte-avant.copie.log"; echo 1 > "$ETAT/vsa"; cas "VSA déjà dans Zot" 1 "ARRÊT : rien n'est poussé" "" pousser
 neuf; mkdir -p "$W/rj"; echo x > "$W/rj/r5-porte-avant.copie.log"; ALTERER='s#|ok|1/1 VSA#|refus|0/1 VSA#' cas "contrôle 6 encore en refus" 1 '^KO   R-7, .*refus\|0/1' "pousser_vsa porte_apres lire_vsa" pousser
+echo "== allumage et extinction (faux virsh)"
+cat > "$W/bin/virsh" <<'F'
+#!/usr/bin/env bash
+shift 2; a=$1; shift; f=$ETAT/vm; n=$ETAT/net; touch "$f" "$n"
+case $a in list) cat "$f" ;; net-list) cat "$n" ;; dominfo) echo "Max memory:     6291456 KiB" ;; start) echo "$1" >> "$f" ;; shutdown) grep -vx "$1" "$f" > "$f.n"; mv "$f.n" "$f" ;; net-start) echo "$1" >> "$n" ;; net-destroy) grep -vx "$1" "$n" > "$n.n"; mv "$n.n" "$n" ;; esac
+F
+printf '#!/bin/sh\nprintf 200\n' > "$W/bin/curl"; chmod +x "$W"/bin/*; export MARQUEUR_ESSAI=$W/marque
+av() { local n=$1 c=$2 v=$3 r=0; shift 3; bash "$h/../banc/allumer_rejeu.sh" "$@" > "$W/s" 2>&1 < /dev/null || r=$?; N=$((N + 1)); if [ "$r $(paste -sd' ' "$ETAT/vm") / $(paste -sd' ' "$ETAT/net")" = "$c $v" ]; then echo "OK   $n : code $r, reste [$v]"; else echo "KO   $n : $r $(paste -sd' ' "$ETAT/vm") / $(paste -sd' ' "$ETAT/net") ($c $v)"; KO=$((KO + 1)); tail -3 "$W/s"; fi; }
+neuf; av "allumer avec Zot" 0 "sc-replay sc-stockage / supply-chain-replay" allumer zot; av "allumer deux fois" 1 "sc-replay sc-stockage / supply-chain-replay" allumer
+av "éteindre Zot seul" 0 "sc-replay / supply-chain-replay" eteindre sc-stockage; av "éteindre le reste" 0 " / " eteindre tout; av "éteindre sans marqueur" 1 " / " eteindre tout
+echo sc-build > "$ETAT/vm"; av "VM d'autrui allumée" 1 "sc-build / " allumer zot
 echo "## bilan : $N cas, $KO écart(s), $(date -u +%FT%TZ)"; [ "$KO" = 0 ]

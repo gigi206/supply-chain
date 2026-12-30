@@ -12,7 +12,7 @@
 set -uo pipefail
 export LC_ALL=C; umask 077; unset SSH_AUTH_SOCK
 h=$(cd "$(dirname "$0")" && pwd); PR=/home/gigi/Documents/git/github/gigi206/supply-chain B10=poc/bricks/10-independent-replay B08=poc/bricks/08-trust-plane
-POUSSE=214d44c22e672bd018d5c252b9102bd8964bae30 BR=refs/heads/claude/focused-fermi-ul5y20 POLITIQUE=6c44219 POL=143c6227818b73183bc33a4775cdede288b3b8714a13ef6eed43d4a6235d49dd
+POUSSE=214d44c22e672bd018d5c252b9102bd8964bae30 BR=refs/remotes/origin/claude/focused-fermi-ul5y20 POLITIQUE=6c44219 POL=143c6227818b73183bc33a4775cdede288b3b8714a13ef6eed43d4a6235d49dd
 VE=eda0fe010d219cb3819c22f0d8746c33526508ccffa555c3697b000b9245ca7a RB=a1945ff2374ffd66a8e130c29aa313f259a62128a11986dc4d07045cdf6b6534 VS=734fb1a8a372997208eed30137483d4e6030078611964ce65da332ee29c6d540
 pred() { awk -F'\t' -v k="$1" '$1 == k {print $2}' "$h/predits.tsv"; }; NI=$(pred image) NB=$(pred image_de_build) BIN=$(pred binaire_image) SHA=$(pred archive)
 NCI=$(awk -F'\t' '$1 == "construire-image" {sub("sha256:", "", $3); print $3}' "$h/signees/refs.tsv"); COMMIT=6391fd437f26696847041be3226bbbf633f55a2f
@@ -26,12 +26,15 @@ arret() { echo "ARRÊT : $*"; KO=$((KO + 1)); echo "## arrêt : $N contrôles, $
 accord() { [ -n "${ACCORD:-}" ] || { echo "ACCORD absent : rien n'est fait"; exit 2; }; echo "accord du propriétaire : « $ACCORD »"; }
 somme() { sha256sum < "$1" | cut -c1-64; }
 nb() { grep -cE -- "$1" "$2" 2> /dev/null || true; }
+place_vm() { # Mo libres, puis Mo laissés par le rejeu précédent (r4 et racine BuildKit), que rebuild.sh efface au départ
+  ssh -i "$O/10/ssh/id_ed25519" -o IdentitiesOnly=yes -o UserKnownHostsFile="$O/10/ssh/known_hosts" -o StrictHostKeyChecking=yes -o BatchMode=yes replay@192.168.162.14 \
+    'df -BM --output=avail / | tail -1 | tr -dc 0-9; echo; sudo du -smc /home/replay/r4 /var/lib/replay-buildkit 2> /dev/null | tail -1 | cut -f1' < /dev/null 2> /dev/null | paste -sd' '; }
 vsa_zot() { curl -sS --noproxy '*' --max-time 30 --cacert "$CA" "https://$ZOT/v2/builds/vsa/sample-app/referrers/sha256:$NI" | jq -r '.manifests | length' 2> /dev/null; }
 
-depot() { # clone jetable au commit poussé ; la garde « HEAD poussé » de replay.sh y lit des branches locales : GitHub est interrogé ici
+depot() { # clone jetable au commit poussé ; la garde « HEAD poussé » de replay.sh y lit des branches locales : ici, le suivi local d'origin
   [ -z "${DEPOT_ESSAI:-}" ] || { W_DEPOT=$DEPOT_ESSAI; return; }
-  local t; W_DEPOT=$W/depot; [ ! -e "$W_DEPOT" ] || return 0
-  t=$(GIT_TERMINAL_PROMPT=0 timeout 60 git -C "$PR" ls-remote origin "$BR" | cut -f1); [ -n "$t" ] && git -C "$PR" merge-base --is-ancestor "$POUSSE" "$t" || arret "$POUSSE absent de la branche sur GitHub (${t:-illisible})"
+  W_DEPOT=$W/depot; [ ! -e "$W_DEPOT" ] || return 0
+  git -C "$PR" merge-base --is-ancestor "$POUSSE" "$BR" || arret "$POUSSE absent de $BR"
   git clone -q --shared --no-checkout "$PR" "$W_DEPOT" && git -C "$W_DEPOT" checkout -q --detach "$POUSSE" || arret "clone refusé"; echo "     clone au commit poussé $(git -C "$W_DEPOT" rev-parse --short=8 HEAD)"; }
 rejouer() { # jalon étape : replay.sh du clone, avec les valeurs de l'image neuve ; code de sortie rendu
   local r; env DISTRO=rke2 RESEAU=cilium JALON="$1" RESULTATS_REPLAY="$RJ" IMAGE="builds/sample-app@sha256:$NI" INVOCATION="$UID_RUN" FIN_BUILD="${FIN_ESSAI:-$FIN}" \
@@ -61,7 +64,8 @@ PY
     f=$(env RESULTATS_REPLAY="$W/rj" JALON=essai FIN_BUILD="$FIN" bash "$W_DEPOT/$B10/replay.sh" rebuild 2>&1 < /dev/null | tail -1); attendu "garde des 24 h" "$f" "REFUS : moins de 24 h depuis la fin du build ($FIN)"; fi; }
 
 etape_entrees() {
-  accord; local l; depot; [ -e "$TEL/$A" ] || cp "$G/telecharge/$A" "$TEL/$A"; attendu "archive Go dans le cache du domaine" "$(somme "$TEL/$A")" "$SHA"; [ "$KO" = 0 ] || arret "archive"
+  accord; local l x; depot; x=$(place_vm); attendu "place dans sc-replay : ${x:-illisible} Mo (libres, repris au départ) ; 1500 libres et 4500 en tout au moins" "$(awk '{print (NF == 2 && $1 >= 1500 && $1 + $2 >= 4500) ? "oui" : "non"}' <<< "${x:-0 0}")" oui
+  [ "$KO" = 0 ] || arret "place : ne rien effacer, prévenir la session qui tient caddyrv"; [ -e "$TEL/$A" ] || cp "$G/telecharge/$A" "$TEL/$A"; attendu "archive Go dans le cache du domaine" "$(somme "$TEL/$A")" "$SHA"; [ "$KO" = 0 ] || arret "archive"
   rejouer r2 outils; l=$RJ/r2-outils.log; attendu "R-1, empreintes, version de Go" "$(nb ': OK$' "$l") $(sed -n 's/^go version //p' "$l")" "5 go1.26.12 linux/amd64"; [ "$KO" = 0 ] || arret "outils"
   rejouer r3 transporter; l=$RJ/r3-transporter.log; attendu "R-2, bundles" "$(sed -n "s/^bundles horodatés de l'image : //p" "$l")" 6
   attendu "R-2, entrées" "$(sed -nE 's/^copié : (tekton|plateforme|builds\/fermetures|entrees)[^@]*@sha256:([0-9a-f]{8})[0-9a-f]* -> (.*)$/\3=\2/p' "$l" | sort | paste -sd' ')" "builder-go-voie-d=${NB:0:8} construire-image=${NCI:0:8} fermeture=${FER:0:8} web-dist=${WEB:0:8}"

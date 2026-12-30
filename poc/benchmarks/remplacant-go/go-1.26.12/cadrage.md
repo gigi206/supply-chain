@@ -775,7 +775,7 @@ But : lever le refus du contrôle 6. Le travail est celui de [replay.sh](../../.
 ### Pièges trouvés
 - `replay.sh` ne passe pas l'image à la porte : sans `APP_REEL`, `porte_avant` et `porte_apres` jugeraient `f5e6bcb0` et rendraient « même verdict ». Le pilote l'exporte et relit l'image dans le journal.
 - `porte_apres` ne compare pas le contrôle 6. Le pilote le contrôle lui-même.
-- Dans un clone, la garde « HEAD poussé » lit les branches locales. Le pilote interroge GitHub (`ls-remote`).
+- Dans un clone, la garde « HEAD poussé » lit les branches locales. Le pilote lit le suivi local d'`origin`. (`ls-remote` a été joué trois fois pendant la préparation, puis retiré : requête externe inutile.)
 
 ### Prédictions
 | N° | Étape | Prédiction |
@@ -793,11 +793,20 @@ But : lever le refus du contrôle 6. Le travail est celui de [replay.sh](../../.
 ### Déroulé, sur accord
 1. `sc-stockage` et `sc-replay` seules : archive Go copiée dans `~/.cache/supply-chain-poc/10`, Go 1.26.11 remplacé dans `sc-replay`, R3. Possible avant 14:30:52Z.
 2. `sc-replay` seule, à partir de 14:30:52Z : R4 (environ 21 min), puis VSA signée dans la VM. Extinction.
-3. Les trois VM, après 16:00 UTC (OpenBao reste scellé, aucun scan planifié en attente) : porte avant, VSA poussée dans Zot **définitivement** (compte `poc-replay`), porte après, lectures, Loki. Extinction.
+3. Les trois VM, après 16:00 UTC (aucun scan planifié en attente ; OpenBao reste scellé : `porte-job.yaml` n'en dépend pas à la lecture, non mesuré) : porte avant, VSA poussée dans Zot **définitivement** (compte `poc-replay`), porte après, lectures, Loki. Extinction.
 
 Énoncé, bundle et manifeste de la VSA sont commités aussitôt : I8 en a besoin (défauts de `replay.sh`, `rejeu.sh:256`).
 
-### Préparé et répété à sec (note de 2026-12-30T23:22:43Z)
+### Préparé et répété à sec (note de 2026-12-30T23:27:19Z)
 - [rejeu-independant.sh](rejeu-independant.sh), étape `hote` : [12 contrôles, 0 écart](resultats/rejeu-hote.log), dont le chargement réel de `replay.sh` et de `preuves.sh`, et le refus réel de `replay.sh` avant 24 h.
-- [Répétition](resultats/repetition-rejeu.log) : 15 cas, 0 écart. Un faux `replay.sh` rend les vrais journaux de novembre portés aux valeurs neuves : elle éprouve les contrôles du pilote, pas le rejeu lui-même.
-- [allumer_rejeu.sh](../banc/allumer_rejeu.sh) : `sc-replay`, avec ou sans Zot. Jamais lancé.
+- [Répétition](resultats/repetition-rejeu.log) : 23 cas, 0 écart. Un faux `replay.sh` rend les vrais journaux de novembre portés aux valeurs neuves : elle éprouve les contrôles du pilote, pas le rejeu lui-même.
+- [allumer_rejeu.sh](../banc/allumer_rejeu.sh) : allume `sc-replay`, avec ou sans Zot, et n'éteint que ce qu'il a allumé. Jamais joué sur les vraies VM.
+- Retouché après relecture, puis tout rejoué : `ls-remote` retiré, place dans `sc-replay` contrôlée, extinction ajoutée.
+
+**Ce que l'étape 1 change** : réseau libvirt `supply-chain-replay` démarré (rendu inactif à la fin) ; fichiers sous `~/.cache/supply-chain-poc/10` (`telechargements`, `travail`) ; dans `sc-replay`, avec sudo,
+BuildKit, runc, cosign et oras réinstallés aux mêmes versions et Go 1.26.11 remplacé par 1.26.12 ; `/home/replay/r3` réécrit. L'étape 2 réécrit `r4`, `r5` et `/var/lib/replay-buildkit`.
+Aucune autre brique n'emploie ces dossiers (cherché dans les scripts de la principale). `caddyrv` et `vsa` (clé du domaine) ne sont pas modifiés.
+
+**Go 1.26.11 à remettre au besoin** : un nouveau rejeu de caddy l'exige dans `/usr/local/go` (`verifier_image.py:159`). L'archive reste dans `10/telechargements`.
+
+**R4 se lance en arrière-plan** (1 200 s lien coupé). S'il est interrompu : `virsh domif-getlink`, lien remis par `domif-setlink … up`, unité `replay-r4` arrêtée dans la VM, journal renommé en `-1`, puis nouvelle demande.

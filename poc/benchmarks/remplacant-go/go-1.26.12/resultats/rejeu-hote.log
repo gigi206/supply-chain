@@ -1,4 +1,4 @@
-## hote, début 2026-12-30T23:22:42Z, d3b00198
+## hote, début 2026-12-30T23:26:54Z, e8396869
      clone au commit poussé 214d44c2
 OK   verifier_entrees.py = celui de la VSA du 25/11 : eda0fe010d219cb3819c22f0d8746c33526508ccffa555c3697b000b9245ca7a
 OK   rebuild.sh = celui de la VSA du 25/11 : a1945ff2374ffd66a8e130c29aa313f259a62128a11986dc4d07045cdf6b6534
@@ -12,4 +12,4 @@ OK   outils du domaine présents : 4
 OK   replay.sh se charge : 2 étape inconnue : essai-chargement
 OK   preuves.sh se charge : 2 étape inconnue : essai-chargement
 OK   garde des 24 h : REFUS : moins de 24 h depuis la fin du build (2026-12-30T14:30:52Z)
-## hote, fin 2026-12-30T23:22:43Z : 12 contrôles, 0 écart(s)
+## hote, fin 2026-12-30T23:26:55Z : 12 contrôles, 0 écart(s)
