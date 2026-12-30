@@ -1,0 +1,9 @@
+# caddy-liste-inscrire.sh appliquer, 2026-12-30T12:36:01Z, dépôt bc9c56b2, script 983197a4f573c2db
+OK   L-11 variante du banc : ab2bba3121cf43e24c5ce7087b2b7d97278115e2a22c9674c68d617bcc346014
+OK   L-11 liste du dépôt avant ; égale à HEAD : 2a44a9dd6e01fb6a5fe0c8f8cb840b91c0f61ea90206e845def37f6d20ba20e4 ; 0
+OK   L-11 liste définitive ; marques restantes : b7080d83e586dd78ed02e9552e6124fbb368ea8b404b6259e65e2c4555e4b249 ; 0
+OK   L-12 références avant ; après ; retirées : 30 ; 32 ; 0
+OK   L-12 références ajoutées : 37f0d395 3883ee29 
+OK   L-12 lignes ajoutées ; retirées : 13 0
+OK   L-13 tests de la porte avec la liste du dépôt : 39/39
+# fin 2026-12-30T12:36:02Z ; bilan : 7 OK, 0 KO

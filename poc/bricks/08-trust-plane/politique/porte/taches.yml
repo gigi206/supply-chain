@@ -25,10 +25,23 @@ trusted_tasks:
     # Go 1.26.11 (plateforme/builder-go-voie-d@8c11e856) au lieu de 1.26.10 (d50ae575) ; seul changement du gabarit avec la
     # signature. 66a9f298 reste : l'image 3a7ca1b1 et ses provenances doivent rester jugeables
     - ref: sha256:4dcbc4b7468137d894bb40085b32b9cc816a37bfece3204ed06466ee4741eb6b
+    # Brique 21, caddy (signée le 29/12/2026 sous l'accord « Oui », 22:29:32 UTC ; journal
+    # 21-applications/resultats/caddy-plateforme-signer-caddy.log) : 21-applications/taches/construire-image.signee.yaml, copie de
+    # la version de J7 avec la recette de caddy (une tâche signée par application, choix 2 a), le paramètre version et un tmpfs de
+    # BuildKit remonté à 4096 Mo. Pod Kata privilégié, sans réseau ; même nom, donc même NetworkPolicy construction-sans-sortie et même
+    # règle construction_kata. Jouée dans un pod d'essai avant signature. A construit builds/caddy@df740531. La porte ne lie pas une
+    # recette à une application : c'est la déclaration (applications/caddy.json) qui le fait. Ajoutée sous l'accord « Oui » du 30/12/2026, 12:34:56 UTC ;
+    # 66a9f298 et 4dcbc4b7 restent listées
+    - ref: sha256:37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b
   # J7 : politique/taches/preparer-entrees.signee.yaml, pod runc restreint : sources, fermeture, web/dist et image de build
   # (layout OCI) tirés dans le workspace ; entrées déclarées à Chains
   oci://sc-stockage.poc.test:5000/tekton/tasks/preparer-entrees:
     - ref: sha256:2070d601ae3c8df5f96500a3b05b1bdd8fb4441134cca31d20982a3fa098ebe4
+    # Brique 21, caddy (même signature, même accord, même journal) : 21-applications/taches/preparer-entrees.signee.yaml, copie de la
+    # version de J7 sans web/dist, avec le paramètre version : le tag de ce nom doit désigner le commit construit. Ne nomme pas
+    # caddy ; sert à toute application Go sans npm. Pod runc restreint. Jouée dans un pod d'essai avant signature. Ajoutée sous
+    # l'accord « Oui » du 30/12/2026, 12:34:56 UTC ; 2070d601 reste listée
+    - ref: sha256:3883ee292b2c12c79f08d0da9957585742b72795f1a9b38617a7f1e8f33d4250
   # J7 : politique/taches/publier-image.signee.yaml, pod runc restreint, push par digest avec le compte poc-images
   oci://sc-stockage.poc.test:5000/tekton/tasks/publier-image:
     - ref: sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
