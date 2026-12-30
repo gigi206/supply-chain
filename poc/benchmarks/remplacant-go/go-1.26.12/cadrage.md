@@ -714,3 +714,16 @@ le vrai script hors de git. Corrigé : clone local jetable, et chargement du vra
 - **Alertes déclenchées** à l'extinction : `ScanEnRetard` du deb (temps VM éteintes) et `MiroirEnRetard`. Celle de l'image n'y est plus.
 - **`f5e6bcb0`, encore produite par le gabarit en service, n'est plus scannée** : dernier scan le 29/12 à 17:28:41Z, refusée par la porte après le 05/01/2027 à cette heure.
 - **Place sur `sc-build`** : 4 990 Mio libres ; il en manque 115 pour la partie B. Les volumes d'anciennes exécutions occupent 9 068 Mio, dont 76 pour `go-1-26-12-sample-app-1` (cette session).
+
+### Partie B : libérer la place (prédictions écrites à 2026-12-30T22:24:02Z, avant le code)
+
+Étape `liberer` ajoutée à `basculer-construction.sh`, sur accord. Elle supprime trois exécutions terminées et leurs volumes : `go-1-26-12-sample-app-1` (76 Mio, cette session, I5),
+`j7-sample-app-etiquette` et `j7-sample-app-sans-kata` (74 Mio chacune, témoins du 01/12, l'une annulée et l'autre refusée **exprès**, **non créées par cette session**). Seul `construction.sh` les cite, et il
+les purge avant de les refaire. Ce qui reste : leurs journaux dans git et Loki, la provenance signée de l'image dans Zot, une copie de chaque objet gardée hors de git.
+
+| # | Prédiction |
+|---|---|
+| B-10 | trois exécutions supprimées avec leurs tâches et leurs trois volumes, aucune autre ; 224 Mio rendus, soit environ 5 214 libres pour 5 105 exigés |
+| B-11 | répétition : sans accord, exécution encore en cours ou volume d'un autre propriétaire, rien n'est supprimé |
+
+**Pourquoi pas une marge plus basse** : I5 n'a pris que 78 Mio et l'étape rend d'abord 76 Mio (volume de `sample-app-6391…`), mais le pic n'a jamais été mesuré, et la marge de 600 Mio est aussi celle de l'autre session.
