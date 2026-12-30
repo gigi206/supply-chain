@@ -1,0 +1,14 @@
+# image de build Go 1.26.12 vers 192.168.161.13:5000/plateforme/builder-go-voie-d, 2026-12-30T09:13:51Z, 303facfd
+accord du propriétaire (verbatim) : « Oui »
+OK   assemblage a = digest prédit : sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
+OK   assemblage b = digest prédit : sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
+## 192.168.161.13:5000/plateforme/builder-go-voie-d
+OK   étiquette go1.26.12 absente avant : 0
+OK   image de build de Go 1.26.11 présente, par digest : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+étiquettes avant : a=8c11e856b10f b=8c11e856b10f
+OK   poussée : 0
+OK   relue en anonyme par étiquette : sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
+OK   couche relue = couche assemblée : sha256:790da3f42dbef0e41d822cfa8e34daf1f48bd1339426c54580de14aae02ad32e
+OK   autres étiquettes inchangées : a=8c11e856b10f b=8c11e856b10f
+OK   image de build de Go 1.26.11 toujours là : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+## bilan : 9 contrôles, 0 écart(s), 2026-12-30T09:14:08Z

@@ -218,3 +218,16 @@ Il faut encore écrire les variantes de `porte-taches.sh` et de `scan-cible.sh` 
   prédiction de l'image par la voie D (`predire-voie-d.sh`) n'est pas portée non plus.
 - **Module et archive** : les scripts de la principale les lisent sous `~/.cache/supply-chain-poc`. Les y copier demande un accord.
 - **Côté deb, seuls D1 et D2 sont faits** ; D3 à D9 n'ont que leur carte.
+
+## I3 faite : image de build dans Zot (écrit à 2026-12-30T09:14:39Z)
+
+- Accord du propriétaire : « Oui », à « Voulez-vous que j'allume les trois VM et que je pousse l'image de build Go 1.26.12 dans Zot […] ? ».
+- [Journal](resultats/pousser-builder.log) : 9 contrôles, 0 écart, de 09:13:51Z à 09:14:08Z. `plateforme/builder-go-voie-d:go1.26.12` =
+  `c0499d43…`, le digest prédit, relu en anonyme. `a` et `b` valent toujours `8c11e856` : l'étiquette `go1.26.11` manquait bien, comme la
+  relecture l'avait signalé.
+- **Écart avec l'accord** : `sc-stockage` seule a servi, déjà allumée par l'autre session (essai de caddy). `sc-confiance` et `sc-build` sont
+  restées éteintes, Alloy n'a pas été relancé, et l'autre session éteint `sc-stockage` elle-même.
+- **Messages croisés** : l'autre session a d'abord écrit que la poussée ne la gênait pas, puis a demandé d'attendre ; ce second message est arrivé
+  après la poussée. Elle est prévenue du dépôt et de l'étiquette touchés.
+- **Traces** : à 09:14:20Z, Alloy avait lu 7 lignes du journal d'audit de Zot. Leur contenu n'a pas été relu dans Loki : la requête demande la
+  clé `controle.key`, que l'accord ne nommait pas.
