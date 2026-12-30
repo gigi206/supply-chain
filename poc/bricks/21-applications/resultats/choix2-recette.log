@@ -1,0 +1,19 @@
+# choix2-recette.sh, 2026-12-30T22:42:33Z, dépôt 2635f54b, script f6cdb7eb621c1dc6
+## 1. source de caddy, recette de sample-app
+OK   recette de la 04 : empreinte contrôlée par la tâche signée : oui
+OK   image de build : digest du layout : sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
+OK   R2-1 construction : code : 0
+  15 s
+OK   contenu de l'image : ./sample-app
+  image sha256:4c560b41c8e8ccc03d84fbba3854204d1e23644bce05b056d465616c445d3981 ; fichier de 4901312 octets
+OK   R2-2 nature du fichier : premiers octets : !<arch>
+  go version -m : code 1, 
+OK   R2-3 le fichier ne s'exécute pas : oui
+  code 2 : sample-app: 2: Syntax error: newline unexpected
+## 2. règles de la porte, liste revue du dépôt
+OK   entrées du banc écrites : 3
+OK   paquets de règles chargés : 9
+OK   témoin : caddy avec ses tâches : aucun
+OK   R2-4 caddy avec les deux tâches de sample-app : aucun
+OK   R2-5 caddy, seule la construction de sample-app : aucun
+# fin 2026-12-30T22:42:51Z ; bilan : 11 OK, 0 KO
