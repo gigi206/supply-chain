@@ -1,4 +1,4 @@
-# caddy-scan-cluster.sh sec, 2026-12-30T22:06:06Z, HEAD 4bc5e3f8, script f6cb51bfc88a2869
+# caddy-scan-cluster.sh sec, 2026-12-30T22:17:29Z, HEAD 6e6aaf54, script 2784d976c4649896
 OK   job.yaml : empreinte du dernier rendu consigné : 40174a1bcbd9579d
 OK   scanner.sh : empreinte du dernier rendu consigné : 674cf5adcd9a38c2
 OK   job : ConfigMap montée : scan-config-caddy-1
@@ -6,15 +6,15 @@ OK   job : nom, espace, image : scan-caddy-1 scan sc-stockage.poc.test:5000/buil
 OK   job : dépôt de sortie : sc-stockage.poc.test:5000/builds/scan/caddy
 OK   ConfigMap de caddy : clés : ca-poc.crt,scanner.pub,scanner.sh,vex.pub
 OK   ConfigMap de caddy : scanner.sh corrigé : 674cf5adcd9a38c2
-OK   expression pour SOURCE : {espace="scan", conteneur=~"source|analyser|attester|publier"} |~ "^SOURCE[|]"
-OK   expression pour VERSION : {espace="scan", conteneur=~"source|analyser|attester|publier"} |~ "^VERSION[|]"
-OK   expression pour SCAN : {espace="scan", conteneur=~"source|analyser|attester|publier"} |~ "^SCAN[|]"
-OK   expression pour ATTESTATION : {espace="scan", conteneur=~"source|analyser|attester|publier"} |~ "^ATTESTATION[|]"
-OK   expression pour PUBLIE : {espace="scan", conteneur=~"source|analyser|attester|publier"} |~ "^PUBLIE[|]"
-OK   expression pour ABSENTE : {espace="scan", conteneur=~"source|analyser|attester|publier"} |~ "^ABSENTE[|]"
+OK   expression pour SOURCE : {espace="scan", conteneur=~"source|analyser|attester|publier"} |~ "SOURCE[|]"
+OK   expression pour VERSION : {espace="scan", conteneur=~"source|analyser|attester|publier"} |~ "VERSION[|]"
+OK   expression pour SCAN : {espace="scan", conteneur=~"source|analyser|attester|publier"} |~ "SCAN[|]"
+OK   expression pour ATTESTATION : {espace="scan", conteneur=~"source|analyser|attester|publier"} |~ "ATTESTATION[|]"
+OK   expression pour PUBLIE : {espace="scan", conteneur=~"source|analyser|attester|publier"} |~ "PUBLIE[|]"
+OK   expression pour ABSENTE : {espace="scan", conteneur=~"source|analyser|attester|publier"} |~ "ABSENTE[|]"
 OK   règles : prédicat récent, sans KEV : 
 OK   règles : une KEV : scan.kev_without_vex
 OK   règles : base trop ancienne : scan.base_recente
 OK   règles : autre sujet : scan.scan_present
 bilan : tout OK
-# fin 2026-12-30T22:06:07Z, code 0
+# fin 2026-12-30T22:17:30Z, code 0

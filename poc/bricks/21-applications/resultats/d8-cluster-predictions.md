@@ -11,7 +11,7 @@
 | Prédiction | Attendu |
 |---|---|
 | Z-1, **tenue** ([journal](caddy-scan-rendre-passage2.log)) | `caddy-scan.sh rendre`, passage 2 : tout OK, 3 lignes changées au rendu, 6 ajoutées à `scanner.sh` |
-| Z-2, **tenue** aux passages [2](caddy-scan-cluster-sec-passage2.log) et [3](caddy-scan-cluster-sec.log), ce dernier après les corrections ci-dessous ; le [passage 1](caddy-scan-cluster-sec-passage1.log) s'est arrêté sur un défaut du script (tri des journaux) | `caddy-scan-cluster.sh sec` : tout OK ; les règles de la porte admettent un prédicat récent sans KEV, et refusent une KEV, une base trop ancienne et un autre sujet |
+| Z-2, **tenue** aux passages [2](caddy-scan-cluster-sec-passage2.log) et [3](caddy-scan-cluster-sec-passage3.log), puis [4](caddy-scan-cluster-sec.log) après les corrections ci-dessous ; le [passage 1](caddy-scan-cluster-sec-passage1.log) s'est arrêté sur un défaut du script (tri des journaux) | `caddy-scan-cluster.sh sec` : tout OK ; les règles de la porte admettent un prédicat récent sans KEV, et refusent une KEV, une base trop ancienne et un autre sujet |
 
 ## Dans le cluster
 
@@ -19,7 +19,7 @@
 |---|---|---|---|
 | 1 | `caddy-plateforme.sh vm-demarrer`, `alloy`, `reprise` (passage 4) | Trois VM allumées, Alloy relancé, OpenBao descellé, pods de la TSA et de Chains recréés, témoin, un passage d'horodatage | W-1 : comme au passage 3 |
 | 2 | `rejeu-caddy.sh pousser_vsa`, puis `lire_vsa` | **Publie** la VSA dans `builds/vsa/caddy` de Zot | W-2 : tout OK ; relue en anonyme avec la clé du domaine, refusée avec celle de Chains ; dépôt de l'image inchangé |
-| 3 | `caddy-scan-cluster.sh lancer` | Une ConfigMap et un Job dans `scan` ; **signe** avec la clé du scanner, par OpenBao, et **publie** l'attestation de scan dans `builds/scan/caddy` | W-3 : job réussi en moins de 10 min, version `v2.11.9` trouvée. W-4 : avis nombreux, 0 KEV, 0 paquet malveillant, aucun refus des règles de la porte. W-5 : `scan-config` inchangée |
+| 3 | `caddy-scan-cluster.sh lancer`, puis `verifier` | Une ConfigMap et un Job dans `scan` ; **signe** avec la clé du scanner, par OpenBao, et **publie** l'attestation de scan dans `builds/scan/caddy` | W-3 : job réussi en moins de 10 min, version `v2.11.9` trouvée. W-4 : avis nombreux, 0 KEV, 0 paquet malveillant, aucun refus des règles de la porte. W-5 : `scan-config` inchangée |
 | 4 | `caddy-porte-reelle.sh porte` | Un Job dans `porte` | W-6 : caddy **admis**, horodatage, VSA et scan bons |
 | 5 | `caddy-porte-reelle.sh refus` | Deux Jobs dans `porte` | W-7 : refusé pour un autre dépôt, puis pour un autre commit, avec ce seul motif ; les autres contrôles restent bons |
 | 6 | `caddy-scan-cluster.sh grafana`, `caddy-porte-reelle.sh grafana`, au moins 5 min après | Lectures par le compte auditeur | W-8 : au moins une ligne partout. W-9 : filtres témoins à 0, pour les lignes du job et pour les Events (réserve Y-13 de [d7](d7-pose-predictions.md)) |
@@ -42,3 +42,9 @@
 - Masque des lignes sensibles : absent du journal, ajouté.
 
 **Lu dans le code** : `poc-scan` peut écrire par digest sous `builds/scan/**` ; les alertes de scan et les KPI suivent une liste fermée (`sample-app` et ses paquets). Le scan de caddy ne lève donc aucune alerte et ne change aucun KPI. **Limite** : caddy n'apparaît pas non plus dans ces tableaux, et rien n'avertira quand son scan aura 7 jours.
+
+**Seconde relecture du conseiller, avant tout lancement** (accord du propriétaire : « Oui », reçu avant 2026-12-30T22:14:28Z) :
+
+- La relecture de l'attestation devient une étape à part, `verifier`, rejouable sans second scan. `lancer` la joue d'abord en témoin sur le dernier scan de `sample-app`, avant toute création.
+- Arrêt avant création si la base Grype a plus de 71 h.
+- Les sorties des phases d'authentification du job ne sont plus recopiées dans le journal : leur nombre de lignes seulement.
