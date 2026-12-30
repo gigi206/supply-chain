@@ -59,3 +59,16 @@ Script : [`caddy-liste-copie.sh`](../caddy-liste-copie.sh), enregistré avant d'
 **Résultat** ([journal](caddy-liste-copie.log), 2026-12-30T11:33:44Z) : 7 sur 7, bilan prédit tenu. Copie effacée.
 
 **Bilan prédit** : 7 contrôles. Confiance moyenne pour L-10 : `generer.py` peut rendre d'autres empreintes que celles de la liste.
+
+## Inscription dans le dépôt
+
+Accord : « Oui », verbatim, 2026-12-30T12:34:56Z, sur la question « J'inscris les deux tâches de caddy dans la liste revue du dépôt ? ». Il couvre la modification de la liste et un commit local ; ni la déclaration, ni la poussée, ni la pose. Script : [`caddy-liste-inscrire.sh`](../caddy-liste-inscrire.sh), enregistré avant d'être lancé.
+
+| Id | Mesure | Prédiction |
+|---|---|---|
+| L-11 | variante du banc ; liste avant ; liste définitive | `ab2bba31` ; `2a44a9dd`, égale à HEAD ; `b7080d83`, aucune marque |
+| L-12 | références ; lignes | 30 puis 32, 0 retirée, les deux de caddy ; 13 ajoutées, 0 retirée |
+| L-13 | tests de la porte | 39/39 |
+| L-14 | après l'enregistrement | `b7080d83` dans HEAD ; 0 déclaration en vigueur ; dossier absent |
+
+**Bilan prédit** : 7 contrôles, puis 3. Confiance haute : même liste que le banc, aux commentaires près.
