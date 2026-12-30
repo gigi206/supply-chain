@@ -1,0 +1,9 @@
+# caddy-liste-copie.sh, 2026-12-30T11:33:41Z, dépôt 8f61b834, variante ab2bba3121cf43e2
+OK   L-8 liste enregistrée, aucune déclaration : 0 déclaration(s) conforme(s)
+OK   L-8 déclaration non enregistrée : refusée : REFUS
+OK   L-9 déclaration enregistrée : 1 déclaration(s) conforme(s)
+OK   L-9 source attendue : {"git":{"url":"https://sc-stockage.poc.test:3000/workspace/caddy.git","revision":"0d98caea58f794f88e709b1bef2880996a471bca"}}
+OK   L-9 recette attendue : sha256:37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b
+OK   L-10 tests d'applications.py : OK
+OK   L-10 generer.py (politique de réserve) : références rendues, avant puis après : 30 32
+# fin 2026-12-30T11:33:44Z ; bilan : 7 OK, 0 KO

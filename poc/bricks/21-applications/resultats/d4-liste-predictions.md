@@ -56,4 +56,6 @@ Script : [`caddy-liste-copie.sh`](../caddy-liste-copie.sh), enregistré avant d'
 | L-9 | déclaration enregistrée : contrôle, source, recette | conforme ; dépôt et commit de caddy ; `37f0d395` |
 | L-10 | tests d'`applications.py` ; politique de réserve (`generer.py`), références rendues | OK ; 30 puis 32 |
 
+**Résultat** ([journal](caddy-liste-copie.log), 2026-12-30T11:33:44Z) : 7 sur 7, bilan prédit tenu. Copie effacée.
+
 **Bilan prédit** : 7 contrôles. Confiance moyenne pour L-10 : `generer.py` peut rendre d'autres empreintes que celles de la liste.
