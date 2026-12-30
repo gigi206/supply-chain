@@ -46,6 +46,8 @@ Script : [`caddy-lanceur-banc.sh`](../caddy-lanceur-banc.sh), dans un clone jeta
 
 ### Déroulé, si l'accord est donné
 
+**Accord donné** : « Oui », verbatim, 2026-12-30T16:12:39Z, sur la question « Je lance maintenant cette séance de reconstruction de caddy ? », reprises après erreur comprises, sans libération de place. **En attente** : la session « closure » a annoncé juste après qu'elle allumait les trois VM pour un scan de `sample-app` ; rien n'est lancé avant son message d'extinction.
+
 Chaque étape : `ACCORD='…' PASSAGE=N DISTRO=rke2 mise exec -- bash poc/bricks/21-applications/caddy-plateforme.sh <étape>`.
 
 | Étape | Passage | Effet |
