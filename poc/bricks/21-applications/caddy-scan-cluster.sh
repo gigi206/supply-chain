@@ -36,7 +36,7 @@ lire() { curl -q -fsS --max-time 30 --cacert "$CA" "$@"; }   # lecture anonyme d
 
 rendus() { # ce qui sera envoyé vient bien du rendu consigné
   local l
-  l=$(grep -h '^# fin .*bilan : tout OK' "$R"/caddy-scan-rendre*.log | tail -1)
+  l=$(grep -h '^# fin .*bilan : tout OK' "$R"/caddy-scan-rendre*.log | sort | tail -1)   # la ligne commence par sa date
   attendu "job.yaml : empreinte du dernier rendu consigné" "$(sha < "$T/job.yaml")" "$(sed -n 's/.*job\.yaml, sha256 \([0-9a-f]\{16\}\).*/\1/p' <<< "$l")"
   attendu "scanner.sh : empreinte du dernier rendu consigné" "$(sha < "$T/scanner.sh")" "$(sed -n 's/.*scanner\.sh \([0-9a-f]\{16\}\)$/\1/p' <<< "$l")"
   attendu "job : nom, espace, image" "$(jq -r '[.metadata.name, .metadata.namespace, (.spec.template.spec.initContainers[] | select(.name == "analyser") | .env[] | select(.name == "IMAGE") | .value)] | join(" ")' "$T/job.json")" "$JOB scan $REG/$IMG"
