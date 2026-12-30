@@ -1,0 +1,22 @@
+# caddy-pose-banc.sh, 2026-12-30T13:39:19Z, dépôt 7184cc7c, script jugé d35a8be9bc136b66
+OK   lignes retirées de la copie jouée : 1
+OK   R-1 témoin : 0, liste 2a44a9dd, patchs 0
+OK   R-1 pose : 0, liste 298a3dac, patchs 1
+OK   R-2 second lancement refusé : 1, liste 298a3dac, patchs 1
+OK   R-3 retour à la main : 0, liste 2a44a9dd, patchs 2
+OK   R-4 autre liste en place : 1, 0
+OK   R-5 témoin négatif déjà admis : 1, liste 2a44a9dd, patchs 0
+OK   R-6 pose sans témoin complet : 1, liste 2a44a9dd, patchs 0
+OK   R-7 deb en service refusé après la pose : retour : 1, liste 2a44a9dd, patchs 2, 1
+OK   R-8 aucun verdict après la pose : retour : 1, liste 2a44a9dd, patchs 2, 1
+OK   R-9 patch refusé par l'API : 1, liste 2a44a9dd, patchs 0, 1
+OK   R-10 liste changée juste avant le patch : gardée, dite : 1, 0, 1
+OK   R-11 autre clé modifiée : liste reposée, clé signalée : 1, liste 2a44a9dd, patchs 2, 1
+OK   R-12 caddy encore refusé : consigné, liste laissée : 1, liste 298a3dac, patchs 1, 2
+OK   R-13 liste du dépôt changée depuis les témoins : pose refusée : 1, liste 2a44a9dd, patchs 0, 1
+OK   R-15 déclaration refusée : le retour à la main marche quand même : 0, liste 2a44a9dd, patchs 2
+KO   R-16 déclaration refusée : témoin arrêté : 1, liste 2a44a9dd, patchs 2, 0 (attendu : 1, liste 2a44a9dd, patchs 2, 1)
+OK   R-14 référence non prévue dans la liste du dépôt : arrêt : 1, liste 2a44a9dd, patchs 0, 1
+OK   appels non prévus par le faux kubectl : 0
+dossier gardé : ~/.cache/supply-chain-poc/21/caddy-pose-banc
+# fin 2026-12-30T13:39:47Z : 19 contrôles, 1 écart(s)

@@ -49,7 +49,7 @@ preparer conforme-2;       jouer temoin > /dev/null; echo 0000000000000000 > "$F
 preparer conforme-4;       jouer temoin > /dev/null; jouer pose > /dev/null
 sed -i 's#poc/bricks/21-applications/applications.py source caddy#poc/bricks/21-applications/applications.py source absente#' "$B/script/21-applications/caddy-pose.sh"
                            egal "R-15 déclaration refusée : le retour à la main marche quand même" "$(jouer retour), $(etat)" "0, liste $A, patchs 2"
-                           egal "R-16 déclaration refusée : témoin arrêté" "$(jouer temoin), $(etat), $(grep -c '^KO   déclaration de caddy refusée' "$F/sortie-temoin")" "1, liste $A, patchs 2, 1"
+preparer conforme-5;       egal "R-16 déclaration refusée : témoin arrêté" "$(jouer temoin), $(etat), $(grep -c '^KO   déclaration de caddy refusée' "$F/sortie-temoin")" "1, liste $A, patchs 0, 1"
 sed -i 's#applications.py source absente#applications.py source caddy#' "$B/script/21-applications/caddy-pose.sh"
 sed -i 's/^AJOUTEES=.*/AJOUTEES="37f0d395 3883ee29"/' "$B/script/21-applications/caddy-pose.sh"
 preparer conforme-3;       egal "R-14 référence non prévue dans la liste du dépôt : arrêt" "$(jouer temoin), $(etat), $(grep -c '^KO   Y-2 références ajoutées' "$F/sortie-temoin")" "1, liste $A, patchs 0, 1"
