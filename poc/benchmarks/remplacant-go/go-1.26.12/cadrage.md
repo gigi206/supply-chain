@@ -384,3 +384,30 @@ pods et un volume de 1 Gio. L'image en service, la cible du scan et la porte ne 
 **Seuil de place corrigé avant l'allumage** : `releve` exigeait 6 Go libres sur `sc-build`, un nombre non mesuré qui aurait arrêté l'étape (5 720 Mio libres le
 29/12, relevé par l'autre session). Règle retenue, la sienne : après 600 Mio consommés, rester au-dessus de 15 % du disque, seuil de purge des images du
 nœud. Répétition rejouée : 9 contrôles, 0 écart. Le besoin réel de sample-app n'est pas mesuré ; la place sera relevée avant et après.
+
+### I5 faite le 30/12/2026 (accord « Oui », écrit à 2026-12-30T14:36:35Z)
+
+**L'image construite dans le cluster est celle prédite sur l'hôte : `96f729be`.** VM allumées à 14:15:37Z, éteintes (constaté à 14:36:08Z).
+
+| Étape | Journal | Contrôles |
+|---|---|---|
+| reprise d'OpenBao, de Chains et de la TSA | [reprise](resultats/construire-reprise.log) | 2, 0 écart |
+| relevé avant création | [relevé](resultats/construire-releve.log) | 32, 0 écart |
+| construction et contrôle | [construction](resultats/construire.log) | 44, 0 écart |
+| traces dans Loki | [loki](resultats/construire-loki.log) | 2, 0 écart |
+| porte jouée depuis l'hôte | [porte](resultats/juger-porte.log) | 7, 0 écart |
+
+- **C-4** tenue : run de 14:29:20Z à 14:30:52Z, trois tâches réussies et vérifiées, arbre `30e808ff`, Kata, construction en 54 s.
+- **C-5** tenue : un manifeste par `poc-images`, trois écritures par `poc-build`, deux horodatages, relus dans Loki.
+- **C-6** tenue : face à la provenance du 01/12, seules changent les valeurs annoncées. Une autre clé est refusée.
+- **C-7** tenue, jouée plus tôt que prévu, en lecture seule et sans VSA : `ec` refuse `96f729be` avec la liste du cluster (`trusted_task.trusted`, `d55772f7`) et ne
+  la refuse plus avec celle du dépôt. `f5e6bcb0` passe avec les deux ; un autre commit annoncé est refusé. Le scan et les VEX ne sont pas jugés là.
+- **Place sur `sc-build`** : 5 401 Mio avant, 5 323 après, sur 30 033.
+
+**Correction** : la liste posée dans le cluster est `2a44a9dd` (30 références), pas `1dbe9f5b` (26) comme écrit plus haut. La pose ajoutera trois
+références : deux de caddy (`37f0d395`, `3883ee29`) et `d55772f7`.
+
+**Non vérifié** : l'état des alertes de Prometheus pendant l'essai (ma lecture n'a rien renvoyé). L'horodatage a compté, avant la construction, 2 enveloppes
+refusées et 1 anomalie sur 112 : elles précèdent ce run, cause non cherchée ici.
+
+L'image en service, la cible du scan, la porte et le gabarit ne changent pas.

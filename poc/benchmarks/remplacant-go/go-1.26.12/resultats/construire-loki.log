@@ -1,0 +1,10 @@
+## loki, début 2026-12-30T14:31:34Z, ed4196e0, principale 015fcb0c
+OK   Loki, manifestes sous /v2/builds/sample-app/ : poc-build=3 poc-images=1
+       2026-12-30T14:30:51Z poc-images /v2/builds/sample-app/manifests/sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 201
+       2026-12-30T14:30:56Z poc-build /v2/builds/sample-app/manifests/sha256-96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911.att 201
+       2026-12-30T14:30:58Z poc-build /v2/builds/sample-app/manifests/sha256-96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911.sig 201
+       2026-12-30T14:31:02Z poc-build /v2/builds/sample-app/manifests/sha256-96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911.att 201
+OK   Loki, manifestes sous /v2/horodatage/bundles/manifests/96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 : poc-horodatage=2
+       2026-12-30T14:31:16Z poc-horodatage /v2/horodatage/bundles/manifests/96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-458e8a64ed1c7edf 201
+       2026-12-30T14:31:19Z poc-horodatage /v2/horodatage/bundles/manifests/96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-80a8c3c307b98e7b 201
+## loki, fin 2026-12-30T14:31:34Z : 2 contrôles, 0 écart(s)

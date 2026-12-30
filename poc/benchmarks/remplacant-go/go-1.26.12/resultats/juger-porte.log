@@ -1,0 +1,13 @@
+# porte jouée depuis l'hôte, 2026-12-30T14:32:02Z, ed4196e0, principale 015fcb0c, ec v0.10.42
+OK   policy.yaml : cluster = dépôt : oui
+OK   porte.rego : cluster = dépôt : oui
+     liste cluster : 2a44a9dd, 30 références
+     liste depot : 298a3dac, 33 références
+     ajoutées dans le dépôt : 37f0d395 d55772f7 3883ee29 ; retirées : 0
+OK   témoin, image en service f5e6bcb0, liste cluster : aucun refus
+OK   témoin, image en service f5e6bcb0, liste depot : aucun refus
+OK   témoin, autre commit annoncé : refusé : refusé
+OK   image neuve 96f729be, liste du cluster : trusted_task.trusted
+     PipelineTask "construire" uses an untrusted task reference: oci://sc-stockage.poc.test:5000/tekton/tasks/construire-image@sha256:d55772f7d10b5d4d2a73a326b5d6c603d12c3e4b16f914618f2b4812ecf0fe41. Please upgrade the task version to: sha256:66a9f2980a45d2899c4961
+OK   image neuve 96f729be, liste du dépôt : aucun refus
+## bilan : 7 contrôles, 0 écart(s), 2026-12-30T14:32:09Z

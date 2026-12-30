@@ -1,0 +1,47 @@
+## releve, début 2026-12-30T14:20:31Z, ed4196e0, principale 015fcb0c
+mémoire disponible sur l'hôte : 27743 Mo
+OK   nœuds prêts : 3
+OK   Cilium prêt : 3/3
+OK   OpenBao, Chains, TSA : descellé 1/1 1/1
+OK   runs finis sans signature de Chains : aucun
+OK   runs en cours : aucun
+     CronJob declencheurs/rattrapage : * * * * *, suspendu false, dernier 2026-12-30T14:20:00Z
+     CronJob declencheurs/rattrapage-deb : * * * * *, suspendu false, dernier 2026-12-30T14:20:00Z
+     CronJob horodatage/horodatage : * * * * *, suspendu false, dernier 2026-12-30T14:20:00Z
+     CronJob scan/scan-sample-app : 30 9 * * *, suspendu false, dernier 2026-12-25T09:30:00Z
+     CronJob scan/scan-sample-app-deb : 15 11 * * *, suspendu false, dernier 2026-12-27T11:15:00Z
+     CronJob scan/scan-sample-app-deb12 : 15 13 * * *, suspendu false, dernier 2026-12-15T13:15:00Z
+     CronJob scan/scan-sample-app-ubuntu2404 : 0 15 * * *, suspendu false, dernier -
+== gabarit et run
+OK   pipeline du gabarit en service : 2f0961fe
+OK   run rendu depuis le gabarit en service = depuis le dépôt : égal
+OK   run go-1-26-12-sample-app-1 déjà présent : non
+OK   tête de main dans la forge : 6391fd437f26696847041be3226bbbf633f55a2f
+OK   run sample-app de cette tête présent (sinon le rattrapage le crée) : oui
+== Zot
+OK   tekton/pipelines/sample-app@e6ad9386 : sha256:e6ad9386aabedec3266b009428cf97cd2331def27c6d06e62322e2822c66c968
+OK   tekton/tasks/construire-image@d55772f7 : sha256:d55772f7d10b5d4d2a73a326b5d6c603d12c3e4b16f914618f2b4812ecf0fe41
+OK   plateforme/builder-go-voie-d@c0499d43 : sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
+OK   builds/sample-app@f5e6bcb0 : sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7
+OK   entrée tekton/tasks/preparer-entrees de la provenance de référence : sha256:2070d601ae3c8df5f96500a3b05b1bdd8fb4441134cca31d20982a3fa098ebe4
+OK   entrée amont/moby/buildkit de la provenance de référence : sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b
+OK   entrée plateforme/outils-horodatage de la provenance de référence : sha256:c7bebae2bd33e57792988b8ba215536dd9360a9871ec0bdf807ee94d4c1f4ca0
+OK   entrée tekton/tasks/publier-image de la provenance de référence : sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b
+OK   entrée builds/fermetures/sample-app de la provenance de référence : sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd
+OK   entrée entrees/sample-app/web-dist de la provenance de référence : sha256:47f72275aa786c3c2d4393d7601e118fb2b1a17d928dca477f6dac89eb852bcb
+OK   image 96f729be avant : manifeste, .sig, .att, horodatages : absent 0 0 0
+OK   place sur .13 : 13844 40111 Mio (libres, total) ; après 2048 Mio, au-dessus de 0 % : oui
+OK   place sur .12 : 5401 30033 Mio (libres, total) ; après 600 Mio, au-dessus de 15 % : oui
+== réseau et règles
+OK   NetworkPolicy qui coupent construire-image, entrée et sortie : 1
+OK   NetworkPolicy de builds qui autorisent du trafic : 0
+OK   CiliumNetworkPolicy qui ouvrent construire-image : aucune
+OK   VerificationPolicy taches-plateforme : enforce
+OK   sans politique correspondante : fail
+OK   run admis à blanc : pipelinerun.tekton.dev/go-1-26-12-sample-app-1
+OK   témoin par étiquette : refusé par tekton-references : 0 1
+== témoin : provenance de l'image en service
+     liste revue posée : 2a44a9dd
+OK   enveloppes de f5e6bcb0, clé de Chains : acceptées
+OK   provenance relue dans Zot = référence : conforme
+## releve, fin 2026-12-30T14:20:34Z : 32 contrôles, 0 écart(s)
