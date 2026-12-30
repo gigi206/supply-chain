@@ -336,3 +336,10 @@ les huit étiquettes présentes des trois dépôts n'ont pas bougé. `publier-es
 `poc-ecriture`, trois manifestes écrits, ceux de `go1.26.12`, statut 201. La réserve de I3 est levée.
 
 Reste de I4 : la référence `d55772f7` dans la liste revue de la principale (correctif rejoué à sec sur `fd77017e` : 32 → 33, 39/39), puis la pose.
+
+### Référence inscrite dans la liste revue (accord « Oui, inscris-la », écrit à 2026-12-30T12:57:51Z)
+
+Principale, commit local `1ecd90e5`, non poussé : `taches.yml` seulement, 32 → 33 références, aucune retirée, empreinte `298a3dac`, celle du correctif testé à
+sec juste avant (39/39). Le texte du correctif disait que les provenances de caddy dépendent de `4dcbc4b7` : faux (caddy a `37f0d395`), corrigé
+avant l'application. Le cluster ne change pas. La pose portera 26 → 33 références, dont 4 d'Ubuntu 24.04 et 2 de caddy : une seule pose pour les deux
+sessions, que l'autre prépare.

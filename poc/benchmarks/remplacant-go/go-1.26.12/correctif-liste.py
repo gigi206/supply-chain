@@ -45,8 +45,10 @@ if "publier-essai" in LISTE:
   "    # 17b50c7c reste : le cluster en service a ses images d'essai en f5e6bcb0 ; sa note « EN PREMIER » valait jusqu'ici. " + accord]
 if "construire-image" in LISTE:
   d = bloc("construire-image")[-1]
-  l[d + 1:d + 1] = ["    # Passage à Go 1.26.12 : même tâche, image de build plateforme/builder-go-voie-d@c0499d43 au lieu de 8c11e856. 4dcbc4b7 reste :",
-  "    # l'image f5e6bcb0, ses provenances et celles de caddy doivent rester jugeables. " + accord, "    - ref: " + refs["construire-image"][2]]
+  l[d + 1:d + 1] = ["    # Passage à Go 1.26.12 (signée le 30/12/2026, bundle dans Zot sous go1.26.12) : même tâche que 4dcbc4b7, seule l'image de build",
+  "    # change, plateforme/builder-go-voie-d@c0499d43 au lieu de 8c11e856. 4dcbc4b7 reste listée : la tâche en service, l'image f5e6bcb0",
+  "    # et ses provenances doivent rester jugeables. La signature versionnée (politique/taches) suivra avec BUILDER de construction.sh.",
+  "    # " + accord, "    - ref: " + refs["construire-image"][2]]
 VL, NL = t.encode(), "\n".join(l).encode()
 if LISTE: avant[L], apres[L] = VL, NL
 R = lambda x: re.findall(r"^    - ref: (sha256:[0-9a-f]{64})$", x.decode(), re.M)

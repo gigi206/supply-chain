@@ -1,16 +1,16 @@
-# correctif de la liste par parties, 2026-12-30T12:36:34Z, principale c3c17975, 32 références, correctif 37821071925c
+# correctif de la liste par parties, 2026-12-30T12:57:10Z, principale 8ef1993c, 32 références, correctif 6e5ad52cbcf5
 ## S-9 et S-10
 OK   signature avant la liste : refus : 1 1 rien
 OK   partie inconnue : refus : 1 1 rien
   ec opa test, liste avant : 39/39
   ec opa test, liste apres : 39/39
-  base c3c17975 : 1 fichiers (construire-image:liste) ; liste 32 → 33 références, aucune retirée, première de publier-essai 17b50c7c ; sha256 22a4e994
+  base 8ef1993c : 1 fichiers (construire-image:liste) ; liste 32 → 33 références, aucune retirée, première de publier-essai 17b50c7c ; sha256 b6766945
 OK   liste seule : code, fichiers : 0 taches.yml
 OK   liste appliquée : références, lignes retirées : 33 0
 OK   liste deux fois : refus : 1 1
   ec opa test, liste avant : 39/39
   ec opa test, liste apres : 39/39
-  base 6b9f110a : 1 fichiers (construire-image:signature) ; liste 33 → 33 références, aucune retirée, première de publier-essai 17b50c7c ; sha256 22a4e994
+  base ea3ec90a : 1 fichiers (construire-image:signature) ; liste 33 → 33 références, aucune retirée, première de publier-essai 17b50c7c ; sha256 b6766945
 OK   signature seule : code, fichiers : 0 construire-image.signee.yaml
 ## S-11 : comparaison de construction.sh:168
 OK   BUILDER de construction.sh : 8c11e856
@@ -18,4 +18,4 @@ OK   BUILDER 8c11e856, signature versionnée d'aujourd'hui : passe
 OK   BUILDER 8c11e856, signature neuve : arrêt
 OK   BUILDER c0499d43, signature versionnée d'aujourd'hui : arrêt
 OK   BUILDER c0499d43, signature neuve : passe
-## bilan : 11 contrôles, 0 écart(s), 2026-12-30T12:36:39Z
+## bilan : 11 contrôles, 0 écart(s), 2026-12-30T12:57:16Z
