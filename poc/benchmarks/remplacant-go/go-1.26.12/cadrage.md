@@ -325,3 +325,14 @@ supposait une seule référence sous `preparer-entrees` dans la liste revue. L'i
 échouait. La signature réelle avait lu la liste de `e6a6af45`, avant cet ajout : elle n'est pas touchée. Le script lit maintenant la référence que
 cite la pipeline en service, et l'exige dans la liste. Correction faite après la mesure ; [répétition](resultats/repetition-taches.log) rejouée : 21
 contrôles, 0 écart. Il faut ce script si I5 donne une autre image que `96f729be`.
+
+### Bundles poussés dans Zot le 30/12/2026 (accord « Oui », écrit à 2026-12-30T12:56:19Z)
+
+`sc-stockage` seule, allumée à 12:54:25Z, éteinte (constaté à 12:56:04Z). [Journal](resultats/pousser-taches.log), 12:55:00Z à 12:55:13Z : 19 contrôles,
+0 écart. `tekton/tasks/construire-image:go1.26.12` = `d55772f7`, `tekton/pipelines/sample-app:go1.26.12` = `e6ad9386`, relus en anonyme ;
+les huit étiquettes présentes des trois dépôts n'ont pas bougé. `publier-essai` n'est pas poussée (I8).
+
+**Traces relues dans Loki** ([relevé](resultats/traces-loki.log), 12:50Z jusqu'à la relecture, et 09:10Z à 09:18Z pour la poussée de I3) : 14 et 7 lignes, toutes de
+`poc-ecriture`, trois manifestes écrits, ceux de `go1.26.12`, statut 201. La réserve de I3 est levée.
+
+Reste de I4 : la référence `d55772f7` dans la liste revue de la principale (correctif rejoué à sec sur `fd77017e` : 32 → 33, 39/39), puis la pose.

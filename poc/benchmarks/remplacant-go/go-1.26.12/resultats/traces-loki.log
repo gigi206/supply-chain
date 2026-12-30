@@ -1,0 +1,24 @@
+# journal d'audit de Zot relu dans Loki (source audit-zot), 2026-12-30T12:55:43Z ; toutes les lignes des deux fenêtres
+## 30/12/2026, 09:10:00Z-09:18:00Z : 7 lignes
+2026-12-30T09:14:06Z poc-ecriture PATCH 202 /v2/plateforme/builder-go-voie-d/blobs/uploads/7e9d86d2-491b-4353-92cb-be0b8dc3221d
+2026-12-30T09:14:06Z poc-ecriture POST 202 /v2/plateforme/builder-go-voie-d/blobs/uploads/
+2026-12-30T09:14:06Z poc-ecriture POST 202 /v2/plateforme/builder-go-voie-d/blobs/uploads/
+2026-12-30T09:14:07Z poc-ecriture PATCH 202 /v2/plateforme/builder-go-voie-d/blobs/uploads/bcff0f90-232d-4a3c-a4d3-7d5d29a437e1
+2026-12-30T09:14:07Z poc-ecriture PUT 201 /v2/plateforme/builder-go-voie-d/blobs/uploads/7e9d86d2-491b-4353-92cb-be0b8dc3221d?digest=sha256%3Ad41acd4bdbacbe1723d3bf941b1b159f70bb6da5ba7fd24e68c6d6e15dcfaa65
+2026-12-30T09:14:07Z poc-ecriture PUT 201 /v2/plateforme/builder-go-voie-d/blobs/uploads/bcff0f90-232d-4a3c-a4d3-7d5d29a437e1?digest=sha256%3A790da3f42dbef0e41d822cfa8e34daf1f48bd1339426c54580de14aae02ad32e
+2026-12-30T09:14:07Z poc-ecriture PUT 201 /v2/plateforme/builder-go-voie-d/manifests/go1.26.12
+## 30/12/2026, 12:50:00Z-relecture : 14 lignes
+2026-12-30T12:55:04Z poc-ecriture POST 202 /v2/tekton/tasks/construire-image/blobs/uploads/
+2026-12-30T12:55:04Z poc-ecriture POST 202 /v2/tekton/tasks/construire-image/blobs/uploads/
+2026-12-30T12:55:05Z poc-ecriture PATCH 202 /v2/tekton/tasks/construire-image/blobs/uploads/05d99d9f-727d-4e13-b9af-6770a98a2300
+2026-12-30T12:55:05Z poc-ecriture PATCH 202 /v2/tekton/tasks/construire-image/blobs/uploads/c2ca0718-50c8-4821-b1c9-91481cb68452
+2026-12-30T12:55:06Z poc-ecriture PUT 201 /v2/tekton/tasks/construire-image/blobs/uploads/05d99d9f-727d-4e13-b9af-6770a98a2300?digest=sha256%3Af5935f006a1054d12d9c64916edd04336a40f50f7f73a0e2a760e984a61ee0d3
+2026-12-30T12:55:07Z poc-ecriture PUT 201 /v2/tekton/tasks/construire-image/blobs/uploads/c2ca0718-50c8-4821-b1c9-91481cb68452?digest=sha256%3A7e5dc1c8e8f1b004bafc9a33a7aaa1230d32a07e465b659778e9892718826dbf
+2026-12-30T12:55:07Z poc-ecriture PUT 201 /v2/tekton/tasks/construire-image/manifests/go1.26.12
+2026-12-30T12:55:09Z poc-ecriture POST 202 /v2/tekton/pipelines/sample-app/blobs/uploads/
+2026-12-30T12:55:10Z poc-ecriture POST 202 /v2/tekton/pipelines/sample-app/blobs/uploads/
+2026-12-30T12:55:11Z poc-ecriture PATCH 202 /v2/tekton/pipelines/sample-app/blobs/uploads/15e876ea-683b-430b-b964-0cdf27df8414
+2026-12-30T12:55:11Z poc-ecriture PATCH 202 /v2/tekton/pipelines/sample-app/blobs/uploads/53e42d18-fedf-408a-be13-1602f7d06b86
+2026-12-30T12:55:12Z poc-ecriture PUT 201 /v2/tekton/pipelines/sample-app/blobs/uploads/15e876ea-683b-430b-b964-0cdf27df8414?digest=sha256%3A9f6da86c32a48688b96c83f0f5beb04a3804dde45d40ba2a781b319369c3e766
+2026-12-30T12:55:12Z poc-ecriture PUT 201 /v2/tekton/pipelines/sample-app/blobs/uploads/53e42d18-fedf-408a-be13-1602f7d06b86?digest=sha256%3Ae10f623fae708519f042f3c78bd7d2fc301ef94db472f99a22c4308d5e6440de
+2026-12-30T12:55:12Z poc-ecriture PUT 201 /v2/tekton/pipelines/sample-app/manifests/go1.26.12

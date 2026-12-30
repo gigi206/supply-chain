@@ -1,0 +1,24 @@
+# bundles Go 1.26.12 vers 192.168.161.13:5000, 2026-12-30T12:55:00Z, 0ee02785
+accord du propriétaire (verbatim) : « Oui »
+OK   objets à pousser : construire-image publier-essai sample-app
+OK   construire-image : fichier signé intact : 1257c66cd3baf3267bdfb3727b5b6048f2d4733c4a909c1c82be619062678c14
+OK   construire-image : signature, clé publique : acceptée
+OK   construire-image : dépôt déjà présent dans Zot : oui
+OK   construire-image : étiquette go1.26.12 absente avant : 0
+OK   publier-essai : fichier signé intact : f8121bc084a2d23b7a9cf64da291a88db330a21fcd0776992ca51704089b5d2e
+OK   publier-essai : signature, clé publique : acceptée
+OK   publier-essai : dépôt déjà présent dans Zot : oui
+OK   publier-essai : étiquette go1.26.12 absente avant : 0
+OK   sample-app : fichier signé intact : 943d20ef199aabd9642578fb8f90ae113aaeca295ea9ac354b6598351b2b6a3c
+OK   sample-app : signature, clé publique : acceptée
+OK   sample-app : dépôt déjà présent dans Zot : oui
+OK   sample-app : étiquette go1.26.12 absente avant : 0
+OK   image de build dans Zot : sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2
+étiquettes présentes avant : 8
+OK   construire-image : poussée : 0
+OK   construire-image : relu en anonyme = digest calculé à la signature : sha256:d55772f7d10b5d4d2a73a326b5d6c603d12c3e4b16f914618f2b4812ecf0fe41
+publier-essai : non poussée (I8)
+OK   sample-app : poussée : 0
+OK   sample-app : relu en anonyme = digest calculé à la signature : sha256:e6ad9386aabedec3266b009428cf97cd2331def27c6d06e62322e2822c66c968
+OK   étiquettes présentes avant : inchangées : oui
+## bilan : 19 contrôles, 0 écart(s), 2026-12-30T12:55:13Z
