@@ -366,3 +366,17 @@ Dans le cluster, sur accord :
   celle du dépôt. Joué seulement après la pose, avec le scan et la bascule.
 
 **Arrêt net** si l'image n'est pas `96f729be` : ni scan, ni pose, ni `publier-essai` (à re-signer). Une image poussée dans Zot y reste.
+
+**Résultats à sec (écrits à 2026-12-30T13:06:46Z)** : C-1 et C-2 tenues, [étape hote](resultats/construire-hote.log), 19 contrôles, 0 écart. C-3 tenue,
+[répétition](resultats/repetition-construire.log), 9 contrôles, 0 écart, avec un faux `kubectl` : aucune création.
+**Non exercés** : tout ce qui lit le vrai cluster (`releve`), et les contrôles d'après la construction (`controle`, `loki`). `releve` est en lecture seule et
+passe avant la création ; `controle` et `loki` sont rejouables sans rien recréer.
+
+**Déroulé de I5**, sur accord, les trois VM (`$P` : la principale ; `$D` : le chemin absolu de ce dossier) :
+1. `banc/allumer_vm.sh` ; noter l'heure de « Cilium prêt ». Lancer après 14:15 UTC et finir avant 15:00 UTC, ou après 16:00 UTC (scans planifiés) ;
+2. `ACCORD='…' mise -C $P exec -- bash $D/../banc/tekton_cluster.sh reprise` : clé de descellement et jeton root d'OpenBao lus, pods de la TSA et de Chains recréés ;
+3. dix minutes après « Cilium prêt » : `ACCORD='…' CILIUM_PRET=… mise -C $P exec -- bash $D/construire.sh construire` ;
+4. `DEPUIS=<epoch affiché> mise -C $P exec -- bash $D/construire.sh loki`, qui lit `controle.key` ; puis extinction sans forcer.
+
+**Restera après** : dans Zot, définitivement, l'image `96f729be`, son `.sig`, son `.att` et deux horodatages ; dans `builds`, le PipelineRun, ses trois TaskRuns, leurs
+pods et un volume de 1 Gio. L'image en service, la cible du scan et la porte ne changent pas.

@@ -1,0 +1,38 @@
+# répétition de construire.sh, 2026-12-30T13:04:52Z, script 5dea3aa5ce71, vérificateur db1140fe8021
+  ## hote, début 2026-12-30T13:04:52Z, b1b4767f, principale 1ecd90e5
+  == C-1 run rendu
+  OK   gabarit aux valeurs de Go 1.26.11 = run du 01/12 : égal
+       <     "name": "j7-sample-app",
+       >     "name": "go-1-26-12-sample-app-1",
+       <           "value": "sc-stockage.poc.test:5000/tekton/pipelines/sample-app@sha256:2f0961fecca9324345bda393e3f46e39ebd931869a4116f722f7b0c8cd8cf64f"
+       >           "value": "sc-stockage.poc.test:5000/tekton/pipelines/sample-app@sha256:e6ad9386aabedec3266b009428cf97cd2331def27c6d06e62322e2822c66c968"
+  OK   lignes changées : 2 2
+  OK   règles Kyverno du dépôt, pr : admis
+  OK   règles Kyverno du dépôt, temoin : refusé
+  OK   témoin par étiquette : règle qui refuse : citée
+  == C-2 vérificateur de provenance
+  OK   référence, valeurs de Go 1.26.11 : conforme
+  OK   provenance attendue en Go 1.26.12 : conforme
+  OK   témoin sujet : refusé pour son motif : 1 0
+  OK   témoin tâche : refusé pour son motif : 1 0
+  OK   témoin image-de-build : refusé pour son motif : 1 0
+  OK   témoin commit : refusé pour son motif : 1 0
+  OK   témoin en-trop : refusé pour son motif : 1 0
+  OK   témoin absente : refusé pour son motif : 1 0
+  OK   témoin sans-kata : refusé pour son motif : 1 0
+  OK   témoin non-vérifiée : refusé pour son motif : 1 0
+  OK   témoin signature : refusé pour son motif : 1 0
+  OK   témoin parametres : refusé pour son motif : 1 0
+  OK   témoin uid : refusé pour son motif : 1 0
+  OK   référence de Go 1.26.11 jugée aux valeurs neuves : refusée : énoncés du run : 0
+  ## hote, fin 2026-12-30T13:04:55Z : 19 contrôles, 0 écart(s)
+OK   hote : code, appels au cluster : 0 0
+OK   sans accord : code, motif, appels au cluster : 2 1 0
+OK   sans CILIUM_PRET : arrêt, appels : arrêt 1 0
+OK   trop tôt : arrêt, appels : 1 1 0
+OK   cluster absent : code, motif, relevé joué, créations : 1 1 oui 0
+OK      contrôles du relevé conformes par erreur : 0
+OK   hote avec une autre étape : refus : 64
+OK   étape inconnue : refus : 64
+OK   dossiers de travail restants : 0
+## bilan : 9 contrôles, 0 écart(s), 2026-12-30T13:06:18Z
