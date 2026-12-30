@@ -411,3 +411,30 @@ références : deux de caddy (`37f0d395`, `3883ee29`) et `d55772f7`.
 refusées et 1 anomalie sur 112 : elles précèdent ce run, cause non cherchée ici.
 
 L'image en service, la cible du scan, la porte et le gabarit ne changent pas.
+
+### Scan de la nouvelle image (I5 bis) : dessin et prédictions, écrits avant le code
+
+`signer-vex.sh` refuse un VEX sans scan signé de la même image : ce scan précède I6. `f5e6bcb0` reste en service, donc **un Job ponctuel**, et non la
+bascule du CronJob (la cible, avec les unités `fraicheur-scan` et `entrees-scan` de `sc-stockage`, changera à la bascule, et il faudra alors un scan frais :
+la porte refuse un scan de plus de 7 jours ou une base de plus de 3 jours au moment du scan).
+
+Lu avant de choisir :
+
+- **Admission** : les règles Kyverno regardent l'image des conteneurs, les limites et les jetons, pas la variable `IMAGE`. Le Job garde ceux du CronJob.
+- **Alertes et relevés** : `fraicheur-scan` et `entrees-scan` suivent les digests de leur variable `SCANS`. Un scan de `96f729be` n'y entre pas. Le relevé
+  complet des KPI comptera un scan de plus, sur un sujet qu'il voit déjà.
+- **Écriture** : un manifeste dans `builds/scan/sample-app`, par `poc-scan`, gardé 14 jours par la rétention de Zot.
+
+Le Job est tiré du CronJob en service ; seules les trois valeurs `IMAGE` changent. Il n'a pas de lien de propriété avec le CronJob, pour ne pas entrer
+dans son historique. Il s'efface seul une heure après sa fin.
+
+| # | Prédiction |
+|---|---|
+| N-1 | Job rendu : trois valeurs `IMAGE` changées, rien d'autre ; `DEPOT` et `NOM` inchangés ; admis à blanc par le serveur |
+| N-2 | `VEX|` : 0 énoncé vérifié (ceux du 29/12 visent `f5e6bcb0`) ; aucun `REPLI|` |
+| N-3 | 6 entrées, toutes de chi (`GHSA-3fxj-6jh8-hvhx`, `GHSA-j6qf-3m9c-vwj3`, `GHSA-mqqf-5wvp-8fh8`, `GHSA-rjr7-jggh-pgcp`, `GO-2026-5775`, `GO-2026-6824`), 0 KEV, 0 écartée. **Condition** : base du jour. L'hôte n'a que celle du 23/12 ; une entrée de plus est un fait à rapporter, et arrête tout avant un VEX |
+| N-4 | Un seul manifeste écrit, par `poc-scan` ; scan relu dans Zot, signature du scanner valide ; CronJob identique avant et après |
+| N-5 | Répétition, VM éteintes : sans accord, cluster absent, cible inattendue ou run en cours, rien n'est créé ; une entrée de plus ou de moins est signalée |
+| N-6 | Binaire de `96f729be` (`4545963a`) : comme `56f3cd7d`, aucun symbole de `chi/v5/middleware`, témoins liés présents |
+
+Ce que la répétition ne peut pas exercer : l'admission réelle, la base du jour, OpenBao, l'écriture dans Zot.
