@@ -105,7 +105,7 @@ Inconnu : les failles que le scan trouvera. Cgo, reproductibilité et taille de 
 
 ## Format de la déclaration (étape A, écrit le 29/12)
 
-Une application = un fichier `applications/<nom>.json`, sur le modèle de [`exemples/sample-app.json`](exemples/sample-app.json). **Aucune application n'est encore déclarée** : celle de caddy est écrite [en projet](exemples/caddy.json) ; sa recette est signée (étape C) et inscrite dans la liste revue du dépôt (30/12) ; il lui manque l'approbation du propriétaire. L'exemple n'est lu par aucun script de service.
+Une application = un fichier `applications/<nom>.json`, sur le modèle de [`exemples/sample-app.json`](exemples/sample-app.json). **Une application est déclarée** depuis le 30/12 : [caddy](applications/caddy.json), copie exacte du [projet](exemples/caddy.json), approuvée par le propriétaire (« Oui », verbatim, 2026-12-30T12:54:11Z, sur la question « Je mets en vigueur la déclaration de caddy dans le dépôt ? »). L'exemple n'est lu par aucun script de service.
 
 | Champ | Sens | Lu par |
 |---|---|---|
@@ -298,7 +298,7 @@ Rien n'a tourné dans une VM, rien n'est signé, Zot n'est pas lu. [Dessin et pr
 
 **Suite** : une séance dans la VM de rejeu, sans rien signer, faite le 30/12 (section suivante).
 
-**La déclaration de caddy manquait.** Le seuil demande une construction « depuis une déclaration approuvée ». Or la plateforme a construit caddy depuis les paramètres du PipelineRun : aucune déclaration n'était écrite. Elle l'est maintenant [en projet](exemples/caddy.json), avec le commit et la tâche réellement employés. Le contrôle la refusait avec la liste d'avant le 30/12, et l'admet avec la tâche inscrite ; elle n'est pas en vigueur. Il faudra dire, au bilan, si une déclaration approuvée après coup suffit ou si caddy doit être reconstruit.
+**La déclaration de caddy manquait.** Le seuil demande une construction « depuis une déclaration approuvée ». Or la plateforme a construit caddy depuis les paramètres du PipelineRun : aucune déclaration n'était écrite. Elle est [en vigueur](applications/caddy.json) depuis le 30/12 (2026-12-30T12:54:58Z), avec le commit et la tâche réellement employés : la provenance signée du 29/12 porte la même source et la même tâche ([journal](resultats/caddy-declaration-apres.log), 7 sur 7 ; [prédictions](resultats/d5-declaration-predictions.md)). Elle reste postérieure à la construction, dont le script avait le commit écrit en dur. Reste à décider, avant le rejeu compté, si cela suffit au seuil ou si caddy doit être reconstruit.
 
 **Porte réelle et test négatif, écrits, jamais lancés** : [`caddy-porte-reelle.sh`](caddy-porte-reelle.sh). La source attendue et la tâche viennent de la déclaration approuvée ; sans elle, le script s'arrête. Le test négatif juge la même image pour un autre dépôt, puis pour un autre commit. Il attend un refus pour ce seul motif.
 

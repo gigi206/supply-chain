@@ -340,3 +340,7 @@ Les fermetures restent des artefacts OCI ordinaires dans Zot, avec un fichier pa
 **Additif du 30/12/2026, 12:36 UTC : tâches de caddy inscrites dans la liste revue du dépôt** ([journal](../../poc/bricks/21-applications/resultats/caddy-liste-inscrire-appliquer.log)).
 - La porte acceptera ces deux tâches dans toute provenance, sans distinguer les applications : le lien entre une image et sa source passe par la déclaration seule.
 - **Pas encore vrai dans le cluster**, qui garde la liste précédente. L'ADR reste Proposé.
+
+**Additif du 30/12/2026, 12:55 UTC : première application déclarée** ([journal](../../poc/bricks/21-applications/resultats/caddy-declaration-apres.log)).
+- **Mesuré sur l'hôte** : la déclaration de caddy est conforme, et la provenance signée porte la même source et la même tâche de construction.
+- **Ce qui manque** : elle a été écrite après la construction, et le script de lancement ne la lit pas. Rien n'impose donc encore de construire depuis une déclaration ; la porte peut seulement comparer après coup. L'ADR reste Proposé.

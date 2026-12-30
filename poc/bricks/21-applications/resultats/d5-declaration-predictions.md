@@ -10,6 +10,8 @@
 | V-4 | source et recette rendues | dépôt `workspace/caddy`, commit `0d98caea` ; `37f0d395` |
 | V-5 | provenance signée de la construction du 29/12 | image `df740531` ; même source et même tâche que la déclaration |
 
+**Résultat** : [3 sur 3](caddy-declaration-appliquer.log) (2026-12-30T12:54:58Z), puis [7 sur 7](caddy-declaration-apres.log) (2026-12-30T12:55:04Z). Bilan prédit tenu.
+
 **Bilan prédit** : 3 contrôles, puis 7. Confiance haute : V-3 et V-4 ont tenu dans une copie du dépôt, et la provenance a été lue pour écrire V-5.
 
 **Limites** : la signature de la provenance n'est pas revérifiée ici (elle l'a été à l'étape C et dans la VM de rejeu). Le contrôle ne prouve pas l'accord du propriétaire : un commit local suffit. L'accord est donc cité ici, dans le commit et au README.

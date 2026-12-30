@@ -1,0 +1,9 @@
+# caddy-declaration.sh apres, 2026-12-30T12:55:04Z, dépôt 3528f67b, script a10de83be69365ff
+OK   V-3 enregistrée, égale au projet : f63ed5f8111efe77698ce2a0648c7a1361137b22bf0dc6b2ab22fa8294d063ce ; 0
+OK   V-3 déclarations en vigueur : 1 déclaration(s) conforme(s)
+OK   V-4 source attendue : {"git":{"url":"https://sc-stockage.poc.test:3000/workspace/caddy.git","revision":"0d98caea58f794f88e709b1bef2880996a471bca"}}
+OK   V-4 recette attendue : sha256:37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b
+OK   V-5 provenance : image jugée : sc-stockage.poc.test:5000/builds/caddy@df740531
+OK   V-5 provenance : source git, égale à la déclarée : git+https://sc-stockage.poc.test:3000/workspace/caddy.git 0d98caea58f794f88e709b1bef2880996a471bca
+OK   V-5 provenance : tâche de construction, égale à la déclarée : sha256:37f0d39526affb3c65eec2ab066203a9bf1c57dd28706ea07443f8515d597c9b
+# fin 2026-12-30T12:55:04Z ; bilan : 7 OK, 0 KO
