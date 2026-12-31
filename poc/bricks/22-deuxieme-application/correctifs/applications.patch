@@ -1,0 +1,205 @@
+# Brique 22, choix 2 (b) : déclaration d'une recette reçue par la tâche commune. NON APPLIQUÉ (étape D, sous accord).
+# Joué par declaration.sh sur une copie : patch -p1 à la racine du dépôt.
+--- a/poc/bricks/21-applications/applications.py
++++ b/poc/bricks/21-applications/applications.py
+@@ -5,11 +5,18 @@
+   python3 -I poc/bricks/21-applications/applications.py verifier          contrôle toutes les déclarations
+   python3 -I poc/bricks/21-applications/applications.py source <nom>      source attendue, au format de ec (input.image.source)
+   python3 -I poc/bricks/21-applications/applications.py recette <nom> <sortie>   empreinte de la tâche de construction déclarée
++  python3 -I poc/bricks/21-applications/applications.py valeurs <nom> <sortie>   valeurs attendues par porte.recette_declaree, une par ligne,
++                                                                          à passer à ec par --extra-rule-data (ni virgule ni espace)
++
++Deux formes de recette (brique 22) : {task, digest}, recette écrite dans la tâche ; {task, digest, file, sha256, builder}, tâche commune
++qui reçoit la recette. file est un fichier commité de ce dépôt, dont le contenu doit donner sha256. Une liste closures vide, « aucune
++fermeture externe », n'est admise que si toutes les sorties ont la seconde forme.
+ 
+ Une déclaration n'est lue que si elle est approuvée, c'est-à-dire commitée : le contenu vient de HEAD, et tout écart avec le
+ fichier de travail est refusé. Limite : un commit local suffit, rien ne prouve ici l'accord du propriétaire.
+ Bibliothèque standard seule. Tout champ inconnu, absent ou en double est refusé. Code 0 si tout est conforme, 1 sinon.
+ """
++import hashlib
+ import json
+ import re
+ import subprocess
+@@ -66,8 +73,8 @@
+     return x
+ 
+ 
+-def liste(x, ou):
+-    if not isinstance(x, list) or not x:
++def liste(x, ou, vide=False):
++    if not isinstance(x, list) or not (x or vide):
+         raise Refus(f"{ou} : liste non vide attendue")
+     return x
+ 
+@@ -103,8 +110,10 @@
+     depot, commit = objet(source, ["repository", "commit"], "spec.source")
+     texte(depot, f"workspace/{NOM}", "spec.source.repository")
+     texte(commit, r"[0-9a-f]{40}", "spec.source.commit")
++    # Vide seulement si chaque sortie reçoit sa recette ; la forme exacte de chaque recette est contrôlée plus bas
++    sans = isinstance(sorties, list) and all(isinstance(s, dict) and isinstance(s.get("recipe"), dict) and "file" in s["recipe"] for s in sorties)
+     vues = []
+-    for i, f in enumerate(liste(fermetures, "spec.closures")):
++    for i, f in enumerate(liste(fermetures, "spec.closures", vide=sans)):
+         eco, chemin = objet(f, ["ecosystem", "path"], f"spec.closures[{i}]")
+         if not isinstance(eco, str) or eco not in ECOSYSTEMES:
+             raise Refus(f"spec.closures[{i}].ecosystem : {eco!r} non jugé par la porte (admis : {sorted(ECOSYSTEMES)})")
+@@ -120,12 +129,22 @@
+             raise Refus(f"{ou}.type : {genre_sortie!r} (admis : {sorted(TACHES)})")
+         if cible != f"builds/{nom}":
+             raise Refus(f"{ou}.repository : {cible!r}, attendu 'builds/{nom}' (une application ne publie que chez elle)")
+-        tache, empreinte = objet(recette, ["task", "digest"], f"{ou}.recipe")
++        recue = isinstance(recette, dict) and "file" in recette
++        champs = ["task", "digest"] + (["file", "sha256", "builder"] if recue else [])
++        tache, empreinte, *reste = objet(recette, champs, f"{ou}.recipe")
+         if tache != TACHES[genre_sortie]:
+             raise Refus(f"{ou}.recipe.task : {tache!r}, attendu {TACHES[genre_sortie]!r} (la sécurité tient à ce nom)")
+         texte(empreinte, EMPREINTE, f"{ou}.recipe.digest")
+         if empreinte not in approuvees(texte_liste, tache):
+             raise Refus(f"{ou}.recipe.digest : {empreinte[:15]} absente de la liste revue pour {tache}")
++        if recue:
++            fichier, somme, image_de_build = reste
++            texte(fichier, f"poc/bricks/{NOM}/recettes/{re.escape(nom)}/Dockerfile", f"{ou}.recipe.file")
++            texte(somme, EMPREINTE, f"{ou}.recipe.sha256")
++            texte(image_de_build, EMPREINTE, f"{ou}.recipe.builder")
++            vraie = "sha256:" + hashlib.sha256(lire(fichier).encode("utf-8")).hexdigest()
++            if vraie != somme:
++                raise Refus(f"{ou}.recipe.sha256 : {somme[:15]}, le fichier donne {vraie[:15]}")
+     unique(noms, "spec.outputs[].name")
+     return doc
+ 
+@@ -163,13 +182,19 @@
+         print(f"{len(docs)} déclaration(s) conforme(s)")
+         return
+     if len(args) < 2 or args[1] not in docs:
+-        raise Refus("usage : verifier | source <nom> | recette <nom> <sortie>, avec une application déclarée")
++        raise Refus("usage : verifier | source <nom> | recette <nom> <sortie> | valeurs <nom> <sortie>, avec une application déclarée")
+     spec = docs[args[1]]["spec"]
+     if args[0] == "source" and len(args) == 2:
+         s = spec["source"]
+         print(json.dumps({"git": {"url": f"{FORGE}/{s['repository']}.git", "revision": s["commit"]}}, separators=(",", ":")))
+     elif args[0] == "recette" and len(args) == 3 and args[2] in [s["name"] for s in spec["outputs"]]:
+         print(next(s["recipe"]["digest"] for s in spec["outputs"] if s["name"] == args[2]))
++    elif args[0] == "valeurs" and len(args) == 3 and args[2] in [s["name"] for s in spec["outputs"]]:
++        r = next(s["recipe"] for s in spec["outputs"] if s["name"] == args[2])
++        print(f"attendu_tache={r['digest']}")
++        if "file" in r:
++            print(f"attendu_recette={r['sha256']}\nattendu_builder={r['builder']}")
++        print(f"attendu_fermeture={spec['closures'][0]['ecosystem'] if spec['closures'] else 'aucune'}")
+     else:
+         raise Refus("commande ou sortie inconnue")
+ 
+--- a/poc/bricks/21-applications/applications_test.py
++++ b/poc/bricks/21-applications/applications_test.py
+@@ -15,6 +15,9 @@
+ DOSSIER = "poc/bricks/21-applications/applications"
+ LISTE = "poc/bricks/08-trust-plane/politique/porte/taches.yml"
+ EXEMPLE = json.loads((ICI / "exemples/sample-app.json").read_text(encoding="utf-8"))
++RECUE = json.loads((ICI / "exemples/recette-recue.json").read_text(encoding="utf-8"))   # tâche commune factice, aucune fermeture
++RECETTE = RECUE["spec"]["outputs"][0]["recipe"]
++DOCKERFILE = (RACINE / "poc/bricks/22-deuxieme-application/essais/statique/Dockerfile").read_text(encoding="utf-8")
+ ENV = {"PATH": os.environ["PATH"], "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1", "LC_ALL": "C"}
+ PUBLIER = "sha256:d21931f3807b4306a55a20488c9c6db1ef33613fa3143207f95fd7428c16b36b"   # inscrite, mais pour publier-image
+ 
+@@ -49,9 +52,21 @@
+         self.assertRegex(r.stderr, "^REFUS ")
+         self.assertIn(motif, r.stderr)
+ 
+-    def variante(self, chemin, valeur):
++    def recevoir(self, doc=None, texte=DOCKERFILE):
++        """Pose la recette, inscrit la tâche commune factice dans la liste du dépôt jetable, écrit la déclaration et commite."""
++        f = self.d / RECETTE["file"]
++        f.parent.mkdir(parents=True, exist_ok=True)
++        f.write_text(texte, encoding="utf-8")
++        tete = "  oci://sc-stockage.poc.test:5000/tekton/tasks/construire-image:\n"
++        revue = (RACINE / LISTE).read_text(encoding="utf-8")
++        self.assertEqual(revue.count(tete), 1)
++        (self.d / LISTE).write_text(revue.replace(tete, tete + f"    - ref: {RECETTE['digest']}\n"), encoding="utf-8")
++        self.ecrire(doc or RECUE, "essai.json")
++        self.commiter()
++
++    def variante(self, chemin, valeur, base=EXEMPLE):
+         """Exemple avec la valeur changée (None : champ retiré)."""
+-        doc = json.loads(json.dumps(EXEMPLE))
++        doc = json.loads(json.dumps(base))
+         x = doc
+         for c in chemin[:-1]:
+             x = x[c]
+@@ -135,6 +150,46 @@
+                 self.commiter()
+                 self.refuse(motif)
+ 
++    def test_recette_recue_admise(self):
++        self.recevoir()
++        r = self.lancer("valeurs", "essai", "image")
++        self.assertEqual((r.returncode, r.stdout.split()), (0, [
++            f"attendu_tache={RECETTE['digest']}", f"attendu_recette={RECETTE['sha256']}", f"attendu_builder={RECETTE['builder']}",
++            "attendu_fermeture=aucune"]), r.stderr)
++        self.assertEqual(self.lancer("recette", "essai", "image").stdout.strip(), RECETTE["digest"])
++        self.refuse("sortie inconnue", "valeurs", "essai", "deb")
++        self.recevoir(self.variante(["spec", "closures"], EXEMPLE["spec"]["closures"], RECUE))
++        self.assertEqual(self.lancer("valeurs", "essai", "image").stdout.split()[-1], "attendu_fermeture=gomod")
++
++    def test_valeurs_de_l_ancienne_forme(self):
++        self.ecrire(EXEMPLE)
++        self.commiter()
++        self.assertEqual(self.lancer("valeurs", "sample-app", "image").stdout.split(), [
++            "attendu_tache=" + EXEMPLE["spec"]["outputs"][0]["recipe"]["digest"], "attendu_fermeture=gomod"])
++
++    def test_recette_recue_refusee(self):
++        r = ["spec", "outputs", 0, "recipe"]
++        deux = [RECUE["spec"]["outputs"][0], {**RECUE["spec"]["outputs"][0], "name": "b", "recipe": {k: RECETTE[k] for k in ("task", "digest")}}]
++        for chemin, valeur, motif in [
++            (r + ["sha256"], None, "recipe : champs"), (r + ["builder"], None, "recipe : champs"), (r + ["x"], "y", "recipe : champs"),
++            (r + ["file"], None, "liste non vide"), (["spec", "outputs"], deux, "liste non vide"), (["spec", "outputs"], [], "spec.outputs"),
++            (["spec", "closures"], {}, "spec.closures"), (["spec", "closures"], "", "spec.closures"),
++            (r + ["sha256"], "sha256:" + "1" * 64, "le fichier donne"), (r + ["sha256"], RECETTE["sha256"][7:], "recipe.sha256"),
++            (r + ["builder"], "sha256:" + "1" * 63, "recipe.builder"), (r + ["builder"], RECETTE["builder"] + ",attendu_tache=x", "recipe.builder"),
++            (r + ["file"], RECETTE["file"].replace("/essai/", "/autre/"), "recipe.file"), (r + ["file"], "../Dockerfile", "recipe.file"),
++            (r + ["file"], RECETTE["file"].replace("22-deuxieme-application", "21-applications"), "git show"), (r + ["file"], 7, "recipe.file"),
++        ]:
++            with self.subTest(chemin=chemin, valeur=valeur):
++                self.recevoir(self.variante(chemin, valeur, RECUE))
++                self.refuse(motif)
++
++    def test_recette_modifiee(self):
++        self.recevoir(texte=DOCKERFILE + "# ajout\n")
++        self.refuse("le fichier donne")
++        self.recevoir()
++        (self.d / RECETTE["file"]).write_text(DOCKERFILE + "# ajout\n", encoding="utf-8")
++        self.refuse("non approuvé")
++
+     def test_champ_en_double(self):
+         t = json.dumps(EXEMPLE).replace('"commit": "', '"commit": "' + "0" * 40 + '", "commit": "')
+         self.ecrire(t)
+--- a/poc/bricks/21-applications/exemples/recette-recue.json
++++ b/poc/bricks/21-applications/exemples/recette-recue.json
+@@ -0,0 +1,28 @@
++{
++  "apiVersion": "supply-chain.example/v1alpha1",
++  "kind": "Application",
++  "metadata": {
++    "name": "essai"
++  },
++  "spec": {
++    "source": {
++      "repository": "workspace/essai",
++      "commit": "0000000000000000000000000000000000000000"
++    },
++    "closures": [],
++    "outputs": [
++      {
++        "name": "image",
++        "type": "image",
++        "repository": "builds/essai",
++        "recipe": {
++          "task": "construire-image",
++          "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
++          "file": "poc/bricks/22-deuxieme-application/recettes/essai/Dockerfile",
++          "sha256": "sha256:6d4f494b3b5ea734bba19bde59c272e02317c218a30b1f19349a095738a73d4d",
++          "builder": "sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e"
++        }
++      }
++    ]
++  }
++}
