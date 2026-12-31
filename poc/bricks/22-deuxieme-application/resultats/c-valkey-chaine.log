@@ -1,0 +1,14 @@
+# valkey-chaine.sh, 2026-12-31T15:47:17Z, dépôt aeb08459
+OK   correctif appliqué à la copie : 0
+OK   outil avant : compilé : 0
+OK   outil apres : compilé : 0
+  sources de valkey, vues par Syft : 87 composant(s) : ./.github/actions/upload-test-failures, ./.github/workflows/daily.yml, pkg:github/actions/checkout@v4.1.1, pkg:github/actions/checkout@v6.0.2, pkg:github/actions/create-github-app-token@v3.2.0, pkg:github/actions/download-artifact@v7.0.0
+OK   valkey 8.0.0, outil d'aujourd'hui : avis : 0
+OK   valkey 8.0.0, outil corrigé : avis : 19
+OK   lua 5.1.5 déclaré avec valkey, outil corrigé : avis : 2
+OK   valkey 9.2.2, outil corrigé : composant présent : 1
+OK   valkey 9.2.2, outil corrigé : avis : 0
+  tous les avis avec valkey 9.2.2 : 9
+OK   sample-app (07a, G0), 4 composants : fusion inchangée par le correctif : 9df330887af7e4b3
+  composants generic dans ce SBOM : 0
+# fin 2026-12-31T15:47:27Z ; bilan : 9 OK, 0 KO
