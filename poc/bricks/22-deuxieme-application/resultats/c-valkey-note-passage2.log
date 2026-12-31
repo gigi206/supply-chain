@@ -1,0 +1,9 @@
+# valkey-note.py, 2026-12-31T15:43:10Z, dépôt 5c2d8e5e, base Grype du 30/11 (cdx-temoins)
+syft 1.38.0 ; grype 0.104.1
+sans note : 0 composant(s)    ; CPE [] ; 0 avis
+nom et version : 1 composant(s) valkey 8.0.0 pkg:generic/valkey@8.0.0 ; CPE ['valkey:valkey'] ; 0 avis
+champ appCpe (norme systemd) : 1 composant(s) valkey 8.0.0 pkg:generic/valkey@8.0.0 ; CPE ['valkey:valkey'] ; 0 avis
+champ cpe (lu par Syft) : 1 composant(s) valkey 8.0.0 pkg:generic/valkey@8.0.0 ; CPE ['valkey:valkey'] ; 0 avis
+champ purl github : 1 composant(s) valkey 8.0.0 pkg:generic/valkey@8.0.0 ; CPE ['valkey:valkey'] ; 0 avis
+tous les champs : 1 composant(s) valkey 8.0.0 pkg:generic/lfprojects/valkey@8.0.0 ; CPE ['valkey:valkey'] ; 0 avis
+version 9.2.2, tous les champs : 1 composant(s) valkey 9.2.2 pkg:generic/valkey@9.2.2 ; CPE ['valkey:valkey'] ; 0 avis
