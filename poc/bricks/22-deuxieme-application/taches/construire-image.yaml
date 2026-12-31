@@ -1,0 +1,110 @@
+# Brique 22 : construire-image commune à toutes les applications (choix 2 (b), décision du propriétaire du 31/12/2026). Copie de celle de
+# caddy (21-applications/taches) ; même nom, donc même coupure réseau (construction-sans-sortie), même obligation de Kata et mêmes
+# règles de porte. Changements :
+#   - recette et image de build reçues en paramètres, fixés par la pipeline signée de l'application. La porte compare recette-sha256 et
+#     builder à la déclaration (porte.recette_declaree) ; la tâche garantit que ce sont bien eux qui servent. L'empreinte détecte aussi
+#     toute altération du texte en route : Tekton et Kubernetes remplacent les formes $(...) dans une valeur ;
+#   - contexte « deps » donné seulement si la préparation a posé une fermeture ;
+#   - version avec ou sans « v » ; taille du tmpfs de BuildKit en paramètre (racine-mo), 4096 Mo au plus.
+# Mémoire et processeur restent ceux de la tâche : une pipeline signée ne peut pas les régler.
+# À essayer en pod avant signature. @BUILDKIT@ : taches.sh rendre.
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: construire-image
+spec:
+  params:
+  - name: version
+    type: string
+  - name: recette
+    type: string
+  - name: recette-sha256
+    type: string
+  - name: builder
+    type: string
+  - name: racine-mo
+    type: string
+    default: "4096"
+  workspaces:
+  - name: entrees
+    readOnly: true
+  - name: sortie
+  results:
+  - name: DIGEST_CONSTRUIT
+    type: string
+  volumes:
+  - name: buildkit
+    emptyDir:
+      medium: Memory
+      sizeLimit: 4Gi
+  steps:
+  - name: construire
+    image: @BUILDKIT@
+    securityContext:
+      privileged: true
+      allowPrivilegeEscalation: true
+      runAsUser: 0
+      runAsNonRoot: false
+    resources:
+      requests:
+        cpu: "2"
+        memory: 6Gi
+      limits:
+        cpu: "2"
+        memory: 6Gi
+    env:
+    - name: VERSION
+      value: $(params.version)
+    - name: RECETTE
+      value: $(params.recette)
+    - name: RECETTE_SHA256
+      value: $(params.recette-sha256)
+    - name: BUILDER
+      value: $(params.builder)
+    - name: RACINE_MO
+      value: $(params.racine-mo)
+    volumeMounts:
+    - name: buildkit
+      mountPath: /bk
+    script: |
+      #!/bin/sh
+      set -eu
+      forme() { [ "$(printf '%s\n' "$2" | wc -l)" = 1 ] && printf '%s\n' "$2" | grep -qxE "$3" || { echo "$1 invalide : $2" >&2; exit 1; }; }
+      forme version "$VERSION" 'v?[0-9]+\.[0-9]+\.[0-9]+'
+      forme recette-sha256 "$RECETTE_SHA256" 'sha256:[0-9a-f]{64}'
+      forme builder "$BUILDER" 'sha256:[0-9a-f]{64}'
+      forme racine-mo "$RACINE_MO" '[1-9][0-9]{2,3}'
+      [ "$RACINE_MO" -le 4096 ] || { echo "racine-mo : $RACINE_MO, 4096 au plus" >&2; exit 1; }
+      e=$(workspaces.entrees.path)
+      ! touch "$e/.ecriture" 2> /dev/null || { echo "workspace entrees inscriptible" >&2; exit 1; }
+      mkdir -p /tmp/run /tmp/df
+      i=$(sed -n 's/.*"digest": *"\(sha256:[0-9a-f]\{64\}\)".*/\1/p' "$e/builder/index.json")
+      [ "$i" = "$BUILDER" ] || { echo "layout de l'image de build : $i, attendu $BUILDER" >&2; exit 1; }
+      n=0
+      for f in "$e"/builder/blobs/sha256/*; do
+        [ "$(sha256sum < "$f" | cut -c1-64)" = "${f##*/}" ] || { echo "blob altéré : ${f##*/}" >&2; exit 1; }
+        n=$((n + 1))
+      done
+      printf '%s' "$RECETTE" > /tmp/df/Dockerfile
+      r=sha256:$(sha256sum < /tmp/df/Dockerfile | cut -c1-64)
+      [ "$r" = "$RECETTE_SHA256" ] || { echo "recette reçue : $r, attendu $RECETTE_SHA256" >&2; exit 1; }
+      set --
+      [ ! -d "$e/deps" ] || set -- --local deps="$e/deps" --opt context:deps=local:deps
+      echo "recette $r ; fermeture : $([ $# = 0 ] && echo aucune || echo présente)"
+      echo "invité : $(nproc) vCPU, $(awk '/MemTotal/ {print $2}' /proc/meminfo) kB ; racine de BuildKit : $(awk '$2 == "/bk" {print $3}' /proc/mounts) ; image de build $i, $n blobs conformes"
+      echo "entrees : $(awk -v p="$e" '$2 == p {print $3, $4}' /proc/mounts) ; écriture refusée"
+      mount -o remount,size=${RACINE_MO}m /bk
+      m=$(df -m /bk | awk 'END {print $2}')
+      [ "$m" = "$RACINE_MO" ] || { echo "tmpfs de BuildKit : $m Mo au lieu de $RACINE_MO" >&2; exit 1; }
+      buildkitd --oci-worker-snapshotter=native --addr unix:///tmp/run/bk.sock --root /bk > /tmp/bkd.log 2>&1 &
+      k=$!
+      for _ in $(seq 30); do buildctl --addr unix:///tmp/run/bk.sock debug workers > /dev/null 2>&1 && break; sleep 1; done
+      t=$(date +%s)
+      buildctl --addr unix:///tmp/run/bk.sock build --frontend dockerfile.v0 --no-cache --opt build-arg:SOURCE_DATE_EPOCH=0 --opt build-arg:VERSION="$VERSION" \
+        --local context="$e/src" --local dockerfile=/tmp/df --opt filename=Dockerfile \
+        --oci-layout magasin="$e/builder" --opt context:builder=oci-layout://magasin@"$BUILDER" \
+        "$@" --output type=oci,dest=$(workspaces.sortie.path)/image.tar,rewrite-timestamp=true
+      d=$(tar -xOf $(workspaces.sortie.path)/image.tar index.json | sed -n 's/.*"digest": *"\(sha256:[0-9a-f]\{64\}\)".*/\1/p')
+      echo "construction en $(($(date +%s) - t)) s : $d ; tmpfs de BuildKit $(du -sm /bk | cut -f1) Mo"
+      kill $k 2> /dev/null || true; wait $k 2> /dev/null || true
+      printf '%s' "$d" > $(results.DIGEST_CONSTRUIT.path)

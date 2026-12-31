@@ -1,0 +1,94 @@
+# Brique 22 : modèle unique de pipeline de construction en image (choix 2 (b)). rendre.py en fait la pipeline d'une application ; sa
+# signature couvre alors la recette, l'image de build, la version, la fermeture et le dépôt de sortie. Le créateur du PipelineRun ne
+# choisit que le commit, que preparer-entrees compare au tag de cette version. @RECETTE@ : texte entier du Dockerfile, en bloc littéral.
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  name: @NOM@
+spec:
+  params:
+  - name: commit
+    type: string
+  - name: depot
+    type: string
+  workspaces:
+  - name: sortie
+  results:
+  - name: IMAGE_URL
+    value: $(tasks.publier.results.IMAGE_URL)
+  - name: IMAGE_DIGEST
+    value: $(tasks.publier.results.IMAGE_DIGEST)
+  tasks:
+  - name: preparer
+    taskRef:
+      resolver: bundles
+      params:
+      - name: bundle
+        value: @PREPARER@
+      - name: name
+        value: preparer-entrees
+      - name: kind
+        value: task
+    params:
+    - name: depot
+      value: $(params.depot)
+    - name: commit
+      value: $(params.commit)
+    - name: fermeture
+      value: @FERMETURE@
+    - name: version
+      value: "@VERSION@"
+    - name: builder
+      value: @BUILDER@
+    workspaces:
+    - name: sortie
+      workspace: sortie
+  - name: construire
+    runAfter: [preparer]
+    taskRef:
+      resolver: bundles
+      params:
+      - name: bundle
+        value: @CONSTRUIRE@
+      - name: name
+        value: construire-image
+      - name: kind
+        value: task
+    params:
+    - name: version
+      value: "@VERSION@"
+    - name: recette
+      value: |2
+        @RECETTE@
+    - name: recette-sha256
+      value: @RECETTE_SHA256@
+    - name: builder
+      value: @BUILDER_DIGEST@
+    - name: racine-mo
+      value: "@RACINE_MO@"
+    workspaces:
+    - name: entrees
+      workspace: sortie
+      subPath: entrees
+    - name: sortie
+      workspace: sortie
+      subPath: image
+  - name: publier
+    taskRef:
+      resolver: bundles
+      params:
+      - name: bundle
+        value: @PUBLIER@
+      - name: name
+        value: publier-image
+      - name: kind
+        value: task
+    params:
+    - name: image
+      value: @IMAGE@
+    - name: digest
+      value: $(tasks.construire.results.DIGEST_CONSTRUIT)
+    workspaces:
+    - name: sortie
+      workspace: sortie
+      subPath: image
