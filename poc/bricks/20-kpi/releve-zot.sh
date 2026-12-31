@@ -117,6 +117,11 @@ attendu "VSA de f5e6bcb0 (builds/vsa/sample-app)" "$(compte builds/sample-app f5
 attendu "VEX de f5e6bcb0 (builds/vex/sample-app)" "$(compte builds/sample-app f5e6bcb0e0fb builds/vex/sample-app)" 2
 attendu "au moins un scan de f5e6bcb0" "$([ "$(compte builds/sample-app f5e6bcb0e0fb builds/scan/sample-app)" -ge 1 ] && echo oui || echo non)" oui
 attendu "provenance SLSA v1 dans le .att de f5e6bcb0" "$(prov builds/sample-app f5e6bcb0e0fb)" oui
+# Image 96f729be (Go 1.26.12, 31/12/2026) : une VSA, un VEX (30/12/2026), un scan au moins, provenance de Chains ; f5e6bcb0 reste dans Zot.
+attendu "VSA de 96f729be (builds/vsa/sample-app)" "$(compte builds/sample-app 96f729be29fb builds/vsa/sample-app)" 1
+attendu "VEX de 96f729be (builds/vex/sample-app)" "$(compte builds/sample-app 96f729be29fb builds/vex/sample-app)" 1
+attendu "au moins un scan de 96f729be" "$([ "$(compte builds/sample-app 96f729be29fb builds/scan/sample-app)" -ge 1 ] && echo oui || echo non)" oui
+attendu "provenance SLSA v1 dans le .att de 96f729be" "$(prov builds/sample-app 96f729be29fb)" oui
 # Deb 17cc214b : VSA 5bca79d7 re-poussée (rejeu-go-amont-1-reprise-3.log, push de la VSA), VEX 5ef2e7c2 (07a/resultats/
 # piece8-signer-signer-sample-app-deb-17cc214b-2.log), scans du rejeu et ae8325ff (07d/resultats/vex-go-4-apres-scan-2.log), 4 enveloppes.
 attendu "VSA du deb 17cc214b (builds/vsa/sample-app-deb)" "$(compte builds/sample-app-deb 17cc214b1e0f builds/vsa/sample-app-deb)" 1

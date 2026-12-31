@@ -17,12 +17,13 @@
 #           dans un pod Kata privilégié : trois constructions, dont une qui cherche le démon depuis une étape et joint Zot
 #   sample_app voie A sur sample-app : BuildKit en root dans un pod Kata privilégié, racine de BuildKit sur un tmpfs de l'invité,
 #           mêmes entrées que la voie D (tar épinglé), image de build de la voie D, Dockerfile et options de la brique 04, deux
-#           constructions depuis deux chemins, comparées à f5e6bcb0 (après voie-d.sh image compiler)
+#           constructions depuis deux chemins, comparées à 96f729be (après voie-d.sh image compiler)
 #   sans_reseau  option 3 du contrôle de sortie (choix du propriétaire du 30/10/2026), prédiction d'abord : NetworkPolicy
 #           politique/construction-sans-sortie.yaml posée (pods tekton.dev/task=construire-image) ; témoins : pod Kata privilégié
 #           sans le label (Zot joignable) et avec (refusé) ; dans un pod Kata privilégié au label, image de build tirée de Zot
 #           (docker-image://, doit échouer) puis livrée en layout OCI (oras cp, blobs contrôlés par sha256 dans le pod,
-#           oci-layout://) : image comparée à f5e6bcb0 (après sample_app)
+#           oci-layout://) : image comparée à 96f729be (après sample_app)
+# Passage à Go 1.26.12 (31/12/2026) : image de build c0499d43, image attendue 96f729be, binaire 4545963a ; les valeurs du 24/11 suivent.
 # Brique 07c, étape 7 (2026-11-24) : Go 1.26.11 ; image de build de la voie D 8c11e856 (au lieu de d50ae575), image attendue
 # f5e6bcb0 (au lieu de 3a7ca1b1, même Dockerfile de la 04 : banc de l'hôte de la 07c en BuildKit 0.25.2, PipelineRun du
 # 24/11/2026 en v0.34.1 sous Kata), binaire 56f3cd7d (au lieu de e3749c68).
@@ -380,9 +381,9 @@ essai root - ''" "$PRIVILEGIE"
 LIMITES_A='{"cpu": "2", "memory": "6Gi"}'   # tmpfs de BuildKit compté dans la mémoire du pod
 ENTREES=$W/voie-d/entrees.tar
 ENTREES_SHA=3ab76623d0fe5fb573858828531bbaede2112f0c2f3849a1ab7d73f8ad477d28   # voie-d.sh compiler
-BUILDER_D=$REG/plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7   # voie-d.sh image (Go 1.26.11, 07c)
-APP_REF=sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7   # 07c (Go 1.26.11) ; 3a7ca1b1 avant le 24/11/2026
-BIN_REF=56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2          # 07c ; e3749c68 avant
+BUILDER_D=$REG/plateforme/builder-go-voie-d@sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2   # voie-d.sh image (Go 1.26.12)
+APP_REF=sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911   # Go 1.26.12 ; f5e6bcb0 (07c) avant le 31/12/2026
+BIN_REF=4545963a2156d83c3e4a3f90ca3720f6b6687e6f4276f1c074ecfd96a3377375          # Go 1.26.12 ; 56f3cd7d (07c) avant
 SAMPLE='printf "%s\n" "$CA_POC" > /tmp/ca.crt
 printf "[registry.\"sc-stockage.poc.test:5000\"]\n  ca = [\"/tmp/ca.crt\"]\n" > /tmp/bk.toml
 mkdir -p /tmp/run /tmp/w/src-1 /tmp/w/autre/src-2

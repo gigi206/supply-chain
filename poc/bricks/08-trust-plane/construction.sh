@@ -23,7 +23,7 @@
 #   construire  NetworkPolicy construction-sans-sortie posée (politique/construction-sans-sortie.yaml), invariant contrôlé (une
 #               seule politique sélectionne les pods de construire-image, aucune politique de builds n'autorise de trafic) ;
 #               PipelineRun du gabarit en service (pipeline remplacée, commit de main, workspace PVC, runtimeClassName kata pour
-#               la seule tâche construire) : image attendue f5e6bcb0 (3a7ca1b1 avant la 07c), poussée par poc-images, signée par Chains ; taille de
+#               la seule tâche construire) : image attendue 96f729be (f5e6bcb0 avant Go 1.26.12), poussée par poc-images, signée par Chains ; taille de
 #               l'invité ; label tekton.dev/task du pod et délai avant l'étape construire ; témoins : label tekton.dev/task
 #               imposé par le créateur (taskRunSpecs, PipelineRun annulé une fois le pod lu), ancienne pipeline (construire-image
 #               qui tire ses entrées elle-même, relue dans l'historique git par taches : échec fermé) ; même PipelineRun sans runtimeClassName : pod de construction
@@ -44,9 +44,9 @@ export LC_ALL=C
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/commun.sh"
 B03=${B03:-$HOME/.cache/supply-chain-poc/w/b03}                                   # entrées de la brique 03 (bancs du laptop)
-APP_LAYOUT=${APP_LAYOUT:-$HOME/.cache/supply-chain-poc/w/b04-1.26.11/app-layout}  # image sample-app de la brique 04, Go 1.26.11 (07c, étape 7 ; w/b04/app-layout avant)
-APP_REF=${APP_REF:-sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7}   # sample-app par BuildKit (brique 04, voie A), Go 1.26.11 (07c, étape 7 ; 3a7ca1b1 avant)
-BIN_REF=56f3cd7d256562bef660f596de462af4105462356858b11f71cd04761c13b5c2          # binaire en Go 1.26.11 (07c ; e3749c68, brique 03, avant)
+APP_LAYOUT=${APP_LAYOUT:-$HOME/.cache/supply-chain-poc/w/b04-1.26.12/app-layout}  # image sample-app de la brique 04, Go 1.26.12 (w/b04-1.26.11 avant)
+APP_REF=${APP_REF:-sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911}   # sample-app par BuildKit (brique 04, voie A), Go 1.26.12 (f5e6bcb0 avant)
+BIN_REF=4545963a2156d83c3e4a3f90ca3720f6b6687e6f4276f1c074ecfd96a3377375          # binaire en Go 1.26.12 (56f3cd7d avant)
 ARBRE_DIST=f6e8170f1a1a04b589d7a30e07c1effb99973bb6625c4457df435c3c1710910a        # voie-d.sh
 ARBRE_DEPS=51ccd0964bea8a2065dfda803dad14b5c6246ad712c55bbccc1005c54cd7b10b        # voie-d.sh
 DEPOT_FERMETURE=entrees/sample-app/fermeture
@@ -57,7 +57,7 @@ FERMETURE_F2=$HOME/.cache/supply-chain-poc/03/f2/fermeture-1.digest   # fermetur
 WEB_DIST_DIGEST=sha256:47f72275aa786c3c2d4393d7601e118fb2b1a17d928dca477f6dac89eb852bcb
 TYPE_WEB_DIST=application/vnd.supply-chain.web-dist.v1
 BUILDKIT=$REG/amont/moby/buildkit@sha256:ace6811c21334fa502644b9711e0ea48e8539c5c2a843c2325dfb7b987ab260b          # buildkit.sh image
-BUILDER=${BUILDER:-$REG/plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7}  # voie-d.sh image, Go 1.26.11 (07c, étape 7 ; d50ae575 avant)
+BUILDER=${BUILDER:-$REG/plateforme/builder-go-voie-d@sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2}  # voie-d.sh image, Go 1.26.12 (8c11e856 avant)
 DOCKERFILE=$repo/poc/bricks/04-hermetic-repro/Dockerfile
 IMAGE=$REG/builds/sample-app
 SAMPLE_APP=workspace/sample-app

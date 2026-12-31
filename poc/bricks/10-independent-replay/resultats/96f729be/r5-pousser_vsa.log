@@ -1,0 +1,13 @@
+# replay.sh pousser_vsa, 2026-12-31T16:04:48Z, IMAGE 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 INVOCATION 3e0745a8-7bf4-4ad5-9031-51ef4cb669c8
+bundle archivé, clé de VSA (hôte) : code 0 ; Verified OK
+OK   verify-blob-attestation (hôte) : aucune connexion hors de Zot (0 connect())
+referrers de l'image dans builds/sample-app, avant : 0
+sujet : {"mediaType": "application/vnd.oci.image.manifest.v1+json", "digest": "sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911", "size": 556}
+blob du bundle poussé
+config vide poussée
+Digest: sha256:627ef3ee323b5d8b9294da39ac4ad2079e5b4a7ff3c058f8f760fdeca1c79ea3
+## relecture anonyme
+referrers de l'image dans builds/vsa/sample-app : [('application/vnd.dev.sigstore.bundle.v0.3+json', 'sha256:627ef3ee323b5d8b9294da39ac4ad2079e5b4a7ff3c058f8f760fdeca1c79ea3')]
+étiquettes de builds/vsa/sample-app : {"name":"builds/vsa/sample-app","tags":[]}
+referrers de l'image dans builds/sample-app, après : 0
+manifeste poussé : sha256:627ef3ee323b5d8b9294da39ac4ad2079e5b4a7ff3c058f8f760fdeca1c79ea3

@@ -7,6 +7,10 @@ trusted_tasks:
   # Tâche d'essai (pipeline sample-app-essai du gabarit d'essai de J6, en service jusqu'à la bascule de J8 du 01/11/2026) :
   # politique/taches/publier-essai.signee.yaml, stepTemplate restreint ; véhicule des étapes de J6 et des cas de la porte
   oci://sc-stockage.poc.test:5000/tekton/tasks/publier-essai:
+    - ref: sha256:ec4b9a4b02472b65f0ba6481c50280cff396c3dbcb4591b2ffa2e7a67fbba6d2
+    # Passage à Go 1.26.12 (décision « Un seul digest » reconduite par le propriétaire le 30/12/2026) : même tâche, résultat
+    # IMAGE_DIGEST 96f729be au lieu de f5e6bcb0. EN PREMIER : preuves.sh lit la première référence comme tâche en service.
+    # 17b50c7c reste : le cluster en service a ses images d'essai en f5e6bcb0 ; sa note « EN PREMIER » valait jusqu'ici. Accord du propriétaire : « Oui, applique » (31/12/2026)
     - ref: sha256:17b50c7c8bfa6c617f21946e75839db2acd0a0d159565e9ab45aed01301881af
     # Brique 07c, étape 7 (24/11/2026, décision « Un seul digest » et accord « J'autorise » du propriétaire) : même tâche,
     # résultat IMAGE_DIGEST f5e6bcb0 (Go 1.26.11) au lieu de 3a7ca1b1 ; seul changement avec la signature

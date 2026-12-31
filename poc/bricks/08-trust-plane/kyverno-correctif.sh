@@ -13,7 +13,7 @@ set -uo pipefail
 export LC_ALL=C
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/commun.sh"
-APP_DIGEST=sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7   # images d'essai signées en J4
+APP_DIGEST=sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911   # images d'essai signées en J4
 K=$O/kyverno-correctif
 B=$K/bin
 T=$W/kyverno-correctif

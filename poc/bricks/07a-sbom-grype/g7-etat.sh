@@ -30,7 +30,7 @@ if [ "$MOMENT" = apres ]; then
 fi
 MASQUE='/jeton\|token/I c\[ligne masquée : motif jeton|token]'
 U=https://192.168.161.13:5000/v2
-IMAGE=sha256:f5e6bcb0e0fb4c88608f5d6148b2825c970184537b2a0f622fead335cfe7e7c7   # builds/sample-app, sujet du CronJob scan-sample-app (07c, v3)
+IMAGE=sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911   # builds/sample-app, sujet du CronJob scan-sample-app (Go 1.26.12, 31/12/2026 ; f5e6bcb0 avant)
 DEB1=sha256:039949f947f218b115829aad487da7fa62a9b5c0a4c7410d107dc5d2a698492e    # deb 1.0.0-1, premier scan du deb (14/11) : témoin du Zot du 20/11, 404 attendu après un rejeu
 DEB2=sha256:17cc214b1e0f956962e8d2f45f2abeaf416845469261bdb8a25da30a59e933f6    # deb 1.0.0-4, sujet du CronJob scan-sample-app-deb (07d, v3)
 VIDE=sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a    # {} (application/vnd.oci.empty.v1+json), H7

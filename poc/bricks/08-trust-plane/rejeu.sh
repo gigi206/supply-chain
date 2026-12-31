@@ -69,6 +69,10 @@
 # à J8 et cibles du scan (07a, 06) portées à f5e6bcb0 ; tâche publier-essai re-signée sur accord (bundle 17b50c7c, en tête de la liste revue). PAS ENCORE REJOUÉ. Un rejeu recrée la clé vex :
 # les VEX signés ne se vérifient plus (nouvel accord nommé par document).
 #
+# Additif du 31/12/2026 (passage à Go 1.26.12, « Un seul digest ») : sample-app en Go 1.26.12, image 96f729be, image de build c0499d43, layout de
+# référence w/b04-1.26.12, VSA et VEX de 96f729be, publier-essai re-signée (ec4b9a4b, en tête de la liste revue). Un rejeu ne refait plus
+# l'image de build 8c11e856, que cite la tâche de caddy (brique 21). PAS ENCORE REJOUÉ.
+#
 # Usage (racine du dépôt) : [POUSSER_VSA=1] [REJOUER_09=1] [TAG_05=<tag>] [TAG_07D=<tag> ACCORD='…'] mise run confiance:rejeu [-- <libellé>]
 #   (journal : resultats/rejeu-<libellé>.log ; TAG_07D et ACCORD exigés sous RKE2 et Cilium, voir la suite du 2026-12-01)
 set -euo pipefail
@@ -249,11 +253,11 @@ etape "07a (passage périodique)" plateforme g7_periodique g7_grafana
 # sont actives (absent()) jusqu'à cette étape. g8_grafana et l'incident a7 sont hors du rejeu, mesures ponctuelles.
 etape "07a (G8)" plateforme g8_metriques
 if [ "${POUSSER_VSA:-}" = 1 ]; then
-  # VSA de la brique 10 (bundle versionné, lié au seul digest f5e6bcb0, que J7 construit) re-poussée, puis contrôle 6 de la porte
-  # 07c, commit d'archive (2026-11-25T18:13:40Z) : VSA de f5e6bcb0 (resultats/f5e6bcb0 de la 10), défauts de replay.sh portés à f5e6bcb0.
-  # Jalon propre au rejeu : le journal r5-pousser_vsa.log de f5e6bcb0 existe et n'est jamais réécrit ; le manifeste est comparé à
+  # VSA de la brique 10 (bundle versionné, lié au seul digest 96f729be, que J7 construit) re-poussée, puis contrôle 6 de la porte
+  # Passage à Go 1.26.12 (31/12/2026) : VSA de 96f729be (resultats/96f729be de la 10), défauts de replay.sh portés à 96f729be ; f5e6bcb0 avant.
+  # Jalon propre au rejeu : le journal r5-pousser_vsa.log de 96f729be existe et n'est jamais réécrit ; le manifeste est comparé à
   # l'archive (même bundle, même sujet). PAS ENCORE REJOUÉ.
-  etape "10 (VSA)" env JALON="rejeu-$lib-r5" RESULTATS_REPLAY="$here/../10-independent-replay/resultats/f5e6bcb0" mise run replay -- pousser_vsa
+  etape "10 (VSA)" env JALON="rejeu-$lib-r5" RESULTATS_REPLAY="$here/../10-independent-replay/resultats/96f729be" mise run replay -- pousser_vsa
   etape "J8 (contrôle 6)" mise run confiance:preuves -- controle6
   etape "J8 (contrôle 7)" mise run confiance:preuves -- controle7
   etape "07a (G6)" plateforme g6_temoins

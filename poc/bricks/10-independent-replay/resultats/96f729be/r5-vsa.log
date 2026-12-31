@@ -1,0 +1,66 @@
+# replay.sh vsa, 2026-12-31T14:53:07Z, IMAGE 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 INVOCATION 3e0745a8-7bf4-4ad5-9031-51ef4cb669c8
+politique : https://github.com/gigi206/supply-chain/blob/6c44219/poc/bricks/10-independent-replay/politique-replay.md
+vsa.py de HEAD (214d44c2) : 734fb1a8a372997208eed30137483d4e6030078611964ce65da332ee29c6d540
+143c6227818b73183bc33a4775cdede288b3b8714a13ef6eed43d4a6235d49dd  politique-replay.md
+734fb1a8a372997208eed30137483d4e6030078611964ce65da332ee29c6d540  vsa.py
+## vsa.py (dans la VM, unshare -rn)
+734fb1a8a372997208eed30137483d4e6030078611964ce65da332ee29c6d540  vsa.py
+143c6227818b73183bc33a4775cdede288b3b8714a13ef6eed43d4a6235d49dd  politique-replay.md
+## résultat de R4 (~/r4/resultat.txt)
+OK   verdict de R4 : PASSED
+OK   image reconstruite : sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 (19 s)
+## provenance : bundle horodaté de l'invocation, revérifié ici
+OK   racine de confiance de la TSA construite ici
+OK   bundles de l'invocation 3e0745a8-7bf4-4ad5-9031-51ef4cb669c8 parmi 6 : ['bundle-80a8c3c307b98e7b']
+OK   signature de Chains et jeton de la TSA du bundle (cosign verify-blob-attestation)
+OK   énoncé identique à la provenance vérifiée en R3
+## politique, sections 1 et 3 (niveaux et délai)
+OK   _type et predicateType
+OK   builder.id
+OK   buildType
+OK   sujet de la provenance
+OK   timeVerified 2026-12-31T14:34:08Z au moins 24 h après finishedOn
+{
+ "verifier": {
+  "id": "https://supply-chain.example/verifiers/replay-poc-administrateur-unique@v1",
+  "version": {
+   "buildkit": "buildkitd github.com/moby/buildkit v0.25.2 dcc0fe5e96ae78919b30057d0804c52f13a2eb7e",
+   "go": "go1.26.12",
+   "verifier_entrees.py": "eda0fe010d219cb3819c22f0d8746c33526508ccffa555c3697b000b9245ca7a",
+   "rebuild.sh": "a1945ff2374ffd66a8e130c29aa313f259a62128a11986dc4d07045cdf6b6534",
+   "vsa.py": "734fb1a8a372997208eed30137483d4e6030078611964ce65da332ee29c6d540"
+  }
+ },
+ "timeVerified": "2026-12-31T14:34:08Z",
+ "resourceUri": "oci://sc-stockage.poc.test:5000/builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911",
+ "policy": {
+  "uri": "https://github.com/gigi206/supply-chain/blob/6c44219/poc/bricks/10-independent-replay/politique-replay.md",
+  "digest": {
+   "sha256": "143c6227818b73183bc33a4775cdede288b3b8714a13ef6eed43d4a6235d49dd"
+  }
+ },
+ "inputAttestations": [
+  {
+   "uri": "oci://sc-stockage.poc.test:5000/horodatage/bundles@sha256:538dcc4461590b835fab6aeec52ec170f18b5a6eaa64b1cd1c66d628ecb3f889",
+   "digest": {
+    "sha256": "538dcc4461590b835fab6aeec52ec170f18b5a6eaa64b1cd1c66d628ecb3f889"
+   }
+  }
+ ],
+ "verificationResult": "PASSED",
+ "verifiedLevels": [
+  "SLSA_BUILD_LEVEL_3",
+  "POC_REPLAY_BIT_IDENTIQUE"
+ ],
+ "slsaVersion": "1.2"
+}
+## signature (dans la VM, unshare -rn)
+signing-config sans service : code 0 ; {'mediaType': 'application/vnd.dev.sigstore.signingconfig.v0.2+json', 'rekorTlogConfig': {}, 'tsaConfig': {}}
+attest-blob : code 0
+verify-blob-attestation, clé du domaine : code 0 ; Verified OK
+bundle : application/vnd.dev.sigstore.bundle.v0.3+json ; tlog : None ; horodatage : None ; énoncé identique à enonce.json : True
+58ce21e1438c24839786a6e005544e14b8cf1c446c47ff84dd382799206f4f2b  enonce.json
+a4d87ac01a37b9b677f7293f9ec1bea67a9a31e04d7b30f27524fa0cecd56de1  vsa.bundle.json
+## copies archivées
+58ce21e1438c24839786a6e005544e14b8cf1c446c47ff84dd382799206f4f2b  r5-vsa-enonce.json
+a4d87ac01a37b9b677f7293f9ec1bea67a9a31e04d7b30f27524fa0cecd56de1  r5-vsa.bundle.json

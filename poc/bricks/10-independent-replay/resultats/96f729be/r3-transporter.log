@@ -1,0 +1,20 @@
+# replay.sh transporter, 2026-12-31T09:21:58Z, IMAGE 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 INVOCATION 3e0745a8-7bf4-4ad5-9031-51ef4cb669c8
+copié : builds/sample-app@sha256:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 -> sujet
+copié : builds/sample-app:sha256-96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911.att -> att
+copié : horodatage/bundles:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-2fc42a5e8027adec -> bundle-2fc42a5e8027adec
+copié : horodatage/bundles:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-3e5ce2a6ff0622a5 -> bundle-3e5ce2a6ff0622a5
+copié : horodatage/bundles:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-458e8a64ed1c7edf -> bundle-458e8a64ed1c7edf
+copié : horodatage/bundles:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-5a082b4d9434e9dd -> bundle-5a082b4d9434e9dd
+copié : horodatage/bundles:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-764d1a3845e3cc5f -> bundle-764d1a3845e3cc5f
+copié : horodatage/bundles:96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911-80a8c3c307b98e7b -> bundle-80a8c3c307b98e7b
+bundles horodatés de l'image : 6
+copié : tekton/tasks/construire-image@sha256:d55772f7d10b5d4d2a73a326b5d6c603d12c3e4b16f914618f2b4812ecf0fe41 -> construire-image
+copié : plateforme/builder-go-voie-d@sha256:c0499d43b4b438dd95e18d9a7efb66edd43fad4b95d9c4277684d235c391fca2 -> builder-go-voie-d
+copié : builds/fermetures/sample-app@sha256:74c265e703fb1ab823b64ac7d62c31c73b5e426895a15d54c57670bdfbffbcdd -> fermeture
+copié : entrees/sample-app/web-dist@sha256:47f72275aa786c3c2d4393d7601e118fb2b1a17d928dca477f6dac89eb852bcb -> web-dist
+bundle git : 8.0K
+815d0fbebf2c43491e8ed7668ec36049e8538c6e6b4a4192f790c4004344c6a3  chains.pub
+0d27011c17322405b46fbba73bb65c7773c093e14d38f66be4cd511a18f67600  tsa-chaine.pem
+82d32c2783a619046433cf4228f211b89e52d07932414c81ecec048622a7a7af  sample-app.bundle
+eda0fe010d219cb3819c22f0d8746c33526508ccffa555c3697b000b9245ca7a  verifier_entrees.py
+taille dans la VM : 77M
