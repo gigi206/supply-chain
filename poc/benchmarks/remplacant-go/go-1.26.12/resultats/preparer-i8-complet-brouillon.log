@@ -1,0 +1,76 @@
+# preparer-i8.sh, 2026-12-31T16:07:39Z, principale 93be87ee
+## E-1, E-2 : correctifs
+     base 93be87ee : 24 remplacements sur 25, 28 occurrences, une tâche ajoutée à mise.toml ; appliqué et inversé : conforme
+       sauté, clé « deb » absente : poc/bricks/07a-sbom-grype/g7-etat.sh
+OK   epingler.py : code, remplacements : 0 24 remplacements sur 25
+     ec opa test, liste avant : 39/39
+     ec opa test, liste apres : 39/39
+     base 93be87ee : 3 fichiers (publier-essai, construire-image:signature) ; liste 33 → 34 références, aucune retirée, première de publier-essai ec4b9a4b ; sha256 6b952dfb
+OK   correctif-liste.py : code, tests de la porte : 0 2
+OK   références de la liste, retirées : 1 0
+     40 retouches, 42 occurrences, 12 fichiers
+OK   completer-i8.py : 0
+## pièces ajoutées
+OK   VEX : produit, énoncés, journal cité au même chemin : 5 1 poc/benchmarks/remplacant-go/go-1.26.12/resultats/vex-binaire.log
+OK   VEX : digest de l'image : oui
+OK   VSA : sujet et verdict : 96f729be29fbfc1d8b6e59aab13aed31eef9711cdfb7ee53aac8755edc9ec911 PASSED
+## E-3 : signatures versionnées et gabarits
+OK   construire-image : signature neuve, ancienne : passe arrêt
+OK   publier-essai : signature neuve, ancienne : passe arrêt
+## E-4, E-5 : garde des entrées du rejeu de zéro (lecture seule)
+     avant : 0 écart(s) : 
+OK   écarts ajoutés sur l'hôte tel quel : chaîne Go, voie D|image de sample-app
+OK   écarts ajoutés avec les deux copies : 
+     déjà sur l'hôte : module non, layout non
+## E-6 : anciennes valeurs dans le code vivant (adr0004-cvss.sh écarté : mesure datée du scan de f5e6bcb0)
+OK   lignes de code restantes (08, 10, 07a, 06) : 0
+## E-8 : fichiers
+      mise.toml                                          |   8 ++
+      .../go-1.26.12/resultats/vex-binaire.log           |  60 +++++++++++
+      poc/bricks/06-deb-sbuild/s6a.sh                    |   2 +-
+      poc/bricks/07a-sbom-grype/g7-etat.sh               |   2 +-
+      poc/bricks/07a-sbom-grype/plateforme.sh            |   2 +-
+      .../07a-sbom-grype/vex/sample-app-96f729be.json    | 116 +++++++++++++++++++++
+      poc/bricks/08-trust-plane/buildkit.sh              |  11 +-
+      poc/bricks/08-trust-plane/construction.sh          |  10 +-
+      poc/bricks/08-trust-plane/entrees-hote.sh          |   2 +-
+      poc/bricks/08-trust-plane/kyverno-admission.sh     |   2 +-
+      poc/bricks/08-trust-plane/kyverno-correctif.sh     |   2 +-
+      poc/bricks/08-trust-plane/kyverno-permanent.sh     |   2 +-
+      poc/bricks/08-trust-plane/politique.sh             |   2 +-
+      .../08-trust-plane/politique/porte/taches.yml      |   4 +
+      .../politique/taches/construire-image.signee.yaml  |   6 +-
+      .../politique/taches/publier-essai.signee.yaml     |   4 +-
+      poc/bricks/08-trust-plane/preuves.sh               |   6 +-
+      poc/bricks/08-trust-plane/rejeu.sh                 |  12 ++-
+      poc/bricks/08-trust-plane/stockage.sh              |   4 +-
+      poc/bricks/08-trust-plane/tekton.sh                |  14 +--
+      poc/bricks/08-trust-plane/tsa.sh                   |   2 +-
+      poc/bricks/08-trust-plane/voie-d.sh                |  15 +--
+      poc/bricks/10-independent-replay/replay.sh         |  14 ++-
+      .../resultats/96f729be/porte-apres/chrono.tsv      |   2 +
+      .../96f729be/porte-apres/preuves-reelle.log        |  13 +++
+      .../resultats/96f729be/porte-avant/chrono.tsv      |   2 +
+      .../96f729be/porte-avant/preuves-reelle.log        |  13 +++
+      .../resultats/96f729be/r2-outils.log               |  14 +++
+      .../resultats/96f729be/r3-transporter.log          |  20 ++++
+      .../resultats/96f729be/r3-verifier_entrees.log     |  45 ++++++++
+      .../resultats/96f729be/r4-rebuild-1.log            |   3 +
+      .../resultats/96f729be/r4-rebuild.log              |  54 ++++++++++
+      .../resultats/96f729be/r5-lire_vsa.log             |  11 ++
+      .../resultats/96f729be/r5-porte-apres.copie.log    |  13 +++
+      .../resultats/96f729be/r5-porte-avant.copie.log    |  13 +++
+      .../resultats/96f729be/r5-porte_apres.log          |  18 ++++
+      .../resultats/96f729be/r5-porte_avant.log          |  14 +++
+      .../resultats/96f729be/r5-pousser_vsa.log          |  13 +++
+      .../resultats/96f729be/r5-vsa-enonce.json          |  46 ++++++++
+      .../resultats/96f729be/r5-vsa-manifeste.json       |   1 +
+      .../resultats/96f729be/r5-vsa.bundle.json          |   1 +
+      .../resultats/96f729be/r5-vsa.log                  |  66 ++++++++++++
+      poc/bricks/20-kpi/releve-zot.sh                    |   5 +
+      43 files changed, 617 insertions(+), 52 deletions(-)
+OK   hors de poc/ et de mise.toml, ou README de la 01 : 0 0
+OK   fichiers supprimés : 0
+OK   le correctif seul redonne le même arbre : 46e4049d26118a96bce7fd8ba1e128eed3190ec2
+## bilan : 15 contrôles, 0 écart(s), 2026-12-31T16:08:42Z
+correctif : sha256 84ecb39fab8aa668, 1186 lignes, complet

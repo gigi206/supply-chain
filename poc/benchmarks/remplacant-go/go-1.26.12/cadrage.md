@@ -885,3 +885,16 @@ But : que les scripts de la principale désignent `96f729be` au lieu de `f5e6bcb
 
 **Déroulé de I8, sur accord** : `preparer-i8.sh` sans `--essai` ; les deux copies sous `~/.cache/supply-chain-poc` ; correctif appliqué et commité sur la principale (autre session prévenue) ; puis,
 `sc-stockage` allumée, `releve-zot.sh` et `releve-dates.py ecrire`, et leur commit.
+
+### Correctif complet, à blanc (31/12, 16:07:39 à 16:08:42Z)
+[Journal](resultats/preparer-i8-complet-brouillon.log), sur la tête `93be87ee`, VSA comprise : **15 contrôles, 0 écart**, 43 fichiers (dont les pièces de la VSA), liste revue 33 → 34 références, aucune retirée. Rien n'est appliqué.
+Le fichier produit est un brouillon (il porte « accord non donné ») : à refaire sur la tête du jour, une fois l'accord reçu.
+
+**caddy, faits lus dans le dépôt** (signalés par l'autre session, vérifiés pour les deux premiers) :
+- `rejeu.sh` et `entrees-hote.sh` ne nomment pas caddy : un rejeu de zéro ne le recrée déjà pas aujourd'hui (image, tâches, scan, VSA).
+- I8 ajoute une chose : `8c11e856` ne serait plus recréée non plus. Elle est épinglée dans deux fichiers signés de la 21 (`construire-image.signee.yaml:35` et `:76`, `caddy.signee.yaml:32`). Refaire caddy à l'identique demanderait
+  de la reconstruire d'abord ; l'archive Go 1.26.11 est gardée pour cela.
+- `buildkit.sh:498` (étape `sample_app`) réécrit `08/travail/buildkit/layout/builder`, aujourd'hui `8c11e856`, lu par un banc de la 22 (`taches.sh:41`) : **prévenir l'autre session avant de lancer cette étape**. I8 ne la lance pas.
+- Les tâches de caddy (`37f0d395`, `3883ee29`) restent dans la liste revue. L'image de caddy en place n'est pas touchée ; non mesuré après I8.
+
+**Après I8, la liste du dépôt aura une référence de plus que celle du cluster** (`publier-essai@ec4b9a4b`), jusqu'à une pose sous accord. Seuls les essais emploient cette tâche.
