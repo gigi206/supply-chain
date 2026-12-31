@@ -24,7 +24,7 @@
 
 **Scan et suivi**
 
-5. **Scan planifié non observé** : seul un Job lancé à la main est mesuré. La porte refuse un scan de plus de 7 jours : par calcul, ce deb serait refusé à partir du 04/01/2027 vers 21:51Z sans nouveau scan.
+5. **Scan planifié non observé** : seul un Job lancé à la main est mesuré. La porte refuse un scan de plus de 7 jours : par calcul, ce deb serait refusé à partir du 04/01/2027 vers 21:51Z sans nouveau scan. *Note du 31/12/2026* : le propriétaire a choisi de laisser expirer ce scan (« 1 », 2026-12-31T10:21:50Z). Le CronJob de 15:00 UTC reste posé : il refait le scan si le cluster est allumé à cette heure ; aucun passage planifié n'a été relu.
 6. **Ni série de fraîcheur, ni alerte** pour ce scan, comme pour Debian 12 ; le deb noble est aussi hors des produits suivis par la 20 (KPI).
 7. **VEX** : échéance le 31/12 vers 20:09Z. Selon l'autre session, non relu ici, les accès OpenBao recréés sur l'hôte ne sont plus ceux du cluster : pas de re-signature en l'état. Sans effet sur la porte tant qu'aucun KEV n'est trouvé. Toute la plateforme est concernée.
 

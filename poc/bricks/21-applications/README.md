@@ -420,6 +420,8 @@ Une seule application, en Go, sans npm, en image. Ni rpm, ni deb, ni autre langa
 
 - **À la deuxième application**, le choix 2 se rouvre : une tâche générique, avec une règle de porte qui compare la recette à la déclaration, traiterait la réserve 1. Citer la déclaration dans la provenance traiterait la réserve 2.
 - **Avant le 06/01/2027** : refaire le scan de caddy, le planifier, ou accepter que la porte le refuse.
+  - **Tranché** (« 1 », verbatim, 2026-12-31T10:21:50Z, sur la question « Veux-tu laisser expirer ces deux scans (1), les refaire (2), ou les refaire et planifier celui de caddy (3) ? ») : on laisse expirer le scan de caddy et celui du deb Ubuntu 24.04. La porte refusera caddy après le 2027-01-06T22:28:17Z ; un nouveau scan est à demander avant toute mesure qui la fait juger caddy. Rien n'est détruit.
+- **Chantier suivant** : [question préparée à sec](chantier-suivant-question.md).
 
 ## Étapes et estimation
 
