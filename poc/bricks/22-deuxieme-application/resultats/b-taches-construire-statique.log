@@ -1,0 +1,12 @@
+# taches.sh construire-statique, 2026-12-31T15:07:23Z, dépôt 28397bfd, script 7f5384dc28601a64
+recette sha256:6d4f494b3b5ea734bba19bde59c272e02317c218a30b1f19349a095738a73d4d ; fermeture : aucune
+invité : 16 vCPU, 64246360 kB ; racine de BuildKit : tmpfs ; image de build sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e, 4 blobs conformes
+entrees : ext4 ro,relatime ; écriture refusée
+#8 ERROR: failed to prepare rahtwf071lssqzpf08bchsmfr as iew3pnwep4rpest56jqvv6xmc: copying of parent failed: failed to copy files: write ~/.cache/supply-chain-poc/22/t-construire-statique/bk/runc-native/snapshots/snapshots/new-1881368750/opt/sbuild/trixie-amd64.tar: copy_file_range: no spa
+error: failed to solve: ResourceExhausted: failed to prepare rahtwf071lssqzpf08bchsmfr as iew3pnwep4rpest56jqvv6xmc: copying of parent failed: failed to copy files: write ~/.cache/supply-chain-poc/22/t-construire-statique/bk/runc-native/snapshots/snapshots/new-1881368750/opt/sbuild/trixie-a
+time="2026-12-31T16:07:30+01:00" level=error msg="/moby.buildkit.v1.Control/Solve returned error: rpc error: code = ResourceExhausted desc = failed to prepare rahtwf071lssqzpf08bchsmfr as iew3pnwep4rpest56jqvv6xmc: copying of parent failed: failed to copy files: write ~/.cache/supply-chain-
+[rootlesskit:child ] error: command [bash ~/.cache/supply-chain-poc/22/t-construire-statique/lanceur ~/.cache/supply-chain-poc/22/t-construire-statique] exited: exit status 1
+[rootlesskit:parent] error: child exited: exit status 1
+KO   construction : code : 1 (attendu : 0)
+tmpfs, plus grande taille vue (toutes les 0,5 s) : 3361 Mo sur 4096
+# fin 2026-12-31T15:07:30Z ; bilan : 0 OK, 1 KO

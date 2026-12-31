@@ -1,0 +1,12 @@
+# taches.sh construire-dynamique, 2026-12-31T15:07:30Z, dépôt 28397bfd, script 7f5384dc28601a64
+recette sha256:457f1ab1d3409a3a1034444f529d40dad2d46e81293f7cc7cb8619c0c2ecaa29 ; fermeture : aucune
+invité : 16 vCPU, 64246360 kB ; racine de BuildKit : tmpfs ; image de build sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e, 4 blobs conformes
+entrees : ext4 ro,relatime ; écriture refusée
+#8 ERROR: failed to prepare s1v0xeut5c3dcx7x72whzryle as c2cilzlld58mmulcd6ztyu7bz: copying of parent failed: failed to copy files: write ~/.cache/supply-chain-poc/22/t-construire-dynamique/bk/runc-native/snapshots/snapshots/new-735270935/opt/sbuild/trixie-amd64.tar: copy_file_range: no spa
+error: failed to solve: ResourceExhausted: failed to prepare s1v0xeut5c3dcx7x72whzryle as c2cilzlld58mmulcd6ztyu7bz: copying of parent failed: failed to copy files: write ~/.cache/supply-chain-poc/22/t-construire-dynamique/bk/runc-native/snapshots/snapshots/new-735270935/opt/sbuild/trixie-a
+time="2026-12-31T16:07:36+01:00" level=error msg="/moby.buildkit.v1.Control/Solve returned error: rpc error: code = ResourceExhausted desc = failed to prepare s1v0xeut5c3dcx7x72whzryle as c2cilzlld58mmulcd6ztyu7bz: copying of parent failed: failed to copy files: write ~/.cache/supply-chain-
+[rootlesskit:child ] error: command [bash ~/.cache/supply-chain-poc/22/t-construire-dynamique/lanceur ~/.cache/supply-chain-poc/22/t-construire-dynamique] exited: exit status 1
+[rootlesskit:parent] error: child exited: exit status 1
+KO   construction : code : 1 (attendu : 0)
+tmpfs, plus grande taille vue (toutes les 0,5 s) : 3811 Mo sur 4096
+# fin 2026-12-31T15:07:36Z ; bilan : 0 OK, 1 KO

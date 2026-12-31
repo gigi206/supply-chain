@@ -1,0 +1,12 @@
+# taches.sh construire-sans-glibc, 2026-12-31T15:07:36Z, dépôt 28397bfd, script 7f5384dc28601a64
+recette sha256:77000471d41425ca82f45015b72dfdf326fedab1789b2e49a0f7039398e83b13 ; fermeture : aucune
+invité : 16 vCPU, 64246360 kB ; racine de BuildKit : tmpfs ; image de build sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e, 4 blobs conformes
+entrees : ext4 ro,relatime ; écriture refusée
+#8 ERROR: failed to prepare pmhouzoav0snworzh94faw7xr as wcm73x9gapoh86yg4luf1jlqt: copying of parent failed: failed to copy files: write ~/.cache/supply-chain-poc/22/t-construire-sans-glibc/bk/runc-native/snapshots/snapshots/new-2535499723/opt/sbuild/trixie-amd64.tar: copy_file_range: no s
+error: failed to solve: ResourceExhausted: failed to prepare pmhouzoav0snworzh94faw7xr as wcm73x9gapoh86yg4luf1jlqt: copying of parent failed: failed to copy files: write ~/.cache/supply-chain-poc/22/t-construire-sans-glibc/bk/runc-native/snapshots/snapshots/new-2535499723/opt/sbuild/trixie
+time="2026-12-31T16:07:43+01:00" level=error msg="/moby.buildkit.v1.Control/Solve returned error: rpc error: code = ResourceExhausted desc = failed to prepare pmhouzoav0snworzh94faw7xr as wcm73x9gapoh86yg4luf1jlqt: copying of parent failed: failed to copy files: write ~/.cache/supply-chain-
+[rootlesskit:child ] error: command [bash ~/.cache/supply-chain-poc/22/t-construire-sans-glibc/lanceur ~/.cache/supply-chain-poc/22/t-construire-sans-glibc] exited: exit status 1
+[rootlesskit:parent] error: child exited: exit status 1
+KO   construction : code : 1 (attendu : 0)
+tmpfs, plus grande taille vue (toutes les 0,5 s) : 3265 Mo sur 4096
+# fin 2026-12-31T15:07:43Z ; bilan : 0 OK, 1 KO

@@ -35,8 +35,10 @@ sha() { sha256sum < "$1" | cut -c1-64; }
 COMMIT=0d98caea58f794f88e709b1bef2880996a471bca
 GO=$REG/plateforme/builder-go-voie-d@sha256:8c11e856b10fcc3dce8d22815b803d95e2f643cda265cfd3ebdaed8615b2edf7
 DEBIAN=$REG/builds/builders/sbuild-debian13@sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e
+# image de build pour le C : image-c.py la tire de l'image signée ci-dessus ; jamais publiée à cette étape
+BC=$REG/plateforme/builder-c@sha256:30e1283a5d7b8c5269e57d17a4812d00a8973d1a11d8f0de2c544c393eb1a08f
 FERM=$REG/builds/fermetures/caddy@sha256:$(jq -r '.subject[0].digest.sha256' "$C/21/c1/prefetch-1/prov.json")
-layout() { case $1 in *8c11e856*) echo "$C/08/travail/buildkit/layout/builder" ;; *627a3614*) echo "$C/08/telechargements/oci/graines/builds/builders/sbuild-debian13" ;; esac; }
+layout() { case $1 in *8c11e856*) echo "$C/08/travail/buildkit/layout/builder" ;; *627a3614*) echo "$C/08/telechargements/oci/graines/builds/builders/sbuild-debian13" ;; *30e1283a*) echo "$C/22/builder-c" ;; esac; }
 param() { jq -j --arg t "$2" --arg p "$3" '.spec.tasks[] | select(.name == $t) | .params[] | select(.name == $p) | .value' "$N/$1.json"; }
 
 etape_rendre() {
@@ -53,7 +55,7 @@ etape_rendre() {
     egal "$f : rien qui nomme une application" "$(jq -r '.. | strings' "$N/$f.json" | grep -ciE 'caddy|valkey|sample-app')" 0
   done
   for c in caddy statique dynamique sans-glibc; do
-    if [ "$c" = caddy ]; then r=$PWD/poc/bricks/21-applications/recettes/caddy/Dockerfile b=$GO v=v2.11.9 fe=$FERM; else r=$here/essais/$c/Dockerfile b=$DEBIAN v=9.2.2 fe=aucune; fi
+    if [ "$c" = caddy ]; then r=$PWD/poc/bricks/21-applications/recettes/caddy/Dockerfile b=$GO v=v2.11.9 fe=$FERM; else r=$here/essais/$c/Dockerfile b=$BC v=9.2.2 fe=aucune; fi
     # bundles : aucun n'existe avant signature, empreintes factices
     python3 -I "$here/rendre.py" "$here/pipelines/application.yaml" "$r" "$N/$c.yaml" NOM="$c" "PREPARER=$REG/tekton/tasks/preparer-entrees@sha256:$(printf '0%.0s' {1..64})" \
       "CONSTRUIRE=$REG/tekton/tasks/construire-image@sha256:$(printf '0%.0s' {1..64})" "PUBLIER=$REG/tekton/tasks/publier-image@sha256:$(printf '0%.0s' {1..64})" \
@@ -190,6 +192,8 @@ O
   egal "fermeture vide refusée" "$(jouer vide "$g" "$c0" 9.2.2 '' "$DEBIAN")" "0 1"
   egal "fermeture « aucunes » refusée" "$(jouer autre "$g" "$c0" 9.2.2 aucunes "$DEBIAN")" "0 1"
 }
+[ -e "$C/22/builder-c" ] || python3 -I "$here/image-c.py" "$(layout "$DEBIAN")" "$C/22/builder-c" || exit 2
+egal "image de build pour le C, digest" "$(jq -r '.manifests[0].digest' "$C/22/builder-c/index.json")" "${BC#*@}"
 etape_"$etape"
 echo "# fin $(date -u +%FT%TZ) ; bilan : $n OK, $k KO"
 [ "$k" = 0 ]

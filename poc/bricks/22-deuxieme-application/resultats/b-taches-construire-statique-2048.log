@@ -1,0 +1,13 @@
+# taches.sh construire-statique-2048, 2026-12-31T15:07:43Z, dépôt 28397bfd, script 7f5384dc28601a64
+recette sha256:6d4f494b3b5ea734bba19bde59c272e02317c218a30b1f19349a095738a73d4d ; fermeture : aucune
+invité : 16 vCPU, 64246360 kB ; racine de BuildKit : tmpfs ; image de build sha256:627a3614d734941c33108f0936edc5b3ee8029f1dd04bd270b70d2339569726e, 4 blobs conformes
+entrees : ext4 ro,relatime ; écriture refusée
+#6 ERROR: mount callback failed on ~/.cache/supply-chain-poc/22/t-construire-statique-2048/maison/containerd-mount2016726707: write ~/.cache/supply-chain-poc/22/t-construire-statique-2048/maison/containerd-mount2016726707/opt/sbuild/trixie-amd64.tar: no space left on device
+error: failed to solve: ResourceExhausted: failed to compute cache key: mount callback failed on ~/.cache/supply-chain-poc/22/t-construire-statique-2048/maison/containerd-mount2016726707: write ~/.cache/supply-chain-poc/22/t-construire-statique-2048/maison/containerd-mount201672670
+time="2026-12-31T16:07:48+01:00" level=error msg="failed to import error to build record: write ~/.cache/supply-chain-poc/22/t-construire-statique-2048/bk/runc-native/content/ingest/555a6001977a2701ae9a4a770b73dae40d7c018aad3d9da564dd171bd0c78021/ref: no space left on device" span="create h
+time="2026-12-31T16:07:48+01:00" level=error msg="/moby.buildkit.v1.Control/Solve returned error: rpc error: code = ResourceExhausted desc = failed to compute cache key: mount callback failed on ~/.cache/supply-chain-poc/22/t-construire-statique-2048/maison/containerd-mount2016726707: write
+[rootlesskit:child ] error: command [bash ~/.cache/supply-chain-poc/22/t-construire-statique-2048/lanceur ~/.cache/supply-chain-poc/22/t-construire-statique-2048] exited: exit status 1
+[rootlesskit:parent] error: child exited: exit status 1
+KO   construction : code : 1 (attendu : 0)
+tmpfs, plus grande taille vue (toutes les 0,5 s) : 1828 Mo sur 2048
+# fin 2026-12-31T15:07:49Z ; bilan : 0 OK, 1 KO
