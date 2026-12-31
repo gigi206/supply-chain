@@ -37,8 +37,11 @@ if t.count(x) == 1:
 print(t.count(x))
 PY
 )
-  [ "$r" = 1 ] && r=$(passer "$A/applications_test.py" | sed 's/ (.*//') || r="texte vu $r fois"
-  egal "$l" "$r" FAILED
+  if [ "$r" = 1 ]; then
+    (cd "$B/c" && python3 -I "$A/applications_test.py") > "$B/m.out" 2>&1
+    r=$(tail -1 "$B/m.out" | sed 's/ (.*//'); f=$(sed -n 's/^\(FAIL\|ERROR\): \(test_[a-z_]*\).*/\2/p' "$B/m.out" | sort -u | paste -sd' ' -)
+  else r="texte vu $r fois"; f=; fi
+  egal "$l" "$r" FAILED; echo "       $f"
 done <<'FIN'
 vide=sans ⟹ vide=True
 vide=sans ⟹ vide=False

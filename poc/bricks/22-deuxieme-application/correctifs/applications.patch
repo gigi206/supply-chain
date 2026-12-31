@@ -125,7 +125,7 @@
          x = doc
          for c in chemin[:-1]:
              x = x[c]
-@@ -135,6 +150,46 @@
+@@ -135,6 +150,47 @@
                  self.commiter()
                  self.refuse(motif)
  
@@ -154,6 +154,7 @@
 +            (r + ["file"], None, "liste non vide"), (["spec", "outputs"], deux, "liste non vide"), (["spec", "outputs"], [], "spec.outputs"),
 +            (["spec", "closures"], {}, "spec.closures"), (["spec", "closures"], "", "spec.closures"),
 +            (r + ["sha256"], "sha256:" + "1" * 64, "le fichier donne"), (r + ["sha256"], RECETTE["sha256"][7:], "recipe.sha256"),
++            (r + ["sha256"], 7, "recipe.sha256"),
 +            (r + ["builder"], "sha256:" + "1" * 63, "recipe.builder"), (r + ["builder"], RECETTE["builder"] + ",attendu_tache=x", "recipe.builder"),
 +            (r + ["file"], RECETTE["file"].replace("/essai/", "/autre/"), "recipe.file"), (r + ["file"], "../Dockerfile", "recipe.file"),
 +            (r + ["file"], RECETTE["file"].replace("22-deuxieme-application", "21-applications"), "git show"), (r + ["file"], 7, "recipe.file"),
