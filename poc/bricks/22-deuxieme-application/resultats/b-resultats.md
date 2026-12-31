@@ -6,7 +6,7 @@ Hôte seul, sans réseau, le 31/12/2026. Plan et prédictions : [b-predictions.m
 
 **La règle lie la recette à l'application**, sur des provenances réelles ou modifiées. Aujourd'hui, la porte admet la source de caddy construite par une autre tâche approuvée (réserve 1 de la 21) ; avec la règle, elle la refuse. **La tâche commune redonne caddy au bit près.** R-5, R-7 et T-1 tiennent : le choix 2 n'a pas à être reposé.
 
-**Un trou trouvé par la relecture, mesuré puis fermé (R-11).** La première version de la règle exemptait `builds/sample-app` par son nom. Une image `sample-app` construite par la tâche commune, avec une recette quelconque, était donc **admise à tort** ([passage 5](b-regles-passage5.log)). L'exemption ne vaut plus dès que la construction reçoit une recette ou une image de build. Reste ouvert : `sample-app` construite par une autre tâche approuvée, sans recette reçue, n'est toujours pas jugée sur sa recette, comme aujourd'hui ; il faudrait la déclarer.
+**Un trou trouvé par la relecture, mesuré puis fermé (R-11).** La première version de la règle exemptait `builds/sample-app` par son nom. Une image `sample-app` construite par la tâche commune, avec une recette quelconque, était donc **admise à tort** ([passage 5](b-regles-passage5.log)). L'exemption ne vaut plus dès que la construction reçoit une recette ou une image de build. Reste ouvert : `sample-app` construite par une autre tâche approuvée, sans recette reçue, n'est toujours pas jugée sur sa recette, comme aujourd'hui (R-12, mesuré avec la tâche de caddy, [passage 8](b-regles-passage8.log)) ; il faudrait la déclarer. L'exemption tient aussi au nom de trois paramètres : une future tâche approuvée qui recevrait sa recette sous un autre nom y échapperait. Une exemption par empreintes de tâches serait plus solide, à proposer avec l'accord de politique de l'étape D.
 
 | N° | Verdict | Preuve |
 |---|---|---|
@@ -55,15 +55,23 @@ Aujourd'hui, le rejeu de caddy tient à un générateur de 384 lignes, qui recop
 | Principe | Un seul script. Il lit la recette et l'image de build dans la provenance signée, et les compare à la déclaration | Un second générateur, pour valkey |
 | Coût pour la troisième application | Une politique de rejeu | Encore une copie |
 | Second contrôle (recompiler hors de BuildKit) | Facultatif, propre à chaque application ; son absence est dite dans l'attestation | À écrire pour chaque application |
-| Risque | Un outil de vérification neuf. **Le vrai caddy ne peut pas l'éprouver** : sa provenance porte la recette dans la tâche, pas en paramètre, et le seuil interdit d'en publier une neuve. Éprouvé d'abord sur l'hôte avec la pipeline de caddy rendue, comme T-1 ; premier vrai passage : valkey | Aucun outil neuf, mais l'exigence « n'importe quel projet » n'avance pas |
+| Risque | Un outil de vérification neuf. **Le vrai caddy ne peut pas l'éprouver** : sa provenance porte la recette dans la tâche, pas en paramètre, et le seuil interdit d'en publier une neuve. Éprouvé d'abord sur l'hôte avec la pipeline de caddy rendue, comme T-1 ; premier vrai passage : valkey | **Du code de vérification neuf aussi** : les outils de caddy exigent une fermeture, nomment l'image de build de Go, lisent sa version et recompilent par `go build` ([verifier_image.py](../../21-applications/rejeu-caddy/verifier_image.py), [rebuild.sh](../../21-applications/rejeu-caddy/rebuild.sh), lus). valkey n'a rien de tout cela : ces parties seraient à réécrire, pour lui seul |
 
-**Avis : outils communs.** Les paramètres sont désormais dans la provenance : c'est la tâche commune qui rend cet outil possible. caddy et `sample-app` gardent leurs outils actuels : deux chaînes coexisteront.
+**Avis : outils communs**, confirmé par le conseiller le 31/12 sur ce choix précis, sous les conditions ci-dessous. Les paramètres sont désormais dans la provenance : c'est la tâche commune qui rend cet outil possible. caddy et `sample-app` gardent leurs outils actuels : deux chaînes coexisteront.
+
+**Conditions de l'option 1** (conseiller) :
+
+1. Périmètre étroit : recette, image de build et fermeture lues dans la provenance. Les outils de caddy et de `sample-app` ne changent pas. Pas de second contrôle hors de BuildKit pour valkey ; l'attestation le dit.
+2. Même lecture que la porte : paramètres du TaskRun contenu dans la provenance du PipelineRun, texte de la recette recalculé contre son empreinte, puis comparé à la déclaration. Le Dockerfile du dépôt ne sert jamais.
+3. Témoins sur l'hôte avant toute VM : `df740531` redonné avec la pipeline rendue de caddy ; refus d'une recette modifiée, d'une autre image de build, et d'une fermeture présente quand « aucune » est déclarée.
+4. Attestation lue par la porte : [vsa.sh](../../08-trust-plane/politique/porte/vsa.sh) contrôle le type, le sujet, l'identité du vérificateur et le résultat, pas la politique de rejeu ni les niveaux (lu). Garder ces quatre valeurs évite de toucher à la porte. Sinon, accord à part.
+5. Repli : si les témoins de l'hôte ne tiennent pas dans les 6 h de l'étape E, retour à une copie, inscrite comme réserve.
 
 ## Écarts
 
-- Sept passages pour les règles, quatre pour les tâches, deux pour la déclaration. Les écarts viennent des bancs ou de tests manquants, sauf T-5 (image de build) et R-11 (règle). Journaux gardés.
+- Huit passages pour les règles, quatre pour les tâches, deux pour la déclaration. Les écarts viennent des bancs ou de tests manquants, sauf T-5 (image de build) et R-11 (règle). Journaux gardés.
 - Cinq constructions en échec avaient laissé leur démon BuildKit et environ 12 Go de tmpfs en mémoire, signalés par une autre session. Arrêtés à 15:17 UTC ; le banc arrête désormais son démon en cas d'échec ([essai](b-taches-construire-statique-1500-passage4.log), échec voulu).
 - `opa fmt` signale la mise en forme du fichier corrigé ; il signale déjà le fichier en vigueur. Non repris.
 - T-8 et l'image de build dérivée ne figuraient pas dans le plan. T-8 a été prédite avant d'être lancée ; l'image dérivée a été fabriquée une fois avant que son script soit commité.
-- Bilan relu par le conseiller après `551dec6d` ; les corrections qui ont suivi, règle comprise, ne sont pas relues.
+- Bilan relu par le conseiller après `551dec6d` ; corrections, règle comprise, relues par lui après `24e4eb18`. Ce qui a suivi (R-12, tableau et conditions des outils de rejeu) ne l'est pas.
 - Les essais en échec ont été effacés du cache, journaux gardés dans git.
