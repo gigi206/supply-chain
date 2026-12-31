@@ -1,0 +1,19 @@
+# valkey-tirer.sh, 2026-12-31T15:36:31Z, dépôt 735005e8, script 668fbd201f17b92a, essai à sec : 0
+accord : « 1 », 2026-12-31T15:36:22.047Z
+## C-1 version : dernier tag stable N.N.N
+  78 lignes ; retenu : 9.2.2, objet c949477343c6fcdd984530d905f8b73f35951da8, commit pelé aucun (tag léger)
+## C-2 sources
+OK   commit du clone = commit annoncé par ls-remote : c949477343c6fcdd984530d905f8b73f35951da8
+OK   git fsck du clone : 0
+  tag léger : aucune signature possible
+  signature du commit : 1 (présence seulement, non vérifiée)
+  arbre 294ca1b89996970265054dff9053271d64f807d5 ; 26009600 octets, 2068 fichiers, archive sha256 13a86a9bd1fd6228d5bbbdd5bd3c6d4e5ba987f3dcb97427b969e35a2f13a1e6
+## C-3 relevé, sans rien exécuter
+OK   version écrite dans src/version.h : 9.2.2
+  commands.def livré : oui ; licence : COPYING LICENSES
+  bibliothèques embarquées : fast_float fpconv gtest-parallel hdr_histogram jemalloc libvalkey linenoise lua lz4
+  fichiers binaires : 19
+  appels au réseau dans les Makefile et scripts de construction :
+    deps/Makefile:134:		git clone --depth 1 https://github.com/google/gtest-parallel.git gtest-parallel; \
+  src/mkreleasehdr.sh : 16 lignes ; sources de variation : SOURCE_DATE_EPOCH,date git diff,git show-ref uname -n
+# fin 2026-12-31T15:36:35Z ; bilan : 3 OK, 0 KO
