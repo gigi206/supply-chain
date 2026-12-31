@@ -46,7 +46,7 @@ Reste par application dans les trois cas : le miroir et le fork dans Forgejo, la
 - **Ce que (b) garde** : construction sous Kata et sans réseau, sous le nom `construire-image`, entrées en lecture seule, tâches et pipelines signées.
 - **Ce que (b) change** :
   - la règle neuve modifie la politique de la porte dans le cluster : accord à part ;
-  - le TaskRun direct devient un chemin pour une recette non approuvée ; la porte le jugerait après coup. Interdire les TaskRuns directs vers cette tâche serait un second changement de politique, à demander à part ;
+  - le TaskRun direct devient un chemin pour une recette non approuvée ; la porte le jugerait après coup. Dans les droits versionnés de `builds`, les comptes de service des déclencheurs et du rattrapage ne créent que des PipelineRuns ; il reste l'administrateur (cluster non relu). Interdire les TaskRuns directs vers cette tâche serait un second changement de politique, à demander à part ;
   - la déclaration change de format : son empreinte de recette désigne aujourd'hui la tâche, et serait la même pour toutes les applications. Champs neufs, `applications.py` et ses tests à revoir. `applications/caddy.json`, en vigueur, n'est pas touchée sans accord ;
   - ce que la règle compare reste à trancher à l'étape B : le texte de la recette et l'image de build, ou l'empreinte de la pipeline.
 - **Ce que (b) ne règle pas** : la déclaration reste un fichier de ce dépôt, avec un seul administrateur. Ajouter une application demande encore deux signatures.
